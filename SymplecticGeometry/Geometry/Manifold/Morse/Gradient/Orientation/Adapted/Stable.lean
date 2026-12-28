@@ -224,6 +224,8 @@ private theorem stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk
   have hmk : (Submodule.Quotient.mk c : E ⧸ stableSlice g hf hq) =
       stableSliceQuotientEquiv g hf hq hye hy (Submodule.Quotient.mk v) := by
     rw [stableSliceQuotientEquiv_mk, hv]
+    -- the two classes are taken in `E ⧸ stableSlice g hf hq` with the module structures of `E`
+    -- and of `TangentSpace 𝓘(ℝ, E) y`, which agree only up to unfolding
     rfl
   have hφe : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y =
       (fderiv ℝ (e.symm.trans φ.toChart) (e y)).comp (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y) :=
