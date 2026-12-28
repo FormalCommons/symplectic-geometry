@@ -282,8 +282,13 @@ theorem unstableSetOrientation_eq_map_unstableSetFrameEquiv
     unstableSetOrientation g hf hp
         (Orientation.map _ (unstableTangentChartEquiv g hf hp φ).symm o) hz =
       Orientation.map _ (unstableSetFrameEquiv g hf hXg hfM hφ hz) o := by
-  obtain ⟨q, P, ρ, hq, hpq, hp0, hρ, hρq, hU⟩ :=
-    exists_mem_maximalAtlas_closedBall_unstableSet_negGradientFlow_iff (g := g) (hf := hf) hp
+  obtain ⟨q, P, ρ, hc⟩ := exists_isNegGradientBallChart (g := g) (hf := hf) hp
+  have hq := hc.mem_maximalAtlas
+  have hpq := hc.mem_source
+  have hp0 := hc.apply_self
+  have hρ := hc.pos
+  have hρq := hc.closedBall_subset_target
+  have hU := hc.mem_unstableSet_iff
   obtain ⟨T, hT⟩ := Filter.eventually_atBot.1
     ((negGradientFlow g hf).eventually_atBot_mem_source_norm_lt_of_mem_unstableSet hz hpq hp0 hρ)
   have hpp : p ∈ (negGradientFlow g hf).unstableSet p :=
