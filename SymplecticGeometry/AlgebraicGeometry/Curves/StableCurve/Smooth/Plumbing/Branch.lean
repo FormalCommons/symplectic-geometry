@@ -7,9 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
+import SymplecticGeometry.Topology.Constructions.Pi
 
 /-!
 # The branch matrices of Möbius coordinates at the nodes
@@ -285,10 +286,10 @@ theorem projDiv_crossRatioNum_branchMatrix_zero [DecidableEq K]
   -- The coordinates of the projections are nonzero, since `p 0` and `p 1` are distinct special
   -- points of `w`.
   have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
-    intro h0
-    have hsame (l : Fin 4) : p k = p l := hy _ _ (by rw [hp k, hp l])
-      (Matrix.det_eq_zero_of_row_eq_zero 0 fun j ↦ by simp [h0])
-    exact hpt h01 (by rw [← hsame 0, ← hsame 1])
+    obtain ⟨l, hl⟩ : ∃ l, p k ≠ p l := by
+      by_contra! h
+      exact hpt h01 (by rw [← h 0, ← h 1])
+    exact Matrix.left_ne_zero_of_det_ne_zero (mt (hy _ _ (by rw [hp k, hp l])) hl)
   choose c hc hcv using hv
   have hv0 (k : Fin 4) : v k ≠ 0 := by
     rw [hcv k]
@@ -474,12 +475,8 @@ theorem eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet [Fintype L]
   -- Parameters with no gluing parameter zero are dense.
   have hD : Dense {p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
       ∀ f, p.1.2 f ≠ 0} := by
-    have h := ((dense_univ (X := (serreGraph C.data).E → ℂ)).prod
-      (dense_pi (ι := C.Flag) univ fun _ _ ↦ dense_compl_singleton (0 : ℂ))).prod
-      (dense_univ (X := L → Fin 2 → ℂ))
-    convert h using 1
-    ext p
-    simp
+    simpa using ((dense_setOf_forall_ne (0 : C.Flag → ℂ)).preimage isOpenMap_snd).preimage
+      isOpenMap_fst
   -- There the branch matrices of a branch and of its reverse multiply to a nonzero scalar.
   have hM (p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ)) : p ∈ closure
       {p' : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
@@ -502,9 +499,7 @@ theorem eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet [Fintype L]
   · obtain ⟨j, -, -, hj, -⟩ := exists_pointToward_ne_ne hC v (C.pointToward v i)
     exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (Ne.symm hj)
   · exact (h0 q).2
-  · exact C.det_markVector_branchMatrix_zero_ne_zero y hy hZ (pointToward_ne_of_isBetween hij
-      (SerreGraph.isBetween_left
-        (C.isTree.nonempty_path (C.marking.point i).1 (C.marking.point j).1)))
+  · exact C.det_markVector_branchMatrix_zero_ne_zero y hy hZ (pointToward_fst_ne hij)
 
 end Moved
 
