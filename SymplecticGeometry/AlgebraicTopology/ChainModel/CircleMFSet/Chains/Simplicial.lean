@@ -415,11 +415,10 @@ theorem chainsPushforward_comp_simplicialPLToSingular :
   refine ContinuousMap.ext fun n => ?_
   rw [MFSet.cellMapFamilyHomOver_app_apply, orbitFamilyHom_app, orbitFamilyHom_app,
     equivariantFamilyHomOver_app, orbitMap_pushforward_simplicialToSimplicialPL]
-  -- The isomorphism of cells of `Hom.base (simplicialToSimplicialPL hE)` is the identity
-  -- (`simplicialToSimplicialPL_base`, `simplicialToSimplicialPLBase_iso`); `rw` cannot use
-  -- those equations, since the type of `n` depends on the morphism.
-  exact congrArg _ ((ConcreteCategory.congr_hom
-    (IsIso.inv_id (X := PLCell.simplex.{0} i.1.down)) n).trans (ConcreteCategory.id_apply n))
+  -- The inverse isomorphism of cells of `Hom.base (simplicialToSimplicialPL hE)` fixes every
+  -- point (`inv_simplicialToSimplicialPLBase_iso_apply`); `rw` cannot use it, since the type of
+  -- `n` depends on the morphism.
+  exact congrArg _ (inv_simplicialToSimplicialPLBase_iso_apply hE i n)
 
 variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X']
 
