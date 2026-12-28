@@ -59,9 +59,10 @@ needs [Pardon2016, §8.7.1].
 * `SymplecticGeometry.PLCell.prodComm_face_comp_faceProdIso`,
   `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`,
   `SymplecticGeometry.PLCell.inv_prodAssoc_face_comp_faceProdIso`,
-  `SymplecticGeometry.PLCell.prodRightComm_face_comp_faceProdIso`: faces of the symmetry, of the
-  associator, of its inverse and of the interchange of the last two factors, read through
-  `faceProdIso`, are the symmetry, the associator, its inverse and the interchange on the faces.
+  `SymplecticGeometry.PLCell.prodRightComm_face_comp_faceProdIso`,
+  `SymplecticGeometry.PLCell.prodProdProdComm_face_comp_faceProdIso`: faces of the symmetry, of
+  the associator, of its inverse and of the two interchanges, read through `faceProdIso`, are the
+  symmetry, the associator, its inverse and the interchanges on the faces.
 * `SymplecticGeometry.PLCell.prod_prod_comp_prodAssoc`,
   `SymplecticGeometry.PLCell.prod_prod_comp_inv_prodAssoc`,
   `SymplecticGeometry.PLCell.prod_comp_prodComm`,
@@ -513,6 +514,41 @@ noncomputable def prodProdProdComm : (W.prod X).prod (Y.prod Z) ⟶ (W.prod Y).p
 theorem coe_prodProdProdComm :
     ⇑(prodProdProdComm W X Y Z) = Equiv.prodProdProdComm W X Y Z :=
   funext fun p => by simp [prodProdProdComm]
+
+variable {W X Y Z} in
+/-- The order isomorphism of the indices of `prodProdProdComm W X Y Z` maps the stratum
+`((a, b), (c, d))` of `(W.prod X).prod (Y.prod Z)` to the stratum `((a, c), (b, d))` of
+`(W.prod Y).prod (X.prod Z)`. -/
+@[simp]
+theorem prodProdProdComm_idxIso_apply_mk (a : W.Idx) (b : X.Idx) (c : Y.Idx) (d : Z.Idx) :
+    (prodProdProdComm W X Y Z).idxIso
+        ((((a, b) : (W.prod X).Idx), ((c, d) : (Y.prod Z).Idx)) :
+          ((W.prod X).prod (Y.prod Z)).Idx) =
+      ((((a, c) : (W.prod Y).Idx), ((b, d) : (X.prod Z).Idx)) :
+        ((W.prod Y).prod (X.prod Z)).Idx) := by
+  simp [prodProdProdComm, comp_idxIso, inv_idxIso, Iso.prod_idxIso_apply_mk]
+
+/-- The face of the interchange `prodProdProdComm W X Y Z` at `((a, b), (c, d))`, read through
+`faceProdIso` twice on both sides (and the isomorphism `eqToHom` between the faces of
+`(W.prod Y).prod (X.prod Z)` at `(prodProdProdComm W X Y Z).idxIso ((a, b), (c, d))` and at
+`((a, c), (b, d))`), is the interchange of the faces. -/
+@[reassoc]
+theorem prodProdProdComm_face_comp_faceProdIso (a : W.Idx) (b : X.Idx) (c : Y.Idx)
+    (d : Z.Idx) :
+    (prodProdProdComm W X Y Z).face
+          ((((a, b) : (W.prod X).Idx), ((c, d) : (Y.prod Z).Idx)) :
+            ((W.prod X).prod (Y.prod Z)).Idx) ≫
+        eqToHom (congrArg ((W.prod Y).prod (X.prod Z)).face
+          (prodProdProdComm_idxIso_apply_mk a b c d)) ≫
+        faceProdIso (W.prod Y) (X.prod Z) ((a, c) : (W.prod Y).Idx) ((b, d) : (X.prod Z).Idx) ≫
+        Iso.prod (faceProdIso W Y a c) (faceProdIso X Z b d) =
+      faceProdIso (W.prod X) (Y.prod Z) ((a, b) : (W.prod X).Idx) ((c, d) : (Y.prod Z).Idx) ≫
+        Iso.prod (faceProdIso W X a b) (faceProdIso Y Z c d) ≫
+        prodProdProdComm (W.face a) (X.face b) (Y.face c) (Z.face d) := by
+  refine ConcreteCategory.hom_ext _ _ fun p =>
+    Prod.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
+      (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_))
+  all_goals simp [eqToHom_face_apply_coe (prodProdProdComm_idxIso_apply_mk a b c d)]
 
 end Interchange
 

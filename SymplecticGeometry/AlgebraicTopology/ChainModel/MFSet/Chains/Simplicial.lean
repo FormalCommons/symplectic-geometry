@@ -228,7 +228,7 @@ variable {X : TopCat.{u}} {n : ℕ}
 /-- A generator of degree `n` of the chains of the standard simplicial MF-set has the index `n`:
 the cell of the index `m` is the standard `m`-simplex, whose greatest stratum has dimension
 `m`. -/
-theorem simplicial_generator_idx (g : simplicial.{u}.Generator X n) : g.idx = ⟨n⟩ :=
+theorem simplicial_generator_idx (g : (simplicial.{u}.cellMapFamily X).Generator n) : g.idx = ⟨n⟩ :=
   ULift.ext (PLCell.simplex_dim_top.symm.trans g.dim_top)
 
 /-- The **generator of a singular simplex**: the generator of degree `n` of the chains of the
@@ -239,10 +239,11 @@ read on the standard `n`-simplex of the chain model through the homeomorphism
 The body is exposed and `implicit_reducible`, so that its index is `n` when implicit arguments
 are unified, as for the summand of its chains. -/
 @[expose, implicit_reducible]
-def simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) : simplicial.{u}.Generator X n where
+def simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
+    (simplicial.{u}.cellMapFamily X).Generator n where
   idx := ⟨n⟩
   dim_top := PLCell.simplex_dim_top
-  map := (X.toSSetObjEquiv _ σ).comp
+  val := (X.toSSetObjEquiv _ σ).comp
     ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap
 
 /-- The generator of a singular `n`-simplex has the index `n`. -/
@@ -254,9 +255,9 @@ theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
 /-- The map of the generator of a singular simplex `σ` is `σ`, read through the homeomorphism
 with Mathlib's topological simplex. -/
 @[simp]
-theorem simplicialGenerator_map_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
+theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : PLCell.simplex.{u} n) :
-    (simplicialGenerator σ).map x =
+    (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
   (rfl)
 
@@ -267,13 +268,13 @@ through the inverse of `PLCell.simplexHomeomorphToTop`, after the isomorphism `e
 along `SymplecticGeometry.MFSet.simplicial_generator_idx`; a singular simplex goes to its
 generator `SymplecticGeometry.MFSet.simplicialGenerator`. -/
 def simplicialGeneratorEquiv :
-    simplicial.{u}.Generator X n ≃ (TopCat.toSSet.obj X) _⦋n⦌ where
-  toFun g := (X.toSSetObjEquiv _).symm ((g.map.comp
+    (simplicial.{u}.cellMapFamily X).Generator n ≃ (TopCat.toSSet.obj X) _⦋n⦌ where
+  toFun g := (X.toSSetObjEquiv _).symm ((g.val.comp
     ⟨_, map_continuous (ConcreteCategory.hom
       (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm)))⟩).comp
     ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).symm.toContinuousMap)
   invFun := simplicialGenerator
-  left_inv g := Generator.ext (simplicial_generator_idx g).symm fun x => by
+  left_inv g := CellMapFamily.generator_ext (simplicial_generator_idx g).symm fun x => by
     simp [simplicialGenerator]
   right_inv σ := (X.toSSetObjEquiv _).injective (ContinuousMap.ext fun x => by
     simp [simplicialGenerator])
@@ -290,10 +291,10 @@ simplex whose value at a point `x` of Mathlib's topological simplex is the value
 at the point of the standard simplex that corresponds to `x`, through the inverse of
 `PLCell.simplexHomeomorphToTop` and the isomorphism `eqToHom` of cells along
 `SymplecticGeometry.MFSet.simplicial_generator_idx`. -/
-theorem simplicialGeneratorEquiv_apply (g : simplicial.{u}.Generator X n)
+theorem simplicialGeneratorEquiv_apply (g : (simplicial.{u}.cellMapFamily X).Generator n)
     (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
     X.toSSetObjEquiv _ (simplicialGeneratorEquiv X n g) x =
-      g.map (ConcreteCategory.hom
+      g.val (ConcreteCategory.hom
         (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm))
         ((PLCell.simplexHomeomorphToTop n).symm ⟨x⟩)) := by
   (rfl)
@@ -310,7 +311,7 @@ the image of the simplex. -/
 @[simp]
 theorem simplicialGenerator_postcomp {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
-    (simplicialGenerator σ).postcomp f.hom =
+    CellMapFamily.postcomp f.hom (simplicialGenerator σ) =
       simplicialGenerator ((TopCat.toSSet.map f).app _ σ) :=
   (rfl)
 
@@ -318,17 +319,19 @@ variable (R : Type u) [CommRing R]
 
 /-- The summands of equal generators of the chains of the standard simplicial MF-set agree on
 the standard generators of the orientation modules. -/
-theorem chainsLof_tmul_stdSimplexOrientation_of_eq {g g' : simplicial.{u}.Generator X n}
+theorem chainsLof_tmul_stdSimplexOrientation_of_eq
+    {g g' : (simplicial.{u}.cellMapFamily X).Generator n}
     (h : g = g') (r : R) :
-    chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      chainsLof R g' (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
+    Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
+      Family.chainsLof R g' (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
   subst h
   rfl
 
 /-- The generator of the singular simplex of a generator `g` of the chains of the standard
 simplicial MF-set is `g`. -/
 @[simp]
-theorem simplicialGenerator_simplicialGeneratorEquiv (g : simplicial.{u}.Generator X n) :
+theorem simplicialGenerator_simplicialGeneratorEquiv
+    (g : (simplicial.{u}.cellMapFamily X).Generator n) :
     simplicialGenerator (simplicialGeneratorEquiv X n g) = g :=
   (simplicialGeneratorEquiv X n).symm_apply_apply g
 
@@ -337,28 +340,28 @@ standard simplicial MF-set is the summand of `g`, on the standard generators of 
 modules. -/
 @[simp]
 theorem chainsLof_simplicialGenerator_simplicialGeneratorEquiv
-    (g : simplicial.{u}.Generator X n) (r : R) :
-    chainsLof R (simplicialGenerator (simplicialGeneratorEquiv X n g))
+    (g : (simplicial.{u}.cellMapFamily X).Generator n) (r : R) :
+    Family.chainsLof R (simplicialGenerator (simplicialGeneratorEquiv X n g))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
+      Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
   chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_simplicialGeneratorEquiv g) r
 
 /-- The summand of the image of the generator of a singular simplex `σ` under a continuous map `f`
 is the summand of the generator of the image of `σ`, on the standard generators of the orientation
 modules.
 
-The coercion of the linear map is written out with the domain of the summand of `σ`: `simp`
-rewrites the index of `postcomp` there with `SymplecticGeometry.MFSet.Generator.postcomp_idx`,
-but cannot rewrite the generator itself, on whose index the argument depends. -/
+The coercion of the linear map is written out with the domain of the summand of `σ`: `simp` rewrites
+the index of `postcomp` there with `SymplecticGeometry.MFSet.CellMapFamily.postcomp_idx`, but
+cannot rewrite the generator itself, on whose index the argument depends. -/
 @[simp]
 theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
     @DFunLike.coe (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤ →ₗ[R]
-          R ⊗[ℤ] simplicial.intChains Y n)
+          R ⊗[ℤ] (simplicial.cellMapFamily Y).intChains n)
         (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤) _ _
-        (chainsLof R ((simplicialGenerator σ).postcomp f.hom))
+        (Family.chainsLof R (CellMapFamily.postcomp f.hom (simplicialGenerator σ)))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      chainsLof R (simplicialGenerator ((TopCat.toSSet.map f).app _ σ))
+      Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.map f).app _ σ))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
   chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_postcomp f σ) r
 
@@ -366,15 +369,16 @@ theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
 indices, whose maps agree through the isomorphism `eqToHom` of cells, agree on multiples of the
 standard generators of the orientation modules. -/
 theorem chainsLof_zsmul_stdSimplexOrientation_of_idx_eq {m : ℕ}
-    {g g' : simplicial.{u}.Generator X m} (hidx : g.idx = g'.idx)
+    {g g' : (simplicial.{u}.cellMapFamily X).Generator m} (hidx : g.idx = g'.idx)
     (hmap : ∀ x,
-      g.map x = g'.map (ConcreteCategory.hom (eqToHom (congrArg simplicial.cell hidx)) x))
+      g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg simplicial.cell hidx)) x))
     (k : ℤ) :
-    chainsLof R g (1 ⊗ₜ (k • PLCell.stdSimplexOrientation
+    Family.chainsLof R g (1 ⊗ₜ (k • PLCell.stdSimplexOrientation
         (⊤ : (PLCell.simplex.{u} g.idx.down).Idx))) =
-      k • chainsLof R g' (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  rw [chainsLof_eq_of_idx_eq hidx hmap, LinearMap.comp_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul,
+      k • Family.chainsLof R g' (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
+  rw [Family.chainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap),
+    LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.map_smul,
     PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down hidx),
     TensorProduct.tmul_smul, LinearMap.map_smul_of_tower]
 
@@ -385,10 +389,10 @@ times the summand of the generator of the face `δ i σ` of the singular simplex
 generator. -/
 theorem chainsLof_face_simplexFacet_simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n + 1⦌)
     (i : Fin (n + 2)) (hs) :
-    chainsLof R ((simplicialGenerator σ).face (PLCell.simplexFacet i) hs)
+    Family.chainsLof R ((simplicialGenerator σ).face (PLCell.simplexFacet i) hs)
         (1 ⊗ₜ simplicial.faceCoeff (simplicialGenerator σ).idx (PLCell.simplexFacet i) hs
           (PLCell.stdSimplexOrientation ⊤)) =
-      (-1 : ℤ) ^ (i : ℕ) • chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))
+      (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))
         (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
   have hidx : ((simplicialGenerator σ).face (PLCell.simplexFacet i) hs).idx =
       (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ)).idx :=
@@ -408,7 +412,7 @@ theorem chainsLof_face_simplexFacet_simplicialGenerator (σ : (TopCat.toSSet.obj
   rw [e, hstd, simplicial_faceCoeff_stdSimplexOrientation (v := ⟨i⟩) (PLCell.coe_simplexFacet i),
     hstd']
   refine chainsLof_zsmul_stdSimplexOrientation_of_idx_eq R hidx (fun x => ?_) _
-  refine (Generator.face_map_apply _ _ hs x).trans ?_
+  refine (CellMapFamily.face_val_apply _ _ hs x).trans ?_
   refine (congrArg (X.toSSetObjEquiv _ σ) ?_).trans
     (TopCat.toSSetObjEquiv_δ_apply σ i _).symm
   exact PLCell.down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i x
@@ -418,7 +422,8 @@ open scoped Classical in
 `R`-module `M` that sends the summand of a generator `g` to the multiples of `f g`: it sends
 `r ⊗ k • e` to `k • r • f g`, where `e` is the standard generator of the orientation module of
 the cell of `g` (`SymplecticGeometry.MFSet.simplicialChainsDesc_chainsLof_tmul`). -/
-def simplicialChainsDesc {M : ModuleCat.{u} R} (f : simplicial.{u}.Generator X n → M) :
+def simplicialChainsDesc {M : ModuleCat.{u} R}
+    (f : (simplicial.{u}.cellMapFamily X).Generator n → M) :
     (simplicial.{u}.chains X R).X n ⟶ M :=
   ModuleCat.ofHom (LinearMap.liftBaseChange R
     (DirectSum.toModule ℤ _ M fun g =>
@@ -430,15 +435,17 @@ def simplicialChainsDesc {M : ModuleCat.{u} R} (f : simplicial.{u}.Generator X n
 /-- `SymplecticGeometry.MFSet.simplicialChainsDesc` on the summand of a generator `g`: it sends
 `r ⊗ z` to `k • r • f g`, where `z` is `k` times the standard generator. -/
 theorem simplicialChainsDesc_chainsLof_tmul {M : ModuleCat.{u} R}
-    (f : simplicial.{u}.Generator X n → M) (g : simplicial.{u}.Generator X n) (r : R)
+    (f : (simplicial.{u}.cellMapFamily X).Generator n → M)
+        (g : (simplicial.{u}.cellMapFamily X).Generator n) (r : R)
     (z : (simplicial.cell g.idx).orientation ⊤) :
-    (simplicialChainsDesc R f).hom (chainsLof R g (r ⊗ₜ z)) =
+    (simplicialChainsDesc R f).hom (Family.chainsLof R g (r ⊗ₜ z)) =
       ((PLCell.stdSimplexOrientationEquiv
           (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm z : ℤ) • r • f g := by
   classical
-  rw [chainsLof_apply, LinearMap.baseChange_tmul, simplicialChainsDesc, ModuleCat.hom_ofHom,
+  rw [Family.chainsLof_apply, LinearMap.baseChange_tmul, simplicialChainsDesc, ModuleCat.hom_ofHom,
     LinearMap.liftBaseChange_tmul,
-    intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
+        LinearEquiv.coe_toLinearMap,
     LinearMap.toSpanSingleton_apply, smul_comm]
 
 variable (X) in
@@ -457,10 +464,12 @@ The coercion of the linear map is written out with the domain `R ⊗[ℤ]` the c
 `simp` reduces the domain `(simplicial.chains X R).X n` of the morphism to it before it looks
 for lemmas, and does not find one stated over the unreduced domain. -/
 @[simp]
-theorem simplicialChainsToSingular_chainsLof_tmul (g : simplicial.{u}.Generator X n) (r : R)
+theorem simplicialChainsToSingular_chainsLof_tmul (g : (simplicial.{u}.cellMapFamily X).Generator n)
+    (r : R)
     (z : (simplicial.cell g.idx).orientation ⊤) :
-    @DFunLike.coe (R ⊗[ℤ] simplicial.intChains X n →ₗ[R] ((singularChains R).obj X).X n) _ _ _
-        (simplicialChainsToSingular X R n).hom (chainsLof R g (r ⊗ₜ z)) =
+    @DFunLike.coe
+        (R ⊗[ℤ] (simplicial.cellMapFamily X).intChains n →ₗ[R] ((singularChains R).obj X).X n) _ _ _
+        (simplicialChainsToSingular X R n).hom (Family.chainsLof R g (r ⊗ₜ z)) =
       ((PLCell.stdSimplexOrientationEquiv
           (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm z : ℤ) •
         simplexChain (simplicialGeneratorEquiv X n g) r := by
@@ -473,7 +482,7 @@ the orientation module. -/
 def singularToSimplicialChains (n : ℕ) :
     ((singularChains R).obj X).X n ⟶ (simplicial.{u}.chains X R).X n :=
   ModuleCat.ofHom (chainsDesc fun σ =>
-    chainsLof R (simplicialGenerator σ) (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤))
+    Family.chainsLof R (simplicialGenerator σ) (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤))
 
 /-- The map from the singular chains to the chains of the standard simplicial MF-set sends a
 singular simplex with coefficient `r` to `r` times the standard generator in the summand of its
@@ -483,9 +492,10 @@ The coercion of the linear map is written out with the codomain `R ⊗[ℤ]` the
 for the reason given at `SymplecticGeometry.MFSet.simplicialChainsToSingular_chainsLof_tmul`. -/
 @[simp]
 theorem singularToSimplicialChains_simplexChain (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :
-    @DFunLike.coe (((singularChains R).obj X).X n →ₗ[R] R ⊗[ℤ] simplicial.intChains X n) _ _ _
+    @DFunLike.coe
+        (((singularChains R).obj X).X n →ₗ[R] R ⊗[ℤ] (simplicial.cellMapFamily X).intChains n) _ _ _
         (singularToSimplicialChains X R n).hom (simplexChain σ r) =
-      chainsLof R (simplicialGenerator σ) (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
+      Family.chainsLof R (simplicialGenerator σ) (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
   (chainsDesc_simplexChain (V := (simplicial.{u}.chains X R).X n) _ σ r).trans (by
     rw [← map_smul, TensorProduct.smul_tmul', smul_eq_mul, mul_one])
 
@@ -498,7 +508,7 @@ def simplicialChainsXIso (n : ℕ) :
     (simplicial.{u}.chains X R).X n ≅ ((singularChains R).obj X).X n where
   hom := simplicialChainsToSingular X R n
   inv := singularToSimplicialChains X R n
-  hom_inv_id := chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
+  hom_inv_id := Family.chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
     obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq z
     simp [TensorProduct.tmul_smul]
   inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
@@ -517,7 +527,7 @@ theorem singularToSimplicialChains_comp_d (n : ℕ) :
       (PLCell.simplex.{u} (n + 1)).dim (PLCell.simplexFacet i) + 1 := by
     rw [PLCell.simplex_dim_top, PLCell.simplex_dim_simplexFacet]
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    singularToSimplicialChains_simplexChain, chains_d_chainsLof_tmul,
+    singularToSimplicialChains_simplexChain, Family.chains_d_chainsLof_tmul,
     singularChains_d_simplexChain, map_sum, finsum_eq_sum_of_fintype]
   have he : Function.Bijective (fun i =>
       (⟨PLCell.simplexFacet i, hs i⟩ : {s : (PLCell.simplex.{u} (n + 1)).Idx //
@@ -529,7 +539,7 @@ theorem singularToSimplicialChains_comp_d (n : ℕ) :
   dsimp only
   have h : (singularToSimplicialChains X R n).hom
       ((-1 : ℤ) ^ (i : ℕ) • simplexChain ((TopCat.toSSet.obj X).δ i σ) (1 : R)) =
-      (-1 : ℤ) ^ (i : ℕ) • chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))
+      (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))
         (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
     rw [LinearMap.map_smul_of_tower, singularToSimplicialChains_simplexChain]
   rw [h]
@@ -621,7 +631,7 @@ coefficients in `ULift ℤ`, followed by the multiplication `ULift ℤ ⊗[ℤ] 
 `n`-simplex goes to the standard generator of the summand of its generator
 `SymplecticGeometry.MFSet.simplicialGenerator`. -/
 def singularToSimplicialIntChains (n : ℕ) :
-    ((singularChains (ULift.{u} ℤ)).obj K).X n →+ simplicial.{u}.intChains K n :=
+    ((singularChains (ULift.{u} ℤ)).obj K).X n →+ (simplicial.{u}.cellMapFamily K).intChains n :=
   (LinearMap.liftBaseChange (ULift.{u} ℤ) LinearMap.id).toAddMonoidHom.comp
     (singularToSimplicialChains K (ULift.{u} ℤ) n).hom.toAddMonoidHom
 
@@ -632,10 +642,10 @@ the summand of the generator of `σ`. -/
 theorem singularToSimplicialIntChains_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj K) _⦋n⦌)
     (a : ULift.{u} ℤ) :
     singularToSimplicialIntChains K n (simplexChain σ a) =
-      a.down • simplicial.intChainsLof (simplicialGenerator σ)
+      a.down • Family.intChainsLof (simplicialGenerator σ)
         (PLCell.stdSimplexOrientation ⊤) := by
   simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
-  rw [singularToSimplicialChains_simplexChain, chainsLof_tmul, LinearMap.liftBaseChange_tmul,
+  rw [singularToSimplicialChains_simplexChain, Family.chainsLof_tmul, LinearMap.liftBaseChange_tmul,
     LinearMap.id_apply, ULift.smul_def]
 
 /-- The image of a singular simplex `σ` with coefficient `a` in `ULift ℤ`, tensored with `r`, is
@@ -646,7 +656,7 @@ theorem tmul_singularToSimplicialIntChains_simplexChain (R : Type u) [CommRing R
     r ⊗ₜ[ℤ] singularToSimplicialIntChains K n (simplexChain σ a) =
       (singularToSimplicialChains K R n).hom (simplexChain σ ((a.down : R) * r)) := by
   rw [singularToSimplicialIntChains_simplexChain, singularToSimplicialChains_simplexChain,
-    TensorProduct.tmul_smul, chainsLof_tmul, TensorProduct.smul_tmul', zsmul_eq_mul]
+    TensorProduct.tmul_smul, Family.chainsLof_tmul, TensorProduct.smul_tmul', zsmul_eq_mul]
 
 variable (K) in
 /-- The map `singularToSimplicialIntChains` commutes with the differentials, as
@@ -654,17 +664,18 @@ variable (K) in
 theorem singularToSimplicialIntChains_d (n : ℕ)
     (c : ((singularChains (ULift.{u} ℤ)).obj K).X (n + 1)) :
     singularToSimplicialIntChains K n (((singularChains (ULift.{u} ℤ)).obj K).d (n + 1) n c) =
-      simplicial.intDifferential K n (singularToSimplicialIntChains K (n + 1) c) := by
+      (simplicial.cellMapFamily K).intDifferential n
+        (singularToSimplicialIntChains K (n + 1) c) := by
   have h := congrArg (fun f => f.hom c)
     (singularToSimplicialChains_comp_d (X := K) (ULift.{u} ℤ) n)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   rw [singularToSimplicialIntChains, singularToSimplicialIntChains, AddMonoidHom.comp_apply,
     AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe,
-    LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe, ← h, chains_d_apply]
+    LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe, ← h, Family.chains_d_apply]
   exact LinearMap.congr_fun (LinearMap.liftBaseChange_comp_baseChange (ULift.{u} ℤ)
-    (h₁ := .id) (h₂ := .id) (f := simplicial.intDifferential K n)
-    (f' := { simplicial.intDifferential K n with
-      map_smul' := fun r m => (simplicial.intDifferential K n).map_smul r.down m })
+    (h₁ := .id) (h₂ := .id) (f := (simplicial.cellMapFamily K).intDifferential n)
+    (f' := { (simplicial.cellMapFamily K).intDifferential n with
+      map_smul' := fun r m => ((simplicial.cellMapFamily K).intDifferential n).map_smul r.down m })
     (LinearMap.ext fun _ => rfl)) _
 
 /-- The map `singularToSimplicialIntChains` is natural in the space, as the inverse of

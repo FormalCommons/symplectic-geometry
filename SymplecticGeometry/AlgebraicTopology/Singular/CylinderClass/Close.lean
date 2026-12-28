@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 public import SymplecticGeometry.Topology.Homotopy.Equiconnecting
 import SymplecticGeometry.Topology.Homotopy.Square
 
@@ -46,6 +46,8 @@ equal ends, `SymplecticGeometry.CylinderClass.mk_eq_mk_of_isEquiconnecting`, thi
   loops along the connecting paths.
 * `SymplecticGeometry.CylinderClass.mk_eq_ofEquiconnecting_trans`: the class of a cylinder in terms
   of the class of a close cylinder whose ends are close to its own.
+* `SymplecticGeometry.CylinderClass.cast_ofEquiconnecting_trans_trans_symm`: a class conjugated by
+  the classes along the connecting paths, read between equal loops.
 -/
 
 public section
@@ -83,6 +85,28 @@ theorem ofEquiconnecting_self {W : Set (X × X)} {l : X × X → I → X}
   congr 1
   ext p
   simp [h.apply_self]
+
+/-- The class along the connecting paths, transported along equalities of its end loops, is the
+class along the connecting paths between the new end loops. -/
+theorem cast_ofEquiconnecting {W : Set (X × X)} {l : X × X → I → X}
+    (h : TauCeti.IsEquiconnecting W l) {a a' b b' : C(AddCircle (1 : ℝ), X)} (ha : a = a')
+    (hb : b = b') (hab : ∀ θ, (a θ, b θ) ∈ W) (hab' : ∀ θ, (a' θ, b' θ) ∈ W) :
+    (ofEquiconnecting h a b hab).cast ha hb = ofEquiconnecting h a' b' hab' := by
+  subst ha hb
+  exact cast_rfl _
+
+/-- A class `Q` from `x` to `y`, conjugated by the classes along the connecting paths from the
+loops `a` and `b` to `x` and `y`, and transported along `a = a'` and `b = b'`, is `Q` conjugated
+by the classes along the connecting paths from `a'` and `b'`. -/
+theorem cast_ofEquiconnecting_trans_trans_symm {W : Set (X × X)} {l : X × X → I → X}
+    (h : TauCeti.IsEquiconnecting W l) {a a' b b' : C(AddCircle (1 : ℝ), X)} (ha : a = a')
+    (hb : b = b') (Q : CylinderClass x y) (hax : ∀ θ, (a θ, x θ) ∈ W)
+    (hax' : ∀ θ, (a' θ, x θ) ∈ W) (hby : ∀ θ, (b θ, y θ) ∈ W) (hby' : ∀ θ, (b' θ, y θ) ∈ W) :
+    ((ofEquiconnecting h a x hax).trans (Q.trans (ofEquiconnecting h b y hby).symm)).cast ha hb =
+      (ofEquiconnecting h a' x hax').trans (Q.trans (ofEquiconnecting h b' y hby').symm) := by
+  rw [cast_trans ha rfl hb, cast_ofEquiconnecting h ha rfl hax hax']
+  subst hb
+  rw [cast_rfl]
 
 /-- **Close cylinders with close ends.** Let `w` be a cylinder from `a` to `b` and `w'` one from
 `x` to `y`, whose pairs of values `(w p, w' p)` all lie in the domain `W` of an equiconnecting map
