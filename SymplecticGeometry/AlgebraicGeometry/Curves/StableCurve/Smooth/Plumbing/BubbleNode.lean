@@ -15,10 +15,12 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 
 For a tree of spheres `C : TreeCurve L` and a node `g : C.Flag`, the tree `C.bubbleNode g` has a
 new sphere at `g`, with the branch `(some g, true)` at `0`, the branch `(none, false)` at `∞` and
-the new mark `none` at `1` (`StableCurve/BubbleNode.lean`). This file gives two facts about it
+the new mark `none` at `1` (`StableCurve/BubbleNode.lean`). This file gives facts about it
 that are used to compute the plumbing of `C` with an extra point at a node, at vanishing gluing
 parameters, as in Pardon's Appendix C and McDuff–Salamon's Appendix D.
 
+* **Continuity.** The extension `C.extendBubbleNode g h a b` of a function `h` on the branches
+  of `C` depends continuously on `h`, `a` and `b` (`TreeCurve.continuous_extendBubbleNode`).
 * **Coordinates.** From Möbius coordinates `Z e` at the branches of `C` and vectors `y l` of its
   marks, `TreeCurve.bubbleNodeVec C g Z y` gives homogeneous coordinates of the special points of
   `C.bubbleNode g`: the branches keep the second columns of the matrices
@@ -65,6 +67,28 @@ open scoped Matrix
 namespace SymplecticGeometry.StableCurve
 
 namespace TreeCurve
+
+/-! ### Continuity of the extension of a function on the branches -/
+
+section Continuity
+
+variable {L : Type*} (C : TreeCurve L) (g : C.Flag)
+
+/-- The extension `C.extendBubbleNode g (h x) (a x) (b x)` of a function on the branches of `C` to
+those of `C.bubbleNode g` depends continuously on `x` when `h`, `a` and `b` do. -/
+@[fun_prop]
+theorem continuous_extendBubbleNode {X α : Type*} [TopologicalSpace X] [TopologicalSpace α]
+    {h : X → (serreGraph C.data).E → α} {a b : X → α} (hh : Continuous h) (ha : Continuous a)
+    (hb : Continuous b) : Continuous fun x ↦ C.extendBubbleNode g (h x) (a x) (b x) := by
+  refine continuous_pi fun e ↦ ?_
+  simp only [extendBubbleNode_def]
+  rcases C.bubbleNodeDartEquiv g e with e | _ | _
+  · simp only [Sum.elim_inl]
+    fun_prop
+  · simpa only [Sum.elim_inr, Bool.cond_false] using ha
+  · simpa only [Sum.elim_inr, Bool.cond_true] using hb
+
+end Continuity
 
 /-! ### Homogeneous coordinates on the tree with a new sphere -/
 

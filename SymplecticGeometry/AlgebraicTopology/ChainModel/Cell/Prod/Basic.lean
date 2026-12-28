@@ -702,13 +702,9 @@ theorem faceProdIso_apply {s : X.Idx} {t : Y.Idx}
 faces maps a pair of points to the pair of the points. -/
 @[simp]
 theorem inv_faceProdIso_apply_coe {s : X.Idx} {t : Y.Idx} (q : (X.face s).prod (Y.face t)) :
-    (inv (faceProdIso X Y s t) q).val = (q.1.val, q.2.val) :=
-  Prod.ext ((faceProdIso_apply_fst_coe _).symm.trans
-      (congrArg (fun r : (X.face s).prod (Y.face t) => r.1.val)
-        (IsIso.inv_hom_id_apply (faceProdIso X Y s t) q)))
-    ((faceProdIso_apply_snd_coe _).symm.trans
-      (congrArg (fun r : (X.face s).prod (Y.face t) => r.2.val)
-        (IsIso.inv_hom_id_apply (faceProdIso X Y s t) q)))
+    (inv (faceProdIso X Y s t) q).val = (q.1.val, q.2.val) := by
+  conv_rhs => rw [← IsIso.inv_hom_id_apply (faceProdIso X Y s t) q, faceProdIso_apply]
+  rfl
 
 /-- The order isomorphism of the indices of `faceProdIso X Y s t` maps an index to a pair whose
 first coordinate is the first coordinate of the index. -/
