@@ -12,17 +12,18 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 # The smoothed tree of spheres at zero gluing parameters
 
 Let `C : TreeCurve L` be a tree of spheres and `x p ∈ ℂ` positions of its special points,
-pairwise distinct on each component. With every gluing parameter zero, the plumbing of
+pairwise distinct on each component, in the affine coordinates `!![1, x (.inl e); 0, 1]` at the
+flag points. With every gluing parameter zero, the plumbing of
 `Smoothing/Basic.lean` smooths no node: each class of components is a single component, its own
 base component (`TauCeti.NodalGluing.FlagPairData.contractBase_contractClass_empty`), and the
 transition matrix from a component to itself is the identity
 (`TreeCurve.transitionMatrix_self`). So the Möbius transformation of each component onto its
-class is the identity (`TreeCurve.smoothingMoebius_zero`), every special point stays at its
-position (`TreeCurve.smoothingPoint_zero`), no point lies in a neck (`TreeCurve.offNecks_zero`),
-and every flag point, at the positions `x`, survives the smoothing
+class is the identity (`TreeCurve.smoothingMoebius_zero`), every special point stays at the
+point of its vector (`TreeCurve.smoothingPoint_zero`), no point lies in a neck
+(`TreeCurve.offNecks_zero`), and every flag point, at the positions `x`, survives the smoothing
 (`TreeCurve.zeroFlagPoints_zero`).
 
-The smoothed tree `C.smoothing x 0 h hx` is then the tree `C` with its special points moved to
+The smoothed tree `C.smoothing 0 h hx` is then the tree `C` with its special points moved to
 the positions `x` (`TreeCurve.moveSpecialPoints` of `Smooth/Plumbing/Stratum.lean`): the
 isomorphism `TreeCurve.smoothingZeroIso` sends the class of each component to that component by
 the identity of the sphere, and each node to itself (`TreeCurve.branchEquiv_smoothingZeroIso`).
@@ -79,15 +80,24 @@ variable {L : Type*} {C : TreeCurve L} (x : C.Flag × Bool ⊕ L → ℂ)
 identity**, since the class of a component is that component alone, and the transition matrix
 from a component to itself is the identity matrix. -/
 @[simp]
-theorem smoothingMoebius_zero (u : C.V) : C.smoothingMoebius x 0 u = 1 := by
+theorem smoothingMoebius_zero (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (u : C.V) :
+    C.smoothingMoebius Z 0 u = 1 := by
+  have h1 : C.transitionMatrix (C.branchMatrix Z 0)
+      (C.data.contractBase {f | (0 : C.Flag → ℂ) f ≠ 0}
+        (C.data.contractClass {f | (0 : C.Flag → ℂ) f ≠ 0} u)) u = 1 := by
+    rw [Set.setOf_zero_apply_ne_zero, FlagPairData.contractBase_contractClass_empty,
+      transitionMatrix_self]
   refine Units.ext ?_
-  rw [coe_smoothingMoebius, Units.val_one, Set.setOf_zero_apply_ne_zero,
-    FlagPairData.contractBase_contractClass_empty, transitionMatrix_self]
+  rw [smoothingMoebius_def, dite_eq_left (by rw [h1, Matrix.det_one]; exact one_ne_zero),
+    Matrix.GeneralLinearGroup.val_mkOfDetNeZero, h1, Units.val_one]
 
-/-- With every gluing parameter zero, each special point stays at its position. -/
+/-- With every gluing parameter zero, each special point stays at the point of its vector. -/
 @[simp]
-theorem smoothingPoint_zero (p : C.Flag × Bool ⊕ L) : C.smoothingPoint x 0 p = x p := by
-  rw [smoothingPoint_def, smoothingMoebius_zero, one_smul]
+theorem smoothingPoint_zero (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ) (p : C.Flag × Bool ⊕ L) :
+    C.smoothingPoint Z y 0 p = OnePoint.ofHomogeneous (y p) := by
+  rw [smoothingPoint_def, Set.setOf_zero_apply_ne_zero,
+    FlagPairData.contractBase_contractClass_empty, transitionMatrix_self, Matrix.one_mulVec]
 
 /-- With every gluing parameter zero, no point of the normalization is in a neck. -/
 @[simp]
@@ -104,13 +114,14 @@ theorem zeroFlagPoints_zero :
   simp [mem_zeroFlagPoints_iff]
 
 variable (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) 0 r)
-  (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+  (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![![x p, 1], ![x q, 1]]).det = 0 → p = q)
 
 /-- **The components of the smoothed tree at zero gluing parameters are those of `C`**: the class
 of a component contains that component alone
 (`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`). -/
-noncomputable def smoothingZeroComponentEquiv : (C.smoothing x 0 h hx).V ≃ C.V :=
-  (C.smoothingComponentEquiv x 0 h hx).trans
+noncomputable def smoothingZeroComponentEquiv : (C.smoothing 0 h hx).V ≃ C.V :=
+  (C.smoothingComponentEquiv 0 h hx).trans
     (C.data.contractClassEquivOfEmpty Set.setOf_zero_apply_ne_zero).symm
 
 /-- The component of the smoothed tree at zero gluing parameters that corresponds to a component
@@ -118,7 +129,7 @@ noncomputable def smoothingZeroComponentEquiv : (C.smoothing x 0 h hx).V ≃ C.V
 form, and it would rewrite the left side of `TreeCurve.smoothingZeroIso_mk`. -/
 theorem smoothingZeroComponentEquiv_symm_apply (u : C.V) :
     (C.smoothingZeroComponentEquiv x h hx).symm u =
-      (C.smoothingComponentEquiv x 0 h hx).symm (C.data.contractClass _ u) := by
+      (C.smoothingComponentEquiv 0 h hx).symm (C.data.contractClass _ u) := by
   rw [smoothingZeroComponentEquiv, Equiv.symm_trans_apply, Equiv.symm_symm,
     FlagPairData.contractClassEquivOfEmpty_apply]
 
@@ -126,33 +137,34 @@ theorem smoothingZeroComponentEquiv_symm_apply (u : C.V) :
 parameters is `u`. -/
 theorem smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass (u : C.V) :
     C.smoothingZeroComponentEquiv x h hx
-        ((C.smoothingComponentEquiv x 0 h hx).symm (C.data.contractClass _ u)) = u := by
+        ((C.smoothingComponentEquiv 0 h hx).symm (C.data.contractClass _ u)) = u := by
   rw [← smoothingZeroComponentEquiv_symm_apply, Equiv.apply_symm_apply]
 
 /-- The nodes of the smoothed tree at zero gluing parameters are those of `C`. -/
-noncomputable def smoothingZeroNodeEquiv : (C.smoothing x 0 h hx).Flag ≃ C.Flag :=
-  (C.smoothingNodeEquiv x 0 h hx).trans (Equiv.subtypeUnivEquiv fun _ ↦ rfl)
+noncomputable def smoothingZeroNodeEquiv : (C.smoothing 0 h hx).Flag ≃ C.Flag :=
+  (C.smoothingNodeEquiv 0 h hx).trans (Equiv.subtypeUnivEquiv fun _ ↦ rfl)
 
 /-- At zero gluing parameters, the node of `C` that `TreeCurve.smoothingNodeEquiv` gives for a
 node of the smoothed tree is the one that `TreeCurve.smoothingZeroNodeEquiv` gives. -/
 @[simp]
-theorem coe_smoothingNodeEquiv_zero (f : (C.smoothing x 0 h hx).Flag) :
-    (C.smoothingNodeEquiv x 0 h hx f : C.Flag) = C.smoothingZeroNodeEquiv x h hx f :=
+theorem coe_smoothingNodeEquiv_zero (f : (C.smoothing 0 h hx).Flag) :
+    (C.smoothingNodeEquiv 0 h hx f : C.Flag) = C.smoothingZeroNodeEquiv x h hx f :=
   (rfl)
 
 /-- **At zero gluing parameters the smoothed tree is `C` with its special points moved.** The
-isomorphism from `C.smoothing x 0 h hx` to `C.moveSpecialPoints` at the positions `x` that sends
+isomorphism from `C.smoothing 0 h hx` to `C.moveSpecialPoints` at the positions `x` that sends
 the class of each component to that component, by the identity of the sphere, and each node to
 itself (`TreeCurve.branchEquiv_smoothingZeroIso`). -/
 noncomputable def smoothingZeroIso :
-    (C.smoothing x 0 h hx).Iso (C.moveSpecialPoints (fun p ↦ (x p : OnePoint ℂ))
-      fun p q hpq h' ↦ hx p q hpq (OnePoint.coe_eq_coe.1 h')) :=
+    (C.smoothing 0 h hx).Iso (C.moveSpecialPoints (fun p ↦ (x p : OnePoint ℂ))
+      fun p q hpq h' ↦ hx p q hpq (by simp [Matrix.det_fin_two_of, OnePoint.coe_eq_coe.1 h'])) :=
   Iso.mk' (NodalGluing.Iso.ofBranchEquiv (C.smoothingZeroComponentEquiv x h hx)
       (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
       ((C.smoothingZeroNodeEquiv x h hx).prodCongr (Equiv.refl Bool)) (fun _ ↦ rfl)
       fun ⟨f, b⟩ ↦ by
-        have hs := C.specialPoint_smoothing x 0 h hx (.inl (f, b))
-        rw [Marking.specialPoint_inl, smoothingSpecialPointIndex_inl, smoothingPoint_zero] at hs
+        have hs := C.specialPoint_smoothing 0 h hx (.inl (f, b))
+        rw [Marking.specialPoint_inl, smoothingSpecialPointIndex_inl, smoothingPoint_zero,
+          OnePoint.ofHomogeneous_vecCons_one] at hs
         refine (Diffeomorph.sigmaCongr_apply _ _ _).trans
           (Eq.trans ?_ (flagPoint_data_moveSpecialPoints _ _).symm)
         rw [hs, coe_smoothingNodeEquiv_zero]
@@ -163,11 +175,12 @@ noncomputable def smoothingZeroIso :
       refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans
         (Eq.trans ?_ (marking_point_moveSpecialPoints _ l).symm)
       refine Sigma.ext ?_ (heq_of_eq ?_)
-      · rw [← (C.smoothingComponentEquiv x 0 h hx).symm_apply_apply
-          ((C.smoothing x 0 h hx).marking.point l).1,
+      · rw [← (C.smoothingComponentEquiv 0 h hx).symm_apply_apply
+          ((C.smoothing 0 h hx).marking.point l).1,
           smoothingComponentEquiv_fst_marking_point_smoothing]
         exact smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass x h hx _
-      · rw [Diffeomorph.coe_refl, id, snd_marking_point_smoothing, smoothingPoint_zero]
+      · rw [Diffeomorph.coe_refl, id, snd_marking_point_smoothing, smoothingPoint_zero,
+          OnePoint.ofHomogeneous_vecCons_one]
 
 /-- The isomorphism `C.smoothingZeroIso` sends the point `z` of the component of the smoothed tree
 that corresponds to a component `u` of `C` to the point `z` of `u`. -/
