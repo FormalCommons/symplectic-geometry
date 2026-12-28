@@ -253,6 +253,16 @@ theorem x_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
       (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) :=
   ⟨hb.x_mem_unstableSet j hj, Flow.mem_stableSet.2 (hb.tendsto_x j hj)⟩
 
+/-- The exit point `w j` of the tower from box `j < n` comes from `D.c (j + 1)` in backward time
+and tends to `D.c (j + 2)` in forward time: it lies on the orbit of `x j`. -/
+theorem w_mem_unstableSet_inter_stableSet {j : ℕ} (hj : j < n) :
+    w j ∈ (negGradientFlow g hf).unstableSet (D.c (j + 1)) ∩
+      (negGradientFlow g hf).stableSet (D.c (j + 1 + 1)) := by
+  obtain ⟨t, hw⟩ := ht.exists_eq_negGradientFlow hj
+  rw [hw]
+  exact Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t
+    (hb.x_mem_unstableSet_inter_stableSet hj)
+
 /-- The first point of the broken chain lies on the orbit of `(D.B 0).read (y₀, 0)`. -/
 theorem fst_mem_orbit :
     (P (0, s, v₀)).1 ∈ (negGradientFlow g hf).orbit ((D.B 0).read (y₀, 0)) :=
