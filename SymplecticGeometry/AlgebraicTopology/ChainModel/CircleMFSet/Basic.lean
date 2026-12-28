@@ -159,15 +159,10 @@ theorem circleShearFaceIso_apply (i : B.ι) (s : ((B.cell i).prod PLCell.circle)
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
           (c i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩) x.val.2) :
         (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) := by
-  have hx := PLCell.eqToHom_face_apply_coe (PLCell.prod_circle_idx_eq_mk s) x
-  have hp : PLCell.faceProdCircleIso (B.cell i) _
-      (eqToHom (congrArg ((B.cell i).prod PLCell.circle).face
-        (PLCell.prod_circle_idx_eq_mk s)) x) =
-      (⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩, x.val.2) :=
-    Prod.ext (Subtype.ext (by rw [PLCell.faceProdCircleIso_apply_fst_coe, hx]))
-      (by rw [PLCell.faceProdCircleIso_apply_snd, hx])
   rw [circleShearFaceIso_def, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-    hp, PLCell.circleShearProd_apply]
+    PLCell.faceProdCircleIso_apply]
+  simp only [PLCell.eqToHom_face_apply_coe (PLCell.prod_circle_idx_eq_mk s) x,
+    PLCell.circleShearProd_apply]
 
 /-- The first coordinate of the image of a stratum `t` under `MFSet.circleShearFaceIso` at `s` is
 the image of `t.val.1` under the face identification of `B`. -/

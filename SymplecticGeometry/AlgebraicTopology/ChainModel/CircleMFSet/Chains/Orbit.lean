@@ -29,7 +29,14 @@ Hence the orbit maps form a morphism of families over `Y.base`,
 `Y.equivariantFamily X` to the family of continuous maps from the base cells to the orbit space,
 `Y.base.cellMapFamily (orbitRel.Quotient Circle (X × Y.space))`.
 
-It is natural in continuous equivariant maps `f : X → X'`: the morphism of families
+The orbit map of `σ` lies over the map `n ↦ [Y.map i n]` to `Y.space/S¹`, and determines `σ`:
+two equivariant maps with the same orbit map agree at `(n, 0)` up to an element of the circle that
+fixes `Y.map i n`, hence is `1`, since the circle acts freely on `Y.space`. When the action on `X`
+is continuous, every continuous map `x` from the base cell to `X` gives the equivariant map
+`(n, a) ↦ (a • x n, a • Y.map i n)` (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.ofMap`),
+whose orbit map is `n ↦ [x n, Y.map i n]`.
+
+The orbit maps are natural in continuous equivariant maps `f : X → X'`: the morphism of families
 `SymplecticGeometry.CircleMFSet.equivariantFamilyMap` induced by `f`, followed by the orbit maps,
 is the orbit maps followed by the morphism of families of continuous maps
 `SymplecticGeometry.MFSet.cellMapFamilyMap` of the map of orbit spaces induced by `f × id`
@@ -45,6 +52,8 @@ is the orbit maps followed by the morphism of families of continuous maps
   the orbit maps.
 * `SymplecticGeometry.CircleMFSet.orbitProdMap`: the continuous map of orbit spaces
   `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous equivariant map `f : X → X'`.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.ofMap`: the equivariant map over an index
+  with a given first component at the circle coordinate `0`.
 
 ## Main results
 
@@ -52,6 +61,10 @@ is the orbit maps followed by the morphism of families of continuous maps
   `σ (n, a)` is the value of the orbit map at `n`.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_faceAt`: the orbit map of the
   restriction to a face is the restriction of the orbit map.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap`: the orbit
+  map lies over `n ↦ [Y.map i n]`.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_injective`: an equivariant map is
+  determined by its orbit map.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_postcomp`: the orbit map of the
   composite with a continuous equivariant map `f` is the orbit map followed by the map of orbit
   spaces induced by `f × id`.
@@ -143,6 +156,74 @@ theorem orbitMap_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c �
   ContinuousMap.ext fun n => by
     rw [orbitMap_apply, ContinuousMap.comp_apply, orbitMap_apply, postcomp_map_apply,
       orbitProdMap_mk]
+
+/-- The orbit map of an equivariant map `σ` over `i` lies over the map `n ↦ [Y.map i n]`: the map of
+orbit spaces `(X × Y.space)/S¹ → Y.space/S¹` induced by the second projection sends
+`σ.orbitMap n` to the orbit of `Y.map i n`. -/
+@[simp]
+theorem orbitRelQuotientMap_snd_orbitMap {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
+    (n : Y.base.cell i) :
+    (MulActionHom.snd Circle X Y.space).orbitRelQuotientMap (σ.orbitMap n) =
+      Quotient.mk _ (Y.map i n) := by
+  rw [orbitMap_apply, MulActionHom.orbitRelQuotientMap_mk, MulActionHom.snd_apply, σ.snd_map,
+    CircleCell.totalMap_apply, AddCircle.toCircle_zero, one_smul]
+  rfl
+
+/-- **Equivariant maps are determined by their orbit maps**: two equivariant maps over an index
+with the same orbit map are equal. Their values at `(n, 0)` lie in one orbit and have the same
+second component `Y.map i n`, on which the circle acts freely. -/
+theorem orbitMap_injective {i : Y.base.ι} :
+    Function.Injective (orbitMap : Y.EquivariantCellMap X i → _) := by
+  intro σ τ h
+  have h0 (n : Y.base.cell i) :
+      σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) =
+        τ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) := by
+    have hn := congrArg (fun φ => φ n) h
+    simp only [orbitMap_apply] at hn
+    obtain ⟨c, hc⟩ := orbitRel_apply.mp (Quotient.exact hn)
+    have hc2 := congrArg Prod.snd hc
+    rw [Prod.smul_snd, σ.snd_map, τ.snd_map] at hc2
+    obtain rfl : c = 1 := IsCancelSMul.right_cancel c 1 _ (hc2.trans (one_smul Circle _).symm)
+    simp only [one_smul] at hc
+    exact hc.symm
+  refine EquivariantCellMap.ext fun ⟨n, a⟩ => ?_
+  have hσ := σ.map_add n 0 a
+  have hτ := τ.map_add n 0 a
+  rw [zero_add] at hσ hτ
+  rw [hσ, hτ, h0]
+
+variable [ContinuousSMul Circle X]
+
+/-- The **equivariant map over an index `i` with first component `x`** at the circle coordinate
+`0`: for a continuous map `x` from the base cell of `i` to `X`, the equivariant map that sends
+`(n, a)` to `(a • x n, a • Y.map i n)`. -/
+def ofMap {i : Y.base.ι} (x : C(Y.base.cell i, X)) : Y.EquivariantCellMap X i where
+  map := (CircleCell.totalMap ⟨Y.base.cell i, x⟩).prodMk (Y.circleCell i).totalMap
+  map_add p a b :=
+    Prod.ext (CircleCell.totalMap_add ⟨Y.base.cell i, x⟩ p a b)
+      ((Y.circleCell i).totalMap_add p a b)
+  snd_map _ := rfl
+
+/-- The map of the equivariant map with first component `x` is the pair of the maps of the circle
+cells `(base, x)` and `Y.circleCell i`. -/
+theorem ofMap_map {i : Y.base.ι} (x : C(Y.base.cell i, X)) :
+    (ofMap x).map = (CircleCell.totalMap ⟨Y.base.cell i, x⟩).prodMk (Y.circleCell i).totalMap :=
+  (rfl)
+
+/-- The equivariant map with first component `x` sends `(n, a)` to `(a • x n, a • Y.map i n)`. -/
+@[simp]
+theorem ofMap_map_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (p : (Y.circleCell i).total) :
+    (ofMap x).map p = ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p) := by
+  rw [ofMap_map, ContinuousMap.prod_eval, CircleCell.totalMap_apply]
+
+/-- The orbit map of the equivariant map with first component `x` sends `n` to the orbit of
+`(x n, Y.map i n)`. -/
+@[simp]
+theorem orbitMap_ofMap_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (n : Y.base.cell i) :
+    (ofMap x).orbitMap n = Quotient.mk _ (x n, Y.map i n) := by
+  rw [orbitMap_apply, ofMap_map_apply, CircleCell.totalMap_apply, AddCircle.toCircle_zero,
+    one_smul, one_smul]
+  rfl
 
 end EquivariantCellMap
 
