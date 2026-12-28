@@ -321,8 +321,7 @@ theorem exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses
     exact ⟨1, one_ne_zero, x p, by simp, .inl ⟨rfl, rfl⟩⟩
   obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hum)
   -- The reverse of the first branch `e'` of the path from `u` to `m` is its last branch.
-  obtain ⟨e', he', hs'⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (C.isTree.nonempty_path u m)) hum
+  obtain ⟨e', hs', he'⟩ := exists_crosses_of_ne hum
   replace he' := SerreGraph.crosses_rev.2 he'
   have hpe : p ≠ .inl ((serreGraph C.data).rev ((serreGraph C.data).rev e')) := by
     rintro rfl

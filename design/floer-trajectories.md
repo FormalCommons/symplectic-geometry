@@ -1729,7 +1729,7 @@ solutions of the linear equation.
   in the frame, `z ↦ (Φ z).inverse ∘L x.cylinderFiniteTerm w i z`, is
   continuous, and does not depend on the charts of `M`; with
   `exists_cylinderFiniteTerm_eq_zero` it puts $e^{\kappa}\Phi^{-1}$ of the
-  finite term into every `Lᵖ` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
+  finite term into every `L^r` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
   since the return maps depend continuously on `δ'` and are nondegenerate
   at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ r`,
