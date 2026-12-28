@@ -204,6 +204,8 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   inverse of the base change isomorphism.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
+* `TopCat.Sheaf.pullbackPushforwardBaseChange_app_of_comp_eq`: the same when the vertical sides
+  of the outer square are equal to the composites, not equal to them by definition.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`: the same for two commutative squares
   pasted side by side, up to the identifications of the pushforwards along composites.
 * `TopologicalSpace.Opens.pullbackPushforwardBaseChange_comp_app`: the same for the main case of
@@ -830,6 +832,26 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
     ((((pullback A (f' ≫ g')).obj G).presheaf.map_comp _ _).symm.trans
       (congrArg ((pullback A (f' ≫ g')).obj G).presheaf.map
         (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))))
+
+/-- The base change morphism of two commutative squares `f' ≫ i = i' ≫ f` and
+`g' ≫ k = i ≫ g` pasted along `i : Y' ⟶ Y`, for an outer square `e' ≫ k = i' ≫ e` whose vertical
+sides are equal to the composites, `f ≫ g = e` and `f' ≫ g' = e'`: at a sheaf `G` on `Z'`, the
+base change morphism `e^* k_* G ⟶ i'_* e'^* G` of the outer square is the base change morphism
+of the lower square pulled back along `f`, followed by that of the upper square at `g'^* G`, read
+through the isomorphisms `g^* ⋙ f^* ≅ e^*` and `g'^* ⋙ f'^* ≅ e'^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq` for these equalities. With `e = f ≫ g` and `e' = f' ≫ g'`
+this is `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`. The outer square `h` follows from
+the others; it is an argument so that any proof of it may be given. -/
+theorem pullbackPushforwardBaseChange_app_of_comp_eq {e : X ⟶ Z} {e' : X' ⟶ Z'}
+    (h₁ : f' ≫ i = i' ≫ f) (h₂ : g' ≫ k = i ≫ g) (he : f ≫ g = e) (he' : f' ≫ g' = e')
+    (h : e' ≫ k = i' ≫ e) (G : Z'.Sheaf A) :
+    (pullbackPushforwardBaseChange A h).app G =
+      (pullbackCompIsoOfEq A he).inv.app ((pushforward A k).obj G) ≫
+        (pullback A f).map ((pullbackPushforwardBaseChange A h₂).app G) ≫
+        (pullbackPushforwardBaseChange A h₁).app ((pullback A g').obj G) ≫
+        (pushforward A i').map ((pullbackCompIsoOfEq A he').hom.app G) := by
+  subst he he'
+  exact pullbackPushforwardBaseChange_comp_app A h₁ h₂ G
 
 section Paste
 
