@@ -48,6 +48,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   (`IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype`).
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
   `id × f` sends only `(a, x)` to `(a, y)`.
+* `ContinuousMap.prodMap_smul_of_smul_eq_self`: the product of a map that commutes with an action
+  of `G` and a map between spaces on which `G` acts trivially commutes with the action.
 
 ## Implementation notes
 
@@ -145,6 +147,16 @@ theorem preimage_id_prodMap_singleton_subset {γ : Type*} [TopologicalSpace γ] 
   simp only [Set.mem_preimage, prodMap_apply, coe_id,
     Set.mem_singleton_iff, Prod.ext_iff] at hp
   exact Prod.ext hp.1 (hf hp.2)
+
+/-- The product `φ × ψ` of a map `φ` that commutes with the action of `G` and any map `ψ` between
+spaces on which `G` acts trivially commutes with the action of `G`. -/
+theorem prodMap_smul_of_smul_eq_self {G X X₁ X' X₁' : Type*}
+    [TopologicalSpace X] [TopologicalSpace X₁] [TopologicalSpace X'] [TopologicalSpace X₁']
+    [SMul G X] [SMul G X₁] [SMul G X'] [SMul G X₁'] (φ : C(X, X₁))
+    (hφ : ∀ (c : G) (x : X), φ (c • x) = c • φ x) (ψ : C(X', X₁'))
+    (hX' : ∀ (c : G) (x : X'), c • x = x) (hX₁' : ∀ (c : G) (x : X₁'), c • x = x) (c : G)
+    (x : X × X') : φ.prodMap ψ (c • x) = c • φ.prodMap ψ x :=
+  Prod.ext (hφ c x.1) ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm)
 
 /-- The restriction `C(s, t)` of a continuous map `f : C(α, β)` that maps `s` into `t`: the
 continuous map underlying `Set.MapsTo.restrict`. Unlike Mathlib's `ContinuousMap.restrictPreimage`,
