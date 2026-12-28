@@ -157,7 +157,8 @@ theorem alexanderWhitneyDiagonal_comp_tensorHom_fst_snd :
       alexanderWhitney X Y R S := by
   have hdiag : lift (𝟙 (X ⊗ Y)) (𝟙 (X ⊗ Y)) ≫ (fst X Y ⊗ₘ snd X Y) = 𝟙 (X ⊗ Y) := by
     ext <;> simp
-  rw [TauCeti.alexanderWhitneyDiagonal_def, (SSet.chainComplexFunctor C).map_id]
+  rw [TauCeti.alexanderWhitneyDiagonal_eq_comp_alexanderWhitney,
+    (SSet.chainComplexFunctor C).map_id]
   simp only [NatTrans.id_app, Category.id_comp, Category.assoc]
   rw [← alexanderWhitney_naturality, ← Category.assoc, SSet.chainComplexMap, SSet.chainComplexMap,
     ← Functor.map_comp, ← Functor.map_comp, hdiag, CategoryTheory.Functor.map_id,

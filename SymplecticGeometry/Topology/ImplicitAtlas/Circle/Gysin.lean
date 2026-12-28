@@ -282,8 +282,8 @@ theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
             (j + finrank ℝ (ULift.{u} ℂ)) ≫
         ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extendHomologyIso
-            (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
-            (ComplexShape.embeddingDownNatAdd_f _ j)).hom ≫
+            (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))
+            (ComplexShape.embeddingDownAdd_f _ j)).hom ≫
         eqToHom (Functor.congr_obj
           (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm
           (base.obj P)) := by

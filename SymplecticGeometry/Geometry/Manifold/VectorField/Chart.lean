@@ -144,7 +144,6 @@ theorem VectorField.mpullback_extChartAt_symm_self (V : (x : M) → TangentSpace
     mpullback 𝓘(𝕜, E) I (extChartAt I x).symm V (extChartAt I x x) = V x := by
   simpa [I.range_eq_univ, mpullbackWithin_univ] using mpullbackWithin_extChartAt_symm_self V x
 
-omit [I.Boundaryless] in
 variable [IsManifold I 1 M]
 
 /-- On a boundaryless model, at a point `u` of the target of the extended chart `e` at `x`, the

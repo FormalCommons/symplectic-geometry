@@ -220,7 +220,8 @@ theorem map_realizationSubcomplexRelCWComplex {L M : PreAbstractSimplicialComple
   let := realizationCWComplex K
   refine (RelCWComplex.Subcomplex.map_relCWComplex (realizationSubcomplexOfLE K h) n i).trans ?_
   rw [CWComplex.Subcomplex.map_def, ← map_realizationCellEquiv_symm]
-  exact congrArg _ (by rw [realizationSubcomplexRelCWComplexCellEquiv_apply, Equiv.symm_apply_apply])
+  exact congrArg _ (by
+    rw [realizationSubcomplexRelCWComplexCellEquiv_apply, Equiv.symm_apply_apply])
 
 /-- The open cell of a relative `n`-cell of the polyhedron of `M` over the polyhedron of `L` is the
 set of points of `|K|` whose barycentric support is the face of that cell. -/

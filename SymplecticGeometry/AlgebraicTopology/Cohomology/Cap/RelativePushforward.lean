@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.AbsoluteRelative
 public import TauCeti.AlgebraicTopology.Cohomology.Cap.Pushforward
+public import TauCeti.Algebra.Homology.Embedding.Add
 
 /-!
 # Capping relative chains with an absolute cocycle, then pushing forward
@@ -28,7 +29,7 @@ map of `p` on relative chains. On homology it is, up to the sign `(-1)^(n j)`, t
 
 It is the counterpart of Tau Ceti's `TopPair.pushforwardCapChainMap`, which caps relative chains
 with a *relative* cocycle and lands in the absolute chains of the target, and it uses the same sign
-`(-1)^(n j)` and the same placement of the target (extended along `embeddingDownNatAdd n`).
+`(-1)^(n j)` and the same placement of the target (extended along `embeddingDownAdd n`).
 
 ## Main definitions and results
 
@@ -92,7 +93,7 @@ Alexander–Whitney diagonal, with `K` acting on the relative chains of `P` by t
 def absolutePushforwardCapChainMap
     (φ : ((TopCat.toSSet.obj P.fst).chainComplex (ModuleCat.of K K)).X n ⟶ ModuleCat.of K K)
     (hφ : ((TopCat.toSSet.obj P.fst).chainComplex (ModuleCat.of K K)).d (n + 1) n ≫ φ = 0) :
-    P.singularChainComplex A ⟶ (Q.singularChainComplex A).extend (embeddingDownNatAdd n) :=
+    P.singularChainComplex A ⟶ (Q.singularChainComplex A).extend (embeddingDownAdd n) :=
   TauCeti.ChainComplex.capChainMap K (P.rightAlexanderWhitneyDiagonal (λ_ A).inv)
     ((toSSetPair.obj P).chainComplexPairing (λ_ A).hom ≫ singularChainComplexMap p A) n φ hφ
 
@@ -116,8 +117,8 @@ theorem absolutePushforwardCapChainMap_f_comp_extendXIso_hom
     (hφ : ((TopCat.toSSet.obj P.fst).chainComplex (ModuleCat.of K K)).d (n + 1) n ≫ φ = 0)
     (j m : ℕ) (h : n + j = m) :
     (absolutePushforwardCapChainMap p A n φ hφ).f m ≫
-        ((Q.singularChainComplex A).extendXIso (embeddingDownNatAdd n)
-          (by rw [embeddingDownNatAdd_f]; omega)).hom =
+        ((Q.singularChainComplex A).extendXIso (embeddingDownAdd n)
+          (by rw [embeddingDownAdd_f]; omega)).hom =
       ((-1 : ℤ) ^ (n * j)) • TauCeti.ChainComplex.capChain K
         (P.rightAlexanderWhitneyDiagonal (λ_ A).inv)
         ((toSSetPair.obj P).chainComplexPairing (λ_ A).hom ≫ singularChainComplexMap p A)
@@ -135,8 +136,8 @@ theorem homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom (q
     homologyMap (absolutePushforwardCapChainMap p A n
           ((P.fst.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles n φ)
           (TauCeti.ChainComplex.d_comp_linearYonedaObj_iCycles n (n + 1) φ)) m ≫
-        ((Q.singularChainComplex A).extendHomologyIso (embeddingDownNatAdd n)
-          ((embeddingDownNatAdd_f n q).trans (by omega))).hom =
+        ((Q.singularChainComplex A).extendHomologyIso (embeddingDownAdd n)
+          ((embeddingDownAdd_f n q).trans (by omega))).hom =
       ((-1 : ℤ) ^ (n * q)) • (P.absoluteSingularCap K (λ_ A).inv (λ_ A).hom n q m h
           ((P.fst.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ n φ) ≫
         TopPair.singularHomologyMap p A q) := by
@@ -170,7 +171,7 @@ theorem absolutePushforwardCapChainMap_naturality {P' Q' : TopPair.{w}} (f : P' 
       absolutePushforwardCapChainMap p' A n
           ((SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) (ModuleCat.of K K)).f n ≫ φ)
           (d_comp_f_comp_eq_zero _ hφ) ≫
-        extendMap (singularChainComplexMap g A) (embeddingDownNatAdd n) := by
+        extendMap (singularChainComplexMap g A) (embeddingDownAdd n) := by
   -- Pushing forward along `p'` and then `g` is pushing forward along `f` and then `p`.
   have hg : singularChainComplexMap p' A ≫ singularChainComplexMap g A =
       singularChainComplexMap f A ≫ singularChainComplexMap p A := by
@@ -193,7 +194,7 @@ theorem absolutePushforwardCapChainMap_comp_singularChainComplexπ
     absolutePushforwardCapChainMap p A n ((P.singularChainComplexπ (ModuleCat.of K K)).f n ≫ φ)
         (d_comp_f_comp_eq_zero _ hφ) =
       P.pushforwardCapChainMap (Hom.fst p) A n φ hφ ≫
-        extendMap (Q.singularChainComplexπ A) (embeddingDownNatAdd n) := by
+        extendMap (Q.singularChainComplexπ A) (embeddingDownAdd n) := by
   -- Both sides are capping with `φ` along the diagonal `C(X, Z) ⟶ C(X, Z) ⊗ C(X, Z)`.
   have h₁ := TauCeti.ChainComplex.capChainMap_naturality (k := K)
     (P.rightAlexanderWhitneyDiagonal (λ_ A).inv ≫
@@ -239,7 +240,7 @@ theorem absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplex
           (P.singularChainComplexπ (ModuleCat.of K K)).f n ≫ φ)
         (d_comp_f_comp_eq_zero _ (d_comp_f_comp_eq_zero _ hφ)) =
       singularChainComplexMap f A ≫ P.pushforwardCapChainMap p₀ A n φ hφ ≫
-        extendMap (Q.singularChainComplexπ A) (embeddingDownNatAdd n) := by
+        extendMap (Q.singularChainComplexπ A) (embeddingDownAdd n) := by
   -- The pull-back along `f` of the image of `φ` is the image of the pull-back of `φ`.
   have hπ : (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) (ModuleCat.of K K)).f n ≫
       (P.singularChainComplexπ (ModuleCat.of K K)).f n ≫ φ =
@@ -276,10 +277,10 @@ theorem singularChainComplexMap_comp_absolutePushforwardCapChainMap_eq_zero {P' 
   by_cases hm : n ≤ m
   · obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hm
     rw [zero_f, ← cancel_mono ((Q.singularChainComplex A).extendXIso
-        (embeddingDownNatAdd n)
-        (show (embeddingDownNatAdd n).f j = n + j by rw [embeddingDownNatAdd_f]; omega)).hom,
+        (embeddingDownAdd n)
+        (show (embeddingDownAdd n).f j = n + j by rw [embeddingDownAdd_f]; omega)).hom,
       absolutePushforwardCapChainMap_f_comp_extendXIso_hom _ _ _ _ _ j _ rfl, hg, map_zero,
       smul_zero, Limits.zero_comp]
-  · exact ((Q.singularChainComplex A).isZero_extend_embeddingDownNatAdd_X (by omega)).eq_of_tgt _ _
+  · exact ((Q.singularChainComplex A).isZero_extend_embeddingDownAdd_X (by omega)).eq_of_tgt _ _
 
 end TopPair

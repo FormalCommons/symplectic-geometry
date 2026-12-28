@@ -118,8 +118,8 @@ theorem homologyMap_stratifiedChainsToPointComplSingularChains_eq_neg (j : ℕ) 
             (d' := dim t) (k := 0) (by simp [htd])) (j + 1) ≫
           ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
               (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-            (ComplexShape.embeddingDownNatAdd 0)
-            (ComplexShape.embeddingDownNatAdd_f 0 (j + 1))).hom ≫
+            (ComplexShape.embeddingDownAdd 0)
+            (ComplexShape.embeddingDownAdd_f 0 (j + 1))).hom ≫
           (closedStratumHomologyIso p L h (j + 1) j rfl).hom ≫
           homologyMap (closedStratumBoundaryToBoundaryPointSingularChains p L h) j ≫
           TopPair.singularHomologyCoefficientMap (e t htd) _ j ≫

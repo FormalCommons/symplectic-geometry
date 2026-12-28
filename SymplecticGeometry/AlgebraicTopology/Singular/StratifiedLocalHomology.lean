@@ -255,7 +255,7 @@ theorem stratifiedChainsHomologyIso_inv_eq (h : TauCeti.IsCellLike σ dim) (i j 
           ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i
             (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))) m ≫
         (((stratifiedChainsDoubleComplex p L d h).X i).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd i) (by simp [← hm, add_comm])).hom ≫
+          (ComplexShape.embeddingDownAdd i) (by simp [← hm, add_comm])).hom ≫
         HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
           biproduct.π
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
@@ -290,7 +290,7 @@ theorem comp_homologyπ_stratifiedChainsHomologyIso_inv {S' : Type} [PartialOrde
         ((stratifiedChainsDoubleComplex p' L' d' h').totalToExtendOfDToEqZero i'
           (stratifiedChainsDoubleComplex_d_eq_zero p' L' d' h' (by omega))).f m' ≫
         (((stratifiedChainsDoubleComplex p' L' d' h').X i').extendXIso
-          (ComplexShape.embeddingDownNatAdd i') (by simp [← hm', add_comm])).hom ≫
+          (ComplexShape.embeddingDownAdd i') (by simp [← hm', add_comm])).hom ≫
         ((stratifiedChainsDoubleComplexXIso p' L' d' h' i').hom ≫
           biproduct.π
             (fun t : {t : S' // dim' t = d' - i'} ↦ stratumChains C σ' p' (L'.line t.val) t.val)
@@ -299,7 +299,7 @@ theorem comp_homologyπ_stratifiedChainsHomologyIso_inv {S' : Type} [PartialOrde
         ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i
           (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))).f m ≫
         (((stratifiedChainsDoubleComplex p L d h).X i).extendXIso
-          (ComplexShape.embeddingDownNatAdd i) (by simp [← hm, add_comm])).hom ≫
+          (ComplexShape.embeddingDownAdd i) (by simp [← hm, add_comm])).hom ≫
         ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
           biproduct.π
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
@@ -329,7 +329,7 @@ theorem stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom
     stratifiedChainsι p L d h s i j n hs hn ≫
         ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i hd).f n ≫
         (((stratifiedChainsDoubleComplex p L d h).X i).extendXIso
-          (ComplexShape.embeddingDownNatAdd i) (by simp [← hn, add_comm])).hom =
+          (ComplexShape.embeddingDownAdd i) (by simp [← hn, add_comm])).hom =
       ((-1 : ℤ) ^ (i * j)) •
         ((biproduct.ι (fun t : {t : S // dim t = d - i} ↦
             stratumChains C σ p (L.line t.val) t.val) ⟨s, hs⟩).f j ≫

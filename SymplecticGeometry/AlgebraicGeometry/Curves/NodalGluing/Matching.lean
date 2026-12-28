@@ -127,7 +127,7 @@ acts on the components by `σ`. -/
 theorem vertexEquiv_ofBranchEquiv [∀ i, ConnectedSpace (X i)] [∀ i, ConnectedSpace (X' i)] :
     (ofBranchEquiv σ e ψ hψ h).vertexEquiv = σ :=
   Equiv.ext fun i ↦ by
-    obtain ⟨x⟩ := ConnectedSpace.toNonempty (α := X i)
+    obtain ⟨x⟩ := ConnectedSpace.toNonempty (X := X i)
     rw [← fst_apply (ofBranchEquiv σ e ψ hψ h) ⟨i, x⟩, ofBranchEquiv_apply]
 
 end OfBranchEquiv

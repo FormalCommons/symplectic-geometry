@@ -115,8 +115,8 @@ theorem eventually_trivializationAt_continuousAlternatingMap_tangentSpace_opens_
           (fun y : U ↦ TangentSpace I y [⋀^ι]→L[𝕜] Trivial U G y) x ⟨y, φ⟩).2 =
         (trivializationAt (E [⋀^ι]→L[𝕜] G)
           (fun y : M ↦ TangentSpace I y [⋀^ι]→L[𝕜] Trivial M G y) (x : M) ⟨(y : M), φ⟩).2 := by
-  filter_upwards [eventually_tangentSpaceOpenEquiv_symmL_trivializationAt_eq (I := I) x]
-    with y hy φ
+  refine Filter.Eventually.of_forall fun y φ ↦ ?_
+  have hy := tangentSpaceOpenEquiv_symmL_trivializationAt (I := I) x y
   simp only [tangentSpaceOpenEquiv_apply] at hy
   rw [FiberBundle.trivializationAt_continuousAlternatingMap_apply_snd,
     FiberBundle.trivializationAt_continuousAlternatingMap_apply_snd (V := TangentSpace I)
@@ -149,11 +149,8 @@ theorem contMDiffAt_restrictOpen_tangentEnd_iff {n : ℕ∞ω}
   refine and_congr (iff_of_true contMDiffAt_id contMDiffAt_id) ?_
   rw [← contMDiffAt_subtype_iff]
   refine Filter.EventuallyEq.contMDiffAt_iff ?_
-  have hdiag : ContinuousAt (fun y : U ↦ (y, y)) x :=
-    (continuous_id.prodMk continuous_id).continuousAt
-  filter_upwards [hdiag.eventually
-    (eventually_inCoordinates_openTangentSpaceHom_eq (I := I) (I' := I) x x)] with y hy
-  exact hy (A y)
+  exact Filter.Eventually.of_forall fun y ↦
+    inCoordinates_openTangentSpaceHom_eq (I := I) (I' := I) (x := x) (x' := x) (A y)
 
 end Endomorphism
 
@@ -180,8 +177,8 @@ theorem inTangentCoordinates_subtypeVal_comp_eventuallyEq {U : Opens M} {f : X �
       (g x : M) ∈ (trivializationAt E (TangentSpace I : M → Type _) (g x₀ : M)).baseSet :=
     (continuousAt_subtypeVal.comp hg).eventually_mem_baseSet_trivializationAt E
       (TangentSpace I : M → Type _)
-  filter_upwards [hg.eventually (eventually_trivializationAt_tangentSpace_opens_eq (I := I) (g x₀)),
-    hU, hM] with x hx hxU hxM
+  filter_upwards [hU, hM] with x hxU hxM
+  have hx := trivializationAt_tangentSpace_opens_eq (I := I) (g x₀) (g x)
   refine ContinuousLinearMap.ext fun v ↦ ?_
   simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates]
   rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,

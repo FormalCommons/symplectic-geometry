@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.LinearReduction
 public import TauCeti.LinearAlgebra.Submodule.Quotient
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Linear symplectic reduction by a coisotropic subspace

@@ -80,7 +80,7 @@ variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v
 
 attribute [local instance] Abelian.hasFiniteBiproducts
 
-open ComplexShape (embeddingDownNatAdd embeddingDownNatAdd_f)
+open ComplexShape (embeddingDownAdd embeddingDownAdd_f)
 
 /-- **The component on the chains of the boundary of the map to the homotopy cofiber**
 (Pardon, proof of Proposition 6.2.3). Let `T` be a lower set of strata whose preimage is the
@@ -100,7 +100,7 @@ theorem stratifiedChainsToHomotopyCofiber_f_comp_fstX (n : ℕ) :
       ((-1 : ℤ) ^ n) •
         ((stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)).f (n + 1) ≫
           ((stratifiedChains p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)).extendXIso
-            (embeddingDownNatAdd 1) (embeddingDownNatAdd_f 1 n)).hom ≫
+            (embeddingDownAdd 1) (embeddingDownAdd_f 1 n)).hom ≫
           (stratifiedChainsToPointCompl p (L.restrictPreimage T) (d - 1) (h.restrictPreimage hT)
             hM' hpB' (fun t _ ↦ f t (by omega))
             (hf.isTopSignCompatible_restrictPreimage h hTB.le)).f n ≫
@@ -177,23 +177,23 @@ theorem homologyMap_stratifiedChainsToHomotopyCofiber_comp_homologyIsoOfAcyclic_
       ((-1 : ℤ) ^ n) •
         (homologyMap (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp)) m ≫
           ((stratifiedChains p (L.restrictPreimage T) (d - 1)
-            (h.restrictPreimage hT)).extendHomologyIso (embeddingDownNatAdd 1)
-              (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
+            (h.restrictPreimage hT)).extendHomologyIso (embeddingDownAdd 1)
+              (by rw [embeddingDownAdd_f]; omega)).hom ≫
           homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage T) (d - 1)
             (h.restrictPreimage hT) hM' hpB' (fun t _ ↦ f t (by omega))
             (hf.isTopSignCompatible_restrictPreimage h hTB.le)) n ≫
           homologyMap (boundaryPointChainsIsoOfPreimageEq p hTB R).hom n) := by
   subst hnm
   rw [homotopyCofiber.homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX _ _ _ _
-    (embeddingDownNatAdd 1)
+    (embeddingDownAdd 1)
     (stratifiedChainsRestrict L d h hT p (k := 1) (d' := d - 1) (by simp) ≫
       extendMap (stratifiedChainsToPointCompl p (L.restrictPreimage T) (d - 1)
         (h.restrictPreimage hT) hM' hpB' (fun t _ ↦ f t (by omega))
         (hf.isTopSignCompatible_restrictPreimage h hTB.le) ≫
-          (boundaryPointChainsIsoOfPreimageEq p hTB R).hom) (embeddingDownNatAdd 1))
-    ((-1 : ℤ) ^ n) rfl (embeddingDownNatAdd_f 1 n)
+          (boundaryPointChainsIsoOfPreimageEq p hTB R).hom) (embeddingDownAdd 1))
+    ((-1 : ℤ) ^ n) rfl (embeddingDownAdd_f 1 n)
     (by simp [stratifiedChainsToHomotopyCofiber_f_comp_fstX L d h hM e f hT hTB p he hef hf hM'
-      hpB', extendMap_f _ _ (embeddingDownNatAdd_f 1 n)]),
+      hpB', extendMap_f _ _ (embeddingDownAdd_f 1 n)]),
     homologyMap_comp, Category.assoc, extendHomologyIso_hom_naturality, homologyMap_comp]
 
 open HomologicalComplex in

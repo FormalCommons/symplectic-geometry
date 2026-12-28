@@ -169,7 +169,7 @@ theorem homologyπ_homologyMap_comp_homologyIsoOfAcyclic_hom {K : HomologicalCom
 
 /-- **Reading a map into a homotopy cofiber with acyclic target in homology.** Let `G` be
 acyclic, `ψ : K ⟶ homotopyCofiber φ` a chain map, `e` an embedding of `c` into itself with
-`e.f j = i` for `c.Rel i j` (such as `ComplexShape.embeddingDownNatAdd 1`), and
+`e.f j = i` for `c.Rel i j` (such as `ComplexShape.embeddingDownAdd 1`), and
 `ρ : K ⟶ F.extend e` a chain map. If in degree `i` the first component of `ψ` is `a • ρ`, read in
 `F.X j` through `extendXIso`, then the map that `ψ` induces in homology in degree `i`, followed by
 `homologyIsoOfAcyclic`, is `a` times the map that `ρ` induces, followed by
