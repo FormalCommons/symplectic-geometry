@@ -84,6 +84,8 @@ and every stratum of codimension one is one of them
 * `SymplecticGeometry.PLCell.stdSimplexFaceIso_top_comp_stdSimplexCongr`,
   `SymplecticGeometry.PLCell.stdSimplexFaceIso_face_comp_stdSimplexFaceIso`: the compatibility of
   `stdSimplexFaceIso` with the top stratum and with faces of faces.
+* The instances `ContractibleSpace` and `LocallyPathConnectedSpace` on the faces of the standard
+  simplex on `ι`, transported along `stdSimplexFaceIso`.
 * `SymplecticGeometry.PLCell.weights_simplexFaceIso_apply`,
   `SymplecticGeometry.PLCell.coe_inv_simplexFaceIso_apply`,
   `SymplecticGeometry.PLCell.coe_simplexFaceIso_idxIso_apply`: the maps of points and of indices
@@ -254,6 +256,16 @@ def stdSimplexFaceIso (V : (stdSimplex ι).Idx) : (stdSimplex ι).face V ⟶ std
 private theorem coe_stdSimplexFaceIso (V : (stdSimplex ι).Idx) :
     ⇑(stdSimplexFaceIso V) = stdSimplexFaceHomeomorph V :=
   (rfl)
+
+/-- The faces of the standard simplex are contractible, being homeomorphic to standard
+simplices. -/
+instance (V : (stdSimplex ι).Idx) : ContractibleSpace ((stdSimplex ι).face V) :=
+  (stdSimplexFaceHomeomorph V).contractibleSpace
+
+/-- The faces of the standard simplex are locally path-connected, being homeomorphic to standard
+simplices. -/
+instance (V : (stdSimplex ι).Idx) : LocallyPathConnectedSpace ((stdSimplex ι).face V) :=
+  (stdSimplexFaceHomeomorph V).symm.locallyPathConnectedSpace
 
 /-- The isomorphism from the face of the standard simplex at `V` to the standard simplex on `V`
 keeps the weights of a point. -/
