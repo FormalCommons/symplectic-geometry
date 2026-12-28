@@ -122,7 +122,7 @@ private theorem singularHomologyMap_closedStratumShear (n : ℕ)
   set S := TopCat.of (AddCircle (1 : ℝ))
   -- The closed stratum `C` of the circle is the whole circle, with nothing below it: `ι` and `ι'`
   -- are inverse maps of pairs between `(C, ∅)` and `(S, ∅)`.
-  let ι : C ⟶ S := TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+  let ι : C ⟶ S := TopCat.ofHom (ContinuousMap.subtypeVal _)
   have hι : MapsTo ι (Subtype.val ⁻¹' (circle.stratum ⁻¹' Iio ⊤)) ∅ := fun _ hx ↦ by simp at hx
   let ι' : S ⟶ C := TopCat.ofHom ⟨fun u ↦ ⟨u, by simp⟩, by fun_prop⟩
   have hι' : MapsTo ι' ∅ (Subtype.val ⁻¹' (circle.stratum ⁻¹' Iio ⊤)) := fun _ hx ↦ hx.elim

@@ -162,10 +162,10 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
     (PLCell.subdivisionSimplexHomeomorphToTop.{u} n).toContinuousMap.comp
       (PLCell.Iso.toPLHomeomorph
         (inv (PLCell.simplex.{u} n).subdivision.subdivisionIso)).toHomeomorph.toContinuousMap
-  have hρ : ρ.comp ⟨_, map_continuous (ConcreteCategory.hom (PLCell.Iso.subdivision E))⟩ =
+  have hρ : ρ.comp (ContinuousMap.ofClass (ConcreteCategory.hom (PLCell.Iso.subdivision E))) =
       ρ'.comp φ := by
     refine ContinuousMap.ext fun x => ?_
-    simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+    simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass]
     rw [generatorMap_apply, CellMapFamily.pushforward_val_apply, simplicialGenerator_val_apply]
     -- The right side is, by the definition of composites of continuous maps, `σ` at the point
     -- of the topological simplex of `x`.
