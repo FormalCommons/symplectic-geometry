@@ -232,7 +232,7 @@ morphisms. -/
 theorem singularMap_comp (g : C(B, B')) (g' : C(B', B'')) :
     singularMap (g'.comp g) = singularMap g ≫ singularMap g' :=
   -- The indices agree by definition, and the isomorphisms of cells are identities.
-  hom_ext_sigma fun _ => Sigma.ext rfl (heq_of_eq (Category.comp_id _).symm)
+  hom_hext (fun _ => rfl) fun _ => heq_of_eq (Category.comp_id _).symm
 
 /-- The morphisms from the MF-sets of singular simplices to the standard simplicial MF-set are
 natural in the space: composing the morphism induced by a continuous map with the morphism to
@@ -241,7 +241,7 @@ the standard simplicial MF-set gives the morphism to the standard simplicial MF-
 theorem singularMap_comp_singularToSimplicial (g : C(B, B')) :
     singularMap g ≫ singularToSimplicial B' = singularToSimplicial B :=
   -- The indices agree by definition, and the isomorphisms of cells are identities.
-  hom_ext_sigma fun _ => Sigma.ext rfl (heq_of_eq (Category.comp_id _))
+  hom_hext (fun _ => rfl) fun _ => heq_of_eq (Category.comp_id _)
 
 /-- The **MF-set of singular simplices, as a functor** from topological spaces to MF-sets: a
 space goes to its MF-set of singular simplices `SymplecticGeometry.MFSet.singular`, and a
