@@ -136,10 +136,9 @@ theorem glueZeroIso_mk (u : D.V) (z : OnePoint ℂ) :
 domain to the same branch of the node of `D` that it names. -/
 @[simp]
 theorem branchEquiv_glueZeroIso (fb : (D.glue 0 0 h le_rfl).Flag × Bool) :
-    (glueZeroIso h).toIso.branchEquiv fb =
-      ((D.toTreeCurve.smoothingNodeEquiv (D.glueParam 0 0) h D.eq_of_det_specialVector_eq_zero
-        fb.1 : D.Flag), fb.2) :=
-  TreeCurve.branchEquiv_smoothingMoveSpecialPointsIsoOfEqZero _ _ _ _ _ fb
+    (glueZeroIso h).toIso.branchEquiv fb = ((glueNodeEquiv h le_rfl fb.1 : D.Flag), fb.2) := by
+  rw [glueNodeEquiv_def]
+  exact TreeCurve.branchEquiv_smoothingMoveSpecialPointsIsoOfEqZero _ _ _ _ _ fb
 
 /-- The glued trajectory domain at zero parameters has as many cylinders as `D`. -/
 theorem length_glue_zero : (D.glue 0 0 h le_rfl).length = D.length :=
