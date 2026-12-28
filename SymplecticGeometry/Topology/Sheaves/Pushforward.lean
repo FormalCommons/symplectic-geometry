@@ -27,8 +27,11 @@ identifications of pushforwards along equal maps, along the identity, and along 
   those of `F` over `f⁻¹ U`, whose two components are identities
   (`TopCat.Sheaf.pushforwardObjObjIso_hom_def`, `TopCat.Sheaf.pushforwardObjObjIso_inv_def`), its
   equation form (`TopCat.Sheaf.pushforward_obj_obj_obj`), which can serve as the proof of an
-  `eqToHom` and so merges with other `eqToHom`s under `eqToHom_trans_assoc`, and
-  its naturality in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
+  `eqToHom` and so merges with other `eqToHom`s under `eqToHom_trans_assoc`, the
+  identification and its inverse as `eqToHom`s
+  (`TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom`,
+  `TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom`), and its naturality
+  in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`), with its form for a
   morphism of sheaves made by `ObjectProperty.homMk` from a morphism of presheaves into the
   presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`), and for one
@@ -60,13 +63,16 @@ identifications of pushforwards along equal maps, along the identity, and along 
   lemmas, these statements typecheck without unfolding `TopCat.Sheaf.pushforward`. At a sheaf, the
   two components of `TopCat.Sheaf.pushforwardComp` are identities of presheaves:
   `TopCat.Sheaf.pushforwardComp_hom_app_hom_eq_id` and
-  `TopCat.Sheaf.pushforwardComp_inv_app_hom_eq_id`.
+  `TopCat.Sheaf.pushforwardComp_inv_app_hom_eq_id`. At a sheaf, the components of both
+  isomorphisms are `eqToHom`s of equalities of sheaves (`TopCat.Sheaf.pushforwardEq_hom_app`,
+  `TopCat.Sheaf.pushforwardEq_inv_app`, `TopCat.Sheaf.pushforwardComp_hom_app` and
+  `TopCat.Sheaf.pushforwardComp_inv_app`).
 * `TopCat.Sheaf.pushforwardCompIsoOfEq`: for continuous maps with `f ≫ g = k`, the natural
   isomorphism `g_* ∘ f_* ≅ k_*`, built from `TopCat.Sheaf.pushforwardComp` and
   `TopCat.Sheaf.pushforwardEq`; its components, read through
   `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions. At a sheaf, its components are
   `eqToHom`s (`TopCat.Sheaf.pushforwardCompIsoOfEq_hom_app` and
-  `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app`).
+  `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app`), by those of its two pieces.
 * `TopCat.Sheaf.pushforwardCompPushforwardIso`: for a commutative square
   `f₁ ≫ g₁ = f₂ ≫ g₂` of continuous maps, the natural isomorphism between the composites
   `g₁_* ∘ f₁_*` and `g₂_* ∘ f₂_*` of pushforward functors, built from
@@ -129,6 +135,19 @@ instance transparency. -/
 theorem pushforward_obj_obj_obj (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
     ((pushforward C f).obj F).obj.obj (op U) = F.obj.obj (op ((Opens.map f).obj U)) :=
   (rfl)
+
+/-- The identification `pushforwardObjObjIso` is the `eqToHom` of its equation form
+`pushforward_obj_obj_obj`. In this form, its composites with other `eqToHom`s merge under
+`eqToHom_trans`, without unfolding `TopCat.Sheaf.pushforward` to cancel identities. -/
+theorem pushforwardObjObjIso_hom_eq_eqToHom (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
+    (pushforwardObjObjIso f F U).hom = eqToHom (pushforward_obj_obj_obj f F U) :=
+  (eqToHom_refl _ _).symm
+
+/-- The inverse of the identification `pushforwardObjObjIso` is the `eqToHom` of the reverse of
+its equation form `pushforward_obj_obj_obj`. -/
+theorem pushforwardObjObjIso_inv_eq_eqToHom (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
+    (pushforwardObjObjIso f F U).inv = eqToHom (pushforward_obj_obj_obj f F U).symm :=
+  (eqToHom_refl _ _).symm
 
 /-- The `eqToHom` of `pushforward_obj_obj_obj` is an identity: followed by a morphism `g` out of
 the sections of `F` over `f⁻¹ U`, it gives `g`, now read as a morphism out of the sections of
@@ -319,6 +338,25 @@ theorem pushforwardEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom {f g : X ⟶
     e]
   simp [pushforwardObjObjIso_hom_def]
 
+/-- At a sheaf `F`, the identification `pushforwardEq C h : f_* ≅ g_*` is the `eqToHom` of the
+equality `f_* F = g_* F` given by `h : f = g`. -/
+theorem pushforwardEq_hom_app {f g : X ⟶ Y} (h : f = g) (F : X.Sheaf C) :
+    (pushforwardEq C h).hom.app F = eqToHom (congrArg (fun k ↦ (pushforward C k).obj F) h) := by
+  ext U : 3
+  have := pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom h F U.unop
+  rw [pushforwardObjObjIso_hom_eq_eqToHom, pushforwardObjObjIso_hom_eq_eqToHom, eqToHom_map,
+    eqToHom_trans, comp_eqToHom_iff, eqToHom_trans] at this
+  rw [eqToHom_hom_app]
+  exact this
+
+/-- At a sheaf `F`, the inverse of the identification `pushforwardEq C h : f_* ≅ g_*` is the
+`eqToHom` of the equality `g_* F = f_* F` given by `h : f = g`. -/
+theorem pushforwardEq_inv_app {f g : X ⟶ Y} (h : f = g) (F : X.Sheaf C) :
+    (pushforwardEq C h).inv.app F =
+      eqToHom (congrArg (fun k ↦ (pushforward C k).obj F) h).symm :=
+  Iso.inv_ext (f := (pushforwardEq C h).app F)
+    (by rw [Iso.app_hom, pushforwardEq_hom_app, eqToHom_trans, eqToHom_refl])
+
 variable (C) in
 /-- The pushforward functor along the identity of `X` is the identity functor, naturally in the
 sheaf. It is Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousId'` for the
@@ -454,6 +492,27 @@ theorem pushforwardComp_inv_app_hom_eq_id (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.She
   -- the component is the restriction along an endomorphism of an open set, which is the identity
   exact (congrArg F.obj.map (Subsingleton.elim _ (𝟙 _))).trans (F.obj.map_id _)
 
+/-- At a sheaf `F`, the identification `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` is the
+`eqToHom` of the equality `(f ≫ g)_* F = g_* f_* F` (Tau Ceti's
+`TopCat.Sheaf.pushforward_obj_of_eq_comp`). -/
+theorem pushforwardComp_hom_app (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.Sheaf C) :
+    (pushforwardComp C f g).hom.app F = eqToHom (pushforward_obj_of_eq_comp rfl F) := by
+  ext U : 3
+  have := pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom f g F U.unop
+  rw [pushforwardObjObjIso_hom_eq_eqToHom, pushforwardObjObjIso_hom_eq_eqToHom,
+    pushforwardObjObjIso_hom_eq_eqToHom, eqToHom_map, eqToHom_trans, eqToHom_trans,
+    comp_eqToHom_iff, eqToHom_trans] at this
+  rw [eqToHom_hom_app]
+  exact this
+
+/-- At a sheaf `F`, the inverse of the identification
+`pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` is the `eqToHom` of the equality
+`g_* f_* F = (f ≫ g)_* F` (Tau Ceti's `TopCat.Sheaf.pushforward_obj_of_eq_comp`). -/
+theorem pushforwardComp_inv_app (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.Sheaf C) :
+    (pushforwardComp C f g).inv.app F = eqToHom (pushforward_obj_of_eq_comp rfl F).symm :=
+  Iso.inv_ext (f := (pushforwardComp C f g).app F)
+    (by rw [Iso.app_hom, pushforwardComp_hom_app, eqToHom_trans, eqToHom_refl])
+
 /-- On sections over `U`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the pushforward along
 `g` of a morphism `α : F ⟶ f_* H`, followed by the inverse of the identification
 `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` at `H`, is the component of `α` over
@@ -525,14 +584,8 @@ theorem pushforwardCompIsoOfEq_hom_app {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z}
     (F : X.Sheaf C) :
     (pushforwardCompIsoOfEq C h).hom.app F =
       eqToHom (pushforward_obj_of_eq_comp h.symm F).symm := by
-  ext U : 3
-  have := pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom h F U.unop
-  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
-    eqToHom_map] at this
-  -- `erw`: the identities are those of section objects of pushforwards, written unfolded
-  erw [Category.comp_id, Category.id_comp, Category.id_comp] at this
-  rw [eqToHom_hom_app]
-  exact this
+  rw [pushforwardCompIsoOfEq_def, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
+    pushforwardComp_inv_app, pushforwardEq_hom_app, eqToHom_trans]
 
 /-- At a sheaf `F`, the inverse of the identification
 `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*` is the `eqToHom` of the equality
