@@ -200,7 +200,8 @@ theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W)
         CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') g.idx) q := by
     rw [Hom.totalIso_cellHom_apply, Hom.totalIso_cellHom_apply, Hom.totalIso_cellHom_apply,
       comp_shift_apply]
-    exact Prod.ext (CategoryTheory.comp_apply _ _ q.1).symm (by dsimp only; abel)
+    exact Prod.ext (MFSet.comp_iso_apply (Hom.base f) (Hom.base f') g.idx q.1).symm
+      (by dsimp only; abel)
   have hinv (q : (W.circleCell ((Hom.base f').map ((Hom.base f).map g.idx))).total) :
       inv (CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') g.idx)) q =
         inv (CircleCell.Hom.totalIso (Hom.cellHom f g.idx))
