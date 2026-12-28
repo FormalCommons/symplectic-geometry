@@ -36,8 +36,9 @@ ring `k` read through the unitor `k ⊗ k ≅ k`.
 The first two are versions for pairs of Tau Ceti's
 `TopCat.singularHomologyMap_fst_singularHomologyCrossBilinear_eq_zero`
 (`TauCeti/AlgebraicTopology/Singular/ModuleChains/HomologyCross.lean`), which treats the absolute
-cross product. The last is computed from
-`TopCat.singularHomology₀Section_singularHomologyCrossRel`
+cross product.
+`TopCat.singularHomologyMap_fst_singularHomologyCrossRelPair_singularHomology₀Section` is computed
+from `TopCat.singularHomology₀Section_singularHomologyCrossRel`
 (`SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/RelativePoint.lean`) and Tau Ceti's
 `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`.
 

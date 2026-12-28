@@ -74,10 +74,12 @@ instance isIso_singularHomologyKunnethRelPair_addCircle (n : ℕ) :
     ModuleCat.projective_of_categoryTheory_projective _
   isIso_singularHomologyKunnethRelPair_empty_of_projective X _ A _ _ n
 
-/-- The common step of the decompositions in every degree. With coefficients in a commutative
-ring `k`, let `L₁` be a submodule of `Hₙ(X × S, A × S ∪ X × ∅; k)` that contains every cross
-product `c₁ × g` with `c₁ ∈ Hᵢ(X, A; k)`, `i + 1 = n`. Then every class of that module is
-`c₀ × [x₀] + z` for some `c₀ ∈ Hₙ(X, A; k)` and `z ∈ L₁`. -/
+/-- The common step of the decompositions in every degree. Let `S = ℝ / pℤ`, let `[x₀]` be the
+class of the point `x₀` in `H₀(S, ∅; k)` and `g` the generator
+`AddCircle.singularHomologyGenerator` of `H₁(S, ∅; k)`, and read every cross product of pairs
+through the unitor `k ⊗ k ≅ k`. Let `L₁` be a submodule of `Hₙ(X × S, A × S ∪ X × ∅; k)` that
+contains every cross product `c₁ × g` with `c₁ ∈ Hᵢ(X, A; k)`, `i + 1 = n`. Then every class of
+that module is `c₀ × [x₀] + z` for some `c₀ ∈ Hₙ(X, A; k)` and `z ∈ L₁`. -/
 private theorem exists_eq_singularHomologyCrossRelPair_add_mem (x₀ : AddCircle p) (n : ℕ)
     (L₁ : Submodule k ((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
       snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomology
