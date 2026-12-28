@@ -279,6 +279,21 @@ theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.da
   exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
     hd).elim hfst hsnd
 
+/-- **A component away from a branch sees both of its ends in the same direction.** For a
+component `u` that is neither the source nor the target of the branch `e`, the flag point on `u`
+toward the target of `e` is the flag point toward its source. -/
+theorem flagPointToward_tgt_of_ne {u : C.V} {e : (serreGraph C.data).E}
+    (hsrc : u ≠ (serreGraph C.data).src e) (htgt : u ≠ (serreGraph C.data).tgt e) :
+    C.flagPointToward u ((serreGraph C.data).tgt e) =
+      C.flagPointToward u ((serreGraph C.data).src e) := by
+  obtain ⟨f, _ | _⟩ := e
+  · rw [serreGraph_src_false] at hsrc ⊢
+    rw [serreGraph_tgt_false] at htgt ⊢
+    exact flagPointToward_data_snd_of_ne hsrc htgt
+  · rw [serreGraph_src_true] at hsrc ⊢
+    rw [serreGraph_tgt_true] at htgt ⊢
+    exact (flagPointToward_data_snd_of_ne htgt hsrc).symm
+
 variable (C) in
 /-- **The flag point toward the other end of a branch.** The flag point on the source of a branch
 `e` toward its target is the flag point of `e`. -/
