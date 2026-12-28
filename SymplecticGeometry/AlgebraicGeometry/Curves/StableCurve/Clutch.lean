@@ -590,7 +590,8 @@ theorem crossRatios_clutch_eq_crossRatioOfPair {q : Fin 4 ↪ L₁ ⊕ L₂} {k 
              | exact absurd hij.symm h01 | exact absurd hij.symm h02
              | exact absurd hij.symm h12)
   rw [crossRatios_eq_crossRatioExtend hinj.noThreeCoincide,
-    OnePoint.crossRatioExtend_eq_crossRatioOfPair hmn (by rw [xo m hmk hml, xo n hnk hnl]) hinj,
+    OnePoint.crossRatioExtend_eq_crossRatioOfPair hmn (by rw [xo m hmk hml, xo n hnk hnl])
+      hinj.noThreeCoincide,
     OnePoint.crossRatioOfPair_eq_of_pairwise_ne hmn hmk hml hnk hnl hkl]
 
 end CrossRatios

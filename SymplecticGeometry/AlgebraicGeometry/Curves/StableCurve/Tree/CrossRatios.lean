@@ -210,8 +210,8 @@ theorem crossRatios_eq_zero_of_pointToward_eq {q : Fin 4 ↪ L} {v : C.V}
     intro a b c hab hac hbc hxab
     fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all [eq_comm]
   rw [crossRatios_eq_crossRatioExtend h3,
-    OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide (i := 1) (j := 2) (by decide)
-      h12 h3, OnePoint.crossRatioOfPair_one_two]
+    OnePoint.crossRatioExtend_eq_crossRatioOfPair (i := 1) (j := 2) (by decide) h12 h3,
+    OnePoint.crossRatioOfPair_one_two]
 
 /-- **The cross ratios of the curve of a configuration** are the cross ratios of the
 configuration. -/

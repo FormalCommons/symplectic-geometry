@@ -117,7 +117,9 @@ cross ratios of `C.moveMarks` with a new sphere at that node
 (`TreeCurve.reglueBubbleCrossRatios_zero_eq_crossRatios_bubbleNode`, through the coordinates and
 the moved special points of `Smooth/Plumbing/BubbleNode.lean`). That tree is the tree of
 `remarkMove` at the node (`TreeCurve.addMark_nodeOfFlag`); it is stable, so stabilizing it keeps
-its cross ratios. `Smooth/Reglue/Mark.lean` extends this to every point of `v`.
+its cross ratios, and `Subtype.mkD` of them is `remarkMove`
+(`TreeCurve.mkD_crossRatios_addMark_moveMarks`, which the theorem of `Smooth/Reglue/Mark.lean`
+uses too). `Smooth/Reglue/Mark.lean` extends this to every point of `v`.
 
 The thick domain `TreeCurve.reglueThickDomain Z σ τ v` of the parameters `(σ, τ)` on `v`, as for
 `CurveChart.BranchCoordinates.thickDomain` in `StableMap/GluingChart.lean` but in the
@@ -1205,6 +1207,24 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
 
+/-- **`Subtype.mkD` of the cross ratios of the tree with moved marks and a new mark is
+`remarkMove`.** For a stable tree `C` and points `x j` as in `TreeCurve.moveMarks`, if the tree
+`C.moveMarks x` with the new mark at a point `P` of the glued curve is stable, then
+`Subtype.mkD` of its cross ratios, with any default, is `remarkMove` at the position
+`(C.toModuli hC, fiberSmoothPoints hC hn)`, applied to the point of the fibre at `P`. -/
+theorem mkD_crossRatios_addMark_moveMarks (hC : C.IsStable) {x : M → GluedCurve C.data}
+    (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
+    (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k))) {P : GluedCurve C.data}
+    (hst : ((C.moveMarks x hx hn hm).addMark P).IsStable) (d : Moduli (Option (K ⊕ M))) :
+    Subtype.mkD ((C.moveMarks x hx hn hm).addMark P).crossRatios d =
+      remarkMove (C.three_le_card_of_isStable hC) (C.toModuli hC, fiberSmoothPoints hC hn)
+        (fiberHomeomorph hC P) := by
+  rw [remarkMove_fiberSmoothPoints hC hx hn hm]
+  refine Subtype.ext ?_
+  rw [Subtype.coe_mkD_of_pos (crossRatios_mem_moduliSet _ hst), coe_toModuli]
+  funext q
+  rw [crossRatios_stabilize]
+
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 include hZ in
 /-- **At `σ = 0`, `τ = 0` the cross ratios for the extra point at a node are those of the tree
@@ -1315,11 +1335,8 @@ theorem eventually_reglueMove_zero_eq_remarkMove_of_flagPoint (hC : C.IsStable)
     subst he
     exact (congrArg (fun z ↦ (Quotient.mk _ ⟨(flagPoint C.data e).1, z⟩ : GluedCurve C.data))
       hwe).trans (mk_flagPoint C.data e)
-  rw [hr, remarkMove_fiberSmoothPoints hC hgi hgn hgk]
-  refine Subtype.ext ?_
-  rw [Subtype.coe_mkD_of_pos (hcr ▸ crossRatios_mem_moduliSet _ hst), hcr, coe_toModuli]
-  funext q
-  rw [crossRatios_stabilize, hP, addMark_nodeOfFlag]
+  rw [hr, hcr, ← addMark_nodeOfFlag, ← hP]
+  exact C.mkD_crossRatios_addMark_moveMarks hC hgi hgn hgk (by rwa [hP, addMark_nodeOfFlag]) _
 
 end Zero
 

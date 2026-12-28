@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.RealChe
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Algebra.Group.Action.Opposite
+import SymplecticGeometry.Algebra.Group.Action.Trivial
 import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
@@ -395,15 +396,12 @@ private theorem contMDiff_segmentMap (s t : Set.Icc a b) :
 /-! Tau Ceti's moment maps are stated for left actions. The circle acts on the left on the total
 space and on `P × [a, b]` by the maps of its right actions, `z • x = x • z`, which is possible as
 `Circle` is commutative; on `P × [a, b]` the right action is that of the first factor, the
-circle acting trivially on the interval. These actions are local instances of this section. -/
+circle acting trivially on the interval (`MulAction.trivial`). These actions are local instances
+of this section. -/
 
-/-- The trivial right action of `Circle` on the interval. -/
-private abbrev intervalRightAction : MulAction Circleᵐᵒᵖ (Set.Icc a b) where
-  smul _ t := t
-  one_smul _ := rfl
-  mul_smul _ _ _ := rfl
-
-attribute [local instance] intervalRightAction
+/- Private, since `MulAction.trivial` is imported privately here and a public local instance
+would refer to it from the public section. -/
+private local instance : MulAction Circleᵐᵒᵖ (Set.Icc a b) := .trivial _ _
 
 /-- The left action of `Circle` on the total space, `z • x = x • z`. -/
 private abbrev totalSpaceLeftAction : MulAction Circle (ManifoldTotalSpace Circle P) :=

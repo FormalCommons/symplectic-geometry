@@ -363,8 +363,8 @@ theorem coe_remarkMove_apply_eq_crossRatioExtend (hp : p ∈ remarkPositions h)
   simp only [hg] at hinj ⊢
   rw [OnePoint.crossRatioExtend_smul, remarkMove_eq hp hC hb hw, coe_toModuli,
     crossRatios_stabilize,
-    crossRatios_addMark (remarkTree hC hp hb) _ (v := v) fun a ha b hb' hab ↦
-      hinj ha hb' (congrArg (g • ·) hab)]
+    crossRatios_addMark (remarkTree hC hp hb) _ (v := v)
+      (InjOn.noThreeCoincide fun a ha b hb' hab ↦ hinj ha hb' (congrArg (g • ·) hab))]
 
 /-- **The cross ratios of `remarkMove` in normalized coordinates.** At a position `p` and a point
 `w` of the fibre over `p.1`, nodes allowed, for a quadruple `q` of `Option (K ⊕ M)` and three
