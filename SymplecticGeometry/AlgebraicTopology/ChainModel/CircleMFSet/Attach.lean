@@ -602,7 +602,7 @@ theorem attachCells_map_attachCellsIdx (a : α) :
 
 /-- The face shifts of an index of `Y` in the attachment are its face shifts in `Y`. The stratum
 and the point lie in the cell of the attachment, which is the cell of `Y` by
-`MFSet.attachCells_cell_toAttachCells_map`; stated this way, `simp` rewrites with the lemma. -/
+`MFSet.attachCells_cell_toAttachCells_map`. -/
 @[simp]
 theorem attachCells_faceShift_toAttachCells_map (i : Y.base.ι)
     (s : ((attachCells b hb).base.cell
@@ -616,7 +616,7 @@ theorem attachCells_faceShift_toAttachCells_map (i : Y.base.ι)
 /-- The face shift of the attached index of `X a` at a stratum `s` other than the greatest one
 is the shift of `b a` at `s`. At the greatest stratum it is `0`, by `faceShift_top`. The stratum
 and the point lie in the cell of the attachment, which is the face of the base of `X a` at `⊤` by
-`MFSet.attachCells_cell_attachCellsIdx`; stated this way, `simp` rewrites with the lemma. -/
+`MFSet.attachCells_cell_attachCellsIdx`. -/
 @[simp]
 theorem attachCells_faceShift_attachCellsIdx (a : α)
     (s : ((attachCells b hb).base.cell (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a)).Idx)

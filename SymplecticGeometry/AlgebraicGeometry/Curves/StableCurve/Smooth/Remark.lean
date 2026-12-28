@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryM
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
+public import SymplecticGeometry.Data.Subtype
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
@@ -1224,28 +1225,21 @@ open scoped Manifold ContDiff Moduli
 variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
 
 variable (h : 3 ≤ Fintype.card (K ⊕ M)) in
-open Classical in
 /-- **`remarkMove` on the smooth locus.** The map `remarkMove h p`, read on the smooth locus of the
 universal curve: a point `x` goes to `remarkMove h p x` where that is off `nodeLocus`, and stays
 where it is otherwise. At a position in `remarkChartSet h τ` and a point over its base point, it is
 `remarkMove` (`coe_remarkMoveLift`). -/
 def remarkMoveLift (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M)))
     (x : curveSmoothLocus (K ⊕ M)) : curveSmoothLocus (K ⊕ M) :=
-  if hx : remarkMove h p x ∈ (nodeLocus (K ⊕ M))ᶜ then ⟨_, hx⟩ else x
+  Subtype.mkD (remarkMove h p x) x
+
+variable (h : 3 ≤ Fintype.card (K ⊕ M)) in
+/-- The definition of `remarkMoveLift`. -/
+theorem remarkMoveLift_def (p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M)))
+    (x : curveSmoothLocus (K ⊕ M)) : remarkMoveLift h p x = Subtype.mkD (remarkMove h p x) x :=
+  (rfl)
 
 variable {h : 3 ≤ Fintype.card (K ⊕ M)}
-
-/-- Where `remarkMove h p x` is off `nodeLocus`, the lift is `remarkMove h p x`. -/
-theorem coe_remarkMoveLift_of_notMem {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
-    {x : curveSmoothLocus (K ⊕ M)} (hx : remarkMove h p x ∉ nodeLocus (K ⊕ M)) :
-    (remarkMoveLift h p x : Moduli (Option (K ⊕ M))) = remarkMove h p x := by
-  simp [remarkMoveLift, hx]
-
-/-- Where `remarkMove h p x` is on `nodeLocus`, the lift is `x`. -/
-theorem remarkMoveLift_of_mem {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
-    {x : curveSmoothLocus (K ⊕ M)} (hx : remarkMove h p x ∈ nodeLocus (K ⊕ M)) :
-    remarkMoveLift h p x = x := by
-  simp [remarkMoveLift, hx]
 
 /-- **The lift is `remarkMove` near the marks.** At a position `p` in `remarkChartSet h τ` and a
 point `x` of the smooth locus over `p.1`, the lift `remarkMoveLift h p x` is `remarkMove h p x`:
@@ -1256,8 +1250,9 @@ theorem coe_remarkMoveLift {τ : M → Fin 3 ↪ K ⊕ M}
     (hx : proj h x = p.1) :
     (remarkMoveLift h p x : Moduli (Option (K ⊕ M))) = remarkMove h p x := by
   obtain ⟨C, hC, hb⟩ := exists_toModuli_eq p.1
-  exact coe_remarkMoveLift_of_notMem ((remarkMove_mem_nodeLocus_iff hp.2 hC hb
-    (isStable_remarkTree_of_mem_remarkChartSet hp.2 hp.1 hC hb) hx).not.2 x.property)
+  rw [remarkMoveLift_def]
+  exact Subtype.coe_mkD_of_pos (Set.mem_compl ((remarkMove_mem_nodeLocus_iff hp.2 hC hb
+    (isStable_remarkTree_of_mem_remarkChartSet hp.2 hp.1 hC hb) hx).not.2 x.property)) x
 
 /-- **`remarkMove` is smooth off the nodes.** The map `((p, x) ↦ remarkMoveLift h p x)` is smooth
 on the pairs of a position `p` in `remarkChartSet h τ` and a point `x` of the smooth locus over
