@@ -26,20 +26,25 @@ orientation `z ⊗ w` (`SymplecticGeometry.PLCell.orientationProdCircle`) [Pardo
 is a linear map of degree one, `SymplecticGeometry.MFSet.Family.intChainsCircleShear w n`, which
 commutes with the differentials with no sign, since the base comes first in the product
 orientation: the strata of codimension one of `(B.cell i) × S¹` are the `(s, ⊤)` with `s` of
-codimension one in `B.cell i` (`SymplecticGeometry.PLCell.finsum_codimOne_prod`, as the circle has
-none), the face of the shifted generator at `(s, ⊤)` is the shift of its face at `s`, and the face
-coefficient of the sheared product at `(s, ⊤)` on `z ⊗ w` is that of `B` at `s` on `z`, tensored
-with `w` (`SymplecticGeometry.MFSet.faceCoeff_circleShear_orientationProd_tmul`).
+codimension one in `B.cell i` (`SymplecticGeometry.PLCell.finsum_codimOne_prod_of_isEmpty`, as the
+circle has none), the face of the shifted generator at `(s, ⊤)` is the shift of its face at `s`,
+and the face coefficient of the sheared product at `(s, ⊤)` on `z ⊗ w` is that of `B` at `s` on
+`z`, tensored with `w` (`SymplecticGeometry.MFSet.faceCoeff_circleShear_orientationProd_tmul`).
 
-The proof that the map commutes with the differentials follows that of
-`SymplecticGeometry.CircleMFSet.intDifferential_comp_intTransfer`, which does the same for the
-transfer from the equivariant chains of a circle MF-set to the chains of its MF-set of total
-cells, with the family `G` in place of the family of continuous maps from the total cells.
+A morphism of families `φ` over the sheared product gives a morphism `φ.circleShearBase` of the
+families over `B`, with the same maps, and the map of degree one is natural in `φ`
+(`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`).
+
+The transfer from the equivariant chains of a circle MF-set to the chains of its MF-set of total
+cells (`SymplecticGeometry.CircleMFSet.intTransfer`) is this map for the family of continuous maps
+from the total cells, after a morphism of families.
 
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Family.circleShearBase`: the family over `B` of a family over the
   sheared product.
+* `SymplecticGeometry.MFSet.Family.Hom.circleShearBase`: the morphism of families over `B` of a
+  morphism of families over the sheared product.
 * `SymplecticGeometry.MFSet.Family.Generator.circleShearShift`: the generator of degree `n + 1` of
   `G` of a generator of degree `n` of `G.circleShearBase`.
 * `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
@@ -53,6 +58,8 @@ cells, with the family `G` in place of the family of continuous maps from the to
   with the differentials, and
   `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear_zero`: the
   differential vanishes on the image of the chains of degree zero.
+* `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`: the map is natural in
+  morphisms of families.
 
 ## References
 
@@ -213,10 +220,8 @@ theorem intDifferential_comp_intChainsCircleShear (w : PLCell.circle.orientation
     map_finsum _ (Set.toFinite _)]
   -- The strata of codimension one of `(B.cell i) × S¹` are the `(s, ⊤)` with `s` of codimension
   -- one in `B.cell i`, since the model circle has a single stratum.
-  have : IsEmpty {t : PLCell.circle.Idx // PLCell.circle.dim ⊤ = PLCell.circle.dim t + 1} :=
-    ⟨fun t => by simpa using t.property⟩
-  refine (PLCell.finsum_codimOne_prod (X := B.cell g.idx) (Y := PLCell.circle) _).trans
-    ((add_eq_left.mpr (finsum_of_isEmpty _)).trans (finsum_congr fun s => ?_))
+  refine (PLCell.finsum_codimOne_prod_of_isEmpty (B.cell g.idx) PLCell.circle _).trans
+    (finsum_congr fun s => ?_)
   rw [intChainsCircleShear_intChainsLof]
   -- The face coefficient of the sheared product at `(s, ⊤)` is that of `B` tensored with `w`.
   refine intChainsLof_congr (Generator.face_circleShearShift g s.val s.property _)
@@ -235,6 +240,62 @@ theorem intDifferential_comp_intChainsCircleShear_zero (w : PLCell.circle.orient
     intChainsCircleShear_intChainsLof, intDifferential_intChainsLof]
   exact (PLCell.finsum_codimOne_prod_of_isEmpty (B.cell g.idx) PLCell.circle _).trans
     (g.finsum_codimOne_eq_zero _)
+
+/-! ### Naturality in morphisms of families -/
+
+universe v' v''
+
+variable {G' : Family.{0, v'} (B.circleShear c hc hc_top hc_add)}
+
+/-- The **morphism of families over `B`** of a morphism `φ : G.Hom G'` of families over the
+sheared product: the maps of `φ`, which commute with the restrictions of `G.circleShearBase` and
+`G'.circleShearBase`, since these are restrictions of `G` and `G'`. -/
+def Hom.circleShearBase (φ : G.Hom G') : G.circleShearBase.Hom G'.circleShearBase where
+  app := φ.app
+  app_res i s x := φ.app_res i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) x
+
+/-- The morphism of families over `B` of `φ` has the maps of `φ`. -/
+@[simp]
+theorem Hom.circleShearBase_app (φ : G.Hom G') (i : B.ι) (x : G.circleShearBase.obj i) :
+    φ.circleShearBase.app i x = φ.app i x :=
+  (rfl)
+
+variable (G) in
+/-- The morphism of families over `B` of the identity of `G` is the identity of
+`G.circleShearBase`. -/
+@[simp]
+theorem Hom.circleShearBase_id : (Hom.id G).circleShearBase = Hom.id G.circleShearBase :=
+  Hom.ext fun i x => by rw [Hom.circleShearBase_app, Hom.id_app, Hom.id_app]
+
+/-- The morphism of families over `B` of a composite `φ.comp ψ` is the composite of the morphisms
+of families over `B` of `φ` and of `ψ`. -/
+@[simp]
+theorem Hom.circleShearBase_comp {G'' : Family.{0, v''} (B.circleShear c hc hc_top hc_add)}
+    (φ : G.Hom G') (ψ : G'.Hom G'') :
+    (φ.comp ψ).circleShearBase = φ.circleShearBase.comp ψ.circleShearBase :=
+  Hom.ext fun i x => by
+    rw [Hom.circleShearBase_app, Hom.comp_app, Hom.comp_app, Hom.circleShearBase_app,
+      Hom.circleShearBase_app]
+
+/-- The shift of the image of a generator under `φ.circleShearBase` is the image of its shift
+under `φ`. -/
+theorem Generator.circleShearShift_map (φ : G.Hom G') {n : ℕ}
+    (g : G.circleShearBase.Generator n) :
+    (g.map φ.circleShearBase).circleShearShift = g.circleShearShift.map φ :=
+  Generator.ext rfl rfl
+
+/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is natural in morphisms of families
+`φ : G.Hom G'` over the sheared product: the map of chains of `φ` after the map of degree one of
+`G` is the map of degree one of `G'` after the map of chains of `φ.circleShearBase`. -/
+theorem intChainsMap_comp_intChainsCircleShear (φ : G.Hom G') (w : PLCell.circle.orientation ⊤)
+    (n : ℕ) :
+    intChainsMap φ (n + 1) ∘ₗ G.intChainsCircleShear w n =
+      G'.intChainsCircleShear w n ∘ₗ intChainsMap φ.circleShearBase n := by
+  refine intChains_hom_ext (M := G'.intChains (n + 1)) fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intChainsCircleShear_intChainsLof, intChainsMap_intChainsLof, intChainsMap_intChainsLof,
+    intChainsCircleShear_intChainsLof]
+  exact intChainsLof_congr (Generator.circleShearShift_map φ g).symm HEq.rfl
 
 end Family
 
