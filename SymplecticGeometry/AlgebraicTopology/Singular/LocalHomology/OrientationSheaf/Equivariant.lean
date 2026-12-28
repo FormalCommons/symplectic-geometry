@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import SymplecticGeometry.Topology.Homeomorph.IsHomeomorph
 
 /-!
 # The equivariant structure of the orientation sheaf
@@ -333,9 +334,8 @@ theorem homEquiv_orientationSheafPullbackIsoOfFinrankEq_hom (hE : finrank ℝ E�
       (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap
         φ.isHomeomorph).inv := by
   -- both are built from the charts of `N` pulled back along `φ`
-  have hh : φ.isHomeomorph.homeomorph φ.toContinuousMap = φ := Homeomorph.ext fun _ ↦ rfl
   rw [orientationSheafPushforwardIsoOfFinrankEq_def k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph,
-    hh]
+    φ.isHomeomorph_homeomorph]
   let : ChartedSpace H₂ M := φ.symm.chartedSpace
   rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, Iso.trans_inv]
   refine (Adjunction.homEquiv_naturality_right _ _ _).trans ?_
