@@ -50,10 +50,9 @@ the flag points of the nodes with `t f = 0`, at their positions. If the radii fi
 map restricted to the points of one component off the necks and outside
 `TreeCurve.zeroFlagPoints C x t` is an open embedding
 (`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`): such a point is never sent
-to a flag point of the smoothed tree, since the flag points of the other components of its class
-come back, under the transition matrices, into the closed discs of radius `‖t f‖ / r f` that the
-necks leave out (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses`),
-and off the flag points the quotient map onto the glued curve is an open embedding
+to a flag point of the smoothed tree, since a point off the necks sent there is the flag point of
+`C` of a node with `t f = 0`, at its position, by the plumbing relation below, and off the flag
+points the quotient map onto the glued curve is an open embedding
 (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). Hence the map restricted to all
 the points off the necks outside `TreeCurve.zeroFlagPoints C x t` is open, component by component
 (`TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`).
@@ -360,6 +359,61 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs x t r) {v : C.V
 
 end NeckDiscs
 
+/-- A special point `σ` of `C` that is a mark or a flag point of a node with vanishing gluing
+parameter is in no plumbing relation with a point off the necks: across a smoothed node, a point
+off the necks meets only points inside the open disc of radius `r` around the flag point at the
+other end, which misses the other special points of that component. -/
+private theorem not_mul_eq_of_specialPoint (h : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
+    (hp : p ∈ C.offNecks x t r) {σ : C.Flag × Bool ⊕ L} (hσ : ∀ e, σ = .inl e → t e.1 = 0)
+    (e : (serreGraph C.data).E) (ht : t e.1 ≠ 0) (hs : (serreGraph C.data).src e = p.1)
+    (htg : (serreGraph C.data).tgt e = (C.marking.specialPoint σ).1) {z z' : ℂ} (hz : p.2 = z)
+    (hz' : (x σ : OnePoint ℂ) = z')
+    (hzz : (z - x (.inl e)) * (z' - x (.inl ((serreGraph C.data).rev e))) = t e.1) : False := by
+  rw [OnePoint.coe_eq_coe] at hz'
+  subst hz'
+  have hoff := hp e ht (by rw [Marking.fst_specialPoint_inl, hs])
+  rw [hz] at hoff
+  have h1 : ‖t e.1‖ / r e.1 < ‖z - x (.inl e)‖ := by
+    simpa [mem_closedBall, dist_eq_norm] using hoff
+  have h2 := h.lt_norm_sub (e := (serreGraph C.data).rev e) (q := σ)
+    (by rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev, htg])
+    (fun h' ↦ ht (by simpa [serreGraph_rev_fst] using hσ _ h'))
+  rw [serreGraph_rev_fst] at h2
+  have := mul_lt_mul'' h1 h2 (div_nonneg (norm_nonneg _) (h.pos e.1).le) (h.pos e.1).le
+  rw [div_mul_cancel₀ _ (h.pos e.1).ne', ← norm_mul, hzz] at this
+  exact lt_irrefl _ this
+
+variable (h : ∃ r, C.NeckDiscs x t r)
+  (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+
+/-- A point off the necks whose image in the normalization of the smoothed tree is the flag point
+of a branch `g` of the smoothed tree is the flag point of the corresponding branch of `C`, at its
+position. -/
+private theorem eq_flagPoint_of_mk_eq (hr : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
+    (hp : p ∈ C.offNecks x t r) (g : (C.smoothing x t h hx).Flag × Bool)
+    (hg : (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
+      C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) =
+      flagPoint (C.smoothing x t h hx).data g) :
+    p = ⟨(C.marking.specialPoint (.inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2))).1,
+      x (.inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2))⟩ := by
+  set σ : C.Flag × Bool ⊕ L := .inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2)
+  have hσ : ∀ e, σ = .inl e → t e.1 = 0 := by
+    intro e he
+    obtain rfl := Sum.inl_injective he
+    exact (C.smoothingNodeEquiv x t h hx g.1).property
+  rw [← Marking.specialPoint_inl, specialPoint_smoothing, smoothingSpecialPointIndex_inl,
+    smoothingPoint_def] at hg
+  obtain ⟨hc, h2⟩ := Sigma.mk.inj hg
+  replace hc := (C.smoothingComponentEquiv x t h hx).symm.injective hc
+  replace h2 := eq_of_heq h2
+  rw [smoothingMoebius_smul, smoothingMoebius_smul, ← hc] at h2
+  rcases hr.eq_or_exists_mul_eq_of_ofHomogeneous_eq (q := ⟨(C.marking.specialPoint σ).1, x σ⟩) hp
+    (hr.mk_specialPoint_mem_offNecks hσ) (FlagPairData.contractClass_contractBase _ _ _)
+    ((FlagPairData.contractClass_contractBase _ _ _).trans hc) h2 with h' | h'
+  · exact h'
+  · obtain ⟨e, ht, hs, htg, z, z', hz, hz', hzz⟩ := h'
+    exact (not_mul_eq_of_specialPoint hr hp hσ e ht hs htg hz hz' hzz).elim
+
 end Plumbing
 
 /-! ### The map into the smoothed tree -/
@@ -423,51 +477,6 @@ theorem smoothingIncl_flag_of_eq_zero {f : C.Flag} (hf : t f = 0) (s : Bool) :
 
 variable {C x t h hx} {r : C.Flag → ℝ}
 
-open scoped Matrix in
-/-- A point `⟨u, z⟩` off the necks that is not a flag point surviving the smoothing goes to a
-point of the disjoint union of the components of the smoothed tree that is not a flag point. If
-it were the flag point of a special point `q` of a component `v` in the class of `u`, carrying
-both back to `u` would give `z` as the image of `x q` under the transition matrix from `u` to
-`v`: either `x q` itself, if `v = u`, or a point in the core of the first neck of the path from
-`u` to `v`. -/
-private theorem NeckDiscs.mk_smoothingMoebius_smul_notMem_flagPointSet (hr : C.NeckDiscs x t r)
-    {p : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks x t r \ C.zeroFlagPoints x t) :
-    (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
-      C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
-      flagPointSet (C.smoothing x t h hx).data := by
-  obtain ⟨u, z⟩ := p
-  obtain ⟨hoff, hzero⟩ := hp
-  rw [flagPointSet_eq_range]
-  rintro ⟨e', he'⟩
-  rw [← Marking.specialPoint_inl (C.smoothing x t h hx).marking, specialPoint_smoothing,
-    smoothingSpecialPointIndex_inl, Sigma.mk.inj_iff, Equiv.apply_eq_iff_eq] at he'
-  obtain ⟨hc, hz⟩ := he'
-  rw [heq_iff_eq] at hz
-  generalize C.smoothingNodeEquiv x t h hx e'.1 = f at hc hz
-  obtain ⟨f, hf⟩ := f
-  dsimp only at hc hz
-  have hb : C.data.contractClass {f | t f ≠ 0}
-      (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) =
-        C.data.contractClass {f | t f ≠ 0} u :=
-    C.data.contractClass_contractBase _ _
-  -- Carry the flag point back to `u`.
-  obtain ⟨c, hc0, y, hy, hyc⟩ := hr.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses
-    (S := {f | t f ≠ 0}) (m := u) ((FlagPairData.contractClass_eq_iff C.isTree).1 hc.symm)
-    (p := .inl (f, e'.2)) rfl fun e he ↦ by cases he; exact not_not.2 hf
-  have hzy : z = y := by
-    rw [smoothingPoint_def, smoothingMoebius_smul, hc, OnePoint.toHomogeneous_coe,
-      ← ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq (fun _ hf ↦ hf) hb,
-      hy, Matrix.mulVec_smul, OnePoint.ofHomogeneous_smul_of_ne_zero hc0,
-      ← OnePoint.toHomogeneous_coe, ← smoothingMoebius_smul] at hz
-    exact (smul_left_cancel _ hz).symm
-  rcases hyc with ⟨hv, rfl⟩ | ⟨e, hse, he, hye⟩
-  · -- The flag point lies on `u` itself, at `z`.
-    exact hzero ⟨(f, e'.2), hf, by rw [hv, hzy]⟩
-  · -- The point `z` lies in the core of the first neck from `u` towards the flag point.
-    refine hoff e ((FlagPairData.contractClass_eq_iff C.isTree).1 hc.symm e he)
-      ((Marking.fst_specialPoint_inl _ e).trans hse) ⟨y, ?_, hzy.symm⟩
-    rwa [mem_closedBall, dist_eq_norm]
-
 /-- **On each component, the map off the necks is an open embedding.** If the radii `r` fit the
 necks, then for each component `u` of `C`, the map into the smoothed tree, restricted to the
 points of `u` off the necks that are not flag points of a node with `t f = 0`, is an open
@@ -485,8 +494,13 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
   set g := C.smoothingMoebius x t u
   set c := (C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ u)
   have hk (z : D) : (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
-      flagPointSet (C.smoothing x t h hx).data :=
-    hr.mk_smoothingMoebius_smul_notMem_flagPointSet (h := h) (hx := hx) z.property
+      flagPointSet (C.smoothing x t h hx).data := by
+    -- A point off the necks sent to a flag point of the smoothed tree is a flag point of `C` at
+    -- its position, of a node with `t f = 0`.
+    rw [flagPointSet_eq_range]
+    rintro ⟨g, hg⟩
+    exact z.property.2 ⟨_, (C.smoothingNodeEquiv x t h hx g.1).property,
+      eq_flagPoint_of_mk_eq h hx hr z.property.1 g hg.symm⟩
   let k := (flagPointSet (C.smoothing x t h hx).data)ᶜ.codRestrict
     (fun z : D ↦ (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ)) hk
   have hkemb : IsOpenEmbedding k := (IsOpenEmbedding.sigmaMk.comp
@@ -516,65 +530,9 @@ end Incl
 section Relation
 
 variable {C} {x : C.Flag × Bool ⊕ L → ℂ} {t : C.Flag → ℂ} {r : C.Flag → ℝ}
+  {h : ∃ r, C.NeckDiscs x t r}
+  {hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q}
 
-open scoped Matrix
-
-/-- A special point `σ` of `C` that is a mark or a flag point of a node with vanishing gluing
-parameter is in no plumbing relation with a point off the necks: across a smoothed node, a point
-off the necks meets only points inside the open disc of radius `r` around the flag point at the
-other end, which misses the other special points of that component. -/
-private theorem not_mul_eq_of_specialPoint (h : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
-    (hp : p ∈ C.offNecks x t r) {σ : C.Flag × Bool ⊕ L} (hσ : ∀ e, σ = .inl e → t e.1 = 0)
-    (e : (serreGraph C.data).E) (ht : t e.1 ≠ 0) (hs : (serreGraph C.data).src e = p.1)
-    (htg : (serreGraph C.data).tgt e = (C.marking.specialPoint σ).1) {z z' : ℂ} (hz : p.2 = z)
-    (hz' : (x σ : OnePoint ℂ) = z')
-    (hzz : (z - x (.inl e)) * (z' - x (.inl ((serreGraph C.data).rev e))) = t e.1) : False := by
-  rw [OnePoint.coe_eq_coe] at hz'
-  subst hz'
-  have hoff := hp e ht (by rw [Marking.fst_specialPoint_inl, hs])
-  rw [hz] at hoff
-  have h1 : ‖t e.1‖ / r e.1 < ‖z - x (.inl e)‖ := by
-    simpa [mem_closedBall, dist_eq_norm] using hoff
-  have h2 := h.lt_norm_sub (e := (serreGraph C.data).rev e) (q := σ)
-    (by rw [Marking.fst_specialPoint_inl, SerreGraph.src_rev, htg])
-    (fun h' ↦ ht (by simpa [serreGraph_rev_fst] using hσ _ h'))
-  rw [serreGraph_rev_fst] at h2
-  have := mul_lt_mul'' h1 h2 (div_nonneg (norm_nonneg _) (h.pos e.1).le) (h.pos e.1).le
-  rw [div_mul_cancel₀ _ (h.pos e.1).ne', ← norm_mul, hzz] at this
-  exact lt_irrefl _ this
-
-variable (h : ∃ r, C.NeckDiscs x t r)
-  (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
-
-/-- A point off the necks whose image in the normalization of the smoothed tree is the flag point
-of a branch `g` of the smoothed tree is the flag point of the corresponding branch of `C`, at its
-position. -/
-private theorem eq_flagPoint_of_mk_eq (hr : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
-    (hp : p ∈ C.offNecks x t r) (g : (C.smoothing x t h hx).Flag × Bool)
-    (hg : (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
-      C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) =
-      flagPoint (C.smoothing x t h hx).data g) :
-    p = ⟨(C.marking.specialPoint (.inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2))).1,
-      x (.inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2))⟩ := by
-  set σ : C.Flag × Bool ⊕ L := .inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2)
-  have hσ : ∀ e, σ = .inl e → t e.1 = 0 := by
-    intro e he
-    obtain rfl := Sum.inl_injective he
-    exact (C.smoothingNodeEquiv x t h hx g.1).property
-  rw [← Marking.specialPoint_inl, specialPoint_smoothing, smoothingSpecialPointIndex_inl,
-    smoothingPoint_def] at hg
-  obtain ⟨hc, h2⟩ := Sigma.mk.inj hg
-  replace hc := (C.smoothingComponentEquiv x t h hx).symm.injective hc
-  replace h2 := eq_of_heq h2
-  rw [smoothingMoebius_smul, smoothingMoebius_smul, ← hc] at h2
-  rcases hr.eq_or_exists_mul_eq_of_ofHomogeneous_eq (q := ⟨(C.marking.specialPoint σ).1, x σ⟩) hp
-    (hr.mk_specialPoint_mem_offNecks hσ) (FlagPairData.contractClass_contractBase _ _ _)
-    ((FlagPairData.contractClass_contractBase _ _ _).trans hc) h2 with h' | h'
-  · exact h'
-  · obtain ⟨e, ht, hs, htg, z, z', hz, hz', hzz⟩ := h'
-    exact (not_mul_eq_of_specialPoint hr hp hσ e ht hs htg hz hz' hzz).elim
-
-variable {h hx} in
 /-- **The plumbing relation.** Let the radii `r` fit the positions `x` and the gluing parameters
 `t`. Two points `p` and `q` off the necks have the same image in the glued curve of the smoothed
 tree exactly when
