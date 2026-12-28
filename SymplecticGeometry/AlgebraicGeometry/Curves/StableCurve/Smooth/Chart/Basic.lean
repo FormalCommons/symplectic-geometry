@@ -1196,13 +1196,9 @@ theorem analyticAt_affineChart_plumbCrossRatios_plumbParams (q : Fin 4 ↪ L)
       ((C.chartLabels hC).plumbParams y).2 q)) y := by
   have hN := C.analyticAt_eval_plumbParams hC (C.plumbNum q) y
   have hD := C.analyticAt_eval_plumbParams hC (C.plumbDen q) y
-  -- The denominator does not vanish at `y`, since the cross ratio is finite there.
-  have hD0 : eval (Sum.elim ((C.chartLabels hC).plumbParams y).1
-      ((C.chartLabels hC).plumbParams y).2) (C.plumbDen q) ≠ 0 := fun h ↦ hq <| by
-    rw [plumbCrossRatios_def, h, coe_projDiv_coe_zero]
-  refine (hN.div hD hD0).congr ?_
-  filter_upwards [hD.continuousAt.eventually_ne hD0] with y' hD'
-  rw [plumbCrossRatios_def, coe_projDiv_coe _ hD', affineChart_coe, Pi.div_apply]
+  simp only [plumbCrossRatios_def] at hq ⊢
+  exact (hN.div hD (ne_zero_of_coe_projDiv_coe_ne_infty hq)).congr
+    (eventuallyEq_affineChart_coe_projDiv_coe hD.continuousAt hq).symm
 
 open MvPolynomial in
 /-- **Near `0` the chart of the plumbing is rational.** On a neighbourhood of `0`, the coordinate
