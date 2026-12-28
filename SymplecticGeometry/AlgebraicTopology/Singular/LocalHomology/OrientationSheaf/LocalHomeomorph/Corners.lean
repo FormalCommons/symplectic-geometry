@@ -145,8 +145,8 @@ for an open embedding makes the local homology isomorphism the map of local homo
   with corners, for a homeomorphism `φ`, the stalk map of the isomorphism for `φ⁻¹` is the
   stalk isomorphism `orientationSheafStalkIsoOfHomeomorph` of the transport along `φ`.
 * `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
-  with corners, for a homeomorphism `f`, the stalk map of the isomorphism for `f` is the inverse
-  of the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of `f`.
+  with corners, for a homeomorphism `φ`, the stalk map of the isomorphism for `φ` is the inverse
+  of the stalk isomorphism `orientationSheafStalkIsoOfHomeomorph` of `φ`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app`: the
   composition law on the images of sections under the units.
 * `pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr`:
@@ -624,28 +624,29 @@ theorem
     k I I' φ y
 
 /-- **The stalk maps of the isomorphism of orientation sheaves of a homeomorphism.** For a
-homeomorphism `f : M → N` and a point `x` of `M`, the stalk map at `x` of the isomorphism
-`f^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`, read on its source through
+homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the stalk map at `x` of the isomorphism
+`φ^* 𝔬_N ≅ 𝔬_M` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`, read on its source through
 `TopCat.Sheaf.stalkPullbackIso`, is the inverse of the stalk isomorphism
-`orientationSheafStalkIsoOfIsHomeomorph` of `f` at `x`. -/
+`orientationSheafStalkIsoOfHomeomorph` of `φ` at `x`. -/
 @[reassoc]
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph
-    (f : C(M, N)) (hf : IsHomeomorph f) (x : M) :
-    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom f)
+    (φ : M ≃ₜ N) (x : M) :
+    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap)
         (orientationSheaf k N I') x).hom ≫
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of M) x).map
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
-          hf.isOpenEmbedding.isLocalHomeomorph).hom.hom =
-    (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).inv := by
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' φ.toContinuousMap
+          φ.isOpenEmbedding.isLocalHomeomorph).hom.hom =
+    (orientationSheafStalkIsoOfHomeomorph k I I' φ x).inv := by
   rw [← ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
-      (TopCat.ofHom f)).homEquiv _ _).symm_apply_apply
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' f
-        hf.isOpenEmbedding.isLocalHomeomorph).hom,
-    homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I I' f hf,
-    TopCat.Sheaf.stalkFunctor_map_homEquiv_symm hf.isInducing, Iso.hom_inv_id_assoc]
-  rw [orientationSheafStalkIsoOfIsHomeomorph_def]
+      (TopCat.ofHom φ.toContinuousMap)).homEquiv _ _).symm_apply_apply
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' φ.toContinuousMap
+        φ.isOpenEmbedding.isLocalHomeomorph).hom,
+    homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I I' φ.toContinuousMap
+      φ.isHomeomorph,
+    TopCat.Sheaf.stalkFunctor_map_homEquiv_symm φ.isInducing, Iso.hom_inv_id_assoc]
+  rw [orientationSheafStalkIsoOfHomeomorph_def, orientationSheafPushforwardIsoOfHomeomorph_def]
   refine Eq.trans ?_ (congrArg Iso.inv (TopCat.Presheaf.stalkIsoOfPushforwardIso_def
-    (C := ModuleCat.{w} k) (f := TopCat.ofHom f) hf.isInducing _ x)).symm
+    (C := ModuleCat.{w} k) (f := TopCat.ofHom φ.toContinuousMap) φ.isInducing _ x)).symm
   rfl
 
 /-- `homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` on sections: for a

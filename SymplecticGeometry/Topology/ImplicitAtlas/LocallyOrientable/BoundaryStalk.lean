@@ -38,7 +38,7 @@ stalk as multiplication by the image of `u` in `k`. Such a `u` is `1` or `-1`
 The proof reads the stalk map, through the boundary isomorphism
 `SymplecticGeometry.orientationSheafStalkIso`, as the map of local homology of the manifold
 boundary of `X_I^reg` that the restriction of `g` induces
-(`orientationSheafStalkEndOfIsHomeomorph_halfSpaceOrSelf_eq_zsmul_iff`, in the
+(`orientationSheafStalkEndOfHomeomorph_halfSpaceOrSelf_eq_zsmul_iff`, in the
 namespace `SymplecticGeometry`);
 that manifold boundary is an open invariant subset of `∂X_I`
 (`TauCeti.ImplicitAtlasWithBoundary.isOpenEmbedding_regLocusBoundaryInclusion` and
@@ -90,13 +90,11 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
   set e := 𝒜.regLocusAct I g
-  rw [regLocusStalkMap_def,
-    orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
+  rw [regLocusStalkMap_def]
   have hx : x ∈ 𝓘.boundary (𝒜.regLocus I) := by rw [boundary_regLocus]; exact hxb
   set y : 𝓘.boundary (𝒜.regLocus I) := ⟨x, hx⟩
   rw [Int.cast_smul_eq_zsmul,
-    orientationSheafStalkEndOfIsHomeomorph_halfSpaceOrSelf_eq_zsmul_iff k
-      e.toContinuousMap (Homeomorph.isHomeomorph _) y
+    orientationSheafStalkEndOfHomeomorph_halfSpaceOrSelf_eq_zsmul_iff k e y
       (𝒜.regLocusAct_apply_eq_self_iff.2 hg),
     ← Int.cast_smul_eq_zsmul k]
   have hdim : 𝒜.regLocusDim I - 1 = n := by rw [regLocusDim_def]; omega
