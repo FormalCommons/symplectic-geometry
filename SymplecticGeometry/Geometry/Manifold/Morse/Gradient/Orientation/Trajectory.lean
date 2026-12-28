@@ -225,6 +225,18 @@ theorem fst_comp_negGradientTrajectoryComparison (p q z : M) :
           (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
   LinearMap.fst_comp_prod _ _
 
+/-- On vectors tangent to `W^u(p) ∩ W^s(q)` at `z`, the first component of the comparison map is
+`u ↦ -df_z u`. -/
+theorem fst_negGradientTrajectoryComparison_comp_inclusion_apply
+    (u : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)) :
+    ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
+        Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf))
+        u =
+      -mvfderiv 𝓘(ℝ, E) f z (u : E) := by
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, negGradientTrajectoryComparison_apply,
+    LinearMap.fst_apply, Submodule.coe_inclusion]
+
 /-- The second component of the comparison map is the quotient map `v ↦ [v]`. -/
 @[simp]
 theorem snd_comp_negGradientTrajectoryComparison (p q z : M) :
