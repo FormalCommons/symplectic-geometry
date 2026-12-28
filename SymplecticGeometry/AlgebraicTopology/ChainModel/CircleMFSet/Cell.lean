@@ -238,19 +238,25 @@ theorem faceProdCircleIso_def (s : N.Idx) :
       faceProdIso N circle s ⊤ ≫ Iso.prod (𝟙 (N.face s)) circle.faceTopIso :=
   (rfl)
 
+/-- `PLCell.faceProdCircleIso` maps a point `⟨(x, u), h⟩` of the face of `N × S¹` at `(s, ⊤)` to
+the pair `(⟨x, _⟩, u)`. -/
+theorem faceProdCircleIso_apply {s : N.Idx}
+    (p : (N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)) :
+    faceProdCircleIso N s p = (⟨p.val.1, (prod_stratum_le_iff.1 p.property).1⟩, p.val.2) := by
+  rw [faceProdCircleIso_def, CategoryTheory.comp_apply, Iso.hom_prod_apply, faceProdIso_apply,
+    CategoryTheory.id_apply, coe_faceTopIso]
+
 @[simp]
 theorem faceProdCircleIso_apply_fst_coe {s : N.Idx}
     (p : (N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)) :
     (faceProdCircleIso N s p).1.val = p.val.1 := by
-  rw [faceProdCircleIso_def, CategoryTheory.comp_apply, Iso.fst_prod_apply,
-    CategoryTheory.id_apply, faceProdIso_apply_fst_coe]
+  rw [faceProdCircleIso_apply]
 
 @[simp]
 theorem faceProdCircleIso_apply_snd {s : N.Idx}
     (p : (N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)) :
     (faceProdCircleIso N s p).2 = p.val.2 := by
-  rw [faceProdCircleIso_def, CategoryTheory.comp_apply, Iso.snd_prod_apply, coe_faceTopIso,
-    faceProdIso_apply_snd_coe]
+  rw [faceProdCircleIso_apply]
 
 /-- `PLCell.faceProdCircleIso` maps a stratum to a pair whose first coordinate is the first
 coordinate of the stratum. -/
