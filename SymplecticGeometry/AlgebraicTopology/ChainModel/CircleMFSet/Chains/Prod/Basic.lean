@@ -96,11 +96,13 @@ def prod {i : Y.base.ι} {i' : Y'.base.ι} (σ : Y.EquivariantCellMap X i)
     (σ' : Y'.EquivariantCellMap X' i') : (Y.prod Y').EquivariantCellMap (X × X') (i, i') where
   map := (Homeomorph.prodProdProdComm X Y.space X' Y'.space).toContinuousMap.comp
     ((σ.map.prodMap σ'.map).comp
-      ⟨_, map_continuous (ConcreteCategory.hom
-        ((Y.circleCell i).prodTotalIso (Y'.circleCell i')))⟩)
+      (ContinuousMap.ofClass (ConcreteCategory.hom
+        ((Y.circleCell i).prodTotalIso (Y'.circleCell i')))))
   map_add p a b := by
-    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, ContinuousMap.prodMap_apply,
-      CircleCell.prodTotalIso_apply, Prod.map_apply]
+    simp only [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass, ContinuousMap.prodMap_apply]
+    -- `simp` does not rewrite with `CircleCell.prodTotalIso_apply` at these points; `rw` does.
+    rw [CircleCell.prodTotalIso_apply, CircleCell.prodTotalIso_apply]
+    simp only [Prod.map_apply]
     have h := σ.map_add p.1.1 (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 a) b
     rw [add_assoc] at h
     rw [h, σ'.map_add p.1.2 a b]

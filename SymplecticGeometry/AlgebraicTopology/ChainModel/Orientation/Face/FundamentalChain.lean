@@ -73,6 +73,11 @@ theorem singularChains_map_val_fundamentalSingularChain (s : X.Idx) (t : (X.face
         ((X.face s).fundamentalSingularChain t z) =
       (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).XIsoOfEq (face_dim t).symm).hom.hom
         (X.fundamentalSingularChain t.val (X.faceOrientationEquiv s t z)) := by
+  -- The inclusion of the face is built on `X.face s`, here and in the statement, and not as
+  -- `ContinuousMap.subtypeVal _`: that map would be typed on `↥(X.stratum ⁻¹' Iic s)`, the carrier
+  -- of `X.face s` only by unfolding `PLCell.face`, and the rewrites by
+  -- `OrderedTriangulation.Realizes.coe_simplicialMap` below, like those by this theorem in
+  -- `fundamentalSimplicialChain_comp_val`, then fail to match.
   have hR : (X.face s).triangulation.Realizes X.triangulation (X.faceVertexEmb s)
       (⟨Subtype.val, continuous_subtypeVal⟩ : C(X.face s, X)) :=
     realizes_faceVertexEmb

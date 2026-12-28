@@ -79,17 +79,22 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
     (hmono : ∀ σ ∈ X.subcomplex s, StrictMonoOn φ (↑σ : Set X.triangulation.ι))
     (h : e.idxIso s = t) (z : X.orientation s) :
     (((singularChains (ULift.{u} ℤ)).map
-        (TopCat.ofHom ⟨ConcreteCategory.hom e, map_continuous _⟩)).f (X.dim s)).hom
+        (TopCat.ofHom (ContinuousMap.ofClass (ConcreteCategory.hom e)))).f (X.dim s)).hom
         (X.fundamentalSingularChain s z) =
       (((singularChains (ULift.{u} ℤ)).obj (TopCat.of Y)).XIsoOfEq
           (by rw [← h, dim_idxIso])).hom.hom
         (Y.fundamentalSingularChain t (e.orientationEquiv h z)) := by
   have ht : Y.dim t = X.dim s := by rw [← h, dim_idxIso]
+  -- `hφ` restated for the bundled map `ContinuousMap.ofClass (ConcreteCategory.hom e)` of the
+  -- statement, so that the rewrites below match it.
+  have hφ' : X.triangulation.Realizes Y.triangulation φ
+      (ContinuousMap.ofClass (ConcreteCategory.hom e)) := by
+    rwa [ContinuousMap.coe_ofClass]
   have hsupp : ∀ c ∈ (X.fundamentalChain s z).support,
       StrictMonoOn φ (↑c.val.val : Set X.triangulation.ι) :=
     fun c hc ↦ hmono _ (mem_supportedOn_iff.mp (X.fundamentalChain_mem_supportedOn s z) c hc)
   -- The chain map of `φ` carries the fundamental chain of `z` to that of its transport.
-  have hchain : map ℤ hφ.simplicialMap (X.dim s) (X.fundamentalChain s z) =
+  have hchain : map ℤ hφ'.simplicialMap (X.dim s) (X.fundamentalChain s z) =
       LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ) ht
         (Y.fundamentalChain t (e.orientationEquiv h z)) := by
     refine toFinsetFinsupp_injective ?_
@@ -103,8 +108,7 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
     exact (Finset.map_eq_image φ σ).symm
   rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply,
     XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap _ ht]
-  refine (hφ.singularChains_map_affineSingularChainLinearMap
-    (f := ⟨ConcreteCategory.hom e, map_continuous _⟩) _
+  refine (hφ'.singularChains_map_affineSingularChainLinearMap _
     fun c hc ↦ hsupp c (Finsupp.support_mapRange hc)).trans ?_
   rw [map_mapRange, hchain, ← mapRange_cast]
 
