@@ -76,7 +76,7 @@ and `TauCeti.IsAdaptedPseudoGradient.stableNormalOrientation`
 stable set is read in a chart at `q` after flowing the point close to `q`. There the chart is a
 Morse chart in which the field is linear, so readings at different times differ by positive
 scalars; here the chart is any slice chart, and the readings at different times are compared by
-`SymplecticGeometry.det_mapQ_mfderiv_negGradientFlow_pos`, in its form for orientations
+`Flow.det_mapQ_mfderiv_comp_inverse_pos`, in its form for orientations
 `Flow.orientation_map_mfderivQuotientEquiv_isSliceChart`.
 
 ## References
@@ -124,11 +124,6 @@ theorem det_mapQ_mfderiv_negGradientFlow_pos (hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
   have hL := Flow.le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice
     L.isClosed_of_finiteDimensional hy hye (hsrc s right_mem_uIcc)
   exact ⟨hL, Flow.det_mapQ_mfderiv_comp_inverse_pos hΦ hS he hslice hy hsrc hL⟩
-
-/-- A critical point of `f`, fixed by the negative gradient flow, lies in its own stable set. -/
-theorem self_mem_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q : M}
-    (hq : q ∈ criticalPoints 𝓘(ℝ, E) f) : q ∈ Flow.stableSet (negGradientFlow g hf) q :=
-  Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hq)
 
 section Coorientation
 
@@ -184,7 +179,7 @@ noncomputable def stableSliceQuotientEquiv {y : M} (hye : y ∈ (stableSliceChar
     (TangentSpace 𝓘(ℝ, E) y ⧸
       Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) q) y)) ≃ₗ[ℝ]
       E ⧸ stableSlice g hf hq :=
-  (isSliceChart_stableSliceChart g hf hq).mfderivQuotientEquiv
+  (isSliceChart_stableSliceChart g hf hq).mfderivQuotientEquiv one_ne_zero
     (stableSliceChart_mem_maximalAtlas g hf hq) (stableSlice g hf hq).isClosed_of_finiteDimensional
     hye hy
 
@@ -198,6 +193,17 @@ noncomputable def stableSliceOrientation
     (stableSliceQuotientEquiv g hf hq (mem_stableSliceChart_source g hf hq)
       (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))
 
+/-- `stableSliceOrientation g hf hq o` is the image of `o` under
+`unstableTangentEquivQuotientStable` followed by the reading at `q` in `stableSliceChart g hf hq`.
+-/
+theorem stableSliceOrientation_def
+    (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) :
+    stableSliceOrientation g hf hq o =
+      (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
+        (stableSliceQuotientEquiv g hf hq (mem_stableSliceChart_source g hf hq)
+          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) :=
+  (rfl)
+
 /-- The equivalence `stableSliceQuotientEquiv g hf hq hye hy` sends the class of `v` to the class
 of the image of `v` under the differential of `stableSliceChart g hf hq` at `y`. -/
 @[simp]
@@ -205,7 +211,7 @@ theorem stableSliceQuotientEquiv_mk {y : M} (hye : y ∈ (stableSliceChart g hf 
     (hy : y ∈ Flow.stableSet (negGradientFlow g hf) q) (v : TangentSpace 𝓘(ℝ, E) y) :
     stableSliceQuotientEquiv g hf hq hye hy (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (stableSliceChart g hf hq) y v) :=
-  TauCeti.IsSliceChart.mfderivQuotientEquiv_mk _ _ _ _ _ v
+  TauCeti.IsSliceChart.mfderivQuotientEquiv_mk _ _ _ _ _ _ v
 
 /-- The quotient of the model by `stableSlice g hf hq` has dimension the Morse index of `q`: it is
 isomorphic to the normal space of the stable set at `q`, hence to the unstable tangent space. -/
@@ -241,6 +247,36 @@ noncomputable def stableCoorientationAt
         (Flow.isInvariant_stableSet _ q) s hw).trans
       (stableSliceQuotientEquiv g hf hq hws (hw ▸ Flow.isInvariant_stableSet _ q s hz))).symm
 
+/-- `stableCoorientationAt g hf hq o hz s hw hws` is the pullback of
+`stableSliceOrientation g hf hq o` along the map that the flow at time `s` induces on normal spaces,
+followed by the reading in `stableSliceChart g hf hq`. -/
+theorem stableCoorientationAt_def
+    (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) {z : M}
+    (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) (s : ℝ) {w : M}
+    (hw : negGradientFlow g hf s z = w) (hws : w ∈ (stableSliceChart g hf hq).source) :
+    stableCoorientationAt g hf hq o hz s hw hws =
+      (stableSliceOrientation g hf hq o).map _
+        ((Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf) one_ne_zero
+            (Flow.isInvariant_stableSet _ q) s hw).trans
+          (stableSliceQuotientEquiv g hf hq hws (hw ▸ Flow.isInvariant_stableSet _ q s hz))).symm :=
+  (rfl)
+
+/-- **The reading at time `s` is the orientation read in the chart.** The map that the flow at
+time `s` induces from the normal space at `z` to the one at `w = Φ s z`, followed by the reading of
+the latter in `stableSliceChart g hf hq`, carries `stableCoorientationAt g hf hq o hz s` to
+`stableSliceOrientation g hf hq o`. -/
+theorem map_stableCoorientationAt
+    (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) {z : M}
+    (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) (s : ℝ) {w : M}
+    (hw : negGradientFlow g hf s z = w) (hws : w ∈ (stableSliceChart g hf hq).source) :
+    (stableCoorientationAt g hf hq o hz s hw hws).map _
+        ((Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf) one_ne_zero
+            (Flow.isInvariant_stableSet _ q) s hw).trans
+          (stableSliceQuotientEquiv g hf hq hws (hw ▸ Flow.isInvariant_stableSet _ q s hz))) =
+      stableSliceOrientation g hf hq o := by
+  rw [stableCoorientationAt_def]
+  exact Orientation.map_map_symm _ _
+
 /-- The readings at times `s` and `d + s`, `0 ≤ d`, agree when the orbit stays in the source of
 the chart after time `s`. -/
 private theorem stableCoorientationAt_add
@@ -265,7 +301,7 @@ private theorem stableCoorientationAt_add
     (stableSliceChart_mem_maximalAtlas g hf hq) (isSliceChart_stableSliceChart g hf hq) hwS hsrc
     hdw (by rw [Fintype.card_fin, finrank_quotient_stableSlice])
     (stableSliceOrientation g hf hq o)
-  simp only [stableCoorientationAt]
+  simp only [stableCoorientationAt_def]
   rw [Flow.mfderivQuotientEquiv_add _ _ _ hw hdw hw']
   rw [← Orientation.map_symm, ← Orientation.map_symm, Equiv.symm_apply_eq, Orientation.map_symm]
   simp only [Orientation.map_trans, LinearEquiv.trans_symm, Orientation.map_map_symm] at K ⊢
@@ -329,7 +365,7 @@ theorem stableCoorientation_self
   have hfix := negGradientFlow_eq_self g hf hq.mem_criticalPoints
   rw [stableCoorientation_eq g hf hq o _ (hfix 0) fun u _ ↦ by
     rw [hfix u]; exact mem_stableSliceChart_source g hf hq]
-  simp only [stableCoorientationAt, stableSliceOrientation, Flow.mfderivQuotientEquiv_zero,
+  simp only [stableCoorientationAt_def, stableSliceOrientation_def, Flow.mfderivQuotientEquiv_zero,
     LinearEquiv.refl_trans]
   exact Orientation.map_symm_map _ _
 
@@ -339,8 +375,10 @@ theorem stableCoorientation_neg
     (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) {z : M}
     (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) :
     stableCoorientation g hf hq (-o) hz = -stableCoorientation g hf hq o hz := by
-  simp only [stableCoorientation, stableCoorientationAt, stableSliceOrientation]
-  rw [Orientation.map_neg]
+  obtain ⟨T, hT⟩ := exists_forall_le_negGradientFlow_mem_stableSliceChart_source hq hz
+  rw [stableCoorientation_eq g hf hq (-o) hz rfl hT, stableCoorientation_eq g hf hq o hz rfl hT,
+    stableCoorientationAt_def, stableCoorientationAt_def, stableSliceOrientation_def,
+    stableSliceOrientation_def, Orientation.map_neg]
   exact (congrArg _ (Orientation.map_neg _ _)).trans (Orientation.map_neg _ _)
 
 /-- **The flow carries the coorientation along its orbits.** The map that the time-`t` map of the
@@ -360,7 +398,7 @@ theorem stableCoorientation_negGradientFlow
   rw [stableCoorientation_eq g hf hq o hz rfl (s := T - t + t) fun u hu ↦ hT u (by linarith),
     stableCoorientation_eq g hf hq o _ hw fun u hu ↦ by
       rw [← Flow.map_add]; exact hT _ (by linarith)]
-  simp only [stableCoorientationAt]
+  simp only [stableCoorientationAt_def]
   rw [Flow.mfderivQuotientEquiv_add _ _ _ rfl hw rfl]
   simp only [LinearEquiv.trans_symm, Orientation.map_trans, Orientation.map_map_symm]
 

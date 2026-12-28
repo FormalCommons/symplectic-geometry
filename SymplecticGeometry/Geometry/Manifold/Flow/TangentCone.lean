@@ -11,6 +11,7 @@ public import Mathlib.LinearAlgebra.Orientation
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import Mathlib.LinearAlgebra.Quotient.Defs
 public import SymplecticGeometry.Dynamics.Flow.Diffeomorph
+public import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 public import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -20,7 +21,6 @@ import SymplecticGeometry.Geometry.Manifold.TangentCone.Diffeomorph
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.MapQ
 import TauCeti.Dynamics.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.TangentCone.Diffeomorph
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.LinearAlgebra.Dimension.RankNullity
 
@@ -67,15 +67,9 @@ In the namespace `Flow`:
   `s`, the endomorphism of `E ⧸ L` induced by that reading of the differential of `Φ s` has
   positive determinant, so that it preserves every orientation of `E ⧸ L`;
 * `orientation_map_mfderivQuotientEquiv_isSliceChart`: the same, stated with orientations, for the
-  map that `Φ s` induces on the normal spaces of `S`, read in `e` at both ends.
-
-In the namespace `TauCeti.IsSliceChart`:
-* `mfderivQuotientEquiv`: for a chart `e` of the maximal `C¹` atlas flattening `S` onto a closed
-  subspace `L`, the linear equivalence `[v] ↦ [de_y v]` from the normal space of `S` at a point
-  `y` of the source onto `E ⧸ L`, with its values on classes (`mfderivQuotientEquiv_mk`,
-  `mfderivQuotientEquiv_symm_mk`). It is Tau Ceti's `IsLocalDiffeomorphAt.mfderivQuotientEquiv` for
-  the chart, a local diffeomorphism by
-  `OpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas`.
+  map that `Φ s` induces on the normal spaces of `S`, read in `e` at both ends through
+  `TauCeti.IsSliceChart.mfderivQuotientEquiv`
+  (`SymplecticGeometry.Geometry.Manifold.TangentCone.Basic`).
 
 ## Implementation notes
 
@@ -424,44 +418,6 @@ theorem det_mapQ_mfderiv_comp_inverse_pos [FiniteDimensional ℝ E]
   ext v
   exact hinv.self_apply_inverse v
 
-/-- **The normal space of a set read in a slice chart.** If a chart `e` of the maximal `C¹` atlas
-flattens `S` onto a closed subspace `L` and `y ∈ S` lies in its source, the differential of `e` at
-`y` induces a linear equivalence, `[v] ↦ [de_y v]`, from the quotient of the tangent space at `y`
-by the span of the tangent cone of `S` at `y` onto `E ⧸ L`. -/
-noncomputable def _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv
-    (hslice : IsSliceChart e (L : Set E) S) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hL : IsClosed (L : Set E)) (hye : y ∈ e.source) (hy : y ∈ S) :
-    (TangentSpace 𝓘(ℝ, E) y ⧸ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S y)) ≃ₗ[ℝ] E ⧸ L :=
-  (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).mfderivQuotientEquiv
-    (D := fun x ↦ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S x) : Submodule ℝ E))
-    (D' := fun _ ↦ L) one_ne_zero
-    (hslice.span_mtangentConeAt_eq_comap one_ne_zero he hL hye hy)
-
-/-- The equivalence `IsSliceChart.mfderivQuotientEquiv` sends the class of `v` to the class of
-`de_y v`. -/
-@[simp]
-theorem _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv_mk
-    (hslice : IsSliceChart e (L : Set E) S) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hL : IsClosed (L : Set E)) (hye : y ∈ e.source) (hy : y ∈ S) (v : TangentSpace 𝓘(ℝ, E) y) :
-    hslice.mfderivQuotientEquiv he hL hye hy (Submodule.Quotient.mk v) =
-      Submodule.Quotient.mk (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y v) := by
-  rw [TauCeti.IsSliceChart.mfderivQuotientEquiv]
-  -- Tau Ceti's lemma states the target as a quotient of `TangentSpace 𝓘(ℝ, E) (e y)`, this goal
-  -- as one of `E`; the two are the same type by definition, so `rw` fails where `exact` succeeds.
-  exact (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).mfderivQuotientEquiv_mk one_ne_zero _ v
-
-/-- The inverse of `IsSliceChart.mfderivQuotientEquiv` sends the class of `v` to the class of
-the image of `v` under the inverse of `de_y`. -/
-theorem _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk
-    (hslice : IsSliceChart e (L : Set E) S) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
-    (hL : IsClosed (L : Set E)) (hye : y ∈ e.source) (hy : y ∈ S) (v : E) :
-    (hslice.mfderivQuotientEquiv he hL hye hy).symm (Submodule.Quotient.mk v) =
-      Submodule.Quotient.mk (M := TangentSpace 𝓘(ℝ, E) y)
-        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse v) := by
-  refine (LinearEquiv.symm_apply_eq _).2 ?_
-  rw [TauCeti.IsSliceChart.mfderivQuotientEquiv_mk]
-  exact congrArg _ ((isInvertible_mfderiv_chart he hye).self_apply_inverse v).symm
-
 /-- **The flow preserves the coorientation of an invariant set read in a slice chart**, stated
 with orientations. Under the hypotheses of `det_mapQ_mfderiv_comp_inverse_pos`, the map that `Φ s`
 induces from the normal space of `S` at `y` to the one at `Φ s y`, read in `e` at both ends through
@@ -475,10 +431,10 @@ theorem orientation_map_mfderivQuotientEquiv_isSliceChart [FiniteDimensional ℝ
     (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hslice : IsSliceChart e (L : Set E) S)
     (hy : y ∈ S) {s : ℝ} (hsrc : ∀ u ∈ Set.uIcc 0 s, Φ u y ∈ e.source) {z : M} (hz : Φ s y = z)
     (hι : Fintype.card ι = Module.finrank ℝ (E ⧸ L)) (ω : Orientation ℝ (E ⧸ L) ι) :
-    ω.map ι ((hslice.mfderivQuotientEquiv he L.isClosed_of_finiteDimensional
+    ω.map ι ((hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
         (by simpa using hsrc 0 Set.left_mem_uIcc) hy).symm.trans
       ((mfderivQuotientEquiv S hΦd one_ne_zero hS s hz).trans
-        (hslice.mfderivQuotientEquiv he L.isClosed_of_finiteDimensional
+        (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
           (hz ▸ hsrc s Set.right_mem_uIcc) (hz ▸ hS s hy)))) = ω := by
   subst hz
   have hye : y ∈ e.source := by simpa using hsrc 0 Set.left_mem_uIcc
@@ -491,10 +447,10 @@ theorem orientation_map_mfderivQuotientEquiv_isSliceChart [FiniteDimensional ℝ
   simp only [LinearMap.coe_comp, Function.comp_apply, LinearEquiv.coe_toLinearMap,
     Submodule.mkQ_apply, Submodule.mapQ_apply, LinearEquiv.trans_apply,
     TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk]
-  exact ((congrArg (hslice.mfderivQuotientEquiv he L.isClosed_of_finiteDimensional
+  exact ((congrArg (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
       (hsrc s Set.right_mem_uIcc) (hS s hy))
     (mfderivQuotientEquiv_mk hΦd one_ne_zero hS s rfl _)).trans
-      (hslice.mfderivQuotientEquiv_mk he L.isClosed_of_finiteDimensional
+      (hslice.mfderivQuotientEquiv_mk one_ne_zero he L.isClosed_of_finiteDimensional
         (hsrc s Set.right_mem_uIcc) (hS s hy) _)).symm
 
 end SliceChart
