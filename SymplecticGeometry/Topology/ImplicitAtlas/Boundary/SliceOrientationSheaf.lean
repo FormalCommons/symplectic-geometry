@@ -65,7 +65,7 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
 
 public section
 
-open Set CategoryTheory MonoidalClosed Manifold TopologicalSpace
+open Set CategoryTheory MonoidalClosed Manifold
 open scoped TensorProduct
 
 universe w
@@ -215,8 +215,6 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   simp [regLocusBoundaryOrientationSheafIso_def,
     ← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
 
-
-open IsNormalCoordinate in
 /-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where
 `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the morphism
 `regLocusBoundarySliceOrientationSheafMap`, made of the boundary map `δ_J` and the slice comparison
