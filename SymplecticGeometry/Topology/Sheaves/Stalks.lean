@@ -426,8 +426,9 @@ theorem pullback_hom_ext' {f : X ⟶ Y} {F : Y.Sheaf A} {G : X.Sheaf A}
     {φ₁ φ₂ : (pullback A f).obj F ⟶ G}
     (h : pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map φ₁.hom =
       pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map φ₂.hom) :
-    φ₁ = φ₂ :=
-  pullback_hom_ext f F h
+    φ₁ = φ₂ := by
+  rw [pullbackPushforwardUnit_def] at h
+  exact pullback_hom_ext f F h
 
 /-- The component over `U` of the unit `F ⟶ f_* f^* F` of the adjunction
 `TopCat.Sheaf.pullbackPushforwardAdjunction`, followed by the identification
