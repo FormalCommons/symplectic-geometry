@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Spanning
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent
 import SymplecticGeometry.Geometry.Manifold.Sard.Transversality.Local
+import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.TangentCone
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Morse.Stable.Tangent
 import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
@@ -71,8 +72,8 @@ the `(u, s)` with `‖s‖ < δ`, `e_a u ∈ O'`, `F (u, s) ∈ O` and the spann
 `(T, e_a u, s)`, which is open
 (`TauCeti.isOpen_setOfPred_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top`). There `F` is
 transverse to `e_b`: the range of its derivative contains that of the parameter derivative; the
-range of the derivative of `e_b` is the tangent space of `W^s_{X₀}(b)`
-(`TauCeti.IsAdaptedPseudoGradient.range_mfderiv_eq_span_mtangentConeAt_stableSet`); and this
+range of the derivative of `e_b` is the tangent space of `W^s_{X₀}(b)`, as for any smooth
+embedding (`Manifold.IsSmoothEmbedding.span_mtangentConeAt_range_eq_range_mfderiv`); and this
 tangent space contains the line of `Xₛ`, since near the end point it is the tangent space of the
 stable set of `b` for `Xₛ`, to which `Xₛ` is tangent
 (`TauCeti.IsAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`). Parametric transversality
@@ -148,7 +149,7 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hXs.flow.stableSet b)
           (flowOf (X₀ + ∑ i, s i • Y i) T x)) = ⊤ := by
   obtain ⟨La, -, ea, hea, hra, -, -⟩ := hX₀.exists_isSmoothEmbedding_unstableSet hf ha
-  obtain ⟨Lb, hLb, eb, heb, hrb, -, -⟩ := hX₀.exists_isSmoothEmbedding_stableSet hb
+  obtain ⟨Lb, -, eb, heb, hrb, -, -⟩ := hX₀.exists_isSmoothEmbedding_stableSet hb
   -- The family `F (u, s) = φₛ(T, e_a u)`.
   set F : La × (ι → ℝ) → M := fun p ↦ flowOf (X₀ + ∑ i, p.2 i • Y i) T (ea p.1)
   have hF : ContMDiff (𝓘(ℝ, La).prod 𝓘(ℝ, ι → ℝ)) 𝓘(ℝ, E) ∞ F :=
@@ -196,7 +197,7 @@ theorem ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add
     simp only [mem_preimage, mem_ofPred_eq] at hspanW'
     refine eq_top_iff.2 (hspanW'.symm.le.trans (sup_le_sup hpar ?_))
     rw [range_tangentSpaceCast_comp,
-      hX₀.range_mfderiv_eq_span_mtangentConeAt_stableSet hLb heb hrb z, ← hz]
+      ← heb.span_mtangentConeAt_range_eq_range_mfderiv (by simp) z, hrb, ← hz]
     exact (Submodule.span_singleton_le_iff_mem _ _).2 hmem
   have hk : ((finrank ℝ La + finrank ℝ Lb - finrank ℝ E + 1 : ℕ) : ℕ∞ω) ≤ ∞ := by
     exact WithTop.coe_le_coe.2 le_top
