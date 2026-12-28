@@ -1,0 +1,144 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Topology.Stratification.CellLike
+public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+
+/-!
+# Charts on a topological manifold with boundary inside a space
+
+Tau Ceti's `TauCeti.IsManifoldBoundaryPair Y B n` says that a subset `Y` of a space `X`, of
+dimension `n`, has boundary `B`: each point of `Y` has a chart of the
+subspace `Y`, either into `ℝⁿ` and missing `B`, or into the half-space `EuclideanHalfSpace n` with
+`B` read as the hyperplane `x₀ = 0`. It is a property, with no charts singled out. This file
+chooses such charts and puts them together into a `ChartedSpace` on `Y` with a model with
+corners, so that the manifold interior and boundary of `ModelWithCorners`, and the orientation
+sheaf `SymplecticGeometry.orientationSheaf` of Pardon, Definition A.6.2, apply to `Y`.
+
+Both kinds of charts land in the model space `SymplecticGeometry.HalfSpaceOrSelf n` (for
+`n ≥ 0`) of `SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace`, with the model
+with corners `SymplecticGeometry.modelWithCornersHalfSpaceOrSelf n`: the half-space
+`{x | 0 ≤ x₀}` of `ULift.{w} (EuclideanSpace ℝ (Fin n))` for `n ≥ 1`, and the one-point space for
+`n = 0`. So dimension zero and an empty boundary need no separate case. The space `X` lives in a
+universe `Type w`, and the `ULift` puts the model there too, as `orientationSheaf` asks.
+
+## Main definitions and results
+
+* `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_halfSpaceOrSelf`: at each point of
+  `Y`, a chart of `Y` with values in `HalfSpaceOrSelf n.toNat`, in which a point lies in `B`
+  exactly when the model does not send it into the interior of its range. A chart into `ℝⁿ` is
+  followed by an open embedding of `ℝⁿ` into the interior of the range of the model
+  (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`); a half-space chart by
+  `SymplecticGeometry.euclideanHalfSpaceHomeomorphHalfSpaceOrSelf`.
+* `TauCeti.IsManifoldBoundaryPair.chartedSpace h`: the charted space on `Y` made of the charts
+  above, chosen one at each point, a definition to be used as a local instance. An empty `Y` gets
+  the empty atlas. Each of its charts reads `B` as the points that the model does not send into
+  the interior of its range (`TauCeti.IsManifoldBoundaryPair.coe_mem_iff_of_mem_atlas`).
+* `TauCeti.IsManifoldBoundaryPair.interior_chartedSpace` and
+  `TauCeti.IsManifoldBoundaryPair.boundary_chartedSpace`: for these charts, the manifold interior
+  of `Y` is the set of its points outside `B`, and its manifold boundary the set of its points in
+  `B`.
+
+`TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` is this construction for the regular
+loci of an implicit atlas with boundary.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Appendix A.6.
+-/
+
+public section
+
+open Set Topology SymplecticGeometry
+
+universe w
+
+namespace TauCeti.IsManifoldBoundaryPair
+
+variable {X : Type w} [TopologicalSpace X] {Y B : Set X} {n : ℤ}
+
+/-- **Charts of a manifold with boundary on the model space.** If `(Y, B)` is a manifold with
+boundary of dimension `n`, each point of `Y` lies in the source of a chart of `Y` with values in
+`HalfSpaceOrSelf n.toNat`, in which a point lies in `B` exactly when the model does not send it
+into the interior of its range. -/
+theorem exists_openPartialHomeomorph_halfSpaceOrSelf (h : IsManifoldBoundaryPair Y B n) (y : Y) :
+    ∃ e : OpenPartialHomeomorph Y (HalfSpaceOrSelf.{w} n.toNat), y ∈ e.source ∧
+      ∀ z ∈ e.source, ((z : X) ∈ B ↔ modelWithCornersHalfSpaceOrSelf _ (e z) ∉
+        interior (range (modelWithCornersHalfSpaceOrSelf n.toNat))) := by
+  rcases (isManifoldBoundaryPair_iff.1 h).2 y y.property with
+    ⟨m, hm, e, hye, hB⟩ | ⟨m, hm, e, hye, hB⟩
+  · obtain ⟨j, hj, hjpos⟩ := exists_isOpenEmbedding_halfSpaceOrSelf.{w} m
+    obtain rfl : n.toNat = m := by omega
+    refine ⟨e.trans (hj.toOpenPartialHomeomorph j), by simpa using hye, fun z hz ↦ ?_⟩
+    rw [OpenPartialHomeomorph.trans_source, hj.toOpenPartialHomeomorph_source, preimage_univ,
+      inter_univ] at hz
+    rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply, hj.toOpenPartialHomeomorph_apply,
+      modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
+    exact iff_of_false (hB z hz) (not_not.2 (hjpos _))
+  · obtain hN : n.toNat = m + 1 := by omega
+    rw [hN]
+    refine ⟨e.transHomeomorph (euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} m),
+      by simpa using hye, fun z hz ↦ ?_⟩
+    rw [OpenPartialHomeomorph.transHomeomorph_source] at hz
+    rw [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
+      euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_mem_interior_range_iff, not_not, hB z hz]
+
+/-- **The charts of a manifold with boundary** `(Y, B)` of dimension `n`, modelled on
+`HalfSpaceOrSelf n.toNat` with the model `modelWithCornersHalfSpaceOrSelf`: at each point of `Y`
+a chart of `exists_openPartialHomeomorph_halfSpaceOrSelf`, chosen. A chart at a point outside `B`
+reads it in the interior of the range of the model, and a half-space chart at a point of `B` reads
+it on the hyperplane `x₀ = 0`, so the manifold boundary of `Y` is `B`
+(`TauCeti.IsManifoldBoundaryPair.boundary_chartedSpace`). -/
+@[instance_reducible]
+noncomputable def chartedSpace (h : IsManifoldBoundaryPair Y B n) :
+    ChartedSpace (HalfSpaceOrSelf.{w} n.toNat) Y where
+  atlas := range fun y ↦ (h.exists_openPartialHomeomorph_halfSpaceOrSelf y).choose
+  chartAt y := (h.exists_openPartialHomeomorph_halfSpaceOrSelf y).choose
+  mem_chart_source y := (h.exists_openPartialHomeomorph_halfSpaceOrSelf y).choose_spec.1
+  chart_mem_atlas y := mem_range_self y
+
+/-- Each chart of `h.chartedSpace` reads `B`: a point of its source lies in `B` exactly when the
+model does not send its image into the interior of its range. -/
+theorem coe_mem_iff_of_mem_atlas (h : IsManifoldBoundaryPair Y B n)
+    {e : OpenPartialHomeomorph Y (HalfSpaceOrSelf.{w} n.toNat)}
+    (he : e ∈ @atlas _ _ _ _ h.chartedSpace) {z : Y} (hz : z ∈ e.source) :
+    (z : X) ∈ B ↔ modelWithCornersHalfSpaceOrSelf _ (e z) ∉
+      interior (range (modelWithCornersHalfSpaceOrSelf n.toNat)) := by
+  obtain ⟨y, rfl⟩ := he
+  exact (h.exists_openPartialHomeomorph_halfSpaceOrSelf y).choose_spec.2 z hz
+
+/-- The chart of `h.chartedSpace` at `y` reads `B`: a point of its source lies in `B` exactly when
+the model does not send its image into the interior of its range. -/
+theorem coe_mem_iff_chartAt (h : IsManifoldBoundaryPair Y B n) {y z : Y}
+    (hz : z ∈ (@chartAt _ _ _ _ h.chartedSpace y).source) :
+    (z : X) ∈ B ↔ modelWithCornersHalfSpaceOrSelf _ (@chartAt _ _ _ _ h.chartedSpace y z) ∉
+      interior (range (modelWithCornersHalfSpaceOrSelf n.toNat)) :=
+  h.coe_mem_iff_of_mem_atlas (@chart_mem_atlas _ _ _ _ h.chartedSpace y) hz
+
+/-- **The manifold interior of a manifold with boundary** `(Y, B)`, for the charts
+`h.chartedSpace`, is the set of points of `Y` outside `B`. -/
+theorem interior_chartedSpace (h : IsManifoldBoundaryPair Y B n) :
+    letI := h.chartedSpace
+    (modelWithCornersHalfSpaceOrSelf n.toNat).interior Y = {y : Y | (y : X) ∉ B} := by
+  let := h.chartedSpace
+  ext y
+  rw [ModelWithCorners.interior, mem_ofPred_eq, mem_ofPred_eq,
+    h.coe_mem_iff_chartAt (mem_chart_source _ y), not_not, ModelWithCorners.IsInteriorPoint,
+    extChartAt_coe, Function.comp_apply]
+
+/-- **The manifold boundary of a manifold with boundary** `(Y, B)`, for the charts
+`h.chartedSpace`, is the set of points of `Y` in `B`. -/
+theorem boundary_chartedSpace (h : IsManifoldBoundaryPair Y B n) :
+    letI := h.chartedSpace
+    (modelWithCornersHalfSpaceOrSelf n.toNat).boundary Y = {y : Y | (y : X) ∈ B} := by
+  let := h.chartedSpace
+  rw [← ModelWithCorners.compl_interior, h.interior_chartedSpace]
+  ext y
+  simp
+
+end TauCeti.IsManifoldBoundaryPair

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+public import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 
 /-!
@@ -52,11 +53,15 @@ The `ULift` puts the model vector space in the universe of `X_I`, as `orientatio
   (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`); a first factor in a half-space
   is followed by `SymplecticGeometry.euclideanHalfSpaceHomeomorphHalfSpaceOrSelf` onto the model
   space.
+* `TauCeti.ImplicitAtlasWithBoundary.isManifoldBoundaryPair_regLocus`: `X_I^reg`, with boundary
+  `X_I^reg ∩ ∂X_I`, is a `TauCeti.IsManifoldBoundaryPair` of dimension `d + m_I`, its charts being
+  those of `exists_openPartialHomeomorph_of_mem_regLocus` restricted to `X_I^reg`.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace I`: the charted space on `X_I^reg`,
   modelled on `HalfSpaceOrSelf (regLocusDim I)`, a definition to be used as a local instance, as
-  Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocusChartedSpace` is. Its charts are the
-  product charts above at `J = I`, whose second factor is a point. An empty `X_I^reg` gets the
-  empty atlas.
+  Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocusChartedSpace` is. It is
+  `TauCeti.IsManifoldBoundaryPair.chartedSpace` of
+  `SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair` for this pair, so an empty
+  `X_I^reg` gets the empty atlas.
 * `TauCeti.ImplicitAtlasWithBoundary.interior_regLocus` and
   `TauCeti.ImplicitAtlasWithBoundary.boundary_regLocus`: the manifold interior of `X_I^reg`, in
   the sense of `ModelWithCorners.interior`, is the complement of `∂X_I`, and its manifold
@@ -200,53 +205,39 @@ theorem exists_openPartialHomeomorph_halfSpaceOrSelf {I J : Finset A} (h : I ⊆
     · rw [hsrc] at hy
       rw [happ, hsnd y hy]
 
-/-- Each point of `X_I^reg` lies in the source of a chart of `X_I^reg` on the model space of
-dimension `regLocusDim I`, in which a point lies on the boundary `∂X_I` exactly when the model
-does not send it into the interior of its range. It is the product chart
-`exists_openPartialHomeomorph_halfSpaceOrSelf` at `J = I`, whose second factor `E_∅` is a
-point. -/
-private theorem exists_regLocusChart {I : Finset A} (x : 𝒜.regLocus I) :
-    ∃ e : OpenPartialHomeomorph (𝒜.regLocus I) (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)),
-      x ∈ e.source ∧ ∀ y ∈ e.source, ((y : T I) ∈ 𝒜.boundary I ↔
-        modelWithCornersHalfSpaceOrSelf _ (e y) ∉
-          interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) := by
+/-- **The regular locus is a manifold with boundary.** The regular locus `X_I^reg`, with boundary
+its intersection with `∂X_I`, satisfies `IsManifoldBoundaryPair` in dimension `d + m_I`:
+its charts are those of `exists_openPartialHomeomorph_of_mem_regLocus`, restricted to the open
+set `X_I^reg`. -/
+theorem isManifoldBoundaryPair_regLocus (I : Finset A) :
+    IsManifoldBoundaryPair (𝒜.regLocus I) (𝒜.regLocus I ∩ 𝒜.boundary I)
+      (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) := by
+  refine isManifoldBoundaryPair_iff.2 ⟨inter_subset_left, fun x hx ↦ ?_⟩
   let U : Opens (T I) := ⟨_, 𝒜.isOpen_regLocus I⟩
-  have hU : Nonempty U := ⟨x⟩
-  have hψ : 𝒜.footprintMap (subset_refl I) ⟨x, mem_kuranishiZeroSet_self _ (x : T I)⟩ ∈
-      𝒜.regLocus I := by
-    rw [𝒜.footprintMap_self]
-    exact x.property
-  have : IsEmpty ↥(I \ I) := ⟨fun α ↦ by simpa using α.property⟩
-  obtain ⟨e, hxe, hbd, -⟩ := 𝒜.exists_openPartialHomeomorph_halfSpaceOrSelf (subset_refl I) _ hψ
-  refine ⟨(e.transHomeomorph (Homeomorph.prodUnique _ _)).subtypeRestr hU, ?_, fun y hy ↦ ?_⟩
-  · simpa [OpenPartialHomeomorph.subtypeRestr_source] using hxe
-  · simp only [OpenPartialHomeomorph.subtypeRestr_source,
-      OpenPartialHomeomorph.transHomeomorph_source, mem_preimage] at hy
-    rw [hbd _ hy, OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply,
-      OpenPartialHomeomorph.transHomeomorph_apply, Homeomorph.coe_prodUnique, Function.comp_apply]
+  have hU : Nonempty U := ⟨⟨x, hx⟩⟩
+  rcases 𝒜.exists_openPartialHomeomorph_of_mem_regLocus hx with
+    ⟨m, hm, e, hxe, hdisj⟩ | ⟨m, hm, e, hxe, hbd⟩
+  · refine Or.inl ⟨m, hm, e.subtypeRestr hU, by simpa [OpenPartialHomeomorph.subtypeRestr_source]
+      using hxe, fun z hz hzB ↦ disjoint_left.1 hdisj ?_ hzB.2⟩
+    simpa [OpenPartialHomeomorph.subtypeRestr_source] using hz
+  · refine Or.inr ⟨m, hm, e.subtypeRestr hU, by simpa [OpenPartialHomeomorph.subtypeRestr_source]
+      using hxe, fun z hz ↦ ?_⟩
+    have hz' : (z : T I) ∈ e.source := by
+      simpa [OpenPartialHomeomorph.subtypeRestr_source] using hz
+    rw [OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply, ← hbd _ hz']
+    exact and_iff_right z.property
 
 /-- **The charts of the regular locus** `X_I^reg` of an implicit atlas with boundary, modelled on
-`HalfSpaceOrSelf (regLocusDim I)` with the model `modelWithCornersHalfSpaceOrSelf`. They come
-from the atlas's local product model at `J = I`: at a point off the boundary `∂X_I` a chart reads
-it in the interior of the range of the model, and at a point of `∂X_I` a half-space chart reads it
-on the hyperplane `x₀ = 0`. So the manifold interior of `X_I^reg` is the complement of `∂X_I`
+`HalfSpaceOrSelf (regLocusDim I)` with the model `modelWithCornersHalfSpaceOrSelf`: the charts
+`TauCeti.IsManifoldBoundaryPair.chartedSpace` of the manifold with boundary
+`isManifoldBoundaryPair_regLocus`. At a point off the boundary `∂X_I` a chart reads it in the
+interior of the range of the model, and at a point of `∂X_I` a chart reads it on the hyperplane
+`x₀ = 0`. So the manifold interior of `X_I^reg` is the complement of `∂X_I`
 (`TauCeti.ImplicitAtlasWithBoundary.interior_regLocus`). -/
 @[instance_reducible]
 noncomputable def regLocusChartedSpace (I : Finset A) :
-    ChartedSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) (𝒜.regLocus I) where
-  atlas := range fun x ↦ (𝒜.exists_regLocusChart x).choose
-  chartAt x := (𝒜.exists_regLocusChart x).choose
-  mem_chart_source x := (𝒜.exists_regLocusChart x).choose_spec.1
-  chart_mem_atlas x := mem_range_self x
-
-/-- A point of `X_I^reg` lies on the boundary `∂X_I` exactly when the model does not send its
-image under its chart into the interior of its range. -/
-private theorem mem_boundary_iff_chartAt {I : Finset A} (x : 𝒜.regLocus I) :
-    letI := 𝒜.regLocusChartedSpace I
-    (x : T I) ∈ 𝒜.boundary I ↔
-      modelWithCornersHalfSpaceOrSelf _ (chartAt (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) x x) ∉
-        interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
-  (𝒜.exists_regLocusChart x).choose_spec.2 x (𝒜.exists_regLocusChart x).choose_spec.1
+    ChartedSpace (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) (𝒜.regLocus I) :=
+  (𝒜.isManifoldBoundaryPair_regLocus I).chartedSpace
 
 /-- **The manifold interior of the regular locus** `X_I^reg`, for the charts
 `regLocusChartedSpace`, is the complement of the boundary `∂X_I`. -/
@@ -254,10 +245,11 @@ theorem interior_regLocus (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)).interior (𝒜.regLocus I) =
       {x : 𝒜.regLocus I | (x : T I) ∉ 𝒜.boundary I} := by
-  let := 𝒜.regLocusChartedSpace I
+  -- `regLocusDim I` is by definition the dimension `d + m_I`, as a natural number, of
+  -- `isManifoldBoundaryPair_regLocus`, so its interior lemma applies as it stands.
+  refine (𝒜.isManifoldBoundaryPair_regLocus I).interior_chartedSpace.trans ?_
   ext x
-  rw [ModelWithCorners.interior, mem_ofPred_eq, mem_ofPred_eq, 𝒜.mem_boundary_iff_chartAt, not_not,
-    ModelWithCorners.IsInteriorPoint, extChartAt_coe, Function.comp_apply]
+  simp
 
 /-- **The manifold boundary of the regular locus** `X_I^reg`, for the charts
 `regLocusChartedSpace`, is its intersection with the boundary `∂X_I`. -/
