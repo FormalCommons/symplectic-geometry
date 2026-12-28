@@ -65,7 +65,7 @@ weighted value at a point. They are assembled into the weighted realization in
 * `CylinderFrame.memLp_exp_smul_inverse_comp_cylinderFiniteTerm`,
   `CylinderFrame.coeFn_weightedFiniteTermL`:
   for a continuous weight the weighted finite term, as an operator-valued section, lies in every
-  `Lᵖ`, since it vanishes for `|s|` large, and `weightedFiniteTermL` sends `Q` to the class of its
+  `Lʳ`, since it vanishes for `|s|` large, and `weightedFiniteTermL` sends `Q` to the class of its
   value at `Q`.
 * `CylinderFrame.exp_smul_inverse_weightedEvalL`, `CylinderFrame.weightedEvalL_eq_iff`: in the
   weighted value, the weight `e^{-κ}` and the frame cancel against `e^{κ}` and `(Φ z)⁻¹`.
@@ -237,7 +237,7 @@ theorem continuous_inverse_comp_cylinderFiniteTerm :
     (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q).continuous
 
 /-- For a continuous weight `κ`, the weighted term of finite rank as an operator-valued section,
-`z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lᵖ` of the strip: it is
+`z ↦ e^{κ(s)} (Φ z)⁻¹ ∘ x.cylinderFiniteTerm w i z`, lies in every `Lʳ` of the strip: it is
 continuous (`continuous_inverse_comp_cylinderFiniteTerm`), and zero for `|s|` large
 (`exists_cylinderFiniteTerm_eq_zero`). -/
 theorem memLp_exp_smul_inverse_comp_cylinderFiniteTerm {κ : ℝ → ℝ} (hκ : Continuous κ)

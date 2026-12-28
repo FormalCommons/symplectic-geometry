@@ -36,7 +36,8 @@ this right action (`MulAction.quotientMk_toMulOpposite_smul`, from the same file
 to the fibres. The family of fibres `SymplecticGeometry.OrbitFiber G X`, from
 `SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber`, carries this restricted action as
 an instance, so that statements about the principal bundle need only the fibre bundle structure
-of the atlas as a local instance.
+of the atlas as a local instance. That the equivariant charts make the fibres a principal bundle
+is `SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
 ## Main definitions and results
 
@@ -185,11 +186,9 @@ left (the instance on `OrbitFiber G X`), form a principal `G`-bundle. -/
 theorem principalBundle_milnorOrbitAtlas :
     letI := (milnorOrbitAtlas f hf hf_smul).fiberBundle
     PrincipalBundle G (OrbitFiber G X) :=
-  letI := toMulOpposite G X
-  (milnorOrbitAtlas f hf hf_smul).principalBundle quotientMk_toMulOpposite_smul fun t ht x hx g ↦ by
+  (OrbitFiber.principalBundle_iff _).2 fun t ht _ hx g ↦ by
     obtain ⟨i, rfl⟩ := mem_charts_milnorOrbitAtlas ht
     rw [milnorOrbitTrivialization_baseSet] at hx
-    rw [toMulOpposite_op_smul]
     exact milnorOrbitTrivialization_apply_smul i g hx
 
 end SymplecticGeometry
