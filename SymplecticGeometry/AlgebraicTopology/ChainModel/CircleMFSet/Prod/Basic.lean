@@ -329,6 +329,20 @@ theorem prodTotalIso_apply (p : (X.prod X').total) :
         ((q.1.1.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.1.2 q.2),
           (q.1.1.2, q.2)) from fun q => by simp) p
 
+-- The difference is written with its type, as the sum in `prodTotalIso_apply`.
+/-- The inverse of `prodTotalIso` is `((n, v), (n', w)) ↦ (n, n', v - w, w)`. -/
+@[simp]
+theorem inv_prodTotalIso_apply (q : X.total.prod X'.total) :
+    inv (X.prodTotalIso X') q =
+      (((((q.1.1, q.2.1) : X.base.prod X'.base),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.1.2 q.2.2) :
+          (X.prod X').base), q.2.2) := by
+  conv_lhs => rw [← show X.prodTotalIso X' (((((q.1.1, q.2.1) : X.base.prod X'.base),
+      HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.1.2 q.2.2) :
+        (X.prod X').base), q.2.2) = q from (prodTotalIso_apply X X' _).trans
+      (Prod.ext (Prod.ext rfl (sub_add_cancel (G := AddCircle (1 : ℝ)) _ _)) rfl)]
+  exact IsIso.hom_inv_id_apply _ _
+
 /-- The order isomorphism of the indices of `prodTotalIso` maps the stratum `(((s, s'), r), r')`
 to `((s, r), (s', r'))`. -/
 @[simp]

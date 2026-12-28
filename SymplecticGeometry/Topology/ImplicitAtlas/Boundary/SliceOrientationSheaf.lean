@@ -211,9 +211,8 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   rw [← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
   refine key.trans ?_
   -- the twist by the base change of the identity of the orientation line is the identity,
-  -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`, in `key`'s form
-  simp [regLocusBoundaryOrientationSheafIso_def,
-    ← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
+  -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
+  simp [regLocusBoundaryOrientationSheafIso_def]
 
 /-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where
 `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the morphism

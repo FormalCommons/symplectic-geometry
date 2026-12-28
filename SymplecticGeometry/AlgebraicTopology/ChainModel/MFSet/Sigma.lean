@@ -167,8 +167,7 @@ theorem sigmaDesc_injective_uliftBool {Y : ULift.{u} Bool → MFSet.{u}} {g : �
 them. -/
 @[reassoc (attr := simp)]
 theorem sigmaι_sigmaDesc (g : ∀ a, Y a ⟶ Z) (a : α) : sigmaι Y a ≫ sigmaDesc g = g a :=
-  hom_ext (fun _ => rfl) fun _ =>
-    (Category.id_comp _ =≫ _).trans <| (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+  hom_hext (fun _ => rfl) fun _ => heq_of_eq (Category.id_comp _)
 
 /-- Morphisms out of the coproduct of MF-sets are equal when their restrictions to the summands
 are. -/
