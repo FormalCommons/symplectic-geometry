@@ -276,6 +276,21 @@ theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ 
   rw [pointToward_eq_flagPoint hs' he']
   exact congrArg Sigma.snd (flagPoint_data_moveSpecialPoints hx e)
 
+/-- **Moving the special points keeps which marks share a projection.** The marks of `i` and
+`j` project onto `v` to the same point of the tree with moved special points exactly when they do
+in `C`. -/
+theorem pointToward_moveSpecialPoints_eq_iff {v : C.V} {i j : L} :
+    (C.moveSpecialPoints x hx).pointToward v i = (C.moveSpecialPoints x hx).pointToward v j ↔
+      C.pointToward v i = C.pointToward v j := by
+  obtain ⟨p, hpv, hp⟩ := C.marking.mem_specialPoints_iff_exists_specialPoint.1
+    (C.pointToward_mem_specialPoints v i)
+  obtain ⟨q, hqv, hq⟩ := C.marking.mem_specialPoints_iff_exists_specialPoint.1
+    (C.pointToward_mem_specialPoints v j)
+  rw [pointToward_moveSpecialPoints hx (q := p) (Sigma.ext hpv (heq_of_eq hp)),
+    pointToward_moveSpecialPoints hx (q := q) (Sigma.ext hqv (heq_of_eq hq)), ← hp, ← hq]
+  exact ⟨fun h ↦ by rw [hx p q (hpv.trans hqv.symm) h],
+    fun h ↦ by rw [C.marking.eq_of_specialPoint_snd_eq (hpv.trans hqv.symm) h]⟩
+
 /-- **Projections of the marks when the flag points stay.** If every flag point keeps its
 position, the projection onto `v` of the mark of `l` in the tree with moved special points is its
 new position `x (inr l)` when the mark lies on `v`, and otherwise the flag point on `v` toward the
