@@ -360,8 +360,7 @@ theorem homologyPeriodHom_eq_intervalIntegral {M : Type} [TopologicalSpace M] [C
     funext fun s ↦ hα.pathClassIntegral_eq_intervalIntegral hcl hu hβ hβc h _
   rw [hβg, ← L.coe_toIntLinearMap, ← map_chainsDesc L.toIntLinearMap]
   exact intervalIntegral.integral_congr fun t _ ↦ map_chainsDesc
-    ((Pi.evalAddMonoidHom (fun _ : ℝ ↦ ℝ) t).comp
-      (FunLike.coeAddMonoidHom _ _ _)).toIntLinearMap g _
+    (FunLike.evalAddMonoidHom C(ℝ, ℝ) t).toIntLinearMap g _
 
 end IsSmoothFamily
 

@@ -12,10 +12,9 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 For a finite index type `ι`, the map `x ↦ Function.update (f x) i (g x)` is `C^n` as soon as
 both `f : E → ∀ i, F' i` and `g : E → F' i` are. Mathlib's `contDiff_update` covers only the
-dependence on the new value with the family fixed, and Tau Ceti's `ContDiff.update_self` only
-the case where `f` is the identity; Tau Ceti's `ContDiff.update` covers only global
-smoothness. The proofs go coordinatewise through `contDiffWithinAt_pi`,
-as those of `contDiff_update` and `ContDiff.update_self` do.
+dependence on the new value with the family fixed, and Tau Ceti's `ContDiff.update` covers only
+global smoothness. The proofs go coordinatewise through `contDiffWithinAt_pi`, as that of Tau
+Ceti's `ContDiff.update` goes through `contDiff_pi`.
 
 ## Main results
 

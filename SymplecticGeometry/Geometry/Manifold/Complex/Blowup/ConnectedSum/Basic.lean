@@ -689,7 +689,7 @@ private noncomputable def invCoord (i : Fin (n + 1)) (w : Fin (n + 1) → ℂ) :
 
 private theorem contDiff_invCoord (i : Fin (n + 1)) : ContDiff ℝ ∞ (invCoord (n := n) i) := by
   have hv : ContDiff ℝ ∞ fun w : Fin (n + 1) → ℂ => update w i 1 :=
-    ContDiff.update_self i contDiff_const
+    contDiff_id.update i contDiff_const
   have hS : ContDiff ℝ ∞ fun w : Fin (n + 1) → ℂ => ∑ j, ‖update w i 1 j‖ ^ 2 :=
     ContDiff.sum fun j _ => (contDiff_norm_sq ℝ).comp ((contDiff_apply ℝ (fun _ => ℂ) j).comp hv)
   have hc : ContDiff ℝ ∞ fun w : Fin (n + 1) → ℂ =>

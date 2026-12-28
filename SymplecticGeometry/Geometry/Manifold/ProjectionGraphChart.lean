@@ -70,7 +70,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 
 /-- **Straightening a graph in the extended chart.** Let `a` be a point of a `C^n` manifold
 modelled on `E`, `U` an open neighbourhood of `a`, `Q` a continuous projection of `E`, and
-`G : E → E` a continuous map with values in the kernel of `Q`, with derivative zero at `0` and
+`G : E → E` a map with values in the kernel of `Q`, with derivative zero at `0` and
 `C^n` at each point of the closed ball of radius `ρ > 0`, such that `e a + (z + G z)` lies in the
 target of the extended chart `e` at `a` for every `z` in the range of `Q` with `‖z‖ ≤ ρ`. Let `S`
 be a set of points that, among the points `y` of `U` in the source of `e` with
@@ -79,7 +79,7 @@ is a chart `q` of the maximal `C^n` atlas with `a` in its source such that a poi
 source lies in `S` if and only if `q y` lies in the range of `Q`. -/
 theorem exists_mem_maximalAtlas_mem_iff_mem_range {n : WithTop ℕ∞}
     [IsManifold 𝓘(𝕜, E) n M] (a : M) {U : Set M} (hU : IsOpen U) (haU : a ∈ U)
-    {Q : E →L[𝕜] E} (hQ : IsIdempotentElem Q) {G : E → E} (hGc : Continuous G)
+    {Q : E →L[𝕜] E} (hQ : IsIdempotentElem Q) {G : E → E}
     (hQG : ∀ v, Q (G v) = 0) (hGd : HasFDerivAt G (0 : E →L[𝕜] E) 0) {ρ : ℝ} (hρ : 0 < ρ)
     (hGn : ∀ v ∈ closedBall (0 : E) ρ, ContDiffAt 𝕜 n G v)
     (htgt : ∀ z ∈ range Q ∩ closedBall 0 ρ,
@@ -93,7 +93,8 @@ theorem exists_mem_maximalAtlas_mem_iff_mem_range {n : WithTop ℕ∞}
   set e := extChartAt 𝓘(𝕜, E) a
   set κ := centeredExtChartAt 𝓘(𝕜, E) a with hκ
   obtain ⟨qE, hqs, -, -, -, hqC, hqCs, hqP⟩ :=
-    Q.exists_projectionGraphChart_ball G hQ hGc hQG hGd hGn
+    Q.exists_projectionGraphChart_ball G hQ (fun v _ ↦ hQG v) hGd
+      fun v hv ↦ hGn v (ball_subset_closedBall hv.2)
   have hκs : κ.source = e.source := centeredExtChartAt_source_eq_extChartAt_source _ a
   refine ⟨(κ ≫ₕ qE).restr U, restr_mem_maximalAtlas _
     (TauCeti.trans_mem_maximalAtlas_of_contDiffAt (centeredExtChartAt_mem_maximalAtlas a) hqC hqCs)

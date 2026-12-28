@@ -15,6 +15,7 @@ import SymplecticGeometry.MeasureTheory.Measure.Lebesgue.LineSlice
 import SymplecticGeometry.RingTheory.MvPolynomial.LineRestriction
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
 import TauCeti.MeasureTheory.Measure.Haar.Average
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Measure.OpenPos
 import TauCeti.MeasureTheory.Measure.Prod
 import TauCeti.RingTheory.MvPolynomial.Homogeneous.Basic
@@ -55,7 +56,8 @@ Let `R = 4 * ρ₁ + a` and let `L` be the logarithm of the largest value of `�
 `Metric.closedBall y R`. On every ball `B` inside `Metric.ball y R`, `L - log ‖P‖` is
 nonnegative almost everywhere and integrable, and its average over `B` is `L - V`.
 Since `Metric.ball y (ρ₁ - a) ⊆ Metric.ball c ρ₁` and `Metric.ball c (4 * ρ₁) ⊆ Metric.ball y R`,
-Tau Ceti's `TauCeti.setAverage_ball_le` compares these averages about `c` and about `y`, up to
+Tau Ceti's `MeasureTheory.Measure.setAverage_ball_le_div_pow_mul_setAverage_ball` compares these
+averages about `c` and about `y`, up to
 factors `(1 - e) ^ (2 * m)` and `(1 + e / 4) ^ (2 * m)` with `e = 1 / (K * D)`. About the zero
 `y`, `MvPolynomial.log_div_le_setAverage_log_norm_eval_sub` gives
 `V y R - V y (ρ₁ - a) ≥ log 4`, and `MvPolynomial.log_sup_sub_setAverage_log_norm_eval_le`
@@ -203,9 +205,10 @@ theorem setAverage_log_norm_eval_sub_ge_of_dist_lt {P : MvPolynomial ι ℂ} (hP
   have hfin : Module.finrank ℝ (EuclideanSpace ℂ ι) = 2 * m := by
     rw [finrank_real_of_complex, finrank_euclideanSpace]
   -- The comparisons of the averages over nested balls.
-  have c₁ := TauCeti.setAverage_ball_le (μ := volume) hρ₁a hs₁ hint (hnn hs₃)
+  have c₁ := volume.setAverage_ball_le_div_pow_mul_setAverage_ball (hnn hs₃) hρ₁a.le hs₁ hint
   rw [hsub hρ₁a, hsub (by linarith), hfin] at c₁
-  have c₂ := TauCeti.setAverage_ball_le (μ := volume) (by linarith) hs₂ hint (hnn subset_rfl)
+  have c₂ := volume.setAverage_ball_le_div_pow_mul_setAverage_ball (hnn subset_rfl)
+    (by linarith) hs₂ hint
   rw [hsub (by linarith), hsub hRpos, hfin] at c₂
   -- About the zero `y`, and the bound by the maximum.
   have hd := log_div_le_setAverage_log_norm_eval_sub hP hy hρ₁a (by linarith : ρ₁ - a ≤ R)

@@ -157,7 +157,7 @@ theorem comp_apply_eq_of_semiconj_of_apply_eq {M' : Type*} [Monoid M'] {Y' X : T
 target. -/
 theorem apply_eq_one_apply_of_apply_eq {X : TopCat.{u}} (q : Y ⟶ X)
     (hq : ∀ g y, q (ρ g y) = q y) : ∀ g y, q (ρ g y) = (1 : M →* (X ≃ₜ X)) g (q y) :=
-  fun g y ↦ by rw [MonoidHom.one_apply, Homeomorph.one_apply, hq]
+  fun g y ↦ by rw [one_apply, Homeomorph.one_apply, hq]
 
 /-- If `p ∘ σ g = ρ (π g) ∘ p` for every `g` and `p' ∘ ρ h = τ (π' h) ∘ p'` for every `h`, then
 `(p ≫ p') ∘ σ g = τ (π' (π g)) ∘ (p ≫ p')` for every `g`. -/

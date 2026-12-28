@@ -200,7 +200,7 @@ theorem contMDiffAt_liftMap_zeroSection (hψ : AnalyticAt ℂ ψ 0) (h0 : ψ 0 =
   -- In the chart `i`, the blowdown is `z w = w i • v w` with `v w = update w i 1`.
   set v : (Fin (n + 1) → ℂ) → Fin (n + 1) → ℂ := fun w => update w i 1 with hv_def
   set z : (Fin (n + 1) → ℂ) → Fin (n + 1) → ℂ := fun w => w i • v w with hz_def
-  have hv : ContDiff ℂ ω v := ContDiff.update_self i contDiff_const
+  have hv : ContDiff ℂ ω v := contDiff_id.update i contDiff_const
   have hz : ContDiff ℂ ω z := (contDiff_apply ℂ (fun _ => ℂ) i).smul hv
   have hzw : ∀ w, z w = ((blowupModelChart i).symm w).blowdown := fun w =>
     (blowdown_blowupModelChart_symm_apply i w).symm
