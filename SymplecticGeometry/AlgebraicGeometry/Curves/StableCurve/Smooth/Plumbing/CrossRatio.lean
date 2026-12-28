@@ -580,13 +580,13 @@ open MvPolynomial Matrix
 `C.median` seen by the first three labels `q 0`, `q 1`, `q 2`, onto which the projections of
 their marks are pairwise distinct. -/
 def plumbComponent (q : Fin 4 ↪ L) : C.V :=
-  C.median (Fin.castSuccEmb.trans q)
+  C.median (Fin.Embedding.init q)
 
 omit [Fintype L] in
 /-- The component on which the cross ratio of a quadruple is computed is the median of its first
 three labels. -/
 theorem plumbComponent_def (q : Fin 4 ↪ L) :
-    C.plumbComponent q = C.median (Fin.castSuccEmb.trans q) :=
+    C.plumbComponent q = C.median (Fin.Embedding.init q) :=
   (rfl)
 
 omit [Fintype L] in
@@ -598,8 +598,7 @@ theorem eq_plumbComponent_iff {q : Fin 4 ↪ L} {v : C.V} :
       C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
       C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
   rw [plumbComponent_def, eq_median_iff, Fin.injective_three_iff]
-  simp only [Function.Embedding.trans_apply, Fin.castSuccEmb_apply, Fin.castSucc_zero,
-    Fin.castSucc_one, Fin.reduceCastSucc]
+  simp only [Fin.Embedding.init_apply, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc]
 
 omit [Fintype L] in
 /-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `plumbComponent C q` are pairwise
@@ -975,8 +974,8 @@ theorem plumbComponent_withMarking_congr {mk mk' : Marking C.data L'}
       (C.withMarking mk').pointToward w a = (C.withMarking mk').pointToward w b)
     (q : Fin 4 ↪ L') :
     (C.withMarking mk).plumbComponent q = (C.withMarking mk').plumbComponent q := by
-  refine (C.withMarking mk').eq_plumbComponent_iff.2 ?_
-  simpa only [ne_eq, h] using (C.withMarking mk).pairwise_ne_pointToward_plumbComponent q
+  rw [plumbComponent_def, plumbComponent_def]
+  exact C.median_withMarking_congr h _
 
 variable (v : C.V) {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
   (hz' : z' ∉ C.marking.specialPoints v) {R : Type*} [CommRing R]

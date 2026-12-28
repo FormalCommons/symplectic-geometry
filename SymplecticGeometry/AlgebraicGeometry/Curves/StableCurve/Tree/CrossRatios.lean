@@ -14,16 +14,22 @@ import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 /-!
 # Cross ratios of a tree of spheres
 
-The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
-cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
-three of them are distinct: the cross ratio where the first three are distinct, and the limit
-`OnePoint.crossRatioOfPair` at a coincidence among them. It does not depend on the component.
-For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the branch out of
-`w` towards `v`. Every mark projects onto `v` at the flag point of `e` or onto `w` at the flag
-point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`). Where no
-three projections coincide on `v` nor on `w`, this gives the equality by
-`OnePoint.crossRatioExtend_eq_of_forall_or`. On the curve of a configuration, the
-cross ratios are those of the configuration.
+The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels of a tree of
+spheres `C` is the extended cross ratio `OnePoint.crossRatioExtend` of the projections of the
+four marks onto the component `C.median (Fin.Embedding.init q)` seen by the first three labels,
+on which the projections of these three are pairwise distinct
+(`TreeCurve.injOn_compl_pointToward_median_init`). There `crossRatioExtend` is the cross ratio
+when the four projections are distinct, and the limit `OnePoint.crossRatioOfPair` when the fourth
+falls on one of the others.
+
+The value does not depend on the component, as long as at least three of the projections onto it
+are distinct. For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the
+branch out of `w` towards `v`. Every mark projects onto `v` at the flag point of `e` or onto `w`
+at the flag point of `f` (`TreeCurve.pointToward_eq_flagPoint_or`). Where no three projections
+coincide on `v` nor on `w`, this gives the equality by
+`OnePoint.crossRatioExtend_eq_of_forall_or`
+(`TreeCurve.crossRatioExtend_pointToward_eq`). On the curve of a configuration, the cross ratios
+are those of the configuration.
 
 A quadruple of labels of one tree of spheres has the same cross ratio as a quadruple of labels of
 another as soon as there is a map of components along which the projections of their marks agree
@@ -31,12 +37,11 @@ up to an element of `PGL(2, ℂ)` on each component: compute both cross ratios o
 components. The two quadruples need not come from an embedding of labels: forgetting marks,
 contracting a tail, isomorphisms and clutching all follow from this one comparison.
 
-An isomorphism of trees of spheres carries the projections onto each component to the
-projections onto its image by a biholomorphism of the sphere
+An isomorphism of trees of spheres acts on each component by a biholomorphism of the sphere,
+which carries the projections of the marks onto the component to their projections onto its image
 (`TreeCurve.Iso.pointToward_vertexEquiv`). Every biholomorphism of the sphere is a Möbius
-transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossRatioExtend`
-(`OnePoint.crossRatioExtend_smul`), so isomorphic trees of spheres have the same cross ratios by
-the previous paragraph.
+transformation (`Diffeomorph.exists_coe_eq_smul`), so isomorphic trees of spheres have the same
+cross ratios by the previous paragraph.
 
 ## Main definitions
 
@@ -44,6 +49,8 @@ the previous paragraph.
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioExtend_pointToward_eq`: the extended cross
+  ratios of the projections onto two components on which no three projections coincide agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend`: the cross ratios
   can be computed on any component on which no three of the four projections coincide.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
@@ -65,35 +72,30 @@ the previous paragraph.
 public noncomputable section
 
 open Set TauCeti NodalGluing
-open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.StableCurve
 
-universe u
-
 namespace TreeCurve
 
-variable {L : Type u} {C : TreeCurve L}
+universe u
+
+variable {L : Type u} (C : TreeCurve L)
 
 /-! ### Cross ratios -/
 
 section CrossRatios
 
-variable (C)
-
 /-- **The cross ratios of a tree of spheres.** For a quadruple `q` of distinct labels, the
 extended cross ratio `OnePoint.crossRatioExtend` of the projections of the marks of `q 0`, …,
-`q 3` onto a component on which the first three projections are pairwise distinct; such a
-component exists by `exists_injOn_compl_pointToward`. The value is the same on every component
-on which no three of the projections coincide (`crossRatios_eq_crossRatioExtend`). -/
+`q 3` onto the component `C.median (Fin.Embedding.init q)` seen by `q 0`, `q 1`, `q 2`, on
+which their projections are pairwise distinct. The value is the same on every component on which
+no three of the projections coincide (`crossRatios_eq_crossRatioExtend`). -/
 def crossRatios (q : Fin 4 ↪ L) : OnePoint ℂ :=
-  OnePoint.crossRatioExtend fun k ↦
-    C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k)
+  OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)
 
 /-- The definition of the cross ratios of a tree of spheres. -/
 theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
-    OnePoint.crossRatioExtend fun k ↦
-      C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k) :=
+    OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k) :=
   (rfl)
 
 variable {C}
@@ -123,8 +125,7 @@ theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V}
     (hv : Function.NoThreeCoincide fun m ↦ C.pointToward v (q m)) :
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
   rw [crossRatios_def]
-  exact crossRatioExtend_pointToward_eq
-    (C.exists_injOn_compl_pointToward q).choose_spec.noThreeCoincide hv
+  exact crossRatioExtend_pointToward_eq (injOn_compl_pointToward_median_init q).noThreeCoincide hv
 
 /-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
 pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/
@@ -138,7 +139,6 @@ theorem crossRatios_eq_crossRatio {q : Fin 4 ↪ L} {v : C.V}
     Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩
   rw [crossRatios_eq_crossRatioExtend hv.noThreeCoincide,
     OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
-
 
 /-- **The cross ratios of the curve of a configuration** are the cross ratios of the
 configuration. -/
@@ -158,7 +158,7 @@ section CompareCrossRatios
 
 universe v
 
-variable {L' : Type v} (C)
+variable {L' : Type v}
 
 open scoped MatrixGroups
 
@@ -176,13 +176,13 @@ theorem crossRatios_eq_of_pointToward_eq_smul {C' : TreeCurve L'} (f : C.V → C
     (g : C.V → PGL(2, ℂ)) {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
     (h : ∀ v k, C'.pointToward (f v) (q k) = g v • C.pointToward v (q' k)) :
     C'.crossRatios q = C.crossRatios q' := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q'
-  have hv' : InjOn (fun m ↦ C'.pointToward (f v) (q m)) {3}ᶜ := by
-    simpa only [h, Function.comp_def] using (MulAction.injective (g v)).comp_injOn hv
-  rw [crossRatios_eq_crossRatioExtend hv'.noThreeCoincide,
-    crossRatios_eq_crossRatioExtend hv.noThreeCoincide]
+  have hv := C.injOn_compl_pointToward_median_init q'
+  have hv' : InjOn (fun m ↦ C'.pointToward (f (C.median (Fin.Embedding.init q'))) (q m)) {3}ᶜ := by
+    simpa only [h, Function.comp_def] using
+      (MulAction.injective (g (C.median (Fin.Embedding.init q')))).comp_injOn hv
+  rw [crossRatios_eq_crossRatioExtend hv'.noThreeCoincide, crossRatios_def]
   simp only [h]
-  exact OnePoint.crossRatioExtend_smul (g v) _
+  exact OnePoint.crossRatioExtend_smul _ _
 
 /-- **Cross ratios are unchanged where the projections are.** Let `C'` be a tree of spheres with
 labels `L'`, `q` a quadruple of labels of `C'` and `q'` one of labels of `C`, and `f` a map from
@@ -199,7 +199,10 @@ end CompareCrossRatios
 
 /-! ### Isomorphisms preserve the cross ratios -/
 
-variable {C' : TreeCurve L} in
+section Iso
+
+variable {C} {C' : TreeCurve L}
+
 /-- **Isomorphic trees of spheres have the same cross ratios.** -/
 theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
   -- The isomorphism acts on each component by a Möbius transformation.
@@ -209,6 +212,8 @@ theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios :=
     (fun v ↦ Matrix.ProjGenLinGroup.mk (g v)) fun v k ↦ ?_).symm
   rw [Iso.pointToward_vertexEquiv, hg]
   simp
+
+end Iso
 
 end TreeCurve
 
