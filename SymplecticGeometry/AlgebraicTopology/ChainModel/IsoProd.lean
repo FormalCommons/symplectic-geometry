@@ -455,6 +455,15 @@ theorem prodRightComm_apply (p : (X.prod Y).prod Z) :
     prodRightComm X Y Z p = ((p.1.1, p.2), p.1.2) := by
   simp [prodRightComm]
 
+variable {X Y Z} in
+/-- The order isomorphism of the indices of `prodRightComm X Y Z` maps the stratum `((s, t), r)`
+of `(X.prod Y).prod Z` to the stratum `((s, r), t)` of `(X.prod Z).prod Y`. -/
+@[simp]
+theorem prodRightComm_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    (prodRightComm X Y Z).idxIso ((((s, t) : (X.prod Y).Idx), r) : ((X.prod Y).prod Z).Idx) =
+      ((((s, r) : (X.prod Z).Idx), t) : ((X.prod Z).prod Y).Idx) := by
+  simp [prodRightComm, comp_idxIso, inv_idxIso, Iso.prod_idxIso_apply_mk]
+
 /-- The **interchange** of the middle factors of a product of four cells,
 `(W × X) × (Y × Z) ≃ (W × Y) × (X × Z)`, as an isomorphism of cells, built from the associator
 and the symmetry. On points it is `Equiv.prodProdProdComm` (`PLCell.coe_prodProdProdComm`). -/
