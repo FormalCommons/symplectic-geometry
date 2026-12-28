@@ -25,10 +25,9 @@ concentrates.
 ## Main results
 
 * `SymplecticGeometry.Floer.IsStripLevelLimit.nonempty_of_forall_apply_eq`: the statement above,
-  for the limit of a level of maps.
-* `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.nonempty_of_forall_apply_eq`: the
-  same for a level of shifted cylinders of trajectories, with the energy bound on the shifted
-  cylinders.
+  for the limit of a level of maps. For a level of shifted cylinders of trajectories,
+  `h : Trajectory.IsCylinderLevelLimit …`, dot notation reaches it through the parent
+  structure: `h.nonempty_of_forall_apply_eq`.
 
 ## Proof
 
@@ -58,12 +57,18 @@ section StripLevel
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [NormedAddCommGroup F]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [UniformSpace F]
 
 /-- **A level whose limit does not depend on `s` has a bubbling point.** Let the maps `u k`
 converge off the translates of `Z` to `v`, as in `IsStripLevelLimit`, and let them carry
-eventually energy at least `ħ > 0` over a compact set `S`. If `v (s, t) = v (s', t)` for all
-`s, s', t`, then `Z` is nonempty. -/
+eventually energy at least `ħ > 0` over a compact set `S`, such as `[-R, R] × [0, 1]`. If
+`v (s, t) = v (s', t)` for all `s, s', t`, then `Z` is nonempty.
+
+For a level of trajectories, `h : Trajectory.IsCylinderLevelLimit …`, this applies as
+`h.nonempty_of_forall_apply_eq`, with `u k` the shifted cylinder
+`fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)` and `K k` its shifted perturbation. There the
+energy bound is to come from the construction of the levels (`Limit/Breaking.lean`), and no
+hypothesis on the flow line of the limit is needed. -/
 theorem IsStripLevelLimit.nonempty_of_forall_apply_eq {ω : SmoothTwoForm I M} {e : M → F}
     {δ E₀ : ℝ} {u : ℕ → ℝ × ℝ → M} {K : ℕ → ℝ × ℝ → M → ℝ}
     {J₀ : ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {K₀ : ℝ × ℝ → M → ℝ}
@@ -95,36 +100,6 @@ theorem IsStripLevelLimit.nonempty_of_forall_apply_eq {ω : SmoothTwoForm I M} {
   exact (hkE.trans ((le_abs_self _).trans hle)).not_gt hlt
 
 end StripLevel
-
-namespace Trajectory
-
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
-  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
-  {σ : JHSimplex ω n}
-  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1} {F : Type*}
-  [NormedAddCommGroup F] {e : M → F}
-
-/-- **A level of trajectories whose limit cylinder does not depend on `s` has a bubbling point.**
-Let the shifted cylinders `u k (s, t) = (x k).cylinderMap (i k) (c k + s, t)` of a level converge
-to `v` off the translates of `Z`, as in `IsCylinderLevelLimit`, and let them carry eventually
-energy at least `ħ > 0` over a compact set `S`, such as `[-R, R] × [0, 1]`; this bound is to come
-from the construction of the levels. If `v (s, t) = v (s', t)` for all `s, s', t`, then `Z` is
-nonempty. This needs no hypothesis on the flow line `ℓ` of the limit. -/
-theorem IsCylinderLevelLimit.nonempty_of_forall_apply_eq {δ E₀ : ℝ}
-    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
-    {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
-    {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)} {i : (k : ℕ) → Fin ((x k).domain.length + 1)}
-    {c : ℕ → ℝ} {ℓ : SimplexFlowLine n} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M}
-    {m : ℝ × ℝ → ℝ} (h : IsCylinderLevelLimit e δ E₀ x i c ℓ Z v m) {S : Set (ℝ × ℝ)}
-    (hS : IsCompact S) {ħ : ℝ} (hħ : 0 < ħ)
-    (hE : ∀ᶠ k in atTop, ħ ≤ ∫ w in S, ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
-      (fun w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) w)
-    (hv : ∀ s s' t, v (s, t) = v (s', t)) : Z.Nonempty :=
-  h.toIsStripLevelLimit.nonempty_of_forall_apply_eq hS hħ hE hv
-
-end Trajectory
 
 end SymplecticGeometry.Floer
 
