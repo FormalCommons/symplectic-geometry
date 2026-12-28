@@ -12,8 +12,13 @@ public import Mathlib.Order.Interval.Set.Defs
 # Functions that agree on or off a set, and sequences of maps that agree with their successors
 
 Supplements to `Mathlib/Data/Set/Function.lean`: about two functions that agree on or off a
-set, about injective functions and functions that are injective off one point, and about a
-sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `f j` on a set `S j`.
+set, about injective functions, functions that are injective off one point and functions that
+take no value at three distinct points, and about a sequence of maps `f : ℕ → α → β` in which
+each `f (j + 1)` agrees with `f j` on a set `S j`.
+
+## Main definitions
+
+* `Function.NoThreeCoincide f`: the map `f` takes no value at three distinct points.
 
 ## Main results
 
@@ -25,8 +30,8 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
   in `T ⊆ s` where `f` takes none in `s`, then `g ⁻¹' T = f ⁻¹' T`.
 * `Set.InjOn.ne_of_eq_of_compl_singleton`: if `f` is injective off `i` and `f i = f j` for
   `j ≠ i`, then `f m ≠ f n` for all distinct `m`, `n` other than the pair `i`, `j`.
-* `Set.InjOn.apply_ne_of_apply_eq_of_compl_singleton`: a map that is injective off one point
-  takes no value at three distinct points.
+* `Set.InjOn.noThreeCoincide`: a map that is injective off one point takes no value at three
+  distinct points.
 * `Set.InjOn.injective_of_compl_singleton`: a map that is injective off `k`, with a value at `k`
   that it takes nowhere else, is injective.
 * `Function.Injective.mapsTo_compl_singleton`: an injective map sends the complement of `{a}`
@@ -46,6 +51,26 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
 -/
 
 public section
+
+namespace Function
+
+/-- **No three values coincide.** The map `f` takes no value at three distinct points: if
+`f a = f b` for distinct `a`, `b`, then `f b ≠ f c` for every `c` other than `a` and `b`. -/
+def NoThreeCoincide {ι α : Type*} (f : ι → α) : Prop :=
+  ∀ a b c, a ≠ b → a ≠ c → b ≠ c → f a = f b → f b ≠ f c
+
+/-- The definition of `Function.NoThreeCoincide`. -/
+theorem noThreeCoincide_iff {ι α : Type*} {f : ι → α} :
+    NoThreeCoincide f ↔ ∀ a b c, a ≠ b → a ≠ c → b ≠ c → f a = f b → f b ≠ f c :=
+  Iff.rfl
+
+/-- If `f` takes no value at three distinct points and `f a = f b` for distinct `a`, `b`, then
+`f b ≠ f c` for every `c` other than `a` and `b`. -/
+theorem NoThreeCoincide.apply_ne {ι α : Type*} {f : ι → α} (hf : NoThreeCoincide f) {a b c : ι}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) (h : f a = f b) : f b ≠ f c :=
+  hf a b c hab hac hbc h
+
+end Function
 
 namespace Set
 
@@ -88,11 +113,10 @@ theorem InjOn.ne_of_eq_of_compl_singleton {ι α : Type*} {f : ι → α} {i j m
     exact h₂.resolve_right (not_not.2 rfl) (hinj hm (Ne.symm hij) (h.trans hp))
   exact hmn (hinj hm hn h)
 
-/-- A map `f` that is injective off `i` takes no value at three distinct points: if
-`f m = f n` for distinct `m`, `n`, then `f n ≠ f l` for every `l` other than `m` and `n`. -/
-theorem InjOn.apply_ne_of_apply_eq_of_compl_singleton {ι α : Type*} {f : ι → α} {i m n l : ι}
-    (hinj : InjOn f {i}ᶜ) (hmn : m ≠ n) (hml : m ≠ l) (hnl : n ≠ l) (h : f m = f n) :
-    f n ≠ f l := by
+/-- A map `f` that is injective off `i` takes no value at three distinct points. -/
+theorem InjOn.noThreeCoincide {ι α : Type*} {f : ι → α} {i : ι} (hinj : InjOn f {i}ᶜ) :
+    Function.NoThreeCoincide f := by
+  intro m n l hmn hml hnl h
   rw [← h]
   intro h'
   by_cases hm : m = i
