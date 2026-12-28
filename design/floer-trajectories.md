@@ -1675,8 +1675,8 @@ solutions of the linear equation.
   in `[0, μ]`. If `ζ` is smooth, of period one in `t`, tends to zero as
   `s → ∞` uniformly in `t`, and `‖a z (jet ζ z)‖ ≤ C exp (-λ s)` for
   `s ≥ s₀`, then `‖ζ z‖ ≤ C' exp (-μ s)` for `s ≥ s₀`, and for every
-  `1 ≤ p < ∞` the `L^p` norm of `jet ζ` on the window
-  `[s, s + 1] × [0, 1]` is at most `C_p exp (-μ s)`. The same holds at
+  `1 ≤ r < ∞` the `L^r` norm of `jet ζ` on the window
+  `[s, s + 1] × [0, 1]` is at most `C_r exp (-μ s)`. The same holds at
   `-∞` with `T + δ' • Complex.I` and `exp (μ s)`, by the reflection
   `s ↦ -s`. For `frameCoeff Φ` the loops are `Φ.limitLoopAtTop` and
   `Φ.limitLoopAtBot`, as in `Weighted/Basic.lean`, and the convergence is
@@ -1700,13 +1700,13 @@ solutions of the linear equation.
   window bounds: Tau Ceti's local estimate on windows
   (`TauCeti.CylinderSobolev.exists_setLIntegral_jet_le`, `private` in
   `Analysis/Sobolev/Cylinder/LpEstimate.lean`, so copied as *Files* in
-  `AGENTS.md` says) bounds `jet ζ` in `L^p` on a window by
+  `AGENTS.md` says) bounds `jet ζ` in `L^r` on a window by
   $\partial_s\zeta+i\partial_t\zeta$, which is `a (jet ζ)` minus a bounded
-  term of order zero, and `ζ`, in `L^p` on a wider one; for `p < 2` that
-  is at most `C_p exp (-μ s)` by Hölder, Mathlib's
+  term of order zero, and `ζ`, in `L^r` on a wider one; for `r < 2` that
+  is at most `C_r exp (-μ s)` by Hölder, Mathlib's
   `MeasureTheory.eLpNorm_le_eLpNorm_fderiv_of_le` on a cut-off translate
   then puts `ζ` in every `L^q` on windows with the same rate, and the
-  local estimate again gives every `p < ∞`; Morrey's estimate on unit balls
+  local estimate again gives every `r < ∞`; Morrey's estimate on unit balls
   (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`,
   public in `Analysis/Sobolev/Cylinder/Morrey.lean`) gives the pointwise
   bound. The module docstring calls these results a linear version of the
@@ -1749,7 +1749,7 @@ solutions of the linear equation.
   linearization both vanish, so the operator of `frameCoeff Φ` on the
   reading is zero there, and the condition on the shifted loops holds on
   `[0, μ]` for some `μ > δ`, since nondegeneracy is open in `δ'`, so the
-  window `L^p` bounds of `Decay.lean` at the rate `μ` sum against the
+  window `L^r` bounds of `Decay.lean` at the rate `μ` sum against the
   weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
   `2 < r < ∞`: on each cylinder from

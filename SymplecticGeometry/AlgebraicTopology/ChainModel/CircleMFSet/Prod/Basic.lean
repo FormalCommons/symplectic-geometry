@@ -31,7 +31,7 @@ shears that relate them.
   circle coordinates, followed by a reordering of the factors.
 * The product of three circle cells is **associative up to a shear**: after the circle cell
   `(X × X') × X''` is composed with the associator `(Y × Y') × Y'' ≃ Y × (Y' × Y'')`
-  (`SymplecticGeometry.CircleCell.postcomp`), the map
+  (`SymplecticGeometry.CircleCell.postcomp`, in `Cell.lean`), the map
   `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)` of bases, with shift `0`, is a morphism of
   circle cells to `X × (X' × X'')` (`SymplecticGeometry.CircleCell.prodAssoc`). Its isomorphism of
   total cells is compatible with the isomorphisms `prodTotalIso` and the associator of products
@@ -45,7 +45,6 @@ diagonal action is again written as a trivial bundle, over a base with one more 
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.circleProdShear`: the circle shear `(u, v) ↦ (u + v, v)`.
-* `SymplecticGeometry.CircleCell.postcomp`: a circle cell composed with a map of spaces.
 * `SymplecticGeometry.CircleCell.prodCell`, `SymplecticGeometry.CircleCell.prodCellTotalIso`: the
   product of a circle cell with a cell, and the isomorphism of its total cell.
 * `SymplecticGeometry.CircleCell.prod`, `SymplecticGeometry.CircleCell.prodTotalIso`: the product
@@ -103,43 +102,6 @@ namespace CircleCell
 
 variable {Y : Type v} [TopologicalSpace Y] {Y' : Type v'} [TopologicalSpace Y']
   {Y'' : Type v''} [TopologicalSpace Y'']
-
-/-! ### Composition with a map of spaces -/
-
-/-- The circle cell into `Z` obtained from a circle cell into `Y` by composing its map with a
-continuous map `e : Y → Z`, over the same base. The body is exposed, and `implicit_reducible`, so
-that points of its base are those of the base of `X`. -/
-@[expose, implicit_reducible]
-def postcomp {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
-    CircleCell Z where
-  base := X.base
-  map := e.comp X.map
-
-@[simp]
-theorem postcomp_base {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
-    (X.postcomp e).base = X.base :=
-  (rfl)
-
-@[simp]
-theorem postcomp_map_apply {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z))
-    (n : X.base) : (X.postcomp e).map n = e (X.map n) :=
-  (rfl)
-
-/-- The total cell of `X.postcomp e` is the total cell of `X`. -/
-@[simp]
-theorem postcomp_total {Z : Type*} [TopologicalSpace Z] (X : CircleCell Y) (e : C(Y, Z)) :
-    (X.postcomp e).total = X.total :=
-  (rfl)
-
-/-- For an equivariant map `e`, the equivariant map of `X.postcomp e` is the equivariant map of
-the circle cell followed by `e`. -/
-theorem totalMap_postcomp_apply {Z : Type*} [TopologicalSpace Z] [MulAction Circle Y]
-    [ContinuousSMul Circle Y] [MulAction Circle Z] [ContinuousSMul Circle Z] (X : CircleCell Y)
-    {e : C(Y, Z)} (he : ∀ (c : Circle) (y : Y), e (c • y) = c • e y) (p : X.total) :
-    (X.postcomp e).totalMap p = e (X.totalMap p) := by
-  rw [totalMap_apply, totalMap_apply, postcomp_map_apply, he]
-
-/-! ### The product with a cell -/
 
 section ProdCell
 
