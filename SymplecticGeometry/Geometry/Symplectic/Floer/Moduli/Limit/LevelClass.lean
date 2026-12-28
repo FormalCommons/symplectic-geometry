@@ -43,7 +43,8 @@ of all the spheres of the trees, in the second homology of `M`.
   large `k`: on a compact piece `|s| ≤ R` by the local uniform convergence, and for `|s| ≥ R`
   since both are close to the end loops (`eventually_forall_dist_apply_lt_of_forall_tendsto`).
 * So the comparison of a cylinder close to another off small discs
-  (`SymplecticGeometry.CylinderClass.exists_coe_ofAsymptotic_vsub_eq_sum_sphericalClass_doubledDisc`)
+  (`CylinderClass.exists_coe_ofAsymptotic_vsub_eq_sum_sphericalClass_doubledDisc`, in the namespace
+  `SymplecticGeometry`)
   writes the difference of the classes as the sum of the classes of the doubled discs, each of
   which is minus the sum of the classes of its tree. Translating the cylinder does not change its
   class (`SymplecticGeometry.CylinderClass.ofAsymptotic_comp_add`).
@@ -99,6 +100,100 @@ theorem eventually_forall_dist_apply_lt_of_forall_tendsto {X F : Type*} [Topolog
   have hd := (ContinuousMap.dist_apply_le_dist (⟨Int.fract t, hft⟩ : unitInterval)).trans_lt hs
   simpa only [comp_apply, ContinuousMap.comp_apply, cylinderLoops_apply, ContinuousMap.coe_mk,
     Path.coe_toContinuousMap] using hd
+
+/-- **A strip that holds a finite set of the unit strip and none of its other translates.** For a
+finite set `Z` of points of `ℝ × [0, 1)` there is `c` such that every point of `Z` has its second
+coordinate in `(c, c + 1)`, and every point `y` with second coordinate in `[c, c + 1]` whose
+reduction `(y.1, Int.fract y.2)` lies in `Z` lies itself in `Z`. -/
+theorem exists_forall_mem_Ioo_and_mem_of_fract_mem {Z : Finset (ℝ × ℝ)}
+    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) :
+    ∃ c : ℝ, (∀ z ∈ Z, z.2 ∈ Ioo c (c + 1)) ∧
+      ∀ y : ℝ × ℝ, y.2 ∈ Icc c (c + 1) → (y.1, Int.fract y.2) ∈ Z → y ∈ Z := by
+  obtain ⟨τ, hτ1, hτ⟩ : ∃ τ : ℝ, τ < 1 ∧ ∀ z ∈ Z, z.2 ≤ τ := by
+    refine ⟨(insert 0 (Z.image Prod.snd)).max' (by simp), ?_,
+      fun z hz ↦ Finset.le_max' _ _ (by simpa using Or.inr ⟨z.1, hz⟩)⟩
+    rcases Finset.mem_insert.1 (Finset.max'_mem (insert 0 (Z.image Prod.snd)) (by simp))
+      with h0 | hmem
+    · rw [h0]; exact one_pos
+    · obtain ⟨z, hz, hz'⟩ := Finset.mem_image.1 hmem
+      rw [← hz']; exact (hZ hz).2.2
+  refine ⟨(τ - 1) / 2, fun z hz ↦ ⟨by linarith [(hZ hz).2.1], by linarith [hτ z hz]⟩,
+    fun y hy hmem ↦ ?_⟩
+  have hfl := Int.fract_add_floor y.2
+  have hw2 : Int.fract y.2 ≤ τ := hτ _ hmem
+  rcases lt_trichotomy ⌊y.2⌋ 0 with hn | hn | hn
+  · have : (⌊y.2⌋ : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_iff.2 hn
+    linarith [hy.1]
+  · have hy' : (y.1, Int.fract y.2) = y := by
+      ext
+      · rfl
+      · rw [hn, Int.cast_zero, add_zero] at hfl; exact hfl
+    rwa [hy'] at hmem
+  · have : (1 : ℝ) ≤ ⌊y.2⌋ := by exact_mod_cast hn
+    linarith [hy.2, Int.fract_nonneg y.2]
+
+/-- **Locally uniform convergence off the translates of a finite set, with uniform ends, is
+uniform on a strip off small discs.** Let `f k` converge to `g` locally uniformly at the points
+`y` with `(y.1, Int.fract y.2) ∉ Z`, and let the strip `c ≤ y.2 ≤ c + 1` meet the translates of
+`Z` only in `Z`. Suppose that `f k (s, t)` is close to `α t` for `s ≤ -R` and to `β t` for
+`s ≥ R`, uniformly in `t` and for all large `k`, where `R` depends only on the bound, and that
+`g (s, t)` tends to `α t` as `s → -∞` and to `β t` as `s → +∞`, uniformly in `t`. Then, for
+every `ε > 0`, `ρ > 0` and all large `k`, `f k` is `ε`-close to `g` at every point of the strip
+whose distance in `ℂ` from each point of `Z` is at least `ρ`. -/
+theorem eventually_forall_dist_lt_of_tendstoLocallyUniformlyOn {ι F : Type*}
+    [PseudoMetricSpace F] {l : Filter ι} {f : ι → ℝ × ℝ → F} {g : ℝ × ℝ → F}
+    {Z : Finset (ℝ × ℝ)} {c : ℝ} {α β : ℝ → F}
+    (hconv : TendstoLocallyUniformlyOn f g l {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
+    (hZ : ∀ y : ℝ × ℝ, y.2 ∈ Icc c (c + 1) → (y.1, Int.fract y.2) ∈ Z → y ∈ Z)
+    (hf₀ : ∀ ε > 0, ∃ R, ∀ᶠ k in l, ∀ s ≤ -R, ∀ t, dist (f k (s, t)) (α t) < ε)
+    (hf₁ : ∀ ε > 0, ∃ R, ∀ᶠ k in l, ∀ s ≥ R, ∀ t, dist (f k (s, t)) (β t) < ε)
+    (hg₀ : ∀ ε > 0, ∀ᶠ s in atBot, ∀ t, dist (g (s, t)) (α t) < ε)
+    (hg₁ : ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, dist (g (s, t)) (β t) < ε)
+    {ε : ℝ} (hε : 0 < ε) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ k in l, ∀ y : ℝ × ℝ, y.2 ∈ Icc c (c + 1) →
+      (∀ z ∈ Z, ρ ≤ ‖equivRealProdCLM.symm y - equivRealProdCLM.symm z‖) →
+      dist (f k y) (g y) < ε := by
+  obtain ⟨R₀, hR₀⟩ := hf₀ (ε / 2) (half_pos hε)
+  obtain ⟨R₁, hR₁⟩ := hf₁ (ε / 2) (half_pos hε)
+  obtain ⟨R₂, hR₂⟩ := eventually_atBot.1 (hg₀ (ε / 2) (half_pos hε))
+  obtain ⟨R₃, hR₃⟩ := eventually_atTop.1 (hg₁ (ε / 2) (half_pos hε))
+  set R := max (max R₀ R₁) (max (-R₂) R₃)
+  have hR₀R : R₀ ≤ R := (le_max_left _ _).trans (le_max_left _ _)
+  have hR₁R : R₁ ≤ R := (le_max_right _ _).trans (le_max_left _ _)
+  have hR₂R : -R₂ ≤ R := (le_max_left _ _).trans (le_max_right _ _)
+  have hR₃R : R₃ ≤ R := (le_max_right _ _).trans (le_max_right _ _)
+  -- The compact piece `|s| ≤ R` of the strip off the discs, where the convergence is uniform.
+  set K : Set (ℝ × ℝ) := (Icc (-R) R ×ˢ Icc c (c + 1)) ∩
+    {y | ∀ z : Z, ρ ≤ ‖equivRealProdCLM.symm y - equivRealProdCLM.symm z.val‖}
+  have hK : IsCompact K := by
+    refine (isCompact_Icc.prod isCompact_Icc).inter_right ?_
+    simp only [ofPred_forall]
+    exact isClosed_iInter fun z ↦ isClosed_le continuous_const
+      (continuous_norm.comp (equivRealProdCLM.symm.continuous.sub continuous_const))
+  have hKsub : K ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} := by
+    rintro y ⟨⟨-, hy2⟩, hyz⟩ hmem
+    have := hyz ⟨y, hZ y hy2 hmem⟩
+    simp only [sub_self, norm_zero] at this
+    linarith
+  filter_upwards [Metric.tendstoUniformlyOn_iff.1 ((hconv.mono hKsub).tendstoUniformlyOn hK) ε hε,
+    hR₀, hR₁] with k hkU hk₀ hk₁
+  intro y hy hyz
+  by_cases hR' : y.1 ∈ Icc (-R) R
+  · rw [dist_comm]
+    exact hkU y ⟨⟨hR', hy⟩, fun z ↦ hyz z.val z.prop⟩
+  · rcases not_and_or.1 hR' with hs | hs
+    · replace hs : y.1 ≤ -R := (not_le.1 hs).le
+      calc dist (f k y) (g y) ≤ dist (f k (y.1, y.2)) (α y.2) + dist (α y.2) (g (y.1, y.2)) :=
+            dist_triangle _ _ _
+        _ < ε / 2 + ε / 2 := add_lt_add (hk₀ y.1 (by linarith) y.2)
+            (by rw [dist_comm]; exact hR₂ y.1 (by linarith) y.2)
+        _ = ε := add_halves ε
+    · replace hs : R ≤ y.1 := (not_le.1 hs).le
+      calc dist (f k y) (g y) ≤ dist (f k (y.1, y.2)) (β y.2) + dist (β y.2) (g (y.1, y.2)) :=
+            dist_triangle _ _ _
+        _ < ε / 2 + ε / 2 := add_lt_add (hk₁ y.1 (by linarith) y.2)
+            (by rw [dist_comm]; exact hR₃ y.1 (by linarith) y.2)
+        _ = ε := add_halves ε
 
 namespace Floer.Trajectory
 
@@ -163,11 +258,11 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, η < η₁ → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
       ∀ T : ∀ z : Z, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
-          (σ.J (ℓ.curve z.1.1)) e
+          (σ.J (ℓ.curve z.val.1)) e
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
-          (IsConvergentRoot z.1) (fun _ ↦ 0) (fun _ ↦ 1) z.1 (m z.1),
+          (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m z.val),
       (∀ z, (T z).IsBalanced η) → (∀ z, (T z).IsAttached (T z).sphere) →
-      (∀ z, Tendsto v (𝓝[≠] z.1) (𝓝 ((T z).sphere (T z).root ∞))) →
+      (∀ z, Tendsto v (𝓝[≠] z.val) (𝓝 ((T z).sphere (T z).root ∞))) →
       ∀ᶠ k in atTop,
         ∃ (h₀ : ∀ θ, ((x (χ k)).loop (i (χ k)).castSucc θ, γ₀ θ) ∈ W)
           (h₁ : ∀ θ, ((x (χ k)).loop (i (χ k)).succ θ, γ₁ θ) ∈ W),
@@ -195,27 +290,17 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
     exists_pos_forall_eventually_sphericalClass_doubledDisc_eq_neg_sum_cylinderMap he he_inj hZ
       hvper hvint hm h
   refine ⟨η₁, hη₁, fun η hη χ hχ T hTb hTa hTv ↦ ?_⟩
-  set p : Z → M := fun z ↦ (T z).sphere (T z).root ∞ with hp_def
-  set zc : Z → ℂ := fun z ↦ equivRealProdCLM.symm z.1 with hzc_def
+  set p : Z → M := fun z ↦ (T z).sphere (T z).root ∞
+  set zc : Z → ℂ := fun z ↦ equivRealProdCLM.symm z.val with hzc_def
   -- The limit takes at each bubbling point the value of the root sphere of its tree at `∞`.
-  have hvz : ∀ z : Z, v z.1 = p z := fun z ↦
+  have hvz : ∀ z : Z, v z.val = p z := fun z ↦
     tendsto_nhds_unique ((hv.tendsto _).mono_left nhdsWithin_le_nhds) (hTv z)
   -- The reading of a map of `ℝ × ℝ` in `ℂ`.
   have hre : ∀ q : ℂ, ((q.re, q.im) : ℝ × ℝ) = equivRealProdCLM q := fun q ↦ rfl
-  have hzc : ∀ z : Z, ((zc z).re, (zc z).im) = z.1 := fun z ↦ by
-    rw [hre, hzc_def]; exact equivRealProdCLM.apply_symm_apply z.1
+  have hzc : ∀ z : Z, ((zc z).re, (zc z).im) = z.val := fun z ↦ by
+    rw [hre, hzc_def]; exact equivRealProdCLM.apply_symm_apply z.val
   -- An open strip `c₀ < im < c₀ + 1` that holds `Z` and meets no other translate of `Z`.
-  obtain ⟨τ, hτ0, hτ1, hτ⟩ : ∃ τ : ℝ, 0 ≤ τ ∧ τ < 1 ∧ ∀ z ∈ Z, z.2 ≤ τ := by
-    refine ⟨(insert 0 (Z.image Prod.snd)).max' (by simp), Finset.le_max' _ _ (by simp), ?_,
-      fun z hz ↦ Finset.le_max' _ _ (by simpa using Or.inr ⟨z.1, hz⟩)⟩
-    rcases Finset.mem_insert.1 (Finset.max'_mem (insert 0 (Z.image Prod.snd)) (by simp))
-      with h0 | hmem
-    · rw [h0]; exact one_pos
-    · obtain ⟨z, hz, hz'⟩ := Finset.mem_image.1 hmem
-      rw [← hz']; exact (hZ hz).2.2
-  set c₀ := (τ - 1) / 2 with hc₀
-  have hZc : ∀ z ∈ Z, c₀ < z.2 ∧ z.2 < c₀ + 1 := fun z hz ↦
-    ⟨by linarith [(hZ hz).2.1], by linarith [hτ z hz]⟩
+  obtain ⟨c₀, hZc, hstrip⟩ := exists_forall_mem_Ioo_and_mem_of_fract_mem hZ
   -- Radii on which `v` stays close to its values at the bubbling points.
   have hvc : ∀ z : Z, ∃ r > 0, ∀ q : ℂ, dist q (zc z) < r →
       dist (e (v (q.re, q.im))) (e (p z)) < ε' / 2 := fun z ↦ by
@@ -227,12 +312,12 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
   -- A radius `ρ` for the discs.
   have hlt : ∀ a > (0 : ℝ), ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ρ < a := fun a ha ↦
     nhdsWithin_le_nhds (eventually_lt_nhds ha)
-  have hE1 := eventually_all.2 fun z : Z ↦ hdisc hη hχ z.2 (T z) (hTb z) (hTa z)
+  have hE1 := eventually_all.2 fun z : Z ↦ hdisc hη hχ z.prop (T z) (hTb z) (hTa z)
   have hE2 : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ z : Z, ρ < r z :=
     eventually_all.2 fun z ↦ hlt _ (hr z)
-  have hE3 : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ z : Z, ρ < z.1.2 - c₀ ∧ ρ < c₀ + 1 - z.1.2 :=
-    eventually_all.2 fun z ↦ (hlt _ (by linarith [(hZc z.1 z.2).1])).and
-      (hlt _ (by linarith [(hZc z.1 z.2).2]))
+  have hE3 : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ z : Z, ρ < z.val.2 - c₀ ∧ ρ < c₀ + 1 - z.val.2 :=
+    eventually_all.2 fun z ↦ (hlt _ (by linarith [(hZc z.val z.prop).1])).and
+      (hlt _ (by linarith [(hZc z.val z.prop).2]))
   have hE4 : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ z z' : Z, z ≠ z' → ρ + ρ < dist (zc z) (zc z') := by
     refine eventually_all.2 fun z ↦ eventually_all.2 fun z' ↦ ?_
     by_cases hzz : z = z'
@@ -244,7 +329,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
   obtain ⟨ρ, hρD, hρr, hρs, hρd, hρ⟩ :=
     (hE1.and (hE2.and (hE3.and (hE4.and self_mem_nhdsWithin)))).exists
   have hρ : 0 < ρ := hρ
-  have hzc2 : ∀ z : Z, (zc z).im = z.1.2 := fun z ↦ congrArg Prod.snd (hzc z)
+  have hzc2 : ∀ z : Z, (zc z).im = z.val.2 := fun z ↦ congrArg Prod.snd (hzc z)
   have hDs : ∀ z : Z, closedBall (zc z) ρ ⊆ Complex.im ⁻¹' Ioo c₀ (c₀ + 1) := by
     intro z q hq
     have h1 := (Complex.abs_im_le_norm (q - zc z)).trans (mem_closedBall_iff_norm.1 hq)
@@ -253,72 +338,22 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
     exact ⟨by linarith, by linarith⟩
   have hdisj : Pairwise fun z z' : Z ↦ Disjoint (closedBall (zc z) ρ) (closedBall (zc z') ρ) :=
     fun z z' hne ↦ closedBall_disjoint_closedBall (hρd z z' hne)
-  -- Heights beyond which the cylinders are close to the end loops.
+  -- Heights beyond which the cylinders `u_k` are close to the end loops.
   obtain ⟨R₀, hR₀⟩ := hend₀ (ε' / 4) (by positivity)
   obtain ⟨R₁, hR₁⟩ := hend₁ (ε' / 4) (by positivity)
-  obtain ⟨R₂, hR₂⟩ := eventually_atBot.1 (eventually_forall_dist_apply_lt_of_forall_tendsto
-    he.continuous hv hvper hv₀ (ε := ε' / 4) (by positivity))
-  obtain ⟨R₃, hR₃⟩ := eventually_atTop.1 (eventually_forall_dist_apply_lt_of_forall_tendsto
-    he.continuous hv hvper hv₁ (ε := ε' / 4) (by positivity))
-  set R := max (max R₀ R₁) (max (-R₂) R₃) with hR
-  have hR₀R : R₀ ≤ R := (le_max_left _ _).trans (le_max_left _ _)
-  have hR₁R : R₁ ≤ R := (le_max_right _ _).trans (le_max_left _ _)
-  have hR₂R : -R₂ ≤ R := (le_max_left _ _).trans (le_max_right _ _)
-  have hR₃R : R₃ ≤ R := (le_max_right _ _).trans (le_max_right _ _)
-  -- The compact piece of the strip off the small discs, where the convergence is uniform.
-  set K : Set (ℝ × ℝ) := (Icc (-R) R ×ˢ Icc c₀ (c₀ + 1)) ∩
-    {y | ∀ z : Z, ρ / 2 ≤ ‖equivRealProdCLM.symm y - zc z‖} with hK_def
-  have hK : IsCompact K := by
-    refine (isCompact_Icc.prod isCompact_Icc).inter_right ?_
-    simp only [ofPred_forall]
-    exact isClosed_iInter fun z ↦ isClosed_le continuous_const
-      (continuous_norm.comp (equivRealProdCLM.symm.continuous.sub continuous_const))
-  have hKsub : K ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} := by
-    rintro y ⟨⟨-, hy2⟩, hyz⟩ hmem
-    have hfl := Int.fract_add_floor y.2
-    have hw2 := hτ _ hmem
-    simp only at hw2
-    rcases lt_trichotomy ⌊y.2⌋ 0 with hn | hn | hn
-    · have : (⌊y.2⌋ : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_iff.2 hn
-      linarith [hy2.1]
-    · have hy : (y.1, Int.fract y.2) = y := by
-        ext
-        · rfl
-        · simp only; rw [hn, Int.cast_zero, add_zero] at hfl; exact hfl
-      have := hyz ⟨_, hmem⟩
-      simp only [hzc_def, hy, sub_self, norm_zero] at this
-      linarith
-    · have : (1 : ℝ) ≤ ⌊y.2⌋ := by exact_mod_cast hn
-      linarith [hy2.2, Int.fract_nonneg y.2]
-  have hUK := Metric.tendstoUniformlyOn_iff.1 ((hconv.mono hKsub).tendstoUniformlyOn hK)
-    (ε' / 2) (half_pos hε')
-  filter_upwards [eventually_all.2 fun z ↦ hρD z hρ, hχ.tendsto_atTop.eventually hUK,
-    hχ.tendsto_atTop.eventually hR₀, hχ.tendsto_atTop.eventually hR₁] with k hkD hkU hk₀ hk₁
-  set u : ℝ × ℝ → M := fun q ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + q.1, q.2) with hu_def
+  -- On the strip, off the small discs, the cylinders `u_k` are close to `v` for large `k`.
+  have hcl := eventually_forall_dist_lt_of_tendstoLocallyUniformlyOn hconv hstrip hend₀ hend₁
+    (fun ε hε ↦ eventually_forall_dist_apply_lt_of_forall_tendsto he.continuous hv hvper hv₀ hε)
+    (fun ε hε ↦ eventually_forall_dist_apply_lt_of_forall_tendsto he.continuous hv hvper hv₁ hε)
+    (half_pos hε') (half_pos hρ)
+  filter_upwards [eventually_all.2 fun z ↦ hρD z hρ, hχ.tendsto_atTop.eventually hcl,
+    hχ.tendsto_atTop.eventually hR₀, hχ.tendsto_atTop.eventually hR₁] with k hkD hkc hk₀ hk₁
+  set u : ℝ × ℝ → M := fun q ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + q.1, q.2)
   have hsymm : ∀ q : ℂ, equivRealProdCLM.symm (q.re, q.im) = q := fun q ↦ by
     rw [hre, ContinuousLinearEquiv.symm_apply_apply]
-  -- On the strip, off the small discs, `u` is close to `v`.
   have hclose : ∀ q : ℂ, q.im ∈ Icc c₀ (c₀ + 1) → (∀ z : Z, ρ / 2 ≤ ‖q - zc z‖) →
-      dist (e (u (q.re, q.im))) (e (v (q.re, q.im))) < ε' / 2 := by
-    intro q hq hqz
-    by_cases hR' : q.re ∈ Icc (-R) R
-    · rw [dist_comm]
-      exact hkU _ ⟨⟨hR', hq⟩, fun z ↦ by rw [hsymm]; exact hqz z⟩
-    · rcases not_and_or.1 hR' with hs | hs
-      · have hs : q.re ≤ -R := (not_le.1 hs).le
-        calc _ ≤ dist (e (u (q.re, q.im))) (e (γ₀ q.im)) +
-              dist (e (γ₀ q.im)) (e (v (q.re, q.im))) := dist_triangle _ _ _
-          _ < ε' / 4 + ε' / 4 :=
-            add_lt_add (hk₀ q.re (by linarith) q.im)
-              (by rw [dist_comm]; exact hR₂ q.re (by linarith) q.im)
-          _ = ε' / 2 := by ring
-      · have hs : R ≤ q.re := (not_le.1 hs).le
-        calc _ ≤ dist (e (u (q.re, q.im))) (e (γ₁ q.im)) +
-              dist (e (γ₁ q.im)) (e (v (q.re, q.im))) := dist_triangle _ _ _
-          _ < ε' / 4 + ε' / 4 :=
-            add_lt_add (hk₁ q.re (by linarith) q.im)
-              (by rw [dist_comm]; exact hR₃ q.re (by linarith) q.im)
-          _ = ε' / 2 := by ring
+      dist (e (u (q.re, q.im))) (e (v (q.re, q.im))) < ε' / 2 := fun q hq hqz ↦
+    hkc (q.re, q.im) hq fun z hz ↦ by rw [hsymm]; exact hqz ⟨z, hz⟩
   -- The cylinder `u` and its ends.
   have hu : Continuous u := (x (χ k)).continuous_cylinderMap _ |>.comp
     ((continuous_const.add continuous_fst).prodMk continuous_snd)
@@ -341,7 +376,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
         ((tendsto_atBot_add_const_left _ _ tendsto_id).prodMk tendsto_const_nhds))
     have hle : dist (e ((x (χ k)).loop (i (χ k)).castSucc t)) (e (γ₀ t)) ≤ ε' / 4 :=
       le_of_tendsto (hlim.dist tendsto_const_nhds)
-        (eventually_atBot.2 ⟨-R, fun s hs ↦ (hk₀ s (by linarith) t).le⟩)
+        (eventually_atBot.2 ⟨-R₀, fun s hs ↦ (hk₀ s hs t).le⟩)
     linarith
   have hby : ∀ θ, dist (e ((x (χ k)).loop (i (χ k)).succ θ)) (e (γ₁ θ)) < δ := by
     intro θ
@@ -353,7 +388,7 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
         ((tendsto_atTop_add_const_left _ _ tendsto_id).prodMk tendsto_const_nhds))
     have hle : dist (e ((x (χ k)).loop (i (χ k)).succ t)) (e (γ₁ t)) ≤ ε' / 4 :=
       le_of_tendsto (hlim.dist tendsto_const_nhds)
-        (eventually_atTop.2 ⟨R, fun s hs ↦ (hk₁ s (by linarith) t).le⟩)
+        (eventually_atTop.2 ⟨R₁, fun s hs ↦ (hk₁ s hs t).le⟩)
     linarith
   -- The hypotheses of the comparison off the discs.
   have huv : ∀ q : ℂ, q.im ∈ Icc c₀ (c₀ + 1) → (∀ z : Z, q ∉ closedBall (zc z) ρ) →
@@ -386,11 +421,12 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_spherical
   have hcu : ∀ z : Z, ContinuousOn (fun q : ℂ ↦ u (q.re, q.im)) (closedBall (zc z) ρ) :=
     fun _ ↦ (hu.comp (Complex.continuous_re.prodMk Complex.continuous_im)).continuousOn
   set w : Z → C(OnePoint ℂ, M) := fun z ↦
-    doubledDisc (zc z) hρ _ _ (hcu z) (hcu z) (eqOn_refl _ _) with hw_def
+    doubledDisc (zc z) hρ _ _ (hcu z) (hcu z) (eqOn_refl _ _)
   have hwu : ∀ z : Z, ∀ q ∈ closedBall (zc z) ρ, w z q = u (q.re, q.im) := fun z q hq ↦
     doubledDisc_coe_of_mem_closedBall _ _ _ _ _ hq
   have hkey := hpinch hu hloop h₀ h₁ hv (fun s ↦ by simpa using (hvper s 0).symm) hv₀ hv₁ hax hby
-    (fun s t ↦ (x (χ k)).cylinderMap_add_one _ _ _) hvper hρ hDs hdisj huv (fun z q hq ↦ (hvp' z q hq).trans (half_lt_self hε')) hup w hwu _
+    (fun s t ↦ (x (χ k)).cylinderMap_add_one _ _ _) hvper hρ hDs hdisj huv
+    (fun z q hq ↦ (hvp' z q hq).trans (half_lt_self hε')) hup w hwu _
     fun _ ↦ rfl
   refine ⟨fun θ ↦ hεW _ _ (hax θ), fun θ ↦ hεW _ _ (hby θ), ?_⟩
   -- Translating the cylinder of `x_{χ k}` does not change its class.
