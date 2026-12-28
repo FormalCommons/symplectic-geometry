@@ -42,6 +42,9 @@ those morphisms need. They are used by the chains of every family over `Y`,
 * `SymplecticGeometry.MFSet.orientationEquiv_faceCoeff_faceCoeff`: the composite of the
   coefficients of a face of a face is the composite of the incidence maps, followed by the
   transport of orientations.
+* `SymplecticGeometry.MFSet.faceCoeff_orientationEquiv_stdSimplexOrientation`: the coefficient of
+  a face on the transport of the standard generator along an isomorphism from a standard simplex,
+  by the incidence of the standard simplex.
 * `SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`: the coefficients of the faces are
   compatible with a morphism of MF-sets, through the transport of orientations along its
   isomorphisms of cells.
@@ -224,6 +227,37 @@ theorem orientationEquiv_faceCoeff_faceCoeff (i : Y.ι) (s : (Y.cell i).Idx)
   exact (PLCell.Iso.orientationEquiv_comp_apply _ _
     (Subtype.ext (PLCell.faceFaceIso_idxIso_apply_coe _ s u ⊤)) (OrderIso.map_top _) x).symm.trans
     (congrArg _ h₂.symm)
+
+open Finset in
+/-- **The face coefficient of a transported standard orientation.** Let `f` be an isomorphism from
+the standard simplex on `ι` to `Y.cell i`, and `V` a set of vertices with one vertex `v` fewer than
+the set of all vertices. The coefficient of the face of `Y.cell i` at the image of `V` sends the
+transport along `f` of the standard generator of the greatest stratum to `(-1) ^ #{j | j < v}`
+times the transport, along the face of `f` at `V` followed by the face identification of `Y`, of
+the standard generator of `V`, read on the face of the standard simplex at `V`. -/
+theorem faceCoeff_orientationEquiv_stdSimplexOrientation {ι : Type u} [LinearOrder ι] [Fintype ι]
+    [Nonempty ι] [DecidableEq ι] (i : Y.ι) (f : PLCell.stdSimplex ι ⟶ Y.cell i)
+    {V : (PLCell.stdSimplex ι).Idx} {v : ι} (hv : v ∉ V.val)
+    (hV : (⊤ : (PLCell.stdSimplex ι).Idx).val = insert v V.val)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim (f.idxIso V) + 1) :
+    Y.faceCoeff i (f.idxIso V) hs
+        (f.orientationEquiv f.idxIso.map_top (PLCell.stdSimplexOrientation ⊤)) =
+      (-1 : ℤ) ^ #{j ∈ (⊤ : (PLCell.stdSimplex ι).Idx).val | j < v} •
+        PLCell.Iso.orientationEquiv (f.face V ≫ Y.faceIso i (f.idxIso V)) (OrderIso.map_top _)
+          (((PLCell.stdSimplex ι).faceOrientationEquiv V ⊤).symm
+            (PLCell.stdSimplexOrientation V)) := by
+  have hsl' : f.idxIso V < ⊤ := lt_top_iff_ne_top.mpr (by rintro h; rw [h] at hs; omega)
+  have hsl : V < ⊤ := by rwa [← f.idxIso.lt_iff_lt, OrderIso.map_top]
+  have hdim : (PLCell.stdSimplex ι).dim ⊤ = (PLCell.stdSimplex ι).dim V + 1 := by
+    rwa [← PLCell.Iso.dim_idxIso f, ← PLCell.Iso.dim_idxIso f V, OrderIso.map_top]
+  rw [faceCoeff_apply _ _ _ hsl', ← PLCell.Iso.orientationEquiv_incidence f rfl
+      f.idxIso.map_top hsl hdim hsl' hs, PLCell.stdSimplex_incidence hsl hdim hv hV]
+  refine (congrArg _ ((congrArg _ (map_zsmul _ _ _)).trans (map_zsmul _ _ _))).trans
+    ((map_zsmul _ _ _).trans (congrArg (_ • ·) ?_))
+  rw [← PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _)]
+  refine congrArg _ ((LinearEquiv.symm_apply_eq _).mpr ?_)
+  exact ((PLCell.Iso.faceOrientationEquiv_orientationEquiv_face f V (OrderIso.map_top _)
+    rfl _).trans (congrArg _ (LinearEquiv.apply_symm_apply _ _))).symm
 
 variable {Z : MFSet.{u}}
 

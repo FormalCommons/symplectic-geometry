@@ -28,6 +28,9 @@ cross ratios of the projections onto the two components.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend_of_forall_ne`: the
   cross ratios of a tree of spheres on a component onto which no three projections of the marks
   coincide.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_zero_of_pointToward_eq`: the cross
+  ratio is `0` when, on some component, the marks of `q 1` and `q 2` project to one point and
+  those of `q 0` and `q 3` elsewhere.
 
 ## References
 
@@ -57,6 +60,24 @@ theorem crossRatios_eq_crossRatioExtend_of_forall_ne {q : Fin 4 ↪ L} {v : C.V}
   rw [crossRatios_def]
   exact crossRatioExtend_pointToward_eq (fun _ _ _ ↦
     (injOn_compl_pointToward_median_init q).apply_ne_of_apply_eq_of_compl_singleton) hv
+
+/-- **The cross ratio is `0` where the middle two marks meet and the outer two do not.** If on
+some component `v` the marks of `q 1` and `q 2` project to one point, and those of `q 0` and `q 3`
+project elsewhere, then `C.crossRatios q = 0`. -/
+theorem crossRatios_eq_zero_of_pointToward_eq {q : Fin 4 ↪ L} {v : C.V}
+    (h12 : C.pointToward v (q 1) = C.pointToward v (q 2))
+    (h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2))
+    (h32 : C.pointToward v (q 3) ≠ C.pointToward v (q 2)) :
+    C.crossRatios q = ((0 : ℂ) : OnePoint ℂ) := by
+  -- No three of the four projections coincide.
+  have h3 : ∀ a b c : Fin 4, a ≠ b → a ≠ c → b ≠ c →
+      C.pointToward v (q a) = C.pointToward v (q b) →
+        C.pointToward v (q b) ≠ C.pointToward v (q c) := by
+    intro a b c hab hac hbc hxab
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all [eq_comm]
+  rw [crossRatios_eq_crossRatioExtend_of_forall_ne h3,
+    OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_forall_ne (i := 1) (j := 2) (by decide) h12
+      h3, OnePoint.crossRatioOfPair_one_two]
 
 end TreeCurve
 
