@@ -115,6 +115,7 @@ theorem intChainsPushforward_id (n : ℕ) :
 
 /-- The map of chains induced by a composite of morphisms of families over `f` and `f'` is the
 composite of the maps of chains. -/
+@[simp]
 theorem intChainsPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) (n : ℕ) :
     intChainsPushforward (φ.comp ψ) n = intChainsPushforward ψ n ∘ₗ intChainsPushforward φ n :=
   intChains_hom_ext (M := H.intChains n) fun g => LinearMap.ext fun z => by
@@ -205,6 +206,7 @@ theorem intChainComplexPushforward_id :
 
 /-- The map of complexes of chains over `ℤ` induced by a composite of morphisms of families over
 `f` and `f'` is the composite of the maps of complexes. -/
+@[simp, reassoc]
 theorem intChainComplexPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) :
     intChainComplexPushforward (φ.comp ψ) =
       intChainComplexPushforward φ ≫ intChainComplexPushforward ψ := by
