@@ -40,7 +40,7 @@ face shift of its representative plus the shift of `SymplecticGeometry.CircleMFS
 at the face index (`SymplecticGeometry.CircleMFSet.filteredColimit_faceShift`). Only the maps to
 `E` and the shifts are new here: the indices, cells and face identifications are those of
 `SymplecticGeometry.MFSet.filteredColimit`. That the orbit projection of `E` is a principal bundle
-is a hypothesis `hE`, in the form of the field `exists_principalBundle` of a circle MF-set.
+is a hypothesis `hE`, in the form of the field `hasPrincipalOrbitBundle` of a circle MF-set.
 
 The morphisms `SymplecticGeometry.CircleMFSet.filteredColimitι` from the terms have the given
 maps to `E` as maps of spaces and `SymplecticGeometry.MFSet.filteredColimitι` as morphisms of
@@ -370,7 +370,7 @@ at a class is the face shift of its representative plus the shift of
 def filteredColimit : CircleMFSet.{v} where
   base := MFSet.filteredColimit (F ⋙ baseFunctor)
   space := E
-  exists_principalBundle := hE
+  hasPrincipalOrbitBundle := hE
   map x := (c.app _).comp ((F.obj _).map (MFSet.colimitRep (F ⋙ baseFunctor) x).2)
   faceShift x s y := (F.obj _).faceShift (MFSet.colimitRep (F ⋙ baseFunctor) x).2 s y +
     CircleCell.Hom.shift (toColimitHom c _ rfl) ((F.obj _).base.faceIso _ s y)

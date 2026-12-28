@@ -128,7 +128,7 @@ with its action, and the points of its cells are pairs. -/
 def prodMFSet : CircleMFSet.{v} where
   base := Y.base.prod M
   space := Y.space
-  exists_principalBundle := Y.exists_principalBundle
+  hasPrincipalOrbitBundle := Y.hasPrincipalOrbitBundle
   map p := (Y.map p.1).comp ContinuousMap.fst
   faceShift p s x :=
     Y.faceShift p.1 s.1 (PLCell.faceProdIso (Y.base.cell p.1) (M.cell p.2) s.1 s.2 x).1
