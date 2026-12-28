@@ -432,6 +432,15 @@ theorem chainsPushforward_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) :
   rfl
 
 variable (R) in
+/-- Morphisms of families `φ` over `f` and `ψ` over `f'` with `f = f'`, whose maps agree at every
+element up to the types of their targets, induce the same map of chains over `R`. -/
+theorem chainsPushforward_congr {f₁ : Y ⟶ Z} (hf : f = f₁) (φ : F.HomOver f G)
+    (ψ : F.HomOver f₁ G) (h : ∀ (i : Y.ι) (x : F.obj i), φ.app i x ≍ ψ.app i x) :
+    chainsPushforward R φ = chainsPushforward R ψ := by
+  subst hf
+  rw [HomOver.ext fun i x => eq_of_heq (h i x)]
+
+variable (R) in
 /-- The map of chains over `R` induced by a morphism of families over `Y`, read over `𝟙 Y`, is the
 map of chains `SymplecticGeometry.MFSet.Family.chainsMap` that it induces. -/
 @[simp]

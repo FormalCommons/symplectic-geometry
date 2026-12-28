@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
@@ -55,6 +56,19 @@ unchanged, since the isomorphisms of cells of `MFSet.singularToSimplicial` are i
 natural in continuous equivariant maps of `X`
 (`SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`).
 
+The same construction, on the circle MF-set of lifted simplices up to piecewise-linear shifts
+`SymplecticGeometry.CircleMFSet.simplicialPL hE`, over the morphism
+`SymplecticGeometry.CircleMFSet.simplicialPLBaseToSimplicial hE` that forgets the class, gives a
+chain map `SymplecticGeometry.CircleMFSet.simplicialPLToSingular` to the singular chains of
+`(X × E)/S¹`; its orbit maps need not be injective on generators, so it need not be an
+isomorphism. The morphism `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPL hE` keeps the
+orbit maps
+(`SymplecticGeometry.CircleMFSet.orbitMap_pushforward_simplicialToSimplicialPL`), so its map of
+chains followed by this chain map is `simplicialChainsIso`
+(`SymplecticGeometry.CircleMFSet.chainsPushforward_comp_simplicialPLToSingular`). Pardon's proof
+of [Pardon2016, Lemma 8.7.10] uses piecewise-linear simplices at this point; here the lifted
+simplices are continuous, as in `SymplecticGeometry.CircleMFSet.simplicialPL`.
+
 Everything is in `Type`, since `MFSet.simplicialChainsIso` takes the MF-set, the space and the ring
 in one universe.
 
@@ -64,6 +78,10 @@ in one universe.
   a morphism of families over `MFSet.singularToSimplicial (E/S¹)`.
 * `SymplecticGeometry.CircleMFSet.simplicialChainsIso`: the equivariant chains of `simplicial hE` on
   `X` are the singular chains of `(X × E)/S¹`.
+* `SymplecticGeometry.CircleMFSet.simplicialPLOrbitFamilyHom`: the orbit maps of
+  `simplicialPL hE`, as a morphism of families over `simplicialPLBaseToSimplicial hE`.
+* `SymplecticGeometry.CircleMFSet.simplicialPLToSingular`: the chain map from the equivariant
+  chains of `simplicialPL hE` on `X` to the singular chains of `(X × E)/S¹`.
 
 ## Main results
 
@@ -71,6 +89,11 @@ in one universe.
   bijective on generators.
 * `SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`: the isomorphism is
   natural in continuous equivariant maps of `X`.
+* `SymplecticGeometry.CircleMFSet.chainsPushforward_comp_simplicialPLToSingular`: the map of
+  chains of `simplicialToSimplicialPL hE` followed by `simplicialPLToSingular` is
+  `simplicialChainsIso`.
+* `SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialPLToSingular`: `simplicialPLToSingular`
+  is natural in continuous equivariant maps of `X`.
 
 ## References
 
@@ -229,6 +252,132 @@ theorem chainsMap_comp_simplicialChainsIso_hom (f : C(X, X'))
           EquivariantCellMap.orbitMap_postcomp]
         -- The two composites agree up to how the cell of the index is written: through
         -- `MFSet.singularToSimplicial` on one side and through `simplicial hE` on the other.
+        rfl,
+    MFSet.Family.chainsMap_cellMapFamilyMap]
+  exact congrArg (_ ≫ ·) (MFSet.chainsMap_comp_simplicialChainsIso_hom R
+    (TopCat.ofHom (orbitProdMap E f hf)))
+
+/-! ### The orbit maps on the chains of lifted simplices up to piecewise-linear shifts -/
+
+variable (X)
+
+/-- The **orbit maps of the circle MF-set of lifted simplices up to piecewise-linear shifts**, as
+a morphism of families over the morphism `CircleMFSet.simplicialPLBaseToSimplicial hE` to the
+standard simplicial MF-set: an equivariant map `σ` over an index `(n, q)` goes to its orbit map
+`n ↦ [σ (n, 0)]` from the standard `n`-simplex to `(X × E)/S¹`, read through the identity
+isomorphism of cells of `simplicialPLBaseToSimplicial hE`. -/
+def simplicialPLOrbitFamilyHom :
+    ((simplicialPL hE).equivariantFamily X).HomOver (simplicialPLBaseToSimplicial hE)
+      (MFSet.simplicial.cellMapFamily (orbitRel.Quotient Circle (X × E))) :=
+  MFSet.Family.Hom.compHomOver ((simplicialPL hE).orbitFamilyHom X)
+    (MFSet.cellMapFamilyHomOver _ (simplicialPLBaseToSimplicial hE))
+
+omit [ContinuousSMul Circle X] in
+/-- The orbit maps of the circle MF-set of lifted simplices up to piecewise-linear shifts send an
+equivariant map `σ` to its orbit map. -/
+@[simp]
+theorem simplicialPLOrbitFamilyHom_app (i : (simplicialPL hE).base.ι)
+    (σ : ((simplicialPL hE).equivariantFamily X).obj i) :
+    (simplicialPLOrbitFamilyHom hE X).app i σ =
+      EquivariantCellMap.orbitMap (Y := simplicialPL hE) σ :=
+  ContinuousMap.ext fun n => by
+    rw [simplicialPLOrbitFamilyHom, MFSet.Family.Hom.compHomOver_app,
+      MFSet.cellMapFamilyHomOver_app_apply, simplicialPLBaseToSimplicial_iso, orbitFamilyHom_app]
+    -- The isomorphism of cells of `simplicialPLBaseToSimplicial hE` is the identity.
+    exact congrArg _ ((ConcreteCategory.congr_hom
+      (IsIso.inv_id (X := PLCell.simplex.{0} i.1.down)) n).trans (ConcreteCategory.id_apply n))
+
+omit [ContinuousSMul Circle X] in
+/-- The orbit map of the image of an equivariant map `σ` of `simplicial hE` under
+`CircleMFSet.simplicialToSimplicialPL hE` is the orbit map of `σ`: the morphism keeps the cell,
+the space and the orbit of every point. -/
+theorem orbitMap_pushforward_simplicialToSimplicialPL (i : (simplicial hE).base.ι)
+    (σ : (simplicial hE).EquivariantCellMap X i) :
+    EquivariantCellMap.orbitMap (Y := simplicialPL hE)
+        (σ.pushforward (simplicialToSimplicialPL hE)) =
+      EquivariantCellMap.orbitMap (Y := simplicial hE) σ :=
+  ContinuousMap.ext fun n => by
+    set q := inv (CircleCell.Hom.totalIso (Hom.cellHom (simplicialToSimplicialPL hE) i))
+      ((n, (0 : AddCircle (1 : ℝ))) : ((simplicialPL hE).circleCell _).total) with hq
+    -- The point `q` of the total cell of `i` lies over `n`, since the isomorphism of cells is the
+    -- identity.
+    have hq1 : q.1 = n := by
+      have h := congrArg Prod.fst (IsIso.inv_hom_id_apply
+        (CircleCell.Hom.totalIso (Hom.cellHom (simplicialToSimplicialPL hE) i))
+        ((n, (0 : AddCircle (1 : ℝ))) : ((simplicialPL hE).circleCell _).total))
+      rw [← hq, Hom.totalIso_cellHom_apply] at h
+      exact (CategoryTheory.id_apply q.1).symm.trans h
+    rw [EquivariantCellMap.orbitMap_apply, EquivariantCellMap.pushforward_map_apply, ← hq]
+    -- The map of spaces of `simplicialToSimplicialPL hE` is the identity of `E`
+    -- (`simplicialToSimplicialPL_spaceMap`), so `Prod.map id _` is the identity on points; `rw`
+    -- cannot use that lemma, since the cell of the orbit map depends on the morphism.
+    exact (EquivariantCellMap.mk_map_eq_orbitMap σ q).trans (congrArg σ.orbitMap hq1)
+
+variable (R : Type) [CommRing R]
+
+/-- The **orbit map on the chains of lifted simplices up to piecewise-linear shifts**: the chain
+map of complexes of `R`-modules from the equivariant chains of `simplicialPL hE` on `X` to the
+singular chains of `(X × E)/S¹`, given by the map of chains along the orbit maps
+(`CircleMFSet.simplicialPLOrbitFamilyHom`) followed by the isomorphism
+`MFSet.simplicialChainsIso` of the chains of the standard simplicial MF-set with the singular
+chains. Unlike the orbit maps of `simplicial hE`, those of `simplicialPL hE` need not be injective
+on generators: equivariant maps over different classes can have the same orbit map. -/
+def simplicialPLToSingular :
+    (simplicialPL hE).chains X R ⟶
+      (singularChains R).obj (TopCat.of (orbitRel.Quotient Circle (X × E))) :=
+  MFSet.Family.chainsPushforward R (simplicialPLOrbitFamilyHom hE X) ≫
+    (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × E))) R).hom
+
+omit [ContinuousSMul Circle X] in
+/-- `CircleMFSet.simplicialPLToSingular` unfolded. -/
+theorem simplicialPLToSingular_def :
+    simplicialPLToSingular hE X R =
+      MFSet.Family.chainsPushforward R (simplicialPLOrbitFamilyHom hE X) ≫
+        (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × E))) R).hom :=
+  (rfl)
+
+/-- **The orbit map on the chains of lifted simplices up to piecewise-linear shifts extends the
+isomorphism of `CircleMFSet.simplicialChainsIso`**: the map of equivariant chains along
+`CircleMFSet.simplicialToSimplicialPL hE`, followed by `CircleMFSet.simplicialPLToSingular`, is
+the isomorphism of the equivariant chains of `simplicial hE` with the singular chains of
+`(X × E)/S¹`. -/
+@[reassoc]
+theorem chainsPushforward_comp_simplicialPLToSingular :
+    chainsPushforward X R (simplicialToSimplicialPL hE) ≫ simplicialPLToSingular hE X R =
+      (simplicialChainsIso hE X R).hom := by
+  rw [simplicialPLToSingular_def, simplicialChainsIso_hom, chainsPushforward_def,
+    ← MFSet.Family.chainsPushforward_comp_assoc]
+  refine congrArg (· ≫ _) (MFSet.Family.chainsPushforward_congr R
+    (simplicialToSimplicialPLBase_comp_simplicialPLBaseToSimplicial hE) _ _ fun i σ => ?_)
+  rw [MFSet.Family.HomOver.comp_app, simplicialPLOrbitFamilyHom_app, simplicialOrbitFamilyHom_app,
+    equivariantFamilyHomOver_app, orbitMap_pushforward_simplicialToSimplicialPL]
+  exact .rfl
+
+variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X'] [ContinuousSMul Circle X']
+
+omit [ContinuousSMul Circle X] [ContinuousSMul Circle X'] in
+/-- **The orbit map on the chains of lifted simplices up to piecewise-linear shifts is natural**
+in continuous equivariant maps `f : X → X'`: the map of equivariant chains induced by `f`
+corresponds to the map of singular chains induced by the map of orbit spaces
+`(X × E)/S¹ → (X' × E)/S¹` (`orbitProdMap`). -/
+@[reassoc]
+theorem chainsMap_comp_simplicialPLToSingular (f : C(X, X'))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
+    MFSet.Family.chainsMap R ((simplicialPL hE).equivariantFamilyMap f hf) ≫
+        simplicialPLToSingular hE X' R =
+      simplicialPLToSingular hE X R ≫
+        (singularChains R).map (TopCat.ofHom (orbitProdMap E f hf)) := by
+  rw [simplicialPLToSingular_def, simplicialPLToSingular_def,
+    MFSet.Family.chainsMap_comp_chainsPushforward_assoc R (simplicialPLOrbitFamilyHom hE X)
+      (simplicialPLOrbitFamilyHom hE X') _
+      (MFSet.simplicial.cellMapFamilyMap (orbitProdMap E f hf))
+      fun i σ => by
+        rw [simplicialPLOrbitFamilyHom_app, MFSet.cellMapFamilyMap_app,
+          simplicialPLOrbitFamilyHom_app, equivariantFamilyMap_app,
+          EquivariantCellMap.orbitMap_postcomp]
+        -- The two composites agree up to how the cell of the index is written: through
+        -- `simplicialPLBaseToSimplicial hE` on one side and through `simplicialPL hE` on the
+        -- other.
         rfl,
     MFSet.Family.chainsMap_cellMapFamilyMap]
   exact congrArg (_ ≫ ·) (MFSet.chainsMap_comp_simplicialChainsIso_hom R
