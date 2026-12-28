@@ -102,8 +102,11 @@ with `TopCat.Sheaf.pullbackPushforwardUnit_id_app_comp_pullbackIdIso_hom_app_hom
 * `TopCat.Sheaf.pushforwardSheafComposeIso`: the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` at a sheaf
   `F`, with its source and target in the forms these sheaves occur in, so that the lemmas below
   can be rewritten with and reassociated.
-* `TopCat.Sheaf.pushforwardSheafComposeIso_hom_hom_app_comp_pushforwardObjObjIso_hom`: that
-  isomorphism on sections, with its form for the inverse.
+* `TopCat.Sheaf.pushforwardSheafComposeIso_hom_hom_app`: that isomorphism on sections is the
+  identity, as is its inverse (`TopCat.Sheaf.pushforwardSheafComposeIso_inv_hom_app`); read
+  through the identifications of the sections of a pushforward, this is
+  `TopCat.Sheaf.pushforwardSheafComposeIso_hom_hom_app_comp_pushforwardObjObjIso_hom`, with its
+  form for the inverse.
 * `TopCat.Sheaf.stalkFunctor_map_pushforwardSheafComposeIso_hom_hom_comp`: the same isomorphism on
   stalks, read through `TopCat.Presheaf.stalkPushforward`.
 * `TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom`: after
@@ -429,6 +432,24 @@ theorem pushforwardSheafComposeIso_inv (F : X.Sheaf A) :
     (pushforwardSheafComposeIso G f F).inv =
       ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).inv.app F :=
   (rfl)
+
+/-- On sections over `U`, the isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)`
+is the identity of `G(F(f⁻¹ U))`. -/
+@[simp]
+theorem pushforwardSheafComposeIso_hom_hom_app (F : X.Sheaf A) (U : Opens Y) :
+    (pushforwardSheafComposeIso G f F).hom.hom.app (op U) =
+      𝟙 (G.obj (F.obj.obj (op ((Opens.map f).obj U)))) := by
+  rw [pushforwardSheafComposeIso_hom]
+  exact Functor.sheafPushforwardContinuousCompSheafComposeIso_hom_app_hom_app _ _ _ _ F (op U)
+
+/-- On sections over `U`, the inverse of the isomorphism `pushforwardSheafComposeIso`
+`G ∘ f_* F ≅ f_* (G ∘ F)` is the identity of `G(F(f⁻¹ U))`. -/
+@[simp]
+theorem pushforwardSheafComposeIso_inv_hom_app (F : X.Sheaf A) (U : Opens Y) :
+    (pushforwardSheafComposeIso G f F).inv.hom.app (op U) =
+      𝟙 (G.obj (F.obj.obj (op ((Opens.map f).obj U)))) := by
+  rw [pushforwardSheafComposeIso_inv]
+  exact Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app _ _ _ _ F (op U)
 
 /-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
 sections of a pushforward, the isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)`
