@@ -499,12 +499,6 @@ theorem ne_zero_of_specialPoint_eq_pointToward_plumbComponent (q : Fin 4 ↪ L)
       ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) (k : Fin 4) :
     y (p k) ≠ 0 := by
   obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  -- Equal special points have equal projections.
-  have hpp {k l : Fin 4} (h : p k = p l) :
-      C.pointToward (C.plumbComponent q) (q k) = C.pointToward (C.plumbComponent q) (q l) := by
-    have hl := hp l
-    rw [← h, hp k] at hl
-    exact eq_of_heq (Sigma.mk.inj hl).2
   intro hz
   have hd (l : Fin 4) := hy (p k) (p l) (by rw [hp k, hp l]) (by simp [hz, det_fin_two])
   have := hd 0
@@ -512,15 +506,14 @@ theorem ne_zero_of_specialPoint_eq_pointToward_plumbComponent (q : Fin 4 ↪ L)
   have := hd 2
   grind
 
-include hy hZ in
+include hy in
 /-- **At gluing parameters `0`, no three of the points of the special points at the projections
-of a quadruple coincide.** Let `y` be homogeneous coordinates of the special points with
-`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
-independent coordinates unless they are the marks of `i₀` and `j₀`, and let `p k` be the special
-point of `plumbComponent C q` at the projection of the mark of `q k` onto it. For pairwise
-distinct `a`, `b`, `d`, if the points `OnePoint.ofHomogeneous (y (p a))` and
-`OnePoint.ofHomogeneous (y (p b))` agree, then `OnePoint.ofHomogeneous (y (p d))` is not that
-point. -/
+of a quadruple coincide.** Let `y` be homogeneous coordinates of the special points such that two
+distinct special points of one component have independent coordinates unless they are the marks
+of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the projection of
+the mark of `q k` onto it. For pairwise distinct `a`, `b`, `d`, if the points
+`OnePoint.ofHomogeneous (y (p a))` and `OnePoint.ofHomogeneous (y (p b))` agree, then
+`OnePoint.ofHomogeneous (y (p d))` is not that point. -/
 theorem ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair (q : Fin 4 ↪ L)
     {p : Fin 4 → C.Flag × Bool ⊕ L}
     (hp : ∀ k, C.marking.specialPoint (p k) =
@@ -528,13 +521,30 @@ theorem ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair (q : Fin 4 ↪ L)
     (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
     (h : ofHomogeneous (y (p a)) = ofHomogeneous (y (p b))) :
     ofHomogeneous (y (p b)) ≠ ofHomogeneous (y (p d)) := by
-  classical
-  choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
-    (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k)
-    (C.ne_zero_of_specialPoint_eq_pointToward_plumbComponent y hy q hp k)
-  -- The vector of a mark of `q` is dependent on that of at most one other.
-  exact fun h' ↦ C.det_markVector_branchMatrix_zero_ne_zero_of_det_eq_zero y hy hZ q hab had hbd
-    ((eq_iff_det_eq_zero (hmk a) (hmk b)).1 h) ((eq_iff_det_eq_zero (hmk b) (hmk d)).1 h')
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  -- A mark of `q` is the only mark at its special point, and equal special points have equal
+  -- projections.
+  have hm (k : Fin 4) (r : L) (h : p k = .inr r) : r = q k :=
+    C.eq_of_point_eq_pointToward ((C.marking.specialPoint_inr r).symm.trans (h ▸ hp k))
+  have hpt (k l : Fin 4) (h : p k = p l) :
+      C.pointToward (C.plumbComponent q) (q k) = C.pointToward (C.plumbComponent q) (q l) := by
+    have hl := hp l
+    rw [← h, hp k] at hl
+    exact eq_of_heq (Sigma.mk.inj hl).2
+  have hq (k l : Fin 4) : q k = q l ↔ k = l := q.injective.eq_iff
+  intro h'
+  rcases hy (p a) (p b) (by rw [hp a, hp b]) (det_eq_zero_of_ofHomogeneous_eq h) with
+    h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+  rcases hy (p b) (p d) (by rw [hp b, hp d]) (det_eq_zero_of_ofHomogeneous_eq h') with
+    h3 | ⟨h3, h4⟩ | ⟨h3, h4⟩
+  · have := hpt a b h1
+    have := hpt b d h3
+    grind
+  all_goals
+    have := hm a
+    have := hm b
+    have := hm d
+    grind
 
 include hy hZ in
 /-- **At gluing parameters `0` the cross ratios for the branch matrices are the extended cross
@@ -561,7 +571,7 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq
     (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k)
     (C.ne_zero_of_specialPoint_eq_pointToward_plumbComponent y hy q hp k)
   rw [crossRatioExtend_eq_det (v := v) hv0 hmk fun a b d hab had hbd hpab ↦
-    C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy hZ q hp hab had hbd hpab,
+    C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
     crossRatioNum_def,
     crossRatioDen_def]
 

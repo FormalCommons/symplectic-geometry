@@ -111,13 +111,9 @@ private theorem ofHomogeneous_eq_elim_pointToward_moveMarks
       rintro h
       rw [h] at he
       exact SerreGraph.not_crosses_self _ e he
-    -- The point of the coordinates of that flag point is the projection of `o` onto `u`. The
-    -- flags of `C.markAt v z hz` are those of `C` only after unfolding, so the two sides are
-    -- matched by unification rather than by `rw`.
+    -- The point of the coordinates of that flag point is the projection of `o` onto `u`.
     have hf : ofHomogeneous (y (.inl e)) = (C.markAt v z hz).pointToward u o :=
-      ((hyC (.inl e)).trans (congrArg Sigma.snd (Marking.specialPoint_inl C.marking e))).trans
-        ((congrArg Sigma.snd (Marking.specialPoint_inl (C.markAt v z hz).marking e)).symm.trans
-          (congrArg Sigma.snd hp))
+      (hyC (.inl e)).trans (congrArg Sigma.snd ((C.specialPoint_inl_markAt v z hz e).symm.trans hp))
     refine hf.trans ?_
     rcases o with _ | k | j
     · rw [marking_point_markAt_none] at hne
@@ -198,7 +194,7 @@ theorem reglueMoveCrossRatios_zero_eq_crossRatios_addMark (hC : C.IsStable)
     fun a b d hab had hbd h ↦ by
       rw [hpt, hpt] at h ⊢
       exact D.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair Y' (i₀ := Option.none)
-        (j₀ := Option.some l) hpair hZ' q hp hab had hbd h]
+        (j₀ := Option.some l) hpair q hp hab had hbd h]
   simp only [hpt]
 
 include hy hZ in
