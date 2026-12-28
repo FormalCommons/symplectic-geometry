@@ -5,14 +5,18 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import Mathlib.Algebra.Homology.Augment
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleShear
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Prod
 
 /-!
-# The product of equivariant chains and its Leibniz rule
+# The product of equivariant chains: its Leibniz rule and its naturality
 
 Let `Y` and `Y'` be circle MF-sets and `X`, `X'` spaces with actions of `Circle`. For generators
 `g` of degree `p` of the equivariant chains of `Y` on `X` and `g'` of degree `q` of those of `Y'`
@@ -71,6 +75,32 @@ differentials summand by summand, are adapted, as there, from Tau Ceti's `cubica
 its proof (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized
 cubical chains.
 
+The product is natural in both factors, over `ℤ` and over `R`. For morphisms of circle MF-sets
+`f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the product followed by the truncation of the map of equivariant
+chains induced by `SymplecticGeometry.CircleMFSet.prodMap f f'` is the tensor product of the maps
+induced by `f` and `f'` followed by the product
+(`SymplecticGeometry.CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexPushforward`,
+`SymplecticGeometry.CircleMFSet.chainsProd_comp_truncate_map_chainsPushforward`). On generators,
+the image of a product under `prodMap f f'` is the product of the images
+(`SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward_prod`): the isomorphisms of total
+cells of `prodMap f f'` and of `f`, `f'` agree through `CircleCell.prodTotalIso`
+(`SymplecticGeometry.CircleMFSet.prodTotalIso_inv_totalIso_cellHom_prodMap_apply`). The
+isomorphism of base cells of `prodMap f f'` is the product of those of `f` and `f'` followed by a
+shear of the circle coordinate, which fixes product orientations, so it transports
+`(z ⊗ z') ⊗ w` to the product orientation of the transports of `z` and `z'` and of `w`
+(`SymplecticGeometry.CircleMFSet.orientationEquiv_prodBaseMap_iso_orientationProd_tmul`). In the
+same way, for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product commutes
+with the maps of equivariant chains induced by `f`, `f'` and `f × f'`
+(`SymplecticGeometry.CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexMap`,
+`SymplecticGeometry.CircleMFSet.chainsProd_comp_truncate_map_chainsMap`). These statements and
+their proofs are adapted from `SymplecticGeometry.MFSet.CellMapFamily.pushforward_prod`,
+`SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexPushforward`,
+`SymplecticGeometry.MFSet.chainsProd_comp_chainsPushforward`,
+`SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
+`SymplecticGeometry.MFSet.chainsProd_comp_chainsMap` (`MFSet/Chains/CrossProduct.lean`), for the
+cross product of chains of MF-sets, with the truncation on the target side as in
+`SymplecticGeometry.CircleMFSet.transfer_comp_truncate_map_chainsPushforward`.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.intChainsCross`: the product of equivariant chains of degrees
@@ -105,6 +135,23 @@ cubical chains.
 * `SymplecticGeometry.CircleMFSet.ιTensorObj_chainsProd_f`,
   `SymplecticGeometry.CircleMFSet.chainsProd_f_ιTensorObj_chainsLof_tmul`: the morphism of
   complexes over `R` on a summand and on two generators.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward_prod`,
+  `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward_prod`,
+  `SymplecticGeometry.CircleMFSet.EquivariantCellMap.postcomp_prod`,
+  `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_equivariantFamilyMap_prod`: products of
+  equivariant maps and of generators under morphisms of circle MF-sets and equivariant maps.
+* `SymplecticGeometry.CircleMFSet.orientationEquiv_prodBaseMap_iso_orientationProd_tmul`: the
+  transport of product orientations along the isomorphisms of cells of `prodBaseMap f f'`.
+* `SymplecticGeometry.CircleMFSet.intChainsPushforward_comp_intChainsCross`,
+  `CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexPushforward`,
+  `SymplecticGeometry.CircleMFSet.chainsPushforward_f_comp_chainsCross`,
+  `SymplecticGeometry.CircleMFSet.chainsProd_comp_truncate_map_chainsPushforward`: naturality of the
+  product in morphisms of circle MF-sets, over `ℤ` and over `R`.
+* `SymplecticGeometry.CircleMFSet.intChainsMap_prodMap_comp_intChainsCross`,
+  `SymplecticGeometry.CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexMap`,
+  `SymplecticGeometry.CircleMFSet.chainsMap_prodMap_f_comp_chainsCross`,
+  `SymplecticGeometry.CircleMFSet.chainsProd_comp_truncate_map_chainsMap`: naturality of the
+  product in equivariant maps, over `ℤ` and over `R`.
 
 ## References
 
@@ -771,6 +818,289 @@ theorem chainsProd_f_ιTensorObj_chainsLof_tmul (w : PLCell.circle.orientation �
     (ιTensorObj_chainsProd_f w p q n h)).trans (chainsCross_chainsLof_tmul w h g g' r s z z')
 
 end RingComplex
+
+/-! ### Naturality in morphisms of circle MF-sets and in equivariant maps -/
+
+section Naturality
+
+variable {Y Z : CircleMFSet.{v}} {Y' Z' : CircleMFSet.{v'}} {X : Type w} {X' : Type w'}
+  [TopologicalSpace X] [MulAction Circle X] [TopologicalSpace X'] [MulAction Circle X']
+
+/-- The image under `prodMap f f'` of the product of equivariant maps `σ` and `σ'` is the product
+of their images under `f` and `f'`. -/
+@[simp]
+theorem EquivariantCellMap.pushforward_prod (f : Y ⟶ Z) (f' : Y' ⟶ Z') {i : Y.base.ι}
+    {i' : Y'.base.ι} (σ : Y.EquivariantCellMap X i) (σ' : Y'.EquivariantCellMap X' i') :
+    (σ.prod σ').pushforward (prodMap f f') =
+      (σ.pushforward f).prod (X := X) (X' := X') (σ'.pushforward f') := by
+  -- The point of the total cell of `(i, i')` at which both sides evaluate `σ` and `σ'` is the
+  -- same, by `prodTotalIso_inv_totalIso_cellHom_prodMap_apply`.
+  refine EquivariantCellMap.ext fun x => ?_
+  rw [pushforward_map_apply, prod_map_apply]
+  refine Eq.trans ?_ (EquivariantCellMap.prod_map_apply _ _ _).symm
+  rw [pushforward_map_apply, pushforward_map_apply]
+  exact congrArg (fun q => (((σ.map q.1).1, (σ'.map q.2).1),
+    (Hom.spaceMap f (σ.map q.1).2, Hom.spaceMap f' (σ'.map q.2).2)))
+    (prodTotalIso_inv_totalIso_cellHom_prodMap_apply f f' i i' x)
+
+/-- The image under `prodMap f f'` of the product of generators `g` and `g'` is the product of
+their images under `f` and `f'`. -/
+@[simp]
+theorem EquivariantFamily.pushforward_prod {m n : ℕ} (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (g : (Y.equivariantFamily X).Generator m) (g' : (Y'.equivariantFamily X').Generator n) :
+    pushforward (prodMap f f') (prod g g') = prod (pushforward f g) (pushforward f' g') :=
+  Generator.ext rfl (EquivariantCellMap.pushforward_prod f f' g.val g'.val)
+
+/-- The transport of orientations along the isomorphism of cells of `prodBaseMap f f'` at
+`(i, i')` sends `(z ⊗ z') ⊗ w` to the product orientation of the transports of `z` and `z'` along
+the isomorphisms of base cells of `f` and of `f'`, and of `w`. That isomorphism shears the circle
+coordinate, which fixes product orientations. -/
+theorem orientationEquiv_prodBaseMap_iso_orientationProd_tmul (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (i : Y.base.ι) (i' : Y'.base.ι) (z : (Y.base.cell i).orientation ⊤)
+    (z' : (Y'.base.cell i').orientation ⊤) (w : PLCell.circle.orientation ⊤) :
+    PLCell.Iso.orientationEquiv ((prodBaseMap f f').iso (i, i')) (PLCell.Iso.idxIso _).map_top
+        (((Y.base.cell i).prod (Y'.base.cell i')).orientationProd PLCell.circle ⊤ ⊤
+          ((Y.base.cell i).orientationProd (Y'.base.cell i') ⊤ ⊤ (z ⊗ₜ z') ⊗ₜ w)) =
+      ((Z.base.cell ((Hom.base f).map i)).prod
+          (Z'.base.cell ((Hom.base f').map i'))).orientationProd PLCell.circle ⊤ ⊤
+        ((Z.base.cell ((Hom.base f).map i)).orientationProd
+          (Z'.base.cell ((Hom.base f').map i')) ⊤ ⊤
+          (PLCell.Iso.orientationEquiv ((Hom.base f).iso i) (PLCell.Iso.idxIso _).map_top z ⊗ₜ
+            PLCell.Iso.orientationEquiv ((Hom.base f').iso i') (PLCell.Iso.idxIso _).map_top z') ⊗ₜ
+          w) :=
+  -- The isomorphism of cells of `prodBaseMap f f'` is `PLCell.circleShearProd` of the product of
+  -- those of `f` and `f'` (`MFSet.circleShearMap_iso`, `MFSet.prodMap_iso`), by definition.
+  (PLCell.orientationEquiv_circleShearProd_orientationProd_tmul _ ⊤
+      (((Hom.base f).iso i).prod ((Hom.base f').iso i')) (OrderIso.map_top _)
+      (OrderIso.map_top _) _ w).trans
+    (congrArg (fun x => ((Z.base.cell ((Hom.base f).map i)).prod
+        (Z'.base.cell ((Hom.base f').map i'))).orientationProd PLCell.circle ⊤ ⊤ (x ⊗ₜ w))
+      (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
+        (OrderIso.map_top _) z z'))
+
+/-- **Naturality of the product of equivariant chains in morphisms of circle MF-sets**: the
+product followed by the map of equivariant chains induced by `prodMap f f'` is the product of the
+images under the maps of equivariant chains induced by `f` and by `f'`. -/
+theorem intChainsPushforward_comp_intChainsCross (w : PLCell.circle.orientation ⊤) (f : Y ⟶ Z)
+    (f' : Y' ⟶ Z') (p q n : ℕ) (h : p + q = n) :
+    intChainsPushforward (X := X × X') (prodMap f f') (n + 1) ∘ₗ
+        intChainsCross Y Y' X X' w p q n h =
+      intChainsCross Z Z' X X' w p q n h ∘ₗ
+        TensorProduct.map (intChainsPushforward f p) (intChainsPushforward f' q) := by
+  refine intChains_tensor_hom_ext fun g z g' z' => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
+    intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
+  exact (intChainsPushforward_intChainsLof _ _ _).trans <|
+    intChainsLof_congr
+      (congrArg (Generator.cast _) (EquivariantFamily.pushforward_prod f f' g g'))
+      (heq_of_eq (orientationEquiv_prodBaseMap_iso_orientationProd_tmul f f' g.idx g'.idx z z' w))
+
+variable {X₁ : Type w} {X₁' : Type w'} [TopologicalSpace X₁] [MulAction Circle X₁]
+  [TopologicalSpace X₁'] [MulAction Circle X₁']
+
+/-- The composite of the product of equivariant maps `σ` and `σ'` with `f × f'` is the product of
+their composites with `f` and with `f'`. -/
+@[simp]
+theorem EquivariantCellMap.postcomp_prod {i : Y.base.ι} {i' : Y'.base.ι} (f : C(X, X₁))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
+    (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) (σ : Y.EquivariantCellMap X i)
+    (σ' : Y'.EquivariantCellMap X' i') :
+    (σ.prod σ').postcomp (f.prodMap f') (fun c x => Prod.ext (hf c x.1) (hf' c x.2)) =
+      (σ.postcomp f hf).prod (X := X₁) (X' := X₁') (σ'.postcomp f' hf') :=
+  EquivariantCellMap.ext fun x => by
+    rw [postcomp_map_apply, prod_map_apply, prod_map_apply, postcomp_map_apply,
+      postcomp_map_apply, ContinuousMap.prodMap_apply, Prod.map_apply]
+
+/-- The image of the product of generators `g` and `g'` under the morphism of families induced by
+`f × f'` is the product of their images under the morphisms induced by `f` and by `f'`. -/
+@[simp]
+theorem EquivariantFamily.map_equivariantFamilyMap_prod {m n : ℕ} (f : C(X, X₁))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
+    (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x)
+    (g : (Y.equivariantFamily X).Generator m) (g' : (Y'.equivariantFamily X').Generator n) :
+    (prod g g').map ((Y.prod Y').equivariantFamilyMap (f.prodMap f')
+        (fun c x => Prod.ext (hf c x.1) (hf' c x.2))) =
+      prod (g.map (Y.equivariantFamilyMap f hf)) (g'.map (Y'.equivariantFamilyMap f' hf')) :=
+  Generator.ext rfl (by
+    rw [cast_eq, Generator.map_val, equivariantFamilyMap_app, prod_val, prod_val,
+      Generator.map_val, Generator.map_val, equivariantFamilyMap_app, equivariantFamilyMap_app]
+    exact EquivariantCellMap.postcomp_prod f hf f' hf' _ _)
+
+/-- **Naturality of the product of equivariant chains in equivariant maps**: for continuous
+equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product followed by the map of equivariant
+chains induced by `f × f'` is the product of the images under the maps of equivariant chains
+induced by `f` and by `f'`. -/
+theorem intChainsMap_prodMap_comp_intChainsCross (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
+    (h : p + q = n) (f : C(X, X₁)) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
+    (f' : C(X', X₁')) (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) :
+    intChainsMap ((Y.prod Y').equivariantFamilyMap (f.prodMap f')
+          (fun c x => Prod.ext (hf c x.1) (hf' c x.2))) (n + 1) ∘ₗ
+        intChainsCross Y Y' X X' w p q n h =
+      intChainsCross Y Y' X₁ X₁' w p q n h ∘ₗ
+        TensorProduct.map (intChainsMap (Y.equivariantFamilyMap f hf) p)
+          (intChainsMap (Y'.equivariantFamilyMap f' hf') q) := by
+  refine intChains_tensor_hom_ext fun g z g' z' => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsCross_tmul, TensorProduct.map_tmul,
+    intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsCross_tmul]
+  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
+  -- up to unfolding; the generators of the two sides agree by
+  -- `EquivariantFamily.map_equivariantFamilyMap_prod`. Elaborating the two arguments of
+  -- `intChainsLof_congr` separately keeps the unification of the generators cheap.
+  refine (intChainsMap_intChainsLof _ _ _).trans (intChainsLof_congr ?_ ?_)
+  · exact congrArg (Generator.cast _)
+      (EquivariantFamily.map_equivariantFamilyMap_prod f hf f' hf' g g')
+  · -- The indices of `g.map _` and `g'.map _` are those of `g` and `g'` (`Generator.map_idx`), by
+    -- definition, so the two orientations are the same term.
+    rfl
+
+end Naturality
+
+/-! As for `SymplecticGeometry.CircleMFSet.intChainComplexCross`, the spaces of the circle
+MF-sets and the spaces `X`, `X'`, `X₁` and `X₁'` are in `Type` here. -/
+
+section NaturalityComplex
+
+variable {Y Y' Z Z' : CircleMFSet.{0}} {X X' X₁ X₁' : Type} [TopologicalSpace X]
+  [MulAction Circle X] [TopologicalSpace X'] [MulAction Circle X'] [TopologicalSpace X₁]
+  [MulAction Circle X₁] [TopologicalSpace X₁'] [MulAction Circle X₁']
+
+/-- **Naturality of the product of complexes of equivariant chains over `ℤ` in morphisms of
+circle MF-sets**: the product followed by the truncation of the map of complexes induced by
+`prodMap f f'` is the tensor product of the maps of complexes induced by `f` and by `f'` followed
+by the product. -/
+@[reassoc]
+theorem intChainComplexCross_comp_truncate_map_intChainComplexPushforward
+    (w : PLCell.circle.orientation ⊤) (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
+    intChainComplexCross Y Y' X X' w ≫
+        ChainComplex.truncate.map (intChainComplexPushforward (X × X') (prodMap f f')) =
+      (intChainComplexPushforward X f ⊗ₘ intChainComplexPushforward X' f') ≫
+        intChainComplexCross Z Z' X X' w := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
+    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
+    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
+    intChainComplexPushforward_f]
+  exact ModuleCat.hom_ext (intChainsPushforward_comp_intChainsCross w f f' p q n h)
+
+/-- **Naturality of the product of complexes of equivariant chains over `ℤ` in equivariant
+maps**: for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product followed by
+the truncation of the map of complexes induced by `f × f'` is the tensor product of the maps of
+complexes induced by `f` and by `f'` followed by the product. -/
+@[reassoc]
+theorem intChainComplexCross_comp_truncate_map_intChainComplexMap
+    (w : PLCell.circle.orientation ⊤) (f : C(X, X₁))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
+    (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) :
+    intChainComplexCross Y Y' X X' w ≫
+        ChainComplex.truncate.map (intChainComplexMap ((Y.prod Y').equivariantFamilyMap
+          (f.prodMap f') (fun c x => Prod.ext (hf c x.1) (hf' c x.2)))) =
+      (intChainComplexMap (Y.equivariantFamilyMap f hf) ⊗ₘ
+          intChainComplexMap (Y'.equivariantFamilyMap f' hf')) ≫
+        intChainComplexCross Y Y' X₁ X₁' w := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
+    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
+    ιTensorObj_intChainComplexCross_f, intChainComplexMap_f, intChainComplexMap_f,
+    intChainComplexMap_f]
+  exact ModuleCat.hom_ext (intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf')
+
+end NaturalityComplex
+
+section NaturalityRing
+
+universe t
+
+variable {Y Z : CircleMFSet.{v}} {Y' Z' : CircleMFSet.{v'}} {X X₁ : Type w} {X' X₁' : Type w'}
+  [TopologicalSpace X] [MulAction Circle X] [TopologicalSpace X'] [MulAction Circle X']
+  [TopologicalSpace X₁] [MulAction Circle X₁] [TopologicalSpace X₁'] [MulAction Circle X₁']
+  {R : Type t} [CommRing R]
+
+/-- **Naturality of the product of equivariant chains over `R` in morphisms of circle MF-sets**:
+the base change of `SymplecticGeometry.CircleMFSet.intChainsPushforward_comp_intChainsCross`. -/
+theorem chainsPushforward_f_comp_chainsCross (w : PLCell.circle.orientation ⊤) (f : Y ⟶ Z)
+    (f' : Y' ⟶ Z') (p q n : ℕ) (h : p + q = n) :
+    ((chainsPushforward (X × X') R (prodMap f f')).f (n + 1)).hom ∘ₗ
+        chainsCross Y Y' X X' R w p q n h =
+      chainsCross Z Z' X X' R w p q n h ∘ₗ
+        TensorProduct.map ((chainsPushforward X R f).f p).hom
+          ((chainsPushforward X' R f').f q).hom := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
+    chainsPushforward_f_apply, chainsPushforward_f_apply, chainsPushforward_f_apply,
+    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+    chainsCross_tmul_tmul]
+  exact congrArg _
+    (LinearMap.congr_fun (intChainsPushforward_comp_intChainsCross w f f' p q n h) (a ⊗ₜ b))
+
+/-- **Naturality of the product of equivariant chains over `R` in equivariant maps**: the base
+change of `SymplecticGeometry.CircleMFSet.intChainsMap_prodMap_comp_intChainsCross`. -/
+theorem chainsMap_prodMap_f_comp_chainsCross (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
+    (h : p + q = n) (f : C(X, X₁)) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
+    (f' : C(X', X₁')) (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) :
+    ((chainsMap R ((Y.prod Y').equivariantFamilyMap (f.prodMap f')
+          (fun c x => Prod.ext (hf c x.1) (hf' c x.2)))).f (n + 1)).hom ∘ₗ
+        chainsCross Y Y' X X' R w p q n h =
+      chainsCross Y Y' X₁ X₁' R w p q n h ∘ₗ
+        TensorProduct.map ((chainsMap R (Y.equivariantFamilyMap f hf)).f p).hom
+          ((chainsMap R (Y'.equivariantFamilyMap f' hf')).f q).hom := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
+    chainsMap_f_apply, chainsMap_f_apply, chainsMap_f_apply, LinearMap.baseChange_tmul,
+    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, chainsCross_tmul_tmul]
+  exact congrArg _
+    (LinearMap.congr_fun (intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf') (a ⊗ₜ b))
+
+end NaturalityRing
+
+/-! As for `SymplecticGeometry.CircleMFSet.chainsProd`, the spaces of the circle MF-sets and the
+spaces `X`, `X'`, `X₁` and `X₁'` are in `Type` here. -/
+
+section NaturalityRingComplex
+
+universe t
+
+variable {Y Y' Z Z' : CircleMFSet.{0}} {X X' X₁ X₁' : Type} [TopologicalSpace X]
+  [MulAction Circle X] [TopologicalSpace X'] [MulAction Circle X'] [TopologicalSpace X₁]
+  [MulAction Circle X₁] [TopologicalSpace X₁'] [MulAction Circle X₁'] {R : Type t} [CommRing R]
+
+/-- **Naturality of the product of complexes of equivariant chains over `R` in morphisms of
+circle MF-sets**: the product followed by the truncation of the map of complexes induced by
+`prodMap f f'` is the tensor product of the maps of complexes induced by `f` and by `f'` followed
+by the product. -/
+@[reassoc]
+theorem chainsProd_comp_truncate_map_chainsPushforward (w : PLCell.circle.orientation ⊤)
+    (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
+    chainsProd Y Y' X X' R w ≫
+        ChainComplex.truncate.map (chainsPushforward (X × X') R (prodMap f f')) =
+      (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R w := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
+    ιTensorObj_chainsProd_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  exact ModuleCat.hom_ext (chainsPushforward_f_comp_chainsCross w f f' p q n h)
+
+/-- **Naturality of the product of complexes of equivariant chains over `R` in equivariant
+maps**: for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product followed by
+the truncation of the map of complexes induced by `f × f'` is the tensor product of the maps of
+complexes induced by `f` and by `f'` followed by the product. -/
+@[reassoc]
+theorem chainsProd_comp_truncate_map_chainsMap (w : PLCell.circle.orientation ⊤) (f : C(X, X₁))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
+    (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) :
+    chainsProd Y Y' X X' R w ≫
+        ChainComplex.truncate.map (chainsMap R ((Y.prod Y').equivariantFamilyMap (f.prodMap f')
+          (fun c x => Prod.ext (hf c x.1) (hf' c x.2)))) =
+      (chainsMap R (Y.equivariantFamilyMap f hf) ⊗ₘ chainsMap R (Y'.equivariantFamilyMap f' hf')) ≫
+        chainsProd Y Y' X₁ X₁' R w := by
+  ext n : 1
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
+    ιTensorObj_chainsProd_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  exact ModuleCat.hom_ext (chainsMap_prodMap_f_comp_chainsCross w h f hf f' hf')
+
+end NaturalityRingComplex
 
 end CircleMFSet
 

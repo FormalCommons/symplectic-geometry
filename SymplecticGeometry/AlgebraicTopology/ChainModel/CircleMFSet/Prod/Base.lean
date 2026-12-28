@@ -63,7 +63,9 @@ product of MF-sets: `SymplecticGeometry.CircleMFSet.forgetProdIso Y Y'` is an is
 isomorphism `(n, n', u, w) ↦ ((n, u + w), (n', w))` (`SymplecticGeometry.CircleCell.prodTotalIso`)
 on each cell. Its compatibility with the face identifications holds because both ways send a point
 `(n, n', u, w)` of a face to `((φ n, a n + u + w), (φ' n', a' n' + w))`, and it is natural in both
-factors. At the strata `(((s, s'), ⊤), ⊤)` the same compatibility holds pointwise, for the face
+factors, since on each cell the isomorphisms of total cells of `prodMap f f'` and of `f`, `f'` agree
+through `prodTotalIso` (`SymplecticGeometry.CircleMFSet.prodMap_toMFSet_iso_comp_prodTotalIso`).
+At the strata `(((s, s'), ⊤), ⊤)` the same compatibility holds pointwise, for the face
 identifications and for their inverses
 (`SymplecticGeometry.CircleMFSet.prodTotalIso_toMFSet_faceIso_apply`,
 `SymplecticGeometry.CircleMFSet.prodTotalIso_inv_toMFSet_faceIso_apply`).
@@ -109,6 +111,9 @@ trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle 
 * `SymplecticGeometry.CircleMFSet.prodTotalIso_toMFSet_faceIso_apply`,
   `SymplecticGeometry.CircleMFSet.prodTotalIso_inv_toMFSet_faceIso_apply`: the face
   identifications of the total cells of the product, through `CircleCell.prodTotalIso`.
+* `SymplecticGeometry.CircleMFSet.prodMap_toMFSet_iso_comp_prodTotalIso`,
+  `SymplecticGeometry.CircleMFSet.prodTotalIso_inv_totalIso_cellHom_prodMap_apply`: the isomorphisms
+  of total cells of `prodMap f f'` and of `f`, `f'` agree through `CircleCell.prodTotalIso`.
 * `SymplecticGeometry.CircleMFSet.forget_map_prodMap_comp_forgetProdIso_hom`: the comparison with
   the forgetful functor is natural in both factors.
 * `SymplecticGeometry.CircleMFSet.prodBaseMap_prodMap_comp_prodBaseAssoc_hom`: naturality of the
@@ -802,10 +807,11 @@ theorem prodTotalIso_inv_toMFSet_faceIso_apply (i : Y.base.ι) (i' : Y'.base.ι)
   exact Prod.ext (ha.symm.trans (congrArg Subtype.val (IsIso.hom_inv_id_apply _ a)).symm)
     (hb.symm.trans (congrArg Subtype.val (IsIso.hom_inv_id_apply _ b)).symm)
 
-/-- The step of `forget_map_prodMap_comp_forgetProdIso_hom` at an index `p`: both ways send
-`(n, n', u, w)` to `((f n, h n + u + w), (f' n', h' n' + w))`, where `h` and `h'` are the shifts of
-`f` and `f'`. -/
-private theorem prodMap_toMFSet_iso_comp_prodTotalIso (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+/-- The isomorphism of total cells of `prodMap f f'` at an index `p`, followed by the isomorphism
+`CircleCell.prodTotalIso` of the target, is `prodTotalIso` followed by the product of the
+isomorphisms of total cells of `f` at `p.1` and of `f'` at `p.2`: both ways send `(n, n', u, w)` to
+`((f n, h n + u + w), (f' n', h' n' + w))`, where `h` and `h'` are the shifts of `f` and `f'`. -/
+theorem prodMap_toMFSet_iso_comp_prodTotalIso (f : Y ⟶ Z) (f' : Y' ⟶ Z')
     (p : Y.base.ι × Y'.base.ι) :
     (Hom.toMFSet (prodMap f f')).iso p ≫
         (Z.circleCell ((Hom.base f).map p.1)).prodTotalIso
@@ -831,6 +837,34 @@ private theorem prodMap_toMFSet_iso_comp_prodTotalIso (f : Y ⟶ Z) (f' : Y' ⟶
         (congrArg Prod.snd hy)).trans (key _ _ _ _)
     · exact (congrArg (fun q => q.1.1.2) hy).trans (congrArg (fun q => q.1.2) hb)
     · exact congrArg Prod.snd hy
+
+/-- The point of the total cell of `(i, i')` that the isomorphism of total cells of `prodMap f f'`
+sends to `x` has, under `CircleCell.prodTotalIso`, the coordinates that the isomorphisms of total
+cells of `f` at `i` and of `f'` at `i'` send to those of `x`: the pointwise form of
+`SymplecticGeometry.CircleMFSet.prodMap_toMFSet_iso_comp_prodTotalIso` for the inverses. -/
+theorem prodTotalIso_inv_totalIso_cellHom_prodMap_apply (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (i : Y.base.ι) (i' : Y'.base.ι)
+    (x : ((Z.prod Z').circleCell ((Hom.base f).map i, (Hom.base f').map i')).total) :
+    (Y.circleCell i).prodTotalIso (Y'.circleCell i')
+        (inv (CircleCell.Hom.totalIso (Hom.cellHom (prodMap f f') (i, i'))) x) =
+      (inv (CircleCell.Hom.totalIso (Hom.cellHom f i))
+          ((Z.circleCell ((Hom.base f).map i)).prodTotalIso
+            (Z'.circleCell ((Hom.base f').map i')) x).1,
+        inv (CircleCell.Hom.totalIso (Hom.cellHom f' i'))
+          ((Z.circleCell ((Hom.base f).map i)).prodTotalIso
+            (Z'.circleCell ((Hom.base f').map i')) x).2) := by
+  obtain ⟨y, rfl⟩ := (ConcreteCategory.bijective_of_isIso
+    (CircleCell.Hom.totalIso (Hom.cellHom (prodMap f f') (i, i')))).2 x
+  have hy := (CategoryTheory.comp_apply (C := PLCell.{0}) _ _ y).symm.trans
+    ((ConcreteCategory.congr_hom (prodMap_toMFSet_iso_comp_prodTotalIso f f' (i, i')) y).trans
+      ((CategoryTheory.comp_apply (C := PLCell.{0}) _ _ y).trans
+        (PLCell.Iso.hom_prod_apply _ _ _)))
+  rw [IsIso.hom_inv_id_apply]
+  exact Prod.ext
+    ((congrArg (fun q => inv (CircleCell.Hom.totalIso (Hom.cellHom f i)) q.1) hy).trans
+      (IsIso.hom_inv_id_apply _ _)).symm
+    ((congrArg (fun q => inv (CircleCell.Hom.totalIso (Hom.cellHom f' i')) q.2) hy).trans
+      (IsIso.hom_inv_id_apply _ _)).symm
 
 /-- **Naturality of the comparison** of the forgetful functor with the product of two circle
 MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the comparison carries the forgetful image of
