@@ -674,6 +674,97 @@ theorem unstableSetInterStableSetLevelOrientation_neg_right
   rw [unstableSetInterStableSetLevelOrientation_def, unstableSetInterStableSetLevelOrientation_def,
     stableCoorientation_neg, Orientation.prod_neg_right, Orientation.shortExactLeft_neg_right]
 
+/-- **The orientation of `W^u(p) ∩ W^s(q)` splits off the flow direction.** At a point `z` of
+the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, with `ind p = k + 1 + ind q`, the orientation of
+the tangent space of `W^u(p) ∩ W^s(q)` is the one induced, subspace first, through the short exact
+sequence `0 → T_z(W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}) → T_z(W^u(p) ∩ W^s(q)) → ℝ → 0` of the inclusion
+and `v ↦ -df_z v`, by the orientation of the level slice and the standard orientation of `ℝ`. -/
+theorem shortExact_unstableSetInterStableSetLevelOrientation_eq
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    Orientation.shortExact (Submodule.inclusion_injective _)
+        (h.exact_inclusion_fst_trajectoryComparison_comp_inclusion hf hp hq
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+        (surjective_fst_trajectoryComparison_comp_inclusion hf
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
+        (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
+        (Module.Basis.singleton (Fin 1) ℝ).orientation
+        (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+        (Module.finrank_self ℝ) =
+      h.unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 := by
+  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
+  have hp0 := mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints
+  have hq0 := mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints
+  -- The tower collapses to the sequence of the comparison map, written as the pairing of its two
+  -- components and with the composite of the two inclusions.
+  have key : ∀ {f₁ g₁} (e₁ : f₁ = Submodule.inclusion
+        (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf (c := c)))
+      (e₂ : g₁ = trajectoryComparison g hf p q z) (hf₁ : Function.Injective f₁)
+      (hfg₁ : Function.Exact f₁ g₁) (hg₁ : Function.Surjective g₁) ha hc,
+      Orientation.shortExact hf₁ hfg₁ hg₁
+          (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
+          ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+            (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+            (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+          ha hc =
+        Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
+          (unstableSetOrientation g hf hp op hz.1.1) := by
+    intro f₁ g₁ e₁ e₂ _ _ _ _ _
+    subst e₁ e₂
+    exact h.shortExact_unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz
+  rw [eq_comm, unstableSetInterStableSetOrientation_eq_iff,
+    Orientation.shortExact_shortExact (Submodule.inclusion_injective _)
+      (h.exact_inclusion_fst_trajectoryComparison_comp_inclusion hf hp hq hpq hz)
+      (surjective_fst_trajectoryComparison_comp_inclusion hf hpq hz.1)
+      (Submodule.inclusion_injective _)
+      (h.exact_inclusion_mkQ_comp_subtype_unstableSet_inter_stableSet hf hp hq hz.1)
+      (h.surjective_mkQ_comp_subtype_unstableSet hf hp0 hq0 hz.1) rfl,
+    key (LinearMap.ext fun v ↦ Subtype.ext (by simp)) (trajectoryComparison_eq_prod hf p q z).symm,
+    Orientation.reindex_finCongr_reindex_finCongr]
+
+/-- **The positive bases of `W^u(p) ∩ W^s(q)` from those of a level slice.** At a point `z` of the
+level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, with `ind p = k + 1 + ind q`, let `b` be a basis of the
+tangent space of the level slice and `B` a basis of the tangent space of `W^u(p) ∩ W^s(q)` made
+of `b` followed by a vector `v` with `df_z v < 0`, such as `-∇f z`. Then `B` is positive for the
+orientation of `W^u(p) ∩ W^s(q)` exactly when `b` is positive for the orientation of the level
+slice. -/
+theorem unstableSetInterStableSetOrientation_eq_orientation_iff_level
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c})
+    (b : Module.Basis (Fin k) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c}) z)))
+    (B : Module.Basis (Fin (k + 1)) ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)))
+    (hB₁ : ∀ i, B (Fin.castSucc i) = Submodule.inclusion
+      (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (b i))
+    (hB₂ : mvfderiv 𝓘(ℝ, E) f z (B (Fin.last k)).1 < 0) :
+    h.unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 = B.orientation ↔
+      h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = b.orientation := by
+  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
+  -- The basis `(-df_z v)` of `ℝ` is positive.
+  have hpos : (0 : ℝ) < -mvfderiv 𝓘(ℝ, E) f z (B (Fin.last k)).1 := neg_pos.2 hB₂
+  set e := FiniteDimensional.basisSingleton (Fin 1) (Module.finrank_self ℝ) _ hpos.ne'
+  have he : e.orientation = (Module.Basis.singleton (Fin 1) ℝ).orientation := by
+    rw [← one_smul ℝˣ (Module.Basis.singleton (Fin 1) ℝ).orientation,
+      Module.Basis.orientation_eq_units_smul_singleton_iff]
+    simpa [e] using hpos
+  have hB₂' : ∀ j, ((LinearMap.fst ℝ ℝ _ ∘ₗ trajectoryComparison g hf p q z) ∘ₗ
+      Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf))
+      (B (Fin.natAdd k j)) = e j := by
+    intro j
+    rw [Subsingleton.elim j 0, LinearMap.comp_apply, LinearMap.comp_apply,
+      trajectoryComparison_apply, LinearMap.fst_apply, Submodule.coe_inclusion]
+    have hl : Fin.natAdd k (0 : Fin 1) = Fin.last k := Fin.ext (by simp)
+    simp [e, hl]
+  rw [← h.shortExact_unstableSetInterStableSetLevelOrientation_eq hf hp hq op oq hk₁ hz,
+    ← Orientation.shortExact_basis_orientation (Submodule.inclusion_injective _)
+      (h.exact_inclusion_fst_trajectoryComparison_comp_inclusion hf hp hq hpq hz)
+      (surjective_fst_trajectoryComparison_comp_inclusion hf hpq hz.1)
+      (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+      (Module.finrank_self ℝ) b e B hB₁ hB₂', he,
+    Orientation.shortExact_inj_left]
+
 end IsMorseSmaleGradient
 
 end SymplecticGeometry
