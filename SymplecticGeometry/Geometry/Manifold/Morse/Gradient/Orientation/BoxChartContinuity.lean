@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Unstable
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
-import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
