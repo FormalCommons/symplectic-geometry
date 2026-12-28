@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -641,9 +642,8 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios
     pointToward_moveSpecialPoints hx (hp k)
   have hD {k l : Fin 4} (h : C.pointToward w (q k) ≠ C.pointToward w (q l)) :
       (C.moveSpecialPoints _ hx).pointToward w (q k) ≠
-        (C.moveSpecialPoints _ hx).pointToward w (q l) := by
-    rw [hpt, hpt]
-    exact C.ofHomogeneous_ne_of_pointToward_ne y hy (hp k) (hp l) h
+        (C.moveSpecialPoints _ hx).pointToward w (q l) :=
+    (pointToward_moveSpecialPoints_eq_iff hx).not.2 h
   rw [C.projDiv_crossRatioNum_branchMatrix_zero y hy hZ q hp,
     crossRatios_eq_crossRatio (hD h01) (hD h02) (hD h12), hpt, hpt, hpt, hpt]
 

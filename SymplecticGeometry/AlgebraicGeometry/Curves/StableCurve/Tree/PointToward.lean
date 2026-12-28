@@ -595,6 +595,16 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     rw [flagPoint_eq_mk_of_serreGraph_src_eq hv, ← h, ← hi]
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
+/-- **Marks beyond a branch share their projection.** Let the branch `e` out of `v` lie on the path
+in the tree from `v` to the component of the mark of `i`. Then the mark of `j` projects onto `v`
+where the mark of `i` does exactly when `e` lies on the path from `v` to its component too. -/
+theorem pointToward_eq_pointToward_iff_crosses {v : C.V} {i j : L} {e : (serreGraph C.data).E}
+    (hv : (serreGraph C.data).src e = v)
+    (hi : (serreGraph C.data).Crosses v (C.marking.point i).1 e) :
+    C.pointToward v j = C.pointToward v i ↔
+      (serreGraph C.data).Crosses v (C.marking.point j).1 e := by
+  rw [(pointToward_eq_flagPoint_iff hv).2 hi, pointToward_eq_flagPoint_iff hv]
+
 /-- **The mark of `i` lies beyond a node, seen from its first end.** The projection of the mark of
 `i` onto the first end of the node `f` is the point of `f` there exactly when the branch
 `(f, false)`, from the first end to the second, lies on the path in the tree from the first end to

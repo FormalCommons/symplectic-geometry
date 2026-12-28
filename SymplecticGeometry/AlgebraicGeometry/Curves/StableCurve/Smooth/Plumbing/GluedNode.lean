@@ -264,35 +264,17 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
   have hcont := ((C'.eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
     (j₀ := none) y' (fun p q h hd ↦ Or.inl (hy' p q h hd)) hZ').self_of_nhds)
   -- The two branches out of the new sphere, over the nodes `some f` and `none`.
-  have hs₁ : (serreGraph C'.data).src (Option.some f, true) = none := by
-    rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_some_self]
-  have hs₂ : (serreGraph C'.data).src (none, false) = none := by
-    rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_none]
+  have hs₁ := serreGraph_src_bubbleNodeData_some_self_true C f
+  have hs₂ := serreGraph_src_bubbleNodeData_none_false C f
   obtain ⟨b₁, a₁, a₁', hba₁, hba₁', haa₁, ha₁, ha₁', hb₁, hev₁⟩ :=
     C.exists_eventually_branchCrossRatios_bubbleNode_ne_infty hC hdet y hy hZ f hs₁
   obtain ⟨b₂, a₂, a₂', hba₂, hba₂', haa₂, ha₂, ha₂', hb₂, hev₂⟩ :=
     C.exists_eventually_branchCrossRatios_bubbleNode_ne_infty hC hdet y hy hZ f hs₂
-  -- On the new sphere the old marks project to `0` or `∞`, and the new mark to `1`.
-  have hP (j : L) : C'.pointToward none (Option.some j) = ((0 : ℂ) : OnePoint ℂ) ∨
-      C'.pointToward none (Option.some j) = ∞ := by
-    rw [pointToward_bubbleNode_none_some]
-    split_ifs <;> simp
-  have hn (j : L) : C'.pointToward none none ≠ C'.pointToward none (Option.some j) := by
-    rw [pointToward_bubbleNode_none_none]
-    rcases hP j with h | h <;> rw [h]
-    · exact fun h ↦ one_ne_zero (OnePoint.coe_injective h)
-    · exact OnePoint.coe_ne_infty 1
-  -- Marks beyond a branch out of the new sphere project to its flag point, the others do not.
-  have hfl {e : (serreGraph C'.data).E} (hs : (serreGraph C'.data).src e = none) {a a' b : L}
-      (ha : (serreGraph C'.data).Crosses none (C'.marking.point (Option.some a)).1 e)
-      (ha' : (serreGraph C'.data).Crosses none (C'.marking.point (Option.some a')).1 e)
-      (hb : ¬(serreGraph C'.data).Crosses none (C'.marking.point (Option.some b)).1 e) :
-      C'.pointToward none (Option.some a') = C'.pointToward none (Option.some a) ∧
-        C'.pointToward none (Option.some b) ≠ C'.pointToward none (Option.some a) := by
-    rw [(pointToward_eq_flagPoint_iff hs).2 ha, (pointToward_eq_flagPoint_iff hs).2 ha']
-    exact ⟨rfl, fun h ↦ hb ((pointToward_eq_flagPoint_iff hs).1 h)⟩
-  obtain ⟨h₁a, h₁b⟩ := hfl hs₁ ha₁ ha₁' hb₁
-  obtain ⟨h₂a, h₂b⟩ := hfl hs₂ ha₂ ha₂' hb₂
+  -- Marks beyond a branch out of the new sphere share its flag point, the others do not.
+  have h₁a := (pointToward_eq_pointToward_iff_crosses hs₁ ha₁).2 ha₁'
+  have h₁b := (pointToward_eq_pointToward_iff_crosses hs₁ ha₁).not.2 hb₁
+  have h₂a := (pointToward_eq_pointToward_iff_crosses hs₂ ha₂).2 ha₂'
+  have h₂b := (pointToward_eq_pointToward_iff_crosses hs₂ ha₂).not.2 hb₂
   -- Each set of labels fails to witness the node locus near the base parameters.
   have key (A : Set L) : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C'.data).E → ℂ) × (C'.Flag → ℂ)),
         fun j ↦ y' (.inr j)),
@@ -326,16 +308,18 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
       refine mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad hD
         (P₁ := D.pointToward none (Option.some a₁)) (P₂ := D.pointToward none (Option.some b₁))
         ?_ ?_ ?_ ⟨a, ha⟩ ⟨b, hb⟩ h j k
-      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2 (hn a₁)
-      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2 (hn b₁)
-      · intro j
+      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2
+          (pointToward_bubbleNode_none_none_ne_none_some f a₁)
+      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2
+          (pointToward_bubbleNode_none_none_ne_none_some f b₁)
+      · -- On the new sphere the old marks project to `0` or `∞`, and `a₁`, `b₁` to both.
+        intro j
         refine Or.imp (pointToward_moveSpecialPoints_eq_iff hx).2
           (pointToward_moveSpecialPoints_eq_iff hx).2 ?_
-        rcases hP j with h | h <;> rcases hP a₁ with h' | h' <;> rcases hP b₁ with h'' | h'' <;>
-          first
-          | exact Or.inl (h.trans h'.symm)
-          | exact Or.inr (h.trans h''.symm)
-          | exact absurd (h''.trans h'.symm) h₁b
+        have := pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f j
+        have := pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f a₁
+        have := pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f b₁
+        grind
     rw [← hbase] at hne
     filter_upwards [((continuous_apply (optionQuad b' a' a'' hba hba' haa')).continuousAt.comp
       hcont).eventually_ne hne] with p hp _ hA
