@@ -33,12 +33,36 @@ the sign on the second sum is `(-1) ^ p`, as for MF-sets.
 The proof follows that of `SymplecticGeometry.MFSet.intDifferential_intChainsLof_cast_prod` for
 products of generators of the chains of MF-sets.
 
+The product of equivariant chains `SymplecticGeometry.CircleMFSet.intChainsCross w p q n h`, for
+`p + q = n`, is the linear map from the tensor product of the equivariant chains of degrees `p` and
+`q` to those of degree `n + 1` of `Y.prod Y'` on `X × X'` that sends `[g, z] ⊗ [g', z']` to the
+product of generators at `(z ⊗ z') ⊗ w`. Like `SymplecticGeometry.CircleMFSet.intTransfer`, it
+takes the orientation `w` of the model circle as an argument. Its Leibniz rule, degree by degree
+(`SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross` and its cases where a degree
+is zero), follows from the Leibniz rule on generators. The sign `(-1) ^ p` of that rule is the
+sign of the differential of a tensor product of complexes on the summand of degrees `(p, q)`, so
+the map on generators needs no sign. The definition and these proofs follow
+`SymplecticGeometry.MFSet.intChainsCross` and
+`SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross` for MF-sets.
+
+## Main definitions
+
+* `SymplecticGeometry.CircleMFSet.intChainsCross`: the product of equivariant chains of degrees
+  `p` and `q`.
+
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.orientationEquiv_eqToHom_prod_orientationProd_tmul`: the
   transport of orientations along `eqToHom` of cells of `Y.prod Y'`, on product orientations.
 * `SymplecticGeometry.CircleMFSet.intDifferential_intChainsLof_cast_prod`: the Leibniz rule for
   the differential of a product of generators.
+* `SymplecticGeometry.CircleMFSet.intChains_tensor_hom_ext`: linear maps out of the tensor product
+  of two modules of equivariant chains are determined on generators.
+* `SymplecticGeometry.CircleMFSet.intChainsCross_tmul`: the product of chains on two generators.
+* `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross`,
+  `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross_zero_left`,
+  `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross_zero_right`: the Leibniz
+  rule for the product of equivariant chains.
 
 ## References
 
@@ -82,6 +106,8 @@ theorem orientationEquiv_eqToHom_prod_orientationProd_tmul {i i' : Y.base.ι}
               (PLCell.Iso.idxIso _).map_top z') ⊗ₜ w) := by
   subst hi hj
   simp only [eqToHom_refl, PLCell.Iso.orientationEquiv_id]
+  -- `simp` does not close this: the identity is on the orientation module of `⊤`, and the product
+  -- orientation lies in that of `(⊤, ⊤)`, which agree only by definition (`PLCell.prod_top`).
   exact LinearEquiv.refl_apply _
 -- The differential sums over the strata of codimension one of the cells.
 attribute [local instance] PLCell.fintypeCodimOne
@@ -322,6 +348,10 @@ theorem intChainsCross_tmul (w : PLCell.circle.orientation ⊤) {p q n : ℕ} (h
   classical
   rw [intChainsCross_def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, intChainsLof_def,
     intChainsLof_def, TensorProduct.directSum_lof_tmul_lof, DirectSum.toModule_lof]
+  -- What is left is `LinearMap.comp_apply`, `LinearMap.flip_apply` and `TensorProduct.mk_apply`,
+  -- which `rw` cannot use here: the orientation module of the stratum `(⊤, ⊤)` of a product cell
+  -- is that of `⊤` only by definition (`PLCell.prod_top`), so the composite is not type-correct
+  -- at reducible transparency.
   rfl
 
 /-- The product of the differential of `[g, z]` with `[g', z']`: the first sum of the Leibniz rule
