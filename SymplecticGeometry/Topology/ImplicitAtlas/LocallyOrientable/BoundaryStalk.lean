@@ -90,7 +90,8 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
   set e := 𝒜.regLocusAct I g
-  rw [regLocusStalkMap_def]
+  rw [regLocusStalkMap_def,
+    orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
   have hx : x ∈ 𝓘.boundary (𝒜.regLocus I) := by rw [boundary_regLocus]; exact hxb
   set y : 𝓘.boundary (𝒜.regLocus I) := ⟨x, hx⟩
   rw [Int.cast_smul_eq_zsmul,
