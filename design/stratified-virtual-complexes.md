@@ -117,18 +117,113 @@ part adds these.
   columns are built, since a shift of a complex in Mathlib changes the sign
   of its differential, and the issue that builds the complex fixes it.
   `ERRATA.md` records this convention.
-- **Condition 3 is stated on orientation K-sheaves.** The orientation sheaves
-  of a manifold with boundary and the virtual orientation sheaf are those of
-  *Virtual fundamental class*
-  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and
-  `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`),
-  read as K-sheaves on the closed strata of the regular loci. The boundary
-  map of condition 3, from the orientation sheaf of $(X_I^{\rm reg})^{\le t}$
-  restricted to $(X_I^{\rm reg})^{\le s}$ to that of
-  $(X_I^{\rm reg})^{\le s}$ when $\dim t=\dim s+1$, is defined here
-  (`orientationSheafBoundaryIso`), through Tau Ceti's collar suspension
-  `TauCeti.IsCollar.localHomologySuccIso` on the open stratum $X^s$, unless
-  that file of part 68 already has it.
+- **Condition 3 is stated on orientation sheaves.** Pardon states condition 3
+  with isomorphisms of sheaves, and the library's orientation sheaves of
+  manifolds with boundary
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`)
+  and the virtual orientation sheaf
+  (`Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`) are sheaves of
+  `k`-modules (`TopCat.Sheaf`), so `normalIso` is an isomorphism of sheaves
+  of `k`-modules, not of K-sheaves. `Orientation` takes the commutative ring
+  `k` of the virtual complexes as a parameter. Since `sheafCompose` needs a
+  functor that preserves limits, the line enters as `ihom`, as the chart
+  sheaves twist by $\mathfrak o(E_I)^\vee$ (`regZeroSetSliceNormalOrientationIso`):
+  `normalIso I s` is an isomorphism from
+  $\mathrm{Hom}(k\otimes\mathfrak o_s,\,j^*\mathfrak o_{X_I^{\rm reg}})$,
+  for the inclusion $j$ of $(X_I^{\rm reg})^{\le s}$, to
+  $\mathfrak o_{(X_I^{\rm reg})^{\le s}}$. Since $k\otimes\mathfrak o_s$ is
+  free of rank one, such isomorphisms correspond to Pardon's
+  $\mathfrak o_{(X_I^{\rm reg})^{\le s}}\otimes\mathfrak o_s\cong
+  j^*\mathfrak o_{X_I^{\rm reg}}$.
+- **The closed strata of the regular loci are charted by choice.** Write
+  $Y_I^s=(X_I^{\rm reg})^{\le s}$, the set `σ.regStratumIic I s` of points of
+  `𝒜.regLocus I` whose stratum is at most `s`, and $\partial Y_I^s$ for
+  `σ.regStratumIio I s`. By `isCellLikeOn_regLocus`, read in the subspace
+  $X_I^{\rm reg}$ (`TauCeti.IsManifoldBoundaryPair.preimage_subtypeVal`),
+  $(Y_I^s,\partial Y_I^s)$ is a `TauCeti.IsManifoldBoundaryPair` of
+  dimension $\dim s+m_I$, $m_I=\sum_{\alpha\in I}\dim E_\alpha$
+  (`isManifoldBoundaryPair_regStratumIic`). A manifold with boundary
+  `h : IsManifoldBoundaryPair Y B n`, in a space of universe `Type w`, gets
+  charts by choice: `TauCeti.IsManifoldBoundaryPair.chartedSpace h`, a
+  `ChartedSpace (HalfSpaceOrSelf.{w} n.toNat) Y` to be used as a local
+  instance, built from the charts of `h` as `regLocusChartedSpace` is built
+  from those of the atlas, so that dimension zero and an empty boundary
+  need no case of their own; an empty `Y` gets the empty atlas. Its
+  manifold interior is the set of points not in `B`
+  (`interior_chartedSpace`), and its manifold boundary the set of points in
+  `B` (`boundary_chartedSpace`). The orientation sheaf of `Y` is
+  `TauCeti.IsManifoldBoundaryPair.orientationSheaf k h`, the library's
+  `orientationSheaf` for these charts and `modelWithCornersHalfSpaceOrSelf`.
+  It does not depend on the choice: any charted structure on `Y` on a model
+  of dimension `n` whose manifold interior is the complement of `B` gives
+  the same sheaf (`TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq`, from
+  `orientationSheaf_eq_of_finrank_eq_of_interior_eq`). This compares it with
+  the sheaves of `regLocusChartedSpace` and of the slice charts below. No
+  orientation sheaf without charts is defined.
+- **The boundary map of condition 3.** For `h` as above and `n ≥ 1`, the
+  charts read `Y` on the half-space of `halfSpaceFunctionalOrZero`
+  (`modelWithCornersHalfSpaceOrSelf_succ`), whose manifold boundary is `B`,
+  so the library's `orientationSheafBoundaryIso` applies. The manifold
+  boundary of `Y` is homeomorphic to `B` (`boundary_chartedSpace`), and the
+  transport `orientationSheafPushforwardIsoOfIsHomeomorph` along this
+  homeomorphism, with `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq` for
+  `h.boundary` (the charts `h.boundary.chartedSpace` of `B`, of dimension
+  `n - 1`, against those of `ker f`), moves its target to
+  `h.boundary.orientationSheaf k`. This is
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso h`, from the
+  inverse image of `h.orientationSheaf k` along `Set.inclusion h.subset` to
+  the orientation sheaf of `B`; for `n ≤ 0`, `B` is empty and the
+  isomorphism is the one between sheaves on the empty space. For $s<t$
+  with $\dim t=\dim s+1$, $Y_I^s$ lies in $\partial Y_I^t$, a manifold of
+  the same dimension $\dim s+m_I$ with empty boundary, in which the interior
+  $Y_I^s\setminus\partial Y_I^s$ is open (Tau Ceti's
+  `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`, for the
+  stratification of $\partial Y_I^t$ by `Iio t`). A manifold `(Y, B)` of
+  dimension `n` inside a manifold `N` of dimension `n` without boundary,
+  with `Y ∖ B` open in `N`, has a restriction map
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from the
+  inverse image of the orientation sheaf of `N` to that of `Y`: the unit of
+  the adjunction for the inclusion `ι` of the manifold interior `Y ∖ B` into
+  `Y`, followed by `ι_*` of the comparison of the inverse image along the
+  open embedding `Y ∖ B → N` with the orientation sheaf of `Y ∖ B` (by
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph`), which lands in the
+  orientation sheaf of `Y` as `orientationSheaf_def` writes it.
+  At points of `Y ∖ B` it is an isomorphism on stalks. The boundary map of
+  Pardon's square on $Y_I^s$ is `σ.regStratumBoundaryMap I hst`: the
+  inverse image along $Y_I^s\to\partial Y_I^t$ of
+  `orientationSheafBoundaryIso` of $Y_I^t$, followed by
+  `orientationSheafRestrictMap`. `normalIso_coboundary` says that
+  `normalIso I s` is the composite of `ihom` of the coboundary
+  (identifying the sources over $k\otimes\mathfrak o_s$ and
+  $k\otimes\mathfrak o_t$), the inverse image of `normalIso I t` along
+  $Y_I^s\to Y_I^t$, and `regStratumBoundaryMap I hst`; so only the boundary
+  map, not its inverse, enters the statement.
+- **Compatibility with the footprint maps.** The footprint map $\psi_{IJ}$
+  is defined on the zero set of $s_{J\setminus I}$ in $X_J$; on the regular
+  part it is the local homeomorphism `regLocusSliceFootprint h` from the
+  slice $C_{IJ}$ = `regLocusSlice h` of $X_J^{\rm reg}$ to
+  $X_I^{\rm reg}$. By `stratum_footprintMap` it maps $C_{IJ}\cap Y_J^s$
+  into $Y_I^s$, and $C_{IJ}\cap Y_J^s$ is the preimage of $Y_I^s$, so it
+  restricts to a local homeomorphism `σ.regStratumSliceFootprint h s`. By
+  condition 2 (`exists_openPartialHomeomorph_stratum`, read through Tau
+  Ceti's `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`),
+  $s_{J\setminus I}$ is a normal coordinate of $C_{IJ}\cap Y_J^s$ in
+  $Y_J^s$ for the charts of `isManifoldBoundaryPair_regStratumIic`
+  (`σ.isNormalCoordinate_regStratumSlice`), whose normal slice charts are
+  the cell-like local product charts. As `regLocusSliceNormalOrientationIso`
+  does for $X_J^{\rm reg}$, the slice isomorphism
+  `IsNormalCoordinate.sliceOrientationSheafIso` and
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph` then give
+  `σ.regStratumSliceNormalOrientationIso h s`, from
+  $\mathrm{Hom}(k\otimes\mathfrak o(E_{J\setminus I}),-)$ of the inverse
+  image of $\mathfrak o_{Y_J^s}$ to the inverse image along $\psi_{IJ}$ of
+  $\mathfrak o_{Y_I^s}$. `normalIso_footprintMap` says that on
+  $C_{IJ}\cap Y_J^s$ the inverse image of `normalIso J s` corresponds to
+  the inverse image along $\psi_{IJ}$ of `normalIso I s` under these two
+  slice isomorphisms, the one of $X^{\rm reg}$ restricted to
+  $C_{IJ}\cap Y_J^s$ and the one of the closed strata, with the twists by
+  $k\otimes\mathfrak o_s$ and $k\otimes\mathfrak o(E_{J\setminus I})$ moved
+  past each other by the swap of `ihom`s.
 - **The stratified complex is a total complex.** For a finite poset `S`, the
   pieces $C^\bullet_{\rm vir}(K\cap X^{\le s}\,\mathrm{rel}\,\partial;B)\otimes
   \mathfrak o_s$ are the pushforwards along the closed embedding
@@ -237,19 +332,55 @@ part adds these.
 Under `Topology/ImplicitAtlas/`:
 
 - `CellLike/Orientation.lean`. `TauCeti.isStratification_iff_isOpen_preimage_Ici`;
-  `orientationSheafBoundaryIso`; the structure
+  the structure
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
+  over a commutative ring `k`,
   with fields `line : S → ModuleCat ℤ`, `free_line`, `finrank_line`,
   `coboundary` (for `s < t` with `dim t = dim s + 1`, an isomorphism
   `line s ≅ line t`), `normalIso` (for each `I` and `s`, the isomorphism of
-  K-sheaves of condition 3 on $(X_I^{\rm reg})^{\le s}$),
-  `normalIso_footprintMap` (its compatibility with $\psi_{IJ}$) and
-  `normalIso_coboundary` (the square with the boundary map); `@[ext]`;
+  sheaves of `k`-modules of condition 3 on `σ.regStratumIic I s`, in the
+  `ihom` form of *Decisions*),
+  `normalIso_footprintMap` (its compatibility with $\psi_{IJ}$, through
+  `regStratumSliceNormalOrientationIso`) and
+  `normalIso_coboundary` (the square with `regStratumBoundaryMap`); `@[ext]`;
   its restriction to a closed stratum, `Orientation.restrict s`, with lines
   `line t ⊗ (line s)^∨` for `σ.restrictCellLikeStratification s`; and the
   orientation data of Tau Ceti's interval atlas
   `TauCeti.ImplicitAtlasWithBoundary.unitIntervalCellLikeStratification`, as
   the example of the structure.
+- `Geometry/Manifold/Instances/ManifoldBoundaryPair.lean`, outside this
+  folder. `TauCeti.IsManifoldBoundaryPair.chartedSpace h`, the charts on `Y`
+  modelled on `HalfSpaceOrSelf n.toNat` that *Decisions* describes, with
+  `interior_chartedSpace` and `boundary_chartedSpace`. No atlas here.
+- `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`,
+  outside this folder. `TauCeti.IsManifoldBoundaryPair.orientationSheaf k h`
+  with `orientationSheaf_def`; `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq`
+  (any charts on a model of dimension `n` with interior the complement of
+  `B` give the same sheaf); `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso h`,
+  from the library's `orientationSheafBoundaryIso`; and
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` for `(Y, B)`
+  of dimension `n` inside a manifold of dimension `n` without boundary,
+  with `Y ∖ B` open in it, and its stalks at the points of `Y ∖ B`. No
+  atlas here.
+- `CellLike/ClosedStratum.lean`. In the namespace
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`: the closed
+  strata of the regular loci `σ.regStratumIic I s` and their boundaries
+  `σ.regStratumIio I s`, as sets of `𝒜.regLocus I`, with
+  `mem_regStratumIic_iff` and `mem_regStratumIio_iff`;
+  `isManifoldBoundaryPair_regStratumIic` (dimension
+  `dim s + ∑ α ∈ I, finrank ℝ (E α)`); for `s < t` with
+  `dim t = dim s + 1`, `regStratumIic_subset_regStratumIio`,
+  `isOpen_regStratumIic_diff_regStratumIio` (the interior of the closed
+  stratum of `s` is open in the boundary of that of `t`) and
+  `regStratumBoundaryMap I hst`, the boundary map of Pardon's square.
+- `CellLike/SliceOrientation.lean`. For `h : I ⊆ J`:
+  `σ.regStratumSlice h s`, the part of `regLocusSlice h` in
+  `σ.regStratumIic J s`, the preimage of `σ.regStratumIic I s` under
+  `regLocusSliceFootprint h`; the local homeomorphism
+  `σ.regStratumSliceFootprint h s` onto an open part of
+  `σ.regStratumIic I s`; `σ.isNormalCoordinate_regStratumSlice`; and
+  `σ.regStratumSliceNormalOrientationIso h s`, the closed-stratum analogue
+  of `regLocusSliceNormalOrientationIso`.
 - `CellLike/Boundary.lean`. `CellLikeStratification.boundaryStratification`:
   the cell-like stratification of `𝒜.boundaryAtlas` by the boundary faces
   `∂S`, with empty boundary faces, and `Orientation.boundary`, its
@@ -363,6 +494,16 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
   enlargement maps `virtualComplexEnlargeAt` and `virtualComplexEnlarge`
   (`VirtualComplex/Enlarge.lean`), for `VirtualComplex/ProdAssoc.lean`
   only.
+- Part 68 and *Virtual fundamental class*, for the closed strata: the
+  model `HalfSpaceOrSelf` and `regLocusChartedSpace`; `orientationSheafBoundaryIso`
+  (`AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`);
+  `orientationSheaf_eq_of_finrank_eq_of_interior_eq`;
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph`;
+  `IsNormalCoordinate.sliceOrientationSheafIso`; and `regLocusSlice`,
+  `regLocusSliceFootprint` and `regLocusSliceNormalOrientationIso`
+  (`Topology/ImplicitAtlas/NormalCoordinate.lean` and
+  `Topology/ImplicitAtlas/SliceNormalOrientation/Basic.lean`). All are on
+  `main`.
 - *Homotopy K-sheaves*: the product of flag totals
   (`IntervalDiagram/Product/Basic.lean`), for `VirtualComplex/Prod.lean` only.
 - The chain-level associativity of the shuffle map (#17530), for
@@ -378,7 +519,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    `chartOrientationSheafIso` in `Topology/ImplicitAtlas/OverlapOrientation.lean`
    and `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` (its issue 3, after those
    of the manifold orientation sheaves and of local orientability with
-   boundary).
+   boundary), and by 13 and 14.
 2. **The boundary of a stratified atlas.** `CellLike/Boundary.lean`, without
    `Orientation.boundary`, which joins it after 1. About 250 lines. No
    blockers.
@@ -405,8 +546,19 @@ Each is a few hundred lines; each is blocked by the issues it names.
     before comparing it with the other. Blocked by 9, by the issue of
     *Virtual fundamental class* that builds the enlargement maps, and by
     #17530.
+11. **Charts on a manifold with boundary.**
+    `Geometry/Manifold/Instances/ManifoldBoundaryPair.lean`. About 200
+    lines. No blockers.
+12. **Orientation sheaves of the manifolds with boundary of Tau Ceti's
+    `IsManifoldBoundaryPair`.**
+    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`.
+    About 350 lines. Blocked by 11.
+13. **The closed strata of the regular loci.** `CellLike/ClosedStratum.lean`.
+    About 250 lines. Blocked by 12.
+14. **The closed strata along the footprint maps.**
+    `CellLike/SliceOrientation.lean`. About 350 lines. Blocked by 13.
 
-Issues 2, 4 and 7 can start at once. *Flow category diagrams* waits for 1
+Issues 2, 4, 7 and 11 can start at once. *Flow category diagrams* waits for 1
 (its atlases), 3 (`Orientation.boundary`, for its coherent orientations), 9
 and 10 (its augmented complexes) and 8 (the extension of its resolution).
 
