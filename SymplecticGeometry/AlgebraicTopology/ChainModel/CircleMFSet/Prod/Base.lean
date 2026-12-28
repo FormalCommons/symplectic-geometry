@@ -87,6 +87,7 @@ theorem prodBaseShift_def (p : Y.base.ι × Y'.base.ι)
           (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2 x).2 :=
   (rfl)
 
+/-- The difference of the face shifts is piecewise linear. -/
 theorem isPLMap_prodBaseShift (p : Y.base.ι × Y'.base.ι)
     (s : ((Y.base.cell p.1).prod (Y'.base.cell p.2)).Idx) :
     (((Y.base.cell p.1).prod (Y'.base.cell p.2)).face s).triangulation.IsPLMap addCircle
@@ -127,7 +128,7 @@ theorem prodBaseShift_top (p : Y.base.ι × Y'.base.ι)
   have h₁ := (Y.prodMFSet Y'.base).faceShift_top p x
   have h₂ := (prodMFSetSnd Y Y').faceShift_top p x
   rw [prodMFSet_faceShift_apply] at h₁
-  rw [prodBaseShift, h₁, zero_sub, neg_eq_zero]
+  rw [prodBaseShift_def, h₁, zero_sub, neg_eq_zero]
   -- The face shift of `prodMFSetSnd Y Y'` is the second term of `prodBaseShift` by definition.
   exact h₂
 
@@ -146,7 +147,7 @@ theorem prodBaseShift_add_prodBaseShift_of_eq {p : Y.base.ι × Y'.base.ι}
       Y.prodBaseShift Y' p w z := by
   have h₁ := (Y.prodMFSet Y'.base).faceShift_add_faceShift_of_eq x hu hw y hy z hz
   have h₂ := (prodMFSetSnd Y Y').faceShift_add_faceShift_of_eq x hu hw y hy z hz
-  rw [prodBaseShift, prodBaseShift, prodBaseShift, sub_add_sub_comm]
+  rw [prodBaseShift_def, prodBaseShift_def, prodBaseShift_def, sub_add_sub_comm]
   -- `h₁` and `h₂` are the sums of the two terms of `prodBaseShift`, by the definitions of the
   -- face shifts of `Y.prodMFSet Y'.base` and of `prodMFSetSnd Y Y'`.
   exact congrArg₂ (· - ·) h₁ h₂
