@@ -642,9 +642,8 @@ private theorem forgetProd_faceIso_comp_iso (p : Y.base.ι × Y'.base.ι)
   simp only [CategoryTheory.comp_apply]
   -- The last `eqToHom` is along an equality of indices that holds by definition.
   rw [PLCell.eqToHom_apply, cast_eq, MFSet.prod_faceIso, CategoryTheory.comp_apply,
-    PLCell.Iso.hom_prod_apply, toMFSet_faceIso, toMFSet_faceIso, toMFSet_faceIso,
-    toMFSetFaceIso_apply, toMFSetFaceIso_apply, toMFSetFaceIso_apply,
-    CircleCell.prodTotalIso_apply]
+    PLCell.Iso.hom_prod_apply, toMFSet_faceIso_apply, toMFSet_faceIso_apply,
+    toMFSet_faceIso_apply, CircleCell.prodTotalIso_apply]
   -- `erw`: the MF-set of bases and the face shifts of `Y.prod Y'` are `prodBase Y Y'` and those
   -- of `prod_faceShift_apply` by definition.
   erw [prod_faceShift_apply, prodBase_faceIso_apply]
