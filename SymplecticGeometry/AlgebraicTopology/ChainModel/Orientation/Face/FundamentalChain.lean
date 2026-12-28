@@ -30,10 +30,15 @@ singular chains of the inclusion is computed by the chain map of the inclusion o
 (`OrderedTriangulation.Realizes.singularChains_map_affineSingularChainLinearMap`);
 on functions on finite sets of vertices that chain map moves each face `σ` to `σ.map
 (X.faceVertexEmb s)`, which is what `PLCell.faceOrientationEquiv` does
-(`SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv`).
+(`SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv`), so it carries the fundamental
+chain of `z` to that of `X.faceOrientationEquiv s t z`
+(`SymplecticGeometry.PLCell.map_fundamentalChain_face`).
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.map_fundamentalChain_face`: the chain map of the inclusion of the
+  vertices of the face `X.face s` carries the fundamental chain of `z` to that of
+  `X.faceOrientationEquiv s t z`.
 * `SymplecticGeometry.PLCell.singularChains_map_val_fundamentalSingularChain`: the inclusion of
   the face `X.face s` carries the fundamental singular chain of `z` to that of
   `X.faceOrientationEquiv s t z`.
@@ -60,6 +65,28 @@ namespace PLCell
 
 variable {X : PLCell.{u}}
 
+/-- **The inclusion of a face carries fundamental chains.** For a stratum `s` of a cell `X` and a
+simplicial map `f` from the triangulating complex of the face `X.face s` to that of `X` whose map
+of vertices is the inclusion `X.faceVertexEmb s`, the chain map of `f` sends the fundamental chain
+of `z` in the orientation module of a stratum `t` of the face to the fundamental chain of
+`X.faceOrientationEquiv s t z`. The two chains live in the same degree, since
+`(X.face s).dim t = X.dim t.val` holds by definition. -/
+theorem map_fundamentalChain_face (s : X.Idx)
+    (f : SimplicialMap (X.face s).triangulation.K.toPreAbstractSimplicialComplex
+      X.triangulation.K.toPreAbstractSimplicialComplex)
+    (hf : ⇑f = X.faceVertexEmb s) (t : (X.face s).Idx) (z : (X.face s).orientation t) :
+    map ℤ f ((X.face s).dim t) ((X.face s).fundamentalChain t z) =
+      X.fundamentalChain t.val (X.faceOrientationEquiv s t z) := by
+  refine toFinsetFinsupp_injective ((toFinsetFinsupp_map_of_strictMonoOn ℤ _
+    (fun _ _ ↦ hf ▸ strictMono_faceVertexEmb.strictMonoOn _) _).trans ?_)
+  -- The degree `(X.face s).dim t` is `X.dim t.val` by definition, so the lemma for `X`
+  -- applies only up to unfolding.
+  refine Eq.trans ?_ (toFinsetFinsupp_fundamentalChain _ _).symm
+  rw [toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_faceOrientationEquiv, hf]
+  congr 1
+  funext σ
+  exact (Finset.map_eq_image _ σ).symm
+
 /-- **The inclusion of a face carries fundamental singular chains.** For a stratum `s` of a cell
 `X` and a stratum `t` of the face `X.face s`, the map of singular chains of the inclusion of the
 face into `X` sends the fundamental singular chain of `z` to the fundamental singular chain of
@@ -83,17 +110,8 @@ theorem singularChains_map_val_fundamentalSingularChain (s : X.Idx) (t : (X.face
   -- `X.faceOrientationEquiv s t z`.
   have hchain : map ℤ hR.simplicialMap ((X.face s).dim t)
       ((X.face s).fundamentalChain t z) =
-      X.fundamentalChain t.val (X.faceOrientationEquiv s t z) := by
-    refine toFinsetFinsupp_injective ((toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _
-      (by rwa [OrderedTriangulation.Realizes.coe_simplicialMap])).trans ?_)
-    -- The degree `(X.face s).dim t` is `X.dim t.val` by definition, so the lemma for `X`
-    -- applies only up to unfolding.
-    refine Eq.trans ?_ (toFinsetFinsupp_fundamentalChain _ _).symm
-    rw [toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_faceOrientationEquiv,
-      OrderedTriangulation.Realizes.coe_simplicialMap]
-    congr 1
-    funext σ
-    exact (Finset.map_eq_image _ σ).symm
+      X.fundamentalChain t.val (X.faceOrientationEquiv s t z) :=
+    map_fundamentalChain_face s _ hR.coe_simplicialMap t z
   -- The two degrees agree by definition, so the change of degree is the identity.
   have hdeg : ∀ y, (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).XIsoOfEq
       (face_dim t).symm).hom.hom y = y := fun y ↦
