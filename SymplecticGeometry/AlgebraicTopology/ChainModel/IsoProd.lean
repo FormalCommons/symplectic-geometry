@@ -58,13 +58,15 @@ needs [Pardon2016, §8.7.1].
   isomorphisms of cells.
 * `SymplecticGeometry.PLCell.prodComm_face_comp_faceProdIso`,
   `SymplecticGeometry.PLCell.prodAssoc_face_comp_faceProdIso`,
-  `SymplecticGeometry.PLCell.inv_prodAssoc_face_comp_faceProdIso`: faces of the symmetry, of the
-  associator and of its inverse, read through `faceProdIso`, are the symmetry, the associator and
-  its inverse on the faces.
+  `SymplecticGeometry.PLCell.inv_prodAssoc_face_comp_faceProdIso`,
+  `SymplecticGeometry.PLCell.prodRightComm_face_comp_faceProdIso`: faces of the symmetry, of the
+  associator, of its inverse and of the interchange of the last two factors, read through
+  `faceProdIso`, are the symmetry, the associator, its inverse and the interchange on the faces.
 * `SymplecticGeometry.PLCell.prod_prod_comp_prodAssoc`,
   `SymplecticGeometry.PLCell.prod_prod_comp_inv_prodAssoc`,
-  `SymplecticGeometry.PLCell.prod_comp_prodComm`: naturality of the associator, of its inverse and
-  of the symmetry in isomorphisms of cells.
+  `SymplecticGeometry.PLCell.prod_comp_prodComm`,
+  `SymplecticGeometry.PLCell.prod_prod_comp_prodRightComm`: naturality of the associator, of its
+  inverse, of the symmetry and of the interchange in isomorphisms of cells.
 * `SymplecticGeometry.PLCell.prodComm_comp_prodComm`: the symmetry is its own inverse.
 * `SymplecticGeometry.PLCell.prodAssoc_pentagon`,
   `SymplecticGeometry.PLCell.prodComm_hexagon_forward`,
@@ -463,6 +465,33 @@ theorem prodRightComm_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
     (prodRightComm X Y Z).idxIso ((((s, t) : (X.prod Y).Idx), r) : ((X.prod Y).prod Z).Idx) =
       ((((s, r) : (X.prod Z).Idx), t) : ((X.prod Z).prod Y).Idx) := by
   simp [prodRightComm, comp_idxIso, inv_idxIso, Iso.prod_idxIso_apply_mk]
+
+/-- The face of the interchange `prodRightComm X Y Z` at `((s, t), r)`, read through
+`faceProdIso` twice on both sides (and the isomorphism `eqToHom` between the faces of
+`(X.prod Z).prod Y` at `(prodRightComm X Y Z).idxIso ((s, t), r)` and at `((s, r), t)`), is the
+interchange of the faces. -/
+@[reassoc]
+theorem prodRightComm_face_comp_faceProdIso (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    (prodRightComm X Y Z).face (((s, t), r) : ((X.prod Y).prod Z).Idx) ≫
+        eqToHom (congrArg ((X.prod Z).prod Y).face (prodRightComm_idxIso_apply_mk s t r)) ≫
+        faceProdIso (X.prod Z) Y ((s, r) : (X.prod Z).Idx) t ≫
+        Iso.prod (faceProdIso X Z s r) (𝟙 (Y.face t)) =
+      faceProdIso (X.prod Y) Z ((s, t) : (X.prod Y).Idx) r ≫
+        Iso.prod (faceProdIso X Y s t) (𝟙 (Z.face r)) ≫
+        prodRightComm (X.face s) (Y.face t) (Z.face r) := by
+  refine ConcreteCategory.hom_ext _ _ fun p =>
+    Prod.ext (Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)) (Subtype.ext ?_)
+  all_goals simp [eqToHom_face_apply_coe (prodRightComm_idxIso_apply_mk s t r)]
+
+variable {X Y Z} in
+/-- **Naturality of the interchange** of the last two factors in isomorphisms of cells: for
+`f : X ⟶ X'`, `g : Y ⟶ Y'` and `h : Z ⟶ Z'`, `((f × g) × h) ≫ σ = σ ≫ ((f × h) × g)`. -/
+@[reassoc]
+theorem prod_prod_comp_prodRightComm {X' Y' Z' : PLCell.{u}} (f : X ⟶ X') (g : Y ⟶ Y')
+    (h : Z ⟶ Z') :
+    Iso.prod (Iso.prod f g) h ≫ prodRightComm X' Y' Z' =
+      prodRightComm X Y Z ≫ Iso.prod (Iso.prod f h) g :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
 
 /-- The **interchange** of the middle factors of a product of four cells,
 `(W × X) × (Y × Z) ≃ (W × Y) × (X × Z)`, as an isomorphism of cells, built from the associator

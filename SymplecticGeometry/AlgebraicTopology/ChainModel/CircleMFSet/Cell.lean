@@ -133,6 +133,15 @@ theorem circleShear_apply (p : N.prod circle) :
 theorem circleShear_idxIso : (circleShear N hh).idxIso = OrderIso.refl _ :=
   (rfl)
 
+variable (M : PLCell.{0}) in
+/-- The interchange `prodRightComm N M circle` carries the shear of `(N × M) × S¹` by `h` on the
+first factor of `N × M` to the shear of `N × S¹` by `h`, times the identity of `M`. -/
+@[reassoc]
+theorem circleShear_comp_prodRightComm :
+    circleShear (N.prod M) (hh.comp isPLMap_prod_fst) ≫ prodRightComm N M circle =
+      prodRightComm N M circle ≫ Iso.prod (circleShear N hh) (𝟙 M) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
 end PLCell
 
 /-! ### Circle cells -/
