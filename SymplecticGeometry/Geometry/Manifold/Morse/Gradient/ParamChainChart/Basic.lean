@@ -713,6 +713,17 @@ theorem IsPadEndsChart.congr {Y : Type*} {n : ℕ}
   simpa only [h] using he
 
 variable {D} in
+/-- A map that is a chart `P` with zeros put at the ends of its box parameters takes each point
+`q` of its domain whose box parameters are `0` to the chain `P (0, y, v)`, where `(y, v)` are the
+other coordinates of `q`. -/
+theorem IsPadEndsChart.coe_apply_of_fst_eq_zero {Y : Type*} {n : ℕ}
+    {P : (Fin (n + 1) → ℝ) × Y × (D.B n).unstable → Chains M (n + 1)} {bs be : Bool} {k : ℕ}
+    {hk : n + 1 = bs.toNat + k + be.toNat} {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)}
+    {C : Set (Chains M (n + 1))} {e : Q → C} (he : D.IsPadEndsChart Γ P hk e) {q : Q}
+    (hq : q.val.1 = 0) : (e q : Chains M (n + 1)) = P (0, q.val.2) := by
+  rw [(isPadEndsChart_def.1 he q).1, hq, Fin.padEnds_zero]
+
+variable {D} in
 /-- **A parametrization restricted to the face of the ends of a trajectory.** Let `P` be a
 parametrization of chains through `n + 1` boxes by the cube
 `[0, a] ^ (n + 1) × S × closedBall 0 (r n)` (`BoxChainData.IsParamChart`), and let the booleans

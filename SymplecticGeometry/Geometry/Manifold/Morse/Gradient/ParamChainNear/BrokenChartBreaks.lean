@@ -97,8 +97,7 @@ theorem fst_q₀ : (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1 = 0
 
 /-- The chart `C.e` takes the broken chain `C.P (0, C.ι C.y₀, C.v₀)` at the point `C.q₀`. -/
 theorem e_q₀ : (C.e C.q₀ : Chains M (n + 1)) = C.P (0, C.ι C.y₀, C.v₀) := by
-  rw [(BoxChainData.isPadEndsChart_def.1 C.isBrokenEndChainsChart.isPadEndsChart _).1]
-  simp only [q₀_def, Fin.padEnds_zero]
+  rw [C.isBrokenEndChainsChart.isPadEndsChart.coe_apply_of_fst_eq_zero C.fst_q₀, q₀_def]
 
 /-- The exit point of the chain `C.e C.q₀` from each box `j < n` is the exit point `C.w j` of the
 tower. -/

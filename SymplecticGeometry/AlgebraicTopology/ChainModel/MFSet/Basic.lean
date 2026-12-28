@@ -63,7 +63,9 @@ application of these chain models.
   identifications of any MF-set, on points, with the indices of the faces given up to equality.
 * `SymplecticGeometry.MFSet.inv_faceIso_top_apply_coe`,
   `SymplecticGeometry.MFSet.inv_faceIso_faceIso_apply_coe`: the two axioms on points, for the
-  inverses of the face identifications.
+  inverses of the face identifications;
+  `SymplecticGeometry.MFSet.inv_faceIso_inv_faceIso_apply_coe_of_eq` gives the second with the
+  strata up to equality.
 
 ## References
 
@@ -192,6 +194,19 @@ theorem inv_faceIso_faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx)
   rw [IsIso.hom_inv_id_apply, PLCell.Iso.face_apply_coe, IsIso.hom_inv_id_apply, hy,
     IsIso.hom_inv_id_apply]
   exact (PLCell.faceFaceIso_apply_coe _ s u y).symm
+
+/-- `SymplecticGeometry.MFSet.inv_faceIso_faceIso_apply_coe` with the strata given up to equality:
+for `u` the image of a stratum `t` of the face at `s` of `Y.cell i` and `w = t.val`, the inverse
+identification at `u` followed by that at `s` sends `x` to the point of `Y.cell i` that the inverse
+identification at `w` gives for `x`, cast along any equality of face indices. -/
+theorem inv_faceIso_inv_faceIso_apply_coe_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
+    {t : ((Y.cell i).face s).Idx} {u : (Y.cell (Y.faceIdx i s)).Idx}
+    (hu : (Y.faceIso i s).idxIso t = u) {w : (Y.cell i).Idx} (hw : t.val = w)
+    (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i w) (x : Y.cell (Y.faceIdx (Y.faceIdx i s) u)) :
+    (inv (Y.faceIso i s) (inv (Y.faceIso _ u) x).val).val =
+      (inv (Y.faceIso i w) (ConcreteCategory.hom (eqToHom (congrArg Y.cell h)) x)).val := by
+  subst hu hw
+  exact Y.inv_faceIso_faceIso_apply_coe i s t x
 
 /-! ### Morphisms -/
 

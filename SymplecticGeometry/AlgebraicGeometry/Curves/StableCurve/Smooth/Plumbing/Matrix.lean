@@ -79,8 +79,11 @@ with image the line of `Z e *ᵥ ![0, 1]` (`TreeCurve.branchMatrix_mulVec_of_eq_
 rank-one induction above applies (`TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`): there
 the vectors of two marks with distinct projections onto a component are independent
 (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero`), so each is nonzero
-(`TreeCurve.markVector_branchMatrix_zero_ne_zero`). The branch matrices depend continuously on
-`(Z, τ)` (`TreeCurve.continuous_branchMatrix`).
+(`TreeCurve.markVector_branchMatrix_zero_ne_zero`). The condition on the coordinates of the special
+points that this needs, that distinct special points of a component have independent
+coordinates, is open in continuous families of coordinates
+(`TreeCurve.eventually_eq_of_det_eq_zero`). The branch matrices depend continuously on `(Z, τ)`
+(`TreeCurve.continuous_branchMatrix`).
 
 The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e); 0, 1]`
 (`TreeCurve.branchMatrix_eq_plumbingMatrix`), for positions `x p` of the special points and gluing
@@ -829,6 +832,29 @@ theorem exists_markVector_branchMatrix_zero_eq_smul
     (fun e ↦ ⟨1, one_ne_zero, fun u ↦ by
       rw [C.branchMatrix_mulVec_eq_det_smul_of_eq_zero Z (τ := 0) (Pi.zero_apply _), one_mul,
         hZ, hZ]⟩) v i
+
+/-- **The hypothesis `hy` of `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul` is open.**
+Let `Y x` be homogeneous coordinates of the special points, continuous in `x` at `x₀`, such that
+two special points of one component with dependent coordinates `Y x₀` are equal. Then the same
+holds for the coordinates `Y x` for all `x` near `x₀`. -/
+theorem eventually_eq_of_det_eq_zero [TopologicalSpace K] [IsTopologicalRing K] [T2Space K]
+    [Finite L] {X : Type*} [TopologicalSpace X] {Y : X → C.Flag × Bool ⊕ L → Fin 2 → K} {x₀ : X}
+    (hY : ContinuousAt Y x₀)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![Y x₀ p, Y x₀ q]).det = 0 → p = q) :
+    ∀ᶠ x in 𝓝 x₀, ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![Y x p, Y x q]).det = 0 → p = q := by
+  refine eventually_all.2 fun p ↦ eventually_all.2 fun q ↦ ?_
+  by_cases hpq : p = q
+  · exact Eventually.of_forall fun _ _ _ ↦ hpq
+  by_cases hv : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1
+  · have hdet : ContinuousAt (fun x ↦ (Matrix.of ![Y x p, Y x q]).det) x₀ :=
+      continuous_id.matrix_det.continuousAt.comp
+        (((continuous_apply p).continuousAt.comp hY).matrixVecCons
+          (((continuous_apply q).continuousAt.comp hY).matrixVecCons continuousAt_const))
+    filter_upwards [hdet.eventually_ne fun h ↦ hpq (hy p q hv h)] with x hx _ h
+    exact absurd h hx
+  · exact Eventually.of_forall fun _ h ↦ absurd h hv
 
 /-- **At gluing parameters `0`, marks with distinct projections have independent vectors.** Let
 `y` be homogeneous coordinates of the special points as in
