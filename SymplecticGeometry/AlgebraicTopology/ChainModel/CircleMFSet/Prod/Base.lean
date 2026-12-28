@@ -175,12 +175,8 @@ private def prodMFSetSnd : CircleMFSet.{v'} where
   smul_map_faceIso p s x := by
     have h := Y'.smul_map_faceIso p.2 s.2
       (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2 x).2
-    rw [PLCell.faceProdIso_apply_snd_coe,
-      ← PLCell.Iso.snd_prod_apply (Y.base.faceIso p.1 s.1) _] at h
-    simp only [MFSet.prod_faceIso, CategoryTheory.comp_apply]
-    -- The goal is `h` with the map `(n, n') ↦ Y'.map p.2 n'` unfolded, at the face index
-    -- `((Y.base.prod Y'.base).faceIdx p s).2`, which is `Y'.base.faceIdx p.2 s.2` by definition;
-    -- the point depends on that index, so `rw` cannot replace it.
+    rw [PLCell.faceProdIso_apply] at h ⊢
+    rw [MFSet.prod_faceIso_apply]
     exact h
 
 /-- The difference of the face shifts vanishes at the greatest stratum. -/

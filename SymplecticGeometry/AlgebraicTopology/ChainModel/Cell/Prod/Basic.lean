@@ -689,6 +689,15 @@ theorem faceProdIso_apply_snd_coe {s : X.Idx} {t : Y.Idx}
     (faceProdIso X Y s t p).2.val = p.val.2 :=
   (rfl)
 
+/-- The isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the faces maps a
+point `⟨(x, y), h⟩` to the pair `(⟨x, _⟩, ⟨y, _⟩)`. -/
+theorem faceProdIso_apply {s : X.Idx} {t : Y.Idx}
+    (p : (X.prod Y).face ((s, t) : (X.prod Y).Idx)) :
+    faceProdIso X Y s t p =
+      (⟨p.val.1, (prod_stratum_le_iff.1 p.property).1⟩,
+        ⟨p.val.2, (prod_stratum_le_iff.1 p.property).2⟩) :=
+  Prod.ext (Subtype.ext (faceProdIso_apply_fst_coe p)) (Subtype.ext (faceProdIso_apply_snd_coe p))
+
 /-- The inverse of the isomorphism from the face of `X.prod Y` at `(s, t)` to the product of the
 faces maps a pair of points to the pair of the points. -/
 @[simp]
