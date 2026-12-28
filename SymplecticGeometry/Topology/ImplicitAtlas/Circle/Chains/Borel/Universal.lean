@@ -52,7 +52,7 @@ circle MF-set.
 ## Main results
 
 * `SymplecticGeometry.circleBorel.universalHomologyIso_hom_naturality`: its naturality in
-  continuous equivariant maps of `X`, through the map `circleBorel.prodOrbitMap` of
+  continuous equivariant maps of `X`, through the map `SymplecticGeometry.orbitProdMap` of
   orbit spaces of `f × id`.
 
 ## References
@@ -79,86 +79,53 @@ universe u
 variable (X E : Type u) [TopologicalSpace X] [MulAction Circle X] [TopologicalSpace E]
   [MulAction Circle E]
 
-/-- The equivariant map $(X \times E) \times ES^1 \to E(X) \times E$ that reorders the factors,
+/-- The homeomorphism $(X \times E) \times ES^1 \cong E(X) \times E$ that reorders the factors,
 `((x, e), u) ↦ ((x, u), e)`, for the total space $E(X)$ of the circle pair $(X, \emptyset)$. -/
+def universalSwapHomeomorph [ContinuousSMul Circle X] :
+    (X × E) × ULift.{u} circleUniversalSpace ≃ₜ totalSpace (ofSpace (TopCat.of X)) × E :=
+  (Homeomorph.prodAssoc X E _).trans ((Homeomorph.prodCongr
+    (ofSpaceHomeomorph (TopCat.of X)).symm (Homeomorph.prodComm _ _)).trans
+      (Homeomorph.prodAssoc _ _ _).symm)
+
+/-- The equivariant map $(X \times E) \times ES^1 \to E(X) \times E$ that reorders the factors,
+`((x, e), u) ↦ ((x, u), e)`: the homeomorphism `universalSwapHomeomorph` as an equivariant map. -/
 def universalSwap [ContinuousSMul Circle X] :
     (X × E) × ULift.{u} circleUniversalSpace →[Circle]
       totalSpace (ofSpace (TopCat.of X)) × E where
-  toFun p := (((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.2), p.1.2)
+  toFun := universalSwapHomeomorph X E
   map_smul' g p := by
     refine Prod.ext (totalSpace.ext ?_ rfl) rfl
     have h := smul_fst (ofSpace (TopCat.of X)) g ((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.2)
     rw [ofSpace_act_fst_apply', Homeomorph.apply_symm_apply] at h
     exact h.symm
 
-/-- The inverse of `universalSwap`, `((x, u), e) ↦ ((x, e), u)`. -/
-def universalSwapInv [ContinuousSMul Circle X] :
-    totalSpace (ofSpace (TopCat.of X)) × E →[Circle]
-      (X × E) × ULift.{u} circleUniversalSpace where
-  toFun p := ((ofSpaceHomeomorph (TopCat.of X) p.1.1, p.2), p.1.2)
-  map_smul' g p := by
-    refine Prod.ext (Prod.ext ?_ rfl) rfl
-    rw [Prod.smul_fst, smul_fst, ofSpace_act_fst_apply', Homeomorph.apply_symm_apply]
-    rfl
-
 variable [ContinuousSMul Circle X]
+
+/-- As a function, `universalSwap` is the homeomorphism `universalSwapHomeomorph`. -/
+lemma coe_universalSwap : ⇑(universalSwap X E) = universalSwapHomeomorph X E :=
+  (rfl)
 
 -- Not `@[simp]`: its right side is a point of `totalSpace _` written as a pair; see the
 -- implementation notes of `Circle/Chains/Borel/Basic.lean`.
-omit [TopologicalSpace E] in
 lemma universalSwap_apply (p : (X × E) × ULift.{u} circleUniversalSpace) :
     universalSwap X E p = (((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.2), p.1.2) :=
   (rfl)
 
-omit [TopologicalSpace E] in
-@[simp]
-lemma universalSwapInv_apply (p : totalSpace (ofSpace (TopCat.of X)) × E) :
-    universalSwapInv X E p = ((ofSpaceHomeomorph (TopCat.of X) p.1.1, p.2), p.1.2) :=
-  (rfl)
-
-/-- `universalSwap` is continuous. -/
-lemma continuous_universalSwap : Continuous (universalSwap X E) :=
-  (((ofSpaceHomeomorph (TopCat.of X)).symm.continuous.comp
-    (continuous_fst.comp continuous_fst)).prodMk continuous_snd).prodMk
-      (continuous_snd.comp continuous_fst)
-
-/-- `universalSwapInv` is continuous. -/
-lemma continuous_universalSwapInv : Continuous (universalSwapInv X E) :=
-  (((ofSpaceHomeomorph (TopCat.of X)).continuous.comp
-    (continuous_fst.comp continuous_fst)).prodMk continuous_snd).prodMk
-      (continuous_snd.comp continuous_fst)
-
-omit [TopologicalSpace E] in
-/-- `universalSwapInv` is a left inverse of `universalSwap`. -/
-lemma universalSwapInv_comp_universalSwap :
-    (universalSwapInv X E).comp (universalSwap X E) = MulActionHom.id Circle := by
-  refine MulActionHom.ext fun p ↦ ?_
-  exact Prod.ext (Prod.ext (Homeomorph.apply_symm_apply _ _) rfl) rfl
-
-omit [TopologicalSpace E] in
-/-- `universalSwapInv` is a right inverse of `universalSwap`. -/
-lemma universalSwap_comp_universalSwapInv :
-    (universalSwap X E).comp (universalSwapInv X E) = MulActionHom.id Circle := by
-  refine MulActionHom.ext fun p ↦ ?_
-  exact Prod.ext (totalSpace.ext (Homeomorph.symm_apply_apply _ _) rfl) rfl
-
 /-- The homeomorphism of orbit spaces $W/S^1 \cong (E(X) \times E)/S^1$ induced by
-`universalSwap`, for $W = (X \times E) \times ES^1$, as an isomorphism in `TopCat`. -/
+`universalSwapHomeomorph`, for $W = (X \times E) \times ES^1$, as an isomorphism in `TopCat`. -/
 def universalSwapIso :
     TopCat.of (orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)) ≅
-      TopCat.of (orbitRel.Quotient Circle (totalSpace (ofSpace (TopCat.of X)) × E)) where
-  hom := TopCat.ofHom ⟨_, (universalSwap X E).continuous_orbitRelQuotientMap
-    (continuous_universalSwap X E)⟩
-  inv := TopCat.ofHom ⟨_, (universalSwapInv X E).continuous_orbitRelQuotientMap
-    (continuous_universalSwapInv X E)⟩
-  hom_inv_id := by
-    ext q
-    exact congrFun ((MulActionHom.orbitRelQuotientMap_comp _ _).symm.trans <| by
-      rw [universalSwapInv_comp_universalSwap, MulActionHom.orbitRelQuotientMap_id]; simp) q
-  inv_hom_id := by
-    ext q
-    exact congrFun ((MulActionHom.orbitRelQuotientMap_comp _ _).symm.trans <| by
-      rw [universalSwap_comp_universalSwapInv, MulActionHom.orbitRelQuotientMap_id]; simp) q
+      TopCat.of (orbitRel.Quotient Circle (totalSpace (ofSpace (TopCat.of X)) × E)) :=
+  TopCat.isoOfHomeo <| Homeomorph.Quotient.congr (universalSwapHomeomorph X E) fun a b ↦ by
+    rw [orbitRel_apply, orbitRel_apply, mem_orbit_iff, mem_orbit_iff]
+    refine exists_congr fun g ↦ ?_
+    rw [← (universalSwapHomeomorph X E).injective.eq_iff, ← coe_universalSwap, map_smul]
+
+/-- `universalSwapIso` sends the orbit of `p` to the orbit of `universalSwap X E p`. -/
+@[simp]
+lemma universalSwapIso_hom_mk (p : (X × E) × ULift.{u} circleUniversalSpace) :
+    (universalSwapIso X E).hom (Quotient.mk _ p) = Quotient.mk _ (universalSwap X E p) :=
+  (rfl)
 
 /-- The equivariant map $(X \times E) \times ES^1 \to E(X)$, `((x, e), u) ↦ (x, u)`. -/
 def universalProj :
@@ -166,7 +133,6 @@ def universalProj :
   (MulActionHom.fst Circle _ E).comp (universalSwap X E)
 
 -- Not `@[simp]`, for the reason given at `universalSwap_apply`.
-omit [TopologicalSpace E] in
 lemma universalProj_apply (p : (X × E) × ULift.{u} circleUniversalSpace) :
     universalProj X E p = ((ofSpaceHomeomorph (TopCat.of X)).symm p.1.1, p.2) :=
   (rfl)
@@ -178,7 +144,7 @@ def universalSnd :
     TopCat.of (orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)) ⟶
       baseSpace (ofSpace (TopCat.of X)) :=
   TopCat.ofHom ⟨_, (universalProj X E).continuous_orbitRelQuotientMap
-    ((continuous_universalSwap X E).fst)⟩
+    (universalSwapHomeomorph X E).continuous.fst⟩
 
 /-- `universalSnd` sends the orbit of `((x, e), u)` to the orbit of `(x, u)`. -/
 @[simp]
@@ -192,7 +158,11 @@ lemma universalSwapIso_hom_comp_orbitProdFstHom :
     (universalSwapIso X E).hom ≫ orbitProdFstHom Circle (totalSpace (ofSpace (TopCat.of X))) E =
       universalSnd X E := by
   ext q
-  exact congrFun (MulActionHom.orbitRelQuotientMap_comp _ _).symm q
+  induction q using Quotient.inductionOn with
+  | h p =>
+    rw [CategoryTheory.comp_apply, universalSwapIso_hom_mk]
+    exact (MulActionHom.orbitRelQuotientMap_mk _ _).trans
+      (MulActionHom.orbitRelQuotientMap_mk (universalProj X E) p).symm
 
 variable [ContinuousSMul Circle E]
 
@@ -267,66 +237,36 @@ variable {X E} {X' : Type u} [TopologicalSpace X'] [MulAction Circle X']
   [ContinuousSMul Circle X']
   (f : C(X, X')) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
 
-/-- The map of orbit spaces $(X \times E)/S^1 \to (X' \times E)/S^1$ induced by a continuous
-equivariant map `f : X → X'`, that is, by the equivariant map `f × id`. For `E` the space of a
-circle MF-set `Y`, its underlying map is `CircleMFSet.orbitProdMap Y f hf`. -/
-def prodOrbitMap :
-    TopCat.of (orbitRel.Quotient Circle (X × E)) ⟶ TopCat.of (orbitRel.Quotient Circle (X' × E)) :=
-  TopCat.ofHom ⟨_, (MulActionHom.prodMap ⟨f, hf⟩
-    (MulActionHom.id Circle (X := E))).continuous_orbitRelQuotientMap
-      (f.continuous.prodMap continuous_id)⟩
-
-omit [ContinuousSMul Circle X] [ContinuousSMul Circle E] [ContractibleSpace E]
-  [ContinuousSMul Circle X'] in
-/-- `prodOrbitMap f hf` sends the orbit of `(x, e)` to the orbit of `(f x, e)`. -/
-@[simp]
-lemma prodOrbitMap_mk (p : X × E) :
-    prodOrbitMap (E := E) f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) :=
-  MulActionHom.orbitRelQuotientMap_mk _ p
-
-/-- The map of orbit spaces $W/S^1 \to W'/S^1$, for $W = (X \times E) \times ES^1$ and
-$W' = (X' \times E) \times ES^1$, induced by a continuous equivariant map `f : X → X'`, that is,
-by the equivariant map `(f × id) × id`. -/
-def universalOrbitMap :
-    TopCat.of (orbitRel.Quotient Circle ((X × E) × ULift.{u} circleUniversalSpace)) ⟶
-      TopCat.of (orbitRel.Quotient Circle ((X' × E) × ULift.{u} circleUniversalSpace)) :=
-  TopCat.ofHom ⟨_, (MulActionHom.prodMap (MulActionHom.prodMap ⟨f, hf⟩
-    (MulActionHom.id Circle (X := E))) (MulActionHom.id Circle)).continuous_orbitRelQuotientMap
-      ((f.continuous.prodMap continuous_id).prodMap continuous_id)⟩
-
-omit [ContinuousSMul Circle X] [ContinuousSMul Circle E] [ContractibleSpace E]
-  [ContinuousSMul Circle X'] in
-/-- `universalOrbitMap f hf` sends the orbit of `((x, e), u)` to the orbit of `((f x, e), u)`. -/
-@[simp]
-lemma universalOrbitMap_mk (p : (X × E) × ULift.{u} circleUniversalSpace) :
-    universalOrbitMap (E := E) f hf (Quotient.mk _ p) = Quotient.mk _ ((f p.1.1, p.1.2), p.2) :=
-  MulActionHom.orbitRelQuotientMap_mk _ p
-
 omit [ContinuousSMul Circle X] [ContinuousSMul Circle E] [ContractibleSpace E]
   [ContinuousSMul Circle X'] in
 /-- `universalFst` commutes with the maps of orbit spaces induced by a continuous equivariant map
-`f : X → X'`. -/
+`f : X → X'`: by `f × id` on $(X \times E)/S^1$, and by `(f × id) × id` on $W/S^1$. -/
 @[reassoc]
 lemma universalFst_naturality :
-    universalFst X E ≫ prodOrbitMap f hf = universalOrbitMap f hf ≫ universalFst X' E := by
+    universalFst X E ≫ TopCat.ofHom (orbitProdMap E f hf) =
+      TopCat.ofHom (orbitProdMap (ULift.{u} circleUniversalSpace)
+        (f.prodMap (ContinuousMap.id E)) fun g p ↦ Prod.ext (by simp [hf]) (by simp)) ≫
+        universalFst X' E := by
   ext q
   induction q using Quotient.inductionOn with
   | h p =>
-    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, universalOrbitMap_mk]
-    simp only [TopCat.hom_ofHom, ContinuousMap.coe_mk, MulActionHom.orbitRelQuotientMap_mk]
-    exact prodOrbitMap_mk f hf p.1
+    simp only [CategoryTheory.comp_apply, TopCat.hom_ofHom, orbitProdMap_mk, ContinuousMap.coe_mk,
+      MulActionHom.orbitRelQuotientMap_mk, MulActionHom.fst_apply, ContinuousMap.prodMap_apply,
+      Prod.map_apply', ContinuousMap.coe_id, id_eq]
 
 omit [ContinuousSMul Circle E] [ContractibleSpace E] in
 /-- `universalSnd` commutes with the maps induced by a continuous equivariant map `f : X → X'`:
-on $W$, and on the Borel constructions (`circleBorel.baseSpaceMap`). -/
+by `(f × id) × id` on $W/S^1$, and on the Borel constructions (`circleBorel.baseSpaceMap`). -/
 @[reassoc]
 lemma universalSnd_naturality :
     universalSnd X E ≫ baseSpaceMap (ofSpaceHom (TopCat.ofHom f) hf) =
-      universalOrbitMap f hf ≫ universalSnd X' E := by
+      TopCat.ofHom (orbitProdMap (ULift.{u} circleUniversalSpace)
+        (f.prodMap (ContinuousMap.id E)) fun g p ↦ Prod.ext (by simp [hf]) (by simp)) ≫
+        universalSnd X' E := by
   ext q
   induction q using Quotient.inductionOn with
   | h p =>
-    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, universalOrbitMap_mk,
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, TopCat.ofHom_apply, orbitProdMap_mk,
       universalSnd_mk, universalSnd_mk, baseSpaceMap_quotientMap_apply]
     refine congrArg _ (totalSpace.ext ?_ (totalSpaceMap_snd _ _))
     exact (totalSpaceMap_fst _ _).trans
@@ -336,12 +276,12 @@ lemma universalSnd_naturality :
 /-- **Naturality of `universalHomologyIso`.** For a continuous equivariant map `f : X → X'`, the
 isomorphisms `universalHomologyIso` of `X` and `X'` commute with the maps induced on singular
 homology by the map $(X \times E)/S^1 \to (X' \times E)/S^1$ of orbit spaces of `f × id`
-(`circleBorel.prodOrbitMap`) and by the map $B(X) \to B(X')$ of Borel constructions
+(`SymplecticGeometry.orbitProdMap`) and by the map $B(X) \to B(X')$ of Borel constructions
 (`circleBorel.baseSpaceMap`). -/
 @[reassoc]
 theorem universalHomologyIso_hom_naturality :
     ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} R) n).obj M).map
-        (prodOrbitMap f hf) ≫ (universalHomologyIso X' E M n hE).hom =
+        (TopCat.ofHom (orbitProdMap E f hf)) ≫ (universalHomologyIso X' E M n hE).hom =
       (universalHomologyIso X E M n hE).hom ≫
         ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} R) n).obj M).map
           (baseSpaceMap (ofSpaceHom (TopCat.ofHom f) hf)) := by
