@@ -1030,8 +1030,7 @@ theorem prodBaseMap_prodMap_comp_prodBaseAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z'
     prodBaseMap (prodMap f f') f'' ≫ (prodBaseAssoc Z Z' Z'').hom =
       (prodBaseAssoc Y Y' Y'').hom ≫ prodBaseMap f (prodMap f' f'') := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms: their
   -- target cells are those of the composites only up to definitional equality, so `rw` fails.
   refine (MFSet.comp_iso_apply (prodBaseMap (prodMap f f') f'') (prodBaseAssoc Z Z' Z'').hom p
