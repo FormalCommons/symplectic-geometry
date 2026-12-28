@@ -54,13 +54,14 @@ sought. Choosing the slope of `H` from the lift absorbs the winding of `Θ - θ`
 The two steps assemble into that construction
 (`SymplecticGeometry.PLCell.exists_continuousMap_addCircle_isPLMap_sub_stdSimplex`). Given maps
 `θ V` from the faces at the proper strata `V` to the circle, whose differences `θ V - θ W` are
-piecewise linear on the face at `W` whenever `W ≤ V`, treat the faces of codimension one,
-opposite to the vertices `i`, one vertex at a time. The faces opposite to `i` and `j` meet the
-face opposite to `a` in faces that share every vertex outside `{i, j, a}`; when `ι` has at least
-four elements, such a vertex exists, so the part of the new face covered by the earlier ones is
-preconnected and the first step applies. When `ι` has three elements, the faces of codimension
-one are edges and the second step applies; when `ι` has two, they are vertices, which never
-meet.
+piecewise linear on the face at `W` whenever `W ≤ V`, treat the faces of codimension one
+`stdSimplexFacet i`, opposite to the vertices `i`, one vertex at a time. The faces opposite to `i`
+and `j` meet the face opposite to `a` in faces that share every vertex outside `{i, j, a}`; when
+`ι` has at least four elements, such a vertex exists, so the part of the new face covered by the
+earlier ones is preconnected
+(`SymplecticGeometry.PLCell.isPreconnected_biUnion_stdSimplexFacet_inter_stdSimplexFacet`) and
+the first step applies. When `ι` has three elements, the faces of codimension one are edges and
+the second step applies; when `ι` has two, they are vertices, which never meet.
 A proper face lies in a face of codimension one, and the differences pass to it by the hypothesis
 on `θ`.
 
@@ -293,100 +294,63 @@ theorem exists_continuousMap_addCircle_isPLMap_sub_stdSimplex
   · refine ⟨0, fun V hV => absurd (Subtype.ext ?_) hV⟩
     rw [coe_top_stdSimplex]
     exact V.property.eq_univ
-  have hmem (x : stdSimplex ι) (V : (stdSimplex ι).Idx) :
-      x ∈ (stdSimplex ι).stratum ⁻¹' Iic V ↔ (Convexity.StdSimplex.weights x).support ⊆ V.val := by
-    rw [mem_preimage, mem_Iic, stdSimplex_stratum_le_iff]
-  -- The face opposite to the vertex `i`.
-  let F (i : ι) : (stdSimplex ι).Idx :=
-    ⟨Finset.univ.erase i, Finset.univ_nontrivial.erase_nonempty⟩
-  have hFv (i : ι) : (F i).val = Finset.univ.erase i := rfl
-  have hF (i : ι) : F i ≠ ⊤ := fun h => Finset.notMem_erase i Finset.univ (by
-    rw [← hFv, h, coe_top_stdSimplex]
-    exact Finset.mem_univ i)
-  have hle {V : (stdSimplex ι).Idx} {i : ι} : V ≤ F i ↔ i ∉ V.val := by
-    rw [← Subtype.coe_le_coe, hFv]
-    exact Finset.subset_erase.trans (and_iff_right (Finset.subset_univ _))
   -- The faces opposite to the vertices in `I` can be treated, one vertex at a time.
   have key (I : Finset ι) : ∃ Θ : C(stdSimplex ι, AddCircle (1 : ℝ)), ∀ i ∈ I,
-      ((stdSimplex ι).face (F i)).triangulation.IsPLMap OrderedTriangulation.addCircle
-        fun x => Θ x.val - θ (F i) x := by
+      ((stdSimplex ι).face (stdSimplexFacet i)).triangulation.IsPLMap
+        OrderedTriangulation.addCircle fun x => Θ x.val - θ (stdSimplexFacet i) x := by
     induction I using Finset.induction_on with
     | empty => exact ⟨0, by simp⟩
     | insert a I haI ih =>
       obtain ⟨Θ, hΘ⟩ := ih
-      have hPLS : ∀ V ∈ F '' (I : Set ι), ∀ W ≤ V, ∀ hWa : W ≤ F a,
+      have hPLS : ∀ V ∈ stdSimplexFacet '' (I : Set ι), ∀ W ≤ V, ∀ hWa : W ≤ stdSimplexFacet a,
           ((stdSimplex ι).face W).triangulation.IsPLMap OrderedTriangulation.addCircle
-            fun x => Θ x.val - θ (F a) ⟨x.val, x.property.trans hWa⟩ := by
+            fun x => Θ x.val - θ (stdSimplexFacet a) ⟨x.val, x.property.trans hWa⟩ := by
         rintro - ⟨i, hi, rfl⟩ W hWi hWa
         convert (((hΘ i hi).comp ((stdSimplex ι).isPLMap_face_inclusion hWi)).addCircle_add
-          (hPL (F i) W hWi (hF i))).addCircle_sub (hPL (F a) W hWa (hF a)) using 1
+          (hPL _ W hWi (stdSimplexFacet_ne_top i))).addCircle_sub
+            (hPL _ W hWa (stdSimplexFacet_ne_top a)) using 1
         funext x
         dsimp only [Function.comp]
         abel
       obtain ⟨Θ', hΘ'S, hΘ'a⟩ : ∃ Θ' : C(stdSimplex ι, AddCircle (1 : ℝ)),
-          EqOn Θ' Θ (⋃ V ∈ F '' (I : Set ι), (stdSimplex ι).stratum ⁻¹' Iic V) ∧
-          ((stdSimplex ι).face (F a)).triangulation.IsPLMap OrderedTriangulation.addCircle
-            fun x => Θ' x.val - θ (F a) x := by
+          EqOn Θ' Θ (⋃ V ∈ stdSimplexFacet '' (I : Set ι), (stdSimplex ι).stratum ⁻¹' Iic V) ∧
+          ((stdSimplex ι).face (stdSimplexFacet a)).triangulation.IsPLMap
+            OrderedTriangulation.addCircle fun x => Θ' x.val - θ (stdSimplexFacet a) x := by
         by_cases h3 : Fintype.card ι = 3
         · -- On the `2`-simplex, the face opposite to `a` is an edge.
-          refine exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge _ (F a) ?_ ?_ Θ
-            _ (hθ _ (hF a))
-          · rw [hFv, Finset.card_erase_of_mem (Finset.mem_univ a), Finset.card_univ, h3]
-          · rintro - ⟨i, hi, rfl⟩ hai
-            exact hle.mp hai (Finset.mem_erase.mpr ⟨fun h => haI (h ▸ hi), Finset.mem_univ i⟩)
-        refine exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face _ (F a) Θ _
-          (hθ _ (hF a)) hPLS ?_
-        -- The face opposite to `a` meets those opposite to `i ∈ I` in the faces of vertex sets
-        -- `univ \ {i, a}`, any two of which share a vertex once `ι` has four elements.
-        have heq : (⋃ V ∈ F '' (I : Set ι), (stdSimplex ι).stratum ⁻¹' Iic V) ∩
-            (stdSimplex ι).stratum ⁻¹' Iic (F a) = ⋃ W ∈ {W : (stdSimplex ι).Idx |
-              ∃ i ∈ I, W.val = (Finset.univ.erase i).erase a},
-              (stdSimplex ι).stratum ⁻¹' Iic W := by
-          ext x
-          simp only [biUnion_image, mem_inter_iff, mem_iUnion, hmem, hFv, mem_ofPred_eq,
-            exists_prop, Finset.mem_coe]
-          constructor
-          · rintro ⟨⟨i, hi, hxi⟩, hxa⟩
-            have hx : (Convexity.StdSimplex.weights x).support ⊆ (Finset.univ.erase i).erase a :=
-              Finset.subset_erase.mpr ⟨hxi, fun h => Finset.notMem_erase a _ (hxa h)⟩
-            exact ⟨⟨_, (Convexity.StdSimplex.support_weights_nonempty x).mono hx⟩,
-              ⟨i, hi, rfl⟩, hx⟩
-          · rintro ⟨W, ⟨i, hi, hW⟩, hxW⟩
-            rw [hW] at hxW
-            exact ⟨⟨i, hi, hxW.trans (Finset.erase_subset _ _)⟩,
-              hxW.trans (Finset.erase_subset_erase a (Finset.erase_subset i _))⟩
-        rw [heq]
-        refine isPreconnected_biUnion_stdSimplex_preimage_Iic ?_
-        rintro V ⟨i, hi, hV⟩ W ⟨j, hj, hW⟩
-        rcases eq_or_ne i j with rfl | hij
-        · rw [hW, ← hV, Finset.inter_self]
-          exact V.property
-        rw [hV, hW]
-        have hia : i ≠ a := fun h => haI (h ▸ hi)
-        have hja : j ≠ a := fun h => haI (h ▸ hj)
-        have h3' : ({i, j, a} : Finset ι).card = 3 := Finset.card_eq_three.mpr
-          ⟨i, j, a, hij, hia, hja, rfl⟩
-        obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card
-          (s := {i, j, a}) (t := Finset.univ) (by
-            have := Finset.card_le_univ ({i, j, a} : Finset ι)
-            rw [Finset.card_univ]
-            omega)
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-        exact ⟨k, by simp [hk.1, hk.2.1, hk.2.2]⟩
+          refine exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge _ _
+            (by rw [card_stdSimplexFacet, h3]) ?_ Θ _ (hθ _ (stdSimplexFacet_ne_top a))
+          rintro - ⟨i, hi, rfl⟩ hai
+          exact le_stdSimplexFacet_iff.mp hai
+            (by simpa using fun h : i = a => haI (h ▸ hi))
+        refine exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face _ _ Θ _
+          (hθ _ (stdSimplexFacet_ne_top a)) hPLS ?_
+        rcases Nat.lt_or_ge (Fintype.card ι) 4 with h4 | h4
+        · -- With two vertices, the faces opposite to `a` and to `i ≠ a` do not meet.
+          have h2 : Fintype.card ι = 2 := by have := Fintype.one_lt_card (α := ι); omega
+          convert isPreconnected_empty
+          rw [biUnion_image, biUnion_stdSimplexFacet_inter_stdSimplexFacet]
+          refine eq_empty_of_forall_notMem fun x hx => ?_
+          obtain ⟨W, ⟨i, hi, hW⟩, -⟩ := mem_iUnion₂.mp hx
+          have hai : a ≠ i := fun h => haI (h ▸ hi)
+          have := W.property.card_pos
+          rw [hW, Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hai, Finset.mem_univ a⟩),
+            Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, h2] at this
+          omega
+        rw [biUnion_image]
+        exact isPreconnected_biUnion_stdSimplexFacet_inter_stdSimplexFacet h4 _ a
       refine ⟨Θ', fun i hi => ?_⟩
       rcases Finset.mem_insert.mp hi with rfl | hi
       · exact hΘ'a
       · convert hΘ i hi using 2 with x
-        rw [hΘ'S (mem_iUnion₂.mpr ⟨F i, mem_image_of_mem F hi, x.property⟩)]
+        rw [hΘ'S (mem_iUnion₂.mpr ⟨_, mem_image_of_mem _ hi, x.property⟩)]
   -- A proper stratum lies in a face of codimension one.
   obtain ⟨Θ, hΘ⟩ := key Finset.univ
   refine ⟨Θ, fun V hV => ?_⟩
-  obtain ⟨i, hi⟩ : ∃ i, i ∉ V.val := by
-    by_contra! h
-    exact hV (Subtype.ext ((Finset.eq_univ_of_forall h).trans (coe_top_stdSimplex (ι := ι)).symm))
-  have hVi : V ≤ F i := hle.mpr hi
+  obtain ⟨i, hVi⟩ := exists_le_stdSimplexFacet hV
   convert ((hΘ i (Finset.mem_univ i)).comp
-    ((stdSimplex ι).isPLMap_face_inclusion hVi)).addCircle_add (hPL (F i) V hVi (hF i)) using 1
+    ((stdSimplex ι).isPLMap_face_inclusion hVi)).addCircle_add
+      (hPL _ V hVi (stdSimplexFacet_ne_top i)) using 1
   funext x
   exact (sub_add_sub_cancel _ _ _).symm
 

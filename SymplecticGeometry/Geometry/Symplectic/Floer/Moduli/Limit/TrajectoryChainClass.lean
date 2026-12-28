@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainClass
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.CloseChain
+import TauCeti.Geometry.Manifold.LocallyEquiconnected
 
 /-!
 # The class of all the cylinders of a sequence of Floer trajectories with chains of levels
@@ -82,8 +83,8 @@ cylinder). Every cylinder carries at least one level. The chains fit together: t
 the chain of the cylinder `r` is `g r` and its last loop is `g (r + 1)` (`hγ₀`, `hγ₁`), with
 `g 0` the loop of `γy` and `g (L + 1)` the loop of `γx` (`hg₀`, `hg₁`).
 
-Let `l` be an equiconnecting map of `M` on `W`. There is `η₁ > 0` with the following property. Let
-`η r j < η₁` be gaps, `χ` a subsequence, and `T r j z` trees of spheres at the points `z ∈ Z r j`
+There is `η₁ > 0` with the following property. Let `η r j < η₁` be gaps, `χ` a subsequence,
+and `T r j z` trees of spheres at the points `z ∈ Z r j`
 along `χ`, as in the comparison over one chain, balanced for `η r j`, whose spheres are attached
 to each other, and with `v r j y` tending to the value at `∞` of the root sphere of `T r j z` as
 `y → z`, `y ≠ z`. Then for all large `k`, the concatenation of the classes of all the cylinders of
@@ -133,8 +134,7 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
         (e (γ r (Fin.last (K r + 1)) t)) < ε)
     {g : Fin (L + 2) → C(AddCircle (1 : ℝ), M)} (hγ₀ : ∀ r, γ r 0 = g r.castSucc)
     (hγ₁ : ∀ r, γ r (Fin.last (K r + 1)) = g r.succ) (hg₀ : g 0 = periodicSolutionLoop γy)
-    (hg₁ : g (Fin.last (L + 1)) = periodicSolutionLoop γx)
-    {W : Set (M × M)} {l : M × M → unitInterval → M} (h : TauCeti.IsEquiconnecting W l) :
+    (hg₁ : g (Fin.last (L + 1)) = periodicSolutionLoop γx) :
     ∃ η₁ > 0, ∀ ⦃η : ∀ r, Fin (K r + 1) → ℝ⦄, (∀ r j, η r j < η₁) → ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ →
       ∀ T : ∀ r j, ∀ z : Z r j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun k w ↦ σ.flowLineHamiltonian
@@ -160,6 +160,10 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
             ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
               (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
   classical
+  -- An equiconnecting map of `M`, which is Hausdorff since `e` is injective and continuous.
+  have : T2Space M := .of_injective_continuous he_inj he.continuous
+  have := Manifold.locallyEquiconnectedSpace I M
+  obtain ⟨W, l, h⟩ := LocallyEquiconnectedSpace.exists_isEquiconnecting (X := M)
   -- The comparison over the chain of levels of each cylinder.
   choose η₁ hη₁ HH using fun r : Fin (L + 1) ↦
     exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass he he_inj
