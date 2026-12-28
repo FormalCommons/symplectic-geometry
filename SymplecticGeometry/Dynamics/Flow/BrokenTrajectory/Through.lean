@@ -224,8 +224,7 @@ theorem continuousOn_brokenRecordThrough :
     continuousOn_levelCrossingTime (isInvariant_unstableSet_inter_stableSet φ _ _)
       hf.continuousOn
       (fun _ hy ↦ strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict (hxne s) hy)
-      fun _ hy ↦ exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
-        (hf.comp (φ.continuous_eval_const _)) hf.continuousAt hf.continuousAt hy ⟨hs.1, hs.2⟩
+      fun _ hy ↦ hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hy ⟨hs.1, hs.2⟩
   have hev : ContinuousOn (fun z : Fin (k + 1) → M ↦ z s)
       (univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ)) :=
     (continuous_apply s).continuousOn
