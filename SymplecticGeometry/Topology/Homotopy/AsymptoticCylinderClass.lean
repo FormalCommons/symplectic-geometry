@@ -85,6 +85,13 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   `0` and `1`: Tau Ceti's `TauCeti.Floer.logitClamp`, which clamps `r` to
   `[sigmoid a, sigmoid b]`, takes the logit and moves `[a, b]` affinely onto `[0, 1]`
   (`TauCeti.Floer.add_mul_logitClamp`).
+* Cutting the class at finitely many heights. Heights `b 0 ≤ ⋯ ≤ b (K - 1)` cut the line into
+  `K + 1` pieces, and `SymplecticGeometry.cutHeight b i` clamps `s` to the `i`-th of them. The
+  class of `w` is the concatenation `CylinderClass.chain` of the classes of the pieces
+  `(s, t) ↦ w (cutHeight b i s, t)`, along the loops `SymplecticGeometry.cutLoops`: `x`, the
+  loops of `w` at the heights, and `y`
+  (`SymplecticGeometry.CylinderClass.ofAsymptotic_eq_cast_chain`).
+  The proof is an induction on `K` that cuts off the last piece by `ofAsymptotic_eq_trans`.
 * The statements of these theorems build the hypotheses on the translated and clamped cylinders
   from those on `w`, so that a caller gives only the latter. Near an end where a clamped cylinder
   agrees with `w` its limit is that of `w` (`Filter.Tendsto.comp_min_fst_atBot` and
@@ -110,6 +117,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
 * `SymplecticGeometry.cylinderLoopAt`: the loop of a cylinder at a height.
 * `SymplecticGeometry.cylinderSegmentHomotopy`: the part of a cylinder between two heights, as a
   homotopy of circle maps.
+* `SymplecticGeometry.cutHeight`: the clamp to a piece of the line cut at finitely many heights.
+* `SymplecticGeometry.cutLoops`: the loops of a cylinder cut at finitely many heights.
 
 ## Main results
 
@@ -128,6 +137,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   the classes of the two halves of the cylinder below and above a height.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_clamp_eq_mk`: the class of the cylinder clamped
   to the heights `[a, b]` is the class of `cylinderSegmentHomotopy`.
+* `SymplecticGeometry.CylinderClass.ofAsymptotic_eq_cast_chain`: the class is the concatenation of
+  the classes of the pieces of the cylinder between finitely many heights.
 
 ## References
 
@@ -458,6 +469,179 @@ theorem cylinderLoopAt_apply_coe_of_periodic (hw : Continuous w)
     cylinderLoopAt hw hloop b (t : AddCircle (1 : ℝ)) = w (b, t) := by
   simpa using cylinderSegmentHomotopy_apply_coe_of_periodic hw hloop hper b b 0 t
 
+/-! ### Cutting the line at finitely many heights -/
+
+/-- **The clamp to a piece of the line cut at finitely many heights.** Increasing heights
+`b 0 ≤ ⋯ ≤ b (K - 1)` cut the line `ℝ` into `K + 1` pieces, the `i`-th running from `b (i - 1)`
+to `b i`, where the first piece is unbounded below and the last unbounded above. The map
+`cutHeight b i` clamps `s` to the `i`-th piece. For any heights it is `min s (b 0)` for the first
+piece (`SymplecticGeometry.cutHeight_zero`), `max s (b (K - 1))` for the last
+(`SymplecticGeometry.cutHeight_last`), `max (min s (b i)) (b (i - 1))` in between
+(`SymplecticGeometry.cutHeight_castSucc_succ`), and `s` itself when there are no heights
+(`SymplecticGeometry.cutHeight_of_isEmpty`). -/
+def cutHeight {K : ℕ} (b : Fin K → ℝ) (i : Fin (K + 1)) (s : ℝ) : ℝ :=
+  if h₀ : (i : ℕ) = 0 then
+    if h₁ : (i : ℕ) < K then min s (b ⟨i, h₁⟩) else s
+  else
+    if h₁ : (i : ℕ) < K then max (min s (b ⟨i, h₁⟩)) (b ⟨i - 1, by omega⟩)
+    else max s (b ⟨i - 1, by have := i.isLt; omega⟩)
+
+theorem cutHeight_def {K : ℕ} (b : Fin K → ℝ) (i : Fin (K + 1)) (s : ℝ) :
+    cutHeight b i s =
+      if h₀ : (i : ℕ) = 0 then
+        if h₁ : (i : ℕ) < K then min s (b ⟨i, h₁⟩) else s
+      else
+        if h₁ : (i : ℕ) < K then max (min s (b ⟨i, h₁⟩)) (b ⟨i - 1, by omega⟩)
+        else max s (b ⟨i - 1, by have := i.isLt; omega⟩) :=
+  (rfl)
+
+/-- Without heights, the line is one piece and `cutHeight` is the identity. -/
+@[simp]
+theorem cutHeight_of_isEmpty (b : Fin 0 → ℝ) (i : Fin 1) (s : ℝ) : cutHeight b i s = s := by
+  simp [cutHeight_def, Fin.fin_one_eq_zero i]
+
+/-- On the first piece, below the height `b 0`, `cutHeight` is `min s (b 0)`. -/
+@[simp]
+theorem cutHeight_zero {K : ℕ} (b : Fin (K + 1) → ℝ) (s : ℝ) :
+    cutHeight b 0 s = min s (b 0) := by
+  simp [cutHeight_def]
+
+/-- On the last piece, above the height `b K`, `cutHeight` is `max s (b K)`. -/
+@[simp]
+theorem cutHeight_last {K : ℕ} (b : Fin (K + 1) → ℝ) (s : ℝ) :
+    cutHeight b (Fin.last (K + 1)) s = max s (b (Fin.last K)) := by
+  simp [cutHeight_def, Fin.last]
+
+/-- On the piece between the heights `b j` and `b (j + 1)`, `cutHeight` is
+`max (min s (b (j + 1))) (b j)`. -/
+@[simp]
+theorem cutHeight_castSucc_succ {K : ℕ} (b : Fin (K + 1) → ℝ) (j : Fin K) (s : ℝ) :
+    cutHeight b j.castSucc.succ s = max (min s (b j.succ)) (b j.castSucc) := by
+  simp [cutHeight_def, Fin.succ, Fin.castSucc, Fin.castAdd, Fin.castLE, j.isLt]
+
+/-- The clamp to a piece of the cut is continuous. -/
+@[fun_prop]
+theorem continuous_cutHeight {K : ℕ} (b : Fin K → ℝ) (i : Fin (K + 1)) :
+    Continuous (cutHeight b i) := by
+  unfold cutHeight
+  split_ifs <;> fun_prop
+
+/-- Far below, the clamp to the first piece is the identity. -/
+theorem eventually_cutHeight_zero_atBot {K : ℕ} (b : Fin K → ℝ) :
+    ∀ᶠ s in atBot, cutHeight b 0 s = s := by
+  cases K with
+  | zero => exact .of_forall fun s ↦ cutHeight_of_isEmpty b 0 s
+  | succ K => exact (eventually_le_atBot (b 0)).mono fun s hs ↦ by simp [hs]
+
+/-- Far above, the clamp to the last piece is the identity. -/
+theorem eventually_cutHeight_last_atTop {K : ℕ} (b : Fin K → ℝ) :
+    ∀ᶠ s in atTop, cutHeight b (Fin.last K) s = s := by
+  cases K with
+  | zero => exact .of_forall fun s ↦ cutHeight_of_isEmpty b _ s
+  | succ K => exact (eventually_ge_atTop (b (Fin.last K))).mono fun s hs ↦ by simp [hs]
+
+/-- Far below, the clamp to the piece above the height `b j` is constant, equal to `b j`. -/
+theorem eventually_cutHeight_succ_atBot {K : ℕ} (b : Fin K → ℝ) (j : Fin K) :
+    ∀ᶠ s in atBot, cutHeight b j.succ s = b j := by
+  refine (eventually_le_atBot (b j)).mono fun s hs ↦ ?_
+  simp only [cutHeight_def, Fin.val_succ, Nat.add_one_ne_zero, ↓reduceDIte, Nat.add_sub_cancel]
+  split_ifs <;> simp [hs, min_le_of_left_le hs]
+
+/-- For increasing heights, the clamp to the piece below the height `b j` is constant far above,
+equal to `b j`. -/
+theorem eventually_cutHeight_castSucc_atTop {K : ℕ} {b : Fin K → ℝ} (hb : Monotone b)
+    (j : Fin K) : ∀ᶠ s in atTop, cutHeight b j.castSucc s = b j := by
+  refine (eventually_ge_atTop (b j)).mono fun s hs ↦ ?_
+  simp only [cutHeight_def, Fin.val_castSucc, j.isLt, ↓reduceDIte, min_eq_right hs]
+  split_ifs
+  · rfl
+  · exact max_eq_left (hb (Fin.mk_le_mk.2 (by omega)))
+
+/-- For increasing heights `b 0 ≤ ⋯ ≤ b K`, stopping the clamp to a piece of the cut at the first
+`K` heights at the last height `b K` gives the clamp to that piece of the cut at all `K + 1`
+heights. -/
+theorem min_cutHeight_castSucc {K : ℕ} {b : Fin (K + 1) → ℝ} (hb : Monotone b)
+    (i : Fin (K + 1)) (s : ℝ) :
+    min (cutHeight (fun j : Fin K ↦ b j.castSucc) i s) (b (Fin.last K)) =
+      cutHeight b i.castSucc s := by
+  have hle : ∀ j : Fin (K + 1), b j ≤ b (Fin.last K) := fun j ↦ hb (Fin.le_last j)
+  simp only [cutHeight_def, Fin.val_castSucc, i.isLt, ↓reduceDIte]
+  split_ifs with h₀ h₁ h₁
+  · exact min_eq_left ((min_le_right _ _).trans (hle _))
+  · obtain rfl : i = Fin.last K := Fin.ext (by simp; omega)
+    rfl
+  · exact min_eq_left (max_le ((min_le_right _ _).trans (hle _)) (hle _))
+  · obtain rfl : i = Fin.last K := Fin.ext (by simp; omega)
+    rw [min_max_distrib_right, min_eq_left (hle _)]
+    rfl
+
+variable {x y : C(AddCircle (1 : ℝ), X)}
+
+variable (x y) in
+/-- **The loops of a cylinder cut at finitely many heights.** For a cylinder `w` from the loop
+`x` to the loop `y` and heights `b 0, …, b (K - 1)`, the `K + 2` loops `x`, the loops
+`cylinderLoopAt hw hloop (b j)` of `w` at the heights, and `y`. -/
+def cutLoops (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1)) {K : ℕ} (b : Fin K → ℝ) :
+    Fin (K + 2) → C(AddCircle (1 : ℝ), X) :=
+  Fin.cons x (Fin.snoc (fun j ↦ cylinderLoopAt hw hloop (b j)) y)
+
+theorem cutLoops_def (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1)) {K : ℕ}
+    (b : Fin K → ℝ) :
+    cutLoops x y hw hloop b = Fin.cons x (Fin.snoc (fun j ↦ cylinderLoopAt hw hloop (b j)) y) :=
+  (rfl)
+
+@[simp]
+theorem cutLoops_zero (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1)) {K : ℕ}
+    (b : Fin K → ℝ) : cutLoops x y hw hloop b 0 = x := by
+  simp [cutLoops_def]
+
+@[simp]
+theorem cutLoops_last (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1)) {K : ℕ}
+    (b : Fin K → ℝ) : cutLoops x y hw hloop b (Fin.last (K + 1)) = y := by
+  rw [cutLoops_def, ← Fin.succ_last, Fin.cons_succ, Fin.snoc_last]
+
+@[simp]
+theorem cutLoops_castSucc_succ (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1)) {K : ℕ}
+    (b : Fin K → ℝ) (j : Fin K) :
+    cutLoops x y hw hloop b j.castSucc.succ = cylinderLoopAt hw hloop (b j) := by
+  rw [cutLoops_def, Fin.cons_succ, Fin.snoc_castSucc]
+
+/-- Each piece `(s, t) ↦ w (cutHeight b i s, t)` of a cylinder from `x` cut at the heights `b`
+tends, as `s → -∞`, to the loop of the cut at its lower end: to `x` for the first piece, and to
+the loop of `w` at the height `b (i - 1)` for the others. -/
+theorem tendsto_cutHeight_atBot (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
+    (h₀ : ∀ t : I, Tendsto w (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.toLoop t))) {K : ℕ} (b : Fin K → ℝ)
+    (i : Fin (K + 1)) (t : I) :
+    Tendsto (fun q : ℝ × ℝ ↦ w (cutHeight b i q.1, q.2)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((cutLoops x y hw hloop b i.castSucc).toLoop t)) := by
+  induction i using Fin.cases with
+  | zero =>
+    rw [Fin.castSucc_zero, cutLoops_zero]
+    refine (h₀ t).congr' ?_
+    filter_upwards [tendsto_fst.eventually (eventually_cutHeight_zero_atBot b)] with q hq
+    rw [hq]
+  | succ j =>
+    rw [← Fin.succ_castSucc, cutLoops_castSucc_succ]
+    exact tendsto_toLoop_cylinderLoopAt hw hloop (eventually_cutHeight_succ_atBot b j) t
+
+/-- For increasing heights `b`, each piece `(s, t) ↦ w (cutHeight b i s, t)` of a cylinder to `y`
+cut at the heights `b` tends, as `s → +∞`, to the loop of the cut at its upper end: to the loop
+of `w` at the height `b i` for all but the last piece, and to `y` for the last. -/
+theorem tendsto_cutHeight_atTop (hw : Continuous w) (hloop : ∀ s, w (s, 0) = w (s, 1))
+    (h₁ : ∀ t : I, Tendsto w (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (y.toLoop t))) {K : ℕ} {b : Fin K → ℝ}
+    (hb : Monotone b) (i : Fin (K + 1)) (t : I) :
+    Tendsto (fun q : ℝ × ℝ ↦ w (cutHeight b i q.1, q.2)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 ((cutLoops x y hw hloop b i.succ).toLoop t)) := by
+  induction i using Fin.lastCases with
+  | last =>
+    rw [Fin.succ_last, cutLoops_last]
+    refine (h₁ t).congr' ?_
+    filter_upwards [tendsto_fst.eventually (eventually_cutHeight_last_atTop b)] with q hq
+    rw [hq]
+  | cast j =>
+    rw [cutLoops_castSucc_succ]
+    exact tendsto_toLoop_cylinderLoopAt hw hloop (eventually_cutHeight_castSucc_atTop hb j) t
+
 end SymplecticGeometry
 
 namespace SymplecticGeometry.CylinderClass
@@ -674,5 +858,53 @@ theorem ofAsymptotic_clamp_eq_mk {a b : ℝ} (hab : a < b) :
   obtain ⟨t, rfl⟩ := AddCircle.surjective_ofUnitInterval θ
   rw [AddCircle.ofUnitInterval_apply, mul_one, asymptoticHomotopy_apply_coe,
     asymptoticLoopMap_of_mem_Ioo hsI, cylinderSegmentHomotopy_apply_coe, hρs]
+
+/-- **Cutting a cylinder at finitely many heights.** For increasing heights
+`b 0 ≤ ⋯ ≤ b (K - 1)`, the class of a cylinder `w` from `x` to `y` is the concatenation
+`CylinderClass.chain` of the classes of its `K + 1` pieces `(s, t) ↦ w (cutHeight b i s, t)`,
+read from `x` to `y`. The chain runs through the loops `cutLoops x y hw hloop b`: `x`, the loops
+of `w` at the heights `b j`, and `y`. The first piece is `(s, t) ↦ w (min s (b 0), t)`, the last
+is `(s, t) ↦ w (max s (b (K - 1)), t)`, and the others are the clamped cylinders
+`(s, t) ↦ w (max (min s (b j)) (b (j - 1)), t)` of `ofAsymptotic_clamp_eq_mk`; without heights
+the one piece is `w` itself. The hypotheses on the pieces are built from those on `w` by
+`SymplecticGeometry.tendsto_cutHeight_atBot` and `SymplecticGeometry.tendsto_cutHeight_atTop`. -/
+theorem ofAsymptotic_eq_cast_chain {K : ℕ} {b : Fin K → ℝ} (hb : Monotone b) :
+    ofAsymptotic hw hloop h₀ h₁ =
+      (chain (cutLoops x y hw hloop b) fun i ↦
+        ofAsymptotic (w := fun q : ℝ × ℝ ↦ w (cutHeight b i q.1, q.2)) (by fun_prop)
+          (fun s ↦ hloop (cutHeight b i s)) (tendsto_cutHeight_atBot hw hloop h₀ b i)
+          (tendsto_cutHeight_atTop hw hloop h₁ hb i)).cast
+        (cutLoops_zero hw hloop b) (cutLoops_last hw hloop b) := by
+  induction K generalizing w y with
+  | zero =>
+    rw [chain_one, ofAsymptotic_eq_cast hw hloop h₀ h₁ (fun q ↦ by rw [cutHeight_of_isEmpty])
+      (cutLoops_zero hw hloop b).symm (cutLoops_last hw hloop b).symm, cast_cast, cast_rfl]
+  | succ K ih =>
+    have hm : cutLoops x y hw hloop b (Fin.last (K + 1)).castSucc =
+        cylinderLoopAt hw hloop (b (Fin.last K)) := by
+      rw [← Fin.succ_last, ← Fin.succ_castSucc, cutLoops_castSucc_succ]
+    rw [ofAsymptotic_eq_trans hw hloop h₀ h₁ (b (Fin.last K))]
+    refine Eq.trans ?_ (congrArg (cast _ _) (chain_succ (k := K + 1) _ _).symm)
+    refine Eq.trans ?_ (cast_trans _ hm _ _ _).symm
+    refine congrArg₂ trans ?_ ?_
+    · -- The part below `b K` is cut at the first `K` heights by the induction hypothesis.
+      rw [ih (b := fun j ↦ b j.castSucc) _ _ _ _ (hb.comp Fin.strictMono_castSucc.monotone)]
+      refine cast_chain_eq_of_finCast (k := K + 1) (m := K + 1)
+        (f := fun i ↦ cutLoops x y hw hloop b i.castSucc) rfl (fun j ↦ ?_) (fun i ↦ ?_) _ _ _ _
+      · induction j using Fin.cases with
+        | zero => simp
+        | succ j =>
+          induction j using Fin.lastCases with
+          | last => rw [Fin.succ_last, cutLoops_last, Fin.cast_eq_self, hm]
+          | cast j =>
+            rw [cutLoops_castSucc_succ, Fin.cast_eq_self, ← Fin.succ_castSucc,
+              cutLoops_castSucc_succ]
+            exact cylinderLoopAt_congr _ _ _ _ fun t ↦ by
+              dsimp only
+              rw [min_eq_left (hb (Fin.le_last _))]
+      · exact ofAsymptotic_eq_cast _ _ _ _ (fun q ↦ by
+          simp only [Fin.cast_eq_self, min_cutHeight_castSucc hb]) _ _
+    · -- The part above `b K` is the last piece.
+      exact ofAsymptotic_eq_cast _ _ _ _ (fun q ↦ by rw [cutHeight_last]) hm _
 
 end SymplecticGeometry.CylinderClass

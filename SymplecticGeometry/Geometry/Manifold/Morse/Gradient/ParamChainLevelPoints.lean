@@ -785,15 +785,13 @@ theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints
       rw [← hz, ← hfy]
       exact IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb hy
         (hfy ▸ Ioo_subset_Icc_self hfz)
-  have hcont : ∀ y, Continuous fun t ↦ f (φ t y) :=
-    fun y ↦ hf.continuous.comp (φ.continuous_eval_const y)
   by_cases htop : f (D.c 1) < f z
   · -- Above the first box, the record runs along the orbit of `(D.B 0).read (y₀, 0)`, out of
     -- `p`, which holds no rest point.
     have hp : (D.B 0).read (y₀, 0) ∈ φ.unstableSet p :=
       hb.p_eq_or.resolve_left fun h ↦ (h ▸ hfz.2).not_gt htop
-    obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (hcont _)
-      hf.continuous.continuousAt hf.continuous.continuousAt ⟨hp, hb.read_mem_stableSet⟩
+    obtain ⟨t, ht⟩ := hf.continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+      ⟨hp, hb.read_mem_stableSet⟩
       ⟨htop, hfz.2⟩
     have hzp : z = p := eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf hzc
       (hm (Or.inl ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩)) ht ▸ Flow.isInvariant_unstableSet φ p t hp)
@@ -802,8 +800,8 @@ theorem IsGluingTower.exists_eq_c_of_brokenTrajectoryLevelPoint_chainLevelPoints
   · -- Below the last box, the record runs along the orbit of `(D.B n).read (0, v₀)`, into `q`.
     have hq : (D.B n).read (0, v₀) ∈ φ.stableSet q :=
       hb.q_eq_or.resolve_left fun h ↦ (h ▸ hfz.1).not_gt hbot
-    obtain ⟨t, ht⟩ := Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet (hcont _)
-      hf.continuous.continuousAt hf.continuous.continuousAt ⟨hb.read_mem_unstableSet, hq⟩
+    obtain ⟨t, ht⟩ := hf.continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet
+      ⟨hb.read_mem_unstableSet, hq⟩
       ⟨hfz.1, hbot⟩
     have hzq : z = q := eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf hzc
       (hm (Or.inr (Or.inr (Or.inl ((Flow.mem_orbit_iff _).2 ⟨t, rfl⟩)))) ht ▸

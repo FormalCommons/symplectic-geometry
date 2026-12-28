@@ -13,8 +13,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 # Faces and boundaries of circle cells, and attaching circle cells
 
 Let `E` be a space with a jointly continuous action of `Circle` whose orbit projection is a
-principal `Circle`-bundle, given by a proof `hE` of the field
-`SymplecticGeometry.CircleMFSet.exists_principalBundle`. A circle cell `X : CircleCell E`
+principal `Circle`-bundle, given by a proof `hE` of
+`SymplecticGeometry.HasPrincipalOrbitBundle Circle E`. A circle cell `X : CircleCell E`
 (`SymplecticGeometry.CircleCell`) gives two circle MF-sets with space `E`:
 
 * `SymplecticGeometry.CircleMFSet.faces hE X`, whose MF-set of bases is the MF-set of faces
@@ -120,9 +120,7 @@ namespace CircleMFSet
 universe v
 
 variable {E : Type v} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
-  (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
-    letI := A.fiberBundle
-    PrincipalBundle Circle (OrbitFiber Circle E))
+  (hE : HasPrincipalOrbitBundle Circle E)
 
 /-! ### The circle MF-sets of faces and of the boundary -/
 

@@ -7,6 +7,9 @@ module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import TauCeti.Combinatorics.Graph.Serre.Between
+public import TauCeti.Combinatorics.Graph.Serre.Tree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # The Serre graph of flag-pair data
@@ -19,7 +22,9 @@ have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), besi
 under reversal (`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`); the component of the special point
 of a branch as the source of its half-edge (`TauCeti.NodalGluing.Marking.fst_specialPoint_inl`);
 the fact that two half-edges over the same node are equal or reverses of each other
-(`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`); the two ends of a half-edge `(f, b)`
+(`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`), so that in an acyclic Serre graph
+the first half-edges of the paths from a component towards two sides of it lie over different
+nodes (`TauCeti.NodalGluing.fst_ne_fst_of_isBetween`); the two ends of a half-edge `(f, b)`
 as the components `d.fst f` and `d.snd f` of its node
 (`TauCeti.NodalGluing.serreGraph_src_false` and its three siblings), stated as Tau Ceti's
 `TauCeti.SerreGraph.ofParent_src_true` states the ends of a half-edge of
@@ -69,6 +74,18 @@ theorem serreGraph_eq_or_eq_rev_of_fst_eq {e e' : (serreGraph d).E} (h : e.1 = e
   obtain rfl : g = f := h
   rw [serreGraph_rev]
   cases b <;> cases b' <;> first | exact .inl rfl | exact .inr rfl
+
+/-- **The first half-edges towards two sides lie over different nodes.** If the Serre graph is
+acyclic and `m` lies between `u` and `w`, the first half-edge of the path from `m` to `u` and that
+of the path from `m` to `w` lie over different nodes. -/
+theorem fst_ne_fst_of_isBetween (hd : (serreGraph d).IsAcyclic) {u m w : ι}
+    (hm : (serreGraph d).IsBetween u m w) {e e₂ : (serreGraph d).E}
+    (hse : (serreGraph d).src e = m) (he : (serreGraph d).Crosses m u e)
+    (hse₂ : (serreGraph d).src e₂ = m) (he₂ : (serreGraph d).Crosses m w e₂) : e.1 ≠ e₂.1 := by
+  intro hf
+  rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with rfl | rfl
+  · exact (hd.isBetween_iff_not_crosses hse he hm.nonempty_path_right).1 hm he₂
+  · exact hd.src_ne_tgt e₂ (by rw [hse₂, ← hse, SerreGraph.src_rev])
 
 /-- The half-edge `(f, false)` of the Serre graph starts at the first component of the node `f`. -/
 theorem serreGraph_src_false (f : Flag) : (serreGraph d).src (f, false) = d.fst f := by
