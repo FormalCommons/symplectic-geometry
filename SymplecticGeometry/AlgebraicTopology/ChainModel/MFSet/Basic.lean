@@ -319,6 +319,12 @@ theorem id_map (Y : MFSet.{u}) (i : Y.ι) : Hom.map (𝟙 Y) i = i :=
 theorem id_iso (Y : MFSet.{u}) (i : Y.ι) : Hom.iso (𝟙 Y) i = 𝟙 (Y.cell i) :=
   (rfl)
 
+/-- The isomorphism of cells of the identity of an MF-set fixes each point of each cell. It is not
+a `simp` lemma, since `simp` rewrites the isomorphism `(𝟙 Y).iso i` by `id_iso` before it reaches
+the point. -/
+theorem id_iso_apply (Y : MFSet.{u}) (i : Y.ι) (x : Y.cell i) : Hom.iso (𝟙 Y) i x = x :=
+  (ConcreteCategory.congr_hom (id_iso Y i) x).trans (ConcreteCategory.id_apply x)
+
 @[simp]
 theorem comp_map (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) : (f ≫ g).map i = g.map (f.map i) :=
   (rfl)
