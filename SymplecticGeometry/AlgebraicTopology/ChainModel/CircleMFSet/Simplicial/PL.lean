@@ -77,6 +77,10 @@ image of its maps in `E ⧸ Circle`.
   of the simplex, the chosen representative of a class is a piecewise-linear shift of that of its
   face there; so two classes on faces with the same face at a common face have representatives
   that differ by a piecewise-linear shift on it.
+* `SymplecticGeometry.CircleMFSet.sigma_mk_plShiftFace_eq_of_isPLMap_smul_out`,
+  `SymplecticGeometry.CircleMFSet.sigma_mk_plShiftFace_eq_of_le`: conversely, such
+  representatives give the same face at the common face; so two classes on faces with the same
+  face at a common face have the same face at every smaller face.
 * `SymplecticGeometry.CircleMFSet.simplicialPL_space`,
   `SymplecticGeometry.CircleMFSet.simplicialPL_ι`,
   `SymplecticGeometry.CircleMFSet.simplicialPL_cell`,
@@ -420,6 +424,65 @@ theorem exists_isPLMap_smul_out_of_plShiftFace_eq {n : ℕ} {V V' W : (simplex.{
   rw [← hkq x, ← hkq' x, smul_smul, ← AddCircle.toCircle_add, sub_add_cancel,
     ← out_eqToHom_of_sigma_mk_eq h (congrArg (fun i => i.1.down) h),
     ← ConcreteCategory.comp_apply, eqToHom_trans]
+
+omit [ContinuousSMul Circle E] in
+/-- Let `q` and `q'` be classes of maps from the standard simplices of the faces at `V` and `V'`
+of the standard `n`-simplex, and `W` a common face of the two. If on the face at `W` of the
+simplex the chosen representative of `q'`, read through `PLCell.simplexFaceIso n V'`, is a
+piecewise-linear shift of that of `q`, read through `PLCell.simplexFaceIso n V`, then the faces
+of `q` and `q'` at `W` are the same, as pairs of a dimension and a class. This is the converse of
+`CircleMFSet.exists_isPLMap_smul_out_of_plShiftFace_eq`. -/
+theorem sigma_mk_plShiftFace_eq_of_isPLMap_smul_out {n : ℕ} {V V' W : (simplex.{0} n).Idx}
+    (hV : W ≤ V) (hV' : W ≤ V') (q : Quotient (plShiftSetoid E (V.val.card - 1)))
+    (q' : Quotient (plShiftSetoid E (V'.val.card - 1)))
+    {k : (simplex.{0} n).face W → AddCircle (1 : ℝ)}
+    (hk : ((simplex.{0} n).face W).triangulation.IsPLMap addCircle k)
+    (hkq : ∀ x, (k x).toCircle • q.out (simplexFaceIso n V ⟨x.val, x.property.trans hV⟩) =
+      q'.out (simplexFaceIso n V' ⟨x.val, x.property.trans hV'⟩)) :
+    (⟨⟨_⟩, plShiftFace q ((simplexFaceIso n V).idxIso ⟨W, hV⟩)⟩ :
+        Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) =
+      ⟨⟨_⟩, plShiftFace q' ((simplexFaceIso n V').idxIso ⟨W, hV'⟩)⟩ := by
+  obtain ⟨k₁, hk₁, hkq₁⟩ := exists_isPLMap_smul_out_plShiftFace_simplexFaceIso hV q
+  obtain ⟨k₂, hk₂, hkq₂⟩ := exists_isPLMap_smul_out_plShiftFace_simplexFaceIso hV' q'
+  have h₁ := congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V ⟨W, hV⟩)
+  have h₂ := congrArg (· - 1) (card_coe_simplexFaceIso_idxIso_apply V' ⟨W, hV'⟩)
+  -- A point of the standard simplex of the face of `q` at `W`, read on the face at `W`.
+  let ψ := eqToHom (congrArg simplex h₁) ≫ inv (simplexFaceIso n W)
+  have hψ (y) : simplexFaceIso n W (ψ y) = eqToHom (congrArg simplex h₁) y := by
+    rw [CategoryTheory.comp_apply, IsIso.inv_hom_id_apply]
+  rw [← Quotient.out_eq (plShiftFace q _), ← Quotient.out_eq (plShiftFace q' _)]
+  refine sigma_mk_plShiftSetoid_eq_of_smul (h₁.trans h₂.symm)
+    (p := fun y => k₁ (ψ y) + k (ψ y) - k₂ (ψ y))
+    (((hk₁.addCircle_add hk).addCircle_sub hk₂).comp (Iso.isPLMap ψ)) fun y => ?_
+  have hy := hkq₂ (ψ y)
+  rw [← hkq (ψ y), ← hkq₁ (ψ y), smul_smul, hψ] at hy
+  simp only [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply] at hy
+  rw [← smul_left_cancel_iff ((k₂ (ψ y)).toCircle), hy, smul_smul, ← AddCircle.toCircle_add,
+    ← AddCircle.toCircle_add]
+  congr 2
+  abel
+
+omit [ContinuousSMul Circle E] in
+/-- Let `q` and `q'` be classes of maps from the standard simplices of the faces at `V` and `V'`
+of the standard `n`-simplex, whose faces at a common face `U` of the two are the same, as pairs
+of a dimension and a class. Then their faces at every face `W ≤ U` are the same too. -/
+theorem sigma_mk_plShiftFace_eq_of_le {n : ℕ} {V V' U W : (simplex.{0} n).Idx}
+    (hV : U ≤ V) (hV' : U ≤ V') (hWU : W ≤ U) (q : Quotient (plShiftSetoid E (V.val.card - 1)))
+    (q' : Quotient (plShiftSetoid E (V'.val.card - 1)))
+    (h : (⟨⟨_⟩, plShiftFace q ((simplexFaceIso n V).idxIso ⟨U, hV⟩)⟩ :
+        Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) =
+      ⟨⟨_⟩, plShiftFace q' ((simplexFaceIso n V').idxIso ⟨U, hV'⟩)⟩) :
+    (⟨⟨_⟩, plShiftFace q ((simplexFaceIso n V).idxIso ⟨W, hWU.trans hV⟩)⟩ :
+        Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid E m.down)) =
+      ⟨⟨_⟩, plShiftFace q' ((simplexFaceIso n V').idxIso ⟨W, hWU.trans hV'⟩)⟩ := by
+  obtain ⟨k, hk, hkq⟩ := exists_isPLMap_smul_out_of_plShiftFace_eq hV hV' q q' h
+  -- The shift on the face at `U`, restricted to the face at `W`.
+  let ψ := inv ((simplex.{0} n).faceFaceIso U ⟨W, hWU⟩)
+  exact sigma_mk_plShiftFace_eq_of_isPLMap_smul_out _ _ q q'
+    (hk.comp (isPLMap_face_val.comp (Iso.isPLMap ψ))) fun x => by
+      have hx : (ψ x).val = ⟨x.val, x.property.trans hWU⟩ :=
+        Subtype.ext (inv_faceFaceIso_apply_coe_coe (simplex.{0} n) U ⟨W, hWU⟩ x)
+      exact (congrArg (fun z => (k z).toCircle • _) hx).trans (hkq _)
 
 /-- The **circle MF-set of lifted simplices up to piecewise-linear shifts** of a space `E` with a
 jointly continuous action of `Circle` whose orbit projection is a principal `Circle`-bundle: its
