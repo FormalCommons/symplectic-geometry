@@ -42,6 +42,8 @@ circle cell composed with the map of spaces (`SymplecticGeometry.CircleCell.post
 (`SymplecticGeometry.CircleMFSet.Hom.ext`) and are compatible with the face shifts
 (`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`). A morphism with shift `0` is given
 by its map of spaces and its morphism of bases (`SymplecticGeometry.CircleMFSet.Hom.ofBase`).
+So is a morphism whose shifts exist index by index, and are then chosen
+(`SymplecticGeometry.CircleMFSet.Hom.ofExistsShift`).
 An isomorphism with shift `0` is given by an equivariant homeomorphism of the spaces and an
 isomorphism of the MF-sets of bases (`SymplecticGeometry.CircleMFSet.isoOfBaseIso`).
 Circle MF-sets and their morphisms form a category.
@@ -684,6 +686,41 @@ theorem Hom.ofBase_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
   (rfl)
 
 end OfBase
+
+section OfExistsShift
+
+/-- The morphism of circle MF-sets with map of spaces `φ` and morphism of bases `b`, when at
+each index some piecewise-linear shift makes the isomorphism of cells of `b` commute with the
+maps to the spaces after `φ`. The shifts are chosen; by freeness of the action on `Y'.space`
+they are unique, so the morphism is determined by `φ` and `b` (`hom_ext`). -/
+def Hom.ofExistsShift (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
+    (b : Y.base ⟶ Y'.base)
+    (h : ∀ i, ∃ c : Y.base.cell i → AddCircle (1 : ℝ),
+      (Y.base.cell i).triangulation.IsPLMap addCircle c ∧
+        ∀ n, (c n).toCircle • Y'.map (b.map i) (b.iso i n) = φ (Y.map i n)) :
+    Hom Y Y' where
+  spaceMap := φ
+  spaceMap_smul := hφ
+  base := b
+  shift i := (h i).choose
+  isPLMap_shift i := (h i).choose_spec.1
+  smul_map i := (h i).choose_spec.2
+
+variable (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
+  (b : Y.base ⟶ Y'.base)
+  (h : ∀ i, ∃ c : Y.base.cell i → AddCircle (1 : ℝ),
+    (Y.base.cell i).triangulation.IsPLMap addCircle c ∧
+      ∀ n, (c n).toCircle • Y'.map (b.map i) (b.iso i n) = φ (Y.map i n))
+
+@[simp]
+theorem Hom.ofExistsShift_spaceMap : (Hom.ofExistsShift φ hφ b h).spaceMap = φ :=
+  (rfl)
+
+@[simp]
+theorem Hom.ofExistsShift_base : (Hom.ofExistsShift φ hφ b h).base = b :=
+  (rfl)
+
+end OfExistsShift
 
 /-- The identity morphism of a circle MF-set: the identities of the space and of the base, with
 shift `0`. -/
