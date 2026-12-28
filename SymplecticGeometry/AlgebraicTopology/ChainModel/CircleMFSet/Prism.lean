@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Saturated
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitComap
+public import SymplecticGeometry.Topology.Algebra.MulAction
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Extension
 
 /-!
@@ -36,8 +37,8 @@ once: to the morphism `SymplecticGeometry.CircleMFSet.prismEnds hE` from the cir
 (`SymplecticGeometry.CircleMFSet.injective_simplicialPLMap_base_map`), and to the morphism from
 it to `Y` induced by the projection to `E`, followed by `G`.
 
-The trivial actions of `Circle` on `unitInterval` and on `Bool` are local instances of this file:
-neither type has a preferred action of `Circle`.
+The trivial actions of `Circle` on `unitInterval` and on `Bool`, `MulAction.trivial`, are local
+instances of this file: neither type has a preferred action of `Circle`.
 
 This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
 `design/circle-implicit-atlases.md`, following the proof of [Pardon2016, Lemma 8.7.10].
@@ -75,21 +76,13 @@ namespace SymplecticGeometry.CircleMFSet
 
 open CategoryTheory
 
-/-- The trivial action of `Circle` on `unitInterval`. -/
-local instance : MulAction Circle unitInterval where
-  smul _ t := t
-  one_smul _ := rfl
-  mul_smul _ _ _ := rfl
+local instance : MulAction Circle unitInterval := .trivial _ _
 
-local instance : ContinuousSMul Circle unitInterval := ⟨continuous_snd⟩
+local instance : ContinuousSMul Circle unitInterval := MulAction.continuousSMul_trivial
 
-/-- The trivial action of `Circle` on `Bool`. -/
-local instance : MulAction Circle Bool where
-  smul _ b := b
-  one_smul _ := rfl
-  mul_smul _ _ _ := rfl
+local instance : MulAction Circle Bool := .trivial _ _
 
-local instance : ContinuousSMul Circle Bool := ⟨continuous_snd⟩
+local instance : ContinuousSMul Circle Bool := MulAction.continuousSMul_trivial
 
 variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
   (hE : HasPrincipalOrbitBundle Circle E)
