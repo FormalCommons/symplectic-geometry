@@ -30,6 +30,8 @@ that action meets the concatenation `SymplecticGeometry.CylinderClass.trans` of 
 * `SymplecticGeometry.CylinderClass.vsub_trans_chain`: for classes `d j` from one loop to each
   loop of a chain, the difference of the last one with the first one followed by the
   concatenation along the chain is the sum of the differences at the steps of the chain.
+* `SymplecticGeometry.CylinderClass.coe_chain_vsub_chain`: the difference of the concatenations
+  of two chains of classes along the same loops is the sum of the differences of their classes.
 * `SymplecticGeometry.CylinderClass.trans_symm_trans_trans` and
   `SymplecticGeometry.CylinderClass.vadd_symm_trans_vadd`: the class `β.symm.trans β'` from the
   end of `β` to the end of `β'`, for two classes `β`, `β'` from the same loop, does not change
@@ -153,6 +155,27 @@ theorem vsub_trans_chain {r : C(AddCircle (1 : ℝ), X)} {k : ℕ}
             Fin.sum_univ_castSucc, add_comm]
           -- the summands agree up to `Fin.succ_castSucc`, which holds by unfolding `Fin`
           rfl
+
+/-- **The differences of two chains add up along the chain.** For loops `f 0, …, f k` and classes
+`c i` and `d i` of cylinders from `f i` to `f (i + 1)`, the difference of the concatenations
+`chain f d` and `chain f c` is, as a homology class, the sum over `i < k` of the differences of
+`d i` and `c i`. -/
+theorem coe_chain_vsub_chain {k : ℕ} (f : Fin (k + 1) → C(AddCircle (1 : ℝ), X))
+    (c d : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) :
+    (↑(chain f d -ᵥ chain f c : torusClasses (ZerothHomotopy.mk (f 0))) :
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+        (ModuleCat.of ℤ ℤ)).obj (TopCat.of X)) =
+      ∑ i, ↑(d i -ᵥ c i : torusClasses (ZerothHomotopy.mk (f i.castSucc))) := by
+  induction k with
+  | zero => rw [Fin.sum_univ_zero, chain_zero, chain_zero, vsub_self, ZeroMemClass.coe_zero]
+  | succ k ih =>
+    -- as in `chain_trans_trans_symm` (`Chain.lean`), the middle term is put in under `congrArg`
+    rw [chain_succ f d]
+    refine (congrArg Subtype.val (vsub_add_vsub_cancel _
+      ((chain (fun j ↦ f j.castSucc) fun i ↦ d i.castSucc).trans (c (Fin.last k)))
+      (chain f c))).symm.trans ?_
+    rw [chain_succ f c, AddSubgroup.coe_add, coe_trans_vsub_trans, trans_vsub_trans, ih,
+      Fin.sum_univ_castSucc, add_comm]
 
 end SymplecticGeometry.CylinderClass
 

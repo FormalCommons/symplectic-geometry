@@ -13,8 +13,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 # Faces and boundaries of circle cells, and attaching circle cells
 
 Let `E` be a space with a jointly continuous action of `Circle` whose orbit projection is a
-principal `Circle`-bundle, given by a proof `hE` of the field
-`SymplecticGeometry.CircleMFSet.exists_principalBundle`. A circle cell `X : CircleCell E`
+principal `Circle`-bundle, given by a proof `hE` of
+`SymplecticGeometry.HasPrincipalOrbitBundle Circle E`. A circle cell `X : CircleCell E`
 (`SymplecticGeometry.CircleCell`) gives two circle MF-sets with space `E`:
 
 * `SymplecticGeometry.CircleMFSet.faces hE X`, whose MF-set of bases is the MF-set of faces
@@ -120,9 +120,7 @@ namespace CircleMFSet
 universe v
 
 variable {E : Type v} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
-  (hE : ∃ A : MapFiber.Atlas Circle (Quotient.mk (orbitRel Circle E)),
-    letI := A.fiberBundle
-    PrincipalBundle Circle (OrbitFiber Circle E))
+  (hE : HasPrincipalOrbitBundle Circle E)
 
 /-! ### The circle MF-sets of faces and of the boundary -/
 
@@ -604,7 +602,7 @@ theorem attachCells_map_attachCellsIdx (a : α) :
 
 /-- The face shifts of an index of `Y` in the attachment are its face shifts in `Y`. The stratum
 and the point lie in the cell of the attachment, which is the cell of `Y` by
-`MFSet.attachCells_cell_toAttachCells_map`; stated this way, `simp` rewrites with the lemma. -/
+`MFSet.attachCells_cell_toAttachCells_map`. -/
 @[simp]
 theorem attachCells_faceShift_toAttachCells_map (i : Y.base.ι)
     (s : ((attachCells b hb).base.cell
@@ -618,7 +616,7 @@ theorem attachCells_faceShift_toAttachCells_map (i : Y.base.ι)
 /-- The face shift of the attached index of `X a` at a stratum `s` other than the greatest one
 is the shift of `b a` at `s`. At the greatest stratum it is `0`, by `faceShift_top`. The stratum
 and the point lie in the cell of the attachment, which is the face of the base of `X a` at `⊤` by
-`MFSet.attachCells_cell_attachCellsIdx`; stated this way, `simp` rewrites with the lemma. -/
+`MFSet.attachCells_cell_attachCellsIdx`. -/
 @[simp]
 theorem attachCells_faceShift_attachCellsIdx (a : α)
     (s : ((attachCells b hb).base.cell (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a)).Idx)
