@@ -83,7 +83,11 @@ comparison inside the twist by `k ⊗ o(E_I)`. The splitting and the currying do
 atlas, and the raw boundary maps are the identity on the twist, so they pass through by
 naturality (`TopCat.Sheaf.sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom`,
 `TopCat.Sheaf.sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom`), and the
-sign is that of the square above, twisted by `k ⊗ o(E_I)`.
+sign is that of the square above, twisted by `k ⊗ o(E_I)`. On the stalks at the points `ι_W z'` of
+the image of `W'`, with the base change morphisms evaluated by
+`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`, it reads as an equation of maps
+of stalks, in the form used to compare sections on germs
+(`regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap_stalk`).
 
 It also gives the squares of continuous maps among `W`, `W'` and the slices in `TopCat`, among
 them `ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`, the square of
@@ -576,6 +580,92 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
     sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom_assoc,
     sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom_assoc,
     Iso.hom_inv_id_app_assoc]
+
+/-! ### The sign for the twisted slice comparison on stalks -/
+
+/-- **The twisted slice comparison and the raw boundary maps on stalks.** With the notation of
+`regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap`, let `z'` be a
+point of the part `W'` of the boundary atlas `𝒜'` and `x = ι_W z'` its image in `W`. On the stalk
+of `w^* 𝓕_J` at `x`, the map of `regZeroSetSliceOrientationIso` of `𝒜`, followed by the map of the
+raw boundary map at `I` on the stalks at `ψ x = j'_I (ψ' z')`, moved to the stalk of `𝓕'_I` at
+`ψ' z'`, is `(-1) ^ r` times the map of the raw boundary map at `J` on the stalks at
+`w x = j'_J (w' z')`, moved to the stalk of `𝓕'_J` at `w' z'`, followed by the map of
+`regZeroSetSliceOrientationIso` of `𝒜'` on the stalks at `z'`. The stalks of the pullbacks are
+those of the sheaves at the images of the points, through Tau Ceti's
+`TopCat.Sheaf.stalkPullbackIso`; those of the pushforwards map to the stalks at the points by
+`TopCat.Presheaf.stalkPushforward`, after the identifications `TopCat.Presheaf.stalkSpecializes`
+of the stalks at equal points. -/
+theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap_stalk
+    {I J : Finset A} (h : I ⊆ J)
+    (z' : TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)) :
+    (TopCat.Presheaf.stalkFunctor _
+        (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).map
+        (𝒜.regZeroSetSliceOrientationIso k h).hom.hom ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (𝒜.regZeroSetSliceFootprint h))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I))
+        (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).inv ≫
+      (TopCat.Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom ≫
+      TopCat.Presheaf.stalkSpecializes _ (specializes_of_eq
+        (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion_apply h z')) ≫
+      TopCat.Presheaf.stalkPushforward _ _ _ _ =
+    (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+      ((TopCat.Sheaf.stalkPullbackIso _
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k J))
+          (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).inv ≫
+        (TopCat.Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetOrientationSheafBoundaryMap k J).hom ≫
+        TopCat.Presheaf.stalkSpecializes _ (specializes_of_eq
+          (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion_apply h
+            z')) ≫
+        TopCat.Presheaf.stalkPushforward _ _ _ _ ≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.subtypeVal
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) z').hom ≫
+        (TopCat.Presheaf.stalkFunctor _ z').map
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso k h).hom.hom ≫
+        (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
+          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))
+          z').inv) := by
+  -- instance search does not find the additivity of the stalk functor here, so name it
+  have := TopCat.instAdditivePresheafStalkFunctor (C := ModuleCat.{w} k)
+    (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')
+  -- the sheaf form, on the stalks at `x = ι_W z'`, carried to the stalk of `𝓕'_I` at `ψ' z'`
+  have key := congrArg (fun φ ↦
+    (sheafToPresheaf _ _ ⋙ TopCat.Presheaf.stalkFunctor _
+        (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).map φ ≫
+      TopCat.Presheaf.stalkPushforward _ _ _ z' ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))
+        z').inv)
+    (𝒜.regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap k h)
+  simp only [Functor.map_zsmul, Functor.map_comp, Preadditive.zsmul_comp, Category.assoc] at key
+  simp only [Functor.comp_map, ObjectProperty.ι_map, ObjectProperty.ι_obj] at key
+  rw [TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app,
+    TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc] at key
+  refine key.trans (congrArg _ ?_)
+  -- the base change morphism of the square `w' ≫ j'_J = ι_W ≫ w` on the stalks at `x`
+  have hb := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{w} k)
+    (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)
+    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) z'
+  -- the stalks in `hb` are written both as `stalk` and through `stalkFunctor`, which agree
+  -- only after unfolding, so `simp` cannot reassociate it: the steps are applied as terms
+  replace hb := ((Iso.comp_inv_eq _).1 ((Category.assoc _ _ _).trans hb)).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))
+  rw [← TopCat.Sheaf.stalkPullbackIso_inv_naturality_assoc]
+  refine whisker_eq _ ?_
+  -- move `ι_W_*` of the slice comparison of `𝒜'` past `stalkPushforward`, then use `hb`
+  refine (whisker_eq _ (TopCat.Presheaf.stalkPushforward_naturality_assoc _ _ _ _)).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ((eq_whisker hb _).trans ?_)
+  exact (Category.assoc _ _ _).trans (whisker_eq _
+    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
 
 end TauCeti.ImplicitAtlasWithBoundary
 
