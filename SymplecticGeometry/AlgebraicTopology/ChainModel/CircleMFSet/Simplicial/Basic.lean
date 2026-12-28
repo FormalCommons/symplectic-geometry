@@ -175,7 +175,8 @@ private theorem simplicialLift_spec (n : ℕ) (f : C(simplex.{0} n, orbitRel.Quo
   obtain ⟨G, hGf, hG⟩ := exists_lift_simplex_smul_of_faces.{0} hE f g
     (fun V hV => by
       simp only [g, hV, ↓reduceIte]
-      exact (ContinuousMap.continuous _).comp (simplexFaceIso n V).toContinuousMap.continuous)
+      exact (ContinuousMap.continuous _).comp
+        (ContinuousMap.ofClass (ConcreteCategory.hom (simplexFaceIso n V))).continuous)
     (fun V hV x => by
       rw [hg V hV, (ih _ (simplex_card_sub_one_lt hV) _).1, MFSet.singularFace_apply]
       exact congrArg f (congrArg Subtype.val (IsIso.hom_inv_id_apply _ x)))

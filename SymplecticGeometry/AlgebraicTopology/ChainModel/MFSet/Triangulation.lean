@@ -217,13 +217,13 @@ variable {X : Type*} [TopologicalSpace X]
 /-- A continuous map on the cell `Y.cell i`, read on the triangulated cell `τ.cell i` through
 the inverse of `τ.cellIso i`. -/
 def cellMap (i : Y.ι) (x : C(Y.cell i, X)) : C(τ.cell i, X) :=
-  x.comp (inv (τ.cellIso i)).toContinuousMap
+  x.comp (ContinuousMap.ofClass (ConcreteCategory.hom (inv (τ.cellIso i))))
 
 /-- A continuous map on `Y.cell i`, read on the triangulated cell `τ.cell i`, takes the values of
 the map. -/
 @[simp↓]
 theorem cellMap_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : τ.cell i) : τ.cellMap i x p = x p := by
-  rw [cellMap, ContinuousMap.comp_apply, PLCell.Iso.toContinuousMap_apply]
+  rw [cellMap, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass]
   exact congrArg x (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) p)
 
 end CellMap
