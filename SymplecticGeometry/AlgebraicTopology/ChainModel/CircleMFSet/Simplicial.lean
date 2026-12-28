@@ -49,9 +49,12 @@ by piecewise-linear ones; here the maps to `E` are only continuous, as
 * `SymplecticGeometry.CircleMFSet.exists_isPLMap_smul_simplicialLift_simplexFaceIso`: on each
   proper face, the lift differs from the lift of the face by a piecewise-linear shift.
 * `SymplecticGeometry.CircleMFSet.simplicial_base`,
+  `SymplecticGeometry.CircleMFSet.simplicial_cell`,
   `SymplecticGeometry.CircleMFSet.simplicial_faceIdx`,
+  `SymplecticGeometry.CircleMFSet.simplicial_faceIso`,
   `SymplecticGeometry.CircleMFSet.simplicial_map`: the indices and face indices are the singular
-  simplices of `E ⧸ Circle` and their faces, and the maps are the lifts.
+  simplices of `E ⧸ Circle` and their faces, the cells and face identifications are those of the
+  standard simplices, and the maps are the lifts.
 
 ## References
 
@@ -96,15 +99,55 @@ termination_by n
 decreasing_by exact simplex_card_sub_one_lt ‹_›
 
 omit [ContinuousSMul Circle E] in
-/-- The lifts `CircleMFSet.simplicialLift`, indexed by the singular simplices of `E ⧸ Circle`,
-read through the cast of standard simplices along an equality of singular simplices. -/
-theorem simplicialLift_eqToHom_apply {i j : (MFSet.singular (orbitRel.Quotient Circle E)).ι}
-    (h : j = i) (x : (MFSet.singular (orbitRel.Quotient Circle E)).cell j) :
-    simplicialLift hE i.1.down i.2
-        (eqToHom (congrArg (MFSet.singular (orbitRel.Quotient Circle E)).cell h) x) =
-      simplicialLift hE j.1.down j.2 x := by
-  subst h
-  rw [eqToHom_refl, CategoryTheory.id_apply]
+/-- The compatibility step of the induction that defines `CircleMFSet.simplicialLift`: let `W` be
+a proper face of a proper face `V` of the simplex of a singular simplex `f`, and suppose that the
+lift of the face `MFSet.singularFace f V` is, on each of its proper faces, a piecewise-linear
+shift of the lift of that face. Then on the face at `W`, the lift chosen at `V` is a
+piecewise-linear shift of the lift chosen at `W`. -/
+private theorem exists_isPLMap_smul_simplicialLift_of_lt (n : ℕ)
+    (f : C(simplex.{0} n, orbitRel.Quotient Circle E)) {V W : (simplex.{0} n).Idx}
+    (hWV : W ≤ V) (hWV' : W ≠ V)
+    (ih : ∀ U (_ : U ≠ ⊤), ∃ k : (simplex.{0} (V.val.card - 1)).face U → AddCircle (1 : ℝ),
+      ((simplex.{0} (V.val.card - 1)).face U).triangulation.IsPLMap addCircle k ∧
+        ∀ x, (k x).toCircle • simplicialLift hE (U.val.card - 1)
+            (MFSet.singularFace (MFSet.singularFace f V) U) (simplexFaceIso _ U x) =
+          simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V) x.val) :
+    ∃ k : (simplex.{0} n).face W → AddCircle (1 : ℝ),
+      ((simplex.{0} n).face W).triangulation.IsPLMap addCircle k ∧
+        ∀ x, (k x).toCircle •
+            simplicialLift hE (W.val.card - 1) (MFSet.singularFace f W) (simplexFaceIso n W x) =
+          simplicialLift hE (V.val.card - 1) (MFSet.singularFace f V)
+            (simplexFaceIso n V ⟨x.val, x.property.trans hWV⟩) := by
+  let Y := MFSet.singular (orbitRel.Quotient Circle E)
+  let i : Y.ι := ⟨⟨n⟩, f⟩
+  -- `W` is a proper face of the face at `V`; `u` is its image in the simplex of the face.
+  let t : ((simplex.{0} n).face V).Idx := ⟨W, hWV⟩
+  have hu : (simplexFaceIso n V).idxIso t ≠ ⊤ := fun h => hWV' (congrArg Subtype.val
+    ((simplexFaceIso n V).idxIso.injective (h.trans (simplexFaceIso n V).idxIso.map_top.symm)))
+  obtain ⟨k, hk, hkL⟩ := ih _ hu
+  let ψ := inv ((simplex.{0} n).faceFaceIso V t) ≫ Iso.face (simplexFaceIso n V) t
+  refine ⟨fun x => k (ψ x), hk.comp (Iso.isPLMap ψ), fun x => ?_⟩
+  set z := inv ((simplex.{0} n).faceFaceIso V t) x
+  have hz : x.val = z.val.val := by
+    rw [← faceFaceIso_apply_coe, IsIso.inv_hom_id_apply]
+  have hy : (ψ x).val = simplexFaceIso n V z.val := by
+    rw [CategoryTheory.comp_apply, Iso.face_apply_coe]
+  have hzx : (⟨x.val, x.property.trans hWV⟩ : (simplex.{0} n).face V) = z.val :=
+    Subtype.ext hz
+  -- The face of the face of `f` at `u` is the face of `f` at `W`, with the same points. The
+  -- indices and face identifications of `MFSet.singular` are by definition those written here
+  -- (`MFSet.singular_faceIdx`, `MFSet.singular_faceIso`); they are not rewritten, since the type
+  -- of the lift depends on the index.
+  have hL : simplicialLift hE (W.val.card - 1) (MFSet.singularFace f W) (simplexFaceIso n W x) =
+      simplicialLift hE (((simplexFaceIso n V).idxIso t).val.card - 1)
+        (MFSet.singularFace (MFSet.singularFace f V) ((simplexFaceIso n V).idxIso t))
+        (simplexFaceIso _ _ (ψ x)) :=
+    (congrArg (simplicialLift hE _ _) (Y.faceIso_faceIso_apply_of_eq (i := i) (s := V) (t := t)
+      z rfl rfl (Y.faceIdx_faceIdx i V t) (ψ x) hy x hz).symm).trans
+      (Y.apply_eqToHom_cell (fun j => ⇑(simplicialLift hE j.1.down j.2))
+        (Y.faceIdx_faceIdx i V t) _)
+  rw [hL, hzx, ← hy]
+  exact hkL (ψ x)
 
 /-- The lifts `CircleMFSet.simplicialLift` lift the singular simplices, and on each proper face
 they are piecewise-linear shifts of the lifts of the faces. -/
@@ -142,33 +185,10 @@ private theorem simplicialLift_spec (n : ℕ) (f : C(simplex.{0} n, orbitRel.Quo
         -- The point `⟨x.val, _⟩` of the face at `W` is `x`, by eta for subtypes.
         exact ⟨0, isPLMap_const _ _ 0, fun x => by
           rw [Pi.zero_apply, AddCircle.toCircle_zero, one_smul]; rfl⟩
-      · -- `W` is a proper face of the face at `V`: use the shift of the lift chosen at
-        -- `singularFace f V`, at the image `u` of `W`, through the face of `simplexFaceIso n V`.
-        let t : ((simplex.{0} n).face V).Idx := ⟨W, hWV⟩
-        have hu : (simplexFaceIso n V).idxIso t ≠ ⊤ := fun h => hWV' (congrArg Subtype.val
-          ((simplexFaceIso n V).idxIso.injective
-            (h.trans (simplexFaceIso n V).idxIso.map_top.symm)))
-        obtain ⟨k, hk, hkL⟩ :=
-          (ih _ (simplex_card_sub_one_lt hV) (MFSet.singularFace f V)).2 _ hu
-        let ψ := inv ((simplex.{0} n).faceFaceIso V t) ≫ Iso.face (simplexFaceIso n V) t
-        refine ⟨fun x => k (ψ x), hk.comp (Iso.isPLMap ψ), fun x => ?_⟩
-        set z := inv ((simplex.{0} n).faceFaceIso V t) x
-        have hz : x.val = z.val.val :=
-          (congrArg Subtype.val
-            (IsIso.inv_hom_id_apply ((simplex.{0} n).faceFaceIso V t) x)).symm.trans
-            (faceFaceIso_apply_coe _ _ _ z)
-        have hy : (ψ x).val = simplexFaceIso n V z.val :=
-          (congrArg Subtype.val (CategoryTheory.comp_apply _ _ x)).trans (Iso.face_apply_coe _ _ _)
-        refine ((congrArg (_ • ·) (hg W (ne_top_of_le_ne_top hV hWV) x)).trans ?_).trans
-          (hg V hV _).symm
-        refine Eq.trans ?_ ((hkL (ψ x)).trans (congrArg _ (hy.trans
-          (congrArg _ (Subtype.ext hz.symm)))))
-        refine congrArg _ (Eq.trans ?_ (simplicialLift_eqToHom_apply hE
-          ((MFSet.singular (orbitRel.Quotient Circle E)).faceIdx_faceIdx ⟨⟨n⟩, f⟩ V t) _))
-        exact congrArg _ ((MFSet.singular (orbitRel.Quotient Circle E)).faceIso_faceIso_apply_of_eq
-          (i := ⟨⟨n⟩, f⟩) (s := V) (t := t) z rfl rfl
-          ((MFSet.singular (orbitRel.Quotient Circle E)).faceIdx_faceIdx ⟨⟨n⟩, f⟩ V t) (ψ x) hy x
-          hz).symm)
+      · obtain ⟨k, hk, hkL⟩ := exists_isPLMap_smul_simplicialLift_of_lt hE n f hWV hWV'
+          (ih _ (simplex_card_sub_one_lt hV) (MFSet.singularFace f V)).2
+        exact ⟨k, hk, fun x => by
+          rw [hg W (ne_top_of_le_ne_top hV hWV), hkL]; exact (hg V hV _).symm⟩)
   exact ⟨G, hGf, fun V hV => by simpa only [hg V hV] using hG V hV⟩
 
 /-- The lift of a singular simplex `f` lies over `f`. -/
@@ -208,9 +228,9 @@ theorem exists_isPLMap_smul_simplicialLift_faceIso
   by_cases hs : s = ⊤
   · subst hs
     refine ⟨0, isPLMap_const _ _ 0, fun x => ?_⟩
-    rw [Pi.zero_apply, AddCircle.toCircle_zero, one_smul, MFSet.faceIso_top_apply,
-      simplicialLift_eqToHom_apply]
-    exact ((MFSet.singular (orbitRel.Quotient Circle E)).faceIdx_top i).symm
+    rw [Pi.zero_apply, AddCircle.toCircle_zero, one_smul, MFSet.faceIso_top_apply]
+    exact (MFSet.singular (orbitRel.Quotient Circle E)).apply_eqToHom_cell
+      (fun j => ⇑(simplicialLift hE j.1.down j.2)) (MFSet.faceIdx_top _ i).symm x.val
   · exact exists_isPLMap_smul_simplicialLift_simplexFaceIso hE i.1.down i.2 hs
 
 /-- The **standard simplicial circle MF-set** of a space `E` with a jointly continuous action of
@@ -241,6 +261,13 @@ theorem simplicial_base : (simplicial hE).base = MFSet.singular (orbitRel.Quotie
 theorem simplicial_space : (simplicial hE).space = E :=
   (rfl)
 
+/-- The cell of a singular simplex `(n, f)` in the standard simplicial circle MF-set is the
+standard `n`-simplex. -/
+@[simp]
+theorem simplicial_cell (i : (simplicial hE).base.ι) :
+    (simplicial hE).base.cell i = PLCell.simplex.{0} i.1.down :=
+  (rfl)
+
 /-- The face of a singular simplex `(n, f)` at a nonempty set `V` of vertices, in the standard
 simplicial circle MF-set, has the index `(V.card - 1, MFSet.singularFace f V)`. -/
 @[simp]
@@ -248,15 +275,23 @@ theorem simplicial_faceIdx (i : (simplicial hE).base.ι) (V : ((simplicial hE).b
     (simplicial hE).base.faceIdx i V = ⟨⟨V.val.card - 1⟩, MFSet.singularFace i.2 V⟩ :=
   (rfl)
 
+/-- In the standard simplicial circle MF-set, the face of the cell of `(n, f)` at a nonempty set
+`V` of vertices is identified with the standard simplex of dimension `V.card - 1` by
+`PLCell.simplexFaceIso n V`. -/
+@[simp]
+theorem simplicial_faceIso (i : (simplicial hE).base.ι) (V : ((simplicial hE).base.cell i).Idx) :
+    (simplicial hE).base.faceIso i V = PLCell.simplexFaceIso i.1.down V :=
+  (rfl)
+
 /-- The map of the standard simplicial circle MF-set at a singular simplex `(n, f)` is the lift
 `CircleMFSet.simplicialLift hE n f`. -/
+@[simp]
 theorem simplicial_map (i : (simplicial hE).base.ι) :
     (simplicial hE).map i = simplicialLift hE i.1.down i.2 :=
   (rfl)
 
 /-- The map of the standard simplicial circle MF-set at a singular simplex `(n, f)` lies over
 `f`. -/
-@[simp]
 theorem mk_simplicial_map_apply (i : (simplicial hE).base.ι) (x : (simplicial hE).base.cell i) :
     (Quotient.mk _ ((simplicial hE).map i x) : orbitRel.Quotient Circle E) = i.2 x :=
   mk_simplicialLift_apply hE i.1.down i.2 x
