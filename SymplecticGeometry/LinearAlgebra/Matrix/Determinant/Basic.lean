@@ -1,0 +1,44 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+/-!
+# Rows of a square matrix with nonzero determinant
+
+A matrix with a zero row has determinant zero (`Matrix.det_eq_zero_of_row_eq_zero`). This file
+states the contrapositive: every row of a square matrix with nonzero determinant is nonzero
+(`Matrix.row_ne_zero_of_det_ne_zero`). For the `2 × 2` matrix `Matrix.of ![u, v]` with rows `u`
+and `v` it gives both `u ≠ 0` and `v ≠ 0` (`Matrix.left_ne_zero_of_det_ne_zero`,
+`Matrix.right_ne_zero_of_det_ne_zero`), which `simp` does not reach from the general statement.
+-/
+
+public section
+
+namespace Matrix
+
+variable {R : Type*} [CommRing R]
+
+/-- Every row of a square matrix with nonzero determinant is nonzero. -/
+theorem row_ne_zero_of_det_ne_zero {n : Type*} [Fintype n] [DecidableEq n] {A : Matrix n n R}
+    (h : A.det ≠ 0) (i : n) : A i ≠ 0 :=
+  fun hi ↦ h (det_eq_zero_of_row_eq_zero i fun j ↦ by simp [hi])
+
+variable {u v : Fin 2 → R}
+
+/-- If the matrix with rows `u` and `v` has nonzero determinant, its first row `u` is nonzero. -/
+theorem left_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : u ≠ 0 :=
+  row_ne_zero_of_det_ne_zero h 0
+
+/-- If the matrix with rows `u` and `v` has nonzero determinant, its second row `v` is
+nonzero. -/
+theorem right_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : v ≠ 0 :=
+  row_ne_zero_of_det_ne_zero h 1
+
+end Matrix
+
+end

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 
 /-!
 # The components contracted by forgetting marks

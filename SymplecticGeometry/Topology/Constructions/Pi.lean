@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.NhdsWithin
 
 /-!
-# Neighbourhoods under finite products of maps
+# Neighbourhoods and dense sets in products
 
 Let `G i : X i → Y i` be finitely many maps such that the neighbourhoods of `G i (x i)` are finer
 than the image under `G i` of the neighbourhoods of a point `x i` within a set `s i`: each
@@ -18,6 +18,10 @@ product map `Pi.map G` has the same property at `x` within the box `univ.pi s`
 subspaces `s i` maps neighbourhoods within the product of the `s i` onto neighbourhoods. The proof
 is `Filter.map_piMap_pi_finite`; the statement is the analogue for neighbourhoods within a set of
 `IsOpenMap.piMap`.
+
+In a product of spaces in which no point `x i` is isolated, the points none of whose coordinates
+is `x i` form a dense set (`dense_setOf_forall_ne`), by `dense_pi` and
+`dense_compl_singleton`.
 -/
 
 public section
@@ -35,5 +39,11 @@ theorem nhds_piMap_le_map_nhdsWithin_univ_pi {ι : Type*} [Finite ι] {X Y : ι 
     𝓝 (Pi.map G x) ≤ map (Pi.map G) (𝓝[univ.pi s] x) := by
   rw [nhds_pi, nhdsWithin_pi_univ_eq, ← Filter.pi, map_piMap_pi_finite]
   exact Filter.pi_mono hG
+
+/-- In a product of spaces `X i` in which no point `x i` is isolated, the points `t` with
+`t i ≠ x i` for every `i` form a dense set. -/
+theorem dense_setOf_forall_ne {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)]
+    (x : ∀ i, X i) [∀ i, NeBot (𝓝[≠] x i)] : Dense {t : ∀ i, X i | ∀ i, t i ≠ x i} := by
+  simpa [Set.pi] using dense_pi univ fun i _ ↦ dense_compl_singleton (x i)
 
 end
