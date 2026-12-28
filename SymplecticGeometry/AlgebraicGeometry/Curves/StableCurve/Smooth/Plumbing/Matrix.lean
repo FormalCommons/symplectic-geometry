@@ -848,12 +848,10 @@ theorem eventually_eq_of_det_eq_zero [TopologicalSpace K] [IsTopologicalRing K] 
   by_cases hpq : p = q
   · exact Eventually.of_forall fun _ _ _ ↦ hpq
   by_cases hv : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1
-  · have hdet : ContinuousAt (fun x ↦ (Matrix.of ![Y x p, Y x q]).det) x₀ := by
-      refine (continuous_id.matrix_det.continuousAt).comp (f := fun x ↦ Matrix.of ![Y x p, Y x q])
-        (continuousAt_pi.2 fun a ↦ continuousAt_pi.2 fun b ↦ ?_)
-      fin_cases a
-      · exact (continuous_apply b).continuousAt.comp ((continuous_apply p).continuousAt.comp hY)
-      · exact (continuous_apply b).continuousAt.comp ((continuous_apply q).continuousAt.comp hY)
+  · have hdet : ContinuousAt (fun x ↦ (Matrix.of ![Y x p, Y x q]).det) x₀ :=
+      continuous_id.matrix_det.continuousAt.comp
+        (((continuous_apply p).continuousAt.comp hY).matrixVecCons
+          (((continuous_apply q).continuousAt.comp hY).matrixVecCons continuousAt_const))
     filter_upwards [hdet.eventually_ne fun h ↦ hpq (hy p q hv h)] with x hx _ h
     exact absurd h hx
   · exact Eventually.of_forall fun _ h ↦ absurd h hv
