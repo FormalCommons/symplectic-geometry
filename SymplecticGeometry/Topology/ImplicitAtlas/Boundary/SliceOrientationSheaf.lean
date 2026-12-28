@@ -170,8 +170,9 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
             {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
               (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).boundary
               (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}))
-          (i := TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph J
-            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).toContinuousMap)
+          (i := (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (𝒜.regLocusBoundaryHomeomorph J
+              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf))).hom)
           (i' := TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
             (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
             (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
@@ -213,6 +214,10 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   -- the twist by the base change of the identity of the orientation line is the identity,
   -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
   simp [regLocusBoundaryOrientationSheafIso_def]
+  -- `rfl`: the map `i` of the base change square is `TopCat.ofHom` of `φ_J` in `key` and
+  -- `(TopCat.isoOfHomeo φ_J).hom` here, the form of the source of
+  -- `regLocusBoundaryOrientationSheafIso`; the two agree by unfolding `TopCat.isoOfHomeo`
+  rfl
 
 /-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where
 `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the morphism
@@ -329,7 +334,8 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   have hsq : TopCat.ofHom (ContinuousMap.subtypeVal
         {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners hfJ).boundary
           (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}) ≫
-        TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph J hfJ).toContinuousMap =
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusBoundaryHomeomorph J hfJ)).hom =
       TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
           (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm).toContinuousMap ≫
         TopCat.ofHom (ContinuousMap.subtypeVal
