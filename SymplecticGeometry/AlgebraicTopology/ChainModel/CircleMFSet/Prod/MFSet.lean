@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Monoidal
 
 /-!
 # The product of a circle MF-set with an MF-set
@@ -32,6 +32,16 @@ of MF-sets: `SymplecticGeometry.CircleMFSet.forgetProdMFSetIso Y M` is an isomor
 interchange of factors `((n, m), u) ↦ ((n, u), m)`
 (`SymplecticGeometry.CircleCell.prodCellTotalIso`) on each cell. It is natural in both factors.
 
+The associator `SymplecticGeometry.CircleMFSet.prodMFSetAssoc Y M M'`, from the product of
+`Y.prodMFSet M` with `M'` to `Y.prodMFSet (M.prod M')`, and the right unitor
+`SymplecticGeometry.CircleMFSet.prodMFSetPoint Y`, from `Y.prodMFSet MFSet.point` to `Y`, are the
+identity on the space of `Y`, with shift `0`, over the associator `MFSet.prodAssoc` and the right
+unitor `MFSet.prodPoint` of MF-sets on bases. Their naturality, the pentagon identity and the
+triangle identity follow from those of `MFSet.prodAssoc` and `MFSet.prodPoint`, since a morphism
+of circle MF-sets is determined by its map of spaces and its morphism of bases
+(`SymplecticGeometry.CircleMFSet.hom_ext`). These are the identities of a right action of the
+monoidal category of MF-sets on circle MF-sets.
+
 This is the product of an $S^1$-MF-set with an MF-set of Pardon [Pardon2016, §8.7], for the
 trivial circle cells of `CircleMFSet/Basic.lean`.
 
@@ -42,6 +52,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`.
   a morphism of MF-sets.
 * `SymplecticGeometry.CircleMFSet.forgetProdMFSetIso`: the comparison of the forgetful functor
   with the product with an MF-set.
+* `SymplecticGeometry.CircleMFSet.prodMFSetAssoc`: the associator.
+* `SymplecticGeometry.CircleMFSet.prodMFSetPoint`: the right unitor.
 
 ## Main results
 
@@ -52,6 +64,12 @@ trivial circle cells of `CircleMFSet/Basic.lean`.
   identities and composition.
 * `SymplecticGeometry.CircleMFSet.forget_map_prodMFSetMap_comp_forgetProdMFSetIso_hom`: the
   comparison with the forgetful functor is natural in both factors.
+* `SymplecticGeometry.CircleMFSet.prodMFSetMap_prodMFSetMap_comp_prodMFSetAssoc_hom`,
+  `SymplecticGeometry.CircleMFSet.prodMFSetMap_comp_prodMFSetPoint_hom`: naturality of the
+  associator and of the right unitor.
+* `SymplecticGeometry.CircleMFSet.prodMFSetAssoc_pentagon`: the pentagon identity.
+* `SymplecticGeometry.CircleMFSet.prodMFSetAssoc_hom_comp_prodMFSetMap_pointProd_hom`: the triangle
+  identity.
 
 ## References
 
@@ -344,6 +362,188 @@ theorem forget_map_prodMFSetMap_comp_forgetProdMFSetIso_hom (f : Y ⟶ Y') (g : 
     -- see through.
     erw [eqToHom_refl, Category.comp_id]
     exact prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso f g p
+
+/-! ### The associator -/
+
+variable (Y M M' M'')
+
+/-- The **associator of the product of a circle MF-set with MF-sets**,
+`(Y × M) × M' ≅ Y × (M × M')`: both morphisms are the identity on the space of `Y`, have shift
+`0`, and are the associator `MFSet.prodAssoc` of the MF-sets of bases and its inverse. -/
+def prodMFSetAssoc : (Y.prodMFSet M).prodMFSet M' ≅ Y.prodMFSet (M.prod M') where
+  hom :=
+    { spaceMap := ContinuousMap.id _
+      spaceMap_smul _ _ := rfl
+      base := (MFSet.prodAssoc Y.base M M').hom
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      smul_map p n := by
+        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply]
+        -- Both sides are `Y.map p.1.1 n.1.1`: the maps of the two products send a point to the
+        -- image of its first coordinate, and `PLCell.prodAssoc` reassociates the coordinates.
+        exact congrArg (fun x => Y.map p.1.1 x.1) (congrFun
+          (PLCell.coe_prodAssoc (Y.base.cell p.1.1) (M.cell p.1.2) (M'.cell p.2)) n :) }
+  inv :=
+    { spaceMap := ContinuousMap.id _
+      spaceMap_smul _ _ := rfl
+      base := (MFSet.prodAssoc Y.base M M').inv
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      smul_map q n := by
+        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply, MFSet.prodAssoc_inv_iso]
+        -- As for the morphism, with the inverse of `PLCell.prodAssoc`.
+        exact congrArg (fun x => Y.map q.1 x.1.1) (congrFun
+          (PLCell.coe_inv_prodAssoc (Y.base.cell q.1) (M.cell q.2.1) (M'.cell q.2.2)) n :) }
+  hom_inv_id := hom_ext (rfl) (MFSet.prodAssoc Y.base M M').hom_inv_id
+  inv_hom_id := hom_ext (rfl) (MFSet.prodAssoc Y.base M M').inv_hom_id
+
+@[simp]
+theorem prodMFSetAssoc_hom_spaceMap :
+    Hom.spaceMap (prodMFSetAssoc Y M M').hom = ContinuousMap.id _ :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetAssoc_hom_base :
+    Hom.base (prodMFSetAssoc Y M M').hom = (MFSet.prodAssoc Y.base M M').hom :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetAssoc_hom_shift_apply (p : (Y.base.ι × M.ι) × M'.ι)
+    (n : ((Y.base.cell p.1.1).prod (M.cell p.1.2)).prod (M'.cell p.2)) :
+    Hom.shift (prodMFSetAssoc Y M M').hom p n = 0 :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetAssoc_inv_spaceMap :
+    Hom.spaceMap (prodMFSetAssoc Y M M').inv = ContinuousMap.id _ :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetAssoc_inv_base :
+    Hom.base (prodMFSetAssoc Y M M').inv = (MFSet.prodAssoc Y.base M M').inv :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetAssoc_inv_shift_apply (q : Y.base.ι × (M.ι × M'.ι))
+    (n : (Y.base.cell q.1).prod ((M.cell q.2.1).prod (M'.cell q.2.2))) :
+    Hom.shift (prodMFSetAssoc Y M M').inv q n = 0 :=
+  (rfl)
+
+variable {Y M M'}
+
+/-- **Naturality of the associator** of the product of a circle MF-set with MF-sets: for
+`f : Y ⟶ Y'`, `g : M ⟶ N` and `h : M' ⟶ N'`, `((f × g) × h) ≫ α = α ≫ (f × (g × h))`. -/
+@[reassoc]
+theorem prodMFSetMap_prodMFSetMap_comp_prodMFSetAssoc_hom {N N' : MFSet.{0}} (f : Y ⟶ Y')
+    (g : M ⟶ N) (h : M' ⟶ N') :
+    prodMFSetMap (prodMFSetMap f g) h ≫ (prodMFSetAssoc Y' N N').hom =
+      (prodMFSetAssoc Y M M').hom ≫ prodMFSetMap f (MFSet.prodMap g h) :=
+  hom_ext (rfl) (by
+    simp only [comp_base, prodMFSetMap_base, prodMFSetAssoc_hom_base]
+    exact MFSet.prodMap_prodMap_comp_prodAssoc_hom (Hom.base f) g h)
+
+variable (Y M M')
+
+/-- **The pentagon identity** for the associator of the product of a circle MF-set with
+MF-sets, from `((Y × M) × M') × M''` to `Y × (M × (M' × M''))`, with the associator
+`MFSet.prodAssoc` where two MF-sets are reassociated. -/
+@[reassoc]
+theorem prodMFSetAssoc_pentagon :
+    prodMFSetMap (prodMFSetAssoc Y M M').hom (𝟙 M'') ≫ (prodMFSetAssoc Y (M.prod M') M'').hom ≫
+        prodMFSetMap (𝟙 Y) (MFSet.prodAssoc M M' M'').hom =
+      (prodMFSetAssoc (Y.prodMFSet M) M' M'').hom ≫ (prodMFSetAssoc Y M (M'.prod M'')).hom :=
+  hom_ext (rfl) (by
+    simp only [comp_base, prodMFSetMap_base, prodMFSetAssoc_hom_base, id_base]
+    exact MFSet.prodAssoc_pentagon Y.base M M' M'')
+
+/-! ### The right unitor -/
+
+/-- The **right unitor of the product of a circle MF-set with MF-sets**,
+`Y × MFSet.point ≅ Y`: both morphisms are the identity on the space of `Y`, have shift `0`, and
+are the right unitor `MFSet.prodPoint` of the MF-set of bases and its inverse. -/
+def prodMFSetPoint : Y.prodMFSet MFSet.point ≅ Y where
+  hom :=
+    { spaceMap := ContinuousMap.id _
+      spaceMap_smul _ _ := rfl
+      base := (MFSet.prodPoint Y.base).hom
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      smul_map p n := by
+        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply, MFSet.prodPoint_hom_iso]
+        -- Both sides are `Y.map p.1 n.1`: the index `(MFSet.prodPoint Y.base).hom.map p` is `p.1`
+        -- by definition (`MFSet.prodPoint_hom_map`), and `PLCell.prodSimplexZero` is the first
+        -- projection; the point depends on the index, so `rw` cannot replace it.
+        exact congrArg (Y.map p.1) (congrFun (PLCell.coe_prodSimplexZero (Y.base.cell p.1)) n :) }
+  inv :=
+    { spaceMap := ContinuousMap.id _
+      spaceMap_smul _ _ := rfl
+      base := (MFSet.prodPoint Y.base).inv
+      shift _ _ := 0
+      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+      smul_map i n := by
+        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply, MFSet.prodPoint_inv_iso]
+        -- The index `(MFSet.prodPoint Y.base).inv.map i` is `(i, PUnit.unit)` by definition
+        -- (`MFSet.prodPoint_inv_map`), and the map of the product there sends `(n, _)` to
+        -- `Y.map i n`.
+        exact congrArg (fun x => Y.map i x.1) (PLCell.inv_prodSimplexZero_apply (Y.base.cell i) n) }
+  hom_inv_id := hom_ext (rfl) (MFSet.prodPoint Y.base).hom_inv_id
+  inv_hom_id := hom_ext (rfl) (MFSet.prodPoint Y.base).inv_hom_id
+
+@[simp]
+theorem prodMFSetPoint_hom_spaceMap :
+    Hom.spaceMap (prodMFSetPoint Y).hom = ContinuousMap.id _ :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetPoint_hom_base :
+    Hom.base (prodMFSetPoint Y).hom = (MFSet.prodPoint Y.base).hom :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetPoint_hom_shift_apply (p : Y.base.ι × MFSet.point.{0}.ι)
+    (n : (Y.base.cell p.1).prod (MFSet.point.cell p.2)) :
+    Hom.shift (prodMFSetPoint Y).hom p n = 0 :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetPoint_inv_spaceMap :
+    Hom.spaceMap (prodMFSetPoint Y).inv = ContinuousMap.id _ :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetPoint_inv_base :
+    Hom.base (prodMFSetPoint Y).inv = (MFSet.prodPoint Y.base).inv :=
+  (rfl)
+
+@[simp]
+theorem prodMFSetPoint_inv_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
+    Hom.shift (prodMFSetPoint Y).inv i n = 0 :=
+  (rfl)
+
+variable {Y}
+
+/-- **Naturality of the right unitor** of the product of a circle MF-set with MF-sets: for
+`f : Y ⟶ Y'`, `(f × 𝟙 point) ≫ ρ = ρ ≫ f`. -/
+@[reassoc]
+theorem prodMFSetMap_comp_prodMFSetPoint_hom (f : Y ⟶ Y') :
+    prodMFSetMap f (𝟙 MFSet.point) ≫ (prodMFSetPoint Y').hom = (prodMFSetPoint Y).hom ≫ f :=
+  hom_ext (rfl) (by
+    simp only [comp_base, prodMFSetMap_base, prodMFSetPoint_hom_base]
+    exact MFSet.prodMap_comp_prodPoint_hom (Hom.base f))
+
+variable (Y)
+
+/-- **The triangle identity** for the associator and the unitors of the product of a circle
+MF-set with MF-sets: the associator `(Y × point) × M ≅ Y × (point × M)` followed by the left
+unitor `MFSet.pointProd` of `M` on the second factor is the right unitor of `Y` times `M`. -/
+@[reassoc]
+theorem prodMFSetAssoc_hom_comp_prodMFSetMap_pointProd_hom :
+    (prodMFSetAssoc Y MFSet.point M).hom ≫ prodMFSetMap (𝟙 Y) (MFSet.pointProd M).hom =
+      prodMFSetMap (prodMFSetPoint Y).hom (𝟙 M) :=
+  hom_ext (rfl) (by
+    simp only [comp_base, prodMFSetMap_base, prodMFSetAssoc_hom_base, prodMFSetPoint_hom_base,
+      id_base]
+    exact MFSet.prodAssoc_hom_comp_prodMap_pointProd_hom Y.base M)
 
 end CircleMFSet
 

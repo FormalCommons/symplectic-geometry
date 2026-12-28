@@ -140,7 +140,10 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
     refine congrArg (fun φ ↦ φ.hom)
       (((orientationSheafEquivariantStructure k I ρ).restrict C hC).homMk_twistIso_hom
         ((Representation.orientation τ).baseChange k) g |>.trans ?_)
-    rw [Representation.baseChange_orientation_inv_eq_symm]
+    -- `hA` still states the first factor as the raw component, which `homMk_twistIso_hom` now
+    -- writes through `TopCat.Sheaf.pushforwardSheafComposeIso`
+    rw [Representation.baseChange_orientation_inv_eq_symm,
+      TopCat.Sheaf.pushforwardSheafComposeIso_inv]
     -- `hR` is the isomorphism of `g` of the restriction, as a morphism of sheaves
     congr 1
     exact eq_whisker (Functor.congr_map _ (InducedCategory.hom_ext hR)) _
