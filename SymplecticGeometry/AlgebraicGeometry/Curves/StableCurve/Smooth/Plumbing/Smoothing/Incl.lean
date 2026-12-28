@@ -97,6 +97,8 @@ relation above.
   from those flag points, the map is open.
 * `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`: the
   points off the necks that the map identifies.
+* `TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_specialPoint_iff`: the points off the necks
+  that the map sends to the image of a surviving special point.
 
 ## References
 
@@ -660,6 +662,32 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
     ← ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq hr.det_ne_zero
       (fun _ hf ↦ hf) ((FlagPairData.contractClass_contractBase _ _ _).trans hc.symm) w
       (OnePoint.toHomogeneous z'), hT]
+
+/-- **The points off the necks sent to a surviving special point.** Let the radii `r` fit the
+necks, let the vectors `y p` not vanish, and let `σ` be a mark or a flag point of a node with
+`τ f = 0`. A point `p` off the necks has the same image in the glued curve of the smoothed tree as
+`σ`, at the point of its vector, exactly when `p` is that point, or `p` and `σ` are the two flag
+points of a node `f` with `τ f = 0`, at the points of their vectors: across a smoothed node, a
+point off the necks meets no such special point. -/
+theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_specialPoint_iff (hr : C.NeckDiscs Z y τ r)
+    (hy0 : ∀ p, y p ≠ 0) {p : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks Z τ r)
+    {σ : C.Flag × Bool ⊕ L} (hσ : ∀ e, σ = .inl e → τ e.1 = 0) :
+    C.smoothingIncl τ h hy p = C.smoothingIncl τ h hy
+        ⟨(C.marking.specialPoint σ).1, OnePoint.ofHomogeneous (y σ)⟩ ↔
+      p = ⟨(C.marking.specialPoint σ).1, OnePoint.ofHomogeneous (y σ)⟩ ∨
+        ∃ (f : C.Flag) (s : Bool), τ f = 0 ∧
+          p = ⟨(C.marking.specialPoint (.inl (f, s))).1,
+            OnePoint.ofHomogeneous (y (.inl (f, s)))⟩ ∧
+          (⟨(C.marking.specialPoint σ).1, OnePoint.ofHomogeneous (y σ)⟩ :
+            Σ _ : C.V, OnePoint ℂ) =
+            ⟨(C.marking.specialPoint (.inl (f, !s))).1,
+              OnePoint.ofHomogeneous (y (.inl (f, !s)))⟩ := by
+  rw [hr.smoothingIncl_eq_smoothingIncl_iff hy0 hp (hr.mk_specialPoint_mem_offNecks hσ)]
+  refine ⟨fun h' ↦ ?_, fun h' ↦ h'.imp_right .inl⟩
+  rcases h' with h' | h' | ⟨e, ht, hs, htg, hrel⟩
+  · exact .inl h'
+  · exact .inr h'
+  · exact (not_mul_eq_of_specialPoint hr hp hσ e ht hs htg hrel).elim
 
 end Relation
 
