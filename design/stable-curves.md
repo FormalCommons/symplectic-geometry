@@ -757,7 +757,7 @@ except `GluingChart.lean`.
 - `Smooth/NodeChart/`: the node charts at `nodeLocus L` (decision 11), in
   `Smooth/NodeChart/Chart.lean`, and `nodalCurveFamily L : NodalCurveFamily _ (Moduli L)
   (Moduli (Option L)) (curveSmoothLocus L)`.
-- `Smooth/Remark.lean`: `remarkBase`, `remarkMove` (decision 16), their
+- `Smooth/Remark/`: `remarkBase`, `remarkMove` (decision 16), their
   smoothness off the nodes and continuity through them.
 - `Smooth/Plumbing/Branch.lean`: for the branch matrices of decision 16,
   `Z e * !![0, τ f; 1, 0] * adjugate (Z e.rev)` for matrices `Z e` of
@@ -821,7 +821,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 14 | Stable genus-zero curves are trees | `StableMap/TreeCurve.lean` | — | 300 |
 | 15 | The gluing condition on charts | `StableMap/GluingChart.lean` | — | 300 |
 | 16 | The chart `genusZeroChart r` and its covering clause | `StableMap/GenusZeroChart/Basic.lean` | 13, 14 | 450 |
-| 17 | Remarking the universal curve | `Smooth/Remark.lean` | 12 | 400 |
+| 17 | Remarking the universal curve | `Smooth/Remark/` | 12 | 400 |
 | 18 | The gluing condition for `genusZeroChart r` | `StableMap/GenusZeroChart/Gluing.lean` | 13, 15, 16, 17 | 350 |
 | 19 | #28415: the regluing of a chart, `CurveChart.Regluing` | `StableMap/GluingChart.lean` | — | 400 |
 | 20 | #28416: regluing the universal curve in cross ratios (may be split, `Smooth/Plumbing/Branch.lean` first) | `Smooth/Plumbing/Branch.lean`, `Smooth/Reglue/Basic.lean` | 17 | 700 |

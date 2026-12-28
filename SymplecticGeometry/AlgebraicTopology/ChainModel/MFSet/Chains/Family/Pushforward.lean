@@ -34,6 +34,12 @@ morphisms of families `φ` from `F` to `F'` over `Y` and `ψ` from `G` to `G'` o
 with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps induced by `Φ` and `Φ'` commute with those
 induced by `φ` and `ψ`, over `ℤ` and over `R`.
 
+When `φ` is bijective on the generators of every degree, the maps of chains that it induces are
+isomorphisms: in each degree, the map over `ℤ` is the direct sum of the transports of
+orientations, which are isomorphisms, reindexed along the bijection of generators
+(`DirectSum.lmap` followed by `DirectSum.lequivCongrLeft`), and the map over `R` is its base
+change.
+
 The definitions and proofs follow those that the library first gave for the families of
 continuous maps from the cells, with the image of generators
 `SymplecticGeometry.MFSet.Family.Generator.pushforward` in place of
@@ -73,6 +79,10 @@ families `SymplecticGeometry.MFSet.cellMapFamilyHomOver`.
   `SymplecticGeometry.MFSet.Family.intChainComplexMap_comp_intChainComplexPushforward`,
   `SymplecticGeometry.MFSet.Family.chainsMap_comp_chainsPushforward`: naturality in the
   families.
+* `SymplecticGeometry.MFSet.Family.intChainsPushforward_bijective`,
+  `SymplecticGeometry.MFSet.Family.isIso_intChainComplexPushforward`,
+  `SymplecticGeometry.MFSet.Family.isIso_chainsPushforward`: a morphism of families that is
+  bijective on generators induces isomorphisms of chains.
 
 ## References
 
@@ -207,6 +217,36 @@ theorem intChainsPushforward_comp_intChainsMap {F' : Family.{u, v''} Y}
     -- along `f.iso g.idx`.
     exact G'.intChainsLof_congr (Generator.pushforward_map Φ Φ' φ ψ h g) HEq.rfl
 
+open scoped Classical in
+/-- If a morphism `φ` of families over a morphism of MF-sets `f` is bijective on the generators
+of degree `n`, the map of chains over `ℤ` of degree `n` that it induces is bijective: it is the
+direct sum of the transports of orientations along the isomorphisms of cells `f.iso g.idx`,
+reindexed along the bijection of generators. -/
+theorem intChainsPushforward_bijective (φ : F.HomOver f G) {n : ℕ}
+    (hφ : Function.Bijective (Generator.pushforward (n := n) φ)) :
+    Function.Bijective (intChainsPushforward φ n) := by
+  let σ := Equiv.ofBijective _ hφ
+  -- The direct sum of the transports of orientations, whose summands are those of `G` at the
+  -- images `σ g` of the generators of `F`.
+  let E : F.intChains n →ₗ[ℤ]
+      DirectSum (F.Generator n) fun g => (Z.cell (f.map g.idx)).orientation ⊤ :=
+    DirectSum.lmap fun g => (PLCell.Iso.orientationEquiv (f.iso g.idx)
+      (PLCell.Iso.idxIso _).map_top).toLinearMap
+  have hE : Function.Bijective E :=
+    ⟨(DirectSum.lmap_injective _).2 fun g => LinearEquiv.injective _,
+      (DirectSum.lmap_surjective _).2 fun g => LinearEquiv.surjective _⟩
+  -- The reindexing along `σ`.
+  let e := (DirectSum.lequivCongrLeft ℤ (M := fun k : G.Generator n => (Z.cell k.idx).orientation ⊤)
+    σ.symm).symm
+  suffices h : e.toLinearMap ∘ₗ E = intChainsPushforward φ n by
+    rw [← h, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
+    exact e.bijective.comp hE
+  refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intChainsPushforward_intChainsLof, LinearEquiv.coe_toLinearMap, intChainsLof_def,
+    intChainsLof_def, DirectSum.lmap_lof, LinearEquiv.coe_toLinearMap]
+  exact DirectSum.lequivCongrLeft_symm_lof ℤ (h := σ.symm) (k := g)
+
 end Chains
 
 /-! ### The map of complexes over `ℤ` -/
@@ -279,6 +319,18 @@ theorem intChainComplexMap_comp_intChainComplexPushforward {F' : Family.{u, v} Y
     intChainComplexPushforward_def, intChainComplexHom_comp, intChainComplexHom_comp]
   congr 1
   exact funext (intChainsPushforward_comp_intChainsMap Φ Φ' φ ψ h)
+
+/-- If a morphism `φ` of families over a morphism of MF-sets is bijective on the generators of
+every degree, the map of complexes of chains over `ℤ` that it induces is an isomorphism
+(`SymplecticGeometry.MFSet.Family.intChainsPushforward_bijective`). -/
+theorem isIso_intChainComplexPushforward (φ : F.HomOver f G)
+    (hφ : ∀ n, Function.Bijective (Generator.pushforward (n := n) φ)) :
+    IsIso (intChainComplexPushforward φ) := by
+  have (n : ℕ) : IsIso ((intChainComplexPushforward φ).f n) := by
+    rw [intChainComplexPushforward_f]
+    exact (LinearEquiv.ofBijective _
+      (intChainsPushforward_bijective φ (hφ n))).toModuleIso.isIso_hom
+  exact HomologicalComplex.Hom.isIso_of_components _
 
 /-! ### The map of complexes over a commutative ring -/
 
@@ -404,6 +456,18 @@ theorem chainsMap_comp_chainsPushforward {F' : Family.{u, v} Y} {G' : Family.{u,
   exact (CategoryTheory.Functor.map_comp _ _ _).symm.trans <|
     (congrArg _ (intChainComplexMap_comp_intChainComplexPushforward Φ Φ' φ ψ h)).trans
       (CategoryTheory.Functor.map_comp _ _ _)
+
+variable (R) in
+/-- If a morphism `φ` of families over a morphism of MF-sets is bijective on the generators of
+every degree, the map of complexes of chains over a commutative ring `R` that it induces is an
+isomorphism, as the base change of the isomorphism over `ℤ`
+(`SymplecticGeometry.MFSet.Family.isIso_intChainComplexPushforward`). -/
+theorem isIso_chainsPushforward (φ : F.HomOver f G)
+    (hφ : ∀ n, Function.Bijective (Generator.pushforward (n := n) φ)) :
+    IsIso (chainsPushforward R φ) := by
+  have := isIso_intChainComplexPushforward φ hφ
+  rw [chainsPushforward_def]
+  exact Functor.map_isIso _ _
 
 end Chains
 

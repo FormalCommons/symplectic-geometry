@@ -158,8 +158,7 @@ theorem glueRun_eq_Icc {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
   have hk := mem_glueRun_iff.1 (glueRunEnd_mem h)
   have hb : (serreGraph D.data).IsBetween (D.cylinders (D.glueRunStart a t c)) (D.cylinders i)
       (D.cylinders (D.glueRunEnd a t c)) :=
-    (D.isBetween_fst_marking_zero_cylinders_of_le h2).trans_left_right
-      (D.isBetween_fst_marking_zero_cylinders_of_le h1)
+    D.isBetween_cylinders_of_le h1 h2
   refine mem_glueRun_iff.2 (Eq.trans (Eq.symm ?_) hj)
   exact (FlagPairData.contractClass_eq_iff D.isTree).2 fun e he ↦
     (FlagPairData.contractClass_eq_iff D.isTree).1 (hj.trans hk.symm) e
