@@ -182,10 +182,6 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge
   have hTe : IsClosedEmbedding (Subtype.val : (stdSimplex ι).face T → stdSimplex ι) :=
     ((stdSimplex ι).isClosed_preimage_Iic T).isClosedEmbedding_subtypeVal
   -- The edge is a standard simplex, so `Θ - θ` has a real lift `G` on it.
-  have e := (stdSimplexFaceIso T).toPLHomeomorph.toHomeomorph
-  have := e.contractibleSpace
-  have := e.symm.locallyPathConnectedSpace
-  have : NormalSpace (stdSimplex ι) := inferInstanceAs (NormalSpace (Convexity.StdSimplex ℝ ι))
   obtain ⟨G, hG⟩ := AddCircle.exists_continuousMap_lift
     (⟨fun x => Θ x.val - θ x, (Θ.continuous.comp continuous_subtypeVal).sub hθ⟩ :
       C((stdSimplex ι).face T, AddCircle (1 : ℝ)))
