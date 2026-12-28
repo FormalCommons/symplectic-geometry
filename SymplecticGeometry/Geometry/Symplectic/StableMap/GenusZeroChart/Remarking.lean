@@ -180,12 +180,12 @@ theorem out_fiberPoints_genusZeroRemarkPair
       (proj_eq_of_mem_remarkPositions (genusZeroRemarkPair_mem_remarkPositions hx)) j).out =
         x j := by
   have hz := (Marking.mem_auxiliaryPositions_iff.1 hx).2 j |>.1
-  refine (eq_of_mk_eq_of_notMem_flagPointSet hz (Eq.trans ?_ (Quotient.out_eq _).symm)).symm
+  refine (congrArg Quotient.out ?_).trans (out_mk_of_notMem_flagPointSet hz)
   refine (fiberHomeomorph (isStable_genusZeroTree b)).injective (Subtype.ext ?_)
   rw [coe_fiberHomeomorph_fiberPoints, genusZeroRemarkPair_snd]
   have h := (genusZeroChart r).incl_normalizationLift b hz
   rw [genusZeroChart_incl_apply, genusZeroChart_fibreHomeomorph] at h
-  exact (h.trans (coe_genusZeroFibreHomeomorph b _)).symm
+  exact h.trans (coe_genusZeroFibreHomeomorph b _)
 
 /-- **The tree with moved marks is the tree over the new point.** For a position `x` of the
 auxiliary marks of the curve over `b` at which the tree `genusZeroTree b` with its marks moved
