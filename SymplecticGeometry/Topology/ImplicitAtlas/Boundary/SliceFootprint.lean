@@ -25,7 +25,9 @@ Read for the half-space models of the functionals at `J` and `I`, the normal coo
 
 * `regLocusSliceBoundaryHomeomorph`: the homeomorphism `∂C ≃ₜ C'`, through the boundary slice of
   `∂X_J^reg` (`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`) and
-  `regLocusBoundaryHomeomorph J`; followed by `ι` it is the inclusion of `∂C` into `C`;
+  `regLocusBoundaryHomeomorph J`; followed by `ι` it is the inclusion of `∂C` into `C`, and the
+  boundary slice homeomorphism followed by it is `regLocusBoundaryHomeomorph J` restricted to the
+  boundary slice;
 * `regLocusSliceFootprintBoundary`: the restriction `∂ψ : ∂C → ∂X_I^reg` of `ψ`;
 * `regLocusSliceBoundaryOrientationSheafMap`: the isomorphism of sheaves of `k`-modules on `C`
   from the pushforward of the orientation sheaf of `∂C` to `ι_* ψ'^* o_(X'_I^reg)`, made of the
@@ -145,6 +147,46 @@ theorem ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInc
           (𝒜.regLocusSlice h))) := by
   ext x
   simp
+
+/-- In `TopCat`: the homeomorphism `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`
+from the boundary slice of `∂X_J^reg` to `∂C`, followed by `regLocusSliceBoundaryHomeomorph`, is
+`regLocusBoundaryHomeomorph J` restricted to the boundary slice (`Homeomorph.sets`). -/
+theorem ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph
+    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+    TopCat.ofHom (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+          hf).boundarySliceHomeomorph.toContinuousMap ≫
+        TopCat.ofHom (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap =
+      TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
+        (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
+        (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
+          (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h
+            hf)).symm).toContinuousMap := by
+  ext x : 1
+  simp [regLocusSliceBoundaryHomeomorph]
+
+/-- In `TopCat`: `regLocusBoundaryHomeomorph J` restricted to the boundary slice of `∂X_J^reg`
+(`Homeomorph.sets`), followed by the inclusion of the slices, is the homeomorphism
+`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` onto `∂C`, followed by the
+inclusion of `∂C` into `C`. -/
+theorem ofHom_regLocusBoundaryHomeomorph_sets_comp_regLocusSliceBoundaryAtlasInclusion
+    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    letI := 𝒜.regLocusChartedSpace J
+    letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+    TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
+          (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
+          (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
+            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h
+              hf)).symm).toContinuousMap ≫
+        TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h) =
+      TopCat.ofHom (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+          hf).boundarySliceHomeomorph.toContinuousMap ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal
+          (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
+            (𝒜.regLocusSlice h))) := by
+  rw [← ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph, Category.assoc,
+    ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion]
 
 /-- **The footprint map on the boundaries.** Where `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`,
 the restriction `∂ψ` of the footprint map `ψ = regLocusSliceFootprint h`, a local homeomorphism,

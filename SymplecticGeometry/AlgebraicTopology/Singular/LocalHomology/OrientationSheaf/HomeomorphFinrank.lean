@@ -63,10 +63,10 @@ From this and the composition rule for one vector space,
 composition: for `f : M → N` and `g : N → P`, with `P` charted on a third vector space `E₃` of the
 same dimension, the transport along `g ∘ f` is the pushforward along `g` of the transport along
 `f` followed by the transport along `g`
-(`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq_hom_comp`). For homeomorphisms
-`φ : M ≃ₜ N` and `ψ : N ≃ₜ P` the source of the transport along `φ.trans ψ` is read as the
-iterated pushforward through `TopCat.Sheaf.pushforwardCompIsoOfEq`
-(`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans`). When `E₁` and `E₂` are the
+(`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq_hom_comp`). For a homeomorphism
+`φ : M → P` that is `g ∘ f` only up to an equation in `TopCat`, the source of the transport
+along `φ` is read as the iterated pushforward through `TopCat.Sheaf.pushforwardCompIsoOfEq`
+(`orientationSheafPushforwardIsoOfFinrankEq_hom_of_comp_eq`). When `E₁` and `E₂` are the
 same space `E`, the transport across models is the transport for one vector space, also when the
 models of `M` and `N` differ
 (`orientationSheafPushforwardIsoOfFinrankEq_eq_orientationSheafPushforwardIsoOfIsHomeomorph`,
@@ -466,45 +466,6 @@ theorem orientationSheafPushforwardIsoOfFinrankEq_hom_comp
   -- `g` only by unfolding
   rfl
 
-/-- **The transport across models respects composition**, for homeomorphisms `φ : M ≃ₜ N` and
-`ψ : N ≃ₜ P`: the transport `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along
-`φ.trans ψ` is the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along
-the composite with the pushforward along `φ` followed by the one along `ψ`, then the pushforward
-along `ψ` of the transport along `φ`, and the transport along `ψ`. -/
-@[reassoc]
-theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
-    (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂) (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃)
-    (φ : M ≃ₜ N) (ψ : N ≃ₜ P) :
-    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₃ (hE₁₂.trans hE₂₃)
-        (φ.trans ψ)).hom =
-      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-          (f := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
-          (g := (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom)
-          (k := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (φ.trans ψ)).hom)
-          rfl).inv.app (orientationSheaf k M I₁) ≫
-        (TopCat.Sheaf.pushforward _
-            (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom).map
-          (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE₁₂ φ).hom ≫
-        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₂ I₃ hE₂₃ ψ).hom := by
-  -- the identification of the two pushforwards is the identity
-  have h : (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-        (f := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
-        (g := (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom)
-        (k := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (φ.trans ψ)).hom)
-        rfl).inv.app (orientationSheaf k M I₁) = 𝟙 _ :=
-    (TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app _ _).trans (eqToHom_refl _ _)
-  rw [h]
-  -- the identity of the pushforward along `φ.trans ψ` is that of the iterated pushforward
-  refine Eq.trans ?_ (Category.id_comp _).symm
-  rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
-    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
-    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
-  -- `exact`: the pushforward along `(TopCat.isoOfHomeo ψ).hom` is that along
-  -- `TopCat.ofHom ψ.toContinuousMap`, and `(φ.trans ψ).toContinuousMap` is
-  -- `ψ.toContinuousMap.comp φ.toContinuousMap`, only by unfolding
-  exact orientationSheafPushforwardIsoOfFinrankEq_hom_comp k I₁ I₂ I₃ hE₁₂ hE₂₃ φ.toContinuousMap
-    φ.isHomeomorph ψ.toContinuousMap ψ.isHomeomorph
-
 /-- **The transport across models respects composition**, for homeomorphisms `f : M → N`,
 `g : N → P` and `φ : M → P` with `f ≫ g = φ` in `TopCat`: the transport
 `orientationSheafPushforwardIsoOfFinrankEq` along `φ` is the identification
@@ -514,11 +475,10 @@ transport along `g`. This is `orientationSheafPushforwardIsoOfFinrankEq_hom_comp
 that is `g ∘ f` only up to an equation. -/
 @[reassoc]
 theorem orientationSheafPushforwardIsoOfFinrankEq_hom_of_comp_eq
-    (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂) (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃)
-    (hE₁₃ : finrank ℝ E₁ = finrank ℝ E₃) (f : C(M, N)) (hf : IsHomeomorph f) (g : C(N, P))
-    (hg : IsHomeomorph g) (φ : C(M, P)) (hφ : IsHomeomorph φ)
+    (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂) (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃) (f : C(M, N))
+    (hf : IsHomeomorph f) (g : C(N, P)) (hg : IsHomeomorph g) (φ : C(M, P)) (hφ : IsHomeomorph φ)
     (h : TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom φ) :
-    (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₃ hE₁₃ φ hφ).hom =
+    (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₃ (hE₁₂.trans hE₂₃) φ hφ).hom =
       (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) h).inv.app
           (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
