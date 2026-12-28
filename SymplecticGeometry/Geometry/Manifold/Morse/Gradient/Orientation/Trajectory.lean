@@ -152,9 +152,9 @@ theorem trajectoryComparison_def (p q z : M) :
 theorem trajectoryComparison_apply (p q z : M)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
     trajectoryComparison g hf p q z v =
-      (-mvfderiv 𝓘(ℝ, E) f z v.1, Submodule.Quotient.mk
+      (-mvfderiv 𝓘(ℝ, E) f z v.val, Submodule.Quotient.mk
         (p := Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z))
-        v.1) := by
+        v.val) := by
   -- `mvfderiv` and the factor `ℝ` of the product carry instances of `Module ℝ ℝ` that agree only
   -- up to unfolding, so `LinearMap.comp_apply` does not fire on the first component.
   rfl
@@ -453,7 +453,7 @@ theorem surjective_trajectoryComparison (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p
   simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
     Submodule.coe_inclusion, Submodule.mkQ_apply, LinearMap.zero_apply,
     Submodule.Quotient.mk_eq_zero]
-  exact Submodule.span_mono (mtangentConeAt_mono inter_subset_right z) v.2
+  exact Submodule.span_mono (mtangentConeAt_mono inter_subset_right z) v.property
 
 /-- **The sequence of a level slice is exact in the middle.** At a point `z` of the level slice
 `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, for `p ≠ q`, a tangent vector of `W^u(p)` lies in the kernel of the
@@ -470,14 +470,14 @@ theorem exact_inclusion_trajectoryComparison (hpq : p ≠ q) {c : ℝ}
   rw [trajectoryComparison_apply, Prod.mk_eq_zero, neg_eq_zero, Submodule.Quotient.mk_eq_zero]
   constructor
   · rintro ⟨h₁, h₂⟩
-    have hv : v.1 ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+    have hv : v.val ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
         ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
           f ⁻¹' {c}) z) := by
       rw [hL]
-      exact ⟨⟨v.2, h₂⟩, h₁⟩
-    exact ⟨⟨v.1, hv⟩, rfl⟩
+      exact ⟨⟨v.property, h₂⟩, h₁⟩
+    exact ⟨⟨v.val, hv⟩, rfl⟩
   · rintro ⟨w, rfl⟩
-    have hw := (SetLike.ext_iff.1 hL w.1).1 w.2
+    have hw := (SetLike.ext_iff.1 hL w.val).1 w.property
     exact ⟨hw.2, hw.1.2⟩
 
 /-- **The level slice cuts the flow direction out of `W^u(p) ∩ W^s(q)`.** At a point `z` of the
@@ -490,21 +490,22 @@ theorem exact_inclusion_fst_trajectoryComparison_comp_inclusion (hpq : p ≠ q) 
     Function.Exact (Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf (q := q) (c := c)))
       ((LinearMap.fst ℝ ℝ _ ∘ₗ trajectoryComparison g hf p q z) ∘ₗ
-        Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) := by
+        Submodule.inclusion
+          (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) := by
   have hL := h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz
   intro v
   rw [LinearMap.comp_apply, LinearMap.comp_apply, trajectoryComparison_apply, LinearMap.fst_apply,
     Submodule.coe_inclusion, neg_eq_zero]
   constructor
   · intro h₁
-    have hv : v.1 ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+    have hv : v.val ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
         ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
           f ⁻¹' {c}) z) := by
       rw [hL]
-      exact ⟨v.2, h₁⟩
-    exact ⟨⟨v.1, hv⟩, rfl⟩
+      exact ⟨v.property, h₁⟩
+    exact ⟨⟨v.val, hv⟩, rfl⟩
   · rintro ⟨w, rfl⟩
-    have hw := (SetLike.ext_iff.1 hL w.1).1 w.2
+    have hw := (SetLike.ext_iff.1 hL w.val).1 w.property
     exact hw.2
 
 /-- The tangent space of the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` has dimension `k` when
@@ -542,7 +543,8 @@ noncomputable def unstableSetInterStableSetLevelOrientation
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
         f ⁻¹' {c}) z)) (Fin k) :=
   Orientation.shortExactLeft (Submodule.inclusion_injective _)
-    (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+    (h.exact_inclusion_trajectoryComparison hf hp hq
+      (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
     (h.surjective_trajectoryComparison hf
       (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
       (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
@@ -562,7 +564,8 @@ theorem unstableSetInterStableSetLevelOrientation_def
       f ⁻¹' {c}) :
     h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz =
       Orientation.shortExactLeft (Submodule.inclusion_injective _)
-        (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+        (h.exact_inclusion_trajectoryComparison hf hp hq
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
         (h.surjective_trajectoryComparison hf
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
@@ -584,7 +587,8 @@ theorem shortExact_unstableSetInterStableSetLevelOrientation
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Orientation.shortExact (Submodule.inclusion_injective _)
-        (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+        (h.exact_inclusion_trajectoryComparison hf hp hq
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
         (h.surjective_trajectoryComparison hf
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
@@ -610,7 +614,8 @@ theorem unstableSetInterStableSetLevelOrientation_eq_iff
         f ⁻¹' {c}) z)) (Fin k)) :
     h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = o ↔
       Orientation.shortExact (Submodule.inclusion_injective _)
-          (h.exact_inclusion_trajectoryComparison hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
+          (h.exact_inclusion_trajectoryComparison hf hp hq
+            (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
           (h.surjective_trajectoryComparison hf
             (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
             (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
@@ -697,9 +702,9 @@ theorem shortExact_unstableSetInterStableSetLevelOrientation_eq
   have hq0 := mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints
   -- The tower collapses to the sequence of the comparison map, written as the pairing of its two
   -- components and with the composite of the two inclusions.
-  have key : ∀ {f₁ g₁} (e₁ : f₁ = Submodule.inclusion
+  have key : ∀ {f₁ g₁} (_ : f₁ = Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf (c := c)))
-      (e₂ : g₁ = trajectoryComparison g hf p q z) (hf₁ : Function.Injective f₁)
+      (_ : g₁ = trajectoryComparison g hf p q z) (hf₁ : Function.Injective f₁)
       (hfg₁ : Function.Exact f₁ g₁) (hg₁ : Function.Surjective g₁) ha hc,
       Orientation.shortExact hf₁ hfg₁ hg₁
           (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
@@ -738,12 +743,12 @@ theorem unstableSetInterStableSetOrientation_eq_orientation_iff_level
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)))
     (hB₁ : ∀ i, B (Fin.castSucc i) = Submodule.inclusion
       (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) (b i))
-    (hB₂ : mvfderiv 𝓘(ℝ, E) f z (B (Fin.last k)).1 < 0) :
+    (hB₂ : mvfderiv 𝓘(ℝ, E) f z (B (Fin.last k)).val < 0) :
     h.unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 = B.orientation ↔
       h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = b.orientation := by
   have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
   -- The basis `(-df_z v)` of `ℝ` is positive.
-  have hpos : (0 : ℝ) < -mvfderiv 𝓘(ℝ, E) f z (B (Fin.last k)).1 := neg_pos.2 hB₂
+  have hpos : (0 : ℝ) < -mvfderiv 𝓘(ℝ, E) f z (B (Fin.last k)).val := neg_pos.2 hB₂
   set e := FiniteDimensional.basisSingleton (Fin 1) (Module.finrank_self ℝ) _ hpos.ne'
   have he : e.orientation = (Module.Basis.singleton (Fin 1) ℝ).orientation := by
     rw [← one_smul ℝˣ (Module.Basis.singleton (Fin 1) ℝ).orientation,
