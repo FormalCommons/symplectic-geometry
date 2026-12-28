@@ -35,7 +35,7 @@ MF-set with the space of `Y'` whose face shifts are those of `Y'` on the second 
 
 The **product** `SymplecticGeometry.CircleMFSet.prod Y Y'` is the circle MF-set with these bases,
 the space `Y.space × Y'.space` with the diagonal action of the circle, whose orbit projection is
-a principal bundle by `SymplecticGeometry.exists_principalBundle_prod`, and at `(i, i')` the map
+a principal bundle by `SymplecticGeometry.HasPrincipalOrbitBundle.prod`, and at `(i, i')` the map
 `(n, n', u) ↦ (u • Y.map i n, Y'.map i' n')` of `SymplecticGeometry.CircleCell.prod`
 (`SymplecticGeometry.CircleMFSet.prod_circleCell`). Its face shift at a stratum `σ` is the face
 shift of `Y'` at `σ.1.2` on the coordinate in `N'`: acting by it on the image of a point under
@@ -374,7 +374,7 @@ second coordinate of `s.1`, on the second coordinate of the point. -/
 def prod : CircleMFSet.{max v v'} where
   base := Y.prodBase Y'
   space := Y.space × Y'.space
-  exists_principalBundle := exists_principalBundle_prod Y'.space Y.exists_principalBundle
+  exists_principalBundle := Y.exists_principalBundle.prod Y'.space
   map p := ((Y.circleCell p.1).prod (Y'.circleCell p.2)).map
   faceShift p s x :=
     Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
