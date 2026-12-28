@@ -36,7 +36,7 @@ the classes along the connecting paths from its end loops to the first and last 
 chain. These connecting classes join the loops `(x_k).loop r` and `g r`, so they cancel between
 two neighbouring cylinders, and they are trivial at the two ends of the trajectory, where
 `(x_k).loop 0 = g 0` and `(x_k).loop (L + 1) = g (L + 1)`
-(`SymplecticGeometry.CylinderClass.coe_chain_vsub_cast_chain`).
+(`SymplecticGeometry.CylinderClass.coe_chain_vsub_cast_chain_cast`).
 
 ## Main results
 
@@ -173,8 +173,8 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
     (hη r j).trans_le (Finset.inf'_le _ (Finset.mem_univ r))
   filter_upwards [eventually_all.2 fun r ↦
     HH r (hηr r) hχ (T r) (hTb r) (hTa r) (hTv r)] with k hk
-  -- Glue the comparisons of the cylinders, after reading the cylinders of `x_{χ k}` through
-  -- `Fin (L + 1)`.
+  -- Read the cylinders of `x_{χ k}` through `Fin (L + 1)`, and glue the comparisons of the
+  -- cylinders.
   have key : ∀ {D : ℕ} (hD : D = L) (a : Fin (D + 2) → C(AddCircle (1 : ℝ), M))
       (C : ∀ i : Fin (D + 1), CylinderClass (a i.castSucc) (a i.succ))
       (h0 : g 0 = a 0) (h1 : g (Fin.last (L + 1)) = a (Fin.last (D + 1)))
@@ -195,22 +195,8 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
     intro D hD a C h0 h1 Q s hs
     subst D
     choose h₀ h₁ hs using hs
-    have hW : ∀ j θ, (a j θ, g j θ) ∈ W := by
-      intro j
-      induction j using Fin.lastCases with
-      | last =>
-        intro θ
-        have := h₁ (Fin.last L) θ
-        rwa [hγ₁, Fin.succ_last] at this
-      | cast r =>
-        intro θ
-        have := h₀ r θ
-        rwa [hγ₀] at this
-    rw [CylinderClass.coe_chain_vsub_cast_chain h a g C _ hW]
-    refine Finset.sum_congr rfl fun r _ ↦ ?_
-    rw [CylinderClass.ofEquiconnecting_trans_cast_trans_symm (a := a r.castSucc) (b := a r.succ) h
-      (hγ₀ r) (hγ₁ r) _ (h₀ r) _ (h₁ r)]
-    exact hs r
+    rw [CylinderClass.coe_chain_vsub_cast_chain_cast h a g C Q hγ₀ hγ₁ h₀ h₁]
+    exact Finset.sum_congr rfl fun r _ ↦ hs r
   rw [← Finset.sum_neg_distrib, ← AddSubgroup.coe_subtype (sphericalClasses M 1), map_sum]
   simp only [AddSubgroup.coe_subtype]
   exact key (hL (χ k)) _ _ _ _ _ _ hk
