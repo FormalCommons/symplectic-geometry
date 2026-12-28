@@ -32,7 +32,7 @@ parameters, as in Pardon's Appendix C and McDuff–Salamon's Appendix D.
   points and the new mark gives the cross ratios of the tree `C.moveMarks f …` with a new sphere
   at `g` (`TreeCurve.crossRatios_moveSpecialPoints_bubbleNode_eq_bubbleNode_moveMarks`). The proof
   follows that of `TreeCurve.crossRatios_moveSpecialPoints_markAt_eq_markAt_moveMarks`
-  (`Smooth/Reglue.lean`), for a new mark at a point of a component instead of at a node.
+  (`Smooth/Reglue/Basic.lean`), for a new mark at a point of a component instead of at a node.
 
 ## Main definitions
 
