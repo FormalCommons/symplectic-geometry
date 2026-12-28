@@ -41,7 +41,10 @@ sheaf of the boundary atlas.
   boundary maps of the charts commute with the comparisons
   (`chartOrientationSheafBoundaryMap_restrictIso`); the boundary map is the transpose of their
   lift `i^* 𝔬_X ⟶ 𝔬_∂X`. It needs neither local orientability nor the invertibility of the orders
-  of the groups.
+  of the groups. On the chart at `I` it is `(-1)^(e_I)` times the connecting map, for
+  `e_I = dim E_I` (`chartOrientationSheafBoundaryMap`), so `(-1)^(e_I)` times the map of Pardon's
+  Remark 4.4.1 with his line `𝔬_ℝ` dropped; the two agree for `I = ∅`. `ERRATA.md`, *Signs of the
+  boundary maps of the virtual orientation sheaf on the charts*, gives the reason.
 
 ## References
 
@@ -50,7 +53,9 @@ sheaf of the boundary atlas.
   (where the virtual orientation sheaf relative to the boundary is defined as `j_! j^* 𝔬_X`) and
   Definition A.6.2 (the manifold case: the relative orientation sheaf of a manifold with boundary,
   built from its orientation sheaf by extension by zero, which the docstring of
-  `virtualOrientationRelBoundary` compares with); Definition 3.2.3 (the boundary atlas).
+  `virtualOrientationRelBoundary` compares with); Definition 3.2.3 (the boundary atlas);
+  Remark 4.4.1 (the boundary map `𝔬_X → i_* 𝔬_∂X`, which `virtualOrientationSheafBoundaryMap`
+  follows up to the sign `(-1)^(dim E_I)` on the chart at `I`).
 -/
 
 public section
@@ -147,34 +152,15 @@ theorem isZero_stalk_virtualOrientationRelBoundary {x : X} (hx : x ∈ bd) :
 
 /-! ### The boundary map -/
 
-/-- An open `U'` of the boundary `∂X` inside `∂V_I ∩ ∂V_J`, the regular footprints of the boundary
-atlas, is the preimage in `∂X` of an open `U` of `X` inside `V_I ∩ V_J`: for an open `W` of `X`
-with preimage `U'`, take `U = W ∩ V_I ∩ V_J`, since `∂V_I` is the preimage of `V_I`
-(`footprint_boundaryAtlas`). -/
-theorem exists_map_subtypeVal_obj_eq {I J : Finset A} {U' : Opens (TopCat.of bd)}
-    (hU'I : (U' : Set bd) ⊆ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)
-    (hU'J : (U' : Set bd) ⊆ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J) :
-    ∃ U : Opens (TopCat.of X), (U : Set X) ⊆ 𝒜.footprint I ∧ (U : Set X) ⊆ 𝒜.footprint J ∧
-      (Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U = U' := by
-  obtain ⟨W, hW, hWU'⟩ := isOpen_induced_iff.1 U'.isOpen
-  refine ⟨⟨W ∩ 𝒜.footprint I ∩ 𝒜.footprint J,
-    (hW.inter (𝒜.isOpen_footprint I)).inter (𝒜.isOpen_footprint J)⟩,
-    fun _ hx ↦ hx.1.2, fun _ hx ↦ hx.2, ?_⟩
-  rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas] at hU'I hU'J
-  ext x
-  -- membership in the preimage is membership of `x : X`
-  change (x : X) ∈ W ∩ 𝒜.footprint I ∩ 𝒜.footprint J ↔ x ∈ (U' : Set bd)
-  rw [← hWU']
-  exact ⟨fun hx ↦ hx.1.1, fun hx ↦ ⟨⟨hx, hU'I (hWU' ▸ hx)⟩, hU'J (hWU' ▸ hx)⟩⟩
-
 /-- The components of the virtual orientation sheaf `𝔬_X`, followed by the boundary maps of the
 charts and transposed along the adjunction `i^* ⊣ i_*` for the inclusion `i : ∂X → X`, form a
 compatible family of maps `i^* 𝔬_X ⟶ ι'_I_* 𝓛'_I` for the boundary atlas: the maps
 `virtualOrientationSheafπ 𝒜 k I ≫ chartOrientationSheafBoundaryMapPushforward 𝒜 k I` commute
 with the comparisons of the charts by `chartOrientationSheafBoundaryMap_restrictIso`. Every open
 `U'` of `∂X` inside `∂V_I ∩ ∂V_J` is the preimage of an open `U` of `X` inside `V_I ∩ V_J`
-(`exists_map_subtypeVal_obj_eq`), and the condition on `U'` is carried through the adjunction
-between restriction to an open and pushforward along its inclusion
+(`exists_map_subtypeVal_obj_eq_of_subset_footprint_boundaryAtlas`), and the condition on `U'`
+is carried through the adjunction between restriction to an open and pushforward along its
+inclusion
 (`TopologicalSpace.Opens.pushforward_map_sheafRestrictPushforwardAdjunction_unit_app`). -/
 theorem isCompatibleOrientationFamily_homEquiv_symm_virtualOrientationSheafπ_comp :
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.IsCompatibleOrientationFamily k
@@ -183,7 +169,8 @@ theorem isCompatibleOrientationFamily_homEquiv_symm_virtualOrientationSheafπ_co
           (𝒜.virtualOrientationSheafπ k I ≫
             𝒜.chartOrientationSheafBoundaryMapPushforward k I)) := by
   refine (isCompatibleOrientationFamily_def _ _ _).2 fun I J h U' hU'I hU'J ↦ ?_
-  obtain ⟨U, hUI, hUJ, rfl⟩ := 𝒜.exists_map_subtypeVal_obj_eq hU'I hU'J
+  obtain ⟨U, hUI, hUJ, rfl⟩ := 
+    𝒜.exists_map_subtypeVal_obj_eq_of_subset_footprint_boundaryAtlas hU'I hU'J
   dsimp only
   -- by the adjunction for `U'`, the condition is an equation of maps to pushforwards along
   -- `U' → ∂X`, and by `i^* ⊣ i_*` one of maps from `𝔬_X`
@@ -243,7 +230,13 @@ by the boundary maps `chartOrientationSheafBoundaryMapPushforward` of the charts
 (`virtualOrientationSheafBoundaryMap_π`, `eq_virtualOrientationSheafBoundaryMap`). It is built as
 the map that the adjunction `i^* ⊣ i_*` attaches to the lift into `𝔬_∂X` of the compatible family
 of transposed components
-(`isCompatibleOrientationFamily_homEquiv_symm_virtualOrientationSheafπ_comp`). -/
+(`isCompatibleOrientationFamily_homEquiv_symm_virtualOrientationSheafπ_comp`).
+
+Sign convention: on the chart at `I` the map is `(-1)^(e_I)` times the connecting map of
+`(X_I^reg, ∂X_I^reg)`, for `e_I = dim E_I`, so `(-1)^(e_I)` times Pardon's boundary map
+(Remark 4.4.1) with his line `𝔬_ℝ` dropped; the two agree for `I = ∅`. This sign makes the maps of
+the charts compatible; see the entry *Signs of the boundary maps of the virtual orientation sheaf
+on the charts* in `ERRATA.md`. -/
 noncomputable def virtualOrientationSheafBoundaryMap :
     𝒜.virtualOrientationSheaf k ⟶
       (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).obj
