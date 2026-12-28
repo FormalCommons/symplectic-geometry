@@ -9,7 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 import Batteries.Data.Fin.Fold
 import TauCeti.Data.Fin.Fold
 import TauCeti.Data.Fin.PartialProd
-import TauCeti.Data.List.OfFn
+import SymplecticGeometry.Algebra.BigOperators.Fin
+import TauCeti.Algebra.Order.BigOperators.Fin
 
 /-!
 # Classes of cylinders along a chain of loops
@@ -45,7 +46,7 @@ trajectory is the concatenation of the classes of its levels.
   placed end to end form one chain, whose classes are numbered by blocks as Mathlib's
   `finSigmaFinEquiv` numbers the pairs `⟨r, j⟩`; its concatenation is the concatenation of the
   concatenations along the `γ r`. The blocks start at the partial sums `Fin.partialSum` of the
-  lengths, read off through Tau Ceti's `List.val_finSigmaFinEquiv_eq_sum_take_ofFn`.
+  lengths, through `Fin.val_finSigmaFinEquiv_eq_partialSum`.
 * `SymplecticGeometry.CylinderClass.chain_trans_trans_symm`: replacing each class `c i` of a chain
   by `e i`, then `c i`, then the reverse of `e (i + 1)`, for classes `e j` from other loops `g j`
   to the loops of the chain, gives the chain along `g` whose concatenation is `chain f c` between
@@ -317,21 +318,20 @@ theorem cast_chain_eq_chain_cast_chain {L N : ℕ} {K : Fin (L + 1) → ℕ} (h 
     (hx : f 0 = g 0) (hy : f (Fin.last N) = g (Fin.last (L + 1))) :
     (chain f d).cast hx hy = chain g fun r ↦ (chain (γ r) (c r)).cast (hγ₀ r) (hγ₁ r) := by
   -- block `r` starts at the level `s r.castSucc` of the flat chain, and the last one ends at `N`
-  set s := Fin.partialSum fun r ↦ K r + 1 with hs
+  set s := Fin.partialSum fun r ↦ K r + 1
   have hsucc (r : Fin (L + 1)) : s r.succ = s r.castSucc + (K r + 1) :=
     Fin.partialSum_succ (fun r ↦ K r + 1) r
   have hsL : s (Fin.last (L + 1)) = N := (Fin.partialSum_last fun r ↦ K r + 1).trans h.symm
-  have hsm : Monotone s := Fin.monotone_iff_le_succ.2 fun r ↦ by rw [hsucc]; omega
+  have hsm : Monotone s := Fin.monotone_partialSum fun _ ↦ Nat.zero_le _
   have hle (r : Fin (L + 1)) : s r.castSucc + (K r + 1) ≤ N :=
-    hsucc r ▸ hsL ▸ hsm (Fin.le_last _)
+    hsL ▸ Fin.partialSum_castSucc_add_le (fun _ ↦ Nat.zero_le _) r
   -- the level of the flat chain numbered `s r.castSucc + j` is the level `j` of block `r`
   have hlev' (r : Fin (L + 1)) (j : Fin (K r + 1)) (hi : s r.castSucc + j < N) :
       lev ⟨s r.castSucc + j, hi⟩ = ⟨r, j⟩ := by
-    rw [← lev.apply_symm_apply ⟨r, j⟩]
-    refine congrArg lev (Fin.ext ?_)
+    refine lev.symm.injective (Fin.ext ?_)
     have := congrArg Fin.val (hlev (lev.symm ⟨r, j⟩))
-    rw [Equiv.apply_symm_apply, List.val_finSigmaFinEquiv_eq_sum_take_ofFn, Fin.val_cast] at this
-    rw [← this, Fin.val_mk, hs, Fin.partialSum, Fin.val_castSucc]
+    simp only [Equiv.apply_symm_apply, Fin.val_finSigmaFinEquiv_eq_partialSum, Fin.val_cast] at this
+    rw [Equiv.symm_apply_apply, ← this]
   have hfγ (r : Fin (L + 1)) (j : Fin (K r + 2)) (hj : s r.castSucc + j < N + 1) :
       f ⟨s r.castSucc + j, hj⟩ = γ r j := by
     have := hle r
