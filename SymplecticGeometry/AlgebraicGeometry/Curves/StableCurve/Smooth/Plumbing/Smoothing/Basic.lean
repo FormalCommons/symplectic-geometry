@@ -472,16 +472,10 @@ theorem specialPoints_smoothing (c : (C.smoothing τ h hy).V) :
     Set.mem_image, Set.mem_ofPred_eq, Equiv.symm_apply_eq]
   constructor
   · rintro ⟨p, hp, rfl⟩
-    refine ⟨_, ⟨hp, ?_⟩, rfl⟩
-    obtain e | l := p
-    · rintro _ ⟨⟩
-      exact (C.smoothingNodeEquiv τ h hy e.1).property
-    · rintro _ ⟨⟩
+    exact ⟨_, ⟨hp, (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).1 ⟨p, rfl⟩⟩, rfl⟩
   · rintro ⟨p, ⟨hc, hp⟩, rfl⟩
-    obtain ⟨f, b⟩ | l := p
-    · exact ⟨.inl ((C.smoothingNodeEquiv τ h hy).symm ⟨f, hp _ rfl⟩, b), by simpa using hc,
-        by simp⟩
-    · exact ⟨.inr l, by simpa using hc, rfl⟩
+    obtain ⟨q, rfl⟩ := (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).2 hp
+    exact ⟨q, hc, rfl⟩
 
 end Smoothing
 

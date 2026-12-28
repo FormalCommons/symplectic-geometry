@@ -245,11 +245,7 @@ theorem inv_prodAssocBaseIso_apply
       ((((q.1.1, q.1.2.1.1),
         HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
         q.1.2.2) := by
-  conv_lhs => rw [← show prodAssocBaseIso X X' X'' ((((q.1.1, q.1.2.1.1),
-      HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
-        q.1.2.2) = q from (prodAssocBaseIso_apply X X' X'' _).trans
-      (Prod.ext rfl (add_sub_cancel _ _))]
-  exact IsIso.hom_inv_id_apply _ _
+  simp [prodAssocBaseIso, sub_eq_neg_add]
 
 /-- The order isomorphism of the indices of `prodAssocBaseIso` maps the stratum
 `((((s, s'), r), s''), r')` to `((s, ((s', s''), r')), r)`: the strata of the two circle factors
