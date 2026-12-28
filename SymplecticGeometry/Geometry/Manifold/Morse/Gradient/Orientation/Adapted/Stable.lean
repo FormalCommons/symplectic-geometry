@@ -78,6 +78,71 @@ theorem stableSetNormalEquiv_mk {y : M} (hy : y ∈ (negGradientFlow g hf).stabl
     stableSetNormalEquiv g hf hXg hφ hy (Submodule.Quotient.mk v) = hX.stableNormal φ y v :=
   (rfl)
 
+/-- **The flow carries the normal coordinates.** The map that the time-`t` map of the negative
+gradient flow induces from the normal space of the stable set of `q` at `y` to the one at its image
+(`Flow.mfderivQuotientEquiv`), followed by the normal coordinates there, is `e^t` times the
+normal coordinates at `y`. -/
+theorem mfderivQuotientEquiv_trans_stableSetNormalEquiv {y : M}
+    (hy : y ∈ (negGradientFlow g hf).stableSet q) (t : ℝ) :
+    (Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf) one_ne_zero
+        (Flow.isInvariant_stableSet _ q) t rfl).trans
+      (stableSetNormalEquiv g hf hXg hφ (Flow.isInvariant_stableSet _ q t hy)) =
+      (stableSetNormalEquiv g hf hXg hφ hy).trans
+        (LinearEquiv.smulOfNeZero ℝ _ (Real.exp t) (Real.exp_pos t).ne') := by
+  obtain ⟨T, hT⟩ := (hX.eventually_mem_linearForwardTimes hφ (hXg ▸ hy)).exists
+  refine LinearEquiv.ext fun v ↦ ?_
+  induction v using Submodule.Quotient.induction_on with | H v => ?_
+  have h := IsAdaptedPseudoGradient.stableNormal_mfderiv_flow (hX := hX) hφ hT t v
+  rw [hXg] at h
+  exact (congrArg (stableSetNormalEquiv g hf hXg hφ (Flow.isInvariant_stableSet _ q t hy))
+    (Flow.mfderivQuotientEquiv_mk _ _ _ t rfl v)).trans h
+
+/-- **The flow carries the orientations read by the normal coordinates.** The map that the time-`t`
+map of the negative gradient flow induces on the normal spaces of the stable set of `q` sends the
+orientation that the inverse of the normal coordinates at `y` carries from an orientation `o` of
+the coordinates of negative weight to the one that the inverse of the normal coordinates at the
+image of `y` carries from `o`. -/
+@[simp]
+theorem orientationMap_mfderivQuotientEquiv_stableSetNormalEquiv_symm {y : M}
+    (hy : y ∈ (negGradientFlow g hf).stableSet q) (t : ℝ) {ι : Type*} [Finite ι]
+    (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) ι) :
+    Orientation.map ι (Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf)
+        one_ne_zero (Flow.isInvariant_stableSet _ q) t rfl)
+        (Orientation.map ι (stableSetNormalEquiv g hf hXg hφ hy).symm o) =
+      Orientation.map ι
+        (stableSetNormalEquiv g hf hXg hφ (Flow.isInvariant_stableSet _ q t hy)).symm o := by
+  set N := stableSetNormalEquiv g hf hXg hφ hy
+  set N' := stableSetNormalEquiv g hf hXg hφ (Flow.isInvariant_stableSet _ q t hy)
+  set F := Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf)
+    one_ne_zero (Flow.isInvariant_stableSet _ q) t rfl
+  have he := mfderivQuotientEquiv_trans_stableSetNormalEquiv g hf hXg hφ hy t
+  have he' : N.symm.trans F =
+      (LinearEquiv.smulOfNeZero ℝ _ (Real.exp t) (Real.exp_pos t).ne').trans N'.symm := by
+    refine LinearEquiv.ext fun c ↦ N'.injective ?_
+    have h := LinearEquiv.congr_fun he (N.symm c)
+    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] at h
+    rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply, h]
+  rw [← Orientation.map_trans, he', Orientation.map_trans,
+    Orientation.map_smulOfNeZero_of_pos _ (Real.exp_pos t)]
+
+include hXg hφ in
+/-- At `q`, the normal coordinates, restricted to the unstable tangent space through
+`SymplecticGeometry.unstableTangentEquivQuotientStable`, are
+`SymplecticGeometry.unstableTangentChartEquiv`: both read the coordinates of negative weight in
+the Morse chart. -/
+theorem unstableTangentEquivQuotientStable_trans_stableSetNormalEquiv
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (hqq : q ∈ (negGradientFlow g hf).stableSet q) :
+    (unstableTangentEquivQuotientStable g hf hq).trans (stableSetNormalEquiv g hf hXg hφ hqq) =
+      unstableTangentChartEquiv g hf hq φ := by
+  refine LinearEquiv.ext fun v ↦ ?_
+  have h1 := congrArg (stableSetNormalEquiv g hf hXg hφ hqq)
+    (unstableTangentEquivQuotientStable_apply g hf hq v)
+  exact h1.trans ((IsAdaptedPseudoGradient.stableNormal_apply_of_zero_mem hφ
+    (IsAdaptedPseudoGradient.mem_linearForwardTimes_self (hX := hX)
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints) 0) _).trans
+    (unstableTangentChartEquiv_apply g hf hq φ v).symm)
+
 end SymplecticGeometry
 
 end
