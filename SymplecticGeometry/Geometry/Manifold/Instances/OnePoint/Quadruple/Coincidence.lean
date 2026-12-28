@@ -41,14 +41,14 @@ positions of a coincidence among them otherwise. At a quadruple that is injectiv
 position and has the coincidence `x i = x j`, it is `crossRatioOfPair i j`, whichever the pair
 is. Two quadruples that are injective away from one position, such that at each position the first
 takes a value `a` or the second a value `b`, have their coincidences at complementary pairs, so
-their values agree (`OnePoint.crossRatioExtend_eq_of_forall_or`); this is what makes the cross
-ratios of a tree of spheres independent of the component on which they are computed. A quadruple
-may also have two coincidences, at complementary pairs `{i, j}` and `{k, l}`: as long as no three
-of its points coincide, `crossRatioExtend` is `crossRatioOfPair i j`, which is also
-`crossRatioOfPair k l` (`OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_forall_ne`), and the
-comparison of two quadruples above holds where no three points of either coincide
-(`OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne`). Like the
-cross ratio, `crossRatioExtend` does not change when the four points are moved by a Möbius
+their values agree (`OnePoint.crossRatioExtend_eq_of_forall_or`). A quadruple may also have two
+coincidences, at complementary pairs `{i, j}` and `{k, l}`: as long as no three of its points
+coincide, `crossRatioExtend` is `crossRatioOfPair i j`, which is also `crossRatioOfPair k l`
+(`OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_forall_ne`), and the comparison of two
+quadruples above holds where no three points of either coincide
+(`OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne`). This last comparison is what makes
+the cross ratios of a tree of spheres independent of the component on which they are computed.
+Like the cross ratio, `crossRatioExtend` does not change when the four points are moved by a Möbius
 transformation (`OnePoint.crossRatioExtend_smul`).
 
 In homogeneous coordinates `v k` of the four points, `crossRatioExtend` is the quotient

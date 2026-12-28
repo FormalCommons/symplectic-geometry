@@ -89,9 +89,10 @@ three of them are distinct: the cross ratio where the first three are distinct, 
 `OnePoint.crossRatioOfPair` at a coincidence among them. It does not depend on the component.
 For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the branch out of
 `w` towards `v`. Every mark projects onto `v` at the flag point of `e` or onto `w` at the flag
-point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`), and
-`OnePoint.crossRatioExtend_eq_of_forall_or` gives the equality. On the curve of a configuration,
-the cross ratios are those of the configuration.
+point of `f` (`SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`). Where no
+three projections coincide on `v` nor on `w`, this gives the equality by
+`OnePoint.crossRatioExtend_eq_of_forall_or_of_forall_ne`. On the curve of a configuration, the
+cross ratios are those of the configuration.
 
 A quadruple of labels of one tree of spheres has the same cross ratio as a quadruple of labels of
 another as soon as there is a map of components along which the projections of their marks agree
