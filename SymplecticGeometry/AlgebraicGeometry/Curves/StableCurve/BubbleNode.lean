@@ -310,6 +310,24 @@ theorem bubbleNodeDartEquiv_none_false : C.bubbleNodeDartEquiv f (none, false) =
 theorem bubbleNodeDartEquiv_none_true : C.bubbleNodeDartEquiv f (none, true) = .inl (f, true) :=
   (rfl)
 
+/-- The branch of `C.bubbleNode f` that lies on the branch `(g, b)` of `C` and starts where it
+starts is `(some g, b)`, unless `(g, b) = (f, true)`. -/
+theorem bubbleNodeDartEquiv_symm_inl_of_ne (g : C.Flag) (b : Bool)
+    (h : ((g, b) : C.Flag × Bool) ≠ (f, true)) :
+    (C.bubbleNodeDartEquiv f).symm (.inl (g, b)) = (some g, b) := by
+  refine (Equiv.symm_apply_eq _).2 ?_
+  by_cases hg : g = f
+  · subst hg
+    obtain rfl : b = false := by simpa using h
+    exact (bubbleNodeDartEquiv_some_false _ _).symm
+  · exact (bubbleNodeDartEquiv_some_of_ne hg b).symm
+
+/-- The branch of `C.bubbleNode f` that lies on the branch `(f, true)` of `C` and starts where it
+starts is `(none, true)`. -/
+theorem bubbleNodeDartEquiv_symm_inl_self_true :
+    (C.bubbleNodeDartEquiv f).symm (.inl (f, true)) = (none, true) :=
+  (Equiv.symm_apply_eq _).2 (C.bubbleNodeDartEquiv_none_true f).symm
+
 /-- **A function on the branches of `C` extended to those of `C.bubbleNode f`.** A branch of
 `C.bubbleNode f` that comes from a branch `e` of `C` (`TreeCurve.bubbleNodeDartEquiv`) gets the
 value `g e`; the branch `(some f, true)`, at the point `0` of the new sphere, gets `a`, and the
@@ -540,6 +558,24 @@ theorem bubbleNodeData_fst_none : (C.bubbleNodeData f).fst none = none := by
 theorem bubbleNodeData_snd_none : (C.bubbleNodeData f).snd none = some (C.data.snd f) := by
   simpa only [sndPoint_def, toOptionSigma_fst] using
     congrArg Sigma.fst (C.sndPoint_bubbleNodeData_none f)
+
+variable {C f} in
+/-- A branch `(some g, b)` of `C.bubbleNode f` with `g ≠ f` starts on the component `some` of
+the source of the branch `(g, b)` of `C`. -/
+theorem serreGraph_src_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
+    (serreGraph (C.bubbleNodeData f)).src (some g, b) = some ((serreGraph C.data).src (g, b)) := by
+  -- The two sides differ in the type of the components, `Option C.V` or that of the Serre graph.
+  cases b <;> simp only [serreGraph_src_false, serreGraph_src_true, bubbleNodeData_fst_some,
+    bubbleNodeData_snd_some_of_ne hg] <;> rfl
+
+variable {C f} in
+/-- A branch `(some g, b)` of `C.bubbleNode f` with `g ≠ f` ends on the component `some` of the
+target of the branch `(g, b)` of `C`. -/
+theorem serreGraph_tgt_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
+    (serreGraph (C.bubbleNodeData f)).tgt (some g, b) = some ((serreGraph C.data).tgt (g, b)) := by
+  -- The two sides differ in the type of the components, `Option C.V` or that of the Serre graph.
+  cases b <;> simp only [serreGraph_tgt_false, serreGraph_tgt_true, bubbleNodeData_fst_some,
+    bubbleNodeData_snd_some_of_ne hg] <;> rfl
 
 /-- The only branches of `C.bubbleNode f` on the new sphere are `(some f, true)`, at its point
 `0`, and `(none, false)`, at its point `∞`. -/
