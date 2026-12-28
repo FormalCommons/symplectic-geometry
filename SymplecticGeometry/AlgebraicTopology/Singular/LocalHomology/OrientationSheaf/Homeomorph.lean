@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Functors
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import SymplecticGeometry.Topology.Homeomorph.IsHomeomorph
 import TauCeti.CategoryTheory.Preadditive.NSMul
 
 /-!
@@ -690,10 +691,8 @@ theorem orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHome
 @[simp]
 theorem orientationSheafStalkEndOfHomeomorph_refl (x : M) (hx : Homeomorph.refl M x = x) :
     orientationSheafStalkEndOfHomeomorph k I (Homeomorph.refl M) x hx = 𝟙 _ := by
-  rw [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
-  -- `exact`: `(Homeomorph.refl M).toContinuousMap` is `ContinuousMap.id M` by definition, and
-  -- Mathlib has no lemma that states it
-  exact orientationSheafStalkEndOfIsHomeomorph_id k I _ x hx
+  simp only [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph,
+    Homeomorph.toContinuousMap_refl, orientationSheafStalkEndOfIsHomeomorph_id]
 
 /-- For homeomorphisms `φ, ψ : M ≃ₜ M` fixing `x`, the stalk endomorphism of `φ.trans ψ`
 (`ψ ∘ φ`) at `x` is that of `φ` followed by that of `ψ`. -/
@@ -706,9 +705,7 @@ theorem orientationSheafStalkEndOfHomeomorph_trans (φ ψ : M ≃ₜ M) (x : M) 
   simp only [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
   rw [← orientationSheafStalkEndOfIsHomeomorph_comp k I φ.toContinuousMap φ.isHomeomorph
     ψ.toContinuousMap ψ.isHomeomorph x hφx hψx hφψx]
-  -- `congr` closes the goal: `(φ.trans ψ).toContinuousMap` is
-  -- `ψ.toContinuousMap.comp φ.toContinuousMap` by definition
-  congr 1
+  simp only [Homeomorph.toContinuousMap_trans]
 
 /-- At a point `x` of the interior `M°` fixed by a homeomorphism `φ : M ≃ₜ M`, the stalk
 endomorphism `orientationSheafStalkEndOfHomeomorph` of `φ` at `x` is read through
@@ -727,9 +724,7 @@ theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafInteriorStalkI
   rw [orientationSheafStalkEndOfHomeomorph_eq_orientationSheafStalkEndOfIsHomeomorph]
   refine (orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafInteriorStalkIso_hom
     k I φ.toContinuousMap φ.isHomeomorph x hφx).trans ?_
-  -- `congr` closes the goal: the restrictions to `M°` of `φ` and of the homeomorphism built from
-  -- `φ.isHomeomorph` have the same underlying continuous map by definition
-  congr 2
+  simp only [Homeomorph.isHomeomorph_homeomorph]
 
 /-- At a point `x` of the interior `M°` fixed by a homeomorphism `φ : M ≃ₜ M`, the stalk
 endomorphism `orientationSheafStalkEndOfHomeomorph` of `φ` at `x` is multiplication by an integer
