@@ -78,11 +78,11 @@ open scoped Pointwise
 
 namespace SymplecticGeometry
 
-variable {G X Y : Type*} [CommGroup G] [MulAction G X] [MulAction G Y]
+variable {G X Y : Type*}
 
 section BaseSet
 
-variable {S : Set X} {ψ : X → Y}
+variable [Group G] [MulAction G X] [MulAction G Y] {S : Set X} {ψ : X → Y}
 
 variable (S ψ) in
 /-- The set of orbits of `X` of the points `x ∈ S` such that `ψ x` lies over the set `U` of
@@ -129,6 +129,8 @@ theorem isOpen_orbitBaseSetComapOn (hSo : IsOpen S) (hS : IsInvariantBlock G S)
   exact isQuotientMap_quotient_mk'.isOpen_preimage.1 h
 
 end BaseSet
+
+variable [CommGroup G] [MulAction G X] [MulAction G Y]
 
 variable [TopologicalSpace G] [TopologicalSpace X] [TopologicalSpace Y]
 
