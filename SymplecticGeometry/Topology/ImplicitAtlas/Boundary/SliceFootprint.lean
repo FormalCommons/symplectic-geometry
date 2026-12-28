@@ -100,8 +100,8 @@ theorem isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners {I J : Finset
 `C = regLocusSlice h`, charted by `isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`, is
 homeomorphic to the slice of the boundary atlas: the inverse of the homeomorphism
 `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` from the boundary slice of
-`∂X_J^reg`, followed by the restriction `regLocusBoundaryHomeomorphSlice` of
-`regLocusBoundaryHomeomorph J` to that boundary slice. -/
+`∂X_J^reg`, followed by `regLocusBoundaryHomeomorph J` restricted to that boundary slice
+(`Homeomorph.sets`, with `regLocusBoundaryHomeomorph_preimage_regLocusSlice`). -/
 def regLocusSliceBoundaryHomeomorph {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
@@ -113,8 +113,10 @@ def regLocusSliceBoundaryHomeomorph {I J : Finset A} (h : I ⊆ J)
   letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
   (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
       hf).boundarySliceHomeomorph.symm.trans
-    (𝒜.regLocusBoundaryHomeomorphSlice h
-      (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf))
+    ((𝒜.regLocusBoundaryHomeomorph J
+      (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
+        (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
+          (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm)
 
 /-- The inclusion of the slices sends the image of a point `x` of `∂C` under
 `regLocusSliceBoundaryHomeomorph` to `x`. -/
