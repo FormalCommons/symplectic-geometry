@@ -229,6 +229,19 @@ def prodAssocBaseIso :
     PLCell.circleShear _ (h := fun p => p.2.2)
       (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_snd)
 
+/-- `prodAssocBaseIso` unfolded: the associator, the interchange `PLCell.prodRightComm`, the
+associators of the factors, and the shear `PLCell.circleShear`. -/
+theorem prodAssocBaseIso_def :
+    prodAssocBaseIso X X' X'' =
+      PLCell.prodAssoc _ X''.base PLCell.circle ≫
+        PLCell.prodRightComm _ PLCell.circle (X''.base.prod PLCell.circle) ≫
+        PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base (X''.base.prod PLCell.circle) ≫
+          PLCell.Iso.prod (𝟙 X.base) (inv (PLCell.prodAssoc X'.base X''.base PLCell.circle)))
+          (𝟙 PLCell.circle) ≫
+      PLCell.circleShear _ (h := fun p => p.2.2)
+        (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_snd) :=
+  (rfl)
+
 -- The sum is written as in `PLCell.circleShear_apply`.
 @[simp]
 theorem prodAssocBaseIso_apply
