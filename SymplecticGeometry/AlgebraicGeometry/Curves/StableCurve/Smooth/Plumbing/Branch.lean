@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Constructions.Pi
@@ -42,8 +43,9 @@ This file goes on from there:
   `Smooth/Plumbing/Matrix.lean`, the cross ratios of the vectors of the marks are those of the
   points of the coordinates of the special points
   (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`): over `ℂ`, those of the tree with its
-  special points moved there (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`),
-  as `TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform` shows for the plumbing matrices;
+  special points moved there (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`,
+  and for all quadruples at once `TreeCurve.branchCrossRatios_zero_eq_crossRatios`), as
+  `TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform` shows for the plumbing matrices;
 * where the cross ratio of the tree at a quadruple `q` is finite, the denominator of the cross
   ratio of the vectors of the marks for the branch matrices does not vanish at gluing parameters
   `0` (`TreeCurve.crossRatioDen_branchMatrix_zero_ne_zero`), so it does not vanish for `(σ, τ)`
@@ -71,6 +73,22 @@ This file goes on from there:
   continuity under the hypothesis of the previous item) and lie in `moduliSet L`
   (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet_of_pair`), the parameters with every
   `τ f ≠ 0` and with `m i₀`, `m j₀` independent being dense (`Matrix.dense_setOf_det_ne_zero`).
+* on the tree `C.bubbleNode f` with a new sphere at the node `f` (`BubbleNode.lean`), extend `Z`
+  by `1` and `!![0, 1; 1, 0]` and the node positions by `0` at the two branches on the new
+  sphere, keep the gluing parameters of the other nodes, and give the two nodes of the new sphere
+  gluing parameters with product `τ f`. Then the moved branch matrices of `C.bubbleNode f` agree
+  with those of `C` at the other nodes (`TreeCurve.branchMatrix_bubbleNode_some_of_ne`), and
+  across the subdivided edge of `f` they multiply to the moved branch matrix of `C` at
+  `(f, false)`, and to minus that at `(f, true)`
+  (`TreeCurve.branchMatrix_bubbleNode_some_false_mul_none_false`,
+  `TreeCurve.branchMatrix_bubbleNode_none_true_mul_some_true`). For any branch matrices `M` of
+  `C` and `M'` of `C.bubbleNode f` related in this way, by induction along the path in the tree,
+  the transition matrices of `C.bubbleNode f` between old components are those of `C`, up to the
+  sign of `(f, true)` when the path crosses it
+  (`TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`,
+  `TreeCurve.transitionMatrix_bubbleNode_some_some_of_not_crosses`), and those to and from the
+  new sphere go through `C.data.fst f` or `C.data.snd f`, whichever lies on the path
+  (`TreeCurve.transitionMatrix_bubbleNode_some_none_of_crosses_false` and its three companions).
 * for an end `v` of a node `f` and a point `z` of `v` that is not special, the components on
   which the cross ratios are computed in the tree `C.markAt v z hz` with a new mark at `z` and in
   the tree `C.bubbleNode f` with a new sphere at `f` correspond: where it is the old component
@@ -103,7 +121,7 @@ coordinates are Möbius maps.
 
 public noncomputable section
 
-open Set Filter Topology TauCeti NodalGluing OnePoint
+open Set Filter Topology TauCeti NodalGluing
 open scoped Matrix
 
 namespace SymplecticGeometry.StableCurve
@@ -117,6 +135,8 @@ variable {L : Type u} (C : TreeCurve L)
 /-! ### Polynomial dependence on the parameters -/
 
 section Polynomial
+
+open OnePoint
 
 open MvPolynomial
 
@@ -216,6 +236,8 @@ end Polynomial
 /-! ### Nonzero gluing parameters -/
 
 section Field
+
+open OnePoint
 
 variable {K : Type*} [Field K]
 
@@ -384,6 +406,8 @@ end Field
 
 section CrossRatio
 
+open OnePoint
+
 open Matrix
 
 /-- **The moved branch matrices are continuous in the parameters**: for fixed coordinate
@@ -440,6 +464,8 @@ end CrossRatio
 
 section Moved
 
+open OnePoint
+
 open Matrix
 
 /-- **The cross ratios of the marks for the moved branch matrices**: at a quadruple `q`, the cross
@@ -488,6 +514,23 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+
+include hZ in
+/-- **At `σ = 0`, `τ = 0` the cross ratios for the moved branch matrices are those of the tree
+with the special points at the points of their coordinates.** Let `y` be homogeneous coordinates
+of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`. Then the
+cross ratios `TreeCurve.branchCrossRatios C Z 0 0 m` of the marks with the coordinates
+`m j = y (.inr j)` are those of the tree in which each special point `p` is moved to
+`OnePoint.ofHomogeneous (y p)`; pointwise, this is
+`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`. -/
+theorem branchCrossRatios_zero_eq_crossRatios :
+    C.branchCrossRatios Z 0 0 (fun j ↦ y (.inr j)) =
+      (C.moveSpecialPoints (fun p ↦ ofHomogeneous (y p))
+        fun _ _ ↦ C.eq_of_ofHomogeneous_eq y hy).crossRatios := by
+  funext q
+  rw [branchCrossRatios_def]
+  simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
+  exact C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios y hy hZ q
 
 include hy hZ in
 /-- **At gluing parameters `0`, the marks of a quadruple are in general position on its
@@ -761,6 +804,262 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
   all_goals exact hx _ _ _ (q.injective.ne (by decide))
 
 end Pair
+
+/-! ### The branch matrices of the tree with a new sphere at a node -/
+
+section BubbleNodeMatrix
+
+open Matrix SerreGraph
+
+variable {R : Type*} [CommRing R] {f : C.Flag}
+
+variable {M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R}
+  {M' : (serreGraph (C.bubbleNodeData f)).E → Matrix (Fin 2) (Fin 2) R}
+  (hM : ∀ g, g ≠ f → ∀ b, M' (some g, b) = M (g, b))
+  (hfalse : M' (some f, false) * M' (none, false) = M (f, false))
+  (htrue : M' (none, true) * M' (some f, true) = -M (f, true))
+
+include hM hfalse htrue in
+/-- Both cases of the transition matrices of `C.bubbleNode f` between old components, by
+induction along the path from `u` to `w`. -/
+private theorem transitionMatrix_bubbleNode_some_some_aux (u w : C.V) :
+    ((serreGraph C.data).Crosses u w (f, true) →
+      (C.bubbleNode f).transitionMatrix M' (some u) (some w) = -C.transitionMatrix M u w) ∧
+    (¬(serreGraph C.data).Crosses u w (f, true) →
+      (C.bubbleNode f).transitionMatrix M' (some u) (some w) = C.transitionMatrix M u w) := by
+  refine crosses_induction (motive := fun x ↦ ((serreGraph C.data).Crosses x w (f, true) →
+      (C.bubbleNode f).transitionMatrix M' (some x) (some w) = -C.transitionMatrix M x w) ∧
+    (¬(serreGraph C.data).Crosses x w (f, true) →
+      (C.bubbleNode f).transitionMatrix M' (some x) (some w) = C.transitionMatrix M x w))
+    (C.isTree.nonempty_path u w)
+    ⟨fun h ↦ absurd h (not_crosses_self _ _), fun _ ↦ by simp⟩ ?_
+  rintro e he ⟨ih₁, ih₂⟩
+  replace he := he.crosses_src
+  -- The darts crossed from the source of `e` are `e` and those crossed from its target.
+  have hiff : (serreGraph C.data).Crosses ((serreGraph C.data).src e) w (f, true) ↔
+      (f, true) = e ∨ (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) w (f, true) :=
+    (C.isTree.isAcyclic.crosses_iff_crosses_or_crosses he.isBetween_tgt).trans
+      (or_congr_left (C.isTree.isAcyclic.crosses_src_tgt_iff _))
+  have hT := C.transitionMatrix_eq_mul_of_crosses M he
+  obtain ⟨g, b⟩ := e
+  by_cases hg : g = f
+  · subst hg
+    cases b
+    · -- The branch `(g, false)` is subdivided into `(some g, false)` and `(none, false)`.
+      have hn : ¬(serreGraph C.data).Crosses ((serreGraph C.data).src (g, false)) w (g, true) := by
+        simpa using he.not_crosses_rev (c := w)
+      simp only [serreGraph_src_false, serreGraph_tgt_false] at he hT hn hiff ih₂ ⊢
+      have hn' : ¬(serreGraph C.data).Crosses (C.data.snd g) w (g, true) :=
+        fun h ↦ hn (hiff.2 (.inr h))
+      have h₁ := crosses_bubbleNodeData_some_some_iff (f := g) |>.2 he
+      rw [C.bubbleNodeDartEquiv_symm_inl_of_ne g g false (by simp)] at h₁
+      have hT₁ := (C.bubbleNode g).transitionMatrix_eq_mul_of_crosses M' h₁.crosses_src
+      have hT₂ := (C.bubbleNode g).transitionMatrix_eq_mul_of_crosses M'
+        (crosses_bubbleNodeData_none_some_none_false_iff.2 he).crosses_src
+      simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_some,
+        bubbleNodeData_snd_some_self, bubbleNodeData_fst_none, bubbleNodeData_snd_none] at hT₁ hT₂
+      refine ⟨fun h ↦ absurd h hn, fun _ ↦ ?_⟩
+      rw [hT₁, hT₂, ← Matrix.mul_assoc, hfalse, ih₂ hn', hT]
+    · -- The branch `(g, true)` is subdivided into `(none, true)` and `(some g, true)`.
+      have hn : ¬(serreGraph C.data).Crosses ((serreGraph C.data).tgt (g, true)) w (g, true) :=
+        not_crosses_tgt _ _
+      simp only [serreGraph_src_true, serreGraph_tgt_true] at he hT hn ih₂ ⊢
+      have h₁ := crosses_bubbleNodeData_some_some_iff (f := g) |>.2 he
+      rw [C.bubbleNodeDartEquiv_symm_inl_self_true g] at h₁
+      have hT₁ := (C.bubbleNode g).transitionMatrix_eq_mul_of_crosses M' h₁.crosses_src
+      have hT₂ := (C.bubbleNode g).transitionMatrix_eq_mul_of_crosses M'
+        (crosses_bubbleNodeData_none_some_some_self_true_iff.2 he).crosses_src
+      simp only [serreGraph_src_true, serreGraph_tgt_true, bubbleNodeData_fst_some,
+        bubbleNodeData_snd_some_self, bubbleNodeData_fst_none, bubbleNodeData_snd_none] at hT₁ hT₂
+      refine ⟨fun _ ↦ ?_, fun h ↦ absurd he h⟩
+      rw [hT₁, hT₂, ← Matrix.mul_assoc, htrue, ih₂ hn, hT, Matrix.neg_mul]
+  · -- Every other branch is a branch of `C.bubbleNode f` with the same matrix.
+    have hne : (f, true) ≠ (g, b) := fun h ↦ hg (congrArg Prod.fst h).symm
+    have h₁ := crosses_bubbleNodeData_some_some_iff (f := f) |>.2 he
+    rw [C.bubbleNodeDartEquiv_symm_inl_of_ne f g b hne.symm] at h₁
+    have hT₁ := (C.bubbleNode f).transitionMatrix_eq_mul_of_crosses M' h₁.crosses_src
+    rw [serreGraph_src_bubbleNodeData_some_of_ne hg, serreGraph_tgt_bubbleNodeData_some_of_ne hg,
+      hM g hg] at hT₁
+    simp only [hne, false_or] at hiff
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    -- `rw` cannot rewrite under `M (g, b)`, whose argument has the type `C.Flag × Bool` and not
+    -- the type of the branches, so the steps are composed as terms.
+    · exact hT₁.trans ((congrArg (M (g, b) * ·) (ih₁ (hiff.1 h))).trans
+        ((Matrix.mul_neg _ _).trans (congrArg Neg.neg hT.symm)))
+    · exact hT₁.trans ((congrArg (M (g, b) * ·) (ih₂ (mt hiff.2 h))).trans hT.symm)
+
+include hM hfalse htrue in
+/-- **The transition matrices between old components that cross the node backwards.** Let `M'`
+be branch matrices of `C.bubbleNode f` that agree with the branch matrices `M` of `C` at the
+branches `(some g, b)` with `g ≠ f`, and whose products across the subdivided edge of `f` are
+`M' (some f, false) * M' (none, false) = M (f, false)` and
+`M' (none, true) * M' (some f, true) = -M (f, true)`. If the path from `u` to `w` crosses the
+branch `(f, true)`, the transition matrix of `C.bubbleNode f` from `some u` to `some w` is minus
+that of `C` from `u` to `w`. -/
+theorem transitionMatrix_bubbleNode_some_some_of_crosses {u w : C.V}
+    (h : (serreGraph C.data).Crosses u w (f, true)) :
+    (C.bubbleNode f).transitionMatrix M' (some u) (some w) = -C.transitionMatrix M u w :=
+  (C.transitionMatrix_bubbleNode_some_some_aux hM hfalse htrue u w).1 h
+
+include hM hfalse htrue in
+/-- **The transition matrices between old components that do not cross the node backwards.**
+For `M` and `M'` as in `TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`, if the path
+from `u` to `w` does not cross the branch `(f, true)`, the transition matrix of `C.bubbleNode f`
+from `some u` to `some w` is that of `C` from `u` to `w`. -/
+theorem transitionMatrix_bubbleNode_some_some_of_not_crosses {u w : C.V}
+    (h : ¬(serreGraph C.data).Crosses u w (f, true)) :
+    (C.bubbleNode f).transitionMatrix M' (some u) (some w) = C.transitionMatrix M u w :=
+  (C.transitionMatrix_bubbleNode_some_some_aux hM hfalse htrue u w).2 h
+
+include hM hfalse htrue in
+/-- **The transition matrix to the new sphere from the side of `C.data.fst f`.** For `M` and `M'`
+as in `TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`, if the path from `u` to
+`C.data.snd f` crosses the branch `(f, false)`, the transition matrix of `C.bubbleNode f` from
+`some u` to the new sphere is that of `C` from `u` to `C.data.fst f` times
+`M' (some f, false)`. -/
+theorem transitionMatrix_bubbleNode_some_none_of_crosses_false {u : C.V}
+    (h : (serreGraph C.data).Crosses u (C.data.snd f) (f, false)) :
+    (C.bubbleNode f).transitionMatrix M' (some u) none =
+      C.transitionMatrix M u (C.data.fst f) * M' (some f, false) := by
+  have hd := crosses_bubbleNodeData_some_none_iff (f := f) |>.2 (.inr h)
+  rw [C.bubbleNodeDartEquiv_symm_inl_of_ne f f false (by simp)] at hd
+  have hb := hd.isBetween_src
+  have hst := (C.bubbleNode f).transitionMatrix_src_tgt M' (some f, false)
+  simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_some,
+    bubbleNodeData_snd_some_self] at hb hst
+  -- The path from `u` to `C.data.fst f` does not cross `(f, true)`, the reverse of `(f, false)`.
+  have hn : ¬(serreGraph C.data).Crosses u (C.data.fst f) (f, true) := fun hc ↦ by
+    have hb' := h.isBetween_src
+    rw [serreGraph_src_false] at hb'
+    simpa using h.not_crosses_rev (hb'.crosses_of_crosses_left hc)
+  rw [(C.bubbleNode f).transitionMatrix_eq_mul_of_isBetween M' hb, hst,
+    C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
+
+include hM hfalse htrue in
+/-- **The transition matrix to the new sphere from the side of `C.data.snd f`.** For `M` and `M'`
+as in `TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`, if the path from `u` to
+`C.data.fst f` crosses the branch `(f, true)`, the transition matrix of `C.bubbleNode f` from
+`some u` to the new sphere is that of `C` from `u` to `C.data.snd f` times `M' (none, true)`. -/
+theorem transitionMatrix_bubbleNode_some_none_of_crosses_true {u : C.V}
+    (h : (serreGraph C.data).Crosses u (C.data.fst f) (f, true)) :
+    (C.bubbleNode f).transitionMatrix M' (some u) none =
+      C.transitionMatrix M u (C.data.snd f) * M' (none, true) := by
+  have hd := crosses_bubbleNodeData_some_none_iff (f := f) |>.2 (.inl h)
+  rw [C.bubbleNodeDartEquiv_symm_inl_self_true f] at hd
+  have hb := hd.isBetween_src
+  have hst := (C.bubbleNode f).transitionMatrix_src_tgt M' (none, true)
+  simp only [serreGraph_src_true, serreGraph_tgt_true, bubbleNodeData_snd_none,
+    bubbleNodeData_fst_none] at hb hst
+  have hn : ¬(serreGraph C.data).Crosses u (C.data.snd f) (f, true) := by
+    rw [← serreGraph_src_true]
+    exact not_crosses_src _ _
+  rw [(C.bubbleNode f).transitionMatrix_eq_mul_of_isBetween M' hb, hst,
+    C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
+
+include hM hfalse htrue in
+/-- **The transition matrix from the new sphere to the side of `C.data.fst f`.** For `M` and `M'`
+as in `TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`, if the path from
+`C.data.snd f` to `u` crosses the branch `(f, true)`, the transition matrix of `C.bubbleNode f`
+from the new sphere to `some u` is `M' (some f, true)` times that of `C` from `C.data.fst f` to
+`u`. -/
+theorem transitionMatrix_bubbleNode_none_some_of_crosses_true {u : C.V}
+    (h : (serreGraph C.data).Crosses (C.data.snd f) u (f, true)) :
+    (C.bubbleNode f).transitionMatrix M' none (some u) =
+      M' (some f, true) * C.transitionMatrix M (C.data.fst f) u := by
+  have hT := (C.bubbleNode f).transitionMatrix_eq_mul_of_crosses M'
+    (crosses_bubbleNodeData_none_some_some_self_true_iff.2 h).crosses_src
+  simp only [serreGraph_src_true, serreGraph_tgt_true, bubbleNodeData_snd_some_self,
+    bubbleNodeData_fst_some] at hT
+  rw [hT, C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue
+    (by simpa using not_crosses_tgt (Γ := serreGraph C.data) (f, true) u)]
+
+include hM hfalse htrue in
+/-- **The transition matrix from the new sphere to the side of `C.data.snd f`.** For `M` and `M'`
+as in `TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`, if the path from
+`C.data.fst f` to `u` crosses the branch `(f, false)`, the transition matrix of `C.bubbleNode f`
+from the new sphere to `some u` is `M' (none, false)` times that of `C` from `C.data.snd f` to
+`u`. -/
+theorem transitionMatrix_bubbleNode_none_some_of_crosses_false {u : C.V}
+    (h : (serreGraph C.data).Crosses (C.data.fst f) u (f, false)) :
+    (C.bubbleNode f).transitionMatrix M' none (some u) =
+      M' (none, false) * C.transitionMatrix M (C.data.snd f) u := by
+  have hT := (C.bubbleNode f).transitionMatrix_eq_mul_of_crosses M'
+    (crosses_bubbleNodeData_none_some_none_false_iff.2 h).crosses_src
+  simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_none,
+    bubbleNodeData_snd_none] at hT
+  -- The path from `C.data.snd f` to `u` does not cross `(f, true)`, the reverse of `(f, false)`.
+  have hn : ¬(serreGraph C.data).Crosses (C.data.snd f) u (f, true) := fun hc ↦ by
+    have hb := h.isBetween_tgt
+    rw [serreGraph_tgt_false] at hb
+    simpa using h.not_crosses_rev (hb.crosses_of_crosses_right hc)
+  rw [hT, C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
+
+omit hM hfalse htrue
+
+variable (f) (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+  (σ : (serreGraph C.data).E → R) (τ : C.Flag → R) (τ' : Option C.Flag → R)
+
+/-- **The moved branch matrices of `C.bubbleNode f` at the old nodes.** Extend the coordinate
+matrices `Z` and the node positions `σ` to `C.bubbleNode f` by the matrices `1` and
+`!![0, 1; 1, 0]` and the positions `0` at the two branches on the new sphere. If the gluing
+parameter of the node `some g`, for `g ≠ f`, is `τ g`, the moved branch matrix of `C.bubbleNode f`
+at the branch `(some g, b)` is that of `C` at `(g, b)`. -/
+theorem branchMatrix_bubbleNode_some_of_ne {g : C.Flag} (hg : g ≠ f) (hτ : τ' (some g) = τ g)
+    (b : Bool) :
+    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some g, b) =
+      C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (g, b) := by
+  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
+  -- which is the type of the branches only once `serreGraph` is unfolded.
+  erw [branchMatrix_def, branchMatrix_def]
+  simp only [serreGraph_rev, extendBubbleNode_some_of_ne hg, hτ]
+
+/-- **The moved branch matrices across the subdivided edge, from `C.data.fst f`.** With `Z` and
+`σ` extended to `C.bubbleNode f` as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, if the
+gluing parameters of the two nodes of the new sphere multiply to `τ f`, the moved branch matrices
+of `C.bubbleNode f` at `(some f, false)` and `(none, false)` multiply to that of `C` at
+`(f, false)`. -/
+theorem branchMatrix_bubbleNode_some_false_mul_none_false (hτ : τ' (some f) * τ' none = τ f) :
+    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, false) *
+      (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, false) =
+      C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, false) := by
+  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
+  -- which is the type of the branches only once `serreGraph` is unfolded.
+  erw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
+  simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
+    extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
+    ← one_fin_two, Matrix.mul_one, adjugate_one]
+  rw [← hτ, show !![0, τ' (some f) * τ' none; 1, 0] = !![0, τ' (some f); 1, 0] * !![0, 1; 1, 0] *
+    !![0, τ' none; 1, 0] by simp]
+  simp only [Matrix.mul_assoc]
+
+/-- **The moved branch matrices across the subdivided edge, from `C.data.snd f`.** With `Z` and
+`σ` extended to `C.bubbleNode f` as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, if the
+gluing parameters of the two nodes of the new sphere multiply to `τ f`, the moved branch matrices
+of `C.bubbleNode f` at `(none, true)` and `(some f, true)` multiply to minus that of `C` at
+`(f, true)`: the sign comes from `adjugate !![0, 1; 1, 0] = -!![0, 1; 1, 0]`. -/
+theorem branchMatrix_bubbleNode_none_true_mul_some_true (hτ : τ' (some f) * τ' none = τ f) :
+    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, true) *
+      (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, true) =
+      -C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, true) := by
+  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
+  -- which is the type of the branches only once `serreGraph` is unfolded.
+  erw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
+  simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_some_false,
+    extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
+    ← one_fin_two, Matrix.mul_one, Matrix.one_mul]
+  have key : !![0, τ f; 1, 0] =
+      -(!![0, τ' none; 1, 0] * adjugate !![0, 1; 1, 0] * !![0, τ' (some f); 1, 0]) := by
+    rw [← hτ]
+    simp [adjugate_fin_two_of, mul_comm]
+  rw [key]
+  simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc, neg_neg]
+
+end BubbleNodeMatrix
 
 /-! ### A new mark at a point of an end of a node, and a new sphere at the node -/
 

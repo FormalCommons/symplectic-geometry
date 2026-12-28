@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Through
 
 /-!
 # The breaks of a broken trajectory of a negative gradient flow
@@ -44,6 +45,8 @@ which is one more than its number of breaks: the record through a chain `x : Fin
 * `SymplecticGeometry.eventually_negGradientBrokenTrajectoryBreaks_eq`,
   `SymplecticGeometry.eventually_negGradientBrokenTrajectoryNumBreaks_eq`: near that record, the
   breaks of a broken trajectory are those of the `x (j + 1)` through which it passes.
+* `SymplecticGeometry.mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero`: a
+  broken trajectory without breaks is the record of an unbroken trajectory.
 
 ## References
 
@@ -209,6 +212,28 @@ theorem eventually_negGradientBrokenTrajectoryNumBreaks_eq :
     fun i j h ↦ Fin.succ_injective _ (Fin.castSucc_injective _ (hinj h))]
 
 end Through
+
+/-- **A broken trajectory without breaks is unbroken.** Let `lv` be levels dense between `f y` and
+`f x`, none of those strictly between `f y` and `f x` a critical value. A point of the space of
+broken trajectories from `x` to `y` on the levels of `lv` that has no breaks is the record of a
+trajectory from `x` to `y`. -/
+theorem mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero {I : Type*}
+    {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
+    {w : lv ⁻¹' Ioo (f y) (f x) → M}
+    (hw : w ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv x y)
+    (h0 : negGradientBrokenTrajectoryNumBreaks g hf lv x y w = 0) :
+    w ∈ (negGradientFlow g hf).trajectoryRecords f x y
+      ((lv ⁻¹' Ioo (f y) (f x)).domRestrict lv) := by
+  obtain ⟨k, p, z, rfl, rfl, hpc, hpne, hz, rfl⟩ :=
+    exists_eq_brokenRecordThrough_negGradientFlow g hf hdense hlv hw
+  have hc : ∀ i : lv ⁻¹' Ioo (f (p (Fin.last (k + 1)))) (f (p 0)), ∀ j, lv i ≠ f (p j) :=
+    fun i j ↦ (hlv i _ (hpc j)).symm
+  rw [negGradientBrokenTrajectoryNumBreaks_brokenRecordThrough g hf hpc hpne hz hdense hc] at h0
+  subst h0
+  exact Flow.mem_trajectoryRecords_of_chain_one rfl rfl hz
+    (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf) hz hc)
 
 end SymplecticGeometry
 

@@ -42,7 +42,7 @@ points of `C`, the regluing is `remarkBase` (`Smooth/Remark.lean`) at the positi
 (`TreeCurve.eventually_reglueBase_zero_eq_remarkBase`). Near `x₀` the coordinates of distinct
 special points of a component stay independent (`TreeCurve.eventually_eq_of_det_eq_zero`). The
 cross ratios are then those of the tree with its special points moved to the points of their
-coordinates (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`), which are those
+coordinates (`TreeCurve.branchCrossRatios_zero_eq_crossRatios`), which are those
 of the tree `C.moveMarks` with the marks `inr j` moved within their components
 (`TreeCurve.crossRatios_moveSpecialPoints_eq_moveMarks`); that tree is stable
 (`TreeCurve.isStable_moveMarks_iff`) and gives the cross ratios of `remarkBase` at that position
@@ -430,13 +430,10 @@ theorem eventually_reglueBase_zero_eq_remarkBase (hC : C.IsStable)
   refine ⟨hgi, hgn, hgk, Subtype.ext ?_⟩
   -- At `σ = 0`, `τ = 0` the cross ratios are those of `C` with the marks `inr j` moved.
   have hcr : C.reglueCrossRatios y Z 0 0 x = (C.moveMarks _ hgi hgn hgk).crossRatios := by
-    ext q
     have hm : C.reglueMarks y x = fun l ↦ Y (.inr l) := by
       funext l
       rw [hY, Sum.elim_inr]
-    rw [reglueCrossRatios_def, branchCrossRatios_def]
-    simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
-    rw [hm, C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios Y hx hZ q,
+    rw [reglueCrossRatios_def, hm, C.branchCrossRatios_zero_eq_crossRatios Y hx hZ,
       crossRatios_moveSpecialPoints_eq_moveMarks hX hf hk]
     simp only [hxj, hg]
   rw [C.coe_reglueBase_of_mem hC
@@ -959,11 +956,9 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
       exact hzx j h.1 (eq_of_heq h.2).symm
   -- At `σ = 0`, `τ = 0` the cross ratios are those of `T` with the new mark at `z`.
   have hcr : C.reglueMoveCrossRatios hz y Z 0 0 x w = (T.markAt v z hz').crossRatios := by
-    funext q
-    rw [reglueMoveCrossRatios_def, branchCrossRatios_def]
-    simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
-    refine ((C.markAt v z hz).projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios _
-      (C.eq_of_det_markAt_eq_zero Y hx hz hYw) hZ q).trans ?_
+    rw [reglueMoveCrossRatios_def]
+    refine ((C.markAt v z hz).branchCrossRatios_zero_eq_crossRatios _
+      (C.eq_of_det_markAt_eq_zero Y hx hz hYw) hZ).trans ?_
     rw [crossRatios_moveSpecialPoints_markAt_eq_markAt_moveMarks
       (x := fun p ↦ ofHomogeneous (Y p))
       (fun e ↦ by rw [hY, Sum.elim_inl, hyC, Marking.specialPoint_inl])
