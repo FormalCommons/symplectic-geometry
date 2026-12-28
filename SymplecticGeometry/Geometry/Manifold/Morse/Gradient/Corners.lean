@@ -13,7 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartBreaks
 public import TauCeti.Geometry.Manifold.Corners.CornerBall
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Compact
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartLevelCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelInverse
@@ -32,7 +32,7 @@ levels, and by the gluing parameters at the breaks of `γ`. Such a chart is a ho
 open neighbourhood of `γ` onto a corner ball `TauCeti.cornerBall`, whose coordinates in the corner
 directions are the gluing parameters.
 
-This file treats the case without breaks and without boxes: `x` is a nondegenerate maximum, of
+The case without breaks and without boxes comes first: `x` is a nondegenerate maximum, of
 Morse index the dimension of `M`, `y` a nondegenerate minimum, of index `0`, and `γ` is not broken,
 that is its point `z₀` on a level `b₀` between `f y` and `f x` lies on a trajectory from `x` to
 `y`. Then the chart has no corner coordinate (`ι = Fin 0`), and its other coordinate is
@@ -53,8 +53,8 @@ them is the record through that point
 `SymplecticGeometry.IsMorseSmaleGradient.exists_isSliceChart_unstableSet_inter_stableSet_level`,
 in which `φ₀` is a local homeomorphism of `Σ₀`
 (`IsMorseSmaleGradient.exists_openPartialHomeomorph_comp_extChartAt_level`). So the reading of
-a broken trajectory near `γ` is injective on a compact neighbourhood of `γ` (the space is compact,
-`SymplecticGeometry.compactSpace_brokenTrajectorySpace_negGradientFlow`), and its values near `0`
+a broken trajectory near `γ` is injective on a compact neighbourhood of `γ`, the records through
+the inverse images of a closed ball around `φ₀ (extChartAt z₀ z₀)`, and its values near `0`
 are hit by the records through the inverse of that local homeomorphism, which tend to `γ`. Tau
 Ceti's `TauCeti.exists_homeomorph_cornerBall_of_injOn`, with `ι = Fin 0`, then gives the chart.
 Here the reading on one level is the inverse of `Flow.brokenRecordThrough`, as Tau Ceti's
@@ -88,6 +88,11 @@ parameter of a box plays the part of the corner parameter $e^{-T}$ of a gluing o
 `TauCeti/Analysis/Calculus/Morse/Gluing/Corner.lean`, for the boxes of this library; it is not a
 transit time between two levels.
 
+The two cases together are `IsMorseSmaleGradient.exists_levelChart`, the level chart at every
+broken trajectory of the space, given by its critical points and its points on the strata: without
+a box, `k = 0` and the two ends are a maximum and a minimum, and the chart of the first case is
+read in the product of the coordinate spaces over `Fin 1`.
+
 The charts give the space of broken trajectories the topological structure of a manifold with
 corners whose depth is the number of breaks, as [Wehrheim2012], Theorem 2.3, states with a smooth
 structure; the first case here is the interior chart at an unbroken trajectory between a maximum
@@ -105,6 +110,7 @@ twice-broken trajectory is built, for the model gluing in split hyperbolic boxes
   chart.
 * `IsMorseSmaleGradient.exists_levelChart_of_pos`: the level chart at a broken trajectory with at
   least one box.
+* `IsMorseSmaleGradient.exists_levelChart`: the level chart at every broken trajectory.
 
 ## References
 
@@ -129,7 +135,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **The level chart at an unbroken trajectory from a maximum to a minimum.** Let the negative
 gradient of `f` for `g` be Morse–Smale, with isolated critical points, let `x` be a nondegenerate
 critical point of Morse index the dimension of `M` and `y` one of index `0`, and let `lv` be
-countably many levels dense between `f y` and `f x`, none of them a critical value. Let `γ` be a
+levels dense between `f y` and `f x`, none of those between them a critical value. Let `γ` be a
 broken trajectory from `x` to `y` whose point `z₀` on a level `b₀ ∈ (f y, f x)` lies on a
 trajectory from `x` to `y`, so that `γ` is not broken. Let `φ₀ : E → ℝ^d` be `C¹` at
 `extChartAt 𝓘(ℝ, E) z₀ z₀`, with derivative there injective on the tangent space of
@@ -148,8 +154,8 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
     (hy : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f y)
     (hxind : manifoldMorseIndex 𝓘(ℝ, E) f x = Module.finrank ℝ E)
     (hyind : manifoldMorseIndex 𝓘(ℝ, E) f y = 0)
-    {ι : Type*} [Countable ι] {lv : ι → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
-    (hc : ∀ i (q : criticalPoints 𝓘(ℝ, E) f), lv i ≠ f q)
+    {ι : Type*} {lv : ι → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hc : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
     (γ : (negGradientFlow g hf).brokenTrajectorySpace f lv x y) {b₀ : ℝ}
     (hb₀ : b₀ ∈ Ioo (f y) (f x)) {z₀ : M}
     (hz₀ : (negGradientFlow g hf).brokenTrajectoryLevelPoint f x y
@@ -192,16 +198,16 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
     · exact (forall_negGradientFlow_eq_self_iff g hf).2 hx.mem_criticalPoints t
     · exact (forall_negGradientFlow_eq_self_iff g hf).2 hy.mem_criticalPoints t
   have hxne : ∀ s : Fin 1, ch s.castSucc ≠ ch s.succ := fun s ↦ by
-    fin_cases s
+    obtain rfl := Fin.fin_one_eq_zero s
     exact hxy
   have hcch : ∀ i : lv ⁻¹' Ioo (f (ch (Fin.last 1))) (f (ch 0)), ∀ j, lv i ≠ f (ch j) := by
     intro i j
     fin_cases j
-    · exact hc i ⟨x, hx.mem_criticalPoints⟩
-    · exact hc i ⟨y, hy.mem_criticalPoints⟩
+    · exact (hc i x hx.mem_criticalPoints).symm
+    · exact (hc i y hy.mem_criticalPoints).symm
   have hseg : ∀ s : Fin 1, Φ.unstableSet (ch s.castSucc) ∩ Φ.stableSet (ch s.succ) = U := by
     intro s
-    fin_cases s
+    obtain rfl := Fin.fin_one_eq_zero s
     rfl
   -- The record through a point of `Wᵘ(x) ∩ Wˢ(y)`.
   set R : M → (lv ⁻¹' Ioo (f y) (f x) → M) := fun p ↦
@@ -244,28 +250,53 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
   have hmemS : ∀ γ' : L, P γ' ∈ U → P γ' ∈ S₀ := fun γ' h ↦ ⟨h, hPlev γ'⟩
   have hmeme : ∀ γ' : L, ∀ h : P γ' ∈ U, P γ' ∈ V → (⟨P γ', hmemS γ' h⟩ : S₀) ∈ e.source :=
     fun γ' h hV ↦ by rw [← hVe]; exact hV
-  -- The broken trajectories whose point on `b₀` lies in `U ∩ V`, and a compact neighbourhood
-  -- of `γ` among them.
+  -- The broken trajectories whose point on `b₀` lies in `U ∩ V`.
   set W : Set L := P ⁻¹' (U ∩ V)
   have hWo : IsOpen W := (hUo.inter hVo).preimage hPcont
   have hγW : γ ∈ W := by
     simp only [W, mem_preimage]
     rw [show P γ = z₀ from hz₀]
     exact ⟨hz₀m, hz₀V⟩
-  have : CompactSpace L :=
-    compactSpace_brokenTrajectorySpace_negGradientFlow g hf
-      (finite_criticalPoints_of_forall_eventually_eq (hf.of_le (by norm_num)) hisol) hc x y
-  obtain ⟨N, hNγ, hNW, hNc⟩ := local_compact_nhds (hWo.mem_nhds hγW)
-  -- The reading `Ξ` and the records `Λ` through the inverse of `e`.
   set a := φ₀ (extChartAt 𝓘(ℝ, E) z₀ z₀)
+  have hea : e ⟨z₀, hz₀S⟩ = a := (he _ hze).2
+  -- `e` read on `W` is continuous.
+  have hG : Continuous fun γ'' : W ↦ e ⟨P γ'', hmemS γ'' γ''.property.1⟩ :=
+    e.continuousOn.comp_continuous ((hPcont.comp continuous_subtypeVal).subtype_mk _)
+      fun γ'' ↦ hmeme γ'' γ''.property.1 γ''.property.2
+  -- A compact neighbourhood `N` of `γ` in `W`: the records through the points of `S₀` whose
+  -- image by `e` lies in a closed ball around `a` in the target of `e`.
+  set Rs : EuclideanSpace ℝ (Fin d) → L := fun p ↦ ⟨R (e.symm p), hRmem _ (e.symm p).property.1⟩
+  have hRsc : ContinuousOn Rs e.target :=
+    Topology.IsInducing.subtypeVal.continuousOn_iff.2 <|
+      hRcont.comp (continuous_subtypeVal.comp_continuousOn e.continuousOn_symm)
+        fun p _ ↦ (e.symm p).property.1
+  obtain ⟨r, hr, hrt⟩ := Metric.nhds_basis_closedBall.mem_iff.1
+    (e.open_target.mem_nhds (hea ▸ e.map_source hze))
+  set N : Set L := Rs '' Metric.closedBall a r
+  have hNc : IsCompact N := (isCompact_closedBall a r).image_of_continuousOn (hRsc.mono hrt)
+  have hNW : N ⊆ W := by
+    rintro _ ⟨p, hp, rfl⟩
+    have hs := e.map_target (hrt hp)
+    rw [← hVe] at hs
+    simp only [W, mem_preimage, Rs, P, hPR _ (e.symm p).property]
+    exact ⟨(e.symm p).property.1, hs⟩
+  have hNγ : N ∈ 𝓝 γ := by
+    refine mem_of_superset ((hWo.isOpenMap_subtypeVal _
+      ((Metric.isOpen_ball (x := a) (ε := r)).preimage hG)).mem_nhds
+      ⟨⟨γ, hγW⟩, ?_, rfl⟩) ?_
+    · simp only [mem_preimage, Metric.mem_ball, show P γ = z₀ from hz₀, hea, dist_self, hr]
+    · rintro _ ⟨γ'', hγ'', rfl⟩
+      refine ⟨_, Metric.ball_subset_closedBall hγ'', Subtype.ext ?_⟩
+      simp only [Rs]
+      rw [e.left_inv (hmeme γ'' γ''.property.1 γ''.property.2)]
+      exact (hRP γ'' γ''.property.1).symm
+  -- The reading `Ξ` and the records `Λ` through the inverse of `e`.
   set Ξ : L → (Fin 0 → ℝ) × EuclideanSpace ℝ (Fin d) :=
     fun γ' ↦ (Fin.elim0, φ₀ (extChartAt 𝓘(ℝ, E) z₀ (P γ')) - a)
   have hΞe : ∀ γ' (hW : γ' ∈ W),
       φ₀ (extChartAt 𝓘(ℝ, E) z₀ (P γ')) = e ⟨P γ', hmemS γ' hW.1⟩ := fun γ' hW ↦
     ((he _ (hmeme γ' hW.1 hW.2)).2).symm
-  have hea : e ⟨z₀, hz₀S⟩ = a := (he _ hze).2
-  set Λ : (Fin 0 → ℝ) × EuclideanSpace ℝ (Fin d) → L :=
-    fun s ↦ ⟨R (e.symm (s.2 + a)), hRmem _ (e.symm (s.2 + a)).property.1⟩
+  set Λ : (Fin 0 → ℝ) × EuclideanSpace ℝ (Fin d) → L := fun s ↦ Rs (s.2 + a)
   have hpos : {s : (Fin 0 → ℝ) × EuclideanSpace ℝ (Fin d) | ∀ i, 0 < s.1 i} = univ :=
     eq_univ_of_forall fun _ i ↦ i.elim0
   have hta : e.symm a = ⟨z₀, hz₀S⟩ := by
@@ -277,9 +308,6 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
   have hΞc : ContinuousOn Ξ N := by
     refine continuousOn_const.prodMk (ContinuousOn.sub ?_ continuousOn_const)
     refine ContinuousOn.mono (s := W) (continuousOn_iff_continuous_domRestrict.2 ?_) hNW
-    have hG : Continuous fun γ'' : W ↦ e ⟨P γ'', hmemS γ'' γ''.property.1⟩ :=
-      e.continuousOn.comp_continuous ((hPcont.comp continuous_subtypeVal).subtype_mk _)
-        fun γ'' ↦ hmeme γ'' γ''.property.1 γ''.property.2
     convert hG using 1
     funext γ''
     exact hΞe γ'' γ''.property
@@ -687,6 +715,123 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_pos
   have hγ' := hγ.trans C.chainLevelPoints_eq.symm
   exact C.exists_levelChart hMS hg hisol rfl rfl hb hbc hz'' hφ hker hd C.cond_start C.cond_end γ
     hγ'
+
+
+/-- **The level chart at a broken trajectory.** Let the negative gradient of a Morse function `f`
+for `g` be Morse–Smale, with the Riemannian structure of `g`, and let `γ` be the broken trajectory
+from `c 0` to `c (Fin.last (k + 1))` given by critical points `c`, consecutive ones distinct, and
+points `z s ∈ Wᵘ(c s) ∩ Wˢ(c (s + 1))`, that is the record `Flow.brokenRecordThrough` through the
+`z s` on levels `lv` dense between the values of `f` at the ends, none of those between them a
+critical value. Let `bs` say whether `c 0` is not a maximum and `be` whether
+`c (Fin.last (k + 1))` is not a minimum. Let `b s ∈ (f (c (s + 1)), f (c s))` be levels that are
+not critical values, `z' s = γ(b s)` the points of `γ` on them, and `φ s : E → ℝ^(d s)` maps that
+are `C¹` at `extChartAt (z' s) (z' s)`, with derivative there whose kernel meets the span of
+`TauCeti.mtangentConeAt` of the stratum `Wᵘ(c s) ∩ Wˢ(c (s + 1)) ∩ f ⁻¹' {b s}` at `z' s` only in
+`0`, where `d s + ind (c (s + 1)) + 1 = ind (c s)`.
+
+Then there are an open neighbourhood `O` of `γ` in the space of broken trajectories, `δ > 0`,
+functions `τ j`, `j : Fin k`, continuous on `O`, that vanish at a point `γ'` of `O` exactly when
+the point of `γ'` on the level of `c (j + 1)` is `c (j + 1)`, that is when `γ'` breaks there, and
+a homeomorphism `χ` from `O` onto the corner ball `TauCeti.cornerBall (Fin k) V δ`,
+`V = ∀ s, ℝ^(d s)`, a neighbourhood of `0` in the quadrant `[0, ∞)^k × V`, that sends `γ'` to
+the `τ j γ'` and the differences
+`φ s (extChartAt (z' s) (γ'(b s))) - φ s (extChartAt (z' s) (z' s))`.
+Any choice of the levels `b` and of the maps `φ` gives such a chart, and the `τ j` appear
+existentially. With a box, `0 < bs.toNat + k + be.toNat`, this is
+`IsMorseSmaleGradient.exists_levelChart_of_pos`; without one, `γ` is an unbroken trajectory from a
+maximum to a minimum, and this is
+`IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero`. -/
+theorem IsMorseSmaleGradient.exists_levelChart
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {k : ℕ} {c : Fin (k + 2) → M} {z : Fin (k + 1) → M}
+    (hcc : ∀ j : Fin (k + 1), c j.castSucc ≠ c j.succ)
+    (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
+      (negGradientFlow g hf).stableSet (c j.succ))
+    {bs be : Bool} (hbs : bs = true ↔ manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)
+    (hbe : be = true ↔ 0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))
+    {I : Type*} {lv : I → ℝ}
+    (hdense : Ioo (f (c (Fin.last (k + 1)))) (f (c 0)) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0)),
+      ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
+    (γ : (negGradientFlow g hf).brokenTrajectorySpace f lv (c 0) (c (Fin.last (k + 1))))
+    (hγ : (γ : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0)) → M) =
+      Flow.brokenRecordThrough (negGradientFlow g hf) f lv c z)
+    {b : Fin (k + 1) → ℝ} (hb : ∀ s, b s ∈ Ioo (f (c s.succ)) (f (c s.castSucc)))
+    (hbc : ∀ s, ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ b s)
+    {z' : Fin (k + 1) → M}
+    (hz' : ∀ s, (negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
+      ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv) γ (b s) = z' s)
+    {d : Fin (k + 1) → ℕ} {φ : ∀ s, E → EuclideanSpace ℝ (Fin (d s))}
+    (hφ : ∀ s, ContDiffAt ℝ 1 (φ s) (extChartAt 𝓘(ℝ, E) (z' s) (z' s)))
+    (hker : ∀ s, (fderiv ℝ (φ s) (extChartAt 𝓘(ℝ, E) (z' s) (z' s))).ker ⊓
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet (c s.castSucc) ∩
+          (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {b s}) (z' s)) = ⊥)
+    (hd : ∀ s, d s + manifoldMorseIndex 𝓘(ℝ, E) f (c s.succ) + 1 =
+      manifoldMorseIndex 𝓘(ℝ, E) f (c s.castSucc)) :
+    ∃ (O : Set ((negGradientFlow g hf).brokenTrajectorySpace f lv (c 0) (c (Fin.last (k + 1)))))
+      (δ : ℝ) (τ : Fin k →
+        (negGradientFlow g hf).brokenTrajectorySpace f lv (c 0) (c (Fin.last (k + 1))) → ℝ)
+      (χ : O ≃ₜ cornerBall (Fin k) (∀ s, EuclideanSpace ℝ (Fin (d s))) δ),
+      IsOpen O ∧ γ ∈ O ∧ 0 < δ ∧ (∀ j, ContinuousOn (τ j) O) ∧
+      (∀ j : Fin k, ∀ γ' ∈ O, τ j γ' = 0 ↔
+        (negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
+          ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv) γ'
+          (f (c j.succ.castSucc)) =
+          c j.succ.castSucc) ∧
+      ∀ γ' : O, (χ γ' : (Fin k → ℝ) × ∀ s, EuclideanSpace ℝ (Fin (d s))) =
+        (fun j ↦ τ j γ', fun s ↦ φ s (extChartAt 𝓘(ℝ, E) (z' s)
+          ((negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
+            ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv) (γ' : _) (b s))) -
+          φ s (extChartAt 𝓘(ℝ, E) (z' s) (z' s))) := by
+  by_cases hpos : 0 < bs.toNat + k + be.toNat
+  · exact hMS.exists_levelChart_of_pos hmorse hg hf hcc hz hbs hbe hpos hdense hlv γ hγ hb hbc hz'
+      hφ hker hd
+  -- Without a box, `k = 0`, `c 0` is a maximum and `c 1` a minimum.
+  obtain ⟨⟨hbs0, rfl⟩, hbe0⟩ : (bs = false ∧ k = 0) ∧ be = false := by
+    simpa only [Nat.add_eq_zero_iff, Bool.toNat_eq_zero] using Nat.eq_zero_of_not_pos hpos
+  have hcrit := mem_criticalPoints_of_chain g hf hz
+  have hxind : manifoldMorseIndex 𝓘(ℝ, E) f (c 0) = Module.finrank ℝ E :=
+    manifoldMorseIndex_le_finrank.antisymm (not_lt.1 (hbs.not.1 (by simp [hbs0])))
+  have hyind : manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last 1)) = 0 :=
+    Nat.eq_zero_of_not_pos (hbe.not.1 (by simp [hbe0]))
+  -- The point `z' 0` lies on the trajectory through `z 0`.
+  have hz'm : z' 0 ∈ (negGradientFlow g hf).unstableSet (c 0) ∩
+      (negGradientFlow g hf).stableSet (c (Fin.last 1)) := by
+    set t := Flow.levelCrossingTime (negGradientFlow g hf) f (b 0) (z 0)
+    have hft : f (negGradientFlow g hf t (z 0)) = b 0 :=
+      (hf.continuous (n := 2)).apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
+        (hz 0) (hb 0)
+    have h := Flow.brokenTrajectoryLevelPoint_brokenRecordThrough (c := lv)
+      (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf) hcc hdense
+      (fun j t ↦ (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j) t) hz
+      (fun i j ↦ (hlv i _ (hcrit j)).symm) (Or.inr ⟨0, t, rfl⟩)
+    rw [hft, ← hγ, hz' 0] at h
+    rw [h]
+    exact Flow.isInvariant_unstableSet_inter_stableSet _ _ _ t (hz 0)
+  obtain ⟨O, δ, χ, hO, hγO, hδ, hχ⟩ :=
+    hMS.exists_levelChart_of_manifoldMorseIndex_eq_finrank_of_eq_zero hf
+      (fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q)
+      (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints (hcrit 0))
+      (hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints (hcrit (Fin.last 1)))
+      hxind hyind hdense hlv γ (hb 0) (hz' 0) hz'm (hφ 0) (hker 0) (hd 0)
+  -- The chart into `ℝ^(d 0)`, read in the product over `Fin 1`.
+  set e := Homeomorph.piUnique fun s : Fin 1 ↦ EuclideanSpace ℝ (Fin (d s))
+  have hne : ∀ v, ‖e.symm v‖ = ‖v‖ := fun v ↦
+    le_antisymm ((pi_norm_le_iff_of_nonneg (norm_nonneg v)).2 fun s ↦ by
+      rw [Subsingleton.elim s default]; exact le_of_eq (congrArg norm (e.apply_symm_apply v)))
+      ((congrArg norm (e.apply_symm_apply v)).symm.le.trans (norm_le_pi_norm (e.symm v) default))
+  refine ⟨O, δ, Fin.elim0, χ.trans (((Homeomorph.refl (Fin 0 → ℝ)).prodCongr e.symm).subtype
+    fun p ↦ ?_), hO, hγO, hδ, fun j ↦ j.elim0, fun j ↦ j.elim0, fun γ' ↦ ?_⟩
+  · simp [cornerBall_def, hne]
+  · refine Prod.ext (funext fun j ↦ j.elim0) (funext fun s ↦ ?_)
+    obtain rfl := Fin.fin_one_eq_zero s
+    rw [Homeomorph.trans_apply, Homeomorph.subtype_apply_coe, Homeomorph.coe_prodCongr,
+      Prod.map_snd, hχ γ']
+    exact uniqueElim_default (ι := Fin 1) (α := fun s ↦ EuclideanSpace ℝ (Fin (d s))) _
 
 end SymplecticGeometry
 
