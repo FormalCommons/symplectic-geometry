@@ -144,7 +144,39 @@ theorem unstableTangentEquivQuotientStable_trans_stableSetNormalEquiv
     (unstableTangentChartEquiv_apply g hf hq φ v).symm)
 
 include hXg hφ in
-/-- **The normal coordinates in the slice chart.** Let `ρ > 0` be such that the ball of radius `ρ`
+/-- Read in `SymplecticGeometry.stableSliceChart g hf hq` at a point `y` of the stable set which
+has `0` as a time of linear forward flow, the normal coordinates are the coordinates of negative
+weight of the derivative of the transition map from that chart to the Morse chart. -/
+private theorem stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q) {y : M}
+    (hye : y ∈ (stableSliceChart g hf hq).source) (hy : y ∈ (negGradientFlow g hf).stableSet q)
+    (hy0 : 0 ∈ hX.linearForwardTimes φ y) (c : E) :
+    ((stableSliceQuotientEquiv g hf hq hye hy).symm.trans (stableSetNormalEquiv g hf hXg hφ hy))
+        (Submodule.Quotient.mk c) =
+      φ.negativeCoord (fderiv ℝ ((stableSliceChart g hf hq).symm.trans φ.toChart)
+        (stableSliceChart g hf hq y) c) := by
+  have he := stableSliceChart_mem_maximalAtlas g hf hq
+  let e := stableSliceChart g hf hq
+  set v := (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse c
+  have hv : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y v = c :=
+    (isInvertible_mfderiv_chart he hye).self_apply_inverse c
+  have hmk : (Submodule.Quotient.mk c : E ⧸ stableSlice g hf hq) =
+      stableSliceQuotientEquiv g hf hq hye hy (Submodule.Quotient.mk v) := by
+    rw [stableSliceQuotientEquiv_mk, hv]
+    rfl
+  have hφe : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y =
+      (fderiv ℝ (e.symm.trans φ.toChart) (e y)).comp (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y) :=
+    mfderiv_eq_fderiv_comp_of_eqOn he
+      (fun z hz ↦ congrArg φ.toChart (e.left_inv hz).symm) hye
+  rw [LinearEquiv.trans_apply, hmk]
+  refine (congrArg (stableSetNormalEquiv g hf hXg hφ hy)
+    ((stableSliceQuotientEquiv g hf hq hye hy).symm_apply_apply _)).trans ?_
+  refine (stableSetNormalEquiv_mk g hf hXg hφ hy v).trans ?_
+  rw [IsAdaptedPseudoGradient.stableNormal_apply_of_zero_mem hφ hy0, hφe]
+  exact congrArg (fun u ↦ φ.negativeCoord (fderiv ℝ (e.symm.trans φ.toChart) (e y) u)) hv
+
+include hXg hφ in
+/-- **The normal coordinates in the slice chart.** Let `ρ` be such that the ball of radius `ρ`
 about the reading of `q` in `SymplecticGeometry.stableSliceChart g hf hq` lies in the target of
 that chart, and that `0` is a time of linear forward flow of each point of the stable set that
 it reads there. Then at each point `w` of the stable set read in that ball, the normal
@@ -167,6 +199,50 @@ theorem orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
           (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)).symm.trans
         (stableSetNormalEquiv g hf hXg hφ
           (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))) o := by
+  set e := stableSliceChart g hf hq
+  set L := stableSlice g hf hq
+  have he := stableSliceChart_mem_maximalAtlas g hf hq
+  have hqe : q ∈ e.source := mem_stableSliceChart_source g hf hq
+  have hqq := self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints
+  have hslice := isSliceChart_iff.1 (isSliceChart_stableSliceChart g hf hq)
+  have hφ1 : φ.toChart ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
+    IsManifold.maximalAtlas_subset_of_le (by simp) φ.mem_maximalAtlas
+  set Tr := e.symm.trans φ.toChart
+  have hTr : ContinuousOn (fderiv ℝ Tr) Tr.source :=
+    (contDiffOn_symm_trans_of_mem_maximalAtlas he hφ1).continuousOn_fderiv_of_isOpen
+      Tr.open_source le_rfl
+  -- The local stable disc, read in the chart.
+  set D : Set E := (L : Set E) ∩ Metric.ball (e q) ρ
+  have hD {x : E} (hx : x ∈ D) : x ∈ e.target ∧ e.symm x ∈ e.source ∧
+      e.symm x ∈ (negGradientFlow g hf).stableSet q ∧
+      0 ∈ hX.linearForwardTimes φ (e.symm x) := by
+    have hxt := (hρ x hx.2).1
+    have hxW : e.symm x ∈ (negGradientFlow g hf).stableSet q :=
+      (hslice _ (e.map_target hxt)).2 (by rw [e.right_inv hxt]; exact hx.1)
+    exact ⟨hxt, e.map_target hxt, hxW, (hρ x hx.2).2 hxW⟩
+  have hDTr {x : E} (hx : x ∈ D) : x ∈ Tr.source := by
+    obtain ⟨hxt, -, -, h0⟩ := hD hx
+    refine ⟨hxt, ?_⟩
+    have h := ((hX.mem_linearForwardTimes φ).1 h0).1
+    rwa [Flow.map_zero_apply] at h
+  -- A complement of the slice stands for the quotient.
+  obtain ⟨K, hK⟩ := L.exists_isCompl
+  set P := Submodule.quotientEquivOfIsCompl L K hK
+  let Lf (x : D) : K →L[ℝ] ({i // φ.weight i < 0} → ℝ) :=
+    (LinearMap.toContinuousLinearMap φ.negativeCoord).comp ((fderiv ℝ Tr x).comp K.subtypeL)
+  have hLf : Continuous Lf :=
+    continuous_const.clm_comp ((hTr.comp_continuous continuous_subtype_val
+      fun x ↦ hDTr x.property).clm_comp continuous_const)
+  have hLf_apply (x : D) (c : K) : Lf x c = φ.negativeCoord (fderiv ℝ Tr x c) := rfl
+  have hq0 : 0 ∈ hX.linearForwardTimes φ q :=
+    IsAdaptedPseudoGradient.mem_linearForwardTimes_self (hX := hX)
+      (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints) 0
+  have hw0 : 0 ∈ hX.linearForwardTimes φ w := by
+    have h := (hρ _ hwρ).2 (by rw [e.left_inv hwe]; exact hw)
+    rwa [e.left_inv hwe] at h
+  have hqD : e q ∈ D := ⟨(hslice q hqe).1 hqq, Metric.mem_ball_self ((norm_nonneg _).trans_lt
+    (by simpa [dist_eq_norm] using hwρ) |>.trans_le le_rfl |> fun h ↦ by
+      simpa [dist_eq_norm] using (dist_nonneg.trans_lt hwρ))⟩
   sorry
 
 /-- **The coorientations of a stable manifold are those of the normal coordinates.** Let `X` be an
