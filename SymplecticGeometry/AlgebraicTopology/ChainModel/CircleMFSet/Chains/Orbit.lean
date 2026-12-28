@@ -29,7 +29,14 @@ Hence the orbit maps form a morphism of families over `Y.base`,
 `Y.equivariantFamily X` to the family of continuous maps from the base cells to the orbit space,
 `Y.base.cellMapFamily (orbitRel.Quotient Circle (X × Y.space))`.
 
-It is natural in continuous equivariant maps `f : X → X'`: the morphism of families
+The orbit map of `σ` lies over the map `n ↦ [Y.map i n]` to `Y.space/S¹`, and determines `σ`:
+two equivariant maps with the same orbit map agree at `(n, 0)` up to an element of the circle that
+fixes `Y.map i n`, hence is `1`, since the circle acts freely on `Y.space`. When the action on `X`
+is continuous, every continuous map `x` from the base cell to `X` gives the equivariant map
+`(n, a) ↦ (a • x n, a • Y.map i n)` (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.ofMap`),
+whose orbit map is `n ↦ [x n, Y.map i n]`.
+
+The orbit maps are natural in continuous equivariant maps `f : X → X'`: the morphism of families
 `SymplecticGeometry.CircleMFSet.equivariantFamilyMap` induced by `f`, followed by the orbit maps,
 is the orbit maps followed by the morphism of families of continuous maps
 `SymplecticGeometry.MFSet.cellMapFamilyMap` of the map of orbit spaces induced by `f × id`
@@ -45,6 +52,8 @@ is the orbit maps followed by the morphism of families of continuous maps
   the orbit maps.
 * `SymplecticGeometry.CircleMFSet.orbitProdMap`: the continuous map of orbit spaces
   `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous equivariant map `f : X → X'`.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.ofMap`: the equivariant map over an index
+  with a given first component at the circle coordinate `0`.
 
 ## Main results
 
@@ -52,6 +61,10 @@ is the orbit maps followed by the morphism of families of continuous maps
   `σ (n, a)` is the value of the orbit map at `n`.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_faceAt`: the orbit map of the
   restriction to a face is the restriction of the orbit map.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap`: the orbit
+  map lies over `n ↦ [Y.map i n]`.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_injective`: an equivariant map is
+  determined by its orbit map.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_postcomp`: the orbit map of the
   composite with a continuous equivariant map `f` is the orbit map followed by the map of orbit
   spaces induced by `f × id`.
@@ -144,8 +157,8 @@ theorem orbitMap_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c �
     rw [orbitMap_apply, ContinuousMap.comp_apply, orbitMap_apply, postcomp_map_apply,
       orbitProdMap_mk]
 
-/-- The orbit map of an equivariant map `σ` over `i` lies over the orbit map of `Y.map i`: the map
-of orbit spaces `(X × Y.space)/S¹ → Y.space/S¹` induced by the second projection sends
+/-- The orbit map of an equivariant map `σ` over `i` lies over the map `n ↦ [Y.map i n]`: the map of
+orbit spaces `(X × Y.space)/S¹ → Y.space/S¹` induced by the second projection sends
 `σ.orbitMap n` to the orbit of `Y.map i n`. -/
 @[simp]
 theorem orbitRelQuotientMap_snd_orbitMap {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)

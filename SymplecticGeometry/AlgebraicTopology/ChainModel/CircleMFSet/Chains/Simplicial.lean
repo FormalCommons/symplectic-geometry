@@ -155,6 +155,7 @@ theorem bijective_pushforward_simplicialOrbitFamilyHom (n : ℕ) :
     obtain ⟨θ, hθ, -⟩ := OrbitFiber.existsUnique_continuousMap_smul_eq A hA
       (simplicialLift hE m f).continuous (continuous_snd.comp s.continuous) fun p => by
         rw [mk_simplicialLift_apply]
+        -- `f p` is, by its definition, the image of `φ p` under the second projection.
         change (MulActionHom.snd Circle X E).orbitRelQuotientMap (φ p) = _
         rw [← congrFun hs p, Function.comp_apply, MulActionHom.orbitRelQuotientMap_mk,
           MulActionHom.snd_apply, Function.comp_apply]
@@ -166,6 +167,7 @@ theorem bijective_pushforward_simplicialOrbitFamilyHom (n : ℕ) :
       rw [simplicialOrbitFamilyHom_app]
       refine ContinuousMap.ext fun p => ?_
       rw [EquivariantCellMap.orbitMap_ofMap_apply, simplicial_map_apply]
+      -- `x p` is, by its definition, `(θ p)⁻¹ • (s p).1`.
       change Quotient.mk _ ((θ p)⁻¹ • (s p).1, simplicialLift hE m f p) = φ p
       rw [← congrFun hs p, Function.comp_apply]
       exact Quotient.sound (orbitRel_apply.mpr
