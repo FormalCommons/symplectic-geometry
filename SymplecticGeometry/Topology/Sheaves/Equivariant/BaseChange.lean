@@ -71,7 +71,7 @@ theorem pullbackAction_eq_pullback_map_comp_pullbackPushforwardBaseChange_app
       (Sheaf.pullback A f).map (ObjectProperty.homMk (e.iso g).inv) ≫
         (Sheaf.pullbackPushforwardBaseChange A (f' := f) (i := actionHom ρ g)
           (i' := actionHom σ g) (f := f) (actionHom_comp_eq_comp_actionHom f hf g).symm).app F := by
-  refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  refine Sheaf.pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
   -- compared after the identification of the sections of `σ(g)_* f^* F` over `f⁻¹ U`, which the
   -- characterizations of the action and of the base change morphism both end with
   rw [NatTrans.comp_app, NatTrans.comp_app, ← cancel_mono (Sheaf.pushforwardObjObjIso

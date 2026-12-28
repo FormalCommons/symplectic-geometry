@@ -235,8 +235,7 @@ theorem IsHom.pullback_map_comp_pullbackAction (hφ : IsHom e₁ e₂ φ)
     (Sheaf.pullback A f).map φ ≫ e₂.pullbackAction f hf g =
       e₁.pullbackAction f hf g ≫
         (Sheaf.pushforward A (actionHom σ g)).map ((Sheaf.pullback A f).map φ) := by
-  refine Sheaf.pullback_hom_ext f _ ?_
-  rw [← TopCat.Sheaf.pullbackPushforwardUnit_def]
+  refine Sheaf.pullback_hom_ext' ?_
   refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
     Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
@@ -333,8 +332,7 @@ theorem IsHom.of_pullbackPushforwardUnit_app {F : Y.Sheaf A} {e : EquivariantStr
             F₁.obj.map (eqToHom (congrArg op (map_map_actionHom_obj f hf g U)))) :
     IsHom (e.pullback f hf) e₁ ψ :=
   .of_pullbackAction_comp hf ψ fun g ↦
-    Sheaf.pullback_hom_ext f _ (by
-      rw [← TopCat.Sheaf.pullbackPushforwardUnit_def]
+    Sheaf.pullback_hom_ext' (by
       exact NatTrans.ext (funext fun ⟨U⟩ ↦ by
         rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
           Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
@@ -393,8 +391,7 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
       (e''.comap (π'.comp π)).pullbackAction (p ≫ p')
           (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') g ≫
         (Sheaf.pushforward A (actionHom ρ g)).map ψ := by
-  refine Sheaf.pullback_hom_ext (p ≫ p') _ ?_
-  rw [← TopCat.Sheaf.pullbackPushforwardUnit_def]
+  refine Sheaf.pullback_hom_ext' ?_
   refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
     Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
