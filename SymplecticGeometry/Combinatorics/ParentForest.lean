@@ -58,6 +58,9 @@ below it.
   every vertex.
 * `SymplecticGeometry.exists_isAncestor_forall_parent_ne`: under a well-founded child relation,
   every vertex has a descendant that is no vertex's parent.
+* `SymplecticGeometry.wellFounded_parent_of_parent_eq_some_imp`: if a map sends each child of a
+  vertex for a parent map on `V` to a child of its image for a parent map on `W` whose child
+  relation is well founded, the child relation on `V` is well founded.
 * `SymplecticGeometry.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following
   the parent map for at least one step is related to `w` by the transitive closure of the child
   relation.
@@ -150,6 +153,17 @@ theorem exists_isAncestor_forall_parent_ne {parent : V → Option V}
     ∃ w, IsAncestor parent v w ∧ ∀ u, parent u ≠ some w := by
   obtain ⟨w, hw, hmin⟩ := h.has_min {w | IsAncestor parent v w} ⟨v, .rfl⟩
   exact ⟨w, hw, fun u hu ↦ hmin u (IsAncestor.tail hw hu) hu⟩
+
+/-- **A forest carried into a forest without cycles has no cycles.** If a map `f : V → W` sends
+each vertex `b` with parent `a` for `parent` to a vertex `f b` with parent `f a` for `parent'`,
+and the relation "`i` is a child of `j`" given by `parent'` is well founded, then so is the one
+given by `parent`. -/
+theorem wellFounded_parent_of_parent_eq_some_imp {W : Type*} {parent : V → Option V}
+    {parent' : W → Option W} (f : V → W)
+    (hf : ∀ a b, parent b = some a → parent' (f b) = some (f a))
+    (h : WellFounded fun i j ↦ parent' i = some j) : WellFounded fun i j ↦ parent i = some j :=
+  RelHomClass.wellFounded (⟨f, fun {b a} ↦ hf a b⟩ :
+    (fun i j ↦ parent i = some j) →r fun i j ↦ parent' i = some j) h
 
 /-- If following `parent` for `m + 1` steps from `w` leads to `w'`, then `w` is related to `w'` by
 the transitive closure of the relation "`i` is a child of `j`". -/

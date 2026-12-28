@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # The subtree of a rooted tree of bubble levels on a set of levels closed under parents
@@ -69,8 +70,8 @@ def restrict (P : Set T.ι) (hroot : T.root ∈ P)
   parent_eq_none_iff i := by
     rw [restrictParent, Option.pmap_eq_none_iff, T.parent_eq_none_iff, Subtype.ext_iff]
   wellFounded_parent :=
-    Subrelation.wf (r := InvImage (fun i j ↦ T.parent i = some j) Subtype.val)
-      (fun h ↦ T.restrictParent_eq_some_iff.1 h) (InvImage.wf _ T.wellFounded_parent)
+    wellFounded_parent_of_parent_eq_some_imp Subtype.val
+      (fun _ _ ↦ T.restrictParent_eq_some_iff.1) T.wellFounded_parent
   w i := T.w i.val
   w_root := T.w_root
   injOn_w j _ hi _ hi' e := Subtype.ext <|
