@@ -602,19 +602,29 @@ theorem attachCells_map_attachCellsIdx (a : α) :
       ((X a).face ⊤).map :=
   (rfl)
 
-/-- The face shifts of an index of `Y` in the attachment are its face shifts in `Y`. -/
+/-- The face shifts of an index of `Y` in the attachment are its face shifts in `Y`. The stratum
+and the point lie in the cell of the attachment, which is the cell of `Y` by
+`MFSet.attachCells_cell_toAttachCells_map`; stated this way, `simp` rewrites with the lemma. -/
 @[simp]
-theorem attachCells_faceShift_toAttachCells_map (i : Y.base.ι) (s : (Y.base.cell i).Idx)
-    (x : (Y.base.cell i).face s) :
+theorem attachCells_faceShift_toAttachCells_map (i : Y.base.ι)
+    (s : ((attachCells b hb).base.cell
+      ((MFSet.toAttachCells fun a => Hom.base (b a)).map i)).Idx)
+    (x : ((attachCells b hb).base.cell
+      ((MFSet.toAttachCells fun a => Hom.base (b a)).map i)).face s) :
     (attachCells b hb).faceShift ((MFSet.toAttachCells fun a => Hom.base (b a)).map i) s x =
       Y.faceShift i s x :=
   faceShift_eq_of_smul_map _ (Y.smul_map_faceIso i s x)
 
 /-- The face shift of the attached index of `X a` at a stratum `s` other than the greatest one
-is the shift of `b a` at `s`. At the greatest stratum it is `0`, by `faceShift_top`. -/
+is the shift of `b a` at `s`. At the greatest stratum it is `0`, by `faceShift_top`. The stratum
+and the point lie in the cell of the attachment, which is the face of the base of `X a` at `⊤` by
+`MFSet.attachCells_cell_attachCellsIdx`; stated this way, `simp` rewrites with the lemma. -/
 @[simp]
-theorem attachCells_faceShift_attachCellsIdx (a : α) (s : ((X a).base.face ⊤).Idx)
-    (hs : s.val ≠ ⊤) (x : ((X a).base.face ⊤).face s) :
+theorem attachCells_faceShift_attachCellsIdx (a : α)
+    (s : ((attachCells b hb).base.cell (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a)).Idx)
+    (hs : s.val ≠ ⊤)
+    (x : ((attachCells b hb).base.cell
+      (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a)).face s) :
     (attachCells b hb).faceShift (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a) s x =
       Hom.shift (b a) ⟨s.val, hs⟩ ((X a).base.faceFaceIso ⊤ s x) :=
   faceShift_eq_of_smul_map _ (smul_attachCellsMap_faceIso_attachCellsIdx b hb a s hs x)
