@@ -12,7 +12,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainLimits
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
-import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Topology.Closure
 
 /-!

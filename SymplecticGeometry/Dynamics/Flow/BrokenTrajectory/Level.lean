@@ -12,7 +12,6 @@ import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.Dynamics.Flow.OrbitType
-import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.Order.OrderClosed
 

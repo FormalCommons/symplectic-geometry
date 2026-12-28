@@ -18,7 +18,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbatio
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.InvariantSets
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.UnstableLevel
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
-import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.MeasureTheory.Measure.Haar.Disintegration
 
