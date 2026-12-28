@@ -79,12 +79,15 @@ forgetting `x`. -/
       {a // ¬∀ a', q a' = q a → a' = a} :=
   sigmaSubtypeFiberEquivSubtype q fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm
 
+/-- `Equiv.sigmaOneLtCardFiberEquiv` sends a pair to its element of the fibre. -/
 @[simp]
 theorem coe_sigmaOneLtCardFiberEquiv_apply
     (y : Σ x : {x // 1 < Nat.card {a // q a = x}}, {a // q a = x.val}) :
     (sigmaOneLtCardFiberEquiv q y : α) = y.snd :=
   rfl
 
+/-- The inverse of `Equiv.sigmaOneLtCardFiberEquiv` sends an element `a` to the image `q a` and to
+`a` in its fibre. -/
 @[simp]
 theorem sigmaOneLtCardFiberEquiv_symm_apply (a : {a // ¬∀ a', q a' = q a → a' = a}) :
     (sigmaOneLtCardFiberEquiv q).symm a =
