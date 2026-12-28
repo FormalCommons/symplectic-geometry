@@ -35,7 +35,7 @@ The proof combines three comparisons:
   `PreAbstractSimplicialComplex`);
 * the simplicial–singular comparison carries the relative staircase product to the cross product
   of pairs of the polyhedra
-  (`singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology`, in
+  (`singularHomologyCrossRelPairLinear_relativeOrderedSimplicialHomologyIsoSingularHomology`, in
   `TauCeti.OrderedSimplicialChain`);
 * read through the product triangulation, the pair of polyhedra of the staircase product is the
   product of the pairs of `s` and `t`
@@ -49,7 +49,7 @@ simplicial–singular comparison in inclusions of pairs.
 
 * `SymplecticGeometry.PLCell.orientationEquivSingularHomology_orientationProd_tmul`: the class of
   the product orientation of `z` and `w` is the cross product of the classes of `z` and `w`.
-* `SymplecticGeometry.PLCell.singularHomologyCrossRelPair_realizationPolyhedronPairIso`: the
+* `SymplecticGeometry.PLCell.singularHomologyCrossRelPairLinear_realizationPolyhedronPairIso`: the
   cross product of the pairs of polyhedra, carried to the pair of `(s, t)` through the product
   triangulation, is the cross product of the pairs of closed strata.
 
@@ -85,7 +85,7 @@ identification `(X.prod Y).realizationPolyhedronPairIso (s, t)`, is the cross pr
 of closed strata of `s` and `t`, after the triangulation identifications
 `PLCell.realizationPolyhedronPairIso` of `s` and `t` read in the closed strata, followed by the
 unitor of the coefficients and by `PLCell.prodClosedStratumPairIso`. -/
-theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t : Y.Idx) :
+theorem singularHomologyCrossRelPairLinear_realizationPolyhedronPairIso (s : X.Idx) (t : Y.Idx) :
     (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso
         (X := TopCat.of (AbstractSimplicialComplex.Realization X.triangulation.K))
         (AbstractSimplicialComplex.realizationPolyhedron_mono
@@ -96,7 +96,7 @@ theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t
         (AbstractSimplicialComplex.realizationPolyhedron_mono
           ((Y.subcomplex t).pseudomanifoldBoundary_le (k := Y.dim t)))).inv
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t)) ≫
-      TopCat.singularHomologyCrossRelPair
+      TopCat.singularHomologyCrossRelPairLinear (ULift.{u} ℤ)
         (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron X.triangulation.K
           (X.subcomplex s)))
         (TopCat.of (AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
@@ -105,9 +105,7 @@ theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t
           ((X.subcomplex s).pseudomanifoldBoundary (X.dim s)))
         (Subtype.val ⁻¹' AbstractSimplicialComplex.realizationPolyhedron Y.triangulation.K
           ((Y.subcomplex t).pseudomanifoldBoundary (Y.dim t)))
-        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
         (X.dim s) (Y.dim t) ((X.prod Y).dim (s, t)) rfl ≫
-      TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X.triangulation.K.orderedProdLexPolyhedronPairIso
         Y.triangulation.K (PreAbstractSimplicialComplex.finite_faces _)
         ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))
@@ -128,14 +126,13 @@ theorem singularHomologyCrossRelPair_realizationPolyhedronPairIso (s : X.Idx) (t
         TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y)
           (preimage_mono (f := Y.stratum) Iio_subset_Iic_self)).inv
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t))) ≫
-      TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X.stratum ⁻¹' Iic s))
+      TopCat.singularHomologyCrossRelPairLinear (ULift.{u} ℤ) (TopCat.of ↥(X.stratum ⁻¹' Iic s))
         (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s))
-        (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
+        (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (X.dim s) (Y.dim t)
         ((X.prod Y).dim (s, t)) rfl ≫
-      TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ := by
+  simp only [TopCat.singularHomologyCrossRelPairLinear_def, Category.assoc]
   rw [TopCat.singularHomologyCrossRelPair_ofInclusion_naturality_assoc]
   simp only [← TopPair.singularHomologyMap_comp]
   rw [orderedProdLexPolyhedronPairIso_hom_comp_realizationPolyhedronPairIso_hom,
@@ -155,12 +152,10 @@ the pair of `(s, t)`. -/
 theorem orientationEquivSingularHomology_orientationProd_tmul (s : X.Idx) (t : Y.Idx)
     (z : X.orientation s) (w : Y.orientation t) :
     (X.prod Y).orientationEquivSingularHomology (s, t) (X.orientationProd Y s t (z ⊗ₜ w)) =
-      (TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X.stratum ⁻¹' Iic s))
+      (TopCat.singularHomologyCrossRelPairLinear (ULift.{u} ℤ) (TopCat.of ↥(X.stratum ⁻¹' Iic s))
           (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s))
-          (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-          (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
+          (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (X.dim s) (Y.dim t)
           ((X.prod Y).dim (s, t)) rfl ≫
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
         TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _).hom
         ((TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
@@ -222,11 +217,11 @@ theorem orientationEquivSingularHomology_orientationProd_tmul (s : X.Idx) (t : Y
   simp only [ConcreteCategory.comp_apply] at nat
   -- as for `key`
   erw [nat]
-  rw [← singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology
+  rw [← singularHomologyCrossRelPairLinear_relativeOrderedSimplicialHomologyIsoSingularHomology
     (PreAbstractSimplicialComplex.finite_faces _) hX hY]
   rw [hπa, hπb, orientationEquivSingularHomology_apply, orientationEquivSingularHomology_apply]
   have hmor' := fun u v ↦ ConcreteCategory.congr_hom
-    (singularHomologyCrossRelPair_realizationPolyhedronPairIso (X := X) (Y := Y) s t) (u ⊗ₜ v)
+    (singularHomologyCrossRelPairLinear_realizationPolyhedronPairIso (X := X) (Y := Y) s t) (u ⊗ₜ v)
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hmor'
   exact hmor' _ _
 
