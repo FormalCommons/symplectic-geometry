@@ -1,0 +1,114 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
+
+/-!
+# Coordinates centred at the flag points of a tree of spheres
+
+The smoothing `TreeCurve.smoothing` of `Smoothing/Basic.lean` takes invertible coordinate
+matrices `Z e` at the branches, vectors `y p` of homogeneous coordinates of the special points
+with `y (.inl e) = Z e *ᵥ ![0, 1]`, of which two on one component are dependent only if they are
+equal, and radii that fit the necks. This file gives one canonical such choice, read off the
+positions of the special points.
+
+For a tree of spheres `C`, `TreeCurve.centeredCoord C e` is the Möbius coordinate
+`OnePoint.centeredMatrix` (of `Topology/Compactification/OnePoint/ProjectiveLine.lean`) centred
+at the flag point of the branch `e`, and `TreeCurve.specialVector C p` the homogeneous coordinates
+of the special point `p`. Two special points of one component have dependent vectors only if they
+are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`), since the special points of a component
+are distinct; so some radii fit all gluing parameters near `0`
+(`TreeCurve.exists_eventually_neckDiscs_centeredCoord`, from
+`TreeCurve.exists_eventually_neckDiscs`). In these coordinates the plumbing at a node with flag
+points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
+§C.1.
+
+## Main definitions
+
+* `SymplecticGeometry.StableCurve.TreeCurve.centeredCoord`: the coordinates centred at the flag
+  points of a tree of spheres.
+* `SymplecticGeometry.StableCurve.TreeCurve.specialVector`: the homogeneous coordinates of its
+  special points.
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero`: the hypothesis `hy`
+  of `TreeCurve.smoothing` for these vectors.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs_centeredCoord`: radii
+  that fit the necks of all small gluing parameters in these coordinates.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
+-/
+
+public noncomputable section
+
+open Filter Topology TauCeti NodalGluing
+open scoped Matrix
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+variable {L : Type*} (C : TreeCurve L)
+
+/-- **The coordinates centred at the flag points.** The matrix of the branch `e` is the Möbius
+coordinate centred at the flag point of `e` on the component of its source. -/
+def centeredCoord (e : (serreGraph C.data).E) : Matrix (Fin 2) (Fin 2) ℂ :=
+  OnePoint.centeredMatrix (flagPoint C.data e).2
+
+theorem centeredCoord_def (e : (serreGraph C.data).E) :
+    C.centeredCoord e = OnePoint.centeredMatrix (flagPoint C.data e).2 :=
+  (rfl)
+
+/-- The homogeneous coordinates `OnePoint.toHomogeneous` of the position of a special point. -/
+def specialVector (p : C.Flag × Bool ⊕ L) : Fin 2 → ℂ :=
+  OnePoint.toHomogeneous (C.marking.specialPoint p).2
+
+theorem specialVector_def (p : C.Flag × Bool ⊕ L) :
+    C.specialVector p = OnePoint.toHomogeneous (C.marking.specialPoint p).2 :=
+  (rfl)
+
+/-- The centred coordinates are invertible. -/
+theorem det_centeredCoord_ne_zero (e : (serreGraph C.data).E) :
+    (C.centeredCoord e).det ≠ 0 := by
+  rw [centeredCoord_def]
+  exact OnePoint.det_centeredMatrix_ne_zero _
+
+/-- The vector of a flag point is its centred coordinate applied to `![0, 1]`. -/
+theorem specialVector_inl (e : (serreGraph C.data).E) :
+    C.specialVector (.inl e) = C.centeredCoord e *ᵥ ![0, 1] := by
+  rw [specialVector_def, centeredCoord_def, OnePoint.centeredMatrix_mulVec_zero_one]
+  exact congrArg (fun x ↦ OnePoint.toHomogeneous x.2) (C.marking.specialPoint_inl e)
+
+/-- **Special points with dependent vectors are equal.** Two special points of one component
+whose vectors `TreeCurve.specialVector` are linearly dependent are equal. -/
+theorem eq_of_det_specialVector_eq_zero (p q : C.Flag × Bool ⊕ L)
+    (hpq : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
+    (h : (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0) : p = q := by
+  rw [specialVector_def, specialVector_def,
+    ← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (OnePoint.toHomogeneous_ne_zero _)
+      (OnePoint.toHomogeneous_ne_zero _),
+    OnePoint.ofHomogeneous_toHomogeneous, OnePoint.ofHomogeneous_toHomogeneous] at h
+  exact C.marking.eq_of_specialPoint_snd_eq hpq h
+
+/-- **Radii for small gluing parameters in centred coordinates.** Some radii fit the coordinates
+centred at the flag points, the homogeneous coordinates of the special points, and every gluing
+parameter near `0`. -/
+theorem exists_eventually_neckDiscs_centeredCoord [Finite L] :
+    ∃ r : C.Flag → ℝ, ∀ᶠ τ in 𝓝 (0 : C.Flag → ℂ),
+      C.NeckDiscs C.centeredCoord C.specialVector τ r :=
+  C.exists_eventually_neckDiscs C.det_centeredCoord_ne_zero C.specialVector
+    C.eq_of_det_specialVector_eq_zero C.specialVector_inl
+
+end TreeCurve
+
+end SymplecticGeometry.StableCurve
+
+end

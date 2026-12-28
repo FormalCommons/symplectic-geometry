@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centred
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -17,12 +17,14 @@ smoothed by `TreeCurve.smoothing` (`Smooth/Plumbing/Smoothing/Basic.lean`). This
 data that the smoothing takes.
 
 **Coordinates.** At each branch `e`, the coordinate centred at its flag point,
-`TreeCurve.centredCoord D.toTreeCurve e` of `Smoothing/Centred.lean`: `z - a` at a flag point
+`TreeCurve.centeredCoord D.toTreeCurve e` of `Smoothing/Centered.lean`: `z - a` at a flag point
 `a ∈ ℂ` and `1 / z` at `∞`. At the node `D.breakNode j` that joins the cylinders `j` and `j + 1`
-(`TrajectoryDomain.exists_node_cylinders`), this is the coordinate `1 / z` at `∞` of the cylinder
-`j` and `w` at `0` of the cylinder `j + 1`. At a node that is not a break, it is `z - p` on a
-cylinder at the point of attachment `p`, and the translation, or `1 / z` at `∞`, centred at the
-flag point on a sphere. The special points have the homogeneous coordinates
+(`TrajectoryDomain.breakBranch`, in `Trajectory/Basic.lean`), this is the coordinate `1 / z` at
+`∞` of the cylinder `j` and `w` at `0` of the cylinder `j + 1`
+(`TrajectoryDomain.centeredCoord_breakBranch`, `TrajectoryDomain.centeredCoord_rev_breakBranch`).
+At a node that is not a break, it is `z - p` on a cylinder at the point of attachment `p`, and the
+translation, or `1 / z` at `∞`, centred at the flag point on a sphere. The special points have the
+homogeneous coordinates
 `TreeCurve.specialVector D.toTreeCurve`, with `TreeCurve.specialVector_inl`, and the hypothesis
 `hy` of the smoothing is `TreeCurve.eq_of_det_specialVector_eq_zero`. The plumbing at a node with
 flag points `a` and `a'` in `ℂ` thus identifies `(z - a) * (z' - a') = τ f`: in the Möbius
@@ -43,13 +45,14 @@ the necks for all parameters near `0` (`TrajectoryDomain.exists_eventually_neckD
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.TrajectoryDomain.breakNode`: the node between consecutive
-  cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueParam`: the gluing parameters from the
   parameters of the breaks and of the other nodes.
 
 ## Main results
 
+* `SymplecticGeometry.Floer.TrajectoryDomain.centeredCoord_breakBranch` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.centeredCoord_rev_breakBranch`: the coordinates `1 / z`
+  and `w` at the two sides of a break.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueParam_breakNode_eq_zero_iff`: the parameter of a
   break vanishes exactly when its real parameter does.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_eventually_neckDiscs_glueParam`: radii fit
@@ -64,7 +67,6 @@ the necks for all parameters near `0` (`TrajectoryDomain.exists_eventually_neckD
 public noncomputable section
 
 open Set Filter Topology TauCeti NodalGluing SymplecticGeometry.StableCurve
-open scoped OnePoint
 
 namespace SymplecticGeometry.Floer
 
@@ -72,38 +74,22 @@ namespace TrajectoryDomain
 
 variable (D : TrajectoryDomain)
 
-/-! ### The breaks -/
+/-! ### The coordinates at the breaks -/
 
-/-- **The node of a break.** The node between the cylinders `j` and `j + 1`, over a branch from
-the cylinder `j` to the cylinder `j + 1` whose flag points are `∞` on the first and `0` on the
-second (`TrajectoryDomain.exists_node_cylinders`). -/
-def breakNode (j : Fin D.length) : D.Flag :=
-  (D.exists_node_cylinders j).choose.1
+/-- At the break `j`, the coordinate centred at the point `∞` of the cylinder `j` is the
+inversion `1 / z`. -/
+@[simp]
+theorem centeredCoord_breakBranch (j : Fin D.length) :
+    D.centeredCoord (D.breakBranch j) = !![0, 1; 1, 0] := by
+  rw [TreeCurve.centeredCoord_def, flagPoint_breakBranch, OnePoint.centeredMatrix_infty]
 
-/-- The node of the break `j` lies over a branch from the cylinder `j` to the cylinder `j + 1`,
-with flag points `∞` on the first and `0` on the second. -/
-theorem exists_breakNode_eq (j : Fin D.length) :
-    ∃ e : (serreGraph D.data).E, e.1 = D.breakNode j ∧
-      (serreGraph D.data).src e = D.cylinders j.castSucc ∧
-      (serreGraph D.data).tgt e = D.cylinders j.succ ∧
-      (flagPoint D.data e).2 = ∞ ∧
-      (flagPoint D.data ((serreGraph D.data).rev e)).2 = ((0 : ℂ) : OnePoint ℂ) :=
-  have h := (D.exists_node_cylinders j).choose_spec
-  ⟨_, rfl, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
-
-/-- Different breaks have different nodes. -/
-theorem breakNode_injective : Function.Injective D.breakNode := by
-  intro j k hjk
-  obtain ⟨e, he, hs, ht, -⟩ := D.exists_breakNode_eq j
-  obtain ⟨e', he', hs', ht', -⟩ := D.exists_breakNode_eq k
-  rcases serreGraph_eq_or_eq_rev_of_fst_eq (he.trans (hjk.trans he'.symm)) with rfl | rfl
-  · exact Fin.castSucc_injective _ (D.cylinders_injective (hs.symm.trans hs'))
-  · rw [SerreGraph.src_rev] at hs
-    rw [SerreGraph.tgt_rev] at ht
-    have h₁ := congrArg Fin.val (D.cylinders_injective (hs.symm.trans ht'))
-    have h₂ := congrArg Fin.val (D.cylinders_injective (ht.symm.trans hs'))
-    simp only [Fin.val_castSucc, Fin.val_succ] at h₁ h₂
-    omega
+/-- At the break `j`, the coordinate centred at the point `0` of the cylinder `j + 1` is the
+identity: the coordinate is `w` itself. -/
+@[simp]
+theorem centeredCoord_rev_breakBranch (j : Fin D.length) :
+    D.centeredCoord ((serreGraph D.data).rev (D.breakBranch j)) = 1 := by
+  rw [TreeCurve.centeredCoord_def, flagPoint_rev_breakBranch, OnePoint.centeredMatrix_coe,
+    Matrix.one_fin_two]
 
 /-! ### The gluing parameters -/
 
@@ -164,8 +150,8 @@ flag points of `D`, for the gluing parameters of all parameters `a` of the break
 nodes near `0`. -/
 theorem exists_eventually_neckDiscs_glueParam :
     ∃ r : D.Flag → ℝ, ∀ᶠ p : (Fin D.length → ℝ) × (D.Flag → ℂ) in 𝓝 0,
-      D.NeckDiscs D.centredCoord D.specialVector (D.glueParam p.1 p.2) r := by
-  obtain ⟨r, hr⟩ := D.exists_eventually_neckDiscs_centredCoord
+      D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam p.1 p.2) r := by
+  obtain ⟨r, hr⟩ := D.exists_eventually_neckDiscs_centeredCoord
   exact ⟨r, D.tendsto_glueParam.eventually hr⟩
 
 end TrajectoryDomain
