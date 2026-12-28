@@ -151,7 +151,9 @@ maps (`OrderedTriangulation.isPLMap_addCircle_sub`). Negation and addition follo
   on `Homeomorph.prodCongr`, with `coe_prod`, `prod_symm`, `prod_trans` and `refl_prod_refl`.
 * `OrderedTriangulation.isPLMap_addCircle_sub`, `OrderedTriangulation.isPLMap_addCircle_neg`,
   `OrderedTriangulation.isPLMap_addCircle_add`: subtraction, negation and addition on the circle
-  are piecewise linear.
+  are piecewise linear; `OrderedTriangulation.IsPLMap.addCircle_add`,
+  `OrderedTriangulation.IsPLMap.addCircle_sub`, `OrderedTriangulation.IsPLMap.addCircle_neg`:
+  so are pointwise sums, differences and negatives of piecewise-linear maps into the circle.
 
 ## References
 
@@ -983,6 +985,31 @@ theorem isPLMap_addCircle_add :
     (addCircle.prod addCircle).IsPLMap addCircle fun p => p.1 + p.2 := by
   simpa only [Function.comp_def, sub_neg_eq_add] using isPLMap_addCircle_sub.comp
     ((isPLMap_fst addCircle addCircle).prodMk (isPLMap_addCircle_neg.comp (isPLMap_snd _ _)))
+
+section PointwiseAddCircle
+
+variable {M : Type u} [TopologicalSpace M] {s : OrderedTriangulation M}
+  {f g : M → AddCircle (1 : ℝ)}
+
+/-- The pointwise sum of two piecewise-linear maps into the triangulated circle is piecewise
+linear. -/
+theorem IsPLMap.addCircle_add (hf : s.IsPLMap addCircle f) (hg : s.IsPLMap addCircle g) :
+    s.IsPLMap addCircle fun x => f x + g x :=
+  isPLMap_addCircle_add.comp (hf.prodMk hg)
+
+/-- The pointwise difference of two piecewise-linear maps into the triangulated circle is
+piecewise linear. -/
+theorem IsPLMap.addCircle_sub (hf : s.IsPLMap addCircle f) (hg : s.IsPLMap addCircle g) :
+    s.IsPLMap addCircle fun x => f x - g x :=
+  isPLMap_addCircle_sub.comp (hf.prodMk hg)
+
+/-- The pointwise negative of a piecewise-linear map into the triangulated circle is piecewise
+linear. -/
+theorem IsPLMap.addCircle_neg (hf : s.IsPLMap addCircle f) :
+    s.IsPLMap addCircle fun x => -f x :=
+  isPLMap_addCircle_neg.comp hf
+
+end PointwiseAddCircle
 
 end OrderedTriangulation
 
