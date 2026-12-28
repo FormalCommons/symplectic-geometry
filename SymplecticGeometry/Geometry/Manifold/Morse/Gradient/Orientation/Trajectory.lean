@@ -205,6 +205,24 @@ theorem negGradientTrajectoryComparison_apply (p q z : M)
   -- up to unfolding, so `LinearMap.comp_apply` does not fire on the first component.
   rfl
 
+/-- The first component of the comparison map is `v ↦ -df_z v`. -/
+@[simp]
+theorem fst_comp_negGradientTrajectoryComparison (p q z : M) :
+    LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z =
+      -((mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap ∘ₗ
+        (Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
+  LinearMap.fst_comp_prod _ _
+
+/-- The second component of the comparison map is the quotient map `v ↦ [v]`. -/
+@[simp]
+theorem snd_comp_negGradientTrajectoryComparison (p q z : M) :
+    LinearMap.snd ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z =
+      (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
+        (Submodule.span ℝ
+          (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype :=
+  LinearMap.snd_comp_prod _ _
+
 /-- The comparison map is the pairing of its first component, `v ↦ -df_z v`, with the quotient
 map. -/
 theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
@@ -212,8 +230,9 @@ theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
       (LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z).prod
         ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
           (Submodule.span ℝ
-            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
-  LinearMap.ext fun v ↦ by simp
+            (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) := by
+  rw [← snd_comp_negGradientTrajectoryComparison, ← LinearMap.prod_comp]
+  exact (LinearMap.id_comp _).symm.trans (congrArg (· ∘ₗ _) LinearMap.prod_fst_snd.symm)
 
 /-- **The flow direction of `W^u(p) ∩ W^s(q)`.** At a point `z` of `W^u(p) ∩ W^s(q)`, for
 `p ≠ q`, the first component `v ↦ -df_z v` of the comparison map, restricted to vectors tangent
@@ -510,20 +529,22 @@ theorem exact_inclusion_negGradientTrajectoryComparison (hpq : p ≠ q) {c : ℝ
       (negGradientTrajectoryComparison g hf p q z) := by
   have hL := h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz
   rw [h.span_mtangentConeAt_unstableSet_inter_stableSet hf hp hq hz.1] at hL
-  intro v
-  rw [negGradientTrajectoryComparison_apply, Prod.mk_eq_zero, neg_eq_zero,
-    Submodule.Quotient.mk_eq_zero]
-  constructor
-  · rintro ⟨h₁, h₂⟩
-    have hv : v.val ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-          f ⁻¹' {c}) z) := by
-      rw [hL]
-      exact ⟨⟨v.property, h₂⟩, h₁⟩
-    exact ⟨⟨v.val, hv⟩, rfl⟩
-  · rintro ⟨w, rfl⟩
-    have hw := (SetLike.ext_iff.1 hL w.val).1 w.property
-    exact ⟨hw.2, hw.1.2⟩
+  -- The comparison map is the restriction of `v ↦ (-df_z v, [v])`, whose kernel is
+  -- `ker df_z ⊓ T_z W^s(q)`.
+  have hG : negGradientTrajectoryComparison g hf p q z =
+      ((-(mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap).prod
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ) ∘ₗ
+      (Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype := by
+    -- The two sides agree by `LinearMap.prod_comp` and `LinearMap.neg_comp`, which do not
+    -- rewrite here: the spans are submodules of `E`, while the quotient is one of `T_z M`.
+    rw [negGradientTrajectoryComparison_def]
+    rfl
+  rw [hG]
+  refine Submodule.exact_inclusion_comp_subtype _ _ ?_
+  refine (congrArg (_ ⊓ ·) ((LinearMap.ker_prod _ _).trans
+    (congrArg₂ (· ⊓ ·) (LinearMap.ker_neg _) (Submodule.ker_mkQ _)))).trans ?_
+  exact ((inf_left_comm _ _ _).trans (inf_comm _ _)).trans hL.symm
 
 /-- **The level slice cuts the flow direction out of `W^u(p) ∩ W^s(q)`.** At a point `z` of the
 level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, for `p ≠ q`, a tangent vector of `W^u(p) ∩ W^s(q)` is
@@ -537,22 +558,21 @@ theorem exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion (hpq 
       ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
         Submodule.inclusion
           (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) := by
-  have hL := h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz
-  intro v
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, negGradientTrajectoryComparison_apply,
-    LinearMap.fst_apply,
-    Submodule.coe_inclusion, neg_eq_zero]
-  constructor
-  · intro h₁
-    have hv : v.val ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
-          f ⁻¹' {c}) z) := by
-      rw [hL]
-      exact ⟨v.property, h₁⟩
-    exact ⟨⟨v.val, hv⟩, rfl⟩
-  · rintro ⟨w, rfl⟩
-    have hw := (SetLike.ext_iff.1 hL w.val).1 w.property
-    exact hw.2
+  have hG : (LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
+      Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf) =
+      (-(mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap) ∘ₗ
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)).subtype :=
+  by
+    -- The two sides agree by `LinearMap.neg_comp`, `LinearMap.comp_assoc` and
+    -- `Submodule.subtype_comp_inclusion`, which do not rewrite here: the spans are submodules
+    -- of `E`, while `mvfderiv` is defined on `T_z M`.
+    rw [fst_comp_negGradientTrajectoryComparison]
+    rfl
+  rw [hG]
+  refine Submodule.exact_inclusion_comp_subtype _ _ ?_
+  exact (congrArg (_ ⊓ ·) (LinearMap.ker_neg _)).trans
+    (h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz).symm
 
 /-- The tangent space of the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` has dimension `k` when
 `ind p = k + 1 + ind q`. -/
@@ -563,11 +583,8 @@ theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level {k : ℕ}
     Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
         f ⁻¹' {c}) z)) = k := by
-  have hpq : p ≠ q := by
-    rintro rfl
-    omega
   have := h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex
-    hf hp hq hpq hz
+    hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk) hz
   omega
 
 variable {k : ℕ} (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
