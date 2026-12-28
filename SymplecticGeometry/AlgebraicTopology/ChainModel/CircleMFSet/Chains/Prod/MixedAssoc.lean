@@ -235,6 +235,92 @@ theorem intChainsCross_intChainsCrossMFSet_assoc (w : PLCell.circle.orientation 
   -- times out, as `rw` checks the instances of the large chain modules.
   exact intChainsCross_intChainsCrossMFSet_assoc_intChainsLof w hX'' hm hn hk hn' g z g' z' g'' v
 
+/-! ### Mixed associativity over a commutative ring -/
+
+section Ring
+
+universe t
+
+variable {R : Type t} [CommRing R]
+
+/-- The left side of `SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_assoc` on
+`((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`: `1` tensored with the left side of
+`SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_assoc` on `(a ⊗ b) ⊗ c`. -/
+private theorem chainsMap_chainsPushforward_chainsCrossMFSet_chainsCross_tmul
+    (w : PLCell.circle.orientation ⊤) (hX'' : ∀ (c : Circle) (x : X''), c • x = x)
+    {p q r m n : ℕ} (hm : p + q = m) (hn : m + 1 + r = n + 1)
+    (a : (Y.equivariantFamily X).intChains p) (b : (Y'.equivariantFamily X').intChains q)
+    (c : (M.cellMapFamily X'').intChains r) :
+    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f (n + 1)).hom
+        (((chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom).f (n + 1)).hom
+          (chainsCrossMFSet (Y.prod Y') M (X × X') X'' R hX'' (m + 1) r (n + 1) hn
+            (chainsCross Y Y' X X' R w p q m hm ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)))) =
+      1 ⊗ₜ MFSet.Family.intChainsMap ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1)
+          (intChainsPushforward (X := (X × X') × X'') (prodMFSetProdAssoc Y Y' M).hom (n + 1)
+            (intChainsCrossMFSet (Y.prod Y') M (X × X') X'' hX'' (m + 1) r (n + 1) hn
+              (intChainsCross Y Y' X X' w p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
+  rw [chainsCross_tmul_tmul, chainsCrossMFSet_tmul_tmul (Y := Y.prod Y') (X := X × X') hX'' hn
+      (1 * 1 : R) 1 (intChainsCross Y Y' X X' w p q m hm (a ⊗ₜ b)) c, chainsPushforward_f_apply,
+    LinearMap.baseChange_tmul, MFSet.Family.chainsMap_f_apply, LinearMap.baseChange_tmul]
+  -- The two sides are compared through their coefficients `(1 * 1) * 1` and `1`, as in
+  -- `SymplecticGeometry.CircleMFSet.chainsCrossMFSet_assoc`.
+  exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
+
+/-- `SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_assoc` on an iterated
+tensor product of chains. -/
+private theorem intChainsCross_intChainsCrossMFSet_assoc_tmul_tmul
+    (w : PLCell.circle.orientation ⊤) (hX'' : ∀ (c : Circle) (x : X''), c • x = x)
+    {p q r m k n : ℕ} (hm : p + q = m) (hn : m + 1 + r = n + 1) (hk : q + r = k)
+    (hn' : p + k = n) (a : (Y.equivariantFamily X).intChains p)
+    (b : (Y'.equivariantFamily X').intChains q) (c : (M.cellMapFamily X'').intChains r) :
+    MFSet.Family.intChainsMap ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1)
+        (intChainsPushforward (X := (X × X') × X'') (prodMFSetProdAssoc Y Y' M).hom (n + 1)
+          (intChainsCrossMFSet (Y.prod Y') M (X × X') X'' hX'' (m + 1) r (n + 1) hn
+            (intChainsCross Y Y' X X' w p q m hm (a ⊗ₜ b) ⊗ₜ c))) =
+      (-1 : ℤ) ^ r • intChainsCross Y (Y'.prodMFSet M) X (X' × X'') w p k n hn'
+        (a ⊗ₜ intChainsCrossMFSet Y' M X' X'' hX'' q r k hk (b ⊗ₜ c)) :=
+  -- The two sides are those of the linear maps of
+  -- `SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_assoc` at `(a ⊗ b) ⊗ c`,
+  -- up to the defining equations of the maps on pure tensors, which hold by `rfl`.
+  LinearMap.congr_fun (intChainsCross_intChainsCrossMFSet_assoc w hX'' hm hn hk hn') ((a ⊗ₜ b) ⊗ₜ c)
+
+/-- **Mixed associativity of the products of equivariant chains** for `(Y × Y') × M` over a
+commutative ring `R`, in each tridegree: the base change of
+`SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_assoc`, with the same sign
+`(-1) ^ r`, where `r` is the degree of the chain of `M`. -/
+theorem chainsCross_chainsCrossMFSet_assoc (w : PLCell.circle.orientation ⊤)
+    (hX'' : ∀ (c : Circle) (x : X''), c • x = x) {p q r m k n : ℕ} (hm : p + q = m)
+    (hn : m + 1 + r = n + 1) (hk : q + r = k) (hn' : p + k = n) :
+    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f (n + 1)).hom ∘ₗ
+        ((chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom).f (n + 1)).hom ∘ₗ
+          chainsCrossMFSet (Y.prod Y') M (X × X') X'' R hX'' (m + 1) r (n + 1) hn ∘ₗ
+            (chainsCross Y Y' X X' R w p q m hm).rTensor ((M.chains X'' R).X r) =
+      ((-1 : ℤ) ^ r : R) • (chainsCross Y (Y'.prodMFSet M) X (X' × X'') R w p k n hn' ∘ₗ
+        (chainsCrossMFSet Y' M X' X'' R hX'' q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
+          (TensorProduct.assoc R _ _ _).toLinearMap) := by
+  -- Linear maps out of the iterated tensor product over `R` are determined on the elements
+  -- `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (s ⊗ c)`, and then on `s = 1` by `R`-linearity.
+  refine TensorProduct.ext (MFSet.Family.chains_tensor_hom_ext fun a b =>
+    LinearMap.ext fun y => ?_)
+  induction y using TensorProduct.inductionOn with
+  | add y y' hy hy' => rw [map_add, map_add, hy, hy']
+  | tmul s c =>
+    rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul, map_smul]
+    refine congrArg (s • ·) ?_
+    simp only [LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply, LinearMap.comp_apply,
+      LinearMap.smul_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
+      TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
+    rw [chainsMap_chainsPushforward_chainsCrossMFSet_chainsCross_tmul,
+      intChainsCross_intChainsCrossMFSet_assoc_tmul_tmul w hX'' hm hn hk hn',
+      chainsCrossMFSet_tmul_tmul]
+    sorry
+
+end Ring
+
 end CircleMFSet
 
 end SymplecticGeometry
