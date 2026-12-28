@@ -14,10 +14,10 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 # Weighted preimages of smooth targets are smooth and decay on the cylinders
 
 Let `x` be a thickened Floer trajectory, `Φ` frames along its cylinders, `κ` an admissible weight
-of rate `δ` and `2 < p < ∞`. On a cylinder `i`, the weighted realization `sobolevL w Φ hf 𝒜 κ p`
-sends an element `u` of `sobolevDomain Φ 𝒜 κ p` to the operator `weightedOperatorL` of the field
-`(Φ i).weightedCoeff κ` on its component `ζ = u.val.1 i ∈ W1p F p`, plus the term of finite rank
-`weightedFiniteTermL` at `Q = sobolevPointEvalL Φ 𝒜 κ p u`. This file shows that if that image is
+of rate `δ` and `2 < r < ∞`. On a cylinder `i`, the weighted realization `sobolevL w Φ hf 𝒜 κ r`
+sends an element `u` of `sobolevDomain Φ 𝒜 κ r` to the operator `weightedOperatorL` of the field
+`(Φ i).weightedCoeff κ` on its component `ζ = u.val.1 i ∈ W1p F r`, plus the term of finite rank
+`weightedFiniteTermL` at `Q = sobolevPointEvalL Φ 𝒜 κ r u`. This file shows that if that image is
 the class of a smooth map `g`, of period one in `t`, then the continuous representative of `ζ` is
 smooth, and that the section `z ↦ Φ i z (e^{-κ(s)} ζ(z))` that `ζ` stands for tends to zero as
 `|s| → ∞`.
@@ -32,9 +32,9 @@ smooth, and that the section `z ↦ Φ i z (e^{-κ(s)} ζ(z))` that `ζ` stands 
   the frame and weighted; then the weighted value `z ↦ Φ i z (e^{-κ(s)} ζ(z))` of `u.val.1 i`
   (`CylinderFrame.weightedEvalL`) is smooth into the tangent bundle of `M`.
 * `Floer.ThickenedTrajectory.IsAdmissibleWeight.tendsto_exp_neg_smul_continuousValue`: for every
-  `ζ ∈ W1p F p`, `z ↦ e^{-κ(s)} ζ(z)` tends to zero as `|s| → ∞`.
+  `ζ ∈ W1p F r`, `z ↦ e^{-κ(s)} ζ(z)` tends to zero as `|s| → ∞`.
 * `Floer.ThickenedTrajectory.IsAdmissibleWeight.tendsto_weightedEvalL`: for every
-  `ζ ∈ W1p F p`, the weighted value `z ↦ Φ i z (e^{-κ(s)} ζ(z))` tends to the zero section of
+  `ζ ∈ W1p F r`, the weighted value `z ↦ Φ i z (e^{-κ(s)} ζ(z))` tends to the zero section of
   `TM` as `|s| → ∞`.
 
 ## Proof
@@ -51,7 +51,7 @@ it has period one in `t` (`cylinderFiniteTerm_add_one`). So `u.val.1 i` solves
 inhomogeneous regularity `TauCeti.CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq`
 (`Analysis/Sobolev/Cylinder/JetInhomogeneous`) applies.
 
-The decay holds for every element of `W1p F p`: its continuous representative tends to zero as
+The decay holds for every element of `W1p F r`: its continuous representative tends to zero as
 `|s| → ∞` (`TauCeti.CylinderSobolev.tendsto_continuousValue_comap_fst_cocompact`), and `e^{-κ}` is
 bounded, since an admissible weight is bounded below (`IsAdmissibleWeight.bddBelow_range`). A frame
 carries coordinates of period one in `t` that tend to zero to a vector field that tends to the
@@ -95,39 +95,39 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
 open scoped ContDiff ENNReal Manifold Topology TauCeti.ComplexManifold VectorBundle.ComplexToReal
 
 /-- **Sections of the weighted space decay at the ends.** For an admissible weight `κ` and
-`2 < p < ∞`, for every `ζ ∈ W1p F p`, the map `z ↦ e^{-κ(s)} ζ(z)`, where `ζ(z)` is the
+`2 < r < ∞`, for every `ζ ∈ W1p F r`, the map `z ↦ e^{-κ(s)} ζ(z)`, where `ζ(z)` is the
 continuous representative of `ζ`, tends to zero as `|s| → ∞`: this is the reading in a frame of
 the section `Φ i (e^{-κ} ζ)` of the weighted space that `ζ` stands for. -/
 theorem IsAdmissibleWeight.tendsto_exp_neg_smul_continuousValue [CompleteSpace F]
     {Φ : ∀ i, x.CylinderFrame i F}
-    {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 2 < p)
-    (hpt : p ≠ ⊤) (ζ : CylinderSobolev.W1p F p) :
-    Tendsto (fun z : ℝ × ℝ ↦ Real.exp (-κ z.1) • CylinderSobolev.continuousValue p ζ z)
+    {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : 2 < r)
+    (hrt : r ≠ ⊤) (ζ : CylinderSobolev.W1p F r) :
+    Tendsto (fun z : ℝ × ℝ ↦ Real.exp (-κ z.1) • CylinderSobolev.continuousValue r ζ z)
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop) (𝓝 0) := by
   obtain ⟨C, hC⟩ := h.bddBelow_range
   have hcomap : comap (fun z : ℝ × ℝ ↦ |z.1|) atTop = comap Prod.fst (cocompact ℝ) := by
     rw [cocompact_eq_atBot_atTop, ← comap_abs_atTop, comap_comap, Function.comp_def]
   rw [hcomap]
-  have hv := CylinderSobolev.tendsto_continuousValue_comap_fst_cocompact hp hpt ζ
+  have hv := CylinderSobolev.tendsto_continuousValue_comap_fst_cocompact hr hrt ζ
   refine squeeze_zero_norm (fun z ↦ ?_) (by simpa using hv.norm.const_mul (Real.exp (-C)))
   rw [norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
   exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (neg_le_neg (hC ⟨z.1, rfl⟩)))
     (norm_nonneg _)
 
 /-- **Sections of the weighted space tend to the zero section at the ends.** For an admissible
-weight `κ` and `2 < p < ∞`, for every `ζ ∈ W1p F p`, the vector field
+weight `κ` and `2 < r < ∞`, for every `ζ ∈ W1p F r`, the vector field
 `z ↦ Φ i z (e^{-κ(s)} ζ(z))` along the cylinder `i` that `ζ` stands for
 (`CylinderFrame.weightedEvalL`) tends to the zero section of `TM` as `|s| → ∞`. -/
 theorem IsAdmissibleWeight.tendsto_weightedEvalL [CompleteSpace F]
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 2 < p) (hpt : p ≠ ⊤) (i : Fin (x.domain.length + 1))
-    (ζ : CylinderSobolev.W1p F p) :
-    Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), (Φ i).weightedEvalL κ p z ζ⟩ :
+    {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : 2 < r) (hrt : r ≠ ⊤) (i : Fin (x.domain.length + 1))
+    (ζ : CylinderSobolev.W1p F r) :
+    Tendsto (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), (Φ i).weightedEvalL κ r z ζ⟩ :
         TangentBundle I M))
       (comap (fun z : ℝ × ℝ ↦ |z.1|) atTop)
       (𝓝ˢ (range (Bundle.zeroSection E (TangentSpace I)))) := by
   simp only [CylinderFrame.weightedEvalL_apply]
-  exact (Φ i).tendsto_totalSpace_mk_apply_zero (h.tendsto_exp_neg_smul_continuousValue hp hpt ζ)
+  exact (Φ i).tendsto_totalSpace_mk_apply_zero (h.tendsto_exp_neg_smul_continuousValue hr hrt ζ)
     fun z ↦ by rw [CylinderSobolev.continuousValue_apply_add_one]
 
 variable [CompleteSpace F]
@@ -141,31 +141,31 @@ variable [CompleteSpace F]
     ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
         (f a)).Fiber}
-  {κ : ℝ → ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (2 < p)]
+  {κ : ℝ → ℝ} {r : ℝ≥0∞} [Fact (1 ≤ r)] [Fact (2 < r)]
 
 /-- **Weighted preimages of smooth maps are smooth on a cylinder.** Let `κ` be an admissible
-weight, `2 < p < ∞`, `u` an element of `sobolevDomain Φ 𝒜 κ p` and `i` a cylinder of the domain
-of `x`. If the weighted realization `sobolevL w Φ hf 𝒜 κ p` sends `u`, on `i`, to the class of a
+weight, `2 < r < ∞`, `u` an element of `sobolevDomain Φ 𝒜 κ r` and `i` a cylinder of the domain
+of `x`. If the weighted realization `sobolevL w Φ hf 𝒜 κ r` sends `u`, on `i`, to the class of a
 smooth map `g : ℝ × ℝ → F` of period one in `t`, then the continuous representative of the
-component `u.val.1 i ∈ W1p F p` is smooth. -/
+component `u.val.1 i ∈ W1p F r` is smooth. -/
 theorem contDiff_continuousValue_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ)
-    (hp : p ≠ ⊤) (u : sobolevDomain Φ 𝒜 κ p) (i : Fin (x.domain.length + 1)) {g : ℝ × ℝ → F}
+    (hr : r ≠ ⊤) (u : sobolevDomain Φ 𝒜 κ r) (i : Fin (x.domain.length + 1)) {g : ℝ × ℝ → F}
     (hg : ContDiff ℝ ∞ g) (hgper : ∀ s t, g (s, t + 1) = g (s, t))
-    (hu : (sobolevL w Φ hf 𝒜 κ p u).1 i =ᵐ[stripMeasure] g) :
-    ContDiff ℝ ∞ (CylinderSobolev.continuousValue p (u.val.1 i)) := by
+    (hu : (sobolevL w Φ hf 𝒜 κ r u).1 i =ᵐ[stripMeasure] g) :
+    ContDiff ℝ ∞ (CylinderSobolev.continuousValue r (u.val.1 i)) := by
   have := (Φ i).finiteDimensional_complex
   have hκc : Continuous κ := hκ.contDiff.continuous
   obtain ⟨C, hC⟩ := hκ.exists_norm_deriv_le
-  obtain ⟨Q, hQ⟩ : ∃ Q, sobolevPointEvalL Φ 𝒜 κ p u = Q := ⟨_, rfl⟩
-  have hsum : (sobolevL w Φ hf 𝒜 κ p u).1 i =
-      (Φ i).weightedOperatorL κ p (u.val.1 i) + (Φ i).weightedFiniteTermL w κ p Q := by
+  obtain ⟨Q, hQ⟩ : ∃ Q, sobolevPointEvalL Φ 𝒜 κ r u = Q := ⟨_, rfl⟩
+  have hsum : (sobolevL w Φ hf 𝒜 κ r u).1 i =
+      (Φ i).weightedOperatorL κ r (u.val.1 i) + (Φ i).weightedFiniteTermL w κ r Q := by
     rw [sobolevL_apply, hQ]
   -- The term of finite rank, read in the frame and weighted, is smooth.
   have hk : ContDiff ℝ ∞ fun z : ℝ × ℝ ↦
       Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderFiniteTerm w i z Q) :=
     (Φ i).contDiff_exp_smul_inverse hκ.contDiff
       (x.contMDiff_cylinderFiniteTerm_tangentBundle w i Q)
-  refine CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq Fact.out hp (ℓ := ⊤)
+  refine CylinderSobolev.contDiff_continuousValue_of_jetOperator_ae_eq Fact.out hr (ℓ := ⊤)
     le_top ((hκ.contDiff_weightedCoeff i).clm_comp contDiff_const)
     ((Φ i).weightedCoeff_add_one κ) ((Φ i).weightedCoeff_apply_zero_fst κ)
     ((Φ i).memLp_weightedCoeff hC) (hg.sub hk)
@@ -173,30 +173,30 @@ theorem contDiff_continuousValue_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmis
     (u.val.1 i) ?_
   -- The elliptic part is the image minus the term of finite rank.
   rw [hsum] at hu
-  filter_upwards [hu, Lp.coeFn_add ((Φ i).weightedOperatorL κ p (u.val.1 i))
-    ((Φ i).weightedFiniteTermL w κ p Q), (Φ i).coeFn_weightedFiniteTermL w hκc p Q]
+  filter_upwards [hu, Lp.coeFn_add ((Φ i).weightedOperatorL κ r (u.val.1 i))
+    ((Φ i).weightedFiniteTermL w κ r Q), (Φ i).coeFn_weightedFiniteTermL w hκc r Q]
     with z h₁ h₂ h₃
   rw [← h₁, h₂, Pi.add_apply, h₃, add_sub_cancel_right, CylinderFrame.weightedOperatorL_apply]
 
 /-- **Weighted preimages of smooth targets are smooth into the tangent bundle on a cylinder.**
-Let `κ` be an admissible weight, `2 < p < ∞`, `u` an element of `sobolevDomain Φ 𝒜 κ p` and `η` a
+Let `κ` be an admissible weight, `2 < r < ∞`, `u` an element of `sobolevDomain Φ 𝒜 κ r` and `η` a
 vector field along the cylinder `i`, smooth into the tangent bundle of `M` and of period one in
-`t`, as a target of `IsRegularAt`. If `sobolevL w Φ hf 𝒜 κ p` sends `u`, on `i`, to the class of
+`t`, as a target of `IsRegularAt`. If `sobolevL w Φ hf 𝒜 κ r` sends `u`, on `i`, to the class of
 its weighted reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (η z)`, then the vector field
 `z ↦ Φ i z (e^{-κ(s)} ζ(z))` that `ζ = u.val.1 i` stands for (`CylinderFrame.weightedEvalL`) is
 smooth into the tangent bundle of `M`. -/
 theorem contMDiff_weightedEvalL_of_sobolevL_fst_ae_eq {δ : ℝ} (hκ : IsAdmissibleWeight Φ κ δ)
-    (hp : p ≠ ⊤) (u : sobolevDomain Φ 𝒜 κ p) (i : Fin (x.domain.length + 1))
+    (hr : r ≠ ⊤) (u : sobolevDomain Φ 𝒜 κ r) (i : Fin (x.domain.length + 1))
     {η : ∀ z : ℝ × ℝ, TangentSpace I (x.u (x.domain.cylinderPoint i z))}
     (hη : ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞)
       fun z : ℝ × ℝ ↦ (⟨x.u (x.domain.cylinderPoint i z), η z⟩ : TangentBundle I M))
     (hηper : ∀ z : ℝ × ℝ, η (z.1, z.2 + 1) = η z)
-    (hu : (sobolevL w Φ hf 𝒜 κ p u).1 i =ᵐ[stripMeasure]
+    (hu : (sobolevL w Φ hf 𝒜 κ r u).1 i =ᵐ[stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (η z)) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I.tangent (⊤ : ℕ∞) fun z : ℝ × ℝ ↦
-      (⟨x.u (x.domain.cylinderPoint i z), (Φ i).weightedEvalL κ p z (u.val.1 i)⟩ :
+      (⟨x.u (x.domain.cylinderPoint i z), (Φ i).weightedEvalL κ r z (u.val.1 i)⟩ :
         TangentBundle I M) := by
-  have hξ := contDiff_continuousValue_of_sobolevL_fst_ae_eq w hf hκ hp u i
+  have hξ := contDiff_continuousValue_of_sobolevL_fst_ae_eq w hf hκ hr u i
     ((Φ i).contDiff_exp_smul_inverse hκ.contDiff hη)
     (fun s t ↦ by rw [CylinderFrame.apply_add_one, hηper (s, t)]) hu
   simp only [CylinderFrame.weightedEvalL_apply]

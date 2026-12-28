@@ -12,11 +12,11 @@ import SymplecticGeometry.Analysis.Sobolev.Cylinder.ContinuousValue
 /-!
 # The vector field of an element of the weighted domain
 
-Let `x` be a thickened Floer trajectory and `2 < p`. An element `u = (ζ, ξ, c, ė)` of
-`sobolevDomain Φ 𝒜 κ p` has a continuous section on each cylinder and on each sphere of the domain
+Let `x` be a thickened Floer trajectory and `2 < r`. An element `u = (ζ, ξ, c, ė)` of
+`sobolevDomain Φ 𝒜 κ r` has a continuous section on each cylinder and on each sphere of the domain
 of `x`, and these take equal values, in the model space `E`, at the two points of each node of the
 punctured domain. This file glues them into one vector field along `x.u` on the punctured domain:
-the value at a point `z` is `sobolevEvalL Φ 𝒜 κ p` of `u` at any point of the normalization over
+the value at a point `z` is `sobolevEvalL Φ 𝒜 κ r` of `u` at any point of the normalization over
 `z`.
 
 ## Main definitions
@@ -29,7 +29,7 @@ the value at a point `z` is `sobolevEvalL Φ 𝒜 κ p` of `u` at any point of t
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_eq_sobolevEvalL`: the value at `z` is
   `sobolevEvalL` of `u` at every point of the normalization over `z`.
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_cylinderPoint`: the value at
-  `cylinderPoint i z` is the weighted value `(Φ i).weightedEvalL κ p z` of the section of `u` on
+  `cylinderPoint i z` is the weighted value `(Φ i).weightedEvalL κ r z` of the section of `u` on
   the cylinder `i`, for every `z : ℝ × ℝ`.
 * `Floer.ThickenedTrajectory.sobolevVectorFieldL_apply_spherePoint`: the value at
   `spherePoint a.prop y` is the value at `y` of the section of `u` on the sphere `a`, read in `E`.
@@ -74,19 +74,19 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
     ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
         (f a)).Fiber)
-  (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (2 < p)]
+  (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)] [Fact (2 < r)]
 
-variable {Φ 𝒜 κ p} in
+variable {Φ 𝒜 κ r} in
 /-- **The values of an element of the domain at the points of a node agree.** For `u` in
-`sobolevDomain Φ 𝒜 κ p` and two points `w`, `w'` of the normalization of the domain with the same
+`sobolevDomain Φ 𝒜 κ r` and two points `w`, `w'` of the normalization of the domain with the same
 class in the punctured domain, `sobolevEvalL` of `u` at `w` and at `w'` agree: either `w = w'`,
 or `w` and `w'` are the two points of a node, where the values agree by the definition of the
 domain. -/
-theorem sobolevEvalL_eq_of_mk_eq {u : SobolevProduct F 𝒜 p} (hu : u ∈ sobolevDomain Φ 𝒜 κ p)
+theorem sobolevEvalL_eq_of_mk_eq {u : SobolevProduct F 𝒜 r} (hu : u ∈ sobolevDomain Φ 𝒜 κ r)
     {w w' : Σ _ : x.domain.V, OnePoint ℂ}
     (hww' : Quotient.mk (gluedRelSetoid x.domain.data) w = Quotient.mk _ w')
     (hw : Quotient.mk (gluedRelSetoid x.domain.data) w ∈ x.domain.punctured) :
-    sobolevEvalL Φ 𝒜 κ p w u = sobolevEvalL Φ 𝒜 κ p w' u := by
+    sobolevEvalL Φ 𝒜 κ r w u = sobolevEvalL Φ 𝒜 κ r w' u := by
   rcases (gluedRel_def _ _ _).1 ((gluedRelSetoid_r _ _ _).1 (Quotient.exact hww')) with rfl | hr
   · rfl
   obtain ⟨⟨e, b⟩, rfl, rfl⟩ := flagRel_iff_exists_flagPoint.1 hr
@@ -103,77 +103,77 @@ theorem sobolevEvalL_eq_of_mk_eq {u : SobolevProduct F 𝒜 p} (hu : u ∈ sobol
   · exact hn.symm
 
 /-- **The vector field of an element of the domain.** The continuous linear map that sends `u` in
-`sobolevDomain Φ 𝒜 κ p` to the vector field along `x.u` on the punctured domain whose value at `z`
-is `sobolevEvalL Φ 𝒜 κ p` of `u` at a point of the normalization over `z`. That value does not
+`sobolevDomain Φ 𝒜 κ r` to the vector field along `x.u` on the punctured domain whose value at `z`
+is `sobolevEvalL Φ 𝒜 κ r` of `u` at a point of the normalization over `z`. That value does not
 depend on the point
 (`sobolevVectorFieldL_apply_eq_sobolevEvalL`); on the cylinder `i` it is the
 weighted value `Φ i z (e^{-κ(s)} ζ_i(z))` of the section of `u` there
 (`sobolevVectorFieldL_apply_cylinderPoint`), and on a sphere the value of the section of `u` there
 (`sobolevVectorFieldL_apply_spherePoint`). -/
 def sobolevVectorFieldL :
-    sobolevDomain Φ 𝒜 κ p →L[ℝ] ∀ z : x.domain.punctured, TangentSpace I (x.u z) :=
+    sobolevDomain Φ 𝒜 κ r →L[ℝ] ∀ z : x.domain.punctured, TangentSpace I (x.u z) :=
   ContinuousLinearMap.pi fun z ↦
-    (sobolevEvalL Φ 𝒜 κ p (z.val.out)).comp (sobolevDomain Φ 𝒜 κ p).subtypeL
+    (sobolevEvalL Φ 𝒜 κ r (z.val.out)).comp (sobolevDomain Φ 𝒜 κ r).subtypeL
 
 theorem sobolevVectorFieldL_def :
-    sobolevVectorFieldL Φ 𝒜 κ p = ContinuousLinearMap.pi fun z : x.domain.punctured ↦
-      (sobolevEvalL Φ 𝒜 κ p (z.val.out)).comp (sobolevDomain Φ 𝒜 κ p).subtypeL :=
+    sobolevVectorFieldL Φ 𝒜 κ r = ContinuousLinearMap.pi fun z : x.domain.punctured ↦
+      (sobolevEvalL Φ 𝒜 κ r (z.val.out)).comp (sobolevDomain Φ 𝒜 κ r).subtypeL :=
   (rfl)
 
-variable {Φ 𝒜 κ p} in
+variable {Φ 𝒜 κ r} in
 /-- The value of the vector field of `u` at `z` is `sobolevEvalL` of `u` at the chosen point
 `z.val.out` of the normalization over `z`. -/
-theorem sobolevVectorFieldL_apply (u : sobolevDomain Φ 𝒜 κ p) (z : x.domain.punctured) :
-    sobolevVectorFieldL Φ 𝒜 κ p u z = sobolevEvalL Φ 𝒜 κ p (z.val.out) u :=
+theorem sobolevVectorFieldL_apply (u : sobolevDomain Φ 𝒜 κ r) (z : x.domain.punctured) :
+    sobolevVectorFieldL Φ 𝒜 κ r u z = sobolevEvalL Φ 𝒜 κ r (z.val.out) u :=
   (rfl)
 
-variable {Φ 𝒜 κ p} in
+variable {Φ 𝒜 κ r} in
 /-- The value of the vector field of `u` at `z` is `sobolevEvalL` of `u` at any point `w` of the
 normalization over `z`. -/
-theorem sobolevVectorFieldL_apply_eq_sobolevEvalL (u : sobolevDomain Φ 𝒜 κ p)
+theorem sobolevVectorFieldL_apply_eq_sobolevEvalL (u : sobolevDomain Φ 𝒜 κ r)
     {z : x.domain.punctured} {w : Σ _ : x.domain.V, OnePoint ℂ}
     (hw : Quotient.mk (gluedRelSetoid x.domain.data) w = z) :
-    sobolevVectorFieldL Φ 𝒜 κ p u z = sobolevEvalL Φ 𝒜 κ p w u := by
+    sobolevVectorFieldL Φ 𝒜 κ r u z = sobolevEvalL Φ 𝒜 κ r w u := by
   rw [sobolevVectorFieldL_apply]
   refine sobolevEvalL_eq_of_mk_eq u.property ?_ ?_
   · rw [Quotient.out_eq, hw]
   · rw [Quotient.out_eq]
     exact z.property
 
-variable {Φ 𝒜 κ p} in
+variable {Φ 𝒜 κ r} in
 /-- **The vector field on a cylinder.** The value of the vector field of `u` at the point
 `cylinderPoint i z` of the cylinder `i` is the weighted value `Φ i z (e^{-κ(s)} ζ_i(z))` of the
 section `ζ_i = u.1 i` of `u` on that cylinder, for every `z = (s, t)`, not only for `t ∈ [0, 1)`:
 both sides have period `1` in `t`. -/
-theorem sobolevVectorFieldL_apply_cylinderPoint (u : sobolevDomain Φ 𝒜 κ p)
+theorem sobolevVectorFieldL_apply_cylinderPoint (u : sobolevDomain Φ 𝒜 κ r)
     (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    sobolevVectorFieldL Φ 𝒜 κ p u (x.domain.cylinderPoint i z) =
-      (Φ i).weightedEvalL κ p z (u.val.1 i) := by
+    sobolevVectorFieldL Φ 𝒜 κ r u (x.domain.cylinderPoint i z) =
+      (Φ i).weightedEvalL κ r z (u.val.1 i) := by
   obtain ⟨s, t⟩ := z
   rw [sobolevVectorFieldL_apply_eq_sobolevEvalL u (x.domain.coe_cylinderPoint i (s, t)).symm,
-    sobolevEvalL_apply_of_mem_range Φ 𝒜 κ p (mem_range_self i),
+    sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r (mem_range_self i),
     TrajectoryDomain.attachedIndex_cylinders]
   simp only [OnePoint.cylinderCoord_coe, Complex.cylinderCoord_cylinderExp,
     CylinderFrame.weightedEvalL_apply]
   have hΦ : Function.Periodic (fun t ↦ Φ i (s, t)) 1 := (Φ i).apply_add_one s
   have hζ : Function.Periodic
-      (fun t ↦ CylinderSobolev.continuousValue p (u.val.1 i) (s, t)) 1 :=
+      (fun t ↦ CylinderSobolev.continuousValue r (u.val.1 i) (s, t)) 1 :=
     CylinderSobolev.continuousValue_periodic _ s
   rw [← hΦ.lift_coe, AddCircle.coe_equivIco, hΦ.lift_coe, ← hζ.lift_coe, AddCircle.coe_equivIco,
     hζ.lift_coe]
 
-variable {Φ 𝒜 κ p} in
+variable {Φ 𝒜 κ r} in
 /-- **The vector field on a sphere.** The value of the vector field of `u` at the point
 `spherePoint a.prop y` of the sphere `a` is the value at `y` of the continuous representative of
 the section `u.2.1 a` of `u` on that sphere, read in `E`. -/
-theorem sobolevVectorFieldL_apply_spherePoint (u : sobolevDomain Φ 𝒜 κ p)
+theorem sobolevVectorFieldL_apply_spherePoint (u : sobolevDomain Φ 𝒜 κ r)
     (a : {a : x.domain.V // a ∉ range x.domain.cylinders}) (y : OnePoint ℂ) :
-    sobolevVectorFieldL Φ 𝒜 κ p u (x.domain.spherePoint a.prop y) =
+    sobolevVectorFieldL Φ 𝒜 κ r u (x.domain.spherePoint a.prop y) =
       (σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackFiberEquivModel
           (f a) y (SobolevSection.toSection (u.val.2.1 a) y) := by
   rw [sobolevVectorFieldL_apply_eq_sobolevEvalL u (x.domain.coe_spherePoint a.prop y).symm,
-    sobolevEvalL_of_notMem_range Φ 𝒜 κ p a.prop]
+    sobolevEvalL_of_notMem_range Φ 𝒜 κ r a.prop]
 
 end ThickenedTrajectory
 

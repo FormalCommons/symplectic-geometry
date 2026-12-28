@@ -364,6 +364,12 @@ theorem face_base (s : X.base.Idx) : (X.face s).base = X.base.face s :=
 theorem face_map_apply (s : X.base.Idx) (x : (X.face s).base) : (X.face s).map x = X.map x.val :=
   (rfl)
 
+/-- A stratum `s` of the total cell of a circle cell is `(s.1, ⊤)`, since the circle has a single
+stratum. -/
+theorem total_idx_eq_mk (s : X.total.Idx) :
+    s = (((s : X.base.Idx × PLCell.circle.Idx).1, ⊤) : X.base.Idx × PLCell.circle.Idx) :=
+  Prod.ext rfl (Subsingleton.elim _ _)
+
 /-- The face of the total cell of a circle cell at `(s, ⊤)` is isomorphic to the total cell of
 its face at `s`: the face of a product of cells is the product of the faces
 (`PLCell.faceProdIso`), and the face of the circle at its only stratum is the circle. -/
@@ -387,6 +393,15 @@ theorem faceTotalIso_apply_snd {s : X.base.Idx}
     (X.faceTotalIso s p).2 = p.val.2 := by
   rw [faceTotalIso, CategoryTheory.comp_apply, PLCell.Iso.snd_prod_apply, PLCell.coe_faceTopIso,
     PLCell.faceProdIso_apply_snd_coe]
+
+/-- The isomorphism from the face of a total cell to the total cell of the face maps a stratum to
+a pair whose first coordinate is the first coordinate of the stratum. -/
+@[simp]
+theorem faceTotalIso_idxIso_apply_fst_coe {s : X.base.Idx}
+    (t : (X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx)).Idx) :
+    ((X.faceTotalIso s).idxIso t).1.val = (t.val : X.base.Idx × PLCell.circle.Idx).1 := by
+  rw [faceTotalIso, PLCell.comp_idxIso, OrderIso.trans_apply, PLCell.Iso.fst_prod_idxIso_apply,
+    PLCell.id_idxIso, OrderIso.refl_apply, PLCell.faceProdIso_idxIso_apply_fst_coe]
 
 /-- The isomorphism from the face of a total cell to the total cell of the face commutes with the
 equivariant maps. -/

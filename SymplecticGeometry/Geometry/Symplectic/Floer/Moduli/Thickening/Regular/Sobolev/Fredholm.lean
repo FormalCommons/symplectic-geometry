@@ -22,17 +22,17 @@ import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.
 /-!
 # The weighted realization of a thickened Floer trajectory is Fredholm
 
-For an admissible weight `κ` of rate `δ` and `2 < p < ∞`, the weighted realization
-`ThickenedTrajectory.sobolevL w Φ hf 𝒜 κ p` of the linearization of a thickened Floer trajectory
+For an admissible weight `κ` of rate `δ` and `2 < r < ∞`, the weighted realization
+`ThickenedTrajectory.sobolevL w Φ hf 𝒜 κ r` of the linearization of a thickened Floer trajectory
 is a Fredholm operator.
 
-On each cylinder `i` the elliptic part `CylinderFrame.weightedOperatorL (Φ i) κ p` is the operator
+On each cylinder `i` the elliptic part `CylinderFrame.weightedOperatorL (Φ i) κ r` is the operator
 of the field `frameCoeff (Φ i) - κ' • fst`. Near `-∞` the slope of `κ` is `-δ`, so this field
 tends to Tau Ceti's stationary field `∂ₛ + i (∂ₜ - S_t)` of the shifted loop
 `S = (Φ i).limitLoopAtBot + δ i`, and near `+∞` to that of `(Φ i).limitLoopAtTop - δ i`
 (`CylinderFrame.stationaryJetCoeff_shiftedLimitLoopAtBot` and its version at `+∞`). The shifted
 loops stay infinitesimally symplectic and, the weight being admissible, have return maps
-without eigenvalue one, so the stationary operators are invertible on `W1p F p`
+without eigenvalue one, so the stationary operators are invertible on `W1p F r`
 (`TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`), and the cylinder
 parametrix makes the elliptic part Fredholm
 (`TauCeti.CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible`). On each sphere
@@ -48,11 +48,11 @@ rank factor through the finite-dimensional space `x.FiniteDirections`.
   `CylinderFrame.stationaryJetCoeff_shiftedLimitLoopAtTop`: shifting the limit loop at `-∞` by
   `δ' i` adds `δ' • fst` to the stationary field, and shifting the one at `+∞` by `-δ' i`
   subtracts it.
-* `ThickenedTrajectory.isFredholm_sphereSobolevSuccL`: for `1 < p < ∞`, the elliptic part on
+* `ThickenedTrajectory.isFredholm_sphereSobolevSuccL`: for `1 < r < ∞`, the elliptic part on
   each sphere is Fredholm.
 * `ThickenedTrajectory.IsAdmissibleWeight.isFredholm_weightedOperatorL`: for an admissible
-  weight and `2 ≤ p < ∞`, the elliptic part on each cylinder is Fredholm.
-* `ThickenedTrajectory.isFredholm_sobolevL`: for an admissible weight and `2 < p < ∞`, the
+  weight and `2 ≤ r < ∞`, the elliptic part on each cylinder is Fredholm.
+* `ThickenedTrajectory.isFredholm_sobolevL`: for an admissible weight and `2 < r < ∞`, the
   weighted realization is Fredholm.
 * `ThickenedTrajectory.finrank_quotient_sobolevDomain`: the codimension of the domain is the rank
   of the node differences plus the codimension of `x.flowLineDirections`.
@@ -151,12 +151,12 @@ end CylinderFrame
 
 open StripSobolev (stripMeasure) in
 /-- **The elliptic part on a cylinder is Fredholm.** For an admissible weight `κ` of rate `δ` and
-`2 ≤ p < ∞`, the operator `CylinderFrame.weightedOperatorL (Φ i) κ p` of the field
-`frameCoeff (Φ i) - κ' • fst`, from `W1p F p` to `Lᵖ` of the strip, is Fredholm. -/
+`2 ≤ r < ∞`, the operator `CylinderFrame.weightedOperatorL (Φ i) κ r` of the field
+`frameCoeff (Φ i) - κ' • fst`, from `W1p F r` to `L^r` of the strip, is Fredholm. -/
 theorem IsAdmissibleWeight.isFredholm_weightedOperatorL {Φ : ∀ i, x.CylinderFrame i F}
     {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (i : Fin (x.domain.length + 1))
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : 2 ≤ p) (hpt : p ≠ ∞) :
-    ((Φ i).weightedOperatorL κ p).IsFredholm := by
+    {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : 2 ≤ r) (hrt : r ≠ ∞) :
+    ((Φ i).weightedOperatorL κ r).IsFredholm := by
   have := (Φ i).finiteDimensional_complex
   have hδ : δ ∈ Icc 0 δ := ⟨h.pos.le, le_rfl⟩
   obtain ⟨C, hC⟩ := h.exists_norm_deriv_le
@@ -171,17 +171,17 @@ theorem IsAdmissibleWeight.isFredholm_weightedOperatorL {Φ : ∀ i, x.CylinderF
     rw [CylinderFrame.coe_shiftedLimitLoopAtTop]
     exact (Φ i).contDiff_limitLoopAtTop.sub contDiff_const
   rw [CylinderFrame.weightedOperatorL_def]
-  refine CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible hpt
+  refine CylinderSobolev.isFredholm_jetOperator_comp_subtypeL_of_isInvertible hrt
     ((Φ i).memLp_weightedCoeff hC) (Floer.memLp_stationaryJetCoeff hJ hbot.continuous)
     (Floer.memLp_stationaryJetCoeff hJ htop.continuous)
     (Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL hbot
       ((Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ ·)
       (isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
-        (h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i δ hδ)) hp hpt)
+        (h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtBot i δ hδ)) hr hrt)
     (Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL htop
       ((Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ ·)
       (isNondegenerateDysonSeriesLeft_iff_det_ne_zero.1
-        (h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ hδ)) hp hpt)
+        (h.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ hδ)) hr hrt)
     (Eventually.of_forall fun z a b ↦ ?_) (Eventually.of_forall fun z a b ↦ ?_)
     (fun ε hε ↦ ?_) (fun ε hε ↦ ?_)
   · simp [Floer.stationaryJetCoeff_apply, AlmostComplexStructure.ofComplexModule_apply]
@@ -213,15 +213,15 @@ variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimension
   (𝒜 : FiniteBundleAtlas ℂ (OnePoint ℂ) G
     ((σ.J ((x.flowLine (x.domain.attachedIndex a)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)).pullbackComplexStructure f).Fiber)
-  {p : ℝ≥0∞} [Fact (1 ≤ p)]
+  {r : ℝ≥0∞} [Fact (1 ≤ r)]
 
-/-- **The elliptic part on a sphere is Fredholm**: for `1 < p < ∞`, the realization
-`sphereSobolevSuccL hf 𝒜 p k` of the Cauchy–Riemann operator of a sphere, from `W^{k+1,p}` to
-`W^{k,p}`, is Fredholm. -/
-theorem isFredholm_sphereSobolevSuccL (hp : 1 < p) (hpt : p ≠ ⊤) (k : ℕ) :
-    (sphereSobolevSuccL hf 𝒜 p k).IsFredholm := by
+/-- **The elliptic part on a sphere is Fredholm**: for `1 < r < ∞`, the realization
+`sphereSobolevSuccL hf 𝒜 r k` of the Cauchy–Riemann operator of a sphere, from `W^{k+1,r}` to
+`W^{k,r}`, is Fredholm. -/
+theorem isFredholm_sphereSobolevSuccL (hr : 1 < r) (hrt : r ≠ ⊤) (k : ℕ) :
+    (sphereSobolevSuccL hf 𝒜 r k).IsFredholm := by
   rw [sphereSobolevSuccL_def]
-  exact IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL 𝒜 _ _ hp hpt k
+  exact IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL 𝒜 _ _ hr hrt k
 
 end SphereComponent
 
@@ -236,30 +236,30 @@ variable [CompleteSpace F] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G
     ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
         (f a)).Fiber)
-  (κ : ℝ → ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (2 < p)]
+  (κ : ℝ → ℝ) (r : ℝ≥0∞) [Fact (1 ≤ r)] [Fact (2 < r)]
 
-/-- The value at a point of an element of `SobolevProduct F 𝒜 p` depends only on its sections on
+/-- The value at a point of an element of `SobolevProduct F 𝒜 r` depends only on its sections on
 the cylinders and on the spheres, not on its directions of the flow lines and of the obstruction
 spaces. -/
-theorem sobolevEvalL_eq_of_eq (z : Σ _ : x.domain.V, OnePoint ℂ) {u v : SobolevProduct F 𝒜 p}
+theorem sobolevEvalL_eq_of_eq (z : Σ _ : x.domain.V, OnePoint ℂ) {u v : SobolevProduct F 𝒜 r}
     (h₁ : u.1 = v.1) (h₂ : u.2.1 = v.2.1) :
-    sobolevEvalL Φ 𝒜 κ p z u = sobolevEvalL Φ 𝒜 κ p z v := by
+    sobolevEvalL Φ 𝒜 κ r z u = sobolevEvalL Φ 𝒜 κ r z v := by
   by_cases hz : z.1 ∈ range x.domain.cylinders
-  · simp only [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ p hz, h₁]
-  · simp only [sobolevEvalL_of_notMem_range Φ 𝒜 κ p hz, h₂]
+  · simp only [sobolevEvalL_apply_of_mem_range Φ 𝒜 κ r hz, h₁]
+  · simp only [sobolevEvalL_of_notMem_range Φ 𝒜 κ r hz, h₂]
 
 /-- **The codimension of the domain of the weighted realization** is the rank of the node
 differences plus the codimension of `x.flowLineDirections`: the node differences only see the
 sections, and the condition on the directions of the flow lines only sees those directions. -/
 theorem finrank_quotient_sobolevDomain :
-    finrank ℝ (SobolevProduct F 𝒜 p ⧸ sobolevDomain Φ 𝒜 κ p) =
-      finrank ℝ ((sobolevNodeDiffL Φ 𝒜 κ p).range) +
+    finrank ℝ (SobolevProduct F 𝒜 r ⧸ sobolevDomain Φ 𝒜 κ r) =
+      finrank ℝ ((sobolevNodeDiffL Φ 𝒜 κ r).range) +
         finrank ℝ ((Fin (x.domain.length + 1) → Fin n → ℝ) ⧸ x.flowLineDirections) := by
-  let π : SobolevProduct F 𝒜 p →ₗ[ℝ] Fin (x.domain.length + 1) → Fin n → ℝ :=
+  let π : SobolevProduct F 𝒜 r →ₗ[ℝ] Fin (x.domain.length + 1) → Fin n → ℝ :=
     (LinearMap.fst ℝ _ _).comp ((LinearMap.snd ℝ _ _).comp (LinearMap.snd ℝ _ _))
-  let Ψ := (sobolevNodeDiffL Φ 𝒜 κ p).toLinearMap.rangeRestrict.prod
+  let Ψ := (sobolevNodeDiffL Φ 𝒜 κ r).toLinearMap.rangeRestrict.prod
     (x.flowLineDirections.mkQ ∘ₗ π)
-  have hker : LinearMap.ker Ψ = sobolevDomain Φ 𝒜 κ p := by
+  have hker : LinearMap.ker Ψ = sobolevDomain Φ 𝒜 κ r := by
     rw [LinearMap.ker_prod, LinearMap.ker_rangeRestrict, LinearMap.ker_comp,
       Submodule.ker_mkQ, sobolevDomain_def]
   have hsurj : Function.Surjective Ψ := by
@@ -269,8 +269,8 @@ theorem finrank_quotient_sobolevDomain :
     ext e
     simp only [Ψ, LinearMap.prod_apply, Function.prod_apply, LinearMap.codRestrict_apply,
       ContinuousLinearMap.coe_coe, sobolevNodeDiffL_apply]
-    congr 1 <;> exact sobolevEvalL_eq_of_eq Φ 𝒜 κ p _ rfl rfl
-  have : FiniteDimensional ℝ (sobolevNodeDiffL Φ 𝒜 κ p).range :=
+    congr 1 <;> exact sobolevEvalL_eq_of_eq Φ 𝒜 κ r _ rfl rfl
+  have : FiniteDimensional ℝ (sobolevNodeDiffL Φ 𝒜 κ r).range :=
     FiniteDimensional.finiteDimensional_submodule _
   rw [← hker, (Ψ.quotKerEquivOfSurjective hsurj).finrank_eq, Module.finrank_prod]
 
@@ -286,63 +286,63 @@ variable [CompleteSpace F] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℂ G
     ((σ.J ((x.flowLine (x.domain.attachedIndex a.val)).curve
       (OnePoint.cylinderCoord (x.domain.attachmentPoint a.val)).1)).pullbackComplexStructure
         (f a)).Fiber)
-  {κ : ℝ → ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] [Fact (2 < p)]
+  {κ : ℝ → ℝ} {r : ℝ≥0∞} [Fact (1 ≤ r)] [Fact (2 < r)]
 
 /-- The terms of finite rank of the weighted realization have finite rank: they factor through
 the finite-dimensional space of values at the extra marks and of finite-dimensional
 directions. -/
 theorem hasFiniteRange_sobolevFiniteTermL :
-    (sobolevFiniteTermL w Φ hf 𝒜 κ p).toLinearMap.HasFiniteRange := by
-  have hK := LinearMap.HasFiniteRange.comp_right (V := sobolevDomain Φ 𝒜 κ p)
+    (sobolevFiniteTermL w Φ hf 𝒜 κ r).toLinearMap.HasFiniteRange := by
+  have hK := LinearMap.HasFiniteRange.comp_right (V := sobolevDomain Φ 𝒜 κ r)
     (LinearMap.HasFiniteRange.of_finite_dom (f :=
-      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ p).prod
-        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) p w)).toLinearMap))
-    (sobolevPointEvalL Φ 𝒜 κ p ∘L (sobolevDomain Φ 𝒜 κ p).subtypeL).toLinearMap
+      ((ContinuousLinearMap.pi fun i ↦ (Φ i).weightedFiniteTermL w κ r).prod
+        (ContinuousLinearMap.pi fun a ↦ sphereSobolevK (hf a) (𝒜 a) r w)).toLinearMap))
+    (sobolevPointEvalL Φ 𝒜 κ r ∘L (sobolevDomain Φ 𝒜 κ r).subtypeL).toLinearMap
   rw [sobolevFiniteTermL_def]
   exact hK
 
 /-- **The weighted realization is Fredholm.** For frames `Φ i` along the cylinders of a thickened
-Floer trajectory `x`, an admissible weight `κ` of rate `δ` and `2 < p < ∞`, the weighted
-realization `sobolevL w Φ hf 𝒜 κ p` of the linearization, from `sobolevDomain Φ 𝒜 κ p` to the
-product of `Lp F p stripMeasure` over the cylinders and of
-`zeroOneSobolevSections (𝒜 a) volume p 0` over the spheres, is a Fredholm operator. -/
-theorem isFredholm_sobolevL {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (hp : p ≠ ⊤) :
+Floer trajectory `x`, an admissible weight `κ` of rate `δ` and `2 < r < ∞`, the weighted
+realization `sobolevL w Φ hf 𝒜 κ r` of the linearization, from `sobolevDomain Φ 𝒜 κ r` to the
+product of `Lp F r stripMeasure` over the cylinders and of
+`zeroOneSobolevSections (𝒜 a) volume r 0` over the spheres, is a Fredholm operator. -/
+theorem isFredholm_sobolevL {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ) (hr : r ≠ ⊤) :
     -- The spaces are given so that their additive groups are found before their instances are
     -- unified with those in the type of `sobolevL`.
-    ContinuousLinearMap.IsFredholm (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ p)
-      (F := (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0)) (sobolevL w Φ hf 𝒜 κ p) := by
-  have h2p : (2 : ℝ≥0∞) < p := Fact.out
+    ContinuousLinearMap.IsFredholm (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ r)
+      (F := (∀ _ : Fin (x.domain.length + 1), Lp F r StripSobolev.stripMeasure) ×
+        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) (sobolevL w Φ hf 𝒜 κ r) := by
+  have h2r : (2 : ℝ≥0∞) < r := Fact.out
   exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_prodMap_piMap_add
-    (isClosed_sobolevDomain Φ 𝒜 κ p) (fun i ↦ h.isFredholm_weightedOperatorL i h2p.le hp)
-    (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0)
+    (isClosed_sobolevDomain Φ 𝒜 κ r) (fun i ↦ h.isFredholm_weightedOperatorL i h2r.le hr)
+    (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2r) hr 0)
     (hasFiniteRange_sobolevFiniteTermL w hf 𝒜) (sobolevL_apply_eq_add w hf 𝒜)
 
 /-- **The index of the weighted realization as a sum over its pieces.** For frames `Φ i` along
 the cylinders of a thickened Floer trajectory `x`, an admissible weight `κ` of rate `δ` and
-`2 < p < ∞`, the index of the weighted realization `sobolevL w Φ hf 𝒜 κ p` adds up the indices
-of the elliptic parts `(Φ i).weightedOperatorL κ p` on the cylinders and
-`sphereSobolevSuccL (hf a) (𝒜 a) p 0` on the spheres, plus the dimensions of
+`2 < r < ∞`, the index of the weighted realization `sobolevL w Φ hf 𝒜 κ r` adds up the indices
+of the elliptic parts `(Φ i).weightedOperatorL κ r` on the cylinders and
+`sphereSobolevSuccL (hf a) (𝒜 a) r 0` on the spheres, plus the dimensions of
 `x.flowLineDirections` and of the obstruction spaces `α.val.2.E`, minus the rank of the node
-differences `sobolevNodeDiffL Φ 𝒜 κ p`. -/
+differences `sobolevNodeDiffL Φ 𝒜 κ r`. -/
 theorem IsAdmissibleWeight.index_sobolevL_eq_sum {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
-    (hp : p ≠ ⊤) :
+    (hr : r ≠ ⊤) :
     -- The spaces are given as in `isFredholm_sobolevL`.
-    ContinuousLinearMap.index (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ p)
-      (F := (∀ _ : Fin (x.domain.length + 1), Lp F p StripSobolev.stripMeasure) ×
-        (∀ a, zeroOneSobolevSections (𝒜 a) volume p 0)) (sobolevL w Φ hf 𝒜 κ p) =
-      ∑ i, ((Φ i).weightedOperatorL κ p).index +
-        ∑ a, (sphereSobolevSuccL (hf a) (𝒜 a) p 0).index +
+    ContinuousLinearMap.index (𝕜 := ℝ) (E := sobolevDomain Φ 𝒜 κ r)
+      (F := (∀ _ : Fin (x.domain.length + 1), Lp F r StripSobolev.stripMeasure) ×
+        (∀ a, zeroOneSobolevSections (𝒜 a) volume r 0)) (sobolevL w Φ hf 𝒜 κ r) =
+      ∑ i, ((Φ i).weightedOperatorL κ r).index +
+        ∑ a, (sphereSobolevSuccL (hf a) (𝒜 a) r 0).index +
         finrank ℝ x.flowLineDirections + ∑ α : A, finrank ℝ α.val.2.E -
-        finrank ℝ ((sobolevNodeDiffL Φ 𝒜 κ p).range) := by
-  have h2p : (2 : ℝ≥0∞) < p := Fact.out
+        finrank ℝ ((sobolevNodeDiffL Φ 𝒜 κ r).range) := by
+  have h2r : (2 : ℝ≥0∞) < r := Fact.out
   have hV : finrank ℝ (Fin (x.domain.length + 1) → Fin n → ℝ) = (x.domain.length + 1) * n := by
     rw [Module.finrank_pi_fintype ℝ]
     simp
   have hq := Submodule.finrank_quotient_add_finrank x.flowLineDirections
   rw [ContinuousLinearMap.index_of_apply_eq_piMap_prodMap_piMap_add
-    (isClosed_sobolevDomain Φ 𝒜 κ p) (fun i ↦ h.isFredholm_weightedOperatorL i h2p.le hp)
-    (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2p) hp 0)
+    (isClosed_sobolevDomain Φ 𝒜 κ r) (fun i ↦ h.isFredholm_weightedOperatorL i h2r.le hr)
+    (fun a ↦ isFredholm_sphereSobolevSuccL (hf a) (𝒜 a) (ENNReal.one_lt_two.trans h2r) hr 0)
     (hasFiniteRange_sobolevFiniteTermL w hf 𝒜) (sobolevL_apply_eq_add w hf 𝒜),
     finrank_quotient_sobolevDomain, Module.finrank_prod, Module.finrank_pi_fintype ℝ (ι := A)]
   push_cast

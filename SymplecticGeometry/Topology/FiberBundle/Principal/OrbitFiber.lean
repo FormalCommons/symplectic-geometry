@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
 public import TauCeti.Topology.FiberBundle.MapFiber
+public import TauCeti.Topology.FiberBundle.Principal.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Pullback
 
 /-!
@@ -41,6 +42,9 @@ spaces.
 * `SymplecticGeometry.OrbitFiber.map`: the map of orbit fibres induced by an equivariant map,
   which commutes with the right actions (`SymplecticGeometry.OrbitFiber.map_op_smul`) and is
   continuous on total spaces when `φ` is (`SymplecticGeometry.OrbitFiber.continuous_map`).
+* `SymplecticGeometry.OrbitFiber.isCancelSMul`: if the orbit fibres form a principal `G`-bundle
+  (`TauCeti.PrincipalBundle`), the action of `G` on `X` is free, by Tau Ceti's
+  `TauCeti.PrincipalBundle.smul_eq_smul_iff`.
 
 ## References
 
@@ -114,6 +118,18 @@ theorem continuous_map [TopologicalSpace X] [TopologicalSpace Y] (φ : X →[G] 
     Continuous fun x : TotalSpace G (OrbitFiber G X) ↦
       TotalSpace.mk' G (ψ x.proj) (map φ hψ x.proj x.snd) :=
   continuous_induced_rng.2 (hφ.comp continuous_induced_dom)
+
+/-- If the fibres of the orbit projection `X → X ⧸ G` form a principal `G`-bundle, for some atlas
+of local trivializations of the orbit projection, then the action of `G` on `X` is free. -/
+theorem isCancelSMul [TopologicalSpace G] [TopologicalSpace X]
+    (A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)))
+    (hA : letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)) : IsCancelSMul G X where
+  left_cancel' a b c h := by simpa using h
+  right_cancel' a b x h := by
+    let := A.fiberBundle
+    exact (PrincipalBundle.smul_eq_smul_iff (P := OrbitFiber G X)
+      (p := (⟨x, rfl⟩ : OrbitFiber G X (Quotient.mk _ x)))).1
+      (Subtype.ext (by simpa only [coe_op_smul] using h))
 
 end OrbitFiber
 
