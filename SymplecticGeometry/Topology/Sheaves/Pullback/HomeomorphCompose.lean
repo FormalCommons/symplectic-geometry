@@ -66,7 +66,7 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
   rw [pullbackSheafComposeIso_hom]
   refine hom_ext_pushforward_of_stalkFunctor_map fun x ↦ ?_
   have := Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing B
-    ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing ((sheafCompose _ G).obj F).obj x
+    (TopCat.isInducing_of_isIso H.hom) ((sheafCompose _ G).obj F).obj x
   -- The steps are chained as terms: `rw` and `simp` with these equations give motives that are
   -- not type-correct, since the composites are of morphisms whose types agree only up to
   -- unfolding `Functor.comp_obj`.

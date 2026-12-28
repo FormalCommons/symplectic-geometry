@@ -49,7 +49,9 @@ projection of a mark onto `v` is the mark, if it lies on `v`, and otherwise the 
 branch out of `v` toward it
 (`TreeCurve.eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward`). In the moved tree the
 projection of a mark onto a component is the moved special point at its projection in `C`
-(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`). Where the
+(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`), so two marks
+share a projection there exactly when they do in `C`
+(`TreeCurve.pointToward_moveSpecialPoints_eq_iff`). Where the
 flag points stay, a mark projects onto every component other than its own at the same flag point
 as in `C` (`TreeCurve.pointToward_moveSpecialPoints_of_flagPoint`), and the moved marks are not
 flag points of `C` (`TreeCurve.notMem_flagPointSet_of_moveSpecialPoints`). Taking `s p = 0` for
@@ -275,6 +277,21 @@ theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ 
     (serreGraphMoveSpecialPointsIso hx).crosses_equivV_iff.2 he
   rw [pointToward_eq_flagPoint hs' he']
   exact congrArg Sigma.snd (flagPoint_data_moveSpecialPoints hx e)
+
+/-- **Moving the special points keeps which marks share a projection.** The marks of `i` and
+`j` project onto `v` to the same point of the tree with moved special points exactly when they do
+in `C`. -/
+theorem pointToward_moveSpecialPoints_eq_iff {v : C.V} {i j : L} :
+    (C.moveSpecialPoints x hx).pointToward v i = (C.moveSpecialPoints x hx).pointToward v j ↔
+      C.pointToward v i = C.pointToward v j := by
+  obtain ⟨p, hpv, hp⟩ := C.marking.mem_specialPoints_iff_exists_specialPoint.1
+    (C.pointToward_mem_specialPoints v i)
+  obtain ⟨q, hqv, hq⟩ := C.marking.mem_specialPoints_iff_exists_specialPoint.1
+    (C.pointToward_mem_specialPoints v j)
+  rw [pointToward_moveSpecialPoints hx (q := p) (Sigma.ext hpv (heq_of_eq hp)),
+    pointToward_moveSpecialPoints hx (q := q) (Sigma.ext hqv (heq_of_eq hq)), ← hp, ← hq]
+  exact ⟨fun h ↦ by rw [hx p q (hpv.trans hqv.symm) h],
+    fun h ↦ by rw [C.marking.eq_of_specialPoint_snd_eq (hpv.trans hqv.symm) h]⟩
 
 /-- **Projections of the marks when the flag points stay.** If every flag point keeps its
 position, the projection onto `v` of the mark of `l` in the tree with moved special points is its

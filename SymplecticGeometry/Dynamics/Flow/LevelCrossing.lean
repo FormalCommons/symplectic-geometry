@@ -40,7 +40,9 @@ An orbit from `p` to `q` lies on each level strictly between `f q` and `f p` at 
 (`Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet`), since by Tau Ceti's
 `Flow.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet` it meets that level. For a
 continuous `f`, the continuity hypotheses of that lemma all follow from that of `f`
-(`Continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet`).
+(`Continuous.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet`). So, for a continuous
+`f`, following each orbit of `Wᵘ(p) ∩ Wˢ(q)` to such a level maps that set into its slice on the
+level (`Continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet`).
 
 More generally than for levels, if every orbit of an invariant set `W` meets a set `S'` at exactly
 one time and a set `S` at most once, then following the flow from `S'` to `S` is a bijection of
@@ -79,6 +81,9 @@ strict decrease along the orbit of `y` as a hypothesis.
   lies at its crossing time on any level strictly between `f q` and `f p`;
   `Continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet` is its form for
   a continuous `f`.
+* `Continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet`: for a continuous `f`,
+  flowing to a level strictly between `f q` and `f p` maps `Wᵘ(p) ∩ Wˢ(q)` into its slice on
+  that level.
 * `Flow.antitone_apply_flow_of_antitone`, `Flow.strictAnti_apply_flow_of_strictAnti`: a function
   antitone, or strictly decreasing, along an orbit is so along the orbit of each of its points.
 * `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
@@ -135,6 +140,17 @@ theorem _root_.Continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_
     f (φ (levelCrossingTime φ f c x) x) = c :=
   Flow.apply_flow_levelCrossingTime
     (hf.exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hx hc)
+
+/-- **Flowing to a level lands on the level slice.** If `f` is continuous and `f q < c < f p`,
+the map `y ↦ φ (Flow.levelCrossingTime φ f c y) y`, which follows each orbit to the level
+`{f = c}`, maps `Wᵘ(p) ∩ Wˢ(q)` into the level slice `Wᵘ(p) ∩ Wˢ(q) ∩ f ⁻¹' {c}`. -/
+theorem _root_.Continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet
+    {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X} {f : X → ℝ} {p q : X} {c : ℝ}
+    (hf : Continuous f) (hc : f q < c ∧ c < f p) :
+    Set.MapsTo (fun y ↦ φ (levelCrossingTime φ f c y) y) (unstableSet φ p ∩ stableSet φ q)
+      (unstableSet φ p ∩ stableSet φ q ∩ f ⁻¹' {c}) := fun _ hy ↦
+  ⟨φ.isInvariant_unstableSet_inter_stableSet p q _ hy,
+    hf.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hy hc⟩
 
 /-- **A point on a level met once has crossing time zero.** If `f x = c` and the orbit of `x`
 under `φ` lies on the level `{f = c}` at no other time, then `Flow.levelCrossingTime φ f c x = 0`.

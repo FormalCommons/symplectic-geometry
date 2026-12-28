@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
@@ -59,7 +59,7 @@ of the orbit maps, then that of `g`, then `MFSet.simplicialChainsIso` is the cha
 `SymplecticGeometry.CircleMFSet.chainsToSingularOfBaseHom Y g` to the singular chains of
 `(X × Y.space)/S¹`, natural in continuous equivariant maps of `X`
 (`SymplecticGeometry.CircleMFSet.chainsMap_comp_chainsToSingularOfBaseHom`), defined in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular`. The map of
+`SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular.Basic`. The map of
 `simplicialChainsIso` is its case at `MFSet.singularToSimplicial (E/S¹)`
 (`SymplecticGeometry.CircleMFSet.simplicialChainsIso_hom_eq_chainsToSingularOfBaseHom`), so it is
 natural too (`SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`).
@@ -91,8 +91,13 @@ in one universe.
 
 ## Main results
 
+* `SymplecticGeometry.CircleMFSet.exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq`: a
+  generator whose orbit map is a singular simplex `φ` lies over the singular simplex `q ∘ φ` of
+  `E/S¹`, where `q` is the map of orbit spaces of the second projection.
 * `SymplecticGeometry.CircleMFSet.bijective_pushforward_simplicialOrbitFamilyHom`: the morphism is
   bijective on generators.
+* `SymplecticGeometry.CircleMFSet.simplicialChainsIso_hom_f_chainsLof_of_pushforward_eq`: the
+  isomorphism sends the generator whose orbit map is `φ`, on the standard orientation, to `φ`.
 * `SymplecticGeometry.CircleMFSet.chainsMap_comp_simplicialChainsIso_hom`: the isomorphism is
   natural in continuous equivariant maps of `X`.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_comp_simplicialPLToSingular`: the map of
@@ -147,6 +152,50 @@ theorem simplicialOrbitFamilyHom_app (i : (simplicial hE).base.ι)
     exact congrArg _ ((ConcreteCategory.congr_hom
       (IsIso.inv_id (X := PLCell.simplex.{0} i.1.down)) n).trans (ConcreteCategory.id_apply n))
 
+omit [ContinuousSMul Circle X] in
+/-- The orbit map of an equivariant map of the standard simplicial circle MF-set over a singular
+simplex `f` of `E/S¹` lies over `f`: followed by the map of orbit spaces
+`(X × E)/S¹ → E/S¹` of the second projection, it is `f`. -/
+@[simp]
+theorem orbitRelQuotientContinuousMap_snd_comp_orbitMap {i : (simplicial hE).base.ι}
+    (σ : (simplicial hE).EquivariantCellMap X i) :
+    ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap continuous_snd).comp
+        (EquivariantCellMap.orbitMap (Y := simplicial hE) σ) = i.2 :=
+  ContinuousMap.ext fun p =>
+    (MulActionHom.orbitRelQuotientContinuousMap_apply _ continuous_snd _).trans <|
+      (EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap (Y := simplicial hE) σ p).trans
+        (mk_simplicial_map_apply hE i p)
+
+omit [ContinuousSMul Circle X] in
+open scoped Simplicial in
+/-- **The generators whose orbit map is a given singular simplex**: a generator of degree `n` of
+the equivariant chains of `simplicial hE` whose image under
+`CircleMFSet.simplicialOrbitFamilyHom` is the generator of a singular simplex `σ` of
+`(X × E)/S¹` lies over the singular simplex `q ∘ σ` of `E/S¹`, where `q` is the map of orbit
+spaces of the second projection, and its equivariant map has orbit map `σ`. -/
+theorem exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq {n : ℕ}
+    {g : ((simplicial hE).equivariantFamily X).Generator n}
+    {σ : (TopCat.toSSet.obj (TopCat.of (orbitRel.Quotient Circle (X × E)))) _⦋n⦌}
+    (hg : g.pushforward (simplicialOrbitFamilyHom hE X) = MFSet.simplicialGenerator σ) :
+    ∃ x : (simplicial hE).EquivariantCellMap X
+        ⟨⟨n⟩, ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap continuous_snd).comp
+          (MFSet.simplicialGenerator σ).val⟩,
+      EquivariantCellMap.orbitMap (Y := simplicial hE) x = (MFSet.simplicialGenerator σ).val ∧
+        g = ⟨⟨⟨n⟩, ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap
+          continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩, PLCell.simplex_dim_top, x⟩ := by
+  obtain ⟨⟨⟨m⟩, f⟩, hd, x⟩ := g
+  simp only [MFSet.Family.Generator.pushforward, MFSet.singularToSimplicial_map,
+    MFSet.simplicialGenerator, MFSet.Family.Generator.mk.injEq] at hg
+  obtain ⟨hm, hx⟩ := hg
+  obtain rfl : m = n := congrArg ULift.down hm
+  replace hx := eq_of_heq hx
+  rw [simplicialOrbitFamilyHom_app] at hx
+  obtain rfl : f = ((MulActionHom.snd Circle X E).orbitRelQuotientContinuousMap
+      continuous_snd).comp (MFSet.simplicialGenerator σ).val :=
+    (orbitRelQuotientContinuousMap_snd_comp_orbitMap hE X x).symm.trans (congrArg _ hx)
+  exact ⟨x, hx, rfl⟩
+
+open scoped Simplicial in
 /-- **The orbit maps of the standard simplicial circle MF-set are bijective on generators**: every
 singular simplex of `(X × E)/S¹` is the orbit map of exactly one generator of the equivariant
 chains of `simplicial hE` on `X`. -/
@@ -154,22 +203,15 @@ theorem bijective_pushforward_simplicialOrbitFamilyHom (n : ℕ) :
     Function.Bijective
       (MFSet.Family.Generator.pushforward (n := n) (simplicialOrbitFamilyHom hE X)) := by
   constructor
-  · rintro ⟨⟨⟨m⟩, f⟩, hd, σ⟩ ⟨⟨⟨m'⟩, f'⟩, hd', σ'⟩ h
-    simp only [MFSet.Family.Generator.pushforward, MFSet.singularToSimplicial_map,
-      MFSet.Family.Generator.mk.injEq] at h
-    obtain ⟨hm, h⟩ := h
-    obtain rfl : m = m' := congrArg ULift.down hm
-    have hσ := eq_of_heq h
-    rw [simplicialOrbitFamilyHom_app, simplicialOrbitFamilyHom_app] at hσ
-    -- The singular simplex `f` is the image of the orbit map under the second projection.
-    obtain rfl : f = f' := ContinuousMap.ext fun p =>
-      (mk_simplicial_map_apply hE ⟨⟨m⟩, f⟩ p).symm.trans <|
-        (EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap (Y := simplicial hE) σ p).symm.trans <|
-          (congrArg _ (DFunLike.congr_fun hσ p)).trans <|
-            (EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap (Y := simplicial hE) σ' p).trans
-              (mk_simplicial_map_apply hE ⟨⟨m⟩, f'⟩ p)
-    obtain rfl : σ = σ' := EquivariantCellMap.orbitMap_injective hσ
-    rfl
+  · intro g g' h
+    -- The common image of the two generators is the generator of a singular simplex `σ`.
+    obtain ⟨σ, h'⟩ : ∃ σ : (TopCat.toSSet.obj (TopCat.of (orbitRel.Quotient Circle (X × E)))) _⦋n⦌,
+        g'.pushforward (simplicialOrbitFamilyHom hE X) = MFSet.simplicialGenerator σ :=
+      ⟨MFSet.simplicialGeneratorEquiv _ n (g'.pushforward _), by
+        rw [← MFSet.simplicialGeneratorEquiv_symm_apply, Equiv.symm_apply_apply]⟩
+    obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq hE X (h.trans h')
+    obtain ⟨x', hx', rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq hE X h'
+    rw [EquivariantCellMap.orbitMap_injective (hx.trans hx'.symm)]
   · rintro ⟨⟨m⟩, hd, φ⟩
     obtain ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 hE
     obtain ⟨AX, -⟩ := hasPrincipalOrbitBundle_def.1
@@ -234,6 +276,46 @@ theorem simplicialChainsIso_hom :
       MFSet.Family.chainsPushforward R (simplicialOrbitFamilyHom hE X) ≫
         (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × E))) R).hom :=
   (rfl)
+
+open scoped Simplicial TensorProduct in
+/-- **The isomorphism with singular chains on a generator**: a generator `g` of degree `n` of the
+equivariant chains of `simplicial hE` whose orbit map is the singular simplex `σ` of
+`(X × E)/S¹` (its image under `CircleMFSet.simplicialOrbitFamilyHom` is the generator
+`MFSet.simplicialGenerator σ`) goes, on the standard generator of its orientation module, to `σ`
+with coefficient `1`. -/
+theorem simplicialChainsIso_hom_f_chainsLof_of_pushforward_eq {n : ℕ}
+    (g : ((simplicial hE).equivariantFamily X).Generator n)
+    (σ : (TopCat.toSSet.obj (TopCat.of (orbitRel.Quotient Circle (X × E)))) _⦋n⦌)
+    (hg : g.pushforward (simplicialOrbitFamilyHom hE X) = MFSet.simplicialGenerator σ) :
+    ((simplicialChainsIso hE X R).hom.f n).hom
+        (MFSet.Family.chainsLof R g (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+      simplexChain σ 1 := by
+  obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq hE X hg
+  -- The generator of `σ`, with its map written as a variable `v`, goes to `σ`.
+  have key (v : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle (X × E)))
+      (hv : v = (MFSet.simplicialGenerator σ).val) :
+      ((MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × E))) R).hom.f
+        n).hom (MFSet.Family.chainsLof R
+          (⟨⟨n⟩, PLCell.simplex_dim_top, v⟩ : (MFSet.simplicial.cellMapFamily _).Generator n)
+          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) = simplexChain σ 1 := by
+    subst hv
+    rw [MFSet.simplicialChainsIso_hom_f, MFSet.simplicialChainsToSingular_chainsLof_tmul,
+      -- The generator of `σ` is the generator with its index and its map, by eta.
+      show (⟨⟨n⟩, PLCell.simplex_dim_top, (MFSet.simplicialGenerator σ).val⟩ :
+        (MFSet.simplicial.cellMapFamily _).Generator n) = MFSet.simplicialGenerator σ from rfl,
+      MFSet.simplicialGeneratorEquiv_simplicialGenerator,
+      PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul]
+  rw [simplicialChainsIso_hom, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply,
+    ← LinearMap.comp_apply ((MFSet.Family.chainsPushforward R _).f n).hom,
+    MFSet.Family.chainsPushforward_f_chainsLof, LinearMap.comp_apply, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap]
+  -- The isomorphism of cells of `MFSet.singularToSimplicial` is the identity
+  -- (`MFSet.singularToSimplicial_iso`), but its orientation map is stated with the cell of the
+  -- singular simplex, which `rw` does not identify with the standard simplex.
+  erw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply (R := ℤ)
+    (M := ((MFSet.singular (orbitRel.Quotient Circle E)).cell _).orientation ⊤)]
+  exact key _ ((simplicialOrbitFamilyHom_app hE X _ x).trans hx)
 
 /-- The isomorphism of the equivariant chains of the standard simplicial circle MF-set with the
 singular chains of the orbit space is `CircleMFSet.chainsToSingularOfBaseHom` along
