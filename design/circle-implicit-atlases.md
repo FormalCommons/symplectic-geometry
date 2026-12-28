@@ -1042,6 +1042,264 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
   with the transfer inducing $\pi^!$ on homology.
 
+#### Route: `CircleMFSet.homologyIso`
+
+**The statement.** For `Y : CircleMFSet.{0}` with `hY : Y.IsSaturated`, a
+commutative ring `R : Type` and `X : Type` with a continuous action of
+`Circle`, `CircleMFSet.IsSaturated.homologyIso hY X R n` identifies
+`(Y.chains X R).homology n` with the cohomology of
+`(circleChains R).obj` of the circle pair $(X,\emptyset)$ in cochain degree
+$-(n+1)$. It is built through $H_n(B(X);R)$ and composed with the inverse of
+`circleChains.homologyIso`, so that `circleChains.transfer` can be read on
+it directly; the isomorphism with $H_n(B(X);R)$ is a step of its own
+(`homologyIsoBorel`, step 8). Both are natural in continuous equivariant
+maps of `X` (stated as squares, with `MFSet.Family.chainsMap` of
+`CircleMFSet.equivariantFamilyMap`), and neither depends on the choices
+made in the proof. Everything lives in `Type`: `Y` must be a
+`CircleMFSet.{0}` (the standard simplicial circle MF-set is indexed by maps
+into the orbit space of `Y.space`), and `MFSet.simplicialChainsIso`, used in
+step 2, takes the MF-set, the space and the ring in one universe. The
+relative version for an invariant subspace of `X` is not part of this
+route. The chains of a triple of #17585 may need it; it would follow from
+the absolute one by the five lemma, as
+`MFSet.IsSaturated.relHomologyIsoSingular` follows from
+`MFSet.IsSaturated.homologyIsoSingular`, once circle MF-sets have relative
+chains, and that issue should ask for it if it needs it.
+
+**Why the route of Lemma 8.7.7 does not carry over as it is.** Write
+$E$ = `Y.space` and $q:(X\times E)/S^1\to E/S^1$ for the map of orbit
+spaces. A generator `(i, σ)` of `Y.chains X R` is determined by
+$x=\sigma(\cdot,0)$, and its orbit map $n\mapsto[x(n),Y.\mathrm{map}\,i\,n]$
+into $(X\times E)/S^1$ does not see the face shifts, which cancel in the
+orbit. So `Y.chains X R` maps to the singular chains of $(X\times E)/S^1$
+by triangulating the base cells, as `MFSet.Triangulation.chainsToSimplicial`
+does (step 5), and the singular chains map back by the pushforward along a
+morphism from `CircleMFSet.simplicial hE` (step 2). One composite is
+homotopic to the identity by an acyclic-carrier argument on the standard
+simplex, which needs no special triangulation of the image (step 5). The
+other needs a cylinder, as in step 4 of the route of Lemma 8.7.7, from `Y`
+to the simplices of its triangulated cells. Here the two notes of the
+reviews of #17359 and #24991 bite: the restriction of `Y.map i` to a
+simplex of the triangulation and the lift `CircleMFSet.simplicialLift` of
+its image in $E/S^1$ differ by a map to the circle that is only continuous,
+while face shifts of circle MF-sets must be PL. So the cylinder ends at a
+circle MF-set whose indices are lifted simplices up to PL shifts (step 3),
+and one more homotopy, by prisms, passes from there to the chosen lifts
+(step 7). Neither the prisms nor the cylinder ask for a lift on a cell
+other than a simplex: the prisms are triangulated, and each simplex gets
+its lift from `CircleMFSet.exists_lift_simplex_smul_of_faces`.
+
+The steps, in building order:
+
+1. **Orbit spaces of products, and the Borel comparison**,
+   `Topology/FiberBundle/Principal/OrbitProd.lean` and
+   `Topology/ImplicitAtlas/Circle/Chains/Borel/Universal.lean`. For `Z`
+   with `HasPrincipalOrbitBundle Circle Z` and any space `F` with a
+   continuous action, the map $(Z\times F)/S^1\to Z/S^1$ induced by
+   `Prod.fst` has a `TauCeti.MapFiber.Atlas` with model fibre `F`: over the
+   base set of an equivariant chart $u$ of the orbit projection of `Z`
+   (`OrbitFiber.trivialization_apply_smul`), $[z,v]\mapsto([z],u(z)^{-1}v)$,
+   as `orbitTrivializationComap` builds its charts. Hence it is a Serre
+   fibration (`TauCeti.MapFiber.Atlas.mem_serreFibrations`), and when `F`
+   is contractible a weak homotopy equivalence, by
+   `TauCeti.TopCat.isWeakHomotopyEquivalence_of_commSq` over the identity
+   of $Z/S^1$, every fibre being homeomorphic to `F`; so it induces
+   isomorphisms on singular homology
+   (`TopPair.isIso_singularHomologyMap_of_isWeakHomotopyEquivalence`). For
+   a contractible $E$ with a principal orbit bundle, apply this to
+   $W=(X\times E)\times ES^1$ over $X\times E$ (principal by
+   `HasPrincipalOrbitBundle.prod`) and to $W$, reordered, over
+   $E(X)=X\times ES^1$ (principal by `circleBorel.hasPrincipalOrbitBundle`)
+   with fibre $E$. The zigzag gives
+   `circleBorel.orbitHomologyIso : H_n((X × E)/S¹; R) ≅ H_n(B(X); R)`,
+   natural in `X`. No blockers.
+2. **The chains of the simplicial circle MF-set are singular chains of the
+   orbit space**, `CircleMFSet/Chains/Orbit.lean` (the morphism of
+   families) and `CircleMFSet/Chains/Simplicial.lean`. For every circle
+   MF-set `Y`, `CircleMFSet.orbitFamilyHom` is the morphism of families over
+   `Y.base` from `Y.equivariantFamily X` to
+   `Y.base.cellMapFamily ((X × Y.space)/S¹)` sending `σ` to
+   $n\mapsto[\sigma(n,0)]$; it commutes with the restrictions to faces
+   since the face identifications of `Y.toMFSet` only shift the circle
+   coordinate. For `simplicial hE`, whose base is
+   `MFSet.singular (E/S¹)`, it is combined with
+   `MFSet.singularToSimplicial` into a morphism of families over that
+   morphism (`MFSet.Family.HomOver`), whose pushforward
+   (`MFSet.Family.chainsPushforward`) followed by
+   `MFSet.simplicialChainsIso` is
+   `CircleMFSet.simplicialChainsIso hE X R :
+   (simplicial hE).chains X R ≅ (singularChains R).obj ((X × E)/S¹)`.
+   It is bijective on generators: a singular simplex $\varphi$ of
+   $(X\times E)/S^1$ lies over $f=q\circ\varphi$, lifts through the
+   principal bundle $X\times E\to(X\times E)/S^1$
+   (`TauCeti.MapFiber.Atlas.exists_lift_stdSimplex`) to $(a,b)$, and
+   $b=\theta\cdot$ `simplicialLift hE n f` for a unique continuous $\theta$
+   (`OrbitFiber.existsUnique_continuousMap_smul_eq`), so $\varphi$ is the
+   orbit map of the generator over $f$ with $x=\theta^{-1}a$, and of no
+   other. The isomorphisms of cells of `MFSet.singularToSimplicial` are
+   identities, so the orientations and face coefficients are those of
+   `MFSet.simplicial`, which `MFSet.simplicialChainsIso` already matches
+   with the singular signs. Natural in `X`. No blockers.
+3. **The circle MF-set of lifted simplices up to PL shifts**,
+   `CircleMFSet/SimplicialPL.lean`. For `hE : HasPrincipalOrbitBundle
+   Circle E`, `CircleMFSet.simplicialPL hE`: its indices are pairs of `n`
+   and a class of continuous maps `simplex n → E` for the relation
+   $g\sim p\cdot g$ with $p$ PL to the circle; its base MF-set has the cells
+   and face identifications of `MFSet.simplicial`, the face of a class being
+   the class of the restriction, built as `MFSet.singular` is; its map at a
+   class is a chosen representative, and its face shifts are the PL maps
+   between a representative restricted to a face and the representative of
+   the face, unique by freeness. The cells are standard simplices, hence
+   collared. `CircleMFSet.simplicialToSimplicialPL hE :
+   simplicial hE ⟶ simplicialPL hE` sends `f` to the class of
+   `simplicialLift hE n f`, with shift the PL map to its representative; it
+   is injective on indices, since the class determines its image in
+   $E/S^1$. The orbit map of step 2 is defined on its chains too, as a
+   chain map `CircleMFSet.simplicialPLToSingular hE X R` to the singular
+   chains of $(X\times E)/S^1$, but it is not injective on generators.
+   Blocked by step 2.
+4. **Extension into a saturated circle MF-set**,
+   `CircleMFSet/Extension.lean`.
+   `CircleMFSet.IsSaturated.exists_comp_eq_of_injective`: for `Y`
+   saturated, `Z` with collared bases, `ψ : A ⟶ Z` injective on indices,
+   `g : A ⟶ Y`, and a continuous equivariant `φ : C(Z.space, Y.space)`
+   with `Hom.spaceMap ψ` followed by `φ` equal to `Hom.spaceMap g`, there
+   is `h : Z ⟶ Y` with `ψ ≫ h = g` and map of spaces `φ`. It adapts
+   `MFSet.IsSaturated.exists_restrict_union_extension` and
+   `MFSet.IsSaturated.exists_comp_eq_of_injective`, with the circle cells
+   of `Z` composed with `φ` so that the morphism from their boundary has
+   the identity as map of spaces, as `CircleMFSet.IsSaturated.exists_extension`
+   asks. With `A` without indices it gives morphisms
+   `simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y`, and every morphism
+   `simplicial Y.hasPrincipalOrbitBundle ⟶ Y` extends along
+   `simplicialToSimplicialPL`. No blockers.
+5. **From equivariant chains to singular chains of the orbit space**,
+   `CircleMFSet/Chains/ToSingular.lean`. For an ordered triangulation `τ`
+   of `Y.base` (one exists when the cells are collared:
+   `MFSet.HasCollaredCells.exists_triangulation` from the MF-set without
+   indices, then `MFSet.Triangulation.subdivision`),
+   `CircleMFSet.chainsToSingular τ hτ : Y.chains X R ⟶
+   (singularChains R).obj ((X × Y.space)/S¹)` is `MFSet.Family.chainsMap`
+   of `orbitFamilyHom`, then `MFSet.Triangulation.chainsToSimplicial τ hτ`
+   for the space $(X\times E)/S^1$, then `MFSet.simplicialChainsIso`;
+   natural in `X`. For `F : simplicial hE ⟶ Y` with $E$ = `Y.space`, the
+   composite of `chainsPushforward F` and `chainsToSingular τ hτ`, read
+   through step 2, sends a singular simplex $\varphi$ to
+   $\varphi_*(c_f)$, where $c_f$ is a singular chain of the standard
+   simplex that depends only on $f=q\circ\varphi$ (the fundamental chain
+   of the triangulated cell of `F.base.map f`, read back through
+   `F.base.iso f`): the orbit map of the image of a generator is the orbit
+   map of the generator read through that isomorphism. These $c_f$ satisfy
+   the face relations of a chain map and are the point in degree `0`, so
+   a chain $h_f$ with
+   $\partial h_f=c_f-\iota_n-\sum_i(-1)^i(d^i)_*h_{f\circ d^i}$ exists by
+   induction on `n`, the right side being a cycle of the singular chains of
+   the contractible simplex; $\varphi\mapsto\varphi_*(h_{q\circ\varphi})$
+   is a homotopy from that composite to the identity. Blocked by step 2.
+6. **The cylinder onto lifted simplices**,
+   `CircleMFSet/TriangulationCylinder.lean` and
+   `CircleMFSet/Chains/Triangulation.lean`. For `τ` ordered, the circle
+   MF-set `CircleMFSet.triangulationCylinder τ hτ`, with space `Y.space`:
+   `Y` at the end `0`, a cylinder `(τ.cell i).cylinder` over each index
+   with map $(n,t)\mapsto$ `Y.map i n` and the face shifts of `Y`, and
+   `simplicialPL Y.hasPrincipalOrbitBundle` at the end `1`, the face of
+   the cylinder of `i` at `atOne σ` being the class of `Y.map i` on the
+   simplex `σ`, with the PL shift to its representative. Its base is
+   `MFSet.triangulationCylinder` with the base of `simplicialPL` in place
+   of `MFSet.simplicial` at the end `1`: generalize that definition to an
+   end-`1` MF-set of simplices with an assignment of the simplices of `τ`
+   compatible with faces, the existing one being the case of
+   `MFSet.simplicial` with the assignment by dimension. Unlike
+   `MFSet.simplicial`, that end needs classes up to PL shifts: with the
+   lifted simplices themselves, the faces of faces through `interval s`
+   and through `atOne σ` would be two indices, differing by the face shift
+   of `Y`. Step 4 gives `h : triangulationCylinder τ hτ ⟶ Y` with
+   `ι₀ ≫ h = 𝟙 Y`, and `G : simplicialPL _ ⟶ Y` its restriction to the
+   end `1`. The circle forms of `MFSet.Triangulation.chainsToSimplicial`
+   and `MFSet.Triangulation.chainsCylinderHomotopy`, for
+   `Y.equivariantFamily`, give a chain map `T` to the chains of
+   `simplicialPL` with `T ≫ chainsPushforward G` homotopic to the
+   identity, and `T ≫ simplicialPLToSingular = chainsToSingular τ hτ`. Write
+   the circle forms by generalizing the MF-set ones to families where
+   that is shorter than adapting them, and credit what they adapt.
+   Blocked by steps 3, 4 and 5.
+7. **The prism homotopy**, `CircleMFSet/Prism.lean` and
+   `CircleMFSet/Chains/Prism.lean`. Let $\rho$ be
+   `simplicialPLToSingular` followed by the inverse of
+   `CircleMFSet.simplicialChainsIso`. For `G : simplicialPL hE ⟶ Y`,
+   `chainsPushforward G` is homotopic to $\rho$ followed by
+   `chainsPushforward (simplicialToSimplicialPL hE ≫ G)`. Take
+   `Q := simplicialPL` of $E\times[0,1]$ (with `Circle` acting on $E$;
+   principal by `HasPrincipalOrbitBundle.prod`) and its two ends
+   `ι₀, ι₁ : simplicialPL hE ⟶ Q`. The prism operator `P` of degree `1`
+   sends the generator of a class `[g]` of dimension `k` to the
+   alternating sum of the generators of the classes of lifts of the
+   staircase `(k+1)`-simplices of $\Delta^k\times\Delta^1$ over
+   $(p,t)\mapsto([g(p)],t)$. These lifts are chosen by induction on `k`,
+   and inside a prism by dimension, with
+   `CircleMFSet.exists_lift_simplex_smul_of_faces`: the representative of
+   `[g]` at $t=0$, `simplicialLift` of $q\circ g$ at $t=1$, the lifts of
+   the prisms of the faces of `g` on the sides, and on interior faces the
+   lifts already chosen. Then $\partial P+P\partial$ is the difference of
+   the two ends, with the signs of the singular prism operator. Step 4
+   extends `G` on the end `0` and `simplicialToSimplicialPL hE ≫ G` on
+   the image of `simplicial hE` at the end `1` (disjoint, so injective) to
+   `K : Q ⟶ Y` with map of spaces the projection $E\times[0,1]\to E$, and
+   `P ≫ chainsPushforward K` is the homotopy. Blocked by steps 2, 3 and
+   4.
+8. **The quasi-isomorphism and the isomorphism**,
+   `CircleMFSet/Chains/QuasiIso.lean` and `CircleMFSet/Homology.lean`.
+   With `F := simplicialToSimplicialPL _ ≫ G`, the maps
+   `chainsToSingular τ hτ` and $\Psi$ (the inverse of
+   `CircleMFSet.simplicialChainsIso` followed by `chainsPushforward F`)
+   are inverse homotopy equivalences: one composite by step 5, the other
+   by steps 6 and 7. Every `F : simplicial _ ⟶ Y` is of this form by
+   step 4, so `chainsPushforward F` is a quasi-isomorphism
+   (`CircleMFSet.IsSaturated.quasiIso_chainsPushforward`), and since each
+   `chainsToSingular τ hτ` is a homotopy inverse of each $\Psi$, the map
+   on homology depends neither on `τ` nor on `F`. This step defines
+   `CircleMFSet.IsSaturated.homologyIsoBorel`, the homology of
+   `chainsToSingular` followed by `circleBorel.orbitHomologyIso` of step
+   1, and `CircleMFSet.IsSaturated.homologyIso`, its composite with the
+   inverse of `circleChains.homologyIso`, with their naturality in `X`.
+   Their docstrings call them the library's form of Pardon's Lemma 8.7.10
+   and point to the `ERRATA.md` entries on the cells of MF-sets and on
+   circle cells, since they cover none of Pardon's $S^1$-MF-sets
+   literally. Blocked by steps 1, 5, 6 and 7.
+9. **The transfer**, `CircleMFSet/Chains/HomologyTransfer.lean`. On
+   homology, `homologyIso` followed by `circleChains.transfer` is
+   `CircleMFSet.transfer X R w` followed by the map to $H_{n+1}(X;R)$
+   given by an ordered triangulation `τ'` of `Y.toMFSet`
+   (`MFSet.Triangulation.chainsToSimplicial` and
+   `MFSet.simplicialChainsIso`), for `w` the generator of
+   `PLCell.circle.orientation ⊤` in which the model circle runs in the
+   direction of the complex orientation of the fibres of the Borel line
+   bundle, the one whose Thom class `circleBorel.thomCocycle` represents.
+   `Y.toMFSet` has collared cells
+   (`CircleMFSet.IsSaturated.hasCollaredCells_toMFSet`), so `τ'` exists,
+   but it is not saturated: glue a solid torus to the total cell over a
+   circle base along its boundary torus, so that the disc fills the fibre
+   circle; it is collared, but no total cell over a base bounded by that
+   circle extends the identification, since the fibre circle of a total
+   cell never bounds in it. So `MFSet.IsSaturated.homologyIsoSingular`
+   does not apply to it, and the triangulation map replaces it (its
+   independence of `τ'` on homology, if a later step needs it, belongs to
+   this step). The proof is a chain map from
+   `Y.chains X R` into `(circleChains R).obj` of $(X,\emptyset)$ whose
+   component in the chains of $E(X)$ is the fundamental chain of the
+   triangulated total cell pushed forward along
+   $(n,u)\mapsto(u\cdot x(n),u\cdot e_i(n))$, for maps
+   $e_i:$ `Y.base.cell i` $\to ES^1$ compatible with the face shifts,
+   chosen by induction on dimension ($ES^1$ is contractible and the
+   collars of the cells give the extension from the boundary); its
+   transfer is then the other side of the square on the nose. Its second
+   component is a chain of disc bundles over the triangulated base cells,
+   and the Thom cocycle takes the value `1` on the fibre disc oriented by
+   `w`; that, through `circleChains.thomComparison`, identifies the class
+   with `homologyIsoBorel`, by the space $W$ of step 1. This step may need
+   a design issue of its own before it is built, for the cells of the
+   disc bundles. Blocked by step 8.
+
 ### `AlgebraicTopology/FlowCategory/ChainModel.lean`
 
 - `FlowChainModel 𝒳`: flow modules of MF-sets $\mathcal Y$ and of
