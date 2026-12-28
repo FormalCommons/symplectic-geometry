@@ -41,10 +41,11 @@ For a homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the transport indu
 isomorphism `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`, with its germ
 lemma `germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom`. At a point of the interior of
 `M`, read in local homology through `orientationSheafStalkIsoOfMemInterior` on both sides, it is
-the change of degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`
-(`orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_stalkIsoOfMemInterior_hom`).
-From this, for homeomorphisms `a : M ≃ₜ M` and `b : N ≃ₜ N` with `φ ∘ a = b ∘ φ`, the stalk
-isomorphisms commute with those of `a` and `b` at points of the interior of `M`, the theorem
+the change of degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`, as
+the theorem
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`
+states. From this, for homeomorphisms `a : M ≃ₜ M` and `b : N ≃ₜ N` with `φ ∘ a = b ∘ φ`, the
+stalk isomorphisms commute with those of `a` and `b` at points of the interior of `M`, the theorem
 `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`.
 
 When `M` carries charts on models `I₁` and `I₂` on `E₁` and `E₂` with the same manifold interior,
@@ -238,7 +239,8 @@ private theorem orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_eq
 `orientationSheafStalkIsoOfMemInterior`, is the change of degree from `dim E₁` to `dim E₂`
 followed by the map of local homology that `φ` induces. -/
 @[reassoc]
-theorem orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_stalkIsoOfMemInterior_hom
+theorem
+orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) (p : I₁.interior M) (q : N) (hq : φ p = q)
     (hqI : q ∈ I₂.interior N) :
     (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ p).hom ≫
@@ -286,12 +288,14 @@ orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIs
   have e1 :=
     orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
       k I₂ I₂ b ⟨φ x, hφx⟩ (b (φ x)) rfl hq
-  have e2 := orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_stalkIsoOfMemInterior_hom
+  have e2 :=
+  orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
       k I₁ I₂ hE φ ⟨x, hx⟩ (φ x) rfl hφx
   have e3 :=
     orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
       k I₁ I₁ a ⟨x, hx⟩ (a x) rfl hax
-  have e4 := orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_stalkIsoOfMemInterior_hom
+  have e4 :=
+  orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
       k I₁ I₂ hE φ ⟨a x, hax⟩ (b (φ x)) (h x) hq
   rw [eqToHom_refl, Category.id_comp] at e1 e2 e3
   -- the change of degree commutes with the map of local homology of `a`
