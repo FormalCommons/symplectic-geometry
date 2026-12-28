@@ -686,13 +686,9 @@ theorem intDifferential_comp_intChainsCylinder_zero :
           τ.intChainsToSimplicial 0 -
         intChainsPushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) 0 := by
   refine Family.intChains_hom_ext fun g => LinearMap.ext fun z => ?_
-  have hn : (Y.cell g.idx).dim ⊤ = 0 := g.dim_top
-  -- A cell of dimension `0` has no stratum of codimension one.
-  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
-    ⟨fun s => by have := s.property; omega⟩
   simp only [LinearMap.comp_apply, LinearMap.sub_apply]
   rw [intChainsCylinder_intChainsLof, intDifferential_intChainsLof_cylinderGenerator, pow_zero,
-    one_smul, finsum_of_isEmpty, add_zero]
+    one_smul, g.finsum_codimOne_eq_zero, add_zero]
 
 /-- The boundary of the cylinder map in degree `0`, on a chain `x`:
 `∂ (P x) = ι₁ (T x) - ι₀ x`. -/
