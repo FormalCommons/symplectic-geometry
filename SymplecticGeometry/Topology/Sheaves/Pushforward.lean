@@ -651,14 +651,11 @@ theorem pushforwardCompPushforwardIso_hom_app {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} 
     {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (F : X.Sheaf C) :
     (pushforwardCompPushforwardIso C h).hom.app F =
       eqToHom ((pushforward_obj_of_eq_comp rfl F).symm.trans (pushforward_obj_of_eq_comp h F)) := by
-  ext U : 3
-  have := pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom h F U.unop
-  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
-    eqToHom_map] at this
-  -- `erw`: the identities are those of section objects of pushforwards, written unfolded
-  erw [Category.comp_id, Category.id_comp, Category.id_comp, Category.comp_id] at this
-  rw [eqToHom_hom_app]
-  exact this
+  rw [pushforwardCompPushforwardIso_def, Iso.trans_hom, NatTrans.comp_app,
+    pushforwardCompIsoOfEq_hom_app]
+  ext1
+  rw [ObjectProperty.FullSubcategory.comp_hom, pushforwardComp_hom_app_hom_eq_id]
+  exact Category.comp_id _
 
 /-- The pushforward of a sheaf along a map out of an empty space is a zero object: the preimage of
 every open set is empty, where the sections of a sheaf form a terminal object. -/

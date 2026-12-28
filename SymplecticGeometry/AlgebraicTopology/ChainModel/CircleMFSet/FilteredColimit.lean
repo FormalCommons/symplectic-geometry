@@ -374,8 +374,8 @@ def filteredColimit : CircleMFSet.{v} where
   map x := (c.app _).comp ((F.obj _).map (MFSet.colimitRep (F ⋙ baseFunctor) x).2)
   faceShift x s y := (F.obj _).faceShift (MFSet.colimitRep (F ⋙ baseFunctor) x).2 s y +
     CircleCell.Hom.shift (toColimitHom c _ rfl) ((F.obj _).base.faceIso _ s y)
-  isPLMap_faceShift x s := isPLMap_addCircle_add.comp (((F.obj _).isPLMap_faceShift _ s).prodMk
-    ((CircleCell.Hom.isPLMap_shift (toColimitHom c _ rfl)).comp (PLCell.Iso.isPLMap _)))
+  isPLMap_faceShift x s := ((F.obj _).isPLMap_faceShift _ s).addCircle_add
+    ((CircleCell.Hom.isPLMap_shift (toColimitHom c _ rfl)).comp (PLCell.Iso.isPLMap _))
   smul_map_faceIso x s y := by
     rw [AddCircle.toCircle_add, mul_smul]
     have h := CircleCell.Hom.smul_map_baseIso (toColimitHom c _ rfl)
@@ -499,8 +499,8 @@ theorem exists_comp_filteredColimitι_eq
   subst hb
   refine ⟨j, ⟨q j, fun g x => hc j ?_, b,
     fun i y => φh i y - Hom.shift (filteredColimitι F c hE j) (b.map i) (b.iso i y),
-    fun i => isPLMap_addCircle_sub.comp ((hφh i).prodMk
-      ((Hom.isPLMap_shift (filteredColimitι F c hE j) _).comp (PLCell.Iso.isPLMap (b.iso i)))),
+    fun i => (hφh i).addCircle_sub
+      ((Hom.isPLMap_shift (filteredColimitι F c hE j) _).comp (PLCell.Iso.isPLMap (b.iso i))),
     fun i y => hc j ?_⟩,
     rfl, hom_ext (ContinuousMap.ext (hq j)) rfl⟩
   · rw [c.app_smul, hq, hq]
