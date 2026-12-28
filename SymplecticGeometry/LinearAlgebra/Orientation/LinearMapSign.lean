@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Basic.Sign.Basic
 public import Mathlib.LinearAlgebra.Determinant
+public import SymplecticGeometry.LinearAlgebra.LinearMap.Exact
 public import TauCeti.LinearAlgebra.Orientation.LinearMapSign
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import TauCeti.LinearAlgebra.Determinant.Prod
@@ -53,6 +54,8 @@ zero-dimensional space of trajectories, cut out as a kernel, becomes the sign of
 * `Orientation.shortExactLeft_eq_positiveOrientation_iff`,
   `Orientation.shortExactLeft_eq_neg_positiveOrientation_iff`: a zero kernel is oriented by the
   sign of the quotient map.
+* `Orientation.shortExact_positiveOrientation_of_finrank_eq_zero`: with a zero kernel, the
+  orientation of `V` induced by an orientation `p` of `W` is `p` carried back along `g⁻¹`.
 -/
 
 public section
@@ -192,21 +195,17 @@ variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   (hf : Injective f) (hfg : Exact f g) (hg : Surjective g) (ha : finrank K U = 0)
   (hc : finrank K W = c)
 
-omit [LinearOrder K] [IsStrictOrderedRing K] [FiniteDimensional K W] in
-include hfg hg ha in
-/-- With a zero kernel, the map `g` of a short exact sequence `0 → U → V → W → 0` is bijective. -/
-private theorem bijective_of_finrank_eq_zero : Bijective g := by
-  have : Subsingleton U := Module.finrank_zero_iff.1 ha
-  exact ⟨(LinearMap.injective_iff_eq_zero_of_exact hfg).2 (Subsingleton.elim _ _), hg⟩
-
 /-- With a zero kernel, the orientation of `V` induced by the positive orientation of `U` and an
 orientation `p` of `W` is the one that `g` carries to `p`. -/
-private theorem shortExact_positiveOrientation_of_finrank_eq_zero (p : Orientation K W (Fin c)) :
+theorem shortExact_positiveOrientation_of_finrank_eq_zero (p : Orientation K W (Fin c)) :
     shortExact hf hfg hg positiveOrientation p ha hc =
       (reindex K V (finCongr (zero_add c))).symm
         ((Orientation.map (Fin c)
-          (LinearEquiv.ofBijective g (bijective_of_finrank_eq_zero hfg hg ha))).symm p) := by
-  set φ := LinearEquiv.ofBijective g (bijective_of_finrank_eq_zero hfg hg ha)
+          (LinearEquiv.ofBijective g
+            ⟨haveI := finrank_zero_iff.1 ha; LinearMap.injective_of_exact_of_subsingleton hfg,
+              hg⟩)).symm p) := by
+  have : Subsingleton U := finrank_zero_iff.1 ha
+  set φ := LinearEquiv.ofBijective g ⟨LinearMap.injective_of_exact_of_subsingleton hfg, hg⟩
   set e := finBasisOfFinrankEq K W hc
   have he : shortExact hf hfg hg positiveOrientation e.orientation ha hc =
       (reindex K V (finCongr (zero_add c))).symm
@@ -216,7 +215,7 @@ private theorem shortExact_positiveOrientation_of_finrank_eq_zero (p : Orientati
     rw [← Basis.orientation_isEmpty b,
       shortExact_basis_orientation hf hfg hg ha hc b e B (fun i ↦ i.elim0) fun j ↦ ?_]
     · rw [Basis.orientation_reindex, Basis.orientation_map, reindex_symm, map_symm]
-    · simp [B, φ]
+    · simpa [B] using LinearEquiv.apply_ofBijective_symm_apply g (e j)
   rcases e.orientation_eq_or_eq_neg p with rfl | rfl
   · exact he
   · rw [shortExact_neg_right, he, map_symm, Orientation.map_neg, reindex_symm,
@@ -230,9 +229,10 @@ theorem shortExactLeft_eq_positiveOrientation_iff (ov : Orientation K V (Fin (0 
     (p : Orientation K W (Fin c)) :
     shortExactLeft hf hfg hg ha hc ov p = positiveOrientation ↔
       linearMapSign (reindex K V (finCongr (zero_add c)) ov) p g = 1 := by
+  have : Subsingleton U := finrank_zero_iff.1 ha
   rw [shortExactLeft_eq_iff, shortExact_positiveOrientation_of_finrank_eq_zero,
-    linearMapSign_of_bijective (bijective_of_finrank_eq_zero hfg hg ha), Equiv.symm_apply_eq,
-    Equiv.symm_apply_eq, eq_comm]
+    linearMapSign_of_bijective ⟨LinearMap.injective_of_exact_of_subsingleton hfg, hg⟩,
+    Equiv.symm_apply_eq, Equiv.symm_apply_eq, eq_comm]
   split_ifs with h <;> simp [h]
 
 /-- **A zero kernel is negatively oriented exactly when the quotient map has sign `-1`.** In a
