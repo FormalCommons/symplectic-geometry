@@ -371,9 +371,13 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_left (I : Finset 
       (orientationSheafStalkIsoOfIsHomeomorph k _ _
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g).toContinuousMap
         (Homeomorph.isHomeomorph _) (𝒜.regLocusBoundaryHomeomorph I hf x)).hom).trans ?_))
-  · exact (whisker_eq _
-      (orientationSheafEquivariantStructure_iso_hom_app_germ k _ _ g _ _ hx)).trans
-        (TopCat.Presheaf.germ_res'_assoc _ _ _ _ _)
+  · -- the germ lemma, with the stalk isomorphism of the action in the `IsHomeomorph` form of this
+    -- statement
+    have hG := orientationSheafEquivariantStructure_iso_hom_app_germ k
+      (modelWithCornersHalfSpaceOrSelf
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)) _ g _ _ hx
+    rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hG
+    exact (whisker_eq _ hG).trans (TopCat.Presheaf.germ_res'_assoc _ _ _ _ _)
   · exact (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
       (whisker_eq _ (Category.assoc _ _ _))))
 
@@ -452,7 +456,8 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
   simp only [Category.assoc]
   rw [regLocusOrientationSheafEquivariantStructure_def, orientationSheafEquivariantStructure_iso,
     Functor.mapIso_hom]
-  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map]
+  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
   -- `erw`: the opens of the lemmas are those of `𝒜.regLocus I` and those of the goal are those of
   -- `TopCat.of (𝒜.regLocus I)`, which agree only after unfolding `TopCat.of`
   erw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_comp_eqToHom_hom_app_assoc k
