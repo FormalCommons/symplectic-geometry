@@ -31,6 +31,7 @@ theorem toCircle_smul_left_injective (hT : T ≠ 0) (x : E) :
 
 /-- For a free action of `Circle` on `E` and a nonzero period `T`, two elements of `AddCircle T`
 move a point `x : E` to the same place exactly when they are equal. -/
+@[simp]
 theorem toCircle_smul_left_inj (hT : T ≠ 0) {a b : AddCircle T} {x : E} :
     a.toCircle • x = b.toCircle • x ↔ a = b :=
   (toCircle_smul_left_injective hT x).eq_iff
