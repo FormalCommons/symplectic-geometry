@@ -172,6 +172,28 @@ theorem chartOrientationSheafBoundaryMapPushforward_def (I : Finset A) :
           (𝒜.ofHom_footprintBoundaryInclusion_comp_subtypeVal I)).hom.app _ :=
   (rfl)
 
+/-- The germ of a section of `𝓛_I`, read as a section of the twisted sheaf on `Z_I`, does not
+change under the restriction along an equality of opens of `V_I`. -/
+private theorem germ_invariantPushforwardObjEquiv_map_eqToHom (I : Finset A)
+    {V V' : Opens (TopCat.of (𝒜.footprint I))} (e : V = V')
+    (t : (𝒜.chartOrientationSheaf k I).obj.obj (op V')) (z : 𝒜.regZeroSet I)
+    (hz : z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) :
+    Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k I))) _ z hz
+      ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) V
+        ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _
+          ((𝒜.chartOrientationSheaf k I).obj.map (eqToHom e).op t))).val =
+      Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I))) _ z (e ▸ hz)
+        ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+          (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) V'
+          ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ t)).val := by
+  subst e
+  simp
+
 /-- For an open `D` of an open `U` of `X`, the preimage in `∂V_I` of the image of the preimage of
 `D` in `∂X` is the preimage under `i_I` of the preimage of the image of `D` in `V_I`. -/
 private theorem map_functor_obj_map_eq_map_map_functor_obj (I : Finset A)
@@ -327,6 +349,12 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
     k h _ (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUI)
     (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUJ) _ _ z' hy]
   erw [Iso.hom_inv_id_apply]
+  -- the side through `I`: the boundary map at `I` on germs at `ψ' z'`
+  rw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k I U D s,
+    germ_invariantPushforwardObjEquiv_map_eqToHom,
+    𝒜.germ_chartOrientationSheafBoundaryMap k I _ _ _ _
+      (ofHom (𝒜.regZeroSetSliceFootprint h) (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
+      (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
   trace_state
   sorry
 
