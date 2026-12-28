@@ -84,8 +84,6 @@ images onto the image of `v`.
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_fst_ne`: distinct marks project to
   distinct points of the component of the first.
-* `SymplecticGeometry.StableCurve.TreeCurve.injOn_compl_pointToward_median_init`: for four marks,
-  the projections of the first three onto the component they see are pairwise distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.median_withMarking_congr`: two markings of the same
   gluing data whose projections coincide alike see the same component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
@@ -595,6 +593,16 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     rw [flagPoint_eq_mk_of_serreGraph_src_eq hv, ← h, ← hi]
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
 
+/-- **Marks beyond a branch share their projection.** Let the branch `e` out of `v` lie on the path
+in the tree from `v` to the component of the mark of `i`. Then the mark of `j` projects onto `v`
+where the mark of `i` does exactly when `e` lies on the path from `v` to its component too. -/
+theorem pointToward_eq_pointToward_iff_crosses {v : C.V} {i j : L} {e : (serreGraph C.data).E}
+    (hv : (serreGraph C.data).src e = v)
+    (hi : (serreGraph C.data).Crosses v (C.marking.point i).1 e) :
+    C.pointToward v j = C.pointToward v i ↔
+      (serreGraph C.data).Crosses v (C.marking.point j).1 e := by
+  rw [(pointToward_eq_flagPoint_iff hv).2 hi, pointToward_eq_flagPoint_iff hv]
+
 /-- **The mark of `i` lies beyond a node, seen from its first end.** The projection of the mark of
 `i` onto the first end of the node `f` is the point of `f` there exactly when the branch
 `(f, false)`, from the first end to the second, lies on the path in the tree from the first end to
@@ -954,14 +962,6 @@ theorem median_withMarking_congr {L' : Type*} {mk mk' : Marking C.data L'}
     (C.withMarking mk).median q = (C.withMarking mk').median q := by
   refine (C.withMarking mk').eq_median_iff.2 fun k l hkl ↦ ?_
   exact injective_pointToward_median (C := C.withMarking mk) q ((h _ _ _).2 hkl)
-
-/-- **Three of four projections onto the median are distinct.** For four distinct labels `q`, the
-projections of their marks onto the component seen by the first three, `Fin.Embedding.init q`,
-are injective away from the last position. -/
-theorem injOn_compl_pointToward_median_init (q : Fin 4 ↪ L) :
-    Set.InjOn (fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)) {3}ᶜ :=
-  Fin.injOn_compl_singleton_three_iff.2
-    (by simpa using Fin.injective_three_iff.1 (injective_pointToward_median (Fin.Embedding.init q)))
 
 end Median
 
