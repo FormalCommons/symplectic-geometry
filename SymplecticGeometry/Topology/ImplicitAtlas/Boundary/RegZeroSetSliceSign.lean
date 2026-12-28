@@ -49,9 +49,9 @@ The side through `δ_I` on `W` is the pullback along the inclusion `r : W → C`
 `δ_I` on the slice `C = regLocusSlice h`, `regLocusFootprintBoundarySliceOrientationSheafMap` of
 `Boundary/SliceSign.lean`, read through the outer factors of the slice comparisons and the base
 change morphism of the square of `ι_W`, `r`, `r'` and `ι`
-(`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq`). The proof moves `δ_I` past the
-identifications of iterated pullbacks by naturality, and compares the two ways of pasting base
-change morphisms through the cube of footprint maps and inclusions
+(`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map`). The proof moves `δ_I`
+past the identifications of iterated pullbacks by naturality, and compares the two ways of
+pasting base change morphisms through the cube of footprint maps and inclusions
 (`TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq`).
 
 It also gives the squares of continuous maps among `W`, `W'` and the slices in `TopCat`, among
@@ -275,7 +275,8 @@ the inclusions, and `ψ_C'` the footprint map of `C'`. Then
   (`ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`);
 * `ι_W_*` of the last two factors of `regZeroSetSliceNormalOrientationIso_def` for `𝒜'`, which
   identify `r'^* ψ_C'^* o_(X'_I^reg)` with `ψ'^* 𝓕'_I`. -/
-theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ J) :
+theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset A}
+    (h : I ⊆ J) :
     𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I

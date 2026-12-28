@@ -886,8 +886,9 @@ variable {X X' Y₁ Y₁' Y₂ Y₂' Z Z' : TopCat.{v}} {i' : X' ⟶ X} {k : Z' 
 `f₂' ≫ i₂ = i' ≫ f₂`, `g₂' ≫ k = i₂ ≫ g₂` through `i₂ : Y₂' ⟶ Y₂`, whose composites agree:
 `f₂ ≫ g₂ = f₁ ≫ g₁` and `f₂' ≫ g₂' = f₁' ≫ g₁'`. At a sheaf `G` on `Z'`, the two morphisms
 `f₁^* g₁^* k_* G ⟶ i'_* f₂'^* g₂'^* G` that paste the base change morphisms of each pair agree,
-the iterated pullbacks being identified by `TopCat.Sheaf.pullbackCompIsoOfEq`. Both are the base
-change morphism of the outer square, by `pullbackPushforwardBaseChange_comp_app`. -/
+the iterated pullbacks being identified by `TopCat.Sheaf.pullbackCompIsoOfEq`. Up to these
+identifications, both are the base change morphism of the outer square, by
+`pullbackPushforwardBaseChange_comp_app`. -/
 theorem pullbackPushforwardBaseChange_comp_app_of_comp_eq (h₁ : f₁' ≫ i₁ = i' ≫ f₁)
     (h₂ : g₁' ≫ k = i₁ ≫ g₁) (h₃ : f₂' ≫ i₂ = i' ≫ f₂) (h₄ : g₂' ≫ k = i₂ ≫ g₂)
     (hfg : f₂ ≫ g₂ = f₁ ≫ g₁) (hfg' : f₂' ≫ g₂' = f₁' ≫ g₁') (G : Z'.Sheaf A) :
