@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.G
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Regluing with an extra point off the node locus
@@ -47,6 +48,20 @@ the node `f` stays on the thick domain (`TreeCurve.eq_zero_of_mem_reglueThickDom
 node of the new sphere moves the new mark off the node locus
 (`TreeCurve.eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus`).
 
+These local statements combine into one that is uniform in the point
+(`TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus`): for `((σ, τ), x)` near
+`((0, 0), x₀)`, the regluing with an extra point is off the node locus at every `w ≠ 0` of the
+thick domain of every component that is at no node that stays. Every `w₀ ≠ 0` on `v` is at the
+flag point of a branch on `v`, at a mark of `v`, or off the special points of `v`, so one of
+the local statements holds near `(((0, 0), x₀), w₀)`
+(`TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_ne_zero`). The unit sphere of
+`Fin 2 → ℂ` is compact and there are finitely many components, so a single neighbourhood of
+`((0, 0), x₀)` serves for every unit vector `w`
+(`IsCompact.eventually_forall_of_forall_eventually`). The regluing, the thick domain and the
+nodes that stay do not change when `w` is rescaled by a nonzero number
+(`TreeCurve.reglueMove_smul`, `TreeCurve.smul_mem_reglueThickDomain`,
+`TreeCurve.isAtStayingNode_smul_iff`), which reduces every `w ≠ 0` to a unit vector.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_continuousAt`:
@@ -59,6 +74,12 @@ node of the new sphere moves the new mark off the node locus
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_flagPoint`:
   near a point `w₀ ≠ 0` at the flag point of a branch on `v`, the regluing with an extra point is
   off the node locus on the thick domain, at the points at no node that stays.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_ne_zero`:
+  near any point `w₀ ≠ 0` of `v`, the regluing with an extra point is off the node locus on the
+  thick domain, at the points at no node that stays.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus`: near
+  `((0, 0), x₀)`, the regluing with an extra point is off the node locus at every nonzero point of
+  the thick domain that is at no node that stays, on every component.
 
 ## References
 
@@ -210,6 +231,74 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
   cases s <;> simp only [Bool.cond_false, Bool.cond_true] at hside
   · exact Or.inr (by rw [hside]; exact hu)
   · exact Or.inl (by rw [hside]; exact hu)
+
+include hy hZ in
+/-- **The regluing with an extra point is off the node locus near any nonzero point, on the thick
+domain.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are
+coordinates of the actual special points of `C` (`hyC`), and let `w₀ ≠ 0`. Then, for
+`(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, with `w` in the
+thick domain of `(σ, τ)` on `v` and not at a node that stays, `C.reglueMove hC y Z σ τ x v w`
+lies off the node locus of the universal curve. -/
+theorem eventually_reglueMove_notMem_nodeLocus_of_ne_zero (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2)
+    (hw₀ : w₀ ≠ 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v →
+      ¬ C.IsAtStayingNode Z p.1.1.1 p.1.1.2 v p.2 →
+      C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
+  -- The point `w₀` is at the flag point of a branch on `v`, at a mark of `v`, or off the special
+  -- points of `v`.
+  by_cases hsp : ∃ q, (C.marking.specialPoint q).1 = v ∧ (Matrix.of ![y q, w₀]).det = 0
+  · obtain ⟨q, hqv, hd⟩ := hsp
+    rcases q with ⟨f, s⟩ | l
+    · rw [Marking.specialPoint_inl] at hqv
+      exact C.eventually_reglueMove_notMem_nodeLocus_of_flagPoint y hy hZ hC hdet hqv hw₀ hd
+    · rw [Marking.specialPoint_inr] at hqv
+      have hwl : ofHomogeneous w₀ = ofHomogeneous (y (.inr l)) := by
+        rw [ofHomogeneous_eq_ofHomogeneous_iff hw₀ (ne_zero_of_det_eq_zero_imp_eq hC y hy _),
+          Matrix.det_of_swap, hd, neg_zero]
+      filter_upwards [C.eventually_reglueMove_notMem_nodeLocus_of_mark y hy hZ hC hdet hyC hqv
+        hw₀ hwl] with p hp _ _ using hp
+  · simp only [not_exists, not_and] at hsp
+    have hz₀ : ofHomogeneous w₀ ∉ C.marking.specialPoints v := fun hz ↦ by
+      obtain ⟨q, hqv, hqz⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
+      exact hsp q hqv (det_eq_zero_of_ofHomogeneous_eq (by rw [hyC, hqz]))
+    filter_upwards [C.eventually_reglueMove_notMem_nodeLocus y hy hZ hC hdet hyC hz₀ hsp]
+      with p hp _ _ using hp
+
+include hy hZ in
+/-- **The regluing with an extra point is off the node locus on the thick domain, uniformly in the
+point.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are
+coordinates of the actual special points of `C` (`hyC`). Then for `((σ, τ), x)` near
+`((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, for every component `v` and every `w ≠ 0` in the
+thick domain of `(σ, τ)` on `v` that is not at a node that stays,
+`C.reglueMove hC y Z σ τ x v w` lies off the node locus of the universal curve. -/
+theorem eventually_forall_reglueMove_notMem_nodeLocus (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v →
+        ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
+        C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w ∉ nodeLocus (K ⊕ M) := by
+  -- The unit sphere is compact, there are finitely many components, and the regluing, the thick
+  -- domain and the nodes that stay depend on `w` only up to a nonzero scalar.
+  have hS (v : C.V) : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+        fun j ↦ y (.inr (.inr j))),
+      ∀ w ∈ Metric.sphere (0 : Fin 2 → ℂ) 1, w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v →
+        ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
+        C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w ∉ nodeLocus (K ⊕ M) :=
+    (isCompact_sphere (0 : Fin 2 → ℂ) 1).eventually_forall_of_forall_eventually
+      fun w₀ hw₀ ↦ C.eventually_reglueMove_notMem_nodeLocus_of_ne_zero y hy hZ hC hdet hyC
+        (ne_zero_of_mem_sphere one_ne_zero ⟨w₀, hw₀⟩)
+  filter_upwards [eventually_all.2 hS] with p hp v w hw hwT hns
+  have hc : (‖w‖⁻¹ : ℂ) ≠ 0 := inv_ne_zero (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hw))
+  rw [← C.reglueMove_smul hC y Z p.1.1 p.1.2 p.2 v w hc]
+  refine hp v _ ?_ (C.smul_mem_reglueThickDomain _ hwT)
+    (mt (C.isAtStayingNode_smul_iff hc).1 hns)
+  rw [mem_sphere_zero_iff_norm, norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
+    abs_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hw)]
 
 end TreeCurve
 
