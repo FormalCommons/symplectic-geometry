@@ -78,30 +78,21 @@ theorem eventually_closedBall_subset_and_pairwise_disjoint_and_dist_lt {F : Type
         (closedBall (equivRealProdCLM.symm z'.val) ρ)) ∧
       ∀ z : Z, ∀ q ∈ closedBall (equivRealProdCLM.symm z.val) ρ,
         dist (g (q.re, q.im)) (g z.val) < ε := by
-  have hlt : ∀ a > (0 : ℝ), ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ρ < a := fun a ha ↦
-    nhdsWithin_le_nhds (eventually_lt_nhds ha)
-  have hstrip : ∀ᶠ ρ in 𝓝[>] (0 : ℝ),
-      ∀ z : Z, closedBall (equivRealProdCLM.symm z.val) ρ ⊆ Complex.im ⁻¹' Ioo c (c + 1) :=
-    eventually_all.2 fun z ↦ by
-      filter_upwards [hlt _ (sub_pos.2 (hZ z.val z.prop).1),
-        hlt _ (sub_pos.2 (hZ z.val z.prop).2)] with ρ h₁ h₂ q hq
-      have h := (Complex.abs_im_le_norm _).trans (mem_closedBall_iff_norm.1 hq)
-      rw [Complex.sub_im, Complex.equivRealProdCLM_symm_apply_im, abs_le] at h
-      exact ⟨by linarith, by linarith⟩
+  -- Each centre has an open neighbourhood in the strip on which `g` stays `ε`-close to its value
+  -- at the centre; small discs about the centre lie in it.
+  have hU : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ z : Z, closedBall (equivRealProdCLM.symm z.val) ρ ⊆
+      Complex.im ⁻¹' Ioo c (c + 1) ∩ {q | dist (g (q.re, q.im)) (g z.val) < ε} :=
+    nhdsWithin_le_nhds <| eventually_all.2 fun z ↦ eventually_closedBall_subset <|
+      (isOpen_Ioo.preimage Complex.continuous_im |>.inter <| isOpen_lt
+        ((hg.comp (Complex.continuous_re.prodMk Complex.continuous_im)).dist continuous_const)
+        continuous_const).mem_nhds ⟨by simpa using hZ z.val z.prop, by simpa using hε⟩
   have hdisj := nhdsWithin_le_nhds (s := Ioi 0)
     ((equivRealProdCLM.symm.injective.comp Subtype.val_injective).injOn
       (s := ((Finset.univ : Finset Z) : Set Z))).eventually_pairwiseDisjoint_closedBall
-  have hclose : ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ z : Z, ∀ q ∈ closedBall (equivRealProdCLM.symm z.val) ρ,
-      dist (g (q.re, q.im)) (g z.val) < ε := eventually_all.2 fun z ↦ by
-    have hcont : Continuous fun q : ℂ ↦ g (equivRealProdCLM q) :=
-      hg.comp equivRealProdCLM.continuous
-    obtain ⟨δ, hδ, hδg⟩ := Metric.continuousAt_iff.1 hcont.continuousAt ε hε
-    filter_upwards [hlt δ hδ] with ρ hρ q hq
-    simpa only [Complex.equivRealProdCLM_apply, ContinuousLinearEquiv.apply_symm_apply] using
-      hδg ((mem_closedBall.1 hq).trans_lt hρ)
-  filter_upwards [hstrip, hdisj, hclose] with ρ h₁ h₂ h₃
-  exact ⟨h₁, fun z z' hne ↦ h₂ (Finset.mem_coe.2 (Finset.mem_univ z))
-    (Finset.mem_coe.2 (Finset.mem_univ z')) hne, h₃⟩
+  filter_upwards [hU, hdisj] with ρ h₁ h₂
+  exact ⟨fun z ↦ (h₁ z).trans inter_subset_left, fun z z' hne ↦
+    h₂ (Finset.mem_coe.2 (Finset.mem_univ z)) (Finset.mem_coe.2 (Finset.mem_univ z')) hne,
+    fun z q hq ↦ (h₁ z hq).2⟩
 
 /-- **Closeness on the outer half of a disc.** Let the closed discs of radius `ρ` about the points
 `z i` lie in the strip `c < im < c + 1` and be pairwise disjoint. Suppose that `f` is
