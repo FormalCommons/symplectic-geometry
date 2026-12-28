@@ -18,14 +18,16 @@ Appendix D and Pardon's §C.1, merges the components that these nodes join into 
 `C.data.ContractClass {f | t f ≠ 0}` of `Smoothing/Classes.lean`, and keeps the nodes with
 `t f = 0`.
 
-On a class `c`, use the coordinate of its base component `b = C.data.contractBase _ c`. A special
-point `p` of a component `u` in `c` is carried there by the transition matrix of the plumbing
-matrices from `u` to `b`: it sits at `TreeCurve.smoothingPoint C x t p`, the point of the
-projective line with homogeneous coordinates
-`C.transitionMatrix (C.plumbingMatrix x t) b u *ᵥ ![x p, 1]`, which may be `∞`. When radii fit the
-necks (`TreeCurve.NeckDiscs`), the special points of one class that survive the smoothing, the
-marks and the flag points of the nodes with `t f = 0`, go to pairwise distinct points
-(`TreeCurve.smoothingPoint_ne`); this is
+On a class `c`, use the coordinate of its base component `b = C.data.contractBase _ c`. A
+component `u` in `c` is carried there by the transition matrix of the plumbing matrices from `u`
+to `b`, which is invertible: this is the Möbius transformation `TreeCurve.smoothingMoebius C x t u`
+in `GL (Fin 2) ℂ`, which sends `z` to the point with homogeneous coordinates
+`C.transitionMatrix (C.plumbingMatrix x t) b u *ᵥ OnePoint.toHomogeneous z`
+(`TreeCurve.smoothingMoebius_smul`). A special point `p` of `u` sits at
+`TreeCurve.smoothingPoint C x t p`, the image of `x p` under it, which may be `∞`. When radii
+fit the necks (`TreeCurve.NeckDiscs`), the special points of one class that survive the
+smoothing, the marks and the flag points of the nodes with `t f = 0`, go to pairwise distinct
+points (`TreeCurve.smoothingPoint_ne`); this is
 `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne` of `Smoothing/Neck.lean`.
 
 They make up the smoothed tree `TreeCurve.smoothing C x t h hx : TreeCurve L`. Its components are
@@ -51,6 +53,8 @@ matrices of a branch and of its reverse multiply to `t f • 1`
 
 ## Main definitions
 
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingMoebius`: the Möbius transformation that
+  carries a component to the coordinate of its class.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingPoint`: the position of a special point on
   its class.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothing`: the smoothed tree of spheres.
@@ -137,21 +141,52 @@ variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
 
 open scoped Matrix
 
+/-- **The Möbius transformation of a component onto its class.** For a component `u` of `C`, the
+transition matrix of the plumbing matrices from `u` to the base component of the class of `u` in
+the curve smoothed at the nodes with `t f ≠ 0`, as an element of `GL (Fin 2) ℂ`; its determinant
+does not vanish, since the path between the two components crosses only nodes with `t f ≠ 0`. It
+acts on the projective line `OnePoint ℂ` of `u`, carrying it to that of the base component. -/
+noncomputable def smoothingMoebius (u : C.V) : GL (Fin 2) ℂ :=
+  Matrix.GeneralLinearGroup.mkOfDetNeZero
+    (C.transitionMatrix (C.plumbingMatrix x t)
+      (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u)
+    (det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (fun _ hf ↦ hf)
+      (C.data.contractClass_contractBase _ _))
+
+theorem coe_smoothingMoebius (u : C.V) :
+    (C.smoothingMoebius x t u : Matrix (Fin 2) (Fin 2) ℂ) =
+      C.transitionMatrix (C.plumbingMatrix x t)
+        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u :=
+  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
+
+/-- The Möbius transformation of a component in homogeneous coordinates: it sends `z` to the point
+whose homogeneous coordinates are the transition matrix times `OnePoint.toHomogeneous z`. -/
+theorem smoothingMoebius_smul (u : C.V) (z : OnePoint ℂ) :
+    C.smoothingMoebius x t u • z =
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
+        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
+          OnePoint.toHomogeneous z) := by
+  rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, coe_smoothingMoebius]
+
+/-- The Möbius transformation of a component at a finite point `z`: the transition matrix applied
+to `![z, 1]`. -/
+theorem smoothingMoebius_smul_coe (u : C.V) (z : ℂ) :
+    C.smoothingMoebius x t u • (z : OnePoint ℂ) =
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
+        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
+          ![z, 1]) := by
+  rw [smoothingMoebius_smul, OnePoint.toHomogeneous_coe]
+
 /-- **The position of a special point on its class.** For the special point `p` of the component
-`u` of `C`, the image of its position `x p` under the transition matrix of the plumbing matrices
-from `u` to the base component of the class of `u` in the curve smoothed at the nodes with
-`t f ≠ 0`: a point of the projective line of that base component, possibly `∞`. -/
+`u` of `C`, the image of its position `x p` under the Möbius transformation
+`C.smoothingMoebius x t u` of `u` onto its class in the curve smoothed at the nodes with
+`t f ≠ 0`: a point of the projective line of the base component of that class, possibly `∞`. -/
 noncomputable def smoothingPoint (p : C.Flag × Bool ⊕ L) : OnePoint ℂ :=
-  OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-    (C.data.contractBase {f | t f ≠ 0}
-      (C.data.contractClass {f | t f ≠ 0} (C.marking.specialPoint p).1))
-    (C.marking.specialPoint p).1 *ᵥ ![x p, 1])
+  C.smoothingMoebius x t (C.marking.specialPoint p).1 • (x p : OnePoint ℂ)
 
 theorem smoothingPoint_def (p : C.Flag × Bool ⊕ L) :
-    C.smoothingPoint x t p = OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-      (C.data.contractBase {f | t f ≠ 0}
-        (C.data.contractClass {f | t f ≠ 0} (C.marking.specialPoint p).1))
-      (C.marking.specialPoint p).1 *ᵥ ![x p, 1]) :=
+    C.smoothingPoint x t p =
+      C.smoothingMoebius x t (C.marking.specialPoint p).1 • (x p : OnePoint ℂ) :=
   (rfl)
 
 variable {C x t}
@@ -169,7 +204,8 @@ theorem smoothingPoint_ne (h : ∃ r, C.NeckDiscs x t r)
     (hp : ∀ e, p = .inl e → t e.1 = 0) (hq : ∀ e, q = .inl e → t e.1 = 0) (hne : p ≠ q) :
     C.smoothingPoint x t p ≠ C.smoothingPoint x t q := by
   obtain ⟨r, hr⟩ := h
-  rw [smoothingPoint_def, smoothingPoint_def, ← hpq]
+  rw [smoothingPoint_def, smoothingPoint_def, smoothingMoebius_smul_coe, smoothingMoebius_smul_coe,
+    ← hpq]
   exact hr.ofHomogeneous_transitionMatrix_mulVec_ne hx (fun _ hf ↦ hf)
     (FlagPairData.contractClass_contractBase _ _ _)
     ((FlagPairData.contractClass_contractBase _ _ _).trans hpq) rfl rfl
