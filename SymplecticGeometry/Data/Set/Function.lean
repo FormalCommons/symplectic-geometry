@@ -25,6 +25,8 @@ sequence of maps `f : ℕ → α → β` in which each `f (j + 1)` agrees with `
   in `T ⊆ s` where `f` takes none in `s`, then `g ⁻¹' T = f ⁻¹' T`.
 * `Set.InjOn.ne_of_eq_of_compl_singleton`: if `f` is injective off `i` and `f i = f j` for
   `j ≠ i`, then `f m ≠ f n` for all distinct `m`, `n` other than the pair `i`, `j`.
+* `Set.InjOn.apply_ne_of_apply_eq_of_compl_singleton`: a map that is injective off one point
+  takes no value at three distinct points.
 * `Set.InjOn.injective_of_compl_singleton`: a map that is injective off `k`, with a value at `k`
   that it takes nowhere else, is injective.
 * `Function.Injective.mapsTo_compl_singleton`: an injective map sends the complement of `{a}`
@@ -84,6 +86,20 @@ theorem InjOn.ne_of_eq_of_compl_singleton {ι α : Type*} {f : ι → α} {i j m
   by_cases hn : n = i
   · subst hn
     exact h₂.resolve_right (not_not.2 rfl) (hinj hm (Ne.symm hij) (h.trans hp))
+  exact hmn (hinj hm hn h)
+
+/-- A map `f` that is injective off `i` takes no value at three distinct points: if
+`f m = f n` for distinct `m`, `n`, then `f n ≠ f l` for every `l` other than `m` and `n`. -/
+theorem InjOn.apply_ne_of_apply_eq_of_compl_singleton {ι α : Type*} {f : ι → α} {i m n l : ι}
+    (hinj : InjOn f {i}ᶜ) (hmn : m ≠ n) (hml : m ≠ l) (hnl : n ≠ l) (h : f m = f n) :
+    f n ≠ f l := by
+  rw [← h]
+  intro h'
+  by_cases hm : m = i
+  · subst hm
+    exact hnl (hinj (Ne.symm hmn) (Ne.symm hml) (h.symm.trans h'))
+  by_cases hn : n = i
+  · exact hml (hinj hm (fun hl ↦ hnl (hn.trans hl.symm)) h')
   exact hmn (hinj hm hn h)
 
 /-- A map `f` that is injective off `k`, and takes at `k` a value that it takes nowhere else, is
