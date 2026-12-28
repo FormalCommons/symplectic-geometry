@@ -757,7 +757,7 @@ trajectory to a point whose depth is its number of breaks.
   `SymplecticGeometry.IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`
   (a charted space of level charts, for critical points `x`, `y` with
   `ind y < ind x`), and
-  `IsMorseSmaleGradient.closure_trajectorySpace` (the unbroken
+  `SymplecticGeometry.IsMorseSmaleGradient.closure_trajectorySpace` (the unbroken
   trajectories are dense, the depth-zero points of a quadrant being dense).
   About 600 lines in `Corners.lean` itself, besides the files of that
   paragraph.
