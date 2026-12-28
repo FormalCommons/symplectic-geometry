@@ -79,6 +79,9 @@ comparison takes place in the degrees of the strata of `X` and `Y`. No sign appe
   product orientation `x ⊗ (y ⊗ w)` of `(s, (t, r))`.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodAssoc_comp_orientationProd`: the same, as an
   equality of linear maps through `TensorProduct.assoc`.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_orientationProd_tmul`: the transport
+  along `PLCell.prodRightComm X Y Z` of `(x ⊗ y) ⊗ w` is `(-1) ^ (Y.dim t * Z.dim r)` times
+  `(x ⊗ w) ⊗ y`, from the two above and the transport along a product of isomorphisms.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`: the transport
   along `f.prod g` of the product orientation `x ⊗ y` of `(s, t)` is the product orientation of
   the transports of `x` along `f` and of `y` along `g`.
@@ -175,7 +178,6 @@ theorem orientationEquiv_prodAssoc_comp_orientationProd (s : X.Idx) (t : Y.Idx) 
             (Z.orientation r)).toLinearMap :=
   TensorProduct.ext_threefold fun x y w ↦ orientationEquiv_prodAssoc_orientationProd_tmul
     s t r x y w
-
 
 
 /-! ### Products of isomorphisms of cells -/
