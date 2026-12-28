@@ -38,7 +38,7 @@ theorem eq_zero_of_isLittleO_sum_pow_smul {𝕜 E : Type*} [NontriviallyNormedFi
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] {j : ℕ} {c : ℕ → E}
     (hc : (fun h : 𝕜 ↦ ∑ i ∈ range (j + 1), h ^ i • c i) =o[𝓝[≠] 0] fun h ↦ h ^ j) :
     ∀ i ≤ j, c i = 0 := by
-  have hlow : ∀ i < j, c i = 0 := TauCeti.eq_zero_of_isBigO_sum_pow_smul
+  have hlow : ∀ i < j, c i = 0 := TauCeti.eq_zero_of_isBigO_sum_pow_smul le_rfl
     ((hc.isBigO.sub (isBigO_smul_const_self _ (c j) (norm_smul_le · (c j)))).congr_left
       fun h ↦ by simp [sum_range_succ])
   have htop : (fun h : 𝕜 ↦ h ^ j • c j) =o[𝓝[≠] 0] fun h ↦ h ^ j := by

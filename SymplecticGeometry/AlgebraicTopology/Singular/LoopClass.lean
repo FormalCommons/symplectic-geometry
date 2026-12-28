@@ -147,7 +147,7 @@ theorem H₁.closure_loopClass (e : R ≃+* ℤ) :
       ((loopChains R).codRestrict (cycles₁ R X) loopChains_mem_cycles₁).toAddMonoidHom)
   have hψ : ψ = 0 := singularChains_addMonoidHom_ext e fun s ↦ by
     simp only [ψ, AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
-      AddMonoidHom.zero_apply, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
+      zero_apply, QuotientAddGroup.mk'_apply, QuotientAddGroup.eq_zero_iff]
     refine AddSubgroup.subset_closure ⟨⟨_, loopPath s⟩, ?_⟩
     dsimp only
     rw [loopClass_def]

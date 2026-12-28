@@ -78,6 +78,6 @@ theorem IsCompact.exists_eventually_norm_iteratedFDeriv_le_mul_infDist_pow
   · simpa using hM x (hball hxb)
   have h := TauCeti.norm_iteratedFDeriv_sub_le_of_iteratedFDeriv_eq_zero (s := ball z (δ / 3))
     (k := N) (fun w hw ↦ hDU w (hδU (hball hw))) (convex_ball z _) hzb
-    (fun w hw ↦ hM w (hball hw)) (fun i _ hi ↦ hz0 i hi) (N - j) (by omega) x hxb
+    (fun w hw ↦ hM w (hball hw)) (j := N - j) (by omega) (fun i _ hi ↦ hz0 i hi) hxb
   rwa [Nat.sub_sub_self (by omega), hz0 j (by omega), sub_zero, ← dist_eq_norm, hxz,
     show N - j + 1 = N + 1 - j by omega] at h
