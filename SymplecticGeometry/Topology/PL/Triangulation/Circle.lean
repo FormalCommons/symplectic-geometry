@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
+import Mathlib.Topology.Covering.AddCircle
 import Mathlib.Topology.Instances.AddCircle.Real
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Coordinates
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
@@ -463,24 +464,23 @@ theorem exists_isPLOn_coord_of_isPLMap_addCircle {s : OrderedTriangulation M} {g
   -- The affine lift of the image in the circle at the vertex `j`.
   let L : M → ℝ := fun x' => addCircleLift j (addCircle.coord (g x' : AddCircle (1 : ℝ)))
   have hL : Continuous L := (addCircleLift j).continuous.comp hc
-  have hint : ∀ x', 0 < addCircle.coord (g x' : AddCircle (1 : ℝ)) j → ∃ n : ℤ, g x' - L x' = n :=
-    fun x' hx' => UnitAddCircle.coe_eq_coe_iff.mp (coe_addCircleLift_coord hx').symm
-  obtain ⟨n, hn⟩ := hint x hj
-  let W : Set M := {x' | 0 < addCircle.coord (g x' : AddCircle (1 : ℝ)) j} ∩
-    {x' | |g x' - L x' - n| < 1 / 2}
-  have hWo : IsOpen W :=
-    (isOpen_lt continuous_const ((continuous_apply j).comp hc)).inter
-      (isOpen_lt (by fun_prop) continuous_const)
+  -- On the open set `U` where the coordinate `j` is positive, `g` and `L + n` are lifts of the
+  -- same map into the circle, so the set where they agree is open.
+  let U : Set M := {x' | 0 < addCircle.coord (g x' : AddCircle (1 : ℝ)) j}
+  have hUo : IsOpen U := isOpen_lt continuous_const ((continuous_apply j).comp hc)
+  obtain ⟨n, hn⟩ : ∃ n : ℤ, g x - L x = n :=
+    UnitAddCircle.coe_eq_coe_iff.mp (coe_addCircleLift_coord hj).symm
+  let W : Set M := Subtype.val '' {y : U | g y = L y + n}
+  have hWo : IsOpen W := hUo.isOpenMap_subtypeVal _ <|
+    (AddCircle.isLocalHomeomorph_coe (1 : ℝ)).isLocallyInjective.isOpen_eqLocus
+      (hg.comp continuous_subtypeVal) ((hL.comp continuous_subtypeVal).add continuous_const) <|
+      funext fun y => by
+        simp [L, coe_addCircleLift_coord y.property]
   have hW : ∀ x' ∈ W, g x' = L x' + n := by
-    rintro x' ⟨hx'1, hx'2⟩
-    obtain ⟨m, hm⟩ := hint x' hx'1
-    rw [mem_ofPred_eq, hm, ← Int.cast_sub, ← Int.cast_abs] at hx'2
-    have : |m - n| < 1 := by
-      have h1 : ((|m - n| : ℤ) : ℝ) < 1 := hx'2.trans (by norm_num)
-      exact_mod_cast h1
-    rw [← sub_eq_iff_eq_add', hm, show m = n by rw [Int.abs_lt_one_iff] at this; omega]
+    rintro _ ⟨y, hy, rfl⟩
+    exact hy
   obtain ⟨V, hVo, hVW⟩ := s.isClosedEmbedding_coord.isInducing.isOpen_iff.mp hWo
-  have hxW : x ∈ W := ⟨hj, by simp [L, hn]⟩
+  have hxW : x ∈ W := ⟨⟨x, hj⟩, eq_add_of_sub_eq' hn, rfl⟩
   refine ⟨V, hVo, by rwa [← mem_preimage, hVW], ?_⟩
   have hA : TauCeti.IsPLOn (fun z => addCircleLift j (Φ z) + (n : ℝ)) (range s.coord ∩ V) :=
     ((TauCeti.isPLOn_continuousAffineMap

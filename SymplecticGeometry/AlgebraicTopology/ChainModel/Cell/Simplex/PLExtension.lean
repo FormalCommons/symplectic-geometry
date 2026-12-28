@@ -8,12 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import TauCeti.Topology.PL.Map
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd
-import Mathlib.Topology.Covering.AddCircle
-import Mathlib.Topology.Homotopy.Lifting
 import SymplecticGeometry.Topology.PL.Triangulation.Circle
-import TauCeti.Geometry.Convex.ConvexSpace.ContractibleSpaceStdSimplex
-import TauCeti.Geometry.Convex.ConvexSpace.LocallyPathConnectedSpaceStdSimplex
 import SymplecticGeometry.Topology.PL.StdSimplex
+import TauCeti.Topology.Instances.AddCircle.Lift
 
 /-!
 # Extending real- and circle-valued PL maps from faces of the standard simplex cell
@@ -44,7 +41,7 @@ many faces, extend in the same way as soon as the map that they define on the un
 extends to a continuous map on the simplex
 (`SymplecticGeometry.PLCell.exists_isPLMap_addCircle_stdSimplex_eq_of_faces`). The continuous
 extension lifts to `ℝ` through the covering `ℝ → AddCircle 1`
-(`IsCoveringMap.existsUnique_continuousMap_lifts`), since the standard simplex is contractible
+(`AddCircle.exists_continuousMap_lift`, from Tau Ceti), since the standard simplex is contractible
 (`Convexity.StdSimplex.contractibleSpace`) and locally path-connected; on each face the lift is a
 real lift of a piecewise-linear map into the circle, hence piecewise linear
 (`SymplecticGeometry.OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`). The real
@@ -181,9 +178,10 @@ continuous map `g` from the simplex to the circle restricts to `h V` on the face
 `V ∈ S`, then some piecewise-linear map from the simplex to the circle restricts to `h V` on each
 of these faces.
 
-The proof lifts `g` to `ℝ` through the covering `ℝ → AddCircle 1`, the simplex being simply
-connected; the restriction of the lift to each face is a real lift of `h V`, so it is piecewise
-linear (`OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`); these restrictions
+The proof lifts `g` to `ℝ` through the covering `ℝ → AddCircle 1`
+(`AddCircle.exists_continuousMap_lift`), the simplex being simply connected; the restriction of
+the lift to each face is a real lift of `h V`, so it is piecewise linear
+(`OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`); these restrictions
 extend to a piecewise-linear function on the simplex
 (`exists_isPLOn_coord_stdSimplex_eq_of_faces`), whose image in the circle is the map sought. -/
 theorem exists_isPLMap_addCircle_stdSimplex_eq_of_faces (S : Set (stdSimplex ι).Idx)
@@ -195,16 +193,7 @@ theorem exists_isPLMap_addCircle_stdSimplex_eq_of_faces (S : Set (stdSimplex ι)
     ∃ H : stdSimplex ι → AddCircle (1 : ℝ),
       (stdSimplex ι).triangulation.IsPLMap OrderedTriangulation.addCircle H ∧
       ∀ V ∈ S, ∀ x : (stdSimplex ι).face V, H x.val = h V x := by
-  -- The points of `stdSimplex ι` are those of Mathlib's standard simplex.
-  have : SimplyConnectedSpace (stdSimplex ι) :=
-    inferInstanceAs (SimplyConnectedSpace (Convexity.StdSimplex ℝ ι))
-  have : LocallyPathConnectedSpace (stdSimplex ι) :=
-    inferInstanceAs (LocallyPathConnectedSpace (Convexity.StdSimplex ℝ ι))
-  obtain ⟨x₀⟩ : Nonempty (stdSimplex ι) :=
-    inferInstanceAs (Nonempty (Convexity.StdSimplex ℝ ι))
-  obtain ⟨G, -, hG⟩ := ((AddCircle.isCoveringMap_coe (1 : ℝ)).existsUnique_continuousMap_lifts g
-    x₀ (Quotient.out (g x₀) : ℝ) (Quotient.out_eq _)).exists
-  have hGg (x : stdSimplex ι) : (G x : AddCircle (1 : ℝ)) = g x := congrFun hG x
+  obtain ⟨G, hGg⟩ := AddCircle.exists_continuousMap_lift g
   have hPL' : ∀ V ∈ S, ∃ F : (((stdSimplex ι).face V).triangulation.ι → ℝ) → ℝ,
       IsPLOn F (range ((stdSimplex ι).face V).triangulation.coord) ∧
         ∀ x, F (((stdSimplex ι).face V).triangulation.coord x) = G x.val := by
