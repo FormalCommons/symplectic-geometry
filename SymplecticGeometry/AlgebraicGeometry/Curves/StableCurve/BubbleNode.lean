@@ -618,6 +618,33 @@ theorem serreGraph_tgt_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b 
   cases b <;> simp only [serreGraph_tgt_false, serreGraph_tgt_true, bubbleNodeData_fst_some,
     bubbleNodeData_snd_some_of_ne hg] <;> rfl
 
+/-! The two branches out of the new sphere, and the two into it. They are not `@[simp]`: `simp`
+rewrites their left sides with `serreGraph_src` and `serreGraph_tgt`, and then leaves a goal
+`none = none` that it does not close, so a proof rewrites with them instead. -/
+
+/-- The branch `(some f, true)` of `C.bubbleNode f`, toward `C.data.fst f`, starts on the new
+sphere. -/
+theorem serreGraph_src_bubbleNodeData_some_self_true :
+    (serreGraph (C.bubbleNodeData f)).src (some f, true) = none := by
+  rw [serreGraph_src_true, bubbleNodeData_snd_some_self]
+
+/-- The branch `(none, false)` of `C.bubbleNode f`, toward `C.data.snd f`, starts on the new
+sphere. -/
+theorem serreGraph_src_bubbleNodeData_none_false :
+    (serreGraph (C.bubbleNodeData f)).src (none, false) = none := by
+  rw [serreGraph_src_false, bubbleNodeData_fst_none]
+
+/-- The branch `(some f, false)` of `C.bubbleNode f`, from `C.data.fst f`, ends on the new
+sphere. -/
+theorem serreGraph_tgt_bubbleNodeData_some_self_false :
+    (serreGraph (C.bubbleNodeData f)).tgt (some f, false) = none := by
+  rw [serreGraph_tgt_false, bubbleNodeData_snd_some_self]
+
+/-- The branch `(none, true)` of `C.bubbleNode f`, from `C.data.snd f`, ends on the new sphere. -/
+theorem serreGraph_tgt_bubbleNodeData_none_true :
+    (serreGraph (C.bubbleNodeData f)).tgt (none, true) = none := by
+  rw [serreGraph_tgt_true, bubbleNodeData_fst_none]
+
 /-- The only branches of `C.bubbleNode f` on the new sphere are `(some f, true)`, at its point
 `0`, and `(none, false)`, at its point `∞`. -/
 theorem fst_flagPoint_bubbleNodeData_eq_none_iff (q : Option C.Flag × Bool) :
@@ -865,11 +892,9 @@ theorem pointToward_bubbleNode_some_fst_none :
   -- The branch `(some f, false)` runs from `some (C.data.fst f)` to the new sphere.
   have hs : (serreGraph (C.bubbleNode f).data).src (some f, false) = some (C.data.fst f) := by
     rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_some]
-  have ht : (serreGraph (C.bubbleNode f).data).tgt (some f, false) = none := by
-    rw [bubbleNode_data, serreGraph_tgt_false, bubbleNodeData_snd_some_self]
   have h := (C.bubbleNode f).flagPointToward_src_tgt (some f, false)
-  rw [hs, ht] at h
-  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_false, bubbleNode_data,
+  rw [hs, bubbleNode_data, serreGraph_tgt_bubbleNodeData_some_self_false] at h
+  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_false,
     fstPoint_bubbleNodeData_some, toOptionSigma_snd]
 
 /-- **The new mark projects onto `C.data.snd f` at the point of `f`.** -/
@@ -879,11 +904,9 @@ theorem pointToward_bubbleNode_some_snd_none :
   -- The branch `(none, true)` runs from `some (C.data.snd f)` to the new sphere.
   have hs : (serreGraph (C.bubbleNode f).data).src (none, true) = some (C.data.snd f) := by
     rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_none]
-  have ht : (serreGraph (C.bubbleNode f).data).tgt (none, true) = none := by
-    rw [bubbleNode_data, serreGraph_tgt_true, bubbleNodeData_fst_none]
   have h := (C.bubbleNode f).flagPointToward_src_tgt (none, true)
-  rw [hs, ht] at h
-  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_true, bubbleNode_data,
+  rw [hs, bubbleNode_data, serreGraph_tgt_bubbleNodeData_none_true] at h
+  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_true,
     sndPoint_bubbleNodeData_none, toOptionSigma_snd]
 
 variable {f} in
@@ -937,9 +960,8 @@ of `C`, the mark `some j` of `C.bubbleNode f` projects onto the new sphere at `0
 theorem pointToward_bubbleNode_none_some_of_crosses_true {j : L}
     (h : (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point j).1 (f, true)) :
     (C.bubbleNode f).pointToward none (some j) = ((0 : ℂ) : OnePoint ℂ) := by
-  have hs : (serreGraph (C.bubbleNode f).data).src (some f, true) = none := by
-    rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_some_self]
-  rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
+  rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint
+    (serreGraph_src_bubbleNodeData_some_self_true C f)
     (crosses_bubbleNodeData_none_some_some_self_true_iff.2 h), flagPoint_true, bubbleNode_data,
     sndPoint_bubbleNodeData_some_self]
 
@@ -950,9 +972,8 @@ the tree from `C.data.fst f` to the component of the mark of `j` starts with the
 theorem pointToward_bubbleNode_none_some_of_crosses_false {j : L}
     (h : (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point j).1 (f, false)) :
     (C.bubbleNode f).pointToward none (some j) = OnePoint.infty := by
-  have hs : (serreGraph (C.bubbleNode f).data).src (none, false) = none := by
-    rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_none]
-  rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
+  rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint
+    (serreGraph_src_bubbleNodeData_none_false C f)
     (crosses_bubbleNodeData_none_some_none_false_iff.2 h), flagPoint_false, bubbleNode_data,
     fstPoint_bubbleNodeData_none]
 
@@ -970,6 +991,24 @@ theorem pointToward_bubbleNode_none_some (j : L) :
   · refine pointToward_bubbleNode_none_some_of_crosses_false
       ((pointToward_data_fst_eq_fstPoint_iff f j).1 ?_)
     exact pointToward_data_fst_eq_fstPoint_of_ne h
+
+/-- **The old marks project onto the new sphere at `0` or `∞`.** -/
+theorem pointToward_bubbleNode_none_some_eq_zero_or_eq_infty (j : L) :
+    (C.bubbleNode f).pointToward none (some j) = ((0 : ℂ) : OnePoint ℂ) ∨
+      (C.bubbleNode f).pointToward none (some j) = OnePoint.infty := by
+  classical
+  rw [pointToward_bubbleNode_none_some]
+  split_ifs
+  exacts [Or.inl rfl, Or.inr rfl]
+
+/-- **On the new sphere, the new mark projects apart from every old mark**: at `1`, while the old
+marks project at `0` or `∞`. -/
+theorem pointToward_bubbleNode_none_none_ne_none_some (j : L) :
+    (C.bubbleNode f).pointToward none none ≠ (C.bubbleNode f).pointToward none (some j) := by
+  rw [pointToward_bubbleNode_none_none]
+  rcases pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f j with h | h <;> rw [h]
+  · exact fun h ↦ one_ne_zero (OnePoint.coe_injective h)
+  · exact OnePoint.coe_ne_infty 1
 
 /-- **Inserting a new sphere at a node keeps the cross ratios** of the old marks: for a quadruple
 `q` of distinct labels of `C`, the cross ratio of the quadruple of marks `some (q k)` of

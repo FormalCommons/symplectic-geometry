@@ -59,11 +59,11 @@ both vanish, the cross ratios lie in the closed set `moduliSet L` near `p₀`
 where the conditions above hold at `p₀` and the parameters at which the matrices compose up to
 nonzero scalars are dense near `p₀` (`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`).
 
-For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is the median of `q 0`, `q 1`,
-`q 2` (`TreeCurve.median`, of `StableCurve/Tree/PointToward.lean`): the only component onto which
-the projections of the marks of `q 0`, `q 1`, `q 2` are distinct (`TreeCurve.eq_plumbComponent_iff`,
-from `TreeCurve.eq_median_iff`). With `v k` the vectors of the marks of `q k` on it, over the
-polynomial ring of the parameters, and `[u, w]` the determinant of the
+For a quadruple `q` of labels, the cross ratio of the tree is computed on the component
+`TreeCurve.crossRatioComponent C q` (`StableCurve/Tree/CrossRatios.lean`): the only component
+onto which the projections of the marks of `q 0`, `q 1`, `q 2` are distinct
+(`TreeCurve.eq_crossRatioComponent_iff`). With `v k` the vectors of the marks of `q k` on it, over
+the polynomial ring of the parameters, and `[u, w]` the determinant of the
 matrix with rows `u` and `w`, the cross ratio `TreeCurve.plumbCrossRatios C s t q` is the
 quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.plumbDen C q =
 [v₀, v₁] [v₂, v₃]` at `(s, t)`, taken in `OnePoint ℂ` by Tau Ceti's `OnePoint.projDiv`: the quotient
@@ -97,15 +97,15 @@ For the tree `C.markAt v z hz` with a new mark at a point `z` of `v` that is not
 (`StableCurve/MarkAtPoint.lean`), the vectors of the marks do not depend on `z`
 (`TreeCurve.markVector_markAt_congr`), and neither do the numerators and denominators of their
 cross ratios. Moving `z` changes no comparison between the projections of the marks, so it does
-not change `plumbComponent` either (`TreeCurve.plumbComponent_markAt_congr`, from
-`TreeCurve.plumbComponent_withMarking_congr` for any two markings with the same comparisons).
+not change `crossRatioComponent` either (`TreeCurve.crossRatioComponent_markAt_congr`, from
+`TreeCurve.median_withMarking_congr` for any two markings with the same comparisons).
 Moving the new mark from `v` to the other end `v'` of a branch keeps its projection onto every
 other component, since such a component sees `v` and `v'` in the same direction
 (`TreeCurve.flagPointToward_tgt_of_ne`); so it keeps the projections of all the marks onto that
 component (`TreeCurve.pointToward_markAt_eq_of_ne`). `Smooth/Plumbing/Branch.lean` goes on from
-there: through the tree with a new sphere at the node of the branch, `plumbComponent` stays the
-same unless it is `v` for the new mark on `v` and `v'` for the new mark on `v'`
-(`TreeCurve.plumbComponent_markAt_eq_or`).
+there: through the tree with a new sphere at the node of the branch, `crossRatioComponent`
+stays the same unless it is `v` for the new mark on `v` and `v'` for the new mark on `v'`
+(`TreeCurve.crossRatioComponent_markAt_eq_or`).
 
 ## Main definitions
 
@@ -608,72 +608,27 @@ variable [Fintype L]
 
 open MvPolynomial Matrix
 
-/-- **The component on which the cross ratio of a quadruple is computed**: the component
-`C.median` seen by the first three labels `q 0`, `q 1`, `q 2`, onto which the projections of
-their marks are pairwise distinct. -/
-def plumbComponent (q : Fin 4 ↪ L) : C.V :=
-  C.median (Fin.Embedding.init q)
-
-omit [Fintype L] in
-/-- The component on which the cross ratio of a quadruple is computed is the median of its first
-three labels. -/
-theorem plumbComponent_def (q : Fin 4 ↪ L) :
-    C.plumbComponent q = C.median (Fin.Embedding.init q) :=
-  (rfl)
-
-omit [Fintype L] in
-/-- **`plumbComponent C q` is the only component seen by `q 0`, `q 1`, `q 2`.** A component is
-`plumbComponent C q` exactly when the projections of the marks of `q 0`, `q 1`, `q 2` onto it
-are pairwise distinct. -/
-theorem eq_plumbComponent_iff {q : Fin 4 ↪ L} {v : C.V} :
-    v = C.plumbComponent q ↔ C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
-      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
-      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  rw [plumbComponent_def, eq_median_iff, Fin.injective_three_iff]
-  simp only [Fin.Embedding.init_apply, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc]
-
-omit [Fintype L] in
-/-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `plumbComponent C q` are pairwise
-distinct. -/
-theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
-    C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 1) ∧
-      C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 2) ∧
-      C.pointToward (C.plumbComponent q) (q 1) ≠ C.pointToward (C.plumbComponent q) (q 2) :=
-  C.eq_plumbComponent_iff.1 rfl
-
-omit [Fintype L] in
-/-- Where the cross ratio of the tree at a quadruple `q` is finite, the projections of the marks
-of `q 0` and `q 1`, and those of `q 2` and `q 3`, onto `plumbComponent C q` are distinct. -/
-theorem pointToward_plumbComponent_ne_of_crossRatios_ne {q : Fin 4 ↪ L}
-    (hq : C.crossRatios q ≠ ∞) :
-    C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 1) ∧
-      C.pointToward (C.plumbComponent q) (q 2) ≠ C.pointToward (C.plumbComponent q) (q 3) := by
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  refine ⟨h01, fun h ↦ hq ?_⟩
-  rw [crossRatios_eq_crossRatio h01 h02 h12, OnePoint.crossRatio_eq_infty_iff, h]
-  exact Or.inr rfl
-
-/-- The vector of the mark of `q k` on `plumbComponent C q`, over the polynomial ring whose
+/-- The vector of the mark of `q k` on `crossRatioComponent C q`, over the polynomial ring whose
 variables are the parameters `(s, t)`. -/
 def plumbVector (q : Fin 4 ↪ L) (k : Fin 4) :
     Fin 2 → MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
   C.markVector (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
-    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) (q k)
+    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.crossRatioComponent q) (q k)
 
 /-- The definition of the polynomial vectors of a quadruple. -/
 theorem plumbVector_def (q : Fin 4 ↪ L) (k : Fin 4) :
     C.plumbVector q k =
       C.markVector (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
-        (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) (q k) :=
+        (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.crossRatioComponent q) (q k) :=
   (rfl)
 
 /-- The numerator `[v₂, v₁] [v₀, v₃]` of the cross ratio of the quadruple `q` in the plumbing,
 for the polynomial vectors `v k` of its marks, writing `[u, w]` for the determinant of the matrix
 with rows `u` and `w`: the numerator `TreeCurve.crossRatioNum` for the plumbing matrices over
-the polynomial ring of the parameters, on `plumbComponent C q`. -/
+the polynomial ring of the parameters, on `crossRatioComponent C q`. -/
 def plumbNum (q : Fin 4 ↪ L) : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
   C.crossRatioNum (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
-    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) q
+    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.crossRatioComponent q) q
 
 /-- The definition of the numerator. -/
 theorem plumbNum_def (q : Fin 4 ↪ L) :
@@ -683,10 +638,10 @@ theorem plumbNum_def (q : Fin 4 ↪ L) :
 
 /-- The denominator `[v₀, v₁] [v₂, v₃]` of the cross ratio of the quadruple `q` in the plumbing,
 for the polynomial vectors `v k` of its marks: the denominator `TreeCurve.crossRatioDen` for the
-plumbing matrices over the polynomial ring of the parameters, on `plumbComponent C q`. -/
+plumbing matrices over the polynomial ring of the parameters, on `crossRatioComponent C q`. -/
 def plumbDen (q : Fin 4 ↪ L) : MvPolynomial ((C.Flag × Bool ⊕ L) ⊕ C.Flag) ℂ :=
   C.crossRatioDen (C.plumbingMatrix C.stratumCoordPoly (fun f ↦ X (.inr f)))
-    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.plumbComponent q) q
+    (fun j ↦ ![C.stratumCoordPoly (.inr j), 1]) (C.crossRatioComponent q) q
 
 /-- The definition of the denominator. -/
 theorem plumbDen_def (q : Fin 4 ↪ L) :
@@ -700,9 +655,9 @@ theorem eval_det_plumbVector (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → 
     (k l : Fin 4) :
     eval (Sum.elim s t) (of ![C.plumbVector q k, C.plumbVector q l]).det =
       (of ![C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
-          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q) (q k),
+          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.crossRatioComponent q) (q k),
         C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
-          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q)
+          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.crossRatioComponent q)
           (q l)]).det := by
   simp [det_fin_two, plumbVector_def, markVector_eq_eval_comp]
 
@@ -727,8 +682,8 @@ component. -/
 theorem plumbCrossRatios_eq_crossRatios_stratumDeform (s : C.Flag × Bool ⊕ L → ℂ)
     (hs : s ∈ C.stratumParams) : C.plumbCrossRatios s 0 = (C.stratumDeform s hs).crossRatios := by
   ext q
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  set w := C.plumbComponent q
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
+  set w := C.crossRatioComponent q
   have hs' := C.mem_stratumParams_iff.1 hs
   set x : C.Flag × Bool ⊕ L → ℂ := fun p ↦ C.stratumCoord p + s p
   choose r hr c _ hm using fun k ↦ C.exists_markVector_zero_eq_smul x hs' w (q k)
@@ -789,7 +744,7 @@ theorem eventually_eval_plumbDen_ne_zero {q : Fin 4 ↪ L} (hq : C.crossRatios q
 theorem eval_plumbNum (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (q : Fin 4 ↪ L) :
     eval (Sum.elim s t) (C.plumbNum q) =
       C.crossRatioNum (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
-        (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q) q := by
+        (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.crossRatioComponent q) q := by
   rw [plumbNum_def, map_mul, eval_det_plumbVector, eval_det_plumbVector, crossRatioNum_def]
 
 /-- Evaluated at `(s, t)`, the denominator of the plumbing cross ratio is the denominator
@@ -797,48 +752,48 @@ theorem eval_plumbNum (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (q
 theorem eval_plumbDen (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (q : Fin 4 ↪ L) :
     eval (Sum.elim s t) (C.plumbDen q) =
       C.crossRatioDen (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
-        (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q) q := by
+        (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.crossRatioComponent q) q := by
   rw [plumbDen_def, map_mul, eval_det_plumbVector, eval_det_plumbVector, crossRatioDen_def]
 
 /-- The cross ratios of the plumbing are the quotients `projDiv` of `TreeCurve.crossRatioNum` by
 `TreeCurve.crossRatioDen` for the plumbing matrices at the positions `stratumCoord C p + s p`, on
-`plumbComponent C q`. -/
+`crossRatioComponent C q`. -/
 theorem plumbCrossRatios_eq_projDiv (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
     (q : Fin 4 ↪ L) :
     C.plumbCrossRatios s t q =
       projDiv ↑(C.crossRatioNum (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
-          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q) q)
+          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.crossRatioComponent q) q)
         ↑(C.crossRatioDen (C.plumbingMatrix (fun p ↦ C.stratumCoord p + s p) t)
-          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.plumbComponent q) q) := by
+          (fun j ↦ ![C.stratumCoord (.inr j) + s (.inr j), 1]) (C.crossRatioComponent q) q) := by
   rw [plumbCrossRatios_def, eval_plumbNum, eval_plumbDen]
 
 omit [Fintype L] in
-/-- Near `(0, 0)`, the vectors of the marks of `q 0`, `q 1`, `q 2` on `plumbComponent C q` are
+/-- Near `(0, 0)`, the vectors of the marks of `q 0`, `q 1`, `q 2` on `crossRatioComponent C q` are
 pairwise independent, as their projections onto it are distinct. -/
-theorem eventually_det_markVector_plumbComponent_ne_zero [Finite L] (q : Fin 4 ↪ L) :
+theorem eventually_det_markVector_crossRatioComponent_ne_zero [Finite L] (q : Fin 4 ↪ L) :
     ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       (of ![C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q) (q 0),
+          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.crossRatioComponent q) (q 0),
         C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q)
+          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.crossRatioComponent q)
           (q 1)]).det ≠ 0 ∧
       (of ![C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q) (q 0),
+          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.crossRatioComponent q) (q 0),
         C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q)
+          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.crossRatioComponent q)
           (q 2)]).det ≠ 0 ∧
       (of ![C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q) (q 1),
+          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.crossRatioComponent q) (q 1),
         C.markVector (C.plumbingMatrix (fun p ↦ C.stratumCoord p + st.1 p) st.2)
-          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.plumbComponent q)
+          (fun j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (C.crossRatioComponent q)
           (q 2)]).det ≠ 0 := by
   have hM := C.continuous_plumbingMatrix_stratumCoord_add
   have hm : Continuous fun st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) ↦
       fun j : L ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1] := by fun_prop
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  have h0 {k l : Fin 4} (h : C.pointToward (C.plumbComponent q) (q k) ≠
-      C.pointToward (C.plumbComponent q) (q l)) := C.eventually_det_markVector_ne_zero hM hm
-    (p₀ := 0) (v := C.plumbComponent q) (i := q k) (j := q l)
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_crossRatioComponent q
+  have h0 {k l : Fin 4} (h : C.pointToward (C.crossRatioComponent q) (q k) ≠
+      C.pointToward (C.crossRatioComponent q) (q l)) := C.eventually_det_markVector_ne_zero hM hm
+    (p₀ := 0) (v := C.crossRatioComponent q) (i := q k) (j := q l)
     (by simpa using C.det_markVector_stratumCoord_zero_ne_zero h)
   exact (h0 h01).and ((h0 h02).and (h0 h12))
 
@@ -851,10 +806,11 @@ theorem eventually_continuousAt_plumbCrossRatios :
         C.plumbCrossRatios st.1 st.2) st := by
   have h := C.eventually_continuousAt_projDiv_crossRatioNum
     C.continuous_plumbingMatrix_stratumCoord_add
-    (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop) C.plumbComponent
+    (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop)
+    C.crossRatioComponent
     (p₀ := 0)
     (fun q ↦ (C.eventually_markVector_plumbingMatrix_ne_zero _ (q 3)).self_of_nhds)
-    (fun q ↦ (C.eventually_det_markVector_plumbComponent_ne_zero q).self_of_nhds)
+    (fun q ↦ (C.eventually_det_markVector_crossRatioComponent_ne_zero q).self_of_nhds)
   simpa only [← plumbCrossRatios_eq_projDiv] using h
 
 /-- **The plumbing cross ratios lie in the space of stable curves** near `(0, 0)`, for a stable
@@ -876,10 +832,11 @@ theorem eventually_plumbCrossRatios_mem_moduliSet (hC : C.IsStable) :
     exact ⟨st'.2, h, C.plumbingMatrix_mul_plumbingMatrix_rev _ _⟩
   have h := C.eventually_projDiv_crossRatioNum_mem_moduliSet (C.three_le_card_of_isStable hC)
     C.continuous_plumbingMatrix_stratumCoord_add
-    (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop) C.plumbComponent
+    (m := fun st j ↦ ![C.stratumCoord (.inr j) + st.1 (.inr j), 1]) (by fun_prop)
+    C.crossRatioComponent
     (p₀ := 0)
     (fun v i ↦ (C.eventually_markVector_plumbingMatrix_ne_zero v i).self_of_nhds)
-    (fun q ↦ by exact (C.eventually_det_markVector_plumbComponent_ne_zero q).self_of_nhds)
+    (fun q ↦ by exact (C.eventually_det_markVector_crossRatioComponent_ne_zero q).self_of_nhds)
     (fun i j hij ↦ by
       simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, add_zero] using
         C.det_markVector_stratumCoord_zero_ne_zero (pointToward_fst_ne hij))
@@ -983,7 +940,7 @@ theorem crossRatios_plumb (hC : C.IsStable) (q : Fin 4 ↪ L) :
   refine ⟨C.plumbNum q, C.plumbDen q, ?_, by
     rw [← plumbCrossRatios_def, plumbCrossRatios_zero]⟩
   filter_upwards [C.eventually_coe_plumb hC, C.eventually_markVector_plumbingMatrix_ne_zero _ (q 3),
-    C.eventually_det_markVector_plumbComponent_ne_zero q] with st hcoe h3 h
+    C.eventually_det_markVector_crossRatioComponent_ne_zero q] with st hcoe h3 h
   refine ⟨?_, by rw [hcoe, plumbCrossRatios_def]⟩
   rw [eval_plumbNum, eval_plumbDen]
   exact C.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero h3 h.1 h.2.1 h.2.2
@@ -995,20 +952,6 @@ end Plumb
 section MarkAt
 
 open Matrix
-
-variable {L' : Type*}
-
-/-- **Trees with the same comparisons of projections have the same `plumbComponent`.** For two
-markings of the gluing data of `C`, if two projections of marks onto a component agree for one
-marking exactly when they agree for the other, the component on which the cross ratio of a
-quadruple is computed is the same for both trees. -/
-theorem plumbComponent_withMarking_congr {mk mk' : Marking C.data L'}
-    (h : ∀ w a b, (C.withMarking mk).pointToward w a = (C.withMarking mk).pointToward w b ↔
-      (C.withMarking mk').pointToward w a = (C.withMarking mk').pointToward w b)
-    (q : Fin 4 ↪ L') :
-    (C.withMarking mk).plumbComponent q = (C.withMarking mk').plumbComponent q := by
-  rw [plumbComponent_def, plumbComponent_def]
-  exact C.median_withMarking_congr h _
 
 variable (v : C.V) {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
   (hz' : z' ∉ C.marking.specialPoints v) {R : Type*} [CommRing R]
@@ -1053,9 +996,10 @@ theorem crossRatioDen_markAt_congr (m : Option L → Fin 2 → R) (u : C.V)
 
 /-- The component on which the cross ratio of a quadruple of the tree with a new mark on `v` is
 computed does not depend on where on `v` the new mark is. -/
-theorem plumbComponent_markAt_congr (q : Fin 4 ↪ Option L) :
-    (C.markAt v z hz).plumbComponent q = (C.markAt v z' hz').plumbComponent q :=
-  C.plumbComponent_withMarking_congr (C.pointToward_markAt_eq_iff_congr v z hz hz') q
+theorem crossRatioComponent_markAt_congr (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).crossRatioComponent q = (C.markAt v z' hz').crossRatioComponent q := by
+  rw [crossRatioComponent_def, crossRatioComponent_def]
+  exact C.median_withMarking_congr (C.pointToward_markAt_eq_iff_congr v z hz hz') _
 
 end MarkAt
 

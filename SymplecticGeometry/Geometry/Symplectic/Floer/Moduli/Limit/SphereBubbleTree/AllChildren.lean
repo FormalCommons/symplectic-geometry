@@ -133,7 +133,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hT ↦ ?_⟩
-  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, hTsum⟩ :=
+  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, -, hTsum⟩ :=
     H hb hab hg hg' hv L hη hL0 hy hV hT
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := by

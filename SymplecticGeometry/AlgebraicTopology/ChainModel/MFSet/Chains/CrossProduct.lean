@@ -48,14 +48,12 @@ chains induced by `f × f'` sends the product of generators `CellMapFamily.prod 
 of the images of `g` under `f` and of `g'` under `f'`, which has the same index, so the orientations
 need no transport (`SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross`).
 
-The naturality of the morphisms of complexes, both in morphisms of MF-sets,
-`SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexPushforward` and
-`SymplecticGeometry.MFSet.chainsProd_comp_chainsPushforward`, and in continuous maps,
-`SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
-`SymplecticGeometry.MFSet.chainsProd_comp_chainsMap`, is adapted from Tau Ceti's
-`cubicalCrossProduct_naturality`
-(`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized cubical
-chains. The reduction of the associativity of these morphisms of complexes,
+Over `R`, the naturality of the cross product of chains follows from that over `ℤ` by
+`SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`. The naturality of the
+morphisms of complexes, over `ℤ` and over `R`, both in morphisms of MF-sets and in continuous
+maps, follows from that of the cross products of chains in each pair of degrees by
+`ChainComplex.tensorDesc_naturality`, which adapts Tau Ceti's `cubicalCrossProduct_naturality`.
+The reduction of the associativity of these morphisms of complexes,
 `SymplecticGeometry.MFSet.intChainComplexCross_assoc` and
 `SymplecticGeometry.MFSet.chainsProd_assoc`, to the summands of degrees `(p, q, r)` is adapted from
 Tau Ceti's `truncLE'TensorHom_assoc` (`TauCeti/Algebra/Homology/Monoidal/TruncLE.lean`).
@@ -264,13 +262,14 @@ theorem intChainComplexCross_comp_intChainComplexPushforward {Z Z' : MFSet.{0}} 
     intChainComplexCross Y Y' X X' ≫ intChainComplexPushforward (X × X') (prodMap f f') =
       (intChainComplexPushforward X f ⊗ₘ intChainComplexPushforward X' f') ≫
         intChainComplexCross Z Z' X X' := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
-    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
-    intChainComplexPushforward_f]
-  exact ModuleCat.hom_ext (intChainsPushforward_comp_intChainsCross f f' p q n h)
+  rw [intChainComplexCross_def, intChainComplexCross_def,
+    Family.Pairing.intChainComplexCross_def, Family.Pairing.intChainComplexCross_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  rw [intChainComplexPushforward_f, intChainComplexPushforward_f, intChainComplexPushforward_f]
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  simpa only [intChainsCross_def, ModuleCat.hom_ofHom] using
+    intChainsPushforward_comp_intChainsCross f f' p q n h
 
 /-- **Naturality of the cross product** of complexes of chains over `ℤ` in continuous maps: for
 `f : X → X₁` and `f' : X' → X₁'`, the cross product followed by the map of complexes induced by
@@ -282,12 +281,14 @@ theorem intChainComplexCross_comp_intChainComplexMap {X₁ X₁' : Type} [Topolo
     intChainComplexCross Y Y' X X' ≫ (Y.prod Y').intChainComplexMap (f.prodMap f') =
       (Y.intChainComplexMap f ⊗ₘ Y'.intChainComplexMap f') ≫
         intChainComplexCross Y Y' X₁ X₁' := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_intChainComplexCross_f_assoc,
-    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_intChainComplexCross_f,
-    intChainComplexMap_f, intChainComplexMap_f, intChainComplexMap_f]
-  exact ModuleCat.hom_ext (intChainsMap_prodMap_comp_intChainsCross h f f')
+  rw [intChainComplexCross_def, intChainComplexCross_def,
+    Family.Pairing.intChainComplexCross_def, Family.Pairing.intChainComplexCross_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  rw [intChainComplexMap_f, intChainComplexMap_f, intChainComplexMap_f]
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  simpa only [intChainsCross_def, ModuleCat.hom_ofHom] using
+    intChainsMap_prodMap_comp_intChainsCross h f f'
 
 end Complex
 
@@ -339,13 +340,10 @@ theorem chainsPushforward_f_comp_chainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z) (f
       chainsCross Z Z' X X' R p q n h ∘ₗ
         TensorProduct.map ((chainsPushforward X R f).f p).hom
           ((chainsPushforward X' R f').f q).hom := by
-  refine Family.chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    chainsPushforward_f_apply, chainsPushforward_f_apply,
-    chainsPushforward_f_apply, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
-    LinearMap.baseChange_tmul, chainsCross_tmul_tmul,
-    ← LinearMap.comp_apply (intChainsPushforward (prodMap f f') n),
-    intChainsPushforward_comp_intChainsCross, LinearMap.comp_apply, TensorProduct.map_tmul]
+  rw [chainsPushforward_f, chainsPushforward_f, chainsPushforward_f, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, chainsCross_def, chainsCross_def]
+  exact Family.Pairing.baseChange_comp_chainsCross _ _ h
+    (by simpa only [intChainsCross_def] using intChainsPushforward_comp_intChainsCross f f' p q n h)
 
 /-- **Naturality of the cross product** of chains over `R` in continuous maps: for `f : X → X₁`
 and `f' : X' → X₁'`, the cross product followed by the map of chains induced by `f × f'` is the
@@ -355,12 +353,10 @@ theorem chainsMap_prodMap_f_comp_chainsCross {X₁ : Type v} {X₁' : Type w} [T
     ((chainsMap R (f.prodMap f')).f n).hom ∘ₗ chainsCross Y Y' X X' R p q n h =
       chainsCross Y Y' X₁ X₁' R p q n h ∘ₗ
         TensorProduct.map ((chainsMap R f).f p).hom ((chainsMap R f').f q).hom := by
-  refine Family.chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    chainsMap_f_apply, chainsMap_f_apply, chainsMap_f_apply,
-    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, ← LinearMap.comp_apply ((Y.prod Y').intChainsMap (f.prodMap f') n),
-    intChainsMap_prodMap_comp_intChainsCross, LinearMap.comp_apply, TensorProduct.map_tmul]
+  rw [chainsMap_f, chainsMap_f, chainsMap_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    ModuleCat.hom_ofHom, chainsCross_def, chainsCross_def]
+  exact Family.Pairing.baseChange_comp_chainsCross _ _ h
+    (by simpa only [intChainsCross_def] using intChainsMap_prodMap_comp_intChainsCross h f f')
 
 section Complex
 
@@ -406,11 +402,12 @@ the maps of complexes induced by `f` and by `f'` followed by the cross product. 
 theorem chainsProd_comp_chainsPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
     chainsProd Y Y' X X' R ≫ chainsPushforward (X × X') R (prodMap f f') =
       (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_chainsProd_f_assoc,
-    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
-  exact ModuleCat.hom_ext (chainsPushforward_f_comp_chainsCross f f' p q n h)
+  rw [chainsProd_def, chainsProd_def, Family.Pairing.chainsProd_def, Family.Pairing.chainsProd_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  simpa only [chainsCross_def, ModuleCat.hom_ofHom] using
+    chainsPushforward_f_comp_chainsCross f f' p q n h
 
 /-- **Naturality of the cross product** of complexes of chains over `R` in continuous maps: for
 `f : X → X₁` and `f' : X' → X₁'`, the cross product followed by the map of complexes induced by
@@ -421,11 +418,12 @@ theorem chainsProd_comp_chainsMap {X₁ X₁' : Type} [TopologicalSpace X₁] [T
     (f : C(X, X₁)) (f' : C(X', X₁')) :
     chainsProd Y Y' X X' R ≫ chainsMap R (f.prodMap f') =
       (chainsMap R f ⊗ₘ chainsMap R f') ≫ chainsProd Y Y' X₁ X₁' R := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ιTensorObj_chainsProd_f_assoc,
-    HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
-  exact ModuleCat.hom_ext (chainsMap_prodMap_f_comp_chainsCross h f f')
+  rw [chainsProd_def, chainsProd_def, Family.Pairing.chainsProd_def, Family.Pairing.chainsProd_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  simpa only [chainsCross_def, ModuleCat.hom_ofHom] using
+    chainsMap_prodMap_f_comp_chainsCross h f f'
 
 end Complex
 
