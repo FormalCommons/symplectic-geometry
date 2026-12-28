@@ -64,6 +64,8 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   carries `x⁻` and the last `x⁺`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_node_cylinders`: consecutive cylinders are
   joined by a node, which glues the point `∞` of the one to the point `0` of the next.
+* `SymplecticGeometry.Floer.TrajectoryDomain.crosses_cylinders_iff`: the branches crossed between
+  two cylinders are the branches of the breaks between them.
 * `SymplecticGeometry.Floer.TrajectoryDomain.zero_mem_specialPoints_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.infty_mem_specialPoints_cylinders`: `0` and `∞` are
   special points of every cylinder; when all components are cylinders, they are the only ones
@@ -199,6 +201,12 @@ theorem isBetween_fst_marking_zero_cylinders_of_le {i j : Fin (D.length + 1)} (h
 theorem isBetween_cylinders_fst_marking_one_of_le {i j : Fin (D.length + 1)} (hij : i ≤ j) :
     (serreGraph D.data).IsBetween (D.cylinders i) (D.cylinders j) (D.marking.point 1).1 :=
   (D.isBetween_cylinders j).trans_left_right (D.isBetween_fst_marking_zero_cylinders_of_le hij)
+
+/-- For `i ≤ j ≤ k`, the cylinder `j` lies between the cylinders `i` and `k`. -/
+theorem isBetween_cylinders_of_le {i j k : Fin (D.length + 1)} (hij : i ≤ j) (hjk : j ≤ k) :
+    (serreGraph D.data).IsBetween (D.cylinders i) (D.cylinders j) (D.cylinders k) :=
+  (D.isBetween_fst_marking_zero_cylinders_of_le hjk).trans_left_right
+    (D.isBetween_fst_marking_zero_cylinders_of_le hij)
 
 /-- For `i ≤ j`, the cylinders `i` and `j` are at distance `j - i`. -/
 theorem dist_cylinders_of_le {i j : Fin (D.length + 1)} (hij : i ≤ j) :
@@ -365,6 +373,43 @@ theorem breakNode_injective : Function.Injective D.breakNode := by
     have h₂ := congrArg Fin.val (D.cylinders_injective h₂)
     simp only [Fin.val_castSucc, Fin.val_succ] at h₁ h₂
     omega
+
+/-- Different breaks have different branches. -/
+theorem breakBranch_injective : Function.Injective D.breakBranch :=
+  Function.Injective.of_comp (f := Prod.fst) fun _ _ hj ↦ D.breakNode_injective <| by
+    rwa [breakNode_def, breakNode_def]
+
+/-- **The branches between two cylinders.** For `i ≤ i'`, the branches crossed from the cylinder
+`i` to the cylinder `i'` are the branches of the breaks `l` with `i ≤ l < i'`. -/
+theorem crosses_cylinders_iff {i i' : Fin (D.length + 1)} (hii' : i ≤ i')
+    {e : (serreGraph D.data).E} :
+    (serreGraph D.data).Crosses (D.cylinders i) (D.cylinders i') e ↔
+      ∃ l : Fin D.length, i ≤ l.castSucc ∧ l.castSucc < i' ∧ D.breakBranch l = e := by
+  have hb {l : Fin D.length} (h1 : i ≤ l.castSucc) (h2 : l.castSucc < i') :
+      (serreGraph D.data).Crosses (D.cylinders i) (D.cylinders i') (D.breakBranch l) := by
+    refine SerreGraph.crosses_iff.2 ⟨?_, ?_, ?_⟩
+    · rw [src_breakBranch]
+      exact D.isBetween_cylinders_of_le h1 h2.le
+    · rw [tgt_breakBranch]
+      exact D.isBetween_cylinders_of_le (h1.trans (Fin.castSucc_le_succ l))
+        (Fin.castSucc_lt_iff_succ_le.1 h2)
+    · rw [src_breakBranch, tgt_breakBranch, D.dist_cylinders_of_le h1,
+        D.dist_cylinders_of_le (h1.trans (Fin.castSucc_le_succ l))]
+      simp only [Fin.le_def, Fin.val_castSucc] at h1
+      simp only [Fin.val_succ, Fin.val_castSucc]
+      omega
+  refine ⟨fun he ↦ ?_, fun ⟨l, h1, h2, hl⟩ ↦ hl ▸ hb h1 h2⟩
+  obtain ⟨k, hik, hki', hk, hks⟩ := D.exists_cylinders_eq_of_isBetween hii' he.isBetween_src
+  have ht := he.dist_tgt
+  have hd := he.isBetween_tgt.dist_add_dist
+  rw [D.dist_cylinders_of_le hii'] at hd
+  have hlt : (k : ℕ) < i' := by
+    simp only [Fin.le_def] at hik hki'
+    omega
+  refine ⟨⟨k, by omega⟩, hik, Fin.lt_def.2 hlt, ?_⟩
+  refine D.isTree.isAcyclic.eq_of_crosses_of_src_eq (hb hik (Fin.lt_def.2 hlt)) he ?_
+  rw [src_breakBranch, ← hks]
+  exact congrArg D.cylinders (Fin.ext (Fin.val_castSucc _))
 
 /-! ### Special points of the cylinders -/
 

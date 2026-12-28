@@ -34,6 +34,9 @@ the energy of `v` over the strip plus the masses is at most `E₀`.
   with the convergence of the starting points of the shifted flow lines.
 * `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.comp_tendsto`: these conclusions
   hold along every reindexing that tends to infinity, such as a further subsequence.
+* `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.congr_of_eqOn`: they only depend on
+  the limit map off the translates of `Z`, as long as the new map still has period one in `t`
+  (`SymplecticGeometry.Floer.IsStripLevelLimit.congr_of_eqOn`).
 * `SymplecticGeometry.Floer.Trajectory.setIntegral_floerEnergyDensity_cylinderMap_comp_add`: the
   energy of a shifted cylinder over `S × T` is that of the cylinder over `(c + S) × T`, since its
   energy density is that of the cylinder composed with a translation
@@ -174,6 +177,22 @@ theorem IsCylinderLevelLimit.comp_tendsto {δ E₀ : ℝ}
     IsCylinderLevelLimit e δ E₀ (fun k ↦ x (χ k)) (fun k ↦ i (χ k)) (fun k ↦ c (χ k)) ℓ Z v m :=
   { h.toIsStripLevelLimit.comp_tendsto hχ with
     tendsto_flowLine := h.tendsto_flowLine.comp hχ }
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F] in
+/-- The limit of a level of cylinders only depends on the limit map off the translates of the
+bubbling points: if `v'` agrees with `v` at every `y` with `(y.1, Int.fract y.2) ∉ Z` and has
+period one in `t`, then the level also converges to `v'`, with the same flow line, bubbling points
+and masses. -/
+theorem IsCylinderLevelLimit.congr_of_eqOn {δ E₀ : ℝ}
+    {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+    {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
+    {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)} {i : (k : ℕ) → Fin ((x k).domain.length + 1)}
+    {c : ℕ → ℝ} {ℓ : SimplexFlowLine n} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M}
+    {m : ℝ × ℝ → ℝ} (h : IsCylinderLevelLimit e δ E₀ x i c ℓ Z v m)
+    {v' : ℝ × ℝ → M} (hv : EqOn v' v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z})
+    (hper : ∀ s t, v' (s, t + 1) = v' (s, t)) :
+    IsCylinderLevelLimit e δ E₀ x i c ℓ Z v' m :=
+  { h.toIsStripLevelLimit.congr_of_eqOn hv hper with tendsto_flowLine := h.tendsto_flowLine }
 
 /-- **Convergence off bubbling points on the cylinders of a sequence of trajectories.** Let `M`
 be a compact boundaryless Hausdorff manifold with a closed two-form `ω`, `σ` a family of Floer
