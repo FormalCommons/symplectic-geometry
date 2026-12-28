@@ -88,20 +88,9 @@ theorem exists_plShiftFace_stdSimplexFacet_eq (hE : HasPrincipalOrbitBundle Circ
         ⟨⟨_⟩, plShiftFace (c j) ((simplexFaceIso (n + 1) (stdSimplexFacet j)).idxIso ⟨W, hj⟩)⟩ := by
     obtain rfl | hij := eq_or_ne i j
     · rfl
-    have hWij : W.val ⊆ (Finset.univ.erase i).erase j :=
-      Finset.subset_erase.2 ⟨Finset.subset_erase.2 ⟨Finset.subset_univ _,
-        le_stdSimplexFacet_iff.1 hi⟩, le_stdSimplexFacet_iff.1 hj⟩
-    let V : (simplex.{0} (n + 1)).Idx := ⟨_, W.property.mono hWij⟩
-    have hVi : V ≤ stdSimplexFacet i := le_stdSimplexFacet_iff.2 fun h =>
-      (Finset.mem_erase.1 (Finset.mem_erase.1 h).2).1 rfl
-    have hVj : V ≤ stdSimplexFacet j := le_stdSimplexFacet_iff.2 fun h =>
-      (Finset.mem_erase.1 h).1 rfl
-    have hV : V.val.card = n := by
-      rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩),
-        Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
-      simp
-    exact sigma_mk_plShiftFace_eq_of_le hVi hVj
-      (Subtype.coe_le_coe.1 hWij) (c i) (c j) (hc i j hij V hVi hVj hV)
+    obtain ⟨V, hWV, hVi, hVj, hV⟩ := exists_le_stdSimplexFacet_inf hij hi hj
+    exact sigma_mk_plShiftFace_eq_of_le hVi hVj hWV (c i) (c j)
+      (hc i j hij V hVi hVj (by simpa using hV))
   -- Each proper face `W` lies in the face opposite to a vertex `ι W hW`.
   choose ι hι using fun (W : (simplex.{0} (n + 1)).Idx) (hW : W ≠ ⊤) =>
     exists_le_stdSimplexFacet hW
