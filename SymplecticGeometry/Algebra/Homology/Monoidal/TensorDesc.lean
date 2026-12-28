@@ -96,7 +96,9 @@ theorem ιTensorObj_tensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q
       φ (p + 1) 0 (n + 1) h ≫ M.d (n + 1) n = (K.d (p + 1) p ▷ L.X 0) ≫ φ p 0 n (by omega))
     (p q n : ℕ) (h : p + q = n) :
     ιTensorObj K L p q n h ≫ (tensorDesc φ hφ hφ₀ hφ₀').f n = φ p q n h := by
-  rw [tensorDesc]; dsimp only; rw [ι_mapBifunctorDesc]
+  rw [tensorDesc]
+  dsimp only
+  rw [ι_mapBifunctorDesc]
 
 end ChainComplex
 
