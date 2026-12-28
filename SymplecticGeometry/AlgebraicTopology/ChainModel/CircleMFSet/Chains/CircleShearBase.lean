@@ -41,7 +41,7 @@ cells, with the family `G` in place of the family of continuous maps from the to
 * `SymplecticGeometry.MFSet.Family.circleShearBase`: the family over `B` of a family over the
   sheared product.
 * `SymplecticGeometry.MFSet.Family.Generator.circleShearShift`: the generator of degree `n + 1` of
-  linear map in `z`.
+  `G` of a generator of degree `n` of `G.circleShearBase`.
 * `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
   chains of `G.circleShearBase` to those of `G`, for an orientation `w` of the circle.
 
