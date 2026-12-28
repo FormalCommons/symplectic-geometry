@@ -125,8 +125,8 @@ theorem readUnstable_entrance_eq_zero_and_readStable_exit_eq_zero
     (hj : Fin.padEnds (Nat.le.intro hk.symm) q.val.1 j = 0) :
     (D.B j).readUnstable ((e q : Chains M (k + 1)).2.2 j).1 = 0 ∧
       (D.B j).readStable ((e q : Chains M (k + 1)).2.2 j).2 = 0 := by
-  obtain ⟨-, hpar, -, -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q
-  have hq0 : (e q : Chains M (k + 1)).2.1 j = 0 := by rw [hpar]; exact hj
+  have hq0 : (e q : Chains M (k + 1)).2.1 j = 0 := by
+    rw [he.isPadEndsChart.snd_fst_apply q]; exact hj
   exact ⟨ht.readUnstable_snd_snd_fst_eq_zero_of_isBrokenEndChainsChart hΓ hS₀ he q hq0,
     ht.readStable_snd_snd_snd_eq_zero_of_isBrokenEndChainsChart he q hq0⟩
 
@@ -207,8 +207,6 @@ theorem exists_norm_readUnstable_sub_add_norm_readStable_sub_le
   obtain ⟨T₁, hT₁⟩ := hest hfree
   refine ⟨Real.exp (-max T₁ 0), Real.exp_pos _, univ, univ_mem, ?_⟩
   rintro q q' hqq' hτ - -
-  obtain ⟨-, -, hpos, -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q
-  obtain ⟨-, -, hpos', -⟩ := isPadEndsChart_def.1 he.isPadEndsChart q'
   set s := Fin.padEnds (Nat.le.intro hk.symm) q.val.1 j with hs
   have hsa : s ∈ Icc 0 (Real.exp (-max T₁ 0)) := by
     rw [hs]
@@ -221,8 +219,10 @@ theorem exists_norm_readUnstable_sub_add_norm_readStable_sub_le
     rw [le_neg, Real.log_le_iff_le_exp hs0]
     exact hsa.2
   have hs' : Fin.padEnds (Nat.le.intro hk.symm) q'.val.1 j = s := by rw [hs, hqq']
-  obtain ⟨u, -, hseg, -, hpiece⟩ := D'.mem_segmentPieces.1 (hpos j hs0)
-  obtain ⟨u', -, hseg', -, hpiece'⟩ := D'.mem_segmentPieces.1 (hpos' j (hs' ▸ hs0))
+  obtain ⟨u, -, hseg, -, hpiece⟩ := D'.mem_segmentPieces.1
+    (he.isPadEndsChart.mem_segmentPieces_of_pos q hs0)
+  obtain ⟨u', -, hseg', -, hpiece'⟩ := D'.mem_segmentPieces.1
+    (he.isPadEndsChart.mem_segmentPieces_of_pos q' (hs' ▸ hs0))
   rw [hs'] at hpiece' hseg'
   rw [hpiece, hpiece']
   exact (D.B j).norm_readUnstable_sub_add_norm_readStable_sub_le (D.Φ j)
