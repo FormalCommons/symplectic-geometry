@@ -89,7 +89,7 @@ This file goes on from there:
   `TreeCurve.transitionMatrix_bubbleNode_some_some_of_not_crosses`), and those to and from the
   new sphere go through `C.data.fst f` or `C.data.snd f`, whichever lies on the path
   (`TreeCurve.transitionMatrix_bubbleNode_some_none_of_crosses_false` and its three companions);
-  the first step from the new sphere across one of its two branches is shared by both proofs
+  the induction and the transitions from the new sphere share their first step out of it
   (`TreeCurve.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_true`,
   `TreeCurve.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_false`).
 * for an end `v` of a node `f` and a point `z` of `v` that is not special, the components on
