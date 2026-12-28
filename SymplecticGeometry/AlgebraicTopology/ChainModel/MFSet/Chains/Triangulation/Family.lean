@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
 
 /-!
