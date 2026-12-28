@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Liouville.Collar.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.Flat
+import SymplecticGeometry.Data.Subtype
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
@@ -204,10 +205,9 @@ theorem mpullback_interiorₗ_apply_eq_symplectization_of_isMIntegralCurveOn
   have hdβ₁ : (mextDeriv β₁.val).interior Y₁ = β₁.val :=
     SmoothTwoForm.interior_mextDeriv_restrictInterior hσ hYU hYσ
   -- The lines of `Φ`, as curves in `U'`.
-  let Φ₁ : ℝ × S → U' := fun p ↦
-    if hp : Φ p ∈ U then ⟨Φ p, hp⟩ else ⟨Φ (t₀, p.2), hΦU t₀ ht₀ p.2⟩
-  have hΦ₁ {p : ℝ × S} (hp : p.1 ∈ Ioo a b) : (Φ₁ p : W) = Φ p := by
-    simp [Φ₁, hΦU p.1 hp p.2]
+  let Φ₁ : ℝ × S → U' := fun p ↦ Subtype.mkD (Φ p) ⟨Φ (t₀, p.2), hΦU t₀ ht₀ p.2⟩
+  have hΦ₁ {p : ℝ × S} (hp : p.1 ∈ Ioo a b) : (Φ₁ p : W) = Φ p :=
+    Subtype.coe_mkD_of_pos (Opens.mem_mk.2 (hΦU p.1 hp p.2)) _
   have hΦ₁Y (s : S) : IsMIntegralCurveOn (fun t ↦ Φ₁ (t, s)) Y₁ (Ioo a b) :=
     VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.2
       ((hΦY s).congr fun τ hτ ↦ hΦ₁ (p := (τ, s)) hτ)

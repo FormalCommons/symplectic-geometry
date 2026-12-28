@@ -80,7 +80,7 @@ the stalk isomorphism of the first slice attaches to `l₁ ↦ f (c (l₁ ⊗ l�
 * The isomorphism `ψ^* (orientationSheaf k C₂ I₂) ≅ orientationSheaf k C I₂`,
   `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ`
   (`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm`,
-  through the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of `φ`).
+  through the stalk isomorphism `orientationSheafStalkIsoOfHomeomorph` of `φ`).
 
 On stalks at a point of `C` in the manifold interior of `T`, the steps above follow the stalk
 isomorphisms of
@@ -798,8 +798,7 @@ private theorem stalkIso_linearMapEquivOfEquivTensor_sndSlice_congr (y : C)
         @ModelWithCorners.interior _ _ _ _ _ _ _ I₂ h.sndSlice _ inst),
       letI := h.isNormalCoordinate_sndSlice.chartedSpace
       (ConcreteCategory.hom
-          ((orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂ h.sndSliceHomeomorph.toContinuousMap
-            h.sndSliceHomeomorph.isHomeomorph z).hom ≫
+          ((orientationSheafStalkIsoOfHomeomorph k I₂ I₂ h.sndSliceHomeomorph z).hom ≫
             eqToHom (congrArg (orientationSheaf k C I₂).presheaf.stalk p)))
         (Module.Invertible.linearMapEquivOfEquivTensor
           (h.isNormalCoordinate_sndSlice.orientationSheafStalkEquiv k z hz₁ hz₂)
@@ -818,8 +817,7 @@ private theorem stalkIso_linearMapEquivOfEquivTensor_sndSlice_congr (y : C)
                 (baseChangeOrientationModuleCrossEquiv k F₁ F₂).toLinearMap)).flip)) =
       letI := inst
       (ConcreteCategory.hom
-          ((orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂ h.sndSliceHomeomorph.toContinuousMap
-            h.sndSliceHomeomorph.isHomeomorph
+          ((orientationSheafStalkIsoOfHomeomorph k I₂ I₂ h.sndSliceHomeomorph
               ⟨⟨y, h.subset_fstSlice y.property⟩, h.mem_sndSlice_iff.2 y.property⟩).hom ≫
             eqToHom (congrArg (orientationSheaf k C I₂).presheaf.stalk
               (h.sndSliceHomeomorph_apply _))))
@@ -897,12 +895,11 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
     (h.isNormalCoordinate_sndSlice.sliceOrientationSheafIso k).hom y) z
   simp only [ConcreteCategory.comp_apply] at hB
   rw [← hB]
-  -- the last step on stalks, read through `orientationSheafStalkIsoOfIsHomeomorph`
+  -- the last step on stalks, read through `orientationSheafStalkIsoOfHomeomorph`
   have hCD := fun z ↦ ConcreteCategory.congr_hom
     (stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_symm
       k I₂ I₂ h.sndSliceHomeomorph y) z
-  simp only [ConcreteCategory.comp_apply,
-    orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hCD
+  simp only [ConcreteCategory.comp_apply] at hCD
   rw [hCD]
   -- `erw` here and below: the sheaves of the steps agree with those of the stalk lemmas only up to
   -- unfolding `Functor.comp_obj` and `sheafCompose_obj_obj`
@@ -913,7 +910,6 @@ theorem stalkFunctor_map_twoStepSliceOrientationSheafIso_hom (y : C)
             (by simpa [sndSliceHomeomorph_symm_apply] using hy))⟩]
   erw [hhead]
   rw [Iso.toLinearEquiv_apply, Iso.trans_hom, eqToIso.hom]
-  dsimp only [TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap]
   exact stalkIso_linearMapEquivOfEquivTensor_sndSlice_congr h k y hy s _
     h.sndSliceChartedSpace_def.symm _ (h.sndSliceHomeomorph_symm_apply y)
     (h.sndSliceHomeomorph.apply_symm_apply y) (by simp [sndSliceHomeomorph_symm_apply]) _ _ _ _ _ _
