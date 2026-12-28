@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
+import SymplecticGeometry.Topology.Homeomorph.IsHomeomorph
 
 /-!
 # Transport of orientation sheaves between models on vector spaces of the same dimension
@@ -27,6 +28,15 @@ orientation sheaf of `M` for `I₁` is that for `I₂` and the pulled-back chart
 (`SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq`), and for the latter the
 transport with one vector space applies.
 
+The construction is made for a homeomorphism `φ : M ≃ₜ N`, as
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, from
+`orientationSheafPushforwardIsoOfHomeomorph`, with its source written as the pushforward along
+`(TopCat.isoOfHomeo φ).hom`, so that it composes on the nose with
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom`. For a continuous map with an `IsHomeomorph` proof,
+`orientationSheafPushforwardIsoOfFinrankEq` is this construction for the homeomorphism that the
+proof gives, and `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq` rewrites the first
+form into the second.
+
 At a point `x` of `M` the transport induces the stalk isomorphism
 `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEq`, with its germ lemma
 `germ_orientationSheafStalkIsoOfFinrankEq_hom`. At a point of the interior of `M`,
@@ -44,7 +54,9 @@ commutes with the transport along a homeomorphism `a : M → N`, where `N` too c
 charted structures: on stalks at interior points, read in local homology
 (`SymplecticGeometry.eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq`), and
 for the transports themselves, by `orientationSheaf_hom_ext`
-(`pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`).
+(`pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`), also in the
+form for a homeomorphism `a : M ≃ₜ N`
+(`pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`).
 
 ## References
 
@@ -73,30 +85,80 @@ section Transport
 
 variable [ChartedSpace H₁ M] [ChartedSpace H₂ N]
 
+/-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
+dimension, the pushforward along `(TopCat.isoOfHomeo φ).hom` of the orientation sheaf of `M` is
+isomorphic to the orientation sheaf of `N`: through the equality of the orientation sheaf of `M`
+with that for the charts of `N` pulled back along `φ`, followed by
+`orientationSheafPushforwardIsoOfHomeomorph` for those charts. With its source in this form it
+composes on the nose with `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `TopCat.isoOfHomeo φ`. -/
+def orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph (hE : finrank ℝ E₁ = finrank ℝ E₂)
+    (φ : M ≃ₜ N) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).obj
+        (orientationSheaf k M I₁) ≅
+      orientationSheaf k N I₂ :=
+  letI : ChartedSpace H₂ M := φ.symm.chartedSpace
+  (TopCat.Sheaf.pushforward _
+      (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).mapIso
+      (eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
+        (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≪≫
+    orientationSheafPushforwardIsoOfHomeomorph k I₂ I₂ φ
+
+theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ =
+      letI : ChartedSpace H₂ M := φ.symm.chartedSpace
+      (TopCat.Sheaf.pushforward _
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).mapIso
+          (eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
+            (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≪≫
+        orientationSheafPushforwardIsoOfHomeomorph k I₂ I₂ φ :=
+  (rfl)
+
 /-- For a homeomorphism `φ : M → N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, the pushforward along `φ` of the orientation sheaf of `M` is isomorphic to the
-orientation sheaf of `N`: through the equality of the orientation sheaf of `M` with that for the
-charts of `N` pulled back along `φ`, followed by `orientationSheafPushforwardIsoOfIsHomeomorph`
-for those charts. -/
+orientation sheaf of `N`: this is `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` for
+the homeomorphism `hφ.homeomorph φ`. -/
 def orientationSheafPushforwardIsoOfFinrankEq (hE : finrank ℝ E₁ = finrank ℝ E₂)
     (φ : C(M, N)) (hφ : IsHomeomorph φ) :
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ)).obj (orientationSheaf k M I₁) ≅
       orientationSheaf k N I₂ :=
-  letI : ChartedSpace H₂ M := (hφ.homeomorph φ).symm.chartedSpace
-  (TopCat.Sheaf.pushforward _ (TopCat.ofHom φ)).mapIso
-      (eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
-        ((hφ.homeomorph φ).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≪≫
-    orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂ φ hφ
+  orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE (hφ.homeomorph φ)
 
 theorem orientationSheafPushforwardIsoOfFinrankEq_def
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : C(M, N)) (hφ : IsHomeomorph φ) :
+    orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ hφ =
+      orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE (hφ.homeomorph φ) :=
+  (rfl)
+
+/-- `orientationSheafPushforwardIsoOfFinrankEq` is the identification of the orientation sheaf of
+`M` for `I₁` with that for the charts of `N` pulled back along `φ`, pushed forward along `φ`,
+followed by `orientationSheafPushforwardIsoOfIsHomeomorph` for those charts. -/
+theorem orientationSheafPushforwardIsoOfFinrankEq_eq_trans
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : C(M, N)) (hφ : IsHomeomorph φ) :
     orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ hφ =
       letI : ChartedSpace H₂ M := (hφ.homeomorph φ).symm.chartedSpace
       (TopCat.Sheaf.pushforward _ (TopCat.ofHom φ)).mapIso
           (eqToIso (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE
             ((hφ.homeomorph φ).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≪≫
-        orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂ φ hφ :=
-  (rfl)
+        orientationSheafPushforwardIsoOfIsHomeomorph k I₂ I₂ φ hφ := by
+  rw [orientationSheafPushforwardIsoOfFinrankEq_def,
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `rfl`: `(hφ.homeomorph φ).toContinuousMap` is `φ` up to the structure eta of `C(M, N)`
+  rfl
+
+/-- `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` is
+`orientationSheafPushforwardIsoOfFinrankEq` for the underlying continuous map. -/
+theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ =
+      orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE φ.toContinuousMap φ.isHomeomorph := by
+  rw [orientationSheafPushforwardIsoOfFinrankEq_eq_trans k I₁ I₂ hE φ.toContinuousMap
+      φ.isHomeomorph,
+    φ.isHomeomorph_homeomorph, orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
+  rfl
 
 /-- For a homeomorphism `φ : M → N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, and a point `x` of `M`, the stalk at `x` of the orientation sheaf of `M` is isomorphic
@@ -148,7 +210,7 @@ private theorem orientationSheafStalkIsoOfFinrankEq_hom_eq
             ((hφ.homeomorph φ).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE))) ≫
         (orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂ φ hφ x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEq_def,
-    orientationSheafPushforwardIsoOfFinrankEq_def,
+    orientationSheafPushforwardIsoOfFinrankEq_eq_trans,
     orientationSheafStalkIsoOfIsHomeomorph_def]
   exact TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom (f := TopCat.ofHom φ)
     hφ.isInducing _ _ x
@@ -323,6 +385,25 @@ theorem pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorp
   -- the component of the pushforward of the identification is the identification over `a⁻¹ V`
   exact (reassoc_of% (hgerm (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)
     ((Opens.map (TopCat.ofHom a)).obj V) x hV)) _
+
+/-- `pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom` for a
+homeomorphism `a : M ≃ₜ N`, with the transports `orientationSheafPushforwardIsoOfHomeomorph`. -/
+@[reassoc]
+theorem pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (hM : I₁.interior M = I₂.interior M)
+    (hN : I₁'.interior N = I₂'.interior N) (a : M ≃ₜ N) :
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) a).hom).map
+        (eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM)) ≫
+      (orientationSheafPushforwardIsoOfHomeomorph k I₂ I₂' a).hom =
+    (orientationSheafPushforwardIsoOfHomeomorph k I₁ I₁' a).hom ≫
+      eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁' I₂' hE hN) := by
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: the pushforward along `(TopCat.isoOfHomeo a).hom` is that along
+  -- `TopCat.ofHom a.toContinuousMap` only by unfolding
+  exact pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I₁ I₂ I₁'
+    I₂' hE hM hN _ _
 
 end ChangeOfModels
 

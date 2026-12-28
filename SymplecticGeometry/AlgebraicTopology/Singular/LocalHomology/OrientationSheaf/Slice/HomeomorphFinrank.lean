@@ -56,8 +56,9 @@ and the transport along `φ`. This is the shape of
 `φ⁻¹`, `φ_C⁻¹` and `L⁻¹`, composed with the isomorphism `φ_C⁻¹^* ≅ (φ_C)_*` of
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom`: that isomorphism turns the transport along `φ_C`
 into the pullback isomorphism along `φ_C⁻¹`
-(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`), and
-likewise along `φ`; it commutes with the twist (`TopCat.Sheaf`'s
+(through `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq` and
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
+), and likewise along `φ`; it commutes with the twist (`TopCat.Sheaf`'s
 `pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_pushforwardSheafComposeIso_inv`);
 and it writes the inverse base change isomorphism through the identifications of pullbacks
 (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom`).
@@ -291,6 +292,9 @@ theorem pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwar
     simp
   have key := h'.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq
     k h hE₀.symm hE.symm φ.symm φC.symm hφC' L.symm hν'
+  -- the transports along `φ_C` and `φ` in their `Homeomorph` form
+  rw [← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
+    ← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
   -- compose both sides with the isomorphism `φ_C⁻¹^* ≅ (φ_C)_*`; on the left, its naturality and
   -- the comparison of the transports along `φ_C` and `φ_C⁻¹` give the pullback form for `φ⁻¹`
   refine (cancel_epi ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
@@ -298,11 +302,12 @@ theorem pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwar
   refine Eq.trans ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
     (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC)).hom.naturality_assoc
     (h'.sliceOrientationSheafIso k).hom
-    (orientationSheafPushforwardIsoOfFinrankEq k I₁ I hE φC.toContinuousMap
-        φC.isHomeomorph).hom).symm ?_
-  refine Eq.trans (whisker_eq _
-    (pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
-      k I₁ I hE φC)) (key.trans ?_)
+    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I hE φC).hom).symm ?_
+  -- the lemma's name is too long to be indented
+  have hC :=
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
+      k I₁ I hE φC
+  refine Eq.trans (whisker_eq _ hC) (key.trans ?_)
   -- the twist moved past the pullback along `φ_C⁻¹` and past the pushforward along `φ_C`
   open TopCat.Sheaf in
   refine Eq.trans ?_ (
