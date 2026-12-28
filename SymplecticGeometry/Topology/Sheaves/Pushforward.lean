@@ -705,10 +705,7 @@ theorem pushforwardCompPushforwardIso_hom_app {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} 
     (pushforwardCompPushforwardIso C h).hom.app F =
       eqToHom ((pushforward_obj_of_eq_comp rfl F).symm.trans (pushforward_obj_of_eq_comp h F)) := by
   rw [pushforwardCompPushforwardIso_def, Iso.trans_hom, NatTrans.comp_app,
-    pushforwardCompIsoOfEq_hom_app]
-  ext1
-  rw [ObjectProperty.FullSubcategory.comp_hom, pushforwardComp_hom_app_hom_eq_id]
-  exact Category.comp_id _
+    pushforwardCompIsoOfEq_hom_app, pushforwardComp_hom_app, eqToHom_trans]
 
 /-- The pushforward of a sheaf along a map out of an empty space is a zero object: the preimage of
 every open set is empty, where the sections of a sheaf form a terminal object. -/

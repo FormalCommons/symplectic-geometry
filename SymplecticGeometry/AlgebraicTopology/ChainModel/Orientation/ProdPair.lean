@@ -41,8 +41,8 @@ On ambient points both are the triangulation homeomorphism of `X.prod Y`, which 
 triangulation homeomorphisms of `X` and `Y` (`TauCeti.OrderedTriangulation.prod_e`).
 
 These are the maps through which the comparison of the staircase product with the cross product of
-pairs (`singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology`, in the
-namespace `TauCeti.OrderedSimplicialChain`) and the identification of orientation modules with
+pairs (`singularHomologyCrossRelPairLinear_relativeOrderedSimplicialHomologyIsoSingularHomology`, in
+the namespace `TauCeti.OrderedSimplicialChain`) and the identification of orientation modules with
 singular homology (`SymplecticGeometry.PLCell.orientationEquivSingularHomology`) see the product
 stratum.
 

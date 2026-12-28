@@ -266,18 +266,22 @@ theorem localHomologyLinearCross_comp_localHomologyRestriction (x : X) (y : Y) (
   localHomologyMulCrossAt_comp_localHomologyRestriction _ x y p q _ rfl
 
 /-- The cross product of local homology at points is the cross product of the pairs
-`(X, X ∖ {x})` and `(Y, Y ∖ {y})`, followed by the multiplication `k ⊗ k → k` of the coefficients
-and by the identification of the product of the pairs with `(X × Y, X × Y ∖ {(x, y)})`. -/
+`(X, X ∖ {x})` and `(Y, Y ∖ {y})` with coefficients in `k`
+(`TopCat.singularHomologyCrossRelPairLinear`), followed by the identification of the product of
+the pairs with `(X × Y, X × Y ∖ {(x, y)})`. -/
 theorem localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonIso (x : X) (y : Y)
     (p q : ℕ) :
     localHomologyLinearCross k x y p q =
-      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
-          (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) p q _ rfl ≫
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ _ ≫
+      TopCat.singularHomologyCrossRelPairLinear k (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ p q _ rfl ≫
         TopPair.singularHomologyMap (TopPair.prodComplSingletonIso x y).hom _ _ := by
   rw [localHomologyLinearCross_def,
     localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopCat.singularHomologyCrossRelPairLinear_def, Category.assoc]
+  -- the cross product at points is written with the coefficients `𝟙_ (ModuleCat k)`,
+  -- `TopCat.singularHomologyCrossRelPairLinear` with `ModuleCat.of k k`: the same module by
+  -- definition
+  rfl
 
 /-- **Naturality of the cross product of local homology** in maps `f : X → X'` and
 `g : Y → Y'` with `f ⁻¹' {x'} ⊆ {x}` and `g ⁻¹' {y'} ⊆ {y}`: `f_* a × g_* b = (f × g)_* (a × b)`. -/
@@ -310,6 +314,7 @@ theorem bijective_localHomologyLinearCross {E : Type w} [NormedAddCommGroup E] [
   have hpair := (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k))
     (TopPair.prodComplSingletonIso x y) (finrank ℝ E + a)).toLinearEquiv.bijective
   rw [localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    TopCat.singularHomologyCrossRelPairLinear_def, Category.assoc,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.coe_comp, LinearMap.coe_comp]
   exact hpair.comp (hcoeff.comp hcross)
 
@@ -363,11 +368,16 @@ theorem localHomologyLinearCross_zero_comp_eqToHom {E F : Type w} [TopologicalSp
           (λ_ (𝟙_ (ModuleCat.{w} k))).hom N := by
   subst h
   rw [eqToHom_refl, Category.comp_id,
-    localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonIso]
+    localHomologyLinearCross_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    TopCat.singularHomologyCrossRelPairLinear_def]
   simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
     ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
   simp only [complZeroProdPairIso_hom_eq_ofSubsetMap, TopPair.prodComplSingletonIso_hom,
     Category.assoc, TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+  -- Tau Ceti's cross product is written with the coefficients `𝟙_ (ModuleCat k)`,
+  -- `TopCat.singularHomologyCrossRelPairLinear` with `ModuleCat.of k k`: the same module by
+  -- definition
+  rfl
 
 end Cross
 
