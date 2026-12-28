@@ -49,6 +49,9 @@ spaces.
   `G`-bundle for an atlas exactly when its charts turn the action of `G` into multiplication on
   the fibre coordinate; `SymplecticGeometry.OrbitFiber.trivialization_apply_smul` is the forward
   direction.
+* `SymplecticGeometry.HasPrincipalOrbitBundle`: the orbit projection `X → X ⧸ G` is a principal
+  `G`-bundle, for some atlas of it; the action is then free
+  (`SymplecticGeometry.HasPrincipalOrbitBundle.isCancelSMul`).
 
 ## References
 
@@ -170,6 +173,42 @@ theorem principalBundle_iff (A : MapFiber.Atlas G (Quotient.mk (orbitRel G X))) 
 end Principal
 
 end OrbitFiber
+
+section HasPrincipalOrbitBundle
+
+variable [TopologicalSpace G] [TopologicalSpace X]
+
+variable (G X) in
+/-- The orbit projection `X → X ⧸ G` of an action of a commutative topological group `G` is a
+principal `G`-bundle: there is an atlas `A` of local trivializations of the orbit projection for
+which the orbit fibres `OrbitFiber G X`, with `G` acting on the right as it acts on `X`, form a
+`TauCeti.PrincipalBundle`. -/
+def HasPrincipalOrbitBundle : Prop :=
+  ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
+    letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)
+
+/-- Unfolding `HasPrincipalOrbitBundle G X`: some atlas of the orbit projection makes the orbit
+fibres a principal `G`-bundle. -/
+theorem hasPrincipalOrbitBundle_def : HasPrincipalOrbitBundle G X ↔
+    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
+      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X) :=
+  Iff.rfl
+
+/-- The orbit projection is a principal `G`-bundle as soon as the orbit fibres form a principal
+`G`-bundle for one atlas `A`. -/
+theorem HasPrincipalOrbitBundle.intro (A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)))
+    (hA : letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)) :
+    HasPrincipalOrbitBundle G X :=
+  hasPrincipalOrbitBundle_def.2 ⟨A, hA⟩
+
+/-- If the orbit projection `X → X ⧸ G` is a principal `G`-bundle, the action of `G` on `X` is
+free. -/
+theorem HasPrincipalOrbitBundle.isCancelSMul (h : HasPrincipalOrbitBundle G X) :
+    IsCancelSMul G X :=
+  let ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 h
+  OrbitFiber.isCancelSMul A hA
+
+end HasPrincipalOrbitBundle
 
 end SymplecticGeometry
 

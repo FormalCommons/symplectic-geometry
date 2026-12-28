@@ -93,7 +93,8 @@ projection $E(Y) \to ES^1$: over the points of $B(Y)$ whose $ES^1$ coordinate ha
 ## Main results
 
 * `SymplecticGeometry.circleBorel.isPrincipal`: $\pi : E(Y) \to B(Y)$ is a principal
-  `Circle`-bundle.
+  `Circle`-bundle, for the atlas `circleBorel.atlas`; `circleBorel.hasPrincipalOrbitBundle` states
+  it as `SymplecticGeometry.HasPrincipalOrbitBundle`.
 
 ## Implementation notes
 
@@ -1054,6 +1055,10 @@ theorem isPrincipal :
     letI := (atlas P).fiberBundle
     TauCeti.PrincipalBundle Circle (OrbitFiber Circle (totalSpace P)) :=
   principalBundle_milnorOrbitAtlas _ _ _
+
+/-- The orbit projection of $E(Y)$ is a principal `Circle`-bundle. -/
+theorem hasPrincipalOrbitBundle : HasPrincipalOrbitBundle Circle (totalSpace P) :=
+  .intro _ (isPrincipal P)
 
 end circleBorel
 
