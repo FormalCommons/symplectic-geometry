@@ -93,7 +93,9 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
 * The instances `CompactSpace X` and `T2Space X`: a cell is compact and Hausdorff.
 * `SymplecticGeometry.PLCell.eq_of_stratum_le_of_subcomplex_eq_simplex`: if the subcomplex of a
-  stratum is a single vertex, its closed stratum is a point.
+  stratum is a single vertex, its closed stratum is a point;
+  `SymplecticGeometry.PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero`: the subcomplex of a
+  stratum of dimension `0` is a single vertex.
 * `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear;
   `SymplecticGeometry.PLCell.isPLMap_face_iff`: a map into a face is piecewise linear exactly when
   its composite with that inclusion is; `SymplecticGeometry.PLCell.isPLMap_face_inclusion`: the
@@ -258,6 +260,11 @@ theorem eq_of_stratum_le_of_subcomplex_eq_simplex {s : X.Idx} {v : X.triangulati
     exact AbstractSimplicialComplex.Realization.eq_vertex_of_support_eq _ _
       ((Finset.Nonempty.subset_singleton_iff hx.1).mp hx.2)
   exact X.triangulation.e.symm.injective ((key hx).trans (key hy).symm)
+
+/-- The subcomplex of a stratum of dimension `0` of a cell is a single vertex. -/
+theorem exists_subcomplex_eq_simplex_of_dim_eq_zero {s : X.Idx} (hs : X.dim s = 0) :
+    ∃ v, X.subcomplex s = PreAbstractSimplicialComplex.simplex {v} :=
+  PreAbstractSimplicialComplex.isPseudomanifold_zero_iff.mp (hs ▸ X.isPseudomanifold s)
 
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
 coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`

@@ -64,10 +64,13 @@ These maps, for all `p` and `q`, form the morphism of complexes
 equivariant chains of `Y` and of `Y'` to the truncation `ChainComplex.truncate` of the complex of
 equivariant chains of `Y.prod Y'`, whose module in degree `n` is that of degree `n + 1`: the
 product raises degrees by one, as `SymplecticGeometry.CircleMFSet.transfer` does. Over a
-commutative ring `R`, the product of chains of degrees `p` and `q` is the base change
-`SymplecticGeometry.CircleMFSet.chainsCross` of the product over `ℤ`, through Mathlib's
-`TensorProduct.AlgebraTensorModule.distribBaseChange`; its Leibniz rule is that over `ℤ` on the
-elements `1 ⊗ x`, which span the chains over `R`, and these maps form the morphism of complexes
+commutative ring `R`, the product of chains of degrees `p` and `q`,
+`SymplecticGeometry.CircleMFSet.chainsCross`, is in the same way the cross product over `R`
+`SymplecticGeometry.MFSet.Family.Pairing.chainsCross` under `prodPairing`, followed by the shift
+over `R` `SymplecticGeometry.MFSet.Family.chainsCircleShear`; it is also the base change of the
+product over `ℤ` (`SymplecticGeometry.CircleMFSet.chainsCross_tmul_tmul`). Its Leibniz rules are
+those of `SymplecticGeometry.MFSet.Family.Pairing.chains_d_comp_chainsCross` followed by the
+shift, and these maps form the morphism of complexes
 `SymplecticGeometry.CircleMFSet.chainsProd w`. As
 `SymplecticGeometry.MFSet.Family.Pairing.intChainComplexCross` and
 `SymplecticGeometry.MFSet.Family.Pairing.chainsProd` (`MFSet/Chains/Family/Prod.lean`), both are
@@ -420,11 +423,13 @@ end Complex
 
 /-! ### The product over a commutative ring
 
-For a commutative ring `R`, the equivariant chains over `R` are those over `ℤ` with their scalars
-extended to `R`, so the product over `R` is the base change of the product over `ℤ`, read through
-`TensorProduct.AlgebraTensorModule.distribBaseChange`, as for
-`SymplecticGeometry.MFSet.Family.Pairing.chainsCross`. Its Leibniz rule follows from the one over
-`ℤ` on the elements `1 ⊗ x`, which span the chains over `R`. -/
+For a commutative ring `R`, the product over `R` is the cross product of chains over `R`
+`SymplecticGeometry.MFSet.Family.Pairing.chainsCross` under
+`SymplecticGeometry.CircleMFSet.prodPairing`, followed by the shift over `R`
+`SymplecticGeometry.MFSet.Family.chainsCircleShear`, as over `ℤ`. Its Leibniz rules are those of
+`SymplecticGeometry.MFSet.Family.Pairing.chains_d_comp_chainsCross` followed by the shift, which
+commutes with the differentials (`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`).
+-/
 
 section Ring
 
@@ -437,25 +442,25 @@ variable {Y : CircleMFSet.{v}} {Y' : CircleMFSet.{v'}} {X : Type w} {X' : Type w
 variable (Y Y' X X' R) in
 /-- The **product of equivariant chains** over `R` of degree `p` of `Y` on `X` and of degree `q`
 of `Y'` on `X'`, with values in the equivariant chains over `R` of degree `n + 1` of `Y.prod Y'`
-on `X × X'`, for `p + q = n` and an orientation `w` of the model circle: the base change of
-`SymplecticGeometry.CircleMFSet.intChainsCross`, which sends `(r ⊗ a) ⊗ (s ⊗ b)` to
-`(r * s) ⊗ (a × b)`. -/
+on `X × X'`, for `p + q = n` and an orientation `w` of the model circle: the cross product of
+chains over `R` `SymplecticGeometry.MFSet.Family.Pairing.chainsCross` under
+`SymplecticGeometry.CircleMFSet.prodPairing`, followed by the shift
+`SymplecticGeometry.MFSet.Family.chainsCircleShear R w n`. It sends `(r ⊗ a) ⊗ (s ⊗ b)` to
+`(r * s) ⊗ (a × b)`, where `a × b` is the product over `ℤ`
+(`SymplecticGeometry.CircleMFSet.chainsCross_tmul_tmul`). -/
 def chainsCross (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q = n) :
     (Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q →ₗ[R]
       ((Y.prod Y').chains (X × X') R).X (n + 1) :=
-  (intChainsCross Y Y' X X' w p q n h).baseChange R ∘ₗ
-    (TensorProduct.AlgebraTensorModule.distribBaseChange ℤ R
-      ((Y.equivariantFamily X).intChains p)
-      ((Y'.equivariantFamily X').intChains q)).symm.toLinearMap
+  ((Y.prod Y').equivariantFamily (X × X')).chainsCircleShear R w n ∘ₗ
+    (prodPairing Y Y' X X').chainsCross R p q n h
 
 variable (Y Y' X X' R) in
-/-- `SymplecticGeometry.CircleMFSet.chainsCross` unfolded. -/
+/-- `SymplecticGeometry.CircleMFSet.chainsCross` is the shift over `R` of the cross product of
+chains over `R` under `SymplecticGeometry.CircleMFSet.prodPairing`. -/
 theorem chainsCross_def (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q = n) :
     chainsCross Y Y' X X' R w p q n h =
-      (intChainsCross Y Y' X X' w p q n h).baseChange R ∘ₗ
-        (TensorProduct.AlgebraTensorModule.distribBaseChange ℤ R
-          ((Y.equivariantFamily X).intChains p)
-          ((Y'.equivariantFamily X').intChains q)).symm.toLinearMap :=
+      ((Y.prod Y').equivariantFamily (X × X')).chainsCircleShear R w n ∘ₗ
+        (prodPairing Y Y' X X').chainsCross R p q n h :=
   (rfl)
 
 /-- The product over `R` sends `(r ⊗ a) ⊗ (s ⊗ b)` to `(r * s) ⊗ (a × b)`, where `a × b` is the
@@ -465,8 +470,8 @@ theorem chainsCross_tmul_tmul (w : PLCell.circle.orientation ⊤) {p q n : ℕ} 
     (b : (Y'.equivariantFamily X').intChains q) :
     chainsCross Y Y' X X' R w p q n h ((r ⊗ₜ a) ⊗ₜ (s ⊗ₜ b)) =
       (r * s) ⊗ₜ intChainsCross Y Y' X X' w p q n h (a ⊗ₜ b) := by
-  rw [chainsCross_def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-    TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul, LinearMap.baseChange_tmul]
+  rw [chainsCross_def, LinearMap.comp_apply, Pairing.chainsCross_tmul_tmul,
+    chainsCircleShear_tmul, intChainsCross_def, LinearMap.comp_apply]
 
 /-- The product over `R` of `[g, r ⊗ z]` and `[g', s ⊗ z']` is the product of generators
 `EquivariantFamily.prod g g'`, read in degree `n + 1`, at `r * s` times the orientation
@@ -485,8 +490,8 @@ theorem chainsCross_chainsLof_tmul (w : PLCell.circle.orientation ⊤) {p q n : 
   exact (chainsLof_tmul _ _ _).symm
 
 /-- The **Leibniz rule** for the product of equivariant chains over `R`, on chains of degrees
-`p + 1` and `q + 1`: the base change of
-`SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross`. -/
+`p + 1` and `q + 1`: the shift over `R` of
+`SymplecticGeometry.MFSet.Family.Pairing.chains_d_comp_chainsCross` for `prodPairing`. -/
 theorem chains_d_comp_chainsCross (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
     (h : p + 1 + (q + 1) = n + 1) :
     (((Y.prod Y').chains (X × X') R).d (n + 1 + 1) (n + 1)).hom ∘ₗ
@@ -496,16 +501,9 @@ theorem chains_d_comp_chainsCross (w : PLCell.circle.orientation ⊤) {p q n : �
         (-1 : ℤ) ^ (p + 1) •
           chainsCross Y Y' X X' R w (p + 1) q n (by omega) ∘ₗ
             ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X (p + 1)) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, chains_d_apply, LinearMap.baseChange_tmul, chainsCross_tmul_tmul,
-    mul_one,
-    ← LinearMap.comp_apply (((Y.prod Y').equivariantFamily (X × X')).intDifferential (n + 1)),
-    intDifferential_comp_intChainsCross w h, LinearMap.add_apply, LinearMap.smul_apply,
-    LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul,
-    tmul_add, tmul_smul]
+  rw [chainsCross_def, chainsCross_def, chainsCross_def, ← LinearMap.comp_assoc,
+    chains_d_comp_chainsCircleShear, LinearMap.comp_assoc, Pairing.chains_d_comp_chainsCross,
+    LinearMap.comp_add, LinearMap.comp_smul, LinearMap.comp_assoc, LinearMap.comp_assoc]
 
 /-- The Leibniz rule for the product of equivariant chains over `R` of degrees `0` and `q + 1`. -/
 theorem chains_d_comp_chainsCross_zero_left (w : PLCell.circle.orientation ⊤) {q n : ℕ}
@@ -514,13 +512,8 @@ theorem chains_d_comp_chainsCross_zero_left (w : PLCell.circle.orientation ⊤) 
         chainsCross Y Y' X X' R w 0 (q + 1) (n + 1) h =
       chainsCross Y Y' X X' R w 0 q n (by omega) ∘ₗ
         ((Y'.chains X' R).d (q + 1) q).hom.lTensor ((Y.chains X R).X 0) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, mul_one,
-    ← LinearMap.comp_apply (((Y.prod Y').equivariantFamily (X × X')).intDifferential (n + 1)),
-    intDifferential_comp_intChainsCross_zero_left w h, LinearMap.comp_apply,
-    LinearMap.lTensor_tmul]
+  rw [chainsCross_def, chainsCross_def, ← LinearMap.comp_assoc, chains_d_comp_chainsCircleShear,
+    LinearMap.comp_assoc, Pairing.chains_d_comp_chainsCross_zero_left, LinearMap.comp_assoc]
 
 /-- The Leibniz rule for the product of equivariant chains over `R` of degrees `p + 1` and `0`. -/
 theorem chains_d_comp_chainsCross_zero_right (w : PLCell.circle.orientation ⊤) {p n : ℕ}
@@ -529,13 +522,8 @@ theorem chains_d_comp_chainsCross_zero_right (w : PLCell.circle.orientation ⊤)
         chainsCross Y Y' X X' R w (p + 1) 0 (n + 1) h =
       chainsCross Y Y' X X' R w p 0 n (by omega) ∘ₗ
         ((Y.chains X R).d (p + 1) p).hom.rTensor ((Y'.chains X' R).X 0) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, mul_one,
-    ← LinearMap.comp_apply (((Y.prod Y').equivariantFamily (X × X')).intDifferential (n + 1)),
-    intDifferential_comp_intChainsCross_zero_right w h, LinearMap.comp_apply,
-    LinearMap.rTensor_tmul]
+  rw [chainsCross_def, chainsCross_def, ← LinearMap.comp_assoc, chains_d_comp_chainsCircleShear,
+    LinearMap.comp_assoc, Pairing.chains_d_comp_chainsCross_zero_right, LinearMap.comp_assoc]
 
 end Ring
 

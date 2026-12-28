@@ -19,7 +19,7 @@ import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 On a tree of spheres `C : TreeCurve L` with Möbius coordinates `Z e` at the branches, the cross
 ratios `TreeCurve.branchCrossRatios C Z σ τ m` of the plumbing are computed from the vectors of
-the marks on the component `plumbComponent C q` of each quadruple `q`
+the marks on the component `crossRatioComponent C q` of each quadruple `q`
 (`Smooth/Plumbing/Branch.lean`). If the gluing parameter `τ f` of a node does not vanish, the
 branch matrix over `f` is invertible, so two marks beyond `f` whose vectors are independent on
 the far side of `f` stay independent on the near side. This file uses that to show that some
@@ -27,8 +27,8 @@ cross ratios stay finite when a node is glued, and that gluing a node of a new s
 new mark off the node locus:
 
 * `TreeCurve.eventually_branchCrossRatios_ne_infty_of_crosses`: if `q 2` and `q 3` lie beyond a
-  branch `e` out of `plumbComponent C q` and project to distinct points of its target, then near
-  the base parameters `((0, 0), m₀)` the cross ratio at `q` is finite wherever `τ e.1 ≠ 0`;
+  branch `e` out of `crossRatioComponent C q` and project to distinct points of its target, then
+  near the base parameters `((0, 0), m₀)` the cross ratio at `q` is finite wherever `τ e.1 ≠ 0`;
 * `TreeCurve.exists_eventually_branchCrossRatios_optionQuad_ne_infty`: on a stable tree with
   labels `Option L`, for each branch `e` out of the component of the mark `none`, there are labels
   `a ≠ a'` beyond `e` and `b` not beyond it whose quadruple `(none, b, a, a')` has this property;
@@ -66,10 +66,10 @@ variable {L : Type u}
 /-- **A cross ratio across a glued node is finite near the base parameters.** Let the matrices
 `Z e` be invertible and let `y` be homogeneous coordinates of the special points as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`. Let `e` be a branch out of the component
-`plumbComponent C q` such that the marks of `q 2` and `q 3` lie beyond `e` and project to
+`crossRatioComponent C q` such that the marks of `q 2` and `q 3` lie beyond `e` and project to
 distinct points of its target. Then for all `((σ, τ), m)` near `((0, 0), m₀)`, where
 `m₀ j = y (.inr j)`, the cross ratio `TreeCurve.branchCrossRatios C Z σ τ m q` is finite if
-`τ e.1 ≠ 0`: the vectors of `q 2` and `q 3` on `plumbComponent C q` are their vectors on the
+`τ e.1 ≠ 0`: the vectors of `q 2` and `q 3` on `crossRatioComponent C q` are their vectors on the
 target of `e` carried by the branch matrix of `e`, which is invertible. -/
 theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
@@ -78,7 +78,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
     {e : (serreGraph C.data).E} {q : Fin 4 ↪ L}
-    (hq : C.plumbComponent q = (serreGraph C.data).src e)
+    (hq : C.crossRatioComponent q = (serreGraph C.data).src e)
     (h2 : (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point (q 2)).1 e)
     (h3 : (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point (q 3)).1 e)
     (h23 : C.pointToward ((serreGraph C.data).tgt e) (q 2) ≠
@@ -103,7 +103,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     refine C.eventually_det_markVector_ne_zero hM hm ?_
     simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
       branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h
-  have h01 := (C.pairwise_ne_pointToward_plumbComponent q).1
+  have h01 := (C.pairwise_ne_pointToward_crossRatioComponent q).1
   rw [hq] at h01
   filter_upwards [hev h01, hev h23] with p hp01 hp23 hτ
   set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
@@ -111,7 +111,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
   have hMe : (M e).det ≠ 0 :=
     C.det_branchMatrix_ne_zero hτ ((det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet e))
       ((det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet _))
-  have hden : C.crossRatioDen M p.2 (C.plumbComponent q) q ≠ 0 := by
+  have hden : C.crossRatioDen M p.2 (C.crossRatioComponent q) q ≠ 0 := by
     rw [crossRatioDen_def, hq, C.markVector_eq_mulVec_of_crosses M p.2 h2,
       C.markVector_eq_mulVec_of_crosses M p.2 h3, det_of_mulVec_mulVec]
     exact mul_ne_zero hp01 (mul_ne_zero hMe hp23)
@@ -180,8 +180,8 @@ theorem exists_eventually_branchCrossRatios_optionQuad_ne_infty [Fintype L]
   have hba' : b ≠ a' := by rintro rfl; exact hbe ha'
   have haa' : a ≠ a' := by rintro rfl; exact hij rfl
   refine ⟨b, a, a', hba, hba', haa', hi, hj, fun h ↦ hbe ((hfl _).2 h), ?_⟩
-  have hq : C.plumbComponent (optionQuad b a a' hba hba' haa') = s := by
-    refine (C.eq_plumbComponent_iff.2 ?_).symm
+  have hq : C.crossRatioComponent (optionQuad b a a' hba hba' haa') = s := by
+    refine (C.eq_crossRatioComponent_iff.2 ?_).symm
     simp only [coe_optionQuad, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.head_cons, Matrix.tail_cons]
     exact ⟨hbn.symm, ha ▸ hn, ha ▸ hbe⟩
@@ -264,35 +264,17 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
   have hcont := ((C'.eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
     (j₀ := none) y' (fun p q h hd ↦ Or.inl (hy' p q h hd)) hZ').self_of_nhds)
   -- The two branches out of the new sphere, over the nodes `some f` and `none`.
-  have hs₁ : (serreGraph C'.data).src (Option.some f, true) = none := by
-    rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_some_self]
-  have hs₂ : (serreGraph C'.data).src (none, false) = none := by
-    rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_none]
+  have hs₁ := serreGraph_src_bubbleNodeData_some_self_true C f
+  have hs₂ := serreGraph_src_bubbleNodeData_none_false C f
   obtain ⟨b₁, a₁, a₁', hba₁, hba₁', haa₁, ha₁, ha₁', hb₁, hev₁⟩ :=
     C.exists_eventually_branchCrossRatios_bubbleNode_ne_infty hC hdet y hy hZ f hs₁
   obtain ⟨b₂, a₂, a₂', hba₂, hba₂', haa₂, ha₂, ha₂', hb₂, hev₂⟩ :=
     C.exists_eventually_branchCrossRatios_bubbleNode_ne_infty hC hdet y hy hZ f hs₂
-  -- On the new sphere the old marks project to `0` or `∞`, and the new mark to `1`.
-  have hP (j : L) : C'.pointToward none (Option.some j) = ((0 : ℂ) : OnePoint ℂ) ∨
-      C'.pointToward none (Option.some j) = ∞ := by
-    rw [pointToward_bubbleNode_none_some]
-    split_ifs <;> simp
-  have hn (j : L) : C'.pointToward none none ≠ C'.pointToward none (Option.some j) := by
-    rw [pointToward_bubbleNode_none_none]
-    rcases hP j with h | h <;> rw [h]
-    · exact fun h ↦ one_ne_zero (OnePoint.coe_injective h)
-    · exact OnePoint.coe_ne_infty 1
-  -- Marks beyond a branch out of the new sphere project to its flag point, the others do not.
-  have hfl {e : (serreGraph C'.data).E} (hs : (serreGraph C'.data).src e = none) {a a' b : L}
-      (ha : (serreGraph C'.data).Crosses none (C'.marking.point (Option.some a)).1 e)
-      (ha' : (serreGraph C'.data).Crosses none (C'.marking.point (Option.some a')).1 e)
-      (hb : ¬(serreGraph C'.data).Crosses none (C'.marking.point (Option.some b)).1 e) :
-      C'.pointToward none (Option.some a') = C'.pointToward none (Option.some a) ∧
-        C'.pointToward none (Option.some b) ≠ C'.pointToward none (Option.some a) := by
-    rw [(pointToward_eq_flagPoint_iff hs).2 ha, (pointToward_eq_flagPoint_iff hs).2 ha']
-    exact ⟨rfl, fun h ↦ hb ((pointToward_eq_flagPoint_iff hs).1 h)⟩
-  obtain ⟨h₁a, h₁b⟩ := hfl hs₁ ha₁ ha₁' hb₁
-  obtain ⟨h₂a, h₂b⟩ := hfl hs₂ ha₂ ha₂' hb₂
+  -- Marks beyond a branch out of the new sphere share its flag point, the others do not.
+  have h₁a := (pointToward_eq_pointToward_iff_crosses hs₁ ha₁).2 ha₁'
+  have h₁b := (pointToward_eq_pointToward_iff_crosses hs₁ ha₁).not.2 hb₁
+  have h₂a := (pointToward_eq_pointToward_iff_crosses hs₂ ha₂).2 ha₂'
+  have h₂b := (pointToward_eq_pointToward_iff_crosses hs₂ ha₂).not.2 hb₂
   -- Each set of labels fails to witness the node locus near the base parameters.
   have key (A : Set L) : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C'.data).E → ℂ) × (C'.Flag → ℂ)),
         fun j ↦ y' (.inr j)),
@@ -326,16 +308,18 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
       refine mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad hD
         (P₁ := D.pointToward none (Option.some a₁)) (P₂ := D.pointToward none (Option.some b₁))
         ?_ ?_ ?_ ⟨a, ha⟩ ⟨b, hb⟩ h j k
-      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2 (hn a₁)
-      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2 (hn b₁)
-      · intro j
+      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2
+          (pointToward_bubbleNode_none_none_ne_none_some f a₁)
+      · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2
+          (pointToward_bubbleNode_none_none_ne_none_some f b₁)
+      · -- On the new sphere the old marks project to `0` or `∞`, and `a₁`, `b₁` to distinct ones.
+        intro j
         refine Or.imp (pointToward_moveSpecialPoints_eq_iff hx).2
           (pointToward_moveSpecialPoints_eq_iff hx).2 ?_
-        rcases hP j with h | h <;> rcases hP a₁ with h' | h' <;> rcases hP b₁ with h'' | h'' <;>
-          first
-          | exact Or.inl (h.trans h'.symm)
-          | exact Or.inr (h.trans h''.symm)
-          | exact absurd (h''.trans h'.symm) h₁b
+        have := pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f j
+        have := pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f a₁
+        have := pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f b₁
+        grind
     rw [← hbase] at hne
     filter_upwards [((continuous_apply (optionQuad b' a' a'' hba hba' haa')).continuousAt.comp
       hcont).eventually_ne hne] with p hp _ hA
