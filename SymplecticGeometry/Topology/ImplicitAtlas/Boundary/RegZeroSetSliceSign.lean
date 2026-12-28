@@ -8,9 +8,9 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceOrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import SymplecticGeometry.Topology.Sheaves.Pushforward
 
 /-!
 # The slice comparison over the regular zeros and the boundary maps
@@ -42,10 +42,11 @@ of sheaves of `k`-modules on `W` from `Hom(Λ, w^* 𝓕_J)` to `ι_W_* ψ'^* �
 
 The square says that the first is `(-1) ^ r` times the second, with `r = dim E_(J∖I)`, the sign of
 the boundary of a product whose first factor is the normal factor `E_(J∖I)` (Pardon,
-Section 4.1). This file proves it where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`
-(`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`):
-then `W'` is empty, so `ι_W_*` of any sheaf is a zero object, as in
-`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`.
+Section 4.1). This file proves it for every `I ⊆ J`
+(`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`), from the
+same square on the slice `C = regLocusSlice h`
+(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`) and the two
+equations below.
 
 Both sides are pulled back from the slice `C = regLocusSlice h` by one map,
 `regZeroSetSlicePullbackMap`. It carries a morphism on `C` to `W` by the pullback along the
@@ -264,22 +265,6 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_def {I J : Finset A} (h : I �
             k h).hom :=
   (rfl)
 
-/-- **The slice comparison over the regular zeros and the boundary maps, where
-`dim X_I^reg = 0`.** Let `I ⊆ J` and `r = dim E_(J∖I)`. Where
-`halfSpaceFunctionalOrZero (regLocusDim I) = 0`, the morphism
-`regZeroSetFootprintBoundarySliceOrientationSheafMap`, made of the slice comparison of `𝒜` and
-the boundary map `δ_I`, is `(-1) ^ r` times `regZeroSetBoundarySliceOrientationSheafMap`, made of
-the boundary map `δ_J` and the slice comparison of the boundary atlas. In this case the part
-`W'` of the boundary atlas is empty (`isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero`), and
-both land in a zero object (`TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty`). -/
-theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero
-    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
-    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
-      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
-        𝒜.regZeroSetBoundarySliceOrientationSheafMap k h := by
-  have := 𝒜.isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero h hf
-  exact (TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty _ _).eq_of_tgt _ _
-
 /-! ### Carrying a morphism on the slice to the part `W_IJ` -/
 
 /-- **A morphism on the slice carried to the part `W_IJ`.** With the notation of
@@ -479,6 +464,29 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
     ← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).hom.app _),
     reassoc_of% cube]
   simp [← Functor.map_comp]
+
+/-! ### The sign -/
+
+/-- **The slice comparison over the regular zeros and the boundary maps.** Let `I ⊆ J` and
+`r = dim E_(J∖I)`. On the part `W = regZeroSetSlice h` of the regular zero set at `J`, the
+morphism `regZeroSetFootprintBoundarySliceOrientationSheafMap`, made of the slice comparison
+`regZeroSetSliceNormalOrientationIso` of `𝒜` and the boundary map `δ_I`, is `(-1) ^ r` times
+`regZeroSetBoundarySliceOrientationSheafMap`, made of the boundary map `δ_J` and the slice
+comparison of the boundary atlas `𝒜'`.
+
+Both sides are `regZeroSetSlicePullbackMap` of the corresponding sides on the slice
+`C = regLocusSlice h` (`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map` and
+`regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map`), and on `C` the two sides differ by
+`(-1) ^ r` (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`).
+The sign passes through `regZeroSetSlicePullbackMap`, which is additive. -/
+theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap
+    {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+        𝒜.regZeroSetBoundarySliceOrientationSheafMap k h := by
+  rw [regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map,
+    regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map,
+    regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap, map_zsmul]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
