@@ -11,7 +11,6 @@ public import SymplecticGeometry.Topology.Sheaves.Compose
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceOrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
 import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
-import SymplecticGeometry.Topology.Sheaves.Pushforward
 
 /-!
 # The slice comparison over the regular zeros and the boundary maps
@@ -47,11 +46,7 @@ Section 4.1). This file proves it for every `I ⊆ J`
 (`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`), by pulling
 back along `r : W → C` the same square on the slice `C = regLocusSlice h`
 (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`) through the
-two equations below; the sign passes through `r^*` since that functor is additive. Where
-`halfSpaceFunctionalOrZero (regLocusDim I) = 0` there is also a direct proof
-(`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`):
-then `W'` is empty, so `ι_W_*` of any sheaf is a zero object, as in
-`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`.
+two equations below; the sign passes through `r^*` since that functor is additive.
 
 The side through `δ_I` on `W` is the pullback along the inclusion `r : W → C` of the side through
 `δ_I` on the slice `C = regLocusSlice h`, `regLocusFootprintBoundarySliceOrientationSheafMap` of
@@ -265,22 +260,6 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_def {I J : Finset A} (h : I �
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceNormalOrientationIso
             k h).hom :=
   (rfl)
-
-/-- **The slice comparison over the regular zeros and the boundary maps, where
-`dim X_I^reg = 0`.** Let `I ⊆ J` and `r = dim E_(J∖I)`. Where
-`halfSpaceFunctionalOrZero (regLocusDim I) = 0`, the morphism
-`regZeroSetFootprintBoundarySliceOrientationSheafMap`, made of the slice comparison of `𝒜` and
-the boundary map `δ_I`, is `(-1) ^ r` times `regZeroSetBoundarySliceOrientationSheafMap`, made of
-the boundary map `δ_J` and the slice comparison of the boundary atlas. In this case the part
-`W'` of the boundary atlas is empty (`isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero`), and
-both land in a zero object (`TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty`). -/
-theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero
-    {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
-    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
-      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
-        𝒜.regZeroSetBoundarySliceOrientationSheafMap k h := by
-  have := 𝒜.isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero h hf
-  exact (TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty _ _).eq_of_tgt _ _
 
 /-! ### The side through `δ_I` as a pullback from the slice -/
 
