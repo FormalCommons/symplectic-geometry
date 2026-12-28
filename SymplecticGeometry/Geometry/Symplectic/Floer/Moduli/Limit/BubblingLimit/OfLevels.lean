@@ -199,8 +199,9 @@ def ofLevels (h : k + 1 = ∑ r, (K r + 1)) (lev : Fin (k + 1) ≃ Σ r, Fin (K 
       rw [Fintype.sum_sigma]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       -- the points of the strip and their images in `ℝ × ℝ/ℤ`
-      exact (Fintype.sum_equiv (AddCircle.imageMkEquivOfMem (c := (0 : ℝ))
-        fun z hz ↦ by simpa using (hZP i hz).2) _ _ fun _ ↦ rfl).symm
+      refine (Fintype.sum_equiv (AddCircle.imageMkEquivOfMem (c := (0 : ℝ))
+        fun z hz ↦ by simpa using (hZP i hz).2) _ _ fun y ↦ ?_).symm
+      rw [AddCircle.imageMkEquivOfMem_apply]
   nonempty_of_cylinderMap_eq i hℓ hv' := (hne i hℓ hv').image _
 
 section Reading

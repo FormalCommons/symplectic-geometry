@@ -68,13 +68,20 @@ theorem mk_fst_equivIco_snd_mem_of_mem_image {γ : Type*} [DecidableEq (γ × Ad
 /-- Let `S` be a finite set of points of `γ × [c, c + p)`. Its image in `γ × AddCircle p` under
 `(s, t) ↦ (s, ↑t)` is equivalent to `S`, by the map that reads the second coordinate of a point
 of the image as its representative in `[c, c + p)`. -/
-@[expose] noncomputable def imageMkEquivOfMem {γ : Type*} [DecidableEq (γ × AddCircle p)]
+noncomputable def imageMkEquivOfMem {γ : Type*} [DecidableEq (γ × AddCircle p)]
     {S : Finset (γ × 𝕜)} (hS : ∀ z ∈ S, z.2 ∈ Ico c (c + p)) :
     (S.image fun z ↦ (z.1, (z.2 : AddCircle p))) ≃ S where
   toFun y := ⟨(y.val.1, equivIco p c y.val.2), mk_fst_equivIco_snd_mem_of_mem_image hS y.property⟩
   invFun z := ⟨(z.val.1, z.val.2), Finset.mem_image_of_mem _ z.property⟩
   left_inv _ := Subtype.ext (Prod.ext rfl coe_equivIco)
   right_inv z := Subtype.ext (mk_fst_equivIco_coe_snd_of_mem (hS _ z.property))
+
+theorem imageMkEquivOfMem_apply {γ : Type*} [DecidableEq (γ × AddCircle p)]
+    {S : Finset (γ × 𝕜)} (hS : ∀ z ∈ S, z.2 ∈ Ico c (c + p))
+    (y : S.image fun z ↦ (z.1, (z.2 : AddCircle p))) :
+    imageMkEquivOfMem hS y =
+      ⟨(y.val.1, equivIco p c y.val.2), mk_fst_equivIco_snd_mem_of_mem_image hS y.property⟩ :=
+  (rfl)
 
 @[simp]
 theorem coe_imageMkEquivOfMem_apply {γ : Type*} [DecidableEq (γ × AddCircle p)]
@@ -134,6 +141,7 @@ theorem prod_image_mk_addCircle_equivIco {β γ : Type*} [CommMonoid β]
     ∏ y ∈ S.image (fun z ↦ (z.1, (z.2 : AddCircle p))), f (y.1, AddCircle.equivIco p c y.2) =
       ∏ z ∈ S, f z := by
   rw [← prod_coe_sort, ← prod_coe_sort S]
-  exact Fintype.prod_equiv (AddCircle.imageMkEquivOfMem hS) _ _ fun _ ↦ rfl
+  exact Fintype.prod_equiv (AddCircle.imageMkEquivOfMem hS) _ _ fun y ↦ by
+    rw [AddCircle.coe_imageMkEquivOfMem_apply]
 
 end Finset
