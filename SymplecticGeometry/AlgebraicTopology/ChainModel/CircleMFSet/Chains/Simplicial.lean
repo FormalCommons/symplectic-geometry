@@ -189,8 +189,7 @@ the orbit space** [Pardon2016, §8.7, proof of Lemma 8.7.10]: the isomorphism of
 `(X × E)/S¹`, given by the map of chains along the orbit maps
 (`CircleMFSet.simplicialOrbitFamilyHom`) followed by the isomorphism
 `MFSet.simplicialChainsIso` of the chains of the standard simplicial MF-set with the singular
-chains, whose construction it extends. A generator over a singular simplex `(n, f)` of `E/S¹`
-with an equivariant map `σ` goes to the singular simplex `n ↦ [σ (n, 0)]`. -/
+chains, whose construction it extends. -/
 def simplicialChainsIso :
     (simplicial hE).chains X R ≅
       (singularChains R).obj (TopCat.of (orbitRel.Quotient Circle (X × E))) :=

@@ -175,7 +175,6 @@ second component `Y.map i n`, on which the circle acts freely. -/
 theorem orbitMap_injective {i : Y.base.ι} :
     Function.Injective (orbitMap : Y.EquivariantCellMap X i → _) := by
   intro σ τ h
-  have := Y.hasPrincipalOrbitBundle.isCancelSMul
   have h0 (n : Y.base.cell i) :
       σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) =
         τ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total) := by
@@ -199,23 +198,27 @@ variable [ContinuousSMul Circle X]
 `0`: for a continuous map `x` from the base cell of `i` to `X`, the equivariant map that sends
 `(n, a)` to `(a • x n, a • Y.map i n)`. -/
 def ofMap {i : Y.base.ι} (x : C(Y.base.cell i, X)) : Y.EquivariantCellMap X i where
-  map := ⟨fun p => ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p),
-    ((AddCircle.continuous_toCircle.comp continuous_snd).smul
-      (x.continuous.comp continuous_fst)).prodMk (Y.circleCell i).totalMap.continuous⟩
-  map_add p a b := by
-    refine Prod.ext ?_ ((Y.circleCell i).totalMap_add p a b)
-    simp only [ContinuousMap.coe_mk, Prod.smul_fst]
-    rw [AddCircle.toCircle_add, mul_comm, mul_smul]
+  map := (CircleCell.totalMap ⟨Y.base.cell i, x⟩).prodMk (Y.circleCell i).totalMap
+  map_add p a b :=
+    Prod.ext (CircleCell.totalMap_add ⟨Y.base.cell i, x⟩ p a b)
+      ((Y.circleCell i).totalMap_add p a b)
   snd_map _ := rfl
+
+/-- The map of the equivariant map with first component `x` is the pair of the maps of the circle
+cells `(base, x)` and `Y.circleCell i`. -/
+theorem ofMap_map {i : Y.base.ι} (x : C(Y.base.cell i, X)) :
+    (ofMap x).map = (CircleCell.totalMap ⟨Y.base.cell i, x⟩).prodMk (Y.circleCell i).totalMap :=
+  (rfl)
 
 /-- The equivariant map with first component `x` sends `(n, a)` to `(a • x n, a • Y.map i n)`. -/
 @[simp]
 theorem ofMap_map_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (p : (Y.circleCell i).total) :
-    (ofMap x).map p = ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p) :=
-  (rfl)
+    (ofMap x).map p = ((AddCircle.toCircle p.2) • x p.1, (Y.circleCell i).totalMap p) := by
+  rw [ofMap_map, ContinuousMap.prod_eval, CircleCell.totalMap_apply]
 
 /-- The orbit map of the equivariant map with first component `x` sends `n` to the orbit of
 `(x n, Y.map i n)`. -/
+@[simp]
 theorem orbitMap_ofMap_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (n : Y.base.cell i) :
     (ofMap x).orbitMap n = Quotient.mk _ (x n, Y.map i n) := by
   rw [orbitMap_apply, ofMap_map_apply, CircleCell.totalMap_apply, AddCircle.toCircle_zero,
