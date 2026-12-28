@@ -15,8 +15,8 @@ shears that relate them.
 
 * The **circle shear** `SymplecticGeometry.PLCell.circleProdShear` is the isomorphism
   `(u, v) ↦ (u + v, v)` of the product `S¹ × S¹` of the model circle with itself. It is built from
-  the shear `SymplecticGeometry.PLCell.circleShear` of `Cell.lean` and the symmetry of products of
-  cells.
+  the shear `SymplecticGeometry.PLCell.circleShear` of `CircleMFSet/Cell.lean` and the symmetry
+  of products of cells.
 * The **product of a circle cell with a cell** `M`
   (`SymplecticGeometry.CircleCell.prodCell`) is the circle cell over `N × M` with the map
   `(n, m) ↦ g n`. Its total cell is isomorphic to the product of the total cell of the circle cell
