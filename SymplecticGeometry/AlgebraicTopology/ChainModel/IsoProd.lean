@@ -487,6 +487,11 @@ theorem prodRightComm_apply (p : (X.prod Y).prod Z) :
     prodRightComm X Y Z p = ((p.1.1, p.2), p.1.2) := by
   simp [prodRightComm]
 
+/-- The inverse of the interchange `prodRightComm X Y Z` is `prodRightComm X Z Y`. -/
+@[simp]
+theorem inv_prodRightComm : inv (prodRightComm X Y Z) = prodRightComm X Z Y :=
+  IsIso.inv_eq_of_hom_inv_id (ConcreteCategory.hom_ext _ _ fun p => by simp)
+
 variable {X Y Z} in
 /-- The order isomorphism of the indices of `prodRightComm X Y Z` maps the stratum `((s, t), r)`
 of `(X.prod Y).prod Z` to the stratum `((s, r), t)` of `(X.prod Z).prod Y`. -/

@@ -550,24 +550,54 @@ the isomorphism of bases `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)` a
 product of circle cells is associative up to the circle shear `(u, v) ↦ (u + v, v)`. -/
 def prodAssoc :
     ((X.prod X').prod X'').postcomp (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap ⟶
-      X.prod (X'.prod X'') where
-  baseIso := prodAssocBaseIso X X' X''
-  shift _ := 0
-  isPLMap_shift := isPLMap_const _ _ 0
-  smul_map_baseIso p := by
-    rw [AddCircle.toCircle_zero, one_smul, prodAssocBaseIso_apply X X' X'' p, postcomp_map_apply,
-      prod_map_apply, prod_map_apply, prod_map_apply, prod_map_apply]
+      X.prod (X'.prod X'') :=
+  Hom.ofBaseIso (prodAssocBaseIso X X' X'') fun p => by
+    rw [prodAssocBaseIso_apply X X' X'' p, postcomp_map_apply, prod_map_apply, prod_map_apply,
+      prod_map_apply, prod_map_apply]
     simp [AddCircle.toCircle_add, mul_smul, ← Homeomorph.coe_toEquiv, Homeomorph.prodAssoc_toEquiv]
 
 @[simp]
 theorem prodAssoc_baseIso : Hom.baseIso (prodAssoc X X' X'') = prodAssocBaseIso X X' X'' :=
-  (rfl)
+  Hom.ofBaseIso_baseIso _ _
 
 @[simp]
 theorem prodAssoc_shift_apply
     (p : (((X.prod X').prod X'').postcomp (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap).base) :
     Hom.shift (prodAssoc X X' X'') p = 0 :=
-  (rfl)
+  Hom.ofBaseIso_shift_apply _ _ p
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+omit [MulAction Circle Y''] in
+/-- `prodAssocBaseIso_apply` at the bases of the circle cells, which is how `simp` leaves
+`Hom.baseIso (prodAssoc X X' X'') p` after `prodAssoc_baseIso`. The index of `simp` keeps the type
+of the point, so `prodAssocBaseIso_apply` does not apply there. -/
+@[simp]
+theorem prodAssocBaseIso_apply'
+    (p : (((X.prod X').prod X'').postcomp (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap).base) :
+    ConcreteCategory.hom
+        (X := (((X.prod X').prod X'').postcomp
+          (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap).base)
+        (Y := (X.prod (X'.prod X'')).base) (prodAssocBaseIso X X' X'') p =
+      (((p.1.1.1.1, ((p.1.1.1.2, p.1.2), p.2)),
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 p.1.1.2) :
+        (X.prod (X'.prod X'')).base) :=
+  prodAssocBaseIso_apply X X' X'' p
+
+-- The difference is written as in `inv_prodAssocBaseIso_apply`.
+omit [MulAction Circle Y''] in
+/-- `inv_prodAssocBaseIso_apply` at the bases of the circle cells, which is how `simp` leaves
+`Hom.baseIso (inv (prodAssoc X X' X'')) q`, as for `prodAssocBaseIso_apply'`. -/
+@[simp]
+theorem inv_prodAssocBaseIso_apply' (q : (X.prod (X'.prod X'')).base) :
+    ConcreteCategory.hom (X := (X.prod (X'.prod X'')).base)
+        (Y := (((X.prod X').prod X'').postcomp
+          (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap).base)
+        (inv (prodAssocBaseIso X X' X'')) q =
+      (((((q.1.1, q.1.2.1.1),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
+        q.1.2.2) :
+        (((X.prod X').prod X'').postcomp (Homeomorph.prodAssoc Y Y' Y'').toContinuousMap).base) :=
+  inv_prodAssocBaseIso_apply X X' X'' q
 
 /-- The associator of circle cells is compatible with the isomorphisms `prodTotalIso` and the
 associator of products of cells: on total cells, both ways from the total cell of
@@ -579,20 +609,13 @@ theorem prodAssoc_totalIso_comp_prodTotalIso :
         PLCell.Iso.prod (𝟙 X.total) (X'.prodTotalIso X'') =
       (X.prod X').prodTotalIso X'' ≫ PLCell.Iso.prod (X.prodTotalIso X') (𝟙 X''.total) ≫
         PLCell.prodAssoc X.total X'.total X''.total :=
-  ConcreteCategory.hom_ext _ _ fun p => by
+  ConcreteCategory.hom_ext _ _ fun (q : ((X.prod X').prod X'').total) => by
     simp only [CategoryTheory.comp_apply]
-    -- The point `p` is taken as a point of the total cell of `(X × X') × X''`, the source of
-    -- `prodTotalIso`, rather than of its composition with the associator of the spaces, so that
-    -- `prodTotalIso_apply` applies to it; the formula of `prodAssocBaseIso` is given at `q.1` for
-    -- the same reason.
-    exact (show ∀ q : ((X.prod X').prod X'').total,
-        PLCell.Iso.prod (𝟙 X.total) (X'.prodTotalIso X'')
-            (X.prodTotalIso (X'.prod X'') (Hom.totalIso (prodAssoc X X' X'') q)) =
-          PLCell.prodAssoc X.total X'.total X''.total
-            (PLCell.Iso.prod (X.prodTotalIso X') (𝟙 X''.total) ((X.prod X').prodTotalIso X'' q))
-      from fun q => by
-        simp [Hom.totalIso_apply, prodAssocBaseIso_apply X X' X'' q.1, add_left_comm,
-          add_comm]) p
+    -- The coercions of the statement are taken at the total cell of the composition of
+    -- `(X × X') × X''` with the associator of the spaces, where `simp` does not apply
+    -- `prodTotalIso_apply`, so it is rewritten at `q` by `rw`.
+    rw [prodTotalIso_apply (X.prod X') X'' q]
+    simp [Hom.totalIso_apply, add_left_comm, add_comm]
 
 end Prod
 
