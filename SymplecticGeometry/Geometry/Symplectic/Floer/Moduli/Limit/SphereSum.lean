@@ -70,6 +70,8 @@ identity.
   regrouped along a predicate or along the fibres of a map.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_union`: the families over two disjoint
   finsets, regrouped as one family over their union.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_option`: the families indexed by
+  `Option κ`, split into the family at `none` and those at `some k`.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
   three families of spheres.
 
@@ -357,6 +359,17 @@ theorem hasSameSpheres_sumElim_sigma_union [DecidableEq κ] {α : κ → Type*}
       (Sigma.uncurry fun k : {k // k ∈ t} ↦ V k))
       (Sigma.uncurry fun k : {k // k ∈ s ∪ t} ↦ V k) :=
   hasSameSpheres_sumElim_sigma_equiv (fun k : {k // k ∈ s ∪ t} ↦ V k) (Equiv.Finset.union s t h)
+
+/-- The spheres of families `V i`, for `i : Option κ`, are those of the family `V none` together
+with those of the families `V (some k)`. -/
+theorem hasSameSpheres_sumElim_sigma_option {α : Option κ → Type*}
+    (V : (i : Option κ) → α i → OnePoint ℂ → M) :
+    HasSameSpheres (Sum.elim (V none) (Sigma.uncurry fun k : κ ↦ V (some k)))
+      (Sigma.uncurry V) :=
+  ((hasSameSpheres_comp_equiv (Sigma.uncurry fun _ : PUnit.{1} ↦ V none)
+      (Equiv.uniqueSigma fun _ : PUnit.{1} ↦ α none).symm).sumElim .rfl).trans
+    (hasSameSpheres_sumElim_sigma_equiv V
+      ((Equiv.sumComm _ _).trans (Equiv.optionEquivSumPUnit.{0} κ).symm))
 
 /-- The spheres of finitely many families `V b` are those of the families whose index `b` is
 alone in its fibre under a map `q`, together with, for each point `x` whose fibre has at least two

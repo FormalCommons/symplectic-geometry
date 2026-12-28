@@ -961,6 +961,22 @@ theorem chainsLof_eq_of_idx_eq {n : ℕ} {g g' : F.Generator n} (hidx : g.idx = 
       (LinearMap.ext (F.intChainsLof_eq_of_idx_eq hidx hval)),
     LinearMap.baseChange_id, LinearMap.id_comp]
 
+/-- Let `g` and `g'` be generators with equal indices whose elements agree through the cast along
+that equality, and let `z` and `z'` be orientations of the top strata of their cells such that the
+transport `PLCell.Iso.orientationEquiv` along the isomorphism `eqToHom` of the cells sends `z` to
+`z'`. Then the summand over `R` of `g` at `r ⊗ k • z` is `k` times the summand of `g'` at `r ⊗ z'`.
+For cells that are standard simplices, `z` and `z'` may be the standard generators
+(`PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation`). -/
+theorem chainsLof_tmul_zsmul_of_idx_eq {n : ℕ} {g g' : F.Generator n} (hidx : g.idx = g'.idx)
+    (hval : _root_.cast (congrArg F.obj hidx) g.val = g'.val)
+    {z : (Y.cell g.idx).orientation ⊤} {z' : (Y.cell g'.idx).orientation ⊤}
+    (hz : PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+      (PLCell.Iso.idxIso _).map_top z = z') (r : R) (k : ℤ) :
+    chainsLof R g (r ⊗ₜ (k • z)) = k • chainsLof R g' (r ⊗ₜ z') := by
+  rw [chainsLof_eq_of_idx_eq hidx hval, LinearMap.comp_apply, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul, hz, TensorProduct.tmul_smul,
+    LinearMap.map_smul_of_tower]
+
 end Chains
 
 /-! ### Morphisms of families -/
