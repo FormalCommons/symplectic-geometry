@@ -316,14 +316,9 @@ theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J
     (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)
     (𝒜.ofHom_regZeroSetSliceFootprint_comp h)
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_comp h) G
-  have nat₁ := fun {F G} (δ : F ⟶ G) ↦ (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-    (f := TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))
-    (g := TopCat.ofHom (𝒜.regLocusSliceFootprint h)) rfl).hom.naturality δ
-  have nat₂ := fun {F G} (δ : F ⟶ G) ↦ (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-    (𝒜.ofHom_regZeroSetSliceFootprint_comp h)).inv.naturality δ
-  simp only [Functor.comp_map] at nat₁ nat₂
   simp only [Functor.map_comp] at cube
-  rw [← reassoc_of% nat₂, ← reassoc_of% nat₁, cube]
+  rw [← TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc,
+    ← TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc, cube]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
