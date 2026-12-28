@@ -155,7 +155,7 @@ dimension `n + 1`. -/
 theorem dim_top_cylinder_cell {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
     ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl g.idx)).dim ⊤ = n + 1 :=
   (PLCell.cylinder_dim_interval (X := τ.cell g.idx) ⊤).trans
-    (congrArg (· + 1) ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top))
+    (congrArg (· + 1) (g.dim_top_triangulation τ))
 
 /-- The **cylinder generator** of a generator `g` of degree `n` of the chains of `Y`: the
 generator of degree `n + 1` of the chains of the cylinder MF-set
@@ -517,7 +517,7 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamil
         intChainsPushforward (triangulationCylinderι₁ (τ.simplicialAssignment hτ)) n
           (Family.intChainsLof (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c)
             (PLCell.stdSimplexOrientation ⊤)) := by
-  have hn : (τ.cell g.idx).dim ⊤ = n := (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+  have hn : (τ.cell g.idx).dim ⊤ = n := g.dim_top_triangulation τ
   rw [τ.faceCoeff_cylinderGenerator_atOne hτ g c.val hs w]
   refine (map_zsmul _ _ _).trans ?_
   rw [intChainsPushforward_intChainsLof,
@@ -561,7 +561,7 @@ theorem finsum_intChainsLof_face_cylinderGenerator_atOne {n : ℕ}
       (-1 : ℤ) ^ n • intChainsPushforward (triangulationCylinderι₁ (τ.simplicialAssignment hτ)) n
         (Family.intChainsAlong (cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)) n
           (Family.intChainsLof g z)) := by
-  have hn : (τ.cell g.idx).dim ⊤ = n := (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+  have hn : (τ.cell g.idx).dim ⊤ = n := g.dim_top_triangulation τ
   let e := (τ.cell g.idx).codimOneAtOneCylinderEquiv.trans
     (Equiv.subtypeEquivRight fun σ => by rw [hn] :
       AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K
