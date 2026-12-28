@@ -929,7 +929,7 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
   -- At `σ = 0`, `τ = 0` the cross ratios are those of `T` with the new mark at `z`.
   have hcr : C.reglueMoveCrossRatios hz y Z 0 0 x w = (T.markAt v z hz').crossRatios := by
     funext q
-    rw [reglueMoveCrossRatios_def]
+    rw [reglueMoveCrossRatios_def, branchCrossRatios_def]
     simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
     refine ((C.markAt v z hz).projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios _
       (C.eq_of_det_markAt_eq_zero Y hx hz hYw) hZ q).trans ?_
