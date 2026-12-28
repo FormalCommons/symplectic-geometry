@@ -169,7 +169,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     let S' : Option {k // k ∉ s} → BubbleLevelTree 0 := fun i ↦ i.elim R fun k ↦ S k
     let V' : ∀ i, (S' i).ι → OnePoint ℂ → M :=
       fun i ↦ @Option.rec _ (fun i ↦ (S' i).ι → OnePoint ℂ → M) U (fun k ↦ V k) i
-    obtain ⟨R', U', hR', hUV', hsum'⟩ := exists_isStableAttached_sum_eq_sum_sum S'
+    obtain ⟨R', U', hR', hUV', -, hsum'⟩ := exists_isStableAttached_sum_eq_sum_sum S'
       (V := V') (L.w₀ ∞) fun i ↦ by
         cases i with
         | none => exact ⟨hUA, hUinf, ⟨hex⟩⟩
@@ -199,7 +199,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       rw [← Finset.sum_add_sum_compl s, ← add_assoc, ← hTsum.sum_eq f hf, hU0.sum_eq f hf,
         zero_add]
     by_cases hne : Nonempty {k // k ∉ s}
-    · obtain ⟨R', U', hR', hUV', hsum'⟩ := exists_isStableAttached_sum_eq_sum_sum
+    · obtain ⟨R', U', hR', hUV', -, hsum'⟩ := exists_isStableAttached_sum_eq_sum_sum
         (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞)
         fun k ↦ ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
       have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
