@@ -75,7 +75,7 @@ open Classical in
 Take the trajectories `x_k`, their `L + 1` cylinders, the chains of levels `c r j`, `v r j`,
 `Z r j` on them and the loops `γ r j`, `g r` with the hypotheses of
 `exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass`
-(in particular `hc`, `hneck`, `hend₀`, `hend₁` and the constant number `L + 1` of cylinders `hL`
+(in particular the chains of levels `hchain` and the constant number `L + 1` of cylinders `hL`
 are hypotheses here). There are `η₁ > 0` and a
 positive function `δ₀` on the simplex with the following property.
 
@@ -116,25 +116,12 @@ theorem exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
       (𝓝 (m r j z + ∫ y in ball z ε \ {z},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ r j)) (v r j) y)))
     {γ : ∀ r, Fin (K r + 2) → C(AddCircle (1 : ℝ), M)} (hv : ∀ r j, Continuous (v r j))
-    (hv₀ : ∀ r j, ∀ t : unitInterval,
-      Tendsto (v r j) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 ((γ r j.castSucc).toLoop t)))
-    (hv₁ : ∀ r j, ∀ t : unitInterval,
-      Tendsto (v r j) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ((γ r j.succ).toLoop t)))
     (hconv : ∀ r j, TendstoLocallyUniformlyOn
       (fun k y ↦ e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)
         (c r j k + y.1, y.2))) (fun y ↦ e (v r j y)) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z r j})
-    (hc : ∀ r, ∀ j : Fin (K r), Tendsto (fun k ↦ c r j.succ k - c r j.castSucc k) atTop atTop)
-    (hneck : ∀ r, ∀ j : Fin (K r), ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s, c r j.castSucc k + R ≤ s →
-      s ≤ c r j.succ k - R → ∀ t : ℝ,
-        dist (e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r) (s, t)))
-          (e (γ r j.succ.castSucc t)) < ε)
-    (hend₀ : ∀ r, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≤ c r 0 k - R, ∀ t : ℝ,
-      dist (e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r) (s, t)))
-        (e (γ r 0 t)) < ε)
-    (hend₁ : ∀ r, ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ c r (Fin.last (K r)) k + R, ∀ t : ℝ,
-      dist (e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r) (s, t)))
-        (e (γ r (Fin.last (K r + 1)) t)) < ε)
+    (hchain : ∀ r, IsLevelChain e
+      (fun k ↦ (x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)) (c r) (γ r))
     {g : Fin (L + 2) → C(AddCircle (1 : ℝ), M)} (hγ₀ : ∀ r, γ r 0 = g r.castSucc)
     (hγ₁ : ∀ r, γ r (Fin.last (K r + 1)) = g r.succ) (hg₀ : g 0 = periodicSolutionLoop γy)
     (hg₁ : g (Fin.last (L + 1)) = periodicSolutionLoop γx) :
@@ -181,13 +168,15 @@ theorem exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
             fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) →
         (β -ᵥ (CylinderClass.chain g fun r ↦
             (CylinderClass.chain (γ r) fun j ↦ CylinderClass.ofAsymptotic (hv r j)
-              (fun s ↦ by simpa using (hvper r j s 0).symm) (hv₀ r j) (hv₁ r j)).cast
+              (fun s ↦ by simpa using (hvper r j s 0).symm)
+              ((hchain r).tendsto_atBot_prod_nhds_toLoop he.continuous he_inj (hconv r) j)
+              ((hchain r).tendsto_atTop_prod_nhds_toLoop he.continuous he_inj (hconv r) j)).cast
               (hγ₀ r) (hγ₁ r)).cast hg₀ hg₁).val =
           -(∑ j, ∑ z : ↥(Z (lev j).1 (lev j).2 ∪ P j), ∑ X,
             sphericalClass ⟨U j z X, hU j z z.property X⟩).val := by
   obtain ⟨η₁, hη₁, HA⟩ :=
     exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass he
-      he_inj hL hZ hvper hvint hm hv hv₀ hv₁ hconv hc hneck hend₀ hend₁ hγ₀ hγ₁ hg₀ hg₁
+      he_inj hL hZ hvper hvint hm hv hconv hchain hγ₀ hγ₁ hg₀ hg₁
   obtain ⟨δ₀, hδ₀, HB⟩ := exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub σ he
     he_inj
   refine ⟨η₁, hη₁, δ₀, hδ₀, fun η hη χ hχ T hTb hTa hTv NS p f hp g' hg' δ ηS SL hηS hSL0 S u hSu
@@ -200,7 +189,10 @@ theorem exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
       (fun j z q ↦ ((T (lev j).1 (lev j).2 z).contMDiff_sphere q).continuous) hRZ hP hroot)).exists
   set V := CylinderClass.chain g fun r ↦
     (CylinderClass.chain (γ r) fun j ↦ CylinderClass.ofAsymptotic (hv r j)
-      (fun s ↦ by simpa using (hvper r j s 0).symm) (hv₀ r j) (hv₁ r j)).cast (hγ₀ r) (hγ₁ r)
+      (fun s ↦ by simpa using (hvper r j s 0).symm)
+      ((hchain r).tendsto_atBot_prod_nhds_toLoop he.continuous he_inj (hconv r) j)
+      ((hchain r).tendsto_atTop_prod_nhds_toLoop he.continuous he_inj (hconv r) j)).cast
+      (hγ₀ r) (hγ₁ r)
   set y := x (χ k)
   -- The class identity of `x_{χ k}`.
   have hx := y.toPreTrajectory.val_vsub_chain_cylinderClass

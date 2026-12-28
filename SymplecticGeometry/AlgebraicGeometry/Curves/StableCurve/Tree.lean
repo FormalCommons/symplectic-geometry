@@ -1143,6 +1143,14 @@ theorem eq_of_point_eq_pointToward {v : C.V} {r i : L}
   rw [pointToward_fst]
   exact congrArg Sigma.snd h
 
+/-- **A mark is the only one that projects to its position.** If the mark of `i` lies on `v` and
+the mark of `j` projects onto `v` at the position of the mark of `i`, then `i = j`. -/
+theorem eq_of_pointToward_eq_of_fst_eq {v : C.V} {i j : L} (hi : (C.marking.point i).1 = v)
+    (h : C.pointToward v i = C.pointToward v j) : i = j := by
+  subst hi
+  by_contra hne
+  exact pointToward_fst_ne hne h
+
 /-- **Projections onto a median of three marks are distinct.** If the component `m` lies between
 the components of the marks of each two of the labels of `q`, the marks of `q` project onto `m` to
 pairwise distinct points. -/
@@ -1196,15 +1204,6 @@ theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
     ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
   obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.Embedding.init q)
   exact ⟨v, Fin.injOn_compl_singleton_three_iff.2 (by simpa using Fin.injective_three_iff.1 hv)⟩
-
-/-- For four distinct labels, there is a component onto which the projections of the first three
-marks are pairwise distinct: `exists_injOn_compl_pointToward` as three inequalities. -/
-theorem exists_pairwise_ne_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
-      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
-      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  obtain ⟨v, hv⟩ := exists_injOn_compl_pointToward (C := C) q
-  exact ⟨v, Fin.injOn_compl_singleton_three_iff.1 hv⟩
 
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`

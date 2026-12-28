@@ -157,6 +157,11 @@ theorem circleShear_congr {h' : N → AddCircle (1 : ℝ)} (hh' : N.triangulatio
   subst e
   rfl
 
+/-- The inverse of the shear of `N × S¹` by `h` is the shear by `-h`. -/
+@[simp]
+theorem inv_circleShear : inv (circleShear N hh) = circleShear N hh.addCircle_neg :=
+  IsIso.inv_eq_of_hom_inv_id (ConcreteCategory.hom_ext _ _ fun p => by simp)
+
 variable (M : PLCell.{0}) in
 /-- The interchange `prodRightComm N M circle` carries the shear of `(N × M) × S¹` by `h` on the
 first factor of `N × M` to the shear of `N × S¹` by `h`, times the identity of `M`. -/
@@ -305,6 +310,11 @@ def total : PLCell.{0} :=
   X.base.prod PLCell.circle
 
 theorem total_def : X.total = X.base.prod PLCell.circle :=
+  (rfl)
+
+/-- The greatest stratum of the total cell has dimension one more than that of the base. -/
+@[simp]
+theorem dim_top_total : X.total.dim ⊤ = X.base.dim ⊤ + 1 :=
   (rfl)
 
 variable [MulAction Circle Y] [ContinuousSMul Circle Y]

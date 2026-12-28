@@ -425,10 +425,9 @@ private theorem eq_flagPoint_of_mk_eq (h : ∃ r, C.NeckDiscs Z y τ r)
     p = ⟨(C.marking.specialPoint (.inl ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2))).1,
       OnePoint.ofHomogeneous (y (.inl ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2)))⟩ := by
   set σ : C.Flag × Bool ⊕ L := .inl ((C.smoothingNodeEquiv τ h hy g.1 : C.Flag), g.2)
-  have hσ : ∀ e, σ = .inl e → τ e.1 = 0 := by
-    intro e he
-    obtain rfl := Sum.inl_injective he
-    exact (C.smoothingNodeEquiv τ h hy g.1).property
+  have hσ : ∀ e, σ = .inl e → τ e.1 = 0 :=
+    (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).1
+      ⟨.inl g, C.smoothingSpecialPointIndex_inl τ h hy g⟩
   rw [← Marking.specialPoint_inl, specialPoint_smoothing, smoothingSpecialPointIndex_inl,
     smoothingPoint_def] at hg
   obtain ⟨hc, h2⟩ := Sigma.mk.inj hg
