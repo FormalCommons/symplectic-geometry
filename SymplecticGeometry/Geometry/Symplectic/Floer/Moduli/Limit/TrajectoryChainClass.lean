@@ -113,10 +113,6 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
       (𝓝 (m r j z + ∫ y in ball z ε \ {z},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ r j)) (v r j) y)))
     {γ : ∀ r, Fin (K r + 2) → C(AddCircle (1 : ℝ), M)} (hv : ∀ r j, Continuous (v r j))
-    (hv₀ : ∀ r j, ∀ t : unitInterval,
-      Tendsto (v r j) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 ((γ r j.castSucc).toLoop t)))
-    (hv₁ : ∀ r j, ∀ t : unitInterval,
-      Tendsto (v r j) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ((γ r j.succ).toLoop t)))
     (hconv : ∀ r j, TendstoLocallyUniformlyOn
       (fun k y ↦ e ((x k).cylinderMap (Fin.cast (congrArg (· + 1) (hL k).symm) r)
         (c r j k + y.1, y.2))) (fun y ↦ e (v r j y)) atTop
@@ -150,7 +146,11 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
         ↑(CylinderClass.chain (x (χ k)).loop (x (χ k)).cylinderClass -ᵥ
             (CylinderClass.chain g fun r ↦
                 (CylinderClass.chain (γ r) fun j ↦ CylinderClass.ofAsymptotic (hv r j)
-                  (fun s ↦ by simpa using (hvper r j s 0).symm) (hv₀ r j) (hv₁ r j)).cast
+                  (fun s ↦ by simpa using (hvper r j s 0).symm)
+                  (tendsto_atBot_prod_nhds_toLoop_of_chain he.continuous he_inj (hconv r) (hc r)
+                    (hneck r) (hend₀ r) j)
+                  (tendsto_atTop_prod_nhds_toLoop_of_chain he.continuous he_inj (hconv r) (hc r)
+                    (hneck r) (hend₁ r) j)).cast
                   (hγ₀ r) (hγ₁ r)).cast
               (hg₀.trans (x (χ k)).loop_zero.symm) (hg₁.trans (x (χ k)).loop_last.symm) :
             torusClasses (ZerothHomotopy.mk ((x (χ k)).loop 0))) =
@@ -169,7 +169,7 @@ theorem exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_s
     exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass he he_inj
       (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
       (i := fun k ↦ Fin.cast (congrArg (· + 1) (hL k).symm) r)
-      (hZ r) (hvper r) (hvint r) (hm r) (hv r) (hv₀ r) (hv₁ r) (hconv r) (hc r) (hneck r)
+      (hZ r) (hvper r) (hvint r) (hm r) (hv r) (hconv r) (hc r) (hneck r)
       (hend₀ r) (hend₁ r) h
   refine ⟨Finset.univ.inf' Finset.univ_nonempty η₁,
     (Finset.lt_inf'_iff _).2 fun r _ ↦ hη₁ r, fun η hη χ hχ T hTb hTa hTv ↦ ?_⟩
