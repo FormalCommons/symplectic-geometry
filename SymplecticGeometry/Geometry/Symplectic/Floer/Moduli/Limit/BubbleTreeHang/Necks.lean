@@ -124,7 +124,7 @@ end Data
 
 Then along one subsequence `φ` there are a tree `R` with spheres `U` and embeddings `ιT` of `T`
 and `ιS b` of the `S b` with `IsHangEmbedding` and every other property of
-`exists_strictMono_isRescalingTree_graft_levels` but the last three, and in its necks above the
+`exists_strictMono_isRescalingTree_graft_levels` but the last four, and in its necks above the
 levels `r` in the range of `ιT ∘ n`, trees `Rn r` with embeddings `e r` of the centre (`none`)
 and of the points of the `a` with `ιT (n a) = r`, which for `r = ιT (n a)` are trees of rescaled
 differences of `p (n a)` and these points along `φ` (`IsRescalingTree`). For trees `N a`
@@ -139,6 +139,8 @@ levels of the `Rn`:
   `S b`, on every `N a` and, if `x` is the image of a level of `T`, at that level of `T`; so at
   every level other than the image of `T.root` when this holds on `T` away from its root;
 * has as each of its spheres a constant map, a sphere of `T`, of some `S b` or of some `N a`;
+* has as its non-constant spheres those of `T`, of the `S b` and of the `N a`, with the same maps
+  (`HasSameSpheres`);
 * has as the sum over its spheres of a function `f` that vanishes on constant maps the sum over
   the spheres of `T` plus the sums over the spheres of the `S b` and of the `N a`.
 
@@ -195,12 +197,16 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
                     (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W x = V b j) ∨
                 ∃ a k, replaceLeavesSphere
                     (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W x = W a k) ∧
+            HasSameSpheres
+              (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W :
+                (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).ι → OnePoint ℂ → M)
+              (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W)) ∧
             HasSphereSum (ι := (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).ι)
               (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ n)) _ _ ↦ U r ∞) W)
               fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
   -- Hang the trees of `s` on their levels.
-  obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, H, h9, h10, hstab, hU, hsum⟩ :=
+  obtain ⟨φ₁, hφ₁, R, U, ιT, ιS, H, h9, h10, hstab, hU, hsame, hsum⟩ :=
     exists_strictMono_isRescalingTree_graft_levels T hu l hV hl
   -- The centres of the necks of `T`, read on the levels of `R` along `φ₁`.
   set p' : R.ι → ℕ → ℝ × ℝ := extend ιT (fun j ν ↦ p j (φ₁ ν)) fun _ _ ↦ 0
@@ -226,6 +232,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
     obtain ⟨k1, k2, k3, kU, k4⟩ := hneck N H.isAttached hW hWroot'
     refine ⟨k1, k2, fun hS hN x hT ↦
       k3 hN x fun r hr ↦ hstab hS r fun a ha ↦ hT a (by rw [ha, hr]), fun x ↦ ?_,
+      (hasSameSpheres_spliceAllNeckTrees U W).trans (hsame.sumElim .rfl),
       hasSphereSum_iff.2 fun f hf ↦ ?_⟩
     · -- A sphere of the new tree is constant, one of `R` or one of an `N a`; and a sphere of `R`
       -- is constant, one of `T` or one of an `S b`.

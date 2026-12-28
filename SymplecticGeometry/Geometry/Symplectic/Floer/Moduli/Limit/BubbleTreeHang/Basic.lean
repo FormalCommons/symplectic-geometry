@@ -51,8 +51,10 @@ no new children; its spheres are attached; the constant levels of each tree of r
 differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`), each
 with at least two children; a level with a constant sphere has at least two children when this
 holds in every `S b` and at the level of `T` that it is, if any; each of its spheres is constant
-or a sphere of `T` or of some `S b`; and a sum over its spheres of a function that vanishes on
-constant maps, such as the energy, is the sum over `T` plus the sums over the `S b`.
+or a sphere of `T` or of some `S b`; its non-constant spheres are those of `T` and of the `S b`,
+with the same maps (`SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_hangSphere`); and a
+sum over its spheres of a function that vanishes on constant maps, such as the energy, is the sum
+over `T` plus the sums over the `S b`.
 
 The tree is stated for any `BubbleLevelTree`: in the merge of the limits of the components of a
 sequence of Floer trajectories, it serves both for the root level carrying the limit sphere of a
@@ -630,26 +632,35 @@ theorem two_le_natCard_hang_of_hangSphere_eq {u : T.ι → OnePoint ℂ → M}
     (fun p ↦ ⟨fun j hj ↦ two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq j
       (fun x hx _ _ ↦ hP p x hx) (fun b ↦ hS b.val) hj⟩) hx
 
+/-- **The non-constant spheres of `hang`** are those of `T` together with those of the trees
+`S b`, with the same maps (`HasSameSpheres`): the spheres on the constant levels of the trees
+`P p` are constant. -/
+theorem hasSameSpheres_hangSphere (u : T.ι → OnePoint ℂ → M)
+    (V : ∀ b, (S b).ι → OnePoint ℂ → M) :
+    HasSameSpheres (T.hangSphere i q hqw S P e hl hleaf u V) (Sum.elim u (Sigma.uncurry V)) := by
+  rw [hangSphere_def]
+  refine (hasSameSpheres_graftSphere _ _).trans ?_
+  refine (HasSameSpheres.sumElim (hasSameSpheres_graftSphere _ _)
+    (.sigma (V := fun p ↦ Sigma.uncurry fun b : {b // q b = p.val} ↦ V b) fun p ↦ ?_)).trans ?_
+  · -- The spheres on the constant levels of `P p` are constant.
+    refine (hasSameSpheres_replaceLeavesSphere _ _).trans
+      (hasSameSpheres_comp_of_injective _ Sum.inr_injective ?_).symm
+    rintro (x | x) h
+    exacts [(h _ rfl).elim, ⟨x, rfl⟩]
+  · -- The trees alone at their limit, and those at the points of collision, are all the `S b`.
+    refine (hasSameSpheres_comp_equiv _ (Equiv.sumAssoc _ _ _).symm).symm.trans ?_
+    convert (HasSameSpheres.rfl (U := u)).sumElim (hasSameSpheres_sumElim_sigma_fiber V q) using 1
+    funext x
+    rcases x with x | x | x <;> rfl
+
 /-- **A sum over the spheres of `hang`** of a function that vanishes on constant maps is the sum
 over the spheres of `T` plus the sums over those of the trees `S b`. It holds for any `Fintype`
 instance on the levels of `hang`. -/
 theorem hasSphereSum_hangSphere (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoint ℂ → M)
     {_ : Fintype (T.hang i q hqw S P e hl hleaf).ι} :
     HasSphereSum (T.hangSphere i q hqw S P e hl hleaf u V) fun f ↦
-      ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
-  refine hasSphereSum_iff.2 fun f hf ↦ ?_
-  have h₂ (p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}) :
-      ∑ x, f (replaceLeavesSphere (T := P p) (l := e p) (hl := hl p) (hleaf := hleaf p)
-        (S := fun b ↦ S b.val) (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ))
-        (fun b ↦ V b.val) x) = ∑ b : {b // q b = p.val}, ∑ j, f (V b j) := by
-    simpa only [hf, Finset.sum_const_zero, add_zero, zero_add] using
-      sum_replaceLeavesSphere_add_sum (T := P p) (l := e p) (hl := hl p) (hleaf := hleaf p)
-        (S := fun b ↦ S b.val) f (fun _ _ ↦ u i (equivRealProdCLM.symm p.val : ℂ))
-        (fun b ↦ V b.val)
-  rw [hangSphere_def]
-  refine (sum_graftSphere (T := T.hangSingles i q hqw S) ..).trans ?_
-  rw [sum_graftSphere, Fintype.sum_congr _ _ h₂, add_assoc,
-    Fintype.sum_eq_sum_add_sum_sum_fiber q fun b ↦ ∑ j, f (V b j)]
+      ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) :=
+  (hasSameSpheres_hangSphere u V).hasSphereSum_sumElim_sigma
 
 /-- **`hang` hangs the trees `S b` on `T`**: through `hangInl` and `hangInr`, with the spheres
 `hangSphere`, a level of `T` other than `i` getting no new children, when the spheres of `T` and
@@ -763,6 +774,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   other than its root has this property when every level of `T` other than its root has it;
 * every sphere of `R` is constant, a sphere of `T` or a sphere of some `S b`, so that a property
   of spheres that the constant maps have passes to `R`;
+* the non-constant spheres of `R` are those of `T` together with those of the `S b`, with the
+  same maps (`HasSameSpheres`);
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : BubbleLevelTree w₀)
@@ -784,6 +797,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
+      HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) ∧
       HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   have hqw : ∀ b j, T.parent j = some i → T.w j ≠ q b := hl.w_ne
   have hVq : ∀ b, V b (S b).root ∞ = u i (equivRealProdCLM.symm (q b) : ℂ) := hl.value
@@ -805,7 +819,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
-    hasSphereSum_hangSphere u V⟩
+    hasSameSpheres_hangSphere u V, hasSphereSum_hangSphere u V⟩
   swap
   · -- A level of `R` is a level of `T`, a level of some `S b`, or a constant level.
     induction x using hang_induction with

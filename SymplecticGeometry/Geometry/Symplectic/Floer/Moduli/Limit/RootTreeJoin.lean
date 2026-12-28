@@ -134,7 +134,7 @@ theorem exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
   -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
-  obtain ⟨R, U, hU, hUV, hUf⟩ := BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum S
+  obtain ⟨R, U, hU, hUV, -, hUf⟩ := BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum S
     (w (s₀, t₁)) fun a ↦ ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val),
       (hV a).isStable⟩
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isStableAttached_recenter_iff _).2 hU,

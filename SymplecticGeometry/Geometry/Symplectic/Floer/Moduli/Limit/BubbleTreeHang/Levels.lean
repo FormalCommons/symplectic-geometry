@@ -85,6 +85,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
   other than its root has this property when every level of `T` other than its root has it;
 * every sphere of `R` is constant, a sphere of `T` or a sphere of some `S b`, so that a property
   of spheres that the constant maps have passes to `R`;
+* the non-constant spheres of `R` are those of `T` together with those of the `S b`, with the
+  same maps (`HasSameSpheres`);
 * the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
   the spheres of `T` plus the sums over those of the `S b`. -/
 theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
@@ -107,6 +109,7 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
+      HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) ∧
       HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
   classical
   induction hn : Fintype.card s using Nat.strong_induction_on
@@ -121,18 +124,21 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
         eq_of_inr_eq := fun b ↦ isEmptyElim b
         isAttached := hu },
       fun b ↦ isEmptyElim b, fun a p hp ↦ ?_, fun _ x hT ↦ hT x rfl,
-      fun x ↦ .inr (.inl ⟨x, rfl⟩), hasSphereSum_iff.2 fun f _ ↦ by simp⟩
+      fun x ↦ .inr (.inl ⟨x, rfl⟩),
+      (hasSameSpheres_sumElim_of_forall_const u fun x ↦ isEmptyElim x.1).symm,
+      hasSphereSum_iff.2 fun f _ ↦ by simp⟩
     simp at hp
   obtain ⟨b₀⟩ := hs
   obtain ⟨a₀, ha₀⟩ : ∃ a, l b₀ = a := ⟨_, rfl⟩
   -- Hang the trees on the level `a₀`.
-  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, H, h9, h10, h11, hU₁, h12⟩ :=
-    exists_strictMono_isRescalingTree_graft (s := {b // l b = a₀}) T hu a₀
+  obtain ⟨φ₁, hφ₁, R₁, U₁, ιT₁, ιS₁, H, h9, h10, h11, hU₁, h12', -⟩ :=
+    -- The universe of its sum identity, which is not used, is fixed.
+    exists_strictMono_isRescalingTree_graft.{_, 0} (s := {b // l b = a₀}) T hu a₀
       (S := fun b ↦ S b) (fun b ↦ hV b) (hl.subtype_level_eq a₀)
   -- Hang the others, on the tree `R₁`.
   have hlt : Fintype.card {b // l b ≠ a₀} < n :=
     hn ▸ Fintype.card_subtype_lt (p := fun b ↦ l b ≠ a₀) (x := b₀) (by simp [ha₀])
-  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, g10, g11, hU, g12⟩ :=
+  obtain ⟨φ₂, hφ₂, R, U, ιT₂, ιS₂, G, g9, g10, g11, hU, g12', -⟩ :=
     ih _ hlt R₁ H.isAttached (fun b : {b // l b ≠ a₀} ↦ ιT₁ (l b)) (S := fun b ↦ S b)
       (fun b ↦ hV b)
       (((hl.comp_injective Subtype.val_injective).map ιT₁.injective H.inl.w_eq H.inl.sphere_eq
@@ -143,13 +149,22 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
         ∀ b (h : l b ≠ a₀) j, ιS b j = ιS₂ ⟨b, h⟩ j :=
     ⟨fun b ↦ if h : l b = a₀ then (ιS₁ ⟨b, h⟩).trans ιT₂ else ιS₂ ⟨b, h⟩,
       fun b h j ↦ by simp [h], fun b h j ↦ by simp [h]⟩
+  -- The spheres of `R` are those of `R₁` and of the trees off `a₀`; and those of `R₁` are those of
+  -- `T` and of the trees on `a₀`.
+  have hsame : HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) := by
+    refine (g12'.trans (h12'.sumElim .rfl)).trans
+      ((hasSameSpheres_comp_equiv _ (Equiv.sumAssoc _ _ _).symm).symm.trans ?_)
+    convert (HasSameSpheres.rfl (U := u)).sumElim
+      (hasSameSpheres_sumElim_sigma_subtype V fun b ↦ l b = a₀) using 1
+    funext x
+    rcases x with x | x | x <;> rfl
   refine ⟨φ₁ ∘ φ₂, hφ₁.comp hφ₂, R, U, ιT₁.trans ιT₂, ιS,
     H.trans (fun b ↦ l b = a₀) G (singleton_subset_iff.2 ⟨b₀, ha₀⟩)
       (range_subset_iff.2 fun b ↦ ⟨l b, mem_range_self _, rfl⟩) hS₁ hS₂, fun b hb ↦ ?_,
     fun a p hp ↦ ?_,
     fun hS x hT ↦ g11 (fun b ↦ hS b) x fun a₁ ha₁ ↦ h11 (fun b ↦ hS b) a₁ fun a ha ↦
-      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun x ↦ ?_,
-    hasSphereSum_iff.2 fun f hf ↦ ?_⟩
+      hT a (by rw [Embedding.trans_apply, ha, ha₁]), fun x ↦ ?_, hsame,
+    hsame.hasSphereSum_sumElim_sigma⟩
   · by_cases h : l b = a₀
     · obtain ⟨e1, e2⟩ := h9 ⟨b, h⟩ fun b' hb' ↦ Subtype.ext (hb b' (b'.property.trans h.symm) hb')
       rw [hS₁ b h, G.inl.parent_eq, e1, G.inl.w_eq, e2, Option.map_some, h]
@@ -182,8 +197,6 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Fintype s]
       exacts [.inl ⟨m, h.trans h'⟩, .inr (.inl ⟨a, h.trans h'⟩),
         .inr (.inr ⟨b, j, h.trans h'⟩)]
     · exact .inr (.inr ⟨b, j, h⟩)
-  · rw [g12.sum_eq f hf, h12.sum_eq f hf, add_assoc,
-      Fintype.sum_subtype_add_sum_subtype (fun b ↦ l b = a₀) fun b ↦ ∑ j, f (V b j)]
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 

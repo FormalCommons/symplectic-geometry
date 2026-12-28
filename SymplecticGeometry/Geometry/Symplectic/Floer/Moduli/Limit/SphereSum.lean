@@ -8,10 +8,12 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
 public import SymplecticGeometry.Logic.Equiv.Subtype
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
 # Sums over a family of spheres of functions that vanish on constant maps
@@ -61,6 +63,9 @@ identity.
   `SymplecticGeometry.Floer.hasSameSpheres_sumElim_of_forall_const`,
   `SymplecticGeometry.Floer.hasSameSpheres_subtype`: reindexing a family, and adding or
   removing constant spheres, keeps its non-constant spheres.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_subtype`,
+  `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_fiber`: several families of spheres,
+  regrouped along a predicate or along the fibres of a map.
 
 ## References
 
@@ -316,6 +321,50 @@ a predicate `p` that holds at every non-constant sphere, keeps its non-constant 
 theorem hasSameSpheres_subtype (U : ι → OnePoint ℂ → M) {p : ι → Prop}
     (hp : ∀ x, (∀ m, U x ≠ fun _ ↦ m) → p x) : HasSameSpheres (fun x : Subtype p ↦ U x) U :=
   hasSameSpheres_comp_of_injective U Subtype.val_injective fun x hx ↦ ⟨⟨x, hp x hx⟩, rfl⟩
+
+/-- The spheres of families `V b`, for `b` in `s`, are those of the families with `p b` together
+with those of the families with `¬ p b`. -/
+theorem hasSameSpheres_sumElim_sigma_subtype {s : Type*} {α : s → Type*}
+    (V : (b : s) → α b → OnePoint ℂ → M) (p : s → Prop) :
+    HasSameSpheres (Sum.elim (Sigma.uncurry fun b : {b // p b} ↦ V b)
+      (Sigma.uncurry fun b : {b // ¬p b} ↦ V b)) (Sigma.uncurry V) := by
+  refine (Sum.comp_elim (Sigma.uncurry V) _ _).subst
+    (motive := (HasSameSpheres · (Sigma.uncurry V)))
+    (hasSameSpheres_comp_of_injective (Sigma.uncurry V)
+    (g := Sum.elim (fun x : Σ b : {b // p b}, α b ↦ ⟨x.1.val, x.2⟩)
+      fun x : Σ b : {b // ¬p b}, α b ↦ ⟨x.1.val, x.2⟩) ?_ fun ⟨b, j⟩ _ ↦ ?_)
+  · rintro (⟨⟨b, hb⟩, j⟩ | ⟨⟨b, hb⟩, j⟩) (⟨⟨b', hb'⟩, j'⟩ | ⟨⟨b', hb'⟩, j'⟩) h <;>
+      simp only [Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff] at h <;> obtain ⟨rfl, h⟩ := h
+    exacts [by rw [eq_of_heq h], (hb' hb).elim, (hb hb').elim, by rw [eq_of_heq h]]
+  · by_cases hb : p b
+    exacts [⟨.inl ⟨⟨b, hb⟩, j⟩, rfl⟩, ⟨.inr ⟨⟨b, hb⟩, j⟩, rfl⟩]
+
+/-- The spheres of finitely many families `V b` are those of the families whose index `b` is
+alone in its fibre under a map `q`, together with, for each point `x` whose fibre has at least two
+elements, those of the families indexed by that fibre: the identification behind
+`Fintype.sum_eq_sum_add_sum_sum_fiber`. -/
+theorem hasSameSpheres_sumElim_sigma_fiber {s X : Type*} [Finite s] {α : s → Type*}
+    (V : (b : s) → α b → OnePoint ℂ → M) (q : s → X) :
+    HasSameSpheres (Sum.elim (Sigma.uncurry fun b : {b // ∀ b', q b' = q b → b' = b} ↦ V b)
+      (Sigma.uncurry fun x : {x // 1 < Nat.card {b // q b = x}} ↦
+        Sigma.uncurry fun b : {b // q b = x.val} ↦ V b)) (Sigma.uncurry V) := by
+  refine (Sum.comp_elim (Sigma.uncurry V) _ _).subst
+    (motive := (HasSameSpheres · (Sigma.uncurry V)))
+    (hasSameSpheres_comp_of_injective (Sigma.uncurry V)
+    (g := Sum.elim (fun x : Σ b : {b // ∀ b', q b' = q b → b' = b}, α b ↦ ⟨x.1.val, x.2⟩)
+      fun x : Σ x : {x // 1 < Nat.card {b // q b = x}}, Σ b : {b // q b = x.val}, α b ↦
+        ⟨x.2.1.val, x.2.2⟩) ?_ fun ⟨b, j⟩ _ ↦ ?_)
+  · rintro (⟨⟨b, hb⟩, j⟩ | ⟨⟨x, hx⟩, ⟨b, hb⟩, j⟩) (⟨⟨b', hb'⟩, j'⟩ | ⟨⟨x', hx'⟩, ⟨b', hb'⟩, j'⟩)
+      h <;> simp only [Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff] at h <;>
+      obtain ⟨rfl, h⟩ := h
+    · rw [eq_of_heq h]
+    · exact ((Nat.one_lt_card_fiber_iff q b).1 (by rwa [hb']) hb).elim
+    · exact ((Nat.one_lt_card_fiber_iff q b).1 (by rwa [hb]) hb').elim
+    · obtain rfl : x = x' := hb.symm.trans hb'
+      rw [eq_of_heq h]
+  · by_cases hb : ∀ b', q b' = q b → b' = b
+    · exact ⟨.inl ⟨⟨b, hb⟩, j⟩, rfl⟩
+    · exact ⟨.inr ⟨⟨q b, (Nat.one_lt_card_fiber_iff q b).2 hb⟩, ⟨b, rfl⟩, j⟩, rfl⟩
 
 end SymplecticGeometry.Floer
 
