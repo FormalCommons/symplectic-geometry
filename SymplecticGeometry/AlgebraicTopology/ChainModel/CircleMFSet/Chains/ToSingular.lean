@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Basic
 
@@ -159,41 +158,7 @@ theorem chainsMap_comp_chainsToSingular (f : C(X, X'))
   exact congrArg (fun φ => _ ≫ _ ≫ φ) (MFSet.chainsMap_comp_simplicialChainsIso_hom R
     (TopCat.ofHom (orbitProdMap Y.space f hf)))
 
-
 /-! ### After the pushforward from the simplicial circle MF-set -/
-
-namespace EquivariantCellMap
-
-variable {Z : CircleMFSet.{0}}
-
-/-- **The orbit map of the image of an equivariant map** `σ` under a morphism of circle MF-sets
-`f : Y ⟶ Z`, at a point `n` of the base cell of `(Hom.base f).map i`: the orbit of the value of
-`σ` at `(m, 0)`, where `m` is the image of `n` under the inverse of the isomorphism of base cells
-`(Hom.base f).iso i`, with the map of spaces of `f` applied to the second component. -/
-theorem orbitMap_pushforward_apply (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
-    (n : Z.base.cell ((Hom.base f).map i)) :
-    (σ.pushforward f).orbitMap n =
-      Quotient.mk _ (Prod.map id (Hom.spaceMap f)
-        (σ.map ((inv ((Hom.base f).iso i) n, (0 : AddCircle (1 : ℝ))) :
-          (Y.circleCell i).total))) := by
-  set q := inv (CircleCell.Hom.totalIso (Hom.cellHom f i))
-    ((n, (0 : AddCircle (1 : ℝ))) : (Z.circleCell ((Hom.base f).map i)).total) with hq
-  -- The isomorphism of total cells acts on the first component by the isomorphism of base cells.
-  have h1 : q.1 = inv ((Hom.base f).iso i) n := by
-    have h := congrArg Prod.fst (IsIso.inv_hom_id_apply
-      (CircleCell.Hom.totalIso (Hom.cellHom f i))
-      ((n, (0 : AddCircle (1 : ℝ))) : (Z.circleCell ((Hom.base f).map i)).total))
-    rw [CircleCell.Hom.totalIso_apply, Hom.cellHom_baseIso, ← hq] at h
-    replace h : (Hom.base f).iso i q.1 = n := h
-    rw [← h, IsIso.hom_inv_id_apply]
-  have h2 := σ.map_add q.1 0 q.2
-  rw [zero_add] at h2
-  rw [orbitMap_apply, pushforward_map_apply, ← hq,
-    show q = ((q.1, q.2) : (Y.circleCell i).total) from rfl, h2, h1]
-  exact Quotient.sound (orbitRel_apply.mpr
-    ⟨q.2.toCircle, Prod.ext rfl (Hom.spaceMap_smul f _ _).symm⟩)
-
-end EquivariantCellMap
 
 /-- **The chain `c f` of the standard simplex** of a singular simplex `f` of `E/S¹`, where
 `E = Y.space`, for a morphism `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` and an ordered
@@ -289,61 +254,34 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
     HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     ← LinearMap.comp_apply ((MFSet.Family.chainsMap R _).f n).hom,
     MFSet.Family.chainsMap_f_chainsLof]
-  obtain ⟨⟨⟨m⟩, f⟩, hd, x⟩ := g
-  simp only [MFSet.Family.Generator.pushforward, MFSet.singularToSimplicial_map,
-    MFSet.simplicialGenerator, MFSet.Family.Generator.mk.injEq] at hg
-  obtain ⟨hm, hx⟩ := hg
-  obtain rfl : m = n := congrArg ULift.down hm
-  replace hx := eq_of_heq hx
-  rw [simplicialOrbitFamilyHom_app] at hx
-  -- The singular simplex `f` of `E/S¹` is `q ∘ σ`.
-  obtain rfl : f = ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
-      continuous_snd).comp (MFSet.simplicialGenerator σ).val := ContinuousMap.ext fun p =>
-    (mk_simplicial_map_apply _ ⟨⟨m⟩, f⟩ p).symm.trans <|
-      (EquivariantCellMap.orbitRelQuotientMap_snd_orbitMap (Y := simplicial _) x p).symm.trans <|
-        (congrArg _ (DFunLike.congr_fun hx p)).trans
-          (MulActionHom.orbitRelQuotientContinuousMap_apply _ continuous_snd _).symm
-  -- The orbit map of `x` is the map of the generator of `σ` after the identity of the simplex.
-  have key (v : C(PLCell.simplex.{0} m, orbitRel.Quotient Circle (X × Y.space)))
-      (hv : v = (MFSet.simplicialGenerator σ).val) :
-      MFSet.Family.chainsLof R
-        (⟨⟨⟨m⟩, ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
-          continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩, hd, v⟩ :
-          ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily _).Generator m)
-          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-        ((MFSet.chainsMap R (X := PLCell.simplex.{0} m) (MFSet.simplicialGenerator σ).val).f
-          m).hom (MFSet.Family.chainsLof R
-            (⟨⟨⟨m⟩, ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
-              continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩, PLCell.simplex_dim_top,
-              ContinuousMap.id _⟩ :
-              ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
-                (PLCell.simplex.{0} m)).Generator m)
-            (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-    subst hv
-    rw [← LinearMap.comp_apply, MFSet.chainsMap_f_chainsLof]
-    -- The map of the image of the generator is `σ` after the identity, by definition of
-    -- `MFSet.CellMapFamily.postcomp`.
-    rfl
-  have hgen : MFSet.Family.chainsLof R (MFSet.Family.Generator.map
-      ((simplicial Y.hasPrincipalOrbitBundle).orbitFamilyHom X)
-        ⟨⟨⟨m⟩, ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
-          continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩, hd, x⟩)
-        (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      ((MFSet.chainsMap R (X := PLCell.simplex.{0} m) (MFSet.simplicialGenerator σ).val).f
-        m).hom (MFSet.Family.chainsLof R
-          (⟨⟨⟨m⟩, ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap
-            continuous_snd).comp (MFSet.simplicialGenerator σ).val⟩, PLCell.simplex_dim_top,
-            ContinuousMap.id _⟩ :
+  obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq _ X hg
+  -- The image of the generator of an equivariant map `y` whose orbit map is `v` is `v` after the
+  -- generator with the identity of the standard simplex.
+  have key (f : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle Y.space))
+      (y : (simplicial Y.hasPrincipalOrbitBundle).EquivariantCellMap X ⟨⟨n⟩, f⟩)
+      (v : C(PLCell.simplex.{0} n, orbitRel.Quotient Circle (X × Y.space)))
+      (hy : EquivariantCellMap.orbitMap (Y := simplicial _) y = v) :
+      MFSet.Family.chainsLof R (MFSet.Family.Generator.map
+        ((simplicial Y.hasPrincipalOrbitBundle).orbitFamilyHom X)
+          ⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, y⟩) (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
+        ((MFSet.chainsMap R (X := PLCell.simplex.{0} n) v).f n).hom (MFSet.Family.chainsLof R
+          (⟨⟨⟨n⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
             ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
-              (PLCell.simplex.{0} m)).Generator m)
-          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) :=
-    key _ ((orbitFamilyHom_app _ _).trans hx)
+              (PLCell.simplex.{0} n)).Generator n)
+          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
+    rw [← LinearMap.comp_apply, MFSet.chainsMap_f_chainsLof]
+    congr 2
+    -- The generator with the identity map is read on `PLCell.simplex n`, the cell of its index
+    -- by definition, so `rw` does not match it with `MFSet.CellMapFamily.postcomp_mk_id`.
+    refine Eq.trans ?_ (MFSet.CellMapFamily.postcomp_mk_id
+      (Y := (simplicial Y.hasPrincipalOrbitBundle).base) (i := ⟨⟨n⟩, f⟩) _ v).symm
+    exact MFSet.Family.Generator.ext rfl ((orbitFamilyHom_app _ _).trans hy)
   -- The naturality of `MFSet.simplicialChainsIso`, for the map `σ` from the standard simplex.
   have hnat := MFSet.chainsMap_comp_simplicialChainsIso_hom
-    (X := TopCat.of (PLCell.simplex.{0} m)) R
-    (TopCat.ofHom (X := TopCat.of (PLCell.simplex.{0} m)) (MFSet.simplicialGenerator σ).val)
+    (X := TopCat.of (PLCell.simplex.{0} n)) R
+    (TopCat.ofHom (X := TopCat.of (PLCell.simplex.{0} n)) (MFSet.simplicialGenerator σ).val)
   rw [TopCat.hom_ofHom] at hnat
-  rw [hgen, ← LinearMap.comp_apply,
+  rw [key _ x _ hx, ← LinearMap.comp_apply,
     ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f, ← Category.assoc,
     MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
     MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
