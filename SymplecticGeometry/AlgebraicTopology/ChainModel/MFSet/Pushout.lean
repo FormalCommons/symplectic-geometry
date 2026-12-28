@@ -471,9 +471,7 @@ theorem inl_desc (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) :
 theorem inr_desc (hf : Function.Injective f.map) (w : f ≫ a = g ≫ b) :
     inr f g hf ≫ desc f g a b hf w = b :=
   -- On the indices of `Z`, `inr ≫ desc` is `b` by definition.
-  hom_ext (fun _ => rfl) fun k => by
-    rw [comp_iso, inr_iso, Category.id_comp]
-    exact (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+  hom_hext (fun _ => rfl) fun _ => heq_of_eq (Category.id_comp _)
 
 /-- Two morphisms out of the pushout are equal when their composites with `inl` and with `inr`
 are. -/
