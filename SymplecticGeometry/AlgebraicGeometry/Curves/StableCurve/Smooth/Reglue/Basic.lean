@@ -172,7 +172,8 @@ parameter `τ e.1 / u`, `u` the coordinate of `w` in that chart, has norm at mos
   `(((0, 0), x₀), w₀)`, for `w₀` off the special points, the cross ratios of the regluing with an
   extra point are `TreeCurve.reglueMoveCrossRatios`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove`: the regluing with
-  an extra point is continuous at every point near `(((0, 0), x₀), w₀)`.
+  an extra point is continuous at every point near `(((0, 0), x₀), w₀)`, for `w₀` off the special
+  points.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_coe_reglueMove_of_mark`,
   `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove_of_mark`: the same
   for `w₀` at the point of a mark of `v`.

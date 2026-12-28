@@ -281,8 +281,8 @@ theorem prodBase_faceIso_apply (p : Y.base.ι × Y'.base.ι)
   exact Prod.ext (MFSet.prod_faceIso_apply Y.base Y'.base p _ _)
     (congrArg (fun c => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c x.val.2)
       ((Y.prodBaseShift_def Y' p _ _).trans
-        (congrArg₂ (· - ·) (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _)))
-          (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _))))))
+        (congrArg (fun z : ((Y.base.cell p.1).face s.1.1).prod ((Y'.base.cell p.2).face s.1.2) =>
+          Y.faceShift p.1 s.1.1 z.1 - Y'.faceShift p.2 s.1.2 z.2) (PLCell.faceProdIso_apply _))))
 
 /-- The face identification of `prodBase Y Y'` at a stratum `((s₁, s₂), ⊤)` of the cell of `p`,
 written through the decomposition of the face as a product of faces: `PLCell.faceProdCircleIso`
@@ -304,18 +304,8 @@ theorem prodBase_faceIso_mk_top (p : Y.base.ι × Y'.base.ι) (s₁ : (Y.base.ce
   rw [prodBase_faceIso_apply]
   simp only [CategoryTheory.comp_apply, PLCell.Iso.hom_prod_apply, PLCell.circleShear_apply,
     CategoryTheory.id_apply, Function.comp_apply]
-  rw [PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
-  have h₁ : ((PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s₁ s₂)
-      ((PLCell.faceProdCircleIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) (s₁, s₂)) x).1).1 =
-      ⟨x.val.1.1, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).1⟩ :=
-    Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans
-      (congrArg Prod.fst (PLCell.faceProdCircleIso_apply_fst_coe x)))
-  have h₂ : ((PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s₁ s₂)
-      ((PLCell.faceProdCircleIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) (s₁, s₂)) x).1).2 =
-      ⟨x.val.1.2, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
-    Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
-      (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe x)))
-  rw [h₁, h₂, PLCell.faceProdCircleIso_apply_snd]
+  rw [PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply,
+    PLCell.faceProdIso_apply, PLCell.faceProdCircleIso_apply]
 
 /-! ### The product of two circle MF-sets -/
 
@@ -328,9 +318,8 @@ private theorem faceShift_faceProdIso_faceProdIso (p : Y.base.ι × Y'.base.ι)
     Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
       (PLCell.faceProdIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) PLCell.circle s.1 s.2
         x).1).2 = Y'.faceShift p.2 s.1.2 ⟨x.val.1.2,
-      (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
-  congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
-    (congrArg Prod.snd (PLCell.faceProdIso_apply_fst_coe _))))
+      (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ := by
+  rw [PLCell.faceProdIso_apply, PLCell.faceProdIso_apply]
 
 /-- The **product of two circle MF-sets** `Y` and `Y'`: the circle MF-set with the MF-set of
 bases `prodBase Y Y'`, the space `Y.space × Y'.space` with the diagonal action of the circle, the
@@ -390,10 +379,8 @@ theorem prod_faceShift_eq_faceShift_faceProdCircleIso (p : Y.base.ι × Y'.base.
     (s : ((Y.base.prod Y'.base).cell p).Idx) (x : ((Y.prodBase Y').cell p).face (s, ⊤)) :
     (Y.prod Y').faceShift p (s, ⊤) x = Y'.faceShift p.2 s.2
       (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2
-        (PLCell.faceProdCircleIso ((Y.base.prod Y'.base).cell p) s x).1).2 :=
-  (prod_faceShift_apply Y Y' p (s, ⊤) x).trans (congrArg _ (Subtype.ext
-    ((PLCell.faceProdIso_apply_snd_coe _).trans
-      (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe x))).symm))
+        (PLCell.faceProdCircleIso ((Y.base.prod Y'.base).cell p) s x).1).2 := by
+  rw [prod_faceShift_apply, PLCell.faceProdIso_apply, PLCell.faceProdCircleIso_apply]
 
 /-- The circle cell of an index `p` of the product of two circle MF-sets is the product of the
 circle cells of `p.1` and of `p.2`. -/
@@ -1030,8 +1017,7 @@ theorem prodBaseMap_prodMap_comp_prodBaseAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z'
     prodBaseMap (prodMap f f') f'' ≫ (prodBaseAssoc Z Z' Z'').hom =
       (prodBaseAssoc Y Y' Y'').hom ≫ prodBaseMap f (prodMap f' f'') := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms: their
   -- target cells are those of the composites only up to definitional equality, so `rw` fails.
   refine (MFSet.comp_iso_apply (prodBaseMap (prodMap f f') f'') (prodBaseAssoc Z Z' Z'').hom p
