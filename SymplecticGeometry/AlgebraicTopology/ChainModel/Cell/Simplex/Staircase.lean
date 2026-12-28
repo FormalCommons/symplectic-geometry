@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import TauCeti.Data.Fin.SuccAbove
 import TauCeti.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 
@@ -254,7 +255,7 @@ theorem singularFace_staircaseSimplex_succ_simplexFacet {k : ℕ} (j : Fin k) :
   obtain ⟨x, rfl⟩ : ∃ x : simplex.{u} k, eqToHom (congrArg simplex.{u}
       (card_simplexFacet_sub_one j.succ.castSucc).symm) x = y :=
     ⟨eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one j.succ.castSucc)) y,
-      eqToHom_simplex_symm_eqToHom_simplex_apply (card_simplexFacet_sub_one _) y⟩
+      eqToHom_symm_eqToHom_apply (congrArg simplex.{u} (card_simplexFacet_sub_one _)) y⟩
   rw [staircaseSimplex_def, singularFace_simplexProdIntervalMap_simplexFacet,
     staircaseSimplex_def, singularFace_simplexProdIntervalMap_simplexFacet]
   refine DFunLike.congr_fun (congrArg simplexProdIntervalMap (funext fun ⟨m⟩ => ?_)) x

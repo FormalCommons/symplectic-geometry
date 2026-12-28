@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicTopology.TopologicalSimplex
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import TauCeti.AlgebraicTopology.TopologicalSimplex
 
 /-!
@@ -199,7 +200,7 @@ theorem down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n 
   have h := congrArg ULift.down (simplexHomeomorphToTop_simplexFacetIncl_apply i
     (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x))
   rw [simplexFacetIncl_apply,
-    eqToHom_simplex_symm_eqToHom_simplex_apply (card_simplexFacet_sub_one i),
+    eqToHom_symm_eqToHom_apply (congrArg simplex.{u} (card_simplexFacet_sub_one i)),
     SimplexCategory.toTop_map_down] at h
   exact h.trans (congrArg (Convexity.StdSimplex.map · _) (funext (SimplexCategory.δ_apply i)))
 
