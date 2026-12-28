@@ -324,6 +324,7 @@ theorem bubbleNodeDartEquiv_symm_inl_of_ne (g : C.Flag) (b : Bool)
 
 /-- The branch of `C.bubbleNode f` that lies on the branch `(f, true)` of `C` and starts where it
 starts is `(none, true)`. -/
+@[simp]
 theorem bubbleNodeDartEquiv_symm_inl_self_true :
     (C.bubbleNodeDartEquiv f).symm (.inl (f, true)) = (none, true) :=
   (Equiv.symm_apply_eq _).2 (C.bubbleNodeDartEquiv_none_true f).symm
