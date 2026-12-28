@@ -46,7 +46,12 @@ The **forgetful functor** `SymplecticGeometry.CircleMFSet.forget` to MF-sets kee
 cells: it sends `Y` to the MF-set `Y.toMFSet` with the indices of `Y.base`, whose cell at `i` is
 the total cell `(Y.base.cell i) × S¹` of the circle cell of `i` and whose face identifications
 are those of the bases sheared by the face shifts, `(n, u) ↦ (φ n, faceShift i s n + u)`
-(`SymplecticGeometry.CircleMFSet.toMFSetFaceIso_apply`). A morphism goes to the isomorphisms
+(`SymplecticGeometry.CircleMFSet.toMFSet_faceIso_apply`). It is an instance of a construction on
+any MF-set `B` with maps `c i s` from the faces of its cells to the circle, the MF-set
+`SymplecticGeometry.MFSet.circleShear` with cells `(B.cell i) × S¹` and face identifications
+`(n, u) ↦ (φ n, c i s n + u)`, which is an MF-set when `c` vanishes at the greatest strata and
+adds up along faces of faces; `SymplecticGeometry.CircleMFSet.prodBase` is another. A morphism
+goes to the isomorphisms
 `(n, u) ↦ (φ n, h n + u)` of total cells of its morphisms of circle cells
 (`SymplecticGeometry.CircleCell.Hom.totalIso`). The identity law of the functor comes from
 `SymplecticGeometry.CircleCell.Hom.totalIso_id`, through
@@ -68,6 +73,9 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
 * `SymplecticGeometry.CircleMFSet.baseFunctor`: the functor to the MF-sets of bases.
 * `SymplecticGeometry.CircleMFSet.Hom.cellHom`: a morphism of circle MF-sets at an index, as a
   morphism of circle cells.
+* `SymplecticGeometry.MFSet.circleShear`: the product of the cells of an MF-set with the circle,
+  with the face identifications sheared by maps to the circle that vanish at the greatest strata
+  and add up along faces of faces.
 * `SymplecticGeometry.CircleMFSet.toMFSet`, `SymplecticGeometry.CircleMFSet.forget`: the MF-set
   of total cells, and the forgetful functor to MF-sets.
 
@@ -95,6 +103,200 @@ namespace SymplecticGeometry
 open OrderedTriangulation
 
 universe v
+
+/-! ### Products of the cells of an MF-set with the circle, sheared along faces -/
+
+namespace MFSet
+
+section CircleShear
+
+variable (B : MFSet.{0})
+  (c : (i : B.ι) → (s : (B.cell i).Idx) → (B.cell i).face s → AddCircle (1 : ℝ))
+  (hc : ∀ i s, ((B.cell i).face s).triangulation.IsPLMap addCircle (c i s))
+
+/-- The face identification of `MFSet.circleShear` at a stratum `s` of `(B.cell i) × S¹`: the
+face at `s = (s.1, ⊤)` is the product of the face of `B.cell i` at `s.1` with the circle
+(`PLCell.faceProdCircleIso`), which is sheared by `c i s.1` (`PLCell.circleShear`) and then mapped
+by the face identification of `B` times the identity of the circle. -/
+def circleShearFaceIso (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
+    ((B.cell i).prod PLCell.circle).face s ⟶
+      (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle :=
+  eqToHom (congrArg ((B.cell i).prod PLCell.circle).face (PLCell.prod_circle_idx_eq_mk s)) ≫
+    PLCell.faceProdCircleIso (B.cell i) _ ≫
+    PLCell.circleShear _ (hc i _) ≫ PLCell.Iso.prod (B.faceIso i _) (𝟙 PLCell.circle)
+
+theorem circleShearFaceIso_def (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
+    B.circleShearFaceIso c hc i s =
+      eqToHom (congrArg ((B.cell i).prod PLCell.circle).face (PLCell.prod_circle_idx_eq_mk s)) ≫
+        PLCell.faceProdCircleIso (B.cell i) _ ≫
+        PLCell.circleShear _ (hc i _) ≫ PLCell.Iso.prod (B.faceIso i _) (𝟙 PLCell.circle) :=
+  (rfl)
+
+variable {B c hc}
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+/-- The face identification `MFSet.circleShearFaceIso` maps `(n, u)` to
+`(faceIso i s.1 n, c i s.1 n + u)`. -/
+theorem circleShearFaceIso_apply (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (x : ((B.cell i).prod PLCell.circle).face s) :
+    B.circleShearFaceIso c hc i s x =
+      ((B.faceIso i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (c i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩) x.val.2) :
+        (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) := by
+  have hx := PLCell.eqToHom_face_apply_coe (PLCell.prod_circle_idx_eq_mk s) x
+  have hp : PLCell.faceProdCircleIso (B.cell i) _
+      (eqToHom (congrArg ((B.cell i).prod PLCell.circle).face
+        (PLCell.prod_circle_idx_eq_mk s)) x) =
+      (⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩, x.val.2) :=
+    Prod.ext (Subtype.ext (by rw [PLCell.faceProdCircleIso_apply_fst_coe, hx]))
+      (by rw [PLCell.faceProdCircleIso_apply_snd, hx])
+  rw [circleShearFaceIso_def, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+    CategoryTheory.comp_apply, hp, PLCell.circleShear_apply, PLCell.Iso.hom_prod_apply,
+    CategoryTheory.id_apply]
+
+/-- The first coordinate of the image of a stratum `t` under `MFSet.circleShearFaceIso` at `s` is
+the image of `t.val.1` under the face identification of `B`. -/
+theorem circleShearFaceIso_idxIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (t : (((B.cell i).prod PLCell.circle).face s).Idx) :
+    ((B.circleShearFaceIso c hc i s).idxIso t : (B.cell _).Idx × PLCell.circle.Idx).1 =
+      (B.faceIso i _).idxIso
+        ⟨(t.val : (B.cell i).Idx × PLCell.circle.Idx).1, t.property.1⟩ := by
+  rw [circleShearFaceIso_def, PLCell.comp_idxIso, PLCell.comp_idxIso, PLCell.comp_idxIso,
+    OrderIso.trans_apply, OrderIso.trans_apply, OrderIso.trans_apply,
+    PLCell.Iso.fst_prod_idxIso_apply, PLCell.circleShear_idxIso, OrderIso.refl_apply]
+  exact congrArg _ (Subtype.ext ((PLCell.faceProdCircleIso_idxIso_apply_fst_coe _).trans
+    (congrArg Prod.fst (PLCell.eqToHom_face_idxIso_apply_coe
+      (PLCell.prod_circle_idx_eq_mk s) t))))
+
+/-- The inverse of `MFSet.circleShearFaceIso` commutes with the translations of the circle
+factor. -/
+theorem inv_circleShearFaceIso_apply_add (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (m : B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1))
+    (a b : AddCircle (1 : ℝ)) :
+    (inv (B.circleShearFaceIso c hc i s)
+        ((m, a + b) : (B.cell _).prod PLCell.circle)).val =
+      (((inv (B.circleShearFaceIso c hc i s) ((m, a) : (B.cell _).prod PLCell.circle)).val.1,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (inv (B.circleShearFaceIso c hc i s)
+            ((m, a) : (B.cell _).prod PLCell.circle)).val.2 b) :
+        (B.cell i).prod PLCell.circle) := by
+  set z := inv (B.circleShearFaceIso c hc i s) ((m, a) : (B.cell _).prod PLCell.circle)
+  have hz : B.circleShearFaceIso c hc i s z = ((m, a) : (B.cell _).prod PLCell.circle) :=
+    IsIso.inv_hom_id_apply _ _
+  rw [circleShearFaceIso_apply] at hz
+  -- The translate of `z`, which lies in the same face since the strata come from the base.
+  let z' : ((B.cell i).prod PLCell.circle).face s :=
+    ⟨((z.val.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) z.val.2 b) :
+      (B.cell i).prod PLCell.circle), PLCell.prod_stratum_le_iff.2
+      ⟨(PLCell.prod_stratum_le_iff.1 z.property).1, (Subsingleton.elim _ _).le⟩⟩
+  have hz' : B.circleShearFaceIso c hc i s z' = ((m, a + b) : (B.cell _).prod PLCell.circle) := by
+    rw [circleShearFaceIso_apply]
+    refine Prod.ext (congrArg Prod.fst hz :) ?_
+    exact (add_assoc (_ : AddCircle (1 : ℝ)) _ _).symm.trans
+      (congrArg (· + b) (congrArg Prod.snd hz))
+  rw [← hz', IsIso.hom_inv_id_apply]
+
+variable (B) in
+/-- The product of the cell of `j` with the circle, read through the cast along an equality of
+indices `j = j'`: the cast of the first coordinate. -/
+theorem eqToHom_cell_prod_circle_apply {j j' : B.ι} (h : j = j')
+    (h' : (B.cell j).prod PLCell.circle = (B.cell j').prod PLCell.circle)
+    (p : (B.cell j).prod PLCell.circle) :
+    eqToHom h' p = ((eqToHom (congrArg B.cell h) p.1, p.2) : (B.cell j').prod PLCell.circle) := by
+  subst h
+  rw [eqToHom_refl, eqToHom_refl, CategoryTheory.id_apply, CategoryTheory.id_apply]
+  exact Prod.mk.eta.symm
+
+variable (B c hc)
+
+/-- The **sheared product of an MF-set with the circle**: for an MF-set `B` and piecewise-linear
+maps `c i s` from the faces of its cells to the circle that vanish at the greatest strata and add
+up along faces of faces, the MF-set with the indices of `B`, whose cell at `i` is
+`(B.cell i) × S¹`, whose face at `s` has the face index of `i` at `s.1`, and whose face
+identification at `s` is `(n, u) ↦ (faceIso i s.1 n, c i s.1 n + u)`
+(`MFSet.circleShearFaceIso_apply`). The sums of `c` along faces of faces are given with the strata
+and points up to equality, as in `MFSet.faceIso_faceIso_apply_of_eq`. -/
+@[expose, implicit_reducible]
+def circleShear (hc_top : ∀ i x, c i ⊤ x = 0)
+    (hc_add : ∀ {i : B.ι} {s : (B.cell i).Idx} {t : ((B.cell i).face s).Idx}
+      (x : ((B.cell i).face s).face t) {u : (B.cell (B.faceIdx i s)).Idx}
+      (_ : (B.faceIso i s).idxIso t = u) {w : (B.cell i).Idx} (_ : t.val = w)
+      (y : (B.cell (B.faceIdx i s)).face u) (_ : y.val = B.faceIso i s x.val)
+      (z : (B.cell i).face w) (_ : z.val = x.val.val),
+      c i s x.val + c (B.faceIdx i s) u y = c i w z) : MFSet.{0} where
+  ι := B.ι
+  cell i := (B.cell i).prod PLCell.circle
+  faceIdx i s := B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1
+  faceIso := B.circleShearFaceIso c hc
+  faceIdx_top i := B.faceIdx_top i
+  faceIso_top i := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
+    rw [circleShearFaceIso_apply, CategoryTheory.comp_apply, PLCell.coe_faceTopIso]
+    refine Eq.trans ?_ (B.eqToHom_cell_prod_circle_apply (B.faceIdx_top i).symm _ x.val).symm
+    have h0 : ∀ y, c i (⊤ : ((B.cell i).prod PLCell.circle).Idx).1 y = 0 := hc_top i
+    refine Prod.ext (B.faceIso_top_apply i _) ?_
+    exact (congrArg (fun c => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c x.val.2)
+      (h0 _)).trans (zero_add (M := AddCircle (1 : ℝ)) _)
+  faceIdx_faceIdx i s t := by
+    rw [circleShearFaceIso_idxIso_apply_fst]
+    exact B.faceIdx_faceIdx i _ _
+  faceIso_faceIso i s t := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
+    have hy := PLCell.Iso.face_apply_coe (B.circleShearFaceIso c hc i s) t x
+    rw [circleShearFaceIso_apply] at hy
+    have hz := PLCell.faceFaceIso_apply_coe _ s t x
+    have hidx : B.faceIdx (B.faceIdx i _) ((B.circleShearFaceIso c hc i s).idxIso t).1 =
+        B.faceIdx i (t.val : (B.cell i).Idx × PLCell.circle.Idx).1 := by
+      rw [circleShearFaceIso_idxIso_apply_fst]
+      exact B.faceIdx_faceIdx i _ _
+    let xb : ((B.cell i).face _).face
+        ⟨(t.val : (B.cell i).Idx × PLCell.circle.Idx).1, t.property.1⟩ :=
+      ⟨⟨x.val.val.1, (PLCell.prod_stratum_le_iff.1 x.val.property).1⟩,
+        (PLCell.face_stratum_le_iff (X := B.cell i)).mpr (PLCell.prod_stratum_le_iff.1
+          (PLCell.face_stratum_le_iff.mp x.property)).1⟩
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+      B.eqToHom_cell_prod_circle_apply hidx, circleShearFaceIso_apply, circleShearFaceIso_apply]
+    refine Prod.ext ?_ ?_
+    · exact B.faceIso_faceIso_apply_of_eq xb (circleShearFaceIso_idxIso_apply_fst i s t).symm rfl
+        hidx _ (congrArg Prod.fst hy) _ (congrArg Prod.fst hz)
+    · exact (congrArg (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+        (γ := AddCircle (1 : ℝ)) _) (congrArg Prod.snd hy)).trans
+        ((add_left_comm (_ : AddCircle (1 : ℝ)) _ _).trans
+        ((add_assoc (_ : AddCircle (1 : ℝ)) _ _).symm.trans
+          (congrArg₂ (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)))
+          (hc_add xb (circleShearFaceIso_idxIso_apply_fst i s t).symm rfl _
+            (congrArg Prod.fst hy) _ (congrArg Prod.fst hz))
+          (congrArg Prod.snd hz).symm)))
+
+variable {hc_top : ∀ i x, c i ⊤ x = 0}
+  {hc_add : ∀ {i : B.ι} {s : (B.cell i).Idx} {t : ((B.cell i).face s).Idx}
+      (x : ((B.cell i).face s).face t) {u : (B.cell (B.faceIdx i s)).Idx}
+      (_ : (B.faceIso i s).idxIso t = u) {w : (B.cell i).Idx} (_ : t.val = w)
+      (y : (B.cell (B.faceIdx i s)).face u) (_ : y.val = B.faceIso i s x.val)
+      (z : (B.cell i).face w) (_ : z.val = x.val.val),
+      c i s x.val + c (B.faceIdx i s) u y = c i w z}
+
+@[simp]
+theorem circleShear_ι : (B.circleShear c hc hc_top hc_add).ι = B.ι :=
+  (rfl)
+
+@[simp]
+theorem circleShear_cell (i : B.ι) :
+    (B.circleShear c hc hc_top hc_add).cell i = (B.cell i).prod PLCell.circle :=
+  (rfl)
+
+@[simp]
+theorem circleShear_faceIdx (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
+    (B.circleShear c hc hc_top hc_add).faceIdx i s =
+      B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1 :=
+  (rfl)
+
+theorem circleShear_faceIso (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
+    (B.circleShear c hc hc_top hc_add).faceIso i s = B.circleShearFaceIso c hc i s :=
+  (rfl)
+
+end CircleShear
+
+end MFSet
 
 /-! ### Circle MF-sets -/
 
@@ -388,155 +590,16 @@ section ToMFSet
 
 variable (Y)
 
-/-- The face identification of the MF-set of total cells of a circle MF-set at a stratum `s` of
-the total cell of `i`: the isomorphism of total cells of `CircleMFSet.faceHom` at `s.1`, after
-the identification of the face of the total cell with the total cell of the face. -/
-def toMFSetFaceIso (i : Y.base.ι) (s : (Y.circleCell i).total.Idx) :
-    (Y.circleCell i).total.face s ⟶
-      (Y.circleCell (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).total :=
-  eqToHom (congrArg (Y.circleCell i).total.face ((Y.circleCell i).total_idx_eq_mk s)) ≫
-    (Y.circleCell i).faceTotalIso _ ≫ CircleCell.Hom.totalIso (Y.faceHom i _)
-
-theorem toMFSetFaceIso_def (i : Y.base.ι) (s : (Y.circleCell i).total.Idx) :
-    Y.toMFSetFaceIso i s =
-      eqToHom (congrArg (Y.circleCell i).total.face ((Y.circleCell i).total_idx_eq_mk s)) ≫
-        (Y.circleCell i).faceTotalIso _ ≫ CircleCell.Hom.totalIso (Y.faceHom i _) :=
-  (rfl)
-
-variable {Y}
-
--- The sum is written as in `PLCell.circleShear_apply`.
-/-- The face identification of the MF-set of total cells maps `(n, u)` to
-`(faceIso i s.1 n, faceShift i s.1 n + u)`. -/
-theorem toMFSetFaceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
-    (x : (Y.circleCell i).total.face s) :
-    Y.toMFSetFaceIso i s x =
-      ((Y.base.faceIso i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩,
-        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
-          (Y.faceShift i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩) x.val.2) :
-        (Y.circleCell
-          (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).total) := by
-  have hx := PLCell.eqToHom_face_apply_coe ((Y.circleCell i).total_idx_eq_mk s) x
-  have hp : ((Y.circleCell i).faceTotalIso _
-      (eqToHom (congrArg (Y.circleCell i).total.face ((Y.circleCell i).total_idx_eq_mk s)) x)).1 =
-      ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩ :=
-    Subtype.ext (by rw [CircleCell.faceTotalIso_apply_fst_coe, hx])
-  rw [toMFSetFaceIso, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-    CircleCell.Hom.totalIso_apply, CircleCell.faceTotalIso_apply_snd, hx, hp, faceHom_baseIso,
-    faceHom_shift]
-
-/-- The first coordinate of the image of a stratum `t` under the face identification of the
-MF-set of total cells at `s` is the image of `t.val.1` under the face identification of the
-bases. -/
-theorem toMFSetFaceIso_idxIso_apply_fst (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
-    (t : ((Y.circleCell i).total.face s).Idx) :
-    ((Y.toMFSetFaceIso i s).idxIso t : (Y.base.cell _).Idx × PLCell.circle.Idx).1 =
-      (Y.base.faceIso i _).idxIso
-        ⟨(t.val : (Y.base.cell i).Idx × PLCell.circle.Idx).1, t.property.1⟩ := by
-  rw [toMFSetFaceIso, PLCell.comp_idxIso, PLCell.comp_idxIso, OrderIso.trans_apply,
-    OrderIso.trans_apply, CircleCell.Hom.totalIso_idxIso, OrderIso.prodCongr_apply,
-    Prod.map_fst, faceHom_baseIso]
-  refine congrArg _ (Subtype.ext ?_)
-  rw [CircleCell.faceTotalIso_idxIso_apply_fst_coe,
-    PLCell.eqToHom_face_idxIso_apply_coe ((Y.circleCell i).total_idx_eq_mk s)]
-
-/-- The total cell of the circle cell of `j`, read through the cast along an equality of indices
-`j = j'`: the cast of the first coordinate. -/
-theorem eqToHom_total_apply {j j' : Y.base.ι} (h : j = j')
-    (h' : (Y.circleCell j).total = (Y.circleCell j').total) (p : (Y.circleCell j).total) :
-    eqToHom h' p = ((eqToHom (congrArg Y.base.cell h) p.1, p.2) : (Y.circleCell j').total) := by
-  subst h
-  rw [eqToHom_refl, eqToHom_refl, CategoryTheory.id_apply, CategoryTheory.id_apply]
-  exact Prod.mk.eta.symm
-
-/-- The inverse of the face identification of total cells of a circle MF-set commutes with the
-translations of the circle factor. -/
-theorem inv_toMFSetFaceIso_apply_add (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
-    (m : Y.base.cell (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1))
-    (a b : AddCircle (1 : ℝ)) :
-    (inv (Y.toMFSetFaceIso i s) ((m, a + b) : (Y.circleCell _).total)).val =
-      (((inv (Y.toMFSetFaceIso i s) ((m, a) : (Y.circleCell _).total)).val.1,
-        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
-          (inv (Y.toMFSetFaceIso i s) ((m, a) : (Y.circleCell _).total)).val.2 b) :
-        (Y.circleCell i).total) := by
-  set z := inv (Y.toMFSetFaceIso i s) ((m, a) : (Y.circleCell _).total)
-  have hz : Y.toMFSetFaceIso i s z = ((m, a) : (Y.circleCell _).total) :=
-    IsIso.inv_hom_id_apply _ _
-  rw [toMFSetFaceIso_apply] at hz
-  -- The translate of `z`, which lies in the same face since the strata come from the base.
-  let z' : (Y.circleCell i).total.face s :=
-    ⟨((z.val.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) z.val.2 b) :
-      (Y.circleCell i).total), PLCell.prod_stratum_le_iff.2
-      ⟨(PLCell.prod_stratum_le_iff.1 z.property).1, (Subsingleton.elim _ _).le⟩⟩
-  have hz' : Y.toMFSetFaceIso i s z' = ((m, a + b) : (Y.circleCell _).total) := by
-    rw [toMFSetFaceIso_apply]
-    refine Prod.ext (congrArg Prod.fst hz :) ?_
-    exact (add_assoc (_ : AddCircle (1 : ℝ)) _ _).symm.trans
-      (congrArg (· + b) (congrArg Prod.snd hz))
-  rw [← hz', IsIso.hom_inv_id_apply]
-
-/-- The face identification of total cells of a circle MF-set commutes with the equivariant maps
-of the circle cells. -/
-@[simp]
-theorem totalMap_toMFSetFaceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
-    (p : (Y.circleCell i).total.face s) :
-    (Y.circleCell _).totalMap (Y.toMFSetFaceIso i s p) = (Y.circleCell i).totalMap p.val := by
-  rw [toMFSetFaceIso_apply, CircleCell.totalMap_apply, CircleCell.totalMap_apply]
-  simp only [circleCell_map]
-  rw [AddCircle.toCircle_add, mul_comm, mul_smul]
-  exact congrArg _ (Y.smul_map_faceIso i _ _)
-
-variable (Y)
-
 /-- The **MF-set of total cells** of a circle MF-set: its indices are those of the MF-set of
 bases, the cell of `i` is the total cell `(base.cell i) × S¹` of the circle cell of `i`, the face
 of that cell at `s` has the face index of `i` at `s.1`, and it is identified with the cell of that
-index by `(n, u) ↦ (faceIso i s.1 n, faceShift i s.1 n + u)` (`CircleMFSet.toMFSetFaceIso_apply`).
+index by `(n, u) ↦ (faceIso i s.1 n, faceShift i s.1 n + u)` (`CircleMFSet.toMFSet_faceIso_apply`).
+It is the sheared product `MFSet.circleShear` of `Y.base` with the circle along the face shifts.
 -/
 @[expose, implicit_reducible]
-def toMFSet : MFSet.{0} where
-  ι := Y.base.ι
-  cell i := (Y.circleCell i).total
-  faceIdx i s := Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1
-  faceIso := Y.toMFSetFaceIso
-  faceIdx_top i := Y.base.faceIdx_top i
-  faceIso_top i := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-    rw [toMFSetFaceIso_apply, CategoryTheory.comp_apply, PLCell.coe_faceTopIso]
-    refine Eq.trans ?_ (eqToHom_total_apply (Y.base.faceIdx_top i).symm _ x.val).symm
-    have h0 : ∀ y, Y.faceShift i (⊤ : (Y.circleCell i).total.Idx).1 y = 0 := Y.faceShift_top i
-    refine Prod.ext (Y.base.faceIso_top_apply i _) ?_
-    exact (congrArg (fun c => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c x.val.2)
-      (h0 _)).trans (zero_add (M := AddCircle (1 : ℝ)) _)
-  faceIdx_faceIdx i s t := by
-    rw [toMFSetFaceIso_idxIso_apply_fst]
-    exact Y.base.faceIdx_faceIdx i _ _
-  faceIso_faceIso i s t := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-    have hy := PLCell.Iso.face_apply_coe (Y.toMFSetFaceIso i s) t x
-    rw [toMFSetFaceIso_apply] at hy
-    have hz := PLCell.faceFaceIso_apply_coe _ s t x
-    have hidx : Y.base.faceIdx (Y.base.faceIdx i _) ((Y.toMFSetFaceIso i s).idxIso t).1 =
-        Y.base.faceIdx i (t.val : (Y.base.cell i).Idx × PLCell.circle.Idx).1 := by
-      rw [toMFSetFaceIso_idxIso_apply_fst]
-      exact Y.base.faceIdx_faceIdx i _ _
-    let xb : ((Y.base.cell i).face _).face
-        ⟨(t.val : (Y.base.cell i).Idx × PLCell.circle.Idx).1, t.property.1⟩ :=
-      ⟨⟨x.val.val.1, (PLCell.prod_stratum_le_iff.1 x.val.property).1⟩,
-        PLCell.face_stratum_le_iff.mpr (PLCell.prod_stratum_le_iff.1
-          (PLCell.face_stratum_le_iff.mp x.property)).1⟩
-    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      eqToHom_total_apply hidx,
-      toMFSetFaceIso_apply, toMFSetFaceIso_apply]
-    refine Prod.ext ?_ ?_
-    · exact Y.base.faceIso_faceIso_apply_of_eq xb (toMFSetFaceIso_idxIso_apply_fst i s t).symm rfl
-        hidx _ (congrArg Prod.fst hy) _ (congrArg Prod.fst hz)
-    · exact (congrArg (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
-        (γ := AddCircle (1 : ℝ)) _) (congrArg Prod.snd hy)).trans
-        ((add_left_comm (_ : AddCircle (1 : ℝ)) _ _).trans
-        ((add_assoc (_ : AddCircle (1 : ℝ)) _ _).symm.trans
-          (congrArg₂ (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)))
-          (Y.faceShift_add_faceShift_of_eq xb (toMFSetFaceIso_idxIso_apply_fst i s t).symm rfl _
-            (congrArg Prod.fst hy) _ (congrArg Prod.fst hz))
-          (congrArg Prod.snd hz).symm)))
+def toMFSet : MFSet.{0} :=
+  Y.base.circleShear Y.faceShift Y.isPLMap_faceShift Y.faceShift_top
+    fun x => Y.faceShift_add_faceShift_of_eq x
 
 @[simp]
 theorem toMFSet_ι : Y.toMFSet.ι = Y.base.ι :=
@@ -553,8 +616,37 @@ theorem toMFSet_faceIdx (i : Y.toMFSet.ι) (s : (Y.toMFSet.cell i).Idx) :
   (rfl)
 
 theorem toMFSet_faceIso (i : Y.toMFSet.ι) (s : (Y.toMFSet.cell i).Idx) :
-    Y.toMFSet.faceIso i s = Y.toMFSetFaceIso i s :=
+    Y.toMFSet.faceIso i s = Y.base.circleShearFaceIso Y.faceShift Y.isPLMap_faceShift i s :=
   (rfl)
+
+variable {Y}
+
+-- The sum is written as in `PLCell.circleShear_apply`.
+/-- The face identification of the MF-set of total cells maps `(n, u)` to
+`(faceIso i s.1 n, faceShift i s.1 n + u)`. -/
+theorem toMFSet_faceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
+    (x : (Y.circleCell i).total.face s) :
+    Y.toMFSet.faceIso i s x =
+      ((Y.base.faceIso i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (Y.faceShift i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩) x.val.2) :
+        (Y.circleCell
+          (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).total) := by
+  rw [toMFSet_faceIso, MFSet.circleShearFaceIso_apply]
+
+/-- The face identification of total cells of a circle MF-set commutes with the equivariant maps
+of the circle cells. -/
+@[simp]
+theorem totalMap_toMFSet_faceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
+    (p : (Y.circleCell i).total.face s) :
+    (Y.circleCell (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).totalMap
+        (Y.toMFSet.faceIso i s p) =
+      (Y.circleCell i).totalMap p.val := by
+  rw [toMFSet_faceIso_apply, CircleCell.totalMap_apply, CircleCell.totalMap_apply]
+  simp only [circleCell_map]
+  rw [AddCircle.toCircle_add, mul_comm, mul_smul]
+  exact congrArg _ (Y.smul_map_faceIso i _ _)
+
 end ToMFSet
 
 /-! ### The forgetful functor to MF-sets -/
@@ -646,9 +738,9 @@ def Hom.toMFSet (f : Y ⟶ Y') : Y.toMFSet ⟶ Y'.toMFSet where
       intro a b c d e h
       rw [add_left_comm, ← add_assoc, h, add_comm e d, add_assoc]
     rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      toMFSet_faceIso, toMFSet_faceIso, toMFSetFaceIso_apply, toMFSetFaceIso_apply,
+      toMFSet_faceIso_apply, toMFSet_faceIso_apply,
       CircleCell.Hom.totalIso_apply, Hom.cellHom_baseIso, Hom.cellHom_shift,
-      eqToHom_total_apply hidx]
+      MFSet.eqToHom_cell_prod_circle_apply _ hidx]
     refine Prod.ext ?_ ?_
     · exact (Hom.base f).iso_faceIso_apply_of_eq _
         (Hom.totalIso_cellHom_idxIso_apply_fst f i s).symm hidx _ (congrArg Prod.fst hy)
