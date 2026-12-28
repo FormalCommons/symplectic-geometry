@@ -40,6 +40,9 @@ limit, so it is close to `γ j` there too, and `e` is a closed embedding since `
 
 In the namespace `SymplecticGeometry.IsLevelChain`:
 
+* `tendsto_sub_of_lt`: any two levels `j < j'` drift apart, not only consecutive ones.
+* `eventually_lt_abs_sub`: two distinct levels eventually have shifts more than any `R` apart.
+* `comp_tendsto`: a chain of levels stays one along every subsequence.
 * `exists_eventually_forall_dist_lt_of_le_sub`: below a level `j`, down to the level `j - 1` if
   there is one, the loops of `u k` are uniformly close to `γ j`.
 * `exists_eventually_forall_dist_lt_of_add_le`: above a level `j`, up to the level `j + 1` if
@@ -96,6 +99,37 @@ variable {e : M → F} {u : ℕ → ℝ × ℝ → M} {c : Fin (K + 1) → ℕ �
 section Dist
 
 variable [Dist F]
+
+/-- **Any two levels of a chain drift apart.** On a chain of levels, `c j' k - c j k → +∞` for
+all levels `j < j'`, not only for consecutive ones. -/
+theorem tendsto_sub_of_lt (h : IsLevelChain e u c γ) {j j' : Fin (K + 1)} (hjj' : j < j') :
+    Tendsto (fun k ↦ c j' k - c j k) atTop atTop := by
+  induction j' using Fin.induction with
+  | zero => exact absurd hjj' (Fin.not_lt_zero j)
+  | succ i ih =>
+    rcases (Fin.le_castSucc_iff.2 hjj').lt_or_eq with hlt | rfl
+    · exact ((h.tendsto_sub i).atTop_add_atTop (ih hlt)).congr fun k ↦ sub_add_sub_cancel _ _ _
+    · exact h.tendsto_sub i
+
+/-- **Distinct levels of a chain are eventually far apart.** On a chain of levels, two distinct
+levels `j ≠ j'` eventually have shifts more than any given `R` apart. -/
+theorem eventually_lt_abs_sub (h : IsLevelChain e u c γ) {j j' : Fin (K + 1)} (hjj' : j ≠ j')
+    (R : ℝ) : ∀ᶠ k in atTop, R < |c j k - c j' k| := by
+  rcases hjj'.lt_or_gt with hlt | hlt
+  · filter_upwards [(h.tendsto_sub_of_lt hlt).eventually_gt_atTop R] with k hk
+    rw [abs_sub_comm]
+    exact hk.trans_le (le_abs_self _)
+  · filter_upwards [(h.tendsto_sub_of_lt hlt).eventually_gt_atTop R] with k hk
+    exact hk.trans_le (le_abs_self _)
+
+/-- A chain of levels stays a chain of levels along every reindexing `χ` that tends to infinity,
+in particular along every subsequence. -/
+theorem comp_tendsto (h : IsLevelChain e u c γ) {χ : ℕ → ℕ} (hχ : Tendsto χ atTop atTop) :
+    IsLevelChain e (fun k ↦ u (χ k)) (fun j k ↦ c j (χ k)) γ where
+  tendsto_sub j := (h.tendsto_sub j).comp hχ
+  neck j ε hε := (h.neck j ε hε).imp fun _ hR ↦ hχ.eventually hR
+  end₀ ε hε := (h.end₀ ε hε).imp fun _ hR ↦ hχ.eventually hR
+  end₁ ε hε := (h.end₁ ε hε).imp fun _ hR ↦ hχ.eventually hR
 
 /-- **The cylinders of a chain below a level.** On a chain of levels, for every level `j` and
 `ε > 0` there is `R` such that, for all large `k`, `u k (s, t)` is `ε`-close to `γ j t` through

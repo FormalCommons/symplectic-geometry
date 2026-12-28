@@ -36,6 +36,17 @@ both ways are `f × f'`, and on the MF-sets of bases both ways change the circle
 difference of the shifts of `f` and `f'`
 (`SymplecticGeometry.CircleMFSet.prodBaseMap_prodMFSetMap_comp_prodBaseRightComm_hom`).
 
+The forgetful functor carries the isomorphism to the interchange of the factors `M` and
+`forget.obj Y'` of MF-sets, written as `MFSet.prodAssoc`, then `MFSet.prodComm` on the second
+factor, then the inverse of `MFSet.prodAssoc`, through the comparisons
+`SymplecticGeometry.CircleMFSet.forgetProdIso` and
+`SymplecticGeometry.CircleMFSet.forgetProdMFSetIso`
+(`SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodMFSetRightComm_hom`): at each index
+this is `SymplecticGeometry.CircleCell.prodCellRightComm_totalIso_comp_prodCellTotalIso`, since
+`PLCell.prodRightComm` is that composite of associators and the symmetry of cells. The statement
+and its proof follow `SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodAssoc_hom` in
+`CircleMFSet/Prod/Assoc.lean`.
+
 This is one of the associators that mix the product of two $S^1$-MF-sets with the product of an
 $S^1$-MF-set and an MF-set, for the products of Pardon [Pardon2016, §8.7]. The construction
 follows that of `SymplecticGeometry.CircleMFSet.prodAssoc` in `CircleMFSet/Prod/Assoc.lean` and
@@ -54,6 +65,8 @@ of `SymplecticGeometry.CircleMFSet.prodBaseAssoc` in `CircleMFSet/Prod/Base.lean
   is the mixed interchange `SymplecticGeometry.CircleCell.prodCellRightComm` of circle cells.
 * `SymplecticGeometry.CircleMFSet.prodMap_prodMFSetMap_comp_prodMFSetRightComm_hom`: its
   naturality.
+* `SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodMFSetRightComm_hom`: the comparisons
+  with the forgetful functor carry it to the interchange of factors of MF-sets.
 
 ## References
 
@@ -122,8 +135,7 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
   simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   simp only [CategoryTheory.comp_apply]
-  rw [CircleCell.prodCellRightCommBaseIso_apply, MFSet.prod_faceIso, CategoryTheory.comp_apply,
-    prodBase_faceIso_apply]
+  rw [CircleCell.prodCellRightCommBaseIso_apply, MFSet.prod_faceIso_apply, prodBase_faceIso_apply]
   have hy := PLCell.eqToHom_face_apply_coe
     (X := ((Y.prodBase Y').prod M).cell ((p.1.1, p.2), p.1.2))
     (CircleCell.prodCellRightCommBaseIso_idxIso_apply_mk (Y.circleCell p.1.1)
@@ -131,35 +143,21 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
     (PLCell.Iso.face (CircleCell.prodCellRightCommBaseIso (Y.circleCell p.1.1)
       (Y'.circleCell p.2) (M.cell p.1.2)) (((s₁, t), s₂), ⊤) x)
   rw [PLCell.Iso.face_apply_coe, CircleCell.prodCellRightCommBaseIso_apply] at hy
-  -- The values of the points of the faces on the right, read through `PLCell.faceProdIso`.
-  have key : ∀ z : (((Y.prodBase Y').cell (p.1.1, p.2)).prod (M.cell p.1.2)).face
-      ((((s₁, s₂), ⊤), t) : (((Y.prodBase Y').cell (p.1.1, p.2)).prod (M.cell p.1.2)).Idx),
-      z.val = ((((x.val.1.1.1, x.val.1.2), x.val.2), x.val.1.1.2) :
-        ((Y.prodBase Y').cell (p.1.1, p.2)).prod (M.cell p.1.2)) →
-      (PLCell.faceProdIso ((Y.prodBase Y').cell (p.1.1, p.2)) (M.cell p.1.2) ((s₁, s₂), ⊤) t
-          z).1.val = ((x.val.1.1.1, x.val.1.2), x.val.2) ∧
-        (PLCell.faceProdIso ((Y.prodBase Y').cell (p.1.1, p.2)) (M.cell p.1.2) ((s₁, s₂), ⊤) t
-          z).2.val = x.val.1.1.2 := fun z hz =>
-    ⟨by rw [PLCell.faceProdIso_apply_fst_coe, hz], by rw [PLCell.faceProdIso_apply_snd_coe, hz]⟩
-  obtain ⟨k₁, k₂⟩ := key _ hy
-  have h₁ := (congrArg (fun z => z.1.1) k₁).symm
-  have h₂ := (congrArg (fun z => z.1.2) k₁).symm
-  have h₃ := (congrArg (fun z => z.2) k₁).symm
-  have h₄ := k₂.symm
+  have h₁ := (congrArg (fun z => z.1.1.1) hy).symm
+  have h₂ := (congrArg (fun z => z.1.1.2) hy).symm
+  have hY := prodBase_faceIso_apply Y Y' (p.1.1, p.2) ((s₁, s₂), ⊤)
   refine Prod.ext (Prod.ext (Prod.ext ?_ ?_) ?_) ?_
-  all_goals simp only [PLCell.Iso.hom_prod_apply]
   · refine (congrArg Prod.fst (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans ?_
-    rw [prodBase_faceIso_apply]
-    exact congrArg _ (Subtype.ext h₁)
-  · rw [prodBase_faceIso_apply]
-    exact congrArg _ (Subtype.ext h₂)
-  · rw [prodBase_faceIso_apply]
+    exact (congrArg _ (Subtype.ext h₁)).trans (congrArg (fun z => z.1.1) (hY _)).symm
+  · exact (congrArg _ (Subtype.ext h₂)).trans (congrArg (fun z => z.1.2) (hY _)).symm
+  · refine Eq.trans ?_ (congrArg (fun z => z.2) (hY _)).symm
     exact congrArg₂ (· + ·) (congrArg₂ (· - ·)
-      (congrArg (Y.faceShift p.1.1 s₁)
-        (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁)))
-      (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) h₃
+      ((prodMFSet_faceShift_apply Y M p.1 (s₁, t) _).trans
+        (congrArg (Y.faceShift p.1.1 s₁)
+          (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁))))
+      (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) (congrArg (fun z => z.1.2) hy).symm
   · exact (congrArg Prod.snd (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans
-      (congrArg _ (Subtype.ext h₄))
+      (congrArg _ (Subtype.ext (congrArg (fun z => z.2) hy).symm))
 
 /-- The **isomorphism of MF-sets of bases of the mixed associator**
 `(Y.prodMFSet M).prodBase Y' ≅ (Y.prodBase Y').prod M`: it acts on indices by
@@ -365,6 +363,56 @@ theorem prodMap_prodMFSetMap_comp_prodMFSetRightComm_hom (f : Y ⟶ Z) (g : M �
     (by
       simp only [comp_base, prodMap_base, prodMFSetMap_base, prodMFSetRightComm_hom_base]
       exact prodBaseMap_prodMFSetMap_comp_prodBaseRightComm_hom f g f')
+
+variable (Y M Y')
+
+/-- The step of `forgetProdIso_hom_comp_prodMFSetRightComm_hom` at an index `p`: the
+compatibility of the mixed interchange of circle cells with the isomorphisms of total cells, with
+the isomorphism of cells of the forgetful image of `prodMFSetRightComm` in place of that
+interchange, and the interchange `PLCell.prodRightComm` written as the composite of associators
+and the symmetry that defines it. -/
+private theorem prodTotalIso_comp_prod_comp_prodRightComm (p : (Y.base.ι × M.ι) × Y'.base.ι) :
+    ((Y.prodMFSet M).circleCell p.1).prodTotalIso (Y'.circleCell p.2) ≫
+        ((Y.circleCell p.1.1).prodCellTotalIso (M.cell p.1.2)).prod
+          (𝟙 (Y'.circleCell p.2).total) ≫
+          PLCell.prodAssoc (Y.circleCell p.1.1).total (M.cell p.1.2) (Y'.circleCell p.2).total ≫
+            PLCell.Iso.prod (𝟙 (Y.circleCell p.1.1).total)
+              (PLCell.prodComm (M.cell p.1.2) (Y'.circleCell p.2).total) ≫
+              inv (PLCell.prodAssoc (Y.circleCell p.1.1).total (Y'.circleCell p.2).total
+                (M.cell p.1.2)) =
+      CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetRightComm Y M Y').hom p) ≫
+        ((Y.prod Y').circleCell (p.1.1, p.2)).prodCellTotalIso (M.cell p.1.2) ≫
+          PLCell.Iso.prod ((Y.circleCell p.1.1).prodTotalIso (Y'.circleCell p.2))
+            (𝟙 (M.cell p.1.2)) := by
+  rw [prodMFSetRightComm_hom_cellHom]
+  refine Eq.trans ?_ (CircleCell.prodCellRightComm_totalIso_comp_prodCellTotalIso
+    (Y.circleCell p.1.1) (Y'.circleCell p.2) (M.cell p.1.2)).symm
+  -- `PLCell.prodRightComm` is this composite, compared on points.
+  refine congrArg (_ ≫ _ ≫ ·) (ConcreteCategory.hom_ext _ _ fun x => ?_)
+  simp
+
+/-- **The comparisons with the forgetful functor respect the mixed associator**
+`(Y × M) × Y' ≅ (Y × Y') × M`: the comparison `forgetProdIso` for `(Y × M) × Y'`, followed by the
+comparison `forgetProdMFSetIso` for `Y × M` on the first factor and the interchange of the factors
+`M` and `forget.obj Y'` of MF-sets (the associator `MFSet.prodAssoc`, the symmetry
+`MFSet.prodComm` on the second factor, and the inverse associator), is the forgetful image of
+`prodMFSetRightComm Y M Y'`, followed by the comparison for `(Y × Y') × M` and the comparison for
+`Y × Y'` on the first factor. -/
+@[reassoc]
+theorem forgetProdIso_hom_comp_prodMFSetRightComm_hom :
+    (forgetProdIso (Y.prodMFSet M) Y').hom ≫
+        MFSet.prodMap (forgetProdMFSetIso Y M).hom (𝟙 (forget.obj Y')) ≫
+          (MFSet.prodAssoc (forget.obj Y) M (forget.obj Y')).hom ≫
+            MFSet.prodMap (𝟙 (forget.obj Y)) (MFSet.prodComm M (forget.obj Y')).hom ≫
+              (MFSet.prodAssoc (forget.obj Y) (forget.obj Y') M).inv =
+      forget.map (prodMFSetRightComm Y M Y').hom ≫ (forgetProdMFSetIso (Y.prod Y') M).hom ≫
+        MFSet.prodMap (forgetProdIso Y Y').hom (𝟙 M) :=
+  -- Once the isomorphisms of cells of the composites are split and that of the inverse
+  -- associator is written by `MFSet.prodAssoc_inv_iso`, the two sides agree with those of the
+  -- step up to the definitions of the isomorphisms of cells of the morphisms involved.
+  MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq (by
+    simp only [MFSet.comp_iso, MFSet.prodAssoc_inv_iso]
+    exact prodTotalIso_comp_prod_comp_prodRightComm Y M Y' p)
 
 end Iso
 
