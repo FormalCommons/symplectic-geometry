@@ -58,9 +58,11 @@ Two kinds of children need a word.
   sphere is `L.w₀` or has the value of `L.w₀` at `∞`, every constant level has at least two
   children, and the tree of every child whose point does not tend to `∞` is a full subtree.
   Moreover, for any given tree of `L` with its trees at the bubbling points
-  (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), the sum over the spheres of the new tree of any
-  function on maps that vanishes on constant maps is its sum over the spheres of the given tree
-  plus its sums over the spheres of the trees of these children. For the energy, with
+  (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`), the non-constant spheres of the new tree are
+  those of the given tree and of the trees of these children, with the same maps, and so the sum
+  over the spheres of the new tree of any function on maps that vanishes on constant maps is its
+  sum over the spheres of the given tree plus its sums over the spheres of the trees of these
+  children. For the energy, with
   `SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`, this says that the energies of the
   spheres of the new tree add up to the energy of `L.w₀`, the masses of its bubbling points and
   the energies of the trees of these children.
@@ -117,6 +119,8 @@ child outside `s` tends to `∞` along `φ`, and a tree `R` with spheres `U` suc
 * the tree `S k` of every child `k` of `s` is a full subtree of `R` (`IsFullSubtreeEmbedding`),
   by an embedding `ι k` that keeps parents, children, the bubbling points of the levels other
   than the root of `S k`, and the spheres;
+* the non-constant spheres of `R` are those of `T` and of the trees `S k` for `k` in `s`,
+  with the same maps (`HasSameSpheres`);
 * for every function `f` from maps to an additive commutative monoid that vanishes on constant
   maps, such as the energy, the sum of `f` over the spheres of `R` is its sum over the spheres of
   `T` plus its sums over the spheres of the trees `S k` for `k` in `s`.
@@ -158,6 +162,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
             (∀ c, c = R.root) ∧ U R.root = L.w₀ ∧ ∀ z z', L.w₀ z = L.w₀ z') ∧
           (∃ ι : ∀ k : {k // k ∈ s}, (S k).ι ↪ R.ι,
             ∀ k : {k // k ∈ s}, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
+          HasSameSpheres U (Sum.elim u (Sigma.uncurry fun k : {k // k ∈ s} ↦ V k)) ∧
           HasSphereSum.{u} U fun f ↦ ∑ c, f (u c) + ∑ k ∈ s, ∑ j, f (V k j) := by
   classical
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees σ
@@ -170,7 +175,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
-      hstab, ⟨ι, hι, hιr⟩, hsum, hreg⟩ :=
+      hstab, ⟨ι, hι, hιr⟩, hsame, hsum, hreg⟩ :=
     H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA hSAb hSAa fA
       hfA hrA hwA SB hSBb hSBa fB hfB hrB hwB hTu.w_of_parent_eq_some_root hy
       fun k ↦ (hV k).toIsStableAttached
@@ -186,6 +191,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     rw [hsum.sum_eq G hG, ← Finset.sum_subtype s (p := (· ∈ s)) (fun _ ↦ Iff.rfl)
       fun k ↦ ∑ j, G (V k j), ← Finset.sum_subtype t (p := (· ∈ t)) (fun _ ↦ Iff.rfl)
       fun k ↦ ∑ j, G (V k j), add_assoc, ← Finset.sum_union hst]
+  -- The non-constant spheres, with the children of `s ∪ t`.
+  have hsameF := hsame.trans ((hasSameSpheres_sumElim_assoc _ _ _).trans
+    (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_union V hst)))
   -- Smoothness and pseudoholomorphy hold for constant maps, so they pass to the new tree.
   have hP := hreg (fun w ↦ ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) w ∧ IsPseudoholomorphic
       OnePoint.almostComplexStructure (σ.J L.b₀) w)
@@ -199,13 +207,13 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
   · -- Erase the root if it is constant with fewer than two children.
-    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', -, hsum''⟩ :=
+    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsame', hsum''⟩ :=
       exists_root_contraction _ hatt hstab (by rwa [hW0])
     choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
       fun X ↦ (hP (f X)).2, hatt', .inl hstab'.two_le_natCard,
-      ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩,
+      ⟨fun k ↦ ι' (mem k), fun k ↦ hι' (mem k)⟩, hsame'.trans hsameF,
       hsum''.trans hsumF⟩
     · rcases hroot' with h | h
       · exact .inl (by rw [h, hW0])
@@ -216,7 +224,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     obtain ⟨hone, hconst⟩ := hne
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', _, _, .inl hW0, fun X ↦ (hP X).1,
       fun X ↦ (hP X).2, hatt, .inr ⟨hone, hW0, hconst⟩,
-      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, hsumF⟩
+      ⟨fun k ↦ ι (mem k), fun k ↦ hι (mem k)⟩, hsameF, hsumF⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
