@@ -8,7 +8,7 @@ module
 public import Mathlib.Logic.Equiv.Defs
 
 /-!
-# Deleting elements from a type
+# Equivalences of subtypes
 
 The elements of `Option α` other than `none` are the elements of `α`: `Equiv.subtypeNeNone` is
 this equivalence, which sends `⟨some a, _⟩` to `a`.
@@ -20,10 +20,17 @@ equivalence between the two. It is Tau Ceti's `Equiv.subtypeSubtypeComm` for the
 the image of `x` is `x.val.val` by definition: a family indexed by `α` then has the same value at
 `x` and at its image without a cast.
 
+A predicate on the elements of a sigma type `Σ i, β i` cuts out, in each fiber `β i`, a subtype.
+`Equiv.subtypeSigmaEquivSigmaSubtype` identifies the subtype of the sigma type with the sigma
+type of these subtypes. It is the `Sigma` counterpart of Mathlib's `Equiv.subtypeSum` and of
+`Equiv.subtypeProdEquivSigmaSubtype`.
+
 ## Main definitions
 
 * `Equiv.subtypeNeNone`: the elements of `Option α` other than `none`, as the elements of `α`.
 * `Equiv.subtypeNeSubtypeNeComm`: the elements other than `a` and `b`, nested in the two orders.
+* `Equiv.subtypeSigmaEquivSigmaSubtype`: a subtype of a sigma type, as a sigma type of subtypes of
+  its fibers.
 -/
 
 public section
@@ -75,6 +82,29 @@ theorem coe_coe_subtypeNeSubtypeNeComm_apply (h : a ≠ b) (x) :
 @[simp]
 theorem symm_subtypeNeSubtypeNeComm (h : a ≠ b) :
     (subtypeNeSubtypeNeComm h).symm = subtypeNeSubtypeNeComm h.symm :=
+  rfl
+
+/-- A subtype of a sigma type `Σ i, β i`, cut out by a predicate `q i b` on its elements, is the
+sigma type of the subtypes `{b // q i b}` of the fibers. Its body is exposed, so that the image of
+`x` has first component `x.val.1` and underlying fiber element `x.val.2` by definition. -/
+@[expose]
+def subtypeSigmaEquivSigmaSubtype {ι : Type*} {β : ι → Type*} (q : (i : ι) → β i → Prop) :
+    {x : Σ i, β i // q x.1 x.2} ≃ Σ i, {b // q i b} where
+  toFun x := ⟨x.val.1, x.val.2, x.property⟩
+  invFun x := ⟨⟨x.1, x.2.val⟩, x.2.property⟩
+
+/-- `Equiv.subtypeSigmaEquivSigmaSubtype` sends `⟨⟨i, b⟩, h⟩` to `⟨i, ⟨b, h⟩⟩`. -/
+@[simp]
+theorem subtypeSigmaEquivSigmaSubtype_apply {ι : Type*} {β : ι → Type*}
+    (q : (i : ι) → β i → Prop) (x : {x : Σ i, β i // q x.1 x.2}) :
+    subtypeSigmaEquivSigmaSubtype q x = ⟨x.val.1, x.val.2, x.property⟩ :=
+  rfl
+
+/-- The inverse of `Equiv.subtypeSigmaEquivSigmaSubtype` sends `⟨i, ⟨b, h⟩⟩` to `⟨⟨i, b⟩, h⟩`. -/
+@[simp]
+theorem subtypeSigmaEquivSigmaSubtype_symm_apply {ι : Type*} {β : ι → Type*}
+    (q : (i : ι) → β i → Prop) (x : Σ i, {b // q i b}) :
+    (subtypeSigmaEquivSigmaSubtype q).symm x = ⟨⟨x.1, x.2.val⟩, x.2.property⟩ :=
   rfl
 
 end Equiv

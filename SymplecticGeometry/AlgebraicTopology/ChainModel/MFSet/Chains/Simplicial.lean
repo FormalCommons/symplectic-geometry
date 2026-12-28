@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.ToTop
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.Relative.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.StdSimplexFace
 import TauCeti.RingTheory.TensorProduct.IsBaseChange
 
 /-!
@@ -25,12 +26,13 @@ order. This file shows that the face coefficients `SymplecticGeometry.MFSet.face
 The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` of `simplicial` at a
 face `V` sends the standard generator of `V` to the standard generator of the simplex of dimension
 `V.card - 1` (`SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`):
-on functions on finite sets of vertices, it is the transport along the map of vertices
-`SymplecticGeometry.PLCell.simplexFaceVertexIso V`, which realizes `PLCell.simplexFaceIso`
-(`SymplecticGeometry.PLCell.realizes_simplexFaceIso`). The sign then
-comes from the incidence map of the standard simplex
-(`SymplecticGeometry.PLCell.stdSimplex_incidence`), which gives
-`(-1) ^ #{j | j < v} = (-1) ^ v`.
+the face identification `PLCell.simplexFaceIso n V` is `PLCell.stdSimplexFaceIso V` followed by
+the increasing identification `PLCell.stdSimplexIsoSimplex`, and both keep the standard generators
+(`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation`,
+`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`). The sign
+then comes from the face coefficient of a transported standard orientation
+(`SymplecticGeometry.MFSet.faceCoeff_orientationEquiv_stdSimplexOrientation`), here along the
+identity of the standard simplex, which gives `(-1) ^ #{j | j < v} = (-1) ^ v`.
 
 With this, the chains of `simplicial` with coefficients in a commutative ring `R` are the singular
 chains `TauCeti.singularChains R` of the space [Pardon2016, §8.7]. A generator of degree `n` has
@@ -110,7 +112,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Limits Finset TauCeti.OrderedSimplicialChain
+open CategoryTheory Limits Finset
 
 namespace SymplecticGeometry
 
@@ -129,37 +131,12 @@ standard generator of the top stratum of the standard simplex of dimension `V.ca
 theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
     simplicial.faceOrientationEquiv ⟨n⟩ V (PLCell.stdSimplexOrientation V) =
       PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} (V.val.card - 1)).Idx) := by
-  -- The vertices of the face are finite, since those of a triangulation are.
-  let := Fintype.ofFinite ((PLCell.simplex.{u} n).face V).triangulation.ι
-  set y := ((PLCell.simplex.{u} n).faceOrientationEquiv V ⊤).symm (PLCell.stdSimplexOrientation V)
-  -- As a function on finite sets of vertices, `y` is `1` on the set of all vertices of the face.
-  have hy : toFinsetFinsupp ℤ _ y.val = Finsupp.single Finset.univ 1 := by
-    refine Finsupp.mapDomain_injective (Finset.map_injective
-      ((PLCell.simplex.{u} n).faceVertexEmb V)) ?_
-    refine (PLCell.toFinsetFinsupp_faceOrientationEquiv y).symm.trans ?_
-    refine ((congrArg (fun z ↦ toFinsetFinsupp ℤ _ (Subtype.val z))
-      (LinearEquiv.apply_symm_apply _ _)).trans
-      (PLCell.toFinsetFinsupp_stdSimplexOrientation V)).trans ?_
-    rw [Finsupp.mapDomain_single]
-    congr 1
-    ext a
-    simp only [Finset.mem_map, Finset.mem_univ, true_and]
-    refine ⟨fun ha ↦ ?_, ?_⟩
-    · obtain ⟨i, rfl⟩ := (Set.ext_iff.mp (PLCell.range_simplexEnum V) a).mpr ha
-      refine ⟨(PLCell.simplexFaceVertexIso V).symm i, ?_⟩
-      exact PLCell.faceVertexEmb_simplexFaceVertexIso_symm V i
-    · rintro ⟨w, rfl⟩
-      rw [← PLCell.simplexEnum_simplexFaceVertexIso]
-      exact PLCell.simplexEnum_mem V _
-  refine Subtype.ext (toFinsetFinsupp_injective ?_)
-  rw [faceOrientationEquiv_apply]
-  refine (PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply _
-    (PLCell.realizes_simplexFaceIso V)
-    (fun _ _ ↦ (PLCell.simplexFaceVertexIso V).strictMono.strictMonoOn _) _ y).trans ?_
-  rw [hy, Finsupp.mapDomain_single]
-  refine (congrArg (Finsupp.single · (1 : ℤ))
-    (Finset.map_univ_equiv (PLCell.simplexFaceVertexIso V).toEquiv)).trans ?_
-  exact (PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex ⊤).symm
+  rw [faceOrientationEquiv_apply, simplicial_faceIso, PLCell.simplexFaceIso_def,
+    ← PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _),
+    PLCell.stdSimplexIsoSimplex_def]
+  refine (congrArg _ (PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation V)).trans
+    ?_
+  exact PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ (OrderIso.map_top _)
 
 end FaceOrientation
 
@@ -192,10 +169,24 @@ theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} (i : Fin (n + 2))
   have hcard : #{j ∈ (⊤ : (PLCell.simplex.{u} (n + 1)).Idx).val | j < ⟨i⟩} = i := by
     rw [PLCell.coe_top_simplex, ← Fin.card_Iio i]
     exact Finset.card_equiv Equiv.ulift (by simp [← ULift.down_lt])
-  rw [faceCoeff_def, LinearEquiv.trans_apply]
-  refine (congrArg (simplicial.faceOrientationEquiv ⟨n + 1⟩ (PLCell.simplexFacet i))
-    (PLCell.stdSimplex_incidence _ hdim (PLCell.notMem_simplexFacet i) hW)).trans ?_
-  rw [map_zsmul, simplicial_faceOrientationEquiv_stdSimplexOrientation, hcard]
+  -- The face coefficient of the standard generator transported along the identity.
+  have h : simplicial.faceCoeff ⟨n + 1⟩ (PLCell.simplexFacet i) hdim
+      (PLCell.Iso.orientationEquiv (𝟙 _) (OrderIso.map_top _) (PLCell.stdSimplexOrientation ⊤)) =
+      _ :=
+    faceCoeff_orientationEquiv_stdSimplexOrientation (Y := simplicial.{u}) ⟨n + 1⟩
+      (ι := ULift.{u} (Fin (n + 2))) (𝟙 _) (PLCell.notMem_simplexFacet i) hW hdim
+  rw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply, hcard] at h
+  refine h.trans (congrArg _ ?_)
+  -- The face of the identity, followed by the face identification, is the face identification.
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+    (e' := simplicial.faceIso ⟨n + 1⟩ (PLCell.simplexFacet i)) ?_ _ (OrderIso.map_top _)) _).trans
+    ((faceOrientationEquiv_apply _ _ _).symm.trans
+      (simplicial_faceOrientationEquiv_stdSimplexOrientation _))
+  rw [PLCell.Iso.face_id]
+  -- The index `(𝟙 _).idxIso (simplexFacet i)` is `simplexFacet i` by definition, and the equation
+  -- only typechecks through that, so the isomorphism `eqToHom` is closed as an identity.
+  exact (congrArg (· ≫ simplicial.faceIso ⟨n + 1⟩ (PLCell.simplexFacet i))
+    (eqToHom_refl _ _)).trans (Category.id_comp _)
 
 /-- **The face coefficients of the standard simplicial MF-set in consecutive degrees.** For
 `i : Fin (n + 2)`, the face coefficient of `simplicial` at the face `PLCell.simplexFacet i` of the
