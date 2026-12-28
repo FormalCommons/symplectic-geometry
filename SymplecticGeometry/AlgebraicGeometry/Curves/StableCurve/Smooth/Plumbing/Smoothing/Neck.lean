@@ -70,7 +70,8 @@ a small radius, so it moves the small disc at the first branch off the disc at t
 
 Two components in one class of the curve smoothed at the nodes where `τ f ≠ 0` are joined by a
 path in the tree that crosses only such nodes (`FlagPairData.contractClass_eq_iff`), whose branch
-matrices have determinant `-τ f * (det (Z e) * det (Z e')) ≠ 0` (`TreeCurve.det_branchMatrix`).
+matrices have determinant `-τ f * (det (Z e) * det (Z e')) ≠ 0` (`TreeCurve.det_branchMatrix`,
+`TreeCurve.det_branchMatrix_ne_zero`).
 So the transition matrix between them is invertible
 (`TreeCurve.det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq`), even where other
 gluing parameters vanish: this is the general step

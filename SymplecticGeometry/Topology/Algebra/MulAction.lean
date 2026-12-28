@@ -9,14 +9,17 @@ public import Mathlib.Algebra.Group.Action.Sum
 public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Algebra.MulAction
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
+public import SymplecticGeometry.Algebra.Group.Action.Trivial
 
 /-!
-# Continuous actions: right actions, sums, compact monoids
+# Continuous actions: right actions, trivial actions, sums, compact monoids
 
 For a commutative monoid `G`, an action of `Gᵐᵒᵖ` on `X` gives an action of `G` on `X`,
 `MulAction.ofMulOpposite`. This file shows that it is jointly continuous when the action of
 `Gᵐᵒᵖ` is (`MulAction.continuousSMul_ofMulOpposite`), by Mathlib's
-`MulAction.continuousSMul_compHom` applied to the continuous map `MulOpposite.op`.
+`MulAction.continuousSMul_compHom` applied to the continuous map `MulOpposite.op`. The trivial
+action `MulAction.trivial` of a monoid on a space is jointly continuous too
+(`MulAction.continuousSMul_trivial`).
 
 It also shows that, for a compact monoid acting continuously on a locally compact space, a compact
 set inside an invariant open set `U` has an invariant compact neighbourhood inside `U`
@@ -41,6 +44,14 @@ theorem continuousSMul_ofMulOpposite [CommMonoid G] [TopologicalSpace G] [Topolo
     letI := ofMulOpposite G X
     ContinuousSMul G X :=
   continuousSMul_compHom MulOpposite.continuous_op
+
+/-- The trivial action `MulAction.trivial` of a monoid on a topological space, `m • x = x`, is
+jointly continuous. -/
+theorem continuousSMul_trivial [Monoid G] [TopologicalSpace G] [TopologicalSpace X] :
+    letI := trivial G X
+    ContinuousSMul G X :=
+  letI := trivial G X
+  ⟨continuous_snd.congr fun p ↦ (trivial_smul_def p.1 p.2).symm⟩
 
 open Set Topology Pointwise
 

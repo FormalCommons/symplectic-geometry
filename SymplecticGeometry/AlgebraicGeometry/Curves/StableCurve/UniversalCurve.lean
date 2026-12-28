@@ -334,11 +334,12 @@ theorem crossRatios_addMark_some (x : GluedCurve C.data) (q : Fin 4 ↪ L) :
 
 /-- **The cross ratios of the tree with a new mark, read on a component of `C`.** For a quadruple
 `q` of labels of `C.addMark x`, give the label `none` the projection of `x` onto a component `v`
-of `C`, and each label `some i` the projection of the mark of `i`. If these four points are
-injective away from one position, the cross ratio of `q` in `C.addMark x` is their extended cross
-ratio. -/
-theorem crossRatios_addMark (x : GluedCurve C.data) {q : Fin 4 ↪ Option L} {v : C.V} {k : Fin 4}
-    (hv : InjOn (fun m ↦ (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) {k}ᶜ) :
+of `C`, and each label `some i` the projection of the mark of `i`. If no three of these four
+points coincide, the cross ratio of `q` in `C.addMark x` is their extended cross ratio. Four
+points that are injective away from one position are such (`Set.InjOn.noThreeCoincide`). -/
+theorem crossRatios_addMark (x : GluedCurve C.data) {q : Fin 4 ↪ Option L} {v : C.V}
+    (hv : Function.NoThreeCoincide fun m ↦
+      (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) :
     (C.addMark x).crossRatios q =
       OnePoint.crossRatioExtend fun m ↦
         (q m).elim (C.pointTowardPoint v x) (C.pointToward v) := by
@@ -350,7 +351,7 @@ theorem crossRatios_addMark (x : GluedCurve C.data) {q : Fin 4 ↪ Option L} {v 
     · exact (hg v).1.symm
     · exact ((hg v).2 i).symm
   rw [h] at hv ⊢
-  exact crossRatios_eq_crossRatioExtend hv.noThreeCoincide
+  exact crossRatios_eq_crossRatioExtend hv
 
 /-- **The cross ratio of three marks with the new mark.** If the marks of three labels `t`
 project onto a component `v` of `C` at pairwise distinct points, the cross ratio of the quadruple
@@ -365,7 +366,7 @@ theorem crossRatios_addMark_snocNone (x : GluedCurve C.data) {v : C.V} {t : Fin 
   have hinj : InjOn (fun m ↦ (t.snocNone m).elim (C.pointTowardPoint v x) (C.pointToward v))
       {3}ᶜ :=
     Fin.injOn_compl_singleton_three_iff.2 (by simpa using ht')
-  rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
+  rw [C.crossRatios_addMark x hinj.noThreeCoincide, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
     simp [ht']
 
 /-- **Where the new mark meets the first of three marks.** If the marks of three labels `t`
@@ -512,8 +513,8 @@ theorem crossRatios_addMark_gluedCurveHomeomorph {C' : TreeCurve L} (f : C.Iso C
         simp
     have hinj' := (MulAction.injective (Matrix.ProjGenLinGroup.mk g)).comp_injOn hv
     rw [Function.comp_def, ← hP] at hinj'
-    rw [crossRatios_addMark C' _ hinj', hP, OnePoint.crossRatioExtend_smul,
-      crossRatios_addMark C x hv]
+    rw [crossRatios_addMark C' _ hinj'.noThreeCoincide, hP, OnePoint.crossRatioExtend_smul,
+      crossRatios_addMark C x hv.noThreeCoincide]
   · push Not at hn
     obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hn
     rw [crossRatios_addMark_some, crossRatios_addMark_some, crossRatios_eq_of_iso f]
@@ -558,7 +559,7 @@ theorem crossRatios_addMark_gluedCurveHomeomorph_contraction
         pointTowardPoint_mk_marking_point]
     · rw [Option.elim_some, pointToward_forget_of_contraction_mk_eq _ hw,
         Function.Embedding.some_apply]
-  rw [crossRatios_addMark _ _ (by rwa [hP]), hP,
+  rw [crossRatios_addMark _ _ (by rw [hP]; exact hinj.noThreeCoincide), hP,
     crossRatios_eq_crossRatioExtend hinj.noThreeCoincide]
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj` is surjective.** A
@@ -950,7 +951,7 @@ theorem continuous_crossRatios_addMark (q : Fin 4 ↪ Option L) :
     have heq : (fun x : GluedCurve C.data ↦ (C.addMark x).crossRatios q) =
         fun x ↦ OnePoint.crossRatioExtend (Function.update g k (C.pointTowardPoint v x)) :=
       funext fun x ↦ by
-        rw [C.crossRatios_addMark x (v := v) (k := k) (hv x), hupd]
+        rw [C.crossRatios_addMark x (v := v) (hv x).noThreeCoincide, hupd]
     rw [heq]
     -- `g` agrees away from `k` with the points that `hv` gives at any point of the glued curve.
     have hg : InjOn g {k}ᶜ := by
@@ -1010,7 +1011,7 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
       funext m
       rw [pointTowardPoint_mk_marking_point]
       cases q m <;> rfl
-    rw [C.crossRatios_addMark _ hv, he]
+    rw [C.crossRatios_addMark _ hv.noThreeCoincide, he]
     rw [he] at hv
     by_cases hinj : Function.Injective fun m ↦ (q m).getD i
     · rw [markSection_apply_of_injective i _ hinj, coe_toModuli]
@@ -1019,7 +1020,8 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
       have hab : a ≠ b := fun h ↦ by simp [h, hb] at ha
       rw [markSection_apply_of_eq_none_of_eq_some i _ ha hb]
       obtain rfl : a = k := q.injective (ha.trans hk.symm)
-      exact OnePoint.crossRatioExtend_eq_crossRatioOfPair hab (by simp [ha, hb]) hv
+      exact OnePoint.crossRatioExtend_eq_crossRatioOfPair hab (by simp [ha, hb])
+        hv.noThreeCoincide
   · -- A quadruple of old labels.
     push Not at hq
     obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
@@ -1099,7 +1101,8 @@ theorem crossRatios_addMark_contraction {L' : Type*} [DecidableEq L'] (e : L' �
       simp only [Function.Embedding.trans_apply, hq', Function.Embedding.optionMap_apply,
         Option.map_some, Option.elim_some] at hmn
       rw [hu hmn]
-    rw [crossRatios_addMark _ _ (by rwa [hP]), hP, crossRatios_addMark _ _ hinj]
+    rw [crossRatios_addMark _ _ (by rw [hP]; exact hinj.noThreeCoincide), hP,
+      crossRatios_addMark _ _ hinj.noThreeCoincide]
   · push Not at hn
     obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hn
     rw [crossRatios_addMark_some, Function.Embedding.trans_assoc,
