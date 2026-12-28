@@ -20,7 +20,7 @@ restriction `φ_C : C ≃ₜ C`, and let `L : F ≃L[ℝ] F` satisfy `ν (φ t) 
 of the manifold interior of `C`, this file shows that the stalk isomorphism
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv`,
 `(orientationSheaf k T I)_x ≃ (k ⊗ o_F) ⊗ (orientationSheaf k C I')_x`, carries the stalk
-isomorphism of `φ` (`SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph`) to the sign of
+isomorphism of `φ` (`SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph`) to the sign of
 `det L` times the stalk isomorphism of `φ_C` on the second factor
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul`),
 that is, to the action of `L` on `k ⊗ o_F` (the base change of Tau Ceti's
@@ -38,8 +38,8 @@ local homology of `T°` is `L × φ_C` on that of `F × C`, read through the two
 The cross product with the orientation line carries `L × φ_C` to the sign of `det L` times `φ_C`
 (`SymplecticGeometry.localHomologyMap_prodMap_comp_orientationLineCross`), and the stalk
 isomorphisms of `φ` and `φ_C` are their maps of local homology
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom` and
-`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
+(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom` and
+`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
 The argument is the stalk form, with coefficients in `k`, of the one by which Tau Ceti's
 `TauCeti.localHomologyMap_uliftInt_eq_sign_det_mul_smul_of_slice` compares the action of `φ` on
 the integral local homology of `T` at a fixed point with that of `φ_C`.
@@ -145,11 +145,11 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
         ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
         (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
           I' I' rfl _).2 hxC)
-        ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
+        ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
         LinearMap.lTensor _
-          (orientationSheafStalkIsoOfIsHomeomorph k I' I'
-            (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
+          (orientationSheafStalkIsoOfHomeomorph k I' I'
+            (φ.subtype (fun y ↦ (hC y).symm)) x).hom.hom
           (h.orientationSheafStalkEquiv k x hxT hxC s) := by
   set φC := φ.subtype (fun y ↦ (hC y).symm)
   have hφC : ∀ c, (φC c : T) = φ c := fun _ ↦ rfl
@@ -170,8 +170,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     h.orientationSheafStalkEquiv_eq k he (φC x) hx hφxT hφxC]
   set a := finrank ℝ E'
   set z := he'.orientationSheafStalkEquiv k x hx' hxT hxC s
-  set r := (φ.isHomeomorph.homeomorph φ.toContinuousMap).restrictModelWithCornersInterior I I rfl
-  have hr : ∀ y, (r y : T) = φ y := fun _ ↦ rfl
+  set r := φ.restrictModelWithCornersInterior I I rfl
+  have hr : ∀ y, (r y : T) = φ y := φ.coe_restrictModelWithCornersInterior_apply I I rfl
   have hrpre : r.toContinuousMap ⁻¹' {⟨φC x, hφxT⟩} ⊆ {⟨x, hxT⟩} :=
     r.preimage_singleton_subset_of_apply_eq rfl
   have hφCpre : φC.toContinuousMap ⁻¹' {φC x} ⊆ {x} :=
@@ -189,12 +189,12 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
   -- `r x` of `T°` is `⟨φ x, _⟩` only by unfolding `restrictModelWithCornersInterior`, so the
   -- general lemma is applied by a term
   have hT : (orientationSheafInteriorStalkIso k T I ⟨φC x, hφxT⟩).hom
-      ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
+      ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
       localHomologyMap (ModuleCat.of k k) r.toContinuousMap hrpre (finrank ℝ E)
         ((orientationSheafInteriorStalkIso k T I ⟨x, hxT⟩).hom s) :=
     ConcreteCategory.congr_hom
-      (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom k I I
-        φ.toContinuousMap φ.isHomeomorph ⟨x, hxT⟩) s
+      (orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom k I I φ
+        ⟨x, hxT⟩) s
   -- the product charts of `e'` and `e` differ by `L × φ_C`
   have hb := he.localHomologyProductChartIso_hom_comp_localHomologyMap k φ L hC hint hν
     φC.toContinuousMap hφC r.toContinuousMap hr x hx hxT hφxT hrpre hφCpre
@@ -216,8 +216,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     φC.toContinuousMap hφCpre a)
   -- the stalk isomorphism of `φ_C` on `C` is the map of local homology of `φ_C`
   have hd :=
-    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom k I'
-      I' φC.toContinuousMap φC.isHomeomorph ⟨x, hxC⟩ _ rfl hφxC
+    orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom k I' I'
+      φC ⟨x, hxC⟩ _ rfl hφxC
   rw [eqToHom_refl, Category.id_comp] at hd
   have hz : ∀ w, (localHomologyMap (ModuleCat.of k k) φC.toContinuousMap hφCpre a).hom.lTensor
       (k ⊗[ℤ] orientationModule F)
@@ -226,8 +226,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
       LinearMap.lTensor _
         (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
         (LinearMap.lTensor _
-          (orientationSheafStalkIsoOfIsHomeomorph k I' I' φC.toContinuousMap
-            φC.isHomeomorph x).hom.hom w) := by
+          (orientationSheafStalkIsoOfHomeomorph k I' I' φC x).hom.hom w) := by
     intro w
     have hlin : ((localHomologyMap (ModuleCat.of k k) φC.toContinuousMap hφCpre a).hom.lTensor
       (k ⊗[ℤ] orientationModule F)).comp (LinearMap.lTensor _
@@ -235,21 +234,19 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
         (LinearMap.lTensor _
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom).comp
           (LinearMap.lTensor _
-            (orientationSheafStalkIsoOfIsHomeomorph k I' I' φC.toContinuousMap
-              φC.isHomeomorph x).hom.hom) := TensorProduct.ext' fun u v ↦ by
-      simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
-      exact congrArg (u ⊗ₜ ·) (ConcreteCategory.congr_hom hd v).symm
+            (orientationSheafStalkIsoOfHomeomorph k I' I' φC x).hom.hom) :=
+      TensorProduct.ext' fun u v ↦ by
+        simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
+        exact congrArg (u ⊗ₜ ·) (ConcreteCategory.congr_hom hd v).symm
     exact LinearMap.congr_fun hlin w
   calc orientationLineCross k F (φC x) a
         (LinearMap.lTensor _
           (orientationSheafStalkIsoOfMemInterior k C I' ⟨φC x, hφxC⟩).hom.hom
           (he.orientationSheafStalkEquiv k (φC x) hx hφxT hφxC
-            ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom
-              s)))
+            ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s)))
       _ = (he.localHomologyProductChartIso k (φC x) hx hφxT).inv
           ((orientationSheafInteriorStalkIso k T I ⟨φC x, hφxT⟩).hom
-            ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom
-              s)) :=
+            ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s)) :=
         he.orientationLineCross_map_orientationSheafStalkEquiv k (φC x) hx hφxT hφxC _
       _ = localHomologyMap (ModuleCat.of k k)
           ((ContinuousMap.ofClass (L : F →L[ℝ] F)).prodMap φC.toContinuousMap) hmpre
@@ -286,15 +283,15 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
         ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
         (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
           I' I' rfl _).2 hxC)
-        ((orientationSheafStalkIsoOfIsHomeomorph k I I φ.toContinuousMap φ.isHomeomorph x).hom s) =
+        ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
       TensorProduct.map (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap
-        (orientationSheafStalkIsoOfIsHomeomorph k I' I'
-          (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
+        (orientationSheafStalkIsoOfHomeomorph k I' I'
+          (φ.subtype (fun y ↦ (hC y).symm)) x).hom.hom
         (h.orientationSheafStalkEquiv k x hxT hxC s) := by
   refine (h.orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul k φ hC L
     hν x hxT hxC s).trans ?_
-  set g := (orientationSheafStalkIsoOfIsHomeomorph k I' I'
-    (φ.subtype (fun y ↦ (hC y).symm)).toContinuousMap (Homeomorph.isHomeomorph _) x).hom.hom
+  set g := (orientationSheafStalkIsoOfHomeomorph k I' I'
+    (φ.subtype (fun y ↦ (hC y).symm)) x).hom.hom
   have hdet : LinearMap.det (L.toLinearEquiv : F →ₗ[ℝ] F) = (L : F →L[ℝ] F).det :=
     congrArg LinearMap.det (LinearMap.ext fun v ↦ by simp)
   have hmap : TensorProduct.map

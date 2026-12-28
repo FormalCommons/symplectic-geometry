@@ -120,7 +120,10 @@ theorem linearMapEquivOfEquivTensor_orientationSheafStalkEquiv_homeomorph [Chart
       (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
         I' I' rfl _).2 hxC)) _ m).symm
   rw [LinearEquiv.eq_symm_apply]
-  refine (h.orientationSheafStalkEquiv_homeomorph_apply k φ hC L hν x hxT hxC _).trans ?_
+  -- this file still states the stalk isomorphisms of `φ` and `φ_C` as continuous maps
+  have hφ := h.orientationSheafStalkEquiv_homeomorph_apply k φ hC L hν x hxT hxC
+  simp only [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hφ
+  refine (hφ _).trans ?_
   refine (congrArg (TensorProduct.map _ _) (Module.Invertible.apply_linearMapEquivOfEquivTensor
     (h.orientationSheafStalkEquiv k x hxT hxC) g _)).trans ?_
   rw [TensorProduct.map_tmul]

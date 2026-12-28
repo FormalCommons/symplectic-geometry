@@ -96,6 +96,9 @@ its image at `f x` by the map of local homology of `f`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`), and so the
 stalk isomorphism is that map of local homology
 (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
+For `φ : M ≃ₜ N`, the first of these readings holds for `orientationSheafStalkIsoOfHomeomorph`
+with the restriction `Homeomorph.restrictModelWithCornersInterior` of `φ` itself
+(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom`).
 
 For a homeomorphism `f : M → M` fixing a point `x` of `M°`, the stalk endomorphism
 `orientationSheafStalkEndOfIsHomeomorph` at `x` is carried by `orientationSheafInteriorStalkIso`
@@ -643,6 +646,32 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInterior
     Category.comp_id]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
+
+/-- At a point `x` of the interior `M°`, the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorph` of a homeomorphism `φ : M ≃ₜ N`, read through
+`orientationSheafInteriorStalkIso` at `x` and at the image of `x` in `N°`, is the map
+`Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {φ x})` that the restriction
+`Homeomorph.restrictModelWithCornersInterior` of `φ` induces, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    (φ : M ≃ₜ N) (x : I.interior M) :
+    (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫
+        (orientationSheafInteriorStalkIso k N I'
+          (φ.restrictModelWithCornersInterior I I' rfl x)).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          (φ.restrictModelWithCornersInterior I I' rfl).toContinuousMap
+          (S := {x}) (T := {φ.restrictModelWithCornersInterior I I' rfl x})
+          (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+          (Module.finrank ℝ E) := by
+  have h := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    k I I' φ.toContinuousMap φ.isHomeomorph x
+  rw [← orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at h
+  -- `exact`: the restriction of the homeomorphism that `IsHomeomorph.homeomorph` bundles from `φ`
+  -- is that of `φ` (`Homeomorph.isHomeomorph_homeomorph`), but cannot be rewritten to it, since the
+  -- composite on the left is well typed only because the image of `x` in `N°` is `φ x` by
+  -- unfolding; both restrictions have the values of `φ` by definition
+  exact h
 
 /-- At a point `x` of the interior `M°` fixed by a homeomorphism `f : M → M`, the stalk
 endomorphism `orientationSheafStalkEndOfIsHomeomorph` of `f` at `x` is read through
