@@ -236,6 +236,7 @@ simplices of the orbit space; so its indices are the singular simplices of `E â§
 theorem simplicial_base : (simplicial hE).base = MFSet.singular (orbitRel.Quotient Circle E) :=
   (rfl)
 
+/-- The space of the standard simplicial circle MF-set is `E`. -/
 @[simp]
 theorem simplicial_space : (simplicial hE).space = E :=
   (rfl)
