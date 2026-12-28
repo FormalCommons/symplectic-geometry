@@ -760,12 +760,12 @@ def chainsCylinderHomotopy :
     ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).hom i j
   zero i j hij :=
     ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).zero i j hij
-  comm i :=
+  comm i := by
     -- The maps of chains over `R` are the images of those over `ℤ` under the base change, so
-    -- the composite is matched with `Functor.map_comp`.
-    Eq.trans (by
-        rw [HomologicalComplex.comp_f, Functor.map_comp, HomologicalComplex.comp_f,
-          chainsToSimplicial_def, chainsPushforward_def])
+    -- the composite is matched with `Functor.map_comp`. It is taken in `Y.chains X R`, which is
+    -- the image of the complex over `ℤ` only by definition, so `rw` cannot fold it.
+    rw [chainsToSimplicial_def, chainsPushforward_eq_map, chainsPushforward_eq_map]
+    exact (congrArg (fun φ => HomologicalComplex.Hom.f φ i) (Functor.map_comp _ _ _)).symm.trans
       (((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).comm i)
 
 variable (X) in

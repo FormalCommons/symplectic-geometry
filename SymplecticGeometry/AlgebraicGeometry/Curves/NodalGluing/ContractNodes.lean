@@ -44,7 +44,9 @@ crosses a branch of a remaining node exactly when the path in `d` does
 `TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`, carried along the isomorphism. When it is a
 forest, the class of a component lies between the classes of two others exactly when some component
 of that class lies between them (`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`), by
-`TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`. Contracting no node leaves each component
+`TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`, and the distance between two classes counts
+the crossed branches of remaining nodes (`TauCeti.NodalGluing.dist_serreGraph_contractNodes`), by
+`TauCeti.SerreGraph.IsAcyclic.dist_collapse`. Contracting no node leaves each component
 in a class of its own
 (`TauCeti.NodalGluing.FlagPairData.contractClassEquivOfEmpty`).
 
@@ -67,6 +69,7 @@ in a class of its own
 * `TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`: in a forest, the crossings of the
   remaining nodes.
 * `TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`: in a forest, betweenness of classes.
+* `TauCeti.NodalGluing.dist_serreGraph_contractNodes`: in a forest, distances between classes.
 
 ## References
 
@@ -262,6 +265,15 @@ theorem isBetween_serreGraph_contractNodes_iff (hT : (serreGraph d).IsAcyclic) {
   ((serreGraphContractNodesIso d S).isBetween_equivV_iff (a := d.contractClass S i)
     (x := d.contractClass S k) (b := d.contractClass S j)).trans
       hT.isBetween_collapse_iff
+
+/-- **Distances between classes.** If the Serre graph of `d` is a forest, the distance in the
+graph of classes between the classes of `i` and `j` is the number of branches crossed from `i` to
+`j` in `d` whose node is not in `S`. -/
+theorem dist_serreGraph_contractNodes (hT : (serreGraph d).IsAcyclic) (i j : ι) :
+    (serreGraph (d.contractNodes S)).dist (d.contractClass S i) (d.contractClass S j) =
+      {e : Flag × Bool | (serreGraph d).Crosses i j e ∧ e.1 ∉ S}.ncard :=
+  ((serreGraphContractNodesIso d S).dist_equivV (d.contractClass S i) (d.contractClass S j)).trans
+    (hT.dist_collapse i j)
 
 namespace FlagPairData
 

@@ -42,6 +42,13 @@ are scalars (`TreeCurve.branchMatrix_mul_branchMatrix_rev`), the vectors of the 
 `TreeCurve.markVector_bubbleNode_some`), and every component of a tree lies on one side of the
 node `f` (`TauCeti.SerreGraph.IsTree.crosses_src_or_crosses_tgt`).
 
+Given `u`, the gluing parameters `TreeCurve.bubbleNodeGluing` of `C.bubbleNode f` give `u` to the
+node of the new sphere on the side of `(f, s)`, `τ f / u` to its other node and `τ g` to every
+other node `g`. For `u ≠ 0` they satisfy the hypotheses on the gluing parameters of
+`TreeCurve.branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode`
+(`TreeCurve.bubbleNodeGluing_some_of_ne`, `TreeCurve.bubbleNodeGluing_some_self_mul_none`,
+`TreeCurve.bubbleNodeGluing_side`).
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -513,6 +520,72 @@ theorem branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode {C : TreeCurve 
     exact projDiv_crossRatioNum_markAt_snd hM hfalse htrue hu hc' hz h₁ h₂ h₄ h₅ hA m q
 
 end BubbleNode
+
+section BubbleNodeGluing
+
+variable (C : TreeCurve L)
+
+/-- **The gluing parameters of `C.bubbleNode f` that split the node `f` at `u`.** For a branch
+`(f, s)` of the node `f`, gluing parameters `τ` of `C` and `u : ℂ`: the node of the new sphere on
+the side of `(f, s)` (`some f` for `s = false`, `none` for `s = true`) gets `u`, its other node
+gets `τ f / u`, and every other node `some g` keeps `τ g`. For `u ≠ 0` the two gluing parameters
+of the new sphere multiply to `τ f` (`TreeCurve.bubbleNodeGluing_some_self_mul_none`). -/
+noncomputable def bubbleNodeGluing (f : C.Flag) (s : Bool) (τ : C.Flag → ℂ) (u : ℂ) :
+    Option C.Flag → ℂ :=
+  fun o ↦ if o = (bif s then none else some f) then u
+    else if o = (bif s then some f else none) then τ f / u else o.elim (τ f) τ
+
+/-- The definition of the gluing parameters of `C.bubbleNode f` that split the node `f`. -/
+theorem bubbleNodeGluing_def (f : C.Flag) (s : Bool) (τ : C.Flag → ℂ) (u : ℂ) :
+    C.bubbleNodeGluing f s τ u = fun o ↦ if o = (bif s then none else some f) then u
+      else if o = (bif s then some f else none) then τ f / u else o.elim (τ f) τ :=
+  (rfl)
+
+variable {C} {f : C.Flag} (s : Bool) (τ : C.Flag → ℂ) (u : ℂ)
+
+/-- The node `none` of the new sphere, at the branch `(f, true)`, gets `u` if `s = true` and
+`τ f / u` if `s = false`. -/
+@[simp]
+theorem bubbleNodeGluing_none : C.bubbleNodeGluing f s τ u none = bif s then u else τ f / u := by
+  cases s <;> simp [bubbleNodeGluing_def]
+
+/-- The node `some f` of the new sphere, at the branch `(f, false)`, gets `τ f / u` if `s = true`
+and `u` if `s = false`. -/
+@[simp]
+theorem bubbleNodeGluing_some_self :
+    C.bubbleNodeGluing f s τ u (some f) = bif s then τ f / u else u := by
+  cases s <;> simp [bubbleNodeGluing_def]
+
+/-- A node `some g` with `g ≠ f` keeps the gluing parameter `τ g`. -/
+@[simp]
+theorem bubbleNodeGluing_some_of_ne {g : C.Flag} (hg : g ≠ f) :
+    C.bubbleNodeGluing f s τ u (some g) = τ g := by
+  cases s <;> simp [bubbleNodeGluing_def, hg]
+
+/-- The node of the new sphere on the side of the branch `(f, s)` gets `u`. -/
+theorem bubbleNodeGluing_side : C.bubbleNodeGluing f s τ u (bif s then none else some f) = u := by
+  cases s <;> simp
+
+variable {u} in
+/-- For `u ≠ 0` the gluing parameters of the two nodes of the new sphere multiply to `τ f`. -/
+theorem bubbleNodeGluing_some_self_mul_none (hu : u ≠ 0) :
+    C.bubbleNodeGluing f s τ u (some f) * C.bubbleNodeGluing f s τ u none = τ f := by
+  cases s <;> simp [mul_div_cancel₀, hu]
+
+variable {τ} in
+/-- If the node `f` stays, `τ f = 0`, then splitting it at `0` gives both nodes of the new sphere
+the gluing parameter `τ f = 0`. -/
+theorem bubbleNodeGluing_zero_of_eq_zero (hτ : τ f = 0) :
+    C.bubbleNodeGluing f s τ 0 = fun o ↦ o.elim (τ f) τ := by
+  funext o
+  rcases o with _ | g
+  · cases s <;> simp [hτ]
+  · by_cases hg : g = f
+    · subst hg
+      cases s <;> simp [hτ]
+    · simp [hg]
+
+end BubbleNodeGluing
 
 end TreeCurve
 

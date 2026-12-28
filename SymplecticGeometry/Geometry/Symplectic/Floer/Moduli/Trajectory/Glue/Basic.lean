@@ -229,6 +229,19 @@ theorem specialPoint_glue
     -- `rfl` reduces the first projection of the pair that `specialPoint_smoothing` gives.
     (by rw [TreeCurve.specialPoint_smoothing]; rfl)
 
+/-- The component of a mark of the glued domain is the class of the component of the mark
+in `D`. -/
+theorem fst_marking_point_glue (l : Fin 2) :
+    ((D.glue a t h ha).marking.point l).1 =
+      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.marking.point l).1) := by
+  -- The marks of the glued domain are those of the smoothed tree; `exact` sees this through the
+  -- exposed body of `TrajectoryDomain.glue`.
+  exact (congrArg Sigma.fst
+    (TreeCurve.marking_point_moveSpecialPoints (eq_of_gluePoint_eq h) l)).trans
+      ((Equiv.eq_symm_apply _).2
+        (D.toTreeCurve.smoothingComponentEquiv_fst_marking_point_smoothing _ h _ l))
+
 end TrajectoryDomain
 
 end SymplecticGeometry.Floer
