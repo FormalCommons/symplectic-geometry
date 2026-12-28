@@ -147,6 +147,13 @@ theorem faceIso_top_apply (i : Y.ι) (x : (Y.cell i).face ⊤) :
     Y.faceIso i ⊤ x = eqToHom (congrArg Y.cell (Y.faceIdx_top i).symm) x.val := by
   rw [Y.faceIso_top, ConcreteCategory.comp_apply, PLCell.coe_faceTopIso]
 
+/-- A family of functions on the cells of an MF-set, at the cell of `j` and read through the cast
+along an equality of indices `j' = j`, is the function at the cell of `j'`. -/
+theorem apply_eqToHom_cell {X : Sort*} (F : (i : Y.ι) → Y.cell i → X) {j j' : Y.ι} (h : j' = j)
+    (x : Y.cell j') : F j (eqToHom (congrArg Y.cell h) x) = F j' x := by
+  subst h
+  rw [eqToHom_refl, CategoryTheory.id_apply]
+
 /-- The strict transitivity of the face identifications of an MF-set, on points, with the indices
 of the faces given only up to equality: let `x` be a point of the face at `t` of the face at `s`
 of `Y.cell i`, `y` the point `Y.faceIso i s x` of the face at `u`, the image of `t`, and `z` the
