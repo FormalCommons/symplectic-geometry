@@ -93,11 +93,11 @@ of `φ`
 and the second is the inverse of the local homology isomorphism of `φ⁻¹`, which is the map of
 local homology of `φ⁻¹` (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_hom_continuousMap`).
 
-For a homeomorphism `f : M → N`, the file also reads the isomorphism `f^* 𝔬_N ≅ 𝔬_M` on stalks
+For a homeomorphism `φ : M ≃ₜ N`, the file also reads the isomorphism `φ^* 𝔬_N ≅ 𝔬_M` on stalks
 (`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPullbackIsoOfIsLocalHomeomorph`):
 through `TopCat.Sheaf.stalkPullbackIso`, its stalk map at `x` is the inverse of the stalk
-isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of `f` at `x`. Its adjoint transpose is the
-inverse of the transport `orientationSheafPushforwardIsoOfIsHomeomorph`
+isomorphism `orientationSheafStalkIsoOfHomeomorph` of `φ` at `x`. Its adjoint transpose is the
+inverse of the transport `orientationSheafPushforwardIsoOfIsHomeomorph` of `φ.toContinuousMap`
 (`homEquiv_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`), and
 `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm` computes the stalk maps of such a transpose.
 
