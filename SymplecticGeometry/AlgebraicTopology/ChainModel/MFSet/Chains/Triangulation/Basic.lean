@@ -249,8 +249,11 @@ theorem cellGenerator_idx (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 /-- The map of the generator of a cell `c` along `ρ` sends a point `x` of the standard
 `n`-simplex to `ρ (e y)`, where `y` is the point of the closed simplex of `c` whose barycentric
 coordinates at the vertices of `c`, in increasing order, are those of `x`, and `e` is the
-triangulation homeomorphism of `P`. -/
-@[simp]
+triangulation homeomorphism of `P`.
+
+It is a pre-lemma, applied by `simp only [↓cellGenerator_val_apply]`, as the value lemmas of
+generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
+@[simp↓]
 theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
     (x : PLCell.simplex.{u} n) :
@@ -260,6 +263,13 @@ theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
   -- `simplicialGenerator`, `ρ` and `e` applied to the singular simplex of `c`.
   exact congrArg (fun y => ρ (P.triangulation.e y))
     (DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _)
+
+example (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+    (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
+    (x : PLCell.simplex.{u} n) :
+    (cellGenerator P ρ c).val x =
+      ρ (P.triangulation.e (c.affineSimplexMap (PLCell.simplexHomeomorphToTop n x).down)) := by
+  simp only [↓cellGenerator_val_apply]
 
 /-- The map of the generator of a cell `c` along `ρ`, as a continuous map from the standard
 `n`-simplex: the affine map of `c`, read through the homeomorphism

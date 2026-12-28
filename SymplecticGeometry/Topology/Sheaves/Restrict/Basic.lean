@@ -61,7 +61,9 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`: for a continuous map
   `f : X ⟶ Y` and an open `U ⊆ Y`, the pushforward along `f` followed by restriction to `U` is
   isomorphic to restriction to `f⁻¹(U)` followed by the pushforward along `f⁻¹(U) → U`, with its
-  components on opens (`pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app`).
+  components on opens (`pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app` and
+  `pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app'`, the latter along the
+  equality `functor_obj_map_restrictPreimage_obj` of the two descriptions of a preimage).
 * `TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`: restriction of sheaves to `U` is left
   adjoint to the pushforward along the inclusion `TopCat.of U ⟶ X`, so that both functors meet in
   the sheaves on `TopCat.of U`. On an open `W` of `X`, its unit is a restriction map of `F`
@@ -429,9 +431,19 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
         (u := (V : Set U))).symm)) (by intros; rfl)) A _ _ _ ≪≫
     (Functor.sheafPushforwardContinuousComp _ _ A _ _ _).symm
 
+/-- For an open `V` of `U`, the image in `X` of the preimage of `V` under the restriction
+`f⁻¹(U) → U` of `f` is the preimage under `f` of the image of `V` in `Y`. -/
+theorem functor_obj_map_restrictPreimage_obj (V : Opens U) :
+    ((Opens.map f).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+        ((Opens.map (U.ofHomRestrictPreimage f)).obj V) =
+      (Opens.map f).obj (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V) :=
+  Opens.ext (Set.image_val_preimage_restrictPreimage _)
+
 /-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
-sheaf `G` on `X` is the restriction map of `G` along the equality of the two descriptions of the
-preimage of `V` in `X`. -/
+sheaf `G` on `X` is the restriction map of `G` along the inclusion of the two descriptions of the
+preimage of `V` in `X`, as a `homOfLE`. The form with `eqToHom` of
+`functor_obj_map_restrictPreimage_obj` is
+`pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app'`. -/
 -- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`
 -- and `Sheaf.pushforward`. `simp` rewrites with this lemma but then cannot close the goal it
 -- leaves.
@@ -452,6 +464,17 @@ lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.She
     Functor.sheafPushforwardContinuousIso_hom, Functor.sheafPushforwardContinuousNatTrans_app_hom]
   -- `homOfLE` and `eqToHom` of the same inclusion of opens agree by definition
   rfl
+
+/-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
+sheaf `G` on `X` is the restriction map of `G` along the equality
+`functor_obj_map_restrictPreimage_obj` of the two descriptions of the preimage of `V` in `X`. -/
+-- Not `@[simp]`, for the reason given at the `homOfLE` form above.
+lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app' (G : X.Sheaf A)
+    (V : Opens U) :
+    ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G).hom.app (op V) =
+      G.obj.map (eqToHom (functor_obj_map_restrictPreimage_obj f U V)).op := by
+  rw [pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app]
+  congr 2
 
 /-- The preimage of an open `V` of `U` under the restriction `f⁻¹(U) → U` of `f` lies in the
 preimage under the inclusion `f⁻¹(U) → X` of `f⁻¹(V)`. -/
