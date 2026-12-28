@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceSign
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.Topology.Sheaves.Compose
+import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceOrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Pullback.BaseChangeCompose
+import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 
 /-!
@@ -41,7 +43,12 @@ of sheaves of `k`-modules on `W` from `Hom(Λ, w^* 𝓕_J)` to `ι_W_* ψ'^* �
 
 The square says that the first is `(-1) ^ r` times the second, with `r = dim E_(J∖I)`, the sign of
 the boundary of a product whose first factor is the normal factor `E_(J∖I)` (Pardon,
-Section 4.1). This file proves it where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`
+Section 4.1). This file proves it for every `I ⊆ J`
+(`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`), by pulling
+back along `r : W → C` the same square on the slice `C = regLocusSlice h`
+(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`) through the
+two equations below; the sign passes through `r^*` since that functor is additive. Where
+`halfSpaceFunctionalOrZero (regLocusDim I) = 0` there is also a direct proof
 (`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`):
 then `W'` is empty, so `ι_W_*` of any sheaf is a zero object, as in
 `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`.
@@ -419,6 +426,35 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
     ← cancel_epi ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).hom.app _),
     reassoc_of% cube]
   simp [← Functor.map_comp]
+
+/-! ### The sign -/
+
+/-- **The slice comparison over the regular zeros and the boundary maps.** Let `I ⊆ J` and
+`r = dim E_(J∖I)`. On the part `W = regZeroSetSlice h` of the regular zero set at `J`, the
+morphism `regZeroSetFootprintBoundarySliceOrientationSheafMap`, made of the slice comparison
+`regZeroSetSliceNormalOrientationIso` of `𝒜` and the boundary map `δ_I`, is `(-1) ^ r` times
+`regZeroSetBoundarySliceOrientationSheafMap`, made of the boundary map `δ_J` and the slice
+comparison of the boundary atlas `𝒜'`.
+
+Both sides are the pullback along the inclusion `r : W → C` into the slice `C = regLocusSlice h`
+of the corresponding sides on `C`, read through the same outer factors
+(`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map` and
+`regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map`), and on `C` the two sides differ by
+`(-1) ^ r` (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`).
+The sign passes through `r^*`, which is additive, and through the outer factors. -/
+theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap
+    {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+        𝒜.regZeroSetBoundarySliceOrientationSheafMap k h := by
+  rw [regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map,
+    regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map,
+    regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap,
+    Functor.map_zsmul]
+  simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
+  -- the morphisms now agree up to reducible unfolding; only the `•` differs, whose type of
+  -- morphisms is written through the composite on the left and through the statement on the right
+  congr 1
 
 end TauCeti.ImplicitAtlasWithBoundary
 
