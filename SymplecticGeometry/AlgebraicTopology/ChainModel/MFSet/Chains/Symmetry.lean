@@ -23,10 +23,10 @@ by the swap `ContinuousMap.prodSwap` of the two spaces (through
 quotient of chains by isomorphisms of cells is involved.
 
 On generators, the symmetry of MF-sets followed by the swap of spaces sends the product of
-generators `g.prod g'` to `g'.prod g`
-(`SymplecticGeometry.MFSet.Generator.postcomp_prodSwap_pushforward_prodComm`), and the transport
-of orientations along the symmetry of cells `PLCell.prodComm` sends the product orientation of
-`z ⊗ w` to `(-1) ^ (p * q)` times that of `w ⊗ z`
+generators `CellMapFamily.prod g g'` to `CellMapFamily.prod g' g`
+(`SymplecticGeometry.MFSet.CellMapFamily.postcomp_prodSwap_pushforward_prodComm`), and the
+transport of orientations along the symmetry of cells `PLCell.prodComm` sends the product
+orientation of `z ⊗ w` to `(-1) ^ (p * q)` times that of `w ⊗ z`
 (`SymplecticGeometry.PLCell.orientationEquiv_prodComm_orientationProd_tmul`). On complexes, the
 exchange of factors with this Koszul sign is Tau Ceti's signed interchange
 `HomologicalComplex.tensorBraiding` of tensor products of complexes indexed by
@@ -65,39 +65,41 @@ namespace MFSet
 
 variable {Y Y' : MFSet.{u}} {X : Type v} {X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
 
-/-- The image of a product of generators `g.prod g'` under the symmetry `MFSet.prodComm` of the
-product of MF-sets, followed by the swap `X × X' → X' × X` of the spaces, is the product of
-generators `g'.prod g` in the other order, read in the same degree. -/
-theorem Generator.postcomp_prodSwap_pushforward_prodComm {m n k : ℕ} (h : m + n = k)
-    (g : Y.Generator X m) (g' : Y'.Generator X' n) :
-    (((g.prod g').cast h).pushforward (prodComm Y Y').hom).postcomp ContinuousMap.prodSwap =
-      (g'.prod g).cast (by omega) :=
+/-- The image of a product of generators `CellMapFamily.prod g g'` under the symmetry
+`MFSet.prodComm` of the product of MF-sets, followed by the swap `X × X' → X' × X` of the spaces, is
+the product of generators `CellMapFamily.prod g' g` in the other order, read in the same degree. -/
+theorem CellMapFamily.postcomp_prodSwap_pushforward_prodComm {m n k : ℕ} (h : m + n = k)
+    (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n) :
+    CellMapFamily.postcomp ContinuousMap.prodSwap
+        (CellMapFamily.pushforward (prodComm Y Y').hom ((CellMapFamily.prod g g').cast h)) =
+      (CellMapFamily.prod g' g).cast (by omega) :=
   -- Both have the index `(g'.idx, g.idx)`; the inverse of `PLCell.prodComm` is `PLCell.prodComm`
   -- in the other order, which swaps the coordinates of a point, so both maps send `(x', x)` to
-  -- `(g'.map x', g.map x)`.
-  Generator.ext rfl fun x =>
-    (congrArg (fun y => ContinuousMap.prodSwap ((g.prod g').map y))
+  -- `(g'.val x', g.val x)`.
+  CellMapFamily.generator_ext rfl fun x =>
+    (congrArg (fun y => ContinuousMap.prodSwap ((CellMapFamily.prod g g').val y))
       ((ConcreteCategory.congr_hom (PLCell.inv_prodComm _ _) x).trans
         (congrFun (PLCell.coe_prodComm _ _) x))).trans
-    (congrArg (g'.prod g).map ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
+    (congrArg (CellMapFamily.prod g' g).val ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
       (ConcreteCategory.id_apply x))).symm
 
 /-- The symmetry of the cross product on two generators: the step of `intChainsCross_comm`. -/
 private theorem intChainsMap_intChainsPushforward_intChainsCross_tmul {p q n : ℕ}
-    (h : p + q = n) (g : Y.Generator X p) (g' : Y'.Generator X' q)
+    (h : p + q = n) (g : (Y.cellMapFamily X).Generator p) (g' : (Y'.cellMapFamily X').Generator q)
     (z : (Y.cell g.idx).orientation ⊤) (w : (Y'.cell g'.idx).orientation ⊤) :
     (Y'.prod Y).intChainsMap ContinuousMap.prodSwap n
         (intChainsPushforward (prodComm Y Y').hom n
-          (intChainsCross Y Y' X X' p q n h (Y.intChainsLof g z ⊗ₜ Y'.intChainsLof g' w))) =
+          (intChainsCross Y Y' X X' p q n h (Family.intChainsLof g z ⊗ₜ Family.intChainsLof g' w)))
+              =
       (-1 : ℤ) ^ (p * q) •
         intChainsCross Y' Y X' X q p n (by omega)
-          (Y'.intChainsLof g' w ⊗ₜ Y.intChainsLof g z) := by
+          (Family.intChainsLof g' w ⊗ₜ Family.intChainsLof g z) := by
   rw [intChainsCross_tmul, intChainsCross_tmul]
   refine (congrArg _ (intChainsPushforward_intChainsLof _ _ _)).trans
     ((intChainsMap_intChainsLof _ _ _).trans
-      ((intChainsLof_congr (Generator.postcomp_prodSwap_pushforward_prodComm h g g')
+      ((Family.intChainsLof_congr (CellMapFamily.postcomp_prodSwap_pushforward_prodComm h g g')
         HEq.rfl).trans ?_))
-  refine Eq.trans (congrArg _ ?_) (map_zsmul ((Y'.prod Y).intChainsLof _) _ _)
+  refine Eq.trans (congrArg _ ?_) (map_zsmul (Family.intChainsLof _) _ _)
   -- The isomorphism of cells of `prodComm Y Y'` at `(g.idx, g'.idx)` is `PLCell.prodComm`
   -- (`prodComm_hom_iso`), which carries the Koszul sign of the dimensions of the top strata, `p`
   -- and `q`.
@@ -116,7 +118,8 @@ theorem intChainsCross_comm {p q n : ℕ} (h : p + q = n) :
         intChainsPushforward (prodComm Y Y').hom n ∘ₗ intChainsCross Y Y' X X' p q n h =
       (-1 : ℤ) ^ (p * q) •
         (intChainsCross Y' Y X' X q p n (by omega) ∘ₗ
-          (TensorProduct.comm ℤ (Y.intChains X p) (Y'.intChains X' q)).toLinearMap) := by
+          (TensorProduct.comm ℤ ((Y.cellMapFamily X).intChains p)
+              ((Y'.cellMapFamily X').intChains q)).toLinearMap) := by
   refine intChains_tensor_hom_ext fun g z g' w => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul]
@@ -136,7 +139,8 @@ order. -/
 theorem intChainComplexCross_comm :
     intChainComplexCross Y Y' X X' ≫ intChainComplexPushforward (X × X') (prodComm Y Y').hom ≫
         (Y'.prod Y).intChainComplexMap ContinuousMap.prodSwap =
-      (HomologicalComplex.tensorBraiding (Y.intChainComplex X) (Y'.intChainComplex X')).hom ≫
+      (HomologicalComplex.tensorBraiding ((Y.cellMapFamily X).intChainComplex)
+          ((Y'.cellMapFamily X').intChainComplex)).hom ≫
         intChainComplexCross Y' Y X' X := by
   ext n : 1
   refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_

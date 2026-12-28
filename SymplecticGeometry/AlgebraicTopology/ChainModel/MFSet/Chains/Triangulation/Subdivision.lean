@@ -116,14 +116,14 @@ MF-set. -/
 theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn f) {n : ℕ}
     {X : TopCat.{u}} (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     τ.subdivision.intChainsToSimplicial n (intChainsPushforward f n
-        (simplicial.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
+        (Family.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
       singularToSimplicialIntChains X n
         (((eqToHom (singularChains_obj (ULift.{u} ℤ) X).symm).f n).hom
           ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.toSSetObjEquiv _ σ) n
             (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1)) := by
   obtain ⟨e, he⟩ := OrderedTriangulation.isVertexRealized_def.mp ((isSubdividedOn_iff τ f).mp hf n)
   set E := inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)
-  set ρ := τ.subdivision.generatorMap ((simplicialGenerator σ).pushforward f)
+  set ρ := τ.subdivision.generatorMap (CellMapFamily.pushforward f (simplicialGenerator σ))
   have hs : (PLCell.simplex.{u} n).subdivision.subdivision.dim ⊤ = n :=
     (PLCell.subdivision_dim _ ⊤).trans ((PLCell.subdivision_dim _ ⊤).trans PLCell.simplex_dim_top)
   set z := (PLCell.simplex.{u} n).subdivision.subdivisionIso.orientationEquiv
@@ -137,7 +137,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       (PLCell.subcomplex_le _ ⊤ hσ'))
     (PLCell.Iso.idxIso _).map_top ρ hs
     ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans
-      (((simplicialGenerator σ).pushforward f).dim_top)) z
+      ((CellMapFamily.pushforward f (simplicialGenerator σ)).dim_top)) z
   rw [intChainsPushforward_intChainsLof, intChainsToSimplicial_intChainsLof]
   -- The orientation of the cell of `τ.subdivision` is the transport of `z` along the subdivision
   -- of `E`.
@@ -166,7 +166,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       ρ'.comp φ := by
     refine ContinuousMap.ext fun x => ?_
     simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
-    rw [generatorMap_apply, Generator.pushforward_map_apply, simplicialGenerator_map_apply]
+    rw [generatorMap_apply, CellMapFamily.pushforward_val_apply, simplicialGenerator_val_apply]
     -- The right side is, by the definition of composites of continuous maps, `σ` at the point
     -- of the topological simplex of `x`.
     change _ = X.toSSetObjEquiv _ σ (Homeomorph.ulift (PLCell.subdivisionSimplexHomeomorphToTop n
@@ -240,7 +240,8 @@ theorem chainsPushforward_comp_chainsToSimplicial_subdivision
   simp only [HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f, ModuleCat.hom_comp,
     LinearMap.comp_apply, simplicialChainsIso_inv_f, singularSubdivisionChainMap_f]
   rw [eqToHom_singularChains_obj_X_apply, singularToSimplicialChains_simplexChain,
-    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsToSimplicial_f,
+    Family.chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
+        chainsToSimplicial_f,
     ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
     intChainsToSimplicial_subdivision_intChainsPushforward τ f hf,
     tmul_singularToSimplicialIntChains_singularChain, singularChain_subdivision,
