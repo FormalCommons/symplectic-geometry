@@ -187,7 +187,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       ((ih b hb).resolve_left hPb).eq_zero_of_isEmpty φ hφ]
     congr 1
     exact Finset.sum_congr rfl fun b _ ↦ (hVφ b).sum_eq φ hφ
-  rcases hres with ⟨R, U, hRU, hUφ⟩ | hφ0
+  rcases hres with ⟨R, U, hRU, -, hUφ⟩ | ⟨-, hφ0⟩
   · exact .inl ⟨R, U, hRU,
       hasSphereSum_iff.2 fun φ hφ ↦
         (hUφ.sum_eq φ hφ).trans (hasSphereSum_sumElim_iff.1 hsumφ φ hφ)⟩

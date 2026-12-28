@@ -161,7 +161,8 @@ of `C` and those of `C.forget e`, are in `Forget/Components.lean`.
   exactly when it has neither a tail with at most one mark nor a bridge with no mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_stabilize`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_stabilize`: the stabilization is stable
-  when there are at least three labels, and keeps the cross ratios; its contraction map is
+  when there are at least three labels, and keeps the cross ratios, so the point of a stable tree
+  (`SymplecticGeometry.StableCurve.TreeCurve.toModuli_stabilize`); its contraction map is
   continuous and surjective and carries marks to marks
   (`SymplecticGeometry.StableCurve.TreeCurve.stabilizeMap_mk_marking_point`).
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_forget`: forgetting marks gives a stable tree
@@ -892,6 +893,12 @@ theorem crossRatios_stabilize (C : TreeCurve L) (q : Fin 4 ↪ L) :
     C.stabilize.crossRatios q = C.crossRatios q := by
   rw [stabilize_def]
   exact crossRatios_stabilizeAux _ C q
+
+/-- **The stabilization of a stable tree has the same point** of the space of stable curves. -/
+theorem toModuli_stabilize [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
+    (h : C.stabilize.IsStable) : C.stabilize.toModuli h = C.toModuli hC := by
+  ext q
+  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize]
 
 /-- The contraction of the stabilization is continuous. -/
 @[fun_prop]
