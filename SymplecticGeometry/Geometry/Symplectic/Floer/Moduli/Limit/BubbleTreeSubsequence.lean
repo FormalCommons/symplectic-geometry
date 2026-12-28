@@ -39,6 +39,8 @@ In the namespace `TauCeti.SmoothTwoForm`:
   attachment does not change either (`BubbleTreeSpheres.isAttached_compStrictMono_iff`).
 * `BubbleTreeSpheres.isBalanced_and_isStable_and_isAttached_compStrictMono`: a balanced, stable
   and attached tree of spheres stays so along a subsequence, with the same root sphere.
+* `BubbleTreeSpheres.isBubblingTree_compStrictMono_iff`: a family is a bubbling tree of a map
+  (`BubbleTreeSpheres.IsBubblingTree`) along a subsequence exactly when it is one.
 
 ## Implementation notes
 
@@ -218,6 +220,14 @@ theorem isBalanced_and_isStable_and_isAttached_compStrictMono {η : ℝ} (hb : T
       (T.compStrictMono hχ hP).sphere (T.compStrictMono hχ hP).root = T.sphere T.root :=
   ⟨(T.isBalanced_compStrictMono_iff hχ hP).2 hb, (T.isStable_compStrictMono_iff hχ hP).2 hs,
     (T.isAttached_compStrictMono_iff hχ hP).2 ha, by simp⟩
+
+/-- A family of levels along a subsequence is a bubbling tree of a map `v` for a gap `η`
+exactly when the family is: the balance, the stability, the attachment and the root sphere do
+not change. -/
+@[simp]
+theorem isBubblingTree_compStrictMono_iff {η : ℝ} {v : ℝ × ℝ → M} :
+    (T.compStrictMono hχ hP).IsBubblingTree η v ↔ T.IsBubblingTree η v := by
+  simp [isBubblingTree_iff]
 
 end BubbleTreeSpheres
 
