@@ -26,6 +26,8 @@ The proof adapts that of
 
 * `SymplecticGeometry.MFSet.singular_faceCoeff_stdSimplexOrientation`: the face coefficients of
   `singular B` at the faces opposite to the vertices are the signs `(-1) ^ i`.
+* `SymplecticGeometry.MFSet.singular_faceIdx_simplexFacet`: the face of a singular simplex `f`
+  opposite to the vertex `i` is `f ∘ PLCell.simplexFacetIncl i`.
 * `SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`: the faces of a generator of the
   chains of `singular B`.
 
@@ -72,6 +74,17 @@ theorem singular_faceCoeff_stdSimplexOrientation {n : ℕ} (f : C(PLCell.simplex
   -- at `n + 1` by definition.
   rfl
 
+/-- **The faces of a singular simplex.** The face of a singular `(n + 1)`-simplex `f` of `B` at
+the face `PLCell.simplexFacet i` of the standard simplex opposite to the vertex `i` is the
+singular `n`-simplex `f ∘ dⁱ`, where `dⁱ` is the inclusion `PLCell.simplexFacetIncl i` of that
+face. -/
+theorem singular_faceIdx_simplexFacet {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
+    (i : Fin (n + 2)) :
+    (singular B).faceIdx ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) =
+      ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩ :=
+  singular_sigma_ext (ULift.ext (PLCell.card_simplexFacet_sub_one i)) fun x => by
+    simp [PLCell.simplexFacetIncl_apply, PLCell.eqToHom_apply]
+
 /-- **The faces of a generator of the chains of the MF-set of singular simplices.** Let `f` be a
 singular `(n + 1)`-simplex of `B` and `φ` a map from the standard `(n + 1)`-simplex to `X`. For
 `i : Fin (n + 2)`, the summand of the face of the generator `(f, φ)` at the face of the standard
@@ -89,30 +102,24 @@ theorem chainsLof_face_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u}
         (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
           φ.comp (PLCell.simplexFacetIncl i)⟩ : ((singular B).cellMapFamily X).Generator n)
         (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  -- The two casts between standard simplices along the number of vertices of the face cancel.
-  have hcast {C D : PLCell.{u}} (h : C = D) (h' : D = C) (x : C) :
-      eqToHom h' (eqToHom h x) = x := by
-    subst h
-    simp only [eqToHom_refl, ConcreteCategory.id_apply]
-  have hidx : (singular B).faceIdx ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) =
-      ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩ :=
-    singular_sigma_ext (ULift.ext (PLCell.card_simplexFacet_sub_one i)) fun x => by
-      rw [singularFace_apply, ContinuousMap.comp_apply,
-        PLCell.simplexFacetIncl_apply (n := n) i, hcast]
-  have hval : _root_.cast (congrArg ((singular B).cellMapFamily X).obj hidx)
+  have hval : _root_.cast
+      (congrArg ((singular B).cellMapFamily X).obj (singular_faceIdx_simplexFacet f i))
       ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
           ((singular B).cellMapFamily X).Generator (n + 1)).face (PLCell.simplexFacet i) hs).val =
       (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
           φ.comp (PLCell.simplexFacetIncl i)⟩ : ((singular B).cellMapFamily X).Generator n).val :=
-    (cast_continuousMap_eq_iff hidx _ _).mpr fun x => by
+    (cast_continuousMap_eq_iff (singular_faceIdx_simplexFacet f i) _ _).mpr fun x => by
       rw [CellMapFamily.face_val_apply, ContinuousMap.comp_apply,
-        PLCell.simplexFacetIncl_apply (n := n) i, hcast]
+        PLCell.simplexFacetIncl_apply (n := n) i,
+        ← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl,
+        ConcreteCategory.id_apply]
+      -- The face identifications of `singular B` are `PLCell.simplexFaceIso` by definition.
       rfl
   rw [singular_faceCoeff_stdSimplexOrientation f i hs,
     Family.chainsLof_eq_of_idx_eq (g := (⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
           ((singular B).cellMapFamily X).Generator (n + 1)).face (PLCell.simplexFacet i) hs)
       (g' := ⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-          φ.comp (PLCell.simplexFacetIncl i)⟩) hidx hval,
+          φ.comp (PLCell.simplexFacetIncl i)⟩) (singular_faceIdx_simplexFacet f i) hval,
     LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
     LinearEquiv.map_smul,
     PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation

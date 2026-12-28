@@ -24,10 +24,11 @@ Tau Ceti's `TauCeti.SSet.stdSimplex.sdRealizationHomeomorph` ends with the same 
 
 For `i : Fin (n + 2)`, the increasing enumeration of the vertices of the face
 `SymplecticGeometry.PLCell.simplexFacet i` of `PLCell.simplex (n + 1)` opposite to the vertex `i`
-is `Fin.succAbove i` (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`), so the inclusion of
-the face, read on `PLCell.simplex n` through the inverse of `PLCell.simplexFaceIso`, is Mathlib's
-face map `SimplexCategory.toTop.map (SimplexCategory.δ i)` under the homeomorphisms above
-(`SymplecticGeometry.PLCell.simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`). This is
+is `Fin.succAbove i` (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`), so the inclusion
+`SymplecticGeometry.PLCell.simplexFacetIncl i` of the face, read on `PLCell.simplex n` through the
+inverse of `PLCell.simplexFaceIso`, is Mathlib's face map
+`SimplexCategory.toTop.map (SimplexCategory.δ i)` under the homeomorphisms above
+(`SymplecticGeometry.PLCell.simplexHomeomorphToTop_simplexFacetIncl_apply`). This is
 what makes the codimension-one faces of a simplex of the simplicial MF-set the faces of the
 corresponding singular simplex [Pardon2016, §8.7].
 
@@ -43,10 +44,8 @@ corresponding singular simplex [Pardon2016, §8.7].
 * `SymplecticGeometry.PLCell.weights_down_simplexHomeomorphToTop_apply`,
   `SymplecticGeometry.PLCell.weights_simplexHomeomorphToTop_symm_apply`: the homeomorphism keeps
   the barycentric coordinates.
-* `SymplecticGeometry.PLCell.simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`: the
-  inclusion of the face opposite to `i` is Mathlib's face map `toTop.map (δ i)`.
-* `SymplecticGeometry.PLCell.simplexHomeomorphToTop_simplexFacetIncl_apply`: the same, for
-  `simplexFacetIncl i`.
+* `SymplecticGeometry.PLCell.simplexHomeomorphToTop_simplexFacetIncl_apply`: the inclusion
+  `simplexFacetIncl i` of the face opposite to `i` is Mathlib's face map `toTop.map (δ i)`.
 * `SymplecticGeometry.PLCell.down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet`: the
   same on the points of `Convexity.StdSimplex`, as the push-forward along `Fin.succAbove i`.
 
@@ -152,26 +151,6 @@ theorem simplexHomeomorphToTop_trans_ulift_symm_apply_down_apply {n : ℕ} (x : 
 
 variable {n : ℕ}
 
-/-- **The codimension-one faces of the standard simplex are Mathlib's face maps.** For
-`i : Fin (n + 2)`, the standard `n`-simplex, identified with the face of the standard
-`(n + 1)`-simplex opposite to `i` by the inverse of `simplexFaceIso` and included into the
-`(n + 1)`-simplex, corresponds under the homeomorphisms `simplexHomeomorphToTop` with Mathlib's
-topological simplices to `SimplexCategory.toTop.map (SimplexCategory.δ i)`. -/
-theorem simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n + 2))
-    (x : simplex.{u} n) :
-    simplexHomeomorphToTop (n + 1)
-        (inv (simplexFaceIso (n + 1) (simplexFacet i))
-          (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x)).val =
-      SimplexCategory.toTop.map (SimplexCategory.δ i) (simplexHomeomorphToTop n x) := by
-  refine ULift.ext ?_
-  rw [SimplexCategory.toTop_map_down, down_simplexHomeomorphToTop_apply,
-    down_simplexHomeomorphToTop_apply, coe_inv_simplexFaceIso_apply,
-    map_eqToHom_simplex_apply (card_simplexFacet_sub_one i).symm,
-    Convexity.StdSimplex.map_map, Convexity.StdSimplex.map_map]
-  refine congrArg (Convexity.StdSimplex.map · _) (funext fun j => ?_)
-  rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
-  exact (SimplexCategory.δ_apply i j.down).symm
-
 /-- The **inclusion of the face opposite to a vertex** `i : Fin (n + 2)` of the standard
 `(n + 1)`-simplex, read on the standard `n`-simplex: the cast along
 `card_simplexFacet_sub_one i` to the standard simplex of dimension `(simplexFacet i).card - 1`,
@@ -193,13 +172,21 @@ theorem simplexFacetIncl_apply (i : Fin (n + 2)) (x : simplex.{u} n) :
       (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x)).val :=
   (rfl)
 
-/-- **The inclusion of the face opposite to `i` is Mathlib's face map** `toTop.map (δ i)` under
-the homeomorphisms `simplexHomeomorphToTop` with Mathlib's topological simplices. -/
+/-- **The inclusion of the face opposite to `i` is Mathlib's face map.** For `i : Fin (n + 2)`,
+the inclusion `simplexFacetIncl i` of the face of the standard `(n + 1)`-simplex opposite to `i`
+corresponds under the homeomorphisms `simplexHomeomorphToTop` with Mathlib's topological simplices
+to `SimplexCategory.toTop.map (SimplexCategory.δ i)`. -/
 theorem simplexHomeomorphToTop_simplexFacetIncl_apply (i : Fin (n + 2)) (x : simplex.{u} n) :
     simplexHomeomorphToTop (n + 1) (simplexFacetIncl i x) =
       SimplexCategory.toTop.map (SimplexCategory.δ i) (simplexHomeomorphToTop n x) := by
-  rw [simplexFacetIncl_apply]
-  exact simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i x
+  refine ULift.ext ?_
+  rw [simplexFacetIncl_apply, SimplexCategory.toTop_map_down, down_simplexHomeomorphToTop_apply,
+    down_simplexHomeomorphToTop_apply, coe_inv_simplexFaceIso_apply,
+    map_eqToHom_simplex_apply (card_simplexFacet_sub_one i).symm,
+    Convexity.StdSimplex.map_map, Convexity.StdSimplex.map_map]
+  refine congrArg (Convexity.StdSimplex.map · _) (funext fun j => ?_)
+  rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
+  exact (SimplexCategory.δ_apply i j.down).symm
 
 /-- The codimension-one faces of the standard simplex, on the points of Mathlib's
 `Convexity.StdSimplex`: for `i : Fin (n + 2)`, the inclusion of the face opposite to `i`, read on
@@ -211,7 +198,7 @@ theorem down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n 
     (simplexHomeomorphToTop (n + 1) (inv (simplexFaceIso (n + 1) (simplexFacet i)) x).val).down =
       Convexity.StdSimplex.map i.succAbove (simplexHomeomorphToTop n
         (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x)).down := by
-  have h := congrArg ULift.down (simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i
+  have h := congrArg ULift.down (simplexHomeomorphToTop_simplexFacetIncl_apply i
     (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i)) x))
   -- The two casts along the number of vertices of the face cancel.
   have hx : ConcreteCategory.hom (eqToHom (congrArg simplex.{u}
@@ -219,7 +206,7 @@ theorem down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet (i : Fin (n 
         (ConcreteCategory.hom (eqToHom (congrArg simplex.{u}
           (card_simplexFacet_sub_one i))) x) = x := by
     rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply]
-  rw [hx, SimplexCategory.toTop_map_down] at h
+  rw [simplexFacetIncl_apply, hx, SimplexCategory.toTop_map_down] at h
   exact h.trans (congrArg (Convexity.StdSimplex.map · _) (funext (SimplexCategory.δ_apply i)))
 
 end PLCell
