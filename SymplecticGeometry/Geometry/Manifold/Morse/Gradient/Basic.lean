@@ -128,16 +128,13 @@ theorem flowOf_neg_mgradient_eq_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) �
 
 /-- **The flow carries the velocity along.** The derivative at `y` of the negative gradient flow
 at time `t` sends the velocity `-∇f y` to the velocity `-∇f` at the point reached at time `t`:
-the case `v = -∇f` of Tau Ceti's `TauCeti.mfderiv_flowOf_apply_self`. -/
+the case `v = -∇f` of Tau Ceti's `TauCeti.mfderiv_globalFlow_apply_self`. -/
 theorem mfderiv_negGradientFlow_apply_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (t : ℝ)
     (y : M) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) y (-mgradient 𝓘(ℝ, E) f y) =
-      -mgradient 𝓘(ℝ, E) f (negGradientFlow g hf t y) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have := mfderiv_flowOf_apply_self (contMDiff_neg_mgradient_one hf)
-    ((isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)).mem_flowDomain t y)
-  rwa [flowOf_neg_mgradient_eq_negGradientFlow g hf] at this
+      -mgradient 𝓘(ℝ, E) f (negGradientFlow g hf t y) :=
+  mfderiv_globalFlow_apply_self _ _ t y
 
 /-- The orbits of the negative gradient flow are integral curves of `-∇f`. -/
 theorem isMIntegralCurve_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (y : M) :
