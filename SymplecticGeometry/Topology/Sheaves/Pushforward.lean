@@ -540,15 +540,9 @@ theorem pushforwardCompIsoOfEq_hom_app {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z}
 `TopCat.Sheaf.pushforward_obj_of_eq_comp`). -/
 theorem pushforwardCompIsoOfEq_inv_app {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (h : f ≫ g = k)
     (F : X.Sheaf C) :
-    (pushforwardCompIsoOfEq C h).inv.app F = eqToHom (pushforward_obj_of_eq_comp h.symm F) := by
-  ext U : 3
-  have := pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom h F U.unop
-  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
-    eqToHom_map] at this
-  -- `erw`: the identities are those of section objects of pushforwards, written unfolded
-  erw [Category.comp_id, Category.comp_id, Category.id_comp] at this
-  rw [eqToHom_hom_app]
-  exact this
+    (pushforwardCompIsoOfEq C h).inv.app F = eqToHom (pushforward_obj_of_eq_comp h.symm F) :=
+  Iso.inv_ext (f := (pushforwardCompIsoOfEq C h).app F)
+    (by rw [Iso.app_hom, pushforwardCompIsoOfEq_hom_app, eqToHom_trans, eqToHom_refl])
 
 variable {Y' : TopCat.{u}}
 
