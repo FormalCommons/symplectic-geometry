@@ -230,10 +230,26 @@ projection and on cells by the right unitors `PLCell.prodSimplexZero` of cells
 (`SymplecticGeometry.MFSet.prodPoint_hom_iso`), and its inverse by `j ↦ (j, PUnit.unit)` and by
 the inverses of the unitors of cells (`SymplecticGeometry.MFSet.prodPoint_inv_iso`).
 
-As for `SymplecticGeometry.MFSet.pointProd`, the body is exposed and `implicit_reducible`. -/
+As for `SymplecticGeometry.MFSet.pointProd`, the body is exposed and `implicit_reducible`, and
+`SymplecticGeometry.MFSet.isoOfEquiv` is given the map of indices and the equivalence written out
+(the isomorphisms of cells and the compatibilities are those of the composite), so that the
+indices of a round trip reduce when implicit arguments are unified; through `Hom.comp` they do
+not. `SymplecticGeometry.MFSet.prodPoint_eq` says that it is the composite. -/
 @[expose, implicit_reducible]
 def prodPoint : Y.prod point ≅ Y :=
-  prodComm Y point ≪≫ pointProd Y
+  isoOfEquiv
+    { map p := p.1
+      iso p := (prodComm Y point ≪≫ pointProd Y).hom.iso p
+      map_faceIdx := (prodComm Y point ≪≫ pointProd Y).hom.map_faceIdx
+      faceIso_comp_iso := (prodComm Y point ≪≫ pointProd Y).hom.faceIso_comp_iso }
+    -- `Equiv.prodPUnit`, written out, as in `MFSet.pointProd`.
+    { toFun p := p.1
+      invFun j := (j, PUnit.unit) } fun _ => rfl
+
+/-- The right unitor of MF-sets is the symmetry `MFSet.prodComm Y point` followed by the left
+unitor `MFSet.pointProd Y`. -/
+theorem prodPoint_eq : prodPoint Y = prodComm Y point ≪≫ pointProd Y :=
+  Iso.ext (rfl)
 
 /-- The right unitor of MF-sets acts on indices by the first projection. -/
 @[simp]
@@ -245,7 +261,10 @@ theorem prodPoint_hom_map (p : Y.ι × point.{u}.ι) : (prodPoint Y).hom.map p =
 @[simp]
 theorem prodPoint_hom_iso (p : Y.ι × point.{u}.ι) :
     (prodPoint Y).hom.iso p = PLCell.prodSimplexZero (Y.cell p.1) := by
-  simp only [prodPoint, Iso.trans_hom, comp_iso, prodComm_hom_iso, pointProd_hom_iso]
+  -- `change`: the isomorphisms of cells of `prodPoint` are by definition those of the composite
+  -- (`prodPoint_eq`), which `rw` and `simp` cannot substitute inside the type of `hom.iso p`.
+  change (prodComm Y point ≪≫ pointProd Y).hom.iso p = _
+  simp only [Iso.trans_hom, comp_iso, prodComm_hom_iso, pointProd_hom_iso]
   -- `erw`, and `rfl` to close: the cell of the index `((prodComm Y point).hom.map p).2` is
   -- `Y.cell p.1`, and the cell of `p.2` in `point` is `PLCell.simplex 0`, both by definition but
   -- not syntactically.
@@ -262,10 +281,36 @@ of the right unitor `PLCell.prodSimplexZero` of the cell of `j`. -/
 @[simp]
 theorem prodPoint_inv_iso (j : Y.ι) :
     (prodPoint Y).inv.iso j = inv (PLCell.prodSimplexZero (Y.cell j)) := by
-  simp only [prodPoint, Iso.trans_inv, comp_iso, pointProd_inv_iso, prodComm_inv_iso]
-  -- `erw`: the cell of the only index of `point` is `PLCell.simplex 0` by definition.
-  erw [← PLCell.prodComm_comp_prodSimplexZero, IsIso.inv_comp, Category.assoc,
-    IsIso.inv_hom_id, Category.comp_id]
+  refine (isoOfEquiv_inv_iso _ _ _ j).trans ?_
+  -- The `eqToHom` is along an equality of cells of `j` and of the image of `(j, PUnit.unit)`,
+  -- which is `j` by definition, so it is closed as an identity, as in `pointProd_inv_iso`.
+  refine (Category.id_comp _).trans ?_
+  congr 1
+  -- The morphism of cells of the composite at `(j, PUnit.unit)` is, by definition, that of
+  -- `prodPoint` there.
+  exact prodPoint_hom_iso Y (j, PUnit.unit)
+
+/-- The inverse of the right unitor of MF-sets sends the image of a point `x` of the cell of `p`
+under the unitor back to `x`. -/
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
+@[simp↓]
+theorem prodPoint_inv_iso_hom_iso_apply (p : Y.ι × point.{u}.ι) (x : (Y.prod point).cell p) :
+    (prodPoint Y).inv.iso ((prodPoint Y).hom.map p) ((prodPoint Y).hom.iso p x) = x :=
+  (iso_iso_apply_of_comp_eq_id (prodPoint Y).hom_inv_id p x).trans
+    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+
+/-- The right unitor of MF-sets sends the image of a point `x` of the cell of `j` under its
+inverse back to `x`. -/
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
+@[simp↓]
+theorem prodPoint_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
+    (prodPoint Y).hom.iso ((prodPoint Y).inv.map j) ((prodPoint Y).inv.iso j x) = x :=
+  (iso_iso_apply_of_comp_eq_id (prodPoint Y).inv_hom_id j x).trans
+    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 /-! ### Naturality and the triangle identity -/
 
@@ -488,6 +533,24 @@ theorem associator_inv_iso (W : MFSet.{u}) (q : Y.ι × (Z.ι × W.ι)) :
     (α_ Y Z W).inv.iso q = inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2)) :=
   prodAssoc_inv_iso Y Z W q
 
+/-- The inverse of the associator of MF-sets sends the image of a point `x` of the cell of `p`
+under the associator back to `x`. -/
+-- A pre-lemma, as `MFSet.prodAssoc_inv_iso_hom_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem associator_inv_iso_hom_iso_apply (W : MFSet.{u}) (p : (Y.ι × Z.ι) × W.ι)
+    (x : ((Y ⊗ Z) ⊗ W).cell p) :
+    (α_ Y Z W).inv.iso ((α_ Y Z W).hom.map p) ((α_ Y Z W).hom.iso p x) = x :=
+  prodAssoc_inv_iso_hom_iso_apply Y Z W p x
+
+/-- The associator of MF-sets sends the image of a point `x` of the cell of `q` under its inverse
+back to `x`. -/
+-- A pre-lemma, as `MFSet.prodAssoc_hom_iso_inv_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem associator_hom_iso_inv_iso_apply (W : MFSet.{u}) (q : Y.ι × (Z.ι × W.ι))
+    (x : (Y ⊗ (Z ⊗ W)).cell q) :
+    (α_ Y Z W).hom.iso ((α_ Y Z W).inv.map q) ((α_ Y Z W).inv.iso q x) = x :=
+  prodAssoc_hom_iso_inv_iso_apply Y Z W q x
+
 /-- The left unitor of MF-sets acts on indices by the second projection. -/
 @[simp]
 theorem leftUnitor_hom_map (p : (𝟙_ MFSet.{u}).ι × Y.ι) : (λ_ Y).hom.map p = p.2 :=
@@ -512,6 +575,23 @@ theorem leftUnitor_inv_iso (j : Y.ι) :
     (λ_ Y).inv.iso j = inv (PLCell.simplexZeroProd (Y.cell j)) :=
   pointProd_inv_iso Y j
 
+/-- The inverse of the left unitor of MF-sets sends the image of a point `x` of the cell of `p`
+under the unitor back to `x`. -/
+-- A pre-lemma, as `MFSet.pointProd_inv_iso_hom_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem leftUnitor_inv_iso_hom_iso_apply (p : (𝟙_ MFSet.{u}).ι × Y.ι)
+    (x : (𝟙_ MFSet.{u} ⊗ Y).cell p) :
+    (λ_ Y).inv.iso ((λ_ Y).hom.map p) ((λ_ Y).hom.iso p x) = x :=
+  pointProd_inv_iso_hom_iso_apply Y p x
+
+/-- The left unitor of MF-sets sends the image of a point `x` of the cell of `j` under its inverse
+back to `x`. -/
+-- A pre-lemma, as `MFSet.pointProd_hom_iso_inv_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem leftUnitor_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
+    (λ_ Y).hom.iso ((λ_ Y).inv.map j) ((λ_ Y).inv.iso j x) = x :=
+  pointProd_hom_iso_inv_iso_apply Y j x
+
 /-- The right unitor of MF-sets acts on indices by the first projection. -/
 @[simp]
 theorem rightUnitor_hom_map (p : Y.ι × (𝟙_ MFSet.{u}).ι) : (ρ_ Y).hom.map p = p.1 :=
@@ -535,6 +615,23 @@ of the right unitor `PLCell.prodSimplexZero` of the cell of `j`. -/
 theorem rightUnitor_inv_iso (j : Y.ι) :
     (ρ_ Y).inv.iso j = inv (PLCell.prodSimplexZero (Y.cell j)) :=
   prodPoint_inv_iso Y j
+
+/-- The inverse of the right unitor of MF-sets sends the image of a point `x` of the cell of `p`
+under the unitor back to `x`. -/
+-- A pre-lemma, as `MFSet.prodPoint_inv_iso_hom_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem rightUnitor_inv_iso_hom_iso_apply (p : Y.ι × (𝟙_ MFSet.{u}).ι)
+    (x : (Y ⊗ 𝟙_ MFSet.{u}).cell p) :
+    (ρ_ Y).inv.iso ((ρ_ Y).hom.map p) ((ρ_ Y).hom.iso p x) = x :=
+  prodPoint_inv_iso_hom_iso_apply Y p x
+
+/-- The right unitor of MF-sets sends the image of a point `x` of the cell of `j` under its
+inverse back to `x`. -/
+-- A pre-lemma, as `MFSet.prodPoint_hom_iso_inv_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem rightUnitor_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
+    (ρ_ Y).hom.iso ((ρ_ Y).inv.map j) ((ρ_ Y).inv.iso j x) = x :=
+  prodPoint_hom_iso_inv_iso_apply Y j x
 
 /-- **MF-sets form a monoidal category** under the product `MFSet.prod`, with the MF-set of the
 point as unit. -/
@@ -588,16 +685,51 @@ theorem braiding_inv_iso (q : Z.ι × Y.ι) :
     (β_ Y Z).inv.iso q = PLCell.prodComm (Z.cell q.1) (Y.cell q.2) :=
   prodComm_inv_iso Y Z q
 
+/-- The inverse of the braiding of MF-sets sends the image of a point `x` of the cell of `p` under
+the braiding back to `x`. -/
+-- A pre-lemma, as `MFSet.prodComm_inv_iso_hom_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem braiding_inv_iso_hom_iso_apply (p : Y.ι × Z.ι) (x : (Y ⊗ Z).cell p) :
+    (β_ Y Z).inv.iso ((β_ Y Z).hom.map p) ((β_ Y Z).hom.iso p x) = x :=
+  prodComm_inv_iso_hom_iso_apply Y Z p x
+
+/-- The braiding of MF-sets sends the image of a point `x` of the cell of `q` under its inverse
+back to `x`. -/
+-- A pre-lemma, as `MFSet.prodComm_hom_iso_inv_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem braiding_hom_iso_inv_iso_apply (q : Z.ι × Y.ι) (x : (Z ⊗ Y).cell q) :
+    (β_ Y Z).hom.iso ((β_ Y Z).inv.map q) ((β_ Y Z).inv.iso q x) = x :=
+  prodComm_hom_iso_inv_iso_apply Y Z q x
+
+/-- The braiding of MF-sets in the other order sends the image of a point `x` of the cell of `p`
+under the braiding back to `x`. -/
+-- A pre-lemma, as `MFSet.prodComm_hom_iso_prodComm_hom_iso_apply`, which it is in the notation.
+@[simp↓]
+theorem braiding_hom_iso_braiding_hom_iso_apply (p : Y.ι × Z.ι) (x : (Y ⊗ Z).cell p) :
+    (β_ Z Y).hom.iso ((β_ Y Z).hom.map p) ((β_ Y Z).hom.iso p x) = x :=
+  prodComm_hom_iso_prodComm_hom_iso_apply Y Z p x
+
 /-! ### Coherence by `simp`
 
 Mathlib's notation is the simp normal form for MF-sets, so Mathlib's simp lemmas for monoidal
-categories prove the coherence laws without unfolding to `MFSet.prod` and `MFSet.point`. -/
+categories prove the coherence laws without unfolding to `MFSet.prod` and `MFSet.point`. With the
+pre-lemmas such as `braiding_hom_iso_braiding_hom_iso_apply`, `simp` also closes the round trips of
+points of cells through the structure isomorphisms. -/
 
 example : Y ◁ (ρ_ Z).hom = (α_ Y Z (𝟙_ MFSet)).inv ≫ (ρ_ (Y ⊗ Z)).hom := by simp
 
 example : Y ◁ (λ_ Z).hom = (α_ Y (𝟙_ MFSet) Z).inv ≫ (ρ_ Y).hom ▷ Z := by simp
 
 example : (β_ Y Z).hom ≫ (β_ Z Y).hom = 𝟙 (Y ⊗ Z) := by simp
+
+example (p : Y.ι × Z.ι) (x : (Y ⊗ Z).cell p) :
+    (β_ Z Y).hom.iso _ ((β_ Y Z).hom.iso p x) = x := by simp
+
+example (p : Y.ι × (𝟙_ MFSet.{u}).ι) (x : (Y ⊗ 𝟙_ MFSet.{u}).cell p) :
+    (ρ_ Y).inv.iso _ ((ρ_ Y).hom.iso p x) = x := by simp
+
+example (j : Y.ι) (x : Y.cell j) : (prodPoint Y).hom.iso _ ((prodPoint Y).inv.iso j x) = x := by
+  simp
 
 end MFSet
 

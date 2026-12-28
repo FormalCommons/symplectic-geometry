@@ -24,7 +24,8 @@ trivial circle bundles*).
 
 A **morphism** `X ⟶ X'` of circle cells (`SymplecticGeometry.CircleCell.Hom`) is an isomorphism
 `φ` of the bases together with a piecewise-linear map `h : N → S¹`, the shift, such that
-`toCircle (h n) • g' (φ n) = g n`. It induces the isomorphism of total cells
+`toCircle (h n) • g' (φ n) = g n`; when `h` is `0`, this asks only that `φ` commute with the maps
+to `Y` (`SymplecticGeometry.CircleCell.Hom.ofBaseIso`). It induces the isomorphism of total cells
 `(n, u) ↦ (φ n, h n + u)` (`SymplecticGeometry.CircleCell.Hom.totalIso`), which commutes with the
 equivariant maps (`SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`). Circle cells and
 their morphisms form a groupoid, and taking total cells is a functor to the groupoid of cells
@@ -347,16 +348,32 @@ structure Hom (X X' : CircleCell Y) where
   /-- The isomorphism commutes with the maps to `Y`. -/
   smul_map_baseIso (n : X.base) : (shift n).toCircle • X'.map (baseIso n) = X.map n
 
+/-- The morphism of circle cells with isomorphism of bases `φ` and shift `0`, for an isomorphism
+`φ` of the bases that commutes with the maps to `Y`. -/
+@[expose]
+def Hom.ofBaseIso {X X' : CircleCell Y} (φ : X.base ⟶ X'.base)
+    (h : ∀ n, X'.map (φ n) = X.map n) : Hom X X' where
+  baseIso := φ
+  shift _ := 0
+  isPLMap_shift := isPLMap_const _ _ 0
+  smul_map_baseIso n := by rw [AddCircle.toCircle_zero, one_smul, h]
+
+@[simp]
+theorem Hom.ofBaseIso_baseIso {X X' : CircleCell Y} (φ : X.base ⟶ X'.base)
+    (h : ∀ n, X'.map (φ n) = X.map n) : (Hom.ofBaseIso φ h).baseIso = φ :=
+  (rfl)
+
+@[simp]
+theorem Hom.ofBaseIso_shift_apply {X X' : CircleCell Y} (φ : X.base ⟶ X'.base)
+    (h : ∀ n, X'.map (φ n) = X.map n) (n : X.base) : (Hom.ofBaseIso φ h).shift n = 0 :=
+  (rfl)
+
 /-- Circle cells form a groupoid. The identity is the identity of the base with shift `0`; the
 composite of `(φ, h)` and `(φ', h')` is `(φ ≫ φ', n ↦ h n + h' (φ n))`, and the inverse of
 `(φ, h)` is `(φ⁻¹, m ↦ -h (φ⁻¹ m))`. -/
 instance instGroupoid : Groupoid (CircleCell Y) where
   Hom := Hom
-  id X :=
-    { baseIso := 𝟙 X.base
-      shift := fun _ => 0
-      isPLMap_shift := isPLMap_const _ _ 0
-      smul_map_baseIso n := by rw [AddCircle.toCircle_zero, one_smul, CategoryTheory.id_apply] }
+  id X := Hom.ofBaseIso (𝟙 X.base) fun n => by rw [CategoryTheory.id_apply]
   comp f g :=
     { baseIso := f.baseIso ≫ g.baseIso
       shift := fun n => f.shift n + g.shift (f.baseIso n)
@@ -435,12 +452,8 @@ theorem exists_nonempty_iso_representative (X : CircleCell Y) :
       Nonempty (X ≅ ⟨PLCell.representative s, m⟩) := by
   obtain ⟨s, ⟨e⟩⟩ := PLCell.exists_nonempty_iso_representative X.base
   refine ⟨s, X.map.comp ⟨inv e.hom, map_continuous (ConcreteCategory.hom (inv e.hom))⟩,
-    ⟨(Groupoid.isoEquivHom _ _).symm
-      { baseIso := e.hom
-        shift := fun _ => 0
-        isPLMap_shift := isPLMap_const _ _ 0
-        smul_map_baseIso := fun n => ?_ }⟩⟩
-  rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+    ⟨(Groupoid.isoEquivHom _ _).symm (Hom.ofBaseIso e.hom fun n => ?_)⟩⟩
+  rw [ContinuousMap.comp_apply, ContinuousMap.coe_mk]
   exact congrArg X.map (IsIso.hom_inv_id_apply e.hom n)
 
 end Hom
