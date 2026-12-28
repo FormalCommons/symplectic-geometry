@@ -3921,9 +3921,9 @@ Palais1960.
 - **Kind:** `difference`.
 - **Where:** `9AS9E` *Circle actions and homology groups — sources and
   correspondence*, on the models of equivariant chains; [Pardon2016], §8.7.
-- **Difference:** the plan asks for a strictly associative product of two
-  equivariant chains with values in equivariant chains of one degree
-  higher, and names no sign. The library's product
+- **Difference:** the plan requires that multiplying two equivariant
+  chains, which raises the degree by one, be strictly associative, and
+  it names no sign. The library's product
   `SymplecticGeometry.CircleMFSet.intChainsCross` puts the new circle
   coordinate after the two bases. With that convention, the theorems
   `SymplecticGeometry.CircleMFSet.intChainsCross_assoc` and
