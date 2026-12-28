@@ -89,6 +89,9 @@ products with it are defined.
   `SymplecticGeometry.PLCell.circleShear_comp_prodRightComm`: shears are natural in their base,
   and the interchange `PLCell.prodRightComm` carries a shear by a map of one factor of the base to
   that factor.
+* `SymplecticGeometry.PLCell.circleShear_face_comp_faceProdCircleIso`: the face of a shear at
+  `(s, ⊤)`, read through `PLCell.faceProdCircleIso`, is the shear of the face by the restriction
+  of the map.
 
 ## References
 
@@ -251,6 +254,27 @@ theorem faceProdCircleIso_idxIso_apply_fst_coe {s : N.Idx}
     ((faceProdCircleIso N s).idxIso t).1.val = (t.val : N.Idx × circle.Idx).1 := by
   rw [faceProdCircleIso_def, comp_idxIso, OrderIso.trans_apply, Iso.fst_prod_idxIso_apply,
     id_idxIso, OrderIso.refl_apply, faceProdIso_idxIso_apply_fst_coe]
+
+/-- The face of the shear `PLCell.circleShear N hh` at `(s, ⊤)`, read through
+`PLCell.faceProdCircleIso` on both sides (and the isomorphism `eqToHom` between the faces of
+`N × S¹` at `(circleShear N hh).idxIso (s, ⊤)` and at `(s, ⊤)`), is the shear of
+`N.face s × S¹` by the restriction of `h` to the face. -/
+@[reassoc]
+theorem circleShear_face_comp_faceProdCircleIso (s : N.Idx) :
+    (circleShear N hh).face ((s, ⊤) : N.Idx × circle.Idx) ≫
+        eqToHom (congrArg (N.prod circle).face
+          (by rw [circleShear_idxIso, OrderIso.refl_apply])) ≫
+        faceProdCircleIso N s =
+      faceProdCircleIso N s ≫ circleShear (N.face s) (hh.comp isPLMap_face_val) := by
+  have e : (circleShear N hh).idxIso ((s, ⊤) : N.Idx × circle.Idx) =
+      ((s, ⊤) : N.Idx × circle.Idx) := by
+    rw [circleShear_idxIso, OrderIso.refl_apply]
+  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext (Subtype.ext ?_) ?_
+  · simp [eqToHom_face_apply_coe e]
+  · simp only [CategoryTheory.comp_apply, faceProdCircleIso_apply_snd, circleShear_apply,
+      eqToHom_face_apply_coe e, Iso.face_apply_coe]
+    -- The shear of the face is by `h ∘ Subtype.val`, which `simp` does not apply to the point.
+    exact congrArg (fun x => h x + _) (faceProdCircleIso_apply_fst_coe p).symm
 
 end PLCell
 
