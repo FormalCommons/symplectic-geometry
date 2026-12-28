@@ -99,15 +99,13 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
     (h.pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfHomeomorph
       k (ρ g) (hC' g) (τ.toContinuousLinearEquiv g)
       fun y ↦ (hν g y).trans (τ.toContinuousLinearEquiv_apply g _).symm)
-  rw [EquivariantStructure.twist_iso,
-    orientationSheafEquivariantStructure_iso_eq_orientationSheafPushforwardIsoOfHomeomorph]
+  rw [EquivariantStructure.twist_iso, orientationSheafEquivariantStructure_iso]
   have hf := TopCat.ofHom_subtypeVal_restrictAction (Y := TopCat.of T) ρ C hC
   have sq := (TopCat.actionHom_comp_eq_comp_actionHom _ hf g).symm
   -- the action of `g` on the restriction, through the base change isomorphism, with the
   -- isomorphism of `g` of the orientation sheaf the transport along `ρ g`
   have hR := (orientationSheafEquivariantStructure k I ρ).restrict_iso_hom C hC g sq
-  rw [orientationSheafEquivariantStructure_iso_eq_orientationSheafPushforwardIsoOfHomeomorph,
-    Functor.mapIso_hom] at hR
+  rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom] at hR
   -- the isomorphism of `g` of the twisted structure, in the form of the transport lemma
   have hA : (((orientationSheafEquivariantStructure k I ρ).restrict C hC).twistIso
         ((Representation.orientation τ).baseChange k) g).hom =
