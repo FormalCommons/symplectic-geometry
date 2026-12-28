@@ -13,6 +13,7 @@ import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Geometry.Manifold.TangentCone.LocalHomeomorph
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.LinearSlice
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
@@ -59,6 +60,10 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 * `exists_isSliceChart_unstableSet_inter_stableSet_level` and
   `finrank_inf_ker_add_manifoldMorseIndex_add_one`: the slice chart of a level slice, and the
   dimension of its slice;
+* `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`: the
+  tangent space of the level slice at `z` has dimension `ind a - ind b - 1`;
+* `exists_continuousLinearMap_ker_inf_span_mtangentConeAt_level_eq_bot`: a continuous linear map
+  `E → ℝ^d`, `d = ind a - ind b - 1`, injective on that tangent space;
 * `exists_openPartialHomeomorph_comp_extChartAt_level`: a map to `ℝ^d`, read in the extended
   chart at `z`, whose derivative is injective on the tangent space of the level slice, of
   dimension `d`, is a local homeomorphism of the level slice near `z`;
@@ -402,6 +407,53 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   omega
 
+/-- **The tangent space of a level slice has dimension the index difference minus one.** Let the
+negative gradient of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of
+`f`. At a point `z` of the level slice `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`, the span of its tangent cone
+has dimension `ind a - ind b - 1`. -/
+theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : ℝ}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      f ⁻¹' {c}) :
+    finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+          f ⁻¹' {c}) z)) + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 =
+      manifoldMorseIndex 𝓘(ℝ, E) f a := by
+  obtain ⟨q, hzq, hq, hsl⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet_level hf ha hb
+    hab hz.1 hz.2
+  have hlevel : {w | f w = c} = f ⁻¹' {c} := by
+    ext
+    simp
+  rw [hlevel] at hsl
+  rw [hsl.finrank_span_mtangentConeAt (by simp) hq (Submodule.isClosed_of_finiteDimensional _) hzq
+    hz]
+  exact h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
+
+/-- **Linear coordinates on a level slice.** Let the negative gradient of `f` for `g` be
+Morse–Smale, let `a ≠ b` be nondegenerate critical points of `f`, let `z` lie in the level
+slice `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`, and let `d + ind b + 1 = ind a`. Then some continuous linear
+map `φ : E →L[ℝ] ℝ^d` has kernel meeting the tangent space of the level slice at `z` (the span of
+`TauCeti.mtangentConeAt`) only in `0`. As `φ` is its own derivative at every point, it is a
+map to which `exists_openPartialHomeomorph_comp_extChartAt_level` applies. -/
+theorem exists_continuousLinearMap_ker_inf_span_mtangentConeAt_level_eq_bot
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : ℝ}
+    (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a)
+    (hb : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f b) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+      f ⁻¹' {c})
+    {d : ℕ} (hd : d + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 = manifoldMorseIndex 𝓘(ℝ, E) f a) :
+    ∃ φ : E →L[ℝ] EuclideanSpace ℝ (Fin d), φ.ker ⊓
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
+          f ⁻¹' {c}) z) = ⊥ := by
+  have hdim :=
+    h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex hf ha hb
+      hab hz
+  exact Submodule.exists_continuousLinearMap_ker_inf_eq_bot (E := E) _
+    (by rw [finrank_euclideanSpace_fin]; omega)
+
 /-- **A coordinate map on a stratum of a level is a local homeomorphism of it.** Let the negative
 gradient of `f` for `g` be Morse–Smale, let `a ≠ b` be nondegenerate critical points and let `z`
 lie in the stratum `Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c}`. Let `φ : E → ℝ^d` be `C¹` at the point
@@ -432,13 +484,13 @@ theorem exists_openPartialHomeomorph_comp_extChartAt_level
     ext
     simp
   rw [hlevel] at hsl
-  have hdim := h.finrank_inf_ker_add_manifoldMorseIndex_add_one hf ha hb hab hz.1
-  have hfin := hsl.finrank_span_mtangentConeAt (by simp) hq
-    (Submodule.isClosed_of_finiteDimensional _) hzq hz
+  have hdim :=
+    h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex hf ha hb
+      hab hz
   exact hsl.exists_openPartialHomeomorph_comp_extChartAt (by simp) hq hzq hz
     (hφ.hasStrictFDerivAt_fderiv one_ne_zero)
     (LinearMap.injOn_of_disjoint_ker subset_rfl (disjoint_iff.2 (by rw [inf_comm]; exact hker)))
-    (by rw [hfin, finrank_euclideanSpace_fin]; omega)
+    (by rw [finrank_euclideanSpace_fin]; omega)
 
 /-- **The level slice of a transverse intersection is a smooth submanifold.** Let the negative
 gradient of `f` for `g` be Morse–Smale, and `a ≠ b` nondegenerate critical points of `f`. If the
