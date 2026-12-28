@@ -266,16 +266,22 @@ theorem glueComponentEquiv_symm_snd (f : (D.glue a t h ha).Flag) :
 /-- The special point of `D` that a branch or a label of the glued domain names: the same branch
 of the node of `D` that its node names (`TrajectoryDomain.glueNodeEquiv`), or the same label. -/
 def glueSpecialPointIndex : (D.glue a t h ha).Flag × Bool ⊕ Fin 2 → D.Flag × Bool ⊕ Fin 2 :=
-  Sum.map (fun e ↦ ((glueNodeEquiv h ha e.1 : D.Flag), e.2)) id
+  D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero
+
+theorem glueSpecialPointIndex_def (p : (D.glue a t h ha).Flag × Bool ⊕ Fin 2) :
+    glueSpecialPointIndex h ha p =
+      D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero p :=
+  (rfl)
 
 @[simp]
 theorem glueSpecialPointIndex_inl (e : (D.glue a t h ha).Flag × Bool) :
     glueSpecialPointIndex h ha (.inl e) = .inl ((glueNodeEquiv h ha e.1 : D.Flag), e.2) :=
-  (rfl)
+  D.toTreeCurve.smoothingSpecialPointIndex_inl _ h _ e
 
 @[simp]
 theorem glueSpecialPointIndex_inr (l : Fin 2) : glueSpecialPointIndex h ha (.inr l) = .inr l :=
-  (rfl)
+  D.toTreeCurve.smoothingSpecialPointIndex_inr _ h _ l
 
 /-- The source of a branch of the glued domain is the class of the source of the same branch of
 the node of `D` that it names. -/
@@ -300,21 +306,12 @@ theorem specialPoint_glue (p : (D.glue a t h ha).Flag × Bool ⊕ Fin 2) :
             (D.marking.specialPoint (glueSpecialPointIndex h ha p)).1) •
           D.smoothingPoint D.centeredCoord D.specialVector (D.glueParam a t)
             (glueSpecialPointIndex h ha p)⟩ := by
+  rw [glueSpecialPointIndex_def]
   -- `p` is a branch or a label of the smoothed tree only through the exposed body of
-  -- `TrajectoryDomain.glue`, so `rw` cannot rewrite at the terms of the smoothed tree that take
-  -- it; the proof transports along `hq` by `congrArg` instead.
-  have hq : D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
-      D.eq_of_det_specialVector_eq_zero p = glueSpecialPointIndex h ha p := by
-    obtain e | l := p
-    · exact D.toTreeCurve.smoothingSpecialPointIndex_inl _ h _ e
-    · exact D.toTreeCurve.smoothingSpecialPointIndex_inr _ h _ l
-  refine (TreeCurve.specialPoint_moveSpecialPoints (eq_of_gluePoint_eq h) p).trans
-    (Sigma.ext ?_ (heq_of_eq ((gluePoint_def h p).trans (congrArg (fun q ↦ D.glueCoord a t
-      (D.data.contractClass _ (D.marking.specialPoint q).1) •
-        D.smoothingPoint D.centeredCoord D.specialVector (D.glueParam a t) q) hq))))
-  exact (congrArg Sigma.fst (D.toTreeCurve.specialPoint_smoothing _ h _ p)).trans
-    ((glueComponentEquiv_def h ha _).symm.trans (congrArg (fun q ↦ glueComponentEquiv h ha
-      (D.data.contractClass _ (D.marking.specialPoint q).1)) hq))
+  -- `TrajectoryDomain.glue`, which the `trans` steps below see through.
+  exact (TreeCurve.specialPoint_moveSpecialPoints (eq_of_gluePoint_eq h) p).trans
+    (Sigma.ext ((congrArg Sigma.fst (D.toTreeCurve.specialPoint_smoothing _ h _ p)).trans
+      (glueComponentEquiv_def h ha _).symm) (heq_of_eq (gluePoint_def h p)))
 
 /-- The component of a mark of the glued domain is the class of the component of the mark
 in `D`. -/
