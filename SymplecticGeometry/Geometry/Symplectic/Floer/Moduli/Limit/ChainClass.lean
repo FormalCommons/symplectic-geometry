@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelClass
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
 
 /-!
 # The class of cylinders over a chain of levels of a limit of Floer trajectories
@@ -15,9 +15,8 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
 Let `x_k` be a sequence of Floer trajectories, and fix a cylinder `i_k` of each. Suppose that it
 has a chain of `K + 1` levels: shifts `c_j k`, for `j = 0, …, K`, such that the shifted cylinders
 `u_{j,k} (s, t) = x_k.cylinderMap i_k (c_j k + s, t)` converge, locally uniformly through `e`, to
-continuous limit cylinders `v j` off the translates of their bubbling points `Z j`, the limit
-`v j` running from the loop `γ j` to the loop `γ (j + 1)`. The hypotheses on the chain are those
-that a breaking analysis gives:
+continuous limit cylinders `v j` off the translates of their bubbling points `Z j`. The hypotheses
+on the chain are those that a breaking analysis gives:
 
 * consecutive shifts drift apart: `c_{j+1} k - c_j k → +∞`;
 * over the neck between the levels `j` and `j + 1`, the loops of `x_k` converge to `γ (j + 1)`
@@ -25,6 +24,9 @@ that a breaking analysis gives:
   at a height in `[c_j k + R, c_{j+1} k - R]` is `ε`-close to `γ (j + 1)`;
 * over the two ends, the loops of `x_k` converge in the same way to `γ 0` below `c_0 k - R` and to
   `γ (K + 1)` above `c_K k + R`.
+
+They imply that the limit `v j` runs from the loop `γ j` to the loop `γ (j + 1)`
+(`Limit/LevelEnds.lean`), which defines its class.
 
 With trees of spheres `T j z` at the bubbling points, as for one level, this file shows that for
 all large `k` the class of cylinders of the cylinder `i_{χ k}` of `x_{χ k}`, minus the
@@ -88,9 +90,9 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 cylinder of each, and `c j k`, for `j = 0, …, K`, the shifts of a chain of `K + 1` levels on it.
 For each level `j`, suppose the hypotheses of
 `exists_pos_forall_eventually_coe_cylinderClass_vsub_eq_neg_sum_sphericalClass` other than those
-on the ends, for the shifts `c j`, a limit `v j` along the flow line `ℓ j` with bubbling points
-`Z j` and energies `m j`, running from the loop `γ j.castSucc` to the loop `γ j.succ`. The
-hypotheses on the chain are these, which a breaking analysis gives:
+on the ends of the pieces and of the limit, for the shifts `c j` and a limit `v j` along the flow
+line `ℓ j` with bubbling points `Z j` and energies `m j`. The hypotheses on the chain are these,
+which a breaking analysis gives:
 
 * `hc`: consecutive shifts drift apart, `c (j + 1) k - c j k → +∞`;
 * `hneck`: over the neck between the levels `j` and `j + 1`, the loops of `x_k` converge to the
@@ -99,6 +101,10 @@ hypotheses on the chain are these, which a breaking analysis gives:
   measured through `e`;
 * `hend₀` and `hend₁`: over the two ends the loops of `x_k` converge in the same way to `γ 0`, for
   `s ≤ c 0 k - R`, and to `γ (K + 1)`, for `s ≥ c K k + R`.
+
+By `tendsto_atBot_prod_nhds_toLoop_of_chain` and `tendsto_atTop_prod_nhds_toLoop_of_chain`, these
+imply that `v j` tends to `γ j.castSucc` at `-∞` and to `γ j.succ` at `+∞`, so that it has a class
+`CylinderClass.ofAsymptotic` between these two loops.
 
 Let `l` be an equiconnecting map of `M` on `W`. There is `η₁ > 0` with the following property. Let
 `η j < η₁` be a gap for each level `j`, `χ` a subsequence, and for each level `j` and each
@@ -132,9 +138,6 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
       (𝓝 (m j z + ∫ y in ball z ε \ {z},
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j) y)))
     {γ : Fin (K + 2) → C(AddCircle (1 : ℝ), M)} (hv : ∀ j, Continuous (v j))
-    (hv₀ : ∀ j, ∀ t : unitInterval,
-      Tendsto (v j) (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 ((γ j.castSucc).toLoop t)))
-    (hv₁ : ∀ j, ∀ t : unitInterval, Tendsto (v j) (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 ((γ j.succ).toLoop t)))
     (hconv : ∀ j, TendstoLocallyUniformlyOn
       (fun k y ↦ e ((x k).cylinderMap (i k) (c j k + y.1, y.2))) (fun y ↦ e (v j y)) atTop
       {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j})
@@ -162,7 +165,11 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
           ↑((x (χ k)).cylinderClass (i (χ k)) -ᵥ
               (CylinderClass.ofEquiconnecting h _ _ h₀).trans
                 ((CylinderClass.chain γ fun j ↦ CylinderClass.ofAsymptotic (hv j)
-                    (fun s ↦ by simpa using (hvper j s 0).symm) (hv₀ j) (hv₁ j)).trans
+                    (fun s ↦ by simpa using (hvper j s 0).symm)
+                    (tendsto_atBot_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck
+                      hend₀ j)
+                    (tendsto_atTop_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck
+                      hend₁ j)).trans
                   (CylinderClass.ofEquiconnecting h _ _ h₁).symm) :
               torusClasses
                 (ZerothHomotopy.mk ((x (χ k)).loop (i (χ k)).castSucc))) =
@@ -172,6 +179,9 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
               ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
                 (ModuleCat.of ℤ ℤ)).obj (TopCat.of M)) := by
   classical
+  -- Each limit runs from the loop below its level to the loop above it.
+  have hv₀ := tendsto_atBot_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck hend₀
+  have hv₁ := tendsto_atTop_prod_nhds_toLoop_of_chain he.continuous he_inj hconv hc hneck hend₁
   -- Cut heights in the middle of the necks, increasing for every `k`, and far from the levels
   -- next to them for large `k`.
   obtain ⟨b, hbmono, hfar⟩ := exists_monotone_forall_eventually_mem_Icc_of_tendsto_sub hc
