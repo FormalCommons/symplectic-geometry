@@ -246,6 +246,21 @@ theorem mk_marking_point_moveMarks_inr (j : M) :
     Quotient.mk _ ((C.moveMarks x hx hn hm).marking.point (.inr j)) = x j := by
   rw [marking_point_moveMarks_inr, Quotient.out_eq]
 
+variable {C x} in
+/-- **The marks of the tree with moved marks, by their positions.** If `y` gives the marks `inl k`
+their positions in `C`, and each point `x j` is the point `y (inr j)` of the component of the mark
+`inr j` of `C`, then the mark `l` of the tree with moved marks lies on the component of the mark
+`l` of `C`, at the position `y l`. -/
+theorem marking_point_moveMarks_eq {y : K ⊕ M → OnePoint ℂ}
+    (hy : ∀ k, y (.inl k) = (C.marking.point (.inl k)).2)
+    (hxy : ∀ j, x j = Quotient.mk _ ⟨(C.marking.point (.inr j)).1, y (.inr j)⟩) (l : K ⊕ M) :
+    (C.moveMarks x hx hn hm).marking.point l = ⟨(C.marking.point l).1, y l⟩ := by
+  rcases l with k | j
+  · rw [marking_point_moveMarks_inl, hy]
+  · have hj := hn j
+    rw [hxy, mk_mem_nodeSet_iff] at hj
+    rw [marking_point_moveMarks_inr, hxy, out_mk_of_notMem_flagPointSet hj]
+
 /-- **The special points of the tree with moved marks.** A point `z` of the component `v` is
 special in the tree with moved marks exactly when it is a flag point of `C`, or the mark `inl k`
 of `C` for some `k`, or the lift of some point `x j` to the normalization. -/
