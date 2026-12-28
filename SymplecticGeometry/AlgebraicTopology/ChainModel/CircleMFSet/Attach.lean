@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Attach
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 
 /-!
-# Faces and boundaries of circle cells
+# Faces and boundaries of circle cells, and attaching circle cells
 
 Let `E` be a space with a jointly continuous action of `Circle` whose orbit projection is a
 principal `Circle`-bundle, given by a proof `hE` of the field
@@ -50,6 +50,23 @@ to the circle cell of the index (`SymplecticGeometry.CircleMFSet.Hom.cellHom`). 
 objects in which the saturation of circle MF-sets in Pardon's construction is stated
 [Pardon2016, §8.7], as `SymplecticGeometry.MFSet.boundary` is for MF-sets.
 
+Given circle cells `X a : CircleCell Y.space` and morphisms `b a : boundary _ (X a) ⟶ Y` whose maps
+of spaces are the identity, `SymplecticGeometry.CircleMFSet.attachCells b hb` attaches the `X a` to
+`Y`. Its bases, cells and face identifications are those of the attachment
+`SymplecticGeometry.MFSet.attachCells` of the bases along the morphisms of bases of the `b a`, and
+its space is that of `Y`. Only the maps to the space and the face shifts are new: an index of `Y`
+keeps its map, and the attached index of `X a` gets the map of `X a`. At each face, the face
+identification moves these maps by a piecewise-linear shift of the circle coordinate, the face
+shift of `Y`, `0`, or a shift of `b a`
+(`SymplecticGeometry.CircleMFSet.exists_attachCells_faceShift`), and since the action on the
+space is free, that shift is the face shift. The morphisms
+`SymplecticGeometry.CircleMFSet.toAttachCells` from `Y` and
+`SymplecticGeometry.CircleMFSet.facesToAttachCells` from the faces of each `X a` lie over
+`SymplecticGeometry.MFSet.toAttachCells` and `SymplecticGeometry.MFSet.facesToAttachCells`, and
+the second extends `b a` followed by the first. This is the step of the construction of saturated
+circle MF-sets that adds missing circle cells [Pardon2016, §8.7], as `MFSet.attachCells` is for
+MF-sets.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.faces`, `SymplecticGeometry.CircleMFSet.boundary`,
@@ -61,6 +78,10 @@ objects in which the saturation of circle MF-sets in Pardon's construction is st
   cells.
 * `SymplecticGeometry.CircleMFSet.facesHom`: the morphism to a circle MF-set from the faces of the
   circle cell of one of its indices.
+* `SymplecticGeometry.CircleMFSet.attachCells`, `SymplecticGeometry.CircleMFSet.toAttachCells`,
+  `SymplecticGeometry.CircleMFSet.facesToAttachCells`: the attachment of circle cells along
+  morphisms from their boundaries, and the morphisms to it from the circle MF-set they are attached
+  to and from the faces of each attached circle cell.
 
 ## Main results
 
@@ -71,6 +92,12 @@ objects in which the saturation of circle MF-sets in Pardon's construction is st
   `SymplecticGeometry.CircleMFSet.boundaryMap_comp`,
   `SymplecticGeometry.CircleMFSet.boundaryMap_comp_boundaryι`: faces and boundaries are functorial
   in morphisms of circle cells, compatibly with the inclusions of the boundaries.
+* `SymplecticGeometry.CircleMFSet.toAttachCells_injective`: the morphism to the attachment is
+  injective on indices.
+* `SymplecticGeometry.CircleMFSet.boundaryι_facesToAttachCells`: in the attachment, each `b a`
+  extends over the faces of `X a`.
+* `SymplecticGeometry.CircleMFSet.hasCollaredCells_attachCells`: attaching circle cells over
+  collared bases keeps the bases collared.
 
 ## References
 
@@ -551,9 +578,10 @@ theorem exists_attachCells_faceShift (p : (MFSet.attachCells fun a => Hom.base (
 along morphisms `b a` from their boundaries whose maps of spaces are the identity: its MF-set of
 bases is `MFSet.attachCells` of the bases along the morphisms of bases of the `b a`, its space is
 that of `Y`, an index of `Y` keeps its map, and the attached index of `X a` has the map of
-`X a`. Its face shifts are those of `Y` at the indices of `Y`; at the attached index of `X a`
-they are `0` at the greatest stratum and the shift of `b a` at the other strata
-(`SymplecticGeometry.CircleMFSet.exists_attachCells_faceShift`). -/
+`X a`. Its face shifts, which the maps determine since the action is free, are those of `Y` at
+the indices of `Y`; at the attached index of `X a` they are `0` at the greatest stratum and the
+shift of `b a` at the other strata (`SymplecticGeometry.CircleMFSet.exists_attachCells_faceShift`).
+-/
 @[expose, implicit_reducible]
 def attachCells : CircleMFSet.{v} where
   base := MFSet.attachCells fun a => Hom.base (b a)
