@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Attach
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 
 /-!
 # Faces and boundaries of circle cells
@@ -440,6 +441,266 @@ theorem cellHom_facesHom (i : Y.base.ι)
     ((Hom.cellHom_shift _ s).trans (faceHom_shift Y i s).symm)
 
 end FacesHom
+
+/-! ### Attaching circle cells along their boundaries -/
+
+section Attach
+
+variable {Y : CircleMFSet.{v}} {α : Type} {X : α → CircleCell Y.space}
+  (b : ∀ a, boundary Y.exists_principalBundle (X a) ⟶ Y)
+
+/-- The maps to the space of `Y` of the indices of the MF-set `MFSet.attachCells` of the bases:
+an index of `Y` has its map in `Y`, and an index that comes from a stratum `s` of the base of
+`X a` has the map of the face `(X a).face s`. -/
+def attachCellsMap : (p : (MFSet.attachCells fun a => Hom.base (b a)).ι) →
+    C((MFSet.attachCells fun a => Hom.base (b a)).cell p, Y.space)
+  | .inl j => ((X j.val.1).face j.val.2).map
+  | .inr i => Y.map i
+
+theorem attachCellsMap_toAttachCells_map (i : Y.base.ι) :
+    attachCellsMap b ((MFSet.toAttachCells fun a => Hom.base (b a)).map i) = Y.map i :=
+  (rfl)
+
+theorem attachCellsMap_attachCellsIdx (a : α) :
+    attachCellsMap b (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a) = ((X a).face ⊤).map :=
+  (rfl)
+
+/-- The maps `SymplecticGeometry.CircleMFSet.attachCellsMap`, read through the cast along an
+equality of indices `p' = p`. -/
+theorem attachCellsMap_eqToHom_apply {p p' : (MFSet.attachCells fun a => Hom.base (b a)).ι}
+    (h : p' = p) (x : (MFSet.attachCells fun a => Hom.base (b a)).cell p') :
+    attachCellsMap b p (eqToHom (congrArg (MFSet.attachCells fun a => Hom.base (b a)).cell h) x) =
+      attachCellsMap b p' x := by
+  subst h
+  rw [eqToHom_refl, CategoryTheory.id_apply]
+
+/-- The map `SymplecticGeometry.CircleMFSet.attachCellsMap` at an index `p` equal to the image of
+an index `j` of `Y`, read through a cast from the cell of `j`, is the map of `j` in `Y`. -/
+theorem attachCellsMap_eqToHom_apply_of_eq {j : Y.base.ι}
+    {p : (MFSet.attachCells fun a => Hom.base (b a)).ι}
+    (h : (MFSet.toAttachCells fun a => Hom.base (b a)).map j = p)
+    (e : Y.base.cell j = (MFSet.attachCells fun a => Hom.base (b a)).cell p) (x : Y.base.cell j) :
+    attachCellsMap b p (eqToHom e x) = Y.map j x := by
+  subst h
+  -- The cell of the image of `j` is the cell of `j` by definition, so the cast is the identity.
+  have h1 : eqToHom e = 𝟙 (Y.base.cell j) := eqToHom_refl _ _
+  rw [h1]
+  exact congrArg (Y.map j) (CategoryTheory.id_apply x)
+
+/-- The map `SymplecticGeometry.CircleMFSet.attachCellsMap` at an index `p` equal to the image of
+an index `j` of `Y`, on the image of a point under `ψ` followed by a cast, is the map of `j` in
+`Y` on the image of the point under `ψ`. -/
+theorem attachCellsMap_comp_eqToHom_apply {B : PLCell.{0}} {j : Y.base.ι}
+    {p : (MFSet.attachCells fun a => Hom.base (b a)).ι}
+    (h : (MFSet.toAttachCells fun a => Hom.base (b a)).map j = p) (ψ : B ⟶ Y.base.cell j)
+    (e : Y.base.cell j = (MFSet.attachCells fun a => Hom.base (b a)).cell p) (x : B) :
+    attachCellsMap b p ((ψ ≫ eqToHom e) x) = Y.map j (ψ x) := by
+  rw [CategoryTheory.comp_apply, attachCellsMap_eqToHom_apply_of_eq b h]
+
+/-- The map `SymplecticGeometry.CircleMFSet.attachCellsMap` at an index `p` equal to the image of
+an index `j` of `Y`, on the image of a point under `φ ≫ ψ` followed by a cast, is the map of `j`
+in `Y` on the image of the point under `φ ≫ ψ`. -/
+theorem attachCellsMap_comp_comp_eqToHom_apply {A B : PLCell.{0}} {j : Y.base.ι}
+    {p : (MFSet.attachCells fun a => Hom.base (b a)).ι}
+    (h : (MFSet.toAttachCells fun a => Hom.base (b a)).map j = p) (φ : A ⟶ B)
+    (ψ : B ⟶ Y.base.cell j)
+    (e : Y.base.cell j = (MFSet.attachCells fun a => Hom.base (b a)).cell p) (x : A) :
+    attachCellsMap b p ((φ ≫ ψ ≫ eqToHom e) x) = Y.map j (ψ (φ x)) := by
+  rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+    attachCellsMap_eqToHom_apply_of_eq b h]
+
+variable (hb : ∀ a, Hom.spaceMap (b a) = ContinuousMap.id Y.space)
+
+include hb in
+/-- Every face identification of the attachment of the bases moves the maps
+`SymplecticGeometry.CircleMFSet.attachCellsMap` by a piecewise-linear shift of the circle
+coordinate: at an index of `Y` the face shift of `Y`, at the greatest stratum `0`, and at a
+proper stratum `s` of an attached cell `X a` the shift of `b a` at `s`. -/
+theorem exists_attachCells_faceShift (p : (MFSet.attachCells fun a => Hom.base (b a)).ι)
+    (s : ((MFSet.attachCells fun a => Hom.base (b a)).cell p).Idx) :
+    ∃ c : ((MFSet.attachCells fun a => Hom.base (b a)).cell p).face s → AddCircle (1 : ℝ),
+      (((MFSet.attachCells fun a => Hom.base (b a)).cell p).face s).triangulation.IsPLMap
+        addCircle c ∧
+      ∀ x, (c x).toCircle •
+          attachCellsMap b ((MFSet.attachCells fun a => Hom.base (b a)).faceIdx p s)
+            ((MFSet.attachCells fun a => Hom.base (b a)).faceIso p s x) =
+        attachCellsMap b p x.val := by
+  obtain ⟨i, rfl⟩ | ⟨a, rfl⟩ := MFSet.mem_range_or_eq_attachCellsIdx _ p
+  · refine ⟨Y.faceShift i s, Y.isPLMap_faceShift i s, fun x => ?_⟩
+    exact Y.smul_map_faceIso i s x
+  · by_cases hs : s.val = ⊤
+    · obtain rfl : s = ⊤ := Subtype.ext (hs.trans PLCell.coe_top_face.symm)
+      refine ⟨0, isPLMap_const _ _ 0, fun x => ?_⟩
+      rw [Pi.zero_apply, AddCircle.toCircle_zero, one_smul, MFSet.faceIso_top_apply,
+        attachCellsMap_eqToHom_apply]
+      exact ((MFSet.attachCells fun a => Hom.base (b a)).faceIdx_top _).symm
+    · refine ⟨fun x => Hom.shift (b a) ⟨s.val, hs⟩ ((X a).base.faceFaceIso ⊤ s x),
+        (Hom.isPLMap_shift (b a) _).comp (PLCell.Iso.isPLMap _), fun x => ?_⟩
+      rw [MFSet.attachCells_faceIso_attachCellsIdx (fun a => Hom.base (b a)) a s hs]
+      refine (congrArg (_ • ·) (attachCellsMap_comp_comp_eqToHom_apply b
+        (MFSet.attachCells_faceIdx_attachCellsIdx (fun a => Hom.base (b a)) a s hs).symm
+        ((X a).base.faceFaceIso ⊤ s) ((b a).base.iso ⟨s.val, hs⟩) _ x)).trans ?_
+      refine (Hom.smul_map (b a) ⟨s.val, hs⟩ _).trans ?_
+      rw [hb]
+      refine (ContinuousMap.id_apply _).trans ((boundary_map_apply _ _ _ _).trans ?_)
+      refine (congrArg (X a).map (PLCell.faceFaceIso_apply_coe (X a).base ⊤ s x)).trans ?_
+      rw [attachCellsMap_attachCellsIdx]
+      exact (CircleCell.face_map_apply _ _ _).symm
+
+/-- The circle MF-set obtained by **attaching** the circle cells `X a` into the space of `Y`
+along morphisms `b a` from their boundaries whose maps of spaces are the identity: its MF-set of
+bases is `MFSet.attachCells` of the bases along the morphisms of bases of the `b a`, its space is
+that of `Y`, an index of `Y` keeps its map, and the attached index of `X a` has the map of
+`X a`. Its face shifts are those of `Y` at the indices of `Y`; at the attached index of `X a`
+they are `0` at the greatest stratum and the shift of `b a` at the other strata
+(`SymplecticGeometry.CircleMFSet.exists_attachCells_faceShift`). -/
+@[expose, implicit_reducible]
+def attachCells : CircleMFSet.{v} where
+  base := MFSet.attachCells fun a => Hom.base (b a)
+  space := Y.space
+  exists_principalBundle := Y.exists_principalBundle
+  map := attachCellsMap b
+  faceShift p s := (exists_attachCells_faceShift b hb p s).choose
+  isPLMap_faceShift p s := (exists_attachCells_faceShift b hb p s).choose_spec.1
+  smul_map_faceIso p s := (exists_attachCells_faceShift b hb p s).choose_spec.2
+
+@[simp]
+theorem attachCells_base :
+    (attachCells b hb).base = MFSet.attachCells fun a => Hom.base (b a) :=
+  (rfl)
+
+@[simp]
+theorem attachCells_space : (attachCells b hb).space = Y.space :=
+  (rfl)
+
+theorem attachCells_map : (attachCells b hb).map = attachCellsMap b :=
+  (rfl)
+
+/-- The map of an index of `Y` in the attachment is its map in `Y`. -/
+@[simp]
+theorem attachCells_map_toAttachCells_map (i : Y.base.ι) :
+    (attachCells b hb).map ((MFSet.toAttachCells fun a => Hom.base (b a)).map i) = Y.map i :=
+  (rfl)
+
+/-- The map of the attached index of `X a` is the map of `X a`, on the face of its base at the
+greatest stratum. -/
+@[simp]
+theorem attachCells_map_attachCellsIdx (a : α) :
+    (attachCells b hb).map (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a) =
+      ((X a).face ⊤).map :=
+  (rfl)
+
+/-- The morphism from `Y` to the attachment of circle cells: the identity of the space, the
+morphism `MFSet.toAttachCells` of the bases, and shifts `0`. -/
+def toAttachCells : Y ⟶ attachCells b hb where
+  spaceMap := ContinuousMap.id Y.space
+  spaceMap_smul _ _ := rfl
+  base := MFSet.toAttachCells fun a => Hom.base (b a)
+  shift _ _ := 0
+  isPLMap_shift _ := isPLMap_const _ _ 0
+  smul_map i n := by
+    rw [AddCircle.toCircle_zero, one_smul, MFSet.toAttachCells_iso, attachCells_map,
+      attachCellsMap_eqToHom_apply_of_eq b rfl, ContinuousMap.id_apply]
+
+@[simp]
+theorem toAttachCells_spaceMap :
+    Hom.spaceMap (toAttachCells b hb) = ContinuousMap.id Y.space :=
+  (rfl)
+
+@[simp]
+theorem toAttachCells_base :
+    Hom.base (toAttachCells b hb) = MFSet.toAttachCells fun a => Hom.base (b a) :=
+  (rfl)
+
+@[simp]
+theorem toAttachCells_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
+    Hom.shift (toAttachCells b hb) i n = 0 :=
+  (rfl)
+
+/-- The morphism from `Y` to the attachment of circle cells is injective on indices. -/
+theorem toAttachCells_injective : Function.Injective (Hom.base (toAttachCells b hb)).map :=
+  MFSet.toAttachCells_injective _
+
+open scoped Classical in
+/-- The morphism from the circle MF-set of faces of `X a` to the attachment of circle cells: the
+identity of the space, the morphism of bases from the faces of the base of `X a` to
+`MFSet.attachCells`, and at a stratum `s` the shift `0` if `s` is the greatest stratum and the
+shift of `b a` at `s` otherwise. -/
+def facesToAttachCells (a : α) : faces Y.exists_principalBundle (X a) ⟶ attachCells b hb where
+  spaceMap := ContinuousMap.id Y.space
+  spaceMap_smul _ _ := rfl
+  base := MFSet.sigmaι (fun a => MFSet.faces (X a).base) a ≫
+    MFSet.facesToAttachCells fun a => Hom.base (b a)
+  shift (s : (X a).base.Idx) n := if hs : s = ⊤ then 0 else Hom.shift (b a) ⟨s, hs⟩ n
+  isPLMap_shift (s : (X a).base.Idx) := by
+    by_cases hs : s = ⊤
+    · simp only [hs, dite_true]
+      exact isPLMap_const _ _ 0
+    · simp only [hs, dite_false]
+      exact Hom.isPLMap_shift (b a) ⟨s, hs⟩
+  smul_map (s : (X a).base.Idx) n := by
+    rw [MFSet.comp_iso]
+    -- `MFSet.sigmaι` is reducible: it maps `s` to `⟨a, s⟩`, through the identity of its cell. The
+    -- map of `attachCells b hb` is `attachCellsMap b`, and that of `faces` at `s` is the map of
+    -- `X a`, by definition; `rw` cannot reach these, since the cells depend on the indices.
+    change _ • attachCellsMap b ((MFSet.facesToAttachCells fun a => Hom.base (b a)).map ⟨a, s⟩)
+        ((𝟙 _ ≫ (MFSet.facesToAttachCells fun a => Hom.base (b a)).iso ⟨a, s⟩) n) =
+      (X a).map n.val
+    rw [Category.id_comp]
+    split_ifs with hs
+    · subst hs
+      rw [AddCircle.toCircle_zero, one_smul, MFSet.facesToAttachCells_iso_top]
+      refine (attachCellsMap_eqToHom_apply b (MFSet.facesToAttachCells_map_top _ a).symm
+        n).trans ?_
+      rw [attachCellsMap_attachCellsIdx]
+      exact CircleCell.face_map_apply _ _ _
+    · refine (congrArg ((Hom.shift (b a) ⟨s, hs⟩ n).toCircle • ·)
+        ((congrArg (fun φ => attachCellsMap b _ (φ n))
+          (MFSet.facesToAttachCells_iso_of_ne_top (fun a => Hom.base (b a)) a s hs)).trans
+          (attachCellsMap_comp_eqToHom_apply b
+            (MFSet.facesToAttachCells_map_of_ne_top (fun a => Hom.base (b a)) a s hs).symm _ _
+              n))).trans ?_
+      refine (Hom.smul_map (b a) ⟨s, hs⟩ n).trans ?_
+      rw [hb]
+      exact (ContinuousMap.id_apply _).trans (boundary_map_apply _ _ _ _)
+
+@[simp]
+theorem facesToAttachCells_spaceMap (a : α) :
+    Hom.spaceMap (facesToAttachCells b hb a) = ContinuousMap.id Y.space :=
+  (rfl)
+
+@[simp]
+theorem facesToAttachCells_base (a : α) :
+    Hom.base (facesToAttachCells b hb a) =
+      MFSet.sigmaι (fun a => MFSet.faces (X a).base) a ≫
+        MFSet.facesToAttachCells fun a => Hom.base (b a) :=
+  (rfl)
+
+open scoped Classical in
+theorem facesToAttachCells_shift_apply (a : α)
+    (s : (X a).base.Idx) (n : (X a).base.face s) :
+    Hom.shift (facesToAttachCells b hb a) s n =
+      if hs : s = ⊤ then 0 else Hom.shift (b a) ⟨s, hs⟩ n :=
+  (rfl)
+
+/-- In the attachment of circle cells, `b a` extends over the faces of `X a`: the inclusion of the
+boundary of `X a` into its faces, followed by the morphism from the faces of `X a` to the
+attachment, is `b a` followed by the morphism from `Y`. -/
+@[reassoc]
+theorem boundaryι_facesToAttachCells (a : α) :
+    boundaryι Y.exists_principalBundle (X a) ≫ facesToAttachCells b hb a =
+      b a ≫ toAttachCells b hb :=
+  hom_ext (by rw [comp_spaceMap, comp_spaceMap, hb]; rfl) (by
+    rw [comp_base, comp_base, boundaryι_base, facesToAttachCells_base, toAttachCells_base]
+    exact MFSet.boundaryι_sigmaι_facesToAttachCells (fun a => Hom.base (b a)) a)
+
+/-- Attaching circle cells over collared bases to a circle MF-set with collared bases gives a
+circle MF-set with collared bases. -/
+theorem hasCollaredCells_attachCells (hY : Y.base.HasCollaredCells)
+    (hX : ∀ a, (X a).base.IsCollared) : (attachCells b hb).base.HasCollaredCells :=
+  MFSet.hasCollaredCells_attachCells _ hY hX
+
+end Attach
 
 end CircleMFSet
 
