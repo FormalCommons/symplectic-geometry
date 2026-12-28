@@ -16,6 +16,9 @@ The behaviour of `eqToHom` on elements, in concrete categories and for functors 
 * `CategoryTheory.eqToHom_symm_eqToHom_apply`: transporting an element along an equality of
   objects and then back along the reversed equality gives the element back. It is the `eqToHom`
   form of Mathlib's `CategoryTheory.Iso.hom_inv_id_apply` for `eqToIso`, as a rewrite rule.
+* `CategoryTheory.eqToHom_eqToHom_apply`: transporting an element along two equalities of objects
+  in turn is transporting it along their composite. It is the elementwise form of
+  `CategoryTheory.eqToHom_trans`.
 * `CategoryTheory.Functor.map_apply_heq_of_eq`: two equal functors into a concrete category send
   heterogeneously equal elements to heterogeneously equal elements along the same morphism. It
   complements `CategoryTheory.Functor.map_apply_heq` of Tau Ceti, which is about one functor and
@@ -38,6 +41,12 @@ theorem eqToHom_symm_eqToHom_apply {X Y : C} (h : X = Y) (x : ToType X) :
     eqToHom h.symm (eqToHom h x) = x := by
   subst h
   simp only [eqToHom_refl, ConcreteCategory.id_apply]
+
+/-- In a concrete category, `eqToHom h₁` followed by `eqToHom h₂` sends each element to its
+image under `eqToHom (h₁.trans h₂)`. -/
+theorem eqToHom_eqToHom_apply {X Y Z : C} (h₁ : X = Y) (h₂ : Y = Z) (x : ToType X) :
+    eqToHom h₂ (eqToHom h₁ x) = eqToHom (h₁.trans h₂) x := by
+  rw [← ConcreteCategory.comp_apply, eqToHom_trans]
 
 namespace Functor
 

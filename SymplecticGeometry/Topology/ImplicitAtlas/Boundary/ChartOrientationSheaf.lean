@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusOrienta
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.CategoryTheory.Monoidal.Closed.Preadditive
 import SymplecticGeometry.Topology.Sheaves.Abelian
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantPushforwardStalk
@@ -736,8 +737,7 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).obj.map
           (eqToHom p) x) = x := by
     intro V W p q x
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
-      CategoryTheory.Functor.map_id, ConcreteCategory.id_apply]
+    rw [eqToHom_map, eqToHom_map, eqToHom_symm_eqToHom_apply]
   rw [chartOrientationSheafBoundaryMap_def]
   simp only [ObjectProperty.zsmul_hom, NatTrans.app_zsmul, ModuleCat.hom_smul,
     LinearMap.smul_apply]
