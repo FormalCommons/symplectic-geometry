@@ -189,8 +189,7 @@ domain to the same branch of the node of `D'` that it names, read in `D` along `
 theorem branchEquiv_glueIsoOfEqZero (fb : (D'.glue a t h' ha₀).Flag × Bool) :
     (glueIsoOfEqZero hD ha ht h' ha₀).toIso.branchEquiv fb =
       cast (congrArg (fun D : TrajectoryDomain ↦ D.Flag × Bool) hD)
-        ((D'.toTreeCurve.smoothingNodeEquiv (D'.glueParam a t) h'
-          D'.eq_of_det_specialVector_eq_zero fb.1 : D'.Flag), fb.2) := by
+        ((glueNodeEquiv h' ha₀ fb.1 : D'.Flag), fb.2) := by
   subst hD ha ht
   exact branchEquiv_glueZeroIso h' fb
 

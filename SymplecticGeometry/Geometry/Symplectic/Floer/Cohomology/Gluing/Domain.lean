@@ -365,11 +365,8 @@ same branch of the node of `x.domain` that it names. -/
 theorem branchEquiv_glueDomainZeroIso (fb : ((0 : x.GluingParam).glueDomain hr).Flag × Bool) :
     (glueDomainZeroIso hr).toIso.branchEquiv fb =
       cast (congrArg (fun D : TrajectoryDomain ↦ D.Flag × Bool) deformDomain_zero)
-        (((0 : x.GluingParam).deformDomain.toTreeCurve.smoothingNodeEquiv
-          ((0 : x.GluingParam).deformDomain.glueParam (0 : x.GluingParam).glueBreakParam
-            (0 : x.GluingParam).nodeParam) hr
-          (0 : x.GluingParam).deformDomain.eq_of_det_specialVector_eq_zero fb.1 :
-            (0 : x.GluingParam).deformDomain.Flag), fb.2) :=
+        ((TrajectoryDomain.glueNodeEquiv hr _ fb.1 : (0 : x.GluingParam).deformDomain.Flag),
+          fb.2) :=
   TrajectoryDomain.branchEquiv_glueIsoOfEqZero _ _ _ _ _ fb
 
 /-- The glued domain at the parameter `0` has as many cylinders as `x.domain`. -/
