@@ -737,6 +737,23 @@ theorem plumbingMatrix_zero_mulVec (x : C.Flag × Bool ⊕ L → R) (e : (serreG
       (y - x (.inl ((serreGraph C.data).rev e))) • ![x (.inl e), 1] := by
   simp [C.plumbingMatrix_mulVec_of_eq_zero x (t := 0) (Pi.zero_apply _)]
 
+/-- The plumbing matrix sends `![z, 1]` to `![a * (z - b) + t f, z - b]`, with `a` the position
+of the flag point of the branch `e` over the node `f` and `b` that of its reverse. -/
+theorem plumbingMatrix_mulVec_vecCons_one (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) (z : R) :
+    C.plumbingMatrix x t e *ᵥ ![z, 1] =
+      ![x (.inl e) * (z - x (.inl ((serreGraph C.data).rev e))) + t e.1,
+        z - x (.inl ((serreGraph C.data).rev e))] := by
+  ext k
+  fin_cases k <;> simp [plumbingMatrix_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+
+/-- The plumbing matrix sends `![1, 0]`, the homogeneous coordinates of `∞`, to `![a, 1]`, with
+`a` the position of the flag point of the branch. -/
+theorem plumbingMatrix_mulVec_one_zero (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
+    (e : (serreGraph C.data).E) : C.plumbingMatrix x t e *ᵥ ![1, 0] = ![x (.inl e), 1] := by
+  ext k
+  fin_cases k <;> simp [plumbingMatrix_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- **The plumbing matrix as a Möbius map.** Over a field, the plumbing matrix sends `![z, 1]` to
 `(z - b) • ![a + t f / (z - b), 1]` for `z ≠ b`, with `a` the position of the flag point of the
 branch `e` over the node `f` and `b` that of its reverse. -/
