@@ -49,8 +49,7 @@ linear map `L → (orientationSheaf k T I)_y`, goes to the element of
 cancelled, attaches to it. Its proof puts together the stalk lemmas of the steps:
 `SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_pullbackOrientationSheafIso_hom`, read in
 local homology, for the first step;
-`TopCat.Sheaf`'s
-`stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app`
+`TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom`
 for the first two, with the twist; and for the last two
 `SymplecticGeometry.stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom`
 and
@@ -239,12 +238,13 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
               ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
                 ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
                   (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf y) := by
-    exact
-      open TopCat.Sheaf in
-      stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-        (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
-        (h.pullbackOrientationSheafIso k).hom y
+    have h₀ :=
+      TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+      (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
+      (h.pullbackOrientationSheafIso k).hom y
+    rw [TopCat.Sheaf.pushforwardSheafComposeIso_hom] at h₀
+    exact h₀
   -- the stalk map, followed by the stalk isomorphism of `C` at `y`: the last two steps on stalks
   -- (`stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom`)
   have hm : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
