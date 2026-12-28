@@ -953,7 +953,7 @@ The steps, in building order:
    carries the new triangulation, not `(Y.cell i).cylinder`. Blocked by
    step 3, #25484 and the collar building issue.
 5. **The map to simplicial chains and the homotopy**,
-   `ChainModel/MFSet/Chains/Triangulation/Basic.lean` (the map) and
+   `ChainModel/MFSet/Chains/Triangulation/ToSimplicial.lean` (the map) and
    `ChainModel/MFSet/Chains/Triangulation/Cylinder.lean` (the homotopy).
    `MFSet.Triangulation.chainsToSimplicial τ hτ :
    Y.chains X R ⟶ MFSet.simplicial.chains X R`. It sends the summand of
@@ -961,10 +961,9 @@ The steps, in building order:
    singular chain of the top stratum of `τ.cell i`, with the orientation
    carried by `PLCell.Iso.orientationEquiv`, read as a chain of
    `MFSet.simplicial`: each of its simplices is a generator of index its
-   dimension. It is a chain map by `PLCell.d_fundamentalSingularChain` and
-   by a new lemma: an isomorphism of cells realized by an equivalence of
-   vertices that is strictly monotone on every face carries fundamental
-   singular chains to fundamental singular chains. The homotopy: in
+   dimension. It is `MFSet.Family.chainsAlong` of
+   `MFSet.cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)`, the map along
+   the restrictions of a map on a cell to its simplices. The homotopy: in
    degree `n`, the generator `(i, σ)` goes to the generator of the
    cylinder of `i` with the map `σ` composed with the first projection and
    the orientation `PLCell.orientationCylinderInterval`. Its boundary,

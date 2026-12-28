@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ToSimplicial
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.AffineChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.FundamentalSingularChain
@@ -47,7 +47,7 @@ The MF-set, the space and the ring are in one universe, as for `simplicialChains
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Triangulation.intChainsToSimplicial_subdivision_intChainsPushforward`:
+* `SymplecticGeometry.MFSet.Triangulation.intChainsAlong_subdivision_intChainsPushforward`:
   over `ℤ`, the image of the generator of a singular simplex `σ` is the twice subdivided standard
   simplex pushed forward along `σ`.
 * `SymplecticGeometry.MFSet.Triangulation.chainsPushforward_comp_chainsToSimplicial_subdivision`:
@@ -108,14 +108,15 @@ variable {Y : MFSet.{u}} (τ : Y.Triangulation) (f : simplicial.{u} ⟶ Y)
 
 /-- **The chain map of the subdivision on the image of a generator of the simplicial MF-set.** Let
 `τ` be subdivided on the image of `f` (`SymplecticGeometry.MFSet.Triangulation.IsSubdividedOn`).
-Over `ℤ`, the image under the pushforward along `f` and `intChainsToSimplicial` of the
-subdivision of `τ` of the summand of the generator of a singular simplex `σ`, at the standard
+Over `ℤ`, the image under the pushforward along `f` and the map over `ℤ` of `chainsToSimplicial`
+of the subdivision of `τ` of the summand of the generator of a singular simplex `σ`, at the standard
 orientation, is the affine chain of the twice subdivided standard simplex pushed forward along
 `σ`, with coefficients in `ULift ℤ`, read as a chain over `ℤ` of the standard simplicial
 MF-set. -/
-theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn f) {n : ℕ}
+theorem intChainsAlong_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn f) {n : ℕ}
     {X : TopCat.{u}} (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
-    τ.subdivision.intChainsToSimplicial n (intChainsPushforward f n
+    Family.intChainsAlong (cellMapFamilyHomAlong X
+        (τ.subdivision.simplicialAssignment τ.isOrdered_subdivision)) n (intChainsPushforward f n
         (Family.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
       singularToSimplicialIntChains X n
         (((eqToHom (singularChains_obj (ULift.{u} ℤ) X).symm).f n).hom
@@ -138,7 +139,8 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
     (PLCell.Iso.idxIso _).map_top ρ hs
     ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans
       ((CellMapFamily.pushforward f (simplicialGenerator σ)).dim_top)) z
-  rw [intChainsPushforward_intChainsLof, intChainsToSimplicial_intChainsLof]
+  rw [intChainsPushforward_intChainsLof,
+    τ.subdivision.intChainsAlong_cellMapFamilyHomAlong_intChainsLof τ.isOrdered_subdivision]
   -- The orientation of the cell of `τ.subdivision` is the transport of `z` along the subdivision
   -- of `E`.
   have hcomp : f.iso ⟨n⟩ ≫ τ.subdivision.cellIso (f.map ⟨n⟩) =
@@ -241,9 +243,9 @@ theorem chainsPushforward_comp_chainsToSimplicial_subdivision
     LinearMap.comp_apply, simplicialChainsIso_inv_f, singularSubdivisionChainMap_f]
   rw [eqToHom_singularChains_obj_X_apply, singularToSimplicialChains_simplexChain,
     Family.chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
-        chainsToSimplicial_f,
+    chainsToSimplicial_f,
     ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
-    intChainsToSimplicial_subdivision_intChainsPushforward τ f hf,
+    intChainsAlong_subdivision_intChainsPushforward τ f hf,
     tmul_singularToSimplicialIntChains_singularChain, singularChain_subdivision,
     singularChain_subdivision_simplex, HomologicalComplex.eqToHom_f, ModuleCat.hom_comp,
     ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply]
