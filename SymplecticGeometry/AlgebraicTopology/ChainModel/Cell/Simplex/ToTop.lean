@@ -114,6 +114,36 @@ theorem weights_simplexHomeomorphToTop_symm_apply {n : ℕ}
   rw [coe_simplexHomeomorphToTop_symm_apply]
   exact Convexity.StdSimplex.weights_map_apply_of_injective ULift.up_injective _ i.down
 
+/-! ### The homeomorphism with `Convexity.StdSimplex`
+
+Composed with `Homeomorph.ulift`, the homeomorphism `simplexHomeomorphToTop n` identifies the
+standard simplex of the chain model with `Convexity.StdSimplex ℝ (Fin (n + 1))`, the source of
+the continuous maps of `TopCat.toSSetObjEquiv`. The composite only typechecks after
+`SimplexCategory.toTop.obj ⦋n⦌` is unfolded to a `ULift`, so `Homeomorph.symm_trans_apply` and
+`Homeomorph.symm_apply_apply` do not rewrite it under `simp`. The two lemmas below cancel it
+against `simplexHomeomorphToTop n`. They state it as it is elaborated in a composite with a
+singular simplex `TopCat.toSSetObjEquiv _ σ`: the topology on `Convexity.StdSimplex` is that of
+`SimplexCategory.toTop₀.obj ⦋n⦌`, so that `simp` can match it there. -/
+
+/-- The homeomorphism with Mathlib's topological simplex, applied to the inverse of its composite
+with `Homeomorph.ulift`, gives back the point of `Convexity.StdSimplex`. -/
+@[simp]
+theorem down_simplexHomeomorphToTop_apply_trans_ulift_symm_apply {n : ℕ}
+    (y : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+    (simplexHomeomorphToTop.{u} n (((simplexHomeomorphToTop.{u} n).trans
+        (@Homeomorph.ulift.{u, 0} (Convexity.StdSimplex ℝ (Fin (n + 1)))
+          (SimplexCategory.toTop₀.obj ⦋n⦌).str)).symm y)).down = y :=
+  congrArg ULift.down ((simplexHomeomorphToTop.{u} n).apply_symm_apply ⟨y⟩)
+
+/-- The inverse of the composite of `simplexHomeomorphToTop n` with `Homeomorph.ulift`, applied to
+the point of `Convexity.StdSimplex` of `simplexHomeomorphToTop n x`, gives back `x`. -/
+@[simp]
+theorem simplexHomeomorphToTop_trans_ulift_symm_apply_down_apply {n : ℕ} (x : simplex.{u} n) :
+    ((simplexHomeomorphToTop.{u} n).trans
+        (@Homeomorph.ulift.{u, 0} (Convexity.StdSimplex ℝ (Fin (n + 1)))
+          (SimplexCategory.toTop₀.obj ⦋n⦌).str)).symm (simplexHomeomorphToTop.{u} n x).down = x :=
+  (simplexHomeomorphToTop.{u} n).symm_apply_apply x
+
 /-! ### The faces of codimension one -/
 
 variable {n : ℕ}

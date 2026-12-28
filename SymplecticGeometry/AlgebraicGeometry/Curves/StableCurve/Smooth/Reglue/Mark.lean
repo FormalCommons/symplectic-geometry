@@ -31,7 +31,7 @@ mark is proportional to the vector of the mark `l` of `T` at the same point, if 
 to no other vector of a special point of `v`. So the cross ratios are the extended cross ratios of
 the points of the special points at the projections, of which no three coincide
 (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend`,
-`TreeCurve.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair`, for the pair of the new mark and `l`,
+`TreeCurve.noThreeCoincide_ofHomogeneous_of_pair`, for the pair of the new mark and `l`,
 or for the new mark alone). These points are the projections of the marks of the tree
 `T.addMark P`, `P` the point of the glued curve at `ofHomogeneous w` on `v`, onto the image of a
 component of `C` (`TreeCurve.exists_pointToward_addMark`), so they give the cross ratios of
@@ -185,11 +185,9 @@ theorem reglueMoveCrossRatios_zero_eq_crossRatios_addMark
     rcases q k with _ | i
     · exact (hg _).1
     · exact (hg _).2 i
-  rw [crossRatios_eq_crossRatioExtend (v := g (D.crossRatioComponent q)) <|
-    Function.noThreeCoincide_iff.2 fun a b d hab had hbd h ↦ by
-      rw [hpt, hpt] at h ⊢
-      exact D.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair Y' (i₀ := Option.none)
-        (j₀ := j₀) hpair q hp hab had hbd h]
+  rw [crossRatios_eq_crossRatioExtend (v := g (D.crossRatioComponent q)) <| by
+    simpa only [hpt] using D.noThreeCoincide_ofHomogeneous_of_pair Y' (i₀ := Option.none)
+      (j₀ := j₀) hpair q hp]
   simp only [hpt]
 
 include hy hZ in
