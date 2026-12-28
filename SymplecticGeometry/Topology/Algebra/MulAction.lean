@@ -5,12 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Group.Action.Sum
 public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Algebra.MulAction
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
 
 /-!
-# Continuous actions: right actions, compact monoids
+# Continuous actions: right actions, sums, compact monoids
 
 For a commutative monoid `G`, an action of `Gᵐᵒᵖ` on `X` gives an action of `G` on `X`,
 `MulAction.ofMulOpposite`. This file shows that it is jointly continuous when the action of
@@ -21,6 +22,10 @@ It also shows that, for a compact monoid acting continuously on a locally compac
 set inside an invariant open set `U` has an invariant compact neighbourhood inside `U`
 (`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`): the saturation `G • L` of a compact
 neighbourhood `L`.
+
+The summandwise action of `M` on a sum `X ⊕ Y` (Mathlib's `Mathlib.Algebra.Group.Action.Sum`) is
+jointly continuous when the actions on `X` and `Y` are (`Sum.continuousSMul`, with its additive
+version `Sum.continuousVAdd`), as Mathlib's `Prod.continuousSMul` is for a product.
 -/
 
 public section
@@ -56,5 +61,17 @@ theorem exists_isCompact_subMulAction_mem_nhdsSet [Monoid G] [TopologicalSpace G
   · exact smul_subset_iff.2 fun a _ x hx ↦ hUinv a x (hLU hx)
 
 end MulAction
+
+/-- The summandwise action on a sum `X ⊕ Y` is jointly continuous when the actions on `X` and on
+`Y` are. -/
+@[to_additive /-- The summandwise additive action on a sum `X ⊕ Y` is jointly continuous when the
+actions on `X` and on `Y` are. -/]
+instance Sum.continuousSMul {M X Y : Type*} [TopologicalSpace M] [TopologicalSpace X]
+    [TopologicalSpace Y] [SMul M X] [SMul M Y] [ContinuousSMul M X] [ContinuousSMul M Y] :
+    ContinuousSMul M (X ⊕ Y) where
+  continuous_smul := by
+    convert (continuous_smul.sumMap continuous_smul).comp
+      (Homeomorph.prodSumDistrib (X := M) (Y := X) (Z := Y)).continuous using 1
+    ext ⟨a, x | y⟩ <;> rfl
 
 end
