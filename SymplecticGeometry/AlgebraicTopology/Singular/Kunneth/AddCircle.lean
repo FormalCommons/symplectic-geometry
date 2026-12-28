@@ -15,7 +15,7 @@ import TauCeti.AlgebraicTopology.Singular.Empty
 
 For a pair `(X, A)`, the circle `S = ℝ / pℤ` (`AddCircle p`, `p ≠ 0`) and coefficients in a
 commutative ring `k`, this file describes the relative homology
-`Hₙ₊₁(X × S, A × S ∪ X × ∅; k)` through cross products of pairs
+`Hₙ(X × S, A × S ∪ X × ∅; k)` through cross products of pairs
 (`TopCat.singularHomologyCrossRelPair`), read through the unitor `k ⊗ k ≅ k`. With `k = ULift ℤ`
 and `p = 1` these are the coefficients of the orientation modules and the model circle.
 
@@ -27,6 +27,9 @@ and `p = 1` these are the coefficients of the orientation modules and the model 
   `g = AddCircle.singularHomologyGenerator p k` of `H₁(S; k)`.
 * `TopCat.exists_eq_singularHomologyCrossRelPair_singularHomologyGenerator_iff`: such a class is
   `c₁ × g` exactly when the projection to `X` sends it to `0`.
+* `TopCat.exists_eq_singularHomologyCrossRelPair_addCircle_zero`: in degree `0`, every class is
+  `c₀ × [x₀]`, so the projection to `X` is injective there
+  (`TopCat.singularHomologyMap_fst_addCircle_injective`).
 
 The decomposition comes from the Künneth theorem for a pair times a space with projective
 homology (`TopCat.isIso_singularHomologyKunnethRelPair_empty_of_projective`) and the homology of
@@ -194,6 +197,77 @@ theorem exists_eq_singularHomologyCrossRelPair_singularHomologyGenerator_iff (n 
       add_zero] at hy
     subst hy
     exact ⟨c₁, by rw [TensorProduct.zero_tmul, map_zero, map_zero, zero_add]⟩
+
+/-- **The homology of `(X, A) × (ℝ / pℤ)` in degree `0`.** With coefficients in a commutative
+ring `k`, every class `y ∈ H₀(X × S, A × S ∪ X × ∅; k)`, for the circle `S = ℝ / pℤ`, is
+`c₀ × [x₀]` for some `c₀ ∈ H₀(X, A; k)`, where `[x₀]` is the class of a point `x₀` of `S` and the
+cross product of pairs is read through the unitor `k ⊗ k ≅ k`. -/
+theorem exists_eq_singularHomologyCrossRelPair_addCircle_zero (x₀ : AddCircle p)
+    (y : ((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
+      snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomology
+        (ModuleCat.of k k) 0 : ModuleCat.{0} k)) :
+    ∃ c₀ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) 0 : ModuleCat.{0} k),
+      y = (TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
+          snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomologyCoefficientMap
+            (λ_ (𝟙_ (ModuleCat.{0} k))).hom 0
+          (singularHomologyCrossRelPair X (of (AddCircle p)) A ∅ (ModuleCat.of k k)
+            (ModuleCat.of k k) 0 0 0 rfl
+            (c₀ ⊗ₜ (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+              (ModuleCat.of k k) 0
+                (TauCeti.singularHomology₀Section (ModuleCat.of k k) x₀ 1))) := by
+  let S := of (AddCircle p)
+  let R := ModuleCat.of k k
+  let P := TopPair.ofSubset (fst X S ⁻¹' A ∪ snd X S ⁻¹' (∅ : Set S))
+  let μ := P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).hom 0
+  have : IsEmpty (TopPair.ofSubset (∅ : Set S)).snd := inferInstanceAs (IsEmpty (∅ : Set S))
+  -- The classes of the form `c₀ × [x₀]`, before the unitor is applied.
+  let L : Submodule k ((P.singularHomology (R ⊗ R) 0 : ModuleCat.{0} k)) :=
+    (LinearMap.range
+      (μ.hom ∘ₗ (singularHomologyCrossRelPair X S A ∅ R R 0 0 0 rfl).hom ∘ₗ
+        (TensorProduct.mk k _ _).flip ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
+          (TauCeti.singularHomology₀Section R x₀ 1)))).comap μ.hom
+  have hL : L = ⊤ := by
+    refine eq_top_of_forall_singularHomologyCrossRelPair_mem X S A ∅ R R 0 L
+      fun i j h a b ↦ ?_
+    obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 0 := by omega
+    obtain ⟨b, rfl⟩ : ∃ b' : (((singularHomologyFunctor (ModuleCat.{0} k) 0).obj R).obj S :
+        ModuleCat.{0} k), (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0 b' = b :=
+      (asIso ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0)).toLinearEquiv.surjective b
+    have hb : (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0 b =
+        S.singularHomology₀ε R b • (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
+          (TauCeti.singularHomology₀Section R x₀ 1) := by
+      conv_lhs => rw [TauCeti.singularHomology₀_eq_smul_singularHomology₀Section x₀ b]
+      exact map_smul _ _ _
+    refine ⟨S.singularHomology₀ε R b • a, ?_⟩
+    rw [hb, TensorProduct.tmul_smul]
+    simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply,
+      TensorProduct.smul_tmul']
+  -- The unitor is an isomorphism, so `y` is the image of a class of `L`.
+  have hy : P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv 0 y ∈ L :=
+    hL ▸ Submodule.mem_top
+  obtain ⟨c₀, hc⟩ := hy
+  refine ⟨c₀, ?_⟩
+  have hμ : μ (P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv 0 y) = y :=
+    ConcreteCategory.congr_hom
+      (TopPair.singularHomologyCoefficientMap_inv_hom_id P (λ_ (𝟙_ (ModuleCat.{0} k))) 0) y
+  rw [← hμ, ← hc]
+  simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply]
+  rfl
+
+/-- **The projection is injective on `H₀` of `(X, A) × (ℝ / pℤ)`.** With coefficients in a
+commutative ring `k`, the map of pairs `H₀(X × S, A × S ∪ X × ∅; k) ⟶ H₀(X, A; k)` induced by the
+projection to `X`, for the circle `S = ℝ / pℤ`, is injective. -/
+theorem singularHomologyMap_fst_addCircle_injective :
+    Function.Injective (TopPair.singularHomologyMap
+      (TopPair.ofSubsetMap (fst X (of (AddCircle p)))
+        (mapsTo_fst_preimage_union_snd_preimage_empty X (of (AddCircle p)) A))
+      (ModuleCat.of k k) 0) := by
+  intro y y' hy
+  obtain ⟨c, rfl⟩ := exists_eq_singularHomologyCrossRelPair_addCircle_zero X A p 0 y
+  obtain ⟨c', rfl⟩ := exists_eq_singularHomologyCrossRelPair_addCircle_zero X A p 0 y'
+  rw [singularHomologyMap_fst_singularHomologyCrossRelPair_singularHomology₀Section,
+    singularHomologyMap_fst_singularHomologyCrossRelPair_singularHomology₀Section] at hy
+  rw [hy]
 
 end AddCircle
 
