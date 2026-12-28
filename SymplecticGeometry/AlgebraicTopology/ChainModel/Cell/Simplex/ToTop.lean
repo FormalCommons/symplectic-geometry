@@ -35,6 +35,8 @@ corresponding singular simplex [Pardon2016, §8.7].
 
 * `SymplecticGeometry.PLCell.simplexHomeomorphToTop n`: the homeomorphism from the standard
   `n`-simplex of the chain model to Mathlib's topological `n`-simplex.
+* `SymplecticGeometry.PLCell.simplexHomeomorphStdSimplex n`: the homeomorphism from the standard
+  `n`-simplex of the chain model to `Convexity.StdSimplex ℝ (Fin (n + 1))`.
 
 ## Main results
 
@@ -114,35 +116,48 @@ theorem weights_simplexHomeomorphToTop_symm_apply {n : ℕ}
   rw [coe_simplexHomeomorphToTop_symm_apply]
   exact Convexity.StdSimplex.weights_map_apply_of_injective ULift.up_injective _ i.down
 
-/-! ### The homeomorphism with `Convexity.StdSimplex`
+/-! ### The homeomorphism with `Convexity.StdSimplex` -/
 
-Composed with `Homeomorph.ulift`, the homeomorphism `simplexHomeomorphToTop n` identifies the
-standard simplex of the chain model with `Convexity.StdSimplex ℝ (Fin (n + 1))`, the source of
-the continuous maps of `TopCat.toSSetObjEquiv`. The composite only typechecks after
-`SimplexCategory.toTop.obj ⦋n⦌` is unfolded to a `ULift`, so `Homeomorph.symm_trans_apply` and
-`Homeomorph.symm_apply_apply` do not rewrite it under `simp`. The two lemmas below cancel it
-against `simplexHomeomorphToTop n`. They state it as it is elaborated in a composite with a
-singular simplex `TopCat.toSSetObjEquiv _ σ`: the topology on `Convexity.StdSimplex` is that of
-`SimplexCategory.toTop₀.obj ⦋n⦌`, so that `simp` can match it there. -/
+/-- The **standard `n`-simplex of the chain model as `Convexity.StdSimplex ℝ (Fin (n + 1))`**,
+the source of the continuous maps of `TopCat.toSSetObjEquiv`: the homeomorphism
+`simplexHomeomorphToTop n` to Mathlib's topological simplex, followed by `Homeomorph.ulift`. -/
+def simplexHomeomorphStdSimplex (n : ℕ) :
+    simplex.{u} n ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 1)) :=
+  (simplexHomeomorphToTop n).trans Homeomorph.ulift
 
-/-- The homeomorphism with Mathlib's topological simplex, applied to the inverse of its composite
-with `Homeomorph.ulift`, gives back the point of `Convexity.StdSimplex`. -/
+/-- The homeomorphism with `Convexity.StdSimplex` sends a point to the point of
+`Convexity.StdSimplex` of its image under the homeomorphism with Mathlib's topological
+simplex. -/
 @[simp]
-theorem down_simplexHomeomorphToTop_apply_trans_ulift_symm_apply {n : ℕ}
+theorem simplexHomeomorphStdSimplex_apply {n : ℕ} (x : simplex.{u} n) :
+    simplexHomeomorphStdSimplex n x = (simplexHomeomorphToTop n x).down :=
+  (rfl)
+
+/-- The inverse of the homeomorphism with `Convexity.StdSimplex` pushes the weights forward along
+`ULift.up`. -/
+theorem simplexHomeomorphStdSimplex_symm_apply {n : ℕ}
     (y : Convexity.StdSimplex ℝ (Fin (n + 1))) :
-    (simplexHomeomorphToTop.{u} n (((simplexHomeomorphToTop.{u} n).trans
-        (@Homeomorph.ulift.{u, 0} (Convexity.StdSimplex ℝ (Fin (n + 1)))
-          (SimplexCategory.toTop₀.obj ⦋n⦌).str)).symm y)).down = y :=
-  congrArg ULift.down ((simplexHomeomorphToTop.{u} n).apply_symm_apply ⟨y⟩)
+    ((simplexHomeomorphStdSimplex.{u} n).symm y :
+        Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1)))) =
+      Convexity.StdSimplex.map ULift.up y :=
+  coe_simplexHomeomorphToTop_symm_apply _
 
-/-- The inverse of the composite of `simplexHomeomorphToTop n` with `Homeomorph.ulift`, applied to
-the point of `Convexity.StdSimplex` of `simplexHomeomorphToTop n x`, gives back `x`. -/
+/-- The homeomorphism with Mathlib's topological simplex, applied to the inverse of the
+homeomorphism with `Convexity.StdSimplex` at `y`, is the lift of `y`. -/
 @[simp]
-theorem simplexHomeomorphToTop_trans_ulift_symm_apply_down_apply {n : ℕ} (x : simplex.{u} n) :
-    ((simplexHomeomorphToTop.{u} n).trans
-        (@Homeomorph.ulift.{u, 0} (Convexity.StdSimplex ℝ (Fin (n + 1)))
-          (SimplexCategory.toTop₀.obj ⦋n⦌).str)).symm (simplexHomeomorphToTop.{u} n x).down = x :=
-  (simplexHomeomorphToTop.{u} n).symm_apply_apply x
+theorem down_simplexHomeomorphToTop_simplexHomeomorphStdSimplex_symm_apply {n : ℕ}
+    (y : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+    (simplexHomeomorphToTop n ((simplexHomeomorphStdSimplex.{u} n).symm y)).down = y :=
+  (simplexHomeomorphStdSimplex.{u} n).apply_symm_apply y
+
+/-- The inverse of the homeomorphism with `Convexity.StdSimplex`, applied to the point of
+`Convexity.StdSimplex` of the image of `x` under the homeomorphism with Mathlib's topological
+simplex, gives back `x`. -/
+@[simp]
+theorem simplexHomeomorphStdSimplex_symm_apply_down_simplexHomeomorphToTop_apply {n : ℕ}
+    (x : simplex.{u} n) :
+    (simplexHomeomorphStdSimplex n).symm (simplexHomeomorphToTop n x).down = x :=
+  (simplexHomeomorphStdSimplex n).symm_apply_apply x
 
 /-! ### The faces of codimension one -/
 
