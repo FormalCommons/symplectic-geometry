@@ -45,7 +45,7 @@ Now let `p ≠ q`, with `ind p = k + 1 + ind q`, and let `z` lie on the level sl
 tangent space at `z` is that of `W^u(p) ∩ W^s(q)` cut by `ker df_z`
 (`SymplecticGeometry.IsMorseSmaleGradient.span_mtangentConeAt_unstableSet_inter_stableSet_level`).
 The comparison map `C : T_z W^u(p) → ℝ × T_z M ⧸ T_z W^s(q)`, `v ↦ (-df_z v, [v])`
-(`SymplecticGeometry.trajectoryComparison`), is onto: its second component is onto by
+(`SymplecticGeometry.negGradientTrajectoryComparison`), is onto: its second component is onto by
 transversality, and the velocity `-∇f z`, tangent to `W^u(p) ∩ W^s(q)`, is sent to
 `(‖∇f z‖², 0)`. Its kernel is `T_z Σ`, so the sequence
 
@@ -72,7 +72,7 @@ differ by the sign `-1`.
 
 * `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetOrientation`: the orientation
   of the tangent space of `W^u(p) ∩ W^s(q)` at `z`.
-* `SymplecticGeometry.trajectoryComparison`: the comparison map `v ↦ (-df_z v, [v])`.
+* `SymplecticGeometry.negGradientTrajectoryComparison`: the comparison map `v ↦ (-df_z v, [v])`.
 * `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetLevelOrientation`: the
   orientation of the tangent space of the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` at `z`.
 
@@ -90,7 +90,8 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   `unstableSetInterStableSetOrientation_neg_right`: it reverses with `op` and with `oq`;
 * `orientationMap_unstableSetInterStableSetOrientation`: the derivative of the negative gradient
   flow at time `t` carries the orientation at `z` to the orientation at the image of `z`;
-* `exact_inclusion_trajectoryComparison`, `surjective_trajectoryComparison`: the sequence of a
+* `exact_inclusion_negGradientTrajectoryComparison`,
+  `surjective_negGradientTrajectoryComparison`: the sequence of a
   level slice is short exact;
 * `shortExact_unstableSetInterStableSetLevelOrientation`,
   `unstableSetInterStableSetLevelOrientation_eq_iff`,
@@ -169,7 +170,7 @@ variable (g) in
 `v ↦ (-df_z v, [v])` from the tangent space of `W^u(p)` at `z` to `ℝ` times the quotient of
 `T_z M` by the tangent space of `W^s(q)` at `z`. Its first component reads the flow direction
 through `-df_z`, on which the velocity `-∇f z` of the negative gradient flow is positive. -/
-noncomputable def trajectoryComparison (p q z : M) :
+noncomputable def negGradientTrajectoryComparison (p q z : M) :
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z) →ₗ[ℝ]
       ℝ × (TangentSpace 𝓘(ℝ, E) z ⧸
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)) :=
@@ -180,9 +181,9 @@ noncomputable def trajectoryComparison (p q z : M) :
       (Submodule.span ℝ
         (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype)
 
-/-- The defining formula of `SymplecticGeometry.trajectoryComparison`. -/
-theorem trajectoryComparison_def (p q z : M) :
-    trajectoryComparison g hf p q z =
+/-- The defining formula of `SymplecticGeometry.negGradientTrajectoryComparison`. -/
+theorem negGradientTrajectoryComparison_def (p q z : M) :
+    negGradientTrajectoryComparison g hf p q z =
       (-((mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap ∘ₗ
           (Submodule.span ℝ
             (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype)).prod
@@ -193,9 +194,9 @@ theorem trajectoryComparison_def (p q z : M) :
   (rfl)
 
 @[simp]
-theorem trajectoryComparison_apply (p q z : M)
+theorem negGradientTrajectoryComparison_apply (p q z : M)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
-    trajectoryComparison g hf p q z v =
+    negGradientTrajectoryComparison g hf p q z v =
       (-mvfderiv 𝓘(ℝ, E) f z v.val, Submodule.Quotient.mk
         (p := Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z))
         v.val) := by
@@ -206,9 +207,9 @@ theorem trajectoryComparison_apply (p q z : M)
 
 /-- The comparison map is the pairing of its first component, `v ↦ -df_z v`, with the quotient
 map. -/
-private theorem trajectoryComparison_eq_prod (p q z : M) :
-    trajectoryComparison g hf p q z =
-      (LinearMap.fst ℝ ℝ _ ∘ₗ trajectoryComparison g hf p q z).prod
+private theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
+    negGradientTrajectoryComparison g hf p q z =
+      (LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z).prod
         ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
           (Submodule.span ℝ
             (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
@@ -218,9 +219,9 @@ private theorem trajectoryComparison_eq_prod (p q z : M) :
 /-- **The flow direction of `W^u(p) ∩ W^s(q)`.** At a point `z` of `W^u(p) ∩ W^s(q)`, for
 `p ≠ q`, the first component `v ↦ -df_z v` of the comparison map is onto `ℝ` on the tangent
 space of `W^u(p) ∩ W^s(q)`: it is positive on the velocity `-∇f z`. -/
-theorem surjective_fst_trajectoryComparison_comp_inclusion (hpq : p ≠ q)
+theorem surjective_fst_negGradientTrajectoryComparison_comp_inclusion (hpq : p ≠ q)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
-    Function.Surjective ((LinearMap.fst ℝ ℝ _ ∘ₗ trajectoryComparison g hf p q z) ∘ₗ
+    Function.Surjective ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
       Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf (q := q))) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -231,7 +232,7 @@ theorem surjective_fst_trajectoryComparison_comp_inclusion (hpq : p ≠ q)
   intro t
   refine ⟨(t / ‖mgradient 𝓘(ℝ, E) f z‖ ^ 2) • ⟨_, hv⟩, ?_⟩
   simp only [LinearMap.coe_comp, Function.comp_apply, map_smul, LinearMap.fst_apply,
-    trajectoryComparison_apply, Submodule.coe_inclusion, mvfderiv_apply_neg_mgradient,
+    negGradientTrajectoryComparison_apply, Submodule.coe_inclusion, mvfderiv_apply_neg_mgradient,
     neg_neg, smul_eq_mul]
   field_simp
 
@@ -484,15 +485,16 @@ omit hp hq in
 points `p` and `q`, the comparison map `v ↦ (-df_z v, [v])` is onto `ℝ × T_z M ⧸ T_z W^s(q)`:
 the tangent space of `W^u(p)` maps onto the quotient by transversality, and the velocity
 `-∇f z`, tangent to `W^u(p) ∩ W^s(q)`, adds the direction of `ℝ`. -/
-theorem surjective_trajectoryComparison (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0)
+theorem surjective_negGradientTrajectoryComparison (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0)
     (hq : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f q = 0) (hpq : p ≠ q)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
-    Function.Surjective (trajectoryComparison g hf p q z) := by
-  rw [trajectoryComparison_eq_prod]
+    Function.Surjective (negGradientTrajectoryComparison g hf p q z) := by
+  rw [negGradientTrajectoryComparison_eq_prod]
   refine LinearMap.surjective_prod_of_comp_eq_zero
     (f := Submodule.inclusion
       (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf (q := q)))
-    (LinearMap.ext fun v ↦ ?_) (surjective_fst_trajectoryComparison_comp_inclusion hf hpq hz)
+    (LinearMap.ext fun v ↦ ?_)
+    (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf hpq hz)
     (h.surjective_mkQ_comp_subtype_unstableSet hf hp hq hz)
   simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
     Submodule.coe_inclusion, Submodule.mkQ_apply, LinearMap.zero_apply,
@@ -502,16 +504,17 @@ theorem surjective_trajectoryComparison (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p
 /-- **The sequence of a level slice is exact in the middle.** At a point `z` of the level slice
 `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, for `p ≠ q`, a tangent vector of `W^u(p)` lies in the kernel of the
 comparison map exactly when it is tangent to the level slice. -/
-theorem exact_inclusion_trajectoryComparison (hpq : p ≠ q) {c : ℝ}
+theorem exact_inclusion_negGradientTrajectoryComparison (hpq : p ≠ q) {c : ℝ}
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Function.Exact (Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf (q := q) (c := c)))
-      (trajectoryComparison g hf p q z) := by
+      (negGradientTrajectoryComparison g hf p q z) := by
   have hL := h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz
   rw [h.span_mtangentConeAt_unstableSet_inter_stableSet hf hp hq hz.1] at hL
   intro v
-  rw [trajectoryComparison_apply, Prod.mk_eq_zero, neg_eq_zero, Submodule.Quotient.mk_eq_zero]
+  rw [negGradientTrajectoryComparison_apply, Prod.mk_eq_zero, neg_eq_zero,
+    Submodule.Quotient.mk_eq_zero]
   constructor
   · rintro ⟨h₁, h₂⟩
     have hv : v.val ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
@@ -528,17 +531,18 @@ theorem exact_inclusion_trajectoryComparison (hpq : p ≠ q) {c : ℝ}
 level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, for `p ≠ q`, a tangent vector of `W^u(p) ∩ W^s(q)` is
 tangent to the level slice exactly when `-df_z`, the first component of the comparison map,
 vanishes on it. -/
-theorem exact_inclusion_fst_trajectoryComparison_comp_inclusion (hpq : p ≠ q) {c : ℝ}
+theorem exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion (hpq : p ≠ q) {c : ℝ}
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Function.Exact (Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf (q := q) (c := c)))
-      ((LinearMap.fst ℝ ℝ _ ∘ₗ trajectoryComparison g hf p q z) ∘ₗ
+      ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
         Submodule.inclusion
           (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) := by
   have hL := h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz
   intro v
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, trajectoryComparison_apply, LinearMap.fst_apply,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, negGradientTrajectoryComparison_apply,
+    LinearMap.fst_apply,
     Submodule.coe_inclusion, neg_eq_zero]
   constructor
   · intro h₁
@@ -587,9 +591,9 @@ noncomputable def unstableSetInterStableSetLevelOrientation
       ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
         f ⁻¹' {c}) z)) (Fin k) :=
   Orientation.shortExactLeft (Submodule.inclusion_injective _)
-    (h.exact_inclusion_trajectoryComparison hf hp hq
+    (h.exact_inclusion_negGradientTrajectoryComparison hf hp hq
       (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
-    (h.surjective_trajectoryComparison hf
+    (h.surjective_negGradientTrajectoryComparison hf
       (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
       (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
       (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
@@ -608,9 +612,9 @@ theorem unstableSetInterStableSetLevelOrientation_def
       f ⁻¹' {c}) :
     h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz =
       Orientation.shortExactLeft (Submodule.inclusion_injective _)
-        (h.exact_inclusion_trajectoryComparison hf hp hq
+        (h.exact_inclusion_negGradientTrajectoryComparison hf hp hq
           (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
-        (h.surjective_trajectoryComparison hf
+        (h.surjective_negGradientTrajectoryComparison hf
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
           (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
@@ -631,9 +635,9 @@ theorem shortExact_unstableSetInterStableSetLevelOrientation
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Orientation.shortExact (Submodule.inclusion_injective _)
-        (h.exact_inclusion_trajectoryComparison hf hp hq
+        (h.exact_inclusion_negGradientTrajectoryComparison hf hp hq
           (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
-        (h.surjective_trajectoryComparison hf
+        (h.surjective_negGradientTrajectoryComparison hf
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
           (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
           (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
@@ -658,9 +662,9 @@ theorem unstableSetInterStableSetLevelOrientation_eq_iff
         f ⁻¹' {c}) z)) (Fin k)) :
     h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = o ↔
       Orientation.shortExact (Submodule.inclusion_injective _)
-          (h.exact_inclusion_trajectoryComparison hf hp hq
+          (h.exact_inclusion_negGradientTrajectoryComparison hf hp hq
             (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
-          (h.surjective_trajectoryComparison hf
+          (h.surjective_negGradientTrajectoryComparison hf
             (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp.mem_criticalPoints)
             (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints)
             (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1) o
@@ -696,7 +700,7 @@ theorem unstableSetInterStableSetLevelOrientation_eq_orientation_iff
       (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)))
     (hB₁ : ∀ i, B (Fin.castAdd _ i) = Submodule.inclusion
       (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf) (b i))
-    (hB₂ : ∀ j, trajectoryComparison g hf p q z (B (Fin.natAdd k j)) = e j) :
+    (hB₂ : ∀ j, negGradientTrajectoryComparison g hf p q z (B (Fin.natAdd k j)) = e j) :
     h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz = b.orientation ↔
       B.orientation = Orientation.reindex ℝ _ (finCongr (hk₁.trans (add_assoc _ _ _)))
         (unstableSetOrientation g hf hp op hz.1.1) := by
@@ -732,9 +736,9 @@ theorem shortExact_unstableSetInterStableSetLevelOrientation_eq
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
       f ⁻¹' {c}) :
     Orientation.shortExact (Submodule.inclusion_injective _)
-        (h.exact_inclusion_fst_trajectoryComparison_comp_inclusion hf hp hq
+        (h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq
           (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz)
-        (surjective_fst_trajectoryComparison_comp_inclusion hf
+        (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf
           (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hz.1)
         (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
         (Module.Basis.singleton (Fin 1) ℝ).orientation
@@ -748,7 +752,7 @@ theorem shortExact_unstableSetInterStableSetLevelOrientation_eq
   -- components and with the composite of the two inclusions.
   have key : ∀ {f₁ g₁} (_ : f₁ = Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_level_le_unstableSet hf (c := c)))
-      (_ : g₁ = trajectoryComparison g hf p q z) (hf₁ : Function.Injective f₁)
+      (_ : g₁ = negGradientTrajectoryComparison g hf p q z) (hf₁ : Function.Injective f₁)
       (hfg₁ : Function.Exact f₁ g₁) (hg₁ : Function.Surjective g₁) ha hc,
       Orientation.shortExact hf₁ hfg₁ hg₁
           (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz)
@@ -763,12 +767,13 @@ theorem shortExact_unstableSetInterStableSetLevelOrientation_eq
     exact h.shortExact_unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz
   rw [eq_comm, unstableSetInterStableSetOrientation_eq_iff,
     Orientation.shortExact_shortExact (Submodule.inclusion_injective _)
-      (h.exact_inclusion_fst_trajectoryComparison_comp_inclusion hf hp hq hpq hz)
-      (surjective_fst_trajectoryComparison_comp_inclusion hf hpq hz.1)
+      (h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hz)
+      (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf hpq hz.1)
       (Submodule.inclusion_injective _)
       (h.exact_inclusion_mkQ_comp_subtype_unstableSet_inter_stableSet hf hp hq hz.1)
       (h.surjective_mkQ_comp_subtype_unstableSet hf hp0 hq0 hz.1) rfl,
-    key (LinearMap.ext fun v ↦ Subtype.ext (by simp)) (trajectoryComparison_eq_prod hf p q z).symm,
+    key (LinearMap.ext fun v ↦ Subtype.ext (by simp))
+      (negGradientTrajectoryComparison_eq_prod hf p q z).symm,
     Orientation.reindex_finCongr_reindex_finCongr]
 
 /-- **The positive bases of `W^u(p) ∩ W^s(q)` from those of a level slice.** At a point `z` of the
@@ -798,18 +803,18 @@ theorem unstableSetInterStableSetOrientation_eq_orientation_iff_level
     rw [← one_smul ℝˣ (Module.Basis.singleton (Fin 1) ℝ).orientation,
       Module.Basis.orientation_eq_units_smul_singleton_iff]
     simpa [e] using hpos
-  have hB₂' : ∀ j, ((LinearMap.fst ℝ ℝ _ ∘ₗ trajectoryComparison g hf p q z) ∘ₗ
+  have hB₂' : ∀ j, ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
       Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf))
       (B (Fin.natAdd k j)) = e j := by
     intro j
     rw [Subsingleton.elim j 0, LinearMap.comp_apply, LinearMap.comp_apply,
-      trajectoryComparison_apply, LinearMap.fst_apply, Submodule.coe_inclusion]
+      negGradientTrajectoryComparison_apply, LinearMap.fst_apply, Submodule.coe_inclusion]
     have hl : Fin.natAdd k (0 : Fin 1) = Fin.last k := Fin.ext (by simp)
     simp [e, hl]
   rw [← h.shortExact_unstableSetInterStableSetLevelOrientation_eq hf hp hq op oq hk₁ hz,
     ← Orientation.shortExact_basis_orientation (Submodule.inclusion_injective _)
-      (h.exact_inclusion_fst_trajectoryComparison_comp_inclusion hf hp hq hpq hz)
-      (surjective_fst_trajectoryComparison_comp_inclusion hf hpq hz.1)
+      (h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hz)
+      (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf hpq hz.1)
       (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
       (Module.finrank_self ℝ) b e B hB₁ hB₂', he,
     Orientation.shortExact_inj_left]
