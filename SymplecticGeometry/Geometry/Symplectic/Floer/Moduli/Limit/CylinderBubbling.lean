@@ -209,6 +209,7 @@ structure IsCylinderLevelLimit (e : M → F) (δ E₀ : ℝ)
     (∫ y in univ ×ˢ Ico 0 1, ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) +
       ∑ z ∈ Z, m z ≤ E₀
 
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F] in
 /-- The conclusions for a level along `ψ` hold along every further subsequence `ψ ∘ χ`. -/
 theorem IsCylinderLevelLimit.compStrictMono {δ E₀ : ℝ}
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
