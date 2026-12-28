@@ -161,6 +161,29 @@ theorem faceIso_faceIso_apply_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
     Subtype.ext (hz.trans ((Y.cell i).faceFaceIso_apply_coe s t x).symm)
   exact hY
 
+/-- The strict transitivity of the face identifications of an MF-set, for their inverses: let `u`
+be the image of a stratum `t` of the face at `s` of `Y.cell i`, and `w = t`. The inverse of the
+identification at `u`, followed by the inclusion of the face and by the inverse of the
+identification at `s`, sends a point `x` to the point of `Y.cell i` that the inverse of the
+identification at `w` gives on `x` after the cast along the equality of indices. The strata are
+given up to equality, as in `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`. -/
+theorem inv_faceIso_inv_faceIso_apply_coe_of_eq {i : Y.ι} {s : (Y.cell i).Idx}
+    {t : ((Y.cell i).face s).Idx} {u : (Y.cell (Y.faceIdx i s)).Idx}
+    (hu : (Y.faceIso i s).idxIso t = u) {w : (Y.cell i).Idx} (hw : t.val = w)
+    (h : Y.faceIdx (Y.faceIdx i s) u = Y.faceIdx i w) (x : Y.cell (Y.faceIdx (Y.faceIdx i s) u)) :
+    (inv (Y.faceIso i s) (inv (Y.faceIso _ u) x).val).val =
+      (inv (Y.faceIso i w) (ConcreteCategory.hom (eqToHom (congrArg Y.cell h)) x)).val := by
+  subst hu hw
+  -- The point of the face at `t` of the face at `s` above `x`.
+  set y := inv (Y.faceIso _ ((Y.faceIso i s).idxIso t)) x
+  set x₁ := inv (PLCell.Iso.face (Y.faceIso i s) t) y
+  have hx₁ : PLCell.Iso.face (Y.faceIso i s) t x₁ = y := IsIso.inv_hom_id_apply _ y
+  have hy : y.val = Y.faceIso i s x₁.val := by rw [← hx₁, PLCell.Iso.face_apply_coe]
+  have hz := Y.faceIso_faceIso_apply_of_eq x₁ rfl rfl h y hy ((Y.cell i).faceFaceIso s t x₁)
+    (PLCell.faceFaceIso_apply_coe _ s t x₁)
+  rw [IsIso.inv_hom_id_apply] at hz
+  rw [hz, IsIso.hom_inv_id_apply, PLCell.faceFaceIso_apply_coe, hy, IsIso.hom_inv_id_apply]
+
 /-! ### Morphisms -/
 
 variable {Y} {Z W V : MFSet.{u}}
