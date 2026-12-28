@@ -80,7 +80,10 @@ with critical points `c : Fin (k + 2) → M` and points `z : Fin (k + 1) → M` 
   are the record of the broken trajectory through the points `z` (`Flow.brokenRecordThrough`);
 * the facts on the base set `S₀`, the slice `H₀`, the exit vector `v₀` and the set `K`, and on
   the radii of `D` and of the tower, that
-  `BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords` takes;
+  `BoxChainData.IsBrokenEndChainsChart.exists_cornerCoords` takes, and that `S₀` lies in the
+  slice `y₀ + H₀` if `bs` is false;
+* if `bs` is false, `x` is a nondegenerate critical point of index `finrank ℝ E`, and if `be` is
+  false, `y` is one of index `0`;
 * radii `R j > r j` on which box `j ≤ n` lies in the target of its chart and reads the invariant
   sets on its factors and conversely, and the equal-time estimates at the radii `r j`;
 * the critical point of box `bs.toNat + j` is `c j.succ.castSucc`, and the ends of the record
@@ -170,6 +173,11 @@ structure BrokenTrajectoryChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (bs 
     IsCompl (ℝ ∙ deriv (fun t ↦
       (D.B 0).readStable (negGradientFlow g hf t ((D.B 0).read (y₀, 0)))) 0) H₀
   S₀_mem_nhdsWithin : bs = false → S₀ ∈ 𝓝[{y | y - y₀ ∈ H₀}] y₀
+  S₀_subset_slice : bs = false → S₀ ⊆ {y | y - y₀ ∈ H₀}
+  maximum_start : bs = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x ∧
+    manifoldMorseIndex 𝓘(ℝ, E) f x = Module.finrank ℝ E
+  minimum_end : be = false → IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f y ∧
+    manifoldMorseIndex 𝓘(ℝ, E) f y = 0
   readsFlow : D.ReadsFlow
   ρ₀_pos : 0 < D.ρ₀ 0
   ρ₀_le : D.ρ₀ 0 ≤ D.r 0
@@ -386,6 +394,9 @@ theorem IsMorseSmaleGradient.nonempty_brokenTrajectoryChart (hMS : IsMorseSmaleG
     S₀_subset := hS₀r
     slice_start := hD.slice_start
     S₀_mem_nhdsWithin := fun hbs ↦ (hS₀f hbs).2
+    S₀_subset_slice := fun hbs ↦ (hS₀f hbs).1
+    maximum_start := fun hbs ↦ ⟨(hD.maximum_start hbs).1, (hD.maximum_start hbs).2.1⟩
+    minimum_end := fun hbe ↦ ⟨(hD.minimum_end hbe).1, (hD.minimum_end hbe).2.1⟩
     readsFlow := hD.readsFlow.of_le fun _ ↦ le_rfl
     ρ₀_pos := by simpa using hρ₁
     ρ₀_le := by simpa using hρ₁le.trans hD.ρ₀_le
