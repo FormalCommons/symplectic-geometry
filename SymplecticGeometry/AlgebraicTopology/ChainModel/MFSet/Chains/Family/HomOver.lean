@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
+public import SymplecticGeometry.Logic.Basic
 
 /-!
 # Morphisms of families over a morphism of MF-sets
@@ -78,6 +79,10 @@ particular no statement of this file has a term `(g.face s hs).val` of a type ov
 and `SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would produce and which a family's
 restriction lemmas do not match. The strata of the cell of the image are given as a stratum `t'`
 with a hypothesis `(f.iso g.idx).idxIso t = t'`, so that the lemmas apply to any form of `t'`.
+Since `t` then does not occur on their left sides, `simp` cannot use them: their companions
+`SymplecticGeometry.MFSet.Family.Generator.faceAt_pushforward_idxIso` and
+`SymplecticGeometry.MFSet.Family.Generator.face_pushforward_idxIso`, stated at
+`t' = (f.iso g.idx).idxIso t`, are `@[simp]`.
 
 ## References
 
@@ -100,16 +105,6 @@ namespace MFSet
 namespace Family
 
 variable {Y Z W : MFSet.{u}}
-
-/-- The restrictions of a family at heterogeneously equal strata of the cells of equal indices,
-of heterogeneously equal elements, are heterogeneously equal. -/
-theorem res_hcongr (F : Family.{u, v} Y) {i i' : Y.ι} (hi : i = i') {t : (Y.cell i).Idx}
-    {t' : (Y.cell i').Idx} (ht : t ≍ t') {x : F.obj i} {x' : F.obj i'} (hx : x ≍ x') :
-    F.res i t x ≍ F.res i' t' x' := by
-  subst hi
-  obtain rfl := eq_of_heq ht
-  obtain rfl := eq_of_heq hx
-  rfl
 
 /-- A **morphism of families over a morphism of MF-sets** `f : Y ⟶ Z`, from a family `F` over `Y`
 to a family `G` over `Z`: a map `app i : F.obj i → G.obj (f.map i)` for each index `i` of `Y`,
@@ -139,14 +134,6 @@ theorem ext {φ ψ : F.HomOver f G} (h : ∀ (i : Y.ι) (x : F.obj i), φ.app i 
   obtain rfl : φ = ψ := funext fun i => funext (h i)
   rfl
 
-/-- The maps of a morphism over `f` at equal indices, at heterogeneously equal elements, are
-heterogeneously equal. -/
-theorem app_hcongr (φ : F.HomOver f G) {i i' : Y.ι} (hi : i = i') {x : F.obj i} {x' : F.obj i'}
-    (hx : x ≍ x') : φ.app i x ≍ φ.app i' x' := by
-  subst hi
-  obtain rfl := eq_of_heq hx
-  rfl
-
 /-- `SymplecticGeometry.MFSet.Family.HomOver.app_res` as a heterogeneous equality, without the
 cast. -/
 theorem app_res_heq (φ : F.HomOver f G) (i : Y.ι) (t : (Y.cell i).Idx) (x : F.obj i) :
@@ -173,7 +160,7 @@ map of `ψ` at `f.map i`. -/
 def comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) : F.HomOver (f ≫ f') H where
   app i x := ψ.app (f.map i) (φ.app i x)
   app_res i t x :=
-    cast_eq_iff_heq.mpr ((ψ.app_hcongr (f.map_faceIdx i t) (φ.app_res_heq i t x)).trans
+    cast_eq_iff_heq.mpr ((congr_arg₂_heq ψ.app (f.map_faceIdx i t) (φ.app_res_heq i t x)).trans
       ((ψ.app_res_heq _ _ _).trans
         (H.res_hcongr rfl (heq_of_eq (comp_iso_idxIso_apply f f' i t).symm) .rfl)))
 
@@ -240,8 +227,8 @@ theorem toHom_id : (HomOver.id F).toHom rfl = Hom.id F :=
 
 /-- Reading over `Y` a composite of morphisms over `f` and `f'` that are equal to `𝟙 Y` gives the
 composite of the morphisms read over `Y`. -/
-theorem toHom_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) (hf : f = 𝟙 Y) (hf' : f' = 𝟙 Y)
-    (hff' : f ≫ f' = 𝟙 Y) : (φ.comp ψ).toHom hff' = (φ.toHom hf).comp (ψ.toHom hf') := by
+theorem toHom_comp (φ : F.HomOver f G) (ψ : G.HomOver f' H) (hf : f = 𝟙 Y) (hf' : f' = 𝟙 Y) :
+    (φ.comp ψ).toHom (by subst hf hf'; simp) = (φ.toHom hf).comp (ψ.toHom hf') := by
   subst hf hf'
   exact Hom.ext fun i x => by
     rw [Hom.comp_app, toHom_rfl_app, toHom_rfl_app, toHom_app]
@@ -365,6 +352,30 @@ theorem face_pushforward {n : ℕ} (φ : F.HomOver f G) (g : F.Generator (n + 1)
     (hs' : (Z.cell (f.map g.idx)).dim ⊤ = (Z.cell (f.map g.idx)).dim s' + 1) :
     (g.pushforward φ).face s' hs' = (g.face s hs).pushforward φ :=
   faceAt_pushforward φ g s _ hss' _
+
+/-- The face of the image of a generator `g` under a morphism `φ` over `f`, at the image
+`(f.iso g.idx).idxIso t` of a stratum `t` of the cell of `g.idx`, is the image under `φ` of the
+face of `g` at `t`. -/
+@[simp]
+theorem faceAt_pushforward_idxIso {m n : ℕ} (φ : F.HomOver f G) (g : F.Generator m)
+    (t : (Y.cell g.idx).Idx) (ht' : (Z.cell (f.map g.idx)).dim ((f.iso g.idx).idxIso t) = n) :
+    (g.pushforward φ).faceAt ((f.iso g.idx).idxIso t) ht' =
+      (g.faceAt t (by rwa [PLCell.Iso.dim_idxIso] at ht')).pushforward φ :=
+  faceAt_pushforward φ g t _ rfl ht'
+
+/-- The face of the image of a generator `g` under a morphism `φ` over `f`, at the image
+`(f.iso g.idx).idxIso s` of a stratum `s` of codimension one of the cell of `g.idx`, is the image
+under `φ` of the face of `g` at `s`. -/
+@[simp]
+theorem face_pushforward_idxIso {n : ℕ} (φ : F.HomOver f G) (g : F.Generator (n + 1))
+    (s : (Y.cell g.idx).Idx)
+    (hs' : (Z.cell (f.map g.idx)).dim ⊤ =
+      (Z.cell (f.map g.idx)).dim ((f.iso g.idx).idxIso s) + 1) :
+    (g.pushforward φ).face ((f.iso g.idx).idxIso s) hs' =
+      (g.face s (by
+        rwa [← (f.iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso, PLCell.Iso.dim_idxIso]
+          at hs')).pushforward φ :=
+  face_pushforward φ g s _ rfl hs'
 
 end Generator
 
