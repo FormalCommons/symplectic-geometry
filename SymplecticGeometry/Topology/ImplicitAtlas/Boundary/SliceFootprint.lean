@@ -216,7 +216,8 @@ abbrev regLocusSliceFootprintBoundary {I J : Finset A} (h : I ⊆ J)
 theorem ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     TopCat.ofHom (𝒜.regLocusSliceFootprintBoundary h hf) ≫
-        TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap =
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusBoundaryHomeomorph I hf)).hom =
       TopCat.ofHom (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap ≫
         TopCat.ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h) := by
   refine TopCat.ext fun x ↦ ?_
@@ -482,14 +483,7 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
         (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf) x).symm)
   -- solve the square for `ψ'^*` of `regLocusBoundaryOrientationSheafIso`
   have hD := (Iso.eq_comp_inv _).2 hsq.symm
-  -- the square
-  -- `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
-  -- (and so `hD`) has the transports along `regLocusBoundaryHomeomorph I` and `θ` in their
-  -- `C(M, N)` form; each rewrite with `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq`
-  -- puts one of the two transports of the goal into that form
-  rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def,
-    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
-    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq, hD]
+  rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def, hD]
   -- the base change morphism cancels with the inverse base change isomorphism
   rw [← TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k)
     (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)
@@ -498,10 +492,15 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
     (𝒜.regLocusSliceBoundaryHomeomorph h hf).surjective]
   simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app_assoc]
   -- the naturality of the identification `j_* ≅ ι_* θ_*`
-  rw [← Category.assoc, ← Category.assoc,
-    (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) _).inv.naturality]
-  simp only [Functor.comp_map, Category.assoc, ← Functor.map_comp, ← Functor.map_comp_assoc,
-    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [(TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) _).inv.naturality_assoc]
+  congr 1
+  rw [Functor.comp_map, ← Functor.map_comp]
+  congr 1
+  -- `erw`: the pushforward along `θ` of the inverse isomorphism along `∂ψ` is along
+  -- `TopCat.ofHom θ.toContinuousMap`, the transport along `θ` starts from the pushforward along
+  -- `(TopCat.isoOfHomeo θ).hom`, and the two agree only by unfolding `TopCat.isoOfHomeo`
+  erw [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
+    Category.id_comp]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
