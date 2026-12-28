@@ -162,6 +162,27 @@ theorem coe_map_subtypeVal_subset_footprint_boundaryAtlas {I : Finset A}
   rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas]
   exact hU hy
 
+/-- Conversely to `coe_map_subtypeVal_subset_footprint_boundaryAtlas`, an open `U'` of `∂X` inside
+the regular footprints `∂V_I` and `∂V_J` of the boundary atlas is the preimage in `∂X` of an open
+`U` of `X` inside `V_I ∩ V_J`: for an open `W` of `X` with preimage `U'`, take
+`U = W ∩ V_I ∩ V_J`, since `∂V_I` is the preimage of `V_I` (`footprint_boundaryAtlas`). -/
+theorem exists_map_subtypeVal_obj_eq_of_subset_footprint_boundaryAtlas {I J : Finset A}
+    {U' : Opens (TopCat.of bd)}
+    (hU'I : (U' : Set bd) ⊆ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)
+    (hU'J : (U' : Set bd) ⊆ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J) :
+    ∃ U : Opens (TopCat.of X), (U : Set X) ⊆ 𝒜.footprint I ∧ (U : Set X) ⊆ 𝒜.footprint J ∧
+      (Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U = U' := by
+  obtain ⟨W, hW, hWU'⟩ := isOpen_induced_iff.1 U'.isOpen
+  refine ⟨⟨W ∩ 𝒜.footprint I ∩ 𝒜.footprint J,
+    (hW.inter (𝒜.isOpen_footprint I)).inter (𝒜.isOpen_footprint J)⟩,
+    fun _ hx ↦ hx.1.2, fun _ hx ↦ hx.2, ?_⟩
+  rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas] at hU'I hU'J
+  ext x
+  -- membership in the preimage is membership of `x : X`
+  change (x : X) ∈ W ∩ 𝒜.footprint I ∩ 𝒜.footprint J ↔ x ∈ (U' : Set bd)
+  rw [← hWU']
+  exact ⟨fun hx ↦ hx.1.1, fun hx ↦ ⟨⟨hx, hU'I (hWU' ▸ hx)⟩, hU'J (hWU' ▸ hx)⟩⟩
+
 /-- The inclusion `j_I` of the regular locus of the boundary atlas into `X_I^reg` maps the
 regular zero set `Z^∂_I` of the boundary atlas into the regular zero set `Z_I` of `𝒜`. -/
 theorem regLocusBoundaryAtlasInclusion_mem_regZeroSet (I : Finset A)
