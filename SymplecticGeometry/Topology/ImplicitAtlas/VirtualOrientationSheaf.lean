@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Limits
 public import TauCeti.Topology.Sheaves.Over
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
+import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import SymplecticGeometry.Topology.Sheaves.Restrict.Pushforward
 import SymplecticGeometry.Topology.ImplicitAtlas.ChartOrientationLocallyConstant
@@ -80,7 +81,9 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   `I` with `J` on `V_J ⊓ U`, extended to `U` by `IsOpen.sheafRestrictPushforwardExtend` since
   `ι_J_* 𝓛_J` is a pushforward from `V_J`. These components are compatible because the
   comparisons satisfy the cocycle identity
-  (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`).
+  (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`). So the projection to
+  `ι_I_* 𝓛_I` is an isomorphism on stalks at the points of `V_I`
+  (`isIso_stalkFunctor_map_virtualOrientationSheafπ`).
 * `IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant`:
   for a locally orientable atlas, `𝔬_X` is locally constant with value `k`. Over `V_I` it is
   `𝓛_I`, by `virtualOrientationSheafFootprintIso` and `IsOpen.sheafRestrictPushforwardIso`, which
@@ -907,6 +910,19 @@ theorem virtualOrientationSheafFootprintIso_hom (I : Finset A) (U : Opens (TopCa
     (𝒜.virtualOrientationSheafFootprintIso k I U hU).hom =
       U.sheafRestrict.map (𝒜.virtualOrientationSheafπ k I) :=
   (rfl)
+
+/-- At a point `x` of the footprint `V_I`, the projection `virtualOrientationSheafπ 𝒜 k I` of the
+virtual orientation sheaf to `ι_I_* 𝓛_I` is an isomorphism on stalks, since its restriction to
+`V_I` is the isomorphism `virtualOrientationSheafFootprintIso 𝒜 k I V_I`. -/
+theorem isIso_stalkFunctor_map_virtualOrientationSheafπ (I : Finset A) {x : X}
+    (hx : x ∈ 𝒜.footprint I) :
+    IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map (𝒜.virtualOrientationSheafπ k I).hom) :=
+  have : IsIso ((⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)).sheafRestrict.map
+      (𝒜.virtualOrientationSheafπ k I)) := by
+    rw [← 𝒜.virtualOrientationSheafFootprintIso_hom k I _ subset_rfl]
+    infer_instance
+  TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map
+    ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ (𝒜.virtualOrientationSheafπ k I) hx
 
 /-- The `J`-th component of the inverse of `virtualOrientationSheafFootprintIso 𝒜 k I U` is the
 extended comparison `chartOrientationSheafTransitionLift 𝒜 k I J U`. -/

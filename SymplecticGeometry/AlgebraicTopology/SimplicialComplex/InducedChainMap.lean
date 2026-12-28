@@ -32,6 +32,8 @@ each cell of the image of a chain is spanned by the image of a cell of its suppo
   `TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`: a simplicial map injective
   on a cell sends it to its image cell times a sign; for a map injective on vertices, the
   coefficient of an image cell is the coefficient of the cell times that sign.
+* `TauCeti.OrderedSimplicialChain.map_cast`: the chain map commutes with moving a chain to an
+  equal degree.
 * `TauCeti.OrderedSimplicialChain.map_injective_of_injective`: the chain map of a simplicial map
   injective on vertices is injective.
 * `TauCeti.OrderedSimplicialChain.support_map_of_injective`: for a map injective on vertices, the
@@ -74,6 +76,17 @@ theorem exists_mem_support_val_eq_image_of_mem_support_map {R : Type*} [Ring R]
   rw [← x.sum_single, map_finsuppSum] at hd
   obtain ⟨c, hc, hdc⟩ := Finset.mem_biUnion.mp (Finsupp.support_sum hd)
   exact ⟨c, hc, val_eq_image_of_mem_support_map_single f hdc⟩
+
+/-- Moving a chain to an equal degree with `LinearEquiv.cast` commutes with the chain map of a
+simplicial map. -/
+theorem map_cast {R : Type*} [Ring R]
+    (f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
+    {m n : ℕ} (h : m = n) (x : OrderedSimplicialChain K R m) :
+    map R f n (LinearEquiv.cast (R := R) (M := OrderedSimplicialChain K R) h x) =
+      LinearEquiv.cast (R := R) (M := OrderedSimplicialChain L R) h (map R f m x) := by
+  subst h
+  rfl
 
 section Injective
 

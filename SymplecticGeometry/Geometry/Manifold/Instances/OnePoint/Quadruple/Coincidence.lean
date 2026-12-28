@@ -43,7 +43,7 @@ is. A quadruple may also have two coincidences, at complementary pairs `{i, j}` 
 as long as no three of its points coincide (`Function.NoThreeCoincide`, which holds for a
 quadruple injective away from one position by `Set.InjOn.noThreeCoincide`), `crossRatioExtend`
 is `crossRatioOfPair i j`, which is also `crossRatioOfPair k l`
-(`OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide`). Two quadruples in neither
+(`OnePoint.crossRatioExtend_eq_crossRatioOfPair`). Two quadruples in neither
 of which three points coincide, such that at each position the first takes a value `a` or the
 second a value `b`, have their coincidences at complementary pairs, so their values agree
 (`OnePoint.crossRatioExtend_eq_of_forall_or`). This last comparison is what makes
@@ -74,11 +74,9 @@ by the Plücker relation, giving `0`, `∞` or `1`, the values of `crossRatioOfP
 * `OnePoint.isOpen_setOf_crossRatio_ne_infty`: the cross ratio of points that move continuously is
   finite on an open set.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
-  quadruple with one coincidence.
-* `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq`,
-  `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide`: the value of
-  `crossRatioExtend` at a quadruple with two coincidences at complementary pairs, and at any
   quadruple with a coincidence of which no three points coincide.
+* `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq`: the value of `crossRatioExtend` at
+  a quadruple with two coincidences at complementary pairs.
 * `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples,
   in neither of which three points coincide, whose coincidences are at complementary pairs.
 * `OnePoint.crossRatioExtend_smul`: Möbius invariance of `crossRatioExtend`.
@@ -208,11 +206,10 @@ theorem crossRatioExtend_of_pairwise_ne {x : Fin 4 → OnePoint K} (h01 : x 0 �
     crossRatioExtend x = crossRatio (x 0) (x 1) (x 2) (x 3) := by
   simp [crossRatioExtend_def, h01, h02, h12]
 
-/-- **`crossRatioExtend` at a quadruple with one coincidence.** If `x i = x j` for positions
-`i ≠ j`, and `x` is injective away from one position, then `crossRatioExtend x` is
-`crossRatioOfPair K i j`. -/
-theorem crossRatioExtend_eq_crossRatioOfPair {x : Fin 4 → OnePoint K} {i j k : Fin 4}
-    (hij : i ≠ j) (hp : x i = x j) (hinj : InjOn x {k}ᶜ) :
+/-- The value of `crossRatioExtend` at a quadruple with the coincidence `x i = x j` that is
+injective away from one position: a step of `crossRatioExtend_eq_crossRatioOfPair`. -/
+private theorem crossRatioExtend_eq_crossRatioOfPair_of_injOn {x : Fin 4 → OnePoint K}
+    {i j k : Fin 4} (hij : i ≠ j) (hp : x i = x j) (hinj : InjOn x {k}ᶜ) :
     crossRatioExtend x = crossRatioOfPair K i j := by
   wlog hk : k = i generalizing i j
   · rw [crossRatioOfPair_comm]
@@ -242,7 +239,7 @@ theorem crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq {x : Fin 4 → OnePoint
 /-- **`crossRatioExtend` at a coincidence of two points, no three coinciding.** If `x i = x j`
 for positions `i ≠ j`, and no three of the four points coincide, then `crossRatioExtend x` is
 `crossRatioOfPair K i j`, whether or not the two other points coincide too. -/
-theorem crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide {x : Fin 4 → OnePoint K}
+theorem crossRatioExtend_eq_crossRatioOfPair {x : Fin 4 → OnePoint K}
     {i j : Fin 4} (hij : i ≠ j) (hp : x i = x j) (h3 : NoThreeCoincide x) :
     crossRatioExtend x = crossRatioOfPair K i j := by
   -- The two other positions.
@@ -256,7 +253,7 @@ theorem crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide {x : Fin 4 → O
   -- Otherwise `x` is injective away from `i`.
   have hxil : x i ≠ x l := hp ▸ h3.apply_ne hij hil hjl hp
   have hall : ∀ m : Fin 4, m = i ∨ m = j ∨ m = k ∨ m = l := by omega
-  refine crossRatioExtend_eq_crossRatioOfPair hij hp (k := i) fun m hm n hn hmn ↦ ?_
+  refine crossRatioExtend_eq_crossRatioOfPair_of_injOn hij hp (k := i) fun m hm n hn hmn ↦ ?_
   rcases hall m with rfl | rfl | rfl | rfl <;> rcases hall n with rfl | rfl | rfl | rfl <;>
     simp_all [eq_comm]
 
@@ -296,8 +293,8 @@ theorem crossRatioExtend_eq_of_forall_or {x y : Fin 4 → OnePoint K} {a b : One
       simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
       exact ⟨hm, hn⟩
     simp [hint] at this
-  rw [crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide ha hxa hx,
-    crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide hb hyb hy]
+  rw [crossRatioExtend_eq_crossRatioOfPair ha hxa hx,
+    crossRatioExtend_eq_crossRatioOfPair hb hyb hy]
   exact crossRatioOfPair_eq_of_pairwise_ne ha (hne (.inl rfl) (.inl rfl))
     (hne (.inl rfl) (.inr rfl)) (hne (.inr rfl) (.inl rfl)) (hne (.inr rfl) (.inr rfl)) hb
 

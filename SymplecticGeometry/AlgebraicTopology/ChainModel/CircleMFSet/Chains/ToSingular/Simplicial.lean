@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
 # The chain map to singular chains after the pushforward from the simplicial circle MF-set
@@ -35,6 +36,14 @@ map of exactly one generator, and the steps above are natural in the space
 `SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`,
 `SymplecticGeometry.MFSet.chainsMap_comp_simplicialChainsIso_hom`).
 
+The chains `c f = simplexFundamentalChain τ hτ R F f` satisfy the boundary relation of singular
+simplices (`SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain`): the
+composite of chain maps that defines `c f` commutes with the differentials, the faces of the
+generator of `f` are, with the signs `(-1) ^ i`, the images of the generators of the faces
+`f ∘ dⁱ` under the face inclusions `dⁱ = PLCell.simplexFacetIncl i`
+(`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`), and the composite is natural
+in the space.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.simplexFundamentalChain`: the chain of the standard simplex of a
@@ -49,6 +58,9 @@ map of exactly one generator, and the steps above are natural in the space
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_comp_chainsToSingular_f_simplexChain`:
   after the pushforward from the simplicial circle MF-set, `chainsToSingular` sends a singular
   simplex `φ` to the pushforward along `φ` of `simplexFundamentalChain`.
+* `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain`: the singular
+  boundary of `simplexFundamentalChain` is the alternating sum of the pushforwards along the face
+  inclusions of the chains of the faces.
 
 ## References
 
@@ -193,6 +205,65 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
   rw [key _ x _ hx, ← LinearMap.comp_apply,
     ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f, ← Category.assoc,
     MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
+    MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
+    simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
+    ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
+
+attribute [local instance] PLCell.fintypeCodimOne in
+/-- **The boundary of the chains `c f` of the standard simplex** [Pardon2016, §8.7, proof of
+Lemma 8.7.10]. For a singular `(n + 1)`-simplex `f` of `E/S¹`, where `E = Y.space`, the singular
+differential of `simplexFundamentalChain τ hτ R F f` is the alternating sum over the vertices `i`
+of the pushforwards, along the inclusions `dⁱ = PLCell.simplexFacetIncl i` of the faces opposite
+to them, of the chains `simplexFundamentalChain τ hτ R F (f ∘ dⁱ)` of the faces. Under
+`PLCell.simplexHomeomorphToTop`, `dⁱ` is Mathlib's face map `toTop.map (δ i)`
+(`SymplecticGeometry.PLCell.simplexHomeomorphToTop_simplexFacetIncl_apply`). -/
+theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
+    {n : ℕ} (f : C(PLCell.simplex.{0} (n + 1), orbitRel.Quotient Circle Y.space)) :
+    (((singularChains R).obj (TopCat.of (PLCell.simplex.{0} (n + 1)))).d (n + 1) n).hom
+        (simplexFundamentalChain τ hτ R F f) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+        (((singularChains R).map (TopCat.ofHom (PLCell.simplexFacetIncl.{0} i))).f n).hom
+          (simplexFundamentalChain τ hτ R F (f.comp (PLCell.simplexFacetIncl i))) := by
+  have hs := PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one.{0} (n := n)
+  rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+    HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
+    MFSet.Family.chains_d_chainsLof_tmul, finsum_eq_sum_of_fintype, map_sum]
+  refine ((Equiv.ulift.symm.trans (PLCell.stdSimplexFacetEquiv (ULift.{0} (Fin (n + 2))))).sum_comp
+    _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
+  have he : PLCell.stdSimplexFacetEquiv (ULift.{0} (Fin (n + 2))) ⟨i⟩ =
+      ⟨PLCell.simplexFacet i, hs i⟩ :=
+    Subtype.ext ((PLCell.coe_stdSimplexFacetEquiv_apply _).trans (PLCell.simplexFacet_def i).symm)
+  rw [Equiv.trans_apply, Equiv.ulift_symm_apply, he]
+  -- The MF-set of bases of `simplicial Y.hasPrincipalOrbitBundle` is `MFSet.singular` only by
+  -- definition (`simplicial_base`), and the generator's type depends on it, so `rw` does not
+  -- match the face lemma of `MFSet.singular` here.
+  erw [MFSet.chainsLof_face_simplexFacet_singular R f (ContinuousMap.id _) i (hs i)]
+  rw [LinearMap.map_smul_of_tower]
+  congr 1
+  -- The generator with the map `dⁱ` is the image under `dⁱ` of the generator with the identity.
+  have key : MFSet.Family.chainsLof R
+      (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
+        (ContinuousMap.id _).comp (PLCell.simplexFacetIncl i)⟩ :
+          ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
+            (PLCell.simplex.{0} (n + 1))).Generator n)
+      (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
+      ((MFSet.chainsMap R (PLCell.simplexFacetIncl.{0} i)).f n).hom (MFSet.Family.chainsLof R
+        (⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
+          ContinuousMap.id _⟩ :
+          ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
+            (PLCell.simplex.{0} n)).Generator n)
+        (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
+    rw [← LinearMap.comp_apply, MFSet.chainsMap_f_chainsLof, ContinuousMap.id_comp]
+    -- This is `MFSet.CellMapFamily.postcomp_mk_id`, which `rw` does not match: the generator is
+    -- read on `PLCell.simplex n`, the cell of its index only by definition.
+    rfl
+  -- The naturality of `MFSet.simplicialChainsIso`, for the map `dⁱ`.
+  have hnat := MFSet.chainsMap_comp_simplicialChainsIso_hom
+    (X := TopCat.of (PLCell.simplex.{0} n)) R
+    (TopCat.ofHom (Y := TopCat.of (PLCell.simplex.{0} (n + 1))) (PLCell.simplexFacetIncl.{0} i))
+  rw [TopCat.hom_ofHom] at hnat
+  rw [key, ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
+    ← Category.assoc, MFSet.chainsMap_comp_chainsPushforward, Category.assoc,
     MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
     simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
