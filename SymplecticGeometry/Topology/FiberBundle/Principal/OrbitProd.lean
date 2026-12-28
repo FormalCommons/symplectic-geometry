@@ -30,8 +30,11 @@ into multiplication on the fibre coordinate, `(t (g • z)).2 = (t z).2 * g`, gi
 commutative, and its inverse sends `(b, w)` to the orbit of `(s b, w)`, where `s b` is the point
 of `Z` over `b` with coordinate `1` in `t`. The construction of a chart of an orbit space out of an
 equivariant chart of `Z` adapts the one of `SymplecticGeometry.orbitTrivializationComap` (in
-`SymplecticGeometry/Topology/FiberBundle/Principal/OrbitComap.lean`). These charts form the
-atlas `SymplecticGeometry.orbitProdAtlas`.
+`SymplecticGeometry/Topology/FiberBundle/Principal/OrbitComap.lean`). That the inverse of `t`
+sends `(b, g)` to `g • s b` is `Bundle.Trivialization.symm_apply_eq_smul_of_apply_smul`, whose
+proof adapts Tau Ceti's `Bundle.Trivialization.symm_apply_eq_smul` from an equivariant
+trivialization of a principal bundle to a chart of the orbit projection itself. These charts form
+the atlas `SymplecticGeometry.orbitProdAtlas`.
 
 Hence `q` is a Serre fibration, and when `F` is contractible, every fibre of `q` being
 homeomorphic to `F`, it is a weak homotopy equivalence, by Tau Ceti's
@@ -49,14 +52,19 @@ directly instead.
 * `SymplecticGeometry.orbitProdTrivialization`: the chart of `q` given by an equivariant chart of
   the orbit projection of `Z`.
 * `SymplecticGeometry.orbitProdAtlas`: the atlas of these charts, with model fibre `F`.
+* `SymplecticGeometry.orbitProdFstHom`: `q` as a morphism of `TopCat`.
 
 ## Main results
 
-* `SymplecticGeometry.HasPrincipalOrbitBundle.mem_serreFibrations_orbitRelQuotientMap_fst`: `q`
+* `Bundle.Trivialization.symm_apply_eq_smul_of_apply_smul`: the inverse of an equivariant chart
+  of an orbit projection.
+* `SymplecticGeometry.HasPrincipalOrbitBundle.nonempty_atlas_orbitRelQuotientMap_fst`: `q` has an
+  atlas of trivializations with model fibre `F`.
+* `SymplecticGeometry.HasPrincipalOrbitBundle.mem_serreFibrations_orbitProdFstHom`: `q`
   is a Serre fibration.
-* `SymplecticGeometry.HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitRelQuotientMap_fst`:
+* `SymplecticGeometry.HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitProdFstHom`:
   for contractible `F`, `q` is a weak homotopy equivalence.
-* `SymplecticGeometry.HasPrincipalOrbitBundle.isIso_singularHomologyMap_orbitRelQuotientMap_fst`:
+* `SymplecticGeometry.HasPrincipalOrbitBundle.isIso_singularHomologyMap_orbitProdFstHom`:
   for contractible `F`, `q` induces isomorphisms on singular homology.
 
 ## References
@@ -77,9 +85,11 @@ namespace SymplecticGeometry
 
 universe u
 
-variable {G Z F : Type*} [CommGroup G] [MulAction G Z] [MulAction G F]
+variable {G : Type*} [CommGroup G]
 
 section Trivialization
+
+variable {Z F : Type*} [MulAction G Z] [MulAction G F]
 
 /-- The map of orbit spaces induced by `MulActionHom.fst` sends the orbit of `(z, v)` to the orbit
 of `z`. -/
@@ -210,6 +220,8 @@ end Trivialization
 
 section Atlas
 
+variable {Z F : Type*} [MulAction G Z] [MulAction G F]
+
 variable [TopologicalSpace G] [ContinuousInv G] [TopologicalSpace Z] [TopologicalSpace F]
   [ContinuousSMul G F]
 
@@ -260,7 +272,7 @@ abbrev orbitProdFstHom :
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle, the projection
 `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces is a Serre fibration. -/
-theorem HasPrincipalOrbitBundle.mem_serreFibrations_orbitRelQuotientMap_fst
+theorem HasPrincipalOrbitBundle.mem_serreFibrations_orbitProdFstHom
     (h : HasPrincipalOrbitBundle G Z) :
     TopCat.serreFibrations (orbitProdFstHom (G := G) (Z := Z) F) :=
   (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.mem_serreFibrations
@@ -268,7 +280,7 @@ theorem HasPrincipalOrbitBundle.mem_serreFibrations_orbitRelQuotientMap_fst
 /-- If the orbit projection of `Z` is a principal `G`-bundle and `F` is contractible, the
 projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces is a weak homotopy equivalence: it is a Serre
 fibration, and every fibre is homeomorphic to `F`. -/
-theorem HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitRelQuotientMap_fst
+theorem HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitProdFstHom
     [ContractibleSpace F] (h : HasPrincipalOrbitBundle G Z) :
     (orbitProdFstHom (G := G) (Z := Z) F).hom.IsWeakHomotopyEquivalence := by
   obtain ⟨A⟩ := h.nonempty_atlas_orbitRelQuotientMap_fst F
@@ -280,19 +292,19 @@ theorem HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitRelQuotientMap_fs
   have (b' : Quotient (orbitRel G Z)) :
       ContractibleSpace (TopCat.Hom.fiber (𝟙 (TopCat.of (Quotient (orbitRel G Z)))) b') :=
     have : Unique (TopCat.Hom.fiber (𝟙 (TopCat.of (Quotient (orbitRel G Z)))) b') :=
-      { default := ⟨b', rfl⟩, uniq := fun x ↦ Subtype.ext x.2 }
+      { default := ⟨b', rfl⟩, uniq := fun x ↦ Subtype.ext x.property }
     inferInstance
   exact ContinuousMap.isWeakHomotopyEquivalence_of_contractibleSpace _
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle and `F` is contractible, the
 projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces induces isomorphisms on singular homology with
 coefficients in any module `M` over any ring `R`. -/
-theorem HasPrincipalOrbitBundle.isIso_singularHomologyMap_orbitRelQuotientMap_fst
+theorem HasPrincipalOrbitBundle.isIso_singularHomologyMap_orbitProdFstHom
     [ContractibleSpace F] (h : HasPrincipalOrbitBundle G Z) {R : Type*} [Ring R]
     (M : ModuleCat.{u} R) (n : ℕ) :
     IsIso (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} R) n).obj M).map
       (orbitProdFstHom (G := G) (Z := Z) F)) :=
-  (h.isWeakHomotopyEquivalence_orbitRelQuotientMap_fst (F := F)).isIso_singularHomologyMap M n
+  (h.isWeakHomotopyEquivalence_orbitProdFstHom (F := F)).isIso_singularHomologyMap M n
 
 end Fibration
 
