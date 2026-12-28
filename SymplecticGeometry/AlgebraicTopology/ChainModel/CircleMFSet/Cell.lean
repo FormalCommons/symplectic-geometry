@@ -281,12 +281,12 @@ theorem circleShear_face_comp_faceProdCircleIso (s : N.Idx) :
   have e : (circleShear N hh).idxIso ((s, ⊤) : N.Idx × circle.Idx) =
       ((s, ⊤) : N.Idx × circle.Idx) := by
     rw [circleShear_idxIso, OrderIso.refl_apply]
-  refine ConcreteCategory.hom_ext _ _ fun p => Prod.ext (Subtype.ext ?_) ?_
-  · simp [eqToHom_face_apply_coe e]
-  · simp only [CategoryTheory.comp_apply, faceProdCircleIso_apply_snd, circleShear_apply,
-      eqToHom_face_apply_coe e, Iso.face_apply_coe]
-    -- The shear of the face is by `h ∘ Subtype.val`, which `simp` does not apply to the point.
-    exact congrArg (fun x => h x + _) (faceProdCircleIso_apply_fst_coe p).symm
+  refine ConcreteCategory.hom_ext _ _ fun p => ?_
+  simp only [CategoryTheory.comp_apply, faceProdCircleIso_apply, circleShear_apply,
+    eqToHom_face_apply_coe e, Iso.face_apply_coe]
+  -- The shear of the face is by `h ∘ Subtype.val`, which `simp` does not apply to the point.
+  exact congrArg (Prod.mk _) (congrArg (fun c =>
+    HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c _) (Function.comp_apply (f := h)))
 
 end PLCell
 
@@ -673,8 +673,7 @@ total cell of the face at `s` commutes with the equivariant maps. -/
 theorem totalMap_faceProdCircleIso_apply [MulAction Circle Y] [ContinuousSMul Circle Y]
     {s : X.base.Idx} (p : X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx)) :
     (X.face s).totalMap (PLCell.faceProdCircleIso X.base s p) = X.totalMap p.val := by
-  rw [totalMap_apply, totalMap_apply, face_map_apply, PLCell.faceProdCircleIso_apply_fst_coe,
-    PLCell.faceProdCircleIso_apply_snd]
+  rw [PLCell.faceProdCircleIso_apply, totalMap_apply, totalMap_apply, face_map_apply]
 
 end Face
 
@@ -784,14 +783,16 @@ theorem Hom.face_totalIso_comp_faceProdCircleIso (f : X ⟶ X') (s : X.base.Idx)
   simp only [CategoryTheory.comp_apply]
   -- The target of `PLCell.faceProdCircleIso` is `(X.base.face s).prod PLCell.circle`, which
   -- `simp` does not match with `(X.face s).total`, so `Hom.totalIso_apply` is instantiated.
-  rw [Hom.totalIso_apply (Hom.face f s) (PLCell.faceProdCircleIso X.base s p)]
-  have h := PLCell.eqToHom_face_apply_coe (Hom.totalIso_idxIso_apply_mk f s)
-  refine Prod.ext (Subtype.ext ?_) ?_
-  · rw [PLCell.faceProdCircleIso_apply_fst_coe, h, PLCell.Iso.face_apply_coe, Hom.totalIso_apply,
-      Hom.face_baseIso_apply_coe, PLCell.faceProdCircleIso_apply_fst_coe]
-  · rw [PLCell.faceProdCircleIso_apply_snd, h, PLCell.Iso.face_apply_coe, Hom.totalIso_apply,
-      Hom.face_shift_apply, PLCell.faceProdCircleIso_apply_fst_coe,
-      PLCell.faceProdCircleIso_apply_snd]
+  rw [Hom.totalIso_apply (Hom.face f s) (PLCell.faceProdCircleIso X.base s p),
+    PLCell.faceProdCircleIso_apply, PLCell.faceProdCircleIso_apply]
+  simp only [PLCell.eqToHom_face_apply_coe (Hom.totalIso_idxIso_apply_mk f s),
+    PLCell.Iso.face_apply_coe, Hom.totalIso_apply]
+  -- The point of the base of the face is not matched with the point of the face of the base in
+  -- the statements of `Hom.face_baseIso_apply_coe` and `Hom.face_shift_apply`, so it is given.
+  let x : (X.face s).base := ⟨p.val.1, (PLCell.prod_stratum_le_iff.1 p.property).1⟩
+  exact Prod.ext (Subtype.ext (Hom.face_baseIso_apply_coe f s x).symm)
+    (congrArg (fun c => HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) c _)
+      (Hom.face_shift_apply f s x).symm)
 
 end HomFace
 
