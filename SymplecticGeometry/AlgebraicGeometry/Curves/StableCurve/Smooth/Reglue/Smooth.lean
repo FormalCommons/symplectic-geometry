@@ -87,14 +87,16 @@ theorem contDiffAt_affineChart_reglueCrossRatios (σ : (serreGraph C.data).E →
     ContDiffAt ℝ n (fun x ↦ OnePoint.affineChart (C.reglueCrossRatios y Z σ τ x q)) x₁ := by
   simp only [reglueCrossRatios_def, branchCrossRatios_def] at hq ⊢
   set B := C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ
-  have hN : ContDiff ℝ n fun x ↦ C.crossRatioNum B (C.reglueMarks y x) (C.plumbComponent q) q :=
+  have hN : ContDiff ℝ n fun x ↦
+      C.crossRatioNum B (C.reglueMarks y x) (C.crossRatioComponent q) q :=
     C.contDiff_crossRatioNum B (C.contDiff_reglueMarks_apply y) _ q
-  have hD : ContDiff ℝ n fun x ↦ C.crossRatioDen B (C.reglueMarks y x) (C.plumbComponent q) q :=
+  have hD : ContDiff ℝ n fun x ↦
+      C.crossRatioDen B (C.reglueMarks y x) (C.crossRatioComponent q) q :=
     C.contDiff_crossRatioDen B (C.contDiff_reglueMarks_apply y) _ q
   refine (hN.contDiffAt.mul (hD.contDiffAt.inv
     (OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty hq))).congr_of_eventuallyEq ?_
   filter_upwards [OnePoint.eventuallyEq_affineChart_coe_projDiv_coe
-    (f := fun x ↦ C.crossRatioNum B (C.reglueMarks y x) (C.plumbComponent q) q)
+    (f := fun x ↦ C.crossRatioNum B (C.reglueMarks y x) (C.crossRatioComponent q) q)
     hD.continuous.continuousAt hq] with x hx
   rw [hx, Pi.div_apply, div_eq_mul_inv, Pi.inv_apply]
 

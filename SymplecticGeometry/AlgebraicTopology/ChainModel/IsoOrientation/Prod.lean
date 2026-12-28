@@ -88,6 +88,9 @@ change places.
   product orientation `x ⊗ (y ⊗ w)` of `(s, (t, r))`.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodAssoc_comp_orientationProd`: the same, as an
   equality of linear maps through `TensorProduct.assoc`.
+* `SymplecticGeometry.PLCell.orientationEquiv_inv_prodAssoc_orientationProd_tmul`: the transport
+  along `inv (PLCell.prodAssoc X Y Z)` of the product orientation `x ⊗ (y ⊗ w)` of `(s, (t, r))`
+  is the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)`.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`: the transport
   along `f.prod g` of the product orientation `x ⊗ y` of `(s, t)` is the product orientation of
   the transports of `x` along `f` and of `y` along `g`.
@@ -103,6 +106,8 @@ change places.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_orientationProd_tmul`: the transport
   along `PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)` is
   `(-1) ^ (Y.dim t * Z.dim r)` times the product orientation `(x ⊗ w) ⊗ y` of `((s, r), t)`.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_comp_orientationProd`: the same, as
+  an equality of linear maps through `TensorProduct.rightComm`.
 
 ## References
 
@@ -409,6 +414,20 @@ theorem Iso.orientationEquiv_prod_comp_orientationProd (f : X ⟶ X') (g : Y ⟶
 end IsoProd
 
 open CategoryTheory in
+/-- **Product orientations and the inverse of the associator**, on pure tensors. For orientations
+`x`, `y`, `w` of strata `s` of `X`, `t` of `Y` and `r` of `Z`, the transport along
+`inv (PLCell.prodAssoc X Y Z)` of the product orientation `x ⊗ (y ⊗ w)` of `(s, (t, r))`
+(`PLCell.orientationProd`, applied twice) is the product orientation `(x ⊗ y) ⊗ w` of
+`((s, t), r)`, with no sign. -/
+theorem orientationEquiv_inv_prodAssoc_orientationProd_tmul (s : X.Idx) (t : Y.Idx) (r : Z.Idx)
+    (x : X.orientation s) (y : Y.orientation t) (w : Z.orientation r) :
+    Iso.orientationEquiv (inv (prodAssoc X Y Z)) (inv_prodAssoc_idxIso_apply_mk s t r)
+        (X.orientationProd (Y.prod Z) s (t, r) (x ⊗ₜ Y.orientationProd Z t r (y ⊗ₜ w))) =
+      (X.prod Y).orientationProd Z (s, t) r (X.orientationProd Y s t (x ⊗ₜ y) ⊗ₜ w) := by
+  rw [Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk s t r),
+    ← orientationEquiv_prodAssoc_orientationProd_tmul, LinearEquiv.symm_apply_apply]
+
+open CategoryTheory in
 /-- **Product orientations and the interchange of the last two factors**, on pure tensors. For
 orientations `x`, `y`, `w` of strata `s` of `X`, `t` of `Y` and `r` of `Z`, the transport along
 `PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)`
@@ -426,9 +445,7 @@ theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.I
       ((s, (r, t)) : (X.prod (Z.prod Y)).Idx) :=
     (Iso.prod_idxIso_apply_mk (𝟙 X) (prodComm Y Z) s ((t, r) : (Y.prod Z).Idx)).trans
       (Prod.ext hX (prodComm_idxIso_apply_mk t r))
-  have h₃ : (inv (prodAssoc X Z Y)).idxIso ((s, (r, t)) : (X.prod (Z.prod Y)).Idx) =
-      (((s, r), t) : ((X.prod Z).prod Y).Idx) := by
-    rw [inv_idxIso, OrderIso.symm_apply_eq, prodAssoc_idxIso_apply_mk]
+  have h₃ := inv_prodAssoc_idxIso_apply_mk s r t
   -- `PLCell.prodRightComm` is this composite of associators and the symmetry, compared on points.
   have he : prodRightComm X Y Z =
       prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) :=
@@ -441,8 +458,23 @@ theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.I
     Iso.orientationEquiv_prod_orientationProd_tmul _ _ hX (prodComm_idxIso_apply_mk t r),
     Iso.orientationEquiv_id, LinearEquiv.refl_apply, orientationEquiv_prodComm_orientationProd_tmul,
     TensorProduct.tmul_smul, map_zsmul, map_zsmul,
-    Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk s r t),
-    ← orientationEquiv_prodAssoc_orientationProd_tmul, LinearEquiv.symm_apply_apply]
+    orientationEquiv_inv_prodAssoc_orientationProd_tmul]
+
+/-- **Product orientations and the interchange of the last two factors**, as an equality of
+linear maps: the transport along `PLCell.prodRightComm X Y Z` of the product orientation of
+`((s, t), r)` is `(-1) ^ (Y.dim t * Z.dim r)` times the product orientation of `((s, r), t)`
+after the interchange `TensorProduct.rightComm` of the last two factors. -/
+theorem orientationEquiv_prodRightComm_comp_orientationProd (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    ((prodRightComm X Y Z).orientationEquiv (prodRightComm_idxIso_apply_mk s t r)).toLinearMap ∘ₗ
+        ((X.prod Y).orientationProd Z (s, t) r).toLinearMap ∘ₗ
+          LinearMap.rTensor (Z.orientation r) (X.orientationProd Y s t).toLinearMap =
+      (-1 : ℤ) ^ (Y.dim t * Z.dim r) •
+        (((X.prod Z).orientationProd Y (s, r) t).toLinearMap ∘ₗ
+          LinearMap.rTensor (Y.orientation t) (X.orientationProd Z s r).toLinearMap ∘ₗ
+            (TensorProduct.rightComm ℤ (X.orientation s) (Y.orientation t)
+              (Z.orientation r)).toLinearMap) :=
+  TensorProduct.ext_threefold fun x y w ↦
+    orientationEquiv_prodRightComm_orientationProd_tmul s t r x y w
 
 end PLCell
 

@@ -75,8 +75,6 @@ by the Plücker relation, giving `0`, `∞` or `1`, the values of `crossRatioOfP
   finite on an open set.
 * `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
   quadruple with a coincidence of which no three points coincide.
-* `OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq`: the value of `crossRatioExtend` at
-  a quadruple with two coincidences at complementary pairs.
 * `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples,
   in neither of which three points coincide, whose coincidences are at complementary pairs.
 * `OnePoint.crossRatioExtend_smul`: Möbius invariance of `crossRatioExtend`.
@@ -207,29 +205,22 @@ theorem crossRatioExtend_of_pairwise_ne {x : Fin 4 → OnePoint K} (h01 : x 0 �
   simp [crossRatioExtend_def, h01, h02, h12]
 
 /-- The value of `crossRatioExtend` at a quadruple with the coincidence `x i = x j` that is
-injective away from one position: a step of `crossRatioExtend_eq_crossRatioOfPair`. -/
+injective away from the position `i`: a step of `crossRatioExtend_eq_crossRatioOfPair`. -/
 private theorem crossRatioExtend_eq_crossRatioOfPair_of_injOn {x : Fin 4 → OnePoint K}
-    {i j k : Fin 4} (hij : i ≠ j) (hp : x i = x j) (hinj : InjOn x {k}ᶜ) :
+    {i j : Fin 4} (hij : i ≠ j) (hp : x i = x j) (hinj : InjOn x {i}ᶜ) :
     crossRatioExtend x = crossRatioOfPair K i j := by
-  wlog hk : k = i generalizing i j
-  · rw [crossRatioOfPair_comm]
-    refine this hij.symm hp.symm ?_
-    by_contra hkj
-    exact hij (hinj (Ne.symm hk) (Ne.symm hkj) hp)
-  subst hk
-  -- Two points of `x` differ unless their positions are `k` and `j`.
-  have hd (m n : Fin 4) (hmn : m ≠ n) (h₁ : m ≠ k ∨ n ≠ j) (h₂ : m ≠ j ∨ n ≠ k) : x m ≠ x n :=
+  -- Two points of `x` differ unless their positions are `i` and `j`.
+  have hd (m n : Fin 4) (hmn : m ≠ n) (h₁ : m ≠ i ∨ n ≠ j) (h₂ : m ≠ j ∨ n ≠ i) : x m ≠ x n :=
     hinj.ne_of_eq_of_compl_singleton hij hp hmn h₁ h₂
-  fin_cases k <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at *
+  fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at *
   all_goals first
     | exact absurd rfl hij
     | simp [crossRatioExtend_def, hp, hd, crossRatioOfPair_def]
 
-/-- **`crossRatioExtend` at a quadruple with two coincidences.** If the positions `i`, `j`, `k`,
-`l` are pairwise distinct, `x i = x j`, `x k = x l` and `x i ≠ x k`, then `crossRatioExtend x` is
-`crossRatioOfPair K i j`, equal to `crossRatioOfPair K k l` by
-`crossRatioOfPair_eq_of_pairwise_ne`. -/
-theorem crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq {x : Fin 4 → OnePoint K}
+/-- The value of `crossRatioExtend` at a quadruple with the coincidences `x i = x j` and
+`x k = x l` at complementary pairs of positions, where `x i ≠ x k`: a step of
+`crossRatioExtend_eq_crossRatioOfPair`. -/
+private theorem crossRatioExtend_eq_crossRatioOfPair_of_eq_of_eq {x : Fin 4 → OnePoint K}
     {i j k l : Fin 4} (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l)
     (hkl : k ≠ l) (hxij : x i = x j) (hxkl : x k = x l) (hxik : x i ≠ x k) :
     crossRatioExtend x = crossRatioOfPair K i j := by
@@ -253,7 +244,7 @@ theorem crossRatioExtend_eq_crossRatioOfPair {x : Fin 4 → OnePoint K}
   -- Otherwise `x` is injective away from `i`.
   have hxil : x i ≠ x l := hp ▸ h3.apply_ne hij hil hjl hp
   have hall : ∀ m : Fin 4, m = i ∨ m = j ∨ m = k ∨ m = l := by omega
-  refine crossRatioExtend_eq_crossRatioOfPair_of_injOn hij hp (k := i) fun m hm n hn hmn ↦ ?_
+  refine crossRatioExtend_eq_crossRatioOfPair_of_injOn hij hp fun m hm n hn hmn ↦ ?_
   rcases hall m with rfl | rfl | rfl | rfl <;> rcases hall n with rfl | rfl | rfl | rfl <;>
     simp_all [eq_comm]
 

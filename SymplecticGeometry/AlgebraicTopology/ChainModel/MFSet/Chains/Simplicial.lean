@@ -223,7 +223,7 @@ theorem simplicial_generator_idx (g : (simplicial.{u}.cellMapFamily X).Generator
 /-- The **generator of a singular simplex**: the generator of degree `n` of the chains of the
 standard simplicial MF-set with the index `n`, whose map is the singular `n`-simplex `σ` of `X`,
 read on the standard `n`-simplex of the chain model through the homeomorphism
-`PLCell.simplexHomeomorphToTop` with Mathlib's topological simplex.
+`PLCell.simplexHomeomorphStdSimplex` with `Convexity.StdSimplex ℝ (Fin (n + 1))`.
 
 The body is exposed and `implicit_reducible`, so that its index is `n` when implicit arguments
 are unified, as for the summand of its chains. -/
@@ -233,7 +233,7 @@ def simplicialGenerator (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
   idx := ⟨n⟩
   dim_top := PLCell.simplex_dim_top
   val := (X.toSSetObjEquiv _ σ).comp
-    ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap
+    (PLCell.simplexHomeomorphStdSimplex n).toContinuousMap
 
 /-- The generator of a singular `n`-simplex has the index `n`. -/
 @[simp]
@@ -251,7 +251,7 @@ theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
-  (rfl)
+  congrArg (X.toSSetObjEquiv _ σ) (PLCell.simplexHomeomorphStdSimplex_apply x)
 
 example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).val x =
@@ -269,12 +269,13 @@ theorem simplicialGenerator_val_apply' (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     DFunLike.coe (F := C(simplicial.cell (simplicialGenerator σ).idx, X))
         (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
-  (rfl)
+  congrArg (X.toSSetObjEquiv _ σ) (PLCell.simplexHomeomorphStdSimplex_apply x)
 
 variable (X n) in
 /-- **The generators of degree `n` of the chains of the standard simplicial MF-set are the
-singular `n`-simplices.** A generator goes to its map, read on Mathlib's topological simplex
-through the inverse of `PLCell.simplexHomeomorphToTop`, after the isomorphism `eqToHom` of cells
+singular `n`-simplices.** A generator goes to its map, read on
+`Convexity.StdSimplex ℝ (Fin (n + 1))` through the inverse of
+`PLCell.simplexHomeomorphStdSimplex`, after the isomorphism `eqToHom` of cells
 along `SymplecticGeometry.MFSet.simplicial_generator_idx`; a singular simplex goes to its
 generator `SymplecticGeometry.MFSet.simplicialGenerator`. -/
 def simplicialGeneratorEquiv :
@@ -282,7 +283,7 @@ def simplicialGeneratorEquiv :
   toFun g := (X.toSSetObjEquiv _).symm ((g.val.comp
     (ContinuousMap.ofClass (ConcreteCategory.hom
       (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm))))).comp
-    ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).symm.toContinuousMap)
+    (PLCell.simplexHomeomorphStdSimplex n).symm.toContinuousMap)
   invFun := simplicialGenerator
   left_inv g := CellMapFamily.generator_ext (simplicial_generator_idx g).symm fun x => by
     simp
@@ -297,16 +298,16 @@ theorem simplicialGeneratorEquiv_symm_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌
   (rfl)
 
 /-- `SymplecticGeometry.MFSet.simplicialGeneratorEquiv` sends a generator `g` to the singular
-simplex whose value at a point `x` of Mathlib's topological simplex is the value of the map of `g`
-at the point of the standard simplex that corresponds to `x`, through the inverse of
-`PLCell.simplexHomeomorphToTop` and the isomorphism `eqToHom` of cells along
+simplex whose value at a point `x` of `Convexity.StdSimplex ℝ (Fin (n + 1))` is the value of the
+map of `g` at the point of the standard simplex that corresponds to `x`, through the inverse of
+`PLCell.simplexHomeomorphStdSimplex` and the isomorphism `eqToHom` of cells along
 `SymplecticGeometry.MFSet.simplicial_generator_idx`. -/
 theorem simplicialGeneratorEquiv_apply (g : (simplicial.{u}.cellMapFamily X).Generator n)
     (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
     X.toSSetObjEquiv _ (simplicialGeneratorEquiv X n g) x =
       g.val (ConcreteCategory.hom
         (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm))
-        ((PLCell.simplexHomeomorphToTop n).symm ⟨x⟩)) := by
+        ((PLCell.simplexHomeomorphStdSimplex n).symm x)) :=
   (rfl)
 
 /-- `SymplecticGeometry.MFSet.simplicialGeneratorEquiv` sends the generator of a singular simplex
@@ -425,7 +426,9 @@ theorem chainsLof_face_simplexFacet_simplicialGenerator (σ : (TopCat.toSSet.obj
   refine (CellMapFamily.face_val_apply _ _ hs x).trans ?_
   refine (congrArg (X.toSSetObjEquiv _ σ) ?_).trans
     (TopCat.toSSetObjEquiv_δ_apply σ i _).symm
-  exact PLCell.down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i x
+  exact (PLCell.simplexHomeomorphStdSimplex_apply _).trans
+    ((PLCell.down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i x).trans
+      (congrArg _ (PLCell.simplexHomeomorphStdSimplex_apply _).symm))
 
 open scoped Classical in
 /-- The morphism out of the chains of degree `n` of the standard simplicial MF-set to an
