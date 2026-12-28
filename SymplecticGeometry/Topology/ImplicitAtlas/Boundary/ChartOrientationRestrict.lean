@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegZeroSetSliceSign
 import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
+import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
 /-!
 # The boundary maps of the chart orientation sheaves and the comparisons of the charts
@@ -171,6 +172,88 @@ theorem chartOrientationSheafBoundaryMapPushforward_def (I : Finset A) :
           (𝒜.ofHom_footprintBoundaryInclusion_comp_subtypeVal I)).hom.app _ :=
   (rfl)
 
+/-- For an open `D` of an open `U` of `X`, the preimage in `∂V_I` of the image of the preimage of
+`D` in `∂X` is the preimage under `i_I` of the preimage of the image of `D` in `V_I`. -/
+private theorem map_functor_obj_map_eq_map_map_functor_obj (I : Finset A)
+    (U : Opens (TopCat.of X)) (D : Opens U) :
+    (Opens.map (ofHom (ContinuousMap.subtypeVal
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))).obj
+      (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
+          U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+        ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D)) =
+      (Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj
+        ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+          (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) := by
+  ext v
+  constructor
+  · rintro ⟨a, ha, hav⟩
+    exact ⟨_, ha, (congrArg Subtype.val hav).trans (𝒜.coe_footprintBoundaryInclusion_apply I v).symm⟩
+  · rintro ⟨⟨b, hbU⟩, hb, hbv⟩
+    have hbv' : b = ((v : bd) : X) := hbv.trans (𝒜.coe_footprintBoundaryInclusion_apply I v)
+    subst hbv'
+    exact ⟨⟨(v : bd), hbU⟩, hb, rfl⟩
+
+/-- The restriction to `U` of `chartOrientationSheafBoundaryMapPushforward`, read through
+`TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`, on a section over an
+open `D` of `U`: it is the image of the section under `chartOrientationSheafBoundaryMap`,
+restricted along `map_functor_obj_map_eq_map_map_functor_obj`. -/
+private theorem pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply
+    (I : Finset A) (U : Opens (TopCat.of X)) (D : Opens U)
+    (s : (U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+      (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I))).obj.obj (op D)) :
+    eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) _)
+      (eqToHom (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
+          U).sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I))
+          ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D))
+        (((Opens.pushforwardCompSheafRestrictIsoRestrictPreimage
+          (ofHom (ContinuousMap.subtypeVal bd)) U (ModuleCat.{w} k)).hom.app _).hom.app (op D)
+          ((U.sheafRestrict.map (𝒜.chartOrientationSheafBoundaryMapPushforward k I)).hom.app
+            (op D) s))) =
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I).obj.map
+        (eqToHom (𝒜.map_functor_obj_map_eq_map_map_functor_obj I U D)).op
+        ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) _).hom
+          ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app _
+            (eqToHom (Sheaf.pushforward_obj_obj_obj
+                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
+                (𝒜.chartOrientationSheaf k I) (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
+              (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
+                (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+                  (𝒜.chartOrientationSheaf k I)) D) s)))) := by
+  rw [Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app,
+    chartOrientationSheafBoundaryMapPushforward_def, Functor.map_comp]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply, Sheaf.pushforwardCompPushforwardIso_hom_app, eqToHom_map,
+    Sheaf.pushforwardObjObjIso_hom_def, ObjectProperty.eqToHom_hom,
+    eqToHom_app]
+  have hE : ((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
+      U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+        ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D) =
+      (Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
+        (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D) := by
+    ext v
+    constructor
+    · rintro ⟨a, ha, rfl⟩
+      exact ⟨_, ha, rfl⟩
+    · rintro ⟨⟨b, hbU⟩, hb, hbv⟩
+      change b = (v : X) at hbv
+      subst hbv
+      exact ⟨⟨v, hbU⟩, hb, rfl⟩
+  rw [show (homOfLE _ : _ ⟶ _) = eqToHom hE from Subsingleton.elim _ _, eqToHom_op, eqToHom_op,
+    eqToHom_map, eqToHom_map]
+  -- the remaining maps are transports along equalities of the sections of `𝓛'_I` over equal opens
+  apply eq_of_heq
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.trans ?_ (TauCeti.eqToHom_apply_heq _ _).symm
+  exact heq_of_eq (ConcreteCategory.id_apply _).symm
+
 /-- **The boundary maps of the chart orientation sheaves commute with the comparisons of the
 charts.** Let `I ⊆ J`, `U` an open of `X` inside `V_I ∩ V_J`, and `U'` its preimage in `∂X`, which
 lies in `∂V_I ∩ ∂V_J`. On `U`, the restriction of the boundary map
@@ -244,6 +327,7 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
     k h _ (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUI)
     (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUJ) _ _ z' hy]
   erw [Iso.hom_inv_id_apply]
+  trace_state
   sorry
 
 end TauCeti.ImplicitAtlasWithBoundary
