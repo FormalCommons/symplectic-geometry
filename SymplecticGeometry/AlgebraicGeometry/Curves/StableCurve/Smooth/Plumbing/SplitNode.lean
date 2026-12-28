@@ -469,8 +469,7 @@ theorem branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode {C : TreeCurve 
       (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1])
       τ' (some f, false)
-    -- `rw` fails, as for `h₅` below.
-    erw [serreGraph_rev] at this
+    rw [serreGraph_rev] at this
     simpa [extendBubbleNode_some_false, extendBubbleNode_some_self_true, det_fin_two_of]
       using this
   have h₄ : (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
@@ -482,8 +481,7 @@ theorem branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode {C : TreeCurve 
       (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1])
       τ' (none, true)
-    -- `rw` fails, as for `h₅` below.
-    erw [serreGraph_rev] at this
+    rw [serreGraph_rev] at this
     simpa [extendBubbleNode_none_false, extendBubbleNode_none_true, det_fin_two_of] using this
   have h₅ : C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, false) =
       Z (f, false) * !![1, σ (f, false); 0, 1] * !![0, τ' (some f) * τ' none; 1, 0] *
