@@ -119,11 +119,13 @@ theorem weights_simplexHomeomorphToTop_symm_apply {n : ℕ}
 /-! ### The homeomorphism with `Convexity.StdSimplex` -/
 
 /-- The **standard `n`-simplex of the chain model as `Convexity.StdSimplex ℝ (Fin (n + 1))`**,
-the source of the continuous maps of `TopCat.toSSetObjEquiv`: the homeomorphism
-`simplexHomeomorphToTop n` to Mathlib's topological simplex, followed by `Homeomorph.ulift`. -/
+the source of the continuous maps of `TopCat.toSSetObjEquiv`: the weights of a point, indexed by
+`ULift (Fin (n + 1))`, are pushed forward along `ULift.down` (`Equiv.stdSimplexHomeomorph` along
+`Equiv.ulift`). It is `simplexHomeomorphToTop n` followed by `Homeomorph.ulift`
+(`simplexHomeomorphStdSimplex_apply`). -/
 def simplexHomeomorphStdSimplex (n : ℕ) :
     simplex.{u} n ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 1)) :=
-  (simplexHomeomorphToTop n).trans Homeomorph.ulift
+  Equiv.ulift.stdSimplexHomeomorph
 
 /-- The homeomorphism with `Convexity.StdSimplex` sends a point to the point of
 `Convexity.StdSimplex` of its image under the homeomorphism with Mathlib's topological
@@ -139,8 +141,21 @@ theorem simplexHomeomorphStdSimplex_symm_apply {n : ℕ}
     (y : Convexity.StdSimplex ℝ (Fin (n + 1))) :
     ((simplexHomeomorphStdSimplex.{u} n).symm y :
         Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1)))) =
-      Convexity.StdSimplex.map ULift.up y :=
-  coe_simplexHomeomorphToTop_symm_apply _
+      Convexity.StdSimplex.map ULift.up y := by
+  rw [simplexHomeomorphStdSimplex, Equiv.stdSimplexHomeomorph_symm,
+    Equiv.coe_stdSimplexHomeomorph, Equiv.ulift_symm_apply]
+
+/-- The inverse of the homeomorphism with `Convexity.StdSimplex` keeps the barycentric
+coordinates. -/
+@[simp]
+theorem weights_simplexHomeomorphStdSimplex_symm_apply {n : ℕ}
+    (y : Convexity.StdSimplex ℝ (Fin (n + 1))) (i : ULift.{u} (Fin (n + 1))) :
+    Convexity.StdSimplex.weights
+        ((simplexHomeomorphStdSimplex.{u} n).symm y :
+          Convexity.StdSimplex ℝ (ULift.{u} (Fin (n + 1)))) i =
+      y.weights i.down := by
+  rw [simplexHomeomorphStdSimplex_symm_apply]
+  exact Convexity.StdSimplex.weights_map_apply_of_injective ULift.up_injective _ i.down
 
 /-- The homeomorphism with Mathlib's topological simplex, applied to the inverse of the
 homeomorphism with `Convexity.StdSimplex` at `y`, is the lift of `y`. -/
