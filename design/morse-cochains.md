@@ -281,7 +281,11 @@ chooses, and its issue fixes this list when it does:
 - (a) for an orientation of `unstableTangent g hf p` and a point $z$ of
   $W^u(p)$, an orientation of the tangent space of $W^u(p)$ at $z$, which
   reverses with the given orientation, is the given one at $z=p$, and is
-  carried to itself by the derivative of the flow (point 1 of #17663);
+  carried to itself by the derivative of the flow (point 1 of #17663):
+  `unstableSetOrientation`, with `unstableSetOrientation_neg`,
+  `unstableSetOrientation_self` and
+  `orientationMap_unstableSetTangentEquiv_unstableSetOrientation`, in
+  `Gradient/Orientation/Unstable.lean`;
 - (b) for an orientation of `unstableTangent g hf q` and a point $z$ of
   $W^s(q)$, an orientation of the quotient of `TangentSpace 𝓘(ℝ, E) z` by
   the tangent space of $W^s(q)$, with the same properties; this is the

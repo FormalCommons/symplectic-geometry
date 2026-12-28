@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
+public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
@@ -27,7 +30,11 @@ The chart's properties are taken as hypotheses, so that any chart with them can 
 
 The first two results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`
 (`SymplecticGeometry.Geometry.Manifold.TangentCone.Basic`), which rests on Tau Ceti's
-`TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`.
+`TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`. The existence of a chart for the unstable set
+is the case `n = 1` of `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`, for
+the projection that
+`TauCeti.IsManifoldNondegenerateCriticalPoint.exists_projection_exponential_bounds_neg_mgradient`
+gives.
 
 ## Main results
 
@@ -40,6 +47,11 @@ The first two results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_
   `SymplecticGeometry.map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range`: the same, read
   in the chart: the differential of `q` carries these tangent spaces onto `ker P` and onto the
   range of `P`.
+* `SymplecticGeometry.exists_mem_maximalAtlas_closedBall_unstableSet_negGradientFlow_iff`: a
+  chart of the maximal `C¹` atlas with these properties for the unstable set exists at every
+  nondegenerate critical point.
+* `SymplecticGeometry.apply_chart_eq_zero_of_mem_unstableSet`: in such a chart, `P` vanishes at
+  the reading of each point of the unstable set in the closed ball.
 
 ## References
 
@@ -51,7 +63,7 @@ The first two results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_
 
 public section
 
-open Bundle Metric Set TauCeti
+open Bundle Metric Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -153,6 +165,42 @@ theorem map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range
   exact Submodule.map_comap_eq_of_surjective (isInvertible_mfderiv_chart
     (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq)
     (q.map_target (hρq (mem_closedBall_zero_iff.2 hz.le)))).surjective _
+
+variable {g} in
+/-- **Box charts for the unstable set exist.** At a nondegenerate critical point `p` of `f` there
+are a chart `q` of the maximal `C¹` atlas with `p` in its source and `q p = 0`, a linear map `P`
+and a radius `ρ > 0` such that the closed ball of radius `ρ` lies in the target of `q` and, for
+`w` in it, `q.symm w` lies in the unstable set of `p` exactly when `P w = 0`. -/
+theorem exists_mem_maximalAtlas_closedBall_unstableSet_negGradientFlow_iff
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    ∃ (q : OpenPartialHomeomorph M E) (P : E →L[ℝ] E) (ρ : ℝ),
+      q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M ∧ p ∈ q.source ∧ q p = 0 ∧ 0 < ρ ∧
+      closedBall (0 : E) ρ ⊆ q.target ∧
+      ∀ w ∈ closedBall (0 : E) ρ,
+        (q.symm w ∈ (negGradientFlow g hf).unstableSet p ↔ P w = 0) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  let A : E →L[ℝ] E :=
+    LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+  have hA : (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p :=
+    LinearMap.coe_toContinuousLinearMap _
+  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
+    hp.exists_projection_exponential_bounds_neg_mgradient g hA
+  obtain ⟨q, hq, hpq, hqp, -, ρ, hρ, r, hρr, hrq, hq'⟩ :=
+    exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf le_rfl hf hp hA hP hAP hα hs hu
+  exact ⟨q, P, ρ, hq, hpq, hqp, hρ, (closedBall_subset_closedBall hρr).trans hrq,
+    fun w hw ↦ (hq' w hw).2.2.2⟩
+
+variable {g} in
+/-- In a box chart, `P` vanishes at the reading of every point of the unstable set that the chart
+sends into the closed ball of radius `ρ`. -/
+theorem apply_chart_eq_zero_of_mem_unstableSet {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p : M}
+    {P : E →L[ℝ] E} {q : OpenPartialHomeomorph M E} {ρ : ℝ}
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      (q.symm w ∈ (negGradientFlow g hf).unstableSet p ↔ P w = 0))
+    {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet p) (hyq : y ∈ q.source)
+    (hyρ : ‖q y‖ ≤ ρ) : P (q y) = 0 :=
+  (hU (q y) (by simpa using hyρ)).1 (by rwa [q.left_inv hyq])
 
 end SymplecticGeometry
 
