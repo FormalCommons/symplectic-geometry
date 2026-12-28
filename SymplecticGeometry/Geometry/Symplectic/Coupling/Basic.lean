@@ -399,12 +399,9 @@ space and on `P × [a, b]` by the maps of its right actions, `z • x = x • z`
 circle acting trivially on the interval (`MulAction.trivial`). These actions are local instances
 of this section. -/
 
-/-- The trivial right action of `Circle` on the interval. It is a reducible definition rather than
-an anonymous local instance, so that the actions on `P × [a, b]` below unfold to it in the
-smoothness and moment-map proofs of this section. -/
-private abbrev intervalRightAction : MulAction Circleᵐᵒᵖ (Set.Icc a b) := .trivial _ _
-
-attribute [local instance] intervalRightAction
+/- Private, since `MulAction.trivial` is imported privately here and a public local instance
+would refer to it from the public section. -/
+private local instance : MulAction Circleᵐᵒᵖ (Set.Icc a b) := .trivial _ _
 
 /-- The left action of `Circle` on the total space, `z • x = x • z`. -/
 private abbrev totalSpaceLeftAction : MulAction Circle (ManifoldTotalSpace Circle P) :=
