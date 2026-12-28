@@ -306,10 +306,9 @@ theorem isZero_stalk_pushforward_footprintBoundaryInclusion {C : Type*} [Categor
     {x : 𝒜.footprint I} (hx : x ∈ 𝒜.footprintInteriorOpens I) :
     Limits.IsZero
       (((Sheaf.pushforward C (ofHom (𝒜.footprintBoundaryInclusion I))).obj F).presheaf.stalk x) :=
-  TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range _ _ fun h ↦ by
-    rw [ConcreteCategory.hom_ofHom, (𝒜.isClosed_range_footprintBoundaryInclusion I).closure_eq,
-      range_footprintBoundaryInclusion] at h
-    exact hx h
+  TopCat.Sheaf.isZero_stalk_pushforward_of_isClosed_range _
+    (by rw [ConcreteCategory.hom_ofHom]; exact 𝒜.isClosed_range_footprintBoundaryInclusion I) F
+    (by rw [ConcreteCategory.hom_ofHom, range_footprintBoundaryInclusion]; exact hx)
 
 end Inclusions
 
