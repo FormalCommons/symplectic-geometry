@@ -395,31 +395,25 @@ variable (Y M M' M'')
 `0`, and are the associator `MFSet.prodAssoc` of the MF-sets of bases and its inverse. -/
 def prodMFSetAssoc : (Y.prodMFSet M).prodMFSet M' ≅ Y.prodMFSet (M.prod M') where
   hom :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (MFSet.prodAssoc Y.base M M').hom
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map p n := by
-        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply]
+    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (MFSet.prodAssoc Y.base M M').hom
+      fun p n => by
+        rw [ContinuousMap.id_apply]
         -- Both sides are `Y.map p.1.1 n.1.1`: the maps of the two products send a point to the
         -- image of its first coordinate, and `PLCell.prodAssoc` reassociates the coordinates.
         exact congrArg (fun x => Y.map p.1.1 x.1) (congrFun
-          (PLCell.coe_prodAssoc (Y.base.cell p.1.1) (M.cell p.1.2) (M'.cell p.2)) n :) }
+          (PLCell.coe_prodAssoc (Y.base.cell p.1.1) (M.cell p.1.2) (M'.cell p.2)) n :)
   inv :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (MFSet.prodAssoc Y.base M M').inv
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map q n := by
-        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply, MFSet.prodAssoc_inv_iso]
+    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (MFSet.prodAssoc Y.base M M').inv
+      fun q n => by
+        rw [ContinuousMap.id_apply, MFSet.prodAssoc_inv_iso]
         -- As for the morphism, with the inverse of `PLCell.prodAssoc`.
         exact congrArg (fun x => Y.map q.1 x.1.1) (congrFun
-          (PLCell.coe_inv_prodAssoc (Y.base.cell q.1) (M.cell q.2.1) (M'.cell q.2.2)) n :) }
+          (PLCell.coe_inv_prodAssoc (Y.base.cell q.1) (M.cell q.2.1) (M'.cell q.2.2)) n :)
   hom_inv_id := hom_ext (rfl) (MFSet.prodAssoc Y.base M M').hom_inv_id
   inv_hom_id := hom_ext (rfl) (MFSet.prodAssoc Y.base M M').inv_hom_id
 
+-- The morphisms are `Hom.ofBase …`, whose lemmas do not apply here: the spaces and bases given
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
 @[simp]
 theorem prodMFSetAssoc_hom_spaceMap :
     Hom.spaceMap (prodMFSetAssoc Y M M').hom = ContinuousMap.id _ :=
@@ -486,32 +480,24 @@ theorem prodMFSetAssoc_pentagon :
 are the right unitor `MFSet.prodPoint` of the MF-set of bases and its inverse. -/
 def prodMFSetPoint : Y.prodMFSet MFSet.point ≅ Y where
   hom :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (MFSet.prodPoint Y.base).hom
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map p n := by
-        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply, MFSet.prodPoint_hom_iso]
-        -- Both sides are `Y.map p.1 n.1`: the index `(MFSet.prodPoint Y.base).hom.map p` is `p.1`
-        -- by definition (`MFSet.prodPoint_hom_map`), and `PLCell.prodSimplexZero` is the first
-        -- projection; the point depends on the index, so `rw` cannot replace it.
-        exact congrArg (Y.map p.1) (congrFun (PLCell.coe_prodSimplexZero (Y.base.cell p.1)) n :) }
+    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (MFSet.prodPoint Y.base).hom fun p n => by
+      rw [ContinuousMap.id_apply, MFSet.prodPoint_hom_iso]
+      -- Both sides are `Y.map p.1 n.1`: the index `(MFSet.prodPoint Y.base).hom.map p` is `p.1`
+      -- by definition (`MFSet.prodPoint_hom_map`), and `PLCell.prodSimplexZero` is the first
+      -- projection; the point depends on the index, so `rw` cannot replace it.
+      exact congrArg (Y.map p.1) (congrFun (PLCell.coe_prodSimplexZero (Y.base.cell p.1)) n :)
   inv :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (MFSet.prodPoint Y.base).inv
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map i n := by
-        rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply, MFSet.prodPoint_inv_iso]
-        -- The index `(MFSet.prodPoint Y.base).inv.map i` is `(i, PUnit.unit)` by definition
-        -- (`MFSet.prodPoint_inv_map`), and the map of the product there sends `(n, _)` to
-        -- `Y.map i n`.
-        exact congrArg (fun x => Y.map i x.1) (PLCell.inv_prodSimplexZero_apply (Y.base.cell i) n) }
+    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (MFSet.prodPoint Y.base).inv fun i n => by
+      rw [ContinuousMap.id_apply, MFSet.prodPoint_inv_iso]
+      -- The index `(MFSet.prodPoint Y.base).inv.map i` is `(i, PUnit.unit)` by definition
+      -- (`MFSet.prodPoint_inv_map`), and the map of the product there sends `(n, _)` to
+      -- `Y.map i n`.
+      exact congrArg (fun x => Y.map i x.1) (PLCell.inv_prodSimplexZero_apply (Y.base.cell i) n)
   hom_inv_id := hom_ext (rfl) (MFSet.prodPoint Y.base).hom_inv_id
   inv_hom_id := hom_ext (rfl) (MFSet.prodPoint Y.base).inv_hom_id
 
+-- The morphisms are `Hom.ofBase …`, whose lemmas do not apply here: the spaces and bases given
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
 @[simp]
 theorem prodMFSetPoint_hom_spaceMap :
     Hom.spaceMap (prodMFSetPoint Y).hom = ContinuousMap.id _ :=
