@@ -715,8 +715,8 @@ include hZ hw₀ in
 /-- **Near `(0, 0, x₀, w₀)` the extra point is at no node that stays.** If `w₀` is independent of
 the coordinates in `y` of the special points of `v`, then for `(((σ, τ), x), w)` near
 `(((0, 0), x₀), w₀)` the coordinates `w` are proportional to the coordinates `Z e *ᵥ ![σ e, 1]`
-of no moved flag point of `v`, so that the hypothesis `hn` of `TreeCurve.reglueMove_eq_mkD`
-holds. -/
+of no moved flag point of `v` whose node stays (`τ e.1 = 0`), so that the hypothesis `hn` of
+`TreeCurve.reglueMove_eq_mkD` holds. -/
 theorem eventually_not_isAtStayingNode :
     ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
         w₀),
