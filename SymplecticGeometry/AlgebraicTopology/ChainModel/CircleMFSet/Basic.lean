@@ -324,7 +324,7 @@ structure CircleMFSet where
   [mulAction : MulAction Circle space]
   [continuousSMul : ContinuousSMul Circle space]
   /-- The orbit projection of `space` is a principal `Circle`-bundle. -/
-  exists_principalBundle : HasPrincipalOrbitBundle Circle space
+  hasPrincipalOrbitBundle : HasPrincipalOrbitBundle Circle space
   /-- The map from the cell of each index to `space`. -/
   map : (i : base.ι) → C(base.cell i, space)
   /-- The shift of the circle coordinate in the identification of each face. -/
@@ -344,7 +344,7 @@ variable (Y : CircleMFSet.{v})
 
 /-- The action of the circle on the space of a circle MF-set is free. -/
 instance : IsCancelSMul Circle Y.space :=
-  Y.exists_principalBundle.isCancelSMul
+  Y.hasPrincipalOrbitBundle.isCancelSMul
 
 /-- The map of a circle MF-set on the cell of `j`, read through the cast along an equality of
 indices `j' = j`, is its map on the cell of `j'`. -/
@@ -764,16 +764,10 @@ MF-set of total cells (`CircleMFSet.toMFSet`). -/
 def forget : CircleMFSet.{v} ⥤ MFSet.{0} where
   obj Y := Y.toMFSet
   map f := Hom.toMFSet f
-  map_id Y := MFSet.hom_ext (fun _ => rfl) fun i => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through.
-    erw [eqToHom_refl, Category.comp_id]
+  map_id Y := MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <| by
     rw [Hom.toMFSet_iso, Hom.cellHom_id]
     exact (CircleCell.Hom.totalIso_id (Y.circleCell i)).trans (MFSet.id_iso Y.toMFSet i).symm
-  map_comp f g := MFSet.hom_ext (fun _ => rfl) fun i => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through.
-    erw [eqToHom_refl, Category.comp_id]
+  map_comp f g := MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <| by
     rw [MFSet.comp_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.cellHom_comp,
       CircleCell.Hom.totalIso_comp, CircleCell.Hom.totalIso_comp, CircleCell.Hom.totalIso_comp,
       CircleCell.Hom.totalIso_postcomp, CircleCell.Hom.totalIso_eqToHom,
@@ -801,7 +795,7 @@ face shifts `0`. -/
 example : CircleMFSet.{0} where
   base := MFSet.point
   space := MilnorTotalSpace Circle
-  exists_principalBundle :=
+  hasPrincipalOrbitBundle :=
     .intro _ (principalBundle_milnorOrbitAtlas id continuous_id fun _ _ => rfl)
   map _ := ContinuousMap.const _ default
   faceShift _ _ _ := 0
