@@ -380,16 +380,26 @@ namespace Triangulation
 
 variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X]
 
+/-- A continuous map on the cell `Y.cell i`, read on the triangulated cell `τ.cell i` through
+the inverse of `τ.cellIso i`. -/
+def cellMap (i : Y.ι) (x : C(Y.cell i, X)) : C(τ.cell i, X) :=
+  x.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso i)))⟩
+
+/-- A continuous map on `Y.cell i`, read on the triangulated cell `τ.cell i`, takes the values of
+the map. -/
+theorem cellMap_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : τ.cell i) : τ.cellMap i x p = x p := by
+  rw [cellMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  exact congrArg x (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) p)
+
 /-- The map of a generator of the chains of `Y`, read on the triangulated cell of its index. -/
 def generatorMap {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : C(τ.cell g.idx, X) :=
-  g.val.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso g.idx)))⟩
+  τ.cellMap g.idx g.val
 
 /-- The map of a generator, read on the triangulated cell, takes the values of the map of the
 generator. -/
 theorem generatorMap_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator n) (x : τ.cell g.idx) :
-    τ.generatorMap g x = g.val x := by
-  rw [generatorMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
-  exact congrArg g.val (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation g.idx) x)
+    τ.generatorMap g x = g.val x :=
+  τ.cellMap_apply g.idx g.val x
 
 open scoped Classical in
 /-- The map from the chains over `ℤ` of degree `n` of a triangulated MF-set to those of the

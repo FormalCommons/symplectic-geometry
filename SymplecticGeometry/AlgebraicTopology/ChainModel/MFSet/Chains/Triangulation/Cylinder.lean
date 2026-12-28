@@ -185,7 +185,7 @@ theorem cylinderGenerator_val {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
 
 /-- The map of the cylinder generator of `g` is the map of `g`, read on the triangulated cell,
 after the first projection. -/
-@[simp]
+@[simp↓]
 theorem cylinderGenerator_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (p : (τ.cell g.idx).cylinder) :
     (τ.cylinderGenerator hτ g).val p = τ.generatorMap g p.1 :=
@@ -427,9 +427,10 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
           (inv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ) _ y)).trans ?_
         rw [cellGenerator_val_apply_eq_fst, IsIso.inv_comp, CategoryTheory.comp_apply]
       -- The map of the face is the restriction at `c × {1}` of the cylinder lift of the map of
-      -- `g`, by definition, which is the map of `cellMapFamilyHomAlong` at `c`.
-      refine ((ContinuousMap.congr_fun (cellMapFamilyHomAlong_app X (τ.simplicialAssignment hτ)
-        g.idx c.val g.val).symm x).trans ((cellMapFamilyHomAlong_app_apply X
+      -- `g` (`Family.Generator.face_val`), which is the map of `cellMapFamilyHomAlong` at `c`.
+      refine ((ContinuousMap.congr_fun ((Family.Generator.face_val (τ.cylinderGenerator hτ g)
+        (atOne c.val) hs).trans (cellMapFamilyHomAlong_app X (τ.simplicialAssignment hτ) g.idx
+          c.val g.val).symm) x).trans ((cellMapFamilyHomAlong_app_apply X
           (τ.simplicialAssignment hτ) g.idx c.val g.val x).trans
             (τ.generatorMap_apply g _).symm)).trans ?_
       refine Eq.trans ?_ (h _).symm

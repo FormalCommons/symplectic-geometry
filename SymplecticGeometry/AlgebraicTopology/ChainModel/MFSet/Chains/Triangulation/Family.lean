@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
 
 /-!
@@ -190,19 +191,18 @@ variable (X : Type v) [TopologicalSpace X] (a : τ.SimplexAssignment S)
 /-- The **cylinder lift** of a continuous map `x` on `Y.cell i` along an assignment `a`: the
 element at the cylinder `cyl i` on `τ.cell i` of the family of continuous maps from the cells of
 the cylinder MF-set `triangulationCylinder a` that takes a point of the cylinder to the value of
-`x` at its first coordinate, read on `Y.cell i` through the inverse of `τ.cellIso i`
+`x`, read on `τ.cell i` by `Triangulation.cellMap`, at its first coordinate
 (`cylinderLift_apply`). -/
 def cylinderLift (i : Y.ι) (x : C(Y.cell i, X)) :
     ((triangulationCylinder a).cellMapFamily X).obj (cyl i) :=
-  (x.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso i)))⟩).comp
-    ⟨fun p : (τ.cell i).cylinder => p.1, continuous_fst⟩
+  (τ.cellMap i x).comp ⟨fun p : (τ.cell i).cylinder => p.1, continuous_fst⟩
 
 /-- The cylinder lift of `x` takes a point of the cylinder on `τ.cell i` to the value of `x` at
 its first coordinate. -/
-@[simp]
+@[simp↓]
 theorem cylinderLift_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : (τ.cell i).cylinder) :
     cylinderLift X a i x p = x p.1 :=
-  congrArg x (PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) p.1)
+  τ.cellMap_apply i x p.1
 
 /-- The cylinder lift of the restriction of `x` to the face of `Y.cell i` at `s` is the
 restriction of the cylinder lift of `x` to the face of the cylinder at `s × Δ¹`. -/
