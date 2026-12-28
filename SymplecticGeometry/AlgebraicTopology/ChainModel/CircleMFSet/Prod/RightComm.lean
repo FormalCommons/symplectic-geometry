@@ -183,7 +183,7 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
     exact congrArg₂ (· + ·) (congrArg₂ (· - ·)
       ((prodMFSet_faceShift_apply Y M p.1 (s₁, t) _).trans
         (congrArg (Y.faceShift p.1.1 s₁)
-          (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁))))
+          ((congrArg Prod.fst (PLCell.faceProdIso_apply _)).trans (Subtype.ext h₁))))
       (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) (congrArg (fun z => z.1.2) hy).symm
   · exact (congrArg Prod.snd (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans
       (congrArg _ (Subtype.ext (congrArg (fun z => z.2) hy).symm))
