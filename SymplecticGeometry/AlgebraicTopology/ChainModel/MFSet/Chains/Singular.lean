@@ -97,8 +97,8 @@ theorem chainsLof_face_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u}
   have hidx : (singular B).faceIdx ⟨⟨n + 1⟩, f⟩ (PLCell.simplexFacet i) =
       ⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩ :=
     singular_sigma_ext (ULift.ext (PLCell.card_simplexFacet_sub_one i)) fun x => by
-      rw [singularFace_apply, ContinuousMap.comp_apply, PLCell.simplexFacetIncl_apply (n := n) i]
-      rw [hcast]
+      rw [singularFace_apply, ContinuousMap.comp_apply,
+        PLCell.simplexFacetIncl_apply (n := n) i, hcast]
   have hval : _root_.cast (congrArg ((singular B).cellMapFamily X).obj hidx)
       ((⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
           ((singular B).cellMapFamily X).Generator (n + 1)).face (PLCell.simplexFacet i) hs).val =
@@ -106,8 +106,7 @@ theorem chainsLof_face_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u}
           φ.comp (PLCell.simplexFacetIncl i)⟩ : ((singular B).cellMapFamily X).Generator n).val :=
     (cast_continuousMap_eq_iff hidx _ _).mpr fun x => by
       rw [CellMapFamily.face_val_apply, ContinuousMap.comp_apply,
-        PLCell.simplexFacetIncl_apply (n := n) i]
-      rw [hcast]
+        PLCell.simplexFacetIncl_apply (n := n) i, hcast]
       rfl
   rw [singular_faceCoeff_stdSimplexOrientation f i hs,
     Family.chainsLof_eq_of_idx_eq (g := (⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
