@@ -42,8 +42,11 @@ circle cell composed with the map of spaces (`SymplecticGeometry.CircleCell.post
 (`SymplecticGeometry.CircleMFSet.Hom.ext`) and are compatible with the face shifts
 (`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`). A morphism with shift `0` is given
 by its map of spaces and its morphism of bases (`SymplecticGeometry.CircleMFSet.Hom.ofBase`).
-An isomorphism with shift `0` is given by an equivariant homeomorphism of the spaces and an
-isomorphism of the MF-sets of bases (`SymplecticGeometry.CircleMFSet.isoOfBaseIso`).
+A morphism whose map of spaces is a homeomorphism and whose morphism of bases has an inverse is
+an isomorphism (`SymplecticGeometry.CircleMFSet.isoOfHom`), whose inverse has as shifts those of
+the morphism, negated and pulled back along the inverse of bases. An isomorphism with shift `0`
+is given by an equivariant homeomorphism of the spaces and an isomorphism of the MF-sets of bases
+(`SymplecticGeometry.CircleMFSet.isoOfBaseIso`).
 Circle MF-sets and their morphisms form a category.
 
 The **forgetful functor** `SymplecticGeometry.CircleMFSet.forget` to MF-sets keeps the total
@@ -76,6 +79,8 @@ any PL circle bundle (`ERRATA.md`, *Circle cells of $S^1$-MF-sets are trivial ci
   circle cell of an index, and the identifications of its faces.
 * `SymplecticGeometry.CircleMFSet.Hom`, `SymplecticGeometry.CircleMFSet.instCategory`: morphisms
   of circle MF-sets, and their category.
+* `SymplecticGeometry.CircleMFSet.isoOfHom`: the isomorphism given by a morphism whose map of
+  spaces is a homeomorphism and whose morphism of bases has an inverse.
 * `SymplecticGeometry.CircleMFSet.baseFunctor`: the functor to the MF-sets of bases.
 * `SymplecticGeometry.CircleMFSet.Hom.cellHom`: a morphism of circle MF-sets at an index, as a
   morphism of circle cells.
@@ -768,27 +773,76 @@ theorem comp_shift_apply (f : Y ⟶ Y') (g : Y' ⟶ Y'') (i : Y.base.ι) (n : Y.
       Hom.shift f i n + Hom.shift g ((Hom.base f).map i) ((Hom.base f).iso i n) :=
   (rfl)
 
+/-- The isomorphism of circle MF-sets with forward morphism `f`, for a morphism `f` whose map of
+spaces is a homeomorphism `e` and whose morphism of bases has an inverse `g`. Its inverse has map
+of spaces `e.symm`, morphism of bases `g`, and at an index `j` the shift
+`n ↦ -shift f (g j) (g n)`. -/
+@[expose]
+def isoOfHom (f : Y ⟶ Y') (e : Y.space ≃ₜ Y'.space) (he : ⇑e = ⇑(Hom.spaceMap f))
+    (g : Y'.base ⟶ Y.base) (hfg : Hom.base f ≫ g = 𝟙 Y.base) (hgf : g ≫ Hom.base f = 𝟙 Y'.base) :
+    Y ≅ Y' where
+  hom := f
+  inv :=
+    { spaceMap := e.symm.toContinuousMap
+      spaceMap_smul a x := by
+        rw [Homeomorph.coe_toContinuousMap, e.symm_apply_eq, he, Hom.spaceMap_smul, ← he,
+          e.apply_symm_apply]
+      base := g
+      shift j n := -Hom.shift f (g.map j) (g.iso j n)
+      isPLMap_shift j :=
+        ((Hom.isPLMap_shift f _).comp (PLCell.Iso.isPLMap (g.iso j))).addCircle_neg
+      smul_map j n := by
+        -- The image of `j` under `g`, followed by `Hom.base f`, is `j`.
+        have key : Y'.map ((Hom.base f).map (g.map j)) ((Hom.base f).iso _ (g.iso j n)) =
+            Y'.map j n := by
+          rw [MFSet.iso_iso_apply_of_comp_eq_id hgf]
+          exact Y'.base.apply_eqToHom_cell (fun k => ⇑(Y'.map k))
+            (MFSet.Hom.congr_map hgf j).symm n
+        rw [Homeomorph.coe_toContinuousMap, e.eq_symm_apply, he, Hom.spaceMap_smul,
+          ← Hom.smul_map f, ← mul_smul, AddCircle.toCircle_neg, inv_mul_cancel, one_smul, key] }
+  hom_inv_id := hom_ext (by
+      ext x
+      rw [comp_spaceMap, ContinuousMap.comp_apply, ← congrFun he x]
+      exact e.symm_apply_apply x) hfg
+  inv_hom_id := hom_ext (by
+      ext x
+      rw [comp_spaceMap, ContinuousMap.comp_apply, ← congrFun he]
+      exact e.apply_symm_apply x) hgf
+
+section IsoOfHom
+
+variable (f : Y ⟶ Y') (e : Y.space ≃ₜ Y'.space) (he : ⇑e = ⇑(Hom.spaceMap f))
+  (g : Y'.base ⟶ Y.base) (hfg : Hom.base f ≫ g = 𝟙 Y.base) (hgf : g ≫ Hom.base f = 𝟙 Y'.base)
+
+@[simp]
+theorem isoOfHom_hom : (isoOfHom f e he g hfg hgf).hom = f :=
+  (rfl)
+
+@[simp]
+theorem isoOfHom_inv_spaceMap :
+    Hom.spaceMap (isoOfHom f e he g hfg hgf).inv = e.symm.toContinuousMap :=
+  (rfl)
+
+@[simp]
+theorem isoOfHom_inv_base : Hom.base (isoOfHom f e he g hfg hgf).inv = g :=
+  (rfl)
+
+@[simp]
+theorem isoOfHom_inv_shift_apply (j : Y'.base.ι) (n : Y'.base.cell j) :
+    Hom.shift (isoOfHom f e he g hfg hgf).inv j n = -Hom.shift f (g.map j) (g.iso j n) :=
+  (rfl)
+
+end IsoOfHom
+
 /-- The isomorphism of circle MF-sets with shift `0` given by an equivariant homeomorphism `e` of
 the spaces and an isomorphism `b` of the MF-sets of bases whose isomorphisms of cells commute with
-the maps to the spaces after `e`. Its inverse is `Hom.ofBase` of `e.symm` and `b.inv`. -/
+the maps to the spaces after `e`: the isomorphism `isoOfHom` with forward morphism `Hom.ofBase` of
+`e` and `b.hom`. -/
 @[expose]
 def isoOfBaseIso (e : Y.space ≃ₜ Y'.space) (he : ∀ (g : Circle) x, e (g • x) = g • e x)
     (b : Y.base ≅ Y'.base) (h : ∀ i n, Y'.map (b.hom.map i) (b.hom.iso i n) = e (Y.map i n)) :
-    Y ≅ Y' where
-  hom := Hom.ofBase e.toContinuousMap he b.hom h
-  inv := Hom.ofBase e.symm.toContinuousMap
-    (fun g x => by
-      rw [Homeomorph.coe_toContinuousMap, e.symm_apply_eq, he, e.apply_symm_apply])
-    b.inv fun j m => by
-      -- At `b.inv.map j`, `h` gives the claim after `e`, once `b.hom` undoes `b.inv`.
-      rw [Homeomorph.coe_toContinuousMap, e.eq_symm_apply, ← h,
-        MFSet.iso_iso_apply_of_comp_eq_id b.inv_hom_id]
-      exact Y'.base.apply_eqToHom_cell (fun k => ⇑(Y'.map k))
-        (MFSet.Hom.congr_map b.inv_hom_id j).symm m
-  -- The maps of spaces and the morphisms of bases are those of `e` and `b` by the definition of
-  -- `Hom.ofBase`; its lemmas are stated for `Hom`, which is not reducibly the type of morphisms.
-  hom_inv_id := hom_ext (by ext x; exact e.symm_apply_apply x) b.hom_inv_id
-  inv_hom_id := hom_ext (by ext x; exact e.apply_symm_apply x) b.inv_hom_id
+    Y ≅ Y' :=
+  isoOfHom (Hom.ofBase e.toContinuousMap he b.hom h) e rfl b.inv b.hom_inv_id b.inv_hom_id
 
 section IsoOfBaseIso
 
@@ -821,7 +875,7 @@ theorem isoOfBaseIso_inv_base : Hom.base (isoOfBaseIso e he b h).inv = b.inv :=
 @[simp]
 theorem isoOfBaseIso_inv_shift_apply (i : Y'.base.ι) (n : Y'.base.cell i) :
     Hom.shift (isoOfBaseIso e he b h).inv i n = 0 :=
-  (rfl)
+  (isoOfHom_inv_shift_apply _ _ _ _ _ _ i n).trans (neg_eq_zero.2 (Hom.ofBase_shift_apply ..))
 
 end IsoOfBaseIso
 
