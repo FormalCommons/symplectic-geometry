@@ -11,26 +11,28 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 /-!
 # Chains of an MF-set: functoriality in morphisms of MF-sets
 
-This file continues `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic` and
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map`, where the chains of an MF-set
-`Y` on a topological space `X`, their differential and their functoriality in continuous maps of `X`
-are defined.
+This file continues `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic`, where
+the chains of an MF-set `Y` on a topological space `X` are defined as the chains of the family of
+continuous maps from its cells, and
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map`, where their functoriality in
+continuous maps of `X` is. Their differential is that of the chains of a family, defined in
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family`.
 
-The chains are functorial in morphisms of MF-sets [Pardon2016, §8.7.1]: a morphism
-`f : Y ⟶ Z` sends a generator `(i, σ)` to `(f.map i, σ ∘ (f.iso i)⁻¹)`
-(`SymplecticGeometry.MFSet.Generator.pushforward`), and its summand to the summand of the image
-by the transport of orientations `PLCell.Iso.orientationEquiv` along `f.iso i`. Since `f` is
+The chains are functorial in morphisms of MF-sets [Pardon2016, §8.7.1]: a morphism `f : Y ⟶ Z` sends
+a generator `(i, σ)` to `(f.map i, σ ∘ (f.iso i)⁻¹)`
+(`SymplecticGeometry.MFSet.CellMapFamily.pushforward`), and its summand to the summand of the
+image by the transport of orientations `PLCell.Iso.orientationEquiv` along `f.iso i`. Since `f` is
 compatible with the face identifications (`MFSet.Hom.faceIso_comp_iso`), and the transport of
 orientations commutes with the incidence maps (`PLCell.Iso.orientationEquiv_incidence`) and with
 taking faces (`PLCell.Iso.faceOrientationEquiv_orientationEquiv_face`), the faces of the image of a
 generator are the images of its faces, with the transported coefficients
-(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), so this is a map of complexes. Over
-`R` this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor` from `MFSet` to
-complexes of `R`-modules, and these maps commute with those induced by continuous maps.
+(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), so this is a map of complexes. Over `R`
+this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor` from `MFSet` to complexes
+of `R`-modules, and these maps commute with those induced by continuous maps.
 
 ## Main definitions
 
-* `SymplecticGeometry.MFSet.Generator.pushforward`: the image of a generator under a morphism of
+* `SymplecticGeometry.MFSet.CellMapFamily.pushforward`: the image of a generator under a morphism of
   MF-sets.
 * `SymplecticGeometry.MFSet.intChainsPushforward`,
   `SymplecticGeometry.MFSet.intChainComplexPushforward`,
@@ -82,7 +84,7 @@ section Pushforward
 
 variable {Z W : MFSet.{u}}
 
-namespace Generator
+namespace CellMapFamily
 
 /-- The **image of a generator** under a morphism of MF-sets `f : Y ⟶ Z`: the generator of the
 same degree with index `f.map g.idx`, whose map is that of `g`, read on the cell of `f.map g.idx`
@@ -92,40 +94,42 @@ It is `implicit_reducible`, so that the summand of the image, the orientation mo
 of `f.map g.idx`, is seen as the summand of the image wherever that summand is the type of an
 argument, while `simp` does not unfold it. -/
 @[expose, implicit_reducible]
-def pushforward {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n) : Z.Generator X n where
+def pushforward {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n) :
+    (Z.cellMapFamily X).Generator n where
   idx := f.map g.idx
   dim_top := by rw [← (f.iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso, g.dim_top]
-  map := g.map.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (f.iso g.idx)))⟩
+  val := g.val.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (f.iso g.idx)))⟩
 
 /-- The index of the image of a generator under `f` is the image of its index. -/
 @[simp]
-theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n) :
-    (g.pushforward f).idx = f.map g.idx :=
+theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n) :
+    (pushforward f g).idx = f.map g.idx :=
   rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator after the inverse
 of the isomorphism of cells of `f` at its index. -/
 @[simp]
-theorem pushforward_map_apply {n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X n)
+theorem pushforward_val_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n)
     (x : Z.cell (f.map g.idx)) :
-    DFunLike.coe (F := C(Z.cell (f.map g.idx), X)) (g.pushforward f).map x =
-      g.map (inv (f.iso g.idx) x) :=
+    DFunLike.coe (F := C(Z.cell (f.map g.idx), X)) (pushforward f g).val x =
+      g.val (inv (f.iso g.idx) x) :=
   rfl
 
 /-- The image of a generator under the identity of an MF-set is the generator. -/
 @[simp]
-theorem pushforward_id {n : ℕ} (g : Y.Generator X n) : g.pushforward (𝟙 Y) = g :=
+theorem pushforward_id {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : pushforward (𝟙 Y) g = g :=
   -- The isomorphism of cells of `𝟙 Y` at `g.idx` is the identity.
-  Generator.ext rfl fun x => congrArg g.map
+  CellMapFamily.generator_ext rfl fun x => congrArg g.val
     (ConcreteCategory.congr_hom (IsIso.inv_id.trans (eqToHom_refl _ _).symm) x)
 
 /-- The image under `f'` of the image under `f` of a generator is its image under the composite
 `f ≫ f'`. -/
 @[simp]
-theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W) (g : Y.Generator X n) :
-    (g.pushforward f).pushforward f' = g.pushforward (f ≫ f') :=
+theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W)
+    (g : (Y.cellMapFamily X).Generator n) :
+    pushforward f' (pushforward f g) = pushforward (f ≫ f') g :=
   -- The isomorphism of cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and `f'`.
-  Eq.symm <| Generator.ext rfl fun x => congrArg g.map <|
+  Eq.symm <| CellMapFamily.generator_ext rfl fun x => congrArg g.val <|
     (ConcreteCategory.congr_hom ((IsIso.inv_comp (f := f.iso g.idx)
       (h := f'.iso (f.map g.idx))).trans ((Category.id_comp _).symm.trans
         (congrArg (· ≫ _) (eqToHom_refl _ _).symm))) x).trans
@@ -135,19 +139,19 @@ theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W) (g : Y.Ge
 the image under the continuous map of its image. -/
 @[simp]
 theorem pushforward_postcomp {X' : Type*} [TopologicalSpace X'] {n : ℕ} (f : Y ⟶ Z)
-    (h : C(X, X')) (g : Y.Generator X n) :
-    (g.postcomp h).pushforward f = (g.pushforward f).postcomp h :=
+    (h : C(X, X')) (g : (Y.cellMapFamily X).Generator n) :
+    pushforward f (postcomp h g) = postcomp h (pushforward f g) :=
   rfl
 
 /-- The image under `f` of the face of a generator `g` at `s`, and the face of the image of `g`
 at `(f.iso g.idx).idxIso s`, have the same map, through the isomorphism `eqToHom` of cells along
 `MFSet.Hom.map_faceIdx`. -/
-theorem pushforward_faceAt_map_apply {m n : ℕ} (f : Y ⟶ Z) (g : Y.Generator X m)
+theorem pushforward_faceAt_val_apply {m n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator m)
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim s = n)
     (hs' : (Z.cell (f.map g.idx)).dim ((f.iso g.idx).idxIso s) = n)
     (x : Z.cell (f.map (Y.faceIdx g.idx s))) :
-    ((g.faceAt s hs).pushforward f).map x =
-      ((g.pushforward f).faceAt ((f.iso g.idx).idxIso s) hs').map
+    (pushforward f (g.faceAt s hs)).val x =
+      ((pushforward f g).faceAt ((f.iso g.idx).idxIso s) hs').val
         (ConcreteCategory.hom (eqToHom (congrArg Z.cell (f.map_faceIdx g.idx s))) x) := by
   have h : inv (f.iso (Y.faceIdx g.idx s)) ≫ inv (Y.faceIso g.idx s) =
       eqToHom (congrArg Z.cell (f.map_faceIdx g.idx s)) ≫
@@ -156,12 +160,12 @@ theorem pushforward_faceAt_map_apply {m n : ℕ} (f : Y ⟶ Z) (g : Y.Generator 
   have hx := ConcreteCategory.congr_hom h x
   simp only [ConcreteCategory.comp_apply] at hx
   -- Both maps are that of `g`, after the inverses of the isomorphisms of cells.
-  change g.map (inv (Y.faceIso g.idx s) (inv (f.iso (Y.faceIdx g.idx s)) x)).val =
-    g.map (inv (f.iso g.idx) (inv (Z.faceIso _ _)
+  change g.val (inv (Y.faceIso g.idx s) (inv (f.iso (Y.faceIdx g.idx s)) x)).val =
+    g.val (inv (f.iso g.idx) (inv (Z.faceIso _ _)
       (ConcreteCategory.hom (eqToHom (congrArg Z.cell (f.map_faceIdx g.idx s))) x)).val)
   rw [hx, PLCell.Iso.inv_face_apply_coe]
 
-end Generator
+end CellMapFamily
 
 namespace Hom
 
@@ -205,45 +209,48 @@ end Hom
 /-- The face of the image under a morphism of MF-sets `f` of a generator `g`, at the image of a
 stratum `s` of codimension one, with its coefficient, is the image under `f` of the face of `g` at
 `s`, with its coefficient transported along the isomorphism of cells of `f` at the face index. -/
-theorem intChainsLof_face_pushforward (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X (n + 1))
+theorem intChainsLof_face_pushforward (f : Y ⟶ Z) {n : ℕ}
+    (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
     {s' : (Z.cell (f.map g.idx)).Idx} (hss' : (f.iso g.idx).idxIso s = s')
     (hs' : (Z.cell (f.map g.idx)).dim ⊤ = (Z.cell (f.map g.idx)).dim s' + 1)
     (z : (Y.cell g.idx).orientation ⊤) :
-    Z.intChainsLof ((g.pushforward f).face s' hs')
+    Family.intChainsLof ((CellMapFamily.pushforward f g).face s' hs')
         (Z.faceCoeff (f.map g.idx) s' hs'
           (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z)) =
-      Z.intChainsLof ((g.face s hs).pushforward f)
+      Family.intChainsLof (CellMapFamily.pushforward f (g.face s hs))
         (PLCell.Iso.orientationEquiv (f.iso (Y.faceIdx g.idx s)) (PLCell.Iso.idxIso _).map_top
           (Y.faceCoeff g.idx s hs z)) := by
   subst hss'
   rw [← Hom.orientationEquiv_faceCoeff f g.idx s hs hs' z]
-  have hmap := Generator.pushforward_faceAt_map_apply (n := n) f g s
+  have hmap := CellMapFamily.pushforward_faceAt_val_apply (n := n) f g s
     (by have := g.dim_top; omega)
     (by rw [PLCell.Iso.dim_idxIso]; have := g.dim_top; omega)
-  exact (Z.intChainsLof_eq_of_idx_eq (g := (g.face s hs).pushforward f)
-    (g' := (g.pushforward f).face ((f.iso g.idx).idxIso s) hs') (f.map_faceIdx g.idx s)
-    hmap _).symm
+  exact (Family.intChainsLof_eq_of_idx_eq (g := CellMapFamily.pushforward f (g.face s hs))
+    (g' := (CellMapFamily.pushforward f g).face ((f.iso g.idx).idxIso s) hs')
+    (f.map_faceIdx g.idx s)
+    ((cast_continuousMap_eq_iff (f.map_faceIdx g.idx s) _ _).mpr hmap) _).symm
 
 open scoped Classical in
 /-- The map of chains over `ℤ` of degree `n` induced by a morphism of MF-sets `f : Y ⟶ Z`: it
 sends the summand of a generator `g` to the summand of its image under `f`, through the transport
 of orientations `PLCell.Iso.orientationEquiv` along the isomorphism of cells `f.iso g.idx`. -/
-def intChainsPushforward (f : Y ⟶ Z) (n : ℕ) : Y.intChains X n →ₗ[ℤ] Z.intChains X n :=
-  DirectSum.toModule ℤ (Y.Generator X n) (Z.intChains X n) fun g =>
-    Z.intChainsLof (g.pushforward f) ∘ₗ
+def intChainsPushforward (f : Y ⟶ Z) (n : ℕ) : (Y.cellMapFamily X).intChains n →ₗ[ℤ]
+    (Z.cellMapFamily X).intChains n :=
+  DirectSum.toModule ℤ ((Y.cellMapFamily X).Generator n) ((Z.cellMapFamily X).intChains n) fun g =>
+    Family.intChainsLof (CellMapFamily.pushforward f g) ∘ₗ
       (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top).toLinearMap
 
 /-- The map of chains induced by a morphism of MF-sets `f` sends the summand of a generator to
 the summand of its image under `f`, through the transport of orientations along `f.iso g.idx`. -/
 @[simp]
-theorem intChainsPushforward_intChainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n)
+theorem intChainsPushforward_intChainsLof (f : Y ⟶ Z) {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (z : (Y.cell g.idx).orientation ⊤) :
-    intChainsPushforward f n (Y.intChainsLof g z) =
-      Z.intChainsLof (g.pushforward f)
+    intChainsPushforward f n (Family.intChainsLof g z) =
+      Family.intChainsLof (CellMapFamily.pushforward f g)
         (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   classical
-  rw [intChainsPushforward, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
+  rw [intChainsPushforward, Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap]
 
 variable (Y X) in
@@ -251,10 +258,11 @@ variable (Y X) in
 @[simp]
 theorem intChainsPushforward_id (n : ℕ) :
     intChainsPushforward (X := X) (𝟙 Y) n = LinearMap.id :=
-  intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
+  Family.intChains_hom_ext (M := (Y.cellMapFamily X).intChains n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp]
     -- The isomorphism of cells of `𝟙 Y` at `g.idx` is the identity.
-    exact intChainsLof_congr (Generator.pushforward_id g) (heq_of_eq (LinearEquiv.congr_fun
+    exact Family.intChainsLof_congr (CellMapFamily.pushforward_id g)
+        (heq_of_eq (LinearEquiv.congr_fun
       (PLCell.Iso.orientationEquiv_of_eq_id (id_iso Y g.idx) _) z))
 
 /-- The map of chains induced by a composite of morphisms of MF-sets is the composite of the
@@ -262,24 +270,26 @@ maps of chains. -/
 theorem intChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) (n : ℕ) :
     intChainsPushforward (X := X) (f ≫ f') n =
       intChainsPushforward f' n ∘ₗ intChainsPushforward f n :=
-  intChains_hom_ext (M := W.intChains X n) fun g => LinearMap.ext fun z => by
+  Family.intChains_hom_ext (M := (W.cellMapFamily X).intChains n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof,
       intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply]
     -- The isomorphism of cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and `f'`.
-    exact intChainsLof_congr (Generator.pushforward_pushforward f f' g).symm (heq_of_eq
+    exact Family.intChainsLof_congr (CellMapFamily.pushforward_pushforward f f' g).symm
+        (heq_of_eq
       (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr (comp_iso f f' g.idx) _ _) z))
 
 /-- The maps of chains induced by a morphism of MF-sets commute with the differential, since the
 faces of the image of a generator are the images of its faces, with compatible coefficients
 (`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`). -/
 theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
-    Z.intDifferential X n ∘ₗ intChainsPushforward f (n + 1) =
-      intChainsPushforward f n ∘ₗ Y.intDifferential X n := by
-  refine intChains_hom_ext (M := Z.intChains X n) fun g => LinearMap.ext fun z => ?_
+    (Z.cellMapFamily X).intDifferential n ∘ₗ intChainsPushforward f (n + 1) =
+      intChainsPushforward f n ∘ₗ (Y.cellMapFamily X).intDifferential n := by
+  refine Family.intChains_hom_ext (M := (Z.cellMapFamily X).intChains n) fun g =>
+    LinearMap.ext fun z => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intChainsPushforward_intChainsLof, intDifferential_intChainsLof,
-    intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
+    intChainsPushforward_intChainsLof, Family.intDifferential_intChainsLof,
+    Family.intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
   -- The strata of codimension one of the cell of `f.map g.idx` are the images of those of the
   -- cell of `g.idx`.
   have htop : (Z.cell (f.map g.idx)).dim ⊤ = (Y.cell g.idx).dim ⊤ := by
@@ -304,36 +314,41 @@ theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
         (PLCell.Iso.idxIso _).map_top (Y.faceCoeff g.idx s.val s.property z) := rfl
   -- Matching `h1` against the goal directly makes the elaborator unfold the transports of
   -- orientations; `convert` splits the equation into its two sides. The left sides agree since the
-  -- index of `g.pushforward f` is `f.map g.idx` by definition, and `hoe` matches the right ones.
+  -- index of `CellMapFamily.pushforward f g` is `f.map g.idx` by definition, and `hoe` matches the
+  -- right ones.
   convert h1 using 1
   · rfl
-  exact (congrArg (Z.intChainsLof ((g.face s.val s.property).pushforward f)) hoe).symm
+  exact (congrArg
+    (Family.intChainsLof (CellMapFamily.pushforward f (g.face s.val s.property))) hoe).symm
 
 /-- The maps of chains induced by a morphism of MF-sets and by a continuous map commute. -/
 theorem intChainsPushforward_comp_intChainsMap {X' : Type*} [TopologicalSpace X'] (f : Y ⟶ Z)
     (h : C(X, X')) (n : ℕ) :
     intChainsPushforward f n ∘ₗ Y.intChainsMap h n =
       Z.intChainsMap h n ∘ₗ intChainsPushforward f n :=
-  intChains_hom_ext (M := Z.intChains X' n) fun g => LinearMap.ext fun z => by
+  Family.intChains_hom_ext (M := (Z.cellMapFamily X').intChains n) fun g =>
+    LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsMap_intChainsLof, intChainsPushforward_intChainsLof,
       intChainsPushforward_intChainsLof, intChainsMap_intChainsLof]
-    -- Both generators are `g.pushforward f` with the map followed by `h`
-    -- (`Generator.pushforward_postcomp`), by definition.
+    -- Both generators are `CellMapFamily.pushforward f g` with the map followed by `h`
+    -- (`CellMapFamily.pushforward_postcomp`), by definition.
     rfl
 
 section Complex
 
 variable (X) in
 /-- The map of complexes of chains over `ℤ` induced by a morphism of MF-sets `f : Y ⟶ Z`. -/
-def intChainComplexPushforward (f : Y ⟶ Z) : Y.intChainComplex X ⟶ Z.intChainComplex X :=
-  intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f)
+def intChainComplexPushforward (f : Y ⟶ Z) : (Y.cellMapFamily X).intChainComplex ⟶
+    (Z.cellMapFamily X).intChainComplex :=
+  Family.intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f)
 
 variable (X) in
 /-- `SymplecticGeometry.MFSet.intChainComplexPushforward` unfolded. -/
 theorem intChainComplexPushforward_def (f : Y ⟶ Z) :
     intChainComplexPushforward X f =
-      intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f) :=
+      Family.intChainComplexHom (intChainsPushforward f)
+          (intDifferential_comp_intChainsPushforward f) :=
   (rfl)
 
 /-- The map of complexes of chains over `ℤ` induced by `f` is, in degree `n`,
@@ -341,14 +356,14 @@ theorem intChainComplexPushforward_def (f : Y ⟶ Z) :
 @[simp]
 theorem intChainComplexPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (intChainComplexPushforward X f).f n = ModuleCat.ofHom (intChainsPushforward f n) :=
-  intChainComplexHom_f _ _ n
+  Family.intChainComplexHom_f _ _ n
 
 variable (Y X) in
 /-- The map of complexes of chains over `ℤ` induced by the identity of an MF-set is the
 identity. -/
 @[simp]
 theorem intChainComplexPushforward_id : intChainComplexPushforward X (𝟙 Y) = 𝟙 _ := by
-  rw [intChainComplexPushforward_def, ← intChainComplexHom_id]
+  rw [intChainComplexPushforward_def, ← Family.intChainComplexHom_id]
   congr 1
   exact funext (intChainsPushforward_id Y X)
 
@@ -359,7 +374,7 @@ theorem intChainComplexPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
     intChainComplexPushforward X (f ≫ f') =
       intChainComplexPushforward X f ≫ intChainComplexPushforward X f' := by
   rw [intChainComplexPushforward_def, intChainComplexPushforward_def,
-    intChainComplexPushforward_def, intChainComplexHom_comp]
+    intChainComplexPushforward_def, Family.intChainComplexHom_comp]
   congr 1
   exact funext (intChainsPushforward_comp f f')
 
@@ -370,7 +385,7 @@ theorem intChainComplexMap_comp_intChainComplexPushforward {X' : Type v} [Topolo
     Y.intChainComplexMap h ≫ intChainComplexPushforward X' f =
       intChainComplexPushforward X f ≫ Z.intChainComplexMap h := by
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexPushforward_def,
-    intChainComplexPushforward_def, intChainComplexHom_comp, intChainComplexHom_comp]
+    intChainComplexPushforward_def, Family.intChainComplexHom_comp, Family.intChainComplexHom_comp]
   congr 1
   exact funext (intChainsPushforward_comp_intChainsMap f h)
 
@@ -410,7 +425,7 @@ theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
 
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/
-theorem chainsPushforward_f_apply (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+theorem chainsPushforward_f_apply (f : Y ⟶ Z) (n : ℕ) (x : R ⊗[ℤ] (Y.cellMapFamily X).intChains n) :
     ((chainsPushforward X R f).f n).hom x = (intChainsPushforward f n).baseChange R x := by
   rw [chainsPushforward_f, ModuleCat.hom_ofHom]
 
@@ -418,14 +433,14 @@ variable (R) in
 /-- The map of chains over `R` induced by a morphism of MF-sets `f` sends the summand of a
 generator `g` to the summand of its image under `f`, through the base change of the transport of
 orientations along `f.iso g.idx`. -/
-theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n) :
-    ((chainsPushforward X R f).f n).hom ∘ₗ chainsLof R g =
-      chainsLof R (g.pushforward f) ∘ₗ
+theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    ((chainsPushforward X R f).f n).hom ∘ₗ Family.chainsLof R g =
+      Family.chainsLof R (CellMapFamily.pushforward f g) ∘ₗ
         (PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
-    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, Family.chainsLof_tmul,
+    Family.chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
     LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
 
 variable (R) in
@@ -434,10 +449,11 @@ the map of chains over `R` (`SymplecticGeometry.MFSet.chainsPushforward_f`), sen
 the summand of a generator `g` to its image under the base change of the transport of
 orientations along `f.iso g.idx`, in the summand of the image of `g` under `f`. -/
 @[simp]
-theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n)
+theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ}
+    (g : (Y.cellMapFamily X).Generator n)
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
-    (intChainsPushforward f n).baseChange R (chainsLof R g x) =
-      chainsLof R (g.pushforward f)
+    (intChainsPushforward f n).baseChange R (Family.chainsLof R g x) =
+      Family.chainsLof R (CellMapFamily.pushforward f g)
         ((PLCell.Iso.orientationEquiv (f.iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
   rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
@@ -449,7 +465,7 @@ variable (Y X R) in
 theorem chainsPushforward_id : chainsPushforward X R (𝟙 Y) = 𝟙 _ := by
   rw [chainsPushforward_def, intChainComplexPushforward_id, CategoryTheory.Functor.map_id]
   -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
+  -- (`Family.chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (X R) in
@@ -459,7 +475,7 @@ theorem chainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
     chainsPushforward X R (f ≫ f') = chainsPushforward X R f ≫ chainsPushforward X R f' := by
   rw [chainsPushforward_def, intChainComplexPushforward_comp, CategoryTheory.Functor.map_comp]
   -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
+  -- (`Family.chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (R) in

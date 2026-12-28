@@ -49,7 +49,8 @@ is built as `SymplecticGeometry.milnorOrbitAtlas` and
 
 * `SymplecticGeometry.principalBundle_milnorLabelAtlas`: the orbit fibres of `MilnorTotalSpace X`
   form a principal `G`-bundle for the atlas `milnorLabelAtlas`.
-* `SymplecticGeometry.exists_principalBundle_milnorTotalSpace`: the existence statement.
+* `SymplecticGeometry.HasPrincipalOrbitBundle.milnorTotalSpace`: if the orbit projection of `X`
+  is a principal `G`-bundle, so is that of `MilnorTotalSpace X`.
 
 ## References
 
@@ -179,13 +180,10 @@ theorem principalBundle_milnorLabelAtlas :
 
 /-- If the orbit projection of `X` is a principal `G`-bundle, so is the orbit projection of
 `MilnorTotalSpace X`, on which `G` acts through the labels. -/
-theorem exists_principalBundle_milnorTotalSpace
-    (h : ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)) :
-    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G (MilnorTotalSpace X))),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G (MilnorTotalSpace X)) := by
-  obtain ⟨A, hA⟩ := h
-  exact ⟨milnorLabelAtlas A hA, principalBundle_milnorLabelAtlas A hA⟩
+theorem HasPrincipalOrbitBundle.milnorTotalSpace (h : HasPrincipalOrbitBundle G X) :
+    HasPrincipalOrbitBundle G (MilnorTotalSpace X) :=
+  let ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 h
+  .intro (milnorLabelAtlas A hA) (principalBundle_milnorLabelAtlas A hA)
 
 end SymplecticGeometry
 

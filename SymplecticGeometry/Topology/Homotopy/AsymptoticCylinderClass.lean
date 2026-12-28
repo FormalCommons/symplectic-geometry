@@ -139,6 +139,8 @@ Tau Ceti reads a cylinder `w : ℝ × ℝ → X` whose loops `t ↦ w (s, t)` co
   to the heights `[a, b]` is the class of `cylinderSegmentHomotopy`.
 * `SymplecticGeometry.CylinderClass.ofAsymptotic_eq_cast_chain`: the class is the concatenation of
   the classes of the pieces of the cylinder between finitely many heights.
+* `SymplecticGeometry.exists_monotone_forall_eventually_mem_Icc_of_tendsto_sub`: cut heights
+  that stay far from points drifting apart.
 
 ## References
 
@@ -574,6 +576,121 @@ theorem min_cutHeight_castSucc {K : ℕ} {b : Fin (K + 1) → ℝ} (hb : Monoton
   · obtain rfl : i = Fin.last K := Fin.ext (by simp; omega)
     rw [min_max_distrib_right, min_eq_left (hle _)]
     rfl
+
+/-- The clamp to the first piece of the cut lies below the height it clamps. -/
+theorem cutHeight_zero_le {K : ℕ} (b : Fin K → ℝ) (s : ℝ) : cutHeight b 0 s ≤ s := by
+  cases K with
+  | zero => simp
+  | succ K => simp
+
+/-- The clamp to the last piece of the cut lies above the height it clamps. -/
+theorem le_cutHeight_last {K : ℕ} (b : Fin K → ℝ) (s : ℝ) : s ≤ cutHeight b (Fin.last K) s := by
+  cases K with
+  | zero => simp
+  | succ K => simp
+
+/-- The clamp to the piece above the height `b j` lies above `b j`. -/
+theorem le_cutHeight_succ {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    b j ≤ cutHeight b j.succ s := by
+  simp only [cutHeight_def, Fin.val_succ, Nat.add_one_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
+    Fin.eta]
+  split_ifs <;> exact le_max_right _ _
+
+/-- The clamp to the piece above the height `b j` lies below the larger of `b j` and the height
+it clamps. -/
+theorem cutHeight_succ_le {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    cutHeight b j.succ s ≤ max s (b j) := by
+  simp only [cutHeight_def, Fin.val_succ, Nat.add_one_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
+    Fin.eta]
+  split_ifs
+  · exact max_le_max (min_le_left _ _) le_rfl
+  · exact le_rfl
+
+/-- The clamp to the piece below the height `b j` lies above the smaller of `b j` and the height
+it clamps. -/
+theorem min_le_cutHeight_castSucc {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    min s (b j) ≤ cutHeight b j.castSucc s := by
+  simp only [cutHeight_def, Fin.val_castSucc, j.isLt, Fin.eta, ↓reduceDIte]
+  split_ifs
+  · exact le_rfl
+  · exact le_max_left _ _
+
+/-- For increasing heights, the clamp to the piece below the height `b j` lies below `b j`. -/
+theorem cutHeight_castSucc_le {K : ℕ} {b : Fin K → ℝ} (hb : Monotone b) (j : Fin K) (s : ℝ) :
+    cutHeight b j.castSucc s ≤ b j := by
+  simp only [cutHeight_def, Fin.val_castSucc, j.isLt, Fin.eta, ↓reduceDIte]
+  split_ifs
+  · exact min_le_right _ _
+  · exact max_le (min_le_right _ _) (hb (Fin.mk_le_mk.2 (by omega)))
+
+/-- Between the heights that bound a piece of the cut, the clamp to that piece is the identity. -/
+theorem cutHeight_eq_self {K : ℕ} {b : Fin K → ℝ} {i : Fin (K + 1)} {s : ℝ}
+    (hlo : ∀ j : Fin K, (j : ℕ) < i → b j ≤ s) (hhi : ∀ j : Fin K, (i : ℕ) ≤ j → s ≤ b j) :
+    cutHeight b i s = s := by
+  simp only [cutHeight_def]
+  split_ifs with h₀ h₁ h₁
+  · exact min_eq_left (hhi _ le_rfl)
+  · rfl
+  · exact (max_eq_left ((hlo ⟨i - 1, by omega⟩ (by simp only; omega)).trans
+      (le_min le_rfl (hhi _ le_rfl)))).trans (min_eq_left (hhi _ le_rfl))
+  · exact max_eq_left (hlo ⟨i - 1, by have := i.isLt; omega⟩ (by simp only; omega))
+
+/-- If every height `b j` lies in `[c j + A, c (j + 1) - A]`, for points
+`c 0, …, c K`, then the clamp to the `i`-th piece is the identity on the band of radius `A` about
+`c i`. -/
+theorem cutHeight_add_eq_self {K : ℕ} {b : Fin K → ℝ} {c : Fin (K + 1) → ℝ} {A s : ℝ}
+    (hb : ∀ j : Fin K, b j ∈ Set.Icc (c j.castSucc + A) (c j.succ - A)) (i : Fin (K + 1))
+    (hs : |s| ≤ A) : cutHeight b i (c i + s) = c i + s := by
+  have hc : Monotone c := Fin.monotone_iff_le_succ.2 fun j ↦ by
+    linarith [(hb j).1, (hb j).2, abs_nonneg s]
+  rw [abs_le] at hs
+  refine cutHeight_eq_self (fun j hj ↦ ?_) (fun j hj ↦ ?_)
+  · have : c j.succ ≤ c i := hc (Fin.le_def.2 (by simp only [Fin.val_succ]; omega))
+    linarith [(hb j).2]
+  · have : c i ≤ c j.castSucc := hc (Fin.le_def.2 (by simp only [Fin.val_castSucc]; omega))
+    linarith [(hb j).1]
+
+/-- If the height `b j` lies in `[lo, hi]`, then so does the clamp to the piece above it of any
+height at most `hi`. -/
+theorem cutHeight_succ_mem_Icc {K : ℕ} (b : Fin K → ℝ) (j : Fin K) {s lo hi : ℝ}
+    (hb : b j ∈ Set.Icc lo hi) (hs : s ≤ hi) : cutHeight b j.succ s ∈ Set.Icc lo hi :=
+  ⟨hb.1.trans (le_cutHeight_succ b j s), (cutHeight_succ_le b j s).trans (max_le hs hb.2)⟩
+
+/-- For increasing heights, if the height `b j` lies in `[lo, hi]`, then so does the clamp to the
+piece below it of any height at least `lo`. -/
+theorem cutHeight_castSucc_mem_Icc {K : ℕ} {b : Fin K → ℝ} (hbm : Monotone b) (j : Fin K)
+    {s lo hi : ℝ} (hb : b j ∈ Set.Icc lo hi) (hs : lo ≤ s) :
+    cutHeight b j.castSucc s ∈ Set.Icc lo hi :=
+  ⟨(le_min hs hb.1).trans (min_le_cutHeight_castSucc b j s),
+    (cutHeight_castSucc_le hbm j s).trans hb.2⟩
+
+/-- **Cut heights between drifting points.** If `c (j + 1) k - c j k` tends to `+∞` along `l`
+for every `j`, then there are heights `b k j`, increasing in `j` for every `k`, such that for
+every `A`, eventually along `l`, each `b k j` lies in `[c j k + A, c (j + 1) k - A]`. They are the
+midpoints `(c j k + c (j + 1) k) / 2` wherever those increase in `j`. -/
+theorem exists_monotone_forall_eventually_mem_Icc_of_tendsto_sub {ι : Type*} {l : Filter ι}
+    {K : ℕ} {c : Fin (K + 1) → ι → ℝ}
+    (hc : ∀ j : Fin K, Tendsto (fun k ↦ c j.succ k - c j.castSucc k) l atTop) :
+    ∃ b : ι → Fin K → ℝ, (∀ k, Monotone (b k)) ∧ ∀ A, ∀ᶠ k in l,
+      ∀ j, b k j ∈ Set.Icc (c j.castSucc k + A) (c j.succ k - A) := by
+  classical
+  let mid : ι → Fin K → ℝ := fun k j ↦ (c j.castSucc k + c j.succ k) / 2
+  refine ⟨fun k ↦ if Monotone (mid k) then mid k else fun _ ↦ 0, fun k ↦ ?_, fun A ↦ ?_⟩
+  · dsimp only
+    split_ifs with hk
+    exacts [hk, monotone_const]
+  · filter_upwards [eventually_all.2 fun j ↦ (hc j).eventually (eventually_ge_atTop (2 * |A|))]
+      with k hk
+    have hcm : Monotone fun j ↦ c j k := Fin.monotone_iff_le_succ.2 fun j ↦
+      show c j.castSucc k ≤ c j.succ k by linarith [hk j, abs_nonneg A]
+    have hmid : Monotone (mid k) := fun j j' hjj' ↦ by
+      have h₁ : c j.castSucc k ≤ c j'.castSucc k := hcm (Fin.castSucc_le_castSucc_iff.2 hjj')
+      have h₂ : c j.succ k ≤ c j'.succ k := hcm (Fin.succ_le_succ_iff.2 hjj')
+      simp only [mid]
+      linarith
+    intro j
+    simp only [hmid, ↓reduceIte, mid, Set.mem_Icc]
+    constructor <;> linarith [hk j, le_abs_self A, neg_abs_le A]
 
 variable {x y : C(AddCircle (1 : ℝ), X)}
 

@@ -11,20 +11,20 @@ public import Mathlib.Topology.Category.TopCat.Basic
 /-!
 # Chains of an MF-set: functoriality in the space
 
-This file continues
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic`, where the chains
-`SymplecticGeometry.MFSet.intChains` and `SymplecticGeometry.MFSet.chains` of an MF-set `Y` on a
-topological space `X` and their differential are defined.
+This file continues `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic`, where the
+chains `SymplecticGeometry.MFSet.chains` of an MF-set `Y` on a topological space `X` are defined as
+the chains of the family of continuous maps `SymplecticGeometry.MFSet.cellMapFamily`.
 
 The chains are functorial in continuous maps of the space [Pardon2016, §8.7.1]: a continuous map
 `f : X → X'` sends a generator `(i, σ)` to `(i, f ∘ σ)`
-(`SymplecticGeometry.MFSet.Generator.postcomp`), with the same summand, and this commutes with
-taking faces, so it induces a map of complexes. Over `R` this gives the functor
+(`SymplecticGeometry.MFSet.CellMapFamily.postcomp`), with the same summand, and this commutes
+with taking faces, so it induces a map of complexes. Over `R` this gives the functor
 `SymplecticGeometry.MFSet.chainsFunctor` from `TopCat` to complexes of `R`-modules.
 
 ## Main definitions
 
-* `SymplecticGeometry.MFSet.Generator.postcomp`: the image of a generator under a continuous map.
+* `SymplecticGeometry.MFSet.CellMapFamily.postcomp`: the image of a generator under a continuous
+map.
 * `SymplecticGeometry.MFSet.intChainsMap`, `SymplecticGeometry.MFSet.intChainComplexMap`,
   `SymplecticGeometry.MFSet.chainsMap`: the maps of chains over `ℤ` and over `R` induced by a
   continuous map.
@@ -68,7 +68,7 @@ variable {Y : MFSet.{u}} {X : Type v} [TopologicalSpace X]
 
 /-! ### Images of generators under continuous maps -/
 
-namespace Generator
+namespace CellMapFamily
 
 variable {X' X'' : Type*} [TopologicalSpace X'] [TopologicalSpace X'']
 
@@ -79,50 +79,54 @@ It is `implicit_reducible`, so that the summand of the image, the orientation mo
 of its index, is seen as the summand of the generator wherever that summand is the type of an
 argument, while `simp` does not unfold it. -/
 @[expose, implicit_reducible]
-def postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : Y.Generator X' n where
+def postcomp {n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator n) :
+    (Y.cellMapFamily X').Generator n where
   idx := g.idx
   dim_top := g.dim_top
-  map := f.comp g.map
+  val := f.comp g.val
 
 /-- The image of a generator under a continuous map has the index of the generator. -/
 @[simp]
-theorem postcomp_idx {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) : (g.postcomp f).idx = g.idx :=
+theorem postcomp_idx {n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator n) :
+    (postcomp f g).idx = g.idx :=
   rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator followed by `f`. -/
 @[simp]
-theorem postcomp_map {n : ℕ} (f : C(X, X')) (g : Y.Generator X n) :
-    (g.postcomp f).map = f.comp g.map :=
+theorem postcomp_val {n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator n) :
+    (postcomp f g).val = f.comp g.val :=
   rfl
 
 /-- The image of a generator under the identity is the generator. -/
 @[simp]
-theorem postcomp_id {n : ℕ} (g : Y.Generator X n) : g.postcomp (ContinuousMap.id X) = g :=
+theorem postcomp_id {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    postcomp (ContinuousMap.id X) g = g :=
   rfl
 
 /-- The image under `f'` of the image under `f` of a generator is its image under `f'.comp f`. -/
 @[simp]
-theorem postcomp_postcomp {n : ℕ} (f : C(X, X')) (f' : C(X', X'')) (g : Y.Generator X n) :
-    (g.postcomp f).postcomp f' = g.postcomp (f'.comp f) :=
+theorem postcomp_postcomp {n : ℕ} (f : C(X, X')) (f' : C(X', X''))
+    (g : (Y.cellMapFamily X).Generator n) :
+    postcomp f' (postcomp f g) = postcomp (f'.comp f) g :=
   rfl
 
 /-- The face at a stratum of the image of a generator under a continuous map is the image of its
 face at that stratum. -/
 @[simp]
-theorem faceAt_postcomp {m n : ℕ} (f : C(X, X')) (g : Y.Generator X m)
+theorem faceAt_postcomp {m n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator m)
     (t : (Y.cell g.idx).Idx) (ht : (Y.cell g.idx).dim t = n) :
-    (g.postcomp f).faceAt t ht = (g.faceAt t ht).postcomp f :=
+    (postcomp f g).faceAt t ht = postcomp f (g.faceAt t ht) :=
   (rfl)
 
 /-- The face at a stratum of codimension one of the image of a generator under a continuous map
 is the image of its face at that stratum. -/
 @[simp]
-theorem face_postcomp {n : ℕ} (f : C(X, X')) (g : Y.Generator X (n + 1))
+theorem face_postcomp {n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
-    (g.postcomp f).face s hs = (g.face s hs).postcomp f :=
+    (postcomp f g).face s hs = postcomp f (g.face s hs) :=
   (rfl)
 
-end Generator
+end CellMapFamily
 
 /-! ### Functoriality in the space -/
 
@@ -133,24 +137,26 @@ variable {X' X'' : Type*} [TopologicalSpace X'] [TopologicalSpace X'']
 open scoped Classical in
 /-- The map of chains over `ℤ` of degree `n` induced by a continuous map `f : X → X'`: it sends
 the summand of a generator identically to the summand of its image under `f`. -/
-def intChainsMap (f : C(X, X')) (n : ℕ) : Y.intChains X n →ₗ[ℤ] Y.intChains X' n :=
-  DirectSum.toModule ℤ (Y.Generator X n) (Y.intChains X' n) fun g =>
-    Y.intChainsLof (g.postcomp f)
+def intChainsMap (f : C(X, X')) (n : ℕ) : (Y.cellMapFamily X).intChains n →ₗ[ℤ]
+    (Y.cellMapFamily X').intChains n :=
+  DirectSum.toModule ℤ ((Y.cellMapFamily X).Generator n) ((Y.cellMapFamily X').intChains n) fun g =>
+    Family.intChainsLof (CellMapFamily.postcomp f g)
 
 /-- The map of chains induced by a continuous map `f` sends the summand of a generator
 identically to the summand of its image under `f`. -/
 @[simp]
-theorem intChainsMap_intChainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n)
+theorem intChainsMap_intChainsLof (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (z : (Y.cell g.idx).orientation ⊤) :
-    Y.intChainsMap f n (Y.intChainsLof g z) = Y.intChainsLof (g.postcomp f) z := by
+    Y.intChainsMap f n (Family.intChainsLof g z) =
+      Family.intChainsLof (CellMapFamily.postcomp f g) z := by
   classical
-  rw [intChainsMap, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsMap, Family.intChainsLof_def, DirectSum.toModule_lof]
 
 /-- The map of chains induced by the identity is the identity. -/
 @[simp]
 theorem intChainsMap_id (n : ℕ) :
     Y.intChainsMap (ContinuousMap.id X) n = LinearMap.id :=
-  intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
+  Family.intChains_hom_ext (M := (Y.cellMapFamily X).intChains n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, intChainsMap_intChainsLof, LinearMap.id_comp]
     -- The image of `g` under the identity is `g` itself, by definition.
     rfl
@@ -159,7 +165,8 @@ theorem intChainsMap_id (n : ℕ) :
 @[simp]
 theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     Y.intChainsMap (f'.comp f) n = Y.intChainsMap f' n ∘ₗ Y.intChainsMap f n :=
-  intChains_hom_ext (M := Y.intChains X'' n) fun g => LinearMap.ext fun z => by
+  Family.intChains_hom_ext (M := (Y.cellMapFamily X'').intChains n) fun g =>
+    LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsMap_intChainsLof]
     -- The image of `g` under `f'.comp f` is its image under `f` and then `f'`, by definition.
@@ -170,13 +177,15 @@ attribute [local instance] PLCell.fintypeCodimOne in
 /-- The maps of chains induced by a continuous map commute with the differential, since taking
 the faces of a generator commutes with its image under the map. -/
 theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
-    Y.intDifferential X' n ∘ₗ Y.intChainsMap f (n + 1) =
-      Y.intChainsMap f n ∘ₗ Y.intDifferential X n := by
-  refine intChains_hom_ext (M := Y.intChains X' n) fun g => LinearMap.ext fun z => ?_
+    (Y.cellMapFamily X').intDifferential n ∘ₗ Y.intChainsMap f (n + 1) =
+      Y.intChainsMap f n ∘ₗ (Y.cellMapFamily X).intDifferential n := by
+  refine Family.intChains_hom_ext (M := (Y.cellMapFamily X').intChains n) fun g =>
+    LinearMap.ext fun z => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsMap_intChainsLof]
-  refine (intDifferential_intChainsLof (g.postcomp f) z).trans ?_
-  rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, map_sum]
+  refine (Family.intDifferential_intChainsLof (CellMapFamily.postcomp f g) z).trans ?_
+  rw [Family.intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype,
+      map_sum]
   -- The faces of the image of `g` are the images of the faces of `g` (`face_postcomp`), with the
   -- same coefficients, since the image has the index of `g`.
   exact Finset.sum_congr rfl fun s _ =>
@@ -190,14 +199,15 @@ variable {X' X'' : Type v} [TopologicalSpace X'] [TopologicalSpace X'']
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a continuous map `f : X → X'`. -/
-def intChainComplexMap (f : C(X, X')) : Y.intChainComplex X ⟶ Y.intChainComplex X' :=
-  intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f)
+def intChainComplexMap (f : C(X, X')) : (Y.cellMapFamily X).intChainComplex ⟶
+    (Y.cellMapFamily X').intChainComplex :=
+  Family.intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f)
 
 variable (Y) in
 /-- `SymplecticGeometry.MFSet.intChainComplexMap` unfolded. -/
 theorem intChainComplexMap_def (f : C(X, X')) :
     Y.intChainComplexMap f =
-      intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f) :=
+      Family.intChainComplexHom (Y.intChainsMap f) (intDifferential_comp_intChainsMap f) :=
   (rfl)
 
 /-- The map of complexes of chains over `ℤ` induced by `f` is, in degree `n`,
@@ -205,13 +215,13 @@ theorem intChainComplexMap_def (f : C(X, X')) :
 @[simp]
 theorem intChainComplexMap_f (f : C(X, X')) (n : ℕ) :
     (Y.intChainComplexMap f).f n = ModuleCat.ofHom (Y.intChainsMap f n) :=
-  intChainComplexHom_f _ _ n
+  Family.intChainComplexHom_f _ _ n
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by the identity is the identity. -/
 @[simp]
 theorem intChainComplexMap_id : Y.intChainComplexMap (ContinuousMap.id X) = 𝟙 _ := by
-  rw [intChainComplexMap_def, ← intChainComplexHom_id]
+  rw [intChainComplexMap_def, ← Family.intChainComplexHom_id]
   congr 1
   exact funext (intChainsMap_id (Y := Y))
 
@@ -222,7 +232,7 @@ complexes. -/
 theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     Y.intChainComplexMap (f'.comp f) = Y.intChainComplexMap f ≫ Y.intChainComplexMap f' := by
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexMap_def,
-    intChainComplexHom_comp]
+    Family.intChainComplexHom_comp]
   congr 1
   exact funext (intChainsMap_comp f f')
 
@@ -260,17 +270,18 @@ theorem chainsMap_f (f : C(X, X')) (n : ℕ) :
 
 /-- The map of chains over `R` induced by a continuous map `f` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/
-theorem chainsMap_f_apply (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] Y.intChains X n) :
+theorem chainsMap_f_apply (f : C(X, X')) (n : ℕ) (x : R ⊗[ℤ] (Y.cellMapFamily X).intChains n) :
     ((chainsMap R f).f n).hom x = (Y.intChainsMap f n).baseChange R x := by
   rw [chainsMap_f, ModuleCat.hom_ofHom]
 
 variable (R) in
 /-- The map of chains over `R` induced by a continuous map `f` sends the summand of a generator
 `g` identically to the summand of its image under `f`. -/
-theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n) :
-    ((chainsMap R f).f n).hom ∘ₗ chainsLof R g = chainsLof R (g.postcomp f) := by
+theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    ((chainsMap R f).f n).hom ∘ₗ Family.chainsLof R g =
+      Family.chainsLof R (CellMapFamily.postcomp f g) := by
   refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f_apply,
+  rw [LinearMap.comp_apply, Family.chainsLof_tmul, Family.chainsLof_tmul, chainsMap_f_apply,
     LinearMap.baseChange_tmul, intChainsMap_intChainsLof]
 
 variable (R) in
@@ -278,9 +289,11 @@ variable (R) in
 map of chains over `R` (`SymplecticGeometry.MFSet.chainsMap_f`), sends an element of the summand
 of a generator `g` to the same element of the summand of its image under `f`. -/
 @[simp]
-theorem baseChange_intChainsMap_chainsLof (f : C(X, X')) {n : ℕ} (g : Y.Generator X n)
+theorem baseChange_intChainsMap_chainsLof (f : C(X, X')) {n : ℕ}
+    (g : (Y.cellMapFamily X).Generator n)
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
-    (Y.intChainsMap f n).baseChange R (chainsLof R g x) = chainsLof R (g.postcomp f) x := by
+    (Y.intChainsMap f n).baseChange R (Family.chainsLof R g x) =
+      Family.chainsLof R (CellMapFamily.postcomp f g) x := by
   rw [← chainsMap_f_apply, ← LinearMap.comp_apply, chainsMap_f_chainsLof]
 
 variable (R) in
@@ -289,7 +302,7 @@ variable (R) in
 theorem chainsMap_id : chainsMap (Y := Y) R (ContinuousMap.id X) = 𝟙 _ := by
   rw [chainsMap_def, intChainComplexMap_id, CategoryTheory.Functor.map_id]
   -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
+  -- (`Family.chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (R) in
@@ -299,7 +312,7 @@ theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     chainsMap (Y := Y) R (f'.comp f) = chainsMap R f ≫ chainsMap R f' := by
   rw [chainsMap_def, intChainComplexMap_comp, CategoryTheory.Functor.map_comp]
   -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
+  -- (`Family.chains_eq_mapHomologicalComplex`), by definition.
   rfl
 
 variable (R) in
