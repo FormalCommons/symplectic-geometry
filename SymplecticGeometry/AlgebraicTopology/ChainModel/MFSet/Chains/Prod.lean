@@ -13,19 +13,19 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 # Products of generators of the chains of MF-sets
 
 For generators `g` of degree `m` of the chains of an MF-set `Y` on a space `X` and `g'` of degree
-`n` of the chains of `Y'` on `X'`, the product `SymplecticGeometry.MFSet.Generator.prod g g'` is
-the generator of degree `m + n` of the chains of the product of MF-sets `Y.prod Y'` on `X × X'`
-with index `(g.idx, g'.idx)` and map `Prod.map g.map g'.map` on the product cell, whose points are
+`n` of the chains of `Y'` on `X'`, the product `SymplecticGeometry.MFSet.CellMapFamily.prod g g'`
+is the generator of degree `m + n` of the chains of the product of MF-sets `Y.prod Y'` on `X × X'`
+with index `(g.idx, g'.idx)` and map `Prod.map g.val g'.val` on the product cell, whose points are
 the pairs of points of the two cells [Pardon2016, §8.7.1]. This is the generator-level part of the
 cross product of chains.
 
-The strata of codimension one of a product cell are the strata `(s, ⊤)` with `s` of codimension
-one in the first factor and `(⊤, t)` with `t` of codimension one in the second
-(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). The face of a product of
-generators at a stratum `(s, t)` is the product of their faces at `s` and at `t`
-(`SymplecticGeometry.MFSet.Generator.faceAt_prod`), since the face identification of `Y.prod Y'`
-is `PLCell.faceProdIso` followed by the product of the face identifications; at `(s, ⊤)` and at
-`(⊤, t)` it is the product of a face of one generator with the other generator.
+The strata of codimension one of a product cell are the strata `(s, ⊤)` with `s` of codimension one
+in the first factor and `(⊤, t)` with `t` of codimension one in the second
+(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). The face of a product of generators
+at a stratum `(s, t)` is the product of their faces at `s` and at `t`
+(`SymplecticGeometry.MFSet.CellMapFamily.faceAt_prod`), since the face identification of
+`Y.prod Y'` is `PLCell.faceProdIso` followed by the product of the face identifications; at `(s, ⊤)`
+and at `(⊤, t)` it is the product of a face of one generator with the other generator.
 
 The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` of `Y.prod Y'` at
 `(s, t)` is the product of those of `Y` at `s` and of `Y'` at `t`, read through the product
@@ -37,22 +37,23 @@ coefficient of `z` times `w`, and at `(⊤, t)` it is `(-1) ^ m` times `z` times
 the cell of `Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i ⊤` in the second.
 
 Splitting the sum over the strata of codimension one of the product cell into these two kinds
-(`SymplecticGeometry.PLCell.finsum_codimOne_prod`), and taking the transported orientation back
-to the generator by `SymplecticGeometry.MFSet.intChainsLof_faceAt_top`, gives the Leibniz rule
-for the differential of a product of generators of degrees `p` and `q` [Pardon2016, §8.7]: the
-faces of the first factor with the second, plus `(-1) ^ p` times the first factor with the faces
-of the second. As `p + q` is not `n + 1` by definition, the product is read in degree `n + 1`
-through `SymplecticGeometry.MFSet.Generator.cast`.
+(`SymplecticGeometry.PLCell.finsum_codimOne_prod`), and taking the transported orientation back to
+the generator by `Family.intChainsLof_faceAt_top`, gives the Leibniz rule for the differential of a
+product of generators of degrees `p` and `q` [Pardon2016, §8.7]: the faces of the first factor with
+the second, plus `(-1) ^ p` times the first factor with the faces of the second. As `p + q` is not
+`n + 1` by definition, the product is read in degree `n + 1` through
+`SymplecticGeometry.MFSet.Family.Generator.cast`.
 
 ## Main definitions
 
-* `SymplecticGeometry.MFSet.Generator.prod`: the product of generators.
+* `SymplecticGeometry.MFSet.CellMapFamily.prod`: the product of generators.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Generator.faceAt_prod`,
-  `SymplecticGeometry.MFSet.Generator.faceAt_prod_left`,
-  `SymplecticGeometry.MFSet.Generator.faceAt_prod_right`: the faces of a product of generators.
+* `SymplecticGeometry.MFSet.CellMapFamily.faceAt_prod`,
+  `SymplecticGeometry.MFSet.CellMapFamily.faceAt_prod_left`,
+  `SymplecticGeometry.MFSet.CellMapFamily.faceAt_prod_right`: the faces of a product of
+  generators.
 * `SymplecticGeometry.MFSet.faceOrientationEquiv_prod_orientationProd_tmul`: the transport of
   orientations of the product of MF-sets on product orientations.
 * `SymplecticGeometry.MFSet.faceCoeff_prod_left`, `SymplecticGeometry.MFSet.faceCoeff_prod_right`:
@@ -80,45 +81,48 @@ namespace MFSet
 
 variable {Y Y' : MFSet.{u}} {X : Type v} {X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
 
-namespace Generator
+namespace CellMapFamily
 
 /-- The **product of generators** `g` of degree `m` of the chains of `Y` on `X` and `g'` of degree
 `n` of the chains of `Y'` on `X'`: the generator of degree `m + n` of the chains of the product of
 MF-sets `Y.prod Y'` on `X × X'` with index `(g.idx, g'.idx)`, whose map sends a point `(x, x')` of
-the product cell to `(g.map x, g'.map x')`.
+the product cell to `(g.val x, g'.val x')`.
 
 The body is exposed and `implicit_reducible`, as for `SymplecticGeometry.MFSet.prod`, so that the
 cell of its index is the product cell when implicit arguments are unified, as when the orientation
 module of a product of generators is read through `PLCell.orientationProd`. -/
 @[expose, implicit_reducible]
-def prod {m n : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' n) :
-    (Y.prod Y').Generator (X × X') (m + n) where
+def prod {m n : ℕ} (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n) :
+    ((Y.prod Y').cellMapFamily (X × X')).Generator (m + n) where
   idx := (g.idx, g'.idx)
   dim_top := congrArg₂ (· + ·) g.dim_top g'.dim_top
-  map := g.map.prodMap g'.map
+  val := g.val.prodMap g'.val
 
 /-- The index of a product of generators is the pair of their indices. -/
 @[simp]
-theorem prod_idx {m n : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' n) :
-    (g.prod g').idx = (g.idx, g'.idx) :=
+theorem prod_idx {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
+    (g' : (Y'.cellMapFamily X').Generator n) :
+    (prod g g').idx = (g.idx, g'.idx) :=
   (rfl)
 
 /-- The map of a product of generators sends a point of the product cell to the pair of the
 images of its coordinates. -/
 @[simp]
-theorem prod_map_apply {m n : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' n)
+theorem prod_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
+    (g' : (Y'.cellMapFamily X').Generator n)
     (x : (Y.cell g.idx).prod (Y'.cell g'.idx)) :
-    (g.prod g').map x = (g.map x.1, g'.map x.2) :=
+    (prod g g').val x = (g.val x.1, g'.val x.2) :=
   (rfl)
 
 /-- The face of a product of generators at a stratum `(s, t)` of the product cell is the product
 of the faces of the generators at `s` and at `t`. -/
-theorem faceAt_prod {m n k l : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' n)
+theorem faceAt_prod {m n k l : ℕ} (g : (Y.cellMapFamily X).Generator m)
+    (g' : (Y'.cellMapFamily X').Generator n)
     (s : (Y.cell g.idx).Idx) (t : (Y'.cell g'.idx).Idx) (hs : (Y.cell g.idx).dim s = k)
     (ht : (Y'.cell g'.idx).dim t = l) :
-    (g.prod g').faceAt ((s, t) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)
+    (prod g g').faceAt ((s, t) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)
         (congrArg₂ (· + ·) hs ht) =
-      (g.faceAt s hs).prod (g'.faceAt t ht) := by
+      prod (g.faceAt s hs) (g'.faceAt t ht) := by
   -- The points of the cell of the face index of `(g.idx, g'.idx)` are pairs by definition.
   have h (x : (Y.cell (Y.faceIdx g.idx s)).prod (Y'.cell (Y'.faceIdx g'.idx t))) :
       (inv ((Y.prod Y').faceIso (g.idx, g'.idx) ((s, t) : ((Y.cell g.idx).prod
@@ -127,38 +131,40 @@ theorem faceAt_prod {m n k l : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' 
     rw [prod_faceIso, IsIso.inv_comp, ConcreteCategory.comp_apply, PLCell.inv_faceProdIso_apply_coe,
       PLCell.Iso.inv_prod, PLCell.Iso.hom_prod_apply]
   have h' (x : (Y.cell (Y.faceIdx g.idx s)).prod (Y'.cell (Y'.faceIdx g'.idx t))) :
-      (g.prod g').map (inv ((Y.prod Y').faceIso (g.idx, g'.idx)
+      (prod g g').val (inv ((Y.prod Y').faceIso (g.idx, g'.idx)
         ((s, t) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)) x).val =
-        ((g.faceAt s hs).prod (g'.faceAt t ht)).map (ConcreteCategory.hom
+        (prod (g.faceAt s hs) (g'.faceAt t ht)).val (ConcreteCategory.hom
           (eqToHom (congrArg (Y.prod Y').cell
             (rfl : (Y.faceIdx g.idx s, Y'.faceIdx g'.idx t) = _))) x) := by
     rw [eqToHom_refl, ConcreteCategory.id_apply, h x]
     rfl
-  exact Generator.ext rfl h'
+  exact CellMapFamily.generator_ext rfl h'
 
 /-- The face of a product of generators at a stratum `(s, ⊤)` of the product cell, with `s` of
 codimension one, is the product of the face of the first generator at `s` with the second. -/
-theorem faceAt_prod_left {m n : ℕ} (g : Y.Generator X (m + 1)) (g' : Y'.Generator X' n)
+theorem faceAt_prod_left {m n : ℕ} (g : (Y.cellMapFamily X).Generator (m + 1))
+    (g' : (Y'.cellMapFamily X').Generator n)
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
-    (g.prod g').faceAt ((s, ⊤) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)
+    (prod g g').faceAt ((s, ⊤) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)
         (congrArg₂ (· + ·) (by have := g.dim_top; omega : (Y.cell g.idx).dim s = m)
           g'.dim_top) =
-      (g.face s hs).prod g' :=
+      prod (g.face s hs) g' :=
   (faceAt_prod g g' s ⊤ (by have := g.dim_top; omega) g'.dim_top).trans (by
-    rw [faceAt_top, face_eq_faceAt])
+    rw [Family.Generator.faceAt_top, Family.Generator.face_eq_faceAt])
 
 /-- The face of a product of generators at a stratum `(⊤, t)` of the product cell, with `t` of
 codimension one, is the product of the first generator with the face of the second at `t`. -/
-theorem faceAt_prod_right {m n : ℕ} (g : Y.Generator X m) (g' : Y'.Generator X' (n + 1))
+theorem faceAt_prod_right {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
+    (g' : (Y'.cellMapFamily X').Generator (n + 1))
     (t : (Y'.cell g'.idx).Idx) (ht : (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1) :
-    (g.prod g').faceAt ((⊤, t) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)
+    (prod g g').faceAt ((⊤, t) : ((Y.cell g.idx).prod (Y'.cell g'.idx)).Idx)
         (congrArg₂ (· + ·) g.dim_top
           (by have := g'.dim_top; omega : (Y'.cell g'.idx).dim t = n)) =
-      g.prod (g'.face t ht) :=
+      prod g (g'.face t ht) :=
   (faceAt_prod g g' ⊤ t g.dim_top (by have := g'.dim_top; omega)).trans (by
-    rw [faceAt_top, face_eq_faceAt])
+    rw [Family.Generator.faceAt_top, Family.Generator.face_eq_faceAt])
 
-end Generator
+end CellMapFamily
 
 /-- The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` of the product
 of MF-sets at a stratum `(s, t)` of the cell of `(i, j)` sends the product orientation `z ⊗ w`
@@ -265,28 +271,30 @@ attribute [local instance] PLCell.fintypeCodimOne
 /-- The term of the differential of the product of generators `g` and `g'` at a stratum `(s, ⊤)`
 of the product cell, with `s` of codimension one: the product of the face of `g` at `s` with `g'`,
 on the product orientation of the face coefficient of `z` and of `w`. -/
-private theorem intChainsLof_faceAt_prod_left {p q n : ℕ} (g : Y.Generator X p)
-    (g' : Y'.Generator X' q) (h : p + q = n + 1)
+private theorem intChainsLof_faceAt_prod_left {p q n : ℕ} (g : (Y.cellMapFamily X).Generator p)
+    (g' : (Y'.cellMapFamily X').Generator q) (h : p + q = n + 1)
     (s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1})
     (hu : ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ⊤ =
       ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ((s.val, ⊤) : (Y.cell g.idx).Idx × _) + 1)
     (z : (Y.cell g.idx).orientation ⊤) (w : (Y'.cell g'.idx).orientation ⊤) :
-    (Y.prod Y').intChainsLof (((g.prod g').cast h).face ((s.val, ⊤) : _ × _) hu)
+    Family.intChainsLof (((CellMapFamily.prod g g').cast h).face ((s.val, ⊤) : _ × _) hu)
         ((Y.prod Y').faceCoeff (g.idx, g'.idx) ((s.val, ⊤) : _ × _) hu
           ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
-      (Y.prod Y').intChainsLof
-        (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
+      Family.intChainsLof
+        ((CellMapFamily.prod (g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)) g').cast
           (g.sub_one_add_eq_of_codimOne s.property h))
         ((Y.cell (Y.faceIdx g.idx s.val)).orientationProd (Y'.cell g'.idx) ⊤ ⊤
           (Y.faceCoeff g.idx s.val s.property z ⊗ₜ w)) := by
   have hs := g.dim_eq_sub_one_of_codimOne s.property
-  have he : ((g.prod g').cast h).face ((s.val, ⊤) : _ × _) hu =
-      ((g.faceAt s.val hs).prod g').cast (g.sub_one_add_eq_of_codimOne s.property h) := by
-    rw [Generator.face_eq_faceAt, Generator.faceAt_cast, ← Generator.cast_faceAt _ _
-      (congrArg₂ (· + ·) hs g'.dim_top), Generator.faceAt_prod g g' s.val ⊤ hs g'.dim_top,
-      Generator.faceAt_top]
+  have he : ((CellMapFamily.prod g g').cast h).face ((s.val, ⊤) : _ × _) hu =
+      (CellMapFamily.prod (g.faceAt s.val hs) g').cast
+        (g.sub_one_add_eq_of_codimOne s.property h) := by
+    rw [Family.Generator.face_eq_faceAt, Family.Generator.faceAt_cast, ←
+        Family.Generator.cast_faceAt _ _
+      (congrArg₂ (· + ·) hs g'.dim_top), CellMapFamily.faceAt_prod g g' s.val ⊤ hs g'.dim_top,
+      Family.Generator.faceAt_top]
   rw [faceCoeff_prod_left _ _ _ s.property]
-  refine (intChainsLof_eq_of_eq he _).trans ?_
+  refine (Family.intChainsLof_eq_of_eq he _).trans ?_
   refine (congrArg _ (orientationEquiv_eqToHom_prod_orientationProd_tmul
     (i := Y.faceIdx g.idx s.val) rfl (Y'.faceIdx_top g'.idx) _ _)).trans ?_
   simp
@@ -294,30 +302,32 @@ private theorem intChainsLof_faceAt_prod_left {p q n : ℕ} (g : Y.Generator X p
 /-- The term of the differential of the product of generators `g` and `g'` at a stratum `(⊤, t)`
 of the product cell, with `t` of codimension one: `(-1) ^ p` times the product of `g` with the
 face of `g'` at `t`, on the product orientation of `z` and of the face coefficient of `w`. -/
-private theorem intChainsLof_faceAt_prod_right {p q n : ℕ} (g : Y.Generator X p)
-    (g' : Y'.Generator X' q) (h : p + q = n + 1)
+private theorem intChainsLof_faceAt_prod_right {p q n : ℕ} (g : (Y.cellMapFamily X).Generator p)
+    (g' : (Y'.cellMapFamily X').Generator q) (h : p + q = n + 1)
     (t : {t : (Y'.cell g'.idx).Idx // (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1})
     (hu : ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ⊤ =
       ((Y.cell g.idx).prod (Y'.cell g'.idx)).dim ((⊤, t.val) : _ × (Y'.cell g'.idx).Idx) + 1)
     (z : (Y.cell g.idx).orientation ⊤) (w : (Y'.cell g'.idx).orientation ⊤) :
-    (Y.prod Y').intChainsLof (((g.prod g').cast h).face ((⊤, t.val) : _ × _) hu)
+    Family.intChainsLof (((CellMapFamily.prod g g').cast h).face ((⊤, t.val) : _ × _) hu)
         ((Y.prod Y').faceCoeff (g.idx, g'.idx) ((⊤, t.val) : _ × _) hu
           ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
-      (-1 : ℤ) ^ p • (Y.prod Y').intChainsLof
-        ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+      (-1 : ℤ) ^ p • Family.intChainsLof
+        ((CellMapFamily.prod g (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
           (g'.add_sub_one_eq_of_codimOne t.property h))
         ((Y.cell g.idx).orientationProd (Y'.cell (Y'.faceIdx g'.idx t.val)) ⊤ ⊤
           (z ⊗ₜ Y'.faceCoeff g'.idx t.val t.property w)) := by
   have ht := g'.dim_eq_sub_one_of_codimOne t.property
-  have he : ((g.prod g').cast h).face ((⊤, t.val) : _ × _) hu =
-      (g.prod (g'.faceAt t.val ht)).cast (g'.add_sub_one_eq_of_codimOne t.property h) := by
-    rw [Generator.face_eq_faceAt, Generator.faceAt_cast, ← Generator.cast_faceAt _ _
-      (congrArg₂ (· + ·) g.dim_top ht), Generator.faceAt_prod g g' ⊤ t.val g.dim_top ht,
-      Generator.faceAt_top]
+  have he : ((CellMapFamily.prod g g').cast h).face ((⊤, t.val) : _ × _) hu =
+      (CellMapFamily.prod g (g'.faceAt t.val ht)).cast
+        (g'.add_sub_one_eq_of_codimOne t.property h) := by
+    rw [Family.Generator.face_eq_faceAt, Family.Generator.faceAt_cast, ←
+        Family.Generator.cast_faceAt _ _
+      (congrArg₂ (· + ·) g.dim_top ht), CellMapFamily.faceAt_prod g g' ⊤ t.val g.dim_top ht,
+      Family.Generator.faceAt_top]
   have hp : (-1 : ℤ) ^ (Y.cell g.idx).dim ⊤ = (-1) ^ p := by rw [g.dim_top]
   rw [faceCoeff_prod_right _ _ _ t.property, hp]
   refine (LinearMap.map_smul _ _ _).trans
-    (congrArg _ ((intChainsLof_eq_of_eq he _).trans ?_))
+    (congrArg _ ((Family.intChainsLof_eq_of_eq he _).trans ?_))
   refine (congrArg _ (orientationEquiv_eqToHom_prod_orientationProd_tmul
     (j := Y'.faceIdx g'.idx t.val) (Y.faceIdx_top g.idx) rfl _ _)).trans ?_
   simp
@@ -331,26 +341,27 @@ coefficients of `z` and of `w`, plus `(-1) ^ p` times the sum over the strata `t
 one of the cell of `g'` of the products of `g` with the faces of `g'` at `t`, on the product
 orientations of `z` and of the face coefficients of `w`. A sum is empty when its factor has
 degree zero. -/
-theorem intDifferential_intChainsLof_cast_prod {p q n : ℕ} (g : Y.Generator X p)
-    (g' : Y'.Generator X' q) (h : p + q = n + 1) (z : (Y.cell g.idx).orientation ⊤)
+theorem intDifferential_intChainsLof_cast_prod {p q n : ℕ} (g : (Y.cellMapFamily X).Generator p)
+    (g' : (Y'.cellMapFamily X').Generator q) (h : p + q = n + 1) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :
-    (Y.prod Y').intDifferential (X × X') n
-        ((Y.prod Y').intChainsLof ((g.prod g').cast h)
+    ((Y.prod Y').cellMapFamily (X × X')).intDifferential n
+        (Family.intChainsLof ((CellMapFamily.prod g g').cast h)
           ((Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w))) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
-          (Y.prod Y').intChainsLof
-            (((g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)).prod g').cast
+          Family.intChainsLof
+            ((CellMapFamily.prod (g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property)) g').cast
               (g.sub_one_add_eq_of_codimOne s.property h))
             ((Y.cell (Y.faceIdx g.idx s.val)).orientationProd (Y'.cell g'.idx) ⊤ ⊤
               (Y.faceCoeff g.idx s.val s.property z ⊗ₜ w)) +
         (-1 : ℤ) ^ p •
           ∑ᶠ t : {t : (Y'.cell g'.idx).Idx // (Y'.cell g'.idx).dim ⊤ = (Y'.cell g'.idx).dim t + 1},
-            (Y.prod Y').intChainsLof
-              ((g.prod (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+            Family.intChainsLof
+              ((CellMapFamily.prod g
+                  (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
                 (g'.add_sub_one_eq_of_codimOne t.property h))
               ((Y.cell g.idx).orientationProd (Y'.cell (Y'.faceIdx g'.idx t.val)) ⊤ ⊤
                 (z ⊗ₜ Y'.faceCoeff g'.idx t.val t.property w)) := by
-  refine (intDifferential_intChainsLof _ _).trans
+  refine (Family.intDifferential_intChainsLof _ _).trans
     ((PLCell.finsum_codimOne_prod (X := Y.cell g.idx) (Y := Y'.cell g'.idx) _).trans ?_)
   -- `HasFiniteSupport` is the finiteness of the support, which holds as the strata are finite.
   rw [smul_finsum' _ (Set.toFinite _)]
