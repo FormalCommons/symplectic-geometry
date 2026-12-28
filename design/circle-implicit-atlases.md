@@ -1172,7 +1172,8 @@ The steps, in building order:
    asks. With `A` without indices it gives morphisms
    `simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y`, and every morphism
    `simplicial Y.hasPrincipalOrbitBundle ⟶ Y` extends along
-   `simplicialToSimplicialPL`. No blockers.
+   `simplicialToSimplicialPL` to one with the same map of spaces. No
+   blockers.
 5. **From equivariant chains to singular chains of the orbit space**,
    `CircleMFSet/Chains/ToSingular.lean`. For an ordered triangulation `τ`
    of `Y.base` (one exists when the cells are collared:
@@ -1182,9 +1183,12 @@ The steps, in building order:
    (singularChains R).obj ((X × Y.space)/S¹)` is `MFSet.Family.chainsMap`
    of `orbitFamilyHom`, then `MFSet.Triangulation.chainsToSimplicial τ hτ`
    for the space $(X\times E)/S^1$, then `MFSet.simplicialChainsIso`;
-   natural in `X`. For `F : simplicial hE ⟶ Y` with $E$ = `Y.space`, the
-   composite of `chainsPushforward F` and `chainsToSingular τ hτ`, read
-   through step 2, sends a singular simplex $\varphi$ to
+   natural in `X`. For `F : simplicial hE ⟶ Y` with $E$ = `Y.space` and
+   `Hom.spaceMap F = ContinuousMap.id` (the convention of
+   `CircleMFSet.IsSaturated.exists_extension`; every morphism this route
+   builds has it, and for another map of spaces $\phi$ the composite below
+   is followed by $1\times\phi$), the composite of `chainsPushforward F`
+   and `chainsToSingular τ hτ`, read through step 2, sends a singular simplex $\varphi$ to
    $\varphi_*(c_f)$, where $c_f$ is a singular chain of the standard
    simplex that depends only on $f=q\circ\varphi$ (the fundamental chain
    of the triangulated cell of `F.base.map f`, read back through
@@ -1227,7 +1231,8 @@ The steps, in building order:
    `CircleMFSet/Chains/Prism.lean`. Let $\rho$ be
    `simplicialPLToSingular` followed by the inverse of
    `CircleMFSet.simplicialChainsIso`. For `G : simplicialPL hE ⟶ Y`,
-   `chainsPushforward G` is homotopic to $\rho$ followed by
+   `chainsPushforward G` with `Hom.spaceMap G = ContinuousMap.id` (so
+   $E$ = `Y.space`) is homotopic to $\rho$ followed by
    `chainsPushforward (simplicialToSimplicialPL hE ≫ G)`. Take
    `Q := simplicialPL` of $E\times[0,1]$ (with `Circle` acting on $E$;
    principal by `HasPrincipalOrbitBundle.prod`) and its two ends
@@ -1253,11 +1258,15 @@ The steps, in building order:
    `chainsToSingular τ hτ` and $\Psi$ (the inverse of
    `CircleMFSet.simplicialChainsIso` followed by `chainsPushforward F`)
    are inverse homotopy equivalences: one composite by step 5, the other
-   by steps 6 and 7. Every `F : simplicial _ ⟶ Y` is of this form by
-   step 4, so `chainsPushforward F` is a quasi-isomorphism
-   (`CircleMFSet.IsSaturated.quasiIso_chainsPushforward`), and since each
-   `chainsToSingular τ hτ` is a homotopy inverse of each $\Psi$, the map
-   on homology depends neither on `τ` nor on `F`. This step defines
+   by steps 6 and 7. The `G` of step 6 has the identity as map of spaces,
+   since `ι₀ ≫ h = 𝟙 Y`, and by step 4 every `F : simplicial _ ⟶ Y` with
+   `Hom.spaceMap F = ContinuousMap.id` is of this form, with such a `G`.
+   So for these `F`, `chainsPushforward F` is a quasi-isomorphism
+   (`CircleMFSet.IsSaturated.quasiIso_chainsPushforward`, stated with the
+   hypothesis `Hom.spaceMap F = ContinuousMap.id`), and since each
+   `chainsToSingular τ hτ` is a homotopy inverse of each such $\Psi$, the
+   map on homology depends neither on `τ` nor on `F`. The route needs no
+   morphism with another map of spaces. This step defines
    `CircleMFSet.IsSaturated.homologyIsoBorel`, the homology of
    `chainsToSingular` followed by `circleBorel.orbitHomologyIso` of step
    1, and `CircleMFSet.IsSaturated.homologyIso`, its composite with the
