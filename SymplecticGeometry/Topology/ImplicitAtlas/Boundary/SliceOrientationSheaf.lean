@@ -192,13 +192,8 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
           (f := TopCat.ofHom (ContinuousMap.subtypeVal
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))
           (by ext x : 1; simp)
-          (𝒜.regLocusBoundaryHomeomorph J
-            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).isInducing
-          ((𝒜.regLocusBoundaryHomeomorph J
-            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
-            (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
-              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm).isInducing
-          (Homeomorph.surjective _)).inv.app
+          (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
+          (ConcreteCategory.bijective_of_isIso _).2).inv.app
             (orientationSheaf k
               (((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
                 (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).boundary
@@ -226,19 +221,10 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
       (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)
     (Homeomorph.subtype_apply_coe _ _) (ContinuousLinearEquiv.refl ℝ _)
     (𝒜.kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph I J hfJ)
-  -- `key` writes `φ_S` as `TopCat.ofHom φ_S.toContinuousMap` in the pushforward, in
-  -- `pushforwardSheafComposeIso` and as the map `i'` of the base change square, where the statement
-  -- writes `(TopCat.isoOfHomeo φ_S).hom`: `refine` matches the two by unfolding
-  -- `TopCat.isoOfHomeo`, and `rw [key]` would fail
-  refine key.trans ?_
+  rw [key]
   -- the twist by the base change of the identity of the orientation line is the identity,
   -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
   simp [regLocusBoundaryOrientationSheafIso_def]
-  -- `rfl`: in `key` the maps `i` and `i'` of the base change square are `TopCat.ofHom` of `φ_J`
-  -- and of `φ_S`, and here they are `(TopCat.isoOfHomeo φ_J).hom`, the form of the source of
-  -- `regLocusBoundaryOrientationSheafIso`, and `(TopCat.isoOfHomeo φ_S).hom`; the two forms agree
-  -- by unfolding `TopCat.isoOfHomeo`
-  rfl
 
 /-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where
 `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the morphism
@@ -374,11 +360,8 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   simp only [Functor.map_comp] at hcomp'
   have e := congrArg (fun t ↦ NatTrans.app t O)
     (TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k) hsq
-      (𝒜.regLocusBoundaryHomeomorph J hfJ).isInducing
-      ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
-        (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm).isInducing
-      ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
-        (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm).surjective)
+      (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
+      (ConcreteCategory.bijective_of_isIso _).2)
   have hp := TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality G
     (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))
     ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) hsq).app O)
