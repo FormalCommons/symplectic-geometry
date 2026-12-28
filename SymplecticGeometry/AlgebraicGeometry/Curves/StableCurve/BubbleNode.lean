@@ -70,7 +70,8 @@ In particular the cross ratios of the old marks do not change.
   projections onto the old components.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_fst_none`,
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_snd_none`,
-  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_none_of_ne`: the
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_none_of_ne`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_some_none_of_ne_snd`: the
   projections of the new mark onto the old components.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_none`,
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_true`,
@@ -787,6 +788,16 @@ theorem pointToward_bubbleNode_some_none_of_ne {v : C.V} (hfst : v ≠ C.data.fs
   rw [bubbleNode_data, bubbleNodeData_fst_some, bubbleNodeData_snd_some_self,
     flagPointToward_bubbleNode_some_some] at h
   rw [pointToward_bubbleNode_some_none_eq]; exact h
+
+variable {f} in
+/-- **The new mark projects onto another old component toward the second end of the node.** On
+a component `v` of `C` other than `C.data.snd f`, the mark `none` of `C.bubbleNode f` projects to
+the flag point on `v` toward `C.data.snd f`. -/
+theorem pointToward_bubbleNode_some_none_of_ne_snd {v : C.V} (hsnd : v ≠ C.data.snd f) :
+    (C.bubbleNode f).pointToward (some v) none = C.flagPointToward v (C.data.snd f) := by
+  obtain rfl | hfst := eq_or_ne v (C.data.fst f)
+  · rw [pointToward_bubbleNode_some_fst_none, flagPointToward_data_fst_data_snd]
+  · rw [pointToward_bubbleNode_some_none_of_ne hfst, flagPointToward_data_snd_of_ne hfst hsnd]
 
 /-- **The new mark projects onto the new sphere at `1`.** -/
 @[simp]

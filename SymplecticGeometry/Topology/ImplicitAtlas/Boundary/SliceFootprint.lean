@@ -364,8 +364,12 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
   -- `Homeomorph.isInducing` of `regLocusBoundaryHomeomorph`, whose type names the homeomorphism
   -- and not its `TopCat.ofHom`, so the goal is type-correct only up to unfolding and
   -- `rw` and `simp` do not match it
-  erw [TopCat.Sheaf.pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app]
-  simp
+  erw [TopCat.Sheaf.pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app
+    (ModuleCat.{w} k) (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)]
+  -- `exact`: the identity is that of a pullback of the pushforward along `TopCat.ofHom` of
+  -- `regLocusBoundaryHomeomorph`, the source of `regLocusBoundaryOrientationSheafIso` (a
+  -- pushforward along `TopCat.isoOfHomeo`) only by unfolding
+  exact ((eq_whisker (CategoryTheory.Functor.map_id _ _) _).trans (Category.id_comp _)).symm
 
 /-- **`regLocusSliceBoundaryOrientationSheafMap` through the boundary atlas.** Where
 `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, with `C`, `j : ∂C → C`,
@@ -435,7 +439,8 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
         (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf) x).symm)
   -- solve the square for `ψ'^*` of `regLocusBoundaryOrientationSheafIso`
   have hD := (Iso.eq_comp_inv _).2 hsq.symm
-  rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def, hD]
+  rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def,
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq, hD]
   -- the base change morphism cancels with the inverse base change isomorphism
   rw [← TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k)
     (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)

@@ -72,7 +72,8 @@ isomorphism `SymplecticGeometry.CircleCell.prodAssocBaseIso`,
 `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)`, of the bases of the products of circle cells.
 It is compatible with the face identifications because both ways send `((n, n', u), n'', v)` to
 `((φ n, ((φ' n', φ'' n''), a' n' - a'' n'' + v)), a n - a'' n'' + (v + u))`. Since it exchanges
-the two circle coordinates, it is not a morphism of sheared products.
+the two circle coordinates, it is not a morphism of sheared products. It is natural in the three
+factors (`SymplecticGeometry.CircleMFSet.prodBaseMap_prodMap_comp_prodBaseAssoc_hom`).
 
 This is the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
 trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle factor of
@@ -99,6 +100,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle 
   product of morphisms preserves identities and composition.
 * `SymplecticGeometry.CircleMFSet.forget_map_prodMap_comp_forgetProdIso_hom`: the comparison with
   the forgetful functor is natural in both factors.
+* `SymplecticGeometry.CircleMFSet.prodBaseMap_prodMap_comp_prodBaseAssoc_hom`: naturality of the
+  isomorphism of MF-sets of bases of the associator.
 
 ## References
 
@@ -649,10 +652,22 @@ theorem forgetProdIso_hom_map (p : Y.base.ι × Y'.base.ι) :
 
 /-- The isomorphism of cells at `p` of the comparison of the forgetful functor with the product of
 two circle MF-sets is `CircleCell.prodTotalIso`. -/
-@[simp]
 theorem forgetProdIso_hom_iso (p : Y.base.ι × Y'.base.ι) :
     (forgetProdIso Y Y').hom.iso p = (Y.circleCell p.1).prodTotalIso (Y'.circleCell p.2) :=
   (rfl)
+
+-- The sum is written as in `CircleCell.prodTotalIso_apply`.
+/-- The isomorphism of cells at `p` of the comparison of the forgetful functor with the product of
+two circle MF-sets maps `(n, n', u, w)` to `((n, u + w), (n', w))`. -/
+@[simp]
+theorem forgetProdIso_hom_iso_apply (p : Y.base.ι × Y'.base.ι)
+    (x : (forget.obj (Y.prod Y')).cell p) :
+    (forgetProdIso Y Y').hom.iso p x =
+      ((((x.1.1.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.1.2 x.2) :
+        (forget.obj Y).cell p.1), ((x.1.1.2, x.2) : (forget.obj Y').cell p.2)) :
+        (forget.obj Y ⊗ forget.obj Y').cell p) := by
+  rw [forgetProdIso_hom_iso]
+  exact CircleCell.prodTotalIso_apply (Y.circleCell p.1) (Y'.circleCell p.2) x
 
 /-- The inverse of the comparison of the forgetful functor with the product of two circle MF-sets
 is the identity on indices. -/
@@ -663,12 +678,25 @@ theorem forgetProdIso_inv_map (p : Y.base.ι × Y'.base.ι) :
 
 /-- The isomorphism of cells at `p` of the inverse of the comparison of the forgetful functor with
 the product of two circle MF-sets is the inverse of `CircleCell.prodTotalIso`. -/
-@[simp]
 theorem forgetProdIso_inv_iso (p : Y.base.ι × Y'.base.ι) :
     (forgetProdIso Y Y').inv.iso p =
       inv ((Y.circleCell p.1).prodTotalIso (Y'.circleCell p.2)) :=
   -- `MFSet.isoOfEquiv_inv_iso`, whose `eqToHom` is along an equality of cells of the same index.
   Category.id_comp _
+
+-- The difference is written as in `CircleCell.inv_prodTotalIso_apply`.
+/-- The isomorphism of cells at `p` of the inverse of the comparison of the forgetful functor with
+the product of two circle MF-sets maps `((n, v), (n', w))` to `(n, n', v - w, w)`. -/
+@[simp]
+theorem forgetProdIso_inv_iso_apply (p : Y.base.ι × Y'.base.ι)
+    (x : (forget.obj Y ⊗ forget.obj Y').cell p) :
+    (forgetProdIso Y Y').inv.iso p x =
+      ((((((x.1.1, x.2.1) : (Y.base.prod Y'.base).cell p),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.1.2 x.2.2) :
+          (Y.prodBase Y').cell p), x.2.2) :
+        (forget.obj (Y.prod Y')).cell p) := by
+  rw [forgetProdIso_inv_iso]
+  exact CircleCell.inv_prodTotalIso_apply (Y.circleCell p.1) (Y'.circleCell p.2) x
 
 variable {Y Y'}
 
@@ -877,6 +905,50 @@ theorem prodBaseAssoc_inv_iso_apply (q : Y.base.ι × (Y'.base.ι × Y''.base.ι
   rw [prodBaseAssoc_inv_iso]
   exact CircleCell.inv_prodAssocBaseIso_apply (Y.circleCell q.1) (Y'.circleCell q.2.1)
     (Y''.circleCell q.2.2) x
+
+variable {Y Y' Y''} {Z'' : CircleMFSet.{v''}}
+
+/-- **Naturality of the isomorphism of MF-sets of bases of the associator**: for `f : Y ⟶ Z`,
+`f' : Y' ⟶ Z'` and `f'' : Y'' ⟶ Z''`, both ways around the square send a point
+`((n, n', u), n'', v)` of a cell to `((f n, ((f' n', f'' n''), h' n' - h'' n'' + v)),
+h n - h'' n'' + (v + u))`, where `h`, `h'`, `h''` are the shifts of `f`, `f'`, `f''`. -/
+@[reassoc]
+theorem prodBaseMap_prodMap_comp_prodBaseAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    (f'' : Y'' ⟶ Z'') :
+    prodBaseMap (prodMap f f') f'' ≫ (prodBaseAssoc Z Z' Z'').hom =
+      (prodBaseAssoc Y Y' Y'').hom ≫ prodBaseMap f (prodMap f' f'') := by
+  -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
+  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
+  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  -- The isomorphisms of cells of the composites, and their points, are rewritten as terms: their
+  -- target cells are those of the composites only up to definitional equality, so `rw` fails.
+  refine (ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseMap (prodMap f f') f'')
+    (prodBaseAssoc Z Z' Z'').hom p) x).trans ((CategoryTheory.comp_apply _ _ x).trans ?_)
+  refine Eq.trans ?_ ((ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseAssoc Y Y' Y'').hom
+    (prodBaseMap f (prodMap f' f'')) p) x).trans (CategoryTheory.comp_apply _ _ x)).symm
+  refine ((congrArg _ (prodBaseMap_iso_apply _ _ p x)).trans
+    (prodBaseAssoc_hom_iso_apply Z Z' Z'' _ _)).trans ?_
+  refine Eq.trans ?_ ((congrArg _ (prodBaseAssoc_hom_iso_apply Y Y' Y'' p x)).trans
+    (prodBaseMap_iso_apply f (prodMap f' f'') _ _)).symm
+  have h := prodBaseMap_iso_apply f f' p.1 x.1.1
+  have h' := prodBaseMap_iso_apply f' f'' ((prodBaseAssoc Y Y' Y'').hom.map p).2
+    ((x.1.1.1.2, x.1.2), x.2)
+  -- The morphism of bases of `prodMap` is `prodBaseMap` by definition (`prodMap_base`); the
+  -- isomorphism of cells depends on it, so `rw [prodMap_base]` cannot replace it.
+  change (Hom.base (prodMap f f')).iso p.1 x.1.1 = _ at h
+  change (Hom.base (prodMap f' f'')).iso ((prodBaseAssoc Y Y' Y'').hom.map p).2
+    ((x.1.1.1.2, x.1.2), x.2) = _ at h'
+  simp only [prodMap_shift_apply]
+  refine Prod.ext (Prod.ext ?_ ?_) ?_ <;> dsimp only
+  · exact congrArg (fun y => y.1.1) h
+  · refine Eq.trans ?_ h'.symm
+    exact Prod.ext (Prod.ext (congrArg (fun y => y.1.2) h) rfl) rfl
+  · rw [congrArg Prod.snd h]
+    -- The indices of the shifts of `f` and `f''` on the right are `p.1.1` and `p.2` by definition.
+    have key : ∀ a a' a'' u v : AddCircle (1 : ℝ),
+        a' - a'' + v + (a - a' + u) = a - a'' + (v + u) :=
+      fun _ _ _ _ _ => by abel
+    exact key _ _ _ _ _
 
 end Assoc
 
