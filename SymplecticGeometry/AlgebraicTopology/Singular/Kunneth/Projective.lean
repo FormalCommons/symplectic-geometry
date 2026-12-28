@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Basic
 import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Projective
-import TauCeti.AlgebraicTopology.Singular.Empty
+import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
 # The Künneth map of two pairs, and the Künneth theorem for a pair times a space
@@ -173,8 +173,6 @@ theorem isIso_singularHomologyKunnethRelPair_empty_of_projective (X Y : TopCat.{
     (n : ℕ) :
     IsIso (singularHomologyKunnethRelPair X Y A (∅ : Set Y) R S n) := by
   -- The homology of `(Y, ∅)` is that of `Y`.
-  -- The subspace of the pair is the subtype of `∅`, which instance search does not see through.
-  have : IsEmpty (TopPair.ofSubset (∅ : Set Y)).snd := inferInstanceAs (IsEmpty (∅ : Set Y))
   have (q : ℕ) : Projective ((TopPair.ofSubset (∅ : Set Y)).singularHomology S q) :=
     Projective.of_iso (asIso ((TopPair.ofSubset (∅ : Set Y)).singularHomologyπ S q)) (hY q)
   -- With `B = ∅`, the union `A × Y ∪ X × ∅` is `A × Y`, so the covering condition holds.

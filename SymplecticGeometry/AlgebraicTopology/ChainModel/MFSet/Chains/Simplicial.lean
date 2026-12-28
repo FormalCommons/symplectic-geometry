@@ -88,7 +88,7 @@ companions `TopPair.map_singularChainsRepπ_singularChainsRepForget₂Iso_hom` a
 * `SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`: the transport
   of orientations of `simplicial` at a face keeps the standard generators.
 * `SymplecticGeometry.MFSet.simplicial_faceCoeff_stdSimplexOrientation`: the face coefficient of
-  `simplicial` at the face opposite to `v` is `(-1) ^ v` on standard generators.
+  `simplicial` at the face opposite to `i` is `(-1) ^ i` on standard generators.
 * `SymplecticGeometry.MFSet.orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation`:
   the same, read in the orientation module of the standard simplex of dimension `n` for a face
   of the standard simplex of dimension `n + 1`.
@@ -175,45 +175,49 @@ theorem simplicial_faceCoeff_apply {n : ℕ} (V : (PLCell.simplex.{u} n).Idx)
   faceCoeff_apply (Y := simplicial.{u}) ⟨n⟩ V hV hVlt z
 
 /-- **The face coefficients of the standard simplicial MF-set are the signs of the singular
-differential.** At the face `V` of the standard `n`-simplex opposite to the vertex `v`, the face
-coefficient `MFSet.faceCoeff` of `simplicial` sends the standard generator of the top stratum to
-`(-1) ^ v` times the standard generator of the top stratum of the standard simplex of dimension
-`V.card - 1`. -/
-theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} {V : (PLCell.simplex.{u} n).Idx}
-    {v : ULift.{u} (Fin (n + 1))} (hV : V.val = Finset.univ.erase v)
-    (hdim : (simplicial.cell ⟨n⟩).dim ⊤ = (simplicial.cell ⟨n⟩).dim V + 1) :
-    simplicial.faceCoeff ⟨n⟩ V hdim (PLCell.stdSimplexOrientation ⊤) =
-      (-1 : ℤ) ^ (v.down : ℕ) •
-        PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} (V.val.card - 1)).Idx) := by
-  have hv : v ∉ V.val := by rw [hV]; exact Finset.notMem_erase v _
-  have hW : (⊤ : (PLCell.simplex.{u} n).Idx).val = insert v V.val := by
-    rw [PLCell.coe_top_simplex, hV, Finset.insert_erase (Finset.mem_univ v)]
-  -- The number of vertices below `v` is `v`.
-  have hcard : #{j ∈ (⊤ : (PLCell.simplex.{u} n).Idx).val | j < v} = v.down := by
-    rw [PLCell.coe_top_simplex, ← Fin.card_Iio v.down,
-      ← Finset.card_map (s := Iio v.down) ⟨ULift.up, ULift.up_injective⟩]
+differential.** At the face `PLCell.simplexFacet i` of the standard `(n + 1)`-simplex opposite to
+the vertex `i`, the face coefficient `MFSet.faceCoeff` of `simplicial` sends the standard generator
+of the top stratum to `(-1) ^ i` times the standard generator of the top stratum of the standard
+simplex of dimension `(simplexFacet i).card - 1`. -/
+theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} (i : Fin (n + 2))
+    (hdim : (simplicial.cell ⟨n + 1⟩).dim ⊤ =
+      (simplicial.cell ⟨n + 1⟩).dim (PLCell.simplexFacet i) + 1) :
+    simplicial.faceCoeff ⟨n + 1⟩ (PLCell.simplexFacet i) hdim (PLCell.stdSimplexOrientation ⊤) =
+      (-1 : ℤ) ^ (i : ℕ) • PLCell.stdSimplexOrientation
+        (⊤ : (PLCell.simplex.{u} ((PLCell.simplexFacet.{u} i).val.card - 1)).Idx) := by
+  have hv : (⟨i⟩ : ULift.{u} (Fin (n + 2))) ∉ (PLCell.simplexFacet.{u} i).val := by
+    rw [PLCell.coe_simplexFacet]; exact Finset.notMem_erase _ _
+  have hW : (⊤ : (PLCell.simplex.{u} (n + 1)).Idx).val =
+      insert ⟨i⟩ (PLCell.simplexFacet.{u} i).val := by
+    rw [PLCell.coe_top_simplex, PLCell.coe_simplexFacet, Finset.insert_erase (Finset.mem_univ _)]
+  -- The number of vertices below `i` is `i`.
+  have hcard : #{j ∈ (⊤ : (PLCell.simplex.{u} (n + 1)).Idx).val | j < ⟨i⟩} = i := by
+    rw [PLCell.coe_top_simplex, ← Fin.card_Iio i,
+      ← Finset.card_map (s := Iio i) ⟨ULift.up, ULift.up_injective⟩]
     refine congrArg Finset.card (Finset.ext fun j ↦ ?_)
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, Finset.mem_Iio,
       Function.Embedding.coeFn_mk]
     exact ⟨fun h ↦ ⟨j.down, h, rfl⟩, fun ⟨_, hk, hkj⟩ ↦ hkj ▸ hk⟩
   rw [faceCoeff_def, LinearEquiv.trans_apply]
-  refine (congrArg (simplicial.faceOrientationEquiv ⟨n⟩ V)
+  refine (congrArg (simplicial.faceOrientationEquiv ⟨n + 1⟩ (PLCell.simplexFacet i))
     (PLCell.stdSimplex_incidence _ hdim hv hW)).trans ?_
   rw [map_zsmul, simplicial_faceOrientationEquiv_stdSimplexOrientation, hcard]
 
 /-- **The face coefficients of the standard simplicial MF-set in consecutive degrees.** For
-`i : Fin (n + 2)` and the face `V` of the standard `(n + 1)`-simplex opposite to the vertex `i`,
-the face coefficient of `simplicial` at `V`, read in the orientation module of the standard
-`n`-simplex through the isomorphism `eqToHom` of cells, sends the standard generator of the top
-stratum to `(-1) ^ i` times the standard generator. -/
+`i : Fin (n + 2)`, the face coefficient of `simplicial` at the face `PLCell.simplexFacet i` of the
+standard `(n + 1)`-simplex opposite to the vertex `i`, read in the orientation module of the
+standard `n`-simplex through the isomorphism `eqToHom` of cells, sends the standard generator of
+the top stratum to `(-1) ^ i` times the standard generator. -/
 theorem orientationEquiv_eqToHom_simplicial_faceCoeff_stdSimplexOrientation {n : ℕ}
-    {V : (PLCell.simplex.{u} (n + 1)).Idx} {i : Fin (n + 2)} (hV : V.val = Finset.univ.erase ⟨i⟩)
-    (hdim : (simplicial.cell ⟨n + 1⟩).dim ⊤ = (simplicial.cell ⟨n + 1⟩).dim V + 1)
-    (h : simplicial.faceIdx ⟨n + 1⟩ V = ⟨n⟩) :
+    (i : Fin (n + 2))
+    (hdim : (simplicial.cell ⟨n + 1⟩).dim ⊤ =
+      (simplicial.cell ⟨n + 1⟩).dim (PLCell.simplexFacet i) + 1)
+    (h : simplicial.faceIdx ⟨n + 1⟩ (PLCell.simplexFacet i) = ⟨n⟩) :
     PLCell.Iso.orientationEquiv (eqToHom (congrArg simplicial.cell h)) (OrderIso.map_top _)
-        (simplicial.faceCoeff ⟨n + 1⟩ V hdim (PLCell.stdSimplexOrientation ⊤)) =
+        (simplicial.faceCoeff ⟨n + 1⟩ (PLCell.simplexFacet i) hdim
+          (PLCell.stdSimplexOrientation ⊤)) =
       (-1 : ℤ) ^ (i : ℕ) • PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} n).Idx) := by
-  rw [simplicial_faceCoeff_stdSimplexOrientation hV hdim, map_zsmul,
+  rw [simplicial_faceCoeff_stdSimplexOrientation i hdim, map_zsmul,
     PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down h)]
 
 /-! ### The chains of the standard simplicial MF-set are the singular chains -/
@@ -409,7 +413,7 @@ theorem chainsLof_face_simplexFacet_simplicialGenerator (σ : (TopCat.toSSet.obj
       (⊤ : (PLCell.simplex.{u} ((PLCell.simplexFacet.{u} i).val.card - 1)).Idx)) =
       (PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u}
           ((simplicialGenerator σ).face (PLCell.simplexFacet i) hs).idx.down).Idx) : _) := rfl
-  rw [e, hstd, simplicial_faceCoeff_stdSimplexOrientation (v := ⟨i⟩) (PLCell.coe_simplexFacet i),
+  rw [e, hstd, simplicial_faceCoeff_stdSimplexOrientation i hs,
     hstd']
   refine chainsLof_zsmul_stdSimplexOrientation_of_idx_eq R hidx (fun x => ?_) _
   refine (CellMapFamily.face_val_apply _ _ hs x).trans ?_

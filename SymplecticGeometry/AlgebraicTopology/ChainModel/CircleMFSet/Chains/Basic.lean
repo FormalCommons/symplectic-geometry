@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
 
 /-!
 # Equivariant chains of a circle MF-set
