@@ -5,20 +5,29 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
+import TauCeti.LinearAlgebra.LinearMap.DomRestrict
 
 /-!
-# Maps of quotient modules induced by linear maps
+# Maps of quotient modules induced by linear maps, and an exact pair of submodules
 
 A linear map `f : M → M₂` and submodules `p` of `M` and `q` of `M₂` induce a map
 `M ⧸ p → M₂ ⧸ q` with `[v] ↦ [f v]` only when `f` sends `p` into `q`. This file shows that the
 existence of any function `c : M ⧸ p → M₂ ⧸ q` with `c [v] = [f v]`, linear or not, already
 forces `p ≤ q.comap f`. For a linear `c` this is Tau Ceti's `Submodule.le_comap_of_mkQ_apply_eq`.
 
+It also gives the exact pair `C → A → V ⧸ B` of submodules `A`, `B`, `C` of `V` with
+`A ⊓ B = C`: the linear model of a transverse intersection of two submanifolds, with `A` and `B`
+their tangent spaces. It is Tau Ceti's `LinearMap.exact_inclusion_inf_ker_domRestrict` for the
+quotient map by `B`, whose kernel is `B`.
+
 ## Main results
 
 * `Submodule.le_comap_of_forall_mk_eq`: a function of quotients that lifts `f` forces
-  `p ≤ q.comap f`.
+  `p ≤ q.comap f`;
+* `Submodule.exact_inclusion_mkQ_comp_subtype`: if `A ⊓ B = C`, the inclusion of `C` in `A` and
+  the quotient map `A → V ⧸ B` form an exact pair.
 -/
 
 public section
@@ -37,6 +46,22 @@ theorem le_comap_of_forall_mk_eq {f : M →ₛₗ[τ₁₂] M₂} {c : M ⧸ p �
   have := h v
   rw [(Quotient.mk_eq_zero p).2 hv, ← Quotient.mk_zero, h, map_zero] at this
   exact (Quotient.mk_eq_zero q).1 this.symm
+
+section Exact
+
+variable {V : Type*} [AddCommGroup V] [Module R V] {A B C : Submodule R V}
+
+/-- If `A ⊓ B = C`, then a vector of `A` maps to zero in `V ⧸ B` exactly when it lies in `C`: the
+inclusion `C → A` and the quotient map `A → V ⧸ B` form an exact pair. -/
+theorem exact_inclusion_mkQ_comp_subtype (hCA : C ≤ A) (hC : A ⊓ B = C) :
+    Function.Exact (inclusion hCA) (B.mkQ ∘ₗ A.subtype) := by
+  subst hC
+  have hd : B.mkQ.domRestrict A = B.mkQ ∘ₗ A.subtype := LinearMap.ext fun x ↦ by
+    rw [LinearMap.domRestrict_apply, LinearMap.comp_apply, subtype_apply]
+  have := LinearMap.exact_inclusion_inf_ker_domRestrict A B.mkQ
+  rwa [ker_mkQ, hd] at this
+
+end Exact
 
 end Submodule
 

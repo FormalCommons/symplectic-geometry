@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
