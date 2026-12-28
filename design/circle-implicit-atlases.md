@@ -1040,7 +1040,8 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   covered by the orbits of the maps of its indices), the standard simplicial
   $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
   8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
-  with the transfer inducing $\pi^!$ on homology.
+  with the transfer inducing $(-1)^n\pi^!$ on homology for the generator
+  `w₀` of step 9b (step 9 of its route).
 
 #### Route: `CircleMFSet.homologyIso`
 
@@ -1327,8 +1328,10 @@ The steps, in building order:
       dimension of the indices: on the boundary of a base cell the
       sections of the faces agree on the faces of faces (`cast_res_res`)
       and glue; the glued map extends over the cell through a collar,
-      the contraction of `F` filling the collar, as in
-      `CircleMFSet.IsSaturated.exists_extension_of_iso`. Here
+      the contraction of `F` filling the collar. This step proves that
+      extension itself; for the induction and the gluing the precedent is
+      `MFSet.IsSaturated.exists_restrict_union_extension` and
+      `MFSet.exists_comp_eq_of_injective`. Here
       $F=ES^1$, the second factor of $E(X)$. No blockers.
    b. **The Thom cocycle on a fibre circle**,
       `Circle/Chains/FibreCycle.lean`. For a circle pair
@@ -1336,8 +1339,8 @@ The steps, in building order:
       fundamental chain of `PLCell.circle` with orientation `w` pushed
       forward along $u\mapsto u\cdot v$, and $b$ the pushforward along
       the constant map at $\pi(v)$ of a chain of the point whose
-      boundary is $\pi_*a_v$ read at the point, with the sign that makes
-      $(\pm a_v, b)$ a cycle of the cone in cochain degree $-1$. Then
+      boundary is $\pi_*a_v$ read at the point, so that $(-a_v, b)$ is a
+      cycle of the cone in cochain degree $-1$. Then
       `thomComparison` of this cycle is homologous to $\pm[\pi(v)]$, the
       sign being `+1` for exactly one of the two generators `w`; that
       generator is `w₀`. The proof works in the fibre over $\pi(v)$,
@@ -1360,7 +1363,7 @@ The steps, in building order:
       generator `g = (f, σ)` of degree `n`, with first component
       $x:\Delta^n\to X$, let $k_g:\Delta^n\to B(X)$ be
       $p\mapsto[x(p),e_f(p)]$. The component in the chains of $E(X)$ of
-      `CircleMFSet.toCircleChains` is $(-1)^n$ times
+      `CircleMFSet.toCircleChains` is $(-1)^{n+1}$ times
       `chainsMap (pairSection e)`, then `CircleMFSet.transfer X R w₀`,
       then the triangulation map of `τ''` for the space
       $X\times ES^1=E(X)$. Its component in the chains of $B(X)$ is
@@ -1379,8 +1382,11 @@ The steps, in building order:
       degree $-(n+1)$. `toCircleChains_comp_transfer`: followed by
       `(circleChains.transfer R).app`, it is $(-1)^n$ times
       `CircleMFSet.transfer X R w₀` followed by the triangulation map of
-      `τ''` for `X`, on the nose, since `Prod.fst` undoes `pairSection`
-      and the triangulation maps are natural in the space. Blocked by 9a
+      `τ''` for `X`, on the nose: `circleChains.transfer` goes through
+      `circleChains.triangleMor₃`, Mathlib's `mappingCone.triangle.mor₃`,
+      which carries $-$`fst`; `Prod.fst` undoes `pairSection`; and the
+      triangulation maps are natural in the space. In degree `0` the
+      image of a generator is a cycle $(-a_v, D)$ as in step 9b. Blocked by 9a
       and 9b.
    d. **The comparison with the orbit space**,
       `CircleMFSet/Chains/ToCircleChainsHomotopy.lean`. Let $\Psi$ send a
