@@ -6,9 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Constructions.Pi
@@ -57,7 +59,10 @@ where the conditions above hold at `p₀` and the parameters at which the matric
 nonzero scalars are dense near `p₀` (`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`).
 
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
-projections of the marks of `q 0`, `q 1`, `q 2` are distinct. With `v k` the vectors of the marks
+projections of the marks of `q 0`, `q 1`, `q 2` are distinct. It is the only such component
+(`TreeCurve.eq_plumbComponent_iff`, from `TreeCurve.eq_of_injective_pointToward` of
+`StableCurve/Reconstruction.lean`), so it is the median of `q 0`, `q 1`, `q 2`
+(`TreeCurve.plumbComponent_eq_median`). With `v k` the vectors of the marks
 of `q k` on it, over the polynomial ring of the parameters, and `[u, w]` the determinant of the
 matrix with rows `u` and `w`, the cross ratio `TreeCurve.plumbCrossRatios C s t q` is the
 quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.plumbDen C q =
@@ -591,6 +596,26 @@ theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
       C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 2) ∧
       C.pointToward (C.plumbComponent q) (q 1) ≠ C.pointToward (C.plumbComponent q) (q 2) :=
   (C.exists_pairwise_ne_pointToward q).choose_spec
+
+omit [Fintype L] in
+/-- **`plumbComponent C q` is the only component seen by `q 0`, `q 1`, `q 2`.** A component is
+`plumbComponent C q` exactly when the projections of the marks of `q 0`, `q 1`, `q 2` onto it
+are pairwise distinct. -/
+theorem eq_plumbComponent_iff {q : Fin 4 ↪ L} {v : C.V} :
+    v = C.plumbComponent q ↔ C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
+      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
+      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
+  refine ⟨fun h ↦ h ▸ C.pairwise_ne_pointToward_plumbComponent q, fun h ↦ ?_⟩
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  exact eq_of_injective_pointToward (q := fun k : Fin 3 ↦ q k.castSucc)
+    (Fin.injective_three_iff.2 h) (Fin.injective_three_iff.2 ⟨h01, h02, h12⟩)
+
+omit [Fintype L] in
+/-- **`plumbComponent C q` is the median of the first three labels of `q`**: the component
+`C.median` seen by `q 0`, `q 1`, `q 2`. -/
+theorem plumbComponent_eq_median (q : Fin 4 ↪ L) :
+    C.plumbComponent q = C.median (Fin.castSuccEmb.trans q) :=
+  eq_median_iff.2 (Fin.injective_three_iff.2 (C.pairwise_ne_pointToward_plumbComponent q))
 
 omit [Fintype L] in
 /-- Where the cross ratio of the tree at a quadruple `q` is finite, the projections of the marks

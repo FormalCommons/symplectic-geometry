@@ -10,6 +10,7 @@ public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.Combinatorics.Quiver.Path.Weight
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
@@ -766,14 +767,6 @@ theorem branchMatrix_affine_eq_plumbingMatrix (x : C.Flag × Bool ⊕ L → R) (
     C.branchMatrix (fun e ↦ !![1, x (.inl e); 0, 1]) τ = C.plumbingMatrix x τ :=
   funext (C.branchMatrix_eq_plumbingMatrix x τ)
 
-/-- The adjugate of the matrix `!![1, a; 0, 1]` of the affine coordinate `u ↦ a + u` sends `v` to
-`![v 0 - a * v 1, v 1]`. -/
-theorem _root_.Matrix.adjugate_affine_mulVec (a : R) (v : Fin 2 → R) :
-    (!![1, a; 0, 1] : Matrix (Fin 2) (Fin 2) R).adjugate *ᵥ v = ![v 0 - a * v 1, v 1] := by
-  ext k
-  fin_cases k <;> simp [Matrix.adjugate_fin_two_of, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
-    sub_eq_add_neg]
-
 /-- The determinant of the plumbing matrix of a branch is minus the gluing parameter of its
 node. -/
 @[simp]
@@ -795,10 +788,10 @@ theorem plumbingMatrix_mulVec_of_eq_zero (x : C.Flag × Bool ⊕ L → R) {t : C
     {e : (serreGraph C.data).E} (ht : t e.1 = 0) (u : Fin 2 → R) :
     C.plumbingMatrix x t e *ᵥ u =
       (u 0 - x (.inl ((serreGraph C.data).rev e)) * u 1) • ![x (.inl e), 1] := by
-  rw [← branchMatrix_eq_plumbingMatrix, C.branchMatrix_mulVec_of_eq_zero _ ht]
+  rw [← branchMatrix_eq_plumbingMatrix, C.branchMatrix_mulVec_of_eq_zero _ ht,
+    Matrix.adjugate_affine_mulVec]
   ext k
-  fin_cases k <;> simp [Matrix.adjugate_fin_two_of, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;>
-    ring
+  fin_cases k <;> simp
 
 /-- The plumbing matrix sends `![z, 1]` to `![a * (z - b) + t f, z - b]`, with `a` the position
 of the flag point of the branch `e` over the node `f` and `b` that of its reverse. -/
@@ -923,7 +916,7 @@ theorem exists_markVector_branchMatrix_zero_eq_smul
       rw [C.branchMatrix_mulVec_eq_det_smul_of_eq_zero Z (τ := 0) (Pi.zero_apply _), one_mul,
         hZ, hZ]⟩) v i
 
-/-- **The hypothesis `hy` of `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul` is open.**
+/-- **The hypothesis `hy` of `TreeCurve.markVector_branchMatrix_zero_ne_zero` is open.**
 Let `Y x` be homogeneous coordinates of the special points, continuous in `x` at `x₀`, such that
 two special points of one component with dependent coordinates `Y x₀` are equal. Then the same
 holds for the coordinates `Y x` for all `x` near `x₀`. -/

@@ -42,9 +42,9 @@ Definition A.6.2) of the two, compatibly with the actions of `Γ_I`.
   `TauCeti.ImplicitAtlasWithBoundary.range_regLocusBoundaryInclusion`; it commutes with the
   actions of `Γ_I` (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryHomeomorph_act`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationSheafIso`: the transport
-  `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` of the orientation sheaf of
-  `∂X_I^reg`, charted on `ker f`, to that of the regular locus of the boundary atlas, both being
-  of dimension `N - 1` and without boundary.
+  `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` of the orientation
+  sheaf of `∂X_I^reg`, charted on `ker f`, to that of the regular locus of the boundary atlas,
+  both being of dimension `N - 1` and without boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso`: its stalk isomorphisms,
   with their value on germs (`germ_regLocusBoundaryOrientationStalkIso_hom`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso_hom_comp_act`: the stalk
@@ -221,13 +221,15 @@ Where `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the pushforwar
 `regLocusBoundaryHomeomorph` of the orientation sheaf of the manifold boundary of `X_I^reg`,
 charted on `ker f`, is isomorphic to the orientation sheaf of the regular locus of the boundary
 atlas, for its charts `regLocusChartedSpace I`: the transport
-`orientationSheafPushforwardIsoOfFinrankEq` between the models of the same dimension. -/
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` between the models of the same
+dimension. -/
 def regLocusBoundaryOrientationSheafIso (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace I
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-        (TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap)).obj
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusBoundaryHomeomorph I hf)).hom).obj
         (orientationSheaf k
           (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
             (𝒜.regLocus I))
@@ -238,18 +240,17 @@ def regLocusBoundaryOrientationSheafIso (I : Finset A)
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)) :=
   letI := 𝒜.regLocusChartedSpace I
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  orientationSheafPushforwardIsoOfFinrankEq k _ _
-    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
-    (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap (Homeomorph.isHomeomorph _)
+  orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _ _
+    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) (𝒜.regLocusBoundaryHomeomorph I hf)
 
 theorem regLocusBoundaryOrientationSheafIso_def (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     𝒜.regLocusBoundaryOrientationSheafIso k I hf =
       letI := 𝒜.regLocusChartedSpace I
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-      orientationSheafPushforwardIsoOfFinrankEq k _ _
+      orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _ _
         (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
-    (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap (Homeomorph.isHomeomorph _) :=
+        (𝒜.regLocusBoundaryHomeomorph I hf) :=
   (rfl)
 
 /-- The stalk isomorphisms of `regLocusBoundaryOrientationSheafIso`: at a point `x` of the
@@ -274,9 +275,8 @@ def regLocusBoundaryOrientationStalkIso (I : Finset A)
         (𝒜.regLocusBoundaryHomeomorph I hf x) :=
   letI := 𝒜.regLocusChartedSpace I
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  orientationSheafStalkIsoOfFinrankEq k _ _
-    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
-    (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap (Homeomorph.isHomeomorph _) x
+  orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _ _
+    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) (𝒜.regLocusBoundaryHomeomorph I hf) x
 
 theorem regLocusBoundaryOrientationStalkIso_def (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0)
@@ -286,9 +286,9 @@ theorem regLocusBoundaryOrientationStalkIso_def (I : Finset A)
     𝒜.regLocusBoundaryOrientationStalkIso k I hf x =
       letI := 𝒜.regLocusChartedSpace I
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-      orientationSheafStalkIsoOfFinrankEq k _ _
+      orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _ _
         (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
-    (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap (Homeomorph.isHomeomorph _) x :=
+        (𝒜.regLocusBoundaryHomeomorph I hf) x :=
   (rfl)
 
 /-- `regLocusBoundaryOrientationStalkIso` sends the germ at `x` of a section of the orientation
@@ -309,7 +309,8 @@ theorem germ_regLocusBoundaryOrientationStalkIso_hom (I : Finset A)
           (𝒜.regLocus I))
         𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
           ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))).presheaf.germ
-        ((Opens.map (TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap)).obj V)
+        ((Opens.map (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusBoundaryHomeomorph I hf)).hom).obj V)
         x hx ≫
       (𝒜.regLocusBoundaryOrientationStalkIso k I hf x).hom =
     (𝒜.regLocusBoundaryOrientationSheafIso k I hf).hom.hom.app (Opposite.op V) ≫
@@ -319,9 +320,9 @@ theorem germ_regLocusBoundaryOrientationStalkIso_hom (I : Finset A)
         V (𝒜.regLocusBoundaryHomeomorph I hf x) hx :=
   letI := 𝒜.regLocusChartedSpace I
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  germ_orientationSheafStalkIsoOfFinrankEq_hom k _ _
-    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
-    (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap (Homeomorph.isHomeomorph _) V x hx
+  germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom k _ _
+    (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) (𝒜.regLocusBoundaryHomeomorph I hf) V
+    x hx
 
 /-- **The identification of the orientation sheaves is `Γ_I`-equivariant.** For `g ∈ Γ_I` and a
 point `x` of the manifold boundary of `X_I^reg`, the stalk isomorphism
@@ -339,14 +340,14 @@ theorem regLocusBoundaryOrientationStalkIso_hom_comp_act (I : Finset A)
     letI := 𝒜.regLocusChartedSpace I
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
     (𝒜.regLocusBoundaryOrientationStalkIso k I hf x).hom ≫
-        (orientationSheafStalkIsoOfIsHomeomorph k
+        (orientationSheafStalkIsoOfHomeomorph k
           (modelWithCornersHalfSpaceOrSelf
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
           (modelWithCornersHalfSpaceOrSelf
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g).toContinuousMap
-          (Homeomorph.isHomeomorph _) (𝒜.regLocusBoundaryHomeomorph I hf x)).hom =
-      (orientationSheafStalkIsoOfIsHomeomorph k
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g)
+          (𝒜.regLocusBoundaryHomeomorph I hf x)).hom =
+      (orientationSheafStalkIsoOfHomeomorph k
           𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
             ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
           𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
@@ -354,8 +355,7 @@ theorem regLocusBoundaryOrientationStalkIso_hom_comp_act (I : Finset A)
           ((𝒜.regLocusAct I g).restrictModelWithCornersBoundary
             ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf)
             ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf)
-            rfl).toContinuousMap
-          (Homeomorph.isHomeomorph _) x).hom ≫
+            rfl) x).hom ≫
         (𝒜.regLocusBoundaryOrientationStalkIso k I hf
           ((𝒜.regLocusAct I g).restrictModelWithCornersBoundary
             ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf)
@@ -365,13 +365,14 @@ theorem regLocusBoundaryOrientationStalkIso_hom_comp_act (I : Finset A)
           (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
           (modelWithCornersHalfSpaceOrSelf
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))).presheaf.stalk
-          (𝒜.regLocusBoundaryHomeomorph_act I hf g x)) := by
-  let := 𝒜.regLocusChartedSpace I
-  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  rw [regLocusBoundaryOrientationStalkIso_def, regLocusBoundaryOrientationStalkIso_def]
-  exact orientationSheafStalkIsoOfFinrankEq_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom
-    k _ _ _ _ _ _ (Homeomorph.isHomeomorph _) _ (Homeomorph.isHomeomorph _)
-    (𝒜.regLocusBoundaryHomeomorph_act I hf g) x (by simp [ModelWithCorners.interior_eq_univ])
+          (𝒜.regLocusBoundaryHomeomorph_act I hf g x)) :=
+  -- term proof: `regLocusBoundaryOrientationStalkIso` is, by its definition,
+  -- `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of `regLocusBoundaryHomeomorph`
+  letI := 𝒜.regLocusChartedSpace I
+  letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom
+    k _ _ _ _ _ _ (𝒜.regLocusBoundaryHomeomorph_act I hf g) x
+    (by simp [ModelWithCorners.interior_eq_univ])
 
 end TauCeti.ImplicitAtlasWithBoundary
 

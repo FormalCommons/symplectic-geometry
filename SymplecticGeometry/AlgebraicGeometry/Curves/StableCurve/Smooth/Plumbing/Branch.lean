@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
@@ -54,9 +55,8 @@ This file goes on from there:
   `Smooth/Plumbing/CrossRatio.lean` apply to them with the parameters `((σ, τ), m)`, `m` being
   homogeneous coordinates of the marks: near `((0, 0), m₀)`, for `m₀` the coordinates of the marks
   in `y`, the cross ratios of the marks on the components `plumbComponent C q`
-  (`TreeCurve.branchCrossRatios`) are continuous
-  (`TreeCurve.eventually_continuousAt_branchCrossRatios`), and for a stable tree and invertible
-  `Z` they lie in `moduliSet L` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`), the
+  (`TreeCurve.branchCrossRatios`) lie, for a stable tree and invertible `Z`, in
+  `moduliSet L` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`), the
   parameters with every `τ f ≠ 0` being dense, where the matrices of a branch and of its reverse
   multiply to a nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node` of
   `Smooth/Plumbing/Matrix.lean`);
@@ -67,9 +67,21 @@ This file goes on from there:
   and the denominator of a cross ratio do not vanish together
   (`TreeCurve.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero`), and the cross
   ratios are continuous near `((0, 0), m₀)`
-  (`TreeCurve.eventually_continuousAt_branchCrossRatios_of_pair`) and lie in `moduliSet L`
+  (`TreeCurve.eventually_continuousAt_branchCrossRatios_of_pair`, which with `i₀ = j₀` is the
+  continuity under the hypothesis of the previous item) and lie in `moduliSet L`
   (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet_of_pair`), the parameters with every
-  `τ f ≠ 0` and with `m i₀`, `m j₀` independent being dense (`dense_setOf_det_of_ne_zero`).
+  `τ f ≠ 0` and with `m i₀`, `m j₀` independent being dense (`Matrix.dense_setOf_det_ne_zero`).
+* for an end `v` of a node `f` and a point `z` of `v` that is not special, the components on
+  which the cross ratios are computed in the tree `C.markAt v z hz` with a new mark at `z` and in
+  the tree `C.bubbleNode f` with a new sphere at `f` correspond: where it is the old component
+  `some w` in `C.bubbleNode f`, it is `w` in `C.markAt v z hz`
+  (`TreeCurve.plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some`), and where it is
+  the new sphere, it is `v`
+  (`TreeCurve.plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none`).
+  Away from `v` the two trees project their marks alike
+  (`TreeCurve.pointToward_markAt_eq_pointToward_bubbleNode_of_ne`), and two marks that meet on a
+  component `w` of `C.markAt v z hz` meet on `some w` in `C.bubbleNode f`, and on the new sphere
+  if `w = v`, since `z` is no special point.
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -453,6 +465,24 @@ theorem branchCrossRatios_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin
         (C.plumbComponent q) q : ℂ) :=
   (rfl)
 
+/-- **The moved branch matrices of a branch and of its reverse multiply to a nonzero scalar.**
+If the matrices `Z e` are invertible and no gluing parameter `τ f` vanishes, then for the moved
+coordinate matrices `Z e * !![1, σ e; 0, 1]` the product of the branch matrices of a branch `e`
+and of its reverse is `c e.1` times the identity, for some `c` with every `c f ≠ 0`. -/
+theorem exists_branchMatrix_moved_mul_branchMatrix_rev_eq_smul
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
+    (σ : (serreGraph C.data).E → ℂ) {τ : C.Flag → ℂ} (hτ : ∀ f, τ f ≠ 0) :
+    ∃ c : C.Flag → ℂ, (∀ f, c f ≠ 0) ∧ ∀ e,
+      C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *
+        C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ ((serreGraph C.data).rev e) =
+          c e.1 • 1 := by
+  have hdet' (e : (serreGraph C.data).E) : (Z e * !![1, σ e; 0, 1]).det ≠ 0 := by
+    simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hdet e
+  exact ⟨fun f ↦ τ f * ((Z (f, false) * !![1, σ (f, false); 0, 1]).det *
+      (Z (f, true) * !![1, σ (f, true); 0, 1]).det),
+    fun f ↦ mul_ne_zero (hτ f) (mul_ne_zero (hdet' _) (hdet' _)),
+    C.branchMatrix_mul_branchMatrix_rev_eq_smul_node (fun e ↦ Z e * !![1, σ e; 0, 1]) τ⟩
+
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
   (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
@@ -489,26 +519,6 @@ theorem markVector_branchMatrix_zero_plumbComponent (q : Fin 4 ↪ L) :
   · exact C.markVector_branchMatrix_zero_ne_zero y hy hZ h30
 
 include hy hZ in
-/-- **The cross ratios for the moved branch matrices are continuous near `(0, 0, m₀)`.** Let `y`
-be homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`. Then the cross ratios
-`TreeCurve.branchCrossRatios C Z σ τ m` of the marks with homogeneous coordinates `m`, for the
-moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, are continuous
-in `((σ, τ), m)` at every point near `((0, 0), m₀)`, where `m₀ j = y (.inr j)`. -/
-theorem eventually_continuousAt_branchCrossRatios [Finite L] :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
-      ContinuousAt (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) ↦
-        C.branchCrossRatios Z p.1.1 p.1.2 p.2) p := by
-  simp only [branchCrossRatios_def]
-  have h0 := C.markVector_branchMatrix_zero_plumbComponent y hy hZ
-  refine C.eventually_continuousAt_projDiv_crossRatioNum
-    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
-    (fun q ↦ ?_) (fun q ↦ ?_)
-  all_goals simp only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-    branchMatrix_mul_one_fin_two]
-  exacts [(h0 q).1, (h0 q).2]
-
-include hy hZ in
 /-- **The cross ratios for the moved branch matrices lie in the space of stable curves near
 `(0, 0, m₀)`.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be
 homogeneous coordinates of the special points as in
@@ -536,13 +546,8 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
           C.branchMatrix (fun e ↦ Z e * !![1, p'.1.1 e; 0, 1]) p'.1.2 e *
             C.branchMatrix (fun e ↦ Z e * !![1, p'.1.1 e; 0, 1]) p'.1.2
               ((serreGraph C.data).rev e) = c e.1 • 1} := by
-    refine closure_mono (fun p' h ↦ ?_) (hD p)
-    have hdet' (e : (serreGraph C.data).E) : (Z e * !![1, p'.1.1 e; 0, 1]).det ≠ 0 := by
-      simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hdet e
-    exact ⟨fun f ↦ p'.1.2 f * ((Z (f, false) * !![1, p'.1.1 (f, false); 0, 1]).det *
-        (Z (f, true) * !![1, p'.1.1 (f, true); 0, 1]).det),
-      fun f ↦ mul_ne_zero (h f) (mul_ne_zero (hdet' _) (hdet' _)),
-      C.branchMatrix_mul_branchMatrix_rev_eq_smul_node (fun e ↦ Z e * !![1, p'.1.1 e; 0, 1]) p'.1.2⟩
+    exact closure_mono (fun p' h ↦ C.exists_branchMatrix_moved_mul_branchMatrix_rev_eq_smul hdet
+      p'.1.1 h) (hD p)
   refine C.eventually_projDiv_crossRatioNum_mem_moduliSet (C.three_le_card_of_isStable hC)
     ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd C.plumbComponent
     (fun v i ↦ ?_) (fun q ↦ ?_) (fun i j hij ↦ ?_) (Eventually.of_forall hM)
@@ -702,7 +707,7 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
     refine Dense.inter_of_isOpen_right ?_ ?_ ?_
     · simpa using ((dense_setOf_forall_ne (0 : C.Flag → ℂ)).preimage isOpenMap_snd).preimage
         isOpenMap_fst
-    · exact (dense_setOf_det_of_ne_zero hij₀).preimage isOpenMap_snd
+    · exact (Matrix.dense_setOf_det_ne_zero hij₀).preimage isOpenMap_snd
     · refine isOpen_ne_fun ?_ continuous_const
       simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one]
       fun_prop
@@ -718,24 +723,15 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
           C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v
             j]).det ≠ 0 := by
     filter_upwards [hA] with p hp ⟨hτ, hm₀⟩
-    have hdet' (e : (serreGraph C.data).E) : (Z e * !![1, p.1.1 e; 0, 1]).det ≠ 0 := by
-      simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hdet e
-    have hc : ∀ f, p.1.2 f * ((Z (f, false) * !![1, p.1.1 (f, false); 0, 1]).det *
-        (Z (f, true) * !![1, p.1.1 (f, true); 0, 1]).det) ≠ 0 :=
-      fun f ↦ mul_ne_zero (hτ f) (mul_ne_zero (hdet' _) (hdet' _))
-    have hMc := C.branchMatrix_mul_branchMatrix_rev_eq_smul_node
-      (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
-    refine ⟨⟨_, hc, hMc⟩, fun v i j hij ↦
+    obtain ⟨c, hc, hMc⟩ := C.exists_branchMatrix_moved_mul_branchMatrix_rev_eq_smul hdet p.1.1 hτ
+    refine ⟨⟨c, hc, hMc⟩, fun v i j hij ↦
       C.det_markVector_ne_zero_of_det_markVector_ne_zero hc hMc _ v (w := (C.marking.point i).1)
         ?_⟩
     by_cases hex : i = i₀ ∧ j = j₀ ∨ i = j₀ ∧ j = i₀
-    · have hswap (a b : Fin 2 → ℂ) : (of ![a, b]).det = -(of ![b, a]).det := by
-        simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one]
-        ring
-      rcases hex with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rcases hex with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rw [markVector_fst, hv₀, markVector_fst]
         exact hm₀
-      · rw [markVector_fst, ← hv₀, markVector_fst, hswap, neg_ne_zero]
+      · rw [markVector_fst, ← hv₀, markVector_fst, det_of_swap, neg_ne_zero]
         exact hm₀
     refine hp _ _ _ fun h ↦ ?_
     rcases C.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero y hy hZ h with
@@ -765,6 +761,105 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
   all_goals exact hx _ _ _ (q.injective.ne (by decide))
 
 end Pair
+
+/-! ### A new mark at a point of an end of a node, and a new sphere at the node -/
+
+section BubbleNode
+
+variable {C} {f : C.Flag} {v : C.V} {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+include hz
+
+/-- **Away from the new mark, a new mark and a new sphere project alike.** Let `v` be an end of
+the node `f`. On a component `w ≠ v`, the projection of a mark of `C.markAt v z hz` is that of
+the same mark of `C.bubbleNode f` onto `some w`. -/
+theorem pointToward_markAt_eq_pointToward_bubbleNode_of_ne
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {w : C.V} (hw : w ≠ v) (a : Option L) :
+    (C.markAt v z hz).pointToward w a = (C.bubbleNode f).pointToward (Option.some w) a := by
+  rcases a with _ | j
+  · rw [C.pointToward_markAt_none_of_ne v z hz hw]
+    rcases hv with rfl | rfl
+    · rw [pointToward_bubbleNode_some_none_of_ne hw]
+    · rw [pointToward_bubbleNode_some_none_of_ne_snd hw]
+  · rw [pointToward_markAt_some, pointToward_bubbleNode_some_some]
+
+/-- **Marks that meet in the tree with a new mark meet in the tree with a new sphere.** Let `v`
+be an end of the node `f`. If two marks of `C.markAt v z hz` project onto a component `w` to the
+same point, then the same marks of `C.bubbleNode f` project onto `some w` to the same point. -/
+theorem pointToward_bubbleNode_eq_of_pointToward_markAt_eq
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {w : C.V} {a b : Option L}
+    (h : (C.markAt v z hz).pointToward w a = (C.markAt v z hz).pointToward w b) :
+    (C.bubbleNode f).pointToward (Option.some w) a =
+      (C.bubbleNode f).pointToward (Option.some w) b := by
+  obtain rfl | hw := eq_or_ne w v
+  · -- On `w = v` the new mark projects to `z`, which no old mark projects to.
+    rcases a with _ | j <;> rcases b with _ | k
+    · rfl
+    · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+      exact absurd (h ▸ C.pointToward_mem_specialPoints w k) hz
+    · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+      exact absurd (h ▸ C.pointToward_mem_specialPoints w j) hz
+    · rwa [pointToward_markAt_some, pointToward_markAt_some, ← pointToward_bubbleNode_some_some f,
+        ← pointToward_bubbleNode_some_some f] at h
+  · rwa [← pointToward_markAt_eq_pointToward_bubbleNode_of_ne hz hv hw,
+      ← pointToward_markAt_eq_pointToward_bubbleNode_of_ne hz hv hw]
+
+/-- **Marks that meet on `v` meet on the new sphere.** Let `v` be an end of the node `f`. If two
+marks of `C.markAt v z hz` project onto `v` to the same point, then the same marks of
+`C.bubbleNode f` project onto the new sphere to the same point: the new mark is the only mark at
+`z`, and two old marks with the same projection onto `v` lie on the same side of `f`. -/
+theorem pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {a b : Option L}
+    (h : (C.markAt v z hz).pointToward v a = (C.markAt v z hz).pointToward v b) :
+    (C.bubbleNode f).pointToward none a = (C.bubbleNode f).pointToward none b := by
+  rcases a with _ | j <;> rcases b with _ | k
+  · rfl
+  · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+    exact absurd (h ▸ C.pointToward_mem_specialPoints v k) hz
+  · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+    exact absurd (h ▸ C.pointToward_mem_specialPoints v j) hz
+  rw [pointToward_markAt_some, pointToward_markAt_some] at h
+  -- The marks of `j` and `k` lie on the same side of `f`.
+  have hjk : C.pointToward (C.data.snd f) j = (sndPoint C.data f).2 ↔
+      C.pointToward (C.data.snd f) k = (sndPoint C.data f).2 := by
+    rcases hv with rfl | rfl
+    · have hside (i : L) : C.pointToward (C.data.snd f) i = (sndPoint C.data f).2 ↔
+          C.pointToward (C.data.fst f) i ≠ (fstPoint C.data f).2 :=
+        ⟨fun hs hf ↦ C.not_pointToward_fst_eq_and_pointToward_snd_eq f i ⟨hf, hs⟩,
+          pointToward_data_snd_eq_sndPoint_of_ne⟩
+      rw [hside, hside, h]
+    · rw [h]
+  rw [pointToward_bubbleNode_none_some, pointToward_bubbleNode_none_some]
+  classical exact if_congr hjk rfl rfl
+
+/-- **The component of a quadruple does not move from an old component.** Let `v` be an end of
+the node `f` and `q` a quadruple of labels. If the cross ratio of `q` in `C.bubbleNode f` is
+computed on the old component `some w`, then in `C.markAt v z hz` it is computed on `w`. -/
+theorem plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {q : Fin 4 ↪ Option L} {w : C.V}
+    (hw : (C.bubbleNode f).plumbComponent q = Option.some w) :
+    (C.markAt v z hz).plumbComponent q = w := by
+  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_plumbComponent q
+  rw [hw] at h01 h02 h12
+  exact ((C.markAt v z hz).eq_plumbComponent_iff.2
+    ⟨fun h ↦ h01 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h02 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h12 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
+
+/-- **The component of a quadruple on the new sphere becomes `v`.** Let `v` be an end of the node
+`f` and `q` a quadruple of labels. If the cross ratio of `q` in `C.bubbleNode f` is computed on
+the new sphere, then in `C.markAt v z hz` it is computed on `v`. -/
+theorem plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {q : Fin 4 ↪ Option L}
+    (hw : (C.bubbleNode f).plumbComponent q = none) :
+    (C.markAt v z hz).plumbComponent q = v := by
+  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_plumbComponent q
+  rw [hw] at h01 h02 h12
+  exact ((C.markAt v z hz).eq_plumbComponent_iff.2
+    ⟨fun h ↦ h01 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h02 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h12 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
+
+end BubbleNode
 
 end TreeCurve
 

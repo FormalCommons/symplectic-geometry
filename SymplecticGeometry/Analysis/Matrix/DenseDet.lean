@@ -17,7 +17,7 @@ import TauCeti.Analysis.Analytic.Uniqueness
 For two distinct indices `i ≠ j` of a finite type, the families `m : ι → Fin 2 → 𝕜` of vectors
 in the plane over `𝕜 = ℝ` or `ℂ` for which `m i` and `m j` are independent, that is the matrix
 with rows `m i` and `m j` has nonzero determinant, form a dense set
-(`dense_setOf_det_of_ne_zero`). The determinant is a polynomial, hence analytic, function of `m`
+(`Matrix.dense_setOf_det_ne_zero`). The determinant is a polynomial, hence analytic, function of `m`
 that does not vanish identically, so this is Tau Ceti's `AnalyticOnNhd.dense_setOf_ne_zero`.
 -/
 
@@ -25,10 +25,12 @@ public section
 
 open Set
 
+namespace Matrix
+
 /-- **Independent pairs of vectors are dense.** For distinct indices `i ≠ j`, the families
 `m : ι → Fin 2 → 𝕜` for which the matrix with rows `m i` and `m j` has nonzero determinant form a
 dense set. -/
-theorem dense_setOf_det_of_ne_zero {𝕜 ι : Type*} [RCLike 𝕜] [Finite ι] {i j : ι} (hij : i ≠ j) :
+theorem dense_setOf_det_ne_zero {𝕜 ι : Type*} [RCLike 𝕜] [Finite ι] {i j : ι} (hij : i ≠ j) :
     Dense {m : ι → Fin 2 → 𝕜 | (Matrix.of ![m i, m j]).det ≠ 0} := by
   classical
   have := Fintype.ofFinite ι
@@ -40,5 +42,7 @@ theorem dense_setOf_det_of_ne_zero {𝕜 ι : Type*} [RCLike 𝕜] [Finite ι] {
     exact ((ha i 0).mul (ha j 1)).sub ((ha i 1).mul (ha j 0))
   refine han.dense_setOf_ne_zero (z₀ := fun k ↦ if k = i then ![1, 0] else ![0, 1]) ?_
   simp [Matrix.det_fin_two, hij.symm]
+
+end Matrix
 
 end
