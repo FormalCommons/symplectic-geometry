@@ -24,7 +24,9 @@ the two components (`TreeCurve.crosses_serreGraph_smoothing_iff`, from
 `TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`), and the class of `v` lies between the
 classes of `a` and `b` exactly when some component of the class of `v` lies between `a` and `b`
 (`TreeCurve.isBetween_serreGraph_smoothing_iff`, from
-`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`).
+`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`). The distance between two classes is
+the number of branches crossed between the two components whose node has `τ f = 0`
+(`TreeCurve.dist_serreGraph_smoothing`, from `TauCeti.NodalGluing.dist_serreGraph_contractNodes`).
 
 Let `l` be a label and `m` the component of its mark. On a component `v`, the projection of the
 mark of `l` is a special point `q` of `v`: the mark itself if `v = m`, and otherwise the flag point
@@ -44,6 +46,8 @@ contraction at any set of nodes.
   classes in the dual tree of the smoothed tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.crosses_serreGraph_smoothing_iff`: the branches crossed
   between two classes in the dual tree of the smoothed tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.dist_serreGraph_smoothing`: the distance between two
+  classes in the dual tree of the smoothed tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_smoothing`: the projection of a mark onto
   a class of the smoothed tree is the position of the projection onto a component of the class,
   when that special point survives the smoothing.
@@ -175,6 +179,18 @@ theorem crosses_serreGraph_smoothing_iff {a b : C.V} {e : (C.smoothing τ h hy).
   refine ((serreGraphSmoothingIso τ h hy).crosses_equivV_iff (e := (f, s))).trans ?_
   rw [coe_smoothingNodeEquiv_contractNodesFlagEquiv]
   exact crosses_serreGraph_contractNodes_iff C.isTree.isAcyclic
+
+/-- **Distances between classes in the smoothed tree.** The distance in the dual tree of the
+smoothed tree between the classes of `a` and `b` is the number of branches crossed from `a` to `b`
+in the dual tree of `C` whose node has vanishing gluing parameter. -/
+theorem dist_serreGraph_smoothing (a b : C.V) :
+    (serreGraph (C.smoothing τ h hy).data).dist
+        ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ a))
+        ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ b)) =
+      {e : C.Flag × Bool | (serreGraph C.data).Crosses a b e ∧ τ e.1 = 0}.ncard := by
+  refine ((serreGraphSmoothingIso τ h hy).dist_equivV _ _).trans ?_
+  rw [dist_serreGraph_contractNodes C.isTree.isAcyclic]
+  simp only [Set.mem_ofPred_eq, not_not]
 
 /-! ### The projections of the marks onto the classes -/
 

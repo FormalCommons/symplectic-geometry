@@ -43,22 +43,26 @@ of sheaves of `k`-modules on `W` from `Hom(Λ, w^* 𝓕_J)` to `ι_W_* ψ'^* �
 The square says that the first is `(-1) ^ r` times the second, with `r = dim E_(J∖I)`, the sign of
 the boundary of a product whose first factor is the normal factor `E_(J∖I)` (Pardon,
 Section 4.1). This file proves it for every `I ⊆ J`
-(`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`), by pulling
-back along `r : W → C` the same square on the slice `C = regLocusSlice h`
-(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`) through the
-two equations below; the sign passes through `r^*` since that functor is additive.
+(`regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`), from the
+same square on the slice `C = regLocusSlice h`
+(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`) and the two
+equations below.
 
-The side through `δ_I` on `W` is the pullback along the inclusion `r : W → C` of the side through
-`δ_I` on the slice `C = regLocusSlice h`, `regLocusFootprintBoundarySliceOrientationSheafMap` of
-`Boundary/SliceSign.lean`, read through the outer factors of the slice comparisons and the base
-change morphism of the square of `ι_W`, `r`, `r'` and `ι`
+Both sides are pulled back from the slice `C = regLocusSlice h` by one map,
+`regZeroSetSlicePullbackMap`. It carries a morphism on `C` to `W` by the pullback along the
+inclusion `r : W → C`, between the outer factors of the slice comparisons of `𝒜` and `𝒜'`,
+followed by the base change morphism of the square of `ι_W`, `r`, `r'` and `ι`. It is additive,
+so a sign passes through it.
+
+The side through `δ_I` on `W` is `regZeroSetSlicePullbackMap` of the side through `δ_I` on `C`,
+`regLocusFootprintBoundarySliceOrientationSheafMap` of `Boundary/SliceSign.lean`
 (`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map`). The proof moves `δ_I`
 past the identifications of iterated pullbacks by naturality, and compares the two ways of
 pasting base change morphisms through the cube of footprint maps and inclusions
 (`TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq`).
 
-The side through `δ_J` on `W` is, in the same way and through the same outer factors, the pullback
-along `r` of `regLocusBoundarySliceOrientationSheafMap`, the side through `δ_J` on `C`
+The side through `δ_J` on `W` is, in the same way, `regZeroSetSlicePullbackMap` of
+`regLocusBoundarySliceOrientationSheafMap`, the side through `δ_J` on `C`
 (`regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map`). Here the twist by `Λ` sits
 between `δ_J` and the base change morphisms, so the proof first moves it out of the way: past
 `r^*` by the naturality of `TopCat.Sheaf.pullbackSheafComposeIso`, past `ι_W_*` by that of
@@ -261,24 +265,99 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_def {I J : Finset A} (h : I �
             k h).hom :=
   (rfl)
 
-/-! ### The side through `δ_I` as a pullback from the slice -/
+/-! ### Carrying a morphism on the slice to the part `W_IJ` -/
 
-/-- **The side through `δ_I` on `W_IJ` is the pullback of the one on the slice.** With the
-notation of `regZeroSetFootprintBoundarySliceOrientationSheafMap`, let `C` and `C'` be the slices
-of `𝒜` and `𝒜'` over their regular loci at `I`, `r : W → C`, `r' : W' → C'` and `ι : C' → C`
-the inclusions, and `ψ_C'` the footprint map of `C'`. Then
-`regZeroSetFootprintBoundarySliceOrientationSheafMap` is the composite of
+/-- **A morphism on the slice carried to the part `W_IJ`.** With the notation of
+`regZeroSetFootprintBoundarySliceOrientationSheafMap`, let `C` and `C'` be the slices of `𝒜` and
+`𝒜'` over their regular loci at `I`, `r : W → C`, `r' : W' → C'` and `ι : C' → C` the inclusions,
+`i : C → X_J^reg` the inclusion and `ψ_C'` the footprint map of `C'`. This carries a morphism
+`f` of sheaves of `k`-modules on `C`, from `Hom(Λ, i^* o_(X_J^reg))` to
+`ι_* ψ_C'^* o_(X'_I^reg)`, to the morphism on `W`, from `Hom(Λ, w^* 𝓕_J)` to
+`ι_W_* ψ'^* 𝓕'_I`, that is the composite of
 
 * the first two factors of `regZeroSetSliceNormalOrientationIso_def`, which identify
   `Hom(Λ, w^* 𝓕_J)` with `r^* Hom(Λ, i^* o_(X_J^reg))`;
-* `r^*` of `regLocusFootprintBoundarySliceOrientationSheafMap`, the side through `δ_I` on `C`;
+* `r^* f`;
 * the base change morphism of the square `r' ≫ ι = ι_W ≫ r`
   (`ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`);
 * `ι_W_*` of the last two factors of `regZeroSetSliceNormalOrientationIso_def` for `𝒜'`, which
-  identify `r'^* ψ_C'^* o_(X'_I^reg)` with `ψ'^* 𝓕'_I`. -/
-theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset A}
-    (h : I ⊆ J) :
-    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
+  identify `r'^* ψ_C'^* o_(X'_I^reg)` with `ψ'^* 𝓕'_I`
+
+(`regZeroSetSlicePullbackMap_def`). It is additive in `f`, so it carries sums and integer
+multiples to sums and the same multiples (`map_add`, `map_zsmul`). -/
+def regZeroSetSlicePullbackMap {I J : Finset A} (h : I ⊆ J) :
+    (letI := 𝒜.regLocusChartedSpace J;
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I;
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+            (orientationSheaf k (𝒜.regLocus J)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ⟶
+        (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h))).obj
+            (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))))) →+
+    ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+          (𝒜.regZeroSetOrientationSheaf k J)) ⟶
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+          (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))).obj
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))) :=
+  letI := 𝒜.regLocusChartedSpace J
+  letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  AddMonoidHom.mk' (fun f ↦
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
+      (TopCat.Sheaf.pullbackSheafComposeIso
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
+        f ≫
+      (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+        (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).app
+        _ ≫
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).map
+        ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).hom.app
+            (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) ≫
+          (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_comp
+              h)).inv.app _))
+    (fun f g ↦ by simp only [Functor.map_add, Preadditive.add_comp, Preadditive.comp_add])
+
+/-- `regZeroSetSlicePullbackMap` is the composite of the outer factors of the slice comparisons,
+`r^*` of the given morphism, and the base change morphism of the square of `ι_W`, `r`, `r'` and
+`ι`. -/
+theorem regZeroSetSlicePullbackMap_def {I J : Finset A} (h : I ⊆ J)
+    (f : letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+            (orientationSheaf k (𝒜.regLocus J)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ⟶
+        (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).obj
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h))).obj
+            (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))))) :
+    𝒜.regZeroSetSlicePullbackMap k h f =
       letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
       (sheafCompose _ (ihom (ModuleCat.of k
@@ -290,7 +369,7 @@ theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
           (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
-          (𝒜.regLocusFootprintBoundarySliceOrientationSheafMap k h) ≫
+          f ≫
         (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
           (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).app
           _ ≫
@@ -302,8 +381,21 @@ theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J
                   (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) ≫
             (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
               (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_comp
-                h)).inv.app _) := by
-  rw [regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
+                h)).inv.app _) :=
+  (rfl)
+
+/-! ### The side through `δ_I` as a pullback from the slice -/
+
+/-- **The side through `δ_I` on `W_IJ` is the pullback of the one on the slice.** With the
+notation of `regZeroSetSlicePullbackMap`, `regZeroSetFootprintBoundarySliceOrientationSheafMap`
+is `regZeroSetSlicePullbackMap` of `regLocusFootprintBoundarySliceOrientationSheafMap`, the side
+through `δ_I` on the slice `C`. -/
+theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset A}
+    (h : I ⊆ J) :
+    𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
+      𝒜.regZeroSetSlicePullbackMap k h
+        (𝒜.regLocusFootprintBoundarySliceOrientationSheafMap k h) := by
+  rw [regZeroSetSlicePullbackMap_def, regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
     regLocusFootprintBoundarySliceOrientationSheafMap_def, regZeroSetSliceNormalOrientationIso_def,
     regZeroSetOrientationSheafUntwistedBoundaryMap_def]
   dsimp only [regZeroSetOrientationSheaf, Functor.comp_obj]
@@ -324,47 +416,14 @@ theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J
 /-! ### The side through `δ_J` as a pullback from the slice -/
 
 /-- **The side through `δ_J` on `W_IJ` is the pullback of the one on the slice.** With the
-notation of `regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map`,
-`regZeroSetBoundarySliceOrientationSheafMap` is the composite of
-
-* the first two factors of `regZeroSetSliceNormalOrientationIso_def`, which identify
-  `Hom(Λ, w^* 𝓕_J)` with `r^* Hom(Λ, i^* o_(X_J^reg))`;
-* `r^*` of `regLocusBoundarySliceOrientationSheafMap`, the side through `δ_J` on `C`;
-* the base change morphism of the square `r' ≫ ι = ι_W ≫ r`
-  (`ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion`);
-* `ι_W_*` of the last two factors of `regZeroSetSliceNormalOrientationIso_def` for `𝒜'`, which
-  identify `r'^* ψ_C'^* o_(X'_I^reg)` with `ψ'^* 𝓕'_I`.
-
-These are the outer factors of
-`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map`. -/
+notation of `regZeroSetSlicePullbackMap`, `regZeroSetBoundarySliceOrientationSheafMap` is
+`regZeroSetSlicePullbackMap` of `regLocusBoundarySliceOrientationSheafMap`, the side through
+`δ_J` on the slice `C`. -/
 theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset A}
     (h : I ⊆ J) :
     𝒜.regZeroSetBoundarySliceOrientationSheafMap k h =
-      letI := 𝒜.regLocusChartedSpace J
-      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-              (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h)).hom.app _ ≫
-            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).inv.app _) ≫
-        (TopCat.Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-          (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).inv.app _ ≫
-        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (𝒜.regZeroSetSliceInclusion h))).map
-          (𝒜.regLocusBoundarySliceOrientationSheafMap k h) ≫
-        (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
-          (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).app
-          _ ≫
-        (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).map
-          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) rfl).hom.app
-              (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
-                (modelWithCornersHalfSpaceOrSelf
-                  (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))) ≫
-            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.ofHom_regZeroSetSliceFootprint_comp
-                h)).inv.app _) := by
-  rw [regZeroSetBoundarySliceOrientationSheafMap_def,
+      𝒜.regZeroSetSlicePullbackMap k h (𝒜.regLocusBoundarySliceOrientationSheafMap k h) := by
+  rw [regZeroSetSlicePullbackMap_def, regZeroSetBoundarySliceOrientationSheafMap_def,
     regLocusBoundarySliceOrientationSheafMap_def,
     regZeroSetSliceNormalOrientationIso_def,
     regZeroSetOrientationSheafUntwistedBoundaryMap_def]
@@ -415,12 +474,11 @@ morphism `regZeroSetFootprintBoundarySliceOrientationSheafMap`, made of the slic
 `regZeroSetBoundarySliceOrientationSheafMap`, made of the boundary map `δ_J` and the slice
 comparison of the boundary atlas `𝒜'`.
 
-Both sides are the pullback along the inclusion `r : W → C` into the slice `C = regLocusSlice h`
-of the corresponding sides on `C`, read through the same outer factors
-(`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map` and
+Both sides are `regZeroSetSlicePullbackMap` of the corresponding sides on the slice
+`C = regLocusSlice h` (`regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map` and
 `regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map`), and on `C` the two sides differ by
 `(-1) ^ r` (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`).
-The sign passes through `r^*`, which is additive, and through the outer factors. -/
+The sign passes through `regZeroSetSlicePullbackMap`, which is additive. -/
 theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap
     {I J : Finset A} (h : I ⊆ J) :
     𝒜.regZeroSetFootprintBoundarySliceOrientationSheafMap k h =
@@ -428,12 +486,7 @@ theorem regZeroSetSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBou
         𝒜.regZeroSetBoundarySliceOrientationSheafMap k h := by
   rw [regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map,
     regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map,
-    regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap,
-    Functor.map_zsmul]
-  simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
-  -- the morphisms now agree up to reducible unfolding; only the `•` differs, whose type of
-  -- morphisms is written through the composite on the left and through the statement on the right
-  congr 1
+    regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap, map_zsmul]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
