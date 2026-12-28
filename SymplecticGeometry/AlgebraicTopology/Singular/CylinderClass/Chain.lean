@@ -24,8 +24,9 @@ trajectory is the concatenation of the classes of its levels.
   the constant cylinders (`cast_eq_trans_ofEq`), and it commutes with concatenation
   (`cast_trans`).
 * `SymplecticGeometry.CylinderClass.chain`: the concatenation `c 0 + ⋯ + c (k - 1)` of the classes
-  along a chain of `k + 1` loops, with `chain_zero` for a chain of one loop and `chain_succ` for
-  the concatenation with one more class at the end.
+  along a chain of `k + 1` loops, with `chain_zero` for a chain of one loop, `chain_succ` for
+  the concatenation with one more class at the end, and the induction principle `chain_induction`
+  built on them.
 
 ## Main results
 
@@ -111,6 +112,29 @@ theorem chain_succ {k : ℕ} (f : Fin (k + 2) → C(AddCircle (1 : ℝ), X))
       (chain (fun i : Fin (k + 1) ↦ f i.castSucc) fun i ↦ c i.castSucc).trans (c (Fin.last k)) :=
   Fin.dfoldl_succ_last _ _
 
+/-- **Induction along a chain.** A property `motive k f c (chain f c)` of the concatenations holds
+for every chain if it holds for `refl (f 0)` on each chain of one loop, and if, for each chain `f`
+of `k + 2` loops, it passes from any class `b` from `f 0` to `f (Fin.last k).castSucc`, taken on
+the chain of the first `k + 1` loops, to `b` followed by `c (Fin.last k)`, taken on `f`.
+
+Unlike `chain_succ`, the step gives the shorter concatenation as a class `b` from `f 0`, not from
+`f (Fin.castSucc 0)`, so that lemmas about `trans` rewrite it; in the induction hypothesis,
+`dsimp only [Fin.castSucc_zero]` puts `f 0` in place of `f (Fin.castSucc 0)`. -/
+@[elab_as_elim]
+theorem chain_induction
+    {motive : ∀ (k : ℕ) (f : Fin (k + 1) → C(AddCircle (1 : ℝ), X)),
+      (∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) →
+        CylinderClass (f 0) (f (Fin.last k)) → Prop}
+    (zero : ∀ f c, motive 0 f c (refl (f 0)))
+    (succ : ∀ k f c (b : CylinderClass (f 0) (f (Fin.last k).castSucc)),
+      motive k (fun i ↦ f i.castSucc) (fun i ↦ c i.castSucc) b →
+        motive (k + 1) f c (b.trans (c (Fin.last k))))
+    {k : ℕ} (f : Fin (k + 1) → C(AddCircle (1 : ℝ), X))
+    (c : ∀ i : Fin k, CylinderClass (f i.castSucc) (f i.succ)) : motive k f c (chain f c) := by
+  induction k with
+  | zero => exact chain_zero f c ▸ zero f c
+  | succ k ih => exact chain_succ f c ▸ succ k f c _ (ih _ _)
+
 /-- The concatenation along a chain of two loops is the one class between them. -/
 @[simp]
 theorem chain_one (f : Fin 2 → C(AddCircle (1 : ℝ), X))
@@ -128,24 +152,19 @@ theorem chain_trans_trans_symm {k : ℕ} (f g : Fin (k + 1) → C(AddCircle (1 :
     (e : ∀ j, CylinderClass (g j) (f j)) :
     chain g (fun i ↦ (e i.castSucc).trans ((c i).trans (e i.succ).symm)) =
       (e 0).trans ((chain f c).trans (e (Fin.last k)).symm) := by
-  induction k with
-  | zero =>
-    rw [chain_zero, chain_zero, refl_trans]
+  revert g e
+  refine chain_induction (fun f c g e ↦ ?_) (fun k f c b ih g e ↦ ?_) f c
+  · rw [chain_zero, refl_trans]
     exact (trans_symm _).symm
-  | succ k ih =>
-    -- `chain_succ` splits off the last class; the shorter chain starts at `g (Fin.castSucc 0)`,
-    -- which is `g 0` only up to unfolding `Fin`, so `rw` cannot rewrite it in the goal and the
-    -- induction hypothesis is applied under `congrArg`
-    refine ((chain_succ g _).trans
-      (congrArg (fun b : CylinderClass (g (Fin.castSucc 0)) (g (Fin.last k).castSucc) ↦
-        b.trans ((e (Fin.last k).castSucc).trans
-          ((c (Fin.last k)).trans (e (Fin.last k).succ).symm)))
-      (ih (fun j ↦ f j.castSucc) (fun j ↦ g j.castSucc) (fun i ↦ c i.castSucc)
-        fun j ↦ e j.castSucc))).trans ?_
-    rw [chain_succ f c]
+  · have h := ih (fun j ↦ g j.castSucc) fun j ↦ e j.castSucc
+    dsimp only [Fin.castSucc_zero, Fin.castSucc_succ] at h
+    rw [chain_succ]
+    -- the shorter chain along `g` that `chain_succ` splits off runs from `g (Fin.castSucc 0)`, and
+    -- the last class ends at `g (Fin.last k).succ`; `dsimp` puts `g 0` and `g (Fin.last (k + 1))`
+    -- in their place
+    dsimp only [Fin.castSucc_zero, Fin.succ_last]
+    rw [h]
     simp only [trans_assoc, symm_trans_trans]
-    -- `e (Fin.castSucc 0)` on the left is `e 0` on the right
-    exact congrArg (e 0).trans (trans_assoc _ _ _).symm
 
 /-- **Reindexing a chain along `m = k`.** For loops `f' j` equal to `f (Fin.cast _ j)` and classes
 `c' i` that are the classes `c (Fin.cast h i)` read between these loops, the concatenation along
