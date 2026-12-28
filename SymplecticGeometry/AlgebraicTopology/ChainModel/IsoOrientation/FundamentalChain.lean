@@ -34,10 +34,13 @@ chains themselves agree. The proof has two steps.
 * The image of the fundamental chain of `z` under the chain map of `φ` is the fundamental chain of
   the transport of `z`. Both are determined by their functions on finite sets of vertices, and
   there the transport moves each face `σ` to `σ.map φ`
-  (`SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`).
+  (`SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`;
+  `SymplecticGeometry.PLCell.Iso.map_fundamentalChain`).
 
 ## Main results
 
+* `SymplecticGeometry.PLCell.Iso.map_fundamentalChain`: the chain map of `φ` sends the fundamental
+  chain of `z` to that of `e.orientationEquiv h z`.
 * `SymplecticGeometry.PLCell.Iso.singularChains_map_fundamentalSingularChain`: the map of singular
   chains of `e` sends the fundamental singular chain of `z` to that of `e.orientationEquiv h z`.
 
@@ -70,6 +73,28 @@ variable {X Y : PLCell.{u}} (e : X ⟶ Y) {φ : X.triangulation.ι ↪ Y.triangu
 
 include hφ
 
+/-- **Isomorphisms of cells carry fundamental chains.** Let a map of vertices `φ` realize the
+isomorphism of cells `e`, let `e.idxIso s = t`, and let `φ` be strictly increasing on each face of
+the subcomplex of `s`. Then the chain map of a simplicial map `f` whose map of vertices is `φ` sends
+the fundamental chain of `z` to the fundamental chain of the transport `e.orientationEquiv h z`,
+moved from degree `Y.dim t` to the equal degree `X.dim s`. -/
+theorem map_fundamentalChain {s : X.Idx} {t : Y.Idx}
+    (f : SimplicialMap X.triangulation.K.toPreAbstractSimplicialComplex
+      Y.triangulation.K.toPreAbstractSimplicialComplex) (hf : ⇑f = φ)
+    (hmono : ∀ σ ∈ X.subcomplex s, StrictMonoOn φ (↑σ : Set X.triangulation.ι))
+    (h : e.idxIso s = t) (z : X.orientation s) :
+    map ℤ f (X.dim s) (X.fundamentalChain s z) =
+      LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ)
+        (by rw [← h, dim_idxIso]) (Y.fundamentalChain t (e.orientationEquiv h z)) := by
+  refine toFinsetFinsupp_injective ?_
+  rw [toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _ fun c hc ↦
+      hf ▸ hmono _ (mem_supportedOn_iff.mp (X.fundamentalChain_mem_supportedOn s z) c hc),
+    toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain,
+    toFinsetFinsupp_orientationEquiv_apply e hφ hmono h, hf]
+  congr 1
+  funext σ
+  exact (Finset.map_eq_image φ σ).symm
+
 /-- **Isomorphisms of cells carry fundamental singular chains.** Let a map of vertices `φ` realize
 the isomorphism of cells `e`, let `e.idxIso s = t`, and let `φ` be strictly increasing on each
 face of the subcomplex of `s`. Then the map of singular chains of `e` sends the fundamental
@@ -96,16 +121,8 @@ theorem singularChains_map_fundamentalSingularChain {s : X.Idx} {t : Y.Idx}
   -- The chain map of `φ` carries the fundamental chain of `z` to that of its transport.
   have hchain : map ℤ hφ'.simplicialMap (X.dim s) (X.fundamentalChain s z) =
       LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain Y.triangulation.K ℤ) ht
-        (Y.fundamentalChain t (e.orientationEquiv h z)) := by
-    refine toFinsetFinsupp_injective ?_
-    rw [toFinsetFinsupp_map_of_forall_mem_support_strictMonoOn _ _
-        (by rwa [OrderedTriangulation.Realizes.coe_simplicialMap]),
-      toFinsetFinsupp_fundamentalChain, toFinsetFinsupp_cast, toFinsetFinsupp_fundamentalChain,
-      toFinsetFinsupp_orientationEquiv_apply e hφ hmono h,
-      OrderedTriangulation.Realizes.coe_simplicialMap]
-    congr 1
-    funext σ
-    exact (Finset.map_eq_image φ σ).symm
+        (Y.fundamentalChain t (e.orientationEquiv h z)) :=
+    map_fundamentalChain e hφ _ hφ'.coe_simplicialMap hmono h z
   rw [fundamentalSingularChain_apply, fundamentalSingularChain_apply,
     XIsoOfEq_hom_singularChains_map_affineSingularChainLinearMap _ ht]
   refine (hφ'.singularChains_map_affineSingularChainLinearMap _

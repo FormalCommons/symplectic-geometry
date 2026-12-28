@@ -79,7 +79,9 @@ These rest on statements, in the namespace `SymplecticGeometry`, that need no tr
 * `neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet`: the velocity of the flow
   is tangent to `W^u(a) ∩ W^s(b)`;
 * `mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`: for `a ≠ b`, the points
-  of `W^u(a) ∩ W^s(b)` are not critical;
+  of `W^u(a) ∩ W^s(b)` are not critical
+  (`notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow`), and the gradient
+  vanishes at none of them (`mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`);
 * `span_mtangentConeAt_sup_ker_eq_top_of_isInvariant_negGradientFlow`: at a point of a set `S`
   invariant under the flow where `df ≠ 0`, the levels of `f` are transverse to `S`;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`:
@@ -166,6 +168,26 @@ theorem mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
   have hfix : ∀ t, negGradientFlow g hf t z = z :=
     negGradientFlow_eq_self g hf (mem_criticalPoints_iff_mfderiv_eq_zero.2 h0)
   exact hab (Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hfix hz)
+
+/-- A point on a trajectory of the flow of `-∇f` from `a` to a different point `b` is not a
+critical point of `f`. -/
+theorem notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) :
+    z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
+  mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+    (mem_criticalPoints_iff_mfderiv_eq_zero.1 h)
+
+/-- The gradient of `f` does not vanish at a point on a trajectory of the flow of `-∇f` from `a`
+to a different point `b`. -/
+theorem mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mgradient 𝓘(ℝ, E) f z ≠ 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
+  exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
 
 /-- **Levels are transverse to invariant sets away from the critical points.** Let `S` be
 invariant under the flow of `-∇f` and `z ∈ S` with `df_z ≠ 0`. Then the tangent space of `S` at

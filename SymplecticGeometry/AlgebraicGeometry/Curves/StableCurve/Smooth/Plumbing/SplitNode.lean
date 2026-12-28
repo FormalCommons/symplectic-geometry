@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -463,9 +464,8 @@ theorem branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode {C : TreeCurve 
     (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
       (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
         (C.extendBubbleNode f σ 0 0) τ' (fun o ↦ o.elim ![1, 1] m) := by
-  have hdet (e : (serreGraph C.data).E) : (Z e * !![1, σ e; 0, 1]).det = (Z e).det := by
-    simp [det_mul, det_fin_two_of]
-  have hA : (Z (f, s) * !![1, σ (f, s); 0, 1]).det ≠ 0 := (hdet (f, s)).trans_ne hZ
+  have hA : (Z (f, s) * !![1, σ (f, s); 0, 1]).det ≠ 0 :=
+    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
   -- The coordinates of the new mark are a nonzero multiple of the moved coordinate matrix of the
   -- branch applied to `![u, 1]`.
   have hw' : w = (c / (Z (f, s) * !![1, σ (f, s); 0, 1]).det) •

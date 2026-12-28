@@ -375,7 +375,7 @@ theorem continuousAt_crossRatioExtend {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
           (show x k ≠ x m by rw [hj]; exact fun h ↦ hm.2 (hx hm.1 hjk h.symm))] with y hy _ _
           using hy
       · exact .of_forall fun _ h₁ h₂ ↦ absurd ⟨h₁, h₂⟩ hm
-    rw [ContinuousAt, crossRatioExtend_eq_crossRatioOfPair hjk.symm hj hx,
+    rw [ContinuousAt, crossRatioExtend_eq_crossRatioOfPair hjk.symm hj hx.noThreeCoincide,
       ← nhdsWithin_univ, ← Set.union_compl_self {y : Fin 4 → OnePoint 𝕜 | Injective y},
       nhdsWithin_union]
     refine Tendsto.sup ?_ ?_
@@ -391,7 +391,7 @@ theorem continuousAt_crossRatioExtend {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
       have hykj : y k = y j := by_contra fun hykj ↦ hyinj <|
         hy.injective_of_compl_singleton fun m hmk ↦
           if hmj : m = j then hmj ▸ hykj else hyne m hmk hmj
-      exact (crossRatioExtend_eq_crossRatioOfPair hjk.symm hykj hy).symm
+      exact (crossRatioExtend_eq_crossRatioOfPair hjk.symm hykj hy.noThreeCoincide).symm
   · -- `x` is injective, and so are the nearby quadruples.
     push Not at hkj
     have hinj : Injective x := hx.injective_of_compl_singleton hkj

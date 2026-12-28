@@ -55,7 +55,9 @@ from the total cells, after a morphism of families.
 * `SymplecticGeometry.MFSet.Family.Generator.face_circleShearShift`: the face of a shifted
   generator at `(s, ⊤)` is the shift of its face at `s`.
 * `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear`: the map commutes
-  with the differentials.
+  with the differentials, and
+  `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear_zero`: the
+  differential vanishes on the image of the chains of degree zero.
 * `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`: the map is natural in
   morphisms of families.
 
@@ -226,6 +228,18 @@ theorem intDifferential_comp_intChainsCircleShear (w : PLCell.circle.orientation
     (heq_of_eq ?_)
   rw [PLCell.orientationProdCircle_apply, PLCell.orientationProdCircle_apply]
   exact MFSet.faceCoeff_circleShear_orientationProd_tmul g.idx s.val s.property z w
+
+/-- The differential of the chains of `G` vanishes on the image of the chains of degree zero of
+`G.circleShearBase` under `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the cell
+`(B.cell i) × S¹` of a shifted generator of degree one has no stratum of codimension one, since
+neither the cell `B.cell i` of dimension zero nor the model circle has one. -/
+theorem intDifferential_comp_intChainsCircleShear_zero (w : PLCell.circle.orientation ⊤) :
+    G.intDifferential 0 ∘ₗ G.intChainsCircleShear w 0 = 0 := by
+  refine intChains_hom_ext (M := G.intChains 0) fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.zero_comp, LinearMap.zero_apply,
+    intChainsCircleShear_intChainsLof, intDifferential_intChainsLof]
+  exact (PLCell.finsum_codimOne_prod_of_isEmpty (B.cell g.idx) PLCell.circle _).trans
+    (g.finsum_codimOne_eq_zero _)
 
 /-! ### Naturality in morphisms of families -/
 
