@@ -265,7 +265,7 @@ theorem faceProdCircleIso_idxIso_apply_fst_coe {s : N.Idx}
     (t : ((N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)).Idx) :
     ((faceProdCircleIso N s).idxIso t).1.val = (t.val : N.Idx × circle.Idx).1 := by
   rw [faceProdCircleIso_def, comp_idxIso, OrderIso.trans_apply, Iso.fst_prod_idxIso_apply,
-    id_idxIso, OrderIso.refl_apply, faceProdIso_idxIso_apply_fst_coe]
+    id_idxIso_apply, faceProdIso_idxIso_apply_fst_coe]
 
 /-- The face of the shear `PLCell.circleShear N hh` at `(s, ⊤)`, read through
 `PLCell.faceProdCircleIso` on both sides (and the isomorphism `eqToHom` between the faces of
@@ -733,7 +733,7 @@ theorem eqToHom_face_baseIso_apply_coe {X : CircleCell Y} {s t : X.base.Idx} (h 
 to that at `(𝟙 X.base).idxIso s`, which is `s`. -/
 theorem Hom.face_id (X : CircleCell Y) (s : X.base.Idx) :
     Hom.face (𝟙 X) s =
-      eqToHom (congrArg X.face (by rw [id_baseIso, PLCell.id_idxIso, OrderIso.refl_apply])) := by
+      eqToHom (congrArg X.face (by rw [id_baseIso, PLCell.id_idxIso_apply])) := by
   refine hom_ext ?_ (funext fun x => ?_)
   · refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
     simp

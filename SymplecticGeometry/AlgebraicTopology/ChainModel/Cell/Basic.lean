@@ -737,6 +737,10 @@ theorem toPLHomeomorph_hom (f : X ⟶ Y) :
 theorem id_idxIso (X : PLCell.{u}) : Iso.idxIso (𝟙 X) = OrderIso.refl X.Idx :=
   (rfl)
 
+/-- The map of indices of the identity of a cell fixes every stratum. -/
+theorem id_idxIso_apply (X : PLCell.{u}) (s : X.Idx) : Iso.idxIso (𝟙 X) s = s :=
+  (rfl)
+
 /-- The map of indices of a composite of isomorphisms of cells is the composite of their maps of
 indices. -/
 @[simp]

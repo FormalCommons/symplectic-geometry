@@ -233,7 +233,7 @@ def singularMap (g : C(B, B')) : singular B ⟶ singular B' where
   -- Both sides are `(⟨V.card - 1⟩, g ∘ singularFace f V)` by `singular_faceIdx` and
   -- `singularFace_comp`, which hold by definition; `rw` cannot rewrite the first component of
   -- the dependent pair alone.
-  map_faceIdx i s := by rw [PLCell.id_idxIso, OrderIso.refl_apply]; rfl
+  map_faceIdx i s := by rw [PLCell.id_idxIso_apply]; rfl
   faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 
 /-- The morphism induced by a continuous map `g` sends a singular simplex `(n, f)` to

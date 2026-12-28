@@ -357,7 +357,7 @@ theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.I
         ((X.prod Y).orientationProd Z (s, t) r (X.orientationProd Y s t (x ⊗ₜ y) ⊗ₜ w)) =
       (-1 : ℤ) ^ (Y.dim t * Z.dim r) •
         (X.prod Z).orientationProd Y (s, r) t (X.orientationProd Z s r (x ⊗ₜ w) ⊗ₜ y) := by
-  have hX : Iso.idxIso (𝟙 X) s = s := by rw [id_idxIso, OrderIso.refl_apply]
+  have hX := id_idxIso_apply X s
   have h₂ : (Iso.prod (𝟙 X) (prodComm Y Z)).idxIso ((s, (t, r)) : (X.prod (Y.prod Z)).Idx) =
       ((s, (r, t)) : (X.prod (Z.prod Y)).Idx) :=
     (Iso.prod_idxIso_apply_mk (𝟙 X) (prodComm Y Z) s ((t, r) : (Y.prod Z).Idx)).trans
@@ -365,11 +365,8 @@ theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.I
   have h₃ : (inv (prodAssoc X Z Y)).idxIso ((s, (r, t)) : (X.prod (Z.prod Y)).Idx) =
       (((s, r), t) : ((X.prod Z).prod Y).Idx) := by
     rw [inv_idxIso, OrderIso.symm_apply_eq, prodAssoc_idxIso_apply_mk]
-  -- `PLCell.prodRightComm` is this composite of associators and the symmetry, compared on points.
-  have he : prodRightComm X Y Z =
-      prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) :=
-    ConcreteCategory.hom_ext _ _ fun p ↦ by simp
-  rw [Iso.orientationEquiv_congr he _ (by rw [← he, prodRightComm_idxIso_apply_mk]),
+  rw [Iso.orientationEquiv_congr (prodRightComm_def X Y Z) _
+      (by rw [← prodRightComm_def, prodRightComm_idxIso_apply_mk]),
     Iso.orientationEquiv_comp _ _ (prodAssoc_idxIso_apply_mk s t r)
       (by rw [comp_idxIso, OrderIso.trans_apply, h₂, h₃]),
     Iso.orientationEquiv_comp _ _ h₂ h₃, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
