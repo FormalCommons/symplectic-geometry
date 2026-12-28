@@ -129,6 +129,14 @@ theorem pointToward_markAt_none_of_ne {w : C.V} (hw : w ≠ v) :
   have h := C.marking_point_markAt_none v z hz
   rw [pointToward_of_fst_ne (by rw [h]; exact hw.symm), h, flagPointToward_withMarking]
 
+/-- The projection of the new mark onto any component `w` is the projection onto `w` of the point
+`z` of `v` in the glued curve of `C`. -/
+theorem pointToward_markAt_none (w : C.V) :
+    (C.markAt v z hz).pointToward w none = C.pointTowardPoint w (Quotient.mk _ ⟨v, z⟩) := by
+  obtain rfl | hw := eq_or_ne w v
+  · rw [pointToward_markAt_none_self, pointTowardPoint_mk_self]
+  · rw [pointToward_markAt_none_of_ne C v z hz hw, pointTowardPoint_mk_of_ne C hw.symm]
+
 /-- Two projections of marks of the tree with a new mark on `v` onto a component agree for one
 position of the new mark exactly when they agree for another: the new mark projects onto `v`
 to its position, which no old mark projects to, and onto every other component to the flag
