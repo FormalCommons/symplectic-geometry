@@ -155,9 +155,7 @@ theorem restrictLift_iso (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) (x : X.ι) :
 @[reassoc (attr := simp)]
 theorem restrictLift_restrictι (φ : X ⟶ Y) (h : ∀ x, φ.map x ∈ S) :
     restrictLift (hS := hS) φ h ≫ Y.restrictι S hS = φ :=
-  hom_ext (fun _ => rfl) fun x => by
-    rw [comp_iso, restrictι_iso, Category.comp_id]
-    exact (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
+  hom_hext (fun _ => rfl) fun x => heq_of_eq <| by rw [comp_iso, restrictι_iso, Category.comp_id]
 
 /-- A morphism of MF-sets that is injective on indices is a monomorphism. -/
 theorem mono_of_injective (ψ : X ⟶ Y) (hψ : Function.Injective ψ.map) : Mono ψ where
