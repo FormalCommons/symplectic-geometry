@@ -239,12 +239,10 @@ it were the flag point of a special point `q` of a component `v` in the class of
 both back to `u` would give `z` as the image of `x q` under the transition matrix from `u` to
 `v`: either `x q` itself, if `v = u`, or a point in the core of the first neck of the path from
 `u` to `v`. -/
-private theorem NeckDiscs.mk_ofHomogeneous_notMem_flagPointSet (hr : C.NeckDiscs x t r)
+private theorem NeckDiscs.mk_smoothingMoebius_smul_notMem_flagPointSet (hr : C.NeckDiscs x t r)
     {p : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks x t r \ C.zeroFlagPoints x t) :
     (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
-      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} p.1)) p.1 *ᵥ
-          OnePoint.toHomogeneous p.2)⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
+      C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
       flagPointSet (C.smoothing x t h hx).data := by
   obtain ⟨u, z⟩ := p
   obtain ⟨hoff, hzero⟩ := hp
@@ -266,15 +264,10 @@ private theorem NeckDiscs.mk_ofHomogeneous_notMem_flagPointSet (hr : C.NeckDiscs
     (S := {f | t f ≠ 0}) (m := u) ((FlagPairData.contractClass_eq_iff C.isTree).1 hc.symm)
     (p := .inl (f, e'.2)) rfl fun e he ↦ by cases he; exact not_not.2 hf
   have hzy : z = y := by
-    have hdet := det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (x := x)
-      (S := {f | t f ≠ 0}) (fun _ hf ↦ hf) hb
-    rw [smoothingPoint_def, hc,
+    rw [smoothingPoint_def, smoothingMoebius_smul, hc, OnePoint.toHomogeneous_coe,
       ← ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq (fun _ hf ↦ hf) hb,
       hy, Matrix.mulVec_smul, OnePoint.ofHomogeneous_smul_of_ne_zero hc0,
-      ← OnePoint.toHomogeneous_coe,
-      ← Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ hdet,
-      OnePoint.ofHomogeneous_mulVec_toHomogeneous,
-      OnePoint.ofHomogeneous_mulVec_toHomogeneous] at hz
+      ← OnePoint.toHomogeneous_coe, ← smoothingMoebius_smul] at hz
     exact (smul_left_cancel _ hz).symm
   rcases hyc with ⟨hv, rfl⟩ | ⟨e, hse, he, hye⟩
   · -- The flag point lies on `u` itself, at `z`.
@@ -288,8 +281,8 @@ private theorem NeckDiscs.mk_ofHomogeneous_notMem_flagPointSet (hr : C.NeckDiscs
 necks, then for each component `u` of `C`, the map into the smoothed tree, restricted to the
 points of `u` off the necks that are not flag points of a node with `t f = 0`, is an open
 embedding into the glued curve of `C.smoothing x t h hx`. On `u` the map is the Möbius
-transformation of an invertible transition matrix followed by the quotient map
-(`TreeCurve.smoothingIncl_mk_eq_smul`), and these points miss the flag points of the smoothed
+transformation `TreeCurve.smoothingMoebius` followed by the quotient map
+(`TreeCurve.smoothingIncl_def`), and these points miss the flag points of the smoothed
 tree, off which the quotient map is an open embedding
 (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). -/
 theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs x t r) (u : C.V) :
@@ -298,16 +291,11 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
   set D := Sigma.mk u ⁻¹' (C.offNecks x t r \ C.zeroFlagPoints x t)
   have hD : IsOpen D :=
     (C.isOpen_offNecks_diff_zeroFlagPoints x t r).preimage continuous_sigmaMk
-  have hdet := det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (x := x)
-    (S := {f | t f ≠ 0}) (fun _ hf ↦ hf)
-    (C.data.contractClass_contractBase _ (C.data.contractClass {f | t f ≠ 0} u))
-  set g := Matrix.GeneralLinearGroup.mkOfDetNeZero _ hdet
+  set g := C.smoothingMoebius x t u
   set c := (C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ u)
   have hk (z : D) : (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
-      flagPointSet (C.smoothing x t h hx).data := by
-    have := hr.mk_ofHomogeneous_notMem_flagPointSet (h := h) (hx := hx) z.property
-    rwa [← Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ hdet,
-      OnePoint.ofHomogeneous_mulVec_toHomogeneous] at this
+      flagPointSet (C.smoothing x t h hx).data :=
+    hr.mk_smoothingMoebius_smul_notMem_flagPointSet (h := h) (hx := hx) z.property
   let k := (flagPointSet (C.smoothing x t h hx).data)ᶜ.codRestrict
     (fun z : D ↦ (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ)) hk
   have hkemb : IsOpenEmbedding k := (IsOpenEmbedding.sigmaMk.comp
@@ -315,7 +303,8 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
   have hfac : D.domRestrict (fun z ↦ C.smoothingIncl x t h hx ⟨u, z⟩) =
       (flagPointSet (C.smoothing x t h hx).data)ᶜ.domRestrict (Quotient.mk _) ∘ k := by
     funext z
-    exact C.smoothingIncl_mk_eq_smul x t h hx u z.val
+    rw [Function.comp_apply, Set.domRestrict_apply, Set.domRestrict_apply,
+      Set.val_codRestrict_apply, smoothingIncl_def]
   rw [hfac]
   exact (isOpenEmbedding_domRestrict_quotient_mk _).comp hkemb
 
