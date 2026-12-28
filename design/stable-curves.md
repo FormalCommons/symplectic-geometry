@@ -678,12 +678,25 @@ are rational in them.
     `TreeCurve.exists_markVector_zero_eq_smul` holds for these branch
     matrices, since at `τ f = 0` each one sends a vector to a multiple of
     that of the moved flag point. So `reglueBase` (the point of
-    `Moduli (K ⊕ M)` with those cross ratios) and `reglueMove` (the same
-    with `z` as the mark `none`) are continuous in all the parameters,
-    and real-analytic in `(x, z)` for `z` in the plumbed domain off the
-    nodes that stay, in the charts of decisions
-    9 and 11; at `σ = 0`, `τ = 0` they are `remarkBase` and `remarkMove` at
-    the position of the marks `x`. The plumbing relation holds for
+    `Moduli (K ⊕ M)` with those cross ratios) is continuous in `(σ, τ, x)`,
+    and `reglueMove` (the same with `z` as the mark `none`, and at a node
+    that stays the tree with a new sphere there carrying `none`) is
+    continuous in `(σ, τ, x, z)` for `z` in the *thick domain* of `(σ, τ)`:
+    the points of the normalization in no open disc
+    `ζ f s '' ball (σ f s) ‖τ f‖^{1/2}` with `τ f ≠ 0`. It lies in the
+    plumbed domain, and every point of the plumbed curve has a point of it
+    over it: of the two points `u`, `u'` with `u u' = τ f` of a neck, one
+    has norm at least `‖τ f‖^{1/2}`. On the whole plumbed domain,
+    `reglueMove` is not jointly continuous at a node that stays: with
+    marks `a`, `b` beyond the node of `f` and `c` on the near side, at
+    `τ f = t` and `z` at `u = λ t` with `‖λ‖ > 1`, the cross ratio of
+    `(none, a, c, b)` tends, as `t → 0`, to a value that depends on `λ`
+    (the point is `u' = 1/λ` of the far side), not to its value on the
+    new sphere. On the thick domain `u / τ f` tends to infinity, and the
+    limit is that of the new sphere. Both are real-analytic in `(x, z)`
+    for `z` in the plumbed domain off the nodes that stay, in the charts
+    of decisions 9 and 11; at `σ = 0`, `τ = 0` they are `remarkBase` and
+    `remarkMove` at the position of the marks `x`. The plumbing relation holds for
     `reglueMove` because the two points it identifies have the same
     coordinate on the plumbed sphere, and no other pair does, since the
     coordinates of the plumbed domain are injective off the cores. The
@@ -743,9 +756,10 @@ except `GluingChart.lean`.
   The branch matrices themselves, the rank-one statement at `τ f = 0`,
   and `plumbingMatrix` as the case of affine coordinates centred at the
   flag points are in `Smooth/Plumbing/Matrix.lean`.
-- `Smooth/Reglue.lean`: `reglueBase`, `reglueMove` (decision 16), their
-  continuity in all parameters, their smoothness in the marks and the
-  point on the plumbed domain off the nodes that stay, the plumbing
+- `Smooth/Reglue.lean`: `reglueBase`, `reglueMove` (decision 16), the
+  continuity of `reglueBase` in all parameters and of `reglueMove` in all
+  parameters and the point of the thick domain, their smoothness in the
+  marks and the point on the plumbed domain off the nodes that stay, the plumbing
   relation, and their values `remarkBase` and `remarkMove` at `σ = 0`, `τ = 0`.
 - `Geometry/Symplectic/StableMap/TreeCurve.lean`, which exists: add
   `exists_treeCurve_iso_of_isStableDomainCurve` (decision 14), the
