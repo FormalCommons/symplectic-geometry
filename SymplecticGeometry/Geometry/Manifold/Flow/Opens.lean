@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import SymplecticGeometry.Topology.Constructions.Subtype
 
 /-!
 # Flows on open submanifolds
@@ -87,11 +88,9 @@ theorem coe_flowOf_opens_eq_flowOf {x : M} (hx : x ∈ W) (ht : (t, x) ∈ flowD
   have h0 : (0 : ℝ) ∈ Ioo a b := hsub left_mem_uIcc
   have htab : t ∈ Ioo a b := hsub right_mem_uIcc
   -- The trajectory of `x` under `X`, lifted to `W` where it lies in `W`.
-  classical
-  set γ : ℝ → W := fun s ↦ if h : flowOf X s x ∈ W then ⟨_, h⟩ else ⟨x, hx⟩ with hγ_def
-  have hγ (s : ℝ) (hs : s ∈ Ioo a b) : (γ s : M) = flowOf X s x := by
-    have hm : flowOf X s x ∈ W := (hab s hs).2.2
-    simp only [hγ_def, hm, ↓reduceDIte]
+  set γ : ℝ → W := fun s ↦ Subtype.mkD (flowOf X s x) ⟨x, hx⟩
+  have hγ (s : ℝ) (hs : s ∈ Ioo a b) : (γ s : M) = flowOf X s x :=
+    Subtype.coe_mkD_of_pos (hab s hs).2.2 _
   have hcurve : IsMIntegralCurveOn γ X' (Ioo a b) := fun s hs ↦ by
     have hXs : VectorField.mpullback I I Subtype.val X (γ s) = X' (γ s) := by
       rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (by rw [hγ s hs]; exact (hab s hs).2.1)]
