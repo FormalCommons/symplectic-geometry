@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.MFSet
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Prod
 
 /-!
 # Products of equivariant generators with generators of MF-set chains
@@ -20,8 +21,14 @@ generator `g' = (j, τ)` of degree `n` of the chains of `M` on `X'`, the product
 Its map sends a point `x` of the total cell of `(i, j)`, whose image under the interchange of
 factors `CircleCell.prodCellTotalIso` is `((p, u), q)`, to `(((σ (p, u)).1, τ q), (σ (p, u)).2)`
 (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet`). This is the generator-level part
-of the cross product of an equivariant chain with an MF-set chain [Pardon2016, §8.7], and follows
-`SymplecticGeometry.MFSet.CellMapFamily.prod` of `MFSet/Chains/Prod.lean`.
+of the cross product of an equivariant chain with an MF-set chain [Pardon2016, §8.7].
+
+As `SymplecticGeometry.MFSet.CellMapFamily.prod` of `MFSet/Chains/Prod.lean`, the product is
+built as a product of generators under a pairing of families
+(`SymplecticGeometry.MFSet.Family.Pairing.prod`): the family of equivariant maps of
+`Y.prodMFSet M` lives over its MF-set of bases, which is `Y.base.prod M` by definition
+(`prodMFSet_base`), and `SymplecticGeometry.CircleMFSet.prodMFSetPairing` pairs into it the family
+of equivariant maps of `Y` to `X` and that of continuous maps from the cells of `M` to `X'`.
 
 **The action on `X × X'`.** The circle acts on `X × X'` through the first factor. We express this
 by Mathlib's product action `Prod.mulAction` together with a hypothesis `hX'` that the action of
@@ -34,13 +41,14 @@ hypothesis is only needed where the product is built, to see that the product ma
 `(s, t)`, and the face identification of the MF-set of total cells of `Y.prodMFSet M` at
 `((s, t), ⊤)` is, on points, that of `Y` at `(s, ⊤)` on the first factor and the circle, and that
 of `M` at `t` on the second factor
-(`SymplecticGeometry.CircleMFSet.inv_toMFSet_faceIso_prodMFSet_apply_coe`). So the face of a
-product of generators at `(s, t)` is the product of their faces at `s` and at `t`
-(`SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_prodMFSet`), and at a stratum of
-codimension one it is the product of a face of one generator with the other generator
-(`faceAt_prodMFSet_left`, `faceAt_prodMFSet_right`). These statements and their proofs adapt
-`SymplecticGeometry.MFSet.CellMapFamily.faceAt_prod`, `faceAt_prod_left` and `faceAt_prod_right`
-to equivariant maps.
+(`SymplecticGeometry.CircleMFSet.inv_toMFSet_faceIso_prodMFSet_apply_coe`). So the restriction of
+`EquivariantCellMap.prodMFSet` to that face is the product of the restrictions, which makes
+`prodMFSetPairing` a pairing. The faces of a product of generators at `(s, t)`
+(`SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_prodMFSet`) and at the strata of
+codimension one (`faceAt_prodMFSet_left`, `faceAt_prodMFSet_right`) are then the cases of this
+pairing of `SymplecticGeometry.MFSet.Family.Pairing.faceAt_prod`, `faceAt_prod_left` and
+`faceAt_prod_right`. The Leibniz rule for the differential of a product of generators is
+`SymplecticGeometry.MFSet.Family.Pairing.intDifferential_intChainsLof_cast_prod` for this pairing.
 
 The coefficients of the faces of the equivariant chains of `Y.prodMFSet M` are those of its MF-set
 of bases `(Y.prodMFSet M).base`, which is `Y.base.prod M` (`prodMFSet_base`, by definition). So
@@ -52,6 +60,8 @@ they are given on product orientations by `SymplecticGeometry.MFSet.faceCoeff_pr
 
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet`: the product of an equivariant
   map over an index of `Y` with a map from a cell of `M`.
+* `SymplecticGeometry.CircleMFSet.prodMFSetPairing`: the pairing of the families of equivariant
+  maps of `Y` and of continuous maps from the cells of `M`.
 * `SymplecticGeometry.CircleMFSet.EquivariantFamily.prodMFSet`: the product of generators.
 
 ## Main results
@@ -136,23 +146,65 @@ theorem prodMFSet_map_apply_mk (hX' : ∀ (c : Circle) (x : X'), c • x = x) {i
 
 end EquivariantCellMap
 
+variable (Y M X X') in
+/-- The **pairing of the equivariant maps with the maps from the cells of an MF-set**: for a space
+`X'` on which `Circle` acts trivially, the pairing of the family of equivariant maps of a circle
+MF-set `Y` to `X` and the family of continuous maps from the cells of an MF-set `M` to `X'` into
+the family of equivariant maps of `Y.prodMFSet M` to `X × X'`, which is a family over
+`Y.base.prod M` by definition. It sends `σ` and `τ` to
+`SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet hX' σ τ`.
+
+The body is exposed, so that the element of a product of generators is
+`SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet` by definition. -/
+@[expose]
+def prodMFSetPairing (hX' : ∀ (c : Circle) (x : X'), c • x = x) :
+    (Y.equivariantFamily X).Pairing (M.cellMapFamily X')
+      ((Y.prodMFSet M).equivariantFamily (X × X')) where
+  pair σ τ := EquivariantCellMap.prodMFSet hX' σ τ
+  res_pair i j s t σ τ := by
+    refine EquivariantCellMap.ext fun x => ?_
+    obtain ⟨⟨p, q⟩, u⟩ := x
+    refine (equivariantFamily_res_map_apply (Y := Y.prodMFSet M) (i, j)
+      ((s, t) : ((Y.base.cell i).prod (M.cell j)).Idx) _ _).trans ?_
+    refine (congrArg (EquivariantCellMap.map (EquivariantCellMap.prodMFSet hX' σ τ))
+      (inv_toMFSet_faceIso_prodMFSet_apply_coe i j s t _)).trans ?_
+    refine (EquivariantCellMap.prodMFSet_map_apply_mk hX' σ τ _ _ _).trans ?_
+    refine Eq.trans ?_ (EquivariantCellMap.prodMFSet_map_apply_mk hX' _ _ p q u).symm
+    rw [equivariantFamily_res_map_apply, MFSet.cellMapFamily_res_apply]
+    -- The two sides differ by the eta rule for the pairs `((p, q), u)` and the point of the face.
+    rfl
+
+/-- The pairing of the equivariant maps with the maps from the cells of an MF-set sends `σ` and
+`τ` to `SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet hX' σ τ`. -/
+@[simp]
+theorem prodMFSetPairing_pair (hX' : ∀ (c : Circle) (x : X'), c • x = x) {i : Y.base.ι}
+    {j : M.ι} (σ : (Y.equivariantFamily X).obj i) (τ : (M.cellMapFamily X').obj j) :
+    (prodMFSetPairing Y M X X' hX').pair σ τ = EquivariantCellMap.prodMFSet hX' σ τ :=
+  (rfl)
+
 namespace EquivariantFamily
 
 /-- The **product of generators** `g` of degree `m` of the equivariant chains of a circle MF-set
 `Y` on `X` and `g'` of degree `n` of the chains of an MF-set `M` on a space `X'` on which `Circle`
-acts trivially: the generator of degree `m + n` of the equivariant chains of `Y.prodMFSet M` on
-`X × X'` with index `(g.idx, g'.idx)` and map
-`SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet` of the maps of `g` and `g'`.
+acts trivially: their product under `SymplecticGeometry.CircleMFSet.prodMFSetPairing`, the
+generator of degree `m + n` of the equivariant chains of `Y.prodMFSet M` on `X × X'` with index
+`(g.idx, g'.idx)` and map `SymplecticGeometry.CircleMFSet.EquivariantCellMap.prodMFSet` of the
+maps of `g` and `g'`.
 
-The body is exposed and `implicit_reducible`, as for `SymplecticGeometry.MFSet.CellMapFamily.prod`,
+The body is exposed and `implicit_reducible`, as for `SymplecticGeometry.MFSet.Family.Pairing.prod`,
 so that the base cell of its index is the product cell when implicit arguments are unified. -/
 @[expose, implicit_reducible]
 def prodMFSet (hX' : ∀ (c : Circle) (x : X'), c • x = x) {m n : ℕ}
     (g : (Y.equivariantFamily X).Generator m) (g' : (M.cellMapFamily X').Generator n) :
-    ((Y.prodMFSet M).equivariantFamily (X × X')).Generator (m + n) where
-  idx := (g.idx, g'.idx)
-  dim_top := congrArg₂ (· + ·) g.dim_top g'.dim_top
-  val := EquivariantCellMap.prodMFSet hX' g.val g'.val
+    ((Y.prodMFSet M).equivariantFamily (X × X')).Generator (m + n) :=
+  (prodMFSetPairing Y M X X' hX').prod g g'
+
+/-- The product of generators is their product under the pairing of the equivariant maps with the
+maps from the cells of an MF-set. -/
+theorem prodMFSet_def (hX' : ∀ (c : Circle) (x : X'), c • x = x) {m n : ℕ}
+    (g : (Y.equivariantFamily X).Generator m) (g' : (M.cellMapFamily X').Generator n) :
+    prodMFSet hX' g g' = (prodMFSetPairing Y M X X' hX').prod g g' :=
+  (rfl)
 
 /-- The index of a product of generators is the pair of their indices. -/
 @[simp]
@@ -190,19 +242,8 @@ theorem faceAt_prodMFSet (hX' : ∀ (c : Circle) (x : X'), c • x = x) {m n k l
     (ht : (M.cell g'.idx).dim t = l) :
     (prodMFSet hX' g g').faceAt ((s, t) : ((Y.base.cell g.idx).prod (M.cell g'.idx)).Idx)
         (congrArg₂ (· + ·) hs ht) =
-      prodMFSet hX' (g.faceAt s hs) (g'.faceAt t ht) := by
-  refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
-  rw [eqToHom_refl, ConcreteCategory.id_apply]
-  obtain ⟨⟨p, q⟩, u⟩ := x
-  rw [faceAt_val_map_apply]
-  refine (congrArg (EquivariantCellMap.map (prodMFSet hX' g g').val)
-    (inv_toMFSet_faceIso_prodMFSet_apply_coe g.idx g'.idx s t _)).trans ?_
-  refine (prodMFSet_val_map_apply_mk hX' g g' _ _ _).trans ?_
-  refine Eq.trans ?_
-    (prodMFSet_val_map_apply_mk hX' (g.faceAt s hs) (g'.faceAt t ht) p q u).symm
-  rw [faceAt_val_map_apply, MFSet.CellMapFamily.faceAt_val_apply]
-  -- The two sides differ by the eta rule for the pairs `((p, q), u)` and the point of the face.
-  rfl
+      prodMFSet hX' (g.faceAt s hs) (g'.faceAt t ht) :=
+  (prodMFSetPairing Y M X X' hX').faceAt_prod g g' s t hs ht
 
 /-- The face of a product of generators at a stratum `(s, ⊤)`, with `s` of codimension one in the
 base cell of the first generator, is the product of the face of the first generator at `s` with
@@ -215,8 +256,7 @@ theorem faceAt_prodMFSet_left (hX' : ∀ (c : Circle) (x : X'), c • x = x) {m 
         (congrArg₂ (· + ·) (by have := g.dim_top; omega : (Y.base.cell g.idx).dim s = m)
           g'.dim_top) =
       prodMFSet hX' (g.face s hs) g' :=
-  (faceAt_prodMFSet hX' g g' s ⊤ (by have := g.dim_top; omega) g'.dim_top).trans (by
-    rw [MFSet.Family.Generator.faceAt_top, MFSet.Family.Generator.face_eq_faceAt])
+  (prodMFSetPairing Y M X X' hX').faceAt_prod_left g g' s hs
 
 /-- The face of a product of generators at a stratum `(⊤, t)`, with `t` of codimension one in the
 cell of the second generator, is the product of the first generator with the face of the second
@@ -228,8 +268,7 @@ theorem faceAt_prodMFSet_right (hX' : ∀ (c : Circle) (x : X'), c • x = x) {m
         (congrArg₂ (· + ·) g.dim_top
           (by have := g'.dim_top; omega : (M.cell g'.idx).dim t = n)) =
       prodMFSet hX' g (g'.face t ht) :=
-  (faceAt_prodMFSet hX' g g' ⊤ t g.dim_top (by have := g'.dim_top; omega)).trans (by
-    rw [MFSet.Family.Generator.faceAt_top, MFSet.Family.Generator.face_eq_faceAt])
+  (prodMFSetPairing Y M X X' hX').faceAt_prod_right g g' t ht
 
 end EquivariantFamily
 
