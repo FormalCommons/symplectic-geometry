@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Constructions.Pi
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
@@ -744,8 +745,8 @@ theorem exists_branchMatrix_moved_mul_branchMatrix_rev_eq_smul
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e *
         C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ ((serreGraph C.data).rev e) =
           c e.1 • 1 :=
-  C.exists_branchMatrix_mul_branchMatrix_rev_eq_smul hτ fun e ↦ by
-    simpa [Matrix.det_mul, Matrix.det_fin_two_of] using hdet e
+  C.exists_branchMatrix_mul_branchMatrix_rev_eq_smul hτ fun e ↦
+    (Matrix.det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet e)
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)

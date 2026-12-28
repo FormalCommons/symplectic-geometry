@@ -249,6 +249,16 @@ theorem inv_faceIso_apply_coe (i : Y.ι) (s : (Y.cell i).Idx) (x : τ.cell (Y.fa
   exact congrArg Subtype.val ((IsIso.hom_inv_id_apply (Y.faceIso i s) _).symm.trans
     (congrArg (inv (Y.faceIso i s)) h.symm))
 
+/-- The face identification `τ.faceIso i s` maps a point of the face of `τ.cell i` at `s` to the
+image under `Y.faceIso i s` of the same point, read in the face of `Y.cell i` at `s` through
+`PLCell.PLTriangulation.toPLCellFaceIso`. -/
+theorem faceIso_apply_coe_eq_faceIso_toPLCellFaceIso (i : Y.ι) (s : (Y.cell i).Idx)
+    (x : (τ.cell i).face s) :
+    (τ.faceIso i s x : Y.cell (Y.faceIdx i s)) =
+      Y.faceIso i s ((τ.plTriangulation i).toPLCellFaceIso s x) :=
+  (τ.faceIso_apply_coe i s x).trans
+    (congrArg _ (Subtype.ext (PLCell.PLTriangulation.toPLCellFaceIso_apply_coe _ _ _).symm))
+
 /-- A triangulation of an MF-set is determined by its PL triangulations of the cells: the
 equivalences of vertices are then fixed, since only one map of vertices realizes a face
 identification (`SymplecticGeometry.PLCell.Iso.vertexMap_unique`). -/
@@ -403,6 +413,39 @@ theorem cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne (i : Y.ι)
   subst ht
   exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atOne hc)).trans
     (Iso.cylinder_idxIso_atOne _ _ _ _)
+
+open PLCell PLCell.CylinderIdx in
+/-- The point of the face of `Y.cell i` at `s` below a point of the face `s × Δ¹` of the cylinder
+on the triangulated cell `τ.cell i`: its first coordinate, read in the face of `Y.cell i` through
+`PLCell.cylinderFaceIntervalIso` and `PLCell.PLTriangulation.toPLCellFaceIso`. -/
+def cylinderFaceIntervalFst (i : Y.ι) (s : (Y.cell i).Idx)
+    (p : (τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)) : (Y.cell i).face s :=
+  (τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso (τ.cell i) s p).1
+
+open PLCell PLCell.CylinderIdx in
+theorem cylinderFaceIntervalFst_def (i : Y.ι) (s : (Y.cell i).Idx)
+    (p : (τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)) :
+    τ.cylinderFaceIntervalFst i s p =
+      (τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso (τ.cell i) s p).1 :=
+  (rfl)
+
+open PLCell PLCell.CylinderIdx in
+/-- The point below a point `p` of the face `s × Δ¹` of the cylinder on `τ.cell i` is the first
+coordinate of `p`. -/
+@[simp]
+theorem cylinderFaceIntervalFst_coe (i : Y.ι) (s : (Y.cell i).Idx)
+    (p : (τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)) :
+    (τ.cylinderFaceIntervalFst i s p).val = p.val.1 := by
+  rw [cylinderFaceIntervalFst_def, PLCell.PLTriangulation.toPLCellFaceIso_apply_coe,
+    cylinderFaceIntervalIso_apply_fst_coe]
+
+open PLCell PLCell.CylinderIdx in
+/-- The projection from the face `s × Δ¹` of the cylinder on `τ.cell i` to the face of `Y.cell i`
+at `s` is piecewise linear. -/
+theorem isPLMap_cylinderFaceIntervalFst (i : Y.ι) (s : (Y.cell i).Idx) :
+    ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).triangulation.IsPLMap
+      ((Y.cell i).face s).triangulation (τ.cylinderFaceIntervalFst i s) :=
+  (Iso.isPLMap _).comp ((isPLMap_cylinder_fst _).comp (Iso.isPLMap _))
 
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
 face identification is strictly monotone on every simplex of the triangulation of the face. -/

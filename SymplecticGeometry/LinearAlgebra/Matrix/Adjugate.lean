@@ -14,7 +14,8 @@ import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 The matrix `!![1, a; 0, 1]` acts on homogeneous coordinates as the translation `u ↦ a + u`, and
 its adjugate as the inverse translation. This file computes the action of the adjugate on a
 vector: it sends `v` to `![v 0 - a * v 1, v 1]` (`Matrix.adjugate_affine_mulVec`), a consequence
-of Mathlib's `Matrix.adjugate_fin_two_of`.
+of Mathlib's `Matrix.adjugate_fin_two_of`. Multiplying a `2 × 2` matrix on the right by
+`!![1, a; 0, 1]` keeps its determinant (`Matrix.det_mul_fin_two_of_one_zero_one`).
 
 For any `2 × 2` matrix `A`, moving `A` from the first row of the matrix with rows `A *ᵥ u` and
 `v` to its second row, as its adjugate, does not change the determinant
@@ -57,6 +58,12 @@ theorem adjugate_affine_mulVec (a : R) (v : Fin 2 → R) :
     (!![1, a; 0, 1] : Matrix (Fin 2) (Fin 2) R).adjugate *ᵥ v = ![v 0 - a * v 1, v 1] := by
   ext k
   fin_cases k <;> simp [adjugate_fin_two_of, mulVec, dotProduct, Fin.sum_univ_two, sub_eq_add_neg]
+
+/-- Multiplying a `2 × 2` matrix `A` on the right by `!![1, a; 0, 1]` does not change its
+determinant. -/
+theorem det_mul_fin_two_of_one_zero_one (A : Matrix (Fin 2) (Fin 2) R) (a : R) :
+    (A * !![1, a; 0, 1]).det = A.det := by
+  simp
 
 /-- The determinant of the matrix with rows `A *ᵥ u` and `v` is that of the matrix with rows `u`
 and `adjugate A *ᵥ v`. -/

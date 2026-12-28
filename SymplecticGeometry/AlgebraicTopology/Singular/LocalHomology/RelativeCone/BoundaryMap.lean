@@ -11,7 +11,6 @@ public import SymplecticGeometry.Topology.Category.TopCat.Proper
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.KSheaf.ToPresheaf
-import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
 # The map from the cohomology sheaf of the relative cone to the orientation sheaf of `N`
@@ -59,7 +58,7 @@ the section at `p`, in `H_(n+1)(M, M ∖ p)`, followed by the connecting morphis
 collar lemma `SymplecticGeometry.relativeConeHomologyZeroδ_collarSegment`.
 At a point off
 `N`, such as an interior point of `M`, the stalk of `i_* 𝔬_N` vanishes, since `N` is closed
-(`SymplecticGeometry.isZero_stalk_pushforward_orientationSheaf_of_notMem`).
+(`TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed`).
 
 The statement is for any such `N`, with any charted space structure on it, and not only for
 `(𝓡∂ (n + 1)).boundary M`: for `M` charted on a half-space `{x | 0 ≤ f x}` of a space `E'`, the
@@ -464,18 +463,6 @@ theorem isIso_stalkFunctor_map_relativeConeHomologyZeroSheafBoundaryMap
   rw [relativeConeHomologyZeroSheafBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
   infer_instance
-
-/-- **The stalks of the pushforward of the orientation sheaf of `N` vanish off `N`.** For a
-closed subset `N` of `M` that is a manifold without boundary, at a point `x ∉ N`, for instance
-at an interior point of `M` when `N` is a tame boundary subset, the stalk of the pushforward of
-the orientation sheaf of `N` along the inclusion `N → M` is zero. -/
-theorem isZero_stalk_pushforward_orientationSheaf_of_notMem (hN : IsClosed N) {x : M}
-    (hx : x ∉ N) :
-    IsZero (((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-      (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj
-        (orientationSheaf k N 𝓘(ℝ, E))).presheaf.stalk x) :=
-  TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range _ _ <| by
-    simpa [funext (ContinuousMap.subtypeVal_apply N), hN.closure_eq] using hx
 
 end SymplecticGeometry
 
