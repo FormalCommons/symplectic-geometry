@@ -738,12 +738,16 @@ theorem IsBrokenEndChainsChart.image_jointLevelCoords_zero_mem_nhds
 
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] in
-/-- Under the hypotheses of `eq_c_of_ne_zero_of_ne_last`, a property `Q l (c l) (c (l + 1))` of
-every segment `l` and its critical points gives it in the three forms in which
-`BoxChainData.IsBrokenEndChainsChart.exists_injOn_jointLevelCoords` reads the segments: at the
-segment `j + 1 - bs.toNat` of a break `j < n`, at the segment `0` when `bs = false` and at the
-segment `Fin.last k` when `be = false`. -/
-private theorem forall_segment_of_forall_castSucc_succ (hnk : n + 1 = bs.toNat + k + be.toNat)
+/-- **A property of the segments of a broken trajectory, read at the boxes.** Let
+`n + 1 = bs.toNat + k + be.toNat`, and let `c : Fin (k + 2) → M` have `c 0 = xs'`,
+`c (Fin.last (k + 1)) = ye'` and `c (j + 1) = D.c (bs.toNat + j + 1)` for `j : Fin k`, where
+`xs' = cond bs (D.c 1) xs` and `ye' = cond be (D.c (n + 1)) ye`. Then a property
+`Q l (c l) (c (l + 1))` of every segment `l` and its critical points holds in the three forms in
+which `BoxChainData.IsBrokenEndChainsChart.exists_injOn_jointLevelCoords` reads the segments: at
+the segment `j + 1 - bs.toNat` of a break `j < n`, between `D.c (j + 1)` and `D.c (j + 2)`; at the
+segment `0`, between `xs` and `D.c 1`, when `bs = false`; and at the segment `Fin.last k`, between
+`D.c (n + 1)` and `ye`, when `be = false`. -/
+theorem forall_segment_of_forall_castSucc_succ (hnk : n + 1 = bs.toNat + k + be.toNat)
     {c : Fin (k + 2) → M} {xs ye : M} (hc₀ : c 0 = cond bs (D.c 1) xs)
     (hcl : c (Fin.last (k + 1)) = cond be (D.c (n + 1)) ye)
     (hcj : ∀ j : Fin k, c j.succ.castSucc = D.c (bs.toNat + (j : ℕ) + 1))
