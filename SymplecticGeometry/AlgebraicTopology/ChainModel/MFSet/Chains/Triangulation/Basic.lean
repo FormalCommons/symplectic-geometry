@@ -530,11 +530,8 @@ private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ}
     (fun σ hσ => τ.isOrdered_def.mp hτ g.idx s (PLCell.subcomplex_le _ ⊤ hσ))
     (PLCell.Iso.idxIso _).map_top
     (τ.generatorMap (g.face s hs)) hn _ _).symm.trans ?_
-  refine (congrArg (fun ρ => fundamentalSimplicialChain _ ρ ⊤ hn _)
-    (τ.generatorMap_face_comp_faceIso g s hs)).trans ?_
-  refine (fundamentalSimplicialChain_comp_val (P := τ.cell g.idx) s ⊤ (τ.generatorMap g) hn hn
-    (((τ.cell g.idx).faceOrientationEquiv s ⊤).symm ((τ.cell g.idx).incidence hsl hs'
-      ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)))).trans ?_
+  rw [τ.generatorMap_face_comp_faceIso g s hs,
+    fundamentalSimplicialChain_comp_val (P := τ.cell g.idx) s ⊤ (τ.generatorMap g) hn hn]
   exact congrArg _ (LinearEquiv.apply_symm_apply _ _)
 
 /-- **`intChainsToSimplicial` commutes with the differentials**, for an ordered triangulation. -/
