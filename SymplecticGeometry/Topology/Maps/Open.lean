@@ -8,7 +8,7 @@ module
 
 public import Mathlib.Topology.Maps.Basic
 public import Mathlib.Order.Filter.CountablyGenerated
-public import Mathlib.Topology.Constructions.SumProd
+public import Mathlib.Topology.Constructions
 import Mathlib.Topology.Semicontinuity.Hemicontinuity
 
 /-!
@@ -38,6 +38,10 @@ continuous and open on open sets, and compatible with the `f i`, then every `f i
 (`IsOpenMap.of_le_iSup_coinduced_of_exists_restrict`). This is the argument shared by
 `SymplecticGeometry.Floer.isOpenMap_forgetMarks` and
 `SymplecticGeometry.Floer.thickenedModuli.isOpenMap_forgetMarks`.
+
+On an open set `D` of a sigma type `Σ i, σ i`, a map is open as soon as its restriction to the
+part of `D` in each `σ i` is open (`IsOpen.isOpenMap_domRestrict_sigma`). Mathlib's
+`isOpenMap_sigma` is the case where `D` is the whole sigma type.
 -/
 
 public section
@@ -116,5 +120,22 @@ theorem IsOpenMap.of_le_iSup_coinduced_of_exists_restrict {ι : Type*} {X : ι �
   refine mem_of_superset h ?_
   rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
   exact ⟨_, hd''U, by rw [hfρ, hfρ, hd'']⟩
+
+/-- **Open maps on an open set of a sigma type, component by component.** Let `D` be an open set
+of `Σ i, σ i`. If, for each `i`, the map `z ↦ f ⟨i, z⟩` restricted to the points `z` with
+`⟨i, z⟩ ∈ D` is open, then `f` restricted to `D` is open. -/
+theorem IsOpen.isOpenMap_domRestrict_sigma {ι : Type*} {σ : ι → Type*}
+    [∀ i, TopologicalSpace (σ i)] {D : Set (Σ i, σ i)} (hD : IsOpen D) {f : (Σ i, σ i) → Y}
+    (hf : ∀ i, IsOpenMap ((Sigma.mk i ⁻¹' D).domRestrict fun z ↦ f ⟨i, z⟩)) :
+    IsOpenMap (D.domRestrict f) := by
+  intro W hW
+  have hV := hD.isOpenMap_subtypeVal W hW
+  rw [Set.domRestrict_eq, Set.image_comp, ← Set.iUnion_image_preimage_sigma_mk_eq_self (_ '' W),
+    Set.image_iUnion]
+  refine isOpen_iUnion fun i ↦ ?_
+  have := hf i _ ((hV.preimage (continuous_sigmaMk (i := i))).preimage continuous_subtypeVal)
+  rw [Set.image_domRestrict, Set.inter_eq_left.2
+    (Set.preimage_mono (Subtype.coe_image_subset _ W))] at this
+  rwa [← Set.image_comp]
 
 end

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
+import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
@@ -53,7 +54,7 @@ come back, under the transition matrices, into the closed discs of radius `‖t 
 necks leave out (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses`),
 and off the flag points the quotient map onto the glued curve is an open embedding
 (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). Hence the map restricted to all
-the points off the necks outside `TreeCurve.zeroFlagPoints C x t` is open
+the points off the necks outside `TreeCurve.zeroFlagPoints C x t` is open, component by component
 (`TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`).
 
 ## Main definitions
@@ -350,13 +351,10 @@ theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs
     have := hr.mk_ofHomogeneous_notMem_flagPointSet (h := h) (hx := hx) z.property
     rwa [← Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ hdet,
       OnePoint.ofHomogeneous_mulVec_toHomogeneous] at this
-  let k : D → ((flagPointSet (C.smoothing x t h hx).data)ᶜ : Set _) :=
-    fun z ↦ ⟨⟨c, g • z.val⟩, hk z⟩
-  have hkemb : IsOpenEmbedding k := by
-    refine (IsOpenEmbedding.of_comp_iff k
-      (flagPointSet_finite _).isClosed.isOpen_compl.isOpenEmbedding_subtypeVal).1 ?_
-    exact IsOpenEmbedding.sigmaMk.comp
-      ((Homeomorph.smul g).isOpenEmbedding.comp hD.isOpenEmbedding_subtypeVal)
+  let k := (flagPointSet (C.smoothing x t h hx).data)ᶜ.codRestrict
+    (fun z : D ↦ (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ)) hk
+  have hkemb : IsOpenEmbedding k := (IsOpenEmbedding.sigmaMk.comp
+    ((Homeomorph.smul g).isOpenEmbedding.comp hD.isOpenEmbedding_subtypeVal)).codRestrict _ hk
   have hfac : D.domRestrict (fun z ↦ C.smoothingIncl x t h hx ⟨u, z⟩) =
       (flagPointSet (C.smoothing x t h hx).data)ᶜ.domRestrict (Quotient.mk _) ∘ k := by
     funext z
@@ -370,18 +368,9 @@ is an open map into the glued curve of `C.smoothing x t h hx`: its restriction t
 is an open embedding (`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`). -/
 theorem NeckDiscs.isOpenMap_domRestrict_smoothingIncl (hr : C.NeckDiscs x t r) :
     IsOpenMap
-      ((C.offNecks x t r \ C.zeroFlagPoints x t).domRestrict (C.smoothingIncl x t h hx)) := by
-  intro W hW
-  have hD := C.isOpen_offNecks_diff_zeroFlagPoints x t r
-  have hV := hD.isOpenMap_subtypeVal W hW
-  rw [Set.domRestrict_eq, Set.image_comp, ← iUnion_image_preimage_sigma_mk_eq_self (_ '' W),
-    Set.image_iUnion]
-  refine isOpen_iUnion fun u ↦ ?_
-  have := (hr.isOpenEmbedding_domRestrict_smoothingIncl_mk (h := h) (hx := hx) u).isOpenMap
-    _ ((hV.preimage (continuous_sigmaMk (i := u))).preimage continuous_subtypeVal)
-  rw [Set.image_domRestrict, Set.inter_eq_left.2
-    (preimage_mono (Subtype.coe_image_subset _ W))] at this
-  rwa [← Set.image_comp]
+      ((C.offNecks x t r \ C.zeroFlagPoints x t).domRestrict (C.smoothingIncl x t h hx)) :=
+  (C.isOpen_offNecks_diff_zeroFlagPoints x t r).isOpenMap_domRestrict_sigma fun u ↦
+    (hr.isOpenEmbedding_domRestrict_smoothingIncl_mk u).isOpenMap
 
 end Incl
 
