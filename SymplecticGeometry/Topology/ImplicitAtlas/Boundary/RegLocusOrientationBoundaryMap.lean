@@ -285,16 +285,23 @@ theorem regLocusOrientationSheafBoundaryMap_app_germ (I : Finset A)
         (𝒜.regLocusBoundaryOrientationStalkIso k I hf x).hom := by
   let := 𝒜.regLocusChartedSpace I
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  have hP := TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom
+  have hP := congrArg (fun φ ↦ φ.hom.app (op U)) (TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app
     (C := ModuleCat.{w} k) (𝒜.regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion I hf)
     (orientationSheaf k
       (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
         (𝒜.regLocus I))
       𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
-        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))) U
-  simp only [TopCat.Sheaf.pushforwardObjObjIso_hom_def] at hP
-  -- the identities are those of objects that agree only after unfolding the pushforward
-  replace hP := ((Category.comp_id _).symm.trans hP).trans (Category.id_comp _)
+        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))))
+  rw [TopCat.Sheaf.eqToHom_hom_app] at hP
+  -- read that `eqToHom` of section objects as the restriction of the sheaf along `k⁻¹ U = ...`,
+  -- the form that `TopCat.Presheaf.germ_res'` takes below
+  replace hP := hP.trans (eqToHom_map (orientationSheaf k
+      (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
+        (𝒜.regLocus I))
+      𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
+        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))).obj
+    (by rw [Functor.op_obj, Functor.op_obj, Functor.op_obj, unop_op, ← Opens.map_comp_obj,
+      𝒜.regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion I hf])).symm
   rw [𝒜.regLocusOrientationSheafBoundaryMap_of_ne_zero k I hf,
     ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
