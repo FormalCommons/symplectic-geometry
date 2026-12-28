@@ -101,94 +101,100 @@ variable {Y : MFSet.{u}} {X X' : Type v} [TopologicalSpace X] [TopologicalSpace 
 
 /-! ### Split injectivity of the maps of chains induced by injective maps -/
 
-namespace Generator
+namespace CellMapFamily
 
 /-- A generator on `X` whose image under a continuous map `f : X → X'` is a generator `g` on
 `X'`, given that the map of `g` factors through `f`: it has the index of `g`, and its map is a
 chosen factorization, which is unique when `f` is injective. -/
 @[expose]
-def preimage {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n) (hg : g.map ∈ Set.range f.comp) :
-    Y.Generator X n where
+def preimage {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) :
+    (Y.cellMapFamily X).Generator n where
   idx := g.idx
   dim_top := g.dim_top
-  map := hg.choose
+  val := hg.choose
 
-/-- The generator `g.preimage hg` has the index of `g`. -/
+/-- The generator `CellMapFamily.preimage g hg` has the index of `g`. -/
 @[simp]
-theorem preimage_idx {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
-    (hg : g.map ∈ Set.range f.comp) : (g.preimage hg).idx = g.idx :=
+theorem preimage_idx {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) : (preimage g hg).idx = g.idx :=
   (rfl)
 
-/-- The map of the generator `g.preimage hg`, followed by `f`, is the map of `g`. -/
+/-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`. -/
 @[simp]
-theorem apply_preimage_map_apply {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
-    (hg : g.map ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((g.preimage hg).map x) = g.map x :=
+theorem apply_preimage_val_apply {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x :=
   DFunLike.congr_fun hg.choose_spec x
 
-/-- The image under `f` of the generator `g.preimage hg` is `g`. -/
+/-- The image under `f` of the generator `CellMapFamily.preimage g hg` is `g`. -/
 @[simp]
-theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (g : Y.Generator X' n)
-    (hg : g.map ∈ Set.range f.comp) : (g.preimage hg).postcomp f = g :=
-  Generator.ext ((postcomp_idx f _).trans (preimage_idx g hg)) fun x =>
-    (apply_preimage_map_apply g hg x).trans <| congrArg g.map <|
+theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) : postcomp f (preimage g hg) = g :=
+  CellMapFamily.generator_ext ((postcomp_idx f _).trans (preimage_idx g hg)) fun x =>
+    (apply_preimage_val_apply g hg x).trans <| congrArg g.val <|
       ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (id_apply x)).symm
 
 /-- The generator on `X` whose image under an injective map `f` is the image of a generator `g`
 is `g`. -/
 @[simp]
 theorem preimage_postcomp {n : ℕ} {f : C(X, X')} (hf : Function.Injective f)
-    (g : Y.Generator X n) (hg : (g.postcomp f).map ∈ Set.range f.comp) :
-    (g.postcomp f).preimage hg = g :=
-  Generator.ext ((preimage_idx _ hg).trans (postcomp_idx f g)) fun x =>
-    (hf (apply_preimage_map_apply _ hg x)).trans <| congrArg g.map <|
+    (g : (Y.cellMapFamily X).Generator n) (hg : (postcomp f g).val ∈ Set.range f.comp) :
+    preimage (postcomp f g) hg = g :=
+  CellMapFamily.generator_ext ((preimage_idx _ hg).trans (postcomp_idx f g)) fun x =>
+    (hf (apply_preimage_val_apply _ hg x)).trans <| congrArg g.val <|
       ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (id_apply x)).symm
 
-end Generator
+end CellMapFamily
 
 open scoped Classical in
-/-- The **retraction of the map of chains induced by a continuous map** `f : X → X'`, in degree
-`n`: it sends the summand of a generator on `X'` whose map factors through `f` identically to the
-summand of the generator `Generator.preimage` on `X`, and the other summands to zero. It is a left
+/-- The **retraction of the map of chains induced by a continuous map** `f : X → X'`, in degree `n`:
+it sends the summand of a generator on `X'` whose map factors through `f` identically to the summand
+of the generator `CellMapFamily.preimage` on `X`, and the other summands to zero. It is a left
 inverse of the map of chains when `f` is injective
 (`SymplecticGeometry.MFSet.intChainsRetraction_comp_intChainsMap`). -/
-def intChainsRetraction (f : C(X, X')) (n : ℕ) : Y.intChains X' n →ₗ[ℤ] Y.intChains X n :=
-  DirectSum.toModule ℤ (Y.Generator X' n) (Y.intChains X n) fun g =>
-    if hg : g.map ∈ Set.range f.comp then Y.intChainsLof (g.preimage hg) else 0
+def intChainsRetraction (f : C(X, X')) (n : ℕ) : (Y.cellMapFamily X').intChains n →ₗ[ℤ]
+    (Y.cellMapFamily X).intChains n :=
+  DirectSum.toModule ℤ ((Y.cellMapFamily X').Generator n) ((Y.cellMapFamily X).intChains n) fun g =>
+    if hg : g.val ∈ Set.range f.comp then Family.intChainsLof (CellMapFamily.preimage g hg) else 0
 
 /-- The retraction on the summand of a generator whose map factors through `f`. -/
 @[simp]
-theorem intChainsRetraction_intChainsLof {f : C(X, X')} {n : ℕ} (g : Y.Generator X' n)
-    (hg : g.map ∈ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
-    intChainsRetraction f n (Y.intChainsLof g z) = Y.intChainsLof (g.preimage hg) z := by
+theorem intChainsRetraction_intChainsLof {f : C(X, X')} {n : ℕ}
+    (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
+    intChainsRetraction f n (Family.intChainsLof g z) =
+      Family.intChainsLof (CellMapFamily.preimage g hg) z := by
   classical
-  rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsRetraction, Family.intChainsLof_def, DirectSum.toModule_lof]
   -- `rw [dite_eq_left hg]` fails: the type of the branch depends on `hg` through the
-  -- non-reducible `Generator.preimage`, so the motive is not type-correct for `rw`.
-  exact DFunLike.congr_fun (dite_eq_left (α := (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] Y.intChains X n)
-    (t := fun hg => Y.intChainsLof (g.preimage hg)) hg) z
+  -- non-reducible `CellMapFamily.preimage`, so the motive is not type-correct for `rw`.
+  exact DFunLike.congr_fun
+      (dite_eq_left (α := (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] (Y.cellMapFamily X).intChains n)
+    (t := fun hg => Family.intChainsLof (CellMapFamily.preimage g hg)) hg) z
 
 /-- The retraction vanishes on the summand of a generator whose map does not factor through
 `f`. -/
 @[simp]
-theorem intChainsRetraction_intChainsLof_of_notMem {f : C(X, X')} {n : ℕ} (g : Y.Generator X' n)
-    (hg : g.map ∉ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
-    intChainsRetraction f n (Y.intChainsLof g z) = 0 := by
+theorem intChainsRetraction_intChainsLof_of_notMem {f : C(X, X')} {n : ℕ}
+    (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∉ Set.range f.comp) (z : (Y.cell g.idx).orientation ⊤) :
+    intChainsRetraction f n (Family.intChainsLof g z) = 0 := by
   classical
-  rw [intChainsRetraction, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsRetraction, Family.intChainsLof_def, DirectSum.toModule_lof]
   -- `rw [dite_eq_right hg]` fails: the type of the branch depends on `hg` through the
-  -- non-reducible `Generator.preimage`, so the motive is not type-correct for `rw`.
+  -- non-reducible `CellMapFamily.preimage`, so the motive is not type-correct for `rw`.
   exact (LinearMap.congr_fun (dite_eq_right hg) z).trans (by simp)
 
 /-- The retraction is a left inverse of the map of chains induced by an injective map. -/
 theorem intChainsRetraction_comp_intChainsMap {f : C(X, X')} (hf : Function.Injective f)
     (n : ℕ) : intChainsRetraction f n ∘ₗ Y.intChainsMap f n = LinearMap.id :=
-  intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
-    have hg : (g.postcomp f).map ∈ Set.range f.comp := ⟨g.map, rfl⟩
+  Family.intChains_hom_ext (M := (Y.cellMapFamily X).intChains n) fun g => LinearMap.ext fun z => by
+    have hg : (CellMapFamily.postcomp f g).val ∈ Set.range f.comp := ⟨g.val, rfl⟩
     rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsMap_intChainsLof,
       intChainsRetraction_intChainsLof _ hg, LinearMap.id_comp]
-    -- The generator `(g.postcomp f).preimage hg` is `g` (`preimage_postcomp`), with the same
-    -- index, so the summands agree.
-    exact intChainsLof_congr (Generator.preimage_postcomp hf g hg) HEq.rfl
+    -- The generator `CellMapFamily.preimage (CellMapFamily.postcomp f g) hg` is `g`
+    -- (`preimage_postcomp`), with the same index, so the summands agree.
+    exact Family.intChainsLof_congr (CellMapFamily.preimage_postcomp hf g hg) HEq.rfl
 
 /-- The map of chains over `ℤ` induced by an injective map is injective. -/
 theorem intChainsMap_injective {f : C(X, X')} (hf : Function.Injective f) (n : ℕ) :
