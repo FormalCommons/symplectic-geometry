@@ -764,10 +764,10 @@ MF-set of total cells (`CircleMFSet.toMFSet`). -/
 def forget : CircleMFSet.{v} ⥤ MFSet.{0} where
   obj Y := Y.toMFSet
   map f := Hom.toMFSet f
-  map_id Y := MFSet.hom_ext_heq (fun _ => rfl) fun i => heq_of_eq <| by
+  map_id Y := MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <| by
     rw [Hom.toMFSet_iso, Hom.cellHom_id]
     exact (CircleCell.Hom.totalIso_id (Y.circleCell i)).trans (MFSet.id_iso Y.toMFSet i).symm
-  map_comp f g := MFSet.hom_ext_heq (fun _ => rfl) fun i => heq_of_eq <| by
+  map_comp f g := MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <| by
     rw [MFSet.comp_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.toMFSet_iso, Hom.cellHom_comp,
       CircleCell.Hom.totalIso_comp, CircleCell.Hom.totalIso_comp, CircleCell.Hom.totalIso_comp,
       CircleCell.Hom.totalIso_postcomp, CircleCell.Hom.totalIso_eqToHom,
