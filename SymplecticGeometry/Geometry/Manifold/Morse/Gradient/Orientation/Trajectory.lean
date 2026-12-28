@@ -216,8 +216,8 @@ theorem negGradientTrajectoryComparison_eq_prod (p q z : M) :
   LinearMap.ext fun v ↦ by simp
 
 /-- **The flow direction of `W^u(p) ∩ W^s(q)`.** At a point `z` of `W^u(p) ∩ W^s(q)`, for
-`p ≠ q`, the first component `v ↦ -df_z v` of the comparison map is onto `ℝ` on the tangent
-space of `W^u(p) ∩ W^s(q)`, since it is positive on the velocity `-∇f z`. -/
+`p ≠ q`, the first component `v ↦ -df_z v` of the comparison map, restricted to vectors tangent
+to `W^u(p) ∩ W^s(q)`, is onto `ℝ`, since it is positive on the velocity `-∇f z`. -/
 theorem surjective_fst_negGradientTrajectoryComparison_comp_inclusion (hpq : p ≠ q)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) :
     Function.Surjective ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
