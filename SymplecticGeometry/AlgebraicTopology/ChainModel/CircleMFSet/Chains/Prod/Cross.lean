@@ -237,6 +237,205 @@ theorem intDifferential_intChainsLof_cast_prod (w : PLCell.circle.orientation �
           rfl⟩)) z z' using 2
     congr 1
 
+
+/-! ### The product as a linear map -/
+
+/-- Two linear maps out of the tensor product of the equivariant chains of degree `p` of `Y` on
+`X` and of degree `q` of `Y'` on `X'` agree when they agree on the tensor products of elements of
+the summands of generators. -/
+theorem intChains_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q : ℕ}
+    {f f' : (Y.equivariantFamily X).intChains p ⊗[ℤ] (Y'.equivariantFamily X').intChains q →ₗ[ℤ] M}
+    (h : ∀ (g : (Y.equivariantFamily X).Generator p) (z : (Y.base.cell g.idx).orientation ⊤)
+        (g' : (Y'.equivariantFamily X').Generator q) (z' : (Y'.base.cell g'.idx).orientation ⊤),
+      f ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ (Y'.equivariantFamily X').intChainsLof g' z') =
+        f' ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ
+          (Y'.equivariantFamily X').intChainsLof g' z')) :
+    f = f' := by
+  classical
+  refine TensorProduct.ext' fun x y => ?_
+  induction x using DirectSum.induction_on with
+  | zero => simp
+  | add x x' hx hx' => rw [add_tmul, map_add, map_add, hx, hx']
+  | of g z =>
+    induction y using DirectSum.induction_on with
+    | zero => simp
+    | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
+    | of g' z' => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' z'
+
+variable (Y Y' X X') in
+open scoped Classical in
+/-- The **product of equivariant chains** of degree `p` of `Y` on `X` and of degree `q` of `Y'`
+on `X'`, with values in the equivariant chains of degree `n + 1` of `Y.prod Y'` on `X × X'`, for
+`p + q = n` and an orientation `w` of the model circle: it sends `[g, z] ⊗ [g', z']` to the
+summand of the product of generators `EquivariantFamily.prod g g'`, read in degree `n + 1`, at the
+orientation `(z ⊗ z') ⊗ w`. -/
+def intChainsCross (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q = n) :
+    (Y.equivariantFamily X).intChains p ⊗[ℤ] (Y'.equivariantFamily X').intChains q →ₗ[ℤ]
+      ((Y.prod Y').equivariantFamily (X × X')).intChains (n + 1) :=
+  DirectSum.toModule ℤ _ _
+      (fun gg : (Y.equivariantFamily X).Generator p × (Y'.equivariantFamily X').Generator q =>
+        ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
+            ((EquivariantFamily.prod gg.1 gg.2).cast (congrArg (fun k : ℕ => k + 1) h)) ∘ₗ
+          (((Y.base.cell gg.1.idx).prod (Y'.base.cell gg.2.idx)).orientationProd PLCell.circle
+              ⊤ ⊤).toLinearMap ∘ₗ
+            (TensorProduct.mk ℤ _ _).flip w ∘ₗ
+              ((Y.base.cell gg.1.idx).orientationProd (Y'.base.cell gg.2.idx) ⊤ ⊤).toLinearMap) ∘ₗ
+    (TensorProduct.directSum ℤ ℤ
+        (fun g : (Y.equivariantFamily X).Generator p => (Y.base.cell g.idx).orientation ⊤)
+        (fun g' : (Y'.equivariantFamily X').Generator q =>
+          (Y'.base.cell g'.idx).orientation ⊤)).toLinearMap
+
+variable (Y Y' X X') in
+open scoped Classical in
+/-- `SymplecticGeometry.CircleMFSet.intChainsCross` is the sum, over the pairs of generators, of
+the products of generators at the orientations `(z ⊗ z') ⊗ w`, read through
+`TensorProduct.directSum`. -/
+theorem intChainsCross_def (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q = n) :
+    intChainsCross Y Y' X X' w p q n h =
+      DirectSum.toModule ℤ _ _
+          (fun gg : (Y.equivariantFamily X).Generator p × (Y'.equivariantFamily X').Generator q =>
+            ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
+                ((EquivariantFamily.prod gg.1 gg.2).cast (congrArg (fun k : ℕ => k + 1) h)) ∘ₗ
+              (((Y.base.cell gg.1.idx).prod (Y'.base.cell gg.2.idx)).orientationProd PLCell.circle
+                  ⊤ ⊤).toLinearMap ∘ₗ
+                (TensorProduct.mk ℤ _ _).flip w ∘ₗ
+                  ((Y.base.cell gg.1.idx).orientationProd (Y'.base.cell gg.2.idx) ⊤ ⊤).toLinearMap)
+          ∘ₗ
+        (TensorProduct.directSum ℤ ℤ
+            (fun g : (Y.equivariantFamily X).Generator p => (Y.base.cell g.idx).orientation ⊤)
+            (fun g' : (Y'.equivariantFamily X').Generator q =>
+              (Y'.base.cell g'.idx).orientation ⊤)).toLinearMap :=
+  (rfl)
+
+/-- The product of `[g, z]` and `[g', z']` is the product of generators
+`EquivariantFamily.prod g g'`, read in degree `n + 1`, at the orientation `(z ⊗ z') ⊗ w`. -/
+@[simp]
+theorem intChainsCross_tmul (w : PLCell.circle.orientation ⊤) {p q n : ℕ} (h : p + q = n)
+    (g : (Y.equivariantFamily X).Generator p) (g' : (Y'.equivariantFamily X').Generator q)
+    (z : (Y.base.cell g.idx).orientation ⊤) (z' : (Y'.base.cell g'.idx).orientation ⊤) :
+    intChainsCross Y Y' X X' w p q n h
+        ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ (Y'.equivariantFamily X').intChainsLof g' z') =
+      ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
+        ((EquivariantFamily.prod g g').cast (congrArg (fun k : ℕ => k + 1) h))
+        (((Y.base.cell g.idx).prod (Y'.base.cell g'.idx)).orientationProd PLCell.circle ⊤ ⊤
+          ((Y.base.cell g.idx).orientationProd (Y'.base.cell g'.idx) ⊤ ⊤ (z ⊗ₜ z') ⊗ₜ w)) := by
+  classical
+  rw [intChainsCross_def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, intChainsLof_def,
+    intChainsLof_def, TensorProduct.directSum_lof_tmul_lof, DirectSum.toModule_lof]
+  rfl
+
+/-- The product of the differential of `[g, z]` with `[g', z']`: the first sum of the Leibniz rule
+`SymplecticGeometry.CircleMFSet.intDifferential_intChainsLof_cast_prod`. -/
+private theorem intChainsCross_intDifferential_tmul (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
+    (h : p + q = n) (g : (Y.equivariantFamily X).Generator (p + 1))
+    (g' : (Y'.equivariantFamily X').Generator q) (z : (Y.base.cell g.idx).orientation ⊤)
+    (z' : (Y'.base.cell g'.idx).orientation ⊤) :
+    intChainsCross Y Y' X X' w p q n h
+        ((Y.equivariantFamily X).intDifferential p ((Y.equivariantFamily X).intChainsLof g z) ⊗ₜ
+          (Y'.equivariantFamily X').intChainsLof g' z') =
+      ∑ᶠ s : {s : (Y.base.cell g.idx).Idx //
+          (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1},
+        ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
+          ((EquivariantFamily.prod (g.faceAt s.val (g.dim_eq_sub_one_of_codimOne s.property))
+            g').cast (congrArg (fun k : ℕ => k + 1) h : p + 1 - 1 + q + 1 = n + 1))
+          (((Y.base.cell (Y.base.faceIdx g.idx s.val)).prod (Y'.base.cell g'.idx)).orientationProd
+            PLCell.circle ⊤ ⊤
+            ((Y.base.cell (Y.base.faceIdx g.idx s.val)).orientationProd (Y'.base.cell g'.idx) ⊤ ⊤
+              (Y.base.faceCoeff g.idx s.val s.property z ⊗ₜ z') ⊗ₜ w)) := by
+  rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, sum_tmul,
+    map_sum]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  -- `g.face s _` is `g.faceAt s _` (`Generator.face_eq_faceAt`), and the casts of the two products
+  -- differ only in their proofs.
+  exact intChainsCross_tmul w h (g.face s.val s.property) g' _ z'
+
+/-- The product of `[g, z]` with the differential of `[g', z']`: the second sum of the Leibniz
+rule `SymplecticGeometry.CircleMFSet.intDifferential_intChainsLof_cast_prod`, without its sign. -/
+private theorem intChainsCross_tmul_intDifferential (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
+    (h : p + q = n) (g : (Y.equivariantFamily X).Generator p)
+    (g' : (Y'.equivariantFamily X').Generator (q + 1)) (z : (Y.base.cell g.idx).orientation ⊤)
+    (z' : (Y'.base.cell g'.idx).orientation ⊤) :
+    intChainsCross Y Y' X X' w p q n h
+        ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ
+          (Y'.equivariantFamily X').intDifferential q
+            ((Y'.equivariantFamily X').intChainsLof g' z')) =
+      ∑ᶠ t : {t : (Y'.base.cell g'.idx).Idx //
+          (Y'.base.cell g'.idx).dim ⊤ = (Y'.base.cell g'.idx).dim t + 1},
+        ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
+          ((EquivariantFamily.prod g
+            (g'.faceAt t.val (g'.dim_eq_sub_one_of_codimOne t.property))).cast
+            (congrArg (fun k : ℕ => k + 1) h : p + (q + 1 - 1) + 1 = n + 1))
+          (((Y.base.cell g.idx).prod
+              (Y'.base.cell (Y'.base.faceIdx g'.idx t.val))).orientationProd
+            PLCell.circle ⊤ ⊤
+            ((Y.base.cell g.idx).orientationProd (Y'.base.cell (Y'.base.faceIdx g'.idx t.val))
+              ⊤ ⊤ (z ⊗ₜ Y'.base.faceCoeff g'.idx t.val t.property z') ⊗ₜ w)) := by
+  rw [intDifferential_intChainsLof, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, tmul_sum,
+    map_sum]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  -- As in `intChainsCross_intDifferential_tmul`: the generators agree by `face_eq_faceAt`.
+  exact intChainsCross_tmul w h g (g'.face t.val t.property) z _
+
+/-- A sum over the strata of codimension one of the base cell of an equivariant generator of
+degree zero is zero, as there are none. -/
+private theorem finsum_codimOne_eq_zero {Z : CircleMFSet.{v}} {M : Type*} [AddCommMonoid M]
+    (g : (Z.equivariantFamily X).Generator 0)
+    (f : {s : (Z.base.cell g.idx).Idx //
+      (Z.base.cell g.idx).dim ⊤ = (Z.base.cell g.idx).dim s + 1} → M) :
+    ∑ᶠ s, f s = 0 :=
+  have : IsEmpty {s : (Z.base.cell g.idx).Idx //
+      (Z.base.cell g.idx).dim ⊤ = (Z.base.cell g.idx).dim s + 1} :=
+    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
+  finsum_of_isEmpty f
+
+/-- The **Leibniz rule** for the product of equivariant chains: on chains of degrees `p + 1` and
+`q + 1`, the differential of the product is the product with the differential of the first
+factor, plus `(-1) ^ (p + 1)` times the product with the differential of the second. -/
+theorem intDifferential_comp_intChainsCross (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
+    (h : p + 1 + (q + 1) = n + 1) :
+    ((Y.prod Y').equivariantFamily (X × X')).intDifferential (n + 1) ∘ₗ
+        intChainsCross Y Y' X X' w (p + 1) (q + 1) (n + 1) h =
+      intChainsCross Y Y' X X' w p (q + 1) n (by omega) ∘ₗ
+          ((Y.equivariantFamily X).intDifferential p).rTensor
+            ((Y'.equivariantFamily X').intChains (q + 1)) +
+        (-1 : ℤ) ^ (p + 1) •
+          intChainsCross Y Y' X X' w (p + 1) q n (by omega) ∘ₗ
+            ((Y'.equivariantFamily X').intDifferential q).lTensor
+              ((Y.equivariantFamily X).intChains (p + 1)) := by
+  refine intChains_tensor_hom_ext fun g z g' z' => ?_
+  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, intChainsCross_tmul,
+    intDifferential_intChainsLof_cast_prod w g g' h, intChainsCross_intDifferential_tmul,
+    intChainsCross_tmul_intDifferential]
+
+/-- The Leibniz rule for the product of equivariant chains of degrees `0` and `q + 1`: the
+differential of the product is the product with the differential of the second factor. -/
+theorem intDifferential_comp_intChainsCross_zero_left (w : PLCell.circle.orientation ⊤) {q n : ℕ}
+    (h : 0 + (q + 1) = n + 1) :
+    ((Y.prod Y').equivariantFamily (X × X')).intDifferential (n + 1) ∘ₗ
+        intChainsCross Y Y' X X' w 0 (q + 1) (n + 1) h =
+      intChainsCross Y Y' X X' w 0 q n (by omega) ∘ₗ
+        ((Y'.equivariantFamily X').intDifferential q).lTensor
+          ((Y.equivariantFamily X).intChains 0) := by
+  refine intChains_tensor_hom_ext fun g z g' z' => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, intChainsCross_tmul,
+    intDifferential_intChainsLof_cast_prod w g g' h, intChainsCross_tmul_intDifferential,
+    finsum_codimOne_eq_zero g, zero_add, pow_zero, one_smul]
+
+/-- The Leibniz rule for the product of equivariant chains of degrees `p + 1` and `0`: the
+differential of the product is the product with the differential of the first factor. -/
+theorem intDifferential_comp_intChainsCross_zero_right (w : PLCell.circle.orientation ⊤)
+    {p n : ℕ} (h : p + 1 + 0 = n + 1) :
+    ((Y.prod Y').equivariantFamily (X × X')).intDifferential (n + 1) ∘ₗ
+        intChainsCross Y Y' X X' w (p + 1) 0 (n + 1) h =
+      intChainsCross Y Y' X X' w p 0 n (by omega) ∘ₗ
+        ((Y.equivariantFamily X).intDifferential p).rTensor
+          ((Y'.equivariantFamily X').intChains 0) := by
+  refine intChains_tensor_hom_ext fun g z g' z' => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, intChainsCross_tmul,
+    intDifferential_intChainsLof_cast_prod w g g' h, intChainsCross_intDifferential_tmul,
+    finsum_codimOne_eq_zero g', smul_zero, add_zero]
+
 end CircleMFSet
 
 end SymplecticGeometry
