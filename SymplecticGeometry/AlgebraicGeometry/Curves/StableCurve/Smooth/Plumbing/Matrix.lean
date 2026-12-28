@@ -12,6 +12,7 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import TauCeti.Analysis.Matrix.ContDiff
 import TauCeti.Combinatorics.Quiver.Path.Weight
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -41,6 +42,9 @@ parameter `p`, so do the transition matrices and the vectors of the marks
 (`TreeCurve.continuous_transitionMatrix`, `TreeCurve.continuous_markVector`); a vector of a
 mark, or a determinant of two of them, that is nonzero at `p₀` stays nonzero near `p₀`
 (`TreeCurve.eventually_markVector_ne_zero`, `TreeCurve.eventually_det_markVector_ne_zero`).
+For fixed complex branch matrices, the vectors of the marks and their determinants are `C^n` in
+a `C^n` family of coordinates of the marks (`TreeCurve.contDiff_markVector`,
+`TreeCurve.contDiff_det_markVector`).
 
 Over a field, a transition matrix has nonzero determinant as soon as the matrix of every branch
 on its path does (`TreeCurve.det_transitionMatrix_ne_zero_of_crosses`), since its determinant is
@@ -401,6 +405,37 @@ theorem eventually_markVector_ne_zero [T1Space R] (hM : Continuous M) (hm : Cont
   (C.continuous_markVector hM hm v i).continuousAt.eventually_ne h
 
 end Continuity
+
+/-! ### Smooth families of homogeneous coordinates of the marks -/
+
+section ContDiff
+
+-- `Matrix.mulVec` is smooth for the elementwise norm on matrices.
+open scoped Matrix.Norms.Elementwise
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ] {E : Type*}
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E] {n : WithTop ℕ∞}
+  (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) {m : E → L → Fin 2 → ℂ}
+
+/-- **The vectors of the marks are smooth in their coordinates.** For fixed branch matrices `M`,
+the vector of a mark on a component is `C^n` in a family `m` of homogeneous coordinates of the
+marks that is `C^n` at every mark. -/
+theorem contDiff_markVector (hm : ∀ i, ContDiff 𝕜 n fun x ↦ m x i) (v : C.V) (i : L) :
+    ContDiff 𝕜 n fun x ↦ C.markVector M (m x) v i := by
+  simp only [markVector_def]
+  exact contDiff_const.matrix_mulVec (hm _)
+
+/-- For fixed branch matrices `M`, the determinant of the vectors of two marks on a component is
+`C^n` in a family `m` of homogeneous coordinates of the marks that is `C^n` at every mark. -/
+theorem contDiff_det_markVector (hm : ∀ i, ContDiff 𝕜 n fun x ↦ m x i) (v : C.V) (i j : L) :
+    ContDiff 𝕜 n fun x ↦
+      (Matrix.of ![C.markVector M (m x) v i, C.markVector M (m x) v j]).det := by
+  have hi := C.contDiff_markVector M hm v i
+  have hj := C.contDiff_markVector M hm v j
+  simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+  fun_prop
+
+end ContDiff
 
 /-! ### Branch matrices that compose up to scalars -/
 
