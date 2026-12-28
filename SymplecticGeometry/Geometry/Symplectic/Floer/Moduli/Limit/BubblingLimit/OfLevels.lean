@@ -305,12 +305,11 @@ theorem sphere_ofLevels (x : (i : Fin (k + 1)) × ((Z (lev i).1 (lev i).2 ∪ P 
 of `Z (lev i) ∪ P i` are the sums over the spheres `U i z`. -/
 theorem hasSphereSum_sphere_ofLevels {i : Fin (k + 1)} {z : ℝ × ℝ}
     (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i)
-    (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) ∈ (Z (lev i).1 (lev i).2 ∪ P i).image
-      fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ))))
     {D : ∀ {β : Type} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β}
     (hD : HasSphereSum (U i z) D) :
     HasSphereSum ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁
-      Z P hZP R U hU hβ hne).sphere ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), hq⟩) D := by
+      Z P hZP R U hU hβ hne).sphere
+      ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩) D := by
   -- `sphere_ofLevels`, whose proof is `rfl`: it does not rewrite here, since the level `i` is
   -- typed by `Fin (k + 1)` rather than by the levels of the limit.
   change HasSphereSum (U i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ))) D
