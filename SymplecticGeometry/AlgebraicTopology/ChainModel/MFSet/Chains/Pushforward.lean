@@ -283,8 +283,8 @@ faces of the image of a generator are the images of its faces, with compatible c
 theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
     (Z.cellMapFamily X).intDifferential n ∘ₗ intChainsPushforward f (n + 1) =
       intChainsPushforward f n ∘ₗ (Y.cellMapFamily X).intDifferential n := by
-  refine Family.intChains_hom_ext (M := (Z.cellMapFamily X).intChains n) fun g => LinearMap.ext fun
-      z => ?_
+  refine Family.intChains_hom_ext (M := (Z.cellMapFamily X).intChains n) fun g =>
+    LinearMap.ext fun z => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsPushforward_intChainsLof, Family.intDifferential_intChainsLof,
     Family.intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
@@ -322,8 +322,8 @@ theorem intChainsPushforward_comp_intChainsMap {X' : Type*} [TopologicalSpace X'
     (h : C(X, X')) (n : ℕ) :
     intChainsPushforward f n ∘ₗ Y.intChainsMap h n =
       Z.intChainsMap h n ∘ₗ intChainsPushforward f n :=
-  Family.intChains_hom_ext (M := (Z.cellMapFamily X').intChains n) fun g => LinearMap.ext fun z =>
-      by
+  Family.intChains_hom_ext (M := (Z.cellMapFamily X').intChains n) fun g =>
+    LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsMap_intChainsLof, intChainsPushforward_intChainsLof,
       intChainsPushforward_intChainsLof, intChainsMap_intChainsLof]

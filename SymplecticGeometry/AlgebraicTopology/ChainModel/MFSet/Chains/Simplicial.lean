@@ -664,8 +664,8 @@ variable (K) in
 theorem singularToSimplicialIntChains_d (n : ℕ)
     (c : ((singularChains (ULift.{u} ℤ)).obj K).X (n + 1)) :
     singularToSimplicialIntChains K n (((singularChains (ULift.{u} ℤ)).obj K).d (n + 1) n c) =
-      (simplicial.cellMapFamily K).intDifferential n (singularToSimplicialIntChains K (n + 1) c) :=
-          by
+      (simplicial.cellMapFamily K).intDifferential n
+        (singularToSimplicialIntChains K (n + 1) c) := by
   have h := congrArg (fun f => f.hom c)
     (singularToSimplicialChains_comp_d (X := K) (ULift.{u} ℤ) n)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h

@@ -47,9 +47,11 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.CellMapFamily.generator_ext`: generators are equal when their indices
   agree and their maps agree through the isomorphism `eqToHom` of cells along that equality.
 * `SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`,
-  `SymplecticGeometry.MFSet.CellMapFamily.face_val_apply`,
-  `SymplecticGeometry.MFSet.CellMapFamily.face_face_val_apply`: the maps of the faces of a
-  generator, and of a face of a face, on points.
+  `SymplecticGeometry.MFSet.CellMapFamily.face_val_apply`: the maps of the faces of a generator, on
+  points.
+* `SymplecticGeometry.MFSet.CellMapFamily.intChainsLof_eq_of_idx_eq`,
+  `SymplecticGeometry.MFSet.CellMapFamily.chainsLof_eq_of_idx_eq`: the summands of two generators
+  with the same index and the same map agree, through the transport of orientations.
 
 ## References
 
@@ -158,30 +160,14 @@ theorem faceAt_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
 
 /-- The map of the face of a generator at a stratum `s` of codimension one, on points: the map of
 the generator, read through the inverse of the face identification at `s`. Like
-`SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`, it applies before `simp` visits the face.
--/
+`SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`, it applies before `simp` visits the
+face. -/
 @[simp↓]
 theorem face_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
     (x : Y.cell (Y.faceIdx g.idx s)) :
     (g.face s hs).val x = g.val (inv (Y.faceIso g.idx s) x).val :=
   (rfl)
-
-/-- The map of a face of a face of a generator: for a stratum `u` of the face at `s` of the cell
-of `g`, the map of the face of `g.face s hs` at the image of `u` under `Y.faceIso g.idx s` is
-that of the face of `g` at `u.val`, through the isomorphism `eqToHom` of cells along
-`SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
-theorem face_face_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 2))
-    (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1)
-    (u : ((Y.cell g.idx).face s).Idx)
-    (hu : (Y.cell (Y.faceIdx g.idx s)).dim ⊤ =
-      (Y.cell (Y.faceIdx g.idx s)).dim ((Y.faceIso g.idx s).idxIso u) + 1)
-    (ht : (Y.cell g.idx).dim u.val = n) (x : Y.cell (Y.faceIdx _ ((Y.faceIso g.idx s).idxIso u))) :
-    ((g.face s hs).face ((Y.faceIso g.idx s).idxIso u) hu).val x =
-      (g.faceAt u.val ht).val
-        (ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx g.idx s u))) x) :=
-  (cast_continuousMap_eq_iff (Y.faceIdx_faceIdx g.idx s u) _ _).mp
-    (g.cast_face_face_val s hs u hu ht) x
 
 end CellMapFamily
 

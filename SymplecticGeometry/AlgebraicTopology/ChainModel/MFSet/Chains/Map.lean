@@ -99,8 +99,8 @@ theorem postcomp_val {n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator
 
 /-- The image of a generator under the identity is the generator. -/
 @[simp]
-theorem postcomp_id {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : g.postcomp (ContinuousMap.id X)
-    = g :=
+theorem postcomp_id {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+    g.postcomp (ContinuousMap.id X) = g :=
   rfl
 
 /-- The image under `f'` of the image under `f` of a generator is its image under `f'.comp f`. -/
@@ -164,8 +164,8 @@ theorem intChainsMap_id (n : ℕ) :
 @[simp]
 theorem intChainsMap_comp (f : C(X, X')) (f' : C(X', X'')) (n : ℕ) :
     Y.intChainsMap (f'.comp f) n = Y.intChainsMap f' n ∘ₗ Y.intChainsMap f n :=
-  Family.intChains_hom_ext (M := (Y.cellMapFamily X'').intChains n) fun g => LinearMap.ext fun z =>
-      by
+  Family.intChains_hom_ext (M := (Y.cellMapFamily X'').intChains n) fun g =>
+    LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsMap_intChainsLof]
     -- The image of `g` under `f'.comp f` is its image under `f` and then `f'`, by definition.
@@ -178,8 +178,8 @@ the faces of a generator commutes with its image under the map. -/
 theorem intDifferential_comp_intChainsMap (f : C(X, X')) (n : ℕ) :
     (Y.cellMapFamily X').intDifferential n ∘ₗ Y.intChainsMap f (n + 1) =
       Y.intChainsMap f n ∘ₗ (Y.cellMapFamily X).intDifferential n := by
-  refine Family.intChains_hom_ext (M := (Y.cellMapFamily X').intChains n) fun g => LinearMap.ext fun
-      z => ?_
+  refine Family.intChains_hom_ext (M := (Y.cellMapFamily X').intChains n) fun g =>
+    LinearMap.ext fun z => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsMap_intChainsLof]
   refine (Family.intDifferential_intChainsLof (g.postcomp f) z).trans ?_
@@ -290,8 +290,8 @@ of a generator `g` to the same element of the summand of its image under `f`. -/
 theorem baseChange_intChainsMap_chainsLof (f : C(X, X')) {n : ℕ}
     (g : (Y.cellMapFamily X).Generator n)
     (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
-    (Y.intChainsMap f n).baseChange R (Family.chainsLof R g x) = Family.chainsLof R (g.postcomp f) x
-        := by
+    (Y.intChainsMap f n).baseChange R (Family.chainsLof R g x) =
+      Family.chainsLof R (g.postcomp f) x := by
   rw [← chainsMap_f_apply, ← LinearMap.comp_apply, chainsMap_f_chainsLof]
 
 variable (R) in
