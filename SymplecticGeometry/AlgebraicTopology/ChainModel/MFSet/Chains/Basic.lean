@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.ContinuousMap.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
 
 /-!
 # Chains of an MF-set on a space
@@ -28,7 +28,7 @@ identifications on points, `SymplecticGeometry.MFSet.inv_faceIso_top_apply_coe` 
 of chains of that family, `SymplecticGeometry.MFSet.Family.chains`: its generators, its
 differential, the proof that the differential squares to zero, and the complex over `ℤ` of which it
 is the base change are those of
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family`.
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic`.
 
 The functoriality of the chains in continuous maps of the space is in
 `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map`, and their functoriality in

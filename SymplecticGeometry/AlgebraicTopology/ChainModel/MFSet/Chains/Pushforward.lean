@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Face
 
 /-!
 # Chains of an MF-set: functoriality in morphisms of MF-sets
@@ -16,7 +15,7 @@ the chains of an MF-set `Y` on a topological space `X` are defined as the chains
 continuous maps from its cells, and
 `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map`, where their functoriality in
 continuous maps of `X` is. Their differential is that of the chains of a family, defined in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family`.
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic`.
 
 The chains are functorial in morphisms of MF-sets [Pardon2016, §8.7.1]: a morphism `f : Y ⟶ Z` sends
 a generator `(i, σ)` to `(f.map i, σ ∘ (f.iso i)⁻¹)`
@@ -26,9 +25,11 @@ compatible with the face identifications (`MFSet.Hom.faceIso_comp_iso`), and the
 orientations commutes with the incidence maps (`PLCell.Iso.orientationEquiv_incidence`) and with
 taking faces (`PLCell.Iso.faceOrientationEquiv_orientationEquiv_face`), the faces of the image of a
 generator are the images of its faces, with the transported coefficients
-(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), so this is a map of complexes. Over `R`
-this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor` from `MFSet` to complexes
-of `R`-modules, and these maps commute with those induced by continuous maps.
+(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`, in
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff`), so this is a map of
+complexes. Over `R` this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor`
+from `MFSet` to complexes of `R`-modules, and these maps commute with those induced by continuous
+maps.
 
 ## Main definitions
 
@@ -43,8 +44,7 @@ of `R`-modules, and these maps commute with those induced by continuous maps.
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`,
-  `SymplecticGeometry.MFSet.intChainsLof_face_pushforward`: the faces of the image of a generator
+* `SymplecticGeometry.MFSet.intChainsLof_face_pushforward`: the faces of the image of a generator
   under a morphism of MF-sets are the images of its faces, with the transported coefficients.
 * `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`: the maps of chains induced
   by a morphism of MF-sets commute with the differential.
@@ -166,45 +166,6 @@ theorem pushforward_faceAt_val_apply {m n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFa
   rw [hx, PLCell.Iso.inv_face_apply_coe]
 
 end CellMapFamily
-
-namespace Hom
-
-/-- The coefficients of the faces are compatible with a morphism of MF-sets `f`: the coefficient
-of the face of `Y.cell i` at `s`, transported along the isomorphism of cells of `f` at the face
-index and then along the isomorphism `eqToHom` of cells along `MFSet.Hom.map_faceIdx`, is the
-transport along `f.iso i` followed by the coefficient of the face of `Z.cell (f.map i)` at the
-image of `s`. -/
-theorem orientationEquiv_faceCoeff (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx)
-    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1)
-    (hs' : (Z.cell (f.map i)).dim ⊤ = (Z.cell (f.map i)).dim ((f.iso i).idxIso s) + 1)
-    (z : (Y.cell i).orientation ⊤) :
-    PLCell.Iso.orientationEquiv (eqToHom (congrArg Z.cell (f.map_faceIdx i s)))
-        (PLCell.Iso.idxIso _).map_top
-      (PLCell.Iso.orientationEquiv (f.iso (Y.faceIdx i s)) (PLCell.Iso.idxIso _).map_top
-        (Y.faceCoeff i s hs z)) =
-      Z.faceCoeff (f.map i) ((f.iso i).idxIso s) hs'
-        (PLCell.Iso.orientationEquiv (f.iso i) (PLCell.Iso.idxIso _).map_top z) := by
-  have hsl : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
-  have hsl' : (f.iso i).idxIso s < ⊤ := lt_top_iff_ne_top.mpr (by rintro h; rw [h] at hs'; omega)
-  rw [faceCoeff_apply _ _ _ hsl, faceCoeff_apply _ _ _ hsl',
-    PLCell.Iso.orientationEquiv_comp_apply,
-    PLCell.Iso.orientationEquiv_comp_apply,
-    ← PLCell.Iso.orientationEquiv_incidence (f.iso i) rfl (PLCell.Iso.idxIso _).map_top hsl hs
-      hsl' hs']
-  -- The isomorphisms of cells along which both sides transport agree.
-  have he : Y.faceIso i s ≫ f.iso (Y.faceIdx i s) ≫
-      eqToHom (congrArg Z.cell (f.map_faceIdx i s)) =
-      (f.iso i).face s ≫ Z.faceIso (f.map i) ((f.iso i).idxIso s) := by
-    rw [reassoc_of% f.faceIso_comp_iso]
-    simp
-  rw [PLCell.Iso.orientationEquiv_congr he _
-    (by rw [PLCell.comp_idxIso, OrderIso.trans_apply, OrderIso.map_top, OrderIso.map_top]),
-    ← PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _)]
-  refine congrArg _ ((LinearEquiv.eq_symm_apply _).mpr ?_)
-  exact (PLCell.Iso.faceOrientationEquiv_orientationEquiv_face (f.iso i) s (OrderIso.map_top _)
-    rfl _).trans (congrArg _ (LinearEquiv.apply_symm_apply _ _))
-
-end Hom
 
 /-- The face of the image under a morphism of MF-sets `f` of a generator `g`, at the image of a
 stratum `s` of codimension one, with its coefficient, is the image under `f` of the face of `g` at
