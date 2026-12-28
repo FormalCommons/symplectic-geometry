@@ -25,7 +25,10 @@ barycentric coordinates, and the coordinates of the point `θ` are a piecewise-l
 coordinates, to a piecewise-linear map into `ℝ` is piecewise linear
 (`OrderedTriangulation.isPLMap_addCircle_of_locally`, built on
 `OrderedTriangulation.isPLMap_of_locally`); this gives the translations of the circle, and in
-`SymplecticGeometry/Topology/PL/Triangulation/Prod.lean` its subtraction.
+`SymplecticGeometry/Topology/PL/Triangulation/Prod.lean` its subtraction. Conversely, a continuous
+real lift of a piecewise-linear map into the circle is, near each point, `addCircleLift j` of the
+coordinates of its image plus a constant integer, hence piecewise linear in barycentric
+coordinates (`OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`).
 
 ## Main definitions
 
@@ -38,6 +41,8 @@ coordinates, to a piecewise-linear map into `ℝ` is piecewise linear
   to piecewise-linear maps into `ℝ` is piecewise linear.
 * `OrderedTriangulation.isPLMap_addCircle_of_isPLOn`: the image in the circle of a map into `ℝ`
   that is piecewise linear in barycentric coordinates is piecewise linear.
+* `OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`: conversely, a continuous real
+  lift of a piecewise-linear map into the circle is piecewise linear in barycentric coordinates.
 * `OrderedTriangulation.isPLMap_addCircle_add_const`: the translations of the circle are
   piecewise linear.
 
@@ -434,6 +439,58 @@ theorem isPLMap_addCircle_of_isPLOn {s : OrderedTriangulation M} {F : (s.ι → 
     s.IsPLMap addCircle fun x => (F (s.coord x) : AddCircle (1 : ℝ)) :=
   isPLMap_addCircle_of_locally fun _ =>
     ⟨univ, isOpen_univ, mem_univ _, F, by rwa [inter_univ], fun _ _ => rfl⟩
+
+/-- **Real lifts of piecewise-linear maps into the circle.** A continuous map `g : M → ℝ` whose
+image in the circle is a piecewise-linear map into the triangulated circle is piecewise linear in
+barycentric coordinates: it is `F ∘ s.coord` for some `F` that is piecewise linear on the image
+of the barycentric coordinates. Near a point where the coordinate `j` of the image in the circle
+is positive, `g` differs from `addCircleLift j` of those coordinates by a constant integer. -/
+theorem exists_isPLOn_coord_of_isPLMap_addCircle {s : OrderedTriangulation M} {g : M → ℝ}
+    (hg : Continuous g) (hgPL : s.IsPLMap addCircle fun x => (g x : AddCircle (1 : ℝ))) :
+    ∃ F : (s.ι → ℝ) → ℝ, TauCeti.IsPLOn F (range s.coord) ∧ ∀ x, F (s.coord x) = g x := by
+  -- The vertices of `addCircle` are `Fin 3` by definition; stating the witness with `Fin 3`
+  -- lets it be composed with `addCircleLift`.
+  obtain ⟨Φ, hΦ, hΦg⟩ : ∃ Φ : (s.ι → ℝ) → (Fin 3 → ℝ), TauCeti.IsPLOn Φ (range s.coord) ∧
+      ∀ x, Φ (s.coord x) = addCircle.coord (g x : AddCircle (1 : ℝ)) :=
+    isPLMap_iff.mp hgPL
+  have hc : Continuous fun x => addCircle.coord (g x : AddCircle (1 : ℝ)) :=
+    addCircle.continuous_coord.comp ((AddCircle.continuous_mk' 1).comp hg)
+  refine ⟨Function.extend s.coord g 0, TauCeti.isPLOn_of_locally ?_,
+    s.coord_injective.extend_apply g 0⟩
+  rintro _ ⟨x, rfl⟩
+  obtain ⟨j, hj⟩ : ∃ j : Fin 3, 0 < addCircle.coord (g x : AddCircle (1 : ℝ)) j :=
+    addCircle.exists_coord_pos _
+  -- The affine lift of the image in the circle at the vertex `j`.
+  let L : M → ℝ := fun x' => addCircleLift j (addCircle.coord (g x' : AddCircle (1 : ℝ)))
+  have hL : Continuous L := (addCircleLift j).continuous.comp hc
+  have hint : ∀ x', 0 < addCircle.coord (g x' : AddCircle (1 : ℝ)) j → ∃ n : ℤ, g x' - L x' = n :=
+    fun x' hx' => UnitAddCircle.coe_eq_coe_iff.mp (coe_addCircleLift_coord hx').symm
+  obtain ⟨n, hn⟩ := hint x hj
+  let W : Set M := {x' | 0 < addCircle.coord (g x' : AddCircle (1 : ℝ)) j} ∩
+    {x' | |g x' - L x' - n| < 1 / 2}
+  have hWo : IsOpen W :=
+    (isOpen_lt continuous_const ((continuous_apply j).comp hc)).inter
+      (isOpen_lt (by fun_prop) continuous_const)
+  have hW : ∀ x' ∈ W, g x' = L x' + n := by
+    rintro x' ⟨hx'1, hx'2⟩
+    obtain ⟨m, hm⟩ := hint x' hx'1
+    rw [mem_ofPred_eq, hm, ← Int.cast_sub, ← Int.cast_abs] at hx'2
+    have : |m - n| < 1 := by
+      have h1 : ((|m - n| : ℤ) : ℝ) < 1 := hx'2.trans (by norm_num)
+      exact_mod_cast h1
+    rw [← sub_eq_iff_eq_add', hm, show m = n by rw [Int.abs_lt_one_iff] at this; omega]
+  obtain ⟨V, hVo, hVW⟩ := s.isClosedEmbedding_coord.isInducing.isOpen_iff.mp hWo
+  have hxW : x ∈ W := ⟨hj, by simp [L, hn]⟩
+  refine ⟨V, hVo, by rwa [← mem_preimage, hVW], ?_⟩
+  have hA : TauCeti.IsPLOn (fun z => addCircleLift j (Φ z) + (n : ℝ)) (range s.coord ∩ V) :=
+    ((TauCeti.isPLOn_continuousAffineMap
+      (addCircleLift j + ContinuousAffineMap.const ℝ (Fin 3 → ℝ) (n : ℝ)) univ).comp
+      (hΦ.mono inter_subset_left) fun _ _ => mem_univ _).congr fun z _ => by simp
+  refine hA.congr ?_
+  rintro _ ⟨⟨x', rfl⟩, hx'⟩
+  have hx'W : x' ∈ W := by rwa [← hVW]
+  rw [s.coord_injective.extend_apply, hW x' hx'W]
+  simp only [L, hΦg]
 
 /-- Each translation of the triangulated circle is piecewise linear. -/
 theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
