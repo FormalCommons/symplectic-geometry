@@ -10,8 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.Geometry.Manifold.DeRham.Circle
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-import SymplecticGeometry.AlgebraicTopology.Singular.Circle.Basic
-import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.One
+import SymplecticGeometry.AlgebraicTopology.Singular.Circle.AddCircle
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.AddCircle
 import TauCeti.Geometry.Manifold.Degree.Homological
 
@@ -39,12 +38,10 @@ class of `ℝ / ℤ` as minus the class of the circuit `t ↦ [t]`
 (`AddCircle.fundamentalClass_toHomologicalOrientation_orientation`). The circuit is carried to the
 loop `Circle.expLoop`, `t ↦ exp (2πit)`, whose class is minus the generator
 (`Circle.ιHomology₁_simplex₁_expLoop`, read on `ℝ / ℤ` as
-`AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle`). The two signs cancel.
+`AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle` at period `1`). The two signs cancel.
 
 ## Main results
 
-* `AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle`: the circuit `t ↦ [t]` of `ℝ / ℤ`,
-  carried to the circle, has class minus the generator of `H₁(Circle; A)`.
 * `Circle.fundamentalClass_toHomologicalOrientation_circleOrientation`: the generator of
   `H₁(Circle; ℤ)` is the fundamental class of `circleOrientation`.
 * `Diffeomorph.map_singularHomologyOneIso_inv_eq_fundamentalClass`: an orientation-preserving
@@ -64,31 +61,6 @@ noncomputable section
 open CategoryTheory TauCeti AlgebraicTopology Module
 open scoped Manifold
 
-namespace AddCircle
-
-/-- The circuit `t ↦ [t]` of `ℝ / ℤ`, carried to the circle by `AddCircle.toCircle`, has class
-`-(Circle.singularHomologyOneIso A).inv`: its image is the loop `Circle.expLoop`, whose class is
-minus the generator. -/
-theorem ιHomology₁_circuitSimplex_comp_map_toCircle (A : ModuleCat.{0} ℤ) :
-    SSet.ιHomology₁ A _ (circuitSimplex 1) (δ_zero_circuitSimplex_eq_δ_one 1) ≫
-      ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj A).map
-        (TopCat.ofHom ⟨toCircle, continuous_toCircle⟩) =
-      -(Circle.singularHomologyOneIso A).inv := by
-  refine (SSet.ιHomology₁_homologyMap _ _ _ _).trans ?_
-  rw [← Circle.ιHomology₁_simplex₁_expLoop]
-  congr 1
-  rw [circuitSimplex_def, TopCat.toSSet_map_app_simplex₁]
-  congr 1
-  refine ContinuousMap.ext fun t ↦ ?_
-  simp only [ContinuousMap.comp_apply, TopCat.hom_ofHom, ContinuousMap.coe_mk,
-    Path.coe_toContinuousMap, zsmulLoop_zero_apply_eq_coe, toCircle_apply_mk,
-    Circle.expLoop_apply]
-  congr 1
-  push_cast
-  ring
-
-end AddCircle
-
 namespace Circle
 
 /-- **The generator of `H₁(Circle)` is the fundamental class of the counterclockwise circle.** The
@@ -100,7 +72,8 @@ theorem fundamentalClass_toHomologicalOrientation_circleOrientation
     (circleOrientation.toHomologicalOrientation hE).fundamentalClass hE =
       (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1 := by
   -- The circuit `t ↦ [t]` of `ℝ / ℤ`, carried to the circle, is minus the generator.
-  have key := AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle (ModuleCat.of ℤ (ULift.{0} ℤ))
+  have key := AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle 1
+    (ModuleCat.of ℤ (ULift.{0} ℤ))
   have hφ : (AddCircle.diffeomorphCircle 1 1).toHomeomorph.toContinuousMap =
       ⟨AddCircle.toCircle, AddCircle.continuous_toCircle⟩ :=
     ContinuousMap.ext fun x ↦ by
