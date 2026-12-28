@@ -177,6 +177,17 @@ theorem circleShearFaceIso_idxIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLC
     (congrArg Prod.fst (PLCell.eqToHom_face_idxIso_apply_coe
       (PLCell.prod_circle_idx_eq_mk s) t))))
 
+/-- The first coordinate of the inverse of `MFSet.circleShearFaceIso` at a stratum `s` is the
+inverse of the face identification of `B` at `s.1`, applied to the first coordinate. -/
+theorem inv_circleShearFaceIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (q : (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) :
+    (inv (B.circleShearFaceIso c hc i s) q).val.1 =
+      (inv (B.faceIso i (s : (B.cell i).Idx × PLCell.circle.Idx).1) q.1).val := by
+  obtain ⟨z, rfl⟩ : ∃ z, B.circleShearFaceIso c hc i s z = q := ⟨_, IsIso.inv_hom_id_apply _ q⟩
+  rw [IsIso.hom_inv_id_apply, circleShearFaceIso_apply]
+  exact (congrArg Subtype.val (IsIso.hom_inv_id_apply (B.faceIso i _)
+    ⟨z.val.1, (PLCell.prod_stratum_le_iff.1 z.property).1⟩)).symm
+
 /-- The inverse of `MFSet.circleShearFaceIso` commutes with the translations of the circle
 factor. -/
 theorem inv_circleShearFaceIso_apply_add (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
