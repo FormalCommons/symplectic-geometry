@@ -37,9 +37,9 @@ together with the compatibility of the coefficients of the faces with `f`
 (`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), the summand of that face with its
 coefficient is the summand of the image of the face with the coefficient transported along the
 isomorphisms of cells of `f`. These are what a map of chains along `φ` needs to commute with the
-differential. They generalize `SymplecticGeometry.MFSet.CellMapFamily.pushforward` and
-`SymplecticGeometry.MFSet.intChainsLof_face_pushforward` from the families of continuous maps from
-the cells to any families, and their proofs follow those.
+differential. Their proofs follow those that the library first gave for the families of
+continuous maps from the cells, whose image of generators,
+`SymplecticGeometry.MFSet.CellMapFamily.pushforward`, is now defined from this one.
 
 ## Main definitions
 
