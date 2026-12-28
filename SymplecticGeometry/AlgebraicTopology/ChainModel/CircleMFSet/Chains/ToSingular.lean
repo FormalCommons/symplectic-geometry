@@ -111,6 +111,8 @@ theorem chainsToSingular_f_chainsLof_tmul {n : ℕ} (g : (Y.equivariantFamily X)
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     ← LinearMap.comp_apply ((MFSet.Family.chainsMap R (Y.orbitFamilyHom X)).f n).hom,
     MFSet.Family.chainsMap_f_chainsLof, MFSet.simplicialChainsIso_hom_f]
+  -- The image of `g` under the orbit maps has the index of `g` (`MFSet.Family.Generator.map_idx`,
+  -- true by definition), on which the type of `z` depends, so the equation is used by `exact`.
   exact congrArg _ (τ.chainsToSimplicial_f_chainsLof_tmul R hτ (g.map (Y.orbitFamilyHom X)) r z)
 
 variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X']

@@ -98,6 +98,9 @@ MF-set of `τ` is built in
   over `ℤ` commutes with the differentials for an ordered triangulation.
 * `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul`: the chain map on
   the summand of a generator.
+* `SymplecticGeometry.MFSet.intChainsMap_fundamentalSimplicialChain`,
+  `SymplecticGeometry.MFSet.Triangulation.chainsMap_comp_chainsToSimplicial`: fundamental
+  simplicial chains and the chain map are natural in the space.
 * `SymplecticGeometry.MFSet.cellGenerator_simplex`,
   `SymplecticGeometry.MFSet.fundamentalSimplicialChain_simplex_top`: on the standard simplex, the
   generator of its one cell of top dimension along `ρ` is the generator of map `ρ`, and the
@@ -621,6 +624,8 @@ theorem intChainsMap_comp_intChainsToSimplicial (f : C(X, X')) (n : ℕ) :
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsToSimplicial_intChainsLof, intChainsMap_fundamentalSimplicialChain,
     intChainsMap_intChainsLof, intChainsToSimplicial_intChainsLof, generatorMap_postcomp]
+  -- The two sides differ only in the index `(CellMapFamily.postcomp f g).idx`, which is `g.idx`;
+  -- the type of `z` depends on it, so only `dsimp` can use `postcomp_idx`.
   dsimp only [CellMapFamily.postcomp_idx]
 
 /-- **`chainsToSimplicial` is natural in the space**: for a continuous map `f : X → X'`, the map
