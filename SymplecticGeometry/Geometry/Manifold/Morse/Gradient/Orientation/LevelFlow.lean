@@ -10,7 +10,9 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import TauCeti.Dynamics.Flow.LevelCrossing
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
+public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.TangentCone
+public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.LinearAlgebra.Orientation.Transvection
 import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -25,8 +27,8 @@ points of `f`, and write `φ = negGradientFlow g hf`. For a value `c'` with `f q
 map `ψ y = φ (τ y) y`, with `τ = Flow.levelCrossingTime φ f c'`, follows each orbit to the level
 `{f = c'}`. Let `z` lie on the level slice `Σ_c = W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`, so that `ψ z`
 lies on `Σ_{c'}`. Tangent spaces of subsets of `M` are spans of tangent cones, as in
-`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality`; no manifold structure on
-the slices is used.
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality`; until the last theorem, no
+manifold structure on the slices is used.
 
 This file shows that the derivative of `ψ` at `z` restricts to a linear isomorphism from the
 tangent space of `Σ_c` at `z` onto that of `Σ_{c'}` at `ψ z`. It maps the first into the second
@@ -60,6 +62,14 @@ and `Dφ_T` carries it along the orbit
 (`SymplecticGeometry.IsMorseSmaleGradient.orientationMap_unstableSetInterStableSetOrientation`),
 so Tau Ceti's `Orientation.map_shortExact` gives the claim.
 
+Finally, give the two slices `C^n` manifold structures without boundary for which their
+inclusions into `M` are smooth embeddings, so that following the flow is the diffeomorphism
+`SymplecticGeometry.negGradientFlowLevelSliceDiffeomorph` between them. The differential of an
+inclusion is an isomorphism onto the span of the tangent cone of the slice
+(`Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt`). Through these isomorphisms, the
+derivative of the diffeomorphism is the derivative of `ψ`, by the chain rule, and so it also
+carries the orientations.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsMorseSmaleGradient.levelSliceTangentEquiv`: the derivative of `ψ` at
@@ -78,7 +88,9 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   tangent spaces of `W^u(p) ∩ W^s(q)` at two points of level slices, which sends the velocity to
   the velocity and the tangent space of one slice into that of the other, multiplies `-df` by
   the ratio of the squared norms of the gradient;
-* `orientationMap_levelSliceTangentEquiv`: it carries the orientations of the level slices.
+* `orientationMap_levelSliceTangentEquiv`: it carries the orientations of the level slices;
+* `orientationMap_mfderiv_negGradientFlowLevelSliceDiffeomorph`: so does the derivative of the
+  diffeomorphism between two level slices, read in `M` through their inclusions.
 
 ## References
 
@@ -424,6 +436,111 @@ theorem orientationMap_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
         simp only [LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.smulOfNeZero_apply])),
     h.shortExact_unstableSetInterStableSetLevelOrientation_eq hf hp hq op oq hk₁ hz, he]
+
+section LevelSliceDiffeomorph
+
+variable {F F' H H' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
+  [NormedSpace ℝ F'] [TopologicalSpace H] [TopologicalSpace H'] {I : ModelWithCorners ℝ F H}
+  {J : ModelWithCorners ℝ F' H'} [I.Boundaryless] [J.Boundaryless] {n : ℕ∞}
+
+include h hp hq in
+/-- **The flow diffeomorphism between two level slices carries their orientations.** Let the
+negative gradient of `f` be Morse–Smale, `p` and `q` nondegenerate critical points with
+`ind p = k + 1 + ind q`, `op`, `oq` orientations of their unstable tangent spaces, `f` of class
+`C^(n+1)` with `1 ≤ n`, and `c`, `c'` two values strictly between `f q` and `f p`. Give the level
+slices at `c` and `c'` `C^n` manifold structures without boundary for which their inclusions
+`ι`, `ι'` into `M` are `C^n` smooth embeddings, and let `Ψ` be the diffeomorphism
+`negGradientFlowLevelSliceDiffeomorph` between them. For `y` on the slice at `c`, read the
+derivative of `Ψ` at `y` in `M`, from the tangent space of the slice at `c` at `y` to that of the
+slice at `c'` at `Ψ y`, the spans of the tangent cones, through the differentials of `ι` and `ι'`
+(`Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt`). It carries the orientation
+`unstableSetInterStableSetLevelOrientation` at `y` to the same orientation at `Ψ y`. -/
+theorem orientationMap_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤ n)
+    (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) (hc : f q < c ∧ c < f p)
+    (hc' : f q < c' ∧ c' < f p)
+    [ChartedSpace H ↥((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      {x | f x = c})]
+    [ChartedSpace H' ↥((negGradientFlow g hf).unstableSet p ∩
+      (negGradientFlow g hf).stableSet q ∩ {x | f x = c'})]
+    [IsManifold I n ↥((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      {x | f x = c})]
+    [IsManifold J n ↥((negGradientFlow g hf).unstableSet p ∩
+      (negGradientFlow g hf).stableSet q ∩ {x | f x = c'})]
+    (hι : Manifold.IsSmoothEmbedding I 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ {x | f x = c}) → M))
+    (hι' : Manifold.IsSmoothEmbedding J 𝓘(ℝ, E) n
+      (Subtype.val : ↥((negGradientFlow g hf).unstableSet p ∩
+        (negGradientFlow g hf).stableSet q ∩ {x | f x = c'}) → M))
+    (y : ↥((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      {x | f x = c})) :
+    Orientation.map (Fin k)
+        (((hι.mfderivEquivSpanMTangentConeAt
+              (by exact_mod_cast (zero_lt_one.trans_le hn).ne') y).trans
+          (LinearEquiv.ofEq _ _ (by rw [Subtype.range_coe, preimage_singleton]))).symm.trans
+          ((((negGradientFlowLevelSliceDiffeomorph g hf hn hfn
+              (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hc hc' hι
+                hι').mfderivToContinuousLinearEquiv
+              (by exact_mod_cast (zero_lt_one.trans_le hn).ne') y).toLinearEquiv.trans
+            (hι'.mfderivEquivSpanMTangentConeAt
+              (by exact_mod_cast (zero_lt_one.trans_le hn).ne') _)).trans
+            (LinearEquiv.ofEq _ _ (by rw [Subtype.range_coe, preimage_singleton]))))
+        (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ y.property) =
+      h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁
+        (negGradientFlowLevelSliceDiffeomorph g hf hn hfn
+          (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hc hc' hι hι' y).property := by
+  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
+  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (zero_lt_one.trans_le hn).ne'
+  set Ψ := negGradientFlowLevelSliceDiffeomorph g hf hn hfn hpq hc hc' hι hι'
+  -- `Ψ` read in `M` is the map `ψ` to the level `{f = c'}`, so by the chain rule the derivative of
+  -- `Ψ` read through the inclusions is the derivative of `ψ`.
+  have hcomp : Subtype.val ∘ Ψ = (fun x ↦ negGradientFlow g hf
+      (Flow.levelCrossingTime (negGradientFlow g hf) f c' x) x) ∘ Subtype.val :=
+    funext (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hpq hc hc' hι hι')
+  have hD (v : TangentSpace I y) :
+      mfderiv J 𝓘(ℝ, E) Subtype.val (Ψ y) (mfderiv I J Ψ y v) =
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x ↦ negGradientFlow g hf
+          (Flow.levelCrossingTime (negGradientFlow g hf) f c' x) x) y
+          (mfderiv I 𝓘(ℝ, E) Subtype.val y v) := by
+    rw [← mfderiv_comp_apply y ((hι'.contMDiff _).mdifferentiableAt hn0)
+      ((Ψ.contMDiff _).mdifferentiableAt hn0), hcomp, mfderiv_comp_apply y
+      ((contMDiffAt_negGradientFlow_levelCrossingTime g hf (n := 1) le_rfl hf hpq y.property.1
+        hc').mdifferentiableAt one_ne_zero) ((hι.contMDiff _).mdifferentiableAt hn0)]
+  -- Any isomorphism of the tangent spaces of the slices that is the derivative of `ψ` on vectors is
+  -- `levelSliceTangentEquiv`, which carries the orientations.
+  have key (w : M) (hw : negGradientFlow g hf
+        (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y = w)
+      (hmem : w ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+        f ⁻¹' {c'})
+      (B : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {c}) y) ≃ₗ[ℝ]
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {c'}) w))
+      (hB : ∀ u, (B u : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun x ↦ negGradientFlow g hf
+        (Flow.levelCrossingTime (negGradientFlow g hf) f c' x) x) y (u : E)) :
+      Orientation.map (Fin k) B
+          (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ y.property) =
+        h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hmem := by
+    subst hw
+    rw [show B = h.levelSliceTangentEquiv hf hp hq hpq hc' y.property from
+      LinearEquiv.ext fun u ↦ Subtype.ext ((hB u).trans
+        (h.coe_levelSliceTangentEquiv_apply hf hp hq hpq hc' y.property u).symm)]
+    exact h.orientationMap_levelSliceTangentEquiv hf hp hq op oq hk₁ hc' y.property
+  refine key _ (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hpq hc hc' hι hι' y).symm
+    _ _ fun u ↦ ?_
+  obtain ⟨v, rfl⟩ := ((hι.mfderivEquivSpanMTangentConeAt hn0 y).trans
+    (LinearEquiv.ofEq _ _ (by rw [Subtype.range_coe, preimage_singleton]))).surjective u
+  have hΨ : Ψ.mfderivToContinuousLinearEquiv hn0 y v = mfderiv I J Ψ y v := by
+    rw [← ContinuousLinearEquiv.coe_coe, Diffeomorph.mfderivToContinuousLinearEquiv_coe]
+  rw [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
+  simp only [LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
+    Manifold.IsSmoothEmbedding.coe_mfderivEquivSpanMTangentConeAt_apply,
+    ContinuousLinearEquiv.coe_toLinearEquiv]
+  exact (congrArg _ hΨ).trans (hD v)
+
+end LevelSliceDiffeomorph
 
 end IsMorseSmaleGradient
 

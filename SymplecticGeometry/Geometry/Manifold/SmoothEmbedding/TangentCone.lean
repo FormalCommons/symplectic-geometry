@@ -20,7 +20,9 @@ is the range of the differential of `ι` at `x`
 (`Manifold.IsSmoothEmbedding.mtangentConeAt_range_eq_range_mfderiv`); in particular so is its span
 (`Manifold.IsSmoothEmbedding.span_mtangentConeAt_range_eq_range_mfderiv`). Tau Ceti's
 `HasMFDerivAt.range_le_span_mtangentConeAt_range` gives one inclusion of the latter for any
-differentiable map.
+differentiable map. As the differential of an immersion is injective, it is a linear isomorphism
+from the tangent space at `x` onto that span
+(`Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt`).
 
 In the charts `φ` at `x` and `ψ` at `ι x` in which `ι` reads `u ↦ A (u, 0)` for a linear
 isomorphism `A : E × F ≃ E''`, the map `g = φ⁻¹ ∘ fst ∘ A⁻¹ ∘ ψ`, that is `φ⁻¹` after the
@@ -37,6 +39,11 @@ neighbourhood of `ι x`, and so has the tangent cone of the range there.
   image of a smooth embedding is the range of its differential.
 * `Manifold.IsSmoothEmbedding.span_mtangentConeAt_range_eq_range_mfderiv`: the same for the span
   of the tangent cone.
+
+## Main definitions
+
+* `Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt`: the differential of a smooth
+  embedding, as a linear isomorphism onto the span of the tangent cone of its image.
 -/
 
 public section
@@ -104,6 +111,26 @@ theorem span_mtangentConeAt_range_eq_range_mfderiv (hι : IsSmoothEmbedding I J 
       LinearMap.range ((mfderiv I J ι x).toLinearMap : E →ₗ[𝕜] E') := by
   rw [hι.mtangentConeAt_range_eq_range_mfderiv hn x]
   exact Submodule.span_eq (LinearMap.range ((mfderiv I J ι x).toLinearMap : E →ₗ[𝕜] E'))
+
+/-- **The differential of a smooth embedding onto the tangent space of its image.** If
+`ι : N → M` is a `C^n` smooth embedding, `n ≠ 0`, and `N` has no boundary, then the differential
+of `ι` at `x` is a linear isomorphism from the tangent space of `N` at `x` onto the span of the
+tangent cone of the range of `ι` at `ι x`
+(`Manifold.IsSmoothEmbedding.coe_mfderivEquivSpanMTangentConeAt_apply`). -/
+noncomputable def mfderivEquivSpanMTangentConeAt (hι : IsSmoothEmbedding I J n ι) (hn : n ≠ 0)
+    (x : N) :
+    TangentSpace I x ≃ₗ[𝕜] Submodule.span 𝕜 (TauCeti.mtangentConeAt J (range ι) (ι x)) :=
+  (LinearEquiv.ofInjective ((mfderiv I J ι x).toLinearMap : E →ₗ[𝕜] E')
+    (hι.isImmersion.mfderiv_injective hn x)).trans
+    (LinearEquiv.ofEq _ _ (hι.span_mtangentConeAt_range_eq_range_mfderiv hn x).symm)
+
+/-- `Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt` is the differential of `ι` on
+vectors. -/
+@[simp]
+theorem coe_mfderivEquivSpanMTangentConeAt_apply (hι : IsSmoothEmbedding I J n ι) (hn : n ≠ 0)
+    (x : N) (v : TangentSpace I x) :
+    (hι.mfderivEquivSpanMTangentConeAt hn x v : E') = mfderiv I J ι x v :=
+  (rfl)
 
 end Manifold.IsSmoothEmbedding
 
