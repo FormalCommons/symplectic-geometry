@@ -83,10 +83,15 @@ the vectors of two marks with distinct projections onto a component are independ
 points that this needs, that distinct special points of a component have independent
 coordinates, is open in continuous families of coordinates
 (`TreeCurve.eventually_eq_of_det_eq_zero`). The branch matrices depend continuously on `(Z, τ)`
-(`TreeCurve.continuous_branchMatrix`).
+(`TreeCurve.continuous_branchMatrix`). In the coordinates `adjugate (Z e) *ᵥ v` at the two ends of
+its branch, the branch matrix of `e` is `u' ↦ τ f / u'`
+(`TreeCurve.adjugate_mulVec_branchMatrix_mulVec`).
 
 The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e); 0, 1]`
-(`TreeCurve.branchMatrix_eq_plumbingMatrix`), for positions `x p` of the special points and gluing
+(`TreeCurve.branchMatrix_eq_plumbingMatrix`, and
+`TreeCurve.branchMatrix_affine_eq_plumbingMatrix` for the whole family), in which a vector `v`
+has the coordinates `![v 0 - x a * v 1, v 1]` at a flag point `a`
+(`Matrix.adjugate_affine_mulVec`), for positions `x p` of the special points and gluing
 parameters `t f`, one for each node, with the marks at `![x i, 1]`. The plumbing matrix
 `TreeCurve.plumbingMatrix C x t e` of a branch `e` over the node `f` is
 `!![a, t f - a * b; 1, -b]`, with `a` the position of the flag point of `e` and `b` that of its
@@ -594,6 +599,23 @@ theorem det_branchMatrix (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R
     Matrix.det_adjugate, Fintype.card_fin, pow_one]
   ring
 
+/-- **The branch matrix in the coordinates at the two ends of its branch.** If a vector `v` has
+the coordinates `adjugate (Z e') *ᵥ v = ![a, b]` at the reverse `e'` of the branch `e` over the
+node `f`, its image under the branch matrix of `e` has the coordinates
+`det (Z e) • ![τ f * b, a]` at `e`: in the affine coordinate `u' = a / b` at `e'` and `u` at `e`,
+the branch matrix is `u' ↦ τ f / u'`. -/
+theorem adjugate_mulVec_branchMatrix_mulVec (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (τ : C.Flag → R) (e : (serreGraph C.data).E) (v : Fin 2 → R) :
+    (Z e).adjugate *ᵥ (C.branchMatrix Z τ e *ᵥ v) =
+      (Z e).det • ![τ e.1 * ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 1,
+        ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 0] := by
+  rw [branchMatrix_def, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    Matrix.adjugate_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.smul_mulVec,
+    ← Matrix.mulVec_mulVec]
+  congr 1
+  ext k
+  fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+
 /-- **The branch matrices of a branch and of its reverse** multiply to the scalar
 `τ f * (det (Z e) * det (Z e'))`, with `e'` the reverse of `e` and `f` their node. -/
 theorem branchMatrix_mul_branchMatrix_rev (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
@@ -718,6 +740,20 @@ theorem branchMatrix_eq_plumbingMatrix (x : C.Flag × Bool ⊕ L → R) (τ : C.
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
   ring
+
+/-- **Affine coordinates give the plumbing matrices**, as families over the branches: the branch
+matrices of the coordinates `Z e = !![1, x a; 0, 1]` are the plumbing matrices. -/
+theorem branchMatrix_affine_eq_plumbingMatrix (x : C.Flag × Bool ⊕ L → R) (τ : C.Flag → R) :
+    C.branchMatrix (fun e ↦ !![1, x (.inl e); 0, 1]) τ = C.plumbingMatrix x τ :=
+  funext (C.branchMatrix_eq_plumbingMatrix x τ)
+
+/-- The adjugate of the matrix `!![1, a; 0, 1]` of the affine coordinate `u ↦ a + u` sends `v` to
+`![v 0 - a * v 1, v 1]`. -/
+theorem _root_.Matrix.adjugate_affine_mulVec (a : R) (v : Fin 2 → R) :
+    (!![1, a; 0, 1] : Matrix (Fin 2) (Fin 2) R).adjugate *ᵥ v = ![v 0 - a * v 1, v 1] := by
+  ext k
+  fin_cases k <;> simp [Matrix.adjugate_fin_two_of, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+    sub_eq_add_neg]
 
 /-- The determinant of the plumbing matrix of a branch is minus the gluing parameter of its
 node. -/
@@ -937,7 +973,7 @@ theorem exists_markVector_zero_eq_smul (x : C.Flag × Bool ⊕ L → K)
     ∃ q, C.marking.specialPoint q = ⟨v, C.pointToward v i⟩ ∧
       ∃ c : K, c ≠ 0 ∧
         C.markVector (C.plumbingMatrix x 0) (fun j ↦ ![x (.inr j), 1]) v i = c • ![x q, 1] := by
-  rw [← funext (C.branchMatrix_eq_plumbingMatrix x 0)]
+  rw [← C.branchMatrix_affine_eq_plumbingMatrix x 0]
   exact C.exists_markVector_branchMatrix_zero_eq_smul (fun p ↦ ![x p, 1])
     (fun p q h hd ↦ hx p q h (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
     (fun e ↦ by ext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct]) v i
@@ -961,7 +997,7 @@ theorem det_markVector_zero_ne_zero (x : C.Flag × Bool ⊕ L → K)
     {v : C.V} {i j : L} (h : C.pointToward v i ≠ C.pointToward v j) :
     (Matrix.of ![C.markVector (C.plumbingMatrix x 0) (fun k ↦ ![x (.inr k), 1]) v i,
       C.markVector (C.plumbingMatrix x 0) (fun k ↦ ![x (.inr k), 1]) v j]).det ≠ 0 := by
-  rw [← funext (C.branchMatrix_eq_plumbingMatrix x 0)]
+  rw [← C.branchMatrix_affine_eq_plumbingMatrix x 0]
   exact C.det_markVector_branchMatrix_zero_ne_zero (fun p ↦ ![x p, 1])
     (fun p q hpq hd ↦ hx p q hpq (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
     (fun e ↦ by ext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct]) h
