@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import TauCeti.CategoryTheory.Preadditive.NSMul
+import SymplecticGeometry.Topology.Homeomorph.IsHomeomorph
 import SymplecticGeometry.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
@@ -552,7 +553,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph' (hn : Module.finrank ℝ E 
   -- `IsHomeomorph.homeomorph` rebuilds `e` with another inverse, equal to `e` but not by
   -- definition; `hz` is reverted so that it is rewritten with the goal
   revert hz
-  rw [← show e.isHomeomorph.homeomorph e.toContinuousMap = e from Homeomorph.ext fun _ ↦ rfl]
+  rw [← e.isHomeomorph_homeomorph]
   exact orientationSheafBoundaryMap_germ_homeomorph k hf hn e.toContinuousMap e.isHomeomorph V z
 
 /-- **`orientationSheafStalkIso` is natural under homeomorphisms.** Let `e : M → M'` be a

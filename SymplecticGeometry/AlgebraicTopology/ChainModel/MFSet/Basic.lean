@@ -134,6 +134,12 @@ theorem faceIso_comp_faceIso (i : Y.ι) (s : (Y.cell i).Idx) (t : ((Y.cell i).fa
   rw [← Category.assoc, ← Y.faceIso_faceIso]
   simp
 
+/-- On points, the face identification at the greatest stratum maps a point to itself, cast along
+`faceIdx i ⊤ = i`. -/
+theorem faceIso_top_apply (i : Y.ι) (x : (Y.cell i).face ⊤) :
+    Y.faceIso i ⊤ x = eqToHom (congrArg Y.cell (Y.faceIdx_top i).symm) x.val := by
+  rw [Y.faceIso_top, ConcreteCategory.comp_apply, PLCell.coe_faceTopIso]
+
 /-- The strict transitivity of the face identifications of an MF-set, on points, with the indices
 of the faces given only up to equality: let `x` be a point of the face at `t` of the face at `s`
 of `Y.cell i`, `y` the point `Y.faceIso i s x` of the face at `u`, the image of `t`, and `z` the
@@ -292,6 +298,24 @@ theorem inv_face_comp_faceIso (f : Y ⟶ Z) (i : Y.ι) (s : (Y.cell i).Idx) :
   simp only [← Category.assoc]
   rw [IsIso.eq_comp_inv]
   simp only [Category.assoc, f.faceIso_comp_iso]
+
+/-- The compatibility of a morphism of MF-sets with the face identifications, on points, with the
+stratum of the face of the target given only up to equality: let `x` be a point of the face of
+`Y.cell i` at `s`, and `y` the point `f.iso i x` of the face of `Z.cell (f.map i)` at `u`, the
+image of `s`. Then the isomorphism of cells at the face index maps the image of `x` under the
+identification at `s` to the image of `y` under the identification at `u`, after the cast along
+the equality of indices. -/
+theorem iso_faceIso_apply_of_eq (f : Y ⟶ Z) {i : Y.ι} {s : (Y.cell i).Idx}
+    (x : (Y.cell i).face s) {u : (Z.cell (f.map i)).Idx} (hu : (f.iso i).idxIso s = u)
+    (h : Z.faceIdx (f.map i) u = f.map (Y.faceIdx i s)) (y : (Z.cell (f.map i)).face u)
+    (hy : y.val = f.iso i x.val) :
+    f.iso (Y.faceIdx i s) (Y.faceIso i s x) = eqToHom (congrArg Z.cell h) (Z.faceIso _ u y) := by
+  subst hu
+  obtain rfl : y = (f.iso i).face s x :=
+    Subtype.ext (hy.trans (PLCell.Iso.face_apply_coe _ _ x).symm)
+  have hf := ConcreteCategory.congr_hom (f.faceIso_comp_iso i s) x
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hf
+  exact hf
 
 /-! ### Morphisms bijective on indices -/
 

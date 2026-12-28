@@ -36,10 +36,16 @@ Read for the half-space models of the functionals at `J` and `I`, the normal coo
   `regLocusFootprintBoundarySliceOrientationSheafMap` of `Boundary/SliceSign.lean`, the side of
   the slice square through the boundary map `δ_I`, is the slice isomorphism of `C`, followed by
   the boundary map `orientationSheafBoundaryMap` of `C` and by
-  `regLocusSliceBoundaryOrientationSheafMap`. There is no sign in this step.
+  `regLocusSliceBoundaryOrientationSheafMap`. There is no sign in this step;
+* `regLocusSliceBoundaryOrientationSheafMap_eq`: `regLocusSliceBoundaryOrientationSheafMap` is
+  also the identification of the pushforwards along `∂C → C` and `∂C → C' → C`, followed by the
+  pushforward along `ι` of the transport `orientationSheafPushforwardIsoOfFinrankEq` along
+  `∂C ≃ₜ C'` and of the inverse of the identification of the orientation sheaf of `C'`, charted as
+  a slice of `𝒜'`, with the pullback along `ψ'` of that of `X'_I^reg`. It follows from the square
+  `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 
-The proof combines the naturality of the boundary map of orientation sheaves under local
-homeomorphisms
+The proof of `regLocusFootprintBoundarySliceOrientationSheafMap_eq` combines the naturality of the
+boundary map of orientation sheaves under local homeomorphisms
 (`orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap`) with the
 pasting of base change morphisms side by side
 (`TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`).
@@ -360,6 +366,89 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
   -- `rw` and `simp` do not match it
   erw [TopCat.Sheaf.pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app]
   simp
+
+/-- **`regLocusSliceBoundaryOrientationSheafMap` through the boundary atlas.** Where
+`f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, with `C`, `j : ∂C → C`,
+`θ : ∂C ≃ₜ C'`, `ι : C' → C` and `ψ'` as in `regLocusSliceBoundaryOrientationSheafMap`, and `C'`
+charted as a slice of the boundary atlas (`isNormalCoordinate_regLocusSlice`), the morphism
+`regLocusSliceBoundaryOrientationSheafMap` is the identification `j_* ≅ ι_* θ_*`, followed by
+`ι_*` of the transport `θ_* o_(∂C) ≅ o_(C')` of `orientationSheafPushforwardIsoOfFinrankEq` along
+`θ` (the models `ker f` and that of `X'_I^reg` have the same dimension,
+`finrank_ker_halfSpaceFunctionalOrZero_regLocusDim`), and by `ι_*` of the inverse of the
+isomorphism `ψ'^* o_(X'_I^reg) ≅ o_(C')` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
+theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regLocusSliceBoundaryOrientationSheafMap k h hf =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+      letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+      letI := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
+        h).chartedSpace
+      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
+          (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
+            hf)).inv.app _ ≫
+        (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
+          ((orientationSheafPushforwardIsoOfFinrankEq k
+              𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
+                ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+              (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
+              (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap
+              (Homeomorph.isHomeomorph _)).hom ≫
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+              (modelWithCornersHalfSpaceOrSelf
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint
+                h)).inv) := by
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+  let := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
+    h).chartedSpace
+  -- the square of `∂ψ`, `ψ'`, `θ` and `regLocusBoundaryHomeomorph I`
+  have hsq :=
+    orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph
+      k 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
+        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
+      (modelWithCornersHalfSpaceOrSelf
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+      𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
+        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
+      (modelWithCornersHalfSpaceOrSelf
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+      (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
+      (𝒜.regLocusSliceBoundaryHomeomorph h hf) (𝒜.regLocusBoundaryHomeomorph I hf)
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h)
+      (𝒜.regLocusSliceFootprintBoundary h hf)
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint h)
+      ((𝒜.isLocalHomeomorph_regLocusSliceFootprint
+        h).isLocalHomeomorph_restrictModelWithCornersBoundary _ _ rfl)
+      (fun x ↦ (ConcreteCategory.congr_hom
+        (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf) x).symm)
+  -- solve the square for `ψ'^*` of `regLocusBoundaryOrientationSheafIso`
+  have hD := (Iso.eq_comp_inv _).2 hsq.symm
+  rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def, hD]
+  -- the base change morphism cancels with the inverse base change isomorphism
+  rw [← TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k)
+    (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)
+    (𝒜.regLocusBoundaryHomeomorph I hf).isInducing
+    (𝒜.regLocusSliceBoundaryHomeomorph h hf).isInducing
+    (𝒜.regLocusSliceBoundaryHomeomorph h hf).surjective]
+  simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app_assoc]
+  -- the naturality of the identification `j_* ≅ ι_* θ_*`
+  rw [← Category.assoc, ← Category.assoc,
+    (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) _).inv.naturality]
+  simp only [Functor.comp_map, Category.assoc, ← Functor.map_comp, ← Functor.map_comp_assoc,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
+
 end TauCeti.ImplicitAtlasWithBoundary
 
 end
