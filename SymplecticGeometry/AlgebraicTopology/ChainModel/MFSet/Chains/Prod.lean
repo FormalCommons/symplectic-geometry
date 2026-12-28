@@ -115,13 +115,21 @@ theorem prod_idx {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
   (rfl)
 
 /-- The map of a product of generators sends a point of the product cell to the pair of the
-images of its coordinates. -/
-@[simp]
+images of its coordinates.
+
+It is a pre-lemma, applied by `simp only [↓prod_val_apply]`, as the value lemmas of generators
+are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
+@[simp↓]
 theorem prod_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
     (g' : (Y'.cellMapFamily X').Generator n)
     (x : (Y.cell g.idx).prod (Y'.cell g'.idx)) :
     (prod g g').val x = (g.val x.1, g'.val x.2) :=
   (rfl)
+
+example {m n : ℕ} (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n)
+    (x : (Y.cell g.idx).prod (Y'.cell g'.idx)) :
+    (prod g g').val x = (g.val x.1, g'.val x.2) := by
+  simp only [↓prod_val_apply]
 
 /-- The face of a product of generators at a stratum `(s, t)` of the product cell is the product
 of the faces of the generators at `s` and at `t`. -/
