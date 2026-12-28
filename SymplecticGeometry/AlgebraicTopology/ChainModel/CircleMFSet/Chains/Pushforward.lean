@@ -505,10 +505,8 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ}
       chainsLof R (EquivariantFamily.pushforward f g) ∘ₗ
         (PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
-  refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
-    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
+  rw [chainsPushforward_f, ModuleCat.hom_ofHom]
+  exact baseChange_comp_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof f g))
 
 variable (R) in
 /-- The base change of the map of equivariant chains over `ℤ` induced by a morphism of circle
@@ -523,9 +521,8 @@ theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ}
     (intChainsPushforward f n).baseChange R (chainsLof R g x) =
       chainsLof R (EquivariantFamily.pushforward f g)
         ((PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
-          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
-  rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
-    LinearMap.comp_apply]
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
+  baseChange_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof f g)) x
 
 variable (Y X R) in
 /-- The map of equivariant chains over `R` induced by the identity of a circle MF-set is the

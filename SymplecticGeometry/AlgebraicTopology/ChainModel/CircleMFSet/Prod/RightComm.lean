@@ -147,8 +147,7 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
   simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   simp only [CategoryTheory.comp_apply]
-  rw [CircleCell.prodCellRightCommBaseIso_apply, MFSet.prod_faceIso, CategoryTheory.comp_apply,
-    prodBase_faceIso_apply]
+  rw [CircleCell.prodCellRightCommBaseIso_apply, MFSet.prod_faceIso_apply, prodBase_faceIso_apply]
   have hy := PLCell.eqToHom_face_apply_coe
     (X := ((Y.prodBase Y').prod M).cell ((p.1.1, p.2), p.1.2))
     (CircleCell.prodCellRightCommBaseIso_idxIso_apply_mk (Y.circleCell p.1.1)
@@ -156,35 +155,21 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
     (PLCell.Iso.face (CircleCell.prodCellRightCommBaseIso (Y.circleCell p.1.1)
       (Y'.circleCell p.2) (M.cell p.1.2)) (((s₁, t), s₂), ⊤) x)
   rw [PLCell.Iso.face_apply_coe, CircleCell.prodCellRightCommBaseIso_apply] at hy
-  -- The values of the points of the faces on the right, read through `PLCell.faceProdIso`.
-  have key : ∀ z : (((Y.prodBase Y').cell (p.1.1, p.2)).prod (M.cell p.1.2)).face
-      ((((s₁, s₂), ⊤), t) : (((Y.prodBase Y').cell (p.1.1, p.2)).prod (M.cell p.1.2)).Idx),
-      z.val = ((((x.val.1.1.1, x.val.1.2), x.val.2), x.val.1.1.2) :
-        ((Y.prodBase Y').cell (p.1.1, p.2)).prod (M.cell p.1.2)) →
-      (PLCell.faceProdIso ((Y.prodBase Y').cell (p.1.1, p.2)) (M.cell p.1.2) ((s₁, s₂), ⊤) t
-          z).1.val = ((x.val.1.1.1, x.val.1.2), x.val.2) ∧
-        (PLCell.faceProdIso ((Y.prodBase Y').cell (p.1.1, p.2)) (M.cell p.1.2) ((s₁, s₂), ⊤) t
-          z).2.val = x.val.1.1.2 := fun z hz =>
-    ⟨by rw [PLCell.faceProdIso_apply_fst_coe, hz], by rw [PLCell.faceProdIso_apply_snd_coe, hz]⟩
-  obtain ⟨k₁, k₂⟩ := key _ hy
-  have h₁ := (congrArg (fun z => z.1.1) k₁).symm
-  have h₂ := (congrArg (fun z => z.1.2) k₁).symm
-  have h₃ := (congrArg (fun z => z.2) k₁).symm
-  have h₄ := k₂.symm
+  have h₁ := (congrArg (fun z => z.1.1.1) hy).symm
+  have h₂ := (congrArg (fun z => z.1.1.2) hy).symm
+  have hY := prodBase_faceIso_apply Y Y' (p.1.1, p.2) ((s₁, s₂), ⊤)
   refine Prod.ext (Prod.ext (Prod.ext ?_ ?_) ?_) ?_
-  all_goals simp only [PLCell.Iso.hom_prod_apply]
   · refine (congrArg Prod.fst (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans ?_
-    rw [prodBase_faceIso_apply]
-    exact congrArg _ (Subtype.ext h₁)
-  · rw [prodBase_faceIso_apply]
-    exact congrArg _ (Subtype.ext h₂)
-  · rw [prodBase_faceIso_apply]
+    exact (congrArg _ (Subtype.ext h₁)).trans (congrArg (fun z => z.1.1) (hY _)).symm
+  · exact (congrArg _ (Subtype.ext h₂)).trans (congrArg (fun z => z.1.2) (hY _)).symm
+  · refine Eq.trans ?_ (congrArg (fun z => z.2) (hY _)).symm
     exact congrArg₂ (· + ·) (congrArg₂ (· - ·)
-      (congrArg (Y.faceShift p.1.1 s₁)
-        (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁)))
-      (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) h₃
+      ((prodMFSet_faceShift_apply Y M p.1 (s₁, t) _).trans
+        (congrArg (Y.faceShift p.1.1 s₁)
+          (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁))))
+      (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) (congrArg (fun z => z.1.2) hy).symm
   · exact (congrArg Prod.snd (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans
-      (congrArg _ (Subtype.ext h₄))
+      (congrArg _ (Subtype.ext (congrArg (fun z => z.2) hy).symm))
 
 /-- The **isomorphism of MF-sets of bases of the mixed associator**
 `(Y.prodMFSet M).prodBase Y' ≅ (Y.prodBase Y').prod M`: it acts on indices by
