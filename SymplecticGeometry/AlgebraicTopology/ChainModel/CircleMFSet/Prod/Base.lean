@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.MFSet
+public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitComap
 
 /-!
-# The MF-set of bases of the product of two circle MF-sets
+# The product of two circle MF-sets
 
 For circle MF-sets `Y` and `Y'` (`SymplecticGeometry.CircleMFSet`), the MF-set
 `SymplecticGeometry.CircleMFSet.prodBase Y Y'` is the MF-set of bases of their product. Its
@@ -32,7 +33,16 @@ of faces. Both come from `SymplecticGeometry.CircleMFSet.faceShift_top` and
 `Y.prodMFSet Y'.base`, whose face shifts are those of `Y` on the first factor, and to a circle
 MF-set with the space of `Y'` whose face shifts are those of `Y'` on the second factor.
 
-This is the MF-set of bases of the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
+The **product** `SymplecticGeometry.CircleMFSet.prod Y Y'` is the circle MF-set with these bases,
+the space `Y.space × Y'.space` with the diagonal action of the circle, whose orbit projection is
+a principal bundle by `SymplecticGeometry.exists_principalBundle_prod`, and at `(i, i')` the map
+`(n, n', u) ↦ (u • Y.map i n, Y'.map i' n')` of `SymplecticGeometry.CircleCell.prod`
+(`SymplecticGeometry.CircleMFSet.prod_circleCell`). Its face shift at a stratum `σ` is the face
+shift of `Y'` at `σ.1.2` on the coordinate in `N'`: acting by it on the image of a point under
+the face identification gives back the point, by the compatibility of `Y` and of `Y'` with their
+face shifts.
+
+This is the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
 trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle factor of
 `SymplecticGeometry.CircleCell.prod`.
 
@@ -40,6 +50,7 @@ trivial circle cells of `CircleMFSet/Basic.lean`, written with the extra circle 
 
 * `SymplecticGeometry.CircleMFSet.prodBase`: the MF-set of bases of the product of two circle
   MF-sets.
+* `SymplecticGeometry.CircleMFSet.prod`: the product of two circle MF-sets.
 
 ## Main results
 
@@ -338,6 +349,85 @@ theorem prodBase_faceIso_apply (p : Y.base.ι × Y'.base.ι)
       ((Y.prodBaseShift_def Y' p _ _).trans
         (congrArg₂ (· - ·) (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _)))
           (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _)))))
+
+/-! ### The product of two circle MF-sets -/
+
+/-- The face shift of the product of two circle MF-sets at a stratum `s` of the cell of `p`: the
+face shift of `Y'` at the second coordinate of `s.1`, on the second coordinate of the point of
+`N × N'`, through `PLCell.faceProdIso`. -/
+def prodFaceShift (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx)
+    (x : ((Y.prodBase Y').cell p).face s) : AddCircle (1 : ℝ) :=
+  Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
+    (PLCell.faceProdIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) PLCell.circle s.1 s.2 x).1).2
+
+/-- The face shift of the product of two circle MF-sets is the face shift of `Y'` at the second
+coordinate of `s.1`, on the second coordinate of the point. -/
+theorem prodFaceShift_apply (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx)
+    (x : ((Y.prodBase Y').cell p).face s) :
+    Y.prodFaceShift Y' p s x = Y'.faceShift p.2 s.1.2 ⟨x.val.1.2,
+      (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
+  congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
+    (congrArg Prod.snd (PLCell.faceProdIso_apply_fst_coe _))))
+
+/-- The face shift of the product of two circle MF-sets is piecewise linear. -/
+theorem isPLMap_prodFaceShift (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx) :
+    (((Y.prodBase Y').cell p).face s).triangulation.IsPLMap addCircle (Y.prodFaceShift Y' p s) :=
+  (Y'.isPLMap_faceShift p.2 s.1.2).comp
+    (PLCell.isPLMap_prod_snd.comp ((PLCell.Iso.isPLMap _).comp
+      (PLCell.isPLMap_prod_fst.comp (PLCell.Iso.isPLMap _))))
+
+/-- The **product of two circle MF-sets** `Y` and `Y'`: the circle MF-set with the MF-set of
+bases `prodBase Y Y'`, the space `Y.space × Y'.space` with the diagonal action of the circle, the
+map `((n, n'), u) ↦ (u • Y.map i n, Y'.map i' n')` of the product of circle cells
+`CircleCell.prod` at the index `(i, i')`, and at a stratum `s` the face shift of `Y'` at the
+second coordinate of `s.1`, on the second coordinate of the point. -/
+@[expose, implicit_reducible]
+def prod : CircleMFSet.{max v v'} where
+  base := Y.prodBase Y'
+  space := Y.space × Y'.space
+  exists_principalBundle := exists_principalBundle_prod Y'.space Y.exists_principalBundle
+  map p := ((Y.circleCell p.1).prod (Y'.circleCell p.2)).map
+  faceShift := Y.prodFaceShift Y'
+  isPLMap_faceShift := Y.isPLMap_prodFaceShift Y'
+  smul_map_faceIso p s x := by
+    have key : ∀ a a' u : AddCircle (1 : ℝ), a' + (a - a' + u) = u + a := fun _ _ _ => by abel
+    rw [prodFaceShift_apply, CircleCell.prod_map_apply, CircleCell.prod_map_apply,
+      prodBase_faceIso_apply, Prod.smul_mk, Prod.mk.injEq, circleCell_map, circleCell_map,
+      circleCell_map, circleCell_map, smul_smul, ← AddCircle.toCircle_add, key,
+      AddCircle.toCircle_add, mul_smul]
+    exact ⟨congrArg _ (Y.smul_map_faceIso p.1 _ _), Y'.smul_map_faceIso p.2 _ _⟩
+
+@[simp]
+theorem prod_base : (Y.prod Y').base = Y.prodBase Y' :=
+  (rfl)
+
+@[simp]
+theorem prod_space : (Y.prod Y').space = (Y.space × Y'.space) :=
+  (rfl)
+
+/-- The map of the product of two circle MF-sets at `p` sends `((n, n'), u)` to
+`(u • Y.map p.1 n, Y'.map p.2 n')`. -/
+@[simp]
+theorem prod_map_apply (p : Y.base.ι × Y'.base.ι) (x : (Y.prodBase Y').cell p) :
+    (Y.prod Y').map p x = (AddCircle.toCircle x.2 • Y.map p.1 x.1.1, Y'.map p.2 x.1.2) :=
+  CircleCell.prod_map_apply (Y.circleCell p.1) (Y'.circleCell p.2) x
+
+/-- The face shift of the product of two circle MF-sets at a stratum `s` of the cell of `p` is
+the face shift of `Y'` at the second coordinate of `s.1`, on the second coordinate of the
+point. -/
+@[simp]
+theorem prod_faceShift_apply (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx)
+    (x : ((Y.prodBase Y').cell p).face s) :
+    (Y.prod Y').faceShift p s x = Y'.faceShift p.2 s.1.2 ⟨x.val.1.2,
+      (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
+  Y.prodFaceShift_apply Y' p s x
+
+/-- The circle cell of an index `p` of the product of two circle MF-sets is the product of the
+circle cells of `p.1` and of `p.2`. -/
+@[simp]
+theorem prod_circleCell (p : Y.base.ι × Y'.base.ι) :
+    (Y.prod Y').circleCell p = (Y.circleCell p.1).prod (Y'.circleCell p.2) :=
+  (rfl)
 
 end CircleMFSet
 
