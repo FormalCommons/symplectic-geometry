@@ -178,9 +178,7 @@ noncomputable def smoothingZeroIso :
       refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans
         (Eq.trans ?_ (marking_point_moveSpecialPoints _ l).symm)
       refine Sigma.ext ?_ (heq_of_eq ?_)
-      · rw [← (C.smoothingComponentEquiv 0 h hy).symm_apply_apply
-          ((C.smoothing 0 h hy).marking.point l).1,
-          smoothingComponentEquiv_fst_marking_point_smoothing]
+      · rw [fst_marking_point_smoothing]
         exact smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass h hy _
       · rw [Diffeomorph.coe_refl, id, snd_marking_point_smoothing, smoothingPoint_zero]
 
