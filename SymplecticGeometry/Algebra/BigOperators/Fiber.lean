@@ -39,8 +39,8 @@ theorem prod_eq_prod_mul_prod_prod_fiber {α X M : Type*} [CommMonoid M] (q : α
   rw [← prod_subtype_mul_prod_subtype (fun a ↦ ∀ a', q a' = q a → a' = a) g]
   congr 1
   · convert rfl
-  · exact (prod_equiv (Equiv.sigmaSubtypeFiberEquivSubtype q
-      fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm) (fun y ↦ g y.snd.val) _ fun _ ↦ rfl).symm.trans
+  · exact (prod_equiv (Equiv.sigmaOneLtCardFiberEquiv q) (fun y ↦ g y.snd.val) _
+      fun y ↦ by rw [Equiv.coe_sigmaOneLtCardFiberEquiv_apply]).symm.trans
       (prod_sigma fun y : (Σ x : {x // 1 < Nat.card {a // q a = x}}, {a // q a = x.val}) ↦
         g y.snd.val)
 

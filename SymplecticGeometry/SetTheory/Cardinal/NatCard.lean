@@ -25,6 +25,8 @@ Supplements to `Mathlib/SetTheory/Cardinal/NatCard.lean`.
   elements exactly when some other element has the same image as `a`.
 * `Nat.finite_one_lt_card_fiber`: a map on a finite type has finitely many points whose fibre has
   at least two elements.
+* `Equiv.sigmaOneLtCardFiberEquiv`: for a map on a finite type, the elements of the fibres with at
+  least two elements are the elements that are not alone in their fibre.
 -/
 
 public section
@@ -64,5 +66,31 @@ instance finite_one_lt_card_fiber {α X : Type*} [Finite α] (q : α → X) :
     fun _ hx ↦ (Nat.card_pos_iff.1 (zero_lt_one.trans hx)).1.elim fun ⟨a, ha⟩ ↦ ⟨a, ha⟩
 
 end Nat
+
+namespace Equiv
+
+variable {α X : Type*} [Finite α] (q : α → X)
+
+/-- For a map `q` on a finite type, the pairs of a point `x` whose fibre has at least two elements
+and an element of that fibre are equivalent to the elements that are not alone in their fibre, by
+forgetting `x`. -/
+@[expose] def sigmaOneLtCardFiberEquiv :
+    (Σ x : {x // 1 < Nat.card {a // q a = x}}, {a // q a = x.val}) ≃
+      {a // ¬∀ a', q a' = q a → a' = a} :=
+  sigmaSubtypeFiberEquivSubtype q fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm
+
+@[simp]
+theorem coe_sigmaOneLtCardFiberEquiv_apply
+    (y : Σ x : {x // 1 < Nat.card {a // q a = x}}, {a // q a = x.val}) :
+    (sigmaOneLtCardFiberEquiv q y : α) = y.snd :=
+  rfl
+
+@[simp]
+theorem sigmaOneLtCardFiberEquiv_symm_apply (a : {a // ¬∀ a', q a' = q a → a' = a}) :
+    (sigmaOneLtCardFiberEquiv q).symm a =
+      ⟨⟨q a, (Nat.one_lt_card_fiber_iff q a).2 a.property⟩, ⟨a, rfl⟩⟩ :=
+  rfl
+
+end Equiv
 
 end
