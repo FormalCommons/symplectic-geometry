@@ -154,7 +154,9 @@ restriction to `U ⊓ V`, the proof follows.
   germ of a section of `F` over `f⁻¹ W` that comes from a section of `f_* F` over `W` is the
   image under `TopCat.Presheaf.stalkPushforward` of the germ of the latter.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
-  point outside the closure of the range of `f` is zero.
+  point outside the closure of the range of `f` is zero, and
+  `TopCat.Sheaf.isZero_stalk_pushforward_of_isClosed_range`: the same at a point outside the range
+  of `f` when that range is closed.
 * `TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed`: the same for the inclusion of a
   closed set, at a point outside it.
 -/
@@ -984,13 +986,20 @@ theorem isZero_stalk_pushforward_of_notMem_closure_range (f : X ⟶ Y) (F : X.Sh
     Category.assoc, Category.assoc,
     hZ.eq_of_src (Presheaf.germ _ _ _ _ ≫ 𝟙 _) (Presheaf.germ _ _ _ _ ≫ 0)]
 
+/-- The stalk of a pushforward `f_* F` vanishes at every point outside the range of `f` when that
+range is closed. -/
+theorem isZero_stalk_pushforward_of_isClosed_range (f : X ⟶ Y) (hf : IsClosed (Set.range f))
+    (F : X.Sheaf C) {y : Y} (hy : y ∉ Set.range f) :
+    IsZero (((pushforward C f).obj F).presheaf.stalk y) :=
+  isZero_stalk_pushforward_of_notMem_closure_range f F (by rwa [hf.closure_eq])
+
 /-- The stalk of the pushforward `i_* F` along the inclusion `i` of a closed set `s` vanishes at
 every point outside `s`. -/
 theorem isZero_stalk_pushforward_subtypeVal_of_isClosed {s : Set X} (hs : IsClosed s)
     (F : (TopCat.of s).Sheaf C) {x : X} (hx : x ∉ s) :
-    IsZero (((pushforward C (ofHom (ContinuousMap.subtypeVal s))).obj F).presheaf.stalk x) :=
-  isZero_stalk_pushforward_of_notMem_closure_range _ _ fun h ↦
-    hx (hs.closure_eq ▸ closure_mono (by rintro _ ⟨y, rfl⟩; exact y.property) h)
+    IsZero (((pushforward C (ofHom (ContinuousMap.subtypeVal s))).obj F).presheaf.stalk x) := by
+  have hr : Set.range (ofHom (ContinuousMap.subtypeVal s)) = s := by ext; simp
+  exact isZero_stalk_pushforward_of_isClosed_range _ (by rwa [hr]) F (by rwa [hr])
 
 end Zero
 

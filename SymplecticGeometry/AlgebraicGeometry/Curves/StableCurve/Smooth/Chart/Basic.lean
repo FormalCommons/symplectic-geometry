@@ -927,7 +927,7 @@ theorem eval_plumbNum_coordQuad_node_eq_zero (f : C.Flag) {s : C.Flag × Bool �
     MvPolynomial.eval (Sum.elim s t) (C.plumbNum (l.coordQuad (.node l f))) = 0 := by
   rw [plumbNum_def, map_mul, eval_det_plumbVector, eval_det_plumbVector]
   simp only [coe_coordQuad_node, Matrix.cons_val]
-  rcases l.crosses_quad_or_crosses_quad f (C.plumbComponent (l.coordQuad (.node l f))) with
+  rcases l.crosses_quad_or_crosses_quad f (C.crossRatioComponent (l.coordQuad (.node l f))) with
     ⟨h2, h3⟩ | ⟨h0, h1⟩
   · exact mul_eq_zero_of_right _ (C.det_markVector_eq_zero_of_crosses _
       (fun u ↦ ⟨_, C.plumbingMatrix_mulVec_of_eq_zero _ ht u⟩) h2 h3)
