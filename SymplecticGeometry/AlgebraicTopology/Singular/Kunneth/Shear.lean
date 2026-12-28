@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.AddCircle
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
 # The shear of a pair times the circle
@@ -149,13 +150,9 @@ private theorem singularHomologyMap_addPairMap_crossRelPairBilinear_crossRelPair
   rw [← singularHomologyCrossRelPairBilinear_apply, ← singularHomologyCrossRelPairBilinear_apply,
     singularHomologyCrossRelPairBilinear_naturality (𝟙 X) (fun _ hx ↦ hx) (addMap p)
       (mapsTo_addMap p)]
-  have : IsEmpty (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).snd :=
-    inferInstanceAs (IsEmpty (∅ : Set (of (AddCircle p))))
   -- `H₂(S, ∅; k)` vanishes, as `H₂(S; k)` does.
-  have := ModuleCat.subsingleton_of_isZero
-    ((AddCircle.isZero_singularHomology_of_two_le p (ModuleCat.of k k) (q := 2) le_rfl).of_iso
-      (asIso ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
-        (ModuleCat.of k k) 2)).symm)
+  have := ModuleCat.subsingleton_of_isZero (TopPair.isZero_singularHomology_ofSubset_empty _
+    (AddCircle.isZero_singularHomology_of_two_le p (ModuleCat.of k k) (q := 2) le_rfl))
   rw [Subsingleton.elim (TopPair.singularHomologyMap
     (TopPair.ofSubsetMap (addMap p) (mapsTo_addMap p)) (ModuleCat.of k k) 2 _) 0, map_zero]
 

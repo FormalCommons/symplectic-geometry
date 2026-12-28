@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
 import TauCeti.AlgebraicTopology.Singular.Contractible
-import TauCeti.AlgebraicTopology.Singular.Empty
+import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
 # The projection of a product of pairs to its first factor
@@ -76,11 +76,9 @@ theorem singularHomologyCrossRelPair_comp_singularHomologyMap_fst_eq_zero {p q n
     (B' := (∅ : Set (of PUnit.{u + 1}))) (𝟙 X)
     (fun _ h ↦ h) t (fun _ h ↦ h)
   -- `H_q(PUnit, ∅; S)` vanishes, as `H_q(PUnit; S)` does.
-  have : IsEmpty (TopPair.ofSubset (∅ : Set (of PUnit.{u + 1}))).snd :=
-    inferInstanceAs (IsEmpty (∅ : Set (of PUnit.{u + 1})))
   have hz : IsZero ((TopPair.ofSubset (∅ : Set (of PUnit.{u + 1}))).singularHomology S q) :=
-    (TauCeti.isZero_singularHomologyFunctor_of_contractibleSpace S (of PUnit.{u + 1}) hq).of_iso
-      (asIso ((TopPair.ofSubset (∅ : Set (of PUnit.{u + 1}))).singularHomologyπ S q)).symm
+    TopPair.isZero_singularHomology_ofSubset_empty S
+      (TauCeti.isZero_singularHomologyFunctor_of_contractibleSpace S (of PUnit.{u + 1}) hq)
   have hfac : TopPair.ofSubsetMap (𝟙 X ⊗ₘ t)
       (mapsTo_tensorHom_preimage_union (𝟙 X) t (fun _ h ↦ h) (fun _ h ↦ h)) ≫
       TopPair.ofSubsetMap (fst X (of PUnit.{u + 1}))

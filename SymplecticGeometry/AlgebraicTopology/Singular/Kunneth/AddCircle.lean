@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Projective
 public import SymplecticGeometry.AlgebraicTopology.Singular.Circle.AddCircle
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Projection
-import TauCeti.AlgebraicTopology.Singular.Empty
+import SymplecticGeometry.AlgebraicTopology.Singular.Empty
 
 /-!
 # The homology of a pair times the circle
@@ -100,7 +100,7 @@ private theorem exists_eq_singularHomologyCrossRelPairBilinear_add_mem (x₀ : A
   let S := of (AddCircle p)
   let R := ModuleCat.of k k
   let E := TopPair.ofSubset (∅ : Set S)
-  have : IsEmpty E.snd := inferInstanceAs (IsEmpty (∅ : Set S))
+  have : IsEmpty E.snd := TopPair.isEmpty_ofSubset_empty_snd S
   -- The classes of the form `c₀ × [x₀] + z`.
   let L := LinearMap.range ((singularHomologyCrossRelPairBilinear k X S A ∅ n 0 n rfl).flip
       (E.singularHomologyπ R 0 (TauCeti.singularHomology₀Section R x₀ 1))) ⊔ L₁
@@ -126,9 +126,8 @@ private theorem exists_eq_singularHomologyCrossRelPairBilinear_add_mem (x₀ : A
       rw [hb, LinearMap.map_smul]
       exact Submodule.mem_sup_right (L₁.smul_mem _ (hL₁ i h a))
     · -- `H_q(S, ∅; k)` vanishes for `q ≥ 2`, as `H_q(S; k)` does.
-      have := ModuleCat.subsingleton_of_isZero
-        ((AddCircle.isZero_singularHomology_of_two_le p R (q := j + 2) (by omega)).of_iso
-          (asIso (E.singularHomologyπ R (j + 2))).symm)
+      have := ModuleCat.subsingleton_of_isZero (TopPair.isZero_singularHomology_ofSubset_empty R
+        (AddCircle.isZero_singularHomology_of_two_le p R (q := j + 2) (by omega)))
       rw [Subsingleton.elim (E.singularHomologyπ R (j + 2) b) 0, map_zero]
       exact L.zero_mem
   obtain ⟨_, ⟨c₀, rfl⟩, z, hz, hyz⟩ := Submodule.mem_sup.1 (hL ▸ Submodule.mem_top : y ∈ L)
