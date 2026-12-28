@@ -50,6 +50,8 @@ Pardon's Appendix C.
   attached to the same cylinder as in `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_moveSpecialPoints`: its point of
   attachment is the new position of the flag point toward it.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachmentPoint_stratumDeform`: in the deformation
+  along the stratum, the point of attachment is the moved flag point toward the component.
 * `SymplecticGeometry.Floer.TrajectoryDomain.stratumDeform_zero`: the deformation at `0` is `D`.
 
 ## References
@@ -145,14 +147,13 @@ theorem length_moveSpecialPoints : (D.moveSpecialPoints x hx hfix).length = D.le
 /-- **The moved trajectory domain has the cylinders of `D`**: its `i`-th cylinder is the `i`-th
 cylinder of `D`. -/
 @[simp]
-theorem cylinders_moveSpecialPoints (i : Fin (D.length + 1)) :
-    (D.moveSpecialPoints x hx hfix).cylinders
-        (Fin.cast (congrArg (· + 1) (length_moveSpecialPoints hx hfix).symm) i) =
-      D.cylinders i := by
+theorem cylinders_moveSpecialPoints (i : Fin ((D.moveSpecialPoints x hx hfix).length + 1)) :
+    (D.moveSpecialPoints x hx hfix).cylinders i =
+      D.cylinders (Fin.cast (congrArg (· + 1) (length_moveSpecialPoints hx hfix)) i) := by
   refine cylinders_eq_of_isBetween _ ?_ ?_
-  · exact (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff hx).2 (D.isBetween_cylinders i)
-  · rw [Fin.val_cast]
-    exact (TreeCurve.dist_serreGraph_moveSpecialPoints hx _ _).trans (D.dist_cylinders i)
+  · exact (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff hx).2 (D.isBetween_cylinders _)
+  · exact (TreeCurve.dist_serreGraph_moveSpecialPoints hx _ _).trans
+      ((D.dist_cylinders _).trans (Fin.val_cast _ i))
 
 /-- **Each component of the moved trajectory domain is attached to the same cylinder as in
 `D`.** -/
@@ -242,6 +243,56 @@ deformation of its tree of spheres. -/
 theorem toTreeCurve_stratumDeform :
     (D.stratumDeform s hs hs₀).toTreeCurve = D.toTreeCurve.stratumDeform s hs :=
   (rfl)
+
+/- The next lemmas are those of `moveSpecialPoints`, applied through `stratumDeform_def` by
+unification, as for `TreeCurve.stratumDeform`: rewriting with `stratumDeform_def` fails, since
+their statements use an index or a component of `D` as one of the deformed domain. -/
+
+/-- The deformation of a trajectory domain along its stratum has as many cylinders as `D`. -/
+@[simp]
+theorem length_stratumDeform : (D.stratumDeform s hs hs₀).length = D.length :=
+  length_moveSpecialPoints _ _
+
+/-- **The deformation of a trajectory domain along its stratum has the cylinders of `D`**: its
+`i`-th cylinder is the `i`-th cylinder of `D`. -/
+@[simp]
+theorem cylinders_stratumDeform (i : Fin ((D.stratumDeform s hs hs₀).length + 1)) :
+    (D.stratumDeform s hs hs₀).cylinders i =
+      D.cylinders (Fin.cast (congrArg (· + 1) (length_stratumDeform hs hs₀)) i) :=
+  cylinders_moveSpecialPoints _ _ i
+
+/-- Each component of the deformation of a trajectory domain along its stratum is attached to
+the same cylinder as in `D`. -/
+@[simp]
+theorem attachedCylinder_stratumDeform (v : D.V) :
+    (D.stratumDeform s hs hs₀).attachedCylinder v = D.attachedCylinder v :=
+  attachedCylinder_moveSpecialPoints _ _ v
+
+/-- Each component of the deformation of a trajectory domain along its stratum is attached to
+the cylinder of the same index as in `D`. -/
+@[simp]
+theorem attachedIndex_stratumDeform (v : D.V) :
+    (D.stratumDeform s hs hs₀).attachedIndex v =
+      Fin.cast (congrArg (· + 1) (length_stratumDeform hs hs₀).symm) (D.attachedIndex v) :=
+  attachedIndex_moveSpecialPoints _ _ v
+
+/-- **The point of attachment in the deformation along the stratum.** If a branch `e` out of the
+cylinder to which `v` is attached leads toward `v`, the point of attachment of `v` in the
+deformed domain is the moved position `stratumPoint D s (inl e)` of the flag point of `e`. -/
+theorem attachmentPoint_stratumDeform {v : D.V} {e : (serreGraph D.data).E}
+    (he₀ : (serreGraph D.data).src e = D.attachedCylinder v)
+    (he : (serreGraph D.data).Crosses (D.attachedCylinder v) v e) :
+    (D.stratumDeform s hs hs₀).attachmentPoint v = D.stratumPoint s (.inl e) :=
+  attachmentPoint_moveSpecialPoints _ _ he₀ he
+
+/-- The point of attachment, in the deformation along the stratum, of a component `v` that is
+not a cylinder is the moved position of the flag point of the branch out of its attached
+cylinder toward `v`. -/
+theorem attachmentPoint_stratumDeform_of_notMem_range {v : D.V}
+    (hv : v ∉ range D.cylinders) :
+    (D.stratumDeform s hs hs₀).attachmentPoint v =
+      D.stratumPoint s (.inl (D.dartToward (D.ne_attachedCylinder hv).symm)) :=
+  attachmentPoint_moveSpecialPoints_of_notMem_range _ _ hv
 
 variable (D) in
 /-- **The deformation of a trajectory domain along its stratum at `0` is the domain itself.** -/
