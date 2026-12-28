@@ -384,19 +384,16 @@ theorem exists_isPLMap_smul_out_plShiftFace_simplexFaceIso {n : ℕ} {V W : (sim
           q.out (simplexFaceIso n V ⟨x.val, x.property.trans hWV⟩) := by
   let t : ((simplex.{0} n).face V).Idx := ⟨W, hWV⟩
   obtain ⟨c, hc, hcq⟩ := exists_isPLMap_smul_out_plShiftFace q ((simplexFaceIso n V).idxIso t)
-  let ψ := inv ((simplex.{0} n).faceFaceIso V t) ≫ Iso.face (simplexFaceIso n V) t
+  let ψ := simplexFaceFaceIso V t
   refine ⟨fun x => c (ψ x), hc.comp (Iso.isPLMap ψ), fun x => ?_⟩
-  -- The point of the face at `V` under `ψ x` is `x`.
-  have hψ : (ψ x).val = simplexFaceIso n V ⟨x.val, x.property.trans hWV⟩ := by
-    rw [CategoryTheory.comp_apply, Iso.face_apply_coe]
-    congr 1
-    exact Subtype.ext (by rw [← faceFaceIso_apply_coe, IsIso.inv_hom_id_apply])
+  have hz := inv_faceFaceIso_apply_coe_coe _ V t x
   have hx := MFSet.simplicial.{0}.faceIso_faceIso_apply_of_eq (i := ⟨n⟩) (s := V) (t := t)
     (inv ((simplex.{0} n).faceFaceIso V t) x) rfl rfl (MFSet.simplicial.faceIdx_faceIdx _ V t)
-    (ψ x) (by rw [CategoryTheory.comp_apply, Iso.face_apply_coe]; rfl) x
-    (by rw [← faceFaceIso_apply_coe, IsIso.inv_hom_id_apply])
+    (ψ x) (by rw [simplexFaceFaceIso_apply_coe]; exact congrArg _ (Subtype.ext hz.symm)) x
+    hz.symm
   dsimp only [MFSet.simplicial] at hx
-  rw [← hx, ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply, hcq, hψ]
+  rw [← hx, ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply, hcq,
+    simplexFaceFaceIso_apply_coe]
 
 omit [ContinuousSMul Circle E] in
 /-- Let `q` and `q'` be classes of maps from the standard simplices of the faces at `V` and `V'`
