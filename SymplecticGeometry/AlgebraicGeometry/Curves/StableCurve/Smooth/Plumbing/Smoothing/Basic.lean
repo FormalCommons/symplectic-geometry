@@ -153,6 +153,9 @@ noncomputable def smoothingMoebius (u : C.V) : GL (Fin 2) ℂ :=
     (det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (fun _ hf ↦ hf)
       (C.data.contractClass_contractBase _ _))
 
+/-- The matrix of `C.smoothingMoebius x t u` is the transition matrix of the plumbing matrices
+from `u` to the base component of its class. -/
+@[simp]
 theorem coe_smoothingMoebius (u : C.V) :
     (C.smoothingMoebius x t u : Matrix (Fin 2) (Fin 2) ℂ) =
       C.transitionMatrix (C.plumbingMatrix x t)
