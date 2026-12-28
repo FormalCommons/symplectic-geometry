@@ -20,8 +20,8 @@ with these two isomorphisms: at a sheaf `F` on `X`, the morphism
 `H.inv^* (G ∘ F) ⟶ H.hom_* (G ∘ F)` at `G ∘ F` is the composite of moving `G` past the pullback,
 `G` applied to the morphism at `F`, and moving `G` back past the pushforward
 (`TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj`). The form
-`TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app` compares the two
-morphisms `H.inv^* (G ∘ F) ⟶ G ∘ H.hom_* F`.
+`pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_pushforwardSheafComposeIso_inv`, in
+the namespace `TopCat.Sheaf`, compares the two morphisms `H.inv^* (G ∘ F) ⟶ G ∘ H.hom_* F`.
 
 The proof compares the two sides on stalks, where each of the maps involved is described: the
 identification is the identity on stalks
@@ -113,7 +113,8 @@ morphism `H.inv^* (G ∘ F) ⟶ H.hom_* (G ∘ F)` of `TopCat.Sheaf.pullbackInvI
 `TopCat.Sheaf.pushforwardSheafComposeIso`, and the isomorphism `H.inv^* (G ∘ F) ≅ G ∘ H.inv^* F`
 of `TopCat.Sheaf.pullbackSheafComposeIso` followed by `G` applied to the morphism at `F`. -/
 @[reassoc]
-theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_inv_app (F : X.Sheaf A) :
+theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_pushforwardSheafComposeIso_inv
+    (F : X.Sheaf A) :
     (pullbackInvIsoPushforwardHom B H).hom.app ((sheafCompose _ G).obj F) ≫
         (pushforwardSheafComposeIso G H.hom F).inv =
       (pullbackSheafComposeIso G H.inv).hom.app F ≫
