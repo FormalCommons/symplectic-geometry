@@ -1144,7 +1144,7 @@ The steps, in building order:
    `MFSet.simplicial`, which `MFSet.simplicialChainsIso` already matches
    with the singular signs. Natural in `X`. No blockers.
 3. **The circle MF-set of lifted simplices up to PL shifts**,
-   `CircleMFSet/SimplicialPL.lean`. For `hE : HasPrincipalOrbitBundle
+   `CircleMFSet/Simplicial/PL.lean`. For `hE : HasPrincipalOrbitBundle
    Circle E`, `CircleMFSet.simplicialPL hE`: its indices are pairs of `n`
    and a class of continuous maps `simplex n → E` for the relation
    $g\sim p\cdot g$ with $p$ PL to the circle; its base MF-set has the cells
