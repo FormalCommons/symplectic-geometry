@@ -40,6 +40,8 @@ sign enters only where a sphere is glued to another surface:
 ## Main definitions
 
 * `SymplecticGeometry.sphericalClass v`: the spherical class of `v : C(OnePoint ℂ, X)`.
+* `SymplecticGeometry.sphericalClassFun v`: the same for a map `v : OnePoint ℂ → X`, extended by
+  `0` to the maps that are not continuous.
 
 ## Main results
 
@@ -47,7 +49,8 @@ sign enters only where a sphere is glued to another surface:
   Hurewicz homomorphism `SymplecticGeometry.hurewiczSphericalHom (v ∞) 1`.
 * `SymplecticGeometry.coe_sphericalClass_eq_mapFundamentalClass`: in `H₂(X; ℤ)` it is the class
   `v_*[S²]` for the complex orientation.
-* `SymplecticGeometry.sphericalClass_const`: a constant map has class `0`.
+* `SymplecticGeometry.sphericalClass_const`: a constant map has class `0`; so does
+  `sphericalClassFun` (`SymplecticGeometry.sphericalClassFun_const`).
 * `SymplecticGeometry.sphericalClass_comp`: naturality under continuous maps `X → Y`.
 * `SymplecticGeometry.sphericalClass_eq_of_homotopic`: freely homotopic maps have the same class.
 * `SymplecticGeometry.sphericalClass_comp_of_homotopic_id`: precomposing with a self-map of the
@@ -116,6 +119,39 @@ theorem sphericalClass_const (x : X) : sphericalClass (ContinuousMap.const (OneP
   rw [coe_sphericalClass, AddSubgroup.coe_zero]
   exact (congrArg (fun a ↦ hurewiczIntHom X x 1 (Additive.ofMul a))
     (map_continuousMap_const_apply_eq_one x rfl _)).trans (map_zero _)
+
+open Classical in
+/-- The spherical class of a map `v : OnePoint ℂ → X` that is not assumed continuous: its
+`sphericalClass` if it is continuous, and `0` otherwise. This lets the class be summed, like any
+function of maps, over families of maps whose continuity is known only term by term. -/
+def sphericalClassFun (v : OnePoint ℂ → X) : sphericalClasses X 1 :=
+  if hv : Continuous v then sphericalClass ⟨v, hv⟩ else 0
+
+open Classical in
+/-- The definition of `sphericalClassFun`. -/
+theorem sphericalClassFun_def (v : OnePoint ℂ → X) :
+    sphericalClassFun v = if hv : Continuous v then sphericalClass ⟨v, hv⟩ else 0 :=
+  (rfl)
+
+/-- On a continuous map, `sphericalClassFun` is its spherical class. -/
+theorem sphericalClassFun_of_continuous {v : OnePoint ℂ → X} (hv : Continuous v) :
+    sphericalClassFun v = sphericalClass ⟨v, hv⟩ := by
+  simp only [sphericalClassFun_def, hv, dite_true]
+
+/-- On a map that is not continuous, `sphericalClassFun` is `0`. -/
+theorem sphericalClassFun_of_not_continuous {v : OnePoint ℂ → X} (hv : ¬Continuous v) :
+    sphericalClassFun v = 0 := by
+  simp only [sphericalClassFun_def, hv, dite_false]
+
+/-- On a bundled continuous map, `sphericalClassFun` is its spherical class. -/
+@[simp]
+theorem sphericalClassFun_coe (v : C(OnePoint ℂ, X)) : sphericalClassFun v = sphericalClass v :=
+  sphericalClassFun_of_continuous v.continuous
+
+/-- A constant map has `sphericalClassFun` equal to `0`. -/
+@[simp]
+theorem sphericalClassFun_const (x : X) : sphericalClassFun (fun _ : OnePoint ℂ ↦ x) = 0 :=
+  (sphericalClassFun_of_continuous continuous_const).trans (sphericalClass_const x)
 
 /-- **Naturality of the spherical class**: the spherical class of `f ∘ v` is the image of that of
 `v` under the map `f_*` of spherical classes. -/

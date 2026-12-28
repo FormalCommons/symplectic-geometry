@@ -24,11 +24,12 @@ a relative `p`-cycle `a` of `(M, L)` and a relative `q`-cycle `b` of `(M', L')` 
 M.orderedProdLex L')`, for `p + q = n`. This file shows that the comparison of relative ordered
 simplicial homology with relative singular homology,
 `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology`, carries the class of that cycle to
-the cross product of pairs `TopCat.singularHomologyCrossRelPair` of the classes of `a` and `b`,
-with the unitor `k ⊗ k ≅ k` on coefficients, read in the pair of polyhedra of the staircase product
+the cross product of pairs with coefficients in `k`, `TopCat.singularHomologyCrossRelPairLinear`
+(`TopCat.singularHomologyCrossRelPair` with the unitor `k ⊗ k ≅ k` on coefficients), of the classes
+of `a` and `b`, read in the pair of polyhedra of the staircase product
 through `AbstractSimplicialComplex.orderedProdLexPolyhedronPairIso`, which on ambient spaces is the
 inverse of `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph`
-(`singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology`, in the
+(`singularHomologyCrossRelPairLinear_relativeOrderedSimplicialHomologyIsoSingularHomology`, in the
 namespace `TauCeti.OrderedSimplicialChain`).
 
 The proof passes to chains. The comparison is the homology map of the relative affine singular
@@ -44,7 +45,7 @@ cubical cross product.
 
 ## Main results
 
-* `singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology`, in
+* `singularHomologyCrossRelPairLinear_relativeOrderedSimplicialHomologyIsoSingularHomology`, in
   `TauCeti.OrderedSimplicialChain`: the comparison carries the class of the relative staircase
   product of two relative cycles to the cross product of pairs of their classes.
 
@@ -79,19 +80,18 @@ pairs.** Let `a` be a relative `p`-cycle of `(M, L)` and `b` a relative `q`-cycl
 with `L ≤ M`, `L' ≤ M'` and `p + q = n`. Send their classes to the relative singular homology of
 the pairs of polyhedra by `relativeOrderedSimplicialHomologyIsoSingularHomology`, and move them
 along `TopPair.ofSubsetPreimageValIso` to the pairs of subsets `(|M|, A)` and `(|M'|, B)`. Their
-cross product of pairs `TopCat.singularHomologyCrossRelPair`, followed by the unitor `k ⊗ k ≅ k`
-on coefficients and by `orderedProdLexPolyhedronPairIso`, is the image under the comparison for
+cross product of pairs with coefficients in `k`, `TopCat.singularHomologyCrossRelPairLinear`,
+followed by `orderedProdLexPolyhedronPairIso`, is the image under the comparison for
 the staircase product pair of the class of the relative staircase product
 `relativeStaircaseProdCycles k M L M' L' p q n hn a b`. -/
-theorem singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingularHomology
+theorem singularHomologyCrossRelPairLinear_relativeOrderedSimplicialHomologyIsoSingularHomology
     (hprod : (K.orderedProd K').faces.Finite) (h : L ≤ M) (h' : L' ≤ M') {p q n : ℕ}
     (hn : p + q = n) (a : (relativeOrderedSimplicialChainComplex K k M L).cycles p)
     (b : (relativeOrderedSimplicialChainComplex K' k M' L').cycles q) :
-    (TopCat.singularHomologyCrossRelPair (TopCat.of (realizationPolyhedron K M))
+    (TopCat.singularHomologyCrossRelPairLinear k (TopCat.of (realizationPolyhedron K M))
           (TopCat.of (realizationPolyhedron K' M'))
           (Subtype.val ⁻¹' realizationPolyhedron K L) (Subtype.val ⁻¹' realizationPolyhedron K' L')
-          (ModuleCat.of k k) (ModuleCat.of k k) p q n hn ≫
-        TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} k))).hom _ n ≫
+          p q n hn ≫
         TopPair.singularHomologyMap (K.orderedProdLexPolyhedronPairIso K' hprod h h').hom
           (ModuleCat.of k k) n).hom
       ((TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso
@@ -111,7 +111,8 @@ theorem singularHomologyCrossRelPair_relativeOrderedSimplicialHomologyIsoSingula
           (relativeStaircaseProdCycles k M L M' L' p q n hn a b)) := by
   subst hn
   simp only [relativeOrderedSimplicialHomologyIsoSingularHomology_hom_eq_homologyMap,
-    TopPair.singularHomologyCoefficientMap_def, TopCat.singularHomologyCrossRelPair_def]
+    TopCat.singularHomologyCrossRelPairLinear_def, TopPair.singularHomologyCoefficientMap_def,
+    TopCat.singularHomologyCrossRelPair_def]
   -- a map of pairs acts on homology as the homology map of its chain map, by definition
   dsimp only [TopPair.singularHomologyMap, SSetPair.homologyMap]
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, moduleCat_homologyMap_homologyπ]
