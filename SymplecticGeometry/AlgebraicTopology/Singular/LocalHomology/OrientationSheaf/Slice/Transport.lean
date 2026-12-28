@@ -46,8 +46,7 @@ through `Module.Invertible.linearMapEquivOfEquivTensor` and the stalk isomorphis
 square for these (`linearMapEquivOfEquivTensor_orientationSheafStalkEquiv_homeomorph`). The other
 steps are read on stalks by
 `TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app` (the base change morphism),
-`TopCat.Sheaf`'s
-`stalkCompIso_ihom_stalkPushforward_sheafPushforwardContinuousCompSheafComposeIso_hom_apply`
+`TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_pushforwardSheafComposeIso_hom_apply`
 (the twisted base change morphism followed by the twist moved past the pushforward),
 `TopCat.Presheaf.stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply` (the action
 of `L` through the twist), and
@@ -366,11 +365,11 @@ theorem sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationShea
     (Homeomorph.isHomeomorph _) x).hom.hom ?_
   refine (stalkFunctor_map_sliceOrientationSheafIso_hom h k ⟨x, hxC⟩ _).trans ?_
   refine congrArg _ (congrArg ModuleCat.Hom.hom ?_)
+  have hΛ := TopCat.Sheaf.stalkCompIso_ihom_stalkPushforward_pushforwardSheafComposeIso_hom_apply
+    Λ (TopCat.ofHom φC.toContinuousMap) BC x t
+  rw [TopCat.Sheaf.pushforwardSheafComposeIso_hom] at hΛ
   exact (congrArg (· ≫ (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) ι
-    (orientationSheaf k T I) x).inv)
-    (open TopCat.Sheaf in
-      stalkCompIso_ihom_stalkPushforward_sheafPushforwardContinuousCompSheafComposeIso_hom_apply
-        Λ (TopCat.ofHom φC.toContinuousMap) BC x t)).trans (Category.assoc _ _ _)
+    (orientationSheaf k T I) x).inv) hΛ).trans (Category.assoc _ _ _)
 
 /-- **The slice isomorphism intertwines the transports along `φ_C`.** With `φ`, `φ_C` and `L` as
 in `sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom`: the
