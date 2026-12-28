@@ -32,6 +32,9 @@ are the stages of the inductions on dimension that extend a structure given on t
   dimensions of the strata of the face at `s`.
 * `SymplecticGeometry.MFSet.dim_top_faceIdx_le`: the cells of the face indices of `i` have
   dimension at most that of `Y.cell i`.
+* `SymplecticGeometry.MFSet.codimOneFaceEquiv`: the strata of codimension one of
+  `Y.cell (Y.faceIdx i s)` correspond to the strata `t < s` of `Y.cell i` of codimension one in
+  `s`.
 * `SymplecticGeometry.MFSet.map_injective_of_simplicial`: a morphism from the standard simplicial
   MF-set is injective on indices, its cells having distinct dimensions.
 * `SymplecticGeometry.MFSet.faceIdx_mem_rangeUnionDimLt`: the indices in the range of a morphism
@@ -74,6 +77,41 @@ theorem dim_top_faceIdx_le (i : Y.ι) (s : (Y.cell i).Idx) :
     (Y.cell (Y.faceIdx i s)).dim ⊤ ≤ (Y.cell i).dim ⊤ := by
   rw [dim_top_faceIdx]
   exact (Y.cell i).dim_strictMono.monotone le_top
+
+/-- The strata of codimension one of the cell `Y.cell (Y.faceIdx i s)` correspond to the strata
+`t < s` of `Y.cell i` of codimension one in `s`, through the face identification of `Y` at `s`. -/
+noncomputable def codimOneFaceEquiv (i : Y.ι) (s : (Y.cell i).Idx) :
+    {t : (Y.cell i).Idx // t < s ∧ (Y.cell i).dim s = (Y.cell i).dim t + 1} ≃
+      {t' : (Y.cell (Y.faceIdx i s)).Idx //
+        (Y.cell (Y.faceIdx i s)).dim ⊤ = (Y.cell (Y.faceIdx i s)).dim t' + 1} where
+  toFun t := ⟨(Y.faceIso i s).idxIso ⟨t.val, t.property.1.le⟩,
+    (dim_top_faceIdx i s).trans (t.property.2.trans
+      (congrArg (· + 1) (dim_idxIso_faceIso i s ⟨t.val, t.property.1.le⟩).symm))⟩
+  invFun t' :=
+    have hdim : (Y.cell (Y.faceIdx i s)).dim t'.val =
+        (Y.cell i).dim ((Y.faceIso i s).idxIso.symm t'.val).val :=
+      (congrArg _ (OrderIso.apply_symm_apply _ t'.val).symm).trans (dim_idxIso_faceIso _ _ _)
+    have htop := dim_top_faceIdx i s
+    ⟨((Y.faceIso i s).idxIso.symm t'.val).val,
+      lt_of_le_of_ne ((Y.faceIso i s).idxIso.symm t'.val).property fun h => by
+        have := t'.property; rw [h] at hdim; omega,
+      by have := t'.property; omega⟩
+  left_inv t := Subtype.ext (congrArg (fun v : ((Y.cell i).face s).Idx => v.val)
+    ((Y.faceIso i s).idxIso.symm_apply_apply ⟨t.val, t.property.1.le⟩))
+  right_inv t' := Subtype.ext ((Y.faceIso i s).idxIso.apply_symm_apply t'.val)
+
+@[simp]
+theorem codimOneFaceEquiv_apply_coe (i : Y.ι) (s : (Y.cell i).Idx)
+    (t : {t : (Y.cell i).Idx // t < s ∧ (Y.cell i).dim s = (Y.cell i).dim t + 1}) :
+    (codimOneFaceEquiv i s t).val = (Y.faceIso i s).idxIso ⟨t.val, t.property.1.le⟩ :=
+  (rfl)
+
+@[simp]
+theorem codimOneFaceEquiv_symm_apply_coe (i : Y.ι) (s : (Y.cell i).Idx)
+    (t' : {t' : (Y.cell (Y.faceIdx i s)).Idx //
+      (Y.cell (Y.faceIdx i s)).dim ⊤ = (Y.cell (Y.faceIdx i s)).dim t' + 1}) :
+    ((codimOneFaceEquiv i s).symm t').val = ((Y.faceIso i s).idxIso.symm t'.val).val :=
+  (rfl)
 
 /-- A morphism from the standard simplicial MF-set is injective on indices: the cell of the image
 of `n` is isomorphic to the standard `n`-simplex, so its greatest stratum has dimension `n`. -/

@@ -941,8 +941,8 @@ theorem IsGluingTower.isBrokenChainRecord_of_isBrokenEndChainsChart
   -- The broken chain is the value of `e` at the corner `0` of the cube.
   have hq : ((0 : Fin k → ℝ), s, v₀) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) :=
     ⟨fun _ _ ↦ ⟨le_rfl, ha⟩, hs, hv₀⟩
-  have he₀ : (e ⟨_, hq⟩ : Chains M (n + 1)) = P (0, s, v₀) := by
-    rw [(isPadEndsChart_def.1 he.isPadEndsChart _).1, Fin.padEnds_zero]
+  have he₀ : (e ⟨_, hq⟩ : Chains M (n + 1)) = P (0, s, v₀) :=
+    he.isPadEndsChart.coe_apply_of_fst_eq_zero rfl
   have hmem := IsGluingTower.chainLevelPoints_mem_brokenTrajectorySpace D ht hΦ hcrit he
     (fun h ↦ hne.ne (congrArg f h).symm) hlv ⟨_, hq⟩
   rw [he₀] at hmem
