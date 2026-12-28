@@ -102,9 +102,15 @@ not change `crossRatioComponent` either (`TreeCurve.crossRatioComponent_markAt_c
 Moving the new mark from `v` to the other end `v'` of a branch keeps its projection onto every
 other component, since such a component sees `v` and `v'` in the same direction
 (`TreeCurve.flagPointToward_tgt_of_ne`); so it keeps the projections of all the marks onto that
-component (`TreeCurve.pointToward_markAt_eq_of_ne`). `Smooth/Plumbing/Branch.lean` goes on from
-there: through the tree with a new sphere at the node of the branch, `crossRatioComponent`
-stays the same unless it is `v` for the new mark on `v` and `v'` for the new mark on `v'`
+component (`TreeCurve.pointToward_markAt_eq_of_ne`). If the matrix `M e` of the branch sends the
+coordinates `w'` of the new mark on `v'` to a nonzero multiple of its coordinates `w` on `v`, and
+`M e * M e.rev` is a nonzero scalar, then moving the new mark scales the vector of each mark on a
+fixed component by a nonzero factor (`TreeCurve.exists_markVector_markAt_eq_smul`), and `M e`
+carries the vectors on `v'` to nonzero multiples of the vectors on `v`
+(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). `Smooth/Plumbing/Branch.lean` goes on from
+there: through the tree with a new sphere at the node of the branch,
+`crossRatioComponent` stays the same unless it is `v` for the new mark on `v` and `v'` for the
+new mark on `v'`
 (`TreeCurve.crossRatioComponent_markAt_eq_or`).
 
 ## Main definitions
@@ -1027,6 +1033,55 @@ theorem pointToward_markAt_eq_of_ne {u : C.V} (huv : u ≠ v) (huv' : u ≠ v') 
   · rw [C.pointToward_markAt_none_of_ne _ _ hz huv, C.pointToward_markAt_none_of_ne _ _ hz' huv',
       ← hv, ← hv', flagPointToward_tgt_of_ne (hv ▸ huv) (hv' ▸ huv')]
   · rw [pointToward_markAt_some, pointToward_markAt_some]
+
+section Field
+
+open Matrix
+
+variable {K : Type*} [Field K] {M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K}
+  {w w' : Fin 2 → K} {c k : K}
+
+include hv hv' in
+/-- **Moving the new mark across a branch, on a common component.** Let the branch `e` join `v`
+to `v'`, with `M e *ᵥ w' = c • w` and `M e * M e.rev = k • 1` for `c, k ≠ 0`. Give the new
+mark the coordinates `w` on `v` and `w'` on `v'`, and the old marks the coordinates `m`. Then
+on every component `u`, the vector of each mark for the new mark on `v'` is a nonzero multiple of
+its vector for the new mark on `v`. -/
+theorem exists_markVector_markAt_eq_smul (hc : c ≠ 0) (hk : k ≠ 0)
+    (hw : M e *ᵥ w' = c • w) (hM : M e * M ((serreGraph C.data).rev e) = k • 1)
+    (m : L → Fin 2 → K) (u : C.V) (a : Option L) :
+    ∃ d : K, d ≠ 0 ∧ (C.markAt v' z' hz').markVector M (fun o ↦ o.elim w' m) u a =
+      d • (C.markAt v z hz).markVector M (fun o ↦ o.elim w m) u a := by
+  rcases a with _ | l
+  · simp only [markVector_markAt_none, Option.elim_none]
+    subst hv hv'
+    exact C.exists_transitionMatrix_tgt_mulVec_eq_smul hc hk hw hM u
+  · refine ⟨1, one_ne_zero, ?_⟩
+    simp only [one_smul, markVector_markAt_some, Option.elim_some]
+
+include hv hv' in
+/-- **Moving the new mark across a branch, on its two ends.** Let the branch `e` join `v` to `v'`,
+with `M e *ᵥ w' = c • w` and `M e * M e.rev = k • 1` for `c, k ≠ 0`. Give the new mark the
+coordinates `w` on `v` and `w'` on `v'`, and the old marks the coordinates `m`. Then `M e`
+sends the vector of each mark on `v'`, for the new mark on `v'`, to a nonzero multiple of its
+vector on `v`, for the new mark on `v`. -/
+theorem exists_mulVec_markVector_markAt_eq_smul (hc : c ≠ 0) (hk : k ≠ 0)
+    (hw : M e *ᵥ w' = c • w) (hM : M e * M ((serreGraph C.data).rev e) = k • 1)
+    (m : L → Fin 2 → K) (a : Option L) :
+    ∃ d : K, d ≠ 0 ∧ M e *ᵥ (C.markAt v' z' hz').markVector M (fun o ↦ o.elim w' m) v' a =
+      d • (C.markAt v z hz).markVector M (fun o ↦ o.elim w m) v a := by
+  rcases a with _ | l
+  · refine ⟨c, hc, ?_⟩
+    simp only [markVector_markAt_none, transitionMatrix_self, one_mulVec, Option.elim_none, hw]
+  · rw [markVector_markAt_some, markVector_markAt_some, markVector_def, markVector_def,
+      mulVec_mulVec]
+    subst hv hv'
+    obtain ⟨d, hd, hdp⟩ := C.exists_transitionMatrix_tgt_eq_smul_mul hk hM (C.marking.point l).1
+    refine ⟨d * k, mul_ne_zero hd hk, ?_⟩
+    rw [hdp, Matrix.mul_smul, ← Matrix.mul_assoc, hM, Matrix.smul_mul, Matrix.one_mul,
+      smul_smul, smul_mulVec, Option.elim_some, Option.elim_some]
+
+end Field
 
 end MarkAtBranch
 

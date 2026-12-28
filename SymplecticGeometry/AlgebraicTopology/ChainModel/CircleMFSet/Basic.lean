@@ -218,6 +218,20 @@ theorem inv_circleShearFaceIso_apply_add (i : B.ι) (s : ((B.cell i).prod PLCell
       (congrArg (· + b) (congrArg Prod.snd hz))
   rw [← hz', IsIso.hom_inv_id_apply]
 
+/-- The second coordinate of the inverse of `MFSet.circleShearFaceIso` at a stratum `s` is the
+second coordinate of the point minus the shift `c i s.1` at the first coordinate of the
+inverse. -/
+theorem inv_circleShearFaceIso_apply_snd (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (q : (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) :
+    (inv (B.circleShearFaceIso c hc i s) q).val.2 =
+      HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2
+        (c i _ ⟨(inv (B.circleShearFaceIso c hc i s) q).val.1,
+          (PLCell.prod_stratum_le_iff.1 (inv (B.circleShearFaceIso c hc i s) q).property).1⟩) := by
+  obtain ⟨z, rfl⟩ : ∃ z, B.circleShearFaceIso c hc i s z = q := ⟨_, IsIso.inv_hom_id_apply _ q⟩
+  simp only [IsIso.hom_inv_id_apply]
+  exact eq_sub_of_add_eq' (G := AddCircle (1 : ℝ))
+    (congrArg Prod.snd (circleShearFaceIso_apply i s z)).symm
+
 variable (B) in
 /-- The product of the cell of `j` with the circle, read through the cast along an equality of
 indices `j = j'`: the cast of the first coordinate. -/
