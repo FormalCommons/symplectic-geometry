@@ -7,12 +7,18 @@ module
 
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
 public import Mathlib.GroupTheory.GroupAction.Defs
+public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
 # Preimages of sets of orbits
 
 For an action of a group `G` on `α`, the preimage under the quotient map `α → α ⧸ G` of any set
 of orbits is invariant under `G` (`MulAction.smul_preimage_orbitRel_mk`).
+
+For an action on a sum `α ⊕ β`, whose orbits are those of `α` and those of `β` (Tau Ceti's
+`TauCeti.MulAction.orbitRelQuotientSumEquiv`), the points over the orbits that come from a set of
+orbits of one summand are the points of that summand over that set
+(`MulAction.preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inl` and `_inr`).
 -/
 
 public section
@@ -30,6 +36,30 @@ theorem smul_preimage_orbitRel_mk {G α : Type*} [Group G] [MulAction G α]
   ext x
   rw [Set.mem_smul_set_iff_inv_smul_mem, Set.mem_preimage, Set.mem_preimage,
     orbitRel.Quotient.quotient_smul_eq]
+
+section Sum
+
+variable {G α β : Type*} [Group G] [MulAction G α] [MulAction G β]
+
+/-- The points of `α ⊕ β` whose orbits come from a set `s` of orbits of `α` are the points
+`Sum.inl x` with the orbit of `x` in `s`. -/
+theorem preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inl
+    (s : Set (Quotient (orbitRel G α))) :
+    Quotient.mk (orbitRel G (α ⊕ β)) ⁻¹'
+        (TauCeti.MulAction.orbitRelQuotientSumEquiv ⁻¹' (Sum.inl '' s)) =
+      Sum.inl '' (Quotient.mk (orbitRel G α) ⁻¹' s) := by
+  ext (x | y) <;> simp [← Quotient.mk''_eq_mk]
+
+/-- The points of `α ⊕ β` whose orbits come from a set `s` of orbits of `β` are the points
+`Sum.inr y` with the orbit of `y` in `s`. -/
+theorem preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inr
+    (s : Set (Quotient (orbitRel G β))) :
+    Quotient.mk (orbitRel G (α ⊕ β)) ⁻¹'
+        (TauCeti.MulAction.orbitRelQuotientSumEquiv ⁻¹' (Sum.inr '' s)) =
+      Sum.inr '' (Quotient.mk (orbitRel G β) ⁻¹' s) := by
+  ext (x | y) <;> simp [← Quotient.mk''_eq_mk]
+
+end Sum
 
 end MulAction
 
