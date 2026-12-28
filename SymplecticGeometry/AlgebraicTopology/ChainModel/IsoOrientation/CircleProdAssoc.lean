@@ -121,9 +121,9 @@ theorem orientationEquiv_prodAssocBaseIso_orientationProd_tmul (s : X.base.Idx)
   -- the dimension of `X''.base × S¹` at `(s'', ⊤)`, past which the first circle coordinate moves
   have hd : circle.dim ⊤ * (X''.base.prod circle).dim (s'', ⊤) = X''.base.dim s'' + 1 := by
     rw [PLCell.prod_dim, circle_dim, one_mul]
-  -- In the three proofs of equalities of indices below, `rfl` unfolds the local `u`.
+  -- In the two proofs of equalities of indices below that end in `rfl`, it unfolds the local `u`.
   rw [PLCell.Iso.orientationEquiv_congr (prodAssocBaseIso_def X X' X'') _
-      (by simp only [comp_idxIso, OrderIso.trans_apply, h₁, h₂, h₃, h₄]; rfl),
+      (by rw [← prodAssocBaseIso_def, prodAssocBaseIso_idxIso_apply_mk]),
     PLCell.Iso.orientationEquiv_comp _ _ h₁
       (by simp only [comp_idxIso, OrderIso.trans_apply, h₂, h₃, h₄]; rfl),
     PLCell.Iso.orientationEquiv_comp _ _ h₂
