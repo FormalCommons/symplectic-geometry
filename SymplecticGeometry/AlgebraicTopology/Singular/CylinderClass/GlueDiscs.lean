@@ -260,7 +260,7 @@ theorem continuous_glueDiscs [TopologicalSpace X] [Finite ι] (hw : Continuous w
   have hcl : ∀ ik, closure (discTranslates z r ik) = discTranslates z r ik :=
     fun ik ↦ (isClosed_discTranslates ik).closure_eq
   rw [glueDiscs_def]
-  refine continuous_patch hw ?_ (fun ik ↦ ?_) (fun ik q hq ↦ ?_) ?_
+  refine continuous_patch hw.continuousOn ?_ (fun ik ↦ ?_) (fun ik q hq ↦ ?_) ?_
   · simpa only [hcl] using locallyFinite_discTranslates hD
   · rw [hcl]
     exact (hg ik.1).comp (Continuous.continuousOn (by fun_prop)) fun _ hq ↦ mem_discTranslates.1 hq

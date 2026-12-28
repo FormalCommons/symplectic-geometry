@@ -20,8 +20,9 @@ are pairwise disjoint.
 
 The continuity statement `Set.continuous_patch` extends Mathlib's `continuous_piecewise` to a
 locally finite family: if the closures of the sets `A i` are pairwise disjoint and form a locally
-finite family, and each `f i` is continuous on the closure of `A i` and agrees with `w` on its
-frontier, the patched map of a continuous `w` is continuous. The proof joins
+finite family, each `f i` is continuous on the closure of `A i` and agrees with `w` on its
+frontier, and `w` is continuous on the closure of the complement of the union of the sets `A i`,
+then the patched map is continuous. The proof joins
 `LocallyFinite.continuousOn_iUnion` on the union of the closures with the continuity of `w` on
 the closure of the complement of that union, by `ContinuousOn.union_of_isClosed`.
 
@@ -107,10 +108,12 @@ theorem patch_closure (hfw : ∀ i, ∀ x ∈ frontier (A i), f i x = w x)
 
 variable [TopologicalSpace β]
 
-/-- **The patched map is continuous** if `w` is continuous, each `f i` is continuous on the
-closure of `A i` and agrees with `w` on the frontier of `A i`, and the closures of the sets `A i`
-are pairwise disjoint and form a locally finite family. -/
-theorem continuous_patch {w : α → β} {A : ι → Set α} {f : ι → α → β} (hw : Continuous w)
+/-- **The patched map is continuous** if `w` is continuous on the closure of the complement of
+the union of the sets `A i`, each `f i` is continuous on the closure of `A i` and agrees with `w`
+on the frontier of `A i`, and the closures of the sets `A i` are pairwise disjoint and form a
+locally finite family. -/
+theorem continuous_patch {w : α → β} {A : ι → Set α} {f : ι → α → β}
+    (hw : ContinuousOn w (closure (⋃ i, A i)ᶜ))
     (hlf : LocallyFinite fun i => closure (A i)) (hf : ∀ i, ContinuousOn (f i) (closure (A i)))
     (hfw : ∀ i, ∀ x ∈ frontier (A i), f i x = w x)
     (hd : Pairwise (Disjoint on fun i => closure (A i))) :
@@ -121,7 +124,8 @@ theorem continuous_patch {w : α → β} {A : ι → Set α} {f : ι → α → 
   have hK : ContinuousOn (patch w K f) (⋃ i, K i) :=
     hlf.continuousOn_iUnion hcl fun i => (hf i).congr fun _ hx => patch_of_mem w K f hd hx
   have hC : ContinuousOn (patch w K f) (closure (⋃ i, K i)ᶜ) := by
-    refine hw.continuousOn.congr fun x hx => ?_
+    refine (hw.mono <| closure_mono <| compl_subset_compl.2 <|
+      iUnion_mono fun _ => subset_closure).congr fun x hx => ?_
     by_cases hxK : ∃ i, x ∈ K i
     · obtain ⟨i, hxi⟩ := hxK
       rw [patch_of_mem w K f hd hxi]
@@ -199,7 +203,7 @@ theorem continuous_finsetPatch {w : α → β} {A : ι → Set α} {f : ι → �
     (hd : (s : Set ι).PairwiseDisjoint fun i => closure (A i)) :
     Continuous (finsetPatch w A f s) := by
   rw [finsetPatch_def]
-  exact continuous_patch hw (locallyFinite_of_finite _) (fun i => hf i i.property)
+  exact continuous_patch hw.continuousOn (locallyFinite_of_finite _) (fun i => hf i i.property)
     (fun i => hfw i i.property) ((pairwise_subtype_iff_pairwise_set _ _).2 hd)
 
 end FinsetPatch
