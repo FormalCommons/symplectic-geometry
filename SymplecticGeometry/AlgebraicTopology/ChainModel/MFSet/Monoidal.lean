@@ -33,6 +33,13 @@ category (`SymplecticGeometry.MFSet.instMonoidalCategory`,
 declarations, for use with `rw` and `simp only`. They are not simp lemmas: Mathlib's notation is
 the simp normal form, so that Mathlib's simp lemmas for monoidal categories, such as
 `CategoryTheory.MonoidalCategory.whiskerLeft_rightUnitor`, apply to MF-sets.
+In their place, simp lemmas stated in the notation compute the indices and cells of `⊗` and
+`𝟙_` (`tensorObj_ι`, `tensorObj_cell`, `tensorUnit_ι`, `tensorUnit_cell`) and the maps of
+indices and morphisms of cells of `⊗ₘ`, `◁`, `▷`, `α_`, `λ_`, `ρ_` and `β_`
+(`tensorHom_map`, `tensorHom_iso`, `associator_hom_map`, `braiding_inv_iso`, ...), following
+Mathlib's `CategoryTheory.MonoidalCategory.tensor_apply` and its neighbours for `Type`. They
+match only `MFSet.ι`, `MFSet.cell`, `MFSet.Hom.map` and `MFSet.Hom.iso`, so they leave
+Mathlib's coherence lemmas free to apply.
 This is the symmetric monoidal structure on MF-sets of Pardon [Pardon2016, §8.7.1].
 
 ## Main definitions
@@ -326,6 +333,153 @@ theorem leftUnitor_eq : λ_ Y = pointProd Y :=
 theorem rightUnitor_eq : ρ_ Y = prodPoint Y :=
   (rfl)
 
+/-! ### Simp lemmas stated in the monoidal notation
+
+Each of these holds by definition. They are stated with Mathlib's notation, so that `simp`
+computes the indices, cells and morphisms of cells of the monoidal structure without leaving the
+simp normal form, in the manner of `CategoryTheory.MonoidalCategory.tensor_apply` for `Type`. -/
+
+/-- The indices of the monoidal product of MF-sets are the pairs of indices. -/
+@[simp]
+theorem tensorObj_ι : (Y ⊗ Z).ι = (Y.ι × Z.ι) :=
+  (rfl)
+
+/-- The cell of `p` in the monoidal product of MF-sets is the product of the cells of `p.1` and
+`p.2`. -/
+@[simp]
+theorem tensorObj_cell (p : Y.ι × Z.ι) : (Y ⊗ Z).cell p = (Y.cell p.1).prod (Z.cell p.2) :=
+  (rfl)
+
+/-- The indices of the monoidal unit of MF-sets are the elements of `PUnit`. -/
+@[simp]
+theorem tensorUnit_ι : (𝟙_ MFSet.{u}).ι = PUnit.{u + 1} :=
+  (rfl)
+
+/-- The cell of the monoidal unit of MF-sets is the standard `0`-simplex. -/
+@[simp]
+theorem tensorUnit_cell (i : (𝟙_ MFSet.{u}).ι) : (𝟙_ MFSet.{u}).cell i = PLCell.simplex.{u} 0 :=
+  (rfl)
+
+variable {Y Z} in
+/-- The monoidal product of morphisms of MF-sets acts on indices componentwise. -/
+@[simp]
+theorem tensorHom_map {Z' : MFSet.{u}} (f : Y ⟶ Y') (g : Z ⟶ Z') (p : Y.ι × Z.ι) :
+    (f ⊗ₘ g).map p = (f.map p.1, g.map p.2) :=
+  (rfl)
+
+variable {Y Z} in
+/-- The isomorphism of cells of the monoidal product of morphisms of MF-sets at `p` is the
+product of the isomorphisms of cells of the factors. -/
+@[simp]
+theorem tensorHom_iso {Z' : MFSet.{u}} (f : Y ⟶ Y') (g : Z ⟶ Z') (p : Y.ι × Z.ι) :
+    (f ⊗ₘ g).iso p = (f.iso p.1).prod (g.iso p.2) :=
+  (rfl)
+
+variable {Z} in
+/-- The left whiskering of a morphism of MF-sets acts on indices by the morphism on the second
+component. -/
+@[simp]
+theorem whiskerLeft_map {Z' : MFSet.{u}} (g : Z ⟶ Z') (p : Y.ι × Z.ι) :
+    (Y ◁ g).map p = (p.1, g.map p.2) :=
+  (rfl)
+
+variable {Z} in
+/-- The isomorphism of cells of the left whiskering of a morphism of MF-sets at `p` is the
+product of the identity of the cell of `p.1` with the isomorphism of cells of the morphism. -/
+@[simp]
+theorem whiskerLeft_iso {Z' : MFSet.{u}} (g : Z ⟶ Z') (p : Y.ι × Z.ι) :
+    (Y ◁ g).iso p = PLCell.Iso.prod (𝟙 (Y.cell p.1)) (g.iso p.2) :=
+  (rfl)
+
+variable {Y} in
+/-- The right whiskering of a morphism of MF-sets acts on indices by the morphism on the first
+component. -/
+@[simp]
+theorem whiskerRight_map (f : Y ⟶ Y') (p : Y.ι × Z.ι) : (f ▷ Z).map p = (f.map p.1, p.2) :=
+  (rfl)
+
+variable {Y} in
+/-- The isomorphism of cells of the right whiskering of a morphism of MF-sets at `p` is the
+product of the isomorphism of cells of the morphism with the identity of the cell of `p.2`. -/
+@[simp]
+theorem whiskerRight_iso (f : Y ⟶ Y') (p : Y.ι × Z.ι) :
+    (f ▷ Z).iso p = PLCell.Iso.prod (f.iso p.1) (𝟙 (Z.cell p.2)) :=
+  (rfl)
+
+/-- The associator of MF-sets acts on indices by reassociating pairs. -/
+@[simp]
+theorem associator_hom_map (W : MFSet.{u}) (p : (Y.ι × Z.ι) × W.ι) :
+    (α_ Y Z W).hom.map p = (p.1.1, (p.1.2, p.2)) :=
+  (rfl)
+
+/-- The isomorphism of cells of the associator of MF-sets at `p` is the associator
+`PLCell.prodAssoc` of cells. -/
+@[simp]
+theorem associator_hom_iso (W : MFSet.{u}) (p : (Y.ι × Z.ι) × W.ι) :
+    (α_ Y Z W).hom.iso p = PLCell.prodAssoc (Y.cell p.1.1) (Z.cell p.1.2) (W.cell p.2) :=
+  (rfl)
+
+/-- The inverse of the associator of MF-sets acts on indices by reassociating pairs. -/
+@[simp]
+theorem associator_inv_map (W : MFSet.{u}) (q : Y.ι × (Z.ι × W.ι)) :
+    (α_ Y Z W).inv.map q = ((q.1, q.2.1), q.2.2) :=
+  (rfl)
+
+/-- The isomorphism of cells of the inverse of the associator of MF-sets at `q` is the inverse
+of the associator `PLCell.prodAssoc` of cells. -/
+@[simp]
+theorem associator_inv_iso (W : MFSet.{u}) (q : Y.ι × (Z.ι × W.ι)) :
+    (α_ Y Z W).inv.iso q = inv (PLCell.prodAssoc (Y.cell q.1) (Z.cell q.2.1) (W.cell q.2.2)) :=
+  prodAssoc_inv_iso Y Z W q
+
+/-- The left unitor of MF-sets acts on indices by the second projection. -/
+@[simp]
+theorem leftUnitor_hom_map (p : (𝟙_ MFSet.{u}).ι × Y.ι) : (λ_ Y).hom.map p = p.2 :=
+  (rfl)
+
+/-- The isomorphism of cells of the left unitor of MF-sets at `p` is the left unitor
+`PLCell.simplexZeroProd` of the cell of `p.2`. -/
+@[simp]
+theorem leftUnitor_hom_iso (p : (𝟙_ MFSet.{u}).ι × Y.ι) :
+    (λ_ Y).hom.iso p = PLCell.simplexZeroProd (Y.cell p.2) :=
+  (rfl)
+
+/-- The inverse of the left unitor of MF-sets sends `j` to `(PUnit.unit, j)`. -/
+@[simp]
+theorem leftUnitor_inv_map (j : Y.ι) : (λ_ Y).inv.map j = (PUnit.unit, j) :=
+  (rfl)
+
+/-- The isomorphism of cells of the inverse of the left unitor of MF-sets at `j` is the inverse
+of the left unitor `PLCell.simplexZeroProd` of the cell of `j`. -/
+@[simp]
+theorem leftUnitor_inv_iso (j : Y.ι) :
+    (λ_ Y).inv.iso j = inv (PLCell.simplexZeroProd (Y.cell j)) :=
+  pointProd_inv_iso Y j
+
+/-- The right unitor of MF-sets acts on indices by the first projection. -/
+@[simp]
+theorem rightUnitor_hom_map (p : Y.ι × (𝟙_ MFSet.{u}).ι) : (ρ_ Y).hom.map p = p.1 :=
+  (rfl)
+
+/-- The isomorphism of cells of the right unitor of MF-sets at `p` is the right unitor
+`PLCell.prodSimplexZero` of the cell of `p.1`. -/
+@[simp]
+theorem rightUnitor_hom_iso (p : Y.ι × (𝟙_ MFSet.{u}).ι) :
+    (ρ_ Y).hom.iso p = PLCell.prodSimplexZero (Y.cell p.1) :=
+  prodPoint_hom_iso Y p
+
+/-- The inverse of the right unitor of MF-sets sends `j` to `(j, PUnit.unit)`. -/
+@[simp]
+theorem rightUnitor_inv_map (j : Y.ι) : (ρ_ Y).inv.map j = (j, PUnit.unit) :=
+  (rfl)
+
+/-- The isomorphism of cells of the inverse of the right unitor of MF-sets at `j` is the inverse
+of the right unitor `PLCell.prodSimplexZero` of the cell of `j`. -/
+@[simp]
+theorem rightUnitor_inv_iso (j : Y.ι) :
+    (ρ_ Y).inv.iso j = inv (PLCell.prodSimplexZero (Y.cell j)) :=
+  prodPoint_inv_iso Y j
+
 /-- **MF-sets form a monoidal category** under the product `MFSet.prod`, with the MF-set of the
 point as unit. -/
 instance instMonoidalCategory : MonoidalCategory MFSet.{u} :=
@@ -353,6 +507,30 @@ instance instSymmetricCategory : SymmetricCategory MFSet.{u} where
 /-- The braiding of the symmetric monoidal category of MF-sets is `MFSet.prodComm`. -/
 theorem braiding_eq : β_ Y Z = prodComm Y Z :=
   (rfl)
+
+/-- The braiding of MF-sets acts on indices by swapping pairs. -/
+@[simp]
+theorem braiding_hom_map (p : Y.ι × Z.ι) : (β_ Y Z).hom.map p = p.swap :=
+  (rfl)
+
+/-- The isomorphism of cells of the braiding of MF-sets at `p` is the symmetry `PLCell.prodComm`
+of cells. -/
+@[simp]
+theorem braiding_hom_iso (p : Y.ι × Z.ι) :
+    (β_ Y Z).hom.iso p = PLCell.prodComm (Y.cell p.1) (Z.cell p.2) :=
+  (rfl)
+
+/-- The inverse of the braiding of MF-sets acts on indices by swapping pairs. -/
+@[simp]
+theorem braiding_inv_map (q : Z.ι × Y.ι) : (β_ Y Z).inv.map q = q.swap :=
+  (rfl)
+
+/-- The isomorphism of cells of the inverse of the braiding of MF-sets at `q` is the symmetry
+`PLCell.prodComm` of cells. -/
+@[simp]
+theorem braiding_inv_iso (q : Z.ι × Y.ι) :
+    (β_ Y Z).inv.iso q = PLCell.prodComm (Z.cell q.1) (Y.cell q.2) :=
+  prodComm_inv_iso Y Z q
 
 /-! ### Coherence by `simp`
 
