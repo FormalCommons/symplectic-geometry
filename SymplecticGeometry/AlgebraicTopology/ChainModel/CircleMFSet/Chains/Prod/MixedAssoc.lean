@@ -43,8 +43,8 @@ dimension `q`, and the orientation `w` of the model circle. The interchange of t
 `TensorProduct.rightComm`, which carries no sign; read through the braiding of the tensor product
 of complexes, which carries the Koszul sign `(-1) ^ (q * r)`, the sign is `(-1) ^ r`.
 
-The proofs follow those of `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc` and
-`SymplecticGeometry.CircleMFSet.chainsCrossMFSet_assoc` (`Chains/ProdMFSet/Assoc.lean`), and that of
+The proofs follow that of `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc`
+(`Chains/ProdMFSet/Assoc.lean`), and that of
 `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`
 (`Chains/Prod/Assoc.lean`) for generators.
 
@@ -54,8 +54,6 @@ The proofs follow those of `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_a
   image of the iterated product of generators under the mixed associator and the map of spaces.
 * `SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_rightComm`: mixed
   associativity over `ℤ`, in each tridegree.
-* `SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_rightComm`: mixed associativity
-  over a commutative ring `R`, in each tridegree.
 
 ## References
 
