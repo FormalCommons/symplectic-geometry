@@ -40,7 +40,7 @@ separate `∀ j` clauses:
 The levels are treated one at a time with Tau Ceti's `TauCeti.extraction_forall_mem_finset`:
 the theorem for one level, applied to the level `j` of the subsequence left by the earlier
 levels, gives a further subsequence, and every conclusion for a level passes to every further
-subsequence (`IsCylinderLevelLimit.compStrictMono`). This is the scheme of
+subsequence (`IsCylinderLevelLimit.comp_tendsto`). This is the scheme of
 `Trajectory.exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap`
 (`Limit/CylinderBubbleTree/Levels.lean`).
 
@@ -103,22 +103,23 @@ theorem exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset
       ∀ ⦃N : ℕ⦄ (c : ∀ ν, Fin N → Fin ((x ν).domain.length + 1)) (τ : ℕ → Fin N → ℝ),
       ∃ (ψ : ℕ → ℕ) (ℓ : Fin N → SimplexFlowLine n) (Z : Fin N → Finset (ℝ × ℝ))
         (v : Fin N → ℝ × ℝ → M) (m : Fin N → ℝ × ℝ → ℝ),
-        StrictMono ψ ∧ ∀ j, IsCylinderLevelLimit e δ E₀ x (fun ν ↦ c ν j) (fun ν ↦ τ ν j) ψ
-          (ℓ j) (Z j) (v j) (m j) := by
+        StrictMono ψ ∧ ∀ j, IsCylinderLevelLimit e δ E₀ (fun ν ↦ x (ψ ν)) (fun ν ↦ c (ψ ν) j)
+          (fun ν ↦ τ (ψ ν) j) (ℓ j) (Z j) (v j) (m j) := by
   obtain ⟨δ, hδ, H⟩ :=
     exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset
       (σ := σ) (γx := γx) hω he he_inj
   refine ⟨δ, hδ, fun γy β x E₀ hE N c τ ↦ ?_⟩
   obtain ⟨ψ, hψ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
     (P := fun j ψ ↦ ∃ (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
-      (m : ℝ × ℝ → ℝ), IsCylinderLevelLimit e δ E₀ x (fun ν ↦ c ν j) (fun ν ↦ τ ν j) ψ ℓ Z v m)
+      (m : ℝ × ℝ → ℝ), IsCylinderLevelLimit e δ E₀ (fun ν ↦ x (ψ ν)) (fun ν ↦ c (ψ ν) j)
+        (fun ν ↦ τ (ψ ν) j) ℓ Z v m)
     (fun j _ ψ _ ↦ by
       -- The theorem for one level, applied to the level `j` along `ψ`.
       obtain ⟨χ, ℓ, Z, v, m, hχ, h⟩ := H (γy := fun ν ↦ γy (ψ ν)) (β := fun ν ↦ β (ψ ν))
         (x := fun ν ↦ x (ψ ν)) (i := fun ν ↦ c (ψ ν) j) (c := fun ν ↦ τ (ψ ν) j)
         (fun ν ↦ hE (ψ ν))
-      exact ⟨χ, hχ, ℓ, Z, v, m, { h with }⟩)
-    (fun j _ ψ χ hχ ⟨ℓ, Z, v, m, h⟩ ↦ ⟨ℓ, Z, v, m, h.compStrictMono hχ⟩)
+      exact ⟨χ, hχ, ℓ, Z, v, m, h⟩)
+    (fun j _ ψ χ hχ ⟨ℓ, Z, v, m, h⟩ ↦ ⟨ℓ, Z, v, m, h.comp_tendsto hχ.tendsto_atTop⟩)
   choose ℓ Z v m h using fun j ↦ hP j (Finset.mem_univ j)
   exact ⟨ψ, ℓ, Z, v, m, hψ, h⟩
 

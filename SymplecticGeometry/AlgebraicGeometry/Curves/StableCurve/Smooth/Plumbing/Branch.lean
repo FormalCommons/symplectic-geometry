@@ -40,8 +40,9 @@ This file goes on from there:
   `Smooth/Plumbing/Matrix.lean`, the cross ratios of the vectors of the marks are those of the
   points of the coordinates of the special points
   (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`): over `ℂ`, those of the tree with its
-  special points moved there (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`),
-  as `TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform` shows for the plumbing matrices;
+  special points moved there (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`,
+  and for all quadruples at once `TreeCurve.branchCrossRatios_zero_eq_crossRatios`), as
+  `TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform` shows for the plumbing matrices;
 * where the cross ratio of the tree at a quadruple `q` is finite, the denominator of the cross
   ratio of the vectors of the marks for the branch matrices does not vanish at gluing parameters
   `0` (`TreeCurve.crossRatioDen_branchMatrix_zero_ne_zero`), so it does not vanish for `(σ, τ)`
@@ -453,6 +454,23 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+
+include hZ in
+/-- **At `σ = 0`, `τ = 0` the cross ratios for the moved branch matrices are those of the tree
+with the special points at the points of their coordinates.** Let `y` be homogeneous coordinates
+of the special points as in `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. Then the
+cross ratios `TreeCurve.branchCrossRatios C Z 0 0 m` of the marks with the coordinates
+`m j = y (.inr j)` are those of the tree in which each special point `p` is moved to
+`OnePoint.ofHomogeneous (y p)`; pointwise, this is
+`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios`. -/
+theorem branchCrossRatios_zero_eq_crossRatios :
+    C.branchCrossRatios Z 0 0 (fun j ↦ y (.inr j)) =
+      (C.moveSpecialPoints (fun p ↦ ofHomogeneous (y p))
+        fun _ _ ↦ C.eq_of_ofHomogeneous_eq y hy).crossRatios := by
+  funext q
+  rw [branchCrossRatios_def]
+  simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
+  exact C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios y hy hZ q
 
 include hy hZ in
 /-- **At gluing parameters `0`, the marks of a quadruple are in general position on its
