@@ -13,9 +13,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulatio
 
 The standard triangulation `SymplecticGeometry.MFSet.simplicialTriangulation` of the standard
 simplicial MF-set `SymplecticGeometry.MFSet.simplicial` is ordered
-(`SymplecticGeometry.MFSet.isOrdered_simplicialTriangulation`), so it has a cylinder MF-set
-`triangulationCylinder (simplicialTriangulation.simplicialAssignment
-isOrdered_simplicialTriangulation)`
+(`SymplecticGeometry.MFSet.isOrdered_simplicialTriangulation`), so with its assignment by dimension
+(`SymplecticGeometry.MFSet.Triangulation.simplicialAssignment`) it has a cylinder MF-set
 (`SymplecticGeometry.MFSet.triangulationCylinder`). In each dimension `n` it has a standard
 `n`-simplex at each end and the cylinder `(PLCell.simplex n).cylinder` between them. This file
 reads the face identifications of the cylinders in this case through the standard simplices:
@@ -58,8 +57,8 @@ dimension `V.card - 1` at the end `0` by `PLCell.cylinderFaceAtZeroSimplexIso V`
 @[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero (n : simplicial.{u}.ι)
     (V : (simplex.{u} n.down).Idx) :
-    (triangulationCylinder (simplicialTriangulation.simplicialAssignment
-        isOrdered_simplicialTriangulation)).faceIso
+    (triangulationCylinder
+        (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation)).faceIso
         (cyl n) (atZero V : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceAtZeroSimplexIso V := by
   refine (triangulationCylinder_faceIso_cyl_atZero
@@ -76,8 +75,8 @@ dimension `σ.card - 1` at the end `1` by `PLCell.cylinderFaceAtOneSimplexIso σ
 @[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne (n : simplicial.{u}.ι)
     (σ : Face (simplex.{u} n.down).triangulation.K) :
-    (triangulationCylinder (simplicialTriangulation.simplicialAssignment
-        isOrdered_simplicialTriangulation)).faceIso
+    (triangulationCylinder
+        (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation)).faceIso
         (cyl n) (atOne σ : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceAtOneSimplexIso σ := by
   -- Both sides are `cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex _`, for two proofs of the same
@@ -92,8 +91,8 @@ standard simplex of dimension `V.card - 1` by `PLCell.cylinderFaceIntervalSimple
 @[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval (n : simplicial.{u}.ι)
     (V : (simplex.{u} n.down).Idx) :
-    (triangulationCylinder (simplicialTriangulation.simplicialAssignment
-        isOrdered_simplicialTriangulation)).faceIso
+    (triangulationCylinder
+        (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation)).faceIso
         (cyl n) (interval V : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceIntervalSimplexIso V := by
   refine (triangulationCylinder_faceIso_cyl_interval

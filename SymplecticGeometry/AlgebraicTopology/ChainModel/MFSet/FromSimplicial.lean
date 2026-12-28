@@ -85,8 +85,8 @@ of his Lemma 8.7.7 [Pardon2016, §8.7], here for the saturation
 `SymplecticGeometry.MFSet.IsSaturated` of this library, which is not Pardon's. -/
 theorem IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom (hY : Y.IsSaturated)
     (f g : simplicial.{u} ⟶ Y) :
-    ∃ h : triangulationCylinder (simplicialTriangulation.simplicialAssignment
-        isOrdered_simplicialTriangulation) ⟶ Y,
+    ∃ h : triangulationCylinder
+        (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation) ⟶ Y,
       triangulationCylinderι₀ _ ≫ h = f ∧ triangulationCylinderι₁ _ ≫ h = g :=
   hY.exists_triangulationCylinder_hom _ hasCollaredCells_simplicial hasCollaredCells_simplicial f g
 

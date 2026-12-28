@@ -25,12 +25,12 @@ simplicial MF-set. This file builds the homotopy that compares `T` with the incl
 two ends of the cylinder MF-set of `τ`.
 
 The chain map is homotopic, after the inclusion of the standard simplicial MF-set at the end `1`
-of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder (τ.simplicialAssignment hτ)`,
-to the inclusion of
-`Y` at its end `0`. Towards that homotopy, a generator `g` of degree `n` of `Y` has a **cylinder
-generator** `SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` of degree `n + 1` of the
-cylinder MF-set: the cylinder `cyl g.idx` on the triangulated cell `τ.cell g.idx`, with the map
-of `g` after the first projection. On orientations, `z` goes to `w × [0, 1]`
+of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder`, for the assignment by
+dimension `τ.simplicialAssignment hτ`, to the inclusion of `Y` at its end `0`. Towards that
+homotopy, a generator `g` of degree `n` of `Y` has a **cylinder generator**
+`SymplecticGeometry.MFSet.Triangulation.cylinderGenerator` of degree `n + 1` of the cylinder
+MF-set: the cylinder `cyl g.idx` on the triangulated cell `τ.cell g.idx`, with the map of `g`
+after the first projection. On orientations, `z` goes to `w × [0, 1]`
 (`PLCell.orientationCylinderInterval ⊤`) for `w` the transport of `z` along `τ.cellIso g.idx`.
 Its face at the end `⊤ × {0}` is the image of `g` at the end `0`, with the sign
 `(-1) ^ (n + 1)` of the incidence `PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero`,
@@ -157,8 +157,8 @@ theorem dim_top_cylinder_cell {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
     (congrArg (· + 1) ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top))
 
 /-- The **cylinder generator** of a generator `g` of degree `n` of the chains of `Y`: the
-generator of degree `n + 1` of the chains of the cylinder MF-set `triangulationCylinder
-(τ.simplicialAssignment hτ)` with
+generator of degree `n + 1` of the chains of the cylinder MF-set
+`triangulationCylinder (τ.simplicialAssignment hτ)` with
 the index `cyl g.idx` of the cylinder on the triangulated cell `τ.cell g.idx`, and the map of `g`
 after the first projection of that cylinder.
 
@@ -204,14 +204,14 @@ theorem cylinderGenerator_postcomp {X' : Type*} [TopologicalSpace X'] (φ : C(X,
 at the greatest stratum of the image of `g` under the inclusion `triangulationCylinderι₀` of the
 end `0`. -/
 theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ
-        g).idx).dim ⊤ =
+    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
+        (τ.cylinderGenerator hτ g).idx).dim ⊤ =
       ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ g).idx).dim
         (atZero ⊤ : (τ.cell g.idx).CylinderIdx) + 1) :
     (τ.cylinderGenerator hτ g).face (atZero ⊤) hs =
       (CellMapFamily.pushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g).faceAt ⊤
-        (CellMapFamily.pushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g).dim_top
-            :=
+        (CellMapFamily.pushforward
+          (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g).dim_top :=
   -- Both faces have the index `zero (Y.faceIdx g.idx ⊤)`, by definition, and `x` is given the
   -- type of the cell of the face of `cyl g.idx`. The goal is not type-correct at the transparency
   -- of `rw`, since `x` is read in the cell of either index; so the face maps are unfolded by term
@@ -221,12 +221,12 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : (Y.cellMapFamily X).Gen
     refine (CellMapFamily.face_val_apply (τ.cylinderGenerator hτ g) (atZero ⊤) hs x).trans ?_
     refine Eq.trans ?_
         ((CellMapFamily.faceAt_val_apply
-          (CellMapFamily.pushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g) ⊤ _
-              x).symm.trans
+          (CellMapFamily.pushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g)
+          ⊤ _ x).symm.trans
             (congrArg _ (CategoryTheory.id_apply x).symm))
     refine (congrArg (fun p => τ.generatorMap g p.1)
-      (inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe (τ.simplicialAssignment hτ) g.idx ⊤
-          x)).trans ?_
+      (inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe (τ.simplicialAssignment hτ)
+        g.idx ⊤ x)).trans ?_
     rw [PLCell.fst_cylinderAtZero, τ.generatorMap_apply, CellMapFamily.pushforward_val_apply,
       inv_triangulationCylinderι₀_iso_apply, τ.inv_faceIso_apply_coe,
       PLCell.PLTriangulation.isoToPLCell_apply]
@@ -242,8 +242,8 @@ to the face of the copy `zero i` of `Y.cell i` at its greatest stratum, where `d
 of `Y.cell i`. -/
 theorem faceCoeff_cyl_atZero_top (i : Y.ι)
     (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl i)).dim ⊤ =
-      ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl i)).dim (atZero ⊤ : (τ.cell
-          i).CylinderIdx) + 1)
+      ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl i)).dim
+          (atZero ⊤ : (τ.cell i).CylinderIdx) + 1)
     (z : (Y.cell i).orientation ⊤) :
     (triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (cyl i) (atZero ⊤) hs
         ((τ.cell i).orientationCylinderInterval ⊤
@@ -252,11 +252,11 @@ theorem faceCoeff_cyl_atZero_top (i : Y.ι)
         (triangulationCylinder (τ.simplicialAssignment hτ)).faceOrientationEquiv (zero i) ⊤ z := by
   have hsl : (atZero ⊤ : (τ.cell i).CylinderIdx) < interval ⊤ :=
     atZero_lt_interval_iff.mpr le_rfl
-  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (cyl i) _ hs hsl
-      _).trans ?_
+  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (cyl i) _ hs
+    hsl _).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-    (triangulationCylinder_faceIso_cyl_atZero (τ.simplicialAssignment hτ) i ⊤) _ (PLCell.Iso.idxIso
-        _).map_top) _).trans ?_
+    (triangulationCylinder_faceIso_cyl_atZero (τ.simplicialAssignment hτ) i ⊤) _
+        (PLCell.Iso.idxIso _).map_top) _).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_comp _ _ (OrderIso.map_top _)
     (PLCell.Iso.idxIso _).map_top _) _).trans ?_
   refine (congrArg _ (PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero _ _ _)).trans
@@ -269,8 +269,8 @@ theorem faceCoeff_cyl_atZero_top (i : Y.ι)
   -- by definition (`triangulationCylinder_faceIso_zero` holds by `rfl`), and the two sides of the
   -- goal are not type-correct otherwise; so the transport is matched up to unfolding.
   refine Eq.trans ?_
-    (faceOrientationEquiv_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (zero i) ⊤
-        z).symm
+    (faceOrientationEquiv_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ))
+      (zero i) ⊤ z).symm
   refine congrArg _ (congrArg _ ?_)
   rw [PLCell.Iso.orientationEquiv_inv _ (PLCell.Iso.idxIso _).map_top, LinearEquiv.symm_apply_apply]
 
@@ -280,20 +280,20 @@ face applied to the orientation `w × [0, 1]`, for `w` the transport of `z` alon
 `τ.cellIso g.idx`, is `(-1) ^ (n + 1)` times the image of `g` under the inclusion
 `triangulationCylinderι₀` of the end `0`, on `z`. -/
 theorem intChainsLof_face_cylinderGenerator_atZero_top {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ
-        g).idx).dim ⊤ =
+    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
+        (τ.cylinderGenerator hτ g).idx).dim ⊤ =
       ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ g).idx).dim
         (atZero ⊤ : (τ.cell g.idx).CylinderIdx) + 1)
     (z : (Y.cell g.idx).orientation ⊤) :
     Family.intChainsLof ((τ.cylinderGenerator hτ g).face (atZero ⊤) hs)
-        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (τ.cylinderGenerator hτ
-            g).idx (atZero ⊤) hs
+        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff
+            (τ.cylinderGenerator hτ g).idx (atZero ⊤) hs
           ((τ.cell g.idx).orientationCylinderInterval ⊤
             ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
       (-1 : ℤ) ^ (n + 1) • Family.intChainsLof
         (CellMapFamily.pushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g)
-        (PLCell.Iso.orientationEquiv ((triangulationCylinderι₀ (τ.simplicialAssignment hτ)).iso
-            g.idx)
+        (PLCell.Iso.orientationEquiv
+            ((triangulationCylinderι₀ (τ.simplicialAssignment hτ)).iso g.idx)
           (PLCell.Iso.idxIso _).map_top z) := by
   refine (Family.intChainsLof_congr (τ.face_cylinderGenerator_atZero_top hτ g hs) HEq.rfl).trans ?_
   refine (congrArg _ (τ.faceCoeff_cyl_atZero_top hτ g.idx hs z)).trans ?_
@@ -301,8 +301,9 @@ theorem intChainsLof_face_cylinderGenerator_atZero_top {n : ℕ} (g : (Y.cellMap
   exact congrArg₂ (· • ·) (by rw [g.dim_top])
     ((Family.intChainsLof_faceAt_top
       (CellMapFamily.pushforward (triangulationCylinderι₀ (τ.simplicialAssignment hτ)) g) _ z).trans
-      (congrArg _ (orientationEquiv_triangulationCylinderι₀_iso_apply (τ.simplicialAssignment hτ)
-          g.idx ⊤ _ z).symm))
+      (congrArg _
+          (orientationEquiv_triangulationCylinderι₀_iso_apply (τ.simplicialAssignment hτ)
+            g.idx ⊤ _ z).symm))
 
 /-- The face of the cylinder generator of a generator `g` of degree `n + 1` at the stratum
 `s × Δ¹` of the cylinder, for a stratum `s` of codimension one of the cell of `g`, is the cylinder
@@ -319,8 +320,8 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : (Y.cellMapFamily X).Gener
     refine (CellMapFamily.face_val_apply (τ.cylinderGenerator hτ g) (interval s) _ x).trans ?_
     refine (cylinderGenerator_val_apply τ hτ g _).trans ?_
     refine (congrArg (τ.generatorMap g)
-      (fst_inv_triangulationCylinder_faceIso_cyl_interval_apply (τ.simplicialAssignment hτ) g.idx s
-          x)).trans ?_
+      (fst_inv_triangulationCylinder_faceIso_cyl_interval_apply (τ.simplicialAssignment hτ)
+        g.idx s x)).trans ?_
     refine Eq.trans ?_ (congrArg (τ.cylinderGenerator hτ (g.face s hs)).val
       ((PLCell.eqToHom_apply _ x).trans (cast_eq _ x))).symm
     refine Eq.trans ?_ (cylinderGenerator_val_apply τ hτ (g.face s hs) _).symm
@@ -356,8 +357,8 @@ theorem faceCoeff_cyl_interval (i : Y.ι) (s : (Y.cell i).Idx)
       PLCell.Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)) ⊤ =
       (interval ⊤ : (τ.cell (Y.faceIdx i s)).CylinderIdx) := by
     rw [PLCell.comp_idxIso, OrderIso.trans_apply, PLCell.cylinderFaceIntervalIso_idxIso_top, hS]
-  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (cyl i) _ _ hsl
-      _).trans ?_
+  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (cyl i) _ _
+    hsl _).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
     (triangulationCylinder_faceIso_cyl_interval (τ.simplicialAssignment hτ) i s) _ hR) _).trans ?_
   -- The strata of the cell of `cyl i` are those of the cylinder on `τ.cell i` only by unfolding,
@@ -380,8 +381,8 @@ theorem intChainsLof_face_cylinderGenerator_interval {n : ℕ}
     Family.intChainsLof
         ((τ.cylinderGenerator hτ g).face (interval s)
           (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs))
-        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (τ.cylinderGenerator hτ
-            g).idx (interval s)
+        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff
+            (τ.cylinderGenerator hτ g).idx (interval s)
           (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) hs)
           ((τ.cell g.idx).orientationCylinderInterval ⊤
             ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
@@ -398,8 +399,8 @@ the inclusion `triangulationCylinderι₁` of the end `1` of the generator `cell
 along the map of `g`. -/
 theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (c : AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ
-        g).idx).dim ⊤ =
+    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
+        (τ.cylinderGenerator hτ g).idx).dim ⊤ =
       ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ g).idx).dim
         (atOne c.val : (τ.cell g.idx).CylinderIdx) + 1) :
     (τ.cylinderGenerator hτ g).face (atOne c.val) hs =
@@ -415,16 +416,16 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
         simp only [cellGenerator_idx, Triangulation.simplicialAssignment_idx]
         exact congrArg ULift.up (by omega)))
     fun (x : (triangulationCylinder (τ.simplicialAssignment hτ)).cell
-        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceIdx (cyl g.idx) (atOne c.val))) =>
-            by
+        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceIdx (cyl g.idx)
+          (atOne c.val))) => by
       have hc : Fintype.card c.val.val = n + 1 := (Fintype.card_coe _).trans c.prop
       have h (y : PLCell.simplex.{u} n) :
           (CellMapFamily.pushforward (triangulationCylinderι₁ (τ.simplicialAssignment hτ))
             (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c)).val y = τ.generatorMap g
               (inv (PLCell.cylinderFaceAtOneIso c.val)
                 (inv (PLCell.stdSimplexIsoSimplex hc) y)).val.1 := by
-        refine (CellMapFamily.pushforward_val_apply (triangulationCylinderι₁ (τ.simplicialAssignment
-            hτ))
+        refine (CellMapFamily.pushforward_val_apply
+            (triangulationCylinderι₁ (τ.simplicialAssignment hτ))
           (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c) y).trans ?_
         refine (congrArg (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c).val
           (inv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ) _ y)).trans ?_
@@ -445,8 +446,8 @@ orientation of the standard simplex of dimension `σ.card - 1`, where `d` is the
 `τ.cell g.idx`. -/
 theorem faceCoeff_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (σ : TauCeti.SetLike.Face (τ.cell g.idx).triangulation.K)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ
-        g).idx).dim ⊤ =
+    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
+        (τ.cylinderGenerator hτ g).idx).dim ⊤ =
       ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ g).idx).dim
         (atOne σ : (τ.cell g.idx).CylinderIdx) + 1)
     (w : (τ.cell g.idx).orientation ⊤) :
@@ -460,7 +461,7 @@ theorem faceCoeff_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Gen
   have hsl : (atOne σ : (τ.cell g.idx).CylinderIdx) < interval ⊤ :=
     atOne_lt_interval_iff.mpr (by rw [PLCell.subcomplex_top]; exact σ.prop)
   refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) _ _ hs hsl
-      _).trans ?_
+    _).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
     ((triangulationCylinder_faceIso_cyl_atOne (τ.simplicialAssignment hτ) g.idx σ).trans
       (congrArg (PLCell.cylinderFaceAtOneIso σ ≫ ·) (PLCell.stdSimplexIsoSimplex_def _)))
@@ -472,8 +473,9 @@ theorem faceCoeff_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Gen
   -- `τ.cell g.idx`, the cell of `cyl g.idx` by definition; they are restated on the cylinder
   -- before the incidence at `σ × {1}` is rewritten, since checking the rewritten goal against the
   -- cell of the cylinder MF-set directly does not terminate within the default limits.
-  have h1 : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ
-      g).idx).incidence hsl hs
+  have h1 :
+      ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
+          (τ.cylinderGenerator hτ g).idx).incidence hsl hs
       ((τ.cell g.idx).orientationCylinderInterval ⊤ w) =
       (τ.cell g.idx).cylinder.incidence hsl hs ((τ.cell g.idx).orientationCylinderInterval ⊤ w) :=
     rfl
@@ -495,14 +497,14 @@ coefficient of that face applied to `w × [0, 1]`, is `(-1) ^ n` times the coeff
 generator of the summand of `cellGenerator` of `c` along the map of `g`. -/
 theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (c : AbstractSimplicialComplex.RealizationCell (τ.cell g.idx).triangulation.K n)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ
-        g).idx).dim ⊤ =
+    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
+        (τ.cylinderGenerator hτ g).idx).dim ⊤ =
       ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ g).idx).dim
         (atOne c.val : (τ.cell g.idx).CylinderIdx) + 1)
     (w : (τ.cell g.idx).orientation ⊤) :
     Family.intChainsLof ((τ.cylinderGenerator hτ g).face (atOne c.val) hs)
-        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (τ.cylinderGenerator hτ
-            g).idx (atOne c.val) hs
+        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff
+            (τ.cylinderGenerator hτ g).idx (atOne c.val) hs
           ((τ.cell g.idx).orientationCylinderInterval ⊤ w)) =
       ((-1 : ℤ) ^ n * OrderedSimplicialChain.toFinsetFinsupp ℤ ((τ.cell g.idx).dim ⊤) w.val
           c.val.val) •
@@ -524,8 +526,9 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamil
         have := c.prop
         simp only [cellGenerator_idx, Triangulation.simplicialAssignment_idx]
         omega))).trans
-    (congrArg _ (orientationEquiv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ) _ _
-        _ _).symm)
+    (congrArg _
+        (orientationEquiv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ)
+          _ _ _ _).symm)
 
 /-- **The faces of the cylinder generator at the end `1`.** For a generator `g` of degree `n` and
 an orientation `z` of its cell, the sum, over the strata `σ × {1}` of codimension one of the
@@ -544,8 +547,8 @@ theorem finsum_intChainsLof_face_cylinderGenerator_atOne {n : ℕ}
           (τ.cell g.idx).cylinder.dim (atOne σ : (τ.cell g.idx).CylinderIdx) + 1},
       Family.intChainsLof
         ((τ.cylinderGenerator hτ g).face (atOne σ.val) σ.prop)
-        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (τ.cylinderGenerator hτ
-            g).idx (atOne σ.val)
+        ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff
+            (τ.cylinderGenerator hτ g).idx (atOne σ.val)
           σ.prop ((τ.cell g.idx).orientationCylinderInterval ⊤
             ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) =
       (-1 : ℤ) ^ n • intChainsPushforward (triangulationCylinderι₁ (τ.simplicialAssignment hτ)) n
@@ -572,8 +575,8 @@ summand of a generator
 `g` to that of its cylinder generator, through the transport of orientations along
 `τ.cellIso g.idx` followed by `PLCell.orientationCylinderInterval ⊤`, `w ↦ w × [0, 1]`. -/
 def intChainsCylinder (n : ℕ) :
-    (Y.cellMapFamily X).intChains n →ₗ[ℤ] ((triangulationCylinder (τ.simplicialAssignment
-        hτ)).cellMapFamily X).intChains
+    (Y.cellMapFamily X).intChains n →ₗ[ℤ]
+        ((triangulationCylinder (τ.simplicialAssignment hτ)).cellMapFamily X).intChains
         (n + 1) :=
   DirectSum.toModule ℤ ((Y.cellMapFamily X).Generator n) _ fun g =>
     Family.intChainsLof (τ.cylinderGenerator hτ g) ∘ₗ
@@ -650,8 +653,8 @@ theorem intDifferential_intChainsLof_cylinderGenerator {n : ℕ} (g : (Y.cellMap
         Family.intChainsLof
           ((τ.cylinderGenerator hτ g).face (interval s.val)
             (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) s.property))
-          ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (τ.cylinderGenerator hτ
-              g).idx (interval s.val)
+          ((triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff
+              (τ.cylinderGenerator hτ g).idx (interval s.val)
             (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell g.idx) s.property)
             ((τ.cell g.idx).orientationCylinderInterval ⊤
               ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z))) := by
@@ -801,8 +804,8 @@ the pushforward along `triangulationCylinderι₁` to the pushforward along
 `SymplecticGeometry.MFSet.Triangulation.intChainComplexCylinderHomotopy`, its image under
 `ModuleCat.baseChange`. -/
 def chainsCylinderHomotopy :
-    Homotopy (τ.chainsToSimplicial X R hτ ≫ chainsPushforward X R (triangulationCylinderι₁
-        (τ.simplicialAssignment hτ)))
+    Homotopy (τ.chainsToSimplicial X R hτ ≫ chainsPushforward X R
+        (triangulationCylinderι₁ (τ.simplicialAssignment hτ)))
       (chainsPushforward X R (triangulationCylinderι₀ (τ.simplicialAssignment hτ))) where
   hom i j :=
     ((ModuleCat.baseChange ℤ R).mapHomotopy (τ.intChainComplexCylinderHomotopy X hτ)).hom i j
