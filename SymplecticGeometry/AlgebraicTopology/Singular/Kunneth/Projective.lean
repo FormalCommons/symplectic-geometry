@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePairBilinear
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Basic
 import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Projective
 import TauCeti.AlgebraicTopology.Singular.Empty
@@ -40,6 +40,9 @@ the cross product of the pairs `TopCat.singularHomologyCrossRelPair`
   product of pairs is everything. Its proof adapts that of Tau Ceti's
   `TopCat.eq_top_of_forall_singularHomologyCross_mem`
   (`TauCeti/AlgebraicTopology/Singular/Kunneth/Basic.lean`) to the Künneth map of pairs.
+  `TopCat.eq_top_of_forall_singularHomologyCrossRelPairBilinear_mem` is its form with
+  coefficients in a commutative ring `k`, for the bilinear cross product of pairs
+  (`TopCat.singularHomologyCrossRelPairBilinear`).
 
 The proof of the isomorphism combines two results of Tau Ceti. Under the covering condition, the
 shuffle map of the pairs is a quasi-isomorphism (`TopCat.quasiIso_shufflePair`). The relative
@@ -207,6 +210,35 @@ theorem eq_top_of_forall_singularHomologyCrossRelPair_mem (X Y : TopCat.{u}) (A 
   refine eq_top_iff.2 fun y _ ↦ ?_
   rw [← Submodule.Quotient.mk_eq_zero, ← Submodule.mkQ_apply]
   exact congrArg (fun φ ↦ φ.hom y) hQ0
+
+
+/-- **A submodule containing every bilinear cross product of two pairs is everything**, when the
+Künneth map of the pairs with coefficients `k` is an epimorphism: a submodule of
+`Hₙ(X × Y, A × Y ∪ X × B; k)` that contains every bilinear cross product `a × b` of classes
+`a ∈ Hₚ(X, A; k)` and `b ∈ H_q(Y, B; k)` with `p + q = n` is the whole module. -/
+theorem eq_top_of_forall_singularHomologyCrossRelPairBilinear_mem (X Y : TopCat.{u}) (A : Set X)
+    (B : Set Y) (n : ℕ)
+    [Epi (singularHomologyKunnethRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) n)]
+    (M : Submodule k
+      ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomology (ModuleCat.of k k) n :
+        ModuleCat.{u} k))
+    (hM : ∀ p q (h : p + q = n)
+      (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) p : ModuleCat.{u} k))
+      (b : ((TopPair.ofSubset B).singularHomology (ModuleCat.of k k) q : ModuleCat.{u} k)),
+      singularHomologyCrossRelPairBilinear k X Y A B p q n h a b ∈ M) :
+    M = ⊤ := by
+  let P := TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)
+  -- The preimage of `M` under the unitor `k ⊗ k ≅ k` contains every cross product.
+  have hM' : M.comap (P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} k))).hom n).hom =
+      ⊤ :=
+    eq_top_of_forall_singularHomologyCrossRelPair_mem X Y A B _ _ n _ fun p q h a b ↦ by
+      rw [Submodule.mem_comap, ← singularHomologyCrossRelPairBilinear_apply]
+      exact hM p q h a b
+  refine eq_top_iff.2 fun y _ ↦ ?_
+  have hy : P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} k))).inv n y ∈
+      M.comap (P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} k))).hom n).hom :=
+    hM' ▸ Submodule.mem_top
+  rwa [Submodule.mem_comap, TopPair.singularHomologyCoefficientMap_inv_hom_id_apply] at hy
 
 end Projective
 
