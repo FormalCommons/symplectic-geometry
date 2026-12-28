@@ -90,8 +90,8 @@ MF-set of `τ` is built in
   chains are carried by isomorphisms of cells and by inclusions of faces, and their boundary is
   given by the incidence maps.
 * `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`,
-  `SymplecticGeometry.MFSet.cellGenerator_map_apply`,
-  `SymplecticGeometry.MFSet.cellGenerator_map_apply_eq_fst`: the fundamental simplicial chain as a
+  `SymplecticGeometry.MFSet.cellGenerator_val_apply`,
+  `SymplecticGeometry.MFSet.cellGenerator_val_apply_eq_fst`: the fundamental simplicial chain as a
   sum over the cells of the triangulating complex, and the map of the generator of a cell on
   points, also read on the face of the cylinder at the cell.
 * `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`: the map
@@ -206,7 +206,7 @@ complex of a cell `P`, along a continuous map `ρ : P → X`: the generator of t
 of `P` that is the affine singular simplex of `c` followed by the triangulation homeomorphism,
 pushed forward along `ρ`. Its map sends a point `x` of the standard `n`-simplex to the image
 under `ρ ∘ e` of the point of the closed simplex of `c` with the barycentric coordinates of `x`
-(`SymplecticGeometry.MFSet.cellGenerator_map_apply`).
+(`SymplecticGeometry.MFSet.cellGenerator_val_apply`).
 
 The body is exposed and `implicit_reducible`, as that of
 `SymplecticGeometry.MFSet.simplicialGenerator` is, so that its index is `n` when implicit
@@ -215,16 +215,15 @@ arguments are unified. -/
 def cellGenerator (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
     (simplicial.{u}.cellMapFamily X).Generator n :=
-  (simplicialGenerator ((TopCat.toSSet.map
-    (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex)).postcomp ρ
+  CellMapFamily.postcomp ρ (simplicialGenerator ((TopCat.toSSet.map
+    (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex))
 
 /-- `SymplecticGeometry.MFSet.cellGenerator` unfolded. -/
 theorem cellGenerator_def (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
     cellGenerator P ρ c =
-      (simplicialGenerator ((TopCat.toSSet.map
-        (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex)).postcomp
-        ρ :=
+      CellMapFamily.postcomp ρ (simplicialGenerator ((TopCat.toSSet.map
+        (TopCat.ofHom P.triangulation.e.toContinuousMap)).app _ c.affineSingularSimplex)) :=
   (rfl)
 
 /-- The generator of a cell of dimension `n` has index `n`. -/
@@ -239,12 +238,12 @@ theorem cellGenerator_idx (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 coordinates at the vertices of `c`, in increasing order, are those of `x`, and `e` is the
 triangulation homeomorphism of `P`. -/
 @[simp]
-theorem cellGenerator_map_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
     (x : PLCell.simplex.{u} n) :
     (cellGenerator P ρ c).val x =
       ρ (P.triangulation.e (c.affineSimplexMap (PLCell.simplexHomeomorphToTop n x).down)) := by
-  -- The left side is, by the definitions of `cellGenerator`, `Family.Generator.postcomp` and
+  -- The left side is, by the definitions of `cellGenerator`, `CellMapFamily.postcomp` and
   -- `simplicialGenerator`, `ρ` and `e` applied to the singular simplex of `c`.
   exact congrArg (fun y => ρ (P.triangulation.e y))
     (DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _)
@@ -253,25 +252,25 @@ theorem cellGenerator_map_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 `n`-simplex: the affine map of `c`, read through the homeomorphism
 `PLCell.simplexHomeomorphToTop` with Mathlib's topological simplex, followed by the
 triangulation homeomorphism and `ρ`. -/
-theorem cellGenerator_map (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+theorem cellGenerator_val (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
     (cellGenerator P ρ c).val =
       ((ρ.comp P.triangulation.e.toContinuousMap).comp c.affineSimplexMap).comp
         ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap :=
-  ContinuousMap.ext fun x => cellGenerator_map_apply P ρ c x
+  ContinuousMap.ext fun x => cellGenerator_val_apply P ρ c x
 
 /-- The map of the generator of a cell `c` along `ρ` on a point `x` of the standard `n`-simplex
 is `ρ` of the first coordinate of the point of the face of the cylinder of `P` at `c × {1}` that
 corresponds to `x`, through `PLCell.cylinderFaceAtOneIso` and the increasing identification
 `PLCell.stdSimplexIsoSimplex` of the standard simplex on the vertices of `c` with the standard
 `n`-simplex. -/
-theorem cellGenerator_map_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
+theorem cellGenerator_val_apply_eq_fst (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
     (x : PLCell.simplex.{u} n) :
     (cellGenerator P ρ c).val x =
       ρ (inv (PLCell.cylinderFaceAtOneIso c.val ≫
         PLCell.stdSimplexIsoSimplex ((Fintype.card_coe _).trans c.prop)) x).val.1 := by
-  rw [cellGenerator_map_apply]
+  rw [cellGenerator_val_apply]
   refine congrArg ρ (P.triangulation.e.symm.injective (Subtype.ext ?_))
   rw [Homeomorph.symm_apply_apply, c.affineSimplexMap_apply_val, IsIso.inv_comp,
     ConcreteCategory.comp_apply, PLCell.e_symm_fst_inv_cylinderFaceAtOneIso_apply,
@@ -329,7 +328,7 @@ theorem cellGenerator_simplex {n : ℕ} (ρ : C(PLCell.simplex.{u} n, X))
     (c : AbstractSimplicialComplex.RealizationCell (PLCell.simplex.{u} n).triangulation.K n) :
     cellGenerator (PLCell.simplex.{u} n) ρ c = ⟨⟨n⟩, PLCell.simplex_dim_top, ρ⟩ := by
   refine CellMapFamily.generator_ext rfl fun x => ?_
-  rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_map_apply]
+  rw [eqToHom_refl, CategoryTheory.id_apply, cellGenerator_val_apply]
   refine congrArg ρ ((PLCell.simplexHomeomorphToTop n).injective (ULift.ext ?_))
   rw [PLCell.down_simplexHomeomorphToTop_triangulation_e_affineSimplexMap]
 

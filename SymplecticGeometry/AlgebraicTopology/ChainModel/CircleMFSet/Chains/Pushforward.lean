@@ -38,7 +38,7 @@ functorial in `f`.
 The definitions and proofs follow those of the pushforward of chains of MF-sets in
 `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward`, adapted to the
 generators of the family of equivariant maps. The counterpart of
-`SymplecticGeometry.MFSet.Family.Generator.pushforward` is
+`SymplecticGeometry.MFSet.CellMapFamily.pushforward` is
 `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward`; the chain-level declarations
 `SymplecticGeometry.MFSet.intChainsPushforward`,
 `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`,
@@ -133,7 +133,7 @@ MF-sets `f : Y ⟶ Z`: the generator of the same degree with index `(Hom.base f)
 image of its element under `f`
 (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`).
 
-It is `implicit_reducible`, as `SymplecticGeometry.MFSet.Family.Generator.pushforward`, so that the
+It is `implicit_reducible`, as `SymplecticGeometry.MFSet.CellMapFamily.pushforward`, so that the
 summand of the image is seen as the orientation module of the base cell of `(Hom.base f).map g.idx`.
 -/
 @[expose, implicit_reducible]

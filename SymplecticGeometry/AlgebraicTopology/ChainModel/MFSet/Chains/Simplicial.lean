@@ -255,7 +255,7 @@ theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
 /-- The map of the generator of a singular simplex `σ` is `σ`, read through the homeomorphism
 with Mathlib's topological simplex. -/
 @[simp]
-theorem simplicialGenerator_map_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
+theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
@@ -311,7 +311,7 @@ the image of the simplex. -/
 @[simp]
 theorem simplicialGenerator_postcomp {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
-    (simplicialGenerator σ).postcomp f.hom =
+    CellMapFamily.postcomp f.hom (simplicialGenerator σ) =
       simplicialGenerator ((TopCat.toSSet.map f).app _ σ) :=
   (rfl)
 
@@ -351,7 +351,7 @@ is the summand of the generator of the image of `σ`, on the standard generators
 modules.
 
 The coercion of the linear map is written out with the domain of the summand of `σ`: `simp` rewrites
-the index of `postcomp` there with `SymplecticGeometry.MFSet.Family.Generator.postcomp_idx`, but
+the index of `postcomp` there with `SymplecticGeometry.MFSet.CellMapFamily.postcomp_idx`, but
 cannot rewrite the generator itself, on whose index the argument depends. -/
 @[simp]
 theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
@@ -359,7 +359,7 @@ theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
     @DFunLike.coe (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤ →ₗ[R]
           R ⊗[ℤ] (simplicial.cellMapFamily Y).intChains n)
         (R ⊗[ℤ] (simplicial.cell (simplicialGenerator σ).idx).orientation ⊤) _ _
-        (Family.chainsLof R ((simplicialGenerator σ).postcomp f.hom))
+        (Family.chainsLof R (CellMapFamily.postcomp f.hom (simplicialGenerator σ)))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
       Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.map f).app _ σ))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
@@ -376,9 +376,9 @@ theorem chainsLof_zsmul_stdSimplexOrientation_of_idx_eq {m : ℕ}
     Family.chainsLof R g (1 ⊗ₜ (k • PLCell.stdSimplexOrientation
         (⊤ : (PLCell.simplex.{u} g.idx.down).Idx))) =
       k • Family.chainsLof R g' (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  rw [CellMapFamily.chainsLof_eq_of_idx_eq hidx hmap, LinearMap.comp_apply,
-      LinearMap.baseChange_tmul,
-    LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul,
+  rw [Family.chainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap),
+    LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
+    LinearEquiv.map_smul,
     PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down hidx),
     TensorProduct.tmul_smul, LinearMap.map_smul_of_tower]
 

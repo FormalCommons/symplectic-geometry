@@ -49,9 +49,6 @@ morphisms of MF-sets in `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.C
 * `SymplecticGeometry.MFSet.CellMapFamily.faceAt_val_apply`,
   `SymplecticGeometry.MFSet.CellMapFamily.face_val_apply`: the maps of the faces of a generator, on
   points.
-* `SymplecticGeometry.MFSet.CellMapFamily.intChainsLof_eq_of_idx_eq`,
-  `SymplecticGeometry.MFSet.CellMapFamily.chainsLof_eq_of_idx_eq`: the summands of two generators
-  with the same index and the same map agree, through the transport of orientations.
 
 ## References
 
@@ -108,7 +105,6 @@ theorem cellMapFamily_obj (i : Y.ι) : (Y.cellMapFamily X).obj i = C(Y.cell i, X
 
 /-- The restriction of a map of the family of continuous maps to the face at `t`, on points: the
 map, read through the inverse of the face identification `Y.faceIso i t`. -/
-@[simp]
 theorem cellMapFamily_res_apply (i : Y.ι) (t : (Y.cell i).Idx) (σ : C(Y.cell i, X))
     (x : Y.cell (Y.faceIdx i t)) :
     (Y.cellMapFamily X).res i t σ x = σ (inv (Y.faceIso i t) x).val :=
@@ -122,30 +118,6 @@ theorem generator_ext {n : ℕ} {g g' : (Y.cellMapFamily X).Generator n} (hidx :
     (hmap : ∀ x, g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x)) :
     g = g' :=
   Family.Generator.ext hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap)
-
-/-- The inclusions of the summands of two generators of the chains of an MF-set on a space whose
-indices agree and whose maps agree through the isomorphism `eqToHom` of cells along that equality
-differ by the transport of orientations along that isomorphism. -/
-theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : (Y.cellMapFamily X).Generator n}
-    (hidx : g.idx = g'.idx)
-    (hmap : ∀ x, g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x))
-    (z : (Y.cell g.idx).orientation ⊤) :
-    Family.intChainsLof g z =
-      Family.intChainsLof g'
-        (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
-          (PLCell.Iso.idxIso _).map_top z) :=
-  Family.intChainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap) z
-
-/-- The inclusions over `R` of the summands of two generators of the chains of an MF-set on a space
-whose indices agree and whose maps agree through the isomorphism `eqToHom` of cells along that
-equality differ by the base change of the transport of orientations along that isomorphism. -/
-theorem chainsLof_eq_of_idx_eq {R : Type w} [CommRing R] {n : ℕ}
-    {g g' : (Y.cellMapFamily X).Generator n} (hidx : g.idx = g'.idx)
-    (hmap : ∀ x, g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x)) :
-    Family.chainsLof R g = Family.chainsLof R g' ∘ₗ
-      (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
-        (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R :=
-  Family.chainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap)
 
 /-- The map of the face of a generator at `t`, on points: the map of the generator, read through the
 inverse of the face identification at `t`.

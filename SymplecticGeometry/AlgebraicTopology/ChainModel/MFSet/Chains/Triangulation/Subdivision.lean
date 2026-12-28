@@ -123,7 +123,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
             (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))).hom 1)) := by
   obtain ⟨e, he⟩ := OrderedTriangulation.isVertexRealized_def.mp ((isSubdividedOn_iff τ f).mp hf n)
   set E := inv (PLCell.simplex.{u} n).subdivisionIso ≫ f.iso ⟨n⟩ ≫ τ.cellIso (f.map ⟨n⟩)
-  set ρ := τ.subdivision.generatorMap ((simplicialGenerator σ).pushforward f)
+  set ρ := τ.subdivision.generatorMap (CellMapFamily.pushforward f (simplicialGenerator σ))
   have hs : (PLCell.simplex.{u} n).subdivision.subdivision.dim ⊤ = n :=
     (PLCell.subdivision_dim _ ⊤).trans ((PLCell.subdivision_dim _ ⊤).trans PLCell.simplex_dim_top)
   set z := (PLCell.simplex.{u} n).subdivision.subdivisionIso.orientationEquiv
@@ -137,7 +137,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       (PLCell.subcomplex_le _ ⊤ hσ'))
     (PLCell.Iso.idxIso _).map_top ρ hs
     ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans
-      (((simplicialGenerator σ).pushforward f).dim_top)) z
+      ((CellMapFamily.pushforward f (simplicialGenerator σ)).dim_top)) z
   rw [intChainsPushforward_intChainsLof, intChainsToSimplicial_intChainsLof]
   -- The orientation of the cell of `τ.subdivision` is the transport of `z` along the subdivision
   -- of `E`.
@@ -166,7 +166,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       ρ'.comp φ := by
     refine ContinuousMap.ext fun x => ?_
     simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
-    rw [generatorMap_apply, Family.Generator.pushforward_map_apply, simplicialGenerator_map_apply]
+    rw [generatorMap_apply, CellMapFamily.pushforward_val_apply, simplicialGenerator_val_apply]
     -- The right side is, by the definition of composites of continuous maps, `σ` at the point
     -- of the topological simplex of `x`.
     change _ = X.toSSetObjEquiv _ σ (Homeomorph.ulift (PLCell.subdivisionSimplexHomeomorphToTop n

@@ -23,8 +23,8 @@ by the swap `ContinuousMap.prodSwap` of the two spaces (through
 quotient of chains by isomorphisms of cells is involved.
 
 On generators, the symmetry of MF-sets followed by the swap of spaces sends the product of
-generators `g.prod g'` to `g'.prod g`
-(`SymplecticGeometry.MFSet.Family.Generator.postcomp_prodSwap_pushforward_prodComm`), and the
+generators `CellMapFamily.prod g g'` to `CellMapFamily.prod g' g`
+(`SymplecticGeometry.MFSet.CellMapFamily.postcomp_prodSwap_pushforward_prodComm`), and the
 transport of orientations along the symmetry of cells `PLCell.prodComm` sends the product
 orientation of `z ⊗ w` to `(-1) ^ (p * q)` times that of `w ⊗ z`
 (`SymplecticGeometry.PLCell.orientationEquiv_prodComm_orientationProd_tmul`). On complexes, the
@@ -65,21 +65,22 @@ namespace MFSet
 
 variable {Y Y' : MFSet.{u}} {X : Type v} {X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
 
-/-- The image of a product of generators `g.prod g'` under the symmetry `MFSet.prodComm` of the
-product of MF-sets, followed by the swap `X × X' → X' × X` of the spaces, is the product of
-generators `g'.prod g` in the other order, read in the same degree. -/
-theorem Family.Generator.postcomp_prodSwap_pushforward_prodComm {m n k : ℕ} (h : m + n = k)
+/-- The image of a product of generators `CellMapFamily.prod g g'` under the symmetry
+`MFSet.prodComm` of the product of MF-sets, followed by the swap `X × X' → X' × X` of the spaces, is
+the product of generators `CellMapFamily.prod g' g` in the other order, read in the same degree. -/
+theorem CellMapFamily.postcomp_prodSwap_pushforward_prodComm {m n k : ℕ} (h : m + n = k)
     (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n) :
-    (((g.prod g').cast h).pushforward (prodComm Y Y').hom).postcomp ContinuousMap.prodSwap =
-      (g'.prod g).cast (by omega) :=
+    CellMapFamily.postcomp ContinuousMap.prodSwap
+        (CellMapFamily.pushforward (prodComm Y Y').hom ((CellMapFamily.prod g g').cast h)) =
+      (CellMapFamily.prod g' g).cast (by omega) :=
   -- Both have the index `(g'.idx, g.idx)`; the inverse of `PLCell.prodComm` is `PLCell.prodComm`
   -- in the other order, which swaps the coordinates of a point, so both maps send `(x', x)` to
   -- `(g'.val x', g.val x)`.
   CellMapFamily.generator_ext rfl fun x =>
-    (congrArg (fun y => ContinuousMap.prodSwap ((g.prod g').val y))
+    (congrArg (fun y => ContinuousMap.prodSwap ((CellMapFamily.prod g g').val y))
       ((ConcreteCategory.congr_hom (PLCell.inv_prodComm _ _) x).trans
         (congrFun (PLCell.coe_prodComm _ _) x))).trans
-    (congrArg (g'.prod g).val ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
+    (congrArg (CellMapFamily.prod g' g).val ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
       (ConcreteCategory.id_apply x))).symm
 
 /-- The symmetry of the cross product on two generators: the step of `intChainsCross_comm`. -/
@@ -96,7 +97,7 @@ private theorem intChainsMap_intChainsPushforward_intChainsCross_tmul {p q n : �
   rw [intChainsCross_tmul, intChainsCross_tmul]
   refine (congrArg _ (intChainsPushforward_intChainsLof _ _ _)).trans
     ((intChainsMap_intChainsLof _ _ _).trans
-      ((Family.intChainsLof_congr (Family.Generator.postcomp_prodSwap_pushforward_prodComm h g g')
+      ((Family.intChainsLof_congr (CellMapFamily.postcomp_prodSwap_pushforward_prodComm h g g')
         HEq.rfl).trans ?_))
   refine Eq.trans (congrArg _ ?_) (map_zsmul (Family.intChainsLof _) _ _)
   -- The isomorphism of cells of `prodComm Y Y'` at `(g.idx, g'.idx)` is `PLCell.prodComm`
