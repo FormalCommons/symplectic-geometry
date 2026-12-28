@@ -214,13 +214,19 @@ theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generat
   rfl
 
 /-- The map of the image of a generator under `f` is the map of the generator after the inverse
-of the isomorphism of cells of `f` at its index. -/
-@[simp]
+of the isomorphism of cells of `f` at its index.
+
+It is a pre-lemma, applied by `simp only [↓pushforward_val_apply]`, as the value lemmas of
+generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
+@[simp↓]
 theorem pushforward_val_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n)
     (x : Z.cell (f.map g.idx)) :
-    DFunLike.coe (F := C(Z.cell (f.map g.idx), X)) (pushforward f g).val x =
-      g.val (inv (f.iso g.idx) x) :=
+    (pushforward f g).val x = g.val (inv (f.iso g.idx) x) :=
   rfl
+
+example {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator n) (x : Z.cell (f.map g.idx)) :
+    (pushforward f g).val x = g.val (inv (f.iso g.idx) x) := by
+  simp only [↓pushforward_val_apply]
 
 /-- The image of a generator under the identity of an MF-set is the generator. -/
 @[simp]
