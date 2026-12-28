@@ -27,17 +27,16 @@ continuous and equivariant, since the action moves the `i`-th label there
 (`TauCeti.MilnorTotalSpace.label_smul_of_mem_coordSet`). So it is a chart of the orbit
 projection of `MilnorTotalSpace X` (`SymplecticGeometry.milnorLabelTrivialization`), the chart
 `SymplecticGeometry.orbitTrivializationComapOn` along `label i` on the open invariant set
-`coordSet X i`. At an orbit, the atlas
-`SymplecticGeometry.milnorLabelAtlas` takes the least index of positive weight of a
-representative and the chart of the given atlas at the orbit of its label. These charts are
-equivariant, so the orbit fibres form a principal bundle by
+`coordSet X i`. At an orbit, the atlas `SymplecticGeometry.milnorLabelAtlas` takes the least index
+of positive weight of a representative and the chart of the given atlas at the orbit of its
+label. These charts are equivariant, so the orbit fibres form a principal bundle by
 `SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
 The atlas, with its lemmas, follows `SymplecticGeometry.orbitAtlasComap` step for step. The
-charts read the
-fibre coordinate off a vertex label, as the charts `TauCeti.milnorTrivialization` of Milnor's
-universal bundle and `SymplecticGeometry.milnorOrbitTrivialization` do, composed here with a
-chart of `X`; the atlas is built as `SymplecticGeometry.milnorOrbitAtlas` and
+charts read the fibre coordinate off a vertex label, as the charts
+`TauCeti.milnorTrivialization` of Milnor's universal bundle and
+`SymplecticGeometry.milnorOrbitTrivialization` do, composed here with a chart of `X`; the atlas
+is built as `SymplecticGeometry.milnorOrbitAtlas` and
 `SymplecticGeometry.orbitAtlasSum` are.
 
 ## Main definitions
