@@ -55,8 +55,10 @@ Both follow from the formula for the weights and the uniqueness of increasing en
 This is what makes the standard simplices with their faces an MF-set [Pardon2016, §8.7].
 
 For `i : Fin (n + 2)`, the codimension-one face of `PLCell.simplex (n + 1)` opposite to the
-vertex `i` is the stratum `SymplecticGeometry.PLCell.simplexFacet i`, of vertex set
-`Finset.univ.erase ⟨i⟩` and of dimension `n`. The increasing enumeration of its vertices is
+vertex `i` is the stratum `SymplecticGeometry.PLCell.simplexFacet i`, the face
+`stdSimplexFacet ⟨i⟩` of the standard simplex on `ULift (Fin (n + 2))`
+(`SymplecticGeometry.PLCell.simplexFacet_def`), of vertex set `Finset.univ.erase ⟨i⟩` and of
+dimension `n`. The increasing enumeration of its vertices is
 `Fin.succAbove i`, up to a cast (`SymplecticGeometry.PLCell.simplexEnum_simplexFacet`).
 These faces are distinct for distinct `i` (`SymplecticGeometry.PLCell.simplexFacet_injective`),
 and every stratum of codimension one is one of them
@@ -709,15 +711,22 @@ example (V : (simplex.{u} n).Idx)
 /-! ### The faces of codimension one -/
 
 /-- The **face of the standard `(n + 1)`-simplex opposite to the vertex `i`**: the stratum whose
-set of vertices is that of all vertices but `i`. -/
+set of vertices is that of all vertices but `i`, that is `stdSimplexFacet ⟨i⟩`
+(`simplexFacet_def`). -/
 def simplexFacet (i : Fin (n + 2)) : (simplex.{u} (n + 1)).Idx :=
-  ⟨Finset.univ.erase ⟨i⟩, Finset.univ_nontrivial.erase_nonempty⟩
+  stdSimplexFacet (⟨i⟩ : ULift.{u} (Fin (n + 2)))
+
+/-- The face of the standard `(n + 1)`-simplex opposite to `i` is the face of the standard simplex
+on `ULift (Fin (n + 2))` opposite to `⟨i⟩`. -/
+theorem simplexFacet_def (i : Fin (n + 2)) :
+    simplexFacet.{u} i = stdSimplexFacet (⟨i⟩ : ULift.{u} (Fin (n + 2))) :=
+  (rfl)
 
 /-- The face opposite to `i` has the vertices other than `i`. -/
 @[simp]
 theorem coe_simplexFacet (i : Fin (n + 2)) :
     (simplexFacet.{u} i).val = Finset.univ.erase ⟨i⟩ :=
-  (rfl)
+  coe_stdSimplexFacet _
 
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has `n + 1` vertices. -/
 theorem card_simplexFacet (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card = n + 1 := by
@@ -737,9 +746,8 @@ theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
 
 /-- Faces opposite to distinct vertices are distinct. -/
 theorem simplexFacet_injective : Function.Injective (simplexFacet.{u} (n := n)) := fun i j h => by
-  have h' := congrArg Subtype.val h
-  rw [coe_simplexFacet, coe_simplexFacet] at h'
-  exact congrArg ULift.down ((Finset.erase_inj _ (Finset.mem_univ _)).mp h')
+  rw [simplexFacet_def, simplexFacet_def] at h
+  exact congrArg ULift.down (stdSimplexFacet_injective h)
 
 /-- Every stratum of codimension one of the standard `(n + 1)`-simplex is the face opposite to
 a vertex. -/
@@ -747,21 +755,17 @@ theorem exists_simplexFacet_eq {s : (simplex.{u} (n + 1)).Idx}
     (hs : (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1) :
     ∃ i, simplexFacet i = s := by
   rw [simplex_dim_top, simplex_dim] at hs
-  have hcard : s.val.card = n + 1 := by
-    have := s.property.card_pos
+  -- `s` is a proper stratum, so it lies in the face opposite to some vertex `v`, and has as many
+  -- vertices as that face.
+  have hne : s ≠ ⊤ := fun h => by
+    rw [h, coe_top_simplex, card_univ_simplex] at hs
     omega
-  -- A set of `n + 1` of the `n + 2` vertices misses a vertex `v`, and is all the others.
-  obtain ⟨v, hv⟩ : ∃ v, v ∉ s.val := by
-    by_contra! h
-    rw [Finset.eq_univ_of_forall h, card_univ_simplex] at hcard
-    omega
-  refine ⟨v.down, Subtype.ext ?_⟩
-  rw [coe_simplexFacet]
-  refine (Finset.eq_of_subset_of_card_le
-    (fun x hx => Finset.mem_erase.mpr ⟨fun h => hv (by rwa [h] at hx), Finset.mem_univ _⟩)
-    ?_).symm
-  rw [Finset.card_erase_of_mem (Finset.mem_univ _), card_univ_simplex, hcard]
-  rfl
+  obtain ⟨⟨v⟩, hv⟩ := exists_le_stdSimplexFacet hne
+  rw [← simplexFacet_def] at hv
+  refine ⟨v, (Subtype.ext (Finset.eq_of_subset_of_card_le (Subtype.coe_le_coe.mpr hv) ?_)).symm⟩
+  rw [card_simplexFacet]
+  have := s.property.card_pos
+  omega
 
 /-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
 up to the cast along the number of its vertices. -/

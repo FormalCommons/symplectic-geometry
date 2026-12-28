@@ -71,8 +71,8 @@ instance isIso_singularHomologyKunnethRelPair_addCircle (n : ℕ) :
     ModuleCat.projective_of_categoryTheory_projective _
   isIso_singularHomologyKunnethRelPair_empty_of_projective X _ A _ _ n
 
-/-- The common step of the decompositions in every degree. Let `S = ℝ / pℤ`, let `[x₀]` be the
-class of the point `x₀` in `H₀(S, ∅; k)` and `g` the generator
+/-- A decomposition of the classes of a product with the circle, in any degree.
+Let `S = ℝ / pℤ`, let `[x₀]` be the class of the point `x₀` in `H₀(S, ∅; k)` and `g` the generator
 `AddCircle.singularHomologyGenerator` of `H₁(S, ∅; k)`, and write `×` for the bilinear cross
 product of pairs. Let `L₁` be a submodule of `Hₙ(X × S, A × S ∪ X × ∅; k)` that contains every
 cross product `c₁ × g` with `c₁ ∈ Hᵢ(X, A; k)`, `i + 1 = n`. Then every class of that module is
