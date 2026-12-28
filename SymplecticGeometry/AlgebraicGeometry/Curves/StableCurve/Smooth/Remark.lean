@@ -246,6 +246,16 @@ theorem mk_marking_point_moveMarks_inr (j : M) :
     Quotient.mk _ ((C.moveMarks x hx hn hm).marking.point (.inr j)) = x j := by
   rw [marking_point_moveMarks_inr, Quotient.out_eq]
 
+/-- **The special points of the tree with moved marks.** A point `z` of the component `v` is
+special in the tree with moved marks exactly when it is a flag point of `C`, or the mark `inl k`
+of `C` for some `k`, or the lift of some point `x j` to the normalization. -/
+theorem mem_specialPoints_moveMarks_iff {v : C.V} {z : OnePoint ℂ} :
+    z ∈ (C.moveMarks x hx hn hm).marking.specialPoints v ↔
+      (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∈ flagPointSet C.data ∨
+        (∃ k, C.marking.point (.inl k) = ⟨v, z⟩) ∨ ∃ j, (x j).out = ⟨v, z⟩ := by
+  rw [Marking.mem_specialPoints_iff, Sum.exists]
+  simp only [Marking.point_withAuxiliary_inl, Marking.point_withAuxiliary_inr]
+
 /-- The projection onto a component of the mark `inl k` of the tree with moved marks is that of
 the mark `inl k` of `C`. -/
 @[simp]

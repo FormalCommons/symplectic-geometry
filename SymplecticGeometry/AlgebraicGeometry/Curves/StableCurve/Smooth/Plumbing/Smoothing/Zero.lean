@@ -103,7 +103,7 @@ theorem zeroFlagPoints_zero :
   ext p
   simp [mem_zeroFlagPoints_iff]
 
-variable (h : ∃ r, C.NeckDiscs x 0 r)
+variable (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) 0 r)
   (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
 
 /-- **The components of the smoothed tree at zero gluing parameters are those of `C`**: the class

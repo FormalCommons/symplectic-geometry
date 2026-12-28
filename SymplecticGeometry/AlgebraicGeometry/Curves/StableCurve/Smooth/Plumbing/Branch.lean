@@ -238,6 +238,19 @@ theorem eq_of_ofHomogeneous_eq (y : C.Flag × Bool ⊕ L → Fin 2 → K)
     (h : ofHomogeneous (y p) = ofHomogeneous (y q)) : p = q :=
   hy p q hpq (det_eq_zero_of_ofHomogeneous_eq h)
 
+/-- **On a stable tree the vectors of the special points are nonzero.** With `y` as in
+`TreeCurve.eq_of_ofHomogeneous_eq`, on a stable tree every component has a second special point,
+whose vector is independent of `y p`, so `y p ≠ 0`. -/
+theorem ne_zero_of_det_eq_zero_imp_eq [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
+    (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q) (p : C.Flag × Bool ⊕ L) : y p ≠ 0 := by
+  obtain ⟨z, hz, hne⟩ := exists_ne_of_one_lt_encard
+    (Nat.one_lt_ofNat.trans (C.isStable_iff_forall_two_lt_encard.1 hC (C.marking.specialPoint p).1))
+    (C.marking.specialPoint p).2
+  obtain ⟨q, hq, rfl⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
+  exact Matrix.left_ne_zero_of_det_ne_zero fun h ↦ hne (by rw [hy p q hq.symm h])
+
 /-- **Special points at distinct projections have distinct points.** With `y` as in
 `TreeCurve.eq_of_ofHomogeneous_eq`, let `p` and `p'` be the special points of a component `w` at
 the projections of the marks `i` and `j` onto `w`. If these projections differ, then the vectors

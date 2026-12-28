@@ -576,7 +576,10 @@ are rational in them.
     `ζ f (!s) (σ f (!s) + u')` when `‖u‖, ‖u'‖ < 1` and `u * u' = τ f`,
     with `u = u' = 0` if `τ f = 0`. Its quotient is the plumbed curve:
     a node of `f` with `τ f = 0` stays, at the moved points, and one with
-    `τ f ≠ 0` becomes the neck `‖τ f‖ < ‖u‖ < 1`. A regluing gives:
+    `τ f ≠ 0` becomes the neck `‖τ f‖ < ‖u‖ < 1`. The *thick domain*
+    (`BranchCoordinates.thickDomain`) is the part of the plumbed domain in
+    no open disc `ζ f s '' ball (σ f s) √‖τ f‖` with `τ f ≠ 0`, as in
+    decision 16. A regluing gives:
     - an open set `U` of parameters containing `(0, 0, x₀)`, with `x₀` the
       auxiliary marks of the fibre over `b₀`;
     - `base : _ → c.B`, continuous on the parameters of `U`, and smooth in
@@ -592,7 +595,12 @@ are rational in them.
       into the fibre over `base p` (its derivative complex linear for the
       vertical structure, as `isComplexLinear_mfderiv_snd_symm_normalizationLift`
       says of `normalizationLift`); and which is continuous in `(p, z)`
-      on the pairs with `z` in the plumbed domain of `p`, nodes included;
+      on the pairs with `z` in the thick domain of `p`, nodes included.
+      On the whole plumbed domain no `glue` is continuous when the fibre
+      over `b₀` has a node: a point `u = λ τ f` with `‖λ‖ > 1` is
+      identified with `u' = 1/λ` on the far side, so as `τ f → 0` its
+      image would tend both to the node and to a point of the far
+      component other than the node;
     - the smoothness in the marks and the point: for fixed `(σ, τ)`,
       `glueLift` is smooth in `(x, z)` for `z` in the plumbed domain of
       `(σ, τ)` and off the moved nodes `ζ f s (σ f s)` with `τ f = 0`,
@@ -613,10 +621,11 @@ are rational in them.
     domain of a trajectory at circular bubble ends, varies the complex
     structure of its components away from the ends, and takes the map of
     the glued curve onto a fibre of the universal curve, smooth in all
-    these parameters; the clause asks continuity in `(σ, τ)` and
+    these parameters; the clause asks continuity in `(σ, τ)` on the thick domain and
     smoothness in the marks and the point, which is what
-    `Gluing/ChartPoint.lean` and `Regluing.toUnfolding` use, though the
-    formula of decision 16 gives more. At `σ = 0` and
+    `Gluing/ChartPoint.lean` and `Regluing.toUnfolding` use: every point
+    of the plumbed curve has a point of the thick domain over it, and at
+    `τ = 0` the thick domain is the whole normalization. At `σ = 0` and
     `τ = 0` the regluing is an unfolding at
     `b₀` (`CurveChart.Regluing.toUnfolding`), as a remarking restricted to
     the fibre over `b₀` is (`Remarking.toUnfolding`), and
