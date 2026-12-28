@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Data.Fintype.BigOperators
+import SymplecticGeometry.Logic.Equiv.Basic
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
@@ -40,7 +41,8 @@ theorem prod_eq_prod_mul_prod_prod_fiber {α X M : Type*} [CommMonoid M] (q : α
   congr 1
   · convert rfl
   · exact (prod_equiv (Equiv.sigmaSubtypeFiberEquivSubtype q
-      fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm) (fun y ↦ g y.snd.val) _ fun _ ↦ rfl).symm.trans
+      fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm) (fun y ↦ g y.snd.val) _
+      fun _ ↦ by rw [Equiv.coe_sigmaSubtypeFiberEquivSubtype_apply]).symm.trans
       (prod_sigma fun y : (Σ x : {x // 1 < Nat.card {a // q a = x}}, {a // q a = x.val}) ↦
         g y.snd.val)
 
