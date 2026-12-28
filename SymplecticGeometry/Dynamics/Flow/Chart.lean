@@ -11,6 +11,7 @@ public import Mathlib.Dynamics.Flow
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
+public import TauCeti.Dynamics.Flow.Stable
 import Mathlib.LinearAlgebra.Projection
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import SymplecticGeometry.Dynamics.Flow.Tube
@@ -81,6 +82,8 @@ The main example is the negative gradient flow of a function in the box chart at
   the set of points whose forward orbit stays near `c`, uniformly over a compact set of times.
 * `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`: the same for the set of points whose
   backward orbit stays near `c`.
+* `Flow.eventually_atBot_mem_source_norm_lt_of_mem_unstableSet`: the backward orbit of a point
+  of the unstable set of `p` lies, from some time on, in any ball of a chart centred at `p`.
 * `Flow.exists_prod_comp_comp_symm_of_isCompl`: a flow fixing `c`, read through `q` on
   `Eₛ × Eᵤ`, is on every small box the identity at time `0` with the group law across signs,
   continuous in time and point together for `|t| ≤ 1`; its time-`s` maps, `|s| ≤ 1`, keep both
@@ -232,6 +235,20 @@ theorem eventually_forall_comp_comp_symm_mem_of_nonpos (φ : Flow ℝ M)
       (fun z hz ↦ by rw [← hB z hz, forall_nonneg_reverse_apply_mem_iff]) hK.neg
   filter_upwards [h] with z hz t ht hzB
   simpa [reverse_apply] using hz (-t) (by simpa using ht) hzB
+
+/-- **The backward orbit of a point of an unstable set enters every chart ball around its
+limit.** Let `z` lie in the unstable set of `p` for a flow `φ`, and `q` a partial homeomorphism
+with `p` in its source and `q p = 0`. For `ρ > 0` and all sufficiently negative times `u`, the
+image of `z` at time `u` lies in the source of `q` and is sent by `q` into the open ball of
+radius `ρ`. -/
+theorem eventually_atBot_mem_source_norm_lt_of_mem_unstableSet (φ : Flow ℝ M) {p z : M}
+    (hz : z ∈ φ.unstableSet p) {q : OpenPartialHomeomorph M E} (hp : p ∈ q.source)
+    (hp0 : q p = 0) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∀ᶠ u in atBot, φ u z ∈ q.source ∧ ‖q (φ u z)‖ < ρ := by
+  have hV : q.source ∩ q ⁻¹' ball 0 ρ ∈ 𝓝 p :=
+    inter_mem (q.open_source.mem_nhds hp)
+      ((q.continuousAt hp).preimage_mem_nhds (by rw [hp0]; exact ball_mem_nhds 0 hρ))
+  exact ((mem_unstableSet.1 hz).eventually hV).mono fun u hu ↦ ⟨hu.1, mem_ball_zero_iff.1 hu.2⟩
 
 end Box
 
