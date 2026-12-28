@@ -21,17 +21,9 @@ coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node 
 computed with the new mark at `w` on `v` and at `w'` on `v'`, are the same
 (`TreeCurve.reglueMoveCrossRatios_eq_of_branch`).
 
-The branch matrix of `e` sends `w'` to a nonzero multiple of `w`
-(`TreeCurve.exists_branchMatrix_mulVec_eq_smul`), and its product with the branch matrix of
-`e.rev` is a nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev`). At each quadruple
-`q`, the components on which the two cross ratios are computed are equal, or they are `v` and
-`v'` (`TreeCurve.plumbComponent_markAt_eq_or`). On a common component, the vectors of the marks for
-the two places of the new mark agree up to nonzero scalars
-(`TreeCurve.exists_smul_markVector_markAt_eq`); on `v` and `v'`, the branch matrix of `e` carries
-the vectors on `v'` to nonzero multiples of those on `v`
-(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). The cross ratio of four vectors changes
-neither under nonzero scalars nor under an invertible matrix
-(`TreeCurve.projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq`).
+This is the case `m = C.reglueMarks y x` of
+`TreeCurve.branchCrossRatios_markAt_eq_of_branch` in `Smooth/Plumbing/SplitNode.lean`, which
+holds for any tree of spheres and any coordinates `m` of the old marks.
 
 ## Main results
 
@@ -80,29 +72,9 @@ theorem reglueMoveCrossRatios_eq_of_branch {e : (serreGraph C.data).E} {v v' : C
         (adjugate (Z ((serreGraph C.data).rev e) *
           !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1) :
     C.reglueMoveCrossRatios hz y Z σ τ x w = C.reglueMoveCrossRatios hz' y Z σ τ x w' := by
-  have hdet (f : (serreGraph C.data).E) (hf : (Z f).det ≠ 0) :
-      (Z f * !![1, σ f; 0, 1]).det ≠ 0 := by
-    simpa [det_mul, det_fin_two_of] using hf
-  obtain ⟨c, hc, hcw⟩ := C.exists_branchMatrix_mulVec_eq_smul (fun e ↦ Z e * !![1, σ e; 0, 1])
-    hτ (hdet e hZ) h1 h1' h
-  have hk := mul_ne_zero hτ (mul_ne_zero (hdet e hZ) (hdet _ hZ'))
-  have hM := C.branchMatrix_mul_branchMatrix_rev (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e
-  funext q
-  simp only [reglueMoveCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking]
-  rcases plumbComponent_markAt_eq_or hv hv' hz hz' q with hq | ⟨hq, hq'⟩
-  · rw [hq]
-    choose d hd hdv using C.exists_smul_markVector_markAt_eq hv hv' hz hz' hc hk hcw hM
-      (C.reglueMarks y x) ((C.markAt v' z' hz').plumbComponent q)
-    exact projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq 1 (by simp) (fun i ↦ d (q i))
-      (fun i ↦ hd _) fun i ↦ by rw [one_mulVec, hdv]
-  · rw [hq, hq']
-    choose d hd hdv using C.exists_mulVec_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM
+  rw [reglueMoveCrossRatios_def, reglueMoveCrossRatios_def]
+  exact branchCrossRatios_markAt_eq_of_branch hv hv' hz hz' Z σ τ hτ hZ hZ' h1 h1' h
       (C.reglueMarks y x)
-    refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq
-      (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e)
-      (C.det_branchMatrix_ne_zero (Z := fun e ↦ Z e * !![1, σ e; 0, 1]) hτ (hdet e hZ)
-        (hdet _ hZ')) (fun i ↦ (d (q i))⁻¹) (fun i ↦ inv_ne_zero (hd _)) fun i ↦ ?_).symm
-    rw [hdv, smul_smul, inv_mul_cancel₀ (hd _), one_smul]
 
 end TreeCurve
 

@@ -105,7 +105,7 @@ other component, since such a component sees `v` and `v'` in the same direction
 component (`TreeCurve.pointToward_markAt_eq_of_ne`). If the matrix `M e` of the branch sends the
 coordinates `w'` of the new mark on `v'` to a nonzero multiple of its coordinates `w` on `v`, and
 `M e * M e.rev` is a nonzero scalar, then moving the new mark scales the vector of each mark on a
-fixed component by a nonzero factor (`TreeCurve.exists_smul_markVector_markAt_eq`), and `M e`
+fixed component by a nonzero factor (`TreeCurve.exists_markVector_markAt_eq_smul`), and `M e`
 carries the vectors on `v'` to nonzero multiples of the vectors on `v`
 (`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). `Smooth/Plumbing/Branch.lean` goes on from
 there: through the tree with a new sphere at the node of the branch, `plumbComponent` stays the
@@ -1095,7 +1095,7 @@ to `v'`, with `M e *ᵥ w' = c • w` and `M e * M e.rev = k • 1` for `c, k �
 mark the coordinates `w` on `v` and `w'` on `v'`, and the old marks the coordinates `m`. Then
 on every component `u`, the vector of each mark for the new mark on `v'` is a nonzero multiple of
 its vector for the new mark on `v`. -/
-theorem exists_smul_markVector_markAt_eq (hc : c ≠ 0) (hk : k ≠ 0)
+theorem exists_markVector_markAt_eq_smul (hc : c ≠ 0) (hk : k ≠ 0)
     (hw : M e *ᵥ w' = c • w) (hM : M e * M ((serreGraph C.data).rev e) = k • 1)
     (m : L → Fin 2 → K) (u : C.V) (a : Option L) :
     ∃ d : K, d ≠ 0 ∧ (C.markAt v' z' hz').markVector M (fun o ↦ o.elim w' m) u a =
