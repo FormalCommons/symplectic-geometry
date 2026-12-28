@@ -143,6 +143,92 @@ theorem unstableTangentEquivQuotientStable_trans_stableSetNormalEquiv
       (mem_criticalPoints_iff_mfderiv_eq_zero.1 hq.mem_criticalPoints) 0) _).trans
     (unstableTangentChartEquiv_apply g hf hq φ v).symm)
 
+include hXg hφ in
+/-- **The normal coordinates in the slice chart.** Let `ρ > 0` be such that the ball of radius `ρ`
+about the reading of `q` in `SymplecticGeometry.stableSliceChart g hf hq` lies in the target of
+that chart, and that `0` is a time of linear forward flow of each point of the stable set that
+it reads there. Then at each point `w` of the stable set read in that ball, the normal
+coordinates, composed with the inverse of the reading of the normal space in the chart, carry
+each orientation of `E ⧸ stableSlice g hf hq` to the same orientation as at `q`. -/
+theorem orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q) {ρ : ℝ}
+    (hρ : ∀ v ∈ Metric.ball (stableSliceChart g hf hq q) ρ,
+      v ∈ (stableSliceChart g hf hq).target ∧
+        ((stableSliceChart g hf hq).symm v ∈ (negGradientFlow g hf).stableSet q →
+          0 ∈ hX.linearForwardTimes φ ((stableSliceChart g hf hq).symm v)))
+    {w : M} (hwe : w ∈ (stableSliceChart g hf hq).source)
+    (hw : w ∈ (negGradientFlow g hf).stableSet q)
+    (hwρ : stableSliceChart g hf hq w ∈ Metric.ball (stableSliceChart g hf hq q) ρ)
+    {ι : Type*} [Fintype ι] (hι : Fintype.card ι = Module.finrank ℝ (E ⧸ stableSlice g hf hq))
+    (o : Orientation ℝ (E ⧸ stableSlice g hf hq) ι) :
+    Orientation.map ι ((stableSliceQuotientEquiv g hf hq hwe hw).symm.trans
+        (stableSetNormalEquiv g hf hXg hφ hw)) o =
+      Orientation.map ι ((stableSliceQuotientEquiv g hf hq (mem_stableSliceChart_source g hf hq)
+          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)).symm.trans
+        (stableSetNormalEquiv g hf hXg hφ
+          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))) o := by
+  sorry
+
+/-- **The coorientations of a stable manifold are those of the normal coordinates.** Let `X` be an
+adapted pseudo-gradient of `f` whose flow is the negative gradient flow, `q` a nondegenerate
+critical point, `φ` a Morse chart at `q` in which `X` is linear, and `o` an orientation of the
+coordinates of negative weight of `φ`. Orient `unstableTangent g hf q` by the image of `o` under
+the inverse of `SymplecticGeometry.unstableTangentChartEquiv`. Then at every point `z` of the
+stable set of `q`, the normal coordinates `hX.stableNormal φ z`, read on the normal space of the
+stable set, carry the coorientation `SymplecticGeometry.stableCoorientation` to `o`. -/
+theorem orientationMap_stableSetNormalEquiv_stableCoorientation
+    (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    {z : M} (hz : z ∈ (negGradientFlow g hf).stableSet q) :
+    Orientation.map _ (stableSetNormalEquiv g hf hXg hφ hz)
+        (stableCoorientation g hf hq (Orientation.map _ (unstableTangentChartEquiv g hf hq φ).symm o)
+          hz) = o := by
+  set e := stableSliceChart g hf hq
+  have hqe : q ∈ e.source := mem_stableSliceChart_source g hf hq
+  have hqq := self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints
+  obtain ⟨S, hSo, hqS, hS⟩ := hX.exists_isOpen_forall_zero_mem_linearForwardTimes hφ
+  have hU : e.target ∩ e.symm ⁻¹' S ∈ 𝓝 (e q) :=
+    Filter.inter_mem (e.open_target.mem_nhds (e.map_source hqe))
+      ((e.continuousAt_symm (e.map_source hqe)).preimage_mem_nhds
+        (by rw [e.left_inv hqe]; exact hSo.mem_nhds hqS))
+  obtain ⟨ρ, hρ, hball⟩ := Metric.mem_nhds_iff.1 hU
+  have hρS : ∀ v ∈ Metric.ball (e q) ρ, v ∈ e.target ∧
+      (e.symm v ∈ (negGradientFlow g hf).stableSet q → 0 ∈ hX.linearForwardTimes φ (e.symm v)) :=
+    fun v hv ↦ ⟨(hball hv).1, fun h ↦ hS _ (hball hv).2 (hXg ▸ h)⟩
+  have hV : e.source ∩ e ⁻¹' Metric.ball (e q) ρ ∈ 𝓝 q :=
+    Filter.inter_mem (e.open_source.mem_nhds hqe)
+      ((e.continuousAt hqe).preimage_mem_nhds (Metric.ball_mem_nhds _ hρ))
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.1 ((Flow.mem_stableSet.1 hz).eventually hV)
+  have hwT := Flow.isInvariant_stableSet _ q T hz
+  set N := stableSetNormalEquiv g hf hXg hφ hz
+  set Nw := stableSetNormalEquiv g hf hXg hφ hwT
+  set Qw := stableSliceQuotientEquiv g hf hq (hT T le_rfl).1 hwT
+  set F := Flow.mfderivQuotientEquiv _ (contMDiff_negGradientFlow_apply g hf le_rfl hf)
+    one_ne_zero (Flow.isInvariant_stableSet _ q) T rfl
+  rw [← Equiv.eq_symm_apply, Orientation.map_symm]
+  apply (Orientation.map _ (F.trans Qw)).injective
+  rw [stableCoorientation_eq g hf hq _ hz rfl fun u hu ↦ (hT u hu).1, map_stableCoorientationAt,
+    Orientation.map_trans, orientationMap_mfderivQuotientEquiv_stableSetNormalEquiv_symm,
+    stableSliceOrientation_def]
+  -- Compare in the chart at `Φ_T z` and at `q`.
+  have hC := orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv g hf hXg hφ hq
+    hρS (hT T le_rfl).1 hwT (hT T le_rfl).2
+    (by rw [Fintype.card_fin, finrank_quotient_stableSlice])
+    (Orientation.map _ (stableSliceQuotientEquiv g hf hq (mem_stableSliceChart_source g hf hq) hqq)
+      (Orientation.map _ (stableSetNormalEquiv g hf hXg hφ hqq).symm o))
+  have hUq := unstableTangentEquivQuotientStable_trans_stableSetNormalEquiv g hf hXg hφ hq hqq
+  simp only [Orientation.map_trans, ← Orientation.map_symm, Equiv.symm_apply_apply,
+    Equiv.apply_symm_apply] at hC ⊢
+  conv_rhs => rw [← hC, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
+  congr 1
+  rw [← hUq]
+  rw [← Orientation.map_symm, ← Orientation.map_trans]
+  congr 1
+  refine LinearEquiv.ext fun c ↦ (stableSetNormalEquiv g hf hXg hφ hqq).injective ?_
+  exact (((unstableTangentEquivQuotientStable g hf hq).trans
+    (stableSetNormalEquiv g hf hXg hφ hqq)).apply_symm_apply c).trans
+    ((stableSetNormalEquiv g hf hXg hφ hqq).apply_symm_apply c).symm
+
 end SymplecticGeometry
 
 end
