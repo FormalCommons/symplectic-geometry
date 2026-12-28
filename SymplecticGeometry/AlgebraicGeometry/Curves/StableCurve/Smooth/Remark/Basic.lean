@@ -51,7 +51,8 @@ smooth locus that form a position over the point of `C`
 (`TreeCurve.fiberPoints_fiberSmoothPoints`), so the cross ratios of `remarkBase` there are those of
 `C.moveMarks x` (`coe_remarkBase_fiberSmoothPoints`), and `remarkMove` there sends the point of
 the fibre at a point `P` of the glued curve to the stabilization of `C.moveMarks x` with the extra
-mark at `P` (`remarkMove_fiberSmoothPoints`).
+mark at `P` (`remarkMove_fiberSmoothPoints`), which is the point of that tree where it is stable
+(`remarkMove_fiberSmoothPoints_of_isStable`).
 
 Moving the marks `inr j` within their components can also be done as in
 `Smooth/Plumbing/Stratum.lean`, by `TreeCurve.moveSpecialPoints`. When the new positions `x p`
@@ -90,9 +91,10 @@ both maps are in `Smooth/Remark/Smooth.lean`.
   fibre over `remarkBase (b, y)`.
 * `SymplecticGeometry.StableCurve.mem_remarkPositions_fiberSmoothPoints`,
   `SymplecticGeometry.StableCurve.coe_remarkBase_fiberSmoothPoints`,
-  `SymplecticGeometry.StableCurve.remarkMove_fiberSmoothPoints`: points of the glued curve at
-  which the marks can be moved give a position, at which `remarkBase` and `remarkMove` are given by
-  the tree with the marks moved there.
+  `SymplecticGeometry.StableCurve.remarkMove_fiberSmoothPoints`,
+  `SymplecticGeometry.StableCurve.remarkMove_fiberSmoothPoints_of_isStable`: points of the glued
+  curve at which the marks can be moved give a position, at which `remarkBase` and `remarkMove`
+  are given by the tree with the marks moved there.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_moveSpecialPoints_eq_moveMarks`: moving
   only the marks `inr j` as special points gives the cross ratios of the tree with moved marks.
 * `SymplecticGeometry.StableCurve.mem_remarkPositions_markSection`,
@@ -661,6 +663,19 @@ theorem remarkMove_fiberSmoothPoints {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
     (fiberPoints_fiberSmoothPoints hC rfl hn _) hx hn hm
       ((fiberHomeomorph hC).symm_apply_apply _))) q
 
+/-- **`remarkMove` at the points of the glued curve, where the new tree is stable.** For a stable
+tree `C` and points `x j` as in `TreeCurve.moveMarks`, if the tree `C.moveMarks x` with the extra
+mark at a point `P` of the glued curve of `C` is stable, then `remarkMove` at the position
+`(C.toModuli hC, fiberSmoothPoints hC hn)` sends the point of the fibre at `P` to the point of
+that tree. -/
+theorem remarkMove_fiberSmoothPoints_of_isStable {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    {x : M → GluedCurve C.data} (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
+    (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k))) {P : GluedCurve C.data}
+    (hst : ((C.moveMarks x hx hn hm).addMark P).IsStable) :
+    remarkMove h (C.toModuli hC, fiberSmoothPoints hC hn) (fiberHomeomorph hC P) =
+      ((C.moveMarks x hx hn hm).addMark P).toModuli hst := by
+  rw [remarkMove_fiberSmoothPoints hC hx hn hm, toModuli_stabilize hst]
+
 /-- Off the positions, and off the fibre over the base point, `remarkMove` is the identity. -/
 theorem remarkMove_of_not {p : Moduli (K ⊕ M) × (M → curveSmoothLocus (K ⊕ M))}
     {w : Moduli (Option (K ⊕ M))} (hpw : ¬ (p ∈ remarkPositions h ∧ proj h w = p.1)) :
@@ -730,9 +745,7 @@ under `fiberHomeomorph` of `C'` of the point of the glued curve of `C` that `fib
 `C` sends to `w`; the two trees have the same glued curve. -/
 theorem remarkMove_eq_fiberHomeomorph {w : Moduli (Option (K ⊕ M))} (hw : proj h w = p.1) :
     remarkMove h p w = fiberHomeomorph hC' ((fiberHomeomorph hC).symm ⟨w, hw.trans hb.symm⟩) := by
-  rw [remarkMove_eq hp hC hb hw, fiberHomeomorph_apply, coe_toFiber]
-  ext q
-  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize]
+  rw [remarkMove_eq hp hC hb hw, fiberHomeomorph_apply, coe_toFiber, toModuli_stabilize]
 
 /-- **`remarkMove` as a homeomorphism of fibres.** Where the tree with the marks moved to a
 position `p` is stable, `remarkMove h p` restricts to a homeomorphism from the fibre of `proj`
