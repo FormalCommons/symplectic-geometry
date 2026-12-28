@@ -18,6 +18,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Corner
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelInverse
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 
 /-!
 # Level charts of the spaces of broken trajectories of a Morse–Smale negative gradient
@@ -247,19 +248,11 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
   set W : Set L := P ⁻¹' (U ∩ V)
   -- A compact neighbourhood `Kp` of `z₀` within `S₀`, inside the source of `e`: the image
   -- under the inverse of `e` of a closed ball in its target.
-  obtain ⟨ε, hε, hεt⟩ := Metric.isOpen_iff.1 e.open_target _ (e.map_source hze)
-  set Ks : Set S₀ := e.symm '' Metric.closedBall (e ⟨z₀, hz₀S⟩) (ε / 2)
-  have hball : Metric.closedBall (e ⟨z₀, hz₀S⟩) (ε / 2) ⊆ e.target :=
-    (Metric.closedBall_subset_ball (half_lt_self hε)).trans hεt
-  have hKse : Ks ⊆ e.source := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact e.map_target (hball hv)
+  obtain ⟨r, -, hball, hKse, hKsn⟩ :=
+    e.exists_symm_image_closedBall_subset hze (e.open_source.mem_nhds hze)
+  set Ks : Set S₀ := e.symm '' Metric.closedBall (e ⟨z₀, hz₀S⟩) r
   have hKsc : IsCompact Ks :=
     (isCompact_closedBall _ _).image_of_continuousOn (e.continuousOn_symm.mono hball)
-  have hKsn : Ks ∈ 𝓝 (⟨z₀, hz₀S⟩ : S₀) := by
-    have h := e.symm.image_mem_nhds (e.map_source hze)
-      (Metric.closedBall_mem_nhds _ (half_pos hε))
-    rwa [e.left_inv hze] at h
   set Kp : Set M := Subtype.val '' Ks
   have hKpS : Kp ⊆ S₀ := Subtype.coe_image_subset _ _
   have hKpV : Kp ⊆ V := by
