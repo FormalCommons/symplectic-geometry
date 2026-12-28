@@ -6,13 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.ConcreteCategory.Basic
+public import Mathlib.CategoryTheory.EqToHom
 
 /-!
 # Transport along equalities in concrete categories, elementwise
 
-Heterogeneous-equality forms of the behaviour of `eqToHom` on elements, for target categories
-that are concrete.
+The behaviour of `eqToHom` on elements, in concrete categories and for functors into them.
 
+* `CategoryTheory.eqToHom_symm_eqToHom_apply`: transporting an element along an equality of
+  objects and then back along the reversed equality gives the element back. It is the `eqToHom`
+  form of Mathlib's `CategoryTheory.Iso.hom_inv_id_apply` for `eqToIso`, as a rewrite rule.
 * `CategoryTheory.Functor.map_apply_heq_of_eq`: two equal functors into a concrete category send
   heterogeneously equal elements to heterogeneously equal elements along the same morphism. It
   complements `CategoryTheory.Functor.map_apply_heq` of Tau Ceti, which is about one functor and
@@ -27,6 +30,14 @@ namespace CategoryTheory
 
 variable {C : Type*} [Category* C] {FC : C → C → Type*} {CC : C → Type*}
   [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory C FC]
+
+/-- In a concrete category, `eqToHom h` followed by `eqToHom h.symm` sends each element to
+itself. -/
+@[simp]
+theorem eqToHom_symm_eqToHom_apply {X Y : C} (h : X = Y) (x : ToType X) :
+    eqToHom h.symm (eqToHom h x) = x := by
+  subst h
+  simp only [eqToHom_refl, ConcreteCategory.id_apply]
 
 namespace Functor
 

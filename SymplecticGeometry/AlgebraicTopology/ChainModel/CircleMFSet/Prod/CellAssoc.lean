@@ -117,6 +117,14 @@ def prodCellAssocBaseIso :
   PLCell.prodRightComm (X.base.prod X'.base) PLCell.circle P ≫
     PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle)
 
+/-- `prodCellAssocBaseIso` unfolded: the interchange `PLCell.prodRightComm`, then the associator of
+the bases times the identity of the circle. -/
+theorem prodCellAssocBaseIso_def :
+    prodCellAssocBaseIso X X' P =
+      PLCell.prodRightComm (X.base.prod X'.base) PLCell.circle P ≫
+        PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle) :=
+  (rfl)
+
 @[simp]
 theorem prodCellAssocBaseIso_apply (p : ((X.base.prod X'.base).prod PLCell.circle).prod P) :
     prodCellAssocBaseIso X X' P p = ((p.1.1.1, (p.1.1.2, p.2)), p.1.2) := by
@@ -289,13 +297,8 @@ theorem orientationEquiv_prodCellAssocBaseIso_orientationProd_tmul (s : X.base.I
     (PLCell.Iso.prod_idxIso_apply_mk (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle)
       (((s, s'), t) : ((X.base.prod X'.base).prod P).Idx)
       r).trans (Prod.ext (PLCell.prodAssoc_idxIso_apply_mk s s' t) hc)
-  have he : prodCellAssocBaseIso X X' P =
-      PLCell.prodRightComm (X.base.prod X'.base) PLCell.circle P ≫
-        PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle) :=
-    -- the definition of the isomorphism of bases
-    rfl
-  rw [PLCell.Iso.orientationEquiv_congr he _
-      (by rw [← he, prodCellAssocBaseIso_idxIso_apply_mk]),
+  rw [PLCell.Iso.orientationEquiv_congr (prodCellAssocBaseIso_def X X' P) _
+      (by rw [← prodCellAssocBaseIso_def, prodCellAssocBaseIso_idxIso_apply_mk]),
     PLCell.Iso.orientationEquiv_comp (PLCell.prodRightComm (X.base.prod X'.base) PLCell.circle P)
       (PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle))
       (PLCell.prodRightComm_idxIso_apply_mk ((s, s') : (X.base.prod X'.base).Idx) r t) h₂,
