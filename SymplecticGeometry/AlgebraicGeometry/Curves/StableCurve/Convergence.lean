@@ -81,7 +81,8 @@ theorem tendsto_crossRatios_of_tendsto_smul_pointToward {C : TreeCurve L} {C' : 
       (𝓝 (C.pointToward v i))) :
     Tendsto (fun n ↦ (C' n).crossRatios) l (𝓝 C.crossRatios) := by
   refine tendsto_pi_nhds.2 fun q ↦ ?_
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q
+  obtain ⟨v, hv⟩ : ∃ v, InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
+    ⟨_, C.injOn_compl_pointToward_median_init q⟩
   -- The projections onto `f n v`, moved by `g n v`, as a quadruple.
   have hq : Tendsto (fun n m ↦ g n v • (C' n).pointToward (f n v) (q m)) l
       (𝓝 fun m ↦ C.pointToward v (q m)) :=
