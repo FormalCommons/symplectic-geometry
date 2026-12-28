@@ -69,6 +69,7 @@ Products of cells, their symmetry and associator, and the faces of products are 
 
 * `SymplecticGeometry.PLCell`: cells.
 * `SymplecticGeometry.PLCell.face`: the face of a cell at a stratum.
+* `SymplecticGeometry.PLCell.faceVal`: the inclusion of a face into the cell, as a continuous map.
 * `SymplecticGeometry.PLCell.faceVertexEmb`: the inclusion of the vertices of a face into those
   of the cell.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells.
@@ -92,7 +93,9 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
 * The instances `CompactSpace X` and `T2Space X`: a cell is compact and Hausdorff.
 * `SymplecticGeometry.PLCell.eq_of_stratum_le_of_subcomplex_eq_simplex`: if the subcomplex of a
-  stratum is a single vertex, its closed stratum is a point.
+  stratum is a single vertex, its closed stratum is a point;
+  `SymplecticGeometry.PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero`: the subcomplex of a
+  stratum of dimension `0` is a single vertex.
 * `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear;
   `SymplecticGeometry.PLCell.isPLMap_face_iff`: a map into a face is piecewise linear exactly when
   its composite with that inclusion is; `SymplecticGeometry.PLCell.isPLMap_face_inclusion`: the
@@ -258,6 +261,11 @@ theorem eq_of_stratum_le_of_subcomplex_eq_simplex {s : X.Idx} {v : X.triangulati
       ((Finset.Nonempty.subset_singleton_iff hx.1).mp hx.2)
   exact X.triangulation.e.symm.injective ((key hx).trans (key hy).symm)
 
+/-- The subcomplex of a stratum of dimension `0` of a cell is a single vertex. -/
+theorem exists_subcomplex_eq_simplex_of_dim_eq_zero {s : X.Idx} (hs : X.dim s = 0) :
+    ∃ v, X.subcomplex s = PreAbstractSimplicialComplex.simplex {v} :=
+  PreAbstractSimplicialComplex.isPseudomanifold_zero_iff.mp (hs ▸ X.isPseudomanifold s)
+
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
 coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`
 is a face of the subcomplex of `s`. -/
@@ -348,6 +356,12 @@ def face (s : X.Idx) : PLCell.{u} where
 def faceVertexEmb (s : X.Idx) : (X.face s).triangulation.ι ↪ X.triangulation.ι :=
   Function.Embedding.subtype _
 
+/-- The inclusion of the face of `X` at `s` into `X`, as a continuous map. It is typed on
+`X.face s`, unlike `ContinuousMap.subtypeVal _`, which is typed on the closed stratum of `s`, the
+carrier of `X.face s` only by unfolding `PLCell.face`. -/
+def faceVal (s : X.Idx) : C(X.face s, X) :=
+  ⟨Subtype.val, continuous_subtypeVal⟩
+
 section Face
 
 variable {X} {s : X.Idx}
@@ -368,6 +382,16 @@ theorem faceVertexEmb_def :
 /-- The inclusion of the vertices of the face of `X` at `s` into the vertices of `X` is strictly
 monotone. -/
 theorem strictMono_faceVertexEmb : StrictMono (X.faceVertexEmb s) := Subtype.val_strictMono _
+
+/-- The inclusion of the face of `X` at `s` is `Subtype.val` on the closed stratum of `s`. -/
+@[simp]
+theorem coe_faceVal : ⇑(X.faceVal s) = Subtype.val :=
+  (rfl)
+
+/-- The inclusion of the face of `X` at `s` sends a point to itself as a point of `X`. -/
+@[simp]
+theorem faceVal_apply (x : X.face s) : X.faceVal s x = x.val :=
+  (rfl)
 
 /-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
 the subcomplex of `s`. -/

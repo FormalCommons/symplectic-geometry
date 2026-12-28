@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Saturated
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PL
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Family
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Extension
 
 /-!
 # The cylinder of a triangulation of a circle MF-set onto lifted simplices up to PL shifts
@@ -48,6 +50,14 @@ inclusions of the two ends, `SymplecticGeometry.CircleMFSet.triangulationCylinde
 spaces, the inclusions of the ends of `MFSet.triangulationCylinder` as morphisms of bases, and
 shift `0`.
 
+When `Y` is saturated, the identity of `Y` extends along the inclusion of the end `0`, which is
+injective on indices, to a retraction `h` of the cylinder onto `Y` with the identity of `Y.space`
+as map of spaces
+(`SymplecticGeometry.CircleMFSet.IsSaturated.exists_triangulationCylinder_retraction`,
+from `SymplecticGeometry.CircleMFSet.IsSaturated.exists_comp_eq_of_injective`). Every such `h`, and
+its restriction `triangulationCylinderι₁ τ hτ ≫ h` to the end `1`, a morphism from `simplicialPL`
+to `Y`, have the identity as map of spaces, as both inclusions of the ends do.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.simplicialPLAssignment`: the assignment of the simplices of an
@@ -75,6 +85,11 @@ shift `0`.
   neighbours: the face shifts of the cylinder, case by case.
 * `SymplecticGeometry.CircleMFSet.hasCollaredCells_triangulationCylinder_base`: the cells of the
   base of the cylinder are collared when those of `Y.base` are.
+* `SymplecticGeometry.CircleMFSet.IsSaturated.exists_triangulationCylinder_retraction`: a
+  saturated `Y` retracts the cylinder onto itself.
+* `SymplecticGeometry.CircleMFSet.spaceMap_eq_id_of_triangulationCylinderι₀_comp_eq_id`,
+  `SymplecticGeometry.CircleMFSet.spaceMap_triangulationCylinderι₁_comp_eq_id`: such a retraction
+  and its restriction to the end `1` have the identity as map of spaces.
 
 ## References
 
@@ -510,6 +525,43 @@ theorem triangulationCylinderι₁_shift_apply (k : (simplicialPL Y.hasPrincipal
     (n : (simplicialPL Y.hasPrincipalOrbitBundle).base.cell k) :
     Hom.shift (triangulationCylinderι₁ τ hτ) k n = 0 :=
   (rfl)
+
+/-! ### The retraction onto `Y` -/
+
+/-- A morphism `h` out of `CircleMFSet.triangulationCylinder τ hτ` that restricts to the identity
+of `Y` at the end `0` has the identity of `Y.space` as map of spaces, since the inclusion
+`CircleMFSet.triangulationCylinderι₀` has. -/
+theorem spaceMap_eq_id_of_triangulationCylinderι₀_comp_eq_id
+    {h : triangulationCylinder τ hτ ⟶ Y} (hh : triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y) :
+    Hom.spaceMap h = ContinuousMap.id Y.space := by
+  simpa using congrArg Hom.spaceMap hh
+
+/-- The restriction `triangulationCylinderι₁ τ hτ ≫ h` to the end `1`, a morphism
+`simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y`, of a morphism `h` that restricts to the identity
+of `Y` at the end `0` has the identity of `Y.space` as map of spaces. -/
+theorem spaceMap_triangulationCylinderι₁_comp_eq_id
+    {h : triangulationCylinder τ hτ ⟶ Y} (hh : triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y) :
+    Hom.spaceMap (triangulationCylinderι₁ τ hτ ≫ h) = ContinuousMap.id Y.space := by
+  simpa using spaceMap_eq_id_of_triangulationCylinderι₀_comp_eq_id τ hτ hh
+
+/-- **A saturated circle MF-set retracts the cylinder of an ordered triangulation onto itself.**
+If `Y` is saturated, there is `h : CircleMFSet.triangulationCylinder τ hτ ⟶ Y` with
+`triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y` and the identity of `Y.space` as map of spaces: the
+extension of `𝟙 Y` along the inclusion of the end `0`, which is injective on indices, given by
+`CircleMFSet.IsSaturated.exists_comp_eq_of_injective`. Its restriction to the end `1` is a
+morphism `simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y` with the identity as map of spaces
+(`CircleMFSet.spaceMap_triangulationCylinderι₁_comp_eq_id`). This is the circle form of
+`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`, without its
+condition at the end `1`, and gives the retraction of the cylinder of Pardon's proof of
+[Pardon2016, Lemma 8.7.10], here for the saturation `SymplecticGeometry.CircleMFSet.IsSaturated`
+of this library, which is not Pardon's. -/
+theorem IsSaturated.exists_triangulationCylinder_retraction (hY : Y.IsSaturated) :
+    ∃ h : triangulationCylinder τ hτ ⟶ Y,
+      triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y ∧ Hom.spaceMap h = ContinuousMap.id Y.space :=
+  hY.exists_comp_eq_of_injective
+    (hasCollaredCells_triangulationCylinder_base τ hτ hY.hasCollaredCells)
+    (triangulationCylinderι₀ τ hτ) (MFSet.triangulationCylinderι₀_map_injective _) (𝟙 Y)
+    (ContinuousMap.id Y.space) (fun _ _ => rfl) (ContinuousMap.comp_id _)
 
 end SymplecticGeometry.CircleMFSet
 

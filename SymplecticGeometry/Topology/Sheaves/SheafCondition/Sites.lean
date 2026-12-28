@@ -79,6 +79,9 @@ variable (U : Opens X)
 source is `TopCat.of U`. It is reducible, so that it unifies with the map inside
 `Opens.sheafRestrict`. -/
 abbrev ofHomVal : TopCat.of U ⟶ X :=
+  -- Written as in Mathlib's `Opens.sheafRestrict`, and not as
+  -- `TopCat.ofHom (ContinuousMap.subtypeVal _)`: that form is not the map of `Opens.sheafRestrict`
+  -- up to reducible unfolding, and the proof of `coe_map_ofHomVal_obj` below fails with it.
   TopCat.ofHom ⟨_, continuous_subtypeVal⟩
 
 /-- The preimage of an open `V` of `X` along the inclusion `U.ofHomVal` is the preimage of `V`

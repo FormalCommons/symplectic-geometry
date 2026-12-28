@@ -29,10 +29,10 @@ at its two nodes is the plumbing of `C` at `f`. This holds also for `τ f = 0`.
 
 The proof compares the vectors of the marks (`TreeCurve.markVector`) on the components where
 the cross ratios are computed, which correspond by
-`TreeCurve.plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some` and
-`TreeCurve.plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none`: on an old component
-they agree up to nonzero scalars, and on the new sphere they agree, up to nonzero scalars, after
-the matrix of the branch from `v` to the new sphere, which is invertible since `u ≠ 0`. The
+`TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some` and
+`TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none`: on an old
+component they agree up to nonzero scalars, and on the new sphere they agree, up to nonzero scalars,
+after the matrix of the branch from `v` to the new sphere, which is invertible since `u ≠ 0`. The
 cross ratio of four vectors changes under neither
 (`TreeCurve.projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq`). For this the moved branch
 matrices of `C.bubbleNode f` from the two old components at `f` to the new sphere are written out
@@ -61,8 +61,8 @@ The branch matrix of `e` sends `w'` to a nonzero multiple of `w`
 (`TreeCurve.exists_branchMatrix_mulVec_eq_smul`), and its product with the branch matrix of
 `e.rev` is a nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev`). At each quadruple,
 the two components where the cross ratios are computed are equal, or are `v` and `v'`
-(`TreeCurve.plumbComponent_markAt_eq_or`): on a common component the vectors of the marks agree
-up to nonzero scalars (`TreeCurve.exists_markVector_markAt_eq_smul`), and on `v` and `v'` the
+(`TreeCurve.crossRatioComponent_markAt_eq_or`): on a common component the vectors of the marks
+agree up to nonzero scalars (`TreeCurve.exists_markVector_markAt_eq_smul`), and on `v` and `v'` the
 branch matrix of `e` carries the vectors on `v'` to nonzero multiples of those on `v`
 (`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`).
 
@@ -362,16 +362,16 @@ private theorem projDiv_crossRatioNum_markAt_fst {z : OnePoint ℂ}
     (m : L → Fin 2 → ℂ) (q : Fin 4 ↪ Option L) :
     OnePoint.projDiv
         (((C.markAt (C.data.fst f) z hz).crossRatioNum M (fun o ↦ o.elim (c • (A₀ *ᵥ ![u, 1])) m)
-          ((C.markAt (C.data.fst f) z hz).plumbComponent q) q : ℂ) : OnePoint ℂ)
+          ((C.markAt (C.data.fst f) z hz).crossRatioComponent q) q : ℂ) : OnePoint ℂ)
         (((C.markAt (C.data.fst f) z hz).crossRatioDen M (fun o ↦ o.elim (c • (A₀ *ᵥ ![u, 1])) m)
-          ((C.markAt (C.data.fst f) z hz).plumbComponent q) q : ℂ) : OnePoint ℂ) =
+          ((C.markAt (C.data.fst f) z hz).crossRatioComponent q) q : ℂ) : OnePoint ℂ) =
       OnePoint.projDiv
         (((C.bubbleNode f).crossRatioNum M' (fun o ↦ o.elim ![1, 1] m)
-          ((C.bubbleNode f).plumbComponent q) q : ℂ) : OnePoint ℂ)
+          ((C.bubbleNode f).crossRatioComponent q) q : ℂ) : OnePoint ℂ)
         (((C.bubbleNode f).crossRatioDen M' (fun o ↦ o.elim ![1, 1] m)
-          ((C.bubbleNode f).plumbComponent q) q : ℂ) : OnePoint ℂ) := by
-  rcases hq : (C.bubbleNode f).plumbComponent q with _ | x
-  · rw [plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none hz (.inl rfl) hq]
+          ((C.bubbleNode f).crossRatioComponent q) q : ℂ) : OnePoint ℂ) := by
+  rcases hq : (C.bubbleNode f).crossRatioComponent q with _ | x
+  · rw [crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none hz (.inl rfl) hq]
     choose k hk hkv using mulVec_markVector_bubbleNode_none_fst hM hfalse htrue hu hc m h₁ h₃ hA
     refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq (M' (some f, false)) ?_
       (fun i ↦ k (q i)) (fun i ↦ hk _) fun i ↦ ?_).symm
@@ -381,7 +381,7 @@ private theorem projDiv_crossRatioNum_markAt_fst {z : OnePoint ℂ}
       rcases q i with _ | j
       · rw [markVector_markAt_none, Option.elim_none, Option.elim_none]
       · rw [markVector_markAt_some, markVector_def, Option.elim_some, Option.elim_some]
-  · rw [plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some hz (.inl rfl) hq]
+  · rw [crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some hz (.inl rfl) hq]
     have key (a : Option L) : ∃ k : ℂ, k ≠ 0 ∧
         k • (C.bubbleNode f).markVector M' (fun o ↦ o.elim ![1, 1] m) (some x) a =
           (C.markAt (C.data.fst f) z hz).markVector M
@@ -408,16 +408,16 @@ private theorem projDiv_crossRatioNum_markAt_snd {z : OnePoint ℂ}
     (m : L → Fin 2 → ℂ) (q : Fin 4 ↪ Option L) :
     OnePoint.projDiv
         (((C.markAt (C.data.snd f) z hz).crossRatioNum M (fun o ↦ o.elim (c • (A₁ *ᵥ ![u, 1])) m)
-          ((C.markAt (C.data.snd f) z hz).plumbComponent q) q : ℂ) : OnePoint ℂ)
+          ((C.markAt (C.data.snd f) z hz).crossRatioComponent q) q : ℂ) : OnePoint ℂ)
         (((C.markAt (C.data.snd f) z hz).crossRatioDen M (fun o ↦ o.elim (c • (A₁ *ᵥ ![u, 1])) m)
-          ((C.markAt (C.data.snd f) z hz).plumbComponent q) q : ℂ) : OnePoint ℂ) =
+          ((C.markAt (C.data.snd f) z hz).crossRatioComponent q) q : ℂ) : OnePoint ℂ) =
       OnePoint.projDiv
         (((C.bubbleNode f).crossRatioNum M' (fun o ↦ o.elim ![1, 1] m)
-          ((C.bubbleNode f).plumbComponent q) q : ℂ) : OnePoint ℂ)
+          ((C.bubbleNode f).crossRatioComponent q) q : ℂ) : OnePoint ℂ)
         (((C.bubbleNode f).crossRatioDen M' (fun o ↦ o.elim ![1, 1] m)
-          ((C.bubbleNode f).plumbComponent q) q : ℂ) : OnePoint ℂ) := by
-  rcases hq : (C.bubbleNode f).plumbComponent q with _ | x
-  · rw [plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none hz (.inr rfl) hq]
+          ((C.bubbleNode f).crossRatioComponent q) q : ℂ) : OnePoint ℂ) := by
+  rcases hq : (C.bubbleNode f).crossRatioComponent q with _ | x
+  · rw [crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none hz (.inr rfl) hq]
     choose k hk hkv using mulVec_markVector_bubbleNode_none_snd hM hfalse htrue hu hc m h₂ h₄ hA
     refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq (M' (none, true)) ?_
       (fun i ↦ k (q i)) (fun i ↦ hk _) fun i ↦ ?_).symm
@@ -427,7 +427,7 @@ private theorem projDiv_crossRatioNum_markAt_snd {z : OnePoint ℂ}
       rcases q i with _ | j
       · rw [markVector_markAt_none, Option.elim_none, Option.elim_none]
       · rw [markVector_markAt_some, markVector_def, Option.elim_some, Option.elim_some]
-  · rw [plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some hz (.inr rfl) hq]
+  · rw [crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some hz (.inr rfl) hq]
     have key (a : Option L) : ∃ k : ℂ, k ≠ 0 ∧
         k • (C.bubbleNode f).markVector M' (fun o ↦ o.elim ![1, 1] m) (some x) a =
           (C.markAt (C.data.snd f) z hz).markVector M
@@ -573,10 +573,10 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
   have hM := C.branchMatrix_mul_branchMatrix_rev (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e
   funext q
   simp only [branchCrossRatios_def, branchMatrix_withMarking]
-  rcases plumbComponent_markAt_eq_or hv hv' hz hz' q with hq | ⟨hq, hq'⟩
+  rcases crossRatioComponent_markAt_eq_or hv hv' hz hz' q with hq | ⟨hq, hq'⟩
   · rw [hq]
     choose d hd hdv using C.exists_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM m
-      ((C.markAt v' z' hz').plumbComponent q)
+      ((C.markAt v' z' hz').crossRatioComponent q)
     exact projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq 1 (by simp) (fun i ↦ d (q i))
       (fun i ↦ hd _) fun i ↦ by rw [one_mulVec, hdv]
   · rw [hq, hq']

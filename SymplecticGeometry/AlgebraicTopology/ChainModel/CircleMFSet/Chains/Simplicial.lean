@@ -146,10 +146,8 @@ theorem simplicialOrbitFamilyHom_app (i : (simplicial hE).base.ι)
     (simplicialOrbitFamilyHom hE X).app i σ = EquivariantCellMap.orbitMap (Y := simplicial hE) σ :=
   ContinuousMap.ext fun n => by
     rw [simplicialOrbitFamilyHom, MFSet.Family.Hom.compHomOver_app,
-      MFSet.cellMapFamilyHomOver_app_apply, MFSet.singularToSimplicial_iso, orbitFamilyHom_app]
-    -- The isomorphism of cells of `MFSet.singularToSimplicial` is the identity.
-    exact congrArg _ ((ConcreteCategory.congr_hom
-      (IsIso.inv_id (X := PLCell.simplex.{0} i.1.down)) n).trans (ConcreteCategory.id_apply n))
+      MFSet.cellMapFamilyHomOver_app_apply, orbitFamilyHom_app]
+    exact congrArg _ (MFSet.inv_singularToSimplicial_iso_apply i n)
 
 omit [ContinuousSMul Circle X] in
 /-- The orbit map of an equivariant map of the standard simplicial circle MF-set over a singular

@@ -46,7 +46,10 @@ of `simplexFaceIso n V` at `W`, followed by `simplexFaceIso` of the image of `W`
 `PLCell.faceFaceIso` followed by `simplexFaceIso n W`
 (`SymplecticGeometry.PLCell.simplexFaceIso_face_comp_simplexFaceIso`), both up to the
 isomorphisms `CategoryTheory.eqToHom` of the groupoid of cells along equalities of dimensions.
-Both follow from the formula for the weights and the uniqueness of increasing enumerations
+The isomorphism `SymplecticGeometry.PLCell.simplexFaceFaceIso V W` reads the face at `W` of the
+simplex as a face of the standard simplex of the face at `V`; it sends each point to its image
+under `simplexFaceIso n V`. Both transitivity statements follow from the formula for the weights
+and the uniqueness of increasing enumerations
 (`SymplecticGeometry.PLCell.stdSimplexEnum_unique`, read on `V` as
 `SymplecticGeometry.PLCell.simplexEnum_unique`). In the same way, the face at `V` of
 `stdSimplexIsoSimplex h`, followed by `simplexFaceIso` at the image of `V`, is
@@ -639,6 +642,29 @@ theorem simplexFaceIso_face_comp_simplexFaceIso (V : (simplex.{u} n).Idx)
     weights_simplexFaceIso_apply, Iso.face_apply_coe, weights_simplexFaceIso_apply, comp_apply,
     weights_simplexFaceIso_apply, faceFaceIso_apply_coe,
     simplexEnum_simplexEnum_of_simplexFaceIso_idxIso_eq V W rfl]
+
+/-- For a stratum `W` of the face at `V` of the standard `n`-simplex, the isomorphism from the
+face of the simplex at `W` to the face of the standard simplex of the face at `V` at the image of
+`W` under `simplexFaceIso n V`: the inverse of `faceFaceIso`, followed by the face of
+`simplexFaceIso n V` at `W`. -/
+noncomputable def simplexFaceFaceIso (V : (simplex.{u} n).Idx) (W : ((simplex.{u} n).face V).Idx) :
+    (simplex.{u} n).face W.val ⟶
+      (simplex.{u} (V.val.card - 1)).face ((simplexFaceIso n V).idxIso W) :=
+  inv ((simplex.{u} n).faceFaceIso V W) ≫ (simplexFaceIso n V).face W
+
+theorem simplexFaceFaceIso_def (V : (simplex.{u} n).Idx) (W : ((simplex.{u} n).face V).Idx) :
+    simplexFaceFaceIso V W = inv ((simplex.{u} n).faceFaceIso V W) ≫ (simplexFaceIso n V).face W :=
+  (rfl)
+
+/-- `simplexFaceFaceIso V W` maps a point `x` of the face at `W` to the image under
+`simplexFaceIso n V` of `x`, as a point of the face at `V`. -/
+@[simp]
+theorem simplexFaceFaceIso_apply_coe (V : (simplex.{u} n).Idx) (W : ((simplex.{u} n).face V).Idx)
+    (x : (simplex.{u} n).face W.val) :
+    (simplexFaceFaceIso V W x).val =
+      simplexFaceIso n V ⟨x.val, le_trans (α := (simplex.{u} n).Idx) x.property W.property⟩ := by
+  rw [simplexFaceFaceIso_def, comp_apply, Iso.face_apply_coe]
+  exact congrArg _ (Subtype.ext (inv_faceFaceIso_apply_coe_coe _ _ _ x))
 
 section StdSimplexIsoSimplex
 
