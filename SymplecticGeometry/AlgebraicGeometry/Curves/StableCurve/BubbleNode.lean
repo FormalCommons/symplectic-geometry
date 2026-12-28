@@ -420,15 +420,6 @@ theorem extendBubbleNode_mem {α : Type*} {s : Set α} {g : (serreGraph C.data).
   · simpa only [Sum.elim_inr, Bool.cond_false] using ha
   · simpa only [Sum.elim_inr, Bool.cond_true] using hb
 
-/-- If every coordinate matrix `Z e` of `C` is invertible, so is every coordinate matrix of
-`C.bubbleNode f` obtained by extending `Z` by `1` and `!![0, 1; 1, 0]` on the new sphere. -/
-theorem det_extendBubbleNode_ne_zero {R : Type*} [CommRing R] [Nontrivial R]
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R} (hZ : ∀ e, (Z e).det ≠ 0)
-    (e : (serreGraph (C.bubbleNodeData f)).E) :
-    (C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e).det ≠ 0 :=
-  C.extendBubbleNode_mem f (s := {A : Matrix (Fin 2) (Fin 2) R | A.det ≠ 0}) hZ (by simp)
-    (by simp [Matrix.det_fin_two_of]) e
-
 /-- The zero function on the branches of `C`, extended by zero at both branches on the new
 sphere, is zero. -/
 @[simp]

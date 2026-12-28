@@ -654,8 +654,8 @@ theorem det_branchMatrix (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R
     Matrix.det_adjugate, Fintype.card_fin, pow_one]
   ring
 
-/-- A branch matrix is invertible when the gluing parameter of its node and the coordinate
-matrices at both ends of its branch are. -/
+/-- The branch matrix of `e` has nonzero determinant when the gluing parameter of its node and
+the determinants of the coordinate matrices at both ends of `e` are nonzero. -/
 theorem det_branchMatrix_ne_zero [NoZeroDivisors R]
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R} {τ : C.Flag → R}
     {e : (serreGraph C.data).E} (hτ : τ e.1 ≠ 0) (he : (Z e).det ≠ 0)
