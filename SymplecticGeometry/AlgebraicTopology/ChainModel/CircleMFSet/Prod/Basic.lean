@@ -230,6 +230,21 @@ theorem prodAssocBaseIso_apply
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 p.1.1.2) := by
   simp [prodAssocBaseIso]
 
+/-- The inverse of `prodAssocBaseIso` is `((n, (n', n'', v)), w) ↦ ((n, n', w - v), n'', v)`. -/
+-- The difference is written with its type, as the sum in `prodAssocBaseIso_apply`.
+@[simp]
+theorem inv_prodAssocBaseIso_apply
+    (q : (X.base.prod ((X'.base.prod X''.base).prod PLCell.circle)).prod PLCell.circle) :
+    inv (prodAssocBaseIso X X' X'') q =
+      ((((q.1.1, q.1.2.1.1),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
+        q.1.2.2) := by
+  conv_lhs => rw [← show prodAssocBaseIso X X' X'' ((((q.1.1, q.1.2.1.1),
+      HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
+        q.1.2.2) = q from (prodAssocBaseIso_apply X X' X'' _).trans
+      (Prod.ext rfl (add_sub_cancel _ _))]
+  exact IsIso.hom_inv_id_apply _ _
+
 /-- The order isomorphism of the indices of `prodAssocBaseIso` maps the stratum
 `((((s, s'), r), s''), r')` to `((s, ((s', s''), r')), r)`: the strata of the two circle factors
 trade places, as the coordinates `u` and `v` do. -/

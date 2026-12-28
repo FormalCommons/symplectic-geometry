@@ -791,6 +791,9 @@ circle cells of `i`, `i'` and `i''`. Its inverse is given by `MFSet.isoOfEquiv`.
 
 It exchanges the two circle coordinates, so it is not a morphism of sheared products
 `MFSet.circleShearMap`. -/
+-- Exposed and `implicit_reducible`, as `MFSet.prodAssoc`, so that the isomorphisms of cells at an
+-- index unfold to `CircleCell.prodAssocBaseIso` and its inverse when implicit arguments are
+-- unified.
 @[expose, implicit_reducible]
 def prodBaseAssoc : (Y.prod Y').prodBase Y'' ≅ Y.prodBase (Y'.prod Y'') :=
   MFSet.isoOfEquiv
@@ -816,6 +819,21 @@ theorem prodBaseAssoc_hom_iso (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
         (Y''.circleCell p.2) :=
   (rfl)
 
+/-- The isomorphism of MF-sets of bases of the associator sends the point
+`((n, n', u), n'', v)` of the cell at `p` to `((n, (n', n'', v)), v + u)`. -/
+-- Stated at the cell types of the MF-sets, which those of `CircleCell.prodAssocBaseIso` unfold to
+-- only at default transparency, and as a pre-lemma so that `simp` uses it before it rewrites the
+-- isomorphism of cells by `prodBaseAssoc_hom_iso`.
+@[simp↓]
+theorem prodBaseAssoc_hom_iso_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
+    (x : ((Y.prod Y').prodBase Y'').cell p) :
+    (prodBaseAssoc Y Y' Y'').hom.iso p x =
+      (((x.1.1.1.1, ((x.1.1.1.2, x.1.2), x.2)),
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.2 x.1.1.2) :
+        (Y.prodBase (Y'.prod Y'')).cell ((prodBaseAssoc Y Y' Y'').hom.map p)) :=
+  CircleCell.prodAssocBaseIso_apply (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+    (Y''.circleCell p.2) x
+
 /-- The inverse of the isomorphism of MF-sets of bases of the associator acts on indices by the
 inverse of `Equiv.prodAssoc`. -/
 @[simp]
@@ -833,6 +851,20 @@ theorem prodBaseAssoc_inv_iso (q : Y.base.ι × (Y'.base.ι × Y''.base.ι)) :
         (Y''.circleCell q.2.2)) :=
   -- `MFSet.isoOfEquiv_inv_iso`, whose `eqToHom` is along an equality of cells of the same index.
   Category.id_comp _
+
+/-- The inverse of the isomorphism of MF-sets of bases of the associator sends the point
+`((n, (n', n'', v)), w)` of the cell at `q` to `((n, n', w - v), n'', v)`. -/
+-- Stated at the cell types of the MF-sets, and as a pre-lemma, as `prodBaseAssoc_hom_iso_apply`.
+@[simp↓]
+theorem prodBaseAssoc_inv_iso_apply (q : Y.base.ι × (Y'.base.ι × Y''.base.ι))
+    (x : (Y.prodBase (Y'.prod Y'')).cell q) :
+    (prodBaseAssoc Y Y' Y'').inv.iso q x =
+      (((((x.1.1, x.1.2.1.1),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) x.2 x.1.2.2), x.1.2.1.2),
+        x.1.2.2) : ((Y.prod Y').prodBase Y'').cell ((prodBaseAssoc Y Y' Y'').inv.map q)) := by
+  rw [prodBaseAssoc_inv_iso]
+  exact CircleCell.inv_prodAssocBaseIso_apply (Y.circleCell q.1) (Y'.circleCell q.2.1)
+    (Y''.circleCell q.2.2) x
 
 end Assoc
 
