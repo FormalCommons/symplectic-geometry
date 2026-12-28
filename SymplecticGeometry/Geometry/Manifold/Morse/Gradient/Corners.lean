@@ -264,8 +264,8 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
   have hKpS : Kp ⊆ S₀ := Subtype.coe_image_subset _ _
   have hKpV : Kp ⊆ V := by
     rintro _ ⟨p, hp, rfl⟩
-    have : p ∈ Subtype.val ⁻¹' V := hVe ▸ hKse hp
-    exact this
+    rw [← mem_preimage, hVe]
+    exact hKse hp
   obtain ⟨G, hG, hGK⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1
     (mem_nhds_subtype_iff_nhdsWithin.1 hKsn)
   -- The records through the points of `Kp` form a compact neighbourhood `N ⊆ W` of `γ`.
