@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Circle
-import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Connected
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.PLExtension
@@ -103,11 +102,6 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face
   have hT : IsClosedEmbedding (Subtype.val : (stdSimplex ι).face T → stdSimplex ι) :=
     ((stdSimplex ι).isClosed_preimage_Iic T).isClosedEmbedding_subtypeVal
   -- Extend `θ` to the simplex: the face at `T` is a standard simplex, so `θ` lifts to `ℝ`.
-  have e := (stdSimplexFaceIso T).toPLHomeomorph.toHomeomorph
-  have := e.contractibleSpace
-  have := e.symm.locallyPathConnectedSpace
-  -- The simplex is compact and Hausdorff, hence normal, as Tietze's theorem needs.
-  have : NormalSpace (stdSimplex ι) := inferInstanceAs (NormalSpace (Convexity.StdSimplex ℝ ι))
   obtain ⟨g, hg⟩ := AddCircle.exists_continuousMap_lift ⟨θ, hθ⟩
   obtain ⟨θ', hθ', -⟩ :=
     AddCircle.exists_extension_eqOn_zero (p := (1 : ℝ)) hT g isClosed_empty (by simp)

@@ -689,7 +689,6 @@ theorem isPLMap_push (c : X.BoundaryCollar) :
     (X.triangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).IsPLMap X.triangulation
       c.push := by
   have := (X.boundaryTriangulation.prod (OrderedTriangulation.stdSimplex (Fin 2))).compactSpace
-  have := X.triangulation.t2Space
   -- The image of `∂X × [0, 1)`, open, and that of `∂X × [0, 1/2]`, closed.
   set W := range fun p : X.boundary × Ico (0 : ℝ) 1 =>
     c (p.1, Convexity.StdSimplex.homeomorphI.symm (inclusion Ico_subset_Icc_self p.2))
