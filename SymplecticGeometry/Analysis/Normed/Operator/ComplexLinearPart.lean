@@ -29,8 +29,8 @@ operator norm at most `‖Ψ‖` (`ContinuousLinearMap.opNorm_complexLinearPart_
 structures come from the complex ones), with pointwise forms. Seen as a real-linear operator by Tau
 Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the complex-antilinear part keeps its
 operator norm (`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so
-`complexAntilinearPartL` itself has operator norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartL_le`). The bound on
-the complex-antilinear part also makes it a continuous real-linear map into the
+`complexAntilinearPartL` itself has operator norm at most `1`
+(`ContinuousLinearMap.norm_complexAntilinearPartL_le`). The bound on the complex-antilinear part also makes it a continuous real-linear map into the
 complex-antilinear operators, `ContinuousLinearMap.complexAntilinearPartCLM`, again of operator
 norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartCLM_le`); the same holds for
 Tau Ceti's `ContinuousLinearMap.complexLinearPartL`, the complex-linear part as a continuous map
