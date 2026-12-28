@@ -25,6 +25,13 @@ naturality of `Homeomorph.prodAssoc`, and on the MF-sets of bases it is the natu
 `SymplecticGeometry.CircleMFSet.prodBaseAssoc`
 (`SymplecticGeometry.CircleMFSet.prodBaseMap_prodMap_comp_prodBaseAssoc_hom`).
 
+It satisfies the pentagon identity (`SymplecticGeometry.CircleMFSet.prodAssoc_pentagon`). On
+spaces this is the pentagon of `Homeomorph.prodAssoc`, which holds by definition. On the MF-sets
+of bases (`SymplecticGeometry.CircleMFSet.prodBaseAssoc_pentagon`) it is checked on points of
+cells: both composites reassociate the points of the cells of the four bases in the same way, and
+turn the three circle coordinates `u`, `v`, `w` into `w`, `w + v` and `w + v + u`, since the
+associators and the identities have shift `0`.
+
 This is the associativity of the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
 circle MF-sets of `CircleMFSet/Basic.lean`.
 
@@ -38,6 +45,7 @@ circle MF-sets of `CircleMFSet/Basic.lean`.
   associator of circle cells.
 * `SymplecticGeometry.CircleMFSet.prodMap_prodMap_comp_prodAssoc_hom`: naturality of the
   associator.
+* `SymplecticGeometry.CircleMFSet.prodAssoc_pentagon`: the pentagon identity for the associator.
 
 ## References
 
@@ -164,6 +172,80 @@ theorem prodMap_prodMap_comp_prodAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') (f'' :
       exact prodBaseMap_prodMap_comp_prodBaseAssoc_hom f f' f'')
 
 end Assoc
+
+section Pentagon
+
+universe v'''
+
+variable (Y₁ : CircleMFSet.{v}) (Y₂ : CircleMFSet.{v'}) (Y₃ : CircleMFSet.{v''})
+  (Y₄ : CircleMFSet.{v'''})
+
+/-- **The pentagon identity on the MF-sets of bases** of the associator of circle MF-sets: the two
+ways from `(((Y₁ × Y₂) × Y₃) × Y₄)` to `Y₁ × (Y₂ × (Y₃ × Y₄))` on the MF-sets of bases agree. Both
+send a point `(((n₁, n₂, u), n₃, v), n₄, w)` of a cell to
+`((n₁, (n₂, (n₃, n₄, w), w + v)), w + v + u)`, since the shifts of the associators and of the
+identities are `0`. -/
+@[reassoc]
+theorem prodBaseAssoc_pentagon :
+    prodBaseMap (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄) ≫ (prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom ≫
+        prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom =
+      (prodBaseAssoc (Y₁.prod Y₂) Y₃ Y₄).hom ≫ (prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom := by
+  -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
+  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
+  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
+  -- `prodBaseMap_prodMap_comp_prodBaseAssoc_hom`: their target cells are those of the composites
+  -- only up to definitional equality, so `rw` fails.
+  refine (ConcreteCategory.congr_hom (MFSet.comp_iso
+    (prodBaseMap (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄))
+    ((prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom ≫ prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom) p)
+    x).trans ((CategoryTheory.comp_apply _ _ x).trans ?_)
+  refine (ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom
+    (prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom) _) _).trans
+    ((CategoryTheory.comp_apply _ _ _).trans ?_)
+  refine Eq.trans ?_ ((ConcreteCategory.congr_hom (MFSet.comp_iso
+    (prodBaseAssoc (Y₁.prod Y₂) Y₃ Y₄).hom (prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom p) x).trans
+    (CategoryTheory.comp_apply _ _ x)).symm
+  refine (congrArg (fun y => (prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom).iso _
+    ((prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom.iso _ y))
+    (prodBaseMap_iso_apply (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄) p x)).trans ?_
+  refine (congrArg ((prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom).iso _)
+    (prodBaseAssoc_hom_iso_apply _ _ _ _ _)).trans ?_
+  refine (prodBaseMap_iso_apply _ _ _ _).trans ?_
+  refine Eq.trans ?_ ((congrArg ((prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom.iso _)
+    (prodBaseAssoc_hom_iso_apply _ _ _ p x)).trans (prodBaseAssoc_hom_iso_apply _ _ _ _ _)).symm
+  simp only [id_shift_apply, prodAssoc_hom_shift_apply, sub_zero, zero_add]
+  -- The morphisms of bases of `prodAssoc` and of `𝟙` are `prodBaseAssoc` and `𝟙` by definition
+  -- (`prodAssoc_hom_base`, `id_base`); the isomorphisms of cells depend on them, so these are
+  -- stated at the morphisms of bases of the goal.
+  have hα : (Hom.base (prodAssoc Y₁ Y₂ Y₃).hom).iso p.1 x.1.1 = _ :=
+    prodBaseAssoc_hom_iso_apply Y₁ Y₂ Y₃ p.1 x.1.1
+  have hid : (Hom.base (𝟙 Y₄)).iso p.2 x.1.2 = x.1.2 :=
+    (ConcreteCategory.congr_hom (MFSet.id_iso Y₄.base p.2) x.1.2).trans (CategoryTheory.id_apply _)
+  rw [hα, hid]
+  refine Prod.ext (Prod.ext ((ConcreteCategory.congr_hom (MFSet.id_iso Y₁.base _) _).trans
+    (CategoryTheory.id_apply _))
+    (prodBaseAssoc_hom_iso_apply Y₂ Y₃ Y₄ _ _)) ?_
+  have key : ∀ a b c : AddCircle (1 : ℝ), 0 + (a + (b + c)) = a + b + c :=
+    fun _ _ _ => by abel
+  exact (congrArg (· + _) (id_shift_apply _ _ _)).trans (key _ _ _)
+
+/-- **The pentagon identity** for the associator of circle MF-sets: the two ways of reassociating
+`((Y₁ × Y₂) × Y₃) × Y₄` to `Y₁ × (Y₂ × (Y₃ × Y₄))` agree. On spaces this is the pentagon of
+`Homeomorph.prodAssoc`, and on the MF-sets of bases it is `prodBaseAssoc_pentagon`. -/
+@[reassoc]
+theorem prodAssoc_pentagon :
+    prodMap (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄) ≫ (prodAssoc Y₁ (Y₂.prod Y₃) Y₄).hom ≫
+        prodMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom =
+      (prodAssoc (Y₁.prod Y₂) Y₃ Y₄).hom ≫ (prodAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom :=
+  hom_ext
+    -- On spaces, both ways send `(((y₁, y₂), y₃), y₄)` to `(y₁, (y₂, (y₃, y₄)))` by definition.
+    (rfl)
+    (by
+      simp only [comp_base, prodMap_base, prodAssoc_hom_base]
+      exact prodBaseAssoc_pentagon Y₁ Y₂ Y₃ Y₄)
+
+end Pentagon
 
 end CircleMFSet
 
