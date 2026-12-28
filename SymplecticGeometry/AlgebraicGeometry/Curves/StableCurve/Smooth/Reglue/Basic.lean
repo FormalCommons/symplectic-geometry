@@ -23,7 +23,7 @@ positions, `τ f` gluing parameters, one for each node, and `x j` homogeneous co
 marks `inr j`. The marks `inl k` keep their coordinates `y (inr (inl k))`
 (`TreeCurve.reglueMarks`). The regluing `TreeCurve.reglueBase C hC y Z σ τ x` is the point of
 `Moduli (K ⊕ M)` whose cross ratio at a quadruple `q` is that of the vectors of the marks on
-`TreeCurve.plumbComponent C q`, computed with the branch matrices of the moved coordinate
+`TreeCurve.crossRatioComponent C q`, computed with the branch matrices of the moved coordinate
 matrices `Z e * !![1, σ e; 0, 1]` (`TreeCurve.reglueCrossRatios`), wherever these cross ratios
 lie in `moduliSet (K ⊕ M)`, and the point `C.toModuli hC` of the tree elsewhere
 (`Subtype.mkD`), as `TreeCurve.plumb` is defined for the plumbing matrices.
@@ -56,7 +56,7 @@ of `v` that is not special, `TreeCurve.reglueMoveCrossRatios` are the cross rati
 of the tree `C.markAt v z _`, the new mark `none` having the coordinates `w`, whatever the point
 `ofHomogeneous w` is. Moving `z` within `v` off the special points changes neither the vectors of
 the marks nor the components on which the cross ratios are computed
-(`TreeCurve.plumbComponent_markAt_congr`, in `Smooth/Plumbing/CrossRatio.lean`), so these cross
+(`TreeCurve.crossRatioComponent_markAt_congr`, in `Smooth/Plumbing/CrossRatio.lean`), so these cross
 ratios do not depend on `z` (`TreeCurve.reglueMoveCrossRatios_congr`). The regluing with an extra
 point is `Subtype.mkD` of these cross ratios, for a fixed `z`, and so for every `z`
 (`TreeCurve.reglueMove_eq_mkD`), except where the extra point sits at a node that stays
@@ -239,9 +239,9 @@ theorem continuous_reglueMarks (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → �
   · exact continuous_apply j
 
 /-- **The cross ratios of the marks for regluing**: the cross ratios
-`TreeCurve.branchCrossRatios` of the marks on the components `plumbComponent C q`, for the moved
-coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks having the
-coordinates `C.reglueMarks y x`. -/
+`TreeCurve.branchCrossRatios` of the marks on the components `crossRatioComponent C q`, for the
+moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks having
+the coordinates `C.reglueMarks y x`. -/
 def reglueCrossRatios (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ :=
@@ -548,7 +548,7 @@ variable {v : C.V}
 
 /-- **The cross ratios for regluing with an extra point.** For a point `z` of the component `v`
 that is not special: the cross ratios `TreeCurve.branchCrossRatios` of the marks of the tree
-`C.markAt v z hz` on its components `plumbComponent q`, for the moved coordinate matrices
+`C.markAt v z hz` on its components `crossRatioComponent q`, for the moved coordinate matrices
 `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks `some l` having the coordinates
 `C.reglueMarks y x` and the mark `none` the coordinates `w`. They do not depend on `z`
 (`TreeCurve.reglueMoveCrossRatios_congr`). -/
@@ -579,7 +579,7 @@ theorem reglueMoveCrossRatios_congr {z z' : OnePoint ℂ} (hz : z ∉ C.marking.
     C.reglueMoveCrossRatios hz y Z σ τ x w = C.reglueMoveCrossRatios hz' y Z σ τ x w := by
   funext q
   simp only [reglueMoveCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking]
-  rw [C.plumbComponent_markAt_congr v hz hz', C.crossRatioNum_markAt_congr v hz hz',
+  rw [C.crossRatioComponent_markAt_congr v hz hz', C.crossRatioNum_markAt_congr v hz hz',
     C.crossRatioDen_markAt_congr v hz hz']
 
 variable [DecidableEq K] [DecidableEq M]
@@ -626,12 +626,12 @@ theorem reglueMoveDefault_of_not (hC : C.IsStable) {x : M → Fin 2 → ℂ}
 
 /-- **The cross ratios for regluing with the extra point at a node.** The cross ratios
 `TreeCurve.branchCrossRatios` of the marks of the tree `C.bubbleNode f`, on which the mark `none`
-is the point `1` of a new sphere inserted at the node `f`, on its components `plumbComponent q`.
-They are computed, as `TreeCurve.reglueCrossRatios`, with the branch matrices of the moved
-coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, extended to
-the new tree (`TreeCurve.extendBubbleNode`): the branches at the points `0` and `∞` of the new
-sphere get the coordinate matrices `1` and `!![0, 1; 1, 0]` and the node position `0`, and the new
-node `none` gets the gluing parameter `τ f`. The marks `some l` have the coordinates
+is the point `1` of a new sphere inserted at the node `f`, on its components
+`crossRatioComponent q`. They are computed, as `TreeCurve.reglueCrossRatios`, with the branch
+matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`,
+extended to the new tree (`TreeCurve.extendBubbleNode`): the branches at the points `0` and `∞` of
+the new sphere get the coordinate matrices `1` and `!![0, 1; 1, 0]` and the node position `0`, and
+the new node `none` gets the gluing parameter `τ f`. The marks `some l` have the coordinates
 `C.reglueMarks y x` and the mark `none` the coordinates `![1, 1]`. -/
 def reglueBubbleCrossRatios (f : C.Flag) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
