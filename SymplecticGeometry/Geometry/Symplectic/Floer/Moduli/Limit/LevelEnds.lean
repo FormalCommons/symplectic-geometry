@@ -27,7 +27,7 @@ For a fixed height `s` far below the level `j`, the point `c j k + s` lies in th
 level for all large `k`, since the shifts drift apart, or in the lower end when `j = 0`; there
 `u k` is close to the loop `γ j`. Off the translates of `Z j` the limit `v j` is the pointwise
 limit, so it is close to `γ j` there too, and `e` is a closed embedding since `M` is compact
-(`SymplecticGeometry.tendsto_prod_nhds_of_tendstoLocallyUniformlyOn_of_eventually_dist_lt`).
+(`SymplecticGeometry.tendsto_prod_nhds_of_tendsto_of_eventually_dist_lt`).
 
 ## Main results
 
@@ -87,9 +87,9 @@ theorem tendsto_atBot_prod_nhds_toLoop_of_chain (he : Continuous e) (he_inj : In
       filter_upwards [eventually_le_atBot (-R)] with s hs t
       filter_upwards [hR, (hc j).eventually_ge_atTop (R - s)] with k hk hck
       exact hk _ (by linarith) (by linarith) t
-  have h := tendsto_prod_nhds_of_tendstoLocallyUniformlyOn_of_eventually_dist_lt he he_inj
-    (hconv j) atBot_le_cofinite ((γ j.castSucc).continuous.comp continuous_quotient_mk')
-    hclose t
+  have h := tendsto_prod_nhds_of_tendsto_of_eventually_dist_lt (t := t)
+    (he.isClosedEmbedding he_inj).isInducing (fun y hy ↦ (hconv j).tendsto_at hy) atBot_le_cofinite
+    ((γ j.castSucc).continuous.comp continuous_quotient_mk').continuousAt hclose
   rwa [ContinuousMap.toLoop_apply, mul_one]
 
 /-- **The limit cylinders of a chain of levels converge to the loops above them.** Let `u k` be
@@ -128,9 +128,9 @@ theorem tendsto_atTop_prod_nhds_toLoop_of_chain (he : Continuous e) (he_inj : In
       filter_upwards [hR, (hc j).eventually_ge_atTop (R + s)] with k hk hck
       rw [Fin.succ_castSucc]
       exact hk _ (by linarith) (by linarith) t
-  have h := tendsto_prod_nhds_of_tendstoLocallyUniformlyOn_of_eventually_dist_lt he he_inj
-    (hconv j) atTop_le_cofinite ((γ j.succ).continuous.comp continuous_quotient_mk')
-    hclose t
+  have h := tendsto_prod_nhds_of_tendsto_of_eventually_dist_lt (t := t)
+    (he.isClosedEmbedding he_inj).isInducing (fun y hy ↦ (hconv j).tendsto_at hy) atTop_le_cofinite
+    ((γ j.succ).continuous.comp continuous_quotient_mk').continuousAt hclose
   rwa [ContinuousMap.toLoop_apply, mul_one]
 
 end SymplecticGeometry.Floer.Trajectory
