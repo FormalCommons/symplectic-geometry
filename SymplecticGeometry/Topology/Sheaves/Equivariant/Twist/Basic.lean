@@ -8,8 +8,8 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.RepresentationTheory.Basic
-public import SymplecticGeometry.CategoryTheory.Sites.Continuous
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
+public import SymplecticGeometry.Topology.Sheaves.Compose
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Basic
 
 /-!
@@ -95,24 +95,21 @@ theorem twistIso_inv_app (e : EquivariantStructure ρ F) (σ : Representation k 
   simp only [sheafCompose_obj_obj, Presheaf.pushforward_obj_obj, Functor.comp_obj]
 
 /-- As a morphism of sheaves, the isomorphism of `g` of the twist is `Hom(L, -)` applied to the
-isomorphism of `g` of `e`, read through
-`CategoryTheory.Functor.sheafPushforwardContinuousCompSheafComposeIso`, followed by the
-precomposition with `σ(g⁻¹)`. -/
+isomorphism of `g` of `e`, read through `TopCat.Sheaf.pushforwardSheafComposeIso`, followed by
+the precomposition with `σ(g⁻¹)`. -/
 theorem homMk_twistIso_hom (e : EquivariantStructure ρ F) (σ : Representation k G L) (g : G) :
     ObjectProperty.homMk (P := Presheaf.IsSheaf _)
         (X := (Sheaf.pushforward _ (actionHom ρ g)).obj
           ((sheafCompose _ (ihom (ModuleCat.of k L))).obj F))
         (Y := (sheafCompose _ (ihom (ModuleCat.of k L))).obj F) (e.twistIso σ g).hom =
-      (Functor.sheafPushforwardContinuousCompSheafComposeIso (Opens.map (actionHom ρ g))
-          (ihom (ModuleCat.of k L)) _ _).inv.app F ≫
+      (Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k L)) (actionHom ρ g) F).inv ≫
         (sheafCompose _ (ihom (ModuleCat.of k L))).map
           (ObjectProperty.homMk (P := Presheaf.IsSheaf _)
             (X := (Sheaf.pushforward _ (actionHom ρ g)).obj F) (Y := F) (e.iso g).hom) ≫
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom (σ g⁻¹)))).app F := by
   refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun ⟨V⟩ ↦ ?_))
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
-    NatTrans.comp_app, NatTrans.comp_app,
-    Functor.sheafPushforwardContinuousCompSheafComposeIso_inv_app_hom_app]
+    NatTrans.comp_app, NatTrans.comp_app, Sheaf.pushforwardSheafComposeIso_inv_hom_app]
   -- the components of `homMk` and of the morphisms of `Hom(L, -)` are, by definition, those of
   -- the morphisms of presheaves and `ihom L` applied to them: the right side of `twistIso_hom_app`
   exact (twistIso_hom_app e σ g V).trans (Category.id_comp _).symm

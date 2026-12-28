@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Circle
 public import SymplecticGeometry.Topology.Category.CirclePair
 public import SymplecticGeometry.Topology.Category.TopCat.OrbitQuotient
-public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
+public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LabelAction
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Topology.Algebra.MulAction.ULift
@@ -24,10 +24,10 @@ The spaces of the Borel construction for circle pairs, on which the chain model 
 
 This file starts with the universal space `circleUniversalSpace` of the circle: Milnor's total
 space `TauCeti.MilnorTotalSpace Circle`, on which `Circle` acts on the left by multiplying the
-vertex labels (`TauCeti.MilnorTotalSpace.instMulActionOfComm`, available since `Circle` is
-commutative). The action is jointly continuous
-(`TauCeti.MilnorTotalSpace.instContinuousSMulOfComm`) and free
-(`TauCeti.MilnorTotalSpace.instIsCancelSMulOfComm`), and the space is contractible
+vertex labels (`TauCeti.MilnorTotalSpace.instMulActionLabel`, for the action of `Circle` on itself
+by multiplication). The action is jointly continuous
+(`TauCeti.MilnorTotalSpace.instContinuousSMulLabel`) and free
+(`TauCeti.MilnorTotalSpace.instIsCancelSMulLabel`), and the space is contractible
 (`TauCeti.MilnorTotalSpace.instContractibleSpace`); the examples below check that these
 instances apply to `circleUniversalSpace`. Contractibility is imported publicly so that it comes
 with the space.

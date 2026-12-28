@@ -47,6 +47,9 @@ boxes, in the form in which the two lemmas take them:
 ## Main results
 
 * `SymplecticGeometry.BrokenTrajectoryChart.exists_sections`: the section data at the breaks.
+* `SymplecticGeometry.BrokenTrajectoryChart.forall_segment_mem_Ioo`: the chart levels lie
+  between the values of `f` at the critical points of their segments, read at the boxes, both
+  at the breaks and at the ends.
 * `SymplecticGeometry.BrokenTrajectoryChart.exists_eq_apply_negGradientFlow_w`: the
   crossing times of the chart levels on the orbits of the exit points.
 * `SymplecticGeometry.BrokenTrajectoryChart.brokenTrajectoryLevelPoint_eq_chainLevelPoints_e_q₀`:
@@ -158,6 +161,22 @@ theorem exists_sections :
     fun j hj ↦ (hspec j hj).2.2.1, fun j hj ↦ (hspec j hj).2.2.2.1,
     fun j hj ↦ (hspec j hj).2.2.2.2⟩
 
+/-- **The chart levels lie between the critical points of their segments, read at the boxes.**
+Let `c 0 = x` and `c (Fin.last (k + 1)) = y`, and let the chart levels `b s` lie strictly between
+`f (c (s + 1))` and `f (c s)`. Then the level `b s` of the segment `s = j + 1 - bs.toNat` of a
+break `j < n` lies strictly between `f (D.c (j + 2))` and `f (D.c (j + 1))`; when `bs = false`,
+the level `b 0` lies strictly between `f (D.c 1)` and `f x`; and when `be = false`, the level
+`b (Fin.last k)` lies strictly between `f y` and `f (D.c (n + 1))`. -/
+theorem forall_segment_mem_Ioo (hc₀ : c 0 = x) (hcl : c (Fin.last (k + 1)) = y)
+    {b : Fin (k + 1) → ℝ} (hb : ∀ s, b s ∈ Ioo (f (c s.succ)) (f (c s.castSucc))) :
+    (∀ j < n, ∀ s : Fin (k + 1), (s : ℕ) = j + 1 - bs.toNat →
+        b s ∈ Ioo (f (C.D.c (j + 1 + 1))) (f (C.D.c (j + 1)))) ∧
+      (bs = false → b 0 ∈ Ioo (f (C.D.c 1)) (f x)) ∧
+      (be = false → b (Fin.last k) ∈ Ioo (f y) (f (C.D.c (n + 1)))) :=
+  BoxChainData.forall_segment_of_forall_castSucc_succ hk (hc₀.trans C.cond_start.symm)
+    (hcl.trans C.cond_end.symm) (fun j ↦ (C.c_eq j).symm)
+    (Q := fun s p q ↦ b s ∈ Ioo (f q) (f p)) hb
+
 /-- **The crossing times of the chart levels at the breaks.** Let `c 0 = x` and
 `c (Fin.last (k + 1)) = y`, and let the chart levels `b s` lie strictly between `f (c (s + 1))`
 and `f (c s)`. Then for every break `j < n` of a `BrokenTrajectoryChart`, the orbit of the exit
@@ -166,17 +185,13 @@ theorem exists_eq_apply_negGradientFlow_w (hc₀ : c 0 = x) (hcl : c (Fin.last (
     {b : Fin (k + 1) → ℝ} (hb : ∀ s, b s ∈ Ioo (f (c s.succ)) (f (c s.castSucc))) :
     ∃ t : ℕ → ℝ, ∀ j < n, ∀ s : Fin (k + 1), (s : ℕ) = j + 1 - bs.toNat →
       b s = f (negGradientFlow g hf (t j) (C.w j)) := by
-  have hseg := (BoxChainData.forall_segment_of_forall_castSucc_succ hk
-    (hc₀.trans C.cond_start.symm) (hcl.trans C.cond_end.symm) (fun j ↦ (C.c_eq j).symm)
-    (Q := fun s p q ↦ b s ∈ Ioo (f q) (f p)) hb).1
+  have hseg := (C.forall_segment_mem_Ioo hc₀ hcl hb).1
   -- The segment of the break `j`, defined for every `j`; for `j < n` it is `j + 1 - bs.toNat`.
   let sg : ℕ → Fin (k + 1) := fun j ↦ ⟨min (j + 1 - bs.toNat) k, by omega⟩
   refine ⟨fun j ↦ (negGradientFlow g hf).levelCrossingTime f (b (sg j)) (C.w j),
     fun j hj s hs ↦ ?_⟩
   obtain rfl : sg j = s := Fin.ext (by have := be.toNat_le; simp only [sg]; omega)
-  exact (Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-    (hf.continuous.comp ((negGradientFlow g hf).continuous_eval_const _))
-    hf.continuous.continuousAt hf.continuous.continuousAt
+  exact (hf.continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
     (C.isBrokenChainRecord.toIsBrokenChain.w_mem_unstableSet_inter_stableSet hj)
     (hseg j hj _ hs)).symm
 
