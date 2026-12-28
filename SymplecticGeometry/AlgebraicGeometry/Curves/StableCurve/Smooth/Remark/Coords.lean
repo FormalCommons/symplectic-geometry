@@ -313,7 +313,7 @@ theorem exists_remarkCoords_pairwise_ne (hp : p ∈ remarkPositions h) (q : Fin 
     ∃ s : Fin 3 ↪ K ⊕ M, remarkCoords s p (q 0) ≠ remarkCoords s p (q 1) ∧
       remarkCoords s p (q 0) ≠ remarkCoords s p (q 2) ∧
       remarkCoords s p (q 1) ≠ remarkCoords s p (q 2) := by
-  obtain ⟨s, hs⟩ := exists_injective_remarkCoords hp (Fin.castSuccEmb.trans q)
+  obtain ⟨s, hs⟩ := exists_injective_remarkCoords hp (Fin.Embedding.init q)
   exact ⟨s, by simpa using Fin.injective_three_iff.1 hs⟩
 
 /-- **The coordinates of the marks and of a point through a component.** Let `C` be a stable tree

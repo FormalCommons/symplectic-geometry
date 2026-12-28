@@ -7,8 +7,10 @@ module
 
 public import TauCeti.Topology.Homotopy.SerreFibration.FiberBundle
 public import TauCeti.Topology.Homotopy.SerreFibration.Simplex
+public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
 public import SymplecticGeometry.Topology.FiberBundle.Basic
 import TauCeti.Geometry.Convex.ConvexSpace.ContractibleSpaceStdSimplex
+import TauCeti.Topology.Homotopy.SerreFibration.Connected
 import SymplecticGeometry.Topology.Homotopy.Lifting
 
 /-!
@@ -16,7 +18,10 @@ import SymplecticGeometry.Topology.Homotopy.Lifting
 
 The projection `proj : P → B` of a `TauCeti.MapFiber.Atlas`, a trivialization of `proj` around
 every point of `B`, is a Serre fibration (`TauCeti.MapFiber.Atlas.mem_serreFibrations`, by Tau
-Ceti's `TauCeti.TopCat.mem_serreFibrations_of_exists_trivialization`). Hence, when `proj` is
+Ceti's `TauCeti.TopCat.mem_serreFibrations_of_exists_trivialization`). When the model fibre is
+contractible, so is every fibre of `proj`, and `proj` is then a weak homotopy equivalence
+(`TauCeti.MapFiber.Atlas.isWeakHomotopyEquivalence`, by Tau Ceti's
+`TauCeti.TopCat.isWeakHomotopyEquivalence_iff_of_mem_serreFibrations`). Hence, when `proj` is
 surjective, such as when the model fibre is nonempty
 (`TauCeti.MapFiber.Atlas.surjective_proj`), every continuous map from a finite standard simplex
 `StdSimplex ℝ ι` to `B` lifts to `P` (`TauCeti.MapFiber.Atlas.exists_lift_stdSimplex`), since the
@@ -28,6 +33,8 @@ simplex is contractible; and a lift given on a horn extends to the whole simplex
 ## Main results
 
 * `TauCeti.MapFiber.Atlas.mem_serreFibrations`: the projection of an atlas is a Serre fibration.
+* `TauCeti.MapFiber.Atlas.isWeakHomotopyEquivalence`: the projection of an atlas with
+  contractible model fibre is a weak homotopy equivalence.
 * `TauCeti.MapFiber.Atlas.exists_lift_stdSimplex`: through a surjective such projection, every
   continuous map from a standard simplex lifts.
 * `TauCeti.MapFiber.Atlas.exists_lift_horn`: a lift given on a horn of a standard simplex extends
@@ -55,6 +62,18 @@ theorem mem_serreFibrations (A : Atlas F proj) :
     TopCat.serreFibrations (TopCat.ofHom ⟨proj, A.continuous_proj⟩ : TopCat.of P ⟶ TopCat.of B) :=
   TopCat.mem_serreFibrations_of_exists_trivialization fun b ↦
     ⟨A.trivAt b, A.mem_baseSet_trivAt b⟩
+
+/-- The projection of an atlas of trivializations with contractible model fibre is a weak
+homotopy equivalence. -/
+theorem isWeakHomotopyEquivalence [ContractibleSpace F] (A : Atlas F proj) :
+    (TopCat.ofHom ⟨proj, A.continuous_proj⟩ :
+      TopCat.of P ⟶ TopCat.of B).hom.IsWeakHomotopyEquivalence := by
+  refine (TopCat.isWeakHomotopyEquivalence_iff_of_mem_serreFibrations
+    A.mem_serreFibrations).2 fun b ↦ ?_
+  have : ContractibleSpace ((TopCat.ofHom ⟨proj, A.continuous_proj⟩ :
+      TopCat.of P ⟶ TopCat.of B).fiber b) :=
+    ((A.trivAt b).preimageSingletonHomeomorph (A.mem_baseSet_trivAt b)).contractibleSpace
+  exact ⟨inferInstance, fun _ _ ↦ inferInstance⟩
 
 /-- Through a surjective map with an atlas of trivializations, such as the orbit projection of a
 group action with such an atlas, every continuous map from a finite standard simplex lifts. -/
