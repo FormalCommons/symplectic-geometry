@@ -1110,10 +1110,10 @@ The steps, in building order:
    (`ContinuousMap.IsWeakHomotopyEquivalence.isIso_singularHomologyMap`). For
    a contractible $E$ with a principal orbit bundle, apply this to
    $W=(X\times E)\times ES^1$ over $X\times E$ (principal by
-   `HasPrincipalOrbitBundle.prod`) and to $W$, reordered, over
+   `HasPrincipalOrbitBundle.comap` along `Prod.snd`) and to $W$, reordered, over
    $E(X)=X\times ES^1$ (principal by `circleBorel.hasPrincipalOrbitBundle`)
    with fibre $E$. The zigzag gives
-   `circleBorel.orbitHomologyIso : H_n((X × E)/S¹; R) ≅ H_n(B(X); R)`,
+   `circleBorel.universalHomologyIso : H_n((X × E)/S¹; R) ≅ H_n(B(X); R)`,
    natural in `X`. No blockers.
 2. **The chains of the simplicial circle MF-set are singular chains of the
    orbit space**, `CircleMFSet/Chains/Orbit.lean` (the morphism of
@@ -1270,7 +1270,7 @@ The steps, in building order:
    map on homology depends neither on `τ` nor on `F`. The route needs no
    morphism with another map of spaces. This step defines
    `CircleMFSet.IsSaturated.homologyIsoBorel`, the homology of
-   `chainsToSingular` followed by `circleBorel.orbitHomologyIso` of step
+   `chainsToSingular` followed by `circleBorel.universalHomologyIso` of step
    1, and `CircleMFSet.IsSaturated.homologyIso`, its composite with the
    inverse of `circleChains.homologyIso`, with their naturality in `X`.
    Their docstrings call them the library's form of Pardon's Lemma 8.7.10
