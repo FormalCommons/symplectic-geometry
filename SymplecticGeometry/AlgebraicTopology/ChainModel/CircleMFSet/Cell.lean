@@ -146,6 +146,13 @@ theorem circleShear_apply (p : N.prod circle) :
 theorem circleShear_idxIso : (circleShear N hh).idxIso = OrderIso.refl _ :=
   (rfl)
 
+/-- The shears of `N × S¹` by equal maps are equal. This changes the map of a shear along an
+equality that does not hold by definition. -/
+theorem circleShear_congr {h' : N → AddCircle (1 : ℝ)} (hh' : N.triangulation.IsPLMap addCircle h')
+    (e : h = h') : circleShear N hh = circleShear N hh' := by
+  subst e
+  rfl
+
 variable (M : PLCell.{0}) in
 /-- The interchange `prodRightComm N M circle` carries the shear of `(N × M) × S¹` by `h` on the
 first factor of `N × M` to the shear of `N × S¹` by `h`, times the identity of `M`. -/
