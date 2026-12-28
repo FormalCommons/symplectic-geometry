@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+import TauCeti.Algebra.Homology.Monoidal.Summand
 
 /-!
 # Morphisms out of a tensor product of chain complexes, from the Leibniz rule
@@ -22,6 +23,11 @@ degrees positive, and one of them `0`, where the differential of that factor doe
 `HomologicalComplex.tensorObj K L` is their tensor product `K ⊗ L`, so the construction gives
 morphisms `K ⊗ L ⟶ M`.
 
+The construction is natural (`ChainComplex.tensorDesc_naturality`): for morphisms of complexes
+`a : K ⟶ K'`, `b : L ⟶ L'` and `c : M ⟶ M'`, if the families `φ` and `ψ` commute with `c` and
+`a.f p ⊗ₘ b.f q` on each summand, then the morphism built from `φ` followed by `c` is the tensor
+product of `a` and `b` followed by the morphism built from `ψ`.
+
 The morphism is built summand by summand by `HomologicalComplex.mapBifunctorDesc`, and the check
 of the differentials splits the differential of the tensor product into its two parts
 `HomologicalComplex.mapBifunctor.D₁` and `HomologicalComplex.mapBifunctor.D₂`, computed on a
@@ -29,7 +35,8 @@ summand by Tau Ceti's `ChainComplex.ιTensorObj_D₁_succ`, `ChainComplex.ιTens
 `ChainComplex.ιTensorObj_D₁_zero` and `ChainComplex.ιTensorObj_D₂_zero`. This is the argument of
 the proof that Tau Ceti's `cubicalCrossProduct`
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`) commutes with the
-differentials, for any family satisfying the Leibniz rule.
+differentials, for any family satisfying the Leibniz rule. The proof of naturality is that of
+Tau Ceti's `cubicalCrossProduct_naturality` (same file), for any two such families.
 -/
 
 public section
@@ -99,6 +106,37 @@ theorem ιTensorObj_tensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q
   rw [tensorDesc]
   dsimp only
   rw [ι_mapBifunctorDesc]
+
+/-- **Naturality of `ChainComplex.tensorDesc`**: for morphisms of complexes `a : K ⟶ K'`,
+`b : L ⟶ L'` and `c : M ⟶ M'`, if the families `φ` and `ψ` satisfy
+`φ p q n h ≫ c.f n = (a.f p ⊗ₘ b.f q) ≫ ψ p q n h` on every summand, then the morphism built from
+`φ` followed by `c` is the tensor product of `a` and `b` followed by the morphism built from
+`ψ`. -/
+theorem tensorDesc_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L'] (a : K ⟶ K')
+    (b : L ⟶ L') (c : M ⟶ M') (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n))
+    (hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      φ (p + 1) (q + 1) (n + 1) h ≫ M.d (n + 1) n =
+        (K.d (p + 1) p ▷ L.X (q + 1)) ≫ φ p (q + 1) n (by omega) +
+          ((-1 : ℤ) ^ (p + 1)) • (K.X (p + 1) ◁ L.d (q + 1) q) ≫ φ (p + 1) q n (by omega))
+    (hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      φ 0 (q + 1) (n + 1) h ≫ M.d (n + 1) n = (K.X 0 ◁ L.d (q + 1) q) ≫ φ 0 q n (by omega))
+    (hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      φ (p + 1) 0 (n + 1) h ≫ M.d (n + 1) n = (K.d (p + 1) p ▷ L.X 0) ≫ φ p 0 n (by omega))
+    (ψ : ∀ p q n, p + q = n → (K'.X p ⊗ L'.X q ⟶ M'.X n))
+    (hψ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      ψ (p + 1) (q + 1) (n + 1) h ≫ M'.d (n + 1) n =
+        (K'.d (p + 1) p ▷ L'.X (q + 1)) ≫ ψ p (q + 1) n (by omega) +
+          ((-1 : ℤ) ^ (p + 1)) • (K'.X (p + 1) ◁ L'.d (q + 1) q) ≫ ψ (p + 1) q n (by omega))
+    (hψ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      ψ 0 (q + 1) (n + 1) h ≫ M'.d (n + 1) n = (K'.X 0 ◁ L'.d (q + 1) q) ≫ ψ 0 q n (by omega))
+    (hψ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      ψ (p + 1) 0 (n + 1) h ≫ M'.d (n + 1) n = (K'.d (p + 1) p ▷ L'.X 0) ≫ ψ p 0 n (by omega))
+    (hsq : ∀ p q n (h : p + q = n), φ p q n h ≫ c.f n = (a.f p ⊗ₘ b.f q) ≫ ψ p q n h) :
+    tensorDesc φ hφ hφ₀ hφ₀' ≫ c = tensorHom a b ≫ tensorDesc ψ hψ hψ₀ hψ₀' := by
+  ext n : 1
+  refine mapBifunctor.hom_ext fun p q h => ?_
+  rw [comp_f, comp_f, ιTensorObj_tensorDesc_f_assoc, ι_tensorHom_assoc, ιTensorObj_tensorDesc_f]
+  exact hsq p q n h
 
 end ChainComplex
 

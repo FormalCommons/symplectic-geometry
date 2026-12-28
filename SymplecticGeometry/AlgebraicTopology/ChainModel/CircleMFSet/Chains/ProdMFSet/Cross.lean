@@ -53,11 +53,10 @@ which has the same index
 The proofs over `ℤ` follow those of
 `SymplecticGeometry.MFSet.intChainsPushforward_comp_intChainsCross` and
 `SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross` in
-`MFSet/Chains/CrossProduct.lean`. Over `R`, naturality follows from that over `ℤ` by the general
-steps for pairings, `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross` and
-`SymplecticGeometry.MFSet.Family.Pairing.chainsProd_naturality`, the latter adapted from Tau
-Ceti's `cubicalCrossProduct_naturality`
-(`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`).
+`MFSet/Chains/CrossProduct.lean`. Over `R`, the naturality of the cross product of chains follows
+from that over `ℤ` by `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`, and
+that of the morphism of complexes from it by `ChainComplex.tensorDesc_naturality`, which adapts
+Tau Ceti's `cubicalCrossProduct_naturality`.
 
 ## Main definitions
 
@@ -440,10 +439,13 @@ theorem chainsProdMFSet_comp_chainsPushforward {Z : CircleMFSet.{0}} {M' : MFSet
     chainsProdMFSet Y M X X' R hX' ≫ chainsPushforward (X × X') R (prodMFSetMap f g) =
       (chainsPushforward X R f ⊗ₘ MFSet.chainsPushforward X' R g) ≫
         chainsProdMFSet Z M' X X' R hX' := by
-  rw [chainsProdMFSet_def, chainsProdMFSet_def]
-  exact MFSet.Family.Pairing.chainsProd_naturality _ _ fun p q n h => by
-    simpa only [chainsCrossMFSet_def] using
-      chainsPushforward_f_comp_chainsCrossMFSet hX' f g p q n h
+  rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd,
+    MFSet.Family.Pairing.chainsProd]
+  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  simpa only [chainsCrossMFSet_def, ModuleCat.hom_ofHom] using
+    chainsPushforward_f_comp_chainsCrossMFSet hX' f g p q n h
 
 /-- **Naturality of the cross product of complexes in maps of spaces**: for an equivariant map
 `φ : X → X₁` and a map `ψ : X' → X₁'` between spaces on which `Circle` acts trivially, the cross
@@ -459,9 +461,13 @@ theorem chainsProdMFSet_comp_chainsMap {X₁ : Type} [TopologicalSpace X₁] [Mu
           (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁')) =
       (MFSet.Family.chainsMap R (Y.equivariantFamilyMap φ hφ) ⊗ₘ MFSet.chainsMap R ψ) ≫
         chainsProdMFSet Y M X₁ X₁' R hX₁' := by
-  rw [chainsProdMFSet_def, chainsProdMFSet_def]
-  exact MFSet.Family.Pairing.chainsProd_naturality _ _ fun p q n h => by
-    simpa only [chainsCrossMFSet_def] using chainsMap_f_comp_chainsCrossMFSet hX' hX₁' φ hφ ψ h
+  rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd,
+    MFSet.Family.Pairing.chainsProd]
+  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  refine ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  simpa only [chainsCrossMFSet_def, ModuleCat.hom_ofHom] using
+    chainsMap_f_comp_chainsCrossMFSet hX' hX₁' φ hφ ψ h
 
 end Complex
 
