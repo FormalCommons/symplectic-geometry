@@ -242,8 +242,9 @@ private theorem forgetProdMFSet_map_faceIdx (p : Y.base.ι × M.ι)
 
 variable (Y M) in
 /-- The comparison of the forgetful functor with the product is compatible with the face
-identifications. It is checked on points: both sides send `((n, m), u)` to
-`((faceIso n, faceShift n + u), faceIso m)`. -/
+identifications, by the faces of `CircleCell.prodCellTotalIso` read through `PLCell.faceProdIso`
+(`CircleCell.prodCellTotalIso_face_comp_faceProdIso`), the naturality of `PLCell.prodRightComm`,
+and the naturality of the circle shears in their base (`PLCell.circleShear_comp_prod`). -/
 private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
     (s : (((Y.prodMFSet M).toMFSet).cell p).Idx) :
     ((Y.prodMFSet M).toMFSet).faceIso p s ≫
@@ -255,42 +256,38 @@ private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
         eqToHom (congrArg (Y.toMFSet.prod M).cell
           (forgetProdMFSet_map_faceIdx Y M p s).symm) := by
   obtain ⟨⟨s₁, s₂⟩, r⟩ := s
+  obtain rfl : r = ⊤ := Subsingleton.elim _ _
   rw [dcongr_arg ((Y.toMFSet.prod M).faceIso p)
-    (CircleCell.prodCellTotalIso_idxIso_apply_mk (Y.circleCell p.1) (M.cell p.2) s₁ s₂ r)]
-  simp only [Category.assoc, eqToHom_trans]
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
-  -- The remaining `eqToHom` is along an equality of cells of indices that agree by definition, so
-  -- `cast_eq` removes it.
-  rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-    CategoryTheory.comp_apply, PLCell.eqToHom_apply, cast_eq, CircleCell.prodCellTotalIso_apply,
-    toMFSet_faceIso_apply, MFSet.prod_faceIso, CategoryTheory.comp_apply]
-  have hy := PLCell.eqToHom_face_apply_coe
-    (CircleCell.prodCellTotalIso_idxIso_apply_mk (Y.circleCell p.1) (M.cell p.2) s₁ s₂ r)
-    (PLCell.Iso.face ((Y.circleCell p.1).prodCellTotalIso (M.cell p.2)) ((s₁, s₂), r) x)
-  rw [PLCell.Iso.face_apply_coe, CircleCell.prodCellTotalIso_apply] at hy
-  refine Prod.ext (Prod.ext ?_ ?_) ?_
-  · rw [PLCell.Iso.fst_prod_apply, toMFSet_faceIso_apply]
-    dsimp only
-    -- `erw`: the face identification of `(Y.prodMFSet M).base` is that of `Y.base.prod M`
-    -- (`prodMFSet_base`), which holds by definition but not syntactically.
-    erw [MFSet.prod_faceIso, CategoryTheory.comp_apply, PLCell.Iso.fst_prod_apply]
-    refine congrArg (Y.base.faceIso p.1 s₁) (Subtype.ext ?_)
-    exact (PLCell.faceProdIso_apply_fst_coe _).trans ((congrArg (fun q => q.1.1) hy).symm.trans
-      (congrArg Prod.fst (PLCell.faceProdIso_apply_fst_coe _)).symm)
-  · rw [PLCell.Iso.fst_prod_apply, toMFSet_faceIso_apply]
-    refine congrArg₂ (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)))
-      (congrArg (Y.faceShift p.1 s₁) (Subtype.ext ?_)) ?_
-    · exact (PLCell.faceProdIso_apply_fst_coe _).trans ((congrArg (fun q => q.1.1) hy).symm.trans
-        (congrArg Prod.fst (PLCell.faceProdIso_apply_fst_coe _)).symm)
-    · exact ((congrArg Prod.snd (PLCell.faceProdIso_apply_fst_coe _)).trans
-        (congrArg (fun q => q.1.2) hy)).symm
-  · rw [PLCell.Iso.snd_prod_apply]
-    dsimp only
-    -- `erw`, as in the first coordinate.
-    erw [MFSet.prod_faceIso, CategoryTheory.comp_apply, PLCell.Iso.snd_prod_apply]
-    refine congrArg (M.faceIso p.2 s₂) (Subtype.ext ?_)
-    exact (PLCell.faceProdIso_apply_snd_coe _).trans ((congrArg Prod.snd hy).symm.trans
-      (PLCell.faceProdIso_apply_snd_coe _).symm)
+    (CircleCell.prodCellTotalIso_idxIso_apply_mk (Y.circleCell p.1) (M.cell p.2) s₁ s₂ ⊤)]
+  simp only [Category.assoc, eqToHom_trans, toMFSet_faceIso,
+    MFSet.circleShearFaceIso_def, MFSet.prod_faceIso, eqToHom_refl, Category.id_comp,
+    Category.comp_id, PLCell.faceProdCircleIso_def]
+  rw [← Category.id_comp (M.faceIso p.2 s₂), PLCell.Iso.prod_comp]
+  -- `erw`: the cell `Y.toMFSet.cell p.1` is the total cell of `Y.circleCell p.1` by definition.
+  erw [CircleCell.prodCellTotalIso_face_comp_faceProdIso_assoc]
+  rw [← Category.id_comp (M.faceIso p.2 s₂), ← Category.id_comp (M.faceIso p.2 s₂),
+    PLCell.Iso.prod_comp, PLCell.Iso.prod_comp, ← PLCell.prod_prod_comp_prodRightComm_assoc]
+  -- `erw`: the two identities name the faces of `Y.base.cell p.1` and of the base of
+  -- `Y.circleCell p.1`, which are the same cell by definition.
+  erw [PLCell.Iso.prod_id]
+  -- `erw`: the base of the face `(Y.circleCell p.1).face s₁` is the face of the base by
+  -- definition (`CircleCell.face_base`).
+  erw [← PLCell.circleShear_comp_prodRightComm_assoc]
+  rw [← PLCell.prod_prod_comp_prodRightComm]
+  -- `erw`, with the arguments given: the base of `Y.circleCell j` is `Y.base.cell j` by
+  -- definition, and `rw` cannot find the circle cell from it.
+  erw [← CircleCell.prodCellTotalIso_def (Y.circleCell (Y.base.faceIdx p.1 s₁))
+    (M.cell (M.faceIdx p.2 s₂))]
+  rw [← PLCell.Iso.id_prod_comp_prod_id_assoc]
+  -- `erw`: the target of `PLCell.faceProdIso` names the base of `Y.circleCell p.1`, and the shear
+  -- names `Y.base.cell p.1`, which is the same cell by definition.
+  erw [← PLCell.circleShear_comp_prod_assoc]
+  rw [PLCell.Iso.prod_comp_assoc, Category.id_comp]
+  -- The sides differ only by the face identification of `(Y.prodMFSet M).base`, which is that of
+  -- `Y.base.prod M` (`MFSet.prod_faceIso`), and by the face shift of the product
+  -- (`prodMFSet_faceShift_apply`) in the shear, both by definition; `rw` cannot reach them in the
+  -- types of the composites.
+  rfl
 
 
 variable (Y M) in
@@ -341,27 +338,25 @@ theorem forgetProdMFSetIso_inv_iso (p : Y.base.ι × M.ι) :
   -- `MFSet.isoOfEquiv_inv_iso`, whose `eqToHom` is along an equality of cells of the same index.
   Category.id_comp _
 
-/-- The step of `forget_map_prodMFSetMap_comp_forgetProdMFSetIso_hom` at an index `p`, checked on
-points: both sides send `((n, m), u)` to `((f.base.iso n, f.shift n + u), g.iso m)`. -/
+/-- The step of `forget_map_prodMFSetMap_comp_forgetProdMFSetIso_hom` at an index `p`: the shear
+of the total cell by the shift of `f` and the naturality of `CircleCell.prodCellTotalIso`. -/
 private theorem prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso (f : Y ⟶ Y') (g : M ⟶ M')
     (p : Y.base.ι × M.ι) :
     (Hom.toMFSet (prodMFSetMap f g)).iso p ≫
         (Y'.circleCell ((Hom.base f).map p.1)).prodCellTotalIso (M'.cell (g.map p.2)) =
       (Y.circleCell p.1).prodCellTotalIso (M.cell p.2) ≫
         (CircleCell.Hom.totalIso (Hom.cellHom f p.1)).prod (g.iso p.2) := by
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
-  -- `rw [CategoryTheory.comp_apply]` fails here: the index of the cell of `Y'.prodMFSet M'` is
-  -- `(Hom.toMFSet (prodMFSetMap f g)).map p` on one side and `(f.base.map p.1, g.map p.2)` on the
-  -- other, equal only by unfolding `prodMFSetMap`.
-  refine (CategoryTheory.comp_apply _ _ x).trans
-    (Eq.trans ?_ (CategoryTheory.comp_apply _ _ x).symm)
-  rw [Hom.toMFSet_iso, CircleCell.prodCellTotalIso_apply]
-  refine (CircleCell.prodCellTotalIso_apply _ _ _).trans
-    (Eq.trans ?_ (PLCell.Iso.hom_prod_apply _ _ _).symm)
-  rw [CircleCell.Hom.totalIso_apply, CircleCell.Hom.totalIso_apply]
-  simp only [Hom.cellHom_baseIso, Hom.cellHom_shift, prodMFSetMap_shift_apply]
-  exact Prod.ext (Prod.ext (PLCell.Iso.fst_prod_apply (Hom.base f |>.iso p.1) (g.iso p.2) x.1) rfl)
-    (PLCell.Iso.snd_prod_apply (Hom.base f |>.iso p.1) (g.iso p.2) x.1)
+  have h := CircleCell.circleShear_comp_prodCellTotalIso_assoc (X := Y.circleCell p.1)
+    (M.cell p.2) (Hom.isPLMap_shift f p.1)
+    (PLCell.Iso.prod (PLCell.Iso.prod ((Hom.base f).iso p.1) (𝟙 PLCell.circle)) (g.iso p.2))
+  rw [← CircleCell.prod_prod_comp_prodCellTotalIso (X' := Y'.circleCell ((Hom.base f).map p.1)),
+    ← PLCell.Iso.prod_comp, Category.id_comp] at h
+  rw [Hom.toMFSet_iso]
+  simp only [CircleCell.Hom.totalIso_def, Hom.cellHom_baseIso, Hom.cellHom_shift]
+  -- `h` is the goal with the shift `(n, m) ↦ f.shift p.1 n` (`prodMFSetMap_shift_apply`) and the
+  -- isomorphism of bases `MFSet.prodMap_iso` of `prodMFSetMap f g` unfolded; they sit in the
+  -- types of the composites, where `rw` cannot reach them.
+  exact (Category.assoc _ _ _).trans h
 
 /-- **Naturality of the comparison** of the forgetful functor with the product with an MF-set:
 for `f : Y ⟶ Y'` and `g : M ⟶ M'`, the comparison carries the forgetful image of
