@@ -93,15 +93,6 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
 
 /-! ### The deformation spaces of the boundary atlas and the physical boundary -/
 
-/-- The homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)`, read in `D_(I,J,B)`, is the inclusion
-`deformationBoundaryInclusion`. -/
-@[simp]
-theorem coe_deformationBoundaryHomeomorph_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
-    (p : 𝒜.boundaryAtlas.deformationSpace I hJB) :
-    (𝒜.deformationBoundaryHomeomorph I hJB p : 𝒜.deformationSpace I hJB) =
-      𝒜.deformationBoundaryInclusion I hJB p :=
-  val_deformationBoundaryHomeomorph hJB p
-
 /-- The homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` is `Γ_B`-equivariant. -/
 theorem deformationBoundaryHomeomorph_smul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (g : (α : B) → Γ α) (p : 𝒜.boundaryAtlas.deformationSpace I hJB) :
@@ -111,15 +102,6 @@ theorem deformationBoundaryHomeomorph_smul (I : Finset A) {J B : Finset A} (hJB 
     ((deformationBoundaryInclusion_deformationAction g p).trans (by
       rw [SubMulAction.val_smul, val_deformationBoundaryHomeomorph, deformationSpace_smul_def])))
 
-/-- The inclusion `D^∂_(I,J,B) → D_(I,J,B)` sends the inverse of the homeomorphism
-`D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` at a point of `∂ₓD_(I,J,B)` back to that point. -/
-@[simp]
-theorem deformationBoundaryInclusion_deformationBoundaryHomeomorph_symm_apply (I : Finset A)
-    {J B : Finset A} (hJB : J ⊆ B) (q : 𝒜.deformationBoundary I hJB) :
-    𝒜.deformationBoundaryInclusion I hJB ((𝒜.deformationBoundaryHomeomorph I hJB).symm q) =
-      q.val := by
-  rw [← coe_deformationBoundaryHomeomorph_apply, Homeomorph.apply_symm_apply]
-
 /-- The homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` sends a point into the support
 `Z_K ∩ ∂ₓD` of a compact set `K ⊆ X` exactly when the point lies in the support of `K ∩ ∂X` for
 the boundary atlas. -/
@@ -128,7 +110,7 @@ theorem deformationBoundaryHomeomorph_mem_boundarySupportHom_iff (I : Finset A) 
     𝒜.deformationBoundaryHomeomorph I hJB p ∈ 𝒜.boundarySupportHom I hJB K ↔
       p ∈ 𝒜.boundaryAtlas.deformationSupport I hJB
         (Compacts.properPreimage 𝒜.isClosed_baseBoundary.isProperMap_subtypeVal K : Set bd) := by
-  rw [boundarySupportHom_apply, mem_preimage, coe_deformationBoundaryHomeomorph_apply,
+  rw [boundarySupportHom_apply, mem_preimage, val_deformationBoundaryHomeomorph,
     deformationBoundaryInclusion_mem_deformationSupport_iff, Compacts.coe_properPreimage,
     Compacts.carrier_eq_coe]
 
@@ -241,7 +223,7 @@ theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairArrow_app {I I' J J'
   exact (val_deformationBoundaryHomeomorph _ _).trans
     ((deformationBoundaryInclusion_deformationMap p 0).trans
       ((congrArg (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl · 0)
-        (𝒜.coe_deformationBoundaryHomeomorph_apply I hJB p).symm).trans
+        (val_deformationBoundaryHomeomorph hJB p).symm).trans
       (coe_deformationBoundaryMap_apply hII' hI'J' hJ'J hJB _).symm))
 
 /-! ### The boundary partial complexes -/
