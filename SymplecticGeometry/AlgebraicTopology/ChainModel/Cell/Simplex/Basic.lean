@@ -68,6 +68,8 @@ and every stratum of codimension one is one of them
 
 * `SymplecticGeometry.PLCell.stdSimplexFaceIso`: the face of the standard simplex on `ι` at `V`
   is the standard simplex on `V`.
+* `SymplecticGeometry.PLCell.stdSimplexFaceVertexIso`: the order isomorphism of vertices that
+  realizes `stdSimplexFaceIso` (`SymplecticGeometry.PLCell.realizes_stdSimplexFaceIso`).
 * `SymplecticGeometry.PLCell.simplexEnum`: the increasing enumeration of a nonempty set of
   vertices of the standard simplex.
 * `SymplecticGeometry.PLCell.simplexFaceIso`: the face of the standard simplex at `V` is the
@@ -308,6 +310,53 @@ theorem coe_coe_stdSimplexFaceIso_idxIso_symm_apply (V : (stdSimplex ι).Idx)
     (U : (stdSimplex V.val).Idx) :
     ((stdSimplexFaceIso V).idxIso.symm U).val.val = U.val.map (Function.Embedding.subtype _) :=
   (rfl)
+
+/-- The vertices of the face of the standard simplex at `V` are, in order, the vertices in `V`:
+this is the map of vertices of `stdSimplexFaceIso V` (`realizes_stdSimplexFaceIso`). -/
+def stdSimplexFaceVertexIso (V : (stdSimplex ι).Idx) :
+    ((stdSimplex ι).face V).triangulation.ι ≃o V.val :=
+  Set.orderIsoOfEq _ _ (by rw [stdSimplex_subcomplex,
+    PreAbstractSimplicialComplex.vertices_simplex])
+
+/-- The vertex of `V` of a vertex `j` of the face at `V` is `j`, read in the vertices of the
+standard simplex. -/
+@[simp]
+theorem coe_stdSimplexFaceVertexIso_apply (V : (stdSimplex ι).Idx)
+    (j : ((stdSimplex ι).face V).triangulation.ι) :
+    (stdSimplexFaceVertexIso V j : ι) = (stdSimplex ι).faceVertexEmb V j :=
+  (faceVertexEmb_apply _).symm
+
+/-- The inclusion of the vertices of the face of the standard simplex at `V` into those of the
+standard simplex is `stdSimplexFaceVertexIso V` followed by the inclusion of `V`. -/
+theorem toEmbedding_stdSimplexFaceVertexIso_trans_subtype (V : (stdSimplex ι).Idx) :
+    (stdSimplexFaceVertexIso V).toEquiv.toEmbedding.trans (Function.Embedding.subtype (· ∈ V.val)) =
+      (stdSimplex ι).faceVertexEmb V :=
+  Function.Embedding.ext (coe_stdSimplexFaceVertexIso_apply V)
+
+/-- The isomorphism `stdSimplexFaceIso V` from the face of the standard simplex at `V` to the
+standard simplex on `V` is realized by `stdSimplexFaceVertexIso V`, the inclusion of the vertices
+of the face into `V`. -/
+theorem realizes_stdSimplexFaceIso (V : (stdSimplex ι).Idx) :
+    ((stdSimplex ι).face V).triangulation.Realizes (stdSimplex V.val).triangulation
+      (stdSimplexFaceVertexIso V).toEquiv.toEmbedding (stdSimplexFaceIso V) := by
+  -- `realizes_stdSimplex_map` is stated for `OrderedTriangulation.stdSimplex`, the triangulation
+  -- of `stdSimplex` by definition (`stdSimplex_triangulation`).
+  have hmap : (stdSimplex V.val).triangulation.Realizes (stdSimplex ι).triangulation Subtype.val
+      (Convexity.StdSimplex.map (R := ℝ) Subtype.val) :=
+    OrderedTriangulation.realizes_stdSimplex_map _
+  refine OrderedTriangulation.Realizes.of_comp (u := (stdSimplex ι).triangulation)
+    (g' := (Subtype.val : V.val → ι)) (Subtype.val_injective (p := (· ∈ V.val)))
+    (f' := Convexity.StdSimplex.map (R := ℝ) Subtype.val)
+    hmap ?_
+  -- Pushed forward along the inclusion of `V`, the image of a point `x` of the face is `x`.
+  have h : Convexity.StdSimplex.map (R := ℝ) (Subtype.val : V.val → ι) ∘ stdSimplexFaceIso V =
+      Subtype.val := funext fun x => by
+    rw [Function.comp_apply, ← coe_inv_stdSimplexFaceIso_apply, IsIso.hom_inv_id_apply]
+  have hv : Subtype.val ∘ (stdSimplexFaceVertexIso V).toEquiv.toEmbedding =
+      (stdSimplex ι).faceVertexEmb V :=
+    congrArg DFunLike.coe (toEmbedding_stdSimplexFaceVertexIso_trans_subtype V)
+  rw [h, hv]
+  exact realizes_faceVertexEmb
 
 /-- The isomorphism of standard simplices along an equivalence `e : ι ≃ κ` of vertex types is
 the isomorphism `Iso.ofVertexEquiv e h hg`, for every order isomorphism of strata `h` with the
@@ -643,9 +692,7 @@ standard simplex of dimension `V.card - 1`: a vertex goes to its position in the
 enumeration of `V`. -/
 def simplexFaceVertexIso (V : (simplex.{u} n).Idx) :
     ((simplex.{u} n).face V).triangulation.ι ≃o ULift.{u} (Fin (V.val.card - 1 + 1)) :=
-  (Set.orderIsoOfEq _ _ (by rw [simplex_subcomplex,
-      PreAbstractSimplicialComplex.vertices_simplex])).trans
-    (stdSimplexEnum (stdSimplex_idx_card_eq V)).symm
+  (stdSimplexFaceVertexIso V).trans (stdSimplexEnum (stdSimplex_idx_card_eq V)).symm
 
 /-- The increasing enumeration of `V` sends the position of a vertex of the face at `V` back to
 that vertex. -/
@@ -653,12 +700,10 @@ that vertex. -/
 theorem simplexEnum_simplexFaceVertexIso (V : (simplex.{u} n).Idx)
     (w : ((simplex.{u} n).face V).triangulation.ι) :
     simplexEnum V (simplexFaceVertexIso V w) = (simplex.{u} n).faceVertexEmb V w := by
-  have hw : Subtype.val (p := (· ∈ ((simplex.{u} n).subcomplex V).vertices)) w ∈ V.val := by
-    simpa only [simplex_subcomplex, PreAbstractSimplicialComplex.mem_vertices_simplex_iff]
-      using w.property
-  rw [← coe_stdSimplexEnum_eq_simplexEnum, faceVertexEmb_apply]
-  -- `simplexFaceVertexIso V w` is the inverse of the enumeration at `w`, by definition.
-  exact congrArg Subtype.val ((stdSimplexEnum (stdSimplex_idx_card_eq V)).apply_symm_apply ⟨_, hw⟩)
+  rw [← coe_stdSimplexEnum_eq_simplexEnum, simplexFaceVertexIso, OrderIso.trans_apply,
+    OrderIso.apply_symm_apply]
+  -- `simplex n` is the standard simplex on `ULift (Fin (n + 1))` (`simplex_eq_stdSimplex`).
+  exact coe_stdSimplexFaceVertexIso_apply V w
 
 /-- The inclusion of the vertices of the face of the standard simplex at `V` into those of the
 standard simplex is `simplexFaceVertexIso V`, the position of a vertex in `V`, followed by the
@@ -675,15 +720,11 @@ the barycentric coordinates of the image of a point are those of the point, push
 theorem realizes_simplexFaceIso (V : (simplex.{u} n).Idx) :
     ((simplex.{u} n).face V).triangulation.Realizes (simplex.{u} (V.val.card - 1)).triangulation
       (simplexFaceVertexIso V).toEquiv.toEmbedding (simplexFaceIso n V) := by
-  refine OrderedTriangulation.realizes_iff.mpr fun x => ?_
-  ext i
-  obtain ⟨w, rfl⟩ := (simplexFaceVertexIso V).toEquiv.surjective i
-  rw [Equiv.coe_toEmbedding, Finsupp.mapDomain_apply_of_injective
-      (simplexFaceVertexIso V).toEquiv.injective,
-    ← Finsupp.mapDomain_apply_of_injective ((simplex.{u} n).faceVertexEmb V).injective,
-    face_e_symm_val, coe_simplex_triangulation_e_symm_apply,
-    coe_simplex_triangulation_e_symm_apply, weights_simplexFaceIso_apply, OrderIso.coe_toEquiv,
-    simplexEnum_simplexFaceVertexIso]
+  rw [simplexFaceIso_def, ConcreteCategory.coe_comp, stdSimplexIsoSimplex_def,
+    simplexFaceVertexIso, OrderIso.toEquiv_trans, Equiv.coe_toEmbedding, Equiv.coe_trans]
+  -- `simplex n` is the standard simplex on `ULift (Fin (n + 1))` (`simplex_eq_stdSimplex`).
+  exact (realizes_stdSimplexCongr (stdSimplexEnum (stdSimplex_idx_card_eq V)).symm.toEquiv).comp
+    (realizes_stdSimplexFaceIso V)
 
 /-- The vertex of the face of the standard simplex at `V` whose position in the increasing
 enumeration of `V` is `i` is the `i`-th vertex of `V`. -/

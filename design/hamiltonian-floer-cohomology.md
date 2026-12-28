@@ -2169,9 +2169,10 @@ move only inside the face spanned by `𝔰.vertices`.
   components, in a slice transverse to the automorphisms of the
   components, as Pardon's family `(j_y, A_y)`;
 - `c`, the coordinates of the faces of the simplex: for each flow line,
-  the barycentric coordinates in `[0, ε)` of the vertices of the face of
-  `𝔰` that its smallest face misses (Pardon's $\bar H^i\to H^i$). These
-  are the face half of `[0,∞)^G`.
+  the barycentric coordinates in `[0, ε)` of the vertices of `𝔰` strictly
+  between its end vertex and its start vertex at which the line's own
+  barycentric coordinates vanish, `Floer.ThickenedTrajectory.faceVertices`
+  (Pardon's $\bar H^i\to H^i$). These are the face half of `[0,∞)^G`.
 
 The glued domain `Floer.TrajectoryDomain.glue` (`Trajectory/Glue/Basic.lean`)
 joins consecutive cylinders as `TrajectoryDomain.concat` (`Trajectory/Concat.lean`)
