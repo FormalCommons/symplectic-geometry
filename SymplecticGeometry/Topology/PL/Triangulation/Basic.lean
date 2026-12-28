@@ -95,6 +95,8 @@ this makes piecewise linear, are in `SymplecticGeometry/Topology/PL/Triangulatio
   Hausdorff and triangulable.
 * `OrderedTriangulation.isEmpty_ι`, `OrderedTriangulation.notMem_K_of_isEmpty`: a triangulation
   of an empty space has no vertices and no faces.
+* `OrderedTriangulation.stdSimplex_coord_apply`: the barycentric coordinates of a point of the
+  standard simplex are its weights.
 * `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.isPLMap_const`,
   `OrderedTriangulation.IsPLMap.comp`, `OrderedTriangulation.IsPLMap.continuous`,
   `OrderedTriangulation.IsPLMap.symm`.
@@ -342,6 +344,14 @@ weights of that point. -/
 theorem coord_e_apply (s : OrderedTriangulation M) (y : Realization s.K) :
     s.coord (s.e y) = (y.val : s.ι → ℝ) := by
   rw [coord_apply, Homeomorph.symm_apply_apply]
+
+/-- The barycentric coordinates of a point of the standard simplex, for the triangulation
+`stdSimplex ι`, are its weights. -/
+@[simp]
+theorem stdSimplex_coord_apply {ι : Type u} [LinearOrder ι] [Fintype ι] [Nonempty ι]
+    (x : Convexity.StdSimplex ℝ ι) : (stdSimplex ι).coord x = ⇑x.weights := by
+  rw [coord_apply]
+  exact congrArg DFunLike.coe (coe_stdSimplex_e_symm_apply x)
 
 /-- Each point has a positive barycentric coordinate: it lies in the open star of some vertex. -/
 theorem exists_coord_pos (s : OrderedTriangulation M) (x : M) : ∃ i, 0 < s.coord x i := by

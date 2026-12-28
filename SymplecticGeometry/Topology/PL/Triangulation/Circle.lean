@@ -36,6 +36,8 @@ coordinates, to a piecewise-linear map into `ℝ` is piecewise linear
 
 * `OrderedTriangulation.isPLMap_addCircle_of_locally`: a map into the circle that lifts locally
   to piecewise-linear maps into `ℝ` is piecewise linear.
+* `OrderedTriangulation.isPLMap_addCircle_of_isPLOn`: the image in the circle of a map into `ℝ`
+  that is piecewise linear in barycentric coordinates is piecewise linear.
 * `OrderedTriangulation.isPLMap_addCircle_add_const`: the translations of the circle are
   piecewise linear.
 
@@ -424,6 +426,14 @@ theorem isPLMap_addCircle_of_locally {s : OrderedTriangulation M} {f : M → Add
     (isPLOn_addCircleCoord univ).comp hF fun _ _ => mem_univ _, fun x' hx' => ?_⟩
   rw [hFf x' hx', coord_apply addCircle, addCircle_e_symm_apply]
   exact (coe_addCircleHomeomorph_symm_coe _).symm
+
+/-- A map into the triangulated circle is piecewise linear when it is the image in the circle of
+a map into `ℝ` that is read in barycentric coordinates by a map piecewise linear on them. -/
+theorem isPLMap_addCircle_of_isPLOn {s : OrderedTriangulation M} {F : (s.ι → ℝ) → ℝ}
+    (hF : TauCeti.IsPLOn F (range s.coord)) :
+    s.IsPLMap addCircle fun x => (F (s.coord x) : AddCircle (1 : ℝ)) :=
+  isPLMap_addCircle_of_locally fun _ =>
+    ⟨univ, isOpen_univ, mem_univ _, F, by rwa [inter_univ], fun _ _ => rfl⟩
 
 /-- Each translation of the triangulated circle is piecewise linear. -/
 theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
