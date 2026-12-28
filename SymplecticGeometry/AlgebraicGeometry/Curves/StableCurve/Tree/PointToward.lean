@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
