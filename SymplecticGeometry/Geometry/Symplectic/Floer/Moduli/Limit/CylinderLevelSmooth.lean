@@ -16,25 +16,30 @@ import SymplecticGeometry.Topology.Algebra.Order.Floor
 Let `x_k` be Floer trajectories, `i_k` a cylinder of `x_k` and `c_k` a shift, and suppose that the
 shifted cylinder maps converge, off the translates `Z + (0, n)` of a finite set `Z` of the strip
 `ℝ × [0, 1)`, to a limit `v` with masses `m`, as
-`SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit` records. The limit `v` is only known
-off these translates. If it has a limit at every point of `Z`, then changing `v` at the translates
-of the points of `Z` to these limits gives a smooth map `v'` of period one in `t` that solves the
-Floer equation everywhere (`Limit/CylinderSmooth.lean`), and this file shows that the level still
+`SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit` records, in a compact manifold `M`.
+The limit `v` is only known off these translates. This file shows that it has a limit at every
+point, by the removal of singularities for Floer solutions of finite energy. Changing `v` at the
+translates of the points of `Z` to these limits then gives a smooth map `v'` of period one in `t`
+that solves the Floer equation everywhere (`Limit/CylinderSmooth.lean`), and the level still
 converges to `v'`, with the same set `Z` and the same masses.
 
 ## Main results
 
-* `IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero`, in the namespace
-  `SymplecticGeometry.Floer.Trajectory`: the limit of a level, with a limit at every point of
-  `Z`, can be replaced by a smooth solution of the Floer equation of period one in `t`, equal to
-  it off the translates of `Z` and equal to its limit at every point, which is again the limit of
-  the level.
+In the namespace `SymplecticGeometry.Floer.Trajectory`:
+
+* `IsCylinderLevelLimit.exists_tendsto_nhdsNE`: the limit of a level has a limit in the
+  punctured neighbourhoods of every point;
+* `IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero`: the limit of a level can be
+  replaced by a smooth solution of the Floer equation of period one in `t`, equal to it off the
+  translates of `Z` and equal to its limit at every point, which is again the limit of the level.
 
 ## Proof
 
-The smooth map is given by `exists_eqOn_contMDiff_floerOperator_eq_zero_of_tendsto`, in the same
-namespace, applied to the fields of the limit. Since it agrees with `v` off the translates of `Z`
-and has period one in `t`, the level still converges to it
+Both results apply those of `Limit/CylinderSmooth.lean` to the fields of the limit: the limit at
+every point is `exists_tendsto_nhdsNE`, by the removal of singularities for Floer solutions of
+finite energy, and the smooth map is given by `exists_eqOn_contMDiff_floerOperator_eq_zero`, both
+in the same namespace. Since the smooth map agrees with `v` off the translates of `Z` and has
+period one in `t`, the level still converges to it
 (`SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.congr_of_eqOn`). Being continuous, it
 is at every point the limit of `v`, since the punctured neighbourhoods of a point eventually avoid
 the translates of `Z` (`SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`).
@@ -66,9 +71,20 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)} {i : (k : ℕ) → Fin ((x k).domain.length + 1)}
   {c : ℕ → ℝ} {ℓ : SimplexFlowLine n} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
 
-/-- **The limit cylinder of a level, made smooth.** Let a level of cylinders of trajectories
-converge to `v`, with flow line `ℓ`, bubbling points `Z` and masses `m`
-(`IsCylinderLevelLimit`), and let `v` have a limit at every point of `Z`. Then there is a map
+/-- **The limit cylinder of a level has a limit at every point.** Let `M` be compact, `e : M → F'`
+an injective `C¹` map into a normed space, and let a level of cylinders of trajectories converge
+to `v`, with flow line `ℓ`, bubbling points `Z` and masses `m` (`IsCylinderLevelLimit`). Then `v`
+has a limit in the punctured neighbourhoods of every point of the plane, in particular at every
+point of `Z`. -/
+theorem IsCylinderLevelLimit.exists_tendsto_nhdsNE [CompactSpace M] [NormedSpace ℝ F']
+    (h : IsCylinderLevelLimit e δ E₀ x i c ℓ Z v m) (he : ContMDiff I 𝓘(ℝ, F') 1 e)
+    (he_inj : Injective e) (y₀ : ℝ × ℝ) : ∃ q, Tendsto v (𝓝[≠] y₀) (𝓝 q) :=
+  Trajectory.exists_tendsto_nhdsNE σ ℓ h.contMDiffOn h.periodic h.isComplexLinearMap
+    h.integrableOn he he_inj y₀
+
+/-- **The limit cylinder of a level, made smooth.** Let `M` be compact, `e : M → F'` an injective
+`C¹` map into a normed space, and let a level of cylinders of trajectories converge to `v`, with
+flow line `ℓ`, bubbling points `Z` and masses `m` (`IsCylinderLevelLimit`). Then there is a map
 `v'` that
 
 * agrees with `v` at every `y` with `(y.1, Int.fract y.2) ∉ Z`;
@@ -77,9 +93,9 @@ converge to `v`, with flow line `ℓ`, bubbling points `Z` and masses `m`
   `floerOperator … = 0`;
 * is, at every point of the plane, the limit of `v` in the punctured neighbourhoods of that point;
 * is again the limit of the level, with the same flow line, bubbling points and masses. -/
-theorem IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero
-    (h : IsCylinderLevelLimit e δ E₀ x i c ℓ Z v m)
-    (hlim : ∀ z ∈ Z, ∃ q, Tendsto v (𝓝[≠] z) (𝓝 q)) :
+theorem IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero [CompactSpace M]
+    [NormedSpace ℝ F'] (h : IsCylinderLevelLimit e δ E₀ x i c ℓ Z v m)
+    (he : ContMDiff I 𝓘(ℝ, F') 1 e) (he_inj : Injective e) :
     ∃ v' : ℝ × ℝ → M,
       EqOn v' v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
       (∀ s t, v' (s, t + 1) = v' (s, t)) ∧
@@ -88,8 +104,8 @@ theorem IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero
         (σ.flowLineHamiltonian ℓ) v' z = 0) ∧
       (∀ z, Tendsto v (𝓝[≠] z) (𝓝 (v' z))) ∧
       IsCylinderLevelLimit e δ E₀ x i c ℓ Z v' m := by
-  obtain ⟨v', hv'v, hper, hsm, hfl⟩ := exists_eqOn_contMDiff_floerOperator_eq_zero_of_tendsto σ ℓ
-    h.contMDiffOn h.periodic (fun y hy ↦ h.isComplexLinearMap y hy) h.integrableOn hlim
+  obtain ⟨v', hv'v, hper, hsm, hfl⟩ := Trajectory.exists_eqOn_contMDiff_floerOperator_eq_zero σ ℓ
+    h.contMDiffOn h.periodic h.isComplexLinearMap h.integrableOn he he_inj
   refine ⟨v', hv'v, hper, hsm, hfl, fun z ↦ ?_, h.congr_of_eqOn hv'v hper⟩
   refine (hsm.continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [eventually_nhdsNE_fract_snd_notMem Z z] with y hy using hv'v hy
