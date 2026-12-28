@@ -68,8 +68,10 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
   `SymplecticGeometry.PLCell.exists_le_stdSimplexFacet`: a stratum lies in the face opposite to
   `i` exactly when it misses `i`, and every proper stratum lies in such a face.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_stdSimplexFacet`,
-  `SymplecticGeometry.PLCell.exists_stdSimplexFacet_eq`: the face opposite to a vertex has
-  codimension one, and every stratum of codimension one is such a face.
+  `SymplecticGeometry.PLCell.stdSimplex_dim_top_eq_dim_stdSimplexFacet_add_one`,
+  `SymplecticGeometry.PLCell.exists_stdSimplexFacet_eq`,
+  `SymplecticGeometry.PLCell.stdSimplex_dim_top_eq_add_one_iff`: the face opposite to a vertex
+  has codimension one, and every stratum of codimension one is such a face.
 * `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
   face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
@@ -285,6 +287,10 @@ theorem le_stdSimplexFacet_iff {V : (stdSimplex ι).Idx} {i : ι} :
   rw [← Subtype.coe_le_coe, coe_stdSimplexFacet]
   exact Finset.subset_erase.trans (and_iff_right (Finset.subset_univ _))
 
+/-- The vertex `i` is not a vertex of the face opposite to `i`. -/
+theorem notMem_stdSimplexFacet (i : ι) : i ∉ (stdSimplexFacet i).val :=
+  le_stdSimplexFacet_iff.mp le_rfl
+
 /-- The face opposite to a vertex is not the whole simplex. -/
 theorem stdSimplexFacet_ne_top (i : ι) : stdSimplexFacet i ≠ ⊤ := fun h =>
   le_stdSimplexFacet_iff.mp h.ge (by rw [coe_top_stdSimplex]; exact Finset.mem_univ i)
@@ -325,6 +331,20 @@ theorem exists_stdSimplexFacet_eq {s : (stdSimplex ι).Idx}
   rw [card_stdSimplexFacet]
   have := s.property.card_pos
   omega
+
+/-- The face opposite to a vertex of the standard simplex on `ι` has codimension one. -/
+theorem stdSimplex_dim_top_eq_dim_stdSimplexFacet_add_one (i : ι) :
+    (stdSimplex ι).dim ⊤ = (stdSimplex ι).dim (stdSimplexFacet i) + 1 := by
+  rw [stdSimplex_dim_top, stdSimplex_dim_stdSimplexFacet]
+  have := Fintype.one_lt_card (α := ι)
+  omega
+
+/-- A stratum of the standard simplex on `ι` has codimension one exactly when it is the face
+opposite to a vertex. -/
+theorem stdSimplex_dim_top_eq_add_one_iff {s : (stdSimplex ι).Idx} :
+    (stdSimplex ι).dim ⊤ = (stdSimplex ι).dim s + 1 ↔ ∃ i, stdSimplexFacet i = s :=
+  ⟨exists_stdSimplexFacet_eq,
+    fun ⟨i, hi⟩ => hi ▸ stdSimplex_dim_top_eq_dim_stdSimplexFacet_add_one i⟩
 
 end Facet
 
