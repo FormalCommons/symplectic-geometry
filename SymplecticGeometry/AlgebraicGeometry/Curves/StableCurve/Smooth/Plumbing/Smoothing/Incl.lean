@@ -29,10 +29,10 @@ the flag points of the nodes with `t f = 0`
 curve of the smoothed tree `C.smoothing x t h hx` of `Smoothing/Basic.lean`: to the class of `u`,
 at the image of `z` under the transition matrix of the plumbing matrices from `u` to the base
 component of the class, as `TreeCurve.smoothingPoint` does for the special points. In homogeneous
-coordinates, `z` is `![z, 1]` for `z ∈ ℂ` and `![1, 0]` for `∞`
+coordinates `OnePoint.toHomogeneous z`, `z` is `![z, 1]` for `z ∈ ℂ` and `![1, 0]` for `∞`
 (`TreeCurve.smoothingIncl_coe`, `TreeCurve.smoothingIncl_infty`). The transition matrix within a
 class is invertible (`TreeCurve.det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq`),
-so on each component this is a Möbius transformation (`OnePoint.ofHomogeneous_mulVec_elim`),
+so on each component this is a Möbius transformation (`TreeCurve.smoothingIncl_mk_eq_smul`),
 which is continuous; hence the map is continuous (`TreeCurve.continuous_smoothingIncl`). It sends
 each surviving special point of `C`, at its position `x p`, to the corresponding special point of
 the smoothed tree (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the marks to the marks
@@ -136,21 +136,21 @@ variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (h : ∃ r, C.N
 /-- **The map of the normalization into the smoothed tree.** It sends a point `⟨u, z⟩` to the
 class of `u` in the glued curve of `C.smoothing x t h hx`, at the image of `z` under the
 transition matrix of the plumbing matrices from `u` to the base component of that class, on the
-homogeneous coordinates `![z, 1]` of `z ∈ ℂ` and `![1, 0]` of `∞`. It is defined on the whole
-normalization, though the plumbing uses only its restriction to the points off the necks. -/
+homogeneous coordinates `OnePoint.toHomogeneous z`. It is defined on the whole normalization,
+though the plumbing uses only its restriction to the points off the necks. -/
 noncomputable def smoothingIncl (p : Σ _ : C.V, OnePoint ℂ) :
     GluedCurve (C.smoothing x t h hx).data :=
   Quotient.mk _ ⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
     OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
       (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} p.1)) p.1 *ᵥ
-        p.2.elim ![1, 0] fun z ↦ ![z, 1])⟩
+        OnePoint.toHomogeneous p.2)⟩
 
 theorem smoothingIncl_def (p : Σ _ : C.V, OnePoint ℂ) :
     C.smoothingIncl x t h hx p =
       Quotient.mk _ ⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
         OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
           (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} p.1)) p.1 *ᵥ
-            p.2.elim ![1, 0] fun z ↦ ![z, 1])⟩ :=
+            OnePoint.toHomogeneous p.2)⟩ :=
   (rfl)
 
 /-- The map at a finite point `z` of a component `u`: the transition matrix applied to
@@ -161,7 +161,7 @@ theorem smoothingIncl_coe (u : C.V) (z : ℂ) :
         OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
           (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
             ![z, 1])⟩ := by
-  rw [smoothingIncl_def, OnePoint.elim_some]
+  rw [smoothingIncl_def, OnePoint.toHomogeneous_coe]
 
 /-- The map at the point `∞` of a component `u`: the transition matrix applied to `![1, 0]`. -/
 theorem smoothingIncl_infty (u : C.V) :
@@ -170,26 +170,30 @@ theorem smoothingIncl_infty (u : C.V) :
         OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
           (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
             ![1, 0])⟩ := by
-  rw [smoothingIncl_def, OnePoint.elim_infty]
+  rw [smoothingIncl_def, OnePoint.toHomogeneous_infty]
+
+/-- **On each component the map is a Möbius transformation.** On a component `u`, the map sends
+`z` to the class of `u`, at the image of `z` under the invertible transition matrix of the
+plumbing matrices from `u` to the base component of that class, as an element of
+`GL (Fin 2) ℂ`. -/
+theorem smoothingIncl_mk_eq_smul (u : C.V) (z : OnePoint ℂ) :
+    C.smoothingIncl x t h hx ⟨u, z⟩ =
+      Quotient.mk _ ⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ u),
+        Matrix.GeneralLinearGroup.mkOfDetNeZero _
+          (det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (x := x)
+            (S := {f | t f ≠ 0}) (fun _ hf ↦ hf)
+            (C.data.contractClass_contractBase _ (C.data.contractClass {f | t f ≠ 0} u))) •
+          z⟩ := by
+  rw [smoothingIncl_def, ← OnePoint.ofHomogeneous_mulVec_toHomogeneous,
+    Matrix.GeneralLinearGroup.val_mkOfDetNeZero]
 
 /-- **The map into the smoothed tree is continuous.** On each component it is the Möbius
-transformation of an invertible transition matrix, followed by the quotient map. -/
+transformation of an invertible transition matrix (`TreeCurve.smoothingIncl_mk_eq_smul`),
+followed by the quotient map. -/
 theorem continuous_smoothingIncl : Continuous (C.smoothingIncl x t h hx) := by
-  classical
-  refine continuous_quotient_mk'.comp (continuous_sigma fun u ↦ ?_)
-  dsimp only
-  refine continuous_sigmaMk.comp' ?_
-  have hdet := det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (x := x)
-    (S := {f | t f ≠ 0}) (fun _ hf ↦ hf)
-    (C.data.contractClass_contractBase _ (C.data.contractClass {f | t f ≠ 0} u))
-  have : (fun z : OnePoint ℂ ↦ OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-      (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
-        z.elim ![1, 0] fun z ↦ ![z, 1])) =
-      fun z ↦ Matrix.GeneralLinearGroup.mkOfDetNeZero _ hdet • z := by
-    ext1 z
-    rw [← OnePoint.ofHomogeneous_mulVec_elim, Matrix.GeneralLinearGroup.val_mkOfDetNeZero]
-  rw [this]
-  exact continuous_const_smul _
+  refine continuous_sigma fun u ↦ ?_
+  simp_rw [smoothingIncl_mk_eq_smul]
+  exact continuous_quotient_mk'.comp (continuous_sigmaMk.comp (continuous_const_smul _))
 
 /-- **The surviving special points go to the special points of the smoothed tree.** The special
 point of `C` that a branch or a label of the smoothed tree names, at its position `x p`, goes to
