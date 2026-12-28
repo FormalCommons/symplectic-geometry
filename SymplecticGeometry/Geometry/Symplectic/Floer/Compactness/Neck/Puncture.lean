@@ -31,22 +31,21 @@ differentiable map `e : M → F`, and have bounded Hamiltonian vector fields.
 ## Proof
 
 The energy of `u` on the disc of radius `3b` about `z₀` tends to `0` with `b`
-(`tendsto_setIntegral_ball_nhds_zero`). So, for small `b`, every annulus
-`a / 4 ≤ |w - w₀| ≤ 2b` in the complex coordinate `w` has energy and `b²` below the threshold of
-the uniform neck estimate
+(`MeasureTheory.IntegrableOn.tendsto_setIntegral_ball_nhds_zero`). So, for small `b`, every
+annulus `a / 4 ≤ |w - w₀| ≤ 2b` in the complex coordinate `w` has energy and `b²` below the
+threshold of the uniform neck estimate
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_dist_lt_annulus_of_sq_lt_parametric`
 (`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/Neck/Closed.lean`), whatever `a > 0`.
 Taking `a` at most the distances of two points of the punctured disc of radius `b` to `w₀`, their
-images are close through `e`. Since `M` is compact, `u` has a cluster point `q` at `z₀`, and the
-images through `e` of a small punctured disc then all lie close to `e q`. As `e` is a closed
-embedding, `u` tends to `q`.
+images are close through `e`: the images through `e` of the punctured neighbourhoods of `z₀`
+form a Cauchy filter. Since `M` is compact, `u` has a cluster point `q` at `z₀`, so this filter
+converges to `e q` (`le_nhds_of_cauchy_adhp`), and as `e` is a closed embedding, `u` tends to `q`.
 
 This replaces, for Floer data, the decay estimate and the induction on annuli of the proof of Tau
 Ceti's private `TauCeti.SmoothTwoForm.IsNondegenerate.exists_tendsto_nhdsNE_of_finite_energy`
 (`TauCeti/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean`), which treats a fixed
 structure without Hamiltonian term: the neck estimate already holds on whole annuli, without
-knowing that they are mapped into one chart. The step from a cluster point to a limit follows the
-end of that proof.
+knowing that they are mapped into one chart.
 
 ## References
 
@@ -142,26 +141,22 @@ theorem IsNondegenerate.exists_tendsto_nhdsNE_of_isUniformFloerData (hω : ω.Is
       (sdiff_subset.trans ball_subset_closedBall) hu hfl hAΩ hEA hb2
       w₁ ⟨by linarith [min_le_left ‖w₁ - w₀‖ ‖w₂ - w₀‖], by linarith⟩
       w₂ ⟨by linarith [min_le_right ‖w₁ - w₀‖ ‖w₂ - w₀‖], by linarith⟩
-  /- **Conclusion.** Since `M` is compact, `u` has a cluster point `q` at `z₀`. Through `e`, the
-  images of a small punctured disc lie close to one point near `e q`, so close to `e q`; and `e`
-  is a closed embedding. -/
+  /- **Conclusion.** Through `e`, the images of the punctured neighbourhoods of `w₀` form a Cauchy
+  filter. Since `M` is compact, `u` has a cluster point `q` at `z₀`, so they converge to `e q`; and
+  `e` is a closed embedding. -/
+  have hcau : Cauchy (map (fun w ↦ e (u (L' w))) (𝓝[≠] w₀)) := by
+    refine Metric.cauchy_iff.2 ⟨inferInstance, fun ε hε ↦ ?_⟩
+    obtain ⟨b, hb, hbε⟩ := hcauchy ε hε
+    refine ⟨_, image_mem_map (sdiff_mem_nhdsWithin_compl (ball_mem_nhds w₀ hb) _), ?_⟩
+    rintro _ ⟨w₁, hw₁, rfl⟩ _ ⟨w₂, hw₂, rfl⟩
+    exact hbε w₁ hw₁ w₂ hw₂
   have hmap : map L' (𝓝[≠] w₀) = 𝓝[≠] z₀ := map_equivRealProdCLM_nhdsNE z₀
   obtain ⟨q, hq⟩ := exists_clusterPt_of_compactSpace (map (fun w ↦ u (L' w)) (𝓝[≠] w₀))
   refine ⟨q, ?_⟩
   rw [← hmap, tendsto_map'_iff]
-  refine (hecont.isClosedEmbedding he_inj).isInducing.tendsto_nhds_iff.2
-    (Metric.tendsto_nhds.2 fun ε hε ↦ ?_)
-  obtain ⟨b, hb, hbε⟩ := hcauchy (ε / 2) (half_pos hε)
-  have hS : ball w₀ b \ {w₀} ∈ 𝓝[≠] w₀ := sdiff_mem_nhdsWithin_compl (ball_mem_nhds w₀ hb) _
-  have hfreq : ∃ᶠ w in 𝓝[≠] w₀, dist (e (u (L' w))) (e q) < ε / 2 :=
-    Filter.frequently_map.1
-      (hq.frequently ((hecont.tendsto q).eventually (ball_mem_nhds (e q) (half_pos hε))))
-  obtain ⟨w₂, hw₂q, hw₂⟩ := (hfreq.and_eventually hS).exists
-  filter_upwards [hS] with w hw
-  calc dist (e (u (L' w))) (e q)
-      ≤ dist (e (u (L' w))) (e (u (L' w₂))) + dist (e (u (L' w₂))) (e q) := dist_triangle _ _ _
-    _ < ε / 2 + ε / 2 := add_lt_add (hbε w hw w₂ hw₂) hw₂q
-    _ = ε := add_halves ε
+  exact (hecont.isClosedEmbedding he_inj).isInducing.tendsto_nhds_iff.2
+    (le_nhds_of_cauchy_adhp hcau
+      (hq.map hecont.continuousAt (tendsto_map'_iff.2 tendsto_map)))
 
 end TauCeti.SmoothTwoForm
 
