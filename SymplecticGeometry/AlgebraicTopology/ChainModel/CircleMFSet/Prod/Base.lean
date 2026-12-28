@@ -352,29 +352,18 @@ theorem prodBase_faceIso_apply (p : Y.base.ι × Y'.base.ι)
 
 /-! ### The product of two circle MF-sets -/
 
-/-- The face shift of the product of two circle MF-sets at a stratum `s` of the cell of `p`: the
-face shift of `Y'` at the second coordinate of `s.1`, on the second coordinate of the point of
-`N × N'`, through `PLCell.faceProdIso`. -/
-def prodFaceShift (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx)
-    (x : ((Y.prodBase Y').cell p).face s) : AddCircle (1 : ℝ) :=
-  Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
-    (PLCell.faceProdIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) PLCell.circle s.1 s.2 x).1).2
-
-/-- The face shift of the product of two circle MF-sets is the face shift of `Y'` at the second
-coordinate of `s.1`, on the second coordinate of the point. -/
-theorem prodFaceShift_apply (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx)
-    (x : ((Y.prodBase Y').cell p).face s) :
-    Y.prodFaceShift Y' p s x = Y'.faceShift p.2 s.1.2 ⟨x.val.1.2,
+/-- The face shift of `Y'` at the second coordinate of `s.1`, taken through the two
+`PLCell.faceProdIso`s, is that face shift on the second coordinate of the point. This is the face
+shift of `prod Y Y'` below, stated before the definition so that its compatibility with the face
+identifications can use it. -/
+private theorem faceShift_faceProdIso_faceProdIso (p : Y.base.ι × Y'.base.ι)
+    (s : ((Y.prodBase Y').cell p).Idx) (x : ((Y.prodBase Y').cell p).face s) :
+    Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
+      (PLCell.faceProdIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) PLCell.circle s.1 s.2
+        x).1).2 = Y'.faceShift p.2 s.1.2 ⟨x.val.1.2,
       (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
   congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
     (congrArg Prod.snd (PLCell.faceProdIso_apply_fst_coe _))))
-
-/-- The face shift of the product of two circle MF-sets is piecewise linear. -/
-theorem isPLMap_prodFaceShift (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y').cell p).Idx) :
-    (((Y.prodBase Y').cell p).face s).triangulation.IsPLMap addCircle (Y.prodFaceShift Y' p s) :=
-  (Y'.isPLMap_faceShift p.2 s.1.2).comp
-    (PLCell.isPLMap_prod_snd.comp ((PLCell.Iso.isPLMap _).comp
-      (PLCell.isPLMap_prod_fst.comp (PLCell.Iso.isPLMap _))))
 
 /-- The **product of two circle MF-sets** `Y` and `Y'`: the circle MF-set with the MF-set of
 bases `prodBase Y Y'`, the space `Y.space × Y'.space` with the diagonal action of the circle, the
@@ -387,11 +376,16 @@ def prod : CircleMFSet.{max v v'} where
   space := Y.space × Y'.space
   exists_principalBundle := exists_principalBundle_prod Y'.space Y.exists_principalBundle
   map p := ((Y.circleCell p.1).prod (Y'.circleCell p.2)).map
-  faceShift := Y.prodFaceShift Y'
-  isPLMap_faceShift := Y.isPLMap_prodFaceShift Y'
+  faceShift p s x :=
+    Y'.faceShift p.2 s.1.2 (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1.1 s.1.2
+      (PLCell.faceProdIso ((Y.base.cell p.1).prod (Y'.base.cell p.2)) PLCell.circle s.1 s.2
+        x).1).2
+  isPLMap_faceShift p s := (Y'.isPLMap_faceShift p.2 s.1.2).comp
+    (PLCell.isPLMap_prod_snd.comp ((PLCell.Iso.isPLMap _).comp
+      (PLCell.isPLMap_prod_fst.comp (PLCell.Iso.isPLMap _))))
   smul_map_faceIso p s x := by
     have key : ∀ a a' u : AddCircle (1 : ℝ), a' + (a - a' + u) = u + a := fun _ _ _ => by abel
-    rw [prodFaceShift_apply, CircleCell.prod_map_apply, CircleCell.prod_map_apply,
+    rw [faceShift_faceProdIso_faceProdIso, CircleCell.prod_map_apply, CircleCell.prod_map_apply,
       prodBase_faceIso_apply, Prod.smul_mk, Prod.mk.injEq, circleCell_map, circleCell_map,
       circleCell_map, circleCell_map, smul_smul, ← AddCircle.toCircle_add, key,
       AddCircle.toCircle_add, mul_smul]
@@ -420,7 +414,7 @@ theorem prod_faceShift_apply (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y')
     (x : ((Y.prodBase Y').cell p).face s) :
     (Y.prod Y').faceShift p s x = Y'.faceShift p.2 s.1.2 ⟨x.val.1.2,
       (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
-  Y.prodFaceShift_apply Y' p s x
+  faceShift_faceProdIso_faceProdIso Y Y' p s x
 
 /-- The circle cell of an index `p` of the product of two circle MF-sets is the product of the
 circle cells of `p.1` and of `p.2`. -/
