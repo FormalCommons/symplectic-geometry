@@ -245,7 +245,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
       (fun _ ↦ T.isStable_sphere hTs)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
-  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUsum⟩ :=
+  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, -, hUsum⟩ :=
     BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
