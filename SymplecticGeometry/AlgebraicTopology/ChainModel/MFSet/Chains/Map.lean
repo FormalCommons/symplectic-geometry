@@ -144,6 +144,14 @@ theorem postcomp_def {n : ℕ} (f : C(X, X')) (g : (Y.cellMapFamily X).Generator
     postcomp f g = g.map (Y.cellMapFamilyMap f) :=
   (rfl)
 
+/-- The image of a generator under the morphism of families induced by `f` is
+`SymplecticGeometry.MFSet.CellMapFamily.postcomp f`, the form that `simp` keeps. -/
+@[simp]
+theorem _root_.SymplecticGeometry.MFSet.Family.Generator.map_cellMapFamilyMap {n : ℕ}
+    (f : C(X, X')) (g : (Y.cellMapFamily X).Generator n) :
+    g.map (Y.cellMapFamilyMap f) = postcomp f g :=
+  (rfl)
+
 /-! The next two lemmas are proved by `rfl`, so that `dsimp` can use them where the summand of a
 generator, whose type depends on its index, is the type of an argument. -/
 
@@ -209,6 +217,13 @@ theorem intChainsMap_def (f : C(X, X')) (n : ℕ) :
     Y.intChainsMap f n = Family.intChainsMap (Y.cellMapFamilyMap f) n :=
   (rfl)
 
+/-- The map of chains of the morphism of families induced by `f` is
+`SymplecticGeometry.MFSet.intChainsMap f`, the form that `simp` keeps. -/
+@[simp]
+theorem Family.intChainsMap_cellMapFamilyMap (f : C(X, X')) (n : ℕ) :
+    Family.intChainsMap (Y.cellMapFamilyMap f) n = Y.intChainsMap f n :=
+  (rfl)
+
 /-- The map of chains induced by a continuous map `f` sends the summand of a generator
 identically to the summand of its image under `f`. -/
 @[simp]
@@ -259,6 +274,14 @@ theorem intChainComplexMap_def (f : C(X, X')) :
   (rfl)
 
 variable (Y) in
+/-- The map of complexes of chains over `ℤ` of the morphism of families induced by `f` is
+`SymplecticGeometry.MFSet.intChainComplexMap Y f`, the form that `simp` keeps. -/
+@[simp]
+theorem Family.intChainComplexMap_cellMapFamilyMap (f : C(X, X')) :
+    Family.intChainComplexMap (Y.cellMapFamilyMap f) = Y.intChainComplexMap f :=
+  (rfl)
+
+variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by `f` is the map of complexes given in each
 degree by `SymplecticGeometry.MFSet.intChainsMap`. -/
 theorem intChainComplexMap_eq_intChainComplexHom (f : C(X, X')) :
@@ -279,8 +302,7 @@ variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by the identity is the identity. -/
 @[simp]
 theorem intChainComplexMap_id : Y.intChainComplexMap (ContinuousMap.id X) = 𝟙 _ := by
-  rw [intChainComplexMap_def, cellMapFamilyMap_id, ← Family.id_eq_homId,
-    Family.intChainComplexMap_id]
+  rw [intChainComplexMap_def, cellMapFamilyMap_id, Family.intChainComplexMap_homId]
 
 variable (Y) in
 /-- The map of complexes of chains over `ℤ` induced by a composite is the composite of the maps of
@@ -289,8 +311,7 @@ complexes. -/
 theorem intChainComplexMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     Y.intChainComplexMap (f'.comp f) = Y.intChainComplexMap f ≫ Y.intChainComplexMap f' := by
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexMap_def,
-    ← cellMapFamilyMap_comp_cellMapFamilyMap, ← Family.comp_eq_homComp,
-    Family.intChainComplexMap_comp]
+    ← cellMapFamilyMap_comp_cellMapFamilyMap, Family.intChainComplexMap_homComp]
 
 section Chains
 
@@ -313,6 +334,14 @@ variable (R) in
 /-- `SymplecticGeometry.MFSet.chainsMap` unfolded. -/
 theorem chainsMap_def (f : C(X, X')) :
     chainsMap (Y := Y) R f = Family.chainsMap R (Y.cellMapFamilyMap f) :=
+  (rfl)
+
+variable (R) in
+/-- The map of chains over `R` of the morphism of families induced by `f` is
+`SymplecticGeometry.MFSet.chainsMap R f`, the form that `simp` keeps. -/
+@[simp]
+theorem Family.chainsMap_cellMapFamilyMap (f : C(X, X')) :
+    Family.chainsMap R (Y.cellMapFamilyMap f) = MFSet.chainsMap (Y := Y) R f :=
   (rfl)
 
 variable (R) in
@@ -367,7 +396,7 @@ variable (R) in
 /-- The map of chains over `R` induced by the identity is the identity. -/
 @[simp]
 theorem chainsMap_id : chainsMap (Y := Y) R (ContinuousMap.id X) = 𝟙 _ := by
-  rw [chainsMap_def, cellMapFamilyMap_id, ← Family.id_eq_homId, Family.chainsMap_id]
+  rw [chainsMap_def, cellMapFamilyMap_id, Family.chainsMap_homId]
 
 variable (R) in
 /-- The map of chains over `R` induced by a composite is the composite of the maps of chains. -/
@@ -375,7 +404,7 @@ variable (R) in
 theorem chainsMap_comp (f : C(X, X')) (f' : C(X', X'')) :
     chainsMap (Y := Y) R (f'.comp f) = chainsMap R f ≫ chainsMap R f' := by
   rw [chainsMap_def, chainsMap_def, chainsMap_def, ← cellMapFamilyMap_comp_cellMapFamilyMap,
-    ← Family.comp_eq_homComp, Family.chainsMap_comp]
+    Family.chainsMap_homComp]
 
 variable (R) in
 /-- If `g ∘ f` is the identity of `X`, then the map of chains over `R` induced by `f` followed by
