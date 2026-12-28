@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Double.Basic
 public import TauCeti.Geometry.Manifold.Orientation.Preserving
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Interior
+import SymplecticGeometry.Data.Subtype
 import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Basic
 import SymplecticGeometry.Geometry.Manifold.Orientation.Glue
 import SymplecticGeometry.Geometry.Manifold.Orientation.Diffeomorph
@@ -206,23 +207,18 @@ private theorem isOrientationPreservingAt_remodelBand (p : BandParam n W) :
 /-- The map `t ↦ a + b t` of `(-1, 1)`, where it stays in `(-1, 1)`; elsewhere the identity. Only
 its germ at a fixed point is used. -/
 private def bandAffine (a b : ℝ) (s : signedDepth) : signedDepth :=
-  if h : a + b * s ∈ Ioo (-1) 1 then ⟨a + b * s, mem_signedDepth.2 h⟩ else s
-
-private theorem bandAffine_apply_of_mem {a b : ℝ} {s : signedDepth}
-    (h : a + b * s ∈ Ioo (-1) 1) : (bandAffine a b s : ℝ) = a + b * s := by
-  simp [bandAffine, h]
+  Subtype.mkD (a + b * s) s
 
 private theorem eventuallyEq_bandAffine {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
     Subtype.val ∘ bandAffine a b =ᶠ[𝓝 s₀] (fun r : ℝ ↦ a + b * r) ∘ Subtype.val := by
   have hmem : (fun s : signedDepth ↦ a + b * s) ⁻¹' Ioo (-1) 1 ∈ 𝓝 s₀ :=
     (isOpen_Ioo.preimage (by fun_prop)).mem_nhds (by
       rw [mem_preimage, h]; exact mem_signedDepth.1 s₀.property)
-  filter_upwards [hmem] with s hs using bandAffine_apply_of_mem hs
+  filter_upwards [hmem] with s hs using Subtype.coe_mkD_of_pos (mem_signedDepth.2 hs) s
 
 private theorem bandAffine_of_eq {a b : ℝ} {s₀ : signedDepth} (h : a + b * s₀ = s₀) :
-    bandAffine a b s₀ = s₀ :=
-  have hm : a + b * s₀ ∈ Ioo (-1) 1 := by rw [h]; exact mem_signedDepth.1 s₀.property
-  Subtype.ext ((bandAffine_apply_of_mem hm).trans h)
+    bandAffine a b s₀ = s₀ := by
+  rw [bandAffine, h, Subtype.mkD_eq_self]
 
 private theorem isLocalDiffeomorphAt_bandAffine {a b : ℝ} (hb : b ≠ 0) {s₀ : signedDepth}
     (h : a + b * s₀ = s₀) : IsLocalDiffeomorphAt 𝓘(ℝ) 𝓘(ℝ) ∞ (bandAffine a b) s₀ := by
