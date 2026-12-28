@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate
 
 /-!
 # The points off the necks and their map into the smoothed tree of spheres
@@ -153,13 +154,14 @@ disc of `ℂ` under a Möbius transformation. -/
 theorem isOpen_offNecks (hZ : ∀ e, (Z e).det ≠ 0) (hr : ∀ f, 0 < r f) :
     IsOpen (C.offNecks Z τ r) := by
   set g : (serreGraph C.data).E → GL (Fin 2) ℂ := fun e ↦
-    Matrix.GeneralLinearGroup.mkOfDetNeZero _ (Matrix.det_adjugate_ne_zero (hZ e))
+    (Matrix.GeneralLinearGroup.mkOfDetNeZero _ (hZ e)).adjugate
   have key : ∀ e z, ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ <
       r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖ ↔
         g e • z ∉ ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 (‖τ e.1‖ / r e.1) := fun e z ↦ by
     have hne : (Z e).adjugate *ᵥ OnePoint.toHomogeneous z ≠ 0 :=
       Matrix.adjugate_mulVec_ne_zero (hZ e) (OnePoint.toHomogeneous_ne_zero z)
-    rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
+    rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.coe_adjugate,
+      Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
       OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff hne (hr _), not_le]
   rw [isOpen_sigma_iff]
   intro u
