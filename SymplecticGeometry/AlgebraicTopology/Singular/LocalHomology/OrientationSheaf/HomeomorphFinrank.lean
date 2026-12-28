@@ -70,7 +70,7 @@ iterated pushforward through `TopCat.Sheaf.pushforwardCompIsoOfEq`
 same space `E`, the transport across models is the transport for one vector space, also when the
 models of `M` and `N` differ
 (`orientationSheafPushforwardIsoOfFinrankEq_eq_orientationSheafPushforwardIsoOfIsHomeomorph`,
-`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_ofHomeomorph`).
+and its form for homeomorphisms `φ : M ≃ₜ N`, which follows it in this file).
 
 ## References
 
@@ -491,20 +491,8 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
         (f := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
         (g := (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom)
         (k := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (φ.trans ψ)).hom)
-        rfl).inv.app (orientationSheaf k M I₁) = 𝟙 _ := by
-    ext U : 3
-    have := TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom
-      (C := ModuleCat.{w} k)
-      (rfl : (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom ≫
-          (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom =
-        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (φ.trans ψ)).hom)
-      (orientationSheaf k M I₁) U.unop
-    rw [TopCat.Sheaf.pushforwardObjObjIso_hom_def, TopCat.Sheaf.pushforwardObjObjIso_hom_def,
-      TopCat.Sheaf.pushforwardObjObjIso_hom_def, eqToHom_map] at this
-    -- `erw`: the identities are those of section objects of pushforwards, written unfolded, and
-    -- the `eqToHom` on the right is that of an equality which holds by definition
-    erw [Category.comp_id, Category.comp_id] at this
-    exact this
+        rfl).inv.app (orientationSheaf k M I₁) = 𝟙 _ :=
+    (TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app _ _).trans (eqToHom_refl _ _)
   rw [h]
   -- the identity of the pushforward along `φ.trans ψ` is that of the iterated pushforward
   refine Eq.trans ?_ (Category.id_comp _).symm
@@ -546,7 +534,8 @@ theorem orientationSheafPushforwardIsoOfFinrankEq_eq_orientationSheafPushforward
 /-- When `M` and `N` are charted on models `I` and `I'` with the same vector space `E`, the
 transport across models `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along a
 homeomorphism `φ : M ≃ₜ N` is the transport `orientationSheafPushforwardIsoOfHomeomorph`. -/
-theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_ofHomeomorph
+theorem
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph
     (hE : finrank ℝ E = finrank ℝ E) (φ : M ≃ₜ N) :
     orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I I' hE φ =
       orientationSheafPushforwardIsoOfHomeomorph k I I' φ := by
