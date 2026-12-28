@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TransverseSlice
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.Morse.Trajectory
+import TauCeti.Geometry.Manifold.Riemannian.Gradient.Trajectory
 
 /-!
 # The negative gradient flow on a compact manifold
@@ -136,7 +137,7 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
     (hp : p ∈ criticalPoints 𝓘(ℝ, E) f) (t : ℝ) :
     negGradientFlow g hf t p = p := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
+  rw [negGradientFlow_apply, hf.contMDiffAt.maximalIntegralCurve_neg_mgradient_eq_self hp]
 
 /-- The orbit of a point that is not a critical point of `f` meets no critical point. -/
 theorem negGradientFlow_notMem_criticalPoints (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
@@ -175,8 +176,8 @@ theorem strictAnti_negGradientFlow_of_notMem_criticalPoints (hf : ContMDiff 𝓘
     {p : M} (hp : p ∉ criticalPoints 𝓘(ℝ, E) f) :
     StrictAnti fun t ↦ f (negGradientFlow g hf t p) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  exact (isMIntegralCurve_negGradientFlow g hf p).strictAnti_comp_neg_mgradient hf
-    (by rwa [Flow.map_zero_apply])
+  exact IsMIntegralCurve.strictAnti_comp_neg_mgradient (isMIntegralCurve_negGradientFlow g hf p)
+    (fun _ _ ↦ hf.contMDiffAt) (t₀ := 0) (by rwa [Flow.map_zero_apply])
 
 /-- **`f` strictly decreases along an orbit of its negative gradient flow that is not a rest
 point.** -/

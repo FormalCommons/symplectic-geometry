@@ -209,6 +209,7 @@ variable [T2Space M] [BoundarylessManifold I M] [IsManifold I 1 M]
 
 namespace IsCompleteVectorField
 
+omit [BoundarylessManifold I M] in
 /-- A complete `C¹` vector field `X` multiplied by a continuous nowhere vanishing function `a`
 with `|a| ≤ c` is complete. -/
 theorem smul_of_ne_zero_of_abs_le {X : (x : M) → TangentSpace I x}
@@ -222,6 +223,7 @@ theorem smul_of_ne_zero_of_abs_le {X : (x : M) → TangentSpace I x}
       (ha.comp hγ.continuous) (fun t ↦ ha0 (γ t)) (fun t ↦ hc (γ t)) fun _ ↦ rfl
     ⟨γ ∘ ψ, by simp [hψ0, hγ0], hψ⟩
 
+omit [BoundarylessManifold I M] in
 /-- A complete `C¹` vector field `X` multiplied by a continuous function `a` with `0 < a ≤ c` is
 complete. -/
 theorem smul_of_pos_of_le {X : (x : M) → TangentSpace I x}
@@ -367,7 +369,7 @@ theorem eventually_forall_mem_of_eq_zero [CompleteSpace E]
   -- By the tube lemma, for `y` near `p` the flow lines through `y` stay in `interior U` on `S`.
   filter_upwards [(hS.isOpen_setOfPred_forall_prodMk_mem hO).mem_nhds
     fun t _ ↦ ⟨mem_flowDomain_of_eq_zero hp t, by
-      rw [Prod.fst_swap, Prod.snd_swap, flowOf_eq_self_of_eq_zero hvd hp]
+      rw [Prod.fst_swap, Prod.snd_swap, hvd.contMDiffAt.flowOf_eq_self_of_eq_zero hp]
       exact mem_interior_iff_mem_nhds.2 hU⟩] with y hy γ hγ hγ0 t ht
   rw [← hγ.flowOf_eq (fun _ ↦ hvd.contMDiffAt) t, hγ0]
   exact interior_subset (hy t ht).2
