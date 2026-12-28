@@ -300,7 +300,8 @@ private theorem chains_comp_rTensor_eq_smul {B₁ : MFSet} {B₂ : MFSet} {B₃ 
     {H' : F₁.intChains p ⊗[ℤ] F₈.intChains k →ₗ[ℤ] F₇.intChains b} {s : ℤ}
     (hK : KR = K.baseChange R ∘ₗ (distribBaseChange ℤ R _ _).symm.toLinearMap)
     (hH : HR = H.baseChange R ∘ₗ (distribBaseChange ℤ R _ _).symm.toLinearMap)
-    (hP : ∀ x, PR x = P.baseChange R x) (hQ : ∀ x, QR x = Q.baseChange R x)
+    (hP : ∀ x : R ⊗[ℤ] F₅.intChains b, PR x = P.baseChange R x)
+    (hQ : ∀ x : R ⊗[ℤ] F₆.intChains b, QR x = Q.baseChange R x)
     (hK' : K'R = K'.baseChange R ∘ₗ (distribBaseChange ℤ R _ _).symm.toLinearMap)
     (hH' : H'R = H'.baseChange R ∘ₗ (distribBaseChange ℤ R _ _).symm.toLinearMap)
     (h : Q ∘ₗ P ∘ₗ H ∘ₗ K.rTensor (F₃.intChains r) =
@@ -312,6 +313,25 @@ private theorem chains_comp_rTensor_eq_smul {B₁ : MFSet} {B₂ : MFSet} {B₃ 
   obtain rfl : QR = Q.baseChange R := LinearMap.ext hQ
   subst hK hH hK' hH'
   exact baseChange_comp_rTensor_eq_smul K H P Q K' H' s h
+
+/-- `SymplecticGeometry.CircleMFSet.chainsPushforward_f_apply` for the mixed associator
+`prodMFSetProdAssoc Y Y' M`. -/
+private theorem chainsPushforward_prodMFSetProdAssoc_f_apply (n : ℕ)
+    (x : R ⊗[ℤ] (((Y.prod Y').prodMFSet M).equivariantFamily ((X × X') × X'')).intChains n) :
+    ((chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom).f n).hom x =
+      (intChainsPushforward (X := (X × X') × X'') (prodMFSetProdAssoc Y Y' M).hom n).baseChange
+        R x :=
+  chainsPushforward_f_apply _ _ _
+
+/-- `MFSet.Family.chainsMap_f_apply` for the map of equivariant chains induced by the associator
+`Homeomorph.prodAssoc` of spaces. -/
+private theorem chainsMap_equivariantFamilyMap_prodAssoc_f_apply (n : ℕ)
+    (x : R ⊗[ℤ] ((Y.prod (Y'.prodMFSet M)).equivariantFamily ((X × X') × X'')).intChains n) :
+    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f n).hom x =
+      (MFSet.Family.intChainsMap ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) n).baseChange R x :=
+  MFSet.Family.chainsMap_f_apply _ _ _
 
 /-- **Mixed associativity of the products of equivariant chains** for `(Y × Y') × M` over a
 commutative ring `R`, in each tridegree: the base change of
@@ -330,12 +350,19 @@ theorem chainsCross_chainsCrossMFSet_assoc (w : PLCell.circle.orientation ⊤)
           (TensorProduct.assoc R _ _ _).toLinearMap) := by
   -- Each map over `R` is the base change of the map over `ℤ`, composed for the products with the
   -- inverse of `distribBaseChange`.
-  have key := chains_comp_rTensor_eq_smul (R := R) (chainsCross_def Y Y' X X' R w p q m hm)
+  have key := chains_comp_rTensor_eq_smul (R := R)
+    (F₁ := Y.equivariantFamily X) (F₂ := Y'.equivariantFamily X') (F₃ := M.cellMapFamily X'')
+    (F₄ := (Y.prod Y').equivariantFamily (X × X'))
+    (F₈ := (Y'.prodMFSet M).equivariantFamily (X' × X''))
+    (p := p) (q := q) (r := r) (a := m + 1) (b := n + 1) (k := k)
+    (F₅ := ((Y.prod Y').prodMFSet M).equivariantFamily ((X × X') × X''))
+    (F₆ := (Y.prod (Y'.prodMFSet M)).equivariantFamily ((X × X') × X''))
+    (F₇ := (Y.prod (Y'.prodMFSet M)).equivariantFamily (X × (X' × X'')))
+    (chainsCross_def Y Y' X X' R w p q m hm)
     ((chainsCrossMFSet_def (Y.prod Y') M (X × X') X'' R hX'' (m + 1) r (n + 1) hn).trans
       (MFSet.Family.Pairing.chainsCross_def _ _ _ _ _ _))
-    (chainsPushforward_f_apply (X := (X × X') × X'') (prodMFSetProdAssoc Y Y' M).hom (n + 1))
-    (MFSet.Family.chainsMap_f_apply ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
-        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1))
+    (chainsPushforward_prodMFSetProdAssoc_f_apply (n + 1))
+    (chainsMap_equivariantFamilyMap_prodAssoc_f_apply (n + 1))
     ((chainsCrossMFSet_def Y' M X' X'' R hX'' q r k hk).trans
       (MFSet.Family.Pairing.chainsCross_def _ _ _ _ _ _))
     (chainsCross_def Y (Y'.prodMFSet M) X (X' × X'') R w p k n hn')
