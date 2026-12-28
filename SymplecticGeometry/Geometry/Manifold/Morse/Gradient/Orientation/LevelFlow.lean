@@ -530,14 +530,17 @@ theorem orientationMap_mfderiv_negGradientFlowLevelSliceDiffeomorph (hn : 1 ≤ 
     exact h.orientationMap_levelSliceTangentEquiv hf hp hq op oq hk₁ hc' y.property
   refine key _ (coe_negGradientFlowLevelSliceDiffeomorph_apply g hf hn hfn hpq hc hc' hι hι' y).symm
     _ _ fun u ↦ ?_
-  obtain ⟨v, rfl⟩ := ((hι.mfderivEquivSpanMTangentConeAt hn0 y).trans
-    (LinearEquiv.ofEq _ _ (by rw [Subtype.range_coe, preimage_singleton]))).surjective u
+  set v := (hι.mfderivEquivSpanMTangentConeAt hn0 y).symm
+    ((LinearEquiv.ofEq _ _ (by rw [Subtype.range_coe, preimage_singleton])).symm u)
   have hΨ : Ψ.mfderivToContinuousLinearEquiv hn0 y v = mfderiv I J Ψ y v := by
     rw [← ContinuousLinearEquiv.coe_coe, Diffeomorph.mfderivToContinuousLinearEquiv_coe]
-  rw [LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply]
-  simp only [LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
+  have hv : mfderiv I 𝓘(ℝ, E) Subtype.val y v = (u : E) := by
+    rw [Manifold.IsSmoothEmbedding.mfderiv_mfderivEquivSpanMTangentConeAt_symm_apply,
+      LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply]
+  simp only [LinearEquiv.trans_symm, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
     Manifold.IsSmoothEmbedding.coe_mfderivEquivSpanMTangentConeAt_apply,
     ContinuousLinearEquiv.coe_toLinearEquiv]
+  rw [← hv]
   exact (congrArg _ hΨ).trans (hD v)
 
 end LevelSliceDiffeomorph

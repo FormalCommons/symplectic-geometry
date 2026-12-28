@@ -132,6 +132,16 @@ theorem coe_mfderivEquivSpanMTangentConeAt_apply (hι : IsSmoothEmbedding I J n 
     (hι.mfderivEquivSpanMTangentConeAt hn x v : E') = mfderiv I J ι x v :=
   (rfl)
 
+/-- The differential of `ι` at `x` sends the inverse of
+`Manifold.IsSmoothEmbedding.mfderivEquivSpanMTangentConeAt` at a vector `u` of the span of the
+tangent cone back to `u`. -/
+@[simp]
+theorem mfderiv_mfderivEquivSpanMTangentConeAt_symm_apply (hι : IsSmoothEmbedding I J n ι)
+    (hn : n ≠ 0) (x : N)
+    (u : Submodule.span 𝕜 (TauCeti.mtangentConeAt J (range ι) (ι x))) :
+    mfderiv I J ι x ((hι.mfderivEquivSpanMTangentConeAt hn x).symm u) = (u : E') := by
+  rw [← coe_mfderivEquivSpanMTangentConeAt_apply hι hn, LinearEquiv.apply_symm_apply]
+
 end Manifold.IsSmoothEmbedding
 
 end
