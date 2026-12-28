@@ -36,14 +36,31 @@ def orbitRelQuotientContinuousMap (φ : X →ₑ[σ] Y) (hφ : Continuous φ) :
     C(MulAction.orbitRel.Quotient G X, MulAction.orbitRel.Quotient H Y) :=
   ⟨φ.orbitRelQuotientMap, φ.continuous_orbitRelQuotientMap hφ⟩
 
+/-- The continuous map of orbit spaces induced by `φ` is the map
+`MulActionHom.orbitRelQuotientMap φ` bundled with its continuity. -/
+@[to_additive /-- The continuous map of orbit spaces induced by `φ` is the map
+`AddActionHom.orbitRelQuotientMap φ` bundled with its continuity. -/]
+theorem orbitRelQuotientContinuousMap_def (φ : X →ₑ[σ] Y) (hφ : Continuous φ) :
+    φ.orbitRelQuotientContinuousMap hφ =
+      ⟨φ.orbitRelQuotientMap, φ.continuous_orbitRelQuotientMap hφ⟩ :=
+  (rfl)
+
 /-- As a function, the continuous map of orbit spaces induced by `φ` is the map
 `MulActionHom.orbitRelQuotientMap φ`. -/
 @[to_additive /-- As a function, the continuous map of orbit spaces induced by `φ` is the map
 `AddActionHom.orbitRelQuotientMap φ`. -/]
+theorem coe_orbitRelQuotientContinuousMap (φ : X →ₑ[σ] Y) (hφ : Continuous φ) :
+    ⇑(φ.orbitRelQuotientContinuousMap hφ) = φ.orbitRelQuotientMap := by
+  rw [orbitRelQuotientContinuousMap_def, ContinuousMap.coe_mk]
+
+/-- The continuous map of orbit spaces induced by `φ` takes the value of the map
+`MulActionHom.orbitRelQuotientMap φ` at each orbit. -/
+@[to_additive /-- The continuous map of orbit spaces induced by `φ` takes the value of the map
+`AddActionHom.orbitRelQuotientMap φ` at each orbit. -/]
 theorem orbitRelQuotientContinuousMap_apply (φ : X →ₑ[σ] Y) (hφ : Continuous φ)
     (q : MulAction.orbitRel.Quotient G X) :
     φ.orbitRelQuotientContinuousMap hφ q = φ.orbitRelQuotientMap q :=
-  (rfl)
+  congrFun (φ.coe_orbitRelQuotientContinuousMap hφ) q
 
 /-- The continuous map of orbit spaces induced by `φ` sends the orbit of `x` to the orbit of
 `φ x`. -/

@@ -5,10 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Algebra.GroupAction.Quotient
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.WeakHomotopyEquivalence
-public import TauCeti.Topology.Algebra.GroupAction.Quotient
 public import TauCeti.Topology.Homotopy.SerreFibration.Basic
 import SymplecticGeometry.Topology.FiberBundle.SerreFibration
 
@@ -247,22 +247,33 @@ variable (G Z F) in
 /-- The projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces, as a morphism of topological spaces. -/
 abbrev orbitProdFstHom :
     TopCat.of (Quotient (orbitRel G (Z × F))) ⟶ TopCat.of (Quotient (orbitRel G Z)) :=
-  TopCat.ofHom ⟨_, (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst⟩
+  TopCat.ofHom ((MulActionHom.fst G Z F).orbitRelQuotientContinuousMap continuous_fst)
+
+omit [TopologicalSpace G] [ContinuousInv G] [ContinuousSMul G F] in
+variable (G Z F) in
+/-- The projection of orbit spaces as a morphism of topological spaces is
+`MulActionHom.orbitRelQuotientMap` of `MulActionHom.fst` with its continuity. -/
+private lemma orbitProdFstHom_eq_ofHom :
+    orbitProdFstHom G Z F =
+      TopCat.ofHom ⟨_, (MulActionHom.fst G Z F).continuous_orbitRelQuotientMap continuous_fst⟩ :=
+  congrArg TopCat.ofHom (MulActionHom.orbitRelQuotientContinuousMap_def _ _)
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle, the projection
 `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces is a Serre fibration. -/
 theorem HasPrincipalOrbitBundle.mem_serreFibrations_orbitProdFstHom
     (h : HasPrincipalOrbitBundle G Z) :
-    TopCat.serreFibrations (orbitProdFstHom G Z F) :=
-  (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.mem_serreFibrations
+    TopCat.serreFibrations (orbitProdFstHom G Z F) := by
+  rw [orbitProdFstHom_eq_ofHom]
+  exact (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.mem_serreFibrations
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle and `F` is contractible, the
 projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces is a weak homotopy equivalence: it is a Serre
 fibration, and every fibre is homeomorphic to `F`. -/
 theorem HasPrincipalOrbitBundle.isWeakHomotopyEquivalence_orbitProdFstHom
     [ContractibleSpace F] (h : HasPrincipalOrbitBundle G Z) :
-    (orbitProdFstHom G Z F).hom.IsWeakHomotopyEquivalence :=
-  (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.isWeakHomotopyEquivalence
+    (orbitProdFstHom G Z F).hom.IsWeakHomotopyEquivalence := by
+  rw [orbitProdFstHom_eq_ofHom]
+  exact (h.nonempty_atlas_orbitRelQuotientMap_fst F).some.isWeakHomotopyEquivalence
 
 /-- If the orbit projection of `Z` is a principal `G`-bundle and `F` is contractible, the
 projection `(Z × F) ⧸ G → Z ⧸ G` of orbit spaces induces isomorphisms on singular homology with

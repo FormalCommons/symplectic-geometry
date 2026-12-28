@@ -87,13 +87,27 @@ def orbitProdMap (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c 
   (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientContinuousMap
     (f.continuous.prodMap continuous_id)
 
+variable (Y) in
+/-- The map of orbit spaces induced by `f` is the continuous map of orbit spaces induced by the
+equivariant map `f × id`. -/
+theorem orbitProdMap_def (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
+    Y.orbitProdMap f hf =
+      (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientContinuousMap
+        (f.continuous.prodMap continuous_id) :=
+  (rfl)
+
 /-- The map of orbit spaces induced by `f` sends the orbit of `(x, y)` to the orbit of
 `(f x, y)`. -/
 @[simp]
 theorem orbitProdMap_mk (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
     (p : X × Y.space) :
-    Y.orbitProdMap f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) :=
-  MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p
+    Y.orbitProdMap f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) := by
+  rw [orbitProdMap_def]
+  refine (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans ?_
+  rw [MulActionHom.prodMap_apply, Prod.map_apply, MulActionHom.id_apply]
+  -- Mathlib has no `coe_mk` lemma for `MulActionHom`: the coercion of `⟨f, hf⟩` is `f` by
+  -- definition.
+  rfl
 
 namespace EquivariantCellMap
 
