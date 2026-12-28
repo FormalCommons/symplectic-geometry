@@ -539,6 +539,43 @@ theorem pullbackPushforwardBaseChange_id {i : Y' ⟶ Y} (h : 𝟙 Y' ≫ i = i �
   -- `rw` cannot rewrite here since the morphisms depend on it
   rfl
 
+section IsoSquare
+
+variable (H : Y' ≅ Y) (H' : X' ≅ X)
+
+/-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
+`H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, the isomorphism
+`f^* H.hom_* G ≅ H'.hom_* f'^* G`, natural in the sheaf `G` on `Y'`, whose `hom` is the base change
+morphism `TopCat.Sheaf.pullbackPushforwardBaseChange`. It is
+`TopCat.Sheaf.pullbackPushforwardBaseChangeIso` for this square, whose hypotheses hold because an
+isomorphism of topological spaces is a surjective inducing map. -/
+noncomputable def pullbackPushforwardBaseChangeIsoOfIso (h : f' ≫ H.hom = H'.hom ≫ f) :
+    pushforward A H.hom ⋙ pullback A f ≅ pullback A f' ⋙ pushforward A H'.hom :=
+  pullbackPushforwardBaseChangeIso A h (isInducing_of_isIso H.hom) (isInducing_of_isIso H'.hom)
+    (ConcreteCategory.bijective_of_isIso H'.hom).2
+
+theorem pullbackPushforwardBaseChangeIsoOfIso_def (h : f' ≫ H.hom = H'.hom ≫ f) :
+    pullbackPushforwardBaseChangeIsoOfIso A H H' h =
+      pullbackPushforwardBaseChangeIso A h (isInducing_of_isIso H.hom)
+        (isInducing_of_isIso H'.hom) (ConcreteCategory.bijective_of_isIso H'.hom).2 :=
+  (rfl)
+
+@[simp]
+theorem pullbackPushforwardBaseChangeIsoOfIso_hom (h : f' ≫ H.hom = H'.hom ≫ f) :
+    (pullbackPushforwardBaseChangeIsoOfIso A H H' h).hom = pullbackPushforwardBaseChange A h := by
+  rw [pullbackPushforwardBaseChangeIsoOfIso_def, pullbackPushforwardBaseChangeIso_hom]
+
+/-- The base change morphism of a square whose horizontal maps are isomorphisms, followed by the
+inverse of the isomorphism `pullbackPushforwardBaseChangeIsoOfIso` that it is, is the identity. -/
+@[reassoc (attr := simp)]
+theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+    (h : f' ≫ H.hom = H'.hom ≫ f) (G : Y'.Sheaf A) :
+    (pullbackPushforwardBaseChange A h).app G ≫
+        (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app G = 𝟙 _ := by
+  rw [← pullbackPushforwardBaseChangeIsoOfIso_hom A H H' h, Iso.hom_inv_id_app]
+
+end IsoSquare
+
 section Iso
 
 variable (H : X ≅ Y)
@@ -548,26 +585,24 @@ variable (H : X ≅ Y)
 naturally isomorphic to the pushforward along `H.hom : X ⟶ Y`. It is the inverse of
 `TopCat.Sheaf.pushforwardId`, then the base change isomorphism
 `H.inv^* (𝟙 X)_* ≅ H.hom_* (𝟙 X)^*` of the square `𝟙 X ≫ 𝟙 X = H.hom ≫ H.inv`
-(`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`), then `TopCat.Sheaf.pullbackIdIso`. This is the
-sheaf version of Mathlib's `TopCat.Presheaf.pullbackInvIsoPushforwardHom`. It equals Tau Ceti's
-`CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
+(`TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso`), then `TopCat.Sheaf.pullbackIdIso`. This is
+the sheaf version of Mathlib's `TopCat.Presheaf.pullbackInvIsoPushforwardHom`. It equals Tau
+Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
 `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`
 (`TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`); the construction here is the
 one that gives the description on stalks below. -/
 noncomputable def pullbackInvIsoPushforwardHom :
     pullback A H.inv ≅ pushforward A H.hom :=
   (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
-    pullbackPushforwardBaseChangeIso A ((Category.comp_id _).trans H.hom_inv_id.symm)
-      (isInducing_of_isIso (𝟙 X)) (isInducing_of_isIso H.hom)
-      (ConcreteCategory.bijective_of_isIso H.hom).2 ≪≫
+    pullbackPushforwardBaseChangeIsoOfIso A (Iso.refl X) H
+      ((Category.comp_id _).trans H.hom_inv_id.symm) ≪≫
     Functor.isoWhiskerRight (pullbackIdIso A X) _ ≪≫ Functor.leftUnitor _
 
 theorem pullbackInvIsoPushforwardHom_def :
     pullbackInvIsoPushforwardHom A H =
       (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
-        pullbackPushforwardBaseChangeIso A ((Category.comp_id _).trans H.hom_inv_id.symm)
-          (isInducing_of_isIso (𝟙 X)) (isInducing_of_isIso H.hom)
-          (ConcreteCategory.bijective_of_isIso H.hom).2 ≪≫
+        pullbackPushforwardBaseChangeIsoOfIso A (Iso.refl X) H
+          ((Category.comp_id _).trans H.hom_inv_id.symm) ≪≫
         Functor.isoWhiskerRight (pullbackIdIso A X) _ ≪≫ Functor.leftUnitor _ :=
   (rfl)
 
@@ -582,7 +617,7 @@ theorem pullbackInvIsoPushforwardHom_hom_app (F : X.Sheaf A) :
         (pullbackPushforwardBaseChange A ((Category.comp_id _).trans H.hom_inv_id.symm)).app F ≫
         (pushforward A H.hom).map ((pullbackIdIso A X).hom.app F) := by
   simp only [pullbackInvIsoPushforwardHom_def, Iso.trans_hom, NatTrans.comp_app]
-  rw [pullbackPushforwardBaseChangeIso_hom]
+  rw [pullbackPushforwardBaseChangeIsoOfIso_hom]
   simp
 
 /-- The isomorphism `H.inv^* ≅ H.hom_*` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` is Tau
@@ -667,37 +702,6 @@ end Iso
 section IsoSquare
 
 variable (H : Y' ≅ Y) (H' : X' ≅ X)
-
-/-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
-`H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, the isomorphism
-`f^* H.hom_* G ≅ H'.hom_* f'^* G`, natural in the sheaf `G` on `Y'`, whose `hom` is the base change
-morphism `TopCat.Sheaf.pullbackPushforwardBaseChange`. It is
-`TopCat.Sheaf.pullbackPushforwardBaseChangeIso` for this square, whose hypotheses hold because an
-isomorphism of topological spaces is a surjective inducing map. -/
-noncomputable def pullbackPushforwardBaseChangeIsoOfIso (h : f' ≫ H.hom = H'.hom ≫ f) :
-    pushforward A H.hom ⋙ pullback A f ≅ pullback A f' ⋙ pushforward A H'.hom :=
-  pullbackPushforwardBaseChangeIso A h (isInducing_of_isIso H.hom) (isInducing_of_isIso H'.hom)
-    (ConcreteCategory.bijective_of_isIso H'.hom).2
-
-theorem pullbackPushforwardBaseChangeIsoOfIso_def (h : f' ≫ H.hom = H'.hom ≫ f) :
-    pullbackPushforwardBaseChangeIsoOfIso A H H' h =
-      pullbackPushforwardBaseChangeIso A h (isInducing_of_isIso H.hom)
-        (isInducing_of_isIso H'.hom) (ConcreteCategory.bijective_of_isIso H'.hom).2 :=
-  (rfl)
-
-@[simp]
-theorem pullbackPushforwardBaseChangeIsoOfIso_hom (h : f' ≫ H.hom = H'.hom ≫ f) :
-    (pullbackPushforwardBaseChangeIsoOfIso A H H' h).hom = pullbackPushforwardBaseChange A h := by
-  rw [pullbackPushforwardBaseChangeIsoOfIso_def, pullbackPushforwardBaseChangeIso_hom]
-
-/-- The base change morphism of a square whose horizontal maps are isomorphisms, followed by the
-inverse of the isomorphism `pullbackPushforwardBaseChangeIsoOfIso` that it is, is the identity. -/
-@[reassoc (attr := simp)]
-theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
-    (h : f' ≫ H.hom = H'.hom ≫ f) (G : Y'.Sheaf A) :
-    (pullbackPushforwardBaseChange A h).app G ≫
-        (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app G = 𝟙 _ := by
-  rw [← pullbackPushforwardBaseChangeIsoOfIso_hom A H H' h, Iso.hom_inv_id_app]
 
 /-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
 `H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, and a sheaf `G` on `Y'`, the isomorphism
