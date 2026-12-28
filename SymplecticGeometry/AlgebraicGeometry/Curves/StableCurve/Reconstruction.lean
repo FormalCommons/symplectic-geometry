@@ -110,6 +110,9 @@ points.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_zero_iff`, `crossRatios_eq_one_iff`,
   `crossRatios_eq_infty_iff`, `crossRatios_ne_zero_one_infty_iff`: the same, with the component
   quantified existentially.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ne_infty_of_pointToward_eq`: the cross
+  ratio is not `∞` when, on some component, the marks of `q 1` and `q 2` project to one point and
+  those of `q 0` and `q 3` elsewhere.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_forall_exists_injective_pointToward`: a
   tree is stable exactly when every component is seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_pointToward_iff_normalizedCoords_eq`:
@@ -249,6 +252,32 @@ theorem crossRatios_eq_infty_iff :
   obtain ⟨h01, h02, h12⟩ :=
     Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
   exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
+
+/-- **The cross ratio is not `∞` where the middle two marks meet and the outer two do not.** If on
+some component `v` the marks of `q 1` and `q 2` project to the same point, and those of `q 0` and
+`q 3` project elsewhere, then `C.crossRatios q ≠ ∞`. A component on which the marks of `q 1` and
+`q 2` project to distinct points lies beyond that point as seen from `v`, and there the marks of
+`q 0` and `q 3` both project to the flag point toward `v`. -/
+theorem crossRatios_ne_infty_of_pointToward_eq
+    (h12 : C.pointToward v (q 1) = C.pointToward v (q 2))
+    (h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2))
+    (h32 : C.pointToward v (q 3) ≠ C.pointToward v (q 2)) :
+    C.crossRatios q ≠ OnePoint.infty := by
+  intro h
+  obtain ⟨w, ⟨-, hw02, hw12⟩, hw32⟩ := crossRatios_eq_infty_iff.1 h
+  have hvw : v ≠ w := by rintro rfl; exact hw12 h12
+  by_cases hP : C.pointToward v (q 2) = C.flagPointToward v w
+  · -- The marks of `q 0` and `q 3` lie beyond `w` as seen from `v`.
+    have e0 := pointToward_eq_flagPointToward_of_pointToward_ne hvw
+      fun h ↦ h02 (h.trans hP.symm)
+    have e3 := pointToward_eq_flagPointToward_of_pointToward_ne hvw
+      fun h ↦ h32 (h.trans hP.symm)
+    exact hw02 (e0.trans (e3.symm.trans hw32))
+  · -- The marks of `q 1` and `q 2` lie beyond `w` as seen from `v`.
+    have e1 := pointToward_eq_flagPointToward_of_pointToward_ne hvw
+      fun h ↦ hP (h12.symm.trans h)
+    have e2 := pointToward_eq_flagPointToward_of_pointToward_ne hvw hP
+    exact hw12 (e1.trans e2.symm)
 
 /-- **When the cross ratio takes none of the values `0`, `1`, `∞`.** This happens exactly when
 on some component the marks of the four labels of `q` project to pairwise distinct points. -/
