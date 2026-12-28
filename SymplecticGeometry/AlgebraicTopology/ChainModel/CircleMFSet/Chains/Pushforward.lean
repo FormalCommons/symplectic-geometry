@@ -57,6 +57,7 @@ generators.
 * `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsPushforward`: the maps of
   equivariant chains induced by a morphism of circle MF-sets commute with the differential.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_f_chainsLof`,
+  `SymplecticGeometry.CircleMFSet.baseChange_intChainsPushforward_chainsLof`,
   `SymplecticGeometry.CircleMFSet.chainsPushforward_id`,
   `SymplecticGeometry.CircleMFSet.chainsPushforward_comp`: the map of equivariant chains over `R`
   on the summand of a generator, and its functoriality.
@@ -281,13 +282,10 @@ variable (Y X) in
 theorem intChainsPushforward_id (n : ℕ) :
     intChainsPushforward (X := X) (𝟙 Y) n = LinearMap.id :=
   intChains_hom_ext (M := Y.intChains X n) fun g => LinearMap.ext fun z => by
-    rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp,
-      intChainsLof_eq_of_eq (Generator.pushforward_id g),
-      PLCell.Iso.orientationEquiv_comp_apply]
-    -- The isomorphism of base cells of `𝟙 Y` at `g.idx` is the identity. The cast is along an
-    -- equality of indices that holds by definition, which `rw` does not see through.
-    exact congrArg _ (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-      (by erw [eqToHom_refl, Category.comp_id]; exact MFSet.id_iso Y.base g.idx) _) z)
+    rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp]
+    -- The isomorphism of base cells of `𝟙 Y` at `g.idx` is the identity.
+    exact intChainsLof_congr (Generator.pushforward_id g) (heq_of_eq (LinearEquiv.congr_fun
+      (PLCell.Iso.orientationEquiv_of_eq_id (MFSet.id_iso Y.base g.idx) _) z))
 
 /-- The map of equivariant chains induced by a composite of morphisms of circle MF-sets is the
 composite of the maps of equivariant chains. -/
@@ -297,17 +295,12 @@ theorem intChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) (n : ℕ) :
   intChains_hom_ext (M := W.intChains X n) fun g => LinearMap.ext fun z => by
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
       intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof,
-      intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply,
-      intChainsLof_eq_of_eq (Generator.pushforward_pushforward f f' g).symm,
-      PLCell.Iso.orientationEquiv_comp_apply]
+      intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply]
     -- The isomorphism of base cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and
-    -- `f'`. The cast is along an equality of indices that holds by definition, which `rw` does
-    -- not see through.
-    exact congrArg _ (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-      (by
-        erw [eqToHom_refl, Category.comp_id]
-        exact MFSet.comp_iso (Hom.base f) (Hom.base f') g.idx)
-      _ _) z)
+    -- `f'`.
+    exact intChainsLof_congr (Generator.pushforward_pushforward f f' g).symm (heq_of_eq
+      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+        (MFSet.comp_iso (Hom.base f) (Hom.base f') g.idx) _ _) z))
 
 -- The differential sums over the strata of codimension one of a cell; this makes them a
 -- `Fintype`.
@@ -452,6 +445,22 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.baseChange_tmul, chainsLof_tmul,
     chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
     LinearEquiv.coe_toLinearMap, intChainsPushforward_intChainsLof]
+
+variable (R) in
+/-- The base change of the map of equivariant chains over `ℤ` induced by a morphism of circle
+MF-sets `f`, which is the map over `R` (`SymplecticGeometry.CircleMFSet.chainsPushforward_f`),
+sends an element of the summand of a generator `g` to its image under the base change of the
+transport of orientations along `(Hom.base f).iso g.idx`, in the summand of the image of `g`
+under `f`. -/
+@[simp]
+theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : Y.Generator X n)
+    (x : R ⊗[ℤ] (Y.base.cell g.idx).orientation ⊤) :
+    (intChainsPushforward f n).baseChange R (chainsLof R g x) =
+      chainsLof R (g.pushforward f)
+        ((PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
+  rw [← chainsPushforward_f_apply, ← LinearMap.comp_apply, chainsPushforward_f_chainsLof,
+    LinearMap.comp_apply]
 
 variable (Y X R) in
 /-- The map of equivariant chains over `R` induced by the identity of a circle MF-set is the
