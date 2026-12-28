@@ -92,8 +92,8 @@ The subsequences are taken in this order.
 
 ## Main results
 
-* `Trajectory.exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`: a
-  `Trajectory.SphereComponentTrees` exists.
+* `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`: a `Trajectory.SphereComponentTrees`
+  exists.
 * `Trajectory.SphereComponentTrees.exists_tendsto_nhdsNE`: the limit cylinders have limits at
   their bubbling points.
 
@@ -126,9 +126,10 @@ open Classical in
 subsequence.** Given trajectories `x ν` with levels `j : Fin N`, the level `j` on the cylinder
 `c ν j` with the shift `τ ν j`, limit flow lines `ℓ j`, limit cylinders `v j` with bubbling points
 `Z j` and masses `m j`, a lower bound `δ` for the masses of the limits of the components, a
-positive function `θ` on the simplex and thresholds `θ' j` for the levels, this structure holds a
-strictly monotone `ψ`, a forest `Fin k` with parent map `p`, equivalences `f ν` between `Fin k`
-and the sphere components of `x (ψ ν)` carrying `p` to their parent map, levels `i a` and
+function `θ` on the simplex and thresholds `θ' j` for the levels (the structure does not ask
+them to be positive; the theorem below does), this structure holds a strictly monotone `ψ`, a
+forest `Fin k` with parent map `p`, equivalences `f ν` between `Fin k` and the sphere
+components of `x (ψ ν)` carrying `p` to their parent map, levels `i a` and
 attachment limits `(s₀ a, t₀ a)` of the components, pseudoholomorphic Möbius maps `g ν a` sending
 `∞` to the node of `f ν a` toward its parent, gaps `0 < η a < θ (L a).b₀`, limits `L a` of the
 components `f ν a` read through `g ν a`, with masses at least `δ`, that do not bubble at `∞` and
@@ -155,7 +156,7 @@ the `L d`:
   descendants `d`; or, for every `a ∈ A`, `D a = 0` and the sum of every such `φ` over the
   spheres `u d` of `a` and its descendants `d` is `0` (`of_notMem`).
 
-`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree` gives one. -/
+`exists_pos_forall_nonempty_sphereComponentTrees` gives one. -/
 structure SphereComponentTrees {σ : JHSimplex ω n}
     {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
     {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -286,10 +287,10 @@ variable {σ : JHSimplex ω n}
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 /-- The limit cylinder of a level has a limit at each of its bubbling points: the value at `∞`
 of the root sphere of the tree there. -/
-theorem exists_tendsto_nhdsNE (H : SphereComponentTrees e δ x c τ ℓ Z v m θ θ') {j : Fin N}
+theorem exists_tendsto_nhdsNE (T : SphereComponentTrees e δ x c τ ℓ Z v m θ θ') {j : Fin N}
     {z : ℝ × ℝ} (hz : z ∈ Z j) : ∃ q, Tendsto (v j) (𝓝[≠] z) (𝓝 q) :=
-  let ⟨T, _, _, _, hT, _⟩ := H.exists_of_mem j z hz
-  ⟨T.sphere T.root ∞, hT⟩
+  let ⟨S, _, _, _, hS, _⟩ := T.exists_of_mem j z hz
+  ⟨S.sphere S.root ∞, hS⟩
 
 end SphereComponentTrees
 
@@ -309,7 +310,7 @@ positive function on the simplex and `θ' j` positive thresholds for the levels;
 depend on them, nor on the sequence. Then there are a subsequence, the trees of the sphere
 components along it and the trees of the levels at their points, as `SphereComponentTrees`
 describes them. -/
-theorem exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree
+theorem exists_pos_forall_nonempty_sphereComponentTrees
     (σ : JHSimplex ω n) (hω : ω.IsClosed) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e)
     (he_inj : Injective e) :
     ∃ δ > 0, ∀ ⦃γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄

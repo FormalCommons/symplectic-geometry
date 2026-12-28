@@ -50,7 +50,7 @@ The steps are those of the theorems of the earlier files, put together:
    along one subsequence (`exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset`);
    their flow lines are the given `ℓ r i`, since a flow line is determined by its value at `0`;
 2. the trees of the sphere components of the trajectories
-   (`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`) show that
+   (`exists_pos_forall_nonempty_sphereComponentTrees`) show that
    each limit cylinder has a limit at each of its bubbling points, so it can be made smooth
    (`IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero`);
 3. the class theorem `exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` gives its
@@ -288,7 +288,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     exists_strictMono_isCylinderLevelLimit hω he he_inj x hE hL c ℓ hℓ hlost
   -- 2. The trees of the sphere components, for any limits `w` of the levels and any thresholds.
   obtain ⟨δS, hδS, HS⟩ :=
-    exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree σ hω he he_inj
+    exists_pos_forall_nonempty_sphereComponentTrees σ hω he he_inj
   have hS := fun (w : ∀ r, Fin (K r + 1) → ℝ × ℝ → M)
       (hcyl : ∀ r i, IsCylinderLevelLimit e δ E₀ (fun ν ↦ x (ψ₁ ν))
         (fun ν ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) r) (fun ν ↦ c r i (ψ₁ ν))
