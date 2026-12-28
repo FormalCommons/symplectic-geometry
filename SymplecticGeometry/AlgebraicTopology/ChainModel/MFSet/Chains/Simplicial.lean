@@ -332,6 +332,9 @@ theorem simplicialGenerator_val_toSSet_map {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     ((simplicialGenerator ((TopCat.toSSet.map f).app _ σ)).val : C(PLCell.simplex.{u} n, Y)) =
       f.hom.comp ((simplicialGenerator σ).val : C(PLCell.simplex.{u} n, X)) :=
+  -- The generator of the image is `CellMapFamily.postcomp f.hom (simplicialGenerator σ)` by
+  -- definition (`SymplecticGeometry.MFSet.simplicialGenerator_postcomp`); `rw` cannot use that
+  -- lemma here, since the type of the map of a generator depends on its index.
   CellMapFamily.postcomp_val f.hom (simplicialGenerator σ)
 
 /-- **The faces of the generator of a singular simplex.** The map of the generator of the face
