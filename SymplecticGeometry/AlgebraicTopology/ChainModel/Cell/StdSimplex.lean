@@ -67,6 +67,9 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 * `SymplecticGeometry.PLCell.le_stdSimplexFacet_iff`,
   `SymplecticGeometry.PLCell.exists_le_stdSimplexFacet`: a stratum lies in the face opposite to
   `i` exactly when it misses `i`, and every proper stratum lies in such a face.
+* `SymplecticGeometry.PLCell.stdSimplex_dim_stdSimplexFacet`,
+  `SymplecticGeometry.PLCell.exists_stdSimplexFacet_eq`: the face opposite to a vertex has
+  codimension one, and every stratum of codimension one is such a face.
 * `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
   face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
@@ -300,6 +303,28 @@ vertices. -/
 theorem card_stdSimplexFacet (i : ι) :
     (stdSimplexFacet i).val.card = Fintype.card ι - 1 := by
   rw [coe_stdSimplexFacet, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
+
+/-- The face opposite to a vertex of the standard simplex on `ι` has dimension
+`Fintype.card ι - 2`, one less than the whole simplex. -/
+theorem stdSimplex_dim_stdSimplexFacet (i : ι) :
+    (stdSimplex ι).dim (stdSimplexFacet i) = Fintype.card ι - 2 := by
+  rw [stdSimplex_dim, card_stdSimplexFacet, Nat.sub_sub]
+
+/-- Every stratum of codimension one of the standard simplex on `ι` is the face opposite to a
+vertex. -/
+theorem exists_stdSimplexFacet_eq {s : (stdSimplex ι).Idx}
+    (hs : (stdSimplex ι).dim ⊤ = (stdSimplex ι).dim s + 1) : ∃ i, stdSimplexFacet i = s := by
+  rw [stdSimplex_dim_top, stdSimplex_dim] at hs
+  -- `s` is a proper stratum, so it lies in the face opposite to some vertex `i`, and has as many
+  -- vertices as that face.
+  have hne : s ≠ ⊤ := fun h => by
+    rw [h, coe_top_stdSimplex, Finset.card_univ] at hs
+    omega
+  obtain ⟨i, hi⟩ := exists_le_stdSimplexFacet hne
+  refine ⟨i, (Subtype.ext (Finset.eq_of_subset_of_card_le (Subtype.coe_le_coe.mpr hi) ?_)).symm⟩
+  rw [card_stdSimplexFacet]
+  have := s.property.card_pos
+  omega
 
 end Facet
 
