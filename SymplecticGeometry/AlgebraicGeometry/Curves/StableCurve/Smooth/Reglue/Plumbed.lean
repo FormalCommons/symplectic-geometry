@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # The plumbed domain of the regluing parameters, in tree coordinates
@@ -172,8 +173,8 @@ theorem mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero (hτ : ∀ f
       (Z e).det ≠ 0)
     (hw : w ∈ C.reglueThickDomain Z σ τ v) (hw₀ : w ≠ 0) :
     w ∈ C.regluePlumbedDomain Z σ τ v :=
-  C.mem_regluePlumbedDomain_of_mem_reglueThickDomain hτ hw fun e he hτ₀ h ↦ hdet e he hτ₀ <| by
-    simpa [det_adjugate, det_fin_two_of] using exists_mulVec_eq_zero_iff.1 ⟨w, hw₀, h⟩
+  C.mem_regluePlumbedDomain_of_mem_reglueThickDomain hτ hw fun e he hτ₀ ↦
+    adjugate_mulVec_ne_zero (by simpa [det_fin_two_of] using hdet e he hτ₀) hw₀
 
 end TreeCurve
 
