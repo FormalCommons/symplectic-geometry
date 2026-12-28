@@ -96,7 +96,13 @@ dependent coordinates, the pair `none`, `some l` (`TreeCurve.eq_or_of_det_markAt
 Near `(((0, 0), x₀), w₀)` the cross ratios then stay in `moduliSet`, also where `w` is
 proportional to the coordinates of `l` and the gluing parameters are not `0`, so they are the
 cross ratios of `reglueMove` (`TreeCurve.eventually_coe_reglueMove_of_mark`), and `reglueMove` is
-continuous there (`TreeCurve.eventually_continuousAt_reglueMove_of_mark`).
+continuous there (`TreeCurve.eventually_continuousAt_reglueMove_of_mark`). Both cases follow from
+one statement for any point `z` of `v` that is not special and any pair of marks of the tree
+`C.markAt v z _` that may have dependent coordinates: when `w₀` is independent of the
+coordinates of the flag points of `v` and the cross ratios stay in `moduliSet` near
+`(((0, 0), x₀), w₀)`, they are those of `reglueMove`
+(`TreeCurve.eventually_coe_reglueMove_of_eventually_mem`), and `reglueMove` is continuous there
+(`TreeCurve.eventually_continuousAt_reglueMove_of_pair`).
 
 At node positions `0` and gluing parameters `0`, with `y` and `x` as for `remarkBase` above, the
 regluing with an extra point at a point `ofHomogeneous w` of `v`, `w ≠ 0`, that is neither a
@@ -828,6 +834,72 @@ theorem eventually_not_isAtStayingNode
     exact (hc.continuousAt.eventually_ne h0).mono fun p hp _ _ ↦ hp
   · exact Eventually.of_forall fun p h ↦ absurd h he
 
+include hZ in
+/-- **Near `(0, 0, x₀, w₀)` the cross ratios of the regluing with an extra point, once they lie in
+`moduliSet`.** If `w₀` is independent of the coordinates in `y` of the flag points of `v`, and
+for `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)` the cross ratios
+`TreeCurve.reglueMoveCrossRatios`, computed on the tree with the new mark at a point `z` of `v`
+that is not special, lie in `moduliSet (Option (K ⊕ M))`, then near that point they are the cross
+ratios of `C.reglueMove hC y Z σ τ x v w`. -/
+theorem eventually_coe_reglueMove_of_eventually_mem (hC : C.IsStable) {z : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v)
+    (hf : ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+      (Matrix.of ![y (.inl e), w₀]).det ≠ 0)
+    (hmem : ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+        fun j ↦ y (.inr (.inr j))), w₀),
+      C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 ∈
+        moduliSet (Option (K ⊕ M))) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      (C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 :
+          (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
+        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 := by
+  filter_upwards [hmem, C.eventually_not_isAtStayingNode y hZ hf] with p hp hn
+  exact C.coe_reglueMove_of_mem hC hz hn hp
+
+include hZ in
+/-- **The regluing with an extra point is continuous near `(0, 0, x₀, w₀)` when one pair of marks
+may have dependent coordinates.** Let `z` be a point of `v` that is not special, and suppose that
+on the tree `C.markAt v z hz` the coordinates `y` with `w₀` added at the new mark satisfy the
+hypothesis of `TreeCurve.eventually_continuousAt_branchCrossRatios_of_pair` for the marks `i₀` and
+`j₀`, that `w₀` is independent of the coordinates in `y` of the flag points of `v`, and that the
+cross ratios `TreeCurve.reglueMoveCrossRatios` on that tree lie in `moduliSet (Option (K ⊕ M))`
+near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`. Then
+`C.reglueMove hC y Z σ τ x v w` is continuous in `(((σ, τ), x), w)` at every point near
+`(((0, 0), x₀), w₀)`. -/
+theorem eventually_continuousAt_reglueMove_of_pair (hC : C.IsStable) {z : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v) {i₀ j₀ : Option (K ⊕ M)}
+    (hp : ∀ p q : C.Flag × Bool ⊕ Option (K ⊕ M),
+      ((C.markAt v z hz).marking.specialPoint p).1 =
+        ((C.markAt v z hz).marking.specialPoint q).1 →
+      (Matrix.of ![Sum.elim (fun e ↦ y (.inl e)) (fun o ↦ o.elim w₀ fun i ↦ y (.inr i)) p,
+        Sum.elim (fun e ↦ y (.inl e)) (fun o ↦ o.elim w₀ fun i ↦ y (.inr i)) q]).det = 0 →
+      p = q ∨ p = .inr i₀ ∧ q = .inr j₀ ∨ p = .inr j₀ ∧ q = .inr i₀)
+    (hf : ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+      (Matrix.of ![y (.inl e), w₀]).det ≠ 0)
+    (hmem : ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+        fun j ↦ y (.inr (.inr j))), w₀),
+      C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 ∈
+        moduliSet (Option (K ⊕ M))) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+          (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
+  filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
+      ((C.markAt v z hz).eventually_continuousAt_branchCrossRatios_of_pair _ hp hZ),
+    (C.eventually_coe_reglueMove_of_eventually_mem y hZ hC hz hf hmem).eventually_nhds,
+    hmem.eventually_nhds] with p hc hcoe hmem
+  have hc' : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2) p :=
+    (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
+      (Eventually.of_forall fun p' ↦
+        (C.reglueMoveCrossRatios_def hz y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2).symm)
+  refine (hc'.subtype_mkD hmem ((C.markAt v z hz).toModuli (hC.markAt v z hz))).congr ?_
+  filter_upwards [hcoe, hmem] with p' h1 h2
+  exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
+
 omit [DecidableEq K] [DecidableEq M] in
 include hy hZ hw₀ in
 /-- **Near `(0, 0, x₀, w₀)` the cross ratios for regluing with an extra point lie in
@@ -859,11 +931,10 @@ theorem eventually_coe_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠
         w₀),
       (C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 :
           (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
-        C.reglueMoveCrossRatios hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2 := by
-  filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet,
-    C.eventually_not_isAtStayingNode y hZ fun e he ↦
-      hw₀ (.inl e) ((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he)] with p hp hn
-  exact C.coe_reglueMove_of_mem hC hz₀ hn hp
+        C.reglueMoveCrossRatios hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2 :=
+  C.eventually_coe_reglueMove_of_eventually_mem y hZ hC hz₀
+    (fun e he ↦ hw₀ (.inl e) ((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he))
+    (C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet)
 
 include hy hZ hz₀ hw₀ in
 /-- **The regluing with an extra point is continuous near `(0, 0, x₀, w₀)` for `w₀` off the
@@ -878,24 +949,11 @@ theorem eventually_continuousAt_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e
         w₀),
       ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
           (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
-        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
-  filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
-      ((C.markAt v _ hz₀).eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
-        (j₀ := none) _ (fun p q h hd ↦ Or.inl (C.eq_of_det_markAt_eq_zero y hy hz₀ hw₀ p q h hd))
-        hZ),
-    (C.eventually_coe_reglueMove y hy hZ hz₀ hw₀ hC hdet).eventually_nhds,
-    (C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet).eventually_nhds]
-    with p hc hcoe hmem
-  have hc' : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
-        C.reglueMoveCrossRatios hz₀ y Z p.1.1.1 p.1.1.2 p.1.2 p.2) p :=
-    (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
-      (Eventually.of_forall fun p' ↦
-        (C.reglueMoveCrossRatios_def hz₀ y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2).symm)
-  refine (hc'.subtype_mkD hmem
-    ((C.markAt v _ hz₀).toModuli (hC.markAt v _ hz₀))).congr ?_
-  filter_upwards [hcoe, hmem] with p' h1 h2
-  exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p :=
+  C.eventually_continuousAt_reglueMove_of_pair y hZ hC hz₀ (i₀ := none) (j₀ := none)
+    (fun p q h hd ↦ Or.inl (C.eq_of_det_markAt_eq_zero y hy hz₀ hw₀ p q h hd))
+    (fun e he ↦ hw₀ (.inl e) ((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he))
+    (C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hw₀ hC hdet)
 
 end Near
 
@@ -985,14 +1043,11 @@ theorem eventually_coe_reglueMove_of_mark (hC : C.IsStable) (hdet : ∀ e, (Z e)
         w₀),
       (C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 :
           (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
-        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 := by
-  filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀ hwl
-      hC hdet,
-    C.eventually_not_isAtStayingNode y hZ fun e he h ↦ Sum.inl_ne_inr
-      (eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl
-        (((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he).trans hl.symm) h)]
-    with p hp hn
-  exact C.coe_reglueMove_of_mem hC hz hn hp
+        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 :=
+  C.eventually_coe_reglueMove_of_eventually_mem y hZ hC hz
+    (fun e he h ↦ Sum.inl_ne_inr (eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl
+      (((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he).trans hl.symm) h))
+    (C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀ hwl hC hdet)
 
 include hy hZ hl hw₀ hwl in
 /-- **The regluing with an extra point is continuous near `(0, 0, x₀, w₀)` for `w₀` at a mark.**
@@ -1011,24 +1066,12 @@ theorem eventually_continuousAt_reglueMove_of_mark (hC : C.IsStable)
         C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
   -- A point of `v` that is not special, on which the tree with the new mark is built.
   obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
-  have hmem := C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀ hwl hC
-    hdet
-  filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
-      ((C.markAt v z hz).eventually_continuousAt_branchCrossRatios_of_pair _
-        (C.eq_or_of_det_markAt_eq_zero y hy hz
-          fun _ hp ↦
-            eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl (hp.trans hl.symm)) hZ),
-    (C.eventually_coe_reglueMove_of_mark y hy hZ hz hl hw₀ hwl hC hdet).eventually_nhds,
-    hmem.eventually_nhds] with p hc hcoe hmem
-  have hc' : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
-        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2) p :=
-    (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
-      (Eventually.of_forall fun p' ↦
-        (C.reglueMoveCrossRatios_def hz y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2).symm)
-  refine (hc'.subtype_mkD hmem ((C.markAt v z hz).toModuli (hC.markAt v z hz))).congr ?_
-  filter_upwards [hcoe, hmem] with p' h1 h2
-  exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
+  exact C.eventually_continuousAt_reglueMove_of_pair y hZ hC hz
+    (C.eq_or_of_det_markAt_eq_zero y hy hz
+      fun _ hp ↦ eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl (hp.trans hl.symm))
+    (fun e he h ↦ Sum.inl_ne_inr (eq_inr_of_det_eq_zero_of_ofHomogeneous_eq hC y hy hw₀ hwl
+      (((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans he).trans hl.symm) h))
+    (C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀ hwl hC hdet)
 
 end NearMark
 
