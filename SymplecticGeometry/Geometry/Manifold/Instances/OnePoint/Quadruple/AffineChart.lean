@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Algebra.Inv
 import SymplecticGeometry.Geometry.Manifold.Algebra.Structures
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
+import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 
 /-!
 # The affine reading of a cross ratio with moving points
@@ -124,13 +125,11 @@ theorem contMDiffAt_affineChart_crossRatio {a b c d : M → OnePoint 𝕜'} {x�
       · exact hcx
       · exact hdx
     exact crossRatio_eq_det hv hp hab hac hbc
-  have hD0 : D x₀ ≠ 0 := by
-    intro h
-    apply hfin
-    rw [heq.self_of_nhds, h, coe_projDiv_coe_zero]
-  refine (hN.div₀ hD hD0).congr_of_eventuallyEq ?_
-  filter_upwards [heq, hD.continuousAt.eventually_ne hD0] with x hx hx0
-  rw [hx, coe_projDiv_coe _ hx0, affineChart_coe, Pi.div_apply]
+  rw [heq.self_of_nhds] at hfin
+  refine (hN.div₀ hD (ne_zero_of_coe_projDiv_coe_ne_infty hfin)).congr_of_eventuallyEq ?_
+  filter_upwards [heq, eventuallyEq_affineChart_coe_projDiv_coe hD.continuousAt hfin]
+    with x hx hx'
+  rw [hx, hx']
 
 omit [NormedAlgebra 𝕜 𝕜'] in
 /-- **The affine reading of a cross ratio is `C^n` in its fourth point.** For fixed points `a`,
