@@ -49,8 +49,6 @@ public section
 
 noncomputable section
 
-open Set
-
 namespace SymplecticGeometry
 
 namespace PLCell
