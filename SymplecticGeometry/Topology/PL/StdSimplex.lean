@@ -8,6 +8,8 @@ module
 public import TauCeti.Analysis.Convex.StdSimplex.Faces
 public import TauCeti.Topology.PL.Map
 import Mathlib.Analysis.Convex.Topology
+import SymplecticGeometry.Analysis.Convex.StdSimplex.Faces
+import SymplecticGeometry.Analysis.Normed.Operator.Pi
 import SymplecticGeometry.Topology.PL.Map
 import TauCeti.Topology.PL.Cone
 import TauCeti.Topology.PL.Product
@@ -35,9 +37,6 @@ extension built so far.
 
 ## Main results
 
-* `SymplecticGeometry.mem_convexHull_pi_single_iff_sum`: the face spanned by a finite set of
-  vertices `V` consists of the nonnegative vectors that vanish off `V` and whose coordinates in `V`
-  sum to one.
 * `SymplecticGeometry.exists_isPLOn_stdSimplex_eqOn_face`: the extension from one face, which
   vanishes on every face on whose meeting with `V` the given function vanishes.
 * `SymplecticGeometry.exists_isPLOn_stdSimplex_eqOn_faces`: functions piecewise linear on finitely
@@ -59,40 +58,16 @@ open Set Convexity TauCeti
 
 namespace SymplecticGeometry
 
-section Face
-
-variable {R ι : Type*} [Semifield R] [LinearOrder R] [IsStrictOrderedRing R] [Finite ι]
-  [DecidableEq ι]
-
-/-- The face of the standard simplex spanned by a finite set of vertices `V`, the convex hull of
-the coordinate vertices `Pi.single i 1` with `i ∈ V`, consists of the vectors with nonnegative
-coordinates that vanish off `V` and whose coordinates in `V` sum to one. -/
-theorem mem_convexHull_pi_single_iff_sum {V : Finset ι} {x : ι → R} :
-    x ∈ convexHull R ((fun i : ι => Pi.single i (1 : R)) '' (V : Set ι)) ↔
-      (∀ i, 0 ≤ x i) ∧ (∀ i ∉ V, x i = 0) ∧ ∑ i ∈ V, x i = 1 := by
-  have := Fintype.ofFinite ι
-  rw [mem_convexHull_pi_single_iff, StdSimplex.mem_range_toFun_comp_weights_iff]
-  simp only [Finset.mem_coe]
-  have hsum (hV : ∀ i ∉ V, x i = 0) : ∑ i ∈ V, x i = ∑ i, x i :=
-    Finset.sum_subset (Finset.subset_univ _) fun i _ hi => hV i hi
-  exact ⟨fun ⟨⟨h0, h1⟩, hV⟩ => ⟨h0, hV, (hsum hV).trans h1⟩,
-    fun ⟨h0, hV, h1⟩ => ⟨⟨h0, (hsum hV).symm.trans h1⟩, hV⟩⟩
-
-end Face
-
 variable {ι : Type*} [DecidableEq ι]
 
 /-- The continuous linear map `x ↦ (x_V, ∑ i ∈ V, x i)`, where `x_V` is `x` with its coordinates
 off `V` replaced by `0`: the cone coordinates over the face of `V` of a point of the simplex. -/
 private noncomputable def faceConeCoord (V : Finset ι) : (ι → ℝ) →L[ℝ] (ι → ℝ) × ℝ :=
-  (ContinuousLinearMap.pi fun i => (if i ∈ V then (1 : ℝ) else 0) • ContinuousLinearMap.proj i).prod
-    (∑ i ∈ V, ContinuousLinearMap.proj i)
+  (ContinuousLinearMap.coordProj V).prod (∑ i ∈ V, ContinuousLinearMap.proj i)
 
 private theorem faceConeCoord_apply (V : Finset ι) (x : ι → ℝ) :
     faceConeCoord V x = (fun i => if i ∈ V then x i else 0, ∑ i ∈ V, x i) := by
-  ext i
-  · by_cases hi : i ∈ V <;> simp [faceConeCoord, hi]
-  · simp [faceConeCoord]
+  ext i <;> simp [faceConeCoord]
 
 variable [Finite ι]
 
@@ -149,10 +124,7 @@ theorem exists_isPLOn_stdSimplex_eqOn_face (V : Finset ι) {d : (ι → ℝ) →
     · exact mem_cone.mpr (Or.inr ⟨ht, hmem⟩)
   · obtain ⟨-, hV, h1⟩ := mem_convexHull_pi_single_iff_sum.mp hx
     have hx' : faceConeCoord V x = (x, 1) := by
-      rw [faceConeCoord_apply, h1]
-      congr 1
-      ext i
-      by_cases hi : i ∈ V <;> simp [hi, hV]
+      simp [faceConeCoord, ContinuousLinearMap.coordProj_apply_eq_self hV, h1]
     simp only [hx', coneMap_one]
   · have hxs : x ∈ range fun w : StdSimplex ℝ ι => ⇑w.weights :=
       convexHull_pi_single_subset_range_toFun_comp_weights _ hx

@@ -34,17 +34,18 @@ open Set
 namespace TauCeti
 
 variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
-  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [IsTopologicalAddGroup F]
-  {f g : E → F} {s : Set E}
+  [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] {f g : E → F} {s : Set E}
 
 /-- The pointwise sum of two maps piecewise linear on `s` is piecewise linear on `s`. -/
-theorem IsPLOn.add (hf : IsPLOn f s) (hg : IsPLOn g s) : IsPLOn (fun x => f x + g x) s :=
+theorem IsPLOn.add [ContinuousAdd F] (hf : IsPLOn f s) (hg : IsPLOn g s) :
+    IsPLOn (fun x => f x + g x) s :=
   ((isPLOn_continuousAffineMap (ContinuousLinearMap.fst ℝ F F +
       ContinuousLinearMap.snd ℝ F F).toContinuousAffineMap univ).comp (hf.prodMk hg)
     fun _ _ => mem_univ _).congr fun _ _ => by simp
 
 /-- The pointwise difference of two maps piecewise linear on `s` is piecewise linear on `s`. -/
-theorem IsPLOn.sub (hf : IsPLOn f s) (hg : IsPLOn g s) : IsPLOn (fun x => f x - g x) s :=
+theorem IsPLOn.sub [IsTopologicalAddGroup F] (hf : IsPLOn f s) (hg : IsPLOn g s) :
+    IsPLOn (fun x => f x - g x) s :=
   ((isPLOn_continuousAffineMap (ContinuousLinearMap.fst ℝ F F -
       ContinuousLinearMap.snd ℝ F F).toContinuousAffineMap univ).comp (hf.prodMk hg)
     fun _ _ => mem_univ _).congr fun _ _ => by simp
