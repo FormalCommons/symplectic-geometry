@@ -294,11 +294,8 @@ theorem crossRatioDen_branchMatrix_zero_ne_zero
     C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
   obtain ⟨h01, h23⟩ := C.pointToward_plumbComponent_ne_of_crossRatios_ne hq
   rw [crossRatioDen_def]
-  exact mul_ne_zero
-    (C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h01
-      fun a b ha hb ↦ hy a b (by rw [ha, hb]))
-    (C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h23
-      fun a b ha hb ↦ hy a b (by rw [ha, hb]))
+  exact mul_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h01)
+    (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h23)
 
 /-- **Special points of one component at the same point are equal.** Let `y p` be vectors, one
 for each special point `p`, such that two special points of one component whose vectors are
@@ -745,13 +742,6 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
       C.branchCrossRatios Z p.1.1 p.1.2 p.2 ∈ moduliSet L := by
   simp only [branchCrossRatios_def]
-  -- At gluing parameters `0`, the vectors of two marks with distinct projections onto a
-  -- component are independent.
-  have hd {v : C.V} {i j : L} (h : C.pointToward v i ≠ C.pointToward v j) :
-      (of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
-        C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 :=
-    C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h
-      fun a b ha hb ↦ hy a b (by rw [ha, hb])
   -- Parameters with no gluing parameter zero are dense.
   have hD : Dense {p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
       ∀ f, p.1.2 f ≠ 0} := by
@@ -774,8 +764,10 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
   · obtain ⟨j, -, -, hj, -⟩ := exists_pointToward_ne_ne hC v (C.pointToward v i)
     exact C.markVector_branchMatrix_zero_ne_zero y hy hZ (Ne.symm hj)
   · obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-    exact ⟨hd h01, hd h02, hd h12⟩
-  · exact hd (pointToward_fst_ne hij)
+    exact ⟨C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h01,
+      C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h02,
+      C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h12⟩
+  · exact C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ (pointToward_fst_ne hij)
 
 end Moved
 
