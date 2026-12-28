@@ -102,8 +102,9 @@ not change `plumbComponent` either (`TreeCurve.plumbComponent_markAt_congr`, fro
 Moving the new mark from `v` to the other end `v'` of a branch keeps its projection onto every
 other component, since such a component sees `v` and `v'` in the same direction
 (`TreeCurve.flagPointToward_tgt_of_ne`); so it keeps the projections of all the marks onto that
-component (`TreeCurve.pointToward_markAt_eq_of_ne`). Hence `plumbComponent` stays the same, unless
-it is `v` for one position of the new mark and `v'` for the other
+component (`TreeCurve.pointToward_markAt_eq_of_ne`). `Smooth/Plumbing/Branch.lean` goes on from
+there: through the tree with a new sphere at the node of the branch, `plumbComponent` stays the
+same unless it is `v` for the new mark on `v` and `v'` for the new mark on `v'`
 (`TreeCurve.plumbComponent_markAt_eq_or`).
 
 ## Main definitions
@@ -1075,36 +1076,6 @@ theorem pointToward_markAt_eq_of_ne {u : C.V} (huv : u ≠ v) (huv' : u ≠ v') 
   · rw [C.pointToward_markAt_none_of_ne _ _ hz huv, C.pointToward_markAt_none_of_ne _ _ hz' huv',
       ← hv, ← hv', flagPointToward_tgt_of_ne (hv ▸ huv) (hv' ▸ huv')]
   · rw [pointToward_markAt_some, pointToward_markAt_some]
-
-include hv hv' in
-/-- Let the branch `e` join `v` to `v'`. A component other than `v` and `v'` is the component on
-which the cross ratio of a quadruple is computed for the new mark on `v` exactly when it is for
-the new mark on `v'`. -/
-theorem eq_plumbComponent_markAt_iff_of_ne {u : C.V} (huv : u ≠ v) (huv' : u ≠ v')
-    (q : Fin 4 ↪ Option L) :
-    u = (C.markAt v z hz).plumbComponent q ↔ u = (C.markAt v' z' hz').plumbComponent q := by
-  refine ((C.markAt v z hz).eq_plumbComponent_iff).trans (Iff.trans ?_
-    ((C.markAt v' z' hz').eq_plumbComponent_iff).symm)
-  simp only [C.pointToward_markAt_eq_of_ne hv hv' hz hz' huv huv']
-
-include hv hv' in
-/-- **Moving the new mark across a branch keeps `plumbComponent`, except on the ends of the
-branch.** Let the branch `e` join `v` to `v'`. For every quadruple `q`, the components on which
-its cross ratio is computed for the new mark on `v` and for the new mark on `v'` are equal, or
-they are `v` and `v'`, or they are `v'` and `v`. -/
-theorem plumbComponent_markAt_eq_or (q : Fin 4 ↪ Option L) :
-    (C.markAt v z hz).plumbComponent q = (C.markAt v' z' hz').plumbComponent q ∨
-      (C.markAt v z hz).plumbComponent q = v ∧ (C.markAt v' z' hz').plumbComponent q = v' ∨
-      (C.markAt v z hz).plumbComponent q = v' ∧ (C.markAt v' z' hz').plumbComponent q = v := by
-  set p := (C.markAt v z hz).plumbComponent q with hp
-  set p' := (C.markAt v' z' hz').plumbComponent q with hp'
-  by_cases h : p ≠ v ∧ p ≠ v'
-  · exact .inl ((C.eq_plumbComponent_markAt_iff_of_ne hv hv' hz hz' h.1 h.2 q).1 hp)
-  by_cases h' : p' ≠ v ∧ p' ≠ v'
-  · exact .inl ((C.eq_plumbComponent_markAt_iff_of_ne hv hv' hz hz' h'.1 h'.2 q).2 hp').symm
-  rw [not_and_or, not_not, not_not] at h h'
-  rcases h with h | h <;> rcases h' with h' | h' <;>
-    simp only [h, h', true_or, or_true, and_self]
 
 end MarkAtBranch
 
