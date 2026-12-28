@@ -171,6 +171,16 @@ namespace Family
 
 variable {Y : MFSet.{u}} (F : Family.{u, v} Y)
 
+/-- The restrictions of a family at heterogeneously equal strata of the cells of equal indices,
+of heterogeneously equal elements, are heterogeneously equal. -/
+theorem res_hcongr {i i' : Y.ι} (hi : i = i') {t : (Y.cell i).Idx} {t' : (Y.cell i').Idx}
+    (ht : t ≍ t') {x : F.obj i} {x' : F.obj i'} (hx : x ≍ x') :
+    F.res i t x ≍ F.res i' t' x' := by
+  subst hi
+  obtain rfl := eq_of_heq ht
+  obtain rfl := eq_of_heq hx
+  rfl
+
 /-! ### Generators and their faces -/
 
 /-- A **generator of degree `n`** of the chains of a family `F` over an MF-set: an index `idx`

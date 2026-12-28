@@ -319,6 +319,15 @@ theorem id_map (Y : MFSet.{u}) (i : Y.ι) : Hom.map (𝟙 Y) i = i :=
 theorem id_iso (Y : MFSet.{u}) (i : Y.ι) : Hom.iso (𝟙 Y) i = 𝟙 (Y.cell i) :=
   (rfl)
 
+/-- The isomorphism of cells of the identity morphism `𝟙 Y` at `i` sends each stratum of the cell
+of `i` to itself. -/
+theorem id_iso_idxIso_apply (Y : MFSet.{u}) (i : Y.ι) (t : (Y.cell i).Idx) :
+    ((𝟙 Y : Y ⟶ Y).iso i).idxIso t = t := by
+  -- The isomorphism of cells of `𝟙 Y` at `i` is `𝟙 (Y.cell i)` by `MFSet.id_iso`, up to the
+  -- type of its target, which `MFSet.id_map` reduces.
+  change PLCell.Iso.idxIso (𝟙 (Y.cell i)) t = t
+  rw [PLCell.id_idxIso, OrderIso.refl_apply]
+
 /-- The isomorphism of cells of the identity of an MF-set fixes each point of each cell. It is not
 a `simp` lemma, since `simp` rewrites the isomorphism `(𝟙 Y).iso i` by `id_iso` before it reaches
 the point. -/
@@ -333,6 +342,15 @@ theorem comp_map (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) : (f ≫ g).map i = g.ma
 theorem comp_iso (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) :
     (f ≫ g).iso i = (f.iso i ≫ g.iso (f.map i) : Y.cell i ⟶ W.cell (g.map (f.map i))) :=
   (rfl)
+
+/-- The isomorphism of cells of a composite `f ≫ g` at `i` sends a stratum to its image under
+the isomorphism of cells of `f` at `i` and then under that of `g` at `f.map i`. -/
+theorem comp_iso_idxIso_apply (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) (t : (Y.cell i).Idx) :
+    ((f ≫ g).iso i).idxIso t = (g.iso (f.map i)).idxIso ((f.iso i).idxIso t) := by
+  -- The isomorphism of cells of `f ≫ g` at `i` is the composite by `MFSet.comp_iso`, up to the
+  -- type of its target, which `MFSet.comp_map` reduces.
+  change PLCell.Iso.idxIso (f.iso i ≫ g.iso (f.map i)) t = _
+  rw [PLCell.comp_idxIso, OrderIso.trans_apply]
 
 /-- The isomorphism of cells of a composite of morphisms of MF-sets, at a point `x` of the cell
 at `i`: it sends `x` to the image under `g` of the image of `x` under `f`. It is not a `simp`
