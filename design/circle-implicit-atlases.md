@@ -1099,11 +1099,12 @@ The steps, in building order:
    `Prod.fst` has a `TauCeti.MapFiber.Atlas` with model fibre `F`: over the
    base set of an equivariant chart $u$ of the orbit projection of `Z`
    (`OrbitFiber.trivialization_apply_smul`), $[z,v]\mapsto([z],u(z)^{-1}v)$,
-   as `orbitTrivializationComap` builds its charts. Hence it is a Serre
+   as `TauCeti.AssociatedBundle.totalSpaceLiftTrivialization` builds its
+   charts. Hence it is a Serre
    fibration (`TauCeti.MapFiber.Atlas.mem_serreFibrations`), and when `F`
    is contractible a weak homotopy equivalence, by
-   `TauCeti.TopCat.isWeakHomotopyEquivalence_of_commSq` over the identity
-   of $Z/S^1$, every fibre being homeomorphic to `F`; so it induces
+   `TauCeti.MapFiber.Atlas.isWeakHomotopyEquivalence`, every fibre being
+   homeomorphic to `F`; so it induces
    isomorphisms on singular homology
    (`ContinuousMap.IsWeakHomotopyEquivalence.isIso_singularHomologyMap`). For
    a contractible $E$ with a principal orbit bundle, apply this to

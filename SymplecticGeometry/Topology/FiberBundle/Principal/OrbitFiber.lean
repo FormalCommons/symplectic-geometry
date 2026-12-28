@@ -49,6 +49,11 @@ spaces.
   `G`-bundle for an atlas exactly when its charts turn the action of `G` into multiplication on
   the fibre coordinate; `SymplecticGeometry.OrbitFiber.trivialization_apply_smul` is the forward
   direction.
+* `Bundle.Trivialization.symm_apply_eq_smul_of_apply_smul`: the inverse of a chart that turns the
+  action into multiplication on the fibre coordinate sends `(b, g)` to `g • s`, where `s` is the
+  point over `b` with coordinate `1`; its proof adapts Tau Ceti's
+  `Bundle.Trivialization.symm_apply_eq_smul`, from an equivariant trivialization of a principal
+  bundle to a chart of the orbit projection itself.
 * `SymplecticGeometry.HasPrincipalOrbitBundle`: the orbit projection `X → X ⧸ G` is a principal
   `G`-bundle, for some atlas of it; the action is then free
   (`SymplecticGeometry.HasPrincipalOrbitBundle.isCancelSMul`).
@@ -155,6 +160,26 @@ theorem trivialization_apply_smul (A : MapFiber.Atlas G (Quotient.mk (orbitRel G
     (⟨x, rfl⟩ : OrbitFiber G X (Quotient.mk _ x)) g
   simpa only [Trivialization.toMapFiber_apply, MapFiber.totalSpaceHomeomorph_apply,
     coe_op_smul] using h
+
+/-- **The inverse of an equivariant chart of an orbit projection.** If a chart `t` of the orbit
+projection `X → X ⧸ G` turns the action into multiplication on the fibre coordinate, its inverse
+sends `(b, g)`, for `b` in its base set, to `g • s`, where `s` is the point over `b` with
+coordinate `1`. This is Tau Ceti's `Bundle.Trivialization.symm_apply_eq_smul`, for an equivariant
+trivialization of a principal bundle, stated for a chart of the orbit projection itself. -/
+theorem _root_.Bundle.Trivialization.symm_apply_eq_smul_of_apply_smul
+    {t : Trivialization G (Quotient.mk (orbitRel G X))}
+    (ht : ∀ x, Quotient.mk _ x ∈ t.baseSet → ∀ g : G, (t (g • x)).2 = (t x).2 * g)
+    {b : Quotient (orbitRel G X)} (hb : b ∈ t.baseSet) (g : G) :
+    t.toOpenPartialHomeomorph.symm (b, g) = g • t.toOpenPartialHomeomorph.symm (b, 1) := by
+  set s := t.toOpenPartialHomeomorph.symm (b, 1)
+  have hsb : Quotient.mk _ s = b := t.proj_symm_apply' hb
+  have hs : Quotient.mk _ s ∈ t.baseSet := by rwa [hsb]
+  have hgs : g • s ∈ t.source := by
+    rwa [t.mem_source, orbitRel.Quotient.quotient_smul_eq]
+  refine ((t.toOpenPartialHomeomorph.eq_symm_apply hgs (t.mem_target.2 hb)).2 ?_).symm
+  refine Prod.ext ?_ ?_
+  · rw [t.coe_coe, t.coe_fst hgs, orbitRel.Quotient.quotient_smul_eq, hsb]
+  · rw [t.coe_coe, ht s hs, t.apply_symm_apply' hb, one_mul]
 
 /-- The orbit fibres of `X` form a principal `G`-bundle for an atlas `A` of the orbit projection
 `X → X ⧸ G` if and only if every chart of `A` turns the action of `G` on `X` into multiplication
