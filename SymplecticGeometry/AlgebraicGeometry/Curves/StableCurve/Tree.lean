@@ -888,11 +888,7 @@ theorem eq_nodeOfFlag_of_pointTowardPoint_eq {f : C.Flag} {x : GluedCurve C.data
     flagPointToward_eq_flagPoint_iff (Ne.symm hw₁) (serreGraph_src_false f)] at h₁
   rw [pointTowardPoint_mk_of_ne C hw₂, ← flagPoint_true,
     flagPointToward_eq_flagPoint_iff (Ne.symm hw₂) (serreGraph_src_true f)] at h₂
-  have hrev : (serreGraph C.data).rev (f, false) = (f, true) := serreGraph_rev _
-  have h₃ := (SerreGraph.crosses_rev (Γ := serreGraph C.data) (a := w) (b := C.data.snd f)
-    (e := (f, false))).1
-  rw [hrev] at h₃
-  exact (h₁.not_crosses_right (h₃ h₂)).elim
+  exact absurd h₂ (by simpa using h₁.not_crosses_rev_left (c := C.data.snd f))
 
 /-- The projection of the node of `f` onto a component other than its first end is the flag point
 on it toward the first end. -/
@@ -1045,7 +1041,7 @@ theorem pointToward_tgt_ne_flagPoint_rev {i : L} {e : (serreGraph C.data).E}
     C.pointToward ((serreGraph C.data).tgt e) i ≠
       (flagPoint C.data ((serreGraph C.data).rev e)).2 := by
   rw [Ne, pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
-  exact fun h ↦ he.not_crosses_right (SerreGraph.crosses_rev.1 h)
+  exact he.not_crosses_rev_left
 
 /-- **The path to a mark away from a node does not cross it.** If the mark of `i` does not project
 onto the source of the branch `e₀` at the flag point of `e₀`, then no branch over the node of `e₀`
