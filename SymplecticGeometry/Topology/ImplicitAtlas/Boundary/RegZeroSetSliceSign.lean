@@ -62,8 +62,8 @@ between `δ_J` and the base change morphisms, so the proof first moves it out of
 `r^*` by the naturality of `TopCat.Sheaf.pullbackSheafComposeIso`, past `ι_W_*` by that of
 `TopCat.Sheaf.pushforwardSheafComposeIso`, and past the base change morphism of the square of
 `ι_W`, `r`, `r'` and `ι` by
-`sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom`, in the
-namespace `TopCat.Sheaf`.
+`pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app`, in the namespace
+`TopCat.Sheaf`.
 What is left is the same comparison of two pastings through the cube of inclusions.
 
 It also gives the squares of continuous maps among `W`, `W'` and the slices in `TopCat`, among
@@ -387,26 +387,9 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
     (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm).naturality
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso k h).hom
   simp only [Functor.comp_map] at bc
-  -- the twisted base change morphism of the square of `ι_W`, `r`, `r'` and `ι`
-  have tw := open TopCat.Sheaf in
-    sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom
-    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-    (𝒜.ofHom_regZeroSetSliceBoundaryAtlasInclusion_comp_regZeroSetSliceInclusion h).symm
-    (letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J;
-      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))).obj
-      (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus J)
-        (modelWithCornersHalfSpaceOrSelf
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim J))))
-  rw [← Iso.app_hom (TopCat.Sheaf.pullbackSheafComposeIso _ (TopCat.ofHom
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion h))),
-    ← Functor.mapIso_hom (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-      (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h)))] at tw
-  simp only [← Category.assoc] at tw
-  rw [← Iso.comp_inv_eq] at tw
-  simp only [Category.assoc, Functor.mapIso_inv, Iso.app_inv] at tw
   rw [reassoc_of% bc, TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
-    TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc, ← reassoc_of% tw,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app_assoc,
     ← TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc,
     ← TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc]
   simp only [← Functor.map_comp_assoc]
