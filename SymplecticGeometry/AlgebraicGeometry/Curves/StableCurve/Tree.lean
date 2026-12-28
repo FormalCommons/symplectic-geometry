@@ -1171,7 +1171,6 @@ theorem exists_injOn_compl_pointTowardPoint {q : Fin 4 ↪ Option L} {k : Fin 4}
   simp only [hq', Option.elim_some] at hmn
   rw [hv hmn]
 
-
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
 at the flag point of `e`, or onto `w` at the flag point of `f`. -/
