@@ -183,7 +183,7 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
     exact congrArg₂ (· + ·) (congrArg₂ (· - ·)
       ((prodMFSet_faceShift_apply Y M p.1 (s₁, t) _).trans
         (congrArg (Y.faceShift p.1.1 s₁)
-          (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁))))
+          ((congrArg Prod.fst (PLCell.faceProdIso_apply _)).trans (Subtype.ext h₁))))
       (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) (congrArg (fun z => z.1.2) hy).symm
   · exact (congrArg Prod.snd (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans
       (congrArg _ (Subtype.ext (congrArg (fun z => z.2) hy).symm))
@@ -329,7 +329,8 @@ def prodMFSetRightComm : (Y.prodMFSet M).prod Y' ≅ (Y.prod Y').prodMFSet M :=
     exact h
 
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
--- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`, except
+-- the shifts of the inverse, which are `-0` and given by `isoOfBaseIso_inv_shift_apply` as a term.
 @[simp]
 theorem prodMFSetRightComm_hom_spaceMap :
     Hom.spaceMap (prodMFSetRightComm Y M Y').hom = ContinuousMap.id _ :=
@@ -360,7 +361,7 @@ theorem prodMFSetRightComm_inv_base :
 theorem prodMFSetRightComm_inv_shift_apply (q : (Y.base.ι × Y'.base.ι) × M.ι)
     (n : ((Y.prodBase Y').prod M).cell q) :
     Hom.shift (prodMFSetRightComm Y M Y').inv q n = 0 :=
-  (rfl)
+  isoOfBaseIso_inv_shift_apply ..
 
 /-- At the index `p`, the mixed associator of circle MF-sets is the mixed interchange
 `CircleCell.prodCellRightComm` of the circle cells of `p.1.1` and `p.2` and the cell of

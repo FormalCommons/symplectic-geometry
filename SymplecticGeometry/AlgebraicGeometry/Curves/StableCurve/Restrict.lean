@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Restrict
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.PointToward
 import SymplecticGeometry.Data.Sigma.Basic
 
 /-!

@@ -48,9 +48,13 @@ the restriction to an open set `U` of `X`. Both are cases of
 identifications of sections and stalks that Mathlib and this library give for these functors.
 Both `G ∘ f_* F` and `f_* (G ∘ F)` have the sections `G(F(f⁻¹ U))` over `U`, read through
 `TopCat.Sheaf.pushforwardObjObjIso`, and the isomorphism, named
-`TopCat.Sheaf.pushforwardSheafComposeIso` at a sheaf `F`, is the identity on them. At a point `x`
-of `U`, the stalks of `G ∘ F|_U` and `(G ∘ F)|_U` are both `G(F_x)`, through `stalkCompIso` and
-`TopologicalSpace.Opens.sheafRestrictStalkIso`, and the isomorphism is the identity there too.
+`TopCat.Sheaf.pushforwardSheafComposeIso` at a sheaf `F`, is the identity on them. So it is
+natural in `G` (`TopCat.Sheaf.sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom`) and
+compatible with the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`
+(`TopCat.Sheaf.sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom`). At a
+point `x` of `U`, the stalks of `G ∘ F|_U` and `(G ∘ F)|_U` are both `G(F_x)`, through
+`stalkCompIso` and `TopologicalSpace.Opens.sheafRestrictStalkIso`, and the isomorphism is the
+identity there too.
 
 Composing with `G` is also compared with the sheaf pullback `f^*` along `f : X ⟶ Y`, for sheaves
 with values in concrete categories as Mathlib's `TopCat.Sheaf.pullback` requires. The comparison
@@ -501,7 +505,58 @@ theorem pushforwardSheafComposeIso_hom_eq_id (F : X.Sheaf A) :
   ext U : 3
   exact pushforwardSheafComposeIso_hom_hom_app G f F U.unop
 
+/-- The isomorphism `pushforwardSheafComposeIso` `G ∘ f_* F ≅ f_* (G ∘ F)` is natural in the
+functor `G`: for a natural transformation `η : G₁ ⟶ G₂`, composing `f_* F` with `η` and then
+moving `G₂` past `f_*` is moving `G₁` past `f_*` and then pushing forward `F` composed with `η`. -/
+@[reassoc]
+theorem sheafCompose_map_app_comp_pushforwardSheafComposeIso_hom {G₁ G₂ : A ⥤ B} (η : G₁ ⟶ G₂)
+    [(Opens.grothendieckTopology X).HasSheafCompose G₁]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G₁]
+    [(Opens.grothendieckTopology X).HasSheafCompose G₂]
+    [(Opens.grothendieckTopology Y).HasSheafCompose G₂] (F : X.Sheaf A) :
+    (sheafCompose_map _ η).app ((pushforward A f).obj F) ≫
+        (pushforwardSheafComposeIso G₂ f F).hom =
+      (pushforwardSheafComposeIso G₁ f F).hom ≫
+        (pushforward B f).map ((sheafCompose_map _ η).app F) := by
+  ext ⟨U⟩ : 3
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    pushforwardSheafComposeIso_hom_hom_app]
+  simp
+
 end Pushforward
+
+section PushforwardIhomTensor
+
+open MonoidalCategory
+
+variable {A : Type v} [Category* A] [MonoidalCategory A] [MonoidalClosed A]
+  {X Y : TopCat.{u}} (f : X ⟶ Y) (L₁ L₂ : A)
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L₁)]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L₁)]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom L₂)]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom L₂)]
+  [(Opens.grothendieckTopology X).HasSheafCompose (ihom (L₁ ⊗ L₂))]
+  [(Opens.grothendieckTopology Y).HasSheafCompose (ihom (L₁ ⊗ L₂))]
+
+/-- The isomorphism `pushforwardSheafComposeIso` is compatible with currying the twists: at
+`f_* F`, the currying isomorphism `Hom(L₁ ⊗ L₂, -) ≅ Hom(L₂, Hom(L₁, -))` of
+`CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, followed by moving `Hom(L₁, -)` and then
+`Hom(L₂, -)` past `f_*`, is moving `Hom(L₁ ⊗ L₂, -)` past `f_*` followed by the pushforward of
+the currying isomorphism at `F`. -/
+@[reassoc]
+theorem sheafComposeIhomTensorIso_hom_app_comp_pushforwardSheafComposeIso_hom (F : X.Sheaf A) :
+    (CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app ((pushforward A f).obj F) ≫
+        (sheafCompose _ (ihom L₂)).map (pushforwardSheafComposeIso (ihom L₁) f F).hom ≫
+        (pushforwardSheafComposeIso (ihom L₂) f ((sheafCompose _ (ihom L₁)).obj F)).hom =
+      (pushforwardSheafComposeIso (ihom (L₁ ⊗ L₂)) f F).hom ≫
+        (pushforward A f).map
+          ((CategoryTheory.Sheaf.sheafComposeIhomTensorIso L₁ L₂).hom.app F) := by
+  ext ⟨U⟩ : 3
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, sheafCompose_map_hom,
+    Functor.whiskerRight_app, pushforwardSheafComposeIso_hom_hom_app]
+  simp
+
+end PushforwardIhomTensor
 
 section PushforwardComp
 

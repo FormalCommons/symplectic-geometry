@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus

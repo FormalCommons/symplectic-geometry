@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.PointToward
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Data.Set.Function
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism

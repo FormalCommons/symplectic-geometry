@@ -185,20 +185,14 @@ theorem inv_prod (f : X ⟶ X') (g : Y ⟶ Y') :
 /-- The product of the inverses `Iso.prod (inv f) (inv g)` maps the image of `p` under
 `Iso.prod f g` back to `p`. -/
 theorem prod_inv_apply_prod_apply (f : X ⟶ X') (g : Y ⟶ Y') (p : X.prod Y) :
-    Iso.prod (inv f) (inv g) (Iso.prod f g p) = p :=
-  Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply f g p)).trans <|
-    IsIso.hom_inv_id_apply f p.1)
-    ((snd_prod_apply _ _ _).trans <| (congrArg _ (snd_prod_apply f g p)).trans <|
-      IsIso.hom_inv_id_apply g p.2)
+    Iso.prod (inv f) (inv g) (Iso.prod f g p) = p := by
+  simp only [hom_prod_apply, IsIso.hom_inv_id_apply, Prod.mk.eta]
 
 /-- The product `Iso.prod f g` maps the image of `q` under the product of the inverses
 `Iso.prod (inv f) (inv g)` back to `q`. -/
 theorem prod_apply_prod_inv_apply (f : X ⟶ X') (g : Y ⟶ Y') (q : X'.prod Y') :
-    Iso.prod f g (Iso.prod (inv f) (inv g) q) = q :=
-  Prod.ext ((fst_prod_apply _ _ _).trans <| (congrArg _ (fst_prod_apply _ _ q)).trans <|
-    IsIso.inv_hom_id_apply f q.1)
-    ((snd_prod_apply _ _ _).trans <| (congrArg _ (snd_prod_apply _ _ q)).trans <|
-      IsIso.inv_hom_id_apply g q.2)
+    Iso.prod f g (Iso.prod (inv f) (inv g) q) = q := by
+  simp only [hom_prod_apply, IsIso.inv_hom_id_apply, Prod.mk.eta]
 
 /-- The product of the inverses `Iso.prod (inv f) (inv g)` after `Iso.prod f g` is the identity
 map of points. -/

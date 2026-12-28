@@ -67,7 +67,11 @@ composite. `SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` is its stal
 which lands in the stalk at `φ x`, with its germ lemma
 `germ_orientationSheafStalkIsoOfHomeomorph_hom`. They agree with the transports of `φ` as a
 continuous map (`orientationSheafPushforwardIsoOfHomeomorph_def`,
-`orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`).
+`orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph`). For
+`f : M ≃ₜ N` and `g : N ≃ₜ P`, the transport along `f.trans g` is the pushforward along `g` of the
+transport along `f` followed by the transport along `g`
+(`orientationSheafPushforwardIsoOfHomeomorph_hom_trans`, from
+`orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp`).
 The identification
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `φ⁻¹` with the pushforward
 along `φ`, followed by the transport, acts on the stalk at `y`, read through
@@ -454,6 +458,27 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_hom_app_comp_eqToHom_hom_app
         (orientationSheafPushforwardIsoOfHomeomorph k I₂ I₂' φ).hom.hom.app (Opposite.op V) := by
   subst hI hI'
   simp
+
+/-- **The transport along a homeomorphism respects composition.** For homeomorphisms
+`f : M ≃ₜ N` and `g : N ≃ₜ P`, the transport `orientationSheafPushforwardIsoOfHomeomorph` along
+`f.trans g` is the pushforward along `(TopCat.isoOfHomeo g).hom` of the transport along `f`,
+followed by the transport along `g`. -/
+@[reassoc]
+theorem orientationSheafPushforwardIsoOfHomeomorph_hom_trans {P : Type w} [TopologicalSpace P]
+    [T2Space P] {H'' : Type*} [TopologicalSpace H''] (I'' : ModelWithCorners ℝ E H'')
+    [ChartedSpace H'' P] (f : M ≃ₜ N) (g : N ≃ₜ P) :
+    (orientationSheafPushforwardIsoOfHomeomorph k I I'' (f.trans g)).hom =
+      (TopCat.Sheaf.pushforward _
+          (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) g).hom).map
+          (orientationSheafPushforwardIsoOfHomeomorph k I I' f).hom ≫
+        (orientationSheafPushforwardIsoOfHomeomorph k I' I'' g).hom := by
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
+    orientationSheafPushforwardIsoOfHomeomorph_def, orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: `(f.trans g).toContinuousMap` is `g.toContinuousMap.comp f.toContinuousMap`, and
+  -- the pushforward along `(TopCat.isoOfHomeo g).hom` is that along `TopCat.ofHom g`, only by
+  -- unfolding
+  exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f.toContinuousMap
+    f.isHomeomorph g.toContinuousMap g.isHomeomorph
 
 /-- For a homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the stalk at `x` of the orientation
 sheaf of `M` is isomorphic to the stalk at `φ x` of the orientation sheaf of `N`: this is

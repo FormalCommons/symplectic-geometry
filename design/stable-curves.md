@@ -269,20 +269,20 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   `markSection i` with `continuous_markSection`, `proj_markSection` and
   `disjoint_range_markSection` (sections of distinct marks are disjoint).
 
-### `Tree.lean`
+### `Tree/`
 
 - `TreeCurve L` (decision 3), `TreeCurve.IsStable` with
   `isStable_iff_finite_ordered` (through
-  `AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard`), and
-  `TreeCurve.Iso` with `refl`, `symm`, `trans`.
+  `AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard`) in `Tree/Basic.lean`,
+  and `TreeCurve.Iso` with `refl`, `symm`, `trans` in `Tree/Iso.lean`.
 - `TreeCurve.ofConfig (p : L ↪ OnePoint ℂ)`, the curve with one component,
-  stable when `3 ≤ Fintype.card L`.
+  stable when `3 ≤ Fintype.card L` (`Tree/Basic.lean`).
 - `TreeCurve.pointToward v i` with its characterization by the path in the tree,
-  and the existence of a component where three of four projections are
-  distinct.
-- In `Tree/CrossRatios.lean`: `TreeCurve.crossRatios` with the lemma that
-  its value does not depend on that component, `crossRatios_ofConfig` and
-  `crossRatios_eq_of_iso`.
+  the existence of a component where three of four projections are
+  distinct (`Tree/PointToward.lean`), and `TreeCurve.crossRatios` with the
+  lemma that its value does not depend on that component
+  (`Tree/CrossRatios.lean`).
+- `crossRatios_ofConfig` and `crossRatios_eq_of_iso` (`Tree/CrossRatios.lean`).
 
 ### `Reconstruction.lean`
 
@@ -362,7 +362,7 @@ curves*. Sizes are estimates.
 | # | Issue | Files | Blocked by | Size |
 |---|---|---|---|---|
 | 1 | The space $\overline{\mathcal M}_{0,L}$, forgetful maps, the universal curve and its sections | `Moduli.lean` | — | 350 |
-| 2 | Stable trees of spheres, their isomorphisms and cross ratios | `Tree.lean` | 1 | 400 |
+| 2 | Stable trees of spheres, their isomorphisms and cross ratios | `Tree/` | 1 | 400 |
 | 3 | Smoothing: the cross ratios of a stable tree lie in the space | `Smooth/Plumbing/CrossRatio.lean` | 2 | 350 |
 | 4 | Reconstruction of a stable tree from its cross ratios | `Reconstruction.lean` | 2 | 450 |
 | 5 | Every point of the space comes from a stable tree | `Compactness.lean` | 3, 4 | 450 |
