@@ -75,8 +75,9 @@ positive `θ : Fin N → ℝ` there are a strictly increasing `χ` and gaps `η 
 `0 < η j ≤ θ j` such that, for every level `j` and every `z ∈ Z j`, the shifted cylinders of
 the level `j` along `χ` have at `z` a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T`, for the
 structure `σ.J ((ℓ j).curve z.1)`, with roots that are `SymplecticGeometry.IsConvergentRoot`
-for `z` and mass `m j z`, which is balanced for `η j`, stable and attached, and such that
-`v j y` tends to `T.sphere T.root ∞` as `y → z`, `y ≠ z`. -/
+for `z` and mass `m j z`, which is a bubbling tree of `v j` for the gap `η j`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`): balanced for `η j`, stable and
+attached, and such that `v j y` tends to `T.sphere T.root ∞` as `y → z`, `y ≠ z`. -/
 theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
@@ -105,8 +106,7 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
           (σ.J ((ℓ j).curve z.1)) e
           (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
-        T.IsBalanced (η j) ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
-        Tendsto (v j) (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) := by
+        T.IsBubblingTree (η j) (v j) := by
   -- The theorem for the level `j` alone, along a subsequence `ψ`.
   have H (j : Fin N) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :=
     exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap
@@ -120,8 +120,7 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
           (σ.J ((ℓ j).curve z.1)) e
           (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
-        T.IsBalanced η ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
-        Tendsto (v j) (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)))
+        T.IsBubblingTree η (v j))
     (fun j _ ψ hψ ↦ by
       -- The level `j` along `ψ`: its threshold is that of the subsequence `ψ`, and the gap is
       -- taken below it and below `θ j`.
@@ -132,10 +131,8 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
       -- The trees of the level `j` along `ψ` pass to the further subsequence `ψ ∘ ψ'`.
       refine ⟨η, hη, hηθ, fun z hz ↦ ?_⟩
       have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ'
-      obtain ⟨T, hTb, hTs, hTa, hTv⟩ := hT z hz
-      obtain ⟨hb, hs, ha, hr⟩ :=
-        T.isBalanced_and_isStable_and_isAttached_compStrictMono hψ' hP hTb hTs hTa
-      exact ⟨T.compStrictMono hψ' hP, hb, hs, ha, hr ▸ hTv⟩)
+      obtain ⟨T, hT⟩ := hT z hz
+      exact ⟨T.compStrictMono hψ' hP, (T.isBubblingTree_compStrictMono_iff hψ' hP).2 hT⟩)
   choose η hη hηθ hT using fun j ↦ hP j (Finset.mem_univ j)
   exact ⟨χ, hχ, η, fun j ↦ ⟨hη j, hηθ j⟩, hT⟩
 

@@ -104,12 +104,12 @@ point `y` with `(y.1, Int.fract y.2) ∉ Z`. There is `η₁ > 0` such that for 
   `m z ≤ a + η` is attached to `v`: `v y → q'` as `y → z`, `y ≠ z`;
 * there is a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` for the root of centres `0`, scales
   `1` and point `z`, the mass `m z` and roots that are `SymplecticGeometry.IsConvergentRoot` for
-  `z`, so that the energies of its spheres sum to `m z`. It is
-  `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsBalanced` for `η`, each of its levels whose map is
-  constant has at least two bubbling points, its spheres are attached
-  (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`: the sphere of each level `a` with parent
-  `b` has at `∞` the value of the sphere of `b` at the point `T.w a` where `a` is found), and
-  `v y` tends to the sphere of the root at `∞` as `y → z`, `y ≠ z`. -/
+  `z`, so that the energies of its spheres sum to `m z`, and which is a bubbling tree of `v` for
+  `η` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`): it is balanced for `η`, each
+  of its levels whose map is constant has at least two bubbling points, its spheres are attached
+  (the sphere of each level `a` with parent `b` has at `∞` the value of the sphere of `b` at
+  the point `T.w a` where `a` is found), and `v y` tends to the sphere of the root at `∞` as
+  `y → z`, `y ≠ z`. -/
 theorem
     exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
@@ -150,10 +150,7 @@ theorem
           (σ.J (ℓ.curve z.1)) e
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-        T.IsBalanced η ∧
-        T.IsStable ∧
-        T.IsAttached T.sphere ∧
-        Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) := by
+        T.IsBubblingTree η v := by
   -- A parametrization of the simplex, parameters of the shifted cylinders in a compact set `C`,
   -- and data uniform over `C × D` for a closed ball `D` about `0` whose interior holds `Z`, at
   -- which the shifted cylinders are smooth solutions of the Floer equation along any subsequence.

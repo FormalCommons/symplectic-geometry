@@ -384,9 +384,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   -- The statements of `Smooth/Plumbing/Branch.lean` on `C.bubbleNode f`.
   have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
   have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)
-  have hdet' : ∀ e, (C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e).det ≠ 0 :=
-    C.extendBubbleNode_mem f (s := {A : Matrix (Fin 2) (Fin 2) ℂ | A.det ≠ 0}) hdet (by simp)
-      (by simp [det_fin_two_of])
+  have hdet' := C.det_extendBubbleNode_ne_zero f hdet
   have hc := (C.bubbleNode f).eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
     (j₀ := none) _ (fun p q h hd ↦ Or.inl (hy' p q h hd)) hZ'
   have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _ hy' hZ'

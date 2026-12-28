@@ -62,6 +62,10 @@ tree, since no level loses children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_replaceLeavesSphere_add_sum`,
   `SymplecticGeometry.Floer.BubbleLevelTree.sum_replaceLeavesSphere_add_sum_root`: how a sum over
   the spheres, such as their energy, compares with the sums over `T` and over the `S a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_replaceLeavesSphere`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_sumElim_replaceLeavesSphere`,
+  `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_sumElim_replaceLeavesSphere_root`:
+  which non-constant sphere of the new tree is which non-constant sphere of `T` or of an `S a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq`:
   a constant level `x` of the new tree has at least two children when this holds on every `S a`
   and at the level of `T` other than the leaves `l a` that is `x`, if there is one.
@@ -470,6 +474,50 @@ theorem sum_replaceLeavesSphere_add_sum_root {β : Type*} [AddCommMonoid β]
       ∑ i, f (u i) + ∑ a, ∑ j, f (V a j) := by
   simp_rw [← hf]
   exact sum_replaceLeavesSphere_add_sum f u V
+
+/-- **The non-constant spheres of the tree with the leaves replaced** are those of the levels of
+`T` other than the leaves `l a` together with those of the trees `S a`, with the same maps
+(`HasSameSpheres`). -/
+theorem hasSameSpheres_replaceLeavesSphere (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    HasSameSpheres (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M)
+      (Sum.elim (fun i : {i // i ∉ range l} ↦ u i) (Sigma.uncurry V)) := by
+  rw [replaceLeavesSphere]
+  exact hasSameSpheres_comp_equiv _ _
+
+/-- **The non-constant spheres of the tree with the leaves replaced**, together with those of the
+replaced leaves `l a`, are those of `T` together with those of the trees `S a`, with the same
+maps (`HasSameSpheres`). -/
+theorem hasSameSpheres_sumElim_replaceLeavesSphere (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    HasSameSpheres
+      (Sum.elim (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M)
+        fun a ↦ u (l a))
+      (Sum.elim u (Sigma.uncurry V)) := by
+  classical
+  -- The levels of `T` other than the leaves, together with the leaves, are the levels of `T`.
+  let g : {i // i ∉ range l} ⊕ s ≃ T.ι :=
+    ((Equiv.refl _).sumCongr ((Equiv.ofInjective l l.injective).trans
+      (Equiv.subtypeEquivRight fun _ ↦ not_not.symm))).trans (Equiv.sumCompl (· ∉ range l))
+  refine ((hasSameSpheres_replaceLeavesSphere u V).sumElim .rfl).trans ?_
+  convert hasSameSpheres_comp_equiv (Sum.elim u (Sigma.uncurry V))
+    ((Equiv.sumAssoc _ _ _).trans (((Equiv.refl _).sumCongr (Equiv.sumComm _ _)).trans
+      ((Equiv.sumAssoc _ _ _).symm.trans (g.sumCongr (Equiv.refl _))))) using 1
+  funext x
+  rcases x with (i | x) | a <;> simp [g]
+
+/-- **The non-constant spheres of the tree with the leaves replaced**, when each leaf `l a`
+carries the sphere of the root of `S a`: together with the spheres of the roots of the `S a`,
+they are those of `T` together with those of the trees `S a`, with the same maps
+(`HasSameSpheres`). -/
+theorem hasSameSpheres_sumElim_replaceLeavesSphere_root (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) (hu : ∀ a, u (l a) = V a (S a).root) :
+    HasSameSpheres
+      (Sum.elim (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M)
+        fun a ↦ V a (S a).root)
+      (Sum.elim u (Sigma.uncurry V)) := by
+  simp_rw [← hu]
+  exact hasSameSpheres_sumElim_replaceLeavesSphere u V
 
 /-- **Replacing leaves keeps constant levels stable**: if every level of every `S a` with a
 constant sphere has at least two children, so has a level `x` of the new tree with a constant

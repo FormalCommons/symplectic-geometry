@@ -87,7 +87,8 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   energies of their limits;
 * for each bubbling point `z ∈ Z i`, a tree `T i z` of spheres of the shifted cylinders at `z`,
   with mass `m i z`, which is `η' i`-balanced (for the gaps `spheres.η'`), stable and
-  attached, at whose root sphere's value at `∞` the map of the level `i` of `B` tends at `z`;
+  attached, at whose root sphere's value at `∞` the map of the level `i` of `B` tends at `z`
+  (`SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`);
 * at a point of attachment of `B` over `z ∈ Z i`, the sums over the spheres of the tree of `B`
   are those over the spheres of `T i z` and over the spheres `u d` of the descendants `d` of the
   roots attached at `z` on that level (`HasSphereSum`); at a point over `z ∈ P i`, they are
@@ -148,16 +149,12 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
     (fun ν w ↦ (y ν).cylinderMap (Fin.cast (congrArg (· + 1) (hL ν).symm) (lev i).1)
       (c (lev i).1 (lev i).2 ν + w.1, w.2))
     (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (m i z.val)
-  /-- The trees at the bubbling points of the level `i` are `spheres.η' i`-balanced. -/
-  isBalanced_T (i : Fin (B.k + 1)) (z : Z i) : (T i z).IsBalanced (spheres.η' i)
-  /-- The trees at the bubbling points are stable. -/
-  isStable_T (i : Fin (B.k + 1)) (z : Z i) : (T i z).IsStable
-  /-- The trees at the bubbling points are attached. -/
-  isAttached_T (i : Fin (B.k + 1)) (z : Z i) : (T i z).IsAttached (T i z).sphere
-  /-- At a bubbling point `z`, the map of the level of `B` tends to the value at `∞` of the root
-  sphere of the tree at `z`. -/
-  tendsto_cylinderMap_T (i : Fin (B.k + 1)) (z : Z i) :
-    Tendsto (B.cylinderMap i) (𝓝[≠] z.val) (𝓝 ((T i z).sphere (T i z).root ∞))
+  /-- The trees at the bubbling points of the level `i` are bubbling trees of the map of the
+  level `i` of `B` for the gap `spheres.η' i`: they are balanced for it, stable and attached, and
+  at a bubbling point `z` the map of the level tends to the value at `∞` of the root sphere of
+  the tree at `z`. -/
+  isBubblingTree_T (i : Fin (B.k + 1)) (z : Z i) :
+    (T i z).IsBubblingTree (spheres.η' i) (B.cylinderMap i)
   /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
   the tree of `B` at `q` are those over the spheres of the tree `T` at `z` and over the spheres of
   the trees of the components attached at `z`, with their descendants. -/
