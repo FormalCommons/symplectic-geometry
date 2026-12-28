@@ -54,6 +54,8 @@ and `∞`.
   component of the smoothed tree are pairwise distinct.
 * `SymplecticGeometry.Floer.TrajectoryDomain.specialPoint_glue`: the special points of the glued
   domain, on the classes of those of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_glue`: the class of a component is
+  attached to the class of its cylinder.
 
 ## References
 
@@ -118,7 +120,6 @@ theorem eq_of_gluePoint_eq
   exact Sigma.ext h₁ (heq_of_eq (smul_left_cancel _ h₂))
 
 /-! ### The glued domain -/
-
 
 /-- On a class between the classes of the marks in the smoothed tree, the component nearest to
 the mark of `l` is a cylinder of `D`, and the projection of the mark of `l` onto it is a special
@@ -241,6 +242,40 @@ theorem fst_marking_point_glue (l : Fin 2) :
     (TreeCurve.marking_point_moveSpecialPoints (eq_of_gluePoint_eq h) l)).trans
       ((Equiv.eq_symm_apply _).2
         (D.toTreeCurve.smoothingComponentEquiv_fst_marking_point_smoothing _ h _ l))
+
+/-- **Betweenness passes to the classes.** If `v` lies between `u` and `w` in the dual tree of
+`D`, the class of `v` lies between the classes of `u` and `w` in the dual tree of the glued
+domain. -/
+theorem isBetween_serreGraph_glue {u v w : D.V}
+    (huvw : (serreGraph D.data).IsBetween u v w) :
+    (serreGraph (D.glue a t h ha).data).IsBetween
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u))
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v))
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ w)) :=
+  -- The dual tree of the glued domain is that of the smoothed tree; `exact` sees this through
+  -- the exposed body of `TrajectoryDomain.glue`.
+  (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2
+    (TreeCurve.isBetween_serreGraph_smoothing_iff.2 ⟨v, rfl, huvw⟩)
+
+/-- **The cylinder to which a class is attached.** In the glued domain, the class of a component
+`v` of `D` is attached to the class of the cylinder to which `v` is attached. -/
+theorem attachedCylinder_glue (v : D.V) :
+    (D.glue a t h ha).attachedCylinder
+        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) =
+      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm
+          (D.data.contractClass _ (D.attachedCylinder v)) := by
+  refine (D.glue a t h ha).attachedCylinder_eq_of_isBetween ?_ ?_ ?_
+  · rw [fst_marking_point_glue, fst_marking_point_glue]
+    exact isBetween_serreGraph_glue h ha (D.isBetween_attachedCylinder v)
+  · rw [fst_marking_point_glue]
+    exact isBetween_serreGraph_glue h ha (D.isBetween_fst_marking_attachedCylinder v 0)
+  · rw [fst_marking_point_glue]
+    exact isBetween_serreGraph_glue h ha (D.isBetween_fst_marking_attachedCylinder v 1)
 
 end TrajectoryDomain
 

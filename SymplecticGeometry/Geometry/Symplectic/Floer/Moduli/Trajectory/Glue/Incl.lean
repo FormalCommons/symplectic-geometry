@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.MoveMoebius
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Cylinders
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.MoveMoebius
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.PointToward
 import SymplecticGeometry.Topology.Maps.Open
 
@@ -48,11 +48,19 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
 * it sends each special point of `D` that survives the smoothing to the corresponding special
   point of the glued domain (`TrajectoryDomain.glueIncl_specialPoint`): the marks `x⁻` and `x⁺`
   to the marks (`TrajectoryDomain.glueIncl_marking_point`), and the flag points of a node with
-  `τ f = 0` to its node (`TrajectoryDomain.glueIncl_flagPoint_of_eq_zero`). The class of a
-  component `v` is attached to the class of the cylinder of `v`
-  (`TrajectoryDomain.attachedCylinder_glue`), and when the node by which the path from that
-  cylinder to `v` leaves it has `τ f = 0`, the point of attachment of `v` goes to the point
-  of attachment of its class (`TrajectoryDomain.glueIncl_attachmentPoint`);
+  `τ f = 0` to its node (`TrajectoryDomain.glueIncl_flagPoint_of_eq_zero`). When the node by
+  which the path from the cylinder of a component `v` to `v` leaves that cylinder has `τ f = 0`,
+  the point of attachment of `v` goes to the point of attachment of its class
+  (`TrajectoryDomain.glueIncl_attachmentPoint`), using that the class of `v` is attached to the
+  class of the cylinder of `v` (`TrajectoryDomain.attachedCylinder_glue` of `Glue/Basic.lean`);
+* it sends the points off the necks whose class lies in the punctured domain of `D` into the
+  punctured domain of the glued domain (`TrajectoryDomain.glueIncl_mem_punctured`). Each puncture
+  of the glued domain, the point `0` or `∞` of one of its cylinders, is the image of the point
+  `0` or `∞` of a cylinder of `D` that is a mark or a flag point of an unglued break, the first
+  cylinder of `D` in it for `0` and the last for `∞` (`TrajectoryDomain.glueIncl_cylinders_coe`,
+  `TrajectoryDomain.glueIncl_cylinders_infty`). By the plumbing relation
+  (`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_specialPoint_iff`), a point off the necks
+  with the same image as such a special point has the same class in `D`, a puncture;
 * at zero parameters, followed by the isomorphism `TrajectoryDomain.glueZeroIso` from the glued
   domain to `D`, it is the quotient map of `D`
   (`TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`).
@@ -73,8 +81,8 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
   is the translation by the shifts.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_specialPoint`: it sends the surviving
   special points to the special points of the glued domain.
-* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_glue`: the class of a component is
-  attached to the class of its cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_mem_punctured`: it sends the points off the
+  necks of the punctured domain of `D` into the punctured domain of the glued domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_attachmentPoint`: it sends the points of
   attachment to the points of attachment of the classes.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`: at zero
@@ -110,6 +118,34 @@ def glueSmoothingIso :
     (g := fun c ↦ D.glueCoord a t
       (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero c))
     fun p ↦ by rw [gluePoint_def, TreeCurve.specialPoint_smoothing, Equiv.apply_symm_apply]
+
+theorem glueSmoothingIso_def :
+    glueSmoothingIso h ha = TreeCurve.moveSpecialPointsIsoOfSmul (eq_of_gluePoint_eq h)
+      (g := fun c ↦ D.glueCoord a t
+        (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero c))
+      fun p ↦ by rw [gluePoint_def, TreeCurve.specialPoint_smoothing, Equiv.apply_symm_apply] :=
+  (rfl)
+
+/-- The isomorphism `TrajectoryDomain.glueSmoothingIso` sends the point `z` of a class `c` to the
+point `glueCoord c • z` of `c`. -/
+@[simp]
+theorem glueSmoothingIso_mk
+    (c : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).V)
+    (z : OnePoint ℂ) :
+    glueSmoothingIso h ha ⟨c, z⟩ = (⟨c, D.glueCoord a t
+      (D.toTreeCurve.smoothingComponentEquiv _ h D.eq_of_det_specialVector_eq_zero c) • z⟩ :
+        Σ _ : (D.glue a t h ha).V, OnePoint ℂ) :=
+  TreeCurve.moveSpecialPointsIsoOfSmul_mk _ _ c z
+
+/-- The isomorphism `TrajectoryDomain.glueSmoothingIso` sends each branch of a node of the
+smoothed tree to the same branch of the glued domain, whose nodes are those of the smoothed
+tree. -/
+@[simp]
+theorem branchEquiv_glueSmoothingIso
+    (fb : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
+      Bool) :
+    (glueSmoothingIso h ha).toIso.branchEquiv fb = (fb : (D.glue a t h ha).Flag × Bool) :=
+  TreeCurve.branchEquiv_moveSpecialPointsIsoOfSmul _ _ fb
 
 /-- The homeomorphism of glued curves of `TrajectoryDomain.glueSmoothingIso` sends the point `z`
 of a class `c` to the point `glueCoord c • z` of `c`. -/
@@ -197,6 +233,13 @@ theorem glueIncl_cylinders_coe (i : Fin (D.length + 1)) (z : ℂ) :
             OnePoint ℂ)⟩ := by
   rw [glueIncl_mk, glueCoord_mul_smoothingMoebius_cylinders_smul_coe ha rfl, cylinders_glue]
 
+/-- The point `∞` of the cylinder `i` of `D` goes to the point `∞` of the cylinder
+`TrajectoryDomain.glueCylinderIndex h ha i` of the glued domain. -/
+theorem glueIncl_cylinders_infty (i : Fin (D.length + 1)) :
+    glueIncl h ha ⟨D.cylinders i, ∞⟩ =
+      Quotient.mk _ ⟨(D.glue a t h ha).cylinders (glueCylinderIndex h ha i), ∞⟩ := by
+  rw [glueIncl_mk, glueCoord_mul_smoothingMoebius_cylinders_smul_infty ha rfl, cylinders_glue]
+
 /-- **On the cylinders, the map is the translation by the shifts.** In the cylindrical
 coordinates `(s, t)` of `TrajectoryDomain.cylinderPoint`, the cylinder `i` of `D` goes to the
 cylinder `TrajectoryDomain.glueCylinderIndex h ha i` of the glued domain by the translation
@@ -255,40 +298,6 @@ theorem glueIncl_flagPoint_of_eq_zero {f : D.Flag} (hf : D.glueParam a t f = 0) 
 
 /-! ### The points of attachment -/
 
-/-- **Betweenness passes to the classes.** If `v` lies between `u` and `w` in the dual tree of
-`D`, the class of `v` lies between the classes of `u` and `w` in the dual tree of the glued
-domain. -/
-theorem isBetween_serreGraph_glue {u v w : D.V}
-    (huvw : (serreGraph D.data).IsBetween u v w) :
-    (serreGraph (D.glue a t h ha).data).IsBetween
-      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u))
-      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v))
-      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ w)) :=
-  -- The dual tree of the glued domain is that of the smoothed tree; `exact` sees this through
-  -- the exposed body of `TrajectoryDomain.glue`.
-  (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2
-    (TreeCurve.isBetween_serreGraph_smoothing_iff.2 ⟨v, rfl, huvw⟩)
-
-/-- **The cylinder to which a class is attached.** In the glued domain, the class of a component
-`v` of `D` is attached to the class of the cylinder to which `v` is attached. -/
-theorem attachedCylinder_glue (v : D.V) :
-    (D.glue a t h ha).attachedCylinder
-        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) =
-      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
-        D.eq_of_det_specialVector_eq_zero).symm
-          (D.data.contractClass _ (D.attachedCylinder v)) := by
-  refine (D.glue a t h ha).attachedCylinder_eq_of_isBetween ?_ ?_ ?_
-  · rw [fst_marking_point_glue, fst_marking_point_glue]
-    exact isBetween_serreGraph_glue h ha (D.isBetween_attachedCylinder v)
-  · rw [fst_marking_point_glue]
-    exact isBetween_serreGraph_glue h ha (D.isBetween_fst_marking_attachedCylinder v 0)
-  · rw [fst_marking_point_glue]
-    exact isBetween_serreGraph_glue h ha (D.isBetween_fst_marking_attachedCylinder v 1)
-
 /-- **The points of attachment go to the points of attachment.** Let `v` be a component of `D`
 that is not a cylinder, such that the node at which the path from its cylinder leaves that
 cylinder toward `v` has vanishing gluing parameter. Then the point of attachment of `v`, on the
@@ -335,6 +344,102 @@ theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
     ← flagPoint_eq_mk_of_serreGraph_src_eq (d := (D.glue a t h ha).data) (p := (g, e.2)) hs,
     mk_flagPoint, attachmentPoint_def, ← TreeCurve.flagPoint_dartToward_eq_mk hne]
   exact glueIncl_flagPoint_of_eq_zero h ha hτ e.2
+
+/-! ### The punctured domains -/
+
+variable {h} in
+/-- A point off the necks whose class lies in the punctured domain of `D` does not have the same
+image as a mark or a flag point of a node with vanishing gluing parameter whose class is a
+puncture of `D`. -/
+private theorem glueIncl_ne_glueIncl_specialPoint {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {p : Σ _ : D.V, OnePoint ℂ} (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    (hpD : Quotient.mk _ p ∈ D.punctured) {σ : D.Flag × Bool ⊕ Fin 2}
+    (hσ : ∀ e, σ = .inl e → D.glueParam a t e.1 = 0)
+    (hσD : Quotient.mk _ (D.marking.specialPoint σ) ∉ D.punctured) :
+    glueIncl h ha p ≠ glueIncl h ha (D.marking.specialPoint σ) := by
+  -- A special point is the point of its homogeneous coordinates `TreeCurve.specialVector`.
+  have hv (q : D.Flag × Bool ⊕ Fin 2) : (⟨(D.marking.specialPoint q).1,
+      OnePoint.ofHomogeneous (D.specialVector q)⟩ : Σ _ : D.V, OnePoint ℂ) =
+        D.marking.specialPoint q := by
+    rw [TreeCurve.specialVector_def, OnePoint.ofHomogeneous_toHomogeneous]
+  intro heq
+  rw [glueIncl_def, glueIncl_def, ← hv] at heq
+  rcases (hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff
+      (fun q ↦ by rw [TreeCurve.specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _) hp
+      hσ).1 ((glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.injective heq) with
+    hpσ | ⟨f, s, -, hpf, hσf⟩
+  · rw [hpσ, hv] at hpD
+    exact hσD hpD
+  · -- The two flag points of the node `f` have the same class.
+    rw [← hv, hσf, hv, Marking.specialPoint_inl, mk_flagPoint] at hσD
+    rw [hpf, hv, Marking.specialPoint_inl, mk_flagPoint] at hpD
+    exact hσD hpD
+
+variable {h} in
+/-- **The punctured points off the necks go to the punctured glued domain.** If the radii `r` fit
+the necks, a point off the necks whose class lies in the punctured domain of `D` goes to a point
+of the punctured domain of the glued domain. Each puncture of the glued domain is the image of a
+mark of `D` or of a flag point of an unglued break, whose class is a puncture of `D`. -/
+theorem glueIncl_mem_punctured {r : D.Flag → ℝ}
+    (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    {p : Σ _ : D.V, OnePoint ℂ} (hp : p ∈ D.offNecks D.centeredCoord (D.glueParam a t) r)
+    (hpD : Quotient.mk _ p ∈ D.punctured) : glueIncl h ha p ∈ (D.glue a t h ha).punctured := by
+  -- The point `0` of each cylinder of the glued domain is the image of the point `0` of the
+  -- first cylinder of `D` in it: the mark `x⁻`, or the flag point after an unglued break.
+  have h0 (i : Fin (D.length + 1)) : glueIncl h ha p ≠ Quotient.mk _
+      ⟨(D.glue a t h ha).cylinders (glueCylinderIndex h ha i), ((0 : ℂ) : OnePoint ℂ)⟩ := by
+    induction i using Fin.induction with
+    | zero =>
+      rw [glueCylinderIndex_zero]
+      have := glueIncl_ne_glueIncl_specialPoint (h := h) ha hr hp hpD (σ := .inr 0) (by simp)
+        (by rw [Marking.specialPoint_inr]; exact D.mk_marking_point_notMem_punctured 0)
+      rwa [Marking.specialPoint_inr, glueIncl_marking_point,
+        (D.glue a t h ha).marking_point_zero] at this
+    | succ l ih =>
+      by_cases hl : a l = 0
+      · -- The flag point of the reverse of the branch of the break `l`, as a branch of `D`.
+        obtain ⟨e', he'⟩ : ∃ e' : D.Flag × Bool, e' = (serreGraph D.data).rev (D.breakBranch l) :=
+          ⟨_, rfl⟩
+        have := glueIncl_ne_glueIncl_specialPoint (h := h) ha hr hp hpD (σ := .inl e')
+          (fun e he ↦ by
+            rw [← Sum.inl.inj he, he', serreGraph_rev_fst, ← breakNode_def]
+            exact (D.glueParam_breakNode_eq_zero_iff t (ha l)).2 hl)
+          (by
+            rw [Marking.specialPoint_inl, he', flagPoint_rev_breakBranch]
+            exact D.mk_cylinders_zero_notMem_punctured _)
+        rwa [Marking.specialPoint_inl, he', flagPoint_rev_breakBranch, glueIncl_cylinders_coe,
+          mul_zero] at this
+      · rwa [(glueCylinderIndex_succ_eq_iff h ha l).2 hl]
+  -- The point `∞` of each cylinder of the glued domain is the image of the point `∞` of the
+  -- last cylinder of `D` in it: the mark `x⁺`, or the flag point before an unglued break.
+  have hinf (i : Fin (D.length + 1)) : glueIncl h ha p ≠ Quotient.mk _
+      ⟨(D.glue a t h ha).cylinders (glueCylinderIndex h ha i), ∞⟩ := by
+    induction i using Fin.reverseInduction with
+    | last =>
+      rw [glueCylinderIndex_last]
+      have := glueIncl_ne_glueIncl_specialPoint (h := h) ha hr hp hpD (σ := .inr 1) (by simp)
+        (by rw [Marking.specialPoint_inr]; exact D.mk_marking_point_notMem_punctured 1)
+      rwa [Marking.specialPoint_inr, glueIncl_marking_point,
+        (D.glue a t h ha).marking_point_one] at this
+    | cast l ih =>
+      by_cases hl : a l = 0
+      · -- The flag point of the branch of the break `l`, as a branch of `D`.
+        obtain ⟨e', he'⟩ : ∃ e' : D.Flag × Bool, e' = D.breakBranch l := ⟨_, rfl⟩
+        have := glueIncl_ne_glueIncl_specialPoint (h := h) ha hr hp hpD (σ := .inl e')
+          (fun e he ↦ by
+            rw [← Sum.inl.inj he, he', ← breakNode_def]
+            exact (D.glueParam_breakNode_eq_zero_iff t (ha l)).2 hl)
+          (by
+            rw [Marking.specialPoint_inl, he', flagPoint_breakBranch]
+            exact D.mk_cylinders_infty_notMem_punctured _)
+        rwa [Marking.specialPoint_inl, he', flagPoint_breakBranch, glueIncl_cylinders_infty]
+          at this
+      · rwa [← (glueCylinderIndex_succ_eq_iff h ha l).2 hl]
+  rw [mem_punctured_iff]
+  intro k
+  obtain ⟨i, rfl⟩ := glueCylinderIndex_surjective h ha k
+  exact ⟨h0 i, hinf i⟩
 
 /-! ### Zero parameters -/
 

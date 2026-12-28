@@ -32,6 +32,8 @@ and on the branches.
 * `SymplecticGeometry.StableCurve.TreeCurve.moveSpecialPointsIsoOfSmul_mk` and
   `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_moveSpecialPointsIsoOfSmul_mk`:
   the isomorphism and its map of glued curves act on the component `v` by `z ↦ g v • z`.
+* `SymplecticGeometry.StableCurve.TreeCurve.branchEquiv_moveSpecialPointsIsoOfSmul`: the
+  isomorphism is the identity on the branches.
 -/
 
 public section
@@ -75,6 +77,16 @@ theorem moveSpecialPointsIsoOfSmul_mk (v : C.V) (z : OnePoint ℂ) :
   rw [moveSpecialPointsIsoOfSmul, Iso.coe_mk']
   exact (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <|
     Sigma.ext rfl (heq_of_eq (Diffeomorph.constSmul_apply _ _))
+
+/-- The isomorphism `TreeCurve.moveSpecialPointsIsoOfSmul` sends each branch of a node of `C` to
+the same branch of the moved tree, whose nodes are those of `C`. -/
+@[simp]
+theorem branchEquiv_moveSpecialPointsIsoOfSmul (fb : C.Flag × Bool) :
+    (moveSpecialPointsIsoOfSmul hx hg).toIso.branchEquiv fb = fb := by
+  rw [moveSpecialPointsIsoOfSmul, Iso.toIso_mk']
+  -- `rw` cannot use the lemma: the branches of the moved tree are those of `C` only up to
+  -- unfolding, so its pattern is not type-correct here.
+  exact congrFun (congrArg DFunLike.coe (NodalGluing.Iso.branchEquiv_ofBranchEquiv ..)) fb
 
 /-- The map of glued curves of `TreeCurve.moveSpecialPointsIsoOfSmul` sends the class of the
 point `z` of a component `v` to the class of the point `g v • z` of `v`. -/
