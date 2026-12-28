@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark
+public import SymplecticGeometry.Topology.Constructions.Subtype
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
@@ -22,7 +23,7 @@ marks `inr j`. The marks `inl k` keep their coordinates `y (inr (inl k))`
 `TreeCurve.plumbComponent C q`, computed with the branch matrices of the moved coordinate
 matrices `Z e * !![1, σ e; 0, 1]` (`TreeCurve.reglueCrossRatios`), wherever these cross ratios
 lie in `moduliSet (K ⊕ M)`, and the point `C.toModuli hC` of the tree elsewhere
-(`Moduli.mkD`), as `TreeCurve.plumb` is defined for the plumbing matrices.
+(`Subtype.mkD`), as `TreeCurve.plumb` is defined for the plumbing matrices.
 
 Near `((0, 0), x₀)`, `x₀ j = y (inr (inr j))`, for invertible `Z` and coordinates `y` as in
 `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`, the cross ratios lie in
@@ -31,7 +32,7 @@ Near `((0, 0), x₀)`, `x₀ j = y (inr (inr j))`, for invertible `Z` and coordi
 (`TreeCurve.eventually_continuousAt_reglueBase`). Both follow from the statements of
 `Smooth/Plumbing/Branch.lean` for all the marks, composed with the continuous map that adds the
 fixed coordinates of the marks `inl k`, and the continuity then follows from
-`Moduli.continuousAt_mkD`, as `TreeCurve.eventually_continuousAt_plumb` does.
+`ContinuousAt.subtype_mkD`, as `TreeCurve.eventually_continuousAt_plumb` does.
 
 At node positions `0` and gluing parameters `0`, if `y` are coordinates of the actual special
 points of `C`, the regluing is `remarkBase` (`Smooth/Remark.lean`) at the position over
@@ -54,7 +55,7 @@ of the tree `C.markAt v z _`, the new mark `none` having the coordinates `w`, wh
 the marks nor the components on which the cross ratios are computed
 (`TreeCurve.plumbComponent_markAt_congr`, in `Smooth/Plumbing/CrossRatio.lean`), so these cross
 ratios do not depend on `z` (`TreeCurve.reglueMoveCrossRatios_congr`). The regluing with an extra
-point is `Moduli.mkD` of these cross ratios, for a fixed `z`, and so for every `z`
+point is `Subtype.mkD` of these cross ratios, for a fixed `z`, and so for every `z`
 (`TreeCurve.reglueMove_eq_mkD`). Where they leave `moduliSet`, it is
 `TreeCurve.reglueMoveDefault`: when the points `TreeCurve.reglueMovedPoints` given by the
 coordinates `x j` can carry the marks `inr j`, the point of the stabilization of `C.moveMarks`
@@ -184,13 +185,13 @@ where these cross ratios are not in `moduliSet (K ⊕ M)`. -/
 def reglueBase (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) : Moduli (K ⊕ M) :=
-  Moduli.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC)
+  Subtype.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC)
 
 /-- The definition of the regluing of a stable tree of spheres. -/
 theorem reglueBase_def (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) :
-    C.reglueBase hC y Z σ τ x = Moduli.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC) :=
+    C.reglueBase hC y Z σ τ x = Subtype.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC) :=
   (rfl)
 
 /-- Where the cross ratios of the marks for regluing lie in `moduliSet (K ⊕ M)`, they are the
@@ -201,7 +202,7 @@ theorem coe_reglueBase_of_mem (hC : C.IsStable) {y : C.Flag × Bool ⊕ (K ⊕ M
     (h : C.reglueCrossRatios y Z σ τ x ∈ moduliSet (K ⊕ M)) :
     (C.reglueBase hC y Z σ τ x : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) =
       C.reglueCrossRatios y Z σ τ x := by
-  rw [reglueBase_def, Moduli.coe_mkD_of_mem h]
+  rw [reglueBase_def, Subtype.coe_mkD_of_pos h]
 
 /-- Where the cross ratios of the marks for regluing are not in `moduliSet (K ⊕ M)`, the regluing
 is the point of the tree. -/
@@ -210,7 +211,7 @@ theorem reglueBase_of_notMem (hC : C.IsStable) {y : C.Flag × Bool ⊕ (K ⊕ M)
     {τ : C.Flag → ℂ} {x : M → Fin 2 → ℂ}
     (h : C.reglueCrossRatios y Z σ τ x ∉ moduliSet (K ⊕ M)) :
     C.reglueBase hC y Z σ τ x = C.toModuli hC := by
-  rw [reglueBase_def, Moduli.mkD_of_notMem h]
+  rw [reglueBase_def, Subtype.mkD_of_neg h]
 
 /-! ### Near `((0, 0), x₀)` -/
 
@@ -283,8 +284,7 @@ theorem eventually_continuousAt_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e
     (C.eventually_reglueCrossRatios_mem_moduliSet y hy hZ hC hdet).eventually_nhds]
     with p hc hmem
   simp only [reglueBase_def]
-  exact Moduli.continuousAt_mkD (hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt)
-    hmem _
+  exact (hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt).subtype_mkD hmem _
 
 end Near
 
@@ -502,21 +502,21 @@ def reglueMove (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 →
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (v : C.V) (w : Fin 2 → ℂ) :
     Moduli (Option (K ⊕ M)) :=
-  Moduli.mkD
+  Subtype.mkD
     (C.reglueMoveCrossRatios (C.marking.finite_specialPoints v).infinite_compl.nonempty.some_mem
       y Z σ τ x w)
     (C.reglueMoveDefault hC x v w)
 
 /-- **The regluing with an extra point, on the tree with the new mark at any point of `v` that is
 not special.** For every point `z` of `v` that is not special, the regluing with an extra point is
-`Moduli.mkD` of the cross ratios `TreeCurve.reglueMoveCrossRatios` computed on `C.markAt v z hz`,
+`Subtype.mkD` of the cross ratios `TreeCurve.reglueMoveCrossRatios` computed on `C.markAt v z hz`,
 with default `TreeCurve.reglueMoveDefault`. -/
 theorem reglueMove_eq_mkD (hC : C.IsStable) {z : OnePoint ℂ}
     (hz : z ∉ C.marking.specialPoints v) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) :
     C.reglueMove hC y Z σ τ x v w =
-      Moduli.mkD (C.reglueMoveCrossRatios hz y Z σ τ x w) (C.reglueMoveDefault hC x v w) := by
+      Subtype.mkD (C.reglueMoveCrossRatios hz y Z σ τ x w) (C.reglueMoveDefault hC x v w) := by
   rw [reglueMove, C.reglueMoveCrossRatios_congr _ hz]
 
 /-- Where the cross ratios for regluing with an extra point lie in `moduliSet`, computed on the
@@ -529,7 +529,7 @@ theorem coe_reglueMove_of_mem (hC : C.IsStable) {z : OnePoint ℂ}
     (h : C.reglueMoveCrossRatios hz y Z σ τ x w ∈ moduliSet (Option (K ⊕ M))) :
     (C.reglueMove hC y Z σ τ x v w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
       C.reglueMoveCrossRatios hz y Z σ τ x w := by
-  rw [C.reglueMove_eq_mkD hC hz, Moduli.coe_mkD_of_mem h]
+  rw [C.reglueMove_eq_mkD hC hz, Subtype.coe_mkD_of_pos h]
 
 /-- Where the cross ratios for regluing with an extra point do not lie in `moduliSet`, computed on
 the tree with the new mark at any point `z` of `v` that is not special, the regluing with the
@@ -540,7 +540,7 @@ theorem reglueMove_of_notMem (hC : C.IsStable) {z : OnePoint ℂ}
     {τ : C.Flag → ℂ} {x : M → Fin 2 → ℂ} {w : Fin 2 → ℂ}
     (h : C.reglueMoveCrossRatios hz y Z σ τ x w ∉ moduliSet (Option (K ⊕ M))) :
     C.reglueMove hC y Z σ τ x v w = C.reglueMoveDefault hC x v w := by
-  rw [C.reglueMove_eq_mkD hC hz, Moduli.mkD_of_notMem h]
+  rw [C.reglueMove_eq_mkD hC hz, Subtype.mkD_of_neg h]
 
 /-! ### Near `(0, 0, x₀, w₀)` -/
 
@@ -666,10 +666,10 @@ theorem eventually_continuousAt_reglueMove (hC : C.IsStable) (hdet : ∀ e, (Z e
     (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
       (Eventually.of_forall fun p' ↦ funext fun q ↦
         (C.reglueMoveCrossRatios_def hz₀ y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2 q).symm)
-  refine (Moduli.continuousAt_mkD hc' hmem
+  refine (hc'.subtype_mkD hmem
     ((C.markAt v _ hz₀).toModuli (hC.markAt v _ hz₀))).congr ?_
   filter_upwards [hcoe, hmem] with p' h1 h2
-  exact Subtype.ext ((Moduli.coe_mkD_of_mem h2 _).trans h1.symm)
+  exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
 
 end Near
 

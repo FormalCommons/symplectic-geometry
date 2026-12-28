@@ -13,6 +13,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 import SymplecticGeometry.Topology.Constructions.Pi
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+public import SymplecticGeometry.Topology.Constructions.Subtype
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -779,11 +780,11 @@ are `TreeCurve.plumbCrossRatios C s t`, for `(s, t)` near `0`
 (`TreeCurve.eventually_coe_plumb`), and the point `C.toModuli hC` of the tree where
 `TreeCurve.plumbCrossRatios C s t` is not in `moduliSet L`. -/
 def plumb (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) : Moduli L :=
-  Moduli.mkD (C.plumbCrossRatios s t) (C.toModuli hC)
+  Subtype.mkD (C.plumbCrossRatios s t) (C.toModuli hC)
 
 /-- The definition of the plumbing of a stable tree of spheres. -/
 theorem plumb_def (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) :
-    C.plumb hC s t = Moduli.mkD (C.plumbCrossRatios s t) (C.toModuli hC) :=
+    C.plumb hC s t = Subtype.mkD (C.plumbCrossRatios s t) (C.toModuli hC) :=
   (rfl)
 
 /-- Near `(0, 0)` the cross ratios of the plumbing are `TreeCurve.plumbCrossRatios`. -/
@@ -791,7 +792,7 @@ theorem eventually_coe_plumb (hC : C.IsStable) :
     ∀ᶠ st : (C.Flag × Bool ⊕ L → ℂ) × (C.Flag → ℂ) in 𝓝 0,
       (C.plumb hC st.1 st.2 : (Fin 4 ↪ L) → OnePoint ℂ) = C.plumbCrossRatios st.1 st.2 := by
   filter_upwards [C.eventually_plumbCrossRatios_mem_moduliSet hC] with st h
-  rw [plumb_def, Moduli.coe_mkD_of_mem h]
+  rw [plumb_def, Subtype.coe_mkD_of_pos h]
 
 /-- **At gluing parameters `0` the plumbing of a stable tree is the point of its deformation
 along the stratum**, for every parameter `s` along the stratum. -/
@@ -802,7 +803,7 @@ theorem plumb_eq_toModuli_stratumDeform (hC : C.IsStable) (s : C.Flag × Bool �
     rw [C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs]
     exact crossRatios_mem_moduliSet _ ((isStable_stratumDeform_iff s hs).2 hC)
   refine Subtype.ext ?_
-  rw [plumb_def, Moduli.coe_mkD_of_mem h, coe_toModuli]
+  rw [plumb_def, Subtype.coe_mkD_of_pos h, coe_toModuli]
   exact C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs
 /-- **The plumbing is continuous near `(0, 0)`**: on a neighbourhood of `0`, its cross ratios
 are the quotients `TreeCurve.plumbCrossRatios` of polynomials in the parameters, which are
@@ -814,7 +815,7 @@ theorem eventually_continuousAt_plumb (hC : C.IsStable) :
   filter_upwards [C.eventually_continuousAt_plumbCrossRatios,
     (C.eventually_plumbCrossRatios_mem_moduliSet hC).eventually_nhds] with st hc hmem
   simp only [plumb_def]
-  exact Moduli.continuousAt_mkD hc hmem _
+  exact hc.subtype_mkD hmem _
 
 /-- **At `(0, 0)` the plumbing of a stable tree is its point** of the space of stable curves. -/
 theorem plumb_zero (hC : C.IsStable) : C.plumb hC 0 0 = C.toModuli hC := by
