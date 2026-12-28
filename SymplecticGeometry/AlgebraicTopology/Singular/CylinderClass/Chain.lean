@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Basic
 import Batteries.Data.Fin.Fold
 import TauCeti.Data.Fin.Fold
+import TauCeti.Data.Fin.PartialProd
+import TauCeti.Data.List.OfFn
 
 /-!
 # Classes of cylinders along a chain of loops
@@ -39,6 +41,11 @@ trajectory is the concatenation of the classes of its levels.
 * `SymplecticGeometry.CylinderClass.chain_eq_cast_chain_cast_chain`: for a monotone choice of
   loops `p 0 = 0 ≤ ⋯ ≤ p (L + 1) = N` cutting the chain into blocks, the concatenation along the
   chain is the concatenation, along the loops `f (p j)`, of the concatenations along the blocks.
+* `SymplecticGeometry.CylinderClass.cast_chain_eq_chain_cast_chain`: conversely, chains `γ r`
+  placed end to end form one chain, whose classes are numbered by blocks as Mathlib's
+  `finSigmaFinEquiv` numbers the pairs `⟨r, j⟩`; its concatenation is the concatenation of the
+  concatenations along the `γ r`. The blocks start at the partial sums `Fin.partialSum` of the
+  lengths, read off through Tau Ceti's `List.val_finSigmaFinEquiv_eq_sum_take_ofFn`.
 * `SymplecticGeometry.CylinderClass.chain_trans_trans_symm`: replacing each class `c i` of a chain
   by `e i`, then `c i`, then the reverse of `e (i + 1)`, for classes `e j` from other loops `g j`
   to the loops of the chain, gives the chain along `g` whose concatenation is `chain f c` between
@@ -284,6 +291,83 @@ theorem chain_eq_cast_chain_cast_chain {N L : ℕ} (f : Fin (N + 1) → C(AddCir
       exact cast_chain_eq_of_finCast h
         (f := fun i : Fin (N - m + 1) ↦ f ⟨m + i, by omega⟩) (c := fun i ↦ c ⟨m + i, by omega⟩)
         (fun j ↦ rfl) (fun i ↦ (cast_rfl _).symm) _ _ _ _
+
+
+/-! ### Chains of chains numbered by blocks -/
+
+/-- **A chain of chains, numbered by blocks, is one chain.** Let `L + 1` chains of loops
+`γ r 0, …, γ r (K r + 1)` carry classes `c r j` from `γ r j` to `γ r (j + 1)`, and let them be
+joined end to end along loops `g 0, …, g (L + 1)`: `γ r` starts at `g r` and ends at `g (r + 1)`.
+Number their `N = ∑ r, (K r + 1)` classes by blocks, through an equivalence `lev` between `Fin N`
+and the pairs `⟨r, j⟩` that agrees with Mathlib's lexicographic numbering `finSigmaFinEquiv`, and
+let `f 0, …, f N` and `d i` be the flat chain along it: the class `d i`, at the level `lev i`, is
+`c (lev i).1 (lev i).2` read between `f i` and `f (i + 1)`. Then the concatenation along `f`, read
+from `g 0` to `g (L + 1)`, is the concatenation, along `g`, of the concatenations along the
+chains `γ r`. -/
+theorem cast_chain_eq_chain_cast_chain {L N : ℕ} {K : Fin (L + 1) → ℕ} (h : N = ∑ r, (K r + 1))
+    (lev : Fin N ≃ Σ r, Fin (K r + 1)) (hlev : ∀ i, finSigmaFinEquiv (lev i) = i.cast h)
+    {γ : ∀ r, Fin (K r + 2) → C(AddCircle (1 : ℝ), X)}
+    {c : ∀ r (j : Fin (K r + 1)), CylinderClass (γ r j.castSucc) (γ r j.succ)}
+    {g : Fin (L + 2) → C(AddCircle (1 : ℝ), X)} (hγ₀ : ∀ r, γ r 0 = g r.castSucc)
+    (hγ₁ : ∀ r, γ r (Fin.last (K r + 1)) = g r.succ) {f : Fin (N + 1) → C(AddCircle (1 : ℝ), X)}
+    (hf₀ : ∀ i, f i.castSucc = γ (lev i).1 (lev i).2.castSucc)
+    (hf₁ : ∀ i, f i.succ = γ (lev i).1 (lev i).2.succ)
+    {d : ∀ i : Fin N, CylinderClass (f i.castSucc) (f i.succ)}
+    (hd : ∀ i, d i = (c (lev i).1 (lev i).2).cast (hf₀ i).symm (hf₁ i).symm)
+    (hx : f 0 = g 0) (hy : f (Fin.last N) = g (Fin.last (L + 1))) :
+    (chain f d).cast hx hy = chain g fun r ↦ (chain (γ r) (c r)).cast (hγ₀ r) (hγ₁ r) := by
+  -- block `r` starts at the level `s r.castSucc` of the flat chain, and the last one ends at `N`
+  set s := Fin.partialSum fun r ↦ K r + 1 with hs
+  have hsucc (r : Fin (L + 1)) : s r.succ = s r.castSucc + (K r + 1) :=
+    Fin.partialSum_succ (fun r ↦ K r + 1) r
+  have hsL : s (Fin.last (L + 1)) = N := (Fin.partialSum_last fun r ↦ K r + 1).trans h.symm
+  have hsm : Monotone s := Fin.monotone_iff_le_succ.2 fun r ↦ by rw [hsucc]; omega
+  have hle (r : Fin (L + 1)) : s r.castSucc + (K r + 1) ≤ N :=
+    hsucc r ▸ hsL ▸ hsm (Fin.le_last _)
+  -- the level of the flat chain numbered `s r.castSucc + j` is the level `j` of block `r`
+  have hlev' (r : Fin (L + 1)) (j : Fin (K r + 1)) (hi : s r.castSucc + j < N) :
+      lev ⟨s r.castSucc + j, hi⟩ = ⟨r, j⟩ := by
+    rw [← lev.apply_symm_apply ⟨r, j⟩]
+    refine congrArg lev (Fin.ext ?_)
+    have := congrArg Fin.val (hlev (lev.symm ⟨r, j⟩))
+    rw [Equiv.apply_symm_apply, List.val_finSigmaFinEquiv_eq_sum_take_ofFn, Fin.val_cast] at this
+    rw [← this, Fin.val_mk, hs, Fin.partialSum, Fin.val_castSucc]
+  have hfγ (r : Fin (L + 1)) (j : Fin (K r + 2)) (hj : s r.castSucc + j < N + 1) :
+      f ⟨s r.castSucc + j, hj⟩ = γ r j := by
+    have := hle r
+    induction j using Fin.lastCases with
+    | last =>
+      have h1 := hf₁ ⟨s r.castSucc + Fin.last (K r), by simp; omega⟩
+      rw [hlev', Fin.succ_last] at h1
+      exact (congrArg f (Fin.ext (by simp; omega))).trans h1
+    | cast j =>
+      have h0 := hf₀ ⟨s r.castSucc + j, by simp at hj ⊢; omega⟩
+      rw [hlev'] at h0
+      exact (congrArg f (Fin.ext (by simp))).trans h0
+  have hd' : ∀ i x (e : lev i = x), d i = (c x.1 x.2).cast
+      (by rw [hf₀ i, e]) (by rw [hf₁ i, e]) := by
+    rintro i x rfl
+    exact hd i
+  let p : Fin (L + 2) → Fin (N + 1) := fun r ↦ ⟨s r, Nat.lt_succ_of_le (hsL ▸ hsm (Fin.le_last _))⟩
+  rw [chain_eq_cast_chain_cast_chain f d p (fun _ _ hr ↦ hsm hr)
+    (Fin.ext (Fin.partialSum_zero fun r ↦ K r + 1)) (Fin.ext hsL), cast_cast]
+  have hfp : ∀ j, f (p j) = g j := by
+    refine Fin.lastCases ?_ fun r ↦ ?_
+    · exact (congrArg f (Fin.ext hsL)).trans hy
+    · exact (congrArg f (Fin.ext rfl)).trans
+        ((hfγ r 0 (by have := hle r; simp; omega)).trans (hγ₀ r))
+  refine (cast_chain_eq_of_finCast rfl hfp (fun r ↦ ?_) _ _ rfl rfl).trans (cast_rfl _)
+  -- `cast_chain_eq_of_finCast` reads the blocks at `Fin.cast rfl r`
+  dsimp only [Fin.cast_eq_self]
+  rw [cast_cast]
+  have hK : (p r.succ : ℕ) - p r.castSucc = K r + 1 := by simp [p, hsucc]
+  refine cast_chain_eq_of_finCast hK (f := γ r) (c := c r)
+    (f' := fun i : Fin (p r.succ - p r.castSucc + 1) ↦ f ⟨p r.castSucc + i, by
+      have := hle r; simp [p] at *; omega⟩)
+    (c' := fun i ↦ d ⟨p r.castSucc + i, by have := hle r; simp [p] at *; omega⟩)
+    (fun j ↦ ?_) (fun i ↦ ?_) _ _ _ _
+  · exact (congrArg f (Fin.ext (by simp [p]))).trans (hfγ r _ (by have := hle r; simp; omega))
+  · exact hd' _ _ (hlev' r (Fin.cast hK i) _)
 
 end SymplecticGeometry.CylinderClass
 
