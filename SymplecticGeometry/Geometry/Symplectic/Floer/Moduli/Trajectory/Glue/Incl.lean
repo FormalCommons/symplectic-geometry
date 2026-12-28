@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Cylinders
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.PointToward
 import SymplecticGeometry.Topology.Maps.Open
 
 /-!
@@ -47,8 +48,11 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
 * it sends each special point of `D` that survives the smoothing to the corresponding special
   point of the glued domain (`TrajectoryDomain.glueIncl_specialPoint`): the marks `x⁻` and `x⁺`
   to the marks (`TrajectoryDomain.glueIncl_marking_point`), and the flag points of a node with
-  `τ f = 0` to its node (`TrajectoryDomain.glueIncl_flagPoint_of_eq_zero`); the point of
-  attachment of a component, when it is such a flag point, is among these;
+  `τ f = 0` to its node (`TrajectoryDomain.glueIncl_flagPoint_of_eq_zero`). The class of a
+  component `v` is attached to the class of the cylinder of `v`
+  (`TrajectoryDomain.attachedCylinder_glue`), and when the node by which the path from that
+  cylinder to `v` leaves it has `τ f = 0`, the point of attachment of `v` goes to the point
+  of attachment of its class (`TrajectoryDomain.glueIncl_attachmentPoint`);
 * at zero parameters, followed by the isomorphism `TrajectoryDomain.glueZeroIso` from the glued
   domain to `D`, it is the quotient map of `D`
   (`TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`).
@@ -69,6 +73,8 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
   is the translation by the shifts.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_specialPoint`: it sends the surviving
   special points to the special points of the glued domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_attachmentPoint`: it sends the points of
+  attachment to the points of attachment of the classes.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`: at zero
   parameters it is the quotient map of `D`.
 
@@ -244,6 +250,88 @@ theorem glueIncl_flagPoint_of_eq_zero {f : D.Flag} (hf : D.glueParam a t f = 0) 
   -- `rw` cannot use `Marking.specialPoint_inl` here.
   exact this.trans ((congrArg (Quotient.mk _) (Marking.specialPoint_inl _ _)).trans
     (mk_flagPoint (D.glue a t h ha).data _))
+
+/-! ### The points of attachment -/
+
+/-- In the dual tree of the glued domain, betweenness of the classes of components of `D` holds
+when it holds in the dual tree of `D`. -/
+private theorem isBetween_serreGraph_glue {u v w : D.V}
+    (huvw : (serreGraph D.data).IsBetween u v w) :
+    (serreGraph (D.glue a t h ha).data).IsBetween
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u))
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v))
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ w)) :=
+  -- The dual tree of the glued domain is that of the smoothed tree; `exact` sees this through
+  -- the exposed body of `TrajectoryDomain.glue`.
+  (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2
+    (TreeCurve.isBetween_serreGraph_smoothing_iff.2 ⟨v, rfl, huvw⟩)
+
+/-- **The cylinder to which a class is attached.** In the glued domain, the class of a component
+`v` of `D` is attached to the class of the cylinder to which `v` is attached. -/
+theorem attachedCylinder_glue (v : D.V) :
+    (D.glue a t h ha).attachedCylinder
+        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) =
+      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm
+          (D.data.contractClass _ (D.attachedCylinder v)) := by
+  refine (D.glue a t h ha).attachedCylinder_eq_of_isBetween ?_ ?_ ?_
+  · rw [fst_marking_point_glue, fst_marking_point_glue]
+    exact isBetween_serreGraph_glue h ha (D.isBetween_attachedCylinder v)
+  · rw [fst_marking_point_glue]
+    exact isBetween_serreGraph_glue h ha (D.isBetween_fst_marking_attachedCylinder v 0)
+  · rw [fst_marking_point_glue]
+    exact isBetween_serreGraph_glue h ha (D.isBetween_fst_marking_attachedCylinder v 1)
+
+/-- **The points of attachment go to the points of attachment.** Let `v` be a component of `D`
+that is not a cylinder, such that the node at which the path from its cylinder leaves that
+cylinder toward `v` has vanishing gluing parameter. Then the point of attachment of `v`, on the
+cylinder to which `v` is attached, goes to the point of attachment of the class of `v` in the
+glued domain, on the cylinder to which that class is attached. -/
+theorem glueIncl_attachmentPoint {v : D.V} (hv : v ∉ range D.cylinders)
+    (hτ : D.glueParam a t (D.dartToward (D.ne_attachedCylinder hv).symm).1 = 0) :
+    glueIncl h ha ⟨D.attachedCylinder v, D.attachmentPoint v⟩ = Quotient.mk _
+      ⟨(D.glue a t h ha).attachedCylinder
+          ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+            D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)),
+        (D.glue a t h ha).attachmentPoint
+          ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+            D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v))⟩ := by
+  set hne := (D.ne_attachedCylinder hv).symm
+  set e := D.dartToward hne
+  set g := (D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h
+    D.eq_of_det_specialVector_eq_zero).symm ⟨e.1, hτ⟩
+  have hg : (D.toTreeCurve.smoothingNodeEquiv (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero g : D.Flag) = e.1 := by
+    rw [Equiv.apply_symm_apply]
+  -- In the glued domain, the branch `(g, e.2)` leaves the class of the cylinder of `v` toward the
+  -- class of `v`; the dual tree of the glued domain is that of the smoothed tree, which
+  -- `refine` sees through the exposed body of `TrajectoryDomain.glue`.
+  have hs : (serreGraph (D.glue a t h ha).data).src (g, e.2) =
+      (D.glue a t h ha).attachedCylinder
+        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) := by
+    refine (TreeCurve.src_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) (g, e.2)).trans ?_
+    rw [TreeCurve.src_serreGraph_smoothing, attachedCylinder_glue, hg]
+    exact congrArg _ (congrArg _ (TreeCurve.src_dartToward hne))
+  have hc : (serreGraph (D.glue a t h ha).data).Crosses
+      ((D.glue a t h ha).attachedCylinder
+        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)))
+      ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ v)) (g, e.2) := by
+    rw [attachedCylinder_glue]
+    refine (TreeCurve.crosses_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2 ?_
+    refine TreeCurve.crosses_serreGraph_smoothing_iff.2 ?_
+    rw [hg]
+    exact TreeCurve.crosses_dartToward hne
+  rw [(D.glue a t h ha).attachmentPoint_eq_flagPoint hs hc,
+    ← flagPoint_eq_mk_of_serreGraph_src_eq (d := (D.glue a t h ha).data) (p := (g, e.2)) hs,
+    mk_flagPoint, attachmentPoint_def, ← TreeCurve.flagPoint_dartToward_eq_mk hne]
+  exact glueIncl_flagPoint_of_eq_zero h ha hτ e.2
 
 /-! ### Zero parameters -/
 
