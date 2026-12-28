@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.Geometry.Manifold.Corners.CornerBall
@@ -20,8 +21,8 @@ manifolds with corners, in a way that keeps the depth of its points.
 
 * `SymplecticGeometry.cornerBallQuadrantHomeomorph`: an affine homeomorphism
   `(ι → ℝ) × F ≃ₜ ℝ^n` that keeps the coordinates in `ι` as they are, at the indices
-  `cornerBallQuadrantIndex hn (.inl i)`, and reads the vector of `F` in fixed linear coordinates,
-  shifted by a constant so that they are positive on the ball `B(0, δ)`.
+  `cornerBallQuadrantIndex hn (.inl i)`, and reads the vector of `F` in the linear coordinates
+  `toEuclidean`, shifted by a constant so that they are positive on the ball `B(0, δ)`.
 * `SymplecticGeometry.cornerBallToQuadrant`: its restriction to the corner ball, a map into the
   quadrant, which is an open embedding (`SymplecticGeometry.isOpenEmbedding_cornerBallToQuadrant`).
 * `SymplecticGeometry.natCard_coord_eq_zero_cornerBallToQuadrant`: the image of a point `p`
@@ -51,38 +52,33 @@ noncomputable def cornerBallQuadrantIndex (hn : Nat.card ι + finrank ℝ F = n)
   Fintype.equivOfCardEq (by simpa [Nat.card_eq_fintype_card] using hn)
 
 variable (F) in
-/-- Fixed linear coordinates on `F`. -/
-noncomputable def cornerBallQuadrantCoords : F ≃L[ℝ] EuclideanSpace ℝ (Fin (finrank ℝ F)) :=
-  ContinuousLinearEquiv.ofFinrankEq (finrank_euclideanSpace_fin (𝕜 := ℝ)).symm
-
-variable (F) in
 /-- The shift of the coordinates of `F` that makes them positive on the ball `B(0, δ)`. -/
 noncomputable def cornerBallQuadrantShift (δ : ℝ) : ℝ :=
-  ‖(cornerBallQuadrantCoords F : F →L[ℝ] EuclideanSpace ℝ (Fin (finrank ℝ F)))‖ * δ + 1
+  ‖(toEuclidean (E := F) : F →L[ℝ] EuclideanSpace ℝ (Fin (finrank ℝ F)))‖ * δ + 1
 
 /-- The coordinates of `F`, shifted by `cornerBallQuadrantShift F δ`, are positive on the ball
 `B(0, δ)`. -/
-theorem cornerBallQuadrantCoords_add_shift_pos {δ : ℝ} {v : F} (hv : ‖v‖ < δ)
-    (k : Fin (finrank ℝ F)) : 0 < cornerBallQuadrantCoords F v k + cornerBallQuadrantShift F δ := by
-  set L := (cornerBallQuadrantCoords F : F →L[ℝ] EuclideanSpace ℝ (Fin (finrank ℝ F)))
-  have h1 : |cornerBallQuadrantCoords F v k| ≤ ‖cornerBallQuadrantCoords F v‖ := by
-    simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (cornerBallQuadrantCoords F v) k
-  have h2 : ‖cornerBallQuadrantCoords F v‖ ≤ ‖L‖ * δ :=
+theorem toEuclidean_add_cornerBallQuadrantShift_pos {δ : ℝ} {v : F} (hv : ‖v‖ < δ)
+    (k : Fin (finrank ℝ F)) : 0 < toEuclidean v k + cornerBallQuadrantShift F δ := by
+  set L := (toEuclidean (E := F) : F →L[ℝ] EuclideanSpace ℝ (Fin (finrank ℝ F)))
+  have h1 : |toEuclidean v k| ≤ ‖toEuclidean v‖ := by
+    simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (toEuclidean v) k
+  have h2 : ‖toEuclidean v‖ ≤ ‖L‖ * δ :=
     (L.le_opNorm v).trans (mul_le_mul_of_nonneg_left hv.le (norm_nonneg _))
   rw [cornerBallQuadrantShift]
-  linarith [neg_abs_le (cornerBallQuadrantCoords F v k)]
+  linarith [neg_abs_le (toEuclidean v k)]
 
 variable (ι F) in
 /-- The affine homeomorphism `(ι → ℝ) × F ≃ₜ ℝ^n` that keeps the coordinates in `ι` and reads
-the vector of `F` in the coordinates `cornerBallQuadrantCoords F`, shifted by
+the vector of `F` in the coordinates `toEuclidean`, shifted by
 `cornerBallQuadrantShift F δ`; the coordinates are numbered by `cornerBallQuadrantIndex ι F hn`. -/
 noncomputable def cornerBallQuadrantHomeomorph (hn : Nat.card ι + finrank ℝ F = n) (δ : ℝ) :
     (ι → ℝ) × F ≃ₜ EuclideanSpace ℝ (Fin n) where
   toFun s := WithLp.toLp 2 fun j ↦ Sum.elim s.1
-    (fun k ↦ cornerBallQuadrantCoords F s.2 k + cornerBallQuadrantShift F δ)
+    (fun k ↦ toEuclidean s.2 k + cornerBallQuadrantShift F δ)
     ((cornerBallQuadrantIndex ι F hn).symm j)
   invFun y := (fun i ↦ y (cornerBallQuadrantIndex ι F hn (.inl i)),
-    (cornerBallQuadrantCoords F).symm (WithLp.toLp 2 fun k ↦
+    toEuclidean.symm (WithLp.toLp 2 fun k ↦
       y (cornerBallQuadrantIndex ι F hn (.inr k)) - cornerBallQuadrantShift F δ))
   left_inv s := by
     ext i
@@ -109,15 +105,30 @@ theorem cornerBallQuadrantHomeomorph_apply_inl (hn : Nat.card ι + finrank ℝ F
 theorem cornerBallQuadrantHomeomorph_apply_inr (hn : Nat.card ι + finrank ℝ F = n) (δ : ℝ)
     (s : (ι → ℝ) × F) (k : Fin (finrank ℝ F)) :
     cornerBallQuadrantHomeomorph ι F hn δ s (cornerBallQuadrantIndex ι F hn (.inr k)) =
-      cornerBallQuadrantCoords F s.2 k + cornerBallQuadrantShift F δ := by
+      toEuclidean s.2 k + cornerBallQuadrantShift F δ := by
   simp [cornerBallQuadrantHomeomorph]
+
+@[simp]
+theorem cornerBallQuadrantHomeomorph_symm_apply_fst (hn : Nat.card ι + finrank ℝ F = n) (δ : ℝ)
+    (y : EuclideanSpace ℝ (Fin n)) (i : ι) :
+    ((cornerBallQuadrantHomeomorph ι F hn δ).symm y).1 i =
+      y (cornerBallQuadrantIndex ι F hn (.inl i)) :=
+  (rfl)
+
+@[simp]
+theorem cornerBallQuadrantHomeomorph_symm_apply_snd (hn : Nat.card ι + finrank ℝ F = n) (δ : ℝ)
+    (y : EuclideanSpace ℝ (Fin n)) :
+    ((cornerBallQuadrantHomeomorph ι F hn δ).symm y).2 =
+      toEuclidean.symm (WithLp.toLp 2 fun k ↦
+        y (cornerBallQuadrantIndex ι F hn (.inr k)) - cornerBallQuadrantShift F δ) :=
+  (rfl)
 
 /-- On `(ι → ℝ) × B(0, δ)`, the coordinates of `cornerBallQuadrantHomeomorph` that come from `F`
 are positive. -/
 theorem cornerBallQuadrantHomeomorph_apply_inr_pos (hn : Nat.card ι + finrank ℝ F = n)
     {δ : ℝ} {s : (ι → ℝ) × F} (hs : ‖s.2‖ < δ) (k : Fin (finrank ℝ F)) :
     0 < cornerBallQuadrantHomeomorph ι F hn δ s (cornerBallQuadrantIndex ι F hn (.inr k)) := by
-  simpa using cornerBallQuadrantCoords_add_shift_pos hs k
+  simpa using toEuclidean_add_cornerBallQuadrantShift_pos hs k
 
 /-- A point of `(ι → ℝ) × B(0, δ)` is sent into the quadrant by `cornerBallQuadrantHomeomorph`
 exactly when its coordinates in `ι` are nonnegative. -/
@@ -171,16 +182,12 @@ theorem range_cornerBallToQuadrant (hn : Nat.card ι + finrank ℝ F = n) (δ : 
 `EuclideanQuadrant n`, through `cornerBallToQuadrant`. -/
 theorem isOpenEmbedding_cornerBallToQuadrant (hn : Nat.card ι + finrank ℝ F = n) (δ : ℝ) :
     Topology.IsOpenEmbedding (cornerBallToQuadrant ι F hn δ) := by
-  refine ⟨?_, ?_⟩
-  · refine Topology.IsEmbedding.of_comp
-      (((cornerBallQuadrantHomeomorph ι F hn δ).continuous.comp continuous_subtypeVal).subtype_mk
-        _) continuous_subtypeVal ?_
-    exact (cornerBallQuadrantHomeomorph ι F hn δ).isEmbedding.comp
-      Topology.IsEmbedding.subtypeVal
-  · rw [range_cornerBallToQuadrant]
-    exact ((cornerBallQuadrantHomeomorph ι F hn δ).isOpenMap _
-      ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Iio).prod isOpen_ball)).preimage
-      continuous_subtypeVal
+  refine ⟨((cornerBallQuadrantHomeomorph ι F hn δ).isEmbedding.comp .subtypeVal).codRestrict
+    {x | ∀ i, 0 ≤ x i} fun p ↦ (cornerBallToQuadrant ι F hn δ p).property, ?_⟩
+  rw [range_cornerBallToQuadrant]
+  exact ((cornerBallQuadrantHomeomorph ι F hn δ).isOpenMap _
+    ((isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Iio).prod isOpen_ball)).preimage
+    continuous_subtypeVal
 
 /-- The image of a point `p` of the corner ball in the quadrant has as many vanishing coordinates
 as `p` has vanishing coordinates in `ι`. -/
