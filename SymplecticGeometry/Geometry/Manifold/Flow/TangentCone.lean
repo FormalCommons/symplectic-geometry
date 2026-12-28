@@ -465,8 +465,9 @@ theorem _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk
 /-- **The flow preserves the coorientation of an invariant set read in a slice chart**, stated
 with orientations. Under the hypotheses of `det_mapQ_mfderiv_comp_inverse_pos`, the map that `Φ s`
 induces from the normal space of `S` at `y` to the one at `Φ s y`, read in `e` at both ends through
-`IsSliceChart.mfderivQuotientEquiv`, carries every orientation of `E ⧸ L` to itself. The image
-point is any `z` equal to `Φ s y`, as in `mfderivQuotientEquiv`. -/
+`IsSliceChart.mfderivQuotientEquiv`, carries to itself every orientation of `E ⧸ L` indexed by a
+type whose cardinality is the dimension of `E ⧸ L`. The image point is any `z` equal to `Φ s y`, as
+in `mfderivQuotientEquiv`. -/
 theorem orientation_map_mfderivQuotientEquiv_isSliceChart [FiniteDimensional ℝ E]
     {ι : Type*} [Fintype ι]
     (hΦ : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1 (fun p : ℝ × M ↦ Φ p.1 p.2))
