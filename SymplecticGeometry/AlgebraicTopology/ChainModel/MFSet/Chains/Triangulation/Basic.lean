@@ -191,10 +191,8 @@ is that of `P.faceOrientationEquiv s t z` along `ρ`. -/
 theorem fundamentalSimplicialChain_comp_val {P : PLCell.{u}} (s : P.Idx) (t : (P.face s).Idx)
     (ρ : C(P, X)) {n : ℕ} (h : (P.face s).dim t = n) (h' : P.dim t.val = n)
     (z : (P.face s).orientation t) :
-    fundamentalSimplicialChain (P.face s) (ρ.comp ⟨Subtype.val, continuous_subtypeVal⟩) t h z =
+    fundamentalSimplicialChain (P.face s) (ρ.comp (P.faceVal s)) t h z =
       fundamentalSimplicialChain P ρ t.val h' (P.faceOrientationEquiv s t z) := by
-  -- The inclusion of the face is built on `P.face s`, not as `ContinuousMap.subtypeVal _`, as in
-  -- `PLCell.singularChains_map_val_fundamentalSingularChain`, so that the rewrite by it matches.
   rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
     PLCell.singularChains_map_val_fundamentalSingularChain s t z,
     fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
@@ -499,11 +497,12 @@ theorem generatorMap_face_comp_faceIso {n : ℕ} (g : (Y.cellMapFamily X).Genera
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
     (τ.generatorMap (g.face s hs)).comp
         (ContinuousMap.ofClass (ConcreteCategory.hom (τ.faceIso g.idx s))) =
-      (τ.generatorMap g).comp (ContinuousMap.subtypeVal _) := by
+      (τ.generatorMap g).comp ((τ.cell g.idx).faceVal s) := by
   refine ContinuousMap.ext fun x => ?_
-  -- The two sides are applications of continuous maps whose sources `τ.cell (g.face s hs).idx`
-  -- and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding, so `rw` does not apply
-  -- `ContinuousMap.comp_apply` here.
+  rw [ContinuousMap.comp_apply _ ((τ.cell g.idx).faceVal s), PLCell.faceVal_apply]
+  -- The left side is the application of a composite of continuous maps whose sources
+  -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding, so `rw`
+  -- does not apply `ContinuousMap.comp_apply` to it.
   change τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
   refine (τ.generatorMap_apply _ _).trans ((CellMapFamily.face_val_apply g s hs _).trans ?_)
   refine (congrArg g.val ?_).trans (τ.generatorMap_apply g x.val).symm

@@ -67,20 +67,15 @@ face into `X` sends the fundamental singular chain of `z` to the fundamental sin
 `(X.face s).dim t`. -/
 theorem singularChains_map_val_fundamentalSingularChain (s : X.Idx) (t : (X.face s).Idx)
     (z : (X.face s).orientation t) :
-    (((singularChains (ULift.{u} ℤ)).map
-        (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(X.face s, X)))).f
+    (((singularChains (ULift.{u} ℤ)).map (TopCat.ofHom (X.faceVal s))).f
           ((X.face s).dim t)).hom
         ((X.face s).fundamentalSingularChain t z) =
       (((singularChains (ULift.{u} ℤ)).obj (TopCat.of X)).XIsoOfEq (face_dim t).symm).hom.hom
         (X.fundamentalSingularChain t.val (X.faceOrientationEquiv s t z)) := by
-  -- The inclusion of the face is built on `X.face s`, here and in the statement, and not as
-  -- `ContinuousMap.subtypeVal _`: that map would be typed on `↥(X.stratum ⁻¹' Iic s)`, the carrier
-  -- of `X.face s` only by unfolding `PLCell.face`, and the rewrites by
-  -- `OrderedTriangulation.Realizes.coe_simplicialMap` below, like those by this theorem in
-  -- `fundamentalSimplicialChain_comp_val`, then fail to match.
   have hR : (X.face s).triangulation.Realizes X.triangulation (X.faceVertexEmb s)
-      (⟨Subtype.val, continuous_subtypeVal⟩ : C(X.face s, X)) :=
-    realizes_faceVertexEmb
+      (X.faceVal s) := by
+    rw [coe_faceVal]
+    exact realizes_faceVertexEmb
   have hsupp : ∀ c ∈ ((X.face s).fundamentalChain t z).support,
       StrictMonoOn (X.faceVertexEmb s) (↑c.val.val : Set (X.face s).triangulation.ι) :=
     fun _ _ ↦ strictMono_faceVertexEmb.strictMonoOn _
@@ -105,8 +100,7 @@ theorem singularChains_map_val_fundamentalSingularChain (s : X.Idx) (t : (X.face
     (congrArg (fun i ↦ ModuleCat.Hom.hom (Iso.hom i) y)
       (HomologicalComplex.XIsoOfEq_rfl ((singularChains (ULift.{u} ℤ)).obj (TopCat.of X))
         (X.dim t.val))).trans (ModuleCat.id_apply _ y)
-  -- The inclusion `Subtype.val` is typed on the subtype that the face is by definition, and the
-  -- degrees `(X.face s).dim t` and `X.dim t.val` agree only by definition, so both sides are
+  -- The degrees `(X.face s).dim t` and `X.dim t.val` agree only by definition, so both sides are
   -- unfolded by `Eq.trans` and `exact` rather than by rewriting.
   refine (congrArg _ (fundamentalSingularChain_apply t z)).trans <|
     (hR.singularChains_map_affineSingularChainLinearMap _
