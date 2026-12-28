@@ -7,12 +7,11 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.Sphere
 public import TauCeti.Geometry.Sphere.Circle
-import TauCeti.AlgebraicTopology.Singular.Reduced
 
 /-!
 # The singular homology of `ℝ / pℤ` with coefficients in a ring
 
-For `p > 0` and a ring `k : Type`, this file computes the singular homology of the additive
+For `p ≠ 0` and a ring `k : Type`, this file computes the singular homology of the additive
 circle `ℝ / pℤ` (`AddCircle p`) with coefficients `ModuleCat.of k k`, by carrying Tau Ceti's
 results on `TopCat.sphere 1` along the homeomorphism `AddCircle.homeomorphSphere`. With
 `k = ULift ℤ` and `p = 1` these are the coefficients of orientation modules and the model circle.
@@ -28,8 +27,20 @@ results on `TopCat.sphere 1` along the homeomorphism `AddCircle.homeomorphSphere
   it is path-connected.
 * In degrees `q ≥ 2` the homology vanishes, with coefficients in any object of an abelian
   category (`AddCircle.isZero_singularHomology_of_two_le`).
-* Hence the homology is a free `k`-module in every degree (`AddCircle.free_singularHomology`),
-  and so projective, as the Künneth theorem for a factor with projective homology asks.
+* With coefficients in any free `k`-module, the homology is free in every degree
+  (`AddCircle.free_singularHomology`), and so projective, as the Künneth theorem for a factor with
+  projective homology asks. This is Tau Ceti's `ModuleCat.free_singularHomology_sphere` carried
+  along the homeomorphism, as Tau Ceti's `ModuleCat.free_singularHomology_pi_addCircle` does for
+  a torus.
+
+The generator section adapts Tau Ceti's `TopCatSphereGenerator` section of
+`Singular/Sphere.lean`: the proofs of
+`AddCircle.singularHomologyGeneratorCoord_singularHomologyGenerator` and
+`AddCircle.existsUnique_eq_smul_singularHomologyGenerator` follow those of
+`TauCeti.singularHomologyTopCatSphereGeneratorCoord_singularHomologyTopCatSphereGenerator` and
+`TauCeti.exists_eq_smul_singularHomologyTopCatSphereGenerator`. The proof of
+`AddCircle.isZero_singularHomology_of_two_le` follows that of
+`TauCeti.isZero_singularHomology_circle_of_two_le`.
 
 ## References
 
@@ -48,7 +59,7 @@ namespace AddCircle
 
 universe u v
 
-variable (p : ℝ) [Fact (0 < p)]
+variable (p : ℝ) [NeZero p]
 
 section Generator
 
@@ -61,13 +72,13 @@ def singularHomologyGenerator :
     ((singularHomologyFunctor (ModuleCat.{0} k) 1).obj (ModuleCat.of k k)).obj
       (TopCat.of (AddCircle p)) :=
   ((singularHomologyFunctor (ModuleCat.{0} k) 1).obj (ModuleCat.of k k)).map
-    (TopCat.isoOfHomeo (homeomorphSphere.{0} (Fact.out : 0 < p).ne')).inv
+    (TopCat.isoOfHomeo (homeomorphSphere.{0} (NeZero.ne p))).inv
     (singularHomologyTopCatSphereGenerator k 0)
 
 theorem singularHomologyGenerator_def :
     singularHomologyGenerator p k =
       ((singularHomologyFunctor (ModuleCat.{0} k) 1).obj (ModuleCat.of k k)).map
-        (TopCat.isoOfHomeo (homeomorphSphere.{0} (Fact.out : 0 < p).ne')).inv
+        (TopCat.isoOfHomeo (homeomorphSphere.{0} (NeZero.ne p))).inv
         (singularHomologyTopCatSphereGenerator k 0) :=
   (rfl)
 
@@ -79,16 +90,14 @@ def singularHomologyGeneratorCoord :
     ((singularHomologyFunctor (ModuleCat.{0} k) 1).obj (ModuleCat.of k k)).obj
       (TopCat.of (AddCircle p)) ≃ₗ[k] k :=
   (((singularHomologyFunctor (ModuleCat.{0} k) 1).obj (ModuleCat.of k k)).mapIso
-      (TopCat.isoOfHomeo (homeomorphSphere.{0} (Fact.out : 0 < p).ne'))).toLinearEquiv.trans
+      (TopCat.isoOfHomeo (homeomorphSphere.{0} (NeZero.ne p)))).toLinearEquiv.trans
     (singularHomologyTopCatSphereGeneratorCoord k 0)
 
 /-- The inverse of the coordinate sends `1` to the generator. -/
 @[simp]
 theorem singularHomologyGeneratorCoord_symm_one :
     (singularHomologyGeneratorCoord p k).symm 1 = singularHomologyGenerator p k := by
-  rw [singularHomologyGeneratorCoord, LinearEquiv.symm_trans_apply,
-    singularHomologyTopCatSphereGeneratorCoord_symm_one, Iso.toLinearEquiv_symm,
-    Iso.toLinearEquiv_apply, Iso.symm_hom, Functor.mapIso_inv, singularHomologyGenerator_def]
+  simp [singularHomologyGeneratorCoord, singularHomologyGenerator_def]
 
 /-- The coordinate of the generator is `1`. -/
 @[simp]
@@ -123,21 +132,17 @@ theorem isZero_singularHomology_of_two_le {C : Type u} [Category.{v} C] [HasCopr
   obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le' hq
   exact (isZero_singularHomologyFunctor_topCatSphere_of_ne.{0} R (n := 1) (q := q + 1)
     (by lia)).of_iso (((singularHomologyFunctor C (q + 2)).obj R).mapIso
-      (TopCat.isoOfHomeo (homeomorphSphere.{0} (Fact.out : 0 < p).ne')))
+      (TopCat.isoOfHomeo (homeomorphSphere.{0} (NeZero.ne p))))
 
-/-- **The homology of `ℝ / pℤ` with coefficients in a ring `k` is a free `k`-module in every
-degree**, being isomorphic to `k` in degrees `0` and `1` and zero in higher degrees. In particular
-it is projective. -/
-instance free_singularHomology (k : Type) [Ring k] (q : ℕ) :
-    Module.Free k (((singularHomologyFunctor (ModuleCat.{0} k) q).obj (ModuleCat.of k k)).obj
-      (TopCat.of (AddCircle p))) := by
-  rcases q with _ | _ | q
-  · exact Module.Free.of_equiv
-      (asIso ((TopCat.of (AddCircle p)).singularHomology₀ε (ModuleCat.of k k))).toLinearEquiv.symm
-  · exact Module.Free.of_equiv (singularHomologyGeneratorCoord p k).symm
-  · have := ModuleCat.isZero_iff_subsingleton.mp
-      (isZero_singularHomology_of_two_le p (ModuleCat.of k k) (q := q + 2) (by lia))
-    infer_instance
+/-- **The homology of `ℝ / pℤ` with coefficients in a free module is free in every degree**:
+Tau Ceti's `ModuleCat.free_singularHomology_sphere`, carried along the homeomorphism
+`AddCircle.homeomorphSphere`. In particular it is projective. -/
+instance free_singularHomology {k : Type} [Ring k] (M : ModuleCat.{0} k) [Module.Free k M]
+    (q : ℕ) :
+    Module.Free k (((singularHomologyFunctor (ModuleCat.{0} k) q).obj M).obj
+      (TopCat.of (AddCircle p))) :=
+  .of_equiv (((singularHomologyFunctor (ModuleCat.{0} k) q).obj M).mapIso
+    (TopCat.isoOfHomeo (homeomorphSphere.{0} (NeZero.ne p)))).toLinearEquiv.symm
 
 end AddCircle
 
