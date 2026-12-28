@@ -230,11 +230,7 @@ theorem cospanHom_comp {j j' k l : J} (f : j ⟶ k) (g : j' ⟶ k) (a : k ⟶ l)
       CircleCell.Hom.baseIso (c.cospanHom (f ≫ a) (g ≫ a)
         (by rw [Functor.map_comp, Functor.map_comp, MFSet.comp_map, MFSet.comp_map, h])) := by
     rw [cospanHom_baseIso, cospanHom_baseIso]
-    have e : ∀ {A B C D : PLCell} (x : A ⟶ C) (y : B ⟶ C) (z : C ⟶ D),
-        x ≫ inv y = (x ≫ z) ≫ inv (y ≫ z) := fun x y z => by simp
-    rw [e _ _ (MFSet.cellMap (F ⋙ baseFunctor) a
-      (by rw [Functor.map_comp, MFSet.comp_map] : _ = ((F ⋙ baseFunctor).map (f ≫ a)).map i))]
-    simp only [MFSet.cellMap_comp]
+    exact MFSet.cellMap_comp_inv_cellMap_comp _ f g a _ _ _ _
   refine CircleCell.hom_ext hb (funext fun n => ?_)
   rw [cospanHom_shift_apply, cospanHom_shift_apply, ← hb, F.map_comp, F.map_comp,
     comp_shift_apply, comp_shift_apply]
@@ -259,7 +255,7 @@ theorem cospanHom_comp {j j' k l : J} (f : j ⟶ k) (g : j' ⟶ k) (a : k ⟶ l)
     -- The morphisms of bases of `F ⋙ baseFunctor` are those of `F` (`baseFunctor_map`).
     exact hn.symm
 
-variable [IsFiltered J]
+variable [IsFilteredOrEmpty J]
 
 /-- In a filtered diagram, the isomorphism of bases of `SpaceCocone.cospanHom` is the comparison
 isomorphism of cells `SymplecticGeometry.MFSet.cellComparison`. -/
