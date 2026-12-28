@@ -407,9 +407,8 @@ towards its attached cylinder. -/
 theorem eq_parentDart_or_exists_parentDart_eq_rev {e : (serreGraph D.data).E}
     (hs : (serreGraph D.data).src e ∉ range D.cylinders) :
     e = D.parentDart ⟨_, hs⟩ ∨ ∃ v, D.parentDart v = (serreGraph D.data).rev e := by
-  rcases D.isTree.isAcyclic.crosses_or_crosses
-      (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
-      (D.isTree.nonempty_path _ (D.attachedCylinder ((serreGraph D.data).src e))) with h | h
+  rcases D.isTree.crosses_src_or_crosses_tgt e
+      (D.attachedCylinder ((serreGraph D.data).src e)) with h | h
   · exact .inl (eq_parentDart_of_isBetween rfl h.isBetween_tgt)
   -- Otherwise the source of `e` lies between its target and their common attached cylinder, so
   -- the target is not a cylinder, and the reverse of `e` is its branch towards the cylinders.

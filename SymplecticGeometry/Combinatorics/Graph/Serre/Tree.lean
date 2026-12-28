@@ -93,8 +93,7 @@ theorem IsTree.card_src_notMem_le [Finite Γ.V] (h : Γ.IsTree) {C : Set Γ.V} (
   -- from its target to `c`, and its target lies outside `C`.
   have hrev {e : Γ.E} (he : Γ.src e ∉ C) (hd : ¬Γ.Crosses (Γ.src e) c e) :
       Γ.Crosses (Γ.tgt e) c (Γ.rev e) ∧ Γ.tgt e ∉ C := by
-    have hcr := (h.isAcyclic.crosses_or_crosses (crosses_src_tgt (h.isAcyclic.src_ne_tgt e))
-      (h.nonempty_path _ c)).resolve_left hd
+    have hcr := (h.crosses_src_or_crosses_tgt e c).resolve_left hd
     exact ⟨crosses_rev.2 hcr, fun ht ↦ he (hC.mem_of_isBetween hc ht hcr.isBetween_src)⟩
   classical
   let F : {e // Γ.src e ∉ C} → {v // v ∉ C} × Bool := fun e ↦
