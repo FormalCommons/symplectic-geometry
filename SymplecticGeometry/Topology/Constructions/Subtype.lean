@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Constructions
+public import Mathlib.Topology.ContinuousOn
 public import SymplecticGeometry.Data.Subtype
 
 /-!
@@ -14,7 +15,9 @@ public import SymplecticGeometry.Data.Subtype
 `Subtype.mkD a d`, from `SymplecticGeometry.Data.Subtype`, is the point `⟨a, h⟩` of the subtype
 `{x // p x}` when `h : p a`, and the default point `d` otherwise. It turns a map `f : X → Y` whose
 values lie in the subtype near a point `x` into the map `fun y ↦ Subtype.mkD (f y) d` into the
-subtype, which is continuous at `x` when `f` is (`ContinuousAt.subtype_mkD`).
+subtype, which is continuous at `x` when `f` is (`ContinuousAt.subtype_mkD`). Within a set `s`,
+it is continuous at `x` when `f` is and the values of `f` lie in the subtype at `x` and near `x`
+in `s` (`ContinuousWithinAt.subtype_mkD`).
 
 Let `f : X → Y` be continuous at `x` and `s` a neighbourhood of `f x`. Then `f` maps a
 neighbourhood of `x` into `s`, so near `x` it factors through the inclusion of `s`: the map
@@ -28,6 +31,7 @@ with a derivative into an open subset of a manifold, which add the regularity of
 
 * `ContinuousAt.subtype_mkD`: `fun y ↦ Subtype.mkD (f y) d` is continuous at `x` when `f` is
   continuous at `x` and `f y` lies in the subtype for `y` near `x`.
+* `ContinuousWithinAt.subtype_mkD`: the same within a set.
 * `ContinuousAt.exists_subtypeVal_comp_eventuallyEq`: a map continuous at `x` lifts, near `x`,
   to a map into a given neighbourhood of `f x`, sending `x` to `f x`.
 -/
@@ -38,14 +42,24 @@ open Filter Topology
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
+/-- Let `f : X → Y` be continuous at `x` within `s`, with `f x` in the subtype `{z // p z}` and
+`f y` in it for `y` near `x` in `s`. Then `fun y ↦ Subtype.mkD (f y) d` is continuous at `x`
+within `s`, for every default point `d`. -/
+theorem ContinuousWithinAt.subtype_mkD {p : Y → Prop} {f : X → Y} {s : Set X} {x : X}
+    (hf : ContinuousWithinAt f s x) (hp : ∀ᶠ y in 𝓝[s] x, p (f y)) (hx : p (f x))
+    (d : Subtype p) : ContinuousWithinAt (fun y ↦ Subtype.mkD (f y) d) s x := by
+  refine IsEmbedding.subtypeVal.isInducing.continuousWithinAt_iff.2
+    (hf.congr_of_eventuallyEq ?_ (Subtype.coe_mkD_of_pos hx d))
+  filter_upwards [hp] with y hy
+  exact Subtype.coe_mkD_of_pos hy d
+
 /-- Let `f : X → Y` be continuous at `x`, with `f y` in the subtype `{z // p z}` for `y` near
 `x`. Then `fun y ↦ Subtype.mkD (f y) d` is continuous at `x`, for every default point `d`. -/
 theorem ContinuousAt.subtype_mkD {p : Y → Prop} {f : X → Y} {x : X} (hf : ContinuousAt f x)
     (hp : ∀ᶠ y in 𝓝 x, p (f y)) (d : Subtype p) :
-    ContinuousAt (fun y ↦ Subtype.mkD (f y) d) x := by
-  refine IsEmbedding.subtypeVal.isInducing.continuousAt_iff.2 (hf.congr ?_)
-  filter_upwards [hp] with y hy
-  exact (Subtype.coe_mkD_of_pos hy d).symm
+    ContinuousAt (fun y ↦ Subtype.mkD (f y) d) x :=
+  (continuousWithinAt_univ _ _).1 <| ((continuousWithinAt_univ _ _).2 hf).subtype_mkD
+    (by rwa [nhdsWithin_univ]) hp.self_of_nhds d
 
 /-- Let `f : X → Y` be continuous at `x` and `s` a neighbourhood of `f x`. Then `f` lifts to `s`
 near `x`: there is a map `g : X → s` with `g x = f x` whose composite with the inclusion of `s`

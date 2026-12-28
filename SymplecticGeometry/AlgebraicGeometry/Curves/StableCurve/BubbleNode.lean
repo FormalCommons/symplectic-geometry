@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -408,6 +408,17 @@ theorem extendBubbleNode_const {α : Type*} (a : α) :
   funext e
   rw [extendBubbleNode_def]
   rcases C.bubbleNodeDartEquiv f e with _ | _ | _ <;> rfl
+
+/-- If every value of `g` and the values `a` and `b` lie in a set `s`, so does every value of the
+extension of `g` by `a` and `b` to `C.bubbleNode f`. -/
+theorem extendBubbleNode_mem {α : Type*} {s : Set α} {g : (serreGraph C.data).E → α}
+    (hg : ∀ e, g e ∈ s) {a b : α} (ha : a ∈ s) (hb : b ∈ s)
+    (e : (serreGraph (C.bubbleNodeData f)).E) : C.extendBubbleNode f g a b e ∈ s := by
+  rw [extendBubbleNode_def]
+  rcases C.bubbleNodeDartEquiv f e with e | _ | _
+  · simpa only [Sum.elim_inl] using hg e
+  · simpa only [Sum.elim_inr, Bool.cond_false] using ha
+  · simpa only [Sum.elim_inr, Bool.cond_true] using hb
 
 /-- The zero function on the branches of `C`, extended by zero at both branches on the new
 sphere, is zero. -/

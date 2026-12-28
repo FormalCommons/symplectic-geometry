@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Basic
 public import SymplecticGeometry.Topology.Constructions.Subtype
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
@@ -37,7 +37,7 @@ fixed coordinates of the marks `inl k`, and the continuity then follows from
 `ContinuousAt.subtype_mkD`, as `TreeCurve.eventually_continuousAt_plumb` does.
 
 At node positions `0` and gluing parameters `0`, if `y` are coordinates of the actual special
-points of `C`, the regluing is `remarkBase` (`Smooth/Remark.lean`) at the position over
+points of `C`, the regluing is `remarkBase` (`Smooth/Remark/Basic.lean`) at the position over
 `C.toModuli hC` given by the points `ofHomogeneous (x j)` of the components of the marks `inr j`
 (`TreeCurve.fiberSmoothPoints`), for `x` near `x₀`
 (`TreeCurve.eventually_reglueBase_zero_eq_remarkBase`). Near `x₀` the coordinates of distinct
@@ -172,7 +172,8 @@ parameter `τ e.1 / u`, `u` the coordinate of `w` in that chart, has norm at mos
   `(((0, 0), x₀), w₀)`, for `w₀` off the special points, the cross ratios of the regluing with an
   extra point are `TreeCurve.reglueMoveCrossRatios`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove`: the regluing with
-  an extra point is continuous at every point near `(((0, 0), x₀), w₀)`.
+  an extra point is continuous at every point near `(((0, 0), x₀), w₀)`, for `w₀` off the special
+  points.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_coe_reglueMove_of_mark`,
   `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove_of_mark`: the same
   for `w₀` at the point of a mark of `v`.
@@ -196,39 +197,6 @@ open Set Filter Topology TauCeti NodalGluing OnePoint
 open scoped Matrix
 
 namespace SymplecticGeometry.StableCurve
-
-section RemarkMove
-
-open TreeCurve
-
-variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
-  {h : 3 ≤ Fintype.card (K ⊕ M)}
-
-/-- **`remarkMove` at the points of the glued curve.** For a stable tree `C` and points `x j` as
-in `TreeCurve.moveMarks`, `remarkMove` at the position `(C.toModuli hC, fiberSmoothPoints hC hn)`
-sends the point of the fibre at a point `P` of the glued curve of `C` to the stabilization of
-`C.moveMarks x` with the extra mark at `P`. -/
-theorem remarkMove_fiberSmoothPoints {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
-    {x : M → GluedCurve C.data} (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
-    (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k))) (P : GluedCurve C.data) :
-    remarkMove h (C.toModuli hC, fiberSmoothPoints hC hn) (fiberHomeomorph hC P) =
-      ((C.moveMarks x hx hn hm).addMark P).stabilize.toModuli
-        (isStable_stabilize (Fintype.le_card_option_of_le_card h) _) := by
-  rw [remarkMove_eq (mem_remarkPositions_fiberSmoothPoints h hC hx hn hm) hC rfl
-    (proj_fiberHomeomorph hC _)]
-  -- The marks of both trees are at the same points, by `fiberPoints_fiberSmoothPoints`; the proofs
-  -- that `moveMarks` takes differ, so the equality goes through a general `f`.
-  have key : ∀ f : M → GluedCurve C.data, f = x → ∀ h₁ h₂ h₃ (Q : GluedCurve C.data), Q = P →
-      ((C.moveMarks f h₁ h₂ h₃).addMark Q).crossRatios =
-        ((C.moveMarks x hx hn hm).addMark P).crossRatios := by
-    rintro f rfl _ _ _ Q rfl
-    rfl
-  ext q
-  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_stabilize,
-    key _ (fiberPoints_fiberSmoothPoints hC rfl hn _) _ _ _ _
-      ((fiberHomeomorph hC).symm_apply_apply _)]
-
-end RemarkMove
 
 namespace TreeCurve
 

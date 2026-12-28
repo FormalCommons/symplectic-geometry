@@ -98,7 +98,8 @@ def prodAssoc : (Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'') :=
       exact h
 
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
--- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`, except
+-- the shifts of the inverse, which are `-0` and given by `isoOfBaseIso_inv_shift_apply` as a term.
 @[simp]
 theorem prodAssoc_hom_spaceMap :
     Hom.spaceMap (prodAssoc Y Y' Y'').hom =
@@ -129,7 +130,7 @@ theorem prodAssoc_inv_base : Hom.base (prodAssoc Y Y' Y'').inv = (prodBaseAssoc 
 theorem prodAssoc_inv_shift_apply (q : Y.base.ι × (Y'.base.ι × Y''.base.ι))
     (n : (Y.prodBase (Y'.prod Y'')).cell q) :
     Hom.shift (prodAssoc Y Y' Y'').inv q n = 0 :=
-  (rfl)
+  isoOfBaseIso_inv_shift_apply ..
 
 /-- At the index `p`, the associator of circle MF-sets is the associator
 `CircleCell.prodAssoc` of the circle cells of the three coordinates of `p`. -/
@@ -215,8 +216,7 @@ theorem prodBaseAssoc_pentagon :
         prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom =
       (prodBaseAssoc (Y₁.prod Y₂) Y₃ Y₄).hom ≫ (prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
   -- `prodBaseMap_prodMap_comp_prodBaseAssoc_hom`: their target cells are those of the composites
   -- only up to definitional equality, so `rw` fails.
