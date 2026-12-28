@@ -10,6 +10,7 @@ public import TauCeti.Dynamics.Flow.ExitTime
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import Mathlib.Topology.Order.IntermediateValue
 import SymplecticGeometry.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.SuperlevelExit
 
@@ -140,9 +141,7 @@ theorem brokenTrajectoryTransitTime_eq_ofReal_sub_levelCrossingTime
     exact hba.ne (hτb.symm.trans hτa))
   have hlt : levelCrossingTime φ f a z < levelCrossingTime φ f b z :=
     hzs.lt_iff_gt.1 (hτb.trans_lt (hba.trans_eq hτa.symm))
-  have hxc : ∀ (j : Fin 2) t, φ t (![p, r] j) = ![p, r] j := fun j t ↦ by
-    fin_cases j
-    exacts [fixed_of_mem_unstableSet hz.1 t, fixed_of_mem_stableSet hz.2 t]
+  have hxc := fixed_of_chain (x := ![p, r]) (z := ![z]) fun j ↦ by fin_cases j; exact hz
   have hma := brokenTrajectoryLevelPoint_eq (k := 1) (x := ![p, r]) (z := ![z])
     (m := φ (levelCrossingTime φ f a z) z) hf hstrict hdense rfl rfl hxc
     (fun j ↦ by fin_cases j; exact hpr) (fun j ↦ by fin_cases j; exact hz)
