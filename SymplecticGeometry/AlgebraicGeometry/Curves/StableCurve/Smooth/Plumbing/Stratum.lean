@@ -43,7 +43,10 @@ coordinate, affine in `s` (`TreeCurve.stratumChart_smul_stratumPoint`). The para
 which these points stay pairwise distinct on each component form an open neighbourhood
 `TreeCurve.stratumParams C` of `0` (`TreeCurve.stratumParams_mem_nhds`), and on it the moved tree
 is `TreeCurve.stratumDeform C s hs`. At `s = 0` it is `C` (`TreeCurve.stratumDeform_zero`), and
-it is stable when `C` is (`TreeCurve.isStable_stratumDeform_iff`). In the moved tree the
+it is stable when `C` is (`TreeCurve.isStable_stratumDeform_iff`). A special point at the
+projection of a mark onto `v` is the mark, if it lies on `v`, and otherwise the flag point of the
+branch out of `v` toward it
+(`TreeCurve.eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward`). In the moved tree the
 projection of a mark onto a component is the moved special point at its projection in `C`
 (`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`). Where the
 flag points stay, a mark projects onto every component other than its own at the same flag point
@@ -236,23 +239,34 @@ theorem crosses_serreGraph_moveSpecialPoints_iff {u w : C.V} {e : C.Flag × Bool
       (serreGraph C.data).Crosses u w e :=
   (serreGraphMoveSpecialPointsIso hx).crosses_equivV_iff
 
+/-- **The special point at the projection of a mark.** If the special point `q` sits at the
+projection of the mark of `i` onto `v`, then either the mark lies on `v` and `q` is the mark, or
+`q` is the flag point of a branch `e` out of `v` on the path in the tree from `v` to the component
+of the mark. -/
+theorem eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward {v : C.V} {i : L}
+    {q : C.Flag × Bool ⊕ L} (hq : C.marking.specialPoint q = ⟨v, C.pointToward v i⟩) :
+    ((C.marking.point i).1 = v ∧ q = .inr i) ∨
+      ∃ e, (serreGraph C.data).src e = v ∧
+        (serreGraph C.data).Crosses v (C.marking.point i).1 e ∧ q = .inl e := by
+  by_cases hi : (C.marking.point i).1 = v
+  · exact .inl ⟨hi, C.marking.eq_of_specialPoint_snd_eq
+      (by rw [hq, Marking.specialPoint_inr, hi])
+      (by rw [hq, Marking.specialPoint_inr, pointToward_of_fst_eq hi])⟩
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hi)
+  exact .inr ⟨e, hs, he, C.marking.eq_of_specialPoint_snd_eq
+    ((congrArg Sigma.fst hq).trans (hs.symm.trans (C.marking.fst_specialPoint_inl e).symm))
+    (((congrArg Sigma.snd hq).trans (pointToward_eq_flagPoint hs he)).trans
+      (congrArg Sigma.snd (C.marking.specialPoint_inl e).symm))⟩
+
 /-- **The projections of the marks after moving the special points.** If the projection of the
 mark of `i` onto `v` is the special point `q` of `v`, then after moving the special points it is
 the new position `x q`. -/
 theorem pointToward_moveSpecialPoints {v : C.V} {i : L} {q : C.Flag × Bool ⊕ L}
     (hq : C.marking.specialPoint q = ⟨v, C.pointToward v i⟩) :
     (C.moveSpecialPoints x hx).pointToward v i = x q := by
-  by_cases hi : (C.marking.point i).1 = v
-  · obtain rfl : q = .inr i := C.marking.eq_of_specialPoint_snd_eq
-      (by rw [hq, Marking.specialPoint_inr, hi])
-      (by rw [hq, Marking.specialPoint_inr, pointToward_of_fst_eq hi])
-    exact pointToward_of_fst_eq (C := C.moveSpecialPoints x hx) hi
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (Ne.symm hi)
-  have he₀ := C.marking.specialPoint_inl e
-  obtain rfl : q = .inl e := C.marking.eq_of_specialPoint_snd_eq
-    ((congrArg Sigma.fst hq).trans (hs.symm.trans (C.marking.fst_specialPoint_inl e).symm))
-    (((congrArg Sigma.snd hq).trans (pointToward_eq_flagPoint hs he)).trans
-      (congrArg Sigma.snd he₀.symm))
+  rcases eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward hq with
+    ⟨hi, rfl⟩ | ⟨e, hs, he, rfl⟩
+  · exact pointToward_of_fst_eq (C := C.moveSpecialPoints x hx) hi
   have hs' : (serreGraph (C.moveSpecialPoints x hx).data).src e = v :=
     ((serreGraphMoveSpecialPointsIso hx).map_src e).trans hs
   have he' : (serreGraph (C.moveSpecialPoints x hx).data).Crosses v
