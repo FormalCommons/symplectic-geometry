@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Augment
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.CircleShearBase
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
@@ -19,18 +20,22 @@ Let `Y` be a circle MF-set and `X` a space with an action of `Circle`. An equiva
 `(i, σ)` of degree `n` of the equivariant chains of `Y` on `X`
 (`SymplecticGeometry.CircleMFSet.chains`) is a map `σ` from the total cell
 `(Y.base.cell i) × S¹` to `X × Y.space`. Forgetting the equivariance and the second component,
-`(i, Prod.fst ∘ σ)` is a generator of degree `n + 1` of the chains
-`SymplecticGeometry.MFSet.chains Y.toMFSet X R` of the MF-set of total cells
-(`SymplecticGeometry.CircleMFSet.EquivariantFamily.transfer`). The **transfer** sends the summand
-of `(i, σ)`, the orientation module of the greatest stratum of the base cell, to the summand of
-`(i, Prod.fst ∘ σ)`, the orientation module of the greatest stratum of the total cell, by the
-product `z ↦ z ⊗ w` with a fixed orientation `w` of the model circle, through
-`SymplecticGeometry.PLCell.orientationProd` [Pardon2016, §8.7]. The base comes first in this
-product orientation, so the transfer commutes with the differentials with no sign: the strata
-of codimension one of the total cell are the `(s, ⊤)` with `s` of codimension one in the base,
-the face of `(i, Prod.fst ∘ σ)` at `(s, ⊤)` is the transfer of the face of `(i, σ)` at `s`, and its
-face coefficient is that of the base tensored with `w`
-(`SymplecticGeometry.MFSet.faceCoeff_circleShear_orientationProd_tmul`).
+`Prod.fst ∘ σ` is a continuous map from the total cell to `X`. This is a morphism of families
+over the MF-set of bases, `SymplecticGeometry.CircleMFSet.equivariantFamilyFst`, to the family
+over the bases (`SymplecticGeometry.MFSet.Family.circleShearBase`) of the family of continuous
+maps of the MF-set of total cells `Y.toMFSet`, which is the sheared product
+`SymplecticGeometry.MFSet.circleShear` of `Y.base` with the circle.
+
+The **transfer** is the map of chains of this morphism followed by the map of degree one
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear w` of that family, for a fixed orientation
+`w` of the model circle [Pardon2016, §8.7]. It sends the summand of `(i, σ)`, the orientation
+module of the greatest stratum of the base cell, to the summand of the generator
+`(i, Prod.fst ∘ σ)` of degree `n + 1` of the chains
+`SymplecticGeometry.MFSet.chains Y.toMFSet X R`,
+the orientation module of the greatest stratum of the total cell, by the product `z ↦ z ⊗ w`
+(`SymplecticGeometry.PLCell.orientationProdCircle`). Both maps commute with the differentials, so
+the transfer does, with no sign, since the base comes first in the product orientation
+(`SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear`).
 
 All of this holds for every element `w` of the orientation module of the model circle, so the
 transfer takes `w` as an argument; it is a generator of that module that gives the transfer of
@@ -41,9 +46,11 @@ degree `n` to degree `n + 1`; over a commutative ring `R`, it is the map of comp
 `SymplecticGeometry.CircleMFSet.transfer` to the complex `ChainComplex.truncate` of the chains of
 the MF-set of total cells, whose module in degree `n` is that of degree `n + 1`, with the same
 differential. It is natural in continuous equivariant maps of `X`, through
-`SymplecticGeometry.MFSet.intChainsMap`, and in morphisms of circle MF-sets, through
-`SymplecticGeometry.MFSet.intChainsPushforward` along the morphisms
-`SymplecticGeometry.CircleMFSet.Hom.toMFSet f` of MF-sets of total cells, which are
+`SymplecticGeometry.MFSet.intChainsMap`, since the first component commutes with them and
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear` is natural in morphisms of families
+(`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`). It is natural in
+morphisms of circle MF-sets, through `SymplecticGeometry.MFSet.intChainsPushforward` along the
+morphisms `SymplecticGeometry.CircleMFSet.Hom.toMFSet f` of MF-sets of total cells, which are
 `SymplecticGeometry.CircleMFSet.forget.map f`,
 since the transport of product orientations along the isomorphisms of total cells of a morphism
 transports the base factor only
@@ -51,8 +58,8 @@ transports the base factor only
 
 ## Main definitions
 
-* `SymplecticGeometry.CircleMFSet.EquivariantFamily.transfer`: the generator of the MF-set of
-  total cells of an equivariant generator.
+* `SymplecticGeometry.CircleMFSet.equivariantFamilyFst`: the first component of equivariant maps,
+  as a morphism of families over the MF-set of bases.
 * `SymplecticGeometry.CircleMFSet.intTransfer`: the transfer over `ℤ`, of degree one.
 * `SymplecticGeometry.CircleMFSet.transfer`: the transfer over `R`, as a map of complexes to the
   truncation of the chains of the MF-set of total cells.
@@ -93,98 +100,64 @@ section Int
 
 variable {Y Z : CircleMFSet.{v}} {X : Type w} [TopologicalSpace X] [MulAction Circle X]
 
-namespace EquivariantFamily
+variable (Y X) in
+/-- The **first component** as a morphism of families over the MF-set of bases: it sends an
+equivariant map `σ` from the total cell of `i` to `X × Y.space` to its first component
+`Prod.fst ∘ σ`, a continuous map from the total cell to `X`, an element of the family over the
+bases (`SymplecticGeometry.MFSet.Family.circleShearBase`) of the family of continuous maps of the
+MF-set of total cells. -/
+def equivariantFamilyFst :
+    (Y.equivariantFamily X).Hom (Y.toMFSet.cellMapFamily X).circleShearBase where
+  app _ σ := ContinuousMap.fst.comp (EquivariantCellMap.map (X := X) σ)
+  -- Both sides are the first component of the map of `σ`, read through the inverse of the face
+  -- identification of total cells at `(t, ⊤)` (`equivariantFamily_res_map_apply`).
+  app_res i t σ := ContinuousMap.ext fun x => congrArg Prod.fst
+    (equivariantFamily_res_map_apply (X := X) i t σ x)
 
-/-- The **transfer of an equivariant generator** `(i, σ)` of degree `n`: the generator of degree
-`n + 1` of the chains of the MF-set of total cells with the same index and the map `Prod.fst ∘ σ`
-from the total cell to `X`.
-
-It is `implicit_reducible`, so that the summand of the transfer is seen as the orientation module
-of the total cell of `g.idx`. -/
-@[expose, implicit_reducible]
-def transfer {n : ℕ} (g : (Y.equivariantFamily X).Generator n) :
-    (Y.toMFSet.cellMapFamily X).Generator (n + 1) where
-  idx := g.idx
-  dim_top := by rw [toMFSet_cell, CircleCell.dim_top_total, circleCell_base, g.dim_top]
-  val := ContinuousMap.fst.comp (EquivariantCellMap.map (X := X) g.val)
-
-/-- The index of the transfer of a generator is its index. -/
+/-- The first component of an equivariant map `σ`, at a point `x` of the total cell, is the first
+component of `σ x`. -/
 @[simp]
-theorem transfer_idx {n : ℕ} (g : (Y.equivariantFamily X).Generator n) :
-    (transfer g).idx = g.idx :=
+theorem equivariantFamilyFst_app_apply (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i)
+    (x : Y.toMFSet.cell i) :
+    DFunLike.coe (F := C(Y.toMFSet.cell i, X)) ((Y.equivariantFamilyFst X).app i σ) x =
+      (EquivariantCellMap.map (X := X) σ x).1 :=
   (rfl)
 
-/-- The map of the transfer of a generator is the first component of its map. -/
-@[simp]
-theorem transfer_val_apply {n : ℕ} (g : (Y.equivariantFamily X).Generator n)
-    (x : Y.toMFSet.cell (transfer g).idx) :
-    DFunLike.coe (F := C(Y.toMFSet.cell (transfer g).idx, X)) (transfer g).val x =
-      (EquivariantCellMap.map (X := X) g.val x).1 :=
-  (rfl)
-
-/-- The face of the transfer of a generator `g` at the stratum `(s, ⊤)` of its total cell, with
-`s` of codimension one in the base cell, is the transfer of the face of `g` at `s`. -/
-theorem face_transfer {n : ℕ} (g : (Y.equivariantFamily X).Generator (n + 1))
-    (s : (Y.base.cell g.idx).Idx) (hs : (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1)
-    (hs' : (Y.toMFSet.cell (transfer g).idx).dim ⊤ = (Y.toMFSet.cell (transfer g).idx).dim
-      ((s, ⊤) : (Y.base.cell g.idx).Idx × PLCell.circle.Idx) + 1) :
-    (transfer g).face ((s, ⊤) : (Y.base.cell g.idx).Idx × PLCell.circle.Idx) hs' =
-      transfer (g.face s hs) :=
-  -- Both have the index `Y.base.faceIdx g.idx s`, and the map of both is the map of `g`, read
-  -- through the inverse of the face identification of total cells at `(s, ⊤)`
-  -- (`SymplecticGeometry.CircleMFSet.EquivariantFamily.face_val_map_apply`).
-  MFSet.CellMapFamily.generator_ext rfl fun x => by
-    rw [eqToHom_refl, CategoryTheory.id_apply, transfer_val_apply,
-      EquivariantFamily.face_val_map_apply, MFSet.CellMapFamily.face_val_apply, transfer_val_apply]
-    -- The index `(transfer g).idx` is `g.idx` by definition (`transfer_idx`); `rw` cannot
-    -- replace it, since the type of `x` depends on it.
-    rfl
-
-end EquivariantFamily
-
-/-- The product orientation of an orientation `z` of the greatest stratum of the base cell of `i`
-with an orientation `w` of the model circle, an orientation of the greatest stratum of the total
-cell. -/
-def orientationTransfer (w : PLCell.circle.orientation ⊤) (i : Y.base.ι) :
-    (Y.base.cell i).orientation ⊤ →ₗ[ℤ] (Y.toMFSet.cell i).orientation ⊤ :=
-  ((Y.base.cell i).orientationProd PLCell.circle ⊤ ⊤).toLinearMap ∘ₗ
-    (TensorProduct.mk ℤ _ _).flip w
-
-/-- `SymplecticGeometry.CircleMFSet.orientationTransfer` sends `z` to the product orientation
-`z ⊗ w`. -/
-theorem orientationTransfer_apply (w : PLCell.circle.orientation ⊤) (i : Y.base.ι)
-    (z : (Y.base.cell i).orientation ⊤) :
-    orientationTransfer w i z =
-      (Y.base.cell i).orientationProd PLCell.circle ⊤ ⊤ (z ⊗ₜ w) :=
-  (rfl)
-
-open scoped Classical in
 variable (X) in
 /-- The **transfer** over `ℤ` from the equivariant chains of degree `n` of a circle MF-set `Y` to
 the chains of degree `n + 1` of its MF-set of total cells, for an orientation `w` of the model
-circle: it sends the summand of a generator `g` to the summand of its transfer
-`SymplecticGeometry.CircleMFSet.EquivariantFamily.transfer g` by `z ↦ z ⊗ w`. -/
+circle: the map of chains of the first component
+`SymplecticGeometry.CircleMFSet.equivariantFamilyFst`, followed by the map of degree one
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear w n` of the family of continuous maps of the
+MF-set of total cells. It sends the summand of a generator `(i, σ)` to the summand of the
+generator `(i, Prod.fst ∘ σ)` of degree `n + 1`, by `z ↦ z ⊗ w`. -/
 def intTransfer (w : PLCell.circle.orientation ⊤) (n : ℕ) :
     (Y.equivariantFamily X).intChains n →ₗ[ℤ] (Y.toMFSet.cellMapFamily X).intChains (n + 1) :=
-  DirectSum.toModule ℤ ((Y.equivariantFamily X).Generator n)
-    ((Y.toMFSet.cellMapFamily X).intChains (n + 1)) fun g =>
-    (Y.toMFSet.cellMapFamily X).intChainsLof (EquivariantFamily.transfer g) ∘ₗ
-      orientationTransfer w g.idx
+  (Y.toMFSet.cellMapFamily X).intChainsCircleShear w n ∘ₗ
+    intChainsMap (Y.equivariantFamilyFst X) n
 
-/-- The transfer sends the summand of a generator `g` to the summand of its transfer, by
-`z ↦ z ⊗ w`. -/
+/-- `SymplecticGeometry.CircleMFSet.intTransfer` is the map of degree one
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear` after the map of chains of the first
+component. -/
+theorem intTransfer_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    intTransfer (Y := Y) X w n =
+      (Y.toMFSet.cellMapFamily X).intChainsCircleShear w n ∘ₗ
+        intChainsMap (Y.equivariantFamilyFst X) n :=
+  (rfl)
+
+/-- The transfer sends the summand of a generator `g` to the summand of the shift of its first
+component, by `z ↦ z ⊗ w`. -/
 @[simp]
 theorem intTransfer_intChainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
     (g : (Y.equivariantFamily X).Generator n) (z : (Y.base.cell g.idx).orientation ⊤) :
     intTransfer X w n ((Y.equivariantFamily X).intChainsLof g z) =
-      (Y.toMFSet.cellMapFamily X).intChainsLof (EquivariantFamily.transfer g)
-        (orientationTransfer w g.idx z) := by
-  classical
-  rw [intTransfer, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply]
-
--- The differential sums over the strata of codimension one of a cell; this makes them a
--- `Fintype`.
-attribute [local instance] PLCell.fintypeCodimOne
+      (Y.toMFSet.cellMapFamily X).intChainsLof (g.map (Y.equivariantFamilyFst X)).circleShearShift
+        ((Y.base.cell g.idx).orientationProdCircle w z) := by
+  rw [intTransfer_def, LinearMap.comp_apply, intChainsMap_intChainsLof,
+    intChainsCircleShear_intChainsLof]
+  -- The index of `g.map _` is `g.idx` by definition (`Generator.map_idx`); `rw` cannot replace
+  -- it, since the type of the orientation depends on it.
+  rfl
 
 /-- The transfer commutes with the differentials: the differential of the chains of the MF-set of
 total cells after the transfer from degree `n + 1` is the transfer from degree `n` after the
@@ -193,40 +166,25 @@ product orientation. -/
 theorem intDifferential_comp_intTransfer (w : PLCell.circle.orientation ⊤) (n : ℕ) :
     (Y.toMFSet.cellMapFamily X).intDifferential (n + 1) ∘ₗ intTransfer X w (n + 1) =
       intTransfer X w n ∘ₗ (Y.equivariantFamily X).intDifferential n := by
-  refine intChains_hom_ext (M := (Y.toMFSet.cellMapFamily X).intChains (n + 1)) fun g =>
-    LinearMap.ext fun z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intTransfer_intChainsLof, intDifferential_intChainsLof, intDifferential_intChainsLof,
-    map_finsum _ (Set.toFinite _)]
-  -- The strata of codimension one of the total cell are the `(s, ⊤)` with `s` of codimension one
-  -- in the base cell, since the model circle has a single stratum
-  -- (`PLCell.finsum_codimOne_prod_of_isEmpty`).
-  refine (PLCell.finsum_codimOne_prod_of_isEmpty (Y.base.cell g.idx) PLCell.circle _).trans
-    (finsum_congr fun s => ?_)
-  rw [intTransfer_intChainsLof]
-  -- The face coefficient of the total cell at `(s, ⊤)` is that of the base tensored with `w`.
-  -- The lemma is stated for `MFSet.circleShear` and `PLCell.orientationProd`; `Y.toMFSet` is
-  -- such a sheared product, and `orientationTransfer w` is `orientationProd` of `· ⊗ₜ w`, both
-  -- by definition (`orientationTransfer_apply`), which `rw` cannot use here since the types of
-  -- the orientations depend on them.
-  exact intChainsLof_congr (EquivariantFamily.face_transfer g s.val s.property _)
-    (heq_of_eq (MFSet.faceCoeff_circleShear_orientationProd_tmul g.idx s.val s.property z w))
+  rw [intTransfer_def, intTransfer_def, ← LinearMap.comp_assoc,
+    intDifferential_comp_intChainsCircleShear, LinearMap.comp_assoc,
+    intDifferential_comp_intChainsMap, LinearMap.comp_assoc]
 
 /-! ### Naturality -/
 
 variable {X' : Type w} [TopologicalSpace X'] [MulAction Circle X']
 
-/-- The transfer of the image of an equivariant generator under a continuous equivariant map
-`f : X → X'` is the image under `f` of its transfer. -/
-theorem EquivariantFamily.transfer_map (f : C(X, X'))
-    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) {n : ℕ}
-    (g : (Y.equivariantFamily X).Generator n) :
-    transfer (g.map (Y.equivariantFamilyMap f hf)) =
-      MFSet.CellMapFamily.postcomp f (transfer g) :=
-  MFSet.CellMapFamily.generator_ext rfl fun x => by
-    rw [eqToHom_refl, CategoryTheory.id_apply, transfer_val_apply, MFSet.CellMapFamily.postcomp_val,
-      ContinuousMap.comp_apply, transfer_val_apply, Generator.map_val, equivariantFamilyMap_app,
-      EquivariantCellMap.postcomp_map_apply]
+/-- The first component commutes with continuous equivariant maps `f : X → X'`: the first
+component after the morphism of families of equivariant maps induced by `f` is the morphism of
+families over the bases of the composite with `f`, after the first component. -/
+theorem equivariantFamilyMap_comp_equivariantFamilyFst (f : C(X, X'))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
+    (Y.equivariantFamilyMap f hf).comp (Y.equivariantFamilyFst X') =
+      (Y.equivariantFamilyFst X).comp (Y.toMFSet.cellMapFamilyMap f).circleShearBase :=
+  MFSet.Family.Hom.ext fun i σ => ContinuousMap.ext fun x => by
+    rw [Hom.comp_app, Hom.comp_app, Hom.circleShearBase_app, MFSet.cellMapFamilyMap_app,
+      ContinuousMap.comp_apply, equivariantFamilyFst_app_apply, equivariantFamilyFst_app_apply,
+      equivariantFamilyMap_app, EquivariantCellMap.postcomp_map_apply]
 
 /-- The transfer is natural in continuous equivariant maps `f : X → X'`: the map of chains of the
 MF-set of total cells induced by `f` after the transfer is the transfer after the map of
@@ -235,26 +193,25 @@ theorem intTransfer_comp_intChainsMap (w : PLCell.circle.orientation ⊤) (f : C
     (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (n : ℕ) :
     Y.toMFSet.intChainsMap f (n + 1) ∘ₗ intTransfer X w n =
       intTransfer X' w n ∘ₗ intChainsMap (Y.equivariantFamilyMap f hf) n := by
-  refine intChains_hom_ext (M := (Y.toMFSet.cellMapFamily X').intChains (n + 1)) fun g =>
-    LinearMap.ext fun z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intTransfer_intChainsLof, MFSet.intChainsMap_intChainsLof, intChainsMap_intChainsLof,
-    intTransfer_intChainsLof]
-  exact intChainsLof_congr (EquivariantFamily.transfer_map f hf g).symm HEq.rfl
+  rw [intTransfer_def, intTransfer_def, MFSet.intChainsMap_def, ← LinearMap.comp_assoc,
+    intChainsMap_comp_intChainsCircleShear, LinearMap.comp_assoc, LinearMap.comp_assoc,
+    ← intChainsMap_comp, ← intChainsMap_comp, equivariantFamilyMap_comp_equivariantFamilyFst]
 
-/-- The transfer of the image of an equivariant generator under a morphism of circle MF-sets `f`
-is the image of its transfer under the morphism of MF-sets of total cells `Hom.toMFSet f`, which
-is `forget.map f`. -/
-theorem EquivariantFamily.transfer_pushforward (f : Y ⟶ Z) {n : ℕ}
+/-- The shift of the first component of the image of an equivariant generator under a morphism of
+circle MF-sets `f` is the image of the shift of its first component under the morphism of MF-sets
+of total cells `Hom.toMFSet f`, which is `forget.map f`. -/
+theorem EquivariantFamily.circleShearShift_map_pushforward (f : Y ⟶ Z) {n : ℕ}
     (g : (Y.equivariantFamily X).Generator n) :
-    transfer (pushforward f g) = MFSet.CellMapFamily.pushforward (Hom.toMFSet f) (transfer g) :=
+    ((pushforward f g).map (Z.equivariantFamilyFst X)).circleShearShift =
+      MFSet.CellMapFamily.pushforward (Hom.toMFSet f)
+        (g.map (Y.equivariantFamilyFst X)).circleShearShift :=
   MFSet.CellMapFamily.generator_ext rfl fun x => by
-    rw [eqToHom_refl, CategoryTheory.id_apply, transfer_val_apply, pushforward_val_map_apply,
-      MFSet.CellMapFamily.pushforward_val_apply, transfer_val_apply, Hom.toMFSet_iso, Prod.map_fst,
-      id_eq]
-    -- The index `(transfer g).idx` is `g.idx` by definition (`transfer_idx`); `rw` cannot
-    -- replace it, since the type of `x` depends on it.
-    rfl
+    rw [eqToHom_refl, CategoryTheory.id_apply, MFSet.CellMapFamily.pushforward_val_apply]
+    -- Both sides are the first component of the map of `g`, read through the inverse of the
+    -- isomorphism of total cells of `f`; the elements of the generators are maps from the total
+    -- cells by definition (`Generator.circleShearShift_val`, `Generator.map_val`), which `rw`
+    -- cannot use, since the type of `x` depends on them.
+    exact congrArg Prod.fst (pushforward_val_map_apply f g x)
 
 /-- The transfer is natural in morphisms of circle MF-sets `f : Y ⟶ Z`: the map of chains of the
 MF-sets of total cells induced by `Hom.toMFSet f`, which is `forget.map f`, after the transfer
@@ -268,12 +225,13 @@ theorem intTransfer_comp_intChainsPushforward (w : PLCell.circle.orientation ⊤
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intTransfer_intChainsLof, MFSet.intChainsPushforward_intChainsLof,
     intChainsPushforward_intChainsLof, intTransfer_intChainsLof]
-  -- The isomorphism of total cells of `Hom.toMFSet f` transports the base factor only. As in
-  -- `intDifferential_comp_intTransfer`, `Hom.toMFSet_iso` and `orientationTransfer_apply` hold
-  -- by definition and are used through the types of the orientations.
-  exact intChainsLof_congr (EquivariantFamily.transfer_pushforward f g).symm
-    (heq_of_eq (CircleCell.Hom.orientationEquiv_totalIso_orientationProd_tmul
-      (Hom.cellHom f g.idx) (PLCell.Iso.idxIso _).map_top _ z w))
+  refine intChainsLof_congr (EquivariantFamily.circleShearShift_map_pushforward f g).symm
+    (heq_of_eq ?_)
+  rw [PLCell.orientationProdCircle_apply, PLCell.orientationProdCircle_apply]
+  -- The isomorphism of total cells of `Hom.toMFSet f` transports the base factor only.
+  -- `Hom.toMFSet_iso` holds by definition and is used through the types of the orientations.
+  exact CircleCell.Hom.orientationEquiv_totalIso_orientationProd_tmul
+    (Hom.cellHom f g.idx) (PLCell.Iso.idxIso _).map_top _ z w
 
 end Int
 
