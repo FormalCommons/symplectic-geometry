@@ -965,6 +965,22 @@ theorem det_markVector_branchMatrix_zero_ne_zero
   subst hab
   exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
 
+/-- **At gluing parameters `0`, marks with distinct projections have independent vectors**, for
+homogeneous coordinates `y` of the special points such that two special points of one component
+with dependent coordinates are equal, and with `y (.inl e) = Z e *ᵥ ![0, 1]`: if the projections
+of the marks of `i` and `j` onto `v` are distinct, the vectors of these marks on `v`, for the
+branch matrices with all gluing parameters `0`, are the rows of a matrix of nonzero determinant. -/
+theorem det_markVector_branchMatrix_zero_ne_zero'
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    (Matrix.of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
+      C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 :=
+  C.det_markVector_branchMatrix_zero_ne_zero y (fun p e ↦ hy p (.inl e)) hZ h
+    fun a b ha hb ↦ hy a b (by rw [ha, hb])
+
 /-- **At gluing parameters `0`, the vector of a mark is nonzero where another mark projects
 elsewhere.** Let `y` be homogeneous coordinates of the special points, with
 `y (.inl e) = Z e *ᵥ ![0, 1]`, such that two special points of one component with dependent
@@ -978,8 +994,7 @@ theorem markVector_branchMatrix_zero_ne_zero
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
     (h : C.pointToward v i ≠ C.pointToward v j) :
     C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i ≠ 0 :=
-  Matrix.left_ne_zero_of_det_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero y
-    (fun p e ↦ hy p (.inl e)) hZ h fun a b ha hb ↦ hy a b (by rw [ha, hb]))
+  Matrix.left_ne_zero_of_det_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h)
 
 /-- **The vectors of the marks at gluing parameters zero.** For positions `x` of the special
 points that are pairwise distinct on each component and all gluing parameters `0`, the vector of
