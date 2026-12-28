@@ -42,6 +42,9 @@ coordinates (`OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`).
   to piecewise-linear maps into `ℝ` is piecewise linear.
 * `OrderedTriangulation.isPLMap_addCircle_of_isPLOn`: the image in the circle of a map into `ℝ`
   that is piecewise linear in barycentric coordinates is piecewise linear.
+* `OrderedTriangulation.isPLMap_addCircle_stdSimplex_continuousAffineMap`: the image in the
+  circle of a continuous affine function of the weights is piecewise linear on the triangulated
+  standard simplex.
 * `OrderedTriangulation.exists_isPLOn_coord_of_isPLMap_addCircle`: conversely, a continuous real
   lift of a piecewise-linear map into the circle is piecewise linear in barycentric coordinates.
 * `OrderedTriangulation.isPLMap_addCircle_add_const`: the translations of the circle are
@@ -440,6 +443,16 @@ theorem isPLMap_addCircle_of_isPLOn {s : OrderedTriangulation M} {F : (s.ι → 
     s.IsPLMap addCircle fun x => (F (s.coord x) : AddCircle (1 : ℝ)) :=
   isPLMap_addCircle_of_locally fun _ =>
     ⟨univ, isOpen_univ, mem_univ _, F, by rwa [inter_univ], fun _ _ => rfl⟩
+
+/-- The image in the circle `AddCircle 1` of a continuous affine function `K` of the weights is
+a piecewise-linear map from the triangulated standard simplex on `ι` to the triangulated circle
+`OrderedTriangulation.addCircle`. -/
+theorem isPLMap_addCircle_stdSimplex_continuousAffineMap {ι : Type u} [LinearOrder ι]
+    [Fintype ι] [Nonempty ι] (K : (ι → ℝ) →ᴬ[ℝ] ℝ) :
+    (stdSimplex ι).IsPLMap addCircle
+      fun y => (K (Convexity.StdSimplex.weights y) : AddCircle (1 : ℝ)) := by
+  simpa using isPLMap_addCircle_of_isPLOn (s := stdSimplex ι)
+    (TauCeti.isPLOn_continuousAffineMap K _)
 
 /-- **Real lifts of piecewise-linear maps into the circle.** A continuous map `g : M → ℝ` whose
 image in the circle is a piecewise-linear map into the triangulated circle is piecewise linear in
