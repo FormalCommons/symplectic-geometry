@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
@@ -41,6 +42,11 @@ chart:
   bundle by Mathlib's `contMDiffAt_hom_bundle`;
 * `Floer.JHSimplex.contMDiff_toEndomorphism_J_flowLine`: its case along a flow line `ℓ` on the
   simplex, `g (s, t) = ℓ.curve s`, smooth on the cylinder `ℝ × ℝ`;
+* `Floer.JHSimplex.contDiffOn_almostComplexInChartAt_flowLine`,
+  `Floer.JHSimplex.contDiffOn_hamiltonianVectorFieldInChartAt_flowLineHamiltonian`: along a flow
+  line `ℓ`, the structures `σ.J (ℓ.curve s)` and the Hamiltonian vector fields of
+  `σ.flowLineHamiltonian ℓ`, read in the chart at any point of `M`, are `Cᵏ` jointly in the point
+  `(s, t)` of the cylinder and the point of the chart, for every `k`;
 * `Floer.JHSimplex.contMDiff_sum_add_toEndomorphism_J_flowLine`: for a finite family of linear
   maps `S α z y : ℝ × ℝ →ₗ[ℝ] T_y M`, each `Cᵏ` in `(z, y)` on every fixed vector, the vector
   `(∑ α, S α z y) (1, 0) + J_z y ((∑ α, S α z y) (0, 1))`, with `J_z` the structure along `ℓ` at
@@ -153,9 +159,29 @@ theorem contMDiff_toEndomorphism_J_flowLine (σ : JHSimplex ω n) (ℓ : Simplex
     ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) (I.prod 𝓘(ℝ, E →L[ℝ] E)) (⊤ : ℕ∞) fun p : (ℝ × ℝ) × M ↦
       TotalSpace.mk' (E →L[ℝ] E) (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) p.2
         ((σ.J (ℓ.curve p.1.1)).toEndomorphism p.2) :=
-  σ.contMDiff_toEndomorphism_J_comp (g := fun z : ℝ × ℝ ↦ ℓ.curve z.1) <| by
-    simp only [SimplexFlowLine.coe_curve_apply]
-    exact ℓ.contDiff.comp contDiff_fst
+  σ.contMDiff_toEndomorphism_J_comp (g := fun z : ℝ × ℝ ↦ ℓ.curve z.1)
+    ℓ.contDiff_coe_curve_comp_fst
+
+/-- **Regularity of the structures along a flow line.** For a flow line `ℓ` of the simplex, the
+structures `σ.J (ℓ.curve s)` at the domain points `z = (s, t)`, read in the chart at any `α`, are
+`Cᵏ` on `ℝ² × (extChartAt I α).target`, for every `k`. -/
+theorem contDiffOn_almostComplexInChartAt_flowLine (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n)
+    (k : ℕ∞) (α : M) :
+    ContDiffOn ℝ k (Floer.almostComplexInChartAt I α
+      fun z : ℝ × ℝ ↦ (σ.J (ℓ.curve z.1)).almostComplexStructureAt)
+      (univ ×ˢ (extChartAt I α).target) :=
+  σ.contDiffOn_almostComplexInChartAt_J_comp ℓ.contDiff_coe_curve_comp_fst.contDiffOn α
+
+/-- **Regularity of the Hamiltonian vector fields along a flow line.** For a flow line `ℓ` of the
+simplex, the Hamiltonian vector fields of the Hamiltonians `σ.flowLineHamiltonian ℓ z`, read in
+the chart at any `α`, are `Cᵏ` on `ℝ² × (extChartAt I α).target`, for every `k`. -/
+theorem contDiffOn_hamiltonianVectorFieldInChartAt_flowLineHamiltonian (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) (k : ℕ∞) (α : M) :
+    ContDiffOn ℝ k (ω.hamiltonianVectorFieldInChartAt α (σ.flowLineHamiltonian ℓ))
+      (univ ×ˢ (extChartAt I α).target) := by
+  rw [flowLineHamiltonian_def]
+  exact σ.contDiffOn_hamiltonianVectorFieldInChartAt_neg_H_comp
+    ℓ.contDiff_coe_curve_comp_fst.contDiffOn contDiff_snd.contDiffOn α
 
 /-- **The combination of terms in the thickened Floer operator on a cylinder is `Cᵏ`.** Let `ℓ`
 be a flow line on the simplex and `S` a finite family of maps that send coordinates `z` on the

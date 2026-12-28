@@ -322,12 +322,7 @@ theorem exists_pointToward_addMark (x : GluedCurve C.data) :
     exact ⟨C.bubbleMarkComponent i, fun v ↦ ⟨by rw [pointToward_bubbleMarkComponent_none,
       pointTowardPoint_mk_marking_point], pointToward_bubbleMarkComponent_some C i v⟩⟩
   · rw [addMark_mk_of_notMem C w z hz]
-    refine ⟨id, fun v ↦ ⟨?_, pointToward_markAt_some C w z hz v⟩⟩
-    by_cases hv : v = w
-    · subst hv
-      rw [id_eq, pointToward_markAt_none_self, pointTowardPoint_mk_self]
-    · rw [id_eq, pointToward_markAt_none_of_ne C w z hz hv,
-        pointTowardPoint_mk_of_ne C (Ne.symm hv)]
+    exact ⟨id, fun v ↦ ⟨pointToward_markAt_none C w z hz v, pointToward_markAt_some C w z hz v⟩⟩
 
 /-- **The new mark keeps the cross ratios of the old marks.** The cross ratio of a quadruple of
 old marks `some ∘ q` in `C.addMark x` is the cross ratio of `q` in `C`. -/
