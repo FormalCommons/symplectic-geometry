@@ -401,23 +401,6 @@ theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
   chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_postcomp f σ) r
 
-/-- The summands of two generators of the chains of the standard simplicial MF-set with equal
-indices, whose maps agree through the isomorphism `eqToHom` of cells, agree on multiples of the
-standard generators of the orientation modules. -/
-theorem chainsLof_zsmul_stdSimplexOrientation_of_idx_eq {m : ℕ}
-    {g g' : (simplicial.{u}.cellMapFamily X).Generator m} (hidx : g.idx = g'.idx)
-    (hmap : ∀ x,
-      g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg simplicial.cell hidx)) x))
-    (k : ℤ) :
-    Family.chainsLof R g (1 ⊗ₜ (k • PLCell.stdSimplexOrientation
-        (⊤ : (PLCell.simplex.{u} g.idx.down).Idx))) =
-      k • Family.chainsLof R g' (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  rw [Family.chainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap),
-    LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.map_smul,
-    PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation (congrArg ULift.down hidx),
-    TensorProduct.tmul_smul, LinearMap.map_smul_of_tower]
-
 /-- **The faces of the generator of a singular simplex are the generators of its faces.** For
 `i : Fin (n + 2)`, the summand of the face of the generator of `σ` at the face of the standard
 simplex opposite to `i`, on the standard generator through the face coefficient, is `(-1) ^ i`
@@ -447,7 +430,10 @@ theorem chainsLof_face_simplexFacet_simplicialGenerator (σ : (TopCat.toSSet.obj
           ((simplicialGenerator σ).face (PLCell.simplexFacet i) hs).idx.down).Idx) : _) := rfl
   rw [e, hstd, simplicial_faceCoeff_stdSimplexOrientation i hs,
     hstd']
-  refine chainsLof_zsmul_stdSimplexOrientation_of_idx_eq R hidx (fun x => ?_) _
+  refine Family.chainsLof_tmul_zsmul_of_idx_eq hidx
+    ((cast_continuousMap_eq_iff hidx _ _).mpr fun x => ?_)
+    (PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation
+      (congrArg ULift.down hidx)) 1 _
   refine (CellMapFamily.face_val_apply _ _ hs x).trans ?_
   refine (congrArg (X.toSSetObjEquiv _ σ) ?_).trans
     (TopCat.toSSetObjEquiv_δ_apply σ i _).symm
@@ -551,7 +537,6 @@ def simplicialChainsXIso (n : ℕ) :
     simp [TensorProduct.tmul_smul]
   inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
 
-attribute [local instance] PLCell.fintypeCodimOne in
 /-- The map from the singular chains to the chains of the standard simplicial MF-set commutes
 with the differentials: the faces of the generator of a singular simplex `σ` are the generators
 of the faces `δ i σ`, with the coefficients `(-1) ^ i`
@@ -564,13 +549,8 @@ theorem singularToSimplicialChains_comp_d (n : ℕ) :
   have hs := PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one.{u} (n := n)
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     singularToSimplicialChains_simplexChain, Family.chains_d_chainsLof_tmul,
-    singularChains_d_simplexChain, map_sum, finsum_eq_sum_of_fintype]
-  refine ((Equiv.ulift.symm.trans (PLCell.stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2))))).sum_comp
-    _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
-  have he : PLCell.stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2))) ⟨i⟩ =
-      ⟨PLCell.simplexFacet i, hs i⟩ :=
-    Subtype.ext ((PLCell.coe_stdSimplexFacetEquiv_apply _).trans (PLCell.simplexFacet_def i).symm)
-  rw [Equiv.trans_apply, Equiv.ulift_symm_apply, he]
+    singularChains_d_simplexChain, map_sum]
+  refine (PLCell.finsum_codimOne_simplex.{u} _).trans (Finset.sum_congr rfl fun i _ => ?_)
   have h : (singularToSimplicialChains X R n).hom
       ((-1 : ℤ) ^ (i : ℕ) • simplexChain ((TopCat.toSSet.obj X).δ i σ) (1 : R)) =
       (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))
