@@ -966,9 +966,11 @@ theorem det_markVector_branchMatrix_zero_ne_zero
   exact eq_of_heq (Sigma.mk.inj (ha.symm.trans hb)).2
 
 /-- **At gluing parameters `0`, the vector of a mark is nonzero where another mark projects
-elsewhere.** With `y` as in `TreeCurve.det_markVector_branchMatrix_zero_ne_zero`, if the
-projections of the marks of `i` and `j` onto `v` are distinct, the vector of the mark of `i` on
-`v`, for the branch matrices with all gluing parameters `0`, is nonzero. -/
+elsewhere.** Let `y` be homogeneous coordinates of the special points, with
+`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two special points of one component with dependent
+coordinates are equal. If the projections of the marks of `i` and `j` onto `v` are distinct, the
+vector of the mark of `i` on `v`, for the branch matrices with all gluing parameters `0`, is
+nonzero. -/
 theorem markVector_branchMatrix_zero_ne_zero
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
