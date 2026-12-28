@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Dynamics.Flow
+public import Mathlib.LinearAlgebra.Quotient.Defs
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Dynamics.Flow.Invariant
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Diffeomorph
 import TauCeti.Dynamics.Flow.Diffeomorph
@@ -36,7 +38,14 @@ In the namespace `Flow`:
 * `span_mtangentConeAt_apply`: if the time maps of `Φ` are `C^n`, `n ≠ 0`, the differential of
   `Φ t` at `y` carries the tangent space of `S` at `y` onto its tangent space at `Φ t y`;
 * `span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff`: under the same hypothesis, two
-  invariant sets are transverse at `Φ t y` if and only if they are transverse at `y`.
+  invariant sets are transverse at `Φ t y` if and only if they are transverse at `y`;
+* `isInvertible_mfderiv`: under the same hypothesis, the differential of `Φ t` at `y` is
+  invertible;
+* `mfderivQuotientEquiv`: for `S` invariant, the linear equivalence `[v] ↦ [dΦ_t v]` from the
+  quotient of the tangent space of `M` at `y` by the tangent space of `S` there onto the
+  corresponding quotient at `Φ t y`. `mfderivQuotientEquiv_zero` says that it is the identity at
+  time `0`, and `mfderivQuotientEquiv_add` that the map at time `s + t` is the map at time `t`
+  followed by the map at time `s`.
 
 ## Implementation notes
 
@@ -50,13 +59,24 @@ adapted Morse–Bott pseudo-gradient; the proofs are theirs. The first is also
 `TauCeti.IsAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`
 (`TauCeti.Geometry.Manifold.Morse.Stable.Transversality`), for an adapted pseudo-gradient.
 
-The last two are the manifold forms of Tau Ceti's `Flow.span_tangentConeAt_apply` and
+The fourth and fifth are the manifold forms of Tau Ceti's `Flow.span_tangentConeAt_apply` and
 `Flow.span_tangentConeAt_sup_span_tangentConeAt_apply_eq_top_iff`
 (`TauCeti.Dynamics.Flow.TangentCone`), which are stated on a normed space. Their proofs apply
 Tau Ceti's `Diffeomorph.map_span_mtangentConeAt_preimage` and the library's
 `Diffeomorph.span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff` to the time
 diffeomorphism `Flow.toDiffeomorph`, an invariant set being its own preimage under each time map
 (`IsInvariant.preimage_flow_eq`).
+
+`mfderivQuotientEquiv` applies Mathlib's `Submodule.Quotient.equiv` to the differential of
+`Φ t`, invertible as the differential of the time diffeomorphism `Flow.toDiffeomorph` (Mathlib's
+`Diffeomorph.isInvertible_mfderiv`), and to `span_mtangentConeAt_apply`. It is Tau Ceti's
+`IsLocalDiffeomorphAt.mfderivQuotientEquiv` (`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`)
+for the time maps of a flow, built without the complete model space and the `C^1` manifold
+structure that Tau Ceti's construction assumes, and the proof of `mfderivQuotientEquiv_add`
+follows that of Tau Ceti's `IsLocalDiffeomorphAt.mfderivQuotientEquiv_trans`. Its target point is
+any `z` with `Φ t y = z`, as in Tau Ceti's `IsLocalDiffeomorphAt.injective_of_mkQ_mfderiv_eq`:
+the identity law is then stated at `z = y` and the composition law through a point `w = Φ t y`,
+so that no tangent space is transported along an equality of points.
 -/
 
 public section
@@ -130,6 +150,78 @@ theorem span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff {n : WithTo
   have h := (Φ.toDiffeomorph hΦd t).span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff
     hn S S' y
   rwa [Flow.coe_toDiffeomorph, hS.preimage_flow_eq t, hS'.preimage_flow_eq t] at h
+
+section Quotient
+
+omit [IsManifold I 1 M]
+
+variable {n : WithTop ℕ∞} {z : M}
+
+/-- If the time maps of `Φ` are `C^n` with `n ≠ 0`, the differential of `Φ t` at `y` is
+invertible. -/
+theorem isInvertible_mfderiv (hΦd : ∀ t, ContMDiff I I n (Φ t)) (hn : n ≠ 0) (t : ℝ) (y : M) :
+    (mfderiv I I (Φ t) y).IsInvertible := by
+  have h := (Φ.toDiffeomorph hΦd t).isInvertible_mfderiv hn (x := y)
+  rwa [coe_toDiffeomorph] at h
+
+variable (S) in
+/-- **The maps that a flow induces on the normal spaces of an invariant set.** If the time maps
+of `Φ` are `C^n` with `n ≠ 0` and `S` is invariant under `Φ`, the differential of `Φ t` at `y`
+induces a linear equivalence, `[v] ↦ [dΦ_t v]`, from the quotient of the tangent space of `M` at
+`y` by the span of the tangent cone of `S` at `y` onto the quotient of the tangent space at
+`z = Φ t y` by the span of the tangent cone of `S` at `z`. The target point is any `z` equal to
+`Φ t y`, so that maps at different times compose without transporting tangent spaces along
+equalities of points. -/
+noncomputable def mfderivQuotientEquiv (hΦd : ∀ t, ContMDiff I I n (Φ t)) (hn : n ≠ 0)
+    (hS : IsInvariant Φ S) (t : ℝ) (h : Φ t y = z) :
+    (TangentSpace I y ⧸ Submodule.span ℝ (mtangentConeAt I S y)) ≃ₗ[ℝ]
+      TangentSpace I z ⧸ Submodule.span ℝ (mtangentConeAt I S z) := by
+  subst h
+  exact Submodule.Quotient.equiv _ _
+    (LinearEquiv.ofBijective (mfderiv I I (Φ t) y).toLinearMap
+      (isInvertible_mfderiv hΦd hn t y).bijective)
+    (span_mtangentConeAt_apply hΦd hn hS t y).symm
+
+/-- The map that `Φ t` induces on the normal spaces of `S` sends the class of `v` to the class of
+`dΦ_t v`. -/
+@[simp]
+theorem mfderivQuotientEquiv_mk (hΦd : ∀ t, ContMDiff I I n (Φ t)) (hn : n ≠ 0)
+    (hS : IsInvariant Φ S) (t : ℝ) (h : Φ t y = z) (v : TangentSpace I y) :
+    mfderivQuotientEquiv S hΦd hn hS t h (Submodule.Quotient.mk v) =
+      Submodule.Quotient.mk (mfderiv I I (Φ t) y v) := by
+  subst h
+  rfl
+
+/-- **The time-zero map of normal spaces is the identity.** -/
+@[simp]
+theorem mfderivQuotientEquiv_zero (hΦd : ∀ t, ContMDiff I I n (Φ t)) (hn : n ≠ 0)
+    (hS : IsInvariant Φ S) (h : Φ 0 y = y) :
+    mfderivQuotientEquiv S hΦd hn hS 0 h = LinearEquiv.refl ℝ _ := by
+  ext a
+  induction a using Submodule.Quotient.induction_on with
+  | H v =>
+    refine Eq.trans ?_ (LinearEquiv.refl_apply _).symm
+    rw [mfderivQuotientEquiv_mk, Flow.map_zero, mfderiv_id, ContinuousLinearMap.id_apply]
+
+/-- **The maps of normal spaces compose along the flow.** The map that `Φ (s + t)` induces on
+the normal spaces of `S` from `y` to `z` is the map that `Φ t` induces from `y` to `w = Φ t y`,
+followed by the map that `Φ s` induces from `w` to `z = Φ s w`. -/
+theorem mfderivQuotientEquiv_add (hΦd : ∀ t, ContMDiff I I n (Φ t)) (hn : n ≠ 0)
+    (hS : IsInvariant Φ S) {s t : ℝ} {w : M} (ht : Φ t y = w) (hs : Φ s w = z)
+    (h : Φ (s + t) y = z) :
+    mfderivQuotientEquiv S hΦd hn hS (s + t) h =
+      (mfderivQuotientEquiv S hΦd hn hS t ht).trans
+        (mfderivQuotientEquiv S hΦd hn hS s hs) := by
+  subst ht hs
+  ext a
+  induction a using Submodule.Quotient.induction_on with
+  | H v =>
+    refine Eq.trans ?_ (LinearEquiv.trans_apply _).symm
+    rw [mfderivQuotientEquiv_mk, mfderivQuotientEquiv_mk, mfderivQuotientEquiv_mk,
+      show Φ (s + t) = Φ s ∘ Φ t from funext (Φ.map_add s t),
+      mfderiv_comp_apply y ((hΦd s).mdifferentiableAt hn) ((hΦd t).mdifferentiableAt hn)]
+
+end Quotient
 
 end Flow
 
