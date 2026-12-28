@@ -257,19 +257,18 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       ∀ j, Tc (lev j) = TF j :=
     ⟨Equiv.piCongrLeft _ lev TF, fun j ↦ Equiv.piCongrLeft_apply_apply _ _ _ _⟩
   have hTc' : ∀ a : Σ r, Fin (K r + 1), ∀ z,
-      (Tc a z).IsBalanced (H.toLimits.η' (lev.symm a)) ∧ (Tc a z).IsAttached (Tc a z).sphere ∧
-      Tendsto (v' a.1 a.2) (𝓝[≠] z.val) (𝓝 ((Tc a z).sphere (Tc a z).root ∞)) :=
+      (Tc a z).IsBubblingTree (H.toLimits.η' (lev.symm a)) (v' a.1 a.2) :=
     lev.surjective.forall.2 fun j z ↦ by
-      rw [hTc, Equiv.symm_apply_apply]; exact ⟨(hTF j z).1, (hTF j z).2.2.1, (hTF j z).2.2.2⟩
+      rw [hTc, Equiv.symm_apply_apply]; exact hTF j z
   -- 4. The class identity.
   have hU : ∀ j, ∀ z ∈ Z (lev j).1 (lev j).2 ∪ P j, (R j z).IsStablePseudoholomorphic
       (σ.J ((ℓ (lev j).1 (lev j).2).curve z.1)) (U j z) (v' (lev j).1 (lev j).2 z) := fun j z hz ↦
-    (Finset.mem_union.1 hz).elim (fun h ↦ tendsto_nhds_unique (hTF j ⟨z, h⟩).2.2.2
+    (Finset.mem_union.1 hz).elim (fun h ↦ tendsto_nhds_unique (hTF j ⟨z, h⟩).tendsto
       (((hv'smooth _ _).continuous.tendsto z).mono_left nhdsWithin_le_nhds) ▸ hRZ j ⟨z, h⟩)
       (hRP j z)
   have hβ := HC (η := fun r i ↦ H.toLimits.η' (lev.symm ⟨r, i⟩)) (fun r i ↦ H.η'_lt _)
-    H.strictMono (fun r i z ↦ Tc ⟨r, i⟩ z) (fun r i z ↦ (hTc' ⟨r, i⟩ z).1)
-    (fun r i z ↦ (hTc' ⟨r, i⟩ z).2.1) (fun r i z ↦ (hTc' ⟨r, i⟩ z).2.2) H.toLimits.f
+    H.strictMono (fun r i z ↦ Tc ⟨r, i⟩ z) (fun r i z ↦ (hTc' ⟨r, i⟩ z).isBalanced)
+    (fun r i z ↦ (hTc' ⟨r, i⟩ z).isAttached) (fun r i z ↦ (hTc' ⟨r, i⟩ z).tendsto) H.toLimits.f
     H.toLimits.parent_eq H.toLimits.g H.toLimits.isPseudoholomorphic_g H.toLimits.η H.toLimits.L
     H.η_lt H.toLimits.zero_notMem_atInfty_Z H.toLimits.S H.toLimits.u
     H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U
@@ -316,10 +315,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       δS_pos := hδS
       spheres := H.toLimits
       T := TF
-      isBalanced_T := fun i z ↦ (hTF i z).1
-      isStable_T := fun i z ↦ (hTF i z).2.1
-      isAttached_T := fun i z ↦ (hTF i z).2.2.1
-      tendsto_cylinderMap_T := fun i z ↦ (hTF i z).2.2.2
+      isBubblingTree_T := hTF
       hasSphereSum_of_mem_Z := by
         rintro ⟨i, q, _⟩ z hz rfl
         exact BubblingLimit.hasSphereSum_sphere_ofLevels (Finset.mem_union_left _ hz)

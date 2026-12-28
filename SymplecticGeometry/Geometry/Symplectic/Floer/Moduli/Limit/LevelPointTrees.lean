@@ -135,8 +135,8 @@ Write `A j z` for the roots `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the 
 
 Then there are trees `T j z` of spheres of the shifted cylinders at the points `z` of `Z j`,
 `η' j`-balanced, stable, attached, with `v j` tending at `z` to the value at `∞` of their root
-sphere; finite sets `P j ⊆ ℝ × [0, 1)` disjoint from `Z j`; and trees `R j z` with spheres
-`U j z` such that:
+sphere (`SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`); finite sets `P j ⊆ ℝ × [0, 1)`
+disjoint from `Z j`; and trees `R j z` with spheres `U j z` such that:
 
 * at `z ∈ Z j`, `R j z` is a stable tree of pseudoholomorphic spheres whose root sphere takes the
   value of the root of `T j z` at `∞`, of energy `m j z + ∑ a ∈ A j z, ∑ d ≥ a, D d`, and whose
@@ -165,8 +165,7 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
         (σ.J ((ℓ j).curve z.1)) e
         (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2))
         (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
-      T.IsBalanced (η' j) ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
-      Tendsto (v j) (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
+      T.IsBubblingTree (η' j) (v j) ∧
       ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
       R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (T.sphere T.root ∞) ∧
       ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
@@ -200,8 +199,7 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
       (P : Fin N → Finset (ℝ × ℝ)) (R : Fin N → ℝ × ℝ → BubbleLevelTree 0)
       (U : ∀ j z, (R j z).ι → OnePoint ℂ → M),
       -- The trees of spheres of the shifted cylinders at the bubbling points.
-      (∀ j z, (T j z).IsBalanced (η' j) ∧ (T j z).IsStable ∧ (T j z).IsAttached (T j z).sphere ∧
-        Tendsto (v j) (𝓝[≠] z.val) (𝓝 ((T j z).sphere (T j z).root ∞))) ∧
+      (∀ j z, (T j z).IsBubblingTree (η' j) (v j)) ∧
       -- The points of the levels, and the trees there, as `BubblingLimit.ofLevels` takes them.
       (∀ j, ((Z j ∪ P j : Finset (ℝ × ℝ)) : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) ∧
       (∀ j (z : Z j), (R j z).IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.val.1)) (U j z)
@@ -236,9 +234,8 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
   choose T hT using hB
   obtain ⟨P, R, U, hRZ, hP, hroot⟩ := exists_finset_of_forall_notMem
     (H := fun R : BubbleLevelTree 0 ↦ R.ι → OnePoint ℂ → M)
-    (fun j ↦ ⟨⟨BubbleLevelTree.single 0, fun _ _ ↦ v j 0⟩⟩) (fun j z hz ↦ (hT j z hz).2.2.2.2) hN
-  refine ⟨fun j z ↦ T j z z.property, P, R, U, fun j z ↦ ⟨(hT j z z.property).1,
-      (hT j z z.property).2.1, (hT j z z.property).2.2.1, (hT j z z.property).2.2.2.1⟩,
+    (fun j ↦ ⟨⟨BubbleLevelTree.single 0, fun _ _ ↦ v j 0⟩⟩) (fun j z hz ↦ (hT j z hz).2) hN
+  refine ⟨fun j z ↦ T j z z.property, P, R, U, fun j z ↦ (hT j z z.property).1,
     fun j ↦ ?_, fun j z ↦ (hRZ j z z.property).1,
     fun j z hz ↦ (hP j z hz).2.2.1, fun j z hz ↦ (hRZ j z hz).2.1,
     fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2.1, (hP j z hz).2.2.2.1⟩,
