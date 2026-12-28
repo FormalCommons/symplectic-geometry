@@ -409,6 +409,13 @@ theorem extendBubbleNode_const {α : Type*} (a : α) :
   rw [extendBubbleNode_def]
   rcases C.bubbleNodeDartEquiv f e with _ | _ | _ <;> rfl
 
+/-- The zero function on the branches of `C`, extended by zero at both branches on the new
+sphere, is zero. -/
+@[simp]
+theorem extendBubbleNode_zero {α : Type*} [Zero α] :
+    C.extendBubbleNode f (0 : (serreGraph C.data).E → α) 0 0 = 0 :=
+  C.extendBubbleNode_const f 0
+
 /-- **The Serre graph of `C.bubbleNode f` is the Serre graph of `C` with the edge of `f`
 subdivided**, the new sphere being the new vertex. -/
 def serreGraphBubbleNodeIso :

@@ -115,7 +115,7 @@ nonzero (`TreeCurve.ne_zero_of_det_eq_zero_imp_eq`), so `w` is independent of th
 of the special points of `v`, no moved flag point of `v` is at `w`, and the cross ratios
 `TreeCurve.reglueMoveCrossRatios` are, as for `remarkBase`, those of the tree with moved special
 points on `C.markAt v _ _`. These are the cross ratios of `C.moveMarks` with the new mark at
-`ofHomogeneous w`, which is the tree of `remarkMove` there (`remarkMove_eq`,
+`ofHomogeneous w`, which is the tree of `remarkMove` there (`remarkMove_fiberSmoothPoints`,
 `TreeCurve.addMark_mk_of_notMem`).
 
 The same holds when `ofHomogeneous w` is the flag point of a branch `e` on `v`
@@ -182,6 +182,39 @@ open Set Filter Topology TauCeti NodalGluing OnePoint
 open scoped Matrix
 
 namespace SymplecticGeometry.StableCurve
+
+section RemarkMove
+
+open TreeCurve
+
+variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+  {h : 3 ≤ Fintype.card (K ⊕ M)}
+
+/-- **`remarkMove` at the points of the glued curve.** For a stable tree `C` and points `x j` as
+in `TreeCurve.moveMarks`, `remarkMove` at the position `(C.toModuli hC, fiberSmoothPoints hC hn)`
+sends the point of the fibre at a point `P` of the glued curve of `C` to the stabilization of
+`C.moveMarks x` with the extra mark at `P`. -/
+theorem remarkMove_fiberSmoothPoints {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    {x : M → GluedCurve C.data} (hx : Function.Injective x) (hn : ∀ j, x j ∉ nodeSet C.data)
+    (hm : ∀ j k, x j ≠ Quotient.mk _ (C.marking.point (.inl k))) (P : GluedCurve C.data) :
+    remarkMove h (C.toModuli hC, fiberSmoothPoints hC hn) (fiberHomeomorph hC P) =
+      ((C.moveMarks x hx hn hm).addMark P).stabilize.toModuli
+        (isStable_stabilize (Fintype.le_card_option_of_le_card h) _) := by
+  rw [remarkMove_eq (mem_remarkPositions_fiberSmoothPoints h hC hx hn hm) hC rfl
+    (proj_fiberHomeomorph hC _)]
+  -- The marks of both trees are at the same points, by `fiberPoints_fiberSmoothPoints`; the proofs
+  -- that `moveMarks` takes differ, so the equality goes through a general `f`.
+  have key : ∀ f : M → GluedCurve C.data, f = x → ∀ h₁ h₂ h₃ (Q : GluedCurve C.data), Q = P →
+      ((C.moveMarks f h₁ h₂ h₃).addMark Q).crossRatios =
+        ((C.moveMarks x hx hn hm).addMark P).crossRatios := by
+    rintro f rfl _ _ _ Q rfl
+    rfl
+  ext q
+  rw [coe_toModuli, coe_toModuli, crossRatios_stabilize, crossRatios_stabilize,
+    key _ (fiberPoints_fiberSmoothPoints hC rfl hn _) _ _ _ _
+      ((fiberHomeomorph hC).symm_apply_apply _)]
+
+end RemarkMove
 
 namespace TreeCurve
 
@@ -1176,20 +1209,11 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
       (fun _ ↦ by rw [Sum.elim_inr, Option.elim_some])]
   have hst : (T.markAt v z hz').IsStable :=
     IsStable.markAt (C := T) v z hz' (hC.moveMarks_reglueMovedPoints hgi hgn hgk)
-  -- The tree of `remarkMove` at this position, before stabilizing, is `T` with the new mark at
-  -- `z`; the proofs that `moveMarks` takes differ, so the equality goes through a general `f`.
-  have key : ∀ f : M → GluedCurve C.data, f = C.reglueMovedPoints x → ∀ h₁ h₂ h₃
-      (P : GluedCurve C.data), P = Quotient.mk _ ⟨v, z⟩ →
-      (C.moveMarks f h₁ h₂ h₃).addMark P = T.markAt v z hz' := by
-    rintro f rfl _ _ _ P rfl
-    exact addMark_mk_of_notMem T v z hz'
-  have hp := mem_remarkPositions_fiberSmoothPoints (C.three_le_card_of_isStable hC) hC hgi hgn hgk
-  rw [C.reglueMove_eq_mkD hC hz hn, remarkMove_eq hp hC rfl (proj_fiberHomeomorph hC _)]
+  rw [C.reglueMove_eq_mkD hC hz hn, remarkMove_fiberSmoothPoints hC hgi hgn hgk]
   refine Subtype.ext ?_
   rw [Subtype.coe_mkD_of_pos (hcr ▸ crossRatios_mem_moduliSet _ hst), hcr, coe_toModuli]
   funext q
-  rw [crossRatios_stabilize, key _ (fiberPoints_fiberSmoothPoints hC rfl hgn _) _ _ _ _
-    ((fiberHomeomorph hC).symm_apply_apply _)]
+  rw [crossRatios_stabilize, addMark_mk_of_notMem T v z hz']
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 include hZ in
@@ -1222,7 +1246,7 @@ theorem reglueBubbleCrossRatios_zero_eq_crossRatios_bubbleNode (g : C.Flag)
     funext l
     rw [hY, Sum.elim_inr]
   have hσ : C.extendBubbleNode g (0 : (serreGraph C.data).E → ℂ) 0 0 = 0 :=
-    C.extendBubbleNode_const g (0 : ℂ)
+    C.extendBubbleNode_zero g
   have hτ : (fun o : Option C.Flag ↦ o.elim ((0 : C.Flag → ℂ) g) 0) = 0 := by
     funext o
     cases o <;> rfl
@@ -1301,21 +1325,11 @@ theorem eventually_reglueMove_zero_eq_remarkMove_of_flagPoint (hC : C.IsStable)
     subst he
     exact (congrArg (fun z ↦ (Quotient.mk _ ⟨(flagPoint C.data e).1, z⟩ : GluedCurve C.data))
       hwe).trans (mk_flagPoint C.data e)
-  -- The tree of `remarkMove` at this position, before stabilizing, is `T` with a new sphere at
-  -- the node of `e`; the proofs that `moveMarks` takes differ, so the equality goes through a
-  -- general `f`.
-  have key : ∀ f : M → GluedCurve C.data, f = C.reglueMovedPoints x → ∀ h₁ h₂ h₃
-      (P : GluedCurve C.data), P = nodeOfFlag C.data e.1 →
-      (C.moveMarks f h₁ h₂ h₃).addMark P = T.bubbleNode e.1 := by
-    rintro f rfl _ _ _ P rfl
-    exact addMark_nodeOfFlag T e.1
-  have hp := mem_remarkPositions_fiberSmoothPoints (C.three_le_card_of_isStable hC) hC hgi hgn hgk
-  rw [hr, remarkMove_eq hp hC rfl (proj_fiberHomeomorph hC _)]
+  rw [hr, remarkMove_fiberSmoothPoints hC hgi hgn hgk]
   refine Subtype.ext ?_
   rw [Subtype.coe_mkD_of_pos (hcr ▸ crossRatios_mem_moduliSet _ hst), hcr, coe_toModuli]
   funext q
-  rw [crossRatios_stabilize, key _ (fiberPoints_fiberSmoothPoints hC rfl hgn _) _ _ _ _
-    (((fiberHomeomorph hC).symm_apply_apply _).trans hP)]
+  rw [crossRatios_stabilize, hP, addMark_nodeOfFlag]
 
 end Zero
 
