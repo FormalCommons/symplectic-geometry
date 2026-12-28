@@ -1411,7 +1411,7 @@ The steps, in building order:
       homology vanishes in degree $n\ge1$, and in degree `0` the
       difference vanishes by step 9b. The orbit space projections send
       $\Psi$ to `chainsToSingular` for `X` (by 9a) and to the map into
-      $B(X)$, so with `circleBorel.orbitHomologyIso` of step 1, through
+      $B(X)$, so with `circleBorel.universalHomologyIso` of step 1, through
       $W$ with its factors reordered, and with step 5, on homology
       `toCircleChains` is `homologyIso` composed with that of
       `chainsPushforward F`. Blocked by 9c and steps 1, 2 and 5.
