@@ -678,6 +678,11 @@ theorem simplicialPLMapBase_iso (i : (simplicialPL hE).base.ι) :
     (simplicialPLMapBase hE hF φ hφ).iso i = 𝟙 (simplex.{0} i.1.down) :=
   (rfl)
 
+/-- The isomorphisms of cells of `CircleMFSet.simplicialPLMapBase` fix every point. -/
+theorem simplicialPLMapBase_iso_apply (i : (simplicialPL hE).base.ι)
+    (n : (simplicialPL hE).base.cell i) : (simplicialPLMapBase hE hF φ hφ).iso i n = n :=
+  CategoryTheory.id_apply n
+
 /-- The **morphism of circle MF-sets of lifted simplices up to piecewise-linear shifts induced by
 a continuous equivariant map** `φ : E → F`: it sends `(n, q)` to the pair of `n` and the class
 `CircleMFSet.plShiftMap φ hφ q` of `φ ∘ g` for `g` in `q`, with the identity isomorphism of the
@@ -692,9 +697,7 @@ def simplicialPLMap : simplicialPL hE ⟶ simplicialPL hF where
   shift i := (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose
   isPLMap_shift i := (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose_spec.1
   smul_map i n := by
-    -- The isomorphisms of cells are identities.
-    have hn : (simplicialPLMapBase hE hF φ hφ).iso i n = n := CategoryTheory.id_apply n
-    rw [hn]
+    rw [simplicialPLMapBase_iso_apply]
     exact (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose_spec.2 n
 
 /-- The map of spaces of `CircleMFSet.simplicialPLMap hE hF φ hφ` is `φ`. -/
