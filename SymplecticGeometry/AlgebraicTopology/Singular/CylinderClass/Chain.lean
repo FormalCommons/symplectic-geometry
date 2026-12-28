@@ -300,10 +300,10 @@ theorem chain_eq_cast_chain_cast_chain {N L : ℕ} (f : Fin (N + 1) → C(AddCir
 joined end to end along loops `g 0, …, g (L + 1)`: `γ r` starts at `g r` and ends at `g (r + 1)`.
 Number their `N = ∑ r, (K r + 1)` classes by blocks, through an equivalence `lev` between `Fin N`
 and the pairs `⟨r, j⟩` that agrees with Mathlib's lexicographic numbering `finSigmaFinEquiv`, and
-let `f 0, …, f N` and `d i` be the flat chain along it: the class `d i`, at the level `lev i`, is
-`c (lev i).1 (lev i).2` read between `f i` and `f (i + 1)`. Then the concatenation along `f`, read
-from `g 0` to `g (L + 1)`, is the concatenation, along `g`, of the concatenations along the
-chains `γ r`. -/
+let `f 0, …, f N` and `d i` be the flat chain along it: the loops `f i` and `f (i + 1)` are the
+two ends of the class `c (lev i).1 (lev i).2`, and `d i` is that class read between them. Then
+the concatenation along `f`, read from `g 0` to `g (L + 1)`, is the concatenation, along `g`, of
+the concatenations along the chains `γ r`. -/
 theorem cast_chain_eq_chain_cast_chain {L N : ℕ} {K : Fin (L + 1) → ℕ} (h : N = ∑ r, (K r + 1))
     (lev : Fin N ≃ Σ r, Fin (K r + 1)) (hlev : ∀ i, finSigmaFinEquiv (lev i) = i.cast h)
     {γ : ∀ r, Fin (K r + 2) → C(AddCircle (1 : ℝ), X)}
