@@ -1041,7 +1041,8 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   covered by the orbits of the maps of its indices), the standard simplicial
   $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
   8.7.10): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
-  with the transfer inducing $\pi^!$ on homology.
+  with the transfer inducing $(-1)^n\pi^!$ on homology for the generator
+  `w₀` of step 9b (step 9 of its route).
 
 #### Route: `CircleMFSet.homologyIso`
 
@@ -1100,13 +1101,14 @@ The steps, in building order:
    `Prod.fst` has a `TauCeti.MapFiber.Atlas` with model fibre `F`: over the
    base set of an equivariant chart $u$ of the orbit projection of `Z`
    (`OrbitFiber.trivialization_apply_smul`), $[z,v]\mapsto([z],u(z)^{-1}v)$,
-   as `orbitTrivializationComap` builds its charts. Hence it is a Serre
+   as `TauCeti.AssociatedBundle.totalSpaceLiftTrivialization` builds its
+   charts. Hence it is a Serre
    fibration (`TauCeti.MapFiber.Atlas.mem_serreFibrations`), and when `F`
    is contractible a weak homotopy equivalence, by
-   `TauCeti.TopCat.isWeakHomotopyEquivalence_of_commSq` over the identity
-   of $Z/S^1$, every fibre being homeomorphic to `F`; so it induces
+   `TauCeti.MapFiber.Atlas.isWeakHomotopyEquivalence`, every fibre being
+   homeomorphic to `F`; so it induces
    isomorphisms on singular homology
-   (`TopPair.isIso_singularHomologyMap_of_isWeakHomotopyEquivalence`). For
+   (`ContinuousMap.IsWeakHomotopyEquivalence.isIso_singularHomologyMap`). For
    a contractible $E$ with a principal orbit bundle, apply this to
    $W=(X\times E)\times ES^1$ over $X\times E$ (principal by
    `HasPrincipalOrbitBundle.prod`) and to $W$, reordered, over
@@ -1276,15 +1278,21 @@ The steps, in building order:
    and point to the `ERRATA.md` entries on the cells of MF-sets and on
    circle cells, since they cover none of Pardon's $S^1$-MF-sets
    literally. Blocked by steps 1, 5, 6 and 7.
-9. **The transfer**, `CircleMFSet/Chains/HomologyTransfer.lean`. On
-   homology, `homologyIso` followed by `circleChains.transfer` is
-   `CircleMFSet.transfer X R w` followed by the map to $H_{n+1}(X;R)$
+9. **The transfer**, `CircleMFSet/Chains/HomologyTransfer.lean`. Let
+   `w₀` be the generator of `PLCell.circle.orientation ⊤` fixed in step
+   9b. On homology in degree `n`, `homologyIso` followed by
+   `circleChains.transfer` (read on $H_{n+1}(X;R)$ through Mathlib's
+   identification of the homology of a shifted complex, which has no sign,
+   and `circleChains.chainsFunctorHomologyIso`) is $(-1)^n$ times
+   `CircleMFSet.transfer X R w₀` followed by the map to $H_{n+1}(X;R)$
    given by an ordered triangulation `τ'` of `Y.toMFSet`
    (`MFSet.Triangulation.chainsToSimplicial` and
-   `MFSet.simplicialChainsIso`), for `w` the generator of
-   `PLCell.circle.orientation ⊤` in which the model circle runs in the
-   direction of the complex orientation of the fibres of the Borel line
-   bundle, the one whose Thom class `circleBorel.thomCocycle` represents.
+   `MFSet.simplicialChainsIso`). The factor $(-1)^n$ cannot be avoided:
+   in Mathlib's cone, the component of a chain map into
+   `(circleChains R).obj` of $(X,\emptyset)$ that lands in the chains of
+   $E(X)$ anticommutes with the differentials, since the cone's
+   differential is $(a,b)\mapsto(-da,\pi_*a+db)$, while
+   `CircleMFSet.transfer` and the triangulation maps commute with them.
    `Y.toMFSet` has collared cells
    (`CircleMFSet.IsSaturated.hasCollaredCells_toMFSet`), so `τ'` exists,
    but it is not saturated: glue a solid torus to the total cell over a
@@ -1292,23 +1300,138 @@ The steps, in building order:
    circle; it is collared, but no total cell over a base bounded by that
    circle extends the identification, since the fibre circle of a total
    cell never bounds in it. So `MFSet.IsSaturated.homologyIsoSingular`
-   does not apply to it, and the triangulation map replaces it (its
-   independence of `τ'` on homology, if a later step needs it, belongs to
-   this step). The proof is a chain map from
-   `Y.chains X R` into `(circleChains R).obj` of $(X,\emptyset)$ whose
-   component in the chains of $E(X)$ is the fundamental chain of the
-   triangulated total cell pushed forward along
-   $(n,u)\mapsto(u\cdot x(n),u\cdot e_i(n))$, for maps
-   $e_i:$ `Y.base.cell i` $\to ES^1$ compatible with the face shifts,
-   chosen by induction on dimension ($ES^1$ is contractible and the
-   collars of the cells give the extension from the boundary); its
-   transfer is then the other side of the square on the nose. Its second
-   component is a chain of disc bundles over the triangulated base cells,
-   and the Thom cocycle takes the value `1` on the fibre disc oriented by
-   `w`; that, through `circleChains.thomComparison`, identifies the class
-   with `homologyIsoBorel`, by the space $W$ of step 1. This step may need
-   a design issue of its own before it is built, for the cells of the
-   disc bundles. Blocked by step 8.
+   does not apply to it, and the triangulation map replaces it. On the
+   image of the transfer the statement itself shows that this map does not
+   depend on `τ'` on homology; this step does not need more.
+
+   The proof builds a chain map into the cone, not on `Y` but on the
+   simplicial circle MF-set `S := simplicial hE`, $E$ = `Y.space` and
+   `hE := Y.hasPrincipalOrbitBundle`, whose bases are standard simplices.
+   Its second component is then chosen by acyclicity of the simplices,
+   and no cell of a disc bundle is needed. On a base cell that is not
+   acyclic, such as the model circle, which a saturated `Y` contains, the
+   homotopy of step 9d could not be built. The statement passes to `Y`
+   along `chainsPushforward F` for `F : S ⟶ Y` with
+   `Hom.spaceMap F = ContinuousMap.id`, which is a quasi-isomorphism by
+   step 8. The steps, in building order:
+
+   a. **Sections of families**, `MFSet/Chains/Family/Section.lean` and
+      `CircleMFSet/Chains/Section.lean`. `MFSet.Family.Section F`, for a
+      family `F` over an MF-set: an element `val i` of `F.obj i` for every
+      index, with `F.res i t (val i) = val (Y.faceIdx i t)`, and `@[ext]`.
+      For a circle MF-set `Y`, a section `e` of `Y.equivariantFamily F`
+      gives the morphism of families `CircleMFSet.pairSection e` from
+      `Y.equivariantFamily X` to `Y.equivariantFamily (X × F)` that pairs
+      the first component of a generator with that of `e`; followed by
+      `CircleMFSet.equivariantFamilyMap` of `Prod.fst` it is the identity.
+      `CircleMFSet.exists_equivariantFamily_section`: if the bases of `Y`
+      are collared and `F` is contractible, with a continuous action of
+      `Circle`, a section exists. Choose it by induction on the
+      dimension of the indices: on the boundary of a base cell the
+      sections of the faces agree on the faces of faces (`cast_res_res`)
+      and glue; the glued map extends over the cell through a collar,
+      the contraction of `F` filling the collar. This step proves that
+      extension itself; for the induction and the gluing the precedent is
+      `MFSet.IsSaturated.exists_restrict_union_extension` and
+      `MFSet.IsSaturated.exists_comp_eq_of_injective`. Here
+      $F=ES^1$, the second factor of $E(X)$. No blockers.
+   b. **The Thom cocycle on a fibre circle**,
+      `Circle/Chains/FibreCycle.lean`. For a circle pair
+      $P=(X,\emptyset)$, a point $v$ of $E(X)$ and `w`, let $a_v$ be the
+      fundamental chain of `PLCell.circle` with orientation `w` pushed
+      forward along $u\mapsto u\cdot v$, and $b$ the pushforward along
+      the constant map at $\pi(v)$ of a chain of the point whose
+      boundary is $\pi_*a_v$ read at the point, so that $(-a_v, b)$ is a
+      cycle of the cone in cochain degree $-1$. Then
+      `thomComparison` of this cycle is homologous to $\pm[\pi(v)]$, the
+      sign being `+1` for exactly one of the two generators `w`; that
+      generator is `w₀`. The proof works in the fibre over $\pi(v)$,
+      where the relative cycle of $(L_X, L_X\setminus 0)$ made of the
+      chain homotopy of `circleBorel.sphereBundleHomotopy` at $a_v$ and
+      the zero section of $b$ has boundary $\pm a_v$ in the unit circle
+      bundle, and `circleBorel.isThomClass_thomCocycle` with
+      `circleBorel.lineBundleOrientation` gives its value. The step also
+      proves whether `w₀` runs in the direction of the complex
+      orientation of the fibre or against it; that depends on Mathlib's
+      sign conventions for `Homotopy` and for
+      `CochainComplex.HomComplex.Cochain.ofHomotopy` in
+      `circleChains.thomComparisonApp`, which this design does not
+      settle. No blockers.
+   c. **The chain map into the cone**,
+      `CircleMFSet/Chains/ToCircleChains.lean`. Fix a section `e` of
+      `S.equivariantFamily` $ES^1$ (step 9a; the bases of `S` are standard
+      simplices, which are collared) and an ordered triangulation `τ''`
+      of `S.toMFSet` (`CircleMFSet.hasCollaredCells_toMFSet`). For a
+      generator `g = (f, σ)` of degree `n`, with first component
+      $x:\Delta^n\to X$, let $k_g:\Delta^n\to B(X)$ be
+      $p\mapsto[x(p),e_f(p)]$. The component in the chains of $E(X)$ of
+      `CircleMFSet.toCircleChains` is $(-1)^{n+1}$ times
+      `chainsMap (pairSection e)`, then `CircleMFSet.transfer X R w₀`,
+      then the triangulation map of `τ''` for the space
+      $X\times ES^1=E(X)$. Its component in the chains of $B(X)$ is
+      $(k_g)_*D_f$, for chains $D_f\in C_{n+2}(\Delta^n)$ chosen by
+      induction on `n` so that the cone's equation holds:
+      $\partial D_f$ is $\pm$ the projection to $\Delta^n$ of the
+      `τ''`-fundamental chain of $\Delta^n\times S^1$ plus the faces
+      $D_{f\circ d^i}$ with their face signs. The right side is a cycle
+      by induction, and $\Delta^n$ is contractible
+      (`TauCeti.isZero_singularHomologyFunctor_of_contractibleSpace`),
+      in degree $n+1\ge1$. The projection to $B(X)$ of the first
+      component is $(k_g)_*$ of that projected chain, since
+      $\pi(u\cdot x,u\cdot e)=[x,e]$, which is what makes $D$ work.
+      The source is `(S.chains X R)` extended to `ℤ` as
+      `circleChains.baseChains` places chains, degree `n` in cochain
+      degree $-(n+1)$. `toCircleChains_comp_transfer`: followed by
+      `(circleChains.transfer R).app`, it is $(-1)^n$ times
+      `CircleMFSet.transfer X R w₀` followed by the triangulation map of
+      `τ''` for `X`, on the nose: `circleChains.transfer` goes through
+      `circleChains.triangleMor₃`, Mathlib's `mappingCone.triangle.mor₃`,
+      which carries $-$`fst`; `Prod.fst` undoes `pairSection`; and the
+      triangulation maps are natural in the space. In degree `0` the
+      image of a generator is a cycle $(-a_v, D)$ as in step 9b. Blocked by 9a
+      and 9b.
+   d. **The comparison with the orbit space**,
+      `CircleMFSet/Chains/ToCircleChainsHomotopy.lean`. Let $\Psi$ send a
+      generator `g` to $(k_g)_*$ of the fundamental chain of $\Delta^n$
+      (`chainsMap (pairSection e)` followed by `chainsToSingular` of step
+      5 for the space $X\times ES^1$, then the projection
+      $(X\times ES^1\times E)/S^1\to B(X)$). Then
+      `CircleMFSet.toCircleChains` followed by `thomComparison` is
+      homotopic to $\Psi$, placed as `circleChains.baseChains`. Both send
+      `g` into $(k_g)_*$ of the chains of $\Delta^n$: the first by the
+      naturality of the cap product
+      (`TopPair.absolutePushforwardCapChainMap_naturality`) and of the
+      chain homotopy of `circleBorel.sphereBundleHomotopy`
+      (`TopCat.Homotopy.singularChainComplexFunctorObjMap_hom_comm`),
+      along the map $\Delta^n\times\mathbb C\to L_X$,
+      $(p,z)\mapsto[(x(p),e_f(p)),z]$, under which the face shifts of
+      `S` become rotations of the fibre, which fix the zero section and
+      commute with the radial homotopy. So the homotopy is chosen on
+      generators by induction on `n`, in the chains of $\Delta^n$: their
+      homology vanishes in degree $n\ge1$, and in degree `0` the
+      difference vanishes by step 9b. The orbit space projections send
+      $\Psi$ to `chainsToSingular` for `X` (by 9a) and to the map into
+      $B(X)$, so with `circleBorel.orbitHomologyIso` of step 1, through
+      $W$ with its factors reordered, and with step 5, on homology
+      `toCircleChains` is `homologyIso` composed with that of
+      `chainsPushforward F`. Blocked by 9c and steps 1, 2 and 5.
+   e. **Triangulation maps under pushforward, and the theorem**,
+      `CircleMFSet/Chains/HomologyTransfer.lean`. For `F` as above and
+      ordered triangulations `τ''` of `S.toMFSet` and `τ'` of
+      `Y.toMFSet`, `chainsPushforward (Hom.toMFSet F)` followed by the
+      triangulation map of `τ'` and the triangulation map of `τ''` agree
+      on homology: on a generator both are chains of the total cell
+      $\Delta^m\times S^1$ ($m\ge0$) pushed forward along its map, so a
+      homotopy is chosen by induction in the chains of that cell. Their
+      homology vanishes in degree $m+1\ge2$, and in degree `1` both are
+      fundamental cycles of the same orientation of the circle, which
+      `PLCell.orientationEquivSingularHomology` identifies. Then, with
+      `CircleMFSet.transfer_comp_truncate_map_chainsPushforward`, 9c, 9d,
+      and `chainsPushforward F` being a quasi-isomorphism (step 8), the
+      statement above follows for `Y`. Its docstring credits Pardon's
+      Lemma 8.7.10, says how it differs from it, and points to the
+      `ERRATA.md` entry *Pardon's Lemma 8.7.10: the transfer through a
+      triangulation of the total cells*. Blocked by 9c, 9d and step 8.
 
 ### `AlgebraicTopology/FlowCategory/ChainModel.lean`
 

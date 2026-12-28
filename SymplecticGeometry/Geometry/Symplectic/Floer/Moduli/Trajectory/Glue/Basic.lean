@@ -59,6 +59,8 @@ and `∞`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.isBetween_serreGraph_glue_iff` and
   `SymplecticGeometry.Floer.TrajectoryDomain.dist_serreGraph_glue`: betweenness and distances of
   classes in the dual tree of the glued domain, read in the dual tree of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_glue`: the class of a component is
+  attached to the class of its cylinder.
 
 ## References
 
@@ -123,7 +125,6 @@ theorem eq_of_gluePoint_eq
   exact Sigma.ext h₁ (heq_of_eq (smul_left_cancel _ h₂))
 
 /-! ### The glued domain -/
-
 
 /-- On a class between the classes of the marks in the smoothed tree, the component nearest to
 the mark of `l` is a cylinder of `D`, and the projection of the mark of `l` onto it is a special
@@ -288,6 +289,21 @@ theorem dist_serreGraph_glue (u w : D.V) :
   -- the exposed body of `TrajectoryDomain.glue`.
   exact (TreeCurve.dist_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) _ _).trans
     (TreeCurve.dist_serreGraph_smoothing u w)
+
+/-- **The cylinder to which a class is attached.** In the glued domain, the class of a component
+`v` of `D` is attached to the class of the cylinder to which `v` is attached. -/
+theorem attachedCylinder_glue (v : D.V) :
+    (D.glue a t h ha).attachedCylinder (glueComponentEquiv h ha (D.data.contractClass _ v)) =
+      glueComponentEquiv h ha (D.data.contractClass _ (D.attachedCylinder v)) := by
+  refine (D.glue a t h ha).attachedCylinder_eq_of_isBetween ?_ ?_ ?_
+  · rw [fst_marking_point_glue, fst_marking_point_glue]
+    exact (isBetween_serreGraph_glue_iff h ha).2 ⟨_, rfl, D.isBetween_attachedCylinder v⟩
+  · rw [fst_marking_point_glue]
+    exact (isBetween_serreGraph_glue_iff h ha).2
+      ⟨_, rfl, D.isBetween_fst_marking_attachedCylinder v 0⟩
+  · rw [fst_marking_point_glue]
+    exact (isBetween_serreGraph_glue_iff h ha).2
+      ⟨_, rfl, D.isBetween_fst_marking_attachedCylinder v 1⟩
 
 end TrajectoryDomain
 
