@@ -547,7 +547,7 @@ theorem IsBrokenEndChainsChart.param_eq_zero_iff_brokenTrajectoryLevelPoint_chai
     (Flow.mem_brokenTrajectorySpace.1 hb.mem_brokenTrajectorySpace).1
   have hpar : (e q : Chains M (n + 1)).2.1 (Fin.castLE (Nat.le.intro hk.symm)
       (Fin.natAdd bs.toNat j)) = (q : (Fin k → ℝ) × Y × (D.B n).unstable).1 j := by
-    rw [(isPadEndsChart_def.1 he.isPadEndsChart q).2.1, Fin.padEnds_natAdd]
+    rw [he.isPadEndsChart.snd_fst_apply q, Fin.padEnds_natAdd]
   -- The critical point of box `bs + j` lies strictly between the levels of the ends.
   have hfj : f (D.c ((Fin.castLE (Nat.le.intro hk.symm) (Fin.natAdd bs.toNat j) : ℕ) + 1)) ∈
       Ioo (f (cond be (D.c (n + 1)) ye)) (f (cond bs (D.c 1) xs)) := by

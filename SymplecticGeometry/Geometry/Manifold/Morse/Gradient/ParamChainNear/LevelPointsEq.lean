@@ -259,8 +259,8 @@ theorem exists_forall_eq_of_chainLevelPoints_eq
     exact congrArg (negGradientFlow g hf (-T 0)) ((hT q').symm.trans ((hent 0).trans (hT q)))
   -- The box parameters of both chains are those of their common `τ`.
   have hpar : (e q' : Chains M (n + 1)).2.1 = (e q : Chains M (n + 1)).2.1 := by
-    rw [(isPadEndsChart_def.1 he.isPadEndsChart q').2.1,
-      (isPadEndsChart_def.1 he.isPadEndsChart q).2.1, hqq']
+    rw [he.isPadEndsChart.snd_fst_apply q',
+      he.isPadEndsChart.snd_fst_apply q, hqq']
   exact hinj (Prod.ext hfst (Prod.ext hpar (funext fun j ↦ Prod.ext (hent j) (hexit j)))).symm
 
 end IsGluingTower
