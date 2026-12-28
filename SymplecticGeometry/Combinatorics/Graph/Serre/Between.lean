@@ -169,6 +169,20 @@ theorem crosses_induction {motive : Γ.V → Prop} (hab : Nonempty (Γ.Path a b)
   obtain ⟨e, he, rfl⟩ := exists_crosses_of_isBetween hx hxb
   exact step e he (ih _ (by rw [← hn, he.dist_src_eq]; lia) _ he.isBetween_tgt rfl)
 
+/-- No dart is crossed from a vertex to the source of that dart. -/
+@[simp]
+theorem not_crosses_src (a : Γ.V) (e : Γ.E) : ¬Γ.Crosses a (Γ.src e) e := fun h ↦ by
+  have := h.isBetween_tgt.dist_add_dist
+  have := h.dist_tgt
+  lia
+
+/-- No dart is crossed from the target of that dart to a vertex. -/
+@[simp]
+theorem not_crosses_tgt (e : Γ.E) (b : Γ.V) : ¬Γ.Crosses (Γ.tgt e) b e := fun h ↦ by
+  have := h.dist_tgt
+  rw [dist_self] at this
+  lia
+
 /-- A dart that is not a loop is crossed from its source to its target. -/
 theorem crosses_src_tgt {e : Γ.E} (h : Γ.src e ≠ Γ.tgt e) : Γ.Crosses (Γ.src e) (Γ.tgt e) e := by
   have hp : Nonempty (Γ.Path (Γ.src e) (Γ.tgt e)) := ⟨(Γ.dart e).toPath⟩
