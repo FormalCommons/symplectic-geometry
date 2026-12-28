@@ -242,7 +242,9 @@ With the data of
 (`φ : T' ≃ₜ T`, its restriction `φ_C : C' ≃ₜ C`, normal coordinates `ν` of `C ⊆ T` and `ν'` of
 `C' ⊆ T'` with `ν' = L ∘ ν ∘ φ`), write `i`, `i'` for the inclusions of `C`, `C'`,
 `Hom(Λ, -)` and `Hom(Λ', -)` for the twists by `Λ = k ⊗ o_F` and `Λ' = k ⊗ o_F'`, and
-`M : Λ ≃ Λ'` for the base change of `LinearEquiv.orientationModuleEquiv` for `L`. Two morphisms
+`M : Λ ≃ Λ'` for the base change of `LinearEquiv.orientationModuleEquiv` for `L`. In `TopCat`, `φ`
+and `φ_C` are written `(TopCat.isoOfHomeo φ).hom` and `(TopCat.isoOfHomeo φ_C).hom`, as in the
+sources of the transports along them. Two morphisms
 `(φ_C)_* Hom(Λ', i'^* (orientationSheaf k T' J₁)) ⟶ orientationSheaf k C I` agree:
 
 * `(φ_C)_*` of `sliceOrientationSheafIso` of `ν'`, then the transport
@@ -261,19 +263,22 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
     (hν : ν' = L ∘ ν ∘ φ) :
     letI := h.chartedSpace
     letI := h'.chartedSpace
-    (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φC.toContinuousMap)).map
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC).hom).map
         (h'.sliceOrientationSheafIso k).hom ≫
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I hE φC).hom =
     (TopCat.Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F')))
-        (TopCat.ofHom φC.toContinuousMap)
+        (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC).hom
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
           (orientationSheaf k T' J₁))).inv ≫
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F')))).map
         ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C')) (i := TopCat.ofHom φ.toContinuousMap)
-          (i' := TopCat.ofHom φC.toContinuousMap)
-          (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) (by ext x; exact (hφC x).symm)
-          φ.isInducing φC.isInducing φC.surjective).inv.app (orientationSheaf k T' J₁) ≫
+          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C'))
+          (i := (TopCat.isoOfHomeo (X := TopCat.of T') (Y := TopCat.of T) φ).hom)
+          (i' := (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC).hom)
+          (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) (by ext x; simp [hφC])
+          (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
+          (ConcreteCategory.bijective_of_isIso _).2).inv.app (orientationSheaf k T' J₁) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
           (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k J₁ J₂ hE₀ φ).hom) ≫
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
