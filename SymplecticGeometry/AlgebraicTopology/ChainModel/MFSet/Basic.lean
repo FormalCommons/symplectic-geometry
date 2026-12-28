@@ -480,6 +480,16 @@ theorem isoOfEquiv_inv_iso (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map 
         inv (f.iso (e.symm j)) :=
   (rfl)
 
+/-- The round trip through an isomorphism of MF-sets `α : Y ≅ Z` on a point `x` of the cell of
+`p`: the isomorphism of cells of `α.inv` at `α.hom.map p` sends the image of `x` under that of
+`α.hom` at `p` to `x`, read in the cell of `α.inv.map (α.hom.map p)` through the cast along
+the equality of indices. -/
+theorem inv_iso_hom_iso_apply (α : Y ≅ Z) (p : Y.ι) (x : Y.cell p) :
+    α.inv.iso (α.hom.map p) (α.hom.iso p x) =
+      eqToHom (congrArg Y.cell (Hom.congr_map α.hom_inv_id p).symm) x := by
+  rw [← comp_iso_apply]
+  exact ConcreteCategory.congr_hom ((Hom.congr_iso α.hom_inv_id p).trans (Category.id_comp _)) x
+
 end MFSet
 
 end SymplecticGeometry

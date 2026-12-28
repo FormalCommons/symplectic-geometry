@@ -168,7 +168,9 @@ def pointProd : point.prod Y ≅ Y :=
       iso p := PLCell.simplexZeroProd (Y.cell p.2)
       map_faceIdx := by exact pointProd_map_faceIdx Y
       faceIso_comp_iso := by exact pointProd_faceIso_comp_iso Y }
-    (Equiv.punitProd Y.ι) fun p => (Equiv.punitProd_apply Y.ι p).symm
+    -- `Equiv.punitProd`, written out, as in `MFSet.prodComm`.
+    { toFun p := p.2
+      invFun j := (PUnit.unit, j) } fun _ => rfl
 
 /-- The left unitor of MF-sets acts on indices by the second projection. -/
 @[simp]
@@ -197,6 +199,26 @@ theorem pointProd_inv_iso (j : Y.ι) :
   -- The `eqToHom` is along an equality of cells of `j` and of the image of `(PUnit.unit, j)`,
   -- which is `j` by definition, so it is closed as an identity.
   exact Category.id_comp _
+
+/-- The inverse of the left unitor of MF-sets sends the image of a point `x` of the cell of `p`
+under the unitor back to `x`. -/
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
+-- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+@[simp↓]
+theorem pointProd_inv_iso_hom_iso_apply (p : point.{u}.ι × Y.ι) (x : (point.prod Y).cell p) :
+    (pointProd Y).inv.iso ((pointProd Y).hom.map p) ((pointProd Y).hom.iso p x) = x :=
+  (inv_iso_hom_iso_apply (pointProd Y) p x).trans
+    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+
+/-- The left unitor of MF-sets sends the image of a point `x` of the cell of `j` under its inverse
+back to `x`. -/
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
+-- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+@[simp↓]
+theorem pointProd_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
+    (pointProd Y).hom.iso ((pointProd Y).inv.map j) ((pointProd Y).inv.iso j x) = x :=
+  (inv_iso_hom_iso_apply ((pointProd Y).symm) j x).trans
+    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 /-! ### The right unitor -/
 
