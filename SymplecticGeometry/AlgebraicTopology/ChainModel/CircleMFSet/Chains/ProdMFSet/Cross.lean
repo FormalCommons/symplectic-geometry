@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
@@ -128,9 +129,8 @@ theorem pushforward_prodMFSetMap_prodMFSet {Z : CircleMFSet.{v}} {M' : MFSet.{0}
   refine Eq.trans ?_ (prodMFSet_val_map_apply_mk hX' (pushforward f a)
     (MFSet.CellMapFamily.pushforward g b) _ _ _).symm
   have hp := (congrArg (pushforward f a).val.map
-    (CircleCell.Hom.totalIso_apply (Hom.cellHom f a.idx) (p, u))).symm.trans
+    (Hom.totalIso_cellHom_apply f a.idx (p, u))).symm.trans
       (pushforward_val_map_totalIso_apply f a (p, u))
-  rw [Hom.cellHom_baseIso, Hom.cellHom_shift] at hp
   rw [hp, MFSet.CellMapFamily.pushforward_val_iso_apply]
   simp only [Prod.map_apply, Prod.map_fst, Prod.map_snd, id_eq]
 

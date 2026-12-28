@@ -87,16 +87,6 @@ namespace SymplecticGeometry
 
 universe v w w'
 
-/-- The product `φ × ψ` of a map `φ` that commutes with the action of `G` and any map `ψ` between
-spaces on which `G` acts trivially commutes with the action of `G`. -/
-theorem _root_.ContinuousMap.prodMap_smul_of_smul_eq_self {G X X₁ X' X₁' : Type*}
-    [TopologicalSpace X] [TopologicalSpace X₁] [TopologicalSpace X'] [TopologicalSpace X₁']
-    [SMul G X] [SMul G X₁] [SMul G X'] [SMul G X₁'] (φ : C(X, X₁))
-    (hφ : ∀ (c : G) (x : X), φ (c • x) = c • φ x) (ψ : C(X', X₁'))
-    (hX' : ∀ (c : G) (x : X'), c • x = x) (hX₁' : ∀ (c : G) (x : X₁'), c • x = x) (c : G)
-    (x : X × X') : φ.prodMap ψ (c • x) = c • φ.prodMap ψ x :=
-  Prod.ext (hφ c x.1) ((congrArg ψ (hX' c x.2)).trans (hX₁' c (ψ x.2)).symm)
-
 namespace CircleMFSet
 
 variable {Y : CircleMFSet.{v}} {M : MFSet.{0}} {X : Type w} [TopologicalSpace X]
