@@ -19,7 +19,7 @@ Floer trajectories. Suppose that they converge, locally uniformly through `e`, t
 cylinder `v` off the translates of its bubbling points `Z`, that `v` runs from the loop `γ₀` to the
 loop `γ₁`, and that the loops of `u_k` at the two ends converge to `γ₀` and `γ₁` uniformly in `k`:
 for every `ε > 0` there is `R` such that, for all large `k`, the loop of `u_k` at a height
-`s ≤ -R` is `ε`-close to `γ₀`, and at a height `s ≥ R` to `γ₁`. These are the hypotheses that a
+`s ≤ -R` is `ε`-close to `γ₀`, and at a height `s ≥ R` to `γ₁`. These end hypotheses are what a
 single level, without breaking, gives. Let `T z` be balanced trees of spheres at the points
 `z ∈ Z`, along a subsequence `χ`, whose spheres are attached to each other and to `v`, as
 `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
