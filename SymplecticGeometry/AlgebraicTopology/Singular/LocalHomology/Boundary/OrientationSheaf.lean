@@ -848,8 +848,8 @@ theorem orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBound
   TopCat.Sheaf.comp_eq_zero_of_isZero_stalk _ _ fun x ↦ by
     by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
     · exact .inl (isZero_stalk_orientationRelBoundarySheaf k hf hx)
-    · exact .inr (isZero_stalk_pushforward_orientationSheaf_of_notMem k
-        (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx)
+    · exact .inr (TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed
+        (X := TopCat.of M) (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) _ hx)
 
 /-- **The short exact sequence of orientation sheaves.** For a Hausdorff space `M` charted on the
 half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension `n + 1`, with
@@ -876,8 +876,8 @@ theorem orientationSheaf_shortExact (hn : Module.finrank ℝ E = n + 1) :
     ((f.halfSpaceModelWithCorners hf).boundary M)
     (fun _ hx ↦ isZero_stalk_orientationRelBoundarySheaf k hf hx)
     (fun _ hx ↦ isIso_stalkFunctor_map_orientationSheafBoundaryMap k M hf hn hx)
-    (fun _ hx ↦ isZero_stalk_pushforward_orientationSheaf_of_notMem k
-      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx)
+    (fun _ hx ↦ TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed (X := TopCat.of M)
+      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) _ hx)
     (fun _ hx ↦ isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf k M hf
       (by rw [← ModelWithCorners.compl_boundary]; exact hx))
 

@@ -5,13 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Trajectory
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import TauCeti.Dynamics.Flow.LevelCrossing
-import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.LinearAlgebra.Orientation.Transvection
 import TauCeti.Geometry.Manifold.TangentCone.Basic
+import TauCeti.LinearAlgebra.Dual.Lemmas
+import TauCeti.LinearAlgebra.Orientation.Basic
 
 /-!
 # The flow between two level slices on tangent spaces
@@ -37,6 +41,25 @@ Both slices have dimension `ind p - ind q - 1`
 (`finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq`, in the namespace
 `SymplecticGeometry.IsMorseSmaleGradient`), so it is an isomorphism.
 
+When `ind p = k + 1 + ind q`, this isomorphism carries the orientation
+`unstableSetInterStableSetLevelOrientation` of the slice at `z` to that of the slice at `ψ z`.
+Write `T` for the crossing time of `z`, `X = -∇f` and `w = ψ z`. By
+`SymplecticGeometry.mfderiv_negGradientFlow_levelCrossingTime_apply`, the derivative of `ψ` is
+`u ↦ dτ u • X w + Dφ_T u`. For vectors tangent to `W^u(p) ∩ W^s(q)` at `z`, the map
+`e = Dφ_T ∘ (id + ν(·) • X z)`, with `ν = dτ - df_z / ‖∇f z‖²`, agrees with the derivative of `ψ`
+on the slice, where `df_z` vanishes, and multiplies `-df` by `‖∇f w‖² / ‖∇f z‖² > 0`
+(`IsMorseSmaleGradient.fst_negGradientTrajectoryComparison_comp_inclusion_comp_eq_smul`,
+as `e` sends `X z` to `X w` by `SymplecticGeometry.mfderiv_negGradientFlow_apply_neg_mgradient`).
+Since `dτ (X z) = -1`, `ν (X z) = 0`, so `id + ν(·) • X z` is a transvection
+(`LinearEquiv.transvection`), which preserves orientations (`Orientation.map_transvection`), and
+`e` changes orientations as `Dφ_T` does.
+The orientation of `W^u(p) ∩ W^s(q)` splits into that of the slice and the standard orientation of
+`ℝ` read through `-df`
+(`SymplecticGeometry.IsMorseSmaleGradient.shortExact_unstableSetInterStableSetLevelOrientation_eq`),
+and `Dφ_T` carries it along the orbit
+(`SymplecticGeometry.IsMorseSmaleGradient.orientationMap_unstableSetInterStableSetOrientation`),
+so Tau Ceti's `Orientation.map_shortExact` gives the claim.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsMorseSmaleGradient.levelSliceTangentEquiv`: the derivative of `ψ` at
@@ -50,7 +73,12 @@ Both slices have dimension `ind p - ind q - 1`
 In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
 
 * `disjoint_span_mtangentConeAt_level_ker_mfderiv`: it is injective there;
-* `coe_levelSliceTangentEquiv_apply`: the isomorphism is the derivative of `ψ` on vectors.
+* `coe_levelSliceTangentEquiv_apply`: the isomorphism is the derivative of `ψ` on vectors;
+* `fst_negGradientTrajectoryComparison_comp_inclusion_comp_eq_smul`: a linear map between the
+  tangent spaces of `W^u(p) ∩ W^s(q)` at two points of level slices, which sends the velocity to
+  the velocity and the tangent space of one slice into that of the other, multiplies `-df` by
+  the ratio of the squared norms of the gradient;
+* `orientationMap_levelSliceTangentEquiv`: it carries the orientations of the level slices.
 
 ## References
 
@@ -182,6 +210,220 @@ theorem coe_levelSliceTangentEquiv_apply (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (fun y ↦ negGradientFlow g hf
         (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y) z (u : E) :=
   (rfl)
+
+include h hp hq in
+/-- **A map that keeps the velocity and the level slices rescales `-df`.** Let the negative
+gradient of `f` be Morse–Smale, `p ≠ q` nondegenerate critical points, `z` a point of the level
+slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` and `w` one of `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c'}`. Let `e` be a
+linear map from the tangent space of `W^u(p) ∩ W^s(q)` at `z` to that at `w`, which sends the
+velocity `-∇f z`, as the tangent vector `x`, to `-∇f w`, and the tangent space of the slice at
+`z` into that of the slice at `w`. Then, read through the first components `v ↦ -df v` of the
+comparison maps at `w` and `z`, `e` is multiplication by `‖∇f w‖² / ‖∇f z‖²`. -/
+theorem fst_negGradientTrajectoryComparison_comp_inclusion_comp_eq_smul (hpq : p ≠ q)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) {w : M}
+    (hw : w ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c'})
+    (e : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z) →ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) w))
+    (x : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z))
+    (hx : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (x : E) = -mgradient 𝓘(ℝ, E) f z)
+    (hex : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (e x : E) = -mgradient 𝓘(ℝ, E) f w)
+    (hes : ∀ s : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+          f ⁻¹' {c}) z),
+      (e (Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) s) :
+        E) ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+            f ⁻¹' {c'}) w)) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q w) ∘ₗ
+        Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) ∘ₗ
+        e =
+      (‖mgradient 𝓘(ℝ, E) f w‖ ^ 2 / ‖mgradient 𝓘(ℝ, E) f z‖ ^ 2) •
+        ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
+          Submodule.inclusion
+            (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hexz := h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hz
+  have hexw := h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hw
+  -- Read through `-df`, `e` vanishes on the tangent space of the slice at `z`, the kernel of
+  -- `-df_z`, so it is a multiple of `-df_z`, read off on `x`.
+  have hker : LinearMap.ker ((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q z) ∘ₗ
+        Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) ≤
+      LinearMap.ker (((LinearMap.fst ℝ ℝ _ ∘ₗ negGradientTrajectoryComparison g hf p q w) ∘ₗ
+        Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf)) ∘ₗ
+        e) := fun u hu ↦ by
+    obtain ⟨s, rfl⟩ := (hexz u).1 (LinearMap.mem_ker.1 hu)
+    rw [LinearMap.mem_ker, LinearMap.comp_apply (g := e)]
+    exact (hexw _).2 ⟨⟨_, hes s⟩, Subtype.ext (Submodule.coe_inclusion _ _)⟩
+  refine LinearMap.ext fun u ↦ ?_
+  have := Module.Dual.mul_apply_eq_mul_apply_of_ker_le_ker hker x u
+  rw [LinearMap.comp_apply (g := e), LinearMap.comp_apply (g := e)] at this
+  rw [LinearMap.comp_apply (g := e)]
+  simp only [fst_negGradientTrajectoryComparison_comp_inclusion_apply, LinearMap.smul_apply,
+    smul_eq_mul] at this ⊢
+  rw [hx, hex, mvfderiv_apply_neg_mgradient, mvfderiv_apply_neg_mgradient, neg_neg, neg_neg] at this
+  have hX0 : ‖mgradient 𝓘(ℝ, E) f z‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2
+    (mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz.1))
+  rw [div_mul_eq_mul_div, eq_div_iff hX0]
+  linarith
+
+variable (op : Orientation ℝ (unstableTangent g hf p) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)))
+  (oq : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) {k : ℕ}
+  (hk₁ : manifoldMorseIndex 𝓘(ℝ, E) f p = k + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+
+include h hp hq in
+/-- An isomorphism of the tangent spaces of `W^u(p) ∩ W^s(q)` at `z` and at the image `w` of `z`
+on the level `{f = c'}` that carries the orientation of the first to that of the second, extends
+`levelSliceTangentEquiv` and sends the velocity `-∇f z` to `-∇f w`: the derivative of the time-`T`
+map composed with a transvection, `T` being the crossing time of `z`. -/
+private theorem exists_linearEquiv_extend_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ e : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z) ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q)
+        (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)),
+      Orientation.map _ e (h.unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1) =
+        h.unstableSetInterStableSetOrientation hf hp hq op oq hk₁
+          (hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1).1 ∧
+      Submodule.inclusion
+          (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf (c := c')) ∘ₗ
+          (h.levelSliceTangentEquiv hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hc'
+            hz).toLinearMap =
+        e.toLinearMap ∘ₗ
+          Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) ∧
+      ∀ x : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+          ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z),
+        (x : E) = -mgradient 𝓘(ℝ, E) f z →
+          (e x : E) = -mgradient 𝓘(ℝ, E) f
+            (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
+  set T := Flow.levelCrossingTime (negGradientFlow g hf) f c' z
+  have hX0 := mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz.1
+  set D := Flow.spanMTangentConeAtEquiv
+    (contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf) (by simp)
+    (Flow.isInvariant_unstableSet_inter_stableSet _ p q) T z
+  set xz : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z) :=
+    ⟨_, neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz.1⟩
+  have hxz : (xz : E) = -mgradient 𝓘(ℝ, E) f z := rfl
+  -- The linear form `ν = dτ - df_z / ‖∇f z‖²` vanishes on the velocity.
+  set ν : Module.Dual ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)) :=
+    ((mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f c') z :
+        E →L[ℝ] ℝ).toLinearMap -
+      (‖mgradient 𝓘(ℝ, E) f z‖ ^ 2)⁻¹ • (mvfderiv 𝓘(ℝ, E) f z : E →L[ℝ] ℝ).toLinearMap) ∘ₗ
+      Submodule.subtype _
+  have hνu (u : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)) :
+      ν u = mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime (negGradientFlow g hf) f c') z (u : E) -
+        (‖mgradient 𝓘(ℝ, E) f z‖ ^ 2)⁻¹ * mvfderiv 𝓘(ℝ, E) f z (u : E) := by
+    rfl
+  have hν : ν xz = 0 := by
+    have h1 := mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient g hf hpq hz.1 hc'
+    have h2 := mvfderiv_apply_neg_mgradient (I := 𝓘(ℝ, E)) (f := f) (x := z)
+    rw [hνu, h1, h2, mul_neg, inv_mul_cancel₀ (pow_ne_zero 2 (norm_ne_zero_iff.2 hX0))]
+    ring
+  -- The isomorphism `e = Dφ_T ∘ (id + ν(·) • (-∇f z))` of the tangent spaces of `W^u(p) ∩ W^s(q)`
+  -- changes orientations as `Dφ_T` does.
+  set e := (LinearEquiv.transvection hν).trans D
+  have he (u : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+      ((negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q) z)) :
+      (e u : E) = mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf T) z (u : E) +
+        ν u • -mgradient 𝓘(ℝ, E) f (negGradientFlow g hf T z) := by
+    rw [LinearEquiv.trans_apply, LinearEquiv.transvection.apply, map_add, map_smul,
+      Submodule.coe_add, Submodule.coe_smul, Flow.spanMTangentConeAtEquiv_apply,
+      Flow.spanMTangentConeAtEquiv_apply, hxz, mfderiv_negGradientFlow_apply_neg_mgradient]
+    -- The two sides differ only in the instances of the scalar action on the tangent space.
+    rfl
+  set L' := h.levelSliceTangentEquiv hf hp hq hpq hc' hz
+  -- On the tangent space of the slice, where `df_z` vanishes, `e` is the derivative of the map to
+  -- the level.
+  have h₁ : Submodule.inclusion
+        (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf (c := c')) ∘ₗ
+        L'.toLinearMap =
+      e.toLinearMap ∘ₗ
+        Submodule.inclusion (span_mtangentConeAt_unstableSet_inter_stableSet_level_le hf) := by
+    refine LinearMap.ext fun u ↦ Subtype.ext ?_
+    have hu : mvfderiv 𝓘(ℝ, E) f z (u : E) = 0 :=
+      ((h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz).le u.property).2
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap, Submodule.coe_inclusion, coe_levelSliceTangentEquiv_apply, he,
+      hνu, Submodule.coe_inclusion, hu, mul_zero, sub_zero]
+    exact (mfderiv_negGradientFlow_levelCrossingTime_apply g hf hpq hz.1 hc' _).trans
+      (add_comm _ _)
+  refine ⟨e, ?_, h₁, fun x hx ↦ ?_⟩
+  · rw [Orientation.map_trans, Orientation.map_transvection (by
+      rw [Fintype.card_fin,
+        h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet hf hp hq hk₁ hz.1])]
+    exact h.orientationMap_unstableSetInterStableSetOrientation hf hp hq op oq hk₁ hz.1 T
+  · rw [show x = xz from Subtype.ext hx, he, hν, zero_smul, add_zero, hxz,
+      mfderiv_negGradientFlow_apply_neg_mgradient]
+
+include h hp hq in
+/-- **The flow between two level slices carries their orientations.** Let the negative gradient
+of `f` be Morse–Smale, `p` and `q` nondegenerate critical points with `ind p = k + 1 + ind q`,
+`op`, `oq` orientations of their unstable tangent spaces, `f q < c' < f p`, and `z` a point of
+the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}`. Then the derivative at `z` of the map
+`y ↦ φ (Flow.levelCrossingTime φ f c' y) y` to the level `{f = c'}`, as the isomorphism
+`levelSliceTangentEquiv` of the tangent spaces of the two slices, carries the orientation
+`unstableSetInterStableSetLevelOrientation` of the slice at `z` to that of the slice
+`W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c'}` at the image of `z`. -/
+theorem orientationMap_levelSliceTangentEquiv (hc' : f q < c' ∧ c' < f p)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    Orientation.map (Fin k)
+        (h.levelSliceTangentEquiv hf hp hq (ne_of_manifoldMorseIndex_eq_add_one_add hk₁) hc' hz)
+        (h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁ hz) =
+      h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₁
+        (hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hpq := ne_of_manifoldMorseIndex_eq_add_one_add hk₁
+  have hw := hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1
+  obtain ⟨e, he, h₁, hX⟩ := h.exists_linearEquiv_extend_levelSliceTangentEquiv hf hp hq op oq hk₁
+    hc' hz
+  set L' := h.levelSliceTangentEquiv hf hp hq hpq hc' hz
+  have hexz := h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hz
+  have hexw := h.exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion hf hp hq hpq hw
+  -- Read through `-df`, `e` multiplies by `r = ‖∇f w‖² / ‖∇f z‖² > 0`.
+  have hr : 0 < ‖mgradient 𝓘(ℝ, E) f
+      (negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) z)‖ ^ 2 /
+      ‖mgradient 𝓘(ℝ, E) f z‖ ^ 2 :=
+    div_pos (pow_pos (norm_pos_iff.2
+      (mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hw.1)) 2)
+      (pow_pos (norm_pos_iff.2
+        (mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hpq hz.1)) 2)
+  have h₂ := h.fst_negGradientTrajectoryComparison_comp_inclusion_comp_eq_smul hf hp hq hpq hz hw
+    e.toLinearMap ⟨_, neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz.1⟩
+    rfl (hX _ rfl) (fun s ↦ by
+      rw [← LinearMap.comp_apply e.toLinearMap, ← h₁, LinearMap.comp_apply,
+        Submodule.coe_inclusion]
+      exact (L' s).property)
+  rw [← Orientation.shortExact_inj_left (Submodule.inclusion_injective _) hexw
+      (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf hpq hw.1)
+      (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hw)
+      (Module.finrank_self ℝ) (Module.Basis.singleton (Fin 1) ℝ).orientation,
+    h.shortExact_unstableSetInterStableSetLevelOrientation_eq hf hp hq op oq hk₁ hw,
+    ← Orientation.map_smulOfNeZero_of_pos (Module.Basis.singleton (Fin 1) ℝ).orientation hr,
+    ← Orientation.map_shortExact (Submodule.inclusion_injective _) hexz
+      (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf hpq hz.1)
+      (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
+      (Module.finrank_self ℝ) (Submodule.inclusion_injective _) hexw
+      (surjective_fst_negGradientTrajectoryComparison_comp_inclusion hf hpq hw.1) L' e
+      (LinearEquiv.smulOfNeZero ℝ ℝ _ hr.ne') h₁ (h₂.trans (LinearMap.ext fun u ↦ by
+        simp only [LinearMap.smul_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+          LinearEquiv.smulOfNeZero_apply])),
+    h.shortExact_unstableSetInterStableSetLevelOrientation_eq hf hp hq op oq hk₁ hz, he]
 
 end IsMorseSmaleGradient
 

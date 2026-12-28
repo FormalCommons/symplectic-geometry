@@ -109,6 +109,8 @@ private lemma toSSet_map_app_simplexOn :
   rw [toContinuousMap_apply, Homeomorph.apply_symm_apply] at h
   exact h
 
+-- The inclusion of `U` is built by hand, like `ι` in `relativeClass_eq_fundamentalClassOn`,
+-- where this lemma is used; that proof says why.
 /-- The inclusion of `U` carries the simplex read on `U` to the standard simplex. -/
 private lemma toSSet_map_app_simplexOn_subtypeVal :
     (TopCat.toSSet.map (TopCat.ofHom ⟨((↑) : U → EuclideanSpace ℝ (Fin 2)),
@@ -160,6 +162,8 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
   have hE2 : finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 1 + 1 := finrank_euclideanSpace_fin
   let p' : U := ⟨p, hU (interior_subset hp)⟩
   let f : C(U, C) := ⟨g ∘ (↑), hg.continuous⟩
+  -- The inclusion of `U` is built by hand rather than as `ContinuousMap.subtypeVal`: applied to
+  -- `p'` it then unfolds to `p` when the rewrites below match `{ι p'}` against `{p}`.
   let ι : C(U, EuclideanSpace ℝ (Fin 2)) := ⟨(↑), continuous_subtypeVal⟩
   have hf : f ⁻¹' {f p'} ⊆ {p'} := fun _ hz ↦ hg.injective hz
   have hι : ι ⁻¹' {ι p'} ⊆ {p'} :=
