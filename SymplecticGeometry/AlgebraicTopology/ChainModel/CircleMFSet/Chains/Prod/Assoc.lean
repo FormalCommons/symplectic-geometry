@@ -230,7 +230,7 @@ private theorem intChainsMap_intChainsPushforward_intChainsCross_intChainsLof
 
 /-- **Associativity of the product of equivariant chains** over `ℤ`, in each tridegree: for chains
 of degrees `p`, `q` and `r` and an orientation `w` of the model circle, the product
-`intChainsCross w` taken first on the first two factors, in degree `n + 2` of
+`intChainsCross w` taken first on the first two factors, in degree `n + 1 + 1` of
 `(Y.prod Y').prod Y''`, then pushed forward along the associator `prodAssoc Y Y' Y''` of circle
 MF-sets and mapped along the associator `Homeomorph.prodAssoc` of spaces, is `(-1) ^ (r + 1)`
 times the product with the product of the last two factors, after the associator of tensor
