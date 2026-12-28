@@ -436,19 +436,24 @@ def graftSphere (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι →
     (T.graft site pt S hpt hw).ι → OnePoint ℂ → M :=
   Sum.elim u (fun x ↦ v x.1 x.2) ∘ (T.graftEquiv site pt S hpt hw).symm
 
+theorem graftSphere_def (u : T.ι → OnePoint ℂ → M) (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
+    (graftSphere u v : (T.graft site pt S hpt hw).ι → OnePoint ℂ → M) =
+      Sum.elim u (fun x ↦ v x.1 x.2) ∘ (T.graftEquiv site pt S hpt hw).symm :=
+  (rfl)
+
 /-- The sphere of a level of `T` in the grafted tree is its sphere `u a`. -/
 @[simp]
 theorem graftSphere_graftInl (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (a : T.ι) :
     graftSphere u v (T.graftInl site pt S hpt hw a) = u a := by
-  simp [graftSphere]
+  simp [graftSphere_def]
 
 /-- The sphere of a level of a grafted tree `S k` in the grafted tree is its sphere `v k j`. -/
 @[simp]
 theorem graftSphere_graftInr (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) (k : κ) (j : (S k).ι) :
     graftSphere u v (T.graftInr site pt S hpt hw k j) = v k j := by
-  simp [graftSphere]
+  simp [graftSphere_def]
 
 /-- **The spheres of a grafted tree are attached** when those of `T` and of every grafted tree
 `S k` are, and the sphere of the root of each `S k` takes at `∞` the value of the sphere of the
@@ -487,7 +492,7 @@ theorem hasSameSpheres_graftSphere (u : T.ι → OnePoint ℂ → M)
     (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
     HasSameSpheres (graftSphere u v : (T.graft site pt S hpt hw).ι → OnePoint ℂ → M)
       (Sum.elim u (Sigma.uncurry v)) := by
-  rw [graftSphere]
+  rw [graftSphere_def]
   exact hasSameSpheres_comp_equiv _ _
 
 /-- **Grafting keeps constant levels stable**: if every level of every grafted tree `S k` with
