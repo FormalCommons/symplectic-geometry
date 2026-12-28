@@ -245,14 +245,10 @@ theorem prod_faceIso_apply (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (Z.cell p.
       ((Y.faceIso p.1 s.1 ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩,
         Z.faceIso p.2 s.2 ⟨x.val.2, (PLCell.prod_stratum_le_iff.1 x.property).2⟩) :
         (Y.cell (Y.faceIdx p.1 s.1)).prod (Z.cell (Z.faceIdx p.2 s.2))) := by
-  rw [prod_faceIso]
-  exact Prod.ext
-    ((congrArg Prod.fst (CategoryTheory.comp_apply (C := PLCell.{u}) _ _ _)).trans
-      ((PLCell.Iso.fst_prod_apply _ _ _).trans
-        (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_fst_coe _)))))
-    ((congrArg Prod.snd (CategoryTheory.comp_apply (C := PLCell.{u}) _ _ _)).trans
-      ((PLCell.Iso.snd_prod_apply _ _ _).trans
-        (congrArg _ (Subtype.ext (PLCell.faceProdIso_apply_snd_coe _)))))
+  rw [prod_faceIso, CategoryTheory.comp_apply, PLCell.faceProdIso_apply]
+  -- Not `rw`: the pair has points of the faces at `s.1` and `s.2`, typed through `x : face s`,
+  -- and the motive of the rewrite is not type-correct.
+  exact PLCell.Iso.prod_apply_mk _ _ _ _
 
 /-! ### The product of morphisms -/
 
