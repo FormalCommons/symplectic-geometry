@@ -222,9 +222,12 @@ theorem orientationMap_stableSetNormalEquiv_stableCoorientation
   conv_rhs => rw [← hC, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
   congr 1
   rw [← hUq]
-  rw [← Orientation.map_symm, ← Orientation.map_trans]
-  congr 1
-  refine LinearEquiv.ext fun c ↦ (stableSetNormalEquiv g hf hXg hφ hqq).injective ?_
+  simp only [Orientation.map_symm]
+  rw [← Orientation.map_trans]
+  congr 2
+  apply LinearEquiv.ext
+  intro c
+  apply (stableSetNormalEquiv g hf hXg hφ hqq).injective
   exact (((unstableTangentEquivQuotientStable g hf hq).trans
     (stableSetNormalEquiv g hf hXg hφ hqq)).apply_symm_apply c).trans
     ((stableSetNormalEquiv g hf hXg hφ hqq).apply_symm_apply c).symm
