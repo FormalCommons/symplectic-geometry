@@ -102,6 +102,14 @@ def circleProdShear : circle.prod circle ⟶ circle.prod circle :=
   prodComm circle circle ≫ circleShear circle (h := id) (isPLMap_id _) ≫
     prodComm circle circle
 
+/-- The circle shear `circleProdShear` is the shear `PLCell.circleShear` of the second factor by
+the first, conjugated by the symmetry. -/
+theorem circleProdShear_def :
+    circleProdShear =
+      prodComm circle circle ≫ circleShear circle (h := id) (isPLMap_id _) ≫
+        prodComm circle circle :=
+  (rfl)
+
 -- The sum is written as in `PLCell.circleShear_apply`.
 @[simp]
 theorem circleProdShear_apply (p : circle.prod circle) :

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Cell
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
@@ -29,6 +30,9 @@ shear is a rotation of the circle.
 * `SymplecticGeometry.PLCell.orientationEquiv_circleShearProd_orientationProd_tmul`: the transport
   along `PLCell.circleShearProd hh e`, the shear followed by `e` times the identity of the circle,
   of `z ⊗ w` is the product of the transport of `z` along `e` with `w`.
+* `SymplecticGeometry.PLCell.orientationEquiv_circleProdShear_orientationProd_tmul`: the shear
+  `PLCell.circleProdShear`, `(u, v) ↦ (u + v, v)`, of `S¹ × S¹` fixes the product orientation
+  `w ⊗ w'`.
 
 ## Proof
 
@@ -225,6 +229,33 @@ theorem orientationEquiv_circleShearProd_orientationProd_tmul (e : N ⟶ N') {s'
     orientationEquiv_circleShear_orientationProd_tmul,
     Iso.orientationEquiv_prod_orientationProd_tmul e (𝟙 circle) hs (Subsingleton.elim _ _),
     Iso.orientationEquiv_id, LinearEquiv.refl_apply]
+
+
+/-- **The shear `(u, v) ↦ (u + v, v)` of `S¹ × S¹` fixes product orientations.** For orientations
+`w` and `w'` of the model circle, the transport along `PLCell.circleProdShear` of the product
+orientation `w ⊗ w'` of the greatest stratum of `S¹ × S¹` is `w ⊗ w'`: the shear is that of the
+second factor by the first (`PLCell.orientationEquiv_circleShear_orientationProd_tmul`),
+conjugated by the symmetry, whose two Koszul signs cancel. -/
+theorem orientationEquiv_circleProdShear_orientationProd_tmul
+    (hs : circleProdShear.idxIso ((⊤, ⊤) : (circle.prod circle).Idx) = (⊤, ⊤))
+    (w w' : circle.orientation ⊤) :
+    circleProdShear.orientationEquiv hs (circle.orientationProd circle ⊤ ⊤ (w ⊗ₜ w')) =
+      circle.orientationProd circle ⊤ ⊤ (w ⊗ₜ w') := by
+  have h₁ : (circleShear circle (h := id) (OrderedTriangulation.isPLMap_id _)).idxIso
+      ((⊤, ⊤) : (circle.prod circle).Idx) = (⊤, ⊤) := by
+    rw [circleShear_idxIso, OrderIso.refl_apply]
+  have h₂₃ : (circleShear circle (h := id) (OrderedTriangulation.isPLMap_id _) ≫
+      prodComm circle circle).idxIso
+      ((⊤, ⊤) : (circle.prod circle).Idx) = (⊤, ⊤) := by
+    rw [comp_idxIso, OrderIso.trans_apply, h₁, prodComm_idxIso_apply_mk]
+  rw [Iso.orientationEquiv_congr circleProdShear_def hs
+      (by rw [comp_idxIso, OrderIso.trans_apply, prodComm_idxIso_apply_mk, h₂₃]),
+    Iso.orientationEquiv_comp _ _ (prodComm_idxIso_apply_mk ⊤ ⊤) h₂₃,
+    Iso.orientationEquiv_comp _ _ h₁ (prodComm_idxIso_apply_mk ⊤ ⊤), LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, orientationEquiv_prodComm_orientationProd_tmul, map_zsmul, map_zsmul,
+    orientationEquiv_circleShear_orientationProd_tmul,
+    orientationEquiv_prodComm_orientationProd_tmul,
+    smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul]
 
 end PLCell
 
