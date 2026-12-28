@@ -60,9 +60,10 @@ and `∞`.
   component of the smoothed tree are pairwise distinct.
 * `SymplecticGeometry.Floer.TrajectoryDomain.specialPoint_glue`: the special points of the glued
   domain, on the classes of those of `D`.
-* `SymplecticGeometry.Floer.TrajectoryDomain.isBetween_serreGraph_glue_iff` and
-  `SymplecticGeometry.Floer.TrajectoryDomain.dist_serreGraph_glue`: betweenness and distances of
-  classes in the dual tree of the glued domain, read in the dual tree of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.crosses_serreGraph_glue_iff`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.isBetween_serreGraph_glue_iff` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.dist_serreGraph_glue`: crossings, betweenness and
+  distances of classes in the dual tree of the glued domain, read in the dual tree of `D`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_glue`: the class of a component is
   attached to the class of its cylinder.
 
@@ -293,6 +294,21 @@ theorem src_serreGraph_glue (e : (D.glue a t h ha).Flag × Bool) :
   -- `TrajectoryDomain.glue`.
   (TreeCurve.src_serreGraph_moveSpecialPoints (eq_of_gluePoint_eq h) e).trans
     (TreeCurve.src_serreGraph_smoothing _ h _ e)
+
+/-- **Crossings in the dual tree of the glued domain.** A branch of the glued domain is crossed
+on the way from the class of `u` to the class of `w` exactly when the same branch of the node of
+`D` that it names (`TrajectoryDomain.glueNodeEquiv`) is crossed on the way from `u` to `w` in the
+dual tree of `D`. -/
+theorem crosses_serreGraph_glue_iff {u w : D.V} {e : (D.glue a t h ha).Flag × Bool} :
+    (serreGraph (D.glue a t h ha).data).Crosses
+        (glueComponentEquiv h ha (D.data.contractClass _ u))
+        (glueComponentEquiv h ha (D.data.contractClass _ w)) e ↔
+      (serreGraph D.data).Crosses u w ((glueNodeEquiv h ha e.1 : D.Flag), e.2) := by
+  simp only [glueComponentEquiv_def, glueNodeEquiv_def]
+  -- The dual tree of the glued domain is that of the smoothed tree; `exact` sees this through
+  -- the exposed body of `TrajectoryDomain.glue`.
+  exact (TreeCurve.crosses_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).trans
+    TreeCurve.crosses_serreGraph_smoothing_iff
 
 /-- **The special points of the glued domain.** The special point of a branch or a label of the
 glued domain lies on the class of the special point `q` of `D` that it names
