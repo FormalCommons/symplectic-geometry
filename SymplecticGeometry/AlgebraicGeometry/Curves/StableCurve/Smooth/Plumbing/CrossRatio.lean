@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -59,7 +58,7 @@ where the conditions above hold at `p₀` and the parameters at which the matric
 nonzero scalars are dense near `p₀` (`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`).
 
 For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is the median of `q 0`, `q 1`,
-`q 2` (`TreeCurve.median`, of `StableCurve/Reconstruction.lean`): the only component onto which
+`q 2` (`TreeCurve.median`, of `StableCurve/Tree/PointToward.lean`): the only component onto which
 the projections of the marks of `q 0`, `q 1`, `q 2` are distinct (`TreeCurve.eq_plumbComponent_iff`,
 from `TreeCurve.eq_median_iff`). With `v k` the vectors of the marks of `q k` on it, over the
 polynomial ring of the parameters, and `[u, w]` the determinant of the

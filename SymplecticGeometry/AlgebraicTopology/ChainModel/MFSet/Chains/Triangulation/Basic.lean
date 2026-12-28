@@ -382,14 +382,14 @@ variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X
 
 /-- The map of a generator of the chains of `Y`, read on the triangulated cell of its index. -/
 def generatorMap {n : ℕ} (g : (Y.cellMapFamily X).Generator n) : C(τ.cell g.idx, X) :=
-  g.val.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso g.idx)))⟩
+  τ.cellMap g.idx g.val
 
 /-- The map of a generator, read on the triangulated cell, takes the values of the map of the
 generator. -/
+@[simp↓]
 theorem generatorMap_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator n) (x : τ.cell g.idx) :
-    τ.generatorMap g x = g.val x := by
-  rw [generatorMap, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
-  exact congrArg g.val (PLCell.PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation g.idx) x)
+    τ.generatorMap g x = g.val x :=
+  τ.cellMap_apply g.idx g.val x
 
 open scoped Classical in
 /-- The map from the chains over `ℤ` of degree `n` of a triangulated MF-set to those of the
