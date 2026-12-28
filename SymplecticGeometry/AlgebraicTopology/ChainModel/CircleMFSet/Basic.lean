@@ -800,12 +800,6 @@ theorem toMFSet_ι : Y.toMFSet.ι = Y.base.ι :=
 theorem toMFSet_cell (i : Y.toMFSet.ι) : Y.toMFSet.cell i = (Y.circleCell i).total :=
   (rfl)
 
-/-- The greatest stratum of the cell of `i` in the MF-set of total cells has dimension one more
-than that of the base cell of `i`. -/
-theorem dim_top_toMFSet_cell (i : Y.toMFSet.ι) :
-    (Y.toMFSet.cell i).dim ⊤ = (Y.base.cell i).dim ⊤ + 1 :=
-  (rfl)
-
 @[simp]
 theorem toMFSet_faceIdx (i : Y.toMFSet.ι) (s : (Y.toMFSet.cell i).Idx) :
     Y.toMFSet.faceIdx i s = Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1 :=

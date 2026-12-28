@@ -105,7 +105,7 @@ of the total cell of `g.idx`. -/
 def transfer {n : ℕ} (g : (Y.equivariantFamily X).Generator n) :
     (Y.toMFSet.cellMapFamily X).Generator (n + 1) where
   idx := g.idx
-  dim_top := by rw [dim_top_toMFSet_cell, g.dim_top]
+  dim_top := by rw [toMFSet_cell, CircleCell.dim_top_total, circleCell_base, g.dim_top]
   val := ContinuousMap.fst.comp (EquivariantCellMap.map (X := X) g.val)
 
 /-- The index of the transfer of a generator is its index. -/
@@ -199,13 +199,12 @@ theorem intDifferential_comp_intTransfer (w : PLCell.circle.orientation ⊤) (n 
     intTransfer_intChainsLof, intDifferential_intChainsLof, intDifferential_intChainsLof,
     map_finsum _ (Set.toFinite _)]
   -- The strata of codimension one of the total cell are the `(s, ⊤)` with `s` of codimension one
-  -- in the base cell, since the model circle has a single stratum (`PLCell.codimOneProdEquiv`).
+  -- in the base cell, since the model circle has a single stratum (`PLCell.finsum_codimOne_prod`).
   have : IsEmpty {t : PLCell.circle.Idx // PLCell.circle.dim ⊤ = PLCell.circle.dim t + 1} :=
     ⟨fun t => by simpa using t.property⟩
-  refine (finsum_comp_equiv ((PLCell.codimOneProdEquiv (Y.base.cell g.idx) PLCell.circle).trans
-    (Equiv.sumEmpty _ _)).symm).symm.trans (finsum_congr fun s => ?_)
-  rw [intTransfer_intChainsLof, Equiv.symm_trans_apply, Equiv.sumEmpty_symm_apply,
-    PLCell.codimOneProdEquiv_symm_inl]
+  refine (PLCell.finsum_codimOne_prod (X := Y.base.cell g.idx) (Y := PLCell.circle) _).trans
+    ((add_eq_left.mpr (finsum_of_isEmpty _)).trans (finsum_congr fun s => ?_))
+  rw [intTransfer_intChainsLof]
   -- The face coefficient of the total cell at `(s, ⊤)` is that of the base tensored with `w`.
   -- The lemma is stated for `MFSet.circleShear` and `PLCell.orientationProd`; `Y.toMFSet` is
   -- such a sheared product, and `orientationTransfer w` is `orientationProd` of `· ⊗ₜ w`, both
@@ -319,6 +318,7 @@ theorem transfer_f (w : PLCell.circle.orientation ⊤) (n : ℕ) :
 /-- The transfer over `R` is natural in continuous equivariant maps `f : X → X'`: the transfer
 followed by the map of chains of the MF-set of total cells induced by `f` is the map of
 equivariant chains induced by `f` followed by the transfer. -/
+@[reassoc]
 theorem transfer_comp_truncate_map_chainsMap (w : PLCell.circle.orientation ⊤) (f : C(X, X'))
     (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
     transfer X R w ≫ ChainComplex.truncate.map (Y.toMFSet.chainsMap R f) =
@@ -332,6 +332,7 @@ theorem transfer_comp_truncate_map_chainsMap (w : PLCell.circle.orientation ⊤)
 /-- The transfer over `R` is natural in morphisms of circle MF-sets `f : Y ⟶ Z`: the transfer
 followed by the map of chains of the MF-sets of total cells induced by `Hom.toMFSet f`, which is
 `forget.map f`, is the map of equivariant chains induced by `f` followed by the transfer. -/
+@[reassoc]
 theorem transfer_comp_truncate_map_chainsPushforward (w : PLCell.circle.orientation ⊤)
     (f : Y ⟶ Z) :
     transfer X R w ≫ ChainComplex.truncate.map (MFSet.chainsPushforward X R (Hom.toMFSet f)) =
