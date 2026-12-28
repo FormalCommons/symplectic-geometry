@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Act
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Marked
 public import TauCeti.RepresentationTheory.Continuous.Intertwining
 public import TauCeti.RepresentationTheory.Pi.External
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.CategoryTheory.InducedCategory
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.SegmentSymmetry
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
