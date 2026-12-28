@@ -30,6 +30,10 @@ codimension one in `B.cell i` (`SymplecticGeometry.PLCell.finsum_codimOne_prod_o
 circle has none), the face of the shifted generator at `(s, ⊤)` is the shift of its face at `s`,
 and the face coefficient of the sheared product at `(s, ⊤)` on `z ⊗ w` is that of `B` at `s` on
 `z`, tensored with `w` (`SymplecticGeometry.MFSet.faceCoeff_circleShear_orientationProd_tmul`).
+Over a commutative ring `R`, the map of degree one is its base change
+`SymplecticGeometry.MFSet.Family.chainsCircleShear R w n`, which commutes with the differentials
+of the chains over `R` in the same way
+(`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`).
 
 A morphism of families `φ` over the sheared product gives a morphism `φ.circleShearBase` of the
 families over `B`, with the same maps, and the map of degree one is natural in `φ`
@@ -49,6 +53,7 @@ from the total cells, after a morphism of families.
   `G` of a generator of degree `n` of `G.circleShearBase`.
 * `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
   chains of `G.circleShearBase` to those of `G`, for an orientation `w` of the circle.
+* `SymplecticGeometry.MFSet.Family.chainsCircleShear`: its base change to a commutative ring `R`.
 
 ## Main results
 
@@ -58,6 +63,8 @@ from the total cells, after a morphism of families.
   with the differentials, and
   `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear_zero`: the
   differential vanishes on the image of the chains of degree zero.
+* `SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`: the map over `R` commutes
+  with the differentials.
 * `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`: the map is natural in
   morphisms of families.
 
@@ -240,6 +247,49 @@ theorem intDifferential_comp_intChainsCircleShear_zero (w : PLCell.circle.orient
     intChainsCircleShear_intChainsLof, intDifferential_intChainsLof]
   exact (PLCell.finsum_codimOne_prod_of_isEmpty (B.cell g.idx) PLCell.circle _).trans
     (g.finsum_codimOne_eq_zero _)
+
+/-! ### The map of degree one over a commutative ring -/
+
+section Ring
+
+universe t
+
+variable {R : Type t} [CommRing R]
+
+variable (G R) in
+/-- The linear map of degree one over a commutative ring `R`, from the chains over `R` of degree
+`n` of `G.circleShearBase` to those of degree `n + 1` of `G`: the base change of
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear w n`. -/
+def chainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    (G.circleShearBase.chains R).X n →ₗ[R] (G.chains R).X (n + 1) :=
+  (G.intChainsCircleShear w n).baseChange R
+
+variable (G R) in
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` is the base change of
+`SymplecticGeometry.MFSet.Family.intChainsCircleShear`. -/
+theorem chainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    G.chainsCircleShear R w n = (G.intChainsCircleShear w n).baseChange R :=
+  (rfl)
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` sends `r ⊗ x` to
+`r ⊗ SymplecticGeometry.MFSet.Family.intChainsCircleShear w n x`. -/
+@[simp]
+theorem chainsCircleShear_tmul (w : PLCell.circle.orientation ⊤) {n : ℕ} (r : R)
+    (x : G.circleShearBase.intChains n) :
+    G.chainsCircleShear R w n (r ⊗ₜ x) = r ⊗ₜ G.intChainsCircleShear w n x := by
+  rw [chainsCircleShear_def, LinearMap.baseChange_tmul]
+
+/-- `SymplecticGeometry.MFSet.Family.chainsCircleShear` commutes with the differentials of the
+chains over `R`, with no sign: the base change of
+`SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear`. -/
+theorem chains_d_comp_chainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    ((G.chains R).d (n + 1 + 1) (n + 1)).hom ∘ₗ G.chainsCircleShear R w (n + 1) =
+      G.chainsCircleShear R w n ∘ₗ ((G.circleShearBase.chains R).d (n + 1) n).hom := by
+  rw [chains_d, chains_d, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, chainsCircleShear_def,
+    chainsCircleShear_def, ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
+    intDifferential_comp_intChainsCircleShear]
+
+end Ring
 
 /-! ### Naturality in morphisms of families -/
 
