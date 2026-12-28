@@ -284,15 +284,6 @@ theorem faceCoeff_apply (i : Y.ι) (s : (Y.cell i).Idx)
   rw [faceCoeff_def, faceOrientationEquiv_def]
   exact (LinearEquiv.trans_apply _).trans (LinearEquiv.trans_apply _)
 
-/-- The inverse of the face identification of `Y` at the greatest stratum of `Y.cell i`, followed
-by the inclusion of the face, is the isomorphism `eqToHom` of cells along
-`SymplecticGeometry.MFSet.faceIdx_top`, by the first axiom of an MF-set. -/
-theorem inv_faceIso_top_apply_coe (i : Y.ι) (y : Y.cell (Y.faceIdx i ⊤)) :
-    (inv (Y.faceIso i ⊤) y).val =
-      ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_top i))) y := by
-  rw [Y.faceIso_top, IsIso.inv_comp, inv_eqToHom, ConcreteCategory.comp_apply,
-    PLCell.inv_faceTopIso_apply_coe]
-
 namespace Generator
 
 /-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its cell: the generator
@@ -328,7 +319,7 @@ theorem faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.cell g.idx).dim ⊤ 
     g.faceAt ⊤ ht = g :=
   -- `x` lies in the cell of `(g.faceAt ⊤ ht).idx`, which is `Y.faceIdx g.idx ⊤` by definition.
   Generator.ext ((faceAt_idx g ⊤ ht).trans (Y.faceIdx_top g.idx)) fun x =>
-    (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map (inv_faceIso_top_apply_coe g.idx x))
+    (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map (Y.inv_faceIso_top_apply_coe g.idx x))
 
 /-- The face of a cast generator is the face of the generator. -/
 @[simp]
@@ -620,16 +611,7 @@ theorem face_face_map_apply {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.cell g
       (g.faceAt u.val ht).map
         (ConcreteCategory.hom (eqToHom (congrArg Y.cell (Y.faceIdx_faceIdx g.idx s u))) x) := by
   dsimp only [face, faceAt, ContinuousMap.coe_mk]
-  refine congrArg g.map ?_
-  obtain ⟨y, rfl⟩ : ∃ y, Y.faceIso _ ((Y.faceIso g.idx s).idxIso u)
-      (PLCell.Iso.face (Y.faceIso g.idx s) u y) = x :=
-    ⟨inv (PLCell.Iso.face (Y.faceIso g.idx s) u) (inv (Y.faceIso _ _) x), by
-      simp only [IsIso.inv_hom_id_apply]⟩
-  have hy := ConcreteCategory.congr_hom (Y.faceIso_faceIso g.idx s u) y
-  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at hy
-  rw [IsIso.hom_inv_id_apply, PLCell.Iso.face_apply_coe, IsIso.hom_inv_id_apply, hy,
-    IsIso.hom_inv_id_apply]
-  exact (PLCell.faceFaceIso_apply_coe _ s u y).symm
+  exact congrArg g.map (Y.inv_faceIso_faceIso_apply_coe g.idx s u x)
 
 end Generator
 
