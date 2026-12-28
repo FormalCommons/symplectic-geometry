@@ -140,7 +140,7 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face
   have hA : IsClosed (⋃ V ∈ S, (stdSimplex ι).stratum ⁻¹' Iic V) :=
     S.toFinite.isClosed_biUnion fun V _ => (stdSimplex ι).isClosed_preimage_Iic V
   obtain ⟨χ', hχ'T, hχ'A⟩ := AddCircle.exists_extension_eqOn_zero_of_isPreconnected
-    (p := (1 : ℝ)) hT (G.comp ⟨Subtype.val, continuous_subtypeVal⟩) hA
+    (p := (1 : ℝ)) hT (G.comp (ContinuousMap.subtypeVal _)) hA
     (by
       rw [← hT.isInducing.isPreconnected_image, Subtype.image_preimage_coe, inter_comm]
       exact hS)
@@ -150,8 +150,8 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face
       have hHx : H x.val = Θ x.val - θ' x.val :=
         hHS ((stdSimplex ι).stratum x.val) ⟨x.property, V, hV, hxV⟩
           ⟨x.val, mem_preimage.mpr (mem_Iic.mpr le_rfl)⟩
-      simp only [Function.comp_apply, ContinuousMap.comp_apply, ContinuousMap.coe_mk, hGx, hHx,
-        Pi.zero_apply]
+      simp only [Function.comp_apply, ContinuousMap.comp_apply, ContinuousMap.subtypeVal_apply, hGx,
+        hHx, Pi.zero_apply]
       abel)
   refine ⟨Θ + χ', fun x hx => by simp [hχ'A hx], ?_⟩
   convert hH.comp (stdSimplex ι).isPLMap_face_val using 1

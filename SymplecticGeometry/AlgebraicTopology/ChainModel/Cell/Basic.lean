@@ -940,6 +940,11 @@ theorem circle_subcomplex (s : circle.Idx) :
 theorem circle_dim (s : circle.Idx) : circle.dim s = 1 :=
   (rfl)
 
+/-- The model circle has no stratum of codimension one, since its single stratum is the top one. -/
+instance isEmpty_codimOne_circle :
+    IsEmpty {s : circle.Idx // circle.dim ⊤ = circle.dim s + 1} :=
+  ⟨fun s => by simpa using s.property⟩
+
 end PLCell
 
 end SymplecticGeometry

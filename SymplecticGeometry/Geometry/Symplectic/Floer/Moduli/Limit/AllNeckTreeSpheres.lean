@@ -36,6 +36,8 @@ The spheres `spliceNecksSphere` of `spliceNecks` and their lemmas are in
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_spliceAllNeckTrees`: a sum over the spheres of a
   function that vanishes on the constant maps at the `u j ∞`, such as the energy, is the sum over
   `T` plus the sums over the trees `S a`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_spliceAllNeckTrees`: the non-constant
+  spheres are those of `T` together with those of the trees `S a`, with the same maps.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_spliceAllNeckTrees_of_forall_eq`:
   a level `x` with a constant sphere has at least two children, when this holds on every `S a`,
   on the levels of the `R j`, and at the level of `T` that is `x`, if there is one.
@@ -121,6 +123,22 @@ theorem sum_spliceAllNeckTrees {β : Type*} [AddCommMonoid β] (f : (OnePoint �
     Finset.sum_const_zero, add_zero] at h
   rw [h, sum_spliceNecksSphere, Fintype.sum_eq_zero (fun y : Σ j : range n, _ ↦ f fun _ ↦ u y.1 ∞)
     fun y ↦ hf y.1 y.1.property, add_zero]
+
+/-- **The non-constant spheres of the tree with the trees of components hung in all its necks**
+are those of `T` together with those of the trees `S a`, with the same maps (`HasSameSpheres`):
+the spheres of the levels that it keeps of the trees `R j` are constant. -/
+theorem hasSameSpheres_spliceAllNeckTrees (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    HasSameSpheres
+      (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V :
+        (T.spliceAllNeckTrees n hleaf S).ι → OnePoint ℂ → M)
+      (Sum.elim u (Sigma.uncurry V)) := by
+  refine (hasSameSpheres_replaceLeavesSphere _ V).trans (.sumElim ?_ .rfl)
+  refine (hasSameSpheres_subtype _ fun x hx ↦ ?_).trans
+    ((hasSameSpheres_spliceNecksSphere _ _).trans
+      (hasSameSpheres_sumElim_of_forall_const u fun _ ↦ ⟨_, rfl⟩))
+  rintro ⟨a, rfl⟩
+  exact hx _ (by rw [rangeNeckLeaf_apply, spliceNecksSphere_spliceNecksInr])
 
 /-- **Constant levels stay stable in the tree with the trees of components hung in all its
 necks**: when every level of each `R j`, for `j` in the range of `n`, outside the range of `e j`
