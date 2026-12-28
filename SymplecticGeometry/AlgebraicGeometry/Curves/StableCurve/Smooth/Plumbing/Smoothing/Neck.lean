@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -25,10 +26,10 @@ point of a branch `e` sits at `Z e • 0`, and the coordinate of a point `z` at 
 `adjugate (Z e) *ᵥ v = ![a, b]` at `e`, and `u = a / b`. Near a node `f` with branches `e` and
 `e'`, the plumbing glues the annuli around the two flag points along `u * u' = τ f`, as in
 McDuff–Salamon's Appendix D and Pardon's §C.1: in these coordinates the branch matrix of `e` is
-`u' ↦ τ f / u'` (`TreeCurve.adjugate_mulVec_branchMatrix_mulVec`). The special points, and the
-discs around the flag points, may contain the point `∞` of their component. This file states when
-these necks stay away from one another and from the other special points, and what this gives
-before any analysis.
+`u' ↦ τ f / u'` (`TreeCurve.adjugate_mulVec_branchMatrix_mulVec` of `Smooth/Plumbing/Matrix.lean`).
+The special points, and the discs around the flag points, may contain the point `∞` of their
+component. This file states when these necks stay away from one another and from the other
+special points, and what this gives before any analysis.
 
 All the discs are written in homogeneous coordinates, so that no case distinction at `∞` is
 needed: `![a, b]` lies in the closed disc of radius `ρ` when `‖a‖ ≤ ρ * ‖b‖`, and in the open
@@ -61,7 +62,10 @@ of the first neck (`TreeCurve.NeckDiscs.eq_or_norm_le_transitionMatrix_mulVec_of
 For invertible coordinate matrices and vectors of the special points such that two special points
 of one component with dependent vectors are equal, and such that the flag point of each branch `e`
 has the vector `Z e *ᵥ ![0, 1]`, one small radius fits all gluing parameters near `0`
-(`TreeCurve.exists_eventually_neckDiscs`).
+(`TreeCurve.exists_eventually_neckDiscs`): for two branches over different nodes of one component,
+the matrix that changes coordinates from one to the other has a large corner entry compared with
+a small radius, so it moves the small disc at the first branch off the disc at the second
+(`Matrix.lt_norm_mulVec_of_norm_le`).
 
 Two components in one class of the curve smoothed at the nodes where `τ f ≠ 0` are joined by a
 path in the tree that crosses only such nodes (`FlagPairData.contractClass_eq_iff`), whose branch
@@ -122,31 +126,6 @@ variable {L : Type*} (C : TreeCurve L)
 
 open scoped Matrix
 
-/-! ### The coordinates at the branches -/
-
-section Coordinates
-
-variable {R : Type*} [CommRing R]
-
-/-- **The branch matrix in the coordinates at the two ends of its branch.** If a vector `v` has
-the coordinates `adjugate (Z e') *ᵥ v = ![a, b]` at the reverse `e'` of the branch `e` over the
-node `f`, its image under the branch matrix of `e` has the coordinates
-`det (Z e) • ![τ f * b, a]` at `e`: in the affine coordinate `u' = a / b` at `e'` and `u` at `e`,
-the branch matrix is `u' ↦ τ f / u'`. -/
-theorem adjugate_mulVec_branchMatrix_mulVec (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
-    (τ : C.Flag → R) (e : (serreGraph C.data).E) (v : Fin 2 → R) :
-    (Z e).adjugate *ᵥ (C.branchMatrix Z τ e *ᵥ v) =
-      (Z e).det • ![τ e.1 * ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 1,
-        ((Z ((serreGraph C.data).rev e)).adjugate *ᵥ v) 0] := by
-  rw [branchMatrix_def, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-    Matrix.adjugate_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.smul_mulVec,
-    ← Matrix.mulVec_mulVec]
-  congr 1
-  ext k
-  fin_cases k <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-end Coordinates
-
 /-! ### The discs around the nodes -/
 
 /-- **Discs around the nodes that fit the necks.** For invertible matrices `Z e` of coordinates
@@ -177,46 +156,6 @@ structure NeckDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
       ∀ v : Fin 2 → ℂ, v ≠ 0 → ‖((Z e).adjugate *ᵥ v) 0‖ ≤ r e.1 * ‖((Z e).adjugate *ᵥ v) 1‖ →
         r e'.1 * ‖((Z e').adjugate *ᵥ v) 1‖ < ‖((Z e').adjugate *ᵥ v) 0‖
-
-/-- A vector whose coordinates `![a, b]` under a matrix `A` satisfy `‖a‖ < ρ * ‖b‖` is nonzero:
-a point of an open disc. -/
-theorem _root_.Matrix.ne_zero_of_norm_mulVec_lt {K : Type*} [NormedRing K]
-    {A : Matrix (Fin 2) (Fin 2) K} {ρ : ℝ}
-    {v : Fin 2 → K} (h : ‖(A *ᵥ v) 0‖ < ρ * ‖(A *ᵥ v) 1‖) : v ≠ 0 := by
-  rintro rfl
-  simp at h
-
-/-- **A point outside a closed disc and a point inside the open disc are distinct.** For
-`ρ * ‖b‖ < ‖a‖` and `‖c‖ < ρ * ‖d‖`, the homogeneous vectors `![a, b]` and `![c, d]` are
-independent. -/
-theorem _root_.mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt {K : Type*} [NormedField K] {ρ : ℝ}
-    {a b c d : K}
-    (h₁ : ρ * ‖b‖ < ‖a‖) (h₂ : ‖c‖ < ρ * ‖d‖) : a * d - b * c ≠ 0 := by
-  intro h
-  have hn : ‖a‖ * ‖d‖ = ‖b‖ * ‖c‖ := by rw [← norm_mul, ← norm_mul, sub_eq_zero.1 h]
-  have hd : 0 < ‖d‖ := by
-    by_contra hd
-    have hd0 : ‖d‖ = 0 := le_antisymm (not_lt.1 hd) (norm_nonneg _)
-    rw [hd0, mul_zero] at h₂
-    exact (norm_nonneg c).not_gt h₂
-  nlinarith [mul_lt_mul_of_pos_right h₁ hd, mul_le_mul_of_nonneg_left h₂.le (norm_nonneg b)]
-
-/-- A vector whose coordinates under a matrix `A` lie outside a closed disc and one whose
-coordinates lie in the open disc of the same radius are independent. -/
-theorem _root_.Matrix.det_ne_zero_of_norm_mulVec_lt {K : Type*} [NormedField K]
-    {A : Matrix (Fin 2) (Fin 2) K} {ρ : ℝ}
-    {v w : Fin 2 → K} (hv : ρ * ‖(A *ᵥ v) 1‖ < ‖(A *ᵥ v) 0‖)
-    (hw : ‖(A *ᵥ w) 0‖ < ρ * ‖(A *ᵥ w) 1‖) :
-    (Matrix.of ![v, w]).det ≠ 0 ∧ (Matrix.of ![w, v]).det ≠ 0 := by
-  have h := mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt hv hw
-  have hvw : (Matrix.of ![A *ᵥ v, A *ᵥ w]).det ≠ 0 := by
-    simpa [Matrix.det_fin_two] using h
-  have hwv : (Matrix.of ![A *ᵥ w, A *ᵥ v]).det ≠ 0 := by
-    simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
-    intro h'
-    exact h (by linear_combination -h')
-  rw [Matrix.det_of_mulVec_mulVec] at hvw hwv
-  exact ⟨right_ne_zero_of_mul hvw, right_ne_zero_of_mul hwv⟩
 
 namespace NeckDiscs
 
@@ -430,13 +369,9 @@ theorem exists_eventually_neckDiscs [Finite L]
   -- Write `X = adjugate (Z e) *ᵥ v`, so that `det (Z e) • adjugate (Z e') *ᵥ v = N *ᵥ X`.
   set N := (Z e').adjugate * Z e
   set X := (Z e).adjugate *ᵥ v
-  have hX : X ≠ 0 := fun h0 ↦ hv (by
-    have := congrArg (Z e *ᵥ ·) h0
-    simp only [X, Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec,
-      Matrix.mulVec_zero] at this
-    exact (smul_eq_zero.1 this).resolve_left (hZ e))
-  have hX1 : 0 < ‖X 1‖ := by
-    refine norm_pos_iff.2 fun h1 ↦ hX ?_
+  have hX : X ≠ 0 := fun h0 ↦ hv (Matrix.eq_zero_of_mulVec_eq_zero
+    (by rw [Matrix.det_adjugate]; exact pow_ne_zero _ (hZ e)) h0)
+  have hX1 : X 1 ≠ 0 := fun h1 ↦ hX <| by
     have h0 : X 0 = 0 := by
       rw [h1, norm_zero, mul_zero] at hle
       exact norm_le_zero_iff.1 hle
@@ -446,31 +381,9 @@ theorem exists_eventually_neckDiscs [Finite L]
     simp only [N, X, Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_adjugate,
       Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mulVec]
   have hd := norm_pos_iff.2 (hZ e)
-  have h0 : ‖(N *ᵥ X) 0‖ = ‖(Z e).det‖ * ‖((Z e').adjugate *ᵥ v) 0‖ := by
-    rw [← hNX, Pi.smul_apply, smul_eq_mul, norm_mul]
-  have h1 : ‖(N *ᵥ X) 1‖ = ‖(Z e).det‖ * ‖((Z e').adjugate *ᵥ v) 1‖ := by
-    rw [← hNX, Pi.smul_apply, smul_eq_mul, norm_mul]
-  have hN0 : ‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖ := by
-    have : (N *ᵥ X) 0 = N 0 0 * X 0 + N 0 1 * X 1 := by
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    have e1 : N 0 1 * X 1 = (N *ᵥ X) 0 - N 0 0 * X 0 := by rw [this]; ring
-    have := norm_sub_le ((N *ᵥ X) 0) (N 0 0 * X 0)
-    rw [← e1, norm_mul, norm_mul] at this
-    linarith
-  have hN1 : ‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖ := by
-    have : (N *ᵥ X) 1 = N 1 0 * X 0 + N 1 1 * X 1 := by
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    rw [this, ← norm_mul, ← norm_mul]
-    exact norm_add_le _ _
-  have hρN := hρ₂ e e' hee he
-  have hle' : ‖X 0‖ ≤ ρ * ‖X 1‖ := hle
-  suffices ρ * ‖(N *ᵥ X) 1‖ < ‖(N *ᵥ X) 0‖ by
-    rw [h0, h1] at this
-    nlinarith
-  nlinarith [mul_le_mul_of_nonneg_left hle' (norm_nonneg (N 1 0)),
-    mul_le_mul_of_nonneg_left hle' (norm_nonneg (N 0 0)),
-    mul_le_mul_of_nonneg_left hN1 hρ0.le, mul_lt_mul_of_pos_right hρN hX1,
-    mul_nonneg (mul_nonneg hρ0.le (norm_nonneg (N 1 0))) (norm_nonneg (X 0))]
+  have := Matrix.lt_norm_mulVec_of_norm_le (hρ₂ e e' hee he) hle hX1
+  rw [← hNX, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, norm_mul, norm_mul] at this
+  nlinarith
 
 /-! ### The transition matrices within a class -/
 

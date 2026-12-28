@@ -319,11 +319,11 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq
         (z - x (.inl e)) * (z' - x (.inl ((serreGraph C.data).rev e))) = t e.1 := by
   -- Split both transition matrices at the median `m` of `v`, `p.1` and `q.1`.
   obtain ⟨m, ⟨hvu, hm, hvw⟩, -⟩ := C.isTree.existsUnique_isBetween v p.1 q.1
-  have hB : C.branchMatrix (fun e ↦ !![1, x (.inl e); 0, 1]) t = C.plumbingMatrix x t :=
-    funext (C.branchMatrix_eq_plumbingMatrix x t)
   have hdet := det_transitionMatrix_mulVec_eq_zero_of_isBetween h.det_ne_zero (fun _ hf ↦ hf)
-    hu hvu hvw (by rw [hB]; exact OnePoint.det_eq_zero_of_ofHomogeneous_eq heq)
-  rw [hB] at hdet
+    hu hvu hvw (by
+      rw [C.branchMatrix_affine_eq_plumbingMatrix]
+      exact OnePoint.det_eq_zero_of_ofHomogeneous_eq heq)
+  rw [C.branchMatrix_affine_eq_plumbingMatrix] at hdet
   rw [FlagPairData.contractClass_eq_iff C.isTree] at hu hw
   obtain ⟨c, hc, V, hV, hVc⟩ := h.exists_transitionMatrix_mulVec_eq_smul_of_mem_offNecks
     (fun e he ↦ hu e (hvu.crosses_of_crosses_right he)) hp
