@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
 import TauCeti.Data.Fin.SuccAbove
+import TauCeti.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 
 /-!
 # The staircase simplices of the prism over a standard simplex
@@ -34,8 +35,9 @@ inclusion of the face of the base opposite to `i` is `MFSet.singularFace (Contin
 The same staircase decomposition is Tau Ceti's `TauCeti.staircaseSimplex` (for the constant
 heights `0` and `1`), stated there as a family of points of `E × ℝ`, and the library's
 `AbstractSimplicialComplex.RealizationCell.staircaseCell` in the ordered product of simplicial
-complexes; here the simplices are maps from the standard simplex of the chain model, as singular
-simplices of the prism need them. The vertices of the `j`-th staircase simplex are
+complexes, and Tau Ceti's `SSet.prodStdSimplex₁.ι` is its simplicial form, with the same order
+of vertices. Here the simplices are maps from the standard simplex of the chain model, as
+singular simplices of the prism need them. The vertices of the `j`-th staircase simplex are
 `(0, 0), …, (j, 0), (j, 1), …, (k, 1)`, listed in the lexicographic order of
 `Fin (k + 1) ×ₗ Fin 2`, the order of the staircase flags of
 `SymplecticGeometry.staircaseProd`; it is the simplex `[v₀, …, v_j, w_j, …, w_k]` of the prism
@@ -51,10 +53,10 @@ operator of singular homology [Hatcher2002, §2.1].
 ## Main results
 
 * `SymplecticGeometry.PLCell.staircaseSimplex_single`: the staircase simplex on the vertices.
-* `SymplecticGeometry.PLCell.singularFace_staircaseSimplex_simplexFacet_of_lt`,
-  `SymplecticGeometry.PLCell.singularFace_staircaseSimplex_simplexFacet_of_succ_lt`: the faces
-  opposite to a vertex below `j`, and above `j + 1`, are staircase simplices over a face of the
-  base.
+* `SymplecticGeometry.PLCell.singularFace_staircaseSimplex_simplexFacet_castSucc_of_lt`,
+  `PLCell.singularFace_staircaseSimplex_castSucc_simplexFacet_succ_of_castSucc_lt`:
+  the faces opposite to a vertex below `j`, and above `j + 1`, are staircase simplices over a
+  face of the base.
 * `SymplecticGeometry.PLCell.singularFace_staircaseSimplex_succ_simplexFacet`: the interior
   faces, shared by consecutive staircase simplices.
 * `SymplecticGeometry.PLCell.singularFace_staircaseSimplex_last_simplexFacet_last`,
@@ -78,32 +80,6 @@ namespace PLCell
 
 universe u
 
-/-! ### The faces of codimension one as push-forwards -/
-
-/-- The inclusion of the face of the standard `(n + 1)`-simplex opposite to `i`, read on the
-standard `n`-simplex through the inverse of `simplexFaceIso` and the cast along the number of
-vertices of the face, pushes the weights forward along `Fin.succAbove i`. -/
-theorem coe_inv_simplexFaceIso_simplexFacet_eqToHom_apply {n : ℕ} (i : Fin (n + 2))
-    (x : simplex.{u} n) :
-    (inv (simplexFaceIso (n + 1) (simplexFacet i))
-        (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x)).val =
-      Convexity.StdSimplex.map (fun m : ULift.{u} (Fin (n + 1)) => (⟨i.succAbove m.down⟩ :
-        ULift.{u} (Fin (n + 2)))) x := by
-  rw [coe_inv_simplexFaceIso_apply, map_eqToHom_simplex_apply (card_simplexFacet_sub_one i).symm]
-  refine congrArg (Convexity.StdSimplex.map · _) (funext fun m => ?_)
-  rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
-
-/-- The face opposite to `i` of a singular simplex `f` of dimension `n + 1`, read on the standard
-`n`-simplex through the cast along the number of vertices of the face, is `f` after the
-push-forward of the weights along `Fin.succAbove i`. -/
-theorem singularFace_simplexFacet_eqToHom_apply {B : Type u} [TopologicalSpace B] {n : ℕ}
-    (f : C(simplex.{u} (n + 1), B)) (i : Fin (n + 2)) (x : simplex.{u} n) :
-    MFSet.singularFace f (simplexFacet i)
-        (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x) =
-      f (Convexity.StdSimplex.map (fun m : ULift.{u} (Fin (n + 1)) => (⟨i.succAbove m.down⟩ :
-        ULift.{u} (Fin (n + 2)))) x) := by
-  rw [MFSet.singularFace_apply, coe_inv_simplexFaceIso_simplexFacet_eqToHom_apply]
-
 /-! ### Affine maps to the prism over a standard simplex -/
 
 /-- The **affine map from the standard `n`-simplex to the prism over the standard `k`-simplex**
@@ -115,12 +91,11 @@ def simplexProdIntervalMap {n k : ℕ}
     (g : ULift.{u} (Fin (n + 1)) → ULift.{u} (Fin (k + 1)) × Bool) :
     C(simplex.{u} n, simplex.{u} k × unitInterval) where
   toFun x := (Convexity.StdSimplex.map (fun m => (g m).1) x,
-    ⟨(Convexity.StdSimplex.map (R := ℝ) (fun m => (g m).2) x).weights true,
-      Convexity.StdSimplex.weights_nonneg _, Convexity.StdSimplex.weights_apply_le_one _ _⟩)
+    Convexity.StdSimplex.weightI true (Convexity.StdSimplex.map (R := ℝ) (fun m => (g m).2) x))
   continuous_toFun :=
-    (Convexity.StdSimplex.continuous_map ℝ _).prodMk <| Continuous.subtype_mk
-      ((Convexity.StdSimplex.continuous_weights_apply ℝ true).comp
-        (Convexity.StdSimplex.continuous_map ℝ _)) _
+    (Convexity.StdSimplex.continuous_map ℝ _).prodMk
+      ((Convexity.StdSimplex.weightI true).continuous.comp
+        (Convexity.StdSimplex.continuous_map ℝ _))
 
 /-- The first component of `simplexProdIntervalMap g` pushes the weights forward along the first
 component of `g`. -/
@@ -137,10 +112,11 @@ theorem coe_snd_simplexProdIntervalMap_apply {n k : ℕ}
     (g : ULift.{u} (Fin (n + 1)) → ULift.{u} (Fin (k + 1)) × Bool) (x : simplex.{u} n) :
     ((simplexProdIntervalMap g x).2 : ℝ) =
       (Convexity.StdSimplex.map (R := ℝ) (fun m => (g m).2) x).weights true :=
-  (rfl)
+  Convexity.StdSimplex.coe_weightI_apply _ _
 
 /-- The affine map `simplexProdIntervalMap g` after a push-forward of the weights along `f` is
 the affine map of `g ∘ f`. -/
+@[simp]
 theorem simplexProdIntervalMap_map {n n' k : ℕ}
     (g : ULift.{u} (Fin (n + 1)) → ULift.{u} (Fin (k + 1)) × Bool)
     (f : ULift.{u} (Fin (n' + 1)) → ULift.{u} (Fin (n + 1))) (x : simplex.{u} n') :
@@ -154,6 +130,7 @@ theorem simplexProdIntervalMap_map {n n' k : ℕ}
 
 /-- The affine map `simplexProdIntervalMap g` sends the vertex `m` to the vertex `(g m).1` of the
 base, at the end of the interval that `(g m).2` names. -/
+@[simp]
 theorem simplexProdIntervalMap_single {n k : ℕ}
     (g : ULift.{u} (Fin (n + 1)) → ULift.{u} (Fin (k + 1)) × Bool) (m : ULift.{u} (Fin (n + 1))) :
     simplexProdIntervalMap g (Convexity.StdSimplex.single m : simplex.{u} n) =
@@ -171,7 +148,7 @@ theorem singularFace_simplexProdIntervalMap_simplexFacet {n k : ℕ}
     MFSet.singularFace (simplexProdIntervalMap g) (simplexFacet i)
         (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x) =
       simplexProdIntervalMap (fun m => g ⟨i.succAbove m.down⟩) x := by
-  rw [singularFace_simplexFacet_eqToHom_apply, simplexProdIntervalMap_map]
+  rw [MFSet.singularFace_simplexFacet_eqToHom_apply, simplexProdIntervalMap_map]
   -- `g ∘ f` is `fun m => g (f m)` by definition of `Function.comp`.
   rfl
 
@@ -206,6 +183,7 @@ theorem staircaseSimplex_def (k : ℕ) (j : Fin (k + 1)) :
 
 /-- The `j`-th staircase simplex sends the vertex `m` to the vertex `Fin.predAbove j m` of the
 base, at `0` for `m ≤ j` and at `1` for `m > j`. -/
+@[simp]
 theorem staircaseSimplex_single (k : ℕ) (j : Fin (k + 1)) (m : Fin (k + 2)) :
     staircaseSimplex.{u} k j (Convexity.StdSimplex.single ⟨m⟩ : simplex.{u} (k + 1)) =
       (Convexity.StdSimplex.single ⟨j.predAbove m⟩, if j.castSucc < m then 1 else 0) := by
@@ -224,7 +202,7 @@ theorem prodMap_singularFace_id_simplexFacet_simplexProdIntervalMap {n k : ℕ}
       simplexProdIntervalMap (fun m => ((⟨i.succAbove (g m).1.down⟩ : ULift.{u} (Fin (k + 2))),
         (g m).2)) x := by
   refine Prod.ext ?_ rfl
-  rw [Prod.map_fst, singularFace_simplexFacet_eqToHom_apply, ContinuousMap.id_apply,
+  rw [Prod.map_fst, MFSet.singularFace_simplexFacet_eqToHom_apply, ContinuousMap.id_apply,
     fst_simplexProdIntervalMap_apply, fst_simplexProdIntervalMap_apply]
   exact Convexity.StdSimplex.map_map _ _ _
 
@@ -232,8 +210,8 @@ theorem prodMap_singularFace_id_simplexFacet_simplexProdIntervalMap {n k : ℕ}
 opposite to a vertex `i < j` is the `(j - 1)`-th staircase simplex of the prism over the standard
 `k`-simplex, followed by the inclusion of the face of the base opposite to `i` (read through
 `MFSet.singularFace`) on the first factor. -/
-theorem singularFace_staircaseSimplex_simplexFacet_of_lt {k : ℕ} {i j : Fin (k + 2)} (h : i < j)
-    (x : simplex.{u} (k + 1)) :
+theorem singularFace_staircaseSimplex_simplexFacet_castSucc_of_lt {k : ℕ} {i j : Fin (k + 2)}
+    (h : i < j) (x : simplex.{u} (k + 1)) :
     MFSet.singularFace (staircaseSimplex (k + 1) j) (simplexFacet i.castSucc)
         (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i.castSucc).symm) x) =
       Prod.map (fun y => MFSet.singularFace (ContinuousMap.id (simplex.{u} (k + 1)))
@@ -251,8 +229,8 @@ theorem singularFace_staircaseSimplex_simplexFacet_of_lt {k : ℕ} {i j : Fin (k
 opposite to a vertex `i + 1` with `j < i` is the `j`-th staircase simplex of the prism over the
 standard `k`-simplex, followed by the inclusion of the face of the base opposite to `i` (read
 through `MFSet.singularFace`) on the first factor. -/
-theorem singularFace_staircaseSimplex_simplexFacet_of_succ_lt {k : ℕ} {j : Fin (k + 1)}
-    {i : Fin (k + 2)} (h : j.castSucc < i) (x : simplex.{u} (k + 1)) :
+theorem singularFace_staircaseSimplex_castSucc_simplexFacet_succ_of_castSucc_lt {k : ℕ}
+    {j : Fin (k + 1)} {i : Fin (k + 2)} (h : j.castSucc < i) (x : simplex.{u} (k + 1)) :
     MFSet.singularFace (staircaseSimplex (k + 1) j.castSucc) (simplexFacet i.succ)
         (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i.succ).symm) x) =
       Prod.map (fun y => MFSet.singularFace (ContinuousMap.id (simplex.{u} (k + 1)))
