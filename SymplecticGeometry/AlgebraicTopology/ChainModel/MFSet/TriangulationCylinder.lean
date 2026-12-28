@@ -148,24 +148,6 @@ namespace Triangulation
 
 variable (τ : Y.Triangulation)
 
-/-- The face at `s × Δ¹` of the cylinder on the triangulated cell `τ.cell i`, identified with the
-cylinder on `τ.cell (Y.faceIdx i s)` by `PLCell.cylinderFaceIntervalIso` and the cylinder of
-`τ.faceIso i s`, sends the stratum `ρ × {1}` to the end `1` at the image under `τ.faceIso i s` of
-`ρ` read in the face at `s`. -/
-theorem cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne (i : Y.ι)
-    {s : (τ.cell i).Idx} (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
-    {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
-    (ht : t.val = atOne ρ) :
-    (cylinderFaceIntervalIso (τ.cell i) s ≫
-        Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).idxIso t =
-      atOne (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
-        (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) := by
-  rw [comp_idxIso, OrderIso.trans_apply]
-  obtain ⟨c, hc'⟩ := t
-  subst ht
-  exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atOne hc)).trans
-    (Iso.cylinder_idxIso_atOne _ _ _ _)
-
 /-- An **assignment of the simplices of a triangulation** `τ` of `Y` to an MF-set `S`: for each
 index `i` of `Y` and each simplex `σ` of the triangulation of `τ.cell i`, an index `idx i σ` of
 `S` and an identification `iso i σ` of the standard simplex on the vertices of `σ` with its cell,
@@ -180,6 +162,7 @@ at the end `1`, where they are used (`SymplecticGeometry.MFSet.triangulationCyli
 
 The assignment of the standard simplicial MF-set by dimension, for `τ` ordered, is
 `SymplecticGeometry.MFSet.Triangulation.simplicialAssignment`. -/
+@[ext]
 structure SimplexAssignment (S : MFSet.{u}) where
   /-- The index of `S` of a simplex of the triangulation of `τ.cell i`. -/
   idx (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) : S.ι
@@ -430,20 +413,6 @@ private theorem faceIso_cyl_interval_idxIso_atZero (i : Y.ι) {s : (τ.cell i).I
   exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atZero hc)).trans
     (Iso.cylinder_idxIso_atZero _ _ _ _)
 
-/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
-`ρ × {1}` to the end `1` at the image under `τ.faceIso i s` of the face `ρ` read in the face
-at `s`. -/
-private theorem faceIso_cyl_interval_idxIso_atOne (i : Y.ι) {s : (τ.cell i).Idx}
-    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
-    {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
-    (ht : t.val = atOne ρ) :
-    (faceIso a (cyl i) (interval s)).idxIso t =
-      atOne (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
-        (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) := by
-  obtain ⟨c, hc'⟩ := t
-  subst ht
-  exact τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i _ hc rfl
-
 /-- The face index, at the image of a stratum `t` of the face at `s`, of the face index at `s` is
 the face index at `t`. -/
 private theorem faceIdx_faceIdx (i : TriangulationCylinderIdx Y S) (s : (cell τ i).Idx)
@@ -462,7 +431,8 @@ private theorem faceIdx_faceIdx (i : TriangulationCylinderIdx Y S) (s : (cell τ
           (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl)).trans ?_
       exact congrArg zero (τ.faceIdx_faceIdx i s ⟨w, atZero_le_interval_iff.mp hc⟩)
     · refine (congrArg (faceIdx a (cyl (Y.faceIdx i s)))
-        (faceIso_cyl_interval_idxIso_atOne a i ⟨atOne ρ, hc⟩ hc rfl)).trans ?_
+        (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i ⟨atOne ρ, hc⟩ hc
+          rfl)).trans ?_
       exact congrArg one (a.idx_faceOrderIso i s ρ hc)
     · exact absurd hc not_interval_le_atZero
     · refine (congrArg (faceIdx a (zero (Y.faceIdx i s)))
@@ -632,7 +602,8 @@ private theorem faceIso_faceIso (i : TriangulationCylinderIdx Y S)
         (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl) rfl _
         (faceIso_faceIso_cyl_interval_atZero a i s ⟨atZero w, hc⟩
           (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl)
-    · exact faceIso_faceIso_of_eq a (faceIso_cyl_interval_idxIso_atOne a i ⟨atOne ρ, hc⟩ hc rfl)
+    · exact faceIso_faceIso_of_eq a
+        (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i ⟨atOne ρ, hc⟩ hc rfl)
         rfl _ (a.iso_faceOrderIso i s ⟨atOne ρ, hc⟩ hc rfl)
     · exact absurd hc not_interval_le_atZero
     · have L := faceIso_faceIso_cyl_atZero_atZero a i s ⟨atZero w, hc⟩ (w := w) rfl
