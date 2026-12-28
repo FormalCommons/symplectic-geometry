@@ -999,6 +999,36 @@ theorem face_map {n : ℕ} (φ : F.Hom G) (g : F.Generator (n + 1)) (s : (Y.cell
 
 end Generator
 
+end Morphisms
+
+section Morphisms
+
+variable {G H : Family.{u, v} Y}
+
+namespace Generator
+
+/-- The image of a generator under the identity morphism of the category of families is the
+generator: `SymplecticGeometry.MFSet.Family.Generator.map_id` for `𝟙 F`. -/
+@[simp]
+theorem map_categoryId {n : ℕ} (g : F.Generator n) : g.map (𝟙 F) = g := by
+  rw [id_eq_homId, map_id]
+
+/-- The image of a generator under a composite `φ ≫ ψ` in the category of families is its image
+under `φ.comp ψ`, the form to which `SymplecticGeometry.MFSet.Family.Generator.map_map` rewrites
+`(g.map φ).map ψ`. -/
+@[simp]
+theorem map_categoryComp {n : ℕ} (φ : F ⟶ G) (ψ : G ⟶ H) (g : F.Generator n) :
+    g.map (φ ≫ ψ) = g.map (φ.comp ψ) := by
+  rw [comp_eq_homComp]
+
+end Generator
+
+end Morphisms
+
+section Morphisms
+
+variable {G : Family.{u, v'} Y} {H : Family.{u, v''} Y}
+
 open scoped Classical in
 /-- The map of chains over `ℤ` of degree `n` induced by a morphism of families `φ : F.Hom G`: it
 sends the summand of a generator identically to the summand of its image under `φ`. -/
@@ -1052,6 +1082,20 @@ section Morphisms
 
 variable {G H : Family.{u, v} Y}
 
+variable (F) in
+/-- The map of chains induced by the identity morphism of the category of families is the
+identity: `SymplecticGeometry.MFSet.Family.intChainsMap_id` for `𝟙 F`. -/
+@[simp]
+theorem intChainsMap_categoryId (n : ℕ) : intChainsMap (𝟙 F) n = LinearMap.id := by
+  rw [id_eq_homId, intChainsMap_id]
+
+/-- The map of chains induced by a composite in the category of families is the composite of the
+maps of chains: `SymplecticGeometry.MFSet.Family.intChainsMap_comp` for `φ ≫ ψ`. -/
+@[simp]
+theorem intChainsMap_categoryComp (φ : F ⟶ G) (ψ : G ⟶ H) (n : ℕ) :
+    intChainsMap (φ ≫ ψ) n = intChainsMap ψ n ∘ₗ intChainsMap φ n := by
+  rw [comp_eq_homComp, intChainsMap_comp]
+
 /-- The map of complexes of chains over `ℤ` induced by a morphism of families `φ : F ⟶ G`, given
 in degree `n` by `SymplecticGeometry.MFSet.Family.intChainsMap`. -/
 def intChainComplexMap (φ : F ⟶ G) : F.intChainComplex ⟶ G.intChainComplex :=
@@ -1076,8 +1120,7 @@ variable (F) in
 theorem intChainComplexMap_id : intChainComplexMap (𝟙 F) = 𝟙 F.intChainComplex := by
   rw [intChainComplexMap_def, ← intChainComplexHom_id]
   congr 1
-  rw [id_eq_homId]
-  exact funext (intChainsMap_id F)
+  exact funext (intChainsMap_categoryId F)
 
 /-- The map of complexes of chains over `ℤ` induced by a composite of morphisms of families is the
 composite of the maps of complexes. -/
@@ -1087,8 +1130,7 @@ theorem intChainComplexMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
   rw [intChainComplexMap_def, intChainComplexMap_def, intChainComplexMap_def,
     intChainComplexHom_comp]
   congr 1
-  rw [comp_eq_homComp]
-  exact funext (intChainsMap_comp φ ψ)
+  exact funext (intChainsMap_categoryComp φ ψ)
 
 section Chains
 
