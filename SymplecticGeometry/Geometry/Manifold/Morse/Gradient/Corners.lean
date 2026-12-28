@@ -63,8 +63,8 @@ Here the reading on one level is the inverse of `Flow.brokenRecordThrough`, as T
 `Flow.levelSliceHomeomorph` reads the unbroken trajectories between two levels; this file needs
 it on an open part of `Σ₀` only, as a map into the space of broken trajectories.
 
-The case with at least one box, `0 < bs.toNat + k + be.toNat`, where `bs` says whether `x` is
-not a maximum and `be` whether `y` is not a minimum, is
+The case with at least one box, that is when `0 < k`, `x` is not a maximum or `y` is not a
+minimum, is
 `IsMorseSmaleGradient.exists_levelChart_of_pos`; its corner coordinates are the box parameters
 `τ j` of a chart of the chains of the boxes near `γ`. It is
 `SymplecticGeometry.BrokenTrajectoryChart.exists_levelChart`, at the data that
@@ -637,9 +637,8 @@ function `f` for `g` be Morse–Smale, with the Riemannian structure of `g`, and
 broken trajectory from `c 0` to `c (Fin.last (k + 1))` given by critical points `c`, consecutive
 ones distinct, and points `z s ∈ Wᵘ(c s) ∩ Wˢ(c (s + 1))`, that is the record
 `Flow.brokenRecordThrough` through the `z s` on levels `lv` dense between the values of `f` at the
-ends, none of them a critical value. Let `bs` say whether `c 0` is not a maximum and `be` whether
-`c (Fin.last (k + 1))` is not a minimum, and let there be a box:
-`0 < bs.toNat + k + be.toNat`. Let `b s ∈ (f (c (s + 1)), f (c s))` be levels that are not
+ends, none of them a critical value. Let there be a box: `0 < k`, `c 0` is not a maximum or
+`c (Fin.last (k + 1))` is not a minimum. Let `b s ∈ (f (c (s + 1)), f (c s))` be levels that are not
 critical values, `z' s = γ(b s)` the points of `γ` on them, and `φ s : E → ℝ^(d s)` maps that are
 `C¹` at `extChartAt (z' s) (z' s)`, with derivative there whose kernel meets the span of
 `TauCeti.mtangentConeAt` of the stratum `Wᵘ(c s) ∩ Wˢ(c (s + 1)) ∩ f ⁻¹' {b s}` at `z' s` only in
@@ -664,9 +663,8 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_pos
     (hcc : ∀ j : Fin (k + 1), c j.castSucc ≠ c j.succ)
     (hz : ∀ j : Fin (k + 1), z j ∈ (negGradientFlow g hf).unstableSet (c j.castSucc) ∩
       (negGradientFlow g hf).stableSet (c j.succ))
-    {bs be : Bool} (hbs : bs = true ↔ manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)
-    (hbe : be = true ↔ 0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))
-    (hpos : 0 < bs.toNat + k + be.toNat)
+    (hpos : 0 < k ∨ manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E ∨
+      0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))
     {I : Type*} {lv : I → ℝ}
     (hdense : Ioo (f (c (Fin.last (k + 1)))) (f (c 0)) ⊆ closure (range lv))
     (hlv : ∀ i : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0)),
@@ -704,9 +702,17 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_pos
           φ s (extChartAt 𝓘(ℝ, E) (z' s) (z' s))) := by
   have hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q,
       y ∈ criticalPoints 𝓘(ℝ, E) f → y = q := fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q
-  obtain ⟨n, hk⟩ : ∃ n, n + 1 = bs.toNat + k + be.toNat := ⟨_, Nat.succ_pred_eq_of_pos hpos⟩
-  obtain ⟨C⟩ := hMS.nonempty_brokenTrajectoryChart hmorse hg rfl rfl hcc hz bs be hbs hbe hk
-    hdense hlv
+  -- The chart of the chains records by a Boolean flag whether each end starts a box.
+  set bs := decide (manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)
+  set be := decide (0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))
+  have hpos' : 0 < bs.toNat + k + be.toNat := by
+    rcases hpos with h | h | h
+    · omega
+    · simp only [bs, decide_eq_true h, Bool.toNat_true]; omega
+    · simp only [be, decide_eq_true h, Bool.toNat_true]; omega
+  obtain ⟨n, hk⟩ : ∃ n, n + 1 = bs.toNat + k + be.toNat := ⟨_, Nat.succ_pred_eq_of_pos hpos'⟩
+  obtain ⟨C⟩ := hMS.nonempty_brokenTrajectoryChart hmorse hg rfl rfl hcc hz bs be
+    decide_eq_true_iff decide_eq_true_iff hk hdense hlv
   have hz'' : ∀ s, z' s = (negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0)
       (c (Fin.last (k + 1)))
       ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv)
@@ -784,16 +790,13 @@ theorem IsMorseSmaleGradient.exists_levelChart
           ((negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
             ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv) (γ' : _) (b s))) -
           φ s (extChartAt 𝓘(ℝ, E) (z' s) (z' s))) := by
-  by_cases hpos : 0 < (decide (manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E)).toNat +
-      k + (decide (0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))))).toNat
-  · exact hMS.exists_levelChart_of_pos hmorse hg hf hcc hz decide_eq_true_iff decide_eq_true_iff
-      hpos hdense hlv γ hγ hb hbc hz' hφ hker hd
+  by_cases hpos : 0 < k ∨ manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E ∨
+      0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1)))
+  · exact hMS.exists_levelChart_of_pos hmorse hg hf hcc hz hpos hdense hlv γ hγ hb hbc hz' hφ hker
+      hd
   -- Without a box, `k = 0`, `c 0` is a maximum and `c 1` a minimum.
-  obtain ⟨⟨hbs0, rfl⟩, hbe0⟩ :
-      (¬manifoldMorseIndex 𝓘(ℝ, E) f (c 0) < Module.finrank ℝ E ∧ k = 0) ∧
-        ¬0 < manifoldMorseIndex 𝓘(ℝ, E) f (c (Fin.last (k + 1))) := by
-    simpa only [Nat.add_eq_zero_iff, Bool.toNat_eq_zero, decide_eq_false_iff_not] using
-      Nat.eq_zero_of_not_pos hpos
+  obtain ⟨hk0, hbs0, hbe0⟩ := (not_or.1 hpos).imp_right not_or.1
+  obtain rfl := Nat.eq_zero_of_not_pos hk0
   have hcrit := mem_criticalPoints_of_chain g hf hz
   have hxind : manifoldMorseIndex 𝓘(ℝ, E) f (c 0) = Module.finrank ℝ E :=
     manifoldMorseIndex_le_finrank.antisymm (not_lt.1 hbs0)

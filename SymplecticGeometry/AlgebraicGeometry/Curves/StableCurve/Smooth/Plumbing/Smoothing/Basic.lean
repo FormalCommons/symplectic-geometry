@@ -30,6 +30,16 @@ smoothing, the marks and the flag points of the nodes with `t f = 0`, go to pair
 points (`TreeCurve.smoothingPoint_ne`); this is
 `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne` of `Smoothing/Neck.lean`.
 
+The neck discs of `Smoothing/Neck.lean` are stated for the branch matrices of arbitrary invertible
+coordinate matrices `Z e` at the branches. This file and those that build on it use the affine
+coordinates `Z e = !![1, x (.inl e); 0, 1]` at the flag points, for which the branch matrices are
+the plumbing matrices (`TreeCurve.branchMatrix_eq_plumbingMatrix`), and the vectors `![x p, 1]`
+of the special points. In these coordinates a disc of radius `r f` at a flag point is the closed
+disc of radius `r f` around its position (`Matrix.adjugate_affine_mulVec`), which
+gives the distances between the positions (`TreeCurve.NeckDiscs.lt_norm_sub`,
+`TreeCurve.NeckDiscs.lt_norm_sub_of_norm_sub_le`) and the necks along a path for the plumbing
+matrices (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul`).
+
 They make up the smoothed tree `TreeCurve.smoothing C x t h hx : TreeCurve L`. Its components are
 the classes (`TreeCurve.smoothingComponentEquiv`), its nodes are the nodes with `t f = 0`
 (`TreeCurve.smoothingNodeEquiv`), joining the classes of their ends, and its marks are those of
@@ -133,6 +143,105 @@ theorem ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq
 
 end Class
 
+/-! ### The neck discs in affine coordinates -/
+
+section Affine
+
+open scoped Matrix
+
+namespace NeckDiscs
+
+variable {C} {x : C.Flag × Bool ⊕ L → ℂ} {t : C.Flag → ℂ} {r : C.Flag → ℝ}
+
+/-- For affine coordinates at the flag points, another special point of the component of a flag
+point of `f` lies farther than `r f` from it. -/
+theorem lt_norm_sub
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {e : (serreGraph C.data).E} {q : C.Flag × Bool ⊕ L}
+    (hq : (C.marking.specialPoint q).1 = (C.marking.specialPoint (.inl e)).1)
+    (hne : q ≠ .inl e) : r e.1 < ‖x q - x (.inl e)‖ := by
+  have := h.lt_norm e q hq hne
+  simp only [Matrix.adjugate_affine_mulVec] at this
+  simpa using this
+
+/-- For affine coordinates at the flag points, a point of the closed disc around a flag point of
+a node lies farther than the radius of another node from a flag point of that node on the same
+component. -/
+theorem lt_norm_sub_of_norm_sub_le
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {e e' : (serreGraph C.data).E} (hne : e.1 ≠ e'.1)
+    (hsrc : (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1)
+    {y : ℂ} (hy : ‖y - x (.inl e)‖ ≤ r e.1) : r e'.1 < ‖y - x (.inl e')‖ := by
+  have := h.lt_norm_of_norm_le e e' hne hsrc ![y, 1] (fun h0 ↦ by simpa using congrFun h0 1)
+    (by simp only [Matrix.adjugate_affine_mulVec]; simpa using hy)
+  simp only [Matrix.adjugate_affine_mulVec] at this
+  simpa using this
+
+/-- **A point seen from another component, in affine coordinates.** The case of affine
+coordinates `!![1, x (.inl e); 0, 1]` of
+`TreeCurve.NeckDiscs.eq_or_norm_lt_transitionMatrix_mulVec`, for the plumbing matrices: let `z`
+be a point of the projective line of `u` that, if it is finite, lies outside the closed disc of
+radius `‖t e'.1‖ / r e'.1` around the position of the flag point of the reverse of the last branch
+`e'` of the path in the tree from `m` to `u`. The transition matrix of the plumbing matrices from
+`m` to `u` sends the homogeneous coordinates of `z` to a nonzero multiple of a vector `V`: either
+`u = m` and `V` gives `z`, or `V = ![y, 1]` with `y` in the open disc of radius `r e.1` around the
+position of the flag point of the first branch `e` of the path, and in the closed disc of radius
+`‖t e.1‖ / r e.1` around it if `u` is not the target of `e`. -/
+theorem exists_transitionMatrix_mulVec_toHomogeneous_eq_smul
+    (h : C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
+    {m u : C.V} {z : OnePoint ℂ}
+    (hz : ∀ e', (serreGraph C.data).Crosses m u e' → (serreGraph C.data).tgt e' = u →
+      ∀ w : ℂ, z = w → ‖t e'.1‖ / r e'.1 < ‖w - x (.inl ((serreGraph C.data).rev e'))‖) :
+    ∃ c : ℂ, c ≠ 0 ∧ ∃ V : Fin 2 → ℂ,
+      C.transitionMatrix (C.plumbingMatrix x t) m u *ᵥ OnePoint.toHomogeneous z = c • V ∧
+        (u = m ∧ V = OnePoint.toHomogeneous z ∨ ∃ e y, (serreGraph C.data).src e = m ∧
+          (serreGraph C.data).Crosses m u e ∧ V = ![y, 1] ∧ ‖y - x (.inl e)‖ < r e.1 ∧
+            (u ≠ (serreGraph C.data).tgt e → ‖y - x (.inl e)‖ ≤ ‖t e.1‖ / r e.1)) := by
+  -- The point `z` lies outside the core at the last neck of the path.
+  have hP : ∀ e', (serreGraph C.data).Crosses m u e' → (serreGraph C.data).tgt e' = u →
+      ‖t e'.1‖ * ‖((!![1, x (.inl ((serreGraph C.data).rev e')); 0, 1]).adjugate *ᵥ
+        OnePoint.toHomogeneous z) 1‖ < r e'.1 *
+          ‖((!![1, x (.inl ((serreGraph C.data).rev e')); 0, 1]).adjugate *ᵥ
+            OnePoint.toHomogeneous z) 0‖ := by
+    intro e' he' heu
+    induction z using OnePoint.rec with
+    | infty =>
+      simp [h.pos e'.1]
+    | coe w =>
+      have := hz e' he' heu w rfl
+      rw [div_lt_iff₀ (h.pos e'.1)] at this
+      rw [OnePoint.toHomogeneous_coe, Matrix.adjugate_affine_mulVec]
+      simpa [mul_comm] using this
+  rcases h.eq_or_norm_lt_transitionMatrix_mulVec hP with hum | ⟨e, hse, he, hlt, hle⟩
+  · subst hum
+    exact ⟨1, one_ne_zero, _, by rw [C.transitionMatrix_self, Matrix.one_mulVec, one_smul],
+      .inl ⟨rfl, rfl⟩⟩
+  · rw [C.branchMatrix_affine_eq_plumbingMatrix] at hlt hle
+    set V := C.transitionMatrix (C.plumbingMatrix x t) m u *ᵥ OnePoint.toHomogeneous z
+    have hV : V = ![V 0, V 1] := by
+      ext k
+      fin_cases k <;> rfl
+    simp only [Matrix.adjugate_affine_mulVec, Matrix.cons_val_zero, Matrix.cons_val_one] at hlt hle
+    have hV1 : V 1 ≠ 0 := by
+      intro h1
+      simp only [h1, norm_zero, mul_zero] at hlt
+      exact (norm_nonneg _).not_gt hlt
+    have hpos := norm_pos_iff.2 hV1
+    have hy : V 0 / V 1 - x (.inl e) = (V 0 - x (.inl e) * V 1) / V 1 := by
+      field_simp
+    refine ⟨V 1, hV1, _, ?_, .inr ⟨e, V 0 / V 1, hse, he, rfl, ?_, fun hne ↦ ?_⟩⟩
+    · conv_lhs => rw [hV]
+      ext k
+      fin_cases k <;> simp [mul_div_cancel₀ _ hV1]
+    · rw [hy, norm_div, div_lt_iff₀ hpos]
+      exact hlt
+    · rw [hy, norm_div, div_le_div_iff₀ hpos (h.pos e.1), mul_comm (‖t e.1‖)]
+      linarith [hle hne]
+
+end NeckDiscs
+
+end Affine
+
 /-! ### The positions of the special points on their classes -/
 
 section Point
@@ -150,8 +259,10 @@ noncomputable def smoothingMoebius (u : C.V) : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero
     (C.transitionMatrix (C.plumbingMatrix x t)
       (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u)
-    (det_transitionMatrix_plumbingMatrix_ne_zero_of_contractClass_eq (fun _ hf ↦ hf)
-      (C.data.contractClass_contractBase _ _))
+    (C.branchMatrix_affine_eq_plumbingMatrix x t ▸
+      det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq
+        (fun _ ↦ by simp [Matrix.det_fin_two_of]) (fun _ hf ↦ hf)
+        (C.data.contractClass_contractBase _ _))
 
 /-- The matrix of `C.smoothingMoebius x t u` is the transition matrix of the plumbing matrices
 from `u` to the base component of its class. -/
@@ -198,7 +309,8 @@ variable {C x t}
 positions `x`, pairwise distinct on each component, and the gluing parameters `t`, then two
 different special points of components in one class, each a mark or a flag point of a node with
 `t f = 0`, have different positions on the class. -/
-theorem smoothingPoint_ne (h : ∃ r, C.NeckDiscs x t r)
+theorem smoothingPoint_ne
+    (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
     (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q →
       p = q)
     {p q : C.Flag × Bool ⊕ L}
@@ -208,8 +320,10 @@ theorem smoothingPoint_ne (h : ∃ r, C.NeckDiscs x t r)
     C.smoothingPoint x t p ≠ C.smoothingPoint x t q := by
   obtain ⟨r, hr⟩ := h
   rw [smoothingPoint_def, smoothingPoint_def, smoothingMoebius_smul_coe, smoothingMoebius_smul_coe,
-    ← hpq]
-  exact hr.ofHomogeneous_transitionMatrix_mulVec_ne hx (fun _ hf ↦ hf)
+    ← hpq, ← C.branchMatrix_affine_eq_plumbingMatrix x t]
+  exact hr.ofHomogeneous_transitionMatrix_mulVec_ne
+    (fun p q hpq hd ↦ hx p q hpq (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
+    (fun _ hf ↦ hf)
     (FlagPairData.contractClass_contractBase _ _ _)
     ((FlagPairData.contractClass_contractBase _ _ _).trans hpq) rfl rfl
     (fun e he h' ↦ h' (hp e he)) (fun e he h' ↦ h' (hq e he)) hne
@@ -220,7 +334,8 @@ end Point
 
 section Smoothing
 
-variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ) (h : ∃ r, C.NeckDiscs x t r)
+variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
+  (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
   (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
 
 /-- **The tree of spheres smoothed at the nodes with nonzero gluing parameter.** For positions

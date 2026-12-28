@@ -44,11 +44,18 @@ Morphisms `f : Y ⟶ Z` and `f' : Y' ⟶ Z'` of circle MF-sets, with shifts `h` 
 **product** `SymplecticGeometry.CircleMFSet.prodMap f f' : prod Y Y' ⟶ prod Z Z'`. Its map of
 spaces is `Prod.map` of those of `f` and `f'`, and its morphism of bases
 `SymplecticGeometry.CircleMFSet.prodBaseMap f f'` sends `(i, i')` to the pair of the images of `i`
-and `i'`, with the isomorphisms of cells `(n, n', u) ↦ (f n, f' n', (h n - h' n') + u)`. These
-are compatible with the face identifications because the shifts of `f` and `f'` are compatible
-with the face shifts (`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`), as in
-`SymplecticGeometry.CircleMFSet.Hom.toMFSet`. Its shift at `(i, i')` is `h'` on the coordinate in
-`N'`. The product of morphisms preserves identities and composition.
+and `i'`, with the isomorphisms of cells `(n, n', u) ↦ (f n, f' n', (h n - h' n') + u)`. Like
+`SymplecticGeometry.CircleMFSet.Hom.toMFSet`, it is a morphism of sheared products
+`SymplecticGeometry.MFSet.circleShearMap`, here of `MFSet.prodMap f.base f'.base` with the shifts
+`h n - h' n'`. These are compatible with the differences of the face shifts
+(`SymplecticGeometry.CircleMFSet.prodBaseShift_add_shift_sub_shift`) because the shifts of `f`
+and `f'` are compatible with the face shifts
+(`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`), applied to the morphism
+`SymplecticGeometry.CircleMFSet.prodMFSetMap f f'.base` and to a morphism between the circle
+MF-sets that carry the face shifts of `Y'` and `Z'` on the second factor. The identity and
+composition laws of `prodBaseMap` are those of `SymplecticGeometry.MFSet.circleShearMap`. The
+shift of `prodMap f f'` at `(i, i')` is `h'` on the coordinate in `N'`. The product of
+morphisms preserves identities and composition.
 
 The forgetful functor `SymplecticGeometry.CircleMFSet.forget` turns the product into the monoidal
 product of MF-sets: `SymplecticGeometry.CircleMFSet.forgetProdIso Y Y'` is an isomorphism from
@@ -128,9 +135,9 @@ theorem isPLMap_prodBaseShift (p : Y.base.ι × Y'.base.ι)
     (s : ((Y.base.cell p.1).prod (Y'.base.cell p.2)).Idx) :
     (((Y.base.cell p.1).prod (Y'.base.cell p.2)).face s).triangulation.IsPLMap addCircle
       (Y.prodBaseShift Y' p s) :=
-  isPLMap_addCircle_sub.comp (((Y.prodMFSet Y'.base).isPLMap_faceShift p s).prodMk
+  ((Y.prodMFSet Y'.base).isPLMap_faceShift p s).addCircle_sub
     ((Y'.isPLMap_faceShift p.2 s.2).comp (PLCell.isPLMap_prod_snd.comp
-      (PLCell.Iso.isPLMap (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2)))))
+      (PLCell.Iso.isPLMap (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2))))
 
 /-- The circle MF-set with the space of `Y'` and the MF-set of bases `Y.base.prod Y'.base`, whose
 map at `p` sends `(n, n')` to `Y'.map p.2 n'` and whose face shifts are those of `Y'` on the
@@ -345,122 +352,74 @@ theorem prod_circleCell (p : Y.base.ι × Y'.base.ι) :
 
 variable {Y Y'} {Z W : CircleMFSet.{v}} {Z' W' : CircleMFSet.{v'}}
 
-/-- The isomorphism of cells of `prodBaseMap f f'` at `p`: it maps `((n, n'), u)` to
-`((f n, f' n'), (h n - h' n') + u)`, where `f n` and `f' n'` are the images under the isomorphisms
-of cells of the morphisms of bases of `f` and `f'`, and `h`, `h'` are the shifts of `f` and `f'`.
-It is the shear `PLCell.circleShear` by the difference of the shifts, followed by the product of
-the isomorphisms of cells. -/
-def prodBaseMapIso (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y'.base.ι) :
-    (Y.prodBase Y').cell p ⟶
-      (Z.prodBase Z').cell ((Hom.base f).map p.1, (Hom.base f').map p.2) :=
-  PLCell.circleShear ((Y.base.cell p.1).prod (Y'.base.cell p.2))
-      (h := fun n => Hom.shift f p.1 n.1 - Hom.shift f' p.2 n.2)
-      (isPLMap_addCircle_sub.comp
-        (((Hom.isPLMap_shift f p.1).comp PLCell.isPLMap_prod_fst).prodMk
-          ((Hom.isPLMap_shift f' p.2).comp PLCell.isPLMap_prod_snd))) ≫
-    PLCell.Iso.prod (((Hom.base f).iso p.1).prod ((Hom.base f').iso p.2)) (𝟙 PLCell.circle)
+/-- The circle MF-set `prodMFSetSnd Y Y'` is functorial in `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`: the
+map of spaces of `f'`, the product of the morphisms of bases, and the shift of `f'` on the second
+coordinate. Its compatibility with the face shifts gives that of the second term of
+`prodBaseShift`. -/
+private def prodMFSetSndMap (f : Y ⟶ Z) (f' : Y' ⟶ Z') : prodMFSetSnd Y Y' ⟶ prodMFSetSnd Z Z' where
+  spaceMap := (Hom.spaceMap f' : C(Y'.space, Z'.space))
+  spaceMap_smul := (Hom.spaceMap_smul f' :)
+  base := MFSet.prodMap (Hom.base f) (Hom.base f')
+  shift p n := Hom.shift f' p.2 n.2
+  isPLMap_shift p := (Hom.isPLMap_shift f' p.2).comp PLCell.isPLMap_prod_snd
+  smul_map p n := by
+    have h := Hom.smul_map f' p.2 n.2
+    rw [← PLCell.Iso.snd_prod_apply ((Hom.base f).iso p.1) _] at h
+    simp only [MFSet.prodMap_iso]
+    -- The goal is `h` with the map `(n, n') ↦ Z'.map q.2 n'` of `prodMFSetSnd Z Z'` unfolded, at
+    -- the index `((MFSet.prodMap f.base f'.base).map p).2`, which is `f'.base.map p.2` by
+    -- definition; the point depends on that index, so `rw` cannot replace it.
+    exact h
 
--- The sum is written as in `PLCell.circleShear_apply`.
-/-- The isomorphism `prodBaseMapIso f f' p` maps `((n, n'), u)` to
-`((f n, f' n'), (h n - h' n') + u)`. -/
-theorem prodBaseMapIso_apply (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y'.base.ι)
-    (x : (Y.prodBase Y').cell p) :
-    prodBaseMapIso f f' p x =
-      ((((Hom.base f).iso p.1 x.1.1, (Hom.base f').iso p.2 x.1.2),
-        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
-          (Hom.shift f p.1 x.1.1 - Hom.shift f' p.2 x.1.2) x.2) :
-        (Z.prodBase Z').cell ((Hom.base f).map p.1, (Hom.base f').map p.2)) := by
-  rw [prodBaseMapIso, CategoryTheory.comp_apply, PLCell.circleShear_apply,
-    PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
-
-/-- The isomorphism `prodBaseMapIso f f' p` maps a stratum `s` to the stratum whose first two
-coordinates are the images of those of `s` under the isomorphisms of cells of the morphisms of
-bases of `f` and `f'`, and whose circle coordinate is that of `s`. -/
-theorem prodBaseMapIso_idxIso (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y'.base.ι) :
-    (prodBaseMapIso f f' p).idxIso =
-      (((Hom.base f).iso p.1).idxIso.prodCongr ((Hom.base f').iso p.2).idxIso).prodCongr
-        (OrderIso.refl _) := by
-  rw [prodBaseMapIso, PLCell.comp_idxIso, PLCell.circleShear_idxIso, PLCell.Iso.prod_idxIso,
-    PLCell.Iso.prod_idxIso, PLCell.id_idxIso]
-  exact OrderIso.refl_trans _
-
-/-- The isomorphism `eqToHom` between cells of `prodBase Z Z'` along an equality of indices is
-`eqToHom` on the two coordinates in the cells of `Z.base` and `Z'.base`, and the identity on the
-circle coordinate. -/
-private theorem eqToHom_prodBase_cell_apply {q q' : Z.base.ι × Z'.base.ι} (h : q = q')
-    (y : (Z.prodBase Z').cell q) :
-    eqToHom (congrArg (Z.prodBase Z').cell h) y =
-      (((eqToHom (congrArg Z.base.cell (congrArg Prod.fst h)) y.1.1,
-          eqToHom (congrArg Z'.base.cell (congrArg Prod.snd h)) y.1.2), y.2) :
-        (Z.prodBase Z').cell q') := by
-  subst h
-  simp only [eqToHom_refl, CategoryTheory.id_apply]
-  rfl
+/-- The differences `(n, n') ↦ h n - h' n'` of the shifts `h`, `h'` of `f` and `f'` are compatible
+with the differences of the face shifts `prodBaseShift`, as `MFSet.circleShearMap` asks: at a
+point `x` of the face at `s` of the cell of `p`, `prodBaseShift` of `Y` and `Y'` at `x`, plus
+the difference of the shifts at the image of `x` under the face identification, is the difference
+of the shifts at `x`, plus `prodBaseShift` of `Z` and `Z'` at the image `y` of `x` in the face at
+`u`. The stratum `u` and the point `y` are given up to equality, as in
+`CircleMFSet.Hom.shift_faceIso_of_eq`, of which this is the difference of two instances. -/
+theorem prodBaseShift_add_shift_sub_shift (f : Y ⟶ Z) (f' : Y' ⟶ Z')
+    {p : Y.base.ι × Y'.base.ι} {s : ((Y.base.prod Y'.base).cell p).Idx}
+    (x : ((Y.base.prod Y'.base).cell p).face s)
+    {u : ((Z.base.prod Z'.base).cell ((MFSet.prodMap (Hom.base f) (Hom.base f')).map p)).Idx}
+    (hu : ((MFSet.prodMap (Hom.base f) (Hom.base f')).iso p).idxIso s = u)
+    (y : ((Z.base.prod Z'.base).cell ((MFSet.prodMap (Hom.base f) (Hom.base f')).map p)).face u)
+    (hy : y.val = (MFSet.prodMap (Hom.base f) (Hom.base f')).iso p x.val) :
+    Y.prodBaseShift Y' p s x +
+        (Hom.shift f ((Y.base.prod Y'.base).faceIdx p s).1
+            ((Y.base.prod Y'.base).faceIso p s x).1 -
+          Hom.shift f' ((Y.base.prod Y'.base).faceIdx p s).2
+            ((Y.base.prod Y'.base).faceIso p s x).2) =
+      (Hom.shift f p.1 x.val.1 - Hom.shift f' p.2 x.val.2) +
+        Z.prodBaseShift Z' ((MFSet.prodMap (Hom.base f) (Hom.base f')).map p) u y := by
+  have e₁ := Hom.shift_faceIso_of_eq (prodMFSetMap f (Hom.base f')) x hu y hy
+  have e₂ := Hom.shift_faceIso_of_eq (prodMFSetSndMap f f') x hu y hy
+  rw [prodBaseShift_def, prodBaseShift_def, sub_add_sub_comm, sub_add_sub_comm]
+  -- `e₁` and `e₂` are the sums of the two terms, by the definitions of the shifts of
+  -- `prodMFSetMap f f'.base` and of `prodMFSetSndMap f f'`, and of the face shifts of
+  -- `Y.prodMFSet Y'.base` and of `prodMFSetSnd Y Y'`; they sit at indices that depend on the
+  -- points, where `rw` cannot unfold them.
+  exact congrArg₂ (· - ·) e₁ e₂
 
 /-- The **product of morphisms** `f : Y ⟶ Z` and `f' : Y' ⟶ Z'` of circle MF-sets on the MF-sets
 of bases of the products, `prodBase Y Y' ⟶ prodBase Z Z'`: it sends the index `(i, i')` to the pair
 of the images of `i` and `i'` under the morphisms of bases of `f` and `f'`, with the isomorphisms
-of cells `((n, n'), u) ↦ ((f n, f' n'), (h n - h' n') + u)` of `prodBaseMapIso`, where `h` and
-`h'` are the shifts of `f` and `f'`. Its compatibility with the face identifications comes from
-that of the shifts with the face shifts, `CircleMFSet.Hom.shift_faceIso_of_eq`. -/
+of cells `((n, n'), u) ↦ ((f n, f' n'), (h n - h' n') + u)`, where `h` and `h'` are the shifts of
+`f` and `f'` (`CircleMFSet.prodBaseMap_iso_apply`). It is the morphism of sheared products
+`MFSet.circleShearMap` of `MFSet.prodMap f.base f'.base` and the shifts `h n - h' n'`, which are
+compatible with the differences of the face shifts
+(`CircleMFSet.prodBaseShift_add_shift_sub_shift`). -/
 @[expose]
-def prodBaseMap (f : Y ⟶ Z) (f' : Y' ⟶ Z') : Y.prodBase Y' ⟶ Z.prodBase Z' where
-  map p := ((Hom.base f).map p.1, (Hom.base f').map p.2)
-  iso := prodBaseMapIso f f'
-  map_faceIdx p s := by
-    have h := (MFSet.prodMap (Hom.base f) (Hom.base f')).map_faceIdx p s.1
-    rw [MFSet.prodMap_iso, PLCell.Iso.prod_idxIso] at h
-    rw [prodBase_faceIdx, prodBase_faceIdx, prodBaseMapIso_idxIso]
-    exact h
-  faceIso_comp_iso p s := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-    have hy := PLCell.Iso.face_apply_coe (prodBaseMapIso f f' p) s x
-    rw [prodBaseMapIso_apply] at hy
-    have hu₁ : ((Hom.base f).iso p.1).idxIso s.1.1 = ((prodBaseMapIso f f' p).idxIso s).1.1 := by
-      rw [prodBaseMapIso_idxIso]
-      rfl
-    have hu₂ : ((Hom.base f').iso p.2).idxIso s.1.2 = ((prodBaseMapIso f f' p).idxIso s).1.2 := by
-      rw [prodBaseMapIso_idxIso]
-      rfl
-    -- The equality of indices along which the faces are identified, by coordinates.
-    have hidx₁ := (congrArg (Z.base.faceIdx _) hu₁).symm.trans ((Hom.base f).map_faceIdx _ _).symm
-    have hidx₂ :=
-      (congrArg (Z'.base.faceIdx _) hu₂).symm.trans ((Hom.base f').map_faceIdx _ _).symm
-    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      prodBase_faceIso_apply, prodBaseMapIso_apply,
-      eqToHom_prodBase_cell_apply (Prod.ext hidx₁ hidx₂), prodBase_faceIso_apply]
-    refine Prod.ext (Prod.ext ?_ ?_) ?_
-    · exact (Hom.base f).iso_faceIso_apply_of_eq _ hu₁ hidx₁ _
-        (congrArg (fun q => q.1.1) hy)
-    · exact (Hom.base f').iso_faceIso_apply_of_eq _ hu₂ hidx₂ _
-        (congrArg (fun q => q.1.2) hy)
-    · have e₁ := Hom.shift_faceIso_of_eq f
-        (x := ⟨x.val.1.1, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1
-          x.property).1).1⟩) hu₁
-        (y := ⟨(PLCell.Iso.face (prodBaseMapIso f f' p) s x).val.1.1,
-          (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1
-            (PLCell.Iso.face (prodBaseMapIso f f' p) s x).property).1).1⟩)
-        (congrArg (fun q => q.1.1) hy)
-      have e₂ := Hom.shift_faceIso_of_eq f'
-        (x := ⟨x.val.1.2, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1
-          x.property).1).2⟩) hu₂
-        (y := ⟨(PLCell.Iso.face (prodBaseMapIso f f' p) s x).val.1.2,
-          (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1
-            (PLCell.Iso.face (prodBaseMapIso f f' p) s x).property).1).2⟩)
-        (congrArg (fun q => q.1.2) hy)
-      have key : ∀ c c' a a' u b b' h h' w : AddCircle (1 : ℝ), a + c = h + b →
-          a' + c' = h' + b' → w = h - h' + u → c - c' + (a - a' + u) = b - b' + w := by
-        intro c c' a a' u b b' h h' w e e' hw
-        rw [hw, eq_sub_of_add_eq' e, eq_sub_of_add_eq' e']
-        abel
-      exact key _ _ _ _ _ _ _ _ _ _ e₁ e₂ (congrArg Prod.snd hy)
+def prodBaseMap (f : Y ⟶ Z) (f' : Y' ⟶ Z') : Y.prodBase Y' ⟶ Z.prodBase Z' :=
+  MFSet.circleShearMap (MFSet.prodMap (Hom.base f) (Hom.base f'))
+    (fun p n => Hom.shift f p.1 n.1 - Hom.shift f' p.2 n.2)
+    (fun p => ((Hom.isPLMap_shift f p.1).comp PLCell.isPLMap_prod_fst).addCircle_sub
+      ((Hom.isPLMap_shift f' p.2).comp PLCell.isPLMap_prod_snd))
+    fun x _ hu y hy => prodBaseShift_add_shift_sub_shift f f' x hu y hy
 
 @[simp]
 theorem prodBaseMap_map (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y'.base.ι) :
     (prodBaseMap f f').map p = ((Hom.base f).map p.1, (Hom.base f').map p.2) :=
-  (rfl)
-
-theorem prodBaseMap_iso (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y'.base.ι) :
-    (prodBaseMap f f').iso p = prodBaseMapIso f f' p :=
   (rfl)
 
 -- The sum is written as in `PLCell.circleShear_apply`.
@@ -474,51 +433,39 @@ theorem prodBaseMap_iso_apply (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
           (Hom.shift f p.1 x.1.1 - Hom.shift f' p.2 x.1.2) x.2) :
         (Z.prodBase Z').cell ((prodBaseMap f f').map p)) :=
-  prodBaseMapIso_apply f f' p x
+  (MFSet.circleShearMap_iso_apply (B := Y.base.prod Y'.base) (B' := Z.base.prod Z'.base) _ _ _ p
+      x).trans
+    (congrArg (fun q => ((q, _) : (Z.prodBase Z').cell ((prodBaseMap f f').map p)))
+      (PLCell.Iso.hom_prod_apply _ _ _))
 
 variable (Y Y') in
 /-- The product of the identities on the MF-sets of bases is the identity of `prodBase Y Y'`. -/
 @[simp]
 theorem prodBaseMap_id : prodBaseMap (𝟙 Y) (𝟙 Y') = 𝟙 (Y.prodBase Y') :=
-  -- The maps of indices agree by definition, so the `eqToHom` of `MFSet.hom_ext` is closed as an
-  -- identity by `Category.comp_id`.
-  MFSet.hom_ext (fun _ => rfl) fun p => (Category.comp_id _).trans <|
-    ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-      refine (prodBaseMap_iso_apply _ _ p x).trans ?_
-      refine Eq.trans ?_ (ConcreteCategory.congr_hom (MFSet.id_iso _ p) x).symm
-      refine Eq.trans ?_ (CategoryTheory.id_apply x).symm
-      -- `Hom.base (𝟙 Y)` is `𝟙 Y.base` (`id_base`), which `rw` cannot use since the points depend
-      -- on the index; `exact` sees it by definition.
-      refine Prod.ext (Prod.ext ?_ ?_) ?_
-      · exact (ConcreteCategory.congr_hom (MFSet.id_iso _ _) _).trans (CategoryTheory.id_apply _)
-      · exact (ConcreteCategory.congr_hom (MFSet.id_iso _ _) _).trans (CategoryTheory.id_apply _)
-      · simp
+  MFSet.circleShearMap_id _ (MFSet.prodMap_id Y.base Y'.base) _
+    (fun p n => by rw [id_shift_apply, id_shift_apply, sub_zero]) _
 
 /-- The product of morphisms on the MF-sets of bases preserves composition. -/
 @[simp]
 theorem prodBaseMap_comp (f : Y ⟶ Z) (g : Z ⟶ W) (f' : Y' ⟶ Z') (g' : Z' ⟶ W') :
     prodBaseMap (f ≫ g) (f' ≫ g') = prodBaseMap f f' ≫ prodBaseMap g g' :=
-  -- As in `prodBaseMap_id`, the maps of indices agree by definition.
-  MFSet.hom_ext (fun _ => rfl) fun p => (Category.comp_id _).trans <|
-    ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
-      refine (prodBaseMap_iso_apply _ _ p x).trans ?_
-      refine Eq.trans ?_
-        (ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseMap f f') (prodBaseMap g g') p) x).symm
-      refine Eq.trans ?_ (CategoryTheory.comp_apply _ _ x).symm
-      refine Eq.trans ?_ (congrArg _ (prodBaseMap_iso_apply f f' p x)).symm
-      refine Eq.trans ?_ (prodBaseMap_iso_apply g g' ((prodBaseMap f f').map p) _).symm
-      -- `Hom.base (f ≫ g)` is `Hom.base f ≫ Hom.base g` (`comp_base`), seen by `exact` by
-      -- definition as in `prodBaseMap_id`.
-      refine Prod.ext (Prod.ext ?_ ?_) ?_
-      · exact (ConcreteCategory.congr_hom (MFSet.comp_iso _ _ _) _).trans
-          (CategoryTheory.comp_apply _ _ _)
-      · exact (ConcreteCategory.congr_hom (MFSet.comp_iso _ _ _) _).trans
-          (CategoryTheory.comp_apply _ _ _)
-      · -- The index `((prodBaseMap f f').map p).1` of the shift of `g` is `f.base.map p.1` by
-        -- definition, but the point depends on it, so the identity is applied up to that.
-        have key : ∀ a b c d u : AddCircle (1 : ℝ), a + b - (c + d) + u = b - d + (a - c + u) :=
-          fun _ _ _ _ _ => by abel
-        exact key _ _ _ _ _
+  MFSet.circleShearMap_comp _ _ _ _ _ _ _ (MFSet.prodMap_comp _ _ _ _) _ _
+    -- The shift of `g` is taken at the image of `p.1` under `MFSet.prodMap f.base f'.base`, which
+    -- is `f.base.map p.1` by definition.
+    (fun p n => by
+      -- The shifts of `g` and `g'` at the coordinates of the image of `n` under
+      -- `MFSet.prodMap f.base f'.base`, whose index is `(f.base.map p.1, f'.base.map p.2)` by
+      -- definition.
+      have h₁ : Hom.shift g ((Hom.base f).map p.1) ((Hom.base f).iso p.1 n.1) =
+          Hom.shift g ((MFSet.prodMap (Hom.base f) (Hom.base f')).map p).1
+            ((MFSet.prodMap (Hom.base f) (Hom.base f')).iso p n).1 :=
+        congrArg (Hom.shift g _) (PLCell.Iso.fst_prod_apply _ _ n).symm
+      have h₂ : Hom.shift g' ((Hom.base f').map p.2) ((Hom.base f').iso p.2 n.2) =
+          Hom.shift g' ((MFSet.prodMap (Hom.base f) (Hom.base f')).map p).2
+            ((MFSet.prodMap (Hom.base f) (Hom.base f')).iso p n).2 :=
+        congrArg (Hom.shift g' _) (PLCell.Iso.snd_prod_apply _ _ n).symm
+      rw [comp_shift_apply, comp_shift_apply, h₁, h₂]
+      exact add_sub_add_comm _ _ _ _)
 
 /-- The **product of morphisms** `f : Y ⟶ Z` and `f' : Y' ⟶ Z'` of circle MF-sets,
 `prod Y Y' ⟶ prod Z Z'`: the map `Prod.map` of the maps of spaces, which is equivariant for the
@@ -738,11 +685,7 @@ MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the comparison carries the forg
 theorem forget_map_prodMap_comp_forgetProdIso_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
     forget.map (prodMap f f') ≫ (forgetProdIso Z Z').hom =
       (forgetProdIso Y Y').hom ≫ (forget.map f ⊗ₘ forget.map f') :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodMap_toMFSet_iso_comp_prodTotalIso f f' p
+  MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq (prodMap_toMFSet_iso_comp_prodTotalIso f f' p)
 
 end Forget
 
