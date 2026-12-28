@@ -352,12 +352,9 @@ theorem hasSameSpheres_sumElim_sigma_fiber {s X : Type*} [Finite s] {α : s → 
     ((Equiv.sigmaAssoc fun (x : {x // 1 < Nat.card {b // q b = x}})
         (b : {b // q b = x.val}) ↦ α b).symm.trans
       (Equiv.sigmaCongrLeft (β := fun b : {b // ¬∀ b', q b' = q b → b' = b} ↦ α b)
-        (Equiv.sigmaOneLtCardFiberEquiv q)))
+        (Equiv.sigmaSubtypeFiberEquivSubtype q fun a ↦ (Nat.one_lt_card_fiber_iff q a).symm)))
     using 1
   funext ⟨x, b, j⟩
-  -- The second component lies in a type that depends on the first, so the image of the first
-  -- component cannot be rewritten to `b` by `Equiv.coe_sigmaOneLtCardFiberEquiv_apply`; that lemma
-  -- holds by `rfl`, and so does this goal.
   rfl
 
 /-- Reassociating a disjoint union of three families of spheres keeps its non-constant spheres. -/
