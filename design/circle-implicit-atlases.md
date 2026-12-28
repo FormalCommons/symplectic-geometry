@@ -1111,10 +1111,10 @@ The steps, in building order:
    (`ContinuousMap.IsWeakHomotopyEquivalence.isIso_singularHomologyMap`). For
    a contractible $E$ with a principal orbit bundle, apply this to
    $W=(X\times E)\times ES^1$ over $X\times E$ (principal by
-   `HasPrincipalOrbitBundle.prod`) and to $W$, reordered, over
+   `HasPrincipalOrbitBundle.comap` along `Prod.snd`) and to $W$, reordered, over
    $E(X)=X\times ES^1$ (principal by `circleBorel.hasPrincipalOrbitBundle`)
    with fibre $E$. The zigzag gives
-   `circleBorel.orbitHomologyIso : H_n((X × E)/S¹; R) ≅ H_n(B(X); R)`,
+   `circleBorel.universalHomologyIso : H_n((X × E)/S¹; R) ≅ H_n(B(X); R)`,
    natural in `X`. No blockers.
 2. **The chains of the simplicial circle MF-set are singular chains of the
    orbit space**, `CircleMFSet/Chains/Orbit.lean` (the morphism of
@@ -1274,7 +1274,7 @@ The steps, in building order:
    map on homology depends neither on `τ` nor on `F`. The route needs no
    morphism with another map of spaces. This step defines
    `CircleMFSet.IsSaturated.homologyIsoBorel`, the homology of
-   `chainsToSingular` followed by `circleBorel.orbitHomologyIso` of step
+   `chainsToSingular` followed by `circleBorel.universalHomologyIso` of step
    1, and `CircleMFSet.IsSaturated.homologyIso`, its composite with the
    inverse of `circleChains.homologyIso`, with their naturality in `X`.
    Their docstrings call them the library's form of Pardon's Lemma 8.7.10
@@ -1414,7 +1414,7 @@ The steps, in building order:
       homology vanishes in degree $n\ge1$, and in degree `0` the
       difference vanishes by step 9b. The orbit space projections send
       $\Psi$ to `chainsToSingular` for `X` (by 9a) and to the map into
-      $B(X)$, so with `circleBorel.orbitHomologyIso` of step 1, through
+      $B(X)$, so with `circleBorel.universalHomologyIso` of step 1, through
       $W$ with its factors reordered, and with step 5, on homology
       `toCircleChains` is `homologyIso` composed with that of
       `chainsPushforward F`. Blocked by 9c and steps 1, 2 and 5.

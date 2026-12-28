@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
-public import SymplecticGeometry.Topology.Algebra.GroupAction.Quotient
+public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitProd
 
 /-!
 # Equivariant chains of a circle MF-set: the orbit map to the orbit space
@@ -40,8 +40,8 @@ The orbit maps are natural in continuous equivariant maps `f : X → X'`: the mo
 `SymplecticGeometry.CircleMFSet.equivariantFamilyMap` induced by `f`, followed by the orbit maps,
 is the orbit maps followed by the morphism of families of continuous maps
 `SymplecticGeometry.MFSet.cellMapFamilyMap` of the map of orbit spaces induced by `f × id`
-(`SymplecticGeometry.CircleMFSet.orbitProdMap`). The map of orbit spaces is the continuous map
-`MulActionHom.orbitRelQuotientContinuousMap` induced by the equivariant map `f × id`.
+(`SymplecticGeometry.orbitProdMap`, in
+`SymplecticGeometry/Topology/FiberBundle/Principal/OrbitProd.lean`).
 
 ## Main definitions
 
@@ -49,8 +49,6 @@ is the orbit maps followed by the morphism of families of continuous maps
   over an index, from the base cell to the orbit space of `X × Y.space`.
 * `SymplecticGeometry.CircleMFSet.orbitFamilyHom`: the morphism of families over `Y.base` given by
   the orbit maps.
-* `SymplecticGeometry.CircleMFSet.orbitProdMap`: the continuous map of orbit spaces
-  `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous equivariant map `f : X → X'`.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.ofMap`: the equivariant map over an index
   with a given first component at the circle coordinate `0`.
 
@@ -90,37 +88,6 @@ namespace CircleMFSet
 
 variable {Y : CircleMFSet.{v}} {X X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
   [MulAction Circle X] [MulAction Circle X']
-
-variable (Y) in
-/-- The **map of orbit spaces** `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous
-equivariant map `f : X → X'`: the continuous map of orbit spaces induced by the equivariant map
-`f × id`. -/
-def orbitProdMap (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
-    C(orbitRel.Quotient Circle (X × Y.space), orbitRel.Quotient Circle (X' × Y.space)) :=
-  (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientContinuousMap
-    (f.continuous.prodMap continuous_id)
-
-variable (Y) in
-/-- The map of orbit spaces induced by `f` is the continuous map of orbit spaces induced by the
-equivariant map `f × id`. -/
-theorem orbitProdMap_def (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
-    Y.orbitProdMap f hf =
-      (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientContinuousMap
-        (f.continuous.prodMap continuous_id) :=
-  (rfl)
-
-/-- The map of orbit spaces induced by `f` sends the orbit of `(x, y)` to the orbit of
-`(f x, y)`. -/
-@[simp]
-theorem orbitProdMap_mk (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
-    (p : X × Y.space) :
-    Y.orbitProdMap f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) := by
-  rw [orbitProdMap_def]
-  refine (MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p).trans ?_
-  rw [MulActionHom.prodMap_apply, Prod.map_apply, MulActionHom.id_apply]
-  -- Mathlib has no `coe_mk` lemma for `MulActionHom`: the coercion of `⟨f, hf⟩` is `f` by
-  -- definition.
-  rfl
 
 namespace EquivariantCellMap
 
@@ -165,7 +132,7 @@ orbit map of `σ` followed by the map of orbit spaces induced by `f × id`. -/
 @[simp]
 theorem orbitMap_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
     {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
-    (σ.postcomp f hf).orbitMap = (Y.orbitProdMap f hf).comp σ.orbitMap :=
+    (σ.postcomp f hf).orbitMap = (orbitProdMap Y.space f hf).comp σ.orbitMap :=
   ContinuousMap.ext fun n => by
     rw [orbitMap_apply, ContinuousMap.comp_apply, orbitMap_apply, postcomp_map_apply,
       orbitProdMap_mk]
@@ -272,7 +239,7 @@ induced by `f × id`. -/
 theorem equivariantFamilyMap_comp_orbitFamilyHom (f : C(X, X'))
     (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
     Y.equivariantFamilyMap f hf ≫ Y.orbitFamilyHom X' =
-      Y.orbitFamilyHom X ≫ Y.base.cellMapFamilyMap (Y.orbitProdMap f hf) :=
+      Y.orbitFamilyHom X ≫ Y.base.cellMapFamilyMap (orbitProdMap Y.space f hf) :=
   MFSet.Family.hom_ext fun i σ => by
     rw [MFSet.Family.comp_app, MFSet.Family.comp_app, MFSet.cellMapFamilyMap_app,
       orbitFamilyHom_app, orbitFamilyHom_app, equivariantFamilyMap_app,

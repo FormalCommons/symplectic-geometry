@@ -20,7 +20,8 @@ and `F`, continuously on `F`, and suppose that the orbit projection `Z → Z ⧸
 `G`-bundle (`SymplecticGeometry.HasPrincipalOrbitBundle`). Let `G` act diagonally on `Z × F`.
 This file shows that the map of orbit spaces `q : (Z × F) ⧸ G → Z ⧸ G` induced by `Prod.fst`
 (Tau Ceti's `MulActionHom.orbitRelQuotientMap` of `MulActionHom.fst`) is a fibre bundle with
-model fibre `F`.
+model fibre `F`. It also gives, for any group `G`, the continuous map of orbit spaces of products
+`SymplecticGeometry.orbitProdMap` induced by `f × id`, for a continuous equivariant map `f`.
 
 A chart `t` of the orbit projection of `Z` over an open set `U` of orbits that turns the action
 into multiplication on the fibre coordinate, `(t (g • z)).2 = (t z).2 * g`, gives the chart
@@ -52,6 +53,8 @@ directly instead.
   the orbit projection of `Z`.
 * `SymplecticGeometry.orbitProdAtlas`: the atlas of these charts, with model fibre `F`.
 * `SymplecticGeometry.orbitProdFstHom`: `q` as a morphism of `TopCat`.
+* `SymplecticGeometry.orbitProdMap`: the continuous map `(Z × F) ⧸ G → (Z' × F) ⧸ G` of orbit
+  spaces induced by a continuous equivariant map `f : Z → Z'`, that is, by `f × id`.
 
 ## Main results
 
@@ -88,6 +91,40 @@ theorem _root_.MulActionHom.orbitRelQuotientMap_fst_mk {G Z F : Type*} [Group G]
     [MulAction G F] (z : Z) (v : F) :
     (MulActionHom.fst G Z F).orbitRelQuotientMap (Quotient.mk _ (z, v)) = Quotient.mk _ z :=
   MulActionHom.orbitRelQuotientMap_mk _ _
+
+section Map
+
+variable {G Z Z' F : Type*} [Group G] [MulAction G Z] [MulAction G Z'] [MulAction G F]
+  [TopologicalSpace Z] [TopologicalSpace Z'] [TopologicalSpace F]
+
+variable (F) in
+/-- The continuous map of orbit spaces `(Z × F) ⧸ G → (Z' × F) ⧸ G` induced by a continuous
+equivariant map `f : Z → Z'`: the continuous map `MulActionHom.orbitRelQuotientContinuousMap` of
+the equivariant map `f × id`. -/
+def orbitProdMap (f : C(Z, Z')) (hf : ∀ (g : G) (z : Z), f (g • z) = g • f z) :
+    C(orbitRel.Quotient G (Z × F), orbitRel.Quotient G (Z' × F)) :=
+  (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id G)).orbitRelQuotientContinuousMap
+    (f.continuous.prodMap continuous_id)
+
+variable (F) in
+/-- The map of orbit spaces induced by `f` is the continuous map of orbit spaces induced by the
+equivariant map `f × id`. -/
+theorem orbitProdMap_def (f : C(Z, Z')) (hf : ∀ (g : G) (z : Z), f (g • z) = g • f z) :
+    orbitProdMap F f hf =
+      (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id G)).orbitRelQuotientContinuousMap
+        (f.continuous.prodMap continuous_id) :=
+  (rfl)
+
+/-- The map of orbit spaces induced by `f × id` sends the orbit of `(z, v)` to the orbit of
+`(f z, v)`. -/
+@[simp]
+theorem orbitProdMap_mk (f : C(Z, Z')) (hf : ∀ (g : G) (z : Z), f (g • z) = g • f z)
+    (p : Z × F) :
+    orbitProdMap F f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) := by
+  rw [orbitProdMap_def]
+  exact MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p
+
+end Map
 
 variable {G : Type*} [CommGroup G]
 

@@ -21,7 +21,7 @@ sphere components of `x_k` have a fixed combinatorial type with limits and trees
 the spheres of the trees of the limit at the points `z ∈ Z j ∪ P j` of the levels `j`, related to
 the trees of the limit cylinders and to the trees of the sphere components by
 `SymplecticGeometry.Floer.HasSphereSum`, as
-`Trajectory.exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`) relates them.
 
 This file shows that `β` differs from the concatenation

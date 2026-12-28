@@ -323,9 +323,9 @@ def prodMFSetRightComm : (Y.prodMFSet M).prod Y' ≅ (Y.prod Y').prodMFSet M :=
     -- At `p`, this is the compatibility of the mixed interchange of circle cells with the maps
     -- to the spaces.
     have h := (CircleCell.prodCellRightComm (Y.circleCell p.1.1) (Y'.circleCell p.2)
-      (M.cell p.1.2)).smul_map_baseIso n
-    rw [CircleCell.prodCellRightComm_shift_apply, AddCircle.toCircle_zero, one_smul,
-      CircleCell.prodCellRightComm_baseIso] at h
+      (M.cell p.1.2)).map_baseIso_of_shift_eq_zero (n := n)
+      (CircleCell.prodCellRightComm_shift_apply ..)
+    rw [CircleCell.prodCellRightComm_baseIso] at h
     exact h
 
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
