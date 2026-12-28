@@ -22,8 +22,8 @@ A generator `(i, x)` of degree `n` of the chains of `G.circleShearBase` gives th
 `(i, x)` of degree `n + 1` of the chains of `G`
 (`SymplecticGeometry.MFSet.Family.Generator.circleShearShift`), and for an element `w` of the
 orientation module of the model circle, the summand `z` of `(i, x)` goes to the product
-orientation `z ⊗ w` (`SymplecticGeometry.PLCell.orientationProd`) [Pardon2016, §8.7]. This is a
-linear map of degree one, `SymplecticGeometry.MFSet.Family.intChainsCircleShear w n`, which
+orientation `z ⊗ w` (`SymplecticGeometry.PLCell.orientationProdCircle`) [Pardon2016, §8.7]. This
+is a linear map of degree one, `SymplecticGeometry.MFSet.Family.intChainsCircleShear w n`, which
 commutes with the differentials with no sign, since the base comes first in the product
 orientation: the strata of codimension one of `(B.cell i) × S¹` are the `(s, ⊤)` with `s` of
 codimension one in `B.cell i` (`SymplecticGeometry.PLCell.finsum_codimOne_prod`, as the circle has
@@ -41,8 +41,6 @@ cells, with the family `G` in place of the family of continuous maps from the to
 * `SymplecticGeometry.MFSet.Family.circleShearBase`: the family over `B` of a family over the
   sheared product.
 * `SymplecticGeometry.MFSet.Family.Generator.circleShearShift`: the generator of degree `n + 1` of
-  `G` of a generator of degree `n` of `G.circleShearBase`.
-* `SymplecticGeometry.MFSet.Family.orientationCircleShear`: the product orientation `z ⊗ w`, as a
   linear map in `z`.
 * `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
   chains of `G.circleShearBase` to those of `G`, for an orientation `w` of the circle.
@@ -166,20 +164,6 @@ theorem face_circleShearShift {n : ℕ} (g : G.circleShearBase.Generator (n + 1)
 
 end Generator
 
-/-- The product orientation `z ⊗ w` of an orientation `z` of the greatest stratum of `B.cell i`
-with an orientation `w` of the model circle, as a linear map in `z`. -/
-def orientationCircleShear (w : PLCell.circle.orientation ⊤) (i : B.ι) :
-    (B.cell i).orientation ⊤ →ₗ[ℤ] ((B.cell i).prod PLCell.circle).orientation ⊤ :=
-  ((B.cell i).orientationProd PLCell.circle ⊤ ⊤).toLinearMap ∘ₗ
-    (TensorProduct.mk ℤ _ _).flip w
-
-/-- `SymplecticGeometry.MFSet.Family.orientationCircleShear w i` sends `z` to the product
-orientation `z ⊗ w`. -/
-theorem orientationCircleShear_apply (w : PLCell.circle.orientation ⊤) (i : B.ι)
-    (z : (B.cell i).orientation ⊤) :
-    orientationCircleShear w i z = (B.cell i).orientationProd PLCell.circle ⊤ ⊤ (z ⊗ₜ w) :=
-  (rfl)
-
 open scoped Classical in
 variable (G) in
 /-- The linear map of degree one from the chains of degree `n` of `G.circleShearBase` to the
@@ -189,7 +173,7 @@ model circle: it sends the summand of a generator `g` to the summand of its shif
 def intChainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
     G.circleShearBase.intChains n →ₗ[ℤ] G.intChains (n + 1) :=
   DirectSum.toModule ℤ (G.circleShearBase.Generator n) (G.intChains (n + 1)) fun g =>
-    G.intChainsLof g.circleShearShift ∘ₗ orientationCircleShear w g.idx
+    G.intChainsLof g.circleShearShift ∘ₗ (B.cell g.idx).orientationProdCircle w
 
 open scoped Classical in
 /-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is the sum over the generators `g` of
@@ -197,7 +181,7 @@ the inclusions of the summands of their shifts after `z ↦ z ⊗ w`. -/
 theorem intChainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
     G.intChainsCircleShear w n =
       DirectSum.toModule ℤ (G.circleShearBase.Generator n) (G.intChains (n + 1)) fun g =>
-        G.intChainsLof g.circleShearShift ∘ₗ orientationCircleShear w g.idx :=
+        G.intChainsLof g.circleShearShift ∘ₗ (B.cell g.idx).orientationProdCircle w :=
   (rfl)
 
 /-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` sends the summand of a generator `g`
@@ -206,7 +190,7 @@ to the summand of its shift, by `z ↦ z ⊗ w`. -/
 theorem intChainsCircleShear_intChainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
     (g : G.circleShearBase.Generator n) (z : (B.cell g.idx).orientation ⊤) :
     G.intChainsCircleShear w n (G.circleShearBase.intChainsLof g z) =
-      G.intChainsLof g.circleShearShift (orientationCircleShear w g.idx z) := by
+      G.intChainsLof g.circleShearShift ((B.cell g.idx).orientationProdCircle w z) := by
   classical
   rw [intChainsCircleShear_def, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply]
 
@@ -232,12 +216,11 @@ theorem intDifferential_comp_intChainsCircleShear (w : PLCell.circle.orientation
   refine (PLCell.finsum_codimOne_prod (X := B.cell g.idx) (Y := PLCell.circle) _).trans
     ((add_eq_left.mpr (finsum_of_isEmpty _)).trans (finsum_congr fun s => ?_))
   rw [intChainsCircleShear_intChainsLof]
-  -- The face coefficient of the sheared product at `(s, ⊤)` is that of `B` tensored with `w`;
-  -- `orientationCircleShear w` is `orientationProd` of `· ⊗ₜ w` by definition
-  -- (`orientationCircleShear_apply`), which `rw` cannot use here since the types of the
-  -- orientations depend on it.
-  exact intChainsLof_congr (Generator.face_circleShearShift g s.val s.property _)
-    (heq_of_eq (MFSet.faceCoeff_circleShear_orientationProd_tmul g.idx s.val s.property z w))
+  -- The face coefficient of the sheared product at `(s, ⊤)` is that of `B` tensored with `w`.
+  refine intChainsLof_congr (Generator.face_circleShearShift g s.val s.property _)
+    (heq_of_eq ?_)
+  rw [PLCell.orientationProdCircle_apply, PLCell.orientationProdCircle_apply]
+  exact MFSet.faceCoeff_circleShear_orientationProd_tmul g.idx s.val s.property z w
 
 end Family
 
