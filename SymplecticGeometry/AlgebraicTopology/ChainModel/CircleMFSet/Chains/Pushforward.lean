@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Pushforward
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 
 /-!
 # Equivariant chains of a circle MF-set: functoriality in morphisms of circle MF-sets
@@ -64,6 +65,9 @@ families `SymplecticGeometry.MFSet.cellMapFamilyHomOver`.
 * `SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver_id`,
   `SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver_comp`: the morphisms of families over
   the identity and over a composite.
+* `SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_pushforward_idxIso`,
+  `SymplecticGeometry.CircleMFSet.EquivariantFamily.face_pushforward_idxIso`: the faces of the
+  image of a generator are the images of its faces.
 * `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsPushforward`: the maps of
   equivariant chains induced by a morphism of circle MF-sets commute with the differential.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_f_chainsLof`,
@@ -180,50 +184,30 @@ theorem pushforward_faceAt_map_apply (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.Equiv
       ((σ.pushforward f).faceAt (((Hom.base f).iso i).idxIso s)).map
         ((ConcreteCategory.hom (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx i s)))
           p.1, p.2) : (Z.circleCell _).total) := by
-  -- The stratum `(s, ⊤)` of the total cell of `i`, and its image `S'` under the isomorphism of
-  -- total cells of `f`.
+  -- The face of a cell at a stratum, read through a cast of cells, depends only on the stratum.
+  have hface {M : MFSet} {j k : M.ι} {t t' : (M.cell j).Idx} (ht : t = t')
+      (hk : k = M.faceIdx j t) (hk' : k = M.faceIdx j t') (x : M.cell k) :
+      (inv (M.faceIso j t) (eqToHom (congrArg M.cell hk) x)).val =
+        (inv (M.faceIso j t') (eqToHom (congrArg M.cell hk') x)).val := by
+    subst ht; rfl
+  -- The stratum `(s, ⊤)` of the total cell of `i`, and its image under `Hom.toMFSet f`.
   let S : (Y.circleCell i).total.Idx := ((s, ⊤) : _ × PLCell.circle.Idx)
-  let S' : (Z.circleCell ((Hom.base f).map i)).total.Idx :=
-    ((((Hom.base f).iso i).idxIso s, ⊤) : _ × PLCell.circle.Idx)
-  have hu : ((Hom.toMFSet f).iso i).idxIso S = S' :=
+  have hS : ((Hom.toMFSet f).iso i).idxIso S =
+      ((((Hom.base f).iso i).idxIso s, ⊤) : _ × PLCell.circle.Idx) :=
     Prod.ext (Hom.totalIso_cellHom_idxIso_apply_fst f i S) (Subsingleton.elim _ _)
-  have h : Z.toMFSet.faceIdx ((Hom.toMFSet f).map i) S' =
-      (Hom.toMFSet f).map (Y.toMFSet.faceIdx i S) :=
-    ((Hom.base f).map_faceIdx i s).symm
-  -- The point of the face of the total cell of `i` at `S` read on the left, and its image.
-  let y := inv (Y.toMFSet.faceIso i S)
-    (inv (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx i s))) p)
-  let y' : (Z.circleCell ((Hom.base f).map i)).total.face S' :=
-    ⟨CircleCell.Hom.totalIso (Hom.cellHom f i) y.val, by
-      have := (PLCell.Iso.face ((Hom.toMFSet f).iso i) S y).property
-      rwa [PLCell.Iso.face_apply_coe, hu] at this⟩
-  have key := (Hom.toMFSet f).iso_faceIso_apply_of_eq y hu h y' rfl
-  rw [Hom.toMFSet_iso, IsIso.inv_hom_id_apply] at key
-  have key' : p = _ := (IsIso.inv_hom_id_apply
-    (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx i s))) p).symm.trans key
-  rw [Z.base.eqToHom_cell_prod_circle_apply h] at key'
-  -- The point `p`, read through the cast of base cells, is the image of `y'`.
-  have hz : inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
-      (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx i s))) p.1, p.2) :
-        (Z.circleCell _).total) = y' := by
-    rw [key']
-    refine Eq.trans (congrArg (inv (Z.toMFSet.faceIso _ S')) ?_)
-      (IsIso.hom_inv_id_apply (Z.toMFSet.faceIso _ S') y')
-    refine Prod.ext ?_ rfl
-    rw [PLCell.eqToHom_apply, PLCell.eqToHom_apply, cast_cast, cast_eq]
-    rfl
-  calc ((σ.faceAt s).pushforward f).map p =
-        Prod.map id (Hom.spaceMap f) (σ.map y.val) :=
-      (pushforward_map_apply f _ p).trans (congrArg _ (faceAt_map_apply σ s _))
-    _ = Prod.map id (Hom.spaceMap f) (σ.map
-          (inv (CircleCell.Hom.totalIso (Hom.cellHom f i))
-            (inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
-              (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx i s))) p.1, p.2) :
-                (Z.circleCell _).total)).val)) := by
-      rw [hz]
-      exact congrArg _ (congrArg _ (IsIso.hom_inv_id_apply _ _).symm)
-    _ = _ := ((faceAt_map_apply (σ.pushforward f) _ _).trans
-      (pushforward_map_apply f σ _)).symm
+  -- The compatibility with the face at `S` of the morphism of families of maps on the cells over
+  -- `Hom.toMFSet f`.
+  have h := (MFSet.cast_continuousMap_eq_iff ((Hom.toMFSet f).map_faceIdx i S) _ _).mp
+    ((MFSet.cellMapFamilyHomOver (X × Y.space) (Hom.toMFSet f)).app_res i S σ.map) p
+  rw [MFSet.cellMapFamilyHomOver_app_apply, MFSet.cellMapFamily_res_apply] at h
+  rw [pushforward_map_apply, faceAt_map_apply, faceAt_map_apply, pushforward_map_apply]
+  refine congrArg (Prod.map id (Hom.spaceMap f)) (h.trans ?_)
+  rw [MFSet.cellMapFamily_res_apply, MFSet.cellMapFamilyHomOver_app_apply,
+    hface hS ((Hom.toMFSet f).map_faceIdx i S) ((Hom.base f).map_faceIdx i s),
+    ← Z.base.eqToHom_cell_prod_circle_apply ((Hom.base f).map_faceIdx i s)]
+  -- Both sides are the map of `σ` at the same point: the cells, isomorphisms and faces of
+  -- `Hom.toMFSet f` are those of the total cells of `f` by definition.
+  rfl
 
 /-- The image of an equivariant map under a morphism of circle MF-sets `f` commutes with the
 restrictions to the faces: the image of the restriction of `σ` to the face at `s`, cast along
@@ -354,6 +338,31 @@ theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W)
     MFSet.Family.Generator.pushforward_pushforward, equivariantFamilyHomOver_comp]
   -- `Hom.base (f ≫ f')` is `Hom.base f ≫ Hom.base f'` by definition, which `rw` does not see.
   rfl
+
+/-- The face of the image of a generator `g` under a morphism of circle MF-sets `f`, at the image
+`((Hom.base f).iso g.idx).idxIso t` of a stratum `t` of the base cell of `g.idx`, is the image
+under `f` of the face of `g` at `t`. -/
+@[simp]
+theorem faceAt_pushforward_idxIso {m n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Generator m)
+    (t : (Y.base.cell g.idx).Idx)
+    (ht' : (Z.base.cell ((Hom.base f).map g.idx)).dim (((Hom.base f).iso g.idx).idxIso t) = n) :
+    (pushforward f g).faceAt (((Hom.base f).iso g.idx).idxIso t) ht' =
+      pushforward f (g.faceAt t (by rwa [PLCell.Iso.dim_idxIso] at ht')) :=
+  MFSet.Family.Generator.faceAt_pushforward_idxIso _ g t ht'
+
+/-- The face of the image of a generator `g` under a morphism of circle MF-sets `f`, at the image
+`((Hom.base f).iso g.idx).idxIso s` of a stratum `s` of codimension one of the base cell of
+`g.idx`, is the image under `f` of the face of `g` at `s`. -/
+@[simp]
+theorem face_pushforward_idxIso {n : ℕ} (f : Y ⟶ Z)
+    (g : (Y.equivariantFamily X).Generator (n + 1)) (s : (Y.base.cell g.idx).Idx)
+    (hs' : (Z.base.cell ((Hom.base f).map g.idx)).dim ⊤ =
+      (Z.base.cell ((Hom.base f).map g.idx)).dim (((Hom.base f).iso g.idx).idxIso s) + 1) :
+    (pushforward f g).face (((Hom.base f).iso g.idx).idxIso s) hs' =
+      pushforward f (g.face s (by
+        rwa [← ((Hom.base f).iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso,
+          PLCell.Iso.dim_idxIso] at hs')) :=
+  MFSet.Family.Generator.face_pushforward_idxIso _ g s hs'
 
 end EquivariantFamily
 
