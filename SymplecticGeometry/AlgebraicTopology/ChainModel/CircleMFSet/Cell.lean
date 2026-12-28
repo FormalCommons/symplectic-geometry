@@ -124,7 +124,7 @@ def circleShear (N : PLCell.{0}) {h : N → AddCircle (1 : ℝ)}
         rw [show ⇑(TauCeti.prodVAddHomeomorph (Y := AddCircle (1 : ℝ)) h hh.continuous) =
             fun p => (p.1, h p.1 + p.2) from funext (TauCeti.prodVAddHomeomorph_apply _ _)]
         exact (isPLMap_fst _ _).prodMk
-          (isPLMap_addCircle_add.comp ((hh.comp (isPLMap_fst _ _)).prodMk (isPLMap_snd _ _))) }
+          ((hh.comp (isPLMap_fst _ _)).addCircle_add (isPLMap_snd _ _)) }
   idxIso := OrderIso.refl _
   stratum_apply' p := by
     refine Prod.ext ?_ (Subsingleton.elim _ _)
@@ -329,16 +329,15 @@ instance instGroupoid : Groupoid (CircleCell Y) where
   comp f g :=
     { baseIso := f.baseIso ≫ g.baseIso
       shift := fun n => f.shift n + g.shift (f.baseIso n)
-      isPLMap_shift := isPLMap_addCircle_add.comp
-        (f.isPLMap_shift.prodMk (g.isPLMap_shift.comp (PLCell.Iso.isPLMap f.baseIso)))
+      isPLMap_shift :=
+        f.isPLMap_shift.addCircle_add (g.isPLMap_shift.comp (PLCell.Iso.isPLMap f.baseIso))
       smul_map_baseIso n := by
         rw [AddCircle.toCircle_add, mul_smul, CategoryTheory.comp_apply, g.smul_map_baseIso,
           f.smul_map_baseIso] }
   inv f :=
     { baseIso := inv f.baseIso
       shift := fun m => -f.shift (inv f.baseIso m)
-      isPLMap_shift := isPLMap_addCircle_neg.comp
-        (f.isPLMap_shift.comp (PLCell.Iso.isPLMap (inv f.baseIso)))
+      isPLMap_shift := (f.isPLMap_shift.comp (PLCell.Iso.isPLMap (inv f.baseIso))).addCircle_neg
       smul_map_baseIso m := by
         rw [← f.smul_map_baseIso, IsIso.inv_hom_id_apply, smul_smul, AddCircle.toCircle_neg,
           inv_mul_cancel, one_smul] }

@@ -138,6 +138,11 @@ structure TrajectoryDomain : Type 1 extends TreeCurve (Fin 2) where
 
 namespace TrajectoryDomain
 
+/-- Two trajectory domains with the same tree of spheres are equal. -/
+theorem toTreeCurve_injective : Function.Injective TrajectoryDomain.toTreeCurve := by
+  rintro ⟨C, _, _⟩ ⟨C', _, _⟩ (rfl : C = C')
+  rfl
+
 variable (D : TrajectoryDomain)
 
 /-! ### The cylinders -/
