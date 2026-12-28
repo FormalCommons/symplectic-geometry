@@ -458,6 +458,15 @@ theorem chainsMap_comp_chainsPushforward {F' : Family.{u, v} Y} {G' : Family.{u,
       (CategoryTheory.Functor.map_comp _ _ _)
 
 variable (R) in
+/-- The map of chains over `R` induced by the composite of a morphism of families `φ` over `Y`
+with a morphism `ψ` over `f` is the map of chains of `φ` followed by that of `ψ`. -/
+@[simp, reassoc]
+theorem chainsPushforward_compHomOver {F' : Family.{u, v} Y} (φ : F ⟶ F') (ψ : F'.HomOver f G) :
+    chainsPushforward R (Hom.compHomOver φ ψ) = chainsMap R φ ≫ chainsPushforward R ψ := by
+  rw [chainsMap_comp_chainsPushforward R (Hom.compHomOver φ ψ) ψ φ (𝟙 G) fun i x => by simp,
+    chainsMap_id, CategoryTheory.Category.comp_id]
+
+variable (R) in
 /-- If a morphism `φ` of families over a morphism of MF-sets is bijective on the generators of
 every degree, the map of complexes of chains over a commutative ring `R` that it induces is an
 isomorphism, as the base change of the isomorphism over `ℤ`
