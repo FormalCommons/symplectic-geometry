@@ -176,7 +176,7 @@ theorem fundamentalSimplicialChain_comp_iso {P Q : PLCell.{u}} (e : P ⟶ Q)
     (hmono : ∀ σ ∈ P.subcomplex s, StrictMonoOn φ (↑σ : Set P.triangulation.ι))
     (h : e.idxIso s = t) (ρ : C(Q, X)) {n : ℕ} (hs : P.dim s = n) (ht : Q.dim t = n)
     (z : P.orientation s) :
-    fundamentalSimplicialChain P (ρ.comp ⟨ConcreteCategory.hom e, map_continuous _⟩) s hs z =
+    fundamentalSimplicialChain P (ρ.comp (ContinuousMap.ofClass (ConcreteCategory.hom e))) s hs z =
       fundamentalSimplicialChain Q ρ t ht (e.orientationEquiv h z) := by
   rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
     PLCell.Iso.singularChains_map_fundamentalSingularChain e hφ hmono h z,
@@ -191,6 +191,8 @@ theorem fundamentalSimplicialChain_comp_val {P : PLCell.{u}} (s : P.Idx) (t : (P
     (z : (P.face s).orientation t) :
     fundamentalSimplicialChain (P.face s) (ρ.comp ⟨Subtype.val, continuous_subtypeVal⟩) t h z =
       fundamentalSimplicialChain P ρ t.val h' (P.faceOrientationEquiv s t z) := by
+  -- The inclusion of the face is built on `P.face s`, not as `ContinuousMap.subtypeVal _`, as in
+  -- `PLCell.singularChains_map_val_fundamentalSingularChain`, so that the rewrite by it matches.
   rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
     PLCell.singularChains_map_val_fundamentalSingularChain s t z,
     fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
@@ -494,11 +496,12 @@ the face identification `τ.faceIso`, is the map of the generator on the face at
 theorem generatorMap_face_comp_faceIso {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
     (τ.generatorMap (g.face s hs)).comp
-        ⟨_, map_continuous (ConcreteCategory.hom (τ.faceIso g.idx s))⟩ =
-      (τ.generatorMap g).comp ⟨Subtype.val, continuous_subtypeVal⟩ := by
+        (ContinuousMap.ofClass (ConcreteCategory.hom (τ.faceIso g.idx s))) =
+      (τ.generatorMap g).comp (ContinuousMap.subtypeVal _) := by
   refine ContinuousMap.ext fun x => ?_
-  -- Both sides are applications of continuous maps built with `ContinuousMap.mk`, whose cells
-  -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding.
+  -- The two sides are applications of continuous maps whose sources `τ.cell (g.face s hs).idx`
+  -- and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding, so `rw` does not apply
+  -- `ContinuousMap.comp_apply` here.
   change τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
   refine (τ.generatorMap_apply _ _).trans ((CellMapFamily.face_val_apply g s hs _).trans ?_)
   refine (congrArg g.val ?_).trans (τ.generatorMap_apply g x.val).symm

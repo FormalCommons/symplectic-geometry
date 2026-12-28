@@ -153,7 +153,7 @@ theorem isIso_homologyMap_map_subMulAction {X : Type u} [TopologicalSpace X] [Mu
       (CirclePair.ofHom (X := TopCat.of U) (Y := TopCat.of X) (S := Subtype.val ⁻¹' (B : Set X))
         (T := (B : Set X)) (hS := fun g _ hx ↦ B.smul_mem g hx)
         (hT := fun g _ hx ↦ B.smul_mem g hx)
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) (fun _ _ ↦ rfl)
+        (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun _ _ ↦ rfl)
         (fun _ hx ↦ hx))) n) := by
   refine isIso_homologyMap_map_of_excision R _ ?_ (fun y hy ↦ ?_) ?_ n
   -- `erw`: the invariance proofs `hS` and `hT` in the statement elaborate to functions whose
@@ -185,11 +185,11 @@ theorem isIso_singularHomologyMap_forget_map_subMulAction {C : Type*} [Category 
       (CirclePair.ofHom (X := TopCat.of U) (Y := TopCat.of X) (S := Subtype.val ⁻¹' (B : Set X))
         (T := (B : Set X)) (hS := fun g _ hx ↦ B.smul_mem g hx)
         (hT := fun g _ hx ↦ B.smul_mem g hx)
-        (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) (fun _ _ ↦ rfl)
+        (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun _ _ ↦ rfl)
         (fun _ hx ↦ hx))) M n) := by
   have : forget.map (CirclePair.ofHom (X := TopCat.of U) (Y := TopCat.of X)
       (S := Subtype.val ⁻¹' (B : Set X)) (T := (B : Set X)) (hS := fun g _ hx ↦ B.smul_mem g hx)
-      (hT := fun g _ hx ↦ B.smul_mem g hx) (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+      (hT := fun g _ hx ↦ B.smul_mem g hx) (TopCat.ofHom (ContinuousMap.subtypeVal _))
       (fun _ _ ↦ rfl) (fun _ hx ↦ hx)) =
         TopPair.excisionMap (X := TopCat.of X) (U : Set X) (B : Set X) := by
     -- `erw`: as in `circleChains.isIso_homologyMap_map_subMulAction`, the source of the map is
