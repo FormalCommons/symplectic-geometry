@@ -15,7 +15,6 @@ public import TauCeti.Geometry.Manifold.Corners.CornerBall
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Compact
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartLevelCoords
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelInverse
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
@@ -334,136 +333,89 @@ variable [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
 
 variable (C : BrokenTrajectoryChart g hf bs be hk lv x y c z)
 
-/-- **The records of the chains of a broken trajectory chart.** For a `BrokenTrajectoryChart` `C`
-of a negative gradient with isolated critical points, the map sending a point `q` of the cube to
-the record on the levels `lv` of the chain `C.e q` is a closed embedding into the records, with
-values in the space of broken trajectories between the ends of the chains, and its range is a
-neighbourhood there of the record of the broken chain of `C`. This is
-`BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin` at the
-data of `C`. -/
-theorem isClosedEmbedding_chainLevelPoints
-    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q) :
-    IsClosedEmbedding (fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
-        (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) ∧
-      range (fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
-          (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) ⊆
-        (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
-          (cond be (C.D.c (n + 1)) y) ∧
-      range (fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
-          (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) ∈
-        𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
-          (cond be (C.D.c (n + 1)) y)]
-          C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
-            (f (cond bs (C.D.c 1) x)) :=
-  BoxChainData.IsGluingTower.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin
-    C.isBrokenEndChainsChart C.e.continuous C.e.surjective C.a_pos C.isCompact_S C.isCompact_K
-    C.uniq C.apply_c_one_lt C.lt_apply_c_last C.isBrokenChainRecord hisol C.fst_entrance_eq
-    C.Γ_zero C.y₀_mem C.S₀_eq C.S₀_subset C.slice_start C.S₀_mem_nhdsWithin C.readsFlow C.ρ₀_pos
-    C.ρ₀_le C.nondegenerate C.stableSetOnFactor C.unstableSetOnFactor C.v₀_eq C.K_eq C.exists_K_eq
-
-/-- For `0 < a'` and a neighbourhood `W` of the second component of `C.q₀` within `C.S ×ˢ C.K`,
-the points of the cube in `[0, a'] ^ k ×ˢ W` form a neighbourhood of `C.q₀` in the cube. -/
-theorem preimage_pi_Icc_prod_mem_nhds_q₀ {a' : ℝ} (ha' : 0 < a')
+/-- **Injectivity of a reading of the records of the chains.** Let `F` be injective at fixed box
+parameters on the points `q` of the cube with box parameters at most `a'` and `q.2 ∈ W`, and let
+`B` be a set of such points of the cube. Let `Ξ` send each broken trajectory that is the record
+on the levels `lv` of a chain `C.e q`, `q ∈ B`, to `(q.1, F q - F C.q₀)`. Then `Ξ` is injective on
+the records of the chains `C.e q`, `q ∈ B`. -/
+theorem injOn_of_forall_chainLevelPoints_eq {V : Type*} [AddCommGroup V]
+    {F : (Fin k → ℝ) × C.Y × (C.D.B n).unstable → V} {a' : ℝ}
     {W : Set (C.Y × (C.D.B n).unstable)}
-    (hW : W ∈ 𝓝[C.S ×ˢ C.K] (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2) :
-    ((↑) : ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) → _) ⁻¹'
-      ((univ.pi fun _ : Fin k ↦ Icc 0 a') ×ˢ W) ∈ 𝓝 C.q₀ := by
-  refine preimage_coe_mem_nhds_subtype.2 ?_
-  have h1 : (univ.pi fun _ : Fin k ↦ Icc 0 a') ∈ 𝓝[univ.pi fun _ ↦ Icc 0 C.a]
-      (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1 := by
-    rw [C.fst_q₀]
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
-      (set_pi_mem_nhds finite_univ fun _ _ ↦ Iic_mem_nhds ha')] with t h₁ h₂
-    exact fun i _ ↦ ⟨(h₁ i (mem_univ i)).1, h₂ i (mem_univ i)⟩
-  -- The point of the cube as a pair, to split the neighbourhood filter within the product.
-  rw [← Prod.mk.eta (p := (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable)), nhdsWithin_prod_eq]
-  exact prod_mem_prod h1 hW
+    (hFinj : ∀ q q' : ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _),
+      (q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1 =
+          (q' : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1 →
+        (∀ l, (q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1 l ≤ a') →
+        (q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2 ∈ W →
+        (q' : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2 ∈ W → F q = F q' → q = q')
+    {B : Set ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _)}
+    (hB : ∀ q ∈ B,
+      (q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable) ∈ (univ.pi fun _ ↦ Icc 0 a') ×ˢ W)
+    {Ξ : (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+      (cond be (C.D.c (n + 1)) y) → (Fin k → ℝ) × V}
+    (hΞ : ∀ q (γ' : (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+      (cond be (C.D.c (n + 1)) y)),
+      (γ' : lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) =
+      C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
+        (f (cond bs (C.D.c 1) x)) →
+      Ξ γ' = ((q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1, F q - F C.q₀)) :
+    InjOn Ξ (Subtype.val ⁻¹' ((fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
+      (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) '' B)) := by
+  rintro γ₁ ⟨q₁, hq₁, hqγ₁⟩ γ₂ ⟨q₂, hq₂, hqγ₂⟩ heq
+  rw [hΞ q₁ γ₁ hqγ₁.symm, hΞ q₂ γ₂ hqγ₂.symm, Prod.ext_iff] at heq
+  obtain rfl := hFinj q₁ q₂ heq.1 (fun l ↦ ((hB q₁ hq₁).1 l (mem_univ l)).2) (hB q₁ hq₁).2
+    (hB q₂ hq₂).2 (sub_left_inj.1 heq.2)
+  exact Subtype.ext (hqγ₁.symm.trans hqγ₂)
 
-/-- **Compact neighbourhoods of records of chains.** Under the hypotheses of
-`BrokenTrajectoryChart.isClosedEmbedding_chainLevelPoints`, let `U` be a neighbourhood of `C.q₀`
-in the cube and `N₀` a neighbourhood of the record `u₀` of the broken chain of `C` within the space
-of broken trajectories. Then there is a compact neighbourhood `B ⊆ U` of `C.q₀` such that the
-records of the chains `C.e q`, `q ∈ B`, lie in `N₀` and form a compact neighbourhood of `u₀`
-within that space. -/
-theorem exists_isCompact_image_chainLevelPoints_mem_nhdsWithin
+/-- **Records of the chains inverting a reading near `0`.** Let `σ` be such that, for `p` near
+`0` with nonnegative box parameters `p.1`, the point `(p.1, σ p)` lies in the cube and
+`F (p.1, σ p) = F (0, w₀) + p.2`, where `w₀` is the second component of `C.q₀`, and `σ p` tends
+to `w₀`. Let `Ξ` send each broken trajectory that is the record on the levels `lv` of a chain
+`C.e q` to `(q.1, F q - F C.q₀)`, and let `γ` be the record of the broken chain of `C`. Then there
+are broken trajectories `Λ p` that tend to `γ` as `p` tends to `0` with positive box parameters,
+and `Ξ (Λ p) = p` for such `p` near `0`. -/
+theorem exists_tendsto_eventually_eq_of_chainLevelPoints_eq
     (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    {U : Set ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _)} (hU : U ∈ 𝓝 C.q₀)
-    {N₀ : Set (lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M)}
-    (hN₀ : N₀ ∈ 𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
-      (cond be (C.D.c (n + 1)) y)]
-        C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
-          (f (cond bs (C.D.c 1) x))) :
-    ∃ B ⊆ U, B ∈ 𝓝 C.q₀ ∧ IsCompact B ∧
-      (fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
-        (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) '' B ⊆ N₀ ∧
-      IsCompact ((fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
-        (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) '' B) ∧
-      (fun q ↦ C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv
-          (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))) '' B ∈
-        𝓝[(negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
-          (cond be (C.D.c (n + 1)) y)]
-          C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
-            (f (cond bs (C.D.c 1) x)) := by
-  obtain ⟨hemb, hsub, hrange⟩ := C.isClosedEmbedding_chainLevelPoints hisol
-  rw [← C.chainLevelPoints_e_q₀] at hN₀ hrange ⊢
-  have hLN₀ := (tendsto_nhdsWithin_iff.2 ⟨hemb.continuous.tendsto C.q₀,
-    Eventually.of_forall fun q ↦ hsub ⟨q, rfl⟩⟩) hN₀
-  have : CompactSpace ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) :=
-    isCompact_iff_compactSpace.1
-      ((isCompact_univ_pi fun _ ↦ isCompact_Icc).prod (C.isCompact_S.prod C.isCompact_K))
-  have : T2Space ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) :=
-    hemb.isEmbedding.t2Space
-  obtain ⟨B, hBq, hBsub, hBc⟩ := local_compact_nhds (inter_mem hU hLN₀)
-  exact ⟨B, fun q hq ↦ (hBsub hq).1, hBq, hBc, image_subset_iff.2 fun q hq ↦ (hBsub hq).2,
-    hBc.image hemb.continuous,
-    nhdsWithin_le_of_mem hrange (hemb.isInducing.image_mem_nhdsWithin hBq)⟩
-
-/-- **Records of chains tending to the broken chain.** Under the hypotheses of
-`BrokenTrajectoryChart.isClosedEmbedding_chainLevelPoints`, let `ψ` take values near `C.q₀`,
-eventually in the cube, along a filter `l`. Then there are broken trajectories `Λ p` between the
-ends of the chains that tend to the record `u₀` of the broken chain of `C` along `l` and are
-eventually the records of the chains `C.e (ψ p)`. -/
-theorem exists_tendsto_chainLevelPoints
-    (hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q)
-    {X : Type*} {l : Filter X} {ψ : X → (Fin k → ℝ) × C.Y × (C.D.B n).unstable}
-    (hψ : Tendsto ψ l (𝓝 (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable)))
-    (hψc : ∀ᶠ p in l, ψ p ∈ (univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K)) :
-    ∃ Λ : X → (lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M),
-      (∀ p, Λ p ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
-        (cond be (C.D.c (n + 1)) y)) ∧
-      Tendsto Λ l (𝓝 (C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv
-        (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)))) ∧
-      ∀ᶠ p in l, ∃ hp : ψ p ∈ (univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K),
-        Λ p = C.D.chainLevelPoints (C.e ⟨ψ p, hp⟩ : Chains M (n + 1)) lv
-          (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) := by
-  classical
-  obtain ⟨hemb, hsub, -⟩ := C.isClosedEmbedding_chainLevelPoints hisol
-  -- The records of the chains, extended by the record of the broken chain off the cube.
-  set G : (Fin k → ℝ) × C.Y × (C.D.B n).unstable →
-      (lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) :=
-    fun q ↦ if hq : q ∈ (univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) then
-      C.D.chainLevelPoints (C.e ⟨q, hq⟩ : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
-        (f (cond bs (C.D.c 1) x))
-      else C.D.chainLevelPoints (C.e C.q₀ : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
-        (f (cond bs (C.D.c 1) x))
-  have hGL : ∀ q : ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _),
-      G q = C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
-        (f (cond bs (C.D.c 1) x)) :=
-    fun q ↦ dite_eq_left_of_eq_true (eq_true q.property)
-  have hGmem : ∀ q, G q ∈ (negGradientFlow g hf).brokenTrajectorySpace f lv
-      (cond bs (C.D.c 1) x) (cond be (C.D.c (n + 1)) y) := fun q ↦ by
-    by_cases hq : q ∈ (univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K)
-    · exact hGL ⟨q, hq⟩ ▸ hsub ⟨_, rfl⟩
-    · have hGq : G q = _ := dite_eq_right_of_eq_false (eq_false hq)
-      rw [hGq]
-      exact hsub ⟨_, rfl⟩
-  have hGc : ContinuousOn G ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K)) := by
-    rw [continuousOn_iff_continuous_domRestrict]
-    convert hemb.continuous using 1
-    exact funext hGL
-  refine ⟨G ∘ ψ, fun p ↦ hGmem _, ?_, hψc.mono fun p hp ↦ ⟨hp, hGL ⟨_, hp⟩⟩⟩
-  have h := (hGc _ C.q₀.property).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨hψ, hψc⟩)
-  rwa [hGL, C.chainLevelPoints_e_q₀] at h
+    {V : Type*} [NormedAddCommGroup V] {F : (Fin k → ℝ) × C.Y × (C.D.B n).unstable → V}
+    {σ : (Fin k → ℝ) × V → C.Y × (C.D.B n).unstable}
+    (hσ : ∀ᶠ p in 𝓝[univ.pi fun _ ↦ Ici 0] 0 ×ˢ 𝓝 0,
+      (p.1, σ p) ∈ (univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) ∧
+        F (p.1, σ p) = F (0, (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2) + p.2)
+    (hσt : Tendsto σ (𝓝[univ.pi fun _ ↦ Ici 0] 0 ×ˢ 𝓝 0)
+      (𝓝 (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2))
+    {Ξ : (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+      (cond be (C.D.c (n + 1)) y) → (Fin k → ℝ) × V}
+    (hΞ : ∀ q (γ' : (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+      (cond be (C.D.c (n + 1)) y)),
+      (γ' : lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) =
+      C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
+        (f (cond bs (C.D.c 1) x)) →
+      Ξ γ' = ((q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1, F q - F C.q₀))
+    (γ : (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+      (cond be (C.D.c (n + 1)) y))
+    (hγ : (γ : lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) =
+      C.D.chainLevelPoints (C.P (0, C.ι C.y₀, C.v₀)) lv (f (cond be (C.D.c (n + 1)) y))
+        (f (cond bs (C.D.c 1) x))) :
+    ∃ Λ : (Fin k → ℝ) × V → (negGradientFlow g hf).brokenTrajectorySpace f lv
+        (cond bs (C.D.c 1) x) (cond be (C.D.c (n + 1)) y),
+      Tendsto Λ (𝓝[{p | ∀ i, 0 < p.1 i}] 0) (𝓝 γ) ∧
+        ∀ᶠ p in 𝓝[{p | ∀ i, 0 < p.1 i}] 0, Ξ (Λ p) = p := by
+  have hle : 𝓝[{p : (Fin k → ℝ) × V | ∀ i, 0 < p.1 i}] 0 ≤
+      𝓝[univ.pi fun _ ↦ Ici 0] 0 ×ˢ 𝓝 0 := by
+    rw [← nhdsWithin_univ (a := (0 : V)), ← nhdsWithin_prod_eq]
+    exact nhdsWithin_mono _ fun p hp ↦ ⟨fun i _ ↦ (hp i).le, mem_univ _⟩
+  -- The points `(p.1, σ p)` of the cube tend to `C.q₀`.
+  have hψ : Tendsto (fun p : (Fin k → ℝ) × V ↦ (p.1, σ p)) (𝓝[{p | ∀ i, 0 < p.1 i}] 0)
+      (𝓝 (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable)) := by
+    rw [C.coe_q₀_eq_mk_zero_snd]
+    exact ((continuous_fst.tendsto' 0 0 rfl).mono_left nhdsWithin_le_nhds).prodMk_nhds
+      (hσt.mono_left hle)
+  obtain ⟨Λ, hΛmem, hΛt, hΛL⟩ := C.exists_tendsto_chainLevelPoints hisol hψ
+    (mem_of_superset (hle hσ) fun _ hp ↦ hp.1)
+  rw [← hγ] at hΛt
+  refine ⟨fun p ↦ ⟨Λ p, hΛmem p⟩, tendsto_subtype_rng.2 hΛt, ?_⟩
+  filter_upwards [hle hσ, hΛL] with p hp hp'
+  obtain ⟨hpc, hΛp⟩ := hp'
+  rw [hΞ _ _ hΛp, hp.2, ← C.coe_q₀_eq_mk_zero_snd, add_sub_cancel_left]
 
 /-- **The level chart at the data of a broken trajectory chart.** Let `C` be a
 `BrokenTrajectoryChart` for a Morse–Smale negative gradient with isolated critical points, with the
@@ -526,21 +478,8 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
   subst hxs hye
   have hbI := C.mem_Ioo_cond hc₀ hcl hb
   have hrec := C.isBrokenChainRecord
-  have hne : cond bs (C.D.c 1) x ≠ cond be (C.D.c (n + 1)) y :=
-    (Flow.mem_brokenTrajectorySpace.1 hrec.mem_brokenTrajectorySpace).1
   -- The point of the record of a chain on a chart level is its point there.
-  have hlp : ∀ q s, (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (C.D.c 1) x)
-      (cond be (C.D.c (n + 1)) y)
-      ((lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))).domRestrict lv)
-      (C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
-        (f (cond bs (C.D.c 1) x))) (b s) =
-      C.D.chainLevelPoints (C.e q : Chains M (n + 1)) (Sum.elim lv b)
-        (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) ⟨.inr s, hbI s⟩ :=
-    fun q s ↦ by
-      rw [BoxChainData.chainLevelPoints_sumElim_inr]
-      exact C.isBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_chainLevelPoints
-        C.isGluingTower C.readsFlow hrec.c_mem_criticalPoints hne hrec.dense hrec.lv_ne q (hbI s)
-        (hbc s)
+  have hlp := C.brokenTrajectoryLevelPoint_chainLevelPoints_e hbI hbc
   have hγ₀ : (γ : lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) =
       C.D.chainLevelPoints (C.e C.q₀ : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
         (f (cond bs (C.D.c 1) x)) := by
@@ -599,7 +538,7 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
       C.fst_entrance_eq C.Γ_zero C.y₀_mem C.S₀_eq C.S₀_subset C.slice_start C.S₀_mem_nhdsWithin
       C.readsFlow C.ρ₀_pos C.ρ₀_le C.nondegenerate C.stableSetOnFactor C.unstableSetOnFactor
       C.v₀_eq C.K_eq C.exists_K_eq
-  obtain ⟨-, hsub, -⟩ := C.isClosedEmbedding_chainLevelPoints hisol
+  obtain ⟨-, hsub, -⟩ := C.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin hisol
   set L := fun q : ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) ↦
     C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
       (f (cond bs (C.D.c 1) x))
@@ -625,8 +564,11 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
         (cond be (C.D.c (n + 1)) y)
         ((lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))).domRestrict lv)
         (γ' : _) (b s))) - φ s (extChartAt 𝓘(ℝ, E) (z' s) (z' s))) with hΞdef
-  have hΞL : ∀ q, Ξ ⟨L q, hsub ⟨q, rfl⟩⟩ =
-      ((q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1, F q - F C.q₀) := fun q ↦ by
+  have hΞL : ∀ q (γ' : (negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
+      (cond be (C.D.c (n + 1)) y)), (γ' : lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y))
+      (f (cond bs (C.D.c 1) x)) → M) = L q →
+      Ξ γ' = ((q : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).1, F q - F C.q₀) := fun q γ' hγ' ↦ by
+    obtain rfl : γ' = ⟨L q, hsub ⟨q, rfl⟩⟩ := Subtype.ext hγ'
     refine Prod.ext (funext fun j ↦ hτL q j) (funext fun s ↦ ?_)
     simp only [hΞdef, Pi.sub_apply, hF]
     rw [← hz, hlp]
@@ -646,45 +588,14 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
       exact hO' q (hBA hq) s
     exact ContinuousAt.comp (g := fun p ↦ φ s (extChartAt 𝓘(ℝ, E) (z' s) p)) (hOc s _ hmem) hP
   -- `Ξ` is injective on `N`, by the injectivity of the joint reading at fixed box parameters.
-  have hΞi : InjOn Ξ N := by
-    rintro γ₁ ⟨q₁, hq₁, hqγ₁⟩ γ₂ ⟨q₂, hq₂, hqγ₂⟩ heq
-    obtain rfl : γ₁ = ⟨L q₁, hsub ⟨q₁, rfl⟩⟩ := Subtype.ext hqγ₁.symm
-    obtain rfl : γ₂ = ⟨L q₂, hsub ⟨q₂, rfl⟩⟩ := Subtype.ext hqγ₂.symm
-    rw [hΞL, hΞL, Prod.ext_iff] at heq
-    rw [hFinj q₁ q₂ heq.1 (fun l ↦ ((hBA hq₁).1 l (mem_univ l)).2) (hBA hq₁).2
-      (hBA hq₂).2 (sub_left_inj.1 heq.2)]
+  have hΞi : InjOn Ξ N := C.injOn_of_forall_chainLevelPoints_eq hFinj (fun _ hq ↦ hBA hq) hΞL
   have hw0 : Ξ γ = 0 := Prod.ext (funext fun j ↦ hτ0 j) (funext fun s ↦
     (congrArg (fun p ↦ φ s (extChartAt 𝓘(ℝ, E) (z' s) p) - _) (hγz s)).trans (sub_self _))
   -- The inverse near `0`: the record of the chain at `(τ, σ (τ, ξ))`.
-  have hle : 𝓝[{p : (Fin k → ℝ) × (∀ s, EuclideanSpace ℝ (Fin (d s))) | ∀ i, 0 < p.1 i}] 0 ≤
-      𝓝[univ.pi fun _ ↦ Ici 0] 0 ×ˢ 𝓝 0 := by
-    rw [← nhdsWithin_univ (a := (0 : ∀ s, EuclideanSpace ℝ (Fin (d s)))), ← nhdsWithin_prod_eq]
-    exact nhdsWithin_mono _ fun p hp ↦ ⟨fun i _ ↦ (hp i).le, mem_univ _⟩
-  have hψ : Tendsto (fun p : (Fin k → ℝ) × (∀ s, EuclideanSpace ℝ (Fin (d s))) ↦ (p.1, σ p))
-      (𝓝[{p | ∀ i, 0 < p.1 i}] 0) (𝓝 (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable)) := by
-    rw [show (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable) =
-      (0, (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2) by rw [C.q₀_def]]
-    exact ((continuous_fst.tendsto' 0 0 rfl).mono_left nhdsWithin_le_nhds).prodMk_nhds
-      (hσt.mono_left hle)
-  obtain ⟨Λ, hΛmem, hΛt, hΛL⟩ :=
-    C.exists_tendsto_chainLevelPoints hisol hψ (mem_of_superset (hle hσ) fun p hp ↦ hp.2.2.1)
-  rw [← hγ] at hΛt
-  have hΞΛ : ∀ᶠ p in 𝓝[{p | ∀ i, 0 < p.1 i}] 0, Ξ ⟨Λ p, hΛmem p⟩ = p := by
-    filter_upwards [hle hσ, hΛL] with p hp hp'
-    obtain ⟨-, -, -, hFp⟩ := hp
-    obtain ⟨hpc, hΛp⟩ := hp'
-    have hΛp' : (⟨Λ p, hΛmem p⟩ : (negGradientFlow g hf).brokenTrajectorySpace f lv
-        (cond bs (C.D.c 1) x) (cond be (C.D.c (n + 1)) y)) =
-        ⟨L ⟨(p.1, σ p), hpc⟩, hsub ⟨_, rfl⟩⟩ := Subtype.ext hΛp
-    rw [hΛp', hΞL]
-    refine Prod.ext rfl ?_
-    have hq₀ : ((0 : Fin k → ℝ), (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable).2) =
-        (C.q₀ : (Fin k → ℝ) × C.Y × (C.D.B n).unstable) := by
-      rw [C.q₀_def]
-    simp only
-    rw [hFp, hq₀, add_sub_cancel_left]
+  obtain ⟨Λ, hΛt, hΞΛ⟩ := C.exists_tendsto_eventually_eq_of_chainLevelPoints_eq hisol
+    (hσ.mono fun _ hp ↦ hp.2.2) hσt hΞL γ hγ
   obtain ⟨O', δ, χ, hO'o, hγO', hO'N, hδ, hχ⟩ := exists_homeomorph_cornerBall_of_injOn hNγ hNc hΞc
-    hΞi (fun γ' hγ' i ↦ (hτI i _ (hNN₀ γ' hγ')).1) hw0 (tendsto_subtype_rng.2 hΛt) hΞΛ
+    hΞi (fun γ' hγ' i ↦ (hτI i _ (hNN₀ γ' hγ')).1) hw0 hΛt hΞΛ
   refine ⟨O', δ, fun j γ' ↦ τ j γ', χ, hO'o, hγO', hδ,
     fun j ↦ (hτc j).comp continuous_subtypeVal.continuousOn fun γ' h ↦ hNN₀ γ' (hO'N h),
     fun j γ' hγ' ↦ ?_, hχ⟩
@@ -764,9 +675,7 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_pos
             ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv) (γ' : _) (b s))) -
           φ s (extChartAt 𝓘(ℝ, E) (z' s) (z' s))) := by
   have hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q,
-      y ∈ criticalPoints 𝓘(ℝ, E) f → y = q := fun q hq ↦ eventually_nhdsWithin_iff.1 (by
-    rw [isDiscrete_iff_nhdsWithin.1 hmorse.isDiscrete_criticalPoints q hq]
-    exact eventually_pure.2 rfl)
+      y ∈ criticalPoints 𝓘(ℝ, E) f → y = q := fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q
   obtain ⟨n, hk⟩ : ∃ n, n + 1 = bs.toNat + k + be.toNat := ⟨_, Nat.succ_pred_eq_of_pos hpos⟩
   obtain ⟨C⟩ := hMS.nonempty_brokenTrajectoryChart hmorse hg rfl rfl hcc hz bs be hbs hbe hk
     hdense hlv
