@@ -173,8 +173,7 @@ theorem eventually_adjugate_mulVec_one_ne_zero {f : C.Flag} {s : Bool}
     fin_cases i
     · exact h0
     · exact h1
-  exact hw₀ (eq_zero_of_mulVec_eq_zero
-    (by rwa [← one_fin_two, mul_one, det_adjugate, Fintype.card_fin, pow_one]) ha)
+  exact adjugate_mulVec_ne_zero (by rwa [← one_fin_two, mul_one]) hw₀ ha
 
 include hy hZ in
 /-- **Near the flag point of a branch, the regluing with an extra point on the thick domain.** Let
