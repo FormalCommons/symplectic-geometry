@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 Let `x` be a thickened Floer trajectory, `Φ i` frames along its cylinders, `κ` an admissible weight
 and `v` a variation of `x`. On the cylinder `i`, the cylinder component
 `weightedOperatorL + weightedFiniteTermL` of the weighted realization `sobolevL` sends an element
-`ζ` of `W1p F p` that represents the weighted reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation
+`ζ` of `W1p F r` that represents the weighted reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation
 i z)`, together with the variation of `v` at the extra marks, to the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization.
 
@@ -28,13 +28,13 @@ preimage under `sobolevL`. When that vanishing is known, the class
 
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet`:
   the identity for any `ζ` that is almost everywhere the jet of the weighted reading of `v`, for
-  `1 ≤ p ≤ ∞`.
+  `1 ≤ r ≤ ∞`.
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL`: the identity
-  for `ζ = v.weightedCylinderVariation`, for `1 ≤ p < ∞`, when the cylinder linearization of `v`
+  for `ζ = v.weightedCylinderVariation`, for `1 ≤ r < ∞`, when the cylinder linearization of `v`
   vanishes near the ends (`Variation.coeFn_weightedCylinderVariation`).
 * `ThickenedTrajectory.Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue`
   gives the identity for any `ζ` whose continuous representative is the weighted reading of `v`, for
-  `2 < p < ∞`. Since that reading is smooth, `ζ` is then almost everywhere its jet, by
+  `2 < r < ∞`. Since that reading is smooth, `ζ` is then almost everywhere its jet, by
   `TauCeti.CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn`.
 
 ## Proof
@@ -78,27 +78,27 @@ variable {σ : JHSimplex ω n} {p : LoopCappedOrbit R (σ.vertexH 0) c}
   (w : ∀ α : A, α.val.2.chart.Unfolding (x.b α))
 
 /-- **The cylinder component of the weighted realization on a variation, for a class given by
-its jet.** For an admissible weight `κ`, `1 ≤ p ≤ ∞`, a variation `v`, a cylinder `i` and an
-element `ζ` of `W1p F p` that is almost everywhere on the strip the jet of the weighted reading
+its jet.** For an admissible weight `κ`, `1 ≤ r ≤ ∞`, a variation `v`, a cylinder `i` and an
+element `ζ` of `W1p F r` that is almost everywhere on the strip the jet of the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation i z)`, the elliptic part `weightedOperatorL` at `ζ`
 plus the term of finite rank `weightedFiniteTermL` at the variation at the extra marks,
 `deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
 theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (v : x.Variation) (i : Fin (x.domain.length + 1))
-    (ζ : CylinderSobolev.W1p F p)
-    (hζ : (ζ : Lp (F × F × F) p stripMeasure) =ᵐ[stripMeasure]
+    {r : ℝ≥0∞} [Fact (1 ≤ r)] (v : x.Variation) (i : Fin (x.domain.length + 1))
+    (ζ : CylinderSobolev.W1p F r)
+    (hζ : (ζ : Lp (F × F × F) r stripMeasure) =ᵐ[stripMeasure]
       jet fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z)) :
-    ⇑((Φ i).weightedOperatorL κ p ζ +
-        (Φ i).weightedFiniteTermL w κ p
+    ⇑((Φ i).weightedOperatorL κ r ζ +
+        (Φ i).weightedFiniteTermL w κ r
           ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)) =ᵐ[stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) := by
   obtain ⟨C, hC⟩ := h.exists_norm_deriv_le
-  filter_upwards [Lp.coeFn_add ((Φ i).weightedOperatorL κ p ζ)
-      ((Φ i).weightedFiniteTermL w κ p ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)),
-    (Φ i).coeFn_weightedOperatorL hC p ζ,
-    (Φ i).coeFn_weightedFiniteTermL w h.contDiff.continuous p
+  filter_upwards [Lp.coeFn_add ((Φ i).weightedOperatorL κ r ζ)
+      ((Φ i).weightedFiniteTermL w κ r ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)),
+    (Φ i).coeFn_weightedOperatorL hC r ζ,
+    (Φ i).coeFn_weightedFiniteTermL w h.contDiff.continuous r
       ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0), hζ] with z h₁ h₂ h₃ h₄
   rw [h₁, Pi.add_apply, h₂, h₃, h₄]
   have he := (Φ i).inverse_cylinderVariation_eq_toEquiv_symm v
@@ -118,25 +118,25 @@ theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet
   module
 
 /-- **The cylinder component of the weighted realization on a variation.** For an admissible
-weight `κ`, `1 ≤ p < ∞` and a variation `v` whose cylinder linearization on the cylinder `i`
+weight `κ`, `1 ≤ r < ∞` and a variation `v` whose cylinder linearization on the cylinder `i`
 vanishes for `|z.1|` large, the elliptic part `weightedOperatorL` on the weighted cylinder
 variation plus the term of finite rank `weightedFiniteTermL` on the variation at the extra marks,
 `deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
 `z ↦ e^{κ(s)} (Φ i z)⁻¹ (x.cylinderLinearization w v i z)` of the cylinder linearization. -/
 theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL
     {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ} (h : IsAdmissibleWeight Φ κ δ)
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
+    {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr : r ≠ ⊤) (v : x.Variation) (i : Fin (x.domain.length + 1))
     (hv : ∃ R, ∀ z : ℝ × ℝ, R ≤ |z.1| → x.cylinderLinearization w v i z = 0) :
-    ⇑((Φ i).weightedOperatorL κ p (v.weightedCylinderVariation w h hp i hv) +
-        (Φ i).weightedFiniteTermL w κ p
+    ⇑((Φ i).weightedOperatorL κ r (v.weightedCylinderVariation w h hr i hv) +
+        (Φ i).weightedFiniteTermL w κ r
           ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)) =ᵐ[stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) :=
   v.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet w h i _
-    (v.coeFn_weightedCylinderVariation w h hp i hv)
+    (v.coeFn_weightedCylinderVariation w h hr i hv)
 
 /-- **The cylinder component of the weighted realization on a variation, for a class given by
-its continuous representative.** For an admissible weight `κ`, `2 < p < ∞`, a variation `v`, a
-cylinder `i` and an element `ζ` of `W1p F p` whose continuous representative is the weighted
+its continuous representative.** For an admissible weight `κ`, `2 < r < ∞`, a variation `v`, a
+cylinder `i` and an element `ζ` of `W1p F r` whose continuous representative is the weighted
 reading `z ↦ e^{κ(s)} (Φ i z)⁻¹ (v.cylinderVariation i z)`, the elliptic part `weightedOperatorL`
 at `ζ` plus the term of finite rank `weightedFiniteTermL` at the variation at the extra marks,
 `deriv v.χ 0` and `deriv v.e 0`, is almost everywhere the weighted reading
@@ -144,17 +144,17 @@ at `ζ` plus the term of finite rank `weightedFiniteTermL` at the variation at t
 decay of the cylinder linearization is assumed. -/
 theorem Variation.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_continuousValue
     [CompleteSpace F] {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ → ℝ} {δ : ℝ}
-    (h : IsAdmissibleWeight Φ κ δ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp2 : 2 < p) (hp : p ≠ ⊤)
-    (v : x.Variation) (i : Fin (x.domain.length + 1)) (ζ : CylinderSobolev.W1p F p)
-    (hζ : ⇑(CylinderSobolev.continuousValue p ζ) =
+    (h : IsAdmissibleWeight Φ κ δ) {r : ℝ≥0∞} [Fact (1 ≤ r)] (hr2 : 2 < r) (hr : r ≠ ⊤)
+    (v : x.Variation) (i : Fin (x.domain.length + 1)) (ζ : CylinderSobolev.W1p F r)
+    (hζ : ⇑(CylinderSobolev.continuousValue r ζ) =
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (v.cylinderVariation i z)) :
-    ⇑((Φ i).weightedOperatorL κ p ζ +
-        (Φ i).weightedFiniteTermL w κ p
+    ⇑((Φ i).weightedOperatorL κ r ζ +
+        (Φ i).weightedFiniteTermL w κ r
           ((fun z ↦ v.mapVariation z, deriv v.χ 0), deriv v.e 0)) =ᵐ[stripMeasure]
       fun z ↦ Real.exp (κ z.1) • (Φ i z).inverse (x.cylinderLinearization w v i z) := by
   refine v.coeFn_weightedOperatorL_add_weightedFiniteTermL_of_ae_eq_jet w h i ζ ?_
   rw [← hζ]
-  refine CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn hp2 hp ζ ?_
+  refine CylinderSobolev.ae_eq_jet_continuousValue_of_contDiffOn hr2 hr ζ ?_
   rw [hζ]
   exact (((Φ i).contDiff_exp_smul_inverse h.contDiff
     (v.contMDiff_cylinderVariation i)).of_le (by norm_cast)).contDiffOn
