@@ -58,6 +58,9 @@ image of its maps in `E ⧸ Circle`.
   `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase`.
 * `SymplecticGeometry.CircleMFSet.simplicialPLBaseToSimplicial`: the morphism from its MF-set of
   bases to the standard simplicial MF-set that forgets the class.
+* `SymplecticGeometry.CircleMFSet.plShiftMap`, `SymplecticGeometry.CircleMFSet.simplicialPLMap`:
+  the image of a class under a continuous equivariant map `φ : E → F`, and the morphism
+  `simplicialPL hE ⟶ simplicialPL hF` that it induces, with map of spaces `φ`.
 
 ## Main results
 
@@ -84,6 +87,10 @@ image of its maps in `E ⧸ Circle`.
 * `SymplecticGeometry.CircleMFSet.simplicialToSimplicialPLBase_comp_simplicialPLBaseToSimplicial`:
   followed by the morphism that forgets the class, its morphism of bases is
   `SymplecticGeometry.MFSet.singularToSimplicial`.
+* `SymplecticGeometry.CircleMFSet.simplicialPLMap_id`,
+  `SymplecticGeometry.CircleMFSet.simplicialPLMap_comp`: the induced morphisms are functorial.
+* `SymplecticGeometry.CircleMFSet.injective_simplicialPLMap_base_map`: the morphism induced by an
+  injective map is injective on indices.
 
 ## References
 
