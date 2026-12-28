@@ -577,6 +577,7 @@ theorem branchMatrix_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R
 
 /-- The branch matrices of a tree with other marks on the gluing data of `C` are those of
 `C`. -/
+@[simp]
 theorem branchMatrix_withMarking {L' : Type*} (mk : Marking C.data L')
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R) :
     (C.withMarking mk).branchMatrix Z τ = C.branchMatrix Z τ :=
