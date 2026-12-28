@@ -99,7 +99,10 @@ their proofs are adapted from `SymplecticGeometry.MFSet.CellMapFamily.pushforwar
 `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexMap` and
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap` (`MFSet/Chains/CrossProduct.lean`), for the
 cross product of chains of MF-sets, with the truncation on the target side as in
-`SymplecticGeometry.CircleMFSet.transfer_comp_truncate_map_chainsPushforward`.
+`SymplecticGeometry.CircleMFSet.transfer_comp_truncate_map_chainsPushforward`. The reduction of
+the complex-level statements to the degreewise ones is adapted, as there, from Tau Ceti's
+`cubicalCrossProduct_naturality`
+(`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`).
 
 ## Main definitions
 
@@ -897,7 +900,6 @@ variable {X₁ : Type w} {X₁' : Type w'} [TopologicalSpace X₁] [MulAction Ci
 
 /-- The composite of the product of equivariant maps `σ` and `σ'` with `f × f'` is the product of
 their composites with `f` and with `f'`. -/
-@[simp]
 theorem EquivariantCellMap.postcomp_prod {i : Y.base.ι} {i' : Y'.base.ι} (f : C(X, X₁))
     (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
     (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x) (σ : Y.EquivariantCellMap X i)
@@ -910,7 +912,6 @@ theorem EquivariantCellMap.postcomp_prod {i : Y.base.ι} {i' : Y'.base.ι} (f : 
 
 /-- The image of the product of generators `g` and `g'` under the morphism of families induced by
 `f × f'` is the product of their images under the morphisms induced by `f` and by `f'`. -/
-@[simp]
 theorem EquivariantFamily.map_equivariantFamilyMap_prod {m n : ℕ} (f : C(X, X₁))
     (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
     (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x)
