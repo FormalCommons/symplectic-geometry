@@ -93,12 +93,6 @@ section Int
 
 variable {Y Z : CircleMFSet.{v}} {X : Type w} [TopologicalSpace X] [MulAction Circle X]
 
-/-- The greatest stratum of the total cell of an index has dimension one more than that of its
-base cell. -/
-theorem dim_top_toMFSet_cell (i : Y.base.ι) :
-    (Y.toMFSet.cell i).dim ⊤ = (Y.base.cell i).dim ⊤ + 1 :=
-  (rfl)
-
 namespace EquivariantFamily
 
 /-- The **transfer of an equivariant generator** `(i, σ)` of degree `n`: the generator of degree
