@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePairBilinear
+public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 public import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Basic
 import TauCeti.Algebra.Homology.Monoidal.Homology.Kunneth.Projective
 import TauCeti.AlgebraicTopology.Singular.Empty
