@@ -180,12 +180,11 @@ theorem IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto [I.
     (fun x hx ↦ hJsq' 0 hp₀ x.1 (hball hx.1) x.2 hx.2)
     (fun w hw ↦ (hsolw hw).1.contDiffWithinAt) (fun w hw ↦ (hsolw hw).2.1)
     (fun w hw ↦ hvK hw) (fun w hw ↦ htame' 0 hp₀ w (hball hw.1) _ (hvK hw))
-    (integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add (A := 1) (B := 0) 1
+    (integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add (A := A₁) (B := A₁) 1
       (fun w hw ↦ ((hsolw hw).1.of_le (by norm_num)).contDiffWithinAt)
-      ((((integrableOn_comp_equivRealProdCLM_ball hint).mono_set
-        (ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)))).const_mul A₁).add
-          (integrableOn_const measure_ball_lt_top.ne))
-      fun w hw ↦ by rw [one_mul, add_zero]; exact (hsolw hw).2.2.2.1)
+      ((integrableOn_comp_equivRealProdCLM_ball hint).mono_set
+        (ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _))))
+      fun w hw ↦ (hsolw hw).2.2.2.1)
   have hq' : q' = T y₀ := tendsto_nhds_unique hlim
     ((T.continuous.continuousAt.comp (continuousAt_extChartAt q)).tendsto.comp hqw)
   subst hq'

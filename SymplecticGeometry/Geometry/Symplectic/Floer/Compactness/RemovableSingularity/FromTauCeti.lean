@@ -48,6 +48,10 @@ open scoped Manifold
 
 namespace TauCeti.SmoothTwoForm
 
+variable {E G M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace G] {I : ModelWithCorners ℝ E G} [TopologicalSpace M] [ChartedSpace G M]
+  [IsManifold I (⊤ : ℕ∞) M] [I.Boundaryless]
+
 /-- **Back to the manifold.** Let `φ` be the chart at `q` and `L` linear coordinates on its model
 space. Let `f` be `Cⁿ` on a disc about the complex coordinate `w₀` of `z₀`, with value `L (φ q)`
 at `w₀`, and away from `w₀` let `f` be the coordinate expression `L ∘ φ ∘ u` of a map `u` with
