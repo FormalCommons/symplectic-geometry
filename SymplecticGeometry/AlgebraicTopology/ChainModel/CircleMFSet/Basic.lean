@@ -699,27 +699,28 @@ end OfBase
 section OfExistsShift
 
 /-- The morphism of circle MF-sets with map of spaces `φ` and morphism of bases `b`, when at
-each index some piecewise-linear shift makes the isomorphism of cells of `b` commute with the
-maps to the spaces after `φ`. The shifts are chosen; by freeness of the action on `Y'.space`
-they are unique, so the morphism is determined by `φ` and `b` (`hom_ext`). -/
+each index `i` some morphism of circle cells from the circle cell of `i` composed with `φ` to the
+circle cell of `b.map i` has `b.iso i` as isomorphism of bases. Its shifts are chosen; by
+freeness of the action on `Y'.space` they are unique, so the morphism is determined by `φ` and
+`b` (`hom_ext`). -/
 def Hom.ofExistsShift (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
     (b : Y.base ⟶ Y'.base)
-    (h : ∀ i, ∃ c : Y.base.cell i → AddCircle (1 : ℝ),
-      (Y.base.cell i).triangulation.IsPLMap addCircle c ∧
-        ∀ n, (c n).toCircle • Y'.map (b.map i) (b.iso i n) = φ (Y.map i n)) :
+    (h : ∀ i, ∃ u : (Y.circleCell i).postcomp φ ⟶ Y'.circleCell (b.map i),
+      CircleCell.Hom.baseIso u = b.iso i) :
     Hom Y Y' where
   spaceMap := φ
   spaceMap_smul := hφ
   base := b
-  shift i := (h i).choose
-  isPLMap_shift i := (h i).choose_spec.1
-  smul_map i := (h i).choose_spec.2
+  shift i := CircleCell.Hom.shift (h i).choose
+  isPLMap_shift i := CircleCell.Hom.isPLMap_shift (h i).choose
+  smul_map i n := by
+    have hn := CircleCell.Hom.smul_map_baseIso (h i).choose n
+    rwa [(h i).choose_spec, circleCell_map, CircleCell.postcomp_map_apply, circleCell_map] at hn
 
 variable (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
   (b : Y.base ⟶ Y'.base)
-  (h : ∀ i, ∃ c : Y.base.cell i → AddCircle (1 : ℝ),
-    (Y.base.cell i).triangulation.IsPLMap addCircle c ∧
-      ∀ n, (c n).toCircle • Y'.map (b.map i) (b.iso i n) = φ (Y.map i n))
+  (h : ∀ i, ∃ u : (Y.circleCell i).postcomp φ ⟶ Y'.circleCell (b.map i),
+    CircleCell.Hom.baseIso u = b.iso i)
 
 @[simp]
 theorem Hom.ofExistsShift_spaceMap : (Hom.ofExistsShift φ hφ b h).spaceMap = φ :=

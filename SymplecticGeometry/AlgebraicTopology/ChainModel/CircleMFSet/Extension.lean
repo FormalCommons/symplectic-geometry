@@ -47,9 +47,10 @@ and chooses the shifts index by index (`SymplecticGeometry.CircleMFSet.Hom.ofExi
   of the members of `K` lie in `T`: at `k ∈ K`, the morphism from the boundary of the circle cell
   of `k` extends over its faces by `exists_extension_of_spaceMap`, and its greatest stratum gives
   the index, the isomorphism of cells and the shift at `k`;
-* the steps start from `g` on the range of `ψ`, through
-  `SymplecticGeometry.CircleMFSet.isoRestrictRange`, add at step `n` the indices of dimension `n`,
-  and are glued into one morphism from `Z`.
+* the steps start from `g`, read with map of spaces `φ` on `A` with its space changed along the
+  map of spaces of `ψ` (`SymplecticGeometry.CircleMFSet.fromChangeSpace`), on the range of `ψ`
+  through `SymplecticGeometry.CircleMFSet.isoRestrictRange`; they add at step `n` the indices of
+  dimension `n`, and are glued into one morphism from `Z`.
 
 This is the form of the extension property of saturated $S^1$-MF-sets in which Pardon uses it to
 build morphisms into them [Pardon2016, §8.7].
@@ -135,31 +136,14 @@ theorem IsSaturated.exists_extension_of_spaceMap {hE : HasPrincipalOrbitBundle C
     (hY : Y.IsSaturated) {X : CircleCell E} (hX : X.base.IsCollared) (b : boundary hE X ⟶ Y) :
     ∃ f : faces hE X ⟶ Y, boundaryι hE X ≫ f = b := by
   obtain ⟨g, hg⟩ := hY.exists_extension (X := X.postcomp (Hom.spaceMap b)) hX
-    (fromChangeSpace b) (fromChangeSpace_spaceMap b)
+    (fromChangeSpace _ (Hom.spaceMap_smul b) Y.hasPrincipalOrbitBundle b (ContinuousMap.id _)
+      (fun _ _ => rfl) (ContinuousMap.id_comp _))
+    (fromChangeSpace_spaceMap ..)
   refine ⟨(faces hE X).toChangeSpace _ (Hom.spaceMap_smul b) Y.hasPrincipalOrbitBundle ≫ g, ?_⟩
-  rw [boundaryι_comp_toChangeSpace_assoc, hg, toChangeSpace_comp_fromChangeSpace]
-
-/-- An index `d.1` of `Y` with an isomorphism `d.2` from a cell `C` to its cell admits a
-piecewise-linear shift that makes it commute with the maps `m` and `Y.map d.1` to `Y.space`. -/
-private def HasShift {C : PLCell.{0}} (m : C → Y.space)
-    (d : Σ y : Y.base.ι, C ⟶ Y.base.cell y) : Prop :=
-  ∃ c : C → AddCircle (1 : ℝ), C.triangulation.IsPLMap addCircle c ∧
-    ∀ n, (c n).toCircle • Y.map d.1 (d.2 n) = m n
-
-/-- A morphism of circle MF-sets has shifts at each index. -/
-private theorem hasShift_hom {W : CircleMFSet.{v}} (g : W ⟶ Y) (i : W.base.ι) :
-    HasShift (C := W.base.cell i) (fun n => Hom.spaceMap g (W.map i n))
-      ⟨(Hom.base g).map i, (Hom.base g).iso i⟩ :=
-  ⟨Hom.shift g i, Hom.isPLMap_shift g i, Hom.smul_map g i⟩
-
-/-- Shifts persist when an isomorphism of cells is composed before. -/
-private theorem HasShift.comp {C C' : PLCell.{0}} {m : C → Y.space}
-    {d : Σ y : Y.base.ι, C ⟶ Y.base.cell y} (h : HasShift m d) (u : C' ⟶ C) :
-    HasShift (m ∘ u) ⟨d.1, u ≫ d.2⟩ := by
-  obtain ⟨c, hc, hcm⟩ := h
-  refine ⟨c ∘ u, hc.comp (PLCell.Iso.isPLMap u), fun n => ?_⟩
-  rw [CategoryTheory.comp_apply]
-  exact hcm (u n)
+  rw [boundaryι_comp_toChangeSpace_assoc, hg]
+  -- The middle object is `boundary _ (X.postcomp _)` here and a change of space in the lemma,
+  -- equal by definition (`changeSpace_boundary`), so `rw` does not find the lemma's left side.
+  exact toChangeSpace_comp_fromChangeSpace ..
 
 /-! ### Extension over indices whose proper faces are known -/
 
@@ -204,18 +188,31 @@ theorem IsSaturated.exists_restrict_union_extension (hY : Y.IsSaturated)
     (Hom.spaceMap (Y := Z.restrict T hT) f) (Hom.spaceMap_smul (Y := Z.restrict T hT) f) B
     fun i => ?_, ?_⟩
   · obtain ⟨j, hj⟩ := i
-    -- The cell and the map of the index `⟨j, hj⟩` of a sub-circle-MF-set are those of `j`.
-    change HasShift (C := Z.base.cell j) (fun n => Hom.spaceMap f (Z.map j n))
-      ⟨B.map ⟨j, hj⟩, B.iso ⟨j, hj⟩⟩
+    -- The circle cell of the index `⟨j, hj⟩` of a sub-circle-MF-set is that of `j`
+    -- (`restrict_base`, `restrict_map`), so the goal is this statement at the index and the
+    -- isomorphism of cells of `B` at `⟨j, hj⟩`, which are computed as a pair.
+    suffices H : ∀ d : Σ y : Y.base.ι, Z.base.cell j ⟶ Y.base.cell y,
+        d = ⟨B.map ⟨j, hj⟩, B.iso ⟨j, hj⟩⟩ →
+          ∃ u : (Z.circleCell j).postcomp (Hom.spaceMap (Y := Z.restrict T hT) f) ⟶
+              Y.circleCell d.1,
+            CircleCell.Hom.baseIso u = d.2 from H _ rfl
+    intro d hd
     by_cases hjT : j ∈ T
-    · rw [MFSet.restrict_data_eq_of_comp (hS := hT) Set.subset_union_left hB ⟨j, hjT⟩]
-      exact hasShift_hom f ⟨j, hjT⟩
+    · rw [MFSet.restrict_data_eq_of_comp (hS := hT) Set.subset_union_left hB ⟨j, hjT⟩] at hd
+      subst hd
+      exact ⟨Hom.cellHom f ⟨j, hjT⟩, rfl⟩
     · have hjK : j ∈ K := hj.resolve_left hjT
-      rw [MFSet.restrictUnionExtension_sigma_of_notMem hT hK _ _ he' ⟨j, hj⟩ hjT]
-      convert (hasShift_hom (e j hjK) ⊤).comp (inv (Z.base.cell j).faceTopIso) using 1
-      funext n
-      rw [Function.comp_apply, hsp, faces_map_apply, PLCell.inv_faceTopIso_apply_coe,
-        circleCell_map]
+      rw [MFSet.restrictUnionExtension_sigma_of_notMem hT hK _ _ he' ⟨j, hj⟩ hjT] at hd
+      subst hd
+      refine ⟨CircleCell.Hom.ofBaseIso (inv (Z.base.cell j).faceTopIso) (fun n => ?_) ≫
+        Hom.cellHom (e j hjK) (⊤ : (Z.base.cell j).Idx), ?_⟩
+      · rw [CircleCell.postcomp_map_apply, CircleCell.postcomp_map_apply, circleCell_map,
+          circleCell_map, hsp, faces_map_apply, circleCell_map]
+        -- The point `inv (Z.base.cell j).faceTopIso n` is a point of the face at `⊤` of the base
+        -- of `Z.circleCell j`, which is `Z.base.cell j` by definition (`circleCell_base`); `rw`
+        -- cannot use that lemma, since the coercion of the point depends on it.
+        exact congrArg (fun x => Hom.spaceMap f (Z.map j x)) (PLCell.inv_faceTopIso_apply_coe _ n)
+      · rw [CircleCell.comp_baseIso, CircleCell.Hom.ofBaseIso_baseIso, Hom.cellHom_baseIso]
   · refine hom_ext ?_ ?_
     · simp only [comp_spaceMap, Hom.ofExistsShift_spaceMap]
       exact ContinuousMap.comp_id _
@@ -232,25 +229,13 @@ variable {A Z : CircleMFSet.{v}} {ψ : A ⟶ Z} (hψ : Function.Injective (Hom.b
   (hY : Y.IsSaturated) (hZ : Z.base.HasCollaredCells) (g : A ⟶ Y) {φ : C(Z.space, Y.space)}
   (hφ : ∀ (c : Circle) x, φ (c • x) = c • φ x) (hφψ : φ.comp (Hom.spaceMap ψ) = Hom.spaceMap g)
 
-include hφψ in
-/-- The morphism `g`, from `A` with its space changed along the map of spaces of `ψ`, with map
-of spaces `φ`. -/
-private def stageZero :
-    A.changeSpace (Hom.spaceMap ψ) (Hom.spaceMap_smul ψ) Z.hasPrincipalOrbitBundle ⟶ Y where
-  spaceMap := φ
-  spaceMap_smul := hφ
-  base := Hom.base (Y := A) (Y' := Y) g
-  shift := Hom.shift (Y := A) (Y' := Y) g
-  isPLMap_shift := Hom.isPLMap_shift (Y := A) (Y' := Y) g
-  smul_map i n := by
-    rw [changeSpace_map]
-    exact (Hom.smul_map g i n).trans (DFunLike.congr_fun hφψ.symm (A.map i n))
-
 /-- The morphisms from the sub-circle-MF-sets on `MFSet.rangeUnionDimLt (Hom.base ψ) n`, chosen
-by induction on `n`, starting from `g`. -/
+by induction on `n`, starting from `g` read on the change of space of `A` along the map of spaces
+of `ψ`, with map of spaces `φ`. -/
 private def stages : (n : ℕ) →
     Z.restrict (MFSet.rangeUnionDimLt (Hom.base ψ) n) (MFSet.faceIdx_mem_rangeUnionDimLt _ n) ⟶ Y
-  | 0 => (isoRestrictRange ψ hψ).inv ≫ stageZero g hφ hφψ
+  | 0 => (isoRestrictRange ψ hψ).inv ≫
+      fromChangeSpace _ (Hom.spaceMap_smul ψ) Z.hasPrincipalOrbitBundle g φ hφ hφψ
   | n + 1 => (hY.exists_restrict_union_extension (MFSet.faceIdx_mem_rangeUnionDimLt _ n)
       (MFSet.faceIdx_mem_rangeUnionDimLt_of_ne_top _ n) (fun k _ => hZ.isCollared_cell k)
       (stages n)).choose
@@ -266,11 +251,12 @@ private theorem stages_succ (n : ℕ) :
 
 /-- Every stage has the map of spaces `φ`. -/
 private theorem stages_spaceMap : ∀ n, Hom.spaceMap (stages hψ hY hZ g hφ hφψ n) = φ
-  | 0 => by
-    -- The stage `0` is `(isoRestrictRange ψ hψ).inv ≫ stageZero g hφ hφψ` by definition.
-    exact (comp_spaceMap (isoRestrictRange ψ hψ).inv (stageZero g hφ hφψ)).trans
-      ((congrArg (ContinuousMap.comp _) (isoRestrictRange_inv_spaceMap ψ hψ)).trans
-        (ContinuousMap.comp_id φ))
+  | 0 =>
+    -- The stage `0` is defined on `MFSet.rangeUnionDimLt _ 0`, which is the range of `ψ` on
+    -- which `isoRestrictRange` lives by definition, so `comp_spaceMap` applies only up to it.
+    (comp_spaceMap _ _).trans (by
+      rw [isoRestrictRange_inv_spaceMap, fromChangeSpace_spaceMap]
+      exact ContinuousMap.comp_id φ)
   | n + 1 => by
     have h := congrArg Hom.spaceMap (stages_succ hψ hY hZ g hφ hφψ n)
     rw [comp_spaceMap, restrictLift_spaceMap, restrictι_spaceMap, stages_spaceMap n] at h
@@ -294,10 +280,13 @@ private theorem stageBase_succ (n : ℕ) :
 by the morphism of bases of `g`. -/
 private theorem stageBase_zero :
     stageBase hψ hY hZ g hφ hφψ 0 = (MFSet.isoRestrictRange (Hom.base ψ) hψ).inv ≫ Hom.base g :=
-  -- The stage `0` is `(isoRestrictRange ψ hψ).inv ≫ stageZero g hφ hφψ`, and the morphism of
-  -- bases of `stageZero g hφ hφψ` is that of `g`, by definition.
-  (comp_base (isoRestrictRange ψ hψ).inv (stageZero g hφ hφψ)).trans
-    (congrArg (· ≫ Hom.base g) (isoRestrictRange_inv_base ψ hψ))
+  -- As for `stages_spaceMap`, `comp_base` applies to the stage `0` only up to the definition of
+  -- `MFSet.rangeUnionDimLt _ 0`.
+  (comp_base _ _).trans (by
+    rw [isoRestrictRange_inv_base, fromChangeSpace_base]
+    -- The two sides differ only in the source of the composite, which is the range of `ψ` on
+    -- one side and `MFSet.rangeUnionDimLt _ 0` on the other, equal by definition.
+    rfl)
 
 /-- **Into a saturated circle MF-set, morphisms extend along morphisms injective on indices,
 with a given map of spaces.** If `Y` is saturated, the cells of the bases of `Z` are collared,
@@ -318,10 +307,18 @@ theorem IsSaturated.exists_comp_eq_of_injective (hY : Y.IsSaturated)
     (stageBase hψ hY hZ g hφ hφψ) (stageBase_succ hψ hY hZ g hφ hφψ)
   refine ⟨Hom.ofExistsShift φ hφ B fun k => ?_, ?_, Hom.ofExistsShift_spaceMap _ _ _ _⟩
   · have hk := MFSet.mem_rangeUnionDimLt_dim_add_one (Hom.base ψ) k
-    -- The goal of `Hom.ofExistsShift`, as a statement about the data of `B` at `k`.
-    change HasShift (C := Z.base.cell k) (fun n => φ (Z.map k n)) ⟨B.map k, B.iso k⟩
-    rw [MFSet.glueRestrict_sigma _ _ _ _ hk]
-    have h := hasShift_hom (stages hψ hY hZ g hφ hφψ _) ⟨k, hk⟩
+    -- The goal at the index and the isomorphism of cells of `B` at `k`, computed as a pair.
+    suffices H : ∀ d : Σ y : Y.base.ι, Z.base.cell k ⟶ Y.base.cell y,
+        d = ⟨B.map k, B.iso k⟩ →
+          ∃ u : (Z.circleCell k).postcomp φ ⟶ Y.circleCell d.1,
+            CircleCell.Hom.baseIso u = d.2 from H _ rfl
+    intro d hd
+    rw [MFSet.glueRestrict_sigma _ _ _ _ hk, stageBase] at hd
+    subst hd
+    have h := (⟨Hom.cellHom (stages hψ hY hZ g hφ hφψ _) ⟨k, hk⟩, Hom.cellHom_baseIso _ _⟩ :
+      ∃ u : _ ⟶ _, CircleCell.Hom.baseIso u = _)
+    -- The circle cell of the index `⟨k, hk⟩` of a sub-circle-MF-set is that of `k`
+    -- (`restrict_base`, `restrict_map`).
     rwa [stages_spaceMap] at h
   · refine hom_ext ?_ ?_
     · rw [comp_spaceMap, Hom.ofExistsShift_spaceMap, hφψ]

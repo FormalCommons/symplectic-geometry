@@ -1169,10 +1169,13 @@ The steps, in building order:
    with `Hom.spaceMap ψ` followed by `φ` equal to `Hom.spaceMap g`, there
    is `h : Z ⟶ Y` with `ψ ≫ h = g` and map of spaces `φ`. It adapts
    `MFSet.IsSaturated.exists_restrict_union_extension` and
-   `MFSet.IsSaturated.exists_comp_eq_of_injective`, with the circle cells
-   of `Z` composed with `φ` so that the morphism from their boundary has
-   the identity as map of spaces, as `CircleMFSet.IsSaturated.exists_extension`
-   asks. With `A` without indices it gives morphisms
+   `MFSet.IsSaturated.exists_comp_eq_of_injective`. The induction starts
+   from `g` read on `A` with its space changed along `Hom.spaceMap ψ`
+   (`CircleMFSet.changeSpace`), and the extension over the circle cell of
+   each new index comes from
+   `CircleMFSet.IsSaturated.exists_extension_of_spaceMap`, which takes a
+   morphism from its boundary with any map of spaces. With `A` without
+   indices it gives morphisms
    `simplicialPL Y.hasPrincipalOrbitBundle ⟶ Y`, and every morphism
    `simplicial Y.hasPrincipalOrbitBundle ⟶ Y` extends along
    `simplicialToSimplicialPL` to one with the same map of spaces. No
