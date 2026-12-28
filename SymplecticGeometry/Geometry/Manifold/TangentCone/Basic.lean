@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import TauCeti.Analysis.Calculus.TangentCone.LevelSet
+import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 
 /-!
 # Tangent cones of sets read in a chart
@@ -40,6 +42,14 @@ it is a set `S` read in the chart, then the tangent cone of `S` at `z` is the ke
 `HasStrictFDerivAt.tangentConeAt_preimage_singleton`, carried to the manifold through the
 definition of `TauCeti.mtangentConeAt`.
 
+If a chart `e` of the maximal `C^n` atlas, `n ≠ 0`, flattens `S` onto a closed subspace `L`, its
+differential at a point `y ∈ S` of its source induces a linear equivalence `[v] ↦ [de_y v]` from
+the normal space of `S` at `y`, the quotient of the tangent space by the span of the tangent cone,
+onto `E ⧸ L` (`TauCeti.IsSliceChart.mfderivQuotientEquiv`). It is Tau Ceti's
+`IsLocalDiffeomorphAt.mfderivQuotientEquiv` for the chart, a local diffeomorphism by
+`OpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas`, with the tangent space of `S`
+given by `TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`.
+
 ## Main results
 
 * `TauCeti.mtangentConeAt_eq_tangentConeAt_preimage`: without boundary, the tangent cone is that
@@ -51,6 +61,9 @@ definition of `TauCeti.mtangentConeAt`.
 * `TauCeti.mtangentConeAt_eq_ker_of_eventuallyEq`: the tangent cone of a set that a submersion
   cuts out near a point, read in the extended chart there, is the kernel of its derivative.
 * `TauCeti.span_mtangentConeAt_eq_ker_of_eventuallyEq`: the same for the tangent space.
+* `TauCeti.IsSliceChart.mfderivQuotientEquiv`: the normal space of a flattened set read in the
+  slice chart, with its values on classes (`TauCeti.IsSliceChart.mfderivQuotientEquiv_mk`,
+  `TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk`).
 -/
 
 public section
@@ -148,6 +161,47 @@ theorem span_mtangentConeAt_eq_ker_of_eventuallyEq [CompleteSpace E] {F : Type*}
       (extChartAt 𝓘(𝕜, E) z).symm ⁻¹' S) :
     Submodule.span 𝕜 (mtangentConeAt 𝓘(𝕜, E) S z) = u'.ker := by
   rw [mtangentConeAt_eq_ker_of_eventuallyEq hu hu' hker hS, Submodule.span_eq]
+
+/-- **The normal space of a set read in a slice chart.** If a chart `e` of the maximal `C^n` atlas,
+`n ≠ 0`, flattens `S` onto a closed subspace `L` and `y ∈ S` lies in its source, the differential
+of `e` at `y` induces a linear equivalence, `[v] ↦ [de_y v]`, from the quotient of the tangent
+space at `y` by the span of the tangent cone of `S` at `y` onto `E ⧸ L`. -/
+noncomputable def IsSliceChart.mfderivQuotientEquiv {e : OpenPartialHomeomorph M E}
+    {L : Submodule 𝕜 E} {S : Set M} (hslice : IsSliceChart e (L : Set E) S) (hn : n ≠ 0)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M) (hL : IsClosed (L : Set E)) {y : M}
+    (hye : y ∈ e.source) (hy : y ∈ S) :
+    (TangentSpace 𝓘(𝕜, E) y ⧸ Submodule.span 𝕜 (mtangentConeAt 𝓘(𝕜, E) S y)) ≃ₗ[𝕜] E ⧸ L :=
+  (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).mfderivQuotientEquiv
+    (D := fun x ↦ (Submodule.span 𝕜 (mtangentConeAt 𝓘(𝕜, E) S x) : Submodule 𝕜 E))
+    (D' := fun _ ↦ L) hn (hslice.span_mtangentConeAt_eq_comap hn he hL hye hy)
+
+/-- The equivalence `IsSliceChart.mfderivQuotientEquiv` sends the class of `v` to the class of
+`de_y v`. -/
+@[simp]
+theorem IsSliceChart.mfderivQuotientEquiv_mk {e : OpenPartialHomeomorph M E}
+    {L : Submodule 𝕜 E} {S : Set M} (hslice : IsSliceChart e (L : Set E) S) (hn : n ≠ 0)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M) (hL : IsClosed (L : Set E)) {y : M}
+    (hye : y ∈ e.source) (hy : y ∈ S) (v : TangentSpace 𝓘(𝕜, E) y) :
+    hslice.mfderivQuotientEquiv hn he hL hye hy (Submodule.Quotient.mk v) =
+      Submodule.Quotient.mk (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e y v) := by
+  rw [IsSliceChart.mfderivQuotientEquiv]
+  -- Tau Ceti's lemma states the target as a quotient of `TangentSpace 𝓘(𝕜, E) (e y)`, this goal
+  -- as one of `E`; the two are the same type by definition, so `rw` fails where `exact` succeeds.
+  exact (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).mfderivQuotientEquiv_mk hn _ v
+
+/-- The inverse of `IsSliceChart.mfderivQuotientEquiv` sends the class of `v` to the class of
+the image of `v` under the inverse of `de_y`. -/
+theorem IsSliceChart.mfderivQuotientEquiv_symm_mk {e : OpenPartialHomeomorph M E}
+    {L : Submodule 𝕜 E} {S : Set M} (hslice : IsSliceChart e (L : Set E) S) (hn : n ≠ 0)
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M) (hL : IsClosed (L : Set E)) {y : M}
+    (hye : y ∈ e.source) (hy : y ∈ S) (v : E) :
+    (hslice.mfderivQuotientEquiv hn he hL hye hy).symm (Submodule.Quotient.mk v) =
+      Submodule.Quotient.mk (M := TangentSpace 𝓘(𝕜, E) y)
+        ((mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) e y).inverse v) := by
+  refine (LinearEquiv.symm_apply_eq _).2 ?_
+  rw [IsSliceChart.mfderivQuotientEquiv_mk]
+  exact congrArg _ (((e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).isInvertible_mfderiv
+    hn).self_apply_inverse v).symm
 
 end Slice
 
