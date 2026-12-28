@@ -34,15 +34,13 @@ morphisms of families `φ` from `F` to `F'` over `Y` and `ψ` from `G` to `G'` o
 with `Φ' ∘ φ = ψ ∘ Φ` at every index, the maps induced by `Φ` and `Φ'` commute with those
 induced by `φ` and `ψ`, over `ℤ` and over `R`.
 
-The definitions and proofs follow those of `SymplecticGeometry.MFSet.intChainsPushforward`,
-`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`,
-`SymplecticGeometry.MFSet.intChainComplexPushforward`,
-`SymplecticGeometry.MFSet.intChainsPushforward_comp_intChainsMap` and
-`SymplecticGeometry.MFSet.intChainComplexMap_comp_intChainComplexPushforward`, and over `R` those
-of `SymplecticGeometry.MFSet.chainsPushforward` and
-`SymplecticGeometry.MFSet.chainsMap_comp_chainsPushforward`, for the families of continuous maps
-from the cells, with the image of generators `SymplecticGeometry.MFSet.Family.Generator.pushforward`
-in place of `SymplecticGeometry.MFSet.CellMapFamily.pushforward`.
+The definitions and proofs follow those that the library first gave for the families of
+continuous maps from the cells, with the image of generators
+`SymplecticGeometry.MFSet.Family.Generator.pushforward` in place of
+`SymplecticGeometry.MFSet.CellMapFamily.pushforward`. The maps of chains of an MF-set on a space
+along a morphism of MF-sets, `SymplecticGeometry.MFSet.intChainsPushforward` and
+`SymplecticGeometry.MFSet.chainsPushforward`, are now those of this file for the morphism of
+families `SymplecticGeometry.MFSet.cellMapFamilyHomOver`.
 
 ## Main definitions
 
