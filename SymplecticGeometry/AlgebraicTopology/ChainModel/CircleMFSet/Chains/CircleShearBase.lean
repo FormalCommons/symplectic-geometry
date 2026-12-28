@@ -229,7 +229,7 @@ theorem intDifferential_comp_intChainsCircleShear (w : PLCell.circle.orientation
 
 /-! ### Naturality in morphisms of families -/
 
-universe v'
+universe v' v''
 
 variable {G' : Family.{0, v'} (B.circleShear c hc hc_top hc_add)}
 
@@ -245,6 +245,23 @@ def Hom.circleShearBase (φ : G.Hom G') : G.circleShearBase.Hom G'.circleShearBa
 theorem Hom.circleShearBase_app (φ : G.Hom G') (i : B.ι) (x : G.circleShearBase.obj i) :
     φ.circleShearBase.app i x = φ.app i x :=
   (rfl)
+
+variable (G) in
+/-- The morphism of families over `B` of the identity of `G` is the identity of
+`G.circleShearBase`. -/
+@[simp]
+theorem Hom.circleShearBase_id : (Hom.id G).circleShearBase = Hom.id G.circleShearBase :=
+  Hom.ext fun i x => by rw [Hom.circleShearBase_app, Hom.id_app, Hom.id_app]
+
+/-- The morphism of families over `B` of a composite `φ.comp ψ` is the composite of the morphisms
+of families over `B` of `φ` and of `ψ`. -/
+@[simp]
+theorem Hom.circleShearBase_comp {G'' : Family.{0, v''} (B.circleShear c hc hc_top hc_add)}
+    (φ : G.Hom G') (ψ : G'.Hom G'') :
+    (φ.comp ψ).circleShearBase = φ.circleShearBase.comp ψ.circleShearBase :=
+  Hom.ext fun i x => by
+    rw [Hom.circleShearBase_app, Hom.comp_app, Hom.comp_app, Hom.circleShearBase_app,
+      Hom.circleShearBase_app]
 
 /-- The shift of the image of a generator under `φ.circleShearBase` is the image of its shift
 under `φ`. -/
