@@ -1,0 +1,239 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Coord
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.PointToward
+import TauCeti.Combinatorics.Graph.Serre.Between
+
+/-!
+# The glued trajectory domain
+
+Let `D` be a trajectory domain, `a j ≥ 0` a real parameter at each break `j`, `t f` a complex
+parameter at each node, and suppose that radii fit the necks of the gluing parameters
+`D.glueParam a t` of `Glue/Param.lean` (`TreeCurve.NeckDiscs`). The glued trajectory domain
+`TrajectoryDomain.glue D h ha` is built in two steps.
+
+1. Smooth `D.toTreeCurve` by `TreeCurve.smoothing`, in the centred coordinates
+   `TreeCurve.centeredCoord` and with the homogeneous coordinates `TreeCurve.specialVector` of the
+   special points. Its components are the classes of components of `D` joined by nodes with
+   nonzero gluing parameter, each read in the coordinate of its base component, and a surviving
+   special point `p` of `D` sits on its class at `TreeCurve.smoothingPoint`.
+2. Move each special point of the smoothed tree by the change of coordinate
+   `TrajectoryDomain.glueCoord` of its class (`Glue/Coord.lean`), with
+   `TreeCurve.moveSpecialPoints`: the special point `p` goes to `TrajectoryDomain.gluePoint`,
+   the image of its position under `glueCoord`. A Möbius transformation is injective, so the
+   moved special points of a class stay pairwise distinct
+   (`TrajectoryDomain.gluePoint_injective`).
+
+The result is a trajectory domain. Its dual tree is that of the smoothed tree, and a class lies
+between the classes of the marks there exactly when it contains a cylinder of `D`
+(`TreeCurve.isBetween_serreGraph_smoothing_iff`). On such a class, the component nearest to the
+mark `x⁻` (`TreeCurve.exists_forall_isBetween_and_specialPoint_eq_pointToward`) lies between a
+cylinder of the class and `x⁻`, so it is itself a cylinder, and the projection of `x⁻` onto it
+is its point `0`: the mark `x⁻` or the flag point of the break before it, which survives the
+smoothing. The projection of `x⁻` onto the class of the smoothed tree is the position of that
+point (`TreeCurve.pointToward_smoothing`), which the change of coordinate sends to `0`
+(`TrajectoryDomain.glueCoord_smul_smoothingPoint_of_eq_zero`); moving the special points moves
+the projection with them (`TreeCurve.pointToward_moveSpecialPoints`). The same holds for `x⁺`
+and `∞`.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.gluePoint`: the position of a special point of the
+  smoothed tree in the coordinate of the glued cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glue`: the glued trajectory domain.
+
+## Main results
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.gluePoint_injective`: the moved special points of a
+  component of the smoothed tree are pairwise distinct.
+* `SymplecticGeometry.Floer.TrajectoryDomain.specialPoint_glue`: the special points of the glued
+  domain, on the classes of those of `D`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1 and §C.3.
+-/
+
+public noncomputable section
+
+open Set TauCeti NodalGluing SymplecticGeometry.StableCurve
+open scoped OnePoint
+
+namespace SymplecticGeometry.Floer
+
+namespace TrajectoryDomain
+
+variable {D : TrajectoryDomain} {a : Fin D.length → ℝ} {t : D.Flag → ℂ}
+  (h : ∃ r, D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+
+/-! ### The moved special points of the smoothed tree -/
+
+/-- **The position of a special point on the glued domain.** For a special point `p` of the
+tree `D.toTreeCurve` smoothed at the nodes with nonzero gluing parameter `D.glueParam a t`, the
+image of its position `TreeCurve.smoothingPoint` on its class under the change of coordinate
+`TrajectoryDomain.glueCoord` of the class. -/
+def gluePoint
+    (p : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
+      Bool ⊕ Fin 2) : OnePoint ℂ :=
+  let q := D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
+    D.eq_of_det_specialVector_eq_zero p
+  D.glueCoord a t (D.data.contractClass _ (D.marking.specialPoint q).1) •
+    D.smoothingPoint D.centeredCoord D.specialVector (D.glueParam a t) q
+
+theorem gluePoint_def
+    (p : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
+      Bool ⊕ Fin 2) :
+    gluePoint h p =
+      D.glueCoord a t (D.data.contractClass _ (D.marking.specialPoint
+        (D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero p)).1) •
+      D.smoothingPoint D.centeredCoord D.specialVector (D.glueParam a t)
+        (D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero p) :=
+  (rfl)
+
+/-- **The moved special points stay distinct.** Two special points of one component of the
+smoothed tree with the same position on the glued domain are equal: the change of coordinate of
+the component is injective, and the special points of the smoothed tree are distinct. -/
+theorem gluePoint_injective
+    (p q : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
+      Bool ⊕ Fin 2)
+    (h₁ : ((D.toTreeCurve.smoothing (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero).marking.specialPoint p).1 =
+        ((D.toTreeCurve.smoothing (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).marking.specialPoint q).1)
+    (h₂ : gluePoint h p = gluePoint h q) : p = q := by
+  refine (D.toTreeCurve.smoothing (D.glueParam a t) h
+    D.eq_of_det_specialVector_eq_zero).marking.specialPoint_injective ?_
+  rw [TreeCurve.specialPoint_smoothing, TreeCurve.specialPoint_smoothing] at h₁ ⊢
+  have hc := (Equiv.injective _) h₁
+  rw [gluePoint_def, gluePoint_def, hc] at h₂
+  exact Sigma.ext h₁ (heq_of_eq (smul_left_cancel _ h₂))
+
+/-! ### The glued domain -/
+
+
+/-- On a class between the classes of the marks in the smoothed tree, the component nearest to
+the mark of `l` is a cylinder of `D`, and the projection of the mark of `l` onto it is a special
+point that survives the smoothing. -/
+private theorem exists_cylinders_specialPoint_eq_pointToward
+    {c : D.data.ContractClass {f | D.glueParam a t f ≠ 0}}
+    (hc : (serreGraph (D.toTreeCurve.smoothing (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero).data).IsBetween
+        ((D.toTreeCurve.smoothing (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).marking.point 0).1
+        ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm c)
+        ((D.toTreeCurve.smoothing (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).marking.point 1).1) (l : Fin 2) :
+    ∃ i q, D.data.contractClass _ (D.cylinders i) = c ∧
+      D.marking.specialPoint q = ⟨D.cylinders i, D.pointToward (D.cylinders i) l⟩ ∧
+      ∀ e, q = .inl e → D.glueParam a t e.1 = 0 := by
+  obtain ⟨v, rfl, hv, q, hq, hqτ⟩ :=
+    TreeCurve.exists_forall_isBetween_and_specialPoint_eq_pointToward _ c l
+  have hm (l : Fin 2) : ((D.toTreeCurve.smoothing (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero).marking.point l).1 =
+      (D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.marking.point l).1) :=
+    (Equiv.eq_symm_apply _).2
+      (D.toTreeCurve.smoothingComponentEquiv_fst_marking_point_smoothing _ h _ l)
+  rw [hm, hm, TreeCurve.isBetween_serreGraph_smoothing_iff] at hc
+  obtain ⟨v', hv', hb⟩ := hc
+  have hb' : (serreGraph D.data).IsBetween (D.marking.point 0).1 v (D.marking.point 1).1 := by
+    fin_cases l
+    · exact hb.trans_left (hv v' hv')
+    · exact (hb.symm.trans_left (hv v' hv')).symm
+  obtain ⟨i, rfl⟩ := D.mem_range_cylinders_iff.2 hb'
+  exact ⟨i, q, rfl, hq, fun e he ↦ not_not.1 (hqτ e he)⟩
+
+/-- On a component between the components of the marks in the smoothed tree with moved special
+points, the projection of the mark of `l` is the image, under the change of coordinate of the
+class, of the position of the projection of the mark of `l` onto a cylinder of `D` in the
+class. -/
+private theorem exists_pointToward_moveSpecialPoints_gluePoint
+    {c : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).V}
+    (hc : (serreGraph ((D.toTreeCurve.smoothing (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero).moveSpecialPoints (gluePoint h)
+        (gluePoint_injective h)).data).IsBetween
+        (((D.toTreeCurve.smoothing (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).moveSpecialPoints (gluePoint h)
+            (gluePoint_injective h)).marking.point 0).1 c
+        (((D.toTreeCurve.smoothing (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).moveSpecialPoints (gluePoint h)
+            (gluePoint_injective h)).marking.point 1).1) (l : Fin 2) :
+    ∃ i q, D.marking.specialPoint q = ⟨D.cylinders i, D.pointToward (D.cylinders i) l⟩ ∧
+      ((D.toTreeCurve.smoothing (D.glueParam a t) h
+        D.eq_of_det_specialVector_eq_zero).moveSpecialPoints (gluePoint h)
+          (gluePoint_injective h)).pointToward c l =
+        D.glueCoord a t (D.data.contractClass _ (D.marking.specialPoint q).1) •
+          D.smoothingPoint D.centeredCoord D.specialVector (D.glueParam a t) q := by
+  have hc' := (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff _).1 hc
+  obtain ⟨c, rfl⟩ := (D.toTreeCurve.smoothingComponentEquiv _ h _).symm.surjective c
+  obtain ⟨i, q, rfl, hq, hqτ⟩ := exists_cylinders_specialPoint_eq_pointToward h hc' l
+  obtain ⟨q', rfl⟩ := D.toTreeCurve.exists_smoothingSpecialPointIndex_eq _ h
+    D.eq_of_det_specialVector_eq_zero hqτ
+  refine ⟨i, _, hq, ?_⟩
+  rw [TreeCurve.pointToward_moveSpecialPoints _ (q := q'), gluePoint_def]
+  rw [TreeCurve.specialPoint_smoothing, TreeCurve.pointToward_smoothing hq hqτ, hq]
+
+variable (D a t) in
+/-- **The glued trajectory domain.** For parameters `a ≥ 0` at the breaks and `t` at the nodes
+whose gluing parameters `D.glueParam a t` radii fit (`TreeCurve.NeckDiscs`): the tree of spheres
+`D.toTreeCurve` smoothed at the nodes with nonzero gluing parameter (`TreeCurve.smoothing`), in
+the centred coordinates, with each special point moved by the change of coordinate
+`TrajectoryDomain.glueCoord` of its class to `TrajectoryDomain.gluePoint`. The cylinders of `D`
+joined by glued breaks form one cylinder, each shifted as in `Glue/Coord.lean`.
+
+Its body is exposed, so that other files see that its components and nodes are those of the
+smoothed tree. -/
+@[expose]
+def glue (h : ∃ r, D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r)
+    (ha : 0 ≤ a) : TrajectoryDomain where
+  toTreeCurve := (D.toTreeCurve.smoothing (D.glueParam a t) h
+    D.eq_of_det_specialVector_eq_zero).moveSpecialPoints (gluePoint h) (gluePoint_injective h)
+  pointToward_zero_of_isBetween c hc := by
+    obtain ⟨i, q, hq, he⟩ := exists_pointToward_moveSpecialPoints_gluePoint h hc 0
+    rw [D.pointToward_cylinders_zero] at hq
+    exact he.trans (glueCoord_smul_smoothingPoint_of_eq_zero ha hq)
+  pointToward_one_of_isBetween c hc := by
+    obtain ⟨i, q, hq, he⟩ := exists_pointToward_moveSpecialPoints_gluePoint h hc 1
+    rw [D.pointToward_cylinders_one] at hq
+    exact he.trans (glueCoord_smul_smoothingPoint_of_eq_infty ha hq)
+
+variable (ha : 0 ≤ a)
+
+/-- The tree of spheres of the glued domain is the smoothed tree of `D` with its special points
+moved to their positions `TrajectoryDomain.gluePoint`. -/
+theorem toTreeCurve_glue :
+    (D.glue a t h ha).toTreeCurve = (D.toTreeCurve.smoothing (D.glueParam a t) h
+      D.eq_of_det_specialVector_eq_zero).moveSpecialPoints (gluePoint h) (gluePoint_injective h) :=
+  (rfl)
+
+/-- **The special points of the glued domain.** The special point of a branch or a label of the
+glued domain lies on the class of the corresponding special point `q` of `D`, at the image of
+the position of `q` on its class under the change of coordinate of the class. -/
+theorem specialPoint_glue
+    (p : (D.toTreeCurve.smoothing (D.glueParam a t) h D.eq_of_det_specialVector_eq_zero).Flag ×
+      Bool ⊕ Fin 2) :
+    (D.glue a t h ha).marking.specialPoint p =
+      ⟨(D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
+          D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.marking.specialPoint
+            (D.toTreeCurve.smoothingSpecialPointIndex (D.glueParam a t) h
+              D.eq_of_det_specialVector_eq_zero p)).1),
+        gluePoint h p⟩ :=
+  (TreeCurve.specialPoint_moveSpecialPoints (gluePoint_injective h) p).trans
+    -- `rfl` reduces the first projection of the pair that `specialPoint_smoothing` gives.
+    (by rw [TreeCurve.specialPoint_smoothing]; rfl)
+
+end TrajectoryDomain
+
+end SymplecticGeometry.Floer
+
+end

@@ -431,6 +431,15 @@ theorem smoothingSpecialPointIndex_inr (l : L) :
     C.smoothingSpecialPointIndex τ h hy (.inr l) = .inr l :=
   (rfl)
 
+/-- **The surviving special points name special points of the smoothed tree.** A mark of `C`,
+or a flag point of a node with `τ f = 0`, is the special point of `C` named by some branch or
+label of the smoothed tree. -/
+theorem exists_smoothingSpecialPointIndex_eq {q : C.Flag × Bool ⊕ L}
+    (hq : ∀ e, q = .inl e → τ e.1 = 0) : ∃ q', C.smoothingSpecialPointIndex τ h hy q' = q := by
+  obtain e | l := q
+  · exact ⟨.inl ((C.smoothingNodeEquiv τ h hy).symm ⟨e.1, hq e rfl⟩, e.2), by simp⟩
+  · exact ⟨.inr l, smoothingSpecialPointIndex_inr _ _ _ _ l⟩
+
 /-- **The special points of the smoothed tree.** The special point of a branch or a label of the
 smoothed tree lies on the class of the component of the corresponding special point of `C`, at
 the position of that special point on the class. -/
