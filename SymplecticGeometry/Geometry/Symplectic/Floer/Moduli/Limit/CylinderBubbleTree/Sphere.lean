@@ -30,7 +30,7 @@ tends at `z` to the sphere of the root at `∞`.
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`:
+* `exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`:
   there is `η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one subsequence along which
   every `z ∈ Z` carries an attached bubble tree of mass `m z` with gap `η`, every level at `z`
   whose unit disc keeps the mass up to `η` is attached to `v`, and the rescalings at `z` have a
@@ -111,7 +111,7 @@ point `y` with `(y.1, Int.fract y.2) ∉ Z`. There is `η₁ > 0` such that for 
   the point `T.w a` where `a` is found), and `v y` tends to the sphere of the root at `∞` as
   `y → z`, `y ≠ z`. -/
 theorem
-    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap
+    exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
         : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →

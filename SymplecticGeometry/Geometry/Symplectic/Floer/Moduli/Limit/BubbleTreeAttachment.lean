@@ -58,7 +58,7 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric`: a level whose
   root is an `IsConvergentRoot` is attached to its children at a point where the neck below it
   has the bounds of `IsSmallNeck`, with threshold `δ' ≤ δ`;
-* `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`: a
+* `IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric`: a
   bubble tree with neck energy below a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`,
   `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) of
   solutions for the data at parameters in `C` on an open neighbourhood in `D` of the limit of its
@@ -587,7 +587,7 @@ a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`). Then every child level is attache
 The proof applies `IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric`
 at each level, with the bounds of `IsSmallNeck` that `IsBubbleTreeNeck` gives there; the root of
 each child tree is again an `IsConvergentRoot` for `c₀`. -/
-theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+theorem IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
     (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
@@ -622,7 +622,7 @@ integrable on `Ω`, and let `c₀ ∈ Ω` and `η < δ₀`. Then every level
 attached, for the mass gap `η`, to its children at each of its bubbling points
 (`IsAttachedChild`).
 
-Unlike `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`,
+Unlike `IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric`,
 no tree and no neck bounds are given: at each level the bounds of `IsSmallNeck` come from
 `IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`. -/
 theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric

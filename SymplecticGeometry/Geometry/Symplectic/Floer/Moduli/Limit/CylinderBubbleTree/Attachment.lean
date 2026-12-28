@@ -30,7 +30,7 @@ to `v`: the limit of `v` at `z` is the limit at infinity of the root.
 
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
-* `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap`:
+* `exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_annulus_cylinderMap`:
   there are `δ₀ > 0` and `η₁ > 0` such that for every gap `η` and threshold `δ` with
   `0 < η ≤ η₁` and `η < δ ≤ δ₀` there is one subsequence along which every `z ∈ Z` carries an
   attached bubble tree of mass `m z` with gap `η` and neck energy below `δ`, together with the
@@ -59,8 +59,8 @@ compact `D` (`Floer.JHSimplex.exists_isUniformFloerData_cylinderJ_cylinderKt`). 
 closed ball about `0` whose interior holds `Z`, as
 `Floer.Trajectory.exists_isCompact_mem_cylinderKt_eq_isUniformFloerData_closedBall` does; the
 threshold `δ₀` is a positive number below the thresholds, for these data and each of the finitely
-many structures `σ.J (ℓ (z.1))`, of the
-library's `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`
+many structures `σ.J (ℓ (z.1))`, of the library's
+`IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric`
 (in the namespace `TauCeti.SmoothTwoForm`). The trees and the root-neck bounds are those of
 `exists_pos_forall_le_exists_strictMono_forall_mem_isBubbleTreeNeck_and_annulus_cylinderMap`;
 once their Hamiltonians are written as `σ.cylinderKt φ r_k`, the parametric theorem applies to them
@@ -125,9 +125,10 @@ holds for every `δ ≤ δ₀`, so a caller may take `δ` below a threshold of i
 takes the soft-rescaling hypotheses of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_pos_forall_eq_of_isBubbleLevel` from the neck
 bounds of the trees (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), as the library's
-`IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` does. -/
+`IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric` does.
+-/
 theorem
-    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_annulus_cylinderMap
+    exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_annulus_cylinderMap
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1} {β
         : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)} {x : (k : ℕ) →
@@ -192,7 +193,7 @@ theorem
   -- The attachment threshold for each of the finitely many frozen structures, and a threshold
   -- below all of them.
   have hatt (z : ℝ × ℝ) :=
-    σ.isNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+    σ.isNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric
       (J₀ := σ.J (ℓ.curve z.1)) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC
       (isCompact_closedBall 0 S) hF
   choose δz hδz hatt using hatt

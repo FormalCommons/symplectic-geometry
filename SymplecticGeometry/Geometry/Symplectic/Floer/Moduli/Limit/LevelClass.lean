@@ -25,7 +25,7 @@ for every `ε > 0` there is `R` such that, for all large `k`, the loop of `u_k` 
 `s ≤ -R` is `ε`-close to `γ₀`, and at a height `s ≥ R` to `γ₁`. These end hypotheses are what a
 single level, without breaking, gives. Let `T z` be balanced trees of spheres at the points
 `z ∈ Z`, along a subsequence `χ`, whose spheres are attached to each other and to `v`, as
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 gives.
 
 This file shows that, for an equiconnecting map `l` of `M` on `W` and all large `k`, the end loops

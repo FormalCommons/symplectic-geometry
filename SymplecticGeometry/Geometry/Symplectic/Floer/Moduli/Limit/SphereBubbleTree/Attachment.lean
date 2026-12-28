@@ -39,13 +39,13 @@ In the namespace `SymplecticGeometry.Floer.JHSimplex`:
   `z ∈ Z` of the disc of radius `R` of the rescalings at centres `0` and scales `1` whose unit disc
   keeps the mass `m z` up to a gap below `δ₀`, with limit `q'` at infinity, is attached to the
   limit `v` of the readings: `v y → q'` as `y → z`, `y ≠ z`;
-* `exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint`: for each radius `R`
+* `exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_onePoint`: for each radius `R`
   there is `δ₀ > 0`, depending only on `σ`, `e`, the structure `J₀` of the trees and `R`, such
   that, in either chart, a bubble tree of the readings at a point of the disc of radius `R` with
   neck energy below `δ₀` is attached;
-* `exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint`: there is `η₁ > 0` such
-  that for every gap `0 < η ≤ η₁` there is one subsequence along which the bubbling points of both
-  charts carry attached bubble trees of their masses with gap `η`.
+* `exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_onePoint`: there is
+  `η₁ > 0` such that for every gap `0 < η ≤ η₁` there is one subsequence along which the
+  bubbling points of both charts carry attached bubble trees of their masses with gap `η`.
 
 When `v` is the reading of a continuous sphere `w₀`, continuity of `w₀` makes the limit in the
 first result the value of `w₀` at the bubbling point;
@@ -68,7 +68,7 @@ In the chart `c = (g • ·)`, the reading of `w_k` is the affine reading of the
 the parameters and the regularity of given spheres, are
 `Floer.JHSimplex.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint`.
 The levels of a tree with small neck energy are then attached by the library's
-`IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric` (in the
+`IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric` (in the
 namespace `TauCeti.SmoothTwoForm`), with root centres `0`, root scales `1` and `c₀ = z`, and the
 trees with small neck energy are those of
 `exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint`.
@@ -176,7 +176,7 @@ attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`).
 
 The threshold `δ₀` depends only on `σ`, `e`, `J₀` and `R`: not on the spheres, the parameters
 `b_k`, the chart, the subsequence or the tree. -/
-theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ : JHSimplex ω n)
+theorem exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_onePoint (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) (J₀ : SmoothAlmostComplexStructure I M)
     (R : ℝ) :
     ∃ δ₀ > 0, ∀ ⦃b : ℕ → orderPolytope (Fin n)⦄ ⦃w : ℕ → OnePoint ℂ → M⦄,
@@ -195,7 +195,7 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
   obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hreg⟩ :=
     σ.exists_isUniformFloerData_closedBall_forall_eventually_contMDiffOn_onePoint he R
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
-    σ.isNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+    σ.isNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric
       (J₀ := J₀) (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R)
       hF
   refine ⟨δ₀, hδ₀, fun b w hw hhol c hc χ z hzR η δ m htree hδ ↦ ?_⟩
@@ -212,7 +212,7 @@ every point `z` of `Z` in `V` carries a bubble tree of mass `m z` with mass gap 
 are attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`), for the affine readings
 `y ↦ w_{χ k} y`, and every point `z` of `Z'` in `V'` one of mass `m' z` for the readings
 `y ↦ w_{χ k} (invChart.symm y)` at `∞`, for the zero Hamiltonians and the structure `σ.J b₀`. -/
-theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
+theorem exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_onePoint
     (σ : JHSimplex ω n) (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {b : ℕ → orderPolytope (Fin n)} {b₀ : orderPolytope (Fin n)} (hb : Tendsto b atTop (𝓝 b₀))
     {w : ℕ → OnePoint ℂ → M} (hw : ∀ k, ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (w k))
@@ -247,7 +247,7 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
   have hR {z : ℝ × ℝ} (hz : z ∈ Z ∪ Z') : z ∈ equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) R :=
     hZR (Finset.mem_coe.2 hz)
   obtain ⟨δ₀, hδ₀, hatt⟩ :=
-    σ.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint he he_inj (σ.J b₀) R
+    σ.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_onePoint he he_inj (σ.J b₀) R
   obtain ⟨η₁, hη₁, htree⟩ := σ.exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint he
     he_inj hb hw hhol hV hV' hvint hvint' hm hm' hm₀ hm₀'
   refine ⟨min η₁ (δ₀ / 2), lt_min hη₁ (half_pos hδ₀), fun η hη hηη₁ ↦ ?_⟩

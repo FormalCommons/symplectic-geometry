@@ -770,7 +770,7 @@ Each entry has this form:
   of the tangent bundle. The form, its normalization, the area of a line and
   the map `TauCeti.deRhamHom` are the classical ones; the sign is that of
   Tau Ceti's integral classes. The library's
-  `Projectivization.hyperplaneClass`, minus Tau Ceti's Euler class of the
+  `Projectivization.integralHyperplaneClass`, minus Tau Ceti's Euler class of the
   tautological line, is minus the classical hyperplane class. So the plan's
   equation, for the classical $h$, is what the first theorem says: where
   the plan has $h$, read $-h$ for the library's class, in both theorems.
