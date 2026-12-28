@@ -587,15 +587,22 @@ theorem le_cutHeight_last {K : ℕ} (b : Fin K → ℝ) (s : ℝ) : s ≤ cutHei
   | zero => simp
   | succ K => simp
 
-/-- The clamp to the piece above the height `b j` lies between `b j` and the larger of `b j` and
-the height it clamps. -/
-theorem le_cutHeight_succ_and_cutHeight_succ_le {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
-    b j ≤ cutHeight b j.succ s ∧ cutHeight b j.succ s ≤ max s (b j) := by
+/-- The clamp to the piece above the height `b j` lies above `b j`. -/
+theorem le_cutHeight_succ {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    b j ≤ cutHeight b j.succ s := by
+  simp only [cutHeight_def, Fin.val_succ, Nat.add_one_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
+    Fin.eta]
+  split_ifs <;> exact le_max_right _ _
+
+/-- The clamp to the piece above the height `b j` lies below the larger of `b j` and the height
+it clamps. -/
+theorem cutHeight_succ_le {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    cutHeight b j.succ s ≤ max s (b j) := by
   simp only [cutHeight_def, Fin.val_succ, Nat.add_one_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
     Fin.eta]
   split_ifs
-  · exact ⟨le_max_right _ _, max_le_max (min_le_left _ _) le_rfl⟩
-  · exact ⟨le_max_right _ _, le_rfl⟩
+  · exact max_le_max (min_le_left _ _) le_rfl
+  · exact le_rfl
 
 /-- The clamp to the piece below the height `b j` lies above the smaller of `b j` and the height
 it clamps. -/

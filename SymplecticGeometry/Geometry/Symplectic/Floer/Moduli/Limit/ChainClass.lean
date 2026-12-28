@@ -238,7 +238,8 @@ theorem exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sph
       obtain ⟨R, hR⟩ := hneck j ε hε
       refine ⟨R, ?_⟩
       filter_upwards [hR, hfar R] with k hk ⟨_, hb⟩ s hs t
-      obtain ⟨h₁, h₂⟩ := le_cutHeight_succ_and_cutHeight_succ_le (b k) j (c j.succ k + s)
+      have h₁ := le_cutHeight_succ (b k) j (c j.succ k + s)
+      have h₂ := cutHeight_succ_le (b k) j (c j.succ k + s)
       exact hk _ (by linarith [(hb j).1]) (h₂.trans (max_le (by linarith) (hb j).2)) t
   -- Above its level, each piece stays in the neck above it, or in the upper end.
   have hU₁ : ∀ j : Fin (K + 1), ∀ ε > 0, ∃ R, ∀ᶠ k in atTop, ∀ s ≥ R, ∀ t : ℝ,
