@@ -64,6 +64,9 @@ diagonal action is again written as a trivial bundle, over a base with one more 
 * `SymplecticGeometry.CircleCell.prodTotalIso_face_comp_faceProdIso`: the faces of
   `prodTotalIso`, read through `PLCell.faceProdIso` and `PLCell.faceProdCircleIso`, are the
   isomorphisms `prodTotalIso` of the faces.
+* `SymplecticGeometry.CircleCell.prod_prod_comp_prodTotalIso`,
+  `SymplecticGeometry.CircleCell.circleShear_comp_circleShear_comp_prodTotalIso`: the naturality
+  of `prodTotalIso` in isomorphisms of the bases, and its compatibility with shears.
 * `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`: the associator of circle
   cells is compatible with the isomorphisms of total cells and the associator of cells.
 
@@ -230,6 +233,38 @@ theorem prodAssocBaseIso_apply
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2 p.1.1.2) := by
   simp [prodAssocBaseIso]
 
+/-- The inverse of `prodAssocBaseIso` is `((n, (n', n'', v)), w) ↦ ((n, n', w - v), n'', v)`. -/
+-- The difference is written with its type, as the sum in `prodAssocBaseIso_apply`.
+@[simp]
+theorem inv_prodAssocBaseIso_apply
+    (q : (X.base.prod ((X'.base.prod X''.base).prod PLCell.circle)).prod PLCell.circle) :
+    inv (prodAssocBaseIso X X' X'') q =
+      ((((q.1.1, q.1.2.1.1),
+        HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
+        q.1.2.2) := by
+  conv_lhs => rw [← show prodAssocBaseIso X X' X'' ((((q.1.1, q.1.2.1.1),
+      HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.2 q.1.2.2), q.1.2.1.2),
+        q.1.2.2) = q from (prodAssocBaseIso_apply X X' X'' _).trans
+      (Prod.ext rfl (add_sub_cancel _ _))]
+  exact IsIso.hom_inv_id_apply _ _
+
+/-- The order isomorphism of the indices of `prodAssocBaseIso` maps the stratum
+`((((s, s'), r), s''), r')` to `((s, ((s', s''), r')), r)`: the strata of the two circle factors
+trade places, as the coordinates `u` and `v` do. -/
+@[simp]
+theorem prodAssocBaseIso_idxIso_apply_mk (s : X.base.Idx) (s' : X'.base.Idx)
+    (s'' : X''.base.Idx) (r r' : PLCell.circle.Idx) :
+    (prodAssocBaseIso X X' X'').idxIso
+        ((((((((s, s') : (X.base.prod X'.base).Idx), r) :
+          ((X.base.prod X'.base).prod PLCell.circle).Idx), s'') :
+          (((X.base.prod X'.base).prod PLCell.circle).prod X''.base).Idx), r') :
+          ((((X.base.prod X'.base).prod PLCell.circle).prod X''.base).prod PLCell.circle).Idx) =
+      (((s, ((((s', s'') : (X'.base.prod X''.base).Idx), r') :
+          ((X'.base.prod X''.base).prod PLCell.circle).Idx)) :
+          (X.base.prod ((X'.base.prod X''.base).prod PLCell.circle)).Idx), r) := by
+  simp [prodAssocBaseIso, PLCell.comp_idxIso, PLCell.Iso.prod_idxIso_apply_mk,
+    PLCell.circleShear_idxIso]
+
 end ProdAssocBase
 
 /-! ### The product of two circle cells -/
@@ -366,6 +401,60 @@ theorem prodTotalIso_face_comp_faceProdIso (s : X.base.Idx) (s' : X'.base.Idx) :
       refine Prod.ext (Prod.ext (Subtype.ext ?_) ?_) (Prod.ext (Subtype.ext ?_) ?_) <;>
         simp [PLCell.eqToHom_face_apply_coe h]
   exact key X.base X'.base s s' (prodTotalIso_idxIso_apply_mk X X' s s' ⊤ ⊤)
+
+variable {X X'} in
+/-- Naturality of `prodTotalIso` in isomorphisms of the bases: for `f : N ⟶ M` and `f' : N' ⟶ M'`
+between the bases of circle cells `X`, `Z` and `X'`, `Z'`,
+`((f × f') × id) × id ≫ prodTotalIso Z Z' = prodTotalIso X X' ≫ (f × id) × (f' × id)`. -/
+@[reassoc]
+theorem prod_prod_comp_prodTotalIso {Z : CircleCell Y} {Z' : CircleCell Y'}
+    (f : X.base ⟶ Z.base) (f' : X'.base ⟶ Z'.base) :
+    PLCell.Iso.prod (PLCell.Iso.prod (PLCell.Iso.prod f f') (𝟙 PLCell.circle))
+        (𝟙 PLCell.circle) ≫ Z.prodTotalIso Z' =
+      X.prodTotalIso X' ≫
+        PLCell.Iso.prod (PLCell.Iso.prod f (𝟙 PLCell.circle))
+          (PLCell.Iso.prod f' (𝟙 PLCell.circle)) :=
+  ConcreteCategory.hom_ext _ _ fun p => by
+    simp only [CategoryTheory.comp_apply]
+    -- The point `p` is taken as a point of the total cell of `X.prod X'`, the source of
+    -- `prodTotalIso`, so that `prodTotalIso_apply` applies to it.
+    exact (show ∀ q : (X.prod X').total,
+        Z.prodTotalIso Z' (PLCell.Iso.prod (PLCell.Iso.prod (PLCell.Iso.prod f f')
+            (𝟙 PLCell.circle)) (𝟙 PLCell.circle) q) =
+          PLCell.Iso.prod (PLCell.Iso.prod f (𝟙 PLCell.circle))
+            (PLCell.Iso.prod f' (𝟙 PLCell.circle)) (X.prodTotalIso X' q)
+      from fun q => by simp) p
+
+variable {X X'} in
+/-- The isomorphism `prodTotalIso` carries the shear of the outer circle coordinate of the total
+cell of `X.prod X'` by `h'` on the base of `X'`, followed by the shear of the inner circle
+coordinate by `(n, n') ↦ h n - h' n'`, to the product of the shears of the total cells of `X` and
+`X'` by `h` and `h'`: both send `(n, n', u, w)` to `((n, h n + u + w), (n', h' n' + w))`. -/
+@[reassoc]
+theorem circleShear_comp_circleShear_comp_prodTotalIso {h : X.base → AddCircle (1 : ℝ)}
+    (hh : X.base.triangulation.IsPLMap OrderedTriangulation.addCircle h)
+    {h' : X'.base → AddCircle (1 : ℝ)}
+    (hh' : X'.base.triangulation.IsPLMap OrderedTriangulation.addCircle h') :
+    PLCell.circleShear (X.prod X').base
+        (hh'.comp (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_fst)) ≫
+        PLCell.Iso.prod (PLCell.circleShear (X.base.prod X'.base)
+          ((hh.comp PLCell.isPLMap_prod_fst).addCircle_sub (hh'.comp PLCell.isPLMap_prod_snd)))
+          (𝟙 PLCell.circle) ≫ X.prodTotalIso X' =
+      X.prodTotalIso X' ≫ PLCell.Iso.prod (PLCell.circleShear X.base hh)
+        (PLCell.circleShear X'.base hh') :=
+  ConcreteCategory.hom_ext _ _ fun p => by
+    simp only [CategoryTheory.comp_apply]
+    have key : ∀ a a' u w : AddCircle (1 : ℝ), a - a' + u + (a' + w) = a + (u + w) :=
+      fun _ _ _ _ => by abel
+    -- The point `p` is taken as a point of the total cell of `X.prod X'`, as above.
+    exact (show ∀ q : (X.prod X').total,
+        X.prodTotalIso X' (PLCell.Iso.prod (PLCell.circleShear (X.base.prod X'.base)
+          ((hh.comp PLCell.isPLMap_prod_fst).addCircle_sub (hh'.comp PLCell.isPLMap_prod_snd)))
+          (𝟙 PLCell.circle) (PLCell.circleShear (X.prod X').base
+            (hh'.comp (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_fst)) q)) =
+          PLCell.Iso.prod (PLCell.circleShear X.base hh) (PLCell.circleShear X'.base hh')
+            (X.prodTotalIso X' q)
+      from fun q => by simp [key]) p
 
 variable [MulAction Circle Y'] [ContinuousSMul Circle Y']
 
