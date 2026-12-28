@@ -62,6 +62,8 @@ function that vanishes on constant maps stay the same.
   level has the same sum over the levels of both trees.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsAttached.erase`: when the erased level's sphere is
   constant, the other spheres stay attached.
+* `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_erase`: when the erased level's sphere
+  is constant, the non-constant spheres of both trees are the same.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_contraction`: the contraction of all constant
   levels with fewer than two children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_root_contraction`: the erasure of a constant
@@ -337,6 +339,15 @@ theorem IsAttached.erase_root_infty (hu : T.IsAttached u) (hc : ∀ z z', u a z 
   · rw [hu.apply_infty (T.parent_eraseRoot_val_of_eq h), hc _ ∞, h]
   · rw [T.eraseRoot_val_of_ne h]
 
+/-- **Taking out a level with a constant sphere keeps the non-constant spheres**: the levels of
+the tree with `a` taken out that have a non-constant sphere correspond one to one, through
+`eraseEquiv`, to those of `T`. So the sums over the spheres of a function that vanishes on
+constant maps are the same (`HasSameSpheres.hasSphereSum`). -/
+theorem hasSameSpheres_erase (hc : ∀ z z', u a z = u a z') :
+    HasSameSpheres (fun i : (T.erase a hsub hroot).ι ↦ u (eraseEquiv i).val) u :=
+  hasSameSpheres_comp_of_injective u (Subtype.val_injective.comp eraseEquiv.injective)
+    fun b hb ↦ ⟨eraseEquiv.symm ⟨b, fun h ↦ hb _ (h ▸ funext fun z ↦ hc z ∞)⟩, by simp⟩
+
 /-- **Contraction of the constant levels with fewer than two children.** Given spheres `u` on the
 levels of a rooted tree of bubble levels `T` that are attached and not all constant, there are a
 rooted tree `T'` and an injective map `f` from its levels to those of `T` such that:
@@ -428,10 +439,8 @@ theorem exists_root_contraction (T : BubbleLevelTree w₀) {u : T.ι → OnePoin
       push Not at hb
       rcases hne with ⟨a, ha⟩ | hne
       exacts [ha (T.eq_root_of_forall_parent_ne_some_root hb a), hne hc]
-    -- Every level other than the root, whose sphere is constant, is kept.
     have hss : HasSameSpheres (fun b : (T.erase T.root hsub hroot).ι ↦ u (eraseEquiv b).val) u :=
-      hasSameSpheres_comp_of_injective u (Subtype.val_injective.comp eraseEquiv.injective)
-        fun a ha ↦ ⟨eraseEquiv.symm ⟨a, fun h ↦ ha _ (h ▸ funext fun z ↦ hc z ∞)⟩, by simp⟩
+      hasSameSpheres_erase hc
     refine ⟨T.erase T.root hsub hroot, fun b ↦ (eraseEquiv b).val,
       Subtype.val_injective.comp eraseEquiv.injective,
       fun a ha ↦ ⟨eraseEquiv.symm ⟨a, ha⟩, by simp⟩, fun h ↦ absurd (h hc) (by omega),
