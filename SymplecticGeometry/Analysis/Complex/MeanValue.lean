@@ -208,7 +208,9 @@ theorem DiffContOnCl.norm_fderiv_sq_le_setAverage_ball (hh : DiffContOnCl ℂ h 
   have hd : DifferentiableOn ℂ h (ball c (r / 2)) :=
     hh.differentiableOn.mono (ball_subset_ball (by linarith))
   have hf := TauCeti.norm_fderiv_le_of_forall_mem_ball_norm_le hd hr2 hbound
-  calc ‖fderiv ℂ h c‖ ^ 2 ≤ (2 * √(2 ^ finrank ℝ V * A) / (r / 2)) ^ 2 := by gcongr
+  calc ‖fderiv ℂ h c‖ ^ 2 ≤ (2 * √(2 ^ finrank ℝ V * A) / (r / 2)) ^ 2 := by
+        gcongr
+        exact hf.trans (by gcongr; linarith [Real.sqrt_nonneg (2 ^ finrank ℝ V * A)])
     _ = 16 * 2 ^ finrank ℝ V * r⁻¹ ^ 2 * A := by
         rw [div_pow, mul_pow, Real.sq_sqrt (by positivity)]
         field_simp

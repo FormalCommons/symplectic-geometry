@@ -75,7 +75,7 @@ follows `ContMDiffWithinAt.mpullback_vectorField_preimage`, with the invertibili
 differential given by `IsLocalDiffeomorph.isInvertible_mfderiv` and
 `IsLocalDiffeomorphAt.isInvertible_mfderiv`. The last is Mathlib's
 `IsMIntegralCurveOn.map_of_mfderiv_eq` in one direction and Tau Ceti's
-`IsLocalDiffeomorph.isMIntegralCurveOn_of_comp` in the other.
+`IsMIntegralCurveOn.of_comp` in the other.
 
 ## References
 
@@ -288,9 +288,12 @@ theorem isMIntegralCurveOn_mpullback_subtypeVal_iff {U : Opens M}
       IsMIntegralCurveOn (Subtype.val ∘ γ) V s := by
   refine ⟨fun h ↦ h.map_of_mfderiv_eq (fun _ _ ↦ mdifferentiableAt_subtypeVal)
     (fun t _ ↦ mfderiv_subtypeVal_mpullback_subtypeVal V (γ t)), fun h ↦ ?_⟩
-  exact (TauCeti.isLocalDiffeomorph_subtype_val (n := 1)).isMIntegralCurveOn_of_comp one_ne_zero
-    (fun t _ ↦ mfderiv_subtypeVal_mpullback_subtypeVal V (γ t))
-    (Topology.IsInducing.subtypeVal.continuousOn_iff.2 h.continuousOn) h
+  refine h.of_comp (fun t _ ↦ ?_) (fun t _ ↦ mfderiv_subtypeVal_mpullback_subtypeVal V (γ t))
+    (Topology.IsInducing.subtypeVal.continuousOn_iff.2 h.continuousOn)
+  rw [← (TauCeti.isLocalDiffeomorph_subtype_val (n := 1) (γ t)).mfderivToContinuousLinearEquiv_coe
+    one_ne_zero]
+  exact (TauCeti.isLocalDiffeomorph_subtype_val (n := 1) (γ t)).mfderivToContinuousLinearEquiv
+    one_ne_zero |>.toHomeomorph.isEmbedding
 
 /-- A curve `γ` in an open set `U` is an integral curve on `s` of a vector field `X` on `U`
 exactly when, read in `M`, it is an integral curve on `s` of the extension by zero of `X`. -/
