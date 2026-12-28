@@ -33,6 +33,12 @@ addition on the circle is (`SymplecticGeometry.OrderedTriangulation.isPLMap_addC
 followed by the product of `φ` with the identity of the circle; its homeomorphism is Tau Ceti's
 shear `TauCeti.prodVAddHomeomorph`.
 
+A circle cell into `Y` can be composed with a continuous map `e : Y → Z`
+(`SymplecticGeometry.CircleCell.postcomp`), over the same base. When `e` is equivariant, a
+morphism of circle cells gives a morphism of the composed circle cells, with the same isomorphism
+of bases and the same shift (`SymplecticGeometry.CircleCell.Hom.postcomp`), functorially, and with
+the same isomorphism of total cells (`SymplecticGeometry.CircleCell.Hom.totalIso_postcomp`).
+
 The **face** of a circle cell at a stratum `s` of its base
 (`SymplecticGeometry.CircleCell.face`) is the circle cell over the face of the base at `s`, with
 the restriction of `g`. Its total cell is the face of the total cell at `(s, ⊤)`
@@ -57,6 +63,8 @@ products with it are defined.
   circle cells, and the groupoid of circle cells.
 * `SymplecticGeometry.CircleCell.Hom.totalIso`, `SymplecticGeometry.CircleCell.totalFunctor`: the
   isomorphism of total cells induced by a morphism, as a functor.
+* `SymplecticGeometry.CircleCell.postcomp`, `SymplecticGeometry.CircleCell.Hom.postcomp`: circle
+  cells and their morphisms composed with a map of spaces.
 * `SymplecticGeometry.CircleCell.face`, `SymplecticGeometry.CircleCell.Hom.face`: faces of circle
   cells and of their morphisms.
 * `SymplecticGeometry.CircleCell.faceTotalIso`: the face of the total cell at `(s, ⊤)` is the
@@ -324,6 +332,13 @@ theorem Hom.totalIso_comp (f : X ⟶ X') (g : X' ⟶ X'') :
     Hom.totalIso (f ≫ g) = Hom.totalIso f ≫ Hom.totalIso g :=
   ConcreteCategory.hom_ext _ _ fun p => by simp [Hom.totalIso_apply, add_assoc, add_left_comm]
 
+/-- The isomorphism of total cells of the morphism `eqToHom h` of circle cells is `eqToHom` of the
+equality of the total cells. -/
+theorem Hom.totalIso_eqToHom (h : X = X') :
+    Hom.totalIso (eqToHom h) = eqToHom (congrArg total h) := by
+  subst h
+  rw [eqToHom_refl, eqToHom_refl, Hom.totalIso_id]
+
 variable (Y) in
 /-- Taking total cells is a functor from the groupoid of circle cells to that of cells. -/
 @[expose]
@@ -342,6 +357,98 @@ theorem totalFunctor_map (f : X ⟶ X') : (totalFunctor Y).map f = Hom.totalIso 
   (rfl)
 
 end TotalIso
+
+/-! ### Composition with a map of spaces -/
+
+section Postcomp
+
+variable {Z : Type*} [TopologicalSpace Z]
+
+/-- The circle cell into `Z` obtained from a circle cell into `Y` by composing its map with a
+continuous map `e : Y → Z`, over the same base. The body is exposed, and `implicit_reducible`, so
+that points of its base are those of the base of `X`. -/
+@[expose, implicit_reducible]
+def postcomp (X : CircleCell Y) (e : C(Y, Z)) : CircleCell Z where
+  base := X.base
+  map := e.comp X.map
+
+@[simp]
+theorem postcomp_base (X : CircleCell Y) (e : C(Y, Z)) : (X.postcomp e).base = X.base :=
+  (rfl)
+
+@[simp]
+theorem postcomp_map_apply (X : CircleCell Y) (e : C(Y, Z)) (n : X.base) :
+    (X.postcomp e).map n = e (X.map n) :=
+  (rfl)
+
+/-- The total cell of `X.postcomp e` is the total cell of `X`. -/
+@[simp]
+theorem postcomp_total (X : CircleCell Y) (e : C(Y, Z)) : (X.postcomp e).total = X.total :=
+  (rfl)
+
+/-- Composing a circle cell with `e` and then with `e'` is composing it with `e' ∘ e`. -/
+@[simp]
+theorem postcomp_postcomp {W : Type*} [TopologicalSpace W] (X : CircleCell Y) (e : C(Y, Z))
+    (e' : C(Z, W)) : (X.postcomp e).postcomp e' = X.postcomp (e'.comp e) :=
+  (rfl)
+
+/-- For an equivariant map `e`, the equivariant map of `X.postcomp e` is the equivariant map of
+the circle cell followed by `e`. -/
+theorem totalMap_postcomp_apply [MulAction Circle Y] [ContinuousSMul Circle Y] [MulAction Circle Z]
+    [ContinuousSMul Circle Z] (X : CircleCell Y) {e : C(Y, Z)}
+    (he : ∀ (c : Circle) (y : Y), e (c • y) = c • e y) (p : X.total) :
+    (X.postcomp e).totalMap p = e (X.totalMap p) := by
+  rw [totalMap_apply, totalMap_apply, postcomp_map_apply, he]
+
+variable [MulAction Circle Y] [MulAction Circle Z] {X X' X'' : CircleCell Y}
+
+/-- A morphism `(φ, h)` of circle cells from `X` to `X'`, composed with an equivariant map `e`:
+the morphism `(φ, h)` from `X.postcomp e` to `X'.postcomp e`. -/
+def Hom.postcomp (f : X ⟶ X') {e : C(Y, Z)} (he : ∀ (c : Circle) (y : Y), e (c • y) = c • e y) :
+    X.postcomp e ⟶ X'.postcomp e where
+  baseIso := (Hom.baseIso f : X.base ⟶ X'.base)
+  shift := (Hom.shift f : X.base → AddCircle (1 : ℝ))
+  isPLMap_shift := Hom.isPLMap_shift f
+  smul_map_baseIso n := by
+    rw [postcomp_map_apply, postcomp_map_apply, ← he, Hom.smul_map_baseIso]
+
+variable {e : C(Y, Z)} (he : ∀ (c : Circle) (y : Y), e (c • y) = c • e y)
+
+@[simp]
+theorem Hom.postcomp_baseIso (f : X ⟶ X') :
+    Hom.baseIso (Hom.postcomp f he) = (Hom.baseIso f : X.base ⟶ X'.base) :=
+  (rfl)
+
+@[simp]
+theorem Hom.postcomp_shift (f : X ⟶ X') :
+    Hom.shift (Hom.postcomp f he) = (Hom.shift f : X.base → AddCircle (1 : ℝ)) :=
+  (rfl)
+
+@[simp]
+theorem Hom.postcomp_id (X : CircleCell Y) : Hom.postcomp (𝟙 X) he = 𝟙 (X.postcomp e) :=
+  -- The bases of `X.postcomp e` and `X` agree by definition (`postcomp_base`), which `rw`
+  -- cannot use under `𝟙`, since the type of the identity depends on the base.
+  hom_ext (by rw [Hom.postcomp_baseIso, id_baseIso, id_baseIso]; rfl)
+    (funext fun n => by rw [Hom.postcomp_shift, id_shift_apply, id_shift_apply])
+
+@[simp]
+theorem Hom.postcomp_comp (f : X ⟶ X') (g : X' ⟶ X'') :
+    Hom.postcomp (f ≫ g) he = Hom.postcomp f he ≫ Hom.postcomp g he :=
+  hom_ext (by rw [Hom.postcomp_baseIso, comp_baseIso, comp_baseIso, Hom.postcomp_baseIso,
+      Hom.postcomp_baseIso])
+    (funext fun n => by
+      rw [Hom.postcomp_shift, comp_shift_apply, comp_shift_apply, Hom.postcomp_shift,
+        Hom.postcomp_shift, Hom.postcomp_baseIso])
+
+/-- The isomorphism of total cells of `Hom.postcomp f he` is that of `f`, since `X.postcomp e`
+and `X` have the same total cell (`CircleCell.postcomp_total`). -/
+@[simp]
+theorem Hom.totalIso_postcomp (f : X ⟶ X') :
+    Hom.totalIso (Hom.postcomp f he) = (Hom.totalIso f : X.total ⟶ X'.total) :=
+  ConcreteCategory.hom_ext _ _ fun p => by
+    rw [Hom.totalIso_apply, Hom.totalIso_apply, Hom.postcomp_baseIso, Hom.postcomp_shift]
+
+end Postcomp
 
 /-! ### Faces -/
 
@@ -492,6 +599,13 @@ theorem Hom.face_inv (f : X ⟶ X') (s : X.base.Idx) :
   · refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
     simp
   · simp
+
+/-- The first coordinate of the image of a stratum `s` under the isomorphism of total cells of a
+morphism `(φ, h)` of circle cells is the image of the first coordinate of `s` under `φ`. -/
+theorem Hom.totalIso_idxIso_apply_fst (f : X ⟶ X') (s : X.total.Idx) :
+    ((Hom.totalIso f).idxIso s : X'.base.Idx × PLCell.circle.Idx).1 =
+      (Hom.baseIso f).idxIso (s : X.base.Idx × PLCell.circle.Idx).1 := by
+  rw [Hom.totalIso_idxIso, OrderIso.prodCongr_apply, Prod.map_fst]
 
 /-- The index of the face at `(s, ⊤)` under the isomorphism of total cells of a morphism of
 circle cells is `(φ s, ⊤)`. -/

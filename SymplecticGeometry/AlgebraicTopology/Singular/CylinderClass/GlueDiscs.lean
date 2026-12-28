@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.AsymptoticDisc
-public import SymplecticGeometry.Data.Set.Pairwise.Index
-import Mathlib.Topology.LocallyFinite
+public import SymplecticGeometry.Topology.Piecewise
 import SymplecticGeometry.Analysis.Complex.Basic
 
 /-!
@@ -27,9 +26,8 @@ its loops tend to the same loops as those of `w`. Its class `ofAsymptotic` then 
 of `w` by the sum of the spherical classes of the doubled discs, by
 `coe_ofAsymptotic_vsub_ofAsymptotic_eq_sum_sphericalClass_doubledDisc` (in the same namespace).
 
-Continuity is that of a map that is continuous on each set of a locally finite family of closed
-sets (`LocallyFinite.continuousOn_iUnion`), here the translates of the discs, and on the closure
-of the complement of their union, where it is `w`.
+The glued cylinder is the patch `Set.patch` of `w` on the translates of the discs, which form a
+locally finite family; its continuity is `Set.continuous_patch`.
 
 ## Main definitions and results
 
@@ -40,7 +38,7 @@ All in the namespace `SymplecticGeometry.CylinderClass`.
   `isClosed_discTranslates`, `locallyFinite_discTranslates`: they are closed, and for finitely
   many discs in one strip they form a locally finite family.
 * `glueDiscs`: the cylinder that is `g i` on the translates of the disc `i` and `w` elsewhere,
-  the gluing `Option.elim (Set.indexOf (discTranslates z r) q)`.
+  the patch `Set.patch` of `w` on `discTranslates z r`.
 * `glueDiscs_apply_of_mem`, `glueDiscs_apply_of_notMem`: its values on and off the discs.
 * `continuous_glueDiscs`, `glueDiscs_apply_add_one`, `exists_forall_glueDiscs_eq`,
   `tendsto_glueDiscs_atBot`, `tendsto_glueDiscs_atTop`: it is continuous, `1`-periodic in `t`,
@@ -107,25 +105,24 @@ theorem pairwise_disjoint_discTranslates {c : ℝ}
   rfl
 
 /-- The cylinder obtained from `w : ℝ × ℝ → X` by putting `g i` on the translates
-`closedBall (z i + k i) (r i)`, `k : ℤ`, of the discs `closedBall (z i) (r i)`: at a point `(s, t)`
-of `discTranslates z r (i, k)`, chosen by `Set.indexOf`, its value is `g i (s + (t - k) i)`;
-elsewhere it is `w`. It is meant for pairwise disjoint discs in one open strip `c < im < c + 1`,
-where at most one pair `(i, k)` fits each point (`glueDiscs_apply_of_mem`). -/
-def glueDiscs (w : ℝ × ℝ → X) (z : ι → ℂ) (r : ι → ℝ) (g : ι → ℂ → X) (q : ℝ × ℝ) : X :=
-  (indexOf (discTranslates z r) q).elim (w q) fun ik ↦ g ik.1 ⟨q.1, q.2 - ik.2⟩
+`closedBall (z i + k i) (r i)`, `k : ℤ`, of the discs `closedBall (z i) (r i)`: the patch
+`Set.patch` of `w` that at a point `(s, t)` of `discTranslates z r (i, k)`, chosen by
+`Set.indexOf`, is `g i (s + (t - k) i)`, and elsewhere is `w`. It is meant for pairwise disjoint
+discs in one open strip `c < im < c + 1`, where at most one pair `(i, k)` fits each point
+(`glueDiscs_apply_of_mem`). -/
+def glueDiscs (w : ℝ × ℝ → X) (z : ι → ℂ) (r : ι → ℝ) (g : ι → ℂ → X) : ℝ × ℝ → X :=
+  patch w (discTranslates z r) fun ik q ↦ g ik.1 ⟨q.1, q.2 - ik.2⟩
 
-theorem glueDiscs_def (q : ℝ × ℝ) :
-    glueDiscs w z r g q =
-      (indexOf (discTranslates z r) q).elim (w q) fun ik ↦ g ik.1 ⟨q.1, q.2 - ik.2⟩ :=
+theorem glueDiscs_def :
+    glueDiscs w z r g = patch w (discTranslates z r) fun ik q ↦ g ik.1 ⟨q.1, q.2 - ik.2⟩ :=
   (rfl)
 
 /-- Off every translate of the discs, the glued cylinder is `w`. -/
 theorem glueDiscs_apply_of_forall_notMem {q : ℝ × ℝ}
     (h : ∀ i (k : ℤ), (⟨q.1, q.2 - k⟩ : ℂ) ∉ closedBall (z i) (r i)) :
     glueDiscs w z r g q = w q := by
-  rw [glueDiscs_def, indexOf_of_notMem fun hq ↦ ?_, Option.elim_none]
-  obtain ⟨⟨i, k⟩, hk⟩ := mem_iUnion.1 hq
-  exact h i k (mem_discTranslates.1 hk)
+  rw [glueDiscs_def, patch_of_forall_notMem]
+  exact fun ik hk ↦ h ik.1 ik.2 (mem_discTranslates.1 hk)
 
 /-- On the translate of the disc `i` by `k i`, the glued cylinder is `g i` read through the
 translation by `-k i`. -/
@@ -134,8 +131,8 @@ theorem glueDiscs_apply_of_mem {c : ℝ}
     (hdisj : Pairwise fun i j ↦ Disjoint (closedBall (z i) (r i)) (closedBall (z j) (r j)))
     {q : ℝ × ℝ} {i : ι} {k : ℤ} (h : (⟨q.1, q.2 - k⟩ : ℂ) ∈ closedBall (z i) (r i)) :
     glueDiscs w z r g q = g i ⟨q.1, q.2 - k⟩ := by
-  rw [glueDiscs_def, indexOf_of_mem (i := (i, k)) (pairwise_disjoint_discTranslates hD hdisj)
-    (mem_discTranslates.2 h), Option.elim_some]
+  rw [glueDiscs_def, patch_of_mem (i := (i, k)) _ _ _ (pairwise_disjoint_discTranslates hD hdisj)
+    (mem_discTranslates.2 h)]
 
 /-- On the disc `i` itself, the glued cylinder is `g i`. -/
 theorem glueDiscs_apply_of_mem_closedBall {c : ℝ}
@@ -260,38 +257,20 @@ theorem continuous_glueDiscs [TopologicalSpace X] [Finite ι] (hw : Continuous w
     (hg : ∀ i, ContinuousOn (g i) (closedBall (z i) (r i)))
     (hgw : ∀ i, EqOn (g i) (fun p ↦ w (p.re, p.im)) (sphere (z i) (r i))) :
     Continuous (glueDiscs w z r g) := by
-  set T := discTranslates z r
-  have hlf : LocallyFinite T := locallyFinite_discTranslates hD
-  have hcl : ∀ ik, IsClosed (T ik) := isClosed_discTranslates
-  have hS : ContinuousOn (glueDiscs w z r g) (⋃ ik, T ik) :=
-    hlf.continuousOn_iUnion hcl fun ik ↦
-      ((hg ik.1).comp (Continuous.continuousOn (by fun_prop))
-        fun _ hq ↦ mem_discTranslates.1 hq).congr
-        fun _ hq ↦ glueDiscs_apply_of_mem hD hdisj (mem_discTranslates.1 hq)
-  have hC : ContinuousOn (glueDiscs w z r g) (closure (⋃ ik, T ik)ᶜ) := by
-    refine hw.continuousOn.congr fun q hq ↦ ?_
-    by_cases hqS : q ∈ ⋃ ik, T ik
-    · obtain ⟨⟨i, k⟩, hk⟩ := mem_iUnion.1 hqS
-      have hk' : (⟨q.1, q.2 - k⟩ : ℂ) ∈ closedBall (z i) (r i) := mem_discTranslates.1 hk
-      -- The point is on the circle of its disc: inside the open disc it would be an interior
-      -- point of the union of the translates.
-      have hsph : (⟨q.1, q.2 - k⟩ : ℂ) ∈ sphere (z i) (r i) := by
-        rcases (mem_closedBall.1 hk').lt_or_eq with hlt | heq
-        · obtain ⟨q', hq'U, hq'S⟩ := mem_closure_iff.1 hq _
-            (isOpen_ball.preimage (f := fun q : ℝ × ℝ ↦ (⟨q.1, q.2 - k⟩ : ℂ)) (by fun_prop))
-            (mem_ball.2 hlt)
-          exact absurd (mem_iUnion_of_mem (i, k)
-            (mem_discTranslates.2 (ball_subset_closedBall hq'U))) hq'S
-        · exact mem_sphere.2 heq
-      rw [glueDiscs_apply_of_mem hD hdisj hk', hgw i hsph]
-      simpa using (show Function.Periodic (fun t ↦ w (q.1, t)) 1 from hper q.1).sub_int_mul_eq k
-    · exact glueDiscs_apply_of_forall_notMem fun i k hk ↦
-        hqS (mem_iUnion_of_mem (i, k) (mem_discTranslates.2 hk))
-  refine continuousOn_univ.1 ((hS.union_of_isClosed hC (hlf.isClosed_iUnion hcl)
-    isClosed_closure).mono fun q _ ↦ ?_)
-  by_cases hq : q ∈ ⋃ ik, T ik
-  · exact Or.inl hq
-  · exact Or.inr (subset_closure hq)
+  have hcl : ∀ ik, closure (discTranslates z r ik) = discTranslates z r ik :=
+    fun ik ↦ (isClosed_discTranslates ik).closure_eq
+  rw [glueDiscs_def]
+  refine continuous_patch hw.continuousOn ?_ (fun ik ↦ ?_) (fun ik q hq ↦ ?_) ?_
+  · simpa only [hcl] using locallyFinite_discTranslates hD
+  · rw [hcl]
+    exact (hg ik.1).comp (Continuous.continuousOn (by fun_prop)) fun _ hq ↦ mem_discTranslates.1 hq
+  · -- A point of the frontier of a translate is on the circle of its disc.
+    have hc : Continuous fun q : ℝ × ℝ ↦ (⟨q.1, q.2 - ik.2⟩ : ℂ) := by fun_prop
+    rw [discTranslates_eq_preimage] at hq
+    have hsph := frontier_closedBall_subset_sphere (hc.frontier_preimage_subset _ hq)
+    rw [hgw ik.1 hsph]
+    simpa using (show Function.Periodic (fun t ↦ w (q.1, t)) 1 from hper q.1).sub_int_mul_eq ik.2
+  · simpa only [hcl] using pairwise_disjoint_discTranslates hD hdisj
 
 end Glue
 
