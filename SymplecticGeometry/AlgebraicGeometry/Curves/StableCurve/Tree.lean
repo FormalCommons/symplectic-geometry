@@ -888,11 +888,7 @@ theorem eq_nodeOfFlag_of_pointTowardPoint_eq {f : C.Flag} {x : GluedCurve C.data
     flagPointToward_eq_flagPoint_iff (Ne.symm hw₁) (serreGraph_src_false f)] at h₁
   rw [pointTowardPoint_mk_of_ne C hw₂, ← flagPoint_true,
     flagPointToward_eq_flagPoint_iff (Ne.symm hw₂) (serreGraph_src_true f)] at h₂
-  have hrev : (serreGraph C.data).rev (f, false) = (f, true) := serreGraph_rev _
-  have h₃ := (SerreGraph.crosses_rev (Γ := serreGraph C.data) (a := w) (b := C.data.snd f)
-    (e := (f, false))).1
-  rw [hrev] at h₃
-  exact (h₁.not_crosses_right (h₃ h₂)).elim
+  exact absurd h₂ (by simpa using h₁.not_crosses_rev_left (c := C.data.snd f))
 
 /-- The projection of the node of `f` onto a component other than its first end is the flag point
 on it toward the first end. -/
@@ -1045,7 +1041,7 @@ theorem pointToward_tgt_ne_flagPoint_rev {i : L} {e : (serreGraph C.data).E}
     C.pointToward ((serreGraph C.data).tgt e) i ≠
       (flagPoint C.data ((serreGraph C.data).rev e)).2 := by
   rw [Ne, pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
-  exact fun h ↦ he.not_crosses_right (SerreGraph.crosses_rev.1 h)
+  exact he.not_crosses_rev_left
 
 /-- **The path to a mark away from a node does not cross it.** If the mark of `i` does not project
 onto the source of the branch `e₀` at the flag point of `e₀`, then no branch over the node of `e₀`
@@ -1133,16 +1129,6 @@ theorem pointToward_fst_ne {i j : L} (hij : i ≠ j) :
   pointToward_ne_of_isBetween hij
     (SerreGraph.isBetween_left (C.isTree.nonempty_path (C.marking.point i).1 _))
 
-/-- **A mark at the projection of a mark is that mark.** If the mark of `r` lies on `v` at the
-projection of the mark of `i` onto `v`, then `r = i`. -/
-theorem eq_of_point_eq_pointToward {v : C.V} {r i : L}
-    (h : C.marking.point r = ⟨v, C.pointToward v i⟩) : r = i := by
-  obtain rfl : (C.marking.point r).1 = v := congrArg Sigma.fst h
-  by_contra hne
-  refine pointToward_fst_ne (C := C) hne ?_
-  rw [pointToward_fst]
-  exact congrArg Sigma.snd h
-
 /-- **A mark is the only one that projects to its position.** If the mark of `i` lies on `v` and
 the mark of `j` projects onto `v` at the position of the mark of `i`, then `i = j`. -/
 theorem eq_of_pointToward_eq_of_fst_eq {v : C.V} {i j : L} (hi : (C.marking.point i).1 = v)
@@ -1150,6 +1136,15 @@ theorem eq_of_pointToward_eq_of_fst_eq {v : C.V} {i j : L} (hi : (C.marking.poin
   subst hi
   by_contra hne
   exact pointToward_fst_ne hne h
+
+/-- **A mark at the projection of a mark is that mark.** If the mark of `r` lies on `v` at the
+projection of the mark of `i` onto `v`, then `r = i`. -/
+theorem eq_of_point_eq_pointToward {v : C.V} {r i : L}
+    (h : C.marking.point r = ⟨v, C.pointToward v i⟩) : r = i := by
+  obtain rfl : (C.marking.point r).1 = v := congrArg Sigma.fst h
+  refine eq_of_pointToward_eq_of_fst_eq (C := C) rfl ?_
+  rw [pointToward_fst]
+  exact congrArg Sigma.snd h
 
 /-- **Projections onto a median of three marks are distinct.** If the component `m` lies between
 the components of the marks of each two of the labels of `q`, the marks of `q` project onto `m` to
