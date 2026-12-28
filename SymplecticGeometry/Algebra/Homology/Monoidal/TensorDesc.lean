@@ -1,0 +1,105 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+
+/-!
+# Morphisms out of a tensor product of chain complexes, from the Leibniz rule
+
+For chain complexes `K`, `L` and `M` indexed by `ℕ` in a preadditive monoidal category whose
+tensor product is additive in each variable, a family of maps
+`φ p q n h : K.X p ⊗ L.X q ⟶ M.X n`, one for each `p + q = n`, is a morphism of complexes
+from the tensor product `HomologicalComplex.tensorObj K L` to `M` as soon as it satisfies the
+Leibniz rule `d (φ (x ⊗ y)) = φ (d x ⊗ y) + (-1) ^ p φ (x ⊗ d y)` for `x` of degree `p`, with the
+Koszul sign of Mathlib's tensor product of complexes. The rule is stated in three cases: both
+degrees positive, and one of them `0`, where the differential of that factor does not appear
+(`ChainComplex.tensorDesc`). On the summand of degrees `(p, q)` the morphism is `φ p q n h`
+(`ChainComplex.ιTensorObj_tensorDesc_f`). When the complexes form Mathlib's monoidal category,
+`HomologicalComplex.tensorObj K L` is their tensor product `K ⊗ L`, so the construction gives
+morphisms `K ⊗ L ⟶ M`.
+
+The morphism is built summand by summand by `HomologicalComplex.mapBifunctorDesc`, and the check
+of the differentials splits the differential of the tensor product into its two parts
+`HomologicalComplex.mapBifunctor.D₁` and `HomologicalComplex.mapBifunctor.D₂`, computed on a
+summand by Tau Ceti's `ChainComplex.ιTensorObj_D₁_succ`, `ChainComplex.ιTensorObj_D₂_succ`,
+`ChainComplex.ιTensorObj_D₁_zero` and `ChainComplex.ιTensorObj_D₂_zero`. This is the argument of
+the proof that Tau Ceti's `cubicalCrossProduct`
+(`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`) commutes with the
+differentials, for any family satisfying the Leibniz rule.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits MonoidalCategory HomologicalComplex
+
+namespace ChainComplex
+
+variable {C : Type*} [Category* C] [Preadditive C] [MonoidalCategory C]
+  [(curriedTensor C).Additive] [∀ X : C, ((curriedTensor C).obj X).Additive]
+  {K L M : ChainComplex C ℕ} [K.HasTensor L]
+
+/-- The morphism of complexes from the tensor product of the chain complexes `K` and `L` to `M`
+that is `φ p q n h : K.X p ⊗ L.X q ⟶ M.X n` on the summand of degrees `(p, q)`, given that the
+maps `φ` satisfy the Leibniz rule with the Koszul sign `(-1) ^ p`: `hφ` when both degrees are
+positive, `hφ₀` when the first degree is `0` and `hφ₀'` when the second one is. -/
+def tensorDesc (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n))
+    (hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      φ (p + 1) (q + 1) (n + 1) h ≫ M.d (n + 1) n =
+        (K.d (p + 1) p ▷ L.X (q + 1)) ≫ φ p (q + 1) n (by omega) +
+          ((-1 : ℤ) ^ (p + 1)) • (K.X (p + 1) ◁ L.d (q + 1) q) ≫ φ (p + 1) q n (by omega))
+    (hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      φ 0 (q + 1) (n + 1) h ≫ M.d (n + 1) n = (K.X 0 ◁ L.d (q + 1) q) ≫ φ 0 q n (by omega))
+    (hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      φ (p + 1) 0 (n + 1) h ≫ M.d (n + 1) n = (K.d (p + 1) p ▷ L.X 0) ≫ φ p 0 n (by omega)) :
+    tensorObj K L ⟶ M where
+  f n := mapBifunctorDesc fun p q h => φ p q n h
+  comm' := by
+    rintro _ n rfl
+    refine mapBifunctor.hom_ext fun p q h => ?_
+    have hd : (tensorObj K L).d (n + 1) n =
+        mapBifunctor.D₁ K L (curriedTensor C) (ComplexShape.down ℕ) (n + 1) n +
+          mapBifunctor.D₂ K L (curriedTensor C) (ComplexShape.down ℕ) (n + 1) n :=
+      mapBifunctor.d_eq _ _ _ _ _ _
+    have h' : p + q = n + 1 := h
+    rw [ι_mapBifunctorDesc_assoc, hd, Preadditive.add_comp, Preadditive.comp_add]
+    rcases p with _ | p <;> rcases q with _ | q
+    · omega
+    · obtain rfl : q = n := by omega
+      rw [ιTensorObj_D₁_zero_assoc, zero_comp, zero_add, ιTensorObj_D₂_succ_assoc, pow_zero,
+        one_smul, Category.assoc, ι_mapBifunctorDesc]
+      exact hφ₀ q q h'
+    · obtain rfl : p = n := by omega
+      rw [ιTensorObj_D₂_zero_assoc, zero_comp, add_zero, ιTensorObj_D₁_succ_assoc,
+        ι_mapBifunctorDesc]
+      exact hφ₀' p p h'
+    · rw [ιTensorObj_D₁_succ_assoc, ιTensorObj_D₂_succ_assoc, Preadditive.zsmul_comp,
+        Category.assoc, ι_mapBifunctorDesc, ι_mapBifunctorDesc]
+      exact hφ p q n h'
+
+/-- On the summand of degrees `(p, q)` of the tensor product, `ChainComplex.tensorDesc` is the
+map `φ p q n h`. -/
+@[reassoc (attr := simp)]
+theorem ιTensorObj_tensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n))
+    (hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      φ (p + 1) (q + 1) (n + 1) h ≫ M.d (n + 1) n =
+        (K.d (p + 1) p ▷ L.X (q + 1)) ≫ φ p (q + 1) n (by omega) +
+          ((-1 : ℤ) ^ (p + 1)) • (K.X (p + 1) ◁ L.d (q + 1) q) ≫ φ (p + 1) q n (by omega))
+    (hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      φ 0 (q + 1) (n + 1) h ≫ M.d (n + 1) n = (K.X 0 ◁ L.d (q + 1) q) ≫ φ 0 q n (by omega))
+    (hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      φ (p + 1) 0 (n + 1) h ≫ M.d (n + 1) n = (K.d (p + 1) p ▷ L.X 0) ≫ φ p 0 n (by omega))
+    (p q n : ℕ) (h : p + q = n) :
+    ιTensorObj K L p q n h ≫ (tensorDesc φ hφ hφ₀ hφ₀').f n = φ p q n h := by
+  rw [tensorDesc]
+  dsimp only
+  rw [ι_mapBifunctorDesc]
+
+end ChainComplex
+
+end
