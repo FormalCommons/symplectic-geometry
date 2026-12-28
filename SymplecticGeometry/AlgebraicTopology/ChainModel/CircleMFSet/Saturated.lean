@@ -8,7 +8,6 @@ module
 public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Attach
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Representative
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.ChangeSpace
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.FilteredColimit
@@ -93,8 +92,6 @@ space.
   `SymplecticGeometry.CircleMFSet.isSaturated_iff_of_forall_nonempty_iso`: the extension property
   is invariant under isomorphism of circle cells, and saturation is tested on a family of circle
   cells that represents every circle cell with collared base up to isomorphism.
-* `SymplecticGeometry.CircleCell.exists_nonempty_iso_representative`: every circle cell is
-  isomorphic to one over a member of `PLCell.representative`.
 * `SymplecticGeometry.CircleMFSet.exists_saturated_embedding`: every circle MF-set with collared
   bases embeds into a saturated one.
 
@@ -128,28 +125,6 @@ base with the model circle, which is collared. -/
 theorem isCollared_total {X : CircleCell E} (h : X.base.IsCollared) : X.total.IsCollared := by
   rw [total_def]
   exact h.prod PLCell.isCollared_circle
-
-section Representative
-
-variable {E : Type} [TopologicalSpace E] [MulAction Circle E]
-
-/-- Every circle cell is isomorphic to a circle cell over a member of the family
-`PLCell.representative`. -/
-theorem exists_nonempty_iso_representative (X : CircleCell E) :
-    ∃ (s : PLCell.Representative.{0}) (m : C(PLCell.representative s, E)),
-      Nonempty (X ≅ ⟨PLCell.representative s, m⟩) := by
-  obtain ⟨s, ⟨e⟩⟩ := PLCell.exists_nonempty_iso_representative X.base
-  refine ⟨s, X.map.comp ⟨inv e.hom, map_continuous (ConcreteCategory.hom (inv e.hom))⟩,
-    ⟨(Groupoid.isoEquivHom _ _).symm
-      { baseIso := e.hom
-        shift := fun _ => 0
-        isPLMap_shift := isPLMap_const _ _ 0
-        smul_map_baseIso := fun n => ?_ }⟩⟩
-  rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.comp_apply, ContinuousMap.coe_mk,
-    ]
-  exact congrArg X.map (IsIso.hom_inv_id_apply e.hom n)
-
-end Representative
 
 end CircleCell
 
@@ -365,12 +340,11 @@ private theorem isSaturated_stageColimit [ContractibleSpace E] (hY : Y.base.HasC
     ?_⟩
   -- The morphism from the stage `n` to the next is `toChangeSpace` followed by `toAttachCells`,
   -- by the definitions of `stageMap` and `Stage.toNext`.
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ofSequenceι (stageMap hE v hv)
-    (stageCocone hE v hv) hE (n + 1)) (boundaryι_facesToAttachCells (Y := W.toE hE)
-      (X := Stage.cell hE) (fun a => a.snd.snd.val) (fun a => a.snd.snd.property) a)).trans
-    ((Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans (congrArg (g ≫ ·)
-      ((Category.assoc _ _ _).symm.trans
-        (comp_ofSequenceι_succ (stageMap hE v hv) (stageCocone hE v hv) hE n))))))
+  refine (boundaryι_facesToAttachCells_assoc (Y := W.toE hE) (X := Stage.cell hE)
+    (fun a => a.snd.snd.val) (fun a => a.snd.snd.property) a _).trans ?_
+  simp only [a, Category.assoc]
+  exact congrArg (g ≫ ·) ((Category.assoc _ _ _).symm.trans
+    (comp_ofSequenceι_succ (stageMap hE v hv) (stageCocone hE v hv) hE n))
 
 include hE v hv in
 /-- A circle MF-set whose bases have collared cells embeds into a saturated circle MF-set with
@@ -388,14 +362,14 @@ private theorem exists_saturated_embedding_of_contractible [ContractibleSpace E]
 end Embedding
 
 /-- Every circle MF-set `Y` whose bases have collared cells embeds into a saturated circle MF-set:
-there is a morphism `Y ⟶ Z`, injective on indices, into a saturated circle MF-set `Z`. The space of
-`Z` is the Milnor total space of `Y.space ⊕ Circle`, and the map of spaces of the morphism is
-`y ↦ vertex 0 (Sum.inl y)`. This is the embedding of Pardon's construction [Pardon2016, §8.7], for
-the circle cells and the saturation `SymplecticGeometry.CircleMFSet.IsSaturated` of this library,
-which are not Pardon's (`ERRATA.md`). It is stated for circle MF-sets whose spaces are in `Type`,
-where the Milnor total space of `Y.space ⊕ Circle` lies with the cells attached to it. The
-hypothesis on the bases is needed, since the bases
-of a saturated circle MF-set are collared. -/
+there is a morphism `Y ⟶ Z`, injective on indices, into a saturated circle MF-set `Z`. The proof
+builds `Z` over the Milnor total space of `Y.space ⊕ Circle`, with the map of spaces
+`y ↦ vertex 0 (Sum.inl y)`, but the statement does not record these choices. This is the
+embedding of Pardon's construction [Pardon2016, §8.7], for the circle cells and the saturation
+`SymplecticGeometry.CircleMFSet.IsSaturated` of this library, which are not Pardon's
+(`ERRATA.md`). It is stated for circle MF-sets whose spaces are in `Type`, where the Milnor total
+space of `Y.space ⊕ Circle` lies with the cells attached to it. The hypothesis on the bases is
+needed, since the bases of a saturated circle MF-set are collared. -/
 theorem exists_saturated_embedding (Y : CircleMFSet.{0}) (hY : Y.base.HasCollaredCells) :
     ∃ (Z : CircleMFSet.{0}) (f : Y ⟶ Z), Function.Injective (Hom.base f).map ∧ Z.IsSaturated :=
   exists_saturated_embedding_of_contractible

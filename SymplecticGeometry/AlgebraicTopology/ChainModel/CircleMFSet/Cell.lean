@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Representative
 import TauCeti.Topology.Algebra.Group.Shear
 
 /-!
@@ -73,6 +74,8 @@ products with it are defined.
 ## Main results
 
 * `SymplecticGeometry.CircleCell.totalMap_add`: the map of a total cell is equivariant.
+* `SymplecticGeometry.CircleCell.exists_nonempty_iso_representative`: every circle cell is
+  isomorphic to one over a member of `SymplecticGeometry.PLCell.representative`.
 * `SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`,
   `SymplecticGeometry.CircleCell.totalMap_faceTotalIso_apply`: the isomorphisms of total cells
   commute with the equivariant maps.
@@ -307,6 +310,21 @@ theorem eqToHom_baseIso (h : X = X') : Hom.baseIso (eqToHom h) = eqToHom (congrA
 theorem eqToHom_shift_apply (h : X = X') (n : X.base) : Hom.shift (eqToHom h) n = 0 := by
   subst h
   rw [eqToHom_refl, id_shift_apply]
+
+/-- Every circle cell is isomorphic to a circle cell over a member of the family
+`PLCell.representative`. -/
+theorem exists_nonempty_iso_representative (X : CircleCell Y) :
+    ∃ (s : PLCell.Representative.{0}) (m : C(PLCell.representative s, Y)),
+      Nonempty (X ≅ ⟨PLCell.representative s, m⟩) := by
+  obtain ⟨s, ⟨e⟩⟩ := PLCell.exists_nonempty_iso_representative X.base
+  refine ⟨s, X.map.comp ⟨inv e.hom, map_continuous (ConcreteCategory.hom (inv e.hom))⟩,
+    ⟨(Groupoid.isoEquivHom _ _).symm
+      { baseIso := e.hom
+        shift := fun _ => 0
+        isPLMap_shift := isPLMap_const _ _ 0
+        smul_map_baseIso := fun n => ?_ }⟩⟩
+  rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  exact congrArg X.map (IsIso.hom_inv_id_apply e.hom n)
 
 end Hom
 
