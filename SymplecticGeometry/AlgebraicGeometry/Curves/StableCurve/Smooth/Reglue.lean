@@ -306,6 +306,37 @@ theorem eventually_continuousAt_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e
 
 end Near
 
+/-! ### The points at the coordinates of the moved marks -/
+
+/-- **The points of the glued curve at the coordinates of the moved marks**: the point of the
+glued curve of `C` given by the coordinates `x j` on the component of the mark `inr j`. -/
+def reglueMovedPoints (x : M → Fin 2 → ℂ) (j : M) : GluedCurve C.data :=
+  Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩
+
+omit [Fintype K] [Fintype M] in
+/-- The definition of the points of the glued curve at the coordinates of the moved marks. -/
+theorem reglueMovedPoints_def (x : M → Fin 2 → ℂ) (j : M) :
+    C.reglueMovedPoints x j = Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩ :=
+  (rfl)
+
+omit [Fintype K] [Fintype M] in
+/-- Where the point `C.reglueMovedPoints x j` is not a node, its chosen lift to the normalization
+lies on the component of the mark `inr j`. -/
+theorem out_reglueMovedPoints_fst {x : M → Fin 2 → ℂ} {j : M}
+    (hn : C.reglueMovedPoints x j ∉ nodeSet C.data) :
+    (C.reglueMovedPoints x j).out.1 = (C.marking.point (.inr j)).1 := by
+  rw [reglueMovedPoints_def, mk_mem_nodeSet_iff] at hn
+  rw [reglueMovedPoints_def, out_mk_of_notMem_flagPointSet hn]
+
+/-- Where the points `C.reglueMovedPoints x j` are pairwise distinct, and none of them is a node
+or a mark `inl k`, the tree `C.moveMarks` with these marks `inr j` is stable when `C` is. -/
+theorem IsStable.moveMarks_reglueMovedPoints {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
+    {x : M → Fin 2 → ℂ} (hx : Function.Injective (C.reglueMovedPoints x))
+    (hn : ∀ j, C.reglueMovedPoints x j ∉ nodeSet C.data)
+    (hm : ∀ j k, C.reglueMovedPoints x j ≠ Quotient.mk _ (C.marking.point (.inl k))) :
+    (C.moveMarks _ hx hn hm).IsStable :=
+  (isStable_moveMarks_iff fun j ↦ C.out_reglueMovedPoints_fst (hn j)).2 hC
+
 /-! ### The value at `σ = 0`, `τ = 0` -/
 
 section Zero
@@ -340,21 +371,17 @@ include hy hZ in
 /-- **At `σ = 0`, `τ = 0` the regluing is `remarkBase`.** Let `C` be stable, and let `y` be
 homogeneous coordinates of the special points as in
 `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul` that are coordinates of the actual special
-points of `C` (`hyC`). For `x` near `x₀`, `x₀ j = y (inr (inr j))`, let `g j` be the point
-`ofHomogeneous (x j)` of the component of the mark `inr j`, as a point of the glued curve. These
-points are pairwise distinct and none is a node (`hgn`) or a mark `inl k`, so that the points
-`fiberSmoothPoints hC hgn` over `C.toModuli hC` form a position
+points of `C` (`hyC`). For `x` near `x₀`, `x₀ j = y (inr (inr j))`, the points
+`C.reglueMovedPoints x j` of the glued curve are pairwise distinct and none is a node (`hgn`) or a
+mark `inl k`, so that the points `fiberSmoothPoints hC hgn` over `C.toModuli hC` form a position
 (`mem_remarkPositions_fiberSmoothPoints`), and the regluing with node positions `0` and gluing
 parameters `0` is `remarkBase` at that position. -/
 theorem eventually_reglueBase_zero_eq_remarkBase (hC : C.IsStable)
     (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) :
     ∀ᶠ x in 𝓝 fun j ↦ y (.inr (.inr j)),
-      ∃ (_ : Function.Injective fun j ↦
-          (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩ : GluedCurve C.data))
-        (hgn : ∀ j, (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩ :
-          GluedCurve C.data) ∉ nodeSet C.data)
-        (_ : ∀ j k, (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩ :
-          GluedCurve C.data) ≠ Quotient.mk _ (C.marking.point (.inl k))),
+      ∃ (_ : Function.Injective (C.reglueMovedPoints x))
+        (hgn : ∀ j, C.reglueMovedPoints x j ∉ nodeSet C.data)
+        (_ : ∀ j k, C.reglueMovedPoints x j ≠ Quotient.mk _ (C.marking.point (.inl k))),
         C.reglueBase hC y Z 0 0 x = remarkBase (C.three_le_card_of_isStable hC)
           (C.toModuli hC, fiberSmoothPoints hC hgn) := by
   filter_upwards [C.eventually_eq_of_det_reglueMarks_eq_zero y hy] with x hx
@@ -369,17 +396,14 @@ theorem eventually_reglueBase_zero_eq_remarkBase (hC : C.IsStable)
     rw [hY, Sum.elim_inr, reglueMarks_inl, hyC, Marking.specialPoint_inr]
   have hxj (j : M) : Y (.inr (.inr j)) = x j := by
     rw [hY, Sum.elim_inr, reglueMarks_inr]
-  -- The points `g j` of the statement, and that `C.moveMarks` may move the marks `inr j` to them.
+  have hg (j : M) : (Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩ :
+      GluedCurve C.data) = C.reglueMovedPoints x j :=
+    (C.reglueMovedPoints_def x j).symm
+  -- The points of the statement, and that `C.moveMarks` may move the marks `inr j` to them.
   have hgn := mk_moveSpecialPoints_inr_notMem_nodeSet hX hf
   have hgi := injective_mk_moveSpecialPoints_inr hX hf
   have hgk := mk_moveSpecialPoints_inr_ne_mk_inl hX hf hk
-  have hgC (j : M) : (Quotient.mk _ ⟨(C.marking.point (.inr j)).1,
-      ofHomogeneous (Y (.inr (.inr j)))⟩ : GluedCurve C.data).out.1 =
-        (C.marking.point (.inr j)).1 := by
-    rw [← eq_of_mk_eq_of_notMem_flagPointSet
-      (notMem_flagPointSet_of_moveSpecialPoints hX hf (.inr j))
-      (Quotient.out_eq _).symm]
-  simp only [hxj] at hgn hgi hgk hgC
+  simp only [hxj, hg] at hgn hgi hgk
   refine ⟨hgi, hgn, hgk, Subtype.ext ?_⟩
   -- At `σ = 0`, `τ = 0` the cross ratios are those of `C` with the marks `inr j` moved.
   have hcr : C.reglueCrossRatios y Z 0 0 x = (C.moveMarks _ hgi hgn hgk).crossRatios := by
@@ -391,9 +415,9 @@ theorem eventually_reglueBase_zero_eq_remarkBase (hC : C.IsStable)
     simp only [Pi.zero_apply, branchMatrix_mul_one_fin_two]
     rw [hm, C.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatios Y hx hZ q,
       crossRatios_moveSpecialPoints_eq_moveMarks hX hf hk]
-    simp only [hxj]
-  have hst : (C.moveMarks _ hgi hgn hgk).IsStable := (isStable_moveMarks_iff hgC).2 hC
-  rw [C.coe_reglueBase_of_mem hC (hcr ▸ crossRatios_mem_moduliSet _ hst), hcr,
+    simp only [hxj, hg]
+  rw [C.coe_reglueBase_of_mem hC
+      (hcr ▸ crossRatios_mem_moduliSet _ (hC.moveMarks_reglueMovedPoints hgi hgn hgk)), hcr,
     coe_remarkBase_fiberSmoothPoints]
 
 end Zero
@@ -451,37 +475,7 @@ theorem reglueMoveCrossRatios_congr {z z' : OnePoint ℂ} (hz : z ∉ C.marking.
   rw [C.plumbComponent_markAt_congr v hz hz', C.crossRatioNum_markAt_congr v hz hz',
     C.crossRatioDen_markAt_congr v hz hz']
 
-/-- **The points of the glued curve at the coordinates of the moved marks**: the point of the
-glued curve of `C` given by the coordinates `x j` on the component of the mark `inr j`. -/
-def reglueMovedPoints (x : M → Fin 2 → ℂ) (j : M) : GluedCurve C.data :=
-  Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩
-
-omit [Fintype K] [Fintype M] in
-/-- The definition of the points of the glued curve at the coordinates of the moved marks. -/
-theorem reglueMovedPoints_def (x : M → Fin 2 → ℂ) (j : M) :
-    C.reglueMovedPoints x j = Quotient.mk _ ⟨(C.marking.point (.inr j)).1, ofHomogeneous (x j)⟩ :=
-  (rfl)
-
-omit [Fintype K] [Fintype M] in
-/-- Where the point `C.reglueMovedPoints x j` is not a node, its chosen lift to the normalization
-lies on the component of the mark `inr j`. -/
-theorem out_reglueMovedPoints_fst {x : M → Fin 2 → ℂ} {j : M}
-    (hn : C.reglueMovedPoints x j ∉ nodeSet C.data) :
-    (C.reglueMovedPoints x j).out.1 = (C.marking.point (.inr j)).1 := by
-  rw [reglueMovedPoints_def, mk_mem_nodeSet_iff] at hn
-  rw [reglueMovedPoints_def, ← eq_of_mk_eq_of_notMem_flagPointSet hn (Quotient.out_eq _).symm]
-
 variable [DecidableEq K] [DecidableEq M]
-
-omit [DecidableEq K] [DecidableEq M] in
-/-- Where the points `C.reglueMovedPoints x j` are pairwise distinct, and none of them is a node
-or a mark `inl k`, the tree `C.moveMarks` with these marks `inr j` is stable when `C` is. -/
-theorem IsStable.moveMarks_reglueMovedPoints {C : TreeCurve (K ⊕ M)} (hC : C.IsStable)
-    {x : M → Fin 2 → ℂ} (hx : Function.Injective (C.reglueMovedPoints x))
-    (hn : ∀ j, C.reglueMovedPoints x j ∉ nodeSet C.data)
-    (hm : ∀ j k, C.reglueMovedPoints x j ≠ Quotient.mk _ (C.marking.point (.inl k))) :
-    (C.moveMarks _ hx hn hm).IsStable :=
-  (isStable_moveMarks_iff fun j ↦ C.out_reglueMovedPoints_fst (hn j)).2 hC
 
 open Classical in
 /-- **The default point for regluing with an extra point.** Where the points
