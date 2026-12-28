@@ -84,7 +84,7 @@ comparison takes place in the degrees of the strata of `X` and `Y`. No sign appe
   the transports of `x` along `f` and of `y` along `g`.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_prod_comp_orientationProd`: the same, as an
   equality of linear maps through `TensorProduct.map`.
-* `SymplecticGeometry.PLCell.Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod`: the
+* `SymplecticGeometry.PLCell.Iso.singularHomologyCrossRelPairLinear_closedStratumPairHom_prod`: the
   cross product of the pairs of closed strata, carried to the pair of a product stratum, is natural
   in isomorphisms of cells.
 
@@ -216,7 +216,7 @@ to the pair of `(s, t)` by the unitor of the coefficients and `PLCell.prodClosed
 and then moved to the pair of `(s', t')` by the map of pairs of `f.prod g`, is the cross product of
 the images of the classes under the maps of pairs of `f` and `g`, carried to the pair of
 `(s', t')` in the same way. All degrees are those of `s` and `t`. -/
-theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X ⟶ X')
+theorem Iso.singularHomologyCrossRelPairLinear_closedStratumPairHom_prod (f : X ⟶ X')
     (g : Y ⟶ Y') {s : X.Idx} {t : Y.Idx} {s' : X'.Idx} {t' : Y'.Idx}
     (hs : f.idxIso s = s') (ht : g.idxIso t = t') :
     (TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of X)
@@ -225,12 +225,10 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X ⟶ X'
         TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y)
           (preimage_mono (f := Y.stratum) Iio_subset_Iic_self)).inv
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t)) ≫
-      TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X.stratum ⁻¹' Iic s))
+      TopCat.singularHomologyCrossRelPairLinear (ULift.{u} ℤ) (TopCat.of ↥(X.stratum ⁻¹' Iic s))
         (TopCat.of ↥(Y.stratum ⁻¹' Iic t)) (Subtype.val ⁻¹' (X.stratum ⁻¹' Iio s))
-        (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
+        (Subtype.val ⁻¹' (Y.stratum ⁻¹' Iio t)) (X.dim s) (Y.dim t)
         ((X.prod Y).dim (s, t)) rfl ≫
-      TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X.prodClosedStratumPairIso Y s t).hom
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ ≫
       TopPair.singularHomologyMap
@@ -247,14 +245,13 @@ theorem Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod (f : X ⟶ X'
         TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of Y')
           (preimage_mono (f := Y'.stratum) Iio_subset_Iic_self)).inv
           (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (Y.dim t))) ≫
-      TopCat.singularHomologyCrossRelPair (TopCat.of ↥(X'.stratum ⁻¹' Iic s'))
+      TopCat.singularHomologyCrossRelPairLinear (ULift.{u} ℤ) (TopCat.of ↥(X'.stratum ⁻¹' Iic s'))
         (TopCat.of ↥(Y'.stratum ⁻¹' Iic t')) (Subtype.val ⁻¹' (X'.stratum ⁻¹' Iio s'))
-        (Subtype.val ⁻¹' (Y'.stratum ⁻¹' Iio t')) (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-        (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) (Y.dim t)
+        (Subtype.val ⁻¹' (Y'.stratum ⁻¹' Iio t')) (X.dim s) (Y.dim t)
         ((X.prod Y).dim (s, t)) rfl ≫
-      TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{u} (ULift.{u} ℤ)))).hom _ _ ≫
       TopPair.singularHomologyMap (X'.prodClosedStratumPairIso Y' s' t').hom
         (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) _ := by
+  simp only [TopCat.singularHomologyCrossRelPairLinear_def, Category.assoc]
   rw [TopCat.singularHomologyCrossRelPair_ofInclusion_naturality_assoc,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc]
   simp only [← TopPair.singularHomologyMap_comp]
@@ -301,6 +298,7 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
       ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
       ← TopPair.singularHomologyMap_comp_singularHomologyCongrDegreeIso_hom_apply,
       ← ModuleCat.MonoidalCategory.tensorHom_tmul, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
+      TopCat.singularHomologyCrossRelPairLinear_def, Category.assoc,
       ← TopCat.singularHomologyCrossRelPair_comp_singularHomologyCongrDegreeIso_hom_assoc
         (n := (X.prod Y).dim (s, t)) (h := rfl) (hn := hn),
       ← TopPair.singularHomologyCoefficientMap_comp_singularHomologyCongrDegreeIso_hom_assoc
@@ -309,9 +307,10 @@ theorem Iso.orientationEquiv_prod_orientationProd_tmul (f : X ⟶ X') (g : Y ⟶
       ← Category.assoc, ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
   refine congrArg _ ?_
   have hmor := ConcreteCategory.congr_hom
-    (Iso.singularHomologyCrossRelPair_closedStratumPairHom_prod f g hs ht)
+    (Iso.singularHomologyCrossRelPairLinear_closedStratumPairHom_prod f g hs ht)
     (X.orientationEquivSingularHomology s x ⊗ₜ Y.orientationEquivSingularHomology t y)
-  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul] at hmor
+  simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
+    TopCat.singularHomologyCrossRelPairLinear_def] at hmor ⊢
   exact hmor
 
 /-- **Product orientations and products of isomorphisms of cells.** For isomorphisms of cells
