@@ -11,16 +11,14 @@ public import Mathlib.Topology.Category.TopCat.Basic
 /-!
 # Chains of an MF-set: functoriality in the space
 
-This file continues
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic`, where the chains
-`SymplecticGeometry.MFSet.intChains` and `SymplecticGeometry.MFSet.chains` of an MF-set `Y` on a
-topological space `X` and their differential are defined.
+This file continues `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic`, where the
+chains `SymplecticGeometry.MFSet.chains` of an MF-set `Y` on a topological space `X` are defined as
+the chains of the family of continuous maps `SymplecticGeometry.MFSet.cellMapFamily`.
 
 The chains are functorial in continuous maps of the space [Pardon2016, §8.7.1]: a continuous map
 `f : X → X'` sends a generator `(i, σ)` to `(i, f ∘ σ)`
 (`SymplecticGeometry.MFSet.Family.Generator.postcomp`), with the same summand, and this commutes
-with
-taking faces, so it induces a map of complexes. Over `R` this gives the functor
+with taking faces, so it induces a map of complexes. Over `R` this gives the functor
 `SymplecticGeometry.MFSet.chainsFunctor` from `TopCat` to complexes of `R`-modules.
 
 ## Main definitions

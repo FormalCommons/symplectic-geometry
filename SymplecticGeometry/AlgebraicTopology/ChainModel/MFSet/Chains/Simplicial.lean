@@ -350,10 +350,9 @@ theorem chainsLof_simplicialGenerator_simplicialGeneratorEquiv
 is the summand of the generator of the image of `σ`, on the standard generators of the orientation
 modules.
 
-The coercion of the linear map is written out with the domain of the summand of `σ`: `simp`
-rewrites the index of `postcomp` there with
-`SymplecticGeometry.MFSet.Family.Generator.postcomp_idx`,
-but cannot rewrite the generator itself, on whose index the argument depends. -/
+The coercion of the linear map is written out with the domain of the summand of `σ`: `simp` rewrites
+the index of `postcomp` there with `SymplecticGeometry.MFSet.Family.Generator.postcomp_idx`, but
+cannot rewrite the generator itself, on whose index the argument depends. -/
 @[simp]
 theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
     (σ : (TopCat.toSSet.obj X) _⦋n⦌) (r : R) :

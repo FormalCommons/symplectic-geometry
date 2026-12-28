@@ -16,18 +16,17 @@ This file continues `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chain
 `Y` on a topological space `X`, their differential and their functoriality in continuous maps of `X`
 are defined.
 
-The chains are functorial in morphisms of MF-sets [Pardon2016, §8.7.1]: a morphism
-`f : Y ⟶ Z` sends a generator `(i, σ)` to `(f.map i, σ ∘ (f.iso i)⁻¹)`
+The chains are functorial in morphisms of MF-sets [Pardon2016, §8.7.1]: a morphism `f : Y ⟶ Z` sends
+a generator `(i, σ)` to `(f.map i, σ ∘ (f.iso i)⁻¹)`
 (`SymplecticGeometry.MFSet.Family.Generator.pushforward`), and its summand to the summand of the
-image
-by the transport of orientations `PLCell.Iso.orientationEquiv` along `f.iso i`. Since `f` is
+image by the transport of orientations `PLCell.Iso.orientationEquiv` along `f.iso i`. Since `f` is
 compatible with the face identifications (`MFSet.Hom.faceIso_comp_iso`), and the transport of
 orientations commutes with the incidence maps (`PLCell.Iso.orientationEquiv_incidence`) and with
 taking faces (`PLCell.Iso.faceOrientationEquiv_orientationEquiv_face`), the faces of the image of a
 generator are the images of its faces, with the transported coefficients
-(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), so this is a map of complexes. Over
-`R` this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor` from `MFSet` to
-complexes of `R`-modules, and these maps commute with those induced by continuous maps.
+(`SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff`), so this is a map of complexes. Over `R`
+this gives the functor `SymplecticGeometry.MFSet.chainsPushforwardFunctor` from `MFSet` to complexes
+of `R`-modules, and these maps commute with those induced by continuous maps.
 
 ## Main definitions
 

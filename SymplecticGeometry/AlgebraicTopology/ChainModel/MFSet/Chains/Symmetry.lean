@@ -25,9 +25,8 @@ quotient of chains by isomorphisms of cells is involved.
 On generators, the symmetry of MF-sets followed by the swap of spaces sends the product of
 generators `g.prod g'` to `g'.prod g`
 (`SymplecticGeometry.MFSet.Family.Generator.postcomp_prodSwap_pushforward_prodComm`), and the
-transport
-of orientations along the symmetry of cells `PLCell.prodComm` sends the product orientation of
-`z ⊗ w` to `(-1) ^ (p * q)` times that of `w ⊗ z`
+transport of orientations along the symmetry of cells `PLCell.prodComm` sends the product
+orientation of `z ⊗ w` to `(-1) ^ (p * q)` times that of `w ⊗ z`
 (`SymplecticGeometry.PLCell.orientationEquiv_prodComm_orientationProd_tmul`). On complexes, the
 exchange of factors with this Koszul sign is Tau Ceti's signed interchange
 `HomologicalComplex.tensorBraiding` of tensor products of complexes indexed by

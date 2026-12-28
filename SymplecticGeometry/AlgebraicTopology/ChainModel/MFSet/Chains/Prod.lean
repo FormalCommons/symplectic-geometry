@@ -14,20 +14,18 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 For generators `g` of degree `m` of the chains of an MF-set `Y` on a space `X` and `g'` of degree
 `n` of the chains of `Y'` on `X'`, the product `SymplecticGeometry.MFSet.Family.Generator.prod g g'`
-is
-the generator of degree `m + n` of the chains of the product of MF-sets `Y.prod Y'` on `X × X'`
+is the generator of degree `m + n` of the chains of the product of MF-sets `Y.prod Y'` on `X × X'`
 with index `(g.idx, g'.idx)` and map `Prod.map g.val g'.val` on the product cell, whose points are
 the pairs of points of the two cells [Pardon2016, §8.7.1]. This is the generator-level part of the
 cross product of chains.
 
-The strata of codimension one of a product cell are the strata `(s, ⊤)` with `s` of codimension
-one in the first factor and `(⊤, t)` with `t` of codimension one in the second
-(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). The face of a product of
-generators at a stratum `(s, t)` is the product of their faces at `s` and at `t`
-(`SymplecticGeometry.MFSet.Family.Generator.faceAt_prod`), since the face identification of `Y.prod
-Y'`
-is `PLCell.faceProdIso` followed by the product of the face identifications; at `(s, ⊤)` and at
-`(⊤, t)` it is the product of a face of one generator with the other generator.
+The strata of codimension one of a product cell are the strata `(s, ⊤)` with `s` of codimension one
+in the first factor and `(⊤, t)` with `t` of codimension one in the second
+(`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`). The face of a product of generators
+at a stratum `(s, t)` is the product of their faces at `s` and at `t`
+(`SymplecticGeometry.MFSet.Family.Generator.faceAt_prod`), since the face identification of
+`Y.prod Y'` is `PLCell.faceProdIso` followed by the product of the face identifications; at `(s, ⊤)`
+and at `(⊤, t)` it is the product of a face of one generator with the other generator.
 
 The transport of orientations `SymplecticGeometry.MFSet.faceOrientationEquiv` of `Y.prod Y'` at
 `(s, t)` is the product of those of `Y` at `s` and of `Y'` at `t`, read through the product
@@ -39,12 +37,12 @@ coefficient of `z` times `w`, and at `(⊤, t)` it is `(-1) ^ m` times `z` times
 the cell of `Y'.faceIdx j ⊤` in the first case and `z` to that of `Y.faceIdx i ⊤` in the second.
 
 Splitting the sum over the strata of codimension one of the product cell into these two kinds
-(`SymplecticGeometry.PLCell.finsum_codimOne_prod`), and taking the transported orientation back
-to the generator by `Family.intChainsLof_faceAt_top`, gives the Leibniz rule
-for the differential of a product of generators of degrees `p` and `q` [Pardon2016, §8.7]: the
-faces of the first factor with the second, plus `(-1) ^ p` times the first factor with the faces
-of the second. As `p + q` is not `n + 1` by definition, the product is read in degree `n + 1`
-through `SymplecticGeometry.MFSet.Family.Generator.cast`.
+(`SymplecticGeometry.PLCell.finsum_codimOne_prod`), and taking the transported orientation back to
+the generator by `Family.intChainsLof_faceAt_top`, gives the Leibniz rule for the differential of a
+product of generators of degrees `p` and `q` [Pardon2016, §8.7]: the faces of the first factor with
+the second, plus `(-1) ^ p` times the first factor with the faces of the second. As `p + q` is not
+`n + 1` by definition, the product is read in degree `n + 1` through
+`SymplecticGeometry.MFSet.Family.Generator.cast`.
 
 ## Main definitions
 

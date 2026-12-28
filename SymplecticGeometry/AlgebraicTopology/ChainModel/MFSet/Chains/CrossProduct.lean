@@ -22,12 +22,11 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushf
 For MF-sets `Y` and `Y'` and spaces `X` and `X'`, the cross product of chains over `ℤ` is the
 morphism of complexes `SymplecticGeometry.MFSet.intChainComplexCross` from the tensor product
 `(Y.cellMapFamily X).intChainComplex ⊗ (Y'.cellMapFamily X').intChainComplex` (Mathlib's monoidal
-structure on
-`ChainComplex (ModuleCat ℤ) ℕ`) to the complex of chains `((Y.prod Y').cellMapFamily (X ×
-X')).intChainComplex` of
-the product of MF-sets [Pardon2016, §8.7]. On the summand of degrees `(p, q)` it is the linear map
-`SymplecticGeometry.MFSet.intChainsCross`, which sends `[g, z] ⊗ [g', w]` to the product of
-generators `g.prod g'` with the product orientation of `z` and `w` (`PLCell.orientationProd`).
+structure on `ChainComplex (ModuleCat ℤ) ℕ`) to the complex of chains
+`((Y.prod Y').cellMapFamily (X × X')).intChainComplex` of the product of MF-sets [Pardon2016, §8.7].
+On the summand of degrees `(p, q)` it is the linear map `SymplecticGeometry.MFSet.intChainsCross`,
+which sends `[g, z] ⊗ [g', w]` to the product of generators `g.prod g'` with the product orientation
+of `z` and `w` (`PLCell.orientationProd`).
 
 The Leibniz rule for `SymplecticGeometry.MFSet.intChainsCross`, degree by degree
 (`SymplecticGeometry.MFSet.intDifferential_comp_intChainsCross` and its cases where a degree is
@@ -47,11 +46,10 @@ Mathlib's `TensorProduct.AlgebraTensorModule.distribBaseChange`. It sends
 orientation of `z` and `w`. Its Leibniz rule is that over `ℤ`, on the elements `1 ⊗ x`, which
 span the chains over `R` (`SymplecticGeometry.MFSet.chains_tensor_hom_ext`).
 
-The cross product is natural in morphisms of MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the
-image of a product of generators under `MFSet.prodMap f f'` is the product of their images
+The cross product is natural in morphisms of MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the image
+of a product of generators under `MFSet.prodMap f f'` is the product of their images
 (`SymplecticGeometry.MFSet.Family.Generator.pushforward_prod`), and the transport of orientations
-along
-the product of two isomorphisms of cells sends a product orientation to the product of the
+along the product of two isomorphisms of cells sends a product orientation to the product of the
 transports (`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`), so pushing forward along
 `MFSet.prodMap f f'` after the cross product is the cross product after pushing forward along `f`
 and `f'`, over `ℤ` and, by base change, over `R`.
@@ -248,8 +246,8 @@ private theorem intChainsCross_intDifferential_tmul {p q n : ℕ} (h : p + q = n
     map_sum]
   refine Finset.sum_congr rfl fun s _ => ?_
   -- `g.face s _` is `g.faceAt s _` (`Family.Generator.face_eq_faceAt`), and the casts of the two
-  -- products
-  -- differ only in their proofs, which `rw` cannot reach under the dependent orientation module.
+  -- products differ only in their proofs, which `rw` cannot reach under the dependent orientation
+  -- module.
   exact intChainsCross_tmul h (g.face s.val s.property) g' _ w
 
 /-- The cross product of `[g, z]` with the differential of `[g', w]`: the second sum of the
@@ -565,8 +563,8 @@ theorem chainsCross_chainsLof_tmul {p q n : ℕ} (h : p + q = n) (g : (Y.cellMap
       Family.chainsLof R ((g.prod g').cast h)
         ((r * s) ⊗ₜ (Y.cell g.idx).orientationProd (Y'.cell g'.idx) ⊤ ⊤ (z ⊗ₜ w)) := by
   rw [Family.chainsLof_tmul, Family.chainsLof_tmul, chainsCross_tmul_tmul, intChainsCross_tmul]
-  -- The summand of `(g.prod g').cast h` is the orientation module of the product of cells only
-  -- up to unfolding, which `rw` cannot see under `Family.chainsLof`; `exact` unifies up to it.
+  -- The summand of `(g.prod g').cast h` is the orientation module of the product of cells only up
+  -- to unfolding, which `rw` cannot see under `Family.chainsLof`; `exact` unifies up to it.
   exact (Family.chainsLof_tmul _ _ _).symm
 
 /-- The **Leibniz rule** for the cross product of chains over `R`, on chains of degrees `p + 1`
@@ -794,8 +792,8 @@ private theorem Family.Generator.map_postcomp_pushforward_prodAssoc {m n k mn nk
         (Homeomorph.prodAssoc X X' X'').toContinuousMap).val =
       (((g.prod ((g'.prod g'').cast hnk)).cast hl').val :
         C((Y.prod (Y'.prod Y'')).cell (g.idx, (g'.idx, g''.idx)), X × X' × X'')) :=
-  -- On a point `x`, both sides are `(g.val x.1, (g'.val x.2.1, g''.val x.2.2))` once the inverse
-  -- of `PLCell.prodAssoc` is read as the inverse of `Equiv.prodAssoc`.
+  -- On a point `x`, both sides are `(g.val x.1, (g'.val x.2.1, g''.val x.2.2))` once the inverse of
+  -- `PLCell.prodAssoc` is read as the inverse of `Equiv.prodAssoc`.
   ContinuousMap.ext fun x =>
     congrArg (fun y => Homeomorph.prodAssoc X X' X'' (((g.prod g').prod g'').val y))
       (congrFun (PLCell.coe_inv_prodAssoc (Y.cell g.idx) (Y'.cell g'.idx) (Y''.cell g''.idx)) x)
@@ -818,8 +816,8 @@ theorem intChains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module �
   refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
   simpa [Family.intChainsLof_def] using h g z g' w g'' v
 
-/-- The step of `SymplecticGeometry.MFSet.intChainsCross_assoc` on the summands of three
-generators, once both sides are written as the summand of a product of generators. -/
+/-- The step of `SymplecticGeometry.MFSet.intChainsCross_assoc` on the summands of three generators,
+once both sides are written as the summand of a product of generators. -/
 private theorem intChainsMap_intChainsPushforward_intChainsLof_prod_prod {p q r m k n : ℕ}
     (hm : p + q = m) (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n)
     (g : (Y.cellMapFamily X).Generator p) (z : (Y.cell g.idx).orientation ⊤)

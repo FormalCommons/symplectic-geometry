@@ -147,10 +147,9 @@ theorem preimage_postcomp {n : ℕ} {f : C(X, X')} (hf : Function.Injective f)
 end Family.Generator
 
 open scoped Classical in
-/-- The **retraction of the map of chains induced by a continuous map** `f : X → X'`, in degree
-`n`: it sends the summand of a generator on `X'` whose map factors through `f` identically to the
-summand of the generator `Family.Generator.preimage` on `X`, and the other summands to zero. It is a
-left
+/-- The **retraction of the map of chains induced by a continuous map** `f : X → X'`, in degree `n`:
+it sends the summand of a generator on `X'` whose map factors through `f` identically to the summand
+of the generator `Family.Generator.preimage` on `X`, and the other summands to zero. It is a left
 inverse of the map of chains when `f` is injective
 (`SymplecticGeometry.MFSet.intChainsRetraction_comp_intChainsMap`). -/
 def intChainsRetraction (f : C(X, X')) (n : ℕ) : (Y.cellMapFamily X').intChains n →ₗ[ℤ]
