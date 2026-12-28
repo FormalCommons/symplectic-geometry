@@ -222,6 +222,91 @@ theorem mk_apply_eq_of_plShiftSetoid_mk_eq_mk {n : ℕ} {g g' : C(simplex.{0} n,
   rw [← hp x]
   exact MulAction.orbitRel.Quotient.quotient_smul_eq.symm
 
+section Map
+
+variable {F : Type} [TopologicalSpace F] [MulAction Circle F]
+
+/-- The **image of a class** of continuous maps from the standard `n`-simplex to `E`, up to
+piecewise-linear shifts, under a continuous equivariant map `φ : E → F`: the class of `φ ∘ g`
+for a representative `g`. It does not depend on the representative, since `φ` carries a
+piecewise-linear shift of `g` to the same shift of `φ ∘ g`. -/
+def plShiftMap (φ : C(E, F)) (hφ : ∀ (c : Circle) x, φ (c • x) = c • φ x) {n : ℕ}
+    (q : Quotient (plShiftSetoid E n)) : Quotient (plShiftSetoid F n) :=
+  Quotient.map φ.comp
+    (by
+      rintro _ _ ⟨p, hp, h⟩
+      exact ⟨p, hp, fun x => by rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, ← hφ, h]⟩)
+    q
+
+variable (φ : C(E, F)) (hφ : ∀ (c : Circle) x, φ (c • x) = c • φ x)
+
+/-- The image under `φ` of the class of `g` is the class of `φ ∘ g`. -/
+@[simp]
+theorem plShiftMap_mk {n : ℕ} (g : C(simplex.{0} n, E)) :
+    plShiftMap φ hφ (Quotient.mk _ g) = Quotient.mk _ (φ.comp g) :=
+  (rfl)
+
+/-- The image under `φ` of a class `q` is the class of `φ` composed with the chosen
+representative of `q`. -/
+theorem plShiftMap_eq_mk_out {n : ℕ} (q : Quotient (plShiftSetoid E n)) :
+    plShiftMap φ hφ q = Quotient.mk _ (φ.comp q.out) := by
+  conv_lhs => rw [← Quotient.out_eq q]
+  exact plShiftMap_mk φ hφ _
+
+/-- The image of a class under the identity is the class itself. -/
+@[simp]
+theorem plShiftMap_id {n : ℕ} (q : Quotient (plShiftSetoid E n)) :
+    plShiftMap (ContinuousMap.id E) (fun _ _ => by simp) q = q := by
+  induction q using Quotient.inductionOn with
+  | h g => rfl
+
+/-- The image of a class under a composite of continuous equivariant maps is its image under the
+first map, then under the second. -/
+theorem plShiftMap_plShiftMap {G : Type} [TopologicalSpace G] [MulAction Circle G]
+    (ψ : C(F, G)) (hψ : ∀ (c : Circle) x, ψ (c • x) = c • ψ x) {n : ℕ}
+    (q : Quotient (plShiftSetoid E n)) :
+    plShiftMap ψ hψ (plShiftMap φ hφ q) =
+      plShiftMap (ψ.comp φ) (fun c x => by rw [ContinuousMap.comp_apply, hφ, hψ]; rfl) q := by
+  induction q using Quotient.inductionOn with
+  | h g => rfl
+
+/-- The image under `φ` of the face of a class at `V` is the face at `V` of the image of the
+class. -/
+theorem plShiftFace_plShiftMap {n : ℕ} (q : Quotient (plShiftSetoid E n))
+    (V : (simplex.{0} n).Idx) :
+    plShiftFace (plShiftMap φ hφ q) V = plShiftMap φ hφ (plShiftFace q V) := by
+  induction q using Quotient.inductionOn with
+  | h g =>
+    rw [plShiftMap_mk, plShiftFace_mk, plShiftFace_mk, plShiftMap_mk]
+    exact congrArg (Quotient.mk _) (ContinuousMap.ext fun x => by
+      rw [MFSet.singularFace_apply, ContinuousMap.comp_apply, ContinuousMap.comp_apply,
+        MFSet.singularFace_apply])
+
+/-- If `φ` is injective, so is the image of classes under `φ`: a piecewise-linear shift that
+carries `φ ∘ g` to `φ ∘ g'` carries `g` to `g'`. -/
+theorem plShiftMap_injective (hinj : Function.Injective φ) {n : ℕ} :
+    Function.Injective (plShiftMap (n := n) φ hφ) := by
+  intro q q' h
+  induction q using Quotient.inductionOn with
+  | h g =>
+  induction q' using Quotient.inductionOn with
+  | h g' =>
+  obtain ⟨p, hp, hpg⟩ := plShiftSetoid_mk_eq_mk_iff.1 h
+  exact plShiftSetoid_mk_eq_mk_iff.2 ⟨p, hp, fun x => hinj <| by
+    rw [hφ]
+    exact hpg x⟩
+
+/-- The chosen representative of the image under `φ` of a class `q` is carried to `φ` composed
+with the chosen representative of `q` by a piecewise-linear shift. -/
+theorem exists_isPLMap_smul_out_plShiftMap {n : ℕ} (q : Quotient (plShiftSetoid E n)) :
+    ∃ p : simplex.{0} n → AddCircle (1 : ℝ),
+      (simplex.{0} n).triangulation.IsPLMap addCircle p ∧
+        ∀ x, (p x).toCircle • (plShiftMap φ hφ q).out x = φ (q.out x) := by
+  rw [plShiftMap_eq_mk_out]
+  exact exists_isPLMap_smul_out_eq _
+
+end Map
+
 end Setoid
 
 variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
@@ -455,6 +540,103 @@ theorem simplicialToSimplicialPLBase_comp_simplicialPLBaseToSimplicial :
     simplicialToSimplicialPLBase hE ≫ simplicialPLBaseToSimplicial hE =
       MFSet.singularToSimplicial (MulAction.orbitRel.Quotient Circle E) :=
   MFSet.hom_hext (fun _ => rfl) fun _ => heq_of_eq (Category.id_comp _)
+
+/-! ### The morphism induced by an equivariant map -/
+
+section Map
+
+variable {F : Type} [TopologicalSpace F] [MulAction Circle F] [ContinuousSMul Circle F]
+  (hF : HasPrincipalOrbitBundle Circle F) (φ : C(E, F))
+  (hφ : ∀ (c : Circle) x, φ (c • x) = c • φ x)
+
+/-- The morphism of MF-sets of bases of `CircleMFSet.simplicialPLMap`: it sends `(n, q)` to
+`(n, CircleMFSet.plShiftMap φ hφ q)`, with the identity isomorphism of the cell
+`PLCell.simplex n`. -/
+@[expose]
+def simplicialPLMapBase : (simplicialPL hE).base ⟶ (simplicialPL hF).base where
+  map i := ⟨i.1, plShiftMap φ hφ i.2⟩
+  iso i := 𝟙 ((simplicialPL hE).base.cell i)
+  map_faceIdx i s := by
+    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+    exact congrArg (Sigma.mk _) (plShiftFace_plShiftMap φ hφ i.2 s).symm
+  faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
+
+/-- `CircleMFSet.simplicialPLMapBase` sends `(n, q)` to `(n, CircleMFSet.plShiftMap φ hφ q)`. -/
+@[simp]
+theorem simplicialPLMapBase_map (i : (simplicialPL hE).base.ι) :
+    (simplicialPLMapBase hE hF φ hφ).map i = ⟨i.1, plShiftMap φ hφ i.2⟩ :=
+  (rfl)
+
+/-- The isomorphisms of cells of `CircleMFSet.simplicialPLMapBase` are identities. -/
+@[simp]
+theorem simplicialPLMapBase_iso (i : (simplicialPL hE).base.ι) :
+    (simplicialPLMapBase hE hF φ hφ).iso i = 𝟙 (simplex.{0} i.1.down) :=
+  (rfl)
+
+/-- The **morphism of circle MF-sets of lifted simplices up to piecewise-linear shifts induced by
+a continuous equivariant map** `φ : E → F`: it sends `(n, q)` to the pair of `n` and the class
+`CircleMFSet.plShiftMap φ hφ q` of `φ ∘ g` for `g` in `q`, with the identity isomorphism of the
+cell `PLCell.simplex n` and `φ` as map of spaces; its shift at `(n, q)` is the
+piecewise-linear map that moves the chosen representative of the image class to `φ` composed
+with the chosen representative of `q` (`CircleMFSet.exists_isPLMap_smul_out_plShiftMap`). -/
+@[expose]
+def simplicialPLMap : simplicialPL hE ⟶ simplicialPL hF where
+  spaceMap := φ
+  spaceMap_smul := hφ
+  base := simplicialPLMapBase hE hF φ hφ
+  shift i := (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose
+  isPLMap_shift i := (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose_spec.1
+  smul_map i n := by
+    -- The isomorphisms of cells are identities.
+    have hn : (simplicialPLMapBase hE hF φ hφ).iso i n = n := CategoryTheory.id_apply n
+    rw [hn]
+    exact (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose_spec.2 n
+
+/-- The map of spaces of `CircleMFSet.simplicialPLMap hE hF φ hφ` is `φ`. -/
+@[simp]
+theorem simplicialPLMap_spaceMap : Hom.spaceMap (simplicialPLMap hE hF φ hφ) = φ :=
+  (rfl)
+
+/-- The morphism of bases of `CircleMFSet.simplicialPLMap` is
+`CircleMFSet.simplicialPLMapBase`. -/
+@[simp]
+theorem simplicialPLMap_base :
+    Hom.base (simplicialPLMap hE hF φ hφ) = simplicialPLMapBase hE hF φ hφ :=
+  (rfl)
+
+/-- The morphism induced by the identity of `E` is the identity. -/
+@[simp]
+theorem simplicialPLMap_id :
+    simplicialPLMap hE hE (ContinuousMap.id E) (fun _ _ => by simp) = 𝟙 (simplicialPL hE) :=
+  hom_ext ((simplicialPLMap_spaceMap _ _ _ _).trans (id_spaceMap (simplicialPL hE)).symm) <| by
+    rw [simplicialPLMap_base, id_base]
+    exact MFSet.hom_hext (fun i => congrArg (Sigma.mk i.1) (plShiftMap_id i.2))
+      fun _ => HEq.rfl
+
+/-- The morphism induced by a composite of continuous equivariant maps is the composite of the
+morphisms that they induce. -/
+theorem simplicialPLMap_comp {G : Type} [TopologicalSpace G] [MulAction Circle G]
+    [ContinuousSMul Circle G] (hG : HasPrincipalOrbitBundle Circle G) (ψ : C(F, G))
+    (hψ : ∀ (c : Circle) x, ψ (c • x) = c • ψ x) :
+    simplicialPLMap hE hF φ hφ ≫ simplicialPLMap hF hG ψ hψ =
+      simplicialPLMap hE hG (ψ.comp φ)
+        (fun c x => by rw [ContinuousMap.comp_apply, hφ, hψ]; rfl) :=
+  hom_ext (comp_spaceMap _ _) <| by
+    rw [comp_base, simplicialPLMap_base, simplicialPLMap_base, simplicialPLMap_base]
+    exact MFSet.hom_hext
+      (fun i => congrArg (Sigma.mk i.1) (plShiftMap_plShiftMap φ hφ ψ hψ i.2))
+      fun _ => heq_of_eq (Category.id_comp _)
+
+/-- If `φ` is injective, `CircleMFSet.simplicialPLMap hE hF φ hφ` is injective on indices
+(`CircleMFSet.plShiftMap_injective`). -/
+theorem injective_simplicialPLMap_base_map (hinj : Function.Injective φ) :
+    Function.Injective (Hom.base (simplicialPLMap hE hF φ hφ)).map := by
+  rintro ⟨n, q⟩ ⟨n', q'⟩ h
+  rw [simplicialPLMap_base, simplicialPLMapBase_map, simplicialPLMapBase_map] at h
+  obtain ⟨rfl, h⟩ := Sigma.mk.inj h
+  exact congrArg (Sigma.mk n) (plShiftMap_injective φ hφ hinj (eq_of_heq h))
+
+end Map
 
 end SymplecticGeometry.CircleMFSet
 
