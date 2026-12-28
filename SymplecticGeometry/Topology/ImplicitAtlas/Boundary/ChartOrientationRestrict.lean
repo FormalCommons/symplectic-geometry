@@ -209,7 +209,8 @@ private theorem map_functor_obj_map_eq_map_map_functor_obj (I : Finset A)
   ext v
   constructor
   · rintro ⟨a, ha, hav⟩
-    exact ⟨_, ha, (congrArg Subtype.val hav).trans (𝒜.coe_footprintBoundaryInclusion_apply I v).symm⟩
+    exact ⟨_, ha,
+      (congrArg Subtype.val hav).trans (𝒜.coe_footprintBoundaryInclusion_apply I v).symm⟩
   · rintro ⟨⟨b, hbU⟩, hb, hbv⟩
     have hbv' : b = ((v : bd) : X) := hbv.trans (𝒜.coe_footprintBoundaryInclusion_apply I v)
     subst hbv'
@@ -308,21 +309,35 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply]
+  -- the sections of the target, over `D`, as `Γ'_J`-invariant sections of the twisted sheaf of
+  -- the boundary atlas on the regular zero set `Z'_J`, which are determined by their germs
   apply (ConcreteCategory.bijective_of_isIso (eqToHom (Sheaf.pushforward_obj_obj_obj
-    (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd))) (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U).sheafRestrict.obj ((Sheaf.pushforward _
-      (ofHom (ContinuousMap.subtypeVal (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J)))).obj (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k J)))
+    (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))
+    (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U).sheafRestrict.obj
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J)))).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k J)))
     D))).1
-  apply (ConcreteCategory.bijective_of_isIso (eqToHom (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U).sheafRestrict_obj_obj_obj'
-    ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J)))).obj
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k J)) ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D)))).1
+  apply (ConcreteCategory.bijective_of_isIso (eqToHom
+    (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U).sheafRestrict_obj_obj_obj'
+      ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J)))).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k J))
+      ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D)))).1
   apply (ConcreteCategory.bijective_of_isIso (eqToHom (Sheaf.pushforward_obj_obj_obj
-    (ofHom (ContinuousMap.subtypeVal (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J))) (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k J)
-    (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
+    (ofHom (ContinuousMap.subtypeVal (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint J)))
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k J)
+    (((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
+        U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
       ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D))))).1
   apply (ConcreteCategory.bijective_of_isIso
-    ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def k J)).hom.app _)).1
-  apply ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
-    (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J)) (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction J) _).injective
+    ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
+      k J)).hom.app _)).1
+  apply ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+      k J).invariantPushforwardObjEquiv
+    (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J))
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction J)
+    _).injective
   apply Subtype.ext
   refine TopCat.Presheaf.section_ext _ _ _ _ fun y hy ↦ ?_
   have hyU : ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J y : bd) : X) ∈
@@ -345,7 +360,9 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
     (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
     ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) z').inv).1
-  erw [𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
+  -- the comparison of the boundary atlas on germs at `z'`
+  erw [stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
+    𝒜.boundaryAtlas.toImplicitAtlasWithBoundary
     k h _ (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUI)
     (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUJ) _ _ z' hy]
   erw [Iso.hom_inv_id_apply]
@@ -374,7 +391,8 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
     refine ⟨U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)) a, ha, ?_⟩
     exact (congrArg Subtype.val hav).trans
       (𝒜.coe_footprintBoundaryInclusion_apply J _).symm
-  have hR := 𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
+  have hR :=
+    𝒜.stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
     k h U hUI hUJ D s (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z') hx
   have hS := ConcreteCategory.congr_hom
     (𝒜.regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap_stalk k h z')
