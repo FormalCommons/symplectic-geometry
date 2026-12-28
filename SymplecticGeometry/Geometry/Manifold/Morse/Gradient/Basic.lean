@@ -33,7 +33,9 @@ properties. The Morse–Smale condition for it is in
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`; it is the
   maximal flow `flowOf` of `-∇f` (`SymplecticGeometry.flowOf_neg_mgradient_eq_negGradientFlow`).
   It fixes the critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), so a
-  critical point on the stable or unstable set of `c` is `c`
+  critical point lies in its own stable set
+  (`SymplecticGeometry.self_mem_stableSet_negGradientFlow`) and a critical point on the stable or
+  unstable set of `c` is `c`
   (`SymplecticGeometry.eq_of_mem_criticalPoints_of_mem_stableSet_negGradientFlow`,
   `SymplecticGeometry.eq_of_mem_criticalPoints_of_mem_unstableSet_negGradientFlow`), and `f`
   decreases along its orbits, strictly along those of points that are not critical
@@ -140,6 +142,11 @@ theorem negGradientFlow_notMem_criticalPoints (hf : ContMDiff 𝓘(ℝ, E) 𝓘(
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) f) (t : ℝ) :
     negGradientFlow g hf t x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hx <| by
   rwa [Flow.eq_of_fixed_of_mem_orbit (negGradientFlow_eq_self g hf h) (Flow.mem_orbit _ x t)]
+
+/-- A critical point of `f`, fixed by the negative gradient flow, lies in its own stable set. -/
+theorem self_mem_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q : M}
+    (hq : q ∈ criticalPoints 𝓘(ℝ, E) f) : q ∈ Flow.stableSet (negGradientFlow g hf) q :=
+  Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hq)
 
 /-- **A critical point on a stable set of the negative gradient flow is its limit.** If a critical
 point `p` of `f` lies in the stable set of `c` under the negative gradient flow, then `p = c`. -/

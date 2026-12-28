@@ -84,40 +84,21 @@ variable (Y : CircleMFSet.{v}) (Y' : CircleMFSet.{v'}) (Y'' : CircleMFSet.{v''})
 -- Exposed so that, at an index, its map of spaces and its morphism of bases unfold to those of
 -- `CircleCell.prodAssoc`, as `prodAssoc_hom_cellHom` states.
 @[expose]
-def prodAssoc : (Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'') where
-  hom :=
-    { spaceMap := (Homeomorph.prodAssoc Y.space Y'.space Y''.space).toContinuousMap
-      spaceMap_smul _ _ := rfl
-      base := (prodBaseAssoc Y Y' Y'').hom
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
+def prodAssoc : (Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'') :=
+  isoOfBaseIso (Homeomorph.prodAssoc Y.space Y'.space Y''.space) (fun _ _ => rfl)
+    (prodBaseAssoc Y Y' Y'') fun p n => by
       -- At `p`, this is the compatibility of the associator of the circle cells of the three
       -- coordinates of `p` with the maps to the spaces.
-      smul_map p n := by
-        have h := (CircleCell.prodAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
-          (Y''.circleCell p.2)).smul_map_baseIso n
-        rw [CircleCell.prodAssoc_shift_apply, CircleCell.prodAssoc_baseIso] at h
-        -- The circle cells of the products are the products of circle cells by definition
-        -- (`prod_circleCell`).
-        exact h }
-  inv :=
-    { spaceMap := (Homeomorph.prodAssoc Y.space Y'.space Y''.space).symm.toContinuousMap
-      spaceMap_smul _ _ := rfl
-      base := (prodBaseAssoc Y Y' Y'').inv
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map q n := by
-        -- At `q`, this is the compatibility of the inverse of the associator of circle cells.
-        have h := (inv (CircleCell.prodAssoc (Y.circleCell q.1) (Y'.circleCell q.2.1)
-          (Y''.circleCell q.2.2))).smul_map_baseIso n
-        rw [CircleCell.inv_shift_apply, CircleCell.prodAssoc_shift_apply, neg_zero,
-          AddCircle.toCircle_zero, one_smul, CircleCell.inv_baseIso, CircleCell.prodAssoc_baseIso,
-          CircleCell.postcomp_map_apply] at h
-        rw [AddCircle.toCircle_zero, one_smul, prodBaseAssoc_inv_iso]
-        exact (Homeomorph.prodAssoc Y.space Y'.space Y''.space).eq_symm_apply.2 h }
-  hom_inv_id := hom_ext (by ext x; simp) (prodBaseAssoc Y Y' Y'').hom_inv_id
-  inv_hom_id := hom_ext (by ext x; simp) (prodBaseAssoc Y Y' Y'').inv_hom_id
+      have h := (CircleCell.prodAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+        (Y''.circleCell p.2)).smul_map_baseIso n
+      rw [CircleCell.prodAssoc_shift_apply, AddCircle.toCircle_zero, one_smul,
+        CircleCell.prodAssoc_baseIso] at h
+      -- The circle cells of the products are the products of circle cells by definition
+      -- (`prod_circleCell`).
+      exact h
 
+-- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
 @[simp]
 theorem prodAssoc_hom_spaceMap :
     Hom.spaceMap (prodAssoc Y Y' Y'').hom =

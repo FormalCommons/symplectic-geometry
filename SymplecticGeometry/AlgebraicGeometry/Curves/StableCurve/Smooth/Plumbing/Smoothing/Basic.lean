@@ -408,6 +408,13 @@ theorem smoothingComponentEquiv_fst_marking_point_smoothing (l : L) :
       C.data.contractClass _ (C.marking.point l).1 :=
   (rfl)
 
+/-- The component of the mark of a label on the smoothed tree is the class of its component in
+`C`, as a component of the smoothed tree. -/
+theorem fst_marking_point_smoothing (l : L) :
+    ((C.smoothing τ h hy).marking.point l).1 =
+      (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (C.marking.point l).1) :=
+  (Equiv.eq_symm_apply _).2 (C.smoothingComponentEquiv_fst_marking_point_smoothing τ h hy l)
+
 /-- The mark of a label on the smoothed tree sits at its position on the class. -/
 @[simp]
 theorem snd_marking_point_smoothing (l : L) :
@@ -472,16 +479,10 @@ theorem specialPoints_smoothing (c : (C.smoothing τ h hy).V) :
     Set.mem_image, Set.mem_ofPred_eq, Equiv.symm_apply_eq]
   constructor
   · rintro ⟨p, hp, rfl⟩
-    refine ⟨_, ⟨hp, ?_⟩, rfl⟩
-    obtain e | l := p
-    · rintro _ ⟨⟩
-      exact (C.smoothingNodeEquiv τ h hy e.1).property
-    · rintro _ ⟨⟩
+    exact ⟨_, ⟨hp, (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).1 ⟨p, rfl⟩⟩, rfl⟩
   · rintro ⟨p, ⟨hc, hp⟩, rfl⟩
-    obtain ⟨f, b⟩ | l := p
-    · exact ⟨.inl ((C.smoothingNodeEquiv τ h hy).symm ⟨f, hp _ rfl⟩, b), by simpa using hc,
-        by simp⟩
-    · exact ⟨.inr l, by simpa using hc, rfl⟩
+    obtain ⟨q, rfl⟩ := (C.mem_range_smoothingSpecialPointIndex_iff τ h hy).2 hp
+    exact ⟨q, hc, rfl⟩
 
 end Smoothing
 
