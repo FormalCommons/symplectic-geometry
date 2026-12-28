@@ -354,13 +354,13 @@ private theorem prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso (f : Y ⟶ Y') (g
     (Hom.toMFSet (prodMFSetMap f g)).iso p ≫
         (Y'.circleCell ((Hom.base f).map p.1)).prodCellTotalIso (M'.cell (g.map p.2)) =
       (Y.circleCell p.1).prodCellTotalIso (M.cell p.2) ≫
-        (CircleCell.Hom.totalIso (Hom.cellHom f p.1)).prod (g.iso p.2) := by
+        ((Hom.toMFSet f).iso p.1).prod (g.iso p.2) := by
   have h := CircleCell.circleShear_comp_prodCellTotalIso_assoc (X := Y.circleCell p.1)
     (M.cell p.2) (Hom.isPLMap_shift f p.1)
     (PLCell.Iso.prod (PLCell.Iso.prod ((Hom.base f).iso p.1) (𝟙 PLCell.circle)) (g.iso p.2))
   rw [← CircleCell.prod_prod_comp_prodCellTotalIso (X' := Y'.circleCell ((Hom.base f).map p.1)),
     ← PLCell.Iso.prod_comp, Category.id_comp] at h
-  rw [Hom.toMFSet_iso]
+  rw [Hom.toMFSet_iso, Hom.toMFSet_iso]
   simp only [CircleCell.Hom.totalIso_def, Hom.cellHom_baseIso, Hom.cellHom_shift]
   -- `h` is the goal with the shift `(n, m) ↦ f.shift p.1 n` (`prodMFSetMap_shift_apply`) and the
   -- isomorphism of bases `MFSet.prodMap_iso` of `prodMFSetMap f g` unfolded; they sit in the
@@ -613,7 +613,8 @@ theorem forgetProdMFSetIso_hom_comp_prodAssoc_hom :
     -- see through; the two sides then agree with those of the step up to the definitions of the
     -- isomorphisms of cells of the morphisms involved.
     erw [eqToHom_refl, Category.comp_id]
-    exact prodCellTotalIso_comp_prod_comp_prodAssoc Y M M' p
+    exact (prodCellTotalIso_comp_prod_comp_prodAssoc Y M M' p).trans
+      (congrArg (· ≫ _) (Hom.toMFSet_iso (prodMFSetAssoc Y M M').hom p)).symm
 
 /-- The step of `forgetProdMFSetIso_hom_comp_prodPoint_hom` at an index `p`, checked on points:
 both sides send `((n, *), u)` to `(n, u)`. -/
@@ -652,7 +653,8 @@ theorem forgetProdMFSetIso_hom_comp_prodPoint_hom :
   MFSet.hom_ext (fun _ => rfl) fun p => by
     -- As in `forgetProdMFSetIso_hom_comp_prodAssoc_hom`.
     erw [eqToHom_refl, Category.comp_id]
-    exact prodCellTotalIso_comp_prodPoint_hom_iso Y p
+    exact (prodCellTotalIso_comp_prodPoint_hom_iso Y p).trans
+      (Hom.toMFSet_iso (prodMFSetPoint Y).hom p).symm
 
 /-! ### The right action of MF-sets on circle MF-sets -/
 
