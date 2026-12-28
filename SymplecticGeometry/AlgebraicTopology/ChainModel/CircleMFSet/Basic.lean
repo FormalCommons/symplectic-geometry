@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
+import SymplecticGeometry.Analysis.SpecialFunctions.Complex.Circle
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Monoidal
 import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle
 
@@ -528,8 +529,7 @@ theorem faceShift_eq_of_smul_map {i : Y.base.ι} {s : (Y.base.cell i).Idx}
     {x : (Y.base.cell i).face s} {c : AddCircle (1 : ℝ)}
     (h : c.toCircle • Y.map (Y.base.faceIdx i s) (Y.base.faceIso i s x) = Y.map i x.val) :
     Y.faceShift i s x = c :=
-  AddCircle.injective_toCircle one_ne_zero
-    (IsCancelSMul.right_cancel _ _ _ ((Y.smul_map_faceIso i s x).trans h.symm))
+  AddCircle.toCircle_smul_left_injective one_ne_zero _ ((Y.smul_map_faceIso i s x).trans h.symm)
 
 /-- The face shifts of a circle MF-set vanish at the greatest stratum. -/
 @[simp]
@@ -628,8 +628,8 @@ theorem ext {f g : Hom Y Y'} (h₁ : f.spaceMap = g.spaceMap) (h₂ : f.base = g
   obtain ⟨φ', hφ', b', h', hh', hm'⟩ := g
   obtain rfl : φ = φ' := h₁
   obtain rfl : b = b' := h₂
-  obtain rfl : h = h' := funext₂ fun i n => AddCircle.injective_toCircle one_ne_zero
-    (IsCancelSMul.right_cancel _ _ _ ((hm i n).trans (hm' i n).symm))
+  obtain rfl : h = h' := funext₂ fun i n =>
+    AddCircle.toCircle_smul_left_injective one_ne_zero _ ((hm i n).trans (hm' i n).symm)
   rfl
 
 /-- The shifts of a morphism of circle MF-sets are compatible with the face shifts: at a point
@@ -647,8 +647,8 @@ theorem shift_faceIso_of_eq (f : Hom Y Y') {i : Y.base.ι} {s : (Y.base.cell i).
   have h : Y'.base.faceIdx (f.base.map i) u = f.base.map (Y.base.faceIdx i s) := by
     subst hu
     exact (f.base.map_faceIdx i s).symm
-  refine AddCircle.injective_toCircle one_ne_zero (IsCancelSMul.right_cancel _ _
-    (Y'.map (Y'.base.faceIdx (f.base.map i) u) (Y'.base.faceIso _ u y)) ?_)
+  refine (AddCircle.toCircle_smul_left_inj one_ne_zero
+    (x := Y'.map (Y'.base.faceIdx (f.base.map i) u) (Y'.base.faceIso _ u y))).1 ?_
   rw [AddCircle.toCircle_add, AddCircle.toCircle_add, mul_smul, mul_smul, Y'.smul_map_faceIso, hy,
     f.smul_map, ← Y'.map_eqToHom_apply h, ← f.base.iso_faceIso_apply_of_eq x hu h y hy, f.smul_map,
     ← f.spaceMap_smul, Y.smul_map_faceIso]
