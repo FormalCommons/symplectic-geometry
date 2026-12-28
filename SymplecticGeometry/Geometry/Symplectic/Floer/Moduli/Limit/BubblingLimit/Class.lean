@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCo
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryChainClass
 import SymplecticGeometry.Algebra.BigOperators.Finprod
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Trans
-import TauCeti.Geometry.Manifold.LocallyEquiconnected
 
 /-!
 # The class of a sequence of Floer trajectories through the levels and trees of its limit
@@ -186,12 +185,9 @@ theorem exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass
               (hγ₀ r) (hγ₁ r)).cast hg₀ hg₁).val =
           -(∑ j, ∑ z : ↥(Z (lev j).1 (lev j).2 ∪ P j), ∑ X,
             sphericalClass ⟨U j z X, hU j z z.property X⟩).val := by
-  have : T2Space M := .of_injective_continuous he_inj he.continuous
-  have := Manifold.locallyEquiconnectedSpace I M
-  obtain ⟨W, l, h⟩ := LocallyEquiconnectedSpace.exists_isEquiconnecting (X := M)
   obtain ⟨η₁, hη₁, HA⟩ :=
     exists_pos_forall_eventually_coe_chain_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass he
-      he_inj hL hZ hvper hvint hm hv hv₀ hv₁ hconv hc hneck hend₀ hend₁ hγ₀ hγ₁ hg₀ hg₁ h
+      he_inj hL hZ hvper hvint hm hv hv₀ hv₁ hconv hc hneck hend₀ hend₁ hγ₀ hγ₁ hg₀ hg₁
   obtain ⟨δ₀, hδ₀, HB⟩ := exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub σ he
     he_inj
   refine ⟨η₁, hη₁, δ₀, hδ₀, fun η hη χ hχ T hTb hTa hTv NS p f hp g' hg' δ ηS SL hηS hSL0 S u hSu

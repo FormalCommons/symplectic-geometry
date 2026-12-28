@@ -502,8 +502,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   have h := orientationSheafBoundaryMap_germ_isOpenEmbedding k hf hn e.toContinuousMap
     e.isOpenEmbedding V z hz
   rw [pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
-    k _ _ e.toContinuousMap e.isHomeomorph,
-    ← orientationSheafPushforwardIsoOfHomeomorph_def] at h
+    k _ _ e] at h
   -- on `∂M`, the stalk map of the isomorphism for `e` as a local homeomorphism inverts the stalk
   -- isomorphism of `∂e`
   have hB :=
