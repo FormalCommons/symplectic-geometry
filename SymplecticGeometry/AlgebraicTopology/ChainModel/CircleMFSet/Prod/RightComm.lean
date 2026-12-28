@@ -36,20 +36,22 @@ both ways are `f × f'`, and on the MF-sets of bases both ways change the circle
 difference of the shifts of `f` and `f'`
 (`SymplecticGeometry.CircleMFSet.prodBaseMap_prodMFSetMap_comp_prodBaseRightComm_hom`).
 
-The isomorphism is compatible with the other associators: three coherence diagrams hold, each
+The isomorphism is compatible with the other associators: four coherence diagrams hold, each
 first on the MF-sets of bases and then for circle MF-sets:
 
 * With the associator `SymplecticGeometry.CircleMFSet.prodMFSetAssoc` of products with MF-sets,
   the pentagon on `((Y × M) × M') × Y'`
-  (`SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetAssoc_pentagon`). Moving its arrow
-  `prodMFSetRightComm (Y × M) M' Y'` to the other side gives the diagram on
-  `((Y × M) × Y') × M'`. There, any diagram whose two ways do not both start with the mixed
-  associator would have to reorder the two MF-set factors, which no associator does.
+  (`SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetAssoc_pentagon`).
+* With the other mixed associator `SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc`,
+  `prodMFSetAssoc` and the symmetry `SymplecticGeometry.MFSet.prodComm` of MF-sets, a diagram on
+  `((Y × M) × Y') × M'` that ends at `(Y × Y') × (M' × M)`
+  (`SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetProdAssoc_prodComm`). One way
+  moves `M` past `Y' × M'`, and with it past `M'`; the other moves `M` past `Y'` only, so the two
+  MF-set factors come out in the other order and are swapped by `MFSet.prodComm`.
 * With the associator `SymplecticGeometry.CircleMFSet.prodAssoc` of circle MF-sets, the pentagon
   on `((Y × M) × Y') × Y''`
   (`SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodAssoc_pentagon`).
-* With `prodAssoc` and the other mixed associator
-  `SymplecticGeometry.CircleMFSet.prodMFSetProdAssoc`, the hexagon on `((Y × Y') × M) × Y''`
+* With `prodAssoc` and `prodMFSetProdAssoc`, the hexagon on `((Y × Y') × M) × Y''`
   (`SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetProdAssoc_hexagon`).
 
 On spaces both ways are the same map by definition. On the MF-sets of bases the two composites
@@ -76,9 +78,11 @@ of `SymplecticGeometry.CircleMFSet.prodBaseAssoc` in `CircleMFSet/Prod/Base.lean
 * `SymplecticGeometry.CircleMFSet.prodMap_prodMFSetMap_comp_prodMFSetRightComm_hom`: its
   naturality.
 * `SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetAssoc_pentagon`,
+  `SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetProdAssoc_prodComm`,
   `SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodAssoc_pentagon` and
   `SymplecticGeometry.CircleMFSet.prodMFSetRightComm_prodMFSetProdAssoc_hexagon`: its coherence
-  with the associators `prodMFSetAssoc`, `prodAssoc` and `prodMFSetProdAssoc`.
+  with the associators `prodMFSetAssoc`, `prodAssoc` and `prodMFSetProdAssoc` and the symmetry
+  `MFSet.prodComm`.
 
 ## References
 
@@ -594,6 +598,96 @@ theorem prodMFSetRightComm_prodMFSetProdAssoc_hexagon :
       simp only [comp_base, prodMap_base, prodMFSetMap_base, prodMFSetRightComm_hom_base,
         prodAssoc_hom_base, prodMFSetProdAssoc_hom_base]
       exact prodBaseRightComm_prodBaseProdAssoc_hexagon Y M Y' Y'')
+
+/-- **The diagram of the two mixed associators with the associator and the symmetry of
+MF-sets, on the MF-sets of bases**: the two ways from `((Y × M).prodBase Y') × M'` to
+`(Y.prodBase Y') × (M' × M)` agree. Both send a point `((((n, q), n'), u), q')` of a cell to
+`(((n, n'), u), (q', q))`. -/
+@[reassoc]
+theorem prodBaseRightComm_prodBaseProdAssoc_prodComm :
+    (prodBaseProdAssoc (Y.prodMFSet M) Y' M').hom ≫
+        (prodBaseRightComm Y M (Y'.prodMFSet M')).hom ≫
+        MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M) ≫
+        (MFSet.prodAssoc (Y.prod Y').base M' M).hom =
+      MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M') ≫
+        (MFSet.prodAssoc (Y.prod Y').base M M').hom ≫
+        MFSet.prodMap (𝟙 (Y.prod Y').base) (MFSet.prodComm M M').hom := by
+  -- As in `prodBaseRightComm_prodAssoc_pentagon`.
+  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
+  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine (MFSet.comp_iso_apply (prodBaseProdAssoc (Y.prodMFSet M) Y' M').hom
+    ((prodBaseRightComm Y M (Y'.prodMFSet M')).hom ≫
+      MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M) ≫
+      (MFSet.prodAssoc (Y.prod Y').base M' M).hom) p x).trans ?_
+  refine (MFSet.comp_iso_apply (prodBaseRightComm Y M (Y'.prodMFSet M')).hom
+    (MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M) ≫
+      (MFSet.prodAssoc (Y.prod Y').base M' M).hom) _ _).trans ?_
+  refine (MFSet.comp_iso_apply (MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M))
+    (MFSet.prodAssoc (Y.prod Y').base M' M).hom _ _).trans ?_
+  refine Eq.trans ?_ (MFSet.comp_iso_apply (MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M'))
+    ((MFSet.prodAssoc (Y.prod Y').base M M').hom ≫
+      MFSet.prodMap (𝟙 (Y.prod Y').base) (MFSet.prodComm M M').hom) p x).symm
+  refine Eq.trans ?_ (MFSet.comp_iso_apply (MFSet.prodAssoc (Y.prod Y').base M M').hom
+    (MFSet.prodMap (𝟙 (Y.prod Y').base) (MFSet.prodComm M M').hom)
+    ((MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M')).map p) _).symm
+  -- The left side.
+  refine (congrArg (fun y => (MFSet.prodAssoc (Y.prod Y').base M' M).hom.iso _
+    ((MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M)).iso _
+      ((prodBaseRightComm Y M (Y'.prodMFSet M')).hom.iso _ y)))
+    (prodBaseProdAssoc_hom_iso_apply _ _ _ p x)).trans ?_
+  refine (congrArg (fun y => (MFSet.prodAssoc (Y.prod Y').base M' M).hom.iso _
+    ((MFSet.prodMap (prodBaseProdAssoc Y Y' M').inv (𝟙 M)).iso _ y))
+    (prodBaseRightComm_hom_iso_apply _ _ _ _ _)).trans ?_
+  refine (congrArg ((MFSet.prodAssoc (Y.prod Y').base M' M).hom.iso _)
+    (PLCell.Iso.hom_prod_apply ((prodBaseProdAssoc Y Y' M').inv.iso _)
+      (MFSet.Hom.iso (𝟙 M) _) _)).trans ?_
+  -- The right side.
+  refine Eq.trans ?_ (congrArg (fun y =>
+    (MFSet.prodMap (𝟙 (Y.prod Y').base) (MFSet.prodComm M M').hom).iso
+      ((MFSet.prodAssoc (Y.prod Y').base M M').hom.map
+        ((MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M')).map p))
+      ((MFSet.prodAssoc (Y.prod Y').base M M').hom.iso
+        ((MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M')).map p) y))
+    (PLCell.Iso.hom_prod_apply ((prodBaseRightComm Y M Y').hom.iso p.1)
+      (MFSet.Hom.iso (𝟙 M') p.2) x)).symm
+  refine Eq.trans ?_ (PLCell.Iso.hom_prod_apply
+    (MFSet.Hom.iso (𝟙 (Y.prod Y').base)
+      ((MFSet.prodAssoc (Y.prod Y').base M M').hom.map
+        ((MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M')).map p)).1)
+    ((MFSet.prodComm M M').hom.iso
+      ((MFSet.prodAssoc (Y.prod Y').base M M').hom.map
+        ((MFSet.prodMap (prodBaseRightComm Y M Y').hom (𝟙 M')).map p)).2) _).symm
+  simp only [MFSet.prodAssoc_hom_iso, MFSet.id_iso_apply,
+    prodBaseRightComm_hom_iso_apply, prodBaseProdAssoc_inv_iso_apply, MFSet.prodComm_hom_iso]
+  rw [PLCell.coe_prodAssoc, PLCell.coe_prodAssoc, PLCell.coe_prodComm]
+  -- `Equiv.prodAssoc` and `Prod.swap` rearrange the point; their cells are those of the goal only
+  -- up to definitional equality, so `Equiv.prodAssoc_apply` does not rewrite them.
+  rfl
+
+/-- **The diagram of the two mixed associators with the associator of products with MF-sets and
+the symmetry of MF-sets**: the two ways from `((Y × M) × Y') × M'` to `(Y × Y') × (M' × M)`
+agree. One way moves `M'` next to `Y'` by `prodMFSetProdAssoc`, moves `M` past `Y' × M'` by
+`prodMFSetRightComm`, takes `M'` back out of `Y' × M'` and joins the two MF-set factors by
+`prodMFSetAssoc`; the other moves `M` past `Y'` by `prodMFSetRightComm`, joins the two MF-set
+factors by `prodMFSetAssoc` and swaps them by `MFSet.prodComm`. On spaces both ways are the
+identity, and on the MF-sets of bases this is `prodBaseRightComm_prodBaseProdAssoc_prodComm`. -/
+@[reassoc]
+theorem prodMFSetRightComm_prodMFSetProdAssoc_prodComm :
+    (prodMFSetProdAssoc (Y.prodMFSet M) Y' M').hom ≫
+        (prodMFSetRightComm Y M (Y'.prodMFSet M')).hom ≫
+        prodMFSetMap (prodMFSetProdAssoc Y Y' M').inv (𝟙 M) ≫
+        (prodMFSetAssoc (Y.prod Y') M' M).hom =
+      prodMFSetMap (prodMFSetRightComm Y M Y').hom (𝟙 M') ≫
+        (prodMFSetAssoc (Y.prod Y') M M').hom ≫
+        prodMFSetMap (𝟙 (Y.prod Y')) (MFSet.prodComm M M').hom :=
+  hom_ext
+    -- On spaces, both ways are the identity of `Y.space × Y'.space` by definition.
+    (rfl)
+    (by
+      simp only [comp_base, prodMFSetMap_base, prodMFSetRightComm_hom_base,
+        prodMFSetProdAssoc_hom_base, prodMFSetProdAssoc_inv_base, prodMFSetAssoc_hom_base,
+        id_base]
+      exact prodBaseRightComm_prodBaseProdAssoc_prodComm Y M M' Y')
 
 end Pentagon
 
