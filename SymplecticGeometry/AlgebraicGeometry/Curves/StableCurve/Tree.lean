@@ -1133,6 +1133,16 @@ theorem pointToward_fst_ne {i j : L} (hij : i ≠ j) :
   pointToward_ne_of_isBetween hij
     (SerreGraph.isBetween_left (C.isTree.nonempty_path (C.marking.point i).1 _))
 
+/-- **A mark at the projection of a mark is that mark.** If the mark of `r` lies on `v` at the
+projection of the mark of `i` onto `v`, then `r = i`. -/
+theorem eq_of_point_eq_pointToward {v : C.V} {r i : L}
+    (h : C.marking.point r = ⟨v, C.pointToward v i⟩) : r = i := by
+  obtain rfl : (C.marking.point r).1 = v := congrArg Sigma.fst h
+  by_contra hne
+  refine pointToward_fst_ne (C := C) hne ?_
+  rw [pointToward_fst]
+  exact congrArg Sigma.snd h
+
 /-- **Projections onto a median of three marks are distinct.** If the component `m` lies between
 the components of the marks of each two of the labels of `q`, the marks of `q` project onto `m` to
 pairwise distinct points. -/
