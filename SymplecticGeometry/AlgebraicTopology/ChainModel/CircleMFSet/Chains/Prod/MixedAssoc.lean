@@ -319,7 +319,8 @@ private theorem chainsCross_chainsCrossMFSet_tmul (w : PLCell.circle.orientation
   exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
 
 /-- The pushforward over `R` along the mixed associator `prodMFSetRightComm Y M Y'` is the base
-change of the pushforward over `ℤ`, on an elementary tensor. -/
+change of the pushforward over `ℤ`, on an elementary tensor: `chainsPushforward_f_apply` at these
+chains, stated apart so that its unification with them is paid in a small declaration. -/
 private theorem chainsPushforward_prodMFSetRightComm_tmul {n : ℕ} (s : R)
     (y : ((Y.prodMFSet M).prod Y').equivariantFamily ((X × X'') × X') |>.intChains n) :
     ((chainsPushforward ((X × X'') × X') R (prodMFSetRightComm Y M Y').hom).f n).hom (s ⊗ₜ y) =
@@ -327,7 +328,8 @@ private theorem chainsPushforward_prodMFSetRightComm_tmul {n : ℕ} (s : R)
   rw [chainsPushforward_f_apply, LinearMap.baseChange_tmul]
 
 /-- The map of chains over `R` induced by `rightCommMap` is the base change of the map over `ℤ`,
-on an elementary tensor. -/
+on an elementary tensor: `MFSet.Family.chainsMap_f_apply` at these chains, stated apart as
+`chainsPushforward_prodMFSetRightComm_tmul` is. -/
 private theorem chainsMap_rightCommMap_tmul {n : ℕ} (s : R)
     (y : ((Y.prod Y').prodMFSet M).equivariantFamily ((X × X'') × X') |>.intChains n) :
     ((MFSet.Family.chainsMap R (((Y.prod Y').prodMFSet M).equivariantFamilyMap
