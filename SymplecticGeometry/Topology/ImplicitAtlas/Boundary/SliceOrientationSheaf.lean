@@ -39,7 +39,7 @@ orientation sheaves (`SymplecticGeometry.IsNormalCoordinate.sliceOrientationShea
   and `φ_J`, followed by `regLocusBoundaryOrientationSheafIso J` and the slice isomorphism of
   `C'`, with the twist moved past the pushforward. This applies
   `SymplecticGeometry.IsNormalCoordinate`'s lemma
-  `pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEq`
+pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
   to the normal coordinates `IsNormalCoordinate.boundary` of
   `isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners` and
   `isNormalCoordinate_regLocusSlice` of `𝒜'`, with the identity as `L` and the first result as
@@ -184,8 +184,10 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
   have hfJ := 𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf
+  -- the lemma's name is too long to be indented
   open IsNormalCoordinate in
-  refine (pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEq
+  have key :=
+pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
     k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice h)
     (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).boundary
     (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim J)
@@ -193,9 +195,14 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
     ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
       (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)
     (Homeomorph.subtype_apply_coe _ _) (ContinuousLinearEquiv.refl ℝ _)
-    (𝒜.kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph I J hfJ)).trans ?_
-  -- the twist by the base change of the identity of the orientation line is the identity
-  simp [regLocusBoundaryOrientationSheafIso_def]
+    (𝒜.kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph I J hfJ)
+  -- the transports of the statement in their `Homeomorph` form, as in `key`
+  rw [← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
+  refine key.trans ?_
+  -- the twist by the base change of the identity of the orientation line is the identity,
+  -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`, in `key`'s form
+  simp [regLocusBoundaryOrientationSheafIso_def,
+    ← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
 
 end SliceOrientationSheafIso
 
