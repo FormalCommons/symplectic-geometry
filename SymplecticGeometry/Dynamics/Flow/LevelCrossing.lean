@@ -72,7 +72,9 @@ strict decrease along the orbit of `y` as a hypothesis.
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
 * `Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet`: an orbit from `p` to `q`
-  lies at its crossing time on any level strictly between `f q` and `f p`.
+  lies at its crossing time on any level strictly between `f q` and `f p`;
+  `Continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet` is its form for
+  a continuous `f`.
 * `Flow.antitone_apply_flow_of_antitone`, `Flow.strictAnti_apply_flow_of_strictAnti`: a function
   antitone, or strictly decreasing, along an orbit is so along the orbit of each of its points.
 * `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
@@ -106,6 +108,17 @@ theorem apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet {X : Typ
     f (φ (levelCrossingTime φ f c x) x) = c :=
   apply_flow_levelCrossingTime
     (exists_apply_flow_eq_of_mem_unstableSet_inter_stableSet hf hfp hfq hx hc)
+
+/-- **A connecting orbit is on a level between its ends at the crossing time, for a continuous
+function.** If `f` is continuous, `x` lies in the unstable set of `p` and in the stable set of
+`q`, and `f q < c < f p`, then the orbit of `x` lies on the level `{f = c}` at the time
+`Flow.levelCrossingTime φ f c x`. -/
+theorem _root_.Continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
+    {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X} {f : X → ℝ} {p q x : X} {c : ℝ}
+    (hf : Continuous f) (hx : x ∈ unstableSet φ p ∩ stableSet φ q) (hc : f q < c ∧ c < f p) :
+    f (φ (levelCrossingTime φ f c x) x) = c :=
+  Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
+    (hf.comp (φ.continuous_eval_const x)) hf.continuousAt hf.continuousAt hx hc
 
 /-- **A point on a level met once has crossing time zero.** If `f x = c` and the orbit of `x`
 under `φ` lies on the level `{f = c}` at no other time, then `Flow.levelCrossingTime φ f c x = 0`.
