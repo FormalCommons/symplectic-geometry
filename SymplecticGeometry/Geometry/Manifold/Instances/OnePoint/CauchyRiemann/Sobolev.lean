@@ -281,11 +281,6 @@ variable {ι : Type*}
   [∀ i, MemTrivializationAtlas (e i)] (U : ι → TopologicalSpace.Opens (OnePoint ℂ))
   (hU : ∀ i, (U i : Set (OnePoint ℂ)) ⊆ (e i).baseSet)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- the instance search for the smooth bundle structure of the endomorphisms of the
--- `𝒪(1)`-valued one-forms exceeds the default limit
-set_option maxHeartbeats 400000 in
--- so does matching the operator with its definition, through those instances
 /-- **Continuity in `J`.** For frames `e`, `U` of the tangent endomorphism bundle of the sphere
 whose domains cover it, the operator `twistOneDelBarSobolev J k` depends continuously on `J`, from
 the `C^∞` topology `SmoothAlmostComplexStructure.frameTopology e U hU` on almost complex

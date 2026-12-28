@@ -195,6 +195,20 @@ instance topologicalSpaceTotalSpaceOneFormEnd :
       fun x ↦ (TangentSpace I x →L[ℝ] V x) →L[ℝ] TangentSpace I x →L[ℝ] V x) :=
   ContinuousLinearMap.topologicalSpaceTotalSpace (RingHom.id ℝ) _ _ _ _
 
+/-- The fibre bundle structure of the bundle of endomorphisms of the bundle of `V`-valued
+one-forms, that of Mathlib's hom bundle, named for the same reason as its topology. -/
+instance fiberBundleOneFormEnd :
+    FiberBundle ((E →L[ℝ] F) →L[ℝ] E →L[ℝ] F)
+      fun x : M ↦ (TangentSpace I x →L[ℝ] V x) →L[ℝ] TangentSpace I x →L[ℝ] V x :=
+  ContinuousLinearMap.fiberBundle (RingHom.id ℝ) _ _ _ _
+
+/-- The real vector bundle structure of the bundle of endomorphisms of the bundle of `V`-valued
+one-forms, that of Mathlib's hom bundle, named for the same reason as its topology. -/
+instance vectorBundleOneFormEnd :
+    VectorBundle ℝ ((E →L[ℝ] F) →L[ℝ] E →L[ℝ] F)
+      fun x : M ↦ (TangentSpace I x →L[ℝ] V x) →L[ℝ] TangentSpace I x →L[ℝ] V x :=
+  ContinuousLinearMap.vectorBundle (RingHom.id ℝ) _ _ _ _
+
 /-- The `(0,1)`-projections at the points of `M` form a `C^n` section of the bundle of
 endomorphisms of the bundle of `V`-valued one-forms, for every `n ≤ ∞`. -/
 theorem contMDiff_zeroOnePartL {n : ℕ∞ω} (hn : n ≤ ∞) :
@@ -221,6 +235,13 @@ theorem zeroOnePartSection_apply (x : M) :
 /-! ### Continuous dependence on the almost complex structure -/
 
 variable [ContMDiffVectorBundle ∞ F V I] [FiniteDimensional ℝ E]
+
+/-- The smooth vector bundle structure of the bundle of endomorphisms of the bundle of `V`-valued
+one-forms, that of Mathlib's hom bundle, named for the same reason as its topology. -/
+instance contMDiffVectorBundleOneFormEnd :
+    ContMDiffVectorBundle ∞ ((E →L[ℝ] F) →L[ℝ] E →L[ℝ] F)
+      (fun x : M ↦ (TangentSpace I x →L[ℝ] V x) →L[ℝ] TangentSpace I x →L[ℝ] V x) I :=
+  ContMDiffVectorBundle.continuousLinearMap
 
 /-- The section of `(0,1)`-projections depends continuously on the almost complex structure:
 `J ↦ zeroOnePartSection J` is continuous from the `C^∞` topology on smooth almost complex
