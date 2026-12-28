@@ -531,8 +531,8 @@ models and maps of
   `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, then the isomorphism `ψ^* 𝔬_N ≅ 𝔬_M` of
   `orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 
-In `TopCat`, the map `N' → N` of the square is written `(TopCat.isoOfHomeo χ).hom`, as in the
-source of the transport along `χ`, and the map `M' → M` is written `TopCat.ofHom φ.toContinuousMap`.
+In `TopCat`, the maps `N' → N` and `M' → M` of the square are written `(TopCat.isoOfHomeo χ).hom`
+and `(TopCat.isoOfHomeo φ).hom`, as in the sources of the transports along `χ` and `φ`.
 
 Since `φ` is a homeomorphism, the base change morphism is an isomorphism
 (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`). -/
@@ -544,20 +544,6 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOf
     (hw : ∀ x, ψ (φ x) = χ (ψ' x)) :
     (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) (f' := TopCat.ofHom ψ')
         (i := (TopCat.isoOfHomeo (X := TopCat.of N') (Y := TopCat.of N) χ).hom)
-        (i' := TopCat.ofHom φ.toContinuousMap)
-        (f := TopCat.ofHom ψ) (by ext x; exact (hw x).symm)).app (orientationSheaf k N' J₁) ≫
-      (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φ.toContinuousMap)).map
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₁ J₁ ψ' hψ').hom ≫
-      (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom =
-    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ)).map
-        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k J₁ J₂ hE χ).hom ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom := by
-  -- `change`: the base change morphism and the pushforward along `φ` are restated along
-  -- `(TopCat.isoOfHomeo φ).hom` and `(TopCat.isoOfHomeo χ).hom`, which are
-  -- `TopCat.ofHom φ.toContinuousMap` and `TopCat.ofHom χ.toContinuousMap` by unfolding, so that
-  -- the objects match those of the transports along `φ` and `χ` for `rw` and `simp`
-  change (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) (f' := TopCat.ofHom ψ')
-        (i := (TopCat.isoOfHomeo (X := TopCat.of N') (Y := TopCat.of N) χ).hom)
         (i' := (TopCat.isoOfHomeo (X := TopCat.of M') (Y := TopCat.of M) φ).hom)
         (f := TopCat.ofHom ψ) (by ext x; exact (hw x).symm)).app (orientationSheaf k N' J₁) ≫
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -566,7 +552,7 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOf
       (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom =
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ)).map
         (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k J₁ J₂ hE χ).hom ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ J₂ ψ hψ).hom := by
   have hsq : TopCat.ofHom ψ' ≫ (TopCat.isoOfHomeo (X := TopCat.of N') (Y := TopCat.of N) χ).hom =
       (TopCat.isoOfHomeo (X := TopCat.of M') (Y := TopCat.of M) φ).hom ≫ TopCat.ofHom ψ := by
     ext x; exact (hw x).symm
