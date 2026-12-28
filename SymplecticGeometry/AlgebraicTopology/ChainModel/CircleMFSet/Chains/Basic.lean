@@ -172,18 +172,6 @@ theorem cast_faceAt_faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
     (congrArg (fun y => (inv (Y.toMFSet.faceIso i ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
       (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_faceIdx i s u) _ x))
 
-/-- The restrictions of an equivariant map to the faces at two equal strata `u = u'` agree at a
-point of the cell of an index `k` equal to both face indices, read in each face through the
-isomorphism `eqToHom` of base cells along that equality. -/
-theorem faceAt_map_eqToHom_congr {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
-    {u u' : (Y.base.cell i).Idx} (hu : u = u') {k : Y.base.ι} (h : k = Y.base.faceIdx i u)
-    (h' : k = Y.base.faceIdx i u') (p : (Y.circleCell k).total) :
-    (σ.faceAt u).map ((eqToHom (congrArg Y.base.cell h) p.1, p.2) : (Y.circleCell _).total) =
-      (σ.faceAt u').map
-        ((eqToHom (congrArg Y.base.cell h') p.1, p.2) : (Y.circleCell _).total) := by
-  subst hu
-  rfl
-
 end EquivariantCellMap
 
 variable (Y X) in

@@ -103,6 +103,7 @@ def cylinderLift {i : Y.base.ι} (x : Y.EquivariantCellMap X i) :
 
 /-- The lift of `x` to the cylinder takes `(p, u)` to the value of `x` at the first coordinate of
 `p`, read in `Y.base.cell i` through the inverse of `τ.cellIso i`, and `u`. -/
+@[simp]
 theorem cylinderLift_map_apply {i : Y.base.ι} (x : Y.EquivariantCellMap X i)
     (p : ((triangulationCylinder τ hτ).circleCell (cyl i)).total) :
     (x.cylinderLift τ hτ).map p =
@@ -155,6 +156,16 @@ theorem ofTriangulationCylinderOne_map {k : (simplicialPL Y.hasPrincipalOrbitBun
     (x.ofTriangulationCylinderOne τ hτ).map = x.map :=
   (rfl)
 
+/-- Reading an equivariant map over the copy of `k` as one of `simplicialPL` respects heterogeneous
+equality along an equality of indices `k = k'`. -/
+theorem ofTriangulationCylinderOne_hcongr {k k' : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι}
+    (hk : k = k') {x : (triangulationCylinder τ hτ).EquivariantCellMap X (one k)}
+    {x' : (triangulationCylinder τ hτ).EquivariantCellMap X (one k')} (hx : x ≍ x') :
+    x.ofTriangulationCylinderOne τ hτ ≍ x'.ofTriangulationCylinderOne τ hτ := by
+  subst hk
+  cases hx
+  rfl
+
 /-- Reading the equivariant maps over the copy of `simplicialPL` in the cylinder as maps of
 `simplicialPL` commutes with the restrictions to faces: the face identifications and face shifts
 of the cylinder at `one k` are those of `simplicialPL` at `k`. -/
@@ -200,55 +211,28 @@ def equivariantFamilyHomAlong :
   app i σ x := EquivariantCellMap.ofTriangulationCylinderOne τ hτ
     ((EquivariantCellMap.cylinderLift τ hτ x).faceAt (atOne σ : (τ.cell i).CylinderIdx))
   cast_res_app i σ t ρ ht x := by
-    refine (EquivariantCellMap.cast_eq_iff
-      ((simplicialPLAssignment τ hτ).faceIdx_idx i σ t ht) _ _).mpr fun p => ?_
-    have hff := (triangulationCylinder τ hτ).base.faceIdx_faceIdx (cyl i)
-      (atOne σ : (τ.cell i).CylinderIdx) t
-    have h := (EquivariantCellMap.cast_eq_iff hff _ _).mp
-      ((EquivariantCellMap.cylinderLift τ hτ x).cast_faceAt_faceAt
-        (atOne σ : (τ.cell i).CylinderIdx) t) p
-    refine (Eq.trans ?_ h).trans ?_
-    · rw [equivariantFamily_res, EquivariantCellMap.ofTriangulationCylinderOne_faceAt,
-        EquivariantCellMap.ofTriangulationCylinderOne_map]
-      -- The face identification of the cylinder at `σ × {1}` is
-      -- `cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ`, by definition
-      -- (`MFSet.triangulationCylinder_faceIso_cyl_atOne`).
-      rfl
-    · rw [EquivariantCellMap.ofTriangulationCylinderOne_map]
-      exact EquivariantCellMap.faceAt_map_eqToHom_congr (Y := triangulationCylinder τ hτ)
-        (i := cyl i) (k := (triangulationCylinder τ hτ).base.faceIdx
-          (one ((simplicialPLAssignment τ hτ).idx i σ))
-          ((cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ).idxIso t)) _ ht hff
-        (congrArg one ((simplicialPLAssignment τ hτ).faceIdx_idx i σ t ht)) p
+    refine cast_eq_iff_heq.mpr ?_
+    rw [equivariantFamily_res, EquivariantCellMap.ofTriangulationCylinderOne_faceAt]
+    refine EquivariantCellMap.ofTriangulationCylinderOne_hcongr τ hτ
+      ((simplicialPLAssignment τ hτ).faceIdx_idx i σ t ht) ?_
+    -- In the cylinder, the face identification of `cyl i` at `σ × {1}` is
+    -- `cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ` and the face of `one k`
+    -- at `V` is that of `simplicialPL`, both by definition, so the left side is a restriction of
+    -- a restriction in the family of equivariant maps of the cylinder.
+    refine (heq_of_cast_eq _ ((EquivariantCellMap.cylinderLift τ hτ x).cast_faceAt_faceAt
+      (atOne σ : (τ.cell i).CylinderIdx) t)).trans ?_
+    exact ((triangulationCylinder τ hτ).equivariantFamily X).res_hcongr rfl (heq_of_eq ht) .rfl
   cast_app_res i s ρ hc x := by
-    let t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx := ⟨atOne ρ, hc⟩
-    have hft := (triangulationCylinder τ hτ).base.faceIdx_faceIdx (cyl i)
-      (interval s : (τ.cell i).CylinderIdx) t
-    have h := (EquivariantCellMap.cast_eq_iff hft _ _).mp
+    refine cast_eq_iff_heq.mpr ?_
+    rw [equivariantFamily_res, EquivariantCellMap.cylinderLift_faceAt]
+    refine EquivariantCellMap.ofTriangulationCylinderOne_hcongr τ hτ
+      ((simplicialPLAssignment τ hτ).idx_faceOrderIso i s ρ hc) ?_
+    refine HEq.trans ?_ (heq_of_cast_eq _
       ((EquivariantCellMap.cylinderLift τ hτ x).cast_faceAt_faceAt
-        (interval s : (τ.cell i).CylinderIdx) t)
-    -- The same, at any stratum `u` equal to the image of `t` in the face `s × Δ¹`.
-    have key : ∀ (u : ((triangulationCylinder τ hτ).base.cell (cyl (Y.base.faceIdx i s))).Idx)
-        (hu : ((triangulationCylinder τ hτ).base.faceIso (cyl i)
-          (interval s : (τ.cell i).CylinderIdx)).idxIso t = u)
-        (p : ((triangulationCylinder τ hτ).circleCell
-          ((triangulationCylinder τ hτ).base.faceIdx (cyl (Y.base.faceIdx i s)) u)).total),
-        (((EquivariantCellMap.cylinderLift τ hτ x).faceAt
-          (interval s : (τ.cell i).CylinderIdx)).faceAt u).map p =
-          ((EquivariantCellMap.cylinderLift τ hτ x).faceAt (atOne ρ : (τ.cell i).CylinderIdx)).map
-            ((eqToHom (congrArg (triangulationCylinder τ hτ).base.cell
-              ((congrArg _ hu).symm.trans hft)) p.1, p.2) :
-              ((triangulationCylinder τ hτ).circleCell
-                ((triangulationCylinder τ hτ).base.faceIdx (cyl i)
-                  (atOne ρ : (τ.cell i).CylinderIdx))).total) := by
-      rintro u rfl p
-      exact h p
-    refine (EquivariantCellMap.cast_eq_iff
-      ((simplicialPLAssignment τ hτ).idx_faceOrderIso i s ρ hc) _ _).mpr fun p => ?_
-    rw [EquivariantCellMap.ofTriangulationCylinderOne_map,
-      EquivariantCellMap.ofTriangulationCylinderOne_map, equivariantFamily_res,
-      EquivariantCellMap.cylinderLift_faceAt]
-    exact key _ (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i t hc rfl) p
+        (interval s : (τ.cell i).CylinderIdx) ⟨atOne ρ, hc⟩))
+    exact ((triangulationCylinder τ hτ).equivariantFamily X).res_hcongr rfl
+      (heq_of_eq (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i
+        ⟨atOne ρ, hc⟩ hc rfl).symm) .rfl
 
 variable (X)
 
@@ -263,10 +247,11 @@ theorem equivariantFamilyHomAlong_app (i : Y.base.ι) (σ : Face (τ.cell i).tri
   (rfl)
 
 /-- The map along `CircleMFSet.simplicialPLAssignment τ hτ` of the families of equivariant maps
-takes `x`, at a simplex `σ` of `τ.cell i`, to the equivariant map whose value at a point `p` is
-the value of `x` at the point `(n, u)`, where `(z, u)` is the image of `p` under the inverse of
-the face identification of the total cells of the cylinder at `σ × {1}`, and `n` is the first
-coordinate of `z`, read in `Y.base.cell i`. -/
+takes `x`, at a simplex `σ` of `τ.cell i`, to the equivariant map whose value at a point `(y, u)`
+is the value of `x` at `(n, u - c z)`. Here `z` is the point of the face `σ × {1}` of the cylinder
+on `τ.cell i` given by the inverses of `(simplicialPLAssignment τ hτ).iso i σ` and of
+`PLCell.cylinderFaceAtOneIso σ` at `y`, `n` is its first coordinate, read in `Y.base.cell i`, and
+`c` is the face shift `CircleMFSet.triangulationCylinderFaceShift` of the cylinder at `σ × {1}`. -/
 @[simp]
 theorem equivariantFamilyHomAlong_app_map_apply (i : Y.base.ι)
     (σ : Face (τ.cell i).triangulation.K) (x : (Y.equivariantFamily X).obj i)
@@ -274,12 +259,45 @@ theorem equivariantFamilyHomAlong_app_map_apply (i : Y.base.ι)
       ((simplicialPLAssignment τ hτ).idx i σ)).total) :
     EquivariantCellMap.map (X := X) ((equivariantFamilyHomAlong τ hτ X).app i σ x) p =
       EquivariantCellMap.map (X := X) x
-        ((inv (τ.cellIso i) (inv ((triangulationCylinder τ hτ).toMFSet.faceIso (cyl i)
-            ((atOne σ, ⊤) : (τ.cell i).CylinderIdx × PLCell.circle.Idx)) p).val.1.1,
-          (inv ((triangulationCylinder τ hτ).toMFSet.faceIso (cyl i)
-            ((atOne σ, ⊤) : (τ.cell i).CylinderIdx × PLCell.circle.Idx)) p).val.2) :
+        ((inv (τ.cellIso i)
+            (inv (cylinderFaceAtOneIso σ) (inv ((simplicialPLAssignment τ hτ).iso i σ) p.1)).val.1,
+          HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) p.2
+            (triangulationCylinderFaceShift τ hτ (cyl i) (atOne σ)
+              (inv (cylinderFaceAtOneIso σ) (inv ((simplicialPLAssignment τ hτ).iso i σ) p.1)))) :
           (Y.circleCell i).total) := by
   rw [equivariantFamilyHomAlong_app, EquivariantCellMap.ofTriangulationCylinderOne_map,
     EquivariantCellMap.faceAt_map_apply, EquivariantCellMap.cylinderLift_map_apply]
+  -- The point of the face `σ × {1}` below `p`.
+  have hz : (inv ((triangulationCylinder τ hτ).base.faceIso (cyl i)
+      (atOne σ : (τ.cell i).CylinderIdx)) p.1).val =
+      (inv (cylinderFaceAtOneIso σ) (inv ((simplicialPLAssignment τ hτ).iso i σ) p.1)).val :=
+    inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe _ i σ p.1
+  refine congrArg x.map (Prod.ext ?_ ?_)
+  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_fst, hz]
+  · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_snd]
+    refine congrArg₂ _ rfl (congrArg (triangulationCylinderFaceShift τ hτ (cyl i) (atOne σ))
+      (Subtype.ext ?_))
+    exact (inv_circleShearFaceIso_apply_fst _ _ _).trans hz
+
+/-- The map along `CircleMFSet.simplicialPLAssignment τ hτ` of the families of equivariant maps
+takes, at a simplex `σ` of `τ.cell i`, at the point `(y, u)` with `y` the image of a point `z` of
+the face `σ × {1}` of the cylinder on `τ.cell i` under
+`PLCell.cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ`, the value of `x` at the
+first coordinate of `z`, read in `Y.base.cell i`, and `u` minus the face shift of the cylinder at
+`σ × {1}` at `z`. -/
+theorem equivariantFamilyHomAlong_app_map_apply_cylinderFaceAtOneIso_comp (i : Y.base.ι)
+    (σ : Face (τ.cell i).triangulation.K) (x : (Y.equivariantFamily X).obj i)
+    (z : (τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)) (u : AddCircle (1 : ℝ)) :
+    EquivariantCellMap.map (X := X) ((equivariantFamilyHomAlong τ hτ X).app i σ x)
+        (((cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ) z, u) :
+          ((simplicialPL Y.hasPrincipalOrbitBundle).circleCell
+            ((simplicialPLAssignment τ hτ).idx i σ)).total) =
+      EquivariantCellMap.map (X := X) x
+        ((inv (τ.cellIso i) z.val.1,
+          HSub.hSub (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) u
+            (triangulationCylinderFaceShift τ hτ (cyl i) (atOne σ) z)) :
+          (Y.circleCell i).total) := by
+  rw [equivariantFamilyHomAlong_app_map_apply, ConcreteCategory.comp_apply,
+    IsIso.hom_inv_id_apply, IsIso.hom_inv_id_apply]
 
 end SymplecticGeometry.CircleMFSet
