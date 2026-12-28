@@ -22,6 +22,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.ChartHessian
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.ChartChange
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
+import TauCeti.Analysis.ODE.ExponentialDichotomy
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
@@ -61,15 +62,18 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 
 * `SymplecticGeometry.finrank_unstableTangent`: at a nondegenerate critical point `p`, the
   unstable tangent space has dimension the Morse index of `p`.
-* `SymplecticGeometry.span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker`: at a
-  nondegenerate critical point `p`, for a projection `P` splitting the chart derivative of `-∇f`
-  into its contracting and expanding parts, the tangent space of the stable set at `p` is the
-  range of `P` and the unstable tangent space is its kernel. Both are read off the box chart of
+* `SymplecticGeometry.span_mtangentConeAt_stableSet_eq_range` and
+  `SymplecticGeometry.unstableTangent_eq_ker`: at a nondegenerate critical point `p`, for a
+  projection `P` splitting the chart derivative of `-∇f` into its contracting and expanding parts,
+  the tangent space of the stable set at `p` is the range of `P` and the unstable tangent space is
+  its kernel. Both are read off the box chart of
   `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff` through
   `SymplecticGeometry.span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range` and
   `SymplecticGeometry.span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker`.
-* `SymplecticGeometry.unstableTangent_eq_unstableSubspace`: at a nondegenerate critical point
-  `p`, the unstable tangent space is the unstable subspace of the chart derivative of `-∇f`.
+* `SymplecticGeometry.span_mtangentConeAt_stableSet_eq_stableSubspace` and
+  `SymplecticGeometry.unstableTangent_eq_unstableSubspace`: at a nondegenerate critical point
+  `p`, the tangent space of the stable set at `p` and the unstable tangent space are the stable
+  and the unstable subspace of the chart derivative of `-∇f`.
 * `SymplecticGeometry.isCompl_span_mtangentConeAt_stableSet_unstableTangent`: at a nondegenerate
   critical point `p`, the unstable tangent space is a complement of the span of the tangent cone of
   the stable set of `p`.
@@ -151,13 +155,9 @@ theorem card_fin_manifoldMorseIndex_eq_finrank_unstableTangent {p : M}
   rw [Fintype.card_fin, finrank_unstableTangent hp]
 
 variable {g hf} in
-/-- **The tangent spaces of the stable and unstable sets at a critical point.** Let `p` be a
-nondegenerate critical point of `f`, `A` the chart derivative at `p` of `-∇f` and `P` a projection
-commuting with `A` such that `exp (t • A)` contracts the range of `P` exponentially forward in time
-and the kernel of `P` exponentially backward in time. Then the span of the tangent cone at `p` of
-the stable set of `p` is the range of `P`, and the unstable tangent space at `p` is the kernel of
-`P`. -/
-theorem span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker {p : M}
+/-- Both `span_mtangentConeAt_stableSet_eq_range` and `unstableTangent_eq_ker` at once: they are
+read off the same box chart at `p`. -/
+private theorem span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker {p : M}
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A P : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
@@ -186,6 +186,59 @@ theorem span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker {p : M
   exact ⟨hS.trans (Submodule.comap_id _), hU.trans (Submodule.comap_id _)⟩
 
 variable {g hf} in
+/-- **The tangent space of the stable set at a critical point.** Let `p` be a nondegenerate
+critical point of `f`, `A` the chart derivative at `p` of `-∇f` and `P` a projection commuting with
+`A` such that `exp (t • A)` contracts the range of `P` exponentially forward in time and the kernel
+of `P` exponentially backward in time. Then the span of the tangent cone at `p` of the stable set
+of `p` is the range of `P`. -/
+theorem span_mtangentConeAt_stableSet_eq_range {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : NNReal} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p) =
+      LinearMap.range (P : E →ₗ[ℝ] E) :=
+  (span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp hA hP hAP hα hs hu).1
+
+variable {g hf} in
+/-- **The unstable tangent space at a critical point.** Let `p` be a nondegenerate critical point
+of `f`, `A` the chart derivative at `p` of `-∇f` and `P` a projection commuting with `A` such that
+`exp (t • A)` contracts the range of `P` exponentially forward in time and the kernel of `P`
+exponentially backward in time. Then the unstable tangent space at `p` is the kernel of `P`. -/
+theorem unstableTangent_eq_ker {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : NNReal} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    unstableTangent g hf p = LinearMap.ker (P : E →ₗ[ℝ] E) :=
+  (span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp hA hP hAP hα hs hu).2
+
+variable {g hf} in
+/-- **The tangent space of the stable set at a critical point is the stable subspace.** At a
+nondegenerate critical point `p` of `f`, the span of the tangent cone at `p` of the stable set of
+`p` under the negative gradient flow is the stable subspace of the chart derivative `A` at `p` of
+`-∇f`. -/
+theorem span_mtangentConeAt_stableSet_eq_stableSubspace {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p) =
+      A.stableSubspace := by
+  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
+    hp.exists_projection_exponential_bounds_neg_mgradient g hA
+  rw [span_mtangentConeAt_stableSet_eq_range hp hA hP hAP hα hs hu]
+  exact ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds
+    (NNReal.coe_pos.2 hα) hP hAP hs hu
+
+variable {g hf} in
 /-- **The unstable tangent space at a critical point is the unstable subspace.** At a
 nondegenerate critical point `p` of `f`, the unstable tangent space of the negative gradient flow
 is the unstable subspace of the chart derivative `A` at `p` of `-∇f`. -/
@@ -196,8 +249,7 @@ theorem unstableTangent_eq_unstableSubspace {p : M}
     unstableTangent g hf p = A.unstableSubspace := by
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     hp.exists_projection_exponential_bounds_neg_mgradient g hA
-  rw [(span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp hA hP hAP hα hs
-    hu).2]
+  rw [unstableTangent_eq_ker hp hA hP hAP hα hs hu]
   exact ContinuousLinearMap.ker_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu
 
 variable {g hf} in
@@ -230,10 +282,9 @@ theorem isCompl_span_mtangentConeAt_stableSet_unstableTangent {p : M}
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     hp.exists_projection_exponential_bounds_neg_mgradient g (A := LinearMap.toContinuousLinearMap
       (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)) rfl
-  obtain ⟨hS, hU⟩ :=
-    span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp rfl hP hAP hα hs hu
   have h := ContinuousLinearMap.IsIdempotentElem.isCompl hP
-  rw [← hS, ← hU] at h
+  rw [← span_mtangentConeAt_stableSet_eq_range hp rfl hP hAP hα hs hu,
+    ← unstableTangent_eq_ker hp rfl hP hAP hα hs hu] at h
   exact h
 
 /-- **The unstable tangent space as the normal space of the stable set.** At a nondegenerate

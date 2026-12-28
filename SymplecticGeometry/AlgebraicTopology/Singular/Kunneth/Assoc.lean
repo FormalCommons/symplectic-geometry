@@ -30,7 +30,9 @@ pairs in the coefficients (`TopCat.singularHomologyCrossRelPair_coefficient_natu
 step is stated once, for any products into the homology of a pair that are associative up to
 the coefficient associator and natural in the coefficients
 (`TopPair.singularHomologyCoefficientMap_mul_assoc_of_assoc`), and both associativities after a
-multiplication in this file are derived from it.
+multiplication in this file are derived from it. With coefficients in a commutative ring `k`
+and the unitor `k ⊗ k ≅ k` as multiplication, this gives the associativity of the bilinear
+cross product of pairs (`TopCat.singularHomologyCrossRelPairBilinear_assoc`).
 
 For points `x ∈ X`, `y ∈ Y` and `z ∈ Z` of spaces given as types, the cross product of the pairs
 `(X, X ∖ {x})` and `(Y, Y ∖ {y})` followed by the map of pairs given by the identity of `X × Y`
@@ -74,6 +76,8 @@ of the Alexander–Whitney map.
 * `TopCat.singularHomologyCrossRelPair_assoc`: associativity of the cross product of pairs.
 * `TopCat.singularHomologyCrossRelPair_mul_assoc`: the same, followed by an associative
   multiplication of the coefficients.
+* `TopCat.singularHomologyCrossRelPairBilinear_assoc`: associativity of the bilinear cross
+  product of pairs with coefficients in a commutative ring.
 * `TopCat.singularHomologyCrossRelPair_compl_singleton_assoc`,
   `TopCat.singularHomologyCrossRelPair_compl_singleton_mul_assoc`: associativity of the cross
   product of pairs at complements of points, followed by the identification of the product of
@@ -468,6 +472,41 @@ theorem singularHomologyCrossRelPair_mul_assoc (μ : R ⊗ R ⟶ R)
   simpa only [Category.assoc, TopPair.singularHomologyMap_singularHomologyCoefficientMap] using key
 
 end Relative
+
+section Bilinear
+
+variable {k : Type w} [CommRing k] {X Y Z : TopCat.{w}} {A : Set X} {B : Set Y} {D : Set Z}
+  {p q r pq qr n : ℕ}
+
+/-- **Associativity of the bilinear cross product of pairs.** With coefficients in a commutative
+ring `k`, for `a ∈ Hₚ(X, A; k)`, `b ∈ H_q(Y, B; k)` and `c ∈ H_r(Z, D; k)`, the map of pairs
+induced by the associator `(X × Y) × Z ≅ X × (Y × Z)` sends `(a × b) × c` to `a × (b × c)`. -/
+theorem singularHomologyCrossRelPairBilinear_assoc (hpq : p + q = pq) (hqr : q + r = qr)
+    (hn : pq + r = n) (hn' : p + qr = n)
+    (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) p : ModuleCat.{w} k))
+    (b : ((TopPair.ofSubset B).singularHomology (ModuleCat.of k k) q : ModuleCat.{w} k))
+    (c : ((TopPair.ofSubset D).singularHomology (ModuleCat.of k k) r : ModuleCat.{w} k)) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap (α_ X Y Z).hom
+        (mapsTo_associator_hom_preimage_union X Y Z A B D)) (ModuleCat.of k k) n
+        (singularHomologyCrossRelPairBilinear k (X ⊗ Y) Z (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) D
+          pq r n hn (singularHomologyCrossRelPairBilinear k X Y A B p q pq hpq a b) c) =
+      singularHomologyCrossRelPairBilinear k X (Y ⊗ Z) A (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)
+        p qr n hn' a (singularHomologyCrossRelPairBilinear k Y Z B D q r qr hqr b c) := by
+  have key := ConcreteCategory.congr_hom (singularHomologyCrossRelPair_mul_assoc X Y Z A B D
+    p q r pq qr n hpq hqr hn hn' (R := 𝟙_ (ModuleCat.{w} k)) (λ_ (𝟙_ (ModuleCat.{w} k))).hom
+    (by monoidal)) ((a ⊗ₜ b) ⊗ₜ c)
+  simp only [ConcreteCategory.comp_apply] at key
+  rw [ModuleCat.MonoidalCategory.whiskerRight_apply,
+    ModuleCat.MonoidalCategory.associator_hom_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply] at key
+  simp only [ConcreteCategory.comp_apply] at key
+  rw [singularHomologyCrossRelPairBilinear_apply, singularHomologyCrossRelPairBilinear_apply,
+    singularHomologyCrossRelPairBilinear_apply, singularHomologyCrossRelPairBilinear_apply]
+  -- `key` is stated with the coefficients `𝟙_ (ModuleCat k)` and the goal with
+  -- `ModuleCat.of k k`; they agree only up to unfolding, so `exact` closes it where `rw` cannot.
+  exact key
+
+end Bilinear
 
 section ComplSingleton
 

@@ -50,6 +50,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.stdSimplex ι`: the standard simplex on `ι`, stratified by its faces.
+* `SymplecticGeometry.PLCell.stdSimplexFacet i`: the face of the standard simplex opposite to
+  the vertex `i`.
 * `SymplecticGeometry.PLCell.stdSimplexIdxOrderIso ι`: the faces of the triangulation of the
   standard simplex are its strata.
 * `SymplecticGeometry.PLCell.stdSimplexCongr e`: the isomorphism of standard simplices along an
@@ -62,6 +64,9 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
   `SymplecticGeometry.PLCell.stdSimplex_stratum_eq_iff`: the closed and open strata.
 * `SymplecticGeometry.PLCell.exists_mem_eq_single_of_stdSimplex_stratum_le`: a point of an edge
   that lies in a closed face not containing the edge is a vertex of the edge.
+* `SymplecticGeometry.PLCell.le_stdSimplexFacet_iff`,
+  `SymplecticGeometry.PLCell.exists_le_stdSimplexFacet`: a stratum lies in the face opposite to
+  `i` exactly when it misses `i`, and every proper stratum lies in such a face.
 * `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
   face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
@@ -245,6 +250,58 @@ theorem range_weights_stdSimplex_face (V : (stdSimplex ι).Idx) :
     refine ⟨⟨p, stdSimplex_stratum_le_iff.mpr fun i hi => ?_⟩, rfl⟩
     by_contra h
     exact Finsupp.mem_support_iff.mp hi (hp i h)
+
+/-- A stratum of the standard simplex other than the top one misses some vertex. -/
+theorem exists_notMem_of_stdSimplex_ne_top {V : (stdSimplex ι).Idx} (hV : V ≠ ⊤) :
+    ∃ i, i ∉ V.val := by
+  by_contra! h
+  exact hV (Subtype.ext ((Finset.eq_univ_of_forall h).trans (coe_top_stdSimplex ι).symm))
+
+/-! ### The faces of codimension one -/
+
+section Facet
+
+variable [Nontrivial ι]
+
+/-- The **face of the standard simplex opposite to the vertex `i`**: the stratum whose set of
+vertices is that of all vertices but `i`. It is nonempty since `ι` has a second element. -/
+def stdSimplexFacet (i : ι) : (stdSimplex ι).Idx :=
+  ⟨Finset.univ.erase i, Finset.univ_nontrivial.erase_nonempty⟩
+
+/-- The face opposite to `i` has the vertices other than `i`. -/
+@[simp]
+theorem coe_stdSimplexFacet [DecidableEq ι] (i : ι) :
+    (stdSimplexFacet i).val = Finset.univ.erase i := by
+  -- The definition erases `i` with the decidable equality of the order of `ι`.
+  unfold stdSimplexFacet
+  congr!
+
+/-- A stratum lies in the face opposite to `i` exactly when `i` is not one of its vertices. -/
+theorem le_stdSimplexFacet_iff {V : (stdSimplex ι).Idx} {i : ι} :
+    V ≤ stdSimplexFacet i ↔ i ∉ V.val := by
+  rw [← Subtype.coe_le_coe, coe_stdSimplexFacet]
+  exact Finset.subset_erase.trans (and_iff_right (Finset.subset_univ _))
+
+/-- The face opposite to a vertex is not the whole simplex. -/
+theorem stdSimplexFacet_ne_top (i : ι) : stdSimplexFacet i ≠ ⊤ := fun h =>
+  le_stdSimplexFacet_iff.mp h.ge (by rw [coe_top_stdSimplex]; exact Finset.mem_univ i)
+
+/-- Every stratum other than the top one lies in the face opposite to some vertex. -/
+theorem exists_le_stdSimplexFacet {V : (stdSimplex ι).Idx} (hV : V ≠ ⊤) :
+    ∃ i, V ≤ stdSimplexFacet i :=
+  (exists_notMem_of_stdSimplex_ne_top hV).imp fun _ => le_stdSimplexFacet_iff.mpr
+
+/-- Faces opposite to distinct vertices are distinct. -/
+theorem stdSimplexFacet_injective : Function.Injective (stdSimplexFacet (ι := ι)) :=
+  fun i _ h => (Finset.erase_inj _ (Finset.mem_univ i)).mp (congrArg Subtype.val h)
+
+/-- The face opposite to a vertex of the standard simplex on `ι` has `Fintype.card ι - 1`
+vertices. -/
+theorem card_stdSimplexFacet (i : ι) :
+    (stdSimplexFacet i).val.card = Fintype.card ι - 1 := by
+  rw [coe_stdSimplexFacet, Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ]
+
+end Facet
 
 /-! ### The faces of the triangulation -/
 

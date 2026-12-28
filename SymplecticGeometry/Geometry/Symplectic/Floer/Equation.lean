@@ -10,6 +10,7 @@ import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip
 import SymplecticGeometry.MeasureTheory.Integral.PuncturedBall
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
+import TauCeti.Geometry.Symplectic.Floer.Stationary
 
 /-!
 # Solutions of the Floer equation on a manifold
@@ -27,6 +28,8 @@ structures on `M` parametrized by the domain.
   nonnegative.
 * `TauCeti.SmoothTwoForm.floerEnergyDensity_zero_fun_const`: a constant map has zero area
   density.
+* `TauCeti.SmoothTwoForm.floerEnergyDensity_eq_zero_of_forall_apply_eq`: a map that does not
+  depend on `s` has zero Floer energy density for a perturbation `Kt dt`, whatever `Kt`.
 * `TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`: for data and
   a map of period one in `t`, the Floer energy density is integrable over every strip
   `ℝ × (a - 1, a + 1)` once it is integrable over `ℝ × [0, 1)`.
@@ -124,6 +127,20 @@ theorem floerEnergyDensity_zero_fun_const (ω : SmoothTwoForm I M) (x : M) (z : 
   rw [floerEnergyDensity_zero, mfderiv_const]
   -- `exact` rather than `rw`: `stdComplexLineReal` is typed in `ℝ × ℝ`, not `TangentSpace`.
   exact (congrArg₂ _ (zero_apply _) (zero_apply _)).trans (SmoothBundleForm.eval₂_zero_left _ _ _)
+
+omit [FiniteDimensional ℝ E] in
+/-- **A map that does not depend on `s` has zero energy density.** If `u (s, t) = u (s', t)` for
+all `s, s', t`, then the Floer energy density of `u` for a perturbation `Kt dt` vanishes
+everywhere, for every `Kt`: its first entry `∂ₛ u` is zero. This extends Tau Ceti's
+`TauCeti.SmoothTwoForm.floerEnergyDensity_comp_snd`, stated for a perturbation that does not
+depend on `s` either, through `TauCeti.SmoothTwoForm.floerEnergyDensity_congr_perturbation`. -/
+theorem floerEnergyDensity_eq_zero_of_forall_apply_eq (ω : SmoothTwoForm I M)
+    (Kt : ℝ × ℝ → M → ℝ) {u : ℝ × ℝ → M} (hu : ∀ s s' t, u (s, t) = u (s', t)) (z : ℝ × ℝ) :
+    ω.floerEnergyDensity (fun _ _ ↦ 0) Kt u z = 0 := by
+  have hu' : u = fun w ↦ u (0, w.2) := funext fun w ↦ hu w.1 0 w.2
+  rw [ω.floerEnergyDensity_congr_perturbation u (Ks' := fun _ _ ↦ 0)
+    (Kt' := fun w ↦ Kt (z.1, w.2)) rfl rfl, hu']
+  exact ω.floerEnergyDensity_comp_snd (H := fun t ↦ Kt (z.1, t)) (x := fun t ↦ u (0, t))
 
 omit [FiniteDimensional ℝ E] in
 /-- **The energy density of a periodic map, on a strip of height two.** Let the perturbation
