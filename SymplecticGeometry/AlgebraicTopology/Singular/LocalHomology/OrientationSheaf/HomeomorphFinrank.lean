@@ -64,8 +64,8 @@ the transport along `φ` is read as the iterated pushforward through
 `TopCat.Sheaf.pushforwardCompIsoOfEq`
 (`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_of_comp_eq`). When `E₁` and `E₂` are
 the same space `E`, the transport across models is the transport for one vector space, also when
-the models of `M` and `N` differ, the theorem
-orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph.
+the models of `M` and `N` differ. This is the last theorem of the file, whose name is too long
+to fit in backticks on one line.
 
 ## References
 
