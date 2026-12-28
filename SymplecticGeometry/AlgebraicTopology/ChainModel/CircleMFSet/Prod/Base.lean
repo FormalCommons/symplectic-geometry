@@ -686,11 +686,7 @@ MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the comparison carries the forg
 theorem forget_map_prodMap_comp_forgetProdIso_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
     forget.map (prodMap f f') ≫ (forgetProdIso Z Z').hom =
       (forgetProdIso Y Y').hom ≫ (forget.map f ⊗ₘ forget.map f') :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodMap_toMFSet_iso_comp_prodTotalIso f f' p
+  MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq (prodMap_toMFSet_iso_comp_prodTotalIso f f' p)
 
 end Forget
 
