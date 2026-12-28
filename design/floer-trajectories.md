@@ -1449,20 +1449,20 @@ solutions of the linear equation.
   frame is an argument of the theorem, as the bundle atlases of the
   spheres are for stable maps, and its existence is a lemma of its own.
 - **Exponent and order.** The spaces are of order one, as Tau Ceti's
-  cylinder spaces are, with an exponent $2<p<\infty$: then the sections
+  cylinder spaces are, with an exponent $2<r<\infty$: then the sections
   are continuous, so the domain can ask them to agree at the nodes
   between spheres and at the points of attachment of spheres to
-  cylinders, which order one and $p=2$ would not allow. The spheres take
+  cylinders, which order one and $r=2$ would not allow. The spheres take
   the spaces of the stable-map case for `k = 0`:
-  `TauCeti.SobolevSection (𝒜 a) volume p 1` and
-  `TauCeti.zeroOneSobolevSections (𝒜 a) volume p 0`, for finite bundle
+  `TauCeti.SobolevSection (𝒜 a) volume r 1` and
+  `TauCeti.zeroOneSobolevSections (𝒜 a) volume r 0`, for finite bundle
   atlases `𝒜 a` of the complex bundles
   `(J_a).pullbackComplexStructure (x.u on a)`, `J_a` the structure of the
   flow line at the point of attachment of `a`.
 - **The weight.** A smooth `κ : ℝ → ℝ` with `deriv κ s = -δ` for
   `s ≤ -R` and `deriv κ s = δ` for `s ≥ R`, so $e^{\kappa}$ is
   comparable to $e^{\delta|s|}$; a section `Φ η` is in the weighted space
-  when $\zeta=e^{\kappa}\eta$ is in `W1p F p`, and on `ζ` the operator is
+  when $\zeta=e^{\kappa}\eta$ is in `W1p F r`, and on `ζ` the operator is
   the frame coefficient field shifted by `-deriv κ s` on values. Following
   the approving review of #23419, `δ` is taken below the spectral gaps
   of the asymptotic operators at the orbits of the ends
@@ -1475,7 +1475,7 @@ solutions of the linear equation.
   and the directions of the vectors are `ė : ∀ α : A, α.val.2.E`; both
   are finite-dimensional.
   The domain is the closed subspace, of finite codimension, of
-  $\prod_i$ `W1p F p` $\times\prod_a$ `SobolevSection (𝒜 a) volume p 1`
+  $\prod_i$ `W1p F r` $\times\prod_a$ `SobolevSection (𝒜 a) volume r 1`
   $\times$ (directions `χ̇`) $\times$ (directions `ė`) of the elements whose
   sections agree at the nodes, the value on a cylinder at the point of
   attachment `z₀` being `Φ z₀ (exp (-κ z₀.1) • continuousValue ζ z₀)`.
@@ -1675,8 +1675,8 @@ solutions of the linear equation.
   in `[0, μ]`. If `ζ` is smooth, of period one in `t`, tends to zero as
   `s → ∞` uniformly in `t`, and `‖a z (jet ζ z)‖ ≤ C exp (-λ s)` for
   `s ≥ s₀`, then `‖ζ z‖ ≤ C' exp (-μ s)` for `s ≥ s₀`, and for every
-  `1 ≤ p < ∞` the `L^p` norm of `jet ζ` on the window
-  `[s, s + 1] × [0, 1]` is at most `C_p exp (-μ s)`. The same holds at
+  `1 ≤ r < ∞` the `L^r` norm of `jet ζ` on the window
+  `[s, s + 1] × [0, 1]` is at most `C_r exp (-μ s)`. The same holds at
   `-∞` with `T + δ' • Complex.I` and `exp (μ s)`, by the reflection
   `s ↦ -s`. For `frameCoeff Φ` the loops are `Φ.limitLoopAtTop` and
   `Φ.limitLoopAtBot`, as in `Weighted/Basic.lean`, and the convergence is
@@ -1700,13 +1700,13 @@ solutions of the linear equation.
   window bounds: Tau Ceti's local estimate on windows
   (`TauCeti.CylinderSobolev.exists_setLIntegral_jet_le`, `private` in
   `Analysis/Sobolev/Cylinder/LpEstimate.lean`, so copied as *Files* in
-  `AGENTS.md` says) bounds `jet ζ` in `L^p` on a window by
+  `AGENTS.md` says) bounds `jet ζ` in `L^r` on a window by
   $\partial_s\zeta+i\partial_t\zeta$, which is `a (jet ζ)` minus a bounded
-  term of order zero, and `ζ`, in `L^p` on a wider one; for `p < 2` that
-  is at most `C_p exp (-μ s)` by Hölder, Mathlib's
+  term of order zero, and `ζ`, in `L^r` on a wider one; for `r < 2` that
+  is at most `C_r exp (-μ s)` by Hölder, Mathlib's
   `MeasureTheory.eLpNorm_le_eLpNorm_fderiv_of_le` on a cut-off translate
   then puts `ζ` in every `L^q` on windows with the same rate, and the
-  local estimate again gives every `p < ∞`; Morrey's estimate on unit balls
+  local estimate again gives every `r < ∞`; Morrey's estimate on unit balls
   (`TauCeti.CylinderSobolev.exists_enorm_le_mul_eLpNorm_jet_restrict_ball`,
   public in `Analysis/Sobolev/Cylinder/Morrey.lean`) gives the pointwise
   bound. The module docstring calls these results a linear version of the
@@ -1732,11 +1732,11 @@ solutions of the linear equation.
   finite term into every `Lᵖ` (`memLp_exp_smul_inverse_comp_cylinderFiniteTerm`).
   `exists_isAdmissibleWeight`: every `δ > 0` small enough is admissible,
   since the return maps depend continuously on `δ'` and are nondegenerate
-  at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ p`,
+  at `δ' = 0`. Then `x.sobolevDomain Φ 𝒜 κ r`,
   `isClosed_sobolevDomain`, the codomain
-  $\prod_i$ `Lp F p stripMeasure` $\times\prod_a$
-  `zeroOneSobolevSections (𝒜 a) volume p 0`, and
-  `x.sobolevL w Φ hf 𝒜 κ p : x.sobolevDomain Φ 𝒜 κ p →L[ℝ] …`, on the
+  $\prod_i$ `Lp F r stripMeasure` $\times\prod_a$
+  `zeroOneSobolevSections (𝒜 a) volume r 0`, and
+  `x.sobolevL w Φ hf 𝒜 κ r : x.sobolevDomain Φ 𝒜 κ r →L[ℝ] …`, on the
   cylinder `i` the operator of `frameCoeff Φ - deriv κ • fst` plus
   $e^{\kappa}\Phi^{-1}$ of the finite term, on the sphere `a` the
   `sobolevSuccL` of the Cauchy–Riemann operator plus the finite term;
@@ -1749,10 +1749,10 @@ solutions of the linear equation.
   linearization both vanish, so the operator of `frameCoeff Φ` on the
   reading is zero there, and the condition on the shifted loops holds on
   `[0, μ]` for some `μ > δ`, since nondegeneracy is open in `δ'`, so the
-  window `L^p` bounds of `Decay.lean` at the rate `μ` sum against the
+  window `L^r` bounds of `Decay.lean` at the rate `μ` sum against the
   weight.
 - `Fredholm.lean`: `x.isFredholm_sobolevL` for an admissible weight and
-  `2 < p < ∞`: on each cylinder from
+  `2 < r < ∞`: on each cylinder from
   `isFredholm_jetOperator_comp_subtypeL_of_isInvertible`, the models
   being invertible by
   `TauCeti.Floer.isInvertible_jetOperator_stationaryJetCoeff_comp_subtypeL`
@@ -1763,7 +1763,7 @@ solutions of the linear equation.
   `StableMap.LinearizationSplitting.isFredholm_sobolevL` does with the
   library's `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`.
 - `Regularity.lean`: `x.isRegularAt_iff_surjective_sobolevL` for an
-  admissible weight and `2 < p < ∞`, and
+  admissible weight and `2 < r < ∞`, and
   `Floer.thickenedModuli.mk_mem_regLocus_iff_surjective_sobolevL`, from
   it and `mk_mem_regLocus_iff`. If `sobolevL` is onto, a weighted
   preimage of smooth targets of compact support is smooth
