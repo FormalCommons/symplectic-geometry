@@ -312,7 +312,7 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
           (pointToward_bubbleNode_none_none_ne_none_some f a₁)
       · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2
           (pointToward_bubbleNode_none_none_ne_none_some f b₁)
-      · -- On the new sphere the old marks project to `0` or `∞`, and `a₁`, `b₁` to both.
+      · -- On the new sphere the old marks project to `0` or `∞`, and `a₁`, `b₁` to distinct ones.
         intro j
         refine Or.imp (pointToward_moveSpecialPoints_eq_iff hx).2
           (pointToward_moveSpecialPoints_eq_iff hx).2 ?_
