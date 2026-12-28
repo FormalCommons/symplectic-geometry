@@ -120,11 +120,23 @@ theorem preimage_idx {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generato
     (hg : g.val ∈ Set.range f.comp) : (preimage g hg).idx = g.idx :=
   (rfl)
 
-/-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`. -/
-@[simp]
+/-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`.
+
+It is a pre-lemma: by the time `simp` visits the point `(preimage g hg).val x` after its
+subterms, it has already rewritten the type of the coercion to `C(_, X)`, so a post-lemma stated
+as written never matches. Use it as `simp only [↓apply_preimage_val_apply]`. -/
+@[simp↓]
 theorem apply_preimage_val_apply {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
     (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x :=
   DFunLike.congr_fun hg.choose_spec x
+
+example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x := by
+  simp only [↓apply_preimage_val_apply]
+
+example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x := by
+  simp
 
 /-- The image under `f` of the generator `CellMapFamily.preimage g hg` is `g`. -/
 @[simp]
