@@ -786,7 +786,7 @@ maps of the virtual orientation sheaf on the charts*).
    $\varphi^\partial_{IJ}\circ\delta'_I=\delta'_J\circ\varphi_{IJ}$ on `U`,
    with `chartOrientationSheafRestrictIso` of `𝒜` and, on the preimage of
    `U` in `bd`, of the boundary atlas, transported by the pushforward along
-   $i$. It is checked on germs at points of $Z_J$, as
+   $i$. It is checked on germs at points of $Z^\partial_J$, as
    `chartOrientationSheafRestrictIso_trans` is. Its step on the slice is
    the formula $\delta(a\times u)=(-1)^r\,a\times\delta u$ for
    `IsNormalCoordinate.sliceOrientationSheafIso`, which is stated for any
