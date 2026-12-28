@@ -64,6 +64,8 @@ the trees `S k`, such that:
 * every level of `R` with a constant sphere has at least two children;
 * each `S k` is a full subtree of `R` through `ι k`, with its spheres;
 * every sphere of `R` is the constant map `m` or a sphere `V k j` of one of the trees `S k`;
+* the non-constant spheres of `R` are those of the trees `S k`, with the same maps
+  (`HasSameSpheres`);
 * a sum over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over
   `k` of the sums over the spheres of `S k`. -/
 theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ : 2 ≤ Nat.card κ)
@@ -74,6 +76,7 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
       R.IsStable U ∧
       (∀ k, R.IsFullSubtreeEmbedding U (S k) (V k) (ι k)) ∧
       (∀ x, U x = (fun _ ↦ m) ∨ ∃ k j, U x = V k j) ∧
+      HasSameSpheres U (Sigma.uncurry V) ∧
       HasSphereSum U fun F ↦ ∑ k, ∑ j, F (V k j) := by
   have hV k := (hS k).isAttached
   have hVm k := (hS k).apply_root_infty
@@ -94,8 +97,7 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
   have hleaf : ∀ p b r, (P p).parent r ≠ some (e p b) := fun p ↦ (hP p).elim
   have H := isHangEmbedding_hang (P := P) (e := e) (hl := hl) (hleaf := hleaf) (hqw := hqw)
     (isAttached_const (single w₀) m) hV hVm
-  refine ⟨_, _, _, ?_, H.isAttached, ⟨fun x hx ↦ ?_⟩, H.inr, fun x ↦ ?_,
-    hasSphereSum_iff.2 fun F hF ↦ ?_⟩
+  refine ⟨_, _, _, ?_, H.isAttached, ⟨fun x hx ↦ ?_⟩, H.inr, fun x ↦ ?_, ?_⟩
   · rw [H.root_eq]
     exact H.inl.sphere_eq ()
   · by_cases hxr : x = (single w₀).hangInl () q hqw S P e hl hleaf ()
@@ -112,31 +114,40 @@ theorem exists_join_const_root (w₀ : ℝ × ℝ) {κ : Type} [Fintype κ] (hκ
     | inl a => exact .inl (hangSphere_hangInl ..)
     | inr k j => exact .inr ⟨k, j, hangSphere_hangInr ..⟩
     | const p => exact (hP p).elim
-  · rw [(hasSphereSum_hangSphere ..).sum_eq F hF]
-    simp [hF]
+  · -- The non-constant spheres are those of the trees `S k`, since the new root is constant.
+    refine (fun h ↦ ⟨h, h.hasSphereSum.trans (hasSphereSum_iff.2 fun F _ ↦ Fintype.sum_sigma _)⟩)
+      ((hasSameSpheres_hangSphere _ V).trans
+        (hasSameSpheres_comp_of_injective _ Sum.inr_injective fun y hy ↦ ?_).symm)
+    rcases y with x | x
+    exacts [(hy m rfl).elim, ⟨x, rfl⟩]
 
 /-- **A nonempty family of trees of spheres made into one tree.** Let `S k`, for `k` in a
 nonempty finite type `κ`, be trees with attached spheres `V k`, every level of which with a
 constant sphere has at least two children, and whose root spheres all take the value `m` at `∞`.
 Then there are a tree `R` with attached spheres `U`, whose root sphere takes the value `m` at
 `∞` and every level of which with a constant sphere has at least two children, such that every
-sphere of `R` is the constant map `m` or a sphere `V k j` of one of the trees `S k`, and a sum
-over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over `k` of
-the sums over the spheres of `S k`. If `κ` has one element `k`, this is `S k` itself; otherwise
-it is `exists_join_const_root`. -/
+sphere of `R` is the constant map `m` or a sphere `V k j` of one of the trees `S k`, the
+non-constant spheres of `R` are those of the trees `S k`, with the same maps (`HasSameSpheres`),
+and a sum over the spheres of `R` of a function `F` that vanishes on constant maps is the sum over
+`k` of the sums over the spheres of `S k`. If `κ` has one element `k`, this is `S k` itself;
+otherwise it is `exists_join_const_root`. -/
 theorem exists_isStableAttached_sum_eq_sum_sum {κ : Type} [Fintype κ] [Nonempty κ]
     (S : κ → BubbleLevelTree 0) {V : ∀ k, (S k).ι → OnePoint ℂ → M} (m : M)
     (hS : ∀ k, (S k).IsStableAttached (V k) m) :
     ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
       R.IsStableAttached U m ∧ (∀ x, U x = (fun _ ↦ m) ∨ ∃ k j, U x = V k j) ∧
+      HasSameSpheres U (Sigma.uncurry V) ∧
       HasSphereSum U fun F ↦ ∑ k, ∑ j, F (V k j) := by
   obtain ⟨k₀⟩ := ‹Nonempty κ›
   by_cases hκ : 2 ≤ Nat.card κ
-  · obtain ⟨R, U, -, hU, hUA, hUS, -, hUV, hF⟩ := exists_join_const_root 0 hκ S m hS
-    exact ⟨R, U, ⟨hUA, by rw [hU], hUS⟩, hUV, hF⟩
+  · obtain ⟨R, U, -, hU, hUA, hUS, -, hUV, hsame, hF⟩ := exists_join_const_root 0 hκ S m hS
+    exact ⟨R, U, ⟨hUA, by rw [hU], hUS⟩, hUV, hsame, hF⟩
   · -- A single tree is taken as it is.
     have : Subsingleton κ := Finite.card_le_one_iff_subsingleton.1 (by omega)
     exact ⟨S k₀, V k₀, hS k₀, fun j ↦ .inr ⟨k₀, j, rfl⟩,
+      hasSameSpheres_comp_of_injective (Sigma.uncurry V) sigma_mk_injective fun ⟨k, j⟩ _ ↦ by
+        obtain rfl := Subsingleton.elim k k₀
+        exact ⟨j, rfl⟩,
       hasSphereSum_iff.2 fun F _ ↦ (Fintype.sum_subsingleton (fun k ↦ ∑ j, F (V k j)) k₀).symm⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
