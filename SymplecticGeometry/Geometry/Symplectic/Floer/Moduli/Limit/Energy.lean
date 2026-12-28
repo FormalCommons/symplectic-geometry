@@ -219,21 +219,6 @@ theorem energy_def :
       ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), x.sphereEnergy hv :=
   (rfl)
 
-/-- **A sum over the components that are not cylinders, along an enumeration.** For an
-equivalence `f` between a finite type and the components of the domain of a trajectory that are
-not cylinders, the sum of `g v hv` over those components is the sum over `a` of `g` at `f a`. Such
-is the sum of the sphere energies in `energy_def`. -/
-theorem finsum_notMem_range_cylinders_eq_sum {A : Type*} [AddCommMonoid A]
-    (g : ∀ v, v ∉ range x.domain.cylinders → A) {ι : Type*} [Fintype ι]
-    (f : ι ≃ {v // v ∉ range x.domain.cylinders}) :
-    ∑ᶠ (v) (hv : v ∉ range x.domain.cylinders), g v hv = ∑ a, g _ (f a).property := by
-  classical
-  simp only [finsum_eq_sum_of_fintype, finsum_eq_dif]
-  rw [← Fintype.sum_subtype_add_sum_subtype (· ∈ range x.domain.cylinders),
-    Finset.sum_eq_zero fun w _ ↦ dite_eq_right_iff.2 fun h ↦ (h w.property).elim, zero_add,
-    ← f.sum_comp]
-  exact Finset.sum_congr rfl fun a _ ↦ dite_eq_left (f a).property
-
 /-- **The energy of a cylinder is at most the energy of the trajectory**, since the energies of
 the other cylinders and of the spheres are nonnegative. -/
 theorem cylinderEnergy_le_energy (i : Fin (x.domain.length + 1)) :

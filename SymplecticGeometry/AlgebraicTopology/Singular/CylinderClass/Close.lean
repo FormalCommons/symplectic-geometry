@@ -48,6 +48,8 @@ equal ends, `SymplecticGeometry.CylinderClass.mk_eq_mk_of_isEquiconnecting`, thi
   of the class of a close cylinder whose ends are close to its own.
 * `SymplecticGeometry.CylinderClass.cast_ofEquiconnecting_trans_trans_symm`: a class conjugated by
   the classes along the connecting paths, read between equal loops.
+* `SymplecticGeometry.CylinderClass.ofEquiconnecting_trans_cast_trans_symm`: the same with the
+  middle class read between equal loops.
 -/
 
 public section
@@ -106,6 +108,19 @@ theorem cast_ofEquiconnecting_trans_trans_symm {W : Set (X × X)} {l : X × X �
       (ofEquiconnecting h a' x hax').trans (Q.trans (ofEquiconnecting h b' y hby').symm) := by
   rw [cast_trans ha rfl hb, cast_ofEquiconnecting h ha rfl hax hax']
   subst hb
+  rw [cast_rfl]
+
+/-- A class `Q` from `x` to `y`, read between `x'` and `y'` along `x = x'` and `y = y'`, and
+conjugated by the classes along the connecting paths from the loops `a` and `b` to `x'` and `y'`,
+is `Q` conjugated by the classes along the connecting paths from `a` and `b` to `x` and `y`. -/
+theorem ofEquiconnecting_trans_cast_trans_symm {W : Set (X × X)} {l : X × X → I → X}
+    (h : TauCeti.IsEquiconnecting W l) {a b x' y' : C(AddCircle (1 : ℝ), X)} (hx : x = x')
+    (hy : y = y') (Q : CylinderClass x y) (hax : ∀ θ, (a θ, x θ) ∈ W)
+    (hax' : ∀ θ, (a θ, x' θ) ∈ W) (hby : ∀ θ, (b θ, y θ) ∈ W) (hby' : ∀ θ, (b θ, y' θ) ∈ W) :
+    (ofEquiconnecting h a x' hax').trans
+        ((Q.cast hx hy).trans (ofEquiconnecting h b y' hby').symm) =
+      (ofEquiconnecting h a x hax).trans (Q.trans (ofEquiconnecting h b y hby).symm) := by
+  subst hx hy
   rw [cast_rfl]
 
 /-- **Close cylinders with close ends.** Let `w` be a cylinder from `a` to `b` and `w'` one from

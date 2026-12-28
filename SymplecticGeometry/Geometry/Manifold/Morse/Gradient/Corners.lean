@@ -8,17 +8,26 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Through
 public import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Breaks
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Level
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartBreaks
 public import TauCeti.Geometry.Manifold.Corners.CornerBall
+public import TauCeti.Geometry.Manifold.Corners.Depth
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Algebra.BigOperators.Fin
+import SymplecticGeometry.Geometry.Manifold.Corners.CornerBallQuadrant
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Through
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartLevelCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.CornerCoords
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelInverse
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Order.Fin.Basic
+import TauCeti.Geometry.Manifold.Boundary.Invariance
+import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Topology.Closure
+import TauCeti.Topology.Order.OrderClosed
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 
 /-!
@@ -95,6 +104,24 @@ broken trajectory of the space, given by its critical points and its points on t
 a box, `k = 0` and the two ends are a maximum and a minimum, and the chart of the first case is
 read in the product of the coordinate spaces over `Fin 1`.
 
+The last section assembles these charts into a charted space. At a broken trajectory `γ` from `x`
+to `y`, `n + ind y + 1 = ind x`, the proof writes `γ` as the record through a chain
+(`SymplecticGeometry.exists_eq_brokenRecordThrough_negGradientFlow`), takes a level of the family
+`lv` in each segment, and takes for `φ s` a linear map injective on the tangent space of the
+stratum
+(`IsMorseSmaleGradient.exists_continuousLinearMap_ker_inf_span_mtangentConeAt_level_eq_bot`); the
+dimensions of the strata add up to `n` less the number `k` of breaks of `γ`. The level chart is
+then read in the quadrant `EuclideanQuadrant n` through
+`SymplecticGeometry.cornerBallToQuadrant`, in which the depth of a point is its number of vanishing
+corner coordinates (`SymplecticGeometry.depthAt_cornerBallToQuadrant`), and restricted to the
+neighbourhood of `γ` on which the number of breaks counts the vanishing corner coordinates
+(`SymplecticGeometry.eventually_negGradientBrokenTrajectoryNumBreaks_eq`). These charts form the
+atlas of Tau Ceti's `TauCeti.chartedSpaceOfOpenParametrizations`
+(`IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`). The points without breaks are
+then the interior points, which are dense by Tau Ceti's
+`ModelWithCorners.dense_interior_of_finiteDimensional`, and they are records of unbroken
+trajectories (`IsMorseSmaleGradient.closure_trajectorySpace`).
+
 The charts give the space of broken trajectories the topological structure of a manifold with
 corners whose depth is the number of breaks, as [Wehrheim2012], Theorem 2.3, states with a smooth
 structure; the first case here is the interior chart at an unbroken trajectory between a maximum
@@ -113,6 +140,10 @@ twice-broken trajectory is built, for the model gluing in split hyperbolic boxes
 * `IsMorseSmaleGradient.exists_levelChart_of_pos`: the level chart at a broken trajectory with at
   least one box.
 * `IsMorseSmaleGradient.exists_levelChart`: the level chart at every broken trajectory.
+* `IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`: the space of broken
+  trajectories is a charted space on the quadrant in which the depth of a point is its number of
+  breaks.
+* `IsMorseSmaleGradient.closure_trajectorySpace`: the unbroken trajectories are dense.
 
 ## References
 
@@ -831,6 +862,160 @@ theorem IsMorseSmaleGradient.exists_levelChart
     rw [Homeomorph.trans_apply, Homeomorph.subtype_apply_coe, Homeomorph.coe_prodCongr,
       Prod.map_snd, hχ γ']
     exact uniqueElim_default (ι := Fin 1) (α := fun s ↦ EuclideanSpace ℝ (Fin (d s))) _
+
+/-! ### The charted space of broken trajectories -/
+
+/-- **A level chart in the quadrant at every broken trajectory.** Let the negative gradient of a
+Morse function `f` for `g` be Morse–Smale, with the Riemannian structure of `g`, let `x` and `y`
+be points with `n + ind y + 1 = ind x`, and let `lv` be levels dense between `f y` and `f x`, none
+of those strictly between `f y` and `f x` a critical value. At every broken trajectory `γ` from `x`
+to `y` there is an open partial homeomorphism from the space of broken trajectories to the
+quadrant `EuclideanQuadrant n` whose source contains `γ`, such that the depth in `𝓡c n` of the
+image of each point of its source, its number of vanishing coordinates, is the number of breaks
+of that point. -/
+theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M} {n : ℕ}
+    (hn : n + manifoldMorseIndex 𝓘(ℝ, E) f y + 1 = manifoldMorseIndex 𝓘(ℝ, E) f x)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i)
+    (γ : (negGradientFlow g hf).brokenTrajectorySpace f lv x y) :
+    ∃ e : OpenPartialHomeomorph ((negGradientFlow g hf).brokenTrajectorySpace f lv x y)
+        (EuclideanQuadrant n), γ ∈ e.source ∧ ∀ γ' ∈ e.source,
+      (𝓡c n).depthAt ((𝓡c n) (e γ')) =
+        negGradientBrokenTrajectoryNumBreaks g hf lv x y (γ' : lv ⁻¹' Ioo (f y) (f x) → M) := by
+  -- `γ` is the record through a chain of critical points.
+  obtain ⟨k, c, z, rfl, rfl, hcrit, hcc, hz, hγ⟩ :=
+    exists_eq_brokenRecordThrough_negGradientFlow g hf hdense hlv γ.property
+  -- After the substitution, the casts along `c 0 = x` and `c (Fin.last _) = y` in `hγ` are
+  -- along `rfl`; this restates `hγ` without them, in the form that the lemmas below take.
+  replace hγ : (γ : _ → M) = Flow.brokenRecordThrough (negGradientFlow g hf) f lv c z := hγ
+  have hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q,
+      y ∈ criticalPoints 𝓘(ℝ, E) f → y = q := fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q
+  have hnd : ∀ j, IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f (c j) := fun j ↦
+    hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints (hcrit j)
+  have hanti := Flow.strictAnti_apply_of_chain_of_strictAnti (hf.continuous (n := 2))
+    (fun y ↦ strictAnti_negGradientFlow g hf (x := y)) hcc hz
+  -- The chart levels: a level of `lv` in each segment.
+  have hb : ∀ s : Fin (k + 1), ∃ i : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0)),
+      lv i ∈ Ioo (f (c s.succ)) (f (c s.castSucc)) := fun s ↦ by
+    have hsub := hanti.antitone.Ioo_succ_castSucc_subset s
+    obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+      (hanti Fin.castSucc_lt_succ) (hsub.trans hdense)
+    exact ⟨⟨i, hsub hi⟩, hi⟩
+  choose bi hbi using hb
+  set P := (negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
+    ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv)
+  have hz'm : ∀ s, P γ (lv (bi s)) ∈ (negGradientFlow g hf).unstableSet (c s.castSucc) ∩
+      (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {lv (bi s)} := fun s ↦ by
+    rw [hγ]
+    exact Flow.brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (hf.continuous (n := 2))
+      (fun _ ↦ strictAnti_negGradientFlow g hf)
+      (TauCeti.subset_closure_range_domRestrict_preimage isOpen_Ioo hdense) rfl rfl
+      (fun j t ↦ (forall_negGradientFlow_eq_self_iff g hf).2 (hcrit j) t) hcc hz
+      (Flow.apply_brokenRecordThrough_and_exists (hf.continuous (n := 2))
+        (fun _ ↦ strictAnti_negGradientFlow g hf) hz fun i j ↦ (hlv i _ (hcrit j)).symm)
+      (hbi s)
+  -- The maps `φ s`: linear maps injective on the tangent spaces of the strata.
+  have hd := fun s : Fin (k + 1) ↦
+    hMS.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex hf
+      (hnd _) (hnd _) (hcc s) (hz'm s)
+  choose φ hφ using fun s ↦
+    hMS.exists_continuousLinearMap_ker_inf_span_mtangentConeAt_level_eq_bot hf (hnd _) (hnd _)
+      (hcc s) (hz'm s) (hd s)
+  obtain ⟨O, δ, τ, χ, hO, hγO, -, -, hτ, hχ⟩ :=
+    hMS.exists_levelChart hmorse hg hf hcc hz hdense hlv γ hγ hbi (fun s q hq ↦ hlv _ q hq)
+      (fun s ↦ rfl) (fun s ↦ (φ s).contDiff.contDiffAt)
+      (fun s ↦ by rw [ContinuousLinearMap.fderiv]; exact hφ s) hd
+  -- The dimension count.
+  have hdim : Nat.card (Fin k) + Module.finrank ℝ (∀ s, EuclideanSpace ℝ (Fin
+      (Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
+        ((negGradientFlow g hf).unstableSet (c s.castSucc) ∩
+          (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {lv (bi s)})
+            (P γ (lv (bi s)))))))) = n := by
+    -- The indices drop by `d s + 1` along the segments, so the sum telescopes.
+    have hsum := Fin.sum_add_apply_last (d := fun s ↦ Module.finrank ℝ (Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet (c s.castSucc) ∩
+        (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {lv (bi s)}) (P γ (lv (bi s))))) + 1)
+      (m := fun j ↦ manifoldMorseIndex 𝓘(ℝ, E) f (c j)) fun s ↦ by rw [← hd s]; ring
+    rw [Module.finrank_pi_fintype]
+    simp only [Nat.card_eq_fintype_card, Fintype.card_fin, finrank_euclideanSpace_fin,
+      Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] at hsum ⊢
+    omega
+  -- The breaks near `γ` are those of the chain that the nearby records pass through.
+  obtain ⟨U, hUb, hU, hγU⟩ := eventually_nhds_iff.1 ((eventually_nhds_subtype_iff _ γ _).2
+    (hγ ▸ eventually_negGradientBrokenTrajectoryNumBreaks_eq g hf hcrit hcc hz hdense
+      (fun i j ↦ (hlv i _ (hcrit j)).symm) hisol))
+  have : Nonempty O := ⟨⟨γ, hγO⟩⟩
+  have hemb := (isOpenEmbedding_cornerBallToQuadrant hdim δ).comp χ.isOpenEmbedding
+  refine ⟨((hemb.toOpenPartialHomeomorph _).liftOpenEmbedding
+    hO.isOpenEmbedding_subtypeVal).restrOpen U hU, ⟨⟨⟨γ, hγO⟩, mem_univ _, rfl⟩, hγU⟩, ?_⟩
+  rintro _ ⟨⟨γ', -, rfl⟩, hγ'U⟩
+  rw [OpenPartialHomeomorph.coe_restrOpen, OpenPartialHomeomorph.liftOpenEmbedding_apply,
+    Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply, Function.comp_apply,
+    depthAt_cornerBallToQuadrant, hUb _ hγ'U, ← Nat.card_coe_set_eq]
+  exact Nat.card_congr (Equiv.subtypeEquivRight fun j ↦ by
+    rw [hχ γ', mem_ofPred_eq]; exact hτ j _ γ'.property)
+
+/-- **The spaces of broken trajectories of a Morse–Smale negative gradient are topological
+manifolds with corners, whose corner strata are given by the breaks.** Let the negative gradient
+of a Morse function `f` for `g` be Morse–Smale, with the Riemannian structure of `g`, let `x` and
+`y` be points with `n + ind y + 1 = ind x`, and let `lv` be levels dense between `f y` and `f x`,
+none of those strictly between `f y` and `f x` a critical value. Then the space of broken
+trajectories from `x` to `y` has a charted space structure modelled on the quadrant
+`EuclideanQuadrant n` such that, in every chart of its atlas, the depth in `𝓡c n` of the image of
+a point of the source, its number of vanishing coordinates, is the number of breaks of that point.
+
+[Wehrheim2012], Theorem 2.3, gives these spaces a smooth structure of manifolds with corners; this
+theorem gives the topological structure only, with the charts but without the smooth
+compatibility of their transition maps. -/
+theorem IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M} {n : ℕ}
+    (hn : n + manifoldMorseIndex 𝓘(ℝ, E) f y + 1 = manifoldMorseIndex 𝓘(ℝ, E) f x)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
+    ∃ C : ChartedSpace (EuclideanQuadrant n)
+        ((negGradientFlow g hf).brokenTrajectorySpace f lv x y),
+      ∀ e ∈ C.atlas, ∀ γ ∈ e.source, (𝓡c n).depthAt ((𝓡c n) (e γ)) =
+        negGradientBrokenTrajectoryNumBreaks g hf lv x y (γ : lv ⁻¹' Ioo (f y) (f x) → M) := by
+  choose e he using
+    hMS.exists_openPartialHomeomorph_brokenTrajectorySpace hmorse hg hf hn hdense hlv
+  refine ⟨chartedSpaceOfOpenParametrizations (fun γ ↦ (e γ).symm) id fun γ ↦ (he γ).1,
+    fun e' he' γ hγ ↦ ?_⟩
+  obtain ⟨γ₀, rfl⟩ := (mem_atlas_chartedSpaceOfOpenParametrizations_iff _ _ _ e').1 he'
+  rw [OpenPartialHomeomorph.symm_symm] at hγ ⊢
+  exact (he γ₀).2 γ hγ
+
+/-- **The unbroken trajectories are dense in the space of broken trajectories** of a Morse–Smale
+negative gradient, under the hypotheses of
+`IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`: the closure of the set of
+records of unbroken trajectories from `x` to `y` is the whole space of broken trajectories. -/
+theorem IsMorseSmaleGradient.closure_trajectorySpace
+    [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
+    (hg : ‹Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)› = ⟨g.toRiemannianMetric⟩)
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M} {n : ℕ}
+    (hn : n + manifoldMorseIndex 𝓘(ℝ, E) f y + 1 = manifoldMorseIndex 𝓘(ℝ, E) f x)
+    {I : Type*} {lv : I → ℝ} (hdense : Ioo (f y) (f x) ⊆ closure (range lv))
+    (hlv : ∀ i : lv ⁻¹' Ioo (f y) (f x), ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ≠ lv i) :
+    closure {γ : (negGradientFlow g hf).brokenTrajectorySpace f lv x y |
+      (γ : lv ⁻¹' Ioo (f y) (f x) → M) ∈ (negGradientFlow g hf).trajectoryRecords f x y
+        ((lv ⁻¹' Ioo (f y) (f x)).domRestrict lv)} = univ := by
+  obtain ⟨C, hC⟩ := hMS.exists_chartedSpace_brokenTrajectorySpace hmorse hg hf hn hdense hlv
+  let _ := C
+  refine eq_univ_of_univ_subset ((ModelWithCorners.dense_interior_of_finiteDimensional
+    (I := 𝓡c n) (M := (negGradientFlow g hf).brokenTrajectorySpace f lv x y)).closure_eq ▸
+      closure_mono fun γ hγ ↦
+        mem_trajectoryRecords_of_negGradientBrokenTrajectoryNumBreaks_eq_zero g hf hdense hlv
+          γ.property ?_)
+  rw [← hC _ (chart_mem_atlas _ γ) γ (mem_chart_source _ γ), ← Function.comp_apply
+    (f := 𝓡c n), ← extChartAt_coe, ← ModelWithCorners.depth_def]
+  exact ModelWithCorners.depth_eq_zero_iff.2 hγ
 
 end SymplecticGeometry
 

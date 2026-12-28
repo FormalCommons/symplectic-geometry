@@ -5,14 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
-public import SymplecticGeometry.Geometry.Manifold.TendstoLocallyC1On
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRegularity
 import SymplecticGeometry.Analysis.Convex.OrderedSimplex
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderIntegrable
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRegularity
-import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # Convergence off bubbling points on the cylinders of a sequence of trajectories
@@ -32,9 +29,11 @@ the energy of `v` over the strip plus the masses is at most `E₀`.
 
 * `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset`,
   in the namespace `SymplecticGeometry.Floer.Trajectory`: the theorem above, whose conclusions for
-  the subsequence are bundled in `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit`.
-* `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.compStrictMono`: these conclusions
-  hold along every further subsequence.
+  the subsequence are bundled in `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit`, the
+  structure `SymplecticGeometry.Floer.IsStripLevelLimit` for the shifted cylinder maps together
+  with the convergence of the starting points of the shifted flow lines.
+* `SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.comp_tendsto`: these conclusions
+  hold along every reindexing that tends to infinity, such as a further subsequence.
 * `SymplecticGeometry.Floer.Trajectory.setIntegral_floerEnergyDensity_cylinderMap_comp_add`: the
   energy of a shifted cylinder over `S × T` is that of the cylinder over `(c + S) × T`, since its
   energy density is that of the cylinder composed with a translation
@@ -141,92 +140,40 @@ theorem integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_
 
 /-- The conclusions of
 `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset` for
-one level along a subsequence `ψ`. Here `x k` are trajectories, `i k` a cylinder of `x k` and
-`c k` a shift, so that the level is the sequence of shifted cylinder maps
+one level, stated along the sequence itself. Here `x k` are trajectories, `i k` a cylinder of
+`x k` and `c k` a shift, so that the level is the sequence of shifted cylinder maps
 `u k (s, t) = (x k).cylinderMap (i k) (c k + s, t)`, with the Hamiltonians
 `K k (s, t) = σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + s, t)` along the shifted flow
 lines. The limit is given by a flow line `ℓ`, a finite set `Z` of bubbling points in the strip
-`ℝ × [0, 1)`, a map `v` and masses `m`; `δ` is the threshold of the masses, `E₀` the bound on
-the energies, and `G` below is the set of `y` with `(y.1, fract y.2) ∉ Z`, the complement of
-the translates `Z + (0, k)`. -/
+`ℝ × [0, 1)`, a map `v` and masses `m`: the starting points of the shifted flow lines tend to
+`ℓ 0`, and the maps `u k` converge off the translates `Z + (0, k)` to `v`, which solves the Floer
+equation along `ℓ` (`SymplecticGeometry.Floer.IsStripLevelLimit`, for the structures
+`σ.J (ℓ s)` and the Hamiltonian `σ.flowLineHamiltonian ℓ`). -/
 structure IsCylinderLevelLimit (e : M → F) (δ E₀ : ℝ)
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
     {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
     (x : (k : ℕ) → Trajectory σ γx (γy k) (β k)) (i : (k : ℕ) → Fin ((x k).domain.length + 1))
-    (c : ℕ → ℝ) (ψ : ℕ → ℕ) (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
-    (m : ℝ × ℝ → ℝ) : Prop where
-  /-- The starting points `ℓ_{i_k}(c_k)` of the shifted flow lines tend to `ℓ 0` along `ψ`. -/
-  tendsto_flowLine : Tendsto (fun j ↦ (x (ψ j)).flowLine (i (ψ j)) (c (ψ j))) atTop (𝓝 (ℓ 0))
-  /-- The bubbling points lie in the strip `ℝ × [0, 1)`. -/
-  subset_univ_prod_Ico : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1
-  /-- The number of bubbling points, times `δ`, is at most `E₀`. -/
-  card_mul_le : Z.card * δ ≤ E₀
-  /-- Every disc about a bubbling point eventually carries energy at least `δ`. -/
-  le_setIntegral_ball : ∀ z ∈ Z, ∀ ε > 0, ∀ᶠ j in atTop, δ ≤ ∫ y in ball z ε,
-    ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun w ↦ σ.flowLineHamiltonian ((x (ψ j)).flowLine (i (ψ j))) (c (ψ j) + w.1, w.2))
-      (fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) y
-  /-- The energy densities are uniformly bounded on every compact subset of `G`. -/
-  exists_floerEnergyDensity_le : ∀ L, IsCompact L → L ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} →
-    ∃ A, ∀ j, ∀ y ∈ L, ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun w ↦ σ.flowLineHamiltonian ((x (ψ j)).flowLine (i (ψ j))) (c (ψ j) + w.1, w.2))
-      (fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) y ≤ A
-  /-- The limit map is `C¹` on `G`. -/
-  contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
-  /-- The limit map has period one in `t`. -/
-  periodic : ∀ s t, v (s, t + 1) = v (s, t)
-  /-- The shifted cylinder maps converge to `v` in `C¹_loc` on `G` along `ψ`. -/
-  tendstoLocallyC1On : TendstoLocallyC1On I e
-    (fun j w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) v
-    atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
-  /-- The limit map solves on `G` the Floer equation along `ℓ`. -/
-  isComplexLinearMap : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-    IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-      ((σ.J (ℓ.curve y.1)).almostComplexStructureAt (v y))
-      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y).toLinearMap
-  /-- On `G` the energy densities converge locally uniformly to that of `v` along `ψ`. -/
-  tendstoLocallyUniformlyOn : TendstoLocallyUniformlyOn
-    (fun j ↦ ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun w ↦ σ.flowLineHamiltonian ((x (ψ j)).flowLine (i (ψ j))) (c (ψ j) + w.1, w.2))
-      (fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)))
-    (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) atTop
-    {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
-  /-- The energy density of the limit map is integrable over the strip. -/
-  integrableOn : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-    (univ ×ˢ Ico 0 1)
-  /-- Every bubbling point carries a mass at least `δ`. -/
-  le_mass : ∀ z ∈ Z, δ ≤ m z
-  /-- For small `ε > 0`, the energies over the disc `B_ε(z)` about a bubbling point `z` tend to
-  its mass plus the energy of `v` over the punctured disc. -/
-  tendsto_setIntegral_ball : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun j ↦ ∫ y in ball z ε,
-      ω.floerEnergyDensity (fun _ _ ↦ 0)
-        (fun w ↦ σ.flowLineHamiltonian ((x (ψ j)).flowLine (i (ψ j))) (c (ψ j) + w.1, w.2))
-        (fun w ↦ (x (ψ j)).cylinderMap (i (ψ j)) (c (ψ j) + w.1, w.2)) y) atTop
-    (𝓝 (m z + ∫ y in ball z ε \ {z},
-      ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y))
-  /-- The energy of the limit map over the strip and the masses are together at most `E₀`. -/
-  setIntegral_add_sum_le :
-    (∫ y in univ ×ˢ Ico 0 1, ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) +
-      ∑ z ∈ Z, m z ≤ E₀
+    (c : ℕ → ℝ) (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
+    (m : ℝ × ℝ → ℝ) : Prop extends
+    IsStripLevelLimit ω e δ E₀ (fun k w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2))
+      (fun k w ↦ σ.flowLineHamiltonian ((x k).flowLine (i k)) (c k + w.1, w.2))
+      (fun y ↦ (σ.J (ℓ.curve y.1)).almostComplexStructureAt) (σ.flowLineHamiltonian ℓ) Z v m where
+  /-- The starting points `ℓ_{i_k}(c_k)` of the shifted flow lines tend to `ℓ 0`. -/
+  tendsto_flowLine : Tendsto (fun k ↦ (x k).flowLine (i k) (c k)) atTop (𝓝 (ℓ 0))
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F] in
-/-- The conclusions for a level along `ψ` hold along every further subsequence `ψ ∘ χ`. -/
-theorem IsCylinderLevelLimit.compStrictMono {δ E₀ : ℝ}
+/-- The conclusions for a level hold along every reindexing `χ` that tends to infinity, in
+particular along every subsequence. -/
+theorem IsCylinderLevelLimit.comp_tendsto {δ E₀ : ℝ}
     {γy : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
     {β : ∀ k, CylinderClass (periodicSolutionLoop (γy k)) (periodicSolutionLoop γx)}
     {x : (k : ℕ) → Trajectory σ γx (γy k) (β k)} {i : (k : ℕ) → Fin ((x k).domain.length + 1)}
-    {c : ℕ → ℝ} {ψ : ℕ → ℕ} {ℓ : SimplexFlowLine n} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M}
-    {m : ℝ × ℝ → ℝ} (h : IsCylinderLevelLimit e δ E₀ x i c ψ ℓ Z v m) {χ : ℕ → ℕ}
-    (hχ : StrictMono χ) : IsCylinderLevelLimit e δ E₀ x i c (ψ ∘ χ) ℓ Z v m := by
-  have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
-  refine ⟨h.tendsto_flowLine.comp hχ', h.subset_univ_prod_Ico, h.card_mul_le,
-    fun z hz ε hε ↦ hχ'.eventually (h.le_setIntegral_ball z hz ε hε), fun L hL hLZ ↦ ?_,
-    h.contMDiffOn, h.periodic, h.tendstoLocallyC1On.comp_tendsto hχ', h.isComplexLinearMap,
-    h.tendstoLocallyUniformlyOn.comp_tendsto hχ', h.integrableOn, h.le_mass,
-    fun z hz ↦ (h.tendsto_setIntegral_ball z hz).mono fun _ h ↦ h.comp hχ',
-    h.setIntegral_add_sum_le⟩
-  obtain ⟨A, hA⟩ := h.exists_floerEnergyDensity_le L hL hLZ
-  exact ⟨A, fun j ↦ hA (χ j)⟩
+    {c : ℕ → ℝ} {ℓ : SimplexFlowLine n} {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M}
+    {m : ℝ × ℝ → ℝ} (h : IsCylinderLevelLimit e δ E₀ x i c ℓ Z v m) {χ : ℕ → ℕ}
+    (hχ : Tendsto χ atTop atTop) :
+    IsCylinderLevelLimit e δ E₀ (fun k ↦ x (χ k)) (fun k ↦ i (χ k)) (fun k ↦ c (χ k)) ℓ Z v m :=
+  { h.toIsStripLevelLimit.comp_tendsto hχ with
+    tendsto_flowLine := h.tendsto_flowLine.comp hχ }
 
 /-- **Convergence off bubbling points on the cylinders of a sequence of trajectories.** Let `M`
 be a compact boundaryless Hausdorff manifold with a closed two-form `ω`, `σ` a family of Floer
@@ -266,7 +213,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
       ⦃c : ℕ → ℝ⦄ ⦃E₀ : ℝ⦄, (∀ k, (x k).energy ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
         (m : ℝ × ℝ → ℝ),
-        StrictMono ψ ∧ IsCylinderLevelLimit e δ E₀ x i c ψ ℓ Z v m := by
+        StrictMono ψ ∧ IsCylinderLevelLimit e δ E₀ (fun k ↦ x (ψ k)) (fun k ↦ i (ψ k))
+          (fun k ↦ c (ψ k)) ℓ Z v m := by
   classical
   -- A parametrization of the simplex, smooth on an open set and onto from a compact subset.
   obtain ⟨U, C, φ, hU, hCU, hC, hφ, hφC⟩ := exists_contDiffOn_forall_exists_eq_orderPolytope n
@@ -280,8 +228,7 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
   choose r hrC hr' hKt using fun k ↦ (x k).exists_mem_cylinderKt_eq hφC (i k) (c k)
   have hbd (k : ℕ) := integrableOn_floerEnergyDensity_cylinderMap_comp_add_and_setIntegral_le_energy
     hω (x k) (i k) (c k)
-  obtain ⟨ψ, p₀, Z, v, m, hψ, hp₀C, hp₀, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hvfl, hdens,
-      hvint, hδm, hm, hmE⟩ :=
+  obtain ⟨ψ, p₀, Z, v, m, hψ, hp₀C, hp₀, hS⟩ :=
     h (p := r) (u := fun k w ↦ (x k).cylinderMap (i k) (c k + w.1, w.2)) (E₀ := E₀) hrC
       (fun k ↦ (x k).contMDiff_cylinderMap_comp_add (i k) (c k))
       (fun k s t ↦ (x k).cylinderMap_add_one (i k) _ _)
@@ -298,10 +245,9 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMa
     rw [SimplexFlowLine.through_apply_zero]
     simp only [← hr']
     exact ((hφ.continuousOn.continuousAt (hU.mem_nhds (hCU hp₀C))).tendsto).comp hp₀
-  simp only [hKt, hK₀] at hconc hbdd hdens hm hmE hvint
-  simp only [hJ₀, hK₀] at hvfl
-  exact ⟨ψ, ℓ, Z, v, m, hψ, hstart, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hvfl, hdens, hvint,
-    hδm, hm, hmE⟩
+  rw [hJ₀, hK₀] at hS
+  simp only [hKt] at hS
+  exact ⟨ψ, ℓ, Z, v, m, hψ, { hS with tendsto_flowLine := hstart }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

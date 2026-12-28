@@ -532,7 +532,7 @@ pushforwardSheafComposeIso_hom_comp_pushforwardComp_hom_app_comp_pushforwardComp
           ((pushforwardCompIsoOfEq B h₂).inv.app ((sheafCompose _ G).obj F)) := by
   subst h₁ h₂
   simp only [pushforwardSheafComposeIso_hom_eq_id, pushforwardCompIsoOfEq_inv_app,
-    pushforwardComp_hom_app_eq_id, eqToHom_map]
+    pushforwardComp_hom_app, eqToHom_map]
   -- `erw`: the identities and the `eqToHom`s are between sheaves that agree only by unfolding
   erw [Category.id_comp, Category.id_comp, Category.id_comp]
 

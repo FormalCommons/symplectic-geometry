@@ -41,9 +41,10 @@ Read for the half-space models of the functionals at `J` and `I`, the normal coo
   `regLocusSliceBoundaryOrientationSheafMap`. There is no sign in this step;
 * `regLocusSliceBoundaryOrientationSheafMap_eq`: `regLocusSliceBoundaryOrientationSheafMap` is
   also the identification of the pushforwards along `∂C → C` and `∂C → C' → C`, followed by the
-  pushforward along `ι` of the transport `orientationSheafPushforwardIsoOfFinrankEq` along
-  `∂C ≃ₜ C'` and of the inverse of the identification of the orientation sheaf of `C'`, charted as
-  a slice of `𝒜'`, with the pullback along `ψ'` of that of `X'_I^reg`. It follows from the square
+  pushforward along `ι` of the transport `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`
+  along `∂C ≃ₜ C'` and of the inverse of the identification of the orientation sheaf of `C'`,
+  charted as a slice of `𝒜'`, with the pullback along `ψ'` of that of `X'_I^reg`. It follows from
+  the square
   `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 
 The proof of `regLocusFootprintBoundarySliceOrientationSheafMap_eq` combines the naturality of the
@@ -418,10 +419,11 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
 `θ : ∂C ≃ₜ C'`, `ι : C' → C` and `ψ'` as in `regLocusSliceBoundaryOrientationSheafMap`, and `C'`
 charted as a slice of the boundary atlas (`isNormalCoordinate_regLocusSlice`), the morphism
 `regLocusSliceBoundaryOrientationSheafMap` is the identification `j_* ≅ ι_* θ_*`, followed by
-`ι_*` of the transport `θ_* o_(∂C) ≅ o_(C')` of `orientationSheafPushforwardIsoOfFinrankEq` along
-`θ` (the models `ker f` and that of `X'_I^reg` have the same dimension,
-`finrank_ker_halfSpaceFunctionalOrZero_regLocusDim`), and by `ι_*` of the inverse of the
-isomorphism `ψ'^* o_(X'_I^reg) ≅ o_(C')` of `orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
+`ι_*` of the transport `θ_* o_(∂C) ≅ o_(C')` of
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along `θ` (the models `ker f` and that of
+`X'_I^reg` have the same dimension, `finrank_ker_halfSpaceFunctionalOrZero_regLocusDim`), and by
+`ι_*` of the inverse of the isomorphism `ψ'^* o_(X'_I^reg) ≅ o_(C')` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
 theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     𝒜.regLocusSliceBoundaryOrientationSheafMap k h hf =
@@ -436,14 +438,13 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
             hf)).inv.app _ ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
-          ((orientationSheafPushforwardIsoOfFinrankEq k
+          ((orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k
               𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
                 ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
               (modelWithCornersHalfSpaceOrSelf
                 (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
               (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
-              (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap
-              (Homeomorph.isHomeomorph _)).hom ≫
+              (𝒜.regLocusSliceBoundaryHomeomorph h hf)).hom ≫
             (orientationSheafPullbackIsoOfIsLocalHomeomorph k
               (modelWithCornersHalfSpaceOrSelf
                 (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
@@ -481,7 +482,13 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
         (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf) x).symm)
   -- solve the square for `ψ'^*` of `regLocusBoundaryOrientationSheafIso`
   have hD := (Iso.eq_comp_inv _).2 hsq.symm
+  -- the square
+  -- `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`
+  -- (and so `hD`) has the transports along `regLocusBoundaryHomeomorph I` and `θ` in their
+  -- `C(M, N)` form; each rewrite with `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq`
+  -- puts one of the two transports of the goal into that form
   rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def,
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
     orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq, hD]
   -- the base change morphism cancels with the inverse base change isomorphism
   rw [← TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k)

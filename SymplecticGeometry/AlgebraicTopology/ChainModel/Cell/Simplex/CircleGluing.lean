@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Connected
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.PLExtension
 import SymplecticGeometry.Topology.Instances.AddCircle.Extension
 import TauCeti.Topology.Instances.AddCircle.Lift
@@ -38,11 +39,26 @@ The proof runs in three steps.
   `|V|`, `V ∈ S` (`AddCircle.exists_extension_eqOn_zero_of_isPreconnected`). The map
   `Θ + χ'` agrees with `Θ` there, and on `|T|` its difference with `θ` is `H`.
 
+When `|T|` is an edge and no `V ∈ S` lies above `T`, the edge meets the faces `|V|` at most
+in its two endpoints, and this set need not be preconnected: on the boundary of the `2`-simplex,
+the last edge meets the two others in both endpoints, and a circle map on that boundary may wind
+around the circle. The step still holds there, with no hypothesis on `Θ - θ`
+(`SymplecticGeometry.PLCell.exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge`).
+Take a real lift `G` of `Θ - θ` on the edge, and for `H` the image in the circle of the affine
+function `K` of the weights that takes the values of `G` at the two endpoints. The real function
+`K - G` on the edge is then a lift of `H - (Θ - θ)` that vanishes at both endpoints, so it
+extends by zero (`AddCircle.exists_extension_eqOn_zero`), and `Θ` plus the extension is the map
+sought. Choosing the slope of `H` from the lift absorbs the winding of `Θ - θ` along the edge.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face`,
   `SymplecticGeometry.PLCell.exists_continuousMap_addCircle_eqOn_isPLMap_sub_simplex_face`: one
   step of the gluing, for the standard simplex on `ι` and for the standard `n`-simplex.
+* `SymplecticGeometry.PLCell.exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge`,
+  `SymplecticGeometry.PLCell.exists_continuousMap_addCircle_eqOn_isPLMap_sub_simplex_edge`: the
+  step along an edge that the earlier faces meet only in endpoints, such as the last edge of the
+  `2`-simplex.
 
 ## References
 
@@ -142,6 +158,102 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_simplex_face {n : ℕ}
       ((simplex.{u} n).face T).triangulation.IsPLMap OrderedTriangulation.addCircle
         fun x => Θ' x.val - θ x :=
   exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face S T Θ θ hθ hPL hS
+
+/-- **Gluing circle maps along an edge of the standard simplex.** Let `T` be a stratum of the
+standard simplex `X` on `ι` with two vertices, `S` a set of strata none of which lies above `T`,
+`Θ : X → AddCircle 1` continuous, and `θ` a continuous map from the edge at `T` to the circle.
+Then some continuous `Θ'` agrees with `Θ` on each closed face `|V|`, `V ∈ S`, and
+`x ↦ Θ' x - θ x` is piecewise linear on the edge at `T`.
+
+No hypothesis on `Θ - θ` is needed, since the edge meets the faces `|V|` at most in its two
+vertices; but this intersection need not be preconnected, so
+`exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face` does not apply. -/
+theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge
+    (S : Set (stdSimplex ι).Idx) (T : (stdSimplex ι).Idx) (hT : T.val.card = 2)
+    (hST : ∀ V ∈ S, ¬T ≤ V)
+    (Θ : C(stdSimplex ι, AddCircle (1 : ℝ))) (θ : (stdSimplex ι).face T → AddCircle (1 : ℝ))
+    (hθ : Continuous θ) :
+    ∃ Θ' : C(stdSimplex ι, AddCircle (1 : ℝ)),
+      EqOn Θ' Θ (⋃ V ∈ S, (stdSimplex ι).stratum ⁻¹' Iic V) ∧
+      ((stdSimplex ι).face T).triangulation.IsPLMap OrderedTriangulation.addCircle
+        fun x => Θ' x.val - θ x := by
+  classical
+  obtain ⟨a, b, hab, hTab⟩ := Finset.card_eq_two.mp hT
+  have hTe : IsClosedEmbedding (Subtype.val : (stdSimplex ι).face T → stdSimplex ι) :=
+    ((stdSimplex ι).isClosed_preimage_Iic T).isClosedEmbedding_subtypeVal
+  -- The edge is a standard simplex, so `Θ - θ` has a real lift `G` on it.
+  obtain ⟨G, hG⟩ := AddCircle.exists_continuousMap_lift
+    (⟨fun x => Θ x.val - θ x, (Θ.continuous.comp continuous_subtypeVal).sub hθ⟩ :
+      C((stdSimplex ι).face T, AddCircle (1 : ℝ)))
+  -- The two vertices of the edge.
+  obtain ⟨va, hva⟩ : ∃ v : (stdSimplex ι).face T, v.val = Convexity.StdSimplex.single a :=
+    ⟨⟨_, single_mem_stdSimplex_preimage_Iic (by simp [hTab])⟩, rfl⟩
+  obtain ⟨vb, hvb⟩ : ∃ v : (stdSimplex ι).face T, v.val = Convexity.StdSimplex.single b :=
+    ⟨⟨_, single_mem_stdSimplex_preimage_Iic (by simp [hTab])⟩, rfl⟩
+  -- The real affine function `K` that runs from `G va` at `a` to `G vb` at `b`; its image `H` in
+  -- the circle is piecewise linear on the whole simplex.
+  set K : (ι → ℝ) →ᴬ[ℝ] ℝ := ((G vb - G va) • ContinuousLinearMap.proj (R := ℝ)
+      (φ := fun _ : ι => ℝ) b).toContinuousAffineMap + ContinuousAffineMap.const ℝ _ (G va)
+  have hK (z : ι → ℝ) : K z = (G vb - G va) * z b + G va := by simp [K]
+  set H : stdSimplex ι → AddCircle (1 : ℝ) := fun y =>
+    (K (Convexity.StdSimplex.weights y) : AddCircle (1 : ℝ))
+  have hH : (stdSimplex ι).triangulation.IsPLMap OrderedTriangulation.addCircle H := by
+    convert OrderedTriangulation.isPLMap_addCircle_of_isPLOn (s := (stdSimplex ι).triangulation)
+      (TauCeti.isPLOn_continuousAffineMap K _) using 3
+      with y
+    dsimp only [stdSimplex_triangulation]
+    rw [OrderedTriangulation.stdSimplex_coord_apply]
+  -- The lift `K - G` of the correction `H - (Θ - θ)` on the edge vanishes at both vertices, which
+  -- are the only points of the edge in the faces `|V|`, `V ∈ S`.
+  obtain ⟨g, hg⟩ : ∃ g : C((stdSimplex ι).face T, ℝ),
+      ∀ x, g x = K (Convexity.StdSimplex.weights x.val) - G x :=
+    ⟨⟨fun x => K (Convexity.StdSimplex.weights x.val), K.continuous.comp
+      ((continuous_pi fun i => Convexity.StdSimplex.continuous_weights_apply ℝ i).comp
+        continuous_subtypeVal)⟩ - G,
+      fun _ => rfl⟩
+  have hA : IsClosed (⋃ V ∈ S, (stdSimplex ι).stratum ⁻¹' Iic V) :=
+    S.toFinite.isClosed_biUnion fun V _ => (stdSimplex ι).isClosed_preimage_Iic V
+  have hga : g va = 0 := by
+    rw [hg, hK, hva]
+    simp [Finsupp.single_eq_of_ne hab.symm]
+  have hgb : g vb = 0 := by
+    rw [hg, hK, hvb]
+    simp
+  obtain ⟨χ, hχT, hχA⟩ := AddCircle.exists_extension_eqOn_zero (p := (1 : ℝ)) hTe g hA
+    (fun x hx => by
+      obtain ⟨V, hV, hxV⟩ := mem_iUnion₂.mp hx
+      -- `x` lies on the edge and in a face `|V|` not above it, so it is one of the vertices.
+      obtain ⟨i, hi, hxi⟩ := exists_mem_eq_single_of_stdSimplex_stratum_le hT (hST V hV)
+        x.property hxV
+      rw [hTab, Finset.mem_insert, Finset.mem_singleton] at hi
+      rcases hi with rfl | rfl
+      · exact (congrArg g (Subtype.ext (hxi.trans hva.symm))).trans hga
+      · exact (congrArg g (Subtype.ext (hxi.trans hvb.symm))).trans hgb)
+  refine ⟨Θ + χ, fun x hx => by simp [hχA hx], ?_⟩
+  convert hH.comp (stdSimplex ι).isPLMap_face_val using 1
+  funext x
+  have hχx : χ x.val = H x.val - (Θ x.val - θ x) := by
+    have h : (G x : AddCircle (1 : ℝ)) = Θ x.val - θ x := hG x
+    have h2 : χ x.val = (g x : AddCircle (1 : ℝ)) := congr_fun hχT x
+    rw [h2, hg x, AddCircle.coe_sub, h]
+  simp only [FunLike.coe_add, Pi.add_apply, hχx]
+  abel
+
+/-- **Gluing circle maps along an edge of the standard `n`-simplex**: the case
+`ι = ULift (Fin (n + 1))` of `exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge`.
+For `n = 2`, the edge `simplexFacet 2` and the set `S` of the two other edges, this is the last
+step of the gluing on the `2`-simplex, where the two earlier edges meet the last one in its two
+endpoints. -/
+theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_simplex_edge {n : ℕ}
+    (S : Set (simplex.{u} n).Idx) (T : (simplex.{u} n).Idx) (hT : T.val.card = 2)
+    (hST : ∀ V ∈ S, ¬T ≤ V)
+    (Θ : C(simplex.{u} n, AddCircle (1 : ℝ))) (θ : (simplex.{u} n).face T → AddCircle (1 : ℝ))
+    (hθ : Continuous θ) :
+    ∃ Θ' : C(simplex.{u} n, AddCircle (1 : ℝ)),
+      EqOn Θ' Θ (⋃ V ∈ S, (simplex.{u} n).stratum ⁻¹' Iic V) ∧
+      ((simplex.{u} n).face T).triangulation.IsPLMap OrderedTriangulation.addCircle
+        fun x => Θ' x.val - θ x :=
+  exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge S T hT hST Θ θ hθ
 
 end PLCell
 
