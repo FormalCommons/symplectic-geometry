@@ -64,7 +64,9 @@ identifications of pushforwards along equal maps, along the identity, and along 
 * `TopCat.Sheaf.pushforwardCompIsoOfEq`: for continuous maps with `f ≫ g = k`, the natural
   isomorphism `g_* ∘ f_* ≅ k_*`, built from `TopCat.Sheaf.pushforwardComp` and
   `TopCat.Sheaf.pushforwardEq`; its components, read through
-  `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions.
+  `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions. At a sheaf, its components are
+  `eqToHom`s (`TopCat.Sheaf.pushforwardCompIsoOfEq_hom_app` and
+  `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app`).
 * `TopCat.Sheaf.pushforwardCompPushforwardIso`: for a commutative square
   `f₁ ≫ g₁ = f₂ ≫ g₂` of continuous maps, the natural isomorphism between the composites
   `g₁_* ∘ f₁_*` and `g₂_* ∘ f₂_*` of pushforward functors, built from
@@ -515,6 +517,32 @@ theorem pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom {f 
     pushforwardComp_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
     pushforwardEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← F.obj.map_comp,
     eqToHom_trans]
+
+/-- At a sheaf `F`, the identification `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*` is the
+`eqToHom` of the equality `g_* f_* F = k_* F` given by `h : f ≫ g = k` (Tau Ceti's
+`TopCat.Sheaf.pushforward_obj_of_eq_comp`). -/
+theorem pushforwardCompIsoOfEq_hom_app {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (h : f ≫ g = k)
+    (F : X.Sheaf C) :
+    (pushforwardCompIsoOfEq C h).hom.app F =
+      eqToHom (pushforward_obj_of_eq_comp h.symm F).symm := by
+  ext U : 3
+  have := pushforwardCompIsoOfEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom h F U.unop
+  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
+    eqToHom_map] at this
+  -- `erw`: the identities are those of section objects of pushforwards, written unfolded
+  erw [Category.comp_id, Category.id_comp, Category.id_comp] at this
+  rw [eqToHom_hom_app]
+  exact this
+
+/-- At a sheaf `F`, the inverse of the identification
+`pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*` is the `eqToHom` of the equality
+`k_* F = g_* f_* F` given by `h : f ≫ g = k` (Tau Ceti's
+`TopCat.Sheaf.pushforward_obj_of_eq_comp`). -/
+theorem pushforwardCompIsoOfEq_inv_app {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z} (h : f ≫ g = k)
+    (F : X.Sheaf C) :
+    (pushforwardCompIsoOfEq C h).inv.app F = eqToHom (pushforward_obj_of_eq_comp h.symm F) :=
+  Iso.inv_ext (f := (pushforwardCompIsoOfEq C h).app F)
+    (by rw [Iso.app_hom, pushforwardCompIsoOfEq_hom_app, eqToHom_trans, eqToHom_refl])
 
 variable {Y' : TopCat.{u}}
 

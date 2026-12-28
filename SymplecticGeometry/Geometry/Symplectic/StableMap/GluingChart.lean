@@ -44,7 +44,9 @@ and maps the glued curve onto a fibre of the universal curve ([Pardon2016], Appe
 * `SymplecticGeometry.CurveChart.Regluing ζ`: a regluing of the chart in the coordinates `ζ`: for
   parameters `(σ, τ, x)` that move the nodes, glue them and move the auxiliary marks, a base point
   `base` and a map `glue` from the plumbed domain onto the fibre over it, which identifies exactly
-  the points that the plumbing relation relates; continuous in all parameters, smooth in the marks
+  the points that the plumbing relation relates; continuous in all parameters for points of the
+  thick domain (`SymplecticGeometry.CurveChart.BranchCoordinates.thickDomain`), which stays off
+  the discs of radius `√‖τ f‖` at the glued nodes; smooth in the marks
   and the point off the nodes that stay, and the map of the curve over `b₀` onto its fibre at
   `(0, 0, x₀)`.
 * `SymplecticGeometry.CurveChart.IsGluingChart c`: the chart has a remarking at every point of its
@@ -478,6 +480,33 @@ theorem mem_plumbedDomain_iff {σ : (c.fibre b₀).Flag × Bool → ℂ} {τ : (
 theorem plumbedDomain_zero (σ : (c.fibre b₀).Flag × Bool → ℂ) : ζ.plumbedDomain σ 0 = .univ :=
   Set.eq_univ_of_forall fun _ _ h ↦ (h rfl).elim
 
+/-- **The thick domain** of the parameters `(σ, τ)`: the points of the normalization that lie in
+no open disc `pt e '' ball (σ e) √‖τ e.1‖` of a branch `e` whose node is glued, `τ e.1 ≠ 0`.
+Of the two points `σ e + u` and `σ e' + u'` with `u * u' = τ e.1` that a neck identifies, one
+has `‖u‖ ≥ √‖τ e.1‖` or `‖u'‖ ≥ √‖τ e.1‖`. A regluing is continuous on this domain
+(`Regluing`); on the whole plumbed domain none is, when the curve over `b₀` has a node. -/
+def thickDomain (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
+    Set (Σ i, (c.fibre b₀).X i) :=
+  {z | ∀ e, τ e.1 ≠ 0 → z ∉ ζ.pt e '' Metric.ball (σ e) √‖τ e.1‖}
+
+theorem mem_thickDomain_iff {σ : (c.fibre b₀).Flag × Bool → ℂ} {τ : (c.fibre b₀).Flag → ℂ}
+    {z : Σ i, (c.fibre b₀).X i} :
+    z ∈ ζ.thickDomain σ τ ↔ ∀ e, τ e.1 ≠ 0 → z ∉ ζ.pt e '' Metric.ball (σ e) √‖τ e.1‖ :=
+  Iff.rfl
+
+/-- Without gluing, the thick domain is the whole normalization. -/
+@[simp]
+theorem thickDomain_zero (σ : (c.fibre b₀).Flag × Bool → ℂ) : ζ.thickDomain σ 0 = .univ :=
+  Set.eq_univ_of_forall fun _ _ h ↦ (h rfl).elim
+
+/-- For gluing parameters of norm less than `1`, the thick domain lies in the plumbed domain:
+the core of radius `‖τ f‖` lies in the open disc of radius `√‖τ f‖`. -/
+theorem thickDomain_subset_plumbedDomain {σ : (c.fibre b₀).Flag × Bool → ℂ}
+    {τ : (c.fibre b₀).Flag → ℂ} (hτ : ∀ f, ‖τ f‖ < 1) :
+    ζ.thickDomain σ τ ⊆ ζ.plumbedDomain σ τ := fun _ hz e he hmem ↦
+  hz e he (Set.image_mono (Metric.closedBall_subset_ball ((Real.lt_sqrt (norm_nonneg _)).2
+    (pow_lt_self_of_lt_one₀ (norm_pos_iff.2 he) (hτ e.1) one_lt_two))) hmem)
+
 /-- **The nodes that stay** at the parameters `(σ, τ)`: the moved points `pt e (σ e)` of the
 branches `e` whose node is not glued, `τ e.1 = 0`. -/
 def remainingNodes (σ : (c.fibre b₀).Flag × Bool → ℂ) (τ : (c.fibre b₀).Flag → ℂ) :
@@ -539,7 +568,9 @@ find the resulting curve as a fibre of the chart.
 * `glue p` maps the plumbed domain of `(σ, τ)` onto the fibre over `base p`, identifying two
   distinct points exactly when the plumbing relation relates them, so that it is the map of the
   plumbed curve onto that fibre; it sends the ordered marks and the points `x j` to the marks
-  over `base p`, and it is continuous in `(p, z)`, nodes included.
+  over `base p`, and it is continuous in `(p, z)` for `z` in the thick domain of `(σ, τ)`
+  (`BranchCoordinates.thickDomain`), nodes included. When the curve over `b₀` has a node, no
+  such map is continuous on the whole plumbed domain.
 * Off the nodes that stay, `glue p` is `incl ∘ glueLift p`, with `glueLift p` holomorphic into the
   smooth locus, and smooth in `(x, z)` for fixed `(σ, τ)`.
 * At `(0, 0, x)`, `glue` is the map of glued curves of an arrow `iso x` from the curve over `b₀`
@@ -577,10 +608,10 @@ structure Regluing {b₀ : c.B} (ζ : c.BranchCoordinates b₀) where
     c.family.incl (c.markSection (.inl a) (base p))
   /-- The map `glue p` sends the points `x j` to the auxiliary marks over `base p`. -/
   glue_inr : ∀ p ∈ U, ∀ j, glue p (p.2.2 j) = c.family.incl (c.markSection (.inr j) (base p))
-  /-- The map `glue` is continuous in the parameters and the point of the plumbed domain, nodes
+  /-- The map `glue` is continuous in the parameters and the point of the thick domain, nodes
   included. -/
   continuousOn_glue : ContinuousOn (fun q : ReglueParam c b₀ × (Σ i, (c.fibre b₀).X i) ↦
-    glue q.1 q.2) {q | q.1 ∈ U ∧ q.2 ∈ ζ.plumbedDomain q.1.1 q.1.2.1}
+    glue q.1 q.2) {q | q.1 ∈ U ∧ q.2 ∈ ζ.thickDomain q.1.1 q.1.2.1}
   /-- The map `glue` read on the smooth locus. -/
   glueLift : ReglueParam c b₀ → (Σ i, (c.fibre b₀).X i) → c.Y
   /-- Off the nodes that stay, `glue` is `glueLift`. -/
