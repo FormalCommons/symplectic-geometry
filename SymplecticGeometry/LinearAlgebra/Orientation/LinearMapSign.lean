@@ -7,13 +7,15 @@ module
 
 public import Mathlib.Basic.Sign.Basic
 public import Mathlib.LinearAlgebra.Determinant
+public import SymplecticGeometry.LinearAlgebra.LinearMap.Exact
 public import TauCeti.LinearAlgebra.Orientation.LinearMapSign
+public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import TauCeti.LinearAlgebra.Determinant.Prod
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Orientation.Basis
 
 /-!
-# Signs of linear maps: matrices, and changing the first component of a map to `K × W`
+# Signs of linear maps: matrices, maps to `K × W`, and short exact sequences
 
 For bases `b` of `V` and `b'` of `W` indexed by the same finite type, the sign
 `Orientation.linearMapSign` of a linear map `L : V → W` for the orientations of `b` and `b'` is
@@ -35,6 +37,13 @@ This is the linear algebra behind the invariance of the signs of Morse trajector
 of the function that keeps the pseudo-gradient: only the derivative of the function along the
 trajectory changes, and it keeps its sign on the velocity.
 
+In a short exact sequence `0 → U → V → W → 0` with `U = 0`, the map `g : V → W` is an
+isomorphism, and the orientation of `U` that orientations of `V` and `W` induce, subspace first
+(Tau Ceti's `Orientation.shortExactLeft`), is a sign: it is the positive orientation of the zero
+space exactly when `g` has sign `1` for the orientations of `V` and `W`
+(`Orientation.shortExactLeft_eq_positiveOrientation_iff`). This is how the orientation of a
+zero-dimensional space of trajectories, cut out as a kernel, becomes the sign of a comparison map.
+
 ## Main results
 
 * `Orientation.linearMapSign_orientation_eq_sign_det`: the sign of a map for two basis
@@ -42,6 +51,11 @@ trajectory changes, and it keeps its sign on the velocity.
 * `Orientation.linearMapSign_prod_eq_of_mul_pos`: `a.prod n` and `b.prod n` have the same sign.
 * `Orientation.linearMapSign_units_smul_left`: scaling the source orientation by a unit sign
   scales the sign.
+* `Orientation.shortExactLeft_eq_positiveOrientation_iff`,
+  `Orientation.shortExactLeft_eq_neg_positiveOrientation_iff`: a zero kernel is oriented by the
+  sign of the quotient map.
+* `Orientation.shortExact_positiveOrientation_of_finrank_eq_zero`: with a zero kernel, the
+  orientation of `V` induced by an orientation `p` of `W` is `p` carried back along `g⁻¹`.
 -/
 
 public section
@@ -171,6 +185,70 @@ theorem linearMapSign_units_smul_left (hι : Fintype.card ι = finrank R W) (u :
   · simp [Module.Ray.neg_units_smul, linearMapSign_neg_left hι]
 
 end UnitsSmul
+
+section ShortExact
+
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  {U V W : Type*} [AddCommGroup U] [Module K U] [AddCommGroup V] [Module K V] [AddCommGroup W]
+  [Module K W] [FiniteDimensional K U] [FiniteDimensional K W]
+  {f : U →ₗ[K] V} {g : V →ₗ[K] W} {c : ℕ}
+  (hf : Injective f) (hfg : Exact f g) (hg : Surjective g) (ha : finrank K U = 0)
+  (hc : finrank K W = c)
+
+/-- With a zero kernel, the orientation of `V` induced by the positive orientation of `U` and an
+orientation `p` of `W` is the one that `g` carries to `p`. -/
+theorem shortExact_positiveOrientation_of_finrank_eq_zero (p : Orientation K W (Fin c)) :
+    shortExact hf hfg hg positiveOrientation p ha hc =
+      (reindex K V (finCongr (zero_add c))).symm
+        ((Orientation.map (Fin c)
+          (LinearEquiv.ofBijective g
+            ⟨haveI := finrank_zero_iff.1 ha; LinearMap.injective_of_exact_of_subsingleton hfg,
+              hg⟩)).symm p) := by
+  have : Subsingleton U := finrank_zero_iff.1 ha
+  set φ := LinearEquiv.ofBijective g ⟨LinearMap.injective_of_exact_of_subsingleton hfg, hg⟩
+  set e := finBasisOfFinrankEq K W hc
+  have he : shortExact hf hfg hg positiveOrientation e.orientation ha hc =
+      (reindex K V (finCongr (zero_add c))).symm
+        ((Orientation.map (Fin c) φ).symm e.orientation) := by
+    set b := finBasisOfFinrankEq K U ha
+    set B := (e.map φ.symm).reindex (finCongr (zero_add c)).symm
+    rw [← Basis.orientation_isEmpty b,
+      shortExact_basis_orientation hf hfg hg ha hc b e B (fun i ↦ i.elim0) fun j ↦ ?_]
+    · rw [Basis.orientation_reindex, Basis.orientation_map, reindex_symm, map_symm]
+    · simpa [B] using LinearEquiv.apply_ofBijective_symm_apply g (e j)
+  rcases e.orientation_eq_or_eq_neg p with rfl | rfl
+  · exact he
+  · rw [shortExact_neg_right, he, map_symm, Orientation.map_neg, reindex_symm,
+      Orientation.reindex_neg]
+
+/-- **A zero kernel is positively oriented exactly when the quotient map has sign `1`.** In a short
+exact sequence `0 → U → V → W → 0` with `U = 0`, the orientation of `U` induced by orientations
+`ov` of `V` and `p` of `W` (`Orientation.shortExactLeft`) is the positive one exactly when the
+sign `Orientation.linearMapSign` of `g` for `ov` and `p` is `1`. -/
+theorem shortExactLeft_eq_positiveOrientation_iff (ov : Orientation K V (Fin (0 + c)))
+    (p : Orientation K W (Fin c)) :
+    shortExactLeft hf hfg hg ha hc ov p = positiveOrientation ↔
+      linearMapSign (reindex K V (finCongr (zero_add c)) ov) p g = 1 := by
+  have : Subsingleton U := finrank_zero_iff.1 ha
+  rw [shortExactLeft_eq_iff, shortExact_positiveOrientation_of_finrank_eq_zero,
+    linearMapSign_of_bijective ⟨LinearMap.injective_of_exact_of_subsingleton hfg, hg⟩,
+    Equiv.symm_apply_eq, Equiv.symm_apply_eq, eq_comm]
+  split_ifs with h <;> simp [h]
+
+/-- **A zero kernel is negatively oriented exactly when the quotient map has sign `-1`.** In a
+short exact sequence `0 → U → V → W → 0` with `U = 0`, the orientation of `U` induced by
+orientations `ov` of `V` and `p` of `W` (`Orientation.shortExactLeft`) is the negative of the
+positive one exactly when the sign `Orientation.linearMapSign` of `g` for `ov` and `p` is `-1`. -/
+theorem shortExactLeft_eq_neg_positiveOrientation_iff (ov : Orientation K V (Fin (0 + c)))
+    (p : Orientation K W (Fin c)) :
+    shortExactLeft hf hfg hg ha hc ov p = -positiveOrientation ↔
+      linearMapSign (reindex K V (finCongr (zero_add c)) ov) p g = -1 := by
+  have h := shortExactLeft_eq_positiveOrientation_iff hf hfg hg ha hc (-ov) p
+  rwa [shortExactLeft_neg_left, neg_eq_iff_eq_neg (G := Orientation K U (Fin 0)),
+    Orientation.reindex_neg,
+    linearMapSign_neg_left (by simp [hc]), neg_eq_iff_eq_neg] at h
+
+end ShortExact
 
 end Orientation
 
