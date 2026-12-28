@@ -133,6 +133,14 @@ theorem prodCellTotalIso_apply (p : (X.prodCell M).total) :
     X.prodCellTotalIso M p = (((p.1.1, p.2) : X.total), p.1.2) :=
   PLCell.prodRightComm_apply X.base M PLCell.circle p
 
+/-- The order isomorphism of the indices of `prodCellTotalIso` maps the stratum `((s, t), r)` to
+`((s, r), t)`. -/
+@[simp]
+theorem prodCellTotalIso_idxIso_apply_mk (s : X.base.Idx) (t : M.Idx) (r : PLCell.circle.Idx) :
+    (X.prodCellTotalIso M).idxIso ((((s, t) : (X.base.prod M).Idx), r) : (X.prodCell M).total.Idx) =
+      ((((s, r) : X.total.Idx), t) : (X.total.prod M).Idx) :=
+  PLCell.prodRightComm_idxIso_apply_mk s t r
+
 /-- The isomorphism `prodCellTotalIso` commutes with the equivariant maps: the map of the product
 is that of the circle cell on the first factor. -/
 theorem totalMap_prodCellTotalIso_apply [MulAction Circle Y] [ContinuousSMul Circle Y]
