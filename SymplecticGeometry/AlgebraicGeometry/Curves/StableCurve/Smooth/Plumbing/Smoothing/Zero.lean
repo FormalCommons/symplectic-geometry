@@ -282,10 +282,7 @@ noncomputable def smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} (h
       rfl
   · refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans ?_
     refine Sigma.ext ?_ (heq_of_eq ?_)
-    · rw [marking_point_moveSpecialPoints,
-        ← (C.smoothingComponentEquiv 0 h' hy).symm_apply_apply
-          ((C.smoothing 0 h' hy).marking.point l).1,
-        smoothingComponentEquiv_fst_marking_point_smoothing]
+    · rw [marking_point_moveSpecialPoints, fst_marking_point_smoothing]
       exact smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass h' hy _
     · rw [Diffeomorph.coe_refl, id, marking_point_moveSpecialPoints, hxC,
         smoothingSpecialPointIndex_inr, Marking.specialPoint_inr]
@@ -298,7 +295,7 @@ theorem snd_smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} (hτ : �
     (hx : ∀ p q, ((C.smoothing τ h' hy).marking.specialPoint p).1 =
       ((C.smoothing τ h' hy).marking.specialPoint q).1 → x p = x q → p = q)
     (hxC : ∀ p, x p = (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h' hy p)).2)
-    (p : Σ _ : (C.smoothing τ h' hy).V, OnePoint ℂ) :
+    (p : Σ _ : ((C.smoothing τ h' hy).moveSpecialPoints x hx).V, OnePoint ℂ) :
     (C.smoothingMoveSpecialPointsIsoOfEqZero hy hτ h' hx hxC p).2 = p.2 := by
   subst hτ
   rw [smoothingMoveSpecialPointsIsoOfEqZero, Iso.coe_mk']
@@ -331,7 +328,7 @@ theorem branchEquiv_smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} 
     (hx : ∀ p q, ((C.smoothing τ h' hy).marking.specialPoint p).1 =
       ((C.smoothing τ h' hy).marking.specialPoint q).1 → x p = x q → p = q)
     (hxC : ∀ p, x p = (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h' hy p)).2)
-    (fb : (C.smoothing τ h' hy).Flag × Bool) :
+    (fb : ((C.smoothing τ h' hy).moveSpecialPoints x hx).Flag × Bool) :
     (C.smoothingMoveSpecialPointsIsoOfEqZero hy hτ h' hx hxC).toIso.branchEquiv fb =
       ((C.smoothingNodeEquiv τ h' hy fb.1 : C.Flag), fb.2) := by
   subst hτ
