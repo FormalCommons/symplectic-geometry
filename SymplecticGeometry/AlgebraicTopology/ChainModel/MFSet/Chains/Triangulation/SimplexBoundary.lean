@@ -133,13 +133,13 @@ theorem intDifferential_intChainsLof_mk_app (φ : F.HomAlong a G) {m : ℕ} (i :
     (c : RealizationCell (τ.cell i).triangulation.K (m + 1)) (x : F.obj i) :
     G.intDifferential m
         (G.intChainsLof
-          ⟨a.idx i c.val, (a.dim_top_cell_idx i c.val).trans (Nat.sub_eq_of_eq_add c.prop),
+          ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
             φ.app i c.val x⟩
           ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤))) =
       ∑ j : Fin (m + 2), (-1 : ℤ) ^ (j : ℕ) •
         G.intChainsLof
           ⟨a.idx i (c.face j).val,
-            (a.dim_top_cell_idx i (c.face j).val).trans (Nat.sub_eq_of_eq_add (c.face j).prop),
+            a.dim_top_cell_idx_of_card_eq i (c.face j).prop,
             φ.app i (c.face j).val x⟩
           ((a.iso i (c.face j).val).orientationEquiv (OrderIso.map_top _)
             (stdSimplexOrientation ⊤)) := by
