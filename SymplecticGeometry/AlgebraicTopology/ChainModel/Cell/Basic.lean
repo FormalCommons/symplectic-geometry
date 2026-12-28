@@ -356,9 +356,12 @@ def face (s : X.Idx) : PLCell.{u} where
 def faceVertexEmb (s : X.Idx) : (X.face s).triangulation.ι ↪ X.triangulation.ι :=
   Function.Embedding.subtype _
 
+-- Exposed, since the maps built from it in other files, such as `MFSet.cellMapFamily`,
+-- `MFSet.singularFace` and `CircleCell.face`, are computed with by `rfl` there and downstream.
 /-- The inclusion of the face of `X` at `s` into `X`, as a continuous map. It is typed on
 `X.face s`, unlike `ContinuousMap.subtypeVal _`, which is typed on the closed stratum of `s`, the
 carrier of `X.face s` only by unfolding `PLCell.face`. -/
+@[expose]
 def faceVal (s : X.Idx) : C(X.face s, X) :=
   ⟨Subtype.val, continuous_subtypeVal⟩
 

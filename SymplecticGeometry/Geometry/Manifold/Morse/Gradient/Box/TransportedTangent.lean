@@ -35,8 +35,9 @@ When moreover the orbit tends to another critical point `c'`, and `B'` reads the
 inside `range B'.P`, that velocity `u` lies in `range B'.P`, hence in the slice space, the vectors
 `w` of `range B'.P` with `(w, 0)` in the transported tangent space. So a projection onto the slice
 space fixes `u`, and `u ≠ 0`, since the orbit avoids the critical points
-(`SymplecticGeometry.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`) and a
-chart reads it with nonzero velocity (`SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`).
+(`SymplecticGeometry.notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow`)
+and a chart reads it with nonzero velocity
+(`SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`).
 
 ## Main results
 
@@ -169,8 +170,7 @@ theorem deriv_comp_readStable_negGradientFlow_ne_zero (B : NegGradientBoxChart g
     ⟨(Flow.apply_mem_unstableSet_iff _ T).2 hzU,
       (Flow.apply_mem_stableSet_iff _ T).2 (Flow.mem_stableSet.2 hx₀)⟩
   have hu0 : u ≠ 0 := deriv_comp_negGradientFlow_ne_zero g hf B'.mem_maximalAtlas_one hT
-    fun hcrit ↦ mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hcc hx₁
-      (TauCeti.mem_criticalPoints_iff_mfderiv_eq_zero.1 hcrit)
+    (notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hcc hx₁)
   -- The orbit of `x₁` lies in the stable set of `c'`, so `u` lies in the range of `B'.P`.
   have hPu : B'.P u = u := B'.P_deriv_comp_negGradientFlow hS' hT hTρ hx₁.2
   have hmem : u ∈ LinearMap.range (B'.P : E →ₗ[ℝ] E) := ⟨u, hPu⟩

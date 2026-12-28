@@ -661,7 +661,7 @@ the base at `s`, with the restriction of the map. -/
 @[expose, implicit_reducible]
 def face (s : X.base.Idx) : CircleCell Y where
   base := X.base.face s
-  map := X.map.comp (ContinuousMap.subtypeVal _)
+  map := X.map.comp (X.base.faceVal s)
 
 @[simp]
 theorem face_base (s : X.base.Idx) : (X.face s).base = X.base.face s :=

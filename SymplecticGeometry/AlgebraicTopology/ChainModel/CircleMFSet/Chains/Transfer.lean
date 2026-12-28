@@ -44,7 +44,10 @@ Over `ℤ`, it is a family of linear maps `SymplecticGeometry.CircleMFSet.intTra
 degree `n` to degree `n + 1`; over a commutative ring `R`, it is the map of complexes
 `SymplecticGeometry.CircleMFSet.transfer` to the complex `ChainComplex.truncate` of the chains of
 the MF-set of total cells, whose module in degree `n` is that of degree `n + 1`, with the same
-differential. It is natural in continuous equivariant maps of `X`, through
+differential, built in the same way from the map of degree one over `R`
+`SymplecticGeometry.MFSet.Family.chainsCircleShear`; in each degree it is the base change of the
+transfer over `ℤ` (`SymplecticGeometry.CircleMFSet.transfer_f`). It is natural in continuous
+equivariant maps of `X`, through
 `SymplecticGeometry.MFSet.intChainsMap`, since the first component commutes with them and
 `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is natural in morphisms of families
 (`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`). It is natural in
@@ -248,26 +251,45 @@ variable (X R) in
 /-- The **transfer** over a commutative ring `R` from the equivariant chains of a circle MF-set
 `Y` on `X` to the chains of its MF-set of total cells, for an orientation `w` of the model circle:
 the map of complexes to the truncation `ChainComplex.truncate` of the chains of the MF-set of total
-cells, whose module in degree `n` is that of degree `n + 1` and whose differentials are the same,
-given in degree `n` by the base change of `SymplecticGeometry.CircleMFSet.intTransfer w n`. It
-commutes with the differentials with no sign
-(`SymplecticGeometry.CircleMFSet.intDifferential_comp_intTransfer`). -/
+cells, whose module in degree `n` is that of degree `n + 1` and whose differentials are the same.
+In degree `n` it is the map of chains over `R` of the first component
+`SymplecticGeometry.CircleMFSet.equivariantFamilyFst`, followed by the map of degree one
+`SymplecticGeometry.MFSet.Family.chainsCircleShear R w n` of the family of continuous maps of the
+MF-set of total cells; both commute with the differentials, the latter with no sign
+(`SymplecticGeometry.MFSet.Family.chains_d_comp_chainsCircleShear`). -/
 def transfer (w : PLCell.circle.orientation ⊤) :
     Y.chains X R ⟶ ChainComplex.truncate.obj (Y.toMFSet.chains X R) where
-  f n := ModuleCat.ofHom ((intTransfer X w n).baseChange R)
+  -- The module of the truncation in degree `n` is that of the chains in degree `n + 1`.
+  f n := (ModuleCat.ofHom ((Y.toMFSet.cellMapFamily X).chainsCircleShear R w n ∘ₗ
+    ((MFSet.Family.chainsMap R (Y.equivariantFamilyFst X)).f n).hom) :
+      (Y.chains X R).X n ⟶ (Y.toMFSet.chains X R).X (n + 1))
   comm' := by
     rintro _ n rfl
-    rw [ChainComplex.truncate_obj_d, chains_d, chains_d, ← ModuleCat.ofHom_comp,
-      ← ModuleCat.ofHom_comp, ← LinearMap.baseChange_comp, ← LinearMap.baseChange_comp,
-      intDifferential_comp_intTransfer]
+    refine ModuleCat.hom_ext ?_
+    rw [ChainComplex.truncate_obj_d, ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom,
+      ModuleCat.hom_ofHom, ← LinearMap.comp_assoc, chains_d_comp_chainsCircleShear,
+      LinearMap.comp_assoc, LinearMap.comp_assoc, ← ModuleCat.hom_comp, ← ModuleCat.hom_comp,
+      HomologicalComplex.Hom.comm]
+
+variable (X R) in
+/-- The transfer over `R` in degree `n`, at an element `x`, is the map of degree one
+`SymplecticGeometry.MFSet.Family.chainsCircleShear R w n` after the map of chains over `R` of the
+first component. -/
+theorem transfer_f_hom_apply (w : PLCell.circle.orientation ⊤) (n : ℕ) (x : (Y.chains X R).X n) :
+    ((transfer (Y := Y) X R w).f n).hom x =
+      (Y.toMFSet.cellMapFamily X).chainsCircleShear R w n
+        (((MFSet.Family.chainsMap R (Y.equivariantFamilyFst X)).f n).hom x) :=
+  (rfl)
 
 variable (X R) in
 /-- The transfer over `R` is, in degree `n`, the base change of
 `SymplecticGeometry.CircleMFSet.intTransfer w n`. -/
 @[simp]
 theorem transfer_f (w : PLCell.circle.orientation ⊤) (n : ℕ) :
-    (transfer (Y := Y) X R w).f n = ModuleCat.ofHom ((intTransfer X w n).baseChange R) :=
-  (rfl)
+    (transfer (Y := Y) X R w).f n = ModuleCat.ofHom ((intTransfer X w n).baseChange R) := by
+  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  rw [transfer_f_hom_apply, MFSet.Family.chainsMap_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    chainsCircleShear_def, ← LinearMap.comp_apply, ← LinearMap.baseChange_comp, intTransfer_def]
 
 /-- The transfer over `R` is natural in continuous equivariant maps `f : X → X'`: the transfer
 followed by the map of chains of the MF-set of total cells induced by `f` is the map of
