@@ -204,7 +204,7 @@ theorem isOpenEmbedding_domRestrict_glueIncl_mk {r : D.Flag → ℝ}
         fun z ↦ glueIncl h ha ⟨u, z⟩) :=
   (glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.isOpenEmbedding.comp
     (hr.isOpenEmbedding_domRestrict_smoothingIncl_mk
-      (fun p ↦ by rw [TreeCurve.specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _) u)
+      D.specialVector_ne_zero u)
 
 variable {h} in
 /-- **The map off the necks is open.** If the radii `r` fit the necks, the map into the glued
@@ -357,11 +357,11 @@ private theorem glueIncl_ne_glueIncl_specialPoint {r : D.Flag → ℝ}
   have hv (q : D.Flag × Bool ⊕ Fin 2) : (⟨(D.marking.specialPoint q).1,
       OnePoint.ofHomogeneous (D.specialVector q)⟩ : Σ _ : D.V, OnePoint ℂ) =
         D.marking.specialPoint q := by
-    rw [TreeCurve.specialVector_def, OnePoint.ofHomogeneous_toHomogeneous]
+    rw [TreeCurve.ofHomogeneous_specialVector]
   intro heq
   rw [glueIncl_def, glueIncl_def, ← hv] at heq
   rcases (hr.smoothingIncl_eq_smoothingIncl_specialPoint_iff
-      (fun q ↦ by rw [TreeCurve.specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _) hp
+      D.specialVector_ne_zero hp
       hσ).1 ((glueSmoothingIso h ha).toIso.gluedCurveHomeomorph.injective heq) with
     hpσ | ⟨f, s, -, hpf, hσf⟩
   · rw [hpσ, hv] at hpD

@@ -66,10 +66,8 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
   `SymplecticGeometry.unstableTangent_eq_ker`: at a nondegenerate critical point `p`, for a
   projection `P` splitting the chart derivative of `-∇f` into its contracting and expanding parts,
   the tangent space of the stable set at `p` is the range of `P` and the unstable tangent space is
-  its kernel. Both are read off the box chart of
-  `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff` through
-  `SymplecticGeometry.span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range` and
-  `SymplecticGeometry.span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker`.
+  its kernel. Both are read off a box chart on a ball with projection `P`
+  (`SymplecticGeometry.exists_isNegGradientBallChart_of_exponential_bounds`).
 * `SymplecticGeometry.span_mtangentConeAt_stableSet_eq_stableSubspace` and
   `SymplecticGeometry.unstableTangent_eq_unstableSubspace`: at a nondegenerate critical point
   `p`, the tangent space of the stable set at `p` and the unstable tangent space are the stable
@@ -155,37 +153,6 @@ theorem card_fin_manifoldMorseIndex_eq_finrank_unstableTangent {p : M}
   rw [Fintype.card_fin, finrank_unstableTangent hp]
 
 variable {g hf} in
-/-- Both `span_mtangentConeAt_stableSet_eq_range` and `unstableTangent_eq_ker` at once: they are
-read off the same box chart at `p`. -/
-private theorem span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker {p : M}
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A P : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : NNReal} (hα : 0 < α)
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p) =
-        LinearMap.range (P : E →ₗ[ℝ] E) ∧
-      unstableTangent g hf p = LinearMap.ker (P : E →ₗ[ℝ] E) := by
-  -- In the box chart `q` at `p`, the stable set is the range of `P` and the unstable set the
-  -- kernel of `P` near `0 = q p`, and the differential of `q` at `p` is the identity.
-  obtain ⟨q, hq, hpq, hqp, hqd, ρ, hρ, r, hρr, hrq, hq'⟩ :=
-    exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf le_rfl hf hp hA hP hAP hα hs hu
-  have hqs : q.symm 0 = p := by rw [← hqp, q.left_inv hpq]
-  have hmf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p = ContinuousLinearMap.id ℝ E :=
-    (hasMFDerivAt_iff_hasFDerivAt_comp_chartAt_symm.2 (by simpa using hqd)).mfderiv
-  have hρq := (Metric.closedBall_subset_closedBall hρr).trans hrq
-  have hS := span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range g hf le_rfl hq hρq
-    (fun w hw ↦ (hq' w hw).2.2.1) (by simpa using hρ) ⟨0, map_zero P⟩
-  have hU := span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker g hf le_rfl hq hρq
-    (fun w hw ↦ (hq' w hw).2.2.2) (by simpa using hρ) (map_zero P)
-  rw [hqs, hmf, ContinuousLinearMap.coe_id] at hS hU
-  -- The tangent spaces of `M` at `p` and of `E` at `q p` are `E`, so `comap_id` applies.
-  exact ⟨hS.trans (Submodule.comap_id _), hU.trans (Submodule.comap_id _)⟩
-
-variable {g hf} in
 /-- **The tangent space of the stable set at a critical point.** Let `p` be a nondegenerate
 critical point of `f`, `A` the chart derivative at `p` of `-∇f` and `P` a projection commuting with
 `A` such that `exp (t • A)` contracts the range of `P` exponentially forward in time and the kernel
@@ -201,8 +168,9 @@ theorem span_mtangentConeAt_stableSet_eq_range {p : M}
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
       ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p) =
-      LinearMap.range (P : E →ₗ[ℝ] E) :=
-  (span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp hA hP hAP hα hs hu).1
+      LinearMap.range (P : E →ₗ[ℝ] E) := by
+  obtain ⟨_, _, h⟩ := exists_isNegGradientBallChart_of_exponential_bounds hp hA hP hAP hα hs hu
+  exact h.span_mtangentConeAt_stableSet_eq_range
 
 variable {g hf} in
 /-- **The unstable tangent space at a critical point.** Let `p` be a nondegenerate critical point
@@ -218,8 +186,9 @@ theorem unstableTangent_eq_ker {p : M}
       ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
       ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    unstableTangent g hf p = LinearMap.ker (P : E →ₗ[ℝ] E) :=
-  (span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp hA hP hAP hα hs hu).2
+    unstableTangent g hf p = LinearMap.ker (P : E →ₗ[ℝ] E) := by
+  obtain ⟨_, _, h⟩ := exists_isNegGradientBallChart_of_exponential_bounds hp hA hP hAP hα hs hu
+  exact (unstableTangent_def g hf p).trans h.span_mtangentConeAt_unstableSet_eq_ker
 
 variable {g hf} in
 /-- **The tangent space of the stable set at a critical point is the stable subspace.** At a

@@ -196,49 +196,25 @@ variable {A Z : CircleMFSet.{v}} (ψ : A ⟶ Z) (hψ : Function.Injective (Hom.b
 /-- A morphism of circle MF-sets `ψ : A ⟶ Z` that is injective on indices, with the space of `A`
 changed along the map of spaces of `ψ`, is an isomorphism onto the sub-circle-MF-set of `Z` on
 the range of its map of indices. Its forward morphism has the identity as map of spaces, the
-lift of the morphism of bases of `ψ` as morphism of bases, and the shifts of `ψ`. -/
+lift of the morphism of bases of `ψ` as morphism of bases, and the shifts of `ψ`; it is an
+isomorphism by `isoOfHom`, with the inverse of `MFSet.isoRestrictRange` on bases. -/
 def isoRestrictRange :
     A.changeSpace (Hom.spaceMap ψ) (Hom.spaceMap_smul ψ) Z.hasPrincipalOrbitBundle ≅
-      Z.restrict (Set.range (Hom.base ψ).map) (MFSet.faceIdx_mem_range_map (Hom.base ψ)) where
-  hom :=
+      Z.restrict (Set.range (Hom.base ψ).map) (MFSet.faceIdx_mem_range_map (Hom.base ψ)) :=
+  isoOfHom
     { spaceMap := ContinuousMap.id _
       spaceMap_smul _ _ := rfl
       base := MFSet.restrictLift (Hom.base (Y := A) (Y' := Z) ψ) Set.mem_range_self
       shift := Hom.shift (Y := A) (Y' := Z) ψ
       isPLMap_shift := Hom.isPLMap_shift (Y := A) (Y' := Z) ψ
       smul_map x n := Hom.smul_map (Y := A) (Y' := Z) ψ x n }
-  inv :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (MFSet.isoRestrictRange (Hom.base ψ) hψ).inv
-      shift j n := -Hom.shift ψ ((MFSet.isoRestrictRange (Hom.base ψ) hψ).inv.map j)
-        ((MFSet.isoRestrictRange (Hom.base ψ) hψ).inv.iso j n)
-      isPLMap_shift j := ((Hom.isPLMap_shift ψ _).comp
-        (PLCell.Iso.isPLMap ((MFSet.isoRestrictRange (Hom.base ψ) hψ).inv.iso j))).addCircle_neg
-      smul_map j n := by
-        set b := MFSet.isoRestrictRange (Hom.base ψ) hψ
-        -- The image of `j` under the inverse, followed by the forward morphism, is `j`.
-        have key : Z.map (b.hom.map (b.inv.map j)).val (b.hom.iso _ (b.inv.iso j n)) =
-            Z.map j.val n := by
-          rw [MFSet.iso_iso_apply_of_comp_eq_id b.inv_hom_id]
-          exact (Z.base.restrict _ _).apply_eqToHom_cell (fun k => ⇑(Z.map k.val))
-            (MFSet.Hom.congr_map b.inv_hom_id j).symm n
-        rw [MFSet.isoRestrictRange_hom, MFSet.restrictLift_iso] at key
-        rw [ContinuousMap.id_apply, restrict_map, changeSpace_map, ContinuousMap.comp_apply,
-          ← Hom.smul_map ψ, ← mul_smul, AddCircle.toCircle_neg, inv_mul_cancel, one_smul]
-        -- The index of `b.inv.map j` under `MFSet.restrictLift` is its index under `ψ` by
-        -- definition; `MFSet.restrictLift_map_coe` cannot be rewritten in `key`, since the point
-        -- depends on it.
-        exact key }
-  -- The morphisms of bases are those of `MFSet.isoRestrictRange` by `MFSet.isoRestrictRange_hom`.
-  hom_inv_id := hom_ext rfl <| by
-    rw [comp_base, id_base]
-    exact (congrArg (· ≫ _) (MFSet.isoRestrictRange_hom _ hψ).symm).trans
-      (MFSet.isoRestrictRange (Hom.base ψ) hψ).hom_inv_id
-  inv_hom_id := hom_ext rfl <| by
-    rw [comp_base, id_base]
-    exact (congrArg (_ ≫ ·) (MFSet.isoRestrictRange_hom _ hψ).symm).trans
-      (MFSet.isoRestrictRange (Hom.base ψ) hψ).inv_hom_id
+    (Homeomorph.refl _) rfl (MFSet.isoRestrictRange (Hom.base ψ) hψ).inv
+    -- The morphisms of bases are those of `MFSet.isoRestrictRange` by
+    -- `MFSet.isoRestrictRange_hom`.
+    ((congrArg (· ≫ _) (MFSet.isoRestrictRange_hom _ hψ).symm).trans
+      (MFSet.isoRestrictRange (Hom.base ψ) hψ).hom_inv_id)
+    ((congrArg (_ ≫ ·) (MFSet.isoRestrictRange_hom _ hψ).symm).trans
+      (MFSet.isoRestrictRange (Hom.base ψ) hψ).inv_hom_id)
 
 @[simp]
 theorem isoRestrictRange_hom_spaceMap :
