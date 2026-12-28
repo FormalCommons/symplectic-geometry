@@ -10,6 +10,7 @@ public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Quiver.Path.Weight
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.Combinatorics.Quiver.Path.Weight
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -861,9 +862,8 @@ theorem markVector_branchMatrix_zero_ne_zero
       (Matrix.of ![y p, y q]).det = 0 → p = q)
     (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
     (h : C.pointToward v i ≠ C.pointToward v j) :
-    C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i ≠ 0 := fun h0 ↦
-  C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h
-    (Matrix.det_eq_zero_of_row_eq_zero 0 fun k ↦ by simp [h0])
+    C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i ≠ 0 :=
+  Matrix.left_ne_zero_of_det_ne_zero (C.det_markVector_branchMatrix_zero_ne_zero y hy hZ h)
 
 /-- **The vectors of the marks at gluing parameters zero.** For positions `x` of the special
 points that are pairwise distinct on each component and all gluing parameters `0`, the vector of
