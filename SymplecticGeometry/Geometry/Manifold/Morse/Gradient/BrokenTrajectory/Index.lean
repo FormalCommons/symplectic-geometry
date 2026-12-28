@@ -106,11 +106,8 @@ theorem manifoldMorseIndex_pos_and_lt_of_chain (h : IsMorseSmaleGradient g f)
       manifoldMorseIndex 𝓘(ℝ, E) f (c i) < Module.finrank ℝ E := by
   have hanti := h.strictAnti_manifoldMorseIndex_of_chain hf hmorse hcc hz
   refine ⟨?_, ?_, ?_⟩
-  · -- Every point of the chain is the end or the start of one of its trajectories.
-    refine hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints ?_
-    rcases Fin.eq_castSucc_or_eq_last i with ⟨j, rfl⟩ | rfl
-    · exact mem_criticalPoints_of_mem_unstableSet_negGradientFlow g hf (hz j).1
-    · simpa using mem_criticalPoints_of_mem_stableSet_negGradientFlow g hf (hz (Fin.last k)).2
+  · exact hmorse.isManifoldNondegenerateCriticalPoint_of_mem_criticalPoints
+      (mem_criticalPoints_of_chain g hf hz i)
   · by_cases hil' : i = Fin.last _
     · exact hil' ▸ hil hil'
     · exact (Nat.zero_le _).trans_lt (hanti (Fin.lt_last_iff_ne_last.2 hil'))

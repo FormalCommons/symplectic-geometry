@@ -1328,11 +1328,8 @@ theorem crossRatioExtend_pointToward_eq {q : Fin 4 → L} {v w : C.V} {k l : Fin
   obtain rfl | hvw := eq_or_ne v w
   · rfl
   -- The branches out of `v` towards `w` and out of `w` towards `v`.
-  have hpath := C.isTree.nonempty_path
-  obtain ⟨e, he, hes⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (hpath v w)) hvw
-  obtain ⟨f, hf, hfs⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (hpath w v)) hvw.symm
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
+  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne hvw.symm
   exact OnePoint.crossRatioExtend_eq_of_forall_or
     (fun m ↦ pointToward_eq_flagPoint_or he hes hf hfs (q m)) hv hw
 
