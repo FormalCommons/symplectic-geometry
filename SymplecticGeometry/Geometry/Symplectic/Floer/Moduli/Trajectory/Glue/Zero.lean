@@ -32,11 +32,15 @@ that component, by the identity of the sphere, and each node to itself; it is th
 `TreeCurve.smoothingZeroIso` for the special points moved back to their positions in `D`. The
 results of `Trajectory/Iso.lean` apply to it: for instance, the glued domain at zero parameters
 has as many cylinders as `D` (`TrajectoryDomain.length_glue_zero`).
+The isomorphism `TrajectoryDomain.glueIsoOfEqZero` carries it along equalities `D' = D`, `a = 0`
+and `t = 0`, for a domain and parameters that are only equal to these.
 
 ## Main definitions
 
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueZeroIso`: the isomorphism from the glued domain
   at zero parameters to `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueIsoOfEqZero`: the same, along equalities of the
+  domain and of the parameters.
 
 ## Main results
 
@@ -89,6 +93,8 @@ theorem glueCoord_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0}) 
   · simp [glueCoord_of_nonempty hc, Units.ext_iff, Diffeomorph.coe_dilation, Matrix.one_fin_two]
   · exact glueCoord_of_glueRun_eq_empty (Finset.not_nonempty_iff_eq_empty.1 hc)
 
+section Zero
+
 variable (h : ∃ r, D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam 0 0) r)
 
 /-- **At zero parameters the special points stay.** Each special point of the glued domain at
@@ -137,6 +143,57 @@ theorem branchEquiv_glueZeroIso (fb : (D.glue 0 0 h le_rfl).Flag × Bool) :
 /-- The glued trajectory domain at zero parameters has as many cylinders as `D`. -/
 theorem length_glue_zero : (D.glue 0 0 h le_rfl).length = D.length :=
   length_eq_of_iso (glueZeroIso h)
+
+end Zero
+
+/-! ### A domain equal to `D`, glued at parameters equal to zero -/
+
+section OfEq
+
+variable {D' : TrajectoryDomain} (hD : D' = D) {a : Fin D'.length → ℝ} {t : D'.Flag → ℂ}
+  (ha : a = 0) (ht : t = 0)
+  (h' : ∃ r, D'.NeckDiscs D'.centeredCoord D'.specialVector (D'.glueParam a t) r) (ha₀ : 0 ≤ a)
+
+include hD ha ht in
+/-- **A domain equal to `D`, glued at parameters equal to zero, is `D`.** The isomorphism
+`TrajectoryDomain.glueZeroIso`, carried along the equalities `D' = D`, `a = 0` and `t = 0`. -/
+def glueIsoOfEqZero : (D'.glue a t h' ha₀).toTreeCurve.Iso D.toTreeCurve := by
+  subst hD ha ht
+  exact glueZeroIso h'
+
+/-- Along trivial equalities, `TrajectoryDomain.glueIsoOfEqZero` is
+`TrajectoryDomain.glueZeroIso`. -/
+@[simp]
+theorem glueIsoOfEqZero_rfl
+    (h : ∃ r, D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam 0 0) r) :
+    glueIsoOfEqZero rfl rfl rfl h le_rfl = glueZeroIso h :=
+  (rfl)
+
+/-- The isomorphism `TrajectoryDomain.glueIsoOfEqZero` is the identity on each sphere. -/
+@[simp]
+theorem snd_glueIsoOfEqZero (p : Σ _ : (D'.glue a t h' ha₀).V, OnePoint ℂ) :
+    (glueIsoOfEqZero hD ha ht h' ha₀ p).2 = p.2 := by
+  subst hD ha ht
+  exact snd_glueZeroIso h' p
+
+/-- The isomorphism `TrajectoryDomain.glueIsoOfEqZero` sends the point `z` of the class of a
+component `u` of `D'` to the point `z` of the component of `D` that `u` is along `D' = D`. -/
+theorem glueIsoOfEqZero_mk (u : D'.V) (z : OnePoint ℂ) :
+    glueIsoOfEqZero hD ha ht h' ha₀ ⟨glueComponentEquiv h' ha₀ (D'.data.contractClass _ u), z⟩ =
+      (⟨cast (congrArg (fun D : TrajectoryDomain ↦ D.V) hD) u, z⟩ : Σ _ : D.V, OnePoint ℂ) := by
+  subst hD ha ht
+  exact glueZeroIso_mk h' u z
+
+/-- The isomorphism `TrajectoryDomain.glueIsoOfEqZero` sends each branch of a node of the glued
+domain to the same branch of the node of `D'` that it names, read in `D` along `D' = D`. -/
+theorem branchEquiv_glueIsoOfEqZero (fb : (D'.glue a t h' ha₀).Flag × Bool) :
+    (glueIsoOfEqZero hD ha ht h' ha₀).toIso.branchEquiv fb =
+      cast (congrArg (fun D : TrajectoryDomain ↦ D.Flag × Bool) hD)
+        ((glueNodeEquiv h' ha₀ fb.1 : D'.Flag), fb.2) := by
+  subst hD ha ht
+  exact branchEquiv_glueZeroIso h' fb
+
+end OfEq
 
 end TrajectoryDomain
 

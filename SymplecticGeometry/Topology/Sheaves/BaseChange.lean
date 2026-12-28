@@ -738,15 +738,20 @@ the isomorphism `H'.inv^* f'^* G ≅ H'.hom_* f'^* G` of
 the pullback along `f` of the isomorphism `H.inv^* G ≅ H.hom_* G` of
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `H`. -/
 theorem pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom
-    (h : f' ≫ H.hom = H'.hom ≫ f) (hi : Topology.IsInducing H.hom)
-    (hi' : Topology.IsInducing H'.hom) (hi's : Function.Surjective H'.hom) (G : Y'.Sheaf A) :
-    (pullbackPushforwardBaseChangeIso A h hi hi' hi's).inv.app G =
+    (h : f' ≫ H.hom = H'.hom ≫ f) (G : Y'.Sheaf A) :
+    (pullbackPushforwardBaseChangeIso A h
+        ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
+        ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).isInducing
+        ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).surjective).inv.app G =
       (pullbackInvIsoPushforwardHom A H').inv.app ((pullback A f').obj G) ≫
         (pullbackCompIsoOfEq A (f := H'.inv) (g := f') (h := f ≫ H.inv)
           (CommSq.mk h.symm).horiz_inv.w).hom.app G ≫
         (pullbackCompIsoOfEq A (f := f) (g := H.inv) rfl).inv.app G ≫
         (pullback A f).map ((pullbackInvIsoPushforwardHom A H).hom.app G) := by
-  rw [← cancel_mono ((pullbackPushforwardBaseChangeIso A h hi hi' hi's).hom.app G),
+  rw [← cancel_mono ((pullbackPushforwardBaseChangeIso A h
+      ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
+      ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).isInducing
+      ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).surjective).hom.app G),
     Iso.inv_hom_id_app, pullbackPushforwardBaseChangeIso_hom, Category.assoc, Category.assoc,
     Category.assoc, ← pullbackInvIsoPushforwardHom_hom_app_pullback_obj, Iso.inv_hom_id_app]
   -- the two identities are those of one object, written once with the composite functor

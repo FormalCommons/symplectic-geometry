@@ -53,6 +53,9 @@ map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, 
 
 * `SymplecticGeometry.MFSet.Family.HomAlong`: a map of families along an assignment of the
   simplices of a triangulation.
+* `SymplecticGeometry.MFSet.cylinderLift`: a continuous map on a cell of `Y` after the first
+  projection of the cylinder on the triangulated cell, as an element of the family of continuous
+  maps from the cells of the cylinder MF-set.
 * `SymplecticGeometry.MFSet.cellMapFamilyHomAlong`: the map along an assignment of the
   families of continuous maps from the cells to a space.
 * `SymplecticGeometry.MFSet.Family.intChainsAlong`: the map of chains over `ℤ` in each
@@ -67,6 +70,8 @@ map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, 
 * `SymplecticGeometry.MFSet.Family.HomAlong.faceAt_mk_app`: the face of the generator
   `(a.idx i σ, app i σ x)` at the stratum of a face `ρ` of `σ` is the generator
   `(a.idx i ρ, app i ρ x)`.
+* `SymplecticGeometry.MFSet.cylinderLift_res`: the cylinder lift of the restriction of a map to
+  the face of a cell at `s` is the restriction of its cylinder lift to the face at `s × Δ¹`.
 * `SymplecticGeometry.MFSet.Family.intChainsAlong_intChainsLof`: the map of chains along
   `φ` on the summand of a generator.
 * `SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app_apply`: the map along `a` of the
@@ -265,21 +270,25 @@ open TriangulationCylinderIdx (cyl)
 
 variable (X : Type v) [TopologicalSpace X] (a : τ.SimplexAssignment S)
 
-/-- The map of the family of continuous maps from the cells of the cylinder MF-set
-`triangulationCylinder a` at the cylinder of `i`, after the first projection, of a continuous
-map on `Y.cell i`, read on `τ.cell i` through the inverse of `τ.cellIso i`. -/
-private def cylinderLift (i : Y.ι) (x : C(Y.cell i, X)) :
+/-- The **cylinder lift** of a continuous map `x` on `Y.cell i` along an assignment `a`: the
+element at the cylinder `cyl i` on `τ.cell i` of the family of continuous maps from the cells of
+the cylinder MF-set `triangulationCylinder a` that takes a point of the cylinder to the value of
+`x`, read on `τ.cell i` by `Triangulation.cellMap`, at its first coordinate
+(`cylinderLift_apply`). -/
+def cylinderLift (i : Y.ι) (x : C(Y.cell i, X)) :
     ((triangulationCylinder a).cellMapFamily X).obj (cyl i) :=
-  (x.comp ⟨_, map_continuous (ConcreteCategory.hom (inv (τ.cellIso i)))⟩).comp
-    ⟨fun p : (τ.cell i).cylinder => p.1, continuous_fst⟩
+  (τ.cellMap i x).comp ⟨fun p : (τ.cell i).cylinder => p.1, continuous_fst⟩
 
-private theorem cylinderLift_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : (τ.cell i).cylinder) :
+/-- The cylinder lift of `x` takes a point of the cylinder on `τ.cell i` to the value of `x` at
+its first coordinate. -/
+@[simp↓]
+theorem cylinderLift_apply (i : Y.ι) (x : C(Y.cell i, X)) (p : (τ.cell i).cylinder) :
     cylinderLift X a i x p = x p.1 :=
-  congrArg x (PLTriangulation.inv_isoToPLCell_apply (τ.plTriangulation i) p.1)
+  τ.cellMap_apply i x p.1
 
-/-- The lift of the restriction of `x` to the face of `Y.cell i` at `s` is the restriction of the
-lift of `x` to the face of the cylinder at `s × Δ¹`. -/
-private theorem cylinderLift_res (i : Y.ι) (s : (τ.cell i).Idx) (x : C(Y.cell i, X)) :
+/-- The cylinder lift of the restriction of `x` to the face of `Y.cell i` at `s` is the
+restriction of the cylinder lift of `x` to the face of the cylinder at `s × Δ¹`. -/
+theorem cylinderLift_res (i : Y.ι) (s : (τ.cell i).Idx) (x : C(Y.cell i, X)) :
     cylinderLift X a (Y.faceIdx i s) ((Y.cellMapFamily X).res i s x) =
       ((triangulationCylinder a).cellMapFamily X).res (cyl i) (interval s) (cylinderLift X a i x) :=
   ContinuousMap.ext fun p => by
@@ -312,6 +321,14 @@ def cellMapFamilyHomAlong : (Y.cellMapFamily X).HomAlong a (S.cellMapFamily X) w
     exact ((triangulationCylinder a).cellMapFamily X).res_hcongr rfl
       (heq_of_eq (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i
         ⟨atOne ρ, hc⟩ hc rfl).symm) .rfl
+
+/-- The map along `a` of the families of continuous maps at a simplex `σ` of `τ.cell i` is the
+restriction of the cylinder lift to the face of the cylinder at `σ × {1}`. -/
+theorem cellMapFamilyHomAlong_app (i : Y.ι) (σ : Face (τ.cell i).triangulation.K)
+    (x : C(Y.cell i, X)) :
+    (cellMapFamilyHomAlong X a).app i σ x =
+      ((triangulationCylinder a).cellMapFamily X).res (cyl i) (atOne σ) (cylinderLift X a i x) :=
+  (rfl)
 
 /-- The map along `a` of the families of continuous maps sends a continuous map `x` on `Y.cell i`,
 at a simplex `σ` of `τ.cell i`, to the map that takes a point `y` of `S.cell (a.idx i σ)` to the
