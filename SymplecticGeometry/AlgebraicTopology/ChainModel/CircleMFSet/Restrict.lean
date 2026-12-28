@@ -266,6 +266,15 @@ theorem isoRestrictRange_inv_base :
     Hom.base (isoRestrictRange ψ hψ).inv = (MFSet.isoRestrictRange (Hom.base ψ) hψ).inv :=
   (rfl)
 
+@[simp]
+theorem isoRestrictRange_inv_shift_apply
+    (j : (Z.restrict (Set.range (Hom.base ψ).map) (MFSet.faceIdx_mem_range_map _)).base.ι)
+    (n : (Z.restrict (Set.range (Hom.base ψ).map) (MFSet.faceIdx_mem_range_map _)).base.cell j) :
+    Hom.shift (isoRestrictRange ψ hψ).inv j n =
+      -Hom.shift ψ ((MFSet.isoRestrictRange (Hom.base ψ) hψ).inv.map j)
+        ((MFSet.isoRestrictRange (Hom.base ψ) hψ).inv.iso j n) :=
+  (rfl)
+
 /-- The morphism from `A` to the circle MF-set with space changed along the map of spaces of `ψ`,
 followed by `isoRestrictRange ψ hψ`, is `ψ` as a morphism into the sub-circle-MF-set on its
 range. -/
