@@ -49,8 +49,8 @@ differ.
   `hD.parallelTransportIn e e' γ s t` with `parallelTransportInDiffeomorph`
   and `parallelTransportIn_coordChange`; smoothness in a family of curves,
   `exists_contMDiff_parallelTransport_param`; and the curvature
-  `hD.curvature v₁ v₂` $=[v_1^\sharp,v_2^\sharp]-[v_1,v_2]^\sharp$ with
-  `curvature_mem_ker` and `curvature_congr`.
+  `hD.curvatureField v₁ v₂` $=[v_1^\sharp,v_2^\sharp]-[v_1,v_2]^\sharp$ with
+  `curvatureField_mem_ker` and `curvatureField_congr`.
 - *Integration over the fibre*: for an atlas with an oriented structure
   group (`hA' : A.IsOriented o`), the operator `A.fiberIntegral hA'` from
   forms of degree `r + m` on `M` to forms of degree `r` on `B`, with
@@ -239,7 +239,7 @@ About 500 lines.
   (`1 ≤ n`) on a `C^2` map `π` with spaces `τ.horizontalDistribution π` (as for
   `τ` vertically nondegenerate, by `IsVerticallyNondegenerate.isEhresmannConnection`),
   fields `v₁ v₂` on `B` that are `C^1` at `π x`, and a vertical vector `η` at `x`,
-  `τ.val x ![hD.curvature v₁ v₂ x, η] =
+  `τ.val x ![hD.curvatureField v₁ v₂ x, η] =
   mvfderiv IM (fun y ↦ τ.val y ![v₁♯ y, v₂♯ y]) x η - mextDeriv τ.val x ![v₁♯ x, v₂♯ x, η]`,
   with `v♯ = hD.horizontalLiftField v`. This is the page's identity, the
   restriction of both one-forms to each fibre. Its docstring ends with
@@ -255,7 +255,7 @@ About 500 lines.
   closedness is used, so the statement is more general than the page's.
 - `TauCeti.IsEhresmannConnection.curvatureIn hD IF e b v₁ v₂ : Π y : F, TangentSpace IF y`,
   the curvature on the fibre over `b` read in the chart `e`: the image of
-  `hD.curvature v₁ v₂ (e.symm (b, y))` under the derivative of
+  `hD.curvatureField v₁ v₂ (e.symm (b, y))` under the derivative of
   `fun x ↦ (e x).2`. With `curvatureIn_def` and `curvatureIn_coordChange`.
 - `TauCeti.IsEhresmannConnection.HasHamiltonianCurvature hD A σ`: for every
   chart `e = A.trivAt b'`, every `b ∈ e.baseSet` and smooth `v₁ v₂`, some

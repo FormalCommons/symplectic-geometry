@@ -18,9 +18,6 @@ is functorial in linear symplectomorphisms, and that its pull-back along a shear
 
 ## Main results
 
-* `TauCeti.SymplecticForm.IsSymplectomorphism.prodCongr`: if `e₁` is a symplectomorphism from
-  `ω₁` to `ω₁'` and `e₂` one from `ω₂` to `ω₂'`, then `e₁.prodCongr e₂`, acting factorwise, is a
-  symplectomorphism from `ω₁.prod ω₂` to `ω₁'.prod ω₂'`.
 * `TauCeti.SymplecticForm.isSymplectomorphism_trans_skewProd`: for symplectic forms `β` on `U`,
   `σ` on `W` and a linear map `N : U → W`, if a linear equivalence `D : V ≃ U × W` carries a
   symplectic form `ω` on `V` to the form `((a, w), (a', w')) ↦ β a a' + σ (w + N a) (w' + N a')`,
@@ -44,15 +41,6 @@ variable {V W V' W' : Type*} [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [M
   [AddCommGroup V'] [Module ℝ V'] [AddCommGroup W'] [Module ℝ W']
   {ω₁ : SymplecticForm V} {ω₂ : SymplecticForm W} {ω₁' : SymplecticForm V'}
   {ω₂' : SymplecticForm W'}
-
-/-- The product `e₁ × e₂` of two linear symplectomorphisms is a symplectomorphism between the
-direct-sum symplectic forms. -/
-theorem IsSymplectomorphism.prodCongr {e₁ : V ≃ₗ[ℝ] V'} {e₂ : W ≃ₗ[ℝ] W'}
-    (h₁ : IsSymplectomorphism ω₁ ω₁' e₁) (h₂ : IsSymplectomorphism ω₂ ω₂' e₂) :
-    IsSymplectomorphism (ω₁.prod ω₂) (ω₁'.prod ω₂') (e₁.prodCongr e₂) :=
-  isSymplectomorphism_iff.2 fun p q ↦ by
-    rw [LinearEquiv.prodCongr_apply, LinearEquiv.prodCongr_apply, prod_apply, prod_apply,
-      h₁.apply, h₂.apply]
 
 section Shear
 

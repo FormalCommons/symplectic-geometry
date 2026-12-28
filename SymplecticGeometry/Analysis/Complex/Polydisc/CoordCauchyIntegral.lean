@@ -8,7 +8,7 @@ module
 public import Mathlib.MeasureTheory.Integral.CircleIntegral
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 import Mathlib.Analysis.Complex.CauchyIntegral
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Pi
+import TauCeti.Analysis.Calculus.ContDiff.Pi
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Pi.Basic
 import TauCeti.Analysis.Calculus.ContDiff.IsOpen
 import TauCeti.Analysis.Calculus.ParametricIntegral.Basic

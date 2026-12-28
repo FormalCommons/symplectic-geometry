@@ -213,8 +213,8 @@ theorem complexEulerClass_twistCore_neg_one :
     ((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).hom
         (complexEulerClass (r := 0) ℂ (twistCore (𝕜 := ℂ) (n := n) (-1)).Fiber
           (finrank_self ℂ)) =
-      -hyperplaneClass (Fin (n + 1) → ℂ) := by
-  rw [hyperplaneClass_def, neg_neg, complexEulerClass_eq_of_fiberwise (F := ℂ)
+      -integralHyperplaneClass (Fin (n + 1) → ℂ) := by
+  rw [integralHyperplaneClass_def, neg_neg, complexEulerClass_eq_of_fiberwise (F := ℂ)
     (E := Tautological ℂ (Fin (n + 1) → ℂ)) (finrank_self ℂ) (finrank_self ℂ)
     (φ := fun x ↦ (tautologicalTwistCoreEquiv x).symm) continuous_tautologicalTwistCoreEquiv_symm]
 

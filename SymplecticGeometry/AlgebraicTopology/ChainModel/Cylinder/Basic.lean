@@ -45,8 +45,8 @@ conditions are those of staircase products with simplices
 `PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex_simplex`), and each
 closed stratum is the closure of its open one by
 `Convexity.StdSimplex.closure_setOfPred_support_eq` and
-`AbstractSimplicialComplex.closure_setOf_support_eq`. A closed stratum is the set of points whose
-barycentric coordinates are supported on its subcomplex by
+`AbstractSimplicialComplex.closure_setOf_support_eq_setOf_support_subset`. A closed stratum is the
+set of points whose barycentric coordinates are supported on its subcomplex by
 `SymplecticGeometry.OrderedTriangulation.prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff`.
 
 The two ends of the cylinder are the maps `x ↦ (x, 0)` and `x ↦ (x, 1)` from `X`, where `0` and
@@ -637,7 +637,8 @@ noncomputable def cylinder : PLCell.{u} where
         simp only [mem_preimage, mem_Iic, mem_prod, mem_ofPred_eq, cylinderStratum_le_atOne_iff,
           Convexity.StdSimplex.support_weights_subset_singleton_one_iff, and_comm]
       rw [e1, e2, closure_prod_eq, ← Homeomorph.preimage_closure,
-        AbstractSimplicialComplex.closure_setOf_support_eq σ.property, hcl]
+        AbstractSimplicialComplex.closure_setOf_support_eq_setOf_support_subset σ.property,
+        hcl]
   dim := CylinderIdx.dim
   isPseudomanifold c := by
     cases c with

@@ -36,8 +36,6 @@ are (`ContMDiff.loopConcat`, from `TauCeti.contMDiff_loopwiseTrans`).
 
 ## Main results
 
-* `TauCeti.curveConcat_zero`, `TauCeti.curveConcat_one`: a concatenation of two curves starts
-  where the first one starts and ends where the second one ends.
 * `TauCeti.apply_curveConcat`: a map applied to a concatenation is the concatenation of the
   composites.
 * `ContMDiffOn.curveConcat`: two `C^n` families of curves that rest at a common point near the
@@ -92,16 +90,6 @@ namespace TauCeti
 section Concat
 
 variable {X : Type*}
-
-/-- The concatenation of two curves takes at `0` the value of the first curve at `0`. -/
-theorem curveConcat_zero (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 0 = γ₁ 0 := by
-  rw [curveConcat_of_le (by norm_num), mul_zero]
-
-/-- The concatenation of two curves takes at `1` the value of the second curve at `1`. -/
-@[simp]
-theorem curveConcat_one (γ₁ γ₂ : ℝ → X) : curveConcat γ₁ γ₂ 1 = γ₂ 1 := by
-  rw [curveConcat_of_lt (by norm_num)]
-  norm_num
 
 /-- A map applied to a concatenation of two curves is the concatenation of the two curves
 followed by the map. -/

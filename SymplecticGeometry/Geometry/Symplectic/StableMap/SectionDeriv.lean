@@ -17,6 +17,7 @@ import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization.Smul
 
 /-!
 # The derivative of a family of sections along a family of maps from a nodal curve
@@ -313,7 +314,7 @@ theorem sectionDeriv_add (hu : ContinuousAt (fun t ↦ u t z) 0)
     (hs' : DifferentiableAt ℝ (sectionInChart (u 0 z) u s' z) 0) :
     sectionDeriv u (fun t z ↦ s t z + s' t z) z = sectionDeriv u s z + sectionDeriv u s' z := by
   have hx := mem_chart_source H' (u 0 z)
-  have h := sectionLinearization_add (I := 𝓘(ℝ)) (F := ℂ →L[ℝ] E')
+  have h := sectionLinearization_add (IM := 𝓘(ℝ)) (F := ℂ →L[ℝ] E')
     (E := fun y ↦ Trivial M ℂ y →L[ℝ] TangentSpace I y) hu
     (hs.mdifferentiableAt.congr_of_eventuallyEq
       (trivializationAt_snd_eventuallyEq_sectionInChart (u 0 z) hx hu))

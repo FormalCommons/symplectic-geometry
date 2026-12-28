@@ -35,7 +35,7 @@ the diffeotopy, in the sense of McDuff–Salamon, §3.1, and the time derivative
 * `TauCeti.Diffeotopy.mfderiv_cylinderMap_time`: the motion sends `∂ₜ` at `(x, t)` to the
   velocity of the trajectory `s ↦ φ_s x`. Its action `(v, 0) ↦ dφ_t v` on spatial vectors is Tau
   Ceti's `TauCeti.Diffeotopy.mfderiv_cylinderMap_inl`.
-* `TauCeti.Diffeotopy.velocity_apply_eq_mfderiv`: the velocity `X_t (φ_t y)` is the ordinary
+* `TauCeti.Diffeotopy.velocity_apply_eq_mfderiv_of_eq`: the velocity `X_t (φ_t y)` is the ordinary
   derivative at `t` of any curve on `ℝ`, differentiable at `t`, that extends the trajectory of `y`,
   ends of `[0, 1]` included.
 * `TauCeti.Diffeotopy.velocity_reparam`: if `ρ` has derivative `r` at `t`, the reparametrization
@@ -69,7 +69,7 @@ tangent map of a smooth map.
 derivative, by `MDifferentiableAt.mfderiv_apply_zero_mk`, as Tau Ceti's
 `TauCeti.Diffeotopy.mfderiv_cylinderMap_globalFlowDiffeotopy_time` does for a flow.
 
-`velocity_apply_eq_mfderiv` follows the proof of Tau Ceti's
+`velocity_apply_eq_mfderiv_of_eq` follows the proof of Tau Ceti's
 `TauCeti.Diffeotopy.velocity_eq_eulerianField`, for a curve that extends one trajectory rather than
 a family of bijections that extends the diffeotopy: the trajectory on `[0, 1]` is the curve
 composed with the inclusion of the interval, whose derivative fixes the unit vector.
@@ -119,7 +119,7 @@ theorem mfderiv_cylinderMap_time (hn : 1 ≤ n) (p : M × unitInterval) :
 on `[0, 1]` with the trajectory `s ↦ φ_s y` of a `C^n` diffeotopy, `1 ≤ n`. At a time `t` of
 `[0, 1]` where `g` is differentiable, the velocity `X_t (φ_t y)` is the derivative of `g` at `t`,
 an ordinary two-sided derivative even at the ends of `[0, 1]`. -/
-theorem velocity_apply_eq_mfderiv (hn : 1 ≤ n) {g : ℝ → M} {y : M}
+theorem velocity_apply_eq_mfderiv_of_eq (hn : 1 ≤ n) {g : ℝ → M} {y : M}
     (hg : ∀ s : unitInterval, g s = Φ (s, y)) {t : unitInterval}
     (hgt : MDifferentiableAt 𝓘(ℝ, ℝ) J g t) :
     Φ.velocity t (Φ (t, y)) = mfderiv 𝓘(ℝ, ℝ) J g t 1 := by

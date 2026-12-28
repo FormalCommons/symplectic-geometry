@@ -25,8 +25,7 @@ over `f(V)` of the presheaf `F.toPresheaf`, a limit of the values of `F` on the 
 `f(V)`, are the sections over `V` of the presheaf of the pullback `f^* F`, a limit of the values
 `F(f(L))` on the compact subsets `L` of `V`: the two limits are taken over equivalent index
 categories, and the diagrams agree under this equivalence
-(`TopCat.KPresheaf.toPresheafPullbackIso`, from Mathlib's
-`CategoryTheory.Limits.IsLimit.conePointsIsoOfEquivalence`). This is natural in `F`
+(Tau Ceti's `TopCat.KPresheaf.toPresheafPullbackIso`). This file shows that this is natural in `F`
 (`TopCat.KPresheaf.pullbackToPresheafFunctorIso`) and holds with no separation hypothesis.
 
 On a locally compact Hausdorff space, for the inclusion `j` of an open subset `U ⊆ X`, this says
@@ -44,10 +43,10 @@ equivalence.
 
 ## Main definitions
 
-* `TopCat.KPresheaf.toPresheafPullbackIso`: for a K-presheaf `F` on `X` and an open embedding
-  `f : Y ⟶ X`, the presheaf `F.toPresheaf` read on the images of the opens of `Y` is the presheaf
-  of the pullback of `F` along `f`.
-* `TopCat.KPresheaf.pullbackToPresheafFunctorIso`: the same, naturally in `F`.
+* `TopCat.KPresheaf.pullbackToPresheafFunctorIso`: for an open embedding `f : Y ⟶ X`, the presheaf
+  of a K-presheaf `F` on `X` read on the images of the opens of `Y` is the presheaf of the pullback
+  of `F` along `f`, naturally in `F`; its components are Tau Ceti's
+  `TopCat.KPresheaf.toPresheafPullbackIso`.
 * `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`: restricting to an open `U` the sheaf of
   a K-sheaf is, naturally, taking the sheaf of its pullback to `U`.
 
@@ -71,76 +70,16 @@ namespace KPresheaf
 variable {C : Type u} [Category.{v} C] [HasLimitsOfSize.{w, w} C] {X Y : TopCat.{w}}
   {f : Y ⟶ X} (hf : IsOpenEmbedding f) (F : KPresheaf C X)
 
-/-- The component on an open `V ⊆ Y` of `toPresheafPullbackIso`: the comparison of the two limits
-over the compact subsets of `f(V)` and of `V`, reindexed along
-`Topology.IsOpenEmbedding.compactsInsideOrderIso`, under which the two diagrams agree. -/
-private noncomputable abbrev toPresheafPullbackIsoApp (V : Opens Y) :
-    F.toPresheaf.obj (op (hf.isOpenMap.functor.obj V)) ≅
-      ((pullback f).obj F).toPresheaf.obj (op V) :=
-  (IsLimit.conePointsIsoOfEquivalence (((pullback f).obj F).isLimitKRestrictCone V)
-    (F.isLimitKRestrictCone (hf.isOpenMap.functor.obj V))
-    (hf.compactsInsideOrderIso V).equivalence.op
-    (Iso.refl _)).symm
-
-private lemma toPresheafPullbackIsoApp_hom_kRestrict (V : Opens Y) (L : Compacts Y)
-    (hL : (L : Set Y) ⊆ V) :
-    (toPresheafPullbackIsoApp hf F V).hom ≫ ((pullback f).obj F).kRestrict V L hL =
-      F.kRestrict (hf.isOpenMap.functor.obj V) (L.map f f.hom.continuous) (Set.image_mono hL) :=
-  (congrArg (· ≫ ((pullback f).obj F).kRestrict V L hL)
-    (IsLimit.conePointsIsoOfEquivalence_inv (((pullback f).obj F).isLimitKRestrictCone V)
-      (F.isLimitKRestrictCone (hf.isOpenMap.functor.obj V))
-      (hf.compactsInsideOrderIso V).equivalence.op (Iso.refl _))).trans <|
-      -- the leg of the reindexed cone at `L` is, by the definition of the order isomorphism,
-      -- the component of `F.kRestrictCone` at `f(L)` followed by an identity
-      ((((pullback f).obj F).isLimitKRestrictCone V).fac _ (op ⟨L, hL⟩)).trans
-        (Category.comp_id _)
-
-/-- **Restriction of the presheaf of a K-presheaf along an open embedding.** For a K-presheaf `F`
-on `X` and an open embedding `f : Y ⟶ X`, the presheaf `F.toPresheaf` read on the images of the
-opens of `Y` is the presheaf of the pullback `f^* F`: on an open `V ⊆ Y`, both are limits of the
-values of `F` on the compact subsets of `X` inside `f(V)`, indexed through
-`Topology.IsOpenEmbedding.compactsInsideOrderIso`. -/
-noncomputable def toPresheafPullbackIso :
-    hf.isOpenMap.functor.op ⋙ F.toPresheaf ≅ ((pullback f).obj F).toPresheaf :=
-  NatIso.ofComponents (fun V ↦ toPresheafPullbackIsoApp hf F V.unop)
-    fun _ ↦ ((pullback f).obj F).toPresheaf_hom_ext fun L hL ↦ by
-      simp only [Functor.comp_map, Functor.op_map, toPresheaf_map, Quiver.Hom.unop_op,
-        Category.assoc, toPresheaf_map_kRestrict, toPresheafPullbackIsoApp_hom_kRestrict]
-      exact F.toPresheaf_map_kRestrict _ _ _
-
-/-- `toPresheafPullbackIso` sends a section over `f(V)` to the section of the pullback whose
-component on a compact `L ⊆ V` is its component on `f(L)`. -/
--- Not `@[simp]`: after this rewrite, the composites around the right side keep the folded
--- objects of the left side, which agree with those of the right side only after unfolding, so
--- `Category.comp_id`, `Category.id_comp` and the `cancelIso` simproc no longer match. `simp`
--- would then fail on `x ≫ 𝟙 _ = x`, for the left side `x`, and on
--- `(toPresheafPullbackIso hf F).inv.app (op V) ≫ x = ((pullback f).obj F).kRestrict V L hL`,
--- which it proves while this lemma is untagged.
--- Stated in the type of the right side, which is that of the left side only up to unfolding
--- `pullback`, so that `simp only` with this lemma proves its statement. The objects of the
--- composite are pinned to those of the left side, so that the `_assoc` form is unchanged.
-@[reassoc]
-theorem toPresheafPullbackIso_hom_app_kRestrict (V : Opens Y) (L : Compacts Y)
-    (hL : (L : Set Y) ⊆ V) :
-    Eq (α := F.toPresheafObj (hf.isOpenMap.functor.obj V) ⟶ F.obj (op (L.map f f.hom.continuous)))
-      (CategoryStruct.comp (X := (hf.isOpenMap.functor.op ⋙ F.toPresheaf).obj (op V))
-        (Y := ((pullback f).obj F).toPresheaf.obj (op V)) (Z := ((pullback f).obj F).obj (op L))
-        ((toPresheafPullbackIso hf F).hom.app (op V)) (((pullback f).obj F).kRestrict V L hL))
-      (F.kRestrict (hf.isOpenMap.functor.obj V) (L.map f f.hom.continuous)
-        (Set.image_mono hL)) := by
-  simp only [toPresheafPullbackIso, NatIso.ofComponents_hom_app]
-  exact toPresheafPullbackIsoApp_hom_kRestrict hf F V L hL
-
 /-- The inverse of `toPresheafPullbackIso` sends a section of the pullback over `V` to the section
 over `f(V)` whose component on `f(L)`, for a compact `L ⊆ V`, is the component of the given
 section on `L`. -/
 @[reassoc]
 theorem toPresheafPullbackIso_inv_app_kRestrict (V : Opens Y) (L : Compacts Y)
     (hL : (L : Set Y) ⊆ V) :
-    (toPresheafPullbackIso hf F).inv.app (op V) ≫
+    (toPresheafPullbackIso f F hf).inv.app (op V) ≫
         F.kRestrict (hf.isOpenMap.functor.obj V) (L.map f f.hom.continuous) (Set.image_mono hL) =
       ((pullback f).obj F).kRestrict V L hL := by
-  rw [← toPresheafPullbackIso_hom_app_kRestrict hf F V L hL]
+  rw [← toPresheafPullbackIso_hom_app_kRestrict f F hf V L hL]
   exact Iso.inv_hom_id_app_assoc _ _ _
 
 variable (C) in
@@ -150,7 +89,7 @@ K-presheaf `F` on `X` is, naturally in `F`, taking the presheaf of the pullback 
 noncomputable def pullbackToPresheafFunctorIso :
     toPresheafFunctor ⋙ (Functor.whiskeringLeft _ _ C).obj hf.isOpenMap.functor.op ≅
       pullback f ⋙ toPresheafFunctor :=
-  NatIso.ofComponents (fun F ↦ toPresheafPullbackIso hf F) fun {F G} φ ↦
+  NatIso.ofComponents (fun F ↦ toPresheafPullbackIso f F hf) fun {F G} φ ↦
     NatTrans.ext <| funext fun ⟨V⟩ ↦
       ((pullback f).obj G).toPresheaf_hom_ext fun L hL ↦ by
         simp only [Functor.comp_map, Functor.whiskeringLeft_obj_map, toPresheafFunctor_map,
@@ -158,16 +97,16 @@ noncomputable def pullbackToPresheafFunctorIso :
           Category.assoc, toPresheafPullbackIso_hom_app_kRestrict, pullback_map_app,
           toPresheafFunctorMap_app_kRestrict]
         exact (toPresheafFunctorMap_app_kRestrict _ _ _ _).trans
-          (toPresheafPullbackIso_hom_app_kRestrict_assoc hf F V L hL _).symm
+          (toPresheafPullbackIso_hom_app_kRestrict_assoc f F hf V L hL _).symm
 
 @[simp]
 theorem pullbackToPresheafFunctorIso_hom_app :
-    (pullbackToPresheafFunctorIso C hf).hom.app F = (toPresheafPullbackIso hf F).hom :=
+    (pullbackToPresheafFunctorIso C hf).hom.app F = (toPresheafPullbackIso f F hf).hom :=
   (rfl)
 
 @[simp]
 theorem pullbackToPresheafFunctorIso_inv_app :
-    (pullbackToPresheafFunctorIso C hf).inv.app F = (toPresheafPullbackIso hf F).inv :=
+    (pullbackToPresheafFunctorIso C hf).inv.app F = (toPresheafPullbackIso f F hf).inv :=
   (rfl)
 
 end KPresheaf
@@ -221,7 +160,7 @@ noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
         (sheafEquivKSheaf C (TopCat.of U)).inverse :=
   NatIso.ofComponents
     (fun F ↦ ObjectProperty.isoMk _
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj))
+      (KPresheaf.toPresheafPullbackIso _ F.obj U.isOpenEmbedding_ofHomVal))
     fun φ ↦ ObjectProperty.hom_ext _
       ((KPresheaf.pullbackToPresheafFunctorIso C U.isOpenEmbedding_ofHomVal).hom.naturality
         φ.hom)
@@ -231,13 +170,13 @@ noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
 -- cannot close the goal it leaves.
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F).hom =
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj).hom :=
+      (KPresheaf.toPresheafPullbackIso _ F.obj U.isOpenEmbedding_ofHomVal).hom :=
   (rfl)
 
 -- Not `@[simp]`, for the reason given at `sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom`.
 theorem sheafEquivKSheafInverseSheafRestrictIso_inv_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).inv.app F).hom =
-      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHomVal F.obj).inv :=
+      (KPresheaf.toPresheafPullbackIso _ F.obj U.isOpenEmbedding_ofHomVal).inv :=
   (rfl)
 
 variable {F : KSheaf C X} {G : KSheaf C (TopCat.of U)} (V : Opens U) (L : Compacts U)
@@ -272,7 +211,7 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
     eqToHom_sheafEquivKSheaf_inverse_obj_obj_obj_comp,
     KSheaf.eqToHom_pullback_ofHom_subtypeVal_obj_obj_obj_symm_comp]
-  exact KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _
+  exact KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc _ _ _ _ _ _ _
 
 end Sheaf
 

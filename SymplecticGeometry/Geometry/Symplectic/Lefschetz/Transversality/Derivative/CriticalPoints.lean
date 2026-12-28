@@ -21,6 +21,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Rescaled
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ZeroInBall
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroDistance
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.ComplexLinear
 
 /-!
 # Critical points of the pencil quotient
@@ -440,8 +441,8 @@ theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
     hd₁.congr_of_eventuallyEq
       (hev.mono fun y' h ↦ congrArg (TotalSpace.mk' (𝕃 k) y') h.symm)
   have hcov := (powerConnection α k).isCovariantDerivativeOnUniv
-  rw [← hcov.leibniz_complex (isComplexLinearOperator_powerConnection α k) hd₀
-    (mdifferentiableAt_pencilQuotient hd₀ hd₁ hne)]
+  rw [← hcov.leibniz_complex hd₀ (mdifferentiableAt_pencilQuotient hd₀ hd₁ hne)
+    ((isComplexLinearOperator_powerConnection α k).complex_I_smul hd₀)]
   exact hcov.congr_of_eventuallyEq hd₁ hd Filter.univ_mem hev
 
 variable [RiemannianBundle (fun x : M ↦ TangentSpace I x)]

@@ -40,7 +40,8 @@ again compact Hausdorff, and `π^*` is injective on cohomology (`injective_proje
 * `chernClass_one_eq_firstChernClass`: `c₁(E)` is `firstChernClass G E`, read in integral
   cohomology, over a compact Hausdorff base.
 * `Projectivization.firstChernClass_tautological`: `firstChernClass` of the tautological line of
-  `ℙ ℂ V` is minus the hyperplane class `Projectivization.hyperplaneClass V`, as both are the
+  `ℙ ℂ V` is minus the hyperplane class `Projectivization.integralHyperplaneClass V`, as both are
+  the
   Euler class of that line up to sign.
 
 ## References
@@ -135,8 +136,8 @@ hyperplane class.
 Milestone: *First Chern class of a complex vector bundle*. -/
 theorem firstChernClass_tautological (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] :
     ((TopCat.of (ℙ ℂ V)).uliftIntegralCohomologyIso 2).hom
-        (TauCeti.firstChernClass ℂ (Tautological ℂ V)) = -hyperplaneClass V := by
-  rw [hyperplaneClass_def, neg_neg, firstChernClass_eq_complexEulerClass _ (finrank_self ℂ)]
+        (TauCeti.firstChernClass ℂ (Tautological ℂ V)) = -integralHyperplaneClass V := by
+  rw [integralHyperplaneClass_def, neg_neg, firstChernClass_eq_complexEulerClass _ (finrank_self ℂ)]
 
 end Projectivization
 

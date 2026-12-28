@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.Projectivization.ProjectiveLine
 public import TauCeti.Geometry.Manifold.Algebra.SMul.Basic
 import SymplecticGeometry.LinearAlgebra.Projectivization.Action
 import TauCeti.Geometry.Manifold.Projectivization.Map
+import TauCeti.LinearAlgebra.Projectivization.Action
 
 /-!
 # Projective transformations of the projective line and maps into it

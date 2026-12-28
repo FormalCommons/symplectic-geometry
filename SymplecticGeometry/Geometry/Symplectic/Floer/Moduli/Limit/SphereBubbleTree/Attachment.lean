@@ -23,12 +23,12 @@ bubbling points of the readings `u_k y = w_k (c y)`, in the real coordinates
 `σ.J b_k` of a family of Floer data over the simplex, in the two charts `c` of the Riemann sphere:
 the affine chart, with bubbling points `Z`, and the chart `OnePoint.invChart.symm` at `∞`, with
 bubbling points `Z'`. This file shows that, for a gap small enough, these trees can be chosen along
-one subsequence with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at
-every level and every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps
-the mass there up to the gap has, at infinity, the value of the parent at `z'`. It also shows that,
-when moreover the readings converge off the bubbling points to a limit `v`, a level at a bubbling
-point `z` that keeps the mass of `z` up to a small gap, such as the root of a tree there, is
-attached to `v`: its limit at infinity is the limit of `v` at `z`.
+one subsequence with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`):
+at every level and every bubbling point `z'` of it, the sphere of each child level at `z'` that
+keeps the mass there up to the gap has, at infinity, the value of the parent at `z'`. It also shows
+that, when moreover the readings converge off the bubbling points to a limit `v`, a level at a
+bubbling point `z` that keeps the mass of `z` up to a small gap, such as the root of a tree there,
+is attached to `v`: its limit at infinity is the limit of `v` at `z`.
 
 ## Main results
 
@@ -172,7 +172,7 @@ the restriction to `ℂ` of a Möbius transformation, such as the affine chart o
 `Complex.equivRealProdCLM`. Then every bubble tree, at a point `z` whose complex coordinate has
 norm less than `R`, of the rescalings `y ↦ u_k(0 + 1 • y)`, for the zero Hamiltonians and `J₀`,
 with neck energy below a threshold `δ ≤ δ₀` (`TauCeti.SmoothTwoForm.IsBubbleTreeNeck`), is
-attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`).
+attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`).
 
 The threshold `δ₀` depends only on `σ`, `e`, `J₀` and `R`: not on the spheres, the parameters
 `b_k`, the chart, the subsequence or the tree. -/
@@ -189,7 +189,7 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
       SmoothTwoForm.IsBubbleTreeNeck ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η δ
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m →
       δ ≤ δ₀ →
-      SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η
+      SmoothTwoForm.IsAttachedChildBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e η
         (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (fun _ ↦ 0) (fun _ ↦ 1) z m := by
   -- The uniform data, the parameters of the spheres and the regularity of the readings.
   obtain ⟨C, φ, c₁, B, _, hC, hF, hDR, hreg⟩ :=
@@ -209,7 +209,7 @@ theorem exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_onePoint (σ 
 hypotheses of `exists_pos_forall_le_exists_strictMono_isBubbleTreeNeck_onePoint`, there is
 `η₁ > 0` such that for every gap `η` with `0 < η ≤ η₁` there is one subsequence `χ` along which
 every point `z` of `Z` in `V` carries a bubble tree of mass `m z` with mass gap `η` whose levels
-are attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`), for the affine readings
+are attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`), for the affine readings
 `y ↦ w_{χ k} y`, and every point `z` of `Z'` in `V'` one of mass `m' z` for the readings
 `y ↦ w_{χ k} (invChart.symm y)` at `∞`, for the zero Hamiltonians and the structure `σ.J b₀`. -/
 theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
@@ -234,10 +234,10 @@ theorem exists_pos_forall_le_exists_strictMono_isAttachedBubbleTree_onePoint
     (hm₀ : ∀ z ∈ Z, z ∈ V → 0 < m z) (hm₀' : ∀ z ∈ Z', z ∈ V' → 0 < m' z) :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧
       (∀ z ∈ Z, z ∈ V →
-        SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
+        SmoothTwoForm.IsAttachedChildBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
           (fun k y ↦ w (χ k) (equivRealProdCLM.symm y)) (fun _ ↦ 0) (fun _ ↦ 1) z (m z)) ∧
       (∀ z ∈ Z', z ∈ V' →
-        SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
+        SmoothTwoForm.IsAttachedChildBubbleTree ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J b₀) e η
           (fun k y ↦ w (χ k) (invChart.symm (equivRealProdCLM.symm y))) (fun _ ↦ 0)
           (fun _ ↦ 1) z (m' z)) := by
   -- One attachment threshold for the points of both charts, over a disc of `ℂ` that holds them,

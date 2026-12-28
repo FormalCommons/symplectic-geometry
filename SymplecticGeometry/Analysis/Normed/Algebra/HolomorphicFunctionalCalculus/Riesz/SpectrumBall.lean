@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Continuity
 import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Basic
+import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Basic
 
 /-!
 # The Riesz idempotent of the part of the spectrum inside a circle
@@ -23,7 +24,7 @@ file adds its naturality and the continuity of the idempotents of a continuous f
 
 * `ContinuousAlgEquiv.map_rieszIdempotent_spectrumBallClopens`: the idempotent is natural under
   continuous algebra isomorphisms, in particular under conjugation of operators by an isomorphism
-  of Banach spaces; from `AlgHom.map_rieszIdempotent`.
+  of Banach spaces; from Tau Ceti's `AlgHom.map_rieszIdempotent`.
 * `ContinuousWithinAt.rieszIdempotent_spectrumBallClopens`,
   `ContinuousAt.rieszIdempotent_spectrumBallClopens`,
   `ContinuousOn.rieszIdempotent_spectrumBallClopens`,
@@ -52,7 +53,7 @@ theorem map_rieszIdempotent_spectrumBallClopens (φ : A ≃A[ℂ] B) (a : A) (μ
     φ (rieszIdempotent a (spectrumBallClopens a μ r)) =
       rieszIdempotent (φ a) (spectrumBallClopens (φ a) μ r) := by
   have hspec : spectrum ℂ (φ a) = spectrum ℂ a := AlgEquiv.spectrum_eq (φ : A ≃ₐ[ℂ] B) a
-  refine AlgHom.map_rieszIdempotent φ φ.continuous _ _ fun x hx ↦ ?_
+  refine AlgHom.map_rieszIdempotent φ φ.continuous a fun x ↦ ?_
   by_cases h : Disjoint (sphere μ r) (spectrum ℂ a)
   · simp [h]
   · rw [spectrumBallClopens_eq_bot_of_not_disjoint h,

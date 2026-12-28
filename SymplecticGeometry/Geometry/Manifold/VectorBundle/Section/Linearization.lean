@@ -206,24 +206,6 @@ theorem sectionLinearization_congr {b : M → B} {s s' : ∀ y, E (b y)} {x : M}
   rw [sectionLinearization_def, sectionLinearization_def, hc.mvfderiv_eq]
 
 omit [I.Boundaryless] in
-/-- **The linearization is additive.** Along a map `b` continuous at `x`, if the fibre coordinates
-of two sections `s` and `s'` in the preferred trivialization at `b x` are differentiable at `x`,
-the linearization of `s + s'` at `x` is the sum of their linearizations. -/
-theorem sectionLinearization_add [∀ a, ContinuousAdd (E a)] {b : M → B} {s s' : ∀ y, E (b y)}
-    {x : M} (hb : ContinuousAt b x)
-    (hs : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b x) ⟨b y, s y⟩).2) x)
-    (hs' : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (trivializationAt F E (b x) ⟨b y, s' y⟩).2) x) :
-    sectionLinearization (F := F) I b (fun y ↦ s y + s' y) x =
-      sectionLinearization (F := F) I b s x + sectionLinearization (F := F) I b s' x := by
-  set e := trivializationAt F E (b x)
-  have hc : (fun y ↦ (e ⟨b y, s y + s' y⟩).2) =ᶠ[𝓝 x]
-      (fun y ↦ (e ⟨b y, s y⟩).2) + fun y ↦ (e ⟨b y, s' y⟩).2 := by
-    filter_upwards [hb.eventually_mem_baseSet_trivializationAt F E] with y hy
-    exact (e.linear 𝕜 hy).map_add _ _
-  rw [sectionLinearization_def, sectionLinearization_def, sectionLinearization_def,
-    hc.mvfderiv_eq, mvfderiv_add hs hs', ContinuousLinearMap.comp_add]
-
-omit [I.Boundaryless] in
 /-- Along a map `b` continuous at `x`, if the fibre coordinate of `s - s'` in the preferred
 trivialization at `b x` has derivative zero at `x`, the sections `s` and `s'` have the same
 linearization at `x`. Neither section need have a differentiable fibre coordinate there. -/

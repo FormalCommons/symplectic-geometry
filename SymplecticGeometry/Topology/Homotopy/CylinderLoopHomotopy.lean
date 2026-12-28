@@ -29,10 +29,8 @@ loops:
 
 This file compares them.
 
-* `TauCeti.tendsto_cylinderLoops_of_forall_tendsto`: the joint convergence asked by
-  `TauCeti.asymptoticLoopHomotopy` implies the convergence of the loops in `C(I, M)`, since
-  `[0, 1]` is compact (Tau Ceti's `IsCompact.eventually_forall_mem_of_tendsto_prod_nhds`).
-* `TauCeti.tendstoUniformly_comp_of_forall_tendsto`: the uniform form of this convergence, for a
+* `TauCeti.tendstoUniformly_comp_of_forall_tendsto`: the uniform form of the convergence of the
+  loops in `C(I, M)` that Tau Ceti's `TauCeti.tendsto_cylinderLoops_of_forall_tendsto` gives, for a
   cylinder of period `1` in `t` read through a continuous map into a uniform space: its loops
   converge uniformly on all of `ℝ`. They do on `[0, 1]` by
   `IsCompact.tendstoUniformlyOn_of_forall_tendsto`, and so on `ℝ` by Tau Ceti's
@@ -53,17 +51,6 @@ open scoped unitInterval
 namespace TauCeti
 
 variable {M : Type*} [TopologicalSpace M] {u : ℝ × ℝ → M}
-
-/-- **Joint convergence of a cylinder gives convergence of its loops.** If `u (s, t')` tends to
-`γ t` as `s` tends along `l` and `t'` to `t` together, for every `t ∈ [0, 1]`, then the loops
-`t ↦ u (s, t)` tend to `γ` along `l` in `C(I, M)`. -/
-theorem tendsto_cylinderLoops_of_forall_tendsto (hu : Continuous u) {l : Filter ℝ}
-    {γ : C(I, M)} (h : ∀ t : I, Tendsto u (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ t))) :
-    Tendsto (cylinderLoops u hu) l (𝓝 γ) :=
-  ContinuousMap.tendsto_nhds_compactOpen.2 fun _ hK _ hU hKU ↦
-    hK.eventually_forall_mem_of_tendsto_prod_nhds hU (fun t _ ↦
-      ((h t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto)).congr fun p ↦
-        (cylinderLoops_apply u hu p.1 p.2).symm) hKU
 
 /-- **Joint convergence of a periodic cylinder gives uniform convergence of its loops.** Let
 `w : ℝ × ℝ → X` be of period `1` in `t`, and suppose that `w (s, t')` tends to the value of the

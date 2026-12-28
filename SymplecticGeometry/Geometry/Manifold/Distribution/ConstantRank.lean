@@ -16,7 +16,7 @@ import SymplecticGeometry.Algebra.Order.Monoid.NatCast
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.LineMap
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Curve
 import SymplecticGeometry.Geometry.Manifold.Foliation.Constancy
-import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
+import TauCeti.Geometry.Manifold.Submersion.Split
 
 /-!
 # The kernel foliation of a map of constant rank

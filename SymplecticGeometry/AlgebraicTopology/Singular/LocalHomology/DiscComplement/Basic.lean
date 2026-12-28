@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 import SymplecticGeometry.Topology.Constructions.SumProd
 import TauCeti.Topology.MetricSpace.SeparatedBalls
+import TauCeti.Topology.Homeomorph.Prod
 
 /-!
 # The complement of disjoint coordinate discs

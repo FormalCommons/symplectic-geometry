@@ -189,7 +189,7 @@ theorem firstChernClass_normalComplexStructure_divisorRealEmbedding {hn : (∞ :
         (firstChernClass ℂ ((divisorRealEmbedding c).normalComplexStructure hn
           (almostComplexStructure c J hJ) hdim
           (mapsTo_almostComplexStructure_tangentRange_divisorRealEmbedding c J hJ)).Fiber) =
-      -Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
+      -Projectivization.integralHyperplaneClass (Fin (n + 1) → ℂ) := by
   let := (divisorRealEmbedding c).normalSpaceFiberBundle hn hdim
   let := (divisorRealEmbedding c).normalSpaceVectorBundle hn hdim
   set ν := (divisorRealEmbedding c).normalComplexStructure hn (almostComplexStructure c J hJ) hdim
@@ -216,7 +216,7 @@ theorem firstChernClass_restrict_divisor [T2Space M] [SigmaCompactSpace M] :
           (TopCat.ofHom ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩)
           2 (firstChernClass G
             ((almostComplexStructure c J hJ).toContMDiff ⊤).toContinuousComplexStructure.Fiber)) =
-      (n : ℤ) • Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
+      (n : ℤ) • Projectivization.integralHyperplaneClass (Fin (n + 1) → ℂ) := by
   have := Complex.fact_finrank_real_eq_two_mul_finrank (Fin n → ℂ)
   have := Complex.fact_finrank_real_eq_two_mul_finrank ℂ
   -- `ι^* c₁(T Blowup c) = c₁(Tℙ) + c₁(ν) = (n + 1) h - h`.

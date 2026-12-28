@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 public import TauCeti.Geometry.Manifold.MFDeriv.Chart.Slice
-public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
+public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
 public import SymplecticGeometry.Geometry.Manifold.Submersion.ParallelTransport.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.MapFiber

@@ -214,7 +214,7 @@ theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq
   filter_upwards [ae_all_iff.2 fun n ↦ ae_all_iff.2 (hall n)] with s hs hsδ hXs p q hp hq x hxC
     hxu hys
   set φ := hXs.flow
-  have hφ : flowOf (X₀ + ∑ i, s i • Y i) = ⇑φ := hXs.flowOf_eq_flow
+  have hφ : flowOf (X₀ + ∑ i, s i • Y i) = ⇑φ := funext₂ hXs.flowOf_eq_flow
   rw [hφ] at hys ⊢
   have hq' : f q - ρ < f q ∧ f q < f q + ρ := ⟨sub_lt_self _ hρ, lt_add_of_pos_right _ hρ⟩
   -- The orbit of `φ T x` tends to `q`, so at some integer time it enters the band around `f q`.

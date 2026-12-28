@@ -56,7 +56,6 @@ each other only near a point, such as maps defined on a coordinate patch. So lif
 
 ## Main results
 
-* `TauCeti.IsEhresmannConnection.of_le`: a `C^n` connection is a `C^m` one for `m ≤ n`.
 * `TauCeti.IsEhresmannConnection.horizontalLiftField_apply_eq_of_eq` and
   `TauCeti.IsEhresmannConnection.horizontalLiftField_eventuallyEq`: horizontal lifts are local
   in the connection and in the field.
@@ -79,9 +78,11 @@ each other only near a point, such as maps defined on a coordinate patch. So lif
 * `TauCeti.IsEhresmannConnection.isDistributionFrameOn_horizontalLiftField`: the lifts of a local
   frame of the tangent bundle of the base form a local frame of the connection.
 * `TauCeti.IsEhresmannConnection.contMDiffAt_one_horizontalLiftField` and
-  `TauCeti.IsEhresmannConnection.mdifferentiableAt_horizontalLiftField`: for a `C^n` connection
-  with `1 ≤ n`, the horizontal lift of a `C^1` field is `C^1`, so differentiable, where `f` is
-  `C^2`.
+  `TauCeti.IsEhresmannConnection.mdifferentiableAt_horizontalLiftField_of_contMDiffAt`: for a
+  `C^n` connection with `1 ≤ n`, the horizontal lift of a `C^1` field is `C^1`, so differentiable,
+  where `f` is `C^2`, for a base that need only be a `C^1` manifold. Tau Ceti's
+  `TauCeti.IsEhresmannConnection.mdifferentiableAt_horizontalLiftField` asks the field only to be
+  differentiable, but the base to be a `C^2` manifold.
 
 ## References
 
@@ -112,11 +113,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   (hD : IsEhresmannConnection I J n f D)
 
 include hD in
-/-- A `C^n` Ehresmann connection is a `C^m` Ehresmann connection for every `m ≤ n`. -/
-theorem of_le {m : ℕ∞ω} (hmn : m ≤ n) : IsEhresmannConnection I J m f D :=
-  ⟨hD.mdifferentiable, hD.isCompl_ker, hD.surjective_mfderiv,
-    hD.isContMDiffDistribution.of_le hmn⟩
-
 /-- The horizontal lift at a point does not depend on the smoothness index at which the
 connection is seen. -/
 theorem horizontalLift_of_le {m : ℕ∞ω} (hmn : m ≤ n) (x : P) :
@@ -124,13 +120,6 @@ theorem horizontalLift_of_le {m : ℕ∞ω} (hmn : m ≤ n) (x : P) :
   LinearEquiv.ext fun v ↦ hD.eq_horizontalLift_iff.2 ((hD.of_le hmn).mfderiv_horizontalLift x v)
 
 variable (V W : Π b : B, TangentSpace J b)
-
-/-- The horizontal lift does not depend on the smoothness index at which the connection is
-seen. -/
-theorem horizontalLiftField_of_le {m : ℕ∞ω} (hmn : m ≤ n) :
-    (hD.of_le hmn).horizontalLiftField V = hD.horizontalLiftField V :=
-  hD.eq_horizontalLiftField_iff.2 fun x ↦
-    ⟨(hD.of_le hmn).horizontalLiftField_mem V x, (hD.of_le hmn).mfderiv_horizontalLiftField V x⟩
 
 /-- The horizontal lift of `V` vanishes at the points `x` where `V (f x)` vanishes. -/
 theorem horizontalLiftField_eq_zero {x : P} (hx : V (f x) = 0) :
@@ -362,8 +351,9 @@ theorem contMDiffAt_one_horizontalLiftField (hn : 1 ≤ n) {V : Π b : B, Tangen
 
 /-- For a `C^n` Ehresmann connection on `f`, with `1 ≤ n` and `f` of class `C^2` at `x`, the
 horizontal lift of a field that is `C^1` at `f x` is differentiable at `x`. -/
-theorem mdifferentiableAt_horizontalLiftField (hn : 1 ≤ n) {V : Π b : B, TangentSpace J b}
-    {x : P} (hf : ContMDiffAt I J 2 f x) (hV : ContMDiffAt J J.tangent 1 (T% V) (f x)) :
+theorem mdifferentiableAt_horizontalLiftField_of_contMDiffAt (hn : 1 ≤ n)
+    {V : Π b : B, TangentSpace J b} {x : P} (hf : ContMDiffAt I J 2 f x)
+    (hV : ContMDiffAt J J.tangent 1 (T% V) (f x)) :
     MDifferentiableAt I I.tangent (T% (hD.horizontalLiftField V)) x :=
   (hD.contMDiffAt_one_horizontalLiftField hn hf hV).mdifferentiableAt one_ne_zero
 

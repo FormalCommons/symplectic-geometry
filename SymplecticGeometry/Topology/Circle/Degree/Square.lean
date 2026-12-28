@@ -18,8 +18,6 @@ Tau Ceti's degree `TauCeti.squareBoundaryDegree Γ` of a map `Γ : I² → S¹` 
 boundary of the square. This file compares it with the degree along a circle about the centre of
 the square.
 
-* `TauCeti.squareBoundaryDegree_comp`: composing with a self-map `g` of the circle multiplies the
-  degree around the boundary by the degree of `g`.
 * `TauCeti.abs_re_squareCenterOffset_le`, `TauCeti.abs_im_squareCenterOffset_le`,
   `TauCeti.one_half_le_norm_squareCenterOffset_of_mem`: the offset of a point of the square from
   the centre has coordinates of absolute value at most `1/2`, and norm at least `1/2` on the
@@ -62,16 +60,6 @@ open scoped unitInterval
 namespace TauCeti
 
 variable {Γ : (Fin 2 → I) → Circle}
-
-/-- **Composition with a circle map.** For `Γ` continuous on the boundary of the square and a
-self-map `g` of the circle, the degree of `g ∘ Γ` around the boundary is the degree of `g` times
-that of `Γ`. -/
-theorem squareBoundaryDegree_comp (hΓ : ContinuousOn Γ (Cube.boundary (Fin 2)))
-    (g : C(Circle, Circle)) :
-    squareBoundaryDegree (g ∘ Γ) = g.circleDegree * squareBoundaryDegree Γ := by
-  rw [squareBoundaryDegree_eq_degree (g.continuous.comp_continuousOn hΓ),
-    squareBoundaryDegree_eq_degree hΓ, ← Circle.degree_map]
-  exact Circle.degree_congr _ _ fun _ ↦ rfl
 
 /-- The real part of the offset of a point of the square from the centre is at most `1/2` in
 absolute value. -/
@@ -233,7 +221,7 @@ theorem squareBoundaryDegree_eq_degree_toBasedLoop {r : ℝ} (hr₀ : 0 ≤ r) (
     ring
   rw [h₀] at h
   rw [h, squareBoundaryDegree_congr h₁,
-    squareBoundaryDegree_comp continuousOn_squareCenterDirection,
+    squareBoundaryDegree_comp _ continuousOn_squareCenterDirection,
     squareBoundaryDegree_squareCenterDirection, mul_one, Circle.degree_toBasedLoop]
 
 end TauCeti

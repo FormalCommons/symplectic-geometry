@@ -44,14 +44,16 @@ along `f`.
   of `K.map f` in the realization of `L`. It is Tau Ceti's
   `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` with its target written as a
   polyhedron.
-* `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
-  support `σ` is the set of points with support in `σ`.
+* `AbstractSimplicialComplex.closure_setOf_support_eq_setOf_support_subset`: the closure of the
+  set of points with support `σ` is the set of points with support in `σ`. Tau Ceti's
+  `AbstractSimplicialComplex.closure_setOf_support_eq` writes the latter as the range of the
+  inclusion of the face.
 
-In `closure_setOf_support_eq`, the set of points with support `σ` and the set of points with
-support in `σ` are the open and the closed cell of `σ` in Tau Ceti's CW structure
+In `closure_setOf_support_eq_setOf_support_subset`, the set of points with support `σ` and the set
+of points with support in `σ` are the open and the closed cell of `σ` in Tau Ceti's CW structure
 `realizationCWComplex` on the realization (`openCell_realizationCellEquiv_symm`,
-`closedCell_realizationCellEquiv_symm`), so `closure_setOf_support_eq` is Mathlib's
-`Topology.RelCWComplex.closure_openCell_eq_closedCell` for that cell.
+`closedCell_realizationCellEquiv_symm`), so `closure_setOf_support_eq_setOf_support_subset` is
+Mathlib's `Topology.RelCWComplex.closure_openCell_eq_closedCell` for that cell.
 
 ## References
 
@@ -168,7 +170,8 @@ theorem carrier_eq_iff {K : AbstractSimplicialComplex ι} {x : Realization K} {�
 
 /-- In the realization of `K`, the closure of the set of points whose barycentric coordinates
 have support exactly the face `σ` is the set of points whose support lies in `σ`. -/
-theorem closure_setOf_support_eq {K : AbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ K) :
+theorem closure_setOf_support_eq_setOf_support_subset {K : AbstractSimplicialComplex ι}
+    {σ : Finset ι} (hσ : σ ∈ K) :
     closure {y : Realization K | y.val.support = σ} = {y | y.val.support ⊆ σ} := by
   classical
   let : LinearOrder ι := linearOrderOfSTO WellOrderingRel

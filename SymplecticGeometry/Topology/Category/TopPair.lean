@@ -23,8 +23,6 @@ point of the product, and how a product of pairs of subsets is a pair of nested 
 
 ## Main results
 
-* `TopPair.mapsTo_range_map`: a map of pairs `P ⟶ Q` sends the subspace of `P` into that of `Q`.
-  Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
 * `TopPair.mapsTo_fst_of_hom`: a map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`, and
   `TopPair.ofSubsetMap_hom_fst` recovers it from its map of ambient spaces.
 * `TopPair.mapsTo_fst_of_hom_ofInclusion`: a map of pairs of nested subsets `(t, s) ⟶ (t', s')`
@@ -186,13 +184,6 @@ theorem comp_right {e f : P ⟶ Q} (h : Homotopic e f) (g : Q ⟶ R) : Homotopic
   Homotopic.comp ⟨Homotopy.refl g⟩ h
 
 end Homotopic
-
-/-- A map of pairs `f : P ⟶ Q` sends the subspace of `P`, the range of its embedding, into that
-of `Q`. -/
-theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
-    Set.MapsTo (Hom.fst f) (Set.range P.map) (Set.range Q.map) := by
-  rintro _ ⟨a, rfl⟩
-  exact ⟨Hom.snd f a, Hom.w_apply f a⟩
 
 /-- A map of pairs `(X, A) ⟶ (Y, B)` sends `A` into `B`. -/
 theorem mapsTo_fst_of_hom {X Y : TopCat.{w}} {A : Set X} {B : Set Y}

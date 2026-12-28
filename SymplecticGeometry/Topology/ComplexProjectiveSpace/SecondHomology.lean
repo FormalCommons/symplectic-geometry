@@ -14,7 +14,8 @@ import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 # The hyperplane class on the second homology of complex projective space
 
 Let `V` be a complex normed space with `finrank ℂ V = n + 1` and `n ≥ 1`, and let
-`h = Projectivization.hyperplaneClass V ∈ H²(ℙ ℂ V; ℤ)`. This file shows that the Kronecker pairing
+`h = Projectivization.integralHyperplaneClass V ∈ H²(ℙ ℂ V; ℤ)`. This file shows that the Kronecker
+pairing
 `x ↦ ⟨h, x⟩` with `h` is a bijection from `H₂(ℙ ℂ V; ℤ)` onto `ℤ`, so that `h` takes the value
 `±1` on a generator of `H₂(ℙ ℂ V; ℤ)`. The pairing is the integral Kronecker pairing
 `TopCat.integralKronecker`; the sign is not fixed here. It follows that the map of projective
@@ -75,13 +76,13 @@ private def singularHomologyTwoLinearEquivInt (hV : finrank ℂ V = n + 1) (hn :
 /-- The Kronecker pairing with the hyperplane class `h`, `x ↦ ⟨h, x⟩`, is a bijection from the
 integral second homology of `ℙ ℂ V` onto `ℤ`, when `finrank ℂ V = n + 1` and `n ≠ 0`. -/
 theorem bijective_integralKronecker_hyperplaneClass (hV : finrank ℂ V = n + 1) (hn : n ≠ 0) :
-    Function.Bijective ((TopCat.of (ℙ ℂ V)).integralKronecker 2 (hyperplaneClass V)) := by
+    Function.Bijective ((TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V)) := by
   set X := TopCat.of (ℙ ℂ V)
   set ψ := singularHomologyTwoLinearEquivInt hV hn
   obtain ⟨c, hc⟩ := X.singularKronecker_surjective (k := ℤ) (R := 𝟙_ (ModuleCat.{0} ℤ))
     (M := 𝟙_ (ModuleCat.{0} ℤ)) 2 (ModuleCat.ofHom ψ.toLinearMap)
   obtain ⟨m, hm⟩ := exists_eq_zsmul_hyperplaneClass hV ((X.integralCohomologyEquiv 2).symm c)
-  have hψ : ∀ y, ψ y = m * X.integralKronecker 2 (hyperplaneClass V) y := fun y => by
+  have hψ : ∀ y, ψ y = m * X.integralKronecker 2 (integralHyperplaneClass V) y := fun y => by
     have := congrArg (fun f => f.hom y) hc
     rw [← X.integralKronecker_integralCohomologyEquiv_symm, hm] at this
     simp only [map_zsmul, LinearMap.smul_apply, smul_eq_mul] at this
@@ -91,7 +92,7 @@ theorem bijective_integralKronecker_hyperplaneClass (hV : finrank ℂ V = n + 1)
   obtain ⟨y₀, hy₀⟩ := ψ.surjective 1
   have hm1 : m * m = 1 := by
     rcases Int.eq_one_or_neg_one_of_mul_eq_one ((hψ y₀).symm.trans hy₀) with rfl | rfl <;> rfl
-  have hφ : ⇑(X.integralKronecker 2 (hyperplaneClass V)) = (fun k => m * k) ∘ ψ :=
+  have hφ : ⇑(X.integralKronecker 2 (integralHyperplaneClass V)) = (fun k => m * k) ∘ ψ :=
     funext fun y => by rw [Function.comp_apply, hψ, ← mul_assoc, hm1, one_mul]
   rw [hφ]
   exact (Function.Involutive.bijective fun k => by
@@ -102,8 +103,8 @@ theorem bijective_integralKronecker_hyperplaneClass (hV : finrank ℂ V = n + 1)
 theorem integralKronecker_hyperplaneClass_eq_one_or_neg_one (hV : finrank ℂ V = n + 1)
     (hn : n ≠ 0) {x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
       (𝟙_ (ModuleCat.{0} ℤ))).obj (TopCat.of (ℙ ℂ V))} (hx : AddSubgroup.zmultiples x = ⊤) :
-    (TopCat.of (ℙ ℂ V)).integralKronecker 2 (hyperplaneClass V) x = 1 ∨
-      (TopCat.of (ℙ ℂ V)).integralKronecker 2 (hyperplaneClass V) x = -1 := by
+    (TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V) x = 1 ∨
+      (TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V) x = -1 := by
   obtain ⟨y, hy⟩ := (bijective_integralKronecker_hyperplaneClass hV hn).2 1
   obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 (hx ▸ AddSubgroup.mem_top y)
   rw [map_zsmul, smul_eq_mul] at hy
@@ -123,8 +124,8 @@ theorem bijective_singularHomologyMap_map_two (f : V →ₗ[ℂ] W) (hf : Functi
         (TopCat.ofHom (mapContinuousMap f hf))) := by
   have hle := LinearMap.finrank_le_finrank_of_injective hf
   have hW : finrank ℂ W = (finrank ℂ W - 1) + 1 := by omega
-  have hcomp : ⇑((TopCat.of (ℙ ℂ V)).integralKronecker 2 (hyperplaneClass V)) =
-      (TopCat.of (ℙ ℂ W)).integralKronecker 2 (hyperplaneClass W) ∘
+  have hcomp : ⇑((TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V)) =
+      (TopCat.of (ℙ ℂ W)).integralKronecker 2 (integralHyperplaneClass W) ∘
         ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (𝟙_ (ModuleCat.{0} ℤ))).map
           (TopCat.ofHom (mapContinuousMap f hf)) := by
     ext x

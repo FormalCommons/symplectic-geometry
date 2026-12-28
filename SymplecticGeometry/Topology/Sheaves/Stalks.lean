@@ -11,6 +11,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks.Pullback
+public import TauCeti.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 import Mathlib.CategoryTheory.Filtered.Final
 import SymplecticGeometry.CategoryTheory.Limits.Final
@@ -94,8 +95,8 @@ restriction to `U ⊓ V`, the proof follows.
   `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification,
   and its components as those of the unit read through `TopCat.Sheaf.pushforwardObjObjIso`
   (`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom`);
-  morphisms out of `f^* F` are determined by their composites with it
-  (`TopCat.Sheaf.pullback_hom_ext`).
+  by Tau Ceti's `TopCat.Sheaf.pullback_hom_ext`, morphisms out of `f^* F` are determined by their
+  composites with it.
 * `TopCat.Sheaf.germ_stalkPullbackIso_hom`, `TopCat.Sheaf.germ_stalkPullbackIso_inv`: Tau Ceti's
   `TopCat.Sheaf.stalkPullbackIso` sends the germ at `f x` of a section of `F` to the germ at `x`
   of its image under the unit, and its inverse sends that germ back.
@@ -484,21 +485,6 @@ theorem pullbackPushforwardUnit_app_comp_homEquiv_symm_app (f : X ⟶ Y) {F : Y.
       g.hom.app (op U) := by
   simpa only [NatTrans.comp_app, Presheaf.pushforward_map_app] using
     NatTrans.congr_app (pullbackPushforwardUnit_comp_homEquiv_symm f g) (op U)
-
-/-- Morphisms out of the sheaf pullback `f^* F` are determined by their composites with the unit
-`F ⟶ f_* f^* F`: two morphisms `f^* F ⟶ H` whose pushforwards agree after
-`pullbackPushforwardUnit` are equal. -/
-theorem pullback_hom_ext (f : X ⟶ Y) {F : Y.Sheaf A} {H : X.Sheaf A}
-    {α β : (pullback A f).obj F ⟶ H}
-    (h : pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map α.hom =
-      pullbackPushforwardUnit f F ≫ (Presheaf.pushforward A f).map β.hom) : α = β := by
-  have hα := pullbackPushforwardUnit_comp_homEquiv_symm f
-    ((pullbackPushforwardAdjunction A f).homEquiv F H α)
-  have hβ := pullbackPushforwardUnit_comp_homEquiv_symm f
-    ((pullbackPushforwardAdjunction A f).homEquiv F H β)
-  simp only [Equiv.symm_apply_apply] at hα hβ
-  refine ((pullbackPushforwardAdjunction A f).homEquiv F H).injective (ObjectProperty.hom_ext _ ?_)
-  rw [← hα, ← hβ, h]
 
 /-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
 pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed

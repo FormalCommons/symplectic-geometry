@@ -23,7 +23,8 @@ import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 /-!
 # Chern classes on complex projective space
 
-On `ℂℙᵐ = ℙ ℂ (Fin (m + 1) → ℂ)`, with `h = hyperplaneClass (Fin (m + 1) → ℂ)` the hyperplane
+On `ℂℙᵐ = ℙ ℂ (Fin (m + 1) → ℂ)`, with `h = integralHyperplaneClass (Fin (m + 1) → ℂ)` the
+hyperplane
 class, this file computes the Chern classes of the line bundles `𝒪(k)` (Tau Ceti's
 `Projectivization.twistCore k`), of their direct sums, and of the tangent bundle.
 
@@ -78,9 +79,9 @@ theorem chernClass_one_twistCore_add (k l : ℤ) :
 class. -/
 theorem chernClass_one_twistCore (k : ℤ) :
     chernClass ℂ (twistCore (𝕜 := ℂ) (n := m) k).Fiber 1 =
-      k • hyperplaneClass (Fin (m + 1) → ℂ) := by
+      k • integralHyperplaneClass (Fin (m + 1) → ℂ) := by
   have h₁ : chernClass ℂ (twistCore (𝕜 := ℂ) (n := m) 1).Fiber 1 =
-      hyperplaneClass (Fin (m + 1) → ℂ) := by
+      integralHyperplaneClass (Fin (m + 1) → ℂ) := by
     rw [chernClass_one_eq_complexEulerClass _ _ (finrank_self ℂ)]
     exact complexEulerClass_twistCore_one
   induction k using Int.induction_on with
@@ -97,7 +98,7 @@ hyperplane class. -/
 theorem totalChernClass_twistCore (k : ℤ) :
     totalChernClass ℂ (twistCore (𝕜 := ℂ) (n := m) k).Fiber =
       1 + k • (TopCat.of (ℙ ℂ (Fin (m + 1) → ℂ))).evenIntegralCohomologyOf 1
-        (hyperplaneClass (Fin (m + 1) → ℂ)) := by
+        (integralHyperplaneClass (Fin (m + 1) → ℂ)) := by
   rw [totalChernClass_eq_one_add_of_finrank_eq_one _ _ (finrank_self ℂ),
     chernClass_one_twistCore, map_zsmul]
 
@@ -107,7 +108,7 @@ hyperplane class. -/
 theorem totalChernClass_twistSumCore {r : ℕ} (k : Fin r → ℤ) :
     totalChernClass (Fin r → ℂ) (twistSumCore (𝕜 := ℂ) (n := m) k).Fiber =
       ∏ i, (1 + k i • (TopCat.of (ℙ ℂ (Fin (m + 1) → ℂ))).evenIntegralCohomologyOf 1
-        (hyperplaneClass (Fin (m + 1) → ℂ))) := by
+        (integralHyperplaneClass (Fin (m + 1) → ℂ))) := by
   induction r with
   | zero => rw [totalChernClass_eq_one_of_finrank_eq_zero _ _ (by simp), Fin.prod_univ_zero]
   | succ r hr =>
@@ -128,7 +129,7 @@ theorem totalChernClass_tangentSpace :
     totalChernClass (Fin m → ℂ)
         (TangentSpace 𝓘(ℂ, Fin m → ℂ) : ℙ ℂ (Fin (m + 1) → ℂ) → Type) =
       (1 + (TopCat.of (ℙ ℂ (Fin (m + 1) → ℂ))).evenIntegralCohomologyOf 1
-        (hyperplaneClass (Fin (m + 1) → ℂ))) ^ (m + 1) := by
+        (integralHyperplaneClass (Fin (m + 1) → ℂ))) ^ (m + 1) := by
   have h := totalChernClass_congr _ (continuous_eulerSequenceEquiv (m := m))
   rw [totalChernClass_prod, totalChernClass_trivial, mul_one, totalChernClass_twistSumCore,
     Fin.prod_const, one_smul] at h
@@ -143,7 +144,7 @@ theorem firstChernClass_tangentSpace :
     ((TopCat.of (ℙ ℂ (Fin (m + 1) → ℂ))).uliftIntegralCohomologyIso 2).hom
         (TauCeti.firstChernClass (Fin m → ℂ)
           (TangentSpace 𝓘(ℂ, Fin m → ℂ) : ℙ ℂ (Fin (m + 1) → ℂ) → Type)) =
-      ((m + 1 : ℕ) : ℤ) • hyperplaneClass (Fin (m + 1) → ℂ) := by
+      ((m + 1 : ℕ) : ℤ) • integralHyperplaneClass (Fin (m + 1) → ℂ) := by
   rw [← chernClass_one_eq_firstChernClass, ← totalChernClass_apply, totalChernClass_tangentSpace,
     TopCat.one_add_evenIntegralCohomologyOf_pow_apply_one]
 
@@ -158,7 +159,7 @@ theorem firstChernClass_ofComplexManifold
         (TauCeti.firstChernClass G
           ((TauCeti.SmoothAlmostComplexStructure.ofComplexManifold (Fin m → ℂ)
             (ℙ ℂ (Fin (m + 1) → ℂ))).toContMDiff ⊤).toContinuousComplexStructure.Fiber) =
-      ((m + 1 : ℕ) : ℤ) • hyperplaneClass (Fin (m + 1) → ℂ) := by
+      ((m + 1 : ℕ) : ℤ) • integralHyperplaneClass (Fin (m + 1) → ℂ) := by
   rw [TauCeti.SmoothAlmostComplexStructure.firstChernClass_ofComplexManifold,
     firstChernClass_tangentSpace]
 

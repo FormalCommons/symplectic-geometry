@@ -17,14 +17,14 @@ The trees of
 bubbling points `z ∈ Z` of the shifted cylinder maps `u_k (s, t) = x_k.cylinderMap i_k
 (c_k + s, t)` of a sequence of Floer trajectories. This file shows that, for a neck threshold `δ`
 below a constant `δ₀ > 0` chosen before the gap and the threshold, these trees can be chosen
-with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`): at every level and
-every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps the mass there up
-to the gap `η` has, at infinity, the value of the parent at `z'`. Along the same subsequence, the
-neck between the limit cylinder and every level of the rescalings at centres `0` and scales `1`,
-such as the root of a tree, has the energy bounds of
+with all their levels attached (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`): at every level
+and every bubbling point `z'` of it, the sphere of each child level at `z'` that keeps the mass
+there up to the gap `η` has, at infinity, the value of the parent at `z'`. Along the same
+subsequence, the neck between the limit cylinder and every level of the rescalings at centres `0`
+and scales `1`, such as the root of a tree, has the energy bounds of
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck`. When the shifted
-cylinders converge to a map `v` off the points over `Z`, these bounds attach the root of each
-tree to `v`: the limit of `v` at `z` is the limit at infinity of the root.
+cylinders converge to a map `v` off the points over `Z`, these bounds attach the root of each tree
+to `v`: the limit of `v` at `z` is the limit at infinity of the root.
 
 ## Main results
 
@@ -111,7 +111,7 @@ for every gap `η` and threshold `δ` with `0 < η ≤ η₁` and `η < δ ≤ �
 `χ` along which:
 
 * every `z ∈ Z` carries a bubble tree of mass `m z` with mass gap `η` whose levels are attached
-  (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`), for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`,
+  (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`), for the rescalings `w ↦ u_{χ k}(0 + 1 • w)`,
   the energies of the data `0`, `K_{χ k} dt`, and the structure `σ.J (ℓ (z.1))`, as in that
   theorem;
 * every level at `z ∈ Z` of these rescalings, with scales `ε'ₖ`, centres `s'ₖ` and unit-disc
@@ -147,7 +147,7 @@ theorem
     (hm₀ : ∀ z ∈ Z, 0 < m z) :
     ∃ δ₀ > 0, ∃ η₁ > 0, ∀ ⦃δ η : ℝ⦄, 0 < η → η ≤ η₁ → η < δ → δ ≤ δ₀ →
       ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
-      SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0)
+      SmoothTwoForm.IsAttachedChildBubbleTree ω (fun _ _ _ ↦ 0)
         (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
         (σ.J (ℓ.curve z.1)) e η
         (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)

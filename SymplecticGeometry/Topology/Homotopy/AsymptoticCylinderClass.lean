@@ -897,8 +897,11 @@ theorem ofAsymptotic_comp_add (a : ℝ) :
   generalize_proofs hw' hloop' h₀' h₁'
   -- Translating `w` reparametrizes the time of the reversed free homotopy by some `r`.
   obtain ⟨r, hr, hr₀, hr₁, h⟩ := TauCeti.exists_cylinderLoopHomotopy_comp_add_eq_reparamTime hw
-    hloop (TauCeti.tendsto_cylinderLoops_of_forall_tendsto hw h₀)
-    (TauCeti.tendsto_cylinderLoops_of_forall_tendsto hw h₁) a
+    hloop
+    (TauCeti.tendsto_cylinderLoops_of_forall_tendsto hw fun t ↦
+      (h₀ t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto))
+    (TauCeti.tendsto_cylinderLoops_of_forall_tendsto hw fun t ↦
+      (h₁ t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto)) a
   rw [TauCeti.cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _ _ _ h₀' h₁',
     TauCeti.cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _ _ _ h₀ h₁] at h
   rw [ofAsymptotic_def, ofAsymptotic_def]

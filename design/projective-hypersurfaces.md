@@ -59,7 +59,7 @@ were written, against the versions then pinned: at first Tau Ceti
   `TopCat.EvenIntegralCohomology`, not Tau Ceti's
   `TopCat.evenSingularCohomologyGCommRing` (`design/chern-classes.md` says
   why). The page's $h$ is *Chern classes*'
-  `Projectivization.hyperplaneClass`, which is $c_1$ of `twistCore 1` by
+  `Projectivization.integralHyperplaneClass`, which is $c_1$ of `twistCore 1` by
   `Projectivization.complexEulerClass_twistCore_one` (#1040), and
   $\iota^*h$ is `X.hyperplaneClass` (issue 8), its pull-back by
   `evenIntegralCohomologyMap`.
@@ -359,7 +359,7 @@ Namespace `Projectivization`, on `ℙ ℂ (Fin (m + 1) → ℂ)`.
 
 ### `Geometry/Manifold/Projectivization/ChernClass.lean`
 
-Namespace `Projectivization`, with `h := hyperplaneClass (Fin (m + 1) → ℂ)`.
+Namespace `Projectivization`, with `h := integralHyperplaneClass (Fin (m + 1) → ℂ)`.
 
 - `chernClass_one_twistCore (k : ℤ)`: $c_1(\mathcal O(k))=k\,h$, by induction
   with Tau Ceti's `twistTensorEquiv`, `TauCeti.firstChernClass_tensorProduct_eq_add`
@@ -416,7 +416,7 @@ Namespace `SymplecticGeometry.SmoothProjectiveHypersurface`.
 ### `Geometry/Manifold/Projectivization/Hypersurface/ChernClass.lean`
 
 - `X.hyperplaneClass : (TopCat.of X).integralCohomology 2`, the pull-back of
-  `hyperplaneClass` by the inclusion, with `hyperplaneClass_def`; and its
+  `integralHyperplaneClass` by the inclusion, with `hyperplaneClass_def`; and its
   image in `EvenIntegralCohomology`.
 - **Milestone, part 2 (first half)** `chernClass_one_normalSpace`:
   `chernClass ℂ (X.embedding.isImmersion.NormalSpace · _) 1 = d • X.hyperplaneClass`, from
@@ -579,7 +579,7 @@ For `X : SmoothProjectiveHypersurface 1 d` with `d ≠ 0`:
 ## What the part uses
 
 - *Chern classes* (#881): `chernClass`, `totalChernClass`,
-  `EvenIntegralCohomology`, `evenIntegralCohomologyMap`, `hyperplaneClass`
+  `EvenIntegralCohomology`, `evenIntegralCohomologyMap`, `integralHyperplaneClass`
   (#1028, #1034, #1035); `chernClass_pullback`, `chernClass_congr`,
   `chernClass_trivial` (#1037); `totalChernClass_prod` (#1038);
   `complexEulerClass_twistCore_one`

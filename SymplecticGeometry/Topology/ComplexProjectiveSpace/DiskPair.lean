@@ -14,7 +14,8 @@ import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 /-!
 # Maps of the disk pair into complex projective space
 
-Let `N ≥ 1`, let `ℙ = ℙ ℂ (Fin (N + 1) → ℂ)`, let `h = Projectivization.hyperplaneClass` be its
+Let `N ≥ 1`, let `ℙ = ℙ ℂ (Fin (N + 1) → ℂ)`, let `h = Projectivization.integralHyperplaneClass` be
+its
 hyperplane class and `p` a point of `ℙ`. A relative class `h_p ∈ H²(ℙ, {p}; ℤ)` that maps to `h`
 in `H²(ℙ; ℤ)` exists (`TopPair.surjective_singularCohomologyπ_ofSubset_singleton`). This file
 shows that every class of `H²(D², S¹; ℤ)` is the pull-back of any such `h_p` along a map of pairs
@@ -71,7 +72,7 @@ theorem exists_hom_diskBoundaryPair_singularCohomologyMap_eq (hN : N ≠ 0)
     (hhp : (TopPair.ofSubset ({p} : Set (TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))))).singularCohomologyπ
         (𝟙_ (ModuleCat.{0} ℤ)) ℤ (𝟙_ (ModuleCat.{0} ℤ)) 2 hp =
       (TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))).integralCohomologyEquiv 2
-        (hyperplaneClass (Fin (N + 1) → ℂ)))
+        (integralHyperplaneClass (Fin (N + 1) → ℂ)))
     (c : (diskBoundaryPair.{0} 2).singularCohomology
       (𝟙_ (ModuleCat.{0} ℤ)) ℤ (𝟙_ (ModuleCat.{0} ℤ)) 2) :
     ∃ f : diskBoundaryPair.{0} 2 ⟶

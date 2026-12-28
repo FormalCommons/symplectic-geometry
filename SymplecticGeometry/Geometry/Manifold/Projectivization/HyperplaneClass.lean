@@ -19,7 +19,8 @@ import SymplecticGeometry.Topology.VectorBundle.Orientation.SectionIndex.Complex
 /-!
 # The hyperplane class evaluates to one on a projective line
 
-Let `h ∈ H²(ℙ ℂ W; ℤ)` be the hyperplane class (`Projectivization.hyperplaneClass`). This file
+Let `h ∈ H²(ℙ ℂ W; ℤ)` be the hyperplane class (`Projectivization.integralHyperplaneClass`). This
+file
 proves that `h` pulled back to a projective line `ℙ ℂ (Fin 2 → ℂ) → ℙ ℂ W`, induced by an injective
 linear map `ℂ² → W`, pairs to `1` with the fundamental class of the line for its complex
 orientation (`SymplecticGeometry.complexManifoldEvalFundamentalClass`). With
@@ -84,7 +85,7 @@ private theorem homogeneousSection_X_zero_eq_zero_iff (x : ℙ ℂ (Fin 2 → �
 is `1`. -/
 theorem complexManifoldEvalFundamentalClass_hyperplaneClass :
     complexManifoldEvalFundamentalClass (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) (finrank_fin_fun ℂ)
-      (hyperplaneClass (Fin 2 → ℂ)) = 1 := by
+      (integralHyperplaneClass (Fin 2 → ℂ)) = 1 := by
   set s : ∀ x, (twistCore (𝕜 := ℂ) (n := 1) 1).Fiber x :=
     homogeneousSection (𝕜 := ℂ) (n := 1) 1 (X 0)
   have hs : Continuous fun x ↦ TotalSpace.mk' ℂ x (s x) := by
@@ -127,7 +128,7 @@ theorem complexManifoldEvalFundamentalClass_map_hyperplaneClass {W : Type}
     complexManifoldEvalFundamentalClass (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) (finrank_fin_fun ℂ)
       (TopCat.singularCohomologyMap
         (TopCat.ofHom (mapContinuousMap ι hι))
-        2 (hyperplaneClass W)) = 1 := by
+        2 (integralHyperplaneClass W)) = 1 := by
   rw [hyperplaneClass_map]
   exact complexManifoldEvalFundamentalClass_hyperplaneClass
 
@@ -138,18 +139,18 @@ theorem singularCohomologyIntCastAddMonoidHom_hyperplaneClass_ne_zero {W : Type}
     [NormedAddCommGroup W] [NormedSpace ℂ W] (ι : (Fin 2 → ℂ) →ₗ[ℂ] W)
     (hι : Function.Injective ι) :
     (TopCat.of (ℙ ℂ W)).singularCohomologyIntCastAddMonoidHom ℝ 2
-      (((TopCat.of (ℙ ℂ W)).uliftIntegralCohomologyIso 2).inv (hyperplaneClass W)) ≠ 0 := by
+      (((TopCat.of (ℙ ℂ W)).uliftIntegralCohomologyIso 2).inv (integralHyperplaneClass W)) ≠ 0 := by
   intro h
   refine (complexManifoldHomologicalOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))
     (finrank_fin_fun ℂ)).singularCohomologyIntCastAddMonoidHom_ne_zero
     (finrank_real_of_finrank_complex_eq_add_one (finrank_fin_fun ℂ)) ℝ (ContinuousMap.id _)
     (c := TopCat.singularCohomologyMap (TopCat.ofHom (mapContinuousMap ι hι)) 2
-      (((TopCat.of (ℙ ℂ W)).uliftIntegralCohomologyIso 2).inv (hyperplaneClass W))) ?_ ?_
+      (((TopCat.of (ℙ ℂ W)).uliftIntegralCohomologyIso 2).inv (integralHyperplaneClass W))) ?_ ?_
   · intro h0
     have h1 := complexManifoldEvalFundamentalClass_map_hyperplaneClass ι hι
     rw [complexManifoldEvalFundamentalClass_def,
       ← CategoryTheory.Iso.inv_hom_id_apply ((TopCat.of (ℙ ℂ W)).uliftIntegralCohomologyIso 2)
-        (hyperplaneClass W),
+        (integralHyperplaneClass W),
       ← TopCat.uliftIntegralCohomologyIso_naturality_apply,
       HomologicalOrientation.evalFundamentalClass_uliftIntegralCohomologyIso_hom, h0] at h1
     simp at h1

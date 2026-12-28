@@ -36,22 +36,15 @@ a compatible family of morphisms `W ⟶ Q(L)` over those `L`
 (`TopCat.KPresheaf.IsKSheaf.hom_ext_of_forall_comp_map_eq` and
 `TopCat.KPresheaf.IsKSheaf.existsUnique_forall_comp_map_eq`).
 
-When `U` covers `X`, this glues morphisms of K-presheaves: for a K-presheaf `P`, morphisms
-`P(K) ⟶ Q(K)` given for the compact sets `K` inside each `U i`, natural in `K` within each `U i`
-and independent of `i`, are the components of a unique morphism `P ⟶ Q`
-(`TopCat.KPresheaf.IsKSheaf.glueHom`, `TopCat.KPresheaf.IsKSheaf.glueHom_app` and
-`TopCat.KPresheaf.IsKSheaf.hom_ext_of_isOpenCover`). No local compactness is used.
-
-## Main definitions
-
-* `TopCat.KPresheaf.IsKSheaf.glueHom`: the morphism `P ⟶ Q` into a K-sheaf glued from morphisms
-  given on the compact subsets of the members of an open cover.
+When `U` covers `X`, two morphisms of K-presheaves into `Q` that agree on the compact subsets of
+each `U i` are equal (`TopCat.KPresheaf.IsKSheaf.hom_ext_of_isOpenCover`). Tau Ceti's
+`TopCat.KPresheaf.IsKSheaf.glueHom` glues morphisms given on those compact subsets. No local
+compactness is used.
 
 ## Main results
 
 * `TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`: on a compact set covered by `U`,
   compatible sections on the compact subsets lying in single members of `U` glue uniquely.
-* `TopCat.KPresheaf.IsKSheaf.glueHom_app`: the glued morphism restricts to the given ones.
 * `TopCat.KPresheaf.IsKSheaf.hom_ext_of_isOpenCover`: two morphisms into a K-sheaf that agree on
   the compact subsets of each member of an open cover are equal.
 
@@ -160,57 +153,6 @@ theorem IsKSheaf.existsUnique_forall_comp_map_eq (hQ : Q.IsKSheaf) {K : Compacts
     (fun h ↦ (hQ.isPullback h).map (coyoneda.obj (op W))) hK x hx
 
 variable {P : KPresheaf C X}
-
-section glueHom
-
-variable (hQ : Q.IsKSheaf) (hU : IsOpenCover U)
-  (φ : ∀ (i : ι) (K : Compacts X), (K : Set X) ⊆ U i → (P.obj (op K) ⟶ Q.obj (op K)))
-  (hφ : ∀ (i : ι) (K L : Compacts X) (hK : (K : Set X) ⊆ U i) (h : L ≤ K),
-    P.map (opHomOfLE h) ≫ φ i L ((SetLike.coe_subset_coe.2 h).trans hK) =
-      φ i K hK ≫ Q.map (opHomOfLE h))
-  (hφ' : ∀ (i j : ι) (K : Compacts X) (hi : (K : Set X) ⊆ U i) (hj : (K : Set X) ⊆ U j),
-    φ i K hi = φ j K hj)
-
-include hQ hU hφ hφ'
-
-/-- For every compact set `K` there is a morphism `P(K) ⟶ Q(K)` whose composite with the
-restriction to each compact `L ⊆ K` inside some `U i` is the restriction of `P` followed by
-`φ i L`. -/
-private theorem exists_glueHom_app (K : Compacts X) :
-    ∃ y : P.obj (op K) ⟶ Q.obj (op K), ∀ (i : ι) (L : Compacts X) (h : L ≤ K)
-      (hL : (L : Set X) ⊆ U i), y ≫ Q.map (opHomOfLE h) = P.map (opHomOfLE h) ≫ φ i L hL := by
-  have hK : (K : Set X) ⊆ ⋃ i, (U i : Set X) := by simp [hU.iSup_set_eq_univ]
-  obtain ⟨y, hy, -⟩ := hQ.existsUnique_forall_comp_map_eq hK
-    (fun L h hL ↦ P.map (opHomOfLE h) ≫ φ hL.choose L hL.choose_spec) <| by
-      intro L M hLK hMK hL hM h
-      rw [Category.assoc, ← hφ, ← Category.assoc, map_opHomOfLE_comp_map_opHomOfLE,
-        hφ' _ hM.choose]
-  exact ⟨y, fun i L h hL ↦ by rw [hy L h ⟨i, hL⟩, hφ' _ i]⟩
-
-/-- **Gluing morphisms into a K-sheaf.** Let `Q` be a K-sheaf on a Hausdorff space `X`, let `P` be
-a K-presheaf and let `U` be an open cover of `X`. Morphisms `φ i K : P(K) ⟶ Q(K)`, for the compact
-sets `K ⊆ U i`, that commute with the restrictions between compact subsets of each `U i` and do not
-depend on `i`, are the components of a morphism `P ⟶ Q` (`IsKSheaf.glueHom_app`), and of a unique
-one (`IsKSheaf.hom_ext_of_isOpenCover`). -/
-noncomputable def IsKSheaf.glueHom : P ⟶ Q where
-  app K := (exists_glueHom_app hQ hU φ hφ hφ' K.unop).choose
-  naturality K L f := by
-    have hLK := leOfHom f.unop
-    have hK : (L.unop : Set X) ⊆ ⋃ i, (U i : Set X) := by simp [hU.iSup_set_eq_univ]
-    refine hQ.hom_ext_of_forall_comp_map_eq hK fun M hM ⟨i, hMi⟩ ↦ ?_
-    have hf : f = opHomOfLE hLK := Subsingleton.elim _ _
-    have h₁ := (exists_glueHom_app hQ hU φ hφ hφ' K.unop).choose_spec i M (hM.trans hLK) hMi
-    have h₂ := (exists_glueHom_app hQ hU φ hφ hφ' L.unop).choose_spec i M hM hMi
-    rw [hf, Category.assoc, h₂, ← Category.assoc, map_opHomOfLE_comp_map_opHomOfLE,
-      Category.assoc, map_opHomOfLE_comp_map_opHomOfLE, h₁]
-
-/-- The glued morphism `IsKSheaf.glueHom` has component `φ i K` on every compact set `K ⊆ U i`. -/
-theorem IsKSheaf.glueHom_app (i : ι) (K : Compacts X) (hK : (K : Set X) ⊆ U i) :
-    (hQ.glueHom hU φ hφ hφ').app (op K) = φ i K hK := by
-  have := (exists_glueHom_app hQ hU φ hφ hφ' K).choose_spec i K le_rfl hK
-  rwa [map_opHomOfLE_refl, map_opHomOfLE_refl, Category.comp_id, Category.id_comp] at this
-
-end glueHom
 
 /-- Two morphisms of K-presheaves into a K-sheaf on a Hausdorff space are equal if they agree on
 the compact subsets of each member of an open cover. -/

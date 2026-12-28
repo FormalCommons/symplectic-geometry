@@ -19,7 +19,8 @@ import SymplecticGeometry.Topology.ComplexProjectiveSpace.Homeomorph
 # Null-homotopic maps from spheres to complex projective space
 
 Let `V` be a complex normed space with `finrank ℂ V = n + 1`, and let
-`h = Projectivization.hyperplaneClass V ∈ H²(ℙ ℂ V; ℤ)`. This file shows that a continuous map
+`h = Projectivization.integralHyperplaneClass V ∈ H²(ℙ ℂ V; ℤ)`. This file shows that a continuous
+map
 `g : S² → ℙ ℂ V`, with `S²` the sphere `TopCat.diskBoundary 3`, is null-homotopic if and only if
 the pull-back `g^* h` vanishes in `H²(S²; ℤ)`
 (`Projectivization.nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero`). For `n = 0`
@@ -74,12 +75,12 @@ space `ℙ ℂ V`, with `finrank ℂ V = n + 1`, is null-homotopic if and only i
 hyperplane class back to zero in `H²(S²; ℤ)`. -/
 theorem nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero
     (hV : finrank ℂ V = n + 1) (g : TopCat.diskBoundary.{0} 3 ⟶ TopCat.of (ℙ ℂ V)) :
-    g.hom.Nullhomotopic ↔ TopCat.singularCohomologyMap g 2 (hyperplaneClass V) = 0 := by
+    g.hom.Nullhomotopic ↔ TopCat.singularCohomologyMap g 2 (integralHyperplaneClass V) = 0 := by
   rcases eq_or_ne n 0 with rfl | hn
   · have : Subsingleton (ℙ ℂ V) :=
       (complexProjectiveSpaceHomeomorph hV).symm.injective.subsingleton
     have : Nonempty (ℙ ℂ V) := ⟨g (TauCeti.sphereBasePoint 1)⟩
-    have hh : hyperplaneClass V = 0 :=
+    have hh : integralHyperplaneClass V = 0 :=
       (ModuleCat.subsingleton_of_isZero (isZero_integralCohomology_of_lt hV (m := 2)
         (by omega))).elim _ _
     rw [hh, map_zero]

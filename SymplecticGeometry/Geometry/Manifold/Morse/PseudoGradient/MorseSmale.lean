@@ -160,7 +160,7 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
   have hCc : ∀ x ∈ C, f x = c₃ := fun x hx ↦ by
     obtain ⟨p, -, -, hx⟩ := mem_iUnion₂.1 hx
     exact hx
-  have hφ₀ : flowOf X₀ = ⇑hX₀.flow := hX₀.flowOf_eq_flow
+  have hφ₀ : flowOf X₀ = ⇑hX₀.flow := funext₂ hX₀.flowOf_eq_flow
   obtain ⟨n, k, Kk, hKk, hKkW, hk, hkK, hspan, -⟩ :=
     hX₀.exists_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top h12 hT hC
       (fun x hx h0 ↦ hgap x (mem_criticalPoints_iff_mfderiv_eq_zero.2 h0)
@@ -222,7 +222,7 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
   have hsδa : ‖L s‖ < δa := hsL.trans_lt (hsδ.trans_le ((min_le_left _ _).trans (min_le_right _ _)))
   have hsδ₁ : ‖s‖ < δ₁ := hsδ.trans_le (min_le_right _ _)
   set φ := hXs.flow
-  have hφ : flowOf (X₀ + ∑ i, s i • Y i) = ⇑φ := hXs.flowOf_eq_flow
+  have hφ : flowOf (X₀ + ∑ i, s i • Y i) = ⇑φ := funext₂ hXs.flowOf_eq_flow
   rcases hc' p hp hpc' with hpc | hpv
   · -- The source lies below the slab, where the joint field is the field of the earlier block.
     have hX' := hadapt₀ (L s) hsδa

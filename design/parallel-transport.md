@@ -297,31 +297,31 @@ The curvature of an Ehresmann connection, with the page's sign: Mathlib's
 $\Omega_\Gamma$ is the negative of this one (*Fibrations, connections and
 diffeomorphism groups*).
 
-- `TauCeti.IsEhresmannConnection.curvature hD v₁ v₂ : Π x : P, TangentSpace I x`,
+- `TauCeti.IsEhresmannConnection.curvatureField hD v₁ v₂ : Π x : P, TangentSpace I x`,
   for `v₁ v₂ : Π b : B, TangentSpace J b`: the field
   $[v_1^\sharp,v_2^\sharp]-[v_1,v_2]^\sharp$, written
   `mlieBracket I (hD.horizontalLiftField v₁) (hD.horizontalLiftField v₂) -
-  hD.horizontalLiftField (mlieBracket J v₁ v₂)`, with `curvature_def`.
-- `curvature_mem_ker`: for smooth `v₁ v₂` it is vertical,
-  `curvature v₁ v₂ x ∈ (mfderiv I J f x).ker`, since the lifts are `f`-related
+  hD.horizontalLiftField (mlieBracket J v₁ v₂)`, with `curvatureField_def`.
+- `curvatureField_mem_ker`: for smooth `v₁ v₂` it is vertical,
+  `curvatureField v₁ v₂ x ∈ (mfderiv I J f x).ker`, since the lifts are `f`-related
   to `v₁ v₂` (`ContMDiffAt.mlieBracket_mem_ker_mfderiv_of_eventually_related`
   and `TauCeti.mfderiv_mlieBracket_of_eventually_related`); with
   `horizontalLiftField_mem`, it is the vertical part of the bracket of the
   lifts, the page's $[v_1^\sharp,v_2^\sharp]^{\mathrm{Ver}}$, and
-  `curvature_eq_zero_iff_mem` says it vanishes at `x` exactly when that
+  `curvatureField_eq_zero_iff_mem` says it vanishes at `x` exactly when that
   bracket is horizontal there.
-- Tensoriality: `curvature_swap` (it is alternating), `curvature_add_left`,
-  `curvature_smul_left` (for smooth `g : B → ℝ`,
-  `curvature (g • v₁) v₂ x = g (f x) • curvature v₁ v₂ x`, from Mathlib's
+- Tensoriality: `curvatureField_swap` (it is alternating), `curvatureField_add_left`,
+  `curvatureField_smul_left` (for smooth `g : B → ℝ`,
+  `curvatureField (g • v₁) v₂ x = g (f x) • curvatureField v₁ v₂ x`, from Mathlib's
   Leibniz rules for `mlieBracket` and `horizontalLiftField_smul`), and the
-  pointwise dependence `curvature_congr`: for smooth fields, the value at `x`
+  pointwise dependence `curvatureField_congr`: for smooth fields, the value at `x`
   depends only on `v₁ (f x)` and `v₂ (f x)`. Part 53's local formula for
   $\Omega_\Gamma(\partial_i,\partial_j)$ applies it to coordinate fields.
-- `curvature_eq_zero_iff_isInvolutiveDistribution`: the curvature at each `x`
+- `curvatureField_eq_zero_iff_isInvolutiveDistribution`: the curvature at each `x`
   of all `v₁ v₂` that are `C^1` at `f x` vanishes exactly when
   `TauCeti.IsInvolutiveDistribution I D`.
   One direction is `IsInvolutiveDistribution.mlieBracket_mem` with
-  `curvature_mem_ker` and the complement condition `isCompl_ker`; for the
+  `curvatureField_mem_ker` and the complement condition `isCompl_ker`; for the
   other, the lifts of the coordinate fields of a chart of `B` form a local
   frame of `D`, their brackets are horizontal when the curvature vanishes,
   and so are those of their combinations by the Leibniz rule
@@ -340,8 +340,8 @@ About 300 lines.
 - *Coupling forms* (`Holonomy.lean`, `Curvature.lean`): holonomy as
   `parallelTransportIn e e γ 0 1`, its smoothness in a family of loops
   (`exists_contMDiff_parallelTransport_param`), the isotopy
-  `t ↦ parallelTransportIn e e' γ 0 t` over a disc, and `curvature` with
-  `curvature_mem_ker` and `curvature_congr`.
+  `t ↦ parallelTransportIn e e' γ 0 t` over a disc, and `curvatureField` with
+  `curvatureField_mem_ker` and `curvatureField_congr`.
 
 The part uses no other unmerged part. Besides Mathlib and Tau Ceti, it uses
 only the merged `Geometry/Manifold/Flow/TimeDependent.lean` of *Smooth

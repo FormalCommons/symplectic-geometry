@@ -14,19 +14,19 @@ public import SymplecticGeometry.Logic.Equiv.Subtype
 An equivalence `σ : ι ≃ ι'` of index types, with a diffeomorphism
 `e i : M i ≃ₘ^n⟮I, J⟯ M' (σ i)` for each index, assembles into a diffeomorphism of the disjoint
 unions `Σ i, M i ≃ₘ^n⟮I, J⟯ Σ i, M' i`, sending the point `x` of the copy of `M i` to the point
-`e i x` of the copy of `M' (σ i)`. This is the smooth form of Mathlib's `Equiv.sigmaCongr`, and
-it extends Tau Ceti's `Diffeomorph.sigmaCongrRight`, which keeps the index fixed.
+`e i x` of the copy of `M' (σ i)`: Tau Ceti's `Diffeomorph.sigmaCongr`. This file adds the
+reindexing diffeomorphism and lemmas on `Diffeomorph.sigmaCongr`.
 
 ## Main definitions
 
 * `Diffeomorph.sigmaCongrLeft`: the disjoint union of a family pulled back along an equivalence of
   indices is diffeomorphic to the disjoint union of the family, the smooth form of
   `Equiv.sigmaCongrLeft`.
-* `Diffeomorph.sigmaCongr`: the diffeomorphism of disjoint unions along an equivalence of indices
-  and diffeomorphisms of the matching components.
 
 ## Main results
 
+* `Diffeomorph.sigmaCongr_refl_eq_sigmaCongrRight`: along the identity of the indices,
+  `Diffeomorph.sigmaCongr` is Tau Ceti's componentwise `Diffeomorph.sigmaCongrRight`.
 * `Diffeomorph.sigmaMap_val_sigmaMap_val_sigmaCongr_subtypeNeSubtypeNeComm`: matching the
   components other than `v₁` and `v₂`, nested in the two orders, by the identity of each does not
   move the underlying point of `Σ i, M i`.
@@ -76,21 +76,6 @@ theorem sigmaCongrLeft_toEquiv (σ : ι ≃ ι') :
     (sigmaCongrLeft J M' n σ).toEquiv = Equiv.sigmaCongrLeft σ :=
   (rfl)
 
-/-- **Diffeomorphism of disjoint unions along an equivalence of indices.** An equivalence
-`σ : ι ≃ ι'` and diffeomorphisms `e i : M i ≃ₘ^n⟮I, J⟯ M' (σ i)` give the diffeomorphism
-`Σ i, M i ≃ₘ^n⟮I, J⟯ Σ i, M' i` acting by `e i` from the copy of `M i` to the copy of
-`M' (σ i)`. -/
-def sigmaCongr (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M' (σ i)) :
-    (Σ i, M i) ≃ₘ^n⟮I, J⟯ Σ j, M' j :=
-  (sigmaCongrRight e).trans (sigmaCongrLeft J M' n σ)
-
-/-- The diffeomorphism along `σ` sends the point `x` of the copy of `M i` to the point `e i x` of
-the copy of `M' (σ i)`. -/
-@[simp]
-theorem sigmaCongr_apply (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M' (σ i)) (x : Σ i, M i) :
-    sigmaCongr σ e x = ⟨σ x.1, e x.1 x.2⟩ := by
-  rw [sigmaCongr, coe_trans, Function.comp_apply, sigmaCongrRight_apply, sigmaCongrLeft_apply]
-
 /-- For components `M' j = N (f j)` restricted from a family `N` along `f : ι' → κ`, the image in
 `Σ k, N k` under `Sigma.map f` of the point `sigmaCongr σ e x` is the point `e x.1 x.2` of the copy
 of `N (f (σ x.1))`. Unlike `sigmaCongr_apply`, both sides lie in `Σ k, N k`, a type that does not
@@ -98,7 +83,7 @@ involve the indices `ι'`, so this rewrites under further maps out of `Σ k, N k
 theorem sigmaMap_sigmaCongr_apply {κ : Type*} {N : κ → Type*} [∀ k, TopologicalSpace (N k)]
     [∀ k, ChartedSpace H' (N k)] (f : ι' → κ) (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ N (f (σ i)))
     (x : Σ i, M i) :
-    Sigma.map f (fun _ ↦ id) (sigmaCongr (M' := fun j ↦ N (f j)) σ e x) =
+    Sigma.map f (fun _ ↦ id) (sigmaCongr (N := fun j ↦ N (f j)) σ e x) =
       ⟨f (σ x.1), e x.1 x.2⟩ := by
   rw [sigmaCongr_apply, Sigma.map_mk, id_eq]
 
@@ -113,29 +98,14 @@ theorem sigmaMap_sigmaCongr_subtypeEquiv_apply {κ κ' : Type*} {p : κ → Prop
     {N : κ' → Type*} [∀ k, TopologicalSpace (N k)] [∀ k, ChartedSpace H' (N k)] (σ : κ ≃ κ')
     (h : ∀ a, p a ↔ q (σ a)) (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ N (σ i)) (x : Σ i, M i) :
     Sigma.map Subtype.val (fun _ ↦ id)
-        (sigmaCongr (M' := fun j : Subtype q ↦ N j) (σ.subtypeEquiv h) e x) =
+        (sigmaCongr (N := fun j : Subtype q ↦ N j) (σ.subtypeEquiv h) e x) =
       ⟨σ x.1, e x.1 x.2⟩ :=
   sigmaMap_sigmaCongr_apply Subtype.val (σ.subtypeEquiv h) e x
-
-/-- The underlying equivalence of the diffeomorphism along `σ` is `Equiv.sigmaCongr`. -/
-@[simp]
-theorem sigmaCongr_toEquiv (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M' (σ i)) :
-    (sigmaCongr σ e).toEquiv = Equiv.sigmaCongr σ fun i ↦ (e i).toEquiv :=
-  Equiv.ext fun x ↦ by rw [coe_toEquiv, sigmaCongr_apply]; rfl
-
-/-- The inverse of the diffeomorphism along `σ` sends the point `y` of the copy of `M' (σ i)` to
-the point `(e i).symm y` of the copy of `M i`. -/
-@[simp]
-theorem sigmaCongr_symm_apply_mk (σ : ι ≃ ι') (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M' (σ i)) (i : ι)
-    (y : M' (σ i)) : (sigmaCongr σ e).symm ⟨σ i, y⟩ = ⟨i, (e i).symm y⟩ :=
-  calc _ = (sigmaCongr σ e).symm (sigmaCongr σ e ⟨i, (e i).symm y⟩) := by
-        rw [sigmaCongr_apply, apply_symm_apply]
-    _ = _ := symm_apply_apply _ _
 
 /-- Along the identity of the indices, the diffeomorphism of disjoint unions is the componentwise
 one. -/
 @[simp]
-theorem sigmaCongr_refl {M' : ι → Type*} [∀ i, TopologicalSpace (M' i)]
+theorem sigmaCongr_refl_eq_sigmaCongrRight {M' : ι → Type*} [∀ i, TopologicalSpace (M' i)]
     [∀ i, ChartedSpace H' (M' i)] (e : ∀ i, M i ≃ₘ^n⟮I, J⟯ M' i) :
     sigmaCongr (Equiv.refl ι) e = sigmaCongrRight e :=
   Diffeomorph.ext fun x ↦

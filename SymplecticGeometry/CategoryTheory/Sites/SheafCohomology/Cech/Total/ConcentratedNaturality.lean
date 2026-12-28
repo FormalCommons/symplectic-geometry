@@ -32,11 +32,10 @@ of the total Čech complex of any family refined by a member of a directed syste
 Tau Ceti's `TauCeti.CategoryTheory.toCechHypercohomology_app_comp_cechHypercohomologyShiftIso_hom`
 does for `TauCeti.CategoryTheory.cechHypercohomologyShiftIso`.
 
-The naturality of the row comparison `TauCeti.CategoryTheory.extendedCechRowIso` comes from
-Tau Ceti's `HomologicalComplex.mapExtendIso_hom_naturality` and the naturality of
-`TauCeti.CategoryTheory.cechComplexFunctorMapIso`. The proofs of the two other naturality
-statements follow those of Tau
-Ceti's `TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom` and
+The naturality of the row comparison `TauCeti.CategoryTheory.extendedCechRowIso` is Tau Ceti's
+`TauCeti.CategoryTheory.extendedCechRowIso_hom_naturality`. The proofs of the two naturality
+statements follow those of Tau Ceti's
+`TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom` and
 `TauCeti.CategoryTheory.cechHypercohomologyIsoOfIsZero`, which show the compatibility of the same
 identifications with the maps induced by refinements of families, with a morphism of
 coefficients in place of a refinement. The proof of the description on a family reduces to a
@@ -73,31 +72,6 @@ variable {C : Type u} [Category.{v} C] [HasFiniteProducts C]
 section FixedFamily
 
 variable {ι : Type w} (U : ι → C) {P P' : Cᵒᵖ ⥤ CochainComplex A ℤ} (α : P ⟶ P')
-
-/-- The row comparison `extendedCechRowIso` is natural in the presheaf of complexes. -/
-@[reassoc]
-lemma extendedCechRowIso_hom_naturality (q : ℤ) :
-    ((flipFunctor A (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map
-      (HomologicalComplex.extendMap ((cechComplexFunctor U).map α)
-        ComplexShape.embeddingUpNat)).f q ≫ (extendedCechRowIso U P' q).hom =
-      (extendedCechRowIso U P q).hom ≫ HomologicalComplex.extendMap
-        ((cechComplexFunctor U).map
-          (Functor.whiskerRight α (HomologicalComplex.eval A (ComplexShape.up ℤ) q)))
-          ComplexShape.embeddingUpNat := by
-  -- the row of the extended bicomplex in degree `q` is the image of the extension under `eval q`
-  have hf : ((flipFunctor A (ComplexShape.up ℤ) (ComplexShape.up ℤ)).map
-      (HomologicalComplex.extendMap ((cechComplexFunctor U).map α)
-        ComplexShape.embeddingUpNat)).f q =
-      ((HomologicalComplex.eval A (ComplexShape.up ℤ) q).mapHomologicalComplex _).map
-        (HomologicalComplex.extendMap ((cechComplexFunctor U).map α)
-          ComplexShape.embeddingUpNat) := by
-    ext; simp
-  simp only [hf, extendedCechRowIso, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
-    HomologicalComplex.mapExtendIso_hom_naturality_assoc, Category.assoc,
-    ComplexShape.Embedding.extendFunctor_map, ← HomologicalComplex.extendMap_comp]
-  congr 2
-  exact (cechComplexFunctorMapIso U
-    (HomologicalComplex.eval A (ComplexShape.up ℤ) q)).hom.naturality α
 
 variable [HasCoproducts.{0} A] (k : ℤ) (hP : ∀ X q, q ≠ k → IsZero ((P.obj X).X q))
   (hP' : ∀ X q, q ≠ k → IsZero ((P'.obj X).X q))

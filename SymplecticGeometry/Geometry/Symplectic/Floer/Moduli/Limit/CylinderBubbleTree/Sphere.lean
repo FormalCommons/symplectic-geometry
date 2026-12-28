@@ -99,7 +99,7 @@ point `y` with `(y.1, Int.fract y.2) ∉ Z`. There is `η₁ > 0` such that for 
 `σ.J (ℓ (z.1))`:
 
 * there is a bubble tree of mass `m z` with mass gap `η` whose levels are attached
-  (`TauCeti.SmoothTwoForm.IsAttachedBubbleTree`);
+  (`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree`);
 * every level at `z`, with limit `q'` at infinity, whose unit disc carries an energy `a` with
   `m z ≤ a + η` is attached to `v`: `v y → q'` as `y → z`, `y ≠ z`;
 * there is a `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` for the root of centres `0`, scales
@@ -132,7 +132,7 @@ theorem
     (hv : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
       Tendsto (fun k ↦ (x k).cylinderMap (i k) (c k + y.1, y.2)) atTop (𝓝 (v y))) :
     ∃ η₁ > 0, ∀ ⦃η : ℝ⦄, 0 < η → η ≤ η₁ → ∃ χ : ℕ → ℕ, StrictMono χ ∧ ∀ z ∈ Z,
-      SmoothTwoForm.IsAttachedBubbleTree ω (fun _ _ _ ↦ 0)
+      SmoothTwoForm.IsAttachedChildBubbleTree ω (fun _ _ _ ↦ 0)
         (fun k w ↦ σ.flowLineHamiltonian ((x (χ k)).flowLine (i (χ k))) (c (χ k) + w.1, w.2))
         (σ.J (ℓ.curve z.1)) e η
         (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2)) (fun _ ↦ 0)

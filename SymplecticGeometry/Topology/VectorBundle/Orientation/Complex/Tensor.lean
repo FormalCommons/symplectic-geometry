@@ -106,10 +106,12 @@ theorem uliftIntegralCohomologyIso_complexEulerClass_tensorProduct_tautological 
         (complexEulerClass (r := 0) (ProjectiveTensor ℂ ℂ ℂ)
           (ExternalTensor ℂ (Tautological ℂ V) (Tautological ℂ W))
           (by simp)) =
-      -(TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.fst) 2 (hyperplaneClass V) +
-        TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.snd) 2 (hyperplaneClass W)) := by
-  rw [complexEulerClass_tensorProduct_tautological, map_add, hyperplaneClass_def,
-    hyperplaneClass_def, map_neg, map_neg, neg_add, neg_neg, neg_neg]
+      -(TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.fst) 2 (integralHyperplaneClass V)
+        +
+        TopCat.singularCohomologyMap (TopCat.ofHom ContinuousMap.snd) 2 (integralHyperplaneClass
+          W)) := by
+  rw [complexEulerClass_tensorProduct_tautological, map_add, integralHyperplaneClass_def,
+    integralHyperplaneClass_def, map_neg, map_neg, neg_add, neg_neg, neg_neg]
   rw [TopCat.uliftIntegralCohomologyIso_naturality_apply,
     TopCat.uliftIntegralCohomologyIso_naturality_apply]
 
@@ -128,7 +130,7 @@ theorem complexEulerClass_twistCore_one :
     ((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).hom
         (complexEulerClass (r := 0) ℂ (twistCore (𝕜 := ℂ) (n := n) 1).Fiber
           (finrank_self ℂ)) =
-      hyperplaneClass (Fin (n + 1) → ℂ) := by
+      integralHyperplaneClass (Fin (n + 1) → ℂ) := by
   -- `𝒪(1 + (-1))` is `𝒪(0)`, whose Euler class vanishes.
   have h₀ : complexEulerClass (r := 0) ℂ (twistCore (𝕜 := ℂ) (n := n) (1 + -1)).Fiber
       (finrank_self ℂ) = 0 := by

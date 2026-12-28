@@ -30,10 +30,9 @@ is continuous on the base set of `e`.
   `C^n` covariant derivative on a `C^(n+1)` vector bundle is `C^n` on `e.baseSet ∩ eT.baseSet`.
 * `CovariantDerivative.contMDiffAt_bundleChristoffelMap_of_leInfty`: hence it is `C^n` at each
   point of that set.
-* `CovariantDerivative.continuousOn_bundleChristoffelMap`: the Christoffel map of a `C⁰`
-  covariant derivative on a vector bundle is continuous on `e.baseSet ∩ eT.baseSet`.
-* `CovariantDerivative.continuousAt_bundleChristoffelMap`: hence it is continuous at each point
-  of that set.
+* `CovariantDerivative.continuousAt_bundleChristoffelMap`: the Christoffel map of a `C⁰`
+  covariant derivative on a vector bundle is continuous at each point of `e.baseSet ∩ eT.baseSet`,
+  by Tau Ceti's `CovariantDerivative.continuousOn_bundleChristoffelMap`.
 * `CovariantDerivative.continuousOn_christoffelMap`,
   `CovariantDerivative.continuousAt_christoffelMap`: the same for a covariant derivative on the
   tangent bundle, on the base set of `e`.
@@ -100,15 +99,6 @@ theorem contMDiffAt_bundleChristoffelMap_of_leInfty {x : M} (hx : x ∈ e.baseSe
 end Smooth
 
 variable [ContMDiffCovariantDerivative cov 0]
-
-/-- The Christoffel map of a `C⁰` covariant derivative on a vector bundle `V`, in the local frame
-given by a trivialization `e` of `V` and a basis `b` of the fibre, with tangent directions in the
-coordinates of a trivialization `eT` of `TM`, is continuous on `e.baseSet ∩ eT.baseSet`. -/
-theorem continuousOn_bundleChristoffelMap :
-    ContinuousOn (bundleChristoffelMap b eT (cov.isCovariantDerivativeOn (s := e.baseSet)))
-      (e.baseSet ∩ eT.baseSet) := by
-  have : ContMDiffVectorBundle (0 + 1) F V I := by rwa [zero_add]
-  exact (cov.contMDiffOn_bundleChristoffelMap_of_leInfty b e eT (n := 0)).continuousOn
 
 /-- The Christoffel map of a `C⁰` covariant derivative on a vector bundle `V`, in the local frame
 given by a trivialization `e` of `V` and a basis `b` of the fibre, with tangent directions in the

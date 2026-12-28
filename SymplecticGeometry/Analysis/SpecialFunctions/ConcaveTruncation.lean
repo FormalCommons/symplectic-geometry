@@ -21,8 +21,6 @@ Tau Ceti's concave truncation `TauCeti.concaveTruncation a b` is the primitive o
   (`TauCeti.hasDerivAt_deriv_concaveTruncation`, `TauCeti.deriv_deriv_concaveTruncation`), and
   the lower bound `-2 / (b - a)` on it for `a ≤ b`
   (`TauCeti.neg_two_div_le_deriv_deriv_concaveTruncation`), from `τ' ≤ 2`;
-* for `a < b`, the upper bound `b` (`TauCeti.concaveTruncation_le_right`), since the truncation is
-  monotone and constant from `b` on;
 * for `a ≤ b`, the lower bound `x - (x - a) ^ 2 / (b - a)`
   (`TauCeti.sub_sq_div_le_concaveTruncation`), from that bound on the second derivative by
   `SymplecticGeometry.add_mul_sub_add_mul_sub_sq_div_two_le`.
@@ -79,13 +77,6 @@ theorem neg_two_div_le_deriv_deriv_concaveTruncation {a b : ℝ} (hab : a ≤ b)
     -(2 / (b - a)) ≤ deriv (deriv (concaveTruncation a b)) s := by
   rw [deriv_deriv_concaveTruncation, neg_le_neg_iff]
   exact div_le_div_of_nonneg_right (Real.smoothTransition.deriv_le_two _) (sub_nonneg.2 hab)
-
-/-- For `a < b`, the concave truncation is at most `b`. -/
-theorem concaveTruncation_le_right {a b : ℝ} (hab : a < b) (s : ℝ) :
-    concaveTruncation a b s ≤ b :=
-  ((monotone_concaveTruncation a b (le_max_left s b)).trans_eq
-    (concaveTruncation_of_right_le hab (le_max_right s b))).trans
-    (concaveTruncation_le_self hab.le b)
 
 /-- For `a ≤ b`, the concave truncation falls short of the identity by at most
 `(s - a) ^ 2 / (b - a)`. -/

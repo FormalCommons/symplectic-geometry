@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Topology.UnitInterval.Half
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # Hamiltonian holonomy and Hamiltonian curvature
@@ -263,7 +264,7 @@ theorem mpullback_mextDeriv_transportedCylinder_eq_deriv_sub {τ : SmoothTwoForm
         ![hD.horizontalLiftField v₁ (hD.transportedCylinder e Δ c (s, t, θ')),
           hD.horizontalLiftField v₂ (hD.transportedCylinder e Δ c (s, t, θ'))]) θ -
       τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-        ![hD.curvature v₁ v₂ (hD.transportedCylinder e Δ c (s, t, θ)),
+        ![hD.curvatureField v₁ v₂ (hD.transportedCylinder e Δ c (s, t, θ)),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)] := by
   have hsplit := mextDeriv_mfderiv_transportedCylinder_eq (hD := hD) hτ hf hfp he_symm hΔ hc
     hs h₁ h₂ (θ := θ)
@@ -280,8 +281,10 @@ theorem mpullback_mextDeriv_transportedCylinder_eq_deriv_sub {τ : SmoothTwoForm
       (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y])
       (C (s, t, θ)) :=
     SmoothForm.mdifferentiableAt_apply_two τ
-      (hD.mdifferentiableAt_horizontalLiftField (by simp) ((hf _).of_le (by simp)) hv₁)
-      (hD.mdifferentiableAt_horizontalLiftField (by simp) ((hf _).of_le (by simp)) hv₂)
+      (hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt (by simp) ((hf _).of_le (by simp))
+        hv₁)
+      (hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt (by simp) ((hf _).of_le (by simp))
+        hv₂)
   have hpb : mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (mextDeriv τ.val) (s, t, θ)
       ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] =
         mextDeriv τ.val (C (s, t, θ)) ![mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (s, t, θ) (1, 0, 0),
@@ -346,7 +349,7 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
       deriv g θ - mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (mextDeriv τ.val) (s, t, θ)
         ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] := by
     rw [cylinderCurvatureIntegrand_def,
-      ← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp))
+      ← hD.curvatureField_contMDiffExtend (by simp) ((hf _).of_le (by simp))
         (hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs
           t θ) u₁ u₂,
       mpullback_mextDeriv_transportedCylinder_eq_deriv_sub (hD := hD) hτD hτ hf hfp
@@ -372,7 +375,7 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
     congrArg (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y])
       (hD.transportedCylinder_add_one hcp s t θ)
   have hderiv : ∫ θ in 0..1, deriv g θ = 0 := by
-    simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0)
+    simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0) hg.continuous.continuousOn
       (fun θ _ ↦ hg.differentiable (by simp) θ)
       ((hg.continuous_deriv (by simp)).intervalIntegrable _ _)
   rw [intervalIntegral.integral_congr fun θ _ ↦ hpt θ,
@@ -484,7 +487,7 @@ theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
     have hfd : MDifferentiableAt IM 𝓘(ℝ) (fun y ↦ f (e' y).2) (C (s, t, θ)) :=
       ((hfs _).mdifferentiableAt (by simp)).comp _ hsnd
     rw [cylinderCurvatureIntegrand_def,
-      ← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
+      ← hD.curvatureField_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
       hD.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (by simp) hA hτ hy
         ((hv₁ _).of_le (by simp)) ((hv₂ _).of_le (by simp)) hX (hp θ)
         (hD.mfderiv_transportedCylinder_apply_mem_ker (by simp) (hf.of_le (by simp)) hfp
@@ -494,7 +497,7 @@ theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
   have hgp : Periodic (fun θ ↦ f (e' (C (s, t, θ))).2) 1 := fun θ ↦ by
     simp only [C, hD.transportedCylinder_add_one hcp]
   rw [intervalIntegral.integral_congr fun θ _ ↦ hpt θ]
-  simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0)
+  simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0) hg.continuous.continuousOn
     (fun θ _ ↦ hg.differentiable (by simp) θ)
     ((hg.continuous_deriv (by simp)).intervalIntegrable _ _)
 

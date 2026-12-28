@@ -20,11 +20,11 @@ flow, but the definition is not exposed to `module` files, so the equality is pr
 from `flow_apply` and `globalFlow_apply`.
 
 It also records that, as functions, the time-`t` diffeomorphisms of these flows are their
-time-`t` maps, and that the flow of an adapted pseudo-gradient is the maximal flow `flowOf X`, so
-that results about `flowOf`, such as the smoothness in a parameter of
-`SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic`, apply to it. The library's
-`SymplecticGeometry.IsWeinsteinStructure.flowOf_eq_flow` is the same rewrite for Weinstein
-structures.
+time-`t` maps. Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.flowOf_eq_flow` says that the flow
+of an adapted pseudo-gradient is the maximal flow `flowOf X`, so that results about `flowOf`, such
+as the smoothness in a parameter of `SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic`,
+apply to it; the library's `SymplecticGeometry.IsWeinsteinStructure.flowOf_eq_flow` is the same
+rewrite for Weinstein structures.
 
 Finally, it records facts about the orbits of regular points. Near a regular point `x`, `f` strictly
 decreases along the orbit of every point near `x`, since it drops by time `1` along the orbit of
@@ -39,7 +39,6 @@ that meet a regular level, are in
 
 * `TauCeti.IsAdaptedPseudoGradient.flow_eq_globalFlow` and
   `TauCeti.IsBottAdaptedPseudoGradient.flow_eq_globalFlow`: `hX.flow = globalFlow X _ _`.
-* `TauCeti.IsAdaptedPseudoGradient.flowOf_eq_flow`: `flowOf X = ⇑hX.flow`.
 * `TauCeti.IsBottAdaptedPseudoGradient.coe_flowDiffeomorph` and
   `TauCeti.IsAdaptedPseudoGradient.coe_flowDiffeomorph`: `⇑(hX.flowDiffeomorph t) = hX.flow t`.
 * `TauCeti.IsAdaptedPseudoGradient.eventually_strictAnti_flow_of_mfderiv_ne_zero`: `f` strictly
@@ -74,14 +73,6 @@ theorem IsAdaptedPseudoGradient.flow_eq_globalFlow {f : M → ℝ}
     {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsAdaptedPseudoGradient f X) :
     hX.flow = globalFlow X (hX.contMDiff.of_le (by simp)) hX.isCompleteVectorField :=
   Flow.ext fun t y ↦ by rw [hX.flow_apply, globalFlow_apply]
-
-/-- The maximal flow `flowOf X` of an adapted pseudo-gradient `X` on a compact manifold is its
-flow `hX.flow`. -/
-theorem IsAdaptedPseudoGradient.flowOf_eq_flow {f : M → ℝ}
-    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsAdaptedPseudoGradient f X) :
-    flowOf X = ⇑hX.flow := by
-  funext t x
-  rw [hX.flow_apply, flowOf_apply]
 
 /-- As a function, the time-`t` diffeomorphism of the flow of a pseudo-gradient adapted to `f` in
 the Morse–Bott sense is the time-`t` map of the flow. -/
@@ -134,7 +125,7 @@ theorem IsAdaptedPseudoGradient.exists_mem_Icc_apply_flowOf_mem_Ioo
     (hx₂ : f (flowOf X₀ T x) < c₂) :
     ∃ σ₀ ∈ Icc 0 T, f (flowOf X₀ σ₀ x) ∈ Ioo c₁ c₂ ∧
       ∀ u ∈ Icc 0 T, flowOf X₀ u x = flowOf X₀ σ₀ x → u = σ₀ := by
-  rw [hX₀.flowOf_eq_flow] at hx₂ ⊢
+  simp only [hX₀.flowOf_eq_flow] at hx₂ ⊢
   set g : ℝ → ℝ := fun t ↦ f (hX₀.flow t x)
   have hanti : StrictAnti g := hX₀.strictAnti_flow_of_mfderiv_ne_zero hx
   have hg0 : g 0 = f x := by simp [g]

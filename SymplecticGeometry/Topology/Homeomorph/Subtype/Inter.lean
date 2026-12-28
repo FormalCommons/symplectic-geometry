@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Constructions
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import TauCeti.Logic.Equiv.Basic
+public import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
 # A preimage in a subspace and an intersection
@@ -24,8 +25,8 @@ the inverse of `Equiv.Set.sep`): `Homeomorph.Set.preimageValInter_toEquiv` and
 Tau Ceti's `Homeomorph.Set.preimageVal` identifies the same preimage with `t` itself.
 
 Swapping the roles of `s` and `t`, the preimage of `t` in `s` and the preimage of `s` in `t` are
-homeomorphic, again by the map that keeps each point of `X` (`Homeomorph.Set.preimageValComm`).
-As a bijection this is Tau Ceti's `Equiv.subtypeSubtypeComm`
+homeomorphic, again by the map that keeps each point of `X`: Tau Ceti's
+`Homeomorph.Set.preimageValComm`. As a bijection this is Tau Ceti's `Equiv.subtypeSubtypeComm`
 (`Homeomorph.Set.preimageValComm_toEquiv`), and it is `Homeomorph.Set.preimageValInter s t`
 followed by the inverse of `Homeomorph.Set.preimageValInter t s`, through `s ∩ t = t ∩ s`
 (`Homeomorph.Set.preimageValComm_eq_trans`).
@@ -34,8 +35,6 @@ followed by the inverse of `Homeomorph.Set.preimageValInter t s`, through `s ∩
 
 * `Homeomorph.Set.preimageValInter`: the homeomorphism
   `(Subtype.val ⁻¹' t : Set s) ≃ₜ ↥(s ∩ t)`.
-* `Homeomorph.Set.preimageValComm`: the homeomorphism
-  `(Subtype.val ⁻¹' t : Set s) ≃ₜ (Subtype.val ⁻¹' s : Set t)`.
 -/
 
 public section
@@ -81,25 +80,9 @@ theorem preimageValInter_symm_apply_coe (y : ↥(s ∩ t)) :
     ((preimageValInter s t).symm y).val = ⟨y.val, y.property.1⟩ :=
   (rfl)
 
-/-- For subsets `s` and `t` of `X`, the preimage of `t` in the subspace `s` is homeomorphic to the
-preimage of `s` in the subspace `t`, by the map that sends a point to itself. -/
-def preimageValComm : (Subtype.val ⁻¹' t : Set s) ≃ₜ (Subtype.val ⁻¹' s : Set t) where
-  toFun x := ⟨⟨x.val.val, x.property⟩, x.val.property⟩
-  invFun y := ⟨⟨y.val.val, y.property⟩, y.val.property⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
-
-@[simp]
 theorem preimageValComm_apply_coe_coe (x : (Subtype.val ⁻¹' t : Set s)) :
-    ((preimageValComm s t x : t) : X) = x.val.val :=
-  (rfl)
-
-/-- The inverse of `Homeomorph.Set.preimageValComm s t` is `Homeomorph.Set.preimageValComm t s`. -/
-@[simp]
-theorem preimageValComm_symm : (preimageValComm s t).symm = preimageValComm t s :=
-  (rfl)
+    ((preimageValComm s t x : t) : X) = x.val.val := by
+  rw [preimageValComm_apply]
 
 /-- As a bijection, `Homeomorph.Set.preimageValComm` is Tau Ceti's `Equiv.subtypeSubtypeComm`
 for the predicates `· ∈ s` and `· ∈ t`. -/
@@ -107,7 +90,9 @@ theorem preimageValComm_toEquiv :
     (preimageValComm s t).toEquiv =
       Equiv.subtypeSubtypeComm (p := (· ∈ s)) (q := (· ∈ t)) (fun _ _ ↦ Iff.rfl)
         (fun _ _ ↦ Iff.rfl) :=
-  Equiv.ext fun x ↦ Subtype.ext <| Subtype.ext (Equiv.coe_coe_subtypeSubtypeComm_apply _ _ x).symm
+  Equiv.ext fun x ↦ by
+    rw [coe_toEquiv, preimageValComm_apply]
+    exact Subtype.ext <| Subtype.ext (Equiv.coe_coe_subtypeSubtypeComm_apply _ _ x).symm
 
 /-- `Homeomorph.Set.preimageValComm s t` passes through the intersection: it is
 `Homeomorph.Set.preimageValInter s t`, then `s ∩ t = t ∩ s`, then the inverse of
@@ -115,7 +100,9 @@ theorem preimageValComm_toEquiv :
 theorem preimageValComm_eq_trans :
     preimageValComm s t = ((preimageValInter s t).trans
       (Homeomorph.setCongr (Set.inter_comm s t))).trans (preimageValInter t s).symm :=
-  Homeomorph.ext fun _ ↦ (rfl)
+  Homeomorph.ext fun x ↦ by
+    rw [preimageValComm_apply]
+    rfl
 
 end Homeomorph.Set
 

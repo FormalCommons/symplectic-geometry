@@ -58,7 +58,7 @@ At `t = 1`, the cylinder is read through the holonomy diffeotopy `Φ`: for `s �
 `X_s` of `Φ` is a derivative on `[0, 1]`, one-sided at the ends. The two are compared through the
 fibre coordinate `r ↦ (e (C (r, 1, θ))).2`, a curve on `ℝ` that extends `r ↦ Φ (r, c θ)` and is
 differentiable at every `s ∈ [0, 1]`, so that its derivative there is `X_s`
-(`TauCeti.Diffeotopy.velocity_apply_eq_mfderiv`); two maps differentiable at `s` that agree on
+(`TauCeti.Diffeotopy.velocity_apply_eq_mfderiv_of_eq`); two maps differentiable at `s` that agree on
 `[0, 1]` have the same derivative there, as in the proof that the cylinder does not move in `s` at
 `t = 0`.
 
@@ -774,7 +774,7 @@ theorem mfderiv_transportedCylinder_one_apply (hf : ContMDiff IM IB ∞ proj)
     mdifferentiableAt_snd.comp (s : ℝ) (hed.comp (s : ℝ) (hCd.comp (s : ℝ) hι.mdifferentiableAt))
   have hgΦ (r : unitInterval) : g r = Φ (r, c θ) := by
     rw [hgdef]; dsimp only; rw [hC1 r, e.apply_symm_apply' hx]
-  have hX := Φ.velocity_apply_eq_mfderiv (by simp) hgΦ hg
+  have hX := Φ.velocity_apply_eq_mfderiv_of_eq (by simp) hgΦ hg
   have hesd : MDifferentiableAt (IB.prod IF) IM e.toOpenPartialHomeomorph.symm (x, g s) :=
     (he.contMDiffOn_symm.contMDiffAt
       (e.open_target.mem_nhds (e.mem_target.2 hx))).mdifferentiableAt (by simp)

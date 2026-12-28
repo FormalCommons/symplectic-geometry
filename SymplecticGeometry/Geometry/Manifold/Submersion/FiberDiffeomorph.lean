@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.LocalAtTarget
 public import TauCeti.Geometry.Manifold.RegularValue.ManifoldLevel
-public import SymplecticGeometry.Geometry.Manifold.RegularValue.Submersion
+public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable

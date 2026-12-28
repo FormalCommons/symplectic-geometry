@@ -42,8 +42,6 @@ when the normalized coordinates below or from index `λ` vanish.
   for the inverse of the normalized coordinates.
 * `TauCeti.MorseChart.norm_normalizedCoord_sq`: the squared norm of the normalized coordinates is
   half the sum of the squares of the coordinates of `φ`.
-* `TauCeti.MorseChart.forall_normalizedCoord_eq_zero_iff`: the normalized coordinates of index at
-  least `λ` vanish exactly when the coordinates of positive weight do.
 * `TauCeti.MorseChart.take_normalizedCoord_manifoldMorseIndex`: the first `λ` normalized
   coordinates of a vector are its coordinates of negative weight, read in
   `EuclideanSpace ℝ (Fin λ)`; so they vanish exactly when those do
@@ -149,24 +147,6 @@ coordinates of the Morse chart. -/
 theorem norm_normalizedCoord_sq (v : E) :
     ‖φ.normalizedCoord v‖ ^ 2 = 2⁻¹ * ∑ i, φ.coord v i ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, inner_normalizedCoord, Matrix.dotProduct_self_eq_sum_sq]
-
-/-- The normalized coordinates of index at least the Morse index vanish exactly when the
-coordinates of positive weight do. -/
-theorem forall_normalizedCoord_eq_zero_iff (v : E) :
-    (∀ k : Fin (finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val →
-        φ.normalizedCoord v k = 0) ↔
-      ∀ i, ¬φ.weight i < 0 → φ.coord v i = 0 := by
-  have hw (k : Fin (finrank ℝ E)) :
-      ¬φ.weight (Tuple.sort φ.weight k) < 0 ↔ manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val := by
-    rw [φ.weight_sort_apply]
-    split_ifs with h <;> norm_num <;> omega
-  simp only [normalizedCoord_apply, mul_eq_zero, inv_eq_zero, Real.sqrt_eq_zero',
-    show ¬(2 : ℝ) ≤ 0 by norm_num, false_or]
-  refine ⟨fun H i hi ↦ ?_, fun H k hk ↦ H _ ((hw k).2 hk)⟩
-  have hi' : Tuple.sort φ.weight ((Tuple.sort φ.weight).symm i) = i :=
-    (Tuple.sort φ.weight).apply_symm_apply i
-  rw [← hi'] at hi ⊢
-  exact H _ ((hw _).1 hi)
 
 /-- The first `k` normalized coordinates of a vector `v`, `k` being the Morse index, are its
 coordinates of negative weight read in `ℝᵏ` by `φ.negativeNormalizedCoord`. -/

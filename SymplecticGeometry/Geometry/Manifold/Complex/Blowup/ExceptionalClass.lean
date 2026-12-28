@@ -61,7 +61,7 @@ can use it with no conversion.
 * `SymplecticGeometry.Blowup.exceptionalClass_restrict_divisor_eq_complexEulerClass`: the
   restriction of `e` to the exceptional divisor is the Euler class of the tautological line, and
   `SymplecticGeometry.Blowup.exceptionalClass_restrict_divisor`: in integral cohomology it is
-  `-h`, minus the hyperplane class `Projectivization.hyperplaneClass`.
+  `-h`, minus the hyperplane class `Projectivization.integralHyperplaneClass`.
 * `SymplecticGeometry.Blowup.singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero`:
   for `1 ≤ n` the real image of `e` in `H²(Blowup c; ℝ)` is not zero: its restriction to the
   divisor is minus the hyperplane class (`exceptionalClass_restrict_divisor`), whose real image is
@@ -328,7 +328,8 @@ theorem exceptionalClass_restrict_divisor_eq_complexEulerClass :
 /-- **The restriction of the exceptional class to the exceptional divisor is minus the hyperplane
 class**: in integral cohomology, `ι^* e = -h` for the inclusion `ι = divisorRealEmbedding c` of
 the exceptional divisor `ℙ ℂ (Fin (n + 1) → ℂ)` and its hyperplane class `h`
-(`Projectivization.hyperplaneClass`). It holds for every `n`, and for a complex manifold `M` and a
+(`Projectivization.integralHyperplaneClass`). It holds for every `n`, and for a complex manifold
+`M` and a
 holomorphic chart `c` through `Blowup.instFactMemMaximalAtlasReal`. With
 `exceptionalClass_pairing_compl` it is the third statement of the milestone below; the second is
 `Blowup.nonempty_orientationPreserving_diffeomorph_connectedSum`, the blowup as an oriented
@@ -343,8 +344,9 @@ theorem exceptionalClass_restrict_divisor :
         (TopCat.singularCohomologyMap
           (TopCat.ofHom ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩)
           2 (exceptionalClass c)) =
-      -Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
-  rw [exceptionalClass_restrict_divisor_eq_complexEulerClass, Projectivization.hyperplaneClass_def,
+      -Projectivization.integralHyperplaneClass (Fin (n + 1) → ℂ) := by
+  rw [exceptionalClass_restrict_divisor_eq_complexEulerClass,
+    Projectivization.integralHyperplaneClass_def,
     neg_neg]
 
 /-- **The real exceptional class is nonzero when `1 ≤ n`**: for the blowup of a manifold of

@@ -255,7 +255,8 @@ theorem contMDiffAt_levelPoint {a b x : M}
   rw [hX.levelPoint_def] at hf hgv
   rw [funext (hX.levelPoint_def d)]
   exact contMDiffAt_flow_levelCrossingTime hn (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOfPred_apply_flow_eq
+    hX.isCompleteVectorField (funext₂ hX.flowOf_eq_flow)
+    (hX.eventually_subsingleton_setOfPred_apply_flow_eq
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
 
@@ -272,7 +273,8 @@ theorem ker_mfderiv_levelPoint {a b x : M}
   rw [hX.levelPoint_def] at hf hgv
   rw [funext (hX.levelPoint_def d)]
   exact ker_mfderiv_flow_levelCrossingTime (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOfPred_apply_flow_eq
+    hX.isCompleteVectorField (funext₂ hX.flowOf_eq_flow)
+    (hX.eventually_subsingleton_setOfPred_apply_flow_eq
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
 
@@ -293,7 +295,8 @@ theorem mfderiv_levelPoint_apply {a b x : M}
   rw [hX.levelPoint_def] at hf hgv
   rw [funext (hX.levelPoint_def d)]
   exact mfderiv_flow_levelCrossingTime_apply (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOfPred_apply_flow_eq
+    hX.isCompleteVectorField (funext₂ hX.flowOf_eq_flow)
+    (hX.eventually_subsingleton_setOfPred_apply_flow_eq
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv u
 

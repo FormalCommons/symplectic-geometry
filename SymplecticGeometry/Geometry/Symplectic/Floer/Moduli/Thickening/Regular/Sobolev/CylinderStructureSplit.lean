@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.FlowStructureDeriv
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
+import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization.Smul
 
 /-!
 # The cylinder linearization: the frozen structure and Hamiltonian, and their motion

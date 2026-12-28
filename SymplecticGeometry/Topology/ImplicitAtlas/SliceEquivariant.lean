@@ -148,7 +148,8 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
   have hS := (𝒜.isNormalCoordinate_regLocusSlice h).isHom_sliceOrientationSheafIso_hom k
     (𝒜.regLocusAct J) (𝒜.mapsTo_regLocusAct_regLocusSlice h) _ fun g y ↦ by
       rw [𝒜.coe_regLocusAct_apply]
-      exact 𝒜.kuranishiSdiff_act I J g y
+      simpa only [MonoidHom.comp_apply, Finset.coe_restrict₂MonoidHom] using
+        𝒜.kuranishiSdiff_act I g y
   have hL := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ (𝒜.regLocusAct I)

@@ -43,7 +43,7 @@ multiplication by `Complex.I`, so they are complex-linear isomorphisms onto the 
 (`TauCeti.Bundle.ContinuousComplexStructure.fiberEquivOfCommuteI`), continuous on total spaces;
 by Tau Ceti's `TauCeti.complexEulerClass_eq_of_fiberwise` the two Euler
 classes agree. The Euler class of the tautological line is minus the hyperplane class
-(`Projectivization.hyperplaneClass_def`), which takes the value `1` on `[ℂℙ¹]`
+(`Projectivization.integralHyperplaneClass_def`), which takes the value `1` on `[ℂℙ¹]`
 (`Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`).
 
 For the almost complex blowup, the map `Blowup.lift c` is pseudoholomorphic along the exceptional
@@ -113,7 +113,7 @@ theorem selfIntersectionNumber_zeroSection
     complexEulerClass_eq_of_fiberwise (finrank_self ℂ) (finrank_self ℂ)
       (J.continuous_fiberEquivOfCommuteI _ he ℂ (continuous_normalSpaceZeroSectionRealEquiv hn)),
     ← neg_neg (((TopCat.of _).uliftIntegralCohomologyIso _).hom _),
-    ← Projectivization.hyperplaneClass_def, map_neg,
+    ← Projectivization.integralHyperplaneClass_def, map_neg,
     Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass]
 
 end BlowupModel
