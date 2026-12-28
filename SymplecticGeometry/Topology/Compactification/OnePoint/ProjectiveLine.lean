@@ -75,13 +75,19 @@ theorem ofHomogeneous_def (u : Fin 2 → K) :
     ofHomogeneous u = projDiv (u 0 : OnePoint K) (u 1 : OnePoint K) :=
   (rfl)
 
+/-- Multiplying both terms of a quotient of finite points by a nonzero scalar does not change
+the quotient, also when the second term is `0`. -/
+theorem coe_mul_projDiv_coe_mul {c : K} (hc : c ≠ 0) (a b : K) :
+    projDiv ((c * a : K) : OnePoint K) ((c * b : K) : OnePoint K) =
+      projDiv (a : OnePoint K) (b : OnePoint K) := by
+  by_cases h : b = 0
+  · rw [h, mul_zero, coe_projDiv_coe_zero, coe_projDiv_coe_zero]
+  · rw [coe_projDiv_coe _ h, coe_projDiv_coe _ (mul_ne_zero hc h), mul_div_mul_left _ _ hc]
+
 /-- Rescaling the coordinates by a nonzero scalar does not change the point. -/
 theorem ofHomogeneous_smul_of_ne_zero {c : K} (hc : c ≠ 0) (u : Fin 2 → K) :
     ofHomogeneous (c • u) = ofHomogeneous u := by
-  simp only [ofHomogeneous_def, Pi.smul_apply, smul_eq_mul]
-  by_cases h : u 1 = 0
-  · rw [h, mul_zero, coe_projDiv_coe_zero, coe_projDiv_coe_zero]
-  · rw [coe_projDiv_coe _ h, coe_projDiv_coe _ (mul_ne_zero hc h), mul_div_mul_left _ _ hc]
+  simp only [ofHomogeneous_def, Pi.smul_apply, smul_eq_mul, coe_mul_projDiv_coe_mul hc]
 
 /-- The point with homogeneous coordinates `![a, 1]` is `a`. -/
 @[simp]

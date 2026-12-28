@@ -730,8 +730,8 @@ theorem coe_simplexFacet (i : Fin (n + 2)) :
 
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has `n + 1` vertices. -/
 theorem card_simplexFacet (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card = n + 1 := by
-  rw [coe_simplexFacet, Finset.card_erase_of_mem (Finset.mem_univ _), card_univ_simplex,
-    Nat.add_sub_cancel_right (n + 1) 1]
+  rw [simplexFacet_def, card_stdSimplexFacet, Fintype.card_ulift, Fintype.card_fin,
+    Nat.add_sub_cancel]
 
 /-- The number of vertices of the face opposite to a vertex of the standard `(n + 1)`-simplex,
 less one, is `n`: this is the dimension of the standard simplex that `simplexFaceIso`
@@ -741,8 +741,9 @@ theorem card_simplexFacet_sub_one (i : Fin (n + 2)) : (simplexFacet.{u} i).val.c
 
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has dimension `n`. -/
 theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
-    (simplex.{u} (n + 1)).dim (simplexFacet i) = n := by
-  rw [simplex_dim, card_simplexFacet_sub_one]
+    (simplex.{u} (n + 1)).dim (simplexFacet i) = n :=
+  (stdSimplex_dim_stdSimplexFacet _).trans <| by
+    rw [Fintype.card_ulift, Fintype.card_fin]; omega
 
 /-- Faces opposite to distinct vertices are distinct. -/
 theorem simplexFacet_injective : Function.Injective (simplexFacet.{u} (n := n)) := fun i j h => by
@@ -753,19 +754,8 @@ theorem simplexFacet_injective : Function.Injective (simplexFacet.{u} (n := n)) 
 a vertex. -/
 theorem exists_simplexFacet_eq {s : (simplex.{u} (n + 1)).Idx}
     (hs : (simplex.{u} (n + 1)).dim ⊤ = (simplex.{u} (n + 1)).dim s + 1) :
-    ∃ i, simplexFacet i = s := by
-  rw [simplex_dim_top, simplex_dim] at hs
-  -- `s` is a proper stratum, so it lies in the face opposite to some vertex `v`, and has as many
-  -- vertices as that face.
-  have hne : s ≠ ⊤ := fun h => by
-    rw [h, coe_top_simplex, card_univ_simplex] at hs
-    omega
-  obtain ⟨⟨v⟩, hv⟩ := exists_le_stdSimplexFacet hne
-  rw [← simplexFacet_def] at hv
-  refine ⟨v, (Subtype.ext (Finset.eq_of_subset_of_card_le (Subtype.coe_le_coe.mpr hv) ?_)).symm⟩
-  rw [card_simplexFacet]
-  have := s.property.card_pos
-  omega
+    ∃ i, simplexFacet i = s :=
+  (exists_stdSimplexFacet_eq hs).elim fun ⟨i⟩ hi => ⟨i, (simplexFacet_def i).trans hi⟩
 
 /-- The increasing enumeration of the vertices of the face opposite to `i` is `Fin.succAbove i`,
 up to the cast along the number of its vertices. -/
