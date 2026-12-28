@@ -59,7 +59,7 @@ The equivariance is checked on germs at the points of the regular locus of the b
 There it follows from the germ lemma of the map, the germs of the equivariant structure of the
 orientation sheaf (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`),
 the naturality of `orientationSheafBoundaryMap` under homeomorphisms
-(`SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph'`) and the equivariance of the
+(`SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph`) and the equivariance of the
 stalk comparison with the boundary atlas
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso_hom_comp_act`). In the
 case `regLocusDim I = 0` the map is zero, which is equivariant for any structures
@@ -284,16 +284,23 @@ theorem regLocusOrientationSheafBoundaryMap_app_germ (I : Finset A)
         (𝒜.regLocusBoundaryOrientationStalkIso k I hf x).hom := by
   let := 𝒜.regLocusChartedSpace I
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  have hP := TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom
+  have hP := congrArg (fun φ ↦ φ.hom.app (op U)) (TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app
     (C := ModuleCat.{w} k) (𝒜.regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion I hf)
     (orientationSheaf k
       (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
         (𝒜.regLocus I))
       𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
-        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))) U
-  simp only [TopCat.Sheaf.pushforwardObjObjIso_hom_def] at hP
-  -- the identities are those of objects that agree only after unfolding the pushforward
-  replace hP := ((Category.comp_id _).symm.trans hP).trans (Category.id_comp _)
+        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))))
+  rw [TopCat.Sheaf.eqToHom_hom_app] at hP
+  -- read that `eqToHom` of section objects as the restriction of the sheaf along `k⁻¹ U = ...`,
+  -- the form that `TopCat.Presheaf.germ_res'` takes below
+  replace hP := hP.trans (eqToHom_map (orientationSheaf k
+      (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
+        (𝒜.regLocus I))
+      𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
+        ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))).obj
+    (by rw [Functor.op_obj, Functor.op_obj, Functor.op_obj, unop_op, ← Opens.map_comp_obj,
+      𝒜.regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion I hf])).symm
   rw [𝒜.regLocusOrientationSheafBoundaryMap_of_ne_zero k I hf,
     ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
@@ -461,10 +468,15 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
       (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm]
   erw [Category.assoc (TopCat.Presheaf.germ _ _ _ _)]
   refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  -- the germ lemma, with the transports of `𝒜.regLocusAct I g` in the `IsHomeomorph` form of
+  -- this statement
+  have hG := orientationSheafBoundaryMap_germ_homeomorph k hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusAct I g) V x hV
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
+    orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hG
   exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
-    ((eq_whisker
-      (orientationSheafBoundaryMap_germ_homeomorph' k hf _ (𝒜.regLocusAct I g) V x hV).symm
-      _).trans ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
+    ((eq_whisker hG.symm _).trans ((Category.assoc _ _ _).trans
+      (whisker_eq _ (Category.assoc _ _ _))))
 
 /-- **The boundary map of the orientation sheaf of `X_I^reg` is `Γ_I`-equivariant**, from the
 equivariant structure `regLocusOrientationSheafEquivariantStructure` of the orientation sheaf of
