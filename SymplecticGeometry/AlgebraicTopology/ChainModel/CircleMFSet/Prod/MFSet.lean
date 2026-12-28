@@ -389,6 +389,9 @@ variable (Y M M' M'')
 /-- The **associator of the product of a circle MF-set with MF-sets**,
 `(Y × M) × M' ≅ Y × (M × M')`: both morphisms are the identity on the space of `Y`, have shift
 `0`, and are the associator `MFSet.prodAssoc` of the MF-sets of bases and its inverse. -/
+-- Exposed so that its maps of indices are those of `MFSet.prodAssoc` by definition, which the
+-- statement of `prodMFSetAssoc_hom_base_iso_apply` needs.
+@[expose]
 def prodMFSetAssoc : (Y.prodMFSet M).prodMFSet M' ≅ Y.prodMFSet (M.prod M') :=
   isoOfBaseIso (Homeomorph.refl _) (fun _ _ => rfl) (MFSet.prodAssoc Y.base M M') fun p n => by
     rw [Homeomorph.refl_apply, id_eq]
@@ -407,6 +410,15 @@ theorem prodMFSetAssoc_hom_spaceMap :
 @[simp]
 theorem prodMFSetAssoc_hom_base :
     Hom.base (prodMFSetAssoc Y M M').hom = (MFSet.prodAssoc Y.base M M').hom :=
+  (rfl)
+
+-- Stated on points, since `prodMFSetAssoc_hom_base` cannot rewrite inside the dependently typed
+-- isomorphisms of cells; a pre-lemma, as `prodBaseProdAssoc_hom_iso_apply` in
+-- `CircleMFSet/Prod/MixedAssoc.lean`.
+@[simp↓]
+theorem prodMFSetAssoc_hom_base_iso_apply (p : (Y.base.ι × M.ι) × M'.ι)
+    (x : ((Y.base.prod M).prod M').cell p) :
+    (Hom.base (prodMFSetAssoc Y M M').hom).iso p x = (MFSet.prodAssoc Y.base M M').hom.iso p x :=
   (rfl)
 
 @[simp]
