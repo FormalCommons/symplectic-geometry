@@ -36,11 +36,13 @@ this is a map of complexes, built over `ℤ` and base changed to a commutative r
 functorial in `f`.
 
 The definitions and proofs follow those of the pushforward of chains of MF-sets in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward`, with the same names:
-`SymplecticGeometry.MFSet.Generator.pushforward`, `SymplecticGeometry.MFSet.intChainsPushforward`,
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward`, adapted to the
+generators of the family of equivariant maps. The counterpart of
+`SymplecticGeometry.MFSet.Generator.pushforward` is
+`SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward`; the chain-level declarations
+`SymplecticGeometry.MFSet.intChainsPushforward`,
 `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`,
-`SymplecticGeometry.MFSet.chainsPushforward` and their lemmas are adapted here to the generators
-of the family of equivariant maps.
+`SymplecticGeometry.MFSet.chainsPushforward` and their lemmas keep their names here.
 
 ## Main definitions
 
@@ -153,6 +155,18 @@ theorem pushforward_idx {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Gen
 theorem pushforward_val {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Generator n) :
     (pushforward f g).val = EquivariantCellMap.pushforward (X := X) f g.val :=
   (rfl)
+
+/-- The map of the image of a generator `g` under `f` is the map of `g` after the inverse of the
+isomorphism of total cells of `f` at its index, followed by the map of spaces of `f` on the second
+component. It is a `simp` lemma that fires before `pushforward_val` rewrites the element, since
+after that rewrite the index of the map is no longer `(Hom.base f).map g.idx` syntactically. -/
+@[simp↓]
+theorem pushforward_val_map_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Generator n)
+    (p : (Z.circleCell ((Hom.base f).map g.idx)).total) :
+    EquivariantCellMap.map (X := X) (pushforward f g).val p =
+      Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val
+        (inv (CircleCell.Hom.totalIso (Hom.cellHom f g.idx)) p)) :=
+  EquivariantCellMap.pushforward_map_apply f g.val p
 
 /-- The image of a generator under the identity of a circle MF-set is the generator. -/
 @[simp]
