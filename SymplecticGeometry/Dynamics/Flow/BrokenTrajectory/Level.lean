@@ -433,9 +433,7 @@ theorem brokenTrajectoryLevelPoint_mem_of_mem_trajectoryRecords
     (hw : w ∈ φ.trajectoryRecords f p r c) (ha : a ∈ Ioo (f r) (f p)) :
     φ.brokenTrajectoryLevelPoint f p r c w a ∈ φ.unstableSet p ∩ φ.stableSet r := by
   obtain ⟨y, hy, hwy⟩ := mem_trajectoryRecords.1 hw
-  have hxc : ∀ (j : Fin 2) t, φ t (![p, r] j) = ![p, r] j := fun j t ↦ by
-    fin_cases j
-    exacts [fixed_of_mem_unstableSet hy.1 t, fixed_of_mem_stableSet hy.2 t]
+  have hxc := fixed_of_chain (x := ![p, r]) (z := ![y]) fun j ↦ by fin_cases j; exact hy
   exact (brokenTrajectoryLevelPoint_mem_unstableSet_inter_stableSet (k := 1) (x := ![p, r])
     (z := ![y]) hf hstrict hdense rfl rfl hxc (fun j ↦ by fin_cases j; exact hpr)
     (fun j ↦ by fin_cases j; exact hy) (fun i ↦ ⟨(hwy i).1, 0, (hwy i).2⟩) (j := 0) ha).1
