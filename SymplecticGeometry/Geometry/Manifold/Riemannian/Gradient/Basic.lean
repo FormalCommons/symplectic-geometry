@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 
@@ -19,7 +20,8 @@ with `TauCeti.Manifold.contMDiffAt_mgradient` in place of its global form. It al
 Ceti's pointwise `TauCeti.Manifold.mgradient_neg` for whole functions.
 
 It shows that `f` decreases strictly in the direction of `-grad f` exactly away from its critical
-points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mgradient_pos_iff`.
+points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mgradient_pos_iff`,
+stated both with `df_x ≠ 0` and with `x ∉ criticalPoints I f`.
 
 ## Main results
 
@@ -28,6 +30,8 @@ points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mg
 * `SymplecticGeometry.mgradient_neg'`: `grad (-f) = -grad f` as vector fields.
 * `TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`: `df_x (-grad f x) < 0` exactly
   where `df_x ≠ 0`.
+* `TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints`: the same,
+  exactly off the critical points of `f`.
 -/
 
 public section
@@ -77,6 +81,12 @@ the differential does not vanish. -/
 theorem mvfderiv_apply_neg_mgradient_lt_zero_iff :
     mvfderiv I f x (-mgradient I f x) < 0 ↔ mvfderiv I f x ≠ 0 := by
   rw [map_neg, neg_lt_zero, mvfderiv_apply_mgradient_pos_iff]
+
+/-- The differential of `f` in the direction of its negative gradient is negative exactly off the
+critical points of `f`. -/
+theorem mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints :
+    mvfderiv I f x (-mgradient I f x) < 0 ↔ x ∉ criticalPoints I f :=
+  mvfderiv_apply_neg_mgradient_lt_zero_iff.trans TauCeti.mem_criticalPoints.not.symm
 
 end TauCeti.Manifold
 
