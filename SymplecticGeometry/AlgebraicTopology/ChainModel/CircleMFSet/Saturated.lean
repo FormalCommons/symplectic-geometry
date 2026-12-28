@@ -375,7 +375,7 @@ theorem exists_saturated_embedding (Y : CircleMFSet.{0}) (hY : Y.base.HasCollare
   exists_saturated_embedding_of_contractible
     (E := MilnorTotalSpace (Y.space ⊕ Circle))
     (hasPrincipalOrbitBundle_def.mpr (exists_principalBundle_milnorTotalSpace
-      (hasPrincipalOrbitBundle_def.mp Y.exists_principalBundle.sum_self)))
+      (hasPrincipalOrbitBundle_def.mp Y.hasPrincipalOrbitBundle.sum_self)))
     ⟨fun y => MilnorTotalSpace.vertex 0 (Sum.inl y),
       (MilnorTotalSpace.continuous_vertex 0).comp continuous_inl⟩
     (fun g y => by
