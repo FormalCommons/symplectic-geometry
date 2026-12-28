@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
@@ -32,6 +33,12 @@ projection of a mark onto it
 component that lies between the components of two marks, the projections of these marks are
 distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
+Three labels see at most one component in this sense (`TreeCurve.eq_of_injective_pointToward`): on
+two components `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`
+or onto `w` at the flag point of the branch towards `v` (`TreeCurve.pointToward_eq_flagPoint_or`),
+so two of three marks would project to the same point on one of them. So the median is the
+component `TreeCurve.median` seen by the three labels, which the cross ratios of
+`StableCurve/Tree/CrossRatios.lean` use.
 The flag points depend only on the gluing data, so the tree `TreeCurve.withMarking C m` with
 another marking keeps them, and its projections are computed from the points of `m` and the flag
 points of `C`.
@@ -53,6 +60,7 @@ images onto the image of `v`.
   glued curve onto a component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
   component.
+* `SymplecticGeometry.StableCurve.TreeCurve.median`: the component seen by three labels.
 
 ## Main results
 
@@ -76,11 +84,17 @@ images onto the image of `v`.
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_fst_ne`: distinct marks project to
   distinct points of the component of the first.
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_compl_pointToward`: for four marks, there
-  is a component onto which the projections of the first three are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.injOn_compl_pointToward_median_init`: for four marks,
+  the projections of the first three onto the component they see are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.median_withMarking_congr`: two markings of the same
+  gluing data whose projections coincide alike see the same component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
   `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`, or onto `w` at
   the flag point of the branch towards `v`.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_injective_pointToward`: three labels see at most
+  one component.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_median_iff`, `isBetween_median`: the component
+  seen by three labels is the only one, and it is the median of the components of their marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.flagPointToward_vertexEquiv`: an isomorphism carries
   the flag point on a component toward another to the flag point on its image toward the image.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointTowardPoint_vertexEquiv`: an isomorphism
@@ -741,16 +755,6 @@ theorem exists_injOn_compl_pointTowardPoint {q : Fin 4 ↪ Option L} {k : Fin 4}
   simp only [hq', Option.elim_some] at hmn
   rw [hv hmn]
 
-/-- **A component on which three of four projections are distinct.** For four distinct labels,
-there is a component onto which the projections of the marks are injective away from the last
-position, that is, the projections of the first three marks are pairwise distinct; the median of
-the components of these three marks in the tree is one. This is the form that
-`crossRatios_eq_crossRatioExtend` takes. -/
-theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
-  obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.Embedding.init q)
-  exact ⟨v, Fin.injOn_compl_singleton_three_iff.2 (by simpa using Fin.injective_three_iff.1 hv)⟩
-
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
 at the flag point of `e`, or onto `w` at the flag point of `f`. -/
@@ -853,6 +857,98 @@ end PointToward
 theorem pointToward_ofConfig (p : L ↪ OnePoint ℂ) (v : (ofConfig p).V) (i : L) :
     (ofConfig p).pointToward v i = p i := by
   rw [pointToward_of_fst_eq (Subsingleton.elim _ _), marking_point_ofConfig]
+
+/-! ### The component seen by three labels -/
+
+section Median
+
+variable (C) in
+/-- **The component seen by three labels.** For three distinct labels `q`, the component of the
+tree onto which the marks of `q` project to pairwise distinct points. It is unique
+(`eq_median_iff`), and it is the median of the components of the three marks
+(`isBetween_median`). -/
+def median (q : Fin 3 ↪ L) : C.V :=
+  (C.exists_injective_pointToward q).choose
+
+/-- The marks of three labels project onto the component they see to pairwise distinct points. -/
+theorem injective_pointToward_median (q : Fin 3 ↪ L) :
+    Function.Injective fun k ↦ C.pointToward (C.median q) (q k) :=
+  (C.exists_injective_pointToward q).choose_spec
+
+/-- **Three labels see at most one component.** If the marks of three labels project to pairwise
+distinct points on the components `v` and `w`, then `v = w`: for `v ≠ w`, each mark
+projects onto `v` at the flag point of the branch towards `w` or onto `w` at the flag point of the
+branch towards `v`, and two of the three marks would do the same. -/
+theorem eq_of_injective_pointToward {q : Fin 3 → L} {v w : C.V}
+    (hv : Function.Injective fun k ↦ C.pointToward v (q k))
+    (hw : Function.Injective fun k ↦ C.pointToward w (q k)) : v = w := by
+  by_contra hvw
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
+  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne (Ne.symm hvw)
+  have h := fun k ↦ pointToward_eq_flagPoint_or he hes hf hfs (q k)
+  rcases h 0 with h0 | h0 <;> rcases h 1 with h1 | h1 <;> rcases h 2 with h2 | h2
+  all_goals first
+    | exact absurd (hv (h0.trans h1.symm)) (by decide)
+    | exact absurd (hv (h0.trans h2.symm)) (by decide)
+    | exact absurd (hv (h1.trans h2.symm)) (by decide)
+    | exact absurd (hw (h0.trans h1.symm)) (by decide)
+    | exact absurd (hw (h0.trans h2.symm)) (by decide)
+    | exact absurd (hw (h1.trans h2.symm)) (by decide)
+
+/-- **The component seen by three labels is the only one.** A component is the one seen by `q`
+exactly when the marks of `q` project onto it to pairwise distinct points. -/
+theorem eq_median_iff {q : Fin 3 ↪ L} {v : C.V} :
+    v = C.median q ↔ Function.Injective fun k ↦ C.pointToward v (q k) :=
+  ⟨fun h ↦ h ▸ injective_pointToward_median q,
+    fun h ↦ eq_of_injective_pointToward h (injective_pointToward_median q)⟩
+
+/-- **The component seen by three labels is their median.** A component that lies between the
+components of the marks of any two of the labels of `q` is the component seen by `q`. -/
+theorem median_eq_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
+    (h01 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 1)).1)
+    (h12 : (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 m
+      (C.marking.point (q 2)).1)
+    (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 2)).1) :
+    C.median q = m :=
+  (eq_median_iff.2 (injective_pointToward_of_isBetween h01 h12 h02)).symm
+
+/-- **The component seen by three labels lies between their marks.** It lies between the
+components of the marks of any two of the labels of `q`. -/
+theorem isBetween_median (q : Fin 3 ↪ L) :
+    (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
+        (C.marking.point (q 1)).1 ∧
+      (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 (C.median q)
+        (C.marking.point (q 2)).1 ∧
+      (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 (C.median q)
+        (C.marking.point (q 2)).1 := by
+  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
+    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
+  rw [median_eq_of_isBetween h01 h12 h02]
+  exact ⟨h01, h12, h02⟩
+
+variable (C) in
+/-- **The median depends only on the coincidences of projections.** Two markings of the same
+components and nodes under which the same pairs of marks project to the same point of each
+component give the same component seen by three labels. -/
+theorem median_withMarking_congr {L' : Type*} {mk mk' : Marking C.data L'}
+    (h : ∀ w a b, (C.withMarking mk).pointToward w a = (C.withMarking mk).pointToward w b ↔
+      (C.withMarking mk').pointToward w a = (C.withMarking mk').pointToward w b)
+    (q : Fin 3 ↪ L') :
+    (C.withMarking mk).median q = (C.withMarking mk').median q := by
+  refine (C.withMarking mk').eq_median_iff.2 fun k l hkl ↦ ?_
+  exact injective_pointToward_median (C := C.withMarking mk) q ((h _ _ _).2 hkl)
+
+/-- **Three of four projections onto the median are distinct.** For four distinct labels `q`, the
+projections of their marks onto the component seen by the first three, `Fin.Embedding.init q`,
+are injective away from the last position. -/
+theorem injOn_compl_pointToward_median_init (q : Fin 4 ↪ L) :
+    Set.InjOn (fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)) {3}ᶜ :=
+  Fin.injOn_compl_singleton_three_iff.2
+    (by simpa using Fin.injective_three_iff.1 (injective_pointToward_median (Fin.Embedding.init q)))
+
+end Median
 
 /-! ### Isomorphisms carry the projections -/
 
