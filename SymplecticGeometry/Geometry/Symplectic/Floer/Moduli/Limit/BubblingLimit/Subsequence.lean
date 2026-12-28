@@ -259,7 +259,33 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (fun a ↦ (hSL a).2.1) (fun a ↦ (hSL a).2.2.1) S u hSu lev iS s₀ t₀ P R U
     (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous)
     (fun j z ↦ by rw [hTc]; exact hSZ j z) hSP hSroot
-  sorry
+  -- 5. The energies.
+  have hEn := tendsto_energy_of_chain_of_bubbleLevelTree hω (fun ν ↦ x (ψ₁ ν))
+    (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
+    (fun ν j ↦ c (lev j).1 (lev j).2 (ψ₁ ν)) hlostF
+    (eventually_lt_abs_sub_of_cast_eq (x := fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hL (ψ₁ ν)) hchain' lev)
+    (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2) (Z := fun j ↦ Z (lev j).1 (lev j).2)
+    (v := fun j ↦ v' (lev j).1 (lev j).2) (m := fun j ↦ m (lev j).1 (lev j).2)
+    (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) (fun j ↦ hv'per _ _)
+    (fun j ↦ (hcyl' _ _).integrableOn) (fun j ↦ (hcyl' _ _).tendsto_setIntegral_ball)
+    (fun j ↦ (hcyl' _ _).tendstoLocallyUniformlyOn) hψ₂ f hp iS s₀ t₀
+    (fun d ↦ (SL d).totalEnergy) (fun j z ↦ (hT j z).1) R U P hEZ hEP hEroot
+  -- 6. The levels whose limits do not depend on `s` have bubbling points.
+  have hne : ∀ i, (∀ s s', ℓ (lev i).1 (lev i).2 s = ℓ (lev i).1 (lev i).2 s') →
+      (∀ s s' t, v' (lev i).1 (lev i).2 (s, t) = v' (lev i).1 (lev i).2 (s', t)) →
+      (Z (lev i).1 (lev i).2 ∪ P i).Nonempty := by
+    intro i _ hvc
+    obtain ⟨S', hS', ħ, hħ0, hev⟩ := hħ (lev i).1 (lev i).2
+    exact ((hcyl' _ _).nonempty_of_forall_apply_eq hS' hħ0
+      (hψ₁.tendsto_atTop.eventually hev) hvc).mono Finset.subset_union_left
+  -- 7. The bubbling limit.
+  refine ⟨ψ₁ ∘ ψ₂, hψ₁.comp hψ₂, BubblingLimit.ofLevels hN lev hlev ℓ v' hv'per hv'smooth
+    hv'floer o g ho₀ ho₁ hg₀ hg₁ hstart hend
+    (fun r j t ↦ (hchain' r).tendsto_atBot_prod_nhds_toLoop he.continuous he_inj (hconv' r) j t)
+    (fun r j t ↦ (hchain' r).tendsto_atTop_prod_nhds_toLoop he.continuous he_inj (hconv' r) j t)
+    Z P hZP R U hU hβ hne, ?_⟩
+  rw [BubblingLimit.energy_toTrajectory_ofLevels]
+  exact hEn
 
 end SymplecticGeometry.Floer.Trajectory
 
