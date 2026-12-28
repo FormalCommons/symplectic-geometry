@@ -22,8 +22,10 @@ strata of `x` and `y`, the subcomplex of `(s, t)` is the staircase product of th
 and its dimension is `X.dim s + Y.dim t`, so that `(s, t)` has codimension one exactly when one of
 `s` and `t` has codimension one and the other is the greatest stratum
 (`SymplecticGeometry.PLCell.prod_dim_top_eq_dim_add_one_iff`), so that a sum over them splits
-into two (`SymplecticGeometry.PLCell.finsum_codimOne_prod`). Its pseudomanifold conditions are
-those of staircase products (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`),
+into two (`SymplecticGeometry.PLCell.finsum_codimOne_prod`), and reduces to the first of them for
+a product with the model circle (`SymplecticGeometry.PLCell.finsum_codimOne_prod_circle`).
+Its pseudomanifold conditions are those of staircase products
+(`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`),
 and its stratification is the product of those of the factors
 (`SymplecticGeometry.PLCell.isStratification_prod`, by `TauCeti.IsStratification.prodMap`). The
 two projections are piecewise linear (`SymplecticGeometry.PLCell.isPLMap_prod_fst`), and send
@@ -362,6 +364,16 @@ theorem finsum_codimOne_prod {M : Type*} [AddCommMonoid M]
   rw [finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype, finsum_eq_sum_of_fintype,
     ← (codimOneProdEquiv X Y).symm.sum_comp, Fintype.sum_sum_type]
   simp only [codimOneProdEquiv_symm_inl, codimOneProdEquiv_symm_inr]
+
+/-- A sum over the strata of codimension one of the product of a cell `X` with the model circle
+is the sum over the strata `(s, ⊤)`, with `s` of codimension one in `X`: the circle has no stratum
+of codimension one (`SymplecticGeometry.PLCell.isEmpty_codimOne_circle`). -/
+theorem finsum_codimOne_prod_circle (X : PLCell.{0}) {M : Type*} [AddCommMonoid M]
+    (f : {u : (X.prod circle).Idx // (X.prod circle).dim ⊤ = (X.prod circle).dim u + 1} → M) :
+    ∑ᶠ u, f u =
+      ∑ᶠ s : {s : X.Idx // X.dim ⊤ = X.dim s + 1}, f ⟨((s.val, ⊤) : X.Idx × circle.Idx),
+          (prod_dim_top_eq_dim_add_one_iff _ _).mpr (Or.inl ⟨s.property, rfl⟩)⟩ := by
+  rw [finsum_codimOne_prod, finsum_of_isEmpty (α := {t : circle.Idx // _}), add_zero]
 
 /-- `prod_subcomplex` for a stratum given as a pair `(s, t)`. `simp [prod_subcomplex]` does not
 prove this: it reaches two sides that print alike but that it cannot identify. -/
