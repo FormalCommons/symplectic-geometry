@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GluingChart
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Smooth
 
 /-!
 # A remarking of the genus-zero chart at every point
@@ -19,12 +19,12 @@ For `1 ≤ r` and every point `b₀` of the base of the genus-zero chart
 
 The base of the chart is `Moduli (Fin 2 ⊕ Fin r)` and its smooth locus is
 `curveSmoothLocus (Fin 2 ⊕ Fin r)`, both re-modelled along `genusZeroModelEquiv r`
-(`GenusZeroChart/Model.lean`). On these spaces, `Smooth/Remark.lean` moves the auxiliary marks:
-`remarkBase` and `remarkMove`, with the labels `Fin 2` kept and the labels `Fin r` moved. A pair
-`(b, y)` of the chart is read as a pair of `Moduli (Fin 2 ⊕ Fin r)` and points of
+(`GenusZeroChart/Model.lean`). On these spaces, `Smooth/Remark/Basic.lean` moves the auxiliary
+marks: `remarkBase` and `remarkMove`, with the labels `Fin 2` kept and the labels `Fin r` moved. A
+pair `(b, y)` of the chart is read as a pair of `Moduli (Fin 2 ⊕ Fin r)` and points of
 `curveSmoothLocus (Fin 2 ⊕ Fin r)` by `genusZeroRemarkPair r`, a homeomorphism that is smooth
 for the two pairs of models (`contMDiff_genusZeroRemarkPair`), and it is a position of new marks
-of the chart exactly when its image is a position of `Smooth/Remark.lean`
+of the chart exactly when its image is a position of `Smooth/Remark/Basic.lean`
 (`mem_newMarkPositions_genusZeroChart_iff`).
 
 The open set of the remarking is the preimage of the open set of
@@ -53,7 +53,7 @@ with its marks, `remarkMove` is the identity (`StableCurve.remarkMove_markSectio
 ## Main results
 
 * `SymplecticGeometry.StableCurve.mem_newMarkPositions_genusZeroChart_iff`: the positions of new
-  marks of the chart are the pairs read as positions of `Smooth/Remark.lean`.
+  marks of the chart are the pairs read as positions of `Smooth/Remark/Basic.lean`.
 * `SymplecticGeometry.StableCurve.nonempty_remarking_genusZeroChart`: the genus-zero chart has a
   remarking at every point of its base.
 
@@ -121,7 +121,7 @@ theorem contMDiff_genusZeroRemarkPair :
       ((contMDiff_apply (i := j)).comp contMDiff_snd))
 
 /-- **The positions of new marks of the genus-zero chart** are the pairs whose reading on the
-universal curve is a position of `Smooth/Remark.lean` (`StableCurve.remarkPositions`). -/
+universal curve is a position of `Smooth/Remark/Basic.lean` (`StableCurve.remarkPositions`). -/
 theorem mem_newMarkPositions_genusZeroChart_iff
     {p : (genusZeroChart r).B × (Fin r → (genusZeroChart r).Y)} :
     p ∈ (genusZeroChart r).newMarkPositions r ↔
@@ -156,7 +156,7 @@ section RemarkIso
 variable {b : (genusZeroChart r).B} {x : Fin r → Σ i, ((genusZeroChart r).fibre b).X i}
 
 /-- A position of the auxiliary marks of the curve over `b`, lifted to the smooth locus, reads as
-a position of `Smooth/Remark.lean`. -/
+a position of `Smooth/Remark/Basic.lean`. -/
 theorem genusZeroRemarkPair_mem_remarkPositions
     (hx : x ∈ ((genusZeroChart r).fibre b).marking.auxiliaryPositions) :
     genusZeroRemarkPair r (b, (genusZeroChart r).normalizationLift b ∘ x) ∈

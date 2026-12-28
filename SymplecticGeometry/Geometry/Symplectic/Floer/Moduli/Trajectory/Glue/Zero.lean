@@ -121,10 +121,10 @@ theorem snd_glueZeroIso (p : Σ _ : (D.glue 0 0 h le_rfl).V, OnePoint ℂ) :
 component `u` of `D` to the point `z` of `u`. -/
 @[simp]
 theorem glueZeroIso_mk (u : D.V) (z : OnePoint ℂ) :
-    glueZeroIso h ⟨(D.toTreeCurve.smoothingComponentEquiv (D.glueParam 0 0) h
-        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u), z⟩ =
-      (⟨u, z⟩ : Σ _ : D.V, OnePoint ℂ) :=
-  TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero_mk _ _ _ _ _ u z
+    glueZeroIso h ⟨glueComponentEquiv h le_rfl (D.data.contractClass _ u), z⟩ =
+      (⟨u, z⟩ : Σ _ : D.V, OnePoint ℂ) := by
+  rw [glueComponentEquiv_def]
+  exact TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero_mk _ _ _ _ _ u z
 
 /-- The isomorphism `TrajectoryDomain.glueZeroIso` sends each branch of a node of the glued
 domain to the same branch of the node of `D` that it names. -/

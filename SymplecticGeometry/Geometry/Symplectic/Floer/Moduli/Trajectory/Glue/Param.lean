@@ -130,8 +130,7 @@ theorem transitionMatrix_branchMatrix_cylinders (τ : D.Flag → ℂ) {i i' : Fi
     · have hle : i ≤ l.castSucc := Fin.le_castSucc_iff.2 hlt
       have hb : (serreGraph D.data).IsBetween (D.cylinders i) (D.cylinders l.castSucc)
           (D.cylinders l.succ) :=
-        (D.isBetween_fst_marking_zero_cylinders_of_le (Fin.castSucc_le_succ l)).trans_left_right
-          (D.isBetween_fst_marking_zero_cylinders_of_le hle)
+        D.isBetween_cylinders_of_le hle (Fin.castSucc_le_succ l)
       have hs : (Finset.univ.filter fun l' : Fin D.length ↦ i ≤ l'.castSucc ∧
           l'.castSucc < l.succ) = insert l (Finset.univ.filter fun l' : Fin D.length ↦
             i ≤ l'.castSucc ∧ l'.castSucc < l.castSucc) := by
