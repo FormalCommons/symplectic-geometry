@@ -114,19 +114,22 @@ variable (B : MFSet.{0})
   (hc : ∀ i s, ((B.cell i).face s).triangulation.IsPLMap addCircle (c i s))
 
 /-- The face identification of `MFSet.circleShear` at a stratum `s` of `(B.cell i) × S¹`: the
-face at `s` is the product of the face of `B.cell i` at `s.1` with the circle
-(`PLCell.faceProdIso`), which is sheared by `c i s.1` (`PLCell.circleShear`) and then mapped by
-the face identification of `B` times the identity of the circle. -/
+face at `s = (s.1, ⊤)` is the product of the face of `B.cell i` at `s.1` with the circle
+(`PLCell.faceProdCircleIso`), which is sheared by `c i s.1` (`PLCell.circleShear`) and then mapped
+by the face identification of `B` times the identity of the circle. -/
 def circleShearFaceIso (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
     ((B.cell i).prod PLCell.circle).face s ⟶
       (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle :=
-  eqToHom (congrArg ((B.cell i).prod PLCell.circle).face
-      (Prod.ext rfl (Subsingleton.elim _ _) :
-        s = (((s : (B.cell i).Idx × PLCell.circle.Idx).1, ⊤) :
-          (B.cell i).Idx × PLCell.circle.Idx))) ≫
-    PLCell.faceProdIso (B.cell i) PLCell.circle _ ⊤ ≫
-    PLCell.Iso.prod (𝟙 _) PLCell.circle.faceTopIso ≫
+  eqToHom (congrArg ((B.cell i).prod PLCell.circle).face (PLCell.prod_circle_idx_eq_mk s)) ≫
+    PLCell.faceProdCircleIso (B.cell i) _ ≫
     PLCell.circleShear _ (hc i _) ≫ PLCell.Iso.prod (B.faceIso i _) (𝟙 PLCell.circle)
+
+theorem circleShearFaceIso_def (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx) :
+    B.circleShearFaceIso c hc i s =
+      eqToHom (congrArg ((B.cell i).prod PLCell.circle).face (PLCell.prod_circle_idx_eq_mk s)) ≫
+        PLCell.faceProdCircleIso (B.cell i) _ ≫
+        PLCell.circleShear _ (hc i _) ≫ PLCell.Iso.prod (B.faceIso i _) (𝟙 PLCell.circle) :=
+  (rfl)
 
 variable {B c hc}
 
@@ -140,23 +143,16 @@ theorem circleShearFaceIso_apply (i : B.ι) (s : ((B.cell i).prod PLCell.circle)
         HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
           (c i _ ⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩) x.val.2) :
         (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) := by
-  have hx := PLCell.eqToHom_face_apply_coe
-    (Prod.ext rfl (Subsingleton.elim _ _) :
-      s = (((s : (B.cell i).Idx × PLCell.circle.Idx).1, ⊤) :
-        (B.cell i).Idx × PLCell.circle.Idx)) x
-  have hp : PLCell.Iso.prod (𝟙 _) PLCell.circle.faceTopIso
-      (PLCell.faceProdIso (B.cell i) PLCell.circle _ ⊤
-        (eqToHom (congrArg ((B.cell i).prod PLCell.circle).face
-          (Prod.ext rfl (Subsingleton.elim _ _) :
-            s = (((s : (B.cell i).Idx × PLCell.circle.Idx).1, ⊤) :
-              (B.cell i).Idx × PLCell.circle.Idx))) x)) =
-      (⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩, x.val.2) := by
-    rw [PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply, PLCell.coe_faceTopIso,
-      PLCell.faceProdIso_apply_snd_coe, hx]
-    exact congrArg (·, _) (Subtype.ext (by rw [PLCell.faceProdIso_apply_fst_coe, hx]))
-  rw [circleShearFaceIso, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-    CategoryTheory.comp_apply, CategoryTheory.comp_apply, hp, PLCell.circleShear_apply,
-    PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply]
+  have hx := PLCell.eqToHom_face_apply_coe (PLCell.prod_circle_idx_eq_mk s) x
+  have hp : PLCell.faceProdCircleIso (B.cell i) _
+      (eqToHom (congrArg ((B.cell i).prod PLCell.circle).face
+        (PLCell.prod_circle_idx_eq_mk s)) x) =
+      (⟨x.val.1, (PLCell.prod_stratum_le_iff.1 x.property).1⟩, x.val.2) :=
+    Prod.ext (Subtype.ext (by rw [PLCell.faceProdCircleIso_apply_fst_coe, hx]))
+      (by rw [PLCell.faceProdCircleIso_apply_snd, hx])
+  rw [circleShearFaceIso_def, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+    CategoryTheory.comp_apply, hp, PLCell.circleShear_apply, PLCell.Iso.hom_prod_apply,
+    CategoryTheory.id_apply]
 
 /-- The first coordinate of the image of a stratum `t` under `MFSet.circleShearFaceIso` at `s` is
 the image of `t.val.1` under the face identification of `B`. -/
@@ -165,15 +161,12 @@ theorem circleShearFaceIso_idxIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLC
     ((B.circleShearFaceIso c hc i s).idxIso t : (B.cell _).Idx × PLCell.circle.Idx).1 =
       (B.faceIso i _).idxIso
         ⟨(t.val : (B.cell i).Idx × PLCell.circle.Idx).1, t.property.1⟩ := by
-  rw [circleShearFaceIso, PLCell.comp_idxIso, PLCell.comp_idxIso, PLCell.comp_idxIso,
-    PLCell.comp_idxIso, OrderIso.trans_apply, OrderIso.trans_apply, OrderIso.trans_apply,
-    OrderIso.trans_apply, PLCell.Iso.fst_prod_idxIso_apply, PLCell.circleShear_idxIso,
-    OrderIso.refl_apply, PLCell.Iso.fst_prod_idxIso_apply, PLCell.id_idxIso, OrderIso.refl_apply]
-  exact congrArg _ (Subtype.ext ((PLCell.faceProdIso_idxIso_apply_fst_coe _).trans
+  rw [circleShearFaceIso_def, PLCell.comp_idxIso, PLCell.comp_idxIso, PLCell.comp_idxIso,
+    OrderIso.trans_apply, OrderIso.trans_apply, OrderIso.trans_apply,
+    PLCell.Iso.fst_prod_idxIso_apply, PLCell.circleShear_idxIso, OrderIso.refl_apply]
+  exact congrArg _ (Subtype.ext ((PLCell.faceProdCircleIso_idxIso_apply_fst_coe _).trans
     (congrArg Prod.fst (PLCell.eqToHom_face_idxIso_apply_coe
-      (Prod.ext rfl (Subsingleton.elim _ _) :
-        s = (((s : (B.cell i).Idx × PLCell.circle.Idx).1, ⊤) :
-          (B.cell i).Idx × PLCell.circle.Idx)) t))))
+      (PLCell.prod_circle_idx_eq_mk s) t))))
 
 /-- The inverse of `MFSet.circleShearFaceIso` commutes with the translations of the circle
 factor. -/

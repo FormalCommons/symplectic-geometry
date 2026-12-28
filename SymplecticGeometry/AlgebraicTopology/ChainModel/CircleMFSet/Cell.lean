@@ -31,7 +31,9 @@ their morphisms form a groupoid, and taking total cells is a functor to the grou
 `(n, u) ↦ (n, h n + u)` (`SymplecticGeometry.PLCell.circleShear`), piecewise linear since
 addition on the circle is (`SymplecticGeometry.OrderedTriangulation.isPLMap_addCircle_add`),
 followed by the product of `φ` with the identity of the circle; its homeomorphism is Tau Ceti's
-shear `TauCeti.prodVAddHomeomorph`.
+shear `TauCeti.prodVAddHomeomorph`. The face of `N × S¹` at `(s, ⊤)` is the product of the face of
+`N` at `s` with the circle (`SymplecticGeometry.PLCell.faceProdCircleIso`, by
+`SymplecticGeometry.PLCell.faceProdIso`).
 
 A circle cell into `Y` can be composed with a continuous map `e : Y → Z`
 (`SymplecticGeometry.CircleCell.postcomp`), over the same base. When `e` is equivariant, a
@@ -42,12 +44,12 @@ the same isomorphism of total cells (`SymplecticGeometry.CircleCell.Hom.totalIso
 The **face** of a circle cell at a stratum `s` of its base
 (`SymplecticGeometry.CircleCell.face`) is the circle cell over the face of the base at `s`, with
 the restriction of `g`. Its total cell is the face of the total cell at `(s, ⊤)`
-(`SymplecticGeometry.CircleCell.faceTotalIso`, by `SymplecticGeometry.PLCell.faceProdIso`), and
-this isomorphism commutes with the equivariant maps. A morphism of circle cells restricts to the
+(`SymplecticGeometry.PLCell.faceProdCircleIso`), and this isomorphism commutes with the
+equivariant maps. A morphism of circle cells restricts to the
 faces (`SymplecticGeometry.CircleCell.Hom.face`), functorially
 (`SymplecticGeometry.CircleCell.Hom.face_id`, `SymplecticGeometry.CircleCell.Hom.face_comp`,
-`SymplecticGeometry.CircleCell.Hom.face_inv`), and compatibly with `faceTotalIso`
-(`SymplecticGeometry.CircleCell.Hom.face_totalIso_comp_faceTotalIso`).
+`SymplecticGeometry.CircleCell.Hom.face_inv`), and compatibly with `faceProdCircleIso`
+(`SymplecticGeometry.CircleCell.Hom.face_totalIso_comp_faceProdCircleIso`).
 
 The bases are cells in universe `0`, that of `SymplecticGeometry.PLCell.circle`, so that their
 products with it are defined.
@@ -56,6 +58,8 @@ products with it are defined.
 
 * `SymplecticGeometry.PLCell.circleShear`: the shear `(n, u) ↦ (n, h n + u)` of `N × S¹` by a
   piecewise-linear map `h : N → S¹`, as an isomorphism of cells.
+* `SymplecticGeometry.PLCell.faceProdCircleIso`: the face of `N × S¹` at `(s, ⊤)` is the product
+  of the face of `N` at `s` with the circle.
 * `SymplecticGeometry.CircleCell`: circle cells into a space.
 * `SymplecticGeometry.CircleCell.total`, `SymplecticGeometry.CircleCell.totalMap`: the total cell
   of a circle cell and its equivariant map.
@@ -67,14 +71,12 @@ products with it are defined.
   cells and their morphisms composed with a map of spaces.
 * `SymplecticGeometry.CircleCell.face`, `SymplecticGeometry.CircleCell.Hom.face`: faces of circle
   cells and of their morphisms.
-* `SymplecticGeometry.CircleCell.faceTotalIso`: the face of the total cell at `(s, ⊤)` is the
-  total cell of the face at `s`.
 
 ## Main results
 
 * `SymplecticGeometry.CircleCell.totalMap_add`: the map of a total cell is equivariant.
 * `SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`,
-  `SymplecticGeometry.CircleCell.totalMap_faceTotalIso_apply`: the isomorphisms of total cells
+  `SymplecticGeometry.CircleCell.totalMap_faceProdCircleIso_apply`: the isomorphisms of total cells
   commute with the equivariant maps.
 
 ## References
@@ -132,6 +134,50 @@ theorem circleShear_apply (p : N.prod circle) :
 @[simp]
 theorem circleShear_idxIso : (circleShear N hh).idxIso = OrderIso.refl _ :=
   (rfl)
+
+/-! ### Faces of the product with the circle -/
+
+/-- A stratum `s` of `N × S¹` is `(s.1, ⊤)`, since the circle has a single stratum. -/
+theorem prod_circle_idx_eq_mk (s : (N.prod circle).Idx) :
+    s = (((s : N.Idx × circle.Idx).1, ⊤) : N.Idx × circle.Idx) :=
+  Prod.ext rfl (Subsingleton.elim _ _)
+
+variable (N) in
+/-- The face of `N × S¹` at `(s, ⊤)` is the product of the face of `N` at `s` with the circle:
+the face of a product of cells is the product of the faces (`PLCell.faceProdIso`), and the face
+of the circle at its only stratum is the circle (`PLCell.faceTopIso`). -/
+def faceProdCircleIso (s : N.Idx) :
+    (N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx) ⟶ (N.face s).prod circle :=
+  faceProdIso N circle s ⊤ ≫ Iso.prod (𝟙 (N.face s)) circle.faceTopIso
+
+variable (N) in
+theorem faceProdCircleIso_def (s : N.Idx) :
+    faceProdCircleIso N s =
+      faceProdIso N circle s ⊤ ≫ Iso.prod (𝟙 (N.face s)) circle.faceTopIso :=
+  (rfl)
+
+@[simp]
+theorem faceProdCircleIso_apply_fst_coe {s : N.Idx}
+    (p : (N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)) :
+    (faceProdCircleIso N s p).1.val = p.val.1 := by
+  rw [faceProdCircleIso_def, CategoryTheory.comp_apply, Iso.fst_prod_apply,
+    CategoryTheory.id_apply, faceProdIso_apply_fst_coe]
+
+@[simp]
+theorem faceProdCircleIso_apply_snd {s : N.Idx}
+    (p : (N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)) :
+    (faceProdCircleIso N s p).2 = p.val.2 := by
+  rw [faceProdCircleIso_def, CategoryTheory.comp_apply, Iso.snd_prod_apply, coe_faceTopIso,
+    faceProdIso_apply_snd_coe]
+
+/-- `PLCell.faceProdCircleIso` maps a stratum to a pair whose first coordinate is the first
+coordinate of the stratum. -/
+@[simp]
+theorem faceProdCircleIso_idxIso_apply_fst_coe {s : N.Idx}
+    (t : ((N.prod circle).face ((s, ⊤) : N.Idx × circle.Idx)).Idx) :
+    ((faceProdCircleIso N s).idxIso t).1.val = (t.val : N.Idx × circle.Idx).1 := by
+  rw [faceProdCircleIso_def, comp_idxIso, OrderIso.trans_apply, Iso.fst_prod_idxIso_apply,
+    id_idxIso, OrderIso.refl_apply, faceProdIso_idxIso_apply_fst_coe]
 
 end PLCell
 
@@ -471,53 +517,16 @@ theorem face_base (s : X.base.Idx) : (X.face s).base = X.base.face s :=
 theorem face_map_apply (s : X.base.Idx) (x : (X.face s).base) : (X.face s).map x = X.map x.val :=
   (rfl)
 
-/-- A stratum `s` of the total cell of a circle cell is `(s.1, ⊤)`, since the circle has a single
-stratum. -/
-theorem total_idx_eq_mk (s : X.total.Idx) :
-    s = (((s : X.base.Idx × PLCell.circle.Idx).1, ⊤) : X.base.Idx × PLCell.circle.Idx) :=
-  Prod.ext rfl (Subsingleton.elim _ _)
-
-/-- The face of the total cell of a circle cell at `(s, ⊤)` is isomorphic to the total cell of
-its face at `s`: the face of a product of cells is the product of the faces
-(`PLCell.faceProdIso`), and the face of the circle at its only stratum is the circle. -/
-def faceTotalIso (s : X.base.Idx) :
-    X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx) ⟶ (X.face s).total :=
-  PLCell.faceProdIso X.base PLCell.circle s ⊤ ≫
-    PLCell.Iso.prod (𝟙 (X.base.face s)) PLCell.circle.faceTopIso
-
 variable {X}
 
+/-- The isomorphism `PLCell.faceProdCircleIso` from the face of the total cell at `(s, ⊤)` to the
+total cell of the face at `s` commutes with the equivariant maps. -/
 @[simp]
-theorem faceTotalIso_apply_fst_coe {s : X.base.Idx}
-    (p : X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx)) :
-    (X.faceTotalIso s p).1.val = p.val.1 := by
-  rw [faceTotalIso, CategoryTheory.comp_apply, PLCell.Iso.fst_prod_apply,
-    CategoryTheory.id_apply, PLCell.faceProdIso_apply_fst_coe]
-
-@[simp]
-theorem faceTotalIso_apply_snd {s : X.base.Idx}
-    (p : X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx)) :
-    (X.faceTotalIso s p).2 = p.val.2 := by
-  rw [faceTotalIso, CategoryTheory.comp_apply, PLCell.Iso.snd_prod_apply, PLCell.coe_faceTopIso,
-    PLCell.faceProdIso_apply_snd_coe]
-
-/-- The isomorphism from the face of a total cell to the total cell of the face maps a stratum to
-a pair whose first coordinate is the first coordinate of the stratum. -/
-@[simp]
-theorem faceTotalIso_idxIso_apply_fst_coe {s : X.base.Idx}
-    (t : (X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx)).Idx) :
-    ((X.faceTotalIso s).idxIso t).1.val = (t.val : X.base.Idx × PLCell.circle.Idx).1 := by
-  rw [faceTotalIso, PLCell.comp_idxIso, OrderIso.trans_apply, PLCell.Iso.fst_prod_idxIso_apply,
-    PLCell.id_idxIso, OrderIso.refl_apply, PLCell.faceProdIso_idxIso_apply_fst_coe]
-
-/-- The isomorphism from the face of a total cell to the total cell of the face commutes with the
-equivariant maps. -/
-@[simp]
-theorem totalMap_faceTotalIso_apply [MulAction Circle Y] [ContinuousSMul Circle Y]
+theorem totalMap_faceProdCircleIso_apply [MulAction Circle Y] [ContinuousSMul Circle Y]
     {s : X.base.Idx} (p : X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx)) :
-    (X.face s).totalMap (X.faceTotalIso s p) = X.totalMap p.val := by
-  rw [totalMap_apply, totalMap_apply, face_map_apply, faceTotalIso_apply_fst_coe,
-    faceTotalIso_apply_snd]
+    (X.face s).totalMap (PLCell.faceProdCircleIso X.base s p) = X.totalMap p.val := by
+  rw [totalMap_apply, totalMap_apply, face_map_apply, PLCell.faceProdCircleIso_apply_fst_coe,
+    PLCell.faceProdCircleIso_apply_snd]
 
 end Face
 
@@ -614,25 +623,27 @@ theorem Hom.totalIso_idxIso_apply_mk (f : X ⟶ X') (s : X.base.Idx) :
       (((Hom.baseIso f).idxIso s, ⊤) : X'.base.Idx × PLCell.circle.Idx) := by
   rw [Hom.totalIso_idxIso, OrderIso.prodCongr_apply, Prod.map_apply, OrderIso.refl_apply]
 
-/-- The faces of a morphism of circle cells are compatible with `faceTotalIso`: the face of the
-isomorphism of total cells at `(s, ⊤)`, read through `faceTotalIso`, is the isomorphism of total
-cells of the face of the morphism. -/
+/-- The faces of a morphism of circle cells are compatible with `PLCell.faceProdCircleIso`: the
+face of the isomorphism of total cells at `(s, ⊤)`, read through `PLCell.faceProdCircleIso`, is
+the isomorphism of total cells of the face of the morphism. -/
 @[reassoc]
-theorem Hom.face_totalIso_comp_faceTotalIso (f : X ⟶ X') (s : X.base.Idx) :
+theorem Hom.face_totalIso_comp_faceProdCircleIso (f : X ⟶ X') (s : X.base.Idx) :
     PLCell.Iso.face (Hom.totalIso f) ((s, ⊤) : X.base.Idx × PLCell.circle.Idx) ≫
       eqToHom (congrArg X'.total.face (Hom.totalIso_idxIso_apply_mk f s)) ≫
-      X'.faceTotalIso ((Hom.baseIso f).idxIso s) =
-      X.faceTotalIso s ≫ Hom.totalIso (Hom.face f s) := by
+      PLCell.faceProdCircleIso X'.base ((Hom.baseIso f).idxIso s) =
+      PLCell.faceProdCircleIso X.base s ≫ Hom.totalIso (Hom.face f s) := by
   refine ConcreteCategory.hom_ext _ _ fun p => ?_
   simp only [CategoryTheory.comp_apply]
+  -- The target of `PLCell.faceProdCircleIso` is `(X.base.face s).prod PLCell.circle`, which
+  -- `simp` does not match with `(X.face s).total`, so `Hom.totalIso_apply` is instantiated.
+  rw [Hom.totalIso_apply (Hom.face f s) (PLCell.faceProdCircleIso X.base s p)]
   have h := PLCell.eqToHom_face_apply_coe (Hom.totalIso_idxIso_apply_mk f s)
   refine Prod.ext (Subtype.ext ?_) ?_
-  · rw [faceTotalIso_apply_fst_coe, h, PLCell.Iso.face_apply_coe]
-    simp only [Hom.totalIso_apply, Hom.face_baseIso]
-    rw [PLCell.Iso.face_apply_coe, faceTotalIso_apply_fst_coe]
-  · rw [faceTotalIso_apply_snd, h, PLCell.Iso.face_apply_coe]
-    simp only [Hom.totalIso_apply, Hom.face_shift_apply, faceTotalIso_apply_fst_coe,
-      faceTotalIso_apply_snd]
+  · rw [PLCell.faceProdCircleIso_apply_fst_coe, h, PLCell.Iso.face_apply_coe, Hom.totalIso_apply,
+      Hom.face_baseIso_apply_coe, PLCell.faceProdCircleIso_apply_fst_coe]
+  · rw [PLCell.faceProdCircleIso_apply_snd, h, PLCell.Iso.face_apply_coe, Hom.totalIso_apply,
+      Hom.face_shift_apply, PLCell.faceProdCircleIso_apply_fst_coe,
+      PLCell.faceProdCircleIso_apply_snd]
 
 end HomFace
 
