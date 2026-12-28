@@ -28,8 +28,9 @@ and `p = 1` these are the coefficients of the orientation modules and the model 
 * `TopCat.exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator_iff`: such a
   class is `c₁ × g` exactly when the projection to `X` sends it to `0`.
 * `TopCat.exists_eq_singularHomologyCrossRelPairBilinear_addCircle_zero`: in degree `0`, every
-  class is `c₀ × [x₀]`, so the projection to `X` is injective there
-  (`TopCat.singularHomologyMap_fst_addCircle_injective`).
+  class is `c₀ × [x₀]`. In that degree the projection to `X` is even an isomorphism, for any
+  path-connected space in place of the circle (`TopCat.isIso_singularHomologyMap_fst_zero`, in
+  `SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/Projection.lean`).
 
 The decomposition comes from the Künneth theorem for a pair times a space with projective
 homology (`TopCat.isIso_singularHomologyKunnethRelPair_empty_of_projective`) and the homology of
@@ -206,21 +207,6 @@ theorem exists_eq_singularHomologyCrossRelPairBilinear_addCircle_zero (x₀ : Ad
   obtain ⟨c₀, z, hz, rfl⟩ := exists_eq_singularHomologyCrossRelPairBilinear_add_mem X A p x₀ 0 ⊥
     (fun i h ↦ absurd h (by omega)) y
   exact ⟨c₀, by rw [(Submodule.mem_bot k).1 hz, add_zero]⟩
-
-/-- **The projection is injective on `H₀` of `(X, A) × (ℝ / pℤ)`.** With coefficients in a
-commutative ring `k`, the map of pairs `H₀(X × S, A × S ∪ X × ∅; k) ⟶ H₀(X, A; k)` induced by the
-projection to `X`, for the circle `S = ℝ / pℤ`, is injective. -/
-theorem singularHomologyMap_fst_addCircle_injective :
-    Function.Injective (TopPair.singularHomologyMap
-      (TopPair.ofSubsetMap (fst X (of (AddCircle p)))
-        (mapsTo_fst_preimage_union_snd_preimage_empty X (of (AddCircle p)) A))
-      (ModuleCat.of k k) 0) := by
-  intro y y' hy
-  obtain ⟨c, rfl⟩ := exists_eq_singularHomologyCrossRelPairBilinear_addCircle_zero X A p 0 y
-  obtain ⟨c', rfl⟩ := exists_eq_singularHomologyCrossRelPairBilinear_addCircle_zero X A p 0 y'
-  rw [singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHomology₀Section,
-    singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHomology₀Section] at hy
-  rw [hy]
 
 end AddCircle
 

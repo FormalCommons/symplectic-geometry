@@ -17,7 +17,8 @@ For a pair `(X, A)` and a space `Y`, the projection `X × Y ⟶ X` is a map of p
 `(X × Y, A × Y ∪ X × ∅) ⟶ (X, A)` (`TopCat.mapsTo_fst_preimage_union_snd_preimage_empty`). This
 file computes it on cross products of pairs (`TopCat.singularHomologyCrossRelPair`), and with
 coefficients in a commutative ring `k` on their bilinear form
-(`TopCat.singularHomologyCrossRelPairBilinear`).
+(`TopCat.singularHomologyCrossRelPairBilinear`), and shows that it is an isomorphism in degree `0`
+when `Y` is path-connected.
 
 ## Main results
 
@@ -28,11 +29,16 @@ coefficients in a commutative ring `k` on their bilinear form
   `X × pt`.
 * `TopCat.singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHomology₀Section`:
   it sends `c × [y]`, for the class `[y]` of a point `y` of `Y`, back to `c`.
+* `TopCat.isIso_singularHomologyMap_fst_zero`: for a path-connected `Y`, the projection induces
+  an isomorphism `H₀(X × Y, A × Y ∪ X × ∅) ≅ H₀(X, A)`, with any coefficients. Its inverse comes
+  from the section `x ↦ (x, y)` (`TopCat.ofSubsetMap_lift_const_comp_ofSubsetMap_fst`): on the
+  absolute `H₀(X × Y)` the composite `(x, v) ↦ (x, y)` is the identity, since `(x, v)` and `(x, y)`
+  are joined by a path, and the absolute `H₀` maps onto the relative one.
 
 The first two are versions for pairs of Tau Ceti's
 `TopCat.singularHomologyMap_fst_singularHomologyCrossBilinear_eq_zero`
 (`TauCeti/AlgebraicTopology/Singular/ModuleChains/HomologyCross.lean`), which treats the absolute
-cross product. The last is computed from
+cross product. The third is computed from
 `TopCat.singularHomology₀Section_singularHomologyCrossRel`
 (`SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/RelativePoint.lean`) and Tau Ceti's
 `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`.
@@ -41,7 +47,7 @@ cross product. The last is computed from
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B, the relative cross
-  product.
+  product; Section 2.1 (zeroth homology, and relative homology).
 -/
 
 public section
@@ -60,6 +66,21 @@ variable {k : Type u} [CommRing k] (X Y : TopCat.{u}) (A : Set X) (R S : ModuleC
 theorem mapsTo_fst_preimage_union_snd_preimage_empty :
     Set.MapsTo (fst X Y) (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' (∅ : Set Y)) A :=
   fun _ hz ↦ hz.resolve_right id
+
+/-- For a point `y` of `Y`, the map `x ↦ (x, y)` from `X` to `X × Y` maps `A` into
+`A × Y ∪ X × ∅`. -/
+theorem mapsTo_lift_const_preimage_union_snd_preimage_empty (y : Y) :
+    Set.MapsTo (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) A
+      (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' (∅ : Set Y)) :=
+  fun _ h ↦ Or.inl h
+
+/-- For a point `y` of `Y`, the map of pairs `(X, A) ⟶ (X × Y, A × Y ∪ X × ∅)` given by
+`x ↦ (x, y)` is a section of the projection to `X`. -/
+theorem ofSubsetMap_lift_const_comp_ofSubsetMap_fst (y : Y) :
+    TopPair.ofSubsetMap _ (mapsTo_lift_const_preimage_union_snd_preimage_empty X Y A y) ≫
+      TopPair.ofSubsetMap (fst X Y) (mapsTo_fst_preimage_union_snd_preimage_empty X Y A) = 𝟙 _ :=
+  (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (fun _ h ↦ h) (lift_fst _ _)).trans
+    (TopPair.ofSubsetMap_id _)
 
 /-- **The projection kills the cross products with classes of positive degree.** For a pair
 `(X, A)` and a space `Y`, the cross product `Hₚ(X, A; R) ⊗ H_q(Y, ∅; S) ⟶
@@ -157,8 +178,7 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHom
             TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' ∅)) ≫
         TopPair.ofSubsetMap (fst X Y) (mapsTo_fst_preimage_union_snd_preimage_empty X Y A) =
         𝟙 _ :=
-      (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (fun _ h ↦ h) (lift_fst _ _)).trans
-        (TopPair.ofSubsetMap_id _)
+      ofSubsetMap_lift_const_comp_ofSubsetMap_fst X Y A y
     rw [h₁, h₂]
   have key : (ρ_ M).inv ≫ M ◁ s ≫ (M ◁ π₀ ≫
       singularHomologyCrossRelPair X Y A ∅ I I m 0 m (add_zero m)) ≫
@@ -178,5 +198,44 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHom
       unitors_equal, Iso.inv_hom_id, TopPair.singularHomologyCoefficientMap_id]
   rw [singularHomologyCrossRelPairBilinear_apply]
   exact ConcreteCategory.congr_hom key c
+
+
+section DegreeZero
+
+variable {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C] [CategoryWithHomology C]
+  (M : C)
+
+/-- **The projection is an isomorphism on `H₀` when the second factor is path-connected.** For a
+pair `(X, A)`, a nonempty path-connected space `Y` and coefficients `M`, the map of pairs
+`H₀(X × Y, A × Y ∪ X × ∅; M) ⟶ H₀(X, A; M)` induced by the projection to `X` is an
+isomorphism. Its inverse is induced by `x ↦ (x, y)` for any point `y` of `Y`. -/
+theorem isIso_singularHomologyMap_fst_zero [PathConnectedSpace Y] :
+    IsIso (TopPair.singularHomologyMap (TopPair.ofSubsetMap (fst X Y)
+      (mapsTo_fst_preimage_union_snd_preimage_empty X Y A)) M 0) := by
+  obtain ⟨y⟩ : Nonempty Y := inferInstance
+  -- On absolute `H₀`, the map `(x, v) ↦ (x, y)` is the identity: `(x, y)` and `(x, v)` are
+  -- joined by a path in `{x} × Y`.
+  have habs : SSet.homologyMap
+      (toSSet.map (fst X Y ≫ lift (𝟙 X) (ofHom (ContinuousMap.const X y)))) M 0 = 𝟙 _ :=
+    -- `TauCeti.singularHomology₀_hom_ext` is stated on `singularHomologyFunctor`, whose maps are
+    -- these homology maps by definition (`TauCeti.singularHomologyFunctor_obj_map`).
+    TauCeti.singularHomology₀_hom_ext M fun z ↦ by
+      refine ((TauCeti.singularHomology₀Section_naturality M _ z).trans
+        (TauCeti.singularHomology₀Section_eq_of_joined M ?_)).trans (Category.comp_id _).symm
+      -- The points of `X ⊗ Y` are the pairs of `X × Y`.
+      obtain ⟨x, v⟩ := z
+      exact (PathConnectedSpace.joined y v).map (f := fun w : Y ↦ ((x, w) : X × Y)) (by fun_prop)
+  refine ⟨TopPair.singularHomologyMap (TopPair.ofSubsetMap _
+    (mapsTo_lift_const_preimage_union_snd_preimage_empty X Y A y)) M 0, ?_, ?_⟩
+  · rw [← TopPair.singularHomologyMap_comp, ← cancel_epi (TopPair.singularHomologyπ _ M 0),
+      ← TopPair.singularHomologyπ_naturality, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
+      TopPair.ofSubsetMap_fst, habs]
+    -- `habs` is stated on the homology of `toSSet.obj (X ⊗ Y)`, which is the source of
+    -- `singularHomologyπ` written another way, so `Category.id_comp` applies only up to unfolding.
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
+  · rw [← TopPair.singularHomologyMap_comp, ofSubsetMap_lift_const_comp_ofSubsetMap_fst,
+      TopPair.singularHomologyMap_id]
+
+end DegreeZero
 
 end TopCat

@@ -34,8 +34,9 @@ Write `Φ = (id, h)` and `ι₀ = (id, 0)` for the graphs of `h` and of `0`, and
 `m ((x, v), u) = (x, v + u)`. Then `σ = m ∘ (Φ × id)` and `id = m ∘ (ι₀ × id)`, so by naturality
 (`TopCat.singularHomologyCrossRelPairBilinear_naturality`)
 `σ_* (a × b) - a × b = m_* (d × b)` for `d = Φ_* a - ι₀_* a`. The projection to `X` kills `d`.
-In degree `0` the projection is injective (`TopCat.singularHomologyMap_fst_addCircle_injective`),
-so `d = 0`. In degree `i + 1`, `d = c × g` for some `c ∈ Hᵢ(X, A; k)` and the generator `g` of
+In degree `0` the projection is an isomorphism, as the circle is path-connected
+(`TopCat.isIso_singularHomologyMap_fst_zero`), so `d = 0`. In degree `i + 1`, `d = c × g` for some
+`c ∈ Hᵢ(X, A; k)` and the generator `g` of
 `H₁(S; k)` (`TopCat.exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator_iff`).
 Then `m_* ((c × g) × b) = c × μ_* (g × b)` by the associativity of the cross product
 (`TopCat.singularHomologyCrossRelPair_mul_assoc`) and naturality, for the addition
@@ -203,7 +204,8 @@ theorem singularHomologyMap_shear_singularHomologyCrossRelPairBilinear (h : X �
     ((congrArg₂ (· - ·) (hfst h) (hfst (ofHom (ContinuousMap.const X 0)))).trans (sub_self a))
   cases n with
   | zero =>
-    rw [singularHomologyMap_fst_addCircle_injective X A p (hd.trans (map_zero _).symm),
+    have := isIso_singularHomologyMap_fst_zero X (of (AddCircle p)) A (ModuleCat.of k k)
+    rw [(ModuleCat.mono_iff_injective _).1 inferInstance (hd.trans (map_zero _).symm),
       map_zero, LinearMap.zero_apply, map_zero]
   | succ i =>
     obtain ⟨c, hc⟩ := (exists_eq_singularHomologyCrossRelPairBilinear_singularHomologyGenerator_iff
