@@ -126,7 +126,7 @@ theorem exists_forall_mem_Ioo_and_mem_of_fract_mem {Z : Finset (ℝ × ℝ)}
     linarith [hy.2, Int.fract_nonneg y.2]
 
 /-- The points `y` of the plane with `(y.1, Int.fract y.2)` in a countable set `Z` form a countable
-set: they are the translates `z + (0, n)`, `z ∈ Z`, `n ∈ ℤ`. -/
+set: they lie among the translates `z + (0, n)`, `z ∈ Z`, `n ∈ ℤ`. -/
 theorem countable_setOf_fract_snd_mem {Z : Set (ℝ × ℝ)} (hZ : Z.Countable) :
     {y : ℝ × ℝ | (y.1, Int.fract y.2) ∈ Z}.Countable := by
   refine ((hZ.prod (countable_univ (α := ℤ))).image
