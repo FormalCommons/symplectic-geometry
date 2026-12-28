@@ -5,15 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Class
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.OfLevels
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainLevels
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelLimits
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelPointTrees
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelStable
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnergyLimit
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderLevelSmooth
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Class
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderLevelSmooth
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelLimits
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelPointTrees
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelStable
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.TrajectoryEnergyLimit
 
 /-!
 # The bubbling limit of a sequence of trajectories with a chain of levels, along a subsequence
@@ -123,9 +123,8 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
           (c r i ν + w.1, w.2)) y) :
     ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ B : BubblingLimit σ γx γy β,
       Tendsto (fun ν ↦ (x (ψ ν)).energy) atTop (𝓝 B.toTrajectory.energy) := by
-  classical
   -- The levels, numbered by one index.
-  set N := ∑ r, (K r + 1) - 1 with hN_def
+  set N := ∑ r, (K r + 1) - 1
   have hN : N + 1 = ∑ r, (K r + 1) :=
     Nat.sub_add_cancel (Finset.sum_pos (fun r _ ↦ Nat.succ_pos (K r)) Finset.univ_nonempty)
   let lev : Fin (N + 1) ≃ Σ r, Fin (K r + 1) := (finCongr hN).trans finSigmaFinEquiv.symm
@@ -137,9 +136,9 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL ν).symm) (lev j).1)
     (fun ν j ↦ c (lev j).1 (lev j).2 ν)
   -- The limits read on the chains of the cylinders.
-  set Z : ∀ r, Fin (K r + 1) → Finset (ℝ × ℝ) := fun r i ↦ Z₀ (lev.symm ⟨r, i⟩) with hZ_def
-  set v : ∀ r, Fin (K r + 1) → ℝ × ℝ → M := fun r i ↦ v₀ (lev.symm ⟨r, i⟩) with hv_def
-  set m : ∀ r, Fin (K r + 1) → ℝ × ℝ → ℝ := fun r i ↦ m₀ (lev.symm ⟨r, i⟩) with hm_def
+  set Z : ∀ r, Fin (K r + 1) → Finset (ℝ × ℝ) := fun r i ↦ Z₀ (lev.symm ⟨r, i⟩)
+  set v : ∀ r, Fin (K r + 1) → ℝ × ℝ → M := fun r i ↦ v₀ (lev.symm ⟨r, i⟩)
+  set m : ∀ r, Fin (K r + 1) → ℝ × ℝ → ℝ := fun r i ↦ m₀ (lev.symm ⟨r, i⟩)
   have hcyl₀ := isCylinderLevelLimit_symm_apply (x := fun ν ↦ x (ψ₁ ν))
     (c := fun r i ν ↦ c r i (ψ₁ ν)) (fun ν ↦ hL (ψ₁ ν)) lev hLL
   -- Their flow lines are the given ones, since a flow line is determined by its value at `0`.
@@ -164,7 +163,8 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     rwa [Equiv.apply_symm_apply] at this
   -- 2. The trees of the sphere components, once with any thresholds: the limit cylinders have
   -- limits at their bubbling points.
-  obtain ⟨δS, hδS, HS⟩ := exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree
+  obtain ⟨_, -, HS⟩ :=
+    exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree
     σ hω he he_inj
   have hlimF := fun (w : ∀ r, Fin (K r + 1) → ℝ × ℝ → M)
       (hcyl : ∀ r i, IsCylinderLevelLimit e δ E₀ (fun ν ↦ x (ψ₁ ν))
@@ -183,7 +183,8 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
   have hlim : ∀ r i, ∀ z ∈ Z r i, ∃ q, Tendsto (v r i) (𝓝[≠] z) (𝓝 q) := by
     obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, -, -, -, -, -, -, -, hT⟩ :=
       hlimF v hcyl (fun _ ↦ (one_pos : (0 : ℝ) < 1)) (fun _ ↦ (one_pos : (0 : ℝ) < 1))
-    have key : ∀ a : Σ r, Fin (K r + 1), ∀ z ∈ Z a.1 a.2, ∃ q, Tendsto (v a.1 a.2) (𝓝[≠] z) (𝓝 q) := by
+    have key : ∀ a : Σ r, Fin (K r + 1), ∀ z ∈ Z a.1 a.2,
+        ∃ q, Tendsto (v a.1 a.2) (𝓝[≠] z) (𝓝 q) := by
       intro a
       obtain ⟨j, rfl⟩ := lev.surjective a
       intro z hz
@@ -191,7 +192,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       exact ⟨_, hTv⟩
     exact fun r i ↦ key ⟨r, i⟩
   -- The limit cylinders made smooth.
-  choose v' hv'eq hv'per hv'smooth hv'floer hv'lim hcyl' using
+  choose v' _ hv'per hv'smooth hv'floer _ hcyl' using
     fun r i ↦ (hcyl r i).exists_eqOn_contMDiff_floerOperator_eq_zero (hlim r i)
   have hconv' : ∀ r j, TendstoLocallyUniformlyOn
       (fun k y ↦ e ((x (ψ₁ k)).cylinderMap (Fin.cast (congrArg (· + 1) (hL (ψ₁ k)).symm) r)
