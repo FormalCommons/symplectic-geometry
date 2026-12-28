@@ -38,7 +38,8 @@ made on `g` near `q`.
   `E ⧸ stableSlice g hf hq` that `o` induces through the normal space of the stable set at `q`;
 * `SymplecticGeometry.stableCoorientationAt g hf hq o hz s`: the orientation of the normal space at
   a point `z` of the stable set obtained by flowing `z` for the time `s` and reading the normal
-  space at the image in `stableSliceChart g hf hq`;
+  space at the image in `stableSliceChart g hf hq`; that map carries it to
+  `stableSliceOrientation g hf hq o` (`SymplecticGeometry.map_stableCoorientationAt`);
 * `SymplecticGeometry.stableCoorientation g hf hq o hz`: the coorientation of the stable set at
   `z`, the reading at a time from which the orbit of `z` stays in the source of the chart.
 
@@ -194,8 +195,7 @@ noncomputable def stableSliceOrientation
       (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))
 
 /-- `stableSliceOrientation g hf hq o` is the image of `o` under
-`unstableTangentEquivQuotientStable` followed by the reading at `q` in `stableSliceChart g hf hq`.
--/
+`unstableTangentEquivQuotientStable`, followed by the reading at `q` in the chart. -/
 theorem stableSliceOrientation_def
     (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) :
     stableSliceOrientation g hf hq o =
