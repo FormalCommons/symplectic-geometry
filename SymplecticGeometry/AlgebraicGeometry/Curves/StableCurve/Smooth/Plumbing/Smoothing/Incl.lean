@@ -304,7 +304,8 @@ theorem eq_or_exists_mul_eq_of_ofHomogeneous_eq (h : C.NeckDiscs x t r) {v : C.V
   rw [OnePoint.ofHomogeneous_vecCons_one, OnePoint.ofHomogeneous_vecCons_one,
     OnePoint.coe_eq_coe] at hVW
   subst hVW
-  exact absurd hze (h.lt_norm_sub_of_norm_sub_le (C.fst_ne_fst_of_isBetween hm hse he hse₂ he₂)
+  exact absurd hze (h.lt_norm_sub_of_norm_sub_le
+    (fst_ne_fst_of_isBetween C.isTree.isAcyclic hm hse he hse₂ he₂)
     (by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, hse, hse₂])
     hye.le).not_gt
 
@@ -414,9 +415,7 @@ position. -/
 private theorem eq_flagPoint_of_mk_eq (hr : C.NeckDiscs x t r) {p : Σ _ : C.V, OnePoint ℂ}
     (hp : p ∈ C.offNecks x t r) (g : (C.smoothing x t h hx).Flag × Bool)
     (hg : (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
-      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} p.1)) p.1 *ᵥ
-          OnePoint.toHomogeneous p.2)⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) =
+      C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) =
       flagPoint (C.smoothing x t h hx).data g) :
     p = ⟨(C.marking.specialPoint (.inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2))).1,
       x (.inl ((C.smoothingNodeEquiv x t h hx g.1 : C.Flag), g.2))⟩ := by
@@ -430,7 +429,7 @@ private theorem eq_flagPoint_of_mk_eq (hr : C.NeckDiscs x t r) {p : Σ _ : C.V, 
   obtain ⟨hc, h2⟩ := Sigma.mk.inj hg
   replace hc := (C.smoothingComponentEquiv x t h hx).symm.injective hc
   replace h2 := eq_of_heq h2
-  rw [← hc, ← OnePoint.toHomogeneous_coe] at h2
+  rw [smoothingMoebius_smul, smoothingMoebius_smul, ← hc] at h2
   rcases hr.eq_or_exists_mul_eq_of_ofHomogeneous_eq (q := ⟨(C.marking.specialPoint σ).1, x σ⟩) hp
     (hr.mk_specialPoint_mem_offNecks hσ) (FlagPairData.contractClass_contractBase _ _ _)
     ((FlagPairData.contractClass_contractBase _ _ _).trans hc) h2 with h' | h'
@@ -465,7 +464,7 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs x t r)
       obtain ⟨hc, h2⟩ := Sigma.mk.inj hrep
       replace hc := (C.smoothingComponentEquiv x t h hx).symm.injective hc
       replace h2 := eq_of_heq h2
-      rw [← hc] at h2
+      rw [smoothingMoebius_smul, smoothingMoebius_smul, ← hc] at h2
       rcases hr.eq_or_exists_mul_eq_of_ofHomogeneous_eq hp hq
         (FlagPairData.contractClass_contractBase _ _ _)
         ((FlagPairData.contractClass_contractBase _ _ _).trans hc) h2 with h' | h'
@@ -493,7 +492,8 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs x t r)
   have hzb : z' ≠ x (.inl ((serreGraph C.data).rev e)) := fun h' ↦ ht (by simp [← hzz, h'])
   have hz : x (.inl e) + t e.1 / (z' - x (.inl ((serreGraph C.data).rev e))) = z := by
     rw [← hzz, mul_div_cancel_right₀ _ (sub_ne_zero.2 hzb), add_sub_cancel]
-  rw [smoothingIncl_coe, smoothingIncl_coe, hc,
+  rw [smoothingIncl_def, smoothingIncl_def, smoothingMoebius_smul_coe, smoothingMoebius_smul_coe,
+    hc,
     ← ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq (fun _ hf ↦ hf)
       ((FlagPairData.contractClass_contractBase _ _ _).trans hc.symm) w ![z', 1],
     hT, C.plumbingMatrix_mulVec_eq_smul x t e hzb, hz,
