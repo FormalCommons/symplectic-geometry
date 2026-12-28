@@ -40,7 +40,7 @@ morphism of circle cells of `facesMap hE f` or `boundaryMap hE f` is the face
 
 For an index `i` of a circle MF-set `Y`, the face identifications of `Y` at `i`, with the face
 shifts of `Y`, form the morphism `SymplecticGeometry.CircleMFSet.facesHom Y i` from
-`faces Y.exists_principalBundle (Y.circleCell i)` to `Y`, over
+`faces Y.hasPrincipalOrbitBundle (Y.circleCell i)` to `Y`, over
 `SymplecticGeometry.MFSet.facesHom`; at a stratum `s`, its morphism of circle cells is
 `SymplecticGeometry.CircleMFSet.faceHom Y i s`.
 
@@ -135,7 +135,7 @@ shifts `0`. -/
 def faces : CircleMFSet.{v} where
   base := MFSet.faces X.base
   space := E
-  exists_principalBundle := hE
+  hasPrincipalOrbitBundle := hE
   map s := (X.face s).map
   faceShift _ _ _ := 0
   isPLMap_faceShift _ _ := isPLMap_const _ _ 0
@@ -176,7 +176,7 @@ of `X` (`MFSet.boundary`), the space `E`, at a proper stratum `s` the map of the
 def boundary : CircleMFSet.{v} where
   base := MFSet.boundary X.base
   space := E
-  exists_principalBundle := hE
+  hasPrincipalOrbitBundle := hE
   map s := (X.face s.val).map
   faceShift _ _ _ := 0
   isPLMap_faceShift _ _ := isPLMap_const _ _ 0
@@ -433,7 +433,7 @@ index `i`: the morphism `MFSet.facesHom` of the bases, which sends a stratum `s`
 `Y.base.faceIdx i s` through the face identification, the identity of the space of `Y`, and at
 `s` the face shift `Y.faceShift i s`. -/
 @[expose]
-def facesHom (i : Y.base.ι) : faces Y.exists_principalBundle (Y.circleCell i) ⟶ Y where
+def facesHom (i : Y.base.ι) : faces Y.hasPrincipalOrbitBundle (Y.circleCell i) ⟶ Y where
   spaceMap := ContinuousMap.id Y.space
   spaceMap_smul _ _ := rfl
   base := MFSet.facesHom Y.base i
@@ -458,7 +458,7 @@ theorem facesHom_shift (i : Y.base.ι) : Hom.shift (Y.facesHom i) = Y.faceShift 
 identification `Y.faceHom i s` of `Y`. -/
 @[simp]
 theorem cellHom_facesHom (i : Y.base.ι)
-    (s : (faces Y.exists_principalBundle (Y.circleCell i)).base.ι) :
+    (s : (faces Y.hasPrincipalOrbitBundle (Y.circleCell i)).base.ι) :
     Hom.cellHom (Y.facesHom i) s = Y.faceHom i s :=
   CircleCell.hom_ext
     ((Hom.cellHom_baseIso _ s).trans
@@ -472,7 +472,7 @@ end FacesHom
 section Attach
 
 variable {Y : CircleMFSet.{v}} {α : Type} {X : α → CircleCell Y.space}
-  (b : ∀ a, boundary Y.exists_principalBundle (X a) ⟶ Y)
+  (b : ∀ a, boundary Y.hasPrincipalOrbitBundle (X a) ⟶ Y)
 
 /-- The maps to the space of `Y` of the indices of the MF-set `MFSet.attachCells` of the bases:
 an index of `Y` has its map in `Y`, and an index `⟨a, s⟩` that comes from the faces of `X a` has
@@ -568,7 +568,7 @@ shift of `b a` at the other strata
 def attachCells : CircleMFSet.{v} where
   base := MFSet.attachCells fun a => Hom.base (b a)
   space := Y.space
-  exists_principalBundle := Y.exists_principalBundle
+  hasPrincipalOrbitBundle := Y.hasPrincipalOrbitBundle
   map := attachCellsMap b
   faceShift p s := (exists_attachCells_faceShift b hb p s).choose
   isPLMap_faceShift p s := (exists_attachCells_faceShift b hb p s).choose_spec.1
@@ -666,7 +666,7 @@ open scoped Classical in
 identity of the space, the morphism of bases from the faces of the base of `X a` to
 `MFSet.attachCells`, and at a stratum `s` the shift `0` if `s` is the greatest stratum and the
 shift of `b a` at `s` otherwise. -/
-def facesToAttachCells (a : α) : faces Y.exists_principalBundle (X a) ⟶ attachCells b hb where
+def facesToAttachCells (a : α) : faces Y.hasPrincipalOrbitBundle (X a) ⟶ attachCells b hb where
   spaceMap := ContinuousMap.id Y.space
   spaceMap_smul _ _ := rfl
   base := MFSet.sigmaι (fun a => MFSet.faces (X a).base) a ≫
@@ -730,7 +730,7 @@ boundary of `X a` into its faces, followed by the morphism from the faces of `X 
 attachment, is `b a` followed by the morphism from `Y`. -/
 @[reassoc]
 theorem boundaryι_facesToAttachCells (a : α) :
-    boundaryι Y.exists_principalBundle (X a) ≫ facesToAttachCells b hb a =
+    boundaryι Y.hasPrincipalOrbitBundle (X a) ≫ facesToAttachCells b hb a =
       b a ≫ toAttachCells b hb :=
   hom_ext (by rw [comp_spaceMap, comp_spaceMap, hb]; rfl) (by
     rw [comp_base, comp_base, boundaryι_base, facesToAttachCells_base, toAttachCells_base]

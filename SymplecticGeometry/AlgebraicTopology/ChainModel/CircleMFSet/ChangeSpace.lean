@@ -61,7 +61,7 @@ map `e : C(Y.space, E)`: the same MF-set of bases and face shifts, the space `E`
 def changeSpace : CircleMFSet.{v} where
   base := Y.base
   space := E
-  exists_principalBundle := hE
+  hasPrincipalOrbitBundle := hE
   map i := e.comp (Y.map i)
   faceShift := Y.faceShift
   isPLMap_faceShift := Y.isPLMap_faceShift
