@@ -765,7 +765,7 @@ except `GluingChart.lean`.
   The branch matrices themselves, the rank-one statement at `τ f = 0`,
   and `plumbingMatrix` as the case of affine coordinates centred at the
   flag points are in `Smooth/Plumbing/Matrix.lean`.
-- `Smooth/Reglue.lean`: `reglueBase`, `reglueMove` (decision 16), the
+- `Smooth/Reglue/Basic.lean`: `reglueBase`, `reglueMove` (decision 16), the
   continuity of `reglueBase` in all parameters and of `reglueMove` in all
   parameters and the point of the thick domain, their smoothness in the
   marks and the point on the plumbed domain off the nodes that stay, the plumbing
@@ -823,7 +823,7 @@ In this order, as sub-issues of #22569. Sizes are estimates.
 | 17 | Remarking the universal curve | `Smooth/Remark.lean` | 12 | 400 |
 | 18 | The gluing condition for `genusZeroChart r` | `StableMap/GenusZeroChart/Gluing.lean` | 13, 15, 16, 17 | 350 |
 | 19 | #28415: the regluing of a chart, `CurveChart.Regluing` | `StableMap/GluingChart.lean` | — | 400 |
-| 20 | #28416: regluing the universal curve in cross ratios (may be split, `Smooth/Plumbing/Branch.lean` first) | `Smooth/Plumbing/Branch.lean`, `Smooth/Reglue.lean` | 17 | 700 |
+| 20 | #28416: regluing the universal curve in cross ratios (may be split, `Smooth/Plumbing/Branch.lean` first) | `Smooth/Plumbing/Branch.lean`, `Smooth/Reglue/Basic.lean` | 17 | 700 |
 | 21 | #28417: the regluing clause of `IsGluingChart` and its proof for `genusZeroChart r` (may be split, the Möbius coordinates first) | `StableMap/GluingChart.lean`, `GenusZeroChart/Regluing.lean`, `GenusZeroChart/Gluing.lean` | 19, 20 | 500 |
 
 Issues 9, 14 and 15 can start at once. Two issues of *Hamiltonian Floer

@@ -43,7 +43,6 @@ theorem det_of_mulVec_eq_det_of_adjugate_mulVec (A : Matrix (Fin 2) (Fin 2) R)
     (u v : Fin 2 → R) : (of ![A *ᵥ u, v]).det = (of ![u, A.adjugate *ᵥ v]).det := by
   simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one, adjugate_fin_two, mulVec,
     dotProduct, Fin.sum_univ_two]
-  simp
   ring
 
 /-- The determinant of the matrix with rows `A *ᵥ ![a, 1]` and `v` is `-b 0`, for

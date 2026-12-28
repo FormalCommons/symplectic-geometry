@@ -5,10 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
-import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Regluing with an extra point near a flag point, on the thick domain
@@ -22,8 +21,9 @@ with an extra point `TreeCurve.reglueMove` is `Subtype.mkD`, with default
 `TreeCurve.reglueMoveDefault`, of the cross ratios of the marks of the tree `C.bubbleNode f`
 (`TreeCurve.reglueMove_eq_mkD_bubbleNode`). They are computed with the moved branch matrices
 extended to that tree (`TreeCurve.extendBubbleNode`), the new mark at the point `1` of the new
-sphere, and the gluing parameters `TreeCurve.bubbleNodeGluing`, which split `τ f` into `u`, at the
-node of the new sphere on the side of `(f, s)`, and `τ f / u`, at its other node.
+sphere, and the gluing parameters `TreeCurve.bubbleNodeGluing` (`Smooth/Plumbing/SplitNode.lean`),
+which split `τ f` into `u`, at the node of the new sphere on the side of `(f, s)`, and `τ f / u`,
+at its other node.
 
 For `u ≠ 0` the extra point is at no node that stays, and the formula of
 `TreeCurve.reglueMove_eq_mkD` becomes this one by
@@ -37,11 +37,6 @@ Near `(((0, 0), x₀), w₀)`, for `w₀ ≠ 0` proportional to the coordinates 
 flag point of `(f, s)` and `y` as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, the
 hypotheses on `a 1` and on the other branches hold, so the formula holds on the thick domain
 (`TreeCurve.eventually_reglueMove_eq_mkD_bubbleNode`).
-
-## Main definitions
-
-* `SymplecticGeometry.StableCurve.TreeCurve.bubbleNodeGluing`: the gluing parameters of
-  `C.bubbleNode f` that split the gluing parameter of `f` at `u`.
 
 ## Main results
 
@@ -67,73 +62,6 @@ open scoped Matrix
 namespace SymplecticGeometry.StableCurve
 
 namespace TreeCurve
-
-section BubbleNodeGluing
-
-variable {L : Type*} (C : TreeCurve L)
-
-open Classical in
-/-- **The gluing parameters of `C.bubbleNode f` that split the node `f` at `u`.** For a branch
-`(f, s)` of the node `f`, gluing parameters `τ` of `C` and `u : ℂ`: the node of the new sphere on
-the side of `(f, s)` (`some f` for `s = false`, `none` for `s = true`) gets `u`, its other node
-gets `τ f / u`, and every other node `some g` keeps `τ g`. For `u ≠ 0` the two gluing parameters
-of the new sphere multiply to `τ f` (`TreeCurve.bubbleNodeGluing_some_self_mul_none`). -/
-def bubbleNodeGluing (f : C.Flag) (s : Bool) (τ : C.Flag → ℂ) (u : ℂ) : Option C.Flag → ℂ :=
-  fun o ↦ if o = (bif s then none else some f) then u
-    else if o = (bif s then some f else none) then τ f / u else o.elim (τ f) τ
-
-open Classical in
-/-- The definition of the gluing parameters of `C.bubbleNode f` that split the node `f`. -/
-theorem bubbleNodeGluing_def (f : C.Flag) (s : Bool) (τ : C.Flag → ℂ) (u : ℂ) :
-    C.bubbleNodeGluing f s τ u = fun o ↦ if o = (bif s then none else some f) then u
-      else if o = (bif s then some f else none) then τ f / u else o.elim (τ f) τ :=
-  (rfl)
-
-variable {C} {f : C.Flag} (s : Bool) (τ : C.Flag → ℂ) (u : ℂ)
-
-/-- The node `none` of the new sphere, at the branch `(f, true)`, gets `u` if `s = true` and
-`τ f / u` if `s = false`. -/
-@[simp]
-theorem bubbleNodeGluing_none : C.bubbleNodeGluing f s τ u none = bif s then u else τ f / u := by
-  cases s <;> simp [bubbleNodeGluing_def]
-
-/-- The node `some f` of the new sphere, at the branch `(f, false)`, gets `τ f / u` if `s = true`
-and `u` if `s = false`. -/
-@[simp]
-theorem bubbleNodeGluing_some_self :
-    C.bubbleNodeGluing f s τ u (some f) = bif s then τ f / u else u := by
-  cases s <;> simp [bubbleNodeGluing_def]
-
-/-- A node `some g` with `g ≠ f` keeps the gluing parameter `τ g`. -/
-@[simp]
-theorem bubbleNodeGluing_some_of_ne {g : C.Flag} (hg : g ≠ f) :
-    C.bubbleNodeGluing f s τ u (some g) = τ g := by
-  cases s <;> simp [bubbleNodeGluing_def, hg]
-
-/-- The node of the new sphere on the side of the branch `(f, s)` gets `u`. -/
-theorem bubbleNodeGluing_side : C.bubbleNodeGluing f s τ u (bif s then none else some f) = u := by
-  cases s <;> simp
-
-variable {u} in
-/-- For `u ≠ 0` the gluing parameters of the two nodes of the new sphere multiply to `τ f`. -/
-theorem bubbleNodeGluing_some_self_mul_none (hu : u ≠ 0) :
-    C.bubbleNodeGluing f s τ u (some f) * C.bubbleNodeGluing f s τ u none = τ f := by
-  cases s <;> simp [mul_div_cancel₀, hu]
-
-variable {τ} in
-/-- If the node `f` stays, `τ f = 0`, then splitting it at `0` gives both nodes of the new sphere
-the gluing parameter `τ f = 0`. -/
-theorem bubbleNodeGluing_zero_of_eq_zero (hτ : τ f = 0) :
-    C.bubbleNodeGluing f s τ 0 = fun o ↦ o.elim (τ f) τ := by
-  funext o
-  rcases o with _ | g
-  · cases s <;> simp [hτ]
-  · by_cases hg : g = f
-    · subst hg
-      cases s <;> simp [hτ]
-    · simp [hg]
-
-end BubbleNodeGluing
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M)) [Fintype K] [Fintype M] [DecidableEq K]
   [DecidableEq M] {v : C.V}
@@ -240,21 +168,19 @@ theorem eventually_reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {
       fin_cases i
       · exact h0
       · exact h1
-    apply hw₀
-    have := congrArg ((Z (f, s) * !![1, 0; 0, 1]) *ᵥ ·) ha
-    simp only [mulVec_mulVec, mul_adjugate, smul_mulVec, one_mulVec, mulVec_zero] at this
-    refine (smul_eq_zero.1 this).resolve_left ?_
-    simpa [det_mul, det_fin_two_of] using hdet
+    exact hw₀ (eq_zero_of_mulVec_eq_zero
+      (by rwa [← one_fin_two, mul_one, det_adjugate, Fintype.card_fin, pow_one]) ha)
   -- `w₀` is independent of the coordinates of the other flag points of `v`.
   have hf : ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v → e ≠ (f, s) →
       (Matrix.of ![y (.inl e), w₀]).det ≠ 0 := by
     intro e he hne h
-    have hcr := det_of_smul_eq_add (u := y (.inl e)) (v := y (.inl (f, s))) w₀
-    rw [det_of_swap (u := w₀), hd₀, h, neg_zero, zero_smul, zero_smul, add_zero] at hcr
-    refine hw₀ ((smul_eq_zero.1 hcr).resolve_left fun h' ↦ hne ?_)
-    have := hy (.inl e) (.inl (f, s)) (((congrArg Sigma.fst (C.marking.specialPoint_inl e)).trans
-      he).trans ((congrArg Sigma.fst (C.marking.specialPoint_inl (f, s))).trans hv).symm) h'
-    exact Sum.inl_injective this
+    have hy0 := C.ne_zero_of_det_eq_zero_imp_eq hC y hy
+    exact hne (Sum.inl_injective (hy _ _ (((congrArg Sigma.fst
+      (C.marking.specialPoint_inl e)).trans he).trans ((congrArg Sigma.fst
+        (C.marking.specialPoint_inl (f, s))).trans hv).symm)
+      (OnePoint.det_eq_zero_of_ofHomogeneous_eq
+        (((OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (hy0 _) hw₀).2 h).trans
+          ((OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (hy0 _) hw₀).2 hd₀).symm))))
   have hn : ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
       fun j ↦ y (.inr (.inr j))), w₀), ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
         e ≠ (f, s) → (Matrix.of ![Z e *ᵥ ![p.1.1.1 e, 1], p.2]).det ≠ 0 := by
