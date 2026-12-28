@@ -399,6 +399,12 @@ def toMFSetFaceIso (i : Y.base.ι) (s : (Y.circleCell i).total.Idx) :
   eqToHom (congrArg (Y.circleCell i).total.face ((Y.circleCell i).total_idx_eq_mk s)) ≫
     (Y.circleCell i).faceTotalIso _ ≫ CircleCell.Hom.totalIso (Y.faceHom i _)
 
+theorem toMFSetFaceIso_def (i : Y.base.ι) (s : (Y.circleCell i).total.Idx) :
+    Y.toMFSetFaceIso i s =
+      eqToHom (congrArg (Y.circleCell i).total.face ((Y.circleCell i).total_idx_eq_mk s)) ≫
+        (Y.circleCell i).faceTotalIso _ ≫ CircleCell.Hom.totalIso (Y.faceHom i _) :=
+  (rfl)
+
 variable {Y}
 
 -- The sum is written as in `PLCell.circleShear_apply`.

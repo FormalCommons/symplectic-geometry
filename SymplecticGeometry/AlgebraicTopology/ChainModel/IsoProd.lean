@@ -237,6 +237,14 @@ theorem prod_comp_assoc (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y'
     Iso.prod f g ≫ Iso.prod f' g' ≫ h = Iso.prod (f ≫ f') (g ≫ g') ≫ h := by
   rw [prod_comp, Category.assoc]
 
+/-- Isomorphisms of cells on the two factors of a product commute, as in
+`CategoryTheory.MonoidalCategory.whisker_exchange`: both sides are `f.prod g`. -/
+@[reassoc]
+theorem id_prod_comp_prod_id (f : X ⟶ X') (g : Y ⟶ Y') :
+    Iso.prod (𝟙 X) g ≫ Iso.prod f (𝟙 Y') = Iso.prod f (𝟙 Y) ≫ Iso.prod (𝟙 X') g := by
+  rw [← prod_comp, ← prod_comp, Category.id_comp, Category.comp_id, Category.id_comp,
+    Category.comp_id]
+
 /-- The product of the isomorphisms `eqToHom` along equalities of cells is the isomorphism
 `eqToHom` along the equality of the product cells. -/
 @[simp]

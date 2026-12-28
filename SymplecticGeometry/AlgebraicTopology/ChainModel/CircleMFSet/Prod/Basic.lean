@@ -56,6 +56,11 @@ diagonal action is again written as a trivial bundle, over a base with one more 
 * `SymplecticGeometry.CircleCell.totalMap_prodCellTotalIso_apply`,
   `SymplecticGeometry.CircleCell.totalMap_prodTotalIso_apply`: the isomorphisms of total cells
   commute with the equivariant maps.
+* `SymplecticGeometry.CircleCell.prodCellTotalIso_face_comp_faceProdIso`,
+  `SymplecticGeometry.CircleCell.prod_prod_comp_prodCellTotalIso`,
+  `SymplecticGeometry.CircleCell.circleShear_comp_prodCellTotalIso`: the faces of
+  `prodCellTotalIso`, its naturality in isomorphisms of the factors, and its compatibility with
+  shears, from those of `PLCell.prodRightComm`.
 * `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`: the associator of circle
   cells is compatible with the isomorphisms of total cells and the associator of cells.
 
@@ -127,6 +132,10 @@ theorem prodCell_map_apply (p : (X.prodCell M).base) : (X.prodCell M).map p = X.
 product of its total cell with `M`, `((n, m), u) ↦ ((n, u), m)`. -/
 def prodCellTotalIso : (X.prodCell M).total ⟶ X.total.prod M :=
   PLCell.prodRightComm X.base M PLCell.circle
+
+theorem prodCellTotalIso_def :
+    X.prodCellTotalIso M = PLCell.prodRightComm X.base M PLCell.circle :=
+  (rfl)
 
 @[simp]
 theorem prodCellTotalIso_apply (p : (X.prodCell M).total) :

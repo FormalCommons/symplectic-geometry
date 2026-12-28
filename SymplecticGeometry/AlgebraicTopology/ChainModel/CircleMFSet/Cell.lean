@@ -76,6 +76,10 @@ products with it are defined.
 * `SymplecticGeometry.CircleCell.Hom.totalMap_totalIso_apply`,
   `SymplecticGeometry.CircleCell.totalMap_faceTotalIso_apply`: the isomorphisms of total cells
   commute with the equivariant maps.
+* `SymplecticGeometry.PLCell.circleShear_comp_prod`,
+  `SymplecticGeometry.PLCell.circleShear_comp_prodRightComm`: shears are natural in their base,
+  and the interchange `PLCell.prodRightComm` carries a shear by a map of one factor of the base to
+  that factor.
 
 ## References
 
@@ -140,6 +144,15 @@ first factor of `N × M` to the shear of `N × S¹` by `h`, times the identity o
 theorem circleShear_comp_prodRightComm :
     circleShear (N.prod M) (hh.comp isPLMap_prod_fst) ≫ prodRightComm N M circle =
       prodRightComm N M circle ≫ Iso.prod (circleShear N hh) (𝟙 M) :=
+  ConcreteCategory.hom_ext _ _ fun p => by simp
+
+variable {N' : PLCell.{0}} in
+/-- Shears are natural in the base: for an isomorphism of cells `e : N' ⟶ N`, the shear of
+`N' × S¹` by `h ∘ e` followed by `e × id` is `e × id` followed by the shear of `N × S¹` by `h`. -/
+@[reassoc]
+theorem circleShear_comp_prod (e : N' ⟶ N) :
+    circleShear N' (hh.comp (Iso.isPLMap e)) ≫ Iso.prod e (𝟙 circle) =
+      Iso.prod e (𝟙 circle) ≫ circleShear N hh :=
   ConcreteCategory.hom_ext _ _ fun p => by simp
 
 end PLCell
@@ -308,6 +321,11 @@ variable [MulAction Circle Y] {X X' X'' : CircleCell Y}
 the circle. -/
 def Hom.totalIso (f : X ⟶ X') : X.total ⟶ X'.total :=
   PLCell.circleShear X.base (Hom.isPLMap_shift f) ≫ PLCell.Iso.prod (Hom.baseIso f) (𝟙 _)
+
+theorem Hom.totalIso_def (f : X ⟶ X') :
+    Hom.totalIso f =
+      PLCell.circleShear X.base (Hom.isPLMap_shift f) ≫ PLCell.Iso.prod (Hom.baseIso f) (𝟙 _) :=
+  (rfl)
 
 -- The sum is written as in `PLCell.circleShear_apply`.
 theorem Hom.totalIso_apply (f : X ⟶ X') (p : X.total) :
@@ -493,6 +511,12 @@ def faceTotalIso (s : X.base.Idx) :
     X.total.face ((s, ⊤) : X.base.Idx × PLCell.circle.Idx) ⟶ (X.face s).total :=
   PLCell.faceProdIso X.base PLCell.circle s ⊤ ≫
     PLCell.Iso.prod (𝟙 (X.base.face s)) PLCell.circle.faceTopIso
+
+theorem faceTotalIso_def (s : X.base.Idx) :
+    X.faceTotalIso s =
+      PLCell.faceProdIso X.base PLCell.circle s ⊤ ≫
+        PLCell.Iso.prod (𝟙 (X.base.face s)) PLCell.circle.faceTopIso :=
+  (rfl)
 
 variable {X}
 
