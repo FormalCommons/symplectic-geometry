@@ -115,16 +115,10 @@ theorem chainsLof_face_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u}
         ConcreteCategory.id_apply]
       -- The face identifications of `singular B` are `PLCell.simplexFaceIso` by definition.
       rfl
-  rw [singular_faceCoeff_stdSimplexOrientation f i hs,
-    Family.chainsLof_eq_of_idx_eq (g := (⟨⟨⟨n + 1⟩, f⟩, PLCell.simplex_dim_top, φ⟩ :
-          ((singular B).cellMapFamily X).Generator (n + 1)).face (PLCell.simplexFacet i) hs)
-      (g' := ⟨⟨⟨n⟩, f.comp (PLCell.simplexFacetIncl i)⟩, PLCell.simplex_dim_top,
-          φ.comp (PLCell.simplexFacetIncl i)⟩) (singular_faceIdx_simplexFacet f i) hval,
-    LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.map_smul,
-    PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation
-      (PLCell.card_simplexFacet_sub_one i),
-    TensorProduct.tmul_smul, LinearMap.map_smul_of_tower]
+  rw [singular_faceCoeff_stdSimplexOrientation f i hs]
+  exact Family.chainsLof_tmul_zsmul_of_idx_eq (singular_faceIdx_simplexFacet f i) hval
+    (PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation
+      (PLCell.card_simplexFacet_sub_one i)) 1 _
 
 end SymplecticGeometry.MFSet
 
