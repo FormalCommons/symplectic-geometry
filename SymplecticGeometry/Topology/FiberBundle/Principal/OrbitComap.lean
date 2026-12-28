@@ -26,9 +26,8 @@ preimage of `U` under the map of orbit spaces `φ.orbitRelQuotientMap`, the map 
 again continuous and equivariant, so Tau Ceti's `TauCeti.orbitTrivialization` makes it a chart
 of the orbit projection of `X` (`SymplecticGeometry.orbitTrivializationComap`). These charts form
 the atlas `SymplecticGeometry.orbitAtlasComap`, and they are equivariant, so the orbit fibres of
-`X` form a principal bundle (`SymplecticGeometry.principalBundle_orbitAtlasComap`). The proof that
-they form a principal bundle repeats that of `SymplecticGeometry.principalBundle_milnorOrbitAtlas`
-for the charts given by Milnor labels.
+`X` form a principal bundle (`SymplecticGeometry.principalBundle_orbitAtlasComap`), by
+`SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
 The main example is the diagonal action on a product `X × X'` with `φ = Prod.fst`
 (`SymplecticGeometry.exists_principalBundle_prod`): the space of the product of two circle
@@ -44,8 +43,6 @@ principal orbit bundle.
 
 ## Main results
 
-* `SymplecticGeometry.OrbitFiber.trivialization_apply_smul`: the charts of a principal orbit
-  bundle are equivariant, read on points of the space.
 * `SymplecticGeometry.principalBundle_orbitAtlasComap`: the orbit fibres of `X` form a principal
   `G`-bundle for the atlas `orbitAtlasComap`.
 * `SymplecticGeometry.exists_principalBundle_comap`,
@@ -64,26 +61,12 @@ public section
 
 noncomputable section
 
-open Bundle MulAction MulOpposite Set TauCeti
+open Bundle MulAction Set TauCeti
 
 namespace SymplecticGeometry
 
 variable {G X Y : Type*} [CommGroup G] [TopologicalSpace G] [MulAction G X] [MulAction G Y]
   [TopologicalSpace X] [TopologicalSpace Y]
-
-/-- The charts of an atlas of the orbit projection `Y → Y ⧸ G` for which the orbit fibres form a
-principal `G`-bundle turn the action of `G` on `Y` into multiplication on the fibre
-coordinate. -/
-theorem OrbitFiber.trivialization_apply_smul (A : MapFiber.Atlas G (Quotient.mk (orbitRel G Y)))
-    (hA : letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G Y))
-    {t : Trivialization G (Quotient.mk (orbitRel G Y))} (ht : t ∈ A.charts) {y : Y}
-    (hy : Quotient.mk _ y ∈ t.baseSet) (g : G) : (t (g • y)).2 = (t y).2 * g := by
-  let := A.fiberBundle
-  have : MemTrivializationAtlas t.toMapFiber := ⟨(A.mem_trivializationAtlas_iff _).2 ⟨t, ht, rfl⟩⟩
-  have h := t.toMapFiber.snd_apply_smul (by rwa [t.toMapFiber_baseSet])
-    (⟨y, rfl⟩ : OrbitFiber G Y (Quotient.mk _ y)) g
-  simpa only [Trivialization.toMapFiber_apply, MapFiber.totalSpaceHomeomorph_apply,
-    OrbitFiber.coe_op_smul] using h
 
 variable [ContinuousInv G] [ContinuousSMul G X]
 
@@ -177,12 +160,9 @@ and `φ : X → Y` a continuous equivariant map. Then the orbit fibres of `X`, w
 theorem principalBundle_orbitAtlasComap :
     letI := (orbitAtlasComap A hA φ hφ).fiberBundle
     PrincipalBundle G (OrbitFiber G X) :=
-  letI := toMulOpposite G X
-  (orbitAtlasComap A hA φ hφ).principalBundle quotientMk_toMulOpposite_smul
-    fun t ht x hx g ↦ by
-      obtain ⟨t', ht', rfl⟩ := mem_charts_orbitAtlasComap A hA φ hφ ht
-      rw [toMulOpposite_op_smul]
-      exact orbitTrivializationComap_apply_smul g hx
+  (OrbitFiber.principalBundle_iff _).2 fun t ht _ hx g ↦ by
+    obtain ⟨t', ht', rfl⟩ := mem_charts_orbitAtlasComap A hA φ hφ ht
+    exact orbitTrivializationComap_apply_smul g hx
 
 /-- If the orbit projection of `Y` is a principal `G`-bundle, so is the orbit projection of every
 space `X` with a continuous equivariant map to `Y`. -/
