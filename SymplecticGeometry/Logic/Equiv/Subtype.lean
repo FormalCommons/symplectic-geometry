@@ -8,7 +8,7 @@ module
 public import Mathlib.Logic.Equiv.Defs
 
 /-!
-# Deleting elements from a type
+# Equivalences of subtypes
 
 The elements of `Option α` other than `none` are the elements of `α`: `Equiv.subtypeNeNone` is
 this equivalence, which sends `⟨some a, _⟩` to `a`.
