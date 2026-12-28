@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import SymplecticGeometry.LinearAlgebra.Quotient.Basic
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.LinearAlgebra.LinearMap.Exact
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Quotient.Basic
 
@@ -541,7 +542,7 @@ theorem exact_inclusion_negGradientTrajectoryComparison (hpq : p ≠ q) {c : ℝ
     rw [negGradientTrajectoryComparison_def]
     rfl
   rw [hG]
-  refine Submodule.exact_inclusion_comp_subtype _ _ ?_
+  refine LinearMap.exact_inclusion_comp_subtype _ _ ?_
   refine (congrArg (_ ⊓ ·) ((LinearMap.ker_prod _ _).trans
     (congrArg₂ (· ⊓ ·) (LinearMap.ker_neg _) (Submodule.ker_mkQ _)))).trans ?_
   exact ((inf_left_comm _ _ _).trans (inf_comm _ _)).trans hL.symm
@@ -570,7 +571,7 @@ theorem exact_inclusion_fst_negGradientTrajectoryComparison_comp_inclusion (hpq 
     rw [fst_comp_negGradientTrajectoryComparison]
     rfl
   rw [hG]
-  refine Submodule.exact_inclusion_comp_subtype _ _ ?_
+  refine LinearMap.exact_inclusion_comp_subtype _ _ ?_
   exact (congrArg (_ ⊓ ·) (LinearMap.ker_neg _)).trans
     (h.span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hpq hz).symm
 
