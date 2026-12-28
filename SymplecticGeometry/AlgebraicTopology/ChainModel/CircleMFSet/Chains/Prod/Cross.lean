@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import Mathlib.Algebra.Homology.Augment
 public import Mathlib.Algebra.Homology.Monoidal
 import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Prod
 
 /-!
 # The product of equivariant chains and its Leibniz rule

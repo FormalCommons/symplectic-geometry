@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.B
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.CircleShearBase
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Orientation
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
 
 /-!
 # Products of generators of equivariant chains
