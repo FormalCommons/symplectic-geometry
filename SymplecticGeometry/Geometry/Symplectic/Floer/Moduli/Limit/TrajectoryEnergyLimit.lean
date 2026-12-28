@@ -9,9 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.Energy
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 import SymplecticGeometry.Algebra.BigOperators.Finprod
-import SymplecticGeometry.Algebra.BigOperators.Regroup
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainEnergy
+import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
 /-!
 # The energies of a sequence of trajectories with a chain of levels
@@ -62,10 +62,10 @@ since it is carried by `f ν` to the parent map of the components of a trajector
 (`TrajectoryDomain.wellFounded_parent`). The sum over the roots is a finite sum over the groups of
 roots that fall at one point of one level, each of which converges by hypothesis. For the trees,
 the roots are grouped by their level and their point of the strip
-(`Finset.sum_eq_sum_sum_sum_filter_of_eq_zero`, `Algebra/BigOperators/Regroup.lean`): by the
-energy clauses, the groups at the points of `Z j ∪ P j` give the energies of the trees less the
-masses, and the other roots give `0`. The strips `ℝ × [0, 1)` and `ℝ × [0, 1]` differ by a null
-set.
+(`Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero`,
+`Topology/Instances/AddCircle/EquivIco.lean`): by the energy clauses, the groups at the points of
+`Z j ∪ P j` give the energies of the trees less the masses, and the other roots give `0`. The
+strips `ℝ × [0, 1)` and `ℝ × [0, 1]` differ by a null set.
 
 ## References
 
@@ -259,31 +259,18 @@ theorem tendsto_energy_of_chain_of_bubbleLevelTree (hω : ω.IsClosed)
   convert tendsto_energy_of_chain hω x c τ hlost hsep hZ hvper hvint hm hdens hψ f hp i s₀ t₀ D hD
     using 2
   set G : Fin k → ℝ := fun a ↦ ∑ d with IsAncestor p a d, D d
-  set r : Fin k → ℝ × ℝ := fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))
   have hdisj (j : Fin N) : Disjoint (Z j) (P j) :=
     Finset.disjoint_right.2 fun z hz ↦ (hP j z hz).2.1
-  -- At a point of the strip, the roots that fall there are those placed there by `r`.
-  have hfilt (j : Fin N) (z : ℝ × ℝ) (hz : z ∈ univ ×ˢ Ico (0 : ℝ) 1) (a : Fin k) :
-      (p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2) ↔ (p a = none ∧ i a = j ∧ r a = z) := by
-    have hz2 : z.2 ∈ Ico (0 : ℝ) (0 + 1) := by simpa using hz.2
-    simp only [r, Prod.ext_iff]
-    refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-      ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-    · rw [h, AddCircle.equivIco_coe_of_mem hz2]
-    · rw [← h, AddCircle.coe_equivIco]
-  have hstrip (j : Fin N) : ∀ z ∈ Z j ∪ P j, z ∈ univ ×ˢ Ico (0 : ℝ) 1 := fun z hz ↦
-    (Finset.mem_union.1 hz).elim (fun h ↦ hZ j h) fun h ↦ (hP j z h).1
   -- The roots, grouped by their level and their point of the strip; the roots placed off
   -- `Z j ∪ P j` give `0`.
   have hroots : ∑ a with p a = none, G a =
       ∑ j, ∑ z ∈ Z j ∪ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, G a := by
-    rw [Finset.sum_eq_sum_sum_sum_filter_of_eq_zero _ i r (fun j ↦ Z j ∪ P j) G ?_]
-    · refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun z hz ↦ ?_
-      simp only [Finset.filter_filter, hfilt j z (hstrip j z hz)]
-    · intro a ha haQ
-      rw [Finset.mem_filter] at ha
-      rw [Finset.mem_union, not_or] at haQ
-      exact hroot a ha.2 haQ.1 haQ.2
+    refine Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero _ i s₀ t₀ 0
+      (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) G fun a ha haQ ↦ ?_
+    · rw [zero_add]
+      exact (Finset.mem_union.1 hz).elim (fun h ↦ (hZ j h).2) fun h ↦ (hP j z h).1.2
+    · rw [Finset.mem_union, not_or] at haQ
+      exact hroot a ha haQ.1 haQ.2
   have htree (j : Fin N) :
       ∑ z ∈ Z j ∪ P j, ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
           OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U j z X) =

@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
-import SymplecticGeometry.Algebra.BigOperators.Regroup
 import SymplecticGeometry.Combinatorics.ParentForest
+import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
 /-!
 # The spherical classes of the sphere components of a sequence of trajectories
@@ -42,12 +42,12 @@ For each component, `Trajectory.exists_pos_forall_eventually_sphericalClass_sphe
 its tree, for all large `ν`; there are finitely many components. The sum over the components
 splits over the roots (`SymplecticGeometry.sum_eq_sum_parent_eq_none_sum_isAncestor`), and the
 roots are grouped by their level and their point read in the strip
-(`Finset.sum_eq_sum_sum_sum_filter_of_eq_zero`).
+(`Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero`, as in
+`Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree`).
 The `HasSphereSum` clauses, applied to the spherical class extended by `0` to all maps
 (`SymplecticGeometry.sphericalClassFun`), which vanishes on constant maps
 (`SymplecticGeometry.sphericalClassFun_const`), give the groups at the points of `Z j ∪ P j`, and
-say that the other roots contribute `0`. The grouping of the roots follows the proof of
-`Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree`.
+say that the other roots contribute `0`.
 
 ## Main results
 
@@ -190,31 +190,17 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
           congr 1
           exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q _ ↦
             sphericalClassFun_of_continuous _
-  -- At a point `z` of the strip, the roots that fall at `z` are those whose point, read in the
-  -- strip, is `z`.
-  have hfilt (j : Fin N) (z : ℝ × ℝ) (hz : z.2 ∈ Ico (0 : ℝ) 1) (a : Fin k) :
-      (i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2) ↔
-        (i a = j ∧ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) = z) := by
-    have hz' : z.2 ∈ Ico (0 : ℝ) (0 + 1) := by rwa [zero_add]
-    rw [Prod.ext_iff]
-    refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-    · rw [h, AddCircle.equivIco_coe_of_mem hz']
-    · rw [← h, AddCircle.coe_equivIco]
-  have hstrip (j : Fin N) : ∀ z ∈ Z j ∪ P j, z.2 ∈ Ico (0 : ℝ) 1 := fun z hz ↦
-    (Finset.mem_union.1 hz).elim (fun hz ↦ (hZ j hz).2) fun hz ↦ (hP j z hz).1.2
   filter_upwards [eventually_all.2 hcl] with ν hν
   simp only [hlevel, add_sub_cancel_left]
   rw [Finset.sum_congr rfl fun a _ ↦ (hν a).trans
       (Finset.sum_congr rfl fun c _ ↦ (sphericalClassFun_of_continuous _).symm),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf,
-    Finset.sum_eq_sum_sum_sum_filter_of_eq_zero _ i
-      (fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))) (fun j ↦ Z j ∪ P j) _ ?_]
-  · refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun z hz ↦ ?_
-    simp only [Finset.filter_filter, ← hfilt j z (hstrip j z hz)]
-  · intro a ha haQ
-    rw [Finset.mem_filter] at ha
-    rw [Finset.mem_union, not_or] at haQ
-    exact (hroot a ha.2 haQ.1 haQ.2).eq_zero_of_isEmpty _ sphericalClassFun_const
+    Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero _ i s₀ t₀ 0
+      (fun j ↦ Z j ∪ P j) (fun j z hz ↦ ?_) _ fun a ha haQ ↦ ?_]
+  · rw [zero_add]
+    exact (Finset.mem_union.1 hz).elim (fun hz ↦ (hZ j hz).2) fun hz ↦ (hP j z hz).1.2
+  · rw [Finset.mem_union, not_or] at haQ
+    exact (hroot a ha haQ.1 haQ.2).eq_zero_of_isEmpty _ sphericalClassFun_const
 
 end SymplecticGeometry.Floer.Trajectory
 
