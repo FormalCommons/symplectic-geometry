@@ -52,8 +52,6 @@ in degree `n + 1` through `SymplecticGeometry.MFSet.Family.Generator.cast`.
   rule for the differential of a product of generators.
 * `SymplecticGeometry.MFSet.Family.intChains_tensor_hom_ext`: linear maps out of a tensor product
   of chains are determined on generators.
-* `SymplecticGeometry.MFSet.Family.Generator.finsum_codimOne_eq_zero`: the cell of a generator of
-  degree zero has no stratum of codimension one.
 
 ## References
 
@@ -285,16 +283,6 @@ theorem intChains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} 
     | zero => simp
     | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
     | of g' w => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' w
-
-/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
-as there are none. -/
-theorem Generator.finsum_codimOne_eq_zero {F : Family.{u, v} Y} {M : Type*} [AddCommMonoid M]
-    (g : F.Generator 0)
-    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
-    ∑ᶠ s, f s = 0 :=
-  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
-    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
-  finsum_of_isEmpty f
 
 end Family
 
