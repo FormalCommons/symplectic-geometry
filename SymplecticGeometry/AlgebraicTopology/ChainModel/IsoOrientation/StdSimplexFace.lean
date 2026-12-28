@@ -17,10 +17,10 @@ on `V`, through `SymplecticGeometry.PLCell.stdSimplexFaceIso`. This file shows t
 identification keeps the standard generators of orientations: the standard generator of the
 stratum `V` of the standard simplex on `ι`, read on the face at `V` by
 `PLCell.faceOrientationEquiv` and transported along `stdSimplexFaceIso V`, is the standard
-generator of the greatest stratum of the standard simplex on `V`. It is the analogue, for the
-standard simplex on any finite linear order, of
-`SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`, and its proof
-follows the same steps: both sides are compared as functions on finite sets of vertices.
+generator of the greatest stratum of the standard simplex on `V`. The proof compares both sides
+as functions on finite sets of vertices.
+`SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`, the case of the
+simplex `PLCell.simplex n`, is derived from this lemma.
 
 ## Main results
 
