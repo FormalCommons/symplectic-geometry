@@ -30,6 +30,12 @@ join `X * X * ⋯` (Milnor, *Construction of universal bundles, II*, §2).
   that on `X` is.
 * `TauCeti.MilnorTotalSpace.instIsCancelSMulLabel`: the action is free (cancellative) when that
   on `X` is.
+* `TauCeti.MilnorTotalSpace.smul_basepoint`: `g` moves the basepoint to the vertex
+  `vertex 0 (g • 1)`.
+* `TauCeti.MilnorTotalSpace.instIsCentralScalarLabel`: the actions of `G` and of `Gᵐᵒᵖ` on the
+  labels agree when they agree on `X`. For a commutative monoid `G` acting on itself, this
+  compares Tau Ceti's right action `TauCeti.MilnorTotalSpace.instMulActionOp` with the left
+  action of this file.
 
 No commutativity is assumed. For `Gᵐᵒᵖ` acting on `G` by right multiplication, the `SMul` of
 this file unfolds to Tau Ceti's `TauCeti.MilnorTotalSpace.instSMulOp`.
@@ -39,7 +45,9 @@ The proof of `instContinuousSMulLabel` follows that of Tau Ceti's
 `instIsCancelSMulLabel` that of `TauCeti.MilnorTotalSpace.instIsCancelSMulOp`, both with the
 action of `G` on `X` in place of right multiplication in `G`. The rest of the API (`val_smul`,
 `instMulActionLabel`, `smul_vertex_eq_vertex_smul`) follows Tau Ceti's lemmas for that right
-action: `TauCeti.MilnorTotalSpace.instMulActionOp` and `op_smul_vertex`.
+action: `TauCeti.MilnorTotalSpace.instMulActionOp` and `op_smul_vertex`; `smul_basepoint` is the
+analogue of `op_smul_basepoint`. `instIsCentralScalarLabel` follows Mathlib's
+`Pi.isCentralScalar`.
 
 ## References
 
@@ -133,6 +141,16 @@ instance instIsCancelSMulLabel [IsCancelSMul G X] : IsCancelSMul G (MilnorTotalS
     have hl := congrArg (label i) hgh
     rw [label_smul_of_mem_coordSet g hi, label_smul_of_mem_coordSet h hi] at hl
     exact IsCancelSMul.right_cancel g h _ hl
+
+/-- The action on the labels moves the basepoint to the vertex `vertex 0 (g • 1)`. -/
+@[simp] theorem smul_basepoint [One X] (g : G) : g • basepoint X = vertex 0 (g • (1 : X)) :=
+  ext_val (by rw [val_smul, val_basepoint, val_vertex, Finsupp.mapDomain_single])
+
+/-- If the actions of `G` and of `Gᵐᵒᵖ` on `X` agree, so do their actions on the labels of
+`MilnorTotalSpace X`. -/
+instance instIsCentralScalarLabel [SMul Gᵐᵒᵖ X] [IsCentralScalar G X] :
+    IsCentralScalar G (MilnorTotalSpace X) where
+  op_smul_eq_smul g p := by simp_rw [smul_eq_relabel, op_smul_eq_smul]
 
 end SMul
 

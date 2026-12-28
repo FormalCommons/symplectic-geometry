@@ -85,8 +85,7 @@ theorem mk_mem_milnorOrbitBaseSet_iff (hf_smul : ∀ (g : G) (x : X), f (g • x
   refine ⟨?_, fun hx ↦ ⟨x, hx, rfl⟩⟩
   rintro ⟨y, hy, hyx⟩
   obtain ⟨g, rfl⟩ := MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hyx.symm
-  rwa [mem_preimage, hf_smul, ← mem_preimage (f := (g • ·)),
-    MilnorTotalSpace.preimage_smul_coordSet] at hy
+  simpa [hf_smul] using hy
 
 /-- For an equivariant `f`, the preimage of `milnorOrbitBaseSet f i` in `X` is
 `f ⁻¹' coordSet G i`. -/
