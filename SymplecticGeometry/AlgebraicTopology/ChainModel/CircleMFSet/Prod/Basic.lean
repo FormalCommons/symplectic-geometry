@@ -284,6 +284,27 @@ theorem prodTotalIso_apply (p : (X.prod X').total) :
         ((q.1.1.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) q.1.2 q.2),
           (q.1.1.2, q.2)) from fun q => by simp) p
 
+/-- The order isomorphism of the indices of `prodTotalIso` maps the stratum `(((s, s'), r), r')`
+to `((s, r), (s', r'))`. -/
+@[simp]
+theorem prodTotalIso_idxIso_apply_mk (s : X.base.Idx) (s' : X'.base.Idx)
+    (r r' : PLCell.circle.Idx) :
+    (X.prodTotalIso X').idxIso
+        ((((((s, s') : (X.base.prod X'.base).Idx), r) : (X.prod X').base.Idx), r') :
+          (X.prod X').total.Idx) =
+      ((((s, r) : X.total.Idx), ((s', r') : X'.total.Idx)) : (X.total.prod X'.total).Idx) := by
+  -- The strata are those of a point, whose image under `prodTotalIso` is known.
+  obtain ⟨a, rfl⟩ := X.base.stratum_surjective s
+  obtain ⟨a', rfl⟩ := X'.base.stratum_surjective s'
+  obtain ⟨c, rfl⟩ := PLCell.circle.stratum_surjective r
+  obtain ⟨c', rfl⟩ := PLCell.circle.stratum_surjective r'
+  have h := (PLCell.Iso.stratum_apply (X.prodTotalIso X')
+    ((((a, a'), c), c') : (X.prod X').total)).symm
+  rw [prodTotalIso_apply] at h
+  -- The strata of points of products are the pairs of the strata (`PLCell.prod_stratum`), and the
+  -- model circle has a single stratum.
+  exact h.trans (Prod.ext (Prod.ext rfl (Subsingleton.elim _ _)) rfl)
+
 variable [MulAction Circle Y'] [ContinuousSMul Circle Y']
 
 /-- The isomorphism `prodTotalIso` is equivariant: the pair of the equivariant maps of the two

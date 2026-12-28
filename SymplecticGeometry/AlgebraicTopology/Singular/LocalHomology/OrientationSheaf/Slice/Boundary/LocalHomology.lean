@@ -32,7 +32,7 @@ sections over `U` and by the germ at `x`. No collar enters the statement.
 The proof combines the stalk lemma
 `IsNormalCoordinate.stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap`
 with
-`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`
+`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`
 for `φ`, and then identifies the germ at `x` followed by
 `SymplecticGeometry.orientationSheafStalkIso` with the boundary map followed by the germ, by
 `SymplecticGeometry.germ_orientationSheafStalkIso_hom`.
@@ -148,9 +148,8 @@ theorem orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafM
     (stalkPushforwardIso_hom_stalkFunctor_map_boundarySliceOrientationSheafMap k hf hn h x
       s)).trans ?_
   refine (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
-    (orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k
-      (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph.toContinuousMap
-      h.boundarySliceHomeomorph.isHomeomorph x) _).trans
+    (orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k
+      (E := LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph x) _).trans
     ((ConcreteCategory.comp_apply _ _ _).trans ?_))
   refine congrArg _ (congrArg _ (congrArg _ (congrArg ModuleCat.Hom.hom ?_)))
   refine ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
