@@ -155,15 +155,16 @@ variable {F : Family.{u, v} Y} {G : Family.{u, v} S} {R : Type w} [CommRing R]
 variable (R) in
 /-- The **chain map along a map of families** `φ : F.HomAlong a G` with coefficients in a
 commutative ring `R`, for an ordered triangulation `τ`: the base change to `R` of the map of
-complexes over `ℤ` along `φ`, its image under `ModuleCat.baseChange`. -/
+complexes over `ℤ` along `φ`, that is, `SymplecticGeometry.MFSet.Family.chainsHom` for the maps of
+chains along `φ`. -/
 def chainsAlong (hτ : τ.IsOrdered) (φ : F.HomAlong a G) : F.chains R ⟶ G.chains R :=
-  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexAlong hτ φ)
+  chainsHom R (intChainsAlong φ) (intDifferential_comp_intChainsAlong hτ φ)
 
 variable (R) in
 /-- `SymplecticGeometry.MFSet.Family.chainsAlong` unfolded. -/
 theorem chainsAlong_def (hτ : τ.IsOrdered) (φ : F.HomAlong a G) :
     chainsAlong R hτ φ =
-      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexAlong hτ φ) :=
+      chainsHom R (intChainsAlong φ) (intDifferential_comp_intChainsAlong hτ φ) :=
   (rfl)
 
 variable (R) in
@@ -172,8 +173,7 @@ variable (R) in
 @[simp]
 theorem chainsAlong_f (hτ : τ.IsOrdered) (φ : F.HomAlong a G) (n : ℕ) :
     (chainsAlong R hτ φ).f n = ModuleCat.ofHom ((intChainsAlong φ n).baseChange R) := by
-  rw [chainsAlong_def, Functor.mapHomologicalComplex_map_f, intChainComplexAlong_f,
-    ModuleCat.baseChange_map_ofHom]
+  rw [chainsAlong_def, chainsHom_f]
 
 /-- **The chain map along `φ` on the summand of a generator**: it sends `r ⊗ z` in the summand of
 a generator `g` of `F` to `r` tensor the image under the map on simplicial chains along `φ` at
@@ -187,8 +187,7 @@ theorem chainsAlong_f_chainsLof_tmul (hτ : τ.IsOrdered) (φ : F.HomAlong a G) 
           (by rw [← (Iso.idxIso (τ.cellIso g.idx)).map_top, Iso.dim_idxIso, g.dim_top])
           ((τ.cell g.idx).fundamentalChain ⊤
             ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top z))) := by
-  rw [chainsAlong_f, ModuleCat.hom_ofHom, chainsLof_tmul, LinearMap.baseChange_tmul,
-    intChainsAlong_intChainsLof]
+  rw [chainsAlong_def, chainsHom_f_chainsLof_tmul, intChainsAlong_intChainsLof]
 
 end Chains
 

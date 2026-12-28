@@ -540,7 +540,8 @@ theorem chainsPushforward_eq_map (f : Y ⟶ Z) :
     chainsPushforward X R f =
       ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
         (intChainComplexPushforward X f) := by
-  rw [chainsPushforward_def, MFSet.Family.chainsPushforward_def, intChainComplexPushforward_def]
+  rw [chainsPushforward_def, MFSet.Family.chainsPushforward_def, MFSet.Family.chainsHom_def,
+    ← MFSet.Family.intChainComplexPushforward_def, intChainComplexPushforward_def]
 
 variable (X R) in
 /-- The map of equivariant chains over `R` induced by `f`, in degree `n`, is the base change of

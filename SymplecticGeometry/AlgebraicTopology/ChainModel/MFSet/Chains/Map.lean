@@ -358,7 +358,8 @@ variable (R) in
 theorem chainsMap_eq_map (f : C(X, X')) :
     chainsMap (Y := Y) R f =
       ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (Y.intChainComplexMap f) := by
-  rw [chainsMap_def, Family.chainsMap_def, intChainComplexMap_def]
+  rw [chainsMap_def, Family.chainsMap_def, Family.chainsHom_def, ← Family.intChainComplexMap_def,
+    intChainComplexMap_def]
 
 variable (R) in
 /-- The map of chains over `R` induced by `f`, in degree `n`, is the base change of
