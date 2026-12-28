@@ -371,10 +371,8 @@ def intChainsCross (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q 
       (fun gg : (Y.equivariantFamily X).Generator p × (Y'.equivariantFamily X').Generator q =>
         ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
             ((EquivariantFamily.prod gg.1 gg.2).cast (congrArg (fun k : ℕ => k + 1) h)) ∘ₗ
-          (((Y.base.cell gg.1.idx).prod (Y'.base.cell gg.2.idx)).orientationProd PLCell.circle
-              ⊤ ⊤).toLinearMap ∘ₗ
-            (TensorProduct.mk ℤ _ _).flip w ∘ₗ
-              ((Y.base.cell gg.1.idx).orientationProd (Y'.base.cell gg.2.idx) ⊤ ⊤).toLinearMap) ∘ₗ
+          ((Y.base.cell gg.1.idx).prod (Y'.base.cell gg.2.idx)).orientationProdCircle w ∘ₗ
+            ((Y.base.cell gg.1.idx).orientationProd (Y'.base.cell gg.2.idx) ⊤ ⊤).toLinearMap) ∘ₗ
     (TensorProduct.directSum ℤ ℤ
         (fun g : (Y.equivariantFamily X).Generator p => (Y.base.cell g.idx).orientation ⊤)
         (fun g' : (Y'.equivariantFamily X').Generator q =>
@@ -391,10 +389,8 @@ theorem intChainsCross_def (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h 
           (fun gg : (Y.equivariantFamily X).Generator p × (Y'.equivariantFamily X').Generator q =>
             ((Y.prod Y').equivariantFamily (X × X')).intChainsLof
                 ((EquivariantFamily.prod gg.1 gg.2).cast (congrArg (fun k : ℕ => k + 1) h)) ∘ₗ
-              (((Y.base.cell gg.1.idx).prod (Y'.base.cell gg.2.idx)).orientationProd PLCell.circle
-                  ⊤ ⊤).toLinearMap ∘ₗ
-                (TensorProduct.mk ℤ _ _).flip w ∘ₗ
-                  ((Y.base.cell gg.1.idx).orientationProd (Y'.base.cell gg.2.idx) ⊤ ⊤).toLinearMap)
+              ((Y.base.cell gg.1.idx).prod (Y'.base.cell gg.2.idx)).orientationProdCircle w ∘ₗ
+                ((Y.base.cell gg.1.idx).orientationProd (Y'.base.cell gg.2.idx) ⊤ ⊤).toLinearMap)
           ∘ₗ
         (TensorProduct.directSum ℤ ℤ
             (fun g : (Y.equivariantFamily X).Generator p => (Y.base.cell g.idx).orientation ⊤)
@@ -417,11 +413,11 @@ theorem intChainsCross_tmul (w : PLCell.circle.orientation ⊤) {p q n : ℕ} (h
   classical
   rw [intChainsCross_def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, intChainsLof_def,
     intChainsLof_def, TensorProduct.directSum_lof_tmul_lof, DirectSum.toModule_lof]
-  -- What is left is `LinearMap.comp_apply`, `LinearMap.flip_apply` and `TensorProduct.mk_apply`,
-  -- which `rw` cannot use here: the orientation module of the stratum `(⊤, ⊤)` of a product cell
-  -- is that of `⊤` only by definition (`PLCell.prod_top`), so the composite is not type-correct
-  -- at reducible transparency.
-  rfl
+  -- What is left is `LinearMap.comp_apply` twice and `PLCell.orientationProdCircle_apply`, which
+  -- `rw` cannot use here: the orientation module of the stratum `(⊤, ⊤)` of a product cell is that
+  -- of `⊤` only by definition (`PLCell.prod_top`), so the composite is not type-correct at
+  -- reducible transparency.
+  exact congrArg _ (PLCell.orientationProdCircle_apply _ w _)
 
 /-- The product of the differential of `[g, z]` with `[g', z']`: the first sum of the Leibniz rule
 `SymplecticGeometry.CircleMFSet.intDifferential_intChainsLof_cast_prod`. -/
