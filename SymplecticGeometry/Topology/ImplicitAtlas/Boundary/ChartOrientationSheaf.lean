@@ -58,6 +58,8 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
 ## Main definitions
 
 * `TauCeti.ImplicitAtlasWithBoundary.footprintBoundaryInclusion I`: the inclusion `i_I`.
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheafUntwistedBoundaryMap k I`: the
+  first of the four steps, the raw boundary map on `Z_I` before its twist.
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheafBoundaryMap k I`: the raw boundary
   map before the passage to invariants, a morphism of sheaves on `Z_I`, with its equivariance
   `TauCeti.ImplicitAtlasWithBoundary.isHom_regZeroSetOrientationSheafBoundaryMap`.
@@ -367,10 +369,34 @@ theorem isIso_stalkFunctor_map_pullback_regLocusOrientationSheafBoundaryMap_comp
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
   infer_instance
 
+/-- **The untwisted raw boundary map on the regular zero set** `Z_I`: the boundary map
+`regLocusOrientationSheafBoundaryMap` of the orientation sheaf of `X_I^reg`, pulled back along the
+inclusion `Z_I → X_I^reg` and followed by the base change morphism of the square
+`ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`. It is a morphism from the sheaf
+`o_(X_I^reg)` on `Z_I` to the pushforward along `j'_I` of the same sheaf for the boundary atlas on
+`Z^∂_I`. -/
+def regZeroSetOrientationSheafUntwistedBoundaryMap (I : Finset A) :
+    𝒜.regZeroSetOrientationSheaf k I ⟶
+      (Sheaf.pushforward _ (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I) :=
+  (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+      (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+    (Sheaf.pullbackPushforwardBaseChange _
+      (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _
+
+theorem regZeroSetOrientationSheafUntwistedBoundaryMap_def (I : Finset A) :
+    𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I =
+      (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
+          (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
+        (Sheaf.pullbackPushforwardBaseChange _
+          (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _ :=
+  (rfl)
+
 /-- **The raw boundary map on the regular zero set** `Z_I`, before the passage to invariants: the
-boundary map `regLocusOrientationSheafBoundaryMap` of the orientation sheaf of `X_I^reg`, pulled
-back to `Z_I` and followed by the base change morphism of the square
-`ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`, then twisted by the orientation line
+untwisted raw boundary map `regZeroSetOrientationSheafUntwistedBoundaryMap` (the boundary map
+`regLocusOrientationSheafBoundaryMap` of the orientation sheaf of `X_I^reg`, pulled back to `Z_I`
+and followed by the base change morphism of the square
+`ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion`), then twisted by the orientation line
 `k ⊗ o_(E_I)` with the identity on the twist, and read in the pushforward along `j'_I` of the
 twisted sheaf of the boundary atlas. It is a morphism from `o_(X_I^reg) ⊗ o_(E_I)^∨` on `Z_I` to
 the pushforward along `j'_I` of the same sheaf for the boundary atlas on `Z^∂_I`. -/
@@ -381,10 +407,7 @@ def regZeroSetOrientationSheafBoundaryMap (I : Finset A) :
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) :=
   (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
-      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).map
-          (𝒜.regLocusOrientationSheafBoundaryMap k I) ≫
-        (Sheaf.pullbackPushforwardBaseChange _
-          (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)).app _) ≫
+      (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
     (Sheaf.pushforwardSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
       (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) _).hom
