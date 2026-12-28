@@ -160,7 +160,8 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
       hv'.conleyZehnderIndex_trans_of_isCylinderFrame hω.isNondegenerate hux huv
         (R.isSymplecticFrame c) (R.frame_zero c) hχx,
       hv'.conleyZehnderIndex_eq_sub_maslovIndex hω.isNondegenerate hA hA₁ hB hB₁,
-      hv'.conleyZehnderIndex_eq hω.isNondegenerate hA hA₁ hχ', Int.cast_neg, mul_neg, sub_eq_add_neg]
+      hv'.conleyZehnderIndex_eq hω.isNondegenerate hA hA₁ hχ', Int.cast_neg, mul_neg,
+      sub_eq_add_neg]
     congr 1
     exact SmoothTwoForm.frameConleyZehnderIndex_reparam _ _ _ continuous_id rfl rfl _ _ _
       (fun t e ↦ by rw [unitInterval.symm_zero]; rfl) fun _ _ ↦ rfl
