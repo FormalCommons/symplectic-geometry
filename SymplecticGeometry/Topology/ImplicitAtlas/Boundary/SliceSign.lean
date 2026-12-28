@@ -41,7 +41,10 @@ The square says that the first is `(-1) ^ r` times the second. This file proves 
 `halfSpaceFunctionalOrZero (regLocusDim I) = 0`
 (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`):
 then `C'` is empty (`isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero`), so `ι_*` of any sheaf is a
-zero object (`TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty`), and both sides vanish.
+zero object (`TopCat.Sheaf.isZero_pushforward_obj_of_isEmpty`), and both sides vanish. The square
+for every `I ⊆ J`,
+`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`, is in
+`Boundary/SliceOrientationSheaf.lean`.
 
 ## References
 

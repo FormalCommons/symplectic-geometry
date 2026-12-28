@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceFootprint
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
@@ -55,6 +56,14 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   `regLocusSliceBoundaryHomeomorph` (`orientationSheafPushforwardIsoOfFinrankEq_hom_of_comp_eq`),
   and pastes the base change morphisms of the squares of `φ_S`, `φ_J` and of the inclusions of
   the slices (`TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`).
+* `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`: the slice
+  square of `Boundary/SliceSign.lean` for every `I ⊆ J`: the side through `δ_I` is `(-1) ^ r`
+  times the side through `δ_J`, with `r = dim E_(J∖I)`. Where
+  `halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the third result and
+  `regLocusFootprintBoundarySliceOrientationSheafMap_eq` turn it into the sign formula
+  `IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap`
+  on the slice; otherwise it is the case
+  `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`.
 
 ## References
 
@@ -368,6 +377,43 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
     pushforwardSheafComposeIso_hom_comp_pushforwardComp_hom_app_comp_pushforwardCompIsoOfEq_inv_app
       _ (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h hf)
       hθ _
+
+open IsNormalCoordinate in
+/-- **The slice comparison and the boundary maps of the regular loci.** Let `I ⊆ J`,
+`r = dim E_(J∖I)`, `C = regLocusSlice h` the slice of `X_J^reg` over `X_I^reg` and `𝒜'` the
+boundary atlas. The morphism `regLocusFootprintBoundarySliceOrientationSheafMap`, made of the
+slice comparison `regLocusSliceNormalOrientationIso` of `𝒜` and the boundary map `δ_I`
+(`regLocusOrientationSheafBoundaryMap`), is `(-1) ^ r` times
+`regLocusBoundarySliceOrientationSheafMap`, made of the boundary map `δ_J` and the slice
+comparison of `𝒜'`. This is the sign of the boundary map of a product whose first factor is the
+boundaryless normal factor `E_(J∖I)`; Pardon (Section 4.1) works with graded orientation lines, in
+which the boundary map is odd, and leaves this sign implicit.
+
+Where `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`, both sides reduce, by
+`regLocusFootprintBoundarySliceOrientationSheafMap_eq` and
+`regLocusBoundarySliceOrientationSheafMap_eq`, to the two sides of
+`IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap` on `C`;
+otherwise both vanish
+(`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero`). -/
+theorem regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap
+    {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regLocusFootprintBoundarySliceOrientationSheafMap k h =
+      (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
+        𝒜.regLocusBoundarySliceOrientationSheafMap k h := by
+  by_cases hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0
+  · exact
+      𝒜.regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap_of_eq_zero
+        k h hf
+  let := 𝒜.regLocusChartedSpace J
+  let := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+  rw [regLocusFootprintBoundarySliceOrientationSheafMap_eq _ _ h hf,
+    regLocusBoundarySliceOrientationSheafMap_eq _ _ h hf,
+    reassoc_of% sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap k
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero
+        (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf))
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)
+      (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf)]
+  simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul]
 
 end SliceOrientationSheafIso
 
