@@ -1033,10 +1033,9 @@ theorem det_markVector_zero_ne_zero (x : C.Flag × Bool ⊕ L → K)
     (Matrix.of ![C.markVector (C.plumbingMatrix x 0) (fun k ↦ ![x (.inr k), 1]) v i,
       C.markVector (C.plumbingMatrix x 0) (fun k ↦ ![x (.inr k), 1]) v j]).det ≠ 0 := by
   rw [← C.branchMatrix_affine_eq_plumbingMatrix x 0]
-  exact C.det_markVector_branchMatrix_zero_ne_zero (fun p ↦ ![x p, 1])
-    (fun p e hpq hd ↦ hx p (.inl e) hpq (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
+  exact C.det_markVector_branchMatrix_zero_ne_zero' (fun p ↦ ![x p, 1])
+    (fun p q hpq hd ↦ hx p q hpq (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
     (fun e ↦ by ext k; fin_cases k <;> simp [Matrix.mulVec, dotProduct]) h
-    fun a b ha hb hd ↦ hx a b (by rw [ha, hb]) (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd)
 
 end Zero
 
