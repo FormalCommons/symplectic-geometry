@@ -39,6 +39,8 @@ between the classes of the cylinders `i ≤ i'` is the number of breaks `l` with
 
 ## Main results
 
+* `SymplecticGeometry.Floer.TrajectoryDomain.dist_serreGraph_glue_cylinders`: the distance between
+  the classes of two cylinders of `D` in the dual tree of the glued domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.length_glue`: the length of the glued domain.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders_glue`: the cylinder of the glued domain at
   the index `glueCylinderIndex h ha i` is the class of the cylinder `i` of `D`.
@@ -67,7 +69,7 @@ variable {D : TrajectoryDomain} {a : Fin D.length → ℝ} {t : D.Flag → ℂ}
 
 /-- The distance in the dual tree of the glued domain between the classes of the cylinders
 `i ≤ i'` of `D` is the number of breaks `l` with `i ≤ l < i'` and `a l = 0`. -/
-private theorem dist_glue_cylinders {i i' : Fin (D.length + 1)} (hii' : i ≤ i') :
+theorem dist_serreGraph_glue_cylinders {i i' : Fin (D.length + 1)} (hii' : i ≤ i') :
     (serreGraph (D.glue a t h ha).data).dist
         ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
           D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ (D.cylinders i)))
@@ -100,7 +102,7 @@ private theorem dist_glue_cylinders {i i' : Fin (D.length + 1)} (hii' : i ≤ i'
 /-- The length of the glued domain is the number of breaks `j` with `a j = 0`. -/
 theorem length_glue_eq_card : (D.glue a t h ha).length = #{j | a j = 0} := by
   rw [length_def, fst_marking_point_glue, fst_marking_point_glue, ← cylinders_zero,
-    ← cylinders_last, dist_glue_cylinders h ha (Fin.zero_le _)]
+    ← cylinders_last, dist_serreGraph_glue_cylinders h ha (Fin.zero_le _)]
   congr 1
   ext l
   simp [Fin.castSucc_lt_last]
@@ -182,8 +184,8 @@ theorem cylinders_glue (i : Fin (D.length + 1)) :
     refine (TreeCurve.isBetween_serreGraph_moveSpecialPoints_iff (eq_of_gluePoint_eq h)).2 ?_
     exact TreeCurve.isBetween_serreGraph_smoothing_iff.2
       ⟨D.cylinders i, rfl, D.isBetween_cylinders i⟩
-  · rw [fst_marking_point_glue, ← cylinders_zero, dist_glue_cylinders h ha (Fin.zero_le _),
-      val_glueCylinderIndex]
+  · rw [fst_marking_point_glue, ← cylinders_zero,
+      dist_serreGraph_glue_cylinders h ha (Fin.zero_le _), val_glueCylinderIndex]
     simp
 
 /-- **The map of cylinders is surjective**: every cylinder of the glued domain contains a
