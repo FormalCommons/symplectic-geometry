@@ -99,6 +99,8 @@ change places.
 * `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_orientationProd_tmul`: the transport
   along `PLCell.prodRightComm X Y Z` of the product orientation `(x ⊗ y) ⊗ w` of `((s, t), r)` is
   `(-1) ^ (Y.dim t * Z.dim r)` times the product orientation `(x ⊗ w) ⊗ y` of `((s, r), t)`.
+* `SymplecticGeometry.PLCell.orientationEquiv_prodRightComm_comp_orientationProd`: the same, as
+  an equality of linear maps through `TensorProduct.rightComm`.
 
 ## References
 
@@ -377,6 +379,22 @@ theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.I
     TensorProduct.tmul_smul, map_zsmul, map_zsmul,
     Iso.orientationEquiv_inv _ (prodAssoc_idxIso_apply_mk s r t),
     ← orientationEquiv_prodAssoc_orientationProd_tmul, LinearEquiv.symm_apply_apply]
+
+/-- **Product orientations and the interchange of the last two factors**, as an equality of
+linear maps: the transport along `PLCell.prodRightComm X Y Z` of the product orientation of
+`((s, t), r)` is `(-1) ^ (Y.dim t * Z.dim r)` times the product orientation of `((s, r), t)`
+after the interchange `TensorProduct.rightComm` of the last two factors. -/
+theorem orientationEquiv_prodRightComm_comp_orientationProd (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    ((prodRightComm X Y Z).orientationEquiv (prodRightComm_idxIso_apply_mk s t r)).toLinearMap ∘ₗ
+        ((X.prod Y).orientationProd Z (s, t) r).toLinearMap ∘ₗ
+          LinearMap.rTensor (Z.orientation r) (X.orientationProd Y s t).toLinearMap =
+      (-1 : ℤ) ^ (Y.dim t * Z.dim r) •
+        (((X.prod Z).orientationProd Y (s, r) t).toLinearMap ∘ₗ
+          LinearMap.rTensor (Y.orientation t) (X.orientationProd Z s r).toLinearMap ∘ₗ
+            (TensorProduct.rightComm ℤ (X.orientation s) (Y.orientation t)
+              (Z.orientation r)).toLinearMap) :=
+  TensorProduct.ext_threefold fun x y w ↦
+    orientationEquiv_prodRightComm_orientationProd_tmul s t r x y w
 
 end PLCell
 

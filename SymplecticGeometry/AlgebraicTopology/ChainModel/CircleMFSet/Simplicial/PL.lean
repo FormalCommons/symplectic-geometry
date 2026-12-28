@@ -384,19 +384,16 @@ theorem exists_isPLMap_smul_out_plShiftFace_simplexFaceIso {n : ℕ} {V W : (sim
           q.out (simplexFaceIso n V ⟨x.val, x.property.trans hWV⟩) := by
   let t : ((simplex.{0} n).face V).Idx := ⟨W, hWV⟩
   obtain ⟨c, hc, hcq⟩ := exists_isPLMap_smul_out_plShiftFace q ((simplexFaceIso n V).idxIso t)
-  let ψ := inv ((simplex.{0} n).faceFaceIso V t) ≫ Iso.face (simplexFaceIso n V) t
+  let ψ := simplexFaceFaceIso V t
   refine ⟨fun x => c (ψ x), hc.comp (Iso.isPLMap ψ), fun x => ?_⟩
-  -- The point of the face at `V` under `ψ x` is `x`.
-  have hψ : (ψ x).val = simplexFaceIso n V ⟨x.val, x.property.trans hWV⟩ := by
-    rw [CategoryTheory.comp_apply, Iso.face_apply_coe]
-    congr 1
-    exact Subtype.ext (by rw [← faceFaceIso_apply_coe, IsIso.inv_hom_id_apply])
+  have hz := inv_faceFaceIso_apply_coe_coe _ V t x
   have hx := MFSet.simplicial.{0}.faceIso_faceIso_apply_of_eq (i := ⟨n⟩) (s := V) (t := t)
     (inv ((simplex.{0} n).faceFaceIso V t) x) rfl rfl (MFSet.simplicial.faceIdx_faceIdx _ V t)
-    (ψ x) (by rw [CategoryTheory.comp_apply, Iso.face_apply_coe]; rfl) x
-    (by rw [← faceFaceIso_apply_coe, IsIso.inv_hom_id_apply])
+    (ψ x) (by rw [simplexFaceFaceIso_apply_coe]; exact congrArg _ (Subtype.ext hz.symm)) x
+    hz.symm
   dsimp only [MFSet.simplicial] at hx
-  rw [← hx, ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply, hcq, hψ]
+  rw [← hx, ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply, hcq,
+    simplexFaceFaceIso_apply_coe]
 
 omit [ContinuousSMul Circle E] in
 /-- Let `q` and `q'` be classes of maps from the standard simplices of the faces at `V` and `V'`
@@ -678,6 +675,14 @@ theorem simplicialPLMapBase_iso (i : (simplicialPL hE).base.ι) :
     (simplicialPLMapBase hE hF φ hφ).iso i = 𝟙 (simplex.{0} i.1.down) :=
   (rfl)
 
+/-- The isomorphisms of cells of `CircleMFSet.simplicialPLMapBase` fix every point. -/
+-- A pre-lemma, so that `simp` uses it before `simplicialPLMapBase_iso` rewrites the isomorphism
+-- of cells to an identity, after which `CategoryTheory.id_apply` no longer applies.
+@[simp↓]
+theorem simplicialPLMapBase_iso_apply (i : (simplicialPL hE).base.ι)
+    (n : (simplicialPL hE).base.cell i) : (simplicialPLMapBase hE hF φ hφ).iso i n = n :=
+  CategoryTheory.id_apply n
+
 /-- The **morphism of circle MF-sets of lifted simplices up to piecewise-linear shifts induced by
 a continuous equivariant map** `φ : E → F`: it sends `(n, q)` to the pair of `n` and the class
 `CircleMFSet.plShiftMap φ hφ q` of `φ ∘ g` for `g` in `q`, with the identity isomorphism of the
@@ -692,9 +697,7 @@ def simplicialPLMap : simplicialPL hE ⟶ simplicialPL hF where
   shift i := (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose
   isPLMap_shift i := (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose_spec.1
   smul_map i n := by
-    -- The isomorphisms of cells are identities.
-    have hn : (simplicialPLMapBase hE hF φ hφ).iso i n = n := CategoryTheory.id_apply n
-    rw [hn]
+    rw [simplicialPLMapBase_iso_apply]
     exact (exists_isPLMap_smul_out_plShiftMap φ hφ i.2).choose_spec.2 n
 
 /-- The map of spaces of `CircleMFSet.simplicialPLMap hE hF φ hφ` is `φ`. -/
