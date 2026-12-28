@@ -85,23 +85,18 @@ theorem contDiffAt_affineChart_reglueCrossRatios (σ : (serreGraph C.data).E →
     (τ : C.Flag → ℂ) {x₁ : M → Fin 2 → ℂ} (q : Fin 4 ↪ K ⊕ M)
     (hq : C.reglueCrossRatios y Z σ τ x₁ q ≠ OnePoint.infty) {n : WithTop ℕ∞} :
     ContDiffAt ℝ n (fun x ↦ OnePoint.affineChart (C.reglueCrossRatios y Z σ τ x q)) x₁ := by
+  simp only [reglueCrossRatios_def, branchCrossRatios_def] at hq ⊢
   set B := C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ
   have hN : ContDiff ℝ n fun x ↦ C.crossRatioNum B (C.reglueMarks y x) (C.plumbComponent q) q :=
     C.contDiff_crossRatioNum B (C.contDiff_reglueMarks_apply y) _ q
   have hD : ContDiff ℝ n fun x ↦ C.crossRatioDen B (C.reglueMarks y x) (C.plumbComponent q) q :=
     C.contDiff_crossRatioDen B (C.contDiff_reglueMarks_apply y) _ q
-  -- The denominator does not vanish at `x₁`, since the cross ratio is finite there.
-  have hD0 : C.crossRatioDen B (C.reglueMarks y x₁) (C.plumbComponent q) q ≠ 0 := fun h ↦ hq <| by
-    rw [reglueCrossRatios_def, branchCrossRatios_def]
-    dsimp only
-    simp only [B] at h
-    rw [h, OnePoint.coe_projDiv_coe_zero]
-  refine (hN.contDiffAt.mul (hD.contDiffAt.inv hD0)).congr_of_eventuallyEq ?_
-  filter_upwards [hD.continuous.continuousAt.eventually_ne hD0] with x hx
-  rw [reglueCrossRatios_def, branchCrossRatios_def]
-  dsimp only
-  simp only [B, Pi.inv_apply] at hx ⊢
-  rw [OnePoint.coe_projDiv_coe _ hx, OnePoint.affineChart_coe, div_eq_mul_inv]
+  refine (hN.contDiffAt.mul (hD.contDiffAt.inv
+    (OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty hq))).congr_of_eventuallyEq ?_
+  filter_upwards [OnePoint.eventuallyEq_affineChart_coe_projDiv_coe
+    (f := fun x ↦ C.crossRatioNum B (C.reglueMarks y x) (C.plumbComponent q) q)
+    hD.continuous.continuousAt hq] with x hx
+  rw [hx, Pi.div_apply, div_eq_mul_inv, Pi.inv_apply]
 
 variable [Fintype K]
 

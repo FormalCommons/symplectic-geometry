@@ -654,6 +654,16 @@ theorem det_branchMatrix (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R
     Matrix.det_adjugate, Fintype.card_fin, pow_one]
   ring
 
+/-- The branch matrix of `e` has nonzero determinant when the gluing parameter of its node and
+the determinants of the coordinate matrices at both ends of `e` are nonzero. -/
+theorem det_branchMatrix_ne_zero [NoZeroDivisors R]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R} {τ : C.Flag → R}
+    {e : (serreGraph C.data).E} (hτ : τ e.1 ≠ 0) (he : (Z e).det ≠ 0)
+    (he' : (Z ((serreGraph C.data).rev e)).det ≠ 0) :
+    (C.branchMatrix Z τ e).det ≠ 0 := by
+  rw [det_branchMatrix]
+  exact mul_ne_zero (neg_ne_zero.2 hτ) (mul_ne_zero he he')
+
 /-- **The branch matrix in the coordinates at the two ends of its branch.** If a vector `v` has
 the coordinates `adjugate (Z e') *ᵥ v = ![a, b]` at the reverse `e'` of the branch `e` over the
 node `f`, its image under the branch matrix of `e` has the coordinates

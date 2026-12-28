@@ -101,7 +101,7 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
       2 ≤ Nat.card {k // (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent k = Option.some X} :=
     fun X hX ↦ k3 hVS hWS X fun c hc ↦ hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
   obtain ⟨a₀, ha₀⟩ := hne
-  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hsum⟩ := exists_root_contraction _ k1 hstab'
+  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, -, hsum⟩ := exists_root_contraction _ k1 hstab'
     (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
       (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
   exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X),

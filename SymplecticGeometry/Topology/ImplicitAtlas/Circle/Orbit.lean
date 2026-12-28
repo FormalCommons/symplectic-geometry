@@ -336,7 +336,7 @@ theorem circleChains_localHomology_orbit :
   -- The inclusion of circle pairs `(K, K ∖ O) ⟶ (M, M ∖ O)`.
   let ι := CirclePair.ofHom (X := TopCat.of K) (Y := TopCat.of M)
     (S := Subtype.val ⁻¹' (B : Set M)) (T := (B : Set M)) (hS := fun g _ hx ↦ B.smul_mem g hx)
-    (hT := fun g _ hx ↦ B.smul_mem g hx) (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+    (hT := fun g _ hx ↦ B.smul_mem g hx) (TopCat.ofHom (ContinuousMap.subtypeVal _))
     (fun _ _ ↦ rfl) (fun _ hx ↦ hx)
   have hc (n : ℤ) : IsIso (homologyMap ((circleChains R).map ι) n) :=
     isIso_homologyMap_map_subMulAction R K B hcov n

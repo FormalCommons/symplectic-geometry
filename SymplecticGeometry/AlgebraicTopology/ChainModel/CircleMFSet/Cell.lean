@@ -473,9 +473,9 @@ theorem exists_nonempty_iso_representative (X : CircleCell Y) :
     ∃ (s : PLCell.Representative.{0}) (m : C(PLCell.representative s, Y)),
       Nonempty (X ≅ ⟨PLCell.representative s, m⟩) := by
   obtain ⟨s, ⟨e⟩⟩ := PLCell.exists_nonempty_iso_representative X.base
-  refine ⟨s, X.map.comp ⟨inv e.hom, map_continuous (ConcreteCategory.hom (inv e.hom))⟩,
+  refine ⟨s, X.map.comp (ContinuousMap.ofClass (ConcreteCategory.hom (inv e.hom))),
     ⟨(Groupoid.isoEquivHom _ _).symm (Hom.ofBaseIso e.hom fun n => ?_)⟩⟩
-  rw [ContinuousMap.comp_apply, ContinuousMap.coe_mk]
+  rw [ContinuousMap.comp_apply, ContinuousMap.coe_ofClass]
   exact congrArg X.map (IsIso.hom_inv_id_apply e.hom n)
 
 end Hom
@@ -661,7 +661,7 @@ the base at `s`, with the restriction of the map. -/
 @[expose, implicit_reducible]
 def face (s : X.base.Idx) : CircleCell Y where
   base := X.base.face s
-  map := X.map.comp ⟨Subtype.val, continuous_subtypeVal⟩
+  map := X.map.comp (ContinuousMap.subtypeVal _)
 
 @[simp]
 theorem face_base (s : X.base.Idx) : (X.face s).base = X.base.face s :=

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.Topology.MetricSpace.ProperSpace
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Division
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
@@ -40,13 +41,37 @@ Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneo
 Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
+
+A quotient `projDiv a b` of finite points that is finite has `b ≠ 0`
+(`OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty`). So, for maps `f` and `g` to a nontrivially
+normed field with `g` continuous at `x`, if `projDiv (f x) (g x)` is finite, then near `x` the
+affine chart `OnePoint.affineChart` reads `projDiv (f y) (g y)` as `f y / g y`
+(`OnePoint.eventuallyEq_affineChart_coe_projDiv_coe`).
 -/
 
 public section
 
+open Filter Topology
+
 open scoped MatrixGroups
 
 namespace OnePoint
+
+/-- A quotient of finite points that is not `∞` has a nonzero denominator. -/
+theorem ne_zero_of_coe_projDiv_coe_ne_infty {F : Type*} [DivisionRing F] {a b : F}
+    (h : projDiv (a : OnePoint F) (b : OnePoint F) ≠ ∞) : b ≠ 0 := by
+  rintro rfl
+  exact h (coe_projDiv_coe_zero a)
+
+/-- **The affine reading of a finite quotient is the quotient nearby.** Let `f` and `g` be maps
+to a nontrivially normed field `F`, with `g` continuous at `x`. If `projDiv (f x) (g x)` is not
+`∞`, then near `x` the affine chart reads `projDiv (f y) (g y)` as `f y / g y`. -/
+theorem eventuallyEq_affineChart_coe_projDiv_coe {X F : Type*} [TopologicalSpace X]
+    [NontriviallyNormedField F] {f g : X → F} {x : X} (hg : ContinuousAt g x)
+    (h : projDiv (f x : OnePoint F) (g x : OnePoint F) ≠ ∞) :
+    (fun y ↦ affineChart (projDiv (f y : OnePoint F) (g y : OnePoint F))) =ᶠ[𝓝 x] f / g := by
+  filter_upwards [hg.eventually_ne (ne_zero_of_coe_projDiv_coe_ne_infty h)] with y hy
+  rw [coe_projDiv_coe _ hy, affineChart_coe, Pi.div_apply]
 
 section Infinite
 

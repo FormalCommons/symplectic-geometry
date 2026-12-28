@@ -14,6 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
+import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate
 
 /-!
 # The points off the necks and their map into the smoothed tree of spheres
@@ -153,13 +154,14 @@ disc of `ℂ` under a Möbius transformation. -/
 theorem isOpen_offNecks (hZ : ∀ e, (Z e).det ≠ 0) (hr : ∀ f, 0 < r f) :
     IsOpen (C.offNecks Z τ r) := by
   set g : (serreGraph C.data).E → GL (Fin 2) ℂ := fun e ↦
-    Matrix.GeneralLinearGroup.mkOfDetNeZero _ (Matrix.det_adjugate_ne_zero (hZ e))
+    (Matrix.GeneralLinearGroup.mkOfDetNeZero _ (hZ e)).adjugate
   have key : ∀ e z, ‖τ e.1‖ * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 1‖ <
       r e.1 * ‖((Z e).adjugate *ᵥ OnePoint.toHomogeneous z) 0‖ ↔
         g e • z ∉ ((↑) : ℂ → OnePoint ℂ) '' closedBall 0 (‖τ e.1‖ / r e.1) := fun e z ↦ by
     have hne : (Z e).adjugate *ᵥ OnePoint.toHomogeneous z ≠ 0 :=
       Matrix.adjugate_mulVec_ne_zero (hZ e) (OnePoint.toHomogeneous_ne_zero z)
-    rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
+    rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, Matrix.GeneralLinearGroup.coe_adjugate,
+      Matrix.GeneralLinearGroup.val_mkOfDetNeZero,
       OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff hne (hr _), not_le]
   rw [isOpen_sigma_iff]
   intro u
@@ -636,9 +638,7 @@ theorem NeckDiscs.smoothingIncl_eq_smoothingIncl_iff (hr : C.NeckDiscs Z y τ r)
   have hT : C.transitionMatrix (C.branchMatrix Z τ) u w = C.branchMatrix Z τ e := by
     rw [← hs, ← htg]
     exact C.transitionMatrix_src_tgt _ e
-  have hd : (C.branchMatrix Z τ e).det ≠ 0 := by
-    rw [det_branchMatrix]
-    exact mul_ne_zero (neg_ne_zero.2 ht) (mul_ne_zero (hr.det_ne_zero _) (hr.det_ne_zero _))
+  have hd := C.det_branchMatrix_ne_zero ht (hr.det_ne_zero e) (hr.det_ne_zero _)
   have hB : C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z' ≠ 0 :=
     mt (Matrix.eq_zero_of_mulVec_eq_zero hd) (OnePoint.toHomogeneous_ne_zero z')
   have hz : OnePoint.ofHomogeneous (C.branchMatrix Z τ e *ᵥ OnePoint.toHomogeneous z') = z := by

@@ -173,6 +173,14 @@ theorem postcomp_id {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
     postcomp (ContinuousMap.id X) g = g := by
   rw [postcomp_def, cellMapFamilyMap_id, Family.Generator.map_id]
 
+/-- The image under `f` of the generator whose map is the identity of the cell of its index is
+the generator with the same index whose map is `f`. -/
+@[simp]
+theorem postcomp_mk_id {n : ℕ} {i : Y.ι} (hi : (Y.cell i).dim ⊤ = n) (f : C(Y.cell i, X')) :
+    postcomp f (⟨i, hi, ContinuousMap.id _⟩ : (Y.cellMapFamily (Y.cell i)).Generator n) =
+      ⟨i, hi, f⟩ :=
+  (rfl)
+
 /-- The image under `f'` of the image under `f` of a generator is its image under `f'.comp f`. -/
 @[simp]
 theorem postcomp_postcomp {n : ℕ} (f : C(X, X')) (f' : C(X', X''))

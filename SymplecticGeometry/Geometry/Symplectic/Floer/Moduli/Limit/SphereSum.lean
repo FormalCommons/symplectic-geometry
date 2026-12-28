@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import SymplecticGeometry.Logic.Equiv.Subtype
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -28,10 +29,17 @@ maps has `∑ x, f (U x) = D f`. Over the empty family, it says that `D f = 0` f
 this is how the constructions say that a piece carries nothing, such as a component of a limit
 that has no tree of spheres.
 
+A sum identity does not say which sphere of a tree is which sphere of its pieces. The finer
+statement `SymplecticGeometry.Floer.HasSameSpheres U V` does: it gives a bijection between the
+non-constant spheres of `U` and those of `V` under which the maps agree, and implies the sum
+identity.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.HasSphereSum`: every function that vanishes on constant maps sums
   over the spheres `U` to `D f`.
+* `SymplecticGeometry.Floer.HasSameSpheres`: a bijection between the non-constant spheres of two
+  families under which the maps agree.
 
 ## Main results
 
@@ -45,6 +53,14 @@ that has no tree of spheres.
   (`TauCeti.SmoothTwoForm.energy_const`).
 * `SymplecticGeometry.Floer.hasSphereSum_iff_of_isEmpty`: over an empty family, the predicate says
   that `D f = 0` for every function `f` that vanishes on constant maps.
+* `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum`: families with the same non-constant
+  spheres have the same sums of functions that vanish on constant maps.
+* `SymplecticGeometry.Floer.HasSameSpheres.trans`, `HasSameSpheres.sumElim`,
+  `HasSameSpheres.sigma`: the identification composes and passes to disjoint unions.
+* `SymplecticGeometry.Floer.hasSameSpheres_comp_of_injective`,
+  `SymplecticGeometry.Floer.hasSameSpheres_sumElim_of_forall_const`,
+  `SymplecticGeometry.Floer.hasSameSpheres_subtype`: reindexing a family, and adding or
+  removing constant spheres, keeps its non-constant spheres.
 
 ## References
 
@@ -135,6 +151,171 @@ theorem HasSphereSum.eq_zero_of_isEmpty [Fintype ι] [IsEmpty ι] {U : ι → On
     {β : Type u} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β) (hf : ∀ m, f (fun _ ↦ m) = 0) :
     D f = 0 :=
   hasSphereSum_iff_of_isEmpty.1 h f hf
+
+/-! ### Identifying the non-constant spheres of two families -/
+
+/-- `HasSameSpheres U V`: the non-constant spheres of the family `U` correspond one to one to
+the non-constant spheres of the family `V`, by a bijection `e` with `V (e x) = U x`. The constant
+spheres of either family are ignored. -/
+def HasSameSpheres (U : ι → OnePoint ℂ → M) (V : κ → OnePoint ℂ → M) : Prop :=
+  ∃ e : {x // ∀ m, U x ≠ fun _ ↦ m} ≃ {y // ∀ m, V y ≠ fun _ ↦ m}, ∀ x, V (e x) = U x
+
+/-- `HasSameSpheres U V` unfolded. -/
+theorem hasSameSpheres_iff {U : ι → OnePoint ℂ → M} {V : κ → OnePoint ℂ → M} :
+    HasSameSpheres U V ↔
+      ∃ e : {x // ∀ m, U x ≠ fun _ ↦ m} ≃ {y // ∀ m, V y ≠ fun _ ↦ m}, ∀ x, V (e x) = U x :=
+  Iff.rfl
+
+/-- Two families of spheres that are both constant have the same non-constant spheres, namely
+none. -/
+theorem hasSameSpheres_of_forall_const {U : ι → OnePoint ℂ → M} {V : κ → OnePoint ℂ → M}
+    (hU : ∀ x, ∃ m, U x = fun _ ↦ m) (hV : ∀ y, ∃ m, V y = fun _ ↦ m) : HasSameSpheres U V := by
+  have : IsEmpty {x // ∀ m, U x ≠ fun _ ↦ m} :=
+    ⟨fun x ↦ (hU x.val).elim fun m hm ↦ x.property m hm⟩
+  have : IsEmpty {y // ∀ m, V y ≠ fun _ ↦ m} :=
+    ⟨fun y ↦ (hV y.val).elim fun m hm ↦ y.property m hm⟩
+  exact ⟨Equiv.equivOfIsEmpty _ _, fun x ↦ isEmptyElim x⟩
+
+/-- A family of spheres has the same non-constant spheres as an empty family exactly when all its
+spheres are constant. -/
+theorem hasSameSpheres_iff_of_isEmpty [IsEmpty κ] {U : ι → OnePoint ℂ → M}
+    {V : κ → OnePoint ℂ → M} : HasSameSpheres U V ↔ ∀ x, ∃ m, U x = fun _ ↦ m := by
+  refine ⟨fun ⟨e, _⟩ x ↦ ?_, fun hU ↦ hasSameSpheres_of_forall_const hU isEmptyElim⟩
+  by_contra! h
+  exact isEmptyElim (e ⟨x, h⟩).val
+
+/-- Reindexing a family of spheres along an injection `g` whose range contains every
+non-constant sphere keeps its non-constant spheres. -/
+theorem hasSameSpheres_comp_of_injective (V : κ → OnePoint ℂ → M) {g : ι → κ}
+    (hg : Function.Injective g) (hV : ∀ y, (∀ m, V y ≠ fun _ ↦ m) → y ∈ Set.range g) :
+    HasSameSpheres (V ∘ g) V := by
+  refine ⟨Equiv.ofBijective (fun x ↦ ⟨g x.val, x.property⟩) ⟨fun x x' h ↦ ?_, fun y ↦ ?_⟩,
+    fun _ ↦ rfl⟩
+  · exact Subtype.ext (hg (congrArg Subtype.val h))
+  · obtain ⟨x, hx⟩ := hV y.val y.property
+    exact ⟨⟨x, by simpa [hx] using y.property⟩, Subtype.ext hx⟩
+
+/-- Reindexing a family of spheres along an equivalence keeps its non-constant spheres. -/
+theorem hasSameSpheres_comp_equiv (V : κ → OnePoint ℂ → M) (e : ι ≃ κ) :
+    HasSameSpheres (V ∘ e) V :=
+  hasSameSpheres_comp_of_injective V e.injective fun y _ ↦ ⟨e.symm y, e.apply_symm_apply y⟩
+
+/-- A function that vanishes on constant maps has the same sum over all the spheres of a
+family as over its non-constant spheres. -/
+private theorem sum_subtype_nonconst {α β : Type*} [Fintype α] [AddCommMonoid β]
+    (W : α → OnePoint ℂ → M) [Fintype {x // ∀ m, W x ≠ fun _ ↦ m}] (f : (OnePoint ℂ → M) → β)
+    (hf : ∀ m, f (fun _ ↦ m) = 0) :
+    ∑ x : {x // ∀ m, W x ≠ fun _ ↦ m}, f (W x) = ∑ x, f (W x) := by
+  refine Fintype.sum_of_injective _ Subtype.val_injective _ _ (fun x hx ↦ ?_) fun _ ↦ rfl
+  obtain ⟨m, hm⟩ : ∃ m, W x = fun _ ↦ m := by
+    by_contra! h
+    exact hx ⟨⟨x, h⟩, rfl⟩
+  rw [hm, hf]
+
+namespace HasSameSpheres
+
+variable {U : ι → OnePoint ℂ → M} {V : κ → OnePoint ℂ → M}
+
+/-- Every family of spheres has the same non-constant spheres as itself. -/
+@[refl]
+protected theorem refl (U : ι → OnePoint ℂ → M) : HasSameSpheres U U :=
+  ⟨Equiv.refl _, fun _ ↦ rfl⟩
+
+/-- Every family of spheres has the same non-constant spheres as itself. -/
+protected theorem rfl : HasSameSpheres U U :=
+  .refl U
+
+/-- The identification of non-constant spheres is symmetric. -/
+@[symm]
+protected theorem symm (h : HasSameSpheres U V) : HasSameSpheres V U := by
+  obtain ⟨e, he⟩ := h
+  exact ⟨e.symm, fun y ↦ by simpa using (he (e.symm y)).symm⟩
+
+/-- The identification of non-constant spheres is symmetric, stated as an iff. -/
+protected theorem comm : HasSameSpheres U V ↔ HasSameSpheres V U :=
+  ⟨.symm, .symm⟩
+
+/-- Identifications of non-constant spheres compose. -/
+@[trans]
+protected theorem trans {ι' : Type*} {W : ι' → OnePoint ℂ → M} (hUV : HasSameSpheres U V)
+    (hVW : HasSameSpheres V W) : HasSameSpheres U W := by
+  obtain ⟨e, he⟩ := hUV
+  obtain ⟨e', he'⟩ := hVW
+  exact ⟨e.trans e', fun x ↦ (he' (e x)).trans (he x)⟩
+
+/-- Families with the same non-constant spheres have the same sums of every function that
+vanishes on constant maps. -/
+theorem hasSphereSum [Fintype ι] [Fintype κ] (h : HasSameSpheres U V) :
+    HasSphereSum.{u} U fun f ↦ ∑ y, f (V y) := by
+  classical
+  obtain ⟨e, he⟩ := h
+  intro β _ f hf
+  dsimp only
+  rw [← sum_subtype_nonconst U f hf, ← sum_subtype_nonconst V f hf]
+  exact (Fintype.sum_congr _ _ fun x ↦ by rw [he]).symm.trans (e.sum_comp fun y ↦ f (V y.val))
+
+/-- Identifications of the non-constant spheres of two pairs of families give one of their
+disjoint unions. -/
+theorem sumElim {ι' κ' : Type*} {U' : ι' → OnePoint ℂ → M} {V' : κ' → OnePoint ℂ → M}
+    (h : HasSameSpheres U V) (h' : HasSameSpheres U' V') :
+    HasSameSpheres (Sum.elim U U') (Sum.elim V V') := by
+  obtain ⟨e, he⟩ := h
+  obtain ⟨e', he'⟩ := h'
+  refine ⟨Equiv.subtypeSum.trans ((e.sumCongr e').trans
+    (Equiv.subtypeSum (p := fun y ↦ ∀ m, Sum.elim V V' y ≠ fun _ ↦ m)).symm), ?_⟩
+  rintro ⟨x | x, hx⟩
+  · exact he ⟨x, hx⟩
+  · exact he' ⟨x, hx⟩
+
+/-- Identifications of the non-constant spheres of families `U k` and `V k`, for each `k`, give
+one of their disjoint unions over `k`. -/
+protected theorem sigma {α β : κ → Type*} {U : (k : κ) → α k → OnePoint ℂ → M}
+    {V : (k : κ) → β k → OnePoint ℂ → M} (h : ∀ k, HasSameSpheres (U k) (V k)) :
+    HasSameSpheres (Sigma.uncurry U) (Sigma.uncurry V) := by
+  choose e he using h
+  -- The image of `x` is `⟨⟨x.1, e x.1 ⟨x.2, _⟩⟩, _⟩` by definition, since the bodies of
+  -- `Equiv.subtypeSigmaEquivSigmaSubtype` and `Equiv.sigmaCongrRight` are exposed: `simp` cannot
+  -- rewrite the image under the dependent projections `Sigma.fst` and `Sigma.snd`.
+  exact ⟨(Equiv.subtypeSigmaEquivSigmaSubtype fun k a ↦ ∀ m, U k a ≠ fun _ ↦ m).trans
+    ((Equiv.sigmaCongrRight e).trans
+      (Equiv.subtypeSigmaEquivSigmaSubtype fun k b ↦ ∀ m, V k b ≠ fun _ ↦ m).symm),
+    fun x ↦ he _ ⟨x.val.snd, x.property⟩⟩
+
+/-- Identifications of the non-constant spheres of `u` with those of `u'`, and of each family
+`V k` with those of `V' k`, give one of the spheres of `u` together with the families `V k`,
+indexed by `ι ⊕ Σ k, α k`, with those of `u'` together with the families `V' k`. -/
+theorem sumElim_sigma {ι' κ' : Type*} {α α' : κ' → Type*} {u : ι → OnePoint ℂ → M}
+    {u' : ι' → OnePoint ℂ → M} {V : (k : κ') → α k → OnePoint ℂ → M}
+    {V' : (k : κ') → α' k → OnePoint ℂ → M} (hu : HasSameSpheres u u')
+    (hV : ∀ k, HasSameSpheres (V k) (V' k)) :
+    HasSameSpheres (Sum.elim u (Sigma.uncurry V)) (Sum.elim u' (Sigma.uncurry V')) :=
+  hu.sumElim (.sigma hV)
+
+/-- If the non-constant spheres of `W` are those of `u` together with those of finitely many
+families `V k`, then every function `f` that vanishes on constant maps has its sum over `W` equal
+to its sum over `u` plus its sums over each family `V k`. -/
+theorem hasSphereSum_sumElim_sigma [Fintype ι] [Fintype κ] {ι' : Type*} [Fintype ι']
+    {α : κ → Type*} [∀ k, Fintype (α k)] {W : ι' → OnePoint ℂ → M} {u : ι → OnePoint ℂ → M}
+    {V : (k : κ) → α k → OnePoint ℂ → M} (h : HasSameSpheres W (Sum.elim u (Sigma.uncurry V))) :
+    HasSphereSum.{u} W fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) :=
+  HasSphereSum.trans h.hasSphereSum (hasSphereSum_sumElim_iff.2 fun _ _ ↦ rfl)
+
+end HasSameSpheres
+
+/-- Adding constant spheres `W` to a family of spheres `U` keeps its non-constant spheres. -/
+theorem hasSameSpheres_sumElim_of_forall_const (U : ι → OnePoint ℂ → M)
+    {W : κ → OnePoint ℂ → M} (hW : ∀ z, ∃ m, W z = fun _ ↦ m) :
+    HasSameSpheres (Sum.elim U W) U := by
+  refine (hasSameSpheres_comp_of_injective (Sum.elim U W) Sum.inl_injective ?_).symm
+  rintro (x | z) h
+  · exact ⟨x, rfl⟩
+  · exact (hW z).elim fun m hm ↦ (h m hm).elim
+
+/-- Removing constant spheres from a family of spheres, by keeping only the indices that satisfy
+a predicate `p` that holds at every non-constant sphere, keeps its non-constant spheres. -/
+theorem hasSameSpheres_subtype (U : ι → OnePoint ℂ → M) {p : ι → Prop}
+    (hp : ∀ x, (∀ m, U x ≠ fun _ ↦ m) → p x) : HasSameSpheres (fun x : Subtype p ↦ U x) U :=
+  hasSameSpheres_comp_of_injective U Subtype.val_injective fun x hx ↦ ⟨⟨x, hp x hx⟩, rfl⟩
 
 end SymplecticGeometry.Floer
 
