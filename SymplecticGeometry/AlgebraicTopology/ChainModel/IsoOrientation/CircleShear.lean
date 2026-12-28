@@ -23,7 +23,7 @@ shear is a rotation of the circle.
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.circleShear_orientationEquiv_orientationProd_tmul`: the transport
+* `SymplecticGeometry.PLCell.orientationEquiv_circleShear_orientationProd_tmul`: the transport
   along `PLCell.circleShear N hh` of the product orientation `z ⊗ w` of `(s, ⊤)` is `z ⊗ w`.
 
 ## Proof
@@ -171,7 +171,7 @@ private theorem singularHomologyMap_closedStratumShear (n : ℕ)
 the circle, the transport along the shear `PLCell.circleShear N hh`, `(n, u) ↦ (n, h n + u)`, of
 the product orientation `z ⊗ w` of the stratum `(s, ⊤)` of `N × S¹` (`PLCell.orientationProd`) is
 `z ⊗ w`. The map `h` need not be null-homotopic. -/
-theorem circleShear_orientationEquiv_orientationProd_tmul
+theorem orientationEquiv_circleShear_orientationProd_tmul
     (hs : (circleShear N hh).idxIso (s, ⊤) = (s, ⊤)) (z : N.orientation s)
     (w : circle.orientation ⊤) :
     (circleShear N hh).orientationEquiv hs (N.orientationProd circle s ⊤ (z ⊗ₜ w)) =
@@ -181,11 +181,12 @@ theorem circleShear_orientationEquiv_orientationProd_tmul
     orientationEquivSingularHomology_orientationProd_tmul]
   simp only [TopPair.singularHomologyCongrDegreeIso_refl, Iso.refl_inv, Iso.refl_hom,
     ModuleCat.hom_id, LinearMap.id_apply]
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+  rw [ModuleCat.hom_comp, LinearMap.comp_apply,
     ← LinearMap.comp_apply (ModuleCat.Hom.hom _) (ModuleCat.Hom.hom _), ← ModuleCat.hom_comp,
     ← TopPair.singularHomologyMap_comp,
     prodClosedStratumPairIso_hom_comp_closedStratumPairHom_circleShear,
-    TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
+    TopPair.singularHomologyMap_comp, ModuleCat.hom_comp, LinearMap.comp_apply,
+    TopCat.singularHomologyCrossRelPairLinear_tmul]
   have key := singularHomologyMap_closedStratumShear hh s (N.dim s)
     ((TopPair.singularHomologyMap (TopPair.ofSubsetPreimageValIso (X := TopCat.of N)
       (preimage_mono (f := N.stratum) Iio_subset_Iic_self)).inv
@@ -195,10 +196,8 @@ theorem circleShear_orientationEquiv_orientationProd_tmul
       (preimage_mono (f := circle.stratum) Iio_subset_Iic_self)).inv
       (ModuleCat.of (ULift.{0} ℤ) (ULift.{0} ℤ)) (circle.dim ⊤)).hom
       (circle.orientationEquivSingularHomology ⊤ w))
-  rw [TopCat.singularHomologyCrossRelPairBilinear_apply] at key
-  -- `key` is the goal up to unfolding: its coefficients are `ModuleCat.of (ULift ℤ) (ULift ℤ)`
-  -- where the goal has the monoidal unit, and its degrees are `N.dim s + 1` and `1` where the
-  -- goal has `(N.prod circle).dim (s, ⊤)` and `circle.dim ⊤`.
+  -- `key` is the goal, read through `prodClosedStratumPairIso`, up to unfolding: its degrees are
+  -- `N.dim s + 1` and `1` where the goal has `(N.prod circle).dim (s, ⊤)` and `circle.dim ⊤`.
   exact congrArg _ key
 
 end PLCell
