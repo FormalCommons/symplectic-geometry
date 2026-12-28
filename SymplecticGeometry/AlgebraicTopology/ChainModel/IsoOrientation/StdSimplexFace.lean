@@ -64,7 +64,7 @@ theorem orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation (V : (stdSimple
       Finset.map (stdSimplexFaceVertexIso V).toEquiv.toEmbedding =
         Finset.map ((stdSimplex ι).faceVertexEmb V) :=
     funext fun s => (Finset.map_map _ _ s).trans (congrArg (Finset.map · s)
-      (Function.Embedding.ext (coe_stdSimplexFaceVertexIso_apply V)))
+      (toEmbedding_stdSimplexFaceVertexIso_trans_subtype V))
   rw [← Finsupp.mapDomain_comp, Finsupp.mapDomain_single, hc,
     ← toFinsetFinsupp_faceOrientationEquiv]
   refine ((congrArg (fun z => toFinsetFinsupp ℤ _ (Subtype.val z))
