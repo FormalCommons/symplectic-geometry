@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Basic
 public import Mathlib.Algebra.Homology.Augment
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
-public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+public import Mathlib.Algebra.Homology.Monoidal
+import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Prod
 
 /-!
@@ -63,13 +64,13 @@ commutative ring `R`, the product of chains of degrees `p` and `q` is the base c
 `SymplecticGeometry.CircleMFSet.chainsCross` of the product over `ℤ`, through Mathlib's
 `TensorProduct.AlgebraTensorModule.distribBaseChange`; its Leibniz rule is that over `ℤ` on the
 elements `1 ⊗ x`, which span the chains over `R`, and these maps form the morphism of complexes
-`SymplecticGeometry.CircleMFSet.chainsProd w`. Both follow
+`SymplecticGeometry.CircleMFSet.chainsProd w`. As
 `SymplecticGeometry.MFSet.Family.Pairing.intChainComplexCross` and
-`SymplecticGeometry.MFSet.Family.Pairing.chainsProd` (`MFSet/Chains/Family/Prod.lean`). Their
-construction by `HomologicalComplex.mapBifunctorDesc`, and their compatibility with the
-differentials summand by summand, are adapted, as there, from Tau Ceti's `cubicalCrossProduct` and
-its proof (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`), for normalized
-cubical chains.
+`SymplecticGeometry.MFSet.Family.Pairing.chainsProd` (`MFSet/Chains/Family/Prod.lean`), both are
+built by `ChainComplex.tensorDesc` (`SymplecticGeometry/Algebra/Homology/Monoidal/TensorDesc.lean`)
+from the products in each pair of degrees and their Leibniz rules, with the truncation as target:
+its differential from degree `n + 1` to degree `n` is that from `n + 2` to `n + 1`
+(`ChainComplex.truncate_obj_d`), which is the differential in those rules.
 
 ## Main definitions
 
@@ -490,44 +491,24 @@ a morphism of complexes from the tensor product of the complexes of equivariant 
 `SymplecticGeometry.CircleMFSet.intChainsCross w p q (p + q)`. -/
 def intChainComplexCross (w : PLCell.circle.orientation ⊤) :
     (Y.equivariantFamily X).intChainComplex ⊗ (Y'.equivariantFamily X').intChainComplex ⟶
-      ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex where
-  f n := HomologicalComplex.mapBifunctorDesc fun p q h =>
-    ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h)
-  comm' := by
-    rintro _ n rfl
-    refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-    have hd : ((Y.equivariantFamily X).intChainComplex ⊗
-        (Y'.equivariantFamily X').intChainComplex).d (n + 1) n =
-        HomologicalComplex.mapBifunctor.D₁ _ _ (curriedTensor _) (ComplexShape.down ℕ) (n + 1) n +
-          HomologicalComplex.mapBifunctor.D₂ _ _ (curriedTensor _) (ComplexShape.down ℕ)
-            (n + 1) n :=
-      HomologicalComplex.mapBifunctor.d_eq _ _ _ _ _ _
-    rw [HomologicalComplex.ι_mapBifunctorDesc_assoc, ← Category.assoc, hd, Preadditive.comp_add,
-      Preadditive.add_comp, ChainComplex.truncate_obj_d, intChainComplex_d]
-    have h' : p + q = n + 1 := h
-    rcases p with _ | p <;> rcases q with _ | q
-    · omega
-    · obtain rfl : q = n := by omega
-      rw [ChainComplex.ιTensorObj_D₁_zero, Limits.zero_comp, zero_add,
-        ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc, pow_zero,
-        one_smul, HomologicalComplex.ι_mapBifunctorDesc, intChainComplex_d]
-      ext1
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerLeft]
-      exact intDifferential_comp_intChainsCross_zero_left w h'
-    · obtain rfl : p = n := by omega
-      rw [ChainComplex.ιTensorObj_D₂_zero, Limits.zero_comp, add_zero,
-        ChainComplex.ιTensorObj_D₁_succ, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc,
-        intChainComplex_d]
-      ext1
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerRight]
-      exact intDifferential_comp_intChainsCross_zero_right w h'
-    · rw [ChainComplex.ιTensorObj_D₁_succ, ChainComplex.ιTensorObj_D₂_succ, Category.assoc,
-        Preadditive.zsmul_comp, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc,
-        HomologicalComplex.ι_mapBifunctorDesc, intChainComplex_d, intChainComplex_d]
+      ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex :=
+  ChainComplex.tensorDesc (fun p q n h => ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h))
+    (fun _ _ _ h => by
+      rw [ChainComplex.truncate_obj_d, intChainComplex_d, intChainComplex_d, intChainComplex_d]
       ext1
       simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_ofHom,
         ModuleCat.hom_whiskerLeft, ModuleCat.hom_whiskerRight]
-      exact intDifferential_comp_intChainsCross w h'
+      exact intDifferential_comp_intChainsCross w h)
+    (fun _ _ h => by
+      rw [ChainComplex.truncate_obj_d, intChainComplex_d, intChainComplex_d]
+      ext1
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerLeft]
+      exact intDifferential_comp_intChainsCross_zero_left w h)
+    (fun _ _ h => by
+      rw [ChainComplex.truncate_obj_d, intChainComplex_d, intChainComplex_d]
+      ext1
+      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerRight]
+      exact intDifferential_comp_intChainsCross_zero_right w h)
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the product of complexes of
 equivariant chains over `ℤ` is `SymplecticGeometry.CircleMFSet.intChainsCross w p q n h`. -/
@@ -537,11 +518,8 @@ theorem ιTensorObj_intChainComplexCross_f (w : PLCell.circle.orientation ⊤) (
     HomologicalComplex.ιTensorObj (Y.equivariantFamily X).intChainComplex
           (Y'.equivariantFamily X').intChainComplex p q n h ≫
         (intChainComplexCross Y Y' X X' w).f n =
-      ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h) := by
-  rw [intChainComplexCross]
-  exact HomologicalComplex.ι_mapBifunctorDesc (K₁ := (Y.equivariantFamily X).intChainComplex)
-    (K₂ := (Y'.equivariantFamily X').intChainComplex) (F := curriedTensor _)
-    (c := ComplexShape.down ℕ) _ _ _ _
+      ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h) :=
+  ChainComplex.ιTensorObj_tensorDesc_f _ _ _ _ p q n h
 
 /-- The product of complexes of equivariant chains over `ℤ` sends the element `[g, z] ⊗ [g', z']`
 of the summand of degrees `(p, q)` of the tensor product to the product of generators
@@ -704,35 +682,17 @@ equivariant chains of `Y` on `X` and of `Y'` on `X'` to the truncation of the co
 equivariant chains of `Y.prod Y'` on `X × X'`: on the summand of degrees `(p, q)` it is
 `SymplecticGeometry.CircleMFSet.chainsCross`, the base change of the product over `ℤ`. -/
 def chainsProd (w : PLCell.circle.orientation ⊤) :
-    Y.chains X R ⊗ Y'.chains X' R ⟶ ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R) where
-  f n := HomologicalComplex.mapBifunctorDesc fun p q h =>
-    ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h)
-  comm' := by
-    rintro _ n rfl
-    refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-    have hd : (Y.chains X R ⊗ Y'.chains X' R).d (n + 1) n =
-        HomologicalComplex.mapBifunctor.D₁ _ _ (curriedTensor _) (ComplexShape.down ℕ) (n + 1) n +
-          HomologicalComplex.mapBifunctor.D₂ _ _ (curriedTensor _) (ComplexShape.down ℕ)
-            (n + 1) n :=
-      HomologicalComplex.mapBifunctor.d_eq _ _ _ _ _ _
-    rw [HomologicalComplex.ι_mapBifunctorDesc_assoc, ← Category.assoc, hd, Preadditive.comp_add,
-      Preadditive.add_comp, ChainComplex.truncate_obj_d]
-    have h' : p + q = n + 1 := h
-    rcases p with _ | p <;> rcases q with _ | q
-    · omega
-    · obtain rfl : q = n := by omega
-      rw [ChainComplex.ιTensorObj_D₁_zero, Limits.zero_comp, zero_add,
-        ChainComplex.ιTensorObj_D₂_succ, Preadditive.zsmul_comp, Category.assoc, pow_zero,
-        one_smul, HomologicalComplex.ι_mapBifunctorDesc]
-      exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_left w h')
-    · obtain rfl : p = n := by omega
-      rw [ChainComplex.ιTensorObj_D₂_zero, Limits.zero_comp, add_zero,
-        ChainComplex.ιTensorObj_D₁_succ, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc]
-      exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_right w h')
-    · rw [ChainComplex.ιTensorObj_D₁_succ, ChainComplex.ιTensorObj_D₂_succ, Category.assoc,
-        Preadditive.zsmul_comp, Category.assoc, HomologicalComplex.ι_mapBifunctorDesc,
-        HomologicalComplex.ι_mapBifunctorDesc]
-      exact ModuleCat.hom_ext (chains_d_comp_chainsCross w h')
+    Y.chains X R ⊗ Y'.chains X' R ⟶ ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R) :=
+  ChainComplex.tensorDesc (fun p q n h => ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h))
+    (fun _ _ _ h => by
+      rw [ChainComplex.truncate_obj_d]
+      exact ModuleCat.hom_ext (chains_d_comp_chainsCross w h))
+    (fun _ _ h => by
+      rw [ChainComplex.truncate_obj_d]
+      exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_left w h))
+    (fun _ _ h => by
+      rw [ChainComplex.truncate_obj_d]
+      exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_right w h))
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the product of complexes of
 equivariant chains over `R` is `SymplecticGeometry.CircleMFSet.chainsCross`. -/
@@ -740,10 +700,8 @@ equivariant chains over `R` is `SymplecticGeometry.CircleMFSet.chainsCross`. -/
 theorem ιTensorObj_chainsProd_f (w : PLCell.circle.orientation ⊤) (p q n : ℕ) (h : p + q = n) :
     HomologicalComplex.ιTensorObj (Y.chains X R) (Y'.chains X' R) p q n h ≫
         (chainsProd Y Y' X X' R w).f n =
-      ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h) := by
-  rw [chainsProd]
-  exact HomologicalComplex.ι_mapBifunctorDesc (K₁ := Y.chains X R) (K₂ := Y'.chains X' R)
-    (F := curriedTensor _) (c := ComplexShape.down ℕ) _ _ _ _
+      ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h) :=
+  ChainComplex.ιTensorObj_tensorDesc_f _ _ _ _ p q n h
 
 /-- The product of complexes of equivariant chains over `R` sends the element
 `[g, r ⊗ z] ⊗ [g', s ⊗ z']` of the summand of degrees `(p, q)` of the tensor product to the product
