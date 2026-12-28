@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import SymplecticGeometry.Logic.Equiv.Subtype
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
@@ -225,6 +226,7 @@ protected theorem rfl : HasSameSpheres U U :=
   .refl U
 
 /-- The identification of non-constant spheres is symmetric. -/
+@[symm]
 protected theorem symm (h : HasSameSpheres U V) : HasSameSpheres V U := by
   obtain ⟨e, he⟩ := h
   exact ⟨e.symm, fun y ↦ by simpa using (he (e.symm y)).symm⟩
@@ -271,13 +273,13 @@ protected theorem sigma {α β : κ → Type*} {U : (k : κ) → α k → OnePoi
     {V : (k : κ) → β k → OnePoint ℂ → M} (h : ∀ k, HasSameSpheres (U k) (V k)) :
     HasSameSpheres (Sigma.uncurry U) (Sigma.uncurry V) := by
   choose e he using h
-  let sU : {x // ∀ m, Sigma.uncurry U x ≠ fun _ ↦ m} ≃ Σ k, {a // ∀ m, U k a ≠ fun _ ↦ m} :=
-    { toFun x := ⟨x.val.fst, x.val.snd, x.property⟩
-      invFun x := ⟨⟨x.fst, x.snd.val⟩, x.snd.property⟩ }
-  let sV : {y // ∀ m, Sigma.uncurry V y ≠ fun _ ↦ m} ≃ Σ k, {b // ∀ m, V k b ≠ fun _ ↦ m} :=
-    { toFun y := ⟨y.val.fst, y.val.snd, y.property⟩
-      invFun y := ⟨⟨y.fst, y.snd.val⟩, y.snd.property⟩ }
-  exact ⟨sU.trans ((Equiv.sigmaCongrRight e).trans sV.symm), fun x ↦ he _ ⟨x.val.snd, x.property⟩⟩
+  -- The image of `x` is `⟨⟨x.1, e x.1 ⟨x.2, _⟩⟩, _⟩` by definition, since the bodies of
+  -- `Equiv.subtypeSigmaEquivSigmaSubtype` and `Equiv.sigmaCongrRight` are exposed: `simp` cannot
+  -- rewrite the image under the dependent projections `Sigma.fst` and `Sigma.snd`.
+  exact ⟨(Equiv.subtypeSigmaEquivSigmaSubtype fun k a ↦ ∀ m, U k a ≠ fun _ ↦ m).trans
+    ((Equiv.sigmaCongrRight e).trans
+      (Equiv.subtypeSigmaEquivSigmaSubtype fun k b ↦ ∀ m, V k b ≠ fun _ ↦ m).symm),
+    fun x ↦ he _ ⟨x.val.snd, x.property⟩⟩
 
 /-- Identifications of the non-constant spheres of `u` with those of `u'`, and of each family
 `V k` with those of `V' k`, give one of the spheres of `u` together with the families `V k`,
