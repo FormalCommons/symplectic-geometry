@@ -5,13 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.Connected.LocallyPathConnected
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Instances.ZMultiples
+import TauCeti.Topology.Instances.AddCircle.Lift
 import TauCeti.Topology.TietzeExtension
 
 /-!
-# Extending circle-valued maps by zero from a closed set
+# Extending circle-valued maps from a closed set
 
 Let `e : Y → X` be a closed embedding into a normal space, `A` a closed set of `X`, and `g` a
 continuous real function on `Y`, the lift of the circle-valued map `y ↦ (g y : AddCircle p)`. If
@@ -29,11 +32,18 @@ take two different ones there. It does extend in two cases:
 Taking for `e` the inclusion of a closed set `F` gives these extensions from `F`, with `e ⁻¹' A`
 the intersection `A ∩ F`. The steps follow the proof of Lemma 8.7.10 in [Pardon2016].
 
+With nothing to vanish on, the first case gives the extension of any continuous map from a simply
+connected, locally path-connected `Y`, such as a contractible and locally path-connected one, to
+the circle: such a map has a real lift (Tau Ceti's `AddCircle.exists_continuousMap_lift`), and
+the lift extends.
+
 ## Main results
 
 * `AddCircle.exists_extension_eqOn_zero`: the extension when the lift vanishes on `e ⁻¹' A`.
 * `AddCircle.exists_extension_eqOn_zero_of_isPreconnected`: the extension when `e ⁻¹' A` is
   preconnected.
+* `AddCircle.exists_extension`: the extension of any circle-valued map from a simply connected,
+  locally path-connected `Y`.
 
 ## References
 
@@ -93,6 +103,18 @@ theorem exists_extension_eqOn_zero_of_isPreconnected (he : IsClosedEmbedding e) 
   rw [Function.comp_apply, Function.comp_apply, sub_apply,
     ContinuousMap.const_apply, coe_sub, (QuotientAddGroup.eq_zero_iff _).mpr (hmem y₀ hy₀),
     sub_zero]
+
+/-- **Extension of a circle-valued map from a simply connected subspace.** Let `e : Y → X` be a
+closed embedding into a normal space, with `Y` simply connected and locally path-connected, for
+instance contractible and locally path-connected. Then every continuous map from `Y` to
+`AddCircle p` is the restriction along `e` of a continuous map on `X`. -/
+theorem exists_extension [SimplyConnectedSpace Y] [LocallyPathConnectedSpace Y]
+    (he : IsClosedEmbedding e) (f : C(Y, AddCircle p)) :
+    ∃ χ : C(X, AddCircle p), χ ∘ e = f := by
+  -- Lift `f` to `ℝ`, then extend the lift with nothing to vanish on.
+  obtain ⟨g, hg⟩ := exists_continuousMap_lift f
+  obtain ⟨χ, hχ, -⟩ := exists_extension_eqOn_zero (p := p) (A := ∅) he g isClosed_empty (by simp)
+  exact ⟨χ, hχ.trans (funext hg)⟩
 
 end AddCircle
 

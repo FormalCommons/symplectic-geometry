@@ -415,7 +415,11 @@ end Hom
 indices**, for an equivalence `e` of indices that agrees with `f.map`. Its inverse acts on
 indices by `e.symm`, and on the cell of `j` by the inverse of the isomorphism of cells of `f` at
 `e.symm j`, after the cast along `f.map (e.symm j) = j`. -/
-@[expose]
+-- Exposed and `implicit_reducible`, so that the morphism of the isomorphism unfolds to `f` when
+-- implicit arguments are unified: `simp` then sees the cell of `(isoOfEquiv f e he).hom.map p` as
+-- that of `f.map p`. Evaluating the inverse on points also needs an equivalence `e` that reduces
+-- at implicit transparency, as the one written out in `CircleMFSet.prodBaseAssoc`.
+@[expose, implicit_reducible]
 def isoOfEquiv (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map i = e i) : Y ≅ Z where
   hom := f
   inv :=
