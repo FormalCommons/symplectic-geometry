@@ -251,13 +251,21 @@ theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
   (rfl)
 
 /-- The map of the generator of a singular simplex `σ` is `σ`, read through the homeomorphism
-with Mathlib's topological simplex. -/
-@[simp]
+with Mathlib's topological simplex.
+
+It is a pre-lemma, applied by `simp only [↓simplicialGenerator_val_apply]`, as the value lemmas
+of generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
+@[simp↓]
 theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
   (rfl)
+
+example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) :
+    (simplicialGenerator σ).val x =
+      X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
+  simp only [↓simplicialGenerator_val_apply]
 
 variable (X n) in
 /-- **The generators of degree `n` of the chains of the standard simplicial MF-set are the
@@ -273,7 +281,9 @@ def simplicialGeneratorEquiv :
     ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).symm.toContinuousMap)
   invFun := simplicialGenerator
   left_inv g := CellMapFamily.generator_ext (simplicial_generator_idx g).symm fun x => by
-    simp [simplicialGenerator]
+    -- The proof unfolds `simplicialGenerator`; its value lemma, a pre-lemma, would rewrite first
+    -- and leave the homeomorphisms in a form that `simp` does not cancel.
+    simp [simplicialGenerator, -simplicialGenerator_val_apply]
   right_inv σ := (X.toSSetObjEquiv _).injective (ContinuousMap.ext fun x => by
     simp [simplicialGenerator])
 

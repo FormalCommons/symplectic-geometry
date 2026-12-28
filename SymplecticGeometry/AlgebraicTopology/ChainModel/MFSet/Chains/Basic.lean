@@ -87,11 +87,15 @@ of the face identification `Y.faceIso i t`. Its complex of chains is the complex
 
 It is reducible, so that an element of the family over an index is a continuous map from its cell
 when instances are found and implicit arguments are unified. The coercion of such an element to a
-function is `DFunLike.coe` at the type `(Y.cellMapFamily X).obj i`, which `simp` indexes as a
-projection of a structure instance whose fields are functions, and which no simp lemma can match.
-`simp` puts that type in the form `C(Y.cell i, X)` before it applies its post-lemmas, so a simp
-lemma for the value of such a map at a point states the coercion at that type, as in
-`DFunLike.coe (F := C(Y.cell i, X)) σ x`. -/
+function is `DFunLike.coe` at the type `(Y.cellMapFamily X).obj i`. `simp` puts that type in the
+form `C(Y.cell i, X)`, and rewrites `i` by its own simp lemmas, before it applies its post-lemmas
+to the coercion; only its pre-lemmas see the type as written. So a post-lemma for the value of
+such a map at a point states the coercion at that type, as in
+`DFunLike.coe (F := C(Y.cell i, X)) σ x`, with `i` in simp normal form. A lemma for the value of
+the map of a generator `g`, as in `g.val x`, is instead a pre-lemma (`@[simp↓]`), stated as it is
+written: the index of `g` there, such as `(g.faceAt t ht).idx`, is rewritten by `simp`, so a
+post-lemma would have to name its normal form, which other lemmas decide. Such a lemma `foo` is
+used as `simp only [↓foo]`; `simp only [foo]` would add it as a post-lemma, which never fires. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
@@ -128,12 +132,19 @@ theorem generator_ext {n : ℕ} {g g' : (Y.cellMapFamily X).Generator n} (hidx :
 inverse of the face identification at `t`.
 
 It is a `simp` lemma that applies before `simp` visits the face, since
-`SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would otherwise rewrite its element first. -/
+`SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would otherwise rewrite its element first.
+As for every pre-lemma, `simp only [↓faceAt_val_apply]` applies it, and `simp only
+[faceAt_val_apply]` does not (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
 @[simp↓]
 theorem faceAt_val_apply {m n : ℕ} (g : (Y.cellMapFamily X).Generator m)
     (t : (Y.cell g.idx).Idx) (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
     (g.faceAt t ht).val x = g.val (inv (Y.faceIso g.idx t) x).val :=
   (rfl)
+
+example {m n : ℕ} (g : (Y.cellMapFamily X).Generator m) (t : (Y.cell g.idx).Idx)
+    (ht : (Y.cell g.idx).dim t = n) (x : Y.cell (Y.faceIdx g.idx t)) :
+    (g.faceAt t ht).val x = g.val (inv (Y.faceIso g.idx t) x).val := by
+  simp only [↓faceAt_val_apply]
 
 /-- The map of the face of a generator at a stratum `s` of codimension one, on points: the map of
 the generator, read through the inverse of the face identification at `s`. Like
@@ -145,6 +156,11 @@ theorem face_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1))
     (x : Y.cell (Y.faceIdx g.idx s)) :
     (g.face s hs).val x = g.val (inv (Y.faceIso g.idx s) x).val :=
   (rfl)
+
+example {n : ℕ} (g : (Y.cellMapFamily X).Generator (n + 1)) (s : (Y.cell g.idx).Idx)
+    (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) (x : Y.cell (Y.faceIdx g.idx s)) :
+    (g.face s hs).val x = g.val (inv (Y.faceIso g.idx s) x).val := by
+  simp only [↓face_val_apply]
 
 end CellMapFamily
 
