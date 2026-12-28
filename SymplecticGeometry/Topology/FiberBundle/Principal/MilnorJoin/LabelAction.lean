@@ -24,7 +24,7 @@ join `X * X * ⋯` (Milnor, *Construction of universal bundles, II*, §2).
   acting on `X`.
 * `TauCeti.MilnorTotalSpace.weight_smul_eq_weight`, `smul_mem_coordSet`,
   `label_smul_of_mem_coordSet`: the action keeps the weights and multiplies each label.
-* `TauCeti.MilnorTotalSpace.vertex_smul`: each `vertex i : X → MilnorTotalSpace X` is
+* `TauCeti.MilnorTotalSpace.smul_vertex_eq_vertex_smul`: each `vertex i : X → MilnorTotalSpace X` is
   equivariant.
 * `TauCeti.MilnorTotalSpace.instContinuousSMulLabel`: the action is jointly continuous when
   that on `X` is.
@@ -41,7 +41,9 @@ multiplication, the `SMul` of this file unfolds to Tau Ceti's
 The proof of `instContinuousSMulLabel` follows that of Tau Ceti's
 `TauCeti.MilnorTotalSpace.instContinuousSMul`, and the cancellation of the acting element in
 `instIsCancelSMulLabel` that of `TauCeti.MilnorTotalSpace.instIsCancelSMulOp`, both with the
-action of `G` on `X` in place of right multiplication in `G`.
+action of `G` on `X` in place of right multiplication in `G`. The rest of the API (`val_smul`,
+`instMulActionLabel`, `smul_vertex_eq_vertex_smul`) follows Tau Ceti's lemmas for that right
+action: `TauCeti.MilnorTotalSpace.instMulActionOp` and `op_smul_vertex`.
 
 ## References
 
@@ -60,11 +62,10 @@ variable {G X Y : Type*}
 theorem relabel_injective {f : X → Y} (hf : Function.Injective f) :
     Function.Injective (relabel f : MilnorTotalSpace X → MilnorTotalSpace Y) := by
   intro p q h
-  have hinj : Function.Injective fun v : Σ _ : ℕ, X ↦ (⟨v.1, f v.2⟩ : Σ _ : ℕ, Y) := by
-    rintro ⟨i, x⟩ ⟨j, y⟩ hxy
-    obtain ⟨rfl, hxy⟩ := Sigma.mk.inj_iff.mp hxy
-    exact Sigma.ext rfl (heq_of_eq (hf (eq_of_heq hxy)))
-  refine ext_val (Finsupp.mapDomain_injective hinj ?_)
+  refine ext_val (Finsupp.mapDomain_injective
+    (f := fun v : Σ _ : ℕ, X ↦ (⟨v.1, f v.2⟩ : Σ _ : ℕ, Y))
+    (Function.injective_id.sigma_map (β₁ := fun _ : ℕ ↦ X) (β₂ := fun _ : ℕ ↦ Y)
+      (f₂ := fun _ ↦ f) fun _ ↦ hf) ?_)
   rw [← val_relabel, ← val_relabel, h]
 
 section SMul
@@ -101,8 +102,10 @@ theorem smul_mem_coordSet (g : G) {i : ℕ} {p : MilnorTotalSpace X} (hp : p ∈
     (hp : p ∈ coordSet X i) : label i (g • p) = g • label i p := by
   rw [smul_eq_relabel, label_relabel _ hp]
 
-/-- Each vertex map `vertex i : X → MilnorTotalSpace X` is equivariant. -/
-theorem vertex_smul (g : G) (i : ℕ) (x : X) : vertex i (g • x) = g • vertex i x :=
+/-- Each vertex map `vertex i : X → MilnorTotalSpace X` is equivariant: `g` moves the vertex
+`vertex i x` to the vertex of label `g • x`. -/
+@[simp] theorem smul_vertex_eq_vertex_smul (g : G) (i : ℕ) (x : X) :
+    g • vertex i x = vertex i (g • x) :=
   ext_val (by rw [val_smul, val_vertex, val_vertex, Finsupp.mapDomain_single])
 
 /-- The action on the labels is jointly continuous when the action on `X` is. -/
