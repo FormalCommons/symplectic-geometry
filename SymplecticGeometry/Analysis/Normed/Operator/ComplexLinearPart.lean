@@ -23,12 +23,12 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
 For a continuous real-linear operator `Ψ` between complex normed spaces, whose real structures may
 be given separately from the complex ones as long as they are compatible with them, Tau Ceti's
-`ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` have pointwise
-bounds by `‖Ψ‖`, the pointwise forms of Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`
-and `ContinuousLinearMap.norm_complexAntilinearPart_le`. Seen as a
-real-linear operator by Tau Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the
-complex-antilinear part keeps its operator norm
-(`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so `complexAntilinearPartL` itself has
+`ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` have
+pointwise bounds by `‖Ψ‖`, the pointwise forms of Tau Ceti's
+`ContinuousLinearMap.norm_complexLinearPart_le` and
+`ContinuousLinearMap.norm_complexAntilinearPart_le`. Seen as a real-linear operator by Tau
+Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the complex-antilinear part keeps its
+operator norm (`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so `complexAntilinearPartL` itself has
 operator norm at most `1` (`ContinuousLinearMap.norm_complexAntilinearPartL_le`). The bound on
 the complex-antilinear part also makes it a continuous real-linear map into the
 complex-antilinear operators, `ContinuousLinearMap.complexAntilinearPartCLM`, again of operator

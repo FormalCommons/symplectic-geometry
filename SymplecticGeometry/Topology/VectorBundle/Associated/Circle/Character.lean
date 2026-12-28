@@ -25,8 +25,9 @@ for every character `χ`:
 
 * the complex and real inner products of `ℂ`
   (`TauCeti.CharacterLine.instInnerProductSpaceComplex`,
-  Tau Ceti's `TauCeti.CharacterLine.instInnerProductSpaceReal`), whose normed space structures are Tau Ceti's
-  `TauCeti.CharacterLine.instNormedSpaceComplex` and `TauCeti.CharacterLine.instNormedSpaceReal`,
+  Tau Ceti's `TauCeti.CharacterLine.instInnerProductSpaceReal`), whose normed space structures
+  are Tau Ceti's `TauCeti.CharacterLine.instNormedSpaceComplex` and
+  `TauCeti.CharacterLine.instNormedSpaceReal`,
   and the real inner product as the real part of the complex one
   (`TauCeti.CharacterLine.real_inner_eq_re_inner`);
 * the complex dimension one as a `Fact`;
