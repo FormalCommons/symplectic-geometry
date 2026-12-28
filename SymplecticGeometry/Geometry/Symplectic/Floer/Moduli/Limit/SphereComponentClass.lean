@@ -22,7 +22,7 @@ limit, and let the root components be placed on levels `i a : Fin N` at points `
 Let trees of spheres `U j z` sit at the points `z` of finite sets `Z j ∪ P j` of the strips of
 the levels, where `Z j` are the bubbling points of the limit cylinders, with trees `V j z` of the
 limit cylinders at the points of `Z j`, and suppose that the spheres are related as
-`Trajectory.exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`) relates them, by `SymplecticGeometry.Floer.HasSphereSum`.
 This file shows that, when the gaps of the `L a` are below a threshold on the simplex, for all
 large `ν` the spherical classes of the sphere components of `x ν` add up to
@@ -106,7 +106,7 @@ the sum over the levels `j` of the classes of the spheres `U j z` at the points 
 minus the classes of the spheres `V j z` at the points of `Z j`.
 
 All this is what
-`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
+`exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`) gives for `x ∘ ψ`, with `δ₀` as its threshold `θ`, the trees
 `T` of the limit cylinders at the bubbling points as `V`, and as `P j` the points off `Z j` of the
 root components on the level `j` at which it gives a tree. -/

@@ -20,8 +20,10 @@ For any `2 × 2` matrix `A`, moving `A` from the first row of the matrix with ro
 (`Matrix.det_of_mulVec_eq_det_of_adjugate_mulVec`). For invertible `A` this is
 `Matrix.det_of_mulVec_mulVec` applied to `u` and `A⁻¹ *ᵥ v`.
 In particular the matrix with rows `A *ᵥ ![a, 1]` and `v` has determinant `-b 0`, where
-`b = adjugate (A * !![1, a; 0, 1]) *ᵥ v` (`Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec`):
-the vector `v` is a multiple of `A *ᵥ ![a, 1]` exactly when `b 0 = 0`, for invertible `A`.
+`b = adjugate (A * !![1, a; 0, 1]) *ᵥ v` (`Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec`),
+so that determinant vanishes exactly when `b 0 = 0`
+(`Matrix.adjugate_mul_affine_mulVec_zero_eq_zero_iff`): the vector `v` is a multiple of
+`A *ᵥ ![a, 1]` exactly when `b 0 = 0`, for invertible `A`.
 -/
 
 public section
@@ -57,6 +59,13 @@ theorem det_of_mulVec_eq_neg_adjugate_mul_mulVec (A : Matrix (Fin 2) (Fin 2) R) 
     fin_cases i <;> simp [mulVec, dotProduct]
   rw [h, det_of_mulVec_eq_det_of_adjugate_mulVec]
   simp [det_fin_two]
+
+/-- For `b = adjugate (A * !![1, a; 0, 1]) *ᵥ v`, the coordinate `b 0` vanishes exactly when the
+matrix with rows `A *ᵥ ![a, 1]` and `v` has determinant zero. -/
+theorem adjugate_mul_affine_mulVec_zero_eq_zero_iff (A : Matrix (Fin 2) (Fin 2) R) (a : R)
+    (v : Fin 2 → R) :
+    (adjugate (A * !![1, a; 0, 1]) *ᵥ v) 0 = 0 ↔ (of ![A *ᵥ ![a, 1], v]).det = 0 := by
+  rw [det_of_mulVec_eq_neg_adjugate_mul_mulVec, neg_eq_zero]
 
 end Matrix
 

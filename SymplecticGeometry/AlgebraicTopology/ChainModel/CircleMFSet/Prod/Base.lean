@@ -735,7 +735,8 @@ variable {Y Y'}
 total cells of `Y` at `(s, ⊤)` and of `Y'` at `(s', ⊤)`. Here `a` and `b` are the two coordinates
 of `CircleCell.prodTotalIso` of the point `y`, as points of those faces. Both ways send a point
 `(n, n', u, w)` to `((φ n, t n + (u + w)), (φ' n', t' n' + w))`, where `φ`, `φ'` are the face
-identifications of the bases and `t`, `t'` the face shifts of `Y` and `Y'`. -/
+identifications of the bases and `t`, `t'` the face shifts of `Y` and `Y'`. This is the face
+compatibility of `forgetProdIso` (`MFSet.Hom.iso_faceIso_apply_of_eq`), read at a point. -/
 theorem prodTotalIso_toMFSet_faceIso_apply (i : Y.base.ι) (i' : Y'.base.ι)
     (s : (Y.base.cell i).Idx) (s' : (Y'.base.cell i').Idx)
     (y : ((Y.prod Y').toMFSet.cell (i, i')).face
@@ -751,15 +752,22 @@ theorem prodTotalIso_toMFSet_faceIso_apply (i : Y.base.ι) (i' : Y'.base.ι)
             ((Y.prod Y').base.cell (i, i')).Idx), ⊤) : _ × PLCell.circle.Idx) y) =
       (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx) a,
         Y'.toMFSet.faceIso i' ((s', ⊤) : _ × PLCell.circle.Idx) b) := by
-  rw [CircleCell.prodTotalIso_apply, toMFSet_faceIso_apply]
-  -- `erw`: the faces of the total cells of `Y` and `Y'` are faces of the cells of `Y.toMFSet` and
-  -- `Y'.toMFSet` by definition.
-  erw [toMFSet_faceIso_apply, toMFSet_faceIso_apply]
-  -- `erw`: the MF-set of bases of `Y.prod Y'` is `Y.prodBase Y'` by definition.
-  erw [prodBase_faceIso_apply, prod_faceShift_apply]
-  refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_) <;>
-    simp only [ha, hb, CircleCell.prodTotalIso_apply]
-  abel
+  -- The face compatibility of `forgetProdIso`, at the point `(a, b)` of the face of the product
+  -- of the total cells at `((s, ⊤), (s', ⊤))`. `(rfl)`: both face indices are
+  -- `(Y.base.faceIdx i s, Y'.base.faceIdx i' s')` by the definitions of `toMFSet`, `prodBase`
+  -- and `MFSet.prod` (`forgetProd_map_faceIdx`).
+  have key := (forgetProdIso Y Y').hom.iso_faceIso_apply_of_eq y
+    (CircleCell.prodTotalIso_idxIso_apply_mk (Y.circleCell i) (Y'.circleCell i') s s' ⊤ ⊤)
+    (rfl) ⟨(a.val, b.val), PLCell.prod_stratum_le_iff.2 ⟨a.property, b.property⟩⟩
+    (Prod.ext ha hb)
+  rw [← forgetProdIso_hom_iso Y Y' (Y.base.faceIdx i s, Y'.base.faceIdx i' s')]
+  -- `key` is stated for `forget.obj` and `⊗`, which are `toMFSet` and `MFSet.prod` by definition
+  -- (`forget_obj`, `MFSet.tensorObj_eq`); a rewrite by these would not be type-correct under the
+  -- dependent face identifications, so the two are matched up to definitional unfolding.
+  refine key.trans ?_
+  rw [PLCell.eqToHom_apply]
+  exact eq_of_heq ((cast_heq _ _).trans
+    (heq_of_eq (MFSet.prod_faceIso_apply Y.toMFSet Y'.toMFSet (i, i') ((s, ⊤), (s', ⊤)) _)))
 
 /-- The inverse of the face identification of the total cells of `Y.prod Y'` at
 `(((s, s'), ⊤), ⊤)`, followed by `CircleCell.prodTotalIso`, is `CircleCell.prodTotalIso` of the
