@@ -27,11 +27,13 @@ come from those of the unitors of cells.
 With the product `MFSet.prod`, the product of morphisms `MFSet.prodMap`, the associator
 `MFSet.prodAssoc` and the symmetry `MFSet.prodComm`, these make MF-sets a symmetric monoidal
 category (`SymplecticGeometry.MFSet.instMonoidalCategory`,
-`SymplecticGeometry.MFSet.instSymmetricCategory`). The simp lemmas `tensorObj_eq`,
-`tensorHom_eq`, `whiskerLeft_eq`, `whiskerRight_eq`, `tensorUnit_eq`, `associator_eq`,
-`leftUnitor_eq`, `rightUnitor_eq` and `braiding_eq` unfold the notation of Mathlib's monoidal
-categories to these declarations. This is the symmetric monoidal structure on MF-sets of Pardon
-[Pardon2016, §8.7.1].
+`SymplecticGeometry.MFSet.instSymmetricCategory`). The lemmas `tensorObj_eq`, `tensorHom_eq`,
+`whiskerLeft_eq`, `whiskerRight_eq`, `tensorUnit_eq`, `associator_eq`, `leftUnitor_eq`,
+`rightUnitor_eq` and `braiding_eq` unfold the notation of Mathlib's monoidal categories to these
+declarations, for use with `rw` and `simp only`. They are not simp lemmas: Mathlib's notation is
+the simp normal form, so that Mathlib's simp lemmas for monoidal categories, such as
+`CategoryTheory.MonoidalCategory.whiskerLeft_rightUnitor`, apply to MF-sets.
+This is the symmetric monoidal structure on MF-sets of Pardon [Pardon2016, §8.7.1].
 
 ## Main definitions
 
@@ -291,44 +293,36 @@ instance instMonoidalCategoryStruct : MonoidalCategoryStruct MFSet.{u} where
   rightUnitor := prodPoint
 
 /-- The monoidal product of MF-sets is `MFSet.prod`. -/
-@[simp]
 theorem tensorObj_eq : Y ⊗ Z = Y.prod Z :=
   (rfl)
 
 /-- The monoidal product of morphisms of MF-sets is `MFSet.prodMap`. -/
-@[simp]
 theorem tensorHom_eq {Z' : MFSet.{u}} (f : Y ⟶ Y') (g : Z ⟶ Z') : f ⊗ₘ g = prodMap f g :=
   (rfl)
 
 /-- The left whiskering of a morphism of MF-sets is its product with an identity on the left. -/
-@[simp]
 theorem whiskerLeft_eq {Z' : MFSet.{u}} (g : Z ⟶ Z') : Y ◁ g = prodMap (𝟙 Y) g :=
   (rfl)
 
 variable {Y} in
 /-- The right whiskering of a morphism of MF-sets is its product with an identity on the
 right. -/
-@[simp]
 theorem whiskerRight_eq (f : Y ⟶ Y') : f ▷ Z = prodMap f (𝟙 Z) :=
   (rfl)
 
 /-- The monoidal unit of MF-sets is the MF-set of the point. -/
-@[simp]
 theorem tensorUnit_eq : 𝟙_ MFSet.{u} = point :=
   (rfl)
 
 /-- The associator of the monoidal category of MF-sets is `MFSet.prodAssoc`. -/
-@[simp]
 theorem associator_eq (W : MFSet.{u}) : α_ Y Z W = prodAssoc Y Z W :=
   (rfl)
 
 /-- The left unitor of the monoidal category of MF-sets is `MFSet.pointProd`. -/
-@[simp]
 theorem leftUnitor_eq : λ_ Y = pointProd Y :=
   (rfl)
 
 /-- The right unitor of the monoidal category of MF-sets is `MFSet.prodPoint`. -/
-@[simp]
 theorem rightUnitor_eq : ρ_ Y = prodPoint Y :=
   (rfl)
 
@@ -357,9 +351,19 @@ instance instSymmetricCategory : SymmetricCategory MFSet.{u} where
   symmetry := prodComm_hom_comp_prodComm_hom
 
 /-- The braiding of the symmetric monoidal category of MF-sets is `MFSet.prodComm`. -/
-@[simp]
 theorem braiding_eq : β_ Y Z = prodComm Y Z :=
   (rfl)
+
+/-! ### Coherence by `simp`
+
+Mathlib's notation is the simp normal form for MF-sets, so Mathlib's simp lemmas for monoidal
+categories prove the coherence laws without unfolding to `MFSet.prod` and `MFSet.point`. -/
+
+example : Y ◁ (ρ_ Z).hom = (α_ Y Z (𝟙_ MFSet)).inv ≫ (ρ_ (Y ⊗ Z)).hom := by simp
+
+example : Y ◁ (λ_ Z).hom = (α_ Y (𝟙_ MFSet) Z).inv ≫ (ρ_ Y).hom ▷ Z := by simp
+
+example : (β_ Y Z).hom ≫ (β_ Z Y).hom = 𝟙 (Y ⊗ Z) := by simp
 
 end MFSet
 

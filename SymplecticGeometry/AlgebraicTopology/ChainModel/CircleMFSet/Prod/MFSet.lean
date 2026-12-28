@@ -47,9 +47,11 @@ product a right action of the monoidal category of MF-sets (`MFSet.instMonoidalC
 circle MF-sets, in the sense of Mathlib's `CategoryTheory.MonoidalCategory.MonoidalRightAction`
 (`SymplecticGeometry.CircleMFSet.instMonoidalRightAction`). Mathlib's associativity isomorphism
 of an action runs from `Y ⊙ᵣ (M ⊗ M')` to `(Y ⊙ᵣ M) ⊙ᵣ M'`, so it is the inverse of
-`prodMFSetAssoc`. The simp lemmas `actionObj_eq`, `actionHom_eq`, `actionHomLeft_eq`,
+`prodMFSetAssoc`. The lemmas `actionObj_eq`, `actionHom_eq`, `actionHomLeft_eq`,
 `actionHomRight_eq`, `actionAssocIso_eq` and `actionUnitIso_eq` unfold Mathlib's notation for
-the action to these declarations.
+the action to these declarations, for use with `rw` and `simp only`. They are not simp lemmas:
+Mathlib's notation is the simp normal form, so that Mathlib's simp lemmas for actions, such as
+`CategoryTheory.MonoidalCategory.MonoidalRightAction.actionHom_rightUnitor`, apply to this one.
 
 The comparison `forgetProdMFSetIso` respects these structure isomorphisms: carried through the
 comparisons, the forgetful image of `prodMFSetAssoc Y M M'` is
@@ -710,39 +712,46 @@ instance instMonoidalRightAction : MonoidalRightAction MFSet.{0} CircleMFSet.{v}
     exact prodMFSetMap_id_prodPoint_hom Y M
 
 /-- The right action of MF-sets on circle MF-sets on objects is `CircleMFSet.prodMFSet`. -/
-@[simp]
 theorem actionObj_eq : Y ⊙ᵣ M = Y.prodMFSet M :=
   (rfl)
 
 /-- The right action of MF-sets on circle MF-sets on pairs of morphisms is
 `CircleMFSet.prodMFSetMap`. -/
-@[simp]
 theorem actionHom_eq (f : Y ⟶ Y') (g : M ⟶ M') : f ⊙ᵣₘ g = prodMFSetMap f g :=
   (rfl)
 
 variable {Y} in
 /-- The action of an MF-set on a morphism of circle MF-sets is its product with the identity. -/
-@[simp]
 theorem actionHomLeft_eq (f : Y ⟶ Y') : f ⊵ᵣ M = prodMFSetMap f (𝟙 M) :=
   (rfl)
 
 variable {M} in
 /-- The action of a morphism of MF-sets on a circle MF-set is the product with its identity. -/
-@[simp]
 theorem actionHomRight_eq (g : M ⟶ M') : Y ⊴ᵣ g = prodMFSetMap (𝟙 Y) g :=
   (rfl)
 
 /-- The associativity isomorphism of the right action of MF-sets on circle MF-sets is the inverse
 of the associator `CircleMFSet.prodMFSetAssoc`. -/
-@[simp]
 theorem actionAssocIso_eq : αᵣ Y M M' = (prodMFSetAssoc Y M M').symm :=
   (rfl)
 
 /-- The unit isomorphism of the right action of MF-sets on circle MF-sets is the right unitor
 `CircleMFSet.prodMFSetPoint`. -/
-@[simp]
 theorem actionUnitIso_eq : ρᵣ[MFSet.{0}] Y = prodMFSetPoint Y :=
   (rfl)
+
+/-! ### Coherence by `simp`
+
+Mathlib's notation is the simp normal form for the action, so Mathlib's simp lemmas for actions
+prove its coherence laws without unfolding to `CircleMFSet.prodMFSet`. -/
+
+example : Y ⊴ᵣ (ρ_ M).hom = (αᵣ Y M (𝟙_ MFSet)).hom ≫ (ρᵣ (Y ⊙ᵣ M)).hom := by simp
+
+example : Y ⊴ᵣ (λ_ M).hom = (αᵣ Y (𝟙_ MFSet) M).hom ≫ (ρᵣ Y).hom ⊵ᵣ M := by simp
+
+example : Y ⊴ᵣ (α_ M M' M'').hom ≫ (αᵣ Y M (M' ⊗ M'')).hom ≫ (αᵣ (Y ⊙ᵣ M) M' M'').hom =
+    (αᵣ Y (M ⊗ M') M'').hom ≫ (αᵣ Y M M').hom ⊵ᵣ M'' := by
+  simp
 
 end CircleMFSet
 
