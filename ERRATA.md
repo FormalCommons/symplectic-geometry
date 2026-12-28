@@ -3935,9 +3935,8 @@ Palais1960.
   coordinate of the inner product past a factor of dimension $r + 1$
   (`SymplecticGeometry.CircleCell.orientationEquiv_prodAssocBaseIso_orientationProd_tmul`).
   So the products here are strictly associative up to that sign in each
-  tridegree. Twisting the product on chains of degrees $p$ and $q$ by a
-  sign that depends on the degrees, as is usual for Koszul signs, would
-  absorb it.
+  tridegree. Multiplying the product of chains of degrees $p$ and $q$ by
+  $(-1)^q$ would absorb it: both sides then carry $(-1)^{q+r}$.
 - **Compared with:** the plan alone; [Pardon2016] was not read for this
   entry.
 - **Issue:** #29684.
