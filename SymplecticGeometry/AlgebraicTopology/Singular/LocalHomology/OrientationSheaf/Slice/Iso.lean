@@ -204,41 +204,7 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
     exact whisker_eq _ ((ObjectProperty.FullSubcategory.comp_hom ..).trans
       (whisker_eq _ (ObjectProperty.FullSubcategory.comp_hom ..)))
   -- the twist: the first two steps on stalks, read through `stalkCompIso`
-  have hL : (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
-          (h.pullbackOrientationSheafIso k).hom).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
-        (TopCat.Sheaf.pushforwardSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-            (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
-            ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-              ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-                (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).hom.hom ≫
-      TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
-        (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-            ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-              (orientationKSheaf (ModuleCat.of k k) (I.interior T) E)))).obj y ≫
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) y
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-            (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf).hom =
-      (TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (X := TopCat.of C) (y : C)
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-              (orientationSheaf k T I)).presheaf).hom ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-          ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C) (y : C)).map
-              (h.pullbackOrientationSheafIso k).hom.hom) ≫
-        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
-            (TopCat.Presheaf.stalkPushforward (ModuleCat.{w} k)
-              (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
-              ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom h.interiorInclusion)).obj
-                ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior T))).inverse.obj
-                  (orientationKSheaf (ModuleCat.of k k) (I.interior T) E))).presheaf y) := by
-    exact TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom
+  have hL := TopCat.Sheaf.stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
       (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior C)))
       (h.pullbackOrientationSheafIso k).hom y
@@ -279,7 +245,6 @@ theorem stalkFunctor_map_sliceOrientationSheafIso_hom
   -- the side of `T`: `hL`, then the base change isomorphism on stalks read in local homology
   refine congrArg _ (congrArg ModuleCat.Hom.hom ?_)
   have hL' := ConcreteCategory.congr_hom hL s
-  simp only [ConcreteCategory.comp_apply] at hL'
   have hT := (Iso.comp_inv_eq _).2
     (h.stalkFunctor_map_pullbackOrientationSheafIso_hom_comp_orientationKSheafStalkIso_hom k y)
   simp only [Category.assoc] at hT
