@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
-public import TauCeti.Topology.Algebra.GroupAction.Quotient
+public import SymplecticGeometry.Topology.Algebra.GroupAction.Quotient
 
 /-!
 # Equivariant chains of a circle MF-set: the orbit map to the orbit space
@@ -33,9 +33,8 @@ It is natural in continuous equivariant maps `f : X → X'`: the morphism of fam
 `SymplecticGeometry.CircleMFSet.equivariantFamilyMap` induced by `f`, followed by the orbit maps,
 is the orbit maps followed by the morphism of families of continuous maps
 `SymplecticGeometry.MFSet.cellMapFamilyMap` of the map of orbit spaces induced by `f × id`
-(`SymplecticGeometry.CircleMFSet.orbitProdMap`). The map of orbit spaces is Tau Ceti's
-`MulActionHom.orbitRelQuotientMap` of the equivariant map `f × id`, which is continuous by
-`MulActionHom.continuous_orbitRelQuotientMap`.
+(`SymplecticGeometry.CircleMFSet.orbitProdMap`). The map of orbit spaces is the continuous map
+`MulActionHom.orbitRelQuotientContinuousMap` induced by the equivariant map `f × id`.
 
 ## Main definitions
 
@@ -81,11 +80,11 @@ variable {Y : CircleMFSet.{v}} {X X' : Type w} [TopologicalSpace X] [Topological
 
 variable (Y) in
 /-- The **map of orbit spaces** `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous
-equivariant map `f : X → X'`: the map induced by the equivariant map `f × id`. -/
+equivariant map `f : X → X'`: the continuous map of orbit spaces induced by the equivariant map
+`f × id`. -/
 def orbitProdMap (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
-    C(orbitRel.Quotient Circle (X × Y.space), orbitRel.Quotient Circle (X' × Y.space)) where
-  toFun := (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientMap
-  continuous_toFun := MulActionHom.continuous_orbitRelQuotientMap _
+    C(orbitRel.Quotient Circle (X × Y.space), orbitRel.Quotient Circle (X' × Y.space)) :=
+  (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientContinuousMap
     (f.continuous.prodMap continuous_id)
 
 /-- The map of orbit spaces induced by `f` sends the orbit of `(x, y)` to the orbit of
@@ -94,7 +93,7 @@ def orbitProdMap (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c 
 theorem orbitProdMap_mk (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
     (p : X × Y.space) :
     Y.orbitProdMap f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) :=
-  MulActionHom.orbitRelQuotientMap_mk _ p
+  MulActionHom.orbitRelQuotientContinuousMap_mk _ _ p
 
 namespace EquivariantCellMap
 
