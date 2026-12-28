@@ -12,6 +12,7 @@ public import Mathlib.Topology.IsLocalHomeomorph
 public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
+public import SymplecticGeometry.Topology.Category.TopCat.IsIso
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
@@ -197,11 +198,13 @@ unit of `f₁`, once the identifications of pushforwards along the two squares a
   for its action on stalks; `TopCat.Sheaf.pullbackInvIsoPushforwardHom_eq_sheafPullbackIso`
   identifies it with Tau Ceti's `CategoryTheory.Adjunction.sheafPullbackIso` for any adjunction
   `Opens.map H.hom ⊣ Opens.map H.inv`, such as that of `Opens.mapMapIso H`.
-* `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_pullback_obj`: for a commutative square whose
-  horizontal maps are isomorphisms of spaces, the isomorphism `H'.inv^* ≅ H'.hom_*` at
-  `f'^* G` through that for `H` and the base change morphism of the square, and
-  `TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom` for the
-  inverse of the base change isomorphism.
+* `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso`: the base change isomorphism of a
+  commutative square whose horizontal maps are isomorphisms `H` and `H'` of spaces.
+* `TopCat.Sheaf.pullbackInvIsoPushforwardHom_hom_app_pullback_obj`: for such a square, the
+  isomorphism `H'.inv^* ≅ H'.hom_*` at `f'^* G` through that for `H` and the base change morphism
+  of the square, and
+  `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom` for
+  the inverse of the base change isomorphism.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app`: the base change morphism of two pasted
   commutative squares is the composite of theirs.
 * `TopCat.Sheaf.pullbackPushforwardBaseChange_app_of_comp_eq`: the same when the vertical sides
@@ -555,18 +558,16 @@ noncomputable def pullbackInvIsoPushforwardHom :
     pullback A H.inv ≅ pushforward A H.hom :=
   (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
     pullbackPushforwardBaseChangeIso A ((Category.comp_id _).trans H.hom_inv_id.symm)
-      ((isIso_iff_isHomeomorph (𝟙 X)).1 inferInstance).isInducing
-      ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
-      ((isIso_iff_isHomeomorph H.hom).1 inferInstance).surjective ≪≫
+      (isInducing_of_isIso (𝟙 X)) (isInducing_of_isIso H.hom)
+      (ConcreteCategory.bijective_of_isIso H.hom).2 ≪≫
     Functor.isoWhiskerRight (pullbackIdIso A X) _ ≪≫ Functor.leftUnitor _
 
 theorem pullbackInvIsoPushforwardHom_def :
     pullbackInvIsoPushforwardHom A H =
       (Functor.leftUnitor _).symm ≪≫ Functor.isoWhiskerRight (pushforwardId A).symm _ ≪≫
         pullbackPushforwardBaseChangeIso A ((Category.comp_id _).trans H.hom_inv_id.symm)
-          ((isIso_iff_isHomeomorph (𝟙 X)).1 inferInstance).isInducing
-          ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
-          ((isIso_iff_isHomeomorph H.hom).1 inferInstance).surjective ≪≫
+          (isInducing_of_isIso (𝟙 X)) (isInducing_of_isIso H.hom)
+          (ConcreteCategory.bijective_of_isIso H.hom).2 ≪≫
         Functor.isoWhiskerRight (pullbackIdIso A X) _ ≪≫ Functor.leftUnitor _ :=
   (rfl)
 
@@ -668,6 +669,37 @@ section IsoSquare
 variable (H : Y' ≅ Y) (H' : X' ≅ X)
 
 /-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
+`H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, the isomorphism
+`f^* H.hom_* G ≅ H'.hom_* f'^* G`, natural in the sheaf `G` on `Y'`, whose `hom` is the base change
+morphism `TopCat.Sheaf.pullbackPushforwardBaseChange`. It is
+`TopCat.Sheaf.pullbackPushforwardBaseChangeIso` for this square, whose hypotheses hold because an
+isomorphism of topological spaces is a surjective inducing map. -/
+noncomputable def pullbackPushforwardBaseChangeIsoOfIso (h : f' ≫ H.hom = H'.hom ≫ f) :
+    pushforward A H.hom ⋙ pullback A f ≅ pullback A f' ⋙ pushforward A H'.hom :=
+  pullbackPushforwardBaseChangeIso A h (isInducing_of_isIso H.hom) (isInducing_of_isIso H'.hom)
+    (ConcreteCategory.bijective_of_isIso H'.hom).2
+
+theorem pullbackPushforwardBaseChangeIsoOfIso_def (h : f' ≫ H.hom = H'.hom ≫ f) :
+    pullbackPushforwardBaseChangeIsoOfIso A H H' h =
+      pullbackPushforwardBaseChangeIso A h (isInducing_of_isIso H.hom)
+        (isInducing_of_isIso H'.hom) (ConcreteCategory.bijective_of_isIso H'.hom).2 :=
+  (rfl)
+
+@[simp]
+theorem pullbackPushforwardBaseChangeIsoOfIso_hom (h : f' ≫ H.hom = H'.hom ≫ f) :
+    (pullbackPushforwardBaseChangeIsoOfIso A H H' h).hom = pullbackPushforwardBaseChange A h := by
+  rw [pullbackPushforwardBaseChangeIsoOfIso_def, pullbackPushforwardBaseChangeIso_hom]
+
+/-- The base change morphism of a square whose horizontal maps are isomorphisms, followed by the
+inverse of the isomorphism `pullbackPushforwardBaseChangeIsoOfIso` that it is, is the identity. -/
+@[reassoc (attr := simp)]
+theorem pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+    (h : f' ≫ H.hom = H'.hom ≫ f) (G : Y'.Sheaf A) :
+    (pullbackPushforwardBaseChange A h).app G ≫
+        (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app G = 𝟙 _ := by
+  rw [← pullbackPushforwardBaseChangeIsoOfIso_hom A H H' h, Iso.hom_inv_id_app]
+
+/-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
 `H : Y' ≅ Y` and `H' : X' ≅ X` of topological spaces, and a sheaf `G` on `Y'`, the isomorphism
 `H'.inv^* f'^* G ≅ H'.hom_* f'^* G` of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `H'` is
 the identification `H'.inv^* f'^* G ≅ (f ≫ H.inv)^* G ≅ f^* H.inv^* G` of
@@ -682,12 +714,11 @@ theorem pullbackInvIsoPushforwardHom_hom_app_pullback_obj (h : f' ≫ H.hom = H'
         (pullbackCompIsoOfEq A (f := f) (g := H.inv) rfl).inv.app G ≫
         (pullback A f).map ((pullbackInvIsoPushforwardHom A H).hom.app G) ≫
         (pullbackPushforwardBaseChange A h).app G := by
-  have hH' : IsHomeomorph H'.hom := (isIso_iff_isHomeomorph H'.hom).1 inferInstance
   -- compare the maps on the stalks at `H'.hom x'`, read through `stalkPullbackIso` for `H'.inv`
   -- and `f'` and through the comparison map `stalkPushforward` for `H'.hom`
   refine hom_ext_pushforward_of_stalkFunctor_map fun x' ↦ ?_
   rw [← cancel_epi (stalkPullbackIso _ H'.inv ((pullback A f').obj G) (H'.hom x')).hom]
-  apply (cancel_mono ((Presheaf.stalkPushforwardIso hH'.isInducing
+  apply (cancel_mono ((Presheaf.stalkPushforwardIso (isInducing_of_isIso H'.hom)
     ((pullback A f').obj G).presheaf x').hom ≫ (stalkPullbackIso _ f' G x').inv)).1
   rw [Presheaf.stalkPushforwardIso_hom]
   -- the stalks of the sheaf pushforwards are those of the presheaf pushforwards only by
@@ -737,22 +768,16 @@ the isomorphism `H'.inv^* f'^* G ≅ H'.hom_* f'^* G` of
 `H'.inv^* f'^* G ≅ (f ≫ H.inv)^* G ≅ f^* H.inv^* G` of `TopCat.Sheaf.pullbackCompIsoOfEq` and by
 the pullback along `f` of the isomorphism `H.inv^* G ≅ H.hom_* G` of
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `H`. -/
-theorem pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom
+theorem pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom
     (h : f' ≫ H.hom = H'.hom ≫ f) (G : Y'.Sheaf A) :
-    (pullbackPushforwardBaseChangeIso A h
-        ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
-        ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).isInducing
-        ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).surjective).inv.app G =
+    (pullbackPushforwardBaseChangeIsoOfIso A H H' h).inv.app G =
       (pullbackInvIsoPushforwardHom A H').inv.app ((pullback A f').obj G) ≫
         (pullbackCompIsoOfEq A (f := H'.inv) (g := f') (h := f ≫ H.inv)
           (CommSq.mk h.symm).horiz_inv.w).hom.app G ≫
         (pullbackCompIsoOfEq A (f := f) (g := H.inv) rfl).inv.app G ≫
         (pullback A f).map ((pullbackInvIsoPushforwardHom A H).hom.app G) := by
-  rw [← cancel_mono ((pullbackPushforwardBaseChangeIso A h
-      ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing
-      ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).isInducing
-      ((isIso_iff_isHomeomorph H'.hom).1 inferInstance).surjective).hom.app G),
-    Iso.inv_hom_id_app, pullbackPushforwardBaseChangeIso_hom, Category.assoc, Category.assoc,
+  rw [← cancel_mono ((pullbackPushforwardBaseChangeIsoOfIso A H H' h).hom.app G),
+    Iso.inv_hom_id_app, pullbackPushforwardBaseChangeIsoOfIso_hom, Category.assoc, Category.assoc,
     Category.assoc, ← pullbackInvIsoPushforwardHom_hom_app_pullback_obj, Iso.inv_hom_id_app]
   -- the two identities are those of one object, written once with the composite functor
   -- `pullback A f' ⋙ pushforward A H'.hom`; `rw [Functor.comp_obj]` gives a motive that is not
