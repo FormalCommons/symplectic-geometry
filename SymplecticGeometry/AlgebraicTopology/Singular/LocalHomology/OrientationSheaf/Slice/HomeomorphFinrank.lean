@@ -63,7 +63,7 @@ pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinran
 and it writes the inverse base change isomorphism through the identifications of pullbacks
 (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom`).
 For the orientation sheaf of `T'`, the form along `φ` and this last one combine into
-`pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`
+`baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`
 (`OrientationSheaf/Equivariant.lean`).
 Tau Ceti's `LinearEquiv.orientationModuleEquiv_symm` turns the twist by `L⁻¹` into the inverse of
 that by `L`.
@@ -325,7 +325,7 @@ pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinran
       (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC)).app
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
         (orientationSheaf k T' J₁)))).1
-    (pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
+    (baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
       k J₁ J₂ hE₀ φ φC hφC)
   rw [eC]
   exact (eq_whisker (congrArg (sheafCompose _ _).map eB'.symm) _).trans
