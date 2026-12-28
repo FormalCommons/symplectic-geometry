@@ -62,9 +62,10 @@ children.
 
 Then there is a tree `R` of attached spheres `U` whose root sphere takes at `∞` the value of
 `u T.root` at `∞`, with at least two children at every level whose sphere is constant, each of
-whose spheres is constant, a sphere of `T`, of some `S b` or of some `N a`, and over whose spheres
-a function `f` that vanishes on constant maps adds up to its sum over the spheres of `T`, of the
-`S b` and of the `N a`. -/
+whose spheres is constant, a sphere of `T`, of some `S b` or of some `N a`, whose non-constant
+spheres are those of `T`, of the `S b` and of the `N a`, with the same maps (`HasSameSpheres`), and
+over whose spheres a function `f` that vanishes on constant maps adds up to its sum over the
+spheres of `T`, of the `S b` and of the `N a`. -/
 theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype s]
     [Fintype t] (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hstab : ∀ a, a ≠ T.root → (∀ z z', u a z = u a z') →
@@ -80,13 +81,14 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
     ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M), R.IsStableAttached U (u T.root ∞) ∧
       (∀ X, (∃ m, U X = fun _ ↦ m) ∨ (∃ a, U X = u a) ∨ (∃ b j, U X = V b j) ∨
         ∃ a k, U X = W a k) ∧
+      HasSameSpheres U (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W)) ∧
       HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
   classical
   have hW a := (hN a).isAttached
   have hWS a := (hN a).isStable
   obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
     exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T hu l hV hl n hn
-  obtain ⟨k1, -, k3, kU, k4⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
+  obtain ⟨k1, -, k3, kU, k5, k4⟩ := hneck N hW fun a ↦ (hN a).apply_root_infty
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne hnr hleaf N
   have hU (a : T.ι) : replaceLeavesSphere
@@ -101,11 +103,11 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
       2 ≤ Nat.card {k // (R.spliceAllNeckTrees (ιT ∘ n) hleaf N).parent k = Option.some X} :=
     fun X hX ↦ k3 hVS hWS X fun c hc ↦ hstab c fun h ↦ hX (by rw [hroot, ← hc, h])
   obtain ⟨a₀, ha₀⟩ := hne
-  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, -, hsum⟩ := exists_root_contraction _ k1 hstab'
+  obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hss, hsum⟩ := exists_root_contraction _ k1 hstab'
     (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
       (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
   exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X),
-    hsum.trans k4⟩
+    hss.trans k5, hsum.trans k4⟩
 
 end BubbleLevelTree
 
