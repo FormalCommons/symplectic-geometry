@@ -168,10 +168,10 @@ def sphereScalePartialDiffeomorph :
     · simp [norm_smul, abs_of_pos hr]
   right_inv' v _ := sphereScale_homeomorph_normalizedFrame v
   open_source := isOpen_univ.prod isOpen_Ioi
-  open_target := isOpen_zeroSectionCompl _ _
+  open_target := isOpen_zeroSectionCompl ℝ F V
   contMDiffOn_toFun := (contMDiff_sphereScale I n).contMDiffOn
   contMDiffOn_invFun :=
-    (contMDiffOn_normalizedFrame (isOpen_zeroSectionCompl _ _) contMDiffOn_id
+    (contMDiffOn_normalizedFrame (isOpen_zeroSectionCompl ℝ F V) contMDiffOn_id
       fun _ hv ↦ mem_zeroSectionCompl.1 hv).prodMk
       (contMDiffOn_id.norm_bundle fun _ hv ↦ mem_zeroSectionCompl.1 hv)
 

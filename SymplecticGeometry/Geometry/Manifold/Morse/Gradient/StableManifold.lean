@@ -396,7 +396,7 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   have hz0 : (0 : E) ∈ range P ∩ closedBall 0 ρ := ⟨⟨0, map_zero P⟩, by simp [hρ.le]⟩
   have hΓc : ContinuousAt Γ 0 :=
     (continuousAt_extChartAt_symm'' (htgt 0 hz0)).comp (f := fun z ↦ e a + (z + G z))
-      (by fun_prop)
+      (continuousAt_const.add (continuousAt_id.add hGd.continuousAt))
   have hΓ0 : Γ 0 = a := by simp [hΓ, hG0, he]
   -- Near `0`, the graph lies in `U`, hence in the stable set.
   obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 (hΓc.preimage_mem_nhds (hΓ0 ▸ hU.mem_nhds haU))

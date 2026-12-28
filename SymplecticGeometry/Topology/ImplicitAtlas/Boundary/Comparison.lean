@@ -100,15 +100,16 @@ theorem coe_deformationBoundaryHomeomorph_apply (I : Finset A) {J B : Finset A} 
     (p : 𝒜.boundaryAtlas.deformationSpace I hJB) :
     (𝒜.deformationBoundaryHomeomorph I hJB p : 𝒜.deformationSpace I hJB) =
       𝒜.deformationBoundaryInclusion I hJB p :=
-  (rfl)
+  val_deformationBoundaryHomeomorph hJB p
 
 /-- The homeomorphism `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` is `Γ_B`-equivariant. -/
 theorem deformationBoundaryHomeomorph_smul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
     (g : (α : B) → Γ α) (p : 𝒜.boundaryAtlas.deformationSpace I hJB) :
     𝒜.deformationBoundaryHomeomorph I hJB (g • p) =
       g • 𝒜.deformationBoundaryHomeomorph I hJB p :=
-  Subtype.ext ((deformationBoundaryInclusion_deformationAction g p).trans
-    (deformationSpace_smul_def g _).symm)
+  Subtype.ext ((val_deformationBoundaryHomeomorph hJB _).trans
+    ((deformationBoundaryInclusion_deformationAction g p).trans (by
+      rw [SubMulAction.val_smul, val_deformationBoundaryHomeomorph, deformationSpace_smul_def])))
 
 /-- The inclusion `D^∂_(I,J,B) → D_(I,J,B)` sends the inverse of the homeomorphism
 `D^∂_(I,J,B) ≃ₜ ∂ₓD_(I,J,B)` at a point of `∂ₓD_(I,J,B)` back to that point. -/
@@ -207,7 +208,8 @@ theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app (I : F
   -- functors only up to unfolding; the equalities are composed as terms instead.
   exact (boundaryPairInclusion_app_app_fst_apply 𝒜 I hJB K Y _).trans
     ((congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply _ _ p)).trans
-      (deformationBoundaryPairInclusion_app_fst_apply 𝒜 I hJB _ Y p).symm)
+      ((val_deformationBoundaryHomeomorph hJB p).trans
+        (deformationBoundaryPairInclusion_app_fst_apply 𝒜 I hJB _ Y p).symm))
 
 attribute [simp] boundaryDeformationPairIso_hom_app_comp_boundaryPairInclusion_app_assoc
 
@@ -236,10 +238,11 @@ theorem boundaryDeformationPairIso_hom_app_comp_boundaryPairArrow_app {I I' J J'
   refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _
     fun p ↦ Subtype.ext ?_)
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply]
-  exact (deformationBoundaryInclusion_deformationMap p 0).trans
-    ((congrArg (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl · 0)
-      (𝒜.coe_deformationBoundaryHomeomorph_apply I hJB p).symm).trans
-    (coe_deformationBoundaryMap_apply hII' hI'J' hJ'J hJB _).symm)
+  exact (val_deformationBoundaryHomeomorph _ _).trans
+    ((deformationBoundaryInclusion_deformationMap p 0).trans
+      ((congrArg (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl · 0)
+        (𝒜.coe_deformationBoundaryHomeomorph_apply I hJB p).symm).trans
+      (coe_deformationBoundaryMap_apply hII' hI'J' hJ'J hJB _).symm))
 
 /-! ### The boundary partial complexes -/
 

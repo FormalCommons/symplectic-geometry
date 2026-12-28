@@ -97,8 +97,7 @@ theorem pullbackSheafComposeComparison_comp_pullbackPushforwardBaseChange_app
         (pushforward B i').map ((pullbackSheafComposeComparison G f').app F) := by
   -- compare the composites with the unit of `f^* ⊣ f_*`, on sections over each open `W` of `Y`,
   -- read in the sections of `G ∘ f'^* F` over `i'⁻¹ (f⁻¹ W)`
-  refine pullback_hom_ext f _ ?_
-  rw [← TopCat.Sheaf.pullbackPushforwardUnit_def]
+  refine pullback_hom_ext' ?_
   refine NatTrans.ext (funext fun W ↦ ?_)
   induction W with | op W => ?_
   simp only [NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom,

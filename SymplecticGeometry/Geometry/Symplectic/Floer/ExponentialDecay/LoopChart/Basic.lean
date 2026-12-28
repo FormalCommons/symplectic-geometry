@@ -818,8 +818,8 @@ theorem loopChart_timeDependentFlowOf_hamiltonianVectorField [T2Space M]
     rw [hX'V u (habO u hu).2] at hy
     exact hasMFDerivAt_loopChart_hamiltonianVectorField hθc hU hU₀ hκ hinv hsymp hσ
       (hVU (habO u hu).2) hy (hH u _) (hH' u _ (hVU (habO u hu).2))
-  have h := timeDependentFlowOf_eq_of_hasMFDerivAt hX hγ (hab left_mem_uIcc)
-    (hab right_mem_uIcc)
+  have h := timeDependentFlowOf_eq_of_hasMFDerivAt (fun _ _ ↦ hX.contMDiffAt) hγ
+    (hab left_mem_uIcc) (hab right_mem_uIcc)
   rwa [show φ s = z from timeDependentFlowOf_self _ _ _, eq_comm] at h
 
 /-- **The flows of `H'` and `H` are conjugate by the family near an orbit, for a field equal to
