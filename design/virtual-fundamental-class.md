@@ -1127,10 +1127,10 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
     isomorphisms with compact-cover Čech cohomology are the library's
     `homologyTotalComplexIsoCompactCoverCechHypercohomology'` for a double
     complex with one column, whose total complex is the complex itself
-    (`shiftFlipXIsoTotalOfIsZero`) and whose hypercohomology is the Čech
-    cohomology of $\mathcal H^0$ (Tau Ceti's
+    (Tau Ceti's `HomologicalComplex₂.shiftIsoTotalOfIsZero`) and whose
+    hypercohomology is the Čech cohomology of $\mathcal H^0$ (Tau Ceti's
     `cechHypercohomologyIsoOfIsZero`). Its `_naturality`, for maps over
-    one space, gives the square on `X`. This issue states that special
+    one space, gives the square on `X`. Issue 6 states that special
     case, with its naturality, next to it in
     `Topology/Sheaves/KSheaf/Pure/Complex.lean`, and builds
     `virtualCohomologyIso` and `absoluteVirtualCohomologyIso` from it in
