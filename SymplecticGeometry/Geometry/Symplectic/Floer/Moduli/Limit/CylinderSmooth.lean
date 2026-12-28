@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Puncture
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.RemovableSingularity
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
 import SymplecticGeometry.Topology.Algebra.Order.Floor
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 import TauCeti.Geometry.Symplectic.Floer.Chart

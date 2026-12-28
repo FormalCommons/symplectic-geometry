@@ -196,6 +196,12 @@ theorem coe_curve_apply (ℓ : SimplexFlowLine n) (s : ℝ) :
     (ℓ.curve s : Fin n → ℝ) = ℓ s := by
   rw [curve_apply]
 
+/-- A flow line, read as a function of the first coordinate of `ℝ × ℝ`, is `Cᵏ` for every `k`. -/
+theorem contDiff_coe_curve_comp_fst (ℓ : SimplexFlowLine n) {k : ℕ∞} :
+    ContDiff ℝ k fun z : ℝ × ℝ ↦ (ℓ.curve z.1 : Fin n → ℝ) := by
+  simp only [coe_curve_apply]
+  exact (ℓ.contDiff.of_le (WithTop.coe_le_coe.2 le_top)).comp contDiff_fst
+
 /-- A flow line is determined by its point at time `0`. -/
 theorem ext_apply_zero {ℓ₁ ℓ₂ : SimplexFlowLine n} (h : ℓ₁ 0 = ℓ₂ 0) : ℓ₁ = ℓ₂ :=
   ext fun s ↦ by rw [apply_eq_simplexFlow, h, ← apply_eq_simplexFlow]
