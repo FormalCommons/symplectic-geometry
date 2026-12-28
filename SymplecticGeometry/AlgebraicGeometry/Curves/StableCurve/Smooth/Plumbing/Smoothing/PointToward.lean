@@ -24,7 +24,9 @@ the two components (`TreeCurve.crosses_serreGraph_smoothing_iff`, from
 `TauCeti.NodalGluing.crosses_serreGraph_contractNodes_iff`), and the class of `v` lies between the
 classes of `a` and `b` exactly when some component of the class of `v` lies between `a` and `b`
 (`TreeCurve.isBetween_serreGraph_smoothing_iff`, from
-`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`).
+`TauCeti.NodalGluing.isBetween_serreGraph_contractNodes_iff`). The distance between two classes is
+the number of branches crossed between the two components whose node has `τ f = 0`
+(`TreeCurve.dist_serreGraph_smoothing`, from `TauCeti.NodalGluing.dist_serreGraph_contractNodes`).
 
 Let `l` be a label and `m` the component of its mark. On a component `v`, the projection of the
 mark of `l` is a special point `q` of `v`: the mark itself if `v = m`, and otherwise the flag point
@@ -186,25 +188,9 @@ theorem dist_serreGraph_smoothing (a b : C.V) :
         ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ a))
         ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ b)) =
       {e : C.Flag × Bool | (serreGraph C.data).Crosses a b e ∧ τ e.1 = 0}.ncard := by
-  have hs : {e : C.Flag × Bool | (serreGraph C.data).Crosses a b e ∧ τ e.1 = 0} =
-      (fun e : (C.smoothing τ h hy).Flag × Bool ↦
-        ((C.smoothingNodeEquiv τ h hy e.1 : C.Flag), e.2)) ''
-        {e | (serreGraph (C.smoothing τ h hy).data).Crosses
-          ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ a))
-          ((C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ b)) e} := by
-    ext ⟨f, s⟩
-    refine ⟨fun ⟨hc, hf⟩ ↦ ⟨((C.smoothingNodeEquiv τ h hy).symm ⟨f, hf⟩, s), ?_, by simp⟩, ?_⟩
-    · exact crosses_serreGraph_smoothing_iff.2 (by rw [Equiv.apply_symm_apply]; exact hc)
-    · rintro ⟨e, he, he'⟩
-      rw [← he']
-      exact ⟨crosses_serreGraph_smoothing_iff.1 he, (C.smoothingNodeEquiv τ h hy e.1).property⟩
-  have hinj : Function.Injective fun e : (C.smoothing τ h hy).Flag × Bool ↦
-      ((C.smoothingNodeEquiv τ h hy e.1 : C.Flag), e.2) := by
-    intro e e' he
-    simp only [Prod.ext_iff] at he ⊢
-    exact ⟨(C.smoothingNodeEquiv τ h hy).injective (Subtype.ext he.1), he.2⟩
-  rw [hs, Set.ncard_image_of_injective _ hinj, ← Nat.card_coe_set_eq]
-  exact ((C.smoothing τ h hy).isTree.isAcyclic.natCard_crosses _ _).symm
+  refine ((serreGraphSmoothingIso τ h hy).dist_equivV _ _).trans ?_
+  rw [dist_serreGraph_contractNodes C.isTree.isAcyclic]
+  simp only [Set.mem_ofPred_eq, not_not]
 
 /-! ### The projections of the marks onto the classes -/
 

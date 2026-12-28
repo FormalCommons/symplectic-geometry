@@ -35,7 +35,9 @@ classes of two vertices exactly when one of its vertices lies between them
 (`TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`): the path between the classes leaves each
 class before the last by a dart crossed between the two vertices, and the preimage of the convex
 set of classes between them is convex (Tau Ceti's
-`TauCeti.SerreGraph.IsAcyclic.isConvex_collapseVertex_preimage`).
+`TauCeti.SerreGraph.IsAcyclic.isConvex_collapseVertex_preimage`). Counting the crossed darts with
+Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.natCard_crosses` gives the distance between two classes
+(`TauCeti.SerreGraph.IsAcyclic.dist_collapse`).
 
 ## Main results
 
@@ -50,6 +52,8 @@ set of classes between them is convex (Tau Ceti's
   the same image in the collapse.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_collapse_iff`: in a forest, the image of a vertex lies
   between the images of two vertices exactly when a vertex over it lies between them.
+* `TauCeti.SerreGraph.IsAcyclic.dist_collapse`: in a forest, the distance between the images of
+  two vertices is the number of darts crossed between them that are not collapsed.
 
 ## References
 
@@ -174,6 +178,20 @@ theorem IsTree.collapseVertex_eq_iff_forall_crosses (h : Γ.IsTree) {a b : Γ.V}
   simp only [h.isAcyclic.crosses_iff_mem_darts hred]
   exact ⟨fun h' _ he ↦ h.isAcyclic.mem_of_collapseVertex_eq _ h' hred he,
     fun h' ↦ (collapseVertex_eq_iff hS).2 ⟨_, h'⟩⟩
+
+variable {hS} in
+/-- **Distances in the collapse of a forest.** In an acyclic graph, the distance in the collapse
+between the images of `a` and `b` is the number of darts crossed from `a` to `b` that are not
+collapsed. -/
+theorem IsAcyclic.dist_collapse (h : Γ.IsAcyclic) (a b : Γ.V) :
+    (Γ.collapse S hS).dist (Γ.collapseVertex S hS a) (Γ.collapseVertex S hS b) =
+      {e | Γ.Crosses a b e ∧ e ∉ S}.ncard := by
+  rw [← (h.collapse S hS).natCard_crosses, ← Nat.card_coe_set_eq]
+  exact Nat.card_congr
+    { toFun e := ⟨e.val.val, h.crosses_collapse_iff.1 e.property, e.val.property⟩
+      invFun e := ⟨⟨e.val, e.property.2⟩, h.crosses_collapse_iff.2 e.property.1⟩
+      left_inv _ := rfl
+      right_inv _ := rfl }
 
 end TauCeti.SerreGraph
 
