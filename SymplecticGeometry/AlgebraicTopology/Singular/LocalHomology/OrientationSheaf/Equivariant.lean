@@ -209,8 +209,6 @@ theorem orientationSheafEquivariantStructure_iso_hom_app_germ {G : Type*} [Monoi
           ((Opens.map (actionHom (Y := TopCat.of M) ρ g)).obj V) y hy ≫
         (orientationSheafStalkIsoOfHomeomorph k I I (ρ g) y).hom := by
   rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
-  -- `exact`: the component of `(TopCat.Sheaf.forget _ _).map` is that of the sheaf morphism only by
-  -- unfolding, and `actionHom ρ g` is `(TopCat.isoOfHomeo (ρ g)).hom` only by unfolding
   exact (germ_orientationSheafStalkIsoOfHomeomorph_hom k I I (ρ g) V y hy).symm
 
 /-- For `g` fixing `x`, the action of `g` on the stalk at `x` of the orientation sheaf, through
@@ -251,11 +249,17 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
   -- `TopCat.Sheaf.forget` is the inclusion `ObjectProperty.ι` of sheaves into presheaves
   simp only [Functor.mapIso_inv, TopCat.Sheaf.forget, ObjectProperty.ι_map]
   rw [← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app k
-      I I (σ g),
-    ← pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
-      k I' I' (ρ (π g)),
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app,
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app_assoc]
+      I I (σ g)]
+  -- `refine`: the transport along `ρ (π g)` is followed by a morphism out of the preimage under
+  -- `actionHom (ρ.comp π) g`, which is the map of `ρ (π g)` but not reducibly, so `rw` cannot
+  -- rewrite it
+  refine Eq.trans ?_
+    (pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_assoc
+      k I' I' (ρ (π g)) U _)
+  refine (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app k I I I'
+    (σ g).toContinuousMap f _ hf U).trans (Eq.trans ?_
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_unit_app_assoc k I I' I' f
+        (ρ (π g)).toContinuousMap hf _ U _).symm)
   -- the two composites agree by `hfσ`
   exact
     pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr

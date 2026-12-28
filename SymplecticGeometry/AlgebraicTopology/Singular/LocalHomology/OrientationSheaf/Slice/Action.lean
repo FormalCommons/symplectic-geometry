@@ -152,7 +152,6 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   obtain rfl : φC = (ρ g).subtype (fun y ↦ (hC' g y).symm) :=
     Homeomorph.ext fun x ↦ Subtype.ext (hφ x)
   -- the two sides are those of `key`, up to the components of composites of morphisms of sheaves
-  -- and to `TopCat.actionHom`, which is `(TopCat.isoOfHomeo _).hom` by unfolding
   exact key
 
 end IsNormalCoordinate
