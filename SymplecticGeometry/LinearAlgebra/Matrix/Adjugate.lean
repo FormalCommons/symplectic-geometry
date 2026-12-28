@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 
 /-!
-# The adjugate of a `2 × 2` matrix acting on vectors
+# The adjugate of a matrix acting on vectors
 
 The matrix `!![1, a; 0, 1]` acts on homogeneous coordinates as the translation `u ↦ a + u`, and
 its adjugate as the inverse translation. This file computes the action of the adjugate on a
@@ -24,6 +25,10 @@ In particular the matrix with rows `A *ᵥ ![a, 1]` and `v` has determinant `-b 
 so that determinant vanishes exactly when `b 0 = 0`
 (`Matrix.adjugate_mul_affine_mulVec_zero_eq_zero_iff`): the vector `v` is a multiple of
 `A *ᵥ ![a, 1]` exactly when `b 0 = 0`, for invertible `A`.
+
+Over a commutative ring without zero divisors, the adjugate of a square matrix of nonzero
+determinant sends nonzero vectors to nonzero vectors (`Matrix.adjugate_mulVec_ne_zero`), since its
+determinant is a power of `A.det` (Mathlib's `Matrix.det_adjugate`).
 -/
 
 public section
@@ -31,6 +36,12 @@ public section
 namespace Matrix
 
 variable {R : Type*} [CommRing R]
+
+/-- Over a commutative ring without zero divisors, the adjugate of a square matrix `A` with
+`A.det ≠ 0` sends every nonzero vector to a nonzero vector. -/
+theorem adjugate_mulVec_ne_zero [NoZeroDivisors R] {n : Type*} [Fintype n] [DecidableEq n]
+    {A : Matrix n n R} (hA : A.det ≠ 0) {w : n → R} (hw : w ≠ 0) : A.adjugate *ᵥ w ≠ 0 :=
+  fun h ↦ hw <| eq_zero_of_mulVec_eq_zero (by rw [det_adjugate]; exact pow_ne_zero _ hA) h
 
 /-- The adjugate of the matrix `!![1, a; 0, 1]` of the affine coordinate `u ↦ a + u` sends `v` to
 `![v 0 - a * v 1, v 1]`. -/
