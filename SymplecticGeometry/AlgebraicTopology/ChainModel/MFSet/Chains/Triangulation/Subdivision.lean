@@ -116,7 +116,7 @@ MF-set. -/
 theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn f) {n : ℕ}
     {X : TopCat.{u}} (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
     τ.subdivision.intChainsToSimplicial n (intChainsPushforward f n
-        (simplicial.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
+        (Family.intChainsLof (simplicialGenerator σ) (PLCell.stdSimplexOrientation ⊤))) =
       singularToSimplicialIntChains X n
         (((eqToHom (singularChains_obj (ULift.{u} ℤ) X).symm).f n).hom
           ((singularChain (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.toSSetObjEquiv _ σ) n
@@ -166,7 +166,7 @@ theorem intChainsToSimplicial_subdivision_intChainsPushforward (hf : τ.IsSubdiv
       ρ'.comp φ := by
     refine ContinuousMap.ext fun x => ?_
     simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_mk]
-    rw [generatorMap_apply, Generator.pushforward_map_apply, simplicialGenerator_map_apply]
+    rw [generatorMap_apply, Family.Generator.pushforward_map_apply, simplicialGenerator_map_apply]
     -- The right side is, by the definition of composites of continuous maps, `σ` at the point
     -- of the topological simplex of `x`.
     change _ = X.toSSetObjEquiv _ σ (Homeomorph.ulift (PLCell.subdivisionSimplexHomeomorphToTop n
@@ -240,7 +240,8 @@ theorem chainsPushforward_comp_chainsToSimplicial_subdivision
   simp only [HomologicalComplex.comp_f, HomologicalComplex.eqToHom_f, ModuleCat.hom_comp,
     LinearMap.comp_apply, simplicialChainsIso_inv_f, singularSubdivisionChainMap_f]
   rw [eqToHom_singularChains_obj_X_apply, singularToSimplicialChains_simplexChain,
-    chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsToSimplicial_f,
+    Family.chainsLof_tmul, chainsPushforward_f_apply, LinearMap.baseChange_tmul,
+        chainsToSimplicial_f,
     ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
     intChainsToSimplicial_subdivision_intChainsPushforward τ f hf,
     tmul_singularToSimplicialIntChains_singularChain, singularChain_subdivision,

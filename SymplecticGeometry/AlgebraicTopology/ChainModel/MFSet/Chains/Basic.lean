@@ -122,6 +122,31 @@ theorem generator_ext {n : ℕ} {g g' : (Y.cellMapFamily X).Generator n} (hidx :
     g = g' :=
   Family.Generator.ext hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap)
 
+/-- The inclusions of the summands of two generators of the chains of an MF-set on a space whose
+indices agree and whose maps agree through the isomorphism `eqToHom` of cells along that equality
+differ by the transport of orientations along that isomorphism. -/
+theorem intChainsLof_eq_of_idx_eq {n : ℕ} {g g' : (Y.cellMapFamily X).Generator n}
+    (hidx : g.idx = g'.idx)
+    (hmap : ∀ x, g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x))
+    (z : (Y.cell g.idx).orientation ⊤) :
+    Family.intChainsLof g z =
+      Family.intChainsLof g'
+        (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+          (PLCell.Iso.idxIso _).map_top z) :=
+  Family.intChainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap) z
+
+/-- The inclusions over `R` of the summands of two generators of the chains of an MF-set on a
+space whose indices agree and whose maps agree through the isomorphism `eqToHom` of cells along
+that equality differ by the base change of the transport of orientations along that
+isomorphism. -/
+theorem chainsLof_eq_of_idx_eq {R : Type w} [CommRing R] {n : ℕ}
+    {g g' : (Y.cellMapFamily X).Generator n} (hidx : g.idx = g'.idx)
+    (hmap : ∀ x, g.val x = g'.val (ConcreteCategory.hom (eqToHom (congrArg Y.cell hidx)) x)) :
+    Family.chainsLof R g = Family.chainsLof R g' ∘ₗ
+      (PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+        (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R :=
+  Family.chainsLof_eq_of_idx_eq hidx ((cast_continuousMap_eq_iff hidx _ _).mpr hmap)
+
 /-- The map of the face of a generator at `t`, on points: the map of the generator, read through
 the inverse of the face identification at `t`.
 
