@@ -33,9 +33,7 @@ product of spheres `(Fin 4 ↪ L) → OnePoint ℂ`. The space `moduliSet L` is 
 of these points when `L` has at least three elements, and is empty otherwise; `Moduli L` is that
 set as a topological space. As a closed subset of a finite product of spheres it is compact,
 Hausdorff and metrizable, and the cross ratios of configurations, `smoothLocus L`, are dense in
-it. The point `Moduli.mkD w w₀` is the one with cross ratios `w` where `w` lies in
-`moduliSet L`, and the default point `w₀` elsewhere; a family of such points is continuous
-where its cross ratios are continuous and stay in `moduliSet L` (`Moduli.continuousAt_mkD`).
+it.
 
 An embedding of labels `e : L' ↪ L` gives the map `forget e` that forgets the marked points
 whose labels are not in the range of `e`: it restricts a vector of cross ratios to the
@@ -67,8 +65,6 @@ of a configuration `p`, it is the image of `p` under the Möbius map that sends 
 * `SymplecticGeometry.StableCurve.moduliSet`, `SymplecticGeometry.StableCurve.Moduli`: the space
   of stable genus-zero curves with marks labelled by `L`.
 * `SymplecticGeometry.StableCurve.smoothLocus`: the points given by configurations.
-* `SymplecticGeometry.StableCurve.Moduli.mkD`: the point with given cross ratios where they lie
-  in `moduliSet L`, and a default point elsewhere.
 * `SymplecticGeometry.StableCurve.forget`: the map that forgets marked points.
 * `SymplecticGeometry.StableCurve.forgetHomeomorph`: forgetting along a bijection of labels, as a
   homeomorphism.
@@ -327,48 +323,6 @@ theorem Moduli.continuous_coe_apply (q : Fin 4 ↪ L) :
 theorem Moduli.continuous_normalizedCoords_apply (t : Fin 3 ↪ L) (i : L) :
     Continuous fun w : Moduli L ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t i :=
   (continuous_apply i).comp ((continuous_normalizedCoords t).comp continuous_subtypeVal)
-
-open Classical in
-/-- The point of `Moduli L` with cross ratios `w` when `w` lies in `moduliSet L`, and the default
-point `w₀` otherwise. -/
-noncomputable def Moduli.mkD (w : (Fin 4 ↪ L) → OnePoint ℂ) (w₀ : Moduli L) : Moduli L :=
-  if h : w ∈ moduliSet L then ⟨w, h⟩ else w₀
-
-open Classical in
-/-- The definition of `Moduli.mkD`. -/
-theorem Moduli.mkD_def (w : (Fin 4 ↪ L) → OnePoint ℂ) (w₀ : Moduli L) :
-    Moduli.mkD w w₀ = if h : w ∈ moduliSet L then ⟨w, h⟩ else w₀ :=
-  (rfl)
-
-/-- Where `w` lies in `moduliSet L`, `Moduli.mkD w w₀` is the point with cross ratios `w`. -/
-theorem Moduli.mkD_of_mem {w : (Fin 4 ↪ L) → OnePoint ℂ} (h : w ∈ moduliSet L) (w₀ : Moduli L) :
-    Moduli.mkD w w₀ = ⟨w, h⟩ := by
-  simp [Moduli.mkD_def, h]
-
-/-- Where `w` lies in `moduliSet L`, the cross ratios of `Moduli.mkD w w₀` are `w`. -/
-theorem Moduli.coe_mkD_of_mem {w : (Fin 4 ↪ L) → OnePoint ℂ} (h : w ∈ moduliSet L)
-    (w₀ : Moduli L) : (Moduli.mkD w w₀ : (Fin 4 ↪ L) → OnePoint ℂ) = w := by
-  rw [Moduli.mkD_of_mem h]
-
-/-- Where `w` is not in `moduliSet L`, `Moduli.mkD w w₀` is the default point `w₀`. -/
-theorem Moduli.mkD_of_notMem {w : (Fin 4 ↪ L) → OnePoint ℂ} (h : w ∉ moduliSet L)
-    (w₀ : Moduli L) : Moduli.mkD w w₀ = w₀ := by
-  simp [Moduli.mkD_def, h]
-
-/-- The cross ratios of a point of `Moduli L` give back that point. -/
-@[simp]
-theorem Moduli.mkD_coe (w w₀ : Moduli L) : Moduli.mkD (w : (Fin 4 ↪ L) → OnePoint ℂ) w₀ = w :=
-  Moduli.mkD_of_mem w.property w₀
-
-/-- A family of points `Moduli.mkD (c x) w₀` is continuous at `x` when the cross ratios `c` are
-continuous at `x` and lie in `moduliSet L` near `x`. -/
-theorem Moduli.continuousAt_mkD {X : Type*} [TopologicalSpace X]
-    {c : X → (Fin 4 ↪ L) → OnePoint ℂ} {x : X} (hc : ContinuousAt c x)
-    (hmem : ∀ᶠ y in 𝓝 x, c y ∈ moduliSet L) (w₀ : Moduli L) :
-    ContinuousAt (fun y ↦ Moduli.mkD (c y) w₀) x := by
-  refine IsInducing.subtypeVal.continuousAt_iff.2 (hc.congr ?_)
-  filter_upwards [hmem] with y hy
-  exact (Moduli.coe_mkD_of_mem hy w₀).symm
 
 instance : CompactSpace (Moduli L) :=
   isCompact_iff_compactSpace.mp isClosed_moduliSet.isCompact
