@@ -133,218 +133,95 @@ namespace MFSet
 
 open PLCell PLCell.CylinderIdx
 
-variable {Y : MFSet.{u}}
+variable {Y S : MFSet.{u}}
 
-/-- The indices of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder` of a
-triangulation of `Y`: a copy of each index of `Y` at the end `0`, the cylinder on the cell of each
-index of `Y`, and a standard `n`-simplex at the end `1` for each `n`. -/
-inductive TriangulationCylinderIdx (Y : MFSet.{u}) : Type u
-  /-- The cell of an index of `Y`, at the end `0`. -/
-  | zero (i : Y.ι)
-  /-- The cylinder on the triangulated cell of an index of `Y`. -/
-  | cyl (i : Y.ι)
-  /-- The standard `n`-simplex, at the end `1`. -/
-  | one (n : ℕ)
-
-namespace TriangulationCylinderIdx
+namespace Triangulation
 
 variable (τ : Y.Triangulation)
 
-/-- The cell of an index of `triangulationCylinder τ hτ`: the cell `Y.cell i` for `zero i`, the
-cylinder on the triangulated cell `τ.cell i` for `cyl i`, and the standard `n`-simplex for
-`one n`.
-
-The body is exposed and `implicit_reducible`, so that `(cell τ (cyl i)).Idx` unfolds to the strata
-`(τ.cell i).CylinderIdx` of the cylinder when implicit arguments are unified. -/
-@[expose, implicit_reducible]
-def cell : TriangulationCylinderIdx Y → PLCell.{u}
-  | zero i => Y.cell i
-  | cyl i => (τ.cell i).cylinder
-  | one n => simplex.{u} n
-
-/-- The index of the face of the cell of an index of `triangulationCylinder τ hτ` at a stratum:
-on the copy of `Y`, the copy of the face index of `Y`; on the cylinder of `i`, the copy of
-`Y.faceIdx i s` for `s × {0}`, the cylinder of `Y.faceIdx i s` for `s × Δ¹`, and the standard
-simplex of dimension `σ.card - 1` for `σ × {1}`; on a standard simplex, the standard simplex of
-dimension `V.card - 1` for the stratum `V`. -/
-@[expose, implicit_reducible]
-def faceIdx : (i : TriangulationCylinderIdx Y) → (cell τ i).Idx → TriangulationCylinderIdx Y
-  | zero i, s => zero (Y.faceIdx i s)
-  | cyl i, interval s => cyl (Y.faceIdx i s)
-  | cyl i, atZero s => zero (Y.faceIdx i s)
-  | cyl _, atOne σ => one (σ.val.card - 1)
-  | one _, V => one (V.val.card - 1)
-
-/-- The identification of the face of the cell of an index of `triangulationCylinder τ hτ` with
-the cell of its face index: on the copy of `Y`, the face identification of `Y`; on the cylinder
-of `i`, `PLCell.cylinderFaceAtZeroIso` followed by `τ.faceIso i s` and the inverse of `τ.cellIso`
-at `s × {0}`, `PLCell.cylinderFaceIntervalIso` followed by the cylinder of `τ.faceIso i s` at
-`s × Δ¹`, and `PLCell.cylinderFaceAtOneIso σ` followed by `PLCell.stdSimplexIsoSimplex` at
-`σ × {1}`; on a standard simplex, `PLCell.simplexFaceIso`. -/
-@[expose]
-def faceIso : (i : TriangulationCylinderIdx Y) → (s : (cell τ i).Idx) →
-    (cell τ i).face s ⟶ cell τ (faceIdx τ i s)
-  | zero i, s => Y.faceIso i s
-  | cyl i, interval s => cylinderFaceIntervalIso (τ.cell i) s ≫
-      Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
-  | cyl i, atZero s => (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
-      inv (τ.cellIso (Y.faceIdx i s))
-  | cyl _, atOne σ => cylinderFaceAtOneIso σ ≫
-      stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ)
-  | one n, V => simplexFaceIso n V
-
-/-- The face of the cell of an index at its greatest stratum has that index. -/
-private theorem faceIdx_top (i : TriangulationCylinderIdx Y) : faceIdx τ i ⊤ = i := by
-  rcases i with i | i | n
-  · exact congrArg zero (Y.faceIdx_top i)
-  · exact congrArg cyl (Y.faceIdx_top i)
-  · exact congrArg one ((simplex_dim ⊤).symm.trans simplex_dim_top)
-
-/-- At the greatest stratum, the face identification is `PLCell.faceTopIso`, followed by the cast
-along `faceIdx_top`. -/
-private theorem faceIso_top (i : TriangulationCylinderIdx Y) :
-    faceIso τ i ⊤ = (cell τ i).faceTopIso ≫ eqToHom (congrArg (cell τ) (faceIdx_top τ i).symm) := by
-  rcases i with i | i | n
-  · exact Y.faceIso_top i
-  · exact τ.cylinderFaceIntervalIso_top_comp_cylinder_faceIso i
-  · exact (comp_eqToHom_iff _ _ _).mp (simplexFaceIso_top_comp_eqToHom n)
-
-/-- The map of strata of the face identification at `s × {0}` of the cylinder of `i` is that of
-`τ.faceIso i s`, after the map of strata of `PLCell.cylinderFaceAtZeroIso`. -/
-private theorem faceIso_cyl_atZero_idxIso (i : Y.ι) (s : (τ.cell i).Idx)
-    (t : ((τ.cell i).cylinder.face (atZero s : (τ.cell i).CylinderIdx)).Idx) :
-    (faceIso τ (cyl i) (atZero s)).idxIso t =
-      (τ.faceIso i s).idxIso (((τ.cell i).cylinderFaceAtZeroIso s).idxIso t) := by
-  rw [faceIso, comp_idxIso, comp_idxIso, OrderIso.trans_apply, OrderIso.trans_apply,
-    PLTriangulation.inv_isoToPLCell_idxIso_apply]
-
-/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` is that of
-the cylinder of `τ.faceIso i s`, after the map of strata of `PLCell.cylinderFaceIntervalIso`. -/
-private theorem faceIso_cyl_interval_idxIso (i : Y.ι) (s : (τ.cell i).Idx)
-    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx) :
-    (faceIso τ (cyl i) (interval s)).idxIso t =
-      (Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).idxIso
-        ((cylinderFaceIntervalIso (τ.cell i) s).idxIso t) := by
-  rw [faceIso, comp_idxIso, OrderIso.trans_apply]
-
-/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
-`w × Δ¹` to the cylinder on the image of `w` under `τ.faceIso i s`. -/
-private theorem faceIso_cyl_interval_idxIso_interval (i : Y.ι) {s : (τ.cell i).Idx}
-    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
-    {w : ((τ.cell i).face s).Idx} (ht : t.val = interval w.val) :
-    (faceIso τ (cyl i) (interval s)).idxIso t = interval ((τ.faceIso i s).idxIso w) := by
-  rw [faceIso_cyl_interval_idxIso]
-  obtain ⟨c, hc⟩ := t
-  subst ht
-  exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_interval hc)).trans
-    (Iso.cylinder_idxIso_interval _ _ _ _)
-
-/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
-`w × {0}` to the end `0` at the image of `w` under `τ.faceIso i s`. -/
-private theorem faceIso_cyl_interval_idxIso_atZero (i : Y.ι) {s : (τ.cell i).Idx}
-    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
-    {w : ((τ.cell i).face s).Idx} (ht : t.val = atZero w.val) :
-    (faceIso τ (cyl i) (interval s)).idxIso t = atZero ((τ.faceIso i s).idxIso w) := by
-  rw [faceIso_cyl_interval_idxIso]
-  obtain ⟨c, hc⟩ := t
-  subst ht
-  exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atZero hc)).trans
-    (Iso.cylinder_idxIso_atZero _ _ _ _)
-
-/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
-`ρ × {1}` to the end `1` at the image under `τ.faceIso i s` of the face `ρ` read in the face
-at `s`. -/
-private theorem faceIso_cyl_interval_idxIso_atOne (i : Y.ι) {s : (τ.cell i).Idx}
-    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
+/-- The face at `s × Δ¹` of the cylinder on the triangulated cell `τ.cell i`, identified with the
+cylinder on `τ.cell (Y.faceIdx i s)` by `PLCell.cylinderFaceIntervalIso` and the cylinder of
+`τ.faceIso i s`, sends the stratum `ρ × {1}` to the end `1` at the image under `τ.faceIso i s` of
+`ρ` read in the face at `s`. -/
+theorem cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne (i : Y.ι)
+    {s : (τ.cell i).Idx} (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
     {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
     (ht : t.val = atOne ρ) :
-    (faceIso τ (cyl i) (interval s)).idxIso t =
+    (cylinderFaceIntervalIso (τ.cell i) s ≫
+        Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).idxIso t =
       atOne (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
         (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) := by
-  rw [faceIso_cyl_interval_idxIso]
+  rw [comp_idxIso, OrderIso.trans_apply]
   obtain ⟨c, hc'⟩ := t
   subst ht
   exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atOne hc)).trans
     (Iso.cylinder_idxIso_atOne _ _ _ _)
 
-/-- The face index, at the image of a stratum `t` of the face at `s`, of the face index at `s` is
-the face index at `t`. -/
-private theorem faceIdx_faceIdx (i : TriangulationCylinderIdx Y) (s : (cell τ i).Idx)
-    (t : ((cell τ i).face s).Idx) :
-    faceIdx τ (faceIdx τ i s) ((faceIso τ i s).idxIso t) = faceIdx τ i t.val := by
-  rcases i with i | i | n
-  · exact congrArg zero (Y.faceIdx_faceIdx i s t)
-  · obtain ⟨c, hc⟩ := t
-    rcases s with s | s | σ <;> rcases c with w | w | ρ
-    · refine (congrArg (faceIdx τ (cyl (Y.faceIdx i s)))
-        (faceIso_cyl_interval_idxIso_interval τ i ⟨interval w, hc⟩
-          (w := ⟨w, interval_le_interval_iff.mp hc⟩) rfl)).trans ?_
-      exact congrArg cyl (τ.faceIdx_faceIdx i s ⟨w, interval_le_interval_iff.mp hc⟩)
-    · refine (congrArg (faceIdx τ (cyl (Y.faceIdx i s)))
-        (faceIso_cyl_interval_idxIso_atZero τ i ⟨atZero w, hc⟩
-          (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl)).trans ?_
-      exact congrArg zero (τ.faceIdx_faceIdx i s ⟨w, atZero_le_interval_iff.mp hc⟩)
-    · refine (congrArg (faceIdx τ (cyl (Y.faceIdx i s)))
-        (faceIso_cyl_interval_idxIso_atOne τ i ⟨atOne ρ, hc⟩ hc rfl)).trans ?_
-      refine congrArg (fun k => one (k - 1)) ?_
-      rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage]
-    · exact absurd hc not_interval_le_atZero
-    · refine (congrArg (faceIdx τ (zero (Y.faceIdx i s)))
-        (faceIso_cyl_atZero_idxIso τ i s ⟨atZero w, hc⟩)).trans ?_
-      refine congrArg zero ((τ.faceIdx_faceIdx i s _).trans ?_)
-      exact congrArg (Y.faceIdx i) (cylinderFaceAtZeroIso_idxIso_apply_mk_coe hc)
-    · exact absurd hc not_atOne_le_atZero
-    · exact absurd hc not_interval_le_atOne
-    · exact absurd hc not_atZero_le_atOne
-    · exact congrArg (fun k => one (k - 1))
-        (card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply _
-          (t := ⟨atOne ρ, hc⟩) rfl)
-  · exact congrArg (fun k => one (k - 1)) (card_coe_simplexFaceIso_idxIso_apply s t)
+/-- An **assignment of the simplices of a triangulation** `τ` of `Y` to an MF-set `S`: for each
+index `i` of `Y` and each simplex `σ` of the triangulation of `τ.cell i`, an index `idx i σ` of
+`S` and an identification `iso i σ` of the standard simplex on the vertices of `σ` with its cell,
+compatible with faces. The compatibilities are stated on the faces of the cylinder on `τ.cell i`
+at the end `1`, where they are used (`SymplecticGeometry.MFSet.triangulationCylinder`):
 
-/-- The face identification of the cylinder of `i` at `s × Δ¹`. -/
-private theorem faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).Idx) :
-    faceIso τ (cyl i) (interval s) = cylinderFaceIntervalIso (τ.cell i) s ≫
-      Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s) :=
-  (rfl)
+* `faceIdx_idx`, `faceIso_iso`: for a face `ρ` of `σ`, the face of `S` at the image of `ρ` is the
+  index of `ρ`, with the face identification of `S` matching the identification of `ρ`;
+* `idx_faceOrderIso`, `iso_faceOrderIso`: for a simplex `ρ` in the face of `τ.cell i` at `s`, the
+  index of its image in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s` is that of `ρ`, with the
+  identifications matching through the cylinder of `τ.faceIso i s`.
 
-/-- The axiom `faceIso_faceIso` on the cylinder of `i`, at a stratum `t = w × Δ¹` of the face at
-`s × Δ¹`. -/
-private theorem faceIso_faceIso_cyl_interval_interval (i : Y.ι) (s : (τ.cell i).Idx)
+The assignment of the standard simplicial MF-set by dimension, for `τ` ordered, is
+`SymplecticGeometry.MFSet.Triangulation.simplicialAssignment`. -/
+structure SimplexAssignment (S : MFSet.{u}) where
+  /-- The index of `S` of a simplex of the triangulation of `τ.cell i`. -/
+  idx (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) : S.ι
+  /-- The identification of the standard simplex on the vertices of `σ` with the cell of its
+  index. -/
+  iso (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) :
+    PLCell.stdSimplex.{u} σ.val ⟶ S.cell (idx i σ)
+  /-- The face index of `S` at the image of a face `ρ` of `σ` is the index of `ρ`. -/
+  faceIdx_idx (i : Y.ι) (σ : Face (τ.cell i).triangulation.K)
+    (t : ((τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)).Idx)
+    {ρ : Face (τ.cell i).triangulation.K} (ht : t.val = atOne ρ) :
+    S.faceIdx (idx i σ) ((cylinderFaceAtOneIso σ ≫ iso i σ).idxIso t) = idx i ρ
+  /-- The face identifications of `S` match the identifications of the faces of `σ`. -/
+  faceIso_iso (i : Y.ι) (σ : Face (τ.cell i).triangulation.K)
+    (t : ((τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)).Idx)
+    {ρ : Face (τ.cell i).triangulation.K} (ht : t.val = atOne ρ) :
+    (cylinderFaceAtOneIso σ ≫ iso i σ).face t ≫
+        S.faceIso (idx i σ) ((cylinderFaceAtOneIso σ ≫ iso i σ).idxIso t) ≫
+        eqToHom (congrArg S.cell (faceIdx_idx i σ t ht)) =
+      (τ.cell i).cylinder.faceFaceIso (atOne σ : (τ.cell i).CylinderIdx) t ≫
+        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ cylinderFaceAtOneIso ρ ≫ iso i ρ
+  /-- A simplex in the face of `τ.cell i` at `s` and its image under `τ.faceIso i s` have the
+  same index. -/
+  idx_faceOrderIso (i : Y.ι) (s : (τ.cell i).Idx) (ρ : Face (τ.cell i).triangulation.K)
+    (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s) :
+    idx (Y.faceIdx i s) (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s)
+      (τ.realizes_faceIso i s) (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) = idx i ρ
+  /-- The identifications of a simplex in the face of `τ.cell i` at `s` and of its image under
+  `τ.faceIso i s` match through the cylinder of `τ.faceIso i s`. -/
+  iso_faceOrderIso (i : Y.ι) (s : (τ.cell i).Idx)
     (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
-    {w : ((τ.cell i).face s).Idx} (ht : t.val = interval w.val) :
+    {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
+    (ht : t.val = atOne ρ) :
     (cylinderFaceIntervalIso (τ.cell i) s ≫
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).face t ≫
         eqToHom (congrArg (τ.cell (Y.faceIdx i s)).cylinder.face
-          (faceIso_cyl_interval_idxIso_interval τ i t ht)) ≫
-        faceIso τ (cyl (Y.faceIdx i s)) (interval ((τ.faceIso i s).idxIso w)) ≫
-        eqToHom (congrArg (fun k => (τ.cell k).cylinder) (τ.faceIdx_faceIdx i s w)) =
+          (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i t hc ht)) ≫
+        (cylinderFaceAtOneIso _ ≫ iso (Y.faceIdx i s) _) ≫
+        eqToHom (congrArg S.cell (idx_faceOrderIso i s ρ hc)) =
       (τ.cell i).cylinder.faceFaceIso (interval s : (τ.cell i).CylinderIdx) t ≫
-        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ faceIso τ (cyl i) (interval w.val) := by
-  have h2 : (cylinderFaceIntervalIso (τ.cell i) s).idxIso t = interval w := by
-    obtain ⟨c, hc⟩ := t
-    subst ht
-    exact cylinderFaceIntervalIso_idxIso_apply_interval hc
-  have L : (τ.cell i).cylinder.faceFaceIso (interval s : (τ.cell i).CylinderIdx) t ≫
-      eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ cylinderFaceIntervalIso (τ.cell i) w.val =
-      (cylinderFaceIntervalIso (τ.cell i) s).face t ≫
-        eqToHom (congrArg ((τ.cell i).face s).cylinder.face h2) ≫
-        cylinderFaceIntervalIso ((τ.cell i).face s) w ≫ (τ.cell i).cylinderFaceFaceIso s w := by
-    obtain ⟨c, hc⟩ := t
-    -- the goal depends on `ht`, and `subst` replaces `c` only once `ht` is stated on `c`
-    change c = _ at ht
-    subst ht
-    rw [eqToHom_refl, Category.id_comp]
-    exact faceFaceIso_comp_cylinderFaceIntervalIso (τ.cell i) w.property
-  simp only [faceIso_cyl_interval]
-  rw [Iso.face_comp, (comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (Iso.face _) h2),
-    Category.assoc, reassoc_of% L]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
-  rw [Iso.cylinder_face_interval_comp_cylinderFaceIntervalIso_assoc]
-  exact congrArg (fun g => _ ≫ _ ≫ _ ≫ g) (τ.cylinder_face_comp_cylinder_faceIso i s w)
+        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ cylinderFaceAtOneIso ρ ≫ iso i ρ
 
-/-- The axiom `faceIso_faceIso` on the cylinder of `i`, at a stratum `t = ρ × {1}` of the face at
-`s × Δ¹`, where the triangulation is ordered. -/
-private theorem faceIso_faceIso_cyl_interval_atOne (hτ : τ.IsOrdered) (i : Y.ι)
+variable {τ}
+
+/-- For `τ` ordered, the increasing identifications with standard simplices of a simplex `ρ` in the
+face of `τ.cell i` at `s` and of its image under `τ.faceIso i s` match through the cylinder of
+`τ.faceIso i s`: the face at `ρ × {1}` of `PLCell.cylinderFaceIntervalIso` followed by the
+cylinder of `τ.faceIso i s`, then `PLCell.cylinderFaceAtOneIso` and the increasing identification
+at the image, is `PLCell.faceFaceIso` followed by `PLCell.cylinderFaceAtOneIso ρ` and the
+increasing identification at `ρ`. -/
+theorem cylinder_faceIso_face_atOne_comp_stdSimplexIsoSimplex (hτ : τ.IsOrdered) (i : Y.ι)
     (s : (τ.cell i).Idx)
     (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
     {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
@@ -355,7 +232,7 @@ private theorem faceIso_faceIso_cyl_interval_atOne (hτ : τ.IsOrdered) (i : Y.�
     (cylinderFaceIntervalIso (τ.cell i) s ≫
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).face t ≫
         eqToHom (congrArg (τ.cell (Y.faceIdx i s)).cylinder.face
-          (faceIso_cyl_interval_idxIso_atOne τ i t hc ht)) ≫
+          (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i t hc ht)) ≫
         (cylinderFaceAtOneIso _ ≫
           stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one _)) ≫
         eqToHom (congrArg simplex hm) =
@@ -388,9 +265,250 @@ private theorem faceIso_faceIso_cyl_interval_atOne (hτ : τ.IsOrdered) (i : Y.�
     Iso.cylinder_face_atOne_comp_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex _ _ _
       (τ.isOrdered_def.mp hτ i s ρ'.property) hρ']
 
+/-- The **assignment by dimension** of the simplices of an ordered triangulation `τ` to the
+standard simplicial MF-set `SymplecticGeometry.MFSet.simplicial`: a simplex `σ` goes to the
+standard simplex of dimension `σ.card - 1`, through the increasing identification
+`PLCell.stdSimplexIsoSimplex` of the standard simplex on its vertices. That `τ` is ordered makes it
+compatible with the face identifications of `τ`. -/
+@[expose]
+def simplicialAssignment (hτ : τ.IsOrdered) : τ.SimplexAssignment simplicial.{u} where
+  idx _ σ := ⟨σ.val.card - 1⟩
+  iso _ σ := stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ)
+  faceIdx_idx _ σ _ _ ht := congrArg (fun k => ULift.up (k - 1))
+    (card_coe_cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_idxIso_apply
+      (fintypeCard_face_eq_card_sub_one_add_one σ) ht)
+  faceIso_iso _ σ t ρ ht := cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso
+    (fintypeCard_face_eq_card_sub_one_add_one σ) t ht (fintypeCard_face_eq_card_sub_one_add_one ρ)
+  idx_faceOrderIso i s ρ hc := congrArg (fun k => ULift.up (k - 1)) <| by
+    rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage]
+  iso_faceOrderIso i s t ρ hc ht := cylinder_faceIso_face_atOne_comp_stdSimplexIsoSimplex hτ i s t hc ht
+    (m := ρ.val.card - 1) (by rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage])
+    (fintypeCard_face_eq_card_sub_one_add_one ρ)
+
+variable (hτ : τ.IsOrdered)
+
+/-- The assignment by dimension sends a simplex `σ` to the standard simplex of dimension
+`σ.card - 1`. -/
+@[simp]
+theorem simplicialAssignment_idx (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) :
+    (simplicialAssignment hτ).idx i σ = ⟨σ.val.card - 1⟩ :=
+  (rfl)
+
+/-- The assignment by dimension identifies the standard simplex on the vertices of `σ` with the
+standard simplex of dimension `σ.card - 1` by the increasing identification. -/
+@[simp]
+theorem simplicialAssignment_iso (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) :
+    (simplicialAssignment hτ).iso i σ =
+      stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ) :=
+  (rfl)
+
+end Triangulation
+
+/-- The indices of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder` of a
+triangulation of `Y` with an assignment of its simplices to `S`: a copy of each index of `Y` at
+the end `0`, the cylinder on the cell of each index of `Y`, and a copy of each index of `S` at the
+end `1`. -/
+inductive TriangulationCylinderIdx (Y S : MFSet.{u}) : Type u
+  /-- The cell of an index of `Y`, at the end `0`. -/
+  | zero (i : Y.ι)
+  /-- The cylinder on the triangulated cell of an index of `Y`. -/
+  | cyl (i : Y.ι)
+  /-- The cell of an index of `S`, at the end `1`. -/
+  | one (k : S.ι)
+
+namespace TriangulationCylinderIdx
+
+variable (τ : Y.Triangulation)
+
+/-- The cell of an index of `triangulationCylinder a`: the cell `Y.cell i` for `zero i`, the
+cylinder on the triangulated cell `τ.cell i` for `cyl i`, and the cell `S.cell k` for `one k`.
+
+The body is exposed and `implicit_reducible`, so that `(cell τ (cyl i)).Idx` unfolds to the strata
+`(τ.cell i).CylinderIdx` of the cylinder when implicit arguments are unified. -/
+@[expose, implicit_reducible]
+def cell : TriangulationCylinderIdx Y S → PLCell.{u}
+  | zero i => Y.cell i
+  | cyl i => (τ.cell i).cylinder
+  | one k => S.cell k
+
+variable {τ} (a : τ.SimplexAssignment S)
+
+/-- The index of the face of the cell of an index of `triangulationCylinder a` at a stratum: on
+the copy of `Y`, the copy of the face index of `Y`; on the cylinder of `i`, the copy of
+`Y.faceIdx i s` for `s × {0}`, the cylinder of `Y.faceIdx i s` for `s × Δ¹`, and the copy of the
+index `a.idx i σ` of `S` for `σ × {1}`; on the copy of `S`, the copy of the face index of `S`. -/
+@[expose, implicit_reducible]
+def faceIdx : (i : TriangulationCylinderIdx Y S) → (cell τ i).Idx → TriangulationCylinderIdx Y S
+  | zero i, s => zero (Y.faceIdx i s)
+  | cyl i, interval s => cyl (Y.faceIdx i s)
+  | cyl i, atZero s => zero (Y.faceIdx i s)
+  | cyl i, atOne σ => one (a.idx i σ)
+  | one k, V => one (S.faceIdx k V)
+
+/-- The identification of the face of the cell of an index of `triangulationCylinder a` with the
+cell of its face index: on the copy of `Y`, the face identification of `Y`; on the cylinder of
+`i`, `PLCell.cylinderFaceAtZeroIso` followed by `τ.faceIso i s` and the inverse of `τ.cellIso` at
+`s × {0}`, `PLCell.cylinderFaceIntervalIso` followed by the cylinder of `τ.faceIso i s` at
+`s × Δ¹`, and `PLCell.cylinderFaceAtOneIso σ` followed by `a.iso i σ` at `σ × {1}`; on the copy
+of `S`, the face identification of `S`. -/
+@[expose]
+def faceIso : (i : TriangulationCylinderIdx Y S) → (s : (cell τ i).Idx) →
+    (cell τ i).face s ⟶ cell τ (faceIdx a i s)
+  | zero i, s => Y.faceIso i s
+  | cyl i, interval s => cylinderFaceIntervalIso (τ.cell i) s ≫
+      Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
+  | cyl i, atZero s => (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
+      inv (τ.cellIso (Y.faceIdx i s))
+  | cyl i, atOne σ => cylinderFaceAtOneIso σ ≫ a.iso i σ
+  | one k, V => S.faceIso k V
+
+/-- The face of the cell of an index at its greatest stratum has that index. -/
+private theorem faceIdx_top (i : TriangulationCylinderIdx Y S) : faceIdx a i ⊤ = i := by
+  rcases i with i | i | k
+  · exact congrArg zero (Y.faceIdx_top i)
+  · exact congrArg cyl (Y.faceIdx_top i)
+  · exact congrArg one (S.faceIdx_top k)
+
+/-- At the greatest stratum, the face identification is `PLCell.faceTopIso`, followed by the cast
+along `faceIdx_top`. -/
+private theorem faceIso_top (i : TriangulationCylinderIdx Y S) :
+    faceIso a i ⊤ = (cell τ i).faceTopIso ≫ eqToHom (congrArg (cell τ) (faceIdx_top a i).symm) := by
+  rcases i with i | i | k
+  · exact Y.faceIso_top i
+  · exact τ.cylinderFaceIntervalIso_top_comp_cylinder_faceIso i
+  · exact S.faceIso_top k
+
+/-- The map of strata of the face identification at `s × {0}` of the cylinder of `i` is that of
+`τ.faceIso i s`, after the map of strata of `PLCell.cylinderFaceAtZeroIso`. -/
+private theorem faceIso_cyl_atZero_idxIso (i : Y.ι) (s : (τ.cell i).Idx)
+    (t : ((τ.cell i).cylinder.face (atZero s : (τ.cell i).CylinderIdx)).Idx) :
+    (faceIso a (cyl i) (atZero s)).idxIso t =
+      (τ.faceIso i s).idxIso (((τ.cell i).cylinderFaceAtZeroIso s).idxIso t) := by
+  rw [faceIso, comp_idxIso, comp_idxIso, OrderIso.trans_apply, OrderIso.trans_apply,
+    PLTriangulation.inv_isoToPLCell_idxIso_apply]
+
+/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` is that of
+the cylinder of `τ.faceIso i s`, after the map of strata of `PLCell.cylinderFaceIntervalIso`. -/
+private theorem faceIso_cyl_interval_idxIso (i : Y.ι) (s : (τ.cell i).Idx)
+    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx) :
+    (faceIso a (cyl i) (interval s)).idxIso t =
+      (Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).idxIso
+        ((cylinderFaceIntervalIso (τ.cell i) s).idxIso t) := by
+  rw [faceIso, comp_idxIso, OrderIso.trans_apply]
+
+/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
+`w × Δ¹` to the cylinder on the image of `w` under `τ.faceIso i s`. -/
+private theorem faceIso_cyl_interval_idxIso_interval (i : Y.ι) {s : (τ.cell i).Idx}
+    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
+    {w : ((τ.cell i).face s).Idx} (ht : t.val = interval w.val) :
+    (faceIso a (cyl i) (interval s)).idxIso t = interval ((τ.faceIso i s).idxIso w) := by
+  rw [faceIso_cyl_interval_idxIso]
+  obtain ⟨c, hc⟩ := t
+  subst ht
+  exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_interval hc)).trans
+    (Iso.cylinder_idxIso_interval _ _ _ _)
+
+/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
+`w × {0}` to the end `0` at the image of `w` under `τ.faceIso i s`. -/
+private theorem faceIso_cyl_interval_idxIso_atZero (i : Y.ι) {s : (τ.cell i).Idx}
+    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
+    {w : ((τ.cell i).face s).Idx} (ht : t.val = atZero w.val) :
+    (faceIso a (cyl i) (interval s)).idxIso t = atZero ((τ.faceIso i s).idxIso w) := by
+  rw [faceIso_cyl_interval_idxIso]
+  obtain ⟨c, hc⟩ := t
+  subst ht
+  exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atZero hc)).trans
+    (Iso.cylinder_idxIso_atZero _ _ _ _)
+
+/-- The map of strata of the face identification at `s × Δ¹` of the cylinder of `i` sends
+`ρ × {1}` to the end `1` at the image under `τ.faceIso i s` of the face `ρ` read in the face
+at `s`. -/
+private theorem faceIso_cyl_interval_idxIso_atOne (i : Y.ι) {s : (τ.cell i).Idx}
+    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
+    {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
+    (ht : t.val = atOne ρ) :
+    (faceIso a (cyl i) (interval s)).idxIso t =
+      atOne (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
+        (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) := by
+  obtain ⟨c, hc'⟩ := t
+  subst ht
+  exact τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i _ hc rfl
+
+/-- The face index, at the image of a stratum `t` of the face at `s`, of the face index at `s` is
+the face index at `t`. -/
+private theorem faceIdx_faceIdx (i : TriangulationCylinderIdx Y S) (s : (cell τ i).Idx)
+    (t : ((cell τ i).face s).Idx) :
+    faceIdx a (faceIdx a i s) ((faceIso a i s).idxIso t) = faceIdx a i t.val := by
+  rcases i with i | i | n
+  · exact congrArg zero (Y.faceIdx_faceIdx i s t)
+  · obtain ⟨c, hc⟩ := t
+    rcases s with s | s | σ <;> rcases c with w | w | ρ
+    · refine (congrArg (faceIdx a (cyl (Y.faceIdx i s)))
+        (faceIso_cyl_interval_idxIso_interval a i ⟨interval w, hc⟩
+          (w := ⟨w, interval_le_interval_iff.mp hc⟩) rfl)).trans ?_
+      exact congrArg cyl (τ.faceIdx_faceIdx i s ⟨w, interval_le_interval_iff.mp hc⟩)
+    · refine (congrArg (faceIdx a (cyl (Y.faceIdx i s)))
+        (faceIso_cyl_interval_idxIso_atZero a i ⟨atZero w, hc⟩
+          (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl)).trans ?_
+      exact congrArg zero (τ.faceIdx_faceIdx i s ⟨w, atZero_le_interval_iff.mp hc⟩)
+    · refine (congrArg (faceIdx a (cyl (Y.faceIdx i s)))
+        (faceIso_cyl_interval_idxIso_atOne a i ⟨atOne ρ, hc⟩ hc rfl)).trans ?_
+      exact congrArg one (a.idx_faceOrderIso i s ρ hc)
+    · exact absurd hc not_interval_le_atZero
+    · refine (congrArg (faceIdx a (zero (Y.faceIdx i s)))
+        (faceIso_cyl_atZero_idxIso a i s ⟨atZero w, hc⟩)).trans ?_
+      refine congrArg zero ((τ.faceIdx_faceIdx i s _).trans ?_)
+      exact congrArg (Y.faceIdx i) (cylinderFaceAtZeroIso_idxIso_apply_mk_coe hc)
+    · exact absurd hc not_atOne_le_atZero
+    · exact absurd hc not_interval_le_atOne
+    · exact absurd hc not_atZero_le_atOne
+    · exact congrArg one (a.faceIdx_idx i σ ⟨atOne ρ, hc⟩ rfl)
+  · exact congrArg one (S.faceIdx_faceIdx n s t)
+
+/-- The face identification of the cylinder of `i` at `s × Δ¹`. -/
+private theorem faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).Idx) :
+    faceIso a (cyl i) (interval s) = cylinderFaceIntervalIso (τ.cell i) s ≫
+      Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s) :=
+  (rfl)
+
+/-- The axiom `faceIso_faceIso` on the cylinder of `i`, at a stratum `t = w × Δ¹` of the face at
+`s × Δ¹`. -/
+private theorem faceIso_faceIso_cyl_interval_interval (i : Y.ι) (s : (τ.cell i).Idx)
+    (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
+    {w : ((τ.cell i).face s).Idx} (ht : t.val = interval w.val) :
+    (cylinderFaceIntervalIso (τ.cell i) s ≫
+        Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).face t ≫
+        eqToHom (congrArg (τ.cell (Y.faceIdx i s)).cylinder.face
+          (faceIso_cyl_interval_idxIso_interval a i t ht)) ≫
+        faceIso a (cyl (Y.faceIdx i s)) (interval ((τ.faceIso i s).idxIso w)) ≫
+        eqToHom (congrArg (fun k => (τ.cell k).cylinder) (τ.faceIdx_faceIdx i s w)) =
+      (τ.cell i).cylinder.faceFaceIso (interval s : (τ.cell i).CylinderIdx) t ≫
+        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ faceIso a (cyl i) (interval w.val) := by
+  have h2 : (cylinderFaceIntervalIso (τ.cell i) s).idxIso t = interval w := by
+    obtain ⟨c, hc⟩ := t
+    subst ht
+    exact cylinderFaceIntervalIso_idxIso_apply_interval hc
+  have L : (τ.cell i).cylinder.faceFaceIso (interval s : (τ.cell i).CylinderIdx) t ≫
+      eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ cylinderFaceIntervalIso (τ.cell i) w.val =
+      (cylinderFaceIntervalIso (τ.cell i) s).face t ≫
+        eqToHom (congrArg ((τ.cell i).face s).cylinder.face h2) ≫
+        cylinderFaceIntervalIso ((τ.cell i).face s) w ≫ (τ.cell i).cylinderFaceFaceIso s w := by
+    obtain ⟨c, hc⟩ := t
+    -- the goal depends on `ht`, and `subst` replaces `c` only once `ht` is stated on `c`
+    change c = _ at ht
+    subst ht
+    rw [eqToHom_refl, Category.id_comp]
+    exact faceFaceIso_comp_cylinderFaceIntervalIso (τ.cell i) w.property
+  simp only [faceIso_cyl_interval]
+  rw [Iso.face_comp, (comp_eqToHom_iff _ _ _).mp (eqToHom_naturality (Iso.face _) h2),
+    Category.assoc, reassoc_of% L]
+  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
+  rw [Iso.cylinder_face_interval_comp_cylinderFaceIntervalIso_assoc]
+  exact congrArg (fun g => _ ≫ _ ≫ _ ≫ g) (τ.cylinder_face_comp_cylinder_faceIso i s w)
+
 /-- The face identification of the cylinder of `i` at `s × {0}`. -/
 private theorem faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx) :
-    faceIso τ (cyl i) (atZero s) = (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
+    faceIso a (cyl i) (atZero s) = (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
       inv (τ.cellIso (Y.faceIdx i s)) :=
   (rfl)
 
@@ -398,7 +516,7 @@ private theorem faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx) :
 of `x` under the face identification of `Y` at `s`. -/
 private theorem faceIso_cyl_atZero_apply (i : Y.ι) (s : (τ.cell i).Idx)
     (p : (τ.cell i).cylinder.face (atZero s : (τ.cell i).CylinderIdx)) :
-    faceIso τ (cyl i) (atZero s) p = Y.faceIso i s
+    faceIso a (cyl i) (atZero s) p = Y.faceIso i s
       ⟨((τ.cell i).cylinderFaceAtZeroIso s p).val,
         ((τ.cell i).cylinderFaceAtZeroIso s p).property⟩ := by
   rw [faceIso_cyl_atZero, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
@@ -410,14 +528,14 @@ private theorem faceIso_cyl_atZero_apply (i : Y.ι) (s : (τ.cell i).Idx)
 private theorem faceIso_faceIso_cyl_atZero_atZero (i : Y.ι) (s : (τ.cell i).Idx)
     (t : ((τ.cell i).cylinder.face (atZero s : (τ.cell i).CylinderIdx)).Idx)
     {w : (τ.cell i).Idx} (ht : t.val = atZero w)
-    (h : Y.faceIdx (Y.faceIdx i s) ((faceIso τ (cyl i) (atZero s)).idxIso t) = Y.faceIdx i w) :
-    (faceIso τ (cyl i) (atZero s)).face t ≫
-        Y.faceIso (Y.faceIdx i s) ((faceIso τ (cyl i) (atZero s)).idxIso t) ≫
+    (h : Y.faceIdx (Y.faceIdx i s) ((faceIso a (cyl i) (atZero s)).idxIso t) = Y.faceIdx i w) :
+    (faceIso a (cyl i) (atZero s)).face t ≫
+        Y.faceIso (Y.faceIdx i s) ((faceIso a (cyl i) (atZero s)).idxIso t) ≫
         eqToHom (congrArg Y.cell h) =
       (τ.cell i).cylinder.faceFaceIso (atZero s : (τ.cell i).CylinderIdx) t ≫
-        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ faceIso τ (cyl i) (atZero w) := by
+        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ faceIso a (cyl i) (atZero w) := by
   set A := (τ.cell i).cylinderFaceAtZeroIso s ≫ (τ.plTriangulation i).toPLCellFaceIso s
-  have hu : (Y.faceIso i s).idxIso (A.idxIso t) = (faceIso τ (cyl i) (atZero s)).idxIso t := by
+  have hu : (Y.faceIso i s).idxIso (A.idxIso t) = (faceIso a (cyl i) (atZero s)).idxIso t := by
     rw [faceIso_cyl_atZero_idxIso, τ.faceIso_idxIso_apply, comp_idxIso, OrderIso.trans_apply]
   have hw : (A.idxIso t).val = w := by
     rw [comp_idxIso, OrderIso.trans_apply, PLTriangulation.toPLCellFaceIso_idxIso_apply_coe]
@@ -438,11 +556,11 @@ private theorem faceIso_faceIso_cyl_interval_atZero (i : Y.ι) (s : (τ.cell i).
     (cylinderFaceIntervalIso (τ.cell i) s ≫
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).face t ≫
         eqToHom (congrArg (τ.cell (Y.faceIdx i s)).cylinder.face
-          (faceIso_cyl_interval_idxIso_atZero τ i t ht)) ≫
-        faceIso τ (cyl (Y.faceIdx i s)) (atZero ((τ.faceIso i s).idxIso w)) ≫
+          (faceIso_cyl_interval_idxIso_atZero a i t ht)) ≫
+        faceIso a (cyl (Y.faceIdx i s)) (atZero ((τ.faceIso i s).idxIso w)) ≫
         eqToHom (congrArg Y.cell (τ.faceIdx_faceIdx i s w)) =
       (τ.cell i).cylinder.faceFaceIso (interval s : (τ.cell i).CylinderIdx) t ≫
-        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ faceIso τ (cyl i) (atZero w.val) := by
+        eqToHom (congrArg (τ.cell i).cylinder.face ht) ≫ faceIso a (cyl i) (atZero w.val) := by
   have h2 : (cylinderFaceIntervalIso (τ.cell i) s).idxIso t = atZero w := by
     obtain ⟨c, hc⟩ := t
     subst ht
@@ -459,7 +577,7 @@ private theorem faceIso_faceIso_cyl_interval_atZero (i : Y.ι) (s : (τ.cell i).
     (PLTriangulation.toPLCellFaceIso_idxIso_apply_coe _ _ w) (τ.faceIdx_faceIdx i s w) _ ?_ _ ?_
   · have h3 : (cylinderFaceIntervalIso (τ.cell i) s ≫
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).idxIso t =
-        atZero ((τ.faceIso i s).idxIso w) := faceIso_cyl_interval_idxIso_atZero τ i t ht
+        atZero ((τ.faceIso i s).idxIso w) := faceIso_cyl_interval_idxIso_atZero a i t ht
     simp only [eqToHom_face_apply_coe h3,
       Iso.face_apply_coe, ConcreteCategory.comp_apply, Iso.fst_cylinder_apply,
       eqToHom_face_apply_coe h2,
@@ -471,259 +589,252 @@ private theorem faceIso_faceIso_cyl_interval_atZero (i : Y.ι) (s : (τ.cell i).
 /-- A step of `faceIso_faceIso`: the axiom at `t` follows from the same identity read at a stratum
 `u` equal to the image of `t` and at a stratum `v` equal to `t`, with the casts along these
 equalities. -/
-private theorem faceIso_faceIso_of_eq {i : TriangulationCylinderIdx Y} {s : (cell τ i).Idx}
-    {t : ((cell τ i).face s).Idx} {u : (cell τ (faceIdx τ i s)).Idx}
-    (h : (faceIso τ i s).idxIso t = u) {v : (cell τ i).Idx} (hv : t.val = v)
-    (hcell : cell τ (faceIdx τ (faceIdx τ i s) u) = cell τ (faceIdx τ i v))
-    (L : (faceIso τ i s).face t ≫ eqToHom (congrArg (cell τ (faceIdx τ i s)).face h) ≫
-        faceIso τ (faceIdx τ i s) u ≫ eqToHom hcell =
-      (cell τ i).faceFaceIso s t ≫ eqToHom (congrArg (cell τ i).face hv) ≫ faceIso τ i v) :
-    (faceIso τ i s).face t ≫ faceIso τ (faceIdx τ i s) ((faceIso τ i s).idxIso t) ≫
-        eqToHom (congrArg (cell τ) (faceIdx_faceIdx τ i s t)) =
-      (cell τ i).faceFaceIso s t ≫ faceIso τ i t.val := by
+private theorem faceIso_faceIso_of_eq {i : TriangulationCylinderIdx Y S} {s : (cell τ i).Idx}
+    {t : ((cell τ i).face s).Idx} {u : (cell τ (faceIdx a i s)).Idx}
+    (h : (faceIso a i s).idxIso t = u) {v : (cell τ i).Idx} (hv : t.val = v)
+    (hcell : cell τ (faceIdx a (faceIdx a i s) u) = cell τ (faceIdx a i v))
+    (L : (faceIso a i s).face t ≫ eqToHom (congrArg (cell τ (faceIdx a i s)).face h) ≫
+        faceIso a (faceIdx a i s) u ≫ eqToHom hcell =
+      (cell τ i).faceFaceIso s t ≫ eqToHom (congrArg (cell τ i).face hv) ≫ faceIso a i v) :
+    (faceIso a i s).face t ≫ faceIso a (faceIdx a i s) ((faceIso a i s).idxIso t) ≫
+        eqToHom (congrArg (cell τ) (faceIdx_faceIdx a i s t)) =
+      (cell τ i).faceFaceIso s t ≫ faceIso a i t.val := by
   subst h hv
   simpa only [eqToHom_refl, Category.id_comp] using L
 
 /-- The face identifications are strictly transitive: the face at `t` of the identification at
 `s`, followed by the identification at the image of `t` and the cast along `faceIdx_faceIdx`, is
 `PLCell.faceFaceIso` followed by the identification at `t`. -/
-private theorem faceIso_faceIso (hτ : τ.IsOrdered) (i : TriangulationCylinderIdx Y)
+private theorem faceIso_faceIso (i : TriangulationCylinderIdx Y S)
     (s : (cell τ i).Idx) (t : ((cell τ i).face s).Idx) :
-    (faceIso τ i s).face t ≫ faceIso τ (faceIdx τ i s) ((faceIso τ i s).idxIso t) ≫
-        eqToHom (congrArg (cell τ) (faceIdx_faceIdx τ i s t)) =
-      (cell τ i).faceFaceIso s t ≫ faceIso τ i t.val := by
+    (faceIso a i s).face t ≫ faceIso a (faceIdx a i s) ((faceIso a i s).idxIso t) ≫
+        eqToHom (congrArg (cell τ) (faceIdx_faceIdx a i s t)) =
+      (cell τ i).faceFaceIso s t ≫ faceIso a i t.val := by
   rcases i with i | i | n
   · exact Y.faceIso_faceIso i s t
   · obtain ⟨c, hc⟩ := t
     rcases s with s | s | σ <;> rcases c with w | w | ρ
-    · exact faceIso_faceIso_of_eq τ (faceIso_cyl_interval_idxIso_interval τ i ⟨interval w, hc⟩
+    · exact faceIso_faceIso_of_eq a (faceIso_cyl_interval_idxIso_interval a i ⟨interval w, hc⟩
         (w := ⟨w, interval_le_interval_iff.mp hc⟩) rfl) rfl _
-        (faceIso_faceIso_cyl_interval_interval τ i s ⟨interval w, hc⟩
+        (faceIso_faceIso_cyl_interval_interval a i s ⟨interval w, hc⟩
           (w := ⟨w, interval_le_interval_iff.mp hc⟩) rfl)
-    · exact faceIso_faceIso_of_eq τ (faceIso_cyl_interval_idxIso_atZero τ i ⟨atZero w, hc⟩
+    · exact faceIso_faceIso_of_eq a (faceIso_cyl_interval_idxIso_atZero a i ⟨atZero w, hc⟩
         (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl) rfl _
-        (faceIso_faceIso_cyl_interval_atZero τ i s ⟨atZero w, hc⟩
+        (faceIso_faceIso_cyl_interval_atZero a i s ⟨atZero w, hc⟩
           (w := ⟨w, atZero_le_interval_iff.mp hc⟩) rfl)
-    · exact faceIso_faceIso_of_eq τ (faceIso_cyl_interval_idxIso_atOne τ i ⟨atOne ρ, hc⟩ hc rfl)
-        rfl _ (faceIso_faceIso_cyl_interval_atOne τ hτ i s ⟨atOne ρ, hc⟩ hc rfl
-          (m := ρ.val.card - 1)
-          (by rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage])
-          (fintypeCard_face_eq_card_sub_one_add_one ρ))
+    · exact faceIso_faceIso_of_eq a (faceIso_cyl_interval_idxIso_atOne a i ⟨atOne ρ, hc⟩ hc rfl)
+        rfl _ (a.iso_faceOrderIso i s ⟨atOne ρ, hc⟩ hc rfl)
     · exact absurd hc not_interval_le_atZero
-    · have L := faceIso_faceIso_cyl_atZero_atZero τ i s ⟨atZero w, hc⟩ (w := w) rfl
-        (zero.inj (faceIdx_faceIdx τ (cyl i) (atZero s) ⟨atZero w, hc⟩))
+    · have L := faceIso_faceIso_cyl_atZero_atZero a i s ⟨atZero w, hc⟩ (w := w) rfl
+        (zero.inj (faceIdx_faceIdx a (cyl i) (atZero s) ⟨atZero w, hc⟩))
       rw [eqToHom_refl, Category.id_comp] at L
       exact L
     · exact absurd hc not_atOne_le_atZero
     · exact absurd hc not_interval_le_atOne
     · exact absurd hc not_atZero_le_atOne
-    · have L := cylinderFaceAtOneIso_comp_stdSimplexIsoSimplex_face_comp_simplexFaceIso
-        (fintypeCard_face_eq_card_sub_one_add_one σ) ⟨atOne ρ, hc⟩ rfl
-        (fintypeCard_face_eq_card_sub_one_add_one ρ)
+    · have L := a.faceIso_iso i σ ⟨atOne ρ, hc⟩ rfl
       rw [eqToHom_refl, Category.id_comp] at L
       exact L
-  · exact simplexFaceIso_face_comp_simplexFaceIso s t
+  · exact S.faceIso_faceIso n s t
 
 end TriangulationCylinderIdx
 
 open TriangulationCylinderIdx
 
-/-- The **cylinder MF-set of an ordered triangulation** `τ` of an MF-set `Y`. Its indices are a
-copy `zero i` of each index of `Y`, with the cell `Y.cell i`; the cylinder `cyl i` on the
-triangulated cell `τ.cell i`; and the standard `n`-simplex `one n` for each `n`. The faces of the
-copy of `Y` are those of `Y`, and those of the standard simplices are those of
-`SymplecticGeometry.MFSet.simplicial`. The face of the cylinder of `i` at `s × {0}` is the copy of
-`Y.faceIdx i s`, through `PLCell.cylinderFaceAtZeroIso s`, `τ.faceIso i s` and the inverse of
-`τ.cellIso`; its face at `s × Δ¹` is the cylinder of `Y.faceIdx i s`, through
-`PLCell.cylinderFaceIntervalIso` and the cylinder of `τ.faceIso i s`; and its face at `σ × {1}` is
-the standard simplex of dimension `σ.card - 1`, through `PLCell.cylinderFaceAtOneIso σ` and the
-increasing identification `PLCell.stdSimplexIsoSimplex`. That `τ` is ordered makes the last two
-kinds of faces compatible where they meet. -/
+/-- The **cylinder MF-set of a triangulation** `τ` of an MF-set `Y` with an assignment `a` of its
+simplices to an MF-set `S`. Its indices are a copy `zero i` of each index of `Y`, with the cell
+`Y.cell i`; the cylinder `cyl i` on the triangulated cell `τ.cell i`; and a copy `one k` of each
+index of `S`, with the cell `S.cell k`. The faces of the copies of `Y` and of `S` are those of `Y`
+and of `S`. The face of the cylinder of `i` at `s × {0}` is the copy of `Y.faceIdx i s`, through
+`PLCell.cylinderFaceAtZeroIso s`, `τ.faceIso i s` and the inverse of `τ.cellIso`; its face at
+`s × Δ¹` is the cylinder of `Y.faceIdx i s`, through `PLCell.cylinderFaceIntervalIso` and the
+cylinder of `τ.faceIso i s`; and its face at `σ × {1}` is the copy of `a.idx i σ`, through
+`PLCell.cylinderFaceAtOneIso σ` and `a.iso i σ`. The compatibilities of `a` make these faces agree
+where they meet.
+
+For `τ` ordered, the cylinder between `Y` and the standard simplices is the case of
+`SymplecticGeometry.MFSet.simplicial` with the assignment by dimension,
+`triangulationCylinder (τ.simplicialAssignment hτ)`. -/
 @[expose, implicit_reducible]
-def triangulationCylinder (τ : Y.Triangulation) (hτ : τ.IsOrdered) : MFSet.{u} where
-  ι := TriangulationCylinderIdx Y
+def triangulationCylinder {τ : Y.Triangulation} (a : τ.SimplexAssignment S) : MFSet.{u} where
+  ι := TriangulationCylinderIdx Y S
   cell := TriangulationCylinderIdx.cell τ
-  faceIdx := TriangulationCylinderIdx.faceIdx τ
-  faceIso := TriangulationCylinderIdx.faceIso τ
-  faceIdx_top := by exact TriangulationCylinderIdx.faceIdx_top τ
-  faceIso_top := by exact TriangulationCylinderIdx.faceIso_top τ
-  faceIdx_faceIdx := by exact TriangulationCylinderIdx.faceIdx_faceIdx τ
-  faceIso_faceIso := by exact TriangulationCylinderIdx.faceIso_faceIso τ hτ
+  faceIdx := TriangulationCylinderIdx.faceIdx a
+  faceIso := TriangulationCylinderIdx.faceIso a
+  faceIdx_top := by exact TriangulationCylinderIdx.faceIdx_top a
+  faceIso_top := by exact TriangulationCylinderIdx.faceIso_top a
+  faceIdx_faceIdx := by exact TriangulationCylinderIdx.faceIdx_faceIdx a
+  faceIso_faceIso := by exact TriangulationCylinderIdx.faceIso_faceIso a
 
-variable (τ : Y.Triangulation) (hτ : τ.IsOrdered)
+variable {τ : Y.Triangulation} (a : τ.SimplexAssignment S)
 
-/-- The indices of `triangulationCylinder τ hτ` are `TriangulationCylinderIdx Y`. -/
+/-- The indices of `triangulationCylinder a` are `TriangulationCylinderIdx Y S`. -/
 @[simp]
-theorem triangulationCylinder_ι : (triangulationCylinder τ hτ).ι = TriangulationCylinderIdx Y :=
+theorem triangulationCylinder_ι : (triangulationCylinder a).ι = TriangulationCylinderIdx Y S :=
   (rfl)
 
-/-- The cell of `zero i` in `triangulationCylinder τ hτ` is the cell of `i` in `Y`. -/
+/-- The cell of `zero i` in `triangulationCylinder a` is the cell of `i` in `Y`. -/
 @[simp]
 theorem triangulationCylinder_cell_zero (i : Y.ι) :
-    (triangulationCylinder τ hτ).cell (zero i) = Y.cell i :=
+    (triangulationCylinder a).cell (zero i) = Y.cell i :=
   (rfl)
 
-/-- The cell of `cyl i` in `triangulationCylinder τ hτ` is the cylinder on the triangulated cell
+/-- The cell of `cyl i` in `triangulationCylinder a` is the cylinder on the triangulated cell
 `τ.cell i`. -/
 @[simp]
 theorem triangulationCylinder_cell_cyl (i : Y.ι) :
-    (triangulationCylinder τ hτ).cell (cyl i) = (τ.cell i).cylinder :=
+    (triangulationCylinder a).cell (cyl i) = (τ.cell i).cylinder :=
   (rfl)
 
-/-- The cell of `one n` in `triangulationCylinder τ hτ` is the standard `n`-simplex. -/
+/-- The cell of `one k` in `triangulationCylinder a` is the cell of `k` in `S`. -/
 @[simp]
-theorem triangulationCylinder_cell_one (n : ℕ) :
-    (triangulationCylinder τ hτ).cell (one n) = simplex.{u} n :=
+theorem triangulationCylinder_cell_one (k : S.ι) :
+    (triangulationCylinder a).cell (one k) = S.cell k :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the copy of `Y.cell i` at `s` has the index
+/-- In `triangulationCylinder a`, the face of the copy of `Y.cell i` at `s` has the index
 `zero (Y.faceIdx i s)`. -/
 @[simp]
 theorem triangulationCylinder_faceIdx_zero (i : Y.ι) (s : (Y.cell i).Idx) :
-    (triangulationCylinder τ hτ).faceIdx (zero i) s = zero (Y.faceIdx i s) :=
+    (triangulationCylinder a).faceIdx (zero i) s = zero (Y.faceIdx i s) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `s × Δ¹` has the index
+/-- In `triangulationCylinder a`, the face of the cylinder of `i` at `s × Δ¹` has the index
 `cyl (Y.faceIdx i s)`. -/
 @[simp]
 theorem triangulationCylinder_faceIdx_cyl_interval (i : Y.ι) (s : (τ.cell i).Idx) :
-    (triangulationCylinder τ hτ).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx) =
+    (triangulationCylinder a).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx) =
       cyl (Y.faceIdx i s) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `s × {0}` has the index
+/-- In `triangulationCylinder a`, the face of the cylinder of `i` at `s × {0}` has the index
 `zero (Y.faceIdx i s)`. -/
 @[simp]
 theorem triangulationCylinder_faceIdx_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx) :
-    (triangulationCylinder τ hτ).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx) =
+    (triangulationCylinder a).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx) =
       zero (Y.faceIdx i s) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `σ × {1}` has the index
-`one (σ.card - 1)`. -/
+/-- In `triangulationCylinder a`, the face of the cylinder of `i` at `σ × {1}` has the index
+`one (a.idx i σ)`. -/
 @[simp]
 theorem triangulationCylinder_faceIdx_cyl_atOne (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) :
-    (triangulationCylinder τ hτ).faceIdx (cyl i) (atOne σ : (τ.cell i).CylinderIdx) =
-      one (σ.val.card - 1) :=
+    (triangulationCylinder a).faceIdx (cyl i) (atOne σ : (τ.cell i).CylinderIdx) =
+      one (a.idx i σ) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the standard `n`-simplex at `V` has the index
-`one (V.card - 1)`. -/
+/-- In `triangulationCylinder a`, the face of the copy of `S.cell k` at `V` has the index
+`one (S.faceIdx k V)`. -/
 @[simp]
-theorem triangulationCylinder_faceIdx_one (n : ℕ) (V : (simplex.{u} n).Idx) :
-    (triangulationCylinder τ hτ).faceIdx (one n) V = one (V.val.card - 1) :=
+theorem triangulationCylinder_faceIdx_one (k : S.ι) (V : (S.cell k).Idx) :
+    (triangulationCylinder a).faceIdx (one k) V = one (S.faceIdx k V) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the copy of `Y.cell i` at `s` is identified with
+/-- In `triangulationCylinder a`, the face of the copy of `Y.cell i` at `s` is identified with
 the copy of the cell of its index by the face identification `Y.faceIso i s` of `Y`. -/
 @[simp]
 theorem triangulationCylinder_faceIso_zero (i : Y.ι) (s : (Y.cell i).Idx) :
-    (triangulationCylinder τ hτ).faceIso (zero i) s = Y.faceIso i s :=
+    (triangulationCylinder a).faceIso (zero i) s = Y.faceIso i s :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `s × Δ¹` is identified
+/-- In `triangulationCylinder a`, the face of the cylinder of `i` at `s × Δ¹` is identified
 with the cylinder of `Y.faceIdx i s` by `PLCell.cylinderFaceIntervalIso`, followed by the cylinder
 of the face identification `τ.faceIso i s`. -/
 @[simp]
 theorem triangulationCylinder_faceIso_cyl_interval (i : Y.ι) (s : (τ.cell i).Idx) :
-    (triangulationCylinder τ hτ).faceIso (cyl i) (interval s : (τ.cell i).CylinderIdx) =
+    (triangulationCylinder a).faceIso (cyl i) (interval s : (τ.cell i).CylinderIdx) =
       cylinderFaceIntervalIso (τ.cell i) s ≫
         Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the inverse of the face identification of the cylinder of
+/-- In `triangulationCylinder a`, the inverse of the face identification of the cylinder of
 `i` at `s × Δ¹` sends a point `x` of the cylinder of `Y.faceIdx i s` to a point of the cylinder
 of `i` whose first coordinate is the image of the first coordinate of `x` under the inverse of
 `τ.faceIso i s`. -/
 theorem fst_inv_triangulationCylinder_faceIso_cyl_interval_apply (i : Y.ι)
     (s : (τ.cell i).Idx)
-    (x : (triangulationCylinder τ hτ).cell
-      ((triangulationCylinder τ hτ).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx))) :
-    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (interval s : (τ.cell i).CylinderIdx))
+    (x : (triangulationCylinder a).cell
+      ((triangulationCylinder a).faceIdx (cyl i) (interval s : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder a).faceIso (cyl i) (interval s : (τ.cell i).CylinderIdx))
       x).val.1 = (inv (τ.faceIso i s) (x : (τ.cell (Y.faceIdx i s)).cylinder).1).val := by
   simp only [triangulationCylinder_faceIso_cyl_interval, IsIso.inv_comp,
     CategoryTheory.comp_apply]
   rw [inv_cylinderFaceIntervalIso_apply_coe, Iso.fst_inv_cylinder_apply]
 
-/-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `s × {0}` is identified
+/-- In `triangulationCylinder a`, the face of the cylinder of `i` at `s × {0}` is identified
 with the copy of `Y.cell (Y.faceIdx i s)` by `PLCell.cylinderFaceAtZeroIso`, followed by the face
 identification `τ.faceIso i s` and the inverse of `τ.cellIso`. -/
 @[simp]
 theorem triangulationCylinder_faceIso_cyl_atZero (i : Y.ι) (s : (τ.cell i).Idx) :
-    (triangulationCylinder τ hτ).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx) =
+    (triangulationCylinder a).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx) =
       (τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫ inv (τ.cellIso (Y.faceIdx i s)) :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the inverse of the face identification of the cylinder of `i`
+/-- In `triangulationCylinder a`, the inverse of the face identification of the cylinder of `i`
 at `s × {0}` maps a point `x` of the cell of `zero (Y.faceIdx i s)` to the point `(y, 0)` of the
 cylinder, where `y` is the image of `x` under `τ.cellIso (Y.faceIdx i s)` followed by the inverse
 of the face identification `τ.faceIso i s`. -/
 theorem inv_triangulationCylinder_faceIso_cyl_atZero_apply_coe (i : Y.ι) (s : (τ.cell i).Idx)
-    (x : (triangulationCylinder τ hτ).cell
-      ((triangulationCylinder τ hτ).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx))) :
-    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx))
+    (x : (triangulationCylinder a).cell
+      ((triangulationCylinder a).faceIdx (cyl i) (atZero s : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder a).faceIso (cyl i) (atZero s : (τ.cell i).CylinderIdx))
       x).val =
       (τ.cell i).cylinderAtZero (inv (τ.faceIso i s) (τ.cellIso (Y.faceIdx i s) x)).val := by
   simp only [triangulationCylinder_faceIso_cyl_atZero, IsIso.inv_comp, IsIso.inv_inv,
     CategoryTheory.comp_apply]
   exact PLCell.inv_cylinderFaceAtZeroIso_apply_coe _
 
-/-- In `triangulationCylinder τ hτ`, the face of the cylinder of `i` at `σ × {1}` is identified
-with the standard simplex of dimension `σ.card - 1` by `PLCell.cylinderFaceAtOneIso σ`, followed
-by the increasing identification `PLCell.stdSimplexIsoSimplex`. -/
+/-- In `triangulationCylinder a`, the face of the cylinder of `i` at `σ × {1}` is identified
+with the cell of `a.idx i σ` by `PLCell.cylinderFaceAtOneIso σ`, followed by `a.iso i σ`. -/
 @[simp]
 theorem triangulationCylinder_faceIso_cyl_atOne (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) :
-    (triangulationCylinder τ hτ).faceIso (cyl i) (atOne σ : (τ.cell i).CylinderIdx) =
-      cylinderFaceAtOneIso σ ≫
-        stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ) :=
+    (triangulationCylinder a).faceIso (cyl i) (atOne σ : (τ.cell i).CylinderIdx) =
+      cylinderFaceAtOneIso σ ≫ a.iso i σ :=
   (rfl)
 
-/-- In `triangulationCylinder τ hτ`, the inverse of the identification of the face of the cylinder
-of `i` at `σ × {1}` sends a point `x` of the standard simplex of dimension `σ.card - 1` to the
-point of the cylinder on `τ.cell i` given by the inverses of the increasing identification
-`PLCell.stdSimplexIsoSimplex` and of `PLCell.cylinderFaceAtOneIso σ`. -/
+/-- In `triangulationCylinder a`, the inverse of the identification of the face of the cylinder
+of `i` at `σ × {1}` sends a point `x` of the cell of `a.idx i σ` to the point of the cylinder on
+`τ.cell i` given by the inverses of `a.iso i σ` and of `PLCell.cylinderFaceAtOneIso σ`. -/
 theorem inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe (i : Y.ι)
     (σ : Face (τ.cell i).triangulation.K)
-    (x : (triangulationCylinder τ hτ).cell
-      ((triangulationCylinder τ hτ).faceIdx (cyl i) (atOne σ : (τ.cell i).CylinderIdx))) :
-    (inv ((triangulationCylinder τ hτ).faceIso (cyl i) (atOne σ : (τ.cell i).CylinderIdx))
-      x).val = (inv (cylinderFaceAtOneIso σ)
-        (inv (stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ))
-          (x : simplex.{u} (σ.val.card - 1)))).val := by
+    (x : (triangulationCylinder a).cell
+      ((triangulationCylinder a).faceIdx (cyl i) (atOne σ : (τ.cell i).CylinderIdx))) :
+    (inv ((triangulationCylinder a).faceIso (cyl i) (atOne σ : (τ.cell i).CylinderIdx))
+      x).val = (inv (cylinderFaceAtOneIso σ) (inv (a.iso i σ) (x : S.cell (a.idx i σ)))).val := by
   simp only [triangulationCylinder_faceIso_cyl_atOne, IsIso.inv_comp, CategoryTheory.comp_apply]
 
-/-- In `triangulationCylinder τ hτ`, the face of the standard `n`-simplex at `V` is identified
-with the standard simplex of dimension `V.card - 1` by `PLCell.simplexFaceIso n V`. -/
+/-- In `triangulationCylinder a`, the face of the copy of `S.cell k` at `V` is identified with
+the copy of the cell of its index by the face identification `S.faceIso k V` of `S`. -/
 @[simp]
-theorem triangulationCylinder_faceIso_one (n : ℕ) (V : (simplex.{u} n).Idx) :
-    (triangulationCylinder τ hτ).faceIso (one n) V = simplexFaceIso n V :=
+theorem triangulationCylinder_faceIso_one (k : S.ι) (V : (S.cell k).Idx) :
+    (triangulationCylinder a).faceIso (one k) V = S.faceIso k V :=
   (rfl)
 
 /-! ### The two ends -/
 
-/-- The inclusion of `Y` into `triangulationCylinder τ hτ` at the end `0`: it sends `i` to
+/-- The inclusion of `Y` into `triangulationCylinder a` at the end `0`: it sends `i` to
 `zero i`, with the identity of the cell `Y.cell i`. -/
 @[expose]
-def triangulationCylinderι₀ : Y ⟶ triangulationCylinder τ hτ where
+def triangulationCylinderι₀ : Y ⟶ triangulationCylinder a where
   map := zero
   iso i := 𝟙 (Y.cell i)
   map_faceIdx _ _ := rfl
   -- The cells and face identifications at these indices are those of `Y`.
   faceIso_comp_iso := Hom.faceIso_comp_iso (𝟙 Y)
 
-/-- The inclusion of the standard simplicial MF-set into `triangulationCylinder τ hτ` at the end
-`1`: it sends `n` to `one n`, with the identity of the standard `n`-simplex. -/
+/-- The inclusion of `S` into `triangulationCylinder a` at the end `1`: it sends `k` to `one k`,
+with the identity of the cell `S.cell k`. -/
 @[expose]
-def triangulationCylinderι₁ : simplicial.{u} ⟶ triangulationCylinder τ hτ where
-  map n := one n.down
-  iso n := 𝟙 (simplex.{u} n.down)
+def triangulationCylinderι₁ : S ⟶ triangulationCylinder a where
+  map := one
+  iso k := 𝟙 (S.cell k)
   map_faceIdx _ _ := rfl
-  -- The cells and face identifications at these indices are those of `simplicial`.
-  faceIso_comp_iso := Hom.faceIso_comp_iso (𝟙 simplicial.{u})
+  -- The cells and face identifications at these indices are those of `S`.
+  faceIso_comp_iso := Hom.faceIso_comp_iso (𝟙 S)
 
 /-- The inclusion at the end `0` sends `i` to `zero i`. -/
 @[simp]
-theorem triangulationCylinderι₀_map (i : Y.ι) : (triangulationCylinderι₀ τ hτ).map i = zero i :=
+theorem triangulationCylinderι₀_map (i : Y.ι) : (triangulationCylinderι₀ a).map i = zero i :=
   (rfl)
 
 -- Not `@[simp]`: the right side is the identity of `Y.cell i`, which is the cell of `zero i`
@@ -732,146 +843,147 @@ theorem triangulationCylinderι₀_map (i : Y.ι) : (triangulationCylinderι₀ 
 -- end `1`.
 /-- The isomorphisms of cells of the inclusion at the end `0` are identities. -/
 theorem triangulationCylinderι₀_iso (i : Y.ι) :
-    (triangulationCylinderι₀ τ hτ).iso i = 𝟙 (Y.cell i) :=
+    (triangulationCylinderι₀ a).iso i = 𝟙 (Y.cell i) :=
   (rfl)
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `0` fixes each point. -/
 @[simp]
 theorem inv_triangulationCylinderι₀_iso_apply (i : Y.ι)
-    (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₀ τ hτ).map i)) :
-    inv ((triangulationCylinderι₀ τ hτ).iso i) x = (x : Y.cell i) := by
+    (x : (triangulationCylinder a).cell ((triangulationCylinderι₀ a).map i)) :
+    inv ((triangulationCylinderι₀ a).iso i) x = (x : Y.cell i) := by
   rw [triangulationCylinderι₀_iso]
   exact (ConcreteCategory.congr_hom IsIso.inv_id x).trans (CategoryTheory.id_apply x)
 
-/-- The inclusion at the end `1` sends `n` to `one n`. -/
+/-- The inclusion at the end `1` sends `k` to `one k`. -/
 @[simp]
-theorem triangulationCylinderι₁_map (n : ULift.{u} ℕ) :
-    (triangulationCylinderι₁ τ hτ).map n = one n.down :=
+theorem triangulationCylinderι₁_map (k : S.ι) : (triangulationCylinderι₁ a).map k = one k :=
   (rfl)
 
 /-- The isomorphisms of cells of the inclusion at the end `1` are identities. -/
-theorem triangulationCylinderι₁_iso (n : ULift.{u} ℕ) :
-    (triangulationCylinderι₁ τ hτ).iso n = 𝟙 (simplex.{u} n.down) :=
+theorem triangulationCylinderι₁_iso (k : S.ι) :
+    (triangulationCylinderι₁ a).iso k = 𝟙 (S.cell k) :=
   (rfl)
 
 /-- The transport of orientations along the isomorphism of cells of the inclusion at the end `0`
 is the identity. -/
 theorem orientationEquiv_triangulationCylinderι₀_iso_apply (i : Y.ι) (s : (Y.cell i).Idx)
-    (h : ((triangulationCylinderι₀ τ hτ).iso i).idxIso s = s) (z : (Y.cell i).orientation s) :
-    Iso.orientationEquiv ((triangulationCylinderι₀ τ hτ).iso i) h z = z :=
-  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₀_iso τ hτ i) h) z
+    (h : ((triangulationCylinderι₀ a).iso i).idxIso s = s) (z : (Y.cell i).orientation s) :
+    Iso.orientationEquiv ((triangulationCylinderι₀ a).iso i) h z = z :=
+  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₀_iso a i) h) z
 
 /-- The transport of orientations along the isomorphism of cells of the inclusion at the end `1`
 is the identity. -/
-theorem orientationEquiv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ)
-    (s : (simplex.{u} n.down).Idx) (h : ((triangulationCylinderι₁ τ hτ).iso n).idxIso s = s)
-    (z : (simplex.{u} n.down).orientation s) :
-    Iso.orientationEquiv ((triangulationCylinderι₁ τ hτ).iso n) h z = z :=
-  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₁_iso τ hτ n) h) z
+theorem orientationEquiv_triangulationCylinderι₁_iso_apply (k : S.ι)
+    (s : (S.cell k).Idx) (h : ((triangulationCylinderι₁ a).iso k).idxIso s = s)
+    (z : (S.cell k).orientation s) :
+    Iso.orientationEquiv ((triangulationCylinderι₁ a).iso k) h z = z :=
+  LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (triangulationCylinderι₁_iso a k) h) z
 
 /-- The inverse of the isomorphism of cells of the inclusion at the end `1` fixes each point. -/
 @[simp]
-theorem inv_triangulationCylinderι₁_iso_apply (n : ULift.{u} ℕ)
-    (x : (triangulationCylinder τ hτ).cell ((triangulationCylinderι₁ τ hτ).map n)) :
-    inv ((triangulationCylinderι₁ τ hτ).iso n) x = (x : simplex.{u} n.down) := by
+theorem inv_triangulationCylinderι₁_iso_apply (k : S.ι)
+    (x : (triangulationCylinder a).cell ((triangulationCylinderι₁ a).map k)) :
+    inv ((triangulationCylinderι₁ a).iso k) x = (x : S.cell k) := by
   rw [triangulationCylinderι₁_iso]
   exact (ConcreteCategory.congr_hom IsIso.inv_id x).trans (CategoryTheory.id_apply x)
 
 /-- The inclusion of `Y` at the end `0` is injective on indices. -/
 theorem triangulationCylinderι₀_map_injective :
-    Function.Injective (triangulationCylinderι₀ τ hτ).map := fun _ _ h =>
+    Function.Injective (triangulationCylinderι₀ a).map := fun _ _ h =>
   zero.inj h
 
-/-- The inclusion of the standard simplicial MF-set at the end `1` is injective on indices. -/
+/-- The inclusion of `S` at the end `1` is injective on indices. -/
 theorem triangulationCylinderι₁_map_injective :
-    Function.Injective (triangulationCylinderι₁ τ hτ).map := fun _ _ h =>
-  ULift.ext (one.inj h)
+    Function.Injective (triangulationCylinderι₁ a).map := fun _ _ h =>
+  one.inj h
 
-/-- The two ends of `triangulationCylinder τ hτ` have disjoint images. -/
-theorem triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map (i : Y.ι) (n : ULift.{u} ℕ) :
-    (triangulationCylinderι₀ τ hτ).map i ≠ (triangulationCylinderι₁ τ hτ).map n :=
+/-- The two ends of `triangulationCylinder a` have disjoint images. -/
+theorem triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map (i : Y.ι) (k : S.ι) :
+    (triangulationCylinderι₀ a).map i ≠ (triangulationCylinderι₁ a).map k :=
   nofun
 
-variable (Y) in
-/-- The two ends of the cylinder MF-set of a triangulation of `Y`, as a family indexed by
-`ULift Bool`: `Y` at `false` and the standard simplicial MF-set at `true`. It is reducible, so
-that a morphism out of one of its values has the type of a morphism out of that end. -/
+variable (Y S) in
+/-- The two ends of the cylinder MF-set of a triangulation of `Y` with an assignment of its
+simplices to `S`, as a family indexed by `ULift Bool`: `Y` at `false` and `S` at `true`. It is
+reducible, so that a morphism out of one of its values has the type of a morphism out of that
+end. -/
 abbrev triangulationCylinderEnds : ULift.{u} Bool → MFSet.{u}
   | ⟨false⟩ => Y
-  | ⟨true⟩ => simplicial.{u}
+  | ⟨true⟩ => S
 
-/-- The inclusions of the two ends into `triangulationCylinder τ hτ`, as a family of morphisms out
-of `triangulationCylinderEnds Y`: `triangulationCylinderι₀` at `false` and
+/-- The inclusions of the two ends into `triangulationCylinder a`, as a family of morphisms out
+of `triangulationCylinderEnds Y S`: `triangulationCylinderι₀` at `false` and
 `triangulationCylinderι₁` at `true`. -/
 @[expose]
 def triangulationCylinderEndsι :
-    ∀ b, triangulationCylinderEnds Y b ⟶ triangulationCylinder τ hτ
-  | ⟨false⟩ => triangulationCylinderι₀ τ hτ
-  | ⟨true⟩ => triangulationCylinderι₁ τ hτ
+    ∀ b, triangulationCylinderEnds Y S b ⟶ triangulationCylinder a
+  | ⟨false⟩ => triangulationCylinderι₀ a
+  | ⟨true⟩ => triangulationCylinderι₁ a
 
 /-- The inclusion of the end at `false` is `triangulationCylinderι₀`. -/
 @[simp]
 theorem triangulationCylinderEndsι_false :
-    triangulationCylinderEndsι τ hτ ⟨false⟩ = triangulationCylinderι₀ τ hτ :=
+    triangulationCylinderEndsι a ⟨false⟩ = triangulationCylinderι₀ a :=
   (rfl)
 
 /-- The inclusion of the end at `true` is `triangulationCylinderι₁`. -/
 @[simp]
 theorem triangulationCylinderEndsι_true :
-    triangulationCylinderEndsι τ hτ ⟨true⟩ = triangulationCylinderι₁ τ hτ :=
+    triangulationCylinderEndsι a ⟨true⟩ = triangulationCylinderι₁ a :=
   (rfl)
 
-/-- The morphism into `triangulationCylinder τ hτ` from the coproduct of its two ends, `Y` and the
-standard simplicial MF-set, given by the two inclusions, is injective on indices. -/
+/-- The morphism into `triangulationCylinder a` from the coproduct of its two ends, `Y` and
+`S`, given by the two inclusions, is injective on indices. -/
 theorem sigmaDesc_triangulationCylinderEndsι_injective :
-    Function.Injective (sigmaDesc (triangulationCylinderEndsι τ hτ)).map :=
-  sigmaDesc_injective_uliftBool (triangulationCylinderι₀_map_injective τ hτ)
-    (triangulationCylinderι₁_map_injective τ hτ)
-    (triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map τ hτ)
+    Function.Injective (sigmaDesc (triangulationCylinderEndsι a)).map :=
+  sigmaDesc_injective_uliftBool (triangulationCylinderι₀_map_injective a)
+    (triangulationCylinderι₁_map_injective a)
+    (triangulationCylinderι₀_map_ne_triangulationCylinderι₁_map a)
 
-/-- The cylinder MF-set of an ordered triangulation of an MF-set with collared cells has collared
-cells: the cells at the two ends are those of `Y` and the standard simplices, and the cylinder of
-`i` is the cylinder of `τ.cell i`, which is isomorphic to `Y.cell i` and so collared. -/
-theorem hasCollaredCells_triangulationCylinder (hY : Y.HasCollaredCells) :
-    (triangulationCylinder τ hτ).HasCollaredCells :=
+/-- The cylinder MF-set of a triangulation of an MF-set `Y` with collared cells, with an assignment
+of its simplices to an MF-set `S` with collared cells, has collared cells: the cells at the two
+ends are those of `Y` and of `S`, and the cylinder of `i` is the cylinder of `τ.cell i`, which is
+isomorphic to `Y.cell i` and so collared. -/
+theorem hasCollaredCells_triangulationCylinder (hY : Y.HasCollaredCells)
+    (hS : S.HasCollaredCells) : (triangulationCylinder a).HasCollaredCells :=
   hasCollaredCells_iff.mpr fun
   | .zero i => by rw [triangulationCylinder_cell_zero]; exact hY.isCollared_cell i
   | .cyl i => by
     rw [triangulationCylinder_cell_cyl]
     exact ((hY.isCollared_cell i).of_iso (τ.cellIso i)).cylinder
-  | .one n => by rw [triangulationCylinder_cell_one]; exact PLCell.isCollared_simplex n
+  | .one k => by rw [triangulationCylinder_cell_one]; exact hS.isCollared_cell k
 
-/-- **Morphisms from the cylinder of an ordered triangulation into a saturated MF-set.** If the
-cells of `Y` are collared, `τ` is an ordered triangulation of `Y`, `Z` is saturated,
-`f : Y ⟶ Z` and `g : simplicial ⟶ Z`, there is `h : triangulationCylinder τ hτ ⟶ Z` with
-`triangulationCylinderι₀ τ hτ ≫ h = f` and `triangulationCylinderι₁ τ hτ ≫ h = g`. These are the
+/-- **Morphisms from the cylinder of a triangulation into a saturated MF-set.** If the cells of
+`Y` and of `S` are collared, `a` is an assignment of the simplices of a triangulation `τ` of `Y`
+to `S`, `Z` is saturated, `f : Y ⟶ Z` and `g : S ⟶ Z`, there is `h : triangulationCylinder a ⟶ Z` with
+`triangulationCylinderι₀ a ≫ h = f` and `triangulationCylinderι₁ a ≫ h = g`. These are the
 cylinders of Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], built there by induction on
 dimension, here for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library, which
 is not Pardon's, and for its triangulations, which are simplicial complexes with ordered vertices
 where Pardon's are semisimplicial. -/
 theorem IsSaturated.exists_triangulationCylinder_hom {Z : MFSet.{u}} (hZ : Z.IsSaturated)
-    (hY : Y.HasCollaredCells) (f : Y ⟶ Z) (g : simplicial.{u} ⟶ Z) :
-    ∃ h : triangulationCylinder τ hτ ⟶ Z,
-      triangulationCylinderι₀ τ hτ ≫ h = f ∧ triangulationCylinderι₁ τ hτ ≫ h = g := by
+    (hY : Y.HasCollaredCells) (hS : S.HasCollaredCells) (f : Y ⟶ Z) (g : S ⟶ Z) :
+    ∃ h : triangulationCylinder a ⟶ Z,
+      triangulationCylinderι₀ a ≫ h = f ∧ triangulationCylinderι₁ a ≫ h = g := by
   obtain ⟨h, hh⟩ := hZ.exists_comp_eq_of_injective
-    (hasCollaredCells_triangulationCylinder τ hτ hY) _
-    (sigmaDesc_triangulationCylinderEndsι_injective τ hτ)
-    (sigmaDesc (Y := triangulationCylinderEnds Y) fun | ⟨false⟩ => f | ⟨true⟩ => g)
+    (hasCollaredCells_triangulationCylinder a hY hS) _
+    (sigmaDesc_triangulationCylinderEndsι_injective a)
+    (sigmaDesc (Y := triangulationCylinderEnds Y S) fun | ⟨false⟩ => f | ⟨true⟩ => g)
   exact ⟨h, by simpa using sigmaι _ ⟨false⟩ ≫= hh, by simpa using sigmaι _ ⟨true⟩ ≫= hh⟩
 
-/-- **A saturated MF-set retracts the cylinder of an ordered triangulation onto itself and a
-morphism from the standard simplicial MF-set.** If `Y` is saturated, `τ` is an ordered
-triangulation of `Y` and `f : simplicial ⟶ Y`, there is `h : triangulationCylinder τ hτ ⟶ Y`
-with `triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y` and `triangulationCylinderι₁ τ hτ ≫ h = f`: the
+/-- **A saturated MF-set retracts the cylinder of a triangulation onto itself and a morphism from
+the other end.** If `Y` is saturated, `a` is an assignment of the simplices of a triangulation
+`τ` of `Y` to an MF-set `S` with collared cells and `f : S ⟶ Y`, there is `h : triangulationCylinder a ⟶ Y`
+with `triangulationCylinderι₀ a ≫ h = 𝟙 Y` and `triangulationCylinderι₁ a ≫ h = f`: the
 case `Z := Y` and `𝟙 Y` at the end `0` of
 `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`. These are the cylinders
 over the triangulated cells of `Y`, folded back into `Y`, of Pardon's proof of his Lemma 8.7.7
 [Pardon2016, §8.7]. -/
 theorem IsSaturated.exists_triangulationCylinder_retraction (hY : Y.IsSaturated)
-    (f : simplicial.{u} ⟶ Y) :
-    ∃ h : triangulationCylinder τ hτ ⟶ Y,
-      triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y ∧ triangulationCylinderι₁ τ hτ ≫ h = f :=
-  hY.exists_triangulationCylinder_hom τ hτ hY.hasCollaredCells (𝟙 Y) f
+    (hS : S.HasCollaredCells) (f : S ⟶ Y) :
+    ∃ h : triangulationCylinder a ⟶ Y,
+      triangulationCylinderι₀ a ≫ h = 𝟙 Y ∧ triangulationCylinderι₁ a ≫ h = f :=
+  hY.exists_triangulationCylinder_hom a hY.hasCollaredCells hS (𝟙 Y) f
 
 end MFSet
 
