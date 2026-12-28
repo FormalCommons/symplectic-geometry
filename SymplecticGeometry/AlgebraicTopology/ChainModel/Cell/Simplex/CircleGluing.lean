@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Connected
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.PLExtension
 import SymplecticGeometry.Topology.Instances.AddCircle.Extension
 import TauCeti.Topology.Instances.AddCircle.Lift
@@ -195,15 +196,10 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge
     (⟨fun x => Θ x.val - θ x, (Θ.continuous.comp continuous_subtypeVal).sub hθ⟩ :
       C((stdSimplex ι).face T, AddCircle (1 : ℝ)))
   -- The two vertices of the edge.
-  have hmem (i : ι) (hi : i ∈ T.val) :
-      (Convexity.StdSimplex.single i : stdSimplex ι) ∈ (stdSimplex ι).stratum ⁻¹' Iic T := by
-    rw [mem_preimage, mem_Iic, stdSimplex_stratum_le_iff,
-      Convexity.StdSimplex.support_weights_eq_singleton.mpr rfl, Finset.singleton_subset_iff]
-    exact hi
   obtain ⟨va, hva⟩ : ∃ v : (stdSimplex ι).face T, v.val = Convexity.StdSimplex.single a :=
-    ⟨⟨_, hmem a (by simp [hTab])⟩, rfl⟩
+    ⟨⟨_, single_mem_stdSimplex_preimage_Iic (by simp [hTab])⟩, rfl⟩
   obtain ⟨vb, hvb⟩ : ∃ v : (stdSimplex ι).face T, v.val = Convexity.StdSimplex.single b :=
-    ⟨⟨_, hmem b (by simp [hTab])⟩, rfl⟩
+    ⟨⟨_, single_mem_stdSimplex_preimage_Iic (by simp [hTab])⟩, rfl⟩
   -- The real affine function `K` that runs from `G va` at `a` to `G vb` at `b`; its image `H` in
   -- the circle is piecewise linear on the whole simplex.
   set K : (ι → ℝ) →ᴬ[ℝ] ℝ := ((G vb - G va) • ContinuousLinearMap.proj (R := ℝ)
@@ -236,33 +232,13 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge
   obtain ⟨χ, hχT, hχA⟩ := AddCircle.exists_extension_eqOn_zero (p := (1 : ℝ)) hTe g hA
     (fun x hx => by
       obtain ⟨V, hV, hxV⟩ := mem_iUnion₂.mp hx
-      have hxT := x.property
-      rw [mem_preimage, mem_Iic, stdSimplex_stratum_le_iff] at hxV hxT
-      rw [hTab] at hxT
-      -- The support of the weights of `x` lies in `{a, b}`, and not both lie in it, since
-      -- `T` is not below `V`; so `x` is one of the two vertices.
-      have hab' : a ∉ (Convexity.StdSimplex.weights x.val).support ∨
-          b ∉ (Convexity.StdSimplex.weights x.val).support := by
-        by_contra! h
-        refine hST V hV (Subtype.mk_le_mk.mpr ?_)
-        rw [hTab, Finset.insert_subset_iff, Finset.singleton_subset_iff]
-        exact ⟨hxV h.1, hxV h.2⟩
-      have hne := Convexity.StdSimplex.support_weights_nonempty x.val
-      rcases hab' with ha | hb
-      · have hx : x = vb := Subtype.ext <| hvb ▸
-          Convexity.StdSimplex.support_weights_eq_singleton.mp <|
-            hne.subset_singleton_iff.mp fun i hi => by
-              rcases Finset.mem_insert.mp (hxT hi) with rfl | h
-              · exact absurd hi ha
-              · exact h
-        exact (congrArg g hx).trans hgb
-      · have hx : x = va := Subtype.ext <| hva ▸
-          Convexity.StdSimplex.support_weights_eq_singleton.mp <|
-            hne.subset_singleton_iff.mp fun i hi => by
-              rcases Finset.mem_insert.mp (hxT hi) with rfl | h
-              · exact Finset.mem_singleton_self _
-              · exact absurd (Finset.mem_singleton.mp h ▸ hi) hb
-        exact (congrArg g hx).trans hga)
+      -- `x` lies on the edge and in a face `|V|` not above it, so it is one of the vertices.
+      obtain ⟨i, hi, hxi⟩ := exists_mem_eq_single_of_stdSimplex_stratum_le hT (hST V hV)
+        x.property hxV
+      rw [hTab, Finset.mem_insert, Finset.mem_singleton] at hi
+      rcases hi with rfl | rfl
+      · exact (congrArg g (Subtype.ext (hxi.trans hva.symm))).trans hga
+      · exact (congrArg g (Subtype.ext (hxi.trans hvb.symm))).trans hgb)
   refine ⟨Θ + χ, fun x hx => by simp [hχA hx], ?_⟩
   convert hH.comp (stdSimplex ι).isPLMap_face_val using 1
   funext x
