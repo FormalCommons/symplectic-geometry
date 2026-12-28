@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.CrossRatioTwoPairs
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 
