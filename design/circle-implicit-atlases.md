@@ -1182,7 +1182,9 @@ The steps, in building order:
    `simplicialToSimplicialPL` to one with the same map of spaces. No
    blockers.
 5. **From equivariant chains to singular chains of the orbit space**,
-   `CircleMFSet/Chains/ToSingular.lean`. For an ordered triangulation `τ`
+   `CircleMFSet/Chains/ToSingular/Basic.lean`, and the composite with
+   `chainsPushforward F` below in `CircleMFSet/Chains/ToSingular/Simplicial.lean`.
+   For an ordered triangulation `τ`
    of `Y.base` (one exists when the cells are collared:
    `MFSet.HasCollaredCells.exists_triangulation` from the MF-set without
    indices, then `MFSet.Triangulation.subdivision`),
