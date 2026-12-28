@@ -207,7 +207,6 @@ variable (Y M M' M'')
 /-- The **associator of the product of a circle MF-set with MF-sets**,
 `(Y × M) × M' ≅ Y × (M × M')`: both morphisms are the identity on the space of `Y`, have shift
 `0`, and are the associator `MFSet.prodAssoc` of the MF-sets of bases and its inverse. -/
-@[expose]
 def prodMFSetAssoc : (Y.prodMFSet M).prodMFSet M' ≅ Y.prodMFSet (M.prod M') where
   hom :=
     { spaceMap := ContinuousMap.id _
@@ -299,7 +298,6 @@ theorem prodMFSetAssoc_pentagon :
 /-- The **right unitor of the product of a circle MF-set with MF-sets**,
 `Y × MFSet.point ≅ Y`: both morphisms are the identity on the space of `Y`, have shift `0`, and
 are the right unitor `MFSet.prodPoint` of the MF-set of bases and its inverse. -/
-@[expose]
 def prodMFSetPoint : Y.prodMFSet MFSet.point ≅ Y where
   hom :=
     { spaceMap := ContinuousMap.id _
