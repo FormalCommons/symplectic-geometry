@@ -146,7 +146,7 @@ open CategoryTheory
 
 namespace SymplecticGeometry
 
-universe u v
+universe u v v' v''
 
 namespace MFSet
 
@@ -778,6 +778,33 @@ theorem chainsLof_tmul {n : ℕ} (g : F.Generator n) (r : R) (z : (Y.cell g.idx)
     chainsLof R g (r ⊗ₜ z) = r ⊗ₜ F.intChainsLof g z := by
   rw [chainsLof_apply, LinearMap.baseChange_tmul]
 
+section BaseChange
+
+variable {Z : MFSet.{u}} {G : Family.{u, v'} Z}
+
+/-- A `ℤ`-linear map `L` of chains that sends the summand of a generator `g` to the summand of a
+generator `g'` through a map `e` of orientation modules does the same after base change to `R`:
+`L.baseChange R ∘ chainsLof R g = chainsLof R g' ∘ e.baseChange R`. -/
+theorem baseChange_comp_chainsLof {n m : ℕ} (L : F.intChains n →ₗ[ℤ] G.intChains m)
+    {g : F.Generator n} {g' : G.Generator m}
+    {e : (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] (Z.cell g'.idx).orientation ⊤}
+    (h : L ∘ₗ F.intChainsLof g = G.intChainsLof g' ∘ₗ e) :
+    L.baseChange R ∘ₗ chainsLof R g = chainsLof R g' ∘ₗ e.baseChange R := by
+  rw [chainsLof_def, chainsLof_def, ← LinearMap.baseChange_comp, h, LinearMap.baseChange_comp]
+
+/-- `SymplecticGeometry.MFSet.Family.baseChange_comp_chainsLof` on an element: if a `ℤ`-linear
+map `L` of chains satisfies `L ∘ intChainsLof g = intChainsLof g' ∘ e`, then
+`L.baseChange R (chainsLof R g x) = chainsLof R g' (e.baseChange R x)`. -/
+theorem baseChange_chainsLof {n m : ℕ} (L : F.intChains n →ₗ[ℤ] G.intChains m)
+    {g : F.Generator n} {g' : G.Generator m}
+    {e : (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] (Z.cell g'.idx).orientation ⊤}
+    (h : L ∘ₗ F.intChainsLof g = G.intChainsLof g' ∘ₗ e)
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    L.baseChange R (chainsLof R g x) = chainsLof R g' (e.baseChange R x) :=
+  LinearMap.congr_fun (baseChange_comp_chainsLof L h) x
+
+end BaseChange
+
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
 every generator. -/
 @[ext]
@@ -852,8 +879,6 @@ theorem chainsLof_eq_of_idx_eq {n : ℕ} {g g' : F.Generator n} (hidx : g.idx = 
 end Chains
 
 /-! ### Morphisms of families -/
-
-universe v' v''
 
 /-- A **morphism of families** `F.Hom G` over an MF-set `Y`: a map `app i : F.obj i → G.obj i`
 for each index `i` of `Y`, commuting with the restriction maps to the faces. The types of `F` and
@@ -1201,9 +1226,9 @@ variable (R) in
 generator `g` identically to the summand of its image under `φ`. -/
 theorem chainsMap_f_chainsLof (φ : F ⟶ G) {n : ℕ} (g : F.Generator n) :
     ((chainsMap R φ).f n).hom ∘ₗ chainsLof R g = chainsLof R (g.map φ) := by
-  refine TensorProduct.AlgebraTensorModule.ext fun r z => ?_
-  rw [LinearMap.comp_apply, chainsLof_tmul, chainsLof_tmul, chainsMap_f_apply,
-    LinearMap.baseChange_tmul, intChainsMap_intChainsLof]
+  rw [chainsMap_f, ModuleCat.hom_ofHom, baseChange_comp_chainsLof (intChainsMap φ n) (g := g)
+    (g' := g.map φ) (e := .id) (LinearMap.ext (intChainsMap_intChainsLof φ g)),
+    LinearMap.baseChange_id, LinearMap.comp_id]
 
 variable (R) in
 /-- The base change of the map of chains over `ℤ` induced by a morphism of families `φ`, which is
