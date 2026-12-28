@@ -5,11 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
+public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitComap
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LabelAction
-public import TauCeti.Topology.Algebra.GroupAction.Orbit.Trivialization
 public import TauCeti.Topology.FiberBundle.MapFiber
-import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
 /-!
 # The orbit bundle of Milnor's total space of a principal orbit bundle
@@ -26,17 +24,17 @@ A chart `t` of the orbit projection of `X`, over an open set `U` of orbits, send
 Fix an index `i`. The points `p` of `MilnorTotalSpace X` with positive `i`-th weight whose
 `i`-th label lies over `U` form an open invariant set, and on it `p ↦ u (label i p)` is
 continuous and equivariant, since the action moves the `i`-th label there
-(`TauCeti.MilnorTotalSpace.label_smul_of_mem_coordSet`). So Tau Ceti's
-`TauCeti.orbitTrivialization` makes it a chart of the orbit projection of `MilnorTotalSpace X`
-(`SymplecticGeometry.milnorLabelTrivialization`). At an orbit, the atlas
+(`TauCeti.MilnorTotalSpace.label_smul_of_mem_coordSet`). So it is a chart of the orbit
+projection of `MilnorTotalSpace X` (`SymplecticGeometry.milnorLabelTrivialization`), the chart
+`SymplecticGeometry.orbitTrivializationComapOn` along `label i` on the open invariant set
+`coordSet X i`. At an orbit, the atlas
 `SymplecticGeometry.milnorLabelAtlas` takes the least index of positive weight of a
 representative and the chart of the given atlas at the orbit of its label. These charts are
 equivariant, so the orbit fibres form a principal bundle by
 `SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
-The chart and the atlas, with their lemmas, follow `SymplecticGeometry.orbitTrivializationComap`
-and `SymplecticGeometry.orbitAtlasComap` step for step: the chart is their construction along
-`label i`, which is equivariant only on the open invariant set `coordSet X i`. The charts read the
+The atlas, with its lemmas, follows `SymplecticGeometry.orbitAtlasComap` step for step. The
+charts read the
 fibre coordinate off a vertex label, as the charts `TauCeti.milnorTrivialization` of Milnor's
 universal bundle and `SymplecticGeometry.milnorOrbitTrivialization` do, composed here with a
 chart of `X`; the atlas is built as `SymplecticGeometry.milnorOrbitAtlas` and
@@ -44,9 +42,8 @@ chart of `X`; the atlas is built as `SymplecticGeometry.milnorOrbitAtlas` and
 
 ## Main definitions
 
-* `SymplecticGeometry.milnorLabelBaseSet`: the set of orbits of points with positive `i`-th
-  weight whose `i`-th label lies over a given set of orbits of `X`.
-* `SymplecticGeometry.milnorLabelTrivialization`: the chart over it given by a chart of `X`.
+* `SymplecticGeometry.milnorLabelTrivialization`: the chart over the orbits of points with
+  positive `i`-th weight whose `i`-th label lies over the base set of a given chart of `X`.
 * `SymplecticGeometry.milnorLabelAtlas`: the atlas of these charts.
 
 ## Main results
@@ -73,72 +70,21 @@ namespace SymplecticGeometry
 
 variable {G X : Type*} [CommGroup G] [MulAction G X]
 
-/-- The set of orbits of `MilnorTotalSpace X` of points `p` with positive `i`-th weight whose
-`i`-th label lies over the set `U` of orbits of `X`. -/
-def milnorLabelBaseSet (U : Set (Quotient (orbitRel G X))) (i : ℕ) :
-    Set (Quotient (orbitRel G (MilnorTotalSpace X))) :=
-  Quotient.mk _ '' (MilnorTotalSpace.coordSet X i ∩
-    MilnorTotalSpace.label i ⁻¹' (Quotient.mk _ ⁻¹' U))
-
-theorem milnorLabelBaseSet_def (U : Set (Quotient (orbitRel G X))) (i : ℕ) :
-    milnorLabelBaseSet U i = Quotient.mk _ '' (MilnorTotalSpace.coordSet X i ∩
-      MilnorTotalSpace.label i ⁻¹' (Quotient.mk _ ⁻¹' U)) :=
-  (rfl)
-
-/-- The orbit of `p` lies in `milnorLabelBaseSet U i` if and only if `p` has positive `i`-th
-weight and its `i`-th label lies over `U`. -/
-@[simp]
-theorem mk_mem_milnorLabelBaseSet_iff {U : Set (Quotient (orbitRel G X))} {i : ℕ}
-    {p : MilnorTotalSpace X} :
-    Quotient.mk (orbitRel G (MilnorTotalSpace X)) p ∈ milnorLabelBaseSet U i ↔
-      p ∈ MilnorTotalSpace.coordSet X i ∧
-        Quotient.mk (orbitRel G X) (MilnorTotalSpace.label i p) ∈ U := by
-  rw [milnorLabelBaseSet_def]
-  refine ⟨?_, fun hp ↦ ⟨p, hp, rfl⟩⟩
-  rintro ⟨q, ⟨hq, hqU⟩, hqp⟩
-  obtain ⟨g, rfl⟩ := MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hqp
-  refine ⟨MilnorTotalSpace.smul_mem_coordSet g hq, ?_⟩
-  rwa [MilnorTotalSpace.label_smul_of_mem_coordSet g hq, orbitRel.Quotient.quotient_smul_eq]
-
-/-- The preimage of `milnorLabelBaseSet U i` in `MilnorTotalSpace X` is the set of points with
-positive `i`-th weight whose `i`-th label lies over `U`. -/
-@[simp]
-theorem preimage_milnorLabelBaseSet (U : Set (Quotient (orbitRel G X))) (i : ℕ) :
-    Quotient.mk (orbitRel G (MilnorTotalSpace X)) ⁻¹' milnorLabelBaseSet U i =
-      MilnorTotalSpace.coordSet X i ∩ MilnorTotalSpace.label i ⁻¹' (Quotient.mk _ ⁻¹' U) :=
-  ext fun _ ↦ mk_mem_milnorLabelBaseSet_iff
-
-variable [TopologicalSpace X]
-
-/-- For an open set `U` of orbits of `X`, the set `milnorLabelBaseSet U i` is open. -/
-theorem isOpen_milnorLabelBaseSet {U : Set (Quotient (orbitRel G X))} (hU : IsOpen U) (i : ℕ) :
-    IsOpen (milnorLabelBaseSet U i) := by
-  have h : IsOpen (Quotient.mk (orbitRel G (MilnorTotalSpace X)) ⁻¹' milnorLabelBaseSet U i) := by
-    rw [preimage_milnorLabelBaseSet]
-    exact (MilnorTotalSpace.continuousOn_label i).isOpen_inter_preimage
-      (MilnorTotalSpace.isOpen_coordSet i) (hU.preimage continuous_quot_mk)
-  exact isQuotientMap_quotient_mk'.isOpen_preimage.1 h
-
-variable [TopologicalSpace G] [ContinuousInv G] [ContinuousSMul G X]
+variable [TopologicalSpace X] [TopologicalSpace G] [ContinuousInv G] [ContinuousSMul G X]
 
 /-- The chart of the orbit projection of `MilnorTotalSpace X` given by a chart `t` of the orbit
 projection of `X` that turns the action into multiplication on the fibre coordinate, and an
 index `i`: over the orbits of points with positive `i`-th weight whose `i`-th label lies over the
 base set of `t`, it sends `p` to its orbit together with the fibre coordinate of its `i`-th label
-in `t`. -/
+in `t`. It is the chart `orbitTrivializationComapOn` along `label i`, which is continuous and
+equivariant on the open invariant set `coordSet X i`. -/
 def milnorLabelTrivialization (t : Trivialization G (Quotient.mk (orbitRel G X)))
     (ht : ∀ x, Quotient.mk _ x ∈ t.baseSet → ∀ g : G, (t (g • x)).2 = (t x).2 * g) (i : ℕ) :
     Trivialization G (Quotient.mk (orbitRel G (MilnorTotalSpace X))) :=
-  orbitTrivialization (milnorLabelBaseSet t.baseSet i) (isOpen_milnorLabelBaseSet t.open_baseSet i)
-    (fun p ↦ (t (MilnorTotalSpace.label i p)).2)
-    (by
-      rw [preimage_milnorLabelBaseSet]
-      exact continuous_snd.comp_continuousOn <| t.continuousOn_toFun.comp
-        ((MilnorTotalSpace.continuousOn_label i).mono inter_subset_left)
-        fun _ hp ↦ t.mem_source.2 hp.2)
-    (fun g p hp ↦ by
-      rw [preimage_milnorLabelBaseSet] at hp
-      rw [MilnorTotalSpace.label_smul_of_mem_coordSet g hp.1, ht _ hp.2, mul_comm])
+  orbitTrivializationComapOn t ht (MilnorTotalSpace.coordSet X i)
+    (MilnorTotalSpace.isOpen_coordSet i) (MilnorTotalSpace.isInvariantBlock_coordSet i)
+    (MilnorTotalSpace.label i) (MilnorTotalSpace.continuousOn_label i)
+    fun g _ hp ↦ MilnorTotalSpace.label_smul_of_mem_coordSet g hp
 
 section Apply
 
@@ -151,23 +97,26 @@ coordinate of its `i`-th label in `t`. -/
 theorem milnorLabelTrivialization_apply (i : ℕ) (p : MilnorTotalSpace X) :
     milnorLabelTrivialization t ht i p =
       (Quotient.mk (orbitRel G (MilnorTotalSpace X)) p, (t (MilnorTotalSpace.label i p)).2) :=
-  orbitTrivialization_apply p
+  orbitTrivializationComapOn_apply p
 
-/-- The base set of `milnorLabelTrivialization t ht i` is `milnorLabelBaseSet t.baseSet i`. -/
+/-- The orbit of `p` lies in the base set of `milnorLabelTrivialization t ht i` if and only if `p`
+has positive `i`-th weight and its `i`-th label lies over the base set of `t`. -/
 @[simp]
-theorem milnorLabelTrivialization_baseSet (i : ℕ) :
-    (milnorLabelTrivialization t ht i).baseSet = milnorLabelBaseSet t.baseSet i :=
-  orbitTrivialization_baseSet
+theorem mk_mem_milnorLabelTrivialization_baseSet_iff {i : ℕ} {p : MilnorTotalSpace X} :
+    Quotient.mk (orbitRel G (MilnorTotalSpace X)) p ∈ (milnorLabelTrivialization t ht i).baseSet ↔
+      p ∈ MilnorTotalSpace.coordSet X i ∧
+        Quotient.mk (orbitRel G X) (MilnorTotalSpace.label i p) ∈ t.baseSet := by
+  rw [milnorLabelTrivialization, orbitTrivializationComapOn_baseSet,
+    mk_mem_orbitBaseSetComapOn_iff (MilnorTotalSpace.isInvariantBlock_coordSet i)]
+  exact fun g _ hp ↦ MilnorTotalSpace.label_smul_of_mem_coordSet g hp
 
 /-- The chart `milnorLabelTrivialization t ht i` turns the action of `G` on
 `MilnorTotalSpace X` into multiplication on the fibre coordinate. -/
 theorem milnorLabelTrivialization_apply_smul (i : ℕ) (g : G) {p : MilnorTotalSpace X}
     (hp : Quotient.mk _ p ∈ (milnorLabelTrivialization t ht i).baseSet) :
     (milnorLabelTrivialization t ht i (g • p)).2 =
-      (milnorLabelTrivialization t ht i p).2 * g := by
-  rw [milnorLabelTrivialization_baseSet, mk_mem_milnorLabelBaseSet_iff] at hp
-  rw [milnorLabelTrivialization_apply, milnorLabelTrivialization_apply,
-    MilnorTotalSpace.label_smul_of_mem_coordSet g hp.1, ht _ hp.2]
+      (milnorLabelTrivialization t ht i p).2 * g :=
+  orbitTrivializationComapOn_apply_smul g hp
 
 end Apply
 
@@ -188,8 +137,8 @@ def milnorLabelAtlas : MapFiber.Atlas G (Quotient.mk (orbitRel G (MilnorTotalSpa
       (fun _ hx ↦ OrbitFiber.trivialization_apply_smul A hA (A.trivAt_mem_charts _) hx)
       (Nat.find (MilnorTotalSpace.exists_weight_pos b.out)))
     fun b ↦ by
-      rw [milnorLabelTrivialization_baseSet]
-      have h := mk_mem_milnorLabelBaseSet_iff.2
+      have h := (mk_mem_milnorLabelTrivialization_baseSet_iff
+        (ht := fun _ hx ↦ OrbitFiber.trivialization_apply_smul A hA (A.trivAt_mem_charts _) hx)).2
         ⟨MilnorTotalSpace.mem_coordSet_iff.2
           (Nat.find_spec (MilnorTotalSpace.exists_weight_pos b.out)), A.mem_baseSet_trivAt _⟩
       rwa [Quotient.out_eq] at h

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.GroupTheory.GroupAction.Blocks
 public import Mathlib.Topology.Algebra.MulAction
 public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Basic
 
@@ -24,6 +25,7 @@ join `X * X * ⋯` (Milnor, *Construction of universal bundles, II*, §2).
   acting on `X`.
 * `TauCeti.MilnorTotalSpace.weight_smul_eq_weight`, `smul_mem_coordSet`,
   `label_smul_of_mem_coordSet`: the action keeps the weights and multiplies each label.
+* `TauCeti.MilnorTotalSpace.isInvariantBlock_coordSet`: each coordinate set is invariant.
 * `TauCeti.MilnorTotalSpace.smul_vertex_eq_vertex_smul`: each `vertex i : X → MilnorTotalSpace X` is
   equivariant.
 * `TauCeti.MilnorTotalSpace.instContinuousSMulLabel`: the action is jointly continuous when
@@ -100,6 +102,12 @@ theorem val_smul (g : G) (p : MilnorTotalSpace X) :
 theorem smul_mem_coordSet (g : G) {i : ℕ} {p : MilnorTotalSpace X} (hp : p ∈ coordSet X i) :
     g • p ∈ coordSet X i := by
   rwa [← preimage_smul_coordSet g i] at hp
+
+open scoped Pointwise in
+/-- Each coordinate set is invariant under the action on the labels. -/
+theorem isInvariantBlock_coordSet (i : ℕ) : MulAction.IsInvariantBlock G (coordSet X i) := by
+  rintro g _ ⟨p, hp, rfl⟩
+  exact smul_mem_coordSet g hp
 
 /-- On the `i`-th coordinate set, the action moves the `i`-th label by `g`. -/
 @[simp] theorem label_smul_of_mem_coordSet (g : G) {i : ℕ} {p : MilnorTotalSpace X}
