@@ -26,6 +26,8 @@ of period one in the second coordinate from `(z.1, Int.fract z.2)` over to `z`.
   `Z`, eventually in the punctured neighbourhoods of `z`, `(y.1, Int.fract y.2) ∉ Z`.
 * `SymplecticGeometry.tendsto_nhdsNE_of_tendsto_nhdsNE_fract_snd`: a map of period one in the
   second coordinate that tends to `q` at `(z.1, Int.fract z.2)` tends to `q` at `z`.
+* `SymplecticGeometry.exists_forall_mem_Ioo_and_mem_of_fract_mem`: a finite set `Z` of points of
+  `ℝ × [0, 1)` lies in an open strip `c < y.2 < c + 1` whose closure holds no other point over `Z`.
 
 The first proof applies Tau Ceti's `TauCeti.isOpen_setOf_fract_snd_notMem` to `Z` without
 `(z.1, Int.fract z.2)`. The second translates by `(0, ⌊z.2⌋)` and takes the integer periods from
@@ -87,6 +89,37 @@ theorem tendsto_nhdsNE_of_tendsto_nhdsNE_fract_snd {X : Type*} [TopologicalSpace
     exact h.symm
   rw [← hvc]
   exact h.comp ht
+
+/-- **A strip that holds a finite set of the unit strip and none of its other translates.** For a
+finite set `Z` of points of `ℝ × [0, 1)` there is `c` such that every point of `Z` has its second
+coordinate in `(c, c + 1)`, and every point `y` with second coordinate in `[c, c + 1]` whose
+reduction `(y.1, Int.fract y.2)` lies in `Z` lies itself in `Z`. -/
+theorem exists_forall_mem_Ioo_and_mem_of_fract_mem {Z : Finset (ℝ × ℝ)}
+    (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) :
+    ∃ c : ℝ, (∀ z ∈ Z, z.2 ∈ Ioo c (c + 1)) ∧
+      ∀ y : ℝ × ℝ, y.2 ∈ Icc c (c + 1) → (y.1, Int.fract y.2) ∈ Z → y ∈ Z := by
+  obtain ⟨τ, hτ1, hτ⟩ : ∃ τ : ℝ, τ < 1 ∧ ∀ z ∈ Z, z.2 ≤ τ := by
+    refine ⟨(insert 0 (Z.image Prod.snd)).max' (by simp), ?_,
+      fun z hz ↦ Finset.le_max' _ _ (by simpa using Or.inr ⟨z.1, hz⟩)⟩
+    rcases Finset.mem_insert.1 (Finset.max'_mem (insert 0 (Z.image Prod.snd)) (by simp))
+      with h0 | hmem
+    · rw [h0]; exact one_pos
+    · obtain ⟨z, hz, hz'⟩ := Finset.mem_image.1 hmem
+      rw [← hz']; exact (hZ hz).2.2
+  refine ⟨(τ - 1) / 2, fun z hz ↦ ⟨by linarith [(hZ hz).2.1], by linarith [hτ z hz]⟩,
+    fun y hy hmem ↦ ?_⟩
+  have hfl := Int.fract_add_floor y.2
+  have hw2 : Int.fract y.2 ≤ τ := hτ _ hmem
+  rcases lt_trichotomy ⌊y.2⌋ 0 with hn | hn | hn
+  · have : (⌊y.2⌋ : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_iff.2 hn
+    linarith [hy.1]
+  · have hy' : (y.1, Int.fract y.2) = y := by
+      ext
+      · rfl
+      · rw [hn, Int.cast_zero, add_zero] at hfl; exact hfl
+    rwa [hy'] at hmem
+  · have : (1 : ℝ) ≤ ⌊y.2⌋ := by exact_mod_cast hn
+    linarith [hy.2, Int.fract_nonneg y.2]
 
 end SymplecticGeometry
 

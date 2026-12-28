@@ -943,11 +943,11 @@ theorem IsPadEndsChart.exists_mem_segmentPieces_of_ne_zero {bs be : Bool} {k : �
     ∃ (γ' : (D.B i).unstable → (D.B i).stable) (X : Set ((D.B i).stable × (D.B i).unstable)),
       (e q : Chains M (n + 1)).2.2 i ∈
         D.segmentPieces i γ' X (-Real.log ((e q : Chains M (n + 1)).2.1 i)) := by
-  obtain ⟨-, hpar, hseg, -⟩ := isPadEndsChart_def.1 he q
+  have hpar := he.snd_fst_apply q
   have hpos : 0 < (e q : Chains M (n + 1)).2.1 i :=
     lt_of_le_of_ne (((mem_brokenEndChains_iff _).1 (e q).property).2.1 i (mem_univ i)).1 hi.symm
   rw [hpar] at hpos ⊢
-  exact ⟨_, univ, hseg i hpos⟩
+  exact ⟨_, univ, he.mem_segmentPieces_of_pos q hpos⟩
 
 omit [TopologicalSpace Y] in
 variable {D} in
@@ -966,9 +966,9 @@ theorem IsPadEndsChart.runsAlongBroken {bs be : Bool} {k : ℕ}
     {Q : Set ((Fin k → ℝ) × Y × (D.B n).unstable)} {e : Q → D.brokenEndChains G bs be a K}
     (he : D.IsPadEndsChart Γ P hk e) (q : Q) :
     D.RunsAlongBroken (e q : Chains M (n + 1)) bs be xs ye := by
-  obtain ⟨-, hpar, -, hzero⟩ := isPadEndsChart_def.1 he q
+  have hpar := he.snd_fst_apply q
   obtain ⟨-, hτ, hbs, hbe, -⟩ := (mem_brokenEndChains_iff _).1 (e q).property
-  refine ⟨fun i hi ↦ ?_, fun i hi ↦ (hzero i).1 (hpar ▸ hi), hbs, hbe,
+  refine ⟨fun i hi ↦ ?_, fun i hi ↦ (he.eq_zero_iff q i).1 (hpar ▸ hi), hbs, hbe,
     (hends _ (e q).property).1, (hends _ (e q).property).2⟩
   obtain ⟨γ', X, hseg⟩ := he.exists_mem_segmentPieces_of_ne_zero q i hi
   exact ⟨γ', X, _, neg_nonneg.2 (Real.log_nonpos (hτ i (mem_univ i)).1
@@ -993,7 +993,7 @@ theorem IsGluingTower.mem_paramChains_of_isPadEndsChart
     (e q : Chains M (n + 1)) ∈
       ({ D with ρ₀ := ρ₀, r := r, T := T } : BoxChainData g hf).paramChains Γ (Icc 0 a₀)
         (n + 1) := by
-  rw [(isPadEndsChart_def.1 he q).1]
+  rw [he.coe_apply q]
   exact ht.isGluingChart.isParamChart.mem_paramChains _
     (IsPadEndsChart.mem_cube (D := { D with ρ₀ := ρ₀, r := r, T := T }) ha hK he q)
 
@@ -1062,7 +1062,7 @@ theorem IsGluingTower.readStable_mem_of_isBrokenEndChainsChart
       a₀ xs ye e)
     (q : ((univ.pi fun _ : Fin k ↦ Icc 0 a) ×ˢ (S ×ˢ K) : Set _)) :
     (D.B 0).readStable ((e q : Chains M (n + 1)).2.2 0).1 ∈ S₀ := by
-  rw [(isPadEndsChart_def.1 he.isPadEndsChart q).1]
+  rw [he.isPadEndsChart.coe_apply q]
   exact ht.readStable_mem_of_mem _ (IsPadEndsChart.mem_cube
     (D := { D with ρ₀ := ρ₀, r := r, T := T }) he.le_size he.subset_closedBall
     he.isPadEndsChart q)
