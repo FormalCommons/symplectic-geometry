@@ -90,9 +90,9 @@ def prodAssoc : (Y.prod Y').prod Y'' ≅ Y.prod (Y'.prod Y'') :=
       -- At `p`, this is the compatibility of the associator of the circle cells of the three
       -- coordinates of `p` with the maps to the spaces.
       have h := (CircleCell.prodAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
-        (Y''.circleCell p.2)).smul_map_baseIso n
-      rw [CircleCell.prodAssoc_shift_apply, AddCircle.toCircle_zero, one_smul,
-        CircleCell.prodAssoc_baseIso] at h
+        (Y''.circleCell p.2)).map_baseIso_of_shift_eq_zero (n := n)
+        (CircleCell.prodAssoc_shift_apply ..)
+      rw [CircleCell.prodAssoc_baseIso] at h
       -- The circle cells of the products are the products of circle cells by definition
       -- (`prod_circleCell`).
       exact h
