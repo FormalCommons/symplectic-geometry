@@ -19,6 +19,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.FirstJet
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
@@ -758,9 +759,8 @@ theorem crosses_quad_or_crosses_quad (f : C.Flag) (w : C.V) :
   by_cases hw : (serreGraph C.data).Crosses (C.data.fst f) w (f, false)
   · -- Then `w` lies beyond the node seen from its first end, so the path from the second end to
     -- `w` does not cross the node.
-    have hw' : ¬(serreGraph C.data).Crosses (C.data.snd f) w (f, true) := fun h ↦
-      hw.not_crosses_right ((SerreGraph.crosses_rev (Γ := serreGraph C.data) (a := w)
-        (b := C.data.snd f) (e := (f, false))).1 h)
+    have hw' : ¬(serreGraph C.data).Crosses (C.data.snd f) w (f, true) := by
+      simpa using hw.not_crosses_rev_left (c := C.data.snd f)
     exact .inr ⟨(hac.crosses_or_crosses (l.crosses_snd_quad_zero f) (hpath _ w)).resolve_left hw',
       (hac.crosses_or_crosses (l.crosses_snd_quad_one f) (hpath _ w)).resolve_left hw'⟩
   · exact .inl ⟨(hac.crosses_or_crosses (l.crosses_fst_quad_two f) (hpath _ w)).resolve_left hw,
