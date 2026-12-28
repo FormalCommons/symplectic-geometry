@@ -226,13 +226,18 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
       (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)
     (Homeomorph.subtype_apply_coe _ _) (ContinuousLinearEquiv.refl ℝ _)
     (𝒜.kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph I J hfJ)
+  -- `key` writes `φ_S` as `TopCat.ofHom φ_S.toContinuousMap` in the pushforward, in
+  -- `pushforwardSheafComposeIso` and as the map `i'` of the base change square, where the statement
+  -- writes `(TopCat.isoOfHomeo φ_S).hom`: `refine` matches the two by unfolding
+  -- `TopCat.isoOfHomeo`, and `rw [key]` would fail
   refine key.trans ?_
   -- the twist by the base change of the identity of the orientation line is the identity,
   -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
   simp [regLocusBoundaryOrientationSheafIso_def]
-  -- `rfl`: the map `i` of the base change square is `TopCat.ofHom` of `φ_J` in `key` and
-  -- `(TopCat.isoOfHomeo φ_J).hom` here, the form of the source of
-  -- `regLocusBoundaryOrientationSheafIso`; the two agree by unfolding `TopCat.isoOfHomeo`
+  -- `rfl`: in `key` the maps `i` and `i'` of the base change square are `TopCat.ofHom` of `φ_J`
+  -- and of `φ_S`, and here they are `(TopCat.isoOfHomeo φ_J).hom`, the form of the source of
+  -- `regLocusBoundaryOrientationSheafIso`, and `(TopCat.isoOfHomeo φ_S).hom`; the two forms agree
+  -- by unfolding `TopCat.isoOfHomeo`
   rfl
 
 /-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where
@@ -322,10 +327,10 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
     (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
       (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
         hf)).inv.naturality_assoc]
-  simp only [Functor.comp_map, ← Category.assoc]
-  refine eq_whisker (eq_whisker ?_ _) _
-  simp only [Category.assoc]
-  -- move the slice isomorphism of the boundary slice to the end on both sides
+  rw [Functor.comp_map]
+  -- both sides now end with the transports along the boundary slice homeomorphism and `θ`; move
+  -- the slice isomorphism of the boundary slice in front of them on both sides, and cancel the
+  -- three trailing morphisms in one reassociation
   have hc := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
       (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
     ((TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) hθ).inv.naturality
@@ -333,13 +338,13 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
         hf).boundary.sliceOrientationSheafIso k).hom)
   simp only [Functor.map_comp, Functor.comp_map] at hc
   refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
-    hc))))).symm
+    ((reassoc_of% hc) _)))))).symm
   rw [(TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) _ _).hom.naturality_assoc, Functor.comp_map,
     (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
       (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
-        hf)).inv.naturality]
+        hf)).inv.naturality_assoc]
   simp only [← Category.assoc]
-  refine eq_whisker ?_ _
+  refine eq_whisker (eq_whisker (eq_whisker ?_ _) _) _
   simp only [Category.assoc]
   -- paste the base change morphisms of the squares of `φ_S`, `φ_J` and of the slice inclusions;
   -- `hsq` is the square of `φ_S` and `φ_J`, and `O` the orientation sheaf of `∂X_J^reg`
