@@ -14,42 +14,48 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Extension
 
 /-!
-# The cylinder MF-set of an ordered triangulation
+# The cylinder MF-set of a triangulation
 
-For an MF-set `Y` and a triangulation `τ : Y.Triangulation` that is ordered
-(`SymplecticGeometry.MFSet.Triangulation.IsOrdered`), this file defines the MF-set
-`SymplecticGeometry.MFSet.triangulationCylinder τ hτ`. It has three kinds of indices
-(`SymplecticGeometry.MFSet.TriangulationCylinderIdx`): a copy `zero i` of each index of `Y`, with
-the cell `Y.cell i`, at the end `0`; the cylinder `cyl i` on the triangulated cell `τ.cell i`,
-which is isomorphic to `Y.cell i` through `τ.cellIso i`; and the standard simplex `one n` of each
-dimension `n`, at the end `1`. The faces are as follows.
+For an MF-set `Y`, a triangulation `τ : Y.Triangulation` and an MF-set `S`, an assignment of the
+simplices of `τ` to `S` (`SymplecticGeometry.MFSet.Triangulation.SimplexAssignment`) gives, for
+each index `i` of `Y` and each simplex `σ` of the triangulation of `τ.cell i`, an index
+`a.idx i σ` of `S` and an identification `a.iso i σ` of the standard simplex on the vertices of
+`σ` with its cell, compatible with the faces of simplices and with the face identifications of
+`τ`. This file defines the MF-set `SymplecticGeometry.MFSet.triangulationCylinder a`. It has three
+kinds of indices (`SymplecticGeometry.MFSet.TriangulationCylinderIdx`): a copy `zero i` of each
+index of `Y`, with the cell `Y.cell i`, at the end `0`; the cylinder `cyl i` on the triangulated
+cell `τ.cell i`, which is isomorphic to `Y.cell i` through `τ.cellIso i`; and a copy `one k` of
+each index of `S`, with the cell `S.cell k`, at the end `1`. The faces are as follows.
 
-* On the copy of `Y`, the faces are those of `Y`.
-* On the standard simplices, the faces are those of the standard simplicial MF-set
-  `SymplecticGeometry.MFSet.simplicial`, through `PLCell.simplexFaceIso`.
+* On the copies of `Y` and of `S`, the faces are those of `Y` and of `S`.
 * On the cylinder of `i`, the face at `s × {0}` is the copy of `Y.faceIdx i s`, through
   `PLCell.cylinderFaceAtZeroIso s`, the face identification `τ.faceIso i s` of the triangulated
   cells and the inverse of `τ.cellIso`; the face at `s × Δ¹` is the cylinder of `Y.faceIdx i s`,
   through `PLCell.cylinderFaceIntervalIso` and the cylinder (`PLCell.Iso.cylinder`) of
-  `τ.faceIso i s`, realized by `τ.vertexEquiv i s`; and the face at `σ × {1}` is the standard
-  simplex of dimension `σ.card - 1`, through `PLCell.cylinderFaceAtOneIso σ` and the increasing
-  identification `PLCell.stdSimplexIsoSimplex` of the standard simplex on the vertices of `σ`.
+  `τ.faceIso i s`, realized by `τ.vertexEquiv i s`; and the face at `σ × {1}` is the copy of
+  `a.idx i σ`, through `PLCell.cylinderFaceAtOneIso σ` and `a.iso i σ`.
 
-The axioms of an MF-set follow from those of `Y` and of `MFSet.simplicial`. On the cylinders, the
-faces at `s × Δ¹` use the face axioms of the cylinders of the face identifications of `τ`
+The axioms of an MF-set follow from those of `Y` and of `S` and from the compatibilities of `a`.
+On the cylinders, the faces at `s × Δ¹` use the face axioms of the cylinders of the face
+identifications of `τ`
 (`SymplecticGeometry.MFSet.Triangulation.cylinder_face_comp_cylinder_faceIso`,
 `SymplecticGeometry.MFSet.Triangulation.cylinderFaceIntervalIso_top_comp_cylinder_faceIso`),
 together with the compatibilities of the identifications of the faces of a cylinder with faces of
 faces (`SymplecticGeometry.PLCell.faceFaceIso_comp_cylinderFaceIntervalIso`,
-`SymplecticGeometry.PLCell.Iso.cylinder_face_interval_comp_cylinderFaceIntervalIso` and the
-statements of `SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Simplex`). The
-two cases that end at the copy of `Y`, at strata `w × {0}`, are compared on points, through the
-face axiom of `Y` in the form `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`. At a
-stratum `ρ × {1}` of the face at `s × Δ¹`, the cylinder of `τ.faceIso i s` maps the vertices of
-`ρ` by `τ.vertexEquiv i s`, and the standard simplices at the two sides agree because this
-equivalence is increasing on `ρ`: this is where the hypothesis that `τ` is ordered is used.
+`SymplecticGeometry.PLCell.Iso.cylinder_face_interval_comp_cylinderFaceIntervalIso`). The two
+cases that end at the copy of `Y`, at strata `w × {0}`, are compared on points, through the face
+axiom of `Y` in the form `SymplecticGeometry.MFSet.faceIso_faceIso_apply_of_eq`.
 
-The case of the standard simplicial MF-set with its standard triangulation
+The cylinder between `Y` and the standard simplices is the case of the standard simplicial MF-set
+`SymplecticGeometry.MFSet.simplicial`, for `τ` ordered, with the assignment by dimension
+`SymplecticGeometry.MFSet.Triangulation.simplicialAssignment`: a simplex `σ` goes to the standard
+simplex of dimension `σ.card - 1`, through the increasing identification
+`PLCell.stdSimplexIsoSimplex`. Its compatibility with the faces of `τ` uses the statements of
+`SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.FaceAtOne.Simplex`: at a stratum
+`ρ × {1}` of the face at `s × Δ¹`, the cylinder of `τ.faceIso i s` maps the vertices of `ρ` by
+`τ.vertexEquiv i s`, and the standard simplices at the two sides agree because this equivalence is
+increasing on `ρ`: this is where the hypothesis that `τ` is ordered is used. The case of
+`SymplecticGeometry.MFSet.simplicial` with its standard triangulation
 (`SymplecticGeometry.MFSet.simplicialTriangulation`), whose cells are the standard simplices and
 their cylinders, is read through the standard simplices in
 `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.SimplicialCylinder`. Such cylinders
@@ -57,19 +63,18 @@ between an MF-set and the standard simplices appear in Pardon's proof of
 [Pardon2016, Lemma 8.7.7].
 
 The two ends, `SymplecticGeometry.MFSet.triangulationCylinderι₀ : Y ⟶ _` and
-`SymplecticGeometry.MFSet.triangulationCylinderι₁ : MFSet.simplicial ⟶ _`, are the identity on
-cells. They are injective on indices with disjoint images, so the morphism
-`SymplecticGeometry.MFSet.sigmaDesc` from the coproduct of `Y` and `MFSet.simplicial` that they
-give is injective on indices.
+`SymplecticGeometry.MFSet.triangulationCylinderι₁ : S ⟶ _`, are the identity on cells. They are
+injective on indices with disjoint images, so the morphism `SymplecticGeometry.MFSet.sigmaDesc`
+from the coproduct of `Y` and `S` that they give is injective on indices.
 
-When the cells of `Y` are collared, so are those of `triangulationCylinder τ hτ`
+When the cells of `Y` and of `S` are collared, so are those of `triangulationCylinder a`
 (`SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`): `τ.cellIso i` carries a
 collar of `Y.cell i` to `τ.cell i`, and the cylinder of a collared cell is collared
 (`SymplecticGeometry.PLCell.IsCollared.cylinder`). So if `Z` is saturated, the extension property
 `SymplecticGeometry.MFSet.IsSaturated.exists_comp_eq_of_injective`, applied along the morphism from
 the coproduct of the two ends, extends the morphism from that coproduct to `Z` given by any
-`f : Y ⟶ Z` and `g : MFSet.simplicial ⟶ Z`. This gives a morphism
-`triangulationCylinder τ hτ ⟶ Z` that is `f` at the end `0` and `g` at the end `1`
+`f : Y ⟶ Z` and `g : S ⟶ Z`. This gives a morphism `triangulationCylinder a ⟶ Z` that is `f` at
+the end `0` and `g` at the end `1`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`). For `Y` saturated and
 `f := 𝟙 Y` it is a retraction onto `Y`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`); for the cylinder
@@ -81,9 +86,13 @@ on dimension.
 
 ## Main definitions
 
+* `SymplecticGeometry.MFSet.Triangulation.SimplexAssignment`: an assignment of the simplices of a
+  triangulation to an MF-set, compatible with faces.
+* `SymplecticGeometry.MFSet.Triangulation.simplicialAssignment`: the assignment by dimension of
+  the simplices of an ordered triangulation to the standard simplicial MF-set.
 * `SymplecticGeometry.MFSet.TriangulationCylinderIdx`: the indices.
-* `SymplecticGeometry.MFSet.triangulationCylinder`: the cylinder MF-set of an ordered
-  triangulation.
+* `SymplecticGeometry.MFSet.triangulationCylinder`: the cylinder MF-set of a triangulation with an
+  assignment of its simplices.
 * `SymplecticGeometry.MFSet.triangulationCylinderι₀`,
   `SymplecticGeometry.MFSet.triangulationCylinderι₁`: the inclusions of the two ends.
 * `SymplecticGeometry.MFSet.triangulationCylinderEnds`,
@@ -101,14 +110,14 @@ on dimension.
   inclusions are injective on indices, with disjoint images.
 * `SymplecticGeometry.MFSet.sigmaDesc_triangulationCylinderEndsι_injective`: the morphism from the
   coproduct of the two ends given by the two inclusions is injective on indices.
-* `SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`: the cylinder MF-set of a
-  triangulation of an MF-set with collared cells has collared cells.
-* `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`: for `Y` with collared
-  cells, `Z` saturated, `f : Y ⟶ Z` and `g : MFSet.simplicial ⟶ Z`, a morphism
-  `triangulationCylinder τ hτ ⟶ Z` that is `f` at the end `0` and `g` at the end `1`.
+* `SymplecticGeometry.MFSet.hasCollaredCells_triangulationCylinder`: if `Y` and `S` have collared
+  cells, so does the cylinder MF-set.
+* `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`: for `Y` and `S` with
+  collared cells, `Z` saturated, `f : Y ⟶ Z` and `g : S ⟶ Z`, a morphism
+  `triangulationCylinder a ⟶ Z` that is `f` at the end `0` and `g` at the end `1`.
 * `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`: for `Y`
-  saturated and `f : MFSet.simplicial ⟶ Y`, a morphism `triangulationCylinder τ hτ ⟶ Y` that is
-  `𝟙 Y` at the end `0` and `f` at the end `1`.
+  saturated, `S` with collared cells and `f : S ⟶ Y`, a morphism `triangulationCylinder a ⟶ Y`
+  that is `𝟙 Y` at the end `0` and `f` at the end `1`.
 
 ## References
 
