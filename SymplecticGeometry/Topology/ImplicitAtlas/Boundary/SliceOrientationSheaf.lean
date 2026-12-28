@@ -299,22 +299,36 @@ theorem regLocusBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
     hf).boundary.chartedSpace
   let := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
     h).chartedSpace
-  -- `hθ` in the form of the source of the transports, through `TopCat.isoOfHomeo`
-  have hθ : (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-        (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
-          hf).boundarySliceHomeomorph).hom ≫
-      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-        (𝒜.regLocusSliceBoundaryHomeomorph h hf)).hom =
-      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _) ((𝒜.regLocusBoundaryHomeomorph J
-        hfJ).sets (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)).hom :=
-    𝒜.ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph h hf
-  have hτ := orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_of_comp_eq k 𝓘I 𝓘I
-    (modelWithCornersHalfSpaceOrSelf (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
-    rfl (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) _ _ _ hθ
+  have hθ := 𝒜.ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph h hf
+  -- the splitting of the transport along `φ_S`, with its composites written along
+  -- `TopCat.ofHom` as in `hθ` and in the rest of the goal; the lemma states it along
+  -- `TopCat.isoOfHomeo`, which unfolds to this form
+  have hτ : (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k 𝓘I
+        (modelWithCornersHalfSpaceOrSelf
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+        (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
+        ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
+          (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)).hom =
+      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) hθ).inv.app _ ≫
+        (TopCat.Sheaf.pushforward _
+            (TopCat.ofHom (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap)).map
+          (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k 𝓘I 𝓘I rfl
+            (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+              hf).boundarySliceHomeomorph).hom ≫
+        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k 𝓘I
+          (modelWithCornersHalfSpaceOrSelf
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+          (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
+          (𝒜.regLocusSliceBoundaryHomeomorph h hf)).hom :=
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_of_comp_eq k 𝓘I 𝓘I
+      (modelWithCornersHalfSpaceOrSelf (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+      rfl (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) _ _ _ hθ
   have hτ' := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
       (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map hτ
-  simp only [Functor.map_comp] at hτ'
-  erw [hτ']
+  -- `erw`: the transport along `θ` has its source along `TopCat.isoOfHomeo`
+  erw [Functor.map_comp, Functor.map_comp] at hτ'
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    (whisker_eq _ hτ')))))).symm
   -- the transport along the boundary slice homeomorphism, across models of one vector space
   -- the lemma's name is too long to be indented
   have hβ :=
@@ -326,7 +340,12 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
       (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
         hf)).inv.naturality_assoc]
   simp only [← Category.assoc]
+  -- `erw`: `simp` stops where the objects of two composites agree only up to unfolding
+  erw [← Category.assoc, ← Category.assoc, ← Category.assoc]
   refine eq_whisker (eq_whisker ?_ _) _
+  simp only [Category.assoc]
+  -- `erw`: as above
+  erw [Category.assoc]
   simp only [Category.assoc]
   -- move the slice isomorphism of the boundary slice to the end on both sides
   have hc := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
