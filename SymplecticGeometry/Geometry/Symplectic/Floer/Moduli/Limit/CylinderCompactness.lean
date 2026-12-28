@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.UniformSpace.LocallyUniformConvergence
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
-import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
+import TauCeti.Geometry.Symplectic.Floer.Compactness.CompactSet
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Translation
 import TauCeti.MeasureTheory.Group.Integral
 import TauCeti.MeasureTheory.Integral.Bochner.PeriodicStrip

@@ -17,7 +17,7 @@ import SymplecticGeometry.MeasureTheory.Integral.BallCircleAverage
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
 import TauCeti.MeasureTheory.Measure.Haar.Average
 import TauCeti.MeasureTheory.Measure.OpenPos
-import TauCeti.RingTheory.MvPolynomial.LineRestriction
+import TauCeti.RingTheory.MvPolynomial.Line.Restriction
 
 /-!
 # Averages of `log ‖P‖` over balls for complex polynomials

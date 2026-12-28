@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.MeasureTheory.Function.LpSection.Measurable
+public import TauCeti.MeasureTheory.Function.LpSection.Measurable.Basic
 
 /-!
 # Measurable sections: absolutely continuous measures and continuity on a measurable set

@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.FiniteTrivializingCover
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 import SymplecticGeometry.Topology.VectorBundle.LineBundle
-import TauCeti.Topology.VectorBundle.Section
+import TauCeti.Topology.VectorBundle.Section.Basic
 
 /-!
 # Classifying maps of line bundles to projective spaces

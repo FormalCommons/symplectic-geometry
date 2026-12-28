@@ -12,7 +12,7 @@ import Mathlib.Analysis.Normed.Affine.AddTorsor
 import Mathlib.Topology.Algebra.MvPolynomial
 import SymplecticGeometry.Algebra.MvPolynomial.Degrees
 import SymplecticGeometry.Analysis.Polynomial.Markov
-import TauCeti.RingTheory.MvPolynomial.LineRestriction
+import TauCeti.RingTheory.MvPolynomial.Line.Restriction
 import TauCeti.Topology.Algebra.MvPolynomial.Nonvanishing
 
 /-!

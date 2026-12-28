@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import TauCeti.Algebra.Polynomial.Coeff.Basic
-import TauCeti.RingTheory.MvPolynomial.LineRestriction
+import TauCeti.RingTheory.MvPolynomial.Line.Restriction
 
 /-!
 # Zeros of a multivariate polynomial on a line
