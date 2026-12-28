@@ -49,7 +49,9 @@ $S^1$-MF-set, for the products of Pardon [Pardon2016, §8.7].
 * `SymplecticGeometry.CircleMFSet.prodRight`: the product with a circle MF-set on the right, as a
   functor.
 * `SymplecticGeometry.CircleMFSet.instRightLinearProdRight`: it is right-linear for the action of
-  MF-sets, with the mixed associator as structure map.
+  MF-sets, with the mixed associator as structure map. The simp lemmas
+  `SymplecticGeometry.CircleMFSet.prodRight_δᵣ` and `SymplecticGeometry.CircleMFSet.prodRight_μᵣ`
+  rewrite its structure maps `δᵣ` and `μᵣ` to `prodMFSetRightComm Y M Y'` and its inverse.
 
 ## Main results
 
@@ -227,6 +229,22 @@ instance instRightLinearProdRight : (prodRight.{v} Y').RightLinear MFSet.{0} whe
   μᵣ_unitality Y := by
     rw [Iso.eq_inv_comp]
     exact prodMFSetRightComm_hom_comp_prodMFSetPoint_hom Y Y'
+
+/-- The oplax structure map `δᵣ Y M` of `prodRight Y'` is the mixed associator
+`(prodMFSetRightComm Y M Y').hom`. -/
+@[simp]
+theorem prodRight_δᵣ (Y : CircleMFSet.{v}) (M : MFSet.{0}) :
+    Functor.OplaxRightLinear.δᵣ (prodRight Y') (C := MFSet.{0}) Y M =
+      (prodMFSetRightComm Y M Y').hom :=
+  (rfl)
+
+/-- The lax structure map `μᵣ Y M` of `prodRight Y'` is the inverse
+`(prodMFSetRightComm Y M Y').inv` of the mixed associator. -/
+@[simp]
+theorem prodRight_μᵣ (Y : CircleMFSet.{v}) (M : MFSet.{0}) :
+    Functor.LaxRightLinear.μᵣ (prodRight Y') (C := MFSet.{0}) Y M =
+      (prodMFSetRightComm Y M Y').inv :=
+  (rfl)
 
 end CircleMFSet
 
