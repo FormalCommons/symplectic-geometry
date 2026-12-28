@@ -474,6 +474,12 @@ def plumbComponent (q : Fin 4 ↪ L) : C.V :=
   (C.exists_pairwise_ne_pointToward q).choose
 
 omit [Fintype L] in
+/-- The definition of the component on which the cross ratio of a quadruple is computed. -/
+theorem plumbComponent_def (q : Fin 4 ↪ L) :
+    C.plumbComponent q = (C.exists_pairwise_ne_pointToward q).choose :=
+  (rfl)
+
+omit [Fintype L] in
 /-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `plumbComponent C q` are pairwise
 distinct. -/
 theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
