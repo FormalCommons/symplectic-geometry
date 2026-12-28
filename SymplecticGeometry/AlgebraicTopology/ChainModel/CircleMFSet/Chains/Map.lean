@@ -113,6 +113,7 @@ theorem postcomp_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c �
 
 /-- The restriction of the composite of `σ` with `f` to the face at a stratum of the base cell is
 the composite of the restriction of `σ` with `f`. -/
+@[simp]
 theorem faceAt_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
     {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx) :
     (σ.postcomp f hf).faceAt t = (σ.faceAt t).postcomp f hf :=
