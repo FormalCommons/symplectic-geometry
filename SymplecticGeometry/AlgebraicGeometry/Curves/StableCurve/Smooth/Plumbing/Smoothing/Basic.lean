@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # The tree of spheres smoothed at the nodes with nonzero gluing parameter
