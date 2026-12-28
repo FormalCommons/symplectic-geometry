@@ -358,6 +358,18 @@ theorem prod_faceShift_apply (p : Y.base.ι × Y'.base.ι) (s : ((Y.prodBase Y')
       (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1 x.property).1).2⟩ :=
   faceShift_faceProdIso_faceProdIso Y Y' p s x
 
+/-- The face shift of the product of two circle MF-sets at the stratum `(s, ⊤)` of the cell of
+`p` is the face shift of `Y'` at `s.2`, on the second coordinate of the point read through the
+face identifications `PLCell.faceProdCircleIso` and `PLCell.faceProdIso`. -/
+theorem prod_faceShift_eq_faceShift_faceProdCircleIso (p : Y.base.ι × Y'.base.ι)
+    (s : ((Y.base.prod Y'.base).cell p).Idx) (x : ((Y.prodBase Y').cell p).face (s, ⊤)) :
+    (Y.prod Y').faceShift p (s, ⊤) x = Y'.faceShift p.2 s.2
+      (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2
+        (PLCell.faceProdCircleIso ((Y.base.prod Y'.base).cell p) s x).1).2 :=
+  (prod_faceShift_apply Y Y' p (s, ⊤) x).trans (congrArg _ (Subtype.ext
+    ((PLCell.faceProdIso_apply_snd_coe _).trans
+      (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe x))).symm))
+
 /-- The circle cell of an index `p` of the product of two circle MF-sets is the product of the
 circle cells of `p.1` and of `p.2`. -/
 @[simp]
@@ -622,14 +634,14 @@ private theorem forgetProd_faceIso_comp_iso (p : Y.base.ι × Y'.base.ι)
     (PLCell.isPLMap_prod_snd.comp PLCell.isPLMap_prod_fst))]
   simp only [Category.assoc, PLCell.Iso.comp_prod_id]
   -- The two sides differ only in the map of that shear: the face shift of `Y.prod Y'`, which is
-  -- the face shift of `Y'` on the second coordinate (`prod_faceShift_apply`), but not by
-  -- definition.
+  -- the face shift of `Y'` on the second coordinate
+  -- (`prod_faceShift_eq_faceShift_faceProdCircleIso`), but not by definition.
   congr 2
   refine PLCell.circleShear_congr _ _ (funext fun x => ?_)
-  rw [prod_faceShift_apply]
   simp only [Function.comp_apply, CategoryTheory.comp_apply, PLCell.Iso.fst_prod_apply]
-  exact congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
-    (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe x))).symm)
+  -- `exact`: the bases of the circle cells are the cells of the bases by definition
+  -- (`circleCell_base`), which `simp` does not rewrite under the dependent face identifications.
+  exact prod_faceShift_eq_faceShift_faceProdCircleIso Y Y' p (s₁, s₂) x
 
 /-- The **comparison of the forgetful functor with the product of two circle MF-sets**: the
 isomorphism of MF-sets `forget.obj (Y.prod Y') ≅ forget.obj Y ⊗ forget.obj Y'` (the monoidal
@@ -848,22 +860,15 @@ private theorem prodBaseAssoc_faceIso_comp_iso (p : (Y.base.ι × Y'.base.ι) ×
         ((s₂, s₃), ⊤))]
   -- Products of composites are split, so that the decompositions of the faces of the face lemma
   -- of `prodAssocBaseIso` appear.
-  have hl : ∀ {X X' X'' Z Z' : PLCell.{0}} (f : X ⟶ X') (f' : X' ⟶ X'') (g : Z ⟶ Z'),
-      PLCell.Iso.prod (f ≫ f') g = PLCell.Iso.prod f (𝟙 Z) ≫ PLCell.Iso.prod f' g :=
-    fun _ _ _ => by rw [← PLCell.Iso.prod_comp, Category.id_comp]
-  have hr : ∀ {X X' Z Z' Z'' : PLCell.{0}} (f : X ⟶ X') (g : Z ⟶ Z') (g' : Z' ⟶ Z''),
-      PLCell.Iso.prod f (g ≫ g') = PLCell.Iso.prod (𝟙 X) g ≫ PLCell.Iso.prod f g' :=
-    fun _ _ _ => by rw [← PLCell.Iso.prod_comp, Category.id_comp]
-  simp only [hl, hr, Category.assoc]
+  simp only [PLCell.Iso.prod_comp_left, PLCell.Iso.prod_comp_right, Category.assoc]
   -- The outer shears move past the rest of these decompositions. Their shifts agree with those of
-  -- the face shifts of the products (`prod_faceShift_apply`), but not by definition.
+  -- the face shifts of the products (`prod_faceShift_eq_faceShift_faceProdCircleIso`), but not by
+  -- definition.
   rw [PLCell.circleShear_congr hA (hB.comp (PLCell.Iso.isPLMap
       (PLCell.Iso.prod (((Y.base.prod Y'.base).cell p.1).faceProdCircleIso (s₁, s₂))
         (𝟙 ((Y''.base.cell p.2).face s₃))))) (funext fun x => by
-      simp only [Function.comp_apply, prod_faceShift_apply, PLCell.Iso.hom_prod_apply, id_apply,
-        sub_left_inj]
-      exact congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
-        (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe _))).symm)),
+      simp only [Function.comp_apply, PLCell.Iso.hom_prod_apply, id_apply,
+        prod_faceShift_eq_faceShift_faceProdCircleIso]),
     PLCell.circleShear_comp_prod_assoc hB,
     PLCell.circleShear_congr hB (hC.comp (PLCell.Iso.isPLMap
       (PLCell.Iso.prod (PLCell.Iso.prod
@@ -875,10 +880,8 @@ private theorem prodBaseAssoc_faceIso_comp_iso (p : (Y.base.ι × Y'.base.ι) ×
       (PLCell.Iso.prod (𝟙 ((Y.base.cell p.1.1).face s₁))
         (((Y'.base.prod Y''.base).cell (p.1.2, p.2)).faceProdCircleIso (s₂, s₃)))))
       (funext fun x => by
-        simp only [Function.comp_apply, prod_faceShift_apply, PLCell.Iso.hom_prod_apply,
-          id_apply, sub_right_inj]
-        exact congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans
-          (congrArg Prod.snd (PLCell.faceProdCircleIso_apply_fst_coe _))).symm)),
+        simp only [Function.comp_apply, PLCell.Iso.hom_prod_apply, id_apply,
+          prod_faceShift_eq_faceShift_faceProdCircleIso]),
     PLCell.circleShear_comp_prod_assoc hE,
     PLCell.circleShear_congr hE (hF.comp (PLCell.Iso.isPLMap
       (PLCell.Iso.prod (𝟙 ((Y.base.cell p.1.1).face s₁))
@@ -890,7 +893,7 @@ private theorem prodBaseAssoc_faceIso_comp_iso (p : (Y.base.ι × Y'.base.ι) ×
   -- cells of the bases are the bases of the circle cells by definition.
   have key := CircleCell.prodAssocBaseIso_face_comp_faceProdIso (Y.circleCell p.1.1)
     (Y'.circleCell p.1.2) (Y''.circleCell p.2) s₁ s₂ s₃
-  simp only [hl, hr, Category.assoc] at key
+  simp only [PLCell.Iso.prod_comp_left, PLCell.Iso.prod_comp_right, Category.assoc] at key
   erw [reassoc_of% key]
   refine congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) ?_)))
   -- What is left is an equality of isomorphisms out of the product of the faces of the three
@@ -901,9 +904,14 @@ private theorem prodBaseAssoc_faceIso_comp_iso (p : (Y.base.ι × Y'.base.ι) ×
   rw [CircleCell.prodAssocBaseIso_apply ((Y.circleCell p.1.1).face s₁)
     ((Y'.circleCell p.1.2).face s₂) ((Y''.circleCell p.2).face s₃),
     CircleCell.prodAssocBaseIso_apply (Y.circleCell _) (Y'.circleCell _) (Y''.circleCell _)]
-  -- `erw`: the points are those of the bases of the circle cells, which are the cells of the
-  -- bases by definition.
-  repeat erw [PLCell.Iso.hom_prod_apply]
+  -- Twelve rewrites, one for each product of isomorphisms applied to a point. `simp` cannot do
+  -- them: the objects of these maps are the bases of the circle cells at the face indices of
+  -- `prodBase`, which are the faces of the cells of the bases only by unfolding `circleCell` and
+  -- `prodBase`; `rw` matches up to instances.
+  rw [PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply,
+    PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply,
+    PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply,
+    PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply]
   simp only [Function.comp_apply, PLCell.circleShear_apply, id_apply]
   have hsum : ∀ a a' a'' u v : AddCircle (1 : ℝ),
       a' - a'' + v + (a - a' + u) = a - a'' + (v + u) := fun _ _ _ _ _ => by abel
