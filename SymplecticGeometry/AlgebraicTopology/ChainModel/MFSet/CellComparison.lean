@@ -157,6 +157,19 @@ theorem faceIso_comp_cellMap {j k : J} (f : j ⟶ k) {i : (F.obj j).ι} {i' : (F
     simp
   exact key _ (cellMap_rfl F f i) _
 
+/-- For indices `i` of `F.obj j` and `i'` of `F.obj j'` with a common image under `f : j ⟶ k` and
+`g : j' ⟶ k`, the isomorphism of cells along `f` followed by the inverse of that along `g` does
+not change when both `f` and `g` are composed with a morphism `a : k ⟶ l`. -/
+theorem cellMap_comp_inv_cellMap_comp {j j' k l : J} {i : (F.obj j).ι} {i' : (F.obj j').ι}
+    (f : j ⟶ k) (g : j' ⟶ k) (a : k ⟶ l) {x : (F.obj k).ι} {y : (F.obj l).ι}
+    (hf : (F.map f).map i = x) (hg : (F.map g).map i' = x) (hfa : (F.map (f ≫ a)).map i = y)
+    (hga : (F.map (g ≫ a)).map i' = y) :
+    cellMap F f hf ≫ inv (cellMap F g hg) =
+      cellMap F (f ≫ a) hfa ≫ inv (cellMap F (g ≫ a) hga) := by
+  have ha : (F.map a).map x = y := by rw [← hfa, F.map_comp, comp_map, hf]
+  rw [← cellMap_comp F f a hf ha, ← cellMap_comp F g a hg ha]
+  simp only [IsIso.inv_comp, Category.assoc, IsIso.hom_inv_id_assoc]
+
 variable [IsFilteredOrEmpty J]
 
 /-- In a filtered diagram of MF-sets, the comparison of two cells through a common image does not
@@ -174,11 +187,10 @@ theorem cellMap_comp_inv_cellMap_eq {j j' k k' : J} {i : (F.obj j).ι} {i' : (F.
   have ha : (F.map α).map x = (F.map (f ≫ α)).map i := by rw [F.map_comp, comp_map, hf]
   have hb : (F.map β).map x' = (F.map (f ≫ α)).map i := by
     rw [hα, F.map_comp, comp_map, hf']
-  have e : ∀ {A B C D : PLCell.{u}} (a : A ⟶ C) (b : B ⟶ C) (c : C ⟶ D),
-      a ≫ inv b = (a ≫ c) ≫ inv (b ≫ c) := fun a b c => by simp
-  rw [e _ _ (cellMap F α ha), e _ _ (cellMap F β hb)]
-  simp only [cellMap_comp]
-  rw [cellMap_congr F hα _ (by rw [← hα])]
+  rw [cellMap_comp_inv_cellMap_comp F f g α hf hg rfl (by rw [F.map_comp, comp_map, hg, ha]),
+    cellMap_comp_inv_cellMap_comp F f' g' β hf' hg' (by rw [F.map_comp, comp_map, hf', hb])
+      (by rw [F.map_comp, comp_map, hg', hb])]
+  rw [cellMap_congr F hα _ (by rw [F.map_comp, comp_map, hf', hb])]
   congr 1
   rw [IsIso.inv_eq_inv]
   exact cellMap_congr F hβ _ _
