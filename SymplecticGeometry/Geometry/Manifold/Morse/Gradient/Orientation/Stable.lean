@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 import TauCeti.Dynamics.Flow.Stable
-import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 
 /-!
 # Coorientations of the stable sets of a negative gradient flow
@@ -76,20 +75,12 @@ theorem det_mapQ_mfderiv_negGradientFlow_pos (hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) y ∘L
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse : E →L[ℝ] E) : E →ₗ[ℝ] E),
       0 < LinearMap.det (L.mapQ L _ hL) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- the flow is jointly `C¹`, since `-∇f` is a `C¹` vector field
-  have hΦ : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1
-      (fun p : ℝ × M ↦ negGradientFlow g hf p.1 p.2) := by
-    simp only [negGradientFlow_apply]
-    have h := contMDiff_globalFlow_uncurry
-      (isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)) le_rfl
-      (contMDiff_neg_mgradient_one hf)
-    simp only [globalFlow_apply] at h
-    exact_mod_cast h
+  -- the flow is jointly `C¹`, since `f` is `C²`
+  have hΦ := contMDiff_negGradientFlow_uncurry g hf le_rfl (by exact_mod_cast hf)
+  have hΦd (t : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (negGradientFlow g hf t) := hΦ.curry_right
   have hS := Flow.isInvariant_stableSet (negGradientFlow g hf) q
   have hye : y ∈ e.source := by simpa using hsrc 0 left_mem_uIcc
-  have hL := Flow.le_comap_mfderiv_comp_inverse_of_isSliceChart
-    (fun t ↦ hΦ.comp (contMDiff_const.prodMk contMDiff_id)) hS he hslice
+  have hL := Flow.le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice
     L.isClosed_of_finiteDimensional hy hye (hsrc s right_mem_uIcc)
   exact ⟨hL, Flow.det_mapQ_mfderiv_comp_inverse_pos hΦ hS he hslice hy hsrc hL⟩
 

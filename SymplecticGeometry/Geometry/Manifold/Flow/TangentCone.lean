@@ -106,7 +106,7 @@ starting at the identity preserves orientations: the readings of the differentia
 public section
 
 open Filter TauCeti
-open scoped Manifold Topology
+open scoped Manifold
 
 namespace Flow
 
@@ -262,14 +262,14 @@ end Quotient
 
 section SliceChart
 
-/-! ### The normal maps read in a slice chart -/
+/-! ### The time maps, read in a slice chart, preserve its slice -/
 
 variable [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) 1 M] {e : OpenPartialHomeomorph M E}
   {L : Submodule ℝ E}
 
 omit [IsManifold I 1 M]
 
-/-- **The normal maps of an invariant set preserve the slice of a slice chart.** Let `S` be
+/-- **The time maps, read in a slice chart of an invariant set, preserve its slice.** Let `S` be
 invariant under `Φ`, whose time maps are `C¹`, and `e` a chart of the maximal `C¹` atlas that
 flattens `S` onto a closed subspace `L`. If `y ∈ S` and `Φ u y` both lie in the source of `e`, then
 the differential of `Φ u` at `y`, read in `e` at both ends, maps `L` into itself. -/
@@ -294,42 +294,6 @@ theorem le_comap_mfderiv_comp_inverse_of_isSliceChart
     exact Submodule.mem_map_of_mem hw
   exact hslice.mfderiv_mem_of_mem_span one_ne_zero he hL hue (hS u hy) h2
 
-/-- The differential of `Φ u` at `y`, read in a chart `e` of the maximal `C¹` atlas at both ends,
-depends continuously on `u` on a set of times at which `Φ u y` stays in the source of `e`, when
-`Φ` is jointly `C¹`. -/
-private theorem continuousOn_mfderiv_comp_inverse [FiniteDimensional ℝ E]
-    (hΦ : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1 (fun p : ℝ × M ↦ Φ p.1 p.2))
-    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {T : Set ℝ}
-    (hT : ∀ u ∈ T, Φ u y ∈ e.source) :
-    ContinuousOn (fun u ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (Φ u y) ∘L
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ u) y ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse :
-        E →L[ℝ] E)) T := by
-  intro u hu
-  refine ContinuousAt.continuousWithinAt ?_
-  have hF : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1
-      (Function.uncurry fun (u : ℝ) (z : M) ↦ e (Φ u z)) (u, y) :=
-    (contMDiffAt_of_mem_maximalAtlas he (hT u hu)).comp (u, y) (hΦ (u, y))
-  obtain ⟨B, hB⟩ : ∃ B : E →L[ℝ] E, (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse = B := ⟨_, rfl⟩
-  have hc0 : ContinuousAt (Y := E →L[ℝ] E)
-      (fun u' ↦ mvfderiv 𝓘(ℝ, E) (fun z ↦ e (Φ u' z)) y) u :=
-    (continuousAt_clm_apply (𝕜 := ℝ) (E := E) (F := E)).2 fun v ↦
-      hF.continuousAt_mvfderiv_uncurry_apply (g := fun _ ↦ y) (V := fun _ ↦ v) continuousAt_const
-  have hc := ((ContinuousLinearMap.compL ℝ E E E).flip B).continuous.continuousAt.comp hc0
-  have hev : ∀ᶠ u' in 𝓝 u, Φ u' y ∈ e.source :=
-    ((hΦ.continuous.comp (continuous_id.prodMk continuous_const)).continuousAt (x := u)
-      |>.preimage_mem_nhds (e.open_source.mem_nhds (hT u hu)))
-  refine hc.congr (hev.mono fun u' hu' ↦ ?_)
-  have hΦu : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (Φ u') := hΦ.comp (contMDiff_const.prodMk contMDiff_id)
-  have hcomp := mfderiv_comp y (mdifferentiableAt_of_mem_maximalAtlas he hu')
-    (hΦu.mdifferentiableAt one_ne_zero)
-  -- `hc` is stated with `mvfderiv` of `fun z ↦ e (Φ u' z)`, which is by definition the `mfderiv`
-  -- of `e ∘ Φ u'` that the chain rule `hcomp` expands; `erw` crosses the same identification.
-  change ((ContinuousLinearMap.compL ℝ E E E).flip B)
-    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (e ∘ Φ u') y) = _
-  erw [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply, hcomp]
-  rw [← hB]
-  rfl
-
 /-- **The flow preserves the coorientation of an invariant set read in a slice chart.** Let `Φ` be
 a jointly `C¹` flow on a manifold modelled on a finite-dimensional real space `E`, `S` a set
 invariant under `Φ`, and `e` a chart of the maximal `C¹` atlas that flattens `S` onto a subspace
@@ -350,7 +314,14 @@ theorem det_mapQ_mfderiv_comp_inverse_pos [FiniteDimensional ℝ E]
     hΦ.comp (contMDiff_const.prodMk contMDiff_id)
   have hye : y ∈ e.source := by simpa using hsrc 0 Set.left_mem_uIcc
   have hinv := isInvertible_mfderiv_chart he hye
-  refine isPreconnected_uIcc.det_mapQ_pos (continuousOn_mfderiv_comp_inverse hΦ he hsrc)
+  -- the readings in `e` of the differentials of `Φ u` depend continuously on `u`
+  have hc : ContinuousOn (fun u ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (Φ u y) ∘L
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Φ u) y ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).inverse :
+        E →L[ℝ] E)) (Set.uIcc 0 s) := fun u hu ↦ by
+    convert (((hΦ (u, y)).continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas (G := ⇑Φ) he
+      (hsrc u hu)).clm_comp continuousAt_const).continuousWithinAt using 1
+    exact funext fun u' ↦ (ContinuousLinearMap.comp_assoc _ _ _).symm
+  refine isPreconnected_uIcc.det_mapQ_pos hc
     (fun u hu ↦ (isInvertible_mfderiv_chart he (hsrc u hu)).comp
       (((Φ.isLocalDiffeomorphAt hΦd u y).isInvertible_mfderiv one_ne_zero).comp hinv.inverse))
     (fun u hu ↦ le_comap_mfderiv_comp_inverse_of_isSliceChart hΦd hS he hslice

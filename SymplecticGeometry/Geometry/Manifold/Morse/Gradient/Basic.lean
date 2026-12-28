@@ -58,7 +58,9 @@ properties. The Morse–Smale condition for it is in
   `Flow.exists_forall_eq_zero_of_apply_flow_mem_of_isCompl`); a point along
   whose orbit `f` is constant is critical
   (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
-  are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
+  are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`), and
+  so is the flow jointly in the time and the point
+  (`SymplecticGeometry.contMDiff_negGradientFlow_uncurry`).
 * `TauCeti.IsAdaptedPseudoGradient.flow_eq_negGradientFlow`: for any proof that `-∇f` is an
   adapted pseudo-gradient, such as `TauCeti.isAdaptedPseudoGradient_neg_mgradient` when `f` is
   smooth and `g` is Euclidean in a Morse chart at each critical point, its flow is the negative
@@ -313,6 +315,15 @@ theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff �
     {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) : y ∈ criticalPoints 𝓘(ℝ, E) f :=
   (forall_negGradientFlow_eq_self_iff g hf).1
     (negGradientFlow_apply_eq_self_of_forall_apply_eq g hf hy)
+
+/-- For a `C^(n+1)` function `f`, `1 ≤ n`, the negative gradient flow of `f` is jointly `C^n` in
+the time and the point. -/
+theorem contMDiff_negGradientFlow_uncurry (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ∞}
+    (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) :
+    ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) n (fun p : ℝ × M ↦ negGradientFlow g hf p.1 p.2) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [negGradientFlow]
+  exact contMDiff_globalFlow_uncurry _ hn (contMDiff_neg_mgradient hfn)
 
 /-- For a `C^(n+1)` function `f`, `1 ≤ n`, each time map of the negative gradient flow of `f` is
 `C^n`. -/
