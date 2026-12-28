@@ -408,6 +408,13 @@ theorem smoothingComponentEquiv_fst_marking_point_smoothing (l : L) :
       C.data.contractClass _ (C.marking.point l).1 :=
   (rfl)
 
+/-- The component of the mark of a label on the smoothed tree is the class of its component in
+`C`, as a component of the smoothed tree. -/
+theorem fst_marking_point_smoothing (l : L) :
+    ((C.smoothing τ h hy).marking.point l).1 =
+      (C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _ (C.marking.point l).1) :=
+  (Equiv.eq_symm_apply _).2 (C.smoothingComponentEquiv_fst_marking_point_smoothing τ h hy l)
+
 /-- The mark of a label on the smoothed tree sits at its position on the class. -/
 @[simp]
 theorem snd_marking_point_smoothing (l : L) :
