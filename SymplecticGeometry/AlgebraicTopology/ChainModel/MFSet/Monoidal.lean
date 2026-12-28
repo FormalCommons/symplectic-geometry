@@ -34,10 +34,11 @@ declarations, for use with `rw` and `simp only`. They are not simp lemmas: Mathl
 the simp normal form, so that Mathlib's simp lemmas for monoidal categories, such as
 `CategoryTheory.MonoidalCategory.whiskerLeft_rightUnitor`, apply to MF-sets.
 In their place, simp lemmas stated in the notation compute the indices and cells of `⊗` and
-`𝟙_` (`tensorObj_ι`, `tensorObj_cell`, `tensorUnit_ι`, `tensorUnit_cell`) and the maps of
+`𝟙_` (`tensorObj_ι`, `tensorObj_cell`, `tensorObj_faceIdx`, `tensorObj_faceIso`,
+`tensorUnit_ι`, `tensorUnit_cell`, `tensorUnit_faceIdx`, `tensorUnit_faceIso`) and the maps of
 indices and morphisms of cells of `⊗ₘ`, `◁`, `▷`, `α_`, `λ_`, `ρ_` and `β_`
 (`tensorHom_map`, `tensorHom_iso`, `associator_hom_map`, `braiding_inv_iso`, ...), following
-Mathlib's `CategoryTheory.MonoidalCategory.tensor_apply` and its neighbours for `Type`. They
+Mathlib's `CategoryTheory.tensor_apply` and its neighbours for `Type`. They
 match only `MFSet.ι`, `MFSet.cell`, `MFSet.Hom.map` and `MFSet.Hom.iso`, so they leave
 Mathlib's coherence lemmas free to apply.
 This is the symmetric monoidal structure on MF-sets of Pardon [Pardon2016, §8.7.1].
@@ -337,7 +338,7 @@ theorem rightUnitor_eq : ρ_ Y = prodPoint Y :=
 
 Each of these holds by definition. They are stated with Mathlib's notation, so that `simp`
 computes the indices, cells and morphisms of cells of the monoidal structure without leaving the
-simp normal form, in the manner of `CategoryTheory.MonoidalCategory.tensor_apply` for `Type`. -/
+simp normal form, in the manner of `CategoryTheory.tensor_apply` for `Type`. -/
 
 /-- The indices of the monoidal product of MF-sets are the pairs of indices. -/
 @[simp]
@@ -350,6 +351,26 @@ theorem tensorObj_ι : (Y ⊗ Z).ι = (Y.ι × Z.ι) :=
 theorem tensorObj_cell (p : Y.ι × Z.ι) : (Y ⊗ Z).cell p = (Y.cell p.1).prod (Z.cell p.2) :=
   (rfl)
 
+/-- In the monoidal product of MF-sets, the face of the cell of `p` at the stratum `s` has the
+pair of the face indices of `p.1` at `s.1` and of `p.2` at `s.2`. -/
+@[simp]
+theorem tensorObj_faceIdx (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (Z.cell p.2)).Idx) :
+    (Y ⊗ Z).faceIdx p s = (Y.faceIdx p.1 (s : (Y.cell p.1).Idx × (Z.cell p.2).Idx).1,
+      Z.faceIdx p.2 (s : (Y.cell p.1).Idx × (Z.cell p.2).Idx).2) :=
+  (rfl)
+
+/-- In the monoidal product of MF-sets, the face of the cell of `p` at the stratum `s` is
+identified with the cell of its index by `PLCell.faceProdIso`, followed by the product of the face
+identifications of `Y` at `s.1` and of `Z` at `s.2`. -/
+@[simp]
+theorem tensorObj_faceIso (p : Y.ι × Z.ι) (s : ((Y.cell p.1).prod (Z.cell p.2)).Idx) :
+    (Y ⊗ Z).faceIso p s =
+      (PLCell.faceProdIso (Y.cell p.1) (Z.cell p.2) s.1 s.2 ≫
+        (Y.faceIso p.1 s.1).prod (Z.faceIso p.2 s.2) :
+        ((Y.cell p.1).prod (Z.cell p.2)).face s ⟶
+          (Y.cell (Y.faceIdx p.1 s.1)).prod (Z.cell (Z.faceIdx p.2 s.2))) :=
+  (rfl)
+
 /-- The indices of the monoidal unit of MF-sets are the elements of `PUnit`. -/
 @[simp]
 theorem tensorUnit_ι : (𝟙_ MFSet.{u}).ι = PUnit.{u + 1} :=
@@ -358,6 +379,21 @@ theorem tensorUnit_ι : (𝟙_ MFSet.{u}).ι = PUnit.{u + 1} :=
 /-- The cell of the monoidal unit of MF-sets is the standard `0`-simplex. -/
 @[simp]
 theorem tensorUnit_cell (i : (𝟙_ MFSet.{u}).ι) : (𝟙_ MFSet.{u}).cell i = PLCell.simplex.{u} 0 :=
+  (rfl)
+
+/-- The face of the monoidal unit of MF-sets has the only index of the unit. -/
+@[simp]
+theorem tensorUnit_faceIdx (i : (𝟙_ MFSet.{u}).ι) (s : (PLCell.simplex.{u} 0).Idx) :
+    (𝟙_ MFSet.{u}).faceIdx i s = PUnit.unit :=
+  (rfl)
+
+/-- The face of the monoidal unit of MF-sets is identified with the unit by
+`PLCell.simplexFaceIso 0`. -/
+@[simp]
+theorem tensorUnit_faceIso (i : (𝟙_ MFSet.{u}).ι) (s : (PLCell.simplex.{u} 0).Idx) :
+    (𝟙_ MFSet.{u}).faceIso i s = PLCell.simplexFaceIso 0 s ≫ eqToHom (congrArg PLCell.simplex
+      ((PLCell.simplex_dim s).symm.trans
+        ((congrArg _ (Subsingleton.elim s ⊤)).trans PLCell.simplex_dim_top))) :=
   (rfl)
 
 variable {Y Z} in

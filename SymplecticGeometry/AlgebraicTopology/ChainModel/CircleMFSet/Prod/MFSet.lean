@@ -53,7 +53,8 @@ the action to these declarations, for use with `rw` and `simp only`. They are no
 Mathlib's notation is the simp normal form, so that Mathlib's simp lemmas for actions, such as
 `CategoryTheory.MonoidalCategory.MonoidalRightAction.actionHom_rightUnitor`, apply to this one.
 In their place, simp lemmas stated in the notation compute the base, space and map of `⊙ᵣ`
-(`actionObj_base`, `actionObj_space`, `actionObj_map_apply`) and the maps of spaces, morphisms
+(`actionObj_base`, `actionObj_space`, `actionObj_map_apply`, `actionObj_faceShift_apply`,
+`actionObj_circleCell`) and the maps of spaces, morphisms
 of bases and shifts of `⊙ᵣₘ`, `⊵ᵣ`, `⊴ᵣ`, `αᵣ` and `ρᵣ` (`actionHom_base`,
 `actionAssocIso_hom_base`, `actionUnitIso_inv_shift_apply`, ...); the bases are stated with the
 monoidal notation of MF-sets, such as `Y.base ⊗ M`, so that they stay in simp normal form.
@@ -758,6 +759,24 @@ theorem actionObj_space : (Y ⊙ᵣ M).space = Y.space :=
 @[simp]
 theorem actionObj_map_apply (p : Y.base.ι × M.ι) (x : (Y.base.cell p.1).prod (M.cell p.2)) :
     (Y ⊙ᵣ M).map p x = Y.map p.1 x.1 :=
+  (rfl)
+
+/-- The face shift of the action of an MF-set on a circle MF-set `Y` at a stratum `s` of the cell
+of `p` is the face shift of `Y` at `s.1`, on the first coordinate of the point through
+`PLCell.faceProdIso`. -/
+@[simp]
+theorem actionObj_faceShift_apply (p : Y.base.ι × M.ι)
+    (s : ((Y.base.cell p.1).prod (M.cell p.2)).Idx)
+    (x : ((Y.base.cell p.1).prod (M.cell p.2)).face s) :
+    (Y ⊙ᵣ M).faceShift p s x =
+      Y.faceShift p.1 s.1 (PLCell.faceProdIso (Y.base.cell p.1) (M.cell p.2) s.1 s.2 x).1 :=
+  (rfl)
+
+/-- The circle cell of an index `p` of the action of an MF-set on a circle MF-set is the product
+of the circle cell of `p.1` with the cell of `p.2`. -/
+@[simp]
+theorem actionObj_circleCell (p : Y.base.ι × M.ι) :
+    (Y ⊙ᵣ M).circleCell p = (Y.circleCell p.1).prodCell (M.cell p.2) :=
   (rfl)
 
 variable {Y M}
