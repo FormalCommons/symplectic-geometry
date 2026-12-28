@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 
 /-!
 # A new mark at a point of a tree of spheres that is not special
@@ -76,6 +76,11 @@ theorem marking_point_markAt_none : (C.markAt v z hz).marking.point none = ⟨v,
 theorem marking_point_markAt_some (l : L) :
     (C.markAt v z hz).marking.point (some l) = C.marking.point l := by
   rw [marking_withMarking, Marking.point_optionElim_some]
+
+/-- The flag points of the tree with the new mark are those of `C`. -/
+theorem specialPoint_inl_markAt (e : C.Flag × Bool) :
+    (C.markAt v z hz).marking.specialPoint (.inl e) = C.marking.specialPoint (.inl e) :=
+  (Marking.specialPoint_inl _ e).trans (Marking.specialPoint_inl _ e).symm
 
 /-- The special points of a component of the tree with the new mark are those in `C`, with `z`
 added when the component is `v`. -/
