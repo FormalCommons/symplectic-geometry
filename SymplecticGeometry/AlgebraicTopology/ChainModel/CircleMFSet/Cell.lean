@@ -312,6 +312,11 @@ def total : PLCell.{0} :=
 theorem total_def : X.total = X.base.prod PLCell.circle :=
   (rfl)
 
+/-- The greatest stratum of the total cell has dimension one more than that of the base. -/
+@[simp]
+theorem dim_top_total : X.total.dim ⊤ = X.base.dim ⊤ + 1 :=
+  (rfl)
+
 variable [MulAction Circle Y] [ContinuousSMul Circle Y]
 
 /-- The equivariant map of a circle cell, `(n, u) ↦ u • g n` on its total cell, where `u` acts
