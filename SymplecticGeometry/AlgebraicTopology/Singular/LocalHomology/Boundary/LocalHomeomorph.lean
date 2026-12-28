@@ -360,7 +360,7 @@ theorem orientationSheafStalkIso_hom_naturality
   let J := 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
   -- an open set `U ∋ z` on which `φ` is an open embedding, with its inclusion `j`
   obtain ⟨⟨U, hU⟩, hzU⟩ := hφ.isOpenCover_isOpenEmbedding_comp_val.exists_mem (z : M)
-  let j : C(U, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  let j : C(U, M) := ContinuousMap.subtypeVal _
   have hj : IsOpenEmbedding j := U.isOpen.isOpenEmbedding_subtypeVal
   have hψ : IsOpenEmbedding (φ.comp j) := hU
   have hjl := hj.isLocalHomeomorph
