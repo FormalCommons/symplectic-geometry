@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # The coordinates and gluing parameters at the nodes of a trajectory domain
@@ -22,6 +23,10 @@ data that the smoothing takes.
 (`TrajectoryDomain.breakBranch`, in `Trajectory/Basic.lean`), this is the coordinate `1 / z` at
 `∞` of the cylinder `j` and `w` at `0` of the cylinder `j + 1`
 (`TrajectoryDomain.centeredCoord_breakBranch`, `TrajectoryDomain.centeredCoord_rev_breakBranch`).
+So the branch matrix of the break `j`, for any parameters `τ`, is `!![1, 0; 0, τ]`, the map
+`w ↦ w / τ` (`TrajectoryDomain.branchMatrix_breakBranch`), and the transition matrix from the
+cylinder `i` to the cylinder `i' ≥ i` is `!![1, 0; 0, ∏ τ]`, over the breaks between them
+(`TrajectoryDomain.transitionMatrix_branchMatrix_cylinders`).
 At a node that is not a break, it is `z - p` on a cylinder at the point of attachment `p`, and the
 translation, or `1 / z` at `∞`, centred at the flag point on a sphere. The special points have the
 homogeneous coordinates
@@ -53,6 +58,8 @@ the necks for all parameters near `0` (`TrajectoryDomain.exists_eventually_neckD
 * `SymplecticGeometry.Floer.TrajectoryDomain.centeredCoord_breakBranch` and
   `SymplecticGeometry.Floer.TrajectoryDomain.centeredCoord_rev_breakBranch`: the coordinates `1 / z`
   and `w` at the two sides of a break.
+* `SymplecticGeometry.Floer.TrajectoryDomain.transitionMatrix_branchMatrix_cylinders`: the
+  transition matrix between two cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueParam_breakNode_eq_zero_iff`: the parameter of a
   break vanishes exactly when its real parameter does.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_eventually_neckDiscs_glueParam`: radii fit
@@ -90,6 +97,54 @@ theorem centeredCoord_rev_breakBranch (j : Fin D.length) :
     D.centeredCoord ((serreGraph D.data).rev (D.breakBranch j)) = 1 := by
   rw [TreeCurve.centeredCoord_def, flagPoint_rev_breakBranch, OnePoint.centeredMatrix_coe,
     Matrix.one_fin_two]
+
+/-- **The branch matrix of a break**, in the centred coordinates: `!![1, 0; 0, τ]`, the map
+`w ↦ w / τ` from the coordinate of the cylinder `l + 1` to that of the cylinder `l`. -/
+theorem branchMatrix_breakBranch (τ : D.Flag → ℂ) (l : Fin D.length) :
+    D.branchMatrix D.centeredCoord τ (D.breakBranch l) = !![1, 0; 0, τ (D.breakNode l)] := by
+  rw [TreeCurve.branchMatrix_def, centeredCoord_breakBranch, centeredCoord_rev_breakBranch,
+    Matrix.adjugate_one, Matrix.mul_one, breakNode_def]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+/-- **The transition matrix between two cylinders.** For `i ≤ i'`, the transition matrix of the
+branch matrices in the centred coordinates from the cylinder `i` to the cylinder `i'` is
+`!![1, 0; 0, ∏ τ]`, the product over the breaks `l` with `i ≤ l < i'`. -/
+theorem transitionMatrix_branchMatrix_cylinders (τ : D.Flag → ℂ) {i i' : Fin (D.length + 1)}
+    (hii' : i ≤ i') :
+    D.transitionMatrix (D.branchMatrix D.centeredCoord τ) (D.cylinders i) (D.cylinders i') =
+      !![1, 0; 0, ∏ l : Fin D.length with i ≤ l.castSucc ∧ l.castSucc < i',
+        τ (D.breakNode l)] := by
+  induction i' using Fin.induction with
+  | zero =>
+    obtain rfl : i = 0 := Fin.le_zero_iff.1 hii'
+    rw [TreeCurve.transitionMatrix_self, Finset.filter_false_of_mem (by simp),
+      Finset.prod_empty, Matrix.one_fin_two]
+  | succ l ih =>
+    rcases eq_or_lt_of_le hii' with rfl | hlt
+    · rw [TreeCurve.transitionMatrix_self, Finset.filter_false_of_mem, Finset.prod_empty,
+        Matrix.one_fin_two]
+      intro l' _ h
+      have := h.1.trans_lt h.2
+      simp at this
+    · have hle : i ≤ l.castSucc := Fin.le_castSucc_iff.2 hlt
+      have hb : (serreGraph D.data).IsBetween (D.cylinders i) (D.cylinders l.castSucc)
+          (D.cylinders l.succ) :=
+        (D.isBetween_fst_marking_zero_cylinders_of_le (Fin.castSucc_le_succ l)).trans_left_right
+          (D.isBetween_fst_marking_zero_cylinders_of_le hle)
+      have hs : (Finset.univ.filter fun l' : Fin D.length ↦ i ≤ l'.castSucc ∧
+          l'.castSucc < l.succ) = insert l (Finset.univ.filter fun l' : Fin D.length ↦
+            i ≤ l'.castSucc ∧ l'.castSucc < l.castSucc) := by
+        ext l'
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+          Fin.le_def, Fin.lt_def, Fin.val_castSucc, Fin.val_succ, Fin.ext_iff]
+        simp only [Fin.le_def, Fin.val_castSucc] at hle
+        omega
+      rw [D.transitionMatrix_eq_mul_of_isBetween _ hb, ih hle,
+        ← D.src_breakBranch l, ← D.tgt_breakBranch l, TreeCurve.transitionMatrix_src_tgt,
+        branchMatrix_breakBranch, hs, Finset.prod_insert (by simp)]
+      ext a b
+      fin_cases a <;> fin_cases b <;> simp [mul_comm]
 
 /-! ### The gluing parameters -/
 

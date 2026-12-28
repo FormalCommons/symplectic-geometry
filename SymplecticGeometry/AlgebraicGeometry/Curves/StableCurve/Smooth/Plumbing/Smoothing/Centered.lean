@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
 
 /-!
 # Coordinates centred at the flag points of a tree of spheres
@@ -27,6 +27,11 @@ are distinct; so some radii fit all gluing parameters near `0`
 points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
 §C.1.
 
+With the vectors `TreeCurve.specialVector` and any invertible coordinate matrices, the position
+`TreeCurve.smoothingPoint` of a special point on its class is the image of its point under the
+Möbius transformation `TreeCurve.smoothingMoebius` of its component
+(`TreeCurve.smoothingPoint_specialVector`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.centeredCoord`: the coordinates centred at the flag
@@ -40,6 +45,8 @@ points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = �
   of `TreeCurve.smoothing` for these vectors.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs_centeredCoord`: radii
   that fit the necks of all small gluing parameters in these coordinates.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingPoint_specialVector`: the position of a
+  special point on its class.
 
 ## References
 
@@ -106,6 +113,17 @@ theorem exists_eventually_neckDiscs_centeredCoord [Finite L] :
       C.NeckDiscs C.centeredCoord C.specialVector τ r :=
   C.exists_eventually_neckDiscs C.det_centeredCoord_ne_zero C.specialVector
     C.eq_of_det_specialVector_eq_zero C.specialVector_inl
+
+/-- **The position of a special point on its class.** For invertible coordinate matrices `Z`
+and the vectors `TreeCurve.specialVector`, the position of the special point `p` on its class is
+the image of its point under the Möbius transformation of its component. -/
+theorem smoothingPoint_specialVector {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    (hZ : ∀ e, (Z e).det ≠ 0) (τ : C.Flag → ℂ) (p : C.Flag × Bool ⊕ L) :
+    C.smoothingPoint Z C.specialVector τ p =
+      C.smoothingMoebius Z τ (C.marking.specialPoint p).1 • (C.marking.specialPoint p).2 := by
+  rw [← C.smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint τ hZ
+    (by rw [specialVector_def]; exact OnePoint.toHomogeneous_ne_zero _), specialVector_def,
+    OnePoint.ofHomogeneous_toHomogeneous]
 
 end TreeCurve
 
