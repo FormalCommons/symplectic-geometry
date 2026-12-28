@@ -34,7 +34,9 @@ component then unfolds to an index on that component that names the point
 (`TauCeti.NodalGluing.Marking.mem_specialPoints_iff_exists_specialPoint`).
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
-special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
+special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`). The chosen lift of the class
+of a point that is not a flag point is that point
+(`TauCeti.NodalGluing.out_mk_of_notMem_flagPointSet`).
 Flag-pair data can be carried along bijections `e i : X i ≃ Y i` of the components, keeping the
 components and the flag pairs and moving each flag point by `e i`
 (`TauCeti.NodalGluing.FlagPairData.mapComponents`, with its flag points
@@ -211,6 +213,12 @@ a flag point. -/
 theorem out_notMem_flagPointSet {y : GluedCurve d} (hy : y ∉ nodeSet d) :
     y.out ∉ flagPointSet d := by
   rwa [← mk_mem_nodeSet_iff, Quotient.out_eq]
+
+/-- The chosen lift to the normalization of the class of a point that is not a flag point is that
+point. -/
+theorem out_mk_of_notMem_flagPointSet {x : Σ i, X i} (hx : x ∉ flagPointSet d) :
+    (Quotient.mk (gluedRelSetoid d) x).out = x :=
+  (eq_of_mk_eq_of_notMem_flagPointSet hx (Quotient.out_eq _).symm).symm
 
 /-- **The points glued to a flag point.** A point of the normalization has the same class in the
 glued curve as the flag point selected by `p` exactly when it is that flag point or the other point
