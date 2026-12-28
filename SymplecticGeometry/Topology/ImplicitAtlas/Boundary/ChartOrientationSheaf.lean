@@ -207,6 +207,7 @@ theorem regZeroSetBoundaryAtlasInclusion_restrictAction (I : Finset A) (g : (α 
 
 /-- **The square of footprint maps commutes**: the footprint map `Z^∂_I → ∂V_I` of the boundary
 atlas followed by `i_I` is `j'_I` followed by the footprint map `Z_I → V_I` of `𝒜`. -/
+@[elementwise nosimp]
 theorem regZeroSetFootprint_comp_footprintBoundaryInclusion (I : Finset A) :
     ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I) ≫
         ofHom (𝒜.footprintBoundaryInclusion I) =
@@ -412,7 +413,8 @@ def regZeroSetOrientationSheafBoundaryMap (I : Finset A) :
       (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
     (Sheaf.pushforwardSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) _).hom
+      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).hom
 
 theorem regZeroSetOrientationSheafBoundaryMap_def (I : Finset A) :
     𝒜.regZeroSetOrientationSheafBoundaryMap k I =
@@ -420,7 +422,8 @@ theorem regZeroSetOrientationSheafBoundaryMap_def (I : Finset A) :
           (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I) ≫
         (Sheaf.pushforwardSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-          (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) _).hom :=
+          (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)).hom :=
   (rfl)
 
 /-- **The raw boundary map on `Z_I` is `Γ_I`-equivariant**, from the equivariant sheaf
@@ -466,41 +469,14 @@ theorem isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap (I : Finset
       (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom) := by
   let := 𝒜.regLocusChartedSpace I
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-  have :=
-    𝒜.isIso_stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap k I z
-  have h1 := Presheaf.isIso_stalkFunctor_map_sheafCompose_map
+  have := 𝒜.isIso_stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap k I z
+  have := Presheaf.isIso_stalkFunctor_map_sheafCompose_map
     (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
     (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)
     (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I)
-  have h2 := (sheafToPresheaf _ (ModuleCat.{w} k) ⋙ Presheaf.stalkFunctor (ModuleCat.{w} k)
-      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map_isIso
-    ((Sheaf.pushforwardSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
-      ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)))).obj
-        (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
-          (modelWithCornersHalfSpaceOrSelf
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))))).hom)
-  rw [Functor.comp_map, ObjectProperty.ι_map] at h2
-  have e : (Presheaf.stalkFunctor (ModuleCat.{w} k)
-      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z)).map
-        (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom =
-      (Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).map
-            (𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap k I)).hom ≫
-        (Presheaf.stalkFunctor (ModuleCat.{w} k) _).map
-          (Sheaf.pushforwardSheafComposeIso
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-            (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) _).hom.hom := by
-    rw [regZeroSetOrientationSheafBoundaryMap_def]
-    -- the definition composes in the category of sheaves on `Z_I` with `regZeroSetOrientationSheaf`
-    -- unfolded, so `rw [Functor.map_comp]` finds no match and the lemma applies only up to that
-    exact Functor.map_comp _ _ _
-  rw [e]
-  -- the factors after `e` match `h1` and `h2` only up to unfolding, which instance search
-  -- does not do, so they are passed by name
-  exact IsIso.comp_isIso' h1 h2
+  rw [regZeroSetOrientationSheafBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp]
+  infer_instance
 
 /-- **The boundary map of the orientation sheaf of the chart at `I`**, the morphism
 `δ'_I : 𝓛_I ⟶ (i_I)_* 𝓛^∂_I` from the orientation sheaf `chartOrientationSheaf 𝒜 k I` of the
@@ -570,8 +546,8 @@ theorem regZeroSetOrientationSheafBoundaryMap_of_eq_zero (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) = 0) :
     𝒜.regZeroSetOrientationSheafBoundaryMap k I = 0 := by
   rw [regZeroSetOrientationSheafBoundaryMap_def,
-    𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap_of_eq_zero k I hf, Functor.map_zero]
-  exact Limits.zero_comp
+    𝒜.regZeroSetOrientationSheafUntwistedBoundaryMap_of_eq_zero k I hf, Functor.map_zero,
+    Limits.zero_comp]
 
 /-- Where `halfSpaceFunctionalOrZero (regLocusDim I) = 0`, that is where `regLocusDim I = 0`, the
 boundary map of the orientation sheaf of the chart at `I` is zero. -/
@@ -599,15 +575,10 @@ theorem regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_
           (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)
             W).hom) := by
-  rw [regZeroSetOrientationSheafBoundaryMap_def]
-  have h := Sheaf.pushforwardSheafComposeIso_hom_hom_app_comp_pushforwardObjObjIso_hom
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-      (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I))
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I) W
-  refine (Category.assoc _ _ _).trans ((congrArg (CategoryStruct.comp _) h).trans ?_)
-  rw [sheafCompose_map_hom, Functor.whiskerRight_app]
-  -- the two middle objects agree only after unfolding the pushforward
-  exact (Functor.map_comp _ _ _).symm
+  rw [regZeroSetOrientationSheafBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, Category.assoc,
+    Sheaf.pushforwardSheafComposeIso_hom_hom_app_comp_pushforwardObjObjIso_hom,
+    sheafCompose_map_hom, Functor.whiskerRight_app, Functor.map_comp]
 
 /-- **The raw boundary map on `Z_I` at an element of the orientation line**: the pointwise form
 of `regZeroSetOrientationSheafBoundaryMap_hom_app_comp_pushforwardObjObjIso_hom`. -/
@@ -786,9 +757,7 @@ theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A
           Presheaf.stalkPushforward _ _ _ _)
         ((𝒜.regZeroSetOrientationSheaf k I).presheaf.germ _
           (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) (by
-            rw [Opens.mem_map, ← ConcreteCategory.comp_apply,
-              ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I,
-              ConcreteCategory.comp_apply]
+            rw [Opens.mem_map, ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I]
             exact hz)
           (ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
             (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
@@ -844,7 +813,7 @@ theorem isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap (I : Finset A)
   have hz : ofHom (𝒜.footprintBoundaryInclusion I)
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I z) =
       ofHom (𝒜.regZeroSetFootprint I) (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) :=
-    ConcreteCategory.congr_hom (𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion I) z
+    𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I z
   rw [hz]
   have := 𝒜.isIso_stalkFunctor_map_regZeroSetOrientationSheafBoundaryMap k I z
   have h := EquivariantStructure.isIso_stalkFunctor_map_invariantPushforwardMap
