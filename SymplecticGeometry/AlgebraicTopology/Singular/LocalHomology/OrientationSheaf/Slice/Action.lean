@@ -115,13 +115,11 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
              (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).inv ≫
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
-        ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C)) (i := TopCat.actionHom ρ g)
-          (i' := TopCat.actionHom (TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g)
-          (f := TopCat.ofHom (ContinuousMap.subtypeVal C))
-          sq (ρ g).isInducing
-          ((TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g).isInducing
-          ((TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g).surjective).inv.app
+        ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (ρ g))
+          (TopCat.isoOfHomeo ((TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g))
+          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C))
+          (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) sq).inv.app
             (orientationSheaf k T I) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
           (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)).hom) ≫

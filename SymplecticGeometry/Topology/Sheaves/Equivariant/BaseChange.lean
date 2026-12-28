@@ -104,17 +104,16 @@ theorem restrict_iso_hom (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G)
     (h : ofHom (ContinuousMap.subtypeVal Z) ≫ actionHom ρ g =
       actionHom (restrictAction ρ Z hZ) g ≫ ofHom (ContinuousMap.subtypeVal Z)) :
     ((e.restrict Z hZ).iso g).hom =
-      ((Sheaf.pullbackPushforwardBaseChangeIso A h (ρ g).isInducing
-          ((restrictAction ρ Z hZ) g).isInducing ((restrictAction ρ Z hZ) g).surjective).inv.app F ≫
+      ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso A (isoOfHomeo (ρ g))
+          (isoOfHomeo ((restrictAction ρ Z hZ) g)) h).inv.app F ≫
         (Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).map
           (ObjectProperty.homMk (P := Presheaf.IsSheaf _)
             (X := (Sheaf.pushforward A (actionHom ρ g)).obj F) (Y := F) (e.iso g).hom)).hom := by
   refine Iso.inv_ext (f := ((e.restrict Z hZ).iso g).symm) ?_
   rw [Iso.symm_hom, restrict_iso_inv,
     pullbackAction_eq_pullback_map_comp_pullbackPushforwardBaseChange_app,
-    Sheaf.pushforwardObjIso_hom_def, ← Sheaf.pullbackPushforwardBaseChangeIso_hom A _
-      (ρ g).isInducing ((restrictAction ρ Z hZ) g).isInducing
-      ((restrictAction ρ Z hZ) g).surjective]
+    Sheaf.pushforwardObjIso_hom_def, ← Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom A
+      (isoOfHomeo (ρ g)) (isoOfHomeo ((restrictAction ρ Z hZ) g))]
   refine (eq_whisker (Category.comp_id _) _).trans ?_
   refine (ObjectProperty.FullSubcategory.comp_hom _ _ _).symm.trans ?_
   refine Eq.trans (congrArg _ ?_) (ObjectProperty.FullSubcategory.id_hom _ _)
