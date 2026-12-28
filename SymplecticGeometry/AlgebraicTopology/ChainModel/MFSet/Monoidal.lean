@@ -252,23 +252,20 @@ variable {Y} {Y' : MFSet.{u}}
 @[reassoc]
 theorem prodMap_comp_pointProd_hom (f : Y ⟶ Y') :
     prodMap (𝟙 point) f ≫ (pointProd Y').hom = (pointProd Y).hom ≫ f :=
-  hom_ext (fun _ => rfl) fun (p : point.{u}.ι × Y.ι) => by
+  hom_hext (fun _ => rfl) fun (p : point.{u}.ι × Y.ι) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, pointProd_hom_iso, id_iso]
-    -- `erw`, and `eqToHom` closed as an identity, as in `prodMap_id`: the cells of the indices
-    -- of the two sides agree by definition.
-    erw [PLCell.id_prod_comp_simplexZeroProd]
-    exact Category.comp_id _
+    -- `exact`, not `rw`, as in `prodMap_id`.
+    exact PLCell.id_prod_comp_simplexZeroProd ..
 
 /-- **Naturality of the right unitor** of MF-sets: for `f : Y ⟶ Y'`,
 `(f × 𝟙 point) ≫ ρ = ρ ≫ f`. -/
 @[reassoc]
 theorem prodMap_comp_prodPoint_hom (f : Y ⟶ Y') :
     prodMap f (𝟙 point) ≫ (prodPoint Y').hom = (prodPoint Y).hom ≫ f :=
-  hom_ext (fun _ => rfl) fun (p : Y.ι × point.{u}.ι) => by
+  hom_hext (fun _ => rfl) fun (p : Y.ι × point.{u}.ι) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, prodPoint_hom_iso, id_iso]
     -- As in `prodMap_comp_pointProd_hom`.
-    erw [PLCell.prod_id_comp_prodSimplexZero]
-    exact Category.comp_id _
+    exact PLCell.prod_id_comp_prodSimplexZero ..
 
 variable (Y) (Z : MFSet.{u})
 
@@ -279,12 +276,11 @@ right unitor on the first factor. -/
 theorem prodAssoc_hom_comp_prodMap_pointProd_hom :
     (prodAssoc Y point Z).hom ≫ prodMap (𝟙 Y) (pointProd Z).hom =
       prodMap (prodPoint Y).hom (𝟙 Z) :=
-  hom_ext (fun _ => rfl) fun (p : (Y.ι × point.{u}.ι) × Z.ι) => by
+  hom_hext (fun _ => rfl) fun (p : (Y.ι × point.{u}.ι) × Z.ι) => heq_of_eq <| by
     simp only [comp_iso, prodMap_iso, prodAssoc_hom_iso, pointProd_hom_iso, prodPoint_hom_iso,
       id_iso]
     -- As in `prodMap_comp_pointProd_hom`.
-    erw [PLCell.prodAssoc_comp_id_prod_simplexZeroProd]
-    exact Category.comp_id _
+    exact PLCell.prodAssoc_comp_id_prod_simplexZeroProd ..
 
 /-! ### The symmetric monoidal category of MF-sets -/
 
