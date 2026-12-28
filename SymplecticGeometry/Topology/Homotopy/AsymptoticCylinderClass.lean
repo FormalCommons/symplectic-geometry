@@ -575,6 +575,57 @@ theorem min_cutHeight_castSucc {K : ℕ} {b : Fin (K + 1) → ℝ} (hb : Monoton
     rw [min_max_distrib_right, min_eq_left (hle _)]
     rfl
 
+/-- The clamp to the first piece of the cut lies below the height it clamps. -/
+theorem cutHeight_zero_le {K : ℕ} (b : Fin K → ℝ) (s : ℝ) : cutHeight b 0 s ≤ s := by
+  cases K with
+  | zero => simp
+  | succ K => simp
+
+/-- The clamp to the last piece of the cut lies above the height it clamps. -/
+theorem le_cutHeight_last {K : ℕ} (b : Fin K → ℝ) (s : ℝ) : s ≤ cutHeight b (Fin.last K) s := by
+  cases K with
+  | zero => simp
+  | succ K => simp
+
+/-- The clamp to the piece above the height `b j` lies between `b j` and the larger of `b j` and
+the height it clamps. -/
+theorem le_cutHeight_succ_and_cutHeight_succ_le {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    b j ≤ cutHeight b j.succ s ∧ cutHeight b j.succ s ≤ max s (b j) := by
+  simp only [cutHeight_def, Fin.val_succ, Nat.add_one_ne_zero, ↓reduceDIte, Nat.add_sub_cancel,
+    Fin.eta]
+  split_ifs
+  · exact ⟨le_max_right _ _, max_le_max (min_le_left _ _) le_rfl⟩
+  · exact ⟨le_max_right _ _, le_rfl⟩
+
+/-- The clamp to the piece below the height `b j` lies above the smaller of `b j` and the height
+it clamps. -/
+theorem min_le_cutHeight_castSucc {K : ℕ} (b : Fin K → ℝ) (j : Fin K) (s : ℝ) :
+    min s (b j) ≤ cutHeight b j.castSucc s := by
+  simp only [cutHeight_def, Fin.val_castSucc, j.isLt, Fin.eta, ↓reduceDIte]
+  split_ifs
+  · exact le_rfl
+  · exact le_max_left _ _
+
+/-- For increasing heights, the clamp to the piece below the height `b j` lies below `b j`. -/
+theorem cutHeight_castSucc_le {K : ℕ} {b : Fin K → ℝ} (hb : Monotone b) (j : Fin K) (s : ℝ) :
+    cutHeight b j.castSucc s ≤ b j := by
+  simp only [cutHeight_def, Fin.val_castSucc, j.isLt, Fin.eta, ↓reduceDIte]
+  split_ifs
+  · exact min_le_right _ _
+  · exact max_le (min_le_right _ _) (hb (Fin.mk_le_mk.2 (by omega)))
+
+/-- Between the heights that bound a piece of the cut, the clamp to that piece is the identity. -/
+theorem cutHeight_eq_self {K : ℕ} {b : Fin K → ℝ} {i : Fin (K + 1)} {s : ℝ}
+    (hlo : ∀ j : Fin K, (j : ℕ) < i → b j ≤ s) (hhi : ∀ j : Fin K, (i : ℕ) ≤ j → s ≤ b j) :
+    cutHeight b i s = s := by
+  simp only [cutHeight_def]
+  split_ifs with h₀ h₁ h₁
+  · exact min_eq_left (hhi _ le_rfl)
+  · rfl
+  · exact (max_eq_left ((hlo ⟨i - 1, by omega⟩ (by simp only; omega)).trans
+      (le_min le_rfl (hhi _ le_rfl)))).trans (min_eq_left (hhi _ le_rfl))
+  · exact max_eq_left (hlo ⟨i - 1, by have := i.isLt; omega⟩ (by simp only; omega))
+
 variable {x y : C(AddCircle (1 : ℝ), X)}
 
 variable (x y) in
