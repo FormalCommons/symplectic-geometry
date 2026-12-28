@@ -15,6 +15,7 @@ states the contrapositive: every row of a square matrix with nonzero determinant
 (`Matrix.row_ne_zero_of_det_ne_zero`). For the `2 × 2` matrix `Matrix.of ![u, v]` with rows `u`
 and `v` it gives both `u ≠ 0` and `v ≠ 0` (`Matrix.left_ne_zero_of_det_ne_zero`,
 `Matrix.right_ne_zero_of_det_ne_zero`), which `simp` does not reach from the general statement.
+Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_swap`).
 -/
 
 public section
@@ -38,6 +39,11 @@ theorem left_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : u ≠ 0 :=
 nonzero. -/
 theorem right_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : v ≠ 0 :=
   row_ne_zero_of_det_ne_zero h 1
+
+/-- Swapping the two rows `u` and `v` of a `2 × 2` matrix negates its determinant. -/
+theorem det_of_swap : (of ![u, v]).det = -(of ![v, u]).det := by
+  simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one]
+  ring
 
 end Matrix
 

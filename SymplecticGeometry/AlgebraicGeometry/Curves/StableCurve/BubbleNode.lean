@@ -47,6 +47,9 @@ In particular the cross ratios of the old marks do not change.
   carrying the new mark, inserted at a node.
 * `SymplecticGeometry.StableCurve.TreeCurve.serreGraphBubbleNodeIso`: its Serre graph is the
   Serre graph of the tree with the edge of the node subdivided.
+* `SymplecticGeometry.StableCurve.TreeCurve.extendBubbleNode`: a function on the branches of the
+  tree extended to those of `C.bubbleNode f`, with given values at the two branches on the new
+  sphere.
 
 ## Main results
 
@@ -306,6 +309,64 @@ theorem bubbleNodeDartEquiv_none_false : C.bubbleNodeDartEquiv f (none, false) =
 @[simp]
 theorem bubbleNodeDartEquiv_none_true : C.bubbleNodeDartEquiv f (none, true) = .inl (f, true) :=
   (rfl)
+
+/-- **A function on the branches of `C` extended to those of `C.bubbleNode f`.** A branch of
+`C.bubbleNode f` that comes from a branch `e` of `C` (`TreeCurve.bubbleNodeDartEquiv`) gets the
+value `g e`; the branch `(some f, true)`, at the point `0` of the new sphere, gets `a`, and the
+branch `(none, false)`, at its point `∞`, gets `b`. -/
+def extendBubbleNode {α : Type*} (g : (serreGraph C.data).E → α) (a b : α)
+    (e : (serreGraph (C.bubbleNodeData f)).E) : α :=
+  Sum.elim g (fun t ↦ bif t then b else a) (C.bubbleNodeDartEquiv f e)
+
+/-- The definition of the extension of a function on the branches to `C.bubbleNode f`. -/
+theorem extendBubbleNode_def {α : Type*} (g : (serreGraph C.data).E → α) (a b : α)
+    (e : (serreGraph (C.bubbleNodeData f)).E) :
+    C.extendBubbleNode f g a b e =
+      Sum.elim g (fun t ↦ bif t then b else a) (C.bubbleNodeDartEquiv f e) :=
+  (rfl)
+
+variable {C f} in
+/-- A branch `(some g, t)` with `g ≠ f` gets the value at the branch `(g, t)` of `C`. -/
+theorem extendBubbleNode_some_of_ne {α : Type*} {g : C.Flag} (hg : g ≠ f)
+    (h : (serreGraph C.data).E → α) (a b : α) (t : Bool) :
+    C.extendBubbleNode f h a b (some g, t) = h (g, t) := by
+  unfold extendBubbleNode
+  rw [bubbleNodeDartEquiv_some_of_ne hg]
+  exact Sum.elim_inl _ _ _
+
+variable {C} in
+/-- A branch `(some g, false)` gets the value at the branch `(g, false)` of `C`. -/
+@[simp]
+theorem extendBubbleNode_some_false {α : Type*} (g : C.Flag) (h : (serreGraph C.data).E → α)
+    (a b : α) : C.extendBubbleNode f h a b (some g, false) = h (g, false) := by
+  unfold extendBubbleNode
+  rw [bubbleNodeDartEquiv_some_false]
+  exact Sum.elim_inl _ _ _
+
+/-- The branch `(some f, true)`, at the point `0` of the new sphere, gets the value `a`. -/
+@[simp]
+theorem extendBubbleNode_some_self_true {α : Type*} (h : (serreGraph C.data).E → α) (a b : α) :
+    C.extendBubbleNode f h a b (some f, true) = a := by
+  unfold extendBubbleNode
+  rw [bubbleNodeDartEquiv_some_self_true]
+  rfl
+
+/-- The branch `(none, false)`, at the point `∞` of the new sphere, gets the value `b`. -/
+@[simp]
+theorem extendBubbleNode_none_false {α : Type*} (h : (serreGraph C.data).E → α) (a b : α) :
+    C.extendBubbleNode f h a b (none, false) = b := by
+  unfold extendBubbleNode
+  rw [bubbleNodeDartEquiv_none_false]
+  rfl
+
+/-- The branch `(none, true)`, at the point of `f` on `C.data.snd f`, gets the value at the branch
+`(f, true)` of `C`. -/
+@[simp]
+theorem extendBubbleNode_none_true {α : Type*} (h : (serreGraph C.data).E → α) (a b : α) :
+    C.extendBubbleNode f h a b (none, true) = h (f, true) := by
+  unfold extendBubbleNode
+  rw [bubbleNodeDartEquiv_none_true]
+  exact Sum.elim_inl _ _ _
 
 /-- **The Serre graph of `C.bubbleNode f` is the Serre graph of `C` with the edge of `f`
 subdivided**, the new sphere being the new vertex. -/
