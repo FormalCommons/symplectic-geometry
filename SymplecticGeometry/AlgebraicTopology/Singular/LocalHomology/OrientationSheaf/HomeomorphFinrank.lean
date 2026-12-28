@@ -58,6 +58,20 @@ for the transports themselves, by `orientationSheaf_hom_ext`
 form for a homeomorphism `a : M ≃ₜ N`
 (`pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`).
 
+From this and the composition rule for one vector space,
+`orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp`, the transport across models respects
+composition: for `f : M → N` and `g : N → P`, with `P` charted on a third vector space `E₃` of the
+same dimension, the transport along `g ∘ f` is the pushforward along `g` of the transport along
+`f` followed by the transport along `g`
+(`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq_hom_comp`). For homeomorphisms
+`φ : M ≃ₜ N` and `ψ : N ≃ₜ P` the source of the transport along `φ.trans ψ` is read as the
+iterated pushforward through `TopCat.Sheaf.pushforwardCompIsoOfEq`
+(`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans`). When `E₁` and `E₂` are the
+same space `E`, the transport across models is the transport for one vector space, also when the
+models of `M` and `N` differ
+(`orientationSheafPushforwardIsoOfFinrankEq_eq_orientationSheafPushforwardIsoOfIsHomeomorph`,
+and its form for homeomorphisms `φ : M ≃ₜ N`, which follows it in this file).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -406,5 +420,131 @@ theorem pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_
     I₂' hE hM hN _ _
 
 end ChangeOfModels
+
+section Composition
+
+variable {P : Type w} [TopologicalSpace P] [T2Space P]
+  {E₃ : Type w} [NormedAddCommGroup E₃] [NormedSpace ℝ E₃] [FiniteDimensional ℝ E₃]
+  {H₃ : Type*} [TopologicalSpace H₃] (I₃ : ModelWithCorners ℝ E₃ H₃)
+  [ChartedSpace H₁ M] [ChartedSpace H₂ N] [ChartedSpace H₃ P]
+
+/-- **The transport across models respects composition.** For homeomorphisms `f : M → N` and
+`g : N → P`, with `M`, `N`, `P` charted on `E₁`, `E₂`, `E₃` of the same finite dimension, the
+transport `orientationSheafPushforwardIsoOfFinrankEq` along `g ∘ f` is the pushforward along `g`
+of the transport along `f`, followed by the transport along `g`. -/
+@[reassoc]
+theorem orientationSheafPushforwardIsoOfFinrankEq_hom_comp
+    (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂) (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃)
+    (f : C(M, N)) (hf : IsHomeomorph f) (g : C(N, P)) (hg : IsHomeomorph g) :
+    (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₃ (hE₁₂.trans hE₂₃) (g.comp f)
+        (hg.comp hf)).hom =
+      (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
+          (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE₁₂ f hf).hom ≫
+        (orientationSheafPushforwardIsoOfFinrankEq k I₂ I₃ hE₂₃ g hg).hom := by
+  -- the charts of `N` pulled back to `M` along `f`, those of `P` pulled back to `M` along `g ∘ f`,
+  -- and those of `P` pulled back to `N` along `g`
+  let _ : ChartedSpace H₂ M := (hf.homeomorph f).symm.chartedSpace
+  let _ : ChartedSpace H₃ M := ((hg.comp hf).homeomorph (g.comp f)).symm.chartedSpace
+  let _ : ChartedSpace H₃ N := (hg.homeomorph g).symm.chartedSpace
+  have hf' := (hf.homeomorph f).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE₁₂
+  have hgf' := ((hg.comp hf).homeomorph (g.comp f)).modelWithCornersInterior_eq_symm_chartedSpace
+    I₁ I₃ (hE₁₂.trans hE₂₃)
+  have hg' := (hg.homeomorph g).modelWithCornersInterior_eq_symm_chartedSpace I₂ I₃ hE₂₃
+  -- the transport along `f` commutes with the change from the charts pulled back from `N` to
+  -- those pulled back from `P`
+  have key := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom g)).map
+    (pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k
+      I₂ I₃ I₂ I₃ hE₂₃ (hf'.symm.trans hgf') hg' f hf)
+  rw [Functor.map_comp, Functor.map_comp] at key
+  rw [orientationSheafPushforwardIsoOfFinrankEq_eq_trans,
+    orientationSheafPushforwardIsoOfFinrankEq_eq_trans,
+    orientationSheafPushforwardIsoOfFinrankEq_eq_trans]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
+  rw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I₃ I₃ I₃ f hf g hg,
+    ← reassoc_of% key, ← Functor.map_comp_assoc, ← Functor.map_comp, eqToHom_trans]
+  -- `rfl`: the pushforward along `g ∘ f` is the pushforward along `f` followed by the one along
+  -- `g` only by unfolding
+  rfl
+
+/-- **The transport across models respects composition**, for homeomorphisms `φ : M ≃ₜ N` and
+`ψ : N ≃ₜ P`: the transport `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along
+`φ.trans ψ` is the identification `TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along
+the composite with the pushforward along `φ` followed by the one along `ψ`, then the pushforward
+along `ψ` of the transport along `φ`, and the transport along `ψ`. -/
+@[reassoc]
+theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
+    (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂) (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃)
+    (φ : M ≃ₜ N) (ψ : N ≃ₜ P) :
+    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₃ (hE₁₂.trans hE₂₃)
+        (φ.trans ψ)).hom =
+      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
+          (f := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
+          (g := (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom)
+          (k := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (φ.trans ψ)).hom)
+          rfl).inv.app (orientationSheaf k M I₁) ≫
+        (TopCat.Sheaf.pushforward _
+            (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom).map
+          (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE₁₂ φ).hom ≫
+        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₂ I₃ hE₂₃ ψ).hom := by
+  -- the identification of the two pushforwards is the identity
+  have h : (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
+        (f := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
+        (g := (TopCat.isoOfHomeo (X := TopCat.of N) (Y := TopCat.of P) ψ).hom)
+        (k := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of P) (φ.trans ψ)).hom)
+        rfl).inv.app (orientationSheaf k M I₁) = 𝟙 _ :=
+    (TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app _ _).trans (eqToHom_refl _ _)
+  rw [h]
+  -- the identity of the pushforward along `φ.trans ψ` is that of the iterated pushforward
+  refine Eq.trans ?_ (Category.id_comp _).symm
+  rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
+  -- `exact`: the pushforward along `(TopCat.isoOfHomeo ψ).hom` is that along
+  -- `TopCat.ofHom ψ.toContinuousMap`, and `(φ.trans ψ).toContinuousMap` is
+  -- `ψ.toContinuousMap.comp φ.toContinuousMap`, only by unfolding
+  exact orientationSheafPushforwardIsoOfFinrankEq_hom_comp k I₁ I₂ I₃ hE₁₂ hE₂₃ φ.toContinuousMap
+    φ.isHomeomorph ψ.toContinuousMap ψ.isHomeomorph
+
+end Composition
+
+section SameVectorSpace
+
+variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  {H' : Type*} [TopologicalSpace H'] (I' : ModelWithCorners ℝ E H')
+  [ChartedSpace H M] [ChartedSpace H' N]
+
+/-- When `M` and `N` are charted on models `I` and `I'` with the same vector space `E`, the
+transport across models `orientationSheafPushforwardIsoOfFinrankEq` along a homeomorphism
+`f : M → N` is the transport `orientationSheafPushforwardIsoOfIsHomeomorph`. -/
+theorem orientationSheafPushforwardIsoOfFinrankEq_eq_orientationSheafPushforwardIsoOfIsHomeomorph
+    (hE : finrank ℝ E = finrank ℝ E) (f : C(M, N)) (hf : IsHomeomorph f) :
+    orientationSheafPushforwardIsoOfFinrankEq k I I' hE f hf =
+      orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf := by
+  let _ : ChartedSpace H' M := (hf.homeomorph f).symm.chartedSpace
+  have key := pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k
+    I I' I' I' hE ((hf.homeomorph f).modelWithCornersInterior_eq_symm_chartedSpace I I' hE) rfl
+    f hf
+  rw [eqToHom_refl, Category.comp_id] at key
+  ext1
+  rw [orientationSheafPushforwardIsoOfFinrankEq_eq_trans, Iso.trans_hom, Functor.mapIso_hom,
+    eqToIso.hom]
+  exact key
+
+/-- When `M` and `N` are charted on models `I` and `I'` with the same vector space `E`, the
+transport across models `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along a
+homeomorphism `φ : M ≃ₜ N` is the transport `orientationSheafPushforwardIsoOfHomeomorph`. -/
+theorem
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph
+    (hE : finrank ℝ E = finrank ℝ E) (φ : M ≃ₜ N) :
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I I' hE φ =
+      orientationSheafPushforwardIsoOfHomeomorph k I I' φ := by
+  rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
+    orientationSheafPushforwardIsoOfHomeomorph_def]
+  -- `exact`: `φ.isHomeomorph` is a proof for `⇑φ.toContinuousMap` only by unfolding
+  exact orientationSheafPushforwardIsoOfFinrankEq_eq_orientationSheafPushforwardIsoOfIsHomeomorph k
+    I I' hE _ _
+
+end SameVectorSpace
 
 end SymplecticGeometry
