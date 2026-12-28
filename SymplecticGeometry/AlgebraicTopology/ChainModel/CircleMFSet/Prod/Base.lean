@@ -305,8 +305,7 @@ theorem prodBase_faceIso_mk_top (p : Y.base.ι × Y'.base.ι) (s₁ : (Y.base.ce
   simp only [CategoryTheory.comp_apply, PLCell.Iso.hom_prod_apply, PLCell.circleShear_apply,
     CategoryTheory.id_apply, Function.comp_apply]
   rw [PLCell.Iso.hom_prod_apply, PLCell.Iso.hom_prod_apply, CategoryTheory.id_apply,
-    PLCell.faceProdIso_apply]
-  rw [PLCell.faceProdCircleIso_apply]
+    PLCell.faceProdIso_apply, PLCell.faceProdCircleIso_apply]
 
 /-! ### The product of two circle MF-sets -/
 
