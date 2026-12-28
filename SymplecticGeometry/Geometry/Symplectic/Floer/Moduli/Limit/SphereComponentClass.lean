@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBu
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Parent
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
+import SymplecticGeometry.Algebra.BigOperators.Regroup
 import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
@@ -40,7 +41,8 @@ For each component, `Trajectory.exists_pos_forall_eventually_sphericalClass_sphe
 (`Limit/SphereBubbleTree/Class.lean`) gives its class as the sum of the classes of the spheres of
 its tree, for all large `ν`; there are finitely many components. The sum over the components
 splits over the roots (`SymplecticGeometry.sum_eq_sum_parent_eq_none_sum_isAncestor`), and the
-roots are grouped by their level and point (`Finset.sum_eq_sum_sum_filter_coe_eq_of_eq_zero`).
+roots are grouped by their level and their point read in the strip
+(`Finset.sum_eq_sum_sum_sum_filter_of_eq_zero`).
 The `HasSphereSum` clauses, applied to the spherical class, which vanishes on constant maps
 (`SymplecticGeometry.sphericalClass_const`), give the groups at the points of `Z j ∪ P j`, and
 say that the other roots contribute `0`. The grouping of the roots follows the proof of
@@ -48,9 +50,7 @@ say that the other roots contribute `0`. The grouping of the roots follows the p
 
 ## Main results
 
-* `Finset.sum_eq_sum_sum_filter_coe_eq_of_eq_zero`: a sum over points with levels and points of
-  `ℝ × AddCircle 1` as a sum over the levels and finitely many points of their strips.
-* `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_eventually_sum_sphericalClass_sphereMap`:
+* `Floer.Trajectory.exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub`:
   the class identity.
 
 ## References
@@ -65,45 +65,6 @@ public section
 
 open Filter Function Set
 open scoped Manifold TauCeti.ComplexManifold
-
-open Classical in
-/-- Let the points `a ∈ s` have levels `i a : Fin N` and points `(s₀ a, t₀ a)` of
-`ℝ × AddCircle 1`, and let `Q j` be finite sets of the strip `ℝ × [0, 1)`. If `G` vanishes at
-every `a ∈ s` whose point, read in the strip, is not in `Q (i a)`, then the sum of `G` over `s` is
-the sum over the levels `j` and the points `z ∈ Q j` of the sums of `G` over the `a ∈ s` on the
-level `j` at `z`. -/
-theorem Finset.sum_eq_sum_sum_filter_coe_eq_of_eq_zero {α β : Type*} [AddCommMonoid β] {N : ℕ}
-    (s : Finset α) (i : α → Fin N) (s₀ : α → ℝ) (t₀ : α → AddCircle (1 : ℝ))
-    {Q : Fin N → Finset (ℝ × ℝ)} (hQ : ∀ j, (Q j : Set (ℝ × ℝ)) ⊆ Set.univ ×ˢ Set.Ico 0 1)
-    (G : α → β) (hG : ∀ a ∈ s, (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Q (i a) → G a = 0) :
-    ∑ a ∈ s, G a = ∑ j, ∑ z ∈ Q j, ∑ a ∈ s with i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, G a := by
-  set r : α → ℝ × ℝ := fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))
-  -- At a point of the strip, the points that fall there are those placed there by `r`.
-  have hfilt (j : Fin N) (z : ℝ × ℝ) (hz : z ∈ Set.univ ×ˢ Set.Ico (0 : ℝ) 1) :
-      s.filter (fun a ↦ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2) =
-        (s.filter fun a ↦ i a = j).filter (r · = z) := by
-    have hz2 : z.2 ∈ Set.Ico (0 : ℝ) (0 + 1) := by simpa using hz.2
-    refine Finset.ext fun a ↦ ?_
-    simp only [Finset.mem_filter, r, Prod.ext_iff]
-    constructor
-    · rintro ⟨ha, h2, h3, h4⟩
-      exact ⟨⟨ha, h2⟩, h3, by rw [h4, AddCircle.equivIco_coe_of_mem hz2]⟩
-    · rintro ⟨⟨ha, h2⟩, h3, h4⟩
-      exact ⟨ha, h2, h3, by rw [← h4, AddCircle.coe_equivIco]⟩
-  -- On one level, the groups at the points of `Q j` hold every point where `G` does not vanish.
-  have hlevel (j : Fin N) :
-      ∑ z ∈ Q j, ∑ a ∈ s with i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2, G a =
-        ∑ a ∈ s with i a = j, G a := by
-    rw [Finset.sum_congr rfl fun z hz ↦ by rw [hfilt j z (hQ j hz)],
-      Finset.sum_fiberwise_eq_sum_filter, ← Finset.sum_filter_add_sum_filter_not
-        (s.filter fun a ↦ i a = j) (r · ∈ Q j),
-      Finset.sum_eq_zero (s := Finset.filter (r · ∉ Q j) _), add_zero]
-    intro a ha
-    simp only [Finset.mem_filter] at ha
-    obtain ⟨⟨ha, rfl⟩, hQa⟩ := ha
-    exact hG a ha hQa
-  simp only [hlevel]
-  exact (Finset.sum_fiberwise s i G).symm
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -148,7 +109,7 @@ All this is what
 (`Limit/SphereComponentTrees.lean`) gives for `x ∘ ψ`, with `δ₀` as its threshold `θ`, the trees
 `T` of the limit cylinders at the bubbling points as `V`, and as `P j` the points off `Z j` of the
 root components on the level `j` at which it gives a tree. -/
-theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap
+theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
     (σ : JHSimplex ω n) {e : M → F} (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1⦄
@@ -231,16 +192,27 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap
               t₀ a = z.2, ∑ d with IsAncestor p a d, ∑ c, φ (u d c))]
           congr 1
           exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q _ ↦ (hφ _ _).symm
+  -- At a point `z` of the strip, the roots that fall at `z` are those whose point, read in the
+  -- strip, is `z`.
+  have hfilt (j : Fin N) (z : ℝ × ℝ) (hz : z.2 ∈ Ico (0 : ℝ) 1) (a : Fin k) :
+      (i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2) ↔
+        (i a = j ∧ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) = z) := by
+    have hz' : z.2 ∈ Ico (0 : ℝ) (0 + 1) := by rwa [zero_add]
+    rw [Prod.ext_iff]
+    refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+    · rw [h, AddCircle.equivIco_coe_of_mem hz']
+    · rw [← h, AddCircle.coe_equivIco]
+  have hstrip (j : Fin N) : ∀ z ∈ Z j ∪ P j, z.2 ∈ Ico (0 : ℝ) 1 := fun z hz ↦
+    (Finset.mem_union.1 hz).elim (fun hz ↦ (hZ j hz).2) fun hz ↦ (hP j z hz).1.2
   filter_upwards [eventually_all.2 hcl] with ν hν
   simp only [hlevel, add_sub_cancel_left]
   rw [Finset.sum_congr rfl fun a _ ↦ (hν a).trans
       (Finset.sum_congr rfl fun c _ ↦ hφ (u a c) ((hSu a).contMDiff c).continuous),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf,
-    Finset.sum_eq_sum_sum_filter_coe_eq_of_eq_zero _ i s₀ t₀ (Q := fun j ↦ Z j ∪ P j) ?_ _ ?_]
-  · simp only [Finset.filter_filter]
-  · intro j z hz
-    rcases Finset.mem_union.1 hz with hz | hz
-    exacts [hZ j hz, (hP j z hz).1]
+    Finset.sum_eq_sum_sum_sum_filter_of_eq_zero _ i
+      (fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))) (fun j ↦ Z j ∪ P j) _ ?_]
+  · refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun z hz ↦ ?_
+    simp only [Finset.filter_filter, ← hfilt j z (hstrip j z hz)]
   · intro a ha haQ
     rw [Finset.mem_filter] at ha
     rw [Finset.mem_union, not_or] at haQ
