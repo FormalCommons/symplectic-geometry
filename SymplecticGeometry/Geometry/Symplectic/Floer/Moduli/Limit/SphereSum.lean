@@ -66,6 +66,8 @@ identity.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_subtype`,
   `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_fiber`: several families of spheres,
   regrouped along a predicate or along the fibres of a map.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_union`: the families over two disjoint
+  finsets, regrouped as one family over their union.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
   three families of spheres.
 
@@ -334,6 +336,21 @@ theorem hasSameSpheres_sumElim_sigma_subtype {s : Type*} {α : s → Type*}
   convert hasSameSpheres_comp_equiv (Sigma.uncurry V)
     (ι := (Σ b : {b // p b}, α b) ⊕ (Σ b : {b // ¬p b}, α b))
     ((Equiv.sumSigmaDistrib _).symm.trans (Equiv.sigmaCongrLeft (Equiv.sumCompl p))) using 1
+  funext x
+  rcases x with x | x <;> rfl
+
+/-- For disjoint finsets `s` and `t`, the spheres of the families `V k` with `k ∈ s` together with
+those of the families `V k` with `k ∈ t` are the spheres of the families `V k` with `k ∈ s ∪ t`. -/
+theorem hasSameSpheres_sumElim_sigma_union [DecidableEq κ] {α : κ → Type*}
+    (V : (k : κ) → α k → OnePoint ℂ → M) {s t : Finset κ} (h : Disjoint s t) :
+    HasSameSpheres (Sum.elim (Sigma.uncurry fun k : {k // k ∈ s} ↦ V k)
+      (Sigma.uncurry fun k : {k // k ∈ t} ↦ V k))
+      (Sigma.uncurry fun k : {k // k ∈ s ∪ t} ↦ V k) := by
+  convert hasSameSpheres_comp_equiv (Sigma.uncurry fun k : {k // k ∈ s ∪ t} ↦ V k)
+    (ι := (Σ k : {k // k ∈ s}, α k) ⊕ (Σ k : {k // k ∈ t}, α k))
+    ((Equiv.sumSigmaDistrib _).symm.trans
+      (Equiv.sigmaCongrLeft (β := fun k : {k // k ∈ s ∪ t} ↦ α k) (Equiv.Finset.union s t h)))
+    using 1
   funext x
   rcases x with x | x <;> rfl
 
