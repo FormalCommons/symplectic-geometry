@@ -402,6 +402,12 @@ theorem totalFunctor_obj (X : CircleCell Y) : (totalFunctor Y).obj X = X.total :
 theorem totalFunctor_map (f : X ⟶ X') : (totalFunctor Y).map f = Hom.totalIso f :=
   (rfl)
 
+/-- The inverse of the isomorphism of total cells of a morphism of circle cells is the isomorphism
+of total cells of the inverse morphism. -/
+@[simp]
+theorem Hom.inv_totalIso (f : X ⟶ X') : inv (Hom.totalIso f) = Hom.totalIso (inv f) :=
+  ((totalFunctor Y).map_inv f).symm
+
 end TotalIso
 
 /-! ### Composition with a map of spaces -/

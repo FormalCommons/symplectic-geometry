@@ -377,6 +377,17 @@ theorem intChainsLof_eq_of_eq {n : ℕ} {g g' : Y.Generator X n} (h : g = g')
   subst h
   simp
 
+/-- The inclusions of the summands of two equal generators agree on heterogeneously equal
+orientations. Where the indices of the two generators agree by definition, `hz` is `HEq.rfl`, and
+this replaces `SymplecticGeometry.CircleMFSet.intChainsLof_eq_of_eq` followed by the transport
+along an `eqToHom` that is the identity. -/
+theorem intChainsLof_congr {n : ℕ} {g g' : Y.Generator X n} (h : g = g')
+    {z : (Y.base.cell g.idx).orientation ⊤} {z' : (Y.base.cell g'.idx).orientation ⊤}
+    (hz : z ≍ z') :
+    Y.intChainsLof g z = Y.intChainsLof g' z' := by
+  subst h
+  rw [eq_of_heq hz]
+
 /-- The inclusions of the summands of two generators `g` and `g'` with equal indices, whose maps
 agree through the cast of base cells along that equality, differ by the transport of orientations
 `PLCell.Iso.orientationEquiv` along that cast. -/

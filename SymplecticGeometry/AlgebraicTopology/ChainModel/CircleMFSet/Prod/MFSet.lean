@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Monoidal.Action.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Monoidal
 
@@ -39,8 +40,16 @@ identity on the space of `Y`, with shift `0`, over the associator `MFSet.prodAss
 unitor `MFSet.prodPoint` of MF-sets on bases. Their naturality, the pentagon identity and the
 triangle identity follow from those of `MFSet.prodAssoc` and `MFSet.prodPoint`, since a morphism
 of circle MF-sets is determined by its map of spaces and its morphism of bases
-(`SymplecticGeometry.CircleMFSet.hom_ext`). These are the identities of a right action of the
-monoidal category of MF-sets on circle MF-sets.
+(`SymplecticGeometry.CircleMFSet.hom_ext`). With the compatibility of the right unitor with the
+associator (`SymplecticGeometry.CircleMFSet.prodMFSetMap_id_prodPoint_hom`), which follows from
+Mathlib's `CategoryTheory.MonoidalCategory.whiskerLeft_rightUnitor` for MF-sets, they make the
+product a right action of the monoidal category of MF-sets (`MFSet.instMonoidalCategory`) on
+circle MF-sets, in the sense of Mathlib's `CategoryTheory.MonoidalCategory.MonoidalRightAction`
+(`SymplecticGeometry.CircleMFSet.instMonoidalRightAction`). Mathlib's associativity isomorphism
+of an action runs from `Y ⊙ᵣ (M ⊗ M')` to `(Y ⊙ᵣ M) ⊙ᵣ M'`, so it is the inverse of
+`prodMFSetAssoc`. The simp lemmas `actionObj_eq`, `actionHom_eq`, `actionHomLeft_eq`,
+`actionHomRight_eq`, `actionAssocIso_eq` and `actionUnitIso_eq` unfold Mathlib's notation for
+the action to these declarations.
 
 This is the product of an $S^1$-MF-set with an MF-set of Pardon [Pardon2016, §8.7], for the
 trivial circle cells of `CircleMFSet/Basic.lean`.
@@ -54,6 +63,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`.
   with the product with an MF-set.
 * `SymplecticGeometry.CircleMFSet.prodMFSetAssoc`: the associator.
 * `SymplecticGeometry.CircleMFSet.prodMFSetPoint`: the right unitor.
+* `SymplecticGeometry.CircleMFSet.instMonoidalRightAction`: MF-sets act on circle MF-sets on the
+  right by the product.
 
 ## Main results
 
@@ -70,6 +81,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`.
 * `SymplecticGeometry.CircleMFSet.prodMFSetAssoc_pentagon`: the pentagon identity.
 * `SymplecticGeometry.CircleMFSet.prodMFSetAssoc_hom_comp_prodMFSetMap_pointProd_hom`: the triangle
   identity.
+* `SymplecticGeometry.CircleMFSet.prodMFSetMap_id_prodPoint_hom`: the compatibility of the right
+  unitor with the associator.
 
 ## References
 
@@ -544,6 +557,110 @@ theorem prodMFSetAssoc_hom_comp_prodMFSetMap_pointProd_hom :
     simp only [comp_base, prodMFSetMap_base, prodMFSetAssoc_hom_base, prodMFSetPoint_hom_base,
       id_base]
     exact MFSet.prodAssoc_hom_comp_prodMap_pointProd_hom Y.base M)
+
+/-- The compatibility of the right unitor of the product of a circle MF-set with MF-sets with the
+associator: the product of `𝟙 Y` with the right unitor `MFSet.prodPoint M` of `M` is the inverse of
+the associator `(Y × M) × point ≅ Y × (M × point)` followed by the right unitor of `Y × M`. -/
+@[reassoc]
+theorem prodMFSetMap_id_prodPoint_hom :
+    prodMFSetMap (𝟙 Y) (MFSet.prodPoint M).hom =
+      (prodMFSetAssoc Y M MFSet.point).inv ≫ (prodMFSetPoint (Y.prodMFSet M)).hom :=
+  hom_ext (rfl) (by
+    simp only [comp_base, prodMFSetMap_base, prodMFSetAssoc_inv_base, prodMFSetPoint_hom_base,
+      id_base]
+    -- Mathlib's lemma for the monoidal category of MF-sets, whose whiskering, associator and
+    -- unitor are `MFSet.prodMap (𝟙 _)`, `MFSet.prodAssoc` and `MFSet.prodPoint` by definition.
+    exact MonoidalCategory.whiskerLeft_rightUnitor Y.base M)
+
+/-! ### The right action of MF-sets on circle MF-sets -/
+
+open MonoidalCategory MonoidalRightAction
+
+/-- **MF-sets act on circle MF-sets on the right** by the product `CircleMFSet.prodMFSet`, with
+the products `CircleMFSet.prodMFSetMap` of morphisms, the inverse of the associator
+`CircleMFSet.prodMFSetAssoc` and the right unitor `CircleMFSet.prodMFSetPoint`. -/
+instance instMonoidalRightAction : MonoidalRightAction MFSet.{0} CircleMFSet.{v} where
+  actionObj Y M := Y.prodMFSet M
+  actionHomLeft f M := prodMFSetMap f (𝟙 M)
+  actionHomRight Y _ _ g := prodMFSetMap (𝟙 Y) g
+  actionHom := prodMFSetMap
+  actionAssocIso Y M M' := (prodMFSetAssoc Y M M').symm
+  actionUnitIso := prodMFSetPoint
+  actionHom_def f g := by
+    rw [← prodMFSetMap_comp, Category.comp_id, Category.id_comp]
+  actionHomRight_id M Y := prodMFSetMap_id Y M
+  id_actionHomLeft M Y := prodMFSetMap_id Y M
+  actionHom_comp f₁ f₂ g₁ g₂ := prodMFSetMap_comp f₁ f₂ g₁ g₂
+  actionAssocIso_hom_naturality f g h := by
+    dsimp only [Iso.symm_hom]
+    rw [MFSet.tensorHom_eq, Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
+    exact (prodMFSetMap_prodMFSetMap_comp_prodMFSetAssoc_hom f g h).symm
+  actionUnitIso_hom_naturality f := (prodMFSetMap_comp_prodMFSetPoint_hom f).symm
+  actionHomRight_whiskerRight f M Y := by
+    dsimp only [Iso.symm_hom, Iso.symm_inv]
+    rw [prodMFSetMap_prodMFSetMap_comp_prodMFSetAssoc_hom, Iso.inv_hom_id_assoc,
+      MFSet.whiskerRight_eq]
+  whiskerRight_actionHomLeft := by
+    intro M _ _ f Y
+    dsimp only [Iso.symm_hom, Iso.symm_inv]
+    rw [← prodMFSetMap_id Y M, prodMFSetMap_prodMFSetMap_comp_prodMFSetAssoc_hom,
+      Iso.inv_hom_id_assoc, MFSet.whiskerLeft_eq]
+  actionHom_associator M M' M'' Y := by
+    dsimp only [Iso.symm_hom]
+    rw [MFSet.associator_eq, ← Category.assoc, Iso.comp_inv_eq, Iso.comp_inv_eq, Category.assoc,
+      Category.assoc, Iso.eq_inv_comp]
+    have h := congrArg (prodMFSetMap (prodMFSetAssoc Y M M').inv (𝟙 M'') ≫ ·)
+      (prodMFSetAssoc_pentagon Y M M' M'')
+    rw [← Category.assoc, ← prodMFSetMap_comp, Iso.inv_hom_id, Category.comp_id, prodMFSetMap_id,
+      Category.id_comp] at h
+    -- `h` is the goal, with `MFSet.prod` in place of the monoidal product `⊗` of MF-sets.
+    exact h
+  actionHom_leftUnitor M Y := by
+    dsimp only [Iso.symm_hom]
+    rw [MFSet.leftUnitor_eq, Iso.eq_inv_comp]
+    -- The goal, with the monoidal unit `𝟙_ MFSet` in place of `MFSet.point`
+    -- (`MFSet.tensorUnit_eq`).
+    exact prodMFSetAssoc_hom_comp_prodMFSetMap_pointProd_hom Y M
+  actionHom_rightUnitor M Y := by
+    dsimp only [Iso.symm_hom]
+    rw [MFSet.rightUnitor_eq]
+    -- As for the left unitor, with `𝟙_ MFSet` in place of `MFSet.point`.
+    exact prodMFSetMap_id_prodPoint_hom Y M
+
+/-- The right action of MF-sets on circle MF-sets on objects is `CircleMFSet.prodMFSet`. -/
+@[simp]
+theorem actionObj_eq : Y ⊙ᵣ M = Y.prodMFSet M :=
+  (rfl)
+
+/-- The right action of MF-sets on circle MF-sets on pairs of morphisms is
+`CircleMFSet.prodMFSetMap`. -/
+@[simp]
+theorem actionHom_eq (f : Y ⟶ Y') (g : M ⟶ M') : f ⊙ᵣₘ g = prodMFSetMap f g :=
+  (rfl)
+
+variable {Y} in
+/-- The action of an MF-set on a morphism of circle MF-sets is its product with the identity. -/
+@[simp]
+theorem actionHomLeft_eq (f : Y ⟶ Y') : f ⊵ᵣ M = prodMFSetMap f (𝟙 M) :=
+  (rfl)
+
+variable {M} in
+/-- The action of a morphism of MF-sets on a circle MF-set is the product with its identity. -/
+@[simp]
+theorem actionHomRight_eq (g : M ⟶ M') : Y ⊴ᵣ g = prodMFSetMap (𝟙 Y) g :=
+  (rfl)
+
+/-- The associativity isomorphism of the right action of MF-sets on circle MF-sets is the inverse
+of the associator `CircleMFSet.prodMFSetAssoc`. -/
+@[simp]
+theorem actionAssocIso_eq : αᵣ Y M M' = (prodMFSetAssoc Y M M').symm :=
+  (rfl)
+
+/-- The unit isomorphism of the right action of MF-sets on circle MF-sets is the right unitor
+`CircleMFSet.prodMFSetPoint`. -/
+@[simp]
+theorem actionUnitIso_eq : ρᵣ[MFSet.{0}] Y = prodMFSetPoint Y :=
+  (rfl)
 
 end CircleMFSet
 
