@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.PointToward
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 
 /-!
@@ -39,6 +40,8 @@ branch: a farthest component of the set has one branch
   component of a stable tree is seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_ne_ne`: on a component of a
   stable tree, two marks project to distinct points other than a given point.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_crosses_pointToward_ne`: beyond each branch
+  of a stable tree, two marks project onto its target at distinct points.
 
 ## References
 
@@ -115,6 +118,25 @@ theorem exists_pointToward_ne_ne [Fintype L] (hC : C.IsStable) (u : C.V) (x : On
   obtain ⟨i, hi⟩ := exists_pointToward_eq hC hy.1
   obtain ⟨j, hj⟩ := exists_pointToward_eq hC hz.1
   exact ⟨i, j, hi ▸ hj ▸ hyz, hi ▸ hy.2, hj ▸ hz.2⟩
+
+/-- **Two marks beyond a branch with distinct projections.** For every branch `e` of a stable
+tree, there are two labels whose marks lie beyond `e`, seen from its source, and project onto
+the target of `e` at distinct points. -/
+theorem exists_crosses_pointToward_ne [Fintype L] (hC : C.IsStable)
+    (e : (serreGraph C.data).E) :
+    ∃ i j : L, C.pointToward ((serreGraph C.data).tgt e) i ≠
+        C.pointToward ((serreGraph C.data).tgt e) j ∧
+      (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point i).1 e ∧
+      (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point j).1 e := by
+  obtain ⟨i, j, hij, hi, hj⟩ := exists_pointToward_ne_ne hC ((serreGraph C.data).tgt e)
+    (flagPoint C.data ((serreGraph C.data).rev e)).2
+  -- A mark that does not project to the flag point of the reverse of `e` lies beyond `e`.
+  have key (k : L) (hk : C.pointToward ((serreGraph C.data).tgt e) k ≠
+      (flagPoint C.data ((serreGraph C.data).rev e)).2) :
+      (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point k).1 e :=
+    (C.isTree.crosses_src_or_crosses_tgt e _).resolve_right fun h ↦
+      hk ((pointToward_eq_flagPoint_iff (SerreGraph.src_rev _ e)).2 (SerreGraph.crosses_rev.2 h))
+  exact ⟨i, j, hij, key i hi, key j hj⟩
 
 
 end SymplecticGeometry.StableCurve.TreeCurve
