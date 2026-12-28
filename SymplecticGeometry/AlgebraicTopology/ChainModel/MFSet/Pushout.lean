@@ -120,8 +120,10 @@ theorem pushoutInlData_snd_eq {j : Y.ι} {p : PushoutIdx f Z}
   simp
 
 /-- The face index in the pushout: at an index `j` of `Y`, the index in the pushout of the face
-index of `j` in `Y`, and that of `Z` at an index of `Z`. -/
-@[expose]
+index of `j` in `Y`, and that of `Z` at an index of `Z`. It is `implicit_reducible`, so that when
+implicit arguments are unified the face index at an index `.inr k` of `Z` unfolds to `.inr` of the
+face index of `k` in `Z`. -/
+@[expose, implicit_reducible]
 def pushoutFaceIdx : (p : PushoutIdx f Z) → (pushoutCell f Z p).Idx → PushoutIdx f Z
   | .inl j, s => (pushoutInlData f g (Y.faceIdx j.val s)).1
   | .inr k, s => .inr (Z.faceIdx k s)

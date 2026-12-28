@@ -23,8 +23,8 @@ greatest stratum of the base cell.
 These maps (`SymplecticGeometry.CircleMFSet.EquivariantCellMap`) form a family over the MF-set of
 bases `Y.base` (`SymplecticGeometry.CircleMFSet.equivariantFamily`): the restriction of `σ` to the
 face at a stratum `t` of the base cell is `σ` read on the face of the total cell at `(t, ⊤)`
-through the inverse of the face identification of total cells
-`SymplecticGeometry.CircleMFSet.toMFSetFaceIso`. That identification commutes with the
+through the inverse of the face identification of the MF-set of total cells
+`SymplecticGeometry.CircleMFSet.toMFSet`. That identification commutes with the
 translations of the circle factor and with the equivariant maps, so the restriction is again such
 a map. Restricting at the greatest stratum does nothing, and restricting twice is restricting
 once, by the axioms of the MF-set of total cells `SymplecticGeometry.CircleMFSet.toMFSet`.
@@ -116,29 +116,29 @@ theorem cast_eq_iff {i j : Y.base.ι} (h : i = j) (σ : Y.EquivariantCellMap X i
 
 /-- The **restriction** of an equivariant map `σ` over `i` to the face at a stratum `t` of the
 base cell: the equivariant map over `Y.base.faceIdx i t` that is `σ` on the face of the total cell
-at `(t, ⊤)`, read through the inverse of the face identification of total cells
-`SymplecticGeometry.CircleMFSet.toMFSetFaceIso`. -/
+at `(t, ⊤)`, read through the inverse of the face identification of the MF-set of total cells
+`SymplecticGeometry.CircleMFSet.toMFSet`. -/
 def faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx) :
     Y.EquivariantCellMap X (Y.base.faceIdx i t) where
-  map := ⟨fun x => σ.map (inv (Y.toMFSetFaceIso i
+  map := ⟨fun x => σ.map (inv (Y.toMFSet.faceIso i
       ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx)) x).val,
     σ.map.continuous.comp (continuous_subtypeVal.comp
-      (map_continuous (ConcreteCategory.hom (inv (Y.toMFSetFaceIso i
+      (map_continuous (ConcreteCategory.hom (inv (Y.toMFSet.faceIso i
         ((t, ⊤) : (Y.base.cell i).Idx × PLCell.circle.Idx))))))⟩
   map_add p a b := by
     simp only [ContinuousMap.coe_mk]
-    rw [inv_toMFSetFaceIso_apply_add, σ.map_add]
+    rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_add, σ.map_add]
     rfl
   snd_map p := by
     simp only [ContinuousMap.coe_mk]
-    rw [σ.snd_map, ← totalMap_toMFSetFaceIso_apply, IsIso.inv_hom_id_apply]
+    rw [σ.snd_map, ← totalMap_toMFSet_faceIso_apply, IsIso.inv_hom_id_apply]
 
 /-- The map of the restriction of `σ` to the face at `t` is the map of `σ`, read on the face of
 the total cell at `(t, ⊤)` through the inverse of the face identification of total cells. -/
 @[simp]
 theorem faceAt_map_apply {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx)
     (x : (Y.circleCell (Y.base.faceIdx i t)).total) :
-    (σ.faceAt t).map x = σ.map (inv (Y.toMFSetFaceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
+    (σ.faceAt t).map x = σ.map (inv (Y.toMFSet.faceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
   (rfl)
 
 /-- The restriction of an equivariant map to the face at the greatest stratum of the base cell,
@@ -148,7 +148,7 @@ theorem cast_faceAt_top {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
   (cast_eq_iff (Y.base.faceIdx_top i) _ _).mpr fun x =>
     (faceAt_map_apply σ ⊤ x).trans (congrArg σ.map
       (((Y.toMFSet).inv_faceIso_top_apply_coe i x).trans
-        (eqToHom_total_apply (Y.base.faceIdx_top i) _ x)))
+        (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_top i) _ x)))
 
 /-- Restricting an equivariant map to the face at `s`, then to the face at the image of a stratum
 `u` of the face at `s` under `Y.base.faceIso i s`, is restricting it to the face at `u.val`, up to
@@ -165,11 +165,12 @@ theorem cast_faceAt_faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
     ⟨((u.val, ⊤) : _ × PLCell.circle.Idx), ⟨u.property, le_rfl⟩⟩
   have hu' : (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx)).idxIso t =
       (((Y.base.faceIso i s).idxIso u, ⊤) : _ × PLCell.circle.Idx) :=
-    Prod.ext (toMFSetFaceIso_idxIso_apply_fst i _ t) (Subsingleton.elim _ _)
+    Prod.ext (by rw [toMFSet_faceIso]; exact MFSet.circleShearFaceIso_idxIso_apply_fst i _ t)
+      (Subsingleton.elim _ _)
   exact (MFSet.inv_faceIso_inv_faceIso_apply_coe_of_eq (Y := Y.toMFSet) hu' rfl
     (Y.base.faceIdx_faceIdx i s u) x).trans
-    (congrArg (fun y => (inv (Y.toMFSetFaceIso i ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
-      (eqToHom_total_apply (Y.base.faceIdx_faceIdx i s u) _ x))
+    (congrArg (fun y => (inv (Y.toMFSet.faceIso i ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
+      (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_faceIdx i s u) _ x))
 
 end EquivariantCellMap
 
@@ -213,7 +214,7 @@ theorem equivariantFamily_res_map_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx
     (σ : (Y.equivariantFamily X).obj i) (x : (Y.circleCell (Y.base.faceIdx i t)).total) :
     EquivariantCellMap.map (X := X) ((Y.equivariantFamily X).res i t σ) x =
       EquivariantCellMap.map (X := X) σ
-        (inv (Y.toMFSetFaceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
+        (inv (Y.toMFSet.faceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
   EquivariantCellMap.faceAt_map_apply (X := X) σ t x
 
 namespace EquivariantFamily
@@ -231,7 +232,7 @@ theorem faceAt_val_map_apply {m n : ℕ} (g : (Y.equivariantFamily X).Generator 
     (x : (Y.circleCell (Y.base.faceIdx g.idx t)).total) :
     EquivariantCellMap.map (X := X) (g.faceAt t ht).val x =
       EquivariantCellMap.map (X := X) g.val
-        (inv (Y.toMFSetFaceIso g.idx ((t, ⊤) : _ × PLCell.circle.Idx)) x).val := by
+        (inv (Y.toMFSet.faceIso g.idx ((t, ⊤) : _ × PLCell.circle.Idx)) x).val := by
   rw [MFSet.Family.Generator.faceAt_val, equivariantFamily_res_map_apply]
 
 /-- The map of the face of a generator of the family of equivariant maps at a stratum `s` of
@@ -245,7 +246,7 @@ theorem face_val_map_apply {n : ℕ} (g : (Y.equivariantFamily X).Generator (n +
     (x : (Y.circleCell (Y.base.faceIdx g.idx s)).total) :
     EquivariantCellMap.map (X := X) (g.face s hs).val x =
       EquivariantCellMap.map (X := X) g.val
-        (inv (Y.toMFSetFaceIso g.idx ((s, ⊤) : _ × PLCell.circle.Idx)) x).val := by
+        (inv (Y.toMFSet.faceIso g.idx ((s, ⊤) : _ × PLCell.circle.Idx)) x).val := by
   rw [MFSet.Family.Generator.face_val, equivariantFamily_res_map_apply]
 
 /-- The map of a face of a face of a generator of the family of equivariant maps: for a stratum
