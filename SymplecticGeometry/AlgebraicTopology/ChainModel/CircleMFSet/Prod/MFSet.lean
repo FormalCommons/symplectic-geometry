@@ -250,10 +250,13 @@ private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
     MFSet.prod_faceIso, eqToHom_refl, Category.id_comp, Category.comp_id,
     CircleCell.faceTotalIso_def, CircleCell.Hom.totalIso_def, faceHom_baseIso, faceHom_shift]
   rw [← Category.id_comp (M.faceIso p.2 s₂), PLCell.Iso.prod_comp]
+  -- `erw`: the cell `Y.toMFSet.cell p.1` is the total cell of `Y.circleCell p.1` by definition.
   erw [CircleCell.prodCellTotalIso_face_comp_faceProdIso_assoc]
   rw [← Category.id_comp (M.faceIso p.2 s₂), ← Category.id_comp (M.faceIso p.2 s₂),
     PLCell.Iso.prod_comp, PLCell.Iso.prod_comp, ← PLCell.prod_prod_comp_prodRightComm_assoc,
     PLCell.Iso.prod_id]
+  -- `erw`: the base of the face `(Y.circleCell p.1).face s₁` is the face of the base by
+  -- definition (`CircleCell.face_base`).
   erw [← PLCell.circleShear_comp_prodRightComm_assoc]
   rw [← PLCell.prod_prod_comp_prodRightComm, ← CircleCell.prodCellTotalIso_def,
     ← PLCell.Iso.id_prod_comp_prod_id_assoc, ← PLCell.circleShear_comp_prod_assoc,
