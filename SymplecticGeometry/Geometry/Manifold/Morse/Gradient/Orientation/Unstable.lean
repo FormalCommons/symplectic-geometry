@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
-# Tangent spaces of the unstable sets of a negative gradient flow
+# Tangent spaces and orientations of the unstable sets of a negative gradient flow
 
 Let `g` be a smooth Riemannian metric on a compact boundaryless manifold `M`, `f` a `C²` function
 and `p` a point of `M`. The tangent space of the unstable set `W^u(p)` of `p` under the negative
@@ -35,6 +35,12 @@ differential at `p` for `unstableTangent g hf p`; the first followed by the inve
 identifies the tangent space at `z` with `unstableTangent g hf p`. At `z = p` this is the
 identity. Near `p`, two box charts at `p` give isomorphisms that carry orientations alike, so
 that the orientations read through a box chart do not depend on the chart.
+
+Finally, at a nondegenerate critical point `p`, an orientation `o` of `unstableTangent g hf p`
+orients the unstable manifold: at a point `z` of the unstable set, flow `z` back until its orbit
+stays in the ball of a box chart, and pull `o` back to the tangent space at `z` by the transport
+followed by the box-chart isomorphism. The result depends neither on the time nor on the chart,
+is `o` at `p`, changes sign with `o`, and is carried along orbits by the transport.
 
 ## Main declarations
 
@@ -70,7 +76,23 @@ that the orientations read through a box chart do not depend on the chart.
   image of `z` carries each orientation as the box-chart isomorphism at `z` does, both onto
   `ker P` and onto `unstableTangent g hf p`;
 * `SymplecticGeometry.eventually_orientationMap_unstableSetBoxChartEquiv_eq`: near `p`, the
-  box-chart isomorphisms of two charts send each orientation to the same orientation.
+  box-chart isomorphisms of two charts send each orientation to the same orientation;
+* `SymplecticGeometry.unstableSetBoxChartEquiv_apply_congr`,
+  `SymplecticGeometry.unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_add`: the box-chart
+  isomorphism depends only on the base point, and composes with the transport by the chain rule;
+* `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq`,
+  `orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_eq_of_forall_le`:
+  two times, and two box charts at times far enough back, give the same orientations;
+* `SymplecticGeometry.exists_mem_maximalAtlas_closedBall_unstableSet_negGradientFlow_iff`: box
+  charts exist at a nondegenerate critical point;
+* `SymplecticGeometry.unstableSetOrientation g hf hp o hz`: the orientation of the unstable
+  manifold at a point `z` of the unstable set of `p`, indexed by `Fin` of the Morse index;
+* `SymplecticGeometry.orientationMap_unstableSetOrientation`: it is read through any box chart
+  from any time before which the orbit of `z` stays in the chart's ball;
+* `SymplecticGeometry.unstableSetOrientation_self`: at `z = p` it is `o`;
+* `SymplecticGeometry.unstableSetOrientation_neg`: it changes sign with `o`;
+* `SymplecticGeometry.orientationMap_unstableSetTangentEquiv_unstableSetOrientation`: the transport
+  for the time `t` carries it at `z` to it at the image of `z`.
 
 ## Implementation notes
 
@@ -107,6 +129,17 @@ the inverse of its derivative at `0`. This continuous family of injective maps p
 and is the identity at `0`, so `Orientation.map_eq_map_of_continuous` applies, as in
 `SymplecticGeometry.unstableOrientationLineChartEquiv_trans_negativeChange`
 (`Morse/Gradient/Cochain/OrientationLine.lean`).
+
+The orientation of the unstable manifold follows the pattern of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.unstableFrame` (`TauCeti.Geometry.Manifold.Morse.Stable.Frame`)
+and `TauCeti.IsAdaptedPseudoGradient.unstableFrameOrientation`
+(`TauCeti.Geometry.Manifold.Morse.Stable.Orientation.Basic`): read the tangent space at a point of
+the unstable manifold in a chart at `p` after flowing the point into it. There the field is linear
+in a Morse chart, so the reading is explicit; here the negative gradient is not, and the reading
+is the transport followed by the box-chart isomorphism. The chart and the time are chosen once;
+`SymplecticGeometry.orientationMap_unstableSetOrientation` shows that any other choice gives the
+same orientation, by the compatibility with the flow in one chart and the comparison of two charts
+near `p`, so that statements about the orientation need not unfold the choice.
 
 ## References
 
