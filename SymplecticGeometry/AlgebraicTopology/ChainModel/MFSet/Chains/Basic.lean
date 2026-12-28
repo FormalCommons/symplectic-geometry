@@ -95,9 +95,8 @@ lemma for the value of such a map at a point states the coercion at that type, a
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)
-  res i t σ := ⟨fun x => σ (inv (Y.faceIso i t) x).val,
-    σ.continuous.comp (continuous_subtypeVal.comp
-      (map_continuous (ConcreteCategory.hom (inv (Y.faceIso i t)))))⟩
+  res i t σ := σ.comp (ContinuousMap.comp ⟨Subtype.val, continuous_subtypeVal⟩
+    (inv (Y.faceIso i t)).toContinuousMap)
   cast_res_top i σ := (cast_continuousMap_eq_iff (Y.faceIdx_top i) _ σ).mpr fun x =>
     congrArg σ (Y.inv_faceIso_top_apply_coe i x)
   cast_res_res i s u σ := (cast_continuousMap_eq_iff (Y.faceIdx_faceIdx i s u) _ _).mpr fun x =>

@@ -268,8 +268,7 @@ generator `SymplecticGeometry.MFSet.simplicialGenerator`. -/
 def simplicialGeneratorEquiv :
     (simplicial.{u}.cellMapFamily X).Generator n ≃ (TopCat.toSSet.obj X) _⦋n⦌ where
   toFun g := (X.toSSetObjEquiv _).symm ((g.val.comp
-    ⟨_, map_continuous (ConcreteCategory.hom
-      (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm)))⟩).comp
+    (eqToHom (congrArg simplicial.cell (simplicial_generator_idx g).symm)).toContinuousMap).comp
     ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).symm.toContinuousMap)
   invFun := simplicialGenerator
   left_inv g := CellMapFamily.generator_ext (simplicial_generator_idx g).symm fun x => by

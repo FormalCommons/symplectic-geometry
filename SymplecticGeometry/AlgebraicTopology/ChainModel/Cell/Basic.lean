@@ -74,6 +74,7 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells.
 * `SymplecticGeometry.PLCell.instGroupoid`, `SymplecticGeometry.PLCell.instConcreteCategory`: the
   groupoid of cells, whose morphisms are the isomorphisms of cells, a concrete category.
+* `SymplecticGeometry.PLCell.Iso.toContinuousMap`: a morphism of cells as a continuous map.
 * `SymplecticGeometry.PLCell.faceTopIso`: the face of a cell at its greatest stratum is
   isomorphic to the cell.
 * `SymplecticGeometry.PLCell.faceFaceIso`: a face of a face of a cell is isomorphic to a face of
@@ -678,6 +679,16 @@ theorem Iso.coe_mk (h : OrderedTriangulation.PLHomeomorph X.triangulation Y.tria
 of cells is the map of points of `f`. -/
 @[simp]
 theorem Iso.coe_toPLHomeomorph (f : X ⟶ Y) : ⇑f.toPLHomeomorph = ⇑(ConcreteCategory.hom f) :=
+  (rfl)
+
+/-- The continuous map of points of a morphism `f : X ⟶ Y` of the groupoid of cells. -/
+@[expose]
+def Iso.toContinuousMap (f : X ⟶ Y) : C(X, Y) :=
+  ⟨ConcreteCategory.hom f, map_continuous (ConcreteCategory.hom f)⟩
+
+/-- The continuous map of a morphism `f` of the groupoid of cells maps `x` to `f x`. -/
+@[simp]
+theorem Iso.toContinuousMap_apply (f : X ⟶ Y) (x : X) : f.toContinuousMap x = f x :=
   (rfl)
 
 /-- A morphism `f` of the groupoid of cells maps a point of the stratum of index `s` into the
