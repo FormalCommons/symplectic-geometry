@@ -58,6 +58,8 @@ in the space.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_comp_chainsToSingular_f_simplexChain`:
   after the pushforward from the simplicial circle MF-set, `chainsToSingular` sends a singular
   simplex `φ` to the pushforward along `φ` of `simplexFundamentalChain`.
+* `SymplecticGeometry.CircleMFSet.simplexFundamentalChain_zero`: in dimension zero,
+  `simplexFundamentalChain` is the singular `0`-simplex of the point with coefficient `1`.
 * `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain`: the singular
   boundary of `simplexFundamentalChain` is the alternating sum of the pushforwards along the face
   inclusions of the chains of the faces.
@@ -208,6 +210,47 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
     MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
     simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
+
+open PreAbstractSimplicialComplex in
+/-- **The chain `c f` in dimension zero** [Pardon2016, §8.7, proof of Lemma 8.7.10]: for every
+singular `0`-simplex `f` of `Y.space/S¹`, `simplexFundamentalChain τ hτ R F f` is `σ` with
+coefficient `1`, where `σ` is a singular `0`-simplex of the point `PLCell.simplex 0`, its only
+one. The triangulated cell of `(Hom.base F).map (0, f)` is a single vertex, whose coefficient in
+the orientation carried from the standard one is `1`. -/
+theorem simplexFundamentalChain_zero (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
+    (f : C(PLCell.simplex.{0} 0, orbitRel.Quotient Circle Y.space))
+    (σ : (TopCat.toSSet.obj (TopCat.of (PLCell.simplex.{0} 0))) _⦋0⦌) :
+    simplexFundamentalChain τ hτ R F f = simplexChain σ 1 := by
+  rw [simplexFundamentalChain_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    ← LinearMap.comp_apply ((MFSet.chainsPushforward _ R _).f 0).hom,
+    MFSet.chainsPushforward_f_chainsLof, LinearMap.comp_apply, LinearMap.baseChange_tmul,
+    MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul]
+  set g := MFSet.CellMapFamily.pushforward (Hom.base F)
+    (⟨⟨⟨0⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
+      ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
+        (PLCell.simplex.{0} 0)).Generator 0)
+  -- The top strata of the standard `0`-simplex and of the triangulated cell of `g` have
+  -- dimension `0`: each is a single vertex.
+  have hd : (τ.cell g.idx).dim ⊤ = 0 :=
+    (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+  obtain ⟨v, hv⟩ := PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero _ hd
+  obtain ⟨w, hw⟩ := PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero _
+    (PLCell.simplex_dim_top (n := 0))
+  -- The vertex of the standard `0`-simplex is its top face.
+  have htop : (⊤ : (PLCell.simplex.{0} 0).Idx).val = {w} :=
+    (PLCell.coe_top_stdSimplex (ι := ULift.{0} (Fin 1))).trans
+      (Finset.eq_singleton_iff_unique_mem.mpr ⟨Finset.mem_univ _, fun x _ => Subsingleton.elim x w⟩)
+  rw [MFSet.fundamentalSimplicialChain_of_subcomplex_eq_simplex _ _ hd hv,
+    LinearEquiv.coe_toLinearMap, PLCell.Iso.orientationEquiv_comp_apply,
+    PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex _ _ hw hv,
+    Finsupp.single_eq_same, PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex, htop,
+    Finsupp.single_eq_same, one_smul, ← MFSet.Family.chainsLof_tmul,
+    MFSet.simplicialChainsIso_hom_f, MFSet.simplicialChainsToSingular_chainsLof_tmul,
+    PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul]
+  -- A point has a single singular `0`-simplex.
+  exact congrArg (simplexChain · 1) ((TopCat.toSSetObjEquiv _ _).injective
+    (ContinuousMap.ext fun _ => Subsingleton.elim _ _))
 
 attribute [local instance] PLCell.fintypeCodimOne in
 /-- **The boundary of the chains `c f` of the standard simplex** [Pardon2016, §8.7, proof of
