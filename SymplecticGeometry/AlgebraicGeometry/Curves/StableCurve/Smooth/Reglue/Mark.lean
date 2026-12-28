@@ -37,7 +37,7 @@ point of the glued curve at `ofHomogeneous w` on `v`, for the new mark, and thos
 `T` for the others, so they give the cross ratios of `T.addMark P`
 (`TreeCurve.crossRatios_addMark`).
 That tree is stable (`TreeCurve.IsStable.addMark`), and `Subtype.mkD` of its cross ratios is
-`remarkMove` (`TreeCurve.mkD_crossRatios_addMark_moveMarks`).
+`remarkMove` (`TreeCurve.mkD_crossRatios`, `remarkMove_fiberSmoothPoints_of_isStable`).
 
 ## Main results
 
@@ -254,8 +254,8 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
   have hst := (hC.moveMarks_reglueMovedPoints hgi hgn hgk).addMark
     (Quotient.mk _ ⟨v, ofHomogeneous w⟩)
   have hcr := C.reglueMoveCrossRatios_zero_eq_crossRatios_addMark y hZ hyC hgi hgn hgk hz hpair
-  rw [C.reglueMove_eq_mkD hC hz hn, hcr]
-  exact C.mkD_crossRatios_addMark_moveMarks hC hgi hgn hgk hst _
+  rw [C.reglueMove_eq_mkD hC hz hn, hcr, mkD_crossRatios _ hst,
+    remarkMove_fiberSmoothPoints_of_isStable hC hgi hgn hgk hst]
 
 end Mark
 

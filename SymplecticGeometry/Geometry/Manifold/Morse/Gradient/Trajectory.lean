@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
-import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -246,22 +245,18 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
       z := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
-  -- Points of `Wᵘ(a) ∩ Wˢ(b)` are not critical, so `df (-∇f) < 0` there.
-  have hgv {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩
-      (negGradientFlow g hf).stableSet b) :
-      mvfderiv 𝓘(ℝ, E) f y ((-mgradient 𝓘(ℝ, E) f) y) ≠ 0 :=
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
-      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hy))).ne
   -- `z` is not critical, so the orbits near `z` meet the level at most once.
-  have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
-    mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
-      (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
+  have hzc := notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+  -- The crossing point lies on the same trajectory, so `df (-∇f) < 0` there.
+  have hw := (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b
+    (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
   exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hfn.of_le le_self_add) _)
-    (hgv ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz))
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+      g hf hab hw).ne
 
 /-- **The kernel of the derivative of the map to a level.** Let `z` be a point whose orbit under
 the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`. Then the
@@ -277,9 +272,7 @@ theorem ker_mfderiv_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
       z).ker = ℝ ∙ -mgradient 𝓘(ℝ, E) f z := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
-  have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
-    mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
-      (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
+  have hzc := notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
   have hw := (negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b
     (Flow.levelCrossingTime (negGradientFlow g hf) f c' z) hz
   rw [← Pi.neg_apply]
@@ -288,8 +281,8 @@ theorem ker_mfderiv_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hf.of_le one_le_two) _)
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
-      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hw))).ne
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+      g hf hab hw).ne
 
 /-- **The derivative of the map to a level.** Let `z` be a point whose orbit under the negative
 gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`; write
@@ -320,8 +313,8 @@ theorem mfderiv_negGradientFlow_levelCrossingTime_apply (hf : ContMDiff 𝓘(ℝ
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hf.of_le one_le_two) _)
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mem_criticalPoints.not.1
-      (notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hw))).ne u
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+      g hf hab hw).ne u
 
 /-- **The time to a level decreases at unit rate along the flow.** Let `z` be a point whose orbit
 under the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`.
@@ -345,8 +338,8 @@ theorem mvfderiv_levelCrossingTime_negGradientFlow_apply_neg_mgradient
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hf.of_le one_le_two) _)
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mem_criticalPoints.not.1
-      (notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hw))).ne
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+      g hf hab hw).ne
 
 /-- **The flow between two level slices is a diffeomorphism.** Let `f` be `C^(n+1)`, `1 ≤ n`,
 `a ≠ b`, and `c`, `c'` two values strictly between `f b` and `f a`. Give the level slices

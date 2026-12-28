@@ -104,8 +104,8 @@ their proofs are adapted from `SymplecticGeometry.MFSet.CellMapFamily.pushforwar
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap` (`MFSet/Chains/CrossProduct.lean`), for the
 cross product of chains of MF-sets, with the truncation on the target side as in
 `SymplecticGeometry.CircleMFSet.transfer_comp_truncate_map_chainsPushforward`. The reduction of
-the complex-level statements to the degreewise ones is adapted, as there, from Tau Ceti's
-`cubicalCrossProduct_naturality`
+the complex-level statements to the degreewise ones is `ChainComplex.tensorDesc_naturality`,
+which adapts Tau Ceti's `cubicalCrossProduct_naturality`
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`).
 
 ## Main definitions
@@ -740,11 +740,9 @@ theorem intChainComplexCross_comp_truncate_map_intChainComplexPushforward
         ChainComplex.truncate.map (intChainComplexPushforward (X × X') (prodMap f f')) =
       (intChainComplexPushforward X f ⊗ₘ intChainComplexPushforward X' f') ≫
         intChainComplexCross Z Z' X X' w := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
-    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
-    ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
+  rw [intChainComplexCross, intChainComplexCross]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  rw [ChainComplex.truncate_map_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
     intChainComplexPushforward_f]
   exact ModuleCat.hom_ext (intChainsPushforward_comp_intChainsCross w f f' p q n h)
 
@@ -763,11 +761,9 @@ theorem intChainComplexCross_comp_truncate_map_intChainComplexMap
       (intChainComplexMap (Y.equivariantFamilyMap f hf) ⊗ₘ
           intChainComplexMap (Y'.equivariantFamilyMap f' hf')) ≫
         intChainComplexCross Y Y' X₁ X₁' w := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
-    ιTensorObj_intChainComplexCross_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc,
-    ιTensorObj_intChainComplexCross_f, intChainComplexMap_f, intChainComplexMap_f,
+  rw [intChainComplexCross, intChainComplexCross]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  rw [ChainComplex.truncate_map_f, intChainComplexMap_f, intChainComplexMap_f,
     intChainComplexMap_f]
   exact ModuleCat.hom_ext (intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf')
 
@@ -840,10 +836,9 @@ theorem chainsProd_comp_truncate_map_chainsPushforward (w : PLCell.circle.orient
     chainsProd Y Y' X X' R w ≫
         ChainComplex.truncate.map (chainsPushforward (X × X') R (prodMap f f')) =
       (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R w := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
-    ιTensorObj_chainsProd_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  rw [chainsProd, chainsProd]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  rw [ChainComplex.truncate_map_f]
   exact ModuleCat.hom_ext (chainsPushforward_f_comp_chainsCross w f f' p q n h)
 
 /-- **Naturality of the product of complexes of equivariant chains over `R` in equivariant
@@ -859,10 +854,9 @@ theorem chainsProd_comp_truncate_map_chainsMap (w : PLCell.circle.orientation �
           (fun c x => Prod.ext (hf c x.1) (hf' c x.2)))) =
       (chainsMap R (Y.equivariantFamilyMap f hf) ⊗ₘ chainsMap R (Y'.equivariantFamilyMap f' hf')) ≫
         chainsProd Y Y' X₁ X₁' R w := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, ChainComplex.truncate_map_f,
-    ιTensorObj_chainsProd_f_assoc, HomologicalComplex.ι_tensorHom_f_assoc, ιTensorObj_chainsProd_f]
+  rw [chainsProd, chainsProd]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  rw [ChainComplex.truncate_map_f]
   exact ModuleCat.hom_ext (chainsMap_prodMap_f_comp_chainsCross w h f hf f' hf')
 
 end NaturalityRingComplex

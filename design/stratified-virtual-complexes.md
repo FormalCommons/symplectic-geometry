@@ -99,7 +99,8 @@ part adds these.
 - **Stratifications agree with the plan's for finite posets.** The plan asks
   for the upper preimages $X^{\ge s}$ to be open; Tau Ceti asks for the
   closed strata $X^{\le s}$ to be closed. For a finite poset these agree,
-  and `TauCeti.isStratification_iff_isOpen_preimage_Ici` says so. For an
+  and `TauCeti.isStratification_iff_isOpen_preimage_Ici`, in
+  `Topology/Stratification/CellLike.lean`, says so. For an
   infinite poset Tau Ceti's condition is the weaker one; the plan's atlases
   have finite posets, and `ERRATA.md` records the difference.
 - **The lines are ungraded.** A line $\mathfrak o_s$ is a free `ℤ`-module of
@@ -331,8 +332,7 @@ part adds these.
 
 Under `Topology/ImplicitAtlas/`:
 
-- `CellLike/Orientation.lean`. `TauCeti.isStratification_iff_isOpen_preimage_Ici`;
-  the structure
+- `CellLike/Orientation.lean`. The structure
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
   over a commutative ring `k`,
   with fields `line : S → ModuleCat ℤ`, `free_line`, `finrank_line`,
