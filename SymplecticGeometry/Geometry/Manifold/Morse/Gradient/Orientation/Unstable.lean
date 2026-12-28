@@ -76,6 +76,7 @@ theorem unstableSetTangentEquiv_def (p : M) (t : ℝ) (z : M) :
 
 /-- The isomorphism `unstableSetTangentEquiv g hf p t z` is the differential at `z` of the
 negative gradient flow at time `t`. -/
+@[simp]
 theorem unstableSetTangentEquiv_apply (p : M) (t : ℝ) (z : M)
     (v : Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)) :
     (unstableSetTangentEquiv g hf p t z v : E) =
