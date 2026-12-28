@@ -176,12 +176,13 @@ theorem crossRatios_eq_of_pointToward_eq_smul {C' : TreeCurve L'} (f : C.V → C
     (g : C.V → PGL(2, ℂ)) {q : Fin 4 ↪ L'} {q' : Fin 4 ↪ L}
     (h : ∀ v k, C'.pointToward (f v) (q k) = g v • C.pointToward v (q' k)) :
     C'.crossRatios q = C.crossRatios q' := by
-  obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointToward q'
-  have hv' : InjOn (fun m ↦ C'.pointToward (f v) (q m)) {3}ᶜ := by
-    simpa only [h, Function.comp_def] using (MulAction.injective (g v)).comp_injOn hv
-  rw [crossRatios_eq_crossRatioExtend hv', crossRatios_eq_crossRatioExtend hv]
+  have hv := C.injOn_compl_pointToward_median_init q'
+  have hv' : InjOn (fun m ↦ C'.pointToward (f (C.median (Fin.Embedding.init q'))) (q m)) {3}ᶜ := by
+    simpa only [h, Function.comp_def] using
+      (MulAction.injective (g (C.median (Fin.Embedding.init q')))).comp_injOn hv
+  rw [crossRatios_eq_crossRatioExtend hv', crossRatios_def]
   simp only [h]
-  exact OnePoint.crossRatioExtend_smul (g v) _
+  exact OnePoint.crossRatioExtend_smul _ _
 
 /-- **Cross ratios are unchanged where the projections are.** Let `C'` be a tree of spheres with
 labels `L'`, `q` a quadruple of labels of `C'` and `q'` one of labels of `C`, and `f` a map from
@@ -211,6 +212,7 @@ theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios :=
     (fun v ↦ Matrix.ProjGenLinGroup.mk (g v)) fun v k ↦ ?_).symm
   rw [Iso.pointToward_vertexEquiv, hg]
   simp
+
 end Iso
 
 end TreeCurve

@@ -163,8 +163,10 @@ images onto the image of `v`.
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_fst_ne`: distinct marks project to
   distinct points of the component of the first.
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_compl_pointToward`: for four marks, there
-  is a component onto which the projections of the first three are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.injOn_compl_pointToward_median_init`: for four marks,
+  the projections of the first three onto the component they see are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.median_withMarking_congr`: two markings of the same
+  gluing data whose projections coincide alike see the same component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_or`: for two components
   `v ≠ w`, every mark projects onto `v` at the flag point of the branch towards `w`, or onto `w` at
   the flag point of the branch towards `v`.
@@ -1363,15 +1365,6 @@ theorem injOn_compl_pointToward_median_init (q : Fin 4 ↪ L) :
     Set.InjOn (fun k ↦ C.pointToward (C.median (Fin.Embedding.init q)) (q k)) {3}ᶜ :=
   Fin.injOn_compl_singleton_three_iff.2
     (by simpa using Fin.injective_three_iff.1 (injective_pointToward_median (Fin.Embedding.init q)))
-
-/-- **A component on which three of four projections are distinct.** For four distinct labels,
-there is a component onto which the projections of the marks are injective away from the last
-position, that is, the projections of the first three marks are pairwise distinct; the median of
-the components of these three marks in the tree is one
-(`injOn_compl_pointToward_median_init`). -/
-theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ :=
-  ⟨_, injOn_compl_pointToward_median_init q⟩
 
 end Median
 
