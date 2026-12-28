@@ -119,7 +119,10 @@ theorem mem_invariantSubmodule_of_pullbackPushforwardUnit_app_mem
   apply Sheaf.pullbackPushforwardUnit_app_injective hsurj F'
   apply (ConcreteCategory.bijective_of_isIso (((Sheaf.pullback _ p).obj F').obj.map
     (eqToHom (congrArg op (map_map_actionHom_obj p hp g ((Opens.map q).obj V)))))).injective
-  rw [h, NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
+  -- `refine`, not `rw`: `h` is stated for `actionHom (ρ'.comp π) g` and the goal for
+  -- `actionHom ρ' (π g)`, which agree but not reducibly
+  refine h.trans ?_
+  rw [NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
     ← ConcreteCategory.comp_apply (((Sheaf.pullback _ p).obj F').presheaf.map _),
     ← Functor.map_comp]
   -- morphisms between two opens are equal by proof irrelevance
@@ -136,12 +139,16 @@ theorem pullbackAction_comap_ker (x : π.ker) :
         (apply_eq_one_apply_of_apply_eq p (apply_ker_apply_eq_of_semiconj hp)) x := by
     refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
     rw [pullbackActionTranspose_app, pullbackActionTranspose_app, trivial_iso_inv_app, comap_iso,
-      e'.iso_inv_app_of_eq_one (MonoidHom.mem_ker.1 x.property),
-      (Sheaf.pullbackPushforwardUnit p F').naturality_assoc,
-      (Sheaf.pullbackPushforwardUnit p F').naturality_assoc, Presheaf.pushforward_obj_map,
-      Presheaf.pushforward_obj_map, ← Functor.map_comp, ← Functor.map_comp]
+      e'.iso_inv_app_of_eq_one (MonoidHom.mem_ker.1 x.property)]
+    -- `refine`: the unit is taken at the preimage under `actionHom (ρ'.comp π) x` and the
+    -- section map of `F'` lands in the preimage under `actionHom ρ' (π x)`; the two agree, but
+    -- not reducibly, so `rw` cannot apply the naturality of the unit
+    refine ((Sheaf.pullbackPushforwardUnit p F').naturality_assoc _ _).trans
+      (Eq.trans ?_ ((Sheaf.pullbackPushforwardUnit p F').naturality_assoc _ _).symm)
+    rw [Presheaf.pushforward_obj_map, Presheaf.pushforward_obj_map, ← Functor.map_comp]
     -- morphisms between two opens are equal by proof irrelevance
-    rfl
+    exact congrArg (CategoryStruct.comp _) ((((Sheaf.pullback _ p).obj F').presheaf.congr_map
+      (Subsingleton.elim _ _)).trans (Functor.map_comp _ _ _))
   rw [pullbackAction_def, pullbackAction_def]
   exact congrArg _ (congrArg _ ht)
 
