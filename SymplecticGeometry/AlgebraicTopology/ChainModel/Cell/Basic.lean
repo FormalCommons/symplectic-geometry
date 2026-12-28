@@ -262,11 +262,8 @@ theorem eq_of_stratum_le_of_subcomplex_eq_simplex {s : X.Idx} {v : X.triangulati
 
 /-- The subcomplex of a stratum of dimension `0` of a cell is a single vertex. -/
 theorem exists_subcomplex_eq_simplex_of_dim_eq_zero {s : X.Idx} (hs : X.dim s = 0) :
-    ∃ v, X.subcomplex s = PreAbstractSimplicialComplex.simplex {v} := by
-  obtain ⟨_, hσ, hσc⟩ := (X.isPseudomanifold s).exists_facet
-  obtain ⟨v, rfl⟩ := Finset.card_eq_one.mp (hσc.trans (by rw [hs]))
-  exact ⟨v, (hs ▸ X.isPseudomanifold s :
-    (X.subcomplex s).IsPseudomanifold 0).eq_simplex_of_singleton_mem hσ⟩
+    ∃ v, X.subcomplex s = PreAbstractSimplicialComplex.simplex {v} :=
+  PreAbstractSimplicialComplex.isPseudomanifold_zero_iff.mp (hs ▸ X.isPseudomanifold s)
 
 /-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
 coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`
