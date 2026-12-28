@@ -67,7 +67,10 @@ This file goes on from there:
   only if they have the same projection or are those two marks
   (`TreeCurve.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero`), so the numerator
   and the denominator of a cross ratio do not vanish together
-  (`TreeCurve.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero`), and the cross
+  (`TreeCurve.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero`); at gluing
+  parameters `0` the cross ratios are the extended cross ratios `OnePoint.crossRatioExtend` of the
+  points of the coordinates of the special points, of which no three coincide
+  (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend`); and the cross
   ratios are continuous near `((0, 0), m₀)`
   (`TreeCurve.eventually_continuousAt_branchCrossRatios_of_pair`, which with `i₀ = j₀` is the
   continuity under the hypothesis of the previous item) and lie in `moduliSet L`
@@ -676,17 +679,81 @@ theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero (q : Fi
     (v := w) (i := q k) (j := q l)
   -- A mark of `q` on `w` is the only one of `q` that projects to its point.
   have hO (k l : Fin 4) (hk : (C.marking.point (q k)).1 = w)
-      (h : C.pointToward w (q k) = C.pointToward w (q l)) : k = l := by
-    by_contra hne
-    have := pointToward_fst_ne (C := C) (q.injective.ne hne)
-    rw [hk] at this
-    exact this h
+      (h : C.pointToward w (q k) = C.pointToward w (q l)) : k = l :=
+    q.injective (eq_of_pointToward_eq_of_fst_eq hk h)
   have hq (k l : Fin 4) : q k = q l ↔ k = l := q.injective.eq_iff
   rw [crossRatioNum_def, crossRatioDen_def]
   by_contra! h
   obtain ⟨hN, hN'⟩ := h
   rcases mul_eq_zero.1 hN with hN | hN <;> rcases mul_eq_zero.1 hN' with hN' | hN' <;>
     rcases hD _ _ hN with h | ⟨h, hk, hl⟩ <;> rcases hD _ _ hN' with h' | ⟨h', hk', hl'⟩
+  all_goals grind
+
+include hy hZ in
+open OnePoint in
+/-- **At gluing parameters `0` the cross ratios for the branch matrices are the extended cross
+ratios of the special points, when two marks of one component may share their coordinates.** Let
+`y` be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such that
+two distinct special points of one component have independent coordinates unless they are the
+marks of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the
+projection of the mark of `q k` onto it. Then the quotient `projDiv` of the numerator by the
+denominator of the cross ratio of the vectors of the marks of `q` on `plumbComponent C q`, for the
+branch matrices with all gluing parameters `0`, is the extended cross ratio
+`OnePoint.crossRatioExtend` of the points `OnePoint.ofHomogeneous (y (p k))`, of which no three
+coincide. This is the analogue of `TreeCurve.projDiv_crossRatioNum_branchMatrix_zero`, where the
+first three of these points are pairwise distinct. -/
+theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend (q : Fin 4 ↪ L)
+    {p : Fin 4 → C.Flag × Bool ⊕ L}
+    (hp : ∀ k, C.marking.specialPoint (p k) =
+      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
+    projDiv ↑(C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q)
+        ↑(C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q) =
+      crossRatioExtend fun k ↦ ofHomogeneous (y (p k)) := by
+  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
+  set w := C.plumbComponent q
+  set v : Fin 4 → Fin 2 → ℂ := fun k ↦
+    C.markVector (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) w (q k)
+  -- Equal special points have equal projections.
+  have hpp {k l : Fin 4} (h : p k = p l) : C.pointToward w (q k) = C.pointToward w (q l) := by
+    have hl := hp l
+    rw [← h, hp k] at hl
+    exact eq_of_heq (Sigma.mk.inj hl).2
+  -- The coordinates of the projections are nonzero: a zero vector would be dependent on those of
+  -- the three distinct special points `p 0`, `p 1`, `p 2`.
+  have hy0 (k : Fin 4) : y (p k) ≠ 0 := by
+    intro hz
+    have hd (l : Fin 4) := hy (p k) (p l) (by rw [hp k, hp l]) (by simp [hz, det_fin_two])
+    have := hd 0
+    have := hd 1
+    have := hd 2
+    grind
+  -- Each vector of a mark is a nonzero multiple of the coordinates of its projection.
+  have hv (k : Fin 4) : ∃ c : ℂ, c ≠ 0 ∧ v k = c • y (p k) := by
+    obtain ⟨r, hr, c, hc, hm⟩ := C.exists_markVector_branchMatrix_zero_eq_smul y
+      (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ w (q k)
+    obtain rfl : r = p k := C.marking.specialPoint_injective (hr.trans (hp k).symm)
+    exact ⟨c, hc, hm⟩
+  choose c hc hcv using hv
+  have hv0 (k : Fin 4) : v k ≠ 0 := by
+    rw [hcv k]
+    exact smul_ne_zero (hc k) (hy0 k)
+  have hmk (k : Fin 4) : equivProjectivization ℂ (ofHomogeneous (y (p k))) =
+      Projectivization.mk ℂ (v k) (hv0 k) := by
+    rw [← equivProjectivization_ofHomogeneous (hv0 k), hcv k,
+      ofHomogeneous_smul_of_ne_zero (hc k)]
+  rw [crossRatioExtend_eq_det hv0 hmk ?_, crossRatioNum_def, crossRatioDen_def]
+  -- No three of the points coincide: dependent vectors of marks have equal projections or are
+  -- those of the marks `i₀` and `j₀` on `w`, and a mark of `q` on `w` is the only one of `q`
+  -- that projects to its point.
+  intro a b d hab had hbd hpab hpbd
+  have hD {k l : Fin 4} (h : ofHomogeneous (y (p k)) = ofHomogeneous (y (p l))) :=
+    C.pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero y hy hZ
+      ((eq_iff_det_eq_zero (hmk k) (hmk l)).1 h)
+  have hO (k l : Fin 4) (hk : (C.marking.point (q k)).1 = w)
+      (h : C.pointToward w (q k) = C.pointToward w (q l)) : k = l :=
+    q.injective (eq_of_pointToward_eq_of_fst_eq hk h)
+  have hq (k l : Fin 4) : q k = q l ↔ k = l := q.injective.eq_iff
+  rcases hD hpab with h | ⟨h, hk, hl⟩ <;> rcases hD hpbd with h' | ⟨h', hk', -⟩
   all_goals grind
 
 include hy hZ in
