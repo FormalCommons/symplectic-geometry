@@ -719,12 +719,9 @@ theorem pullbackInvIsoPushforwardHom_hom_app_pullback_obj (h : f' ≫ H.hom = H'
     H'.inv f' f H.inv (CommSq.mk h.symm).horiz_inv.w rfl G (H'.hom x')
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Category.assoc] at e₃
   -- what is left are identifications of stalks of `G` at equal points
-  have e₄ : ∀ {a b : Y'} (p : a = b), eqToHom (congrArg G.presheaf.stalk p) =
-      G.presheaf.stalkSpecializes (specializes_of_eq p.symm) := by
-    rintro a b rfl
-    simp
   simp only [Category.assoc, reassoc_of% e₃, Iso.hom_inv_id_assoc, Presheaf.stalkSpecializes_comp]
-  rw [e₄ (ConcreteCategory.congr_hom (CommSq.mk h.symm).horiz_inv.w (H'.hom x')),
+  rw [Presheaf.eqToHom_congrArg_stalk _
+    (ConcreteCategory.congr_hom (CommSq.mk h.symm).horiz_inv.w (H'.hom x')),
     Presheaf.stalkSpecializes_comp]
 
 /-- For a commutative square `f' ≫ H.hom = H'.hom ≫ f` whose horizontal maps are isomorphisms
