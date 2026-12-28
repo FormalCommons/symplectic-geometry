@@ -467,7 +467,7 @@ The other properties also come from Tau Ceti:
 - `changeReference` shifts the grading by twice the Maslov index of the loop
   of changes of frame along `R.point c` between the frame of `R` and the
   frame of `R'` carried over a fixed cylinder from `R'.point c` to
-  `R.point c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`;
+  `R.point c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_maslovIndex`;
   the shift does not depend on the orbit.
 - For a constant class, `R.point c` and `R.frame c` are constant, and a
   smooth based cap (`TauCeti.Floer.IsSmoothBasedCap`, which runs from the
