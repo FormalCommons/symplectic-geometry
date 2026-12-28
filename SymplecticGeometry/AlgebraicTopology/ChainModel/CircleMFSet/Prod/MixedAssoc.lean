@@ -357,7 +357,6 @@ def prodMFSetProdAssoc : (Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M) :=
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
 -- to it do not have the types of the products up to reducible unfolding. These are `rfl`, except
 -- the shifts of the inverse, which are `-0` and given by `isoOfBaseIso_inv_shift_apply` as a term.
-
 @[simp]
 theorem prodMFSetProdAssoc_hom_spaceMap :
     Hom.spaceMap (prodMFSetProdAssoc Y Y' M).hom = ContinuousMap.id _ :=
