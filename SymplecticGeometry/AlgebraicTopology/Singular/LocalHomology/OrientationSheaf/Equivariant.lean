@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.Topology.Category.TopCat.IsIso
 
 /-!
 # The equivariant structure of the orientation sheaf
@@ -417,15 +418,18 @@ followed by `i^*` of the transport `orientationSheafPushforwardIsoOfFinrankEqOfH
 identification `φ_C⁻¹^* i'^* ≅ i^* φ⁻¹^*` of the pullbacks along the two factorizations of `D → M`
 (`TopCat.Sheaf.pullbackCompIsoOfEq`), then `i^*` of the comparison
 `orientationSheafPullbackIsoOfFinrankEq` along `φ⁻¹`. Here `𝔬_M` is the orientation sheaf of
-`M` for `I₁`. -/
+`M` for `I₁`. In the base change square, `φ` and `φ_C` are written `(TopCat.isoOfHomeo φ).hom` and
+`(TopCat.isoOfHomeo φ_C).hom`. -/
 theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
     {C : Set M} {D : Set N} (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) (φC : C ≃ₜ D)
     (hφC : ∀ x, (φC x : N) = φ x) :
     (TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C)) (i := TopCat.ofHom φ.toContinuousMap)
-          (i' := TopCat.ofHom φC.toContinuousMap)
-          (f := TopCat.ofHom (ContinuousMap.subtypeVal D)) (by ext x; exact (hφC x).symm)
-          φ.isInducing φC.isInducing φC.surjective).inv.app (orientationSheaf k M I₁) ≫
+          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C))
+          (i := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
+          (i' := (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC).hom)
+          (f := TopCat.ofHom (ContinuousMap.subtypeVal D)) (by ext x; simp [hφC])
+          (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
+          (ConcreteCategory.bijective_of_isIso _).2).inv.app (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal D))).map
           (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom =
       (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
@@ -446,16 +450,13 @@ theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHo
           (g := TopCat.ofHom φ.symm.toContinuousMap) rfl).inv.app (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal D))).map
           (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom := by
-  have hsq : TopCat.ofHom (ContinuousMap.subtypeVal C) ≫ TopCat.ofHom φ.toContinuousMap =
-      TopCat.ofHom φC.toContinuousMap ≫ TopCat.ofHom (ContinuousMap.subtypeVal D) := by
-    ext x; exact (hφC x).symm
-  -- the morphisms are written with `TopCat.isoOfHomeo` in the base change lemma and with
-  -- `TopCat.ofHom` here, so the steps are applied by `refine`, which unifies them up to unfolding
+  -- the inverses `(TopCat.isoOfHomeo _).inv` of the base change lemma are written with
+  -- `TopCat.ofHom` here, so its steps are applied by `refine`, which unifies them up to unfolding
   refine (eq_whisker
     (TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom
       (ModuleCat.{w} k) (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)
-      (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC) hsq φ.isInducing
-      φC.isInducing φC.surjective (orientationSheaf k M I₁)) _).trans ?_
+      (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC) _ _ _ _
+      (orientationSheaf k M I₁)) _).trans ?_
   refine (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _
       (((Functor.map_comp _ _ _).symm).trans (congrArg _ ?_)))))))

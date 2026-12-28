@@ -86,7 +86,12 @@ of the face identification `Y.faceIso i t`. Its complex of chains is the complex
 `X`, `SymplecticGeometry.MFSet.chains`.
 
 It is reducible, so that an element of the family over an index is a continuous map from its cell
-when instances are found and implicit arguments are unified. -/
+when instances are found and implicit arguments are unified. The coercion of such an element to a
+function is `DFunLike.coe` at the type `(Y.cellMapFamily X).obj i`, which `simp` indexes as a
+projection of a structure instance whose fields are functions, and which no simp lemma can match.
+`simp` puts that type in the form `C(Y.cell i, X)` before it applies its post-lemmas, so a simp
+lemma for the value of such a map at a point states the coercion at that type, as in
+`DFunLike.coe (F := C(Y.cell i, X)) σ x`. -/
 @[expose, reducible]
 def cellMapFamily : Y.Family where
   obj i := C(Y.cell i, X)

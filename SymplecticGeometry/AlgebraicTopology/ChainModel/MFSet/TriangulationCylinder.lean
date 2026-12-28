@@ -207,6 +207,13 @@ structure SimplexAssignment (S : MFSet.{u}) where
 
 variable {τ}
 
+/-- The greatest stratum of the cell of the index of a simplex `σ` has dimension `σ.card - 1`,
+since `a.iso i σ` identifies that cell with the standard simplex on the vertices of `σ`. -/
+theorem SimplexAssignment.dim_top_cell_idx (a : τ.SimplexAssignment S) (i : Y.ι)
+    (σ : Face (τ.cell i).triangulation.K) :
+    (S.cell (a.idx i σ)).dim ⊤ = σ.val.card - 1 := by
+  rw [← (Iso.idxIso (a.iso i σ)).map_top, Iso.dim_idxIso, stdSimplex_dim_top, Fintype.card_coe]
+
 /-- For `τ` ordered, the increasing identifications with standard simplices of a simplex `ρ` in the
 face of `τ.cell i` at `s` and of its image under `τ.faceIso i s` match through the cylinder of
 `τ.faceIso i s`: the face at `ρ × {1}` of `PLCell.cylinderFaceIntervalIso` followed by the
