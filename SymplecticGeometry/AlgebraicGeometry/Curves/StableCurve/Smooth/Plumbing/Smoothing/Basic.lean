@@ -12,40 +12,43 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 /-!
 # The tree of spheres smoothed at the nodes with nonzero gluing parameter
 
-Let `C : TreeCurve L` be a tree of spheres, `x p ∈ ℂ` positions of its special points, each in
-the coordinate of its component and pairwise distinct on each component, and `t f ∈ ℂ` gluing
-parameters, one for each node. Plumbing `C` at the nodes with `t f ≠ 0`, as in McDuff–Salamon's
-Appendix D and Pardon's §C.1, merges the components that these nodes join into the classes
-`C.data.ContractClass {f | t f ≠ 0}` of `Smoothing/Classes.lean`, and keeps the nodes with
-`t f = 0`.
+Let `C : TreeCurve L` be a tree of spheres, `Z e` invertible coordinate matrices at its branches,
+`y p ∈ ℂ²` homogeneous coordinates of its special points, each in the coordinate of its component,
+with two special points of one component dependent only if they are equal, and `τ f ∈ ℂ` gluing
+parameters, one for each node. The special points may lie at `∞`. A flag point is meant to sit
+at `Z e • 0`, with vector `y (.inl e) = Z e *ᵥ ![0, 1]`, though nothing here needs this. Plumbing
+`C` at the nodes with `τ f ≠ 0` along the branch matrices `C.branchMatrix Z τ` of
+`Smooth/Plumbing/Matrix.lean`, as in McDuff–Salamon's Appendix D and Pardon's §C.1, merges the
+components that these nodes join into the classes `C.data.ContractClass {f | τ f ≠ 0}` of
+`Smoothing/Classes.lean`, and keeps the nodes with `τ f = 0`.
 
 On a class `c`, use the coordinate of its base component `b = C.data.contractBase _ c`. A
-component `u` in `c` is carried there by the transition matrix of the plumbing matrices from `u`
-to `b`, which is invertible: this is the Möbius transformation `TreeCurve.smoothingMoebius C x t u`
+component `u` in `c` is carried there by the transition matrix of the branch matrices from `u`
+to `b`, which is invertible: this is the Möbius transformation `TreeCurve.smoothingMoebius C Z τ u`
 in `GL (Fin 2) ℂ`, which sends `z` to the point with homogeneous coordinates
-`C.transitionMatrix (C.plumbingMatrix x t) b u *ᵥ OnePoint.toHomogeneous z`
+`C.transitionMatrix (C.branchMatrix Z τ) b u *ᵥ OnePoint.toHomogeneous z`
 (`TreeCurve.smoothingMoebius_smul`). A special point `p` of `u` sits at
-`TreeCurve.smoothingPoint C x t p`, the image of `x p` under it, which may be `∞`. When radii
-fit the necks (`TreeCurve.NeckDiscs`), the special points of one class that survive the
-smoothing, the marks and the flag points of the nodes with `t f = 0`, go to pairwise distinct
-points (`TreeCurve.smoothingPoint_ne`); this is
+`TreeCurve.smoothingPoint C Z y τ p`, the point of the transition matrix times `y p`, which may be
+`∞`. When radii fit the necks (`TreeCurve.NeckDiscs`), the special points of one class that
+survive the smoothing, the marks and the flag points of the nodes with `τ f = 0`, go to pairwise
+distinct points (`TreeCurve.smoothingPoint_ne`); this is
 `TreeCurve.NeckDiscs.ofHomogeneous_transitionMatrix_mulVec_ne` of `Smoothing/Neck.lean`.
 
-The neck discs of `Smoothing/Neck.lean` are stated for the branch matrices of arbitrary invertible
-coordinate matrices `Z e` at the branches. This file and those that build on it use the affine
+The affine smoothing, with special points at finite positions `x p`, is the case of the affine
 coordinates `Z e = !![1, x (.inl e); 0, 1]` at the flag points, for which the branch matrices are
-the plumbing matrices (`TreeCurve.branchMatrix_eq_plumbingMatrix`), and the vectors `![x p, 1]`
-of the special points. In these coordinates a disc of radius `r f` at a flag point is the closed
-disc of radius `r f` around its position (`Matrix.adjugate_affine_mulVec`), which
-gives the distances between the positions (`TreeCurve.NeckDiscs.lt_norm_sub`,
-`TreeCurve.NeckDiscs.lt_norm_sub_of_norm_sub_le`) and the necks along a path for the plumbing
-matrices (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul`).
+the plumbing matrices (`TreeCurve.branchMatrix_eq_plumbingMatrix`), and of the vectors
+`![x p, 1]`. `Smoothing/Incl.lean` and `Smoothing/Zero.lean` use this case. In these coordinates
+a disc of radius `r f` at a flag point is the closed disc of radius `r f` around its position
+(`Matrix.adjugate_affine_mulVec`), which gives the distances between the positions
+(`TreeCurve.NeckDiscs.lt_norm_sub`, `TreeCurve.NeckDiscs.lt_norm_sub_of_norm_sub_le`) and the
+necks along a path for the plumbing matrices
+(`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_toHomogeneous_eq_smul`).
 
-They make up the smoothed tree `TreeCurve.smoothing C x t h hx : TreeCurve L`. Its components are
-the classes (`TreeCurve.smoothingComponentEquiv`), its nodes are the nodes with `t f = 0`
+They make up the smoothed tree `TreeCurve.smoothing C τ h hy : TreeCurve L`. Its components are
+the classes (`TreeCurve.smoothingComponentEquiv`), its nodes are the nodes with `τ f = 0`
 (`TreeCurve.smoothingNodeEquiv`), joining the classes of their ends, and its marks are those of
-`C`, each at its point above. Its Serre graph is that of `C.data.contractNodes {f | t f ≠ 0}`,
-the collapse of that of `C` along the nodes with `t f ≠ 0` (`TreeCurve.serreGraph_smoothing`,
+`C`, each at its point above. Its Serre graph is that of `C.data.contractNodes {f | τ f ≠ 0}`,
+the collapse of that of `C` along the nodes with `τ f ≠ 0` (`TreeCurve.serreGraph_smoothing`,
 since a Serre graph depends only on the ends of the nodes,
 `TauCeti.NodalGluing.FlagPairData.serreGraph_congr`), a tree by
 `TauCeti.NodalGluing.isTree_serreGraph_contractNodes`.
@@ -57,9 +60,9 @@ a nonzero multiple of that from `u` to `w`
 `TreeCurve.exists_transitionMatrix_mul_transitionMatrix` says on the whole tree when every gluing
 parameter is nonzero; so the projective images agree
 (`TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`). The path between
-two components of a class crosses only nodes with nonzero gluing parameter, where the plumbing
-matrices of a branch and of its reverse multiply to `t f • 1`
-(`TreeCurve.plumbingMatrix_mul_plumbingMatrix_rev`), so this is
+two components of a class crosses only nodes with nonzero gluing parameter, where the branch
+matrices of a branch and of its reverse multiply to a nonzero multiple of `1`
+(`TreeCurve.branchMatrix_mul_branchMatrix_rev`), so this is
 `TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_crosses` of `Plumbing/Matrix.lean`.
 
 ## Main definitions
@@ -84,7 +87,7 @@ matrices of a branch and of its reverse multiply to `t f • 1`
   smoothed tree is that of the contraction of `C` at the nodes with nonzero gluing parameter.
 * `TreeCurve.exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq`,
   `TreeCurve.ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq`: within a class,
-  the transition matrices of the plumbing matrices compose up to a nonzero scalar.
+  the transition matrices of the branch matrices compose up to a nonzero scalar.
 
 ## References
 
@@ -108,38 +111,39 @@ variable {L : Type*} (C : TreeCurve L)
 
 section Class
 
-variable {C} {K : Type*} [Field K] {x : C.Flag × Bool ⊕ L → K} {t : C.Flag → K}
-  {S : Set C.Flag}
+variable {C} {K : Type*} [Field K] {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K}
+  {τ : C.Flag → K} {S : Set C.Flag}
 
-/-- **The transition matrices within a class compose up to a nonzero scalar.** If the gluing
-parameters of the nodes of `S` do not vanish and the components `u` and `v` lie in one class of
-the curve smoothed at `S`, then for every component `w` the transition matrix of the plumbing
-matrices from `u` to `v` times that from `v` to `w` is a nonzero multiple of that from `u` to
-`w`. -/
+/-- **The transition matrices within a class compose up to a nonzero scalar.** If the coordinate
+matrices are invertible, the gluing parameters of the nodes of `S` do not vanish and the
+components `u` and `v` lie in one class of the curve smoothed at `S`, then for every component
+`w` the transition matrix of the branch matrices from `u` to `v` times that from `v` to `w` is a
+nonzero multiple of that from `u` to `w`. -/
 theorem exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq
-    (ht : ∀ f ∈ S, t f ≠ 0) {u v : C.V}
+    (hZ : ∀ e, (Z e).det ≠ 0) (hτ : ∀ f ∈ S, τ f ≠ 0) {u v : C.V}
     (huv : C.data.contractClass S u = C.data.contractClass S v) (w : C.V) :
-    ∃ a : K, a ≠ 0 ∧ C.transitionMatrix (C.plumbingMatrix x t) u v *
-      C.transitionMatrix (C.plumbingMatrix x t) v w =
-        a • C.transitionMatrix (C.plumbingMatrix x t) u w :=
-  C.exists_transitionMatrix_mul_transitionMatrix_of_crosses (M := C.plumbingMatrix x t)
+    ∃ a : K, a ≠ 0 ∧ C.transitionMatrix (C.branchMatrix Z τ) u v *
+      C.transitionMatrix (C.branchMatrix Z τ) v w =
+        a • C.transitionMatrix (C.branchMatrix Z τ) u w :=
+  C.exists_transitionMatrix_mul_transitionMatrix_of_crosses (M := C.branchMatrix Z τ)
     (fun e he ↦
-      ⟨t e.1, ht _ ((FlagPairData.contractClass_eq_iff C.isTree).1 huv e he),
-        C.plumbingMatrix_mul_plumbingMatrix_rev x t e⟩) w
+      ⟨_, mul_ne_zero (hτ _ ((FlagPairData.contractClass_eq_iff C.isTree).1 huv e he))
+          (mul_ne_zero (hZ _) (hZ _)),
+        C.branchMatrix_mul_branchMatrix_rev Z τ e⟩) w
 
 open scoped Matrix in
-/-- **Changing the coordinate within a class.** If the gluing parameters of the nodes of `S` do
-not vanish and `u` and `v` lie in one class of the curve smoothed at `S`, then carrying a point
-of the projective line of a component `w` to `u` by the transition matrix of the plumbing matrices
-is carrying it to `v` and then from `v` to `u`. -/
+/-- **Changing the coordinate within a class.** If the coordinate matrices are invertible, the
+gluing parameters of the nodes of `S` do not vanish and `u` and `v` lie in one class of the curve
+smoothed at `S`, then carrying a point of the projective line of a component `w` to `u` by the
+transition matrix of the branch matrices is carrying it to `v` and then from `v` to `u`. -/
 theorem ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq
-    (ht : ∀ f ∈ S, t f ≠ 0) {u v : C.V}
+    (hZ : ∀ e, (Z e).det ≠ 0) (hτ : ∀ f ∈ S, τ f ≠ 0) {u v : C.V}
     (huv : C.data.contractClass S u = C.data.contractClass S v) (w : C.V) (z : Fin 2 → K) :
-    OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t) u v *ᵥ
-      (C.transitionMatrix (C.plumbingMatrix x t) v w *ᵥ z)) =
-        OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t) u w *ᵥ z) := by
+    OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ) u v *ᵥ
+      (C.transitionMatrix (C.branchMatrix Z τ) v w *ᵥ z)) =
+        OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ) u w *ᵥ z) := by
   obtain ⟨a, ha, h⟩ := exists_transitionMatrix_mul_transitionMatrix_of_contractClass_eq
-    (x := x) ht huv w
+    hZ hτ huv w
   rw [Matrix.mulVec_mulVec, h, Matrix.smul_mulVec, OnePoint.ofHomogeneous_smul_of_ne_zero ha]
 
 end Class
@@ -247,84 +251,133 @@ end Affine
 
 section Point
 
-variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
+variable (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+  (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ) (τ : C.Flag → ℂ)
 
 open scoped Matrix
 
 /-- **The Möbius transformation of a component onto its class.** For a component `u` of `C`, the
-transition matrix of the plumbing matrices from `u` to the base component of the class of `u` in
-the curve smoothed at the nodes with `t f ≠ 0`, as an element of `GL (Fin 2) ℂ`; its determinant
-does not vanish, since the path between the two components crosses only nodes with `t f ≠ 0`. It
-acts on the projective line `OnePoint ℂ` of `u`, carrying it to that of the base component. -/
+transition matrix of the branch matrices `C.branchMatrix Z τ` from `u` to the base component of
+the class of `u` in the curve smoothed at the nodes with `τ f ≠ 0`, as an element of
+`GL (Fin 2) ℂ`. It acts on the projective line `OnePoint ℂ` of `u`, carrying it to that of the
+base component. The transition matrix is invertible when the coordinate matrices `Z e` are
+(`TreeCurve.coe_smoothingMoebius`), since the path between the two components crosses only nodes
+with `τ f ≠ 0`; otherwise this is the identity. -/
 noncomputable def smoothingMoebius (u : C.V) : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero
-    (C.transitionMatrix (C.plumbingMatrix x t)
-      (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u)
-    (C.branchMatrix_affine_eq_plumbingMatrix x t ▸
-      det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq
-        (fun _ ↦ by simp [Matrix.det_fin_two_of]) (fun _ hf ↦ hf)
-        (C.data.contractClass_contractBase _ _))
+  if hd : (C.transitionMatrix (C.branchMatrix Z τ)
+      (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u).det ≠ 0 then
+    Matrix.GeneralLinearGroup.mkOfDetNeZero _ hd
+  else 1
 
-/-- The matrix of `C.smoothingMoebius x t u` is the transition matrix of the plumbing matrices
-from `u` to the base component of its class. -/
-@[simp]
-theorem coe_smoothingMoebius (u : C.V) :
-    (C.smoothingMoebius x t u : Matrix (Fin 2) (Fin 2) ℂ) =
-      C.transitionMatrix (C.plumbingMatrix x t)
-        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u :=
-  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
-/-- The Möbius transformation of a component in homogeneous coordinates: it sends `z` to the point
-whose homogeneous coordinates are the transition matrix times `OnePoint.toHomogeneous z`. -/
-theorem smoothingMoebius_smul (u : C.V) (z : OnePoint ℂ) :
-    C.smoothingMoebius x t u • z =
-      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
-          OnePoint.toHomogeneous z) := by
-  rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, coe_smoothingMoebius]
-
-/-- The Möbius transformation of a component at a finite point `z`: the transition matrix applied
-to `![z, 1]`. -/
-theorem smoothingMoebius_smul_coe (u : C.V) (z : ℂ) :
-    C.smoothingMoebius x t u • (z : OnePoint ℂ) =
-      OnePoint.ofHomogeneous (C.transitionMatrix (C.plumbingMatrix x t)
-        (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) u *ᵥ
-          ![z, 1]) := by
-  rw [smoothingMoebius_smul, OnePoint.toHomogeneous_coe]
-
-/-- **The position of a special point on its class.** For the special point `p` of the component
-`u` of `C`, the image of its position `x p` under the Möbius transformation
-`C.smoothingMoebius x t u` of `u` onto its class in the curve smoothed at the nodes with
-`t f ≠ 0`: a point of the projective line of the base component of that class, possibly `∞`. -/
-noncomputable def smoothingPoint (p : C.Flag × Bool ⊕ L) : OnePoint ℂ :=
-  C.smoothingMoebius x t (C.marking.specialPoint p).1 • (x p : OnePoint ℂ)
-
-theorem smoothingPoint_def (p : C.Flag × Bool ⊕ L) :
-    C.smoothingPoint x t p =
-      C.smoothingMoebius x t (C.marking.specialPoint p).1 • (x p : OnePoint ℂ) :=
+theorem smoothingMoebius_def (u : C.V) :
+    C.smoothingMoebius Z τ u =
+      if hd : (C.transitionMatrix (C.branchMatrix Z τ)
+          (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u).det ≠ 0
+      then Matrix.GeneralLinearGroup.mkOfDetNeZero _ hd
+      else 1 :=
   (rfl)
 
-variable {C x t}
+/-- When the transition matrix of the branch matrices from `u` to the base component of its
+class is invertible, it is the matrix of `C.smoothingMoebius Z τ u`. -/
+theorem coe_smoothingMoebius_of_det_ne_zero {u : C.V}
+    (hd : (C.transitionMatrix (C.branchMatrix Z τ)
+      (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u).det ≠ 0) :
+    (C.smoothingMoebius Z τ u : Matrix (Fin 2) (Fin 2) ℂ) =
+      C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u := by
+  rw [smoothingMoebius_def, dite_eq_left hd,
+    Matrix.GeneralLinearGroup.val_mkOfDetNeZero]
+
+variable {Z} in
+/-- For invertible coordinate matrices, the matrix of `C.smoothingMoebius Z τ u` is the
+transition matrix of the branch matrices from `u` to the base component of its class. -/
+theorem coe_smoothingMoebius (hZ : ∀ e, (Z e).det ≠ 0) (u : C.V) :
+    (C.smoothingMoebius Z τ u : Matrix (Fin 2) (Fin 2) ℂ) =
+      C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u :=
+  C.coe_smoothingMoebius_of_det_ne_zero Z τ
+    (det_transitionMatrix_branchMatrix_ne_zero_of_contractClass_eq hZ (fun _ hf ↦ hf)
+      (C.data.contractClass_contractBase _ _))
+
+variable {Z} in
+/-- The Möbius transformation of a component in homogeneous coordinates: for invertible
+coordinate matrices, it sends `z` to the point whose homogeneous coordinates are the transition
+matrix times `OnePoint.toHomogeneous z`. -/
+theorem smoothingMoebius_smul (hZ : ∀ e, (Z e).det ≠ 0) (u : C.V) (z : OnePoint ℂ) :
+    C.smoothingMoebius Z τ u • z =
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u *ᵥ
+          OnePoint.toHomogeneous z) := by
+  rw [← OnePoint.ofHomogeneous_mulVec_toHomogeneous, C.coe_smoothingMoebius τ hZ]
+
+variable {Z} in
+/-- The Möbius transformation of a component at a finite point `z`, for invertible coordinate
+matrices: the transition matrix applied to `![z, 1]`. -/
+theorem smoothingMoebius_smul_coe (hZ : ∀ e, (Z e).det ≠ 0) (u : C.V) (z : ℂ) :
+    C.smoothingMoebius Z τ u • (z : OnePoint ℂ) =
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u *ᵥ
+          ![z, 1]) := by
+  rw [C.smoothingMoebius_smul τ hZ, OnePoint.toHomogeneous_coe]
+
+variable {Z} in
+/-- The Möbius transformation of a component at the point of a nonzero vector `v`, for
+invertible coordinate matrices: the point of the transition matrix applied to `v`. -/
+theorem smoothingMoebius_smul_ofHomogeneous (hZ : ∀ e, (Z e).det ≠ 0) (u : C.V)
+    {v : Fin 2 → ℂ} (hv : v ≠ 0) :
+    C.smoothingMoebius Z τ u • OnePoint.ofHomogeneous v =
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0} (C.data.contractClass {f | τ f ≠ 0} u)) u *ᵥ v) := by
+  rw [← OnePoint.ofHomogeneous_gl_smul _ hv, Units.smul_def, Matrix.smul_eq_mulVec,
+    C.coe_smoothingMoebius τ hZ]
+
+/-- **The position of a special point on its class.** For the special point `p` of the component
+`u` of `C`, with homogeneous coordinates `y p` in the coordinate of `u`: the point of the
+projective line of the base component of the class of `u`, in the curve smoothed at the nodes
+with `τ f ≠ 0`, whose homogeneous coordinates are the transition matrix of the branch matrices
+from `u` to that base component times `y p`. It may be `∞`. -/
+noncomputable def smoothingPoint (p : C.Flag × Bool ⊕ L) : OnePoint ℂ :=
+  OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ)
+    (C.data.contractBase {f | τ f ≠ 0}
+      (C.data.contractClass {f | τ f ≠ 0} (C.marking.specialPoint p).1))
+    (C.marking.specialPoint p).1 *ᵥ y p)
+
+theorem smoothingPoint_def (p : C.Flag × Bool ⊕ L) :
+    C.smoothingPoint Z y τ p =
+      OnePoint.ofHomogeneous (C.transitionMatrix (C.branchMatrix Z τ)
+        (C.data.contractBase {f | τ f ≠ 0}
+          (C.data.contractClass {f | τ f ≠ 0} (C.marking.specialPoint p).1))
+        (C.marking.specialPoint p).1 *ᵥ y p) :=
+  (rfl)
+
+variable {Z y} in
+/-- For invertible coordinate matrices and a nonzero vector `y p`, the position of the special
+point `p` on its class is the image of its point under the Möbius transformation of its
+component. -/
+theorem smoothingMoebius_smul_ofHomogeneous_eq_smoothingPoint (hZ : ∀ e, (Z e).det ≠ 0)
+    {p : C.Flag × Bool ⊕ L} (hp : y p ≠ 0) :
+    C.smoothingMoebius Z τ (C.marking.specialPoint p).1 • OnePoint.ofHomogeneous (y p) =
+      C.smoothingPoint Z y τ p := by
+  rw [C.smoothingMoebius_smul_ofHomogeneous τ hZ _ hp, smoothingPoint_def]
+
+variable {C Z y τ}
 
 /-- **The surviving special points of a class have distinct positions.** If radii fit the
-positions `x`, pairwise distinct on each component, and the gluing parameters `t`, then two
-different special points of components in one class, each a mark or a flag point of a node with
-`t f = 0`, have different positions on the class. -/
-theorem smoothingPoint_ne
-    (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
-    (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q →
-      p = q)
+coordinate matrices `Z`, the vectors `y` of the special points, two special points of one
+component with dependent vectors being equal, and the gluing parameters `τ`, then two different
+special points of components in one class, each a mark or a flag point of a node with `τ f = 0`,
+have different positions on the class. -/
+theorem smoothingPoint_ne (h : ∃ r, C.NeckDiscs Z y τ r)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
     {p q : C.Flag × Bool ⊕ L}
-    (hpq : C.data.contractClass {f | t f ≠ 0} (C.marking.specialPoint p).1 =
-      C.data.contractClass {f | t f ≠ 0} (C.marking.specialPoint q).1)
-    (hp : ∀ e, p = .inl e → t e.1 = 0) (hq : ∀ e, q = .inl e → t e.1 = 0) (hne : p ≠ q) :
-    C.smoothingPoint x t p ≠ C.smoothingPoint x t q := by
+    (hpq : C.data.contractClass {f | τ f ≠ 0} (C.marking.specialPoint p).1 =
+      C.data.contractClass {f | τ f ≠ 0} (C.marking.specialPoint q).1)
+    (hp : ∀ e, p = .inl e → τ e.1 = 0) (hq : ∀ e, q = .inl e → τ e.1 = 0) (hne : p ≠ q) :
+    C.smoothingPoint Z y τ p ≠ C.smoothingPoint Z y τ q := by
   obtain ⟨r, hr⟩ := h
-  rw [smoothingPoint_def, smoothingPoint_def, smoothingMoebius_smul_coe, smoothingMoebius_smul_coe,
-    ← hpq, ← C.branchMatrix_affine_eq_plumbingMatrix x t]
-  exact hr.ofHomogeneous_transitionMatrix_mulVec_ne
-    (fun p q hpq hd ↦ hx p q hpq (by simpa [Matrix.det_fin_two, sub_eq_zero] using hd))
-    (fun _ hf ↦ hf)
+  rw [smoothingPoint_def, smoothingPoint_def, ← hpq]
+  exact hr.ofHomogeneous_transitionMatrix_mulVec_ne hy (fun _ hf ↦ hf)
     (FlagPairData.contractClass_contractBase _ _ _)
     ((FlagPairData.contractClass_contractBase _ _ _).trans hpq) rfl rfl
     (fun e he h' ↦ h' (hp e he)) (fun e he h' ↦ h' (hq e he)) hne
@@ -335,39 +388,42 @@ end Point
 
 section Smoothing
 
-variable (x : C.Flag × Bool ⊕ L → ℂ) (t : C.Flag → ℂ)
-  (h : ∃ r, C.NeckDiscs (fun e ↦ !![1, x (.inl e); 0, 1]) (fun p ↦ ![x p, 1]) t r)
-  (hx : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 → x p = x q → p = q)
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+  {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ} (τ : C.Flag → ℂ) (h : ∃ r, C.NeckDiscs Z y τ r)
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 → p = q)
 
-/-- **The tree of spheres smoothed at the nodes with nonzero gluing parameter.** For positions
-`x` of the special points of `C`, pairwise distinct on each component, and gluing parameters `t`
-that radii fit, the tree of spheres whose components are the classes of components of `C` joined
-by nodes with `t f ≠ 0`, whose nodes are the nodes of `C` with `t f = 0`, joining the classes of
-their ends, and whose marks are those of `C`. Each mark and each flag point of a remaining node
-sits on its class at its position `C.smoothingPoint x t`. -/
+/-- **The tree of spheres smoothed at the nodes with nonzero gluing parameter.** For invertible
+coordinate matrices `Z` at the branches, vectors `y` of homogeneous coordinates of the special
+points of `C`, of which two on one component are dependent only if they are equal, and gluing
+parameters `τ` that radii fit (`TreeCurve.NeckDiscs`): the tree of spheres whose components
+are the classes of components of `C` joined by nodes with `τ f ≠ 0`, whose nodes are the nodes of
+`C` with `τ f = 0`, joining the classes of their ends, and whose marks are those of `C`. Each
+mark and each flag point of a remaining node sits on its class at its position
+`C.smoothingPoint Z y τ`. -/
 noncomputable def smoothing : TreeCurve L where
-  V := C.data.ContractClass {f | t f ≠ 0}
-  Flag := {f // f ∉ {f | t f ≠ 0}}
+  V := C.data.ContractClass {f | τ f ≠ 0}
+  Flag := {f // f ∉ {f | τ f ≠ 0}}
   fintypeFlag := Fintype.ofFinite _
   data :=
     { fst f := C.data.contractClass _ (C.data.fst f.val)
       snd f := C.data.contractClass _ (C.data.snd f.val)
-      fstPt f := C.smoothingPoint x t (.inl (f.val, false))
-      sndPt f := C.smoothingPoint x t (.inl (f.val, true))
+      fstPt f := C.smoothingPoint Z y τ (.inl (f.val, false))
+      sndPt f := C.smoothingPoint Z y τ (.inl (f.val, true))
       flagPointOf_injective' := by
-        have key (e : {f // f ∉ {f | t f ≠ 0}} × Bool) :
-            flagPointOf (fun f ↦ C.data.contractClass {f | t f ≠ 0} (C.data.fst f.val))
+        have key (e : {f // f ∉ {f | τ f ≠ 0}} × Bool) :
+            flagPointOf (fun f ↦ C.data.contractClass {f | τ f ≠ 0} (C.data.fst f.val))
               (fun f ↦ C.data.contractClass _ (C.data.snd f.val))
-              (fun f ↦ C.smoothingPoint x t (.inl (f.val, false)))
-              (fun f ↦ C.smoothingPoint x t (.inl (f.val, true))) e =
+              (fun f ↦ C.smoothingPoint Z y τ (.inl (f.val, false)))
+              (fun f ↦ C.smoothingPoint Z y τ (.inl (f.val, true))) e =
             (⟨C.data.contractClass _ (C.marking.specialPoint (.inl (e.1.val, e.2))).1,
-              C.smoothingPoint x t (.inl (e.1.val, e.2))⟩ :
-                Σ _ : C.data.ContractClass {f | t f ≠ 0}, OnePoint ℂ) := by
+              C.smoothingPoint Z y τ (.inl (e.1.val, e.2))⟩ :
+                Σ _ : C.data.ContractClass {f | τ f ≠ 0}, OnePoint ℂ) := by
           obtain ⟨f, _ | _⟩ := e <;> simp
         intro e e' he
         rw [key, key] at he
         by_contra hne
-        refine smoothingPoint_ne h hx (Sigma.ext_iff.1 he).1 ?_ ?_ ?_
+        refine smoothingPoint_ne h hy (Sigma.ext_iff.1 he).1 ?_ ?_ ?_
           (eq_of_heq (Sigma.ext_iff.1 he).2)
         · rintro _ ⟨⟩
           exact not_not.1 e.1.property
@@ -377,10 +433,10 @@ noncomputable def smoothing : TreeCurve L where
           obtain ⟨hf, hb⟩ := Prod.ext_iff.1 (Sum.inl_injective h')
           exact hne (Prod.ext (Subtype.ext hf) hb) }
   marking :=
-    { point l := ⟨C.data.contractClass _ (C.marking.point l).1, C.smoothingPoint x t (.inr l)⟩
+    { point l := ⟨C.data.contractClass _ (C.marking.point l).1, C.smoothingPoint Z y τ (.inr l)⟩
       point_injective l l' hl := by
         by_contra hne
-        refine smoothingPoint_ne (p := .inr l) (q := .inr l') h hx
+        refine smoothingPoint_ne (p := .inr l) (q := .inr l') h hy
           (by simpa only [Marking.specialPoint_inr] using (Sigma.ext_iff.1 hl).1)
           (by rintro _ ⟨⟩) (by rintro _ ⟨⟩) (fun h' ↦ hne (Sum.inr_injective h'))
           (eq_of_heq (Sigma.ext_iff.1 hl).2)
@@ -388,120 +444,120 @@ noncomputable def smoothing : TreeCurve L where
         rw [flagPointSet_eq_range] at hl
         obtain ⟨⟨f, b⟩, hf⟩ := hl
         have hf' : (⟨C.data.contractClass _ (C.marking.specialPoint (.inl (f.val, b))).1,
-            C.smoothingPoint x t (.inl (f.val, b))⟩ :
-              Σ _ : C.data.ContractClass {f | t f ≠ 0}, OnePoint ℂ) =
+            C.smoothingPoint Z y τ (.inl (f.val, b))⟩ :
+              Σ _ : C.data.ContractClass {f | τ f ≠ 0}, OnePoint ℂ) =
             ⟨C.data.contractClass _ (C.marking.specialPoint (.inr l)).1,
-              C.smoothingPoint x t (.inr l)⟩ := by
+              C.smoothingPoint Z y τ (.inr l)⟩ := by
           rw [Marking.specialPoint_inr, ← hf]
           cases b <;> simp [fstPoint_def, sndPoint_def]
-        exact smoothingPoint_ne h hx (Sigma.ext_iff.1 hf').1
+        exact smoothingPoint_ne h hy (Sigma.ext_iff.1 hf').1
           (by rintro _ ⟨⟩; exact not_not.1 f.property) (by rintro _ ⟨⟩) Sum.inl_ne_inr
           (eq_of_heq (Sigma.ext_iff.1 hf').2) }
   isTree := by
-    convert isTree_serreGraph_contractNodes (S := {f | t f ≠ 0}) C.isTree using 1
+    convert isTree_serreGraph_contractNodes (S := {f | τ f ≠ 0}) C.isTree using 1
     exact FlagPairData.serreGraph_congr (fun f ↦ (FlagPairData.fst_contractNodes _ _ f).symm)
       (fun f ↦ (FlagPairData.snd_contractNodes _ _ f).symm)
 
 /-- **The Serre graph of the smoothed tree is the contraction** of that of `C` at the nodes with
-nonzero gluing parameter: the Serre graph of `C.data.contractNodes {f | t f ≠ 0}`, which is the
+nonzero gluing parameter: the Serre graph of `C.data.contractNodes {f | τ f ≠ 0}`, which is the
 collapse of that of `C` along these nodes (`TauCeti.NodalGluing.serreGraphContractNodesIso`). -/
 theorem serreGraph_smoothing :
-    serreGraph (C.smoothing x t h hx).data = serreGraph (C.data.contractNodes {f | t f ≠ 0}) :=
+    serreGraph (C.smoothing τ h hy).data = serreGraph (C.data.contractNodes {f | τ f ≠ 0}) :=
   FlagPairData.serreGraph_congr (fun f ↦ (FlagPairData.fst_contractNodes _ _ f).symm)
     (fun f ↦ (FlagPairData.snd_contractNodes _ _ f).symm)
 
 /-- **The components of the smoothed tree are the classes** of components of `C` joined by
 nodes with nonzero gluing parameter. -/
 noncomputable def smoothingComponentEquiv :
-    (C.smoothing x t h hx).V ≃ C.data.ContractClass {f | t f ≠ 0} :=
+    (C.smoothing τ h hy).V ≃ C.data.ContractClass {f | τ f ≠ 0} :=
   Equiv.refl _
 
 /-- **The nodes of the smoothed tree are the nodes of `C` with vanishing gluing parameter.** -/
-noncomputable def smoothingNodeEquiv : (C.smoothing x t h hx).Flag ≃ {f // t f = 0} :=
+noncomputable def smoothingNodeEquiv : (C.smoothing τ h hy).Flag ≃ {f // τ f = 0} :=
   Equiv.subtypeEquivRight fun _ ↦ not_not
 
 /-- The first end of a node of the smoothed tree is the class of its first end in `C`. -/
 @[simp]
-theorem smoothingComponentEquiv_fst (f : (C.smoothing x t h hx).Flag) :
-    C.smoothingComponentEquiv x t h hx ((C.smoothing x t h hx).data.fst f) =
-      C.data.contractClass _ (C.data.fst (C.smoothingNodeEquiv x t h hx f)) :=
+theorem smoothingComponentEquiv_fst (f : (C.smoothing τ h hy).Flag) :
+    C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).data.fst f) =
+      C.data.contractClass _ (C.data.fst (C.smoothingNodeEquiv τ h hy f)) :=
   (rfl)
 
 /-- The second end of a node of the smoothed tree is the class of its second end in `C`. -/
 @[simp]
-theorem smoothingComponentEquiv_snd (f : (C.smoothing x t h hx).Flag) :
-    C.smoothingComponentEquiv x t h hx ((C.smoothing x t h hx).data.snd f) =
-      C.data.contractClass _ (C.data.snd (C.smoothingNodeEquiv x t h hx f)) :=
+theorem smoothingComponentEquiv_snd (f : (C.smoothing τ h hy).Flag) :
+    C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).data.snd f) =
+      C.data.contractClass _ (C.data.snd (C.smoothingNodeEquiv τ h hy f)) :=
   (rfl)
 
 /-- The first flag point of a node of the smoothed tree sits at the position of its first flag
 point in `C` on the class. -/
 @[simp]
-theorem fstPt_smoothing (f : (C.smoothing x t h hx).Flag) :
-    (C.smoothing x t h hx).data.fstPt f =
-      C.smoothingPoint x t (.inl ((C.smoothingNodeEquiv x t h hx f : C.Flag), false)) :=
+theorem fstPt_smoothing (f : (C.smoothing τ h hy).Flag) :
+    (C.smoothing τ h hy).data.fstPt f =
+      C.smoothingPoint Z y τ (.inl ((C.smoothingNodeEquiv τ h hy f : C.Flag), false)) :=
   (rfl)
 
 /-- The second flag point of a node of the smoothed tree sits at the position of its second flag
 point in `C` on the class. -/
 @[simp]
-theorem sndPt_smoothing (f : (C.smoothing x t h hx).Flag) :
-    (C.smoothing x t h hx).data.sndPt f =
-      C.smoothingPoint x t (.inl ((C.smoothingNodeEquiv x t h hx f : C.Flag), true)) :=
+theorem sndPt_smoothing (f : (C.smoothing τ h hy).Flag) :
+    (C.smoothing τ h hy).data.sndPt f =
+      C.smoothingPoint Z y τ (.inl ((C.smoothingNodeEquiv τ h hy f : C.Flag), true)) :=
   (rfl)
 
 /-- The mark of a label on the smoothed tree lies on the class of its component in `C`. -/
 @[simp]
 theorem smoothingComponentEquiv_fst_marking_point_smoothing (l : L) :
-    C.smoothingComponentEquiv x t h hx ((C.smoothing x t h hx).marking.point l).1 =
+    C.smoothingComponentEquiv τ h hy ((C.smoothing τ h hy).marking.point l).1 =
       C.data.contractClass _ (C.marking.point l).1 :=
   (rfl)
 
 /-- The mark of a label on the smoothed tree sits at its position on the class. -/
 @[simp]
 theorem snd_marking_point_smoothing (l : L) :
-    ((C.smoothing x t h hx).marking.point l).2 = C.smoothingPoint x t (.inr l) :=
+    ((C.smoothing τ h hy).marking.point l).2 = C.smoothingPoint Z y τ (.inr l) :=
   (rfl)
 
 /-- The special point of `C` that a branch or a label of the smoothed tree names: the same branch
 of the corresponding node of `C`, or the same label. -/
 noncomputable def smoothingSpecialPointIndex :
-    (C.smoothing x t h hx).Flag × Bool ⊕ L → C.Flag × Bool ⊕ L :=
-  Sum.map (fun e ↦ ((C.smoothingNodeEquiv x t h hx e.1 : C.Flag), e.2)) id
+    (C.smoothing τ h hy).Flag × Bool ⊕ L → C.Flag × Bool ⊕ L :=
+  Sum.map (fun e ↦ ((C.smoothingNodeEquiv τ h hy e.1 : C.Flag), e.2)) id
 
 @[simp]
-theorem smoothingSpecialPointIndex_inl (e : (C.smoothing x t h hx).Flag × Bool) :
-    C.smoothingSpecialPointIndex x t h hx (.inl e) =
-      .inl ((C.smoothingNodeEquiv x t h hx e.1 : C.Flag), e.2) :=
+theorem smoothingSpecialPointIndex_inl (e : (C.smoothing τ h hy).Flag × Bool) :
+    C.smoothingSpecialPointIndex τ h hy (.inl e) =
+      .inl ((C.smoothingNodeEquiv τ h hy e.1 : C.Flag), e.2) :=
   (rfl)
 
 @[simp]
 theorem smoothingSpecialPointIndex_inr (l : L) :
-    C.smoothingSpecialPointIndex x t h hx (.inr l) = .inr l :=
+    C.smoothingSpecialPointIndex τ h hy (.inr l) = .inr l :=
   (rfl)
 
 /-- **The special points of the smoothed tree.** The special point of a branch or a label of the
 smoothed tree lies on the class of the component of the corresponding special point of `C`, at
 the position of that special point on the class. -/
-theorem specialPoint_smoothing (p : (C.smoothing x t h hx).Flag × Bool ⊕ L) :
-    (C.smoothing x t h hx).marking.specialPoint p =
-      ⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _
-          (C.marking.specialPoint (C.smoothingSpecialPointIndex x t h hx p)).1),
-        C.smoothingPoint x t (C.smoothingSpecialPointIndex x t h hx p)⟩ := by
+theorem specialPoint_smoothing (p : (C.smoothing τ h hy).Flag × Bool ⊕ L) :
+    (C.smoothing τ h hy).marking.specialPoint p =
+      ⟨(C.smoothingComponentEquiv τ h hy).symm (C.data.contractClass _
+          (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h hy p)).1),
+        C.smoothingPoint Z y τ (C.smoothingSpecialPointIndex τ h hy p)⟩ := by
   obtain ⟨⟨f, _ | _⟩⟩ | l := p
   · simp [fstPoint_def, Equiv.eq_symm_apply]
   · simp [sndPoint_def, Equiv.eq_symm_apply]
   · rw [Marking.specialPoint_inr]
     exact Sigma.ext (by simp [Equiv.eq_symm_apply])
-      (heq_of_eq (C.snd_marking_point_smoothing x t h hx l))
+      (heq_of_eq (C.snd_marking_point_smoothing τ h hy l))
 
 /-- **The special points of a class of the smoothed tree** are the positions of the special points
 of `C` on components of the class, other than the flag points of the nodes with nonzero gluing
 parameter. -/
-theorem specialPoints_smoothing (c : (C.smoothing x t h hx).V) :
-    (C.smoothing x t h hx).marking.specialPoints c = C.smoothingPoint x t ''
+theorem specialPoints_smoothing (c : (C.smoothing τ h hy).V) :
+    (C.smoothing τ h hy).marking.specialPoints c = C.smoothingPoint Z y τ ''
       {p | C.data.contractClass _ (C.marking.specialPoint p).1 =
-        C.smoothingComponentEquiv x t h hx c ∧ ∀ e, p = .inl e → t e.1 = 0} := by
+        C.smoothingComponentEquiv τ h hy c ∧ ∀ e, p = .inl e → τ e.1 = 0} := by
   ext z
   simp only [Marking.mem_specialPoints_iff_exists_specialPoint, specialPoint_smoothing,
     Set.mem_image, Set.mem_ofPred_eq, Equiv.symm_apply_eq]
@@ -510,11 +566,11 @@ theorem specialPoints_smoothing (c : (C.smoothing x t h hx).V) :
     refine ⟨_, ⟨hp, ?_⟩, rfl⟩
     obtain e | l := p
     · rintro _ ⟨⟩
-      exact (C.smoothingNodeEquiv x t h hx e.1).property
+      exact (C.smoothingNodeEquiv τ h hy e.1).property
     · rintro _ ⟨⟩
   · rintro ⟨p, ⟨hc, hp⟩, rfl⟩
     obtain ⟨f, b⟩ | l := p
-    · exact ⟨.inl ((C.smoothingNodeEquiv x t h hx).symm ⟨f, hp _ rfl⟩, b), by simpa using hc,
+    · exact ⟨.inl ((C.smoothingNodeEquiv τ h hy).symm ⟨f, hp _ rfl⟩, b), by simpa using hc,
         by simp⟩
     · exact ⟨.inr l, by simpa using hc, rfl⟩
 
