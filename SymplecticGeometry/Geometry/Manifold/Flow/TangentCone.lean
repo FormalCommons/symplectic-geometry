@@ -40,6 +40,10 @@ In the namespace `Flow`:
   tangent space of `S` at `y` by the kernel of `df_y` drops one dimension;
 * `span_mtangentConeAt_apply`: if the time maps of `Φ` are `C^n`, `n ≠ 0`, the differential of
   `Φ t` at `y` carries the tangent space of `S` at `y` onto its tangent space at `Φ t y`;
+* `spanMTangentConeAtEquiv`: under the same hypothesis, that differential as a linear isomorphism
+  between the two tangent spaces, with its value (`spanMTangentConeAtEquiv_apply`), its value at
+  time `0` (`spanMTangentConeAtEquiv_zero_apply`) and the chain rule
+  (`spanMTangentConeAtEquiv_add_apply`);
 * `span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff`: under the same hypothesis, two
   invariant sets are transverse at `Φ t y` if and only if they are transverse at `y`;
 * `mfderivQuotientEquiv`: under the same hypothesis, for `S` invariant, the linear equivalence
@@ -60,13 +64,19 @@ adapted Morse–Bott pseudo-gradient; the proofs are theirs. The first is also
 `TauCeti.IsAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`
 (`TauCeti.Geometry.Manifold.Morse.Stable.Transversality`), for an adapted pseudo-gradient.
 
-The fourth and fifth are the manifold forms of Tau Ceti's `Flow.span_tangentConeAt_apply` and
+`span_mtangentConeAt_apply` and the transversality statement are the manifold forms of Tau Ceti's
+`Flow.span_tangentConeAt_apply` and
 `Flow.span_tangentConeAt_sup_span_tangentConeAt_apply_eq_top_iff`
 (`TauCeti.Dynamics.Flow.TangentCone`), which are stated on a normed space. Their proofs apply
 Tau Ceti's `Diffeomorph.map_span_mtangentConeAt_preimage` and the library's
 `Diffeomorph.span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff` to the time
 diffeomorphism `Flow.toDiffeomorph`, an invariant set being its own preimage under each time map
-(`IsInvariant.preimage_flow_eq`).
+(`IsInvariant.preimage_flow_eq`). The isomorphism `spanMTangentConeAtEquiv` is Tau Ceti's
+`IsLocalDiffeomorphAt.mfderivRestrictEquiv` (`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`),
+the differential of a local diffeomorphism restricted to fields of subspaces, applied to the time
+map `Φ t`, a local diffeomorphism by `Flow.isLocalDiffeomorphAt`
+(`SymplecticGeometry.Dynamics.Flow.Diffeomorph`), and to the spans of the tangent cones of `S`,
+with `span_mtangentConeAt_apply` as its hypothesis.
 
 `mfderivQuotientEquiv` is Tau Ceti's `IsLocalDiffeomorphAt.mfderivQuotientEquiv`
 (`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`) applied to the time map `Φ t`, a local
@@ -140,6 +150,78 @@ theorem span_mtangentConeAt_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff 
   have h := (Φ.toDiffeomorph hΦd t).map_span_mtangentConeAt_preimage hn S y
   rw [Flow.coe_toDiffeomorph, hS.preimage_flow_eq t] at h
   exact h.symm
+
+omit [IsManifold I 1 M] in
+/-- **The differential of a time map between tangent spaces of an invariant set.** If the time
+maps of `Φ` are `C^n` with `n ≠ 0` and `S` is invariant under `Φ`, the differential of `Φ t` at
+`y` restricts to a linear isomorphism from the span of the tangent cone of `S` at `y` onto the span
+of the tangent cone of `S` at `Φ t y` (`span_mtangentConeAt_apply`). -/
+noncomputable def spanMTangentConeAtEquiv {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t))
+    (hn : n ≠ 0) (hS : IsInvariant Φ S) (t : ℝ) (y : M) :
+    Submodule.span ℝ (mtangentConeAt I S y) ≃ₗ[ℝ]
+      Submodule.span ℝ (mtangentConeAt I S (Φ t y)) :=
+  IsLocalDiffeomorphAt.mfderivRestrictEquiv
+    (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+    (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+    (Φ.isLocalDiffeomorphAt hΦd t y) hn
+    ((Φ.isLocalDiffeomorphAt hΦd t y).eq_comap_mfderiv_of_map_mfderiv_eq
+      (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+      (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E)) hn
+      (span_mtangentConeAt_apply hΦd hn hS t y).symm)
+
+omit [IsManifold I 1 M] in
+/-- The defining formula of `Flow.spanMTangentConeAtEquiv`: Tau Ceti's restricted differential
+`IsLocalDiffeomorphAt.mfderivRestrictEquiv` of the time map `Φ t`. -/
+theorem spanMTangentConeAtEquiv_def {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t))
+    (hn : n ≠ 0) (hS : IsInvariant Φ S) (t : ℝ) (y : M) :
+    spanMTangentConeAtEquiv hΦd hn hS t y =
+      IsLocalDiffeomorphAt.mfderivRestrictEquiv
+        (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+        (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+        (Φ.isLocalDiffeomorphAt hΦd t y) hn
+        ((Φ.isLocalDiffeomorphAt hΦd t y).eq_comap_mfderiv_of_map_mfderiv_eq
+          (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+          (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E)) hn
+          (span_mtangentConeAt_apply hΦd hn hS t y).symm) :=
+  (rfl)
+
+omit [IsManifold I 1 M] in
+/-- The isomorphism `spanMTangentConeAtEquiv` is the differential of the time map `Φ t` at `y`. -/
+@[simp]
+theorem spanMTangentConeAtEquiv_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t))
+    (hn : n ≠ 0) (hS : IsInvariant Φ S) (t : ℝ) (y : M)
+    (v : Submodule.span ℝ (mtangentConeAt I S y)) :
+    (spanMTangentConeAtEquiv hΦd hn hS t y v : E) = mfderiv I I (Φ t) y (v : E) := by
+  rw [spanMTangentConeAtEquiv_def]
+  -- Tau Ceti's lemma is stated on the tangent spaces, which `rw` does not see as `E`.
+  exact IsLocalDiffeomorphAt.coe_mfderivRestrictEquiv_apply
+    (D := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+    (D' := fun y ↦ (Submodule.span ℝ (mtangentConeAt I S y) : Submodule ℝ E))
+    (Φ.isLocalDiffeomorphAt hΦd t y) hn _ v
+
+omit [IsManifold I 1 M] in
+/-- At time `0`, the isomorphism `spanMTangentConeAtEquiv` is the identity, `Φ 0 y` being `y`. -/
+theorem spanMTangentConeAtEquiv_zero_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t))
+    (hn : n ≠ 0) (hS : IsInvariant Φ S) (y : M) (v : Submodule.span ℝ (mtangentConeAt I S y)) :
+    (spanMTangentConeAtEquiv hΦd hn hS 0 y v : E) = v := by
+  rw [spanMTangentConeAtEquiv_apply, Flow.map_zero, mfderiv_id]
+  -- `ContinuousLinearMap.id_apply` is stated on `TangentSpace I y`, which `rw` does not see as `E`.
+  rfl
+
+omit [IsManifold I 1 M] in
+/-- **The chain rule for `spanMTangentConeAtEquiv`.** The isomorphism at time `s + t` is the one at
+time `t`, followed by the one at time `s` at the point `Φ t y`. -/
+theorem spanMTangentConeAtEquiv_add_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t))
+    (hn : n ≠ 0) (hS : IsInvariant Φ S) (s t : ℝ) (y : M)
+    (v : Submodule.span ℝ (mtangentConeAt I S y)) :
+    (spanMTangentConeAtEquiv hΦd hn hS (s + t) y v : E) =
+      spanMTangentConeAtEquiv hΦd hn hS s (Φ t y) (spanMTangentConeAtEquiv hΦd hn hS t y v) := by
+  have h : Φ (s + t) = Φ s ∘ Φ t := funext (Φ.map_add s t)
+  rw [spanMTangentConeAtEquiv_apply, spanMTangentConeAtEquiv_apply,
+    spanMTangentConeAtEquiv_apply, h, mfderiv_comp y ((hΦd s).mdifferentiableAt hn)
+      ((hΦd t).mdifferentiableAt hn)]
+  -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`.
+  rfl
 
 omit [IsManifold I 1 M] in
 /-- **Transversality of invariant sets propagates along the flow.** If the time maps of `Φ` are
