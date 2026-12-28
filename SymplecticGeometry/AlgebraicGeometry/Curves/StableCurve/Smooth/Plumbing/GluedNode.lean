@@ -327,8 +327,7 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
       rw [← pointToward_moveSpecialPoints_eq_iff hx]
       refine mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad hD
         (P₁ := D.pointToward none (Option.some a₁)) (P₂ := D.pointToward none (Option.some b₁))
-        ?_ ?_ ?_
-        ⟨a, ha⟩ ⟨b, hb⟩ h j k
+        ?_ ?_ ?_ ⟨a, ha⟩ ⟨b, hb⟩ h j k
       · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2 (hn a₁)
       · exact (pointToward_moveSpecialPoints_eq_iff hx).not.2 (hn b₁)
       · intro j
