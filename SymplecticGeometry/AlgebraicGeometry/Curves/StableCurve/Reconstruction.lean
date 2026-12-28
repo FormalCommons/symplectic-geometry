@@ -26,8 +26,8 @@ points on each component from the others.
 
 Let `q : Fin 4 ↪ L` be a quadruple of distinct labels, and `v` a component onto which the marks
 of `q 0`, `q 1`, `q 2` project to pairwise distinct points; the median of the components of these
-three marks in the tree, `C.median (Fin.Embedding.init q)`, is one
-(`TreeCurve.injOn_compl_pointToward_median_init`). There
+three marks in the tree, `C.crossRatioComponent q`, is one
+(`TreeCurve.pairwise_ne_pointToward_crossRatioComponent`). There
 `C.crossRatios q` is the cross ratio `OnePoint.crossRatio x₀ x₁ x₂ x₃` of the four projections
 (`TreeCurve.crossRatios_eq_crossRatio`). In Tau Ceti's normalization this sends `x₀`, `x₁`, `x₂`
 to `0`, `1`, `∞` and is injective in `x₃`, so:
@@ -219,7 +219,7 @@ theorem crossRatios_eq_zero_iff :
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).2 h⟩
   obtain ⟨h01, h02, h12⟩ :=
-    Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+    C.pairwise_ne_pointToward_crossRatioComponent q
   exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_zero_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `1`.** `C.crossRatios q = 1` exactly when on some component the
@@ -233,7 +233,7 @@ theorem crossRatios_eq_one_iff :
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).2 h⟩
   obtain ⟨h01, h02, h12⟩ :=
-    Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+    C.pairwise_ne_pointToward_crossRatioComponent q
   exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_one_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio is `∞`.** `C.crossRatios q = ∞` exactly when on some component the
@@ -247,7 +247,7 @@ theorem crossRatios_eq_infty_iff :
   refine ⟨fun h ↦ ?_, fun ⟨v, ⟨h01, h02, h12⟩, h⟩ ↦
     (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).2 h⟩
   obtain ⟨h01, h02, h12⟩ :=
-    Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+    C.pairwise_ne_pointToward_crossRatioComponent q
   exact ⟨_, ⟨h01, h02, h12⟩, (crossRatios_eq_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
 
 /-- **When the cross ratio takes none of the values `0`, `1`, `∞`.** This happens exactly when
@@ -257,7 +257,7 @@ theorem crossRatios_ne_zero_one_infty_iff :
       ∃ v, Injective fun k ↦ C.pointToward v (q k) := by
   refine ⟨fun h ↦ ?_, fun ⟨v, hv⟩ ↦ ?_⟩
   · obtain ⟨h01, h02, h12⟩ :=
-      Fin.injOn_compl_singleton_three_iff.1 (injOn_compl_pointToward_median_init (C := C) q)
+      C.pairwise_ne_pointToward_crossRatioComponent q
     exact ⟨_, (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
   · obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv.injOn
     exact (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).2 hv

@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundament
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StandardGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
+import SymplecticGeometry.Topology.Constructions.ULift
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
@@ -106,8 +107,8 @@ def diskBoundaryPairIsoClosedBall (n : ℕ) :
   TopPair.isoOfSubsetRange _ ≪≫ TopPair.ofSubsetIso Homeomorph.ulift fun x ↦ by
     rw [← Subtype.range_coe (s := (range _)ᶜ),
       ← (sphereHomeomorphComplRangeInclusionBall _ _).surjective.range_comp]
-    -- `Homeomorph.ulift` has no evaluation lemma: it is `ULift.down` by definition, and so is the
-    -- inclusion `TopCat.diskBoundaryInclusion` on the underlying points.
+    -- On points, `Homeomorph.ulift` is `ULift.down` (`Homeomorph.coe_ulift`), and so is the
+    -- inclusion `TopCat.diskBoundaryInclusion`; the two sides agree by definition.
     refine ⟨fun ⟨s, hs⟩ ↦ ⟨s.down, ?_⟩, fun ⟨s, hs⟩ ↦ ⟨ULift.up s, ULift.ext ?_⟩⟩
     · rw [← hs]
       exact Subtype.ext (coe_coe_sphereHomeomorphComplRangeInclusionBall_apply _ _ _)
@@ -124,8 +125,7 @@ lemma diskBoundaryPairIsoClosedBall_hom_fst_apply (n : ℕ) (x : (diskBoundaryPa
   -- homeomorphism `Homeomorph.ulift` is typed by `ULift B` and `B`, which match the ambient spaces
   -- of the two pairs only after unfolding `TopCat.disk` and `TopPair.ofSubset`.
   erw [TopPair.ofSubsetIso_hom, TopPair.ofSubsetMap_fst_apply]
-  -- `Homeomorph.ulift x` is `x.down` by definition, and Mathlib states no lemma for it.
-  rfl
+  exact congrFun Homeomorph.coe_ulift _
 
 /-- **The disc generator on the closed unit ball, at the centre.** Let
 `B = closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let `U` be the open unit ball, oriented
@@ -257,7 +257,7 @@ theorem map_sphereHomeomorphComplRangeInclusionBall_diskBoundarySphereClass (m :
     rw [diskBoundaryPairIsoClosedBall_hom_fst_apply]
     -- The two sides are those of the lemmas below up to unfolding: the subspace of the disc pair is
     -- `ULift S`, its embedding is `TopCat.diskBoundaryInclusion` (`TauCeti.diskBoundaryPair_map`),
-    -- and `Homeomorph.ulift` is `ULift.down`, for which Mathlib states no evaluation lemma.
+    -- and `Homeomorph.ulift` is `ULift.down` (`Homeomorph.coe_ulift`).
     exact (TopCat.coe_diskBoundaryInclusion_apply_down _ z).trans
       (coe_coe_sphereHomeomorphComplRangeInclusionBall_apply _ _ _).symm
   have hnat := ConcreteCategory.congr_hom
