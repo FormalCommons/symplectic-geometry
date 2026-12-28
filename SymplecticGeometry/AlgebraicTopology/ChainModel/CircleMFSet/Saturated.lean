@@ -8,7 +8,14 @@ module
 public import Mathlib.Topology.Homotopy.Contractible
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Attach
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Representative
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Collar
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.ChangeSpace
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.FilteredColimit
+import SymplecticGeometry.Topology.Algebra.MulAction
+import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.TotalSpaceOrbit
+import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitSum
+import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Contractible
 
 /-!
 # Saturated circle MF-sets
@@ -76,9 +83,11 @@ public section
 
 noncomputable section
 
-open CategoryTheory
+open CategoryTheory TauCeti
 
 namespace SymplecticGeometry
+
+open OrderedTriangulation
 
 universe v
 
@@ -93,6 +102,28 @@ base with the model circle, which is collared. -/
 theorem isCollared_total {X : CircleCell E} (h : X.base.IsCollared) : X.total.IsCollared := by
   rw [total_def]
   exact h.prod PLCell.isCollared_circle
+
+section Representative
+
+variable {E : Type} [TopologicalSpace E] [MulAction Circle E]
+
+/-- Every circle cell is isomorphic to a circle cell over a member of the family
+`PLCell.representative`. -/
+theorem exists_nonempty_iso_representative (X : CircleCell E) :
+    ∃ (s : PLCell.Representative.{0}) (m : C(PLCell.representative s, E)),
+      Nonempty (X ≅ ⟨PLCell.representative s, m⟩) := by
+  obtain ⟨s, ⟨e⟩⟩ := PLCell.exists_nonempty_iso_representative X.base
+  refine ⟨s, X.map.comp ⟨inv e.hom, map_continuous (ConcreteCategory.hom (inv e.hom))⟩,
+    ⟨(Groupoid.isoEquivHom _ _).symm
+      { baseIso := e.hom
+        shift := fun _ => 0
+        isPLMap_shift := isPLMap_const _ _ 0
+        smul_map_baseIso := fun n => ?_ }⟩⟩
+  rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.comp_apply, ContinuousMap.coe_mk,
+    ]
+  exact congrArg X.map (IsIso.hom_inv_id_apply e.hom n)
+
+end Representative
 
 end CircleCell
 
@@ -184,6 +215,164 @@ theorem isSaturated_iff_of_forall_nonempty_iso {σ : Sort*} (R : σ → CircleCe
   obtain ⟨s, ⟨e⟩⟩ := hR X hX
   exact exists_extension_of_iso e.hom
     (h.2.2 s (hX.of_iso (CircleCell.Hom.baseIso e.hom))) b hb
+
+section Embedding
+
+variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Circle E]
+  (hE : HasPrincipalOrbitBundle Circle E)
+
+variable (E) in
+/-- A stage of the construction: a circle MF-set with an equivariant homeomorphism of its space
+onto `E`. -/
+private abbrev Stage : Type 1 :=
+  Σ W : CircleMFSet.{0}, {e : W.space ≃ₜ E //
+    ∀ (g : Circle) (x : W.space), e.toContinuousMap (g • x) = g • e.toContinuousMap x}
+
+/-- The members of the family `PLCell.representative` that are collared. -/
+private abbrev CollaredRepresentative : Type :=
+  {s : PLCell.Representative.{0} // (PLCell.representative s).IsCollared}
+
+/-- The circle MF-set of a stage, with its space changed to `E`. -/
+private abbrev Stage.toE (W : Stage E) : CircleMFSet.{0} :=
+  W.fst.changeSpace W.snd.val.toContinuousMap W.snd.property hE
+
+/-- The attaching data of a stage: a collared member of the representing family, a map from it
+to `E`, and a morphism from the boundary of the circle cell they form to the stage, whose map of
+spaces is the identity. -/
+private abbrev Stage.Attaching (W : Stage E) : Type :=
+  Σ s : CollaredRepresentative, Σ m : C(PLCell.representative s.val, E),
+    {b : boundary hE ⟨PLCell.representative s.val, m⟩ ⟶ W.toE hE //
+      Hom.spaceMap b = ContinuousMap.id E}
+
+/-- The circle cell of an attaching datum. -/
+private abbrev Stage.cell {W : Stage E} (a : W.Attaching hE) : CircleCell E :=
+  ⟨PLCell.representative a.fst.val, a.snd.fst⟩
+
+/-- The next stage: a circle cell attached along each attaching datum. -/
+private abbrev Stage.next (W : Stage E) : Stage E :=
+  ⟨attachCells (Y := W.toE hE) (X := Stage.cell hE) (fun a => a.snd.snd.val)
+    (fun a => a.snd.snd.property), Homeomorph.refl E, fun _ _ => rfl⟩
+
+/-- The morphism from a stage to the next. -/
+private def Stage.toNext (W : Stage E) : W.fst ⟶ (W.next hE).fst :=
+  W.fst.toChangeSpace W.snd.val.toContinuousMap W.snd.property hE ≫
+    toAttachCells (Y := W.toE hE) (X := Stage.cell hE) (fun a => a.snd.snd.val)
+      (fun a => a.snd.snd.property)
+
+private theorem Stage.toNext_spaceMap (W : Stage E) :
+    Hom.spaceMap (W.toNext hE) = W.snd.val.toContinuousMap := by
+  rw [Stage.toNext, comp_spaceMap, toAttachCells_spaceMap, toChangeSpace_spaceMap]
+  exact ContinuousMap.id_comp _
+
+private theorem Stage.toNext_injective (W : Stage E) :
+    Function.Injective (Hom.base (W.toNext hE)).map := by
+  -- The morphism of bases of a composite is the composite of the morphisms of bases.
+  exact (toAttachCells_injective _ _).comp (toChangeSpace_injective _ _ _ _)
+
+/-- The stages are collared when the first one is: only collared cells are attached. -/
+private theorem Stage.hasCollaredCells_next {W : Stage E} (hW : W.fst.base.HasCollaredCells) :
+    (W.next hE).fst.base.HasCollaredCells :=
+  hasCollaredCells_attachCells (Y := W.toE hE) (X := Stage.cell hE) (fun a => a.snd.snd.val)
+    (fun a => a.snd.snd.property) hW fun a => a.fst.property
+
+variable {Y : CircleMFSet.{0}} (v : C(Y.space, E))
+  (hv : ∀ (g : Circle) (x : Y.space), v (g • x) = g • v x)
+
+/-- The sequence of stages, starting at `Y` with its space changed along `v`. -/
+private def stage : ℕ → Stage E
+  | 0 => ⟨Y.changeSpace v hv hE, Homeomorph.refl E, fun _ _ => rfl⟩
+  | n + 1 => (stage n).next hE
+
+/-- The morphism from a stage to the next, with target `stage (n + 1)`. -/
+private def stageMap (n : ℕ) : (stage hE v hv n).fst ⟶ (stage hE v hv (n + 1)).fst :=
+  (stage hE v hv n).toNext hE
+
+private theorem stageMap_injective (n : ℕ) :
+    Function.Injective (Hom.base (stageMap hE v hv n)).map :=
+  (stage hE v hv n).toNext_injective hE
+
+private theorem hasCollaredCells_stage (hY : Y.base.HasCollaredCells) :
+    ∀ n, (stage hE v hv n).fst.base.HasCollaredCells
+  | 0 => hY
+  | n + 1 => Stage.hasCollaredCells_next hE (hasCollaredCells_stage hY n)
+
+/-- The cocone of spaces given by the homeomorphisms of the stages onto `E`. -/
+private def stageCocone : SpaceCocone (Functor.ofSequence (stageMap hE v hv)) E :=
+  SpaceCocone.ofSequence _ (fun n => (stage hE v hv n).snd.val.toContinuousMap)
+    (fun n => (stage hE v hv n).snd.property) fun n x => by
+      rw [stageMap, Stage.toNext_spaceMap]
+      rfl
+
+/-- The colimit of the stages. -/
+private abbrev stageColimit : CircleMFSet.{0} :=
+  filteredColimit (Functor.ofSequence (stageMap hE v hv)) (stageCocone hE v hv) hE
+
+private theorem isSaturated_stageColimit [ContractibleSpace E] (hY : Y.base.HasCollaredCells) :
+    (stageColimit hE v hv).IsSaturated := by
+  refine (isSaturated_iff_of_forall_nonempty_iso
+    (fun p : Σ s : PLCell.Representative.{0}, C(PLCell.representative s, E) =>
+      (⟨PLCell.representative p.fst, p.snd⟩ : CircleCell E)) fun X _ => ?_).mpr
+    ⟨‹ContractibleSpace E›, hasCollaredCells_filteredColimit_base _ _
+      (hasCollaredCells_stage hE v hv hY), fun p hp b hb => ?_⟩
+  · obtain ⟨s, m, h⟩ := X.exists_nonempty_iso_representative
+    exact ⟨⟨s, m⟩, h⟩
+  have : Finite (boundary hE (⟨PLCell.representative p.fst, p.snd⟩ : CircleCell E)).base.ι :=
+    inferInstanceAs (Finite {s : (PLCell.representative p.fst).Idx // s ≠ ⊤})
+  obtain ⟨n, g, hg, rfl⟩ := exists_comp_ofSequenceι_eq (stageMap hE v hv) (stageCocone hE v hv) hE
+    (stageMap_injective hE v hv) (fun n => by
+      rw [stageCocone, SpaceCocone.ofSequence_app]
+      exact (stage hE v hv n).snd.val.injective) b
+    (fun n => (stage hE v hv n).snd.val.symm.toContinuousMap) fun n x => by
+      rw [hb, stageCocone, SpaceCocone.ofSequence_app]
+      exact (stage hE v hv n).snd.val.apply_symm_apply x
+  let W := stage hE v hv n
+  let a : W.Attaching hE := ⟨⟨p.fst, hp⟩, p.snd,
+    g ≫ W.fst.toChangeSpace W.snd.val.toContinuousMap W.snd.property hE,
+    by
+      rw [comp_spaceMap, hg, toChangeSpace_spaceMap]
+      ext x
+      exact W.snd.val.apply_symm_apply x⟩
+  refine ⟨facesToAttachCells (Y := W.toE hE) (X := Stage.cell hE) (fun a => a.snd.snd.val)
+    (fun a => a.snd.snd.property) a ≫
+      ofSequenceι (stageMap hE v hv) (stageCocone hE v hv) hE (n + 1),
+    ?_⟩
+  -- The morphism from the stage `n` to the next is `toChangeSpace` followed by `toAttachCells`,
+  -- by the definitions of `stageMap` and `Stage.toNext`.
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ofSequenceι (stageMap hE v hv)
+    (stageCocone hE v hv) hE (n + 1)) (boundaryι_facesToAttachCells (Y := W.toE hE)
+      (X := Stage.cell hE) (fun a => a.snd.snd.val) (fun a => a.snd.snd.property) a)).trans
+    ((Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans (congrArg (g ≫ ·)
+      ((Category.assoc _ _ _).symm.trans
+        (comp_ofSequenceι_succ (stageMap hE v hv) (stageCocone hE v hv) hE n))))))
+
+include hE v hv in
+/-- A circle MF-set whose bases have collared cells embeds into a saturated circle MF-set with
+space `E`, given a continuous equivariant map `v` from its space to a contractible space `E`
+with a principal orbit bundle. -/
+private theorem exists_saturated_embedding_of_contractible [ContractibleSpace E]
+    (hY : Y.base.HasCollaredCells) :
+    ∃ (Z : CircleMFSet.{0}) (f : Y ⟶ Z), Function.Injective (Hom.base f).map ∧ Z.IsSaturated :=
+  ⟨stageColimit hE v hv,
+    Y.toChangeSpace v hv hE ≫ ofSequenceι (stageMap hE v hv) (stageCocone hE v hv) hE 0,
+    (ofSequenceι_map_injective _ _ hE (stageMap_injective hE v hv) 0).comp
+      (Y.toChangeSpace_injective v hv hE),
+    isSaturated_stageColimit hE v hv hY⟩
+
+end Embedding
+
+/-- Every circle MF-set `Y` whose bases have collared cells embeds into a saturated circle MF-set:
+there is a morphism `Y ⟶ Z`, injective on indices, into a saturated circle MF-set `Z`. -/
+theorem exists_saturated_embedding (Y : CircleMFSet.{0}) (hY : Y.base.HasCollaredCells) :
+    ∃ (Z : CircleMFSet.{0}) (f : Y ⟶ Z), Function.Injective (Hom.base f).map ∧ Z.IsSaturated :=
+  exists_saturated_embedding_of_contractible
+    (E := MilnorTotalSpace (Y.space ⊕ Circle))
+    (hasPrincipalOrbitBundle_def.mpr (exists_principalBundle_milnorTotalSpace
+      (hasPrincipalOrbitBundle_def.mp Y.exists_principalBundle.sum_self)))
+    ⟨fun y => MilnorTotalSpace.vertex 0 (Sum.inl y),
+      (MilnorTotalSpace.continuous_vertex 0).comp continuous_inl⟩
+    (fun g y => by
+      simp only [ContinuousMap.coe_mk, MilnorTotalSpace.smul_vertex_eq_vertex_smul, Sum.smul_inl])
+    hY
 
 end CircleMFSet
 
