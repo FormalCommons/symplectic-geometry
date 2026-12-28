@@ -241,24 +241,24 @@ theorem pushforward_faceAt_val_map_apply {m n : ℕ} (f : Y ⟶ Z)
       (Hom.toMFSet f).map (Y.toMFSet.faceIdx g.idx S) :=
     ((Hom.base f).map_faceIdx g.idx s).symm
   -- The point of the face of the total cell of `g.idx` at `S` read on the left, and its image.
-  let y := inv (Y.toMFSetFaceIso g.idx S)
+  let y := inv (Y.toMFSet.faceIso g.idx S)
     (inv (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx g.idx s))) p)
   let y' : (Z.circleCell ((Hom.base f).map g.idx)).total.face S' :=
     ⟨CircleCell.Hom.totalIso (Hom.cellHom f g.idx) y.val, by
       have := (PLCell.Iso.face ((Hom.toMFSet f).iso g.idx) S y).property
       rwa [PLCell.Iso.face_apply_coe, hu] at this⟩
   have key := (Hom.toMFSet f).iso_faceIso_apply_of_eq y hu h y' rfl
-  rw [Hom.toMFSet_iso, toMFSet_faceIso, IsIso.inv_hom_id_apply] at key
+  rw [Hom.toMFSet_iso, IsIso.inv_hom_id_apply] at key
   have key' : p = _ := (IsIso.inv_hom_id_apply
     (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx g.idx s))) p).symm.trans key
-  rw [eqToHom_total_apply h] at key'
+  rw [Z.base.eqToHom_cell_prod_circle_apply h] at key'
   -- The point `p`, read through the cast of base cells, is the image of `y'`.
-  have hz : inv (Z.toMFSetFaceIso _ S') ((ConcreteCategory.hom
+  have hz : inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
       (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx g.idx s))) p.1, p.2) :
         (Z.circleCell _).total) = y' := by
     rw [key']
-    refine Eq.trans (congrArg (inv (Z.toMFSetFaceIso _ S')) ?_)
-      (IsIso.hom_inv_id_apply (Z.toMFSetFaceIso _ S') y')
+    refine Eq.trans (congrArg (inv (Z.toMFSet.faceIso _ S')) ?_)
+      (IsIso.hom_inv_id_apply (Z.toMFSet.faceIso _ S') y')
     refine Prod.ext ?_ rfl
     rw [PLCell.eqToHom_apply, PLCell.eqToHom_apply, cast_cast, cast_eq]
     rfl
@@ -268,7 +268,7 @@ theorem pushforward_faceAt_val_map_apply {m n : ℕ} (f : Y ⟶ Z)
         (congrArg _ (faceAt_val_map_apply g s hs _))
     _ = Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val
           (inv (CircleCell.Hom.totalIso (Hom.cellHom f g.idx))
-            (inv (Z.toMFSetFaceIso _ S') ((ConcreteCategory.hom
+            (inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
               (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx g.idx s))) p.1, p.2) :
                 (Z.circleCell _).total)).val)) := by
       rw [hz]
