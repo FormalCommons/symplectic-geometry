@@ -223,11 +223,12 @@ fields `k`, `p`, `f`, `i`, `s₀`, `t₀`, `g`, `η`, `L`, `S`, `u` and `η'` ar
 for the set of root components `a` with `i a = j`, `s₀ a = z.1` and `t₀ a` the class of `z.2`,
 and `D a` for the sum, over `a` and its descendants `d`, of the total energies of the `L d`:
 
-* if `z ∈ Z j`, there is an `η' j`-balanced (`IsBalanced`), stable, attached tree `T` of
-  spheres of the shifted cylinders of the level `j` at `z`, with mass `m j z`, such that `v j w`
-  tends to the root sphere of `T` at `∞` as `w → z`, and a `BubbleLevelTree 0` of attached,
-  smooth, `σ.J ((ℓ j).curve z.1)`-holomorphic spheres, whose root sphere takes that value at `∞`,
-  on which every level with a constant sphere has at least two children
+* if `z ∈ Z j`, there is an `η' j`-balanced, stable, attached tree `T` of spheres of the
+  shifted cylinders of the level `j` at `z`, with mass `m j z`, such that `v j w` tends to the
+  root sphere of `T` at `∞` as `w → z` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`),
+  and a `BubbleLevelTree 0` of attached, smooth, `σ.J ((ℓ j).curve z.1)`-holomorphic spheres,
+  whose root sphere takes that value at `∞`, on which every level with a constant sphere has at
+  least two children
   (`BubbleLevelTree.IsStablePseudoholomorphic`), whose energies add up to `m j z + ∑ a ∈ A, D a`,
   and over whose spheres the sum of every function `φ` that vanishes on constant maps is its sum
   over the spheres of `T` plus its sums over the spheres `u d` of the `a ∈ A` and their
@@ -266,8 +267,7 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
         (σ.J ((ℓ j).curve z.1)) e
         (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2))
         (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
-      T.IsBalanced (toLimits.η' j) ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
-      Tendsto (v j) (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
+      T.IsBubblingTree (toLimits.η' j) (v j) ∧
       ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
       R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (T.sphere T.root ∞) ∧
       ∑ X, ω.energy (σ.J ((ℓ j).curve z.1))
@@ -313,8 +313,8 @@ omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 of the root sphere of the tree there. -/
 theorem exists_tendsto_nhdsNE (T : SphereComponentTrees e δ x c τ ℓ Z v m θ θ') {j : Fin N}
     {z : ℝ × ℝ} (hz : z ∈ Z j) : ∃ q, Tendsto (v j) (𝓝[≠] z) (𝓝 q) :=
-  let ⟨S, _, _, _, hS, _⟩ := T.exists_of_mem j z hz
-  ⟨S.sphere S.root ∞, hS⟩
+  let ⟨S, hS, _⟩ := T.exists_of_mem j z hz
+  ⟨S.sphere S.root ∞, hS.tendsto⟩
 
 end SphereComponentTrees
 
@@ -393,11 +393,12 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
     (θ := fun j ↦ min (η₁ j) (θ' j) / 2) fun j ↦ half_pos (lt_min (hη₁ j) (hθ' j))
   have hη'θ (j : Fin N) : η' j < η₁ j ∧ η' j < θ' j :=
     lt_min_iff.1 ((hη' j).2.trans_lt (half_lt_self (lt_min (hη₁ j) (hθ' j))))
-  choose T hTb hTs hTa hTv using hT
+  choose T hT using hT
   have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
   -- 4. The merged trees along `χ`.
   obtain ⟨S, u, hSu, H⟩ := HR (η := η') (fun j ↦ (hη'θ j).1) hχ
-    T (fun j z hz ↦ ⟨hTb j z hz, hTs j z hz, hTa j z hz⟩) hp hlev (g := fun ν a ↦ g (χ ν) a)
+    T (fun j z hz ↦ ⟨(hT j z hz).isBalanced, (hT j z hz).isStable, (hT j z hz).isAttached⟩) hp
+    hlev (g := fun ν a ↦ g (χ ν) a)
     (fun ν a ↦ hg (χ ν) a) (fun a ↦ (L a).compStrictMono hχ)
     (fun a ↦ by
       rw [SphereBubbleTreeLimit.compStrictMono_b₀]
@@ -443,7 +444,7 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
     η'_lt := fun j ↦ (hη'θ j).2
     exists_of_mem := fun j z hz ↦
       let ⟨R, U, hU, hUE, hUφ⟩ := (H j z).2.1 hz
-      ⟨T j z hz, hTb j z hz, hTs j z hz, hTa j z hz, hTv j z hz, R.recenter 0, U,
+      ⟨T j z hz, hT j z hz, R.recenter 0, U,
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUφ⟩
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUφ⟩ ↦
       ⟨R.recenter 0, U, (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE,
