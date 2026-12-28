@@ -129,6 +129,18 @@ the moved special points of `Smooth/Plumbing/BubbleNode.lean`). That tree is the
 `remarkMove` at the node (`TreeCurve.addMark_nodeOfFlag`); it is stable, so stabilizing it keeps
 its cross ratios.
 
+The thick domain `TreeCurve.reglueThickDomain Z σ τ v` of the parameters `(σ, τ)` on `v`, as for
+`CurveChart.BranchCoordinates.thickDomain` in `StableMap/GluingChart.lean` but in the
+coordinates of this file, is the set of homogeneous coordinates `w` that, at each branch `e` on
+`v` with `Z e` invertible, lie in no open disc of radius `‖τ e.1‖ ^ (1 / 2)` around the moved flag
+point of `e` in the coordinate `u ↦ Z e *ᵥ ![σ e + u, 1]`. It is written as an inequality between
+the entries of `adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, which makes sense for every `Z e`, is
+homogeneous in `w`, holds at the branches whose node stays, and needs no case split on `τ e.1`.
+On it, at a branch `e` on `v` with `Z e` invertible, the point of `w` is the moved flag point
+only where the node of `e` stays (`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the gluing
+parameter `τ e.1 / u`, `u` the coordinate of `w` in that chart, has norm at most
+`‖τ e.1‖ ^ (1 / 2)` (`TreeCurve.norm_div_sq_le_of_mem_reglueThickDomain`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueCrossRatios`: the cross ratios of the marks for
@@ -141,6 +153,8 @@ its cross ratios.
   marks and of an extra point at a node that stays, computed on the tree with a new sphere there.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsAtStayingNode`: the extra point is at the moved flag
   point of a branch on its component whose node stays.
+* `SymplecticGeometry.StableCurve.TreeCurve.reglueThickDomain`: the coordinates on a component
+  that lie in none of the discs of radius `‖τ f‖ ^ (1 / 2)` around its moved flag points.
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveDefault`: the point of the tree with the
   moved marks and the extra point, where those cross ratios leave `moduliSet`.
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMove`: the regluing with an extra point.
@@ -696,6 +710,102 @@ theorem not_isAtStayingNode_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (F
     ¬ C.IsAtStayingNode Z σ τ v w ↔ ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
       τ e.1 = 0 → (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det ≠ 0 := by
   simp only [isAtStayingNode_def, not_exists, not_and, ne_eq]
+
+section ThickDomain
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+
+open Matrix
+
+/-- **The thick domain** of the node positions `σ` and gluing parameters `τ` on the component
+`v`: the homogeneous coordinates `w` such that, at every branch `e` on `v`, the vector
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` satisfies `‖τ e.1‖ * ‖a 1‖ ^ 2 ≤ ‖a 0‖ ^ 2`.
+Where `Z e` is invertible and `a 1 ≠ 0`, the point of `w` is the point `σ e + a 0 / a 1` of the
+coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`, so the condition says that it lies in no open disc of radius
+`‖τ e.1‖ ^ (1 / 2)` around the moved flag point `Z e *ᵥ ![σ e, 1]` of `e`; it holds at every
+branch whose node stays, `τ e.1 = 0`. The condition is homogeneous in `w`
+(`TreeCurve.smul_mem_reglueThickDomain`). -/
+def reglueThickDomain (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) : Set (Fin 2 → ℂ) :=
+  {w | ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2}
+
+/-- The definition of the thick domain. -/
+theorem reglueThickDomain_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) :
+    C.reglueThickDomain Z σ τ v = {w | ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+      ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+        ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2} :=
+  (rfl)
+
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
+  {τ : C.Flag → ℂ} {v : C.V} {w : Fin 2 → ℂ}
+
+/-- Membership in the thick domain. -/
+theorem mem_reglueThickDomain_iff :
+    w ∈ C.reglueThickDomain Z σ τ v ↔ ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v →
+      ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
+        ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 :=
+  Iff.rfl
+
+/-- If the nodes of all the branches on `v` stay, the thick domain is everything. -/
+theorem reglueThickDomain_eq_univ (hτ : ∀ e : (serreGraph C.data).E,
+    (flagPoint C.data e).1 = v → τ e.1 = 0) : C.reglueThickDomain Z σ τ v = univ :=
+  eq_univ_of_forall fun _ e he ↦ by simp [hτ e he]
+
+variable (Z σ v) in
+/-- Without gluing, the thick domain is everything. -/
+@[simp]
+theorem reglueThickDomain_zero : C.reglueThickDomain Z σ 0 v = univ :=
+  C.reglueThickDomain_eq_univ fun _ _ ↦ rfl
+
+/-- The thick domain is closed under scaling, by any number. -/
+theorem smul_mem_reglueThickDomain (c : ℂ) (hw : w ∈ C.reglueThickDomain Z σ τ v) :
+    c • w ∈ C.reglueThickDomain Z σ τ v := fun e he ↦ by
+  have := mul_le_mul_of_nonneg_left (hw e he) (sq_nonneg ‖c‖)
+  simp only [mulVec_smul, Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow]
+  linarith
+
+/-- In the thick domain, at a branch `e` on `v` where `a 1 ≠ 0`, for
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, the point `σ e + u`, `u = a 0 / a 1`, of `w` in
+the coordinate of `e` satisfies `‖τ e.1‖ ≤ ‖u‖ ^ 2`. -/
+theorem norm_le_sq_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ v)
+    {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v)
+    (h₁ : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0) :
+    ‖τ e.1‖ ≤ ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
+      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 := by
+  rw [norm_div, div_pow, le_div_iff₀ (by positivity)]
+  exact hw e he
+
+/-- In the thick domain, at a branch `e` on `v` where `a 0 = 0` and `a 1 ≠ 0` for
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, the node of `e` stays. When `Z e` is invertible,
+these two conditions say that `w` is a multiple of the moved flag point `Z e *ᵥ ![σ e, 1]`
+of `e`. -/
+theorem eq_zero_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ v)
+    {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v)
+    (h₀ : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 = 0)
+    (h₁ : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0) : τ e.1 = 0 :=
+  norm_le_zero_iff.1 <| by simpa [h₀] using C.norm_le_sq_of_mem_reglueThickDomain hw he h₁
+
+/-- In the thick domain, at a branch `e` on `v`, with `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`
+and `u = a 0 / a 1`, the gluing parameter `τ e.1 / u` satisfies `‖τ e.1 / u‖ ^ 2 ≤ ‖τ e.1‖`.
+Where `u = 0`, also where `a 1 = 0`, the quotient `τ e.1 / u` is `0`. -/
+theorem norm_div_sq_le_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ v)
+    {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) :
+    ‖τ e.1 / ((adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
+      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1)‖ ^ 2 ≤ ‖τ e.1‖ := by
+  by_cases hu : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
+      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 = 0
+  · rw [hu, div_zero, norm_zero, sq, zero_mul]
+    exact norm_nonneg _
+  have h := C.norm_le_sq_of_mem_reglueThickDomain hw he (div_ne_zero_iff.1 hu).2
+  generalize (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
+    (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 = u at hu h ⊢
+  rw [norm_div, div_pow, div_le_iff₀ (pow_pos (norm_pos_iff.2 hu) 2), sq]
+  exact mul_le_mul_of_nonneg_left h (norm_nonneg _)
+
+end ThickDomain
 
 open Classical in
 /-- **The regluing of a stable tree of spheres with an extra point.** With the data of
