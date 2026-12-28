@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.LinearAlgebra.Quotient.Basic
+import TauCeti.LinearAlgebra.LinearMap.DomRestrict
 
 /-!
 # Maps of quotient modules induced by linear maps, and an exact pair of submodules
@@ -17,17 +18,16 @@ existence of any function `c : M ⧸ p → M₂ ⧸ q` with `c [v] = [f v]`, lin
 forces `p ≤ q.comap f`. For a linear `c` this is Tau Ceti's `Submodule.le_comap_of_mkQ_apply_eq`.
 
 It also gives the exact pair `C → A → V ⧸ B` of submodules `A`, `B`, `C` of `V` with
-`A ⊓ B = C`, the second map onto when `A ⊔ B = ⊤`: the linear model of a transverse intersection
-of two submanifolds, with `A` and `B` their tangent spaces.
+`A ⊓ B = C`: the linear model of a transverse intersection of two submanifolds, with `A` and `B`
+their tangent spaces. It is Tau Ceti's `LinearMap.exact_inclusion_inf_ker_domRestrict` for the
+quotient map by `B`, whose kernel is `B`.
 
 ## Main results
 
 * `Submodule.le_comap_of_forall_mk_eq`: a function of quotients that lifts `f` forces
   `p ≤ q.comap f`;
 * `Submodule.exact_inclusion_mkQ_comp_subtype`: if `A ⊓ B = C`, the inclusion of `C` in `A` and
-  the quotient map `A → V ⧸ B` form an exact pair;
-* `Submodule.surjective_mkQ_comp_subtype_of_sup_eq_top`: if `A ⊔ B = ⊤`, the quotient map
-  `A → V ⧸ B` is onto.
+  the quotient map `A → V ⧸ B` form an exact pair.
 -/
 
 public section
@@ -55,23 +55,11 @@ variable {V : Type*} [AddCommGroup V] [Module R V] {A B C : Submodule R V}
 inclusion `C → A` and the quotient map `A → V ⧸ B` form an exact pair. -/
 theorem exact_inclusion_mkQ_comp_subtype (hCA : C ≤ A) (hC : A ⊓ B = C) :
     Function.Exact (inclusion hCA) (B.mkQ ∘ₗ A.subtype) := by
-  intro y
-  rw [LinearMap.comp_apply, mkQ_apply, Quotient.mk_eq_zero, subtype_apply]
-  constructor
-  · exact fun hy ↦ ⟨⟨y, hC ▸ mem_inf.2 ⟨y.property, hy⟩⟩, rfl⟩
-  · rintro ⟨x, rfl⟩
-    exact (mem_inf.1 (hC.symm ▸ x.property : (x : V) ∈ A ⊓ B)).2
-
-/-- If `A ⊔ B = ⊤`, every class of `V ⧸ B` has a representative in `A`: the quotient map
-`A → V ⧸ B` is onto. -/
-theorem surjective_mkQ_comp_subtype_of_sup_eq_top (hAB : A ⊔ B = ⊤) :
-    Function.Surjective (B.mkQ ∘ₗ A.subtype) := by
-  intro w
-  induction w using Quotient.induction_on with
-  | H v =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup.1 (hAB ▸ mem_top : v ∈ A ⊔ B)
-    refine ⟨⟨a, ha⟩, (Quotient.eq B).2 ?_⟩
-    simpa using B.neg_mem hb
+  subst hC
+  have hd : B.mkQ.domRestrict A = B.mkQ ∘ₗ A.subtype := LinearMap.ext fun x ↦ by
+    rw [LinearMap.domRestrict_apply, LinearMap.comp_apply, subtype_apply]
+  have := LinearMap.exact_inclusion_inf_ker_domRestrict A B.mkQ
+  rwa [ker_mkQ, hd] at this
 
 end Exact
 

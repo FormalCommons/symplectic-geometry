@@ -13,6 +13,7 @@ public import SymplecticGeometry.LinearAlgebra.Quotient.Basic
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.LinearAlgebra.Orientation.Basic
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Orientations of the transverse intersections of unstable and stable manifolds
@@ -132,7 +133,8 @@ theorem surjective_mkQ_comp_subtype_unstableSet (hp : mfderiv 𝓘(ℝ, E) 𝓘(
       ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q) z)).mkQ ∘ₗ
         (Submodule.span ℝ
           (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) z)).subtype) :=
-  Submodule.surjective_mkQ_comp_subtype_of_sup_eq_top (h.span_mtangentConeAt_sup_eq_top hf hp hq hz)
+  Submodule.surjective_mkQ_comp_comp_subtype_of_map_sup_eq_top (d := LinearMap.id)
+    (by simpa using h.span_mtangentConeAt_sup_eq_top hf hp hq hz)
 
 /-- The tangent space of `W^u(p) ∩ W^s(q)` has dimension `k` when `ind p = k + ind q`. -/
 theorem finrank_span_mtangentConeAt_unstableSet_inter_stableSet {k : ℕ}
@@ -291,11 +293,9 @@ theorem orientationMap_unstableSetInterStableSetOrientation
       eV.toLinearMap ∘ₗ Submodule.inclusion
         (span_mtangentConeAt_unstableSet_inter_stableSet_le_unstableSet hf) := by
     refine LinearMap.ext fun v ↦ Subtype.ext ?_
-    simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply,
-      Submodule.coe_inclusion, eV, unstableSetTangentEquiv_apply, eU,
-      Flow.spanMTangentConeAtEquiv_apply]
-    -- Both sides are the derivative applied to `v`, with `v` read in `E` through two coercions.
-    rfl
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_toLinearMap, Submodule.coe_inclusion, Flow.spanMTangentConeAtEquiv_apply,
+      unstableSetTangentEquiv_apply, Submodule.coe_inclusion]
   have h₂ : ((Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet q)
           (negGradientFlow g hf t z))).mkQ ∘ₗ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
           ((negGradientFlow g hf).unstableSet p) (negGradientFlow g hf t z))).subtype) ∘ₗ
@@ -321,7 +321,6 @@ theorem orientationMap_unstableSetInterStableSetOrientation
       (h.exact_inclusion_mkQ_comp_subtype_unstableSet_inter_stableSet hf hp hq hzt)
       (h.surjective_mkQ_comp_subtype_unstableSet hf hp0 hq0 hzt) eU eV eW h₁ h₂,
     shortExact_unstableSetInterStableSetOrientation]
-
 
 end IsMorseSmaleGradient
 
