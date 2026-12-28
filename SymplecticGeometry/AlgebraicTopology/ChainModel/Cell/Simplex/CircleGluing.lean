@@ -30,8 +30,8 @@ simplex with piecewise-linear differences to given maps on its proper faces.
 The proof runs in three steps.
 
 * `θ` extends to a continuous map `θ'` on `X`: the face `|T|` is a standard simplex, hence
-  contractible, so `θ` has a real lift (`AddCircle.exists_continuousMap_lift`), which extends to `X`
-  by Tietze's theorem (`AddCircle.exists_extension_eqOn_zero`, with nothing to vanish on).
+  contractible and locally path-connected, so `θ` has a real lift, which extends to `X` by
+  Tietze's theorem (`AddCircle.exists_extension`).
 * The continuous map `Θ - θ'` on `X` restricts to piecewise-linear maps on the faces `W ≤ T` that
   lie in some `|V|`, `V ∈ S`, so some piecewise-linear `H` on `X` agrees with it there
   (`SymplecticGeometry.PLCell.exists_isPLMap_addCircle_stdSimplex_eq_of_faces`).
@@ -119,11 +119,11 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_face
         fun x => Θ' x.val - θ x := by
   have hT : IsClosedEmbedding (Subtype.val : (stdSimplex ι).face T → stdSimplex ι) :=
     ((stdSimplex ι).isClosed_preimage_Iic T).isClosedEmbedding_subtypeVal
-  -- Extend `θ` to the simplex: the face at `T` is a standard simplex, so `θ` lifts to `ℝ`.
-  obtain ⟨g, hg⟩ := AddCircle.exists_continuousMap_lift ⟨θ, hθ⟩
-  obtain ⟨θ', hθ', -⟩ :=
-    AddCircle.exists_extension_eqOn_zero (p := (1 : ℝ)) hT g isClosed_empty (by simp)
-  have hθ'T (x : (stdSimplex ι).face T) : θ' x.val = θ x := (congr_fun hθ' x).trans (hg x)
+  -- Extend `θ` to the simplex: the face at `T` is contractible. The type of `hT` has the subtype
+  -- topology on the face; restated with the face's own, instance search finds its contractibility.
+  have hT' : IsClosedEmbedding fun x : (stdSimplex ι).face T => x.val := hT
+  obtain ⟨θ', hθ'⟩ := AddCircle.exists_extension hT' ⟨θ, hθ⟩
+  have hθ'T (x : (stdSimplex ι).face T) : θ' x.val = θ x := congr_fun hθ' x
   -- A piecewise-linear map `H` on the simplex agreeing with `Θ - θ'` on the faces in question.
   obtain ⟨H, hH, hHS⟩ := exists_isPLMap_addCircle_stdSimplex_eq_of_faces
     {W | W ≤ T ∧ ∃ V ∈ S, W ≤ V} (fun _ x => Θ x.val - θ' x.val)
