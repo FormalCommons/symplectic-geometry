@@ -109,11 +109,11 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
           (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 1))
         fun o ↦ o.elim ![1, 1] (C.reglueMarks y x))
         (C.reglueMoveDefault hC x v w) := by
-  have hd := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) (σ (f, s)) w
+  have hd := adjugate_mul_affine_mulVec_zero_eq_zero_iff (Z (f, s)) (σ (f, s)) w
   by_cases h₀ : (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 0 = 0
   · -- The point `w` is the moved flag point of `(f, s)`, whose node then stays.
     have hτ : τ f = 0 := C.eq_zero_of_mem_reglueThickDomain hw hv h₀ h₁
-    rw [C.reglueMove_eq_mkD_of_branch hC (f, s) hv hτ (by rw [hd, h₀, neg_zero])
+    rw [C.reglueMove_eq_mkD_of_branch hC (f, s) hv hτ (hd.1 h₀)
       fun e he _ hde ↦ ?_]
     · rw [reglueBubbleCrossRatios_def, h₀, zero_div, C.bubbleNodeGluing_zero_of_eq_zero s hτ]
     · by_contra hne
@@ -124,8 +124,7 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
       intro e he _
       by_cases hes : e = (f, s)
       · subst hes
-        rw [hd]
-        exact neg_ne_zero.2 h₀
+        exact mt hd.2 h₀
       · exact hn e he hes
     obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
     rw [C.reglueMove_eq_mkD hC hz hns, reglueMoveCrossRatios_def,
@@ -147,17 +146,6 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 include hZ in
-/-- **At the flag point of a branch, the coordinate centred at it vanishes.** Let `y` satisfy
-`y (inl e) = Z e *ᵥ ![0, 1]` at every branch `e`, and let `w₀` be proportional to
-`y (inl (f, s))`. Then `a = adjugate (Z (f, s) * !![1, 0; 0, 1]) *ᵥ w₀`, the vector of
-`TreeCurve.reglueMove_eq_mkD_bubbleNode` at `σ = 0`, has `a 0 = 0`. -/
-theorem adjugate_mulVec_zero_eq_zero_of_det_eq_zero {f : C.Flag} {s : Bool} {w₀ : Fin 2 → ℂ}
-    (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
-    (adjugate (Z (f, s) * !![1, 0; 0, 1]) *ᵥ w₀) 0 = 0 := by
-  rw [← neg_eq_zero, ← det_of_mulVec_eq_neg_adjugate_mul_mulVec, ← hZ (f, s), hd₀]
-
-omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
-include hZ in
 /-- **Near the flag point of a branch, the coordinate centred at the moved flag point is
 defined.** Let `(f, s)` be a branch with `Z (f, s)` invertible, let `y` satisfy
 `y (inl e) = Z e *ᵥ ![0, 1]` at every branch `e`, and let `w₀ ≠ 0` be proportional to
@@ -175,7 +163,7 @@ theorem eventually_adjugate_mulVec_one_ne_zero {f : C.Flag} {s : Bool}
       ℂ := fun p ↦ (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1
   have hc : Continuous F := by fun_prop
   refine hc.continuousAt.eventually_ne fun h1 ↦ ?_
-  have h0 := C.adjugate_mulVec_zero_eq_zero_of_det_eq_zero y hZ hd₀
+  have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
   simp only [F, Prod.fst_zero] at h1
   -- `Pi.zero_apply` alone does not match: the branch `(f, s)` has the type `C.Flag × Bool`, which
   -- is the type of the branches only once `serreGraph` is unfolded.
@@ -365,7 +353,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   have h₁ := C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
   have hΦ₀ : Φ (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       w₀) = ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)) := by
-    have h0 := C.adjugate_mulVec_zero_eq_zero_of_det_eq_zero y hZ hd₀
+    have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
     simp only [Φ, Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
     rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _, h0, zero_div,
       C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), reglueMarks_self]
