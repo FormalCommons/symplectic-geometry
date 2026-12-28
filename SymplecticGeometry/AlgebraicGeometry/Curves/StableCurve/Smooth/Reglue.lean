@@ -20,8 +20,8 @@ marks `inr j`. The marks `inl k` keep their coordinates `y (inr (inl k))`
 `Moduli (K ⊕ M)` whose cross ratio at a quadruple `q` is that of the vectors of the marks on
 `TreeCurve.plumbComponent C q`, computed with the branch matrices of the moved coordinate
 matrices `Z e * !![1, σ e; 0, 1]` (`TreeCurve.reglueCrossRatios`), wherever these cross ratios
-lie in `moduliSet (K ⊕ M)`, and the point `C.toModuli hC` of the tree elsewhere, as
-`TreeCurve.plumb` is defined for the plumbing matrices.
+lie in `moduliSet (K ⊕ M)`, and the point `C.toModuli hC` of the tree elsewhere
+(`Moduli.mkD`), as `TreeCurve.plumb` is defined for the plumbing matrices.
 
 Near `((0, 0), x₀)`, `x₀ j = y (inr (inr j))`, for invertible `Z` and coordinates `y` as in
 `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`, the cross ratios lie in
@@ -29,8 +29,8 @@ Near `((0, 0), x₀)`, `x₀ j = y (inr (inr j))`, for invertible `Z` and coordi
 `((σ, τ), x)`, through the nodes where some `τ f = 0` included
 (`TreeCurve.eventually_continuousAt_reglueBase`). Both follow from the statements of
 `Smooth/Plumbing/Branch.lean` for all the marks, composed with the continuous map that adds the
-fixed coordinates of the marks `inl k`; the proof of the continuity follows that of
-`TreeCurve.eventually_continuousAt_plumb`.
+fixed coordinates of the marks `inl k`, and the continuity then follows from
+`Moduli.continuousAt_mkD`, as `TreeCurve.eventually_continuousAt_plumb` does.
 
 At node positions `0` and gluing parameters `0`, if `y` are coordinates of the actual special
 points of `C`, the regluing is `remarkBase` (`Smooth/Remark.lean`) at the position over
@@ -143,7 +143,6 @@ theorem reglueCrossRatios_def (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → �
 
 variable [Fintype K] [Fintype M]
 
-open scoped Classical in
 /-- **The regluing of a stable tree of spheres** with homogeneous coordinates `y` of the special
 points, matrices `Z e` of Möbius coordinates at the branches, node positions `σ`, gluing
 parameters `τ` and homogeneous coordinates `x` of the marks `inr j`: the point of the space of
@@ -153,17 +152,13 @@ where these cross ratios are not in `moduliSet (K ⊕ M)`. -/
 def reglueBase (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) : Moduli (K ⊕ M) :=
-  if h : C.reglueCrossRatios y Z σ τ x ∈ moduliSet (K ⊕ M) then ⟨_, h⟩
-  else C.toModuli hC
+  Moduli.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC)
 
-open scoped Classical in
 /-- The definition of the regluing of a stable tree of spheres. -/
 theorem reglueBase_def (hC : C.IsStable) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) :
-    C.reglueBase hC y Z σ τ x =
-      if h : C.reglueCrossRatios y Z σ τ x ∈ moduliSet (K ⊕ M) then ⟨_, h⟩
-      else C.toModuli hC :=
+    C.reglueBase hC y Z σ τ x = Moduli.mkD (C.reglueCrossRatios y Z σ τ x) (C.toModuli hC) :=
   (rfl)
 
 /-- Where the cross ratios of the marks for regluing lie in `moduliSet (K ⊕ M)`, they are the
@@ -174,7 +169,7 @@ theorem coe_reglueBase_of_mem (hC : C.IsStable) {y : C.Flag × Bool ⊕ (K ⊕ M
     (h : C.reglueCrossRatios y Z σ τ x ∈ moduliSet (K ⊕ M)) :
     (C.reglueBase hC y Z σ τ x : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) =
       C.reglueCrossRatios y Z σ τ x := by
-  simp [reglueBase_def, h]
+  rw [reglueBase_def, Moduli.coe_mkD_of_mem h]
 
 /-- Where the cross ratios of the marks for regluing are not in `moduliSet (K ⊕ M)`, the regluing
 is the point of the tree. -/
@@ -183,7 +178,7 @@ theorem reglueBase_of_notMem (hC : C.IsStable) {y : C.Flag × Bool ⊕ (K ⊕ M)
     {τ : C.Flag → ℂ} {x : M → Fin 2 → ℂ}
     (h : C.reglueCrossRatios y Z σ τ x ∉ moduliSet (K ⊕ M)) :
     C.reglueBase hC y Z σ τ x = C.toModuli hC := by
-  simp [reglueBase_def, h]
+  rw [reglueBase_def, Moduli.mkD_of_notMem h]
 
 /-! ### Near `((0, 0), x₀)` -/
 
@@ -215,6 +210,20 @@ theorem tendsto_prodMap_reglueMarks :
     ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j)))
 
 include hy hZ in
+/-- **Near `((0, 0), x₀)` the cross ratios of the marks for regluing lie in `moduliSet`.** Let
+`C` be stable, let the matrices `Z e` be invertible, and let `y` be homogeneous coordinates of
+the special points as in `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. For
+`((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the vector
+`TreeCurve.reglueCrossRatios C y Z σ τ x` lies in `moduliSet (K ⊕ M)`. -/
+theorem eventually_reglueCrossRatios_mem_moduliSet (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      C.reglueCrossRatios y Z p.1.1 p.1.2 p.2 ∈ moduliSet (K ⊕ M) := by
+  filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
+    (C.eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet y hy hZ hC hdet)] with p hp
+  rwa [funext (C.reglueCrossRatios_def y Z p.1.1 p.1.2 p.2)]
+
+include hy hZ in
 /-- **Near `((0, 0), x₀)` the cross ratios of the regluing are those of the marks.** Let `C` be
 stable, let the matrices `Z e` be invertible, and let `y` be homogeneous coordinates of the
 special points as in `TreeCurve.exists_markVector_branchMatrix_zero_eq_smul`. For
@@ -224,8 +233,7 @@ theorem eventually_coe_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       (C.reglueBase hC y Z p.1.1 p.1.2 p.2 : (Fin 4 ↪ K ⊕ M) → OnePoint ℂ) =
         C.reglueCrossRatios y Z p.1.1 p.1.2 p.2 := by
-  filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
-    (C.eventually_projDiv_crossRatioNum_branchMatrix_mem_moduliSet y hy hZ hC hdet)] with p hp
+  filter_upwards [C.eventually_reglueCrossRatios_mem_moduliSet y hy hZ hC hdet] with p hp
   exact C.coe_reglueBase_of_mem hC hp
 
 include hy hZ in
@@ -240,11 +248,11 @@ theorem eventually_continuousAt_reglueBase (hC : C.IsStable) (hdet : ∀ e, (Z e
         C.reglueBase hC y Z p.1.1 p.1.2 p.2) p := by
   filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
       (C.eventually_continuousAt_projDiv_crossRatioNum_branchMatrix y hy hZ),
-    (C.eventually_coe_reglueBase y hy hZ hC hdet).eventually_nhds] with p hc hcoe
-  refine IsInducing.subtypeVal.continuousAt_iff.2
-    ((hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt).congr ?_)
-  filter_upwards [hcoe] with p' h
-  exact h.symm
+    (C.eventually_reglueCrossRatios_mem_moduliSet y hy hZ hC hdet).eventually_nhds]
+    with p hc hmem
+  simp only [reglueBase_def]
+  exact Moduli.continuousAt_mkD (hc.comp (C.continuous_prodMap_reglueMarks y).continuousAt)
+    hmem _
 
 end Near
 
