@@ -117,10 +117,15 @@ not change `plumbComponent` either (`TreeCurve.plumbComponent_markAt_congr`, fro
 * `SymplecticGeometry.StableCurve.TreeCurve.continuousAt_projDiv_crossRatioNum_of_ne_zero`,
   `TreeCurve.eventually_continuousAt_projDiv_crossRatioNum_of_ne_zero`:
   the same where only the numerator or the denominator is known to be nonzero.
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`,
-  `TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero`:
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`:
   they lie in the space of stable curves where the branch matrices compose up to nonzero scalars
   on a dense set of parameters.
+* `TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet_of_ne_zero`:
+  they lie in the space of stable curves near `p₀` if, at `p₀`, the numerator or the denominator
+  of each cross ratio is nonzero, and if near `p₀` every parameter is a limit of parameters where
+  the branch matrices compose up to nonzero scalars, the vectors of the marks are nonzero, those
+  of the first three marks of each quadruple are pairwise independent, and those of two distinct
+  marks on the component of the first are independent.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_plumbCrossRatios_mem_moduliSet`: near
   `(0, 0)` the cross ratios of the plumbing lie in the space of stable curves.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_mem_moduliSet`: the cross ratios of a
