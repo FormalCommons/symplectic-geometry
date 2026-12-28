@@ -85,9 +85,10 @@ theorem mem_negGradientBrokenTrajectoryBreaks {w : c ⁻¹' Ioo (f y) (f x) → 
 
 /-- **The number of breaks of a broken trajectory of the negative gradient flow**: the number of
 critical points of `f` other than `x` and `y` through which it passes. It is `0` if there are
-infinitely many of them, which does not happen when the critical points of `f` are isolated. A
-broken trajectory with `k` breaks has `k + 1` trajectories: it is the `k + 1` of
-`Flow.brokenTrajectoryRecords`. -/
+infinitely many of them, which does not happen when the critical points of `f` are isolated.
+On levels dense between its ends, none of them a value of `f` at a point of the chain, the
+record through a chain `x : Fin (k + 2) → M` has `k + 1` trajectories and `k` breaks
+(`negGradientBrokenTrajectoryNumBreaks_brokenRecordThrough`). -/
 noncomputable def negGradientBrokenTrajectoryNumBreaks (c : ι → ℝ) (x y : M)
     (w : c ⁻¹' Ioo (f y) (f x) → M) : ℕ :=
   (negGradientBrokenTrajectoryBreaks g hf c x y w).ncard

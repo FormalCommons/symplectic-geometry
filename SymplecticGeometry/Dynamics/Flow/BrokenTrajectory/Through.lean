@@ -200,6 +200,7 @@ theorem brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest [T2Space M]
   brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc
     (Or.inl ⟨j, rfl⟩)
 
+omit [T1Space M] in
 /-- **The record through points of the strata passes only through the rest points of its chain.**
 On levels `c` dense between `f (x (k + 1))` and `f (x 0)`, none of which is a value `f (x j)`, if
 the point of the record through the points `z s` on the level of a rest point `q` is `q`, then `q`
@@ -220,21 +221,16 @@ theorem exists_eq_of_brokenTrajectoryLevelPoint_brokenRecordThrough_eq [T2Space 
   rcases le_or_gt (f q) (f (x (Fin.last (k + 1)))) with hr | hr
   · exact ⟨_, (brokenTrajectoryLevelPoint_of_le_apply hf hstrict
       (mem_brokenTrajectorySpace.1 hW).2 hr).symm.trans h⟩
-  by_cases hval : ∃ j, f (x j) = f q
-  · obtain ⟨j, hj⟩ := hval
-    rw [← hj, brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest hf hstrict hxne hdense hxc
-      hz hc j] at h
-    exact ⟨j, h⟩
-  push Not at hval
-  obtain ⟨s, hs⟩ := Fin.exists_succ_lt_lt_castSucc (g := fun j ↦ f (x j)) hval hp hr
-  -- The record crosses the level `f q` on the orbit of `z s`, which has no rest point.
-  have hm := hf.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet (hz s) hs
-  have hlp := brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc
-    (Or.inr ⟨s, levelCrossingTime φ f (f q) (z s), rfl⟩)
-  rw [hm, h] at hlp
-  have hu := (apply_mem_unstableSet_iff φ (levelCrossingTime φ f (f q) (z s))).2 (hz s).1
-  have hs' := (apply_mem_stableSet_iff φ (levelCrossingTime φ f (f q) (z s))).2 (hz s).2
-  rw [← hlp] at hu hs'
+  -- The record meets the level `f q` at a rest point of the chain or on the orbit of some `z s`.
+  obtain ⟨m, hm, hfm⟩ := exists_value_eq_of_chain hf hz (a := f q) ⟨hr.le, hp.le⟩
+  rw [← hfm, brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc hm]
+    at h
+  rcases hm with ⟨j, hj⟩ | ⟨s, t, hst⟩
+  · exact ⟨j, hj.trans h⟩
+  -- A point of the orbit of `z s` that is a rest point would be both ends of that trajectory.
+  have hu := (apply_mem_unstableSet_iff φ t).2 (hz s).1
+  have hs' := (apply_mem_stableSet_iff φ t).2 (hz s).2
+  rw [hst, h] at hu hs'
   exact absurd (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hq ⟨hu, hs'⟩) (hxne s)
 
 /-- **The record through points of the strata is continuous in the points.** For a continuous
