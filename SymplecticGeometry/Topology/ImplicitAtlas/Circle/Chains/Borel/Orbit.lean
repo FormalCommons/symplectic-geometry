@@ -36,7 +36,7 @@ agree exactly when $e = z \cdot e'$ for some $z$ fixing $y$. The map is surjecti
 action on $Y$ is transitive, and it is open: the image of an open set $U$ is the image in $B(Y)$
 of the image of $S^1 \times U$ under $(z, e) \mapsto (z \cdot y, z \cdot e)$, which is open
 because the orbit map $z \mapsto z \cdot y$ is open (Mathlib's `isOpenMap_smul_of_sigmaCompact`,
-as $Y$ is an orbit of the compact group `Circle` (Tau Ceti's `TauCeti.isCompact_orbit`), hence
+as $Y$ is an orbit of the compact group `Circle` (Tau Ceti's `Continuous.isCompact_orbit`), hence
 compact Hausdorff and Baire) and the
 quotient map of a group action is open. The rest is the case of a free action of a finite group
 on a Hausdorff space (`Topology.IsQuotientMap.isQuotientCoveringMap_of_finite`); Mathlib's
@@ -124,7 +124,8 @@ theorem isQuotientCoveringMap_of_isPretransitive [Finite (stabilizer Circle y)] 
     · rintro ⟨⟨g, hg⟩, rfl⟩
       exact ⟨g, by rw [hsmul, hg, Subgroup.mk_smul]⟩
   -- `Y` is the image of the compact group `Circle`, so the orbit map is open.
-  have : CompactSpace Y := ⟨orbit_eq_univ Circle y ▸ TauCeti.isCompact_orbit y⟩
+  have : CompactSpace Y :=
+    ⟨orbit_eq_univ Circle y ▸ (continuous_id.smul (continuous_const (y := y))).isCompact_orbit⟩
   have hopen : IsOpenMap fun q : Circle × circleUniversalSpace ↦ ι (q.1 • y) (q.1 • q.2) := by
     have hshear : IsOpenMap fun q : Circle × circleUniversalSpace ↦ (q.1, q.1 • q.2) := by
       convert (TauCeti.prodSMulHomeomorph (Y := circleUniversalSpace) (id : Circle → Circle)

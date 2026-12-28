@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.Small.Chains
 public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
 import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.MayerVietoris
+import TauCeti.AlgebraicTopology.Singular.Twisted.Small.QuasiIso
 
 /-!
 # Small cochains with values in a local system
@@ -614,7 +615,8 @@ theorem quasiIso_cochainComplexToSmallOfFamily (hU : ∀ i, IsOpen (U i))
       exact ⟨p.f n φ, hg n φ⟩
   have : IsIso g := HomologicalComplex.Hom.isIso_of_components g
   have hq' : QuasiIso q := by
-    have := quasiIso_smallPathChainι.{u, v, w} (R := R) U hU hcov
+    have := (quasiIso_smallPathChainι_iff.{u, v, w} (R := R) U).2 fun x ↦
+      LocalCoefficientSystem.quasiIso_smallTwistedChainComplexι _ U hU hcov
     exact ChainComplex.quasiIso_linearYonedaFunctor_map_of_projective _ ℤ L
   have : QuasiIso p := (quasiIso_iff_comp_right p g).1
     ((show p ≫ g = q from Abelian.comp_epiDesc p q _) ▸ hq')

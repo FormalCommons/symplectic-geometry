@@ -46,6 +46,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
   [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M]
   {U : Opens M} {v : (x : M) → TangentSpace I x}
 
+omit [BoundarylessManifold I M] in
 /-- **The maximal integral curve of a restriction, read in `M`.** Let `v` be `C¹` on an open set
 `U`. The maximal integral curve through `x ∈ U` of the restriction of `v` to `U`, composed with
 the inclusion of `U`, is an integral curve of `v` on the maximal interval of that curve. -/

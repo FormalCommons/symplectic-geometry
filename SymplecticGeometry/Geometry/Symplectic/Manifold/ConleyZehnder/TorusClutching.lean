@@ -311,7 +311,7 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber
     rw [hT, hT]
     simpa using rectangleTrans_apply_one_eq_apply_zero (u₁ := u ∘ Prod.map (fun s ↦ 1 - s) id)
       (fun t ↦ by simpa using hseam t) (fun s ↦ hu (unitInterval.symm s)) hu' s
-  rw [Tames.torusClutchingNumber_eq G G₀ hJ hJ₀.tames 0 0 T hR hTT] at hc
+  rw [Tames.torusClutchingNumber_eq G G₀ hJ hJ₀.tames 0 0 T] at hc
   -- So is the Maslov index of the change of the unitary frames along the edge `s = 1`.
   have hlφ := trans_symm_zero_eq_trans_symm_one (I := I) (γ := fun t : unitInterval ↦ u (1, t))
     (χ := fun t ↦ φ (1, t)) (χ' := fun t ↦ φ' (1, t)) (fun v ↦ (hφper 1 v).symm)

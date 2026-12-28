@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sheaves.KSheaf
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 import Mathlib.CategoryTheory.Limits.Yoneda
+import TauCeti.CategoryTheory.Sites.FiniteGluing
 import TauCeti.Topology.Sets.Compacts
 import TauCeti.Topology.Sheaves.KSheaf.Basic
 import TauCeti.Topology.Sheaves.KSheaf.Gluing
@@ -20,8 +21,9 @@ import TauCeti.Topology.Sheaves.KSheaf.Gluing
 Let `G` be a K-presheaf of types on a Hausdorff space `X` that meets the first two K-sheaf axioms,
 and let `U` be a family of open subsets of `X`. As every compact set `K` covered by `U` lies under a
 finite union of compact sets each inside one member of `U`, Tau Ceti's finite gluing
-(`TopCat.KPresheaf.eq_of_forall_map_eq_of_finset` and
-`TopCat.KPresheaf.exists_forall_map_eq_of_finset`) shows that an element of `G(K)` is the same as a
+(`CategoryTheory.Functor.eq_of_forall_map_eq_of_finset` and
+`CategoryTheory.Functor.exists_forall_map_eq_of_finset`) shows that an element of `G(K)` is the
+same as a
 family of elements of `G(L)`, for the compact sets `L ⊆ K` lying in a single member of `U`,
 compatible under restriction (`TopCat.KPresheaf.eq_of_forall_map_eq_of_subset_iUnion` and
 `TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`). These two statements and their
@@ -83,8 +85,8 @@ theorem eq_of_forall_map_eq_of_subset_iUnion {K : Compacts X}
       G.map (opHomOfLE hLK) y = G.map (opHomOfLE hLK) y') :
     y = y' := by
   obtain ⟨t, L, hLU, hKL⟩ := Compacts.exists_finset_le_sup_of_subset_iUnion hK
-  exact eq_of_forall_map_eq_of_finset hG₀ hG L t hKL
-    fun i _ M hM hMi ↦ h M hM ⟨i, (SetLike.coe_subset_coe.2 hMi).trans (hLU i)⟩
+  exact G.eq_of_forall_map_eq_of_finset hG₀ hG L t hKL
+    fun i _ M hM hMi ↦ h M hM ⟨i, (SetLike.coe_subset_coe.2 hMi).trans (hLU i).2⟩
 
 /-- **Gluing on compact sets.** Let `G` be a K-presheaf of types on a Hausdorff space that meets the
 first two K-sheaf axioms, let `U` be a family of open sets and let `K` be a compact set covered by
@@ -101,11 +103,11 @@ theorem existsUnique_forall_map_eq_of_subset_iUnion {K : Compacts X}
   -- glue over the finite cover of `K` by the compact sets `K ⊓ L i`, each in a member of `U`
   let L' (i : ι) : Compacts X := K ⊓ L i
   have hL'U (i : ι) (M : Compacts X) (hM : M ≤ L' i) : ∃ i, (M : Set X) ⊆ U i :=
-    ⟨i, (SetLike.coe_subset_coe.2 (hM.trans inf_le_right)).trans (hLU i)⟩
+    ⟨i, (SetLike.coe_subset_coe.2 (hM.trans inf_le_right)).trans (hLU i).2⟩
   have hKL' : K ≤ t.sup L' := by
     rw [← Finset.sup_inf_distrib_left]
     exact le_inf le_rfl hKL
-  obtain ⟨y, hy⟩ := exists_forall_map_eq_of_finset hG₀ hG L'
+  obtain ⟨y, hy⟩ := G.exists_forall_map_eq_of_finset hG₀ hG L'
     (fun i ↦ x (L' i) inf_le_left (hL'U i _ le_rfl))
     (fun i j M hi hj ↦ (hx _ _ _ (hi.trans inf_le_left) _ (hL'U i M hi) hi).trans
       (hx _ _ _ _ _ _ hj).symm) t hKL'
@@ -113,8 +115,13 @@ theorem existsUnique_forall_map_eq_of_subset_iUnion {K : Compacts X}
   -- the values of `x` on the compact subsets of `M` in a single `L' i`.
   have hyx (M : Compacts X) (hM : M ≤ K) (hMU : ∃ i, (M : Set X) ⊆ U i) :
       G.map (opHomOfLE hM) y = x M hM hMU :=
-    eq_of_forall_map_eq_of_finset hG₀ hG L' t (hM.trans hKL') fun i hi N hN hNi ↦ by
-      rw [map_opHomOfLE_comp_map_opHomOfLE_apply, hy i hi N (hN.trans hM) hNi,
+    G.eq_of_forall_map_eq_of_finset hG₀ hG L' t (hM.trans hKL') fun i hi N hN hNi ↦ by
+      -- Tau Ceti's lemmas restrict along `(homOfLE h).op`, which is `opHomOfLE h`.
+      change G.map (opHomOfLE hN) _ = G.map (opHomOfLE hN) _
+      have hyN : G.map (opHomOfLE (hN.trans hM)) y =
+          G.map (opHomOfLE hNi) (x (L' i) inf_le_left (hL'U i _ le_rfl)) :=
+        hy i hi N (hN.trans hM) hNi
+      rw [map_opHomOfLE_comp_map_opHomOfLE_apply, hyN,
         hx _ _ _ (hN.trans hM) _ (hL'U i N hNi), hx _ _ _ (hN.trans hM) _ (hL'U i N hNi)]
   exact ⟨y, hyx, fun y' hy' ↦ eq_of_forall_map_eq_of_subset_iUnion hG₀ hG hK fun M h hM ↦
     (hy' M h hM).trans (hyx M h hM).symm⟩

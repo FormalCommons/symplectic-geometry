@@ -698,7 +698,7 @@ lemma vertexHocolimι_hocolimExtendIso_hom (A : IntervalDiagram S (ChainComplex 
     hocolimι_hocolimExtendIso_hom_f A N _ _ _ hk (zero_add k) hk, Functor.comp_map,
     ComplexShape.Embedding.extendFunctor_map, ComplexShape.Embedding.extendFunctor_map,
     HomologicalComplex.extendMap_f _ _ hk, HomologicalComplex.extendMap_f _ _ hk, vertexι_f,
-    HomologicalComplex.comp_f]
+    vertexFlagι_def, HomologicalComplex.comp_f]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
 end Extend

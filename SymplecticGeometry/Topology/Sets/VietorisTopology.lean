@@ -318,7 +318,7 @@ instance pseudoMetrizableSpace {α : Type*} [TopologicalSpace α] [PseudoMetriza
     PseudoMetrizableSpace (Compacts α) :=
   letI := pseudoMetrizableSpacePseudoMetric α
   have : (uniformity (Compacts α)).IsCountablyGenerated :=
-    (uniformity_basis_dist_inv_nat_succ (α := α)).uniformity_compacts.isCountablyGenerated
+    (uniformity_basis_dist_inv_nat_succ (X := α)).uniformity_compacts.isCountablyGenerated
   UniformSpace.pseudoMetrizableSpace
 
 /-- **First countability of the space of compact sets is local.** If each compact subset of `X`

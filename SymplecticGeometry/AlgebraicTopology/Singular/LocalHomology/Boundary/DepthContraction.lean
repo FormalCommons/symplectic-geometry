@@ -104,7 +104,7 @@ variable [TopologicalSpace B] in
 lemma isCompact_segments {L : Set B} (hL : IsCompact L) : IsCompact (segments L) := by
   have hI : IsCompact (Iic half) := by
     rw [IsEmbedding.subtypeVal.isCompact_iff, Set.image_subtype_val_Ico_Iic half]
-    exact isCompact_Icc (α := ℝ)
+    exact isCompact_Icc (X := ℝ)
   have hs : segments L = L ×ˢ Iic half := by
     ext q
     simp [← Subtype.coe_le_coe, coe_half]

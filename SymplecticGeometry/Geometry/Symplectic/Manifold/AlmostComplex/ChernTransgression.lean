@@ -50,8 +50,7 @@ theorem Tames.freeLoopClutchingNumberHom_eq (hJ : σ.Tames J) (hK : σ.Tames K) 
   obtain ⟨a, rfl⟩ := Additive.ofMul.surjective a
   obtain ⟨Λ, rfl⟩ := Quotient.exists_rep a
   rw [freeLoopClutchingNumberHom_ofMul_mk, freeLoopClutchingNumberHom_ofMul_mk]
-  exact Tames.torusClutchingNumber_eq G G' hJ hK n m _ (freeLoopTorusCube_right_eq_left Λ)
-    fun s ↦ (freeLoopTorusCube_top Λ s).trans (freeLoopTorusCube_bottom Λ s).symm
+  exact Tames.torusClutchingNumber_eq G G' hJ hK n m _
 
 end TauCeti.SmoothTwoForm
 
