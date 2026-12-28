@@ -70,6 +70,9 @@ shift `0`.
   identifications of `τ`.
 * `SymplecticGeometry.CircleMFSet.exists_isPLMap_smul_map_simplicialPLAssignment_idx`: the map of
   the index of a simplex in `simplicialPL` is a piecewise-linear shift of the map of the simplex.
+* `SymplecticGeometry.CircleMFSet.triangulationCylinderFaceShift_cyl_interval_apply`,
+  `SymplecticGeometry.CircleMFSet.smul_map_triangulationCylinderFaceShift_cyl_atOne` and their
+  neighbours: the face shifts of the cylinder, case by case.
 * `SymplecticGeometry.CircleMFSet.hasCollaredCells_triangulationCylinder_base`: the cells of the
   base of the cylinder are collared when those of `Y.base` are.
 
@@ -149,12 +152,11 @@ theorem sigma_mk_cellMapFamilyHomAlong_app_faceOrderIso (hτ : τ.IsOrdered) (i 
     cylinderFaceAtOneIso ρ' ≫ (simplicialAssignment hτ).iso (Y.base.faceIdx i s) ρ'
   -- The point of the face of `Y.base.cell i` at `s` under a point of the face of the cylinder.
   let π : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).face t →
-      (Y.base.cell i).face s := fun z =>
-    (τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso (τ.cell i) s z.val).1
+      (Y.base.cell i).face s := fun z => τ.cylinderFaceIntervalFst i s z.val
   have hπ : ((((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).face
       t).triangulation).IsPLMap
       ((Y.base.cell i).face s).triangulation π :=
-    (Iso.isPLMap _).comp ((isPLMap_cylinder_fst _).comp ((Iso.isPLMap _).comp isPLMap_face_val))
+    (τ.isPLMap_cylinderFaceIntervalFst i s).comp isPLMap_face_val
   refine sigma_mk_plShiftSetoid_eq_of_smul
     (by rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage])
     ((Y.isPLMap_faceShift i s).comp (hπ.comp (Iso.isPLMap (inv L)))) fun x => ?_
@@ -174,12 +176,8 @@ theorem sigma_mk_cellMapFamilyHomAlong_app_faceOrderIso (hτ : τ.IsOrdered) (i 
     eqToHom_face_apply_coe
       (τ.cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne i t hc rfl),
     Iso.face_apply_coe, hD, ConcreteCategory.comp_apply, Iso.fst_cylinder_apply]
-  have e : (τ.faceIso i s (cylinderFaceIntervalIso (τ.cell i) s z.val).1 :
-      Y.base.cell (Y.base.faceIdx i s)) = Y.base.faceIso i s (π z) :=
-    (τ.faceIso_apply_coe i s _).trans
-      (congrArg _ (Subtype.ext (PLTriangulation.toPLCellFaceIso_apply_coe _ _ _).symm))
-  rw [e, Y.smul_map_faceIso, PLTriangulation.toPLCellFaceIso_apply_coe,
-    cylinderFaceIntervalIso_apply_fst_coe]
+  rw [faceIso_apply_coe_eq_faceIso_toPLCellFaceIso, ← cylinderFaceIntervalFst_def,
+    Y.smul_map_faceIso, cylinderFaceIntervalFst_coe]
 
 /-- The **assignment of the simplices of an ordered triangulation** `τ` of the base of a circle
 MF-set `Y` to the base of `CircleMFSet.simplicialPL Y.hasPrincipalOrbitBundle`. A simplex `σ` of
@@ -292,13 +290,62 @@ def triangulationCylinderFaceShift :
       ((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).face s →
         AddCircle (1 : ℝ)
   | zero i, s => Y.faceShift i s
-  | cyl i, interval s => fun x =>
-    Y.faceShift i s ((τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso _ s x).1)
+  | cyl i, interval s => fun x => Y.faceShift i s (τ.cylinderFaceIntervalFst i s x)
   | cyl i, atZero s => fun x =>
     Y.faceShift i s
       ((τ.plTriangulation i).toPLCellFaceIso s ((τ.cell i).cylinderFaceAtZeroIso s x))
   | cyl i, atOne σ => (exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose
   | one k, V => (simplicialPL Y.hasPrincipalOrbitBundle).faceShift k V
+
+/-- On the copy `zero i` of `Y`, the face shifts of the cylinder are those of `Y`. -/
+@[simp]
+theorem triangulationCylinderFaceShift_zero (i : Y.base.ι) (s : (Y.base.cell i).Idx) :
+    triangulationCylinderFaceShift τ hτ (zero i) s = Y.faceShift i s :=
+  (rfl)
+
+/-- At the face `s × Δ¹` of the cylinder `cyl i`, the face shift of the cylinder is that of `Y`
+at `s`, at the point of the face of `Y.base.cell i` at `s` below. -/
+@[simp]
+theorem triangulationCylinderFaceShift_cyl_interval_apply (i : Y.base.ι)
+    (s : (Y.base.cell i).Idx)
+    (x : (τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)) :
+    triangulationCylinderFaceShift τ hτ (cyl i) (interval s) x =
+      Y.faceShift i s (τ.cylinderFaceIntervalFst i s x) :=
+  (rfl)
+
+/-- At the face `s × {0}` of the cylinder `cyl i`, the face shift of the cylinder is that of `Y`
+at `s`, at the point of the face of `Y.base.cell i` at `s` below. -/
+@[simp]
+theorem triangulationCylinderFaceShift_cyl_atZero_apply (i : Y.base.ι)
+    (s : (Y.base.cell i).Idx)
+    (x : (τ.cell i).cylinder.face (atZero s : (τ.cell i).CylinderIdx)) :
+    triangulationCylinderFaceShift τ hτ (cyl i) (atZero s) x =
+      Y.faceShift i s
+        ((τ.plTriangulation i).toPLCellFaceIso s ((τ.cell i).cylinderFaceAtZeroIso s x)) :=
+  (rfl)
+
+/-- At the face `σ × {1}` of the cylinder `cyl i`, the face shift of the cylinder moves the map of
+the index of `σ` in `simplicialPL Y.hasPrincipalOrbitBundle` to `Y.map i`: at each point `x`,
+the map at the index of `σ`, at the image of `x` under `PLCell.cylinderFaceAtOneIso σ` and the
+identification of the assignment, moved by the shift at `x`, is `Y.map i` at the first coordinate
+of `x`. -/
+theorem smul_map_triangulationCylinderFaceShift_cyl_atOne (i : Y.base.ι)
+    (σ : Face (τ.cell i).triangulation.K)
+    (x : (τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)) :
+    (triangulationCylinderFaceShift τ hτ (cyl i) (atOne σ) x).toCircle •
+        (simplicialPL Y.hasPrincipalOrbitBundle).map ((simplicialPLAssignment τ hτ).idx i σ)
+          ((cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ) x) =
+      Y.map i x.val.1 :=
+  (exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose_spec.2 x
+
+/-- On the copy `one k` of an index of `simplicialPL`, the face shifts of the cylinder are those
+of `simplicialPL` at `k`. -/
+@[simp]
+theorem triangulationCylinderFaceShift_one (k : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι)
+    (V : ((simplicialPL Y.hasPrincipalOrbitBundle).base.cell k).Idx) :
+    triangulationCylinderFaceShift τ hτ (one k) V =
+      (simplicialPL Y.hasPrincipalOrbitBundle).faceShift k V :=
+  (rfl)
 
 /-- The face shifts of `CircleMFSet.triangulationCylinder τ hτ` are piecewise linear. -/
 theorem isPLMap_triangulationCylinderFaceShift :
@@ -307,8 +354,7 @@ theorem isPLMap_triangulationCylinderFaceShift :
       (((triangulationCylinder (simplicialPLAssignment τ hτ)).cell j).face
         s).triangulation.IsPLMap addCircle (triangulationCylinderFaceShift τ hτ j s)
   | zero i, s => Y.isPLMap_faceShift i s
-  | cyl i, interval s => (Y.isPLMap_faceShift i s).comp
-    ((Iso.isPLMap _).comp ((isPLMap_cylinder_fst _).comp (Iso.isPLMap _)))
+  | cyl i, interval s => (Y.isPLMap_faceShift i s).comp (τ.isPLMap_cylinderFaceIntervalFst i s)
   | cyl i, atZero s => (Y.isPLMap_faceShift i s).comp ((Iso.isPLMap _).comp (Iso.isPLMap _))
   | cyl i, atOne σ => (exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose_spec.1
   | one k, V => (simplicialPL Y.hasPrincipalOrbitBundle).isPLMap_faceShift k V
@@ -328,20 +374,15 @@ theorem smul_triangulationCylinderMap_faceIso :
     -- The face index and face identification of the cylinder at `s × Δ¹` are, by definition,
     -- `cyl (Y.base.faceIdx i s)` and the cylinder of `τ.faceIso i s`; `rw` cannot reach them
     -- through `triangulationCylinder_faceIso_cyl_interval`, since the point depends on them.
-    change (Y.faceShift i s ((τ.plTriangulation i).toPLCellFaceIso s
-          (cylinderFaceIntervalIso _ s x).1)).toCircle •
+    change (Y.faceShift i s (τ.cylinderFaceIntervalFst i s x)).toCircle •
         triangulationCylinderMap τ hτ (cyl (Y.base.faceIdx i s))
           ((cylinderFaceIntervalIso (τ.cell i) s ≫
             Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)) x) =
       triangulationCylinderMap τ hτ (cyl i) x.val
-    have e : (τ.faceIso i s (cylinderFaceIntervalIso (τ.cell i) s x).1 :
-        Y.base.cell (Y.base.faceIdx i s)) = Y.base.faceIso i s
-          ((τ.plTriangulation i).toPLCellFaceIso s (cylinderFaceIntervalIso _ s x).1) :=
-      (τ.faceIso_apply_coe i s _).trans
-        (congrArg _ (Subtype.ext (PLTriangulation.toPLCellFaceIso_apply_coe _ _ _).symm))
     rw [triangulationCylinderMap_cyl_apply, triangulationCylinderMap_cyl_apply,
-      ConcreteCategory.comp_apply, Iso.fst_cylinder_apply, e, Y.smul_map_faceIso,
-      PLTriangulation.toPLCellFaceIso_apply_coe, cylinderFaceIntervalIso_apply_fst_coe]
+      ConcreteCategory.comp_apply, Iso.fst_cylinder_apply,
+      faceIso_apply_coe_eq_faceIso_toPLCellFaceIso, ← cylinderFaceIntervalFst_def,
+      Y.smul_map_faceIso, cylinderFaceIntervalFst_coe]
   | cyl i, atZero s, x => by
     -- As above, for the face at `s × {0}`, of index `zero (Y.base.faceIdx i s)`.
     change (Y.faceShift i s ((τ.plTriangulation i).toPLCellFaceIso s
@@ -349,16 +390,12 @@ theorem smul_triangulationCylinderMap_faceIso :
         Y.map (Y.base.faceIdx i s) (((τ.cell i).cylinderFaceAtZeroIso s ≫ τ.faceIso i s ≫
           inv (τ.cellIso (Y.base.faceIdx i s))) x) =
       triangulationCylinderMap τ hτ (cyl i) x.val
-    have e : (τ.faceIso i s ((τ.cell i).cylinderFaceAtZeroIso s x) :
-        Y.base.cell (Y.base.faceIdx i s)) = Y.base.faceIso i s
-          ((τ.plTriangulation i).toPLCellFaceIso s ((τ.cell i).cylinderFaceAtZeroIso s x)) :=
-      (τ.faceIso_apply_coe i s _).trans
-        (congrArg _ (Subtype.ext (PLTriangulation.toPLCellFaceIso_apply_coe _ _ _).symm))
     rw [triangulationCylinderMap_cyl_apply, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply, PLTriangulation.inv_isoToPLCell_apply, e, Y.smul_map_faceIso,
+      ConcreteCategory.comp_apply, PLTriangulation.inv_isoToPLCell_apply,
+      faceIso_apply_coe_eq_faceIso_toPLCellFaceIso, Y.smul_map_faceIso,
       PLTriangulation.toPLCellFaceIso_apply_coe, cylinderFaceAtZeroIso_apply_coe]
   | cyl i, atOne σ, x =>
-    ((exists_isPLMap_smul_map_simplicialPLAssignment_idx τ hτ i σ).choose_spec.2 x).trans
+    (smul_map_triangulationCylinderFaceShift_cyl_atOne τ hτ i σ x).trans
       (triangulationCylinderMap_cyl_apply τ hτ i x.val).symm
   | one k, V, x => (simplicialPL Y.hasPrincipalOrbitBundle).smul_map_faceIso k V x
 
