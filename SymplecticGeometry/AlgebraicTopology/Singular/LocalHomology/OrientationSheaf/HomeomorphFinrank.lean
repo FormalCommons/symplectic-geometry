@@ -505,6 +505,33 @@ theorem orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom_trans
   exact orientationSheafPushforwardIsoOfFinrankEq_hom_comp k I₁ I₂ I₃ hE₁₂ hE₂₃ φ.toContinuousMap
     φ.isHomeomorph ψ.toContinuousMap ψ.isHomeomorph
 
+/-- **The transport across models respects composition**, for homeomorphisms `f : M → N`,
+`g : N → P` and `φ : M → P` with `f ≫ g = φ` in `TopCat`: the transport
+`orientationSheafPushforwardIsoOfFinrankEq` along `φ` is the identification
+`TopCat.Sheaf.pushforwardCompIsoOfEq` of the pushforward along `φ` with the pushforward along `f`
+followed by the one along `g`, then the pushforward along `g` of the transport along `f`, and the
+transport along `g`. This is `orientationSheafPushforwardIsoOfFinrankEq_hom_comp` for a map `φ`
+that is `g ∘ f` only up to an equation. -/
+@[reassoc]
+theorem orientationSheafPushforwardIsoOfFinrankEq_hom_of_comp_eq
+    (hE₁₂ : finrank ℝ E₁ = finrank ℝ E₂) (hE₂₃ : finrank ℝ E₂ = finrank ℝ E₃)
+    (hE₁₃ : finrank ℝ E₁ = finrank ℝ E₃) (f : C(M, N)) (hf : IsHomeomorph f) (g : C(N, P))
+    (hg : IsHomeomorph g) (φ : C(M, P)) (hφ : IsHomeomorph φ)
+    (h : TopCat.ofHom f ≫ TopCat.ofHom g = TopCat.ofHom φ) :
+    (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₃ hE₁₃ φ hφ).hom =
+      (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) h).inv.app
+          (orientationSheaf k M I₁) ≫
+        (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
+          (orientationSheafPushforwardIsoOfFinrankEq k I₁ I₂ hE₁₂ f hf).hom ≫
+        (orientationSheafPushforwardIsoOfFinrankEq k I₂ I₃ hE₂₃ g hg).hom := by
+  obtain rfl : g.comp f = φ := congrArg TopCat.Hom.hom h
+  refine (orientationSheafPushforwardIsoOfFinrankEq_hom_comp k I₁ I₂ I₃ hE₁₂ hE₂₃ f hf g
+    hg).trans ?_
+  rw [TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app]
+  -- `exact`: the `eqToHom` is between the pushforward along `g ∘ f` and the iterated pushforward,
+  -- which agree by unfolding, so it is the identity only up to that unfolding
+  exact (Category.id_comp _).symm
+
 end Composition
 
 section SameVectorSpace

@@ -454,6 +454,13 @@ theorem pushforwardComp_inv_app_hom_eq_id (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.She
   -- the component is the restriction along an endomorphism of an open set, which is the identity
   exact (congrArg F.obj.map (Subsingleton.elim _ (𝟙 _))).trans (F.obj.map_id _)
 
+/-- The identification `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` at a sheaf `F` is the
+identity. -/
+theorem pushforwardComp_hom_app_eq_id (f : X ⟶ Y) (g : Y ⟶ Z) (F : X.Sheaf C) :
+    (pushforwardComp C f g).hom.app F = 𝟙 _ := by
+  ext U : 3
+  simp [pushforwardComp_hom_app_hom_eq_id]
+
 /-- On sections over `U`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the pushforward along
 `g` of a morphism `α : F ⟶ f_* H`, followed by the inverse of the identification
 `pushforwardComp C f g : (f ≫ g)_* ≅ g_* ∘ f_*` at `H`, is the component of `α` over
