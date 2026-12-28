@@ -494,17 +494,6 @@ private theorem eqToHom_prodBase_cell_apply {q q' : Z.base.ι × Z'.base.ι} (h 
   simp only [eqToHom_refl, CategoryTheory.id_apply]
   rfl
 
-/-- The isomorphisms `prodBaseMapIso f f'` send face indices of `prodBase Y Y'` to face indices
-of `prodBase Z Z'`. -/
-private theorem prodBaseMap_map_faceIdx (f : Y ⟶ Z) (f' : Y' ⟶ Z') (p : Y.base.ι × Y'.base.ι)
-    (s : ((Y.prodBase Y').cell p).Idx) :
-    (((Hom.base f).map ((Y.prodBase Y').faceIdx p s).1,
-        (Hom.base f').map ((Y.prodBase Y').faceIdx p s).2) : Z.base.ι × Z'.base.ι) =
-      (Z.prodBase Z').faceIdx ((Hom.base f).map p.1, (Hom.base f').map p.2)
-        ((prodBaseMapIso f f' p).idxIso s) := by
-  rw [prodBase_faceIdx, prodBase_faceIdx, prodBaseMapIso_idxIso]
-  exact Prod.ext ((Hom.base f).map_faceIdx _ _) ((Hom.base f').map_faceIdx _ _)
-
 /-- The **product of morphisms** `f : Y ⟶ Z` and `f' : Y' ⟶ Z'` of circle MF-sets on the MF-sets
 of bases of the products, `prodBase Y Y' ⟶ prodBase Z Z'`: it sends the index `(i, i')` to the pair
 of the images of `i` and `i'` under the morphisms of bases of `f` and `f'`, with the isomorphisms
@@ -515,25 +504,31 @@ that of the shifts with the face shifts, `CircleMFSet.Hom.shift_faceIso_of_eq`. 
 def prodBaseMap (f : Y ⟶ Z) (f' : Y' ⟶ Z') : Y.prodBase Y' ⟶ Z.prodBase Z' where
   map p := ((Hom.base f).map p.1, (Hom.base f').map p.2)
   iso := prodBaseMapIso f f'
-  map_faceIdx := by exact prodBaseMap_map_faceIdx f f'
+  map_faceIdx p s := by
+    have h := (MFSet.prodMap (Hom.base f) (Hom.base f')).map_faceIdx p s.1
+    rw [MFSet.prodMap_iso, PLCell.Iso.prod_idxIso] at h
+    rw [prodBase_faceIdx, prodBase_faceIdx, prodBaseMapIso_idxIso]
+    exact h
   faceIso_comp_iso p s := ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => by
     have hy := PLCell.Iso.face_apply_coe (prodBaseMapIso f f' p) s x
     rw [prodBaseMapIso_apply] at hy
-    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
-      prodBase_faceIso_apply, prodBaseMapIso_apply,
-      eqToHom_prodBase_cell_apply (prodBaseMap_map_faceIdx f f' p s).symm,
-      prodBase_faceIso_apply]
     have hu₁ : ((Hom.base f).iso p.1).idxIso s.1.1 = ((prodBaseMapIso f f' p).idxIso s).1.1 := by
       rw [prodBaseMapIso_idxIso]
       rfl
     have hu₂ : ((Hom.base f').iso p.2).idxIso s.1.2 = ((prodBaseMapIso f f' p).idxIso s).1.2 := by
       rw [prodBaseMapIso_idxIso]
       rfl
-    have hidx := (prodBaseMap_map_faceIdx f f' p s).symm
+    -- The equality of indices along which the faces are identified, by coordinates.
+    have hidx₁ := (congrArg (Z.base.faceIdx _) hu₁).symm.trans ((Hom.base f).map_faceIdx _ _).symm
+    have hidx₂ :=
+      (congrArg (Z'.base.faceIdx _) hu₂).symm.trans ((Hom.base f').map_faceIdx _ _).symm
+    rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
+      prodBase_faceIso_apply, prodBaseMapIso_apply,
+      eqToHom_prodBase_cell_apply (Prod.ext hidx₁ hidx₂), prodBase_faceIso_apply]
     refine Prod.ext (Prod.ext ?_ ?_) ?_
-    · exact (Hom.base f).iso_faceIso_apply_of_eq _ hu₁ (congrArg Prod.fst hidx) _
+    · exact (Hom.base f).iso_faceIso_apply_of_eq _ hu₁ hidx₁ _
         (congrArg (fun q => q.1.1) hy)
-    · exact (Hom.base f').iso_faceIso_apply_of_eq _ hu₂ (congrArg Prod.snd hidx) _
+    · exact (Hom.base f').iso_faceIso_apply_of_eq _ hu₂ hidx₂ _
         (congrArg (fun q => q.1.2) hy)
     · have e₁ := Hom.shift_faceIso_of_eq f
         (x := ⟨x.val.1.1, (PLCell.prod_stratum_le_iff.1 (PLCell.prod_stratum_le_iff.1
