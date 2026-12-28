@@ -110,11 +110,11 @@ atlas, `φ_S : S ≃ₜ C'` for the restriction `Homeomorph.sets` of `φ_J`
 
 Then the pushforward along `φ_S` of the slice isomorphism of `S` (for the normal coordinate
 `IsNormalCoordinate.boundary` of `isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`),
-followed by the transport `orientationSheafPushforwardIsoOfFinrankEq` along `φ_S`, equals the
-composite of the move of the twist past `(φ_S)_*` (`TopCat.Sheaf.pushforwardSheafComposeIso`),
-the twist of the inverse base change isomorphism `(φ_S)_* i'^* ≅ i^* (φ_J)_*` followed by `i^*` of
-`regLocusBoundaryOrientationSheafIso J`, and the slice isomorphism of `C'` (for
-`isNormalCoordinate_regLocusSlice` of the boundary atlas). -/
+followed by the transport `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along `φ_S`,
+equals the composite of the move of the twist past `(φ_S)_*`
+(`TopCat.Sheaf.pushforwardSheafComposeIso`), the twist of the inverse base change isomorphism
+`(φ_S)_* i'^* ≅ i^* (φ_J)_*` followed by `i^*` of `regLocusBoundaryOrientationSheafIso J`, and the
+slice isomorphism of `C'` (for `isNormalCoordinate_regLocusSlice` of the boundary atlas). -/
 theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
@@ -129,13 +129,12 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
       (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm).toContinuousMap)).map
         ((𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
           hf).boundary.sliceOrientationSheafIso k).hom ≫
-      (orientationSheafPushforwardIsoOfFinrankEq k _ _
+      (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _ _
         (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I)
         ((𝒜.regLocusBoundaryHomeomorph J
           (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
           (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
-            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm).toContinuousMap
-        (Homeomorph.isHomeomorph _)).hom =
+            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm)).hom =
     (TopCat.Sheaf.pushforwardSheafComposeIso
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
@@ -196,8 +195,6 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
       (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm)
     (Homeomorph.subtype_apply_coe _ _) (ContinuousLinearEquiv.refl ℝ _)
     (𝒜.kuranishiSdiff_boundaryAtlas_comp_regLocusBoundaryHomeomorph I J hfJ)
-  -- the transports of the statement in their `Homeomorph` form, as in `key`
-  rw [← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
   refine key.trans ?_
   -- the twist by the base change of the identity of the orientation line is the identity,
   -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`

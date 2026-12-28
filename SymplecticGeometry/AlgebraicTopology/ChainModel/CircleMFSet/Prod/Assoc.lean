@@ -25,12 +25,18 @@ naturality of `Homeomorph.prodAssoc`, and on the MF-sets of bases it is the natu
 `SymplecticGeometry.CircleMFSet.prodBaseAssoc`
 (`SymplecticGeometry.CircleMFSet.prodBaseMap_prodMap_comp_prodBaseAssoc_hom`).
 
-It satisfies the pentagon identity (`SymplecticGeometry.CircleMFSet.prodAssoc_pentagon`). On
-spaces this is the pentagon of `Homeomorph.prodAssoc`, which holds by definition. On the MF-sets
-of bases (`SymplecticGeometry.CircleMFSet.prodBaseAssoc_pentagon`) it is checked on points of
-cells: both composites reassociate the points of the cells of the four bases in the same way, and
-turn the three circle coordinates `u`, `v`, `w` into `w`, `w + v` and `w + v + u`, since the
-associators and the identities have shift `0`.
+The forgetful functor carries the associator to the associator `MFSet.prodAssoc` of MF-sets,
+through the comparisons `SymplecticGeometry.CircleMFSet.forgetProdIso`
+(`SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodAssoc_hom`): at each index this is
+`SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`.
+
+The associator satisfies the pentagon identity
+(`SymplecticGeometry.CircleMFSet.prodAssoc_pentagon`). On spaces this is the pentagon of
+`Homeomorph.prodAssoc`, which holds by definition. On the MF-sets of bases
+(`SymplecticGeometry.CircleMFSet.prodBaseAssoc_pentagon`) it is checked on points of cells: both
+composites reassociate the points of the cells of the four bases in the same way, and turn the
+three circle coordinates `u`, `v`, `w` into `w`, `w + v` and `w + v + u`, since the associators
+and the identities have shift `0`.
 
 This is the associativity of the product of $S^1$-MF-sets of Pardon [Pardon2016, §8.7], for the
 circle MF-sets of `CircleMFSet/Basic.lean`.
@@ -45,6 +51,8 @@ circle MF-sets of `CircleMFSet/Basic.lean`.
   associator of circle cells.
 * `SymplecticGeometry.CircleMFSet.prodMap_prodMap_comp_prodAssoc_hom`: naturality of the
   associator.
+* `SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodAssoc_hom`: the comparison with the
+  forgetful functor respects the associators.
 * `SymplecticGeometry.CircleMFSet.prodAssoc_pentagon`: the pentagon identity for the associator.
 
 ## References
@@ -170,6 +178,41 @@ theorem prodMap_prodMap_comp_prodAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') (f'' :
     (by
       simp only [comp_base, prodMap_base, prodAssoc_hom_base]
       exact prodBaseMap_prodMap_comp_prodBaseAssoc_hom f f' f'')
+
+variable (Y Y' Y'')
+
+/-- The step of `forgetProdIso_hom_comp_prodAssoc_hom` at an index `p`: the compatibility of the
+associator of circle cells with `CircleCell.prodTotalIso`, with the isomorphism of cells of the
+forgetful image of `prodAssoc` in place of that associator. -/
+private theorem prodTotalIso_comp_prod_comp_prodAssoc (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
+    ((Y.prod Y').circleCell p.1).prodTotalIso (Y''.circleCell p.2) ≫
+        ((Y.circleCell p.1.1).prodTotalIso (Y'.circleCell p.1.2)).prod
+          (𝟙 (Y''.circleCell p.2).total) ≫
+          PLCell.prodAssoc (Y.circleCell p.1.1).total (Y'.circleCell p.1.2).total
+            (Y''.circleCell p.2).total =
+      CircleCell.Hom.totalIso (Hom.cellHom (prodAssoc Y Y' Y'').hom p) ≫
+        (Y.circleCell p.1.1).prodTotalIso ((Y'.prod Y'').circleCell (p.1.2, p.2)) ≫
+          PLCell.Iso.prod (𝟙 (Y.circleCell p.1.1).total)
+            ((Y'.circleCell p.1.2).prodTotalIso (Y''.circleCell p.2)) := by
+  rw [prodAssoc_hom_cellHom]
+  exact (CircleCell.prodAssoc_totalIso_comp_prodTotalIso (Y.circleCell p.1.1)
+    (Y'.circleCell p.1.2) (Y''.circleCell p.2)).symm
+
+/-- **The comparison with the forgetful functor respects the associators**: for circle MF-sets
+`Y`, `Y'` and `Y''`, the comparison `forgetProdIso` for `(Y × Y') × Y''`, followed by the
+comparison for `Y × Y'` on the first factor and the associator `MFSet.prodAssoc` of MF-sets, is
+the forgetful image of the associator `prodAssoc Y Y' Y''`, followed by the comparison for
+`Y × (Y' × Y'')` and the comparison for `Y' × Y''` on the second factor. -/
+@[reassoc]
+theorem forgetProdIso_hom_comp_prodAssoc_hom :
+    (forgetProdIso (Y.prod Y') Y'').hom ≫ MFSet.prodMap (forgetProdIso Y Y').hom (𝟙 _) ≫
+        (MFSet.prodAssoc (forget.obj Y) (forget.obj Y') (forget.obj Y'')).hom =
+      forget.map (prodAssoc Y Y' Y'').hom ≫ (forgetProdIso Y (Y'.prod Y'')).hom ≫
+        MFSet.prodMap (𝟙 _) (forgetProdIso Y' Y'').hom :=
+  -- The two sides agree with those of the step up to the definitions of the isomorphisms of
+  -- cells of the morphisms involved.
+  MFSet.hom_hext (fun _ => rfl) fun p =>
+    heq_of_eq (prodTotalIso_comp_prod_comp_prodAssoc Y Y' Y'' p)
 
 end Assoc
 
