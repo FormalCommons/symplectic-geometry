@@ -1197,15 +1197,6 @@ theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
   obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.Embedding.init q)
   exact ⟨v, Fin.injOn_compl_singleton_three_iff.2 (by simpa using Fin.injective_three_iff.1 hv)⟩
 
-/-- For four distinct labels, there is a component onto which the projections of the first three
-marks are pairwise distinct: `exists_injOn_compl_pointToward` as three inequalities. -/
-theorem exists_pairwise_ne_pointToward (q : Fin 4 ↪ L) :
-    ∃ v, C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
-      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
-      C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  obtain ⟨v, hv⟩ := exists_injOn_compl_pointToward (C := C) q
-  exact ⟨v, Fin.injOn_compl_singleton_three_iff.1 hv⟩
-
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
 at the flag point of `e`, or onto `w` at the flag point of `f`. -/

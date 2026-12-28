@@ -58,12 +58,11 @@ both vanish, the cross ratios lie in the closed set `moduliSet L` near `p₀`
 where the conditions above hold at `p₀` and the parameters at which the matrices compose up to
 nonzero scalars are dense near `p₀` (`TreeCurve.eventually_projDiv_crossRatioNum_mem_moduliSet`).
 
-For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is a component onto which the
-projections of the marks of `q 0`, `q 1`, `q 2` are distinct. It is the only such component
-(`TreeCurve.eq_plumbComponent_iff`, from `TreeCurve.eq_of_injective_pointToward` of
-`StableCurve/Reconstruction.lean`), so it is the median of `q 0`, `q 1`, `q 2`
-(`TreeCurve.plumbComponent_eq_median`). With `v k` the vectors of the marks
-of `q k` on it, over the polynomial ring of the parameters, and `[u, w]` the determinant of the
+For a quadruple `q` of labels, `TreeCurve.plumbComponent C q` is the median of `q 0`, `q 1`,
+`q 2` (`TreeCurve.median`, of `StableCurve/Reconstruction.lean`): the only component onto which
+the projections of the marks of `q 0`, `q 1`, `q 2` are distinct (`TreeCurve.eq_plumbComponent_iff`,
+from `TreeCurve.eq_median_iff`). With `v k` the vectors of the marks of `q k` on it, over the
+polynomial ring of the parameters, and `[u, w]` the determinant of the
 matrix with rows `u` and `w`, the cross ratio `TreeCurve.plumbCrossRatios C s t q` is the
 quotient of `TreeCurve.plumbNum C q = [v₂, v₁] [v₀, v₃]` by `TreeCurve.plumbDen C q =
 [v₀, v₁] [v₂, v₃]` at `(s, t)`, taken in `OnePoint ℂ` by Tau Ceti's `OnePoint.projDiv`: the quotient
@@ -577,25 +576,18 @@ variable [Fintype L]
 
 open MvPolynomial Matrix
 
-/-- **The component on which the cross ratio of a quadruple is computed**: a component onto
-which the projections of the marks of `q 0`, `q 1`, `q 2` are pairwise distinct. -/
+/-- **The component on which the cross ratio of a quadruple is computed**: the component
+`C.median` seen by the first three labels `q 0`, `q 1`, `q 2`, onto which the projections of
+their marks are pairwise distinct. -/
 def plumbComponent (q : Fin 4 ↪ L) : C.V :=
-  (C.exists_pairwise_ne_pointToward q).choose
+  C.median (Fin.castSuccEmb.trans q)
 
 omit [Fintype L] in
-/-- The definition of the component on which the cross ratio of a quadruple is computed. -/
+/-- The component on which the cross ratio of a quadruple is computed is the median of its first
+three labels. -/
 theorem plumbComponent_def (q : Fin 4 ↪ L) :
-    C.plumbComponent q = (C.exists_pairwise_ne_pointToward q).choose :=
+    C.plumbComponent q = C.median (Fin.castSuccEmb.trans q) :=
   (rfl)
-
-omit [Fintype L] in
-/-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `plumbComponent C q` are pairwise
-distinct. -/
-theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
-    C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 1) ∧
-      C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 2) ∧
-      C.pointToward (C.plumbComponent q) (q 1) ≠ C.pointToward (C.plumbComponent q) (q 2) :=
-  (C.exists_pairwise_ne_pointToward q).choose_spec
 
 omit [Fintype L] in
 /-- **`plumbComponent C q` is the only component seen by `q 0`, `q 1`, `q 2`.** A component is
@@ -605,17 +597,18 @@ theorem eq_plumbComponent_iff {q : Fin 4 ↪ L} {v : C.V} :
     v = C.plumbComponent q ↔ C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
       C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
       C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
-  refine ⟨fun h ↦ h ▸ C.pairwise_ne_pointToward_plumbComponent q, fun h ↦ ?_⟩
-  obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
-  exact eq_of_injective_pointToward (q := fun k : Fin 3 ↦ q k.castSucc)
-    (Fin.injective_three_iff.2 h) (Fin.injective_three_iff.2 ⟨h01, h02, h12⟩)
+  rw [plumbComponent_def, eq_median_iff, Fin.injective_three_iff]
+  simp only [Function.Embedding.trans_apply, Fin.castSuccEmb_apply, Fin.castSucc_zero,
+    Fin.castSucc_one, Fin.reduceCastSucc]
 
 omit [Fintype L] in
-/-- **`plumbComponent C q` is the median of the first three labels of `q`**: the component
-`C.median` seen by `q 0`, `q 1`, `q 2`. -/
-theorem plumbComponent_eq_median (q : Fin 4 ↪ L) :
-    C.plumbComponent q = C.median (Fin.castSuccEmb.trans q) :=
-  eq_median_iff.2 (Fin.injective_three_iff.2 (C.pairwise_ne_pointToward_plumbComponent q))
+/-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `plumbComponent C q` are pairwise
+distinct. -/
+theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
+    C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 1) ∧
+      C.pointToward (C.plumbComponent q) (q 0) ≠ C.pointToward (C.plumbComponent q) (q 2) ∧
+      C.pointToward (C.plumbComponent q) (q 1) ≠ C.pointToward (C.plumbComponent q) (q 2) :=
+  C.eq_plumbComponent_iff.1 rfl
 
 omit [Fintype L] in
 /-- Where the cross ratio of the tree at a quadruple `q` is finite, the projections of the marks
@@ -982,10 +975,8 @@ theorem plumbComponent_withMarking_congr {mk mk' : Marking C.data L'}
       (C.withMarking mk').pointToward w a = (C.withMarking mk').pointToward w b)
     (q : Fin 4 ↪ L') :
     (C.withMarking mk).plumbComponent q = (C.withMarking mk').plumbComponent q := by
-  rw [plumbComponent_def, plumbComponent_def]
-  congr 1
-  funext w
-  simp only [ne_eq, h]
+  refine (C.withMarking mk').eq_plumbComponent_iff.2 ?_
+  simpa only [ne_eq, h] using (C.withMarking mk).pairwise_ne_pointToward_plumbComponent q
 
 variable (v : C.V) {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
   (hz' : z' ∉ C.marking.specialPoints v) {R : Type*} [CommRing R]
