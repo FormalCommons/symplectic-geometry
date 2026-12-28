@@ -33,8 +33,8 @@ fewer, as in the simplicial boundary.
 
 ## Main results
 
-* `MFSet.Triangulation.SimplexAssignment.stdSimplexFacet_codimOneEquiv_symm_apply`:
-  the vertex of a stratum of codimension one is the one whose opposite face maps to it.
+* The vertex of a stratum of codimension one is the one whose opposite face maps to it:
+`SymplecticGeometry.MFSet.Triangulation.SimplexAssignment.stdSimplexFacet_codimOneEquiv_symm_apply`
 * `SymplecticGeometry.MFSet.Triangulation.SimplexAssignment.coe_codimOneEquiv_apply_eq_idxIso_iff`:
   the stratum of `v` is the image of `t` with `t.val = ρ × {1}` exactly when `ρ` has the vertices
   of `σ` other than `v`.
@@ -80,9 +80,17 @@ def codimOneEquiv :
       (S.cell (a.idx i σ)).dim ⊤ = (S.cell (a.idx i σ)).dim s + 1} :=
   (stdSimplexFacetEquiv σ.val).trans (a.iso i σ).codimOneEquiv
 
+/-- `codimOneEquiv` is the correspondence of vertices of the standard simplex with its strata of
+codimension one, followed by the one that `a.iso i σ` gives between strata of codimension one.
+Through it `simp` proves `coe_codimOneEquiv_apply` and
+`stdSimplexFacet_codimOneEquiv_symm_apply`. -/
+@[simp]
+theorem codimOneEquiv_eq :
+    a.codimOneEquiv i σ = (stdSimplexFacetEquiv σ.val).trans (a.iso i σ).codimOneEquiv :=
+  (rfl)
+
 /-- The stratum of a vertex `v` of `σ` is the image under `a.iso i σ` of the face of the standard
 simplex opposite to `v`. -/
-@[simp]
 theorem coe_codimOneEquiv_apply (v : σ.val) :
     (a.codimOneEquiv i σ v).val = (a.iso i σ).idxIso (stdSimplexFacet v) :=
   (Iso.coe_codimOneEquiv_apply _ _).trans
@@ -91,13 +99,21 @@ theorem coe_codimOneEquiv_apply (v : σ.val) :
 /-- The inverse of `codimOneEquiv` sends a stratum `s` of codimension one of `S.cell (a.idx i σ)`
 to the vertex of `σ` whose opposite face of the standard simplex is the preimage of `s` under
 `a.iso i σ`. -/
-@[simp]
 theorem stdSimplexFacet_codimOneEquiv_symm_apply
     (s : {s : (S.cell (a.idx i σ)).Idx //
       (S.cell (a.idx i σ)).dim ⊤ = (S.cell (a.idx i σ)).dim s + 1}) :
     stdSimplexFacet ((a.codimOneEquiv i σ).symm s) = (a.iso i σ).idxIso.symm s.val := by
   rw [← (a.iso i σ).idxIso.symm_apply_apply (stdSimplexFacet _), ← coe_codimOneEquiv_apply,
     Equiv.apply_symm_apply]
+
+example (v : σ.val) :
+    (a.codimOneEquiv i σ v).val = (a.iso i σ).idxIso (stdSimplexFacet v) := by
+  simp
+
+example (s : {s : (S.cell (a.idx i σ)).Idx //
+      (S.cell (a.idx i σ)).dim ⊤ = (S.cell (a.idx i σ)).dim s + 1}) :
+    stdSimplexFacet ((a.codimOneEquiv i σ).symm s) = (a.iso i σ).idxIso.symm s.val := by
+  simp
 
 variable {a i σ}
 
