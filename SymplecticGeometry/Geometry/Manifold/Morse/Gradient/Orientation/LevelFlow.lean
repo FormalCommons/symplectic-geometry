@@ -44,7 +44,7 @@ When `ind p = k + 1 + ind q`, this isomorphism carries the orientation
 `unstableSetInterStableSetLevelOrientation` of the slice at `z` to that of the slice at `ψ z`.
 Write `T` for the crossing time of `z`, `X = -∇f` and `w = ψ z`. By
 `SymplecticGeometry.mfderiv_negGradientFlow_levelCrossingTime_apply`, the derivative of `ψ` is
-`u ↦ dτ u • X w + Dφ_T u`. On the tangent space of `W^u(p) ∩ W^s(q)` at `z`, the map
+`u ↦ dτ u • X w + Dφ_T u`. For vectors tangent to `W^u(p) ∩ W^s(q)` at `z`, the map
 `e = Dφ_T ∘ (id + ν(·) • X z)`, with `ν = dτ - df_z / ‖∇f z‖²`, agrees with the derivative of `ψ`
 on the slice, where `df_z` vanishes, and multiplies `-df` by `‖∇f w‖² / ‖∇f z‖² > 0`. Since
 `dτ (X z) = -1`, `ν (X z) = 0`, so `id + ν(·) • X z` is a transvection
