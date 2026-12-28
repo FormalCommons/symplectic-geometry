@@ -49,7 +49,9 @@ projection of a mark onto `v` is the mark, if it lies on `v`, and otherwise the 
 branch out of `v` toward it
 (`TreeCurve.eq_inr_or_exists_crosses_of_specialPoint_eq_pointToward`). In the moved tree the
 projection of a mark onto a component is the moved special point at its projection in `C`
-(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`). Where the
+(`TreeCurve.pointToward_moveSpecialPoints`, `TreeCurve.pointToward_stratumDeform`), so two marks
+share a projection there exactly when they do in `C`
+(`TreeCurve.pointToward_moveSpecialPoints_eq_iff`). Where the
 flag points stay, a mark projects onto every component other than its own at the same flag point
 as in `C` (`TreeCurve.pointToward_moveSpecialPoints_of_flagPoint`), and the moved marks are not
 flag points of `C` (`TreeCurve.notMem_flagPointSet_of_moveSpecialPoints`). Taking `s p = 0` for

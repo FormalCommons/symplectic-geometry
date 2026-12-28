@@ -22,7 +22,8 @@ the marks on the component `plumbComponent C q` of each quadruple `q`
 (`Smooth/Plumbing/Branch.lean`). If the gluing parameter `τ f` of a node does not vanish, the
 branch matrix over `f` is invertible, so two marks beyond `f` whose vectors are independent on
 the far side of `f` stay independent on the near side. This file uses that to show that some
-cross ratios stay finite when a node is glued:
+cross ratios stay finite when a node is glued, and that gluing a node of a new sphere moves the
+new mark off the node locus:
 
 * `TreeCurve.eventually_branchCrossRatios_ne_infty_of_crosses`: if `q 2` and `q 3` lie beyond a
   branch `e` out of `plumbComponent C q` and project to distinct points of its target, then near
@@ -33,7 +34,13 @@ cross ratios stay finite when a node is glued:
 * `TreeCurve.exists_eventually_branchCrossRatios_bubbleNode_ne_infty`: the case of the tree
   `C.bubbleNode f` with the new sphere at the node `f`, its branch matrices
   `C.extendBubbleNode f Z 1 !![0, 1; 1, 0]` and the base coordinates of the marks given by
-  `TreeCurve.bubbleNodeVec`, for either node of the new sphere.
+  `TreeCurve.bubbleNodeVec`, for either node of the new sphere;
+* `TreeCurve.eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus`: in that setting, near the
+  base parameters, gluing either node of the new sphere puts the cross ratios off the node locus
+  `nodeLocus L`. At the base parameters only the two sides of `f` can witness the node locus
+  (`TreeCurve.mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad`), so by continuity no
+  other set of labels does nearby, and the finite cross ratio across the glued node rules out the
+  sides of `f`.
 
 ## References
 
@@ -231,13 +238,7 @@ have independent coordinates. On `C.bubbleNode f`, with the branch matrices
 `m₀ j = C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)` of the marks, for all `((σ', τ'), m)`
 near `((0, 0), m₀)` at which one of the two nodes `none`, `some f` of the new sphere has a nonzero
 gluing parameter, the cross ratios of the plumbing are not in the node locus whenever they lie in
-`moduliSet (Option L)`.
-
-At the base parameters the only sets of labels that can witness the node locus are the two sides
-of `f` (`TreeCurve.mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad`), and every other set
-fails at a quadruple whose cross ratio stays finite nearby; for the two sides of `f`, the
-quadruple of `TreeCurve.exists_eventually_branchCrossRatios_bubbleNode_ne_infty` across the glued
-node has a finite cross ratio. -/
+`moduliSet (Option L)`. -/
 theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C : TreeCurve L)
     (hC : C.IsStable) {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (hdet : ∀ e, (Z e).det ≠ 0) (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
