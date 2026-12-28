@@ -19,7 +19,9 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 A subspace `S` of a finite-dimensional space `E` has a complement that is the image of an
 injective continuous linear map out of any finite-dimensional Hausdorff space `F` with
 `dim F + dim S = dim E`: an injective linear map onto a complement of `S`
-(`Submodule.exists_linearMap_injective_range_eq`) is continuous.
+(`Submodule.exists_linearMap_injective_range_eq`) is continuous. Dually, when `dim F = dim S`,
+some continuous linear map `E → F` is injective on `S`: a left inverse of the inclusion of `S`,
+followed by an isomorphism of `S` with `F`.
 
 Continuous linear maps `f : M → N` and `g : N → M` between finite free modules of the same rank,
 such as finite-dimensional spaces of the same dimension, satisfy `f ∘ g = id` if and only if
@@ -44,6 +46,8 @@ spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` 
 
 * `Submodule.exists_continuousLinearMap_injective_isCompl_range`: an injective continuous linear
   map `F →L[𝕜] E` whose range is a complement of `S`, when `dim F + dim S = dim E`.
+* `Submodule.exists_continuousLinearMap_ker_inf_eq_bot`: a continuous linear map `E →L[𝕜] F`
+  whose kernel meets `S` only in `0`, when `dim F = dim S`.
 * `Submodule.IsCompl.isTopCompl_of_finiteDimensional`: in a finite-dimensional Hausdorff space,
   complements are topological complements.
 * `Submodule.exists_continuousLinearMap_apply_eq_zero_iff_of_isCompl_span_singleton`: there, a
@@ -85,6 +89,20 @@ theorem exists_continuousLinearMap_injective_isCompl_range (S : Submodule 𝕜 E
   obtain ⟨L, hL, hr⟩ := C.exists_linearMap_injective_range_eq hd
   exact ⟨LinearMap.toContinuousLinearMap L, by simpa using hL, by
     rwa [LinearMap.coe_toContinuousLinearMap, hr]⟩
+
+omit [T2Space F] in
+/-- A subspace `S` of a finite-dimensional Hausdorff space `E` is mapped injectively into any
+finite-dimensional space `F` with `dim F = dim S` by some continuous linear map
+`φ : E →L[𝕜] F`: the kernel of `φ` meets `S` only in `0`. -/
+theorem exists_continuousLinearMap_ker_inf_eq_bot [T2Space E] (S : Submodule 𝕜 E)
+    (h : finrank 𝕜 F = finrank 𝕜 S) : ∃ φ : E →L[𝕜] F, φ.ker ⊓ S = ⊥ := by
+  -- A left inverse `P : E → S` of the inclusion, followed by an isomorphism `S ≃ F`.
+  obtain ⟨P, hP⟩ := S.subtype.exists_leftInverse_of_injective S.ker_subtype
+  refine ⟨LinearMap.toContinuousLinearMap
+    ((LinearEquiv.ofFinrankEq S F h.symm).toLinearMap ∘ₗ P), eq_bot_iff.2 ?_⟩
+  rintro x ⟨hx, hxS⟩
+  have hPx : P x = 0 := by simpa using hx
+  simpa [hPx] using (LinearMap.congr_fun hP ⟨x, hxS⟩).symm
 
 /-- In a finite-dimensional Hausdorff space, complementary subspaces are topological complements:
 the projection onto `p` along `q`, being linear, is continuous. -/

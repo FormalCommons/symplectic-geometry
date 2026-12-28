@@ -99,19 +99,15 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
     (h.pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfHomeomorph
       k (ρ g) (hC' g) (τ.toContinuousLinearEquiv g)
       fun y ↦ (hν g y).trans (τ.toContinuousLinearEquiv_apply g _).symm)
-  rw [EquivariantStructure.twist_iso, orientationSheafEquivariantStructure_iso]
+  rw [EquivariantStructure.twist_iso,
+    orientationSheafEquivariantStructure_iso_eq_orientationSheafPushforwardIsoOfHomeomorph]
   have hf := TopCat.ofHom_subtypeVal_restrictAction (Y := TopCat.of T) ρ C hC
   have sq := (TopCat.actionHom_comp_eq_comp_actionHom _ hf g).symm
-  -- the isomorphism of `g` of the orientation sheaf is the transport along `ρ g`, as a morphism
-  -- of sheaves through `homMk`
-  have hT : ObjectProperty.homMk ((orientationSheafEquivariantStructure k I ρ).iso g).hom =
-        (orientationSheafPushforwardIsoOfIsHomeomorph k I I (ρ g).toContinuousMap
-          (ρ g).isHomeomorph).hom := by
-    rw [orientationSheafEquivariantStructure_iso, Functor.mapIso_hom]
-    rfl
-  -- the action of `g` on the restriction, through the base change isomorphism
+  -- the action of `g` on the restriction, through the base change isomorphism, with the
+  -- isomorphism of `g` of the orientation sheaf the transport along `ρ g`
   have hR := (orientationSheafEquivariantStructure k I ρ).restrict_iso_hom C hC g sq
-  rw [hT] at hR
+  rw [orientationSheafEquivariantStructure_iso_eq_orientationSheafPushforwardIsoOfHomeomorph,
+    Functor.mapIso_hom] at hR
   -- the isomorphism of `g` of the twisted structure, in the form of the transport lemma
   have hA : (((orientationSheafEquivariantStructure k I ρ).restrict C hC).twistIso
         ((Representation.orientation τ).baseChange k) g).hom =
@@ -130,8 +126,7 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
           ((TopCat.restrictAction (Y := TopCat.of T) ρ C hC) g).surjective).inv.app
             (orientationSheaf k T I) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
-          (orientationSheafPushforwardIsoOfIsHomeomorph k I I (ρ g).toContinuousMap
-            (ρ g).isHomeomorph).hom) ≫
+          (orientationSheafPushforwardIsoOfHomeomorph k I I (ρ g)).hom) ≫
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           ((τ.toContinuousLinearEquiv g).toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _
             _).symm.toLinearMap))).app
@@ -141,7 +136,9 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
       (((orientationSheafEquivariantStructure k I ρ).restrict C hC).homMk_twistIso_hom
         ((Representation.orientation τ).baseChange k) g |>.trans ?_)
     rw [Representation.baseChange_orientation_inv_eq_symm]
-    -- `hR` is the isomorphism of `g` of the restriction, as a morphism of sheaves
+    -- `hR` is the isomorphism of `g` of the restriction, as a morphism of sheaves; in it the
+    -- `homMk` of the image of the transport under `TopCat.Sheaf.forget` is the transport itself
+    -- by definition
     congr 1
     exact eq_whisker (Functor.congr_map _ (InducedCategory.hom_ext hR)) _
   rw [hA]
@@ -156,10 +153,8 @@ theorem isHom_sliceOrientationSheafIso_hom {G : Type*} [Group G]
   intro sq hφ
   obtain rfl : φC = (ρ g).subtype (fun y ↦ (hC' g y).symm) :=
     Homeomorph.ext fun x ↦ Subtype.ext (hφ x)
-  -- this file states the transports along `ρ g` and its restriction as continuous maps, through
-  -- `TopCat.actionHom`, so `key` is read back in that form
-  simp only [orientationSheafPushforwardIsoOfHomeomorph_def] at key
   -- the two sides are those of `key`, up to the components of composites of morphisms of sheaves
+  -- and to `TopCat.actionHom`, which is `(TopCat.isoOfHomeo _).hom` by unfolding
   exact key
 
 end IsNormalCoordinate
