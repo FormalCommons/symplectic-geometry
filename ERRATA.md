@@ -757,12 +757,12 @@ Each entry has this form:
   area $\pi$ of a line and $\langle h,[\mathbb CP^1]\rangle=1$. The library
   has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
   (`integralTopForm_mpullback_map_fubiniStudyForm` and
-  `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+  `Projectivization.complexManifoldEvalFundamentalClass_integralHyperplaneClass`),
   but Tau Ceti's fundamental class of $\mathbb CP^1$ for that orientation,
   on which the second fact is stated, is minus the classical one, as the
   entry *Real first Chern classes are Chern–Weil de Rham classes* under
   `atlas/symplectic-fibrations.md` explains. So
-  `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
+  `deRhamHom_fubiniStudyForm_eq_neg_integralHyperplaneClass`
   (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
   $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
   `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of

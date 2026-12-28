@@ -24,7 +24,7 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 For a continuous real-linear operator `Ψ` between complex normed spaces, whose real structures may
 be given separately from the complex ones as long as they are compatible with them, Tau Ceti's
 `ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` both have
-operator norm at most `‖Ψ‖` (`ContinuousLinearMap.opNorm_complexLinearPart_le`,
+operator norm at most `‖Ψ‖` (Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`, and
 `ContinuousLinearMap.opNorm_complexAntilinearPart_le`, which Tau Ceti has only when the real
 structures come from the complex ones), with pointwise forms. Seen as a real-linear operator by Tau
 Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the complex-antilinear part keeps its
@@ -219,13 +219,6 @@ theorem norm_complexAntilinearPart_apply_le (Ψ : E →L[ℝ] F) (v : E) :
   exact TauCeti.norm_two_inv_smul_add_le (Ψ.le_opNorm v)
     (by simpa [norm_smul] using Ψ.le_opNorm (Complex.I • v))
 
-/-- The complex-linear part of a real-linear operator has norm at most that of the operator. Unlike
-Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`, the real structures of `E` and `F`
-may be given separately from their complex ones. -/
-theorem opNorm_complexLinearPart_le (Ψ : E →L[ℝ] F) :
-    ‖Ψ.complexLinearPart‖ ≤ ‖Ψ‖ :=
-  opNorm_le_bound _ (norm_nonneg Ψ) Ψ.norm_complexLinearPart_apply_le
-
 /-- The complex-antilinear part of a real-linear operator has norm at most that of the operator.
 Unlike Tau Ceti's `ContinuousLinearMap.norm_complexAntilinearPart_le`, the real structures of `E`
 and `F` may be given separately from their complex ones. -/
@@ -277,7 +270,7 @@ real-linear map into the complex-linear operators, has operator norm at most `1`
 theorem norm_complexLinearPartL_le :
     ‖(complexLinearPartL : (E →L[ℝ] F) →L[ℝ] E →L[ℂ] F)‖ ≤ 1 :=
   opNorm_le_bound _ zero_le_one fun Ψ ↦ by
-    simpa using opNorm_complexLinearPart_le Ψ
+    simpa using Ψ.norm_complexLinearPart_le
 
 end CompatibleReal
 

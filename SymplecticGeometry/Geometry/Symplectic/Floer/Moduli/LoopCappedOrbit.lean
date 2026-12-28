@@ -106,8 +106,8 @@ cylinder `v` representing `δ.symm`, glued to it by
 glued cylinder, in the frame of `R'`, is the index through the first one in the frame of `R'`
 carried over `v`
 (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`), and Tau Ceti's
-`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex` compares that frame with the frame
-of `R` along `R.point c`; so the grading drops by twice a Maslov index that depends on `v` and its
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_maslovIndex` compares that frame with the frame
+of `R` along `R.point c`; so the grading rises by twice a Maslov index that depends on `v` and its
 frame only.
 
 On a class `c` that contains a constant loop, the reference loop is the constant loop at

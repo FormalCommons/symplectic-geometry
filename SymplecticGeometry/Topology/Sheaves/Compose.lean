@@ -882,8 +882,7 @@ theorem pullbackSheafComposeComparison_naturality_app {G G' : A ⥤ B} (η : G �
         (pullbackSheafComposeComparison G' f).app F =
       (pullbackSheafComposeComparison G f).app F ≫
         (sheafCompose_map _ η).app ((pullback A f).obj F) := by
-  refine pullback_hom_ext f _ (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-  simp only [← pullbackPushforwardUnit_def]
+  refine pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
   simp [← pullbackPushforwardUnit_naturality_app_assoc,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]
@@ -966,8 +965,7 @@ theorem pullbackSheafComposeComparison_comp_app (G : A ⥤ B) (G' : B ⥤ D)
       (pullback D f).map ((sheafComposeCompIso _ G G').hom.app F) ≫
         (pullbackSheafComposeComparison G' f).app ((sheafCompose _ G).obj F) ≫
           (sheafCompose _ G').map ((pullbackSheafComposeComparison G f).app F) := by
-  refine pullback_hom_ext f _ (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
-  simp only [← pullbackPushforwardUnit_def]
+  refine pullback_hom_ext' (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
   simp [← pullbackPushforwardUnit_naturality_app_assoc, ← Functor.map_comp,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app,
     pullbackPushforwardUnit_app_comp_pullbackSheafComposeComparison_app_hom_app_assoc]

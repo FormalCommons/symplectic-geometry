@@ -441,7 +441,7 @@ For `n = 1` (the page's complex dimension two).
   `normalSpaceZeroSectionEquiv`, invariance of the Euler class under
   isomorphism, `integralHyperplaneClass_def` ($c_1(L)=-h$), and the value $1$ of
   $h$ on the fundamental class of $\mathbb CP^1$
-  (`complexManifoldEvalFundamentalClass_hyperplaneClass`).
+  (`complexManifoldEvalFundamentalClass_integralHyperplaneClass`).
 - `Blowup.selfIntersectionNumber_exceptionalDivisor_almostComplexStructure`:
   the same for the exceptional divisor `divisorRealEmbedding c` of the
   almost complex blowup `Blowup.almostComplexStructure c J hJ` of an almost

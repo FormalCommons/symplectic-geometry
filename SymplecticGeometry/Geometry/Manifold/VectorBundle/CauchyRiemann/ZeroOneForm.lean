@@ -48,8 +48,12 @@ Ceti's `ContMDiffSection.continuous_map_frameTopology` gives the continuity of t
 * `TauCeti.SmoothAlmostComplexStructure.contMDiff_zeroOnePartL`: `zeroOnePartL j` is a smooth
   section of the endomorphism bundle of the one-forms.
 * `TauCeti.SmoothAlmostComplexStructure.zeroOnePartSection`: that smooth section, bundled.
-* `TauCeti.SmoothAlmostComplexStructure.topologicalSpaceTotalSpaceOneFormEnd`: the topology of
-  the total space of the endomorphism bundle of the one-forms, named as an instance.
+* `TauCeti.SmoothAlmostComplexStructure.topologicalSpaceTotalSpaceOneFormEnd`,
+  `TauCeti.SmoothAlmostComplexStructure.fiberBundleOneFormEnd`,
+  `TauCeti.SmoothAlmostComplexStructure.vectorBundleOneFormEnd` and
+  `TauCeti.SmoothAlmostComplexStructure.contMDiffVectorBundleOneFormEnd`: the topology of the total
+  space of the endomorphism bundle of the one-forms, and its fibre bundle, vector bundle and smooth
+  vector bundle structures, named as instances.
 * `TauCeti.SmoothAlmostComplexStructure.continuous_zeroOnePartSection`: it depends continuously
   on the almost complex structure;
   `TauCeti.SmoothAlmostComplexStructure.continuous_zeroOnePartSection_trivializationAt` is its

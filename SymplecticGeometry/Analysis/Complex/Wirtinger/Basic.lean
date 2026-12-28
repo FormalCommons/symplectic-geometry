@@ -420,7 +420,7 @@ theorem norm_wirtingerCoordsCLM_le : ‖wirtingerCoordsCLM σ‖ ≤ Fintype.car
   refine PiLp.norm_le_card_mul_of_norm_apply_le (p := 2) fun i ↦ ?_
   rw [wirtingerCoordsCLM_apply]
   simpa using (L.complexLinearPart.le_opNorm (EuclideanSpace.single i (1 : ℂ))).trans
-    (by simpa using L.opNorm_complexLinearPart_le)
+    (by simpa using L.norm_complexLinearPart_le)
 
 end WirtingerCoords
 

@@ -397,7 +397,7 @@ theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
   rw [chartDiscCurvatureIntegrand_apply]
   rw [hW, hW,
     key _ (by rw [hC]; exact hp), hC, hΘ,
-    hD.apply_curvature_eq_apply_curvatureIn (by simp) hA hτ hb ((hV₁ b).of_le (by simp))
+    hD.apply_curvatureField_eq_apply_curvatureIn (by simp) hA hτ hb ((hV₁ b).of_le (by simp))
       ((hV₂ b).of_le (by simp)) (c θ) hv, hsnd]
 
 /-- **The integral of the curvature integrand at radius `0`.** In the setting of

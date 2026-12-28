@@ -23,8 +23,8 @@ Let `V` be a complex normed space with `finrank ℂ V = n + 1`, and let
 map
 `g : S² → ℙ ℂ V`, with `S²` the sphere `TopCat.diskBoundary 3`, is null-homotopic if and only if
 the pull-back `g^* h` vanishes in `H²(S²; ℤ)`
-(`Projectivization.nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero`). For `n = 0`
-both sides hold, since `ℙ ℂ V` is a point.
+(`Projectivization.nullhomotopic_iff_singularCohomologyMap_integralHyperplaneClass_eq_zero`). For `n
+= 0` both sides hold, since `ℙ ℂ V` is a point.
 
 In dimensions `3` to `2n`, every map from a sphere to `ℙ ℂ V` is null-homotopic
 (`Projectivization.nullhomotopic_of_three_le_of_le`). The sphere is the unit sphere of any real
@@ -37,7 +37,7 @@ For `n ≠ 0`, `ℙ ℂ V` is simply connected (`Projectivization.instSimplyConn
 by the Hurewicz theorem `g` is null-homotopic exactly when it sends the generator `[S²]`
 of `H₂(S²; ℤ)` to zero (`TopCat.Hom.nullhomotopic_iff_singularHomologyMap_eq_zero`). The pairing
 with `h` is injective on `H₂(ℙ ℂ V; ℤ)`
-(`Projectivization.bijective_integralKronecker_hyperplaneClass`), and
+(`Projectivization.bijective_integralKronecker_integralHyperplaneClass`), and
 `⟨h, g_*[S²]⟩ = ⟨g^* h, [S²]⟩` (`TopCat.integralKronecker_naturality`). Finally a class of
 `H²(S²; ℤ)` is zero exactly when it vanishes on `[S²]`, since evaluation on `[S²]` is a linear
 equivalence `H²(S²; ℤ) ≃ ℤ`
@@ -73,7 +73,7 @@ variable {V : Type} [NormedAddCommGroup V] [NormedSpace ℂ V] {n : ℕ}
 /-- A continuous map `g` from the two-sphere `TopCat.diskBoundary 3` to the complex projective
 space `ℙ ℂ V`, with `finrank ℂ V = n + 1`, is null-homotopic if and only if it pulls the
 hyperplane class back to zero in `H²(S²; ℤ)`. -/
-theorem nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero
+theorem nullhomotopic_iff_singularCohomologyMap_integralHyperplaneClass_eq_zero
     (hV : finrank ℂ V = n + 1) (g : TopCat.diskBoundary.{0} 3 ⟶ TopCat.of (ℙ ℂ V)) :
     g.hom.Nullhomotopic ↔ TopCat.singularCohomologyMap g 2 (integralHyperplaneClass V) = 0 := by
   rcases eq_or_ne n 0 with rfl | hn
@@ -90,7 +90,7 @@ theorem nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero
   have hz : ℙ ℂ V := g (TauCeti.sphereBasePoint 1)
   rw [TopCat.Hom.nullhomotopic_iff_singularHomologyMap_eq_zero (n := 0) (z := hz)
       fun k hk => TauCeti.subsingleton_homotopyGroup_of_lt_two hz hk,
-    ← (bijective_integralKronecker_hyperplaneClass hV hn).1.eq_iff' (map_zero _)]
+    ← (bijective_integralKronecker_integralHyperplaneClass hV hn).1.eq_iff' (map_zero _)]
   refine Iff.trans ?_
     (TopCat.integralKronecker_singularHomologyTopCatSphereGenerator_eq_zero_iff 1 _)
   rw [TauCeti.singularHomologyTopCatSphereGenerator_def]

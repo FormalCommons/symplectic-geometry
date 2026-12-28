@@ -23,9 +23,9 @@ spaces induced by an injective linear map `V →ₗ[ℂ] W` is a bijection on `H
 
 ## Main results
 
-* `Projectivization.bijective_integralKronecker_hyperplaneClass`: `x ↦ ⟨h, x⟩` is a bijection
-  `H₂(ℙ ℂ V; ℤ) → ℤ`.
-* `Projectivization.integralKronecker_hyperplaneClass_eq_one_or_neg_one`: `⟨h, x⟩ = ±1` for
+* `Projectivization.bijective_integralKronecker_integralHyperplaneClass`: `x ↦ ⟨h, x⟩` is a
+  bijection `H₂(ℙ ℂ V; ℤ) → ℤ`.
+* `Projectivization.integralKronecker_integralHyperplaneClass_eq_one_or_neg_one`: `⟨h, x⟩ = ±1` for
   every generator `x` of `H₂(ℙ ℂ V; ℤ)`.
 * `Projectivization.bijective_singularHomologyMap_map_two`: for an injective linear map
   `f : V →ₗ[ℂ] W` of finite-dimensional spaces, the induced map `ℙ ℂ V → ℙ ℂ W` is a bijection
@@ -38,12 +38,13 @@ spaces induced by an injective linear map `V →ₗ[ℂ] W` is a bijection on `H
 in degree `2` is that of its cellular chain complex, a single copy of `ℤ` from its one `2`-cell
 (`TauCeti.ComplexProjectiveSpace.singularHomologyIso`). The Kronecker map
 `H²(ℙ ℂ V; ℤ) → Hom(H₂(ℙ ℂ V; ℤ), ℤ)` is onto (`TopCat.singularKronecker_surjective`), and every
-class of `H²(ℙ ℂ V; ℤ)` is a multiple `m • h` (`Projectivization.exists_eq_zsmul_hyperplaneClass`).
+class of `H²(ℙ ℂ V; ℤ)` is a multiple `m • h`
+(`Projectivization.exists_eq_zsmul_integralHyperplaneClass`).
 So an isomorphism `H₂(ℙ ℂ V; ℤ) ≅ ℤ` is `m` times the pairing with `h`; being onto, it forces
 `m = ±1`, and the pairing with `h` is `±` that isomorphism.
 
 For the map `g : ℙ ℂ V → ℙ ℂ W` induced by `f`, the hyperplane classes satisfy `g^* h_W = h_V`
-(`Projectivization.hyperplaneClass_map`), so by naturality of the Kronecker pairing
+(`Projectivization.integralHyperplaneClass_map`), so by naturality of the Kronecker pairing
 `⟨h_W, g_* x⟩ = ⟨h_V, x⟩`. Both pairings are bijections onto `ℤ`, hence so is `g_*`.
 
 ## References
@@ -75,13 +76,15 @@ private def singularHomologyTwoLinearEquivInt (hV : finrank ℂ V = n + 1) (hn :
 
 /-- The Kronecker pairing with the hyperplane class `h`, `x ↦ ⟨h, x⟩`, is a bijection from the
 integral second homology of `ℙ ℂ V` onto `ℤ`, when `finrank ℂ V = n + 1` and `n ≠ 0`. -/
-theorem bijective_integralKronecker_hyperplaneClass (hV : finrank ℂ V = n + 1) (hn : n ≠ 0) :
+theorem bijective_integralKronecker_integralHyperplaneClass (hV : finrank ℂ V = n + 1)
+    (hn : n ≠ 0) :
     Function.Bijective ((TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V)) := by
   set X := TopCat.of (ℙ ℂ V)
   set ψ := singularHomologyTwoLinearEquivInt hV hn
   obtain ⟨c, hc⟩ := X.singularKronecker_surjective (k := ℤ) (R := 𝟙_ (ModuleCat.{0} ℤ))
     (M := 𝟙_ (ModuleCat.{0} ℤ)) 2 (ModuleCat.ofHom ψ.toLinearMap)
-  obtain ⟨m, hm⟩ := exists_eq_zsmul_hyperplaneClass hV ((X.integralCohomologyEquiv 2).symm c)
+  obtain ⟨m, hm⟩ :=
+    exists_eq_zsmul_integralHyperplaneClass hV ((X.integralCohomologyEquiv 2).symm c)
   have hψ : ∀ y, ψ y = m * X.integralKronecker 2 (integralHyperplaneClass V) y := fun y => by
     have := congrArg (fun f => f.hom y) hc
     rw [← X.integralKronecker_integralCohomologyEquiv_symm, hm] at this
@@ -100,12 +103,12 @@ theorem bijective_integralKronecker_hyperplaneClass (hV : finrank ℂ V = n + 1)
 
 /-- The hyperplane class `h` of `ℙ ℂ V`, with `finrank ℂ V = n + 1` and `n ≠ 0`, takes the value
 `1` or `-1` on every generator of the integral second homology. -/
-theorem integralKronecker_hyperplaneClass_eq_one_or_neg_one (hV : finrank ℂ V = n + 1)
+theorem integralKronecker_integralHyperplaneClass_eq_one_or_neg_one (hV : finrank ℂ V = n + 1)
     (hn : n ≠ 0) {x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
       (𝟙_ (ModuleCat.{0} ℤ))).obj (TopCat.of (ℙ ℂ V))} (hx : AddSubgroup.zmultiples x = ⊤) :
     (TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V) x = 1 ∨
       (TopCat.of (ℙ ℂ V)).integralKronecker 2 (integralHyperplaneClass V) x = -1 := by
-  obtain ⟨y, hy⟩ := (bijective_integralKronecker_hyperplaneClass hV hn).2 1
+  obtain ⟨y, hy⟩ := (bijective_integralKronecker_integralHyperplaneClass hV hn).2 1
   obtain ⟨k, rfl⟩ := AddSubgroup.mem_zmultiples_iff.1 (hx ▸ AddSubgroup.mem_top y)
   rw [map_zsmul, smul_eq_mul] at hy
   exact Int.eq_one_or_neg_one_of_mul_eq_one' hy |>.elim (fun h => Or.inl h.2) fun h => Or.inr h.2
@@ -129,9 +132,9 @@ theorem bijective_singularHomologyMap_map_two (f : V →ₗ[ℂ] W) (hf : Functi
         ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (𝟙_ (ModuleCat.{0} ℤ))).map
           (TopCat.ofHom (mapContinuousMap f hf)) := by
     ext x
-    rw [Function.comp_apply, ← TopCat.integralKronecker_naturality, hyperplaneClass_map]
-  rw [← (bijective_integralKronecker_hyperplaneClass hW (by omega)).of_comp_iff', ← hcomp]
-  exact bijective_integralKronecker_hyperplaneClass hV hn
+    rw [Function.comp_apply, ← TopCat.integralKronecker_naturality, integralHyperplaneClass_map]
+  rw [← (bijective_integralKronecker_integralHyperplaneClass hW (by omega)).of_comp_iff', ← hcomp]
+  exact bijective_integralKronecker_integralHyperplaneClass hV hn
 
 end map
 

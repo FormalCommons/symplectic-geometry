@@ -198,7 +198,7 @@ theorem singularCap_comp_singularHomologyπ_eq_singularRelativeCap (u : T ⟶ R 
     (SSetPair.chainComplexMap
       (toSmallSingularSubcomplexPairOfSubset ![U, V] (A := U) (i := 0) subset_rfl) T)
     (𝟙 _) (TopPair.singularChainComplexπOfSubset S V) (TopPair.singularChainComplexπOfSubset N V)
-    (chainComplexMap_toSmallSingularSubcomplexPair_relativeAlexanderWhitneyDiagonal U V u)
+    (chainComplexMap_toSmallSingularSubcomplexPairOfSubset_relativeAlexanderWhitneyDiagonal U V u)
     (SSetPair.chainComplexπ_chainComplexPairing
       (TopPair.toSSetPair.obj (TopPair.ofSubset V)) μ).symm p q n h a
   rw [ChainComplex.homologyMap_linearYonedaFunctor_map_id, ModuleCat.id_apply] at this
@@ -208,7 +208,8 @@ theorem singularCap_comp_singularHomologyπ_eq_singularRelativeCap (u : T ⟶ R 
       SSetPair.homologyMap (smallSingularSubcomplexPairToUnion U V) T n =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 X) fun _ hx ↦ Or.inl hx) T n :=
     (homologyMap_comp _ _ _).symm.trans (congrArg (homologyMap · n)
-      (chainComplexMap_toSmallSingularSubcomplexPair_comp_smallSingularSubcomplexPairToUnion U V T))
+      (chainComplexMap_toSmallSingularSubcomplexPairOfSubset_comp_smallSingularSubcomplexPairToUnion
+        U V T))
   rw [← hH, Category.assoc, homologyMap_smallSingularSubcomplexPairToUnion_singularRelativeCap,
     TopPair.singularCap_def]
   -- `TopPair.singularCap` and `TopPair.singularHomologyπ` are, by definition, the cap product

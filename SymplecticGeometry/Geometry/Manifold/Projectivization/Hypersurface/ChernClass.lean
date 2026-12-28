@@ -86,7 +86,7 @@ theorem evenIntegralCohomologyMap_hyperplaneClass :
 theorem hyperplaneClass_pow_eq_zero :
     (TopCat.of X).evenIntegralCohomologyOf 1 X.hyperplaneClass ^ (n + 2) = 0 := by
   rw [← evenIntegralCohomologyMap_hyperplaneClass,
-    Projectivization.evenIntegralCohomologyMap_hyperplaneClass_pow_eq_zero (by simp)]
+    Projectivization.evenIntegralCohomologyMap_integralHyperplaneClass_pow_eq_zero (by simp)]
 
 /-! ### The normal bundle -/
 

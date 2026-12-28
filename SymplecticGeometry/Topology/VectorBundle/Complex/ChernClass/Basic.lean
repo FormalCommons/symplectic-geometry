@@ -66,7 +66,7 @@ definition of `chernClass` needs no hypothesis on `B`: where the Leray–Hirsch 
 is not bijective, the classes of positive degree are `0`. The restriction of `x` to a fibre is
 computed by the naturality of the Euler class
 (`TauCeti.complexEulerClass_eq_singularCohomologyMap_of_fiberwise`), as in
-`Projectivization.hyperplaneClass_map`: the fibre inclusion acts on lines by Tau Ceti's
+`Projectivization.integralHyperplaneClass_map`: the fibre inclusion acts on lines by Tau Ceti's
 `ContinuousLinearEquiv.mapProjectivization` of the trivialization, and the fibrewise isomorphisms
 of tautological lines are its restrictions
 `Projectivization.tautologicalMapProjectivizationEquiv`.
@@ -193,7 +193,7 @@ private theorem basis_fiberInclusionMap_projectiveBundleClassPow {m : ℕ}
       rw [projectiveBundleClassPow_mk, ← TopCat.evenIntegralCohomologyMap_apply, map_pow,
         TopCat.evenIntegralCohomologyMap_of,
         singularCohomologyMap_fiberInclusionMap_projectiveBundleClass]
-    have hbij := Projectivization.bijective_zsmul_hyperplaneClass_pow hm (k := i) (by omega)
+    have hbij := Projectivization.bijective_zsmul_integralHyperplaneClass_pow hm (k := i) (by omega)
     have hbij' : Function.Bijective (LinearMap.toSpanSingleton ℤ _ v) := by
       convert hbij using 1
       funext m

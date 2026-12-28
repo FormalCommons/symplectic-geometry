@@ -141,7 +141,7 @@ theorem exists_norm_quotientDelJet_le_jetNormAt :
   rw [jetNormAt_succ, jetNormAt_zero, quotientDelJet_def, Prod.norm_def,
     wirtingerDeriv_eq_complexLinearPart]
   exact max_le (le_add_of_nonneg_right (norm_nonneg _))
-    ((ContinuousLinearMap.opNorm_complexLinearPart_le _).trans
+    ((ContinuousLinearMap.norm_complexLinearPart_le _).trans
       (le_add_of_nonneg_left (norm_nonneg _)))
 
 /-- **The derivative of `quotientDelJet` is bounded by the `3`-jet of the quotient.** There is

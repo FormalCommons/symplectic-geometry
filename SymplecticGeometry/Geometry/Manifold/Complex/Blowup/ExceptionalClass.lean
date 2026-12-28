@@ -66,7 +66,7 @@ can use it with no conversion.
   for `1 ≤ n` the real image of `e` in `H²(Blowup c; ℝ)` is not zero: its restriction to the
   divisor is minus the hyperplane class (`exceptionalClass_restrict_divisor`), whose real image is
   nonzero
-  (`Projectivization.singularCohomologyIntCastAddMonoidHom_hyperplaneClass_ne_zero`).
+  (`Projectivization.singularCohomologyIntCastAddMonoidHom_integralHyperplaneClass_ne_zero`).
 
 ## References
 
@@ -365,7 +365,8 @@ theorem singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero (hn : 1 �
   set ι := LinearMap.funLeft ℂ ℂ f
   have hι : Function.Injective ι := LinearMap.funLeft_injective_of_surjective _ _ _ hf
   -- On the divisor, `e` restricts to minus the hyperplane class, read in `ULift ℤ`.
-  refine Projectivization.singularCohomologyIntCastAddMonoidHom_hyperplaneClass_ne_zero ι hι ?_
+  refine
+    Projectivization.singularCohomologyIntCastAddMonoidHom_integralHyperplaneClass_ne_zero ι hι ?_
   rw [← neg_eq_zero, ← map_neg (TopCat.singularCohomologyIntCastAddMonoidHom ℝ _ 2),
     ← map_neg (ModuleCat.Hom.hom _), ← exceptionalClass_restrict_divisor c,
     Iso.hom_inv_id_apply,

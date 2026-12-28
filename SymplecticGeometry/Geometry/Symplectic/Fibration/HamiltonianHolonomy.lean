@@ -41,7 +41,7 @@ Fix `p = (s, t, θ)` and smooth vector fields `v₁ v₂` on `B` with values `�
 derivative `∂ₜC` is horizontal over `∂ₜΔ`, hence equal to `v₂♯`; `∂_θC` is vertical; and `∂ₛC`
 differs from `v₁♯` by a vertical vector. When `τ` is vertically closed, `dτ` vanishes on two
 vertical vectors, so `dτ(∂ₛC, ∂ₜC, ∂_θC) = dτ(v₁♯, v₂♯, ∂_θC)`. The curvature identity
-`TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_sub_mextDeriv` then gives
+`TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_sub_mextDeriv` then gives
 
 `dτ(∂ₛC, ∂ₜC, ∂_θC) = ∂_θ (τ(v₁♯, v₂♯) ∘ C) - τ(Ω, ∂_θC)`
 
@@ -63,7 +63,7 @@ in `θ` because `C` is smooth near each `(s, t, θ)` with `Δ (s, 0)` in the bas
 When `D` has Hamiltonian curvature for an atlas `A` on whose fibres `τ` restricts to `σ`, the
 inner integral vanishes. Fix `s, t`, a chart `e'` of `A` at `Δ (s, t)` and a Hamiltonian `f` of
 the curvature read in `e'`. Since `∂_θC` is vertical,
-`TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField` turns
+`TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_of_isHamiltonianVectorField` turns
 `τ(Ω, ∂_θC)` into the `θ`-derivative of `f ((e' (C (s, t, θ))).2)`, a `1`-periodic function, whose
 derivative integrates to zero over a period (`Function.Periodic.intervalIntegral_deriv_eq_zero`).
 No relation between `τ` and `D` is needed for this step.
@@ -274,7 +274,7 @@ theorem mpullback_mextDeriv_transportedCylinder_eq_deriv_sub {τ : SmoothTwoForm
     hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs _ _
   rw [← hx] at hv₁ hv₂
   -- The curvature identity at `C (s, t, θ)`, along the vertical vector `∂_θC`.
-  have hid := apply_curvature_eq_mvfderiv_sub_mextDeriv hD (by simp) (hf.of_le (by simp)) hv₁
+  have hid := apply_curvatureField_eq_mvfderiv_sub_mextDeriv hD (by simp) (hf.of_le (by simp)) hv₁
     hv₂ (hD.mfderiv_transportedCylinder_apply_mem_ker (by simp) (hf.of_le (by simp)) hfp
       (hΔ.of_le (by simp)) (p := (s, t, θ)) hs)
   have hg : MDifferentiableAt IM 𝓘(ℝ)
@@ -488,7 +488,7 @@ theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
       ((hfs _).mdifferentiableAt (by simp)).comp _ hsnd
     rw [cylinderCurvatureIntegrand_def,
       ← hD.curvatureField_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
-      hD.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (by simp) hA hτ hy
+      hD.apply_curvatureField_eq_mvfderiv_of_isHamiltonianVectorField (by simp) hA hτ hy
         ((hv₁ _).of_le (by simp)) ((hv₂ _).of_le (by simp)) hX (hp θ)
         (hD.mfderiv_transportedCylinder_apply_mem_ker (by simp) (hf.of_le (by simp)) hfp
           (hΔ.of_le (by simp)) hs),

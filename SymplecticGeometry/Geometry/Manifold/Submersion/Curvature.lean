@@ -103,7 +103,7 @@ Mathlib's, and their curvature is `-curvatureField`.
 * `TauCeti.IsEhresmannConnection.mfderiv_curvatureField_of_related`: a map covering another and
   carrying one connection into the other carries the curvature on related fields to the
   curvature.
-* `TauCeti.IsEhresmannConnection.curvature_swap`,
+* `TauCeti.IsEhresmannConnection.curvatureField_swap`,
   `TauCeti.IsEhresmannConnection.curvatureField_add_left` and
   `TauCeti.IsEhresmannConnection.curvatureField_smul_left`, with their right-hand versions: the
   curvature is alternating and linear over functions on the base.

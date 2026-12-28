@@ -820,18 +820,14 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
         (pushforward A i').map ((pullbackCompIsoOfEq A (f := f') (g := g') rfl).hom.app G) := by
   -- the two sides agree after the unit of `(f ≫ g)^* ⊣ (f ≫ g)_*`, on sections over each `W`,
   -- and after the identification of the sections of `i'_* (f' ≫ g')^* G` over `(f ≫ g)⁻¹ W`
-  refine pullback_hom_ext (f ≫ g) _ ?_
-  rw [← TopCat.Sheaf.pullbackPushforwardUnit_def]
-  refine NatTrans.ext (funext fun W ↦ ?_)
+  refine pullback_hom_ext' (NatTrans.ext (funext fun W ↦ ?_))
   induction W with | op W => ?_
-  conv_lhs => erw [NatTrans.comp_app]
-  conv_rhs => erw [NatTrans.comp_app]
+  simp only [NatTrans.comp_app]
   rw [← cancel_mono (pushforwardObjObjIso i' ((pullback A (f' ≫ g')).obj G)
       ((Opens.map (f ≫ g)).obj W)).hom,
-    Presheaf.pushforward_map_app, Presheaf.pushforward_map_app]
-  refine (Category.assoc _ _ _).trans ?_
-  erw [pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+    Presheaf.pushforward_map_app, Presheaf.pushforward_map_app, Category.assoc,
+    pullbackPushforwardUnit_app_comp_pullbackPushforwardBaseChange_app_hom_app]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
   -- the right side: the unit for `f ≫ g` is that for `g` followed by that for `f`, which moves
   -- past the pullback along `f` of the base change morphism of the lower square
   have e1 := pullbackPushforwardUnit_comp_app_comp_pullbackCompIsoOfEq_inv_app f g
@@ -839,17 +835,13 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
   have e2 := pullbackPushforwardUnit_naturality_app f
     ((pullbackPushforwardBaseChange A h₂).app G) ((Opens.map g).obj W)
   -- applied by `refine`, since `(f ≫ g)⁻¹ W` is `f⁻¹ (g⁻¹ W)` only by definition
-  refine Eq.trans ?_ (Category.assoc _ _ _).symm
-  refine Eq.trans ?_ (whisker_eq _ (Category.assoc _ _ _).symm)
   refine Eq.symm ((Category.assoc _ _ _).symm.trans ((eq_whisker e1 _).trans
     ((Category.assoc _ _ _).trans ?_)))
-  refine Eq.trans (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))) ?_
   refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2.symm _).trans
     (Category.assoc _ _ _)))).trans ?_
   -- the characterizations of the two base change morphisms, through the identifications of
   -- sections of pushforwards: the one of `i_* g'^* G` over `g⁻¹ W` links them, and the one of
   -- `k_* G` over `W` begins both sides
-  refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _)))) ?_
   refine (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
     (pushforward_map_hom_app_comp_pushforwardObjObjIso_hom i' _ _))))).trans ?_
   refine (whisker_eq _ (whisker_eq _

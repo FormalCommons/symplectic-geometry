@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.IsPseu
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.OpenSimplex.Closure
 
 /-!
 # The cylinder of a cell
@@ -44,8 +45,9 @@ conditions are those of staircase products with simplices
 (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`,
 `PreAbstractSimplicialComplex.pseudomanifoldBoundary_orderedProdLex_simplex`), and each
 closed stratum is the closure of its open one by
-`Convexity.StdSimplex.closure_setOfPred_support_eq` and
-`AbstractSimplicialComplex.closure_setOf_support_eq_setOf_support_subset`. A closed stratum is the
+`Convexity.StdSimplex.closure_setOfPred_support_eq`, and by Tau Ceti's
+`AbstractSimplicialComplex.closure_setOf_support_eq` and
+`AbstractSimplicialComplex.mem_range_faceInclusion_iff`. A closed stratum is the
 set of points whose barycentric coordinates are supported on its subcomplex by
 `SymplecticGeometry.OrderedTriangulation.prod_e_symm_mem_realizationPolyhedron_orderedProdLex_iff`.
 
@@ -633,14 +635,14 @@ noncomputable def cylinder : PLCell.{u} where
           cylinderStratum_eq_atOne_iff,
           Convexity.StdSimplex.support_weights_eq_singleton_one_iff, and_comm]
       have e2 : X.cylinderStratum ⁻¹' Iic (atOne σ) =
-          (X.triangulation.e.symm ⁻¹' {y | y.val.support ⊆ σ.val}) ×ˢ
+          (X.triangulation.e.symm ⁻¹' range (X.triangulation.K.faceInclusion σ)) ×ˢ
             {t | t.weights.support ⊆ {1}} := by
         ext p
         simp only [mem_preimage, mem_Iic, mem_prod, mem_ofPred_eq, cylinderStratum_le_atOne_iff,
+          AbstractSimplicialComplex.mem_range_faceInclusion_iff,
           Convexity.StdSimplex.support_weights_subset_singleton_one_iff, and_comm]
       rw [e1, e2, closure_prod_eq, ← Homeomorph.preimage_closure,
-        AbstractSimplicialComplex.closure_setOf_support_eq_setOf_support_subset σ.property,
-        hcl]
+        X.triangulation.K.closure_setOf_support_eq σ, hcl]
   dim := CylinderIdx.dim
   isPseudomanifold c := by
     cases c with

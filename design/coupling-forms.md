@@ -234,7 +234,7 @@ Holonomy around loops that bound discs. About 450 lines.
 The curvature identity and the local curvature formula.
 About 500 lines.
 
-- `TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_sub_mextDeriv`,
+- `TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_sub_mextDeriv`,
   the first statement of the milestone: for `hD` a `C^n` Ehresmann connection
   (`1 ≤ n`) on a `C^2` map `π` with spaces `τ.horizontalDistribution π` (as for
   `τ` vertically nondegenerate, by `IsVerticallyNondegenerate.isEhresmannConnection`),
@@ -294,7 +294,7 @@ and `HamiltonianCurvature.lean`; the latter imports `Curvature.lean` through
   it (`IsSymplectic.exists_restrictsTo_isVerticallyClosed`). In
   `period_interior_velocity_holonomyDiffeotopy`, drop the vertical part of
   $\partial_sC$ by vertical closedness and apply the identity
-  `apply_curvature_eq_mvfderiv_sub_mextDeriv`:
+  `apply_curvatureField_eq_mvfderiv_sub_mextDeriv`:
   the integrand becomes the curvature of $\partial_sD,\partial_tD$ on the
   loop $\theta\mapsto C(s,t,\theta)$ in one fibre, plus a $\theta$-derivative
   that integrates to zero. If the curvature is Hamiltonian, every period of
@@ -490,7 +490,7 @@ lines, and waits only for what it names.
 
 1. **The curvature identity and the local formula.** The first items
    of `Fibration/Curvature.lean`:
-   `apply_curvature_eq_mvfderiv_sub_mextDeriv` (milestone line),
+   `apply_curvatureField_eq_mvfderiv_sub_mextDeriv` (milestone line),
    `curvatureIn`, `HasHamiltonianCurvature`,
    `hasHamiltonianCurvature_of_isClosed`, `curvatureIn_local`; and
    `hasHamiltonianCurvature_iff_local`, in
