@@ -17,9 +17,9 @@ uniformly off the translates of finite sets `Z j`. Suppose, as a breaking analys
 consecutive shifts drift apart, that over the neck between the levels `j` and `j + 1` the loops of
 `u k` are uniformly close to a loop `γ (j + 1)`, and that over the two ends they are uniformly
 close to `γ 0` and to `γ (K + 1)`. This file shows that `v j` then tends to `γ j` at `-∞` and to
-`γ (j + 1)` at `+∞`, jointly in `(s, t)`. These are the hypotheses `hv₀` and `hv₁` of
+`γ (j + 1)` at `+∞`, jointly in `(s, t)`. The theorem
 `exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass`
-(`Limit/ChainClass.lean`), derived from the other hypotheses of that theorem.
+(`Limit/ChainClass.lean`) takes these ends of the limits from here, to define their classes.
 
 ## Proof
 
