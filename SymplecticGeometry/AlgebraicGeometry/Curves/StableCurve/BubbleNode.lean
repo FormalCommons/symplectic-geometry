@@ -400,6 +400,15 @@ theorem extendBubbleNode_none_true {α : Type*} (h : (serreGraph C.data).E → �
   rw [bubbleNodeDartEquiv_none_true]
   exact Sum.elim_inl _ _ _
 
+/-- A constant function on the branches of `C`, extended by the same constant at both branches on
+the new sphere, is constant. -/
+@[simp]
+theorem extendBubbleNode_const {α : Type*} (a : α) :
+    C.extendBubbleNode f (fun _ ↦ a) a a = fun _ ↦ a := by
+  funext e
+  rw [extendBubbleNode_def]
+  rcases C.bubbleNodeDartEquiv f e with _ | _ | _ <;> rfl
+
 /-- **The Serre graph of `C.bubbleNode f` is the Serre graph of `C` with the edge of `f`
 subdivided**, the new sphere being the new vertex. -/
 def serreGraphBubbleNodeIso :
