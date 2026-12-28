@@ -22,6 +22,9 @@ finitely many points of `γ × [c, c + p)`.
   `[c, c + p)` is `x` exactly when `t` is the image of `x`.
 * `AddCircle.mk_fst_equivIco_coe_snd_of_mem`, `AddCircle.mk_fst_equivIco_snd_mem_of_mem_image`: a
   point of `γ × [c, c + p)` is the representative of its image in `γ × AddCircle p`.
+* `AddCircle.imageMkEquivOfMem`, `Finset.prod_image_mk_addCircle_equivIco`: a finite set of
+  points of `γ × [c, c + p)` is equivalent to its image in `γ × AddCircle p`, and a product over
+  the set is a product over that image.
 * `Finset.prod_filter_eq_prod_prod_prod_filter_addCircle_of_eq_one`, and its additive form
   `Finset.sum_filter_eq_sum_sum_sum_filter_addCircle_of_eq_zero`: a product over the `a` with
   `q a`, regrouped by the level `i a` and the point `(s₀ a, t₀ a)`, read in `γ × [c, c + p)`
@@ -62,6 +65,30 @@ theorem mk_fst_equivIco_snd_mem_of_mem_image {γ : Type*} [DecidableEq (γ × Ad
   obtain ⟨z, hz, rfl⟩ := Finset.mem_image.1 hy
   rwa [mk_fst_equivIco_coe_snd_of_mem (hS z hz)]
 
+/-- Let `S` be a finite set of points of `γ × [c, c + p)`. Its image in `γ × AddCircle p` under
+`(s, t) ↦ (s, ↑t)` is equivalent to `S`, by the map that reads the second coordinate of a point
+of the image as its representative in `[c, c + p)`. -/
+@[expose] noncomputable def imageMkEquivOfMem {γ : Type*} [DecidableEq (γ × AddCircle p)]
+    {S : Finset (γ × 𝕜)} (hS : ∀ z ∈ S, z.2 ∈ Ico c (c + p)) :
+    (S.image fun z ↦ (z.1, (z.2 : AddCircle p))) ≃ S where
+  toFun y := ⟨(y.val.1, equivIco p c y.val.2), mk_fst_equivIco_snd_mem_of_mem_image hS y.property⟩
+  invFun z := ⟨(z.val.1, z.val.2), Finset.mem_image_of_mem _ z.property⟩
+  left_inv _ := Subtype.ext (Prod.ext rfl coe_equivIco)
+  right_inv z := Subtype.ext (mk_fst_equivIco_coe_snd_of_mem (hS _ z.property))
+
+@[simp]
+theorem coe_imageMkEquivOfMem_apply {γ : Type*} [DecidableEq (γ × AddCircle p)]
+    {S : Finset (γ × 𝕜)} (hS : ∀ z ∈ S, z.2 ∈ Ico c (c + p))
+    (y : S.image fun z ↦ (z.1, (z.2 : AddCircle p))) :
+    (imageMkEquivOfMem hS y : γ × 𝕜) = (y.val.1, (equivIco p c y.val.2 : 𝕜)) :=
+  (rfl)
+
+@[simp]
+theorem coe_imageMkEquivOfMem_symm_apply {γ : Type*} [DecidableEq (γ × AddCircle p)]
+    {S : Finset (γ × 𝕜)} (hS : ∀ z ∈ S, z.2 ∈ Ico c (c + p)) (z : S) :
+    ((imageMkEquivOfMem hS).symm z : γ × AddCircle p) = (z.val.1, (z.val.2 : AddCircle p)) :=
+  (rfl)
+
 end AddCircle
 
 namespace Finset
@@ -94,5 +121,19 @@ theorem prod_filter_eq_prod_prod_prod_filter_addCircle_of_eq_one {α β γ ι : 
     fun a ha ↦ hG a (mem_filter.1 ha).2]
   refine prod_congr rfl fun j _ ↦ prod_congr rfl fun z hz ↦ ?_
   simp only [filter_filter, Prod.ext_iff, AddCircle.val_equivIco_eq_iff_of_mem (hQ j z hz)]
+
+/-- Let `S` be a finite set of points of `γ × [c, c + p)`. The product of `f` over `S` is the
+product, over the image of `S` in `γ × AddCircle p` under `(s, t) ↦ (s, ↑t)`, of `f` at the point
+`(y.1, t)`, where `t` is the representative of `y.2` in `[c, c + p)`. -/
+@[to_additive /-- Let `S` be a finite set of points of `γ × [c, c + p)`. The sum of `f` over `S`
+is the sum, over the image of `S` in `γ × AddCircle p` under `(s, t) ↦ (s, ↑t)`, of `f` at the
+point `(y.1, t)`, where `t` is the representative of `y.2` in `[c, c + p)`. -/]
+theorem prod_image_mk_addCircle_equivIco {β γ : Type*} [CommMonoid β]
+    [DecidableEq (γ × AddCircle p)] {c : 𝕜} {S : Finset (γ × 𝕜)}
+    (hS : ∀ z ∈ S, z.2 ∈ Set.Ico c (c + p)) (f : γ × 𝕜 → β) :
+    ∏ y ∈ S.image (fun z ↦ (z.1, (z.2 : AddCircle p))), f (y.1, AddCircle.equivIco p c y.2) =
+      ∏ z ∈ S, f z := by
+  rw [← prod_coe_sort, ← prod_coe_sort S]
+  exact Fintype.prod_equiv (AddCircle.imageMkEquivOfMem hS) _ _ fun _ ↦ rfl
 
 end Finset

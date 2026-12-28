@@ -199,17 +199,8 @@ def ofLevels (h : k + 1 = ∑ r, (K r + 1)) (lev : Fin (k + 1) ≃ Σ r, Fin (K 
       rw [Fintype.sum_sigma]
       refine Finset.sum_congr rfl fun i _ ↦ ?_
       -- the points of the strip and their images in `ℝ × ℝ/ℤ`
-      let e : ((Z (lev i).1 (lev i).2 ∪ P i).image
-          fun z ↦ (z.1, (z.2 : AddCircle (1 : ℝ))) : Finset _) ≃
-          (Z (lev i).1 (lev i).2 ∪ P i : Finset _) :=
-        { toFun p := ⟨(p.val.1, AddCircle.equivIco 1 0 p.val.2),
-            AddCircle.mk_fst_equivIco_snd_mem_of_mem_image (c := 0)
-              (fun z hz ↦ by simpa using (hZP i hz).2) p.property⟩
-          invFun z := ⟨(z.val.1, z.val.2), Finset.mem_image_of_mem _ z.property⟩
-          left_inv p := Subtype.ext (Prod.ext rfl (AddCircle.coe_equivIco))
-          right_inv z := Subtype.ext (AddCircle.mk_fst_equivIco_coe_snd_of_mem (c := 0)
-            (by simpa using (hZP i z.property).2)) }
-      exact (Fintype.sum_equiv e _ _ fun _ ↦ rfl).symm
+      exact (Fintype.sum_equiv (AddCircle.imageMkEquivOfMem (c := (0 : ℝ))
+        fun z hz ↦ by simpa using (hZP i hz).2) _ _ fun _ ↦ rfl).symm
   nonempty_of_cylinderMap_eq i hℓ hv' := (hne i hℓ hv').image _
 
 section Reading
@@ -322,11 +313,6 @@ theorem energy_toTrajectory_ofLevels :
             (complexCurveOrientation ℂ (OnePoint ℂ)) (U i z X)) := by
   rw [energy_toTrajectory, Finset.sum_add_distrib, Fintype.sum_sigma]
   refine congrArg _ (Finset.sum_congr rfl fun i _ ↦ ?_)
-  have hS (z) (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i) : z ∈ univ ×ˢ Ico (0 : ℝ) (0 + 1) := by
-    simpa using hZP i hz
-  have hinj : InjOn (fun z : ℝ × ℝ ↦ (z.1, (z.2 : AddCircle (1 : ℝ))))
-      (Z (lev i).1 (lev i).2 ∪ P i : Finset _) :=
-    ((injOn_id univ).prodMap (AddCircle.injOn_coe_Ico (p := (1 : ℝ)) 0)).mono hS
   -- the energies of the spheres of the tree `R i w` at a point `w` of the strip
   let G (w : ℝ × ℝ) : ℝ := ∑ X, ω.energy (σ.J ((ℓ (lev i).1 (lev i).2).curve w.1))
     OnePoint.almostComplexStructure (complexCurveOrientation ℂ (OnePoint ℂ)) (U i w X)
@@ -334,9 +320,9 @@ theorem energy_toTrajectory_ofLevels :
   -- representative of `y.2` in `[0, 1)`. This holds by the definition of `ofLevels`, which
   -- `tree_ofLevels` and `sphere_ofLevels` cannot rewrite under the dependent sum over the tree.
   refine (Finset.sum_coe_sort _ fun y : ℝ × AddCircle (1 : ℝ) ↦
-    G (y.1, AddCircle.equivIco 1 0 y.2)).trans ((Finset.sum_image hinj).trans ?_)
-  exact Finset.sum_congr rfl fun z hz ↦
-    congrArg G (AddCircle.mk_fst_equivIco_coe_snd_of_mem (hS z hz).2)
+    G (y.1, AddCircle.equivIco 1 0 y.2)).trans ?_
+  exact Finset.sum_image_mk_addCircle_equivIco (c := (0 : ℝ))
+    (fun z hz ↦ by simpa using (hZP i hz).2) G
 
 end Reading
 
