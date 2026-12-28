@@ -148,10 +148,9 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
   have h₄ := k₂.symm
   refine Prod.ext (Prod.ext (Prod.ext ?_ ?_) ?_) ?_
   all_goals simp only [PLCell.Iso.hom_prod_apply]
-  · refine (congrArg Prod.fst (CategoryTheory.comp_apply (C := PLCell.{0}) _ _ _)).trans
-      ((PLCell.Iso.fst_prod_apply _ _ _).trans ?_)
+  · refine (congrArg Prod.fst (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans ?_
     rw [prodBase_faceIso_apply]
-    exact congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁))
+    exact congrArg _ (Subtype.ext h₁)
   · rw [prodBase_faceIso_apply]
     exact congrArg _ (Subtype.ext h₂)
   · rw [prodBase_faceIso_apply]
@@ -159,9 +158,8 @@ private theorem prodBaseRightComm_faceIso_comp_iso (p : (Y.base.ι × M.ι) × Y
       (congrArg (Y.faceShift p.1.1 s₁)
         (Subtype.ext ((PLCell.faceProdIso_apply_fst_coe _).trans h₁)))
       (congrArg (Y'.faceShift p.2 s₂) (Subtype.ext h₂))) h₃
-  · refine (congrArg Prod.snd (CategoryTheory.comp_apply (C := PLCell.{0}) _ _ _)).trans
-      ((PLCell.Iso.snd_prod_apply _ _ _).trans ?_)
-    exact congrArg _ (Subtype.ext ((PLCell.faceProdIso_apply_snd_coe _).trans h₄))
+  · exact (congrArg Prod.snd (MFSet.prod_faceIso_apply Y.base M p.1 (s₁, t) _)).trans
+      (congrArg _ (Subtype.ext h₄))
 
 /-- The **isomorphism of MF-sets of bases of the mixed associator**
 `(Y.prodMFSet M).prodBase Y' ≅ (Y.prodBase Y').prod M`: it acts on indices by
@@ -294,37 +292,18 @@ morphisms of MF-sets of bases are `(prodBaseRightComm Y M Y').hom` and its inver
 -- Exposed so that, at an index, its morphism of bases unfolds to that of
 -- `CircleCell.prodCellRightComm`, as `prodMFSetRightComm_hom_cellHom` states.
 @[expose]
-def prodMFSetRightComm : (Y.prodMFSet M).prod Y' ≅ (Y.prod Y').prodMFSet M where
-  hom :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (prodBaseRightComm Y M Y').hom
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      -- At `p`, this is the compatibility of the mixed interchange of circle cells with the maps
-      -- to the spaces.
-      smul_map p n := by
-        have h := (CircleCell.prodCellRightComm (Y.circleCell p.1.1) (Y'.circleCell p.2)
-          (M.cell p.1.2)).smul_map_baseIso n
-        rw [CircleCell.prodCellRightComm_shift_apply, CircleCell.prodCellRightComm_baseIso] at h
-        exact h }
-  inv :=
-    { spaceMap := ContinuousMap.id _
-      spaceMap_smul _ _ := rfl
-      base := (prodBaseRightComm Y M Y').inv
-      shift _ _ := 0
-      isPLMap_shift _ := OrderedTriangulation.isPLMap_const _ _ 0
-      smul_map q n := by
-        -- At `q`, this is the compatibility of the inverse of the mixed interchange.
-        have h := (inv (CircleCell.prodCellRightComm (Y.circleCell q.1.1) (Y'.circleCell q.1.2)
-          (M.cell q.2))).smul_map_baseIso n
-        rw [CircleCell.inv_shift_apply, CircleCell.prodCellRightComm_shift_apply, neg_zero,
-          CircleCell.inv_baseIso, CircleCell.prodCellRightComm_baseIso] at h
-        rw [prodBaseRightComm_inv_iso]
-        exact h }
-  hom_inv_id := hom_ext (rfl) (prodBaseRightComm Y M Y').hom_inv_id
-  inv_hom_id := hom_ext (rfl) (prodBaseRightComm Y M Y').inv_hom_id
+def prodMFSetRightComm : (Y.prodMFSet M).prod Y' ≅ (Y.prod Y').prodMFSet M :=
+  isoOfBaseIso (Homeomorph.refl _) (fun _ _ => rfl) (prodBaseRightComm Y M Y') fun p n => by
+    -- At `p`, this is the compatibility of the mixed interchange of circle cells with the maps
+    -- to the spaces.
+    have h := (CircleCell.prodCellRightComm (Y.circleCell p.1.1) (Y'.circleCell p.2)
+      (M.cell p.1.2)).smul_map_baseIso n
+    rw [CircleCell.prodCellRightComm_shift_apply, AddCircle.toCircle_zero, one_smul,
+      CircleCell.prodCellRightComm_baseIso] at h
+    exact h
 
+-- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
 @[simp]
 theorem prodMFSetRightComm_hom_spaceMap :
     Hom.spaceMap (prodMFSetRightComm Y M Y').hom = ContinuousMap.id _ :=
