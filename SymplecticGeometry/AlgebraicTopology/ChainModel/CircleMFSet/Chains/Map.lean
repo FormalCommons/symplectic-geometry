@@ -33,7 +33,7 @@ are those of `SymplecticGeometry.MFSet.Family.chainsMap` together with those of
 The equivariant maps of spaces are given as a continuous map `f : C(X, X')` with the equivariance
 `∀ c x, f (c • x) = c • f x` as a separate hypothesis, as Mathlib has no bundled continuous
 equivariant maps. This follows the functoriality of the chains of an MF-set in continuous maps,
-`SymplecticGeometry.MFSet.Generator.postcomp` and `SymplecticGeometry.MFSet.chainsMap` in
+`SymplecticGeometry.MFSet.CellMapFamily.postcomp` and `SymplecticGeometry.MFSet.chainsMap` in
 `SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map`.
 
 ## Main definitions
