@@ -883,6 +883,18 @@ theorem toMFSet_faceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
           (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).total) := by
   rw [toMFSet_faceIso, MFSet.circleShearFaceIso_apply]
 
+/-- The first coordinate of the inverse of the face identification of the MF-set of total cells at
+a stratum `s` is the inverse of the face identification of `Y.base` at `s.1` on the first
+coordinate. -/
+theorem inv_toMFSet_faceIso_apply_fst (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
+    (q : (Y.circleCell (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1)).total) :
+    (inv (Y.toMFSet.faceIso i s) q).val.1 =
+      (inv (Y.base.faceIso i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1) q.1).val := by
+  obtain ⟨z, rfl⟩ : ∃ z, Y.toMFSet.faceIso i s z = q := ⟨_, IsIso.inv_hom_id_apply _ q⟩
+  rw [IsIso.hom_inv_id_apply, toMFSet_faceIso_apply]
+  exact (congrArg Subtype.val (IsIso.hom_inv_id_apply (Y.base.faceIso i _)
+    ⟨z.val.1, (PLCell.prod_stratum_le_iff.1 z.property).1⟩)).symm
+
 /-- The face identification of total cells of a circle MF-set commutes with the equivariant maps
 of the circle cells. -/
 @[simp]

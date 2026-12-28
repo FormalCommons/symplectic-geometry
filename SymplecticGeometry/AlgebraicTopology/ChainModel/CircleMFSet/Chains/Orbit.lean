@@ -1,0 +1,190 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
+public import TauCeti.Topology.Algebra.GroupAction.Quotient
+
+/-!
+# Equivariant chains of a circle MF-set: the orbit map to the orbit space
+
+Let `Y` be a circle MF-set and `X` a space with an action of `Circle`. An equivariant map `σ` over
+an index `i` (`SymplecticGeometry.CircleMFSet.EquivariantCellMap`) is a map from the total cell
+`Y.base.cell i × S¹` to `X × Y.space` that commutes with the translations of the circle factor.
+Since the circle acts on `X × Y.space` diagonally, the class of `σ (n, a)` in the orbit space
+`(X × Y.space)/S¹` does not depend on `a`; so `σ` determines the continuous map
+`n ↦ [σ (n, 0)]` from the base cell to the orbit space
+(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap`) [Pardon2016, §8.7].
+
+The face identifications of the MF-set of total cells `Y.toMFSet` are those of `Y.base` on the
+first coordinate and only shift the circle coordinate
+(`SymplecticGeometry.CircleMFSet.toMFSet_faceIso_apply`), so the orbit map of the restriction of
+`σ` to a face is the restriction of its orbit map.
+Hence the orbit maps form a morphism of families over `Y.base`,
+`SymplecticGeometry.CircleMFSet.orbitFamilyHom`, from the family of equivariant maps
+`Y.equivariantFamily X` to the family of continuous maps from the base cells to the orbit space,
+`Y.base.cellMapFamily (orbitRel.Quotient Circle (X × Y.space))`.
+
+It is natural in continuous equivariant maps `f : X → X'`: the morphism of families
+`SymplecticGeometry.CircleMFSet.equivariantFamilyMap` induced by `f`, followed by the orbit maps,
+is the orbit maps followed by the morphism of families of continuous maps
+`SymplecticGeometry.MFSet.cellMapFamilyMap` of the map of orbit spaces induced by `f × id`
+(`SymplecticGeometry.CircleMFSet.orbitProdMap`). The map of orbit spaces is Tau Ceti's
+`MulActionHom.orbitRelQuotientMap` of the equivariant map `f × id`, which is continuous by
+`MulActionHom.continuous_orbitRelQuotientMap`.
+
+## Main definitions
+
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap`: the orbit map of an equivariant map
+  over an index, from the base cell to the orbit space of `X × Y.space`.
+* `SymplecticGeometry.CircleMFSet.orbitFamilyHom`: the morphism of families over `Y.base` given by
+  the orbit maps.
+* `SymplecticGeometry.CircleMFSet.orbitProdMap`: the continuous map of orbit spaces
+  `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous equivariant map `f : X → X'`.
+
+## Main results
+
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.mk_map_eq_orbitMap`: the orbit of
+  `σ (n, a)` is the value of the orbit map at `n`.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_faceAt`: the orbit map of the
+  restriction to a face is the restriction of the orbit map.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_postcomp`: the orbit map of the
+  composite with a continuous equivariant map `f` is the orbit map followed by the map of orbit
+  spaces induced by `f × id`.
+* `SymplecticGeometry.CircleMFSet.equivariantFamilyMap_comp_orbitFamilyHom`: the naturality of the
+  orbit maps in continuous equivariant maps of `X`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory MulAction
+
+namespace SymplecticGeometry
+
+universe v w
+
+namespace CircleMFSet
+
+variable {Y : CircleMFSet.{v}} {X X' : Type w} [TopologicalSpace X] [TopologicalSpace X']
+  [MulAction Circle X] [MulAction Circle X']
+
+variable (Y) in
+/-- The **map of orbit spaces** `(X × Y.space)/S¹ → (X' × Y.space)/S¹` induced by a continuous
+equivariant map `f : X → X'`: the map induced by the equivariant map `f × id`. -/
+def orbitProdMap (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
+    C(orbitRel.Quotient Circle (X × Y.space), orbitRel.Quotient Circle (X' × Y.space)) where
+  toFun := (MulActionHom.prodMap ⟨f, hf⟩ (MulActionHom.id Circle)).orbitRelQuotientMap
+  continuous_toFun := MulActionHom.continuous_orbitRelQuotientMap _
+    (f.continuous.prodMap continuous_id)
+
+/-- The map of orbit spaces induced by `f` sends the orbit of `(x, y)` to the orbit of
+`(f x, y)`. -/
+@[simp]
+theorem orbitProdMap_mk (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
+    (p : X × Y.space) :
+    Y.orbitProdMap f hf (Quotient.mk _ p) = Quotient.mk _ (f p.1, p.2) :=
+  MulActionHom.orbitRelQuotientMap_mk _ p
+
+namespace EquivariantCellMap
+
+/-- The **orbit map** of an equivariant map `σ` over an index `i`: the continuous map from the
+base cell of `i` to the orbit space `(X × Y.space)/S¹` that sends `n` to the orbit of
+`σ (n, 0)`. -/
+def orbitMap {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
+    C(Y.base.cell i, orbitRel.Quotient Circle (X × Y.space)) where
+  toFun n := Quotient.mk _ (σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total))
+  continuous_toFun := continuous_quot_mk.comp
+    (σ.map.continuous.comp (continuous_id.prodMk continuous_const))
+
+/-- The orbit map of `σ` sends `n` to the orbit of `σ (n, 0)`. -/
+theorem orbitMap_apply {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (n : Y.base.cell i) :
+    σ.orbitMap n = Quotient.mk _ (σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)) :=
+  (rfl)
+
+/-- The orbit of `σ p`, for a point `p = (n, a)` of the total cell, is the value of the orbit map
+of `σ` at `n`: translating the circle coordinate moves `σ p` along its orbit. -/
+@[simp]
+theorem mk_map_eq_orbitMap {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
+    (p : (Y.circleCell i).total) :
+    (Quotient.mk _ (σ.map p) : orbitRel.Quotient Circle (X × Y.space)) = σ.orbitMap p.1 := by
+  obtain ⟨n, a⟩ := p
+  have h := σ.map_add n 0 a
+  rw [zero_add] at h
+  rw [orbitMap_apply, h]
+  exact orbitRel.Quotient.quotient_smul_eq
+
+/-- The orbit map of the restriction of `σ` to the face at a stratum `t` of the base cell is the
+orbit map of `σ`, read through the inverse of the face identification `Y.base.faceIso i t`. -/
+theorem orbitMap_faceAt {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (t : (Y.base.cell i).Idx) :
+    (σ.faceAt t).orbitMap =
+      (Y.base.cellMapFamily (orbitRel.Quotient Circle (X × Y.space))).res i t σ.orbitMap :=
+  ContinuousMap.ext fun n => by
+    rw [orbitMap_apply, faceAt_map_apply, mk_map_eq_orbitMap, inv_toMFSet_faceIso_apply_fst,
+      MFSet.cellMapFamily_res_apply]
+
+/-- The orbit map of the composite of `σ` with a continuous equivariant map `f : X → X'` is the
+orbit map of `σ` followed by the map of orbit spaces induced by `f × id`. -/
+@[simp]
+theorem orbitMap_postcomp (f : C(X, X')) (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x)
+    {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
+    (σ.postcomp f hf).orbitMap = (Y.orbitProdMap f hf).comp σ.orbitMap :=
+  ContinuousMap.ext fun n => by
+    rw [orbitMap_apply, ContinuousMap.comp_apply, orbitMap_apply, postcomp_map_apply,
+      orbitProdMap_mk]
+
+end EquivariantCellMap
+
+variable (Y X) in
+/-- The **orbit maps** of a circle MF-set `Y` on a space `X` with an action of `Circle`: the
+morphism of families over `Y.base` from the family of equivariant maps to the family of continuous
+maps from the base cells to the orbit space `(X × Y.space)/S¹`, which sends an equivariant map `σ`
+to `n ↦ [σ (n, 0)]` (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap`). -/
+def orbitFamilyHom :
+    Y.equivariantFamily X ⟶ Y.base.cellMapFamily (orbitRel.Quotient Circle (X × Y.space)) where
+  app _ σ := EquivariantCellMap.orbitMap σ
+  app_res _ t σ := EquivariantCellMap.orbitMap_faceAt σ t
+
+/-- The orbit maps send an equivariant map `σ` to its orbit map. -/
+@[simp]
+theorem orbitFamilyHom_app (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i) :
+    (Y.orbitFamilyHom X).app i σ = EquivariantCellMap.orbitMap (Y := Y) σ :=
+  (rfl)
+
+/-- The orbit maps send an equivariant map `σ` to the map `n ↦ [σ (n, 0)]`. -/
+theorem orbitFamilyHom_app_apply (i : Y.base.ι) (σ : (Y.equivariantFamily X).obj i)
+    (n : Y.base.cell i) :
+    (Y.orbitFamilyHom X).app i σ n =
+      Quotient.mk _ (EquivariantCellMap.map (X := X) σ
+        ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)) :=
+  (rfl)
+
+variable (Y) in
+/-- The orbit maps are natural in continuous equivariant maps `f : X → X'`: composing with `f` and
+then taking orbit maps is taking orbit maps and then composing with the map of orbit spaces
+induced by `f × id`. -/
+@[reassoc]
+theorem equivariantFamilyMap_comp_orbitFamilyHom (f : C(X, X'))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) :
+    Y.equivariantFamilyMap f hf ≫ Y.orbitFamilyHom X' =
+      Y.orbitFamilyHom X ≫ Y.base.cellMapFamilyMap (Y.orbitProdMap f hf) :=
+  MFSet.Family.hom_ext fun i σ => by
+    rw [MFSet.Family.comp_app, MFSet.Family.comp_app, MFSet.cellMapFamilyMap_app,
+      orbitFamilyHom_app, orbitFamilyHom_app, equivariantFamilyMap_app,
+      EquivariantCellMap.orbitMap_postcomp]
+
+end CircleMFSet
+
+end SymplecticGeometry
+
+end
