@@ -14,6 +14,7 @@ import TauCeti.Dynamics.Flow.OrbitType
 import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Topology.Compactness.Compact
 import TauCeti.Topology.Order.OrderClosed
+import SymplecticGeometry.Order.Fin.Basic
 
 /-!
 # Level points of records of broken trajectories
@@ -916,9 +917,10 @@ private theorem exists_lt_apply_mem_of_succ (hdense : Ioo (f r) (f p) ⊆ closur
   have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (lt_min hT₀l.1 (lt_add_of_pos_right _ hδ))
-    fun b hb ↦ hdense ⟨by rw [← hxk]; exact (hanti (Fin.le_last _)).trans_lt hb.1,
-      hb.2.trans_le ((min_le_left _ _).trans
-        (value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j _).2.le)⟩
+    fun b hb ↦ hdense <| by
+      rw [← hx0, ← hxk]
+      exact hanti.Ioo_succ_castSucc_subset j
+        ⟨hb.1, (hb.2.trans_le (min_le_left _ _)).trans hT₀l.2⟩
   have hglim : Tendsto g atTop (𝓝 (f (x j.succ))) := (hf.tendsto _).comp hlim
   obtain ⟨T₁, hT₁, hT₀₁⟩ := ((hglim.eventually (gt_mem_nhds hi.1)).and
     (eventually_ge_atTop T₀)).exists
@@ -938,10 +940,10 @@ private theorem exists_apply_lt_mem_of_castSucc (hdense : Ioo (f r) (f p) ⊆ cl
   have hanti := antitone_apply_of_chain hf (fun y ↦ antitone_apply_of_strictAnti (hstrict y)) hz
   obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
     (max_lt hT₀l.2 (sub_lt_self _ hδ))
-    fun b hb ↦ hdense
-      ⟨((value_apply_flow_mem_Ioo_ends_of_chain hf hstrict hxne hz hx0 hxk j _).1.trans_le
-        (le_max_left _ _)).trans hb.1,
-        by rw [← hx0]; exact hb.2.trans_le (hanti (Fin.zero_le _))⟩
+    fun b hb ↦ hdense <| by
+      rw [← hx0, ← hxk]
+      exact hanti.Ioo_succ_castSucc_subset j
+        ⟨hT₀l.1.trans ((le_max_left _ _).trans_lt hb.1), hb.2⟩
   have hglim : Tendsto g atBot (𝓝 (f (x j.castSucc))) := (hf.tendsto _).comp hlim
   obtain ⟨T₁, hT₁, hT₀₁⟩ := ((hglim.eventually (lt_mem_nhds hi.2)).and
     (eventually_le_atBot T₀)).exists
