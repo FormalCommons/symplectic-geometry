@@ -49,12 +49,12 @@ The steps are those of the theorems of the earlier files, put together:
 1. the levels are numbered by one index through `finSigmaFinEquiv`, and their limits are taken
    along one subsequence (`exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset`);
    their flow lines are the given `ℓ r i`, since a flow line is determined by its value at `0`;
-2. the trees of the sphere components of the trajectories
-   (`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`) show that
-   each limit cylinder has a limit at each of its bubbling points, so it can be made smooth
+2. each limit cylinder has a limit at every point, by the removal of singularities
+   (`IsCylinderLevelLimit.exists_tendsto_nhdsNE`), so it can be made smooth
    (`IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero`);
 3. the class theorem `exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` gives its
-   thresholds, and the trees of the sphere components are taken again with these thresholds;
+   thresholds, and with these thresholds the trees of the sphere components of the trajectories
+   are taken (`exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`);
    `exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem` gives the points and trees
    of the levels;
 4. the class identity, the energy limit `tendsto_energy_of_chain_of_bubbleLevelTree` and the
@@ -286,33 +286,9 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
   -- 1. The levels, numbered by one index, and their limits along one subsequence.
   obtain ⟨N, hN, lev, ψ₁, δ, Z, v, m, hlev, hψ₁, hδ, hlostF', hcyl⟩ :=
     exists_strictMono_isCylinderLevelLimit hω he he_inj x hE hL c ℓ hℓ hlost
-  -- 2. The trees of the sphere components, for any limits `w` of the levels and any thresholds.
-  obtain ⟨δS, hδS, HS⟩ :=
-    exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree σ hω he he_inj
-  have hS := fun (w : ∀ r, Fin (K r + 1) → ℝ × ℝ → M)
-      (hcyl : ∀ r i, IsCylinderLevelLimit e δ E₀ (fun ν ↦ x (ψ₁ ν))
-        (fun ν ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) r) (fun ν ↦ c r i (ψ₁ ν))
-        (ℓ r i) (Z r i) (w r i) (m r i)) ↦
-    HS (fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hx _) (fun ν ↦ hE _)
-      (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
-      (fun ν j ↦ c (lev j).1 (lev j).2 (ψ₁ ν)) hlostF'
-      (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2) (Z := fun j ↦ Z (lev j).1 (lev j).2)
-      (v := fun j ↦ w (lev j).1 (lev j).2) (m := fun j ↦ m (lev j).1 (lev j).2)
-      (fun j ↦ (hcyl _ _).tendsto_flowLine) (fun j ↦ (hcyl _ _).subset_univ_prod_Ico)
-      (fun j ↦ (hcyl _ _).periodic) (fun j ↦ (hcyl _ _).integrableOn)
-      (fun j ↦ (hcyl _ _).tendsto_setIntegral_ball)
-      (fun j z hz ↦ hδ.trans_le ((hcyl _ _).le_mass z hz))
-      (fun j ↦ (hcyl _ _).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp)
-  -- With any thresholds, they show that the limit cylinders have limits at their bubbling points,
-  -- so these can be made smooth.
-  have hlim : ∀ a : Σ r, Fin (K r + 1), ∀ z ∈ Z a.1 a.2,
-      ∃ q, Tendsto (v a.1 a.2) (𝓝[≠] z) (𝓝 q) := by
-    obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, -, -, -, -, -, -, -, hT⟩ :=
-      hS v hcyl (fun _ ↦ (one_pos : (0 : ℝ) < 1)) (fun _ ↦ (one_pos : (0 : ℝ) < 1))
-    exact lev.surjective.forall.2 fun j z hz ↦
-      let ⟨_, _, _, _, hTv, _⟩ := (hT j z).2.1 hz; ⟨_, hTv⟩
+  -- 2. The limit cylinders have limits at all points, so they can be made smooth.
   choose v' _ hv'per hv'smooth hv'floer _ hcyl' using
-    fun r i ↦ (hcyl r i).exists_eqOn_contMDiff_floerOperator_eq_zero (hlim ⟨r, i⟩)
+    fun r i ↦ (hcyl r i).exists_eqOn_contMDiff_floerOperator_eq_zero he he_inj
   have hconv' := fun r j ↦ (hcyl' r j).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp
   have hchain' := fun r ↦ (hchain r).comp_tendsto hψ₁.tendsto_atTop
   -- 3. The thresholds of the class theorem.
@@ -327,8 +303,20 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (congrArg (fun x ↦ periodicSolutionLoop x.2) hg₀)
     (congrArg (fun x ↦ periodicSolutionLoop x.2) hg₁)
   -- The trees of the sphere components with these thresholds.
+  obtain ⟨δS, hδS, HS⟩ :=
+    exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree σ hω he he_inj
   obtain ⟨ψ₂, kS, p, f, iS, s₀, t₀, g', ηS, SL, S, u, η', hψ₂, hp, hiS, hg', hSL, hSu, hη', hT⟩ :=
-    hS v' hcyl' (θ := δ₀) hδ₀ (θ' := fun _ ↦ η₁) (fun _ ↦ hη₁)
+    HS (fun ν ↦ x (ψ₁ ν)) (fun ν ↦ hx _) (fun ν ↦ hE _)
+      (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
+      (fun ν j ↦ c (lev j).1 (lev j).2 (ψ₁ ν)) hlostF'
+      (ℓ := fun j ↦ ℓ (lev j).1 (lev j).2) (Z := fun j ↦ Z (lev j).1 (lev j).2)
+      (v := fun j ↦ v' (lev j).1 (lev j).2) (m := fun j ↦ m (lev j).1 (lev j).2)
+      (fun j ↦ (hcyl' _ _).tendsto_flowLine) (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico)
+      (fun j ↦ (hcyl' _ _).periodic) (fun j ↦ (hcyl' _ _).integrableOn)
+      (fun j ↦ (hcyl' _ _).tendsto_setIntegral_ball)
+      (fun j z hz ↦ hδ.trans_le ((hcyl' _ _).le_mass z hz))
+      (fun j ↦ (hcyl' _ _).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp)
+      (θ := δ₀) hδ₀ (θ' := fun _ ↦ η₁) (fun _ ↦ hη₁)
   -- The points and trees of the levels.
   obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hSZ, hSP, hSroot⟩ :=
     exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
