@@ -356,16 +356,6 @@ theorem chains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {M 
 
 end Ring
 
-/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
-as there are none. -/
-theorem Generator.finsum_codimOne_eq_zero {F : Family.{u, v} Y} {M : Type*} [AddCommMonoid M]
-    (g : F.Generator 0)
-    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
-    ∑ᶠ s, f s = 0 :=
-  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
-    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
-  finsum_of_isEmpty f
-
 namespace Pairing
 
 /-! ### The cross product of chains over `ℤ` -/
@@ -564,7 +554,6 @@ theorem ιTensorObj_intChainComplexCross_f (p q n : ℕ) (h : p + q = n) :
 /-- The cross product of complexes sends the element `[g, z] ⊗ [g', w]` of the summand of degrees
 `(p, q)` of the tensor product to the product of generators `P.prod g g'`, read in degree `n`, at
 the product orientation of `z` and `w`. -/
-@[simp]
 theorem intChainComplexCross_f_ιTensorObj_tmul {p q n : ℕ} (h : p + q = n) (g : F.Generator p)
     (g' : F'.Generator q) (z : (Y.cell g.idx).orientation ⊤)
     (w : (Y'.cell g'.idx).orientation ⊤) :

@@ -285,6 +285,15 @@ theorem dim_eq_sub_one_of_codimOne {p : ℕ} (g : F.Generator p) {s : (Y.cell g.
   have := g.dim_top
   omega
 
+/-- A sum over the strata of codimension one of the cell of a generator of degree zero is zero,
+as there are none. -/
+theorem finsum_codimOne_eq_zero {M : Type*} [AddCommMonoid M] (g : F.Generator 0)
+    (f : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} → M) :
+    ∑ᶠ s, f s = 0 :=
+  have : IsEmpty {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1} :=
+    ⟨fun s => by have := g.dim_top; have := s.property; omega⟩
+  finsum_of_isEmpty f
+
 /-- If the cell of a generator of degree `p` has a stratum of codimension one, and
 `p + q = n + 1`, then `p - 1 + q = n`: the degree of the product of its face at that stratum with
 a generator of degree `q`. -/
