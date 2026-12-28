@@ -142,7 +142,8 @@ boundary atlas, followed by `j_I`, is the inclusion of the manifold boundary int
 theorem regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion (I : Finset A)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace I
-    TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph I hf).toContinuousMap ≫
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusBoundaryHomeomorph I hf)).hom ≫
         TopCat.ofHom (𝒜.regLocusBoundaryAtlasInclusion I) =
       TopCat.ofHom (ContinuousMap.subtypeVal
         (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
@@ -350,13 +351,13 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_left (I : Finset 
           ((Opens.map (actionHom (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) g)).obj V))
         x hW ≫
       (𝒜.regLocusBoundaryOrientationStalkIso k I hf x).hom ≫
-      (orientationSheafStalkIsoOfIsHomeomorph k
+      (orientationSheafStalkIsoOfHomeomorph k
           (modelWithCornersHalfSpaceOrSelf
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
           (modelWithCornersHalfSpaceOrSelf
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g).toContinuousMap
-          (Homeomorph.isHomeomorph _) (𝒜.regLocusBoundaryHomeomorph I hf x)).hom := by
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g)
+          (𝒜.regLocusBoundaryHomeomorph I hf x)).hom := by
   let := 𝒜.regLocusChartedSpace I
   let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   rw [EquivariantStructure.pushforward_iso_hom_app, TopCat.Sheaf.pushforwardObjObjIso_hom_def,
@@ -368,10 +369,12 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_left (I : Finset 
   -- with `Category.assoc` does not see them
   refine (whisker_eq _ ((Category.assoc _ _ _).trans ?_)).trans ((Category.assoc _ _ _).symm.trans
     ((eq_whisker (𝒜.regLocusOrientationSheafBoundaryMap_app_germ k I hf _ x hW)
-      (orientationSheafStalkIsoOfIsHomeomorph k _ _
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g).toContinuousMap
-        (Homeomorph.isHomeomorph _) (𝒜.regLocusBoundaryHomeomorph I hf x)).hom).trans ?_))
-  · exact (whisker_eq _
+      (orientationSheafStalkIsoOfHomeomorph k _ _
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct I g)
+        (𝒜.regLocusBoundaryHomeomorph I hf x)).hom).trans ?_))
+  · -- the germ lemma of the equivariant structure has the transports in the `IsHomeomorph` form
+    rw [orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph]
+    exact (whisker_eq _
       (orientationSheafEquivariantStructure_iso_hom_app_germ k _ _ g _ _ hx)).trans
         (TopCat.Presheaf.germ_res'_assoc _ _ _ _ _)
   · exact (Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
@@ -413,7 +416,7 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
         ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
           ((Opens.map (actionHom (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) g)).obj V))
         x hW ≫
-      (orientationSheafStalkIsoOfIsHomeomorph k
+      (orientationSheafStalkIsoOfHomeomorph k
         𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
           ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
         𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
@@ -421,8 +424,7 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
         ((𝒜.regLocusAct I g).restrictModelWithCornersBoundary
           ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf)
           ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf)
-          rfl).toContinuousMap
-        (Homeomorph.isHomeomorph _) x).hom ≫
+          rfl) x).hom ≫
       (𝒜.regLocusBoundaryOrientationStalkIso k I hf
         ((𝒜.regLocusAct I g).restrictModelWithCornersBoundary
           ((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf)
@@ -461,12 +463,11 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
       (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm]
   erw [Category.assoc (TopCat.Presheaf.germ _ _ _ _)]
   refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
-  -- the germ lemma, with the transports of `𝒜.regLocusAct I g` in the `IsHomeomorph` form of
-  -- this statement
   have hG := orientationSheafBoundaryMap_germ_homeomorph k hf
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusAct I g) V x hV
-  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
-    orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hG
+  -- the transport of `𝒜.regLocusAct I g` in the goal comes from the equivariant structure, in
+  -- the `IsHomeomorph` form
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def] at hG
   exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
     ((eq_whisker hG.symm _).trans ((Category.assoc _ _ _).trans
       (whisker_eq _ (Category.assoc _ _ _))))
@@ -518,9 +519,6 @@ theorem isHom_regLocusOrientationSheafBoundaryMap (I : Finset A) :
       (Eq.trans ?_ ((Category.assoc _ _ _).trans
         (𝒜.germ_isHom_regLocusOrientationSheafBoundaryMap_right k I hf g V x hx hW)).symm))
   rw [regLocusBoundaryOrientationStalkIso_hom_comp_act]
-  -- `rfl`: the two sides differ only in the charted-space instances, the local definitions of this
-  -- proof on one side and their values, from the statements of the two steps, on the other
-  rfl
 
 /-- **The boundary map of the orientation sheaf of `X_I^reg` is an isomorphism on stalks** at the
 points `j_I y` of the regular locus of the boundary atlas. Such a point is the image of the
