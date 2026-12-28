@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.StdSimplex
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 public import SymplecticGeometry.Topology.PL.Triangulation.Circle
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.CircleGluing
+import SymplecticGeometry.Analysis.SpecialFunctions.Complex.Circle
 import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
 import SymplecticGeometry.Topology.FiberBundle.SerreFibration
 
@@ -113,8 +114,7 @@ theorem exists_lift_simplex_smul_of_faces (hE : HasPrincipalOrbitBundle Circle E
     obtain ⟨k, hk, hkg⟩ := hshift V W hWV hV
     convert hk using 1
     funext x
-    refine sub_eq_of_eq_add (AddCircle.injective_toCircle one_ne_zero ?_)
-    refine IsCancelSMul.right_cancel _ _ (s x.val) ?_
+    refine sub_eq_of_eq_add ((AddCircle.toCircle_smul_left_inj one_ne_zero (x := s x.val)).1 ?_)
     rw [AddCircle.toCircle_add, mul_smul, hθ' W (ne_top_of_le_ne_top hV hWV), hkg]
     exact hθ' V hV _
   obtain ⟨Θ, hΘ⟩ := exists_continuousMap_addCircle_isPLMap_sub_simplex θ'
