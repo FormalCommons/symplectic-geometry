@@ -261,6 +261,14 @@ theorem markVector_def (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
     C.markVector M m v i = C.transitionMatrix M v (C.marking.point i).1 *ᵥ m i :=
   (rfl)
 
+/-- The vectors of the marks of a tree with other marks on the components of `C` are computed
+with the transition matrices of `C`. -/
+theorem markVector_withMarking {L' : Type*} (mk : Marking C.data L')
+    (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (m : L' → Fin 2 → R) (v : C.V)
+    (i : L') :
+    (C.withMarking mk).markVector M m v i = C.transitionMatrix M v (mk.point i).1 *ᵥ m i :=
+  (rfl)
+
 /-- On the component of the mark, its vector is its homogeneous coordinates `m i`. -/
 @[simp]
 theorem markVector_fst (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
@@ -565,6 +573,14 @@ theorem branchMatrix_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R
     (τ : C.Flag → R) (e : (serreGraph C.data).E) :
     C.branchMatrix Z τ e =
       Z e * !![0, τ e.1; 1, 0] * (Z ((serreGraph C.data).rev e)).adjugate :=
+  (rfl)
+
+/-- The branch matrices of a tree with other marks on the gluing data of `C` are those of
+`C`. -/
+@[simp]
+theorem branchMatrix_withMarking {L' : Type*} (mk : Marking C.data L')
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (τ : C.Flag → R) :
+    (C.withMarking mk).branchMatrix Z τ = C.branchMatrix Z τ :=
   (rfl)
 
 /-- The determinant of a branch matrix is `-τ f * (det (Z e) * det (Z e'))`, with `e'` the reverse

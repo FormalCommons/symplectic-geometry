@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 public import TauCeti.Topology.Compactification.OnePoint.Division
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -77,6 +78,13 @@ along the stratum, the vectors of the marks span the projections in the deformat
 stratum, so the cross ratios of the plumbing are those of `TreeCurve.stratumDeform C s hs`
 (`TreeCurve.plumbCrossRatios_eq_crossRatios_stratumDeform`) and the plumbing is the point of that
 stable tree (`TreeCurve.plumb_eq_toModuli_stratumDeform`).
+
+For the tree `C.markAt v z hz` with a new mark at a point `z` of `v` that is not special
+(`StableCurve/MarkAtPoint.lean`), the vectors of the marks do not depend on `z`
+(`TreeCurve.markVector_markAt_congr`), and neither do the numerators and denominators of their
+cross ratios. Moving `z` changes no comparison between the projections of the marks, so it does
+not change `plumbComponent` either (`TreeCurve.plumbComponent_markAt_congr`, from
+`TreeCurve.plumbComponent_withMarking_congr` for any two markings with the same comparisons).
 
 ## Main definitions
 
@@ -475,6 +483,12 @@ def plumbComponent (q : Fin 4 ↪ L) : C.V :=
   (C.exists_pairwise_ne_pointToward q).choose
 
 omit [Fintype L] in
+/-- The definition of the component on which the cross ratio of a quadruple is computed. -/
+theorem plumbComponent_def (q : Fin 4 ↪ L) :
+    C.plumbComponent q = (C.exists_pairwise_ne_pointToward q).choose :=
+  (rfl)
+
+omit [Fintype L] in
 /-- The projections of the marks of `q 0`, `q 1`, `q 2` onto `plumbComponent C q` are pairwise
 distinct. -/
 theorem pairwise_ne_pointToward_plumbComponent (q : Fin 4 ↪ L) :
@@ -830,6 +844,77 @@ theorem crossRatios_plumb (hC : C.IsStable) (q : Fin 4 ↪ L) :
   exact C.crossRatioNum_ne_zero_or_crossRatioDen_ne_zero h3 h.1 h.2.1 h.2.2
 
 end Plumb
+
+/-! ### A new mark at a point that is not special -/
+
+section MarkAt
+
+open Matrix
+
+variable {L' : Type*}
+
+/-- **Trees with the same comparisons of projections have the same `plumbComponent`.** For two
+markings of the gluing data of `C`, if two projections of marks onto a component agree for one
+marking exactly when they agree for the other, the component on which the cross ratio of a
+quadruple is computed is the same for both trees. -/
+theorem plumbComponent_withMarking_congr {mk mk' : Marking C.data L'}
+    (h : ∀ w a b, (C.withMarking mk).pointToward w a = (C.withMarking mk).pointToward w b ↔
+      (C.withMarking mk').pointToward w a = (C.withMarking mk').pointToward w b)
+    (q : Fin 4 ↪ L') :
+    (C.withMarking mk).plumbComponent q = (C.withMarking mk').plumbComponent q := by
+  rw [plumbComponent_def, plumbComponent_def]
+  congr 1
+  funext w
+  simp only [ne_eq, h]
+
+variable (v : C.V) {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+  (hz' : z' ∉ C.marking.specialPoints v) {R : Type*} [CommRing R]
+  (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+
+/-- The vector of an old mark `some l` of the tree with a new mark is that of the mark `l`
+of `C`. -/
+@[simp]
+theorem markVector_markAt_some (m : Option L → Fin 2 → R) (u : C.V) (l : L) :
+    (C.markAt v z hz).markVector M m u (.some l) = C.markVector M (fun l ↦ m (.some l)) u l := by
+  rw [markVector_withMarking, Marking.point_optionElim_some, markVector_def]
+
+/-- The vector of the new mark `none` on a component `u` is its coordinates carried from the
+component `v` that carries it by the transition matrix. -/
+@[simp]
+theorem markVector_markAt_none (m : Option L → Fin 2 → R) (u : C.V) :
+    (C.markAt v z hz).markVector M m u none = C.transitionMatrix M u v *ᵥ m none := by
+  rw [markVector_withMarking, Marking.point_optionElim_none]
+
+include hz' in
+/-- The vectors of the marks of the tree with a new mark on `v` do not depend on where on `v`
+the new mark is. -/
+theorem markVector_markAt_congr (m : Option L → Fin 2 → R) (u : C.V) (o : Option L) :
+    (C.markAt v z hz).markVector M m u o = (C.markAt v z' hz').markVector M m u o := by
+  rcases o with _ | l <;> simp only [markVector_markAt_none, markVector_markAt_some]
+
+include hz' in
+/-- The numerators of the cross ratios of the tree with a new mark on `v` do not depend on where
+on `v` the new mark is. -/
+theorem crossRatioNum_markAt_congr (m : Option L → Fin 2 → R) (u : C.V)
+    (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).crossRatioNum M m u q = (C.markAt v z' hz').crossRatioNum M m u q := by
+  simp only [crossRatioNum_def, C.markVector_markAt_congr v hz hz' M]
+
+include hz' in
+/-- The denominators of the cross ratios of the tree with a new mark on `v` do not depend on
+where on `v` the new mark is. -/
+theorem crossRatioDen_markAt_congr (m : Option L → Fin 2 → R) (u : C.V)
+    (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).crossRatioDen M m u q = (C.markAt v z' hz').crossRatioDen M m u q := by
+  simp only [crossRatioDen_def, C.markVector_markAt_congr v hz hz' M]
+
+/-- The component on which the cross ratio of a quadruple of the tree with a new mark on `v` is
+computed does not depend on where on `v` the new mark is. -/
+theorem plumbComponent_markAt_congr (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).plumbComponent q = (C.markAt v z' hz').plumbComponent q :=
+  C.plumbComponent_withMarking_congr (C.pointToward_markAt_eq_iff_congr v z hz hz') q
+
+end MarkAt
 
 end TreeCurve
 
