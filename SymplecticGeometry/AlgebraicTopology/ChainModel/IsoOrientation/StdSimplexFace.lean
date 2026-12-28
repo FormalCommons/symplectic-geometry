@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Face.Basic
-import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 
 /-!
 # Standard orientations on the faces of the standard simplex
