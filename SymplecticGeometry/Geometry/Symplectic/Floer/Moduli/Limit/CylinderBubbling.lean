@@ -159,7 +159,7 @@ structure IsCylinderLevelLimit (e : M → F) (δ E₀ : ℝ)
   tendsto_flowLine : Tendsto (fun j ↦ (x (ψ j)).flowLine (i (ψ j)) (c (ψ j))) atTop (𝓝 (ℓ 0))
   /-- The bubbling points lie in the strip `ℝ × [0, 1)`. -/
   subset_univ_prod_Ico : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1
-  /-- There are at most `E₀ / δ` bubbling points. -/
+  /-- The number of bubbling points, times `δ`, is at most `E₀`. -/
   card_mul_le : Z.card * δ ≤ E₀
   /-- Every disc about a bubbling point eventually carries energy at least `δ`. -/
   le_setIntegral_ball : ∀ z ∈ Z, ∀ ε > 0, ∀ᶠ j in atTop, δ ≤ ∫ y in ball z ε,
