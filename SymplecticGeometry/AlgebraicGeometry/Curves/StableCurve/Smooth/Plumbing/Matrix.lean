@@ -86,10 +86,10 @@ special points of a component have independent coordinates
 (`TreeCurve.markVector_branchMatrix_zero_ne_zero`), a condition that is open in continuous
 families of coordinates (`TreeCurve.eventually_eq_of_det_eq_zero`). Independence of the vectors
 of two marks does not depend on the component when the matrices of a branch and of its reverse
-multiply to a nonzero scalar (`TreeCurve.det_markVector_ne_zero_of_det_markVector_ne_zero`). The branch matrices depend continuously on `(Z, τ)`
-(`TreeCurve.continuous_branchMatrix`). In the coordinates `adjugate (Z e) *ᵥ v` at the two ends of
-its branch, the branch matrix of `e` is `u' ↦ τ f / u'`
-(`TreeCurve.adjugate_mulVec_branchMatrix_mulVec`).
+multiply to a nonzero scalar (`TreeCurve.det_markVector_ne_zero_of_det_markVector_ne_zero`).
+The branch matrices depend continuously on `(Z, τ)` (`TreeCurve.continuous_branchMatrix`). In
+the coordinates `adjugate (Z e) *ᵥ v` at the two ends of its branch, the branch matrix of `e` is
+`u' ↦ τ f / u'` (`TreeCurve.adjugate_mulVec_branchMatrix_mulVec`).
 
 The plumbing matrices are the case of affine coordinates `Z e = !![1, x (.inl e); 0, 1]`
 (`TreeCurve.branchMatrix_eq_plumbingMatrix`, and

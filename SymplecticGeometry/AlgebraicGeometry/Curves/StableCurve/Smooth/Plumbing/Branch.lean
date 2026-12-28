@@ -614,8 +614,11 @@ theorem pointToward_eq_or_of_det_markVector_branchMatrix_zero_eq_zero {v : C.V} 
 
 include hy hZ in
 /-- **At gluing parameters `0`, the numerator and the denominator of a cross ratio do not vanish
-together**, for coordinates `y` of the special points under which only the marks of `i₀` and `j₀`
-may have dependent coordinates on one component. -/
+together.** Let `y` be homogeneous coordinates of the special points with
+`y (.inl e) = Z e *ᵥ ![0, 1]`, such that two distinct special points of one component have
+independent coordinates unless they are the marks of `i₀` and `j₀`. Then for the branch matrices
+with all gluing parameters `0`, the numerator or the denominator of the cross ratio of the vectors
+of the marks of a quadruple `q` on `plumbComponent C q` is nonzero. -/
 theorem crossRatioNum_ne_zero_or_crossRatioDen_ne_zero_branchMatrix_zero (q : Fin 4 ↪ L) :
     C.crossRatioNum (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 ∨
       C.crossRatioDen (C.branchMatrix Z 0) (fun j ↦ y (.inr j)) (C.plumbComponent q) q ≠ 0 := by
