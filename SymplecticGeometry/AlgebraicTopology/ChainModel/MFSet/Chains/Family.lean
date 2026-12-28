@@ -1132,6 +1132,22 @@ theorem intChainComplexMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
   congr 1
   exact funext (intChainsMap_categoryComp φ ψ)
 
+variable (F) in
+/-- The map of complexes of chains over `ℤ` induced by the identity morphism
+`SymplecticGeometry.MFSet.Family.Hom.id` is the identity:
+`SymplecticGeometry.MFSet.Family.intChainComplexMap_id` for `Hom.id F`. -/
+@[simp]
+theorem intChainComplexMap_homId : intChainComplexMap (Hom.id F) = 𝟙 F.intChainComplex :=
+  intChainComplexMap_id F
+
+/-- The map of complexes of chains over `ℤ` induced by a composite `φ.comp ψ` of morphisms of
+families is the composite of the maps of complexes:
+`SymplecticGeometry.MFSet.Family.intChainComplexMap_comp` for `Hom.comp`. -/
+@[simp]
+theorem intChainComplexMap_homComp (φ : F.Hom G) (ψ : G.Hom H) :
+    intChainComplexMap (φ.comp ψ) = intChainComplexMap φ ≫ intChainComplexMap ψ :=
+  intChainComplexMap_comp φ ψ
+
 section Chains
 
 open scoped TensorProduct
@@ -1208,6 +1224,23 @@ theorem chainsMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
   -- The chains over `R` are the image of the chains over `ℤ`
   -- (`chains_eq_mapHomologicalComplex`), by definition.
   rfl
+
+variable (F R) in
+/-- The map of chains over `R` induced by the identity morphism
+`SymplecticGeometry.MFSet.Family.Hom.id` is the identity:
+`SymplecticGeometry.MFSet.Family.chainsMap_id` for `Hom.id F`. -/
+@[simp]
+theorem chainsMap_homId : chainsMap R (Hom.id F) = 𝟙 (F.chains R) :=
+  chainsMap_id F R
+
+variable (R) in
+/-- The map of chains over `R` induced by a composite `φ.comp ψ` of morphisms of families is the
+composite of the maps of chains: `SymplecticGeometry.MFSet.Family.chainsMap_comp` for
+`Hom.comp`. -/
+@[simp]
+theorem chainsMap_homComp (φ : F.Hom G) (ψ : G.Hom H) :
+    chainsMap R (φ.comp ψ) = chainsMap R φ ≫ chainsMap R ψ :=
+  chainsMap_comp R φ ψ
 
 variable (Y R) in
 /-- The **chains over `R` of the families over an MF-set `Y`, as a functor**: it sends a family
