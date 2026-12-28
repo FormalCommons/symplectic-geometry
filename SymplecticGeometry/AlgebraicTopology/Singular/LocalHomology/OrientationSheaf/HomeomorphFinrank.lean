@@ -46,6 +46,12 @@ change of degree from `dim E₁` to `dim E₂` followed by the map of local homo
 From this, for homeomorphisms `a` of `M` and `b` of `N` with `φ ∘ a = b ∘ φ`, the stalk
 isomorphisms commute with those of `a` and `b` at points of the interior of `M`
 (`orientationSheafStalkIsoOfFinrankEq_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`).
+For a homeomorphism `φ : M ≃ₜ N` the stalk isomorphisms of
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` are
+`SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`, with their germ lemma, their
+comparison `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_eq` with the first form, and the same
+naturality for homeomorphisms `a : M ≃ₜ M` and `b : N ≃ₜ N`, the theorem
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`
 
 When `M` carries charts on models `I₁` and `I₂` on `E₁` and `E₂` with the same manifold interior,
 its two orientation sheaves are equal
