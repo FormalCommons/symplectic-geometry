@@ -327,9 +327,7 @@ theorem IsBrokenEndChainsChart.brokenTrajectoryLevelPoint_chainLevelPoints_eq_le
   set φ := negGradientFlow g hf
   set τ := φ.levelCrossingTime f β p
   have hτ : f (φ τ p) = β :=
-    Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-      (hf.continuous.comp (φ.continuous_eval_const p)) hf.continuous.continuousAt
-      hf.continuous.continuousAt hpc hβ
+    hf.continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hpc hβ
   refine ⟨hτ, ?_⟩
   have hz : φ τ p ∈ D.chainOrbits (e q : Chains M (n + 1)) :=
     D.isInvariant_chainOrbits (fun j ↦ hcrit j (by omega)) τ hp
