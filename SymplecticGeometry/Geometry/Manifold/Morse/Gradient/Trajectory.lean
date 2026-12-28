@@ -12,7 +12,6 @@ public import TauCeti.Dynamics.Flow.ConnectingOrbit
 public import TauCeti.Dynamics.Flow.LevelCrossing
 public import TauCeti.Geometry.Manifold.PullbackGroupoid
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
-import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
@@ -57,8 +56,6 @@ For `f` of class `C^(n+1)`, `1 ≤ n`, the flow also moves the slices smoothly:
   (`TauCeti.contMDiffAt_flow_levelCrossingTime`, in
   `SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing`), since `df (-∇f) < 0` off the
   critical points;
-* that map carries `Wᵘ(a) ∩ Wˢ(b)` into the level slice at `c'`
-  (`SymplecticGeometry.mapsTo_negGradientFlow_levelCrossingTime`);
 * the derivative at a point of `Wᵘ(a) ∩ Wˢ(b)` of that map has kernel the line through the
   velocity `-∇f` (`SymplecticGeometry.ker_mfderiv_negGradientFlow_levelCrossingTime`, by
   `TauCeti.ker_mfderiv_flow_levelCrossingTime`);
@@ -260,20 +257,6 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hfn.of_le le_self_add) _)
     (hgv ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz))
-
-/-- **Flowing to a level lands on the level slice.** For `f b < c' < f a`, the map
-`y ↦ φ (Flow.levelCrossingTime φ f c' y) y`, which follows each orbit of the negative gradient flow
-`φ` to the level `{f = c'}`, maps `Wᵘ(a) ∩ Wˢ(b)` into the level slice
-`Wᵘ(a) ∩ Wˢ(b) ∩ f ⁻¹' {c'}`. -/
-theorem mapsTo_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    (hc' : f b < c' ∧ c' < f a) :
-    MapsTo
-      (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
-      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b)
-      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
-        f ⁻¹' {c'}) := fun _ hy ↦
-  ⟨(negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hy,
-    hf.continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hy hc'⟩
 
 /-- **The kernel of the derivative of the map to a level.** Let `z` be a point whose orbit under
 the negative gradient flow `φ` of `f` runs from `a` to `b ≠ a`, and `f b < c' < f a`. Then the

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import TauCeti.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Trajectory
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.TangentCone.Basic
@@ -26,7 +27,7 @@ the slices is used.
 This file shows that the derivative of `ψ` at `z` restricts to a linear isomorphism from the
 tangent space of `Σ_c` at `z` onto that of `Σ_{c'}` at `ψ z`. It maps the first into the second
 because `ψ` is differentiable at `z` and maps `Σ_c` into `Σ_{c'}`
-(`SymplecticGeometry.mapsTo_negGradientFlow_levelCrossingTime`), and Tau Ceti's
+(`Continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet`), and Tau Ceti's
 `HasMFDerivWithinAt.map_span_mtangentConeAt_le` carries tangent cones along. It is injective
 there because the kernel of the derivative is the line through the velocity `-∇f z`
 (`SymplecticGeometry.ker_mfderiv_negGradientFlow_levelCrossingTime`), on which `df_z` does not
@@ -96,7 +97,7 @@ theorem map_span_mtangentConeAt_level_le_negGradientFlow_levelCrossingTime (hpq 
     hc').mdifferentiableAt one_ne_zero
   refine (hψ.hasMFDerivAt.hasMFDerivWithinAt.map_span_mtangentConeAt_le).trans
     (Submodule.span_mono (mtangentConeAt_mono ?_ _))
-  exact ((mapsTo_negGradientFlow_levelCrossingTime g hf hc').mono_left
+  exact ((hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc').mono_left
     inter_subset_left).image_subset
 
 namespace IsMorseSmaleGradient
@@ -166,7 +167,7 @@ noncomputable def levelSliceTangentEquiv (hpq : p ≠ q) (hc' : f q < c' ∧ c' 
     (h.disjoint_span_mtangentConeAt_level_ker_mfderiv hf hp hq hpq hc' hz)
   L.linearEquivOfInjective hinj
     (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_eq hf hp hq hpq hz
-      (mapsTo_negGradientFlow_levelCrossingTime g hf hc' hz.1))
+      (hf.continuous.mapsTo_flow_levelCrossingTime_unstableSet_inter_stableSet hc' hz.1))
 
 /-- `SymplecticGeometry.IsMorseSmaleGradient.levelSliceTangentEquiv` is the derivative at `z` of
 the map `y ↦ φ (Flow.levelCrossingTime φ f c' y) y` on the tangent vectors of the level slice. -/
