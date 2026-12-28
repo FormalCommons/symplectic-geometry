@@ -31,7 +31,7 @@ shears that relate them.
   circle coordinates, followed by a reordering of the factors.
 * The product of three circle cells is **associative up to a shear**: after the circle cell
   `(X × X') × X''` is composed with the associator `(Y × Y') × Y'' ≃ Y × (Y' × Y'')`
-  (`SymplecticGeometry.CircleCell.postcomp`, in `Cell.lean`), the map
+  (`SymplecticGeometry.CircleCell.postcomp`, in `CircleMFSet/Cell.lean`), the map
   `((n, n', u), n'', v) ↦ ((n, (n', n'', v)), u + v)` of bases, with shift `0`, is a morphism of
   circle cells to `X × (X' × X'')` (`SymplecticGeometry.CircleCell.prodAssoc`). Its isomorphism of
   total cells is compatible with the isomorphisms `prodTotalIso` and the associator of products
