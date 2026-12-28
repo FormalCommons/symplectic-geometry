@@ -35,7 +35,9 @@ For branch matrices `M p` and homogeneous coordinates `m p` of the marks that de
 on a parameter `p` in any topological space, the vectors of the marks depend continuously on `p`
 (`TreeCurve.continuous_markVector`, in `Smooth/Plumbing/Matrix.lean`), and so do the numerators
 and the denominators of their cross ratios (`TreeCurve.continuous_crossRatioNum`,
-`TreeCurve.continuous_crossRatioDen`). Since `projDiv ↑a ↑b` is `OnePoint.ofHomogeneous ![a, b]`,
+`TreeCurve.continuous_crossRatioDen`); for fixed complex branch matrices, these are `C^n` in a `C^n`
+family of coordinates of the marks (`TreeCurve.contDiff_crossRatioNum`,
+`TreeCurve.contDiff_crossRatioDen`). Since `projDiv ↑a ↑b` is `OnePoint.ofHomogeneous ![a, b]`,
 which is continuous away from `0`, the quotient `projDiv` of the numerator by the denominator is
 continuous at every parameter where they do not both vanish
 (`TreeCurve.continuousAt_projDiv_crossRatioNum_of_ne_zero`,
@@ -373,6 +375,30 @@ theorem continuous_crossRatioDen (hM : Continuous M) (hm : Continuous m) (w : C.
   exact (C.continuous_det_markVector hM hm w _ _).mul (C.continuous_det_markVector hM hm w _ _)
 
 end Continuity
+
+/-! ### Smoothness of the numerator and the denominator in the coordinates of the marks -/
+
+section ContDiff
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ] {E : Type*}
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E] {n : WithTop ℕ∞}
+  (M : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) {m : E → L → Fin 2 → ℂ}
+
+/-- For fixed branch matrices `M`, the numerator of the cross ratio of four marks on a component
+is `C^n` in a family `m` of homogeneous coordinates of the marks that is `C^n` at every mark. -/
+theorem contDiff_crossRatioNum (hm : ∀ i, ContDiff 𝕜 n fun x ↦ m x i) (w : C.V)
+    (q : Fin 4 ↪ L) : ContDiff 𝕜 n fun x ↦ C.crossRatioNum M (m x) w q := by
+  simp only [crossRatioNum_def]
+  exact (C.contDiff_det_markVector M hm w _ _).mul (C.contDiff_det_markVector M hm w _ _)
+
+/-- For fixed branch matrices `M`, the denominator of the cross ratio of four marks on a component
+is `C^n` in a family `m` of homogeneous coordinates of the marks that is `C^n` at every mark. -/
+theorem contDiff_crossRatioDen (hm : ∀ i, ContDiff 𝕜 n fun x ↦ m x i) (w : C.V)
+    (q : Fin 4 ↪ L) : ContDiff 𝕜 n fun x ↦ C.crossRatioDen M (m x) w q := by
+  simp only [crossRatioDen_def]
+  exact (C.contDiff_det_markVector M hm w _ _).mul (C.contDiff_det_markVector M hm w _ _)
+
+end ContDiff
 
 /-! ### Continuity and moduli-set membership of the cross ratios for continuous families -/
 
