@@ -118,7 +118,7 @@ theorem isPLMap_winding (d : ℤ) :
     ext x
     rw [winding_apply, windingLift_apply, windingForm_apply]
   rw [h]
-  exact isPLMap_addCircle_stdSimplex_continuousAffineMap (windingForm d)
+  exact OrderedTriangulation.isPLMap_addCircle_stdSimplex_continuousAffineMap (windingForm d)
 
 /-- The winding map of degree `d` is continuous. -/
 theorem continuous_winding (d : ℤ) : Continuous (winding.{u} d) :=

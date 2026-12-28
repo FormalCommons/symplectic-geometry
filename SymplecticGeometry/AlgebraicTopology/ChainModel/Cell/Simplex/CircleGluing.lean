@@ -198,7 +198,7 @@ theorem exists_continuousMap_addCircle_eqOn_isPLMap_sub_stdSimplex_edge
   set H : stdSimplex ι → AddCircle (1 : ℝ) := fun y =>
     (K (Convexity.StdSimplex.weights y) : AddCircle (1 : ℝ))
   have hH : (stdSimplex ι).triangulation.IsPLMap OrderedTriangulation.addCircle H :=
-    isPLMap_addCircle_stdSimplex_continuousAffineMap K
+    OrderedTriangulation.isPLMap_addCircle_stdSimplex_continuousAffineMap K
   -- The lift `K - G` of the correction `H - (Θ - θ)` on the edge vanishes at both vertices, which
   -- are the only points of the edge in the faces `|V|`, `V ∈ S`.
   obtain ⟨g, hg⟩ : ∃ g : C((stdSimplex ι).face T, ℝ),
