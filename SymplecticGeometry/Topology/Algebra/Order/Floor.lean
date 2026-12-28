@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Set.Countable
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import TauCeti.Algebra.Ring.Periodic
 import TauCeti.MeasureTheory.Measure.BubblingSet
@@ -18,7 +19,8 @@ Read the plane `ℝ × ℝ` as the universal cover of the cylinder `ℝ × (ℝ 
 plane, the points other than `z` do not lie over a given finite set `Z`: the points of `Z` other
 than `(z.1, Int.fract z.2)` are at positive distance from it on the cylinder, and the other lifts
 of `(z.1, Int.fract z.2)` are at distance at least `1` from `z`. It also carries a limit of a map
-of period one in the second coordinate from `(z.1, Int.fract z.2)` over to `z`.
+of period one in the second coordinate from `(z.1, Int.fract z.2)` over to `z`, and shows that
+the points over a countable set form a countable set.
 
 ## Main results
 
@@ -28,6 +30,8 @@ of period one in the second coordinate from `(z.1, Int.fract z.2)` over to `z`.
   second coordinate that tends to `q` at `(z.1, Int.fract z.2)` tends to `q` at `z`.
 * `SymplecticGeometry.exists_forall_mem_Ioo_and_mem_of_fract_mem`: a finite set `Z` of points of
   `ℝ × [0, 1)` lies in an open strip `c < y.2 < c + 1` whose closure holds no other point over `Z`.
+* `SymplecticGeometry.countable_setOf_fract_snd_mem`: the points `y` with `(y.1, Int.fract y.2)`
+  in a countable set `Z` form a countable set.
 
 The first proof applies Tau Ceti's `TauCeti.isOpen_setOf_fract_snd_notMem` to `Z` without
 `(z.1, Int.fract z.2)`. The second translates by `(0, ⌊z.2⌋)` and takes the integer periods from
@@ -120,6 +124,17 @@ theorem exists_forall_mem_Ioo_and_mem_of_fract_mem {Z : Finset (ℝ × ℝ)}
     rwa [hy'] at hmem
   · have : (1 : ℝ) ≤ ⌊y.2⌋ := by exact_mod_cast hn
     linarith [hy.2, Int.fract_nonneg y.2]
+
+/-- The points `y` of the plane with `(y.1, Int.fract y.2)` in a countable set `Z` form a countable
+set: they are the translates `z + (0, n)`, `z ∈ Z`, `n ∈ ℤ`. -/
+theorem countable_setOf_fract_snd_mem {Z : Set (ℝ × ℝ)} (hZ : Z.Countable) :
+    {y : ℝ × ℝ | (y.1, Int.fract y.2) ∈ Z}.Countable := by
+  refine ((hZ.prod (countable_univ (α := ℤ))).image
+    fun p : (ℝ × ℝ) × ℤ ↦ p.1 + ((0 : ℝ), (p.2 : ℝ))).mono fun y hy ↦ ?_
+  refine ⟨((y.1, Int.fract y.2), ⌊y.2⌋), ⟨hy, mem_univ _⟩, ?_⟩
+  ext
+  · simp
+  · simp [Int.fract_add_floor]
 
 end SymplecticGeometry
 
