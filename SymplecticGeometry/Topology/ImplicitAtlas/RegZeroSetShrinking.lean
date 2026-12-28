@@ -26,7 +26,8 @@ the maps are homeomorphisms.
   open embedding (`isOpenEmbedding_regLocusMap`) that intertwines the actions of `Γ_I`
   (`regLocusMap_regLocusAct`). The two regular loci are modelled on the same space, since
   `TauCeti.ImplicitAtlasWithBoundary.regLocusDim` depends only on the obstruction spaces and the
-  virtual dimension (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`).
+  virtual dimension (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`, in
+  `SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart`).
 * `TauCeti.ImplicitAtlas.Core.Shrinking.regZeroSetMap`: the map `Z'_I → Z_I`, an open embedding
   (`isOpenEmbedding_regZeroSetMap`), since `Z'_I` is the preimage of `Z_I`
   (`regLocusMap_mem_regZeroSet_iff`). It commutes with the inclusions in the regular loci
@@ -59,30 +60,6 @@ open Set Topology CategoryTheory TopCat
 
 universe w
 
-namespace TauCeti.ImplicitAtlasWithBoundary
-
-/-- The dimension `regLocusDim I` of the regular locus at `I` depends only on the obstruction
-spaces `E_α` and on the virtual dimension `d`, so two atlases with the same `E` and `d` have the
-same one. -/
-theorem regLocusDim_eq_regLocusDim {A : Type*} [DecidableEq A]
-    {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-    [∀ α, FiniteDimensional ℝ (E α)] {d : ℤ}
-    {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-    {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-    {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-    {X : Type*} [TopologicalSpace X] {bd : Set X}
-    {Γ' : A → Type*} [∀ α, Group (Γ' α)] [∀ α, Finite (Γ' α)]
-    {ρ' : ∀ α, Representation ℝ (Γ' α) (E α)}
-    {T' : Finset A → Type*} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
-    {act' : ∀ I : Finset A, ((α : I) → Γ' α) →* (T' I ≃ₜ T' I)}
-    {X' : Type*} [TopologicalSpace X'] {bd' : Set X'}
-    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-    (𝒜' : ImplicitAtlasWithBoundary Γ' E ρ' T' act' X' bd' d) (I : Finset A) :
-    𝒜'.regLocusDim I = 𝒜.regLocusDim I := by
-  rw [regLocusDim_def, regLocusDim_def]
-
-end TauCeti.ImplicitAtlasWithBoundary
-
 namespace TauCeti.ImplicitAtlas.Core.Shrinking
 
 section
@@ -100,10 +77,9 @@ variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
 
 /-- The restriction `X'_I^reg → X_I^reg` of the open embedding `ι_I : X'_I → X_I` of a shrinking
 to the regular loci. -/
-def regLocusMap (I : Finset A) : C(𝒜'.regLocus I, 𝒜.regLocus I) where
-  toFun x := ⟨S.thickeningMap I x, S.regLocus_subset_preimage_regLocus I x.property⟩
-  continuous_toFun :=
-    ((S.isOpenEmbedding_thickeningMap I).continuous.comp continuous_subtypeVal).subtype_mk _
+def regLocusMap (I : Finset A) : C(𝒜'.regLocus I, 𝒜.regLocus I) :=
+  ContinuousMap.restrictMapsTo ⟨S.thickeningMap I, (S.isOpenEmbedding_thickeningMap I).continuous⟩
+    (mapsTo_iff_subset_preimage.2 (S.regLocus_subset_preimage_regLocus I))
 
 /-- The map `X'_I^reg → X_I^reg` is `ι_I` on points. -/
 @[simp]
@@ -112,11 +88,9 @@ theorem coe_regLocusMap_apply (I : Finset A) (x : 𝒜'.regLocus I) :
   (rfl)
 
 /-- The map `X'_I^reg → X_I^reg` of a shrinking is an open embedding. -/
-theorem isOpenEmbedding_regLocusMap (I : Finset A) : IsOpenEmbedding (S.regLocusMap I) := by
-  convert (S.isOpenEmbedding_thickeningMap I).restrict
-    (mapsTo_iff_subset_preimage.2 (S.regLocus_subset_preimage_regLocus I))
-    (𝒜'.isOpen_regLocus I) using 1
-  exact funext fun x ↦ Subtype.ext (by rw [MapsTo.val_restrict_apply, coe_regLocusMap_apply])
+theorem isOpenEmbedding_regLocusMap (I : Finset A) : IsOpenEmbedding (S.regLocusMap I) :=
+  (S.isOpenEmbedding_thickeningMap I).restrict
+    (mapsTo_iff_subset_preimage.2 (S.regLocus_subset_preimage_regLocus I)) (𝒜'.isOpen_regLocus I)
 
 /-- The map `X'_I^reg → X_I^reg` intertwines the actions of `g ∈ Γ_I` on the two regular loci. -/
 @[simp]
@@ -135,9 +109,8 @@ theorem regLocusMap_mem_regZeroSet_iff (I : Finset A) (x : 𝒜'.regLocus I) :
 
 /-- The restriction `Z'_I → Z_I` of the open embedding `ι_I` of a shrinking to the regular zero
 sets. -/
-def regZeroSetMap (I : Finset A) : C(𝒜'.regZeroSet I, 𝒜.regZeroSet I) where
-  toFun x := ⟨S.regLocusMap I x, (S.regLocusMap_mem_regZeroSet_iff I x).2 x.property⟩
-  continuous_toFun := ((S.regLocusMap I).continuous.comp continuous_subtypeVal).subtype_mk _
+def regZeroSetMap (I : Finset A) : C(𝒜'.regZeroSet I, 𝒜.regZeroSet I) :=
+  (S.regLocusMap I).restrictMapsTo fun x hx ↦ (S.regLocusMap_mem_regZeroSet_iff I x).2 hx
 
 /-- The map `Z'_I → Z_I` is the map `X'_I^reg → X_I^reg` on points. -/
 @[simp]
@@ -146,10 +119,8 @@ theorem coe_regZeroSetMap_apply (I : Finset A) (x : 𝒜'.regZeroSet I) :
   (rfl)
 
 /-- The map `Z'_I → Z_I` of a shrinking is an open embedding. -/
-theorem isOpenEmbedding_regZeroSetMap (I : Finset A) : IsOpenEmbedding (S.regZeroSetMap I) := by
-  convert (S.isOpenEmbedding_regLocusMap I).restrict_of_mem_iff
-    (S.regLocusMap_mem_regZeroSet_iff I) using 1
-  exact funext fun x ↦ Subtype.ext (by rw [MapsTo.val_restrict_apply, coe_regZeroSetMap_apply])
+theorem isOpenEmbedding_regZeroSetMap (I : Finset A) : IsOpenEmbedding (S.regZeroSetMap I) :=
+  (S.isOpenEmbedding_regLocusMap I).restrict_of_mem_iff (S.regLocusMap_mem_regZeroSet_iff I)
 
 /-- The map `Z'_I → Z_I` commutes with the footprint maps `Z'_I → V'_I` and `Z_I → V_I`, read
 in `X`, where `V'_I ⊆ V_I` (`TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset`). -/
@@ -170,6 +141,35 @@ theorem regZeroSetMap_restrictAction (I : Finset A) (g : (α : I) → Γ α)
   refine Subtype.ext ?_
   rw [coe_regZeroSetMap_apply, restrictAction_apply_coe, restrictAction_apply_coe,
     coe_regZeroSetMap_apply, regLocusMap_regLocusAct]
+
+end
+
+/-! ### The inclusions of the regular zero sets
+
+A square of morphisms of `TopCat` asks the thickenings of the two atlases to live in one
+universe. -/
+
+section
+
+variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
+  {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {T' : Finset A → Type w} [∀ I, TopologicalSpace (T' I)] [∀ I, T2Space (T' I)]
+  {act' : ∀ I : Finset A, ((α : I) → Γ α) →* (T' I ≃ₜ T' I)}
+  {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X}
+  (S : 𝒜'.Shrinking 𝒜)
+
+/-- The square of the inclusions of the regular zero sets in the regular loci, the map
+`X'_I^reg → X_I^reg` and the map `Z'_I → Z_I` commutes, as a square of morphisms of `TopCat`. -/
+theorem ofHom_subtypeVal_comp_regLocusMap (I : Finset A) :
+    ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)) ≫ ofHom (S.regLocusMap I) =
+      ofHom (S.regZeroSetMap I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) := by
+  ext x
+  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
+    coe_regZeroSetMap_apply]
 
 end
 
@@ -195,15 +195,6 @@ variable {A : Type*} [DecidableEq A] {X : Type w} [TopologicalSpace X]
 theorem regZeroSetToBase_regZeroSetMap (I : Finset A) (x : 𝒜'.regZeroSet I) :
     𝒜.regZeroSetToBase I (S.regZeroSetMap I x) = 𝒜'.regZeroSetToBase I x := by
   rw [regZeroSetToBase_apply, regZeroSetToBase_apply, coe_regZeroSetFootprint_regZeroSetMap]
-
-/-- The square of the inclusions of the regular zero sets in the regular loci, the map
-`X'_I^reg → X_I^reg` and the map `Z'_I → Z_I` commutes, as a square of morphisms of `TopCat`. -/
-theorem ofHom_subtypeVal_comp_regLocusMap (I : Finset A) :
-    ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)) ≫ ofHom (S.regLocusMap I) =
-      ofHom (S.regZeroSetMap I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) := by
-  ext x
-  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
-    coe_regZeroSetMap_apply]
 
 /-- The map `Z'_I → Z_I` of a shrinking followed by the map `Z_I → X` of `𝒜` is the map
 `Z'_I → X` of `𝒜'`, as morphisms of `TopCat`. -/
@@ -243,9 +234,8 @@ theorem regLocusMap_mem_regLocusSlice {I J : Finset A} (h : I ⊆ J) {y : 𝒜'.
 /-- For `I ⊆ J`, the restriction of the map `X'_J^reg → X_J^reg` of a shrinking to the slices
 over `X'_I^reg` and `X_I^reg`. -/
 def regLocusSliceMap {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜'.regLocusSlice h, 𝒜.regLocusSlice h) where
-  toFun y := ⟨S.regLocusMap J y, S.regLocusMap_mem_regLocusSlice h y.property⟩
-  continuous_toFun := ((S.regLocusMap J).continuous.comp continuous_subtypeVal).subtype_mk _
+    C(𝒜'.regLocusSlice h, 𝒜.regLocusSlice h) :=
+  (S.regLocusMap J).restrictMapsTo fun _ hy ↦ S.regLocusMap_mem_regLocusSlice h hy
 
 /-- The map of the slices of the regular loci is the map `X'_J^reg → X_J^reg` on points. -/
 @[simp]
@@ -274,9 +264,8 @@ theorem regZeroSetMap_mem_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) {x : �
 /-- For `I ⊆ J`, the restriction `W'_IJ → W_IJ` of the map `Z'_J → Z_J` of a shrinking to the
 parts of the regular zero sets over `X'_I^reg` and `X_I^reg`. -/
 def regZeroSetSliceMap {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜'.regZeroSetSlice h, 𝒜.regZeroSetSlice h) where
-  toFun x := ⟨S.regZeroSetMap J x, S.regZeroSetMap_mem_regZeroSetSlice h x.property⟩
-  continuous_toFun := ((S.regZeroSetMap J).continuous.comp continuous_subtypeVal).subtype_mk _
+    C(𝒜'.regZeroSetSlice h, 𝒜.regZeroSetSlice h) :=
+  (S.regZeroSetMap J).restrictMapsTo fun _ hx ↦ S.regZeroSetMap_mem_regZeroSetSlice h hx
 
 /-- The map `W'_IJ → W_IJ` is the map `Z'_J → Z_J` on points. -/
 @[simp]
@@ -287,13 +276,9 @@ theorem coe_regZeroSetSliceMap_apply {I J : Finset A} (h : I ⊆ J) (x : 𝒜'.r
 /-- For `I ⊆ J`, the map `W'_IJ → W_IJ` of a shrinking is an open embedding: `W'_IJ` is open in
 `Z'_J`, `W_IJ` is open in `Z_J`, and `Z'_J → Z_J` is an open embedding. -/
 theorem isOpenEmbedding_regZeroSetSliceMap {I J : Finset A} (h : I ⊆ J) :
-    IsOpenEmbedding (S.regZeroSetSliceMap h) := by
-  have hval : Subtype.val ∘ S.regZeroSetSliceMap h = S.regZeroSetMap J ∘ Subtype.val :=
-    funext fun x ↦ S.coe_regZeroSetSliceMap_apply h x
-  rw [← IsOpenEmbedding.of_comp_iff _ (𝒜.isOpen_regZeroSetSlice h).isOpenEmbedding_subtypeVal,
-    hval]
-  exact (S.isOpenEmbedding_regZeroSetMap J).comp
-    (𝒜'.isOpen_regZeroSetSlice h).isOpenEmbedding_subtypeVal
+    IsOpenEmbedding (S.regZeroSetSliceMap h) :=
+  (S.isOpenEmbedding_regZeroSetMap J).restrict
+    (fun _ hx ↦ S.regZeroSetMap_mem_regZeroSetSlice h hx) (𝒜'.isOpen_regZeroSetSlice h)
 
 /-- For `I ⊆ J`, the maps `W'_IJ → W_IJ` and `Z'_I → Z_I` commute with the footprint maps
 `W'_IJ → Z'_I` and `W_IJ → Z_I`. -/
