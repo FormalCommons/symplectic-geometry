@@ -340,8 +340,7 @@ theorem value_mem_Icc_of_chain (hf : Continuous f) (hanti : ∀ y, Antitone fun 
   have hanti' := antitone_apply_of_chain hf hanti hz
   rcases hm with ⟨l, rfl⟩ | ⟨j, t, rfl⟩
   · exact ⟨hanti' (Fin.le_last l), hanti' (Fin.zero_le l)⟩
-  · have h := value_apply_flow_mem_Icc_of_chain hf hanti hz j t
-    exact ⟨(hanti' (Fin.le_last _)).trans h.1, h.2.trans (hanti' (Fin.zero_le _))⟩
+  · exact hanti'.Icc_succ_castSucc_subset j (value_apply_flow_mem_Icc_of_chain hf hanti hz j t)
 
 /-- **A broken trajectory meets each level at most once.** For a continuous function on a `T₁`
 space that decreases strictly along the orbit of each point that `φ` moves, if consecutive points
