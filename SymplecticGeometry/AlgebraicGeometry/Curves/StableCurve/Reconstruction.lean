@@ -358,11 +358,8 @@ theorem eq_of_injective_pointToward {q : Fin 3 → L} {v w : C.V}
     (hv : Injective fun k ↦ C.pointToward v (q k))
     (hw : Injective fun k ↦ C.pointToward w (q k)) : v = w := by
   by_contra hvw
-  have hpath := C.isTree.nonempty_path
-  obtain ⟨e, he, hes⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (hpath v w)) hvw
-  obtain ⟨f, hf, hfs⟩ := SerreGraph.exists_crosses_of_isBetween
-    (SerreGraph.isBetween_left (hpath w v)) (Ne.symm hvw)
+  obtain ⟨e, hes, he⟩ := exists_crosses_of_ne hvw
+  obtain ⟨f, hfs, hf⟩ := exists_crosses_of_ne (Ne.symm hvw)
   have h := fun k ↦ pointToward_eq_flagPoint_or he hes hf hfs (q k)
   rcases h 0 with h0 | h0 <;> rcases h 1 with h1 | h1 <;> rcases h 2 with h2 | h2
   all_goals first
@@ -397,8 +394,7 @@ of `i` lies on the component `v` exactly when the mark of every other label proj
 point other than the projection of the mark of `i`. -/
 theorem fst_marking_point_eq_iff [Fintype L] (hC : C.IsStable) {v : C.V} {i : L} :
     (C.marking.point i).1 = v ↔ ∀ j, j ≠ i → C.pointToward v j ≠ C.pointToward v i := by
-  refine ⟨fun hi j hji ↦ pointToward_ne_of_isBetween hji
-    (hi ▸ SerreGraph.isBetween_right (C.isTree.nonempty_path _ _)), fun h ↦ ?_⟩
+  refine ⟨fun hi j hji ↦ hi ▸ (pointToward_fst_ne hji.symm).symm, fun h ↦ ?_⟩
   by_contra hi
   -- Otherwise the mark of `i` lies beyond a branch `e` out of `v`, and so does another mark.
   obtain ⟨e, hes, he⟩ := exists_crosses_of_ne (Ne.symm hi)
@@ -469,8 +465,7 @@ theorem exists_pointToward_eq_flagPointToward_of_crossRatios_snocNone_eq_zero
   simp only [Function.Embedding.snocNone_three, Function.Embedding.snocNone_zero] at ht
   have huv : u ≠ (D.marking.point none).1 := by
     rintro rfl
-    exact pointToward_ne_of_isBetween (Option.some_ne_none (t 0))
-      (TauCeti.SerreGraph.isBetween_right (D.isTree.nonempty_path _ _)) ht.symm
+    exact pointToward_fst_ne (Option.some_ne_none (t 0)).symm ht
   refine ⟨u, huv, fun e he ↦ pointToward_eq_flagPointToward_of_pointToward_ne huv ?_⟩
   rw [← pointToward_of_fst_ne (Ne.symm huv), ht]
   exact fun h' ↦ he ((pointToward_eq_pointToward_iff_normalizedCoords_eq hu _ _).1 h')
