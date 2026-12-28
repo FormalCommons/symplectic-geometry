@@ -15,9 +15,10 @@ import TauCeti.Geometry.Manifold.LocallyEquiconnected
 Let `x_k` be a sequence of Floer trajectories with the same ends and the same class, all with
 `L + 1` cylinders, and suppose that each cylinder `r` carries a chain of `K r + 1` levels, as in
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ChainClass`: shifts `c r j k`, limit
-cylinders `v r j` with bubbling points `Z r j`, running from the loop `γ r j` to the loop
-`γ r (j + 1)`, with the hypotheses of a breaking analysis on the necks and the ends of the
-cylinder. The last loop of the chain of the cylinder `r` and the first loop of the chain of the
+cylinders `v r j` with bubbling points `Z r j`, and loops `γ r j`, with the hypotheses of a
+breaking analysis on the necks and the ends of the cylinder. These imply that `v r j` runs from
+the loop `γ r j` to the loop `γ r (j + 1)` (`Limit/LevelEnds.lean`), which defines its class. The
+last loop of the chain of the cylinder `r` and the first loop of the chain of the
 cylinder `r + 1` are one loop `g (r + 1)`; the first loop of the first chain is the loop of the
 negative end `γy` of the trajectories, and the last loop of the last chain that of their positive
 end `γx`.
@@ -75,12 +76,14 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 with the same ends `γx`, `γy` and the same class `β`, each with `L + 1` cylinders (`hL`; the
 breaking analysis gives this after passing to a subsequence). Read the cylinder `r : Fin (L + 1)`
 of `x_k` through `Fin.cast`. On each cylinder `r`, let `c r j`, for `j = 0, …, K r`, be the shifts
-of a chain of `K r + 1` levels, with limits `v r j` running from the loop `γ r j.castSucc` to the
-loop `γ r j.succ`, satisfying the hypotheses of
-`exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass` for that
+of a chain of `K r + 1` levels, with limits `v r j` and loops `γ r j`, satisfying the hypotheses
+of `exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass` for that
 cylinder (in particular `hc`, `hneck`, `hend₀` and `hend₁` there are hypotheses here, for each
-cylinder). Every cylinder carries at least one level. The chains fit together: the first loop of
-the chain of the cylinder `r` is `g r` and its last loop is `g (r + 1)` (`hγ₀`, `hγ₁`), with
+cylinder). By `tendsto_atBot_prod_nhds_toLoop_of_chain` and
+`tendsto_atTop_prod_nhds_toLoop_of_chain`, these imply that `v r j` tends to `γ r j.castSucc` at
+`-∞` and to `γ r j.succ` at `+∞`, so that it has a class `CylinderClass.ofAsymptotic` between
+these two loops. Every cylinder carries at least one level. The chains fit together: the first loop
+of the chain of the cylinder `r` is `g r` and its last loop is `g (r + 1)` (`hγ₀`, `hγ₁`), with
 `g 0` the loop of `γy` and `g (L + 1)` the loop of `γx` (`hg₀`, `hg₁`).
 
 There is `η₁ > 0` with the following property. Let `η r j < η₁` be gaps, `χ` a subsequence,
