@@ -9,7 +9,6 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.ChartOrientatio
 public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
 public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegZeroSetSliceSign
-import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
 
@@ -42,10 +41,9 @@ cancel since `e_J = e_I + r`.
 
 ## Main results
 
-* `TauCeti.ImplicitAtlasWithBoundary.germ_chartOrientationSheafBoundaryMap`: the boundary map
-  `δ'_I` on germs of the twisted sheaves at the points of `Z'_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMapPushforward`: the map
-  `ι_I_* 𝓛_I ⟶ i_* ι'_I_* 𝓛'_I`.
+  `ι_I_* 𝓛_I ⟶ i_* ι'_I_* 𝓛'_I`, with its action on sections
+  (`chartOrientationSheafBoundaryMapPushforward_hom_app_apply`).
 * `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafBoundaryMap_restrictIso`: its
   compatibility with the comparisons of the charts.
 
@@ -78,76 +76,8 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-/-- The square of inclusions of the regular footprints, in `TopCat`: `ι_I ∘ i_I = i ∘ ι'_I`. -/
-theorem ofHom_footprintBoundaryInclusion_comp_subtypeVal (I : Finset A) :
-    ofHom (𝒜.footprintBoundaryInclusion I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) =
-      ofHom (ContinuousMap.subtypeVal
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)) ≫
-        ofHom (ContinuousMap.subtypeVal bd) := by
-  ext y
-  simp
-
-/-- The preimage in `∂X` of an open `U ⊆ V_I` of `X` lies in the regular footprint `∂V_I` of the
-boundary atlas. -/
-theorem coe_map_subtypeVal_subset_footprint_boundaryAtlas {I : Finset A}
-    {U : Opens (TopCat.of X)} (hU : (U : Set X) ⊆ 𝒜.footprint I) :
-    ((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U : Set bd) ⊆
-      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := by
-  intro y hy
-  rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas]
-  exact hU hy
-
 variable (k : Type w) [CommRing k]
 
-/-- **The boundary map of the chart orientation sheaves on germs of the twisted sheaves.** Let `U`
-be open in `V_I`, `s` a section of `𝓛_I` over `U`, `z` a point of the regular zero set `Z'_I` of
-the boundary atlas whose footprint lies in `U`, and `p = j'_I z` its image in `Z_I`. Read `s` and
-its image under `chartOrientationSheafBoundaryMap` as sections of the twisted sheaves
-`Hom(k ⊗ o(E_I), o_(X_I^reg))` on `Z_I` and `Z'_I`
-(`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). Then the germ at `z` of
-the image is `(-1)^(e_I)` times the image of the germ of `s` at `p` under the map of the raw
-boundary map `regZeroSetOrientationSheafBoundaryMap` on stalks at `p`, read at `z` through
-`TopCat.Presheaf.stalkSpecializes` and `TopCat.Presheaf.stalkPushforward`. -/
-theorem germ_chartOrientationSheafBoundaryMap (I : Finset A)
-    (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U))
-    (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)
-    (hz : z ∈ (Opens.map (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint
-      I))).obj ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U))
-    (p : 𝒜.regZeroSet I) (hp : ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z = p) :
-    Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))) _ z hz
-      (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-          k I).invariantPushforwardObjEquiv
-        (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
-        ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
-        ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
-            k I)).hom.app _
-          ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
-              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
-            ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s)))).val) =
-      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
-        ((Presheaf.stalkFunctor _ p).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom ≫
-          Presheaf.stalkSpecializes _ (specializes_of_eq hp) ≫
-          Presheaf.stalkPushforward _ _ _ _)
-        (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-            (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I))) _ p (by
-              rw [← hp, Opens.mem_map,
-                ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I]
-              exact hz)
-          ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
-            (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
-            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)).val) := by
-  subst hp
-  rw [chartOrientationSheafBoundaryMap_hom_app_apply, map_zsmul]
-  congr 1
-  rw [Presheaf.germ_res_apply']
-  erw [Sheaf.germ_pushforwardObjObjIso_hom_apply]
-  simp only [ConcreteCategory.comp_apply, Presheaf.stalkSpecializes_refl]
-  erw [Presheaf.stalkFunctor_map_germ_apply]
-  rfl
 /-- **The boundary map of the chart orientation sheaves, pushed forward to `X`**: the map
 `ι_I_* 𝓛_I ⟶ i_* ι'_I_* 𝓛'_I` that is `ι_I_*` of `chartOrientationSheafBoundaryMap`, read through
 the square `ι_I ∘ i_I = i ∘ ι'_I` of inclusions of the regular footprints
@@ -171,6 +101,56 @@ theorem chartOrientationSheafBoundaryMapPushforward_def (I : Finset A) :
         (Sheaf.pushforwardCompPushforwardIso _
           (𝒜.ofHom_footprintBoundaryInclusion_comp_subtypeVal I)).hom.app _ :=
   (rfl)
+
+/-- **The boundary map pushed forward to `X`, on sections.** Let `V` be open in `X` and `s` a
+section of `ι_I_* 𝓛_I` over `V`, that is, of `𝓛_I` over `ι_I⁻¹ V`. Read as a section of `𝓛'_I`
+over `ι'_I⁻¹ (i⁻¹ V)`, the image of `s` under `chartOrientationSheafBoundaryMapPushforward` is the
+image of `s` under `chartOrientationSheafBoundaryMap`, a section of `𝓛'_I` over `i_I⁻¹ (ι_I⁻¹ V)`,
+restricted along the equality of the two opens that `ι_I ∘ i_I = i ∘ ι'_I` gives. -/
+theorem chartOrientationSheafBoundaryMapPushforward_hom_app_apply (I : Finset A)
+    (V : Opens (TopCat.of X))
+    (s : ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+      (𝒜.chartOrientationSheaf k I)).obj.obj (op V)) :
+    eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) _)
+      (eqToHom (Sheaf.pushforward_obj_obj_obj (ofHom (ContinuousMap.subtypeVal bd))
+          ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))).obj
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I)) V)
+        ((𝒜.chartOrientationSheafBoundaryMapPushforward k I).hom.app (op V) s)) =
+      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I).obj.map
+        (eqToHom (show (Opens.map (ofHom (ContinuousMap.subtypeVal
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)))).obj
+              ((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj V) =
+            (Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj
+              ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj V) by
+          rw [← Opens.map_comp_obj, ← Opens.map_comp_obj,
+            𝒜.ofHom_footprintBoundaryInclusion_comp_subtypeVal I])).op
+        ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) _).hom
+          ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app _
+            (eqToHom (Sheaf.pushforward_obj_obj_obj
+              (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
+              (𝒜.chartOrientationSheaf k I) V) s))) := by
+  have hδ := ConcreteCategory.congr_hom
+    (Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom
+      (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) (𝒜.chartOrientationSheafBoundaryMap k I)
+      V) s
+  simp only [ConcreteCategory.comp_apply, Sheaf.pushforwardObjObjIso_hom_eq_eqToHom] at hδ
+  rw [chartOrientationSheafBoundaryMapPushforward_def]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    ConcreteCategory.comp_apply, Sheaf.pushforwardCompPushforwardIso_hom_app,
+    Sheaf.pushforwardObjObjIso_hom_eq_eqToHom, ObjectProperty.eqToHom_hom, eqToHom_app,
+    eqToHom_op, eqToHom_map]
+  -- both sides are the section `δ'_I s` of `𝓛'_I`, transported along equalities of opens
+  rw [← hδ]
+  apply eq_of_heq
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
+  refine HEq.trans ?_ (TauCeti.eqToHom_apply_heq _ _).symm
+  exact (TauCeti.eqToHom_apply_heq _ _).symm
 
 /-- The germ of a section of `𝓛_I`, read as a section of the twisted sheaf on `Z_I`, does not
 change under the restriction along an equality of opens of `V_I`. -/
@@ -206,15 +186,8 @@ private theorem map_functor_obj_map_eq_map_map_functor_obj (I : Finset A)
       (Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj
         ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) := by
-  ext v
-  constructor
-  · rintro ⟨a, ha, hav⟩
-    exact ⟨_, ha,
-      (congrArg Subtype.val hav).trans (𝒜.coe_footprintBoundaryInclusion_apply I v).symm⟩
-  · rintro ⟨⟨b, hbU⟩, hb, hbv⟩
-    have hbv' : b = ((v : bd) : X) := hbv.trans (𝒜.coe_footprintBoundaryInclusion_apply I v)
-    subst hbv'
-    exact ⟨⟨(v : bd), hbU⟩, hb, rfl⟩
+  rw [Opens.functor_obj_map_restrictPreimage_obj, ← Opens.map_comp_obj, ← Opens.map_comp_obj,
+    ofHom_footprintBoundaryInclusion_comp_subtypeVal]
 
 /-- The restriction to `U` of `chartOrientationSheafBoundaryMapPushforward`, read through
 `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`, on a section over an
@@ -247,35 +220,24 @@ private theorem pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_ma
               (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
                 (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
                   (𝒜.chartOrientationSheaf k I)) D) s)))) := by
-  rw [Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app,
-    chartOrientationSheafBoundaryMapPushforward_def, Functor.map_comp]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
-    ConcreteCategory.comp_apply, Sheaf.pushforwardCompPushforwardIso_hom_app, eqToHom_map,
-    Sheaf.pushforwardObjObjIso_hom_def, ObjectProperty.eqToHom_hom,
-    eqToHom_app]
-  have hE : ((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
-      U).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
-        ((Opens.map (U.ofHomRestrictPreimage (ofHom (ContinuousMap.subtypeVal bd)))).obj D) =
-      (Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj
-        (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D) := by
-    ext v
-    constructor
-    · rintro ⟨a, ha, rfl⟩
-      exact ⟨_, ha, rfl⟩
-    · rintro ⟨⟨b, hbU⟩, hb, hbv⟩
-      change b = (v : X) at hbv
-      subst hbv
-      exact ⟨⟨v, hbU⟩, hb, rfl⟩
-  rw [show (homOfLE _ : _ ⟶ _) = eqToHom hE from Subsingleton.elim _ _, eqToHom_op, eqToHom_op,
-    eqToHom_map, eqToHom_map]
-  -- the remaining maps are transports along equalities of the sections of `𝓛'_I` over equal opens
+  have hR := U.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply
+    (𝒜.chartOrientationSheafBoundaryMapPushforward k I) D s
+  have hP := 𝒜.chartOrientationSheafBoundaryMapPushforward_hom_app_apply k I
+    (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)
+    (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _ (ofHom
+      (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj (𝒜.chartOrientationSheaf k I)) D) s)
+  rw [eqToHom_op, eqToHom_map] at hP
+  rw [Opens.pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app', eqToHom_op,
+    eqToHom_map, eqToHom_op, eqToHom_map]
+  -- both sides are the section `δ'_I s` of `𝓛'_I`, transported along equalities of opens
   apply eq_of_heq
   refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
   refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
   refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-  refine HEq.trans ?_ (TauCeti.eqToHom_apply_heq _ _).symm
-  exact heq_of_eq (ConcreteCategory.id_apply _).symm
+  refine (TauCeti.eqToHom_apply_heq _ _).symm.trans ((heq_of_eq hR).trans ?_)
+  refine ((TauCeti.eqToHom_apply_heq _ _).trans (TauCeti.eqToHom_apply_heq _ _)).symm.trans
+    ((heq_of_eq hP).trans ?_)
+  exact (TauCeti.eqToHom_apply_heq _ _).trans (TauCeti.eqToHom_apply_heq _ _).symm
 
 /-- **The boundary maps of the chart orientation sheaves commute with the comparisons of the
 charts.** Let `I ⊆ J`, `U` an open of `X` inside `V_I ∩ V_J`, and `U'` its preimage in `∂X`, which
@@ -361,11 +323,13 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
     ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) z').inv).1
   -- the comparison of the boundary atlas on germs at `z'`
+  -- `erw`: the germ in the goal is at `y`, which is the lemma's point `ofHom (subtypeVal _) z'`
+  -- only after unfolding `z'`
   erw [stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientationSheafRestrictIso
     𝒜.boundaryAtlas.toImplicitAtlasWithBoundary
     k h _ (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUI)
     (𝒜.coe_map_subtypeVal_subset_footprint_boundaryAtlas hUJ) _ _ z' hy]
-  erw [Iso.hom_inv_id_apply]
+  rw [Iso.hom_inv_id_apply]
   -- the side through `I`: the boundary map at `I` on germs at `ψ' z'`
   rw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k I U D s,
     germ_invariantPushforwardObjEquiv_map_eqToHom,
@@ -373,8 +337,12 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
       (ofHom (𝒜.regZeroSetSliceFootprint h) (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
       (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
   -- the side through `J`: the boundary map at `J` on germs at `w' z'`
+  -- `erw`: after the side through `I`, the goal contains a `stalkPushforward`, whose source, the
+  -- stalk of a pushforward of presheaves, is that of the pushforward of sheaves in the goal only
+  -- after unfolding, so the goal does not type-check at the transparency of `rw`
   erw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k J U D]
-  erw [germ_invariantPushforwardObjEquiv_map_eqToHom]
+  rw [germ_invariantPushforwardObjEquiv_map_eqToHom]
+  -- `erw`: for the same reason as the first rewrite of this side
   erw [𝒜.germ_chartOrientationSheafBoundaryMap k J _ _ _ _
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))
         (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
@@ -413,13 +381,10 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
               (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J)))).obj
                 (𝒜.chartOrientationSheaf k J)) D)
               ((𝒜.chartOrientationSheafRestrictIso k h U hUI hUJ).hom.hom.app (op D) s))))).val))
-  simp only [ConcreteCategory.comp_apply] at hS
-  have hsm : ∀ {M N : ModuleCat.{w} k} (n : ℤ) (f : M ⟶ N) (a : M), (n • f) a = n • f a :=
-    fun _ _ _ ↦ rfl
-  rw [hsm] at hS
-  simp only [ConcreteCategory.comp_apply] at hS
-  erw [hR, Iso.hom_inv_id_apply, Iso.hom_inv_id_apply] at hS
+  simp only [ConcreteCategory.comp_apply, ModuleCat.hom_zsmul, LinearMap.smul_apply] at hS
+  rw [hR, Iso.hom_inv_id_apply, Iso.hom_inv_id_apply] at hS
   -- the signs: `(-1)^(e_I) (-1)^r = (-1)^(e_J)`
+  -- `erw`: as for the side through `J`, the goal does not type-check at the transparency of `rw`
   erw [hS]
   rw [map_zsmul, map_zsmul, map_zsmul, smul_smul, ← pow_add,
     ← Module.finrank_pi_finset_eq_add_sdiff (R := ℝ) (M := E) h]
