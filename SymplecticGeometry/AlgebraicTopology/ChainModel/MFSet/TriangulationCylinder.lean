@@ -281,7 +281,8 @@ def simplicialAssignment (hτ : τ.IsOrdered) : τ.SimplexAssignment simplicial.
     (fintypeCard_face_eq_card_sub_one_add_one σ) t ht (fintypeCard_face_eq_card_sub_one_add_one ρ)
   idx_faceOrderIso i s ρ hc := congrArg (fun k => ULift.up (k - 1)) <| by
     rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage]
-  iso_faceOrderIso i s t ρ hc ht := cylinder_faceIso_face_atOne_comp_stdSimplexIsoSimplex hτ i s t hc ht
+  iso_faceOrderIso i s t ρ hc ht :=
+    cylinder_faceIso_face_atOne_comp_stdSimplexIsoSimplex hτ i s t hc ht
     (m := ρ.val.card - 1) (by rw [Iso.card_faceOrderIso_apply_val, card_coe_facePreimage])
     (fintypeCard_face_eq_card_sub_one_add_one ρ)
 
@@ -955,12 +956,13 @@ theorem hasCollaredCells_triangulationCylinder (hY : Y.HasCollaredCells)
 
 /-- **Morphisms from the cylinder of a triangulation into a saturated MF-set.** If the cells of
 `Y` and of `S` are collared, `a` is an assignment of the simplices of a triangulation `τ` of `Y`
-to `S`, `Z` is saturated, `f : Y ⟶ Z` and `g : S ⟶ Z`, there is `h : triangulationCylinder a ⟶ Z` with
-`triangulationCylinderι₀ a ≫ h = f` and `triangulationCylinderι₁ a ≫ h = g`. These are the
-cylinders of Pardon's proof of his Lemma 8.7.7 [Pardon2016, §8.7], built there by induction on
-dimension, here for the saturation `SymplecticGeometry.MFSet.IsSaturated` of this library, which
-is not Pardon's, and for its triangulations, which are simplicial complexes with ordered vertices
-where Pardon's are semisimplicial. -/
+to `S`, `Z` is saturated, `f : Y ⟶ Z` and `g : S ⟶ Z`, there is
+`h : triangulationCylinder a ⟶ Z` with `triangulationCylinderι₀ a ≫ h = f` and
+`triangulationCylinderι₁ a ≫ h = g`. These are the cylinders of Pardon's proof of his
+Lemma 8.7.7 [Pardon2016, §8.7], built there by induction on dimension, here for the saturation
+`SymplecticGeometry.MFSet.IsSaturated` of this library, which is not Pardon's, and for its
+triangulations, which are simplicial complexes with ordered vertices where Pardon's are
+semisimplicial. -/
 theorem IsSaturated.exists_triangulationCylinder_hom {Z : MFSet.{u}} (hZ : Z.IsSaturated)
     (hY : Y.HasCollaredCells) (hS : S.HasCollaredCells) (f : Y ⟶ Z) (g : S ⟶ Z) :
     ∃ h : triangulationCylinder a ⟶ Z,
@@ -973,9 +975,9 @@ theorem IsSaturated.exists_triangulationCylinder_hom {Z : MFSet.{u}} (hZ : Z.IsS
 
 /-- **A saturated MF-set retracts the cylinder of a triangulation onto itself and a morphism from
 the other end.** If `Y` is saturated, `a` is an assignment of the simplices of a triangulation
-`τ` of `Y` to an MF-set `S` with collared cells and `f : S ⟶ Y`, there is `h : triangulationCylinder a ⟶ Y`
-with `triangulationCylinderι₀ a ≫ h = 𝟙 Y` and `triangulationCylinderι₁ a ≫ h = f`: the
-case `Z := Y` and `𝟙 Y` at the end `0` of
+`τ` of `Y` to an MF-set `S` with collared cells and `f : S ⟶ Y`, there is
+`h : triangulationCylinder a ⟶ Y` with `triangulationCylinderι₀ a ≫ h = 𝟙 Y` and
+`triangulationCylinderι₁ a ≫ h = f`: the case `Z := Y` and `𝟙 Y` at the end `0` of
 `SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_hom`. These are the cylinders
 over the triangulated cells of `Y`, folded back into `Y`, of Pardon's proof of his Lemma 8.7.7
 [Pardon2016, §8.7]. -/

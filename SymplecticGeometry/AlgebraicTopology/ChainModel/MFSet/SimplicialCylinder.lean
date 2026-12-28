@@ -14,7 +14,8 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulatio
 The standard triangulation `SymplecticGeometry.MFSet.simplicialTriangulation` of the standard
 simplicial MF-set `SymplecticGeometry.MFSet.simplicial` is ordered
 (`SymplecticGeometry.MFSet.isOrdered_simplicialTriangulation`), so it has a cylinder MF-set
-`triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation`
+`triangulationCylinder (simplicialTriangulation.simplicialAssignment
+isOrdered_simplicialTriangulation)`
 (`SymplecticGeometry.MFSet.triangulationCylinder`). In each dimension `n` it has a standard
 `n`-simplex at each end and the cylinder `(PLCell.simplex n).cylinder` between them. This file
 reads the face identifications of the cylinders in this case through the standard simplices:
@@ -57,11 +58,12 @@ dimension `V.card - 1` at the end `0` by `PLCell.cylinderFaceAtZeroSimplexIso V`
 @[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atZero (n : simplicial.{u}.ι)
     (V : (simplex.{u} n.down).Idx) :
-    (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
+    (triangulationCylinder (simplicialTriangulation.simplicialAssignment
+        isOrdered_simplicialTriangulation)).faceIso
         (cyl n) (atZero V : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceAtZeroSimplexIso V := by
-  refine (triangulationCylinder_faceIso_cyl_atZero simplicialTriangulation
-    isOrdered_simplicialTriangulation n V).trans ?_
+  refine (triangulationCylinder_faceIso_cyl_atZero
+    (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation) n V).trans ?_
   rw [cylinderFaceAtZeroSimplexIso_def]
   refine congrArg (_ ≫ ·) ?_
   rw [IsIso.inv_eq_of_hom_inv_id (f := simplicialTriangulation.cellIso _) (g := 𝟙 _)
@@ -74,13 +76,15 @@ dimension `σ.card - 1` at the end `1` by `PLCell.cylinderFaceAtOneSimplexIso σ
 @[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_atOne (n : simplicial.{u}.ι)
     (σ : Face (simplex.{u} n.down).triangulation.K) :
-    (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
+    (triangulationCylinder (simplicialTriangulation.simplicialAssignment
+        isOrdered_simplicialTriangulation)).faceIso
         (cyl n) (atOne σ : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceAtOneSimplexIso σ := by
   -- Both sides are `cylinderFaceAtOneIso σ ≫ stdSimplexIsoSimplex _`, for two proofs of the same
   -- count of the vertices of `σ`.
-  exact (triangulationCylinder_faceIso_cyl_atOne simplicialTriangulation
-    isOrdered_simplicialTriangulation n σ).trans (cylinderFaceAtOneSimplexIso_def σ).symm
+  exact (triangulationCylinder_faceIso_cyl_atOne
+    (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation) n σ).trans
+        (cylinderFaceAtOneSimplexIso_def σ).symm
 
 /-- In the cylinder MF-set of the standard triangulation of the standard simplices, the face of
 the cylinder on the standard `n`-simplex at `V × Δ¹` is identified with the cylinder on the
@@ -88,11 +92,12 @@ standard simplex of dimension `V.card - 1` by `PLCell.cylinderFaceIntervalSimple
 @[simp]
 theorem triangulationCylinder_simplicialTriangulation_faceIso_cyl_interval (n : simplicial.{u}.ι)
     (V : (simplex.{u} n.down).Idx) :
-    (triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation).faceIso
+    (triangulationCylinder (simplicialTriangulation.simplicialAssignment
+        isOrdered_simplicialTriangulation)).faceIso
         (cyl n) (interval V : (simplex.{u} n.down).CylinderIdx) =
       cylinderFaceIntervalSimplexIso V := by
-  refine (triangulationCylinder_faceIso_cyl_interval simplicialTriangulation
-    isOrdered_simplicialTriangulation n V).trans ?_
+  refine (triangulationCylinder_faceIso_cyl_interval
+    (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation) n V).trans ?_
   rw [cylinderFaceIntervalSimplexIso_def,
     cylinderSimplexFaceIso_def]
   exact congrArg (cylinderFaceIntervalIso (simplex.{u} n.down) V ≫ ·)
