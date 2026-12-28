@@ -31,8 +31,10 @@ properties. The Morse–Smale condition for it is in
 
 * `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
   function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`; it is the
-  maximal flow `flowOf` of `-∇f` (`SymplecticGeometry.flowOf_neg_mgradient_eq_negGradientFlow`).
-  It fixes the critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), so a
+  maximal flow `flowOf` of `-∇f` (`SymplecticGeometry.flowOf_neg_mgradient_eq_negGradientFlow`),
+  and its derivative at each time carries the velocity `-∇f` along the orbit
+  (`SymplecticGeometry.mfderiv_negGradientFlow_apply_neg_mgradient`). It fixes the critical
+  points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), so a
   critical point lies in its own stable and unstable sets
   (`SymplecticGeometry.self_mem_stableSet_negGradientFlow`,
   `SymplecticGeometry.self_mem_unstableSet_negGradientFlow`) and a critical point on the stable or
@@ -123,6 +125,16 @@ theorem flowOf_neg_mgradient_eq_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) �
     flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) := by
   funext t y
   rw [flowOf_apply, negGradientFlow_apply]
+
+/-- **The flow carries the velocity along.** The derivative at `y` of the negative gradient flow
+at time `t` sends the velocity `-∇f y` to the velocity `-∇f` at the point reached at time `t`:
+the case `v = -∇f` of Tau Ceti's `TauCeti.mfderiv_globalFlow_apply_self`. -/
+theorem mfderiv_negGradientFlow_apply_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (t : ℝ)
+    (y : M) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) y (-mgradient 𝓘(ℝ, E) f y) =
+      -mgradient 𝓘(ℝ, E) f (negGradientFlow g hf t y) :=
+  mfderiv_globalFlow_apply_self _ _ t y
 
 /-- The orbits of the negative gradient flow are integral curves of `-∇f`. -/
 theorem isMIntegralCurve_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (y : M) :

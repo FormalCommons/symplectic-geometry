@@ -191,10 +191,8 @@ is that of `P.faceOrientationEquiv s t z` along `ρ`. -/
 theorem fundamentalSimplicialChain_comp_val {P : PLCell.{u}} (s : P.Idx) (t : (P.face s).Idx)
     (ρ : C(P, X)) {n : ℕ} (h : (P.face s).dim t = n) (h' : P.dim t.val = n)
     (z : (P.face s).orientation t) :
-    fundamentalSimplicialChain (P.face s) (ρ.comp ⟨Subtype.val, continuous_subtypeVal⟩) t h z =
+    fundamentalSimplicialChain (P.face s) (ρ.comp (P.faceVal s)) t h z =
       fundamentalSimplicialChain P ρ t.val h' (P.faceOrientationEquiv s t z) := by
-  -- The inclusion of the face is built on `P.face s`, not as `ContinuousMap.subtypeVal _`, as in
-  -- `PLCell.singularChains_map_val_fundamentalSingularChain`, so that the rewrite by it matches.
   rw [fundamentalSimplicialChain_apply, intChainsMap_comp_singularToSimplicialIntChains,
     PLCell.singularChains_map_val_fundamentalSingularChain s t z,
     fundamentalSimplicialChain_apply, ← ModuleCat.comp_apply,
@@ -266,7 +264,8 @@ theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
   -- The left side is, by the definitions of `cellGenerator`, `CellMapFamily.postcomp` and
   -- `simplicialGenerator`, `ρ` and `e` applied to the singular simplex of `c`.
   exact congrArg (fun y => ρ (P.triangulation.e y))
-    (DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _)
+    ((DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _).trans
+      (congrArg c.affineSimplexMap (PLCell.simplexHomeomorphStdSimplex_apply x)))
 
 example (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
@@ -277,14 +276,16 @@ example (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 
 /-- The map of the generator of a cell `c` along `ρ`, as a continuous map from the standard
 `n`-simplex: the affine map of `c`, read through the homeomorphism
-`PLCell.simplexHomeomorphToTop` with Mathlib's topological simplex, followed by the
+`PLCell.simplexHomeomorphStdSimplex` with `Convexity.StdSimplex ℝ (Fin (n + 1))`, followed by the
 triangulation homeomorphism and `ρ`. -/
 theorem cellGenerator_val (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
     (cellGenerator P ρ c).val =
       ((ρ.comp P.triangulation.e.toContinuousMap).comp c.affineSimplexMap).comp
-        ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap :=
-  ContinuousMap.ext fun x => cellGenerator_val_apply P ρ c x
+        (PLCell.simplexHomeomorphStdSimplex n).toContinuousMap :=
+  ContinuousMap.ext fun x => (cellGenerator_val_apply P ρ c x).trans
+    (congrArg (fun y => ρ (P.triangulation.e (c.affineSimplexMap y)))
+      (PLCell.simplexHomeomorphStdSimplex_apply x).symm)
 
 /-- The map of the generator of a cell `c` along `ρ` on a point `x` of the standard `n`-simplex
 is `ρ` of the first coordinate of the point of the face of the cylinder of `P` at `c × {1}` that
@@ -499,11 +500,12 @@ theorem generatorMap_face_comp_faceIso {n : ℕ} (g : (Y.cellMapFamily X).Genera
     (s : (Y.cell g.idx).Idx) (hs : (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1) :
     (τ.generatorMap (g.face s hs)).comp
         (ContinuousMap.ofClass (ConcreteCategory.hom (τ.faceIso g.idx s))) =
-      (τ.generatorMap g).comp (ContinuousMap.subtypeVal _) := by
+      (τ.generatorMap g).comp ((τ.cell g.idx).faceVal s) := by
   refine ContinuousMap.ext fun x => ?_
-  -- The two sides are applications of continuous maps whose sources `τ.cell (g.face s hs).idx`
-  -- and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding, so `rw` does not apply
-  -- `ContinuousMap.comp_apply` here.
+  rw [ContinuousMap.comp_apply _ ((τ.cell g.idx).faceVal s), PLCell.faceVal_apply]
+  -- The left side is the application of a composite of continuous maps whose sources
+  -- `τ.cell (g.face s hs).idx` and `τ.cell (Y.faceIdx g.idx s)` agree only by unfolding, so `rw`
+  -- does not apply `ContinuousMap.comp_apply` to it.
   change τ.generatorMap (g.face s hs) (τ.faceIso g.idx s x) = τ.generatorMap g x.val
   refine (τ.generatorMap_apply _ _).trans ((CellMapFamily.face_val_apply g s hs _).trans ?_)
   refine (congrArg g.val ?_).trans (τ.generatorMap_apply g x.val).symm
@@ -531,11 +533,8 @@ private theorem intChainsToSimplicial_face (hτ : τ.IsOrdered) {n : ℕ}
     (fun σ hσ => τ.isOrdered_def.mp hτ g.idx s (PLCell.subcomplex_le _ ⊤ hσ))
     (PLCell.Iso.idxIso _).map_top
     (τ.generatorMap (g.face s hs)) hn _ _).symm.trans ?_
-  refine (congrArg (fun ρ => fundamentalSimplicialChain _ ρ ⊤ hn _)
-    (τ.generatorMap_face_comp_faceIso g s hs)).trans ?_
-  refine (fundamentalSimplicialChain_comp_val (P := τ.cell g.idx) s ⊤ (τ.generatorMap g) hn hn
-    (((τ.cell g.idx).faceOrientationEquiv s ⊤).symm ((τ.cell g.idx).incidence hsl hs'
-      ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)))).trans ?_
+  rw [τ.generatorMap_face_comp_faceIso g s hs,
+    fundamentalSimplicialChain_comp_val (P := τ.cell g.idx) s ⊤ (τ.generatorMap g) hn hn]
   exact congrArg _ (LinearEquiv.apply_symm_apply _ _)
 
 /-- **`intChainsToSimplicial` commutes with the differentials**, for an ordered triangulation. -/
