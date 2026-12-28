@@ -174,7 +174,8 @@ theorem mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero (hτ : ∀ f
     (hw : w ∈ C.reglueThickDomain Z σ τ v) (hw₀ : w ≠ 0) :
     w ∈ C.regluePlumbedDomain Z σ τ v :=
   C.mem_regluePlumbedDomain_of_mem_reglueThickDomain hτ hw fun e he hτ₀ ↦
-    adjugate_mulVec_ne_zero (by simpa [det_fin_two_of] using hdet e he hτ₀) hw₀
+    adjugate_mulVec_ne_zero
+      ((det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet e he hτ₀)) hw₀
 
 end TreeCurve
 
