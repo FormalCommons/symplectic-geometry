@@ -26,7 +26,7 @@ The two agree once the first is pushed forward along the associator
 `Homeomorph.prodAssoc` of the spaces
 (`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`). At the index
 of the generators, the isomorphism of total cells of the associator sends a point
-`(n, n', u, n'', v, w)` to `(n, (n', n'', v), u + v, w)`, since its isomorphism of bases is
+`(n, n', u, n'', v, w)` to `(n, (n', n'', v), v + u, w)`, since its isomorphism of bases is
 `SymplecticGeometry.CircleCell.prodAssocBaseIso` and its shift is `0`. Evaluating the products on
 explicit points (`SymplecticGeometry.CircleMFSet.EquivariantFamily.prod_val_map_apply_mk`), both
 evaluate `g`, `g'` and `g''` at `(n, u + v + w)`, `(n', v + w)` and `(n'', w)`, as
