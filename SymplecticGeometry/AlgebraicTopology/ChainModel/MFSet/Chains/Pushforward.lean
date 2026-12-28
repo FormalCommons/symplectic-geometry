@@ -234,6 +234,30 @@ theorem pushforward_postcomp {X' : Type*} [TopologicalSpace X'] {n : ℕ} (f : Y
   rw [pushforward_def, pushforward_def, postcomp_def, postcomp_def,
     Family.Generator.pushforward_map _ _ _ _ (cellMapFamilyHomOver_app_cellMapFamilyMap_app f h)]
 
+/-- The face of the image of a generator `g` under a morphism of MF-sets `f`, at the image
+`(f.iso g.idx).idxIso t` of a stratum `t` of the cell of `g.idx`, is the image under `f` of the
+face of `g` at `t`. -/
+@[simp]
+theorem faceAt_pushforward_idxIso {m n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator m)
+    (t : (Y.cell g.idx).Idx) (ht' : (Z.cell (f.map g.idx)).dim ((f.iso g.idx).idxIso t) = n) :
+    (pushforward f g).faceAt ((f.iso g.idx).idxIso t) ht' =
+      pushforward f (g.faceAt t (by rwa [PLCell.Iso.dim_idxIso] at ht')) :=
+  Family.Generator.faceAt_pushforward_idxIso _ g t ht'
+
+/-- The face of the image of a generator `g` under a morphism of MF-sets `f`, at the image
+`(f.iso g.idx).idxIso s` of a stratum `s` of codimension one of the cell of `g.idx`, is the image
+under `f` of the face of `g` at `s`. -/
+@[simp]
+theorem face_pushforward_idxIso {n : ℕ} (f : Y ⟶ Z) (g : (Y.cellMapFamily X).Generator (n + 1))
+    (s : (Y.cell g.idx).Idx)
+    (hs' : (Z.cell (f.map g.idx)).dim ⊤ =
+      (Z.cell (f.map g.idx)).dim ((f.iso g.idx).idxIso s) + 1) :
+    (pushforward f g).face ((f.iso g.idx).idxIso s) hs' =
+      pushforward f (g.face s (by
+        rwa [← (f.iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso, PLCell.Iso.dim_idxIso]
+          at hs')) :=
+  Family.Generator.face_pushforward_idxIso _ g s hs'
+
 end CellMapFamily
 
 /-- The map of chains over `ℤ` of degree `n` induced by a morphism of MF-sets `f : Y ⟶ Z`: the map

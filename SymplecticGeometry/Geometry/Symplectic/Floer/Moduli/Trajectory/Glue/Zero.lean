@@ -1,0 +1,146 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Basic
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Zero
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
+
+/-!
+# The glued trajectory domain at zero parameters
+
+Let `D` be a trajectory domain. At the zero parameters, `a j = 0` at every break and `t f = 0` at
+every node, the gluing parameters `D.glueParam 0 0` all vanish
+(`TrajectoryDomain.glueParam_zero`), so the smoothing of `D.toTreeCurve` smooths no node: each
+class is a single component, read in its own coordinate
+(`TrajectoryDomain.smoothingMoebius_glueParam_zero`). The shifts vanish
+(`TrajectoryDomain.glueShift_zero`), since with `a = 0` every `log (a l)` is `0` in Mathlib's
+convention `Real.log 0 = 0`, and the change of coordinate of each class is the
+identity (`TrajectoryDomain.glueCoord_zero`). So every special point of the glued domain sits at
+the position, in `D`, of the special point that it names (`TrajectoryDomain.gluePoint_zero`).
+
+The change of coordinate that `TrajectoryDomain.glue` makes on the classes thus moves no special
+point of `D`: moving the special points of `D` to these positions gives `D` back
+(`TreeCurve.moveSpecialPoints_self`). The isomorphism `TrajectoryDomain.glueZeroIso` of trees of
+spheres from the glued domain at zero parameters to `D` sends the class of each component to
+that component, by the identity of the sphere, and each node to itself; it is the isomorphism
+`TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero` of `Smoothing/Zero.lean`, the version of
+`TreeCurve.smoothingZeroIso` for the special points moved back to their positions in `D`. The
+results of `Trajectory/Iso.lean` apply to it: for instance, the glued domain at zero parameters
+has as many cylinders as `D` (`TrajectoryDomain.length_glue_zero`).
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueZeroIso`: the isomorphism from the glued domain
+  at zero parameters to `D`.
+
+## Main results
+
+* `SymplecticGeometry.Floer.TrajectoryDomain.snd_glueZeroIso`: the isomorphism is the identity on
+  each sphere.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueZeroIso_mk` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.branchEquiv_glueZeroIso`: it sends the class of each
+  component to that component, and each node to itself.
+* `SymplecticGeometry.Floer.TrajectoryDomain.glueCoord_zero`: at zero parameters, the change of
+  coordinate of every class is the identity.
+* `SymplecticGeometry.Floer.TrajectoryDomain.gluePoint_zero`: at zero parameters, the special
+  points of the glued domain sit at the positions of the special points of `D`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.length_glue_zero`: the glued domain at zero
+  parameters has as many cylinders as `D`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
+-/
+
+public noncomputable section
+
+open SymplecticGeometry.StableCurve
+
+namespace SymplecticGeometry.Floer
+
+namespace TrajectoryDomain
+
+variable {D : TrajectoryDomain}
+
+/-- At zero parameters, the Möbius transformation of each component onto its class is the
+identity. -/
+theorem smoothingMoebius_glueParam_zero (u : D.V) :
+    D.smoothingMoebius D.centeredCoord (D.glueParam 0 0) u = 1 := by
+  rw [glueParam_zero]
+  exact TreeCurve.smoothingMoebius_zero _ u
+
+/-- **At zero parameters the shifts vanish**: every `log (a l)` is `Real.log 0 = 0`. -/
+@[simp]
+theorem glueShift_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0})
+    (i : Fin (D.length + 1)) : D.glueShift 0 0 c i = 0 := by
+  simp [glueShift_def]
+
+/-- **At zero parameters the change of coordinate of every class is the identity.** -/
+@[simp]
+theorem glueCoord_zero (c : D.data.ContractClass {f | D.glueParam 0 0 f ≠ 0}) :
+    D.glueCoord 0 0 c = 1 := by
+  by_cases hc : (D.glueRun 0 0 c).Nonempty
+  · simp [glueCoord_of_nonempty hc, Units.ext_iff, Diffeomorph.coe_dilation, Matrix.one_fin_two]
+  · exact glueCoord_of_glueRun_eq_empty (Finset.not_nonempty_iff_eq_empty.1 hc)
+
+variable (h : ∃ r, D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam 0 0) r)
+
+/-- **At zero parameters the special points stay.** Each special point of the glued domain at
+zero parameters sits at the position, in `D`, of the special point of `D` that it names. -/
+theorem gluePoint_zero
+    (p : (D.toTreeCurve.smoothing (D.glueParam 0 0) h D.eq_of_det_specialVector_eq_zero).Flag ×
+      Bool ⊕ Fin 2) :
+    gluePoint h p = (D.marking.specialPoint (D.toTreeCurve.smoothingSpecialPointIndex
+      (D.glueParam 0 0) h D.eq_of_det_specialVector_eq_zero p)).2 := by
+  rw [gluePoint_def, glueCoord_zero, one_smul,
+    D.smoothingPoint_specialVector D.det_centeredCoord_ne_zero, smoothingMoebius_glueParam_zero,
+    one_smul]
+
+/-- **The glued trajectory domain at zero parameters is `D`.** At the zero parameters, `a = 0` at
+the breaks and `t = 0` at the nodes, the isomorphism of trees of spheres from the glued domain to
+`D` that sends the class of each component to that component, by the identity of the sphere, and
+each node to itself. -/
+def glueZeroIso : (D.glue 0 0 h le_rfl).toTreeCurve.Iso D.toTreeCurve :=
+  TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero D.eq_of_det_specialVector_eq_zero
+    D.glueParam_zero h (eq_of_gluePoint_eq h) (gluePoint_zero h)
+
+/-- The isomorphism `TrajectoryDomain.glueZeroIso` is the identity on each sphere: it keeps the
+point `z` of every component. -/
+@[simp]
+theorem snd_glueZeroIso (p : Σ _ : (D.glue 0 0 h le_rfl).V, OnePoint ℂ) :
+    (glueZeroIso h p).2 = p.2 :=
+  TreeCurve.snd_smoothingMoveSpecialPointsIsoOfEqZero _ _ _ _ _ p
+
+/-- The isomorphism `TrajectoryDomain.glueZeroIso` sends the point `z` of the class of a
+component `u` of `D` to the point `z` of `u`. -/
+@[simp]
+theorem glueZeroIso_mk (u : D.V) (z : OnePoint ℂ) :
+    glueZeroIso h ⟨(D.toTreeCurve.smoothingComponentEquiv (D.glueParam 0 0) h
+        D.eq_of_det_specialVector_eq_zero).symm (D.data.contractClass _ u), z⟩ =
+      (⟨u, z⟩ : Σ _ : D.V, OnePoint ℂ) :=
+  TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero_mk _ _ _ _ _ u z
+
+/-- The isomorphism `TrajectoryDomain.glueZeroIso` sends each branch of a node of the glued
+domain to the same branch of the node of `D` that it names. -/
+@[simp]
+theorem branchEquiv_glueZeroIso (fb : (D.glue 0 0 h le_rfl).Flag × Bool) :
+    (glueZeroIso h).toIso.branchEquiv fb =
+      ((D.toTreeCurve.smoothingNodeEquiv (D.glueParam 0 0) h D.eq_of_det_specialVector_eq_zero
+        fb.1 : D.Flag), fb.2) :=
+  TreeCurve.branchEquiv_smoothingMoveSpecialPointsIsoOfEqZero _ _ _ _ _ fb
+
+/-- The glued trajectory domain at zero parameters has as many cylinders as `D`. -/
+theorem length_glue_zero : (D.glue 0 0 h le_rfl).length = D.length :=
+  length_eq_of_iso (glueZeroIso h)
+
+end TrajectoryDomain
+
+end SymplecticGeometry.Floer
+
+end
