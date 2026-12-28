@@ -248,7 +248,7 @@ homeomorphism `regLocusSliceBoundaryHomeomorph`, `ι : C' → C` the inclusion o
 from `j_* o_(∂C)` to `ι_* ψ'^* o_(X'_I^reg)`, made of `j_*` of the inverse of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` for `∂ψ = regLocusSliceFootprintBoundary h hf`,
 the identification `j_* ≅ ι_* θ_*`, `ι_*` of the inverse of the base change isomorphism
-`TopCat.Sheaf.pullbackPushforwardBaseChangeIso` of the square
+`TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso` of the square
 `ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph`, and `ι_* ψ'^*` of
 `regLocusBoundaryOrientationSheafIso` (`regLocusSliceBoundaryOrientationSheafMap_def`). Each
 step is an isomorphism. -/
@@ -292,10 +292,8 @@ def regLocusSliceBoundaryOrientationSheafMap {I J : Finset A} (h : I ⊆ J)
         h hf)).inv.app _ ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
         (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
-      ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-        (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)
-        (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
-        (ConcreteCategory.bijective_of_isIso _).2).inv.app _) ≫
+      ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k) _ _
+        (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)).inv.app _) ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
         (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
       ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -328,10 +326,9 @@ theorem regLocusSliceBoundaryOrientationSheafMap_def {I J : Finset A} (h : I ⊆
             h hf)).inv.app _ ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
-          ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
-            (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)
-            (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
-            (ConcreteCategory.bijective_of_isIso _).2).inv.app _) ≫
+          ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k) _ _
+            (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)).inv.app
+            _) ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -411,8 +408,10 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
   rw [← reassoc_of% hc]
   refine whisker_eq _ (whisker_eq _ ?_)
   rw [← Functor.map_comp_assoc]
-  rw [TopCat.Sheaf.pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIso_inv_app
-    (ModuleCat.{w} k) (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)]
+  open TopCat.Sheaf in
+  rw [pullbackPushforwardBaseChange_app_comp_pullbackPushforwardBaseChangeIsoOfIso_inv_app
+    (ModuleCat.{w} k) _ _
+    (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)]
   -- what is left is the pushforward of an identity, composed with the same morphism
   simp
 
@@ -486,10 +485,8 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
   have hD := (Iso.eq_comp_inv _).2 hsq.symm
   rw [regLocusSliceBoundaryOrientationSheafMap_def, regLocusBoundaryOrientationSheafIso_def, hD]
   -- the base change morphism cancels with the inverse base change isomorphism
-  rw [← TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k)
-    (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)
-    (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
-    (ConcreteCategory.bijective_of_isIso _).2]
+  rw [← TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom (ModuleCat.{w} k) _ _
+    (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)]
   simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id_app_assoc]
   -- the naturality of the identification `j_* ≅ ι_* θ_*`
   rw [(TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) _).inv.naturality_assoc]
