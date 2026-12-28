@@ -272,19 +272,20 @@ variable (d)
 theorem contractClass_empty_injective : Function.Injective (d.contractClass ∅) :=
   (serreGraph d).collapseVertex_empty_injective _
 
-/-- Contracting no node leaves each component in a class of its own. -/
-noncomputable def contractClassEquivOfEmpty : ι ≃ d.ContractClass ∅ :=
-  .ofBijective _ ⟨d.contractClass_empty_injective, d.contractClass_surjective ∅⟩
+/-- Contracting no node leaves each component in a class of its own: when `S` is empty, taking a
+component to its class is a bijection. -/
+noncomputable def contractClassEquivOfEmpty (hS : S = ∅) : ι ≃ d.ContractClass S :=
+  .ofBijective _ ⟨hS ▸ d.contractClass_empty_injective, d.contractClass_surjective S⟩
 
 @[simp]
-theorem contractClassEquivOfEmpty_apply (i : ι) :
-    d.contractClassEquivOfEmpty i = d.contractClass ∅ i :=
+theorem contractClassEquivOfEmpty_apply (hS : S = ∅) (i : ι) :
+    d.contractClassEquivOfEmpty hS i = d.contractClass S i :=
   (rfl)
 
 @[simp]
-theorem contractClassEquivOfEmpty_symm_contractClass (i : ι) :
-    d.contractClassEquivOfEmpty.symm (d.contractClass ∅ i) = i :=
-  d.contractClassEquivOfEmpty.symm_apply_eq.2 (d.contractClassEquivOfEmpty_apply i).symm
+theorem contractClassEquivOfEmpty_symm_contractClass (hS : S = ∅) (i : ι) :
+    (d.contractClassEquivOfEmpty hS).symm (d.contractClass S i) = i :=
+  (d.contractClassEquivOfEmpty hS).symm_apply_eq.2 (d.contractClassEquivOfEmpty_apply hS i).symm
 
 /-- Contracting no node, the base component of the class of a component is that component. -/
 @[simp]

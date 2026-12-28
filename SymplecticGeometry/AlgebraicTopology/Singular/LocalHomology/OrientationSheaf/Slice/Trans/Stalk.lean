@@ -27,7 +27,7 @@ isomorphisms of the slices
 `≃ ((k ⊗ o_F₁) ⊗ (k ⊗ o_F₂)) ⊗ (orientationSheaf C)_x ≃ (k ⊗ o_(F₁ × F₂)) ⊗ (orientationSheaf C)_x`,
 
 where the third map is the stalk isomorphism of `φ`
-(`SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph`), the fourth the associativity of the
+(`SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph`), the fourth the associativity of the
 tensor product and the last Tau Ceti's `TauCeti.baseChangeOrientationModuleCrossEquiv`, is the
 stalk isomorphism of `ν` itself
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq_fstSlice_sndSlice`).
@@ -47,7 +47,7 @@ the second factor of the cross product
 `SymplecticGeometry.localHomologyMap_comp_orientationLineCross`,
 `SymplecticGeometry.eqToHom_localHomologyMap_prodMap_orientationLineCross`). The stalk
 isomorphism of `φ` is the map of local homology of `φ`
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
+(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
 The factors stay in the order `F₁`, `F₂`, slice throughout, so no sign enters.
 
 ## References
@@ -110,8 +110,7 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
               ((h.isNormalCoordinate_fstSlice.mem_interior_iff _).2 hxT)
               ((h.mem_interior_sndSlice_iff _).2 hxT) ≪≫ₗ
             LinearEquiv.lTensor _
-              (orientationSheafStalkIsoOfIsHomeomorph k I₂ I₂
-                  h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph
+              (orientationSheafStalkIsoOfHomeomorph k I₂ I₂ h.sndSliceHomeomorph
                   ⟨⟨x, h.subset_fstSlice x.property⟩, h.mem_sndSlice_iff.2 x.property⟩ ≪≫
                 eqToIso (congrArg (orientationSheaf k C I₂).presheaf.stalk
                   (h.sndSliceHomeomorph_apply _))).toLinearEquiv) ≪≫ₗ
@@ -188,8 +187,8 @@ theorem orientationSheafStalkEquiv_eq_fstSlice_sndSlice (x : C)
       ConcreteCategory.comp_apply]
   -- the homeomorphism `φ` of the second slice onto `C`, on stalks and on local homology
   have hφ :=
-    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
-      k I₂ I₂ h.sndSliceHomeomorph.toContinuousMap h.sndSliceHomeomorph.isHomeomorph ⟨x₂, hx₂C⟩ x
+    orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
+      k I₂ I₂ h.sndSliceHomeomorph ⟨x₂, hx₂C⟩ x
       (h.sndSliceHomeomorph_apply _) hxC
   replace hφ := ConcreteCategory.congr_hom hφ w
   simp only [ConcreteCategory.comp_apply] at hφ
