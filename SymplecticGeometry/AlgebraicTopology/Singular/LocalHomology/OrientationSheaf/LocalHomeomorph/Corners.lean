@@ -654,6 +654,11 @@ homeomorphism `φ : M ≃ₜ N` and an open set `U` of `N`, the unit of the pull
 `φ` over `U`, followed by the component over `φ⁻¹ U` of the isomorphism `φ^* 𝔬_N ≅ 𝔬_M` of
 `orientationSheafPullbackIsoOfIsLocalHomeomorph`, is the component over `U` of the inverse
 `𝔬_N ⟶ φ_* 𝔬_M` of `orientationSheafPushforwardIsoOfHomeomorph`. -/
+-- The proof of `IsLocalHomeomorph` is written with `(f := φ.toContinuousMap)` so that its type is
+-- `IsLocalHomeomorph ⇑φ.toContinuousMap`, which is the function of the other arguments; with
+-- `φ.isOpenEmbedding.isLocalHomeomorph` (type `IsLocalHomeomorph ⇑φ`) the motive of `rw` with
+-- this lemma in `isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` and
+-- `orientationSheafBoundaryMap_germ_homeomorph` is not type-correct.
 @[reassoc]
 theorem pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app
     (φ : M ≃ₜ N) (U : Opens (TopCat.of N)) :

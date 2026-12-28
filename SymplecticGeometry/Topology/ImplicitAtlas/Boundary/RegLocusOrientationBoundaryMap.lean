@@ -459,21 +459,16 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
   simp only [Category.assoc]
   rw [regLocusOrientationSheafEquivariantStructure_def, orientationSheafEquivariantStructure_iso,
     Functor.mapIso_hom]
-  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map,
-    orientationSheafPushforwardIsoOfHomeomorph_def]
+  simp only [TopCat.Sheaf.forget, ObjectProperty.ι_map]
   -- `erw`: the opens of the lemmas are those of `𝒜.regLocus I` and those of the goal are those of
   -- `TopCat.of (𝒜.regLocus I)`, which agree only after unfolding `TopCat.of`
-  erw [orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_comp_eqToHom_hom_app_assoc k
-      (f := (𝒜.regLocusAct I g).toContinuousMap) (hf := (𝒜.regLocusAct I g).isHomeomorph)
+  erw [orientationSheafPushforwardIsoOfHomeomorph_hom_app_comp_eqToHom_hom_app_assoc k
       (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm
-      (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm]
+      (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm (𝒜.regLocusAct I g)]
   erw [Category.assoc (TopCat.Presheaf.germ _ _ _ _)]
   refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
   have hG := orientationSheafBoundaryMap_germ_homeomorph k hf
     (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusAct I g) V x hV
-  -- the goal has the transport of `𝒜.regLocusAct I g` in the `IsHomeomorph` form, from
-  -- `orientationSheafPushforwardIsoOfHomeomorph_def` above
-  rw [orientationSheafPushforwardIsoOfHomeomorph_def] at hG
   exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
     ((eq_whisker hG.symm _).trans ((Category.assoc _ _ _).trans
       (whisker_eq _ (Category.assoc _ _ _))))
