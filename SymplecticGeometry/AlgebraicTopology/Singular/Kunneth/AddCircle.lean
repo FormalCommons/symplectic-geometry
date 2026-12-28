@@ -74,6 +74,92 @@ instance isIso_singularHomologyKunnethRelPair_addCircle (n : ℕ) :
     ModuleCat.projective_of_categoryTheory_projective _
   isIso_singularHomologyKunnethRelPair_empty_of_projective X _ A _ _ n
 
+/-- The common step of the decompositions in every degree. With coefficients in a commutative
+ring `k`, let `L₁` be a submodule of `Hₙ(X × S, A × S ∪ X × ∅; k)` that contains every cross
+product `c₁ × g` with `c₁ ∈ Hᵢ(X, A; k)`, `i + 1 = n`. Then every class of that module is
+`c₀ × [x₀] + z` for some `c₀ ∈ Hₙ(X, A; k)` and `z ∈ L₁`. -/
+private theorem exists_eq_singularHomologyCrossRelPair_add_mem (x₀ : AddCircle p) (n : ℕ)
+    (L₁ : Submodule k ((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
+      snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomology
+        (ModuleCat.of k k) n : ModuleCat.{0} k))
+    (hL₁ : ∀ i (h : i + 1 = n)
+      (c₁ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) i : ModuleCat.{0} k)),
+      (TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
+          snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomologyCoefficientMap
+            (λ_ (𝟙_ (ModuleCat.{0} k))).hom n
+          (singularHomologyCrossRelPair X (of (AddCircle p)) A ∅ (ModuleCat.of k k)
+            (ModuleCat.of k k) i 1 n h
+            (c₁ ⊗ₜ (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+              (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k))) ∈ L₁)
+    (y : ((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
+      snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomology
+        (ModuleCat.of k k) n : ModuleCat.{0} k)) :
+    ∃ (c₀ : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) n : ModuleCat.{0} k)),
+      ∃ z ∈ L₁, y = (TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪
+          snd X (of (AddCircle p)) ⁻¹' (∅ : Set (of (AddCircle p))))).singularHomologyCoefficientMap
+            (λ_ (𝟙_ (ModuleCat.{0} k))).hom n
+          (singularHomologyCrossRelPair X (of (AddCircle p)) A ∅ (ModuleCat.of k k)
+            (ModuleCat.of k k) n 0 n (add_zero n)
+            (c₀ ⊗ₜ (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+              (ModuleCat.of k k) 0 (TauCeti.singularHomology₀Section (ModuleCat.of k k) x₀ 1))) +
+        z := by
+  let S := of (AddCircle p)
+  let R := ModuleCat.of k k
+  let P := TopPair.ofSubset (fst X S ⁻¹' A ∪ snd X S ⁻¹' (∅ : Set S))
+  let μ := P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).hom n
+  have : IsEmpty (TopPair.ofSubset (∅ : Set S)).snd := inferInstanceAs (IsEmpty (∅ : Set S))
+  -- The classes of the form `c₀ × [x₀] + z`, before the unitor is applied.
+  let L : Submodule k ((P.singularHomology (R ⊗ R) n : ModuleCat.{0} k)) :=
+    (LinearMap.range (μ.hom ∘ₗ (singularHomologyCrossRelPair X S A ∅ R R n 0 n (add_zero n)).hom ∘ₗ
+        (TensorProduct.mk k _ _).flip ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
+          (TauCeti.singularHomology₀Section R x₀ 1))) ⊔ L₁).comap μ.hom
+  have hL : L = ⊤ := by
+    refine eq_top_of_forall_singularHomologyCrossRelPair_mem X S A ∅ R R n L
+      fun i j h a b ↦ ?_
+    obtain ⟨b, rfl⟩ : ∃ b' : (((singularHomologyFunctor (ModuleCat.{0} k) j).obj R).obj S :
+        ModuleCat.{0} k), (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R j b' = b :=
+      (asIso ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R j)).toLinearEquiv.surjective b
+    rcases j with _ | _ | j
+    · obtain rfl : i = n := by omega
+      have hb : (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0 b =
+          S.singularHomology₀ε R b • (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
+            (TauCeti.singularHomology₀Section R x₀ 1) := by
+        conv_lhs => rw [TauCeti.singularHomology₀_eq_smul_singularHomology₀Section x₀ b]
+        exact map_smul _ _ _
+      refine Submodule.mem_sup_left ⟨S.singularHomology₀ε R b • a, ?_⟩
+      rw [hb, TensorProduct.tmul_smul]
+      simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply,
+        TensorProduct.smul_tmul']
+    · refine Submodule.mem_sup_right ?_
+      have hb : (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 1 b =
+          AddCircle.singularHomologyGeneratorCoord p k b •
+            (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 1
+              (AddCircle.singularHomologyGenerator p k) := by
+        conv_lhs =>
+          rw [AddCircle.eq_singularHomologyGeneratorCoord_smul_singularHomologyGenerator p k b]
+        exact map_smul _ _ _
+      rw [hb, ← TensorProduct.smul_tmul]
+      exact hL₁ i h _
+    · -- `H_q(S, ∅; k)` vanishes for `q ≥ 2`, as `H_q(S; k)` does.
+      have := ModuleCat.subsingleton_of_isZero
+        ((AddCircle.isZero_singularHomology_of_two_le p R (q := j + 2) (by omega)).of_iso
+          (asIso ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R (j + 2))).symm)
+      rw [Subsingleton.elim ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R (j + 2) b) 0,
+        TensorProduct.tmul_zero, map_zero]
+      exact L.zero_mem
+  -- The unitor is an isomorphism, so `y` is the image of a class of `L`.
+  have hy : P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv n y ∈ L :=
+    hL ▸ Submodule.mem_top
+  have hμ : μ (P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv n y) = y :=
+    ConcreteCategory.congr_hom
+      (TopPair.singularHomologyCoefficientMap_inv_hom_id P (λ_ (𝟙_ (ModuleCat.{0} k))) n) y
+  obtain ⟨_, ⟨c₀, rfl⟩, z, hz, hyz⟩ := Submodule.mem_sup.1 hy
+  refine ⟨c₀, z, hz, ?_⟩
+  -- `hμ` and `hyz` apply the morphisms of `ModuleCat` through `ConcreteCategory.hom` and through
+  -- `ModuleCat.Hom.hom`, which agree by definition.
+  rw [← hμ]
+  exact hyz.symm
+
 /-- **The homology of `(X, A) × (ℝ / pℤ)` in positive degrees.** With coefficients in a
 commutative ring `k`, every class `y ∈ Hₙ₊₁(X × S, A × S ∪ X × ∅; k)`, for the circle
 `S = ℝ / pℤ`, is `c₀ × [x₀] + c₁ × g` for some `c₀ ∈ Hₙ₊₁(X, A; k)` and `c₁ ∈ Hₙ(X, A; k)`,
@@ -100,71 +186,20 @@ theorem exists_eq_singularHomologyCrossRelPair_addCircle (x₀ : AddCircle p) (n
             (ModuleCat.of k k) n 1 (n + 1) rfl
             (c₁ ⊗ₜ (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
               (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k))) := by
-  let S := of (AddCircle p)
-  let R := ModuleCat.of k k
-  let P := TopPair.ofSubset (fst X S ⁻¹' A ∪ snd X S ⁻¹' (∅ : Set S))
-  let μ := P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).hom (n + 1)
-  have : IsEmpty (TopPair.ofSubset (∅ : Set S)).snd := inferInstanceAs (IsEmpty (∅ : Set S))
-  -- The classes of the form `c₀ × [x₀] + c₁ × g`, before the unitor is applied.
-  let L : Submodule k ((P.singularHomology (R ⊗ R) (n + 1) : ModuleCat.{0} k)) :=
-    (LinearMap.range (LinearMap.coprod
-      (μ.hom ∘ₗ (singularHomologyCrossRelPair X S A ∅ R R (n + 1) 0 (n + 1) rfl).hom ∘ₗ
-        (TensorProduct.mk k _ _).flip ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
-          (TauCeti.singularHomology₀Section R x₀ 1)))
-      (μ.hom ∘ₗ (singularHomologyCrossRelPair X S A ∅ R R n 1 (n + 1) rfl).hom ∘ₗ
-        (TensorProduct.mk k _ _).flip ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 1
-          (AddCircle.singularHomologyGenerator p k))))).comap μ.hom
-  have hL : L = ⊤ := by
-    refine eq_top_of_forall_singularHomologyCrossRelPair_mem X S A ∅ R R (n + 1) L
-      fun i j h a b ↦ ?_
-    obtain ⟨b, rfl⟩ : ∃ b' : (((singularHomologyFunctor (ModuleCat.{0} k) j).obj R).obj S :
-        ModuleCat.{0} k), (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R j b' = b :=
-      (asIso ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R j)).toLinearEquiv.surjective b
-    rcases j with _ | _ | j
-    · obtain rfl : i = n + 1 := by omega
-      have hb : (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0 b =
-          S.singularHomology₀ε R b • (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
-            (TauCeti.singularHomology₀Section R x₀ 1) := by
-        conv_lhs => rw [TauCeti.singularHomology₀_eq_smul_singularHomology₀Section x₀ b]
-        exact map_smul _ _ _
-      refine ⟨(S.singularHomology₀ε R b • a, 0), ?_⟩
-      rw [hb, TensorProduct.tmul_smul, LinearMap.coprod_apply,
-        map_zero, add_zero]
-      simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply,
-        TensorProduct.smul_tmul']
-    · obtain rfl : i = n := by omega
-      have hb : (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 1 b =
-          AddCircle.singularHomologyGeneratorCoord p k b •
-            (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 1
-              (AddCircle.singularHomologyGenerator p k) := by
-        conv_lhs =>
-          rw [AddCircle.eq_singularHomologyGeneratorCoord_smul_singularHomologyGenerator p k b]
-        exact map_smul _ _ _
-      refine ⟨(0, AddCircle.singularHomologyGeneratorCoord p k b • a), ?_⟩
-      rw [hb, TensorProduct.tmul_smul, LinearMap.coprod_apply,
-        map_zero, zero_add]
-      simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply,
-        TensorProduct.smul_tmul']
-    · -- `H_q(S, ∅; k)` vanishes for `q ≥ 2`, as `H_q(S; k)` does.
-      have := ModuleCat.subsingleton_of_isZero
-        ((AddCircle.isZero_singularHomology_of_two_le p R (q := j + 2) (by omega)).of_iso
-          (asIso ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R (j + 2))).symm)
-      rw [Subsingleton.elim ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R (j + 2) b) 0,
-        TensorProduct.tmul_zero, map_zero]
-      exact L.zero_mem
-  -- The unitor is an isomorphism, so `y` is the image of a class of `L`.
-  have hy : P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv (n + 1) y ∈ L :=
-    hL ▸ Submodule.mem_top
-  obtain ⟨⟨c₀, c₁⟩, hc⟩ := hy
-  refine ⟨c₀, c₁, ?_⟩
-  have hμ : μ (P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv (n + 1) y) = y :=
-    ConcreteCategory.congr_hom
-      (TopPair.singularHomologyCoefficientMap_inv_hom_id P (λ_ (𝟙_ (ModuleCat.{0} k))) (n + 1)) y
-  rw [← hμ, ← hc, LinearMap.coprod_apply]
-  simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply]
+  obtain ⟨c₀, _, ⟨c₁, rfl⟩, rfl⟩ := exists_eq_singularHomologyCrossRelPair_add_mem X A p x₀
+    (n + 1) (LinearMap.range
+      (((TopPair.ofSubset (fst X (of (AddCircle p)) ⁻¹' A ∪ snd X (of (AddCircle p)) ⁻¹'
+          (∅ : Set (of (AddCircle p))))).singularHomologyCoefficientMap
+            (λ_ (𝟙_ (ModuleCat.{0} k))).hom (n + 1)).hom ∘ₗ
+        (singularHomologyCrossRelPair X (of (AddCircle p)) A ∅ (ModuleCat.of k k)
+          (ModuleCat.of k k) n 1 (n + 1) rfl).hom ∘ₗ
+        (TensorProduct.mk k _ _).flip
+          ((TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
+            (ModuleCat.of k k) 1 (AddCircle.singularHomologyGenerator p k))))
+    (fun i h c₁ ↦ by obtain rfl : i = n := (by omega); exact ⟨c₁, rfl⟩) y
   -- The two sides differ only in how the morphisms of `ModuleCat` are applied, through
   -- `ModuleCat.Hom.hom` or through `ConcreteCategory.hom`, which agree by definition.
-  rfl
+  exact ⟨c₀, c₁, rfl⟩
 
 /-- **The classes of `(X, A) × (ℝ / pℤ)` killed by the projection are cross products with the
 generator.** With coefficients in a commutative ring `k`, a class
@@ -215,44 +250,9 @@ theorem exists_eq_singularHomologyCrossRelPair_addCircle_zero (x₀ : AddCircle 
             (c₀ ⊗ₜ (TopPair.ofSubset (∅ : Set (of (AddCircle p)))).singularHomologyπ
               (ModuleCat.of k k) 0
                 (TauCeti.singularHomology₀Section (ModuleCat.of k k) x₀ 1))) := by
-  let S := of (AddCircle p)
-  let R := ModuleCat.of k k
-  let P := TopPair.ofSubset (fst X S ⁻¹' A ∪ snd X S ⁻¹' (∅ : Set S))
-  let μ := P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).hom 0
-  have : IsEmpty (TopPair.ofSubset (∅ : Set S)).snd := inferInstanceAs (IsEmpty (∅ : Set S))
-  -- The classes of the form `c₀ × [x₀]`, before the unitor is applied.
-  let L : Submodule k ((P.singularHomology (R ⊗ R) 0 : ModuleCat.{0} k)) :=
-    (LinearMap.range
-      (μ.hom ∘ₗ (singularHomologyCrossRelPair X S A ∅ R R 0 0 0 rfl).hom ∘ₗ
-        (TensorProduct.mk k _ _).flip ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
-          (TauCeti.singularHomology₀Section R x₀ 1)))).comap μ.hom
-  have hL : L = ⊤ := by
-    refine eq_top_of_forall_singularHomologyCrossRelPair_mem X S A ∅ R R 0 L
-      fun i j h a b ↦ ?_
-    obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 0 := by omega
-    obtain ⟨b, rfl⟩ : ∃ b' : (((singularHomologyFunctor (ModuleCat.{0} k) 0).obj R).obj S :
-        ModuleCat.{0} k), (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0 b' = b :=
-      (asIso ((TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0)).toLinearEquiv.surjective b
-    have hb : (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0 b =
-        S.singularHomology₀ε R b • (TopPair.ofSubset (∅ : Set S)).singularHomologyπ R 0
-          (TauCeti.singularHomology₀Section R x₀ 1) := by
-      conv_lhs => rw [TauCeti.singularHomology₀_eq_smul_singularHomology₀Section x₀ b]
-      exact map_smul _ _ _
-    refine ⟨S.singularHomology₀ε R b • a, ?_⟩
-    rw [hb, TensorProduct.tmul_smul]
-    simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply,
-      TensorProduct.smul_tmul']
-  -- The unitor is an isomorphism, so `y` is the image of a class of `L`.
-  have hy : P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv 0 y ∈ L :=
-    hL ▸ Submodule.mem_top
-  obtain ⟨c₀, hc⟩ := hy
-  refine ⟨c₀, ?_⟩
-  have hμ : μ (P.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{0} k))).inv 0 y) = y :=
-    ConcreteCategory.congr_hom
-      (TopPair.singularHomologyCoefficientMap_inv_hom_id P (λ_ (𝟙_ (ModuleCat.{0} k))) 0) y
-  rw [← hμ, ← hc]
-  simp only [LinearMap.comp_apply, LinearMap.flip_apply, TensorProduct.mk_apply]
-  rfl
+  obtain ⟨c₀, z, hz, rfl⟩ := exists_eq_singularHomologyCrossRelPair_add_mem X A p x₀ 0 ⊥
+    (fun i h ↦ absurd h (by omega)) y
+  exact ⟨c₀, by rw [(Submodule.mem_bot k).1 hz, add_zero]⟩
 
 /-- **The projection is injective on `H₀` of `(X, A) × (ℝ / pℤ)`.** With coefficients in a
 commutative ring `k`, the map of pairs `H₀(X × S, A × S ∪ X × ∅; k) ⟶ H₀(X, A; k)` induced by the

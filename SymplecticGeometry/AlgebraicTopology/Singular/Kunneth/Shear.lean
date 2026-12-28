@@ -23,8 +23,6 @@ image of `a` under the graph of `h`, followed by the translation by the point.
 
 ## Main results
 
-* `TopCat.singularHomologyMap_tensorHom_singularHomologyCrossRelPair`: the naturality of the cross
-  product of pairs, with coefficients in `k` and read through the unitor `k ⊗ k ≅ k`, on elements.
 * `TopCat.singularHomologyMap_shear_singularHomologyCrossRelPair`: the shear fixes `a × b` for
   `b ∈ H₁(S; k)`.
 
@@ -32,6 +30,7 @@ image of `a` under the graph of `h`, followed by the translation by the point.
 
 Write `Φ = (id, h)` and `ι₀ = (id, 0)` for the graphs of `h` and of `0`, and
 `m ((x, v), u) = (x, v + u)`. Then `σ = m ∘ (Φ × id)` and `id = m ∘ (ι₀ × id)`, so by naturality
+(`TopCat.singularHomologyMap_tensorHom_singularHomologyCrossRelPair`)
 `σ_* (a × b) - a × b = m_* (d × b)` for `d = Φ_* a - ι₀_* a`. The projection to `X` kills `d`.
 In degree `0` the projection is injective (`TopCat.singularHomologyMap_fst_addCircle_injective`),
 so `d = 0`. In degree `i + 1`, `d = c × g` for some `c ∈ Hᵢ(X, A; k)` and the generator `g` of
@@ -57,46 +56,6 @@ noncomputable section
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits AlgebraicTopology
 
 namespace TopCat
-
-section Naturality
-
-universe u
-
-variable {k : Type u} [CommRing k]
-
-/-- **Naturality of the cross product of pairs, on elements.** With coefficients in a commutative
-ring `k` and the cross product of pairs read through the unitor `k ⊗ k ≅ k`, for maps of pairs
-`f : (X, A) ⟶ (X', A')` and `g : (Y, B) ⟶ (Y', B')`, `a ∈ Hᵢ(X, A; k)` and `b ∈ Hⱼ(Y, B; k)`,
-the map of pairs induced by `f × g` sends `a × b` to `f_* a × g_* b`. -/
-theorem singularHomologyMap_tensorHom_singularHomologyCrossRelPair {X Y X' Y' : TopCat.{u}}
-    {A : Set X} {B : Set Y} {A' : Set X'} {B' : Set Y'}
-    (f : X ⟶ X') (hf : Set.MapsTo f A A') (g : Y ⟶ Y') (hg : Set.MapsTo g B B') {i j n : ℕ}
-    (hij : i + j = n)
-    (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) i : ModuleCat.{u} k))
-    (b : ((TopPair.ofSubset B).singularHomology (ModuleCat.of k k) j : ModuleCat.{u} k)) :
-    TopPair.singularHomologyMap (TopPair.ofSubsetMap (f ⊗ₘ g)
-        (mapsTo_tensorHom_preimage_union f g hf hg)) (ModuleCat.of k k) n
-      ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
-        (λ_ (𝟙_ (ModuleCat.{u} k))).hom n
-        (singularHomologyCrossRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) i j n hij
-          (a ⊗ₜ b))) =
-      (TopPair.ofSubset (fst X' Y' ⁻¹' A' ∪ snd X' Y' ⁻¹' B')).singularHomologyCoefficientMap
-        (λ_ (𝟙_ (ModuleCat.{u} k))).hom n
-        (singularHomologyCrossRelPair X' Y' A' B' (ModuleCat.of k k) (ModuleCat.of k k) i j n hij
-          (TopPair.singularHomologyMap (TopPair.ofSubsetMap f hf) (ModuleCat.of k k) i a ⊗ₜ
-            TopPair.singularHomologyMap (TopPair.ofSubsetMap g hg) (ModuleCat.of k k) j b)) := by
-  have key := singularHomologyCrossRelPair_naturality X Y A B (ModuleCat.of k k)
-    (ModuleCat.of k k) i j n hij f hf g hg =≫
-      (TopPair.ofSubset (fst X' Y' ⁻¹' A' ∪ snd X' Y' ⁻¹' B')).singularHomologyCoefficientMap
-        (λ_ (𝟙_ (ModuleCat.{u} k))).hom n
-  simp only [Category.assoc] at key
-  -- The coefficients `k ⊗ k` and `𝟙_ ⊗ 𝟙_` of the two maps agree only up to unfolding, so the
-  -- change of coefficients is moved past the map of pairs with `erw`.
-  erw [TopPair.singularHomologyMap_singularHomologyCoefficientMap
-    (R := ModuleCat.of k k ⊗ ModuleCat.of k k) (λ_ (𝟙_ (ModuleCat.{u} k))).hom] at key
-  exact (ConcreteCategory.congr_hom key (a ⊗ₜ b)).symm
-
-end Naturality
 
 section Shear
 

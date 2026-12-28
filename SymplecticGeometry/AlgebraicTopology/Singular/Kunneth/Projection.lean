@@ -15,7 +15,9 @@ import TauCeti.AlgebraicTopology.Singular.Empty
 
 For a pair `(X, A)` and a space `Y`, the projection `X × Y ⟶ X` is a map of pairs
 `(X × Y, A × Y ∪ X × ∅) ⟶ (X, A)` (`TopCat.mapsTo_fst_preimage_union_snd_preimage_empty`). This
-file computes it on cross products of pairs (`TopCat.singularHomologyCrossRelPair`).
+file computes it on cross products of pairs (`TopCat.singularHomologyCrossRelPair`). It also
+gives the naturality of the cross product of pairs on elements, with coefficients in a commutative
+ring `k` read through the unitor `k ⊗ k ≅ k`.
 
 ## Main results
 
@@ -25,6 +27,11 @@ file computes it on cross products of pairs (`TopCat.singularHomologyCrossRelPai
   cross products `a × b` with `b` of positive degree, since it factors through `X × pt`.
 * `TopCat.singularHomologyMap_fst_singularHomologyCrossRelPair_singularHomology₀Section`: it
   sends `c × [y]`, for the class `[y]` of a point `y` of `Y`, back to `c`.
+* `TopCat.singularHomologyMap_tensorHom_singularHomologyCrossRelPair`: the map of pairs induced by
+  `f × g` sends `a × b` to `f_* a × g_* b`, for coefficients in `k` and the cross product read
+  through the unitor. It is the form on elements of
+  `TopCat.singularHomologyCrossRelPair_naturality`, combined with Tau Ceti's
+  `TopPair.singularHomologyMap_singularHomologyCoefficientMap`.
 
 The first two are versions for pairs of Tau Ceti's
 `TopCat.singularHomologyMap_fst_singularHomologyCrossBilinear_eq_zero`
@@ -197,5 +204,37 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPair_singularHomology₀
     exact (congrArg (TopPair.singularHomologyCoefficientMap · _ m) (Iso.inv_hom_id _)).trans
       (TopPair.singularHomologyCoefficientMap_id _ _)
   exact ConcreteCategory.congr_hom key c
+
+/-- **Naturality of the cross product of pairs, on elements.** With coefficients in a commutative
+ring `k` and the cross product of pairs read through the unitor `k ⊗ k ≅ k`, for maps of pairs
+`f : (X, A) ⟶ (X', A')` and `g : (Y, B) ⟶ (Y', B')`, `a ∈ Hᵢ(X, A; k)` and `b ∈ Hⱼ(Y, B; k)`,
+the map of pairs induced by `f × g` sends `a × b` to `f_* a × g_* b`. -/
+theorem singularHomologyMap_tensorHom_singularHomologyCrossRelPair {X Y X' Y' : TopCat.{u}}
+    {A : Set X} {B : Set Y} {A' : Set X'} {B' : Set Y'}
+    (f : X ⟶ X') (hf : Set.MapsTo f A A') (g : Y ⟶ Y') (hg : Set.MapsTo g B B') {i j n : ℕ}
+    (hij : i + j = n)
+    (a : ((TopPair.ofSubset A).singularHomology (ModuleCat.of k k) i : ModuleCat.{u} k))
+    (b : ((TopPair.ofSubset B).singularHomology (ModuleCat.of k k) j : ModuleCat.{u} k)) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetMap (f ⊗ₘ g)
+        (mapsTo_tensorHom_preimage_union f g hf hg)) (ModuleCat.of k k) n
+      ((TopPair.ofSubset (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B)).singularHomologyCoefficientMap
+        (λ_ (𝟙_ (ModuleCat.{u} k))).hom n
+        (singularHomologyCrossRelPair X Y A B (ModuleCat.of k k) (ModuleCat.of k k) i j n hij
+          (a ⊗ₜ b))) =
+      (TopPair.ofSubset (fst X' Y' ⁻¹' A' ∪ snd X' Y' ⁻¹' B')).singularHomologyCoefficientMap
+        (λ_ (𝟙_ (ModuleCat.{u} k))).hom n
+        (singularHomologyCrossRelPair X' Y' A' B' (ModuleCat.of k k) (ModuleCat.of k k) i j n hij
+          (TopPair.singularHomologyMap (TopPair.ofSubsetMap f hf) (ModuleCat.of k k) i a ⊗ₜ
+            TopPair.singularHomologyMap (TopPair.ofSubsetMap g hg) (ModuleCat.of k k) j b)) := by
+  have key := singularHomologyCrossRelPair_naturality X Y A B (ModuleCat.of k k)
+    (ModuleCat.of k k) i j n hij f hf g hg =≫
+      (TopPair.ofSubset (fst X' Y' ⁻¹' A' ∪ snd X' Y' ⁻¹' B')).singularHomologyCoefficientMap
+        (λ_ (𝟙_ (ModuleCat.{u} k))).hom n
+  simp only [Category.assoc] at key
+  -- The coefficients `k ⊗ k` and `𝟙_ ⊗ 𝟙_` of the two maps agree only up to unfolding, so the
+  -- change of coefficients is moved past the map of pairs with `erw`.
+  erw [TopPair.singularHomologyMap_singularHomologyCoefficientMap
+    (R := ModuleCat.of k k ⊗ ModuleCat.of k k) (λ_ (𝟙_ (ModuleCat.{u} k))).hom] at key
+  exact (ConcreteCategory.congr_hom key (a ⊗ₜ b)).symm
 
 end TopCat
