@@ -344,29 +344,19 @@ morphisms of MF-sets of bases are `(prodBaseProdAssoc Y Y' M).hom` and its inver
 -- Exposed so that, at an index, its morphism of bases unfolds to that of
 -- `CircleCell.prodCellAssoc`, as `prodMFSetProdAssoc_hom_cellHom` states.
 @[expose]
-def prodMFSetProdAssoc : (Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M) where
-  hom :=
-    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (prodBaseProdAssoc Y Y' M).hom fun p n => by
-      -- At `p`, this is the compatibility of the mixed associator of circle cells with the maps
-      -- to the spaces.
-      have h := (CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
-        (M.cell p.2)).smul_map_baseIso n
-      rw [CircleCell.prodCellAssoc_shift_apply, AddCircle.toCircle_zero, one_smul,
-        CircleCell.prodCellAssoc_baseIso] at h
-      exact h
-  inv :=
-    Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (prodBaseProdAssoc Y Y' M).inv fun q n => by
-      -- At `q`, this is the compatibility of the inverse of the mixed associator.
-      have h := (inv (CircleCell.prodCellAssoc (Y.circleCell q.1) (Y'.circleCell q.2.1)
-        (M.cell q.2.2))).smul_map_baseIso n
-      rw [CircleCell.inv_shift_apply, CircleCell.prodCellAssoc_shift_apply, neg_zero,
-        AddCircle.toCircle_zero, one_smul, CircleCell.inv_baseIso,
-        CircleCell.prodCellAssoc_baseIso] at h
-      rw [prodBaseProdAssoc_inv_iso]
-      exact h
-  hom_inv_id := hom_ext (rfl) (prodBaseProdAssoc Y Y' M).hom_inv_id
-  inv_hom_id := hom_ext (rfl) (prodBaseProdAssoc Y Y' M).inv_hom_id
+def prodMFSetProdAssoc : (Y.prod Y').prodMFSet M ≅ Y.prod (Y'.prodMFSet M) :=
+  isoOfBaseIso (Homeomorph.refl _) (fun _ _ => rfl) (prodBaseProdAssoc Y Y' M) fun p n => by
+    -- At `p`, this is the compatibility of the mixed associator of circle cells with the maps to
+    -- the spaces.
+    have h := (CircleCell.prodCellAssoc (Y.circleCell p.1.1) (Y'.circleCell p.1.2)
+      (M.cell p.2)).smul_map_baseIso n
+    rw [CircleCell.prodCellAssoc_shift_apply, AddCircle.toCircle_zero, one_smul,
+      CircleCell.prodCellAssoc_baseIso] at h
+    exact h
 
+-- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`, except
+-- the shifts of the inverse, which are `-0` and given by `isoOfBaseIso_inv_shift_apply` as a term.
 @[simp]
 theorem prodMFSetProdAssoc_hom_spaceMap :
     Hom.spaceMap (prodMFSetProdAssoc Y Y' M).hom = ContinuousMap.id _ :=
@@ -397,7 +387,7 @@ theorem prodMFSetProdAssoc_inv_base :
 theorem prodMFSetProdAssoc_inv_shift_apply (q : Y.base.ι × (Y'.base.ι × M.ι))
     (n : (Y.prodBase (Y'.prodMFSet M)).cell q) :
     Hom.shift (prodMFSetProdAssoc Y Y' M).inv q n = 0 :=
-  (rfl)
+  isoOfBaseIso_inv_shift_apply ..
 
 /-- At the index `p`, the mixed associator of circle MF-sets is the mixed associator
 `CircleCell.prodCellAssoc` of the circle cells of `p.1.1` and `p.1.2` and the cell of `p.2`. -/
