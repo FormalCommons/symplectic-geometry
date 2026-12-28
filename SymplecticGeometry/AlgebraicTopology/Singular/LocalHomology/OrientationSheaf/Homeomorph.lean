@@ -131,9 +131,9 @@ identification `orientationSheafStalkLocalHomologyIso` of the stalks with local 
 stalk isomorphism at `x` as the map `Hₙ(M, M ∖ {x}) → Hₙ(N, N ∖ {f x})` of `f`
 (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`,
 and `orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom` for
-`φ : M ≃ₜ N`, at the point `φ x`). For `M = N` and a point fixed by `f`, the stalk endomorphism
-of `f` is read in the same way as the endomorphism of `Hₙ(M, M ∖ {x})` that `f` induces
-(`orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom`).
+`φ : M ≃ₜ N`, at the point `φ x`). For `M = N` and a point fixed by `φ`, the stalk endomorphism
+of `φ` is read in the same way as the endomorphism of `Hₙ(M, M ∖ {x})` that `φ` induces
+(`orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom`).
 
 ## References
 
@@ -1022,27 +1022,27 @@ theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocal
   orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k
     φ.toContinuousMap φ.isHomeomorph x
 
-/-- At a point `x` of a manifold `M` without boundary fixed by a homeomorphism `f : M → M`, the
-stalk endomorphism `orientationSheafStalkEndOfIsHomeomorph` of `f` at `x` is read through
+/-- At a point `x` of a manifold `M` without boundary fixed by a homeomorphism `φ : M ≃ₜ M`,
+the stalk endomorphism `orientationSheafStalkEndOfHomeomorph` of `φ` at `x` is read through
 `orientationSheafStalkLocalHomologyIso` at `x` as the endomorphism of `Hₙ(M, M ∖ {x}; k)` that
-`f` induces, `n = dim E`. -/
+`φ` induces, `n = dim E`. -/
 @[reassoc]
-theorem orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom
-    (f : C(M, M)) (hf : IsHomeomorph f) (x : M) (hfx : f x = x) :
-    orientationSheafStalkEndOfIsHomeomorph k 𝓘(ℝ, E) f hf x hfx ≫
+theorem orientationSheafStalkEndOfHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom
+    (φ : M ≃ₜ M) (x : M) (hφx : φ x = x) :
+    orientationSheafStalkEndOfHomeomorph k 𝓘(ℝ, E) φ x hφx ≫
         (orientationSheafStalkLocalHomologyIso k M x).hom =
       (orientationSheafStalkLocalHomologyIso k M x).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {x})
-          (fun _ hy ↦ hf.injective (hy.trans hfx.symm)) (Module.finrank ℝ E) := by
+        TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap (S := {x}) (T := {x})
+          (Homeomorph.preimage_singleton_subset_of_apply_eq hφx) (Module.finrank ℝ E) := by
   have hnat := eqToHom_naturality
-    (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hfx
+    (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hφx
   have key :=
-    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
-      (E := E) k f hf x
-  -- moving the target point `f x` of the map of local homology to `x`
-  rw [orientationSheafStalkEndOfIsHomeomorph_def, Category.assoc,
-    ← TauCeti.localHomologyMap_comp_eqToHom _ (f := f) (T := {f x})
-    (fun _ hy ↦ hf.injective hy) (congrArg ({·}) hfx), ← reassoc_of% key, hnat]
+    orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
+      (E := E) k φ x
+  -- moving the target point `φ x` of the map of local homology to `x`
+  rw [orientationSheafStalkEndOfHomeomorph_def, Category.assoc,
+    ← TauCeti.localHomologyMap_comp_eqToHom _ (f := φ.toContinuousMap) (T := {φ x})
+    (fun _ hy ↦ φ.injective hy) (congrArg ({·}) hφx), ← reassoc_of% key, hnat]
 
 end Boundaryless
 
