@@ -427,6 +427,43 @@ theorem eqToHom_total_apply {j j' : Y.base.ι} (h : j = j')
   rw [eqToHom_refl, eqToHom_refl, CategoryTheory.id_apply, CategoryTheory.id_apply]
   exact Prod.mk.eta.symm
 
+/-- The inverse of the face identification of total cells of a circle MF-set commutes with the
+translations of the circle factor. -/
+theorem inv_toMFSetFaceIso_apply_add (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
+    (m : Y.base.cell (Y.base.faceIdx i (s : (Y.base.cell i).Idx × PLCell.circle.Idx).1))
+    (a b : AddCircle (1 : ℝ)) :
+    (inv (Y.toMFSetFaceIso i s) ((m, a + b) : (Y.circleCell _).total)).val =
+      (((inv (Y.toMFSetFaceIso i s) ((m, a) : (Y.circleCell _).total)).val.1,
+        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ))
+          (inv (Y.toMFSetFaceIso i s) ((m, a) : (Y.circleCell _).total)).val.2 b) :
+        (Y.circleCell i).total) := by
+  set z := inv (Y.toMFSetFaceIso i s) ((m, a) : (Y.circleCell _).total)
+  have hz : Y.toMFSetFaceIso i s z = ((m, a) : (Y.circleCell _).total) :=
+    IsIso.inv_hom_id_apply _ _
+  rw [toMFSetFaceIso_apply] at hz
+  -- The translate of `z`, which lies in the same face since the strata come from the base.
+  let z' : (Y.circleCell i).total.face s :=
+    ⟨((z.val.1, HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) z.val.2 b) :
+      (Y.circleCell i).total), PLCell.prod_stratum_le_iff.2
+      ⟨(PLCell.prod_stratum_le_iff.1 z.property).1, (Subsingleton.elim _ _).le⟩⟩
+  have hz' : Y.toMFSetFaceIso i s z' = ((m, a + b) : (Y.circleCell _).total) := by
+    rw [toMFSetFaceIso_apply]
+    refine Prod.ext (congrArg Prod.fst hz :) ?_
+    exact (add_assoc (_ : AddCircle (1 : ℝ)) _ _).symm.trans
+      (congrArg (· + b) (congrArg Prod.snd hz))
+  rw [← hz', IsIso.hom_inv_id_apply]
+
+/-- The face identification of total cells of a circle MF-set commutes with the equivariant maps
+of the circle cells. -/
+@[simp]
+theorem totalMap_toMFSetFaceIso_apply (i : Y.base.ι) (s : (Y.circleCell i).total.Idx)
+    (p : (Y.circleCell i).total.face s) :
+    (Y.circleCell _).totalMap (Y.toMFSetFaceIso i s p) = (Y.circleCell i).totalMap p.val := by
+  rw [toMFSetFaceIso_apply, CircleCell.totalMap_apply, CircleCell.totalMap_apply]
+  simp only [circleCell_map]
+  rw [AddCircle.toCircle_add, mul_comm, mul_smul]
+  exact congrArg _ (Y.smul_map_faceIso i _ _)
+
 variable (Y)
 
 /-- The **MF-set of total cells** of a circle MF-set: its indices are those of the MF-set of
