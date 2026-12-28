@@ -90,6 +90,7 @@ Products of cells, their symmetry and associator, and the faces of products are 
 * `SymplecticGeometry.PLCell.isStratification`: the strata of a cell form a stratification in
   the sense of `TauCeti.IsStratification`.
 * `SymplecticGeometry.PLCell.stratum_surjective`: every stratum of a cell is nonempty.
+* The instances `CompactSpace X` and `T2Space X`: a cell is compact and Hausdorff.
 * `SymplecticGeometry.PLCell.eq_of_stratum_le_of_subcomplex_eq_simplex`: if the subcomplex of a
   stratum is a single vertex, its closed stratum is a point.
 * `SymplecticGeometry.PLCell.isPLMap_face_val`: the inclusion of a face is piecewise linear;
@@ -196,6 +197,14 @@ theorem isClosed_preimage_Iic (s : X.Idx) : IsClosed (X.stratum ⁻¹' Iic s) :=
 /-- The strata of a cell form a stratification. -/
 theorem isStratification : TauCeti.IsStratification X.stratum :=
   TauCeti.isStratification_iff.mpr X.isClosed_preimage_Iic
+
+/-- A cell is compact, being homeomorphic to the realization of a finite simplicial complex. -/
+instance : CompactSpace X :=
+  X.triangulation.compactSpace
+
+/-- A cell is Hausdorff, being homeomorphic to the realization of a simplicial complex. -/
+instance : T2Space X :=
+  X.triangulation.t2Space
 
 /-- The inverse of the triangulation homeomorphism sends every point of a cell into the
 polyhedron of the subcomplex of the greatest stratum. -/
