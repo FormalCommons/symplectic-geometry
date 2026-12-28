@@ -618,8 +618,9 @@ theorem serreGraph_tgt_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b 
   cases b <;> simp only [serreGraph_tgt_false, serreGraph_tgt_true, bubbleNodeData_fst_some,
     bubbleNodeData_snd_some_of_ne hg] <;> rfl
 
-/-! The two branches out of the new sphere, and the two into it. They are not `@[simp]`: `simp`
-rewrites their left sides with `serreGraph_src` and `serreGraph_tgt`, and then leaves a goal
+/-! The ends of the four branches of `C.bubbleNode f` that subdivide the edge of `f`: first those
+on the new sphere, then those on the old components. They are not `@[simp]`: `simp` rewrites
+their left sides with `serreGraph_src` and `serreGraph_tgt`, and then leaves a goal such as
 `none = none` that it does not close, so a proof rewrites with them instead. -/
 
 /-- The branch `(some f, true)` of `C.bubbleNode f`, toward `C.data.fst f`, starts on the new
@@ -644,6 +645,30 @@ theorem serreGraph_tgt_bubbleNodeData_some_self_false :
 theorem serreGraph_tgt_bubbleNodeData_none_true :
     (serreGraph (C.bubbleNodeData f)).tgt (none, true) = none := by
   rw [serreGraph_tgt_true, bubbleNodeData_fst_none]
+
+/-- The branch `(some f, false)` of `C.bubbleNode f`, toward the new sphere, starts on the
+component `some (C.data.fst f)`. -/
+theorem serreGraph_src_bubbleNodeData_some_self_false :
+    (serreGraph (C.bubbleNodeData f)).src (some f, false) = some (C.data.fst f) := by
+  rw [serreGraph_src_false, bubbleNodeData_fst_some]
+
+/-- The branch `(some f, true)` of `C.bubbleNode f`, out of the new sphere, ends on the
+component `some (C.data.fst f)`. -/
+theorem serreGraph_tgt_bubbleNodeData_some_self_true :
+    (serreGraph (C.bubbleNodeData f)).tgt (some f, true) = some (C.data.fst f) := by
+  rw [serreGraph_tgt_true, bubbleNodeData_fst_some]
+
+/-- The branch `(none, true)` of `C.bubbleNode f`, toward the new sphere, starts on the
+component `some (C.data.snd f)`. -/
+theorem serreGraph_src_bubbleNodeData_none_true :
+    (serreGraph (C.bubbleNodeData f)).src (none, true) = some (C.data.snd f) := by
+  rw [serreGraph_src_true, bubbleNodeData_snd_none]
+
+/-- The branch `(none, false)` of `C.bubbleNode f`, out of the new sphere, ends on the
+component `some (C.data.snd f)`. -/
+theorem serreGraph_tgt_bubbleNodeData_none_false :
+    (serreGraph (C.bubbleNodeData f)).tgt (none, false) = some (C.data.snd f) := by
+  rw [serreGraph_tgt_false, bubbleNodeData_snd_none]
 
 /-- The only branches of `C.bubbleNode f` on the new sphere are `(some f, true)`, at its point
 `0`, and `(none, false)`, at its point `∞`. -/
@@ -890,10 +915,9 @@ theorem pointToward_bubbleNode_some_none_eq (v : C.V) :
 theorem pointToward_bubbleNode_some_fst_none :
     (C.bubbleNode f).pointToward (some (C.data.fst f)) none = (fstPoint C.data f).2 := by
   -- The branch `(some f, false)` runs from `some (C.data.fst f)` to the new sphere.
-  have hs : (serreGraph (C.bubbleNode f).data).src (some f, false) = some (C.data.fst f) := by
-    rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_some]
   have h := (C.bubbleNode f).flagPointToward_src_tgt (some f, false)
-  rw [hs, bubbleNode_data, serreGraph_tgt_bubbleNodeData_some_self_false] at h
+  rw [bubbleNode_data, serreGraph_src_bubbleNodeData_some_self_false,
+    serreGraph_tgt_bubbleNodeData_some_self_false] at h
   rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_false,
     fstPoint_bubbleNodeData_some, toOptionSigma_snd]
 
@@ -902,10 +926,9 @@ theorem pointToward_bubbleNode_some_fst_none :
 theorem pointToward_bubbleNode_some_snd_none :
     (C.bubbleNode f).pointToward (some (C.data.snd f)) none = (sndPoint C.data f).2 := by
   -- The branch `(none, true)` runs from `some (C.data.snd f)` to the new sphere.
-  have hs : (serreGraph (C.bubbleNode f).data).src (none, true) = some (C.data.snd f) := by
-    rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_none]
   have h := (C.bubbleNode f).flagPointToward_src_tgt (none, true)
-  rw [hs, bubbleNode_data, serreGraph_tgt_bubbleNodeData_none_true] at h
+  rw [bubbleNode_data, serreGraph_src_bubbleNodeData_none_true,
+    serreGraph_tgt_bubbleNodeData_none_true] at h
   rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_true,
     sndPoint_bubbleNodeData_none, toOptionSigma_snd]
 

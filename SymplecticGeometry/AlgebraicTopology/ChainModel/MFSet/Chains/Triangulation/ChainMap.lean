@@ -29,10 +29,11 @@ chain of such a stratum `s` is the map at the face of the generator at `s` on th
 chain of the top stratum of its cell
 (`SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains_fundamentalChain`), and the
 orientations match by
-`SymplecticGeometry.MFSet.Triangulation.orientationEquiv_faceIso_incidence`. The proof follows the
-steps of `SymplecticGeometry.MFSet.Triangulation.intDifferential_comp_intChainsToSimplicial`, with
-simplicial chains in place of singular ones, and the reindexing of the strata of codimension one
-is the one used there.
+`SymplecticGeometry.MFSet.Triangulation.orientationEquiv_faceIso_incidence`. The steps are those
+of the boundary of a fundamental simplicial chain
+(`SymplecticGeometry.MFSet.intDifferential_fundamentalSimplicialChain`) and of its transport along
+a face identification (`SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso`), with
+simplicial chains in place of singular ones.
 
 ## Main definitions
 
