@@ -573,6 +573,15 @@ theorem prodAssoc_idxIso_symm_apply_mk (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
   Prod.ext (fst_prodAssoc_idxIso_symm_apply (X := X) Y Z _)
     (snd_prodAssoc_idxIso_symm_apply (X := X) Y Z _)
 
+variable {X Y Z} in
+/-- The order isomorphism of the indices of the inverse of `prodAssoc X Y Z` maps the stratum
+`(s, (t, r))` of `X.prod (Y.prod Z)` to the stratum `((s, t), r)` of `(X.prod Y).prod Z`. -/
+theorem inv_prodAssoc_idxIso_apply_mk (s : X.Idx) (t : Y.Idx) (r : Z.Idx) :
+    Iso.idxIso (inv (prodAssoc X Y Z))
+        ((s, ((t, r) : (Y.prod Z).Idx)) : (X.prod (Y.prod Z)).Idx) =
+      ((((s, t) : (X.prod Y).Idx), r) : ((X.prod Y).prod Z).Idx) := by
+  rw [inv_idxIso, prodAssoc_idxIso_symm_apply_mk]
+
 /-- The order isomorphism `Prod.Lex.prodLexAssoc` of the vertices realizes the associator
 `prodAssoc X Y Z`: the barycentric coordinates of the image of a point are those of the point,
 pushed forward along it. -/
