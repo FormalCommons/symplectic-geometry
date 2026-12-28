@@ -13,21 +13,22 @@ import TauCeti.Topology.Algebra.GroupAction.Quotient
 /-!
 # Orbit spaces of spaces over a principal orbit bundle
 
-Let a commutative topological group `G` act continuously on spaces `X` and `Y`, and suppose the
-orbit projection `Y → Y ⧸ G` is a principal `G`-bundle, given in Tau Ceti's terms by an atlas
-`A` of its local trivializations for which the orbit fibres `SymplecticGeometry.OrbitFiber G Y`
-form a `TauCeti.PrincipalBundle`. Then for every continuous equivariant map `φ : X → Y` the orbit
-projection `X → X ⧸ G` is a principal `G`-bundle too.
+Let a commutative group `G`, with a topology in which inversion is continuous, act on spaces `X`
+and `Y`, continuously on `X`, and suppose the orbit projection `Y → Y ⧸ G` is a principal
+`G`-bundle, given in Tau Ceti's terms by an atlas `A` of its local trivializations for which the
+orbit fibres `SymplecticGeometry.OrbitFiber G Y` form a `TauCeti.PrincipalBundle`. Then for every
+continuous equivariant map `φ : X → Y` the orbit projection `X → X ⧸ G` is a principal `G`-bundle
+too.
 
 A chart `t` of `A`, over an open set `U` of orbits of `Y`, sends `y` to `(⟦y⟧, u y)` with
-`u (g • y) = g * u y` (`SymplecticGeometry.OrbitFiber.trivialization_apply_smul`). Over the
+`u (g • y) = u y * g` (`SymplecticGeometry.OrbitFiber.trivialization_apply_smul`). Over the
 preimage of `U` under the map of orbit spaces `φ.orbitRelQuotientMap`, the map `x ↦ u (φ x)` is
 again continuous and equivariant, so Tau Ceti's `TauCeti.orbitTrivialization` makes it a chart
 of the orbit projection of `X` (`SymplecticGeometry.orbitTrivializationComap`). These charts form
 the atlas `SymplecticGeometry.orbitAtlasComap`, and they are equivariant, so the orbit fibres of
-`X` form a principal bundle (`SymplecticGeometry.principalBundle_orbitAtlasComap`). The orbit
-bundle of `X` is the pull-back of that of `Y` along the map of orbit spaces; this file does not
-state that identification.
+`X` form a principal bundle (`SymplecticGeometry.principalBundle_orbitAtlasComap`). The proof that
+they form a principal bundle repeats that of `SymplecticGeometry.principalBundle_milnorOrbitAtlas`
+for the charts given by Milnor labels.
 
 The main example is the diagonal action on a product `X × X'` with `φ = Prod.fst`
 (`SymplecticGeometry.exists_principalBundle_prod`): the space of the product of two circle
