@@ -206,6 +206,51 @@ theorem simplicialChainsIso_hom :
         (MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × E))) R).hom :=
   (rfl)
 
+open scoped Simplicial TensorProduct in
+/-- **The isomorphism with singular chains on a generator**: a generator `g` of degree `n` of the
+equivariant chains of `simplicial hE` whose orbit map is the singular simplex `σ` of
+`(X × E)/S¹` (its image under `CircleMFSet.simplicialOrbitFamilyHom` is the generator
+`MFSet.simplicialGenerator σ`) goes, on the standard generator of its orientation module, to `σ`
+with coefficient `1`. -/
+theorem simplicialChainsIso_hom_f_chainsLof_of_pushforward_eq {n : ℕ}
+    (g : ((simplicial hE).equivariantFamily X).Generator n)
+    (σ : (TopCat.toSSet.obj (TopCat.of (orbitRel.Quotient Circle (X × E)))) _⦋n⦌)
+    (hg : g.pushforward (simplicialOrbitFamilyHom hE X) = MFSet.simplicialGenerator σ) :
+    ((simplicialChainsIso hE X R).hom.f n).hom
+        (MFSet.Family.chainsLof R g (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+      simplexChain σ 1 := by
+  obtain ⟨⟨⟨m⟩, f⟩, hd, x⟩ := g
+  have hg' := hg
+  simp only [MFSet.Family.Generator.pushforward, MFSet.singularToSimplicial_map,
+    MFSet.simplicialGenerator, MFSet.Family.Generator.mk.injEq] at hg'
+  obtain ⟨hm, hx⟩ := hg'
+  obtain rfl : m = n := congrArg ULift.down hm
+  -- The generator of `σ`, with its map written as a variable `v`, goes to `σ`.
+  have key (v : C(PLCell.simplex.{0} m, orbitRel.Quotient Circle (X × E)))
+      (hv : v = (MFSet.simplicialGenerator σ).val) :
+      ((MFSet.simplicialChainsIso (TopCat.of (orbitRel.Quotient Circle (X × E))) R).hom.f
+        m).hom (MFSet.Family.chainsLof R
+          (⟨⟨m⟩, PLCell.simplex_dim_top, v⟩ : (MFSet.simplicial.cellMapFamily _).Generator m)
+          (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) = simplexChain σ 1 := by
+    subst hv
+    rw [MFSet.simplicialChainsIso_hom_f, MFSet.simplicialChainsToSingular_chainsLof_tmul,
+      -- The generator of `σ` is the generator with its index and its map, by eta.
+      show (⟨⟨m⟩, PLCell.simplex_dim_top, (MFSet.simplicialGenerator σ).val⟩ :
+        (MFSet.simplicial.cellMapFamily _).Generator m) = MFSet.simplicialGenerator σ from rfl,
+      MFSet.simplicialGeneratorEquiv_simplicialGenerator,
+      PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul]
+  rw [simplicialChainsIso_hom, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply,
+    ← LinearMap.comp_apply ((MFSet.Family.chainsPushforward R _).f m).hom,
+    MFSet.Family.chainsPushforward_f_chainsLof, LinearMap.comp_apply, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap]
+  -- The isomorphism of cells of `MFSet.singularToSimplicial` is the identity
+  -- (`MFSet.singularToSimplicial_iso`), but its orientation map is stated with the cell of the
+  -- singular simplex, which `rw` does not identify with the standard simplex.
+  erw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply (R := ℤ)
+    (M := ((MFSet.singular (orbitRel.Quotient Circle E)).cell ⟨⟨m⟩, f⟩).orientation ⊤)]
+  exact key _ (eq_of_heq hx)
+
 variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X'] [ContinuousSMul Circle X']
 
 /-- **The isomorphism of the equivariant chains of the standard simplicial circle MF-set with the
