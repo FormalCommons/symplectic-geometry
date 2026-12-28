@@ -682,8 +682,8 @@ protected def Hom.comp (f : Hom Y Y') (g : Hom Y' Y'') : Hom Y Y'' where
     rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, f.spaceMap_smul, g.spaceMap_smul]
   base := f.base ≫ g.base
   shift i n := f.shift i n + g.shift (f.base.map i) (f.base.iso i n)
-  isPLMap_shift i := isPLMap_addCircle_add.comp
-    ((f.isPLMap_shift i).prodMk ((g.isPLMap_shift _).comp (PLCell.Iso.isPLMap (f.base.iso i))))
+  isPLMap_shift i :=
+    (f.isPLMap_shift i).addCircle_add ((g.isPLMap_shift _).comp (PLCell.Iso.isPLMap (f.base.iso i)))
   smul_map i n := by
     -- The index `(f.base ≫ g.base).map i` is `g.base.map (f.base.map i)` by `MFSet.comp_map`,
     -- which `rw` cannot use here since the isomorphism of cells depends on it.

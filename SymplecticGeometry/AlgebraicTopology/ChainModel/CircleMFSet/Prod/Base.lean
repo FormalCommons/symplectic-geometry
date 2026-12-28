@@ -135,9 +135,9 @@ theorem isPLMap_prodBaseShift (p : Y.base.ι × Y'.base.ι)
     (s : ((Y.base.cell p.1).prod (Y'.base.cell p.2)).Idx) :
     (((Y.base.cell p.1).prod (Y'.base.cell p.2)).face s).triangulation.IsPLMap addCircle
       (Y.prodBaseShift Y' p s) :=
-  isPLMap_addCircle_sub.comp (((Y.prodMFSet Y'.base).isPLMap_faceShift p s).prodMk
+  ((Y.prodMFSet Y'.base).isPLMap_faceShift p s).addCircle_sub
     ((Y'.isPLMap_faceShift p.2 s.2).comp (PLCell.isPLMap_prod_snd.comp
-      (PLCell.Iso.isPLMap (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2)))))
+      (PLCell.Iso.isPLMap (PLCell.faceProdIso (Y.base.cell p.1) (Y'.base.cell p.2) s.1 s.2))))
 
 /-- The circle MF-set with the space of `Y'` and the MF-set of bases `Y.base.prod Y'.base`, whose
 map at `p` sends `(n, n')` to `Y'.map p.2 n'` and whose face shifts are those of `Y'` on the
@@ -413,9 +413,8 @@ compatible with the differences of the face shifts
 def prodBaseMap (f : Y ⟶ Z) (f' : Y' ⟶ Z') : Y.prodBase Y' ⟶ Z.prodBase Z' :=
   MFSet.circleShearMap (MFSet.prodMap (Hom.base f) (Hom.base f'))
     (fun p n => Hom.shift f p.1 n.1 - Hom.shift f' p.2 n.2)
-    (fun p => isPLMap_addCircle_sub.comp
-      (((Hom.isPLMap_shift f p.1).comp PLCell.isPLMap_prod_fst).prodMk
-        ((Hom.isPLMap_shift f' p.2).comp PLCell.isPLMap_prod_snd)))
+    (fun p => ((Hom.isPLMap_shift f p.1).comp PLCell.isPLMap_prod_fst).addCircle_sub
+      ((Hom.isPLMap_shift f' p.2).comp PLCell.isPLMap_prod_snd))
     fun x _ hu y hy => prodBaseShift_add_shift_sub_shift f f' x hu y hy
 
 @[simp]
