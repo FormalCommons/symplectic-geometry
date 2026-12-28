@@ -42,6 +42,10 @@ the same threshold `δ`, chosen before the sequence: along a further subsequence
 
 * `exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_subseq_off_finset`:
   the theorem above.
+* `SymplecticGeometry.Floer.IsStripLevelLimit`: these conclusions for a sequence of maps on the
+  strip with their Hamiltonians, the structures and the Hamiltonian of the limit equation, stated
+  along the sequence itself, and `SymplecticGeometry.Floer.IsStripLevelLimit.comp_tendsto`: they
+  hold along every reindexing that tends to infinity.
 
 ## Proof
 
@@ -82,7 +86,82 @@ public section
 open Filter Function MeasureTheory Metric Set Topology TauCeti
 open scoped Manifold
 
-namespace SymplecticGeometry.Floer.JHSimplex
+namespace SymplecticGeometry.Floer
+
+section StripLevel
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [UniformSpace F]
+
+/-- The limit, off finitely many bubbling points, of a sequence of maps `u k` on the strip, with
+the Hamiltonians `K k`, as the bubbling theorems for cylinders give it. The limit is a map `v`
+with a finite set `Z` of bubbling points in the strip `ℝ × [0, 1)` and masses `m`, and it solves
+the Floer equation for the structures `J₀` and the Hamiltonian `K₀`. Here `δ` is the threshold
+of the masses, `E₀` the bound on the energies, and `G` below is the set of `y` with
+`(y.1, fract y.2) ∉ Z`, the complement of the translates `Z + (0, k)`. Everything is stated along
+the sequence itself; `IsStripLevelLimit.comp_tendsto` passes it to a reindexed sequence. -/
+structure IsStripLevelLimit (ω : SmoothTwoForm I M) (e : M → F) (δ E₀ : ℝ)
+    (u : ℕ → ℝ × ℝ → M) (K : ℕ → ℝ × ℝ → M → ℝ)
+    (J₀ : ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)) (K₀ : ℝ × ℝ → M → ℝ)
+    (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M) (m : ℝ × ℝ → ℝ) : Prop where
+  /-- The bubbling points lie in the strip `ℝ × [0, 1)`. -/
+  subset_univ_prod_Ico : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1
+  /-- The number of bubbling points, times `δ`, is at most `E₀`. -/
+  card_mul_le : Z.card * δ ≤ E₀
+  /-- Every disc about a bubbling point eventually carries energy at least `δ`. -/
+  le_setIntegral_ball : ∀ z ∈ Z, ∀ ε > 0, ∀ᶠ k in atTop,
+    δ ≤ ∫ y in ball z ε, ω.floerEnergyDensity (fun _ _ ↦ 0) (K k) (u k) y
+  /-- The energy densities are uniformly bounded on every compact subset of `G`. -/
+  exists_floerEnergyDensity_le : ∀ L, IsCompact L → L ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} →
+    ∃ A, ∀ k, ∀ y ∈ L, ω.floerEnergyDensity (fun _ _ ↦ 0) (K k) (u k) y ≤ A
+  /-- The limit map is `C¹` on `G`. -/
+  contMDiffOn : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
+  /-- The limit map has period one in `t`. -/
+  periodic : ∀ s t, v (s, t + 1) = v (s, t)
+  /-- The maps converge to `v` in `C¹_loc` on `G`. -/
+  tendstoLocallyC1On : TendstoLocallyC1On I e u v atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
+  /-- The limit map solves on `G` the Floer equation for `J₀` and `K₀`. -/
+  isComplexLinearMap : ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
+    IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J₀ y (v y))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) K₀ v y).toLinearMap
+  /-- On `G` the energy densities converge locally uniformly to that of `v`. -/
+  tendstoLocallyUniformlyOn : TendstoLocallyUniformlyOn
+    (fun k ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (K k) (u k))
+    (ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v) atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z}
+  /-- The energy density of the limit map is integrable over the strip. -/
+  integrableOn : IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v) (univ ×ˢ Ico 0 1)
+  /-- Every bubbling point carries a mass at least `δ`. -/
+  le_mass : ∀ z ∈ Z, δ ≤ m z
+  /-- For small `ε > 0`, the energies over the disc `B_ε(z)` about a bubbling point `z` tend to
+  its mass plus the energy of `v` over the punctured disc. -/
+  tendsto_setIntegral_ball : ∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto
+    (fun k ↦ ∫ y in ball z ε, ω.floerEnergyDensity (fun _ _ ↦ 0) (K k) (u k) y) atTop
+    (𝓝 (m z + ∫ y in ball z ε \ {z}, ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v y))
+  /-- The energy of the limit map over the strip and the masses are together at most `E₀`. -/
+  setIntegral_add_sum_le :
+    (∫ y in univ ×ˢ Ico 0 1, ω.floerEnergyDensity (fun _ _ ↦ 0) K₀ v y) + ∑ z ∈ Z, m z ≤ E₀
+
+/-- The limit of a level holds along every reindexing `χ` that tends to infinity, in particular
+along every subsequence. -/
+theorem IsStripLevelLimit.comp_tendsto {ω : SmoothTwoForm I M} {e : M → F} {δ E₀ : ℝ}
+    {u : ℕ → ℝ × ℝ → M} {K : ℕ → ℝ × ℝ → M → ℝ}
+    {J₀ : ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {K₀ : ℝ × ℝ → M → ℝ}
+    {Z : Finset (ℝ × ℝ)} {v : ℝ × ℝ → M} {m : ℝ × ℝ → ℝ}
+    (h : IsStripLevelLimit ω e δ E₀ u K J₀ K₀ Z v m) {χ : ℕ → ℕ}
+    (hχ : Tendsto χ atTop atTop) :
+    IsStripLevelLimit ω e δ E₀ (fun k ↦ u (χ k)) (fun k ↦ K (χ k)) J₀ K₀ Z v m :=
+  ⟨h.subset_univ_prod_Ico, h.card_mul_le,
+    fun z hz ε hε ↦ hχ.eventually (h.le_setIntegral_ball z hz ε hε),
+    fun L hL hLZ ↦ (h.exists_floerEnergyDensity_le L hL hLZ).imp fun _ hA k ↦ hA (χ k),
+    h.contMDiffOn, h.periodic, h.tendstoLocallyC1On.comp_tendsto hχ, h.isComplexLinearMap,
+    h.tendstoLocallyUniformlyOn.comp_tendsto hχ, h.integrableOn, h.le_mass,
+    fun z hz ↦ (h.tendsto_setIntegral_ball z hz).mono fun _ h ↦ h.comp hχ,
+    h.setIntegral_add_sum_le⟩
+
+end StripLevel
+
+namespace JHSimplex
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] {M : Type}
@@ -103,7 +182,7 @@ data `σ.cylinderJ φ (p_ν)`, `σ.cylinderKt φ (p_ν) dt` at parameters `p_ν 
 energy densities over the strip `ℝ × [0, 1)` and energies there at most `E₀`. Then there are a
 subsequence, a limit `p₀ ∈ C` of the parameters along it, a finite set `Z` in the strip with
 `#Z δ ≤ E₀`, a map `v` of period one in `t` and masses `m` such that, writing `G` for the
-complement of the translates `Z + (0, k)` of `Z`, along the subsequence
+complement of the translates `Z + (0, k)` of `Z`, along the subsequence (`IsStripLevelLimit`)
 
 * every disc about a point of `Z` eventually carries energy at least `δ`, and the energy densities
   are uniformly bounded on every compact subset of `G`;
@@ -132,32 +211,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
         ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p k)) (u k) z ≤ E₀) →
       ∃ (ψ : ℕ → ℕ) (p₀ : P) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M) (m : ℝ × ℝ → ℝ),
         StrictMono ψ ∧ p₀ ∈ C ∧ Tendsto (fun j ↦ p (ψ j)) atTop (𝓝 p₀) ∧
-        (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1 ∧ Z.card * δ ≤ E₀ ∧
-        (∀ z ∈ Z, ∀ ε > 0, ∀ᶠ j in atTop, δ ≤ ∫ y in ball z ε,
-          ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p (ψ j))) (u (ψ j)) y) ∧
-        (∀ L, IsCompact L → L ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} →
-          ∃ A, ∀ j, ∀ y ∈ L,
-            ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p (ψ j))) (u (ψ j)) y ≤ A) ∧
-        ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-        (∀ s t, v (s, t + 1) = v (s, t)) ∧
-        TendstoLocallyC1On I e (fun j ↦ u (ψ j)) v atTop
-          {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-        (∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-          IsComplexLinearMap (AlmostComplexStructure.product ℝ) (σ.cylinderJ φ p₀ y (v y))
-            (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v y).toLinearMap) ∧
-        TendstoLocallyUniformlyOn
-          (fun j ↦ ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p (ψ j))) (u (ψ j)))
-          (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v) atTop
-          {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-        IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v)
-          (univ ×ˢ Ico 0 1) ∧
-        (∀ z ∈ Z, δ ≤ m z) ∧
-        (∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun j ↦ ∫ y in ball z ε,
-            ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ (p (ψ j))) (u (ψ j)) y) atTop
-          (𝓝 (m z + ∫ y in ball z ε \ {z},
-            ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v y))) ∧
-        (∫ y in univ ×ˢ Ico 0 1, ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.cylinderKt φ p₀) v y) +
-          ∑ z ∈ Z, m z ≤ E₀ := by
+        IsStripLevelLimit ω e δ E₀ (fun j ↦ u (ψ j)) (fun j ↦ σ.cylinderKt φ (p (ψ j)))
+          (σ.cylinderJ φ p₀) (σ.cylinderKt φ p₀) Z v m := by
   obtain ⟨δ, hδ, h0⟩ :=
     exists_pos_forall_tendstoLocallyUniformlyOn_comp_cylinder_subseq_off_finset σ he he_inj hU hCU
       hC hφ hφC
@@ -208,6 +263,8 @@ theorem exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinder_s
       hψ.tendsto_atTop, hvfl,
     hdens.comp_tendsto hψ.tendsto_atTop, hvint, hδm, hm, hmE⟩
 
-end SymplecticGeometry.Floer.JHSimplex
+end JHSimplex
+
+end SymplecticGeometry.Floer
 
 end
