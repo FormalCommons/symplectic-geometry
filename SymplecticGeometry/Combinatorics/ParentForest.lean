@@ -58,6 +58,8 @@ below it.
   every vertex.
 * `SymplecticGeometry.exists_isAncestor_forall_parent_ne`: under a well-founded child relation,
   every vertex has a descendant that is no vertex's parent.
+* `SymplecticGeometry.wellFounded_parent_of_apply_eq_map`: if a map carries a parent map on `V`
+  to one on `W` whose child relation is well founded, the child relation on `V` is well founded.
 * `SymplecticGeometry.transGen_of_iterate_bind_eq_some`: a vertex reached from `w` by following
   the parent map for at least one step is related to `w` by the transitive closure of the child
   relation.
@@ -150,6 +152,16 @@ theorem exists_isAncestor_forall_parent_ne {parent : V → Option V}
     ∃ w, IsAncestor parent v w ∧ ∀ u, parent u ≠ some w := by
   obtain ⟨w, hw, hmin⟩ := h.has_min {w | IsAncestor parent v w} ⟨v, .rfl⟩
   exact ⟨w, hw, fun u hu ↦ hmin u (IsAncestor.tail hw hu) hu⟩
+
+/-- **A forest carried into a forest without cycles has no cycles.** If a map `f : V → W` sends
+the parent of each vertex for `parent` to the parent of its image for `parent'`, and the relation
+"`i` is a child of `j`" given by `parent'` is well founded, then so is the one given by
+`parent`. -/
+theorem wellFounded_parent_of_apply_eq_map {W : Type*} {parent : V → Option V}
+    {parent' : W → Option W} (f : V → W) (hf : ∀ v, parent' (f v) = (parent v).map f)
+    (h : WellFounded fun i j ↦ parent' i = some j) : WellFounded fun i j ↦ parent i = some j :=
+  Subrelation.wf (fun {i j} hij ↦ by simp only [InvImage]; rw [hf, hij, Option.map_some])
+    (InvImage.wf f h)
 
 /-- If following `parent` for `m + 1` steps from `w` leads to `w'`, then `w` is related to `w'` by
 the transitive closure of the relation "`i` is a child of `j`". -/

@@ -157,8 +157,7 @@ theorem tendsto_energy_of_chain (hω : ω.IsClosed) (x : ℕ → Trajectory σ �
     hdens).comp hψ.tendsto_atTop
   -- `p` has no cycles, since `f 0` carries it to the parent map of a trajectory.
   have hwf : WellFounded fun a b : Fin k ↦ p a = some b :=
-    Subrelation.wf (fun {a b} h ↦ by simp only [InvImage]; rw [hp, h, Option.map_some])
-      (InvImage.wf (f 0) (x (ψ 0)).domain.wellFounded_parent)
+    wellFounded_parent_of_apply_eq_map (f 0) (hp 0) (x (ψ 0)).domain.wellFounded_parent
   -- The roots, grouped by their level and the point at which they fall.
   set κ : Fin k → Fin N × ℝ × AddCircle (1 : ℝ) := fun a ↦ (i a, s₀ a, t₀ a)
   have hgroup (G : Fin k → ℝ) : ∑ a with p a = none, G a =

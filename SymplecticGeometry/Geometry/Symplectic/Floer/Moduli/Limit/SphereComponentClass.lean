@@ -43,8 +43,9 @@ its tree, for all large `ν`; there are finitely many components. The sum over t
 splits over the roots (`SymplecticGeometry.sum_eq_sum_parent_eq_none_sum_isAncestor`), and the
 roots are grouped by their level and their point read in the strip
 (`Finset.sum_eq_sum_sum_sum_filter_of_eq_zero`).
-The `HasSphereSum` clauses, applied to the spherical class, which vanishes on constant maps
-(`SymplecticGeometry.sphericalClass_const`), give the groups at the points of `Z j ∪ P j`, and
+The `HasSphereSum` clauses, applied to the spherical class extended by `0` to all maps
+(`SymplecticGeometry.sphericalClassFun`), which vanishes on constant maps
+(`SymplecticGeometry.sphericalClassFun_const`), give the groups at the points of `Z j ∪ P j`, and
 say that the other roots contribute `0`. The grouping of the roots follows the proof of
 `Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree`.
 
@@ -152,17 +153,9 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
   -- The class of each component, for all large `ν`.
   have hcl (a : Fin k) := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := x)
     (v := fun ν ↦ f ν a) (g := fun ν ↦ g ν a) (fun ν ↦ hg ν a) (L a) (hη a) (hL0 a) (hSu a)
-  -- The spherical class, extended by `0` to the maps that are not continuous.
-  set φ : (OnePoint ℂ → M) → sphericalClasses M 1 := fun w ↦
-    if hw : Continuous w then sphericalClass ⟨w, hw⟩ else 0
-  have hφ (w : OnePoint ℂ → M) (hw : Continuous w) : sphericalClass ⟨w, hw⟩ = φ w :=
-    by simp only [φ, hw, dite_true]
-  have hφ0 (m : M) : φ (fun _ ↦ m) = 0 :=
-    (hφ _ continuous_const).symm.trans (sphericalClass_const m)
   -- `p` has no cycles, since `f 0` carries it to the parent map of a trajectory.
   have hwf : WellFounded fun a b : Fin k ↦ p a = some b :=
-    Subrelation.wf (fun {a b} h ↦ by simp only [InvImage]; rw [hp, h, Option.map_some])
-      (InvImage.wf (f 0) (x 0).domain.wellFounded_parent)
+    wellFounded_parent_of_apply_eq_map (f 0) (hp 0) (x 0).domain.wellFounded_parent
   have hdisj (j : Fin N) : Disjoint (Z j) (P j) :=
     Finset.disjoint_right.2 fun z hz ↦ (hP j z hz).2.1
   -- On one level, the classes of the trees at `Z j ∪ P j` are those of the trees `V` and of the
@@ -171,27 +164,31 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
       ∑ z : ↥(Z j ∪ P j), ∑ X, sphericalClass ⟨U j z X, hU j z z.property X⟩ =
         ∑ z : Z j, ∑ q, sphericalClass ⟨V j z q, hV j z q⟩ +
           ∑ z ∈ Z j ∪ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-            ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
+            ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c) := by
     calc ∑ z : ↥(Z j ∪ P j), ∑ X, sphericalClass ⟨U j z X, hU j z z.property X⟩
-        = ∑ z ∈ Z j ∪ P j, ∑ X, φ (U j z X) := by
+        = ∑ z ∈ Z j ∪ P j, ∑ X, sphericalClassFun (U j z X) := by
           rw [← Finset.sum_coe_sort (Z j ∪ P j)]
-          exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun X _ ↦ hφ _ _
-      _ = ∑ z : Z j, ∑ X, φ (U j z X) + ∑ z ∈ P j, ∑ X, φ (U j z X) := by
+          exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun X _ ↦
+            (sphericalClassFun_of_continuous _).symm
+      _ = ∑ z : Z j, ∑ X, sphericalClassFun (U j z X) +
+            ∑ z ∈ P j, ∑ X, sphericalClassFun (U j z X) := by
           rw [Finset.sum_union (hdisj j), ← Finset.sum_coe_sort (Z j)]
-      _ = ∑ z : Z j, (∑ q, φ (V j z q) +
+      _ = ∑ z : Z j, (∑ q, sphericalClassFun (V j z q) +
             ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2,
-              ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) +
+              ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c)) +
           ∑ z ∈ P j, ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-            ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
+            ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c) := by
           congr 1
-          · exact Finset.sum_congr rfl fun z _ ↦ (hRZ j z).sum_eq φ hφ0
-          · exact Finset.sum_congr rfl fun z hz ↦ (hP j z hz).2.2.sum_eq φ hφ0
+          · exact Finset.sum_congr rfl fun z _ ↦ (hRZ j z).sum_eq _ sphericalClassFun_const
+          · exact Finset.sum_congr rfl fun z hz ↦
+              (hP j z hz).2.2.sum_eq _ sphericalClassFun_const
       _ = _ := by
           rw [Finset.sum_add_distrib, add_assoc, Finset.sum_union (hdisj j),
             ← Finset.sum_coe_sort (Z j) (fun z ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧
-              t₀ a = z.2, ∑ d with IsAncestor p a d, ∑ c, φ (u d c))]
+              t₀ a = z.2, ∑ d with IsAncestor p a d, ∑ c, sphericalClassFun (u d c))]
           congr 1
-          exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q _ ↦ (hφ _ _).symm
+          exact Finset.sum_congr rfl fun z _ ↦ Finset.sum_congr rfl fun q _ ↦
+            sphericalClassFun_of_continuous _
   -- At a point `z` of the strip, the roots that fall at `z` are those whose point, read in the
   -- strip, is `z`.
   have hfilt (j : Fin N) (z : ℝ × ℝ) (hz : z.2 ∈ Ico (0 : ℝ) 1) (a : Fin k) :
@@ -207,7 +204,7 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
   filter_upwards [eventually_all.2 hcl] with ν hν
   simp only [hlevel, add_sub_cancel_left]
   rw [Finset.sum_congr rfl fun a _ ↦ (hν a).trans
-      (Finset.sum_congr rfl fun c _ ↦ hφ (u a c) ((hSu a).contMDiff c).continuous),
+      (Finset.sum_congr rfl fun c _ ↦ (sphericalClassFun_of_continuous _).symm),
     sum_eq_sum_parent_eq_none_sum_isAncestor hwf,
     Finset.sum_eq_sum_sum_sum_filter_of_eq_zero _ i
       (fun a ↦ (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ))) (fun j ↦ Z j ∪ P j) _ ?_]
@@ -216,7 +213,7 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
   · intro a ha haQ
     rw [Finset.mem_filter] at ha
     rw [Finset.mem_union, not_or] at haQ
-    exact (hroot a ha.2 haQ.1 haQ.2).eq_zero_of_isEmpty φ hφ0
+    exact (hroot a ha.2 haQ.1 haQ.2).eq_zero_of_isEmpty _ sphericalClassFun_const
 
 end SymplecticGeometry.Floer.Trajectory
 
