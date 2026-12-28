@@ -19,7 +19,7 @@ import TauCeti.Algebra.Homology.Homotopy
 
 For a saturated MF-set `Y` and two morphisms `f g : simplicial ⟶ Y` from the standard simplicial
 MF-set `SymplecticGeometry.MFSet.simplicial`, there is a morphism `h` to `Y` from the cylinder
-MF-set `triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation` of the
+MF-set `triangulationCylinder`, for the assignment by dimension `simplicialAssignment`, of the
 standard triangulation `SymplecticGeometry.MFSet.simplicialTriangulation`, with ends `f` and `g`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom`).
 
@@ -89,9 +89,12 @@ map `chainsToSimplicial` is the identity. -/
 def simplicialCylinderHomotopy :
     Homotopy
       (chainsPushforward X R
-        (triangulationCylinderι₀ simplicialTriangulation.{u} isOrdered_simplicialTriangulation))
+        (triangulationCylinderι₀
+            (simplicialTriangulation.{u}.simplicialAssignment isOrdered_simplicialTriangulation)))
       (chainsPushforward X R
-        (triangulationCylinderι₁ simplicialTriangulation.{u} isOrdered_simplicialTriangulation)) :=
+        (triangulationCylinderι₁
+            (simplicialTriangulation.{u}.simplicialAssignment
+              isOrdered_simplicialTriangulation))) :=
   (simplicialTriangulation.chainsCylinderHomotopy X R isOrdered_simplicialTriangulation).symm.trans
     (Homotopy.ofEq (by rw [Triangulation.chainsToSimplicial_simplicialTriangulation,
       Category.id_comp]))

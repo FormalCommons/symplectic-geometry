@@ -81,8 +81,10 @@ def IsSaturated.chainsPushforwardHomotopyEquiv (hY : Y.IsSaturated) (f : simplic
   let τ := (hY.exists_triangulation f).choose
   let hf := (hY.exists_triangulation f).choose_spec.2
   let hτ := τ.isOrdered_subdivision
-  let h := (hY.exists_triangulationCylinder_retraction τ.subdivision hτ f).choose
-  let hh := (hY.exists_triangulationCylinder_retraction τ.subdivision hτ f).choose_spec
+  let h := (hY.exists_triangulationCylinder_retraction (τ.subdivision.simplicialAssignment hτ)
+      hasCollaredCells_simplicial f).choose
+  let hh := (hY.exists_triangulationCylinder_retraction (τ.subdivision.simplicialAssignment hτ)
+      hasCollaredCells_simplicial f).choose_spec
   let S := singularSubdivisionHomotopy (ModuleCat.of R R) X
   { hom := chainsPushforward X R f
     inv := τ.subdivision.chainsToSimplicial X R hτ
