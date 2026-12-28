@@ -4088,8 +4088,8 @@ Palais1960.
   stratification when every upper preimage $X^{\ge s}$ is open. The library
   uses Tau Ceti's `TauCeti.IsStratification`, which asks every closed
   stratum $X^{\le s}$ to be closed. For a finite poset the two agree
-  (`TauCeti.isStratification_iff_isOpen_preimage_Ici`, planned in
-  `design/stratified-virtual-complexes.md`). For any poset the plan's
+  (`TauCeti.isStratification_iff_isOpen_preimage_Ici`, in
+  `SymplecticGeometry/Topology/Stratification/CellLike.lean`). For any poset the plan's
   condition implies Tau Ceti's, since the complement of $X^{\le s}$ is the
   union of the sets $X^{\ge t}$ over $t\not\le s$. The converse fails for
   infinite posets: the identity of $[0,1]$, read as a map to the antichain

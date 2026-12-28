@@ -81,7 +81,9 @@ These rest on statements, in the namespace `SymplecticGeometry`, that need no tr
 * `mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`: for `a ≠ b`, the points
   of `W^u(a) ∩ W^s(b)` are not critical
   (`notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow`), and the gradient
-  vanishes at none of them (`mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`);
+  vanishes at none of them (`mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`),
+  so `f` decreases at nonzero speed along their orbits
+  (`mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`);
 * `span_mtangentConeAt_sup_ker_eq_top_of_isInvariant_negGradientFlow`: at a point of a set `S`
   invariant under the flow where `df ≠ 0`, the levels of `f` are transverse to `S`;
 * `span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`:
@@ -188,6 +190,17 @@ theorem mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
   exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+
+/-- Along a trajectory of the flow of `-∇f` from `a` to a different point `b`, `f` decreases at
+nonzero speed: `df_z (-∇f z) < 0` at each point `z` of `W^u(a) ∩ W^s(b)`. -/
+theorem mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hab : a ≠ b)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    mvfderiv 𝓘(ℝ, E) f z (-mgradient 𝓘(ℝ, E) f z) < 0 :=
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
+    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))
 
 /-- **Levels are transverse to invariant sets away from the critical points.** Let `S` be
 invariant under the flow of `-∇f` and `z ∈ S` with `df_z ≠ 0`. Then the tangent space of `S` at
@@ -345,9 +358,8 @@ theorem manifoldMorseIndex_lt
   have hdim :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   have hmem := neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz
-  have h0 : -mgradient 𝓘(ℝ, E) f z ≠ 0 := by
-    rw [neg_ne_zero, ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
-    exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
+  have h0 : -mgradient 𝓘(ℝ, E) f z ≠ 0 :=
+    neg_ne_zero.2 (mgradient_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz)
   have hpos : 0 < finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) :=
     Submodule.one_le_finrank_iff.2 ((Submodule.ne_bot_iff _).2 ⟨_, hmem, h0⟩)
@@ -427,8 +439,8 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) :=
     Flow.finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant
     (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
-      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))).ne
+    (mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow
+      g hf hab hz).ne
   have hW :=
     h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex hf ha hb hz
   omega
