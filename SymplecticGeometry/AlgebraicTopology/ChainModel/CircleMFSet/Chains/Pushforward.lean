@@ -182,7 +182,7 @@ theorem pushforward_faceAt_map_apply {m n : ℕ} (f : Y ⟶ Z) (g : Y.Generator 
       ((g.pushforward f).faceAt (((Hom.base f).iso g.idx).idxIso s) hs').map
         ((ConcreteCategory.hom (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx g.idx s)))
           p.1, p.2) : (Z.circleCell _).total) := by
-  -- The strata `(s, ⊤)` of the total cell of `g.idx`, and the image `S'` of it under the
+  -- The stratum `(s, ⊤)` of the total cell of `g.idx`, and its image `S'` under the
   -- isomorphism of total cells of `f`.
   let S : (Y.circleCell g.idx).total.Idx := ((s, ⊤) : _ × PLCell.circle.Idx)
   let S' : (Z.circleCell ((Hom.base f).map g.idx)).total.Idx :=
