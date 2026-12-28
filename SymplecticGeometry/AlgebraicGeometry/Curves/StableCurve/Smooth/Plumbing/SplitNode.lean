@@ -562,12 +562,14 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
     (m : L → Fin 2 → ℂ) :
     (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
       (C.markAt v' z' hz').branchCrossRatios Z σ τ (fun o ↦ o.elim w' m) := by
-  have hdet (f : (serreGraph C.data).E) (hf : (Z f).det ≠ 0) :
-      (Z f * !![1, σ f; 0, 1]).det ≠ 0 := by
-    simpa [det_mul, det_fin_two_of] using hf
+  have hA : (Z e * !![1, σ e; 0, 1]).det ≠ 0 :=
+    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
+  have hA' : (Z ((serreGraph C.data).rev e) *
+      !![1, σ ((serreGraph C.data).rev e); 0, 1]).det ≠ 0 :=
+    (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ'
   obtain ⟨c, hc, hcw⟩ := C.exists_branchMatrix_mulVec_eq_smul (fun e ↦ Z e * !![1, σ e; 0, 1])
-    hτ (hdet e hZ) h1 h1' h
-  have hk := mul_ne_zero hτ (mul_ne_zero (hdet e hZ) (hdet _ hZ'))
+    hτ hA h1 h1' h
+  have hk := mul_ne_zero hτ (mul_ne_zero hA hA')
   have hM := C.branchMatrix_mul_branchMatrix_rev (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e
   funext q
   simp only [branchCrossRatios_def, branchMatrix_withMarking]
@@ -581,8 +583,8 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
     choose d hd hdv using C.exists_mulVec_markVector_markAt_eq_smul hv hv' hz hz' hc hk hcw hM m
     refine (projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq
       (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e)
-      (C.det_branchMatrix_ne_zero (Z := fun e ↦ Z e * !![1, σ e; 0, 1]) hτ (hdet e hZ)
-        (hdet _ hZ')) (fun i ↦ (d (q i))⁻¹) (fun i ↦ inv_ne_zero (hd _)) fun i ↦ ?_).symm
+      (C.det_branchMatrix_ne_zero (Z := fun e ↦ Z e * !![1, σ e; 0, 1]) hτ hA
+        hA') (fun i ↦ (d (q i))⁻¹) (fun i ↦ inv_ne_zero (hd _)) fun i ↦ ?_).symm
     rw [hdv, smul_smul, inv_mul_cancel₀ (hd _), one_smul]
 
 end GluedNode
