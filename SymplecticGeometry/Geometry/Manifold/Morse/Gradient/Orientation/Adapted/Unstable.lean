@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Morse.Boundary.Integral
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Gradient
 public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
 import SymplecticGeometry.Analysis.Normed.Module.Orientation
+import SymplecticGeometry.Analysis.Normed.Operator.Restrict
 import SymplecticGeometry.Dynamics.Flow.Chart
 import TauCeti.LinearAlgebra.Orientation.Basic
 
@@ -122,6 +123,7 @@ theorem coe_unstableSetFrameEquiv_apply {y : M} (hy : y ∈ (negGradientFlow g h
 flow at time `t`, sends the orientation that the unstable frame at `y` carries from an orientation
 `o` of the coordinates of negative weight to the one that the unstable frame at the image of `y`
 carries from `o`. -/
+@[simp]
 theorem orientationMap_unstableSetTangentEquiv_unstableSetFrameEquiv {y : M}
     (hy : y ∈ (negGradientFlow g hf).unstableSet p) (t : ℝ) {ι : Type*} [Finite ι]
     (o : Orientation ℝ ({i // φ.weight i < 0} → ℝ) ι) :
@@ -225,19 +227,8 @@ theorem orientationMap_unstableSetBoxChartEquiv_unstableSetFrameEquiv {n : ℕ} 
       (q.continuousAt_symm hxt).comp continuous_subtypeVal.continuousAt
     have h' := h.comp (f := fun x : S ↦ q.symm x) (s := Set.univ) hcomp.continuousWithinAt
       (fun y _ ↦ (hS y.property).2.2.2.2)
-    convert (continuousWithinAt_univ _ _).1 h' using 1
-    funext y
-    ext c
-    simp [L₀, mvfderiv, NormedSpace.fromTangentSpace_apply]
-    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`
-    rfl
-  have hLc : Continuous L := by
-    refine (K.subtypeₗᵢ.postcomp (E := {i // φ.weight i < 0} → ℝ)
-      (σ₁₂ := RingHom.id ℝ)).isometry.isUniformInducing.isInducing.continuous_iff.2 ?_
-    convert hL₀c using 1
-    funext x
-    ext c
-    exact hL x c
+    exact (continuousWithinAt_univ _ _).1 h'
+  have hLc : Continuous L := ContinuousLinearMap.continuous_codRestrict hL₀c hmem
   have hinj (x : S) : Function.Injective (L x) := by
     obtain ⟨-, h₁, -, -, h₄⟩ := hS x.property
     intro a b hab
