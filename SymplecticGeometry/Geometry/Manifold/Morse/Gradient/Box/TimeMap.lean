@@ -15,6 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import SymplecticGeometry.Dynamics.Flow.Chart
+import SymplecticGeometry.Dynamics.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
@@ -39,8 +40,9 @@ hypotheses, so that any chart with them can be used.
   differentials of `q.symm`, `φ t` and `q'`
   (`MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas`), each invertible: those of
   the charts by `TauCeti.isInvertible_mfderiv_chart` and
-  `TauCeti.isInvertible_mfderiv_chart_symm`, that of `φ t` because it is a diffeomorphism
-  (`Flow.toDiffeomorph`, `Diffeomorph.isInvertible_mfderiv`). So the map is strictly
+  `TauCeti.isInvertible_mfderiv_chart_symm`, that of `φ t` because it is a local
+  diffeomorphism (`Flow.isLocalDiffeomorphAt`, `IsLocalDiffeomorphAt.isInvertible_mfderiv`). So
+  the map is strictly
   differentiable at `q x`, with a linear equivalence as derivative.
 * Through three charts `q₀`, `q₁`, `q₂` of the maximal `C¹` atlas, the derivative of the
   time-`(a + b)` map read from `q₀` to `q₂` is that of the time-`a` map read from `q₁` to `q₂`
@@ -193,11 +195,9 @@ theorem exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm
       (D : E →L[ℝ] E) = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (negGradientFlow g hf t x)).comp
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).comp
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (q x))) := by
-  let Φ := (negGradientFlow g hf).toDiffeomorph (I := 𝓘(ℝ, E)) (n := 1)
-    (contMDiff_negGradientFlow_apply g hf le_rfl hf) t
-  have hΦ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).IsInvertible := by
-    have := Φ.isInvertible_mfderiv (x := x) one_ne_zero
-    rwa [Flow.coe_toDiffeomorph] at this
+  have hΦ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).IsInvertible :=
+    ((negGradientFlow g hf).isLocalDiffeomorphAt (I := 𝓘(ℝ, E)) (n := 1)
+      (contMDiff_negGradientFlow_apply g hf le_rfl hf) t x).isInvertible_mfderiv one_ne_zero
   obtain ⟨D, hD⟩ : ∃ D : E ≃L[ℝ] E, (D : E →L[ℝ] E) =
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (negGradientFlow g hf t x)).comp
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).comp
