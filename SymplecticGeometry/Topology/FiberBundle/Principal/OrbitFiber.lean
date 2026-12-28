@@ -179,7 +179,7 @@ section HasPrincipalOrbitBundle
 variable [TopologicalSpace G] [TopologicalSpace X]
 
 variable (G X) in
-/-- The orbit projection `X → X ⧸ G` of an action of a commutative topological group `G` is a
+/-- The orbit projection `X → X ⧸ G` of an action of a commutative group `G` with a topology is a
 principal `G`-bundle: there is an atlas `A` of local trivializations of the orbit projection for
 which the orbit fibres `OrbitFiber G X`, with `G` acting on the right as it acts on `X`, form a
 `TauCeti.PrincipalBundle`. -/

@@ -18,9 +18,10 @@ Let a commutative group `G`, with a topology in which inversion is continuous, a
 on spaces `X` and `Y`, and so summandwise on `X ⊕ Y` (Mathlib's
 `Mathlib.Algebra.Group.Action.Sum`; its continuity is `Sum.continuousSMul`). The orbits of
 `X ⊕ Y` are those of `X` and those of `Y` (Tau Ceti's `TauCeti.MulAction.orbitRelQuotientSumEquiv`).
-If the orbit projections of `X` and of `Y` are principal `G`-bundles, given in Tau Ceti's terms
-by atlases for which the orbit fibres (`SymplecticGeometry.OrbitFiber`) form a
-`TauCeti.PrincipalBundle`, then so is the orbit projection of `X ⊕ Y`.
+If the orbit projections of `X` and of `Y` are principal `G`-bundles
+(`SymplecticGeometry.HasPrincipalOrbitBundle`: in Tau Ceti's terms, some atlas makes the orbit
+fibres `SymplecticGeometry.OrbitFiber` a `TauCeti.PrincipalBundle`), then so is the orbit
+projection of `X ⊕ Y`.
 
 A chart `t` of the orbit projection of `X`, over an open set `U` of orbits, sends `x` to
 `(⟦x⟧, u x)` with `u (g • x) = u x * g` (`SymplecticGeometry.OrbitFiber.trivialization_apply_smul`).
@@ -36,7 +37,7 @@ that of `SymplecticGeometry.orbitAtlasComap`.
 The action of `G` on itself by left multiplication has a single orbit, trivialized by the
 coordinate `g ↦ g` (`SymplecticGeometry.orbitTrivializationSelf`). So the orbit projection of
 `X ⊕ G`, a space that is never empty, is a principal `G`-bundle as soon as that of `X` is
-(`SymplecticGeometry.exists_principalBundle_sum_self`).
+(`SymplecticGeometry.HasPrincipalOrbitBundle.sum_self`).
 
 ## Main definitions
 
@@ -49,10 +50,10 @@ coordinate `g ↦ g` (`SymplecticGeometry.orbitTrivializationSelf`). So the orbi
 
 * `SymplecticGeometry.principalBundle_orbitAtlasSum`: the orbit fibres of `X ⊕ Y` form a principal
   `G`-bundle for the atlas `orbitAtlasSum`.
-* `SymplecticGeometry.exists_principalBundle_sum`,
-  `SymplecticGeometry.exists_principalBundle_self`,
-  `SymplecticGeometry.exists_principalBundle_sum_self`: the existence statements, for `X ⊕ Y`,
-  for `G` and for `X ⊕ G`.
+* `SymplecticGeometry.HasPrincipalOrbitBundle.sum`,
+  `SymplecticGeometry.hasPrincipalOrbitBundle_self`,
+  `SymplecticGeometry.HasPrincipalOrbitBundle.sum_self`: the orbit projections of `X ⊕ Y`, of
+  `G` and of `X ⊕ G` are principal `G`-bundles (`SymplecticGeometry.HasPrincipalOrbitBundle`).
 
 ## References
 
@@ -262,16 +263,11 @@ theorem principalBundle_orbitAtlasSum :
 
 /-- If the orbit projections of `X` and of `Y` are principal `G`-bundles, so is the orbit
 projection of `X ⊕ Y`. -/
-theorem exists_principalBundle_sum
-    (hX : ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X))
-    (hY : ∃ B : MapFiber.Atlas G (Quotient.mk (orbitRel G Y)),
-      letI := B.fiberBundle; PrincipalBundle G (OrbitFiber G Y)) :
-    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G (X ⊕ Y))),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G (X ⊕ Y)) := by
-  obtain ⟨A, hA⟩ := hX
-  obtain ⟨B, hB⟩ := hY
-  exact ⟨orbitAtlasSum A hA B hB, principalBundle_orbitAtlasSum A hA B hB⟩
+theorem HasPrincipalOrbitBundle.sum (hX : HasPrincipalOrbitBundle G X)
+    (hY : HasPrincipalOrbitBundle G Y) : HasPrincipalOrbitBundle G (X ⊕ Y) :=
+  let ⟨A, hA⟩ := hasPrincipalOrbitBundle_def.1 hX
+  let ⟨B, hB⟩ := hasPrincipalOrbitBundle_def.1 hY
+  .intro (orbitAtlasSum A hA B hB) (principalBundle_orbitAtlasSum A hA B hB)
 
 end Sum
 
@@ -303,27 +299,23 @@ variable (G) [CommGroup G] [TopologicalSpace G] [ContinuousMul G] [ContinuousInv
 
 /-- The orbit projection of a commutative group acting on itself by left multiplication is a
 principal bundle, for the atlas whose only chart is `orbitTrivializationSelf G`. -/
-theorem exists_principalBundle_self :
-    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G G)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G G) :=
-  ⟨MapFiber.Atlas.ofTrivAt (fun _ ↦ orbitTrivializationSelf G) fun b ↦ by
+theorem hasPrincipalOrbitBundle_self : HasPrincipalOrbitBundle G G :=
+  .intro
+    (MapFiber.Atlas.ofTrivAt (fun _ ↦ orbitTrivializationSelf G) fun b ↦ by
       rw [orbitTrivializationSelf_baseSet]
-      exact mem_univ b,
-    (OrbitFiber.principalBundle_iff _).2 fun t ht h _ g ↦ by
+      exact mem_univ b)
+    ((OrbitFiber.principalBundle_iff _).2 fun t ht h _ g ↦ by
       rw [MapFiber.Atlas.charts_ofTrivAt] at ht
       obtain ⟨_, rfl⟩ := ht
-      rw [orbitTrivializationSelf_apply, orbitTrivializationSelf_apply, smul_eq_mul, mul_comm]⟩
+      rw [orbitTrivializationSelf_apply, orbitTrivializationSelf_apply, smul_eq_mul, mul_comm])
 
-variable [MulAction G X] [TopologicalSpace X] [ContinuousSMul G X] in
+variable {G} [MulAction G X] [TopologicalSpace X] [ContinuousSMul G X] in
 /-- **The orbit bundle of `X ⊕ G`.** If the orbit projection of `X` is a principal `G`-bundle,
 then so is the orbit projection of `X ⊕ G`, on which `G` acts on `X` and by left multiplication
 on itself. -/
-theorem exists_principalBundle_sum_self
-    (h : ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G X)),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G X)) :
-    ∃ A : MapFiber.Atlas G (Quotient.mk (orbitRel G (X ⊕ G))),
-      letI := A.fiberBundle; PrincipalBundle G (OrbitFiber G (X ⊕ G)) :=
-  exists_principalBundle_sum h (exists_principalBundle_self G)
+theorem HasPrincipalOrbitBundle.sum_self (h : HasPrincipalOrbitBundle G X) :
+    HasPrincipalOrbitBundle G (X ⊕ G) :=
+  h.sum (hasPrincipalOrbitBundle_self G)
 
 end Self
 
