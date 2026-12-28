@@ -393,6 +393,10 @@ variable (Y M M' M'')
 /-- The **associator of the product of a circle MF-set with MF-sets**,
 `(Y × M) × M' ≅ Y × (M × M')`: both morphisms are the identity on the space of `Y`, have shift
 `0`, and are the associator `MFSet.prodAssoc` of the MF-sets of bases and its inverse. -/
+-- Exposed so that its maps of indices and isomorphisms of cells unfold to those of
+-- `MFSet.prodAssoc` when the composites of the pentagons of `CircleMFSet/Prod/RightComm.lean` are
+-- compared on points.
+@[expose]
 def prodMFSetAssoc : (Y.prodMFSet M).prodMFSet M' ≅ Y.prodMFSet (M.prod M') :=
   isoOfBaseIso (Homeomorph.refl _) (fun _ _ => rfl) (MFSet.prodAssoc Y.base M M') fun p n => by
     rw [Homeomorph.refl_apply, id_eq]
