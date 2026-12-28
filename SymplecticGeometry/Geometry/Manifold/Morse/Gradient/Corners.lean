@@ -15,6 +15,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear
 public import TauCeti.Geometry.Manifold.Corners.CornerBall
 public import TauCeti.Geometry.Manifold.Corners.Depth
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Algebra.BigOperators.Fin
 import SymplecticGeometry.Geometry.Manifold.Corners.CornerBallQuadrant
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.BrokenTrajectory.Through
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.BrokenChartLevelCoords
@@ -22,9 +23,11 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.Corner
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.ParamChainNear.LevelInverse
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
+import SymplecticGeometry.Order.Fin.Basic
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Topology.Closure
+import TauCeti.Topology.Order.OrderClosed
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 
 /-!
@@ -869,9 +872,7 @@ of those strictly between `f y` and `f x` a critical value. At every broken traj
 to `y` there is an open partial homeomorphism from the space of broken trajectories to the
 quadrant `EuclideanQuadrant n` whose source contains `γ`, such that the depth in `𝓡c n` of the
 image of each point of its source, its number of vanishing coordinates, is the number of breaks
-of that point. The proof takes a level chart of `IsMorseSmaleGradient.exists_levelChart` at `γ`,
-reads it in the quadrant through `cornerBallToQuadrant` and restricts it to a neighbourhood of
-`γ`. -/
+of that point. -/
 theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
@@ -888,6 +889,8 @@ theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace
   -- `γ` is the record through a chain of critical points.
   obtain ⟨k, c, z, rfl, rfl, hcrit, hcc, hz, hγ⟩ :=
     exists_eq_brokenRecordThrough_negGradientFlow g hf hdense hlv γ.property
+  -- After the substitution, the casts along `c 0 = x` and `c (Fin.last _) = y` in `hγ` are
+  -- along `rfl`; this restates `hγ` without them, in the form that the lemmas below take.
   replace hγ : (γ : _ → M) = Flow.brokenRecordThrough (negGradientFlow g hf) f lv c z := hγ
   have hisol : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, ∀ᶠ y in 𝓝 q,
       y ∈ criticalPoints 𝓘(ℝ, E) f → y = q := fun q _ ↦ hmorse.eventually_eq_of_mem_criticalPoints q
@@ -898,13 +901,10 @@ theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace
   -- The chart levels: a level of `lv` in each segment.
   have hb : ∀ s : Fin (k + 1), ∃ i : lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0)),
       lv i ∈ Ioo (f (c s.succ)) (f (c s.castSucc)) := fun s ↦ by
-    have hlt : f (c s.succ) < f (c s.castSucc) := hanti Fin.castSucc_lt_succ
-    have hsub : Ioo (f (c s.succ)) (f (c s.castSucc)) ⊆
-        Ioo (f (c (Fin.last (k + 1)))) (f (c 0)) :=
-      Ioo_subset_Ioo (hanti.antitone (Fin.le_last _)) (hanti.antitone (Fin.zero_le _))
-    obtain ⟨m, hm⟩ := exists_between hlt
-    obtain ⟨_, hm', i, rfl⟩ := mem_closure_iff.1 (hdense (hsub hm)) _ isOpen_Ioo hm
-    exact ⟨⟨i, hsub hm'⟩, hm'⟩
+    have hsub := hanti.antitone.Ioo_succ_castSucc_subset s
+    obtain ⟨i, hi⟩ := TauCeti.exists_mem_Ioo_of_Ioo_subset_closure_range
+      (hanti Fin.castSucc_lt_succ) (hsub.trans hdense)
+    exact ⟨⟨i, hsub hi⟩, hi⟩
   choose bi hbi using hb
   set P := (negGradientFlow g hf).brokenTrajectoryLevelPoint f (c 0) (c (Fin.last (k + 1)))
     ((lv ⁻¹' Ioo (f (c (Fin.last (k + 1)))) (f (c 0))).domRestrict lv)
@@ -936,15 +936,13 @@ theorem IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace
           (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {lv (bi s)})
             (P γ (lv (bi s)))))))) = n := by
     -- The indices drop by `d s + 1` along the segments, so the sum telescopes.
-    have hsum := Fin.sum_Iic_sub (Fin.last k) fun j ↦ -(manifoldMorseIndex 𝓘(ℝ, E) f (c j) : ℤ)
-    have hd' := fun s ↦ congrArg (Nat.cast : ℕ → ℤ) (hd s)
-    push_cast at hd'
-    rw [Fin.succ_last, ← Fin.top_eq_last, Finset.Iic_top] at hsum
-    simp only [neg_sub_neg, ← hd', add_right_comm _ _ (1 : ℤ), add_sub_cancel_right,
-      Finset.sum_add_distrib, ← Nat.cast_sum, Nat.succ_eq_add_one] at hsum
+    have hsum := Fin.sum_add_apply_last (d := fun s ↦ Module.finrank ℝ (Submodule.span ℝ
+      (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet (c s.castSucc) ∩
+        (negGradientFlow g hf).stableSet (c s.succ) ∩ f ⁻¹' {lv (bi s)}) (P γ (lv (bi s))))) + 1)
+      (m := fun j ↦ manifoldMorseIndex 𝓘(ℝ, E) f (c j)) fun s ↦ by rw [← hd s]; ring
     rw [Module.finrank_pi_fintype]
     simp only [Nat.card_eq_fintype_card, Fintype.card_fin, finrank_euclideanSpace_fin,
-      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at hsum ⊢
+      Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] at hsum ⊢
     omega
   -- The breaks near `γ` are those of the chain that the nearby records pass through.
   obtain ⟨U, hUb, hU, hγU⟩ := eventually_nhds_iff.1 ((eventually_nhds_subtype_iff _ γ _).2
@@ -969,8 +967,6 @@ none of those strictly between `f y` and `f x` a critical value. Then the space 
 trajectories from `x` to `y` has a charted space structure modelled on the quadrant
 `EuclideanQuadrant n` such that, in every chart of its atlas, the depth in `𝓡c n` of the image of
 a point of the source, its number of vanishing coordinates, is the number of breaks of that point.
-The proof builds the charts from the level charts of `IsMorseSmaleGradient.exists_levelChart`, as
-`IsMorseSmaleGradient.exists_openPartialHomeomorph_brokenTrajectorySpace` says.
 
 [Wehrheim2012], Theorem 2.3, gives these spaces a smooth structure of manifolds with corners; this
 theorem gives the topological structure only, with the charts but without the smooth
@@ -998,9 +994,7 @@ theorem IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace
 /-- **The unbroken trajectories are dense in the space of broken trajectories** of a Morse–Smale
 negative gradient, under the hypotheses of
 `IsMorseSmaleGradient.exists_chartedSpace_brokenTrajectorySpace`: the closure of the set of
-records of unbroken trajectories from `x` to `y` is the whole space of broken trajectories. The
-points without breaks are the interior points for the charts of that theorem, the interior of a
-topological manifold with corners is dense, and a broken trajectory without breaks is unbroken. -/
+records of unbroken trajectories from `x` to `y` is the whole space of broken trajectories. -/
 theorem IsMorseSmaleGradient.closure_trajectorySpace
     [Bundle.RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
     (hMS : IsMorseSmaleGradient g f) (hmorse : IsMorse 𝓘(ℝ, E) f)
