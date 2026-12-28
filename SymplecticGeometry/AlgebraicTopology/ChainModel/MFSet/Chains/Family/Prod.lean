@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
-public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
+public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
 import TauCeti.Algebra.Homology.Monoidal.Summand

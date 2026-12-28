@@ -515,16 +515,13 @@ include hy in
 of a quadruple coincide.** Let `y` be homogeneous coordinates of the special points such that two
 distinct special points of one component have independent coordinates unless they are the marks
 of `i₀` and `j₀`, and let `p k` be the special point of `plumbComponent C q` at the projection of
-the mark of `q k` onto it. For pairwise distinct `a`, `b`, `d`, if the points
-`OnePoint.ofHomogeneous (y (p a))` and `OnePoint.ofHomogeneous (y (p b))` agree, then
-`OnePoint.ofHomogeneous (y (p d))` is not that point. -/
-theorem ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair (q : Fin 4 ↪ L)
+the mark of `q k` onto it. Then no three of the points `OnePoint.ofHomogeneous (y (p k))`
+coincide. -/
+theorem noThreeCoincide_ofHomogeneous_of_pair (q : Fin 4 ↪ L)
     {p : Fin 4 → C.Flag × Bool ⊕ L}
     (hp : ∀ k, C.marking.specialPoint (p k) =
-      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) {a b d : Fin 4}
-    (hab : a ≠ b) (had : a ≠ d) (hbd : b ≠ d)
-    (h : ofHomogeneous (y (p a)) = ofHomogeneous (y (p b))) :
-    ofHomogeneous (y (p b)) ≠ ofHomogeneous (y (p d)) := by
+      ⟨C.plumbComponent q, C.pointToward (C.plumbComponent q) (q k)⟩) :
+    Function.NoThreeCoincide fun k ↦ ofHomogeneous (y (p k)) := by
   obtain ⟨h01, h02, h12⟩ := C.pairwise_ne_pointToward_plumbComponent q
   -- A mark of `q` is the only mark at its special point, and equal special points have equal
   -- projections.
@@ -536,7 +533,7 @@ theorem ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair (q : Fin 4 ↪ L)
     rw [← h, hp k] at hl
     exact eq_of_heq (Sigma.mk.inj hl).2
   have hq (k l : Fin 4) : q k = q l ↔ k = l := q.injective.eq_iff
-  intro h'
+  refine Function.noThreeCoincide_iff.2 fun a b d hab had hbd h h' ↦ ?_
   rcases hy (p a) (p b) (by rw [hp a, hp b]) (det_eq_zero_of_ofHomogeneous_eq h) with
     h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
   rcases hy (p b) (p d) (by rw [hp b, hp d]) (det_eq_zero_of_ofHomogeneous_eq h') with
@@ -574,9 +571,7 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq
   choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
     (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k)
     (C.ne_zero_of_specialPoint_eq_pointToward_plumbComponent y hy q hp k)
-  rw [crossRatioExtend_eq_det (v := v) hv0 hmk <|
-    Function.noThreeCoincide_iff.2 fun a b d hab had hbd hpab ↦
-      C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
+  rw [crossRatioExtend_eq_det (v := v) hv0 hmk (C.noThreeCoincide_ofHomogeneous_of_pair y hy q hp),
     crossRatioNum_def,
     crossRatioDen_def]
 
