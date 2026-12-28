@@ -176,11 +176,12 @@ theorem map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range
     (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq)
     (q.map_target (hρq (mem_closedBall_zero_iff.2 hz.le)))).surjective _
 
-/-- **A box chart on a ball** at a point `p`, for the negative gradient flow of `g`: a chart `q` of
-the maximal `C¹` atlas with `p` in its source, `q p = 0` and derivative the identity at `p` when
-read in the extended chart at `p`, and a radius `ρ > 0` such that the closed ball of radius `ρ`
-lies in the target of `q` and, for `w` in that ball, `q.symm w` lies in the stable set of `p`
-exactly when `w` lies in the range of `P`, and in the unstable set of `p` exactly when `P w = 0`.
+/-- **A box chart on a ball** at a point `p`, for the negative gradient flow of `g`: a projection
+`P`, a chart `q` of the maximal `C¹` atlas with `p` in its source, `q p = 0` and derivative the
+identity at `p` when read in the extended chart at `p`, and a radius `ρ > 0` such that the closed
+ball of radius `ρ` lies in the target of `q` and, for `w` in that ball, `q.symm w` lies in the
+stable set of `p` exactly when `w` lies in the range of `P`, and in the unstable set of `p` exactly
+when `P w = 0`.
 Such charts exist at every nondegenerate critical point of `f`
 (`SymplecticGeometry.exists_isNegGradientBallChart`). -/
 structure IsNegGradientBallChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (p : M)
@@ -196,6 +197,7 @@ structure IsNegGradientBallChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (p 
     (q.symm w ∈ Flow.stableSet (negGradientFlow g hf) p ↔ w ∈ range P)
   mem_unstableSet_iff : ∀ w ∈ closedBall (0 : E) ρ,
     (q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) p ↔ P w = 0)
+  isIdempotentElem : IsIdempotentElem P
 
 variable {g} in
 /-- **Box charts on a ball exist, for a given projection.** Let `p` be a nondegenerate critical
@@ -216,11 +218,11 @@ theorem exists_isNegGradientBallChart_of_exponential_bounds {hf : ContMDiff 𝓘
   obtain ⟨q, hq, hpq, hqp, hqd, ρ, hρ, r, hρr, hrq, hq'⟩ :=
     exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf le_rfl hf hp hA hP hAP hα hs hu
   exact ⟨q, ρ, hq, hpq, hqp, hqd, hρ, (closedBall_subset_closedBall hρr).trans hrq,
-    fun w hw ↦ (hq' w hw).2.2.1, fun w hw ↦ (hq' w hw).2.2.2⟩
+    fun w hw ↦ (hq' w hw).2.2.1, fun w hw ↦ (hq' w hw).2.2.2, hP⟩
 
 variable {g} in
 /-- **Box charts on a ball exist.** At a nondegenerate critical point `p` of `f` there are a chart
-`q`, a linear map `P` and a radius `ρ` that form a box chart on a ball at `p`: `q` reads the
+`q`, a projection `P` and a radius `ρ` that form a box chart on a ball at `p`: `q` reads the
 stable set of `p` as the range of `P` and its unstable set as the kernel of `P` on the closed
 ball of radius `ρ`. -/
 theorem exists_isNegGradientBallChart {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p : M}

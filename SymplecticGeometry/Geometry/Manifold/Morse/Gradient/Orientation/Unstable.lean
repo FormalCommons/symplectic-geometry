@@ -946,23 +946,29 @@ theorem unstableSetOrientation_self
       Orientation.map _ (LinearEquiv.ofEq (unstableTangent g hf p)
         (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).unstableSet p) p : Set E))
         (unstableTangent_def g hf p)) o := by
-  obtain ⟨q, P, ρ, hq, hpq, hp0, -, hρ, hρq, -, hU⟩ :=
+  obtain ⟨q, P, ρ, hc⟩ :=
     exists_isNegGradientBallChart (g := g) (hf := hf) hp
   have hs (u : ℝ) (_ : u ≤ 0) :
       negGradientFlow g hf u p ∈ q.source ∧ ‖q (negGradientFlow g hf u p)‖ < ρ := by
-    rw [negGradientFlow_eq_self g hf hp.mem_criticalPoints u, hp0, norm_zero]
-    exact ⟨hpq, hρ⟩
-  have h := orientationMap_unstableSetOrientation g hf hp o hpp le_rfl hq hρq hU hpq hp0 hs
-  rw [orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv g hf le_rfl hq hρq hU
-    hpq hp0 hpq (by simpa [hp0]) (by simp [hp0])
+    rw [negGradientFlow_eq_self g hf hp.mem_criticalPoints u, hc.apply_self, norm_zero]
+    exact ⟨hc.mem_source, hc.pos⟩
+  have h := orientationMap_unstableSetOrientation g hf hp o hpp le_rfl hc.mem_maximalAtlas
+    hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hs
+  rw [orientationMap_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv g hf le_rfl
+    hc.mem_maximalAtlas hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source
+    hc.apply_self hc.mem_source (by simpa [hc.apply_self] using hc.pos)
+    (by simp [hc.apply_self])
     (fun u hu ↦ hs u (by rw [Set.uIcc_self, Set.mem_singleton_iff] at hu; exact hu.le))
     ((card_fin_manifoldMorseIndex_eq_finrank_unstableTangent hp).trans
       (congrArg (fun S : Submodule ℝ E ↦ Module.finrank ℝ S) (unstableTangent_def g hf p)))] at h
-  apply (Orientation.map _ (unstableSetBoxChartEquiv g hf le_rfl hq hρq hU hpq hp0 hpq
-    (by simpa [hp0]) (by simp [hp0]))).injective
+  apply (Orientation.map _ (unstableSetBoxChartEquiv g hf le_rfl hc.mem_maximalAtlas
+    hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hc.mem_source
+    (by simpa [hc.apply_self] using hc.pos) (by simp [hc.apply_self]))).injective
   rw [h]
   exact ((Orientation.map_trans _ _ o).symm.trans
-    (orientationMap_unstableSetBoxChartEquiv_self g hf le_rfl hq hρq hU hρ hpq hp0 o)).symm
+    (orientationMap_unstableSetBoxChartEquiv_self g hf le_rfl hc.mem_maximalAtlas
+      hc.closedBall_subset_target hc.mem_unstableSet_iff hc.pos hc.mem_source hc.apply_self
+      o)).symm
 
 /-- **Reversing the orientation at the critical point reverses the orientation of the unstable
 manifold** at every point `z` of the unstable set. -/
@@ -984,10 +990,11 @@ theorem orientationMap_unstableSetTangentEquiv_unstableSetOrientation
     {z : M} (hz : z ∈ (negGradientFlow g hf).unstableSet p) (t : ℝ) :
     Orientation.map _ (unstableSetTangentEquiv g hf p t z) (unstableSetOrientation g hf hp o hz) =
       unstableSetOrientation g hf hp o (Flow.isInvariant_unstableSet _ p t hz) := by
-  obtain ⟨q, P, ρ, hq, hpq, hp0, -, hρ, hρq, -, hU⟩ :=
+  obtain ⟨q, P, ρ, hc⟩ :=
     exists_isNegGradientBallChart (g := g) (hf := hf) hp
   obtain ⟨T, hT⟩ := Filter.eventually_atBot.1
-    ((negGradientFlow g hf).eventually_atBot_mem_source_norm_lt_of_mem_unstableSet hz hpq hp0 hρ)
+    ((negGradientFlow g hf).eventually_atBot_mem_source_norm_lt_of_mem_unstableSet hz hc.mem_source
+      hc.apply_self hc.pos)
   have hzt := Flow.isInvariant_unstableSet _ p t hz
   have hsy (u : ℝ) (hu : u ≤ T - t) :
       negGradientFlow g hf u (negGradientFlow g hf t z) ∈ q.source ∧
@@ -997,18 +1004,22 @@ theorem orientationMap_unstableSetTangentEquiv_unstableSetOrientation
   have hsz (u : ℝ) (hu : u ≤ T - t + t) :
       negGradientFlow g hf u z ∈ q.source ∧ ‖q (negGradientFlow g hf u z)‖ < ρ :=
     hT u (by linarith)
-  have hy := orientationMap_unstableSetOrientation g hf hp o hzt le_rfl hq hρq hU hpq hp0 hsy
-  have hz' := orientationMap_unstableSetOrientation g hf hp o hz le_rfl hq hρq hU hpq hp0 hsz
+  have hy := orientationMap_unstableSetOrientation g hf hp o hzt le_rfl hc.mem_maximalAtlas
+    hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hsy
+  have hz' := orientationMap_unstableSetOrientation g hf hp o hz le_rfl hc.mem_maximalAtlas
+    hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self hsz
   apply (Orientation.map _
     ((unstableSetTangentEquiv g hf p (T - t) (negGradientFlow g hf t z)).trans
-    (unstableSetBoxChartEquiv g hf le_rfl hq hρq hU hpq hp0 (hsy _ le_rfl).1 (hsy _ le_rfl).2
-      (apply_chart_eq_zero_of_mem_unstableSet hU
+    (unstableSetBoxChartEquiv g hf le_rfl hc.mem_maximalAtlas hc.closedBall_subset_target
+      hc.mem_unstableSet_iff hc.mem_source hc.apply_self (hsy _ le_rfl).1 (hsy _ le_rfl).2
+      (apply_chart_eq_zero_of_mem_unstableSet hc.mem_unstableSet_iff
         (Flow.isInvariant_unstableSet _ p _ hzt) (hsy _ le_rfl).1 (hsy _ le_rfl).2.le)))).injective
   rw [hy, ← Orientation.map_trans,
-    unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_add g hf le_rfl hq hρq hU hpq hp0 t
+    unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_add g hf le_rfl hc.mem_maximalAtlas
+      hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self t
       (T - t) _ _ _ (hsz _ le_rfl).1 (hsz _ le_rfl).2
-      (apply_chart_eq_zero_of_mem_unstableSet hU (Flow.isInvariant_unstableSet _ p _ hz)
-        (hsz _ le_rfl).1 (hsz _ le_rfl).2.le), hz']
+      (apply_chart_eq_zero_of_mem_unstableSet hc.mem_unstableSet_iff
+        (Flow.isInvariant_unstableSet _ p _ hz) (hsz _ le_rfl).1 (hsz _ le_rfl).2.le), hz']
 
 end Orientation
 
