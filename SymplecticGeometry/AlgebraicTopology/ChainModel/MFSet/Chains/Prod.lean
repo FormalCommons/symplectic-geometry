@@ -177,32 +177,12 @@ theorem faceOrientationEquiv_prod_orientationProd_tmul (i : Y.ι) (j : Y'.ι)
         ((Y.cell i).orientationProd (Y'.cell j) s t (z ⊗ₜ w)) =
       (Y.cell (Y.faceIdx i s)).orientationProd (Y'.cell (Y'.faceIdx j t)) ⊤ ⊤
         (Y.faceOrientationEquiv i s z ⊗ₜ Y'.faceOrientationEquiv j t w) := by
-  set z' := ((Y.cell i).faceOrientationEquiv s ⊤).symm z
-  set w' := ((Y'.cell j).faceOrientationEquiv t ⊤).symm w
-  -- The product orientation of `z'` and `w'`, read on the face of the product cell.
-  have h : ((Y.cell i).prod (Y'.cell j)).faceOrientationEquiv
-      ((s, t) : ((Y.cell i).prod (Y'.cell j)).Idx) ⊤
-        (((PLCell.faceProdIso (Y.cell i) (Y'.cell j) s t).orientationEquiv
-          (OrderIso.map_top _)).symm
-          (((Y.cell i).face s).orientationProd ((Y'.cell j).face t) ⊤ ⊤ (z' ⊗ₜ w'))) =
-        (Y.cell i).orientationProd (Y'.cell j) s t (z ⊗ₜ w) := by
-    refine (PLCell.faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
-      _ _ s t ⊤ ⊤ z' w').trans ?_
-    exact congrArg₂ (fun a b => (Y.cell i).orientationProd (Y'.cell j) s t (a ⊗ₜ b))
-      (LinearEquiv.apply_symm_apply _ z) (LinearEquiv.apply_symm_apply _ w)
-  refine ((faceOrientationEquiv_apply _ _ _).trans
-    (congrArg _ ((LinearEquiv.symm_apply_eq _).mpr h.symm))).trans ?_
-  rw [PLCell.Iso.orientationEquiv_congr (prod_faceIso Y Y' (i, j) (s, t)) _ (OrderIso.map_top _),
-    PLCell.Iso.orientationEquiv_comp _ _ (OrderIso.map_top _) (OrderIso.map_top _),
-    LinearEquiv.trans_apply]
-  -- `rw [LinearEquiv.apply_symm_apply]` fails here: the inverse is applied to a product
-  -- orientation, which lies in the orientation module of `(⊤, ⊤)` rather than `⊤`, and the
-  -- equivalence is stated at `(i, j).1` rather than `i`. Both agree only by definition
-  -- (`PLCell.prod_top`), so `rw` sees an ill-typed goal, and `congrArg` cancels the pair instead.
-  refine (congrArg (PLCell.Iso.orientationEquiv (PLCell.Iso.prod (Y.faceIso i s) (Y'.faceIso j t))
-    (OrderIso.map_top _)) (LinearEquiv.apply_symm_apply _ _)).trans ?_
+  rw [faceOrientationEquiv_apply, PLCell.Iso.orientationEquiv_congr
+      (prod_faceIso Y Y' (i, j) (s, t)) _ (OrderIso.map_top _)]
+  refine (PLCell.orientationEquiv_faceProdIso_comp_faceOrientationEquiv_symm_orientationProd_tmul
+    _ _ _ _ _ (OrderIso.map_top _) _ z w).trans ?_
   exact (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul (Y.faceIso i s)
-    (Y'.faceIso j t) (OrderIso.map_top _) (OrderIso.map_top _) z' w').trans
+    (Y'.faceIso j t) (OrderIso.map_top _) (OrderIso.map_top _) _ _).trans
     (by rw [faceOrientationEquiv_apply, faceOrientationEquiv_apply])
 
 /-- The **face coefficient** of the product of MF-sets at a stratum `(s, ⊤)` of the cell of

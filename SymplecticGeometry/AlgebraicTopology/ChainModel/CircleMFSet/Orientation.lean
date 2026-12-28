@@ -22,13 +22,18 @@ orientations, the two structure maps of the chains of the sheared product.
 * Its face coefficients: at a stratum `(s, ⊤)`, with `s` of codimension one in `B.cell i`, the
   face coefficient sends `z ⊗ w` to the face coefficient of `B` at `s` applied to `z`, tensored
   with `w`. The face identification at `(s, ⊤)` is the identification of the face of the product
-  with the product of the face and the circle (`SymplecticGeometry.PLCell.faceProdCircleIso`),
-  followed by the shear and the face identification of `B`
-  (`SymplecticGeometry.PLCell.circleShearProd`); the shear fixes product orientations
-  (`SymplecticGeometry.PLCell.orientationEquiv_circleShearProd_orientationProd_tmul`), so the
-  circle factor is untouched. The computation of the transport of orientations follows that of
-  `SymplecticGeometry.MFSet.faceOrientationEquiv_prod_orientationProd_tmul` for products of
-  MF-sets, with the shear in place of the product of two face identifications.
+  with the product of the face and the circle (`SymplecticGeometry.PLCell.faceProdCircleIso`,
+  which ends in `𝟙 × circle.faceTopIso`), followed by the shear and the face identification of
+  `B` (`SymplecticGeometry.PLCell.circleShearProd`). Along `circleShearProd`, `z` is
+  transported along the face identification of `B` and `w` is kept
+  (`SymplecticGeometry.PLCell.orientationEquiv_circleShearProd_orientationProd_tmul`), and the
+  transport along `circle.faceTopIso` cancels the face identification of orientations of the
+  circle (`SymplecticGeometry.PLCell.orientationEquiv_faceTopIso`): together they leave `w`
+  unchanged. As for `SymplecticGeometry.MFSet.faceOrientationEquiv_prod_orientationProd_tmul`
+  for products of MF-sets, the computation starts from
+  `PLCell.orientationEquiv_faceProdIso_comp_faceOrientationEquiv_symm_orientationProd_tmul`,
+  with `𝟙 × circle.faceTopIso ≫ circleShearProd` in place of the product of two face
+  identifications.
 * The isomorphisms of total cells `SymplecticGeometry.CircleCell.Hom.totalIso` of morphisms of
   circle cells, which are the isomorphisms of cells of `CircleMFSet.Hom.toMFSet`: transporting
   `z ⊗ w` along them transports `z` along the isomorphism of bases and keeps `w`.
@@ -81,20 +86,6 @@ theorem faceOrientationEquiv_circleShear_orientationProd_tmul (i : B.ι) (s : (B
         ((B.cell i).orientationProd PLCell.circle s ⊤ (z ⊗ₜ w)) =
       (B.cell (B.faceIdx i s)).orientationProd PLCell.circle ⊤ ⊤
         (B.faceOrientationEquiv i s z ⊗ₜ w) := by
-  set z' := ((B.cell i).faceOrientationEquiv s ⊤).symm z
-  set w' := (PLCell.circle.faceOrientationEquiv ⊤ ⊤).symm w
-  have h : ((B.cell i).prod PLCell.circle).faceOrientationEquiv
-      ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) ⊤
-        (((PLCell.faceProdIso (B.cell i) PLCell.circle s ⊤).orientationEquiv
-          (OrderIso.map_top _)).symm
-          (((B.cell i).face s).orientationProd (PLCell.circle.face ⊤) ⊤ ⊤ (z' ⊗ₜ w'))) =
-        (B.cell i).orientationProd PLCell.circle s ⊤ (z ⊗ₜ w) := by
-    refine (PLCell.faceOrientationEquiv_faceProdIso_orientationEquiv_symm_orientationProd_tmul
-      _ _ s ⊤ ⊤ ⊤ z' w').trans ?_
-    exact congrArg₂ (fun a b => (B.cell i).orientationProd PLCell.circle s ⊤ (a ⊗ₜ b))
-      (LinearEquiv.apply_symm_apply _ z) (LinearEquiv.apply_symm_apply _ w)
-  refine ((faceOrientationEquiv_apply _ _ _).trans
-    (congrArg _ ((LinearEquiv.symm_apply_eq _).mpr h.symm))).trans ?_
   have hf : (B.circleShear c hc hc_top hc_add).faceIso i
       ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) =
       PLCell.faceProdIso (B.cell i) PLCell.circle s ⊤ ≫
@@ -102,13 +93,6 @@ theorem faceOrientationEquiv_circleShear_orientationProd_tmul (i : B.ι) (s : (B
           PLCell.circleShearProd (hc i s) (B.faceIso i s)) := by
     rw [circleShear_faceIso, circleShearFaceIso_def, eqToHom_refl, Category.id_comp,
       PLCell.faceProdCircleIso_def, Category.assoc]
-  rw [PLCell.Iso.orientationEquiv_congr hf _ (OrderIso.map_top _),
-    PLCell.Iso.orientationEquiv_comp _ _ (OrderIso.map_top _) (OrderIso.map_top _),
-    LinearEquiv.trans_apply]
-  -- As in `MFSet.faceOrientationEquiv_prod_orientationProd_tmul`, the transport along
-  -- `faceProdIso` is cancelled by `congrArg`: `rw` does not find the pattern, since the stratum
-  -- `⊤` of a product is `(⊤, ⊤)` only by definition (`PLCell.prod_top`).
-  refine (congrArg (PLCell.Iso.orientationEquiv _ _) (LinearEquiv.apply_symm_apply _ _)).trans ?_
   have h₁ : (PLCell.Iso.prod (𝟙 ((B.cell i).face s)) PLCell.circle.faceTopIso).idxIso
       ((⊤, ⊤) : ((B.cell i).face s).Idx × (PLCell.circle.face ⊤).Idx) =
       ((⊤, ⊤) : ((B.cell i).face s).Idx × PLCell.circle.Idx) :=
@@ -119,12 +103,16 @@ theorem faceOrientationEquiv_circleShear_orientationProd_tmul (i : B.ι) (s : (B
       ((⊤, ⊤) : (B.cell (B.faceIdx i s)).Idx × PLCell.circle.Idx) := by
     rw [PLCell.circleShearProd_idxIso, OrderIso.prodCongr_apply, Prod.map, OrderIso.map_top,
       OrderIso.refl_apply]
-  -- For the same reason, the two steps below, at the strata `(⊤, ⊤)`, use `refine`.
+  rw [faceOrientationEquiv_apply, PLCell.Iso.orientationEquiv_congr hf _ (OrderIso.map_top _)]
+  -- The strata `(⊤, ⊤)` of products are `⊤` only by definition (`PLCell.prod_top`), so `rw`
+  -- sees ill-typed goals at them, and the three steps below use `refine`.
+  refine (PLCell.orientationEquiv_faceProdIso_comp_faceOrientationEquiv_symm_orientationProd_tmul
+    _ _ _ _ _ (OrderIso.map_top _) _ z w).trans ?_
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_comp _ _ h₁ h₂ _) _).trans ?_
   rw [LinearEquiv.trans_apply]
   refine (congrArg (PLCell.Iso.orientationEquiv _ h₂)
     (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
-      (Subsingleton.elim _ _) z' w')).trans ?_
+      (Subsingleton.elim _ _) _ _)).trans ?_
   rw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply,
     PLCell.orientationEquiv_faceTopIso, LinearEquiv.apply_symm_apply,
     PLCell.orientationEquiv_circleShearProd_orientationProd_tmul _ _ _ (OrderIso.map_top _),
