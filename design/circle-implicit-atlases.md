@@ -1105,7 +1105,7 @@ The steps, in building order:
    `TauCeti.TopCat.isWeakHomotopyEquivalence_of_commSq` over the identity
    of $Z/S^1$, every fibre being homeomorphic to `F`; so it induces
    isomorphisms on singular homology
-   (`TopPair.isIso_singularHomologyMap_of_isWeakHomotopyEquivalence`). For
+   (`ContinuousMap.IsWeakHomotopyEquivalence.isIso_singularHomologyMap`). For
    a contractible $E$ with a principal orbit bundle, apply this to
    $W=(X\times E)\times ES^1$ over $X\times E$ (principal by
    `HasPrincipalOrbitBundle.prod`) and to $W$, reordered, over
