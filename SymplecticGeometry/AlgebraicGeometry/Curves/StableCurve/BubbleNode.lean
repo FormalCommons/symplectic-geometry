@@ -311,6 +311,18 @@ theorem bubbleNodeDartEquiv_none_false : C.bubbleNodeDartEquiv f (none, false) =
 theorem bubbleNodeDartEquiv_none_true : C.bubbleNodeDartEquiv f (none, true) = .inl (f, true) :=
   (rfl)
 
+/-- Every branch of `C.bubbleNode f` lies on a branch of `C` and starts where it starts, or is one
+of the two branches `(some f, true)` and `(none, false)` on the new sphere. -/
+theorem exists_eq_bubbleNodeDartEquiv_symm_inl_or (e : (serreGraph (C.bubbleNodeData f)).E) :
+    (∃ p, e = (C.bubbleNodeDartEquiv f).symm (.inl p)) ∨ e = (some f, true) ∨
+      e = (none, false) := by
+  rcases h : C.bubbleNodeDartEquiv f e with p | _ | _
+  · exact .inl ⟨p, ((Equiv.symm_apply_eq _).2 h.symm).symm⟩
+  · exact .inr (.inl ((C.bubbleNodeDartEquiv f).injective
+      (h.trans (bubbleNodeDartEquiv_some_self_true C f).symm)))
+  · exact .inr (.inr ((C.bubbleNodeDartEquiv f).injective
+      (h.trans (bubbleNodeDartEquiv_none_false C f).symm)))
+
 /-- The branch of `C.bubbleNode f` that lies on the branch `(g, b)` of `C` and starts where it
 starts is `(some g, b)`, unless `(g, b) = (f, true)`. -/
 theorem bubbleNodeDartEquiv_symm_inl_of_ne (g : C.Flag) (b : Bool)
@@ -695,6 +707,48 @@ theorem src_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
     (serreGraph (C.bubbleNodeData f)).src ((C.bubbleNodeDartEquiv f).symm (.inl p)) =
       some (flagPoint C.data p).1 :=
   (serreGraph_src _).trans (congrArg Sigma.fst (flagPoint_bubbleNodeDartEquiv_symm_inl f p))
+
+/-! The components of the special points of `C.bubbleNode f`. They are stated for
+`C.bubbleNodeMarking f`, since `simp` reduces `(C.bubbleNode f).marking` to it. Only the first is
+`@[simp]`: `simp` proves the others from `Marking.specialPoint_inl`, `Marking.specialPoint_inr`
+and the lemmas on the flag points and marks of `C.bubbleNode f`. -/
+
+variable (f) in
+/-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
+has its special point on the component `some` of that of `p`. -/
+@[simp]
+theorem fst_specialPoint_bubbleNodeMarking_inl_bubbleNodeDartEquiv_symm_inl (p : C.Flag × Bool) :
+    ((C.bubbleNodeMarking f).specialPoint (.inl ((C.bubbleNodeDartEquiv f).symm (.inl p)))).1 =
+      some (C.marking.specialPoint (.inl p)).1 :=
+  (congrArg Sigma.fst ((Marking.specialPoint_inl _ _).trans
+    (flagPoint_bubbleNodeDartEquiv_symm_inl f p))).trans
+    (by rw [Marking.specialPoint_inl, toOptionSigma_fst])
+
+variable (f) in
+/-- The mark `some l` of `C.bubbleNode f` lies on the component `some` of the mark `l` of `C`. -/
+theorem fst_specialPoint_bubbleNodeMarking_inr_some (l : L) :
+    ((C.bubbleNodeMarking f).specialPoint (.inr (some l))).1 =
+      some (C.marking.specialPoint (.inr l)).1 := by
+  rw [Marking.specialPoint_inr, Marking.specialPoint_inr, bubbleNodeMarking_point_some,
+    toOptionSigma_fst]
+
+variable (C f) in
+/-- The branch `(some f, true)` of `C.bubbleNode f` has its special point on the new sphere. -/
+theorem fst_specialPoint_bubbleNodeMarking_inl_some_self_true :
+    ((C.bubbleNodeMarking f).specialPoint (.inl (some f, true))).1 = none := by
+  rw [Marking.specialPoint_inl, flagPoint_true, sndPoint_bubbleNodeData_some_self]
+
+variable (C f) in
+/-- The branch `(none, false)` of `C.bubbleNode f` has its special point on the new sphere. -/
+theorem fst_specialPoint_bubbleNodeMarking_inl_none_false :
+    ((C.bubbleNodeMarking f).specialPoint (.inl (none, false))).1 = none := by
+  rw [Marking.specialPoint_inl, flagPoint_false, fstPoint_bubbleNodeData_none]
+
+variable (C f) in
+/-- The new mark `none` of `C.bubbleNode f` lies on the new sphere. -/
+theorem fst_specialPoint_bubbleNodeMarking_inr_none :
+    ((C.bubbleNodeMarking f).specialPoint (.inr none)).1 = none := by
+  rw [Marking.specialPoint_inr, bubbleNodeMarking_point_none]
 
 /-- **Crossings between old components.** A branch `p` of `C` is crossed from `u` to `w` exactly
 when the branch of `C.bubbleNode f` that lies on it and starts where it starts is crossed from

@@ -47,6 +47,9 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
   for orientations indexed by `Fin (manifoldMorseIndex 𝓘(ℝ, E) f p)`. It is an abbreviation, so
   that the API of `TauCeti.orientationLine` (`TauCeti.mem_orientationLine_iff`,
   `TauCeti.orientationLine_ext`, `Orientation.orientationLineEquiv`) applies to it.
+* `SymplecticGeometry.unstableTangentEquivQuotientStable`: at a nondegenerate critical point `p`,
+  the isomorphism of the unstable tangent space onto the quotient of the tangent space by the span
+  of the tangent cone of the stable set of `p`, given by the quotient map.
 * `SymplecticGeometry.unstableTangentChartEquiv`: at a nondegenerate critical point `p`, the
   isomorphism of the unstable tangent space with the coordinates of negative weight of a Morse
   chart at `p`, given by the derivative of the chart.
@@ -58,10 +61,18 @@ orient the Morse complex: by the orientations of the unstable manifolds at the c
 
 * `SymplecticGeometry.finrank_unstableTangent`: at a nondegenerate critical point `p`, the
   unstable tangent space has dimension the Morse index of `p`.
+* `SymplecticGeometry.span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker`: at a
+  nondegenerate critical point `p`, for a projection `P` splitting the chart derivative of `-∇f`
+  into its contracting and expanding parts, the tangent space of the stable set at `p` is the
+  range of `P` and the unstable tangent space is its kernel. Both are read off the box chart of
+  `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff` through
+  `SymplecticGeometry.span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range` and
+  `SymplecticGeometry.span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker`.
 * `SymplecticGeometry.unstableTangent_eq_unstableSubspace`: at a nondegenerate critical point
-  `p`, the unstable tangent space is the unstable subspace of the chart derivative of `-∇f`. It
-  is read off the box chart of `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`
-  through `SymplecticGeometry.span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker`.
+  `p`, the unstable tangent space is the unstable subspace of the chart derivative of `-∇f`.
+* `SymplecticGeometry.isCompl_span_mtangentConeAt_stableSet_unstableTangent`: at a nondegenerate
+  critical point `p`, the unstable tangent space is a complement of the span of the tangent cone of
+  the stable set of `p`.
 * `SymplecticGeometry.criticalHessian_apply_self_neg_of_mem_unstableTangent`: at a nondegenerate
   critical point `p`, the critical Hessian of `f` is negative definite on the unstable tangent
   space.
@@ -140,6 +151,41 @@ theorem card_fin_manifoldMorseIndex_eq_finrank_unstableTangent {p : M}
   rw [Fintype.card_fin, finrank_unstableTangent hp]
 
 variable {g hf} in
+/-- **The tangent spaces of the stable and unstable sets at a critical point.** Let `p` be a
+nondegenerate critical point of `f`, `A` the chart derivative at `p` of `-∇f` and `P` a projection
+commuting with `A` such that `exp (t • A)` contracts the range of `P` exponentially forward in time
+and the kernel of `P` exponentially backward in time. Then the span of the tangent cone at `p` of
+the stable set of `p` is the range of `P`, and the unstable tangent space at `p` is the kernel of
+`P`. -/
+theorem span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : NNReal} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p) =
+        LinearMap.range (P : E →ₗ[ℝ] E) ∧
+      unstableTangent g hf p = LinearMap.ker (P : E →ₗ[ℝ] E) := by
+  -- In the box chart `q` at `p`, the stable set is the range of `P` and the unstable set the
+  -- kernel of `P` near `0 = q p`, and the differential of `q` at `p` is the identity.
+  obtain ⟨q, hq, hpq, hqp, hqd, ρ, hρ, r, hρr, hrq, hq'⟩ :=
+    exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf le_rfl hf hp hA hP hAP hα hs hu
+  have hqs : q.symm 0 = p := by rw [← hqp, q.left_inv hpq]
+  have hmf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p = ContinuousLinearMap.id ℝ E :=
+    (hasMFDerivAt_iff_hasFDerivAt_comp_chartAt_symm.2 (by simpa using hqd)).mfderiv
+  have hρq := (Metric.closedBall_subset_closedBall hρr).trans hrq
+  have hS := span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range g hf le_rfl hq hρq
+    (fun w hw ↦ (hq' w hw).2.2.1) (by simpa using hρ) ⟨0, map_zero P⟩
+  have hU := span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker g hf le_rfl hq hρq
+    (fun w hw ↦ (hq' w hw).2.2.2) (by simpa using hρ) (map_zero P)
+  rw [hqs, hmf, ContinuousLinearMap.coe_id] at hS hU
+  -- The tangent spaces of `M` at `p` and of `E` at `q p` are `E`, so `comap_id` applies.
+  exact ⟨hS.trans (Submodule.comap_id _), hU.trans (Submodule.comap_id _)⟩
+
+variable {g hf} in
 /-- **The unstable tangent space at a critical point is the unstable subspace.** At a
 nondegenerate critical point `p` of `f`, the unstable tangent space of the negative gradient flow
 is the unstable subspace of the chart derivative `A` at `p` of `-∇f`. -/
@@ -150,21 +196,9 @@ theorem unstableTangent_eq_unstableSubspace {p : M}
     unstableTangent g hf p = A.unstableSubspace := by
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     hp.exists_projection_exponential_bounds_neg_mgradient g hA
-  -- In the box chart `q` at `p`, the unstable set is the kernel of `P` near `0 = q p`, and the
-  -- differential of `q` at `p` is the identity.
-  obtain ⟨q, hq, hpq, hqp, hqd, ρ, hρ, r, hρr, hrq, hq'⟩ :=
-    exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf le_rfl hf hp hA hP hAP hα hs hu
-  have hqs : q.symm 0 = p := by rw [← hqp, q.left_inv hpq]
-  have hmf : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p = ContinuousLinearMap.id ℝ E :=
-    (hasMFDerivAt_iff_hasFDerivAt_comp_chartAt_symm.2 (by simpa using hqd)).mfderiv
-  have h := span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker g hf le_rfl hq
-    ((Metric.closedBall_subset_closedBall hρr).trans hrq) (fun w hw ↦ (hq' w hw).2.2.2)
-    (by simpa using hρ) (map_zero P)
-  rw [hqs, hmf, ContinuousLinearMap.coe_id] at h
-  rw [unstableTangent_def, ← ContinuousLinearMap.ker_eq_unstableSubspace_of_exponential_bounds
-    hα hP hAP hs hu]
-  -- The tangent spaces of `M` at `p` and of `E` at `q p` are `E`, so `comap_id` applies.
-  exact h.trans (Submodule.comap_id _)
+  rw [(span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp hA hP hAP hα hs
+    hu).2]
+  exact ContinuousLinearMap.ker_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu
 
 variable {g hf} in
 /-- **The Hessian is negative definite on the unstable tangent space.** At a nondegenerate critical
@@ -181,6 +215,47 @@ theorem criticalHessian_apply_self_neg_of_mem_unstableTangent {p : M}
   rw [criticalHessian_apply_eq_fderiv_fderiv]
   rw [← tangentSpaceCastModel_apply (I := 𝓘(ℝ, E)) p v] at hv hv0
   exact hp.fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient g rfl hv hv0
+
+variable {g hf} in
+/-- **The unstable tangent space is a complement of the tangent space of the stable set.** At a
+nondegenerate critical point `p` of `f`, for any smooth metric `g`, the span of the tangent cone at
+`p` of the stable set of `p` under the negative gradient flow and the unstable tangent space are
+complementary subspaces of the tangent space at `p`. -/
+theorem isCompl_span_mtangentConeAt_stableSet_unstableTangent {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    IsCompl (Submodule.span ℝ (M := TangentSpace 𝓘(ℝ, E) p)
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p : Set E))
+      (unstableTangent g hf p) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
+    hp.exists_projection_exponential_bounds_neg_mgradient g (A := LinearMap.toContinuousLinearMap
+      (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)) rfl
+  obtain ⟨hS, hU⟩ :=
+    span_mtangentConeAt_stableSet_eq_range_and_unstableTangent_eq_ker hp rfl hP hAP hα hs hu
+  have h := ContinuousLinearMap.IsIdempotentElem.isCompl hP
+  rw [← hS, ← hU] at h
+  exact h
+
+/-- **The unstable tangent space as the normal space of the stable set.** At a nondegenerate
+critical point `p`, the restriction to the unstable tangent space of the quotient map of the
+tangent space at `p` by the span of the tangent cone of the stable set of `p` is an isomorphism
+onto the quotient (`isCompl_span_mtangentConeAt_stableSet_unstableTangent`). -/
+noncomputable def unstableTangentEquivQuotientStable {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    unstableTangent g hf p ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) p ⧸
+      Submodule.span ℝ (M := TangentSpace 𝓘(ℝ, E) p)
+        (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet p) p : Set E) :=
+  (Submodule.quotientEquivOfIsCompl _ _
+    (isCompl_span_mtangentConeAt_stableSet_unstableTangent hp)).symm
+
+/-- The isomorphism `unstableTangentEquivQuotientStable g hf hp` sends a vector of the unstable
+tangent space to its class modulo the span of the tangent cone of the stable set. -/
+@[simp]
+theorem unstableTangentEquivQuotientStable_apply {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) (v : unstableTangent g hf p) :
+    unstableTangentEquivQuotientStable g hf hp v =
+      Submodule.Quotient.mk (v : TangentSpace 𝓘(ℝ, E) p) :=
+  Submodule.quotientEquivOfIsCompl_symm_apply _ _ _ v
 
 /-- **The unstable tangent space in a Morse chart.** At a nondegenerate critical point `p`, the
 derivative at `p` of a Morse chart `φ` at `p`, followed by the coordinates of negative weight,

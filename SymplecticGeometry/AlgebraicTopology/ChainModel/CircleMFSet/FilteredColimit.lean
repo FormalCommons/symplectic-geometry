@@ -508,12 +508,9 @@ theorem exists_comp_filteredColimitι_eq
   · have hι := Hom.smul_map (filteredColimitι F c hE j) (b.map i) (b.iso i y)
     -- The morphism of bases of `φ` is `b ≫ MFSet.filteredColimitι _ j`, whose image index and
     -- isomorphism of cells at `i` are those of `b` followed by those of the morphism of bases
-    -- of `filteredColimitι F c hE j`, by `MFSet.comp_map` and `MFSet.comp_iso`.
+    -- of `filteredColimitι F c hE j`, by `MFSet.comp_map` and `MFSet.comp_iso_apply`.
     have hφ := hφm i y
-    rw [MFSet.comp_iso] at hφ
-    -- The composite in `MFSet.comp_iso` is stated with its target cell up to definitional
-    -- equality, which `rw` does not see through.
-    erw [CategoryTheory.comp_apply] at hφ
+    rw [MFSet.comp_iso_apply] at hφ
     rw [filteredColimitι_spaceMap] at hι
     rw [c.app_smul, hq, ← hφ, ← hι, smul_smul, ← AddCircle.toCircle_add, sub_add_cancel]
     -- The image index of `i` under `b ≫ _` is that under `b` followed by `_`, by `MFSet.comp_map`.

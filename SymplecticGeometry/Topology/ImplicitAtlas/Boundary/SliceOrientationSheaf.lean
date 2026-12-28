@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Boundary.Basic
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.SliceFootprint
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
@@ -44,6 +45,16 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   `isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners` and
   `isNormalCoordinate_regLocusSlice` of `𝒜'`, with the identity as `L` and the first result as
   the hypothesis `hν`, and removes the twist by the identity of the orientation line.
+* `regLocusBoundarySliceOrientationSheafMap_eq`: where `halfSpaceFunctionalOrZero (regLocusDim I)`
+  is nonzero, the side `regLocusBoundarySliceOrientationSheafMap` of the slice square of
+  `Boundary/SliceSign.lean`, through `δ_J` and the slice comparison of the boundary atlas, is
+  `IsNormalCoordinate.boundarySliceOrientationSheafMap` of the slice `C`, read for the half-space
+  models, followed by `regLocusSliceBoundaryOrientationSheafMap`. There is no sign. The proof
+  unfolds both sides, uses the second result to replace the slice isomorphism of `C'`, splits the
+  transport along `φ_S` as the transport along `boundarySliceHomeomorph` followed by the one along
+  `regLocusSliceBoundaryHomeomorph` (`orientationSheafPushforwardIsoOfFinrankEq_hom_of_comp_eq`),
+  and pastes the base change morphisms of the squares of `φ_S`, `φ_J` and of the inclusions of
+  the slices (`TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app`).
 
 ## References
 
@@ -158,8 +169,9 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
             {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
               (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).boundary
               (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}))
-          (i := TopCat.ofHom (𝒜.regLocusBoundaryHomeomorph J
-            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).toContinuousMap)
+          (i := (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (𝒜.regLocusBoundaryHomeomorph J
+              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf))).hom)
           (i' := TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
             (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
             (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
@@ -199,6 +211,163 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
   -- the twist by the base change of the identity of the orientation line is the identity,
   -- and `regLocusBoundaryOrientationSheafIso` is the transport along `φ_J`
   simp [regLocusBoundaryOrientationSheafIso_def]
+  -- `rfl`: the map `i` of the base change square is `TopCat.ofHom` of `φ_J` in `key` and
+  -- `(TopCat.isoOfHomeo φ_J).hom` here, the form of the source of
+  -- `regLocusBoundaryOrientationSheafIso`; the two agree by unfolding `TopCat.isoOfHomeo`
+  rfl
+
+/-- **The boundary-atlas side of the slice square, where `dim X_I^reg ≠ 0`.** Where
+`halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, the morphism
+`regLocusBoundarySliceOrientationSheafMap`, made of the boundary map `δ_J` and the slice comparison
+of the boundary atlas, is the `eqToHom` that changes the model of `X_J^reg`, followed by
+`IsNormalCoordinate.boundarySliceOrientationSheafMap` of the normal coordinate of the slice read
+for the half-space models (`isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`), and by
+`regLocusSliceBoundaryOrientationSheafMap`. There is no sign. Together with
+`regLocusFootprintBoundarySliceOrientationSheafMap_eq`, this reduces the slice square to the
+boundary map of orientation sheaves on the slice. -/
+theorem regLocusBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ J)
+    (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
+    𝒜.regLocusBoundarySliceOrientationSheafMap k h =
+      letI := 𝒜.regLocusChartedSpace J
+      letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+      eqToHom (by rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]) ≫
+        (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+          hf).boundarySliceOrientationSheafMap k
+          (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)
+          (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero
+            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)) ≫
+        𝒜.regLocusSliceBoundaryOrientationSheafMap k h hf := by
+  refine Eq.symm ?_
+  let := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace J
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
+  let := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace J
+  have hfJ := 𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf
+  rw [regLocusBoundarySliceOrientationSheafMap_def,
+    IsNormalCoordinate.boundarySliceOrientationSheafMap_def,
+    regLocusSliceBoundaryOrientationSheafMap_eq,
+    𝒜.regLocusOrientationSheafBoundaryMap_of_ne_zero k J hfJ, regLocusSliceNormalOrientationIso_hom]
+  -- the rest of the proof reads the transport along `θ = regLocusSliceBoundaryHomeomorph` in its
+  -- `C(M, N)` form, as the identification `pushforwardCompIsoOfEq` next to it does
+  rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
+  simp only [Functor.map_comp, Category.assoc, eqToHom_map]
+  refine whisker_eq _ (whisker_eq _ ?_)
+  -- cancel the trailing inverse footprint identification of the boundary atlas
+  simp only [← Category.assoc]
+  congr 1
+  simp only [Category.assoc]
+  -- the twist by the orientation line of `E_(J∖I)`, and the models of `∂X_J^reg` and `∂C`
+  let G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))
+  let 𝓘J := 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) :
+    ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))) →ₗ[ℝ] ℝ))
+  let 𝓘I := 𝓘(ℝ, LinearMap.ker (halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) :
+    ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ))
+  -- naturality of the base change morphism of the square of slice inclusions
+  have hn := congrArg (sheafCompose _ G).map
+    ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
+      (𝒜.ofHom_subtypeVal_regLocusSlice_comp_regLocusBoundaryAtlasInclusion h)).naturality
+      (𝒜.regLocusBoundaryOrientationSheafIso k J hfJ).hom)
+  simp only [Functor.comp_map, Functor.map_comp] at hn
+  rw [reassoc_of% hn, TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality_assoc]
+  -- the naturality of the slice isomorphisms along `regLocusBoundaryHomeomorph`, solved for the
+  -- slice isomorphism of the boundary atlas
+  have N := 𝒜.pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary k h hf
+  -- with the transport along `φ_S` in its `C(M, N)` form, as `hτ` below splits it
+  rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq] at N
+  rw [Iso.eq_inv_comp, Functor.map_comp, Category.assoc, ← Iso.app_inv, ← Functor.mapIso_inv,
+    Iso.eq_inv_comp] at N
+  have N2 := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+    (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map N.symm
+  simp only [Functor.map_comp, Functor.mapIso_hom, Iso.app_hom] at N2
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ N2))).symm
+  -- the transport along `φ_S` is the transport along the boundary slice homeomorphism followed by
+  -- the one along `θ = regLocusSliceBoundaryHomeomorph`
+  let := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
+  let := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+    hf).boundary.chartedSpace
+  let := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
+    h).chartedSpace
+  have hθ := 𝒜.ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph h hf
+  have hτ := orientationSheafPushforwardIsoOfFinrankEq_hom_of_comp_eq k 𝓘I 𝓘I
+    (modelWithCornersHalfSpaceOrSelf (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))
+    rfl (𝒜.finrank_ker_halfSpaceFunctionalOrZero_regLocusDim I) _
+    (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+      hf).boundarySliceHomeomorph.isHomeomorph _
+    (𝒜.regLocusSliceBoundaryHomeomorph h hf).isHomeomorph _ (Homeomorph.isHomeomorph _) hθ
+  have hτ' := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+      (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map hτ
+  simp only [Functor.map_comp] at hτ'
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    (whisker_eq _ hτ')))))).symm
+  -- the transport along the boundary slice homeomorphism, across models of one vector space
+  -- the lemma's name is too long to be indented
+  have hβ :=
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph
+      k 𝓘I 𝓘I rfl
+      (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).boundarySliceHomeomorph
+  rw [← hβ, orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
+    (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
+      (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
+        hf)).inv.naturality_assoc]
+  simp only [← Category.assoc]
+  refine eq_whisker (eq_whisker ?_ _) _
+  simp only [Category.assoc]
+  -- move the slice isomorphism of the boundary slice to the end on both sides
+  have hc := congrArg (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+      (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
+    ((TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k) hθ).inv.naturality
+      ((𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+        hf).boundary.sliceOrientationSheafIso k).hom)
+  simp only [Functor.map_comp, Functor.comp_map] at hc
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    hc))))).symm
+  rw [(TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k) _ _).hom.naturality_assoc, Functor.comp_map,
+    (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
+      (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
+        hf)).inv.naturality]
+  simp only [← Category.assoc]
+  refine eq_whisker ?_ _
+  simp only [Category.assoc]
+  -- paste the base change morphisms of the squares of `φ_S`, `φ_J` and of the slice inclusions;
+  -- `hsq` is the square of `φ_S` and `φ_J`, and `O` the orientation sheaf of `∂X_J^reg`
+  let O := orientationSheaf k
+    (((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners hfJ).boundary
+      (𝒜.regLocus J)) 𝓘J
+  have hsq : TopCat.ofHom (ContinuousMap.subtypeVal
+        {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners hfJ).boundary
+          (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}) ≫
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusBoundaryHomeomorph J hfJ)).hom =
+      TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J hfJ).sets
+          (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h hfJ).symm).toContinuousMap ≫
+        TopCat.ofHom (ContinuousMap.subtypeVal
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)) := by
+    ext x : 1
+    simp
+  have hcomp := TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app (ModuleCat.{w} k)
+    (𝒜.regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion J hfJ)
+    (𝒜.ofHom_regLocusBoundaryHomeomorph_sets_comp_regLocusSliceBoundaryAtlasInclusion h hf) hsq
+    (𝒜.ofHom_subtypeVal_regLocusSlice_comp_regLocusBoundaryAtlasInclusion h)
+    (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+      hf).subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp O
+  have hcomp' := congrArg (sheafCompose _ G).map hcomp
+  simp only [Functor.map_comp] at hcomp'
+  have e := congrArg (fun t ↦ NatTrans.app t O)
+    (TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k) hsq
+      (Homeomorph.isInducing _) (Homeomorph.isInducing _) (Homeomorph.surjective _))
+  have hp := TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality G
+    (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))
+    ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) hsq).app O)
+  rw [← e] at hp hcomp'
+  refine Eq.trans ?_ (whisker_eq _ (whisker_eq _ ((reassoc_of% hp) _)))
+  refine Eq.trans ?_ ((reassoc_of% hcomp') _).symm
+  refine whisker_eq _ ?_
+  -- what is left are identifications of pushforwards
+  open TopCat.Sheaf in
+  exact
+    pushforwardSheafComposeIso_hom_comp_pushforwardComp_hom_app_comp_pushforwardCompIsoOfEq_inv_app
+      _ (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h hf)
+      hθ _
 
 end SliceOrientationSheafIso
 
