@@ -106,6 +106,16 @@ def bubbleNodeVec (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (y 
   Sum.elim (fun e ↦ C.extendBubbleNode g Z 1 !![0, 1; 1, 0] e *ᵥ ![0, 1])
     fun o ↦ o.elim ![1, 1] y
 
+/-- If every coordinate matrix `Z e` of `C` has nonzero determinant, so does every coordinate
+matrix of `C.bubbleNode g` obtained by extending `Z` by `1` and `!![0, 1; 1, 0]` on the new
+sphere. -/
+theorem det_extendBubbleNode_ne_zero {R : Type*} [CommRing R] [Nontrivial R]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R} (hZ : ∀ e, (Z e).det ≠ 0)
+    (e : (serreGraph (C.bubbleNodeData g)).E) :
+    (C.extendBubbleNode g Z 1 !![0, 1; 1, 0] e).det ≠ 0 :=
+  C.extendBubbleNode_mem g (s := {A : Matrix (Fin 2) (Fin 2) R | A.det ≠ 0}) hZ (by simp)
+    (by simp [Matrix.det_fin_two_of]) e
+
 variable {C} (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (y : L → Fin 2 → ℂ)
 
 /-- The coordinates of a branch of `C.bubbleNode g` are the second column of its matrix. -/
