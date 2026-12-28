@@ -239,16 +239,13 @@ theorem prodBaseAssoc_pentagon :
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
   -- `prodBaseMap_prodMap_comp_prodBaseAssoc_hom`: their target cells are those of the composites
   -- only up to definitional equality, so `rw` fails.
-  refine (ConcreteCategory.congr_hom (MFSet.comp_iso
-    (prodBaseMap (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄))
-    ((prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom ≫ prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom) p)
-    x).trans ((CategoryTheory.comp_apply _ _ x).trans ?_)
-  refine (ConcreteCategory.congr_hom (MFSet.comp_iso (prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom
-    (prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom) _) _).trans
-    ((CategoryTheory.comp_apply _ _ _).trans ?_)
-  refine Eq.trans ?_ ((ConcreteCategory.congr_hom (MFSet.comp_iso
-    (prodBaseAssoc (Y₁.prod Y₂) Y₃ Y₄).hom (prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom p) x).trans
-    (CategoryTheory.comp_apply _ _ x)).symm
+  refine (MFSet.comp_iso_apply (prodBaseMap (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄))
+    ((prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom ≫ prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom) p
+    x).trans ?_
+  refine (MFSet.comp_iso_apply (prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom
+    (prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom) _ _).trans ?_
+  refine Eq.trans ?_ (MFSet.comp_iso_apply (prodBaseAssoc (Y₁.prod Y₂) Y₃ Y₄).hom
+    (prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom p x).symm
   refine (congrArg (fun y => (prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom).iso _
     ((prodBaseAssoc Y₁ (Y₂.prod Y₃) Y₄).hom.iso _ y))
     (prodBaseMap_iso_apply (prodAssoc Y₁ Y₂ Y₃).hom (𝟙 Y₄) p x)).trans ?_
@@ -263,11 +260,9 @@ theorem prodBaseAssoc_pentagon :
   -- stated at the morphisms of bases of the goal.
   have hα : (Hom.base (prodAssoc Y₁ Y₂ Y₃).hom).iso p.1 x.1.1 = _ :=
     prodBaseAssoc_hom_iso_apply Y₁ Y₂ Y₃ p.1 x.1.1
-  have hid : (Hom.base (𝟙 Y₄)).iso p.2 x.1.2 = x.1.2 :=
-    (ConcreteCategory.congr_hom (MFSet.id_iso Y₄.base p.2) x.1.2).trans (CategoryTheory.id_apply _)
+  have hid : (Hom.base (𝟙 Y₄)).iso p.2 x.1.2 = x.1.2 := MFSet.id_iso_apply Y₄.base p.2 x.1.2
   rw [hα, hid]
-  refine Prod.ext (Prod.ext ((ConcreteCategory.congr_hom (MFSet.id_iso Y₁.base _) _).trans
-    (CategoryTheory.id_apply _))
+  refine Prod.ext (Prod.ext (MFSet.id_iso_apply Y₁.base _ _)
     (prodBaseAssoc_hom_iso_apply Y₂ Y₃ Y₄ _ _)) ?_
   -- The circle coordinates: `w + (v + u)` against `w + v + u`.
   exact (add_assoc (G := AddCircle (1 : ℝ)) _ _ _).symm
