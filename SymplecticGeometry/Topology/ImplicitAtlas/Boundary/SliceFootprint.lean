@@ -135,13 +135,15 @@ theorem regLocusSliceBoundaryAtlasInclusion_regLocusSliceBoundaryHomeomorph_appl
   simp [regLocusSliceBoundaryHomeomorph,
     regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply]
 
-/-- In `TopCat`: `regLocusSliceBoundaryHomeomorph` followed by the inclusion of the slices is the
-inclusion of the manifold boundary of the slice into the slice. -/
-theorem ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion
+/-- In `TopCat`: `regLocusSliceBoundaryHomeomorph`, as the isomorphism `TopCat.isoOfHomeo`,
+followed by the inclusion of the slices is the inclusion of the manifold boundary of the slice into
+the slice. -/
+theorem isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
     letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
-    TopCat.ofHom (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap ≫
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (𝒜.regLocusSliceBoundaryHomeomorph h hf)).hom ≫
         TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h) =
       TopCat.ofHom (ContinuousMap.subtypeVal
         (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
@@ -151,43 +153,47 @@ theorem ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInc
 
 /-- In `TopCat`: the homeomorphism `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`
 from the boundary slice of `∂X_J^reg` to `∂C`, followed by `regLocusSliceBoundaryHomeomorph`, is
-`regLocusBoundaryHomeomorph J` restricted to the boundary slice (`Homeomorph.sets`). -/
-theorem ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph
+`regLocusBoundaryHomeomorph J` restricted to the boundary slice (`Homeomorph.sets`); all three
+as the isomorphisms `TopCat.isoOfHomeo`. -/
+theorem isoOfHomeo_hom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
     letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
-    TopCat.ofHom (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
-          hf).boundarySliceHomeomorph.toContinuousMap ≫
-        TopCat.ofHom (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap =
-      TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
-        (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
-        (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
-          (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h
-            hf)).symm).toContinuousMap := by
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+          hf).boundarySliceHomeomorph).hom ≫
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusSliceBoundaryHomeomorph h hf)).hom =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        ((𝒜.regLocusBoundaryHomeomorph J
+          (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
+          (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
+            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm)).hom := by
   ext x : 1
   simp [regLocusSliceBoundaryHomeomorph]
 
 /-- In `TopCat`: `regLocusBoundaryHomeomorph J` restricted to the boundary slice of `∂X_J^reg`
 (`Homeomorph.sets`), followed by the inclusion of the slices, is the homeomorphism
 `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` onto `∂C`, followed by the
-inclusion of `∂C` into `C`. -/
-theorem ofHom_regLocusBoundaryHomeomorph_sets_comp_regLocusSliceBoundaryAtlasInclusion
+inclusion of `∂C` into `C`; both homeomorphisms as the isomorphisms `TopCat.isoOfHomeo`. -/
+theorem isoOfHomeo_hom_regLocusBoundaryHomeomorph_sets_comp_regLocusSliceBoundaryAtlasInclusion
     {I J : Finset A} (h : I ⊆ J) (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
     letI := 𝒜.regLocusChartedSpace J
     letI := (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h hf).chartedSpace
-    TopCat.ofHom ((𝒜.regLocusBoundaryHomeomorph J
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        ((𝒜.regLocusBoundaryHomeomorph J
           (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
           (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
-            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h
-              hf)).symm).toContinuousMap ≫
+            (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm)).hom ≫
         TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h) =
-      TopCat.ofHom (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
-          hf).boundarySliceHomeomorph.toContinuousMap ≫
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners h
+            hf).boundarySliceHomeomorph).hom ≫
         TopCat.ofHom (ContinuousMap.subtypeVal
           (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
             (𝒜.regLocusSlice h))) := by
-  rw [← ofHom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph, Category.assoc,
-    ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion]
+  rw [← isoOfHomeo_hom_boundarySliceHomeomorph_comp_regLocusSliceBoundaryHomeomorph, Category.assoc,
+    isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion]
 
 /-- **The footprint map on the boundaries.** Where `halfSpaceFunctionalOrZero (regLocusDim I) ≠ 0`,
 the restriction `∂ψ` of the footprint map `ψ = regLocusSliceFootprint h`, a local homeomorphism,
@@ -219,7 +225,8 @@ theorem ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph
     TopCat.ofHom (𝒜.regLocusSliceFootprintBoundary h hf) ≫
         (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
           (𝒜.regLocusBoundaryHomeomorph I hf)).hom =
-      TopCat.ofHom (𝒜.regLocusSliceBoundaryHomeomorph h hf).toContinuousMap ≫
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (𝒜.regLocusSliceBoundaryHomeomorph h hf)).hom ≫
         TopCat.ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSliceFootprint h) := by
   refine TopCat.ext fun x ↦ ?_
   apply (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).injective
@@ -280,8 +287,8 @@ def regLocusSliceBoundaryOrientationSheafMap {I J : Finset A} (h : I ⊆ J)
         ((𝒜.isLocalHomeomorph_regLocusSliceFootprint
           h).isLocalHomeomorph_restrictModelWithCornersBoundary _ _ rfl)).inv ≫
     (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-      (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
-        hf)).inv.app _ ≫
+      (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion
+        h hf)).inv.app _ ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
         (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
       ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
@@ -317,8 +324,8 @@ theorem regLocusSliceBoundaryOrientationSheafMap_def {I J : Finset A} (h : I ⊆
             ((𝒜.isLocalHomeomorph_regLocusSliceFootprint
               h).isLocalHomeomorph_restrictModelWithCornersBoundary _ _ rfl)).inv ≫
         (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-          (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
-            hf)).inv.app _ ≫
+          (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion
+            h hf)).inv.app _ ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
           ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
@@ -387,7 +394,7 @@ theorem regLocusFootprintBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h
   -- inverse base change isomorphism.
   have hc := TopCat.Sheaf.pullbackPushforwardBaseChange_hcomp_app (ModuleCat.{w} k)
     (𝒜.regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion I hf)
-    (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h hf)
+    (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h hf)
     (𝒜.ofHom_regLocusSliceFootprintBoundary_comp_regLocusBoundaryHomeomorph h hf)
     (𝒜.ofHom_regLocusSliceFootprint_comp_regLocusBoundaryAtlasInclusion h)
     ((𝒜.isLocalHomeomorph_regLocusSliceFootprint
@@ -436,8 +443,8 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
       letI := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice
         h).chartedSpace
       (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-          (𝒜.ofHom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion h
-            hf)).inv.app _ ≫
+          (𝒜.isoOfHomeo_hom_regLocusSliceBoundaryHomeomorph_comp_regLocusSliceBoundaryAtlasInclusion
+            h hf)).inv.app _ ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).map
           ((orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k
@@ -497,11 +504,7 @@ theorem regLocusSliceBoundaryOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
   congr 1
   rw [Functor.comp_map, ← Functor.map_comp]
   congr 1
-  -- `erw`: the pushforward along `θ` of the inverse isomorphism along `∂ψ` is along
-  -- `TopCat.ofHom θ.toContinuousMap`, the transport along `θ` starts from the pushforward along
-  -- `(TopCat.isoOfHomeo θ).hom`, and the two agree only by unfolding `TopCat.isoOfHomeo`
-  erw [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
-    Category.id_comp]
+  rw [← Functor.map_comp_assoc, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
