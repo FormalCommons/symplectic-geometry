@@ -60,6 +60,8 @@ in `SymplecticGeometry/AlgebraicTopology/ChainModel/Cell/Simplex/Basic.lean`.
 
 * `SymplecticGeometry.PLCell.stdSimplex_stratum_le_iff`,
   `SymplecticGeometry.PLCell.stdSimplex_stratum_eq_iff`: the closed and open strata.
+* `SymplecticGeometry.PLCell.exists_mem_eq_single_of_stdSimplex_stratum_le`: a point of an edge
+  that lies in a closed face not containing the edge is a vertex of the edge.
 * `SymplecticGeometry.PLCell.range_weights_stdSimplex_face`: the weights of the points of the
   face of the standard simplex at `V` form the convex hull of the coordinate vertices of `V`.
 * `SymplecticGeometry.PLCell.stdSimplex_dim_top`: the top stratum has dimension
@@ -206,6 +208,25 @@ its weights is `V`. -/
 theorem stdSimplex_stratum_eq_iff {x : stdSimplex ι} {V : (stdSimplex ι).Idx} :
     (stdSimplex ι).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
   (stdSimplex_stratum x).symm ▸ Subtype.ext_iff
+
+/-- A point of the closed edge of the standard simplex at a pair of vertices `T` that also lies in
+the closed face at some `V` not containing `T` is one of the two vertices of the edge. -/
+theorem exists_mem_eq_single_of_stdSimplex_stratum_le {x : stdSimplex ι}
+    {T V : (stdSimplex ι).Idx} (hT : T.val.card = 2) (hTV : ¬T ≤ V)
+    (hxT : (stdSimplex ι).stratum x ≤ T) (hxV : (stdSimplex ι).stratum x ≤ V) :
+    ∃ i ∈ T.val, x = Convexity.StdSimplex.single i := by
+  classical
+  rw [stdSimplex_stratum_le_iff] at hxT hxV
+  have hlt : (T.val ∩ V.val).card < T.val.card :=
+    Finset.card_lt_card <| Finset.ssubset_iff_subset_ne.mpr ⟨Finset.inter_subset_left,
+      fun h => hTV (Subtype.mk_le_mk.mpr (Finset.inter_eq_left.mp h))⟩
+  obtain ⟨i, hi⟩ := Finset.card_le_one_iff_subset_singleton.mp
+    (Nat.le_of_lt_succ (hT ▸ hlt : _ < 2))
+  have hx : (Convexity.StdSimplex.weights x).support = {i} :=
+    (Convexity.StdSimplex.support_weights_nonempty x).subset_singleton_iff.mp
+      ((Finset.subset_inter hxT hxV).trans hi)
+  exact ⟨i, hxT (hx ▸ Finset.mem_singleton_self i),
+    Convexity.StdSimplex.support_weights_eq_singleton.mp hx⟩
 
 /-- The weights of the points of the face of the standard simplex at a nonempty set of vertices
 `V` are the points of the convex hull of the coordinate vertices `Pi.single i 1`, `i ∈ V`. -/
