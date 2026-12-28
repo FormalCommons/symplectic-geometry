@@ -40,7 +40,8 @@ at an index it is a morphism of circle cells (`SymplecticGeometry.CircleCell.Hom
 circle cell composed with the map of spaces (`SymplecticGeometry.CircleCell.postcomp`)
 (`SymplecticGeometry.CircleMFSet.Hom.cellHom`). By freeness the shifts are determined by the rest
 (`SymplecticGeometry.CircleMFSet.Hom.ext`) and are compatible with the face shifts
-(`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`).
+(`SymplecticGeometry.CircleMFSet.Hom.shift_faceIso_of_eq`). A morphism with shift `0` is given
+by its map of spaces and its morphism of bases (`SymplecticGeometry.CircleMFSet.Hom.ofBase`).
 Circle MF-sets and their morphisms form a category.
 
 The **forgetful functor** `SymplecticGeometry.CircleMFSet.forget` to MF-sets keeps the total
@@ -653,20 +654,48 @@ theorem shift_faceIso_of_eq (f : Hom Y Y') {i : Y.base.ι} {s : (Y.base.cell i).
 
 end Hom
 
+/-- The morphism of circle MF-sets with map of spaces `φ`, morphism of bases `b` and shift `0`,
+for an equivariant `φ` and a `b` whose isomorphisms of cells commute with the maps to the spaces
+after `φ`. -/
+@[expose]
+def Hom.ofBase (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
+    (b : Y.base ⟶ Y'.base) (h : ∀ i n, Y'.map (b.map i) (b.iso i n) = φ (Y.map i n)) :
+    Hom Y Y' where
+  spaceMap := φ
+  spaceMap_smul := hφ
+  base := b
+  shift _ _ := 0
+  isPLMap_shift _ := isPLMap_const _ _ 0
+  smul_map i n := by rw [AddCircle.toCircle_zero, one_smul, h]
+
+section OfBase
+
+variable (φ : C(Y.space, Y'.space)) (hφ : ∀ (g : Circle) x, φ (g • x) = g • φ x)
+  (b : Y.base ⟶ Y'.base) (h : ∀ i n, Y'.map (b.map i) (b.iso i n) = φ (Y.map i n))
+
+@[simp]
+theorem Hom.ofBase_spaceMap : (Hom.ofBase φ hφ b h).spaceMap = φ :=
+  (rfl)
+
+@[simp]
+theorem Hom.ofBase_base : (Hom.ofBase φ hφ b h).base = b :=
+  (rfl)
+
+@[simp]
+theorem Hom.ofBase_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
+    (Hom.ofBase φ hφ b h).shift i n = 0 :=
+  (rfl)
+
+end OfBase
+
 /-- The identity morphism of a circle MF-set: the identities of the space and of the base, with
 shift `0`. -/
 @[expose]
-protected def Hom.id (Y : CircleMFSet.{v}) : Hom Y Y where
-  spaceMap := ContinuousMap.id _
-  spaceMap_smul _ _ := rfl
-  base := 𝟙 Y.base
-  shift _ _ := 0
-  isPLMap_shift _ := isPLMap_const _ _ 0
-  smul_map i n := by
-    rw [AddCircle.toCircle_zero, one_smul, ContinuousMap.id_apply]
-    -- The index `(𝟙 Y.base).map i` is `i` by `MFSet.id_map`, which `rw` cannot use here since the
-    -- isomorphism of cells depends on it.
-    exact congrArg (Y.map i) (CategoryTheory.id_apply n)
+protected def Hom.id (Y : CircleMFSet.{v}) : Hom Y Y :=
+  -- The index `(𝟙 Y.base).map i` is `i` by `MFSet.id_map`, which `rw` cannot use here since the
+  -- isomorphism of cells depends on it.
+  Hom.ofBase (ContinuousMap.id _) (fun _ _ => rfl) (𝟙 Y.base) fun i n =>
+    congrArg (Y.map i) (CategoryTheory.id_apply n)
 
 /-- The composite of morphisms of circle MF-sets: the composites of the maps of spaces and of the
 morphisms of bases, with the shifts `n ↦ shift f i n + shift g (f i) (f n)`. -/
