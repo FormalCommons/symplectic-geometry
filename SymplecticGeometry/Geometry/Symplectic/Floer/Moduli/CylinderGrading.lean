@@ -39,11 +39,11 @@ The proof takes for the cylinder of `y` the reversed `v` followed by the cylinde
 a frame `χ_x` of `u_x` extending the frame of the reference loop. The index of `y` through the
 glued cylinder is its index through the reversed `v` with the reference frame `χ_x (0, ·)` along
 the loop of `x` (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`). Moving
-that reference frame to `χ (0, ·)` adds twice the Maslov index `m` of the change of frame from
-`χ (0, ·)` to `χ_x (0, ·)` (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`),
+that reference frame to `χ (0, ·)` subtracts twice the Maslov index `-m` of the change of frame
+from `χ (0, ·)` to `χ_x (0, ·)` (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_maslovIndex`),
 and the index through the reversed `v` with the reversed `χ` as frame is `CZ_y`. The same change
 of frame along the loop of `x` turns the index of `x` through `u_x`, read in `χ_x (0, ·)`, into
-`CZ_x + 2 m` (`TauCeti.SmoothTwoForm.frameConleyZehnderIndex_eq_add_maslovIndex`).
+`CZ_x + 2 m` (`TauCeti.SmoothTwoForm.frameConleyZehnderIndex_eq_sub_maslovIndex`).
 
 The same holds for a cylinder `w` that is only continuous and a frame `χ` along `w` on the unit
 square that is only continuous into the tangent bundle. Take a smooth cylinder `v` that restricts
@@ -136,12 +136,13 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
   have hper := SmoothTwoForm.trans_symm_zero_eq_trans_symm_one (I := I)
     (γ := fun t : unitInterval ↦ periodicSolutionLoop x t) (χ := fun t ↦ χ (0, t))
     (χ' := fun t ↦ χx (0, t)) hA₁ hB₁
-  refine ⟨(imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))).maslovIndex
+  refine ⟨-(imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))).maslovIndex
     (SmoothTwoForm.transitionLoop hA.continuous hB.continuous hper)
     (SmoothTwoForm.apply_transitionLoop_apply hA hB hper), ?_, ?_⟩
   · rw [cylinderConleyZehnderIndex_def, frameConleyZehnderIndex_def hX hω hH _ x hA,
       hux.conleyZehnderIndex_eq hω.isNondegenerate (R.isSymplecticFrame c) (R.frame_zero c) hχx,
-      SmoothTwoForm.frameConleyZehnderIndex_eq_add_maslovIndex hA hB hper]
+      SmoothTwoForm.frameConleyZehnderIndex_eq_sub_maslovIndex hA hB hper, Int.cast_neg, mul_neg,
+      sub_eq_add_neg]
   · -- The reversed `χ` is a frame of the reversed `v` extending `χ (0, ·)`.
     have hχ' : SmoothTwoForm.IsCylinderFrame ω (γ₀ := fun t : ℝ ↦ periodicSolutionLoop x t)
         (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2))))
@@ -158,8 +159,8 @@ private theorem exists_cylinderConleyZehnderIndex_eq_add_aux
         ((isSmoothSeamedCylinder_id_iff.2 hv).isSymplecticFrame_apply_one hχ),
       hv'.conleyZehnderIndex_trans_of_isCylinderFrame hω.isNondegenerate hux huv
         (R.isSymplecticFrame c) (R.frame_zero c) hχx,
-      hv'.conleyZehnderIndex_eq_add_maslovIndex hω.isNondegenerate hA hA₁ hB hB₁,
-      hv'.conleyZehnderIndex_eq hω.isNondegenerate hA hA₁ hχ']
+      hv'.conleyZehnderIndex_eq_sub_maslovIndex hω.isNondegenerate hA hA₁ hB hB₁,
+      hv'.conleyZehnderIndex_eq hω.isNondegenerate hA hA₁ hχ', Int.cast_neg, mul_neg, sub_eq_add_neg]
     congr 1
     exact SmoothTwoForm.frameConleyZehnderIndex_reparam _ _ _ continuous_id rfl rfl _ _ _
       (fun t e ↦ by rw [unitInterval.symm_zero]; rfl) fun _ _ ↦ rfl

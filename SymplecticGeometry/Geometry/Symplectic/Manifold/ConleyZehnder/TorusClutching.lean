@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.SymplecticF
 import SymplecticGeometry.Topology.VectorBundle.Complex.RectangleTrans
 
 /-!
-# The torus clutching number as the Maslov index of a change of frame
+# Minus the torus clutching number as the Maslov index of a change of frame
 
 Let `u` and `u'` be maps of the plane, read on the unit square as cylinders: they close up in `t`,
 agree along the edge `s = 0`, and agree along the edge `s = 1`. Gluing `u` run backwards to `u'`
@@ -30,11 +30,12 @@ the frames need only be continuous.
 The Maslov index of the change of frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1`
 (`TauCeti.SmoothTwoForm.transitionLoop`) is
 `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex`. The main result,
-`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber`,
-says that it is the torus clutching number of the tangent
-bundle on `T`, `+ c₁(T)` with this orientation of the torus, for every almost complex structure
-tamed by `σ`. This is the change-of-frame term of
-`TauCeti.SmoothTwoForm.frameConleyZehnderIndex_eq_add_maslovIndex` for frames that come from
+`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_neg_torusClutchingNumber`,
+says that it is minus the torus clutching number of the tangent
+bundle on `T`, `- c₁(T)` with this orientation of the torus, for every almost complex structure
+tamed by `σ`. The sign is that of Tau Ceti's Maslov index, under which the loop `t ↦ e^(2πit)` has
+index `+1`. This is the change-of-frame term of
+`TauCeti.SmoothTwoForm.frameConleyZehnderIndex_eq_sub_maslovIndex` for frames that come from
 two cylinders in place of one.
 
 The proof:
@@ -48,12 +49,12 @@ The proof:
   maps of `W` that agree at `s = 0`. So the change of frame of `χ` and `χ'` along `s = 1` has the
   Maslov index of the change of frame `φ (1, ·)⁻¹ φ' (1, ·)`
   (`TauCeti.SymplecticForm.maslovIndex_eq_of_mul_eq_mul`), a loop of unitary maps, whose Maslov
-  index is minus the winding of its complex determinant
+  index is the winding of its complex determinant
   (`TauCeti.SymplecticForm.maslovIndex_imInnerSymplecticForm_mul_two_pi_eq`);
 * `φ` and `φ'`, extended to the plane, are complex frames of the tangent bundle along the two
   cylinders that agree along `s = 0` and differ along `s = 1` by the same loop of complex maps. So
   `TauCeti.torusClutchingNumber_mul_two_pi_eq_of_rectangleTrans_of_seam` gives the clutching number
-  as the same minus winding, and `TauCeti.SmoothTwoForm.Tames.torusClutchingNumber_eq` passes from
+  as minus that winding, and `TauCeti.SmoothTwoForm.Tames.torusClutchingNumber_eq` passes from
   `J₀` to any tame structure.
 
 This follows the proof of Tau Ceti's cylinder-change law
@@ -72,8 +73,8 @@ the frames are unitary frames chosen there and agree along `s = 1`, and the fram
 
 ## Main results
 
-* `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber`:
-  the change of frame at the free end has Maslov index the torus clutching number.
+* `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_neg_torusClutchingNumber`:
+  the change of frame at the free end has Maslov index minus the torus clutching number.
 
 The references are those of Tau Ceti's `Torus.lean`; this file was not compared with them.
 
@@ -227,16 +228,16 @@ theorem IsSymplecticFrame.edgeMaslovIndex_def [FiniteDimensional ℝ E]
         ((hχ'.comp (Continuous.prodMk_right 1)).congr hend) _) :=
   (rfl)
 
-/-- **The change of two symplectic frames at the free end of two cylinders is a torus clutching
-number.** Let `u` and `u'` be maps of the plane that close up in `t` on the unit square, agree
-along the line `s = 0` and along the edge `s = 1`, so that the square
+/-- **The change of two symplectic frames at the free end of two cylinders is minus a torus
+clutching number.** Let `u` and `u'` be maps of the plane that close up in `t` on the unit
+square, agree along the line `s = 0` and along the edge `s = 1`, so that the square
 `T = rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u'` glued from them is a map of the torus.
 Let `χ` and `χ'` be symplectic frames with model `(W, ω₀)` along `u` and `u'` on the unit square,
 periodic in `t` and equal along the edge `s = 0`. Then the Maslov index of the change of frame
-`t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` (`IsSymplecticFrame.edgeMaslovIndex`) is the
-clutching number of the tangent bundle on `T`, for any almost complex structure `J` tamed by `σ`
+`t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` (`IsSymplecticFrame.edgeMaslovIndex`) is minus
+the clutching number of the tangent bundle on `T`, for any almost complex structure `J` tamed by `σ`
 and any complex model `G`. -/
-theorem IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber
+theorem IsSymplecticFrame.edgeMaslovIndex_eq_neg_torusClutchingNumber
     [FiniteDimensional ℝ E] [T2Space M] [SigmaCompactSpace M]
     (hJ : σ.Tames J) (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
     [Fact (finrank ℝ E = 2 * finrank ℂ G)] {u u' : ℝ × ℝ → M} {T : C(Fin 2 → unitInterval, M)}
@@ -251,7 +252,7 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber
     (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
     (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v) :
     hχ.edgeMaslovIndex hχ' hper hper' hend =
-      torusClutchingNumber G (J.toContMDiff 0).toContinuousComplexStructure.Fiber T := by
+      -torusClutchingNumber G (J.toContMDiff 0).toContinuousComplexStructure.Fiber T := by
   rw [edgeMaslovIndex_def]
   have hγ : IsSymplecticFrame σ ω₀ (fun t : unitInterval ↦ u (1, t)) fun t ↦ χ (1, t) :=
     (hχ.comp (Continuous.prodMk_right 1)).congr fun _ ↦ rfl
@@ -312,7 +313,7 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber
     simpa using rectangleTrans_apply_one_eq_apply_zero (u₁ := u ∘ Prod.map (fun s ↦ 1 - s) id)
       (fun t ↦ by simpa using hseam t) (fun s ↦ hu (unitInterval.symm s)) hu' s
   rw [Tames.torusClutchingNumber_eq G G₀ hJ hJ₀.tames 0 0 T] at hc
-  -- So is the Maslov index of the change of the unitary frames along the edge `s = 1`.
+  -- The Maslov index of the change of the unitary frames along the edge `s = 1` is the winding.
   have hlφ := trans_symm_zero_eq_trans_symm_one (I := I) (γ := fun t : unitInterval ↦ u (1, t))
     (χ := fun t ↦ φ (1, t)) (χ' := fun t ↦ φ' (1, t)) (fun v ↦ (hφper 1 v).symm)
     (fun v ↦ (hφper' 1 v).symm)
@@ -344,7 +345,7 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber
     (fun t ↦ ?_)
   · rw [hμ]
     refine Int.cast_injective (α := ℝ) (mul_right_cancel₀ Real.two_pi_pos.ne' ?_)
-    rw [hm, hc]
+    rw [Int.cast_neg, neg_mul, hm, hc, neg_sub]
   · ext w
     simp only [a, ContinuousMap.coe_mk, ContinuousLinearEquiv.coe_coe,
       ContinuousLinearEquiv.trans_apply]
