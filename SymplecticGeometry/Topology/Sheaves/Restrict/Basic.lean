@@ -79,6 +79,9 @@ restatements for an open subset `s` given as a set with `hs : IsOpen s` are in
   through it, the restriction to `V` of the morphism that the adjunction attaches to `g` is the
   restricted unit followed by the pushforward of `g` along `U → V`
   (`sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardInclusion_hom`).
+* `TopologicalSpace.Opens.pushforward_map_sheafRestrictPushforwardAdjunction_unit_app`: for a
+  continuous map `f : X ⟶ Y`, the pushforward along `f` of the unit of the adjunction for
+  `f⁻¹(U)` is the unit for `U` followed by `pushforwardCompSheafRestrictIsoRestrictPreimage`.
 * `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`: for a continuous map `f : X ⟶ Y`, the
   sheaf pullback along `f` followed by restriction to `U` is the pullback along any map equal to
   `U → X → Y`, by uniqueness of left adjoints, with its action on images of sections under the
@@ -678,6 +681,40 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardIncl
   exact congrArg (_ ≫ ·) (sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality h g)
 
 end Adjunction
+
+section RestrictPreimageAdjunction
+
+variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) {A : Type v} [Category.{w} A]
+
+/-- For a continuous map `f : X ⟶ Y` and an open `U ⊆ Y`, the pushforward along `f` of the unit
+`G ⟶ ι'_* (G|_(f⁻¹ U))` of `sheafRestrictPushforwardAdjunction` for `f⁻¹(U)` is the unit
+`f_* G ⟶ ι_* ((f_* G)|_U)` for `U`, followed by the pushforward along `ι : U → Y` of the
+isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage`. The targets agree by definition:
+the pushforward along `f⁻¹(U) → X → Y` is the pushforward along `f⁻¹(U) → U → Y`. -/
+theorem pushforward_map_sheafRestrictPushforwardAdjunction_unit_app (G : X.Sheaf A) :
+    (TopCat.Sheaf.pushforward A f).map
+        ((((Opens.map f).obj U).sheafRestrictPushforwardAdjunction A).unit.app G) =
+      (U.sheafRestrictPushforwardAdjunction A).unit.app ((TopCat.Sheaf.pushforward A f).obj G) ≫
+        (TopCat.Sheaf.pushforward A U.ofHomVal).map
+          ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G) := by
+  ext W : 3
+  induction W using Opposite.rec with | op W => ?_
+  -- the component at `W` of the pushforward along `f` of a morphism is its component at `f⁻¹(W)`
+  change ((((Opens.map f).obj U).sheafRestrictPushforwardAdjunction A).unit.app G).hom.app _ = _
+  rw [sheafRestrictPushforwardAdjunction_unit_app_hom_app, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, sheafRestrictPushforwardAdjunction_unit_app_hom_app]
+  -- `erw`: the component of the pushforward along `ι` is the component at `ι⁻¹(W)` only up to
+  -- unfolding
+  erw [pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app]
+  simp only [← Category.assoc, comp_eqToHom_sheafRestrict_obj_obj_obj'_symm]
+  erw [TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm]
+  refine (TopCat.Sheaf.comp_eqToHom_pushforward_obj_obj_obj_symm ((Opens.map f).obj U).ofHomVal
+    (((Opens.map f).obj U).sheafRestrict.obj G) ((Opens.map f).obj W) _).trans ?_
+  -- both sides are restriction maps of `G` between the same opens
+  erw [← G.obj.map_comp]
+  rfl
+
+end RestrictPreimageAdjunction
 
 section Pullback
 

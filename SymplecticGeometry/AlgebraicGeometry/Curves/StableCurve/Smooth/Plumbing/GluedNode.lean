@@ -107,9 +107,9 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
   filter_upwards [hev h01, hev h23] with p hp01 hp23 hτ
   set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
   -- The branch matrix of `e` is invertible.
-  have hMe : (M e).det ≠ 0 := by
-    simp only [M, det_branchMatrix, det_mul, det_fin_two_of]
-    simpa using ⟨hτ, hdet e, hdet _⟩
+  have hMe : (M e).det ≠ 0 :=
+    C.det_branchMatrix_ne_zero hτ (by simpa [det_fin_two_of] using hdet e)
+      (by simpa [det_fin_two_of] using hdet _)
   have hden : C.crossRatioDen M p.2 (C.plumbComponent q) q ≠ 0 := by
     rw [crossRatioDen_def, hq, C.markVector_eq_mulVec_of_crosses M p.2 h2,
       C.markVector_eq_mulVec_of_crosses M p.2 h3, det_of_mulVec_mulVec]
@@ -220,9 +220,7 @@ theorem exists_eventually_branchCrossRatios_bubbleNode_ne_infty [Fintype L] (C :
         p.1.2 e.1 ≠ 0 →
           (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
             p.1.1 p.1.2 p.2 (optionQuad b a a' hba hba' haa') ≠ ∞ := by
-  have hdet' : ∀ e, (C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e).det ≠ 0 :=
-    C.extendBubbleNode_mem f (s := {A : Matrix (Fin 2) (Fin 2) ℂ | A.det ≠ 0}) hdet (by simp)
-      (by simp [det_fin_two_of])
+  have hdet' := C.det_extendBubbleNode_ne_zero f hdet
   have h := (C.bubbleNode f).exists_eventually_branchCrossRatios_optionQuad_ne_infty
     (IsStable.bubbleNode C f hC) hdet' _ (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
     (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l))

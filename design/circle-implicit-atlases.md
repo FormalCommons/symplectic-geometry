@@ -1182,7 +1182,9 @@ The steps, in building order:
    `simplicialToSimplicialPL` to one with the same map of spaces. No
    blockers.
 5. **From equivariant chains to singular chains of the orbit space**,
-   `CircleMFSet/Chains/ToSingular.lean`. For an ordered triangulation `τ`
+   `CircleMFSet/Chains/ToSingular/Basic.lean`, and the composite with
+   `chainsPushforward F` below in `CircleMFSet/Chains/ToSingular/Simplicial.lean`.
+   For an ordered triangulation `τ`
    of `Y.base` (one exists when the cells are collared:
    `MFSet.HasCollaredCells.exists_triangulation` from the MF-set without
    indices, then `MFSet.Triangulation.subdivision`),
@@ -1254,8 +1256,8 @@ The steps, in building order:
    the prisms of the faces of `g` on the sides, and on interior faces the
    lifts already chosen. Then $\partial P+P\partial$ is the difference of
    the two ends, with the signs of the singular prism operator. Step 4
-   extends `G` on the end `0` and `simplicialToSimplicialPL hE ≫ G` on
-   the image of `simplicial hE` at the end `1` (disjoint, so injective) to
+   extends `G` on both ends at once, along the morphism from
+   `simplicialPL` of $E\times\{0,1\}$ (disjoint, so injective), to
    `K : Q ⟶ Y` with map of spaces the projection $E\times[0,1]\to E$, and
    `P ≫ chainsPushforward K` is the homotopy. Blocked by steps 2, 3 and
    4.

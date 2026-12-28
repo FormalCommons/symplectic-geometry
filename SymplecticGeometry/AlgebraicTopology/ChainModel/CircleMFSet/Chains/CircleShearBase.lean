@@ -1,0 +1,231 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Orientation
+
+/-!
+# Families over a sheared product with the circle, and their chains over the base
+
+Let `B` be an MF-set and `B.circleShear c hc hc_top hc_add` its sheared product with the circle
+(`SymplecticGeometry.MFSet.circleShear`): it has the indices of `B`, the cell of `i` is
+`(B.cell i) × S¹`, and its face index at `(s, ⊤)` is `B.faceIdx i s`. A family `G` over the sheared
+product (`SymplecticGeometry.MFSet.Family`) gives a family `G.circleShearBase` over `B`, with the
+same types and the restrictions of `G` at the strata `(s, ⊤)`.
+
+A generator `(i, x)` of degree `n` of the chains of `G.circleShearBase` gives the generator
+`(i, x)` of degree `n + 1` of the chains of `G`
+(`SymplecticGeometry.MFSet.Family.Generator.circleShearShift`), and for an element `w` of the
+orientation module of the model circle, the summand `z` of `(i, x)` goes to the product
+orientation `z ⊗ w` (`SymplecticGeometry.PLCell.orientationProdCircle`) [Pardon2016, §8.7]. This
+is a linear map of degree one, `SymplecticGeometry.MFSet.Family.intChainsCircleShear w n`, which
+commutes with the differentials with no sign, since the base comes first in the product
+orientation: the strata of codimension one of `(B.cell i) × S¹` are the `(s, ⊤)` with `s` of
+codimension one in `B.cell i` (`SymplecticGeometry.PLCell.finsum_codimOne_prod`, as the circle has
+none), the face of the shifted generator at `(s, ⊤)` is the shift of its face at `s`, and the face
+coefficient of the sheared product at `(s, ⊤)` on `z ⊗ w` is that of `B` at `s` on `z`, tensored
+with `w` (`SymplecticGeometry.MFSet.faceCoeff_circleShear_orientationProd_tmul`).
+
+The proof that the map commutes with the differentials follows that of
+`SymplecticGeometry.CircleMFSet.intDifferential_comp_intTransfer`, which does the same for the
+transfer from the equivariant chains of a circle MF-set to the chains of its MF-set of total
+cells, with the family `G` in place of the family of continuous maps from the total cells.
+
+## Main definitions
+
+* `SymplecticGeometry.MFSet.Family.circleShearBase`: the family over `B` of a family over the
+  sheared product.
+* `SymplecticGeometry.MFSet.Family.Generator.circleShearShift`: the generator of degree `n + 1` of
+  `G` of a generator of degree `n` of `G.circleShearBase`.
+* `SymplecticGeometry.MFSet.Family.intChainsCircleShear`: the linear map of degree one from the
+  chains of `G.circleShearBase` to those of `G`, for an orientation `w` of the circle.
+
+## Main results
+
+* `SymplecticGeometry.MFSet.Family.Generator.face_circleShearShift`: the face of a shifted
+  generator at `(s, ⊤)` is the shift of its face at `s`.
+* `SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsCircleShear`: the map commutes
+  with the differentials.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory TensorProduct
+
+namespace SymplecticGeometry
+
+universe v
+
+namespace MFSet
+
+namespace Family
+
+variable {B : MFSet.{0}}
+  {c : (i : B.ι) → (s : (B.cell i).Idx) → (B.cell i).face s → AddCircle (1 : ℝ)}
+  {hc : ∀ i s, ((B.cell i).face s).triangulation.IsPLMap OrderedTriangulation.addCircle (c i s)}
+  {hc_top : ∀ i x, c i ⊤ x = 0}
+  {hc_add : ∀ {i : B.ι} {s : (B.cell i).Idx} {t : ((B.cell i).face s).Idx}
+      (x : ((B.cell i).face s).face t) {u : (B.cell (B.faceIdx i s)).Idx}
+      (_ : (B.faceIso i s).idxIso t = u) {w : (B.cell i).Idx} (_ : t.val = w)
+      (y : (B.cell (B.faceIdx i s)).face u) (_ : y.val = B.faceIso i s x.val)
+      (z : (B.cell i).face w) (_ : z.val = x.val.val),
+      c i s x.val + c (B.faceIdx i s) u y = c i w z}
+  (G : Family.{0, v} (B.circleShear c hc hc_top hc_add))
+
+/-- The **family over `B` of a family `G` over the sheared product** `B.circleShear` of `B` with
+the circle: the type over `i` is that of `G`, and the restriction at a stratum `s` of `B.cell i`
+is the restriction of `G` at the stratum `(s, ⊤)` of `(B.cell i) × S¹`, whose face index is
+`B.faceIdx i s`.
+
+It is exposed and `implicit_reducible`, so that its types are seen as those of `G` when implicit
+arguments are unified, and the elements of its generators as elements of `G`. -/
+@[expose, implicit_reducible]
+def circleShearBase : Family.{0, v} B where
+  obj i := G.obj i
+  res i s := G.res i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx)
+  cast_res_top i x := G.cast_res_top i x
+  cast_res_res i s t x := by
+    -- The stratum `(t, ⊤)` of the face of `(B.cell i) × S¹` at `(s, ⊤)`; its image under the
+    -- face identification of the sheared product is `(faceIso i s t, ⊤)`, as the circle has a
+    -- single stratum.
+    let t' : (((B.cell i).prod PLCell.circle).face
+        ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx)).Idx :=
+      ⟨((t.val, ⊤) : (B.cell i).Idx × PLCell.circle.Idx), ⟨t.property, le_rfl⟩⟩
+    have ht : ((B.circleShearFaceIso c hc i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx)).idxIso
+        t' : (B.cell (B.faceIdx i s)).Idx × PLCell.circle.Idx) =
+        ((B.faceIso i s).idxIso t, ⊤) :=
+      Prod.ext (circleShearFaceIso_idxIso_apply_fst i _ t') (Subsingleton.elim _ _)
+    exact eq_of_heq ((cast_heq _ _).trans ((G.res_hcongr rfl (heq_of_eq ht.symm) HEq.rfl).trans
+      ((cast_heq _ _).symm.trans (heq_of_eq (G.cast_res_res i _ t' x)))))
+
+/-- The type over an index of `G.circleShearBase` is that of `G`. -/
+@[simp]
+theorem circleShearBase_obj (i : B.ι) : G.circleShearBase.obj i = G.obj i :=
+  (rfl)
+
+/-- The restriction of `G.circleShearBase` at `s` is that of `G` at `(s, ⊤)`. -/
+@[simp]
+theorem circleShearBase_res (i : B.ι) (s : (B.cell i).Idx) (x : G.circleShearBase.obj i) :
+    G.circleShearBase.res i s x = G.res i ((s, ⊤) : ((B.cell i).prod PLCell.circle).Idx) x :=
+  (rfl)
+
+variable {G}
+
+namespace Generator
+
+/-- The **shift** of a generator `(i, x)` of degree `n` of the chains of `G.circleShearBase`: the
+generator `(i, x)` of degree `n + 1` of the chains of `G`, whose cell `(B.cell i) × S¹` has one
+dimension more.
+
+It is `implicit_reducible`, so that its index is seen as that of the generator, as for the
+summand of its chains. -/
+@[expose, implicit_reducible]
+def circleShearShift {n : ℕ} (g : G.circleShearBase.Generator n) : G.Generator (n + 1) where
+  idx := g.idx
+  dim_top := by
+    rw [circleShear_cell, PLCell.prod_dim, PLCell.fst_top_prod, PLCell.circle_dim, g.dim_top]
+  val := g.val
+
+/-- The index of the shift of a generator is its index. -/
+@[simp]
+theorem circleShearShift_idx {n : ℕ} (g : G.circleShearBase.Generator n) :
+    g.circleShearShift.idx = g.idx :=
+  (rfl)
+
+/-- The element of the shift of a generator is its element. -/
+@[simp]
+theorem circleShearShift_val {n : ℕ} (g : G.circleShearBase.Generator n) :
+    g.circleShearShift.val = g.val :=
+  (rfl)
+
+/-- The face of the shift of a generator `g` at the stratum `(s, ⊤)` of its cell, with `s` of
+codimension one in `B.cell g.idx`, is the shift of the face of `g` at `s`. -/
+theorem face_circleShearShift {n : ℕ} (g : G.circleShearBase.Generator (n + 1))
+    (s : (B.cell g.idx).Idx) (hs : (B.cell g.idx).dim ⊤ = (B.cell g.idx).dim s + 1)
+    (hs' : ((B.circleShear c hc hc_top hc_add).cell g.circleShearShift.idx).dim ⊤ =
+      ((B.circleShear c hc hc_top hc_add).cell g.circleShearShift.idx).dim
+        ((s, ⊤) : (B.cell g.idx).Idx × PLCell.circle.Idx) + 1) :
+    g.circleShearShift.face ((s, ⊤) : (B.cell g.idx).Idx × PLCell.circle.Idx) hs' =
+      (g.face s hs).circleShearShift :=
+  -- Both have the index `B.faceIdx g.idx s` and the element `G.res g.idx (s, ⊤) g.val`.
+  Generator.ext rfl rfl
+
+end Generator
+
+open scoped Classical in
+variable (G) in
+/-- The linear map of degree one from the chains of degree `n` of `G.circleShearBase` to the
+chains of degree `n + 1` of a family `G` over the sheared product, for an orientation `w` of the
+model circle: it sends the summand of a generator `g` to the summand of its shift
+`SymplecticGeometry.MFSet.Family.Generator.circleShearShift g` by `z ↦ z ⊗ w`. -/
+def intChainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    G.circleShearBase.intChains n →ₗ[ℤ] G.intChains (n + 1) :=
+  DirectSum.toModule ℤ (G.circleShearBase.Generator n) (G.intChains (n + 1)) fun g =>
+    G.intChainsLof g.circleShearShift ∘ₗ (B.cell g.idx).orientationProdCircle w
+
+open scoped Classical in
+/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` is the sum over the generators `g` of
+the inclusions of the summands of their shifts after `z ↦ z ⊗ w`. -/
+theorem intChainsCircleShear_def (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    G.intChainsCircleShear w n =
+      DirectSum.toModule ℤ (G.circleShearBase.Generator n) (G.intChains (n + 1)) fun g =>
+        G.intChainsLof g.circleShearShift ∘ₗ (B.cell g.idx).orientationProdCircle w :=
+  (rfl)
+
+/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` sends the summand of a generator `g`
+to the summand of its shift, by `z ↦ z ⊗ w`. -/
+@[simp]
+theorem intChainsCircleShear_intChainsLof (w : PLCell.circle.orientation ⊤) {n : ℕ}
+    (g : G.circleShearBase.Generator n) (z : (B.cell g.idx).orientation ⊤) :
+    G.intChainsCircleShear w n (G.circleShearBase.intChainsLof g z) =
+      G.intChainsLof g.circleShearShift ((B.cell g.idx).orientationProdCircle w z) := by
+  classical
+  rw [intChainsCircleShear_def, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply]
+
+-- The differential sums over the strata of codimension one of a cell; this makes them a
+-- `Fintype`.
+attribute [local instance] PLCell.fintypeCodimOne
+
+/-- `SymplecticGeometry.MFSet.Family.intChainsCircleShear` commutes with the differentials: the
+differential of the chains of `G` after the map from degree `n + 1` is the map from degree `n`
+after the differential of the chains of `G.circleShearBase`. There is no sign, since the base
+comes first in the product orientation. -/
+theorem intDifferential_comp_intChainsCircleShear (w : PLCell.circle.orientation ⊤) (n : ℕ) :
+    G.intDifferential (n + 1) ∘ₗ G.intChainsCircleShear w (n + 1) =
+      G.intChainsCircleShear w n ∘ₗ G.circleShearBase.intDifferential n := by
+  refine intChains_hom_ext (M := G.intChains (n + 1)) fun g => LinearMap.ext fun z => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+    intChainsCircleShear_intChainsLof, intDifferential_intChainsLof, intDifferential_intChainsLof,
+    map_finsum _ (Set.toFinite _)]
+  -- The strata of codimension one of `(B.cell i) × S¹` are the `(s, ⊤)` with `s` of codimension
+  -- one in `B.cell i`, since the model circle has a single stratum.
+  have : IsEmpty {t : PLCell.circle.Idx // PLCell.circle.dim ⊤ = PLCell.circle.dim t + 1} :=
+    ⟨fun t => by simpa using t.property⟩
+  refine (PLCell.finsum_codimOne_prod (X := B.cell g.idx) (Y := PLCell.circle) _).trans
+    ((add_eq_left.mpr (finsum_of_isEmpty _)).trans (finsum_congr fun s => ?_))
+  rw [intChainsCircleShear_intChainsLof]
+  -- The face coefficient of the sheared product at `(s, ⊤)` is that of `B` tensored with `w`.
+  refine intChainsLof_congr (Generator.face_circleShearShift g s.val s.property _)
+    (heq_of_eq ?_)
+  rw [PLCell.orientationProdCircle_apply, PLCell.orientationProdCircle_apply]
+  exact MFSet.faceCoeff_circleShear_orientationProd_tmul g.idx s.val s.property z w
+
+end Family
+
+end MFSet
+
+end SymplecticGeometry
+
+end

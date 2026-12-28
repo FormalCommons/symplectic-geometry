@@ -117,7 +117,9 @@ This file goes on from there:
   Away from `v` the two trees project their marks alike
   (`TreeCurve.pointToward_markAt_eq_pointToward_bubbleNode_of_ne`), and two marks that meet on a
   component `w` of `C.markAt v z hz` meet on `some w` in `C.bubbleNode f`, and on the new sphere
-  if `w = v`, since `z` is no special point.
+  if `w = v`, since `z` is no special point. Hence, for a branch `e` from `v` to `v'`, the
+  components of a quadruple for the new mark on `v` and on `v'` are equal, or they are `v` and
+  `v'` (`TreeCurve.plumbComponent_markAt_eq_or`).
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -572,8 +574,9 @@ theorem projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend [DecidableEq
   choose hv0 hmk using fun k ↦ C.exists_equivProjectivization_ofHomogeneous_eq_mk_markVector y
     (C.eq_inl_of_det_eq_zero_of_pair y hy) hZ (hp k)
     (C.ne_zero_of_specialPoint_eq_pointToward_plumbComponent y hy q hp k)
-  rw [crossRatioExtend_eq_det (v := v) hv0 hmk fun a b d hab had hbd hpab ↦
-    C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
+  rw [crossRatioExtend_eq_det (v := v) hv0 hmk <|
+    Function.noThreeCoincide_iff.2 fun a b d hab had hbd hpab ↦
+      C.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair y hy q hp hab had hbd hpab,
     crossRatioNum_def,
     crossRatioDen_def]
 
@@ -1350,6 +1353,36 @@ theorem plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none
       fun h ↦ h12 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
 
 end BubbleNode
+
+/-! ### Moving the new mark across a branch -/
+
+section MarkAtBranch
+
+variable {C} {e : (serreGraph C.data).E} {v v' : C.V} {z z' : OnePoint ℂ}
+
+/-- **Moving the new mark across a branch keeps `plumbComponent`, except on the ends of the
+branch.** Let the branch `e` join `v` to `v'`. For every quadruple `q`, the components on which
+its cross ratio is computed for the new mark on `v` and for the new mark on `v'` are equal, or
+they are `v` and `v'`. -/
+theorem plumbComponent_markAt_eq_or (hv : (serreGraph C.data).src e = v)
+    (hv' : (serreGraph C.data).tgt e = v') (hz : z ∉ C.marking.specialPoints v)
+    (hz' : z' ∉ C.marking.specialPoints v') (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).plumbComponent q = (C.markAt v' z' hz').plumbComponent q ∨
+      (C.markAt v z hz).plumbComponent q = v ∧ (C.markAt v' z' hz').plumbComponent q = v' := by
+  obtain ⟨f, b⟩ := e
+  have hends :
+      (v = C.data.fst f ∨ v = C.data.snd f) ∧ (v' = C.data.fst f ∨ v' = C.data.snd f) := by
+    subst hv hv'
+    cases b
+    · exact ⟨.inl (serreGraph_src_false f), .inr (serreGraph_tgt_false f)⟩
+    · exact ⟨.inr (serreGraph_src_true f), .inl (serreGraph_tgt_true f)⟩
+  rcases hw : (C.bubbleNode f).plumbComponent q with _ | w
+  · exact .inr ⟨plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none hz hends.1 hw,
+      plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_none hz' hends.2 hw⟩
+  · exact .inl ((plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some hz hends.1 hw).trans
+      (plumbComponent_markAt_eq_of_plumbComponent_bubbleNode_eq_some hz' hends.2 hw).symm)
+
+end MarkAtBranch
 
 end TreeCurve
 

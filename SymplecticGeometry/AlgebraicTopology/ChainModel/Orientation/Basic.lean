@@ -42,6 +42,8 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.orientation`: the orientation module of a stratum of a cell.
 * `SymplecticGeometry.PLCell.orientationProd`: the orientation module of a product stratum as
   the tensor product of those of its factors.
+* `SymplecticGeometry.PLCell.orientationProdCircle`: the product orientation `z ⊗ w` with a fixed
+  orientation `w` of the model circle, as a linear map in `z`.
 * `SymplecticGeometry.PLCell.stdSimplexOrientation`,
   `SymplecticGeometry.PLCell.stdSimplexOrientationEquiv`:
   the standard generator of the orientation module of a face of the standard simplex, and the
@@ -337,6 +339,25 @@ theorem circle_orientation (s : circle.Idx) :
   have h : (circle.subcomplex s).pseudomanifoldBoundary (0 + 1) = ⊥ :=
     pseudomanifoldBoundary_standardSuccSimplexBoundary_one
   rw [h, OrderedSimplicialChain.supportedOn_bot, Submodule.comap_bot]
+
+section ProdCircle
+
+open TensorProduct
+
+/-- The product orientation `z ⊗ w` of an orientation `z` of the greatest stratum of a cell `X`
+with a fixed orientation `w` of the model circle, as a `ℤ`-linear map in `z` to the orientation
+module of the greatest stratum of `X.prod circle`. -/
+def orientationProdCircle (X : PLCell.{0}) (w : circle.orientation ⊤) :
+    X.orientation ⊤ →ₗ[ℤ] (X.prod circle).orientation ⊤ :=
+  (X.orientationProd circle ⊤ ⊤).toLinearMap ∘ₗ (TensorProduct.mk ℤ _ _).flip w
+
+/-- `PLCell.orientationProdCircle X w` sends `z` to the product orientation `z ⊗ w`. -/
+theorem orientationProdCircle_apply (X : PLCell.{0}) (w : circle.orientation ⊤)
+    (z : X.orientation ⊤) :
+    X.orientationProdCircle w z = X.orientationProd circle ⊤ ⊤ (z ⊗ₜ w) :=
+  (rfl)
+
+end ProdCircle
 
 end PLCell
 
