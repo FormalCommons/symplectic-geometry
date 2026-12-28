@@ -308,8 +308,7 @@ theorem prodMap_prodBaseMap_comp_prodBaseProdAssoc_hom (f : Y ⟶ Z) (f' : Y' �
     MFSet.prodMap (prodBaseMap f f') g ≫ (prodBaseProdAssoc Z Z' M').hom =
       (prodBaseProdAssoc Y Y' M).hom ≫ prodBaseMap f (prodMFSetMap f' g) := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms: their
   -- target cells are those of the composites only up to definitional equality, so `rw` fails.
   refine (MFSet.comp_iso_apply (MFSet.prodMap (prodBaseMap f f') g)
@@ -485,8 +484,7 @@ theorem prodBaseAssoc_prodBaseProdAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : Cir
         prodBaseMap (𝟙 Y) (prodMFSetProdAssoc Y' Y'' M).hom =
       (prodBaseProdAssoc (Y.prod Y') Y'' M).hom ≫ (prodBaseAssoc Y Y' (Y''.prodMFSet M)).hom := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
   -- `prodBaseAssoc_pentagon`: their target cells are those of the composites only up to
   -- definitional equality, so `rw` fails.
@@ -542,8 +540,7 @@ theorem prodBaseProdAssoc_prodAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleM
         prodBaseMap (𝟙 Y) (prodMFSetAssoc Y' M M').hom =
       (MFSet.prodAssoc (Y.prodBase Y') M M').hom ≫ (prodBaseProdAssoc Y Y' (M.prod M')).hom := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- As in `prodBaseAssoc_prodBaseProdAssoc_pentagon`, the composites are rewritten as terms.
   refine (MFSet.comp_iso_apply (MFSet.prodMap (prodBaseProdAssoc Y Y' M).hom (𝟙 M'))
     ((prodBaseProdAssoc Y (Y'.prodMFSet M) M').hom ≫ prodBaseMap (𝟙 Y) _) p x).trans ?_
