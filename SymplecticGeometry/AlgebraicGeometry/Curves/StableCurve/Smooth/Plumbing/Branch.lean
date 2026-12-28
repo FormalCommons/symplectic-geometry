@@ -1070,10 +1070,8 @@ theorem transitionMatrix_bubbleNode_some_none_of_crosses_false {u : C.V}
   simp only [serreGraph_src_false, serreGraph_tgt_false, bubbleNodeData_fst_some,
     bubbleNodeData_snd_some_self] at hb hst
   -- The path from `u` to `C.data.fst f` does not cross `(f, true)`, the reverse of `(f, false)`.
-  have hn : ¬(serreGraph C.data).Crosses u (C.data.fst f) (f, true) := fun hc ↦ by
-    have hb' := h.isBetween_src
-    rw [serreGraph_src_false] at hb'
-    simpa using h.not_crosses_rev (hb'.crosses_of_crosses_left hc)
+  have hn : ¬(serreGraph C.data).Crosses u (C.data.fst f) (f, true) := by
+    simpa using h.not_crosses_rev (c := C.data.fst f)
   rw [(C.bubbleNode f).transitionMatrix_eq_mul_of_isBetween M' hb, hst,
     C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
 
@@ -1121,10 +1119,8 @@ theorem transitionMatrix_bubbleNode_none_some_of_crosses_false {u : C.V}
     (C.bubbleNode f).transitionMatrix M' none (some u) =
       M' (none, false) * C.transitionMatrix M (C.data.snd f) u := by
   -- The path from `C.data.snd f` to `u` does not cross `(f, true)`, the reverse of `(f, false)`.
-  have hn : ¬(serreGraph C.data).Crosses (C.data.snd f) u (f, true) := fun hc ↦ by
-    have hb := h.isBetween_tgt
-    rw [serreGraph_tgt_false] at hb
-    simpa using h.not_crosses_rev (hb.crosses_of_crosses_right hc)
+  have hn : ¬(serreGraph C.data).Crosses (C.data.snd f) u (f, true) := by
+    simpa using h.not_crosses_rev_left (c := C.data.snd f)
   rw [C.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_false h,
     C.transitionMatrix_bubbleNode_some_some_of_not_crosses hM hfalse htrue hn]
 
