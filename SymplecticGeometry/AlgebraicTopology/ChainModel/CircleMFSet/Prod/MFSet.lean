@@ -401,7 +401,8 @@ def prodMFSetAssoc : (Y.prodMFSet M).prodMFSet M' ≅ Y.prodMFSet (M.prod M') :=
       (PLCell.coe_prodAssoc (Y.base.cell p.1.1) (M.cell p.1.2) (M'.cell p.2)) n :)
 
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
--- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`, except
+-- the shifts of the inverse, which are `-0` and given by `isoOfBaseIso_inv_shift_apply` as a term.
 @[simp]
 theorem prodMFSetAssoc_hom_spaceMap :
     Hom.spaceMap (prodMFSetAssoc Y M M').hom = ContinuousMap.id _ :=
@@ -441,7 +442,7 @@ theorem prodMFSetAssoc_inv_base :
 theorem prodMFSetAssoc_inv_shift_apply (q : Y.base.ι × (M.ι × M'.ι))
     (n : (Y.base.cell q.1).prod ((M.cell q.2.1).prod (M'.cell q.2.2))) :
     Hom.shift (prodMFSetAssoc Y M M').inv q n = 0 :=
-  (rfl)
+  isoOfBaseIso_inv_shift_apply ..
 
 variable {Y M M'}
 
@@ -484,7 +485,8 @@ def prodMFSetPoint : Y.prodMFSet MFSet.point ≅ Y :=
     exact congrArg (Y.map p.1) (congrFun (PLCell.coe_prodSimplexZero (Y.base.cell p.1)) n :)
 
 -- The morphisms are `isoOfBaseIso …`, whose lemmas do not apply here: the spaces and bases given
--- to it do not have the types of the products up to reducible unfolding. These are `rfl`.
+-- to it do not have the types of the products up to reducible unfolding. These are `rfl`, except
+-- the shifts of the inverse, which are `-0` and given by `isoOfBaseIso_inv_shift_apply` as a term.
 @[simp]
 theorem prodMFSetPoint_hom_spaceMap :
     Hom.spaceMap (prodMFSetPoint Y).hom = ContinuousMap.id _ :=
@@ -514,7 +516,7 @@ theorem prodMFSetPoint_inv_base :
 @[simp]
 theorem prodMFSetPoint_inv_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
     Hom.shift (prodMFSetPoint Y).inv i n = 0 :=
-  (rfl)
+  isoOfBaseIso_inv_shift_apply ..
 
 variable {Y}
 
@@ -834,7 +836,7 @@ theorem actionAssocIso_hom_base : Hom.base (αᵣ Y M M').hom = (α_ Y.base M M'
 theorem actionAssocIso_hom_shift_apply (q : Y.base.ι × (M.ι × M'.ι))
     (n : (Y.base.cell q.1).prod ((M.cell q.2.1).prod (M'.cell q.2.2))) :
     Hom.shift (αᵣ Y M M').hom q n = 0 :=
-  (rfl)
+  prodMFSetAssoc_inv_shift_apply ..
 
 /-- The inverse of the associativity isomorphism of the action is the identity on spaces. -/
 @[simp]
@@ -889,7 +891,7 @@ theorem actionUnitIso_inv_base : Hom.base (ρᵣ[MFSet.{0}] Y).inv = (ρ_ Y.base
 @[simp]
 theorem actionUnitIso_inv_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
     Hom.shift (ρᵣ[MFSet.{0}] Y).inv i n = 0 :=
-  (rfl)
+  prodMFSetPoint_inv_shift_apply ..
 
 /-! ### Coherence by `simp`
 
