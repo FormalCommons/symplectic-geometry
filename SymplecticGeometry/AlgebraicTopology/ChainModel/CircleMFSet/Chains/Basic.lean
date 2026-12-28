@@ -51,6 +51,9 @@ that family, with the coefficients of faces of the MF-set of bases.
   an equality of indices, described on points.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_faceAt_top`,
   `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_faceAt_faceAt`: the two laws of a family.
+* `SymplecticGeometry.CircleMFSet.EquivariantFamily.face_val_map_apply`,
+  `SymplecticGeometry.CircleMFSet.EquivariantFamily.face_face_val_map_apply`: the map of a face, and
+  of a face of a face, of a generator of the family of equivariant maps.
 
 ## References
 
@@ -175,8 +178,12 @@ variable (Y X) in
 `Circle`, over the MF-set of bases `Y.base`: over an index, the equivariant maps
 `SymplecticGeometry.CircleMFSet.EquivariantCellMap`, restricted to faces by
 `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt`. Its complex of chains
-`SymplecticGeometry.MFSet.Family.chains` is the complex of equivariant chains of `Y` on `X`. -/
-@[expose]
+`SymplecticGeometry.MFSet.Family.chains` is the complex of equivariant chains of `Y` on `X`.
+
+The body is exposed and `implicit_reducible`, so that an element of the family over an index is an
+equivariant map over it when implicit arguments are unified, and the lemmas about equivariant maps
+apply to the elements of the generators and of their faces. -/
+@[expose, implicit_reducible]
 def equivariantFamily : Y.base.Family where
   obj := Y.EquivariantCellMap X
   res _ t σ := σ.faceAt t
@@ -191,10 +198,76 @@ theorem equivariantFamily_obj (i : Y.base.ι) :
 
 /-- The restriction of the family of equivariant maps is
 `SymplecticGeometry.CircleMFSet.EquivariantCellMap.faceAt`. -/
-@[simp]
 theorem equivariantFamily_res (i : Y.base.ι) (t : (Y.base.cell i).Idx)
     (σ : Y.EquivariantCellMap X i) : (Y.equivariantFamily X).res i t σ = σ.faceAt t :=
   (rfl)
+
+/-- The map of the restriction at `t` of an element `σ` of the family of equivariant maps is the
+map of `σ`, read on the face of the total cell at `(t, ⊤)` through the inverse of the face
+identification of total cells.
+
+The element `σ` is typed as an element of the family, so that the lemma also applies to elements
+of the family that are not written as equivariant maps. -/
+@[simp]
+theorem equivariantFamily_res_map_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx)
+    (σ : (Y.equivariantFamily X).obj i) (x : (Y.circleCell (Y.base.faceIdx i t)).total) :
+    EquivariantCellMap.map (X := X) ((Y.equivariantFamily X).res i t σ) x =
+      EquivariantCellMap.map (X := X) σ
+        (inv (Y.toMFSetFaceIso i ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
+  EquivariantCellMap.faceAt_map_apply (X := X) σ t x
+
+namespace EquivariantFamily
+
+/-- The map of the face of a generator of the family of equivariant maps at `t` is the map of the
+generator, read on the face of the total cell at `(t, ⊤)` through the inverse of the face
+identification of total cells.
+
+It is a `simp` lemma that applies before `simp` visits the face, since
+`SymplecticGeometry.MFSet.Family.Generator.faceAt_val` would otherwise rewrite its element first
+and leave a term that this lemma no longer matches. -/
+@[simp↓]
+theorem faceAt_val_map_apply {m n : ℕ} (g : (Y.equivariantFamily X).Generator m)
+    (t : (Y.base.cell g.idx).Idx) (ht : (Y.base.cell g.idx).dim t = n)
+    (x : (Y.circleCell (Y.base.faceIdx g.idx t)).total) :
+    EquivariantCellMap.map (X := X) (g.faceAt t ht).val x =
+      EquivariantCellMap.map (X := X) g.val
+        (inv (Y.toMFSetFaceIso g.idx ((t, ⊤) : _ × PLCell.circle.Idx)) x).val := by
+  rw [MFSet.Family.Generator.faceAt_val, equivariantFamily_res_map_apply]
+
+/-- The map of the face of a generator of the family of equivariant maps at a stratum `s` of
+codimension one is the map of the generator, read through the inverse of the face identification
+of total cells at `(s, ⊤)`. Like
+`SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_val_map_apply`, it is a `simp` lemma that
+applies before `simp` visits the face. -/
+@[simp↓]
+theorem face_val_map_apply {n : ℕ} (g : (Y.equivariantFamily X).Generator (n + 1))
+    (s : (Y.base.cell g.idx).Idx) (hs : (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1)
+    (x : (Y.circleCell (Y.base.faceIdx g.idx s)).total) :
+    EquivariantCellMap.map (X := X) (g.face s hs).val x =
+      EquivariantCellMap.map (X := X) g.val
+        (inv (Y.toMFSetFaceIso g.idx ((s, ⊤) : _ × PLCell.circle.Idx)) x).val := by
+  rw [MFSet.Family.Generator.face_val, equivariantFamily_res_map_apply]
+
+/-- The map of a face of a face of a generator of the family of equivariant maps: for a stratum
+`u` of the face at `s` of the base cell of `g`, the map of the face of `g.face s hs` at the image
+of `u` under `Y.base.faceIso g.idx s` is that of the face of `g` at `u.val`, through the cast of
+base cells along `SymplecticGeometry.MFSet.faceIdx_faceIdx`. -/
+theorem face_face_val_map_apply {n : ℕ} (g : (Y.equivariantFamily X).Generator (n + 2))
+    (s : (Y.base.cell g.idx).Idx) (hs : (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1)
+    (u : ((Y.base.cell g.idx).face s).Idx)
+    (hu : (Y.base.cell (Y.base.faceIdx g.idx s)).dim ⊤ =
+      (Y.base.cell (Y.base.faceIdx g.idx s)).dim ((Y.base.faceIso g.idx s).idxIso u) + 1)
+    (ht : (Y.base.cell g.idx).dim u.val = n)
+    (x : (Y.circleCell (Y.base.faceIdx _ ((Y.base.faceIso g.idx s).idxIso u))).total) :
+    EquivariantCellMap.map (X := X)
+        ((g.face s hs).face ((Y.base.faceIso g.idx s).idxIso u) hu).val x =
+      EquivariantCellMap.map (X := X) (g.faceAt u.val ht).val
+        ((ConcreteCategory.hom (eqToHom (congrArg Y.base.cell (Y.base.faceIdx_faceIdx g.idx s u)))
+          x.1, x.2) : (Y.circleCell (Y.base.faceIdx g.idx u.val)).total) :=
+  (EquivariantCellMap.cast_eq_iff (Y.base.faceIdx_faceIdx g.idx s u) _ _).mp
+    (g.cast_face_face_val s hs u hu ht) x
+
+end EquivariantFamily
 
 universe w'
 
