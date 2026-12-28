@@ -22,7 +22,7 @@ Given spheres `u` on the levels of `T`, the spheres
 `SymplecticGeometry.Floer.BubbleLevelTree.addRootSphere` of the new tree are the constant map
 `u T.root ∞` on the new root and `u` on the levels of `T`. They are attached when the spheres `u`
 are, and a sum over them of a function that vanishes on constant maps is the sum over the spheres
-`u`.
+`u`, since the non-constant spheres of the new tree are those of `T`, with the same maps.
 
 In the limit of a sequence of Floer trajectories, this places the components found in the neck
 between the limit cylinder and the root of the tree of a bubbling point: under the new root, the
@@ -51,6 +51,8 @@ neck above the old root is the neck above a level with a parent.
   `SymplecticGeometry.Floer.BubbleLevelTree.hasSphereSum_addRootSphere`: the spheres are
   attached, and sums over them of functions vanishing on constant maps are those over the spheres
   of `T`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_addRootSphere`: the non-constant
+  spheres of the new tree are those of `T`, with the same maps.
 
 ## References
 
@@ -191,13 +193,22 @@ theorem isAttached_addRootSphere {u : T.ι → OnePoint ℂ → M} (hu : T.IsAtt
   rw [addRootSphere_def]
   exact isAttached_graftSphere (isAttached_const _ _) (fun _ ↦ hu) fun _ ↦ rfl
 
+/-- **The non-constant spheres of `addRoot T w₁`** are those of `T`, with the same maps
+(`HasSameSpheres`): the sphere of the new root is constant. -/
+theorem hasSameSpheres_addRootSphere (u : T.ι → OnePoint ℂ → M) :
+    HasSameSpheres (T.addRootSphere w₁ u) u := by
+  have h : T.addRootSphere w₁ u ∘ T.addRootEmb w₁ = u := funext (addRootSphere_addRootEmb T w₁ u)
+  nth_rw 2 [← h]
+  refine (hasSameSpheres_comp_of_injective _ (T.addRootEmb w₁).injective fun x hx ↦ ?_).symm
+  rcases T.eq_root_or_exists_addRootEmb_eq w₁ x with rfl | ⟨a, rfl⟩
+  · exact (hx _ (T.addRootSphere_root w₁ u)).elim
+  · exact ⟨a, rfl⟩
+
 /-- **A sum over the spheres of `addRoot T w₁`** of a function that vanishes on constant maps is
 its sum over the spheres `u` of `T`. It holds for any `Fintype` instance on the levels. -/
 theorem hasSphereSum_addRootSphere (u : T.ι → OnePoint ℂ → M) {_ : Fintype (T.addRoot w₁).ι} :
-    HasSphereSum (T.addRootSphere w₁ u) fun F ↦ ∑ a, F (u a) := by
-  refine hasSphereSum_iff.2 fun F hF ↦ ?_
-  rw [addRootSphere_def, sum_graftSphere]
-  simp [hF]
+    HasSphereSum (T.addRootSphere w₁ u) fun F ↦ ∑ a, F (u a) :=
+  (T.hasSameSpheres_addRootSphere w₁ u).hasSphereSum
 
 /-- **`T` with its spheres is a full subtree of `addRoot T w₁`** through `addRootEmb`: a level of
 `T` with a parent keeps it, a level other than the root keeps its bubbling point, every level

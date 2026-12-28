@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
@@ -68,6 +69,9 @@ necks above the levels of a tree of spheres. Nothing here depends on what the le
   `spliceNecks` are attached.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_spliceNecksSphere`: a sum over the spheres of
   `spliceNecks` is the sum over `T` plus the sums over the levels that it keeps of the `R k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_spliceNecksSphere`: the non-constant
+  spheres of `spliceNecks` are those of `T` together with those of the levels that it keeps of
+  the `R k`, with the same maps.
 
 ## Implementation notes
 
@@ -893,6 +897,17 @@ theorem sum_spliceNecksSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ
     (Sum.elim (fun i ↦ f (u i)) fun y ↦ f (v y.1 y.2)) _ ?_).symm.trans
     (Fintype.sum_sum_type _))
   rintro (i | ⟨k, r⟩) <;> simp
+
+/-- **The non-constant spheres of `spliceNecks`** are those of `T` together with those of the
+levels `r ≠ l k` of the trees `R k`, with the same maps (`HasSameSpheres`). -/
+theorem hasSameSpheres_spliceNecksSphere (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (R k).ι → OnePoint ℂ → M) :
+    HasSameSpheres (spliceNecksSphere u v : (T.spliceNecks ν l hν hleaf).ι → OnePoint ℂ → M)
+      (Sum.elim u (Sigma.uncurry fun k (r : {r : (R k).ι // r ≠ l k}) ↦ v k r)) := by
+  rw [show (spliceNecksSphere u v : (T.spliceNecks ν l hν hleaf).ι → OnePoint ℂ → M) =
+      Sum.elim u (fun y ↦ v y.1 y.2.val) ∘ (T.spliceNecksEquiv ν l hν hleaf).symm from
+        funext (spliceNecksSphere_def u v)]
+  exact hasSameSpheres_comp_equiv _ _
 
 end Sphere
 

@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Fintype.BigOperators
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeStable
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 
 /-!
 # Grafting rooted trees of bubble levels onto the levels of another
@@ -54,6 +55,8 @@ the stability of the constant levels pass to the grafted tree.
   `S k` takes at `∞` the value of the sphere of `site k` at `pt k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.sum_graftSphere`: a sum over the spheres of the
   grafted tree is the sum over those of `T` plus the sums over those of the `S k`.
+* `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_graftSphere`: the non-constant spheres
+  of the grafted tree are those of `T` together with those of the `S k`, with the same maps.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isFullSubtreeEmbedding_graftInr`: each grafted tree
   `S k` is a full subtree of the grafted tree (`IsFullSubtreeEmbedding`), hanging under `site k`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.forall_graftSphere_of_forall`: a property of the
@@ -477,6 +480,15 @@ theorem sum_graftSphere {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M
     (Sum.elim (fun a ↦ f (u a)) fun x ↦ f (v x.1 x.2)) (fun x ↦ f (graftSphere u v x))
     (by rintro (a | ⟨k, j⟩) <;> simp), Fintype.sum_sum_type, Fintype.sum_sigma]
   simp
+
+/-- **The non-constant spheres of a grafted tree** are those of `T` together with those of the
+grafted trees `S k`, with the same maps (`HasSameSpheres`). -/
+theorem hasSameSpheres_graftSphere (u : T.ι → OnePoint ℂ → M)
+    (v : (k : κ) → (S k).ι → OnePoint ℂ → M) :
+    HasSameSpheres (graftSphere u v : (T.graft site pt S hpt hw).ι → OnePoint ℂ → M)
+      (Sum.elim u (Sigma.uncurry v)) := by
+  rw [graftSphere]
+  exact hasSameSpheres_comp_equiv _ _
 
 /-- **Grafting keeps constant levels stable**: if every level of every grafted tree `S k` with
 a constant sphere has at least two children, so has a level `x` of the grafted tree with a
