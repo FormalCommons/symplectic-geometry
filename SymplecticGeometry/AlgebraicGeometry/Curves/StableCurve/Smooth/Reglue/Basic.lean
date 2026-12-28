@@ -1025,17 +1025,11 @@ theorem eventually_continuousAt_reglueMove_of_pair (hC : C.IsStable) {z : OnePoi
         C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2) p := by
   filter_upwards [(C.tendsto_reglueMoveParams y w₀).eventually
       ((C.markAt v z hz).eventually_continuousAt_branchCrossRatios_of_pair _ hp hZ),
-    (C.eventually_coe_reglueMove_of_eventually_mem y hZ hC hz hf hmem).eventually_nhds,
-    hmem.eventually_nhds] with p hc hcoe hmem
-  have hc' : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
-        C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2) p :=
-    (hc.comp_of_eq (C.continuous_reglueMoveParams y).continuousAt rfl).congr
-      (Eventually.of_forall fun p' ↦
-        (C.reglueMoveCrossRatios_def hz y Z p'.1.1.1 p'.1.1.2 p'.1.2 p'.2).symm)
-  refine (hc'.subtype_mkD hmem ((C.markAt v z hz).toModuli (hC.markAt v z hz))).congr ?_
-  filter_upwards [hcoe, hmem] with p' h1 h2
-  exact Subtype.ext ((Subtype.coe_mkD_of_pos h2 _).trans h1.symm)
+    (C.eventually_coe_reglueMove_of_eventually_mem y hZ hC hz hf hmem).eventually_nhds]
+    with p hc hcoe
+  exact (C.markAt v z hz).continuousAt_of_eventually_coe_eq_branchCrossRatios hc
+    (C.continuous_reglueMoveParams y).continuousAt
+    (hcoe.mono fun p' h ↦ h.trans (C.reglueMoveCrossRatios_def hz y Z _ _ _ _))
 
 omit [DecidableEq K] [DecidableEq M] in
 include hy hZ hw₀ in
