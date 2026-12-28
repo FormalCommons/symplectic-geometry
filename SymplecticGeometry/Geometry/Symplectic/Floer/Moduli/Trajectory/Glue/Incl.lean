@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.MoveMoebius
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Incl
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Cylinders
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Glue.Zero
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.MoveMoebius
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.PointToward
 import SymplecticGeometry.Topology.Maps.Open
 
@@ -73,6 +73,8 @@ the class of `u`, at the point `(glueCoord c * smoothingMoebius u) • z`
   is the translation by the shifts.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_specialPoint`: it sends the surviving
   special points to the special points of the glued domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_glue`: the class of a component is
+  attached to the class of its cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.glueIncl_attachmentPoint`: it sends the points of
   attachment to the points of attachment of the classes.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluedCurveHomeomorph_glueZeroIso_glueIncl`: at zero
@@ -156,10 +158,10 @@ variable {h} in
 /-- **On each component, the map off the necks is an open embedding.** If the radii `r` fit the
 necks, then for each component `u` of `D`, the map into the glued domain, restricted to the
 points of `u` off the necks that are not flag points of a node with vanishing gluing parameter,
-is an open embedding. The flag points of such a node must be left out, since the other branch of
-the node meets every neighbourhood of their image; and the map is no embedding on the points off
-the necks of several components, since it identifies the two annuli of each smoothed node
-(`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`). -/
+is an open embedding. The flag points of such a node are left out, since the other branch of the
+node meets every neighbourhood of their image. The statement is about one component at a time:
+on the points off the necks of two components joined by a smoothed node, the map identifies
+points of the two annuli of the node (`TreeCurve.NeckDiscs.smoothingIncl_eq_smoothingIncl_iff`). -/
 theorem isOpenEmbedding_domRestrict_glueIncl_mk {r : D.Flag → ℝ}
     (hr : D.NeckDiscs D.centeredCoord D.specialVector (D.glueParam a t) r) (u : D.V) :
     IsOpenEmbedding ((Sigma.mk u ⁻¹' (D.offNecks D.centeredCoord (D.glueParam a t) r \
@@ -253,9 +255,10 @@ theorem glueIncl_flagPoint_of_eq_zero {f : D.Flag} (hf : D.glueParam a t f = 0) 
 
 /-! ### The points of attachment -/
 
-/-- In the dual tree of the glued domain, betweenness of the classes of components of `D` holds
-when it holds in the dual tree of `D`. -/
-private theorem isBetween_serreGraph_glue {u v w : D.V}
+/-- **Betweenness passes to the classes.** If `v` lies between `u` and `w` in the dual tree of
+`D`, the class of `v` lies between the classes of `u` and `w` in the dual tree of the glued
+domain. -/
+theorem isBetween_serreGraph_glue {u v w : D.V}
     (huvw : (serreGraph D.data).IsBetween u v w) :
     (serreGraph (D.glue a t h ha).data).IsBetween
       ((D.toTreeCurve.smoothingComponentEquiv (D.glueParam a t) h
