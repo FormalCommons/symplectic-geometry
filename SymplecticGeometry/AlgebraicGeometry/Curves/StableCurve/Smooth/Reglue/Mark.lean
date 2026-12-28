@@ -31,7 +31,7 @@ mark is proportional to the vector of the mark `l` of `T` at the same point, if 
 to no other vector of a special point of `v`. So the cross ratios are the extended cross ratios of
 the points of the special points at the projections, of which no three coincide
 (`TreeCurve.projDiv_crossRatioNum_branchMatrix_zero_eq_crossRatioExtend`,
-`TreeCurve.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair`, for the pair of the new mark and `l`,
+`TreeCurve.noThreeCoincide_ofHomogeneous_of_pair`, for the pair of the new mark and `l`,
 or for the new mark alone). On that component of `T`, these points are the projection of `P`, the
 point of the glued curve at `ofHomogeneous w` on `v`, for the new mark, and those of the marks of
 `T` for the others, so they give the cross ratios of `T.addMark P`
@@ -182,10 +182,7 @@ theorem reglueMoveCrossRatios_zero_eq_crossRatios_addMark
   have hpt (k : Fin 4) : ofHomogeneous (Y' (p k)) = (q k).elim
       (T.pointTowardPoint (D.plumbComponent q) P) (T.pointToward (D.plumbComponent q)) :=
     C.ofHomogeneous_eq_elim_pointToward_moveMarks y hyC hgi hgn hgk hz w (hp k)
-  have h3 : Function.NoThreeCoincide fun k ↦ ofHomogeneous (Y' (p k)) :=
-    Function.noThreeCoincide_iff.2 fun a b d hab had hbd h ↦
-      D.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair Y' (i₀ := Option.none) (j₀ := j₀) hpair q hp
-        hab had hbd h
+  have h3 := D.noThreeCoincide_ofHomogeneous_of_pair Y' (i₀ := Option.none) (j₀ := j₀) hpair q hp
   simp only [hpt] at h3 ⊢
   exact (T.crossRatios_addMark P h3).symm
 
