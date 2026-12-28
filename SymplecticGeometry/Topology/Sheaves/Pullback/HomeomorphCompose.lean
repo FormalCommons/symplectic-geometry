@@ -63,7 +63,7 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
       (pullbackSheafComposeIso G H.inv).hom.app F ≫
         (sheafCompose _ G).map ((pullbackInvIsoPushforwardHom A H).hom.app F) ≫
           (pushforwardSheafComposeIso G H.hom F).hom := by
-  rw [pullbackSheafComposeIso_hom, pushforwardSheafComposeIso_hom]
+  rw [pullbackSheafComposeIso_hom]
   refine hom_ext_pushforward_of_stalkFunctor_map fun x ↦ ?_
   have := Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing B
     ((isIso_iff_isHomeomorph H.hom).1 inferInstance).isInducing ((sheafCompose _ G).obj F).obj x
@@ -73,12 +73,11 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
   have hm : (Presheaf.stalkFunctor B (H.hom x)).map
       ((pullbackSheafComposeComparison G H.inv).app F ≫
         (sheafCompose _ G).map ((pullbackInvIsoPushforwardHom A H).hom.app F) ≫
-          ((Opens.map H.hom).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.app F).hom =
+          (pushforwardSheafComposeIso G H.hom F).hom).hom =
       (Presheaf.stalkFunctor B (H.hom x)).map ((pullbackSheafComposeComparison G H.inv).app F).hom ≫
         (Presheaf.stalkFunctor B (H.hom x)).map
           ((sheafCompose _ G).map ((pullbackInvIsoPushforwardHom A H).hom.app F)).hom ≫
-        (Presheaf.stalkFunctor B (H.hom x)).map
-        (((Opens.map H.hom).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.app F).hom :=
+        (Presheaf.stalkFunctor B (H.hom x)).map (pushforwardSheafComposeIso G H.hom F).hom.hom :=
     (congrArg (Presheaf.stalkFunctor B _).map (ObjectProperty.FullSubcategory.comp_hom ..)).trans
     (((Presheaf.stalkFunctor B _).map_comp _ _).trans (whisker_eq _
       ((congrArg _ (ObjectProperty.FullSubcategory.comp_hom ..)).trans
@@ -97,8 +96,8 @@ theorem pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj (F : X.Sheaf A) :
   refine (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ (Category.assoc _ _ _)))).trans ?_
   refine (whisker_eq _ (whisker_eq _
-    (stalkFunctor_map_sheafCompose_map_comp_sheafPushforwardContinuousCompSheafComposeIso_hom_app
-      G H.hom ((pullbackInvIsoPushforwardHom A H).hom.app F) x))).trans ?_
+    (stalkFunctor_map_sheafCompose_map_comp_pushforwardSheafComposeIso_hom_hom G H.hom
+      ((pullbackInvIsoPushforwardHom A H).hom.app F) x))).trans ?_
   refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans ?_)
   refine (eq_whisker
     (stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackSheafComposeComparison_app_hom G H.inv F

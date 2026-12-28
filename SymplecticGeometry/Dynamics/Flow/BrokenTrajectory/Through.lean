@@ -297,10 +297,7 @@ theorem image_brokenTrajectoryLevelPoint_mem_nhdsWithin_pi_of_isEmbedding [T2Spa
         Z q₀ := by
   subst hx₀ hxl
   -- The points of the chain are rest points, as ends of the trajectories through the `Z q₀ s`.
-  have hxc : ∀ j t, φ t (x j) = x j := fun j t ↦ by
-    rcases Fin.eq_castSucc_or_eq_last j with ⟨s, rfl⟩ | rfl
-    · exact fixed_of_mem_unstableSet (hZ₀ s).1.1 t
-    · simpa using fixed_of_mem_stableSet (hZ₀ (Fin.last k)).1.2 t
+  have hxc := fixed_of_chain fun s ↦ (hZ₀ s).1
   have hc' : ∀ (i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))) j, c i ≠ f (x j) :=
     fun i j ↦ hc i _ (hxc j)
   have hzS : Z q₀ ∈ univ.pi fun s ↦ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ) :=

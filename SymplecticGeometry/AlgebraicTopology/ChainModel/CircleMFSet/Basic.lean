@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Monoidal
