@@ -315,7 +315,7 @@ is an open embedding (`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothing
 theorem NeckDiscs.isOpenMap_domRestrict_smoothingIncl (hr : C.NeckDiscs x t r) :
     IsOpenMap
       ((C.offNecks x t r \ C.zeroFlagPoints x t).domRestrict (C.smoothingIncl x t h hx)) :=
-  Set.isOpenMap_domRestrict_sigma fun u ↦
+  Set.isOpenMap_domRestrict_sigma.2 fun u ↦
     (hr.isOpenEmbedding_domRestrict_smoothingIncl_mk u).isOpenMap
 
 end Incl
