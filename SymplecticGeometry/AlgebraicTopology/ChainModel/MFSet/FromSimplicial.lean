@@ -78,16 +78,17 @@ theorem IsSaturated.nonempty_simplicial_hom (hY : Y.IsSaturated) :
 /-- **Two morphisms from the standard simplicial MF-set into a saturated MF-set are joined by
 cylinders.** If `Y` is saturated, for `f g : simplicial ⟶ Y` there is a morphism `h` to `Y` from
 the cylinder MF-set of the standard triangulation of the standard simplices, with
-`triangulationCylinderι₀ _ _ ≫ h = f` and `triangulationCylinderι₁ _ _ ≫ h = g`. It gives, in each
+`triangulationCylinderι₀ _ ≫ h = f` and `triangulationCylinderι₁ _ ≫ h = g`. It gives, in each
 dimension `n`, an index of `Y` with an isomorphism from the cylinder on the standard `n`-simplex
 to its cell, compatible with the face identifications. These are the cylinders of Pardon's proof
 of his Lemma 8.7.7 [Pardon2016, §8.7], here for the saturation
 `SymplecticGeometry.MFSet.IsSaturated` of this library, which is not Pardon's. -/
 theorem IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom (hY : Y.IsSaturated)
     (f g : simplicial.{u} ⟶ Y) :
-    ∃ h : triangulationCylinder simplicialTriangulation isOrdered_simplicialTriangulation ⟶ Y,
-      triangulationCylinderι₀ _ _ ≫ h = f ∧ triangulationCylinderι₁ _ _ ≫ h = g :=
-  hY.exists_triangulationCylinder_hom _ _ hasCollaredCells_simplicial f g
+    ∃ h : triangulationCylinder
+        (simplicialTriangulation.simplicialAssignment isOrdered_simplicialTriangulation) ⟶ Y,
+      triangulationCylinderι₀ _ ≫ h = f ∧ triangulationCylinderι₁ _ ≫ h = g :=
+  hY.exists_triangulationCylinder_hom _ hasCollaredCells_simplicial hasCollaredCells_simplicial f g
 
 end MFSet
 
