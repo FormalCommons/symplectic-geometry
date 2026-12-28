@@ -19,24 +19,36 @@ Let `x ν` be stable Floer trajectories of bounded energy on a compact boundaryl
 a closed `ω`, with a chain of levels `j : Fin N` between which no energy is lost: on the level `j`,
 the cylinder `c ν j` of `x ν` with the shift `τ ν j`, under which the shifted cylinders converge
 to a limit cylinder `v j` over a flow line `ℓ j`, off the translates of a finite set `Z j` of
-bubbling points with positive masses `m j`. This file gives, along one subsequence `ψ`, all of
-the following at once:
+bubbling points with positive masses `m j`. Let also `θ` be a positive function on the simplex,
+and `θ' j` positive thresholds for the levels. This file gives, along one subsequence `ψ`, all of
+the following at once, with a lower bound `δ > 0` for the masses of the component limits that
+depends neither on the sequence nor on `θ` and `θ'`:
 
 * a fixed combinatorial type of the sphere components of `x (ψ ν)`, a forest `Fin k` with parent
   map `p`, each component on a fixed level with converging attachment coordinates;
-* for each component, a limit `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit` that
-  does not bubble at the node toward its parent, and a tree of spheres of that limit, with its
-  trees at the bubbling points (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`);
+* for each component `a`, a limit `L a`
+  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`)
+  with a gap `0 < η a < θ (L a).b₀`, that does not bubble at the node toward its parent, and a
+  tree of spheres of that limit, with its trees at the bubbling points
+  (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf`);
 * at every point `z` of every level `j`, the convergence of the energies of the root components
   that fall at `z`, with their descendants, to the sum of the total energies of their limits;
-* at a bubbling point `z ∈ Z j`, a stable, attached tree of spheres of the shifted cylinders at
-  `z` whose root sphere at `∞` is the limit of `v j` at `z`, and a `BubbleLevelTree 0` with
+* at a bubbling point `z ∈ Z j`, a stable, attached tree `T` of spheres of the shifted cylinders
+  at `z`, balanced for a gap of the level (`IsBalanced (η' j)`, with `0 < η' j < θ' j`), whose
+  root sphere at `∞` is the limit of `v j` at `z`, and a `BubbleLevelTree 0` with
   attached, smooth, pseudoholomorphic spheres, stable at its constant levels, that holds the
   spheres of that tree and of the trees of the components at `z` and of their descendants, with
   the energies adding up;
 * at a point `z` that does not bubble, such a `BubbleLevelTree 0` holding the spheres of the trees
   of the components at `z`, with root sphere taking the value `v j z` at `∞`, or else the
   limit energy of every component at `z` and of its descendants is `0`.
+
+The bounds by `θ` and `θ'` let the class results be applied to these limits. With the threshold
+of `Trajectory.exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum`
+(`Limit/SphereBubbleTree/Class.lean`) as `θ`, that theorem applies to each `L a` and its tree;
+with the threshold of
+`Trajectory.exists_pos_forall_eventually_coe_cylinderClass_vsub_chain_eq_neg_sum_sphericalClass`
+(`Limit/ChainClass.lean`) as every `θ' j`, the trees `T` are balanced as that theorem asks.
 
 The trees are pinned at `0` (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`), the form in
 which a `SymplecticGeometry.Floer.BubblingLimit` holds them at its points of attachment.
