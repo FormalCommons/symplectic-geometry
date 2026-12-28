@@ -513,13 +513,6 @@ variable (Y : CircleMFSet.{v})
 instance : IsCancelSMul Circle Y.space :=
   Y.hasPrincipalOrbitBundle.isCancelSMul
 
-/-- The map of a circle MF-set on the cell of `j`, read through the cast along an equality of
-indices `j' = j`, is its map on the cell of `j'`. -/
-theorem map_eqToHom_apply {j j' : Y.base.ι} (h : j' = j) (x : Y.base.cell j') :
-    Y.map j (eqToHom (congrArg Y.base.cell h) x) = Y.map j' x := by
-  subst h
-  rw [eqToHom_refl, CategoryTheory.id_apply]
-
 /-- The face shift of a circle MF-set at a point is the only element of the circle that carries
 the image of the point under the face identification to the point, through the maps to the
 space. -/
@@ -534,7 +527,7 @@ theorem faceShift_eq_of_smul_map {i : Y.base.ι} {s : (Y.base.cell i).Idx}
 theorem faceShift_top (i : Y.base.ι) (x : (Y.base.cell i).face ⊤) : Y.faceShift i ⊤ x = 0 := by
   refine Y.faceShift_eq_of_smul_map ?_
   rw [AddCircle.toCircle_zero, one_smul, Y.base.faceIso_top_apply,
-    map_eqToHom_apply _ (Y.base.faceIdx_top i).symm]
+    Y.base.apply_eqToHom_cell (fun j => ⇑(Y.map j)) (Y.base.faceIdx_top i).symm]
 
 /-- The face shifts of a circle MF-set add up along faces of faces: for a point `x` of the face
 at `t` of the face at `s` of the cell of `i`, the shift at `s` of `x`, plus the shift at the
@@ -552,7 +545,8 @@ theorem faceShift_add_faceShift_of_eq {i : Y.base.ι} {s : (Y.base.cell i).Idx}
     subst hu hw
     exact Y.base.faceIdx_faceIdx i s t
   refine (Y.faceShift_eq_of_smul_map ?_).symm
-  rw [← Y.base.faceIso_faceIso_apply_of_eq x hu hw h y hy z hz, map_eqToHom_apply _ h,
+  rw [← Y.base.faceIso_faceIso_apply_of_eq x hu hw h y hy z hz,
+    Y.base.apply_eqToHom_cell (fun j => ⇑(Y.map j)) h,
     AddCircle.toCircle_add, mul_smul, Y.smul_map_faceIso, hy, Y.smul_map_faceIso, hz]
 
 /-- The **circle cell** of an index of a circle MF-set: the cell of the index, with its map to
@@ -648,7 +642,8 @@ theorem shift_faceIso_of_eq (f : Hom Y Y') {i : Y.base.ι} {s : (Y.base.cell i).
   refine (AddCircle.toCircle_smul_left_inj one_ne_zero
     (x := Y'.map (Y'.base.faceIdx (f.base.map i) u) (Y'.base.faceIso _ u y))).1 ?_
   rw [AddCircle.toCircle_add, AddCircle.toCircle_add, mul_smul, mul_smul, Y'.smul_map_faceIso, hy,
-    f.smul_map, ← Y'.map_eqToHom_apply h, ← f.base.iso_faceIso_apply_of_eq x hu h y hy, f.smul_map,
+    f.smul_map, ← Y'.base.apply_eqToHom_cell (fun j => ⇑(Y'.map j)) h,
+    ← f.base.iso_faceIso_apply_of_eq x hu h y hy, f.smul_map,
     ← f.spaceMap_smul, Y.smul_map_faceIso]
 
 end Hom

@@ -687,17 +687,11 @@ theorem flagPoint_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
       C.toOptionSigma (flagPoint C.data p) := by
   by_cases hp : p = (f, true)
   · subst hp
-    rw [(Equiv.symm_apply_eq _).2 (bubbleNodeDartEquiv_none_true C f).symm,
-      flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
-  · have hgb : ¬(p.1 = f ∧ p.2 = true) := fun h ↦ hp (Prod.ext h.1 h.2)
-    have h : C.bubbleNodeDartEquiv f (some p.1, p.2) = .inl p := by
-      simp only [bubbleNodeDartEquiv, Equiv.coe_fn_mk, hgb, ↓reduceIte]
-      -- `(p.1, p.2) = p` by eta for pairs.
-      rfl
-    rw [(Equiv.symm_apply_eq _).2 h.symm, flagPoint_bubbleNodeData]
+    rw [bubbleNodeDartEquiv_symm_inl_self_true, flagPoint_bubbleNodeData, bubbleNodeFlagPoint]
+  · obtain ⟨g, b⟩ := p
+    have hgb : ¬(g = f ∧ b = true) := fun h ↦ hp (Prod.ext h.1 h.2)
+    rw [C.bubbleNodeDartEquiv_symm_inl_of_ne f g b hp, flagPoint_bubbleNodeData]
     simp only [bubbleNodeFlagPoint, hgb, ↓reduceIte]
-    -- `(p.1, p.2) = p` by eta for pairs.
-    rfl
 
 variable (f) in
 /-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts

@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorField.Regularity
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
 
 /-!
@@ -37,12 +40,15 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
 * `ContMDiffAt.continuousAt_mvfderiv_uncurry_apply`: for a family `G : N → M → F` jointly `C¹`
   at `(p, g p)` and a field `V` along `g` continuous at `p`, `q ↦ d(G q)_{g q} (V q)` is
   continuous at `p`. Both apply Tau Ceti's `ContMDiffAt.contMDiffAt_totalSpaceMk_mvfderiv_uncurry`
-  along the graph of `g`.
+  along the graph of `g`;
+* `ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas`: for a family
+  `G : N → M → M'` jointly `C¹` at `(p, x)` and a chart `e` of the maximal `C¹` atlas of `M'` at
+  `G p x`, the differential of `G q` at `x` read in `e` is continuous in `q` at `p`.
 -/
 
 public section
 
-open scoped ContDiff Manifold
+open scoped ContDiff Manifold Topology
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -121,6 +127,32 @@ theorem ContMDiffAt.continuousAt_mvfderiv_uncurry_apply
       (hG.contMDiffAt_totalSpaceMk_mvfderiv_uncurry (n := 0)).continuousAt hgraph
   exact (Bundle.Trivial.isInducing_toProd M F).continuous.continuousAt.comp
     (ContinuousAt.clm_bundle_apply (b := g) (v := V) hd hV) |>.snd
+
+/-- If the family `G : N → M → M'` is jointly `C¹` at `(p, x)`, where `M` is modelled on a
+finite-dimensional space `E` and `M'` on `F`, and `e` is a chart of the maximal `C¹` atlas of
+`M'` whose source contains `G p x`, then the differential of `G q` at `x`, read in `e` at
+`G q x`, depends continuously on `q` at `p`. -/
+theorem ContMDiffAt.continuousAt_mfderiv_comp_mfderiv_of_mem_maximalAtlas [FiniteDimensional ℝ E]
+    {M' : Type*} [TopologicalSpace M'] [ChartedSpace F M'] [IsManifold 𝓘(ℝ, F) 1 M']
+    {G : N → M → M'} {e : OpenPartialHomeomorph M' F} {x : M}
+    (hG : ContMDiffAt (J.prod I) 𝓘(ℝ, F) 1 (Function.uncurry G) (p, x))
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, F) 1 M') (hx : G p x ∈ e.source) :
+    ContinuousAt (Y := E →L[ℝ] F)
+      (fun q ↦ (mfderiv 𝓘(ℝ, F) 𝓘(ℝ, F) e (G q x)).comp (mfderiv I 𝓘(ℝ, F) (G q) x)) p := by
+  have hpx : ContinuousAt (fun q : N ↦ (q, x)) p := continuousAt_id.prodMk continuousAt_const
+  have hev : ∀ᶠ q in 𝓝 p,
+      ContMDiffAt (J.prod I) 𝓘(ℝ, F) 1 (Function.uncurry G) (q, x) ∧ G q x ∈ e.source :=
+    (hpx.eventually ((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hG)).and
+      ((hG.continuousAt.comp (f := fun q : N ↦ (q, x)) hpx).preimage_mem_nhds
+        (e.open_source.mem_nhds hx))
+  have hF : ContMDiffAt (J.prod I) 𝓘(ℝ, F) 1 (Function.uncurry fun q z ↦ e (G q z)) (p, x) :=
+    (contMDiffAt_of_mem_maximalAtlas he hx).comp (p, x) hG
+  have hc : ContinuousAt (Y := E →L[ℝ] F) (fun q ↦ mvfderiv I (fun z ↦ e (G q z)) x) p :=
+    (continuousAt_clm_apply (𝕜 := ℝ) (E := E) (F := F)).2 fun v ↦
+      hF.continuousAt_mvfderiv_uncurry_apply (g := fun _ ↦ x) (V := fun _ ↦ v) continuousAt_const
+  refine hc.congr (hev.mono fun q hq ↦ (mvfderiv_eq_mfderiv _ x).trans ?_)
+  exact mfderiv_comp x (mdifferentiableAt_of_mem_maximalAtlas he hq.2)
+    ((hq.1.comp x (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero)
 
 end Family
 
