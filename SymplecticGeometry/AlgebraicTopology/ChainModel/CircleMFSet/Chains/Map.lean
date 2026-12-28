@@ -145,7 +145,9 @@ variable (Y) in
 @[simp]
 theorem equivariantFamilyMap_id (hid : ∀ (c : Circle) (x : X), ContinuousMap.id X (c • x) = c • x) :
     Y.equivariantFamilyMap (ContinuousMap.id X) hid = 𝟙 (Y.equivariantFamily X) :=
-  MFSet.Family.hom_ext fun _ σ => EquivariantCellMap.postcomp_id hid σ
+  MFSet.Family.hom_ext fun i σ =>
+    ((Y.equivariantFamilyMap_app _ hid i σ).trans (EquivariantCellMap.postcomp_id hid σ)).trans
+      (MFSet.Family.id_app _ i σ).symm
 
 variable (Y) in
 /-- The composite of the morphisms of families induced by `f` and by `f'` is the morphism induced
@@ -157,7 +159,10 @@ theorem equivariantFamilyMap_comp_equivariantFamilyMap (f : C(X, X'))
     Y.equivariantFamilyMap f hf ≫ Y.equivariantFamilyMap f' hf' =
       Y.equivariantFamilyMap (f'.comp f)
         (fun c x => by simp only [ContinuousMap.comp_apply, hf, hf']) :=
-  MFSet.Family.hom_ext fun _ σ => EquivariantCellMap.postcomp_postcomp f hf f' hf' σ
+  MFSet.Family.hom_ext fun i σ => by
+    rw [MFSet.Family.comp_app, equivariantFamilyMap_app, equivariantFamilyMap_app,
+      equivariantFamilyMap_app]
+    exact EquivariantCellMap.postcomp_postcomp f hf f' hf' σ
 
 section Chains
 
