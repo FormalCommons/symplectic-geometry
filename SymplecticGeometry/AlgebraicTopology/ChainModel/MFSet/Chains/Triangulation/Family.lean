@@ -64,12 +64,8 @@ map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, 
 ## Main results
 
 * `SymplecticGeometry.MFSet.Family.HomAlong.ext`: maps along `a` are equal when their maps agree.
-* `SymplecticGeometry.MFSet.Family.HomAlong.res_app_heq`,
-  `SymplecticGeometry.MFSet.Family.HomAlong.app_res_heq`: the two compatibilities as
-  heterogeneous equalities, at any form of the stratum and of the simplex.
-* `SymplecticGeometry.MFSet.Family.HomAlong.faceAt_mk_app`: the face of the generator
-  `(a.idx i σ, app i σ x)` at the stratum of a face `ρ` of `σ` is the generator
-  `(a.idx i ρ, app i ρ x)`.
+* `SymplecticGeometry.MFSet.Family.HomAlong.app_res_heq`: the compatibility with the faces of
+  cells as a heterogeneous equality, at any form of the simplex.
 * `SymplecticGeometry.MFSet.cylinderLift_res`: the cylinder lift of the restriction of a map to
   the face of a cell at `s` is the restriction of its cylinder lift to the face at `s × Δ¹`.
 * `SymplecticGeometry.MFSet.Family.intChainsAlong_intChainsLof`: the map of chains along
@@ -149,18 +145,6 @@ theorem ext {φ ψ : F.HomAlong a G}
   obtain rfl : φ = ψ := funext fun i => funext fun σ => funext (h i σ)
   rfl
 
-/-- The compatibility of a map along `a` with the faces of simplices, as a heterogeneous equality
-and at a stratum `t'` of `S.cell (a.idx i σ)` given with a proof that it is the image of `t`:
-restricting the map of `σ` at `t'` gives the map of the face `ρ` of `σ` with `t.val = ρ × {1}`. -/
-theorem res_app_heq (φ : F.HomAlong a G) (i : Y.ι) (σ : Face (τ.cell i).triangulation.K)
-    (t : ((τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)).Idx)
-    {ρ : Face (τ.cell i).triangulation.K} (ht : t.val = atOne ρ)
-    {t' : (S.cell (a.idx i σ)).Idx} (htt' : (cylinderFaceAtOneIso σ ≫ a.iso i σ).idxIso t = t')
-    (x : F.obj i) :
-    G.res (a.idx i σ) t' (φ.app i σ x) ≍ φ.app i ρ x := by
-  subst htt'
-  exact (cast_heq _ _).symm.trans (heq_of_eq (φ.cast_res_app i σ t ht x))
-
 /-- The compatibility of a map along `a` with the faces of cells, as a heterogeneous equality and
 at a simplex `ρ'` given with a proof that it is the image under `τ.faceIso i s` of the simplex `ρ`
 in the face at `s`: the map of `ρ'` after the restriction at `s` is the map of `ρ`. -/
@@ -172,20 +156,6 @@ theorem app_res_heq (φ : F.HomAlong a G) (i : Y.ι) (s : (τ.cell i).Idx)
     φ.app (Y.faceIdx i s) ρ' (F.res i s x) ≍ φ.app i ρ x := by
   subst hρ'
   exact (cast_heq _ _).symm.trans (heq_of_eq (φ.cast_app_res i s ρ hc x))
-
-/-- The face of the generator `(a.idx i σ, φ.app i σ x)` at a stratum `t'` of `S.cell (a.idx i σ)`
-that is the image under `PLCell.cylinderFaceAtOneIso σ ≫ a.iso i σ` of a stratum `t` with
-`t.val = ρ × {1}` is the generator `(a.idx i ρ, φ.app i ρ x)`. -/
-theorem faceAt_mk_app (φ : F.HomAlong a G) {m n : ℕ} (i : Y.ι)
-    (σ : Face (τ.cell i).triangulation.K) (hσ : (S.cell (a.idx i σ)).dim ⊤ = m) (x : F.obj i)
-    (t : ((τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)).Idx)
-    {ρ : Face (τ.cell i).triangulation.K} (ht : t.val = atOne ρ)
-    {t' : (S.cell (a.idx i σ)).Idx} (htt' : (cylinderFaceAtOneIso σ ≫ a.iso i σ).idxIso t = t')
-    (ht' : (S.cell (a.idx i σ)).dim t' = n) (hρ : (S.cell (a.idx i ρ)).dim ⊤ = n) :
-    (Generator.mk (a.idx i σ) hσ (φ.app i σ x)).faceAt t' ht' =
-      Generator.mk (a.idx i ρ) hρ (φ.app i ρ x) := by
-  subst htt'
-  exact Generator.ext (a.faceIdx_idx i σ t ht) (φ.cast_res_app i σ t ht x)
 
 end HomAlong
 

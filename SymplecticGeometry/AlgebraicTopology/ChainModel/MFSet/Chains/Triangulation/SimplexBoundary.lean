@@ -97,7 +97,7 @@ theorem intChainsLof_face_mk_app (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
     (t : ((τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)).Idx)
     {ρ : Face (τ.cell i).triangulation.K} (ht : t.val = atOne ρ)
     (hts : (cylinderFaceAtOneIso σ ≫ a.iso i σ).idxIso t = s.val)
-    {v : (τ.cell i).triangulation.ι} (hv : v ∈ σ.val) (hρ : ρ.val = σ.val.erase v)
+    {v : (τ.cell i).triangulation.ι} (hρ : ρ.val = σ.val.erase v)
     (hρn : (S.cell (a.idx i ρ)).dim ⊤ = n) :
     G.intChainsLof ((Generator.mk (a.idx i σ) hσ (φ.app i σ x)).face s.val s.property)
         (S.faceCoeff (a.idx i σ) s.val s.property
@@ -111,7 +111,7 @@ theorem intChainsLof_face_mk_app (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
     (a.faceIdx_idx i σ t ht) (φ.cast_res_app i σ t ht x),
     ← map_zsmul]
   exact congrArg _
-    (a.orientationEquiv_faceCoeff_stdSimplexOrientation i σ t ht hv hρ hs)
+    (a.orientationEquiv_faceCoeff_stdSimplexOrientation i σ t ht hρ hs)
 
 /-- **The boundary of the summand of one simplex along a map of families.** For a simplex `c` of
 the triangulation of `τ.cell i` with `m + 2` vertices and `x : F.obj i`, the differential of `G`
@@ -145,8 +145,8 @@ theorem intDifferential_intChainsLof_mk_app (φ : F.HomAlong a G) {m : ℕ} (i :
     Triangulation.SimplexAssignment.exists_coe_codimOneEquiv_apply (a := a)
       (c.val.val.orderIsoOfFin c.prop j)
   obtain rfl : ρ = (c.face j).val := Subtype.ext (by rw [hρ, RealizationCell.face_val, hj])
-  rw [intChainsLof_face_mk_app φ i c.val _ x (e j) t ht hts (c.vertexEmbedding_mem j)
-    (RealizationCell.face_val c j) _, RealizationCell.card_filter_lt_vertexEmbedding]
+  rw [intChainsLof_face_mk_app φ i c.val _ x (e j) t ht hts (RealizationCell.face_val c j) _,
+    RealizationCell.card_filter_lt_vertexEmbedding]
 
 /-- The summand of a simplex `ρ` in the face of `τ.cell i` at `s`, compared with that of its image
 `ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`: if `τ.vertexEquiv i s` is increasing on
