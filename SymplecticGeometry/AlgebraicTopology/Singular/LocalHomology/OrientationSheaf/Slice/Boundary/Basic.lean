@@ -49,7 +49,7 @@ The restriction of `ν` to `∂T` is a normal coordinate of the slice `S = {x : 
   `i'_* (orientationSheaf k S 𝓘(ℝ, ker f'))`;
 * the identification `i'_* ≅ (j_C)_* φ_*` (`TopCat.Sheaf.pushforwardComp`), and `(j_C)_*` applied
   to the transport of orientation sheaves along `φ`
-  (`SymplecticGeometry.orientationSheafPushforwardIsoOfIsHomeomorph`).
+  (`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`).
 
 The order of the steps follows the square of `Slice/Transport.lean`,
 `sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom`,
@@ -93,7 +93,8 @@ theorem subtypeVal_comp_subtypeVal_eq_boundarySliceHomeomorph_comp
     letI := h.chartedSpace
     TopCat.ofHom (ContinuousMap.subtypeVal {x : I.boundary T | (x : T) ∈ C}) ≫
       TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary T)) =
-    (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+    ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+       h.boundarySliceHomeomorph).hom ≫
         TopCat.ofHom (ContinuousMap.subtypeVal (I'.boundary C))) ≫
       TopCat.ofHom (ContinuousMap.subtypeVal C) := by
   ext x
@@ -145,28 +146,30 @@ def boundarySliceOrientationSheafMap (hn : Module.finrank ℝ E = n + 1)
             𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
     (TopCat.Sheaf.pushforwardSheafComposeIso
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-        (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+        ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+           h.boundarySliceHomeomorph).hom ≫
           TopCat.ofHom (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
             {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}))).obj
           (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
             𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))))).hom ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-        (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+        ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+           h.boundarySliceHomeomorph).hom ≫
           TopCat.ofHom (ContinuousMap.subtypeVal
             ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
       (h.boundary.sliceOrientationSheafIso k).hom ≫
     (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k)
-        (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
+        ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+           h.boundarySliceHomeomorph).hom)
         (TopCat.ofHom (ContinuousMap.subtypeVal
           ((f'.halfSpaceModelWithCorners hf').boundary C)))).hom.app
       (orientationSheaf k {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
         𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) ≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom
         (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
-      (orientationSheafPushforwardIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-        𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph.toContinuousMap
-        h.boundarySliceHomeomorph.isHomeomorph).hom
+      (orientationSheafPushforwardIsoOfHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+        𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph).hom
 
 /-- `boundarySliceOrientationSheafMap` is the twisted pullback of `orientationSheafBoundaryMap`,
 followed by the twisted base change morphism with the twist moved past the pushforward, the
@@ -188,7 +191,8 @@ theorem boundarySliceOrientationSheafMap_def (hn : Module.finrank ℝ E = n + 1)
                 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≫
         (TopCat.Sheaf.pushforwardSheafComposeIso
             (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-            (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+            ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+               h.boundarySliceHomeomorph).hom ≫
               TopCat.ofHom (ContinuousMap.subtypeVal
                 ((f'.halfSpaceModelWithCorners hf').boundary C)))
             ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
@@ -196,21 +200,22 @@ theorem boundarySliceOrientationSheafMap_def (hn : Module.finrank ℝ E = n + 1)
               (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary T)
                 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))))).hom ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-            (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap ≫
+            ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+               h.boundarySliceHomeomorph).hom ≫
               TopCat.ofHom (ContinuousMap.subtypeVal
                 ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
           (h.boundary.sliceOrientationSheafIso k).hom ≫
         (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k)
-            (TopCat.ofHom h.boundarySliceHomeomorph.toContinuousMap)
+            ((TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+               h.boundarySliceHomeomorph).hom)
             (TopCat.ofHom (ContinuousMap.subtypeVal
               ((f'.halfSpaceModelWithCorners hf').boundary C)))).hom.app
           (orientationSheaf k {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}
             𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))) ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom
             (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
-          (orientationSheafPushforwardIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
-            𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph.toContinuousMap
-            h.boundarySliceHomeomorph.isHomeomorph).hom :=
+          (orientationSheafPushforwardIsoOfHomeomorph k 𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ))
+            𝓘(ℝ, LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) h.boundarySliceHomeomorph).hom :=
   (rfl)
 
 end IsNormalCoordinate
