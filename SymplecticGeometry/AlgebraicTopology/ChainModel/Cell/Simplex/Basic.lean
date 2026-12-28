@@ -108,6 +108,9 @@ and every stratum of codimension one is one of them
   exactly the faces opposite to the vertices.
 * `SymplecticGeometry.PLCell.simplexEnum_simplexFacet`: the increasing enumeration of the face
   opposite to `i` is `Fin.succAbove i`.
+* `SymplecticGeometry.PLCell.coe_inv_simplexFaceIso_simplexFacet_eqToHom_apply`: read on the
+  standard `n`-simplex, the inclusion of the face opposite to `i` is the push-forward of the
+  weights along `Fin.succAbove i`.
 
 ## References
 
@@ -830,6 +833,19 @@ theorem simplexEnum_simplexFacet (i : Fin (n + 2))
   exact congrFun (simplexEnum_unique (simplexFacet i)
     (f := fun j => ⟨i.succAbove (Fin.cast hc j.down)⟩) (fun j => hmem _ (Fin.succAbove_ne i _))
     fun _ _ hjk => (Fin.strictMono_succAbove i) (Fin.cast_strictMono hc hjk)).symm j
+
+/-- The inclusion of the face of the standard `(n + 1)`-simplex opposite to `i`, read on the
+standard `n`-simplex through the inverse of `simplexFaceIso` and the cast along the number of
+vertices of the face, pushes the weights forward along `Fin.succAbove i`. -/
+theorem coe_inv_simplexFaceIso_simplexFacet_eqToHom_apply (i : Fin (n + 2))
+    (x : simplex.{u} n) :
+    (inv (simplexFaceIso (n + 1) (simplexFacet i))
+        (eqToHom (congrArg simplex.{u} (card_simplexFacet_sub_one i).symm) x)).val =
+      Convexity.StdSimplex.map (fun m : ULift.{u} (Fin (n + 1)) => (⟨i.succAbove m.down⟩ :
+        ULift.{u} (Fin (n + 2)))) x := by
+  rw [coe_inv_simplexFaceIso_apply, map_eqToHom_simplex_apply (card_simplexFacet_sub_one i).symm]
+  refine congrArg (Convexity.StdSimplex.map · _) (funext fun m => ?_)
+  rw [simplexEnum_simplexFacet, Fin.cast_cast, Fin.cast_eq_self]
 
 end PLCell
 

@@ -82,6 +82,17 @@ theorem singularFace_apply {n : ℕ} (f : C(PLCell.simplex.{u} n, B))
     singularFace f V x = f (inv (PLCell.simplexFaceIso n V) x).val :=
   (rfl)
 
+/-- The face opposite to `i` of a singular simplex `f` of dimension `n + 1`, read on the standard
+`n`-simplex through the cast along the number of vertices of the face, is `f` after the
+push-forward of the weights along `Fin.succAbove i`. -/
+theorem singularFace_simplexFacet_eqToHom_apply {n : ℕ} (f : C(PLCell.simplex.{u} (n + 1), B))
+    (i : Fin (n + 2)) (x : PLCell.simplex.{u} n) :
+    singularFace f (PLCell.simplexFacet i)
+        (eqToHom (congrArg PLCell.simplex.{u} (PLCell.card_simplexFacet_sub_one i).symm) x) =
+      f (Convexity.StdSimplex.map (fun m : ULift.{u} (Fin (n + 1)) => (⟨i.succAbove m.down⟩ :
+        ULift.{u} (Fin (n + 2)))) x) := by
+  rw [singularFace_apply, PLCell.coe_inv_simplexFaceIso_simplexFacet_eqToHom_apply]
+
 /-- The face of a composite `g ∘ f` of a singular simplex with a continuous map is the composite
 of the face of `f` with `g`. -/
 @[simp]
