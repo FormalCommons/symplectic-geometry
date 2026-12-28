@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointChildren
 import SymplecticGeometry.Topology.Sequences
+import TauCeti.Topology.Compactification.OnePoint.Nhds
 
 /-!
 # The children of a sphere component, sorted by the levels and necks of the tree of its limit

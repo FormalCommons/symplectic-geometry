@@ -112,7 +112,7 @@ near the node (`eventually_exists_proj_eq_and_nodeCoords_eq_of_fst_ne_zero`,
 In the fibre of the node, the node is the only point at which both coordinates vanish: such a
 point comes from a point of the glued curve of `C` that projects onto each end of `f` at the
 point of `f`, and the node is the only such point
-(`TreeCurve.eq_nodeOfFlag_of_pointTowardPoint_eq` of `Tree.lean`,
+(`TreeCurve.eq_nodeOfFlag_of_pointTowardPoint_eq` of `Tree/PointToward.lean`,
 `eq_fiberHomeomorph_nodeOfFlag_of_nodeCoordFst_eq_zero_of_nodeCoordSnd_eq_zero` in the namespace
 `TreeCurve.ChartLabels`).
 As `Moduli (Option L)` is compact, the points whose base point and node coordinates are near
