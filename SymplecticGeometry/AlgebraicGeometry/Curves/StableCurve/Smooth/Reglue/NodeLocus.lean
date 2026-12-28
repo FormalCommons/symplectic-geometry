@@ -1,0 +1,153 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
+
+/-!
+# Regluing with an extra point off the node locus, near a point off the flag points
+
+Let `C` be a stable tree of spheres, `y` homogeneous coordinates of its actual special points as
+in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, and `Z e` invertible matrices of Möbius
+coordinates at the branches. This file shows that the regluing with an extra point
+`TreeCurve.reglueMove` takes values off the node locus of the universal curve near
+`(((0, 0), x₀), w₀)`, `x₀ j = y (inr (inr j))`, when the point `ofHomogeneous w₀` of the component
+`v` is not a flag point of `v`.
+
+The node locus is closed (`isClosed_nodeLocus`), so it is enough that `reglueMove` is continuous at
+`(((0, 0), x₀), w₀)` and that its value there is off the node locus. That value is `remarkMove`
+of the image under `fiberHomeomorph` of the point `⟨v, ofHomogeneous w₀⟩` of the glued curve
+(`TreeCurve.eventually_reglueMove_zero_eq_remarkMove`), and `remarkMove` keeps the node locus
+(`remarkMove_mem_nodeLocus_iff`); `fiberHomeomorph` sends exactly the nodes into it
+(`TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff`), and that point is not a node. This gives the
+statement at any point of continuity off the flag points
+(`TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_continuousAt`). The continuity is known
+when `ofHomogeneous w₀` is not a special point of `v`
+(`TreeCurve.eventually_continuousAt_reglueMove`) and when it is the point of a mark of `v`
+(`TreeCurve.eventually_continuousAt_reglueMove_of_mark`).
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_continuousAt`:
+  near a point of continuity `w₀ ≠ 0` off the flag points of `v`, the regluing with an extra point
+  is off the node locus.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus`: near a point
+  `w₀` off the special points of `v`, the regluing with an extra point is off the node locus.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_notMem_nodeLocus_of_mark`: the
+  same near a point `w₀ ≠ 0` at a mark of `v`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
+-/
+
+public section
+
+open Set Filter Topology TauCeti NodalGluing OnePoint
+open scoped Matrix
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+  (C : TreeCurve (K ⊕ M)) {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+  (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 → p = q)
+  (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+  {v : C.V} {w₀ : Fin 2 → ℂ}
+
+include hy hZ in
+/-- **The regluing with an extra point is off the node locus near a point of continuity off the
+flag points.** Let `C` be stable, let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero` that are coordinates of the actual special points
+of `C` (`hyC`), and let `w₀ ≠ 0` be homogeneous coordinates of a point of the component `v` that is
+not a flag point of `v`. If `C.reglueMove hC y Z σ τ x v w` is continuous in `(((σ, τ), x), w)` at
+`(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, then it lies off the node locus of the
+universal curve for `(((σ, τ), x), w)` near that point. -/
+theorem eventually_reglueMove_notMem_nodeLocus_of_continuousAt (hC : C.IsStable)
+    (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) (hw₀ : w₀ ≠ 0)
+    (hf : (⟨v, ofHomogeneous w₀⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data)
+    (hc : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+          (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2)
+      (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))), w₀)) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
+  refine hc.preimage_mem_nhds ((isClosed_nodeLocus (L := K ⊕ M)).isOpen_compl.mem_nhds ?_)
+  -- At the base point the regluing is `remarkMove` of the point of the glued curve at
+  -- `ofHomogeneous w₀` on `v`, which is not a node.
+  obtain ⟨hgi, hgn, hgk, h⟩ :=
+    (C.eventually_reglueMove_zero_eq_remarkMove (Z := Z) y hy hZ hC hyC).self_of_nhds
+  have hp := mem_remarkPositions_fiberSmoothPoints (C.three_le_card_of_isStable hC) hC hgi hgn hgk
+  have hC' : (remarkTree hC hp rfl).IsStable :=
+    (isStable_moveMarks_iff fun j ↦ by
+      rw [fiberPoints_fiberSmoothPoints]
+      exact C.out_reglueMovedPoints_fst (hgn j)).2 hC
+  rw [mem_compl_iff, Prod.fst_zero, Prod.snd_zero, h v w₀ hw₀,
+    remarkMove_mem_nodeLocus_iff hp hC rfl hC' (proj_fiberHomeomorph hC _),
+    coe_fiberHomeomorph_mem_nodeLocus_iff, mk_mem_nodeSet_iff]
+  exact hf
+
+include hy hZ in
+/-- **The regluing with an extra point is off the node locus near a point off the special
+points.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are
+coordinates of the actual special points of `C` (`hyC`), and let `ofHomogeneous w₀` not be a
+special point of the component `v`, with `w₀` independent of the coordinates in `y` of the special
+points of `v`. Then `C.reglueMove hC y Z σ τ x v w` lies off the node locus of the universal curve
+for `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`. -/
+theorem eventually_reglueMove_notMem_nodeLocus (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
+    (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2)
+    (hz₀ : ofHomogeneous w₀ ∉ C.marking.specialPoints v)
+    (hw₀ : ∀ p, (C.marking.specialPoint p).1 = v → (Matrix.of ![y p, w₀]).det ≠ 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
+  -- `w₀ ≠ 0`, since the stable tree `C` has special points on `v`.
+  have hne : w₀ ≠ 0 := by
+    rintro rfl
+    obtain ⟨z, hz⟩ := Set.nonempty_of_encard_ne_zero
+      (ne_of_gt (lt_trans two_pos ((isStable_iff_forall_two_lt_encard C).1 hC v)))
+    obtain ⟨p, hp, -⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
+    exact hw₀ p hp (by simp [Matrix.det_fin_two])
+  refine C.eventually_reglueMove_notMem_nodeLocus_of_continuousAt y hy hZ hC hyC hne
+    (fun h ↦ hz₀ ?_) (C.eventually_continuousAt_reglueMove y hy hZ hz₀ hw₀ hC hdet).self_of_nhds
+  rw [Marking.specialPoints_def]
+  exact Or.inl h
+
+include hy hZ in
+/-- **The regluing with an extra point is off the node locus near a mark.** Let `C` be stable,
+let the matrices `Z e` be invertible, let `y` be homogeneous coordinates of the special points as
+in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are coordinates of the actual special
+points of `C` (`hyC`), let `l` be a mark of the component `v`, and let `w₀ ≠ 0` be homogeneous
+coordinates of the point `ofHomogeneous (y (inr l))`. Then `C.reglueMove hC y Z σ τ x v w` lies
+off the node locus of the universal curve for `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where
+`x₀ j = y (inr (inr j))`. -/
+theorem eventually_reglueMove_notMem_nodeLocus_of_mark (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2)
+    {l : K ⊕ M} (hl : (C.marking.point l).1 = v) (hw₀ : w₀ ≠ 0)
+    (hwl : ofHomogeneous w₀ = ofHomogeneous (y (.inr l))) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
+  -- The point at `ofHomogeneous w₀` on `v` is the point of the mark `l`.
+  have hpt : (⟨v, ofHomogeneous w₀⟩ : Σ _ : C.V, OnePoint ℂ) = C.marking.point l :=
+    Sigma.ext hl.symm (heq_of_eq (by rw [hwl, hyC, Marking.specialPoint_inr]))
+  refine C.eventually_reglueMove_notMem_nodeLocus_of_continuousAt y hy hZ hC hyC hw₀
+    (hpt ▸ C.marking.point_notMem_flagPointSet l)
+    (C.eventually_continuousAt_reglueMove_of_mark y hy hZ hl hw₀ hwl hC hdet).self_of_nhds
+
+end TreeCurve
+
+end SymplecticGeometry.StableCurve
+
+end
