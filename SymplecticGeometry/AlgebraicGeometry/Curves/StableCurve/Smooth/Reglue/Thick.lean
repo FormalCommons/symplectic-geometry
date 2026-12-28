@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
@@ -125,6 +126,40 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
 
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+include hZ in
+/-- **Near the flag point of a branch, the coordinate centred at the moved flag point is
+defined.** Let `(f, s)` be a branch with `Z (f, s)` invertible and
+`y (inl (f, s)) = Z (f, s) *ᵥ ![0, 1]`, and let `w₀ ≠ 0` be proportional to `y (inl (f, s))`.
+For `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, the vector
+`a = adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w` has `a 1 ≠ 0`. -/
+theorem eventually_adjugate_mulVec_one_ne_zero {f : C.Flag} {s : Bool}
+    (hdet : (Z (f, s)).det ≠ 0) {w₀ : Fin 2 → ℂ} (hw₀ : w₀ ≠ 0)
+    (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 := by
+  -- At the base point, `a = adjugate (Z (f, s)) *ᵥ w₀` has `a 0 = 0` and `a ≠ 0`, so `a 1 ≠ 0`.
+  let F : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
+      ℂ := fun p ↦ (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1
+  have hc : Continuous F := by
+    simp only [F, adjugate_fin_two, mulVec, dotProduct, Fin.sum_univ_two, Matrix.mul_apply]
+    fun_prop
+  refine hc.continuousAt.eventually_ne fun h1 ↦ ?_
+  have h0 := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) 0 w₀
+  rw [← hZ (f, s), hd₀, eq_comm, neg_eq_zero] at h0
+  simp only [F, Prod.fst_zero] at h1
+  -- `Pi.zero_apply` alone does not match: the branch `(f, s)` has the type `C.Flag × Bool`, which
+  -- is the type of the branches only once `serreGraph` is unfolded.
+  rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _] at h1
+  have ha : adjugate (Z (f, s) * !![1, 0; 0, 1]) *ᵥ w₀ = 0 := by
+    ext i
+    fin_cases i
+    · exact h0
+    · exact h1
+  exact hw₀ (eq_zero_of_mulVec_eq_zero
+    (by rwa [← one_fin_two, mul_one, det_adjugate, Fintype.card_fin, pow_one]) ha)
+
 include hy hZ in
 /-- **Near the flag point of a branch, the regluing with an extra point on the thick domain.** Let
 `(f, s)` be a branch on `v` with `Z (f, s)` invertible, let `y` be homogeneous coordinates of the
@@ -148,28 +183,6 @@ theorem eventually_reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {
               (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1))
           fun o ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2))
           (C.reglueMoveDefault hC p.1.2 v p.2) := by
-  -- At the base point, `a = adjugate (Z (f, s)) *ᵥ w₀` has `a 0 = 0` and `a ≠ 0`, so `a 1 ≠ 0`.
-  let F : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
-      ℂ := fun p ↦ (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1
-  have hc : Continuous F := by
-    simp only [F, adjugate_fin_two, mulVec, dotProduct, Fin.sum_univ_two, Matrix.mul_apply]
-    fun_prop
-  have hb : F (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      w₀) ≠ 0 := by
-    intro h1
-    have h0 := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) 0 w₀
-    rw [← hZ (f, s), hd₀, eq_comm, neg_eq_zero] at h0
-    simp only [F, Prod.fst_zero] at h1
-    -- `Pi.zero_apply` alone does not match: the branch `(f, s)` has the type `C.Flag × Bool`, which
-    -- is the type of the branches only once `serreGraph` is unfolded.
-    rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _] at h1
-    have ha : adjugate (Z (f, s) * !![1, 0; 0, 1]) *ᵥ w₀ = 0 := by
-      ext i
-      fin_cases i
-      · exact h0
-      · exact h1
-    exact hw₀ (eq_zero_of_mulVec_eq_zero
-      (by rwa [← one_fin_two, mul_one, det_adjugate, Fintype.card_fin, pow_one]) ha)
   -- `w₀` is independent of the coordinates of the other flag points of `v`.
   have hf : ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v → e ≠ (f, s) →
       (Matrix.of ![y (.inl e), w₀]).det ≠ 0 := by
@@ -188,8 +201,190 @@ theorem eventually_reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {
     by_cases he : (flagPoint C.data e).1 = v ∧ e ≠ (f, s)
     · exact (C.eventually_det_mulVec_ne_zero y hZ (hf e he.1 he.2)).mono fun p hp _ _ ↦ hp
     · exact Eventually.of_forall fun p h hne ↦ absurd ⟨h, hne⟩ he
-  filter_upwards [hc.continuousAt.eventually_ne hb, hn] with p h₁ hn hw
+  filter_upwards [C.eventually_adjugate_mulVec_one_ne_zero y hZ hdet hw₀ hd₀, hn]
+    with p h₁ hn hw
   exact C.reglueMove_eq_mkD_bubbleNode hC hv hdet hw h₁ hn
+
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+variable (Z v) in
+/-- The parameters `(((σ, τ), x), w)` with `w` in the thick domain of `(σ, τ)` on `v` form a closed
+set. -/
+theorem isClosed_setOf_mem_reglueThickDomain :
+    IsClosed {p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) ×
+      (Fin 2 → ℂ) | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} := by
+  simp only [mem_reglueThickDomain_iff, ofPred_forall]
+  refine isClosed_iInter fun e ↦ isClosed_iInter fun _ ↦ isClosed_le ?_ ?_ <;>
+    simp only [adjugate_fin_two, mulVec, dotProduct, Fin.sum_univ_two, Matrix.mul_apply] <;>
+    fun_prop
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+/-- **The gluing parameters of `C.bubbleNode f` are continuous on the thick domain.** Let `(f, s)`
+be a branch on `v` and write `a = adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w` and
+`u = a 0 / a 1`. At a point `(((σ, τ), x), w)` with `w` in the thick domain of `(σ, τ)` on `v`
+and `a 1 ≠ 0`, the gluing parameters `TreeCurve.bubbleNodeGluing f s τ u` of `C.bubbleNode f`
+are continuous within the thick domain. Where `u = 0` the node `f` stays, and the gluing
+parameter `τ f / u` tends to `0` since `‖τ f / u‖ ^ 2 ≤ ‖τ f‖` on the thick domain. -/
+theorem continuousWithinAt_bubbleNodeGluing {f : C.Flag} {s : Bool}
+    (hv : (flagPoint C.data (f, s)).1 = v)
+    {p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ)}
+    (hp : p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v)
+    (h₁ : (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0) :
+    ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+        (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+      C.bubbleNodeGluing f s p.1.1.2
+        ((adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+          (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1))
+      {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p := by
+  have ha (i : Fin 2) : Continuous fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) i := by
+    fin_cases i <;>
+      simp only [adjugate_fin_two, mulVec, dotProduct, Fin.sum_univ_two, Matrix.mul_apply] <;>
+      fun_prop
+  have hu : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+          (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1) p :=
+    (ha 0).continuousAt.div (ha 1).continuousAt h₁
+  have hτ (g : C.Flag) : Continuous fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ p.1.1.2 g := by fun_prop
+  -- The gluing parameter `τ f / u` of the other node of the new sphere.
+  have hd : ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ p.1.1.2 f /
+        ((adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+          (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1))
+      {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p := by
+    by_cases hu₀ : (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+        (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 = 0
+    · have hτf : p.1.1.2 f = 0 := C.eq_zero_of_mem_reglueThickDomain hp hv
+        ((div_eq_zero_iff.1 hu₀).resolve_right h₁) h₁
+      rw [ContinuousWithinAt, hu₀, div_zero]
+      have h0 : Tendsto (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+          (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ √‖p.1.1.2 f‖) (𝓝 p) (𝓝 0) := by
+        simpa [hτf] using ((hτ f).norm.sqrt).tendsto p
+      refine squeeze_zero_norm' ?_ (h0.mono_left nhdsWithin_le_nhds)
+      filter_upwards [self_mem_nhdsWithin] with p' hp'
+      exact abs_norm (E := ℂ) _ ▸
+        Real.abs_le_sqrt (C.norm_div_sq_le_of_mem_reglueThickDomain hp' hv)
+    · exact ((hτ f).continuousAt.div hu hu₀).continuousWithinAt
+  refine continuousWithinAt_pi.2 fun o ↦ ?_
+  simp only [bubbleNodeGluing_def]
+  by_cases h₁ : o = (bif s then none else some f)
+  · simpa only [ite_eq_left h₁] using hu.continuousWithinAt
+  by_cases h₂ : o = (bif s then some f else none)
+  · simpa only [ite_eq_right h₁, ite_eq_left h₂] using hd
+  simp only [ite_eq_right h₁, ite_eq_right h₂]
+  rcases o with _ | g
+  · exact (hτ f).continuousWithinAt
+  · exact (hτ g).continuousWithinAt
+
+
+include hy hZ in
+/-- **The regluing with an extra point is continuous on the thick domain near the flag point of a
+branch.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, let
+`(f, s)` be a branch on `v`, and let `w₀ ≠ 0` be proportional to the coordinates `y (inl (f, s))`
+of its flag point. Then `C.reglueMove hC y Z σ τ x v w` is continuous in `(((σ, τ), x), w)`
+within the set of the parameters with `w` in the thick domain of `(σ, τ)` on `v`, at every point
+near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`. -/
+theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) {f : C.Flag}
+    {s : Bool} (hv : (flagPoint C.data (f, s)).1 = v) (hdet : ∀ e, (Z e).det ≠ 0)
+    {w₀ : Fin 2 → ℂ} (hw₀ : w₀ ≠ 0) (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+          (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2)
+        {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p := by
+  set T := {p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) ×
+    (Fin 2 → ℂ) | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} with hT
+  -- The parameters of `C.bubbleNode f`, and their continuity on the thick domain.
+  let Φ : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
+      (((serreGraph (C.bubbleNode f).data).E → ℂ) × ((C.bubbleNode f).Flag → ℂ)) ×
+        (Option (K ⊕ M) → Fin 2 → ℂ) := fun p ↦
+    ((C.extendBubbleNode f p.1.1.1 0 0, C.bubbleNodeGluing f s p.1.1.2
+      ((adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
+        (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1)),
+      fun o ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2))
+  have hΦ : ∀ p ∈ T, (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 →
+      ContinuousWithinAt Φ T p := by
+    intro p hp h₁
+    refine ((ContinuousWithinAt.prodMk ?_ (C.continuousWithinAt_bubbleNodeGluing hv hp h₁)).prodMk
+      ?_)
+    · refine (continuous_pi fun e ↦ ?_).continuousWithinAt
+      simp only [extendBubbleNode_def]
+      rcases C.bubbleNodeDartEquiv f e with e | t
+      · exact (continuous_apply e).comp continuous_fst.fst.fst
+      · exact continuous_const
+    · refine (continuous_pi fun o ↦ ?_).continuousWithinAt
+      rcases o with _ | l
+      · exact continuous_const
+      · exact (continuous_apply l).comp ((C.continuous_reglueMarks y).comp continuous_fst.snd)
+  -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
+  have hT₀ : (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      w₀) ∈ T := by
+    simp [hT]
+  have h₁ := C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
+  have hΦ₀ : Φ (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      w₀) = ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)) := by
+    have h0 := Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec (Z (f, s)) 0 w₀
+    rw [← hZ (f, s), hd₀, eq_comm, neg_eq_zero] at h0
+    simp only [Φ, Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
+    rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _, h0, zero_div,
+      C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), reglueMarks_self]
+    refine Prod.ext (Prod.ext rfl (funext fun o ↦ ?_)) (funext fun o ↦ ?_) <;> rcases o with _ | g
+    · rfl
+    · rfl
+    · exact (bubbleNodeVec_inr_none f Z _).symm
+    · exact (bubbleNodeVec_inr_some f Z (fun l ↦ y (.inr l)) g).symm
+  -- The statements of `Smooth/Plumbing/Branch.lean` on `C.bubbleNode f`.
+  have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
+  have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)
+  have hdet' : ∀ e, (C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e).det ≠ 0 := by
+    intro e
+    rw [extendBubbleNode_def]
+    rcases C.bubbleNodeDartEquiv f e with e | t
+    · exact hdet e
+    · cases t <;> simp [Matrix.det_fin_two_of]
+  have hc := (C.bubbleNode f).eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
+    (j₀ := none) _ (fun p q h hd ↦ Or.inl (hy' p q h hd)) hZ'
+  have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _ hy' hZ'
+    (IsStable.bubbleNode C f hC) hdet'
+  have ht : Tendsto Φ (𝓝[T] (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+      fun j ↦ y (.inr (.inr j))), w₀)) (𝓝 ((0, 0), fun j ↦
+        C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j))) :=
+    hΦ₀ ▸ hΦ _ hT₀ h₁.self_of_nhds
+  -- Near the base point, on the thick domain, everything needed holds.
+  have hev : ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+      fun j ↦ y (.inr (.inr j))), w₀), p ∈ T →
+        ContinuousAt (fun q ↦ (C.bubbleNode f).branchCrossRatios
+          (C.extendBubbleNode f Z 1 !![0, 1; 1, 0]) q.1.1 q.1.2 q.2) (Φ p) ∧
+        (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
+          (Φ p).1.1 (Φ p).1.2 (Φ p).2 ∈ moduliSet (Option (K ⊕ M)) ∧
+        (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 ∧
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 =
+          Subtype.mkD ((C.bubbleNode f).branchCrossRatios
+            (C.extendBubbleNode f Z 1 !![0, 1; 1, 0]) (Φ p).1.1 (Φ p).1.2 (Φ p).2)
+            (C.reglueMoveDefault hC p.1.2 v p.2) := by
+    filter_upwards [eventually_nhdsWithin_iff.1 (ht.eventually (hc.and hm)), h₁,
+      C.eventually_reglueMove_eq_mkD_bubbleNode y hy hZ hC hv (hdet (f, s)) hw₀ hd₀]
+      with p hp h₁ hf hpT
+    exact ⟨(hp hpT).1, (hp hpT).2, h₁, hf hpT⟩
+  filter_upwards [hev.eventually_nhds] with p hp
+  by_cases hpT : p ∈ T
+  swap
+  · exact continuousWithinAt_of_notMem_closure
+      ((C.isClosed_setOf_mem_reglueThickDomain v Z).closure_eq ▸ hpT)
+  obtain ⟨hcp, hmp, h₁p, -⟩ := hp.self_of_nhds hpT
+  have hg := (hcp.comp_continuousWithinAt (hΦ p hpT h₁p)).subtype_mkD
+    (eventually_nhdsWithin_iff.2 (hp.mono fun _ h h' ↦ (h h').2.1)) hmp
+    ((C.bubbleNode f).toModuli (IsStable.bubbleNode C f hC))
+  refine hg.congr_of_eventuallyEq_of_mem ?_ hpT
+  filter_upwards [eventually_nhdsWithin_iff.2 hp] with p' h'
+  obtain ⟨-, hm', -, hf'⟩ := h'
+  rw [hf']
+  exact Subtype.ext ((Subtype.coe_mkD_of_pos hm' _).trans (Subtype.coe_mkD_of_pos hm' _).symm)
 
 end Near
 
