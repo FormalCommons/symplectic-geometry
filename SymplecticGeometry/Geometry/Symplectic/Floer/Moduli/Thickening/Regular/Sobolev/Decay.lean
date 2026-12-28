@@ -20,14 +20,14 @@ a `1`-periodic `C¹` map `ζ : ℝ × ℝ → F`, bounded near an end, on which 
 `Φ.frameCoeff` decays like `e^{-ν |s|}` there. If `0 ≤ μ ≤ ν` and the loops
 `Φ.limitLoopAtTop - δ i` (at `+∞`), resp. `Φ.limitLoopAtBot + δ i` (at `-∞`), have return maps
 without eigenvalue one for every `δ ∈ [0, μ]`, then `ζ` decays pointwise like `e^{-μ |s|}` near
-that end, and so does the `Lᵖ` norm of its jet on unit windows, for every `p < ∞`.
+that end, and so does the `Lʳ` norm of its jet on unit windows, for every `r < ∞`.
 
 ## Main results
 
 * `CylinderFrame.exists_norm_le_mul_exp_atTop`,
   `CylinderFrame.exists_norm_le_mul_exp_atBot`: the pointwise bounds.
 * `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top`,
-  `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top`: the window `Lᵖ` bounds on
+  `CylinderFrame.exists_eLpNorm_jet_le_mul_exp_atBot_of_ne_top`: the window `Lʳ` bounds on
   `jet ζ`.
 
 ## Proof
@@ -120,7 +120,7 @@ theorem exists_norm_le_mul_exp_atBot {μ ν : ℝ} (hμ : 0 ≤ μ) (hμν : μ 
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst Φ.tendstoUniformlyOn_frameCoeff_atBot hζ
     hζper hM hC
 
-/-- **Window `Lᵖ` bounds in a frame at `+∞`.** Under the hypotheses of
+/-- **Window `Lʳ` bounds in a frame at `+∞`.** Under the hypotheses of
 `CylinderFrame.exists_norm_le_mul_exp_atTop`, for every `r < ∞`, in particular every
 `1 ≤ r < ∞`, there is `C_r` such that the `Lʳ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_r e^{-μ s}` for every `s ≥ s₀`. -/
@@ -140,7 +140,7 @@ theorem exists_eLpNorm_jet_le_mul_exp_atTop_of_ne_top {μ ν : ℝ} (hμ : 0 ≤
     Φ.frameCoeff_add_one Φ.frameCoeff_apply_zero_fst
     Φ.tendstoUniformlyOn_frameCoeff_atTop hζ hζper hM hC hr
 
-/-- **Window `Lᵖ` bounds in a frame at `-∞`.** Under the hypotheses of
+/-- **Window `Lʳ` bounds in a frame at `-∞`.** Under the hypotheses of
 `CylinderFrame.exists_norm_le_mul_exp_atBot`, for every `r < ∞`, in particular every
 `1 ≤ r < ∞`, there is `C_r` such that the `Lʳ` norm of `jet ζ` on the window
 `[s, s + 1] × [0, 1]` is at most `C_r e^{μ s}` for every `s ≤ s₀ - 1`. -/

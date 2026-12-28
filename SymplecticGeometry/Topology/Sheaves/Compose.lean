@@ -233,6 +233,18 @@ theorem isIso_stalkFunctor_map_sheafCompose_map
     IsIso ((stalkFunctor B x).map ((sheafCompose _ G).map α).hom) :=
   IsIso.of_isIso_fac_right (stalkFunctor_map_sheafCompose_map_hom_comp_stalkCompIso_hom G x α)
 
+/-- For a specialization `x ⤳ y`, read through `stalkCompIso` at `y` and at `x`, Mathlib's map
+`TopCat.Presheaf.stalkSpecializes` from the stalk at `y` to the stalk at `x` of `F ⋙ G` is `G`
+applied to that of `F`. -/
+@[reassoc]
+theorem stalkSpecializes_comp_stalkCompIso_hom (F : X.Presheaf A) {y : X}
+    [PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G] (h : x ⤳ y) :
+    stalkSpecializes (F ⋙ G) h ≫ (stalkCompIso G x F).hom =
+      (stalkCompIso G y F).hom ≫ G.map (F.stalkSpecializes h) := by
+  refine stalk_hom_ext _ fun U hy ↦ ?_
+  rw [germ_stalkSpecializes_assoc, germ_stalkCompIso_hom, germ_stalkCompIso_hom_assoc,
+    ← G.map_comp, germ_stalkSpecializes]
+
 variable {G} in
 /-- The isomorphism `stalkCompIso` is natural in the functor: for a natural transformation
 `η : G ⟶ G'`, the stalk map at `x` of the whiskered morphism `F ⋙ G ⟶ F ⋙ G'` is `η` at the stalk
@@ -394,6 +406,26 @@ variable {A : Type v} {B : Type w} [Category* A] [Category* B] (G : A ⥤ B)
   {X Y : TopCat.{u}} (f : X ⟶ Y)
   [(Opens.grothendieckTopology X).HasSheafCompose G]
   [(Opens.grothendieckTopology Y).HasSheafCompose G]
+
+/-- The isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)` at a sheaf `F` on `X`: the component at `F` of
+`Functor.sheafPushforwardContinuousCompSheafComposeIso` for the functor `Opens.map f`, with
+source `(sheafCompose _ G).obj ((pushforward A f).obj F)` and target
+`(pushforward B f).obj ((sheafCompose _ G).obj F)`, the forms in which these sheaves occur, so
+that composites with it can be rewritten and reassociated. -/
+noncomputable def pushforwardSheafComposeIso (F : X.Sheaf A) :
+    (sheafCompose _ G).obj ((pushforward A f).obj F) ≅
+      (pushforward B f).obj ((sheafCompose _ G).obj F) :=
+  ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).app F
+
+theorem pushforwardSheafComposeIso_hom (F : X.Sheaf A) :
+    (pushforwardSheafComposeIso G f F).hom =
+      ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).hom.app F :=
+  (rfl)
+
+theorem pushforwardSheafComposeIso_inv (F : X.Sheaf A) :
+    (pushforwardSheafComposeIso G f F).inv =
+      ((Opens.map f).sheafPushforwardContinuousCompSheafComposeIso G _ _).inv.app F :=
+  (rfl)
 
 /-- On sections over `U`, read through the identifications `pushforwardObjObjIso` of the
 sections of a pushforward, the isomorphism `G ∘ f_* F ≅ f_* (G ∘ F)`, which is
