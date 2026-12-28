@@ -11,7 +11,7 @@ public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import SymplecticGeometry.Algebra.Category.ModuleCat.BaseChange
 public import SymplecticGeometry.Algebra.DirectSum.Submodule
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff.Basic
 
 /-!
 # The complex of chains of a family over an MF-set

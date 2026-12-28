@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.FaceCoeff.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleShear
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
