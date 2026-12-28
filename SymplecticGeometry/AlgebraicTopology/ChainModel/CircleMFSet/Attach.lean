@@ -487,15 +487,6 @@ theorem attachCellsMap_attachCellsIdx (a : α) :
     attachCellsMap b (MFSet.attachCellsIdx (fun a => Hom.base (b a)) a) = ((X a).face ⊤).map :=
   (rfl)
 
-/-- The maps `SymplecticGeometry.CircleMFSet.attachCellsMap`, read through the cast along an
-equality of indices `p' = p`. -/
-theorem attachCellsMap_eqToHom_apply {p p' : (MFSet.attachCells fun a => Hom.base (b a)).ι}
-    (h : p' = p) (x : (MFSet.attachCells fun a => Hom.base (b a)).cell p') :
-    attachCellsMap b p (eqToHom (congrArg (MFSet.attachCells fun a => Hom.base (b a)).cell h) x) =
-      attachCellsMap b p' x := by
-  subst h
-  rw [eqToHom_refl, CategoryTheory.id_apply]
-
 variable (hb : ∀ a, Hom.spaceMap (b a) = ContinuousMap.id Y.space)
 
 include hb in
@@ -517,7 +508,7 @@ theorem smul_attachCellsMap_faceIso_attachCellsIdx (a : α)
   -- The cells depend on the indices, so `rw` cannot split the composite under `attachCellsMap b`.
   refine (congrArg (_ • ·) ((congrArg (attachCellsMap b _)
     ((CategoryTheory.comp_apply _ _ x).trans (CategoryTheory.comp_apply _ _ _))).trans
-    (attachCellsMap_eqToHom_apply b
+    (MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))
       (MFSet.attachCells_faceIdx_attachCellsIdx (fun a => Hom.base (b a)) a s hs).symm _))).trans ?_
   -- At an index of `Y`, `attachCellsMap b` is the map of `Y` by its definition.
   refine (Hom.smul_map (b a) ⟨s.val, hs⟩ _).trans ?_
@@ -548,7 +539,7 @@ theorem exists_attachCells_faceShift (p : (MFSet.attachCells fun a => Hom.base (
     · obtain rfl : s = ⊤ := Subtype.ext (hs.trans PLCell.coe_top_face.symm)
       refine ⟨0, isPLMap_const _ _ 0, fun x => ?_⟩
       rw [Pi.zero_apply, AddCircle.toCircle_zero, one_smul, MFSet.faceIso_top_apply,
-        attachCellsMap_eqToHom_apply]
+        MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))]
       exact ((MFSet.attachCells fun a => Hom.base (b a)).faceIdx_top _).symm
     · exact ⟨fun x => Hom.shift (b a) ⟨s.val, hs⟩ ((X a).base.faceFaceIso ⊤ s x),
         (Hom.isPLMap_shift (b a) _).comp (PLCell.Iso.isPLMap _),
@@ -639,8 +630,8 @@ def toAttachCells : Y ⟶ attachCells b hb where
     rw [AddCircle.toCircle_zero, one_smul, MFSet.toAttachCells_iso, attachCells_map,
       ContinuousMap.id_apply]
     -- At an index of `Y`, `attachCellsMap b` is the map of `Y` by its definition.
-    exact attachCellsMap_eqToHom_apply b
-      (p := (MFSet.toAttachCells fun a => Hom.base (b a)).map i) rfl n
+    exact MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))
+      (j := (MFSet.toAttachCells fun a => Hom.base (b a)).map i) rfl n
 
 @[simp]
 theorem toAttachCells_spaceMap :
@@ -690,15 +681,15 @@ def facesToAttachCells (a : α) : faces Y.hasPrincipalOrbitBundle (X a) ⟶ atta
     split_ifs with hs
     · subst hs
       rw [AddCircle.toCircle_zero, one_smul, MFSet.facesToAttachCells_iso_top]
-      refine (attachCellsMap_eqToHom_apply b (MFSet.facesToAttachCells_map_top _ a).symm
-        n).trans ?_
+      refine (MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))
+        (MFSet.facesToAttachCells_map_top _ a).symm n).trans ?_
       rw [attachCellsMap_attachCellsIdx]
       exact CircleCell.face_map_apply _ _ _
     · refine (congrArg ((Hom.shift (b a) ⟨s, hs⟩ n).toCircle • ·)
         ((congrArg (fun φ => attachCellsMap b _ (φ n))
           (MFSet.facesToAttachCells_iso_of_ne_top (fun a => Hom.base (b a)) a s hs)).trans
           ((congrArg (attachCellsMap b _) (CategoryTheory.comp_apply _ _ n)).trans
-            (attachCellsMap_eqToHom_apply b
+            (MFSet.apply_eqToHom_cell _ (fun p => ⇑(attachCellsMap b p))
               (MFSet.facesToAttachCells_map_of_ne_top (fun a => Hom.base (b a)) a s hs).symm
               _)))).trans ?_
       refine (Hom.smul_map (b a) ⟨s, hs⟩ n).trans ?_
