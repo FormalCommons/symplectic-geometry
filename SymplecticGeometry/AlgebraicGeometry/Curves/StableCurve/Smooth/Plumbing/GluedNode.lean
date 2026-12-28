@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Stratum
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
 /-!
@@ -108,8 +109,8 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
   set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
   -- The branch matrix of `e` is invertible.
   have hMe : (M e).det ≠ 0 :=
-    C.det_branchMatrix_ne_zero hτ (by simpa [det_fin_two_of] using hdet e)
-      (by simpa [det_fin_two_of] using hdet _)
+    C.det_branchMatrix_ne_zero hτ ((det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet e))
+      ((det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet _))
   have hden : C.crossRatioDen M p.2 (C.plumbComponent q) q ≠ 0 := by
     rw [crossRatioDen_def, hq, C.markVector_eq_mulVec_of_crosses M p.2 h2,
       C.markVector_eq_mulVec_of_crosses M p.2 h3, det_of_mulVec_mulVec]
