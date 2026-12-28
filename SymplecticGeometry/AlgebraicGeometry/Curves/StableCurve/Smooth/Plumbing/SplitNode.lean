@@ -210,12 +210,10 @@ private theorem markVector_bubbleNode_some_none_fst {τ₁ : ℂ}
       simp only [serreGraph_src_false, serreGraph_tgt_false] at h
   · have hr := crosses_rev.2 h
     rw [serreGraph_rev, Bool.not_false] at hr
-    have hb := hr.isBetween_src
-    have hst := C.transitionMatrix_src_tgt M (f, true)
-    rw [serreGraph_src_true] at hb hst
-    rw [serreGraph_tgt_true] at hst
-    rw [C.transitionMatrix_bubbleNode_some_none_of_crosses_true hM hfalse htrue hr,
-      C.transitionMatrix_eq_mul_of_isBetween M hb, hst, ← mulVec_mulVec, ← mulVec_mulVec]
+    have hst := C.transitionMatrix_tgt_eq_mul_of_crosses M (e := (f, true)) (by simpa using hr)
+    rw [serreGraph_src_true, serreGraph_tgt_true] at hst
+    rw [C.transitionMatrix_bubbleNode_some_none_of_crosses_true hM hfalse htrue hr, hst,
+      ← mulVec_mulVec, ← mulVec_mulVec]
     refine ⟨-(c * A₀.det * u), by simp [hc, hA, hu],
       (mulVec_smul _ _ _).symm.trans (congrArg _ ?_)⟩
     rw [h₂, h₆]
@@ -251,12 +249,10 @@ private theorem markVector_bubbleNode_some_none_snd {τ₀ : ℂ}
     rw [h₂]
     ext i
     fin_cases i <;> simp [Fin.sum_univ_two, Matrix.mul_apply] <;> ring
-  · have hb := h.isBetween_src
-    have hst := C.transitionMatrix_src_tgt M (f, false)
-    rw [serreGraph_src_false] at hb hst
-    rw [serreGraph_tgt_false] at hst
-    rw [C.transitionMatrix_bubbleNode_some_none_of_crosses_false hM hfalse htrue h,
-      C.transitionMatrix_eq_mul_of_isBetween M hb, hst, ← mulVec_mulVec, ← mulVec_mulVec]
+  · have hst := C.transitionMatrix_tgt_eq_mul_of_crosses M (e := (f, false)) (by simpa using h)
+    rw [serreGraph_src_false, serreGraph_tgt_false] at hst
+    rw [C.transitionMatrix_bubbleNode_some_none_of_crosses_false hM hfalse htrue h, hst,
+      ← mulVec_mulVec, ← mulVec_mulVec]
     refine ⟨c * A₁.det * u, by simp [hc, hA, hu],
       (mulVec_smul _ _ _).symm.trans (congrArg _ ?_)⟩
     rw [h₁, h₅]
