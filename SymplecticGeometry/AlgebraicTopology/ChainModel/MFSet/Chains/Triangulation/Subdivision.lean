@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Trian
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.AffineChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.FundamentalSingularChain
+import SymplecticGeometry.Topology.Constructions.ULift
 
 /-!
 # The chain map of a subdivided triangulation on the simplicial MF-set
@@ -173,7 +174,8 @@ theorem intChainsAlong_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn 
     -- of the topological simplex of `x`.
     change _ = X.toSSetObjEquiv _ σ (Homeomorph.ulift (PLCell.subdivisionSimplexHomeomorphToTop n
       ((PLCell.Iso.toPLHomeomorph (inv (PLCell.simplex.{u} n).subdivision.subdivisionIso)) x)))
-    rw [PLCell.subdivisionSimplexHomeomorphToTop_apply, PLCell.Iso.coe_toPLHomeomorph]
+    rw [Homeomorph.coe_ulift, PLCell.subdivisionSimplexHomeomorphToTop_apply,
+      PLCell.Iso.coe_toPLHomeomorph]
     refine congrArg (fun y => X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n y).down) ?_
     rw [PLCell.Iso.subdivision_apply_of_subdivision, PLCell.inv_subdivisionIso_apply]
     simp only [E, ConcreteCategory.comp_apply, PLCell.PLTriangulation.isoToPLCell_apply]
@@ -197,8 +199,10 @@ theorem intChainsAlong_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn 
   have hid : (ConcreteCategory.hom (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)).comp
       ((simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n)) = X.toSSetObjEquiv _ σ := by
     rw [TauCeti.toSSetObjEquiv_idSimplex]
-    -- `Homeomorph.ulift` and its inverse are `ULift.down` and `ULift.up`.
-    exact ContinuousMap.ext fun x => rfl
+    -- By the definitions of the composites, the left side is `σ` after `Homeomorph.ulift` and
+    -- its inverse.
+    exact ContinuousMap.ext fun x =>
+      congrArg (X.toSSetObjEquiv _ σ) (Homeomorph.ulift.{u, 0}.apply_symm_apply x)
   have hm := singularChain_comp_map (R := ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
     ((simplexModel.{u} n).toSSetObjEquiv _ (idSimplex n)) (TopCat.ofHom ρ' : simplexModel.{u} n ⟶ X)
     (AffineChain.subdivision _ n (AffineChain.subdivision _ n (simplex n)))

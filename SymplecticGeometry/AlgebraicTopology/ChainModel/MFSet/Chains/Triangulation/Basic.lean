@@ -238,7 +238,8 @@ theorem cellGenerator_val_apply (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
   -- The left side is, by the definitions of `cellGenerator`, `CellMapFamily.postcomp` and
   -- `simplicialGenerator`, `ρ` and `e` applied to the singular simplex of `c`.
   exact congrArg (fun y => ρ (P.triangulation.e y))
-    (DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _)
+    ((DFunLike.congr_fun c.toSSetObjEquiv_affineSingularSimplex _).trans
+      (congrArg c.affineSimplexMap (PLCell.simplexHomeomorphStdSimplex_apply x)))
 
 example (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n)
@@ -249,14 +250,16 @@ example (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
 
 /-- The map of the generator of a cell `c` along `ρ`, as a continuous map from the standard
 `n`-simplex: the affine map of `c`, read through the homeomorphism
-`PLCell.simplexHomeomorphToTop` with Mathlib's topological simplex, followed by the
+`PLCell.simplexHomeomorphStdSimplex` with `Convexity.StdSimplex ℝ (Fin (n + 1))`, followed by the
 triangulation homeomorphism and `ρ`. -/
 theorem cellGenerator_val (P : PLCell.{u}) (ρ : C(P, X)) {n : ℕ}
     (c : AbstractSimplicialComplex.RealizationCell P.triangulation.K n) :
     (cellGenerator P ρ c).val =
       ((ρ.comp P.triangulation.e.toContinuousMap).comp c.affineSimplexMap).comp
-        ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).toContinuousMap :=
-  ContinuousMap.ext fun x => cellGenerator_val_apply P ρ c x
+        (PLCell.simplexHomeomorphStdSimplex n).toContinuousMap :=
+  ContinuousMap.ext fun x => (cellGenerator_val_apply P ρ c x).trans
+    (congrArg (fun y => ρ (P.triangulation.e (c.affineSimplexMap y)))
+      (PLCell.simplexHomeomorphStdSimplex_apply x).symm)
 
 /-- The map of the generator of a cell `c` along `ρ` on a point `x` of the standard `n`-simplex
 is `ρ` of the first coordinate of the point of the face of the cylinder of `P` at `c × {1}` that
