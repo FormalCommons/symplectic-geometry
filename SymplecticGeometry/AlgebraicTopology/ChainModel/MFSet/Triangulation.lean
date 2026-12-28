@@ -366,6 +366,25 @@ theorem cylinder_face_comp_cylinder_faceIso (i : Y.ι) (s : (Y.cell i).Idx)
     PLCell.cylinderFaceFaceIso_def, ← PLCell.Iso.cylinder_comp]
   exact PLCell.Iso.cylinder_congr (τ.faceIso_faceIso i s t) _ _ _ _
 
+open PLCell PLCell.CylinderIdx TauCeti.SetLike in
+/-- The face at `s × Δ¹` of the cylinder on the triangulated cell `τ.cell i`, identified with the
+cylinder on `τ.cell (Y.faceIdx i s)` by `PLCell.cylinderFaceIntervalIso` and the cylinder of
+`τ.faceIso i s`, sends the stratum `ρ × {1}` to the end `1` at the image under `τ.faceIso i s` of
+`ρ` read in the face at `s`. -/
+theorem cylinderFaceIntervalIso_comp_cylinder_faceIso_idxIso_atOne (i : Y.ι)
+    {s : (τ.cell i).Idx} (t : ((τ.cell i).cylinder.face (interval s : (τ.cell i).CylinderIdx)).Idx)
+    {ρ : Face (τ.cell i).triangulation.K} (hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s)
+    (ht : t.val = atOne ρ) :
+    (cylinderFaceIntervalIso (τ.cell i) s ≫
+        Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)).idxIso t =
+      atOne (Iso.faceOrderIso (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)
+        (facePreimage ρ.val (atOne_le_interval_iff.mp hc))) := by
+  rw [comp_idxIso, OrderIso.trans_apply]
+  obtain ⟨c, hc'⟩ := t
+  subst ht
+  exact (congrArg _ (cylinderFaceIntervalIso_idxIso_apply_atOne hc)).trans
+    (Iso.cylinder_idxIso_atOne _ _ _ _)
+
 /-- A triangulation of an MF-set is **ordered** when each equivalence of vertices that realizes a
 face identification is strictly monotone on every simplex of the triangulation of the face. -/
 def IsOrdered : Prop :=
