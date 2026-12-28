@@ -272,6 +272,7 @@ theorem regLocusBoundarySliceOrientationSheafMap_eq {I J : Finset A} (h : I ⊆ 
   -- the naturality of the slice isomorphisms along `regLocusBoundaryHomeomorph`, solved for the
   -- slice isomorphism of the boundary atlas
   have N := 𝒜.pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary k h hf
+  -- with the transport along `φ_S` in its `C(M, N)` form, as `hτ` below splits it
   rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq] at N
   rw [Iso.eq_inv_comp, Functor.map_comp, Category.assoc, ← Iso.app_inv, ← Functor.mapIso_inv,
     Iso.eq_inv_comp] at N
