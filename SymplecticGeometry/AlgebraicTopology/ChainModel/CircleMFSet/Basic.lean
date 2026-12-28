@@ -179,6 +179,17 @@ theorem circleShearFaceIso_idxIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLC
     (congrArg Prod.fst (PLCell.eqToHom_face_idxIso_apply_coe
       (PLCell.prod_circle_idx_eq_mk s) t))))
 
+/-- The first coordinate of the inverse of `MFSet.circleShearFaceIso` at a stratum `s` is the
+inverse of the face identification of `B` at `s.1`, applied to the first coordinate. -/
+theorem inv_circleShearFaceIso_apply_fst (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
+    (q : (B.cell (B.faceIdx i (s : (B.cell i).Idx × PLCell.circle.Idx).1)).prod PLCell.circle) :
+    (inv (B.circleShearFaceIso c hc i s) q).val.1 =
+      (inv (B.faceIso i (s : (B.cell i).Idx × PLCell.circle.Idx).1) q.1).val := by
+  obtain ⟨z, rfl⟩ : ∃ z, B.circleShearFaceIso c hc i s z = q := ⟨_, IsIso.inv_hom_id_apply _ q⟩
+  rw [IsIso.hom_inv_id_apply, circleShearFaceIso_apply]
+  exact (congrArg Subtype.val (IsIso.hom_inv_id_apply (B.faceIso i _)
+    ⟨z.val.1, (PLCell.prod_stratum_le_iff.1 z.property).1⟩)).symm
+
 /-- The inverse of `MFSet.circleShearFaceIso` commutes with the translations of the circle
 factor. -/
 theorem inv_circleShearFaceIso_apply_add (i : B.ι) (s : ((B.cell i).prod PLCell.circle).Idx)
@@ -422,8 +433,7 @@ theorem circleShearMap_id (g : B ⟶ B) (hg : g = 𝟙 B) (k : (i : B.ι) → B.
   subst hg
   obtain rfl : k = fun _ _ => 0 := funext₂ hk0
   -- The maps of indices agree by definition.
-  refine MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <|
-    ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun i x => heq_of_eq ?_
   refine (circleShearMap_iso_apply (B := B) (B' := B) _ _ _ i x).trans ?_
   refine Eq.trans ?_ (MFSet.id_iso_apply _ i x).symm
   exact Prod.ext (MFSet.id_iso_apply _ _ _) (zero_add (M := AddCircle (1 : ℝ)) _)
@@ -453,8 +463,7 @@ theorem circleShearMap_comp (g' : B' ⟶ B'') (k' : (i : B'.ι) → B'.cell i �
   subst hg
   obtain rfl : k'' = fun i n => k i n + k' (g.map i) (g.iso i n) := funext₂ hk_add
   -- As in `circleShearMap_id`, the maps of indices agree by definition.
-  refine MFSet.hom_hext (fun _ => rfl) fun i => heq_of_eq <|
-    ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun i x => heq_of_eq ?_
   refine (circleShearMap_iso_apply (B := B) (B' := B'') _ _ _ i x).trans ?_
   refine Eq.trans ?_ (MFSet.comp_iso_apply
     (circleShearMap (hc := hc) (hc_top := hc_top) (hc_add := hc_add)

@@ -2420,9 +2420,9 @@ three statements of `Gluing/Map.lean` and
 The building issues of issue 7, in order; each waits for building issue
 6 (`Gluing/Linear/`), and each may be split again when it is opened:
 
-1. `Gluing/Domain.lean`: `GluingParam`, `glueIncl`, with
-   `TrajectoryDomain.glue` in `Trajectory/Glue/Basic.lean`. Waits for
-   nothing more.
+1. `Gluing/Domain.lean`: `GluingParam`, with `TrajectoryDomain.glue` in
+   `Trajectory/Glue/Basic.lean` and `glueIncl` in
+   `Trajectory/Glue/Incl.lean`. Waits for nothing more.
 2. `Gluing/FlowLine.lean`: the glued flow lines and the vertex data on
    the necks. Waits for nothing more.
 3. `Gluing/ChartPoint.lean`: the chart points, isomorphisms and
