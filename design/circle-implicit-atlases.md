@@ -1013,7 +1013,8 @@ the choice of `f` in `MFSet.IsSaturated.homologyIsoSingular`.
   equivariant chains into equivariant chains of one degree higher, whose
   associativity is stated after pushing forward along the associators of
   $S^1$-MF-sets, with the circle shears $(u,v)\mapsto(u+v,v)$.
-- `CircleMFSet.IsSaturated` (contractible $(ES^1)_\mathcal Y$, collared
+- `CircleMFSet.IsSaturated` (in `CircleMFSet/Saturated.lean`;
+  contractible $(ES^1)_\mathcal Y$, collared
   bases, and every `CircleCell` over a collared base into
   $(ES^1)_\mathcal Y$ whose faces are in $\mathcal Y$ occurs; total cells
   are then collared, as products with the model circle), `exists_saturated_embedding` (through
