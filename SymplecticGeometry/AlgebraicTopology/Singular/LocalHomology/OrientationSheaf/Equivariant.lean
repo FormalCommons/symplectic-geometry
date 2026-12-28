@@ -50,9 +50,9 @@ that `φ` intertwines (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFi
 
 After `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, the transport
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along `φ` is the
-isomorphism of `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ⁻¹`
-(`pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`): moving
-the change of charts past the transport with
+isomorphism of `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `φ⁻¹`, by
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom.
+Moving the change of charts past the transport with
 `SymplecticGeometry.pushforward_map_eqToHom_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`
 reduces it to the case of one model on each side,
 `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`.
@@ -101,8 +101,9 @@ of the square of pullback isomorphisms.
   these isomorphisms and those along local homeomorphisms commute around a commutative square.
 * `orientationSheafPushforwardIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
   the same square with the pushforward isomorphisms along `φ` and `χ` and the base change morphism.
-* `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`: the
-  transport along `φ` across models of the same dimension is the pullback isomorphism along `φ⁻¹`.
+* The transport along `φ` across models of the same dimension is the pullback isomorphism along
+  `φ⁻¹`:
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom.
 
 ## References
 
@@ -374,7 +375,8 @@ pushforward along `φ`, followed by the transport `φ_* 𝔬_M ≅ 𝔬_N` of
 of `orientationSheafPullbackIsoOfFinrankEq` for `φ⁻¹`, `𝔬_M` and `𝔬_N` the orientation
 sheaves. -/
 @[reassoc]
-theorem pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
+theorem
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
     (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) :
     (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
