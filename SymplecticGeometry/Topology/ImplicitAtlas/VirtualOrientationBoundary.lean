@@ -52,7 +52,8 @@ sheaf of the boundary atlas, and proves that they form a short exact sequence.
   `V_I`, the boundary map is an isomorphism on stalks
   (`isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap`) since the projections of `𝔬_X`
   and `𝔬_∂X` at `I` are (`isIso_stalkFunctor_map_virtualOrientationSheafπ`) and so is the boundary
-  map of the chart (`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`).
+  map of the chart pushed forward to `X`
+  (`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMapPushforward`).
 
 ## References
 
@@ -301,7 +302,7 @@ by `i_*` of the projection of `𝔬_∂X` at `I` is the projection of `𝔬_X` a
 boundary map of the chart (`virtualOrientationSheafBoundaryMap_π`), and the two projections and
 the boundary map of the chart are isomorphisms on stalks at `x`
 (`isIso_stalkFunctor_map_virtualOrientationSheafπ`,
-`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`). -/
+`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMapPushforward`). -/
 theorem isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap {x : X} (hx : x ∈ bd) :
     IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
       (𝒜.virtualOrientationSheafBoundaryMap k).hom) := by
@@ -310,7 +311,6 @@ theorem isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap {x : X} (hx : 
   have hy : (⟨x, hx⟩ : bd) ∈ 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := by
     rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas]
     exact hI
-  let y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := ⟨⟨x, hx⟩, hy⟩
   -- `i_*` of the projection of `𝔬_∂X` at `I` is an isomorphism on stalks at `x = i ⟨x, hx⟩`
   have h₁ : IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
       ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).map
@@ -320,20 +320,6 @@ theorem isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap {x : X} (hx : 
         (x := (⟨x, hx⟩ : bd))).2
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.isIso_stalkFunctor_map_virtualOrientationSheafπ
         k I hy)
-  -- the boundary map of the chart, pushed forward to `X`, is an isomorphism on stalks at `x`
-  have h₂ : IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
-      (𝒜.chartOrientationSheafBoundaryMapPushforward k I).hom) := by
-    rw [chartOrientationSheafBoundaryMapPushforward_def, ObjectProperty.FullSubcategory.comp_hom,
-      Functor.map_comp]
-    -- `x` is the image of `y` under `i_I : ∂V_I → V_I`
-    have hv : ofHom (𝒜.footprintBoundaryInclusion I) y = ⟨x, hI⟩ :=
-      Subtype.ext (𝒜.coe_footprintBoundaryInclusion_apply I y)
-    have h := 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap k I y
-    rw [hv] at h
-    have := (Presheaf.isIso_stalkFunctor_map_pushforward_map_iff
-      (f := ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) Topology.IsInducing.subtypeVal _
-        (x := ⟨x, hI⟩)).2 h
-    exact IsIso.comp_isIso' this inferInstance
   have h₃ : IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
       ((𝒜.virtualOrientationSheafBoundaryMap k ≫
         (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).map
@@ -341,6 +327,7 @@ theorem isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap {x : X} (hx : 
     rw [virtualOrientationSheafBoundaryMap_π, ObjectProperty.FullSubcategory.comp_hom,
       Functor.map_comp]
     have := 𝒜.isIso_stalkFunctor_map_virtualOrientationSheafπ k I hI
+    have := 𝒜.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMapPushforward k I hx hI
     infer_instance
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp] at h₃
   exact IsIso.of_isIso_comp_right _ ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
