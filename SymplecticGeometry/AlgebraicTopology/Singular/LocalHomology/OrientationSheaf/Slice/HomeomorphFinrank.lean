@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LinearEquiv
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.InteriorEq
+import SymplecticGeometry.Topology.Sheaves.Pullback.HomeomorphCompose
 
 /-!
 # The slice isomorphism under a homeomorphism across models
@@ -44,6 +45,29 @@ have the same manifold interiors (`Homeomorph.modelWithCornersInterior_eq_symm_c
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_eqToHom` for the
 charts of `C'`.
 
+`pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEq` is the
+same naturality with pushforwards: `(φ_C)_*` of the slice isomorphism of `ν'`, followed by the
+transport `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEq` along `φ_C`, through the
+slice isomorphism of `ν`, the inverse of the base change isomorphism
+`TopCat.Sheaf.pullbackPushforwardBaseChangeIso` of the square of `φ`, `φ_C` and the inclusions,
+and the transport along `φ`. This is the shape of
+`pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfIsHomeomorph`
+(`Slice/Transport.lean`) for two spaces and two models. It follows from the pullback form for
+`φ⁻¹`, `φ_C⁻¹` and `L⁻¹`, composed with the isomorphism `φ_C⁻¹^* ≅ (φ_C)_*` of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom`: that isomorphism turns the transport along `φ_C`
+into the pullback isomorphism along `φ_C⁻¹`
+(through `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq` and
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
+), and likewise along `φ`; it commutes with the twist (`TopCat.Sheaf`'s
+`pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_pushforwardSheafComposeIso_inv`);
+and it writes the inverse base change isomorphism through the identifications of pullbacks
+(`TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom`).
+For the orientation sheaf of `T'`, the form along `φ` and this last one combine into
+`pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`
+(`OrientationSheaf/Equivariant.lean`).
+Tau Ceti's `LinearEquiv.orientationModuleEquiv_symm` turns the twist by `L⁻¹` into the inverse of
+that by `L`.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -65,8 +89,6 @@ universe w
 
 namespace SymplecticGeometry
 
-namespace IsNormalCoordinate
-
 variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {E₁ : Type w} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁] [FiniteDimensional ℝ E₁]
@@ -81,6 +103,8 @@ variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensio
   {F' : Type w} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [FiniteDimensional ℝ F']
   {ν : T → F} {C : Set T} {ν' : T' → F'} {C' : Set T'}
   (k : Type w) [CommRing k]
+
+namespace IsNormalCoordinate
 
 /-- **The slice isomorphism of sheaves under a homeomorphism across models, linear in the normal
 coordinate.** Let `φ : T' ≃ₜ T` be a homeomorphism, `T'` charted on a model `J₁` on `E₀₁` and `T`
@@ -207,6 +231,109 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
       φC.isLocalHomeomorph hgf, Category.assoc, Category.assoc, key]
   rw [orientationSheafPullbackIsoOfFinrankEq_def k J₁ J₂, Iso.trans_hom, eqToIso.hom]
   simp only [Functor.map_comp, Category.assoc]
+
+end IsNormalCoordinate
+
+namespace IsNormalCoordinate
+
+/-- **The slice isomorphism of sheaves under a homeomorphism across models, pushforward form.**
+With the data of
+`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq`
+(`φ : T' ≃ₜ T`, its restriction `φ_C : C' ≃ₜ C`, normal coordinates `ν` of `C ⊆ T` and `ν'` of
+`C' ⊆ T'` with `ν' = L ∘ ν ∘ φ`), write `i`, `i'` for the inclusions of `C`, `C'`,
+`Hom(Λ, -)` and `Hom(Λ', -)` for the twists by `Λ = k ⊗ o_F` and `Λ' = k ⊗ o_F'`, and
+`M : Λ ≃ Λ'` for the base change of `LinearEquiv.orientationModuleEquiv` for `L`. Two morphisms
+`(φ_C)_* Hom(Λ', i'^* (orientationSheaf k T' J₁)) ⟶ orientationSheaf k C I` agree:
+
+* `(φ_C)_*` of `sliceOrientationSheafIso` of `ν'`, then the transport
+  `orientationSheafPushforwardIsoOfFinrankEq` along `φ_C`;
+* the twist moved past `(φ_C)_*` (`TopCat.Sheaf.pushforwardSheafComposeIso`), then
+  the twist of the inverse `(φ_C)_* i'^* ⟶ i^* φ_*` of the base change isomorphism
+  (`TopCat.Sheaf.pullbackPushforwardBaseChangeIso`) of the square `i ∘ φ_C = φ ∘ i'`, followed by
+  `i^*` of the transport `orientationSheafPushforwardIsoOfFinrankEq` along `φ`; then the
+  precomposition with `M`, which carries `Hom(Λ', -)` to `Hom(Λ, -)`, and
+  `sliceOrientationSheafIso` of `ν`. -/
+theorem pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEq
+    (h : IsNormalCoordinate J₂ I ν C) (h' : IsNormalCoordinate J₁ I₁ ν' C')
+    (hE₀ : finrank ℝ E₀₁ = finrank ℝ E₀₂) (hE : finrank ℝ E₁ = finrank ℝ E)
+    (φ : T' ≃ₜ T) (φC : C' ≃ₜ C) (hφC : ∀ x, (φC x : T) = φ x) (L : F ≃L[ℝ] F')
+    (hν : ν' = L ∘ ν ∘ φ) :
+    letI := h.chartedSpace
+    letI := h'.chartedSpace
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom φC.toContinuousMap)).map
+        (h'.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPushforwardIsoOfFinrankEq k I₁ I hE φC.toContinuousMap
+        φC.isHomeomorph).hom =
+    (TopCat.Sheaf.pushforwardSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F')))
+        (TopCat.ofHom φC.toContinuousMap)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+          (orientationSheaf k T' J₁))).inv ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F')))).map
+        ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
+          (f' := TopCat.ofHom (ContinuousMap.subtypeVal C')) (i := TopCat.ofHom φ.toContinuousMap)
+          (i' := TopCat.ofHom φC.toContinuousMap)
+          (f := TopCat.ofHom (ContinuousMap.subtypeVal C)) (by ext x; exact (hφC x).symm)
+          φ.isInducing φC.isInducing φC.surjective).inv.app (orientationSheaf k T' J₁) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).map
+          (orientationSheafPushforwardIsoOfFinrankEq k J₁ J₂ hE₀ φ.toContinuousMap
+            φ.isHomeomorph).hom) ≫
+      (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
+          (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap))).app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k T J₂)) ≫
+      (h.sliceOrientationSheafIso k).hom := by
+  let := h.chartedSpace
+  let := h'.chartedSpace
+  have hφC' : ∀ x, (φC.symm x : T') = φ.symm x := fun x ↦ by
+    rw [φ.eq_symm_apply, ← hφC, φC.apply_symm_apply]
+  have hν' : ν = L.symm ∘ ν' ∘ φ.symm := by
+    subst hν
+    ext x
+    simp
+  have key := h'.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq
+    k h hE₀.symm hE.symm φ.symm φC.symm hφC' L.symm hν'
+  -- the transports along `φ_C` and `φ` in their `Homeomorph` form
+  rw [← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq,
+    ← orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq]
+  -- compose both sides with the isomorphism `φ_C⁻¹^* ≅ (φ_C)_*`; on the left, its naturality and
+  -- the comparison of the transports along `φ_C` and `φ_C⁻¹` give the pullback form for `φ⁻¹`
+  refine (cancel_epi ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+    (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC)).hom.app _)).1 ?_
+  refine Eq.trans ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+    (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC)).hom.naturality_assoc
+    (h'.sliceOrientationSheafIso k).hom
+    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I hE φC).hom).symm ?_
+  -- the lemma's name is too long to be indented
+  have hC :=
+pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
+      k I₁ I hE φC
+  refine Eq.trans (whisker_eq _ hC) (key.trans ?_)
+  -- the twist moved past the pullback along `φ_C⁻¹` and past the pushforward along `φ_C`
+  open TopCat.Sheaf in
+  refine Eq.trans ?_ (
+    pullbackInvIsoPushforwardHom_hom_app_sheafCompose_obj_comp_pushforwardSheafComposeIso_inv_assoc
+      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F')))
+      (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC)
+      ((pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+        (orientationSheaf k T' J₁)) _).symm
+  refine whisker_eq _ ?_
+  -- the twisting lines: the base change of `L⁻¹` on orientation lines is the inverse of that of `L`
+  have eC : (L.symm.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k (orientationModule F')
+      (orientationModule F)).symm =
+      L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _ := by
+    rw [ContinuousLinearEquiv.toLinearEquiv_symm, LinearEquiv.orientationModuleEquiv_symm,
+      LinearEquiv.baseChange_symm, LinearEquiv.symm_symm]
+  -- the inverse of the base change isomorphism and the transport along `φ`, through
+  -- `pullbackInvIsoPushforwardHom` and the pullback isomorphism along `φ⁻¹`
+  have eB' := (Iso.eq_inv_comp ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+      (TopCat.isoOfHomeo (X := TopCat.of C') (Y := TopCat.of C) φC)).app
+      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+        (orientationSheaf k T' J₁)))).1
+    (pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
+      k J₁ J₂ hE₀ φ φC hφC)
+  rw [eC]
+  exact (eq_whisker (congrArg (sheafCompose _ _).map eB'.symm) _).trans
+    (Functor.map_comp_assoc _ _ _ _)
 
 end IsNormalCoordinate
 

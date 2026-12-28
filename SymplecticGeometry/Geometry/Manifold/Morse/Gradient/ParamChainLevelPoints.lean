@@ -663,9 +663,7 @@ theorem IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_mem_unstableSe
   set φ := negGradientFlow g hf
   -- The orbit of `z` crosses the level `β`, at a point that the broken trajectory passes through.
   have hτ : f (φ (φ.levelCrossingTime f β z) z) = β :=
-    Flow.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet
-      (hf.continuous.comp (φ.continuous_eval_const z)) hf.continuous.continuousAt
-      hf.continuous.continuousAt hzc hβ
+    hf.continuous.apply_flow_levelCrossingTime_of_mem_unstableSet_inter_stableSet hzc hβ
   have heq := IsGluingTower.brokenTrajectoryLevelPoint_chainLevelPoints_eq hb
     (z := φ (φ.levelCrossingTime f β z) z)
     (by
