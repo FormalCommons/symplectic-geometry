@@ -53,6 +53,9 @@ cross ratios by the previous paragraph.
   ratios of the projections onto two components on which no three projections coincide agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend`: the cross ratios
   can be computed on any component on which no three of the four projections coincide.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_zero_of_pointToward_eq`: the cross
+  ratio is `0` when, on some component, the marks of `q 1` and `q 2` project to one point and
+  those of `q 0` and `q 3` elsewhere.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
   of a configuration are those of the configuration.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_pointToward_eq_smul`: a quadruple
@@ -139,6 +142,23 @@ theorem crossRatios_eq_crossRatio {q : Fin 4 ↪ L} {v : C.V}
     Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩
   rw [crossRatios_eq_crossRatioExtend hv.noThreeCoincide,
     OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
+
+/-- **The cross ratio is `0` where the middle two marks meet and the outer two do not.** If on
+some component `v` the marks of `q 1` and `q 2` project to one point, and those of `q 0` and `q 3`
+project elsewhere, then `C.crossRatios q = 0`. -/
+theorem crossRatios_eq_zero_of_pointToward_eq {q : Fin 4 ↪ L} {v : C.V}
+    (h12 : C.pointToward v (q 1) = C.pointToward v (q 2))
+    (h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2))
+    (h32 : C.pointToward v (q 3) ≠ C.pointToward v (q 2)) :
+    C.crossRatios q = ((0 : ℂ) : OnePoint ℂ) := by
+  -- No three of the four projections coincide.
+  have h3 : Function.NoThreeCoincide fun m ↦ C.pointToward v (q m) := by
+    rw [Function.noThreeCoincide_iff]
+    intro a b c hab hac hbc hxab
+    fin_cases a <;> fin_cases b <;> fin_cases c <;> simp_all [eq_comm]
+  rw [crossRatios_eq_crossRatioExtend h3,
+    OnePoint.crossRatioExtend_eq_crossRatioOfPair_of_noThreeCoincide (i := 1) (j := 2) (by decide)
+      h12 h3, OnePoint.crossRatioOfPair_one_two]
 
 /-- **The cross ratios of the curve of a configuration** are the cross ratios of the
 configuration. -/

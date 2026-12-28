@@ -251,13 +251,21 @@ theorem simplicialGenerator_idx (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
   (rfl)
 
 /-- The map of the generator of a singular simplex `σ` is `σ`, read through the homeomorphism
-with Mathlib's topological simplex. -/
-@[simp]
+with Mathlib's topological simplex.
+
+It is a pre-lemma, applied by `simp only [↓simplicialGenerator_val_apply]`, as the value lemmas
+of generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
+@[simp↓]
 theorem simplicialGenerator_val_apply (σ : (TopCat.toSSet.obj X) _⦋n⦌)
     (x : PLCell.simplex.{u} n) :
     (simplicialGenerator σ).val x =
       X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down :=
   (rfl)
+
+example (σ : (TopCat.toSSet.obj X) _⦋n⦌) (x : PLCell.simplex.{u} n) :
+    (simplicialGenerator σ).val x =
+      X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n x).down := by
+  simp only [↓simplicialGenerator_val_apply]
 
 variable (X n) in
 /-- **The generators of degree `n` of the chains of the standard simplicial MF-set are the
@@ -273,7 +281,9 @@ def simplicialGeneratorEquiv :
     ((PLCell.simplexHomeomorphToTop n).trans Homeomorph.ulift).symm.toContinuousMap)
   invFun := simplicialGenerator
   left_inv g := CellMapFamily.generator_ext (simplicial_generator_idx g).symm fun x => by
-    simp [simplicialGenerator]
+    -- The proof unfolds `simplicialGenerator`; its value lemma, a pre-lemma, would rewrite first
+    -- and leave the homeomorphisms in a form that `simp` does not cancel.
+    simp [simplicialGenerator, -simplicialGenerator_val_apply]
   right_inv σ := (X.toSSetObjEquiv _).injective (ContinuousMap.ext fun x => by
     simp [simplicialGenerator])
 
@@ -525,14 +535,12 @@ theorem singularToSimplicialChains_comp_d (n : ℕ) :
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
     singularToSimplicialChains_simplexChain, Family.chains_d_chainsLof_tmul,
     singularChains_d_simplexChain, map_sum, finsum_eq_sum_of_fintype]
-  have he : Function.Bijective (fun i =>
-      (⟨PLCell.simplexFacet i, hs i⟩ : {s : (PLCell.simplex.{u} (n + 1)).Idx //
-        (PLCell.simplex.{u} (n + 1)).dim ⊤ = (PLCell.simplex.{u} (n + 1)).dim s + 1})) := by
-    refine ⟨fun i j h => PLCell.simplexFacet_injective (congrArg Subtype.val h), fun s => ?_⟩
-    obtain ⟨i, hi⟩ := PLCell.exists_simplexFacet_eq s.property
-    exact ⟨i, Subtype.ext hi⟩
-  refine (he.sum_comp _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
-  dsimp only
+  refine ((Equiv.ulift.symm.trans (PLCell.stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2))))).sum_comp
+    _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
+  have he : PLCell.stdSimplexFacetEquiv (ULift.{u} (Fin (n + 2))) ⟨i⟩ =
+      ⟨PLCell.simplexFacet i, hs i⟩ :=
+    Subtype.ext ((PLCell.coe_stdSimplexFacetEquiv_apply _).trans (PLCell.simplexFacet_def i).symm)
+  rw [Equiv.trans_apply, Equiv.ulift_symm_apply, he]
   have h : (singularToSimplicialChains X R n).hom
       ((-1 : ℤ) ^ (i : ℕ) • simplexChain ((TopCat.toSSet.obj X).δ i σ) (1 : R)) =
       (-1 : ℤ) ^ (i : ℕ) • Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.obj X).δ i σ))

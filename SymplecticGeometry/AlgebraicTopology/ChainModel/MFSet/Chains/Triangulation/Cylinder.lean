@@ -184,12 +184,19 @@ theorem cylinderGenerator_val {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
   (rfl)
 
 /-- The map of the cylinder generator of `g` is the map of `g`, read on the triangulated cell,
-after the first projection. -/
+after the first projection.
+
+It is a pre-lemma, applied by `simp only [↓cylinderGenerator_val_apply]`, as the value lemmas of
+generators are (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
 @[simp↓]
 theorem cylinderGenerator_val_apply {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
     (p : (τ.cell g.idx).cylinder) :
     (τ.cylinderGenerator hτ g).val p = τ.generatorMap g p.1 :=
   (cylinderLift_apply X _ g.idx g.val p).trans (τ.generatorMap_apply g p.1).symm
+
+example {n : ℕ} (g : (Y.cellMapFamily X).Generator n) (p : (τ.cell g.idx).cylinder) :
+    (τ.cylinderGenerator hτ g).val p = τ.generatorMap g p.1 := by
+  simp only [↓cylinderGenerator_val_apply]
 
 /-- The cylinder generator of the image of a generator under a continuous map `φ` is the image
 under `φ` of its cylinder generator. -/

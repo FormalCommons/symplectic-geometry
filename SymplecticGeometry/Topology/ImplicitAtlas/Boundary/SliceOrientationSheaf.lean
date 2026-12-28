@@ -176,24 +176,22 @@ theorem pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary
               ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim J))) →ₗ[ℝ] ℝ))))).inv ≫
       (sheafCompose _
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
-        ((TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
+        ((TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            (𝒜.regLocusBoundaryHomeomorph J
+              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)))
+          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+            ((𝒜.regLocusBoundaryHomeomorph J
+              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
+              (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
+                (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm))
           (f' := TopCat.ofHom (ContinuousMap.subtypeVal
             {x : ((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
               (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).boundary
               (𝒜.regLocus J) | (x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h}))
-          (i := (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-            (𝒜.regLocusBoundaryHomeomorph J
-              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf))).hom)
-          (i' := (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
-            ((𝒜.regLocusBoundaryHomeomorph J
-              (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).sets
-              (𝒜.regLocusBoundaryHomeomorph_preimage_regLocusSlice h
-                (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).symm)).hom)
           (f := TopCat.ofHom (ContinuousMap.subtypeVal
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h)))
-          (by ext x : 1; simp)
-          (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
-          (ConcreteCategory.bijective_of_isIso _).2).inv.app
+          (by ext x : 1; simp)).inv.app
             (orientationSheaf k
               (((halfSpaceFunctionalOrZero (𝒜.regLocusDim J)).halfSpaceModelWithCorners
                 (𝒜.halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset h hf)).boundary
@@ -359,9 +357,7 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
   have hcomp' := congrArg (sheafCompose _ G).map hcomp
   simp only [Functor.map_comp] at hcomp'
   have e := congrArg (fun t ↦ NatTrans.app t O)
-    (TopCat.Sheaf.pullbackPushforwardBaseChangeIso_hom (ModuleCat.{w} k) hsq
-      (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
-      (ConcreteCategory.bijective_of_isIso _).2)
+    (TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom (ModuleCat.{w} k) _ _ hsq)
   have hp := TopCat.Sheaf.pushforwardSheafComposeIso_hom_naturality G
     (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))
     ((TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) hsq).app O)

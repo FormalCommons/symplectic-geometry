@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 
@@ -42,6 +43,10 @@ whose four projections are distinct, or distinct away from the last two, with cr
   the node locus.
 * `SymplecticGeometry.StableCurve.eventually_forall_markSection_ne`: no section of a mark comes
   near a point of the node locus.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_mem_nodeLocus_of_pointToward`,
+  `mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad`:
+  where the marks project onto a component to two points other than that of `none`, the split of
+  the labels by these two points witnesses the node locus, and no other set of labels does.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_nodeLocus_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`: the new mark at a
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
@@ -187,6 +192,70 @@ theorem toModuli_mem_nodeLocus_of_pointToward {D : TreeCurve (Option L)} (hD : D
   refine mem_nodeLocus_iff.2 ⟨A, hA₂, hAc₂, fun b a a' hba hba' haa' ha' hb ↦ ?_⟩
   rw [coe_toModuli]
   exact crossRatios_optionQuad_eq_infty_of_pointToward hP h₁ h₂ hA hAc hba hba' haa' ha' hb
+
+/-- **The set of labels of the node locus at a component is determined by projections.** For a
+stable tree `D` with labels `Option L` and a component `v`, let the mark of every label `some j`
+project onto `v` to `P₁` or `P₂`, and the mark `none` to neither. Let `A` be a set of labels, with
+a label in it and one outside it, such that the cross ratio at `(none, some b, some a, some a')` is
+`∞` whenever `a` and `a'` lie on one side of `A` and `b` on the other. Then two labels lie on the
+same side of `A` exactly when their marks project to the same point of `v`; so `A` is the set of
+labels whose marks project to `P₁`, or the set of those that project to `P₂`. This is a converse
+to `toModuli_mem_nodeLocus_of_pointToward`. -/
+theorem mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad {D : TreeCurve (Option L)}
+    (hD : D.IsStable) {v : D.V} {A : Set L} {P₁ P₂ : OnePoint ℂ}
+    (h₁ : D.pointToward v none ≠ P₁) (h₂ : D.pointToward v none ≠ P₂)
+    (hP : ∀ j, D.pointToward v (some j) = P₁ ∨ D.pointToward v (some j) = P₂)
+    (hAin : ∃ a, a ∈ A) (hAout : ∃ b, b ∉ A)
+    (hA : ∀ (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a'), (a' ∈ A ↔ a ∈ A) →
+      (b ∈ A ↔ a ∉ A) → D.crossRatios (optionQuad b a a' hba hba' haa') = OnePoint.infty)
+    (j k : L) :
+    (j ∈ A ↔ k ∈ A) ↔ D.pointToward v (some j) = D.pointToward v (some k) := by
+  have hn (j : L) : D.pointToward v none ≠ D.pointToward v (some j) := by
+    rcases hP j with h | h <;> rw [h] <;> assumption
+  -- Each point of `v` is missed by the mark of some label of `L`.
+  have hm (P : OnePoint ℂ) : ∃ m : L, D.pointToward v (some m) ≠ P := by
+    obtain ⟨_ | m, h₀, hm⟩ := exists_pointToward_ne_and_ne hD v (D.pointToward v none) P
+    · exact absurd rfl h₀
+    · exact ⟨m, hm⟩
+  -- Two labels whose marks project to the same point lie on the same side of `A`: otherwise a
+  -- label `m` projecting elsewhere gives a quadruple whose cross ratio is not `∞`.
+  have same (j k : L) (hjk : D.pointToward v (some j) = D.pointToward v (some k)) :
+      (j ∈ A ↔ k ∈ A) := by
+    by_contra hne
+    obtain ⟨m, hm⟩ := hm (D.pointToward v (some j))
+    have hmj : m ≠ j := by rintro rfl; exact hm rfl
+    have hmk : m ≠ k := by rintro rfl; exact hm hjk.symm
+    have hjk' : j ≠ k := by rintro rfl; exact hne Iff.rfl
+    by_cases hmA : m ∈ A ↔ j ∈ A
+    · refine absurd (hA k j m hjk'.symm hmk.symm hmj.symm hmA (by tauto)) ?_
+      rw [crossRatios_eq_zero_of_pointToward_eq (v := v)]
+      · exact OnePoint.coe_ne_infty 0
+      · simpa using hjk.symm
+      · simpa using hn j
+      · simpa using hm
+    · refine absurd (hA j k m hjk' hmj.symm hmk.symm (by tauto) (by tauto)) ?_
+      rw [crossRatios_eq_zero_of_pointToward_eq (v := v)]
+      · exact OnePoint.coe_ne_infty 0
+      · simpa using hjk
+      · simpa using hn k
+      · simpa [← hjk] using hm
+  refine ⟨fun h ↦ ?_, same j k⟩
+  by_contra hjk
+  -- Otherwise every label projects where `j` or `k` does, so all lie on the side of `j`.
+  have hall (l : L) : l ∈ A ↔ j ∈ A := by
+    have hl : D.pointToward v (some l) = D.pointToward v (some j) ∨
+        D.pointToward v (some l) = D.pointToward v (some k) := by
+      rcases hP l with hl | hl <;> rcases hP j with hj | hj <;> rcases hP k with hk | hk <;>
+        first
+        | exact Or.inl (hl.trans hj.symm)
+        | exact Or.inr (hl.trans hk.symm)
+        | exact absurd (hj.trans hk.symm) hjk
+    rcases hl with hl | hl
+    · exact same l j hl
+    · exact (same l k hl).trans h.symm
+  obtain ⟨a, ha⟩ := hAin
+  obtain ⟨b, hb⟩ := hAout
+  exact hb ((hall b).2 ((hall a).1 ha))
 
 open Classical in
 /-- **The new mark at a node lies in the node locus**, with the labels split by the two sides of

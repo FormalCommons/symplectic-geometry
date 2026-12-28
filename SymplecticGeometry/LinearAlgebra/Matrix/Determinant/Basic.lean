@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Rows of a square matrix with nonzero determinant
@@ -15,7 +16,9 @@ states the contrapositive: every row of a square matrix with nonzero determinant
 (`Matrix.row_ne_zero_of_det_ne_zero`). For the `2 × 2` matrix `Matrix.of ![u, v]` with rows `u`
 and `v` it gives both `u ≠ 0` and `v ≠ 0` (`Matrix.left_ne_zero_of_det_ne_zero`,
 `Matrix.right_ne_zero_of_det_ne_zero`), which `simp` does not reach from the general statement.
-Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_swap`).
+Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_swap`). Over a
+ring without zero divisors, a vector `w` that is dependent on each of two independent vectors
+`u` and `v` is zero (`Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero`).
 -/
 
 public section
@@ -44,6 +47,19 @@ theorem right_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : v ≠ 0 :=
 theorem det_of_swap : (of ![u, v]).det = -(of ![v, u]).det := by
   simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one]
   ring
+
+/-- Over a ring without zero divisors, if `u` and `v` are independent (the matrix with rows `u`
+and `v` has nonzero determinant) and `w` is dependent on each of them, then `w = 0`. -/
+theorem eq_zero_of_det_ne_zero_of_det_eq_zero [NoZeroDivisors R] {w : Fin 2 → R}
+    (h : (of ![u, v]).det ≠ 0) (hu : (of ![u, w]).det = 0) (hv : (of ![v, w]).det = 0) :
+    w = 0 := by
+  simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one] at h hu hv
+  ext i
+  fin_cases i
+  · have : (u 0 * v 1 - u 1 * v 0) * w 0 = 0 := by linear_combination v 0 * hu - u 0 * hv
+    exact (mul_eq_zero.1 this).resolve_left h
+  · have : (u 0 * v 1 - u 1 * v 0) * w 1 = 0 := by linear_combination v 1 * hu - u 1 * hv
+    exact (mul_eq_zero.1 this).resolve_left h
 
 end Matrix
 

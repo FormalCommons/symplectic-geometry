@@ -1,0 +1,150 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+
+/-!
+# The extra point at a node that stays, uniformly near `((0, 0), x₀)`
+
+Let `C` be a tree of spheres with matrices `Z e` of Möbius coordinates at the branches `e` of its
+nodes, node positions `σ` and gluing parameters `τ`. At a branch `e` on a component `v`, write
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` for homogeneous coordinates `w` on `v`. The
+determinant of the matrix with rows `Z e *ᵥ ![σ e, 1]` and `w` is `-a 0`
+(`Matrix.det_of_mulVec_eq_neg_adjugate_mul_mulVec`), so where `a 0 = 0` and the node of `e`
+stays (`τ e.1 = 0`) the extra point `w` is at a node that stays
+(`TreeCurve.isAtStayingNode_of_adjugate_mulVec_eq_zero`). In the coordinate `u = a 0 / a 1` of
+the plumbing relation, this is the case `u = 0` at a node that stays.
+
+For coordinates `y` of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`
+and `y (inl e) = Z e *ᵥ ![0, 1]`, the moved flag points `Z e *ᵥ ![σ e, 1]` of distinct branches
+on one component stay independent for `σ` near `0` (`TreeCurve.eventually_eq_of_det_eq_zero`,
+applied to the coordinates `y` with those of the flag points moved). A nonzero `w` is then
+proportional to the moved flag point of at most one branch on its component, for all such `σ`
+at once and whatever `w` is (`TreeCurve.eventually_eq_of_det_mulVec_eq_zero`). So for
+parameters `((σ, τ), x)` near `((0, 0), x₀)`, at every point at the moved flag point of a branch
+`e` whose node stays, the regluing with an extra point is `Subtype.mkD` of the cross ratios
+`TreeCurve.reglueBubbleCrossRatios` of the tree with a new sphere at the node `e.1`
+(`TreeCurve.eventually_reglueMove_eq_mkD_of_branch`). The two branches `e` and `e.rev` of a node
+have the same node `e.1`, so at two points related by the plumbing relation at a node that stays
+these cross ratios are the same.
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_eq_of_det_mulVec_eq_zero`: for `σ` near
+  `0`, a nonzero `w` is proportional to the moved flag point of at most one branch on its
+  component.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_eq_mkD_of_branch`: near
+  `((0, 0), x₀)`, at the moved flag point of a branch whose node stays, the regluing with an
+  extra point takes the cross ratios of the tree with a new sphere at that node.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
+-/
+
+public section
+
+open Filter Topology Matrix TauCeti NodalGluing
+open scoped Matrix
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+variable {K M : Type*} (C : TreeCurve (K ⊕ M))
+
+/-- At a branch `e` on `v` whose node stays (`τ e.1 = 0`), if
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` has `a 0 = 0`, then the extra point `w` is at a node
+that stays. -/
+theorem isAtStayingNode_of_adjugate_mulVec_eq_zero
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
+    {τ : C.Flag → ℂ} {v : C.V} {w : Fin 2 → ℂ} {e : (serreGraph C.data).E}
+    (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 = 0)
+    (h₀ : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 = 0) : C.IsAtStayingNode Z σ τ v w :=
+  (C.isAtStayingNode_def Z σ τ v w).2
+    ⟨e, he, hτ, (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).1 h₀⟩
+
+section Near
+
+variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+  (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 → p = q)
+  (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+
+include hy hZ in
+/-- **Near `σ = 0` a point is at the moved flag point of at most one branch of its component.**
+Let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`. For node
+positions `σ` near `0`, if a nonzero `w` is proportional both to `Z e *ᵥ ![σ e, 1]` and to
+`Z e' *ᵥ ![σ e', 1]`, for branches `e` and `e'` on one component, then `e' = e`. The
+neighbourhood of `0` does not depend on `w`, `e` or `e'`. -/
+theorem eventually_eq_of_det_mulVec_eq_zero [Finite K] [Finite M] :
+    ∀ᶠ σ in 𝓝 (0 : (serreGraph C.data).E → ℂ), ∀ e e' : (serreGraph C.data).E,
+      (flagPoint C.data e).1 = (flagPoint C.data e').1 → ∀ w : Fin 2 → ℂ, w ≠ 0 →
+      (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det = 0 →
+      (Matrix.of ![Z e' *ᵥ ![σ e', 1], w]).det = 0 → e' = e := by
+  -- The coordinates `y` with those of the flag points moved by `σ`.
+  let Y : ((serreGraph C.data).E → ℂ) → C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ :=
+    fun σ ↦ Sum.elim (fun e ↦ Z e *ᵥ ![σ e, 1]) fun l ↦ y (.inr l)
+  have hY : Continuous Y := by
+    refine continuous_pi fun p ↦ ?_
+    rcases p with e | l
+    · exact continuous_const.matrix_mulVec ((continuous_apply e).matrixVecCons continuous_const)
+    · exact continuous_const
+  have h0 : Y 0 = y := by
+    funext p
+    rcases p with e | l
+    · -- `Pi.zero_apply` alone does not match: after `rcases`, the branch `e` has the type
+      -- `C.Flag × Bool`, which is the type of the branches only once `serreGraph` is unfolded.
+      simp only [Y, Sum.elim_inl]
+      rw [show (0 : (serreGraph C.data).E → ℂ) e = 0 from Pi.zero_apply _, hZ e]
+    · simp only [Y, Sum.elim_inr]
+  filter_upwards [C.eventually_eq_of_det_eq_zero hY.continuousAt (by rwa [h0])]
+    with σ hσ e e' hv w hw hd hd'
+  by_contra hne
+  refine hw (eq_zero_of_det_ne_zero_of_det_eq_zero (fun h ↦ hne ?_) hd hd')
+  exact (Sum.inl_injective (hσ (.inl e) (.inl e')
+    ((C.marking.specialPoint_inl e).symm ▸ (C.marking.specialPoint_inl e').symm ▸ hv) h)).symm
+
+variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+
+include hy hZ in
+/-- **Near `((0, 0), x₀)`, the regluing with an extra point at the moved flag point of a branch
+whose node stays.** Let `C` be stable and let `y` be homogeneous coordinates of the special
+points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, with
+`y (inl e) = Z e *ᵥ ![0, 1]`. For `((σ, τ), x)` near `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))`, at every branch `e` on a component `v` whose node stays
+(`τ e.1 = 0`) and every nonzero `w` proportional to `Z e *ᵥ ![σ e, 1]`, the regluing with an
+extra point is `Subtype.mkD` of the cross ratios `TreeCurve.reglueBubbleCrossRatios` of the
+tree with a new sphere at the node `e.1`, with default `TreeCurve.reglueMoveDefault`. The
+neighbourhood does not depend on `v`, `e` or `w`. -/
+theorem eventually_reglueMove_eq_mkD_of_branch (hC : C.IsStable) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ (v : C.V) (e : (serreGraph C.data).E), (flagPoint C.data e).1 = v → p.1.2 e.1 = 0 →
+      ∀ w : Fin 2 → ℂ, w ≠ 0 → (Matrix.of ![Z e *ᵥ ![p.1.1 e, 1], w]).det = 0 →
+      C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w =
+        Subtype.mkD (C.reglueBubbleCrossRatios e.1 y Z p.1.1 p.1.2 p.2)
+          (C.reglueMoveDefault hC p.2 v w) := by
+  have h : Tendsto (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
+      p.1.1) (𝓝 (0, fun j ↦ y (.inr (.inr j)))) (𝓝 0) :=
+    continuous_fst.fst.tendsto' _ _ rfl
+  filter_upwards [h.eventually (C.eventually_eq_of_det_mulVec_eq_zero y hy hZ)]
+    with p hp v e he hτ w hw hd
+  refine C.reglueMove_eq_mkD_of_branch hC e he hτ hd fun e' he' _ hd' ↦ ?_
+  rw [hp e e' (he.trans he'.symm) w hw hd hd']
+
+end Near
+
+end TreeCurve
+
+end SymplecticGeometry.StableCurve
+
+end

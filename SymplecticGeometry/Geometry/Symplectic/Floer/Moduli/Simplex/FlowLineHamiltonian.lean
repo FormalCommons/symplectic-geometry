@@ -111,8 +111,7 @@ theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLi
     ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry (σ.flowLineHamiltonian ℓ)) := by
   have hg : ContMDiff (𝓘(ℝ, ℝ × ℝ).prod I) 𝓘(ℝ, Fin n → ℝ) (⊤ : ℕ∞)
       fun p : (ℝ × ℝ) × M ↦ (ℓ.curve p.1.1 : Fin n → ℝ) :=
-    ((ℓ.contDiff.comp contDiff_fst).contMDiff.comp contMDiff_fst).congr fun p ↦
-      SimplexFlowLine.coe_curve_apply ℓ p.1.1
+    ℓ.contDiff_coe_curve_comp_fst.contMDiff.comp contMDiff_fst
   refine (σ.contMDiff_H le_rfl hg (contDiff_snd.contMDiff.comp contMDiff_fst)
     contMDiff_snd).neg.congr fun p ↦ ?_
   rw [uncurry_apply_pair, flowLineHamiltonian_apply, comp_apply]
