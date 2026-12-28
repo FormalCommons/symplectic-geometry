@@ -81,7 +81,9 @@ sheaves into the virtual orientation sheaf of `X`, the sheaf of families of sect
   `I` with `J` on `V_J ⊓ U`, extended to `U` by `IsOpen.sheafRestrictPushforwardExtend` since
   `ι_J_* 𝓛_J` is a pushforward from `V_J`. These components are compatible because the
   comparisons satisfy the cocycle identity
-  (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`).
+  (`isCompatibleOrientationFamilyOn_chartOrientationSheafTransitionLift`). So the projection to
+  `ι_I_* 𝓛_I` is an isomorphism on stalks at the points of `V_I`
+  (`isIso_stalkFunctor_map_virtualOrientationSheafπ`).
 * `IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant`:
   for a locally orientable atlas, `𝔬_X` is locally constant with value `k`. Over `V_I` it is
   `𝓛_I`, by `virtualOrientationSheafFootprintIso` and `IsOpen.sheafRestrictPushforwardIso`, which

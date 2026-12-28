@@ -16,7 +16,7 @@ public import Mathlib.Topology.Sheaves.Functors
 Let `𝒜` be an implicit atlas with boundary on `X`, and `𝔬_X = virtualOrientationSheaf 𝒜 k` its
 virtual orientation sheaf. This file defines the virtual orientation sheaf relative to the
 boundary `∂X` and its map to `𝔬_X`, and the boundary map from `𝔬_X` to the virtual orientation
-sheaf of the boundary atlas.
+sheaf of the boundary atlas, and proves that they form a short exact sequence.
 
 ## Main results
 
@@ -45,6 +45,14 @@ sheaf of the boundary atlas.
   `e_I = dim E_I` (`chartOrientationSheafBoundaryMap`), so `(-1)^(e_I)` times the map of Pardon's
   Remark 4.4.1 with his line `𝔬_ℝ` dropped; the two agree for `I = ∅`. `ERRATA.md`, *Signs of the
   boundary maps of the virtual orientation sheaf on the charts*, gives the reason.
+* `virtualOrientationSheaf_shortExact`: the sequence `0 ⟶ j_! j^* 𝔬_X ⟶ 𝔬_X ⟶ i_* 𝔬_∂X ⟶ 0` of
+  `virtualOrientationRelBoundaryι` and the boundary map is short exact, with neither local
+  orientability nor a condition on the orders of the groups. It is checked on stalks, as
+  `chartOrientationSheaf_shortExact` is on a footprint: at a point `x` of `∂X` in the footprint
+  `V_I`, the boundary map is an isomorphism on stalks
+  (`isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap`) since the projections of `𝔬_X`
+  and `𝔬_∂X` at `I` are (`isIso_stalkFunctor_map_virtualOrientationSheafπ`) and so is the boundary
+  map of the chart (`isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`).
 
 ## References
 
@@ -330,7 +338,8 @@ theorem isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap {x : X} (hx : 
       ((𝒜.virtualOrientationSheafBoundaryMap k ≫
         (Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal bd))).map
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.virtualOrientationSheafπ k I)).hom)) := by
-    rw [virtualOrientationSheafBoundaryMap_π, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+    rw [virtualOrientationSheafBoundaryMap_π, ObjectProperty.FullSubcategory.comp_hom,
+      Functor.map_comp]
     have := 𝒜.isIso_stalkFunctor_map_virtualOrientationSheafπ k I hI
     infer_instance
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp] at h₃
@@ -349,7 +358,7 @@ theorem virtualOrientationRelBoundaryι_comp_virtualOrientationSheafBoundaryMap 
     by_cases hx : x ∈ bd
     · exact .inl (𝒜.isZero_stalk_virtualOrientationRelBoundary k hx)
     · exact .inr (TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed
-      𝒜.isClosed_baseBoundary _ hx)
+        𝒜.isClosed_baseBoundary _ hx)
 
 /-- **The short exact sequence of virtual orientation sheaves.** For the virtual orientation sheaf
 `𝔬_X = virtualOrientationSheaf 𝒜 k`, the virtual orientation sheaf `𝔬_∂X` of the boundary atlas
@@ -371,7 +380,7 @@ theorem virtualOrientationSheaf_shortExact :
     (fun _ hx ↦ 𝒜.isZero_stalk_virtualOrientationRelBoundary k hx)
     (fun _ hx ↦ 𝒜.isIso_stalkFunctor_map_virtualOrientationSheafBoundaryMap k hx)
     (fun _ hx ↦ TopCat.Sheaf.isZero_stalk_pushforward_subtypeVal_of_isClosed
-      𝒜.isClosed_baseBoundary _ hx)
+        𝒜.isClosed_baseBoundary _ hx)
     (fun _ hx ↦ 𝒜.isIso_stalkFunctor_map_virtualOrientationRelBoundaryι k hx)
 
 end TauCeti.ImplicitAtlasWithBoundary
