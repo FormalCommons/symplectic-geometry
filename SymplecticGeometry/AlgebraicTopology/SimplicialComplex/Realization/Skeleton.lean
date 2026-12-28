@@ -129,8 +129,7 @@ theorem isPathConnected_image_range_realizationMap_skeleton [PathConnectedSpace 
 `n`-skeleton of `K` is an `n`-connected map. -/
 theorem isNConnected_subtypeVal_image_range_realizationMap_skeleton (n : ℕ)
     (f : Realization K ≃ₜ B) :
-    (⟨((↑) : f '' range (realizationMap (K.skeleton_le n)) → B), continuous_subtypeVal⟩ :
-      C(_, B)).IsNConnected n := by
+    (ContinuousMap.subtypeVal (f '' range (realizationMap (K.skeleton_le n)))).IsNConnected n := by
   classical
   let : LinearOrder ι := linearOrderOfSTO WellOrderingRel
   let := realizationCWComplex K
