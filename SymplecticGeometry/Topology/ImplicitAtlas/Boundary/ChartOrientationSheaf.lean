@@ -75,6 +75,8 @@ sign implicit. Where `regLocusDim I = 0` the raw map on `X_I^reg` is zero, and s
   `TauCeti.ImplicitAtlasWithBoundary.stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap`:
   the boundary map on sections and on germs at the points of `Z^∂_I`, through the raw map on
   sections (`regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply`).
+  `TauCeti.ImplicitAtlasWithBoundary.germ_chartOrientationSheafBoundaryMap` gives the germs of the
+  twisted sheaves directly, through the raw map on stalks.
 * `TauCeti.ImplicitAtlasWithBoundary.isIso_stalkFunctor_map_chartOrientationSheafBoundaryMap`:
   the boundary map is an isomorphism on the stalks at the points `i_I v` of `∂V_I`.
 * `TauCeti.ImplicitAtlasWithBoundary.footprintInteriorOpens I`: the open subset `V_I ∖ ∂X` of
@@ -139,6 +141,26 @@ theorem coe_footprintBoundaryInclusion_apply (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I) :
     (𝒜.footprintBoundaryInclusion I y : X) = (y : bd) :=
   (rfl)
+
+/-- The square of inclusions of the regular footprints, in `TopCat`: `i_I : ∂V_I → V_I` followed
+by `V_I → X` is `∂V_I → ∂X` followed by `∂X → X`. -/
+theorem ofHom_footprintBoundaryInclusion_comp_subtypeVal (I : Finset A) :
+    ofHom (𝒜.footprintBoundaryInclusion I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)) =
+      ofHom (ContinuousMap.subtypeVal
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I)) ≫
+        ofHom (ContinuousMap.subtypeVal bd) := by
+  ext y
+  simp
+
+/-- The preimage in `∂X` of an open `U ⊆ V_I` of `X` lies in the regular footprint `∂V_I` of the
+boundary atlas. -/
+theorem coe_map_subtypeVal_subset_footprint_boundaryAtlas {I : Finset A}
+    {U : Opens (TopCat.of X)} (hU : (U : Set X) ⊆ 𝒜.footprint I) :
+    ((Opens.map (ofHom (ContinuousMap.subtypeVal bd))).obj U : Set bd) ⊆
+      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I := by
+  intro y hy
+  rw [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary, footprint_boundaryAtlas]
+  exact hU hy
 
 /-- The inclusion `j_I` of the regular locus of the boundary atlas into `X_I^reg` maps the
 regular zero set `Z^∂_I` of the boundary atlas into the regular zero set `Z_I` of `𝒜`. -/
@@ -795,6 +817,61 @@ theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A
   congr 1
   refine (congrArg _ (Presheaf.stalkFunctor_map_germ_apply _ _ _ _ _)).trans ?_
   exact (Sheaf.germ_pushforwardObjObjIso_hom_apply _ _ _ _ _ _).symm
+
+/-- **The boundary map of the chart orientation sheaves on germs of the twisted sheaves.** Let `U`
+be open in `V_I`, `s` a section of `𝓛_I` over `U`, `z` a point of the regular zero set `Z^∂_I` of
+the boundary atlas whose footprint lies in `U`, and `p = j'_I z` its image in `Z_I`. Read `s` and
+its image under `chartOrientationSheafBoundaryMap` as sections of the twisted sheaves
+`Hom(k ⊗ o(E_I), o_(X_I^reg))` on `Z_I` and `Z^∂_I`
+(`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). Then the germ at `z` of
+the image is `(-1)^(e_I)` times the image of the germ of `s` at `p` under the map of the raw
+boundary map `regZeroSetOrientationSheafBoundaryMap` on stalks at `p`, read at `z` through
+`TopCat.Presheaf.stalkSpecializes` and `TopCat.Presheaf.stalkPushforward`. -/
+theorem germ_chartOrientationSheafBoundaryMap (I : Finset A)
+    (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U))
+    (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)
+    (hz : z ∈ (Opens.map (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint
+      I))).obj ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U))
+    (p : 𝒜.regZeroSet I) (hp : ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z = p) :
+    Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))) _ z hz
+      (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
+          k I).invariantPushforwardObjEquiv
+        (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+        ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
+        ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
+            k I)).hom.app _
+          ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
+            ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s)))).val) =
+      ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
+        ((Presheaf.stalkFunctor _ p).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom ≫
+          Presheaf.stalkSpecializes _ (specializes_of_eq hp) ≫
+          Presheaf.stalkPushforward _ _ _ _)
+        (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
+            (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+            (𝒜.regZeroSetOrientationSheaf k I))) _ p (by
+              rw [← hp, Opens.mem_map,
+                ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I]
+              exact hz)
+          ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+            (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
+            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)).val) := by
+  subst hp
+  rw [chartOrientationSheafBoundaryMap_hom_app_apply, map_zsmul]
+  congr 1
+  rw [Presheaf.germ_res_apply']
+  -- `erw`: the statement's `stalkPushforward` has as source the stalk of a pushforward of
+  -- presheaves, which is that of the pushforward of sheaves in the goal only after unfolding, so
+  -- the goal does not type-check at the transparency of `rw`
+  erw [Sheaf.germ_pushforwardObjObjIso_hom_apply]
+  simp only [ConcreteCategory.comp_apply, Presheaf.stalkSpecializes_refl]
+  rw [Presheaf.stalkFunctor_map_germ_apply]
+  -- `rfl`: the sides differ by the identity left by `stalkSpecializes_refl` and, as above, by the
+  -- source of `stalkPushforward`, which `rw` cannot reach without unfolding
+  rfl
 
 /-- **The boundary map of the chart orientation sheaves is an isomorphism on stalks** at the
 points `i_I v` of `∂V_I`. Choose `z ∈ Z^∂_I` over `v`; then `i_I v` is the footprint of `j'_I z`

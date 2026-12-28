@@ -1158,7 +1158,8 @@ The steps, in building order:
    `simplicialLift hE n f`, with shift the PL map to its representative; it
    is injective on indices, since the class determines its image in
    $E/S^1$. The orbit map of step 2 is defined on its chains too, as a
-   chain map `CircleMFSet.simplicialPLToSingular hE X R` to the singular
+   chain map `CircleMFSet.simplicialPLToSingular hE X R` (in
+   `CircleMFSet/Chains/Simplicial.lean`) to the singular
    chains of $(X\times E)/S^1$, but it is not injective on generators.
    Blocked by step 2.
 4. **Extension into a saturated circle MF-set**,

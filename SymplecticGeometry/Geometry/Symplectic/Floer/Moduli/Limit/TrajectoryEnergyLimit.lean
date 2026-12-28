@@ -115,7 +115,7 @@ grouped by their root ancestors.
 
 Everything above is assumed, none of it proved here: the chain of levels, with `hsep`, is what
 the construction of the levels (`Limit/Breaking.lean`) is to give, and `ψ`, `f`, `p`, `i`, `s₀`,
-`t₀` and `D` are given, with `hD` (`SphereComponentTrees.tendsto_sum`), by
+`t₀` and `D` are given, with `hD` (`SphereComponentLimits.tendsto_sum`), by
 `exists_pos_forall_nonempty_sphereComponentTrees`
 (`Limit/SphereComponentTrees.lean`), with `D d` the total energy of the limit of the
 component `d`. -/

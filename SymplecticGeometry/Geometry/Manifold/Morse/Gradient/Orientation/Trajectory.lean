@@ -10,9 +10,11 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Un
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.MorseSmale
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 public import SymplecticGeometry.LinearAlgebra.Quotient.Basic
+public import TauCeti.LinearAlgebra.Orientation.LinearMapSign
 public import TauCeti.LinearAlgebra.Orientation.ShortExact
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.LinearAlgebra.LinearMap.Exact
+import SymplecticGeometry.LinearAlgebra.Orientation.LinearMapSign
 import TauCeti.LinearAlgebra.Orientation.Basic
 import TauCeti.LinearAlgebra.Quotient.Basic
 
@@ -69,6 +71,11 @@ product orientation; so, for the same orientations of the unstable tangent space
 normal space, the two readings give opposite orientations of `T_z Σ`, in every dimension `k`: they
 differ by the sign `-1`.
 
+When `k = 0` the tangent space of `Σ` is zero, the comparison map is an isomorphism, and the
+orientation of `T_z Σ` is a sign: it is the positive orientation of the zero space exactly when
+the comparison map has `Orientation.linearMapSign` equal to `1`, and its negative exactly when
+that sign is `-1`.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsMorseSmaleGradient.unstableSetInterStableSetOrientation`: the orientation
@@ -102,7 +109,10 @@ In the namespace `SymplecticGeometry.IsMorseSmaleGradient`:
   `unstableSetInterStableSetOrientation_eq_orientation_iff_level`: the orientation of
   `W^u(p) ∩ W^s(q)` is that of the level slice followed by the flow direction;
 * `unstableSetInterStableSetLevelOrientation_neg_left`,
-  `unstableSetInterStableSetLevelOrientation_neg_right`: it reverses with `op` and with `oq`.
+  `unstableSetInterStableSetLevelOrientation_neg_right`: it reverses with `op` and with `oq`;
+* `unstableSetInterStableSetLevelOrientation_eq_positiveOrientation_iff`,
+  `unstableSetInterStableSetLevelOrientation_eq_neg_positiveOrientation_iff`: when
+  `ind p = 0 + 1 + ind q`, the orientation of a level slice is the sign of the comparison map.
 
 ## Implementation notes
 
@@ -834,6 +844,49 @@ theorem unstableSetInterStableSetOrientation_eq_orientation_iff_level
       (h.finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level hf hp hq hk₁ hz)
       (Module.finrank_self ℝ) b e B hB₁ hB₂', he,
     Orientation.shortExact_inj_left]
+
+/-- **In index difference one, the orientation of a level slice is the sign of the comparison
+map.** When `ind p = 0 + 1 + ind q`, the tangent space of the level slice
+`W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` at `z` is zero, and its orientation is the positive one exactly
+when the comparison map `v ↦ (-df_z v, [v])` has sign `1` (`Orientation.linearMapSign`), from the
+tangent space of `W^u(p)` oriented by `op` to `ℝ × T_z M ⧸ T_z W^s(q)` oriented by the standard
+orientation of `ℝ` followed by the coorientation of `W^s(q)` induced by `oq`. -/
+theorem unstableSetInterStableSetLevelOrientation_eq_positiveOrientation_iff
+    (hk₀ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₀ hz = positiveOrientation ↔
+      Orientation.linearMapSign
+        (Orientation.reindex ℝ _ (finCongr (hk₀.trans ((add_assoc _ _ _).trans (zero_add _))))
+          (unstableSetOrientation g hf hp op hz.1.1))
+        ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+          (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+          (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+        (negGradientTrajectoryComparison g hf p q z) = 1 := by
+  rw [unstableSetInterStableSetLevelOrientation_def,
+    Orientation.shortExactLeft_eq_positiveOrientation_iff,
+    Orientation.reindex_finCongr_reindex_finCongr]
+
+/-- **In index difference one, the orientation of a level slice is negative exactly when the
+comparison map has sign `-1`.** When `ind p = 0 + 1 + ind q`, the orientation of the zero
+tangent space of the level slice `W^u(p) ∩ W^s(q) ∩ f ⁻¹' {c}` at `z` is the negative of the
+positive one exactly when the comparison map `v ↦ (-df_z v, [v])` has sign `-1`, for the
+orientations of `unstableSetInterStableSetLevelOrientation_eq_positiveOrientation_iff`. -/
+theorem unstableSetInterStableSetLevelOrientation_eq_neg_positiveOrientation_iff
+    (hk₀ : manifoldMorseIndex 𝓘(ℝ, E) f p = 0 + 1 + manifoldMorseIndex 𝓘(ℝ, E) f q)
+    (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
+      f ⁻¹' {c}) :
+    h.unstableSetInterStableSetLevelOrientation hf hp hq op oq hk₀ hz = -positiveOrientation ↔
+      Orientation.linearMapSign
+        (Orientation.reindex ℝ _ (finCongr (hk₀.trans ((add_assoc _ _ _).trans (zero_add _))))
+          (unstableSetOrientation g hf hp op hz.1.1))
+        ((Module.Basis.singleton (Fin 1) ℝ).orientation.prod
+          (stableCoorientation g hf hq oq hz.1.2) (Module.finrank_self ℝ)
+          (finrank_quotient_span_mtangentConeAt_stableSet_negGradientFlow g hf hq hz.1.2))
+        (negGradientTrajectoryComparison g hf p q z) = -1 := by
+  rw [unstableSetInterStableSetLevelOrientation_def,
+    Orientation.shortExactLeft_eq_neg_positiveOrientation_iff,
+    Orientation.reindex_finCongr_reindex_finCongr]
 
 end IsMorseSmaleGradient
 

@@ -59,7 +59,7 @@ Moving the change of charts past the transport with
 reduces it to the case of one model on each side,
 `pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`.
 For `C ⊆ M` and `D ⊆ N` and a homeomorphism `φ_C : C ≃ₜ D` that agrees with `φ`, combining this
-with `TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom`
+with `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom`
 writes the inverse base change isomorphism of the square of `φ`, `φ_C` and the inclusions,
 followed by the transport along `φ`, through pullbacks alone
 (`baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`).
@@ -383,7 +383,9 @@ finite dimension, and let `φ : M ≃ₜ N` be a homeomorphism. The identificati
 pushforward along `φ`, followed by the transport `φ_* 𝔬_M ≅ 𝔬_N` of
 `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, is the isomorphism `(φ⁻¹)^* 𝔬_M ≅ 𝔬_N`
 of `orientationSheafPullbackIsoOfFinrankEq` for `φ⁻¹`, `𝔬_M` and `𝔬_N` the orientation
-sheaves. -/
+sheaves. The pullback along `φ⁻¹` is written `(TopCat.isoOfHomeo φ).inv` on the left and
+`TopCat.ofHom φ.symm.toContinuousMap` on the right, joined by the transport `eqToHom` along
+`TopCat.isoOfHomeo_inv`. -/
 @[reassoc]
 theorem
 pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
@@ -392,7 +394,10 @@ pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinran
           (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app
           (orientationSheaf k M I₁) ≫
         (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom =
-      (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom := by
+      eqToHom (congrArg (fun g ↦ (TopCat.Sheaf.pullback (ModuleCat.{w} k) g).obj
+          (orientationSheaf k M I₁))
+          (TopCat.isoOfHomeo_inv (X := TopCat.of M) (Y := TopCat.of N) φ)) ≫
+        (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom := by
   -- the charts of `N` pulled back to `M`, as in the transport, and those of `M` pushed to `N`,
   -- as in the pullback along `φ⁻¹`
   let : ChartedSpace H₂ M := φ.symm.chartedSpace
@@ -405,32 +410,33 @@ pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinran
       I₂ I₁ I₂ hE hM hN.symm,
     pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfHomeomorph_hom_assoc]
   -- `rfl`: the two sides agree up to the same coercions, in the proofs that `φ⁻¹` is a local
-  -- homeomorphism
+  -- homeomorphism, and up to the transport `eqToHom` along `TopCat.isoOfHomeo_inv`
   rfl
 
 /-- **The inverse base change of the orientation sheaf along a homeomorphism across models.**
 Let `φ : M ≃ₜ N` be a homeomorphism, `M` charted on `I₁` on `E₁` and `N` on `I₂` on `E₂` with
 `dim E₁ = dim E₂`, and let `φ_C : C ≃ₜ D` agree with `φ` on subsets `C ⊆ M` and `D ⊆ N`, with
 inclusions `i'` and `i`. The inverse `(φ_C)_* i'^* 𝔬_M ⟶ i^* φ_* 𝔬_M` of the base change
-isomorphism `TopCat.Sheaf.pullbackPushforwardBaseChangeIso` of the square `i ∘ φ_C = φ ∘ i'`,
-followed by `i^*` of the transport `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along
-`φ`, is the inverse of `TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `φ_C`, then the
-identification `φ_C⁻¹^* i'^* ≅ i^* φ⁻¹^*` of the pullbacks along the two factorizations of `D → M`
+isomorphism `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso` of the square
+`i ∘ φ_C = φ ∘ i'`, followed by `i^*` of the transport
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along `φ`, is the inverse of
+`TopCat.Sheaf.pullbackInvIsoPushforwardHom` for `φ_C`, then the identification
+`φ_C⁻¹^* i'^* ≅ i^* φ⁻¹^*` of the pullbacks along the two factorizations of `D → M`
 (`TopCat.Sheaf.pullbackCompIsoOfEq`), then `i^*` of the comparison
 `orientationSheafPullbackIsoOfFinrankEq` along `φ⁻¹`. Here `𝔬_M` is the orientation sheaf of
 `M` for `I₁`. In the base change square, `φ` and `φ_C` are written `(TopCat.isoOfHomeo φ).hom` and
-`(TopCat.isoOfHomeo φ_C).hom`, and in the identification of the pullbacks their inverses are
-`(TopCat.isoOfHomeo φ).inv` and `(TopCat.isoOfHomeo φ_C).inv`. -/
+`(TopCat.isoOfHomeo φ_C).hom`. In the identification of the pullbacks, the inverse of `φ_C` is
+`(TopCat.isoOfHomeo φ_C).inv` and that of `φ` is `TopCat.ofHom φ.symm.toContinuousMap`, the map
+along which `orientationSheafPullbackIsoOfFinrankEq` pulls back. -/
 theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
     {C : Set M} {D : Set N} (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) (φC : C ≃ₜ D)
     (hφC : ∀ x, (φC x : N) = φ x) :
-    (TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
+    (TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)
+          (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC)
           (f' := TopCat.ofHom (ContinuousMap.subtypeVal C))
-          (i := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom)
-          (i' := (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC).hom)
-          (f := TopCat.ofHom (ContinuousMap.subtypeVal D)) (by ext x; simp [hφC])
-          (TopCat.isInducing_of_isIso _) (TopCat.isInducing_of_isIso _)
-          (ConcreteCategory.bijective_of_isIso _).2).inv.app (orientationSheaf k M I₁) ≫
+          (f := TopCat.ofHom (ContinuousMap.subtypeVal D)) (by ext x; simp [hφC])).inv.app
+          (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal D))).map
           (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom =
       (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
@@ -440,8 +446,7 @@ theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHo
         (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (f := (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC).inv)
           (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
-          (h := TopCat.ofHom (ContinuousMap.subtypeVal D) ≫
-            (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).inv)
+          (h := TopCat.ofHom (ContinuousMap.subtypeVal D) ≫ TopCat.ofHom φ.symm.toContinuousMap)
           (by
             ext x
             exact (φ.eq_symm_apply (x := (φC.symm x : M)) (y := (x : N))).2
@@ -449,7 +454,7 @@ theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHo
           ).hom.app (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (f := TopCat.ofHom (ContinuousMap.subtypeVal D))
-          (g := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).inv) rfl).inv.app
+          (g := TopCat.ofHom φ.symm.toContinuousMap) rfl).inv.app
           (orientationSheaf k M I₁) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal D))).map
           (orientationSheafPullbackIsoOfFinrankEq k I₂ I₁ hE.symm φ.symm).hom := by
@@ -457,10 +462,14 @@ theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHo
   have hφ :=
 pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
       k I₁ I₂ hE φ
-  rw [TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom
+  rw [TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso_inv_app_eq_pullbackInvIsoPushforwardHom
       (ModuleCat.{w} k) (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)
       (TopCat.isoOfHomeo (X := TopCat.of C) (Y := TopCat.of D) φC),
     Category.assoc, Category.assoc, Category.assoc, ← Functor.map_comp, hφ]
+  -- `rfl`: what is left is the transport `eqToHom` along `TopCat.isoOfHomeo_inv`, between the
+  -- pullbacks along `(TopCat.isoOfHomeo φ).inv` and `TopCat.ofHom φ.symm.toContinuousMap`, which
+  -- `rw` and `simp` cannot remove since the identifications of the pullbacks depend on the map
+  rfl
 
 end Pullback
 
