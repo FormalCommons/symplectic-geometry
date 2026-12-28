@@ -915,6 +915,30 @@ theorem tendsto_reglueMoveParams (w₀ : Fin 2 → ℂ) :
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 include hZ in
+/-- If `w₀` is independent of the coordinates `y (inl e)` of the flag point of a branch `e`, then
+for `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)` the coordinates `w` are independent of the
+coordinates `Z e *ᵥ ![σ e, 1]` of the moved flag point of `e`. -/
+theorem eventually_det_mulVec_ne_zero {e : (serreGraph C.data).E}
+    (he : (Matrix.of ![y (.inl e), w₀]).det ≠ 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      (Matrix.of ![Z e *ᵥ ![p.1.1.1 e, 1], p.2]).det ≠ 0 := by
+  -- The determinant at the branch `e`, as a function of the parameters.
+  let F : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
+      ℂ := fun p ↦ (Matrix.of ![Z e *ᵥ ![p.1.1.1 e, 1], p.2]).det
+  have hc : Continuous F := by
+    simp only [F, Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    fun_prop
+  have h0 : F (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      w₀) ≠ 0 := by
+    simp only [F, Prod.fst_zero, Pi.zero_apply]
+    rw [← hZ e]
+    exact he
+  exact hc.continuousAt.eventually_ne h0
+
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+include hZ in
 /-- **Near `(0, 0, x₀, w₀)` the extra point is at no node that stays.** If `w₀` is independent of
 the coordinates in `y` of the flag points of `v`, then for `(((σ, τ), x), w)` near
 `(((0, 0), x₀), w₀)` the coordinates `w` are proportional to the coordinates `Z e *ᵥ ![σ e, 1]`
@@ -929,19 +953,7 @@ theorem eventually_not_isAtStayingNode
   simp_rw [not_isAtStayingNode_iff]
   refine eventually_all.2 fun e ↦ ?_
   by_cases he : (flagPoint C.data e).1 = v
-  · -- The determinant at the branch `e`, as a function of the parameters.
-    let F : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
-        ℂ := fun p ↦ (Matrix.of ![Z e *ᵥ ![p.1.1.1 e, 1], p.2]).det
-    have hc : Continuous F := by
-      simp only [F, Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      fun_prop
-    have h0 : F (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-        w₀) ≠ 0 := by
-      simp only [F, Prod.fst_zero, Pi.zero_apply]
-      rw [← hZ e]
-      exact hf e he
-    exact (hc.continuousAt.eventually_ne h0).mono fun p hp _ _ ↦ hp
+  · exact (C.eventually_det_mulVec_ne_zero y hZ (hf e he)).mono fun p hp _ _ ↦ hp
   · exact Eventually.of_forall fun p h ↦ absurd h he
 
 include hZ in
