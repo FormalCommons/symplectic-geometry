@@ -17,14 +17,11 @@ let `T` be the tree `C.moveMarks` with the marks `inr j` at the points `ofHomoge
 their components. This file shows that, with node positions `0` and gluing parameters `0`, the
 regluing with an extra point `TreeCurve.reglueMove` at any point `ofHomogeneous w` of a component
 `v` is `remarkMove` at the position given by these points
-(`TreeCurve.eventually_forall_reglueMove_zero_eq_remarkMove`), and states the case of a mark of
-`T` (a mark `inl k` of `C`, or a point `ofHomogeneous (x j)` of a mark `inr j` on `v`) on its own
-(`TreeCurve.eventually_reglueMove_zero_eq_remarkMove_of_mark`). At a flag point of `v` this is
+(`TreeCurve.eventually_reglueMove_zero_eq_remarkMove`). At a flag point of `v` this is
 `TreeCurve.eventually_reglueMove_zero_eq_remarkMove_of_flagPoint`, in `Smooth/Reglue/Basic.lean`.
-Off the flag points the argument below covers at once the marks of `T`, the points that are
-special in neither `C` nor `T` (as `TreeCurve.eventually_reglueMove_zero_eq_remarkMove` does), and
-the old points of the moved marks `inr j` that are not marks of `T`, which neither of those two
-theorems reaches.
+Off the flag points one argument covers the marks of `T` (a mark `inl k` of `C`, or a point
+`ofHomogeneous (x j)` of a mark `inr j` on `v`), the points that are special in neither `C` nor
+`T`, and the old points of the moved marks `inr j` that are not marks of `T`.
 
 Off the flag points the extra point is at no node, so `TreeCurve.reglueMove` is given by the cross
 ratios `TreeCurve.reglueMoveCrossRatios` of the tree `C.markAt v z _` for a point `z` of `v` that
@@ -46,10 +43,8 @@ component of `C` (`TreeCurve.exists_pointToward_addMark`), so they give the cros
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveCrossRatios_zero_eq_crossRatios_addMark`:
   at `σ = 0`, `τ = 0` the cross ratios for the extra point are those of `T.addMark P`, when the
   new mark shares its point with at most one mark.
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_forall_reglueMove_zero_eq_remarkMove`:
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_zero_eq_remarkMove`:
   at `σ = 0`, `τ = 0` the regluing with an extra point is `remarkMove`, for every extra point.
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_zero_eq_remarkMove_of_mark`:
-  the same for an extra point at a mark of the tree with the moved marks.
 
 ## References
 
@@ -207,7 +202,7 @@ homogeneous coordinates of any point `ofHomogeneous w` of `v`. Then the regluing
 point, with node positions `0` and gluing parameters `0`, is `remarkMove` at that position,
 applied to the point of the fibre that `fiberHomeomorph hC` gives for the point of the glued curve
 at `ofHomogeneous w` on `v`. -/
-theorem eventually_forall_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
+theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
     (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) :
     ∀ᶠ x in 𝓝 fun j ↦ y (.inr (.inr j)),
       ∃ (_ : Function.Injective (C.reglueMovedPoints x))
@@ -269,34 +264,6 @@ theorem eventually_forall_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
   rw [Subtype.coe_mkD_of_pos (hcr ▸ crossRatios_mem_moduliSet _ hst), hcr, coe_toModuli]
   funext q
   rw [crossRatios_stabilize]
-
-include hy hZ in
-/-- **At `σ = 0`, `τ = 0` the regluing with an extra point at a mark is `remarkMove`.** Let `C` be
-stable, and let `y` be homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero` that are coordinates of the actual special
-points of `C` (`hyC`). For `x` near `x₀`, `x₀ j = y (inr (inr j))`, the points
-`C.reglueMovedPoints x` give a position over `C.toModuli hC`, as in
-`TreeCurve.eventually_reglueBase_zero_eq_remarkBase`. Let `v` be a component and `w ≠ 0`
-homogeneous coordinates of a point `ofHomogeneous w` of `v` that is a mark `inl k` of `C`, or the
-point `ofHomogeneous (x j)` of a mark `inr j` on `v`. Then the regluing with an extra point, with
-node positions `0` and gluing parameters `0`, is `remarkMove` at that position, applied to the
-point of the fibre that `fiberHomeomorph hC` gives for the point of the glued curve at
-`ofHomogeneous w` on `v`. This is the case of a mark of
-`TreeCurve.eventually_forall_reglueMove_zero_eq_remarkMove`. -/
-theorem eventually_reglueMove_zero_eq_remarkMove_of_mark (hC : C.IsStable)
-    (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) :
-    ∀ᶠ x in 𝓝 fun j ↦ y (.inr (.inr j)),
-      ∃ (_ : Function.Injective (C.reglueMovedPoints x))
-        (hgn : ∀ j, C.reglueMovedPoints x j ∉ nodeSet C.data)
-        (_ : ∀ j k, C.reglueMovedPoints x j ≠ Quotient.mk _ (C.marking.point (.inl k))),
-        ∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 →
-          ((∃ k, C.marking.point (.inl k) = ⟨v, ofHomogeneous w⟩) ∨
-            ∃ j, (C.marking.point (.inr j)).1 = v ∧ ofHomogeneous w = ofHomogeneous (x j)) →
-          C.reglueMove hC y Z 0 0 x v w = remarkMove (C.three_le_card_of_isStable hC)
-            (C.toModuli hC, fiberSmoothPoints hC hgn)
-            (fiberHomeomorph hC (Quotient.mk _ ⟨v, ofHomogeneous w⟩)) :=
-  (C.eventually_forall_reglueMove_zero_eq_remarkMove (Z := Z) y hy hZ hC hyC).mono
-    fun _ ⟨hgi, hgn, hgk, h⟩ ↦ ⟨hgi, hgn, hgk, fun v w hw _ ↦ h v w hw⟩
 
 end Mark
 
