@@ -56,6 +56,11 @@ diagonal action is again written as a trivial bundle, over a base with one more 
 * `SymplecticGeometry.CircleCell.totalMap_prodCellTotalIso_apply`,
   `SymplecticGeometry.CircleCell.totalMap_prodTotalIso_apply`: the isomorphisms of total cells
   commute with the equivariant maps.
+* `SymplecticGeometry.CircleCell.prodCellTotalIso_face_comp_faceProdIso`,
+  `SymplecticGeometry.CircleCell.prod_prod_comp_prodCellTotalIso`,
+  `SymplecticGeometry.CircleCell.circleShear_comp_prodCellTotalIso`: the faces of
+  `prodCellTotalIso`, its naturality in isomorphisms of the factors, and its compatibility with
+  shears, from those of `PLCell.prodRightComm`.
 * `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`: the associator of circle
   cells is compatible with the isomorphisms of total cells and the associator of cells.
 
@@ -128,6 +133,10 @@ product of its total cell with `M`, `((n, m), u) ↦ ((n, u), m)`. -/
 def prodCellTotalIso : (X.prodCell M).total ⟶ X.total.prod M :=
   PLCell.prodRightComm X.base M PLCell.circle
 
+theorem prodCellTotalIso_def :
+    X.prodCellTotalIso M = PLCell.prodRightComm X.base M PLCell.circle :=
+  (rfl)
+
 @[simp]
 theorem prodCellTotalIso_apply (p : (X.prodCell M).total) :
     X.prodCellTotalIso M p = (((p.1.1, p.2) : X.total), p.1.2) :=
@@ -140,6 +149,43 @@ theorem prodCellTotalIso_idxIso_apply_mk (s : X.base.Idx) (t : M.Idx) (r : PLCel
     (X.prodCellTotalIso M).idxIso ((((s, t) : (X.base.prod M).Idx), r) : (X.prodCell M).total.Idx) =
       ((((s, r) : X.total.Idx), t) : (X.total.prod M).Idx) :=
   PLCell.prodRightComm_idxIso_apply_mk s t r
+
+/-- The face of `prodCellTotalIso` at `((s, t), r)`, read through `PLCell.faceProdIso` twice on
+both sides, is the interchange `PLCell.prodRightComm` of the faces. -/
+@[reassoc]
+theorem prodCellTotalIso_face_comp_faceProdIso (s : X.base.Idx) (t : M.Idx)
+    (r : PLCell.circle.Idx) :
+    (X.prodCellTotalIso M).face ((((s, t) : (X.base.prod M).Idx), r) : (X.prodCell M).total.Idx) ≫
+        eqToHom (congrArg (X.total.prod M).face (prodCellTotalIso_idxIso_apply_mk X M s t r)) ≫
+        PLCell.faceProdIso X.total M ((s, r) : X.total.Idx) t ≫
+        PLCell.Iso.prod (PLCell.faceProdIso X.base PLCell.circle s r) (𝟙 (M.face t)) =
+      PLCell.faceProdIso (X.base.prod M) PLCell.circle ((s, t) : (X.base.prod M).Idx) r ≫
+        PLCell.Iso.prod (PLCell.faceProdIso X.base M s t) (𝟙 (PLCell.circle.face r)) ≫
+        PLCell.prodRightComm (X.base.face s) (M.face t) (PLCell.circle.face r) :=
+  PLCell.prodRightComm_face_comp_faceProdIso X.base M PLCell.circle s t r
+
+variable {X M} in
+/-- Naturality of `prodCellTotalIso` in isomorphisms of the factors: for `f : N ⟶ N'` between
+the bases of circle cells `X` and `X'`, `g : M ⟶ M'` and `h : S¹ ⟶ S¹`,
+`((f × g) × h) ≫ prodCellTotalIso X' M' = prodCellTotalIso X M ≫ ((f × h) × g)`. -/
+@[reassoc]
+theorem prod_prod_comp_prodCellTotalIso {X' : CircleCell Y'} {M' : PLCell.{0}}
+    (f : X.base ⟶ X'.base) (g : M ⟶ M') (h : PLCell.circle ⟶ PLCell.circle) :
+    PLCell.Iso.prod (PLCell.Iso.prod f g) h ≫ X'.prodCellTotalIso M' =
+      X.prodCellTotalIso M ≫ PLCell.Iso.prod (PLCell.Iso.prod f h) g :=
+  PLCell.prod_prod_comp_prodRightComm f g h
+
+variable {X} in
+/-- The isomorphism `prodCellTotalIso` carries the shear of the total cell of `X.prodCell M` by a
+map `h` of the first factor of its base to the shear of the total cell of `X` by `h`, times the
+identity of `M`. -/
+@[reassoc]
+theorem circleShear_comp_prodCellTotalIso {h : X.base → AddCircle (1 : ℝ)}
+    (hh : X.base.triangulation.IsPLMap OrderedTriangulation.addCircle h) :
+    PLCell.circleShear (X.prodCell M).base (hh.comp PLCell.isPLMap_prod_fst) ≫
+        X.prodCellTotalIso M =
+      X.prodCellTotalIso M ≫ PLCell.Iso.prod (PLCell.circleShear X.base hh) (𝟙 M) :=
+  PLCell.circleShear_comp_prodRightComm hh M
 
 /-- The isomorphism `prodCellTotalIso` commutes with the equivariant maps: the map of the product
 is that of the circle cell on the first factor. -/
