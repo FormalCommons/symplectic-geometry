@@ -215,8 +215,7 @@ theorem prodBaseAssoc_pentagon :
         prodBaseMap (𝟙 Y₁) (prodAssoc Y₂ Y₃ Y₄).hom =
       (prodBaseAssoc (Y₁.prod Y₂) Y₃ Y₄).hom ≫ (prodBaseAssoc Y₁ Y₂ (Y₃.prod Y₄)).hom := by
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
-  refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
-  refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
+  refine MFSet.hom_hext_apply (fun _ => rfl) fun p x => heq_of_eq ?_
   -- The isomorphisms of cells of the composites, and their points, are rewritten as terms, as in
   -- `prodBaseMap_prodMap_comp_prodBaseAssoc_hom`: their target cells are those of the composites
   -- only up to definitional equality, so `rw` fails.
