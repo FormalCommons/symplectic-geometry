@@ -113,12 +113,24 @@ def cellMapFamilyHomOver (f : Y ⟶ Z) : (Y.cellMapFamily X).HomOver f (Z.cellMa
     rw [hx, PLCell.Iso.inv_face_apply_coe]
 
 /-- The morphism of families over `f` precomposes a map on the cell of `i` with the inverse of
-`f.iso i`. -/
+`f.iso i`.
+
+Its left side states the coercion at the type `C(Z.cell (f.map i), X)`, the form in which `simp`
+finds it (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
 @[simp]
 theorem cellMapFamilyHomOver_app_apply (f : Y ⟶ Z) (i : Y.ι) (σ : (Y.cellMapFamily X).obj i)
     (x : Z.cell (f.map i)) :
-    (cellMapFamilyHomOver X f).app i σ x = σ (inv (f.iso i) x) :=
+    DFunLike.coe (F := C(Z.cell (f.map i), X)) ((cellMapFamilyHomOver X f).app i σ) x =
+      σ (inv (f.iso i) x) :=
   (rfl)
+
+example (f : Y ⟶ Z) (i : Y.ι) (σ : (Y.cellMapFamily X).obj i) (x : Z.cell (f.map i)) :
+    (cellMapFamilyHomOver X f).app i σ x = σ (inv (f.iso i) x) := by
+  simp only [cellMapFamilyHomOver_app_apply]
+
+example (f : Y ⟶ Z) (i : Y.ι) (σ : (Y.cellMapFamily X).obj i) (x : Z.cell (f.map i)) :
+    (cellMapFamilyHomOver X f).app i σ x = σ (inv (f.iso i) x) := by
+  simp
 
 variable (Y X) in
 /-- The morphism of families of continuous maps over the identity of an MF-set is the identity

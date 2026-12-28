@@ -233,17 +233,32 @@ def cellMapFamilyHomAlong : (Y.cellMapFamily X).HomAlong a (S.cellMapFamily X) w
 /-- The map along `a` of the families of continuous maps sends a continuous map `x` on `Y.cell i`,
 at a simplex `σ` of `τ.cell i`, to the map that takes a point `y` of `S.cell (a.idx i σ)` to the
 value of `x` at the first coordinate of the point of the cylinder on `τ.cell i` given by the
-inverses of `a.iso i σ` and of `PLCell.cylinderFaceAtOneIso σ`. -/
+inverses of `a.iso i σ` and of `PLCell.cylinderFaceAtOneIso σ`.
+
+Its left side states the coercion at the type `C(S.cell (a.idx i σ), X)`, the form in which `simp`
+finds it (see `SymplecticGeometry.MFSet.cellMapFamily`). -/
 @[simp]
 theorem cellMapFamilyHomAlong_app_apply (i : Y.ι) (σ : Face (τ.cell i).triangulation.K)
     (x : C(Y.cell i, X)) (y : S.cell (a.idx i σ)) :
-    (cellMapFamilyHomAlong X a).app i σ x y =
+    DFunLike.coe (F := C(S.cell (a.idx i σ), X)) ((cellMapFamilyHomAlong X a).app i σ x) y =
       x (inv (cylinderFaceAtOneIso σ) (inv (a.iso i σ) y)).val.1 :=
   -- By definition, the left side is the lift of `x` at the image of `y` under the inverse of the
   -- face identification of the cylinder of `i` at `σ × {1}`.
   (cylinderLift_apply X a i x _).trans
     (congrArg (fun p : (τ.cell i).cylinder => x p.1)
       (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe a i σ y))
+
+example (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) (x : C(Y.cell i, X))
+    (y : S.cell (a.idx i σ)) :
+    (cellMapFamilyHomAlong X a).app i σ x y =
+      x (inv (cylinderFaceAtOneIso σ) (inv (a.iso i σ) y)).val.1 := by
+  simp only [cellMapFamilyHomAlong_app_apply]
+
+example (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) (x : C(Y.cell i, X))
+    (y : S.cell (a.idx i σ)) :
+    (cellMapFamilyHomAlong X a).app i σ x y =
+      x (inv (cylinderFaceAtOneIso σ) (inv (a.iso i σ) y)).val.1 := by
+  simp
 
 end CellMapFamily
 
