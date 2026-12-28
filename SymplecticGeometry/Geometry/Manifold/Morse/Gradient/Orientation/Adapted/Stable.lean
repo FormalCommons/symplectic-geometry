@@ -62,9 +62,10 @@ restricted to a complement of the slice, form a continuous family of injective m
 `Orientation.map_eq_map_of_continuous` compares a point of the disc with `q`. Points further out
 on `W^s(q)` are flowed into the disc: the flow multiplies the normal coordinates by a positive
 scalar (`TauCeti.IsAdaptedPseudoGradient.stableNormal_mfderiv_flow`) and carries the
-coorientations to each other (`SymplecticGeometry.stableCoorientation_negGradientFlow`, through
-`SymplecticGeometry.stableCoorientation_eq`). The comparison uses Tau Ceti's normal coordinates
-only through `TauCeti.IsAdaptedPseudoGradient.stableNormal_apply_of_zero_mem`,
+coorientations to each other (`SymplecticGeometry.stableCoorientation_eq`,
+`SymplecticGeometry.map_stableCoorientationAt` and
+`SymplecticGeometry.stableSliceOrientation_def`). The comparison uses Tau Ceti's normal
+coordinates only through `TauCeti.IsAdaptedPseudoGradient.stableNormal_apply_of_zero_mem`,
 `TauCeti.IsAdaptedPseudoGradient.stableNormal_mfderiv_flow`,
 `TauCeti.IsAdaptedPseudoGradient.stableNormal_eq_zero_iff` and
 `TauCeti.IsAdaptedPseudoGradient.surjective_stableNormal_of_mem`. This follows the argument of
@@ -238,6 +239,30 @@ private theorem stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk
   rw [IsAdaptedPseudoGradient.stableNormal_apply_of_zero_mem hφ hy0, hφe]
   exact congrArg (fun u ↦ φ.negativeCoord (fderiv ℝ (e.symm.trans φ.toChart) (e y) u)) hv
 
+/-- A point of the slice of `SymplecticGeometry.stableSliceChart g hf hq` in a ball as in
+`SymplecticGeometry.orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv` lies
+in the target of the chart, reads a point of the stable set that has `0` as a time of linear
+forward flow, and lies in the source of the transition map to the Morse chart. -/
+private theorem mem_stableSlice_ball_aux (hq : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f q)
+    {ρ : ℝ} (hρ : ∀ v ∈ Metric.ball (stableSliceChart g hf hq q) ρ,
+      v ∈ (stableSliceChart g hf hq).target ∧
+        ((stableSliceChart g hf hq).symm v ∈ (negGradientFlow g hf).stableSet q →
+          0 ∈ hX.linearForwardTimes φ ((stableSliceChart g hf hq).symm v)))
+    {x : E} (hxS : x ∈ stableSlice g hf hq) (hxρ : x ∈ Metric.ball (stableSliceChart g hf hq q) ρ) :
+    x ∈ (stableSliceChart g hf hq).target ∧
+      (stableSliceChart g hf hq).symm x ∈ (negGradientFlow g hf).stableSet q ∧
+      0 ∈ hX.linearForwardTimes φ ((stableSliceChart g hf hq).symm x) ∧
+      x ∈ ((stableSliceChart g hf hq).symm.trans φ.toChart).source := by
+  set e := stableSliceChart g hf hq
+  have hxt := (hρ x hxρ).1
+  have hxW : e.symm x ∈ (negGradientFlow g hf).stableSet q :=
+    (isSliceChart_iff.1 (isSliceChart_stableSliceChart g hf hq) _ (e.map_target hxt)).2
+      (by rw [e.right_inv hxt]; exact hxS)
+  have h0 := (hρ x hxρ).2 hxW
+  have h := ((hX.mem_linearForwardTimes φ).1 h0).1
+  rw [Flow.map_zero_apply] at h
+  exact ⟨hxt, hxW, h0, hxt, h⟩
+
 include hXg hφ in
 /-- **The normal coordinates in the slice chart.** Let `ρ` be such that the ball of radius `ρ`
 about the reading of `q` in `SymplecticGeometry.stableSliceChart g hf hq` lies in the target of
@@ -263,30 +288,17 @@ theorem orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
         (stableSetNormalEquiv g hf hXg hφ
           (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))) o := by
   set e := stableSliceChart g hf hq
-  have he := stableSliceChart_mem_maximalAtlas g hf hq
   have hqe : q ∈ e.source := mem_stableSliceChart_source g hf hq
   have hqq := self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints
   have hslice := isSliceChart_iff.1 (isSliceChart_stableSliceChart g hf hq)
-  have hφ1 : φ.toChart ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by simp) φ.mem_maximalAtlas
   set Tr := e.symm.trans φ.toChart
   have hTr : ContinuousOn (fderiv ℝ Tr) Tr.source :=
-    (contDiffOn_symm_trans_of_mem_maximalAtlas he hφ1).continuousOn_fderiv_of_isOpen
-      Tr.open_source le_rfl
+    ContDiffOn.continuousOn_fderiv_of_isOpen (contDiffOn_symm_trans_of_mem_maximalAtlas
+      (stableSliceChart_mem_maximalAtlas g hf hq)
+      (IsManifold.maximalAtlas_subset_of_le (by simp) φ.mem_maximalAtlas)) Tr.open_source le_rfl
   -- The local stable disc, read in the chart.
   set D : Set E := (stableSlice g hf hq : Set E) ∩ Metric.ball (e q) ρ
-  have hD {x : E} (hx : x ∈ D) : x ∈ e.target ∧ e.symm x ∈ e.source ∧
-      e.symm x ∈ (negGradientFlow g hf).stableSet q ∧
-      0 ∈ hX.linearForwardTimes φ (e.symm x) := by
-    have hxt := (hρ x hx.2).1
-    have hxW : e.symm x ∈ (negGradientFlow g hf).stableSet q :=
-      (hslice _ (e.map_target hxt)).2 (by rw [e.right_inv hxt]; exact hx.1)
-    exact ⟨hxt, e.map_target hxt, hxW, (hρ x hx.2).2 hxW⟩
-  have hDTr {x : E} (hx : x ∈ D) : x ∈ Tr.source := by
-    obtain ⟨hxt, -, -, h0⟩ := hD hx
-    refine ⟨hxt, ?_⟩
-    have h := ((hX.mem_linearForwardTimes φ).1 h0).1
-    rwa [Flow.map_zero_apply] at h
+  have hD {x : E} (hx : x ∈ D) := mem_stableSlice_ball_aux g hf hq hρ hx.1 hx.2
   -- A complement of the slice stands for the quotient.
   obtain ⟨K, hK⟩ := (stableSlice g hf hq).exists_isCompl
   set P := Submodule.quotientEquivOfIsCompl (stableSlice g hf hq) K hK
@@ -294,7 +306,7 @@ theorem orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
     (LinearMap.toContinuousLinearMap φ.negativeCoord).comp ((fderiv ℝ Tr x).comp K.subtypeL)
   have hLf : Continuous Lf :=
     continuous_const.clm_comp ((hTr.comp_continuous continuous_subtypeVal
-      fun x ↦ hDTr x.property).clm_comp continuous_const)
+      fun x ↦ (hD x.property).2.2.2).clm_comp continuous_const)
   have hLf_apply (x : D) (c : K) : Lf x c = φ.negativeCoord (fderiv ℝ Tr x c) := rfl
   have hq0 : 0 ∈ hX.linearForwardTimes φ q :=
     IsAdaptedPseudoGradient.mem_linearForwardTimes_self (hX := hX)
@@ -306,34 +318,27 @@ theorem orientationMap_stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv
   have hwD : e w ∈ D := ⟨(hslice w hwe).1 hw, hwρ⟩
   have : PreconnectedSpace D := isPreconnected_iff_preconnectedSpace.1
     ((Submodule.convex (stableSlice g hf hq)).inter (convex_ball _ ρ)).isPreconnected
+  -- At a point of the disc, `Lf` is the normal coordinates read in the chart, on `K`.
+  have hLf_eq {y : M} (hye : y ∈ e.source) (hyW : y ∈ (negGradientFlow g hf).stableSet q)
+      (hy0 : 0 ∈ hX.linearForwardTimes φ y) (hyD : e y ∈ D) :
+      (Lf ⟨e y, hyD⟩ : K →ₗ[ℝ] _) = (P.symm.trans
+        ((stableSliceQuotientEquiv g hf hq hye hyW).symm.trans
+          (stableSetNormalEquiv g hf hXg hφ hyW))).toLinearMap := LinearMap.ext fun c ↦ by
+    rw [ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
+      Submodule.quotientEquivOfIsCompl_symm_apply,
+      stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk g hf hXg hφ hq hye hyW hy0 c,
+      hLf_apply]
   have hinj (x : D) : Function.Injective (Lf x) := by
-    obtain ⟨hxt, hye, hyW, h0⟩ := hD x.property
-    have key :=
-      stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk g hf hXg hφ hq hye hyW h0
-    have hval (c : K) : ((stableSliceQuotientEquiv g hf hq hye hyW).symm.trans
-        (stableSetNormalEquiv g hf hXg hφ hyW)) (P.symm c) = Lf x c := by
-      rw [Submodule.quotientEquivOfIsCompl_symm_apply, key, hLf_apply, e.right_inv hxt]
-    intro a b hab
-    exact P.symm.injective (LinearEquiv.injective _ ((hval a).trans (hab.trans (hval b).symm)))
-  have hS : (Lf ⟨e q, hqD⟩ : K →ₗ[ℝ] _) = (P.symm.trans
-      ((stableSliceQuotientEquiv g hf hq hqe hqq).symm.trans
-        (stableSetNormalEquiv g hf hXg hφ hqq))).toLinearMap := LinearMap.ext fun c ↦ by
-    rw [ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
-      Submodule.quotientEquivOfIsCompl_symm_apply,
-      stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk g hf hXg hφ hq hqe hqq hq0 c,
-      hLf_apply]
-  have hT : (Lf ⟨e w, hwD⟩ : K →ₗ[ℝ] _) = (P.symm.trans
-      ((stableSliceQuotientEquiv g hf hq hwe hw).symm.trans
-        (stableSetNormalEquiv g hf hXg hφ hw))).toLinearMap := LinearMap.ext fun c ↦ by
-    rw [ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
-      Submodule.quotientEquivOfIsCompl_symm_apply,
-      stableSliceQuotientEquiv_symm_trans_stableSetNormalEquiv_mk g hf hXg hφ hq hwe hw hw0 c,
-      hLf_apply]
-  have h := Orientation.map_eq_map_of_continuous hLf hinj hS hT (hι.trans P.finrank_eq)
-    (Orientation.map ι P o)
-  have hPo : Orientation.map ι P.symm (Orientation.map ι P o) = o := by
-    rw [← Orientation.map_symm, Equiv.symm_apply_apply]
-  simp only [Orientation.map_trans, hPo] at h ⊢
+    obtain ⟨hxt, hyW, h0, -⟩ := hD x.property
+    have hye := e.map_target hxt
+    have hyD : e (e.symm x) ∈ D := by rw [e.right_inv hxt]; exact x.property
+    have h := congrArg DFunLike.coe (hLf_eq hye hyW h0 hyD)
+    rw [ContinuousLinearMap.coe_coe, LinearEquiv.coe_toLinearMap] at h
+    rw [show x = ⟨e (e.symm x), hyD⟩ from Subtype.ext (e.right_inv hxt).symm, h]
+    exact LinearEquiv.injective _
+  have h := Orientation.map_eq_map_of_continuous hLf hinj (hLf_eq hqe hqq hq0 hqD)
+    (hLf_eq hwe hw hw0 hwD) (hι.trans P.finrank_eq) (Orientation.map ι P o)
+  simp only [Orientation.map_trans, Orientation.map_symm_map] at h ⊢
   exact h.symm
 
 /-- **The coorientations of a stable manifold are those of the normal coordinates.** Let `X` be an
