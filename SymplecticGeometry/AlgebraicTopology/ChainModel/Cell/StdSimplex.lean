@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
 public import TauCeti.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Analysis.Convex.Hull
+public import TauCeti.Geometry.Convex.ConvexSpace.ContractibleSpaceStdSimplex
+public import TauCeti.Geometry.Convex.ConvexSpace.LocallyPathConnectedSpaceStdSimplex
 import SymplecticGeometry.Data.Finset.Image
 import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
@@ -154,6 +156,16 @@ theorem stdSimplex_triangulation :
 @[simp]
 theorem coe_top_stdSimplex : (Subtype.val (⊤ : (stdSimplex ι).Idx) : Finset ι) = Finset.univ :=
   (rfl)
+
+instance : Nonempty (stdSimplex ι) :=
+  inferInstanceAs (Nonempty (Convexity.StdSimplex ℝ ι))
+
+/-- The standard simplex on `ι` is contractible, being convex. -/
+instance : ContractibleSpace (stdSimplex ι) :=
+  inferInstanceAs (ContractibleSpace (Convexity.StdSimplex ℝ ι))
+
+instance : LocallyPathConnectedSpace (stdSimplex ι) :=
+  inferInstanceAs (LocallyPathConnectedSpace (Convexity.StdSimplex ℝ ι))
 
 variable {ι}
 
