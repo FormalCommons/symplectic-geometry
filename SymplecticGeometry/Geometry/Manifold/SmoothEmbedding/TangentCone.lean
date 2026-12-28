@@ -8,7 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+import SymplecticGeometry.Geometry.Manifold.Immersion.Chart
 import SymplecticGeometry.Geometry.Manifold.TangentCone.LeftInverse
 
 /-!
@@ -23,12 +23,13 @@ is the range of the differential of `ι` at `x`
 differentiable map.
 
 In the charts `φ` at `x` and `ψ` at `ι x` in which `ι` reads `u ↦ A (u, 0)` for a linear
-isomorphism `A : E × F ≃ E''`, the map `g = φ⁻¹ ∘ fst ∘ A⁻¹ ∘ ψ` is differentiable at `ι x` and a
-left inverse of `ι` on the source of `φ`. So the differential of `ι` maps the tangent cone of the
-source of `φ`, everything since `N` has no boundary, onto the tangent cone of its image
-(`HasMFDerivWithinAt.image_mtangentConeAt_of_leftInvOn`). Since `ι` is a topological embedding,
-that image is the intersection of the range of `ι` with an open neighbourhood of `ι x`, and so has
-the tangent cone of the range there.
+isomorphism `A : E × F ≃ E''`, the map `g = φ⁻¹ ∘ fst ∘ A⁻¹ ∘ ψ`, that is `φ⁻¹` after the
+tangential coordinate `Manifold.IsImmersionAtOfComplement.tangentialCoord` of the slice chart, is
+differentiable at `ι x` and a left inverse of `ι` on the source of `φ`. So the differential of
+`ι` maps the tangent cone of the source of `φ`, everything since `N` has no boundary, onto the
+tangent cone of its image (`HasMFDerivWithinAt.image_mtangentConeAt_of_leftInvOn`). Since `ι` is
+a topological embedding, that image is the intersection of the range of `ι` with an open
+neighbourhood of `ι x`, and so has the tangent cone of the range there.
 
 ## Main results
 
@@ -60,35 +61,25 @@ theorem mtangentConeAt_range_eq_range_mfderiv (hι : IsSmoothEmbedding I J n ι)
   have hn1 : (1 : ℕ∞ω) ≤ n := ENat.one_le_iff_ne_zero_withTop.2 hn
   have : IsManifold I 1 N := IsManifold.of_le (n := n) hn1
   have : IsManifold J 1 M := IsManifold.of_le (n := n) hn1
-  let h := hι.isImmersion.isImmersionAt x
+  let h := (hι.isImmersion.isImmersionAt x).isImmersionAtOfComplement_complement
   set φ := h.domChart
-  set ψ := h.codChart
-  let r : E' →L[𝕜] E := (ContinuousLinearMap.fst 𝕜 E h.complement).comp
-    (h.equiv.symm : E' →L[𝕜] E × h.complement)
-  let g : M → N := (φ.extend I).symm ∘ r ∘ ψ.extend J
+  let g : M → N := (φ.extend I).symm ∘ h.tangentialCoord
   have hφ : φ ∈ IsManifold.maximalAtlas I 1 N :=
     IsManifold.maximalAtlas_subset_of_le hn1 h.domChart_mem_maximalAtlas
-  have hψ : ψ ∈ IsManifold.maximalAtlas J 1 M :=
-    IsManifold.maximalAtlas_subset_of_le hn1 h.codChart_mem_maximalAtlas
   have hxφ : x ∈ φ.source := h.mem_domChart_source
-  -- On the source of `φ`, `ι` reads `u ↦ A (u, 0)` in the charts, so `r` recovers `u`.
-  have hread : ∀ w ∈ φ.source, r (ψ.extend J (ι w)) = φ.extend I w := by
-    intro w hw
-    have hu : φ.extend I w ∈ (φ.extend I).target :=
-      (φ.extend I).map_source (by rwa [φ.extend_source])
-    have hw' : ψ.extend J (ι ((φ.extend I).symm (φ.extend I w))) = h.equiv (φ.extend I w, 0) :=
-      h.writtenInCharts hu
-    rw [φ.extend_left_inv hw] at hw'
-    rw [hw']
-    simp [r]
+  -- On the source of `φ`, the tangential coordinate of `ι` is `φ`, so `g` is a left inverse.
   have hgι : LeftInvOn g ι φ.source := fun w hw ↦ by
-    simp only [g, comp_apply, hread w hw, φ.extend_left_inv hw]
+    simp only [g, comp_apply, h.tangentialCoord_eq_domChart_extend hw]
+    -- `φ` abbreviates `h.domChart`, which the rewrite above brings in.
+    exact φ.extend_left_inv hw
   -- `g` is differentiable at `ι x`.
   have hgd : MDifferentiableAt J I g (ι x) := by
-    have hψd : MDifferentiableAt J 𝓘(𝕜, E) (r ∘ ψ.extend J) (ι x) :=
-      r.mdifferentiableAt.comp _ (ψ.mdifferentiableAt_extend hψ h.mem_codChart_source)
-    have hφs : MDifferentiableAt 𝓘(𝕜, E) I (φ.extend I).symm ((r ∘ ψ.extend J) (ι x)) := by
-      rw [comp_apply, hread x hxφ, ← mdifferentiableWithinAt_univ, ← I.range_eq_univ]
+    have hψd : MDifferentiableAt J 𝓘(𝕜, E) h.tangentialCoord (ι x) :=
+      (h.contMDiffOn_tangentialCoord.contMDiffAt
+        (h.codChart.open_source.mem_nhds h.mem_codChart_source)).mdifferentiableAt hn
+    have hφs : MDifferentiableAt 𝓘(𝕜, E) I (φ.extend I).symm (h.tangentialCoord (ι x)) := by
+      rw [h.tangentialCoord_eq_domChart_extend hxφ, ← mdifferentiableWithinAt_univ,
+        ← I.range_eq_univ]
       exact mdifferentiableWithinAt_extend_symm hφ
         ((φ.extend I).map_source (by rwa [φ.extend_source]))
     exact hφs.comp _ hψd
