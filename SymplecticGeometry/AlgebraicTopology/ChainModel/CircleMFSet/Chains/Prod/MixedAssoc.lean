@@ -360,9 +360,9 @@ theorem chainsCross_chainsCrossMFSet_assoc (w : PLCell.circle.orientation ⊤)
   refine MFSet.Family.chains_tensor_tensor_hom_ext fun a b c => ?_
   simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
     TensorProduct.assoc_tmul, LinearMap.lTensor_tmul, LinearMap.smul_apply]
-  -- The sign is written as the cast of an integer, as in `smul_chainsCross_tmul_chainsCrossMFSet_tmul`;
-  -- both sides are then rewritten by lemmas stated apart, as the steps exceed the heartbeat limit
-  -- of a single declaration.
+  -- The sign is written as the cast of an integer, as in
+  -- `smul_chainsCross_tmul_chainsCrossMFSet_tmul`; both sides are then rewritten by lemmas stated
+  -- apart, as the steps exceed the heartbeat limit of a single declaration.
   rewrite [← Int.cast_pow]
   refine (chainsCross_chainsCrossMFSet_assoc_tmul_tmul w hX'' hm hn hk hn' a b c).trans ?_
   exact (smul_chainsCross_tmul_chainsCrossMFSet_tmul w hX'' hk hn' a b c _).symm
