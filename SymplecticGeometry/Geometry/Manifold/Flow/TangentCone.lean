@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.TangentCone.Diffeomorph
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.MapQ
 import TauCeti.Dynamics.Flow.Diffeomorph
 import TauCeti.Geometry.Manifold.TangentCone.Diffeomorph
+import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 import TauCeti.LinearAlgebra.Dimension.RankNullity
 
@@ -64,7 +65,17 @@ In the namespace `Flow`:
 * `det_mapQ_mfderiv_comp_inverse_pos`: if moreover `Φ` is jointly `C¹`, `E` is
   finite-dimensional and the orbit of `y` stays in the source of `e` between the times `0` and
   `s`, the endomorphism of `E ⧸ L` induced by that reading of the differential of `Φ s` has
-  positive determinant, so that it preserves every orientation of `E ⧸ L`.
+  positive determinant, so that it preserves every orientation of `E ⧸ L`;
+* `orientation_map_mfderivQuotientEquiv_isSliceChart`: the same, stated with orientations, for the
+  map that `Φ s` induces on the normal spaces of `S`, read in `e` at both ends.
+
+In the namespace `TauCeti.IsSliceChart`:
+* `mfderivQuotientEquiv`: for a chart `e` of the maximal `C¹` atlas flattening `S` onto a closed
+  subspace `L`, the linear equivalence `[v] ↦ [de_y v]` from the normal space of `S` at a point
+  `y` of the source onto `E ⧸ L`, with its values on classes (`mfderivQuotientEquiv_mk`,
+  `mfderivQuotientEquiv_symm_mk`). It is Tau Ceti's `IsLocalDiffeomorphAt.mfderivQuotientEquiv` for
+  the chart, a local diffeomorphism by
+  `OpenPartialHomeomorph.isLocalDiffeomorphAt_of_mem_maximalAtlas`.
 
 ## Implementation notes
 
@@ -421,10 +432,10 @@ noncomputable def _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv
     (hslice : IsSliceChart e (L : Set E) S) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
     (hL : IsClosed (L : Set E)) (hye : y ∈ e.source) (hy : y ∈ S) :
     (TangentSpace 𝓘(ℝ, E) y ⧸ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S y)) ≃ₗ[ℝ] E ⧸ L :=
-  Submodule.Quotient.equiv _ L (LinearEquiv.ofBijective
-      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y).toLinearMap (isInvertible_mfderiv_chart he hye).bijective) <| by
-    rw [hslice.span_mtangentConeAt_eq_comap one_ne_zero he hL hye hy]
-    exact Submodule.map_comap_eq_of_surjective (isInvertible_mfderiv_chart he hye).surjective L
+  (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).mfderivQuotientEquiv
+    (D := fun x ↦ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) S x) : Submodule ℝ E))
+    (D' := fun _ ↦ L) one_ne_zero
+    (hslice.span_mtangentConeAt_eq_comap one_ne_zero he hL hye hy)
 
 /-- The equivalence `IsSliceChart.mfderivQuotientEquiv` sends the class of `v` to the class of
 `de_y v`. -/
@@ -433,8 +444,11 @@ theorem _root_.TauCeti.IsSliceChart.mfderivQuotientEquiv_mk
     (hslice : IsSliceChart e (L : Set E) S) (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
     (hL : IsClosed (L : Set E)) (hye : y ∈ e.source) (hy : y ∈ S) (v : TangentSpace 𝓘(ℝ, E) y) :
     hslice.mfderivQuotientEquiv he hL hye hy (Submodule.Quotient.mk v) =
-      Submodule.Quotient.mk (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y v) :=
-  (rfl)
+      Submodule.Quotient.mk (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e y v) := by
+  rw [TauCeti.IsSliceChart.mfderivQuotientEquiv]
+  -- Tau Ceti's lemma states the target as a quotient of `TangentSpace 𝓘(ℝ, E) (e y)`, this goal
+  -- as one of `E`; the two are the same type by definition, so `rw` fails where `exact` succeeds.
+  exact (e.isLocalDiffeomorphAt_of_mem_maximalAtlas he hye).mfderivQuotientEquiv_mk one_ne_zero _ v
 
 /-- The inverse of `IsSliceChart.mfderivQuotientEquiv` sends the class of `v` to the class of
 the image of `v` under the inverse of `de_y`. -/

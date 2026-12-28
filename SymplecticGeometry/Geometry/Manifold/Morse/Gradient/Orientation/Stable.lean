@@ -24,8 +24,23 @@ maximal atlas when `q` is a nondegenerate critical point
 normal space of the stable set at a point is then read in such a chart as `E ⧸ L`.
 
 This file shows that the flow preserves the orientations of `E ⧸ L` so read, as long as the orbit
-stays in the source of the chart: this is what makes a coorientation of the stable set read near
-`q` independent of the time at which it is read. No assumption is made on `g` near `q`.
+stays in the source of the chart, and builds from it the coorientations of the stable set: for an
+orientation `o` of the unstable tangent space at a nondegenerate critical point `q`, an
+orientation of the normal space of the stable set of `q` at each of its points. No assumption is
+made on `g` near `q`.
+
+## Main definitions
+
+* `SymplecticGeometry.stableSliceChart g hf hq`: a chart of the maximal `C¹` atlas at `q` that
+  flattens the stable set of `q` onto the subspace `SymplecticGeometry.stableSlice g hf hq`,
+  chosen once and for all;
+* `SymplecticGeometry.stableSliceOrientation g hf hq o`: the orientation of
+  `E ⧸ stableSlice g hf hq` that `o` induces through the normal space of the stable set at `q`;
+* `SymplecticGeometry.stableCoorientationAt g hf hq o hz s`: the orientation of the normal space at
+  a point `z` of the stable set obtained by flowing `z` for the time `s` and reading the normal
+  space at the image in `stableSliceChart g hf hq`;
+* `SymplecticGeometry.stableCoorientation g hf hq o hz`: the coorientation of the stable set at
+  `z`, the reading at a time from which the orbit of `z` stays in the source of the chart.
 
 ## Main results
 
@@ -34,6 +49,14 @@ stays in the source of the chart: this is what makes a coorientation of the stab
   such that the orbit of `y` stays in the source of `e` between the times `0` and `s`, the
   differential of the time-`s` map at `y`, read in `e` at both ends, maps `L` into itself and
   induces an endomorphism of `E ⧸ L` of positive determinant.
+* `SymplecticGeometry.stableCoorientation_self`: at `q`, the coorientation is the image of `o`
+  under `SymplecticGeometry.unstableTangentEquivQuotientStable`;
+* `SymplecticGeometry.stableCoorientation_neg`: reversing `o` reverses the coorientation;
+* `SymplecticGeometry.stableCoorientation_negGradientFlow`: the maps that the flow induces on the
+  normal spaces (`Flow.mfderivQuotientEquiv`) carry the coorientation at `z` to the coorientation
+  at its image;
+* `SymplecticGeometry.stableCoorientation_eq`: the coorientation at `z` is the reading at any time
+  from which the orbit of `z` stays in the source of `stableSliceChart g hf hq`.
 
 ## Implementation notes
 
@@ -45,6 +68,21 @@ between `0` and `s` form a continuous family of invertible maps starting at the 
 their determinants keep the sign of the determinant at time `0`. Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.isOrientationPreservingAt_flow` applies that lemma to the flow
 of an adapted pseudo-gradient, on the whole tangent space.
+
+The coorientations follow the pattern of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.stableNormal`
+and `TauCeti.IsAdaptedPseudoGradient.stableNormalOrientation`
+(`TauCeti.Geometry.Manifold.Morse.Stable.Frame`,
+`TauCeti.Geometry.Manifold.Morse.Stable.Orientation.Basic`): the normal space at a point of the
+stable set is read in a chart at `q` after flowing the point close to `q`. There the chart is a
+Morse chart in which the field is linear, so readings at different times differ by positive
+scalars; here the chart is any slice chart, and the readings at different times are compared by
+`SymplecticGeometry.det_mapQ_mfderiv_negGradientFlow_pos`, in its form for orientations
+`Flow.orientation_map_mfderivQuotientEquiv_isSliceChart`.
+
+## References
+
+* [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math. 24 (2006),
+  127–159][Weber2006], §3.4 (coorientations of the stable manifolds).
 -/
 
 public section
@@ -87,6 +125,11 @@ theorem det_mapQ_mfderiv_negGradientFlow_pos (hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
     L.isClosed_of_finiteDimensional hy hye (hsrc s right_mem_uIcc)
   exact ⟨hL, Flow.det_mapQ_mfderiv_comp_inverse_pos hΦ hS he hslice hy hsrc hL⟩
 
+/-- A critical point of `f`, fixed by the negative gradient flow, lies in its own stable set. -/
+theorem self_mem_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q : M}
+    (hq : q ∈ criticalPoints 𝓘(ℝ, E) f) : q ∈ Flow.stableSet (negGradientFlow g hf) q :=
+  Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hq)
+
 section Coorientation
 
 /-! ### The coorientations -/
@@ -96,13 +139,15 @@ variable (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q : M}
 
 include hq
 
+/-- At a nondegenerate critical point `q`, some chart of the maximal `C¹` atlas at `q` flattens
+the stable set of `q` onto a subspace of the model
+(`exists_submodule_forall_isSliceChart_stableSet_negGradientFlow`, at the point `q`). -/
 theorem exists_isSliceChart_stableSet_negGradientFlow_self :
     ∃ L : Submodule ℝ E, ∃ e : OpenPartialHomeomorph M E, q ∈ e.source ∧
       e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M ∧
       IsSliceChart e (L : Set E) (Flow.stableSet (negGradientFlow g hf) q) := by
   obtain ⟨L, -, h⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow g hf hq
-  exact ⟨L, h 1 hf q (Flow.self_mem_stableSet_iff.2
-    (negGradientFlow_eq_self g hf hq.mem_criticalPoints))⟩
+  exact ⟨L, h 1 hf q (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)⟩
 
 /-- The subspace of the model onto which `stableSliceChart g hf hq` flattens the stable set of
 `q`. -/
@@ -115,13 +160,17 @@ the coorientations of the stable set are read in it near `q`. -/
 noncomputable def stableSliceChart : OpenPartialHomeomorph M E :=
   (exists_isSliceChart_stableSet_negGradientFlow_self g hf hq).choose_spec.choose
 
+/-- The point `q` lies in the source of `stableSliceChart g hf hq`. -/
 theorem mem_stableSliceChart_source : q ∈ (stableSliceChart g hf hq).source :=
   (exists_isSliceChart_stableSet_negGradientFlow_self g hf hq).choose_spec.choose_spec.1
 
+/-- The chart `stableSliceChart g hf hq` belongs to the maximal `C¹` atlas. -/
 theorem stableSliceChart_mem_maximalAtlas :
     stableSliceChart g hf hq ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
   (exists_isSliceChart_stableSet_negGradientFlow_self g hf hq).choose_spec.choose_spec.2.1
 
+/-- The chart `stableSliceChart g hf hq` flattens the stable set of `q` onto
+`stableSlice g hf hq`. -/
 theorem isSliceChart_stableSliceChart :
     IsSliceChart (stableSliceChart g hf hq) (stableSlice g hf hq : Set E)
       (Flow.stableSet (negGradientFlow g hf) q) :=
@@ -147,16 +196,24 @@ noncomputable def stableSliceOrientation
     Orientation ℝ (E ⧸ stableSlice g hf hq) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) :=
   (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
     (stableSliceQuotientEquiv g hf hq (mem_stableSliceChart_source g hf hq)
-      (Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hq.mem_criticalPoints)))
+      (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))
 
-theorem self_mem_stableSet_negGradientFlow : q ∈ Flow.stableSet (negGradientFlow g hf) q :=
-  Flow.self_mem_stableSet_iff.2 (negGradientFlow_eq_self g hf hq.mem_criticalPoints)
+/-- The equivalence `stableSliceQuotientEquiv g hf hq hye hy` sends the class of `v` to the class
+of the image of `v` under the differential of `stableSliceChart g hf hq` at `y`. -/
+@[simp]
+theorem stableSliceQuotientEquiv_mk {y : M} (hye : y ∈ (stableSliceChart g hf hq).source)
+    (hy : y ∈ Flow.stableSet (negGradientFlow g hf) q) (v : TangentSpace 𝓘(ℝ, E) y) :
+    stableSliceQuotientEquiv g hf hq hye hy (Submodule.Quotient.mk v) =
+      Submodule.Quotient.mk (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (stableSliceChart g hf hq) y v) :=
+  TauCeti.IsSliceChart.mfderivQuotientEquiv_mk _ _ _ _ _ v
 
+/-- The quotient of the model by `stableSlice g hf hq` has dimension the Morse index of `q`: it is
+isomorphic to the normal space of the stable set at `q`, hence to the unstable tangent space. -/
 theorem finrank_quotient_stableSlice :
     Module.finrank ℝ (E ⧸ stableSlice g hf hq) = manifoldMorseIndex 𝓘(ℝ, E) f q :=
   ((unstableTangentEquivQuotientStable g hf hq).trans (stableSliceQuotientEquiv g hf hq
     (mem_stableSliceChart_source g hf hq)
-      (self_mem_stableSet_negGradientFlow g hf hq))).finrank_eq.symm.trans
+      (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints))).finrank_eq.symm.trans
     (finrank_unstableTangent hq)
 
 variable {g hf} in
@@ -186,7 +243,7 @@ noncomputable def stableCoorientationAt
 
 /-- The readings at times `s` and `d + s`, `0 ≤ d`, agree when the orbit stays in the source of
 the chart after time `s`. -/
-theorem stableCoorientationAt_add
+private theorem stableCoorientationAt_add
     (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) {z : M}
     (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) {s d : ℝ} (hd : 0 ≤ d) {w w' : M}
     (hw : negGradientFlow g hf s z = w) (hw' : negGradientFlow g hf (d + s) z = w')
@@ -267,7 +324,7 @@ stable set at `q` by `unstableTangentEquivQuotientStable`, the restriction to th
 space of the quotient map. -/
 theorem stableCoorientation_self
     (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q))) :
-    stableCoorientation g hf hq o (self_mem_stableSet_negGradientFlow g hf hq) =
+    stableCoorientation g hf hq o (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints) =
       o.map _ (unstableTangentEquivQuotientStable g hf hq) := by
   have hfix := negGradientFlow_eq_self g hf hq.mem_criticalPoints
   rw [stableCoorientation_eq g hf hq o _ (hfix 0) fun u _ ↦ by
