@@ -234,17 +234,11 @@ theorem cospanHom_comp {j j' k l : J} (f : j ⟶ k) (g : j' ⟶ k) (a : k ⟶ l)
   refine CircleCell.hom_ext hb (funext fun n => ?_)
   rw [cospanHom_shift_apply, cospanHom_shift_apply, ← hb, F.map_comp, F.map_comp,
     comp_shift_apply, comp_shift_apply]
-  -- The two shifts of `F.map a` are taken at the same point of the cell of the common index.
-  have key : ∀ (x x' : (F.obj k).base.ι) (hx : x = x') (p : (F.obj k).base.cell x)
-      (p' : (F.obj k).base.cell x'),
-      eqToHom (congrArg (F.obj k).base.cell hx) p = p' →
-        Hom.shift (F.map a) x p = Hom.shift (F.map a) x' p' := by
-    rintro x _ rfl p _ rfl
-    rw [eqToHom_refl, CategoryTheory.id_apply]
-  rw [key ((Hom.base (F.map f)).map i) ((Hom.base (F.map g)).map i') h _ _ ?_]
-  · abel
-  · -- The isomorphism of cells of `F.map g` at `i'`, after the inverse of the one along `g`, is
-    -- the identification of the cells of the two equal indices.
+  -- The two shifts of `F.map a` are taken at the same point of the cell of the common index: the
+  -- isomorphism of cells of `F.map g` at `i'`, after the inverse of the one along `g`, is the
+  -- identification of the cells of the two equal indices.
+  have hcell : eqToHom (congrArg (F.obj k).base.cell h) ((F.map f).base.iso i n) =
+      (F.map g).base.iso i' ((c.cospanHom f g h).baseIso n) := by
     have hg : inv (MFSet.cellMap (F ⋙ baseFunctor) g h.symm) ≫ ((F ⋙ baseFunctor).map g).iso i' =
         eqToHom (congrArg (F.obj k).base.cell h) := by
       rw [MFSet.cellMap_def, IsIso.inv_comp, inv_eqToHom, Category.assoc, IsIso.inv_hom_id,
@@ -254,6 +248,9 @@ theorem cospanHom_comp {j j' k l : J} (f : j ⟶ k) (g : j' ⟶ k) (a : k ⟶ l)
     rw [cospanHom_baseIso, CategoryTheory.comp_apply, MFSet.cellMap_rfl]
     -- The morphisms of bases of `F ⋙ baseFunctor` are those of `F` (`baseFunctor_map`).
     exact hn.symm
+  rw [← (F.obj k).base.apply_eqToHom_cell (Hom.shift (F.map a)) (j' := (F.map f).base.map i)
+    (j := (F.map g).base.map i') h, hcell]
+  abel
 
 variable [IsFilteredOrEmpty J]
 
