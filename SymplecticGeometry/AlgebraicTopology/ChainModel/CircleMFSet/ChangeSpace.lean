@@ -18,7 +18,10 @@ face shifts as `Y`, space `E`, and maps `e ∘ Y.map i`:
 its circle cells are those of `Y` composed with `e` (`SymplecticGeometry.CircleCell.postcomp`,
 `SymplecticGeometry.CircleMFSet.circleCell_changeSpace`). The morphism
 `SymplecticGeometry.CircleMFSet.toChangeSpace` from `Y` to it has map of spaces `e`, the identity
-of the bases, and shifts `0`.
+of the bases, and shifts `0`. Every morphism `f : Y ⟶ Y'` factors through the change of space
+of `Y` along its map of spaces: `f` is `toChangeSpace` followed by
+`SymplecticGeometry.CircleMFSet.fromChangeSpace f`, whose map of spaces is the identity
+(`SymplecticGeometry.CircleMFSet.toChangeSpace_comp_fromChangeSpace`).
 
 Pardon embeds an $S^1$-MF-set into a saturated one by first enlarging its space
 [Pardon2016, §8.7]; this is that step.
@@ -28,6 +31,14 @@ Pardon embeds an $S^1$-MF-set into a saturated one by first enlarging its space
 * `SymplecticGeometry.CircleMFSet.changeSpace`: the circle MF-set with the space changed along
   `e`.
 * `SymplecticGeometry.CircleMFSet.toChangeSpace`: the morphism from `Y` to it.
+* `SymplecticGeometry.CircleMFSet.fromChangeSpace`: a morphism `f : Y ⟶ Y'`, read as a morphism
+  from the change of space of `Y` along the map of spaces of `f`, with the identity as map of
+  spaces.
+
+## Main results
+
+* `SymplecticGeometry.CircleMFSet.toChangeSpace_comp_fromChangeSpace`: every morphism factors
+  through the change of space along its map of spaces.
 
 ## References
 
@@ -115,6 +126,51 @@ theorem toChangeSpace_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
 /-- The morphism from `Y` to the circle MF-set with changed space is injective on indices. -/
 theorem toChangeSpace_injective : Function.Injective (Hom.base (Y.toChangeSpace e he hE)).map :=
   fun i j h => by rwa [toChangeSpace_base, MFSet.id_map, MFSet.id_map] at h
+
+section FromChangeSpace
+
+variable {Y} {Y' : CircleMFSet.{v}} (f : Y ⟶ Y')
+
+/-- A morphism `f : Y ⟶ Y'` of circle MF-sets, as a morphism to `Y'` from the circle MF-set
+obtained from `Y` by changing its space along the map of spaces of `f`: the identity of
+`Y'.space` as map of spaces, and the morphism of bases and the shifts of `f`. -/
+@[expose]
+def fromChangeSpace :
+    Y.changeSpace (Hom.spaceMap f) (Hom.spaceMap_smul f) Y'.hasPrincipalOrbitBundle ⟶ Y' where
+  spaceMap := ContinuousMap.id Y'.space
+  spaceMap_smul _ _ := rfl
+  base := Hom.base (Y := Y) f
+  shift := Hom.shift (Y := Y) f
+  isPLMap_shift := Hom.isPLMap_shift (Y := Y) f
+  smul_map := Hom.smul_map (Y := Y) f
+
+@[simp]
+theorem fromChangeSpace_spaceMap :
+    Hom.spaceMap (fromChangeSpace f) = ContinuousMap.id Y'.space :=
+  (rfl)
+
+@[simp]
+theorem fromChangeSpace_base : Hom.base (fromChangeSpace f) = Hom.base f :=
+  (rfl)
+
+@[simp]
+theorem fromChangeSpace_shift_apply (i : Y.base.ι) (n : Y.base.cell i) :
+    Hom.shift (fromChangeSpace f) i n = Hom.shift f i n :=
+  (rfl)
+
+/-- Every morphism `f : Y ⟶ Y'` of circle MF-sets factors through the change of space of `Y`
+along its map of spaces, by a morphism whose map of spaces is the identity. -/
+@[simp]
+theorem toChangeSpace_comp_fromChangeSpace :
+    Y.toChangeSpace (Hom.spaceMap f) (Hom.spaceMap_smul f) Y'.hasPrincipalOrbitBundle ≫
+      fromChangeSpace f = f :=
+  hom_ext
+    (by
+      rw [comp_spaceMap, fromChangeSpace_spaceMap, toChangeSpace_spaceMap]
+      exact ContinuousMap.id_comp _)
+    (by rw [comp_base, fromChangeSpace_base, toChangeSpace_base, Category.id_comp])
+
+end FromChangeSpace
 
 end CircleMFSet
 
