@@ -192,24 +192,22 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum
     exact ⟨fun z hz y hy hyp ↦ hpA z hz ⟨_, hball z y hy, hyp⟩,
       fun z hz y hy hyp ↦ hpB z hz ⟨_, hball z y hy, hyp⟩⟩
   -- The sum over the spheres of `T` splits along the trees.
-  set φ : (OnePoint ℂ → M) → sphericalClasses M 1 := fun f ↦
-    if hf : Continuous f then sphericalClass ⟨f, hf⟩ else 0
-  have hφ : ∀ (f : OnePoint ℂ → M) (hf : Continuous f), φ f = sphericalClass ⟨f, hf⟩ :=
-    fun f hf ↦ by simp only [φ, hf, dite_true]
-  rw [hw k, hcl, Finset.sum_congr rfl fun a _ ↦ (hφ (u a) _).symm,
-    hT.sum_eq hL SA fA hfA hrA hwA SB fB hfB hrB hwB φ, hφ L.w₀ L.contMDiff.continuous,
+  rw [hw k, hcl,
+    Finset.sum_congr rfl fun a _ ↦ (sphericalClassFun_of_continuous (v := u a) _).symm,
+    hT.sum_eq hL SA fA hfA hrA hwA SB fB hfB hrB hwB sphericalClassFun,
+    sphericalClassFun_of_continuous L.contMDiff.continuous,
     add_assoc]
   congr 2
   · refine Finset.sum_congr rfl fun z _ ↦ ?_
     obtain ⟨hwz, hz⟩ := hkA z
     refine (sphericalClass_sphereCutDisc_spherePinch_congr h (w k) _ hρ (hrootA z).symm _
       hwz).trans (hz.trans ?_)
-    exact Finset.sum_congr rfl fun j _ ↦ (hφ _ _).symm
+    exact Finset.sum_congr rfl fun j _ ↦ (sphericalClassFun_of_continuous _).symm
   · refine Finset.sum_congr rfl fun z _ ↦ ?_
     obtain ⟨hwz, hz⟩ := hkB z
     refine (sphericalClass_sphereCutDisc_spherePinch_congr h ((w k).comp τ) _ hρ
       (hrootB z).symm _ hwz).trans (hz.trans ?_)
-    exact Finset.sum_congr rfl fun j _ ↦ (hφ _ _).symm
+    exact Finset.sum_congr rfl fun j _ ↦ (sphericalClassFun_of_continuous _).symm
 
 end SymplecticGeometry.Floer.Trajectory
 
