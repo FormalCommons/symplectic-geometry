@@ -58,6 +58,8 @@ In the namespace `Flow`:
   `brokenTrajectoryLevelPoint_brokenRecordThrough_value_point`,
   `brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest`: its points on the levels of the
   points of the broken trajectory.
+* `exists_eq_of_brokenTrajectoryLevelPoint_brokenRecordThrough_eq`: the only rest points through
+  which it passes are those of the chain.
 * `continuousOn_brokenRecordThrough`: it is continuous in the points `z s`.
 * `eq_brokenRecordThrough_of_brokenTrajectoryLevelPoint_mem`: a point of the space whose points on
   levels `b s` lie on trajectories from `x s` to `x (s + 1)` is the record through them.
@@ -202,6 +204,39 @@ theorem brokenTrajectoryLevelPoint_brokenRecordThrough_value_rest [T2Space M]
       (brokenRecordThrough φ f c x z) (f (x j)) = x j :=
   brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc
     (Or.inl ⟨j, rfl⟩)
+
+omit [T1Space M] in
+/-- **The record through points of the strata passes only through the rest points of its chain.**
+On levels `c` dense between `f (x (k + 1))` and `f (x 0)`, none of which is a value `f (x j)`, if
+the point of the record through the points `z s` on the level of a rest point `q` is `q`, then `q`
+is one of the `x j`. -/
+theorem exists_eq_of_brokenTrajectoryLevelPoint_brokenRecordThrough_eq [T2Space M]
+    (hdense : Ioo (f (x (Fin.last (k + 1)))) (f (x 0)) ⊆ closure (range c))
+    (hxc : ∀ j t, φ t (x j) = x j)
+    (hz : ∀ s, z s ∈ φ.unstableSet (x s.castSucc) ∩ φ.stableSet (x s.succ))
+    (hc : ∀ i : c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0)), ∀ j, c i ≠ f (x j))
+    {q : M} (hq : ∀ t, φ t q = q)
+    (h : φ.brokenTrajectoryLevelPoint f (x 0) (x (Fin.last (k + 1)))
+      ((c ⁻¹' Ioo (f (x (Fin.last (k + 1)))) (f (x 0))).domRestrict c)
+      (brokenRecordThrough φ f c x z) (f q) = q) :
+    ∃ j, x j = q := by
+  have hW := brokenRecordThrough_mem_brokenTrajectorySpace hf hstrict hxne hxc hz hc
+  rcases le_or_gt (f (x 0)) (f q) with hp | hp
+  · exact ⟨0, (brokenTrajectoryLevelPoint_of_apply_le hp).symm.trans h⟩
+  rcases le_or_gt (f q) (f (x (Fin.last (k + 1)))) with hr | hr
+  · exact ⟨_, (brokenTrajectoryLevelPoint_of_le_apply hf hstrict
+      (mem_brokenTrajectorySpace.1 hW).2 hr).symm.trans h⟩
+  -- The record meets the level `f q` at a rest point of the chain or on the orbit of some `z s`.
+  obtain ⟨m, hm, hfm⟩ := exists_value_eq_of_chain hf hz (a := f q) ⟨hr.le, hp.le⟩
+  rw [← hfm, brokenTrajectoryLevelPoint_brokenRecordThrough hf hstrict hxne hdense hxc hz hc hm]
+    at h
+  rcases hm with ⟨j, hj⟩ | ⟨s, t, hst⟩
+  · exact ⟨j, hj.trans h⟩
+  -- A point of the orbit of `z s` that is a rest point would be both ends of that trajectory.
+  have hu := (apply_mem_unstableSet_iff φ t).2 (hz s).1
+  have hs' := (apply_mem_stableSet_iff φ t).2 (hz s).2
+  rw [hst, h] at hu hs'
+  exact absurd (eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hq ⟨hu, hs'⟩) (hxne s)
 
 /-- **The record through points of the strata is continuous in the points.** For a continuous
 `f` that decreases strictly along each orbit that `φ` moves, and a chain `x` whose consecutive
