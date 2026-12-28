@@ -128,7 +128,7 @@ with its action, and the points of its cells are pairs. -/
 def prodMFSet : CircleMFSet.{v} where
   base := Y.base.prod M
   space := Y.space
-  exists_principalBundle := Y.exists_principalBundle
+  hasPrincipalOrbitBundle := Y.hasPrincipalOrbitBundle
   map p := (Y.map p.1).comp ContinuousMap.fst
   faceShift p s x :=
     Y.faceShift p.1 s.1 (PLCell.faceProdIso (Y.base.cell p.1) (M.cell p.2) s.1 s.2 x).1
@@ -375,11 +375,8 @@ for `f : Y ⟶ Y'` and `g : M ⟶ M'`, the comparison carries the forgetful imag
 theorem forget_map_prodMFSetMap_comp_forgetProdMFSetIso_hom (f : Y ⟶ Y') (g : M ⟶ M') :
     forget.map (prodMFSetMap f g) ≫ (forgetProdMFSetIso Y' M').hom =
       (forgetProdMFSetIso Y M).hom ≫ MFSet.prodMap (forget.map f) g :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso f g p
+  MFSet.hom_hext (fun _ => rfl) fun p =>
+    heq_of_eq (prodMFSetMap_toMFSet_iso_comp_prodCellTotalIso f g p)
 
 /-! ### The associator -/
 
@@ -609,12 +606,10 @@ theorem forgetProdMFSetIso_hom_comp_prodAssoc_hom :
         MFSet.prodMap (forgetProdMFSetIso Y M).hom (𝟙 M') ≫
           (MFSet.prodAssoc (forget.obj Y) M M').hom =
       forget.map (prodMFSetAssoc Y M M').hom ≫ (forgetProdMFSetIso Y (M.prod M')).hom :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- The `eqToHom` is along an equality of indices that holds by definition, which `rw` does not
-    -- see through; the two sides then agree with those of the step up to the definitions of the
-    -- isomorphisms of cells of the morphisms involved.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodCellTotalIso_comp_prod_comp_prodAssoc Y M M' p
+  -- The two sides agree with those of the step up to the definitions of the isomorphisms of
+  -- cells of the morphisms involved.
+  MFSet.hom_hext (fun _ => rfl) fun p =>
+    heq_of_eq (prodCellTotalIso_comp_prod_comp_prodAssoc Y M M' p)
 
 /-- The step of `forgetProdMFSetIso_hom_comp_prodPoint_hom` at an index `p`, checked on points:
 both sides send `((n, *), u)` to `(n, u)`. -/
@@ -650,10 +645,7 @@ of MF-sets is the forgetful image of the right unitor `prodMFSetPoint`. -/
 theorem forgetProdMFSetIso_hom_comp_prodPoint_hom :
     (forgetProdMFSetIso Y MFSet.point).hom ≫ (MFSet.prodPoint (forget.obj Y)).hom =
       forget.map (prodMFSetPoint Y).hom :=
-  MFSet.hom_ext (fun _ => rfl) fun p => by
-    -- As in `forgetProdMFSetIso_hom_comp_prodAssoc_hom`.
-    erw [eqToHom_refl, Category.comp_id]
-    exact prodCellTotalIso_comp_prodPoint_hom_iso Y p
+  MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq (prodCellTotalIso_comp_prodPoint_hom_iso Y p)
 
 /-! ### The right action of MF-sets on circle MF-sets -/
 
