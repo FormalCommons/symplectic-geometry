@@ -53,6 +53,28 @@ collared base up to isomorphism. These two statements, and their proofs, follow
 `SymplecticGeometry.MFSet.exists_extension_of_iso` and
 `SymplecticGeometry.MFSet.isSaturated_iff_of_forall_nonempty_iso`.
 
+Every circle MF-set `Y` in `CircleMFSet.{0}` whose bases are collared embeds, injectively on
+indices, into a saturated one (`SymplecticGeometry.CircleMFSet.exists_saturated_embedding`). The
+proof first changes the space of `Y` (`SymplecticGeometry.CircleMFSet.changeSpace`) along the map
+`y ↦ vertex 0 (Sum.inl y)` into Tau Ceti's Milnor total space `TauCeti.MilnorTotalSpace` of
+`Y.space ⊕ Circle`. That space is contractible since `Y.space ⊕ Circle` is nonempty
+(`TauCeti.MilnorTotalSpace.instContractibleSpace`), and its orbit projection is a principal bundle
+(`SymplecticGeometry.HasPrincipalOrbitBundle.sum_self`,
+`SymplecticGeometry.exists_principalBundle_milnorTotalSpace`). Over this fixed space it then
+attaches, stage after stage, a circle cell along every morphism into the current stage from the
+boundary of a circle cell over a collared member of `SymplecticGeometry.PLCell.representative`
+(`SymplecticGeometry.CircleMFSet.attachCells`), and takes the colimit of the stages
+(`SymplecticGeometry.CircleMFSet.filteredColimit`). A morphism from the boundary of a cell into the
+colimit factors through a stage (`SymplecticGeometry.CircleMFSet.exists_comp_ofSequenceι_eq`) and
+extends over the faces in the next one, so the colimit is saturated by the criterion above, applied
+to the circle cells over the members of `PLCell.representative`, which represent every circle cell
+up to isomorphism (`SymplecticGeometry.CircleCell.exists_nonempty_iso_representative`). This
+proof adapts that of `SymplecticGeometry.MFSet.exists_saturated_embedding` to circle MF-sets; the
+change of space is the step of Pardon's construction [Pardon2016, §8.7] that the MF-sets do not
+need. Each stage is carried with a homeomorphism of its space onto the Milnor total space, which is
+the identity in fact, so that the cells attached at each stage are circle cells into that one
+space.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.IsSaturated`: a circle MF-set is saturated.
@@ -71,12 +93,16 @@ collared base up to isomorphism. These two statements, and their proofs, follow
   `SymplecticGeometry.CircleMFSet.isSaturated_iff_of_forall_nonempty_iso`: the extension property
   is invariant under isomorphism of circle cells, and saturation is tested on a family of circle
   cells that represents every circle cell with collared base up to isomorphism.
+* `SymplecticGeometry.CircleCell.exists_nonempty_iso_representative`: every circle cell is
+  isomorphic to one over a member of `PLCell.representative`.
+* `SymplecticGeometry.CircleMFSet.exists_saturated_embedding`: every circle MF-set with collared
+  bases embeds into a saturated one.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1 (numbered as
-  in arXiv:1309.2370v6)
+  in arXiv:1309.2370v6) and the construction of §8.7
 -/
 
 public section
@@ -301,6 +327,7 @@ private def stageCocone : SpaceCocone (Functor.ofSequence (stageMap hE v hv)) E 
   SpaceCocone.ofSequence _ (fun n => (stage hE v hv n).snd.val.toContinuousMap)
     (fun n => (stage hE v hv n).snd.property) fun n x => by
       rw [stageMap, Stage.toNext_spaceMap]
+      -- The homeomorphism of the stage `n + 1` is `Homeomorph.refl E`, by `Stage.next`.
       rfl
 
 /-- The colimit of the stages. -/
@@ -361,7 +388,14 @@ private theorem exists_saturated_embedding_of_contractible [ContractibleSpace E]
 end Embedding
 
 /-- Every circle MF-set `Y` whose bases have collared cells embeds into a saturated circle MF-set:
-there is a morphism `Y ⟶ Z`, injective on indices, into a saturated circle MF-set `Z`. -/
+there is a morphism `Y ⟶ Z`, injective on indices, into a saturated circle MF-set `Z`. The space of
+`Z` is the Milnor total space of `Y.space ⊕ Circle`, and the map of spaces of the morphism is
+`y ↦ vertex 0 (Sum.inl y)`. This is the embedding of Pardon's construction [Pardon2016, §8.7], for
+the circle cells and the saturation `SymplecticGeometry.CircleMFSet.IsSaturated` of this library,
+which are not Pardon's (`ERRATA.md`). It is stated for circle MF-sets whose spaces are in `Type`,
+where the Milnor total space of `Y.space ⊕ Circle` lies with the cells attached to it. The
+hypothesis on the bases is needed, since the bases
+of a saturated circle MF-set are collared. -/
 theorem exists_saturated_embedding (Y : CircleMFSet.{0}) (hY : Y.base.HasCollaredCells) :
     ∃ (Z : CircleMFSet.{0}) (f : Y ⟶ Z), Function.Injective (Hom.base f).map ∧ Z.IsSaturated :=
   exists_saturated_embedding_of_contractible
