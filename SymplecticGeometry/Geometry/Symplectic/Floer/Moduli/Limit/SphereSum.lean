@@ -365,19 +365,11 @@ with those of the families `V (some k)`. -/
 theorem hasSameSpheres_sumElim_sigma_option {α : Option κ → Type*}
     (V : (i : Option κ) → α i → OnePoint ℂ → M) :
     HasSameSpheres (Sum.elim (V none) (Sigma.uncurry fun k : κ ↦ V (some k)))
-      (Sigma.uncurry V) := by
-  convert hasSameSpheres_comp_of_injective (Sigma.uncurry V)
-    (g := Sum.elim (fun a ↦ ⟨none, a⟩) fun x : Σ k, α (some k) ↦ ⟨some x.1, x.2⟩) ?_ ?_ using 1
-  · funext x
-    rcases x with x | x <;> rfl
-  · rintro (a | ⟨k, a⟩) (b | ⟨l, b⟩) h <;>
-      simp only [Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff, Option.some.injEq, reduceCtorEq,
-        false_and, heq_eq_eq, true_and] at h
-    · rw [h]
-    · obtain ⟨rfl, h⟩ := h
-      rw [eq_of_heq h]
-  · rintro ⟨_ | k, a⟩ -
-    exacts [⟨.inl a, rfl⟩, ⟨.inr ⟨k, a⟩, rfl⟩]
+      (Sigma.uncurry V) :=
+  ((hasSameSpheres_comp_equiv (Sigma.uncurry fun _ : PUnit.{1} ↦ V none)
+      (Equiv.uniqueSigma fun _ : PUnit.{1} ↦ α none).symm).sumElim .rfl).trans
+    (hasSameSpheres_sumElim_sigma_equiv V
+      ((Equiv.sumComm _ _).trans (Equiv.optionEquivSumPUnit.{0} κ).symm))
 
 /-- The spheres of finitely many families `V b` are those of the families whose index `b` is
 alone in its fibre under a map `q`, together with, for each point `x` whose fibre has at least two

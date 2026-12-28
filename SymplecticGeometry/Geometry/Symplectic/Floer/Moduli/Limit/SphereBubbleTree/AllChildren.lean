@@ -211,9 +211,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     -- So the spheres of `u` and of all the trees `S k` are those of the trees with `k ∉ s`.
     have hns : HasSameSpheres (Sigma.uncurry fun k : {k // k ∉ s} ↦ V k)
         (Sum.elim u (Sigma.uncurry V)) :=
-      (hasSameSpheres_comp_of_injective
+      (hasSameSpheres_comp_equiv
         (Sum.elim (Empty.elim : Empty → OnePoint ℂ → M) (Sigma.uncurry fun k : {k // k ∉ s} ↦ V k))
-        Sum.inr_injective (by rintro (x | x) -; exacts [x.elim, ⟨x, rfl⟩])).trans <|
+        (Equiv.emptySum Empty _).symm).trans <|
         (hs.symm.sumElim .rfl).trans hsplit
     by_cases hne : Nonempty {k // k ∉ s}
     · obtain ⟨R', U', hR', hUV', hsame', -⟩ :=
