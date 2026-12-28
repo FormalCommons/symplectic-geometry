@@ -59,7 +59,7 @@ The equivariance is checked on germs at the points of the regular locus of the b
 There it follows from the germ lemma of the map, the germs of the equivariant structure of the
 orientation sheaf (`SymplecticGeometry.orientationSheafEquivariantStructure_iso_hom_app_germ`),
 the naturality of `orientationSheafBoundaryMap` under homeomorphisms
-(`SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph'`) and the equivariance of the
+(`SymplecticGeometry.orientationSheafBoundaryMap_germ_homeomorph`) and the equivariance of the
 stalk comparison with the boundary atlas
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusBoundaryOrientationStalkIso_hom_comp_act`). In the
 case `regLocusDim I = 0` the map is zero, which is equivariant for any structures
@@ -461,10 +461,15 @@ private theorem germ_isHom_regLocusOrientationSheafBoundaryMap_right (I : Finset
       (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm]
   erw [Category.assoc (TopCat.Presheaf.germ _ _ _ _)]
   refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  -- the germ lemma, with the transports of `𝒜.regLocusAct I g` in the `IsHomeomorph` form of
+  -- this statement
+  have hG := orientationSheafBoundaryMap_germ_homeomorph k hf
+    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) (𝒜.regLocusAct I g) V x hV
+  rw [orientationSheafPushforwardIsoOfHomeomorph_def,
+    orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at hG
   exact ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm).trans
-    ((eq_whisker
-      (orientationSheafBoundaryMap_germ_homeomorph' k hf _ (𝒜.regLocusAct I g) V x hV).symm
-      _).trans ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))))
+    ((eq_whisker hG.symm _).trans ((Category.assoc _ _ _).trans
+      (whisker_eq _ (Category.assoc _ _ _))))
 
 /-- **The boundary map of the orientation sheaf of `X_I^reg` is `Γ_I`-equivariant**, from the
 equivariant structure `regLocusOrientationSheafEquivariantStructure` of the orientation sheaf of
