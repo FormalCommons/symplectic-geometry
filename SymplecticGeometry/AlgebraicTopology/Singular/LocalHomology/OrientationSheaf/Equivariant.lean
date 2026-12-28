@@ -61,7 +61,7 @@ For `C ⊆ M` and `D ⊆ N` and a homeomorphism `φ_C : C ≃ₜ D` that agrees 
 with `TopCat.Sheaf.pullbackPushforwardBaseChangeIso_inv_app_eq_pullbackInvIsoPushforwardHom`
 writes the inverse base change isomorphism of the square of `φ`, `φ_C` and the inclusions,
 followed by the transport along `φ`, through pullbacks alone
-(`pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`).
+(`baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`).
 
 For homeomorphisms `φ : M' ≃ₜ M` and `χ : N' ≃ₜ N` and local homeomorphisms `ψ : M → N` and
 `ψ' : M' → N'` with `ψ ∘ φ = χ ∘ ψ'`, the isomorphisms of
@@ -110,7 +110,7 @@ of the square of pullback isomorphisms.
 * The transport along `φ` across models of the same dimension is the pullback isomorphism along
   `φ⁻¹`:
 pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom.
-* `pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom`:
+* `baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`:
   the same after the inverse base change isomorphism along the restriction of `φ` to a subset.
 
 ## References
@@ -418,7 +418,7 @@ identification `φ_C⁻¹^* i'^* ≅ i^* φ⁻¹^*` of the pullbacks along the t
 (`TopCat.Sheaf.pullbackCompIsoOfEq`), then `i^*` of the comparison
 `orientationSheafPullbackIsoOfFinrankEq` along `φ⁻¹`. Here `𝔬_M` is the orientation sheaf of
 `M` for `I₁`. -/
-theorem pullbackPushforwardBaseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEq_hom
+theorem baseChangeIso_inv_app_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
     {C : Set M} {D : Set N} (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N) (φC : C ≃ₜ D)
     (hφC : ∀ x, (φC x : N) = φ x) :
     (TopCat.Sheaf.pullbackPushforwardBaseChangeIso (ModuleCat.{w} k)
