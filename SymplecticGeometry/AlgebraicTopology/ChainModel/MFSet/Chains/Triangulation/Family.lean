@@ -72,6 +72,8 @@ map `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial` of [Pardon2016, 
   `φ` on the summand of a generator.
 * `SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app_apply`: the map along `a` of the
   families of continuous maps on points.
+* `SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app_apply_cylinderFaceAtOneIso_comp`: the same
+  at the image of a point of the face `σ × {1}` of the cylinder.
 
 ## References
 
@@ -317,6 +319,18 @@ theorem cellMapFamilyHomAlong_app_apply (i : Y.ι) (σ : Face (τ.cell i).triang
   (cylinderLift_apply X a i x _).trans
     (congrArg (fun p : (τ.cell i).cylinder => x p.1)
       (inv_triangulationCylinder_faceIso_cyl_atOne_apply_coe a i σ y))
+
+/-- The map along `a` of the families of continuous maps takes, at a simplex `σ` of `τ.cell i`
+and at the image of a point `z` of the face `σ × {1}` of the cylinder on `τ.cell i` under
+`PLCell.cylinderFaceAtOneIso σ ≫ a.iso i σ`, the value of `x` at the first coordinate of `z`. -/
+theorem cellMapFamilyHomAlong_app_apply_cylinderFaceAtOneIso_comp (i : Y.ι)
+    (σ : Face (τ.cell i).triangulation.K) (x : C(Y.cell i, X))
+    (z : (τ.cell i).cylinder.face (atOne σ : (τ.cell i).CylinderIdx)) :
+    DFunLike.coe (F := C(S.cell (a.idx i σ), X)) ((cellMapFamilyHomAlong X a).app i σ x)
+        ((cylinderFaceAtOneIso σ ≫ a.iso i σ) z) =
+      x z.val.1 := by
+  rw [cellMapFamilyHomAlong_app_apply, ConcreteCategory.comp_apply, IsIso.hom_inv_id_apply,
+    IsIso.hom_inv_id_apply]
 
 example (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) (x : C(Y.cell i, X))
     (y : S.cell (a.idx i σ)) :

@@ -137,6 +137,20 @@ example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
     (hg : g.val ∈ Set.range f.comp) (x : Y.cell g.idx) : f ((preimage g hg).val x) = g.val x := by
   simp
 
+/-- The map of the generator `CellMapFamily.preimage g hg`, followed by `f`, is the map of `g`, as
+continuous maps. Unlike `SymplecticGeometry.MFSet.CellMapFamily.apply_preimage_val_apply`, it is
+a post-lemma, and also rewrites this composite inside a coercion written at `C(_, X')`, as after
+`ContinuousMap.ext`. -/
+@[simp]
+theorem comp_preimage_val {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) : f.comp (preimage g hg).val = g.val :=
+  hg.choose_spec
+
+example {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
+    (hg : g.val ∈ Set.range f.comp) : f.comp (preimage g hg).val = g.val := by
+  ext x
+  simp
+
 /-- The image under `f` of the generator `CellMapFamily.preimage g hg` is `g`. -/
 @[simp]
 theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Generator n)
