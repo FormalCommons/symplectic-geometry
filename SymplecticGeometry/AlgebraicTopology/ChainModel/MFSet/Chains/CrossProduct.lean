@@ -91,9 +91,6 @@ Tau Ceti's `truncLE'TensorHom_assoc` (`TauCeti/Algebra/Homology/Monoidal/TruncLE
   `SymplecticGeometry.MFSet.chainsCross_assoc`, `SymplecticGeometry.MFSet.chainsProd_assoc`:
   associativity of the cross product, over `ℤ` and
   over `R`, after pushing forward along the associators of MF-sets and of spaces.
-* `SymplecticGeometry.MFSet.intChains_tensor_tensor_hom_ext`,
-  `SymplecticGeometry.MFSet.chains_tensor_tensor_hom_ext`: linear maps out of an iterated tensor
-  product of chains are determined on generators.
 
 ## References
 
@@ -476,24 +473,6 @@ private theorem CellMapFamily.val_postcomp_pushforward_prodAssoc {m n k mn nk l 
         ((CellMapFamily.prod (CellMapFamily.prod g g') g'').val y))
       (congrFun (PLCell.coe_inv_prodAssoc (Y.cell g.idx) (Y'.cell g'.idx) (Y''.cell g''.idx)) x)
 
-/-- Two linear maps out of the iterated tensor product of the chains of degrees `p`, `q` and `r`
-of `Y`, `Y'` and `Y''` agree when they agree on the iterated tensor products of elements of the
-summands of generators. -/
-theorem intChains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {p q r : ℕ}
-    {f f' : ((Y.cellMapFamily X).intChains p ⊗[ℤ] (Y'.cellMapFamily X').intChains q) ⊗[ℤ]
-        (Y''.cellMapFamily X'').intChains r →ₗ[ℤ] M}
-    (h : ∀ (g : (Y.cellMapFamily X).Generator p) (z : (Y.cell g.idx).orientation ⊤)
-        (g' : (Y'.cellMapFamily X').Generator q)
-      (w : (Y'.cell g'.idx).orientation ⊤) (g'' : (Y''.cellMapFamily X'').Generator r)
-      (v : (Y''.cell g''.idx).orientation ⊤),
-      f ((Family.intChainsLof g z ⊗ₜ Family.intChainsLof g' w) ⊗ₜ Family.intChainsLof g'' v) =
-        f' ((Family.intChainsLof g z ⊗ₜ Family.intChainsLof g' w) ⊗ₜ Family.intChainsLof g'' v)) :
-    f = f' := by
-  classical
-  refine TensorProduct.ext (Family.intChains_tensor_hom_ext fun g z g' w => ?_)
-  refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
-  simpa [Family.intChainsLof_def] using h g z g' w g'' v
-
 /-- The step of `SymplecticGeometry.MFSet.intChainsCross_assoc` on the summands of three generators,
 once both sides are written as the summand of a product of generators. -/
 private theorem intChainsMap_intChainsPushforward_intChainsLof_prod_prod {p q r m k n : ℕ}
@@ -550,7 +529,7 @@ theorem intChainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = 
       intChainsCross Y (Y'.prod Y'') X (X' × X'') p k n hn' ∘ₗ
         (intChainsCross Y' Y'' X' X'' q r k hk).lTensor ((Y.cellMapFamily X).intChains p) ∘ₗ
           (TensorProduct.assoc ℤ _ _ _).toLinearMap := by
-  refine intChains_tensor_tensor_hom_ext fun g z g' w g'' v => ?_
+  refine Family.intChains_tensor_tensor_hom_ext fun g z g' w g'' v => ?_
   simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
     TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
   rw [intChainsCross_tmul hm g g' z w, intChainsCross_tmul hk g' g'' w v]
@@ -608,22 +587,6 @@ universe t
 
 variable {R : Type t} [CommRing R]
 
-/-- Two `R`-linear maps out of the iterated tensor product over `R` of the chains of degrees `p`,
-`q` and `r` of `Y`, `Y'` and `Y''` agree when they agree on the iterated tensor products of the
-elements `1 ⊗ a`, `1 ⊗ b` and `1 ⊗ c`, for chains `a`, `b` and `c` over `ℤ`. -/
-theorem chains_tensor_tensor_hom_ext {M : Type*} [AddCommMonoid M] [Module R M] {p q r : ℕ}
-    {f f' : ((Y.chains X R).X p ⊗[R] (Y'.chains X' R).X q) ⊗[R] (Y''.chains X'' R).X r →ₗ[R] M}
-    (h : ∀ (a : (Y.cellMapFamily X).intChains p) (b : (Y'.cellMapFamily X').intChains q)
-        (c : (Y''.cellMapFamily X'').intChains r),
-      f (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) = f' (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c))) :
-    f = f' := by
-  refine TensorProduct.ext (Family.chains_tensor_hom_ext fun a b => LinearMap.ext fun y => ?_)
-  induction y using TensorProduct.inductionOn with
-  | tmul s c =>
-    rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul]
-    simpa using congrArg (s • ·) (h a b c)
-  | add y y' hy hy' => rw [map_add, map_add, hy, hy']
-
 /-- The left side of `SymplecticGeometry.MFSet.chainsCross_assoc` on `(1 ⊗ a) ⊗ (1 ⊗ b) ⊗
 (1 ⊗ c)`: `1` tensored with the left side of `SymplecticGeometry.MFSet.intChainsCross_assoc` on
 `(a ⊗ b) ⊗ c`. -/
@@ -669,7 +632,7 @@ theorem chainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n)
       chainsCross Y (Y'.prod Y'') X (X' × X'') R p k n hn' ∘ₗ
         (chainsCross Y' Y'' X' X'' R q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
           (TensorProduct.assoc R _ _ _).toLinearMap := by
-  refine chains_tensor_tensor_hom_ext fun a b c => ?_
+  refine Family.chains_tensor_tensor_hom_ext fun a b c => ?_
   simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
     TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
   rw [chainsMap_chainsPushforward_chainsCross_chainsCross_tmul,

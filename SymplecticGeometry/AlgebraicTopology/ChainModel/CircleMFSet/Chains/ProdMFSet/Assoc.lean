@@ -178,13 +178,9 @@ theorem intChainsCrossMFSet_assoc (hX' : ∀ (c : Circle) (x : X'), c • x = x)
         (MFSet.intChainsCross M M' X' X'' q r k hk).lTensor
             ((Y.equivariantFamily X).intChains p) ∘ₗ
           (TensorProduct.assoc ℤ _ _ _).toLinearMap := by
-  classical
-  -- Linear maps out of the iterated tensor product are determined on the summands of generators.
-  refine TensorProduct.ext (MFSet.Family.intChains_tensor_hom_ext fun g z g' w => ?_)
-  refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
-  simp only [LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply, LinearMap.comp_apply,
-    LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
-    LinearMap.lTensor_tmul, ← MFSet.Family.intChainsLof_def]
+  refine MFSet.Family.intChains_tensor_tensor_hom_ext fun g z g' w g'' v => ?_
+  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
+    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
   rw [intChainsCrossMFSet_tmul hX' hm g g' z w, MFSet.intChainsCross_tmul hk g' g'' w v]
   -- The outer cross products are rewritten by instances stated here, as `rw` cannot unify the
   -- orientation of `intChainsCrossMFSet_tmul` with a product orientation.
@@ -259,25 +255,16 @@ theorem chainsCrossMFSet_assoc (hX' : ∀ (c : Circle) (x : X'), c • x = x)
           (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) p k n hn' ∘ₗ
         (MFSet.chainsCross M M' X' X'' R q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
           (TensorProduct.assoc R _ _ _).toLinearMap := by
-  -- Linear maps out of the iterated tensor product over `R` are determined on the elements
-  -- `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (s ⊗ c)`, and then on `s = 1` by `R`-linearity.
-  refine TensorProduct.ext (MFSet.Family.chains_tensor_hom_ext fun a b =>
-    LinearMap.ext fun y => ?_)
-  induction y using TensorProduct.inductionOn with
-  | add y y' hy hy' => rw [map_add, map_add, hy, hy']
-  | tmul s c =>
-    rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul, map_smul]
-    refine congrArg (s • ·) ?_
-    simp only [LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply, LinearMap.comp_apply,
-      LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
-      LinearMap.lTensor_tmul]
-    rw [chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul,
-      intChainsCrossMFSet_assoc_tmul_tmul hX' hX'' hm hn hk hn', MFSet.chainsCross_tmul_tmul]
-    -- The outer cross product is rewritten by an instance stated here, and the coefficients are
-    -- compared as in `chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul`.
-    rw [chainsCrossMFSet_tmul_tmul (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) hn' (1 : R)
-      (1 * 1 : R) a (MFSet.intChainsCross M M' X' X'' q r k hk (b ⊗ₜ c))]
-    exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
+  refine MFSet.Family.chains_tensor_tensor_hom_ext fun a b c => ?_
+  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
+    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
+  rw [chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul,
+    intChainsCrossMFSet_assoc_tmul_tmul hX' hX'' hm hn hk hn', MFSet.chainsCross_tmul_tmul]
+  -- The outer cross product is rewritten by an instance stated here, and the coefficients are
+  -- compared as in `chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul`.
+  rw [chainsCrossMFSet_tmul_tmul (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) hn' (1 : R)
+    (1 * 1 : R) a (MFSet.intChainsCross M M' X' X'' q r k hk (b ⊗ₜ c))]
+  exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
 
 section Complex
 
