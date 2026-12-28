@@ -496,14 +496,6 @@ theorem prodBaseProdAssoc_prodAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleM
         (prodBaseProdAssoc Y (Y'.prodMFSet M) M').hom ≫
         prodBaseMap (𝟙 Y) (prodMFSetAssoc Y' M M').hom =
       (MFSet.prodAssoc (Y.prodBase Y') M M').hom ≫ (prodBaseProdAssoc Y Y' (M.prod M')).hom := by
-  -- `prodMFSetAssoc` is not exposed: its morphism is replaced by a morphism with its morphism of
-  -- bases (`prodMFSetAssoc_hom_base`) and its shifts (`prodMFSetAssoc_hom_shift_apply`), which
-  -- `prodBaseMap` then sees.
-  have hs := prodMFSetAssoc_hom_shift_apply Y' M M'
-  generalize hg : (prodMFSetAssoc Y' M M').hom = g at hs
-  obtain ⟨φ, hφ, b, s, hsPL, hm⟩ := g
-  obtain rfl : b = (MFSet.prodAssoc Y'.base M M').hom := by
-    rw [← prodMFSetAssoc_hom_base, hg]
   -- The maps of indices agree by definition; the isomorphisms of cells are compared on points.
   refine MFSet.hom_hext (fun _ => rfl) fun p => heq_of_eq ?_
   refine ConcreteCategory.hom_ext (C := PLCell.{0}) _ _ fun x => ?_
@@ -515,7 +507,7 @@ theorem prodBaseProdAssoc_prodAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleM
   refine Eq.trans ?_ (MFSet.comp_iso_apply (MFSet.prodAssoc (Y.prodBase Y') M M').hom
     (prodBaseProdAssoc Y Y' (M.prod M')).hom p x).symm
   simp only [prodBaseProdAssoc_hom_iso_apply, MFSet.prodMap_iso, prodBaseMap_iso_apply,
-    MFSet.prodAssoc_hom_iso]
+    MFSet.prodAssoc_hom_iso, prodMFSetAssoc_hom_base_iso_apply, prodMFSetAssoc_hom_shift_apply]
   -- The first step, applied to `x`, stated as a term as in the pentagon above.
   have h := PLCell.Iso.hom_prod_apply ((prodBaseProdAssoc Y Y' M).hom.iso p.1)
     (MFSet.Hom.iso (𝟙 M') p.2) x
@@ -524,11 +516,11 @@ theorem prodBaseProdAssoc_prodAssoc_pentagon (Y : CircleMFSet.{v}) (Y' : CircleM
     (M'.cell p.2)) x]
   refine Prod.ext (Prod.ext ?_ ?_) ?_ <;> dsimp only
   · exact (MFSet.id_iso_apply Y.base _ _).trans (congrArg (fun y => y.1.1.1) h)
-  · -- The isomorphisms of cells of the morphism of bases of `prodMFSetAssoc Y' M M'` are those of
-    -- `MFSet.prodAssoc`, which are `PLCell.prodAssoc`, by definition.
+  · -- After `prodMFSetAssoc_hom_base_iso_apply`, these are isomorphisms of cells of
+    -- `MFSet.prodAssoc`, which are `PLCell.prodAssoc` by definition.
     refine (congrFun (PLCell.coe_prodAssoc (Y'.base.cell _) (M.cell _) (M'.cell _)) _).trans ?_
     exact congrArg (fun y => (y.1.1.2.1, (y.1.1.2.2, y.2))) h
-  · rw [id_shift_apply, show ∀ q n, s q n = 0 from hs, sub_zero, zero_add]
+  · rw [id_shift_apply, sub_zero, zero_add]
     exact congrArg (fun y => y.1.2) h
 
 /-- **The pentagon identity** for two circle MF-sets and two MF-sets: the two ways of
