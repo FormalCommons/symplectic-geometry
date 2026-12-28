@@ -5248,6 +5248,37 @@ Palais1960.
   1309.2370v6, Lemma 8.1.4.
 - **Issue:** #20784.
 
+### Pardon's Lemma 8.7.10: the transfer through a triangulation of the total cells
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §8.7.1, Lemma 8.7.10 (in the numbering of
+  arXiv 1309.2370v6), its second assertion, on the transfer; the planned
+  `CircleMFSet/Chains/HomologyTransfer.lean` of
+  `design/circle-implicit-atlases.md` (step 9 of the route
+  *`CircleMFSet.homologyIso`*).
+- **Difference:** besides the isomorphism with equivariant homology,
+  Pardon's lemma says that the natural map from the equivariant chains of
+  a saturated $S^1$-MF-set into the chains, one degree higher, of a
+  saturated MF-set $\mathcal Y'$ receiving its total cells induces the
+  Gysin map on homology, read through the isomorphism of Lemma 8.7.7 for
+  $\mathcal Y'$. No sign is given. The design states the transfer of a
+  saturated circle MF-set `Y` instead against the triangulation map of an
+  ordered triangulation of `Y.toMFSet`, the MF-set of its total cells,
+  which is not saturated, and with no saturated MF-set in between:
+  composed with `circleChains.transfer` and read on $H_{n+1}(X;R)$
+  through the identification of the homology of a shifted complex that
+  has no sign, `CircleMFSet.IsSaturated.homologyIso` is $(-1)^n$ times
+  `CircleMFSet.transfer` for one generator of the orientation module of
+  the model circle, followed by that triangulation map. The factor
+  $(-1)^n$ comes from Mathlib's sign convention for mapping cones, which
+  `circleChains` uses. Pardon's form would also need a morphism from
+  `Y.toMFSet` into a saturated MF-set and a proof that
+  `MFSet.IsSaturated.homologyIsoSingular` agrees on homology with the
+  triangulation map along it; the design states neither.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6 (its PDF), Lemma
+  8.7.10.
+- **Issue:** #29294.
+
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 
 - **Kind:** `difference`.

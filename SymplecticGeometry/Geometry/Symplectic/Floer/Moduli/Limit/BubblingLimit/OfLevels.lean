@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Energy
 public import SymplecticGeometry.Algebra.BigOperators.Fin
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.AlgebraicTopology.Singular.CylinderClass.Chain
 import SymplecticGeometry.Topology.Instances.AddCircle.EquivIco
 
@@ -54,6 +55,8 @@ of spherical classes along the points.
   `SymplecticGeometry.Floer.BubblingLimit.tree_ofLevels`,
   `SymplecticGeometry.Floer.BubblingLimit.sphere_ofLevels`: the fields of the limit read as the
   data.
+* `SymplecticGeometry.Floer.BubblingLimit.hasSphereSum_sphere_ofLevels`: the sums over the
+  spheres of the tree of the limit at the image of a point of the strip.
 * `SymplecticGeometry.Floer.BubblingLimit.energy_toTrajectory_ofLevels`: the energy of the
   trajectory of the limit, read from `BubblingLimit.energy_toTrajectory`
   (`Limit/BubblingLimit/Energy.lean`) as a sum over the flat levels `i` and the points of
@@ -297,6 +300,20 @@ theorem sphere_ofLevels (x : (i : Fin (k + 1)) × ((Z (lev i).1 (lev i).2 ∪ P 
     (ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁ Z P hZP R U
       hU hβ hne).sphere x = U x.1 (x.2.val.1, AddCircle.equivIco 1 0 x.2.val.2) :=
   rfl
+
+/-- The sums over the spheres of the tree of the limit at the image `(z.1, ↑z.2)` of a point `z`
+of `Z (lev i) ∪ P i` are the sums over the spheres `U i z`. -/
+theorem hasSphereSum_sphere_ofLevels {i : Fin (k + 1)} {z : ℝ × ℝ}
+    (hz : z ∈ Z (lev i).1 (lev i).2 ∪ P i)
+    {D : ∀ {β : Type} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β}
+    (hD : HasSphereSum (U i z) D) :
+    HasSphereSum ((ofLevels h lev hlev ℓ v hvper hv hfloer o g ho₀ ho₁ hg₀ hg₁ hstart hend hv₀ hv₁
+      Z P hZP R U hU hβ hne).sphere
+      ⟨i, (z.1, (z.2 : AddCircle (1 : ℝ))), Finset.mem_image_of_mem _ hz⟩) D := by
+  -- `sphere_ofLevels`, whose proof is `rfl`: it does not rewrite here, since the level `i` is
+  -- typed by `Fin (k + 1)` rather than by the levels of the limit.
+  change HasSphereSum (U i (z.1, (AddCircle.equivIco 1 0 (z.2 : AddCircle (1 : ℝ)) : ℝ))) D
+  rwa [AddCircle.mk_fst_equivIco_coe_snd_of_mem (by simpa using (hZP i hz).2)]
 
 /-- **The energy of the trajectory of the bubbling limit of the data**: the sum, over the flat
 levels `i`, of the integral over `ℝ × [0, 1]` of the Floer energy density of the map
