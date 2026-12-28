@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Basic
+import SymplecticGeometry.Topology.Maps.Open
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
 
 /-!
@@ -37,9 +38,28 @@ the smoothed tree (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the ma
 (`TreeCurve.smoothingIncl_mark`), and the flag points of a node with `t f = 0` to its node
 (`TreeCurve.smoothingIncl_flag_of_eq_zero`).
 
+The map is not injective on the points off the necks: across a node with `t f ≠ 0`, a point
+`z` of the annulus on one side and the point `b + t f / (z - a)` on the other have the same
+image. Nor is its restriction to one component open at the flag points of a node with
+`t f = 0`, since the other branch of the node meets every neighbourhood of their image. Away from
+these, the map is an open embedding on each component. Let `TreeCurve.zeroFlagPoints C x t` be
+the flag points of the nodes with `t f = 0`, at their positions. If the radii fit the necks, the
+map restricted to the points of one component off the necks and outside
+`TreeCurve.zeroFlagPoints C x t` is an open embedding
+(`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`): such a point is never sent
+to a flag point of the smoothed tree, since the flag points of the other components of its class
+come back, under the transition matrices, into the closed discs of radius `‖t f‖ / r f` that the
+necks leave out (`TreeCurve.NeckDiscs.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses`),
+and off the flag points the quotient map onto the glued curve is an open embedding
+(`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). Hence the map restricted to all
+the points off the necks outside `TreeCurve.zeroFlagPoints C x t` is open, component by component
+(`TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.offNecks`: the points off the necks.
+* `SymplecticGeometry.StableCurve.TreeCurve.zeroFlagPoints`: the flag points of the nodes with
+  vanishing gluing parameter.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl`: their map into the glued curve of the
   smoothed tree.
 
@@ -52,6 +72,10 @@ the smoothed tree (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the ma
   `SymplecticGeometry.StableCurve.TreeCurve.smoothingIncl_flag_of_eq_zero`: it sends the marks of
   `C` to those of the smoothed tree, and the flag points of the nodes with vanishing gluing
   parameter to the nodes of the smoothed tree.
+* `TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`:
+  on each component, away from those flag points, the map is an open embedding.
+* `TreeCurve.NeckDiscs.isOpenMap_domRestrict_smoothingIncl`: away
+  from those flag points, the map is open.
 
 ## References
 
@@ -63,7 +87,7 @@ the smoothed tree (`TreeCurve.smoothingIncl_smoothingSpecialPointIndex`): the ma
 
 public section
 
-open Set Metric TauCeti NodalGluing
+open Set Metric Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.StableCurve
 
@@ -119,6 +143,31 @@ theorem NeckDiscs.mk_specialPoint_mem_offNecks (h : C.NeckDiscs x t r)
   subst hzp
   refine h.notMem_closedBall e p hu.symm (fun hpe ↦ he (hp e hpe)) ?_
   exact closedBall_subset_closedBall (h.norm_div_lt e.1).le hz
+
+/-- **The flag points that survive the smoothing.** The points `⟨u, x (.inl e)⟩` of the
+normalization of `C` at the flag points `e` of the nodes with `t e.1 = 0`, on their components
+`u`. The plumbing keeps these nodes, so the map into the smoothed tree glues these points in
+pairs. -/
+def zeroFlagPoints : Set (Σ _ : C.V, OnePoint ℂ) :=
+  {p | ∃ e : C.Flag × Bool, t e.1 = 0 ∧ p = ⟨(C.marking.specialPoint (.inl e)).1, x (.inl e)⟩}
+
+variable {C x t} in
+theorem mem_zeroFlagPoints_iff {p : Σ _ : C.V, OnePoint ℂ} :
+    p ∈ C.zeroFlagPoints x t ↔
+      ∃ e : C.Flag × Bool, t e.1 = 0 ∧ p = ⟨(C.marking.specialPoint (.inl e)).1, x (.inl e)⟩ :=
+  Iff.rfl
+
+/-- There are finitely many flag points that survive the smoothing. -/
+theorem finite_zeroFlagPoints : (C.zeroFlagPoints x t).Finite :=
+  (Set.finite_range fun e : {e : C.Flag × Bool // t e.1 = 0} ↦
+    (⟨(C.marking.specialPoint (.inl e.val)).1, x (.inl e.val)⟩ : Σ _ : C.V, OnePoint ℂ)).subset
+    fun _ ⟨e, he, hp⟩ ↦ ⟨⟨e, he⟩, hp.symm⟩
+
+/-- The points off the necks that are not flag points surviving the smoothing form an open
+set. -/
+theorem isOpen_offNecks_diff_zeroFlagPoints :
+    IsOpen (C.offNecks x t r \ C.zeroFlagPoints x t) :=
+  (C.isOpen_offNecks x t r).sdiff (C.finite_zeroFlagPoints x t).isClosed
 
 end OffNecks
 
@@ -180,6 +229,94 @@ theorem smoothingIncl_flag_of_eq_zero {f : C.Flag} (hf : t f = 0) (s : Bool) :
     mk_flagPoint] using
     C.smoothingIncl_smoothingSpecialPointIndex x t h hx
       (.inl ((C.smoothingNodeEquiv x t h hx).symm ⟨f, hf⟩, s))
+
+variable {C x t h hx} {r : C.Flag → ℝ}
+
+open scoped Matrix in
+/-- A point `⟨u, z⟩` off the necks that is not a flag point surviving the smoothing goes to a
+point of the disjoint union of the components of the smoothed tree that is not a flag point. If
+it were the flag point of a special point `q` of a component `v` in the class of `u`, carrying
+both back to `u` would give `z` as the image of `x q` under the transition matrix from `u` to
+`v`: either `x q` itself, if `v = u`, or a point in the core of the first neck of the path from
+`u` to `v`. -/
+private theorem NeckDiscs.mk_smoothingMoebius_smul_notMem_flagPointSet (hr : C.NeckDiscs x t r)
+    {p : Σ _ : C.V, OnePoint ℂ} (hp : p ∈ C.offNecks x t r \ C.zeroFlagPoints x t) :
+    (⟨(C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ p.1),
+      C.smoothingMoebius x t p.1 • p.2⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
+      flagPointSet (C.smoothing x t h hx).data := by
+  obtain ⟨u, z⟩ := p
+  obtain ⟨hoff, hzero⟩ := hp
+  rw [flagPointSet_eq_range]
+  rintro ⟨e', he'⟩
+  rw [← Marking.specialPoint_inl (C.smoothing x t h hx).marking, specialPoint_smoothing,
+    smoothingSpecialPointIndex_inl, Sigma.mk.inj_iff, Equiv.apply_eq_iff_eq] at he'
+  obtain ⟨hc, hz⟩ := he'
+  rw [heq_iff_eq] at hz
+  generalize C.smoothingNodeEquiv x t h hx e'.1 = f at hc hz
+  obtain ⟨f, hf⟩ := f
+  dsimp only at hc hz
+  have hb : C.data.contractClass {f | t f ≠ 0}
+      (C.data.contractBase {f | t f ≠ 0} (C.data.contractClass {f | t f ≠ 0} u)) =
+        C.data.contractClass {f | t f ≠ 0} u :=
+    C.data.contractClass_contractBase _ _
+  -- Carry the flag point back to `u`.
+  obtain ⟨c, hc0, y, hy, hyc⟩ := hr.exists_transitionMatrix_mulVec_eq_smul_of_forall_crosses
+    (S := {f | t f ≠ 0}) (m := u) ((FlagPairData.contractClass_eq_iff C.isTree).1 hc.symm)
+    (p := .inl (f, e'.2)) rfl fun e he ↦ by cases he; exact not_not.2 hf
+  have hzy : z = y := by
+    rw [smoothingPoint_def, smoothingMoebius_smul, hc, OnePoint.toHomogeneous_coe,
+      ← ofHomogeneous_transitionMatrix_mulVec_mulVec_of_contractClass_eq (fun _ hf ↦ hf) hb,
+      hy, Matrix.mulVec_smul, OnePoint.ofHomogeneous_smul_of_ne_zero hc0,
+      ← OnePoint.toHomogeneous_coe, ← smoothingMoebius_smul] at hz
+    exact (smul_left_cancel _ hz).symm
+  rcases hyc with ⟨hv, rfl⟩ | ⟨e, hse, he, hye⟩
+  · -- The flag point lies on `u` itself, at `z`.
+    exact hzero ⟨(f, e'.2), hf, by rw [hv, hzy]⟩
+  · -- The point `z` lies in the core of the first neck from `u` towards the flag point.
+    refine hoff e ((FlagPairData.contractClass_eq_iff C.isTree).1 hc.symm e he)
+      ((Marking.fst_specialPoint_inl _ e).trans hse) ⟨y, ?_, hzy.symm⟩
+    rwa [mem_closedBall, dist_eq_norm]
+
+/-- **On each component, the map off the necks is an open embedding.** If the radii `r` fit the
+necks, then for each component `u` of `C`, the map into the smoothed tree, restricted to the
+points of `u` off the necks that are not flag points of a node with `t f = 0`, is an open
+embedding into the glued curve of `C.smoothing x t h hx`. On `u` the map is the Möbius
+transformation `TreeCurve.smoothingMoebius` followed by the quotient map
+(`TreeCurve.smoothingIncl_def`), and these points miss the flag points of the smoothed
+tree, off which the quotient map is an open embedding
+(`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`). -/
+theorem NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk (hr : C.NeckDiscs x t r) (u : C.V) :
+    IsOpenEmbedding ((Sigma.mk u ⁻¹' (C.offNecks x t r \ C.zeroFlagPoints x t)).domRestrict
+      fun z ↦ C.smoothingIncl x t h hx ⟨u, z⟩) := by
+  set D := Sigma.mk u ⁻¹' (C.offNecks x t r \ C.zeroFlagPoints x t)
+  have hD : IsOpen D :=
+    (C.isOpen_offNecks_diff_zeroFlagPoints x t r).preimage continuous_sigmaMk
+  set g := C.smoothingMoebius x t u
+  set c := (C.smoothingComponentEquiv x t h hx).symm (C.data.contractClass _ u)
+  have hk (z : D) : (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ) ∉
+      flagPointSet (C.smoothing x t h hx).data :=
+    hr.mk_smoothingMoebius_smul_notMem_flagPointSet (h := h) (hx := hx) z.property
+  let k := (flagPointSet (C.smoothing x t h hx).data)ᶜ.codRestrict
+    (fun z : D ↦ (⟨c, g • z.val⟩ : Σ _ : (C.smoothing x t h hx).V, OnePoint ℂ)) hk
+  have hkemb : IsOpenEmbedding k := (IsOpenEmbedding.sigmaMk.comp
+    ((Homeomorph.smul g).isOpenEmbedding.comp hD.isOpenEmbedding_subtypeVal)).codRestrict _ hk
+  have hfac : D.domRestrict (fun z ↦ C.smoothingIncl x t h hx ⟨u, z⟩) =
+      (flagPointSet (C.smoothing x t h hx).data)ᶜ.domRestrict (Quotient.mk _) ∘ k := by
+    funext z
+    rw [Function.comp_apply, Set.domRestrict_apply, Set.domRestrict_apply,
+      Set.val_codRestrict_apply, smoothingIncl_def]
+  rw [hfac]
+  exact (isOpenEmbedding_domRestrict_quotient_mk _).comp hkemb
+
+/-- **The map off the necks is open.** If the radii `r` fit the necks, the map into the smoothed
+tree, restricted to the points off the necks that are not flag points of a node with `t f = 0`,
+is an open map into the glued curve of `C.smoothing x t h hx`: its restriction to each component
+is an open embedding (`TreeCurve.NeckDiscs.isOpenEmbedding_domRestrict_smoothingIncl_mk`). -/
+theorem NeckDiscs.isOpenMap_domRestrict_smoothingIncl (hr : C.NeckDiscs x t r) :
+    IsOpenMap
+      ((C.offNecks x t r \ C.zeroFlagPoints x t).domRestrict (C.smoothingIncl x t h hx)) :=
+  Set.isOpenMap_domRestrict_sigma.2 fun u ↦
+    (hr.isOpenEmbedding_domRestrict_smoothingIncl_mk u).isOpenMap
 
 end Incl
 
