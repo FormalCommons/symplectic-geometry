@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.CrossRatioTwoPairs
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
+import SymplecticGeometry.Data.Set.Function
 
 /-!
 # Regluing with an extra point at `σ = 0`, `τ = 0`, for every extra point
@@ -34,7 +35,7 @@ the points of the special points at the projections, of which no three coincide
 or for the new mark alone). These points are the projections of the marks of the tree
 `T.addMark P`, `P` the point of the glued curve at `ofHomogeneous w` on `v`, onto the image of a
 component of `C` (`TreeCurve.exists_pointToward_addMark`), so they give the cross ratios of
-`T.addMark P` (`TreeCurve.crossRatios_eq_crossRatioExtend_of_forall_ne`). That tree is stable
+`T.addMark P` (`TreeCurve.crossRatios_eq_crossRatioExtend`). That tree is stable
 (`TreeCurve.IsStable.addMark`) and its stabilization gives `remarkMove`
 (`remarkMove_fiberSmoothPoints`).
 
@@ -184,8 +185,8 @@ theorem reglueMoveCrossRatios_zero_eq_crossRatios_addMark
     rcases q k with _ | i
     · exact (hg _).1
     · exact (hg _).2 i
-  rw [crossRatios_eq_crossRatioExtend_of_forall_ne (v := g (D.plumbComponent q))
-    fun a b d hab had hbd h ↦ by
+  rw [crossRatios_eq_crossRatioExtend (v := g (D.plumbComponent q)) <|
+    Function.noThreeCoincide_iff.2 fun a b d hab had hbd h ↦ by
       rw [hpt, hpt] at h ⊢
       exact D.ofHomogeneous_ne_of_ofHomogeneous_eq_of_pair Y' (i₀ := Option.none)
         (j₀ := j₀) hpair q hp hab had hbd h]
