@@ -24,8 +24,7 @@ element.
 
 The face of a generator `(i, σ)` at a stratum `t` of the base cell has index `Y.base.faceIdx i t`,
 and its map is `σ` read on the face of the total cell at `(t, ⊤)` through the inverse of the face
-identification of total cells `SymplecticGeometry.CircleMFSet.toMFSetFaceIso`, which is the
-isomorphism of total cells `CircleCell.Hom.totalIso` of `SymplecticGeometry.CircleMFSet.faceHom`,
+identification of the MF-set of total cells `SymplecticGeometry.CircleMFSet.toMFSet`,
 `(n, u) ↦ (faceIso i t n, faceShift i t n + u)`. That isomorphism commutes with the translations
 of the circle factor and with the equivariant maps, so the face is again a generator. The
 coefficient of a face is that of the MF-set of bases, `SymplecticGeometry.MFSet.faceCoeff` of
@@ -181,25 +180,25 @@ theorem cast_rfl {n : ℕ} (g : Y.Generator X n) : g.cast rfl = g :=
 
 /-- The **face** of a generator `g` at a stratum `t` of dimension `n` of its base cell: the
 generator of degree `n` with index `Y.base.faceIdx g.idx t`, whose map is that of `g` on the face
-of the total cell at `(t, ⊤)`, read through the inverse of the face identification of total cells
-`SymplecticGeometry.CircleMFSet.toMFSetFaceIso`. -/
+of the total cell at `(t, ⊤)`, read through the inverse of the face identification of the MF-set
+of total cells `SymplecticGeometry.CircleMFSet.toMFSet`. -/
 @[expose]
 def faceAt {m n : ℕ} (g : Y.Generator X m) (t : (Y.base.cell g.idx).Idx)
     (ht : (Y.base.cell g.idx).dim t = n) : Y.Generator X n where
   idx := Y.base.faceIdx g.idx t
   dim_top := by rw [MFSet.dim_top_faceIdx, ht]
-  map := ⟨fun x => g.map (inv (Y.toMFSetFaceIso g.idx
+  map := ⟨fun x => g.map (inv (Y.toMFSet.faceIso g.idx
       ((t, ⊤) : (Y.base.cell g.idx).Idx × PLCell.circle.Idx)) x).val,
     g.map.continuous.comp (continuous_subtypeVal.comp
-      (map_continuous (ConcreteCategory.hom (inv (Y.toMFSetFaceIso g.idx
+      (map_continuous (ConcreteCategory.hom (inv (Y.toMFSet.faceIso g.idx
         ((t, ⊤) : (Y.base.cell g.idx).Idx × PLCell.circle.Idx))))))⟩
   map_add p a b := by
     simp only [ContinuousMap.coe_mk]
-    rw [inv_toMFSetFaceIso_apply_add, g.map_add]
+    rw [toMFSet_faceIso, MFSet.inv_circleShearFaceIso_apply_add, g.map_add]
     rfl
   snd_map p := by
     simp only [ContinuousMap.coe_mk]
-    rw [g.snd_map, ← totalMap_toMFSetFaceIso_apply, IsIso.inv_hom_id_apply]
+    rw [g.snd_map, ← totalMap_toMFSet_faceIso_apply, IsIso.inv_hom_id_apply]
 
 /-- The index of the face of a generator at `t` is the face index of its index at `t`. -/
 @[simp]
@@ -213,7 +212,7 @@ total cell at `(t, ⊤)` through the inverse of the face identification of total
 theorem faceAt_map_apply {m n : ℕ} (g : Y.Generator X m) (t : (Y.base.cell g.idx).Idx)
     (ht : (Y.base.cell g.idx).dim t = n) (x : (Y.circleCell (Y.base.faceIdx g.idx t)).total) :
     (g.faceAt t ht).map x =
-      g.map (inv (Y.toMFSetFaceIso g.idx ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
+      g.map (inv (Y.toMFSet.faceIso g.idx ((t, ⊤) : _ × PLCell.circle.Idx)) x).val :=
   (rfl)
 
 /-- The face of a generator at the greatest stratum of its base cell is the generator itself. -/
@@ -223,7 +222,7 @@ theorem faceAt_top {n : ℕ} (g : Y.Generator X n) (ht : (Y.base.cell g.idx).dim
   Generator.ext ((faceAt_idx g ⊤ ht).trans (Y.base.faceIdx_top g.idx)) fun x =>
     (faceAt_map_apply g ⊤ ht x).trans (congrArg g.map
       (((Y.toMFSet).inv_faceIso_top_apply_coe g.idx x).trans
-        (eqToHom_total_apply (Y.base.faceIdx_top g.idx) _ x)))
+        (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_top g.idx) _ x)))
 
 /-- The face of a cast generator is the face of the generator. -/
 @[simp]
@@ -268,7 +267,7 @@ theorem face_map_apply {n : ℕ} (g : Y.Generator X (n + 1)) (s : (Y.base.cell g
     (hs : (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1)
     (x : (Y.circleCell (Y.base.faceIdx g.idx s)).total) :
     (g.face s hs).map x =
-      g.map (inv (Y.toMFSetFaceIso g.idx ((s, ⊤) : _ × PLCell.circle.Idx)) x).val :=
+      g.map (inv (Y.toMFSet.faceIso g.idx ((s, ⊤) : _ × PLCell.circle.Idx)) x).val :=
   faceAt_map_apply g s _ x
 
 /-- The map of a face of a face of a generator: for a stratum `u` of the face at `s` of the base
@@ -293,11 +292,12 @@ theorem face_face_map_apply {n : ℕ} (g : Y.Generator X (n + 2)) (s : (Y.base.c
     ⟨((u.val, ⊤) : _ × PLCell.circle.Idx), ⟨u.property, le_rfl⟩⟩
   have hu' : (Y.toMFSet.faceIso g.idx ((s, ⊤) : _ × PLCell.circle.Idx)).idxIso t =
       (((Y.base.faceIso g.idx s).idxIso u, ⊤) : _ × PLCell.circle.Idx) :=
-    Prod.ext (toMFSetFaceIso_idxIso_apply_fst g.idx _ t) (Subsingleton.elim _ _)
+    Prod.ext (by rw [toMFSet_faceIso]; exact MFSet.circleShearFaceIso_idxIso_apply_fst g.idx _ t)
+      (Subsingleton.elim _ _)
   exact (MFSet.inv_faceIso_inv_faceIso_apply_coe_of_eq (Y := Y.toMFSet) hu' rfl
     (Y.base.faceIdx_faceIdx g.idx s u) x).trans
-    (congrArg (fun y => (inv (Y.toMFSetFaceIso g.idx ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
-      (eqToHom_total_apply (Y.base.faceIdx_faceIdx g.idx s u) _ x))
+    (congrArg (fun y => (inv (Y.toMFSet.faceIso g.idx ((u.val, ⊤) : _ × PLCell.circle.Idx)) y).val)
+      (Y.base.eqToHom_cell_prod_circle_apply (Y.base.faceIdx_faceIdx g.idx s u) _ x))
 
 end Generator
 

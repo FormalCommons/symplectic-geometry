@@ -232,13 +232,13 @@ private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
   -- `cast_eq` removes it.
   rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply, CategoryTheory.comp_apply,
     CategoryTheory.comp_apply, PLCell.eqToHom_apply, cast_eq, CircleCell.prodCellTotalIso_apply,
-    toMFSet_faceIso, toMFSetFaceIso_apply, MFSet.prod_faceIso, CategoryTheory.comp_apply]
+    toMFSet_faceIso_apply, MFSet.prod_faceIso, CategoryTheory.comp_apply]
   have hy := PLCell.eqToHom_face_apply_coe
     (CircleCell.prodCellTotalIso_idxIso_apply_mk (Y.circleCell p.1) (M.cell p.2) s₁ s₂ r)
     (PLCell.Iso.face ((Y.circleCell p.1).prodCellTotalIso (M.cell p.2)) ((s₁, s₂), r) x)
   rw [PLCell.Iso.face_apply_coe, CircleCell.prodCellTotalIso_apply] at hy
   refine Prod.ext (Prod.ext ?_ ?_) ?_
-  · rw [PLCell.Iso.fst_prod_apply, toMFSet_faceIso, toMFSetFaceIso_apply]
+  · rw [PLCell.Iso.fst_prod_apply, toMFSet_faceIso_apply]
     dsimp only
     -- `erw`: the face identification of `(Y.prodMFSet M).base` is that of `Y.base.prod M`
     -- (`prodMFSet_base`), which holds by definition but not syntactically.
@@ -246,7 +246,7 @@ private theorem forgetProdMFSet_faceIso_comp_iso (p : Y.base.ι × M.ι)
     refine congrArg (Y.base.faceIso p.1 s₁) (Subtype.ext ?_)
     exact (PLCell.faceProdIso_apply_fst_coe _).trans ((congrArg (fun q => q.1.1) hy).symm.trans
       (congrArg Prod.fst (PLCell.faceProdIso_apply_fst_coe _)).symm)
-  · rw [PLCell.Iso.fst_prod_apply, toMFSet_faceIso, toMFSetFaceIso_apply]
+  · rw [PLCell.Iso.fst_prod_apply, toMFSet_faceIso_apply]
     refine congrArg₂ (HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)))
       (congrArg (Y.faceShift p.1 s₁) (Subtype.ext ?_)) ?_
     · exact (PLCell.faceProdIso_apply_fst_coe _).trans ((congrArg (fun q => q.1.1) hy).symm.trans
