@@ -507,27 +507,63 @@ section Complex
 variable {Y Y' : MFSet.{0}} {F : Family.{0, 0} Y} {F' : Family.{0, 0} Y'}
   {G : Family.{0, 0} (Y.prod Y')} (P : F.Pairing F' G)
 
+/-- The Leibniz rule for the cross product of chains over `ℤ`, on chains of degrees `p + 1` and
+`q + 1`, read in the complexes of chains: the form that `ChainComplex.tensorDesc` takes of
+`SymplecticGeometry.MFSet.Family.Pairing.intDifferential_comp_intChainsCross`. -/
+theorem ofHom_intChainsCross_comp_intChainComplex_d {p q n : ℕ} (h : p + 1 + (q + 1) = n + 1) :
+    ModuleCat.ofHom (P.intChainsCross (p + 1) (q + 1) (n + 1) h) ≫ G.intChainComplex.d (n + 1) n =
+      (F.intChainComplex.d (p + 1) p ▷ F'.intChainComplex.X (q + 1)) ≫
+          ModuleCat.ofHom (P.intChainsCross p (q + 1) n (by omega)) +
+        ((-1 : ℤ) ^ (p + 1)) • (F.intChainComplex.X (p + 1) ◁ F'.intChainComplex.d (q + 1) q) ≫
+          ModuleCat.ofHom (P.intChainsCross (p + 1) q n (by omega)) := by
+  rw [intChainComplex_d, intChainComplex_d, intChainComplex_d]
+  ext1
+  simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_ofHom,
+    ModuleCat.hom_whiskerLeft, ModuleCat.hom_whiskerRight]
+  exact P.intDifferential_comp_intChainsCross h
+
+/-- The Leibniz rule for the cross product of chains over `ℤ` of degrees `0` and `q + 1`, read in
+the complexes of chains. -/
+theorem ofHom_intChainsCross_comp_intChainComplex_d_zero_left {q n : ℕ}
+    (h : 0 + (q + 1) = n + 1) :
+    ModuleCat.ofHom (P.intChainsCross 0 (q + 1) (n + 1) h) ≫ G.intChainComplex.d (n + 1) n =
+      (F.intChainComplex.X 0 ◁ F'.intChainComplex.d (q + 1) q) ≫
+        ModuleCat.ofHom (P.intChainsCross 0 q n (by omega)) := by
+  rw [intChainComplex_d, intChainComplex_d]
+  ext1
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerLeft]
+  exact P.intDifferential_comp_intChainsCross_zero_left h
+
+/-- The Leibniz rule for the cross product of chains over `ℤ` of degrees `p + 1` and `0`, read in
+the complexes of chains. -/
+theorem ofHom_intChainsCross_comp_intChainComplex_d_zero_right {p n : ℕ}
+    (h : p + 1 + 0 = n + 1) :
+    ModuleCat.ofHom (P.intChainsCross (p + 1) 0 (n + 1) h) ≫ G.intChainComplex.d (n + 1) n =
+      (F.intChainComplex.d (p + 1) p ▷ F'.intChainComplex.X 0) ≫
+        ModuleCat.ofHom (P.intChainsCross p 0 n (by omega)) := by
+  rw [intChainComplex_d, intChainComplex_d]
+  ext1
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerRight]
+  exact P.intDifferential_comp_intChainsCross_zero_right h
+
 /-- The **cross product** of chains over `ℤ` under the pairing `P`, as a morphism of complexes from
 the tensor product of the complexes of chains of `F` and of `F'` to the complex of chains of `G`: on
 the summand of degrees `(p, q)` it is `SymplecticGeometry.MFSet.Family.Pairing.intChainsCross`. -/
-@[expose] def intChainComplexCross : F.intChainComplex ⊗ F'.intChainComplex ⟶ G.intChainComplex :=
+def intChainComplexCross : F.intChainComplex ⊗ F'.intChainComplex ⟶ G.intChainComplex :=
   ChainComplex.tensorDesc (fun p q n h => ModuleCat.ofHom (P.intChainsCross p q n h))
-    (fun _ _ _ h => by
-      rw [intChainComplex_d, intChainComplex_d, intChainComplex_d]
-      ext1
-      simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_ofHom,
-        ModuleCat.hom_whiskerLeft, ModuleCat.hom_whiskerRight]
-      exact P.intDifferential_comp_intChainsCross h)
-    (fun _ _ h => by
-      rw [intChainComplex_d, intChainComplex_d]
-      ext1
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerLeft]
-      exact P.intDifferential_comp_intChainsCross_zero_left h)
-    (fun _ _ h => by
-      rw [intChainComplex_d, intChainComplex_d]
-      ext1
-      simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerRight]
-      exact P.intDifferential_comp_intChainsCross_zero_right h)
+    (fun _ _ _ h => P.ofHom_intChainsCross_comp_intChainComplex_d h)
+    (fun _ _ h => P.ofHom_intChainsCross_comp_intChainComplex_d_zero_left h)
+    (fun _ _ h => P.ofHom_intChainsCross_comp_intChainComplex_d_zero_right h)
+
+/-- `SymplecticGeometry.MFSet.Family.Pairing.intChainComplexCross` unfolded. -/
+theorem intChainComplexCross_def :
+    P.intChainComplexCross =
+      ChainComplex.tensorDesc (K := F.intChainComplex) (L := F'.intChainComplex)
+        (M := G.intChainComplex) (fun p q n h => ModuleCat.ofHom (P.intChainsCross p q n h))
+        (fun _ _ _ h => P.ofHom_intChainsCross_comp_intChainComplex_d h)
+        (fun _ _ h => P.ofHom_intChainsCross_comp_intChainComplex_d_zero_left h)
+        (fun _ _ h => P.ofHom_intChainsCross_comp_intChainComplex_d_zero_right h) :=
+  (rfl)
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the cross product of complexes is
 the cross product of chains `SymplecticGeometry.MFSet.Family.Pairing.intChainsCross`. -/
@@ -688,11 +724,22 @@ morphism of complexes from the tensor product of the complexes of chains of `F` 
 complex of chains of `G`: on the summand of degrees `(p, q)` it is
 `SymplecticGeometry.MFSet.Family.Pairing.chainsCross`, the base change of the cross product over
 `ℤ`. -/
-@[expose] def chainsProd : F.chains R ⊗ F'.chains R ⟶ G.chains R :=
+def chainsProd : F.chains R ⊗ F'.chains R ⟶ G.chains R :=
   ChainComplex.tensorDesc (fun p q n h => ModuleCat.ofHom (P.chainsCross R p q n h))
     (fun _ _ _ h => ModuleCat.hom_ext (P.chains_d_comp_chainsCross h))
     (fun _ _ h => ModuleCat.hom_ext (P.chains_d_comp_chainsCross_zero_left h))
     (fun _ _ h => ModuleCat.hom_ext (P.chains_d_comp_chainsCross_zero_right h))
+
+variable (R) in
+/-- `SymplecticGeometry.MFSet.Family.Pairing.chainsProd` unfolded. -/
+theorem chainsProd_def :
+    P.chainsProd R =
+      ChainComplex.tensorDesc (K := F.chains R) (L := F'.chains R) (M := G.chains R)
+        (fun p q n h => ModuleCat.ofHom (P.chainsCross R p q n h))
+        (fun _ _ _ h => ModuleCat.hom_ext (P.chains_d_comp_chainsCross h))
+        (fun _ _ h => ModuleCat.hom_ext (P.chains_d_comp_chainsCross_zero_left h))
+        (fun _ _ h => ModuleCat.hom_ext (P.chains_d_comp_chainsCross_zero_right h)) :=
+  (rfl)
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the cross product of complexes over
 `R` is the cross product of chains `SymplecticGeometry.MFSet.Family.Pairing.chainsCross`. -/

@@ -439,9 +439,9 @@ theorem chainsProdMFSet_comp_chainsPushforward {Z : CircleMFSet.{0}} {M' : MFSet
     chainsProdMFSet Y M X X' R hX' ≫ chainsPushforward (X × X') R (prodMFSetMap f g) =
       (chainsPushforward X R f ⊗ₘ MFSet.chainsPushforward X' R g) ≫
         chainsProdMFSet Z M' X X' R hX' := by
-  rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd,
-    MFSet.Family.Pairing.chainsProd]
-  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd_def,
+    MFSet.Family.Pairing.chainsProd_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
   simpa only [chainsCrossMFSet_def, ModuleCat.hom_ofHom] using
@@ -461,9 +461,9 @@ theorem chainsProdMFSet_comp_chainsMap {X₁ : Type} [TopologicalSpace X₁] [Mu
           (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁')) =
       (MFSet.Family.chainsMap R (Y.equivariantFamilyMap φ hφ) ⊗ₘ MFSet.chainsMap R ψ) ≫
         chainsProdMFSet Y M X₁ X₁' R hX₁' := by
-  rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd,
-    MFSet.Family.Pairing.chainsProd]
-  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd_def,
+    MFSet.Family.Pairing.chainsProd_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
   simpa only [chainsCrossMFSet_def, ModuleCat.hom_ofHom] using

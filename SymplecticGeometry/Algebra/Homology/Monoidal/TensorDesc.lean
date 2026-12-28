@@ -112,25 +112,25 @@ theorem ιTensorObj_tensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q
 `φ p q n h ≫ c.f n = (a.f p ⊗ₘ b.f q) ≫ ψ p q n h` on every summand, then the morphism built from
 `φ` followed by `c` is the tensor product of `a` and `b` followed by the morphism built from
 `ψ`. -/
-theorem tensorDesc_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L'] (a : K ⟶ K')
-    (b : L ⟶ L') (c : M ⟶ M') (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n))
-    (hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+theorem tensorDesc_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L'] {a : K ⟶ K'}
+    {b : L ⟶ L'} {c : M ⟶ M'} {φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n)}
+    {hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
       φ (p + 1) (q + 1) (n + 1) h ≫ M.d (n + 1) n =
         (K.d (p + 1) p ▷ L.X (q + 1)) ≫ φ p (q + 1) n (by omega) +
-          ((-1 : ℤ) ^ (p + 1)) • (K.X (p + 1) ◁ L.d (q + 1) q) ≫ φ (p + 1) q n (by omega))
-    (hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
-      φ 0 (q + 1) (n + 1) h ≫ M.d (n + 1) n = (K.X 0 ◁ L.d (q + 1) q) ≫ φ 0 q n (by omega))
-    (hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
-      φ (p + 1) 0 (n + 1) h ≫ M.d (n + 1) n = (K.d (p + 1) p ▷ L.X 0) ≫ φ p 0 n (by omega))
-    (ψ : ∀ p q n, p + q = n → (K'.X p ⊗ L'.X q ⟶ M'.X n))
-    (hψ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+          ((-1 : ℤ) ^ (p + 1)) • (K.X (p + 1) ◁ L.d (q + 1) q) ≫ φ (p + 1) q n (by omega)}
+    {hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      φ 0 (q + 1) (n + 1) h ≫ M.d (n + 1) n = (K.X 0 ◁ L.d (q + 1) q) ≫ φ 0 q n (by omega)}
+    {hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      φ (p + 1) 0 (n + 1) h ≫ M.d (n + 1) n = (K.d (p + 1) p ▷ L.X 0) ≫ φ p 0 n (by omega)}
+    {ψ : ∀ p q n, p + q = n → (K'.X p ⊗ L'.X q ⟶ M'.X n)}
+    {hψ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
       ψ (p + 1) (q + 1) (n + 1) h ≫ M'.d (n + 1) n =
         (K'.d (p + 1) p ▷ L'.X (q + 1)) ≫ ψ p (q + 1) n (by omega) +
-          ((-1 : ℤ) ^ (p + 1)) • (K'.X (p + 1) ◁ L'.d (q + 1) q) ≫ ψ (p + 1) q n (by omega))
-    (hψ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
-      ψ 0 (q + 1) (n + 1) h ≫ M'.d (n + 1) n = (K'.X 0 ◁ L'.d (q + 1) q) ≫ ψ 0 q n (by omega))
-    (hψ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
-      ψ (p + 1) 0 (n + 1) h ≫ M'.d (n + 1) n = (K'.d (p + 1) p ▷ L'.X 0) ≫ ψ p 0 n (by omega))
+          ((-1 : ℤ) ^ (p + 1)) • (K'.X (p + 1) ◁ L'.d (q + 1) q) ≫ ψ (p + 1) q n (by omega)}
+    {hψ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      ψ 0 (q + 1) (n + 1) h ≫ M'.d (n + 1) n = (K'.X 0 ◁ L'.d (q + 1) q) ≫ ψ 0 q n (by omega)}
+    {hψ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      ψ (p + 1) 0 (n + 1) h ≫ M'.d (n + 1) n = (K'.d (p + 1) p ▷ L'.X 0) ≫ ψ p 0 n (by omega)}
     (hsq : ∀ p q n (h : p + q = n), φ p q n h ≫ c.f n = (a.f p ⊗ₘ b.f q) ≫ ψ p q n h) :
     tensorDesc φ hφ hφ₀ hφ₀' ≫ c = tensorHom a b ≫ tensorDesc ψ hψ hψ₀ hψ₀' := by
   ext n : 1

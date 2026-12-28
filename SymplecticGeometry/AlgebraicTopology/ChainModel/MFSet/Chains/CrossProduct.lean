@@ -262,9 +262,9 @@ theorem intChainComplexCross_comp_intChainComplexPushforward {Z Z' : MFSet.{0}} 
     intChainComplexCross Y Y' X X' ≫ intChainComplexPushforward (X × X') (prodMap f f') =
       (intChainComplexPushforward X f ⊗ₘ intChainComplexPushforward X' f') ≫
         intChainComplexCross Z Z' X X' := by
-  rw [intChainComplexCross_def, intChainComplexCross_def, Family.Pairing.intChainComplexCross,
-    Family.Pairing.intChainComplexCross]
-  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  rw [intChainComplexCross_def, intChainComplexCross_def,
+    Family.Pairing.intChainComplexCross_def, Family.Pairing.intChainComplexCross_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
   rw [intChainComplexPushforward_f, intChainComplexPushforward_f, intChainComplexPushforward_f]
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
@@ -281,9 +281,9 @@ theorem intChainComplexCross_comp_intChainComplexMap {X₁ X₁' : Type} [Topolo
     intChainComplexCross Y Y' X X' ≫ (Y.prod Y').intChainComplexMap (f.prodMap f') =
       (Y.intChainComplexMap f ⊗ₘ Y'.intChainComplexMap f') ≫
         intChainComplexCross Y Y' X₁ X₁' := by
-  rw [intChainComplexCross_def, intChainComplexCross_def, Family.Pairing.intChainComplexCross,
-    Family.Pairing.intChainComplexCross]
-  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  rw [intChainComplexCross_def, intChainComplexCross_def,
+    Family.Pairing.intChainComplexCross_def, Family.Pairing.intChainComplexCross_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
   rw [intChainComplexMap_f, intChainComplexMap_f, intChainComplexMap_f]
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
@@ -402,8 +402,8 @@ the maps of complexes induced by `f` and by `f'` followed by the cross product. 
 theorem chainsProd_comp_chainsPushforward {Z Z' : MFSet.{0}} (f : Y ⟶ Z) (f' : Y' ⟶ Z') :
     chainsProd Y Y' X X' R ≫ chainsPushforward (X × X') R (prodMap f f') =
       (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R := by
-  rw [chainsProd_def, chainsProd_def, Family.Pairing.chainsProd, Family.Pairing.chainsProd]
-  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  rw [chainsProd_def, chainsProd_def, Family.Pairing.chainsProd_def, Family.Pairing.chainsProd_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
   simpa only [chainsCross_def, ModuleCat.hom_ofHom] using
@@ -418,8 +418,8 @@ theorem chainsProd_comp_chainsMap {X₁ X₁' : Type} [TopologicalSpace X₁] [T
     (f : C(X, X₁)) (f' : C(X', X₁')) :
     chainsProd Y Y' X X' R ≫ chainsMap R (f.prodMap f') =
       (chainsMap R f ⊗ₘ chainsMap R f') ≫ chainsProd Y Y' X₁ X₁' R := by
-  rw [chainsProd_def, chainsProd_def, Family.Pairing.chainsProd, Family.Pairing.chainsProd]
-  refine ChainComplex.tensorDesc_naturality _ _ _ _ _ _ _ _ _ _ _ fun p q n h => ?_
+  rw [chainsProd_def, chainsProd_def, Family.Pairing.chainsProd_def, Family.Pairing.chainsProd_def]
+  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
   refine ModuleCat.hom_ext ?_
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
   simpa only [chainsCross_def, ModuleCat.hom_ofHom] using
