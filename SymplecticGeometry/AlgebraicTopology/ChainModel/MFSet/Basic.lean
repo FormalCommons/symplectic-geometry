@@ -480,15 +480,16 @@ theorem isoOfEquiv_inv_iso (f : Y ⟶ Z) (e : Y.ι ≃ Z.ι) (he : ∀ i, f.map 
         inv (f.iso (e.symm j)) :=
   (rfl)
 
-/-- The round trip through an isomorphism of MF-sets `α : Y ≅ Z` on a point `x` of the cell of
-`p`: the isomorphism of cells of `α.inv` at `α.hom.map p` sends the image of `x` under that of
-`α.hom` at `p` to `x`, read in the cell of `α.inv.map (α.hom.map p)` through the cast along
-the equality of indices. -/
-theorem inv_iso_hom_iso_apply (α : Y ≅ Z) (p : Y.ι) (x : Y.cell p) :
-    α.inv.iso (α.hom.map p) (α.hom.iso p x) =
-      eqToHom (congrArg Y.cell (Hom.congr_map α.hom_inv_id p).symm) x := by
+/-- The round trip through a retraction of MF-sets, `f : Y ⟶ Z` and `g : Z ⟶ Y` with
+`f ≫ g = 𝟙 Y`, on a point `x` of the cell of `p`: the isomorphism of cells of `g` at `f.map p`
+sends the image of `x` under that of `f` at `p` to `x`, read in the cell of `g.map (f.map p)`
+through the cast along the equality of indices. For an isomorphism `α`, take `α.hom_inv_id` or
+`α.inv_hom_id`. -/
+theorem iso_iso_apply_of_comp_eq_id {f : Y ⟶ Z} {g : Z ⟶ Y} (h : f ≫ g = 𝟙 Y) (p : Y.ι)
+    (x : Y.cell p) :
+    g.iso (f.map p) (f.iso p x) = eqToHom (congrArg Y.cell (Hom.congr_map h p).symm) x := by
   rw [← comp_iso_apply]
-  exact ConcreteCategory.congr_hom ((Hom.congr_iso α.hom_inv_id p).trans (Category.id_comp _)) x
+  exact ConcreteCategory.congr_hom ((Hom.congr_iso h p).trans (Category.id_comp _)) x
 
 end MFSet
 

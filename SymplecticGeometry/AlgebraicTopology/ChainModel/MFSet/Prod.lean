@@ -394,23 +394,25 @@ theorem prodComm_inv_iso (q : Z.ι × Y.ι) :
 variable (Y Z) in
 /-- The inverse of the symmetry of the product of MF-sets sends the image of a point `x` of the
 cell of `p` under the symmetry back to `x`. -/
--- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
--- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
 @[simp↓]
 theorem prodComm_inv_iso_hom_iso_apply (p : Y.ι × Z.ι) (x : (Y.prod Z).cell p) :
     (prodComm Y Z).inv.iso ((prodComm Y Z).hom.map p) ((prodComm Y Z).hom.iso p x) = x :=
-  (inv_iso_hom_iso_apply (prodComm Y Z) p x).trans
+  (iso_iso_apply_of_comp_eq_id (prodComm Y Z).hom_inv_id p x).trans
     ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets sends the image of a point `x` of the cell of `q` under
 its inverse back to `x`. -/
--- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
--- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
 @[simp↓]
 theorem prodComm_hom_iso_inv_iso_apply (q : Z.ι × Y.ι) (x : (Z.prod Y).cell q) :
     (prodComm Y Z).hom.iso ((prodComm Y Z).inv.map q) ((prodComm Y Z).inv.iso q x) = x :=
-  (inv_iso_hom_iso_apply ((prodComm Y Z).symm) q x).trans
+  (iso_iso_apply_of_comp_eq_id (prodComm Y Z).inv_hom_id q x).trans
     ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 variable (Y Z) in
@@ -425,6 +427,20 @@ variable (Y Z) in
 theorem prodComm_hom_comp_prodComm_hom :
     (prodComm Y Z).hom ≫ (prodComm Z Y).hom = 𝟙 (Y.prod Z) := by
   rw [← prodComm_inv Y Z, Iso.hom_inv_id]
+
+variable (Y Z) in
+/-- The symmetry of the product of MF-sets in the other order sends the image of a point `x` of
+the cell of `p` under the symmetry back to `x`. This is the round trip in the form that `simp`
+gives `prodComm_inv_iso_hom_iso_apply`, since it rewrites `(prodComm Y Z).inv` by
+`prodComm_inv`. -/
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
+@[simp↓]
+theorem prodComm_hom_iso_prodComm_hom_iso_apply (p : Y.ι × Z.ι) (x : (Y.prod Z).cell p) :
+    (prodComm Z Y).hom.iso ((prodComm Y Z).hom.map p) ((prodComm Y Z).hom.iso p x) = x :=
+  (iso_iso_apply_of_comp_eq_id (prodComm_hom_comp_prodComm_hom Y Z) p x).trans
+    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets in one order is the inverse of that in the other. -/
@@ -543,22 +559,24 @@ theorem prodAssoc_inv_iso (q : Y.ι × (Z.ι × W.ι)) :
 
 /-- The inverse of the associator of the product of MF-sets sends the image of a point `x` of the
 cell of `p` under the associator back to `x`. -/
--- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
--- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
 @[simp↓]
 theorem prodAssoc_inv_iso_hom_iso_apply (p : (Y.ι × Z.ι) × W.ι) (x : ((Y.prod Z).prod W).cell p) :
     (prodAssoc Y Z W).inv.iso ((prodAssoc Y Z W).hom.map p) ((prodAssoc Y Z W).hom.iso p x) = x :=
-  (inv_iso_hom_iso_apply (prodAssoc Y Z W) p x).trans
+  (iso_iso_apply_of_comp_eq_id (prodAssoc Y Z W).hom_inv_id p x).trans
     ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 /-- The associator of the product of MF-sets sends the image of a point `x` of the cell of `q`
 under its inverse back to `x`. -/
--- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
--- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
 @[simp↓]
 theorem prodAssoc_hom_iso_inv_iso_apply (q : Y.ι × (Z.ι × W.ι)) (x : (Y.prod (Z.prod W)).cell q) :
     (prodAssoc Y Z W).hom.iso ((prodAssoc Y Z W).inv.map q) ((prodAssoc Y Z W).inv.iso q x) = x :=
-  (inv_iso_hom_iso_apply ((prodAssoc Y Z W).symm) q x).trans
+  (iso_iso_apply_of_comp_eq_id (prodAssoc Y Z W).inv_hom_id q x).trans
     ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 variable {Y Z W} {W' : MFSet.{u}}

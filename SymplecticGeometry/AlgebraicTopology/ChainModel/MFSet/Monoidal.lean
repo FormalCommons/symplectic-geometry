@@ -202,22 +202,24 @@ theorem pointProd_inv_iso (j : Y.ι) :
 
 /-- The inverse of the left unitor of MF-sets sends the image of a point `x` of the cell of `p`
 under the unitor back to `x`. -/
--- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
--- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
 @[simp↓]
 theorem pointProd_inv_iso_hom_iso_apply (p : point.{u}.ι × Y.ι) (x : (point.prod Y).cell p) :
     (pointProd Y).inv.iso ((pointProd Y).hom.map p) ((pointProd Y).hom.iso p x) = x :=
-  (inv_iso_hom_iso_apply (pointProd Y) p x).trans
+  (iso_iso_apply_of_comp_eq_id (pointProd Y).hom_inv_id p x).trans
     ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 /-- The left unitor of MF-sets sends the image of a point `x` of the cell of `j` under its inverse
 back to `x`. -/
--- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The cast
--- of `inv_iso_hom_iso_apply` is along an equality of cells of indices that agree by definition.
+-- A pre-lemma, so that `simp` uses it before it rewrites the two isomorphisms of cells. The
+-- cast of `iso_iso_apply_of_comp_eq_id` is along an equality of cells of indices that agree by
+-- definition.
 @[simp↓]
 theorem pointProd_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
     (pointProd Y).hom.iso ((pointProd Y).inv.map j) ((pointProd Y).inv.iso j x) = x :=
-  (inv_iso_hom_iso_apply ((pointProd Y).symm) j x).trans
+  (iso_iso_apply_of_comp_eq_id (pointProd Y).inv_hom_id j x).trans
     ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
 
 /-! ### The right unitor -/
