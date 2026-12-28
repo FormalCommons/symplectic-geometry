@@ -117,6 +117,12 @@ theorem mk_mem_orbitBaseSetComapOn_iff (hS : IsInvariantBlock G S)
 
 variable [TopologicalSpace X] [TopologicalSpace Y]
 
+/-- The set of orbits of the points of an open invariant set `S` is open in the orbit space. -/
+theorem _root_.IsOpen.image_quotientMk_of_isInvariantBlock (hSo : IsOpen S)
+    (hS : IsInvariantBlock G S) : IsOpen (Quotient.mk (orbitRel G X) '' S) :=
+  isQuotientMap_quotient_mk'.isOpen_preimage.1 <|
+    (isInvariantBlock_iff_preimage_image_quotientMk.1 hS).symm ▸ hSo
+
 /-- If `S` is open and invariant and `ψ` is continuous and equivariant on `S`, then
 `orbitBaseSetComapOn S ψ U` is open for every open set `U` of orbits of `Y`. -/
 theorem isOpen_orbitBaseSetComapOn (hSo : IsOpen S) (hS : IsInvariantBlock G S)

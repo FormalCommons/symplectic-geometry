@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitFiber
+public import SymplecticGeometry.Topology.FiberBundle.Principal.OrbitComap
 public import TauCeti.Topology.Algebra.GroupAction.Orbit.Trivialization
 public import TauCeti.Topology.FiberBundle.MapFiber
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LabelAction
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
+import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 
 /-!
 # Orbit spaces of spaces over Milnor's total space
@@ -41,7 +42,8 @@ is `SymplecticGeometry.OrbitFiber.principalBundle_iff`.
 
 ## Main definitions and results
 
-* `SymplecticGeometry.milnorOrbitBaseSet`: the open set of orbits with positive `i`-th weight.
+* `SymplecticGeometry.milnorOrbitBaseSet`: the open set of orbits with positive `i`-th weight, a
+  case of `SymplecticGeometry.orbitBaseSetComapOn`.
 * `SymplecticGeometry.milnorOrbitTrivialization`: the chart over it.
 * `SymplecticGeometry.milnorOrbitAtlas`: the atlas of these charts, which at an orbit takes the
   chart of the least index at which the orbit has positive weight (`trivAt_milnorOrbitAtlas`).
@@ -66,14 +68,28 @@ namespace SymplecticGeometry
 variable {G X : Type*} [CommGroup G] [MulAction G X] {f : X → MilnorTotalSpace G}
 
 variable (f) in
-/-- The set of orbits of `X` whose points have positive `i`-th Milnor weight under `f`: the image
-of `f ⁻¹' coordSet G i` in the orbit space. -/
+/-- The set of orbits of `X` whose points have positive `i`-th Milnor weight under `f`: the set
+`orbitBaseSetComapOn univ f (Quotient.mk _ '' coordSet G i)` of the orbits of the points that `f`
+sends over the orbits of `coordSet G i`, for the action of `G` on Milnor's total space by the
+labels. -/
 def milnorOrbitBaseSet (i : ℕ) : Set (Quotient (orbitRel G X)) :=
-  Quotient.mk _ '' (f ⁻¹' MilnorTotalSpace.coordSet G i)
+  orbitBaseSetComapOn univ f (Quotient.mk _ '' MilnorTotalSpace.coordSet G i)
 
 theorem milnorOrbitBaseSet_def (i : ℕ) :
-    milnorOrbitBaseSet f i = Quotient.mk _ '' (f ⁻¹' MilnorTotalSpace.coordSet G i) :=
+    milnorOrbitBaseSet f i =
+      orbitBaseSetComapOn univ f (Quotient.mk _ '' MilnorTotalSpace.coordSet G i) :=
   (rfl)
+
+/-- For an equivariant `f`, the preimage of `milnorOrbitBaseSet f i` in `X` is
+`f ⁻¹' coordSet G i`. -/
+theorem preimage_milnorOrbitBaseSet (hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x)
+    (i : ℕ) :
+    Quotient.mk (orbitRel G X) ⁻¹' milnorOrbitBaseSet f i =
+      f ⁻¹' MilnorTotalSpace.coordSet G i := by
+  rw [milnorOrbitBaseSet_def,
+    preimage_orbitBaseSetComapOn (fun _ ↦ subset_univ _) (fun g x _ ↦ hf_smul g x),
+    isInvariantBlock_iff_preimage_image_quotientMk.1
+      (MilnorTotalSpace.isInvariantBlock_coordSet i), univ_inter]
 
 /-- For an equivariant `f`, the orbit of `x` lies in `milnorOrbitBaseSet f i` if and only if
 `f x` has positive `i`-th weight. -/
@@ -81,29 +97,18 @@ theorem mk_mem_milnorOrbitBaseSet_iff (hf_smul : ∀ (g : G) (x : X), f (g • x
     {i : ℕ} {x : X} :
     Quotient.mk (orbitRel G X) x ∈ milnorOrbitBaseSet f i ↔
       f x ∈ MilnorTotalSpace.coordSet G i := by
-  rw [milnorOrbitBaseSet_def]
-  refine ⟨?_, fun hx ↦ ⟨x, hx, rfl⟩⟩
-  rintro ⟨y, hy, hyx⟩
-  obtain ⟨g, rfl⟩ := MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq.1 hyx.symm
-  simpa [hf_smul] using hy
-
-/-- For an equivariant `f`, the preimage of `milnorOrbitBaseSet f i` in `X` is
-`f ⁻¹' coordSet G i`. -/
-theorem preimage_milnorOrbitBaseSet (hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x)
-    (i : ℕ) :
-    Quotient.mk (orbitRel G X) ⁻¹' milnorOrbitBaseSet f i = f ⁻¹' MilnorTotalSpace.coordSet G i :=
-  ext fun _ ↦ mk_mem_milnorOrbitBaseSet_iff hf_smul
+  rw [← mem_preimage, preimage_milnorOrbitBaseSet hf_smul, mem_preimage]
 
 variable [TopologicalSpace G] [TopologicalSpace X]
 
 /-- For a continuous equivariant `f`, the set `milnorOrbitBaseSet f i` of orbits is open. -/
 theorem isOpen_milnorOrbitBaseSet (hf : Continuous f)
     (hf_smul : ∀ (g : G) (x : X), f (g • x) = g • f x) (i : ℕ) :
-    IsOpen (milnorOrbitBaseSet f i) := by
-  have h : IsOpen (Quotient.mk (orbitRel G X) ⁻¹' milnorOrbitBaseSet f i) := by
-    rw [preimage_milnorOrbitBaseSet hf_smul]
-    exact (MilnorTotalSpace.isOpen_coordSet i).preimage hf
-  exact isQuotientMap_quotient_mk'.isOpen_preimage.1 h
+    IsOpen (milnorOrbitBaseSet f i) :=
+  isOpen_orbitBaseSetComapOn isOpen_univ (fun _ ↦ subset_univ _) hf.continuousOn
+    (fun g x _ ↦ hf_smul g x)
+    ((MilnorTotalSpace.isOpen_coordSet i).image_quotientMk_of_isInvariantBlock
+      (MilnorTotalSpace.isInvariantBlock_coordSet i))
 
 variable [ContinuousInv G] [ContinuousSMul G X]
 
