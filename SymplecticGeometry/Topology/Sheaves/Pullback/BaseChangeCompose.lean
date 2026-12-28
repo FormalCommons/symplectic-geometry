@@ -44,6 +44,8 @@ the same description of the comparison morphism
   the base change morphism commutes with composition by a functor.
 * `sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom`,
   in `TopCat.Sheaf`: the same with the isomorphism `TopCat.Sheaf.pullbackSheafComposeIso`.
+* `TopCat.Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app`:
+  the same, solved for the base change morphism for `B`.
 
 ## References
 
@@ -142,6 +144,31 @@ theorem sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheaf
     pullbackSheafComposeIso_hom]
   exact pullbackSheafComposeComparison_comp_pullbackPushforwardBaseChange_app
     G h F
+
+/-- **The base change morphism for `B` at `G ∘ F`, through `G`.** For a commutative square
+`f' ≫ i = i' ≫ f`, a functor `G : A ⥤ B` that preserves the colimits that define the stalks at
+every point of the four spaces, and a sheaf `F` on `Y'`: the inverse of the isomorphism
+`f^* (G ∘ i_* F) ≅ G ∘ f^* i_* F` of `TopCat.Sheaf.pullbackSheafComposeIso`, followed by the
+pullback along `f` of `G ∘ i_* F ≅ i_* (G ∘ F)` and by the base change morphism at `G ∘ F`, is
+`G` applied to the base change morphism at `F`, followed by the isomorphism
+`G ∘ i'_* f'^* F ≅ i'_* (G ∘ f'^* F)` and by `i'_*` of the inverse of the isomorphism
+`f'^* (G ∘ F) ≅ G ∘ f'^* F`. -/
+@[reassoc]
+theorem pullbackSheafComposeIso_inv_app_comp_pullbackPushforwardBaseChange_app
+    [∀ x : X, PreservesColimitsOfShape (OpenNhds x)ᵒᵖ G]
+    [∀ x' : X', PreservesColimitsOfShape (OpenNhds x')ᵒᵖ G]
+    [∀ y : Y, PreservesColimitsOfShape (OpenNhds y)ᵒᵖ G]
+    [∀ y' : Y', PreservesColimitsOfShape (OpenNhds y')ᵒᵖ G]
+    (h : f' ≫ i = i' ≫ f) (F : Y'.Sheaf A) :
+    (pullbackSheafComposeIso G f).inv.app ((pushforward A i).obj F) ≫
+        (pullback B f).map (pushforwardSheafComposeIso G i F).hom ≫
+        (pullbackPushforwardBaseChange B h).app ((sheafCompose _ G).obj F) =
+      (sheafCompose _ G).map ((pullbackPushforwardBaseChange A h).app F) ≫
+        (pushforwardSheafComposeIso G i' ((pullback A f').obj F)).hom ≫
+        (pushforward B i').map ((pullbackSheafComposeIso G f').inv.app F) := by
+  rw [sheafCompose_map_pullbackPushforwardBaseChange_app_comp_pushforwardSheafComposeIso_hom_assoc,
+    ← Functor.map_comp (pushforward B i'), Iso.hom_inv_id_app]
+  simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.comp_id]
 
 end Compose
 
