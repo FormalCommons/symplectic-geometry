@@ -34,6 +34,12 @@ Since the flag points of `C.moveSpecialPoints` are the flag points of `C` at the
 vectors, the map is injective off these points (`TreeCurve.injOn_smoothingIncl_zero`), as the
 quotient map is off the flag points (`TauCeti.NodalGluing.isOpenEmbedding_domRestrict_quotient_mk`).
 
+If the special points of the smoothed tree are moved instead to the positions, in `C`, of the
+special points of `C` that they name, the result is isomorphic to `C` itself, in the same way
+(`TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero`). That statement takes gluing parameters `τ`
+equal to `0`, rather than `0` itself, for parameters such as those of a trajectory domain that
+vanish only up to a lemma.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingZeroComponentEquiv`,
@@ -41,6 +47,9 @@ quotient map is off the flag points (`TauCeti.NodalGluing.isOpenEmbedding_domRes
   the components and the nodes of the smoothed tree are those of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.smoothingZeroIso`: the isomorphism from the smoothed
   tree at zero gluing parameters to `C` with its special points moved.
+* `SymplecticGeometry.StableCurve.TreeCurve.smoothingMoveSpecialPointsIsoOfEqZero`: the
+  isomorphism from the smoothed tree at zero gluing parameters, with its special points moved to
+  their positions in `C`, to `C`.
 
 ## Main results
 
@@ -242,6 +251,61 @@ theorem injOn_smoothingIncl_zero :
   rw [gluedCurveHomeomorph_smoothingIncl_zero, gluedCurveHomeomorph_smoothingIncl_zero] at hmk
   exact congrArg Subtype.val ((isOpenEmbedding_domRestrict_quotient_mk _).injective
     (a₁ := ⟨p, hfl p hp⟩) (a₂ := ⟨q, hfl q hq⟩) hmk)
+
+/-- **At zero gluing parameters, the smoothed tree with its special points moved back is `C`.**
+For gluing parameters `τ = 0`, and positions `x` of the special points of the smoothed tree that
+put each of them at the position, in `C`, of the special point of `C` that it names
+(`TreeCurve.smoothingSpecialPointIndex`), the isomorphism from the smoothed tree with its special
+points moved to `x` (`TreeCurve.moveSpecialPoints`) to `C` that sends the class of each
+component to that component, by the identity of the sphere, and each node to itself. -/
+noncomputable def smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} (hτ : τ = 0)
+    (h' : ∃ r, C.NeckDiscs Z y τ r) {x : (C.smoothing τ h' hy).Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, ((C.smoothing τ h' hy).marking.specialPoint p).1 =
+      ((C.smoothing τ h' hy).marking.specialPoint q).1 → x p = x q → p = q)
+    (hxC : ∀ p, x p = (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h' hy p)).2) :
+    ((C.smoothing τ h' hy).moveSpecialPoints x hx).Iso C := by
+  subst hτ
+  refine Iso.mk' (NodalGluing.Iso.ofBranchEquiv (C.smoothingZeroComponentEquiv h' hy)
+      (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
+      ((C.smoothingZeroNodeEquiv h' hy).prodCongr (Equiv.refl Bool)) (fun _ ↦ rfl)
+      fun ⟨f, b⟩ ↦ ?_) fun l ↦ ?_
+  · have hs := C.specialPoint_smoothing 0 h' hy (.inl (f, b))
+    rw [Marking.specialPoint_inl] at hs
+    have hfp := flagPoint_data_moveSpecialPoints hx (f, b)
+    refine (Diffeomorph.sigmaCongr_apply _ _ _).trans (Sigma.ext ?_ (heq_of_eq ?_))
+    · refine (congrArg (C.smoothingZeroComponentEquiv h' hy)
+        ((Sigma.ext_iff.1 hfp).1.trans (Sigma.ext_iff.1 hs).1)).trans ?_
+      rw [smoothingSpecialPointIndex_inl, coe_smoothingNodeEquiv_zero,
+        smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass]
+      exact Marking.fst_specialPoint_inl _ _
+    · refine (congrArg Sigma.snd hfp).trans ?_
+      rw [hxC, smoothingSpecialPointIndex_inl, coe_smoothingNodeEquiv_zero,
+        Marking.specialPoint_inl]
+      rfl
+  · refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans ?_
+    refine Sigma.ext ?_ (heq_of_eq ?_)
+    · rw [marking_point_moveSpecialPoints,
+        ← (C.smoothingComponentEquiv 0 h' hy).symm_apply_apply
+          ((C.smoothing 0 h' hy).marking.point l).1,
+        smoothingComponentEquiv_fst_marking_point_smoothing]
+      exact smoothingZeroComponentEquiv_smoothingComponentEquiv_symm_contractClass h' hy _
+    · rw [Diffeomorph.coe_refl, id, marking_point_moveSpecialPoints, hxC,
+        smoothingSpecialPointIndex_inr, Marking.specialPoint_inr]
+
+/-- The isomorphism `C.smoothingMoveSpecialPointsIsoOfEqZero` is the identity on each sphere: it
+keeps the point `z` of every component. -/
+@[simp]
+theorem snd_smoothingMoveSpecialPointsIsoOfEqZero {τ : C.Flag → ℂ} (hτ : τ = 0)
+    (h' : ∃ r, C.NeckDiscs Z y τ r) {x : (C.smoothing τ h' hy).Flag × Bool ⊕ L → OnePoint ℂ}
+    (hx : ∀ p q, ((C.smoothing τ h' hy).marking.specialPoint p).1 =
+      ((C.smoothing τ h' hy).marking.specialPoint q).1 → x p = x q → p = q)
+    (hxC : ∀ p, x p = (C.marking.specialPoint (C.smoothingSpecialPointIndex τ h' hy p)).2)
+    (p : Σ _ : (C.smoothing τ h' hy).V, OnePoint ℂ) :
+    (C.smoothingMoveSpecialPointsIsoOfEqZero hy hτ h' hx hxC p).2 = p.2 := by
+  subst hτ
+  rw [smoothingMoveSpecialPointsIsoOfEqZero, Iso.coe_mk']
+  refine (eq_of_heq (Sigma.ext_iff.1 (NodalGluing.Iso.ofBranchEquiv_apply _ _ p)).2).trans ?_
+  rw [Diffeomorph.coe_refl, id]
 
 end TreeCurve
 
