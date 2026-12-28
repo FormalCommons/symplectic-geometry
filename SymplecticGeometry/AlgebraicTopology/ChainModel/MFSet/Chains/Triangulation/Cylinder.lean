@@ -410,7 +410,10 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
   -- transparency of `rw`, since the cell of the face is the standard simplex only by unfolding;
   -- so the steps are terms, and `h` computes the right side on the standard `n`-simplex.
   CellMapFamily.generator_ext
-      (congrArg one (by have := c.prop; rw [cellGenerator_idx]; dsimp only; omega))
+      (congrArg one (by
+        have := c.prop
+        simp only [cellGenerator_idx, Triangulation.simplicialAssignment_idx]
+        exact congrArg ULift.up (by omega)))
     fun (x : (triangulationCylinder (τ.simplicialAssignment hτ)).cell
         ((triangulationCylinder (τ.simplicialAssignment hτ)).faceIdx (cyl g.idx) (atOne c.val))) =>
             by
@@ -432,7 +435,8 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
             c.val x)).trans ?_
       refine Eq.trans ?_ (h _).symm
       exact congrArg (fun y => τ.generatorMap g (inv (PLCell.cylinderFaceAtOneIso c.val) y).val.1)
-        (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _ (by have := c.prop; omega) hc x)
+        (PLCell.inv_stdSimplexIsoSimplex_apply_eqToHom _
+          (by have := c.prop; simp only [Triangulation.simplicialAssignment_idx]; omega) hc x)
 
 /-- The coefficient of the face of the cylinder generator of `g` at the stratum `σ × {1}`, on the
 orientation `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ d` times the
@@ -516,7 +520,10 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamil
   exact (Family.intChainsLof_congr (τ.face_cylinderGenerator_atOne hτ g c hs)
     (congr_arg_heq (fun k => (PLCell.stdSimplexOrientation ⊤ :
       (PLCell.simplex.{u} k).orientation ⊤))
-      (by have := c.prop; rw [cellGenerator_idx]; dsimp only; omega))).trans
+      (by
+        have := c.prop
+        simp only [cellGenerator_idx, Triangulation.simplicialAssignment_idx]
+        omega))).trans
     (congrArg _ (orientationEquiv_triangulationCylinderι₁_iso_apply (τ.simplicialAssignment hτ) _ _
         _ _).symm)
 

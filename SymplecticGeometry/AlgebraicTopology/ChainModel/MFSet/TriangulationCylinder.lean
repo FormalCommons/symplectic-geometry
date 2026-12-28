@@ -270,7 +270,7 @@ standard simplicial MF-set `SymplecticGeometry.MFSet.simplicial`: a simplex `σ`
 standard simplex of dimension `σ.card - 1`, through the increasing identification
 `PLCell.stdSimplexIsoSimplex` of the standard simplex on its vertices. That `τ` is ordered makes it
 compatible with the face identifications of `τ`. -/
-@[expose]
+@[expose, implicit_reducible]
 def simplicialAssignment (hτ : τ.IsOrdered) : τ.SimplexAssignment simplicial.{u} where
   idx _ σ := ⟨σ.val.card - 1⟩
   iso _ σ := stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ)
