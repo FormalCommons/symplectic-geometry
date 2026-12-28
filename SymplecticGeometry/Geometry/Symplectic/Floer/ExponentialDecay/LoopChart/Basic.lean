@@ -859,7 +859,8 @@ theorem eventually_loopChart_timeDependentFlowOf_hamiltonianVectorField [T2Space
       ((s, u), z) ∈ timeDependentFlowDomain (I := 𝓘(ℝ, F)) X' ∧
         (u, timeDependentFlowOf (I := 𝓘(ℝ, F)) X' s u z) ∈ univ ×ˢ V} := fun u hu ↦
     ⟨mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hy' s u, mem_univ _,
-      (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX' hy' s u).symm ▸ hyV u hu⟩
+      (timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX'.contMDiffAt) hy' s u).symm ▸
+        hyV u hu⟩
   filter_upwards [hW.mem_nhds hys] with z hz t ht
   have hsub : uIcc s t ⊆ Icc a b := uIcc_subset_Icc hs ht
   exact loopChart_timeDependentFlowOf_hamiltonianVectorField hθc hU hU₀ hκ hinv hsymp hσ hX hX' hH
@@ -915,7 +916,7 @@ theorem mfderiv_loopChart_comp_dysonSeriesLeft [T2Space M] [BoundarylessManifold
     mdifferentiableAt_timeDependentFlowOf hX
       (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 1)
   have hφ'y : timeDependentFlowOf (I := 𝓘(ℝ, F)) X' 0 1 (y 0) = y 0 := by
-    rw [timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX' hy', hy₁]
+    rw [timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX'.contMDiffAt) hy', hy₁]
   -- Near `y 0`, `κ 0 ∘ φ'_{0,1} = φ_{0,1} ∘ κ 0`, since `κ 1 = κ 0`.
   have hconj : κ₀ ∘ timeDependentFlowOf (I := 𝓘(ℝ, F)) X' 0 1 =ᶠ[𝓝 (y 0)]
       timeDependentFlowOf X 0 1 ∘ κ₀ := by
@@ -1056,7 +1057,7 @@ theorem isNondegenerateFixedPt_timeDependentFlowOf_iff_loopChart [T2Space M]
   rw [← hA] at hconj
   have : FiniteDimensional ℝ E := A.toLinearEquiv.finiteDimensional
   rw [isNondegenerateFixedPt_iff_not_hasEigenvalue_one
-    ((timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 1).trans (hκ₁ z))
+    ((timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt) hγ 0 1).trans (hκ₁ z))
     (mdifferentiableAt_timeDependentFlowOf hX
       (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 1))]
   -- The two return maps are conjugate by `A`, so they have the same eigenvalues. `A` and the
