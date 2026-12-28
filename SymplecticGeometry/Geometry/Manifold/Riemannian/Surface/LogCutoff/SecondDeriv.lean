@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
+public import TauCeti.Analysis.Calculus.BumpFunction.LogCutoffProfile
 
 import TauCeti.Analysis.Calculus.Deriv.Second
 import TauCeti.Analysis.SpecialFunctions.Exp.Deriv

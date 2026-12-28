@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 public import Mathlib.Analysis.Normed.Operator.LinearIsometry
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
+import TauCeti.Analysis.Normed.Module.Ball.Rescale.Basic
 
 /-!
 # Scaling and translating balls

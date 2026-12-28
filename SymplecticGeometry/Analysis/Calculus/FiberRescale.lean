@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.Calculus.FDeriv.NormalSegment
+public import TauCeti.Analysis.Calculus.FDeriv.Normal.Segment
 
 import TauCeti.Analysis.Calculus.FDeriv.Prod
 

@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Product.PolyhedronPair
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.AffineShuffle
-import TauCeti.Algebra.Homology.ModuleCat.Tensor
+import TauCeti.Algebra.Homology.ModuleCat.Tensor.Basic
 
 /-!
 # The shuffle map of pairs on relative affine chains

@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedRestrict
-public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+public import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd.FromTauCeti
 import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
 

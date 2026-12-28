@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Defs
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!

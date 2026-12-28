@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.TotalComplex
-public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+public import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd.FromTauCeti
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic

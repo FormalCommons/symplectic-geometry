@@ -12,7 +12,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.OneForm.ChartPairing
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import SymplecticGeometry.Geometry.Manifold.Riemannian.VolumeChart
 import TauCeti.MeasureTheory.Function.LocallyIntegrable

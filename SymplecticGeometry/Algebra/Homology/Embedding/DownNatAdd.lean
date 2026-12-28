@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+public import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd.FromTauCeti
 public import Mathlib.CategoryTheory.Comma.Arrow
 import Mathlib.CategoryTheory.MorphismProperty.Basic
 import SymplecticGeometry.Algebra.Homology.Embedding.IsSupported

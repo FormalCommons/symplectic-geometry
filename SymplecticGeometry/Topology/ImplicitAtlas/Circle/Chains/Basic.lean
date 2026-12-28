@@ -15,7 +15,7 @@ import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
-public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains

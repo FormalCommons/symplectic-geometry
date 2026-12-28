@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.MapCoeff
 import SymplecticGeometry.Topology.Algebra.Module.Alternating.Basic
 import SymplecticGeometry.Geometry.Manifold.DeRham.Circle
 import TauCeti.Geometry.Manifold.FiberBundle.Principal.LocalPotential
-import TauCeti.Geometry.Manifold.FiberBundle.Principal.Connection.Affine
+import TauCeti.Geometry.Manifold.FiberBundle.Principal.Connection.Affine.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 
 /-!

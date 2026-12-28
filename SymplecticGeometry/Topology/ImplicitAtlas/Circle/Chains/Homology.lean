@@ -10,7 +10,7 @@ import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.QuasiIso
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ShortExact
-import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd.FromTauCeti
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
 
 /-!

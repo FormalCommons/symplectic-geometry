@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphe
 import SymplecticGeometry.Geometry.Symplectic.Manifold.SphereChernNumber
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Sphere
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Fredholm
-import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SphereIndex
+import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.RiemannRoch
 
 /-!
 # The index of the elliptic part on a sphere of a thickened Floer trajectory
@@ -42,11 +42,11 @@ the first Chern number `c₁(A_a)` of `(TM, J_a)` on the sphere is
 
 ## Proof
 
-Tau Ceti's Riemann–Roch theorem over a surface of Euler characteristic two,
-`TauCeti.IsRealCauchyRiemannOperator.index_sobolevL_eq_two_mul_finrank_add_of_eulerChar_eq_two`,
-gives the index of the realization from `W^{1,r}` as `2 finrank ℂ G + 2 c₁`, with `c₁` the
+Tau Ceti's Riemann–Roch theorem,
+`TauCeti.IsRealCauchyRiemannOperator.index_sobolevL_eq_finrank_mul_eulerChar_add_two_mul`,
+gives the index of the realization from `W^{1,r}` as `finrank ℂ G χ + 2 c₁`, with `c₁` the
 first Chern number of the bundle for the complex orientation of `OnePoint ℂ`, whose Euler
-characteristic is `2` (`TauCeti.eulerChar_onePoint`). The realization from `W^{k+1,r}` has the
+characteristic `χ` is `2` (`TauCeti.eulerChar_onePoint`). The realization from `W^{k+1,r}` has the
 same index (`TauCeti.IsRealCauchyRiemannOperator.index_sobolevSuccL`), and
 `finrank ℝ E = 2 finrank ℂ G`.
 
@@ -118,8 +118,8 @@ theorem index_sphereSobolevSuccL (hr : 1 < r) (hrt : r ≠ ⊤) (k : ℕ) :
     ContinuousMap.ext fun y ↦ by rw [ContinuousMap.coe_ofClass, PreTrajectory.sphereMap_apply, hf]
   have hχ : eulerChar (OnePoint ℂ) = 2 := by simp [Complex.finrank_real_complex]
   rw [sphereSobolevSuccL_def, IsRealCauchyRiemannOperator.index_sobolevSuccL 𝒜 _ _ hr hrt,
-    IsRealCauchyRiemannOperator.index_sobolevL_eq_two_mul_finrank_add_of_eulerChar_eq_two 𝒜 _ _
-      hχ hr hrt, hf',
+    IsRealCauchyRiemannOperator.index_sobolevL_eq_finrank_mul_eulerChar_add_two_mul 𝒜 _ _ hr hrt,
+    hχ, hf',
     hω.isNondegenerate.chernHomologyHom_sphericalClass G
       (σ.tames ((x.flowLine (x.domain.attachedIndex a)).curve
         (OnePoint.cylinderCoord (x.domain.attachmentPoint a)).1)) f,

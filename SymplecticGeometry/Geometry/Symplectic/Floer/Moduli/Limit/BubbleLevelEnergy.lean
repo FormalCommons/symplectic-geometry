@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.Rescaling.Tree
 import SymplecticGeometry.MeasureTheory.Integral.ConcentrationLimit
 import SymplecticGeometry.MeasureTheory.Measure.Prod
-import TauCeti.Analysis.Normed.Module.Ball.Rescale
+import TauCeti.Analysis.Normed.Module.Ball.Rescale.Basic
 import TauCeti.Geometry.Symplectic.Floer.Rescaling.Manifold
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 

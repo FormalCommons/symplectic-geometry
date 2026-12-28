@@ -14,7 +14,7 @@ import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import TauCeti.Algebra.Group.Semiconj
 import TauCeti.Data.Nat.Cast.Order.Field
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Hyperbolic
-import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Inertia
+import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Cone
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
 import TauCeti.Analysis.ODE.ExponentialDichotomy.StableSubspace
 import TauCeti.Topology.Algebra.Module.BilinearForm

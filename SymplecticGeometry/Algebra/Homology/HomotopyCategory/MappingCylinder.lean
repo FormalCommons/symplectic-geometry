@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 
-import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 
 /-!
 # The mapping cylinder of a map of cochain complexes
