@@ -37,8 +37,8 @@ at `s'` (`SymplecticGeometry.CircleMFSet.EquivariantFamily.faceAt_prod`): a poin
 then by `prodTotalIso`, to `((φ n, a n - a' n' + u + a' n' + w), (φ' n', a' n' + w))`, which is
 `((φ n, a n + (u + w)), (φ' n', a' n' + w))`, the image of `((n, u + w), (n', w))` under the face
 identifications of `Y` and of `Y'`; here `φ`, `φ'` are the face identifications of the bases and
-`a`, `a'` the face shifts (`SymplecticGeometry.CircleMFSet.prodBase_faceIso_apply`,
-`SymplecticGeometry.CircleMFSet.prod_faceShift_apply`).
+`a`, `a'` the face shifts (`SymplecticGeometry.CircleMFSet.prodTotalIso_toMFSet_faceIso_apply`, and
+`SymplecticGeometry.CircleMFSet.prodTotalIso_inv_toMFSet_faceIso_apply` for the inverses).
 
 The MF-set of bases `Y.prodBase Y'` is the sheared product of `Y.base.prod Y'.base` with the
 circle, so its face coefficients at `((s, ⊤), ⊤)` and at `((⊤, s'), ⊤)` on the orientation
@@ -124,56 +124,6 @@ theorem prod_map_apply {i : Y.base.ι} {i' : Y'.base.ι} (σ : Y.EquivariantCell
   (rfl)
 
 end EquivariantCellMap
-
-/-- The inverse of the face identification of the total cells of `Y.prod Y'` at
-`(((s, s'), ⊤), ⊤)`, followed by `CircleCell.prodTotalIso`, is `CircleCell.prodTotalIso` of the
-face indices followed by the inverses of the face identifications of the total cells of `Y` at
-`(s, ⊤)` and of `Y'` at `(s', ⊤)`. -/
-theorem prodTotalIso_inv_toMFSet_faceIso_apply (i : Y.base.ι) (i' : Y'.base.ι)
-    (s : (Y.base.cell i).Idx) (s' : (Y'.base.cell i').Idx)
-    (x : ((Y.circleCell (Y.base.faceIdx i s)).prod (Y'.circleCell (Y'.base.faceIdx i' s'))).total) :
-    (Y.circleCell i).prodTotalIso (Y'.circleCell i')
-        (inv ((Y.prod Y').toMFSet.faceIso (i, i')
-          ((((((s, s') : ((Y.base.cell i).prod (Y'.base.cell i')).Idx), ⊤) :
-            ((Y.prod Y').base.cell (i, i')).Idx), ⊤) : _ × PLCell.circle.Idx)) x).val =
-      ((inv (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx))
-          ((Y.circleCell (Y.base.faceIdx i s)).prodTotalIso
-            (Y'.circleCell (Y'.base.faceIdx i' s')) x).1).val,
-        (inv (Y'.toMFSet.faceIso i' ((s', ⊤) : _ × PLCell.circle.Idx))
-          ((Y.circleCell (Y.base.faceIdx i s)).prodTotalIso
-            (Y'.circleCell (Y'.base.faceIdx i' s')) x).2).val) := by
-  obtain ⟨y, rfl⟩ := (ConcreteCategory.bijective_of_isIso ((Y.prod Y').toMFSet.faceIso (i, i')
-    ((((((s, s') : ((Y.base.cell i).prod (Y'.base.cell i')).Idx), ⊤) :
-      ((Y.prod Y').base.cell (i, i')).Idx), ⊤) : _ × PLCell.circle.Idx))).2 x
-  rw [IsIso.hom_inv_id_apply]
-  -- The two coordinates of `prodTotalIso y`, as points of the faces of the total cells of `Y` at
-  -- `(s, ⊤)` and of `Y'` at `(s', ⊤)`.
-  obtain ⟨a, ha⟩ : ∃ a : (Y.toMFSet.cell i).face ((s, ⊤) : _ × PLCell.circle.Idx),
-      a.val = ((Y.circleCell i).prodTotalIso (Y'.circleCell i') y.val).1 :=
-    ⟨⟨_, ⟨by rw [CircleCell.prodTotalIso_apply]; exact y.property.1.1.1, le_top⟩⟩, rfl⟩
-  obtain ⟨b, hb⟩ : ∃ b : (Y'.toMFSet.cell i').face ((s', ⊤) : _ × PLCell.circle.Idx),
-      b.val = ((Y.circleCell i).prodTotalIso (Y'.circleCell i') y.val).2 :=
-    ⟨⟨_, ⟨by rw [CircleCell.prodTotalIso_apply]; exact y.property.1.1.2, le_top⟩⟩, rfl⟩
-  -- Their images under the face identifications of the total cells of `Y` and `Y'` are the two
-  -- coordinates of `prodTotalIso` of the image of `y`.
-  have h₁ : (Y.circleCell (Y.base.faceIdx i s)).prodTotalIso
-      (Y'.circleCell (Y'.base.faceIdx i' s')) ((Y.prod Y').toMFSet.faceIso (i, i')
-        ((((((s, s') : ((Y.base.cell i).prod (Y'.base.cell i')).Idx), ⊤) :
-          ((Y.prod Y').base.cell (i, i')).Idx), ⊤) : _ × PLCell.circle.Idx) y) =
-      (Y.toMFSet.faceIso i ((s, ⊤) : _ × PLCell.circle.Idx) a,
-        Y'.toMFSet.faceIso i' ((s', ⊤) : _ × PLCell.circle.Idx) b) := by
-    rw [CircleCell.prodTotalIso_apply, toMFSet_faceIso_apply]
-    -- `erw`: the faces of the total cells of `Y` and `Y'` are faces of the cells of `Y.toMFSet` and
-    -- `Y'.toMFSet` by definition.
-    erw [toMFSet_faceIso_apply, toMFSet_faceIso_apply]
-    -- `erw`: the MF-set of bases of `Y.prod Y'` is `Y.prodBase Y'` by definition.
-    erw [prodBase_faceIso_apply, prod_faceShift_apply]
-    refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_) <;>
-      simp only [ha, hb, CircleCell.prodTotalIso_apply]
-    abel
-  rw [h₁]
-  exact Prod.ext (ha.symm.trans (congrArg Subtype.val (IsIso.hom_inv_id_apply _ a)).symm)
-    (hb.symm.trans (congrArg Subtype.val (IsIso.hom_inv_id_apply _ b)).symm)
 
 namespace EquivariantFamily
 
