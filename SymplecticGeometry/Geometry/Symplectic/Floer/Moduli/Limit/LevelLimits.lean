@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
 import TauCeti.Order.Filter.AtTopBot
-import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 
 /-!
 # The limits of all the levels of a chain along one subsequence
@@ -26,10 +25,10 @@ that set. This file gives the limits of all the levels along one subsequence, wi
   `SymplecticGeometry.Floer.Trajectory`: one strictly monotone `ψ` and, for every level
   `j`, a flow line `ℓ j`, a finite set `Z j` of the strip `ℝ × [0, 1)`, a map `v j` of period
   one in `t` and masses `m j`, with everything that the theorem for one level gives, for every
-  level along `ψ`.
+  level along `ψ` (`IsCylinderLevelLimit`).
 
-The per-level conclusions are stated as separate `∀ j` clauses, in the form that the theorems on
-chains of levels take them as hypotheses:
+The theorems on chains of levels take some of these conclusions, along the sequence itself, as
+separate `∀ j` clauses:
 `exists_pos_forall_exists_strictMono_tendsto_sum_isAncestor_and_bubbleLevelTree`
 (`Limit/SphereComponentTrees.lean`), `tendsto_sum_cylinderEnergy_of_chain`
 (`Limit/ChainEnergy.lean`) and
@@ -41,9 +40,7 @@ chains of levels take them as hypotheses:
 The levels are treated one at a time with Tau Ceti's `TauCeti.extraction_forall_mem_finset`:
 the theorem for one level, applied to the level `j` of the subsequence left by the earlier
 levels, gives a further subsequence, and every conclusion for a level passes to every further
-subsequence (`StrictMono.tendsto_atTop`, `Filter.Tendsto.eventually`,
-`SymplecticGeometry.TendstoLocallyC1On.comp_tendsto`,
-Tau Ceti's `TendstoLocallyUniformlyOn.comp_tendsto`). This is the scheme of
+subsequence (`IsCylinderLevelLimit.compStrictMono`). This is the scheme of
 `Trajectory.exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap`
 (`Limit/CylinderBubbleTree/Levels.lean`).
 
@@ -81,7 +78,7 @@ Write `u ν j (s, t) = (x ν).cylinderMap (c ν j) (τ ν j + s, t)` for the shi
 Then there are a strictly monotone `ψ` and, for every level `j`, a flow line `ℓ j`, a finite set
 `Z j` in the strip `ℝ × [0, 1)` with `#(Z j) δ ≤ E₀`, a map `v j` of period one in `t` and
 masses `m j` such that, writing `G j` for the complement of the translates `Z j + (0, k)`,
-along `ψ`, for every `j`:
+along `ψ`, for every `j` (`IsCylinderLevelLimit`):
 
 * the points `(x ν).flowLine (c ν j) (τ ν j)` tend to `ℓ j 0`;
 * every disc about a point of `Z j` eventually carries energy at least `δ`, and the energy
@@ -106,111 +103,24 @@ theorem exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset
       ∀ ⦃N : ℕ⦄ (c : ∀ ν, Fin N → Fin ((x ν).domain.length + 1)) (τ : ℕ → Fin N → ℝ),
       ∃ (ψ : ℕ → ℕ) (ℓ : Fin N → SimplexFlowLine n) (Z : Fin N → Finset (ℝ × ℝ))
         (v : Fin N → ℝ × ℝ → M) (m : Fin N → ℝ × ℝ → ℝ),
-        StrictMono ψ ∧
-        (∀ j, Tendsto (fun ν ↦ (x (ψ ν)).flowLine (c (ψ ν) j) (τ (ψ ν) j)) atTop
-          (𝓝 (ℓ j 0))) ∧
-        (∀ j, (Z j : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) ∧ (∀ j, (Z j).card * δ ≤ E₀) ∧
-        (∀ j, ∀ z ∈ Z j, ∀ ε > 0, ∀ᶠ ν in atTop, δ ≤ ∫ y in ball z ε,
-          ω.floerEnergyDensity (fun _ _ ↦ 0)
-            (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j)) (τ (ψ ν) j + w.1, w.2))
-            (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) y) ∧
-        (∀ j L, IsCompact L → L ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j} →
-          ∃ A, ∀ ν, ∀ y ∈ L, ω.floerEnergyDensity (fun _ _ ↦ 0)
-            (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j)) (τ (ψ ν) j + w.1, w.2))
-            (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) y ≤ A) ∧
-        (∀ j, ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 (v j) {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j}) ∧
-        (∀ j s t, v j (s, t + 1) = v j (s, t)) ∧
-        (∀ j, TendstoLocallyC1On I e
-          (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) (v j)
-          atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j}) ∧
-        (∀ j, ∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j},
-          IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-            ((σ.J ((ℓ j).curve y.1)).almostComplexStructureAt (v j y))
-            (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j) y).toLinearMap) ∧
-        (∀ j, TendstoLocallyUniformlyOn
-          (fun ν ↦ ω.floerEnergyDensity (fun _ _ ↦ 0)
-            (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j)) (τ (ψ ν) j + w.1, w.2))
-            (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)))
-          (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j)) atTop
-          {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z j}) ∧
-        (∀ j, IntegrableOn
-          (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j))
-          (univ ×ˢ Ico 0 1)) ∧
-        (∀ j, ∀ z ∈ Z j, δ ≤ m j z) ∧
-        (∀ j, ∀ z ∈ Z j, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun ν ↦ ∫ y in ball z ε,
-            ω.floerEnergyDensity (fun _ _ ↦ 0)
-              (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
-                (τ (ψ ν) j + w.1, w.2))
-              (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) y) atTop
-          (𝓝 (m j z + ∫ y in ball z ε \ {z},
-            ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j) y))) ∧
-        (∀ j, (∫ y in univ ×ˢ Ico 0 1,
-            ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ j)) (v j) y) +
-          ∑ z ∈ Z j, m j z ≤ E₀) := by
+        StrictMono ψ ∧ ∀ j, IsCylinderLevelLimit e δ E₀ x (fun ν ↦ c ν j) (fun ν ↦ τ ν j) ψ
+          (ℓ j) (Z j) (v j) (m j) := by
   obtain ⟨δ, hδ, H⟩ :=
     exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset
       (σ := σ) (γx := γx) hω he he_inj
   refine ⟨δ, hδ, fun γy β x E₀ hE N c τ ↦ ?_⟩
   obtain ⟨ψ, hψ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
     (P := fun j ψ ↦ ∃ (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
-      (m : ℝ × ℝ → ℝ),
-      Tendsto (fun ν ↦ (x (ψ ν)).flowLine (c (ψ ν) j) (τ (ψ ν) j)) atTop (𝓝 (ℓ 0)) ∧
-      (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1 ∧ Z.card * δ ≤ E₀ ∧
-      (∀ z ∈ Z, ∀ ε > 0, ∀ᶠ ν in atTop, δ ≤ ∫ y in ball z ε,
-        ω.floerEnergyDensity (fun _ _ ↦ 0)
-          (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j)) (τ (ψ ν) j + w.1, w.2))
-          (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) y) ∧
-      (∀ L, IsCompact L → L ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} →
-        ∃ A, ∀ ν, ∀ y ∈ L, ω.floerEnergyDensity (fun _ _ ↦ 0)
-          (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j)) (τ (ψ ν) j + w.1, w.2))
-          (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) y ≤ A) ∧
-      ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 v {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-      (∀ s t, v (s, t + 1) = v (s, t)) ∧
-      TendstoLocallyC1On I e
-        (fun ν w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) v
-        atTop {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-      (∀ y ∈ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z},
-        IsComplexLinearMap (AlmostComplexStructure.product ℝ)
-          ((σ.J (ℓ.curve y.1)).almostComplexStructureAt (v y))
-          (ω.perturbedMFDeriv (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y).toLinearMap) ∧
-      TendstoLocallyUniformlyOn
-        (fun ν ↦ ω.floerEnergyDensity (fun _ _ ↦ 0)
-          (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j)) (τ (ψ ν) j + w.1, w.2))
-          (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)))
-        (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v) atTop
-        {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} ∧
-      IntegrableOn (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v)
-        (univ ×ˢ Ico 0 1) ∧
-      (∀ z ∈ Z, δ ≤ m z) ∧
-      (∀ z ∈ Z, ∀ᶠ ε in 𝓝[>] 0, Tendsto (fun ν ↦ ∫ y in ball z ε,
-          ω.floerEnergyDensity (fun _ _ ↦ 0)
-            (fun w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
-              (τ (ψ ν) j + w.1, w.2))
-            (fun w ↦ (x (ψ ν)).cylinderMap (c (ψ ν) j) (τ (ψ ν) j + w.1, w.2)) y) atTop
-        (𝓝 (m z + ∫ y in ball z ε \ {z},
-          ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y))) ∧
-      (∫ y in univ ×ˢ Ico 0 1, ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) v y) +
-        ∑ z ∈ Z, m z ≤ E₀)
+      (m : ℝ × ℝ → ℝ), IsCylinderLevelLimit e δ E₀ x (fun ν ↦ c ν j) (fun ν ↦ τ ν j) ψ ℓ Z v m)
     (fun j _ ψ _ ↦ by
       -- The theorem for one level, applied to the level `j` along `ψ`.
       obtain ⟨χ, ℓ, Z, v, m, hχ, h⟩ := H (γy := fun ν ↦ γy (ψ ν)) (β := fun ν ↦ β (ψ ν))
         (x := fun ν ↦ x (ψ ν)) (i := fun ν ↦ c (ψ ν) j) (c := fun ν ↦ τ (ψ ν) j)
         (fun ν ↦ hE (ψ ν))
-      exact ⟨χ, hχ, ℓ, Z, v, m, h⟩)
-    (fun j _ ψ χ hχ ⟨ℓ, Z, v, m, hℓ, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hvfl, hdens,
-        hvint, hδm, hm, hmE⟩ ↦ by
-      -- Every conclusion for the level `j` along `ψ` passes to `ψ ∘ χ`.
-      have hχ' : Tendsto χ atTop atTop := hχ.tendsto_atTop
-      refine ⟨ℓ, Z, v, m, hℓ.comp hχ', hZ, hcard, fun z hz ε hε ↦ hχ'.eventually (hconc z hz ε hε),
-        fun L hL hLZ ↦ ?_, hv, hvper, hconv.comp_tendsto hχ', hvfl,
-        TendstoLocallyUniformlyOn.comp_tendsto hdens hχ', hvint,
-        hδm, fun z hz ↦ (hm z hz).mono fun _ h ↦ h.comp hχ', hmE⟩
-      obtain ⟨A, hA⟩ := hbdd L hL hLZ
-      exact ⟨A, fun ν ↦ hA (χ ν)⟩)
-  choose ℓ Z v m hℓ hZ hcard hconc hbdd hv hvper hconv hvfl hdens hvint hδm hm hmE using
-    fun j ↦ hP j (Finset.mem_univ j)
-  exact ⟨ψ, ℓ, Z, v, m, hψ, hℓ, hZ, hcard, hconc, hbdd, hv, hvper, hconv, hvfl, hdens, hvint, hδm,
-    hm, hmE⟩
+      exact ⟨χ, hχ, ℓ, Z, v, m, { h with }⟩)
+    (fun j _ ψ χ hχ ⟨ℓ, Z, v, m, h⟩ ↦ ⟨ℓ, Z, v, m, h.compStrictMono hχ⟩)
+  choose ℓ Z v m h using fun j ↦ hP j (Finset.mem_univ j)
+  exact ⟨ψ, ℓ, Z, v, m, hψ, h⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

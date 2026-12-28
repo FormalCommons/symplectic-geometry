@@ -238,6 +238,13 @@ theorem prod_comp_assoc (f : X ⟶ X') (g : Y ⟶ Y') (f' : X' ⟶ X'') (g' : Y'
     Iso.prod f g ≫ Iso.prod f' g' ≫ h = Iso.prod (f ≫ f') (g ≫ g') ≫ h := by
   rw [prod_comp, Category.assoc]
 
+/-- The product of a composite with the identity of `Y` is the composite of the products with the
+identity of `Y`, as in `CategoryTheory.MonoidalCategory.comp_whiskerRight`. -/
+@[reassoc]
+theorem comp_prod_id (f : X ⟶ X') (f' : X' ⟶ X'') (Y : PLCell.{u}) :
+    Iso.prod (f ≫ f') (𝟙 Y) = f.prod (𝟙 Y) ≫ f'.prod (𝟙 Y) := by
+  rw [← prod_comp, Category.id_comp]
+
 /-- Isomorphisms of cells on the two factors of a product commute, as in
 `CategoryTheory.MonoidalCategory.whisker_exchange`: both sides are `f.prod g`. -/
 @[reassoc]
