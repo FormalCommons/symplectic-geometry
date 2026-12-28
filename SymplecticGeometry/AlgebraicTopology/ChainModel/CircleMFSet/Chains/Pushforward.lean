@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Basic
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Pushforward
 
 /-!
 # Equivariant chains of a circle MF-set: functoriality in morphisms of circle MF-sets
@@ -14,40 +14,40 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 This file continues `SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Basic`,
 where the equivariant chains of a circle MF-set `Y` on a space `X` with an action of `Circle` are
 defined as the chains of the family of equivariant maps
-`SymplecticGeometry.CircleMFSet.equivariantFamily`.
+`SymplecticGeometry.CircleMFSet.equivariantFamily` over the MF-set of bases.
 
 The equivariant chains are functorial in morphisms of circle MF-sets [Pardon2016, §8.7]. A
-morphism `f : Y ⟶ Z` sends a generator `(i, σ)` to the generator with index
-`(Hom.base f).map i`, whose map is `σ` read on the total cell of that index through the inverse of
-the isomorphism of total cells `CircleCell.Hom.totalIso (Hom.cellHom f i)`, followed by the map of
+morphism `f : Y ⟶ Z` sends an equivariant map `σ` over an index `i` to the equivariant map over
+`(Hom.base f).map i` that is `σ` read on the total cell of that index through the inverse of the
+isomorphism of total cells `CircleCell.Hom.totalIso (Hom.cellHom f i)`, followed by the map of
 spaces of `f` on the second component
-(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`
-and `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward`).
-That isomorphism commutes with the translations of the circle factor, and with the equivariant
-maps after the map of spaces (`CircleCell.Hom.totalMap_totalIso_apply`), so this is again a
-generator. Its summand is sent to the summand of the image by the transport of orientations
-`PLCell.Iso.orientationEquiv` along the isomorphism `(Hom.base f).iso i` of the base cells.
+(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`). That isomorphism commutes with
+the translations of the circle factor, and with the equivariant maps after the map of spaces
+(`CircleCell.Hom.totalMap_totalIso_apply`), so this is again an equivariant map.
 
 Since the morphism of MF-sets of total cells `SymplecticGeometry.CircleMFSet.Hom.toMFSet f` is
-compatible with the face identifications, the faces of the image of a generator are the images of
-its faces; and since the coefficients of the faces are those of the MF-set of bases, they are
-transported by `SymplecticGeometry.MFSet.Hom.orientationEquiv_faceCoeff` of `Hom.base f`. So
-this is a map of complexes, built over `ℤ` and base changed to a commutative ring `R`, and it is
-functorial in `f`.
+compatible with the face identifications, this image commutes with the restrictions to the faces
+(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_pushforward_faceAt`). So it is a
+morphism of families over the morphism of MF-sets of bases `Hom.base f`
+(`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver`), and the maps of equivariant chains
+induced by `f`, over `ℤ` and over a commutative ring `R`, are the maps of chains of this
+morphism of families
+(`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Pushforward`). Their
+commutation with the differential and their functoriality are the generic statements of that file:
+the morphisms of families over `𝟙 Y` and over `f ≫ f'` are the identity and the composite
+(`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver_id`,
+`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver_comp`).
 
-The definitions and proofs follow those of the pushforward of chains of MF-sets in
-`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward`, adapted to the
-generators of the family of equivariant maps. The counterpart of
-`SymplecticGeometry.MFSet.CellMapFamily.pushforward` is
-`SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward`; the chain-level declarations
-`SymplecticGeometry.MFSet.intChainsPushforward`,
-`SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`,
-`SymplecticGeometry.MFSet.chainsPushforward` and their lemmas keep their names here.
+This follows the construction of the pushforward of chains of MF-sets in
+`SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward`, from the morphism of
+families `SymplecticGeometry.MFSet.cellMapFamilyHomOver`.
 
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`: the image of an equivariant
   map under a morphism of circle MF-sets.
+* `SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver`: the morphism of families of
+  equivariant maps over the morphism of bases of a morphism of circle MF-sets.
 * `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward`: the image of a generator of the
   family of equivariant maps under a morphism of circle MF-sets.
 * `SymplecticGeometry.CircleMFSet.intChainsPushforward`,
@@ -59,8 +59,11 @@ generators of the family of equivariant maps. The counterpart of
 
 ## Main results
 
-* `SymplecticGeometry.CircleMFSet.intChainsLof_face_pushforward`: the faces of the image of a
-  generator are the images of its faces, with the transported coefficients.
+* `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_pushforward_faceAt`: the image of an
+  equivariant map commutes with the restrictions to the faces.
+* `SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver_id`,
+  `SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver_comp`: the morphisms of families over
+  the identity and over a composite.
 * `SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsPushforward`: the maps of
   equivariant chains induced by a morphism of circle MF-sets commute with the differential.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_f_chainsLof`,
@@ -86,8 +89,6 @@ namespace SymplecticGeometry
 universe v w
 
 namespace CircleMFSet
-
-open MFSet.Family
 
 variable {Y Z W : CircleMFSet.{v}} {X : Type w} [TopologicalSpace X] [MulAction Circle X]
 
@@ -124,25 +125,192 @@ theorem pushforward_map_apply (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantC
       Prod.map id (Hom.spaceMap f) (σ.map (inv (CircleCell.Hom.totalIso (Hom.cellHom f i)) p)) :=
   (rfl)
 
+/-- The image of an equivariant map under the identity of a circle MF-set is the map. -/
+@[simp]
+theorem pushforward_id {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
+    σ.pushforward (𝟙 Y) = σ := by
+  -- The isomorphism of total cells of `𝟙 Y` at `i` is the identity on points.
+  have hT (q : ((Y.circleCell i).postcomp (Hom.spaceMap (𝟙 Y))).total) :
+      CircleCell.Hom.totalIso (Hom.cellHom (𝟙 Y) i) q = q := by
+    rw [Hom.totalIso_cellHom_apply, id_shift_apply, zero_add]
+    exact Prod.ext (CategoryTheory.id_apply q.1) rfl
+  refine EquivariantCellMap.ext fun p => ?_
+  rw [pushforward_map_apply, ← hT (inv (CircleCell.Hom.totalIso (Hom.cellHom (𝟙 Y) i)) p),
+    IsIso.inv_hom_id_apply, id_spaceMap, ContinuousMap.coe_id, Prod.map_id, id_eq]
+  -- The index `(Hom.base (𝟙 Y)).map i` of `p` is `i` by definition.
+  rfl
+
+/-- The image under `f'` of the image under `f` of an equivariant map is its image under the
+composite `f ≫ f'`. -/
+@[simp]
+theorem pushforward_pushforward (f : Y ⟶ Z) (f' : Z ⟶ W) {i : Y.base.ι}
+    (σ : Y.EquivariantCellMap X i) :
+    (σ.pushforward f).pushforward f' = σ.pushforward (f ≫ f') := by
+  -- The isomorphism of total cells of `f ≫ f'` at `i` is the composite of those of `f` and `f'`,
+  -- on points.
+  have hT (q : (Y.circleCell i).total) :
+      CircleCell.Hom.totalIso (Hom.cellHom f' ((Hom.base f).map i))
+          (CircleCell.Hom.totalIso (Hom.cellHom f i) q) =
+        CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') i) q := by
+    rw [Hom.totalIso_cellHom_apply, Hom.totalIso_cellHom_apply, Hom.totalIso_cellHom_apply,
+      comp_shift_apply]
+    exact Prod.ext (MFSet.comp_iso_apply (Hom.base f) (Hom.base f') i q.1).symm
+      (by dsimp only; abel)
+  have hinv (q : (W.circleCell ((Hom.base f').map ((Hom.base f).map i))).total) :
+      inv (CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') i)) q =
+        inv (CircleCell.Hom.totalIso (Hom.cellHom f i))
+          (inv (CircleCell.Hom.totalIso (Hom.cellHom f' ((Hom.base f).map i))) q) := by
+    refine Eq.trans ?_
+      (IsIso.hom_inv_id_apply (CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') i)) _)
+    rw [← hT, IsIso.inv_hom_id_apply, IsIso.inv_hom_id_apply]
+  refine EquivariantCellMap.ext fun p => ?_
+  rw [pushforward_map_apply, pushforward_map_apply]
+  -- Both sides are the map of `σ` after the inverses of the isomorphisms of total cells, by
+  -- definition of `EquivariantCellMap.pushforward`; the index of the right side is
+  -- `(Hom.base (f ≫ f')).map i`, which `rw` does not match with that of `p`.
+  exact congrArg (fun q => Prod.map id (Hom.spaceMap (f ≫ f')) (σ.map q)) (hinv p).symm
+
+/-- The image under `f` of the restriction of an equivariant map `σ` to the face at `s`, and the
+restriction of the image of `σ` to the face at the image of `s` under the isomorphism of base
+cells of `f`, have the same map, through the cast of base cells along `MFSet.Hom.map_faceIdx`. -/
+theorem pushforward_faceAt_map_apply (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
+    (s : (Y.base.cell i).Idx)
+    (p : (Z.circleCell ((Hom.base f).map (Y.base.faceIdx i s))).total) :
+    ((σ.faceAt s).pushforward f).map p =
+      ((σ.pushforward f).faceAt (((Hom.base f).iso i).idxIso s)).map
+        ((ConcreteCategory.hom (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx i s)))
+          p.1, p.2) : (Z.circleCell _).total) := by
+  -- The stratum `(s, ⊤)` of the total cell of `i`, and its image `S'` under the isomorphism of
+  -- total cells of `f`.
+  let S : (Y.circleCell i).total.Idx := ((s, ⊤) : _ × PLCell.circle.Idx)
+  let S' : (Z.circleCell ((Hom.base f).map i)).total.Idx :=
+    ((((Hom.base f).iso i).idxIso s, ⊤) : _ × PLCell.circle.Idx)
+  have hu : ((Hom.toMFSet f).iso i).idxIso S = S' :=
+    Prod.ext (Hom.totalIso_cellHom_idxIso_apply_fst f i S) (Subsingleton.elim _ _)
+  have h : Z.toMFSet.faceIdx ((Hom.toMFSet f).map i) S' =
+      (Hom.toMFSet f).map (Y.toMFSet.faceIdx i S) :=
+    ((Hom.base f).map_faceIdx i s).symm
+  -- The point of the face of the total cell of `i` at `S` read on the left, and its image.
+  let y := inv (Y.toMFSet.faceIso i S)
+    (inv (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx i s))) p)
+  let y' : (Z.circleCell ((Hom.base f).map i)).total.face S' :=
+    ⟨CircleCell.Hom.totalIso (Hom.cellHom f i) y.val, by
+      have := (PLCell.Iso.face ((Hom.toMFSet f).iso i) S y).property
+      rwa [PLCell.Iso.face_apply_coe, hu] at this⟩
+  have key := (Hom.toMFSet f).iso_faceIso_apply_of_eq y hu h y' rfl
+  rw [Hom.toMFSet_iso, IsIso.inv_hom_id_apply] at key
+  have key' : p = _ := (IsIso.inv_hom_id_apply
+    (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx i s))) p).symm.trans key
+  rw [Z.base.eqToHom_cell_prod_circle_apply h] at key'
+  -- The point `p`, read through the cast of base cells, is the image of `y'`.
+  have hz : inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
+      (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx i s))) p.1, p.2) :
+        (Z.circleCell _).total) = y' := by
+    rw [key']
+    refine Eq.trans (congrArg (inv (Z.toMFSet.faceIso _ S')) ?_)
+      (IsIso.hom_inv_id_apply (Z.toMFSet.faceIso _ S') y')
+    refine Prod.ext ?_ rfl
+    rw [PLCell.eqToHom_apply, PLCell.eqToHom_apply, cast_cast, cast_eq]
+    rfl
+  calc ((σ.faceAt s).pushforward f).map p =
+        Prod.map id (Hom.spaceMap f) (σ.map y.val) :=
+      (pushforward_map_apply f _ p).trans (congrArg _ (faceAt_map_apply σ s _))
+    _ = Prod.map id (Hom.spaceMap f) (σ.map
+          (inv (CircleCell.Hom.totalIso (Hom.cellHom f i))
+            (inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
+              (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx i s))) p.1, p.2) :
+                (Z.circleCell _).total)).val)) := by
+      rw [hz]
+      exact congrArg _ (congrArg _ (IsIso.hom_inv_id_apply _ _).symm)
+    _ = _ := ((faceAt_map_apply (σ.pushforward f) _ _).trans
+      (pushforward_map_apply f σ _)).symm
+
+/-- The image of an equivariant map under a morphism of circle MF-sets `f` commutes with the
+restrictions to the faces: the image of the restriction of `σ` to the face at `s`, cast along
+`MFSet.Hom.map_faceIdx`, is the restriction of the image of `σ` to the face at the image of `s`
+under the isomorphism of base cells of `f`. -/
+theorem cast_pushforward_faceAt (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
+    (s : (Y.base.cell i).Idx) :
+    cast (congrArg (Z.EquivariantCellMap X) ((Hom.base f).map_faceIdx i s))
+        ((σ.faceAt s).pushforward f) =
+      (σ.pushforward f).faceAt (((Hom.base f).iso i).idxIso s) :=
+  (cast_eq_iff ((Hom.base f).map_faceIdx i s) _ _).mpr (pushforward_faceAt_map_apply f σ s)
+
 end EquivariantCellMap
+
+variable (X) in
+/-- The **morphism of families of equivariant maps over a morphism of circle MF-sets**
+`f : Y ⟶ Z`, over the morphism of MF-sets of bases `Hom.base f`: at an index, the image of an
+equivariant map under `f` (`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`). It
+commutes with the restrictions to the faces by
+`SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_pushforward_faceAt`. -/
+@[expose]
+def equivariantFamilyHomOver (f : Y ⟶ Z) :
+    (Y.equivariantFamily X).HomOver (Hom.base f) (Z.equivariantFamily X) where
+  app _ σ := EquivariantCellMap.pushforward f σ
+  app_res _ t σ := EquivariantCellMap.cast_pushforward_faceAt f σ t
+
+/-- The morphism of families of equivariant maps over `f` sends an equivariant map to its image
+under `f`. -/
+@[simp]
+theorem equivariantFamilyHomOver_app (f : Y ⟶ Z) (i : Y.base.ι)
+    (σ : (Y.equivariantFamily X).obj i) :
+    (equivariantFamilyHomOver X f).app i σ = EquivariantCellMap.pushforward (X := X) f σ :=
+  (rfl)
+
+variable (Y X) in
+/-- The morphism of families of equivariant maps over the identity of a circle MF-set is the
+identity over `𝟙 Y.base`. -/
+@[simp]
+theorem equivariantFamilyHomOver_id :
+    equivariantFamilyHomOver X (𝟙 Y) = MFSet.Family.HomOver.id (Y.equivariantFamily X) :=
+  MFSet.Family.HomOver.ext fun i σ => by
+    rw [equivariantFamilyHomOver_app, MFSet.Family.HomOver.id_app]
+    exact EquivariantCellMap.pushforward_id (X := X) σ
+
+variable (X) in
+/-- The morphism of families of equivariant maps over a composite `f ≫ f'` is the composite of
+those over `f` and over `f'`. -/
+@[simp]
+theorem equivariantFamilyHomOver_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
+    equivariantFamilyHomOver X (f ≫ f') =
+      (equivariantFamilyHomOver X f).comp (equivariantFamilyHomOver X f') :=
+  MFSet.Family.HomOver.ext fun i σ =>
+    (EquivariantCellMap.pushforward_pushforward (X := X) f f' σ).symm.trans
+      (MFSet.Family.HomOver.comp_app (equivariantFamilyHomOver X f)
+        (equivariantFamilyHomOver X f') i σ).symm
 
 namespace EquivariantFamily
 
 /-- The **image of a generator** of the family of equivariant maps under a morphism of circle
 MF-sets `f : Y ⟶ Z`: the generator of the same degree with index `(Hom.base f).map g.idx` and the
 image of its element under `f`
-(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`).
+(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward`). It is the image of the
+generator under the morphism of families
+`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver` over `Hom.base f`.
 
 It is `implicit_reducible`, as `SymplecticGeometry.MFSet.CellMapFamily.pushforward`, so that the
 summand of the image is seen as the orientation module of the base cell of `(Hom.base f).map g.idx`.
 -/
 @[expose, implicit_reducible]
 def pushforward {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Generator n) :
-    (Z.equivariantFamily X).Generator n where
-  idx := (Hom.base f).map g.idx
-  dim_top := by
-    rw [← ((Hom.base f).iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso, g.dim_top]
-  val := EquivariantCellMap.pushforward f g.val
+    (Z.equivariantFamily X).Generator n :=
+  g.pushforward (equivariantFamilyHomOver X f)
+
+/-- `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward` unfolded: the image of a
+generator under the morphism of families over `Hom.base f`. -/
+theorem pushforward_def {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Generator n) :
+    pushforward f g = g.pushforward (equivariantFamilyHomOver X f) :=
+  (rfl)
+
+/-- The image of a generator under the morphism of families of equivariant maps over `Hom.base f`
+is `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward f`, the form that `simp`
+keeps. -/
+@[simp]
+theorem _root_.SymplecticGeometry.MFSet.Family.Generator.pushforward_equivariantFamilyHomOver
+    {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFamily X).Generator n) :
+    g.pushforward (equivariantFamilyHomOver X f) = pushforward f g :=
+  (rfl)
 
 /-- The index of the image of a generator under `f` is the image of its index. -/
 @[simp]
@@ -172,19 +340,9 @@ theorem pushforward_val_map_apply {n : ℕ} (f : Y ⟶ Z) (g : (Y.equivariantFam
 @[simp]
 theorem pushforward_id {n : ℕ} (g : (Y.equivariantFamily X).Generator n) :
     pushforward (𝟙 Y) g = g := by
-  -- The isomorphism of total cells of `𝟙 Y` at `g.idx` is the identity on points.
-  have hT (q : ((Y.circleCell g.idx).postcomp (Hom.spaceMap (𝟙 Y))).total) :
-      CircleCell.Hom.totalIso (Hom.cellHom (𝟙 Y) g.idx) q = q := by
-    rw [Hom.totalIso_cellHom_apply, id_shift_apply, zero_add]
-    exact Prod.ext (CategoryTheory.id_apply q.1) rfl
-  have hinv (q : (Y.circleCell ((Hom.base (𝟙 Y)).map g.idx)).total) :
-      inv (CircleCell.Hom.totalIso (Hom.cellHom (𝟙 Y) g.idx)) q = q :=
-    (hT _).symm.trans (IsIso.inv_hom_id_apply _ _)
-  refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun p =>
-    Eq.trans ?_ (congrArg (EquivariantCellMap.map (X := X) g.val)
-      (Prod.ext ((PLCell.eqToHom_apply _ _).trans (cast_eq _ _)).symm rfl)))
-  rw [pushforward_val, EquivariantCellMap.pushforward_map_apply, hinv, id_spaceMap,
-    ContinuousMap.coe_id, Prod.map_id, id_eq]
+  rw [pushforward_def, equivariantFamilyHomOver_id]
+  -- `Hom.base (𝟙 Y)` is `𝟙 Y.base` by definition, which `rw` does not see.
+  exact MFSet.Family.Generator.pushforward_id g
 
 /-- The image under `f'` of the image under `f` of a generator is its image under the composite
 `f ≫ f'`. -/
@@ -192,134 +350,36 @@ theorem pushforward_id {n : ℕ} (g : (Y.equivariantFamily X).Generator n) :
 theorem pushforward_pushforward {n : ℕ} (f : Y ⟶ Z) (f' : Z ⟶ W)
     (g : (Y.equivariantFamily X).Generator n) :
     pushforward f' (pushforward f g) = pushforward (f ≫ f') g := by
-  -- The isomorphism of total cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and
-  -- `f'`, on points.
-  have hT (q : (Y.circleCell g.idx).total) :
-      CircleCell.Hom.totalIso (Hom.cellHom f' ((Hom.base f).map g.idx))
-          (CircleCell.Hom.totalIso (Hom.cellHom f g.idx) q) =
-        CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') g.idx) q := by
-    rw [Hom.totalIso_cellHom_apply, Hom.totalIso_cellHom_apply, Hom.totalIso_cellHom_apply,
-      comp_shift_apply]
-    exact Prod.ext (MFSet.comp_iso_apply (Hom.base f) (Hom.base f') g.idx q.1).symm
-      (by dsimp only; abel)
-  have hinv (q : (W.circleCell ((Hom.base f').map ((Hom.base f).map g.idx))).total) :
-      inv (CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') g.idx)) q =
-        inv (CircleCell.Hom.totalIso (Hom.cellHom f g.idx))
-          (inv (CircleCell.Hom.totalIso (Hom.cellHom f' ((Hom.base f).map g.idx))) q) := by
-    refine Eq.trans ?_
-      (IsIso.hom_inv_id_apply (CircleCell.Hom.totalIso (Hom.cellHom (f ≫ f') g.idx)) _)
-    rw [← hT, IsIso.inv_hom_id_apply, IsIso.inv_hom_id_apply]
-  refine Eq.symm <| MFSet.Family.Generator.ext rfl
-    ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun p => Eq.trans ?_ (congrArg _
-      (Prod.ext ((PLCell.eqToHom_apply _ _).trans (cast_eq _ _)).symm rfl)))
-  rw [pushforward_val, EquivariantCellMap.pushforward_map_apply]
-  -- Both sides are the map of `g` after the inverses of the isomorphisms of total cells, by
-  -- definition of `EquivariantCellMap.pushforward`.
-  exact congrArg (fun q => Prod.map id (Hom.spaceMap (f ≫ f'))
-    (EquivariantCellMap.map (X := X) g.val q)) (hinv p)
-
-/-- The image under `f` of the face of a generator `g` at `s`, and the face of the image of `g` at
-the image of `s` under the isomorphism of base cells of `f`, have the same map, through the cast
-of base cells along `MFSet.Hom.map_faceIdx`. -/
-theorem pushforward_faceAt_val_map_apply {m n : ℕ} (f : Y ⟶ Z)
-    (g : (Y.equivariantFamily X).Generator m)
-    (s : (Y.base.cell g.idx).Idx) (hs : (Y.base.cell g.idx).dim s = n)
-    (hs' : (Z.base.cell ((Hom.base f).map g.idx)).dim (((Hom.base f).iso g.idx).idxIso s) = n)
-    (p : (Z.circleCell ((Hom.base f).map (Y.base.faceIdx g.idx s))).total) :
-    EquivariantCellMap.map (X := X) (pushforward f (g.faceAt s hs)).val p =
-      EquivariantCellMap.map (X := X)
-        ((pushforward f g).faceAt (((Hom.base f).iso g.idx).idxIso s) hs').val
-        ((ConcreteCategory.hom (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx g.idx s)))
-          p.1, p.2) : (Z.circleCell _).total) := by
-  -- The stratum `(s, ⊤)` of the total cell of `g.idx`, and its image `S'` under the
-  -- isomorphism of total cells of `f`.
-  let S : (Y.circleCell g.idx).total.Idx := ((s, ⊤) : _ × PLCell.circle.Idx)
-  let S' : (Z.circleCell ((Hom.base f).map g.idx)).total.Idx :=
-    ((((Hom.base f).iso g.idx).idxIso s, ⊤) : _ × PLCell.circle.Idx)
-  have hu : ((Hom.toMFSet f).iso g.idx).idxIso S = S' :=
-    Prod.ext (Hom.totalIso_cellHom_idxIso_apply_fst f g.idx S) (Subsingleton.elim _ _)
-  have h : Z.toMFSet.faceIdx ((Hom.toMFSet f).map g.idx) S' =
-      (Hom.toMFSet f).map (Y.toMFSet.faceIdx g.idx S) :=
-    ((Hom.base f).map_faceIdx g.idx s).symm
-  -- The point of the face of the total cell of `g.idx` at `S` read on the left, and its image.
-  let y := inv (Y.toMFSet.faceIso g.idx S)
-    (inv (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx g.idx s))) p)
-  let y' : (Z.circleCell ((Hom.base f).map g.idx)).total.face S' :=
-    ⟨CircleCell.Hom.totalIso (Hom.cellHom f g.idx) y.val, by
-      have := (PLCell.Iso.face ((Hom.toMFSet f).iso g.idx) S y).property
-      rwa [PLCell.Iso.face_apply_coe, hu] at this⟩
-  have key := (Hom.toMFSet f).iso_faceIso_apply_of_eq y hu h y' rfl
-  rw [Hom.toMFSet_iso, IsIso.inv_hom_id_apply] at key
-  have key' : p = _ := (IsIso.inv_hom_id_apply
-    (CircleCell.Hom.totalIso (Hom.cellHom f (Y.base.faceIdx g.idx s))) p).symm.trans key
-  rw [Z.base.eqToHom_cell_prod_circle_apply h] at key'
-  -- The point `p`, read through the cast of base cells, is the image of `y'`.
-  have hz : inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
-      (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx g.idx s))) p.1, p.2) :
-        (Z.circleCell _).total) = y' := by
-    rw [key']
-    refine Eq.trans (congrArg (inv (Z.toMFSet.faceIso _ S')) ?_)
-      (IsIso.hom_inv_id_apply (Z.toMFSet.faceIso _ S') y')
-    refine Prod.ext ?_ rfl
-    rw [PLCell.eqToHom_apply, PLCell.eqToHom_apply, cast_cast, cast_eq]
-    rfl
-  calc EquivariantCellMap.map (X := X) (pushforward f (g.faceAt s hs)).val p =
-        Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val y.val) :=
-      (EquivariantCellMap.pushforward_map_apply f _ p).trans
-        (congrArg _ (faceAt_val_map_apply g s hs _))
-    _ = Prod.map id (Hom.spaceMap f) (EquivariantCellMap.map (X := X) g.val
-          (inv (CircleCell.Hom.totalIso (Hom.cellHom f g.idx))
-            (inv (Z.toMFSet.faceIso _ S') ((ConcreteCategory.hom
-              (eqToHom (congrArg Z.base.cell ((Hom.base f).map_faceIdx g.idx s))) p.1, p.2) :
-                (Z.circleCell _).total)).val)) := by
-      rw [hz]
-      exact congrArg _ (congrArg _ (IsIso.hom_inv_id_apply _ _).symm)
-    _ = _ := ((faceAt_val_map_apply (pushforward f g) _ hs' _).trans
-      (EquivariantCellMap.pushforward_map_apply f g.val _)).symm
+  rw [pushforward_def, pushforward_def, pushforward_def,
+    MFSet.Family.Generator.pushforward_pushforward, equivariantFamilyHomOver_comp]
+  -- `Hom.base (f ≫ f')` is `Hom.base f ≫ Hom.base f'` by definition, which `rw` does not see.
+  rfl
 
 end EquivariantFamily
 
-/-- The face of the image under a morphism of circle MF-sets `f` of a generator `g`, at the image
-of a stratum `s` of codimension one of its base cell, with its coefficient, is the image under `f`
-of the face of `g` at `s`, with its coefficient transported along the isomorphism of base cells of
-`f` at the face index. -/
-theorem intChainsLof_face_pushforward (f : Y ⟶ Z) {n : ℕ}
-    (g : (Y.equivariantFamily X).Generator (n + 1))
-    (s : (Y.base.cell g.idx).Idx) (hs : (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1)
-    {s' : (Z.base.cell ((Hom.base f).map g.idx)).Idx}
-    (hss' : ((Hom.base f).iso g.idx).idxIso s = s')
-    (hs' : (Z.base.cell ((Hom.base f).map g.idx)).dim ⊤ =
-      (Z.base.cell ((Hom.base f).map g.idx)).dim s' + 1)
-    (z : (Y.base.cell g.idx).orientation ⊤) :
-    (Z.equivariantFamily X).intChainsLof ((EquivariantFamily.pushforward f g).face s' hs')
-        (Z.base.faceCoeff ((Hom.base f).map g.idx) s' hs'
-          (PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx) (PLCell.Iso.idxIso _).map_top z)) =
-      (Z.equivariantFamily X).intChainsLof (EquivariantFamily.pushforward f (g.face s hs))
-        (PLCell.Iso.orientationEquiv ((Hom.base f).iso (Y.base.faceIdx g.idx s))
-          (PLCell.Iso.idxIso _).map_top (Y.base.faceCoeff g.idx s hs z)) := by
-  subst hss'
-  rw [← MFSet.Hom.orientationEquiv_faceCoeff (Hom.base f) g.idx s hs hs' z]
-  have hmap := EquivariantFamily.pushforward_faceAt_val_map_apply (n := n) f g s
-    (by have := g.dim_top; omega)
-    (by rw [PLCell.Iso.dim_idxIso]; have := g.dim_top; omega)
-  exact ((Z.equivariantFamily X).intChainsLof_eq_of_idx_eq
-    (g := EquivariantFamily.pushforward f (g.face s hs))
-    (g' := (EquivariantFamily.pushforward f g).face (((Hom.base f).iso g.idx).idxIso s) hs')
-    ((Hom.base f).map_faceIdx g.idx s)
-    ((EquivariantCellMap.cast_eq_iff ((Hom.base f).map_faceIdx g.idx s) _ _).mpr hmap) _).symm
-
-open scoped Classical in
 /-- The map of equivariant chains over `ℤ` of degree `n` induced by a morphism of circle MF-sets
-`f : Y ⟶ Z`: it sends the summand of a generator `g` to the summand of its image under `f`,
-through the transport of orientations `PLCell.Iso.orientationEquiv` along the isomorphism of base
-cells `(Hom.base f).iso g.idx`. -/
+`f : Y ⟶ Z`: the map of chains of the morphism of families
+`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver` over `Hom.base f`. It sends the summand
+of a generator `g` to the summand of its image under `f`, through the transport of orientations
+`PLCell.Iso.orientationEquiv` along the isomorphism of base cells `(Hom.base f).iso g.idx`. -/
 def intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
     (Y.equivariantFamily X).intChains n →ₗ[ℤ] (Z.equivariantFamily X).intChains n :=
-  DirectSum.toModule ℤ ((Y.equivariantFamily X).Generator n)
-    ((Z.equivariantFamily X).intChains n) fun g =>
-    (Z.equivariantFamily X).intChainsLof (EquivariantFamily.pushforward f g) ∘ₗ
-      (PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
-        (PLCell.Iso.idxIso _).map_top).toLinearMap
+  MFSet.Family.intChainsPushforward (equivariantFamilyHomOver X f) n
+
+/-- `SymplecticGeometry.CircleMFSet.intChainsPushforward` unfolded. -/
+theorem intChainsPushforward_def (f : Y ⟶ Z) (n : ℕ) :
+    intChainsPushforward (X := X) f n =
+      MFSet.Family.intChainsPushforward (equivariantFamilyHomOver X f) n :=
+  (rfl)
+
+/-- The map of chains of the morphism of families of equivariant maps over `Hom.base f` is
+`SymplecticGeometry.CircleMFSet.intChainsPushforward f`, the form that `simp` keeps. -/
+@[simp]
+theorem _root_.SymplecticGeometry.MFSet.Family.intChainsPushforward_equivariantFamilyHomOver
+    (f : Y ⟶ Z) (n : ℕ) :
+    MFSet.Family.intChainsPushforward (equivariantFamilyHomOver X f) n =
+      intChainsPushforward f n :=
+  (rfl)
 
 /-- The map of equivariant chains induced by a morphism of circle MF-sets `f` sends the summand
 of a generator to the summand of its image under `f`, through the transport of orientations along
@@ -331,117 +391,82 @@ theorem intChainsPushforward_intChainsLof (f : Y ⟶ Z) {n : ℕ}
     intChainsPushforward f n ((Y.equivariantFamily X).intChainsLof g z) =
       (Z.equivariantFamily X).intChainsLof (EquivariantFamily.pushforward f g)
         (PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  classical
-  rw [intChainsPushforward, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap]
+  rw [intChainsPushforward_def]
+  -- `EquivariantFamily.pushforward f g` is `g.pushforward (equivariantFamilyHomOver X f)`
+  -- (`EquivariantFamily.pushforward_def`); the type of the summand depends on the generator, so
+  -- the equation cannot be rewritten with.
+  exact MFSet.Family.intChainsPushforward_intChainsLof _ g z
 
 variable (Y X) in
 /-- The map of equivariant chains induced by the identity of a circle MF-set is the identity. -/
 @[simp]
 theorem intChainsPushforward_id (n : ℕ) :
-    intChainsPushforward (X := X) (𝟙 Y) n = LinearMap.id :=
-  intChains_hom_ext (M := (Y.equivariantFamily X).intChains n) fun g => LinearMap.ext fun z => by
-    rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp]
-    -- The isomorphism of base cells of `𝟙 Y` at `g.idx` is the identity.
-    exact intChainsLof_congr (EquivariantFamily.pushforward_id g) (heq_of_eq (LinearEquiv.congr_fun
-      (PLCell.Iso.orientationEquiv_of_eq_id (MFSet.id_iso Y.base g.idx) _) z))
+    intChainsPushforward (X := X) (𝟙 Y) n = LinearMap.id := by
+  rw [intChainsPushforward_def, equivariantFamilyHomOver_id]
+  -- `Hom.base (𝟙 Y)` is `𝟙 Y.base` by definition, which `rw` does not see.
+  exact MFSet.Family.intChainsPushforward_id _ n
 
 /-- The map of equivariant chains induced by a composite of morphisms of circle MF-sets is the
 composite of the maps of equivariant chains. -/
 theorem intChainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) (n : ℕ) :
     intChainsPushforward (X := X) (f ≫ f') n =
-      intChainsPushforward f' n ∘ₗ intChainsPushforward f n :=
-  intChains_hom_ext (M := (W.equivariantFamily X).intChains n) fun g => LinearMap.ext fun z => by
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-      intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof,
-      intChainsPushforward_intChainsLof, PLCell.Iso.orientationEquiv_comp_apply]
-    -- The isomorphism of base cells of `f ≫ f'` at `g.idx` is the composite of those of `f` and
-    -- `f'`.
-    exact intChainsLof_congr (EquivariantFamily.pushforward_pushforward f f' g).symm (heq_of_eq
-      (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-        (MFSet.comp_iso (Hom.base f) (Hom.base f') g.idx) _ _) z))
-
--- The differential sums over the strata of codimension one of a cell; this makes them a
--- `Fintype`.
-attribute [local instance] PLCell.fintypeCodimOne
+      intChainsPushforward f' n ∘ₗ intChainsPushforward f n := by
+  rw [intChainsPushforward_def, equivariantFamilyHomOver_comp]
+  -- `Hom.base (f ≫ f')` is `Hom.base f ≫ Hom.base f'` by definition, which `rw` does not see.
+  exact MFSet.Family.intChainsPushforward_comp _ _ n
 
 /-- The maps of equivariant chains induced by a morphism of circle MF-sets commute with the
-differential, since the faces of the image of a generator are the images of its faces, with
-compatible coefficients (`SymplecticGeometry.CircleMFSet.intChainsLof_face_pushforward`). -/
+differential: the case of
+`SymplecticGeometry.MFSet.Family.intDifferential_comp_intChainsPushforward` for the morphism of
+families over `Hom.base f`. -/
 theorem intDifferential_comp_intChainsPushforward (f : Y ⟶ Z) (n : ℕ) :
     (Z.equivariantFamily X).intDifferential n ∘ₗ intChainsPushforward f (n + 1) =
       intChainsPushforward f n ∘ₗ (Y.equivariantFamily X).intDifferential n := by
-  refine intChains_hom_ext (M := (Z.equivariantFamily X).intChains n) fun g =>
-    LinearMap.ext fun z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intChainsPushforward_intChainsLof, intDifferential_intChainsLof,
-    intDifferential_intChainsLof, map_finsum _ (Set.toFinite _)]
-  -- The strata of codimension one of the base cell of the image of `g` are the images of those
-  -- of the base cell of `g`.
-  have htop : (Z.base.cell ((Hom.base f).map g.idx)).dim ⊤ = (Y.base.cell g.idx).dim ⊤ := by
-    rw [← ((Hom.base f).iso g.idx).idxIso.map_top, PLCell.Iso.dim_idxIso]
-  have hdim (t : (Y.base.cell g.idx).Idx) :
-      (Z.base.cell ((Hom.base f).map g.idx)).dim (((Hom.base f).iso g.idx).idxIso t) =
-        (Y.base.cell g.idx).dim t :=
-    PLCell.Iso.dim_idxIso _ t
-  let e : {s : (Y.base.cell g.idx).Idx //
-        (Y.base.cell g.idx).dim ⊤ = (Y.base.cell g.idx).dim s + 1} ≃
-      {s : (Z.base.cell ((Hom.base f).map g.idx)).Idx //
-        (Z.base.cell ((Hom.base f).map g.idx)).dim ⊤ =
-          (Z.base.cell ((Hom.base f).map g.idx)).dim s + 1} :=
-    ((Hom.base f).iso g.idx).idxIso.toEquiv.subtypeEquiv fun s => by
-      rw [OrderIso.coe_toEquiv, htop, hdim]
-  refine (finsum_comp_equiv e).symm.trans (finsum_congr fun s => ?_)
-  have h1 := intChainsLof_face_pushforward f g s.val s.property (s' := (e s).val) rfl
-    (e s).property z
-  have h2 := intChainsPushforward_intChainsLof f (g.face s.val s.property)
-    (Y.base.faceCoeff g.idx s.val s.property z)
-  refine Eq.trans ?_ h2.symm
-  -- The index of the face of `g` at `s` is `Y.base.faceIdx g.idx s` by definition.
-  have hoe : PLCell.Iso.orientationEquiv ((Hom.base f).iso (Y.base.faceIdx g.idx s.val))
-      (PLCell.Iso.idxIso _).map_top (Y.base.faceCoeff g.idx s.val s.property z) =
-      PLCell.Iso.orientationEquiv ((Hom.base f).iso (g.face s.val s.property).idx)
-        (PLCell.Iso.idxIso _).map_top (Y.base.faceCoeff g.idx s.val s.property z) := rfl
-  -- As in `SymplecticGeometry.MFSet.intDifferential_comp_intChainsPushforward`, `convert` splits
-  -- the equation into its two sides, so that the transports of orientations are not unfolded.
-  -- The left sides agree since the index of `EquivariantFamily.pushforward f g` is
-  -- `(Hom.base f).map g.idx` by definition, and `hoe` matches the right ones.
-  convert h1 using 1
-  · rfl
-  exact (congrArg ((Z.equivariantFamily X).intChainsLof
-    (EquivariantFamily.pushforward f (g.face s.val s.property))) hoe).symm
+  rw [intChainsPushforward_def, intChainsPushforward_def,
+    MFSet.Family.intDifferential_comp_intChainsPushforward]
 
 section Complex
 
 variable (X) in
 /-- The map of complexes of equivariant chains over `ℤ` induced by a morphism of circle MF-sets
-`f : Y ⟶ Z`. -/
+`f : Y ⟶ Z`: the map of complexes of the morphism of families
+`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver` over `Hom.base f`. -/
 def intChainComplexPushforward (f : Y ⟶ Z) :
     (Y.equivariantFamily X).intChainComplex ⟶ (Z.equivariantFamily X).intChainComplex :=
-  intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f)
+  MFSet.Family.intChainComplexPushforward (equivariantFamilyHomOver X f)
 
 variable (X) in
 /-- `SymplecticGeometry.CircleMFSet.intChainComplexPushforward` unfolded. -/
 theorem intChainComplexPushforward_def (f : Y ⟶ Z) :
     intChainComplexPushforward X f =
-      intChainComplexHom (intChainsPushforward f) (intDifferential_comp_intChainsPushforward f) :=
+      MFSet.Family.intChainComplexPushforward (equivariantFamilyHomOver X f) :=
+  (rfl)
+
+/-- The map of complexes of the morphism of families of equivariant maps over `Hom.base f` is
+`SymplecticGeometry.CircleMFSet.intChainComplexPushforward X f`, the form that `simp` keeps. -/
+@[simp]
+theorem _root_.SymplecticGeometry.MFSet.Family.intChainComplexPushforward_equivariantFamilyHomOver
+    (f : Y ⟶ Z) :
+    MFSet.Family.intChainComplexPushforward (equivariantFamilyHomOver X f) =
+      intChainComplexPushforward X f :=
   (rfl)
 
 /-- The map of complexes of equivariant chains over `ℤ` induced by `f` is, in degree `n`,
 `SymplecticGeometry.CircleMFSet.intChainsPushforward`. -/
 @[simp]
 theorem intChainComplexPushforward_f (f : Y ⟶ Z) (n : ℕ) :
-    (intChainComplexPushforward X f).f n = ModuleCat.ofHom (intChainsPushforward f n) :=
-  intChainComplexHom_f _ _ n
+    (intChainComplexPushforward X f).f n = ModuleCat.ofHom (intChainsPushforward f n) := by
+  rw [intChainComplexPushforward_def, MFSet.Family.intChainComplexPushforward_f,
+    MFSet.Family.intChainsPushforward_equivariantFamilyHomOver]
 
 variable (Y X) in
 /-- The map of complexes of equivariant chains over `ℤ` induced by the identity of a circle
 MF-set is the identity. -/
 @[simp]
 theorem intChainComplexPushforward_id : intChainComplexPushforward X (𝟙 Y) = 𝟙 _ := by
-  rw [intChainComplexPushforward_def, ← intChainComplexHom_id]
-  congr 1
-  exact funext (intChainsPushforward_id Y X)
+  rw [intChainComplexPushforward_def, equivariantFamilyHomOver_id]
+  -- `Hom.base (𝟙 Y)` is `𝟙 Y.base` by definition, which `rw` does not see.
+  exact MFSet.Family.intChainComplexPushforward_id _
 
 variable (X) in
 /-- The map of complexes of equivariant chains over `ℤ` induced by a composite of morphisms of
@@ -449,10 +474,9 @@ circle MF-sets is the composite of the maps of complexes. -/
 theorem intChainComplexPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
     intChainComplexPushforward X (f ≫ f') =
       intChainComplexPushforward X f ≫ intChainComplexPushforward X f' := by
-  rw [intChainComplexPushforward_def, intChainComplexPushforward_def,
-    intChainComplexPushforward_def, intChainComplexHom_comp]
-  congr 1
-  exact funext (intChainsPushforward_comp f f')
+  rw [intChainComplexPushforward_def, equivariantFamilyHomOver_comp]
+  -- `Hom.base (f ≫ f')` is `Hom.base f ≫ Hom.base f'` by definition, which `rw` does not see.
+  exact MFSet.Family.intChainComplexPushforward_comp _ _
 
 section Chains
 
@@ -464,19 +488,38 @@ variable {R : Type w'} [CommRing R]
 
 variable (X R) in
 /-- The map of equivariant chains over `R` induced by a morphism of circle MF-sets `f : Y ⟶ Z`:
-the base change to `R` of `SymplecticGeometry.CircleMFSet.intChainComplexPushforward`, its image
-under `ModuleCat.baseChange`. -/
+the map of chains over `R` of the morphism of families
+`SymplecticGeometry.CircleMFSet.equivariantFamilyHomOver` over `Hom.base f`, which is the base
+change to `R` of `SymplecticGeometry.CircleMFSet.intChainComplexPushforward`
+(`SymplecticGeometry.CircleMFSet.chainsPushforward_eq_map`). -/
 @[expose]
 def chainsPushforward (f : Y ⟶ Z) : Y.chains X R ⟶ Z.chains X R :=
-  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
-    (intChainComplexPushforward X f)
+  MFSet.Family.chainsPushforward R (equivariantFamilyHomOver X f)
 
 variable (X R) in
 /-- `SymplecticGeometry.CircleMFSet.chainsPushforward` unfolded. -/
 theorem chainsPushforward_def (f : Y ⟶ Z) :
-    chainsPushforward X R f =
-      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexPushforward X f) :=
+    chainsPushforward X R f = MFSet.Family.chainsPushforward R (equivariantFamilyHomOver X f) :=
   (rfl)
+
+variable (R) in
+/-- The map of chains over `R` of the morphism of families of equivariant maps over `Hom.base f`
+is `SymplecticGeometry.CircleMFSet.chainsPushforward X R f`, the form that `simp` keeps. -/
+@[simp]
+theorem _root_.SymplecticGeometry.MFSet.Family.chainsPushforward_equivariantFamilyHomOver
+    (f : Y ⟶ Z) :
+    MFSet.Family.chainsPushforward R (equivariantFamilyHomOver X f) = chainsPushforward X R f :=
+  (rfl)
+
+variable (X R) in
+/-- The map of equivariant chains over `R` induced by a morphism of circle MF-sets `f` is the base
+change to `R` of `SymplecticGeometry.CircleMFSet.intChainComplexPushforward`, its image under
+`ModuleCat.baseChange`. -/
+theorem chainsPushforward_eq_map (f : Y ⟶ Z) :
+    chainsPushforward X R f =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
+        (intChainComplexPushforward X f) := by
+  rw [chainsPushforward_def, MFSet.Family.chainsPushforward_def, intChainComplexPushforward_def]
 
 variable (X R) in
 /-- The map of equivariant chains over `R` induced by `f`, in degree `n`, is the base change of
@@ -485,8 +528,8 @@ variable (X R) in
 theorem chainsPushforward_f (f : Y ⟶ Z) (n : ℕ) :
     (chainsPushforward X R f).f n =
       ModuleCat.ofHom ((intChainsPushforward (X := X) f n).baseChange R) := by
-  rw [chainsPushforward_def, Functor.mapHomologicalComplex_map_f, intChainComplexPushforward_f,
-    ModuleCat.baseChange_map_ofHom]
+  rw [chainsPushforward_def, MFSet.Family.chainsPushforward_f,
+    MFSet.Family.intChainsPushforward_equivariantFamilyHomOver]
 
 /-- The map of equivariant chains over `R` induced by a morphism of circle MF-sets `f` on an
 element `x` is the base change of the map over `ℤ` at `x`. -/
@@ -501,12 +544,15 @@ summand of a generator `g` to the summand of its image under `f`, through the ba
 transport of orientations along the isomorphism of base cells `(Hom.base f).iso g.idx`. -/
 theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ}
     (g : (Y.equivariantFamily X).Generator n) :
-    ((chainsPushforward X R f).f n).hom ∘ₗ chainsLof R g =
-      chainsLof R (EquivariantFamily.pushforward f g) ∘ₗ
+    ((chainsPushforward X R f).f n).hom ∘ₗ MFSet.Family.chainsLof R g =
+      MFSet.Family.chainsLof R (EquivariantFamily.pushforward f g) ∘ₗ
         (PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
           (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R := by
-  rw [chainsPushforward_f, ModuleCat.hom_ofHom]
-  exact baseChange_comp_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof f g))
+  rw [chainsPushforward_def]
+  -- `EquivariantFamily.pushforward f g` is `g.pushforward (equivariantFamilyHomOver X f)`
+  -- (`EquivariantFamily.pushforward_def`); the type of the summand depends on the generator, so
+  -- the equation cannot be rewritten with.
+  exact MFSet.Family.chainsPushforward_f_chainsLof R _ g
 
 variable (R) in
 /-- The base change of the map of equivariant chains over `ℤ` induced by a morphism of circle
@@ -518,31 +564,33 @@ under `f`. -/
 theorem baseChange_intChainsPushforward_chainsLof (f : Y ⟶ Z) {n : ℕ}
     (g : (Y.equivariantFamily X).Generator n)
     (x : R ⊗[ℤ] (Y.base.cell g.idx).orientation ⊤) :
-    (intChainsPushforward f n).baseChange R (chainsLof R g x) =
-      chainsLof R (EquivariantFamily.pushforward f g)
+    (intChainsPushforward f n).baseChange R (MFSet.Family.chainsLof R g x) =
+      MFSet.Family.chainsLof R (EquivariantFamily.pushforward f g)
         ((PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
-          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) :=
-  baseChange_chainsLof _ (LinearMap.ext (intChainsPushforward_intChainsLof f g)) x
+          (PLCell.Iso.idxIso _).map_top).toLinearMap.baseChange R x) := by
+  rw [intChainsPushforward_def]
+  -- `EquivariantFamily.pushforward f g` is `g.pushforward (equivariantFamilyHomOver X f)`
+  -- (`EquivariantFamily.pushforward_def`); the type of the summand depends on the generator, so
+  -- the equation cannot be rewritten with.
+  exact MFSet.Family.baseChange_intChainsPushforward_chainsLof R _ g x
 
 variable (Y X R) in
 /-- The map of equivariant chains over `R` induced by the identity of a circle MF-set is the
 identity. -/
 @[simp]
 theorem chainsPushforward_id : chainsPushforward X R (𝟙 Y) = 𝟙 _ := by
-  rw [chainsPushforward_def, intChainComplexPushforward_id, CategoryTheory.Functor.map_id]
-  -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
-  rfl
+  rw [chainsPushforward_def, equivariantFamilyHomOver_id]
+  -- `Hom.base (𝟙 Y)` is `𝟙 Y.base` by definition, which `rw` does not see.
+  exact MFSet.Family.chainsPushforward_id _ R
 
 variable (X R) in
 /-- The map of equivariant chains over `R` induced by a composite of morphisms of circle MF-sets
 is the composite of the maps of equivariant chains. -/
 theorem chainsPushforward_comp (f : Y ⟶ Z) (f' : Z ⟶ W) :
     chainsPushforward X R (f ≫ f') = chainsPushforward X R f ≫ chainsPushforward X R f' := by
-  rw [chainsPushforward_def, intChainComplexPushforward_comp, CategoryTheory.Functor.map_comp]
-  -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
-  rfl
+  rw [chainsPushforward_def, equivariantFamilyHomOver_comp]
+  -- `Hom.base (f ≫ f')` is `Hom.base f ≫ Hom.base f'` by definition, which `rw` does not see.
+  exact MFSet.Family.chainsPushforward_comp R _ _
 
 variable (X R) in
 /-- The **equivariant chains over `R` on a space `X`, as a functor of the circle MF-set**: it
@@ -558,6 +606,7 @@ def chainsPushforwardFunctor : CircleMFSet.{v} ⥤ ChainComplex (ModuleCat.{max 
 end Chains
 
 end Complex
+
 end CircleMFSet
 
 end SymplecticGeometry
