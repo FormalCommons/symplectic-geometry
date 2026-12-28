@@ -35,7 +35,8 @@ of products of cells (`SymplecticGeometry.CircleCell.prodCellAssoc_totalIso_comp
 way as `SymplecticGeometry.CircleCell.prodAssoc_totalIso_comp_prodTotalIso`.
 
 At each index, the associators that mix the product of two $S^1$-MF-sets with the product of an
-$S^1$-MF-set and an MF-set, in the products of Pardon [Pardon2016, §8.7], are these morphisms.
+$S^1$-MF-set and an MF-set, in the products of Pardon [Pardon2016, §8.7], are these morphisms,
+for the trivial circle cells of `CircleMFSet/Basic.lean`.
 
 ## Main definitions
 
@@ -193,18 +194,8 @@ theorem prodCellAssoc_totalIso_comp_prodTotalIso :
         PLCell.Iso.prod (𝟙 X.total) (X'.prodCellTotalIso P) =
       (X.prod X').prodCellTotalIso P ≫ PLCell.Iso.prod (X.prodTotalIso X') (𝟙 P) ≫
         PLCell.prodAssoc X.total X'.total P :=
-  ConcreteCategory.hom_ext _ _ fun p => by
-    simp only [CategoryTheory.comp_apply]
-    -- The point `p` is taken as a point of the total cell of `(X × X') × P`, the source of
-    -- `prodCellTotalIso`, so that `prodCellTotalIso_apply` applies to it; the formula of
-    -- `prodCellAssocBaseIso` is given at `q.1` for the same reason.
-    exact (show ∀ q : ((X.prod X').prodCell P).total,
-        PLCell.Iso.prod (𝟙 X.total) (X'.prodCellTotalIso P)
-            (X.prodTotalIso (X'.prodCell P) (Hom.totalIso (prodCellAssoc X X' P) q)) =
-          PLCell.prodAssoc X.total X'.total P
-            (PLCell.Iso.prod (X.prodTotalIso X') (𝟙 P) ((X.prod X').prodCellTotalIso P q))
-      from fun q => by
-        simp [Hom.totalIso_apply, prodCellAssocBaseIso_apply X X' P q.1]) p
+  ConcreteCategory.hom_ext _ _ fun (q : ((X.prod X').prodCell P).total) => by
+    simp [Hom.totalIso_apply, prodCellAssocBaseIso_apply X X' P q.1]
 
 /-- The **mixed interchange** of products of circle cells with a cell: the morphism of circle
 cells `(X × P) × X' ⟶ (X × X') × P` with the isomorphism of bases
@@ -237,17 +228,8 @@ theorem prodCellRightComm_totalIso_comp_prodCellTotalIso :
         PLCell.Iso.prod (X.prodTotalIso X') (𝟙 P) =
       (X.prodCell P).prodTotalIso X' ≫ PLCell.Iso.prod (X.prodCellTotalIso P) (𝟙 X'.total) ≫
         PLCell.prodRightComm X.total P X'.total :=
-  ConcreteCategory.hom_ext _ _ fun p => by
-    simp only [CategoryTheory.comp_apply]
-    -- The point `p` is taken as a point of the total cell of `(X × P) × X'`, as above.
-    exact (show ∀ q : ((X.prodCell P).prod X').total,
-        PLCell.Iso.prod (X.prodTotalIso X') (𝟙 P)
-            ((X.prod X').prodCellTotalIso P (Hom.totalIso (prodCellRightComm X X' P) q)) =
-          PLCell.prodRightComm X.total P X'.total
-            (PLCell.Iso.prod (X.prodCellTotalIso P) (𝟙 X'.total)
-              ((X.prodCell P).prodTotalIso X' q))
-      from fun q => by
-        simp [Hom.totalIso_apply, prodCellRightCommBaseIso_apply X X' P q.1]) p
+  ConcreteCategory.hom_ext _ _ fun (q : ((X.prodCell P).prod X').total) => by
+    simp [Hom.totalIso_apply, prodCellRightCommBaseIso_apply X X' P q.1]
 
 end Hom
 
