@@ -35,8 +35,9 @@ When moreover the orbit tends to another critical point `c'`, and `B'` reads the
 inside `range B'.P`, that velocity `u` lies in `range B'.P`, hence in the slice space, the vectors
 `w` of `range B'.P` with `(w, 0)` in the transported tangent space. So a projection onto the slice
 space fixes `u`, and `u ≠ 0`, since the orbit avoids the critical points
-(`SymplecticGeometry.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow`) and a
-chart reads it with nonzero velocity (`SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`).
+(`SymplecticGeometry.notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow`)
+and a chart reads it with nonzero velocity
+(`SymplecticGeometry.deriv_comp_negGradientFlow_ne_zero`).
 
 ## Main results
 
