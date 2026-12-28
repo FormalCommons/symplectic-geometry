@@ -135,26 +135,16 @@ theorem vsub_trans_chain {r : C(AddCircle (1 : ℝ), X)} {k : ℕ}
     (d : ∀ j, CylinderClass r (f j)) :
     (d (Fin.last k) -ᵥ (d 0).trans (chain f c) : torusClasses (ZerothHomotopy.mk r)) =
       ∑ i, (d i.succ -ᵥ (d i.castSucc).trans (c i)) := by
-  induction k with
-  | zero =>
-    rw [chain_zero, trans_refl, Fin.sum_univ_zero]
+  revert d
+  refine chain_induction (fun f c d ↦ ?_) (fun k f c b ih d ↦ ?_) f c
+  · rw [trans_refl, Fin.sum_univ_zero]
     exact vsub_self _
-  | succ k ih =>
-    -- `chain_succ` splits off the last class; the remaining chain starts at `f (Fin.castSucc 0)`,
-    -- which is `f 0` only up to unfolding, so the steps are stated as a `calc`.
-    calc d (Fin.last (k + 1)) -ᵥ (d 0).trans (chain f c)
-        = d (Fin.last k).succ -ᵥ ((d (Fin.castSucc 0)).trans
-            (chain (fun j ↦ f j.castSucc) fun i ↦ c i.castSucc)).trans (c (Fin.last k)) :=
-          congrArg (d _ -ᵥ ·) ((congrArg _ (chain_succ f c)).trans (trans_assoc _ _ _).symm)
-      _ = (d (Fin.last k).succ -ᵥ (d (Fin.last k).castSucc).trans (c (Fin.last k))) +
-            (d (Fin.last k).castSucc -ᵥ (d (Fin.castSucc 0)).trans
-              (chain (fun j ↦ f j.castSucc) fun i ↦ c i.castSucc)) := by
-          rw [← trans_vsub_trans _ _ (c (Fin.last k)), vsub_add_vsub_cancel]
-      _ = ∑ i, (d i.succ -ᵥ (d i.castSucc).trans (c i)) := by
-          rw [ih (fun j ↦ f j.castSucc) (fun i ↦ c i.castSucc) fun j ↦ d j.castSucc,
-            Fin.sum_univ_castSucc, add_comm]
-          -- the summands agree up to `Fin.succ_castSucc`, which holds by unfolding `Fin`
-          rfl
+  · have h := ih fun j ↦ d j.castSucc
+    dsimp only [Fin.castSucc_zero, Fin.castSucc_succ] at h
+    -- the last class ends at `f (Fin.last k).succ`, which is `f (Fin.last (k + 1))` by `rfl`
+    dsimp only [← Fin.succ_last]
+    rw [← trans_assoc, ← vsub_add_vsub_cancel _ ((d (Fin.last k).castSucc).trans (c (Fin.last k))),
+      trans_vsub_trans, h, Fin.sum_univ_castSucc, add_comm]
 
 /-- **The differences of two chains add up along the chain.** For loops `f 0, …, f k` and classes
 `c i` and `d i` of cylinders from `f i` to `f (i + 1)`, the difference of the concatenations
@@ -169,7 +159,8 @@ theorem coe_chain_vsub_chain {k : ℕ} (f : Fin (k + 1) → C(AddCircle (1 : ℝ
   induction k with
   | zero => rw [Fin.sum_univ_zero, chain_zero, chain_zero, vsub_self, ZeroMemClass.coe_zero]
   | succ k ih =>
-    -- as in `chain_trans_trans_symm` (`Chain.lean`), the middle term is put in under `congrArg`
+    -- the shorter chains that `chain_succ` gives start at `f (Fin.castSucc 0)`, not at `f 0`, so
+    -- the middle term is put in under `congrArg` rather than by `rw`
     rw [chain_succ f d]
     refine (congrArg Subtype.val (vsub_add_vsub_cancel _
       ((chain (fun j ↦ f j.castSucc) fun i ↦ d i.castSucc).trans (c (Fin.last k)))

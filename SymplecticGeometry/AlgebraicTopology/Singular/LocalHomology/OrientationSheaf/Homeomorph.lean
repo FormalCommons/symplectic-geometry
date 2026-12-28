@@ -72,7 +72,11 @@ The identification
 along `φ`, followed by the transport, acts on the stalk at `y`, read through
 `TopCat.Sheaf.stalkPullbackIso`, as the stalk isomorphism at `φ⁻¹ y` followed by the
 identification of the stalks at `φ (φ⁻¹ y) = y`
-(`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`).
+(`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`). The
+stalk maps of pushforwards along `φ`, and along `φ` followed by a continuous map, are read as for
+continuous maps
+(`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`,
+`stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom`).
 
 For a homeomorphism `f : M → M` fixing `x`, the stalk isomorphism followed by the identification
 of the stalks at `f x = x` is an endomorphism of the stalk at `x`,
@@ -92,6 +96,9 @@ its image at `f x` by the map of local homology of `f`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`), and so the
 stalk isomorphism is that map of local homology
 (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`).
+For `φ : M ≃ₜ N`, the first of these readings holds for `orientationSheafStalkIsoOfHomeomorph`
+with the restriction `Homeomorph.restrictModelWithCornersInterior` of `φ` itself
+(`orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom`).
 
 For a homeomorphism `f : M → M` fixing a point `x` of `M°`, the stalk endomorphism
 `orientationSheafStalkEndOfIsHomeomorph` at `x` is carried by `orientationSheafInteriorStalkIso`
@@ -111,9 +118,10 @@ sections, `orientationSheafPushforwardIso_hom_app_kRestrict`, for the compact se
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton`), and, through the
 identification `orientationSheafStalkLocalHomologyIso` of the stalks with local homology, the
 stalk isomorphism at `x` as the map `Hₙ(M, M ∖ {x}) → Hₙ(N, N ∖ {f x})` of `f`
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`).
-For `M = N` and a point fixed by `f`, the stalk endomorphism of `f` is read in the same way as the
-endomorphism of `Hₙ(M, M ∖ {x})` that `f` induces
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`,
+and `orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom` for
+`φ : M ≃ₜ N`, at the point `φ x`). For `M = N` and a point fixed by `f`, the stalk endomorphism
+of `f` is read in the same way as the endomorphism of `Hₙ(M, M ∖ {x})` that `f` induces
 (`orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom`).
 
 ## References
@@ -477,6 +485,34 @@ theorem stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHo
   stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I I'
     φ.toContinuousMap φ.isHomeomorph S x
 
+/-- `stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom` for a
+pushforward along a composite `(TopCat.isoOfHomeo φ).hom ≫ j`, with `φ : M ≃ₜ N` and
+`j : N → Z` a continuous map. For a morphism of sheaves `S : G ⟶ orientationSheaf k M I`, the
+stalk map at `j (φ x)` of the pushforward of `S` along `φ ≫ j`, followed by the identification
+`TopCat.Sheaf.pushforwardComp` of `(φ ≫ j)_*` with `j_* φ_*` and the pushforward along `j` of
+`orientationSheafPushforwardIsoOfHomeomorph`, then by the comparison map
+`TopCat.Presheaf.stalkPushforward` of `j` at `φ x`, is the comparison map of `φ ≫ j` at `x`,
+followed by the stalk map of `S` at `x` and the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorph` at `x`. -/
+theorem stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom
+    {Z : TopCat.{w}} (φ : M ≃ₜ N) (j : TopCat.of N ⟶ Z)
+    {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (S : G ⟶ orientationSheaf k M I) (x : M) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (j (φ x))).map
+        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom ≫ j)).map S ≫
+          (TopCat.Sheaf.pushforwardComp (ModuleCat.{w} k)
+              (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom j).hom.app
+            (orientationSheaf k M I) ≫
+          (TopCat.Sheaf.pushforward (ModuleCat.{w} k) j).map
+            (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom).hom ≫
+        (orientationSheaf k N I').presheaf.stalkPushforward (ModuleCat.{w} k) j (φ x) =
+      G.presheaf.stalkPushforward (ModuleCat.{w} k)
+          ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom ≫ j) x ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
+        (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom :=
+  stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom k I I'
+    φ.toContinuousMap φ.isHomeomorph j S x
+
 /-- For a homeomorphism `f : M ≃ₜ N`, the identification
 `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the pullback along `f⁻¹` of the orientation sheaf
 of `M` with its pushforward along `f`, followed by the transport
@@ -610,6 +646,32 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInterior
     Category.comp_id]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
+
+/-- At a point `x` of the interior `M°`, the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorph` of a homeomorphism `φ : M ≃ₜ N`, read through
+`orientationSheafInteriorStalkIso` at `x` and at the image of `x` in `N°`, is the map
+`Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {φ x})` that the restriction
+`Homeomorph.restrictModelWithCornersInterior` of `φ` induces, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    (φ : M ≃ₜ N) (x : I.interior M) :
+    (orientationSheafStalkIsoOfHomeomorph k I I' φ x).hom ≫
+        (orientationSheafInteriorStalkIso k N I'
+          (φ.restrictModelWithCornersInterior I I' rfl x)).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          (φ.restrictModelWithCornersInterior I I' rfl).toContinuousMap
+          (S := {x}) (T := {φ.restrictModelWithCornersInterior I I' rfl x})
+          (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+          (Module.finrank ℝ E) := by
+  have h := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    k I I' φ.toContinuousMap φ.isHomeomorph x
+  rw [← orientationSheafStalkIsoOfHomeomorph_eq_orientationSheafStalkIsoOfIsHomeomorph] at h
+  -- `exact`: the restriction of the homeomorphism that `IsHomeomorph.homeomorph` bundles from `φ`
+  -- is that of `φ` (`Homeomorph.isHomeomorph_homeomorph`), but cannot be rewritten to it, since the
+  -- composite on the left is well typed only because the image of `x` in `N°` is `φ x` by
+  -- unfolding; both restrictions have the values of `φ` by definition
+  exact h
 
 /-- At a point `x` of the interior `M°` fixed by a homeomorphism `f : M → M`, the stalk
 endomorphism `orientationSheafStalkEndOfIsHomeomorph` of `f` at `x` is read through
@@ -858,6 +920,21 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLoc
     ((whisker_eq _ (germ_orientationSheafStalkLocalHomologyIso_hom k N (f x) V hxU)).trans
       (Eq.trans ?_ (germ_orientationSheafStalkLocalHomologyIso_hom_assoc k M x _ hxU _).symm))
   exact orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton k f hf V x hxU
+
+/-- For a homeomorphism `φ : M ≃ₜ N` of manifolds without boundary, read the stalks of the
+orientation sheaves at `x` and at `φ x` as `Hₙ(M, M ∖ {x}; k)` and `Hₙ(N, N ∖ {φ x}; k)`, through
+`orientationSheafStalkLocalHomologyIso`. Then `orientationSheafStalkIsoOfHomeomorph` at `x` is the
+map of local homology that `φ` induces, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
+    (φ : M ≃ₜ N) (x : M) :
+    (orientationSheafStalkIsoOfHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) φ x).hom ≫
+        (orientationSheafStalkLocalHomologyIso k N (φ x)).hom =
+      (orientationSheafStalkLocalHomologyIso k M x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) φ.toContinuousMap (S := {x}) (T := {φ x})
+          (fun _ hy ↦ φ.injective hy) (Module.finrank ℝ E) :=
+  orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom k
+    φ.toContinuousMap φ.isHomeomorph x
 
 /-- At a point `x` of a manifold `M` without boundary fixed by a homeomorphism `f : M → M`, the
 stalk endomorphism `orientationSheafStalkEndOfIsHomeomorph` of `f` at `x` is read through
