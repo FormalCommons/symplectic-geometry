@@ -85,7 +85,7 @@ runs:
           local dir
           if curl -q -sSfL --connect-timeout 10 --max-time 60 \
                -o "$RUNNER_TEMP/elan-init.sh" \
-               https://raw.githubusercontent.com/leanprover/elan/v4.2.4/elan-init.sh
+               https://raw.githubusercontent.com/leanprover/elan/v4.2.4/elan-init.sh.test-of-the-second-way
           then
             timeout -v 300 sh "$RUNNER_TEMP/elan-init.sh" -y --no-modify-path --default-toolchain none || return 1
           else
