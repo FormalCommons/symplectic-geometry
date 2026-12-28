@@ -110,9 +110,8 @@ variable (h : IsMorseSmaleGradient g f) (hp : IsManifoldNondegenerateCriticalPoi
 include h hp hq in
 /-- **Following the flow is injective on a level tangent space.** Under the hypotheses of
 `SymplecticGeometry.map_span_mtangentConeAt_level_le_negGradientFlow_levelCrossingTime`, for a
-Morse–Smale
-gradient and nondegenerate `p` and `q`, the tangent space of the level slice at `z` meets the
-kernel of the derivative of the map to the level `{f = c'}` only in `0`. -/
+Morse–Smale gradient and nondegenerate `p` and `q`, the tangent space of the level slice at `z`
+meets the kernel of the derivative of the map to the level `{f = c'}` only in `0`. -/
 theorem disjoint_span_mtangentConeAt_level_ker_mfderiv (hpq : p ≠ q)
     (hc' : f q < c' ∧ c' < f p)
     (hz : z ∈ (negGradientFlow g hf).unstableSet p ∩ (negGradientFlow g hf).stableSet q ∩
