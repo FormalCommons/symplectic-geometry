@@ -75,14 +75,14 @@ splitting results take sets `S` stable under complex conjugation.
   (`LinearMap.spectralSubspace_restrict_spectralSubspace`).
 * `LinearMap.spectralSubspace_conj`: conjugating `A` by a linear equivalence `e` maps its spectral
   subspaces by `e`; hence `LinearMap.spectralSubspace_toLin'_toMatrix` for the matrix of `A` in a
-  basis, and `LinearMap.spectralSubspace_toEuclideanLin` for the map of a square matrix on
+  basis, and `Matrix.spectralSubspace_toEuclideanLin` for the map of a square matrix on
   Euclidean space.
 * `LinearMap.spectralSubspace_prodMap`: the spectral subspace of a componentwise product `A × B`
   is the product of those of `A` and `B`, by Tau Ceti's `Module.End.aeval_prodMap`.
 * `LinearMap.spectralSubspace_eq_top_iff`: in finite dimension, the spectral subspace for `S` is
   everything exactly when `p(A) = 0` for a nonzero `p` with roots in `S`; hence a square matrix and
   its transpose have spectral subspace `⊤` for the same sets
-  (`LinearMap.spectralSubspace_toLin'_transpose_eq_top_iff`, by Tau Ceti's
+  (`Matrix.spectralSubspace_toLin'_transpose_eq_top_iff`, by Tau Ceti's
   `Matrix.aeval_transpose`), and `LinearMap.spectralSubspace_eq_bot_of_eq_top`: if it is
   everything for `S`, it is `⊥` for every set disjoint from `S`.
 
@@ -320,17 +320,6 @@ theorem spectralSubspace_toLin'_toMatrix {ι : Type*} [Fintype ι] [DecidableEq 
   ext v i
   simp [LinearEquiv.conj_apply, LinearMap.toMatrix_apply]
 
-/-- The spectral subspace of the map of a square real matrix `B` on Euclidean space is the image,
-under the identification of `ι → ℝ` with `EuclideanSpace ℝ ι`, of that of its map on `ι → ℝ`. -/
-theorem spectralSubspace_toEuclideanLin {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (B : Matrix ι ι ℝ) (S : Set ℂ) :
-    spectralSubspace (Matrix.toEuclideanLin B) S =
-      (spectralSubspace (Matrix.toLin' B) S).map
-        ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm : (ι → ℝ) →ₗ[ℝ] EuclideanSpace ℝ ι) := by
-  rw [← spectralSubspace_conj]
-  refine congrArg (spectralSubspace · S) (LinearMap.ext fun v => ?_)
-  simp [LinearEquiv.conj_apply_apply, Matrix.toLpLin_apply]
-
 /-- The matrix of `A` in a basis `b` has spectral subspace `⊤` for `S` if and only if `A` has. -/
 theorem spectralSubspace_toLin'_toMatrix_eq_top_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Basis ι ℝ V) (A : Module.End ℝ V) (S : Set ℂ) :
@@ -408,14 +397,6 @@ theorem spectralSubspace_eq_top_iff [FiniteDimensional ℝ V] :
   · obtain ⟨p, hp, hpS, hker⟩ := A.exists_spectralSubspace_eq_ker_aeval S
     exact ⟨p, hp, hpS, LinearMap.ker_eq_top.1 (hker.symm.trans h)⟩
   · simpa [hpA] using ker_aeval_le_spectralSubspace (A := A) hp hpS
-
-/-- A square real matrix and its transpose have spectral subspace `⊤` for the same sets. -/
-theorem spectralSubspace_toLin'_transpose_eq_top_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (C : Matrix ι ι ℝ) (S : Set ℂ) :
-    spectralSubspace (Matrix.toLin' C.transpose) S = ⊤ ↔
-      spectralSubspace (Matrix.toLin' C) S = ⊤ := by
-  simp only [spectralSubspace_eq_top_iff, Matrix.aeval_toLin', Matrix.aeval_transpose,
-    EmbeddingLike.map_eq_zero_iff, Matrix.transpose_eq_zero]
 
 /-- For a set `T` stable under complex conjugation, the spectral subspace of `A` for `S` is
 contained in the sum of those for `S ∩ T` and `S \ T`. -/
@@ -563,6 +544,23 @@ end LinearMap
 namespace Matrix
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The spectral subspace of the map of a square real matrix `B` on Euclidean space is the image,
+under the identification of `ι → ℝ` with `EuclideanSpace ℝ ι`, of that of its map on `ι → ℝ`. -/
+theorem spectralSubspace_toEuclideanLin (B : Matrix ι ι ℝ) (S : Set ℂ) :
+    spectralSubspace (toEuclideanLin B) S =
+      (spectralSubspace (toLin' B) S).map
+        ((WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm : (ι → ℝ) →ₗ[ℝ] EuclideanSpace ℝ ι) := by
+  rw [← LinearMap.spectralSubspace_conj]
+  refine congrArg (spectralSubspace · S) (LinearMap.ext fun v => ?_)
+  simp [LinearEquiv.conj_apply_apply, toLpLin_apply]
+
+/-- A square real matrix and its transpose have spectral subspace `⊤` for the same sets. -/
+theorem spectralSubspace_toLin'_transpose_eq_top_iff (C : Matrix ι ι ℝ) (S : Set ℂ) :
+    spectralSubspace (toLin' C.transpose) S = ⊤ ↔
+      spectralSubspace (toLin' C) S = ⊤ := by
+  simp only [LinearMap.spectralSubspace_eq_top_iff, aeval_toLin', aeval_transpose,
+    EmbeddingLike.map_eq_zero_iff, transpose_eq_zero]
 
 /-- If all complex eigenvalues of a real square matrix `C` have negative real part, then so do
 those of `(1 - s) • C - s • 1` for `s ∈ [0, 1]`, the segment from `C` to `-1`. -/

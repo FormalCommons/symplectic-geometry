@@ -204,7 +204,7 @@ private theorem sub_mem_sp_and_spectralSubspace_eq_top
       constructor <;> rintro ⟨h, h'⟩ <;> constructor <;> linarith
     rw [h₁, LinearMap.spectralSubspace_smul_add_smul_one _ one_ne_zero, h₂,
       ← Submodule.map_eq_top_iff (e := (WithLp.linearEquiv 2 ℝ (Fin m ⊕ Fin m → ℝ)).symm),
-      ← LinearMap.spectralSubspace_toEuclideanLin, hD, LinearMap.spectralSubspace_conj,
+      ← Matrix.spectralSubspace_toEuclideanLin, hD, LinearMap.spectralSubspace_conj,
       LinearMap.spectralSubspace_restrict_spectralSubspace]
     simp
 
@@ -399,7 +399,7 @@ theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (F
         rw [map_sub, toLin'_apply' 1, mulVecLin_one, one_smul, Module.End.one_eq_id],
       LinearMap.spectralSubspace_smul_one_sub]
     refine LinearMap.spectralSubspace_eq_bot_of_eq_top
-      ((LinearMap.spectralSubspace_toLin'_transpose_eq_top_iff C _).2 hC)
+      ((Matrix.spectralSubspace_toLin'_transpose_eq_top_iff C _).2 hC)
       (Set.disjoint_left.2 fun z hz hz' => ?_)
     have := hT _ hz'
     simp only [Set.mem_ofPred_eq, Complex.sub_re, Complex.ofReal_one, Complex.one_re] at hz this
@@ -426,7 +426,7 @@ theorem symplecticSum_mem_hyperbolicLiouvilleMatrices {k m : ℕ} {C : Matrix (F
             ((LinearMap.spectralSubspace (toLin' C) T).prod ⊥)).prod ⊥) := by
     rw [spectralSubspace_toEuclideanLin_symplecticSum,
       spectralSubspace_toEuclideanLin_fromBlocks_zero_zero,
-      LinearMap.spectralSubspace_toEuclideanLin, h₁ T hT, h₂ T hT, Submodule.map_bot]
+      Matrix.spectralSubspace_toEuclideanLin, h₁ T hT, h₂ T hT, Submodule.map_bot]
   refine mem_hyperbolicLiouvilleMatrices_iff.2 (SymplecticForm.mem_hyperbolicLiouvilleEnds_iff.2
     ⟨?_, ?_, ?_⟩)
   · /- `M - ½ • 1` is the symplectic direct sum of `fromBlocks D 0 0 (-Dᵀ)`, `D = C - ½ • 1`,
