@@ -428,37 +428,32 @@ theorem faceAt_prismFaceGenerator {k : ℕ}
   refine EquivariantFamily.generator_ext_orbitMap (sigma_mk_plShiftFace_prismFace hE q a j)
     fun x => ?_
   rw [cast_eq, MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
-    EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply,
-    prismFaceGenerator_val_orbitMap_apply, prismFaceGenerator_val_orbitMap_apply,
-    fst_staircaseFace_apply, fst_staircaseFace_apply]
-  have hsnd {i : (simplicialPL hE).base.ι} (τ : (simplicialPL hE).EquivariantCellMap X i) (n) :
-      i.2.out n = (τ.map ((n, (0 : AddCircle (1 : ℝ))) :
-        ((simplicialPL hE).circleCell i).total)).2 := by
-    rw [τ.snd_map, CircleCell.totalMap_apply, AddCircle.toCircle_zero, one_smul, circleCell_map,
-      simplicialPL_map]
+    EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply, prismFaceGenerator_val,
+    prismFaceGenerator_val]
   obtain ⟨y, rfl⟩ : ∃ y : simplex.{0} k,
       CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y = x :=
     ⟨CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j)) x,
       CategoryTheory.eqToHom_symm_eqToHom_apply
         (congrArg simplex.{0} (card_simplexFacet_sub_one _)) x⟩
-  have hσ := DFunLike.congr_fun (EquivariantCellMap.orbitMap_faceAt σ (simplexFacet j))
-    (CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y)
-  rw [EquivariantCellMap.orbitMap_apply, MFSet.cellMapFamily_res_apply,
-    EquivariantCellMap.orbitMap_apply] at hσ
-  obtain ⟨c, hc⟩ := Quotient.exact hσ
-  have hs := congrArg Prod.snd (singularFace_staircaseFace_simplexFacet a j y)
-  rw [MFSet.singularFace_apply, Prod.map_snd] at hs
-  symm
-  refine Quotient.sound ⟨c, ?_⟩
-  dsimp only at hc ⊢
-  rw [Prod.smul_mk, Prod.smul_mk, trivial_smul_def]
-  -- The faces of the standard simplex in the prism and in `simplicialPL hE` are identified by the
-  -- same `PLCell.simplexFaceIso`, and the face of `g` has the element `σ.faceAt`, by definition:
-  -- `hc` and `hs` close the goals up to these identities.
-  refine Prod.ext (congrArg Prod.fst hc :) (Prod.ext ?_ ?_)
-  · exact ((congrArg (c • ·) (hsnd σ _)).trans (congrArg Prod.snd hc)).trans (hsnd _ _).symm
-  · exact (hs.trans (snd_staircaseFace_eqToHom_apply (card_simplexFacet_sub_one j).symm _ _
-      (Fin.val_cast _ _) y).symm :)
+  have h : staircaseFace _ a ((inv ((prism hE).base.faceIso
+      (prismFaceGenerator hE ⟨⟨⟨k + 1⟩, q⟩, hdim, σ⟩ a).idx (simplexFacet j)))
+        (CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y)).val =
+      Prod.map (fun y => MFSet.singularFace (ContinuousMap.id (simplex.{0} (k + 1)))
+          (simplexFacet j) (CategoryTheory.eqToHom
+            (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y))
+        id (staircaseFace k (j.predAbove a) y) := by
+    rw [← singularFace_staircaseFace_simplexFacet a j y, MFSet.singularFace_apply, prism_faceIso]
+    -- The dimension of `(prismFaceGenerator hE g a).idx` is that of `g.idx` by definition
+    -- (`prismFaceGenerator_idx`); `rw` cannot rewrite it, since `simplexFacet j` depends on it.
+    rfl
+  refine orbitMap_prismCellMap_apply_eq hE _ _ _ _ ?_ ?_
+  · rw [h, Prod.map_fst, fst_staircaseFace_apply, fst_staircaseFace_apply,
+      MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
+      EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply,
+      MFSet.singularFace_apply, ContinuousMap.id_apply, simplicialPL_faceIso]
+  · rw [h, Prod.map_snd]
+    exact (snd_staircaseFace_eqToHom_apply (card_simplexFacet_sub_one j).symm _ _
+      (Fin.val_cast _ _) y).symm
 
 /-! ### The faces of the generators over the staircase simplices -/
 
