@@ -173,6 +173,27 @@ theorem chainsToSingularOfBaseHom_def :
   rw [chainsToSingularOfBaseHom_eq_chainsToSingularOfNatTrans, chainsToSingularOfNatTrans_def,
     MFSet.chainsPushforwardNatTrans_app]
 
+variable {X R} in
+/-- **`chainsToSingularOfBaseHom` on the summand of a generator**: it sends `r ⊗ z` in the summand
+of a generator `c` to the singular chain that corresponds, under `MFSet.simplicialChainsToSingular`,
+to `r ⊗` the transport of `z` along `g.iso c.idx` in the summand of the image under `g` of the
+generator of `Y.base` given by the orbit map of `c`. -/
+theorem chainsToSingularOfBaseHom_f_chainsLof_tmul {n : ℕ}
+    (c : (Y.equivariantFamily X).Generator n) (r : R) (z : (Y.base.cell c.idx).orientation ⊤) :
+    ((chainsToSingularOfBaseHom Y g X R).f n).hom (MFSet.Family.chainsLof R c (r ⊗ₜ z)) =
+      (MFSet.simplicialChainsToSingular (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) R
+        n).hom (MFSet.Family.chainsLof R
+          (MFSet.CellMapFamily.pushforward g (c.map (Y.orbitFamilyHom X)))
+          (r ⊗ₜ PLCell.Iso.orientationEquiv (g.iso c.idx)
+            (PLCell.Iso.idxIso _).map_top z)) := by
+  rw [chainsToSingularOfBaseHom_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
+    MFSet.Family.chainsMap_f_apply, MFSet.Family.baseChange_intChainsMap_chainsLof,
+    MFSet.simplicialChainsIso_hom_f]
+  -- The image of `c` under the orbit maps has the index of `c` (`MFSet.Family.Generator.map_idx`,
+  -- true by definition), on which the type of `z` depends, so the equation is used by `exact`.
+  exact congrArg _ (MFSet.chainsPushforward_f_chainsLof_tmul R g (c.map (Y.orbitFamilyHom X)) r z)
+
 variable {X} {X' : Type} [TopologicalSpace X'] [MulAction Circle X']
 
 /-- **`CircleMFSet.chainsToSingularOfBaseHom` is natural in the space**: for a continuous
@@ -241,8 +262,8 @@ theorem chainsToSingular_f_chainsLof_tmul {n : ℕ} (g : (Y.equivariantFamily X)
           (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z)) := by
   rw [chainsToSingular_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    ← LinearMap.comp_apply ((MFSet.Family.chainsMap R (Y.orbitFamilyHom X)).f n).hom,
-    MFSet.Family.chainsMap_f_chainsLof, MFSet.simplicialChainsIso_hom_f]
+    MFSet.Family.chainsMap_f_apply, MFSet.Family.baseChange_intChainsMap_chainsLof,
+    MFSet.simplicialChainsIso_hom_f]
   -- The image of `g` under the orbit maps has the index of `g` (`MFSet.Family.Generator.map_idx`,
   -- true by definition), on which the type of `z` depends, so the equation is used by `exact`.
   exact congrArg _ (τ.chainsToSimplicial_f_chainsLof_tmul R hτ (g.map (Y.orbitFamilyHom X)) r z)
