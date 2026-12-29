@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 
 /-!
 # The slice comparisons of the closed strata and the restriction maps of orientation sheaves
@@ -260,6 +261,26 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))
   simp only [Functor.map_comp, Category.assoc] at hres
   rw [reassoc_of% hres]
+  -- on the left, read the slice comparison of `D` on `D°` through the interior `Y_J^s°` of `Y_J^s`
+  have hfJ := ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).isOpenEmbedding_subtypeVal_interior
+        (σ.regStratumIic J s)).isLocalHomeomorph
+  have hνJ := (σ.isNormalCoordinate_regStratumSlice h s).comp_of_finrank_eq
+    (I₀ := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat)))) hfJ rfl
+  let φJ : C((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h),
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹'
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) :=
+    ⟨fun y ↦ ⟨⟨y.val.val, Set.ext_iff.1 (σ.isNormalCoordinate_regStratumSlice h s).interior_eq
+      y.val |>.1 y.property⟩, y.val.property⟩, by fun_prop⟩
+  have hφJ : IsLocalHomeomorph φJ :=
+    IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) hj
+      (hfJ.restrictPreimage _) φJ.continuous
+  rw [(σ.isNormalCoordinate_regStratumSlice h s).pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
+    k hfJ hνJ _ hφJ hj rfl rfl]
   sorry
 
 end RestrictMap
