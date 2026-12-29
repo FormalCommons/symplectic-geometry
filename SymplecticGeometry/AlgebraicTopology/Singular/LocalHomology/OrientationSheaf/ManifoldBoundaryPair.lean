@@ -500,6 +500,7 @@ manifolds with boundary `(Y', B')` and `(Y, B)` of the same dimension `n`, a hom
 stalk at `y` of `h'.orientationSheaf k`, is
 `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` followed by the identification
 `orientationSheaf_def` of the stalk at `φ y` of `h.orientationSheaf k`. -/
+@[reassoc]
 theorem orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph
     (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
     (y : Y') :

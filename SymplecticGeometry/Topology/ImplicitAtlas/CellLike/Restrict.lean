@@ -721,12 +721,10 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ hR))))) ?_
   have hB := (σ.isManifoldBoundaryPair_regStratumIic I t').boundary
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
-    ((Category.assoc _ _ _).symm.trans ((eq_whisker
-      (hB.orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
-        ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t').boundary
-        (σ.restrictRegStratumIioHomeomorph I s t')
-        (inclusion (regStratumIic_subset_regStratumIio htt') y')) _).trans
-      (Category.assoc _ _ _))))))) ?_
+    (hB.orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_assoc k
+      ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t').boundary
+      (σ.restrictRegStratumIioHomeomorph I s t')
+      (inclusion (regStratumIic_subset_regStratumIio htt') y') _))))) ?_
   refine Eq.trans (whisker_eq _ (whisker_eq _
     (IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality_assoc k
       ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t')
