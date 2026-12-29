@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.Basic
+public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Iso
 
 /-!
@@ -13,7 +14,8 @@ public import TauCeti.Topology.ImplicitAtlas.Iso
 
 An implicit atlas on `X` (Pardon, Definition 3.1.1) has as data, besides its thickenings,
 Kuranishi maps, regular loci and footprint maps, an identification `X_∅ ≃ₜ X` of its thickening at
-the empty index set with the base. Only this identification and the covering axiom mention `X`.
+the empty index set with the base. Only this identification and the covering axiom mention `X`
+(and, for an atlas with boundary, the axiom on the boundaries over the empty index set).
 So for a homeomorphism `e : X ≃ₜ X'` the same data, with the identification `X_∅ ≃ₜ X` followed
 by `e`, form an implicit atlas on `X'`: the *transport* of the atlas along `e`. The regular
 footprints `V_I ⊆ X'` of the transport are the images under `e` of those of the given atlas.
@@ -37,7 +39,7 @@ boundaries `∂X_I` of the given atlas and the base boundary `∂X' = e(∂X)`; 
   likewise for implicit atlases and implicit atlases with boundary.
 * `TauCeti.ImplicitAtlas.Core.footprint_transport`: the regular footprints of the transport along
   `e` are the images under `e` of the given ones.
-* `TauCeti.ImplicitAtlas.transport_toImplicitAtlasWithBoundary`: transport commutes with viewing
+* `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary_transport`: transport commutes with viewing
   an atlas as an atlas with empty boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas_transport`: the boundary atlas of the transport
   along `e` is the transport of the boundary atlas along the restriction `∂X ≃ₜ ∂X'` of `e`.
@@ -63,25 +65,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {d : ℤ}
 
 namespace ImplicitAtlas.Core
-
-/-- Two atlases on `X` with the same base identification, Kuranishi maps, regular loci and
-footprint maps are equal. -/
-theorem ext' {𝒜 𝒜' : ImplicitAtlas.Core Γ E ρ T act X}
-    (hb : 𝒜.baseHomeomorph = 𝒜'.baseHomeomorph) (hk : 𝒜.kuranishi = 𝒜'.kuranishi)
-    (hr : 𝒜.regLocus = 𝒜'.regLocus)
-    (hf : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J) (x : kuranishiZeroSet 𝒜.kuranishi I J),
-      𝒜.footprintMap h x = 𝒜'.footprintMap h ⟨x.val, hk ▸ x.property⟩) :
-    𝒜 = 𝒜' := by
-  cases 𝒜
-  cases 𝒜'
-  dsimp only at hb hk hr hf
-  subst hb hr
-  revert hf
-  obtain rfl := hk
-  intro hf
-  congr
-  funext I J h x
-  exact hf h x
 
 variable (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
 
@@ -132,12 +115,12 @@ theorem footprint_transport (I : Finset A) :
 /-- Transport along the identity of `X` gives the same atlas. -/
 @[simp]
 theorem transport_refl : 𝒜.transport (Homeomorph.refl X) = 𝒜 :=
-  ext' (Homeomorph.ext fun _ ↦ rfl) rfl rfl fun _ _ _ _ ↦ rfl
+  ext (Homeomorph.ext fun _ ↦ rfl) rfl rfl fun _ _ _ _ ↦ rfl
 
 /-- Transport along `e` and then along `e'` is transport along their composite. -/
 theorem transport_trans (e' : X' ≃ₜ X'') :
     (𝒜.transport e).transport e' = 𝒜.transport (e.trans e') :=
-  ext' (Homeomorph.ext fun _ ↦ rfl) rfl rfl fun _ _ _ _ ↦ rfl
+  ext (Homeomorph.ext fun _ ↦ rfl) rfl rfl fun _ _ _ _ ↦ rfl
 
 /-- Transport along `e` and then along `e.symm` gives the same atlas. -/
 @[simp]
@@ -185,13 +168,6 @@ end ImplicitAtlas.Core
 
 namespace ImplicitAtlas
 
-/-- An implicit atlas is determined by its data other than the local product model. -/
-theorem toCore_injective :
-    Function.Injective
-      (toCore : ImplicitAtlas Γ E ρ T act X d → ImplicitAtlas.Core Γ E ρ T act X) := by
-  rintro ⟨_, _⟩ ⟨_, _⟩ rfl
-  rfl
-
 variable (𝒜 : ImplicitAtlas Γ E ρ T act X d) (e : X ≃ₜ X')
 
 /-- The **transport** of an implicit atlas on `X` along a homeomorphism `e : X ≃ₜ X'`: the
@@ -219,16 +195,6 @@ theorem transport_trans (e' : X' ≃ₜ X'') :
 end ImplicitAtlas
 
 namespace ImplicitAtlasWithBoundary
-
-/-- An implicit atlas with boundary is determined by its data other than the local product model
-and by its boundaries. -/
-theorem ext' {bd : Set X} {𝒜 𝒜' : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
-    (hc : 𝒜.toCore = 𝒜'.toCore) (hb : 𝒜.boundary = 𝒜'.boundary) : 𝒜 = 𝒜' := by
-  obtain ⟨_, _⟩ := 𝒜
-  obtain ⟨_, _⟩ := 𝒜'
-  dsimp only at hc hb
-  subst hc hb
-  rfl
 
 variable {bd : Set X} (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (e : X ≃ₜ X')
   {bd' : Set X'} (hbd : bd = e ⁻¹' bd')
@@ -261,19 +227,19 @@ theorem boundary_transport : (𝒜.transport e hbd).boundary = 𝒜.boundary :=
 /-- Transport along the identity of `X` gives the same atlas. -/
 @[simp]
 theorem transport_refl : 𝒜.transport (Homeomorph.refl X) rfl = 𝒜 :=
-  ext' (ImplicitAtlas.Core.transport_refl _) rfl
+  ext (ImplicitAtlas.Core.transport_refl _) fun _ ↦ rfl
 
 /-- Transport along `e` and then along `e'` is transport along their composite. -/
 theorem transport_trans {bd'' : Set X''} (e' : X' ≃ₜ X'') (hbd' : bd' = e' ⁻¹' bd'') :
     (𝒜.transport e hbd).transport e' hbd' =
       𝒜.transport (e.trans e') (hbd.trans (congrArg (e ⁻¹' ·) hbd')) :=
-  ext' (ImplicitAtlas.Core.transport_trans _ _ _) rfl
+  ext (ImplicitAtlas.Core.transport_trans _ _ _) fun _ ↦ rfl
 
 /-- The **boundary atlas of a transport** along `e : X ≃ₜ X'` is the transport of the boundary
 atlas of `𝒜` along the restriction `∂X ≃ₜ ∂X'` of `e`. -/
 theorem boundaryAtlas_transport :
     (𝒜.transport e hbd).boundaryAtlas = 𝒜.boundaryAtlas.transport (e.sets hbd) :=
-  ImplicitAtlas.toCore_injective <| ImplicitAtlas.Core.ext'
+  ImplicitAtlas.toCore_injective <| ImplicitAtlas.Core.ext
     (Homeomorph.ext fun x ↦ Subtype.ext <|
       ((𝒜.transport e hbd).coe_baseHomeomorph_boundaryAtlas x).trans
         (congrArg e (𝒜.coe_baseHomeomorph_boundaryAtlas x).symm))
@@ -290,11 +256,11 @@ theorem boundaryAtlas_transport :
 end ImplicitAtlasWithBoundary
 
 /-- Transport commutes with viewing an implicit atlas as an implicit atlas with empty boundary. -/
-theorem ImplicitAtlas.transport_toImplicitAtlasWithBoundary (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+theorem ImplicitAtlas.toImplicitAtlasWithBoundary_transport (𝒜 : ImplicitAtlas Γ E ρ T act X d)
     (e : X ≃ₜ X') :
     (𝒜.transport e).toImplicitAtlasWithBoundary =
       𝒜.toImplicitAtlasWithBoundary.transport e (preimage_empty).symm :=
-  ImplicitAtlasWithBoundary.ext' (by simp) (funext fun _ ↦ by simp)
+  ImplicitAtlasWithBoundary.ext (by simp) fun _ ↦ by simp
 
 end TauCeti
 
