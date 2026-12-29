@@ -10,8 +10,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-import TauCeti.Analysis.Complex.RiemannSurface.Differential.Residue.Duality
-import TauCeti.Analysis.Complex.RiemannSurface.Genus
+import TauCeti.AlgebraicGeometry.Curves.NodalGluing.StableRange
 
 /-!
 # Finite and trivial automorphism groups of marked nodal curves
@@ -60,11 +59,11 @@ the Riemann sphere, the ordered automorphism group is then trivial.
 
 * `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`: for connected curves
   whose components are compact connected Riemann surfaces, finitely many ordered automorphisms is
-  the stability of the dual graph. It follows Tau Ceti's
-  `TauCeti.NodalGluing.AuxiliaryAut.finite_iff_isStable_dualGraph`, the same statement for the
-  automorphisms that may permute the auxiliary marks, with Tau Ceti's
-  `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_forall_eulerChar_lt` in place of
-  `TauCeti.NodalGluing.AuxiliaryAut.finite_iff_forall_eulerChar_lt`.
+  the stability of the dual graph. It is the ordered form of Tau Ceti's
+  `TauCeti.NodalGluing.AuxiliaryAut.finite_iff_isStable_dualGraph`, which concerns the
+  automorphisms that may permute the auxiliary marks, obtained from it through Tau Ceti's
+  `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff` and
+  `TauCeti.NodalGluing.AuxiliaryAut.finite_iff`.
 
 ## References
 
@@ -202,14 +201,8 @@ every mark exactly when its dual graph, with the component genera `TauCeti.surfa
 stable: every component `X i` of genus `gᵢ` carrying `nᵢ` special points satisfies
 `2 gᵢ - 2 + nᵢ > 0`. -/
 theorem finite_ordered_iff_isStable_dualGraph (hn : n ≠ 0) :
-    Finite (ordered 𝓘(ℂ) n m) ↔ (dualGraph (fun i ↦ surfaceGenus (X i)) m).IsStable := by
-  rw [finite_ordered_iff_forall_eulerChar_lt hn, isStable_dualGraph_iff]
-  refine forall_congr' fun i ↦ ?_
-  have hχ := RiemannSurface.eulerChar_eq_two_sub_two_mul_genus (X i)
-  have hg : RiemannSurface.genus (X i) = surfaceGenus (X i) :=
-    RiemannSurface.analyticGenus_eq_genus.symm.trans RiemannSurface.analyticGenus_eq_surfaceGenus
-  rw [← Marking.specialPoints_def, hχ, hg]
-  omega
+    Finite (ordered 𝓘(ℂ) n m) ↔ (dualGraph (fun i ↦ surfaceGenus (X i)) m).IsStable :=
+  finite_ordered_iff.trans <| finite_iff.symm.trans <| finite_iff_isStable_dualGraph hn
 
 end TauCeti.NodalGluing.AuxiliaryAut
 
