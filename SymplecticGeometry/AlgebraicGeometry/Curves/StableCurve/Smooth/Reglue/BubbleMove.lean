@@ -101,20 +101,8 @@ theorem eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios [Fintype K] 
           C.reglueMoveCrossRatios hz' y Z p.1.1 p.1.2 p.2 w' := by
   -- Marks with distinct projections onto a component have independent vectors there, near
   -- `((0, 0), m₀)`.
-  have hA : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
-      ∀ u i j, C.pointToward u i ≠ C.pointToward u j →
-        (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 u i,
-          C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 u
-            j]).det ≠ 0 := by
-    refine eventually_all.2 fun u ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ ?_
-    by_cases hij : C.pointToward u i = C.pointToward u j
-    · exact Eventually.of_forall fun _ h ↦ absurd hij h
-    refine (C.eventually_det_markVector_ne_zero
-      ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd ?_).mono
-        fun _ h _ ↦ h
-    simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-      branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ hij
-  filter_upwards [C.tendsto_prodMap_reglueMarks y hA,
+  filter_upwards [C.tendsto_prodMap_reglueMarks y
+      (C.eventually_det_markVector_branchMatrix_moved_ne_zero y hy hZ),
     C.eventually_neckDiscs_reglue hdet y hD] with p hp hN e hτ v' z' hz' w' hw' hn' heq
   set B := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
   set m := C.reglueMarks y p.2
