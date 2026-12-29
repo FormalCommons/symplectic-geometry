@@ -20,8 +20,6 @@ open embeddings of those of `𝒜₁` (through `Sum.inl`) and of `𝒜₂` (thro
 of the union, and their compatibility with the structure that the chart sheaves of the atlases
 are built from. For `Sum.inl`:
 
-* `TauCeti.ImplicitAtlasWithBoundary.regLocusDim_union_eq_left`: the regular loci of the union
-  have the dimensions of those of `𝒜₁`;
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusInl`: the open embedding `X₁_I^reg → X_I^reg`
   (`isOpenEmbedding_regLocusInl`), equivariant for `regLocusAct` (`regLocusInl_regLocusAct`);
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetInl`: the open embedding `Z₁_I → Z_I`
@@ -71,17 +69,6 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {X₁ X₂ : Type*} [TopologicalSpace X₁] [TopologicalSpace X₂] {bd₁ : Set X₁} {bd₂ : Set X₂}
   {d : ℤ} (𝒜₁ : ImplicitAtlasWithBoundary Γ E ρ T₁ act₁ X₁ bd₁ d)
   (𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T₂ act₂ X₂ bd₂ d)
-
-/-- The regular loci of the union have the dimensions of those of `𝒜₁`. -/
-@[simp]
-theorem regLocusDim_union_eq_left (I : Finset A) :
-    (𝒜₁.union 𝒜₂).regLocusDim I = 𝒜₁.regLocusDim I := by
-  rw [regLocusDim_def, regLocusDim_def]
-
-/-- The regular loci of the union have the dimensions of those of `𝒜₂`. -/
-theorem regLocusDim_union_eq_right (I : Finset A) :
-    (𝒜₁.union 𝒜₂).regLocusDim I = 𝒜₂.regLocusDim I := by
-  rw [regLocusDim_def, regLocusDim_def]
 
 /-! ### The first summand -/
 
@@ -212,6 +199,14 @@ theorem isOpenEmbedding_regLocusSliceInl {I J : Finset A} (h : I ⊆ J) :
     IsOpenEmbedding (𝒜₁.regLocusSliceInl 𝒜₂ h) :=
   (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).restrict_of_mem_iff
     (𝒜₁.regLocusInl_mem_regLocusSlice_iff 𝒜₂ h)
+
+/-- The square of the inclusions of the slices in the regular loci at `J`, the inclusion of the
+slices and the inclusion `X₁_J^reg → X_J^reg` commutes, as a square of morphisms of `TopCat`. -/
+theorem ofHom_regLocusSliceInl_comp_subtypeVal {I J : Finset A} (h : I ⊆ J) :
+    ofHom (𝒜₁.regLocusSliceInl 𝒜₂ h) ≫
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜₁.regLocusSlice h)) ≫ ofHom (𝒜₁.regLocusInl 𝒜₂ J) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _)
 
 /-- For `I ⊆ J`, the inclusions of the slices and of the regular loci at `I` commute with the
 footprint maps of the slices. -/
@@ -436,6 +431,14 @@ theorem isOpenEmbedding_regLocusSliceInr {I J : Finset A} (h : I ⊆ J) :
     IsOpenEmbedding (𝒜₁.regLocusSliceInr 𝒜₂ h) :=
   (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).restrict_of_mem_iff
     (𝒜₁.regLocusInr_mem_regLocusSlice_iff 𝒜₂ h)
+
+/-- The square of the inclusions of the slices in the regular loci at `J`, the inclusion of the
+slices and the inclusion `X₂_J^reg → X_J^reg` commutes, as a square of morphisms of `TopCat`. -/
+theorem ofHom_regLocusSliceInr_comp_subtypeVal {I J : Finset A} (h : I ⊆ J) :
+    ofHom (𝒜₁.regLocusSliceInr 𝒜₂ h) ≫
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜₂.regLocusSlice h)) ≫ ofHom (𝒜₁.regLocusInr 𝒜₂ J) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _)
 
 /-- For `I ⊆ J`, the inclusions of the slices and of the regular loci at `I` commute with the
 footprint maps of the slices. -/

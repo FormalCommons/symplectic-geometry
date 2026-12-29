@@ -165,7 +165,7 @@ theorem eventually_branchCoord_apply_one_ne_zero {f : C.Flag} {s : Bool}
   refine hc.continuousAt.eventually_ne fun h1 ↦ ?_
   have h0 : C.branchCoord Z 0 (f, s) w₀ 0 = 0 := by
     refine (C.branchCoord_apply_zero_eq_zero_iff Z 0 (f, s) w₀).2 ?_
-    rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _]
+    rw [Pi.zero_apply]
     exact hZ (f, s) ▸ hd₀
   simp only [F, Prod.fst_zero] at h1
   have ha : C.branchCoord Z 0 (f, s) w₀ = 0 := by
@@ -334,7 +334,7 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
   -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
   have h0 : C.branchCoord Z 0 (f, s) w₀ 0 = 0 := by
     refine (C.branchCoord_apply_zero_eq_zero_iff Z 0 (f, s) w₀).2 ?_
-    rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _]
+    rw [Pi.zero_apply]
     exact hZ (f, s) ▸ hd₀
   simp only [Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
   rw [h0, zero_div, C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f),

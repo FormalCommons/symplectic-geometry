@@ -1258,9 +1258,7 @@ theorem branchMatrix_bubbleNode_some_of_ne {g : C.Flag} (hg : g ≠ f) (hτ : τ
     (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some g, b) =
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (g, b) := by
-  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
-  -- which is the type of the branches only once `serreGraph` is unfolded.
-  erw [branchMatrix_def, branchMatrix_def]
+  rw [branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, extendBubbleNode_some_of_ne hg, hτ]
 
 /-- **The moved branch matrices across the subdivided edge, from `C.data.fst f`.** With `Z` and
@@ -1274,9 +1272,7 @@ theorem branchMatrix_bubbleNode_some_false_mul_none_false (hτ : τ' (some f) * 
       (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, false) =
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, false) := by
-  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
-  -- which is the type of the branches only once `serreGraph` is unfolded.
-  erw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
+  rw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
     extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
     ← one_fin_two, Matrix.mul_one, adjugate_one]
@@ -1295,9 +1291,7 @@ theorem branchMatrix_bubbleNode_none_true_mul_some_true (hτ : τ' (some f) * τ
       (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, true) =
       -C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, true) := by
-  -- `rw` fails: the darts `(some g, b)` and `(none, b)` have the type `Option C.Flag × Bool`,
-  -- which is the type of the branches only once `serreGraph` is unfolded.
-  erw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
+  rw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_some_false,
     extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
     ← one_fin_two, Matrix.mul_one, Matrix.one_mul]
