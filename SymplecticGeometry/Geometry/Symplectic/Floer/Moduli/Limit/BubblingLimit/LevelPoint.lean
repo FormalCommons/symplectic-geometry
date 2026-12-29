@@ -85,16 +85,20 @@ theorem cylinderCoord_levelPoint (i : Fin (B.k + 1)) (p : ℝ × ℝ) (ν : ℕ)
       (c (h.lev i).1 (h.lev i).2 ν + p.1, (p.2 : AddCircle (1 : ℝ))) := by
   rw [levelPoint_def, TrajectoryDomain.cylinderCoord_cylinderPoint]
 
-/-- The point of `p` on the level `i` lies on the cylinder of `y ν` that carries the level
-`lev i`: reading the cylinders by their index gives that cylinder. -/
+/-- At the point of `p` on the level `i`, a family of curves read along the cylinders of `y ν`
+takes the value of the curve of the cylinder that carries the level `lev i`, at the shifted
+coordinate `c (lev i) ν + s`. -/
 @[simp]
-theorem alongCylinders_levelPoint_index (i : Fin (B.k + 1)) (p : ℝ × ℝ) (ν : ℕ) :
-    (y ν).domain.alongCylinders (fun r _ ↦ r) (h.levelPoint i p ν) =
-      Fin.cast (congrArg (· + 1) (hL ν).symm) (h.lev i).1 := by
+theorem alongCylinders_levelPoint {X : Type*} {ν : ℕ} (f : Fin ((y ν).domain.length + 1) → ℝ → X)
+    (i : Fin (B.k + 1)) (p : ℝ × ℝ) :
+    (y ν).domain.alongCylinders f (h.levelPoint i p ν) =
+      f (Fin.cast (congrArg (· + 1) (hL ν).symm) (h.lev i).1)
+        (c (h.lev i).1 (h.lev i).2 ν + p.1) := by
   rw [levelPoint_def, TrajectoryDomain.alongCylinders_cylinderPoint]
 
 /-- The map of `y ν` at the point of `p` on the level `i` is the map of the cylinder of the level
 `lev i` at the shifted point. -/
+@[simp]
 theorem u_levelPoint (i : Fin (B.k + 1)) (p : ℝ × ℝ) (ν : ℕ) :
     (y ν).u (h.levelPoint i p ν) =
       (y ν).cylinderMap (Fin.cast (congrArg (· + 1) (hL ν).symm) (h.lev i).1)
@@ -123,7 +127,7 @@ theorem levelPoint_ne_of_fst_ne {i i' : Fin (B.k + 1)} (hii' : (h.lev i).1 ≠ (
     (p p' : ℝ × ℝ) (ν : ℕ) : h.levelPoint i p ν ≠ h.levelPoint i' p' ν := fun hpp' ↦ by
   have := congrArg
     (fun z : (y ν).domain.punctured ↦ (y ν).domain.alongCylinders (fun r _ ↦ r) z) hpp'
-  simp only [alongCylinders_levelPoint_index, Fin.cast_inj] at this
+  simp only [alongCylinders_levelPoint, Fin.cast_inj] at this
   exact hii' this
 
 /-- **Points of distinct levels are eventually distinct.** If on each cylinder the shifts of the
