@@ -56,9 +56,9 @@ of `v` that is not special, `TreeCurve.reglueMoveCrossRatios` are the cross rati
 of the tree `C.markAt v z _`, the new mark `none` having the coordinates `w`, whatever the point
 `ofHomogeneous w` is. Moving `z` within `v` off the special points changes neither the vectors of
 the marks nor the components on which the cross ratios are computed
-(`TreeCurve.crossRatioComponent_markAt_congr`, in `Smooth/Plumbing/CrossRatio.lean`), so these cross
-ratios do not depend on `z` (`TreeCurve.reglueMoveCrossRatios_congr`). The regluing with an extra
-point is `Subtype.mkD` of these cross ratios, for a fixed `z`, and so for every `z`
+(`TreeCurve.crossRatioComponent_markAt_congr`, in `MarkAtPoint.lean`), so these cross ratios do
+not depend on `z` (`TreeCurve.reglueMoveCrossRatios_congr`). The regluing with an extra point is
+`Subtype.mkD` of these cross ratios, for a fixed `z`, and so for every `z`
 (`TreeCurve.reglueMove_eq_mkD`), except where the extra point sits at a node that stays
 (`TreeCurve.IsAtStayingNode`).
 
