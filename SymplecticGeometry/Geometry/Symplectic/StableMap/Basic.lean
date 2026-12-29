@@ -611,6 +611,12 @@ theorem boundary_subset_carrier : D.boundary ⊆ D.carrier := by
   rw [← hc, ← hb]
   exact image_subset_range _ _
 
+/-- A point of a divisor is the image of a point of the parametrization that
+`Divisor.exists_parametrization` chooses. -/
+theorem exists_choose_ι_eq_of_mem {m : M} (hm : m ∈ D.carrier) :
+    ∃ y, D.exists_parametrization.choose.ι y = m :=
+  Set.mem_range.mp (D.exists_parametrization.choose_spec.1.symm.subset hm)
+
 /-- A divisor is compact. -/
 theorem isCompact_carrier : IsCompact D.carrier := by
   obtain ⟨p, hc, -⟩ := D.exists_parametrization
