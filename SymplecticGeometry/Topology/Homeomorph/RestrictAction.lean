@@ -129,15 +129,21 @@ noncomputable def pullbackHomeomorph {X : Type*} [TopologicalSpace X] (ρ : G �
     (h : ∀ g, Set.MapsTo (ρ g) (Set.range e) (Set.range e)) : G →* (X ≃ₜ X) :=
   (Homeomorph.homeoCongr he.toHomeomorph.symm).toMonoidHom.comp (ρ.restrictHomeomorph _ h)
 
+theorem pullbackHomeomorph_def {X : Type*} [TopologicalSpace X] (ρ : G →* (Y ≃ₜ Y))
+    {e : X → Y} (he : Topology.IsEmbedding e)
+    (h : ∀ g, Set.MapsTo (ρ g) (Set.range e) (Set.range e)) :
+    ρ.pullbackHomeomorph he h =
+      (Homeomorph.homeoCongr he.toHomeomorph.symm).toMonoidHom.comp
+        (ρ.restrictHomeomorph _ h) :=
+  (rfl)
+
 /-- The embedding `e` is equivariant for the pulled back action: `e (g • x) = ρ g (e x)`. -/
 theorem apply_pullbackHomeomorph_apply {X : Type*} [TopologicalSpace X] (ρ : G →* (Y ≃ₜ Y))
     {e : X → Y} (he : Topology.IsEmbedding e)
     (h : ∀ g, Set.MapsTo (ρ g) (Set.range e) (Set.range e)) (g : G) (x : X) :
     e (ρ.pullbackHomeomorph he h g x) = ρ g (e x) := by
-  rw [pullbackHomeomorph, comp_apply, MulEquiv.coe_toMonoidHom, Homeomorph.homeoCongr_apply_apply,
-    Homeomorph.symm_symm, ← Topology.IsEmbedding.toHomeomorph_apply_coe he,
-    Homeomorph.apply_symm_apply, restrictHomeomorph_apply_coe,
-    Topology.IsEmbedding.toHomeomorph_apply_coe]
+  rw [← he.toHomeomorph_apply_coe]
+  simp [pullbackHomeomorph_def, Homeomorph.homeoCongr_apply_apply]
 
 /-- The pull-back of a jointly continuous action along an embedding is jointly continuous. -/
 theorem continuous_pullbackHomeomorph [TopologicalSpace G] {X : Type*} [TopologicalSpace X]

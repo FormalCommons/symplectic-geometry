@@ -587,11 +587,9 @@ theorem mapsTo_range_thickeningMap_trans
     (I : Finset A) (z : Circle) :
     MapsTo (𝒮.circleAct I z) (range ((S'.trans S).thickeningMap I))
       (range ((S'.trans S).thickeningMap I)) := by
-  rintro _ ⟨x, rfl⟩
-  obtain ⟨y, hy⟩ := hrange' I z ⟨x, rfl⟩
-  refine ⟨y, ?_⟩
-  simp only [Shrinking.toShrinking_trans, Core.Shrinking.trans_thickeningMap, Function.comp_apply,
-    hy, thickeningMap_circleAct_shrink]
+  simp only [Shrinking.toShrinking_trans, Core.Shrinking.trans_thickeningMap, range_comp]
+  exact Function.Semiconj.mapsTo_image (𝒮.thickeningMap_circleAct_shrink S hrange hreg I z)
+    (hrange' I z)
 
 /-- If the circle preserves the images of a shrinking `ι : 𝒜' → 𝒜` and of its regular loci, and
 the restricted action on `𝒜'` preserves the images of the regular loci of a shrinking
@@ -603,11 +601,9 @@ theorem mapsTo_image_regLocus_thickeningMap_trans
     (I : Finset A) (z : Circle) :
     MapsTo (𝒮.circleAct I z) ((S'.trans S).thickeningMap I '' 𝒜''.regLocus I)
       ((S'.trans S).thickeningMap I '' 𝒜''.regLocus I) := by
-  rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨y, hy, hxy⟩ := hreg' I z ⟨x, hx, rfl⟩
-  refine ⟨y, hy, ?_⟩
-  simp only [Shrinking.toShrinking_trans, Core.Shrinking.trans_thickeningMap, Function.comp_apply,
-    hxy, thickeningMap_circleAct_shrink]
+  simp only [Shrinking.toShrinking_trans, Core.Shrinking.trans_thickeningMap, image_comp]
+  exact Function.Semiconj.mapsTo_image (𝒮.thickeningMap_circleAct_shrink S hrange hreg I z)
+    (hreg' I z)
 
 /-- Restricting along a shrinking and then along a second one is restricting along their
 composite. -/
