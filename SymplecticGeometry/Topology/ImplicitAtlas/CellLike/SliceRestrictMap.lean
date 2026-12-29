@@ -541,6 +541,17 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [Functor.map_comp] at hn₄
   rw [reassoc_of% hn₄ (φ := eqToHom _),
     reassoc_of% hn₄ (φ := (Sheaf.pullback (ModuleCat.{u} k) _).map (eqToHom _))]
+  rw [← Sheaf.pullbackSheafComposeIso_inv_naturality_assoc (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α)))) (f := ofHom φ')
+    ((Sheaf.pullback (ModuleCat.{u} k) _).map ((Sheaf.pullback (ModuleCat.{u} k) _).map (eqToHom _)))]
+  have hn₅ := fun {W X₁ Y₁ Z₁ : TopCat.{u}} (p : W ⟶ X₁) {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
+      {h₁ : X₁ ⟶ Z₁} (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
+    ((sheafCompose (Opens.grothendieckTopology X₁) (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))) ⋙
+      Sheaf.pullback (ModuleCat.{u} k) p).congr_map
+      (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) e φ)
+  simp only [Functor.comp_map, Functor.map_comp] at hn₅
+  rw [reassoc_of% hn₅ (ofHom φ') (φ := eqToHom _)]
   sorry
 
 end RestrictMap
