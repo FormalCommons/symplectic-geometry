@@ -43,6 +43,8 @@ section that freely generates every stalk, and so trivialize `F` on all of `X`.
 * `TopCat.Sheaf.exists_map_eq_and_bijective_smul_germ_of_isCompatible`: local generators over an
   open cover that agree on the overlaps glue to a global section that freely generates every
   stalk.
+* `TopCat.Sheaf.constantSheafIsoOfIsCompatible_eq`: that isomorphism is
+  `constantSheafIsoOfBijective` for any global section that restricts to each `s i`.
 * `TopCat.Sheaf.constantSheafIsoOfIsCompatible_hom_hom_app_toSheafify_app`: over an open `V`
   contained in a member `U i` of the cover, that isomorphism sends the class of `c` to
   `c • s i|_V`.
@@ -149,6 +151,22 @@ def constantSheafIsoOfIsCompatible (hU : iSup U = ⊤) (hs : Presheaf.IsCompatib
     (constantSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} k)).obj (ModuleCat.of k k) ≅ F :=
   constantSheafIsoOfBijective
     (exists_map_eq_and_bijective_smul_germ_of_isCompatible hU hs hgen).choose_spec.2
+
+/-- The isomorphism `constantSheafIsoOfIsCompatible` is the trivialization
+`constantSheafIsoOfBijective` by any global section `t` that restricts to `s i` on each `U i`: by
+the uniqueness of gluing, `t` is the section that the definition glues. -/
+theorem constantSheafIsoOfIsCompatible_eq (hU : iSup U = ⊤)
+    (hs : Presheaf.IsCompatible F.presheaf U s)
+    (hgen : ∀ i x (hx : x ∈ U i),
+      Function.Bijective fun c : k ↦ c • F.presheaf.germ (U i) x hx (s i))
+    {t : F.presheaf.obj (op ⊤)} (ht : ∀ i, F.presheaf.map (homOfLE le_top).op t = s i)
+    (htgen : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial t) :
+    constantSheafIsoOfIsCompatible hU hs hgen = constantSheafIsoOfBijective htgen := by
+  have h := (exists_map_eq_and_bijective_smul_germ_of_isCompatible hU hs hgen).choose_spec
+  obtain rfl : t = _ :=
+    (F.existsUnique_gluing' U ⊤ (fun _ ↦ homOfLE le_top) hU.ge s hs).unique ht h.1
+  -- after the substitution the two sides are the body of the definition
+  rfl
 
 /-- Over an open `V` contained in `U i`, the isomorphism `constantSheafIsoOfIsCompatible` sends
 the class of `c` to `c • s i|_V`. -/
