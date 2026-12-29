@@ -336,6 +336,29 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     ← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id,
     CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
     Category.id_comp]
+  -- on the right, read `j^* ι^*` of the slice comparison of `D'` as its inverse image along `ι ∘ j`
+  have hι := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+    (f := ofHom (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))
+    (g := ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))
+    (h := ofHom ((σ.regStratumSliceToRegStratumIioSlice h hst).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))) rfl).app F₂).eq_comp_inv.2
+    (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
+  simp only [Iso.app_inv] at hι
+  conv_rhs => rw [hι, hι, hι]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  -- move the twist past `j^*` and `ι^*` at once, as a twist moved past `(ι ∘ j)^*`
+  rw [← cancel_epi ((Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (ofHom (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))).inv.app _), Iso.inv_hom_id_app_assoc]
+  conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
+    Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc]
   sorry
 
 end RestrictMap
