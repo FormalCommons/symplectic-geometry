@@ -7,7 +7,7 @@ module
 
 import TauCeti.Geometry.Manifold.Instances.OnePoint.LineBundle.ChernNumber
 import SymplecticGeometry.Geometry.Manifold.Complex.FundamentalClass
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Topology.VectorBundle.ZeroSection
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.LocalForm
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.CauchyRiemann.Standard
@@ -354,7 +354,7 @@ theorem isPseudoholomorphicAt_div_of_mem_twistOneKernel {s t : OnePoint ℂ → 
   -- Near `x`, `s` is the quotient times `t`.
   let t' : Π p, (twistCore (𝕜 := ℂ) 1).Fiber p := t
   have hst : ∀ᶠ p in 𝓝 x, ((fun p ↦ s p / t p) • t') p = s p := by
-    filter_upwards [VectorBundle.eventually_ne_zero ℝ (b := id)
+    filter_upwards [ContinuousAt.eventually_section_ne_zero ℝ
       (E := (twistCore (𝕜 := ℂ) 1).Fiber) (s := t) htx.continuousAt hx] with p hp
     -- The fibres of `𝒪(1)` are `ℂ`, with its multiplication as scalar action.
     exact div_mul_cancel₀ (s p) hp

@@ -12,8 +12,8 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureIntegral
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Associated.Circle.Power
 import SymplecticGeometry.Geometry.Manifold.GroupAction.CharacterLine
-import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
 import TauCeti.Topology.VectorBundle.Associated.LinearMap
+import TauCeti.Topology.VectorBundle.Associated.Circle.Character
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Associated.CovariantDerivative.HermitianLine
 
@@ -42,8 +42,9 @@ multiplication by `i` descends to the associated line
 `SymplecticGeometry.PowerBundle P 1`, which `SymplecticGeometry.PowerBundle.powerOneEquiv`
 identifies with `V`, so they have the same Chern number; its fibres have orthonormal bases
 `(v, i v)` positive for the orientation of a complex line
-(`SymplecticGeometry.PowerBundle.exists_orthonormalBasis_orientation_eq_complex`), and for that
-orientation the Euler class is the first Chern class
+(Tau Ceti's
+`TauCeti.AssociatedBundle.exists_orthonormalBasis_orientation_eq_complex_characterLine`),
+and for that orientation the Euler class is the first Chern class
 (`SymplecticGeometry.Bundle.firstChernClass_eq_complexEulerClass`). The hypotheses on the
 representation are checked as in Tau Ceti's
 `TauCeti.AssociatedBundle.evalFundamentalClass_eulerClass_eq_zero_of_gaugeCurvature_eq_zero_circle`.
@@ -126,7 +127,8 @@ theorem chernNumber_eq_integral_curvature (o : Manifold.Orientation (𝓡 2) M (
     finrank_euclideanSpace_fin o
     (VectorBundleOrientation.reindex (finCongr (by rw [CharacterLine.finrank_eq_one]))
       (VectorBundleOrientation.complex (𝕃 1) E))
-    (fun x ↦ (PowerBundle.exists_orthonormalBasis_orientation_eq_complex 1 x).imp
+    (fun x ↦ (AssociatedBundle.exists_orthonormalBasis_orientation_eq_complex_characterLine
+      (by rw [CharacterLine.finrank_eq_one]) x).imp
       fun b hb ↦ ⟨hb.1, by rw [AssociatedBundle.continuousLinearMap_lsmul, hb.2]⟩)
     ContMDiffMap.id
   -- `ContMDiffMap.id` is the identity map, as a function and as a continuous map.
