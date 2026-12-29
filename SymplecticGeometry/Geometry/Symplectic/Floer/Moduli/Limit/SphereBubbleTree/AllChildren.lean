@@ -42,7 +42,7 @@ energy is one (`SmoothTwoForm.energy_const`), and its sum over the tree of spher
 
 ## Main results
 
-* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero`: along a
+* `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`: along a
   subsequence that depends on a given tree of spheres of `L`, either a stable tree of smooth,
   pseudoholomorphic, attached spheres whose root sphere takes the value `L.w₀ ∞` at `∞`, whose
   non-constant spheres are those of the tree of `L` and of the trees of all the children; or
@@ -104,7 +104,7 @@ of both charts of `L`.
 
 Unlike `exists_pos_forall_exists_strictMono_bubbleLevelTree_children`, this does not say that the
 root sphere is `L.w₀`, nor that the trees `S k` embed in `R`. -/
-theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : M → F}
+theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e : M → F}
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) :
     ∃ δ₀ : orderPolytope (Fin n) → ℝ, (∀ b, 0 < δ₀ b) ∧
       ∀ ⦃x : ℕ → Trajectory σ γx γy β⦄ ⦃a : ∀ ν, {v // v ∉ range (x ν).domain.cylinders}⦄

@@ -23,7 +23,7 @@ component `a`, the limit of `a` with those of all its descendants into one tree 
 The proof is a well-founded induction from the leaves of the forest, since the parent map of the
 domain of a trajectory has no cycles (`TrajectoryDomain.wellFounded_parent`). At a component `a`,
 the children that already have a tree are merged with the limit of `a` by
-`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero`
+`Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const`
 (`AllChildren.lean`); a child without a tree is left out, as all the spheres of the fixed trees of
 its descendants are constant. The trees of the children are pseudoholomorphic for
 the structure at the limit point of the simplex of the child, which is that of `a`, since a
@@ -144,7 +144,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
