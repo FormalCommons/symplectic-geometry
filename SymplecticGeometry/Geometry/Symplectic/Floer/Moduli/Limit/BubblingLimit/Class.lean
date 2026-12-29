@@ -20,9 +20,10 @@ sphere components of `x_k` have a fixed combinatorial type with limits and trees
 `SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentClass`. Let `U j z` be
 the spheres of the trees of the limit at the points `z ∈ Z j ∪ P j` of the levels `j`, related to
 the trees of the limit cylinders and to the trees of the sphere components by
-`SymplecticGeometry.Floer.HasSphereSum`, as
+`SymplecticGeometry.Floer.HasSphereSum`, as follows from the identification of their spheres
+(`SymplecticGeometry.Floer.HasSameSpheres`) that
 `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`
-(`Limit/SphereComponentTrees.lean`) relates them.
+(`Limit/SphereComponentTrees.lean`) gives.
 
 This file shows that `β` differs from the concatenation
 of the classes `CylinderClass.ofAsymptotic` of the limit cylinders `v r j` by minus the sum of the
