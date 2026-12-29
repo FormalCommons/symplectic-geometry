@@ -49,9 +49,9 @@ isomorphism since both restrict isomorphically to the point `q` that `φ` reads 
   restriction map of `relativeConeHomologyZeroSheaf S hN` from the open half-ball `U` to
   `U ⊓ M°` is an isomorphism.
 * `SymplecticGeometry.exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens`: every
-  open neighbourhood of a point of `M° ∪ int N` contains an open neighbourhood `V` of it for which
-  the restriction map from `V` to `V ⊓ M°` is an isomorphism, the hypothesis of
-  `TopologicalSpace.Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`.
+  open neighbourhood of a point of `M° ∪ int N` outside `M°` contains an open neighbourhood `V`
+  of it for which the restriction map from `V` to `V ⊓ M°` is an isomorphism, the hypothesis
+  of `TopologicalSpace.Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`.
 
 ## References
 
@@ -261,30 +261,26 @@ theorem isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens
 
 /-- **Small neighbourhoods on which the relative cone sheaf restricts isomorphically to the
 interior.** Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset,
-and `p` a point of `M° ∪ int N`. Every open neighbourhood `W` of `p` contains an open
-neighbourhood `V` of `p` for which the restriction map of `relativeConeHomologyZeroSheaf S hN`
-from `V` to `V ⊓ M°` is an isomorphism: for `p ∈ M°`, `V = W ⊓ M°`; otherwise an open half-ball
-about `p`
-(`SymplecticGeometry.isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens`).
-This is the hypothesis of
-`TopologicalSpace.Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`. -/
+and `p` a point of `M° ∪ int N` that is not in `M°`. Every open neighbourhood `W` of `p` contains
+an open half-ball `V` about `p`
+(`SymplecticGeometry.isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens`) for
+which the restriction map of `relativeConeHomologyZeroSheaf S hN` from `V` to `V ⊓ M°` is an
+isomorphism. This is the hypothesis of
+`TopologicalSpace.Opens.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`; at
+the points of `M°`, the conclusion of that lemma holds for every sheaf
+(`IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_mem`). -/
 theorem exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens
     (hN : IsTameBoundarySubset n N) {p : M}
-    (hp : p ∈ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) (W : Opens M) (hpW : p ∈ W) :
+    (hp : p ∈ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) (hpi : p ∉ (𝓡∂ (n + 1)).interior M)
+    (W : Opens M) (hpW : p ∈ W) :
     ∃ V ≤ W, p ∈ V ∧ IsIso ((relativeConeHomologyZeroSheaf S hN).presheaf.map
       (homOfLE (inf_le_left : V ⊓ (𝓡∂ (n + 1)).interiorOpens M ≤ V)).op) := by
-  by_cases hpi : p ∈ (𝓡∂ (n + 1)).interior M
-  · -- `V = W ⊓ M°` lies in `M°`, so the restriction is along an isomorphism of opens
-    refine ⟨W ⊓ (𝓡∂ (n + 1)).interiorOpens M, inf_le_left, ⟨hpW, hpi⟩, ?_⟩
-    have := homOfLE_isIso_of_eq (inf_le_left : W ⊓ (𝓡∂ (n + 1)).interiorOpens M ⊓
-      (𝓡∂ (n + 1)).interiorOpens M ≤ W ⊓ (𝓡∂ (n + 1)).interiorOpens M) (inf_right_idem _ _)
-    infer_instance
-  · obtain ⟨φ, r, hr0, hpφ, hp0, hr, hint, hrW⟩ :=
-      exists_halfBall_subset_interiorUnionInteriorOpens hp hpi (W.isOpen.mem_nhds hpW)
-    refine ⟨⟨φ.chartBall p r, φ.isOpen_chartBall p r⟩, fun y hy ↦ (hrW hy).1,
-      φ.mem_chartBall_self hpφ hr0, ?_⟩
-    exact isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens S hN φ hr0 hpφ hp0
-      hr hint (fun y hy ↦ (hrW hy).2) rfl
+  obtain ⟨φ, r, hr0, hpφ, hp0, hr, hint, hrW⟩ :=
+    exists_halfBall_subset_interiorUnionInteriorOpens hp hpi (W.isOpen.mem_nhds hpW)
+  refine ⟨⟨φ.chartBall p r, φ.isOpen_chartBall p r⟩, fun y hy ↦ (hrW hy).1,
+    φ.mem_chartBall_self hpφ hr0, ?_⟩
+  exact isIso_relativeConeHomologyZeroSheaf_map_chartBall_inf_interiorOpens S hN φ hr0 hpφ hp0
+    hr hint (fun y hy ↦ (hrW hy).2) rfl
 
 end SymplecticGeometry
 

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ProdMFSet.Cross
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.CrossProduct
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
