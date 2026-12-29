@@ -448,9 +448,17 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
   simp only [Iso.app_inv] at hsplit
   rw [← hsplit]
+  rw [show (ContinuousLinearEquiv.refl ℝ ((α : (J \ I : Finset A)) → E α)).toLinearEquiv =
+    LinearEquiv.refl ℝ _ from rfl] at hslice
   -- `erw`: the inverse image along `φC` in `hslice` and in the goal differ by unfolding (not yet
   -- found where); replace this by a matching restatement
   erw [(Iso.eq_comp_inv _).2 hslice]
+  -- the twist by the identity of `E_(J∖I)` is the identity
+  have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
+      ℤ k _ _).symm.toLinearMap = LinearMap.id := by
+    ext x; simp
+  simp only [LinearEquiv.orientationModuleEquiv_refl, hbc, ModuleCat.ofHom_id,
+    MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp]
   sorry
 
 end RestrictMap
