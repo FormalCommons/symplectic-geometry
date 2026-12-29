@@ -111,7 +111,7 @@ The topological part is `Flow.exists_mapClusterPt_atBot_of_mem_omegaLimit`
 (`SymplecticGeometry/Dynamics/Flow/OmegaLimit.lean`); the convergence of a backward orbit
 whose cluster points are finitely many is Tau Ceti's
 `TauCeti.exists_tendsto_atTop_of_setOf_mapClusterPt_subset`, and the agreement of the backward
-orbits of `X` and `Y` where the two fields agree is Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
+orbits of `X` and `Y` where the two fields agree is Tau Ceti's `ContMDiffOn.flowOf_eq_of_eqOn`.
 
 ## References
 

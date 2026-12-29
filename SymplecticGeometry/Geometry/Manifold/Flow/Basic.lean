@@ -39,7 +39,7 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   position at time `t`.
 * `IsMIntegralCurve.flowOf_eq_of_eqOn`: an integral curve of a field `Y` that agrees with a `C¹`
   field `v` on an open set containing the curve between the times `0` and `t` is a trajectory of
-  `v` up to time `t`. Only `v` needs to be `C¹`, unlike in Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
+  `v` up to time `t`. Tau Ceti's `ContMDiffOn.flowOf_eq_of_eqOn` compares the flows of two fields.
 * `IsMIntegralCurveOn.globalFlow_sub_eq`: for a complete field, an integral curve `γ` on a
   preconnected set `s` of times satisfies `γ t = φ_{t - t₀} (γ t₀)` for `t₀, t ∈ s`, also at
   endpoints of `s` where `γ` has only a one-sided derivative. The shifted flow line and `γ` are
