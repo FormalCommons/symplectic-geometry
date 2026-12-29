@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.SameComponent
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
@@ -90,15 +90,8 @@ theorem reglueMoveCrossRatios_snocNone_eq_infty_iff {v u : C.V} {z : OnePoint �
           (C.reglueMarks y x) u (t 2),
         C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ w]).det =
         0 := by
-  have ht' := Fin.injective_three_iff.1 ht
-  -- The quadruple is computed on `u`: the marks of `t` project onto it at distinct points.
-  have hu : u = (C.markAt v z hz).crossRatioComponent t.snocNone := by
-    refine (C.markAt v z hz).eq_crossRatioComponent_iff.2 ?_
-    simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
-      Function.Embedding.snocNone_two, pointToward_markAt_some] using ht'
-  rw [reglueMoveCrossRatios_def, branchCrossRatios_def]
-  beta_reduce
-  rw [← hu, branchMatrix_withMarking, coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
+  rw [C.reglueMoveCrossRatios_snocNone_eq_projDiv hz y Z σ τ x w ht,
+    coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
   simp only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
     Function.Embedding.snocNone_two, Function.Embedding.snocNone_three, markVector_markAt_some,
     markVector_markAt_none, Option.elim_none, Option.elim_some]
