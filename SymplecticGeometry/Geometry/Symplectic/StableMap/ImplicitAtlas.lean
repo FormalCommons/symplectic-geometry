@@ -163,21 +163,22 @@ variable [FiniteDimensional ℝ F] [T2Space M] [SigmaCompactSpace M] [I.Boundary
   {P : Type} [TopologicalSpace P] [T2Space P] {EP HP : Type} [NormedAddCommGroup EP]
   [NormedSpace ℝ EP] [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P]
   [IsManifold IP ∞ P] {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
-  {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)] {bdP : Set P} {d : ℤ}
+  {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)]
 
 /-- **The core of the implicit atlases on the moduli space of stable maps**, for the freezing
 `Jfam` of a smooth family of almost complex structures over a Hausdorff parameter manifold `P`,
 possibly with boundary: the data and axioms of `TauCeti.ImplicitAtlas.Core`, indexed by
 `UnfoldableDatum I M 𝒰`, with the thickened spaces, regular loci, Kuranishi maps, actions and
 footprint maps of `Thickening/Unfoldable.lean`. Here `𝒰` is a family of charts of stable curves
-that covers them by charts with unfoldings and has transitions, and the compactness hypothesis
-and a gluing hypothesis for `𝒰` hold; of the gluing hypothesis only the openness of the regular
-loci is used. The product charts, the one axiom that involves a dimension and a boundary, are
-not part of the core: `atlas` and `atlasWithBoundary` add them. -/
+that covers them by charts with unfoldings and has transitions, the compactness hypothesis holds,
+and the regular loci are open, as a gluing hypothesis gives (`GluingHypothesis.isOpen_regLocus`).
+The product charts, the one axiom that involves a dimension and a boundary, are not part of the
+core: `atlas` and `atlasWithBoundary` add them. -/
 def atlasCore (hF : finrank ℝ F = 2 * m)
     (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰) (hc : CompactnessHypothesis Jfam g n β)
-    (hg : GluingHypothesis 𝒰 Jfam bdP d β) :
+    (hreg : ∀ S : Finset (UnfoldableDatum I M 𝒰),
+      IsOpen (regLocus Jfam β (S.map (Function.Embedding.subtype _)))) :
     haveI := hc.t2Space_thickened
     ImplicitAtlas.Core (fun α : UnfoldableDatum I M 𝒰 ↦ Datum.Γ α.val) UnfoldableDatum.E
       UnfoldableDatum.ρ (fun S ↦ thickened Jfam g n β (S.map (Function.Embedding.subtype _)))
@@ -188,7 +189,7 @@ def atlasCore (hF : finrank ℝ F = 2 * m)
     continuous_kuranishi := continuous_relabelKuranishi_liftKuranishi
     kuranishi_act := relabelKuranishi_liftKuranishi_relabelAct
     regLocus := fun S ↦ regLocus Jfam β (S.map (Function.Embedding.subtype _))
-    isOpen_regLocus := hg.isOpen_regLocus
+    isOpen_regLocus := hreg
     act_mem_regLocus := fun _ γ _ hc ↦ relabelAct_mem_regLocus γ hc
     footprintMap := fun _ _ h ↦ unfoldableFootprintMap h
     continuous_footprintMap := fun _ _ h ↦ continuous_unfoldableFootprintMap h
@@ -215,43 +216,44 @@ def atlasCore (hF : finrank ℝ F = 2 * m)
 variable (hF : finrank ℝ F = 2 * m)
   (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
   (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰) (hc : CompactnessHypothesis Jfam g n β)
-  (hg : GluingHypothesis 𝒰 Jfam bdP d β)
+  (hreg : ∀ S : Finset (UnfoldableDatum I M 𝒰),
+    IsOpen (regLocus Jfam β (S.map (Function.Embedding.subtype _))))
 
 /-- The base identification of the core is `thickenedEmptyHomeomorph`. -/
 @[simp]
 theorem baseHomeomorph_atlasCore :
     haveI := hc.t2Space_thickened
-    (atlasCore hF hJ h𝒰 ht hc hg).baseHomeomorph = thickenedEmptyHomeomorph Jfam g n β :=
+    (atlasCore hF hJ h𝒰 ht hc hreg).baseHomeomorph = thickenedEmptyHomeomorph Jfam g n β :=
+  (rfl)
+
+/-- The Kuranishi maps of the core are the relabelled lifted Kuranishi maps. -/
+@[simp]
+theorem kuranishi_atlasCore :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).kuranishi = 𝒦[Jfam, β] :=
+  (rfl)
+
+/-- The regular locus of the core over `S` is that of the image of `S` in the data. -/
+@[simp]
+theorem regLocus_atlasCore (S : Finset (UnfoldableDatum I M 𝒰)) :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).regLocus S =
+      regLocus Jfam β (S.map (Function.Embedding.subtype _)) :=
+  (rfl)
+
+/-- The footprint maps of the core are `unfoldableFootprintMap`, on the zero sets of the
+Kuranishi maps of the core, which are those of the relabelled lifted Kuranishi maps
+(`kuranishi_atlasCore`). -/
+@[simp]
+theorem footprintMap_atlasCore {S T : Finset (UnfoldableDatum I M 𝒰)} (h : S ⊆ T)
+    (c : haveI := hc.t2Space_thickened
+      kuranishiZeroSet (atlasCore hF hJ h𝒰 ht hc hreg).kuranishi S T) :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).footprintMap h c =
+      unfoldableFootprintMap h ⟨c.val, kuranishi_atlasCore hF hJ h𝒰 ht hc hreg ▸ c.property⟩ :=
   (rfl)
 
 end Core
-
-/-! ### The parameter on the thickened spaces of the index type -/
-
-section Param
-
-variable {P : Type} [TopologicalSpace P] {Jfam : P → SmoothAlmostComplexStructure I M}
-  {β : secondHomology M} {𝒰 : ∀ r, Set (CurveChart g n r)}
-
-/-- **The footprint maps of the index type keep the parameter** (`thickened.param_footprintMap`).
--/
-@[simp]
-theorem thickened.param_unfoldableFootprintMap {S T : Finset (UnfoldableDatum I M 𝒰)}
-    (h : S ⊆ T) (c : 𝒵[Jfam, β] S T) :
-    thickened.param (S.map (Function.Embedding.subtype _)) (unfoldableFootprintMap h c) =
-      thickened.param (T.map (Function.Embedding.subtype _)) c.val := by
-  rw [unfoldableFootprintMap_apply, thickened.param_footprintMap]
-
-/-- **The relabelled actions keep the parameter** (`thickened.param_smul`). -/
-theorem thickened.param_relabelAct (S : Finset (UnfoldableDatum I M 𝒰))
-    (γ : (α : S) → α.val.val.Γ)
-    (c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))) :
-    thickened.param (S.map (Function.Embedding.subtype _))
-        (relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ c) =
-      thickened.param (S.map (Function.Embedding.subtype _)) c := by
-  rw [relabelAct_act_apply, thickened.param_smul]
-
-end Param
 
 /-! ### The atlas -/
 
@@ -289,7 +291,7 @@ def atlas (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
       (relabelAct (Function.Embedding.subtype _) (act Jfam β)) (moduli Jfam g n β)
       (virtualDim hσ hF g n β) :=
   haveI := hc.t2Space_thickened
-  { atlasCore hF hJ.exists_freezeSmooth_eq h𝒰 ht hc hg with
+  { atlasCore hF hJ.exists_freezeSmooth_eq h𝒰 ht hc hg.isOpen_regLocus with
     exists_openPartialHomeomorph := fun _ _ h ↦ hg.exists_openPartialHomeomorph_of_empty h }
 
 variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
@@ -365,7 +367,7 @@ def atlasWithBoundary (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
       (relabelAct (Function.Embedding.subtype _) (act Jfam β)) (moduli Jfam g n β)
       (moduli.param ⁻¹' {0, 1}) (virtualDim hσ hF g n β + 1) :=
   haveI := hc.t2Space_thickened
-  { atlasCore hF hJ.exists_freezeSmooth_eq h𝒰 ht hc hg with
+  { atlasCore hF hJ.exists_freezeSmooth_eq h𝒰 ht hc hg.isOpen_regLocus with
     boundary := fun S ↦ thickened.param (S.map (Function.Embedding.subtype _)) ⁻¹' {0, 1}
     isClosed_boundary := fun _ ↦ (Set.toFinite _).isClosed.preimage thickened.continuous_param
     -- `exact`-style term: the groups of the atlas are spelled through `Subtype.val`, those of
