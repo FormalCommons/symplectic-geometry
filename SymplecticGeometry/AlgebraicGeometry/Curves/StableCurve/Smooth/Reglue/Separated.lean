@@ -27,7 +27,11 @@ Under this condition, for node positions and gluing parameters `(σ, τ)` near `
 (`TreeCurve.RegluePlumbingRel`, `τ e.1 ≠ 0`) are at no node that stays, and one of them lies in
 the thick domain `TreeCurve.reglueThickDomain` of its component
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`). The
-neighbourhood of `(0, 0)` does not depend on `e`, `w` or `w'`.
+neighbourhood of `(0, 0)` does not depend on `e`, `w` or `w'`. With
+`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`, it follows that near `(0, 0)`
+every point of the plumbed domain outside the thick domain is related at a glued node to a nonzero
+point of the thick domain of the next component, neither of them at a node that stays
+(`TreeCurve.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain`).
 
 The proof needs no compactness. Write `N = Z e * !![1, σ e; 0, 1]`, `a = C.branchCoord Z σ e w`
 (which is `adjugate N *ᵥ w`), and, for another branch `e₂` on `v`, `N₂ = Z e₂ * !![1, σ e₂; 0, 1]`,
@@ -55,6 +59,10 @@ thick (`TreeCurve.eventually_forall_reglueMoveCrossRatios_mem_moduliSet`), and t
 * `TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`:
   under separated branch coordinates, near `(0, 0)`, two points related at a glued node are at
   no node that stays, and one of them is in the thick domain.
+* `TreeCurve.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain`: under separated
+  branch coordinates, near `(0, 0)`, a point of the plumbed domain outside the thick domain is
+  related at a glued node to a nonzero point of the thick domain of the next component, and
+  neither point is at a node that stays.
 * `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`: under separated branch coordinates,
   near `((0, 0), x₀)`, related points have the same regluing with an extra point.
 
@@ -276,6 +284,40 @@ theorem eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbi
     · rw [hne, serreGraph_rev_fst]
       exact h
     · exact (hs' e₂ he₂ hne).1
+
+/-- **Under separated branch coordinates, a point in a neck is related to a thick point.** Let the
+matrices `Z e` be invertible and separated as in
+`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`. For
+`(σ, τ)` near `(0, 0)`, every point `w` of the plumbed domain of a component `v` that is not in
+its thick domain has a branch `e` from `v` whose node is glued (`τ e.1 ≠ 0`) and a point `w' ≠ 0`
+of the component `v'` of `e.rev` related to `w` by the plumbing at the node of `e`, such that
+neither `w` nor `w'` is at a node that stays and `w'` is in the thick domain of `v'`. The
+neighbourhood does not depend on `v` or `w`. -/
+theorem eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain
+    [Finite K] [Finite M] (hdet : ∀ e, (Z e).det ≠ 0)
+    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
+      e ≠ e₂ →
+      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+      ∀ (v : C.V) (w : Fin 2 → ℂ), w ∈ C.regluePlumbedDomain Z p.1 p.2 v →
+        w ∉ C.reglueThickDomain Z p.1 p.2 v →
+        ∃ (e : (serreGraph C.data).E) (w' : Fin 2 → ℂ), (serreGraph C.data).src e = v ∧
+          p.2 e.1 ≠ 0 ∧ C.RegluePlumbingRel Z p.1 p.2 e w w' ∧ w' ≠ 0 ∧
+          ¬ C.IsAtStayingNode Z p.1 p.2 v w ∧
+          ¬ C.IsAtStayingNode Z p.1 p.2 ((serreGraph C.data).tgt e) w' ∧
+          w' ∈ C.reglueThickDomain Z p.1 p.2 ((serreGraph C.data).tgt e) := by
+  have hτ : ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), ∀ f, ‖p.2 f‖ < 1 :=
+    eventually_all.2 fun f ↦ Tendsto.eventually_lt_const one_pos <| by
+      simpa using ((continuous_apply f).comp continuous_snd).norm.tendsto
+        (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))
+  filter_upwards [hτ,
+    C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep]
+    with p hτ hS v w hwP hwT
+  obtain ⟨e, w', hv, hτ₀, hr⟩ :=
+    C.exists_regluePlumbingRel_of_notMem_reglueThickDomain hτ hdet hwP hwT
+  obtain ⟨hn, hn', hT⟩ := hS v _ e hv rfl hτ₀ w w' hr
+  exact ⟨e, w', hv, hτ₀, hr, C.right_ne_zero_of_regluePlumbingRel hr, hn, hn',
+    hT.resolve_left hwT⟩
 
 section Near
 
