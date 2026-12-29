@@ -66,7 +66,9 @@ first map of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`
 (`CategoryTheory.NatTrans.mappingConeInrShortComplex_f_eq`), typed with source `G` and target
 `mappingConeFunctor τ` rather than the objects of the short complex, so that its commutation
 with the map of mapping cone functors is a simp lemma
-(`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`).
+(`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`). Along an equality
+`τ = τ'`, the inclusions of the targets agree through the identification of the mapping cone
+functors (`CategoryTheory.NatTrans.mappingConeInr_comp_eqToHom`).
 
 Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
@@ -466,6 +468,14 @@ lemma mappingConeInrShortComplex_f_eq (τ : F ⟶ G) :
 lemma whiskerLeft_mappingConeInr {E : Type*} [Category* E] (H : E ⥤ D) (τ : F ⟶ G) :
     Functor.whiskerLeft H (mappingConeInr τ) = mappingConeInr (Functor.whiskerLeft H τ) :=
   (rfl)
+
+/-- For equal transformations `τ = τ'`, the inclusion `mappingConeInr τ'`, followed by the
+identification `eqToHom` of the mapping cone functors of `τ'` and `τ`, is `mappingConeInr τ`. -/
+lemma mappingConeInr_comp_eqToHom {τ τ' : F ⟶ G} (h : τ = τ')
+    (e : mappingConeFunctor τ' = mappingConeFunctor τ) :
+    mappingConeInr τ' ≫ eqToHom e = mappingConeInr τ := by
+  subst h
+  rw [eqToHom_refl, Category.comp_id]
 
 /-- The map of mapping cone functors induced by a commutative square `τ ≫ β = α ≫ τ'` commutes
 with the inclusions `mappingConeInr τ` and `mappingConeInr τ'` of the targets: their composites
