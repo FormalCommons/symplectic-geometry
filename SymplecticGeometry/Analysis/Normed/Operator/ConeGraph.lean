@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Analysis.Normed.Operator.Prod
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Operator.Banach
+import TauCeti.Dynamics.HadamardPerron.SlopeTransform
 
 /-!
 # Linear maps that send a cone into a cone map graphs to graphs
@@ -36,6 +39,16 @@ a linear map of norm at most `S'`. This is the linear step of the graph transfor
   larger target slope.
 * `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`: a map that sends the cone of slope `S` into
   that of slope `S'`, as above, maps graphs of slope at most `S` onto graphs of slope at most `S'`.
+* `ContinuousLinearMap.map_range_prod_eq_range_prod_iff`: for `Eᵤ` finite-dimensional, `D` maps
+  the graph of `τ` onto the graph of `τ'` exactly when `u ↦ (D (τ u, u)).2` is invertible and `τ'`
+  sends `(D (τ u, u)).2` to `(D (τ u, u)).1` for every `u`.
+* `ContinuousLinearMap.eventually_map_range_prod_eq_and_tendsto`: if `D` maps the graph of `τ`
+  onto the graph of `τ'`, then maps `Dₐ → D` map the graphs of slopes `τₐ → τ` onto graphs of
+  slopes `τₐ' → τ'`, along any filter.
+
+The last result is proved by conjugating with the swap of the factors and applying Tau Ceti's
+`TauCeti.HadamardPerron.continuousAt_slopeTransform`, which is stated for graphs over the first
+factor.
 
 ## References
 
@@ -45,7 +58,8 @@ a linear map of norm at most `S'`. This is the linear step of the graph transfor
 
 public section
 
-open scoped NNReal
+open Filter
+open scoped NNReal Topology
 
 namespace ContinuousLinearMap
 
@@ -133,6 +147,92 @@ theorem mapsConeGraphs_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S S' : ℝ�
       · simp [he, L]
     rw [← LinearMap.range_comp, hL,
       LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range e.toLinearEquiv)]
+
+/-- For `Eᵤ` finite-dimensional, the continuous linear map `D` of `Eₛ × Eᵤ` maps the graph
+`{(τ u, u)}` of `τ` onto the graph `{(τ' w, w)}` of `τ'` exactly when `u ↦ (D (τ u, u)).2` is an
+isomorphism of `Eᵤ` and `τ' (D (τ u, u)).2 = (D (τ u, u)).1` for every `u`. -/
+theorem map_range_prod_eq_range_prod_iff [FiniteDimensional ℝ Eᵤ] {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ}
+    {τ τ' : Eᵤ →L[ℝ] Eₛ} :
+    Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ↔
+      (snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ)).IsInvertible ∧
+        ∀ u, τ' (D (τ u, u)).2 = (D (τ u, u)).1 := by
+  set A := snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ)
+  constructor
+  · intro h
+    have hfst (u : Eᵤ) : τ' (D (τ u, u)).2 = (D (τ u, u)).1 := by
+      have hu : D (τ u, u) ∈ Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+          (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) :=
+        Submodule.mem_map_of_mem ⟨u, rfl⟩
+      obtain ⟨w, hw⟩ := h ▸ hu
+      rw [← hw]
+      simp
+    have hsurj : Function.Surjective A := fun w ↦ by
+      have hw : (τ' w, w) ∈ Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+          (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) := h ▸ ⟨w, rfl⟩
+      obtain ⟨_, ⟨u, rfl⟩, hu⟩ := hw
+      exact ⟨u, by simpa [A] using congrArg Prod.snd hu⟩
+    have hinj : Function.Injective (A : Eᵤ →ₗ[ℝ] Eᵤ) :=
+      LinearMap.injective_iff_surjective.2 hsurj
+    exact ⟨⟨.ofBijective A (LinearMap.ker_eq_bot.2 hinj) (LinearMap.range_eq_top.2 hsurj),
+      ContinuousLinearEquiv.coe_ofBijective _ _ _⟩, hfst⟩
+  · rintro ⟨hA, hfst⟩
+    have hL : (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
+        (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (A : Eᵤ →ₗ[ℝ] Eᵤ) := by
+      ext u
+      · simp [A, hfst]
+      · simp [A]
+    rw [← LinearMap.range_comp, hL,
+      LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.2 hA.surjective)]
+
+/-- Let `Eᵤ` be finite-dimensional, and let the continuous linear map `D` of `Eₛ × Eᵤ` map the
+graph `{(τ u, u)}` of `τ : Eᵤ →L[ℝ] Eₛ` onto the graph of `τ'`. If `Dₐ → D` and `τₐ → τ` along a
+filter `l`, then eventually along `l` the map `Dₐ` sends the graph of `τₐ` onto the graph of a
+linear map `τₐ'`, where `τₐ' → τ'` along `l`. -/
+theorem eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ Eᵤ] {α : Type*}
+    {l : Filter α} {D : α → Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {D₀ : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ}
+    {τ : α → Eᵤ →L[ℝ] Eₛ} {τ₀ τ₀' : Eᵤ →L[ℝ] Eₛ} (hD : Tendsto D l (𝓝 D₀))
+    (hτ : Tendsto τ l (𝓝 τ₀))
+    (h₀ : Submodule.map (D₀ : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range (τ₀.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range (τ₀'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) :
+    ∃ τ' : α → Eᵤ →L[ℝ] Eₛ,
+      (∀ᶠ a in l, Submodule.map (D a : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range ((τ a).prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range ((τ' a).prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) ∧
+      Tendsto τ' l (𝓝 τ₀') := by
+  -- Conjugate by the swap of the factors, to read graphs over `Eᵤ` as Tau Ceti's planes.
+  let c : (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) → (Eᵤ × Eₛ →L[ℝ] Eᵤ × Eₛ) := fun D ↦
+    (ContinuousLinearEquiv.prodComm ℝ Eₛ Eᵤ : Eₛ × Eᵤ →L[ℝ] Eᵤ × Eₛ) ∘L D ∘L
+      (ContinuousLinearEquiv.prodComm ℝ Eᵤ Eₛ : Eᵤ × Eₛ →L[ℝ] Eₛ × Eᵤ)
+  have hc : Continuous c := continuous_const.clm_comp (continuous_id.clm_comp continuous_const)
+  have hfst (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) (τ : Eᵤ →L[ℝ] Eₛ) :
+      fst ℝ Eᵤ Eₛ ∘L c D ∘L (ContinuousLinearMap.id ℝ Eᵤ).prod τ =
+        snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ) := by
+    ext u
+    simp [c]
+  have key (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) (τ τ' : Eᵤ →L[ℝ] Eₛ)
+      (hA : (snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ)).IsInvertible) :
+      Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+          (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+            LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ↔
+        τ' = TauCeti.HadamardPerron.slopeTransform (c D) τ := by
+    rw [map_range_prod_eq_range_prod_iff,
+      TauCeti.HadamardPerron.eq_slopeTransform_iff (by rwa [hfst])]
+    simp [c, hA]
+  have hA : Continuous fun p : (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) × (Eᵤ →L[ℝ] Eₛ) ↦
+      snd ℝ Eₛ Eᵤ ∘L p.1 ∘L p.2.prod (.id ℝ Eᵤ) :=
+    continuous_const.clm_comp (continuous_fst.clm_comp
+      ((prodₗᵢ ℝ).continuous.comp (continuous_snd.prodMk continuous_const)))
+  obtain ⟨hA₀, -⟩ := map_range_prod_eq_range_prod_iff.1 h₀
+  refine ⟨fun a ↦ TauCeti.HadamardPerron.slopeTransform (c (D a)) (τ a), ?_, ?_⟩
+  · filter_upwards [((hA.tendsto (D₀, τ₀)).comp (hD.prodMk_nhds hτ)).eventually
+      hA₀.eventually_nhds] with a ha
+    exact (key _ _ _ ha).2 rfl
+  · rw [(key _ _ _ hA₀).1 h₀]
+    exact (TauCeti.HadamardPerron.continuousAt_slopeTransform (by rwa [hfst])).tendsto.comp
+      (((hc.tendsto D₀).comp hD).prodMk_nhds hτ)
 
 end ContinuousLinearMap
 
