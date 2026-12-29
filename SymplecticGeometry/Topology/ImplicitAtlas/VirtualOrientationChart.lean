@@ -180,12 +180,12 @@ the adjunction `IsOpenMap.adjunction` of the inclusion), which
 noncomputable def virtualOrientationSheafFootprintPullbackIso (I : Finset A) :
     (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
         (𝒜.virtualOrientationSheaf k) ≅ 𝒜.chartOrientationSheaf k I :=
-  ((⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)).isOpenEmbedding_ofHomVal
+  ((Opens.isOpenEmbedding_ofHomVal (X := TopCat.of X) (𝒜.footprintOpens I))
       |>.isOpenMap.adjunction.sheafPullbackIso (ModuleCat.{w} k)
-        (Opens.grothendieckTopology (TopCat.of (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ :
+        (Opens.grothendieckTopology (TopCat.of (𝒜.footprintOpens I :
           Opens (TopCat.of X)))) (Opens.grothendieckTopology (TopCat.of X))).app
       (𝒜.virtualOrientationSheaf k) ≪≫
-    𝒜.virtualOrientationSheafFootprintIso k I ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ subset_rfl ≪≫
+    𝒜.virtualOrientationSheafFootprintIso k I (𝒜.footprintOpens I) subset_rfl ≪≫
     (𝒜.isOpen_footprint I).sheafRestrictPushforwardIso _
 
 /-- `virtualOrientationSheafFootprintPullbackIso` is `CategoryTheory.Adjunction.sheafPullbackIso`
@@ -193,12 +193,12 @@ for `IsOpenMap.adjunction`, followed by `virtualOrientationSheafFootprintIso` an
 `IsOpen.sheafRestrictPushforwardIso`. -/
 theorem virtualOrientationSheafFootprintPullbackIso_def (I : Finset A) :
     𝒜.virtualOrientationSheafFootprintPullbackIso k I =
-      ((⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)).isOpenEmbedding_ofHomVal
+      ((Opens.isOpenEmbedding_ofHomVal (X := TopCat.of X) (𝒜.footprintOpens I))
           |>.isOpenMap.adjunction.sheafPullbackIso (ModuleCat.{w} k)
-        (Opens.grothendieckTopology (TopCat.of (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ :
+        (Opens.grothendieckTopology (TopCat.of (𝒜.footprintOpens I :
           Opens (TopCat.of X)))) (Opens.grothendieckTopology (TopCat.of X))).app
           (𝒜.virtualOrientationSheaf k) ≪≫
-        𝒜.virtualOrientationSheafFootprintIso k I ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩
+        𝒜.virtualOrientationSheafFootprintIso k I (𝒜.footprintOpens I)
           subset_rfl ≪≫
         (𝒜.isOpen_footprint I).sheafRestrictPushforwardIso _ :=
   (rfl)
@@ -212,7 +212,7 @@ theorem virtualOrientationSheafFootprintPullbackIso_hom (I : Finset A) :
       ((Sheaf.pullbackPushforwardAdjunction _
         (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).homEquiv _ _).symm
           (𝒜.virtualOrientationSheafπ k I) := by
-  set V : Opens (TopCat.of X) := ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩
+  set V : Opens (TopCat.of X) := 𝒜.footprintOpens I
   rw [virtualOrientationSheafFootprintPullbackIso_def, IsOpen.sheafRestrictPushforwardIso_def]
   -- `exact`: `rw` cannot reach the composite, whose middle factor is typed through
   -- `Opens.sheafRestrict` and its first through the pullback along the open inclusion

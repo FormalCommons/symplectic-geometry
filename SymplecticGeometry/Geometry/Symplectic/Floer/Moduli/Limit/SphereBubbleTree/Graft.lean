@@ -72,7 +72,8 @@ be stable.
   `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sigma`
   (`BubbleTreeCurve.lean`), since the points at which they are grafted are distinct
   (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_bubblingZ`,
-  `Limit.lean`); `IsBubbleLevelTreeOf.sum_eq` uses the first.
+  `Limit.lean`); `IsBubbleLevelTreeOf.sum_eq` uses these distinct points to tell the roots of the
+  trees apart.
 
 ## References
 
@@ -389,8 +390,7 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
     exacts [hwA z, hwB z]
   -- The roots of the trees hang from the root of `T` at distinct points.
   have hinj : Function.Injective fun k ↦ f k (S k).root := fun k k' h ↦
-    congrArg Sigma.fst <| T.injective_sigma (fun k ↦ (f k).injective) (fun k ↦ (hf k).parent_eq)
-      hr (L.injective_sumElim_bubblingZ hL) hw (a₁ := ⟨k, (S k).root⟩) (a₂ := ⟨k', (S k').root⟩) h
+    L.injective_sumElim_bubblingZ hL ((hw k).symm.trans ((congrArg T.w h).trans (hw k')))
   -- Every child of the root is the root of one of the trees, found at the same point.
   have hcov (c : T.ι) (hc : T.parent c = some T.root) : ∃ k, f k (S k).root = c := by
     rcases hT.w_of_parent_eq_some_root c hc with ⟨z, hz, hw⟩ | ⟨z, hz, hw⟩

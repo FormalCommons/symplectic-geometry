@@ -33,10 +33,10 @@ Let `𝒜` be an implicit atlas with boundary and `k` a commutative ring. This f
   describes it on those sections.
 
 The global sections of the chart orientation sheaves that orientation data define are compatible
-under `chartOrientationSheafIso`
-(`OrientationData.isCompatibleChartSectionFamily`) and freely generate
-every stalk (`OrientationData.bijective_smul_germ_chartOrientationSheafSection`), the two
-hypotheses of `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfChartSection`.
+under `chartOrientationSheafIso` (the field `OrientationData.chartOrientationSheafIso_orientation`)
+and freely generate every stalk
+(`OrientationData.bijective_smul_germ_chartOrientationSheafSection`), the two hypotheses
+of `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfChartSection`.
 
 ## References
 
@@ -70,7 +70,8 @@ regular zero set `Z_S`, of the sheaf `o_(X_S^reg) ⊗ o_(E_S)^∨` of
 * for `S ⊆ S'`, the comparison `chartOrientationSheafIso 𝒜 k h` of the chart orientation sheaves
   over `V_S ∩ V_S'` maps the restriction of the global section `chartOrientationSheafSection`
   of `chartOrientationSheaf 𝒜 k S` that `orientation S` defines to the restriction of that of
-  `orientation S'` (`chartOrientationSheafIso_orientation`).
+  `orientation S'`: these sections form a compatible family (`IsCompatibleChartSectionFamily`,
+  `chartOrientationSheafIso_orientation`).
 
 Nothing of stable maps enters the definition, so it is stated for every implicit atlas with
 boundary; it is used for the atlases on the moduli space of stable maps
@@ -94,22 +95,11 @@ structure OrientationData (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d
     (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k S))
         ((TopologicalSpace.Opens.map (TopCat.ofHom (𝒜.regZeroSetFootprint S))).obj ⊤) z trivial
         (orientation S).val) = ⊤
-  /-- The global sections of the chart orientation sheaves that the `orientation S` define agree
-  over the overlaps of the regular footprints, through `chartOrientationSheafIso`. -/
-  chartOrientationSheafIso_orientation {S S' : Finset A} (h : S ⊆ S') :
-    (TopCat.Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso S S').hom
-        ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).hom
-        ((𝒜.chartOrientationSheafIso k h).hom.hom.app (Opposite.op ⊤)
-          (eqToHom ((𝒜.footprintInter S S').sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k S) ⊤).symm
-            ((𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
-              (𝒜.chartOrientationSheafSection k S (orientation S))))) =
-      ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')).obj.map
-        (homOfLE le_top).op
-        (eqToHom ((𝒜.footprintInter S' S).sheafRestrict_obj_obj_obj'
-          (𝒜.chartOrientationSheaf k S') ⊤).symm
-          ((𝒜.chartOrientationSheaf k S').obj.map (homOfLE le_top).op
-            (𝒜.chartOrientationSheafSection k S' (orientation S'))))
+  /-- The global sections of the chart orientation sheaves that the `orientation S` define form a
+  compatible family (`IsCompatibleChartSectionFamily`): they agree over the overlaps of the
+  regular footprints, through `chartOrientationSheafIso`. -/
+  chartOrientationSheafIso_orientation :
+    𝒜.IsCompatibleChartSectionFamily k fun S ↦ 𝒜.chartOrientationSheafSection k S (orientation S)
 
 variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {k : Type w} [CommRing k]
 
@@ -121,31 +111,6 @@ sections `orientation S` are invariant and generate every stalk, which is what
 theorem OrientationData.isLocallyOrientable (o : OrientationData 𝒜 k) [Nontrivial k]
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) : 𝒜.IsLocallyOrientable :=
   𝒜.isLocallyOrientable_of_invariant_section k hΓ o.orientation o.span_germ_orientation
-
-/-- The global sections of the chart orientation sheaves that orientation data define form a
-compatible family (`IsCompatibleChartSectionFamily`), the hypothesis that
-`virtualOrientationSheafIsoOfChartSection` asks for: this is the field
-`chartOrientationSheafIso_orientation`, without the identification of the sections of the
-pushforward along `footprintInterIso` and without the restriction to the preimage of the whole
-overlap. -/
-theorem OrientationData.isCompatibleChartSectionFamily (o : OrientationData 𝒜 k) :
-    𝒜.IsCompatibleChartSectionFamily k
-      fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S) := by
-  rw [isCompatibleChartSectionFamily_def]
-  intro S S' h
-  rw [isCompatibleChartSection_def]
-  have h' := congrArg (TopCat.Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso S S').hom
-    ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).inv
-    (o.chartOrientationSheafIso_orientation h)
-  rw [Iso.hom_inv_id_apply] at h'
-  -- the restriction to the preimage of the whole overlap is along an equality of opens
-  rw [h', TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom,
-    show (homOfLE le_top : (Opens.map (𝒜.footprintInterIso S S').hom).obj ⊤ ⟶ ⊤) =
-      eqToHom (Opens.map_top _) from Subsingleton.elim _ _, eqToHom_op, eqToHom_map]
-  simp only [← ConcreteCategory.comp_apply, Category.assoc, eqToHom_trans]
-  -- `rfl` and not a lemma: both sides restrict along `⊤ ≤ ⊤` in the chart at `S'` and then
-  -- compose with one `eqToHom`; they differ only in how the open of the restriction is written
-  rfl
 
 /-- The global section of `chartOrientationSheaf 𝒜 k S` that `o.orientation S` defines freely
 generates the stalk at every point `y` of the regular footprint `V_S`: `c ↦ c • germ` is a
@@ -181,14 +146,14 @@ noncomputable def OrientationData.virtualOrientationSheafIso (o : OrientationDat
         (ModuleCat.of k k) ≅ 𝒜.virtualOrientationSheaf k :=
   𝒜.virtualOrientationSheafIsoOfChartSection k
     (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
-    o.isCompatibleChartSectionFamily
+    o.chartOrientationSheafIso_orientation
     o.bijective_smul_germ_chartOrientationSheafSection
 
 theorem OrientationData.virtualOrientationSheafIso_def (o : OrientationData 𝒜 k) :
     o.virtualOrientationSheafIso =
       𝒜.virtualOrientationSheafIsoOfChartSection k
         (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
-        o.isCompatibleChartSectionFamily
+        o.chartOrientationSheafIso_orientation
         o.bijective_smul_germ_chartOrientationSheafSection :=
   (rfl)
 

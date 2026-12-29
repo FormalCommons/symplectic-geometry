@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap
+public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Union
 
 /-!
@@ -17,7 +17,7 @@ a finite `I ⊆ A` is `X₁_I ⊕ X₂_I`. Its regular locus, its regular zero s
 are those of `𝒜₁` on the first summand and those of `𝒜₂` on the second.
 
 This file views each summand as a map of thickenings to the union
-(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap`):
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs`):
 
 * `TauCeti.ImplicitAtlasWithBoundary.thickeningMapInl`: the maps `Sum.inl : X₁_I → X₁_I ⊕ X₂_I`,
   over `Sum.inl : X₁ → X₁ ⊕ X₂`;

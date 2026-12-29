@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.OpenPartialHomeomorph.Basic
 public import Mathlib.Topology.Algebra.Group.ContinuousDiv
+public import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 import TauCeti.Data.Set.Image
 
 /-!
@@ -31,7 +32,11 @@ The restriction `e.sourceRestrict` pulls the image `e '' s` of a set `s ⊆ e.so
 
 The file also records how a point of the source is located by its image: if `e a = y` with
 `a ∈ e.source`, and `e.symm` maps a set `S ∋ y` into `T`, then `a ∈ T`
-(`OpenPartialHomeomorph.mem_of_mapsTo_symm`).
+(`OpenPartialHomeomorph.mem_of_mapsTo_symm`), and when a point lies in the source of `e`
+restricted to the points of its source that `e` sends into an open set `V`: exactly when it lies
+in the source of `e` and `e` sends it into `V`
+(`OpenPartialHomeomorph.mem_restr_inter_preimage_source`, a membership form of Mathlib's
+`OpenPartialHomeomorph.restr_source'`).
 -/
 
 public section
@@ -61,6 +66,13 @@ theorem mem_of_mapsTo_symm {a : X} (ha : a ∈ e.source) {y : Y} (hy : e a = y) 
     {T : Set X} (hST : Set.MapsTo e.symm S T) (hyS : y ∈ S) : a ∈ T := by
   rw [← e.left_inv ha, hy]
   exact hST hyS
+
+/-- A point lies in the source of `e` restricted to the points of its source that it sends into an
+open set `V` exactly when it lies in the source of `e` and `e` sends it into `V`. -/
+theorem mem_restr_inter_preimage_source {V : Set Y} (hV : IsOpen V) {x : X} :
+    x ∈ (e.restr (e.source ∩ e ⁻¹' V)).source ↔ x ∈ e.source ∧ e x ∈ V := by
+  rw [e.restr_source' _ (e.isOpen_inter_preimage hV), ← Set.inter_assoc, Set.inter_self,
+    Set.mem_inter_iff, Set.mem_preimage]
 
 section Centered
 

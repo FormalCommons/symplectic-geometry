@@ -112,10 +112,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))
         (ofHom (𝒜.regLocusSliceRelabelHomeomorph f hf h).toContinuousMap)).hom.app
-        ((Sheaf.pullback (ModuleCat.{w} k) (ofHom (ContinuousMap.subtypeVal
-          (𝒜.regLocusSlice (Finset.map_subset_map.2 h))))).obj
-          (orientationSheaf k (𝒜.regLocus (J.map f))
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (J.map f))))) ≫
+        (𝒜.regLocusSliceOrientationSheaf k (Finset.map_subset_map.2 h)) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -142,10 +139,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelO
           ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
             LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange
             ℤ k _ _).toLinearMap))).app
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regLocusSlice h)))).obj
-          (orientationSheaf k ((𝒜.relabel f hf).regLocus J)
-            (modelWithCornersHalfSpaceOrSelf ((𝒜.relabel f hf).regLocusDim J)))) ≫
+        ((𝒜.relabel f hf).regLocusSliceOrientationSheaf k h) ≫
       ((𝒜.relabel f hf).regLocusSliceNormalOrientationIso k h).hom := by
   let := (𝒜.relabel f hf).regLocusChartedSpace J
   let := (𝒜.relabel f hf).regLocusChartedSpace I
