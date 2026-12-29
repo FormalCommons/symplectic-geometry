@@ -503,6 +503,10 @@ noncomputable def union : ImplicitAtlasWithBoundary Γ E ρ (fun I ↦ T₁ I �
 theorem toCore_union : (𝒜₁.union 𝒜₂).toCore = 𝒜₁.toCore.union 𝒜₂.toCore :=
   (rfl)
 
+theorem kuranishi_union : (𝒜₁.union 𝒜₂).kuranishi =
+    ImplicitAtlas.unionKuranishi 𝒜₁.kuranishi 𝒜₂.kuranishi :=
+  (rfl)
+
 @[simp]
 theorem inl_mem_boundary_union {I : Finset A} {x : T₁ I} :
     (.inl x : T₁ I ⊕ T₂ I) ∈ (𝒜₁.union 𝒜₂).boundary I ↔ x ∈ 𝒜₁.boundary I :=
