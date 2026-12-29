@@ -9,8 +9,8 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivat
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Comparison
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Basic
 public import TauCeti.Analysis.Sobolev.JetOperator
+public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.FrameCoeff
 public import TauCeti.Analysis.Sobolev.Strip.Jet
-import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Frame
 import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization.Periodic
 
 /-!
@@ -27,7 +27,8 @@ on jets `(ζ, ∂ₛζ, ∂ₜζ)`.
 ## Main definitions
 
 * `CylinderFrame.zeroOrderCoeff Φ cov`: the coefficient of order zero of this operator, whose
-  value at `z` sends `a` to `(Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`.
+  value at `z` sends `a` to `(Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`: Tau Ceti's coefficient
+  `TauCeti.SmoothTwoForm.floerFrameCoeff` of `D` in the frame, plus `(Φ z)⁻¹ ∘ Z ∘ Φ z`.
 * `CylinderFrame.frameCoeffOf Φ cov`: for a connection `cov` on `TM`, the field
   `ℝ × ℝ → F × F × F →L[ℝ] F` of the operator, Tau Ceti's `TauCeti.firstOrderJetCoeff` for
   `∂ₛ + i ∂ₜ` and the coefficient of order zero; its value at `z` on `(a, b, c)` is
@@ -47,18 +48,17 @@ on jets `(ζ, ∂ₛζ, ∂ₜζ)`.
 
 ## Implementation notes
 
-The value of the field at `z` comes from Tau Ceti's
-`TauCeti.SmoothTwoForm.floerLinearization_apply_apply`, which splits `D (w ↦ Φ w (ζ w))` into
-the operator on the frame with coefficients frozen at `ζ z`, a term of order zero, plus
-`Φ z (∂ₛζ) + J Φ z (∂ₜζ)`; since `Φ z (Complex.I • v) = J (Φ z v)`
-(`CylinderFrame.apply_I_smul`), the latter is `Φ z (∂ₛζ + Complex.I • ∂ₜζ)`. Tau Ceti's
+The first summand of the coefficient of order zero is Tau Ceti's coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` of `D` in the frame, and the defining property of the
+field comes from Tau Ceti's
+`TauCeti.SmoothTwoForm.floerLinearization_apply_eq_apply_floerFrameCoeff`,
+which writes `D (w ↦ Φ w (ζ w))` as `Φ z (∂ₛζ + Complex.I • ∂ₜζ + C ζ)` for a frame carrying
+multiplication by `Complex.I` to `J` (`CylinderFrame.apply_I_smul`). Tau Ceti's
 `TauCeti.StripSobolev.frameJetCoeff` does the same for a frame valued in a fixed space, through
 `fderiv ℝ Φ`; the values of a cylinder frame lie in the tangent spaces of `M` along `x.u`, read
 in `E` but in a chart that moves with the point, so the derivative of the frame is the covariant
-one, which is what `floerLinearization_apply_apply` uses.
-
-The frame of `floerLinearization_apply_apply` is read in the model space `E` of `M`; a cylinder
-frame is read in `F`, so it is used through the identification `Φ 0 : F ≃ E`.
+one, which is what `floerFrameCoeff` uses. The period of the coefficient comes from Tau Ceti's
+`TauCeti.SmoothTwoForm.floerFrameCoeff_add_of_forall_eq`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
 lectures that is legally free to read was found, so this file was not compared with them.
@@ -105,21 +105,36 @@ variable (Φ : x.CylinderFrame i F)
 variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 
 /-- The coefficient of order zero of the operator read in the frame: the map
-`a ↦ (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`, which is linear in `a`
-(`isLinearMap_floerLinearization_apply`) and so continuous, since `F` is finite-dimensional. -/
+`a ↦ (Φ z)⁻¹ (D (w ↦ Φ w a) z + Z (Φ z a))`. Its first summand is Tau Ceti's coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` of `D` in the frame. -/
 def zeroOrderCoeff (z : ℝ × ℝ) : F →L[ℝ] F :=
   haveI := Φ.finiteDimensional
-  LinearMap.toContinuousLinearMap <| ((Φ.toEquiv z).symm : E →ₗ[ℝ] F) ∘ₗ
-    -- The terms lie in the tangent spaces at `x.cylinderMap i z` and at
-    -- `x.u (x.domain.cylinderPoint i z)`, which are `E` by definition, so the type of the sum is
-    -- given.
-    (HAdd.hAdd (α := F →ₗ[ℝ] E) (β := F →ₗ[ℝ] E)
-      ((SmoothTwoForm.isLinearMap_floerLinearization_apply ω cov
-        (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-        (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
-        (u := x.cylinderMap i) (fun w ↦ Φ w)
-        (Φ.differentiableAt_sectionCoord_fst · z) (Φ.differentiableAt_sectionCoord_snd · z)).mk' _)
-      ((x.cylinderFrozenDeriv i z cov).toLinearMap ∘ₗ (Φ z).toLinearMap))
+  ω.floerFrameCoeff cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+      (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w) z +
+    ((Φ.toEquiv z).symm : E →L[ℝ] F) ∘L x.cylinderFrozenDeriv i z cov ∘L Φ z
+
+theorem zeroOrderCoeff_def (z : ℝ × ℝ) :
+    Φ.zeroOrderCoeff cov z =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i)
+          (fun w ↦ Φ w) z +
+        ((Φ.toEquiv z).symm : E →L[ℝ] F) ∘L x.cylinderFrozenDeriv i z cov ∘L Φ z :=
+  (rfl)
+
+/-- The coefficient of order zero applied to `a` is Tau Ceti's coefficient of `D` in the frame
+applied to `a`, plus `(Φ z)⁻¹ (Z (Φ z a))`. -/
+theorem zeroOrderCoeff_apply_eq_floerFrameCoeff_add (z : ℝ × ℝ) (a : F) :
+    Φ.zeroOrderCoeff cov z a =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i)
+          (fun w ↦ Φ w) z a +
+        (Φ.toEquiv z).symm (x.cylinderFrozenDeriv i z cov (Φ z a)) := by
+  rw [zeroOrderCoeff_def, add_apply]
+  -- The goal mixes `E` with the tangent spaces along the cylinder, where `rw` cannot reach.
+  exact congrArg (_ + ·) ((ContinuousLinearMap.comp_apply _ _ _).trans
+    (congrArg _ (ContinuousLinearMap.comp_apply _ _ _)))
 
 /-- The value of the coefficient of order zero of the operator read in a frame. -/
 theorem zeroOrderCoeff_apply (z : ℝ × ℝ) (a : F) :
@@ -130,8 +145,14 @@ theorem zeroOrderCoeff_apply (z : ℝ × ℝ) (a : F) :
             (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
             (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
             (x.cylinderMap i) (fun w ↦ Φ w a) z)
-          (x.cylinderFrozenDeriv i z cov (Φ z a))) :=
-  (rfl)
+          (x.cylinderFrozenDeriv i z cov (Φ z a))) := by
+  have := Φ.finiteDimensional
+  refine (Φ.zeroOrderCoeff_apply_eq_floerFrameCoeff_add cov z a).trans
+    ((congrArg (· + _) ?_).trans (map_add (Φ.toEquiv z).symm _ _).symm)
+  exact ((Φ.toEquiv z).symm_apply_eq.2 ((Φ.toEquiv_apply z _).trans
+    (SmoothTwoForm.apply_floerFrameCoeff ω cov _ _ _ _ (Φ.isInvertible z)
+      (Φ.differentiableAt_sectionCoord_fst · z) (Φ.differentiableAt_sectionCoord_snd · z)
+      a)).symm).symm
 
 /-- **The coefficient of order zero has period one in `t`**, since the frame, the map, the
 structure and the Hamiltonian of the flow line, and the frozen perturbation field have period
@@ -139,29 +160,19 @@ one. -/
 @[simp]
 theorem zeroOrderCoeff_add_one (s t : ℝ) :
     Φ.zeroOrderCoeff cov (s, t + 1) = Φ.zeroOrderCoeff cov (s, t) := by
-  refine ContinuousLinearMap.ext fun v ↦ ?_
-  have hK : (fun w : ℝ × ℝ ↦ σ.flowLineHamiltonian (x.flowLine i) (w + (0, 1))) =
-      σ.flowLineHamiltonian (x.flowLine i) :=
-    funext fun ⟨a, b⟩ ↦ by simpa using σ.flowLineHamiltonian_add_one _ a b
-  have hu : (fun w : ℝ × ℝ ↦ x.cylinderMap i (w + (0, 1))) = x.cylinderMap i :=
-    funext fun ⟨a, b⟩ ↦ by simp
-  have hξ : (fun w : ℝ × ℝ ↦ Φ (w + (0, 1)) v) = fun w ↦ Φ w v :=
-    funext fun ⟨a, b⟩ ↦ by simp
-  have hD : ω.floerLinearization cov
-      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w v) (s, t + 1) =
-      ω.floerLinearization cov
-      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w v) (s, t) := by
-    have h := SmoothTwoForm.floerLinearization_comp_add_right ω cov
-      (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (fun w ↦ Φ w v) (0, 1) (s, t)
-    rw [show ((s, t) : ℝ × ℝ) + (0, 1) = (s, t + 1) by simp, hK] at h
-    rw [← h]
-    congr 1
-    simp
-  rw [zeroOrderCoeff_apply, zeroOrderCoeff_apply, toEquiv_add_one, hD,
-    cylinderFrozenDeriv_add_one, apply_add_one, x.domain.cylinderPoint_add_one i s t]
+  have := Φ.finiteDimensional
+  have hC := SmoothTwoForm.floerFrameCoeff_add_of_forall_eq ω cov
+    (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+    (Ks := fun _ _ ↦ 0) (Kt := σ.flowLineHamiltonian (x.flowLine i)) (u := x.cylinderMap i)
+    (Φ := fun w ↦ Φ w) (τ := (0, 1)) (fun _ ↦ by simp) (fun _ ↦ rfl)
+    (fun ⟨a, b⟩ ↦ by simpa using σ.flowLineHamiltonian_add_one _ a b)
+    (fun ⟨a, b⟩ v ↦ by
+      simp only [Prod.mk_add_mk, add_zero, apply_add_one, Bundle.TotalSpace.mk.injEq,
+        PreTrajectory.cylinderMap_add_one, true_and]
+      exact HEq.rfl) (z := (s, t)) (Φ.isInvertible _)
+  rw [show ((s, t) : ℝ × ℝ) + (0, 1) = (s, t + 1) by simp] at hC
+  rw [zeroOrderCoeff_def, zeroOrderCoeff_def, hC, toEquiv_add_one, cylinderFrozenDeriv_add_one,
+    apply_add_one, x.domain.cylinderPoint_add_one i s t]
 
 /-- **The coefficient field of a cylinder frame for a connection.** For a connection `cov` on
 `TM`, with `D` Tau Ceti's covariant linearization of the Floer operator for the structure and
@@ -217,30 +228,23 @@ theorem apply_frameCoeffOf {ζ : ℝ × ℝ → F} {z : ℝ × ℝ}
           (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
           (x.cylinderMap i) (fun w ↦ Φ w (ζ w)) z)
         (x.cylinderFrozenDeriv i z cov (Φ z (ζ z))) := by
-  -- Tau Ceti's frame is read in `E`: through an isomorphism `L : F ≃ E`, use the frame
-  -- `w ↦ Φ w ∘ L⁻¹` on the coefficients `L ∘ ζ`.
-  have L : F ≃L[ℝ] E := Φ.toEquiv 0
-  have hs' : HasDerivAt (fun s ↦ L (ζ (s, z.2))) (L (deriv (fun s ↦ ζ (s, z.2)) z.1)) z.1 :=
-    L.hasFDerivAt.comp_hasDerivAt z.1 hs.hasDerivAt
-  have ht' : HasDerivAt (fun t ↦ L (ζ (z.1, t))) (L (deriv (fun t ↦ ζ (z.1, t)) z.2)) z.2 :=
-    L.hasFDerivAt.comp_hasDerivAt z.2 ht.hasDerivAt
-  have key := ω.floerLinearization_apply_apply cov
+  have := Φ.finiteDimensional_complex
+  have key := ω.floerLinearization_apply_eq_apply_floerFrameCoeff cov
     (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y) (fun _ _ ↦ 0)
-    (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z
-    (fun w ↦ Φ w ∘L (L.symm : E →L[ℝ] F)) (ζ := fun w ↦ L (ζ w))
-    (fun v ↦ Φ.differentiableAt_sectionCoord_fst (L.symm v) z)
-    (fun v ↦ Φ.differentiableAt_sectionCoord_snd (L.symm v) z) hs'.differentiableAt
-    ht'.differentiableAt
-  -- In `key` the frame is applied as a map into the tangent spaces along the cylinder.
-  have hc (w : ℝ × ℝ) (v : F) :
-      (show E →L[ℝ] TangentSpace I (x.cylinderMap i w) from
-        Φ w ∘L (L.symm : E →L[ℝ] F)) (L v) = Φ w v :=
-    congrArg (Φ w) (L.symm_apply_apply v)
-  simp only [hc, hs'.deriv, ht'.deriv] at key
-  rw [key, frameCoeffOf_apply]
-  dsimp only
-  rw [map_add (Φ z), map_add (Φ z), apply_toEquiv_symm_apply, apply_I_smul]
-  abel
+    (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) (Φ := fun w ↦ Φ w)
+    (Φ.isInvertible z) (Φ.differentiableAt_sectionCoord_fst · z)
+    (Φ.differentiableAt_sectionCoord_snd · z) (fun v ↦ (Φ.apply_I_smul z v).symm) hs ht
+  have h : Φ.frameCoeffOf cov z
+      (ζ z, deriv (fun s ↦ ζ (s, z.2)) z.1, deriv (fun t ↦ ζ (z.1, t)) z.2) =
+      deriv (fun s ↦ ζ (s, z.2)) z.1 + Complex.I • deriv (fun t ↦ ζ (z.1, t)) z.2 +
+        ω.floerFrameCoeff cov (fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
+          (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i)
+          (fun w ↦ Φ w) z (ζ z) +
+        (Φ.toEquiv z).symm (x.cylinderFrozenDeriv i z cov (Φ z (ζ z))) := by
+    rw [frameCoeffOf_def, firstOrderJetCoeff_apply, zeroOrderCoeff_apply_eq_floerFrameCoeff_add,
+      smul_apply, ContinuousLinearMap.id_apply, ← add_assoc]
+  exact (congrArg (Φ z) h).trans ((map_add (Φ z) _ _).trans
+    (congrArg₂ (HAdd.hAdd (α := E) (β := E)) key.symm (Φ.apply_toEquiv_symm_apply z _)))
 
 /-- **The defining property of the coefficient field, on Tau Ceti's jets.** For `ζ`
 differentiable at `z`, the coefficient field of `Φ` for `cov` on `TauCeti.StripSobolev.jet ζ z`,

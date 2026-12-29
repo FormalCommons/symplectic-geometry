@@ -10,7 +10,6 @@ public import TauCeti.Analysis.ODE.DysonSeries.Path
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Propagator
 public import TauCeti.Geometry.Symplectic.ConleyZehnder.Parity
 public import TauCeti.Topology.Instances.AddCircle.Coe
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator.SpectralFlow
 
