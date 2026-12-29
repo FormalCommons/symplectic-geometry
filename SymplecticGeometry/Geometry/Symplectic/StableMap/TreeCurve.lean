@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
@@ -107,9 +106,11 @@ theorem isStableDomainCurve_toAuxiliaryMarkedCurve_iff {n r : ℕ}
     {C : TreeCurve (Fin n ⊕ Fin r)} :
     IsStableDomainCurve 0 C.toAuxiliaryMarkedCurve ↔ C.IsStable :=
   ⟨fun h ↦ C.isStable_def.mpr
-      (by simpa only [surfaceGenus_onePoint_complex] using h.isStable_dualGraph),
-    fun hC ↦ .mk (by simpa only [surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph)
-      (by simpa only [surfaceGenus_onePoint_complex] using C.isStable_def.mp hC)⟩
+      (by simpa only [RiemannSurface.surfaceGenus_onePoint_complex] using h.isStable_dualGraph),
+    fun hC ↦ .mk
+      (by
+        simpa only [RiemannSurface.surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph)
+      (by simpa only [RiemannSurface.surfaceGenus_onePoint_complex] using C.isStable_def.mp hC)⟩
 
 /-- **A stable tree of spheres is a stable curve of genus `0`.** A stable tree of spheres whose
 labels are split into `n` ordered and `r` auxiliary ones, seen as a marked nodal curve with these
