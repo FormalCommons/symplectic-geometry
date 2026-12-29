@@ -495,9 +495,7 @@ structure GluingOrientation (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd
       (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤
   /-- The germ of `orientation S` spans the stalk at every point of `Z_S`. -/
   span_germ_orientation (S : Finset A) (z : TopCat.of (𝒜.regZeroSet S)) :
-    (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : S) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k S)))
+    (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k S))
         ((TopologicalSpace.Opens.map (TopCat.ofHom (𝒜.regZeroSetFootprint S))).obj ⊤) z trivial
         (orientation S).val) = ⊤
   /-- The global sections of the chart orientation sheaves that the `orientation S` define agree
