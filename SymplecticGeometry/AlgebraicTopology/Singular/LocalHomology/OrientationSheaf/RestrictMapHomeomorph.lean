@@ -33,7 +33,7 @@ so no hypothesis on `φ` and the boundaries is needed.
 
 ## Main results
 
-* `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafRestrictMap_naturality`: the
+* `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafRestrictMap_hom_naturality`: the
   naturality square on stalks at a point of `Y'` outside `B'`.
 
 ## References
@@ -186,7 +186,8 @@ restriction map `orientationSheafRestrictMap` of `(Y', B')` at `y`, with its sou
 orientation sheaves along `φ`, is the stalk isomorphism of the transport along `Φ` at `y`,
 followed by the identification of the stalks at `Φ y = φ y` and by the stalk map of the
 restriction map of `(Y, B)` at `φ y`, again with its source read through `stalkPullbackIso`. -/
-theorem stalkFunctor_map_orientationSheafRestrictMap_naturality
+@[reassoc]
+theorem stalkFunctor_map_orientationSheafRestrictMap_hom_naturality
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat) (h' : IsManifoldBoundaryPair Y' B' n) (hYN' : Y' ⊆ N')
     (hopen' : IsOpen ((↑) ⁻¹' (Y' \ B') : Set N')) (hE' : finrank ℝ E' = n.toNat)
