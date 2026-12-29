@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
-import Mathlib.Topology.DiscreteSubset
 import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!

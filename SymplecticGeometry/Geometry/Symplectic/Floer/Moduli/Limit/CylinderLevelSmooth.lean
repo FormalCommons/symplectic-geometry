@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderSmooth
-import Mathlib.Topology.DiscreteSubset
 import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!

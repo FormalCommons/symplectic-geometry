@@ -11,6 +11,7 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Topology.Algebra.Group.ContinuousDiv
 import Mathlib.Topology.Algebra.Ring.Real
 import TauCeti.Algebra.Ring.Periodic
+import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
 # Points of the plane over a finite set, near a point of the plane
@@ -33,12 +34,14 @@ over a given finite set `Z`, is Tau Ceti's `TauCeti.setOf_fract_snd_notMem_mem_c
   in a countable set `Z` form a countable set.
 
 The first proof translates by `(0, ⌊z.2⌋)` and takes the integer periods from
-Tau Ceti's `Function.apply_add_int_mul_of_periodic`.
+Tau Ceti's `Function.apply_add_int_mul_of_periodic`. The second starts from Tau Ceti's
+`TauCeti.exists_lt_zero_forall_mem_Ioo_and_fract_notMem`, which gives the open band, and adds the
+two edges, where the reduction of the second coordinate lies above every point of `Z`.
 -/
 
 public section
 
-open Filter Metric Set Topology
+open Filter Set Topology
 
 namespace SymplecticGeometry
 
@@ -75,28 +78,19 @@ theorem exists_forall_mem_Ioo_and_mem_of_fract_mem {Z : Finset (ℝ × ℝ)}
     (hZ : (Z : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1) :
     ∃ c : ℝ, (∀ z ∈ Z, z.2 ∈ Ioo c (c + 1)) ∧
       ∀ y : ℝ × ℝ, y.2 ∈ Icc c (c + 1) → (y.1, Int.fract y.2) ∈ Z → y ∈ Z := by
-  obtain ⟨τ, hτ1, hτ⟩ : ∃ τ : ℝ, τ < 1 ∧ ∀ z ∈ Z, z.2 ≤ τ := by
-    refine ⟨(insert 0 (Z.image Prod.snd)).max' (by simp), ?_,
-      fun z hz ↦ Finset.le_max' _ _ (by simpa using Or.inr ⟨z.1, hz⟩)⟩
-    rcases Finset.mem_insert.1 (Finset.max'_mem (insert 0 (Z.image Prod.snd)) (by simp))
-      with h0 | hmem
-    · rw [h0]; exact one_pos
-    · obtain ⟨z, hz, hz'⟩ := Finset.mem_image.1 hmem
-      rw [← hz']; exact (hZ hz).2.2
-  refine ⟨(τ - 1) / 2, fun z hz ↦ ⟨by linarith [(hZ hz).2.1], by linarith [hτ z hz]⟩,
-    fun y hy hmem ↦ ?_⟩
-  have hfl := Int.fract_add_floor y.2
-  have hw2 : Int.fract y.2 ≤ τ := hτ _ hmem
-  rcases lt_trichotomy ⌊y.2⌋ 0 with hn | hn | hn
-  · have : (⌊y.2⌋ : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_iff.2 hn
-    linarith [hy.1]
-  · have hy' : (y.1, Int.fract y.2) = y := by
-      ext
-      · rfl
-      · rw [hn, Int.cast_zero, add_zero] at hfl; exact hfl
-    rwa [hy'] at hmem
-  · have : (1 : ℝ) ≤ ⌊y.2⌋ := by exact_mod_cast hn
-    linarith [hy.2, Int.fract_nonneg y.2]
+  obtain ⟨c, hc, hZc, h⟩ := TauCeti.exists_lt_zero_forall_mem_Ioo_and_fract_notMem hZ
+  refine ⟨c, hZc, fun y hy hf ↦ ?_⟩
+  have hlt := (hZc _ hf).2
+  have h0 : 0 < c + 1 := (Int.fract_nonneg y.2).trans_lt hlt
+  -- On either edge of the band the reduction of `y.2` is `c + 1`, above every point of `Z`.
+  rcases hy.1.eq_or_lt with h₁ | h₁
+  · rw [← h₁, ← Int.fract_add_one, Int.fract_eq_self.2 ⟨by linarith, by linarith⟩] at hlt
+    exact absurd hlt (lt_irrefl _)
+  rcases hy.2.eq_or_lt with h₂ | h₂
+  · rw [h₂, Int.fract_eq_self.2 ⟨by linarith, by linarith⟩] at hlt
+    exact absurd hlt (lt_irrefl _)
+  by_contra hyZ
+  exact h y ⟨h₁, h₂⟩ hyZ hf
 
 /-- The points `y` of the plane with `(y.1, Int.fract y.2)` in a countable set `Z` form a countable
 set: they lie among the translates `z + (0, n)`, `z ∈ Z`, `n ∈ ℤ`. -/
