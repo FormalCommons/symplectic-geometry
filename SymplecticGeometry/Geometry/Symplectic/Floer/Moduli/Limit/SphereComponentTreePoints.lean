@@ -59,9 +59,6 @@ in `SphereComponentPoints.lean`; this file treats the levels of the trees `S`:
 * `SphereComponentLimits.eventually_g_invChart_symm_levelRescale_ne_flagPoint_parentDart`:
   on a tree at a bubbling point of the chart at `∞`, the points of each level are eventually not
   the node toward the parent.
-* `SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`: points of the components
-  that tend to distinct points of the Riemann sphere, or that lie on distinct components, are
-  eventually distinct.
 * `SphereComponentLimits.eventually_prodMk_val_f_g_levelRescale_ne`: the points of distinct
   levels and points of one tree are eventually distinct.
 * `SphereComponentLimits.eventually_prodMk_val_f_g_levelRescale_ne_of_ne` and
@@ -124,22 +121,6 @@ theorem eventually_g_invChart_symm_levelRescale_ne_flagPoint_parentDart (a : Fin
   exact (S.g_invChart_symm_ne_flagPoint_parentDart_iff ν a).2 hν
 
 /-! ### The points of the trees are eventually distinct -/
-
-/-- **Points of the components with distinct limits are eventually distinct.** Let `p ν` and
-`q ν` be points of the Riemann sphere that tend to `P` and `Q`. If the components `a` and `a'`
-differ, or if `P ≠ Q`, then eventually the point `S.g ν a (p ν)` of the component `S.f ν a`
-differs from the point `S.g ν a' (q ν)` of the component `S.f ν a'`
-(`SphereComponentLimits.prodMk_val_f_g_inj`). -/
-theorem eventually_prodMk_val_f_g_ne_of_tendsto {a a' : Fin S.k} {p q : ℕ → OnePoint ℂ}
-    {P Q : OnePoint ℂ} (hp : Tendsto p atTop (𝓝 P)) (hq : Tendsto q atTop (𝓝 Q))
-    (h : a ≠ a' ∨ P ≠ Q) :
-    ∀ᶠ ν in atTop, ((S.f ν a : (y ν).domain.V), S.g ν a (p ν)) ≠
-      ((S.f ν a' : (y ν).domain.V), S.g ν a' (q ν)) := by
-  rcases h with h | h
-  · exact .of_forall fun ν e ↦ h ((S.prodMk_val_f_g_inj ν).1 e).1
-  · filter_upwards [(hp.prodMk_nhds hq).eventually
-      ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds h)] with ν hν e
-    exact hν ((S.prodMk_val_f_g_inj ν).1 e).2
 
 variable {Ks Kt : ℕ → ℝ × ℝ → M → ℝ} {J₀ : SmoothAlmostComplexStructure I M}
   {u : ℕ → ℝ × ℝ → M} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {w₀ : ℝ × ℝ} {m : ℝ}
