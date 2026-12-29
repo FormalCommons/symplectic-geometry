@@ -16,8 +16,8 @@ import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 Let `τ` be an ordered triangulation of an MF-set `Y`, `a : τ.SimplexAssignment S` an assignment of
 its simplices to an MF-set `S`, and `φ : F.HomAlong a G` a map of families along `a`. For a
-generator `(i, x)` of `F`, the summands of the generators `(a.idx i c, φ.app i c x)` of `G` form a
-linear map on the simplicial chains of the triangulation of `τ.cell i`
+generator `(i, x)` of `F`, the summands of the generators of `G` along `φ` at the simplices `c`
+form a linear map on the simplicial chains of the triangulation of `τ.cell i`
 (`SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains`).
 
 This file shows that this map is compatible with the faces of the cells
@@ -31,7 +31,7 @@ chain maps of the inclusion of vertices (`SymplecticGeometry.PLCell.map_fundamen
 and of `τ.vertexEquiv i s` (`SymplecticGeometry.PLCell.Iso.map_fundamentalChain`), which is
 increasing on the simplices of the face as `τ` is ordered. On each simplex of the face the two
 summands agree
-(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`).
+(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_generator_faceOrderIso`).
 
 ## Main results
 
@@ -120,21 +120,7 @@ private theorem simplicialToIntChains_comp_map_faceVertexEmb (hτ : τ.IsOrdered
       rw [hpre, Iso.faceOrderIso_apply_val, RealizationCell.map_face,
         TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply, hg,
         Finset.map_eq_image, Equiv.coe_toEmbedding])
-  have hn := a.dim_top_cell_idx_of_card_eq _ (himg ▸ (c.map g h2.injOn).prop)
-  -- The summands of a generator at two equal simplices agree.
-  have heq : ∀ (σ σ' : Face (τ.cell (Y.faceIdx i s)).triangulation.K) (_ : σ = σ')
-      (hσ : (S.cell (a.idx _ σ)).dim ⊤ = n) (hσ' : (S.cell (a.idx _ σ')).dim ⊤ = n),
-      G.intChainsLof (Generator.mk _ hσ (φ.app _ σ (F.res i s x)))
-          ((a.iso _ σ).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) =
-        G.intChainsLof (Generator.mk _ hσ' (φ.app _ σ' (F.res i s x)))
-          ((a.iso _ σ').orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
-    rintro σ _ rfl _ _
-    rfl
-  rw [intChainsLof_congr (φ.generator_def i x _) HEq.rfl,
-    intChainsLof_congr (φ.generator_def _ _ _) HEq.rfl,
-    ← intChainsLof_mk_app_faceOrderIso φ i s hc hmono hn
-      (a.dim_top_cell_idx_of_card_eq _ (c.map f h1.injOn).prop) x,
-    heq _ _ himg hn (a.dim_top_cell_idx_of_card_eq _ (c.map g h2.injOn).prop)]
+  exact (intChainsLof_generator_faceOrderIso φ i s hc hmono himg x).symm
 
 /-- **The summands of one generator along a face identification.** Let `τ` be ordered, and `s` a
 stratum of `τ.cell i` of dimension `n`. The summands of the generator `(i, x)` along `φ` on the

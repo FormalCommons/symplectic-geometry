@@ -59,9 +59,9 @@ The lemmas of `Thickening.lean`, `Thickening/Topology.lean`, `Thickening/Footpri
 `Thickening/Regular/RegLocus.lean` and `Thickening/Regular/FootprintMap.lean` that state the
 fields of `TauCeti.ImplicitAtlas.Core` are transferred to these data: the continuity and
 equivariance of the Kuranishi maps, the invariance of the regular loci under the actions, the
-compatibilities of the footprint maps with the Kuranishi maps, with the identities, with each
-other and with the actions, their images, and the regularity of the points whose footprint is
-regular.
+freeness of the actions of the forgotten groups over the regular loci, the compatibilities of the
+footprint maps with the Kuranishi maps, with the identities, with each other and with the actions,
+their images, and the regularity of the points whose footprint is regular.
 The relabelled actions are the actions of the images through Tau Ceti's
 `MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`).
 
@@ -311,6 +311,27 @@ theorem unfoldableFootprintMap_relabelAct (h : S ⊆ T) (γ : (α : T) → α.va
   exact (footprintMap_act (Finset.map_subset_map.2 h) _ ⟨c.val, _⟩ _).trans
     (congrArg (· • _) (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
       (Function.Embedding.subtype _) h γ))
+
+/-- **The groups of the forgotten data act freely over the regular loci** for the relabelled
+actions: a family `γ` of elements of the groups of the data of `T`, trivial at the data of `S`,
+that fixes a point of the zero set whose footprint over `S` is regular, is trivial. It is
+`eq_one_of_act_eq` for the images in the data, through the relabelling isomorphism
+`MulEquiv.piFinsetMap`. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.eq_one_of_act_eq`. -/
+theorem eq_one_of_relabelAct_eq [FiniteDimensional ℝ F] [T2Space M] (h : S ⊆ T)
+    (c : 𝒵[Jfam, β] S T)
+    (hc : unfoldableFootprintMap h c ∈ regLocus Jfam β (S.map (Function.Embedding.subtype _)))
+    (γ : (α : T) → α.val.val.Γ)
+    (hγ : Finset.restrict₂ (π := fun α : UnfoldableDatum I M 𝒰 ↦ α.val.Γ) h γ = 1)
+    (hγc : relabelAct (Function.Embedding.subtype _) (act Jfam β) T γ c.val = c.val) :
+    γ = 1 := by
+  rw [relabelAct_act_apply] at hγc
+  rw [unfoldableFootprintMap_apply] at hc
+  refine (MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
+    T).map_eq_one_iff.1 (eq_one_of_act_eq _ _ hc _ ?_ hγc)
+  rw [MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
+    h γ]
+  exact (congrArg _ hγ).trans (map_one _)
 
 /-- The image of the footprint map of the atlas for `S ⊆ T` is that of the footprint map of the
 images in the data, which `range_footprintMap` describes. -/
