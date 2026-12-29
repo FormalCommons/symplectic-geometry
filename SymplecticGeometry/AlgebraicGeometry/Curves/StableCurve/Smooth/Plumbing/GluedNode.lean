@@ -73,7 +73,7 @@ distinct points of its target. Then for all `((σ, τ), m)` near `((0, 0), m₀)
 `m₀ j = y (.inr j)`, the cross ratio `TreeCurve.branchCrossRatios C Z σ τ m q` is finite if
 `τ e.1 ≠ 0`: the vectors of `q 2` and `q 3` on `crossRatioComponent C q` are their vectors on the
 target of `e` carried by the branch matrix of `e`, which is invertible. -/
-theorem eventually_branchCrossRatios_ne_infty_of_crosses [Finite L] (C : TreeCurve L)
+theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
     (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
     (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
@@ -90,7 +90,10 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses [Finite L] (C : TreeCur
       p.1.2 e.1 ≠ 0 → C.branchCrossRatios Z p.1.1 p.1.2 p.2 q ≠ ∞ := by
   have h01 := (C.pairwise_ne_pointToward_crossRatioComponent q).1
   rw [hq] at h01
-  filter_upwards [C.eventually_det_markVector_branchMatrix_moved_ne_zero y hy hZ] with p hp hτ
+  filter_upwards
+    [C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne y hy hZ h01,
+      C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne y hy hZ h23]
+    with p hp01 hp23 hτ
   set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
   -- The branch matrix of `e` is invertible.
   have hMe : (M e).det ≠ 0 :=
@@ -99,7 +102,7 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses [Finite L] (C : TreeCur
   have hden : C.crossRatioDen M p.2 (C.crossRatioComponent q) q ≠ 0 := by
     rw [crossRatioDen_def, hq, C.markVector_eq_mulVec_of_crosses M p.2 h2,
       C.markVector_eq_mulVec_of_crosses M p.2 h3, det_of_mulVec_mulVec]
-    exact mul_ne_zero (hp _ _ _ h01) (mul_ne_zero hMe (hp _ _ _ h23))
+    exact mul_ne_zero hp01 (mul_ne_zero hMe hp23)
   rw [branchCrossRatios_def]
   dsimp only
   rwa [Ne, coe_projDiv_coe_eq_infty_iff]

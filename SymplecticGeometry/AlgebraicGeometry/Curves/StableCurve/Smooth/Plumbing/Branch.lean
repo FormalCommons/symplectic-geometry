@@ -66,7 +66,9 @@ This file goes on from there:
   homogeneous coordinates of the marks: near `((0, 0), m₀)`, vectors of marks that are
   independent at `((0, 0), m₀)` stay independent
   (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero`); for `m₀`
-  the coordinates of the marks in `y`, so do those of marks with distinct projections
+  the coordinates of the marks in `y`, so do those of two marks with distinct projections
+  (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne`), and, for
+  finitely many marks, uniformly in them
   (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero`), and the cross ratios
   of the marks on the components `crossRatioComponent C q`
   (`TreeCurve.branchCrossRatios`) lie, for a stable tree and invertible `Z`, in
@@ -755,6 +757,29 @@ theorem eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero {R :
   simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
     branchMatrix_mul_one_fin_two] using h
 
+/-- **Two marks with distinct projections have independent vectors near `((0, 0), m₀)`.** Let
+`y` be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such
+that two special points of one component with dependent coordinates are equal, and let
+`m₀ j = y (.inr j)`. If the marks of `i` and `j` project to distinct points of `v`, then for all
+`((σ, τ), m)` near `((0, 0), m₀)` their vectors on `v`, for the moved coordinate matrices
+`Z e * !![1, σ e; 0, 1]`, the gluing parameters `τ` and the coordinates `m`, are the rows of a
+matrix of nonzero determinant. -/
+theorem eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne {K : Type*}
+    [Field K] [TopologicalSpace K] [IsTopologicalRing K] [T1Space K]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) {v : C.V} {i j : L}
+    (h : C.pointToward v i ≠ C.pointToward v j) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → K) × (C.Flag → K)), fun j ↦ y (.inr j)),
+      (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v i,
+        C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v j]).det ≠
+          0 := by
+  refine C.eventually_det_markVector_ne_zero
+    ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd ?_
+  simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
+    branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h
+
 /-- **Marks with distinct projections have independent vectors near `((0, 0), m₀)`.** Let `y`
 be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such that
 two special points of one component with dependent coordinates are equal, and let
@@ -773,8 +798,9 @@ theorem eventually_det_markVector_branchMatrix_moved_ne_zero {K : Type*} [Field 
       (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v i,
         C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v j]).det ≠
           0 :=
-  (C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero Z _).mono
-    fun _ hp v i j h ↦ hp v i j (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h)
+  eventually_all.2 fun _ ↦ eventually_all.2 fun _ ↦ eventually_all.2 fun _ ↦
+    eventually_imp_distrib_left.2
+      (C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne y hy hZ)
 
 /-- **The denominators of the cross ratios for the branch matrices do not vanish near `0`.** For
 coordinate matrices `Z` and homogeneous coordinates `m` of the marks, if the denominator of the
