@@ -46,7 +46,9 @@ isomorphisms together.
 * `TopologicalSpace.Opens.sheafRestrictStalkIso`: for a point `x` of `U`, the stalk at `x` of the
   restriction of a sheaf to `U` is isomorphic to its stalk at `x`, compatibly with germs
   (`germ_sheafRestrictStalkIso_hom`, `germ_sheafRestrictStalkIso_inv`) and naturally in the sheaf
-  (`sheafRestrictStalkIso_hom_naturality`).
+  (`sheafRestrictStalkIso_hom_naturality`). Read through `TopCat.Presheaf.stalkPushforward` and
+  `sheafRestrictStalkIso`, the stalk map at `x` of the unit of `sheafRestrictPushforwardAdjunction`
+  is the identity (`stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom`).
 * `TopologicalSpace.Opens.sheafRestrictStalkMap`: the map on stalks at a point of `U` induced by a
   morphism of the restrictions of two sheaves to `U`, read through `sheafRestrictStalkIso`. It
   acts on germs as the morphism acts on sections (`germ_sheafRestrictStalkMap`), and for the
@@ -236,6 +238,28 @@ theorem sheafRestrictStalkIso_hom_naturality {F G : X.Sheaf C} (φ : F ⟶ G) (x
   -- `F` and `G` over `W`, which are those of `F` and `G` over the image of `W` only by unfolding
   -- `Opens.sheafRestrict`
   rfl
+
+/-- At a point `x` of `U`, the map on stalks of the unit `F ⟶ ι_* ι^* F` of
+`sheafRestrictPushforwardAdjunction`, followed by `TopCat.Presheaf.stalkPushforward` for `ι` and
+the restriction `ι^* F`, and by `sheafRestrictStalkIso`, is the identity of the stalk of `F` at
+`x`. -/
+@[reassoc]
+theorem stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom (F : X.Sheaf C)
+    (x : U) :
+    (TopCat.Presheaf.stalkFunctor C (x : X)).map
+        ((U.sheafRestrictPushforwardAdjunction C).unit.app F).hom ≫
+      TopCat.Presheaf.stalkPushforward C U.ofHomVal (U.sheafRestrict.obj F).obj x ≫
+      (U.sheafRestrictStalkIso F x).hom = 𝟙 _ := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
+  refine Eq.trans ?_ (Category.comp_id _).symm
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc]
+  -- `erw`: the point `ι x` of the pushforward is `x` only by unfolding `Opens.ofHomVal`
+  erw [TopCat.Presheaf.stalkPushforward_germ_assoc]
+  rw [sheafRestrictPushforwardAdjunction_unit_app_hom_app]
+  -- `erw`: the sections of `F|_U` over `ι⁻¹ V` are those of `F` over the image of `ι⁻¹ V` only by
+  -- unfolding `Opens.sheafRestrict`, and the two `eqToHom`s are identities for the same reason
+  erw [germ_sheafRestrictStalkIso_hom, eqToHom_refl, Category.comp_id, Category.comp_id]
+  exact TopCat.Presheaf.germ_res F.presheaf _ _ _
 
 /-- The map on stalks at a point `x` of `U` induced by a morphism `φ` of the restrictions of `F`
 and `G` to `U`, read as a map from the stalk of `F` at `x` to the stalk of `G` at `x` through
