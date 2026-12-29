@@ -132,10 +132,8 @@ theorem mul_opNorm_le_norm_of_mul_le_apply (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2
 theorem eq_zero_iff_eq_zero_of_mul_le_apply {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {ℓ : V →L[ℝ] ℝ} {v : V} (hc : 0 < c) (h : c * (‖v‖ ^ 2 + ‖ℓ‖ ^ 2) ≤ ℓ v) :
     ℓ = 0 ↔ v = 0 :=
-  ⟨fun hℓ ↦ (norm_le_zero_iff (a := v)).1 <| nonpos_of_mul_nonpos_right
-      (by simpa [hℓ] using mul_norm_le_opNorm_of_mul_le_apply h) hc,
-    fun hv ↦ (norm_le_zero_iff (a := ℓ)).1 <| nonpos_of_mul_nonpos_right
-      (by simpa [hv] using mul_opNorm_le_norm_of_mul_le_apply h) hc⟩
+  ⟨TauCeti.eq_zero_of_mul_norm_le_norm hc (mul_norm_le_opNorm_of_mul_le_apply h),
+    TauCeti.eq_zero_of_mul_norm_le_norm hc (mul_opNorm_le_norm_of_mul_le_apply h)⟩
 
 /-- If `κ * (‖a‖² + (ℓ e)²) ≤ r` for every `e` with `‖e‖ ≤ 1`, then
 `κ * (‖a‖² + ‖ℓ‖²) ≤ r`. -/

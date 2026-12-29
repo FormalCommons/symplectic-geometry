@@ -13,21 +13,20 @@ import TauCeti.Topology.VectorBundle.ZeroSection
 # Zero sets of continuous sections
 
 For a topological vector bundle `E → B` and a map `b : M → B`, a section of `E` along `b` that
-is continuous and nonzero at a point is nonzero near it, so the set of points where a continuous
-section vanishes is closed in `M`. The first statement is derived from Tau Ceti's
+is continuous and nonzero at a point is nonzero near it. This is derived from Tau Ceti's
 `TauCeti.isOpen_zeroSectionCompl`, the openness of the set of nonzero vectors. It extends Tau
 Ceti's `ContinuousAt.eventually_section_ne_zero`, the case `b = id`, to sections along a map.
 
-The closedness argument adapts the one in the proof of Tau Ceti's
-`TauCeti.finite_sectionZero_of_contMDiff`.
+The zero set of a continuous section along a map is closed in `M` by Tau Ceti's
+`Continuous.isClosed_setOf_snd_eq_zero`, applied to `fun y ↦ ⟨b y, s y⟩`. This file derives
+compactness and properness statements for zero sets from it.
 
 ## Main results
 
 * `VectorBundle.eventually_ne_zero`: a section along a map that is continuous and nonzero at a
   point is nonzero near it;
-* `VectorBundle.isClosed_setOfPred_eq_zero`: the zero set of a continuous section along a map is
-  closed;
-* `VectorBundle.compactSpace_setOfPred_eq_zero`: so it is compact when the source of the map is.
+* `VectorBundle.compactSpace_setOfPred_eq_zero`: the zero set of a continuous section along a map
+  is compact when the source of the map is;
 * `VectorBundle.isProperMap_fst_comp_coe_setOfPred_eq_zero`: for a continuous family `s t` of
   sections over a compact base `B`, the projection `(t, x) ↦ t` from the zero set of the family
   in `T × B` is proper.
@@ -61,19 +60,10 @@ theorem eventually_ne_zero {b : M → B} {s : ∀ y, E (b y)} {x : M}
 variable (𝕜) in
 include 𝕜 in
 /-- The zero set of a continuous section of a topological vector bundle along a map
-`b : M → B` is closed in `M`. -/
-theorem isClosed_setOfPred_eq_zero {b : M → B} {s : ∀ y, E (b y)}
-    (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) : IsClosed {x | s x = 0} := by
-  rw [← isOpen_compl_iff, isOpen_iff_eventually]
-  exact fun x hx ↦ eventually_ne_zero 𝕜 hs.continuousAt hx
-
-variable (𝕜) in
-include 𝕜 in
-/-- The zero set of a continuous section of a topological vector bundle along a map
 `b : M → B`, with `M` compact, is a compact space. -/
 theorem compactSpace_setOfPred_eq_zero [CompactSpace M] {b : M → B} {s : ∀ y, E (b y)}
     (hs : Continuous fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) : CompactSpace {x | s x = 0} :=
-  (isClosed_setOfPred_eq_zero 𝕜 hs).isClosedEmbedding_subtypeVal.compactSpace
+  (hs.isClosed_setOf_snd_eq_zero 𝕜).isClosedEmbedding_subtypeVal.compactSpace
 
 variable (𝕜) in
 include 𝕜 in
@@ -85,8 +75,8 @@ theorem isProperMap_fst_comp_coe_setOfPred_eq_zero {T : Type*} [TopologicalSpace
     [CompactSpace B] {s : T → ∀ x, E x}
     (hs : Continuous fun p : T × B ↦ TotalSpace.mk' F p.2 (s p.1 p.2)) :
     IsProperMap fun z : ↥{p : T × B | s p.1 p.2 = 0} ↦ (z : T × B).1 :=
-  isProperMap_fst_of_compactSpace.comp (isClosed_setOfPred_eq_zero 𝕜 (b := Prod.snd)
-    (s := fun p : T × B ↦ s p.1 p.2) hs).isClosedEmbedding_subtypeVal.isProperMap
+  isProperMap_fst_of_compactSpace.comp
+    (hs.isClosed_setOf_snd_eq_zero 𝕜).isClosedEmbedding_subtypeVal.isProperMap
 
 variable (𝕜) in
 include 𝕜 in

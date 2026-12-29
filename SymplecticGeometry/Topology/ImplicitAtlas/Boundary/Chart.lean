@@ -127,10 +127,8 @@ theorem regLocusDim_eq_regLocusDim
 `halfSpaceFunctionalOrZero (regLocusDim J)` (`regLocusDim_mono`). -/
 theorem halfSpaceFunctionalOrZero_regLocusDim_ne_zero_of_subset {I J : Finset A} (h : I ⊆ J)
     (hf : halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim I) ≠ 0) :
-    halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0 := by
-  rw [halfSpaceFunctionalOrZero_ne_zero_iff] at hf ⊢
-  have := 𝒜.regLocusDim_mono h
-  omega
+    halfSpaceFunctionalOrZero.{w} (𝒜.regLocusDim J) ≠ 0 :=
+  halfSpaceFunctionalOrZero_ne_zero_of_le (𝒜.regLocusDim_mono h) hf
 
 /-- At a regular point, the atlas's product model at `J = I` is a chart of dimension `d + m_I`,
 either missing the boundary or a half-space chart in which the boundary is `x₀ = 0`. -/

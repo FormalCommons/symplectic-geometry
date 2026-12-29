@@ -255,8 +255,7 @@ virtual orientation sheaf with the sheaves on the charts, compatible with the ma
 charts. -/
 noncomputable def virtualOrientationSheafChartIso (h : 𝒜.IsLocallyOrientable) (I : Finset A) :
     (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj (𝒜.virtualOrientationSheaf k) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I) :=
+      𝒜.regZeroSetTwistedOrientationSheaf k I :=
   (Sheaf.pullbackCompIsoOfEq _ (𝒜.regZeroSetToBase_def I).symm).symm.app
     (𝒜.virtualOrientationSheaf k) ≪≫
     (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).mapIso
@@ -293,9 +292,7 @@ theorem stalkFunctor_map_virtualOrientationSheafChartIso_hom_stalkPullbackIso_ho
         ((Sheaf.stalkPullbackIso (ModuleCat k) (𝒜.regZeroSetToBase I)
           (𝒜.virtualOrientationSheaf k) y).hom
             ((𝒜.virtualOrientationSheaf k).presheaf.germ U _ hy σ)) =
-      (TopCat.Sheaf.presheaf ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I))).germ
+      (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)).germ
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
           ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)) y
           ((𝒜.map_regZeroSetToBase_obj I U).le hy)
@@ -304,9 +301,7 @@ theorem stalkFunctor_map_virtualOrientationSheafChartIso_hom_stalkPullbackIso_ho
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)
             ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op _)
               ((𝒜.virtualOrientationSheafπ k I).hom.app (op U) σ)) :
-          ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-              (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+          (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
             (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
               ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) := by
   -- on stalks, `pullbackCompIsoOfEq` is the identification of the stalks at the equal points
@@ -359,9 +354,7 @@ theorem stalkFunctor_map_pullback_map_virtualOrientationSheafChartIso_hom_stalkP
             (𝒜.virtualOrientationSheaf k) (f z)).hom
             ((𝒜.virtualOrientationSheaf k).presheaf.germ U _ hy σ))) =
       (Sheaf.stalkPullbackIso (ModuleCat k) f _ z).hom
-        ((TopCat.Sheaf.presheaf ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I))).germ
+        ((TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)).germ
           ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)) (f z)
             ((𝒜.map_regZeroSetToBase_obj I U).le hy)
@@ -370,9 +363,7 @@ theorem stalkFunctor_map_pullback_map_virtualOrientationSheafChartIso_hom_stalkP
               ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)
               ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op _)
                 ((𝒜.virtualOrientationSheafπ k I).hom.app (op U) σ)) :
-            ((sheafCompose _
-              (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-                (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+            (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
               (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
                 ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U))))) := by
   -- the pullback of a morphism acts on stalks as the morphism does
@@ -506,8 +497,7 @@ the virtual orientation sheaf and `virtualOrientationSheafChartIso`, it is
 noncomputable def footprintPullbackIsoOfChartIso {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -530,8 +520,7 @@ map, of `TopCat.Sheaf.pullbackCompIsoOfEq` followed by `φ`, followed by
 theorem footprintPullbackIsoOfChartIso_def {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -558,8 +547,7 @@ along `q`, restricted from `q⁻¹ U` to the equal open set `p⁻¹ (ι⁻¹ U)`
 theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_apply
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -571,13 +559,10 @@ theorem coe_invariantPushforwardObjEquiv_footprintPullbackIsoOfChartIso_hom_app_
             ((𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom.hom.app _
               ((Sheaf.pullbackPushforwardUnit (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))
                 F).app (op U) σ))) :
-        ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+        (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)).obj.map
+      (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.map
         (homOfLE (𝒜.map_regZeroSetToBase_obj I U).ge).op
         (φ.hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase I)).obj U))
           ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ)) := by
@@ -627,8 +612,7 @@ of `σ` along `q`, restricted from `q⁻¹ U` to the equal open set `p⁻¹ (ι�
 theorem coe_invariantPushforwardObjEquiv_homEquiv_footprintPullbackIsoOfChartIso_hom_app_apply
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -642,13 +626,10 @@ theorem coe_invariantPushforwardObjEquiv_homEquiv_footprintPullbackIsoOfChartIso
             ((((Sheaf.pullbackPushforwardAdjunction _
               (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).homEquiv _ _)
                 (𝒜.footprintPullbackIsoOfChartIso k φ hφ).hom).hom.app (op U) σ))) :
-        ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+        (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)).obj.map
+      (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.map
         (homOfLE (𝒜.map_regZeroSetToBase_obj I U).ge).op
         (φ.hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase I)).obj U))
           ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ)) := by
@@ -668,9 +649,7 @@ theorem injective_coe_invariantPushforwardObjEquiv_chartOrientationSheaf (I : Fi
       ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
           (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) V
           ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op V) t) :
-        ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+        (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V))) := by
   intro a b hab
   have := (EquivariantStructure.invariantPushforwardObjEquiv _ _ _ _).injective (Subtype.ext hab)
@@ -689,8 +668,7 @@ section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ (ι⁻¹ U)`, the image un
 theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom_germ
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -702,13 +680,10 @@ theorem stalkFunctor_map_footprintPullbackIsoOfChartIso_hom_stalkPullbackIso_hom
     (ht : ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
         (𝒜.regZeroSetFootprint_restrictAction I) _
           ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op _) t) :
-        ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+        (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
           (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
             ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj U)))) =
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)).obj.map
+      (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.map
         (homOfLE (𝒜.map_regZeroSetToBase_obj I U).ge).op
         (φ.hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase I)).obj U))
           ((Sheaf.pullbackPushforwardUnit (𝒜.regZeroSetToBase I) F).app (op U) σ))) :
@@ -732,8 +707,7 @@ is `φ`. -/
 theorem pullbackCompIsoOfEq_symm_app_trans_footprintPullbackIsoOfChartIso
     (h : 𝒜.IsLocallyOrientable) {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -757,8 +731,7 @@ footprint map, preceded by `TopCat.Sheaf.pullbackCompIsoOfEq` and followed by
 theorem footprintPullbackIsoOfChartIso_eq_iff (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)} {I : Finset A}
     (φ : (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -806,8 +779,7 @@ of the virtual orientation sheaf are such a family
 equivariant isomorphisms defines a morphism to it (`virtualOrientationSheafHomOfChartIso`). -/
 def IsCompatibleChartIsoFamily {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I)) : Prop :=
+      𝒜.regZeroSetTwistedOrientationSheaf k I) : Prop :=
   ∀ ⦃I J : Finset A⦄ (h : I ⊆ J),
     (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).mapIso (φ J) ≪≫
         𝒜.regZeroSetSliceOrientationIso k h =
@@ -817,8 +789,7 @@ def IsCompatibleChartIsoFamily {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
 
 theorem isCompatibleChartIsoFamily_def {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I)) :
+      𝒜.regZeroSetTwistedOrientationSheaf k I) :
     𝒜.IsCompatibleChartIsoFamily k φ ↔ ∀ ⦃I J : Finset A⦄ (h : I ⊆ J),
       (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).mapIso (φ J) ≪≫
           𝒜.regZeroSetSliceOrientationIso k h =
@@ -847,8 +818,7 @@ descended isomorphisms `footprintPullbackIsoOfChartIso` form a compatible family
 theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -894,12 +864,8 @@ theorem isCompatibleOrientationFamily_homEquiv_footprintPullbackIsoOfChartIso
       (hy : y ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint K))).obj
         ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K)))).obj
           (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))),
-      (TopCat.Sheaf.presheaf ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k K))).germ _ y hy
-        (((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k K)).obj.map
+      (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k K)).germ _ y hy
+        ((𝒜.regZeroSetTwistedOrientationSheaf k K).obj.map
           (homOfLE (𝒜.map_regZeroSetToBase_obj K
             (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)).ge).op
           ((φ K).hom.hom.app (op ((Opens.map (𝒜.regZeroSetToBase K)).obj
@@ -966,8 +932,7 @@ locally orientable atlas, its pullback along `ψ_I` followed by `virtualOrientat
 (`pullback_map_virtualOrientationSheafHomOfChartIso_comp_virtualOrientationSheafChartIso_hom`). -/
 noncomputable def virtualOrientationSheafHomOfChartIso {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -979,8 +944,7 @@ noncomputable def virtualOrientationSheafHomOfChartIso {F : (TopCat.of X).Sheaf 
 
 theorem virtualOrientationSheafHomOfChartIso_def {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -996,8 +960,7 @@ theorem virtualOrientationSheafHomOfChartIso_def {F : (TopCat.of X).Sheaf (Modul
 @[reassoc (attr := simp)]
 theorem virtualOrientationSheafHomOfChartIso_π {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1015,8 +978,7 @@ atlas, the pullback of `virtualOrientationSheafHomOfChartIso` along `ψ_I : Z_I 
 theorem pullback_map_virtualOrientationSheafHomOfChartIso_comp_virtualOrientationSheafChartIso_hom
     (h : 𝒜.IsLocallyOrientable) {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1072,8 +1034,7 @@ these pullbacks detect isomorphisms (`isIso_of_isIso_pullback_regZeroSetToBase_m
 theorem isIso_virtualOrientationSheafHomOfChartIso (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1096,8 +1057,7 @@ the converse holds since these pullbacks determine a morphism
 theorem eq_virtualOrientationSheafHomOfChartIso_iff (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1124,8 +1084,7 @@ and it is the only isomorphism with this property (`existsUnique_virtualOrientat
 noncomputable def virtualOrientationSheafIsoOfChartIso (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1141,8 +1100,7 @@ noncomputable def virtualOrientationSheafIsoOfChartIso (h : 𝒜.IsLocallyOrient
 theorem virtualOrientationSheafIsoOfChartIso_hom (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1158,8 +1116,7 @@ atlas, the pullback of `virtualOrientationSheafIsoOfChartIso` along `ψ_I : Z_I 
 theorem pullback_mapIso_virtualOrientationSheafIsoOfChartIso_trans_virtualOrientationSheafChartIso
     (h : 𝒜.IsLocallyOrientable) {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))
@@ -1189,8 +1146,7 @@ orientation sheaf up to unique isomorphism. -/
 theorem existsUnique_virtualOrientationSheafIso (h : 𝒜.IsLocallyOrientable)
     {F : (TopCat.of X).Sheaf (ModuleCat.{w} k)}
     (φ : ∀ I : Finset A, (Sheaf.pullback _ (𝒜.regZeroSetToBase I)).obj F ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))
+      𝒜.regZeroSetTwistedOrientationSheaf k I)
     (hφ : ∀ I, EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial F _
         (𝒜.regZeroSetToBase_restrictAction I))

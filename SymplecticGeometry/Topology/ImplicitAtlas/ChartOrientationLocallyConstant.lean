@@ -96,8 +96,7 @@ atlas with boundary `𝒜` and a commutative ring `k`, the sheaf `o_(X_I^reg) �
 constant with value `k`. No local orientability is needed. -/
 theorem isLocallyConstantIn_sheafCompose_ihom_regZeroSetOrientationSheaf
     (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (I : Finset A) :
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I)).IsLocallyConstantIn
+    (𝒜.regZeroSetTwistedOrientationSheaf k I).IsLocallyConstantIn
       (Opens.grothendieckTopology (TopCat.of (𝒜.regZeroSet I)))
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   have hZ : (𝒜.regZeroSetOrientationSheaf k I).IsLocallyConstantIn
@@ -138,16 +137,12 @@ theorem bijective_smul_germ_chartOrientationSheaf
     (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) {I : Finset A}
     (V : Opens (TopCat.of (𝒜.footprint I))) (t : (𝒜.chartOrientationSheaf k I).obj.obj (op V))
     (ht : ∀ (z : TopCat.of (𝒜.regZeroSet I)) (hz : ofHom (𝒜.regZeroSetFootprint I) z ∈ V),
-      (k ∙ (TopCat.Sheaf.presheaf ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I))).germ
+      (k ∙ (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)).germ
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) z (Opens.mem_map.2 hz)
         ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
           (𝒜.regZeroSetFootprint_restrictAction I) V
             ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op V) t) :
-          ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-              (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+          (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
             (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V)))) = ⊤)
     (x : TopCat.of (𝒜.footprint I)) (hx : x ∈ V) :
     Function.Bijective fun c : k ↦ c • (𝒜.chartOrientationSheaf k I).presheaf.germ V x hx t := by

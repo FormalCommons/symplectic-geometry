@@ -410,45 +410,49 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
     homologyFunctor_map]
   refine (Iso.inv_comp_eq ((localChainKPresheafHomologyIso (ModuleCat.of k k) M p p
     (sub_self _)).app K)).1 ?_
-  rw [Iso.app_inv]
-  refine ModuleCat.hom_ext (LinearMap.ext fun (v : localHomology (A := ModuleCat.{w} k)
-    (ModuleCat.of k k) (K.unop : Set M) p) ↦ ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
-  have hl : baseChangeOrientationModuleLocalHomologyEquiv k F l =
-      baseChangeOrientationModuleEquivSelf F k l •
-        baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()) := by
-    rw [← LinearEquiv.map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
-  refine (relativeConeOrientationLineCross_app_apply k F N p K _ l).trans ?_
-  refine (congrArg (_ • ·) (ConcreteCategory.congr_hom
-    (localChainKPresheafHomologyIso_inv_app_comp_inr_comp_zeroSectionCross k F N p K) v)).trans ?_
-  have hfin : ∀ {Y : ModuleCat.{w} k} (B : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-      ({(0 : F)} ×ˢ (K.unop : Set M)) (finrank ℝ F + p) ⟶ Y),
-      (baseChangeOrientationModuleEquivSelf F k l * ((-1 : ℤ) : k) ^ (finrank ℝ F * p)) •
-        ((((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫
-          (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
-          (baseChangeOrientationModuleLocalHomologyEquiv k F
-            (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
-          localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set M) (finrank ℝ F) p)) ≫ B).hom v =
-      B.hom ((localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set M) (finrank ℝ F) p).hom
-        (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ v)) := by
-    intro Y B
-    rw [hl, ← TensorProduct.smul_tmul', LinearMap.map_smul, LinearMap.map_smul,
-      Preadditive.zsmul_comp, ModuleCat.hom_zsmul, LinearMap.smul_apply, ← Int.cast_smul_eq_zsmul k,
-      smul_smul, mul_assoc, Int.cast_pow, Int.cast_neg, Int.cast_one, ← mul_pow, neg_one_mul,
-      neg_neg, one_pow, mul_one, ModuleCat.hom_comp, LinearMap.comp_apply]
-    congr 2
-    simp
-  refine (hfin _).trans ?_
-  -- `exact`: both sides apply composites of linear maps to elements, and the objects between the
-  -- maps of each composite agree only by unfolding (`Compacts.map z _ K` is `z '' K`), so
-  -- `ModuleCat.comp_apply` and `ModuleCat.ihom_map_hom_apply` cannot be used by `rw`.
-  exact (congrArg (fun y ↦ ((localChainKPresheafHomologyIso (ModuleCat.of k k) (F × M)
-    (finrank ℝ F + p) (finrank ℝ F + p) (by push_cast; ring)).inv.app
-      (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop)) ≫
-    homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) (univ ×ˢ N)
-      (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).app
-      (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
-        K.unop))) 0).hom y)
-    (orientationLineCrossKPresheafHom_app_apply k F M p K.unop v l)).symm
+  -- The sign `(-1)^(b p)` of the definition cancels that of the cross product on the relative term.
+  have E := congrArg (((-1 : ℤ) ^ (finrank ℝ F * p)) • ·)
+    (localChainKPresheafHomologyIso_inv_app_comp_inr_comp_zeroSectionCross k F N p K)
+  have hs {A B C : ModuleCat.{w} k} (f : A ⟶ B) (g : B ⟶ C) :
+      ((-1 : ℤ) ^ (finrank ℝ F * p)) • ((((-1 : ℤ) ^ (finrank ℝ F * p)) • f) ≫ g) = f ≫ g := by
+    rw [Preadditive.zsmul_comp, smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul]
+  replace E := E.trans (hs _ _)
+  -- Precomposition with `f` of `X ⟶ Hom_k(L, X)` given by the coordinate `L ≅ k`.
+  have hU {X Y : ModuleCat.{w} k} (f : X ⟶ Y) :
+      f ≫ curry ((baseChangeOrientationModuleIsoUnit F k).hom ▷ Y ≫ (λ_ Y).hom) =
+        curry ((baseChangeOrientationModuleIsoUnit F k).hom ▷ X ≫ (λ_ X).hom ≫ f) := by
+    rw [← curry_natural_left, whisker_exchange_assoc]
+    -- `exact`: the target of the coordinate is `ModuleCat.of k k`, which is `𝟙_ (ModuleCat k)` of
+    -- `leftUnitor_naturality` only by unfolding.
+    exact congrArg (fun h ↦ curry (_ ≫ h)) (leftUnitor_naturality f)
+  rw [Iso.app_inv, relativeConeOrientationLineCross_app, unitIsoSelf_inv, curry_pre_app,
+    orientationLineCrossKPresheafHom_app]
+  -- Terms rather than `rw`: the components of `relativeConeOrientationLineCross` are typed by the
+  -- values of the pullback along `z` and of `homologyFunctor`, and the right side of `E` by local
+  -- homology groups at `Compacts.map z _ K`; they agree only by unfolding.
+  refine (congrArg (_ ≫ ·) (Preadditive.comp_zsmul _ _ _)).trans
+    ((Preadditive.comp_zsmul _ _ _).trans ?_)
+  refine (congrArg (_ • ·) ((congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans
+    (Category.assoc _ _ _).symm)).trans ?_
+  refine (Preadditive.zsmul_comp _ _ _).symm.trans ((congrArg (· ≫ _) E).trans ((hU _).trans ?_))
+  refine Eq.trans ?_ (curry_natural_right (C := ModuleCat.{w} k) _ _)
+  refine congrArg curry ?_
+  -- The coordinate `L ≅ k`, followed by `c ↦ c • [g]`, is the identification of `L` with local
+  -- homology.
+  have hb : (baseChangeOrientationModuleIsoUnit F k).hom ▷ localHomology (A := ModuleCat.{w} k)
+        (ModuleCat.of k k) (K.unop : Set M) p ≫ (λ_ _).hom ≫ (λ_ _).inv ≫
+        ModuleCat.ofHom (LinearMap.toSpanSingleton k _
+          (baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()))) ▷
+          _ =
+      ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷ _ := by
+    rw [Iso.hom_inv_id_assoc, ← comp_whiskerRight]
+    congr 1
+    ext l
+    simp [← LinearEquiv.map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+  simp only [Category.assoc]
+  -- `exact`: `hb` is typed by `localHomology` at `K`, and the goal by the values of
+  -- `localHomologyKPresheaf`, which are those groups only by unfolding.
+  exact (reassoc_of% hb) _
 
 /-- The cross product with the class of `SymplecticGeometry.orientationCycle`, scaled by the
 coordinate of `l`, is the cross product with the class that `l` gives. -/

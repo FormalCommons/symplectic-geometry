@@ -1557,9 +1557,8 @@ definition of the Gromov topology.
 
 The theorem takes the hypotheses of `isOpen_range_footprintMap` (the
 smooth family `hJ`, `HasTransitions 𝒰`, `F` finite-dimensional,
-`I.Boundaryless`, `M` pseudo-metrizable and Hausdorff), with `P` a real
-normed space where that theorem allows a manifold, and, for the charts
-of steps 1 and 2, `IsUnfoldingCover 𝒰`.
+`I.Boundaryless`, `M` pseudo-metrizable and Hausdorff) and, for the
+charts of steps 1 and 2, `IsUnfoldingCover 𝒰`.
 It does not take
 `DeligneMumfordHypothesis g n`, pseudo-metrizable total spaces of charts
 (#24241) or unfoldings of every
@@ -1861,7 +1860,7 @@ and *Virtual fundamental class*.
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
 - `atlas_isLocallyOrientable (o : GluingOrientation
-  (atlas …).toImplicitAtlasWithBoundary k) [Nontrivial k]`: the atlas is
+  (atlas …).toImplicitAtlasWithBoundary k) [Nontrivial k] (hΓ : …)`: the atlas is
   locally orientable, a consequence of the orientation data, as Pardon
   draws it from Proposition 9.2.6 (iii). Trivial stabilizers
   (`TauCeti.ImplicitAtlas.isLocallyOrientable_of_forall_eq_one`) are not
@@ -1877,9 +1876,8 @@ and *Virtual fundamental class*.
   `hΓ`: if for every `I` the sheaf of
   `regZeroSetOrientationEquivariantStructure 𝒜 k I` has a section over
   `Z_I` that is invariant under $\Gamma_I$ and whose germ spans the stalk
-  at each point (what the three fields `orientation`,
-  `span_germ_orientation` and `orientation_mem_invariantSubmodule` below
-  give), then `𝒜` is locally orientable. At a regular zero `x` fixed by
+  at each point (what the fields `orientation` and
+  `span_germ_orientation` below give), then `𝒜` is locally orientable. At a regular zero `x` fixed by
   `g`, the germ there is fixed by `g`. Since `k ⊗ o_(E_I)` is free of
   rank one, the stalk of the twisted sheaf at `x` is the module of linear
   maps `φ` from it to the stalk of `orientationSheaf k (X_I^reg)` at `x`,
@@ -1894,25 +1892,26 @@ and *Virtual fundamental class*.
   `Thickening/Unfoldable.lean`, all of which the declarations of
   `Topology/ImplicitAtlas/OrientationSheaf.lean`, `Topology/ImplicitAtlas/OverlapOrientation.lean` and
   `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` ask for in the universe
-  of `k`) in which the orders of the groups are invertible, and an
-  implicit atlas with boundary `𝒜` on `moduli Jfam g n β` with the data
-  of `Gromov.lean`: `atlasWithBoundary`,
-  or `(atlas …).toImplicitAtlasWithBoundary` for `P = PUnit`. The regular
+  of `k`), and an
+  implicit atlas with boundary `𝒜`, stated for any such atlas and used
+  for `atlasWithBoundary`
+  and `(atlas …).toImplicitAtlasWithBoundary` for `P = PUnit`. The regular
   locus $X_I^{\rm reg}$ has the charts
   `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` of the atlas's
   product model at `J = I`, half-space charts at the boundary, and the
   orientation line of `E_I` is Tau Ceti's `TauCeti.orientationModule` of
   `∀ α : I, UnfoldableDatum.E α` over `k`, with the action of $\Gamma_I$
   through `Representation.orientation`. A structure, with:
-  - `orientation I`: a section over all of `Z_I` of the sheaf of
+  - `orientation I`: a section over all of `Z_I`, invariant under
+    $\Gamma_I$ (an element of `invariantSubmodule`,
+    `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`),
+    of the sheaf of
     `regZeroSetOrientationEquivariantStructure 𝒜 k I`, the orientation
     sheaf of $X_I^{\rm reg}$ tensored with the dual orientation line of
     `E_I`, restricted to the regular zero set `Z_I`;
   - `span_germ_orientation`: its germ at each point spans the stalk, so it
     is an isomorphism of $\mathfrak o_{X_I^{\rm reg}}$ with
     $\mathfrak o_{E_I}$ on `Z_I`;
-  - `orientation_mem_invariantSubmodule`: it is invariant under
-    $\Gamma_I$ (`mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`);
   - `chartOrientationSheafIso_orientation`: for `h : I ⊆ J`,
     `chartOrientationSheafIso 𝒜 k h` maps the section of
     `chartOrientationSheaf 𝒜 k I` that `orientation I` gives
