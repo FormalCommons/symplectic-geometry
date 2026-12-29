@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.PairCorrection
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.SummedPair
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # The summed pair at its base points
@@ -194,9 +195,9 @@ theorem eventually_zeroOnePart_eq_zero_and_injective_add_sum
   rw [hv.1, map_zero] at e₁
   rw [hv.2, map_zero] at e₂
   have hm := hlow (x i) h0 (mvfderiv I (D.chart k (x i)) (x i) v)
-  rw [ContinuousLinearMap.prod_apply, ← e₁, ← e₂, Prod.mk_zero_zero, norm_zero] at hm
+  rw [ContinuousLinearMap.prod_apply, ← e₁, ← e₂] at hm
   have hm0 : mvfderiv I (D.chart k (x i)) (x i) v = 0 :=
-    norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right hm hη)
+    TauCeti.eq_zero_of_mul_norm_le_norm hη hm Prod.mk_zero_zero
   rw [← D.mfderiv_chart_symm_zero_apply_mvfderiv_apply hk (x i) v, hm0]
   exact map_zero _
 

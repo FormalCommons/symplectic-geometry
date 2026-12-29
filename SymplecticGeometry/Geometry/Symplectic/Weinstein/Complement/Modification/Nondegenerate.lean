@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Transversalit
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Modification.CentreDel
 import SymplecticGeometry.Geometry.Manifold.Morse.Hessian
 import SymplecticGeometry.Analysis.SpecialFunctions.Pow.Asymptotics
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # The change near a zero of `∇′s`: the critical point at the centre
@@ -347,9 +348,8 @@ theorem exists_isManifoldNondegenerateCriticalPoint_change
   have hinj : Function.Injective (fderiv ℝ (D.delReading k a
       (s₁ k - c⁻¹ • D.criticalPointCorrection k a r 0 (D.peakPair k a c (s₁ k)))) 0) := by
     refine (injective_iff_map_eq_zero _).2 fun v hv ↦ ?_
-    have h := hCk a ha r hr (hrr.trans (min_le_left _ _)) v
-    rw [hv, norm_zero] at h
-    exact norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right h (sub_pos.2 hηk))
+    exact TauCeti.eq_zero_of_mul_norm_le_norm (sub_pos.2 hηk)
+      (hCk a ha r hr (hrr.trans (min_le_left _ _)) v) hv
   -- The complex bilinear form `q v w = (1 / 2) * (v ⬝ᵥ Q *ᵥ w)` of the Hessian `Q`.
   set H := D.quotientHessian k a (D.peakPair k a c (s₁ k))
   set q : EuclideanSpace ℂ ι →L[ℂ] EuclideanSpace ℂ ι →L[ℂ] ℂ :=
