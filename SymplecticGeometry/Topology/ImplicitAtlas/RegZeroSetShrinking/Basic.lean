@@ -142,24 +142,13 @@ theorem coe_regZeroSetFootprint_regZeroSetMap (I : Finset A) (x : 𝒜'.regZeroS
     ← S.baseHomeomorph_thickeningMap, S.thickeningMap_footprintMap_mk]
   simp only [coe_regZeroSetMap_apply, coe_regLocusMap_apply]
 
-/-- The map `Z'_I → Z_I` intertwines the actions of `g ∈ Γ_I` on the two regular zero sets. -/
-theorem regZeroSetMap_restrictAction (I : Finset A) (g : (α : I) → Γ α)
-    (x : TopCat.of (𝒜'.regZeroSet I)) :
-    S.regZeroSetMap I
-        (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I) (𝒜'.regZeroSet I)
-          (𝒜'.mapsTo_regLocusAct_regZeroSet I) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (S.regZeroSetMap I x) := by
-  refine Subtype.ext ?_
-  rw [coe_regZeroSetMap_apply, restrictAction_apply_coe, restrictAction_apply_coe,
-    coe_regZeroSetMap_apply, regLocusMap_regLocusAct]
-
 end
 
 /-! ### The inclusions of the regular zero sets
 
 A square of morphisms of `TopCat` asks the thickenings of the two atlases to live in one
-universe. -/
+universe. The equivariance of `Z'_I → Z_I` follows from it, by
+`TopCat.restrictAction_comp_apply_of_comm`. -/
 
 section
 
@@ -182,6 +171,18 @@ theorem ofHom_subtypeVal_comp_regLocusMap (I : Finset A) :
   ext x
   simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
     coe_regZeroSetMap_apply]
+
+/-- The map `Z'_I → Z_I` intertwines the actions of `g ∈ Γ_I` on the two regular zero sets. -/
+theorem regZeroSetMap_restrictAction (I : Finset A) (g : (α : I) → Γ α)
+    (x : TopCat.of (𝒜'.regZeroSet I)) :
+    S.regZeroSetMap I
+        (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I) (𝒜'.regZeroSet I)
+          (𝒜'.mapsTo_regLocusAct_regZeroSet I) g x) =
+      restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (S.regZeroSetMap I x) :=
+  restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (p := ofHom (S.regLocusMap I))
+    (S.regLocusMap_regLocusAct I) _ (𝒜.mapsTo_regLocusAct_regZeroSet I)
+    (S.ofHom_subtypeVal_comp_regLocusMap I) g x
 
 end
 

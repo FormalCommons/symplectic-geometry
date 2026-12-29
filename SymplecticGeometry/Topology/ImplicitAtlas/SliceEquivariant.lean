@@ -107,10 +107,9 @@ theorem ofHom_regZeroSetSliceInclusion_restrictAction {I J : Finset A} (h : I �
           (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g x) =
       restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regLocusSlice h)
         (𝒜.mapsTo_regLocusAct_regLocusSlice h) g (ofHom (𝒜.regZeroSetSliceInclusion h) x) :=
-  Subtype.ext <| by
-    simp only [ConcreteCategory.hom_ofHom, coe_regZeroSetSliceInclusion_apply,
-      restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus J)),
-      restrictAction_apply_coe (Y := TopCat.of (𝒜.regZeroSet J))]
+  restrictAction_comp_apply_of_comm (π := MonoidHom.id _)
+    (ofHom_subtypeVal_restrictAction (Y := TopCat.of (𝒜.regLocus J)) _ _ _) _
+    (𝒜.mapsTo_regLocusAct_regLocusSlice h) (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) g x
 
 /-- **The slice comparison over the regular zeros is `Γ_J`-equivariant**, for `I ⊆ J`: the
 isomorphism `regZeroSetSliceNormalOrientationIso` intertwines the action of `Γ_J` on the
