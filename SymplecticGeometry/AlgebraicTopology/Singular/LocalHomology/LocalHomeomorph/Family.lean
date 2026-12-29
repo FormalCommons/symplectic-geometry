@@ -11,7 +11,6 @@ public import Mathlib.Topology.CompactOpen
 public import Mathlib.Topology.IsLocalHomeomorph
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalDegreeFibre
-import SymplecticGeometry.Topology.IsLocalHomeomorph
 
 /-!
 # Continuous families of local homeomorphisms are injective on a common neighbourhood

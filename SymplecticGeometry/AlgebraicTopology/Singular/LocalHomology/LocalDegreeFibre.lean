@@ -46,6 +46,11 @@ value `y` equally often in `U`.
 * `TauCeti.HomologicalOrientation.exists_preimage_singleton_inter_eq_singleton`: on a set with
   compact closure whose frontier misses the fibre, a local degree of `1` or `-1` means that the
   fibre in `U` is a single point.
+* `TauCeti.HomologicalOrientation.ncard_preimage_singleton_inter_eq_of_norm_sub_lt`: two local
+  homeomorphisms to `F` that are close on the frontier of a preconnected set `U` with compact
+  closure take the value `y` equally often in `U`.
+* `TauCeti.HomologicalOrientation.subsingleton_preimage_singleton_inter_of_norm_sub_lt`: under the
+  same hypotheses, if the first takes the value `y` at most once in `U`, so does the second.
 
 ## References
 
