@@ -80,7 +80,7 @@ theorem eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain
         proj h (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w) = C.reglueBase hC y Z p.1.1 p.1.2 p.2 := by
   filter_upwards [C.eventually_forall_coe_reglueMove_of_mem_regluePlumbedDomain y hy hZ hC hdet
     hyC hsep, C.eventually_coe_reglueBase y hy hZ hC hdet] with p hM hB v w hw hwP hns
-  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
   refine Subtype.ext <| funext fun q ↦ ?_
   rw [proj_apply, hM v w hw hwP hns z hz, hB, reglueMoveCrossRatios_def,
     branchCrossRatios_markAt_some, reglueCrossRatios_def]
