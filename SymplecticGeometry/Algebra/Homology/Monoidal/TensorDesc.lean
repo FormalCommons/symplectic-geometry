@@ -37,12 +37,6 @@ in place of the whiskerings. Its summands and its naturality are
 latter with the square of linear maps `(c.f n).hom ∘ₗ φ = ψ ∘ₗ TensorProduct.map (a.f p).hom
 (b.f q).hom` on each summand.
 
-For morphisms out of a triple tensor product `(X ⊗ Y) ⊗ Z` of homological complexes of any
-shape with tensor signs, `HomologicalComplex.tensor_tensor_hom_ext` reduces an equation to the
-summands `(X.X p ⊗ Y.X q) ⊗ Z.X r`, and `HomologicalComplex.eq_associator_hom_comp` reduces an
-associativity statement `f = (α_ X Y Z).hom ≫ g` to the identity on those summands that the
-associator of the three objects gives, through Tau Ceti's `HomologicalComplex.ι_ι_associator_hom`.
-
 The morphism is built summand by summand by `HomologicalComplex.mapBifunctorDesc`, and the check
 of the differentials splits the differential of the tensor product into its two parts
 `HomologicalComplex.mapBifunctor.D₁` and `HomologicalComplex.mapBifunctor.D₂`, computed on a
@@ -258,52 +252,5 @@ theorem linearTensorDesc_naturality {K' L' M' : ChainComplex (ModuleCat.{u} R) �
 end ModuleCat
 
 end ChainComplex
-
-namespace HomologicalComplex
-
-variable {C : Type*} [Category* C] [MonoidalCategory C] [Preadditive C]
-  [(curriedTensor C).Additive] [∀ X : C, ((curriedTensor C).obj X).Additive]
-  {I : Type*} [AddMonoid I] {c : ComplexShape I} [c.TensorSigns] [DecidableEq I]
-
--- Mathlib's monoidal structure assumes that tensoring preserves the empty colimit; here this
--- follows from the zero object and the additivity of the tensor product, as in Tau Ceti's
--- `TauCeti/Algebra/Homology/Monoidal/Summand.lean`.
-attribute [local instance] Functor.preservesInitialObject_of_preservesZeroMorphisms
-
-variable [HasZeroObject C] [∀ X₁ X₂ : GradedObject I C, GradedObject.HasTensor X₁ X₂]
-  [∀ X₁ X₂ X₃ : GradedObject I C, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
-  [∀ X₁ X₂ X₃ : GradedObject I C, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
-
-/-- Two morphisms of homological complexes out of `(X ⊗ Y) ⊗ Z` are equal once they agree on
-every summand `(X.X p ⊗ Y.X q) ⊗ Z.X r`, included through `HomologicalComplex.ιTensorObj` twice. -/
-theorem tensor_tensor_hom_ext {X Y Z A : HomologicalComplex C c} {f g : (X ⊗ Y) ⊗ Z ⟶ A}
-    (h : ∀ p q r j (h : p + q + r = j),
-      (ιTensorObj X Y p q (p + q) rfl ▷ Z.X r) ≫ ιTensorObj (X ⊗ Y) Z (p + q) r j h ≫ f.f j =
-        (ιTensorObj X Y p q (p + q) rfl ▷ Z.X r) ≫ ιTensorObj (X ⊗ Y) Z (p + q) r j h ≫ g.f j) :
-    f = g := by
-  ext j : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r hj => ?_
-  have hj' : p + q + r = j := hj
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight X Y Z p q r (p + q) j rfl hj', Category.assoc,
-    Category.assoc]
-  exact h p q r j hj'
-
-/-- A morphism `f` out of `(X ⊗ Y) ⊗ Z` is the associator `(X ⊗ Y) ⊗ Z ≅ X ⊗ (Y ⊗ Z)` followed
-by a morphism `g` out of `X ⊗ (Y ⊗ Z)` once, in all degrees `p`, `q` and `r`, `f` on the summand
-`(X.X p ⊗ Y.X q) ⊗ Z.X r` is the associator of the three objects followed by `g` on the summand
-`X.X p ⊗ (Y.X q ⊗ Z.X r)`. This reduces an associativity statement for morphisms out of a triple
-tensor product of complexes to an identity on homogeneous summands. -/
-theorem eq_associator_hom_comp {X Y Z A : HomologicalComplex C c} {f : (X ⊗ Y) ⊗ Z ⟶ A}
-    {g : X ⊗ (Y ⊗ Z) ⟶ A}
-    (h : ∀ p q r j (h : p + q + r = j),
-      (ιTensorObj X Y p q (p + q) rfl ▷ Z.X r) ≫ ιTensorObj (X ⊗ Y) Z (p + q) r j h ≫ f.f j =
-        (α_ (X.X p) (Y.X q) (Z.X r)).hom ≫ (X.X p ◁ ιTensorObj Y Z q r (q + r) rfl) ≫
-          ιTensorObj X (Y ⊗ Z) p (q + r) j ((add_assoc p q r).symm.trans h) ≫ g.f j) :
-    f = (α_ X Y Z).hom ≫ g :=
-  tensor_tensor_hom_ext fun p q r j hj => by
-    rw [h p q r j hj, comp_f, ι_ι_associator_hom_assoc X Y Z p q r (p + q) (q + r) j rfl rfl hj
-      ((add_assoc p q r).symm.trans hj)]
-
-end HomologicalComplex
 
 end

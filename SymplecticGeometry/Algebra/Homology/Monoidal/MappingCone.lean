@@ -12,6 +12,7 @@ public import SymplecticGeometry.Algebra.Homology.Bifunctor
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.Bifunctor.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
 
@@ -67,9 +68,9 @@ isomorphism on `inr (φ ▷ M)`.
 The isomorphism is also compatible with the associator of a monoidal category of cochain
 complexes (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_associator`): moving `M` and then `N`
 into the cone of `φ` agrees with moving `M ⊗ N` into it, up to the associators of `K` and `L`.
-On the summand `(mappingCone φ)^p ⊗ M^q ⊗ N^r` this uses Tau Ceti's
-`HomologicalComplex.mapBifunctor₁₂.ι_eq_whiskerRight` and `HomologicalComplex.ι_ι_associator_hom`,
-as in `ChainComplex.extendTensorObjExtendZeroIso_associativity`. With the naturality of the
+The proof reduces to the summands `(mappingCone φ)^p ⊗ M^q ⊗ N^r` by
+`HomologicalComplex.eq_associator_hom_comp`, and there uses Tau Ceti's
+`HomologicalComplex.ι_ι_associator_hom` for `K` and `L`. With the naturality of the
 isomorphism, it gives `CochainComplex.mapBifunctorMappingCone₁Iso_hom_map_associativity`: two
 products into mapping cones built from maps of cones agree as soon as their components on `K` and
 on `L` do.
@@ -316,19 +317,15 @@ lemma mapBifunctorMappingCone₁Iso_hom_associator :
           map _ _ (α_ K M N).hom (α_ L M N).hom (associator_naturality_left φ M N) =
       (α_ (mappingCone φ) M N).hom ≫
         (mapBifunctorMappingCone₁Iso (curriedTensor C) φ (M ⊗ N)).hom := by
-  ext n : 1
-  apply mapBifunctor₁₂.hom_ext
-  intro p q r h
-  have h' : p + (q + r) = n := by simp [ComplexShape.r] at h; omega
+  refine eq_associator_hom_comp fun p q r n h => ?_
+  have h' : p + (q + r) = n := by omega
   -- `· ▷ Z` is the component at `Z` of the additive functor `curriedTensor C`.
   have add_whiskerRight {X Y : C} (f g : X ⟶ Y) (Z : C) : (f + g) ▷ Z = f ▷ Z + g ▷ Z := by
     simp only [← curriedTensor_map_app, Functor.map_add, NatTrans.app_add]
   have zero_whiskerRight {X Y : C} (Z : C) : (0 : X ⟶ Y) ▷ Z = 0 := by
     simp only [← curriedTensor_map_app, Functor.map_zero, NatTrans.app_zero]
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ _ _ _ (p + q) n rfl h]
-  simp only [HomologicalComplex.comp_f, assoc]
-  rw [ι_ι_associator_hom_assoc _ _ _ p q r (p + q) (q + r) n rfl rfl h h', ι_whiskerRight_assoc,
-    ← comp_whiskerRight_assoc, ι_mapBifunctorMappingCone₁Iso_hom_f]
+  simp only [HomologicalComplex.comp_f]
+  rw [ι_whiskerRight_assoc, ← comp_whiskerRight_assoc, ι_mapBifunctorMappingCone₁Iso_hom_f]
   simp only [curriedTensor_map_app, add_whiskerRight, add_comp]
   simp only [comp_whiskerRight, assoc]
   -- `φ ▷ M` is `mapBifunctorMap φ (𝟙 M)` by definition; the summand formula for the iso of

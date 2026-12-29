@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod

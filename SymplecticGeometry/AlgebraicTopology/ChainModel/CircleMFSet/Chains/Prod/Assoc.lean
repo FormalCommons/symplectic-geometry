@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Assoc
 public import SymplecticGeometry.Algebra.Homology.Monoidal.Truncate
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleProdAssoc
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.Algebra.Homology.Monoidal.Summand
 
 /-!
