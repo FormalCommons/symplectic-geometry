@@ -574,7 +574,7 @@ private theorem prismFace_spec (n : ℕ) (q : Quotient (plShiftSetoid E n)) (a :
       exact orbitRel.Quotient.mk_prodMk_eq_of_mk_eq (fun _ => rfl)
         ((mk_apply_eq_of_plShiftSetoid_mk_eq_mk (Quotient.out_eq _) x).trans
           (mk_simplicialLift_apply hE n _ x))
-    · intro V hV j hVj b hb
+    · intro V hV j _ b hb
       have hb' : b = 0 := Fin.ext (by rw [hb]; simp)
       rw [plShiftFace_plShiftMap, ← mk_simplicialLift_singularFace,
         (ih _ (simplex_card_sub_one_lt hV) (plShiftFace q V) b).2.2.1 hb', MFSet.singularFace_comp]
@@ -596,7 +596,8 @@ private theorem prismFace_spec (n : ℕ) (q : Quotient (plShiftSetoid E n)) (a :
       (staircaseFace (m + 1) a)))
     (fun i => prismFace hE ⟨⟨_⟩, plShiftFace q (stdSimplexFacet i)⟩
       ⟨if (i.down : ℕ) < a then (a : ℕ) - 1 else a, by
-        show _ < (stdSimplexFacet i).val.card - 1 + 2
+        -- The dimension of the index is a projection of a pair, reduced here for `omega`.
+        change _ < (stdSimplexFacet i).val.card - 1 + 2
         have := hcard i; have := a.isLt; have := i.down.isLt; split_ifs <;> omega⟩)
     (fun i y => mk_out_eq_singularFace q a (coe_stdSimplexFacet i) _ (by rfl) _
       (ih _ (simplex_card_sub_one_lt (stdSimplexFacet_ne_top i)) _ _).1 y)
