@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
+import SymplecticGeometry.Order.Filter.AtTopBot.Sigma
 
 /-!
 # The levels of the chains on the cylinders of trajectories, numbered by one index
@@ -84,8 +85,9 @@ theorem eventually_lt_abs_sub_of_cast_eq (hL : ∀ k, (x k).domain.length = L)
       R < |c (lev j).1 (lev j).2 k - c (lev l).1 (lev l).2 k| := by
   intro j l hjl R
   by_cases hr : (lev j).1 = (lev l).1
-  · filter_upwards [eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq
-      (fun r _ _ ↦ (hchain r).tendsto_sub_of_lt) (lev.injective.ne hjl) hr R] with k hk _ using hk
+  · filter_upwards [(tendsto_abs_sub_atTop_of_ne_of_fst_eq
+      (fun r _ _ ↦ (hchain r).tendsto_sub_of_lt) (lev.injective.ne hjl) hr).eventually_gt_atTop R]
+      with k hk _ using hk
   · exact .of_forall fun k hk ↦ absurd (Fin.cast_injective _ hk) hr
 
 /-- **The limits of the levels, read on the chains of the cylinders.** Let the trajectories `x k`

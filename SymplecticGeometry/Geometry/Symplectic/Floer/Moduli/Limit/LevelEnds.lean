@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.MetricSpace.CylinderStrip
+import SymplecticGeometry.Order.Filter.AtTopBot.Cluster
 
 /-!
 # Chains of levels and the ends of their limit cylinders
@@ -38,12 +39,6 @@ limit, so it is close to `γ j` there too, and `e` is a closed embedding since `
 
 ## Main results
 
-In the namespace `SymplecticGeometry`:
-
-* `eventually_lt_abs_sub_of_tendsto_sub`: shifts that drift apart are eventually more than any `R`
-  apart; `eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq` says the same of two shifts of one
-  family, for shifts given in families.
-
 In the namespace `SymplecticGeometry.IsLevelChain`:
 
 * `tendsto_sub_of_lt`: any two levels `j < j'` drift apart, not only consecutive ones.
@@ -55,11 +50,6 @@ In the namespace `SymplecticGeometry.IsLevelChain`:
   there is one, the loops of `u k` are uniformly close to `γ (j + 1)`.
 * `tendsto_atBot_prod_nhds_toLoop`: the limit `v j` tends to `γ j` at `-∞`.
 * `tendsto_atTop_prod_nhds_toLoop`: the limit `v j` tends to `γ (j + 1)` at `+∞`.
-
-The proofs of `eventually_lt_abs_sub_of_tendsto_sub` and
-`eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq` adapt that of the private lemma
-`tendsto_abs_sub_atTop` of Tau Ceti's
-`TauCeti/Geometry/Symplectic/Floer/PairOfPants/Compactness/TotalEnergy.lean`.
 
 ## References
 
@@ -74,32 +64,6 @@ open Filter Function Topology
 namespace SymplecticGeometry
 
 variable {M F : Type*} [TopologicalSpace M] {K : ℕ}
-
-/-- **Drifting shifts are eventually far apart.** If the shifts `c j` drift apart along `l`, in
-the sense that `c j' k - c j k → +∞` for all `j < j'`, then two distinct `j ≠ j'` eventually have
-shifts more than any given `R` apart. -/
-theorem eventually_lt_abs_sub_of_tendsto_sub {ι α : Type*} [LinearOrder ι] {l : Filter α}
-    {c : ι → α → ℝ} (hc : ∀ j j', j < j' → Tendsto (fun k ↦ c j' k - c j k) l atTop)
-    {j j' : ι} (hjj' : j ≠ j') (R : ℝ) : ∀ᶠ k in l, R < |c j k - c j' k| := by
-  refine Tendsto.eventually_gt_atTop ?_ R
-  rcases hjj'.lt_or_gt with hlt | hlt
-  · simp only [abs_sub_comm (c j _)]
-    exact tendsto_abs_atTop_atTop.comp (hc j j' hlt)
-  · exact tendsto_abs_atTop_atTop.comp (hc j' j hlt)
-
-/-- **Drifting shifts of one family are eventually far apart.** Let shifts `c r j` be given in
-families indexed by `r`, those of each family drifting apart along `l`: `c r j' k - c r j k → +∞`
-for all `j < j'`. Then two distinct indices `a ≠ b` of the same family, `a.1 = b.1`, eventually
-have shifts more than any given `R` apart. -/
-theorem eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq {ι α : Type*} {κ : ι → Type*}
-    [∀ r, LinearOrder (κ r)] {l : Filter α} {c : ∀ r, κ r → α → ℝ}
-    (hc : ∀ r j j', j < j' → Tendsto (fun k ↦ c r j' k - c r j k) l atTop)
-    {a b : Σ r, κ r} (hab : a ≠ b) (hr : a.1 = b.1) (R : ℝ) :
-    ∀ᶠ k in l, R < |c a.1 a.2 k - c b.1 b.2 k| := by
-  obtain ⟨r, j⟩ := a
-  obtain ⟨r', j'⟩ := b
-  obtain rfl : r = r' := hr
-  exact eventually_lt_abs_sub_of_tendsto_sub (hc r) (fun h : j = j' ↦ hab (h ▸ rfl)) R
 
 /-- **A chain of levels.** The shifts `c j k`, for `j = 0, …, K`, form a chain of `K + 1` levels
 on the cylinders `u k`, with the loops `γ j`, for `j = 0, …, K + 1`, measured through `e`, when:
@@ -152,7 +116,7 @@ theorem tendsto_sub_of_lt (h : IsLevelChain e u c γ) {j j' : Fin (K + 1)} (hjj'
 levels `j ≠ j'` eventually have shifts more than any given `R` apart. -/
 theorem eventually_lt_abs_sub (h : IsLevelChain e u c γ) {j j' : Fin (K + 1)} (hjj' : j ≠ j')
     (R : ℝ) : ∀ᶠ k in atTop, R < |c j k - c j' k| :=
-  eventually_lt_abs_sub_of_tendsto_sub (fun _ _ ↦ h.tendsto_sub_of_lt) hjj' R
+  (TauCeti.tendsto_abs_sub_atTop_of_ne (fun _ _ ↦ h.tendsto_sub_of_lt) hjj').eventually_gt_atTop R
 
 /-- A chain of levels stays a chain of levels along every reindexing `χ` that tends to infinity,
 in particular along every subsequence. -/

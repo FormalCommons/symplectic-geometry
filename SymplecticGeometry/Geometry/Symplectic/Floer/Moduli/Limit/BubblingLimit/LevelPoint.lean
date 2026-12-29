@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.ChainLimit
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
+import SymplecticGeometry.Order.Filter.AtTopBot.Sigma
 
 /-!
 # The points of a sequence of trajectories on the levels of a bubbling limit
@@ -147,8 +147,8 @@ theorem eventually_levelPoint_ne
       have := congrArg (fun z : (y ν).domain.punctured ↦ (y ν).domain.cylinderCoord z) hpp'
       simp only [cylinderCoord_levelPoint, Prod.mk.injEq] at this
       exact hν this.1
-    filter_upwards [eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq hc (h.lev.injective.ne hii')
-      hr |p.1 - p'.1|] with ν hν hpp'
+    filter_upwards [(tendsto_abs_sub_atTop_of_ne_of_fst_eq hc (h.lev.injective.ne hii')
+      hr).eventually_gt_atTop |p.1 - p'.1|] with ν hν hpp'
     rw [show c (h.lev i).1 (h.lev i).2 ν - c (h.lev i').1 (h.lev i').2 ν = p'.1 - p.1 by linarith,
       abs_sub_comm] at hν
     exact hν.false
