@@ -74,6 +74,11 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`: for a level `i` of a tree of
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_levelRescale` and
+  `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendstoLocallyUniformlyOn_levelRescale`: for a level
+  of a tree of spheres, the maps at the rescalings `T.levelRescale i n wₙ` of points `wₙ → w`
+  off the bubbling points of the level tend to the sphere of the level at `w`, and the maps
+  `y ↦ uₙ (T.levelRescale i n y)` converge to it locally uniformly through `e`.
 * `SymplecticGeometry.Floer.ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm`: the same for
   maps on the domain of a chart, at points that tend to a point of the domain read off the
   bubbling points in the chart.
@@ -86,8 +91,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   or a point at which the reparametrized components converge to the limit sphere along moving
   points.
 
-All of them come from `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`, the ones in a chart
-through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
+The results along moving points come from `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`,
+the ones in a chart through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
 
 ## References
 
@@ -311,16 +316,15 @@ theorem tendsto_levelCoord_levelRescale_of_isAncestor {i c j : T.ι}
     (h : T.parent c = Option.some i) (hcj : IsAncestor T.parent c j)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) (w : ℝ × ℝ) :
     Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale j n w)) atTop (𝓝 (T.w c)) := by
-  induction (isAncestor_def.1 hcj) using Relation.ReflTransGen.head_induction_on generalizing i
-    with
+  induction hcj using IsAncestor.head_induction_on generalizing i with
   | refl =>
     refine T.tendsto_levelCoord_of_parent_eq_some h hε (q := w) (tendsto_const_nhds.congr' ?_)
     filter_upwards [T.eventually_ε_mul_ε'_ne_zero (T.eventually_ε_ne_zero_of_parent_eq_some h hε)]
       with n hn
     rw [levelCoord_levelRescale T hn]
-  | head hcd hdj ih =>
+  | head hcd _ ih =>
     exact T.tendsto_levelCoord_of_parent_eq_some h hε
-      (ih hcd (isAncestor_def.2 hdj) (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
+      (ih hcd (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
 
 /-- **A point off the bubbling points of a level, and a point below it.** Let `j` be a strict
 ancestor of `j'`, whose scales `T.ε j n` are eventually nonzero. For a point `w` that is not a
@@ -354,7 +358,7 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
       ∀ᶠ n in atTop, T.levelRescale j n w ≠ T.levelRescale j' n w' from
     key _ (T.isAncestor_root j) (T.isAncestor_root j')
   intro a haj
-  induction (isAncestor_def.1 haj) using Relation.ReflTransGen.head_induction_on with
+  induction haj using IsAncestor.head_induction_on with
   | refl =>
     intro hjj'
     rcases eq_or_ne j j' with rfl | hjj
@@ -367,16 +371,16 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
     rcases (isAncestor_iff_eq_or_exists_parent_eq_some.1 haj').symm with
       ⟨c', hc', hc'j'⟩ | rfl
     · rcases eq_or_ne c c' with rfl | hcc
-      · exact ih (isAncestor_def.2 hcj) hc'j'
+      · exact ih hc'j'
       have hwc : T.w c ≠ T.w c' := fun e ↦ hcc (T.injOn_w a hc hc' e)
       filter_upwards [((T.tendsto_levelCoord_levelRescale_of_isAncestor hc
-        (isAncestor_def.2 hcj) (hε a) w).prodMk_nhds
+        hcj (hε a) w).prodMk_nhds
         (T.tendsto_levelCoord_levelRescale_of_isAncestor hc' hc'j' (hε a) w')).eventually
         ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hwc)] with n hn e
       exact hn (congrArg (T.levelCoord a n) e)
-    · exact (T.eventually_levelRescale_ne_of_isAncestor (isAncestor_def.2 (.head hc hcj))
+    · exact (T.eventually_levelRescale_ne_of_isAncestor (hcj.head hc)
         (fun e ↦ SymplecticGeometry.not_isAncestor_of_parent_eq_some T.wellFounded_parent hc
-          (e ▸ isAncestor_def.2 hcj)) (hε _) hw' w).mono fun _ h e ↦ h e.symm
+          (e ▸ hcj)) (hε _) hw' w).mono fun _ h e ↦ h e.symm
 
 /-- **Small discs about the rescaled points of a level.** If the scales `T.ε i n` of a level `i`
 are eventually positive, then for every `ρ > 0` and every index `j`, eventually the closed disc of
@@ -463,6 +467,30 @@ theorem BubbleTreeSpheres.tendsto_apply_sphere
   have hκ := T.eventually_ε_mul_ε'_ne_zero hε
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
     rw [← BubbleTreeLevels.levelRescale_def, BubbleTreeLevels.levelRescale_levelCoord _ h]
+
+/-- **The maps at the rescaled points of a level converge locally uniformly to its sphere.** For a
+level `i` of a tree of spheres of the maps `uₙ`, the maps `y ↦ e (uₙ (T.levelRescale i n y))`
+converge to `y ↦ e (T.sphere i y)`, `y` read in `ℂ` through `Complex.equivRealProdCLM`, locally
+uniformly off the bubbling points of the level. -/
+theorem BubbleTreeSpheres.tendstoLocallyUniformlyOn_levelRescale
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (i : T.ι) :
+    TendstoLocallyUniformlyOn (fun n y ↦ e (u n (T.levelRescale i n y)))
+      (fun y ↦ e (T.sphere i (equivRealProdCLM.symm y))) atTop (↑(T.Z i))ᶜ := by
+  simpa only [Function.comp_def, ← BubbleTreeLevels.levelRescale_def, sphere_coe,
+    ContinuousLinearEquiv.apply_symm_apply] using (T.isBubbleLevel i).tendstoLocallyUniformlyOn
+
+/-- **The maps at moving rescaled points of a level converge to its sphere.** For a level `i` of a
+tree of spheres of the maps `uₙ`, with an inducing `e`, and points `wₙ → w` of the plane with `w`
+not a bubbling point of the level, `uₙ (T.levelRescale i n wₙ)` tends to the sphere of the level
+at `w`, read in `ℂ` through `Complex.equivRealProdCLM`. No condition on the scales is needed. -/
+theorem BubbleTreeSpheres.tendsto_apply_levelRescale
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (he : IsInducing e) (i : T.ι)
+    {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w')) (hw' : w' ∉ T.Z i) :
+    Tendsto (fun n ↦ u n (T.levelRescale i n (w n))) atTop
+      (𝓝 (T.sphere i (equivRealProdCLM.symm w'))) := by
+  simpa only [← BubbleTreeLevels.levelRescale_def, sphere_coe,
+    ContinuousLinearEquiv.apply_symm_apply] using
+    (T.isBubbleLevel i).tendsto_apply_add_smul he hw hw'
 
 end BubbleTree
 
