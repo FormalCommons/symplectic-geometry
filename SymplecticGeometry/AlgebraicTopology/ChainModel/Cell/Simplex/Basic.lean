@@ -818,6 +818,14 @@ identifies the face with. -/
 theorem card_simplexFacet_sub_one (i : Fin (n + 2)) : (simplexFacet.{u} i).val.card - 1 = n := by
   rw [card_simplexFacet, Nat.add_sub_cancel]
 
+/-- In a standard simplex of positive dimension, the vertices other than `i` are the vertices of
+a proper face: the face opposite to `i`. -/
+theorem exists_ne_top_coe_eq_erase {D : ℕ} (hD : 1 ≤ D) (i : Fin (D + 1)) :
+    ∃ W : (simplex.{u} D).Idx, W ≠ ⊤ ∧ W.val = Finset.univ.erase ⟨i⟩ := by
+  obtain ⟨d, rfl⟩ : ∃ d, D = d + 1 := ⟨D - 1, by omega⟩
+  exact ⟨simplexFacet i, by rw [simplexFacet_def]; exact stdSimplexFacet_ne_top _,
+    coe_simplexFacet i⟩
+
 /-- The face opposite to a vertex of the standard `(n + 1)`-simplex has dimension `n`. -/
 theorem simplex_dim_simplexFacet (i : Fin (n + 2)) :
     (simplex.{u} (n + 1)).dim (simplexFacet i) = n :=

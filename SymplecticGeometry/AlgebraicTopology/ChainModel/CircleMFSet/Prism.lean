@@ -1031,14 +1031,6 @@ private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_not_mem {m :
   simp only [Fin.val_cast, Fin.val_predAbove, v'']
   split_ifs at h1 h2 ⊢ <;> omega
 
-omit [ContinuousSMul Circle E] in
-/-- A standard simplex of positive dimension has a proper face opposite to each vertex. -/
-private theorem exists_ne_top_coe_eq_erase {D : ℕ} (hD : 1 ≤ D) (i : Fin (D + 1)) :
-    ∃ W : (simplex.{0} D).Idx, W ≠ ⊤ ∧ W.val = Finset.univ.erase ⟨i⟩ := by
-  obtain ⟨d, rfl⟩ : ∃ d, D = d + 1 := ⟨D - 1, by omega⟩
-  exact ⟨simplexFacet i, by rw [simplexFacet_def]; exact stdSimplexFacet_ne_top _,
-    coe_simplexFacet i⟩
-
 /-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the facets
 `prismSimplexFacet` opposite to `v` and to `u`, at the common face, when neither `v` nor `u` is
 `j` or `j + 1`: both faces are classes `prismSimplex` over the face of `q` opposite to two
