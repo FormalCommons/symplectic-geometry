@@ -19,7 +19,10 @@ neighbourhood of `x` on which `π` and `ρ ∘ π` are open embeddings, by Tau C
 `TauCeti.localHomologyIsoOfIsOpenEmbedding_trans_localHomologyIsoOfIsLocalHomeomorph`.
 For the identity of `M`, the isomorphism is the identity
 (`TauCeti.localHomologyIsoOfIsLocalHomeomorph_id`): the identity is an open embedding, and Tau
-Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding_id` says this for open embeddings.
+Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding_id` says this for open embeddings. On an open
+set `S` on which `π` is injective, `π` is an open embedding, so its isomorphism at a point of `S`
+is induced by `π` on `S`
+(`TauCeti.localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom`).
 
 ## Main results
 
@@ -28,6 +31,10 @@ Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding_id` says this for open embeddi
 
 * `TauCeti.localHomologyIsoOfIsLocalHomeomorph_comp`: the local homology isomorphism of a
   composite of local homeomorphisms is the composite of their isomorphisms.
+
+* `TauCeti.localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom`: on an open
+  set `S` on which `π` is injective, the local homology isomorphism of `π` at `x ∈ S` is induced
+  by `π` on `S`, along any set of `S` that contains `x`.
 
 ## References
 
@@ -90,6 +97,32 @@ theorem localHomologyIsoOfIsLocalHomeomorph_comp {M N P : Type w} [TopologicalSp
   rw [← h₁, Iso.trans_assoc] at h₂
   ext1
   exact (cancel_epi _).1 (congrArg Iso.hom (h₃.trans h₂.symm))
+
+/-- **The local homology isomorphism of a local homeomorphism on an injectivity set.** Let `π` be
+injective on an open set `S` containing `x`, and let `C` be a set of points of `S` that contains
+`x`. The map `Hₖ(S, S ∖ C) ⟶ Hₖ(M, M ∖ {x})` induced by the inclusion, followed by the local
+homology isomorphism of `π` at `x`, is the map `Hₖ(S, S ∖ C) ⟶ Hₖ(N, N ∖ {π x})` induced by `π`
+on `S`. -/
+@[reassoc]
+theorem localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom
+    {M N : Type w} [TopologicalSpace M] [TopologicalSpace N] [T1Space M] [T1Space N] {π : M → N}
+    (hπ : IsLocalHomeomorph π) {S : Set M} (hS : IsOpen S) (hπS : InjOn π S) {x : M}
+    (hx : x ∈ S) {C : Set S} (hC : (ContinuousMap.subtypeVal S) ⁻¹' {x} ⊆ C) (k : ℕ) :
+    localHomologyMap R (ContinuousMap.subtypeVal S) hC k ≫
+        (localHomologyIsoOfIsLocalHomeomorph R hπ x k).hom =
+      localHomologyMap R ⟨π ∘ Subtype.val, hπ.continuous.comp continuous_subtypeVal⟩
+        (show _ ⁻¹' {π x} ⊆ C from fun m hm ↦ hC (hπS m.property hx hm)) k := by
+  have hemb : IsOpenEmbedding (π ∘ (Subtype.val : S → M)) :=
+    (hπ.comp hS.isOpenEmbedding_subtypeVal.isLocalHomeomorph).isOpenEmbedding_of_injective
+      fun a b h ↦ Subtype.ext (hπS a.property b.property h)
+  have hι : localHomologyMap R (ContinuousMap.subtypeVal S) hC k =
+      localHomologyRestriction R (singleton_subset_iff.2 (hC rfl : ⟨x, hx⟩ ∈ C)) k ≫
+        (localHomologyIsoOfIsOpenEmbedding R hS.isOpenEmbedding_subtypeVal ⟨x, hx⟩ k).hom := by
+    rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyRestriction_comp_localHomologyMap]
+    exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ k
+  rw [localHomologyIsoOfIsLocalHomeomorph_eq_symm_trans R hπ hS hemb hx, Iso.trans_hom,
+    Iso.symm_hom, hι, Category.assoc, Iso.hom_inv_id_assoc, localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyRestriction_comp_localHomologyMap]
 
 end TauCeti
 
