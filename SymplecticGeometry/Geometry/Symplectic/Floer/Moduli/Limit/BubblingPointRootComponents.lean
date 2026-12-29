@@ -172,7 +172,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks_of_parent_eq_none
       (hy · k)
   obtain ⟨N, r, hr, s, t, hst, hD⟩ :=
     T.toBubbleTreeLevels.exists_isLevelsAndNecks_of_isLevelOrNeckLimit (U := T.sphere)
-      (fun j ↦ (T.prop j).eventually_pos.mono fun _ h ↦ h.ne') (Y := y)
+      T.eventually_ε_ne_zero_of_isConvergentRoot (Y := y)
       (.of_forall hyinj) hφ.tendsto_atTop (fun l ↦ (hyz l).comp hφ.tendsto_atTop) hL
   exact ⟨fun ν ↦ φ (ν + N), hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, r, hr, s, t, hst, hD⟩
 
