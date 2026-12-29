@@ -11,6 +11,7 @@ import Mathlib.CategoryTheory.Sites.Equivalence
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import TauCeti.CategoryTheory.Sites.Continuous
+import TauCeti.CategoryTheory.Thin
 import TauCeti.Topology.Sheaves.Homeomorph
 
 /-!
@@ -33,7 +34,12 @@ identifications of pushforwards along equal maps, along the identity, and along 
   (`TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom`,
   `TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom`), and its naturality
   in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`, on sections
-  `TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply`) and in the sheaf
+  `TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply`, in inverse form
+  `TopCat.Sheaf.pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_apply`, for the
+  restrictions of one section of `F` over a larger open
+  `TopCat.Sheaf.pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_map_apply`, and for
+  their images under a morphism into `f_* F`
+  `TopCat.Sheaf.hom_app_map_eq_eqToHom_pushforward_obj_obj_obj_symm_map`) and in the sheaf
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`), with its form for a
   morphism of sheaves made by `ObjectProperty.homMk` from a morphism of presheaves into the
   presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`), and for one
@@ -223,6 +229,52 @@ theorem eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply {A : Type*
   simpa only [ConcreteCategory.comp_apply, pushforwardObjObjIso_hom_eq_eqToHom, Functor.op_map,
     Quiver.Hom.unop_op] using
     ConcreteCategory.congr_hom (pushforwardObjObjIso_hom_naturality f F i.op) s
+
+/-- The inverse form of
+`TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply`: a section `s` of `F`
+over `f⁻¹ V`, read as a section of `f_* F` over `V` and restricted along an inclusion `U ⟶ V`, is
+the restriction of `s` to `f⁻¹ U`, read as a section of `f_* F` over `U`. -/
+theorem pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_apply {A : Type*}
+    [Category* A] {FA : A → A → Type*} {CA : A → Type*} [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')]
+    [ConcreteCategory A FA] (f : X ⟶ Y) (F : X.Sheaf A) {U V : Opens Y} (i : U ⟶ V)
+    (s : ToType (F.obj.obj (op ((Opens.map f).obj V)))) :
+    ((pushforward A f).obj F).obj.map i.op (eqToHom (pushforward_obj_obj_obj f F V).symm s) =
+      eqToHom (pushforward_obj_obj_obj f F U).symm (F.obj.map ((Opens.map f).map i).op s) := by
+  refine (eqToHom_symm_eqToHom_apply (pushforward_obj_obj_obj f F U) _).symm.trans
+    (congrArg _ ?_)
+  rw [eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply, eqToHom_eqToHom_apply,
+    eqToHom_apply_self]
+
+/-- Let `t` be a section of `F` over an open `O` of `X` that contains `f⁻¹ V`. Read as a section of
+`f_* F` over `V`, the restriction of `t` to `f⁻¹ V` restricts along an inclusion `U ⟶ V` to the
+restriction of `t` to `f⁻¹ U`, read as a section of `f_* F` over `U`. For `O = ⊤`, `t` is a global
+section of `F`. -/
+theorem pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_map_apply {A : Type*}
+    [Category* A] {FA : A → A → Type*} {CA : A → Type*} [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')]
+    [ConcreteCategory A FA] (f : X ⟶ Y) (F : X.Sheaf A) {U V : Opens Y} (i : U ⟶ V) {O : Opens X}
+    (hV : (Opens.map f).obj V ≤ O) (t : ToType (F.obj.obj (op O))) :
+    ((pushforward A f).obj F).obj.map i.op
+        (eqToHom (pushforward_obj_obj_obj f F V).symm (F.obj.map (homOfLE hV).op t)) =
+      eqToHom (pushforward_obj_obj_obj f F U).symm
+        (F.obj.map (homOfLE (((Opens.map f).map i).le.trans hV)).op t) := by
+  rw [pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_apply, Functor.map_map_apply]
+
+/-- Let `α : P ⟶ f_* F` be a morphism of sheaves, `s` a section of `P` over `V`, and `t` a section
+of `F` over an open `O` of `X` that contains `f⁻¹ V`. If `α` sends `s` to the restriction of `t` to
+`f⁻¹ V`, read as a section of `f_* F`, then for each inclusion `U ⟶ V`, it sends the restriction
+of `s` to `U` to the restriction of `t` to `f⁻¹ U`, read as a section of `f_* F`. -/
+theorem hom_app_map_eq_eqToHom_pushforward_obj_obj_obj_symm_map {A : Type*}
+    [Category* A] {FA : A → A → Type*} {CA : A → Type*} [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')]
+    [ConcreteCategory A FA] (f : X ⟶ Y) {P : Y.Sheaf A} {F : X.Sheaf A}
+    (α : P ⟶ (pushforward A f).obj F) {U V : Opens Y} (i : U ⟶ V) {O : Opens X}
+    (hV : (Opens.map f).obj V ≤ O) (s : ToType (P.obj.obj (op V))) (t : ToType (F.obj.obj (op O)))
+    (hs : α.hom.app (op V) s =
+      eqToHom (pushforward_obj_obj_obj f F V).symm (F.obj.map (homOfLE hV).op t)) :
+    α.hom.app (op U) (P.obj.map i.op s) =
+      eqToHom (pushforward_obj_obj_obj f F U).symm
+        (F.obj.map (homOfLE (((Opens.map f).map i).le.trans hV)).op t) := by
+  rw [NatTrans.naturality_apply, hs,
+    pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_map_apply]
 
 /-- The identification `TopCat.Sheaf.pushforwardObjObjIso` is natural in the sheaf: it takes the
 component over `U` of the pushforward of a morphism `α` to the component of `α` over `f⁻¹ U`. -/
