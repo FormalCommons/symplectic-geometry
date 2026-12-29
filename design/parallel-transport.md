@@ -318,13 +318,11 @@ diffeomorphism groups*).
   $\Omega_\Gamma(\partial_i,\partial_j)$ applies it to coordinate fields.
 - `curvatureField_eq_zero_iff_isInvolutiveDistribution`: the curvature at each `x`
   of all `v₁ v₂` that are `C^1` at `f x` vanishes exactly when
-  `TauCeti.IsInvolutiveDistribution I D`.
-  One direction is Tau Ceti's `isInvolutiveDistribution_iff_curvature_eq_zero`
-  with `curvatureField_apply_eq_curvature`; for the
-  other, the lifts of the coordinate fields of a chart of `B` form a local
-  frame of `D`, their brackets are horizontal when the curvature vanishes,
-  and so are those of their combinations by the Leibniz rule
-  (`isInvolutiveDistribution_iff`).
+  `TauCeti.IsInvolutiveDistribution I D`, for `f` that is `C^2` at every
+  point. Both directions are Tau Ceti's
+  `isInvolutiveDistribution_iff_curvature_eq_zero` with
+  `curvatureField_apply_eq_curvature`, through Mathlib's `FiberBundle.extend`,
+  which gives each tangent vector of `B` as the value of a smooth field.
 
 About 300 lines.
 

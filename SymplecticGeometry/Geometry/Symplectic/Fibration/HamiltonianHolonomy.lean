@@ -89,8 +89,8 @@ curvature of [McDuffSalamon2017] is its negative.
   fixed `s` and `t`, the integral over `θ ∈ [0, 1]` of `dτ(∂ₛC, ∂ₜC, ∂_θC)` is minus that of
   `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)`. This integrand, here and below, is
   `TauCeti.IsEhresmannConnection.cylinderCurvatureIntegrand` of `Holonomy.lean` on `∂ₛΔ, ∂ₜΔ`.
-* `period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor`, in the namespace
-  `TauCeti.IsEhresmannConnection`:
+* `period_interior_velocity_holonomyDiffeotopy_eq_integral_cylinderCurvatureIntegrand`, in the
+  namespace `TauCeti.IsEhresmannConnection`:
   the variation of holonomy through the curvature, the period of `ι(X_s)σ` along `c` as the
   integral of `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)` over `[0, 1]²`.
 * `TauCeti.IsEhresmannConnection.integral_cylinderCurvatureIntegrand_eq_zero`: for
@@ -419,7 +419,7 @@ whose slices preserve `σ`, and `X_s` the velocity of `Φ` at time `s`. For a sm
 loop `c` in `F` with transported cylinder `C`, the line integral of `ι_{X_s} σ` along `c` from `0`
 to `1` is the integral over `(t, θ) ∈ [0, 1] × [0, 1]` of `τ(Ω(∂ₛΔ, ∂ₜΔ), ∂_θC)`, with `Ω` the
 curvature tensor of `D` at `C (s, t, θ)`. -/
-theorem period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor
+theorem period_interior_velocity_holonomyDiffeotopy_eq_integral_cylinderCurvatureIntegrand
     {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M}
     (hτD : SmoothTwoForm.horizontalDistribution IB proj τ = D) (hτ : A.RestrictsTo σ τ)
     (hσ : σ.IsClosed) (hτv : SmoothTwoForm.IsVerticallyClosed IB proj τ) (hfp : IsProperMap proj)
@@ -572,8 +572,8 @@ theorem hasHamiltonianDiscHolonomy_of_hasHamiltonianCurvature
     fun s ↦ (mem_exactForms_one_iff_forall_periodic_pathIntegral_eq_zero
       (Diffeotopy.interiorₗ_smoothVelocity_mem_closedForms _ hσ.isClosed hΦ s)).2 fun c hc hcp ↦ by
         have hs : Δ ((s : ℝ), 0) ∈ (A.trivAt b).baseSet := (hΔ.apply_seam s).symm ▸ hb
-        rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor hτD hτ
-          hσ.isClosed hτv hfp hA hΔ hb hΦ hc hcp s]
+        rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_cylinderCurvatureIntegrand hτD
+          hτ hσ.isClosed hτv hfp hA hΔ hb hΦ hc hcp s]
         simp only [integral_cylinderCurvatureIntegrand_eq_zero hτ hA hH hfp
           (hA.contMDiffOn_trivAt_symm b) hΔ.contMDiff hc hcp hs, intervalIntegral.integral_zero]
   -- Its end is the holonomy of `t ↦ Δ (1, t)`, which agrees with `γ` on `[0, 1]`.
@@ -640,8 +640,8 @@ private theorem HasHamiltonianDiscHolonomy.exists_pos_integral_chartDiscCurvatur
   -- The period of the holonomy velocity of the disc of radius `r` vanishes.
   have h0 := hH.pathIntegral_interiorₗ_velocity_holonomyDiffeotopy_eq_zero hσ hfp hA
     hΔ hb s (hc.of_le (by simp)) (by simpa using (hcp 0).symm)
-  rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_curvatureTensor hτD hτ hσ hτv hfp
-    hA hΔ hb (hS.timeSlice_holonomyDiffeotopy_mem_diffeomorphStabilizer hfp hA hΔ hb) hc hcp
+  rw [period_interior_velocity_holonomyDiffeotopy_eq_integral_cylinderCurvatureIntegrand hτD hτ hσ
+    hτv hfp hA hΔ hb (hS.timeSlice_holonomyDiffeotopy_mem_diffeomorphStabilizer hfp hA hΔ hb) hc hcp
     s] at h0
   -- It is `κ` times the integral of the claim, with `κ ≠ 0`.
   set κ : ℝ := 2 * π * r ^ 2 * (sin (π * (s : ℝ) / 2) * (π / 2 * cos (π * (s : ℝ) / 2)))

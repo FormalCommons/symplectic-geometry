@@ -253,8 +253,9 @@ These settle the questions that `DESIGN.md` leaves to this file.
    diffeotopies of any smoothness, at the path of Tau Ceti's file,
    `Geometry/Manifold/Instances/Icc.lean`, for the unit time field `∂ₜ` of
    a cylinder and derivatives on intervals, which concern intervals only, and
-   `Geometry/Manifold/MFDeriv/Prod.lean`, for the derivative of a map on a
-   product on `(0, w)`, which concerns products only
+   `Geometry/Manifold/MFDeriv/Prod.lean`, for the derivative of a slice of a
+   map on a product, its derivative composed with `inr`, which concerns
+   products only
    (`MDifferentiableAt.mfderiv_comp_prodMk_right`; on `(0, w)` and `(v, 0)` Tau Ceti has
    `MDifferentiableAt.mfderiv_apply_inr_eq_of_eventuallyEq` and `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`). Tau Ceti has a
    folder `Geometry/Diffeomorphism/Diffeotopy/` with no `Velocity.lean`. The two

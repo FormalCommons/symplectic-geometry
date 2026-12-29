@@ -6,11 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
-import SymplecticGeometry.Algebra.Order.Monoid.NatCast
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Curvature
 import TauCeti.Geometry.Manifold.ContMDiff.Defs
-import SymplecticGeometry.Geometry.Manifold.Distribution.Frame
 import TauCeti.Geometry.Manifold.Distribution.Kernel
 
 /-!
@@ -60,14 +58,10 @@ constant fields.
 
 The connection is flat, its curvature vanishing at every point `x` on all fields that are `C^1`
 at `f x`, exactly when `D` is involutive in the sense of Tau Ceti's
-`TauCeti.IsInvolutiveDistribution`. If `D` is involutive, Tau Ceti's pointwise curvature
-vanishes (`TauCeti.IsEhresmannConnection.isInvolutiveDistribution_iff_curvature_eq_zero`), and
-with it `curvatureField`. Conversely, near a point the lifts of a local frame of the tangent
-bundle of `B` form a local frame of `D`
-(`TauCeti.IsEhresmannConnection.isDistributionFrameOn_horizontalLiftField`). The brackets of
-this frame are horizontal when the curvature vanishes, and then so are those of all fields
-tangent to `D`, by the local frame criterion
-`TauCeti.IsDistributionFrameOn.mlieBracket_mem_of_forall_mlieBracket_mem`.
+`TauCeti.IsInvolutiveDistribution`. Both directions come from Tau Ceti's
+`TauCeti.IsEhresmannConnection.isInvolutiveDistribution_iff_curvature_eq_zero`, which says this
+of its pointwise curvature: every tangent vector of `B` is the value of a smooth field (Mathlib's
+`FiberBundle.extend`), so the pointwise curvature vanishes exactly when `curvatureField` does.
 
 On signs: Guillemin–Lerman–Sternberg (§1.3) bracket vector fields as Mathlib does, and their
 curvature agrees with `curvatureField`. In McDuff–Salamon (§6.4, p. 277) the bracket is minus
@@ -442,46 +436,38 @@ theorem curvatureField_eq_zero_of_isInvolutiveDistribution (hn : 1 ≤ n) {x : P
     LinearMap.zero_apply, LinearMap.zero_apply, ZeroMemClass.coe_zero]
 
 omit [CompleteSpace F] in
-/-- If the curvature of a `C^n` connection on a `C^(n+1)` map `f`, with `1 ≤ n`, vanishes at
-every point `x` on all fields that are `C^n` at `f x`, then the horizontal distribution is
-involutive. -/
-theorem isInvolutiveDistribution_of_curvatureField_eq_zero [FiniteDimensional 𝕜 F]
-    [IsManifold J (n + 1) B] (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f)
+/-- If the curvature of a `C^n` connection, with `1 ≤ n`, on a map `f` that is `C^2` at every
+point vanishes at every point `x` on all fields that are `C^n` at `f x`, then the horizontal
+distribution is involutive. -/
+theorem isInvolutiveDistribution_of_curvatureField_eq_zero (hn : 1 ≤ n)
+    (hf : ∀ x, ContMDiffAt I J 2 f x)
     (h : ∀ ⦃x : P⦄ ⦃v₁ v₂ : Π b : B, TangentSpace J b⦄,
       ContMDiffAt J J.tangent n (T% v₁) (f x) → ContMDiffAt J J.tangent n (T% v₂) (f x) →
         hD.curvatureField v₁ v₂ x = 0) :
     IsInvolutiveDistribution I D := by
-  rw [isInvolutiveDistribution_iff]
-  intro U hU V W hV hW hVD hWD x hx
-  -- Near `f x`, take a frame `v` of the tangent bundle of `B`; its lifts are a frame of `D`.
-  obtain ⟨O, hO, hxO, v, hv⟩ := isContMDiffDistribution_iff.1
-    (isContMDiffDistribution_top (I := J) (M := B) (n := n)) (f x)
-  have hX := hD.isDistributionFrameOn_horizontalLiftField hO hv hf
-  have hOx : f ⁻¹' O ∈ nhds x := hf.continuous.continuousAt.preimage_mem_nhds (hO.mem_nhds hxO)
-  have hUx := hU.mem_nhds hx
-  have hvx (i : Fin (Module.finrank 𝕜 F)) : ContMDiffAt J J.tangent n (T% (v i)) (f x) :=
-    (hv.contMDiffOn i).contMDiffAt (hO.mem_nhds hxO)
-  -- The brackets of the frame are horizontal, since the curvature vanishes.
-  exact hX.mlieBracket_mem_of_forall_mlieBracket_mem hn hOx
-    (fun i j ↦ (hD.curvatureField_eq_zero_iff_mem hn
-      ((hf x).of_le (SymplecticGeometry.two_le_add_one_of_one_le hn))
-      ((hvx i).of_le hn) ((hvx j).of_le hn)).1 (h (hvx i) (hvx j)))
-    (hV.mdifferentiableAt hUx) (hW.mdifferentiableAt hUx) (eventually_of_mem hUx hVD)
-    (eventually_of_mem hUx hWD)
+  -- Every tangent vector of `B` is the value of a smooth field, `FiberBundle.extend`.
+  rw [hD.isInvolutiveDistribution_iff_curvature_eq_zero hn]
+  ext x u v
+  rw [hD.coe_curvature_eq_curvatureField hn (hf x) rfl
+    (FiberBundle.mdifferentiableAt_extend J F u) (FiberBundle.mdifferentiableAt_extend J F v)
+    (FiberBundle.extend_apply_self F u) (FiberBundle.extend_apply_self F v),
+    h (FiberBundle.contMDiffAt_extend J F u) (FiberBundle.contMDiffAt_extend J F v)]
+  rfl
 
 omit [CompleteSpace F] in
 /-- **A connection is flat exactly when it is involutive.** For a `C^n` Ehresmann connection
-`D` on a `C^(n+1)` map `f`, with `1 ≤ n`, the curvature vanishes at every point `x` on all
-fields that are `C^1` at `f x` if and only if `D` is an involutive distribution. -/
-theorem curvatureField_eq_zero_iff_isInvolutiveDistribution [FiniteDimensional 𝕜 F]
-    [IsManifold J (n + 1) B] (hn : 1 ≤ n) (hf : ContMDiff I J (n + 1) f) :
+`D`, with `1 ≤ n`, on a map `f` that is `C^2` at every point, the curvature vanishes at every
+point `x` on all fields that are `C^1` at `f x` if and only if `D` is an involutive
+distribution. -/
+theorem curvatureField_eq_zero_iff_isInvolutiveDistribution (hn : 1 ≤ n)
+    (hf : ∀ x, ContMDiffAt I J 2 f x) :
     (∀ ⦃x : P⦄ ⦃v₁ v₂ : Π b : B, TangentSpace J b⦄,
       ContMDiffAt J J.tangent 1 (T% v₁) (f x) → ContMDiffAt J J.tangent 1 (T% v₂) (f x) →
         hD.curvatureField v₁ v₂ x = 0) ↔ IsInvolutiveDistribution I D :=
   ⟨fun h ↦ hD.isInvolutiveDistribution_of_curvatureField_eq_zero hn hf
       fun _ _ _ hv₁ hv₂ ↦ h (hv₁.of_le hn) (hv₂.of_le hn),
-    fun hDi _ _ _ hv₁ hv₂ ↦ hD.curvatureField_eq_zero_of_isInvolutiveDistribution hn
-      ((hf _).of_le (SymplecticGeometry.two_le_add_one_of_one_le hn)) hDi hv₁ hv₂⟩
+    fun hDi _ _ _ hv₁ hv₂ ↦
+      hD.curvatureField_eq_zero_of_isInvolutiveDistribution hn (hf _) hDi hv₁ hv₂⟩
 
 end Smooth
 
