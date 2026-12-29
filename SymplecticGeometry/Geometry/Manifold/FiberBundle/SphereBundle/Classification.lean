@@ -36,7 +36,7 @@ which one is taken.
 
 The second half builds the oriented `S²`-bundles that come from circle bundles. For a smooth
 principal `Circle`-bundle `P`, the circle acts on `OnePoint ℂ` by the rotations
-`u • z = u⁻¹ * z` (`OnePoint.circleAction`), and the associated bundle
+`u • z = u * z` (Tau Ceti's `OnePoint.instMulAction`), and the associated bundle
 `P ×_{S¹} OnePoint ℂ` (Tau Ceti's `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)`) is a smooth
 fibre bundle (`TauCeti.AssociatedBundle.instContMDiffFiberBundleCircle` of
 `FiberBundle/Associated/Circle.lean`), whose atlas
@@ -47,18 +47,18 @@ its two pole sections `x ↦ [p, 0]` and `x ↦ [p, ∞]`, the sections
 Tau Ceti's `TauCeti.AssociatedBundle.fixedPointSection`.
 Along them the vertical bundle is a power of `P`
 (`Topology/VectorBundle/Associated/Circle/Power.lean`): the rotation by `u` has derivative
-`u⁻¹` at `0` and, in the coordinate `z⁻¹`, `u` at `∞`, so the isomorphisms
+`u` at `0` and, in the coordinate `z⁻¹`, `u⁻¹` at `∞`, so the isomorphisms
 `TauCeti.AssociatedBundle.fixedPointVerticalEquiv` of the model `ℂ` identify
-`SymplecticGeometry.PowerBundle P (-1)` with the vertical bundle along the section through `0`, and
-`PowerBundle P 1` with the one along the section through `∞`. For the unitary frames `P` of a
+`SymplecticGeometry.PowerBundle P 1` with the vertical bundle along the section through `0`, and
+`PowerBundle P (-1)` with the one along the section through `∞`. For the unitary frames `P` of a
 complex line bundle `V` with a smooth Hermitian metric, these isomorphisms carry a form positive on
 the fibres to a form taming multiplication by `i`, and `PowerBundle P k` has first Chern number
 `k` times that of `V` (`SymplecticGeometry.PowerBundle.chernNumber_power` of
-`Power/ChernNumber.lean`); so the vertical Chern numbers along the two pole sections are `-c₁(V)`
-and `c₁(V)`. The
+`Power/ChernNumber.lean`); so the vertical Chern numbers along the two pole sections are `c₁(V)`
+and `-c₁(V)`. The
 ruled surface `SymplecticGeometry.ruledSurface S` is the case where `P` is the unitary frame bundle
 of the clutching line bundle `Bundle.clutchingLineBundle` of `ChernNumber/Gluing.lean`, with
-its metric `Bundle.clutchingMetric`, for one coordinate disc `φ` of `S` chosen once and `k = 1`;
+its metric `Bundle.clutchingMetric`, for one coordinate disc `φ` of `S` chosen once and `k = -1`;
 it is the model of McDuff–Salamon, Exercise 6.2.4.
 
 The last section proves the classification, McDuff–Salamon, Lemma 6.2.3. By
@@ -67,9 +67,9 @@ The last section proves the classification, McDuff–Salamon, Lemma 6.2.3. By
 oriented `S²`-bundle over `S` is the associated sphere bundle of a clutching line bundle, and by
 `SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq` only the parity of its Chern
 number matters. With exponent `0` that bundle is the product, glued from identity
-trivializations; with exponent `1` it is the ruled surface. The vertical Chern number along the
-section through `∞` tells the two apart: it is the Chern number of the line bundle, and it is even
-on the product.
+trivializations; with exponent `-1` it is the ruled surface. The vertical Chern number along the
+section through `∞` tells the two apart: it is minus the Chern number of the line bundle, and it
+is even on the product.
 
 ## Main definitions
 
@@ -84,7 +84,7 @@ on the product.
   fixed by the rotations, `0` or `∞`.
 * `SymplecticGeometry.PowerBundle.verticalEquivZero IB P b`,
   `SymplecticGeometry.PowerBundle.verticalEquivInfty IB P b`: the isomorphisms from the fibres of
-  `PowerBundle P (-1)` and of `PowerBundle P 1` onto the vertical spaces of
+  `PowerBundle P 1` and of `PowerBundle P (-1)` onto the vertical spaces of
   `P ×_{S¹} OnePoint ℂ` along the sections through `0` and through `∞`.
 
 ## Main results
@@ -146,14 +146,14 @@ on the product.
 * `SymplecticGeometry.verticalChernNumber_fixedPointSection`: the vertical Chern number along the
   section through a fixed point where the circle acts with weight `k` is `k * c₁(V)`.
 * `SymplecticGeometry.verticalChernNumber_poleSection`: along the sections through `0` and `∞`,
-  the vertical Chern numbers are `-c₁(V)` and `c₁(V)`.
+  the vertical Chern numbers are `c₁(V)` and `-c₁(V)`.
 * `SymplecticGeometry.isContMDiff_ruledSurfaceAtlas`,
   `SymplecticGeometry.hasStructureGroup_ruledSurfaceAtlas`: the ruled surface is an oriented
   `S²`-bundle over `S`.
 * `SymplecticGeometry.contMDiff_poleSection`, `SymplecticGeometry.ruledSurface.proj_poleSection`:
   its pole sections are smooth sections.
 * `SymplecticGeometry.verticalChernNumber_poleSection_ruledSurface`: the clutching line bundle of
-  the ruled surface has first Chern number `1`
+  the ruled surface has first Chern number `-1`
   (`SymplecticGeometry.Bundle.chernNumber_clutchingLineBundle_unique`), so the
   vertical Chern numbers of its pole sections are `-1` and `1`.
 * `SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq`: for two Hermitian line
@@ -629,8 +629,6 @@ end SymplecticGeometry
 
 namespace SymplecticGeometry
 
-attribute [local instance] OnePoint.circleAction
-
 open TauCeti SymplecticGeometry.Bundle
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]
@@ -639,8 +637,8 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} 
   [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
 
 /-- **The associated sphere bundle of a principal circle bundle is oriented.** For a principal
-`Circle`-bundle `P`, with the circle acting on `OnePoint ℂ` by the rotations `u • z = u⁻¹ * z`
-(`OnePoint.circleAction`), the coordinate changes of the atlas of `P ×_{S¹} OnePoint ℂ` lie in
+`Circle`-bundle `P`, with the circle acting on `OnePoint ℂ` by the rotations `u • z = u * z`, the
+coordinate changes of the atlas of `P ×_{S¹} OnePoint ℂ` lie in
 `diffPlus`: they are rotations, which are Möbius transformations. -/
 theorem hasStructureGroup_mapFiberAtlas_circle :
     (ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
@@ -663,92 +661,92 @@ theorem _root_.TauCeti.CharacterLine.toTangentSpace_apply {G : Type} [Group G]
     CharacterLine.toTangentSpace χ z e = CharacterLine.toComplex χ e :=
   CharacterLine.toComplexReal_apply χ e
 
-/-- **The weight at `0` is `-1`.** The identification of the model fibre of weight `-1` with the
+/-- **The weight at `0` is `1`.** The identification of the model fibre of weight `1` with the
 tangent space of the sphere at `0` intertwines the action of the circle with the derivatives at
-`0` of the rotations `z ↦ u • z`, which are multiplication by `u⁻¹`. -/
-theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : 𝕃 (-1)) :
-    CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) ((0 : ℂ) : OnePoint ℂ)
+`0` of the rotations `z ↦ u • z`, which are multiplication by `u`. -/
+theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_zero (u : Circle) (e : 𝕃 1) :
+    CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) ((0 : ℂ) : OnePoint ℂ)
         (u • e) =
       mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) ((0 : ℂ) : OnePoint ℂ)
-        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
-  rw [CharacterLine.toTangentSpace_apply, CharacterLine.toTangentSpace_apply,
-    OnePoint.mfderiv_circle_smul_zero_apply, CharacterLine.toComplex_smul_id_zpow, zpow_neg_one]
-
-/-- **The weight at `∞` is `1`.** The identification of the model fibre of weight `1` with the
-tangent space of the sphere at `∞` intertwines the action of the circle with the derivatives at
-`∞` of the rotations `z ↦ u • z`, which are multiplication by `u` in the inverted chart. -/
-theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_infty (u : Circle) (e : 𝕃 1) :
-    CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) OnePoint.infty (u • e) =
-      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) OnePoint.infty
         (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
   rw [CharacterLine.toTangentSpace_apply, CharacterLine.toTangentSpace_apply,
-    OnePoint.mfderiv_circle_smul_infty_apply, CharacterLine.toComplex_smul_id_zpow, zpow_one]
+    OnePoint.mfderiv_circle_smul_zero_apply, CharacterLine.toComplex_smul_id_zpow, zpow_one]
+
+/-- **The weight at `∞` is `-1`.** The identification of the model fibre of weight `-1` with the
+tangent space of the sphere at `∞` intertwines the action of the circle with the derivatives at
+`∞` of the rotations `z ↦ u • z`, which are multiplication by `u⁻¹` in the inverted chart. -/
+theorem _root_.TauCeti.CharacterLine.toTangentSpace_smul_infty (u : Circle) (e : 𝕃 (-1)) :
+    CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) OnePoint.infty (u • e) =
+      mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (u • · : OnePoint ℂ → OnePoint ℂ) OnePoint.infty
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
+  rw [CharacterLine.toTangentSpace_apply, CharacterLine.toTangentSpace_apply,
+    OnePoint.mfderiv_circle_smul_infty_apply, CharacterLine.toComplex_smul_id_zpow, zpow_neg_one]
 
 namespace PowerBundle
 
 variable [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
 
 variable (IB P) in
-/-- **The vertical bundle along the section through `0` is `PowerBundle P (-1)`.** For a smooth
-principal `Circle`-bundle `P`, the isomorphism from the fibre over `b` of `PowerBundle P (-1)` onto
+/-- **The vertical bundle along the section through `0` is `PowerBundle P 1`.** For a smooth
+principal `Circle`-bundle `P`, the isomorphism from the fibre over `b` of `PowerBundle P 1` onto
 the vertical space of `P ×_{S¹} OnePoint ℂ` at the value over `b` of the section through `0`,
 that sends `[p, e]` to the derivative at `0` of `w ↦ [p, w]` applied to `e`
 (`SymplecticGeometry.PowerBundle.verticalEquivZero_mk`). -/
 noncomputable def verticalEquivZero (b : B) :
-    PowerBundle P (-1) b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+    PowerBundle P 1 b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
       (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
       (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
           ⟨_, OnePoint.circle_smul_zero⟩ b⟩)).ker :=
   AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero
-    (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _) b
+    (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _) b
 
 theorem verticalEquivZero_def (b : B) :
     verticalEquivZero IB P b =
       AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp)
         OnePoint.circle_smul_zero
-        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _) b :=
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _) b :=
   (rfl)
 
 /-- `SymplecticGeometry.PowerBundle.verticalEquivZero` sends `[p, e]` to the derivative at `0` of
 `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
 @[simp]
-theorem verticalEquivZero_mk {b : B} (p : P b) (e : 𝕃 (-1)) :
+theorem verticalEquivZero_mk {b : B} (p : P b) (e : 𝕃 1) :
     verticalEquivZero IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_zero p
-        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
   rw [verticalEquivZero_def]
   exact AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ CharacterLine.toTangentSpace_smul_zero p e
 
 variable (IB P) in
-/-- **The vertical bundle along the section through `∞` is `PowerBundle P 1`.** For a smooth
-principal `Circle`-bundle `P`, the isomorphism from the fibre over `b` of `PowerBundle P 1` onto
+/-- **The vertical bundle along the section through `∞` is `PowerBundle P (-1)`.** For a smooth
+principal `Circle`-bundle `P`, the isomorphism from the fibre over `b` of `PowerBundle P (-1)` onto
 the vertical space of `P ×_{S¹} OnePoint ℂ` at the value over `b` of the section through `∞`,
 that sends `[p, e]` to the derivative at `∞` of `w ↦ [p, w]` applied to `e`, read in the inverted
 chart (`SymplecticGeometry.PowerBundle.verticalEquivInfty_mk`). -/
 noncomputable def verticalEquivInfty (b : B) :
-    PowerBundle P 1 b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
+    PowerBundle P (-1) b ≃L[ℝ] (mfderiv (IB.prod 𝓘(ℝ, ℂ)) IB
       (ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))
       (ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
           ⟨_, OnePoint.circle_smul_infty⟩ b⟩)).ker :=
   AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty
-    (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _) b
+    (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _) b
 
 theorem verticalEquivInfty_def (b : B) :
     verticalEquivInfty IB P b =
       AssociatedBundle.fixedPointVerticalEquiv IB (𝓡 1) (n := ∞) (by simp)
         OnePoint.circle_smul_infty
-        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _) b :=
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _) b :=
   (rfl)
 
 /-- `SymplecticGeometry.PowerBundle.verticalEquivInfty` sends `[p, e]` to the derivative at `∞`
 of `w ↦ [p, w]` applied to `e`, for every frame `p`. -/
 @[simp]
-theorem verticalEquivInfty_mk {b : B} (p : P b) (e : 𝕃 1) :
+theorem verticalEquivInfty_mk {b : B} (p : P b) (e : 𝕃 (-1)) :
     verticalEquivInfty IB P b (AssociatedBundle.mk Circle p e) =
       AssociatedBundle.mfderivMkEquiv IB (𝓡 1) (n := ∞) (by simp) OnePoint.circle_smul_infty p
-        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ 1) _ e) := by
+        (CharacterLine.toTangentSpace (ContinuousMonoidHom.id Circle ^ (-1)) _ e) := by
   rw [verticalEquivInfty_def]
   exact AssociatedBundle.fixedPointVerticalEquiv_mk _ _ _ CharacterLine.toTangentSpace_smul_infty p
     e
@@ -763,12 +761,12 @@ include hD in
 /-- **The isomorphisms onto the vertical bundle along the section through `0` are smooth.** For a
 proof `hD` that the vertical spaces of `P ×_{S¹} OnePoint ℂ` form a smooth distribution, the
 isomorphisms `SymplecticGeometry.PowerBundle.verticalEquivZero` form a smooth map from
-`PowerBundle P (-1)` to the pull-back of the vertical bundle along the section through `0`, in the
+`PowerBundle P 1` to the pull-back of the vertical bundle along the section through `0`, in the
 form that `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes. -/
 theorem contMDiff_verticalEquivZero :
     letI := hD.fiberBundle
-    ContMDiff (IB.prod 𝓘(ℝ, 𝕃 (-1))) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
-      (fun x : TotalSpace (𝕃 (-1)) (PowerBundle P (-1)) ↦
+    ContMDiff (IB.prod 𝓘(ℝ, 𝕃 1)) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
+      (fun x : TotalSpace (𝕃 1) (PowerBundle P 1) ↦
         TotalSpace.mk' (Fin k → ℝ)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
                 (AssociatedBundle Circle P (OnePoint ℂ))
@@ -789,12 +787,12 @@ include hD in
 /-- **The isomorphisms onto the vertical bundle along the section through `∞` are smooth.** For a
 proof `hD` that the vertical spaces of `P ×_{S¹} OnePoint ℂ` form a smooth distribution, the
 isomorphisms `SymplecticGeometry.PowerBundle.verticalEquivInfty` form a smooth map from
-`PowerBundle P 1` to the pull-back of the vertical bundle along the section through `∞`, in the
+`PowerBundle P (-1)` to the pull-back of the vertical bundle along the section through `∞`, in the
 form that `SymplecticGeometry.Bundle.symplecticChernNumber_congr` takes. -/
 theorem contMDiff_verticalEquivInfty :
     letI := hD.fiberBundle
-    ContMDiff (IB.prod 𝓘(ℝ, 𝕃 1)) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
-      (fun x : TotalSpace (𝕃 1) (PowerBundle P 1) ↦
+    ContMDiff (IB.prod 𝓘(ℝ, 𝕃 (-1))) (IB.prod 𝓘(ℝ, Fin k → ℝ)) ∞
+      (fun x : TotalSpace (𝕃 (-1)) (PowerBundle P (-1)) ↦
         TotalSpace.mk' (Fin k → ℝ)
           (E := ((⟨fun b ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ)
                 (AssociatedBundle Circle P (OnePoint ℂ))
@@ -868,7 +866,7 @@ theorem bilinFormAt_fixedPointVerticalEquiv_I_smul_pos {k : ℤ} {z : OnePoint �
 /-- **Along the section through `0`, `i` goes to the complex orientation.** For a two-form `τ` on
 `P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
 form positive for the complex orientation of `OnePoint ℂ`, and every nonzero `e` in the fibre over
-`b` of `PowerBundle P (-1)`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivZero IB P b`. -/
+`b` of `PowerBundle P 1`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivZero IB P b`. -/
 theorem bilinFormAt_verticalEquivZero_I_smul_pos
     {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
       (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
@@ -878,7 +876,7 @@ theorem bilinFormAt_verticalEquivZero_I_smul_pos
         (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.contMDiffOn_trivAt_symm b)
         ((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
           (AssociatedBundle Circle P (OnePoint ℂ))).mem_baseSet_trivAt b)) τ).val)
-    {e : PowerBundle P (-1) b} (he : e ≠ 0) :
+    {e : PowerBundle P 1 b} (he : e ≠ 0) :
     0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
         (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
@@ -891,7 +889,7 @@ theorem bilinFormAt_verticalEquivZero_I_smul_pos
 /-- **Along the section through `∞`, `i` goes to the complex orientation.** For a two-form `τ` on
 `P ×_{S¹} OnePoint ℂ` that pulls back along the fibre inclusion over `b` of the chart at `b` to a
 form positive for the complex orientation of `OnePoint ℂ`, and every nonzero `e` in the fibre over
-`b` of `PowerBundle P 1`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivInfty IB P b`. -/
+`b` of `PowerBundle P (-1)`, `τ(Φ e, Φ (i e)) > 0` for `Φ = verticalEquivInfty IB P b`. -/
 theorem bilinFormAt_verticalEquivInfty_I_smul_pos
     {τ : SmoothTwoForm (IB.prod 𝓘(ℝ, ℂ))
       (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle P (OnePoint ℂ)))} {b : B}
@@ -901,7 +899,7 @@ theorem bilinFormAt_verticalEquivInfty_I_smul_pos
         (ManifoldTotalSpace.isContMDiff_mapFiberAtlas.contMDiffOn_trivAt_symm b)
         ((ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ)
           (AssociatedBundle Circle P (OnePoint ℂ))).mem_baseSet_trivAt b)) τ).val)
-    {e : PowerBundle P 1 b} (he : e ≠ 0) :
+    {e : PowerBundle P (-1) b} (he : e ≠ 0) :
     0 < τ.bilinFormAt (ManifoldTotalSpace.homeomorph (OnePoint ℂ)
         (AssociatedBundle Circle P (OnePoint ℂ))
         ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P)
@@ -987,10 +985,10 @@ theorem verticalChernNumber_fixedPointSection {k : ℤ} {z : OnePoint ℂ}
 
 /-- **The vertical Chern numbers of the pole sections.** Let `V` be a complex line bundle with a
 smooth Hermitian metric over `S`, and `P` its principal `Circle`-bundle of unitary frames, the
-circle acting on `OnePoint ℂ` by `u • z = u⁻¹ * z`. The vertical Chern number of
-`P ×_{S¹} OnePoint ℂ` along the section through `0` is minus the first Chern number of `V`, and
-along the section through `∞` it is the first Chern number of `V`: the vertical bundles along
-them are `PowerBundle P (-1)` and `PowerBundle P 1`. -/
+circle acting on `OnePoint ℂ` by `u • z = u * z`. The vertical Chern number of
+`P ×_{S¹} OnePoint ℂ` along the section through `0` is the first Chern number of `V`, and
+along the section through `∞` it is minus the first Chern number of `V`: the vertical bundles along
+them are `PowerBundle P 1` and `PowerBundle P (-1)`. -/
 theorem verticalChernNumber_poleSection :
     verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
         (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
@@ -999,7 +997,7 @@ theorem verticalChernNumber_poleSection :
           ⟨x, AssociatedBundle.fixedPointSection (G := Circle) ⟨_, OnePoint.circle_smul_zero⟩ x⟩)
         (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ)
           OnePoint.circle_smul_zero) =
-      -chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V ∧
     verticalChernNumber ManifoldTotalSpace.isContMDiff_mapFiberAtlas
         (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ))
@@ -1008,11 +1006,11 @@ theorem verticalChernNumber_poleSection :
           ⟨x, AssociatedBundle.fixedPointSection (G := Circle) ⟨_, OnePoint.circle_smul_infty⟩ x⟩)
         (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ)
           OnePoint.circle_smul_infty) =
-      chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
+      -chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) F V := by
   rw [verticalChernNumber_fixedPointSection _ CharacterLine.toTangentSpace_smul_zero,
     verticalChernNumber_fixedPointSection _ CharacterLine.toTangentSpace_smul_infty]
-  exact ⟨neg_one_mul _, one_mul _⟩
+  exact ⟨one_mul _, neg_one_mul _⟩
 
 end PoleSection
 
@@ -1048,46 +1046,46 @@ open scoped ContMDiffHermitianMetric
 
 /-- **The ruled surface** over `S`: the sphere bundle `P₁ ×_{S¹} OnePoint ℂ` associated with the
 unitary frame bundle `P₁` of the clutching line bundle `clutchingLineBundle`, with its metric
-`clutchingMetric`, for the one coordinate disc `φ = ruledSurfaceDisc S` and `k = 1`, the circle
-acting by the rotations `u • z = u⁻¹ * z`. It is the charted total space of that bundle, a smooth
+`clutchingMetric`, for the one coordinate disc `φ = ruledSurfaceDisc S` and `k = -1`, the circle
+acting by the rotations `u • z = u * z`. It is the charted total space of that bundle, a smooth
 four-manifold over `S`. -/
 @[expose] def ruledSurface : Type :=
   ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 instance : TopologicalSpace (ruledSurface S) :=
   inferInstanceAs (TopologicalSpace (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 instance : ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ) (ruledSurface S) :=
   inferInstanceAs (ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ)
     (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 instance : IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (ruledSurface S) :=
   inferInstanceAs (IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
     (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 /-- The projection of the ruled surface onto `S`. -/
 @[expose] def ruledSurface.proj : ruledSurface S → S :=
   ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 theorem ruledSurface.proj_def (x : ruledSurface S) :
     ruledSurface.proj S x = ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) x :=
   (rfl)
 
@@ -1096,13 +1094,13 @@ associated bundle (`TauCeti.ManifoldTotalSpace.mapFiberAtlas`). -/
 def ruledSurfaceAtlas : MapFiber.Atlas (OnePoint ℂ) (ruledSurface.proj S) :=
   ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 theorem ruledSurfaceAtlas_def :
     ruledSurfaceAtlas S = ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) :=
   (rfl)
 
@@ -1136,13 +1134,13 @@ frame `p` over `x` (`TauCeti.AssociatedBundle.fixedPointSection`). -/
 def poleSection (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) : S → ruledSurface S :=
   fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) ⟨x, AssociatedBundle.fixedPointSection (G := Circle) ⟨_, hz⟩ x⟩
 
 theorem poleSection_def (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) (x : S) :
     poleSection S z hz x = ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ 1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
       ⟨x, AssociatedBundle.fixedPointSection (G := Circle) ⟨_, hz⟩ x⟩ :=
   (rfl)
@@ -1177,9 +1175,9 @@ theorem verticalChernNumber_poleSection_ruledSurface :
         (hasStructureGroup_ruledSurfaceAtlas S) (poleSection S OnePoint.infty
           OnePoint.circle_smul_infty) (contMDiff_poleSection S OnePoint.circle_smul_infty) = 1 := by
   have h := verticalChernNumber_poleSection (S := S) (F := ℂ)
-    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ -1)
       Subsingleton.pairwise).Fiber)
-  rw [chernNumber_clutchingLineBundle_unique] at h
+  rw [chernNumber_clutchingLineBundle_unique, neg_neg] at h
   -- The ruled surface, its atlas and its pole sections are those of the associated bundle by
   -- definition; `ruledSurfaceAtlas_def` and `poleSection_def` cannot rewrite them here, inside the
   -- arguments of `verticalChernNumber` on which its smoothness proofs depend.
@@ -1349,7 +1347,7 @@ theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2)
         (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle φ ε hdisj).Fiber ≡
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
-          (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1) Subsingleton.pairwise).Fiber
+          (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ -1) Subsingleton.pairwise).Fiber
         [ZMOD 2] := by
       rw [hc, chernNumber_clutchingLineBundle_unique]
       have := Int.odd_iff.1 hodd
@@ -1358,7 +1356,7 @@ theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2)
     obtain ⟨Ψ, hΨ⟩ := ManifoldTotalSpace.diffeomorphicOver_iff.1
       (associatedSphereBundle_iso_of_chernNumber_modEq h1)
     -- `ruledSurface S` is by definition the charted total space of the associated bundle of the
-    -- clutching line bundle with exponent `1`, and `ruledSurface.proj S` its projection.
+    -- clutching line bundle with exponent `-1`, and `ruledSurface.proj S` its projection.
     exact Or.inr ⟨Φ.trans Ψ, fun y ↦
       (ManifoldTotalSpace.isOverBase_iff.1 hΨ (Φ y)).trans (hΦ y)⟩
 
@@ -1369,11 +1367,11 @@ theorem not_exists_diffeomorph_ruledSurface_prod :
       ∀ y, (Φ y).1 = ruledSurface.proj S y := by
   rintro ⟨Φ, hΦ⟩
   -- `ruledSurface S` is by definition the charted total space of the associated bundle of the
-  -- clutching line bundle with exponent `1`, and `ruledSurface.proj S` its projection.
+  -- clutching line bundle with exponent `-1`, and `ruledSurface.proj S` its projection.
   have h := even_chernNumber_of_diffeomorph_prod (F := ℂ)
-    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ -1)
       Subsingleton.pairwise).Fiber) Φ hΦ
-  rw [chernNumber_clutchingLineBundle_unique] at h
+  rw [chernNumber_clutchingLineBundle_unique, even_neg] at h
   exact Int.not_even_one h
 
 /-- **Classification of oriented sphere bundles over a surface.** Every oriented `S²`-bundle

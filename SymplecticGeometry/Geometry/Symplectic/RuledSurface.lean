@@ -174,8 +174,6 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
-attribute [local instance] OnePoint.circleAction
-
 open TauCeti
 
 variable (S : ClosedConnectedOrientedSurface)
