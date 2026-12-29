@@ -436,6 +436,21 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
         rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
         congr 1; omega)
       (Homeomorph.refl _) (Homeomorph.refl _) (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
+  -- on the left, split `φJ^*` as `φ'^* φC^*`, `φC` the identity of the preimage of `D'` in `Y°`,
+  -- and rewrite `φC^*` of the slice isomorphism of `Y°` by `hslice`
+  have hsplit := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ (Iso.inv_comp_eq ((Sheaf.pullbackCompIsoOfEq
+    (ModuleCat.{u} k)
+    (Z := TopCat.of ((ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹'
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))
+    (f := ofHom φ') (g := ofHom (Homeomorph.refl _).toContinuousMap) (h := ofHom φJ)
+    (by ext; rfl)).app F₁)).2
+    (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
+  simp only [Iso.app_inv] at hsplit
+  rw [← hsplit]
+  -- `erw`: the inverse image along `φC` in `hslice` and in the goal differ by unfolding (not yet
+  -- found where); replace this by a matching restatement
+  erw [(Iso.eq_comp_inv _).2 hslice]
   sorry
 
 end RestrictMap
