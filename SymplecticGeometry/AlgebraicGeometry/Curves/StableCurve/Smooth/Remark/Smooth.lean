@@ -292,9 +292,7 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
     eventually_all.2 fun i ↦ by
       by_cases hi : G z₀ (some i) = G z₀ none
       · exact Eventually.of_forall fun _ h ↦ absurd hi h
-      · filter_upwards [((hG (some i)).prodMk (hG none)).eventually
-          ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hi)] with z hz
-        exact fun _ ↦ hz
+      · exact ((hG (some i)).eventually_ne_of_ne (hG none) hi).mono fun _ hz _ ↦ hz
   -- Near `z₀`, within `S`, the image lies in the source of the chart for `t`, where the chart
   -- reads it as `remarkBase` and the cross ratio `G` of the extra mark.
   have hmem : ∀ᶠ z in 𝓝[S] z₀, (f z : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h t).source := by
