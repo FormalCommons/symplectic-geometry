@@ -24,7 +24,7 @@ component's limit, with trees of levels `SA z` and `SB z` hanging from its root,
 `fA z` and `fB z` of their levels, as `SphereBubbleTreeLimit.exists_bubbleLevelTree`
 (`Graft.lean`) gives them. Let finitely many children of the sphere component have points `y k`,
 each of which falls in `T` along a subsequence `φ` in one of the four ways of
-`SphereBubbleTreeLimit.IsChildPlace` (`LevelOrNeck.lean`).
+`BubbleLevelTree.IsChildPlace` (`LevelOrNeck.lean`).
 
 This file sorts the children into those whose points tend to `∞`, those on a level of `T` and
 those in a neck of `T`, along one subsequence, with the data that
@@ -38,11 +38,12 @@ The readings `R l` of points at the levels of `T` are defined by `Function.exten
 injective map from the levels of all `SA z` and `SB z` to those of `T`, with the affine chart at
 the other levels, among them the root; the centres are one function `p` on the levels of `T`
 (`exists_centre_sumElim_sigma`, `Centre.lean`). Each child gets its level or neck data from
-`IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck` (`LevelOrNeck.lean`). At each
-step where the scales of the levels are nonzero, every reading `R l` is injective on the finite
-points (`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`, `MovingPoint.lean`),
-since the affine chart is injective there and the chart at `∞` is `w ↦ w⁻¹` on `ℂ`. The points
-of the children other than those tending to `∞` are eventually finite, and the points of
+`BubbleLevelTree.IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`
+(`LevelOrNeck.lean`). At each step where the scales of the levels are nonzero, every reading
+`R l` is injective on the finite points
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.levelCoord_injective`, `MovingPoint.lean`), since the
+affine chart is injective there and the chart at `∞` is `w ↦ w⁻¹` on `ℂ`. The points of the
+children other than those tending to `∞` are eventually finite, and the points of
 distinct children are eventually distinct; and in a neck, the points eventually avoid its
 centre. All of this holds after finitely many steps, which are dropped from `φ`; this sorting is
 `BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck` (`BubbleTreeHang/SortPoints.lean`).
@@ -60,7 +61,7 @@ In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
 * `exists_pos_forall_exists_strictMono_isLevelsAndNecks`: the same from the setting of
-  `exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`, for distinct children.
+  `exists_pos_forall_exists_strictMono_isChildPlace`, for distinct children.
 
 ## References
 
@@ -146,16 +147,16 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
   exact ⟨R, hR, hRA, hRB, hRinj⟩
 
 /-- **The level and neck data of all the children of a sphere component.** Take the setting of
-`IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`, with trees `SA z` and `SB z`
-whose levels converge about their points (`IsConvergentRoot`), the map from the levels of all of
-them to those of `T` being injective and missing the root of `T`. Let `y k`, for `k` in a finite
-type, be points of the Riemann sphere, eventually pairwise distinct, each of which falls in `T`
-along a subsequence `φ` (`IsChildPlace`).
+`BubbleLevelTree.IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`, with trees
+`SA z` and `SB z` whose levels converge about their points (`IsConvergentRoot`), the map from
+the levels of all of them to those of `T` being injective and missing the root of `T`. Let `y k`,
+for `k` in a finite type, be points of the Riemann sphere, eventually pairwise distinct, each of
+which falls in `T` along a subsequence `φ` (`BubbleLevelTree.IsChildPlace`).
 
 Then there are readings `R` of the points at the levels of `T` and centres `p`, as in
-`IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`, and a number `N` such that
-along the subsequence `ν ↦ φ (ν + N)`, which drops the first `N` terms of `φ`, the children split
-into three disjoint parts, as `BubbleLevelTree.IsLevelsAndNecks` says:
+`BubbleLevelTree.IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`, and a number
+`N` such that along the subsequence `ν ↦ φ (ν + N)`, which drops the first `N` terms of `φ`, the
+children split into three disjoint parts, as `BubbleLevelTree.IsLevelsAndNecks` says:
 
 * those outside `s` and `t`, whose points tend to `∞`;
 * those `b` of `s`, on a level `l b` of `T`, whose readings at `l b` tend to a point `q b` at which
@@ -186,7 +187,7 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
       (𝓝 (T.w (fB z (SB z).root))))
     {κ : Type*} [Finite κ] {y : κ → ℕ → OnePoint ℂ} {v : κ → M}
     (hy : ∀ᶠ ν in atTop, Injective (y · ν)) {φ : ℕ → ℕ} (hφ : StrictMono φ)
-    (h : ∀ k, IsChildPlace T U SA fA SB fB φ (y k) (v k)) :
+    (h : ∀ k, T.IsChildPlace U SA fA SB fB φ (y k) (v k)) :
     ∃ (R : T.ι → ℕ → OnePoint ℂ → ℝ × ℝ) (p : T.ι → ℕ → ℝ × ℝ),
       (∀ n y, R T.root n y = equivRealProdCLM (affineChart y)) ∧
       (∀ z i n y, R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y))) ∧
@@ -226,7 +227,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)}
 
 /-- **The children of a sphere component, on the levels and in the necks of the tree of its
-limit.** Take the setting of `exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`, with
+limit.** Take the setting of `exists_pos_forall_exists_strictMono_isChildPlace`, with
 a positive function `δ₀` on the simplex, trajectories `x ν`, a sphere component `a ν` of each read
 through `g ν`, and a limit `L` of these readings with a tree `T` of spheres `u` and trees `SA z`
 and `SB z` embedded in it by `fA z` and `fB z`. Assume moreover that the children `b k ν` of
@@ -237,7 +238,7 @@ send their roots to children of the root of `T`, the root of `SA z` to a level a
 
 Then for the points `y k ν` of the children on `a ν`, there are readings `R` of the points of the
 Riemann sphere at the levels of `T` and centres `p` of its levels, both as in
-`SphereBubbleTreeLimit.IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`, and one
+`BubbleLevelTree.IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`, and one
 subsequence `φ` along which the children split into three disjoint parts
 (`BubbleLevelTree.IsLevelsAndNecks`):
 
@@ -304,7 +305,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
         (∀ z ν, p (fB z (SB z).root) ν = equivRealProdCLM (equivRealProdCLM.symm
           ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
         ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Set κ, T.IsLevelsAndNecks u R p y v φ s t := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_isChildPlace σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA
     hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy ↦ ?_⟩
