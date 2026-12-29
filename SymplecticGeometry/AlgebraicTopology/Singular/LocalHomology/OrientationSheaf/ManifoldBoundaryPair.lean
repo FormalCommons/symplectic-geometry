@@ -6,7 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
+public import SymplecticGeometry.Topology.Sheaves.Restrict.IsOpen
 public import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPair
+public import TauCeti.Geometry.Manifold.ModelTransport.Finrank
 
 /-!
 # The orientation sheaf of a manifold with boundary inside a space
@@ -30,6 +33,18 @@ the choice does not matter.
   interior the points of `Y` outside `B`, gives the same sheaf. This is
   `SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq` together with
   `TauCeti.IsManifoldBoundaryPair.interior_chartedSpace`.
+* `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap`: for `Y ⊆ N`, where `N` is a
+  Hausdorff space charted with corners on a model of dimension `n.toNat` and `Y ∖ B` is open in
+  `N`, the morphism from the inverse image along `Y → N` of the orientation sheaf of `N` to
+  `h.orientationSheaf k`. It is the unit of the adjunction between restriction to the manifold
+  interior `Y°` and the pushforward `ι_*` along its inclusion `ι`, followed by `ι_*` of
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictInteriorIso`, which identifies the
+  restriction to `Y°` of that inverse image with the sheaf of the orientation K-sheaf of `Y°`
+  through `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the open
+  embedding `Y° → N`. Nothing is assumed of the boundary of `N`: the open embedding maps `Y°`
+  into the manifold interior of `N` by the topological invariance of the boundary.
+* `TauCeti.IsManifoldBoundaryPair.isIso_stalkFunctor_map_orientationSheafRestrictMap`: the
+  restriction map is an isomorphism on stalks at the points of `Y` outside `B`.
 
 ## References
 
@@ -39,7 +54,7 @@ the choice does not matter.
 
 public section
 
-open Module SymplecticGeometry
+open CategoryTheory Manifold Module SymplecticGeometry Topology
 
 universe w
 
@@ -80,6 +95,175 @@ theorem orientationSheaf_eq_of_finrank_eq_of_interior_eq (h : IsManifoldBoundary
   refine SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k _ I ?_
     (h.interior_chartedSpace.trans hI.symm)
   rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+
+section RestrictMap
+
+/-! ### Restriction from a manifold of the same dimension
+
+Let `(Y, B)` be a Hausdorff manifold with boundary of dimension `n` inside a Hausdorff space `N`
+charted with corners on a model `I` whose vector space `E` has dimension `n.toNat`, with
+`Y ⊆ N` and `Y ∖ B` open in `N`. Write `Y°` for the points of `Y` outside `B`, the manifold
+interior of `h.chartedSpace`. The inclusion `Y° → N` is an open embedding, so a local
+homeomorphism, and it maps `Y°` into the manifold interior of `N` (topological invariance of the
+boundary): no hypothesis on the boundary of `N` is needed. -/
+
+variable {N : Set X} [T2Space N] {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+  [ChartedSpace H N]
+
+omit [T2Space Y] [T2Space N] in
+/-- For `Y ⊆ N`, the inclusion into `N` of the manifold interior of `Y` for the charts
+`h.chartedSpace`, the set of points of `Y` outside `B`, is an open embedding when `Y ∖ B` is open
+in `N`. -/
+theorem isOpenEmbedding_inclusion_comp_subtypeVal (h : IsManifoldBoundaryPair Y B n)
+    (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) :
+    letI := h.chartedSpace
+    IsOpenEmbedding ((ContinuousMap.inclusion hYN).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y))) := by
+  let := h.chartedSpace
+  have hs (y : Y) : y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y ↔ (y : X) ∉ B :=
+    Set.ext_iff.1 h.interior_chartedSpace y
+  refine ⟨(IsEmbedding.inclusion hYN).comp IsEmbedding.subtypeVal, ?_⟩
+  convert hopen using 1
+  ext z
+  simp only [ContinuousMap.coe_comp, Set.mem_range, Function.comp_apply, Set.mem_preimage,
+    Set.mem_sdiff]
+  constructor
+  · rintro ⟨⟨y, hy⟩, rfl⟩
+    exact ⟨y.property, (hs y).1 hy⟩
+  · rintro ⟨hz, hzB⟩
+    exact ⟨⟨⟨z, hz⟩, (hs _).2 hzB⟩, rfl⟩
+
+/-- For `(Y, B)` of dimension `n` inside `N` as above, the restriction to the manifold interior
+`Y°` of the inverse image along `Y → N` of the orientation sheaf of `N` is isomorphic to the sheaf
+of the orientation K-sheaf `K ↦ Hₙ(Y°, Y° ∖ K; k)` of `Y°`, whose pushforward to `Y` is
+`h.orientationSheaf k`. It is the comparison `TopologicalSpace.Opens.pullbackCompSheafRestrictIso`
+of the restriction to `Y°` with the inverse image along `Y° → N`, followed by
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for this open embedding, with `Y°` charted on
+`E` through a linear isomorphism with the vector space of the model of `h.chartedSpace`. -/
+noncomputable def orientationSheafRestrictInteriorIso (h : IsManifoldBoundaryPair Y B n)
+    (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat) :
+    letI := h.chartedSpace
+    haveI := ChartedSpace.locallyCompactSpace (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
+      ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+    (⟨_, (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional Y⟩ :
+        TopologicalSpace.Opens (TopCat.of Y)).sheafRestrict.obj
+      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+        (SymplecticGeometry.orientationSheaf k N I)) ≅
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+          (TopCat.of ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y))).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k)
+          ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+          (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))) :=
+  letI := h.chartedSpace
+  haveI hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
+    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+  letI : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  (TopologicalSpace.Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
+      (g := TopCat.ofHom ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _)))
+      rfl).app _ ≪≫
+    orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E) I
+      (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) _
+      (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph ≪≫
+    eqToIso (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
+      𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
+      (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) hfr.symm
+      ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
+        (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
+    orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+
+/-- The isomorphism `orientationSheafRestrictInteriorIso` is the comparison of the restriction to
+`Y°` with the inverse image along `Y° → N`, then `orientationSheafPullbackIsoOfIsLocalHomeomorph`
+for `Y°` charted on `E` through `ChartedSpace.ofFinrankEq`, then the independence of
+the orientation sheaf of `Y°` of these charts, then `orientationSheafIso`. -/
+theorem orientationSheafRestrictInteriorIso_def (h : IsManifoldBoundaryPair Y B n)
+    (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat) :
+    orientationSheafRestrictInteriorIso k I h hYN hopen hE =
+      letI := h.chartedSpace
+      haveI hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
+        rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+      letI : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+        ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+      (TopologicalSpace.Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
+          (g := TopCat.ofHom ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _)))
+          rfl).app _ ≪≫
+        orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E) I
+          (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) _
+          (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph ≪≫
+        eqToIso (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
+          𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
+          (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) hfr.symm
+          ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
+            (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
+        orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+  (rfl)
+
+/-- **The restriction map of orientation sheaves** from a Hausdorff space `N`, charted with
+corners on a model `I` whose vector space has dimension `n.toNat`, to a Hausdorff manifold with
+boundary `(Y, B)` of dimension `n` with `Y ⊆ N` and `Y ∖ B` open in `N`: a morphism from the
+inverse image along the inclusion `Y → N` of the orientation sheaf of `N` to
+`h.orientationSheaf k`. For the inclusion `ι` of the manifold interior `Y°`, the points of `Y`
+outside `B`, it is the unit of the adjunction between restriction to `Y°` and `ι_*`, followed by
+`ι_*` of `orientationSheafRestrictInteriorIso`, which lands in `h.orientationSheaf k` as
+`orientationSheaf_def` writes it. -/
+noncomputable def orientationSheafRestrictMap (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N)
+    (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+        (SymplecticGeometry.orientationSheaf k N I) ⟶ h.orientationSheaf k :=
+  letI := h.chartedSpace
+  (((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional
+      Y).sheafRestrictPushforwardAdjunction (ModuleCat.{w} k)).homEquiv _ _
+    (orientationSheafRestrictInteriorIso k I h hYN hopen hE).hom ≫
+  eqToHom ((SymplecticGeometry.orientationSheaf_def k Y _).symm.trans
+    (h.orientationSheaf_def k).symm)
+
+/-- The restriction map `orientationSheafRestrictMap` is the morphism that the adjunction between
+restriction to `Y°` and the pushforward along `Y° → Y` attaches to
+`orientationSheafRestrictInteriorIso`, read in `h.orientationSheaf k` through
+`orientationSheaf_def`. -/
+theorem orientationSheafRestrictMap_def (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N)
+    (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat) :
+    h.orientationSheafRestrictMap k I hYN hopen hE =
+      letI := h.chartedSpace
+      (((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional
+          Y).sheafRestrictPushforwardAdjunction (ModuleCat.{w} k)).homEquiv _ _
+        (orientationSheafRestrictInteriorIso k I h hYN hopen hE).hom ≫
+      eqToHom ((SymplecticGeometry.orientationSheaf_def k Y _).symm.trans
+        (h.orientationSheaf_def k).symm) :=
+  (rfl)
+
+/-- **The restriction map of orientation sheaves is an isomorphism on stalks away from the
+boundary.** At each point `y` of `Y` outside `B`, `orientationSheafRestrictMap` induces an
+isomorphism of stalks at `y`: there the unit of the adjunction between restriction to `Y°` and
+the pushforward along `Y° → Y` is an isomorphism on stalks, since `Y°` is open. -/
+theorem isIso_stalkFunctor_map_orientationSheafRestrictMap (h : IsManifoldBoundaryPair Y B n)
+    (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat)
+    {y : Y} (hy : (y : X) ∉ B) :
+    IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+      (h.orientationSheafRestrictMap k I hYN hopen hE).hom) := by
+  let := h.chartedSpace
+  have hs := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional Y
+  have hyY : y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
+    rw [h.interior_chartedSpace]
+    exact hy
+  have hunit : IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+      ((hs.sheafRestrictPushforwardAdjunction (ModuleCat.{w} k)).unit.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+          (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+            (SymplecticGeometry.orientationSheaf k N I))).hom) := by
+    refine hs.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _
+      fun W hW ↦ ⟨W ⊓ ⟨_, hs⟩, inf_le_left, ⟨hW, hyY⟩, ?_⟩
+    -- the restriction map from `W ∩ Y°` to `(W ∩ Y°) ∩ Y°` is that of an equality of opens
+    have e : W ⊓ ⟨_, hs⟩ ⊓ ⟨_, hs⟩ = W ⊓ ⟨_, hs⟩ := by rw [inf_assoc, inf_idem]
+    rw [Subsingleton.elim (homOfLE _) (eqToHom e), eqToHom_op, eqToHom_map]
+    infer_instance
+  rw [orientationSheafRestrictMap_def, Adjunction.homEquiv_unit,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    Functor.map_comp, Functor.map_comp]
+  infer_instance
+
+end RestrictMap
 
 end TauCeti.IsManifoldBoundaryPair
 
