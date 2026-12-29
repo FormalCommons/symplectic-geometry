@@ -954,7 +954,7 @@ The steps, in building order:
    step 3, #25484 and the collar building issue.
 5. **The map to simplicial chains and the homotopy**,
    `ChainModel/MFSet/Chains/Triangulation/ToSimplicial.lean` (the map) and
-   `ChainModel/MFSet/Chains/Triangulation/Cylinder.lean` (the homotopy).
+   `ChainModel/MFSet/Chains/Triangulation/Cylinder/Basic.lean` (the homotopy).
    `MFSet.Triangulation.chainsToSimplicial τ hτ :
    Y.chains X R ⟶ MFSet.simplicial.chains X R`. It sends the summand of
    a generator `(i, σ)` to the pushforward along `σ` of the fundamental
