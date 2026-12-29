@@ -175,12 +175,12 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
 
 include hy hZ in
-/-- **Near `((0, 0), x₀)`, a quadruple of three marks and the new mark seen at four points has a
-finite cross ratio.** Let `y` be homogeneous coordinates of the special points such that two
-distinct special points of one component have independent coordinates, with
-`y (inl e) = Z e *ᵥ ![0, 1]`. Let the marks of the labels `t 0`, `t 1`, `t 2` project onto the
-component `u` at pairwise distinct points, and let the marks `some (t 2)` and `none` of
-`C.bubbleNode f` project onto `some u` at distinct points. Then for `((σ, τ), x)` near
+/-- **Near `((0, 0), x₀)`, three marks seen at distinct points of `u`, and the new mark seen
+apart from the third, have a finite cross ratio.** Let `y` be homogeneous coordinates of the
+special points such that two distinct special points of one component have independent
+coordinates, with `y (inl e) = Z e *ᵥ ![0, 1]`. Let the marks of the labels `t 0`, `t 1`, `t 2`
+project onto the component `u` at pairwise distinct points, and let the marks `some (t 2)` and
+`none` of `C.bubbleNode f` project onto `some u` at distinct points. Then for `((σ, τ), x)` near
 `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the cross ratio of the regluing with the extra
 point at the node `f`, at the quadruple `t.snocNone`, is finite. -/
 theorem eventually_reglueBubbleCrossRatios_snocNone_ne_infty (f : C.Flag) {u : C.V}
