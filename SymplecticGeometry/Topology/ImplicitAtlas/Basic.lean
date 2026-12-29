@@ -13,7 +13,8 @@ public import TauCeti.Topology.ImplicitAtlas.Basic
 
 Facts about Tau Ceti's zero sets `TauCeti.kuranishiZeroSet` of a family of Kuranishi maps,
 the domains of the footprint maps of an implicit atlas, and about the restriction
-`TauCeti.ImplicitAtlas.restrictAct` of the action of `Γ_I` on `X_I` to an invariant subset.
+`TauCeti.ImplicitAtlas.restrictAct` of the action of `Γ_I` on `X_I` to an invariant subset,
+and extensionality lemmas for Tau Ceti's implicit atlases and their cores.
 
 ## Main results
 
@@ -24,6 +25,9 @@ the domains of the footprint maps of an implicit atlas, and about the restrictio
   about the latter hold for it.
 * `TauCeti.ImplicitAtlas.restrictAct_apply_eq_self_iff`: a point of an invariant subset is fixed
   by the restricted action of `g` if and only if it is fixed by the action of `g` on `X_I`.
+* `TauCeti.ImplicitAtlas.Core.ext`, `TauCeti.ImplicitAtlas.toCore_injective`: the core of an
+  implicit atlas is determined by its base identification, Kuranishi maps, regular loci and
+  footprint maps, and an implicit atlas is determined by its core.
 
 ## References
 
@@ -73,6 +77,41 @@ theorem restrictAct_apply_eq_self_iff {A : Type*} {Γ : A → Type*} [∀ α, Gr
     {I : Finset A} {g : (α : I) → Γ α} {x : C I} :
     restrictAct act C hC I g x = x ↔ act I g x = x := by
   rw [restrictAct_eq_restrictHomeomorph, MonoidHom.restrictHomeomorph_apply_eq_self_iff]
+
+section Ext
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {d : ℤ}
+
+/-- Two atlases on `X` with the same base identification, Kuranishi maps, regular loci and
+footprint maps are equal. -/
+@[ext (iff := false)]
+theorem Core.ext {𝒜 𝒜' : ImplicitAtlas.Core Γ E ρ T act X}
+    (hb : 𝒜.baseHomeomorph = 𝒜'.baseHomeomorph) (hk : 𝒜.kuranishi = 𝒜'.kuranishi)
+    (hr : 𝒜.regLocus = 𝒜'.regLocus)
+    (hf : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J) (x : kuranishiZeroSet 𝒜.kuranishi I J),
+      𝒜.footprintMap h x = 𝒜'.footprintMap h ⟨x.val, hk ▸ x.property⟩) :
+    𝒜 = 𝒜' := by
+  cases 𝒜
+  cases 𝒜'
+  dsimp only at hb hk hr hf
+  subst hb hr hk
+  congr
+  funext I J h x
+  exact hf h x
+
+/-- An implicit atlas is determined by its data other than the local product model. -/
+theorem toCore_injective :
+    Function.Injective
+      (toCore : ImplicitAtlas Γ E ρ T act X d → ImplicitAtlas.Core Γ E ρ T act X) := by
+  rintro ⟨_, _⟩ ⟨_, _⟩ rfl
+  rfl
+
+end Ext
 
 end ImplicitAtlas
 

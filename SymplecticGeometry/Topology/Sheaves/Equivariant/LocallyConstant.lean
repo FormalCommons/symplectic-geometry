@@ -67,14 +67,14 @@ variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k
   (hp : ∀ g y, p (ρ g y) = p y)
 
 /-- Let `K` be finite, `Y` Hausdorff, and `p` an open map whose fibres are the `K`-orbits, and
-let the stabilizer of every point act by the identity on the stalk of `F` there. For an invariant
-section `t` over `V` and a point `z` of `p⁻¹ V`, the germ of `t` at `p z`, as a section of the
-sheaf of invariant sections, freely generates its stalk exactly when the germ of `t` at `z`, as a
-section of `F` over `p⁻¹ V`, freely generates the stalk of `F`. -/
+let `z` be a point of `p⁻¹ V` whose stabilizer acts by the identity on the stalk of `F` at `z`. For
+an invariant section `t` over `V`, the germ of `t` at `p z`, as a section of the sheaf of invariant
+sections, freely generates its stalk exactly when the germ of `t` at `z`, as a section of `F` over
+`p⁻¹ V`, freely generates the stalk of `F`. -/
 theorem bijective_smul_germ_invariantPushforward_iff [Finite K] [T2Space Y] (hopen : IsOpenMap p)
-    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z)
-    (hstab : ∀ {g : K} {y : Y} (hg : ρ g y = y), e.stalkAction hg = 𝟙 _) (V : Opens Y') (z : Y)
-    (hz : p z ∈ V) (t : (e.invariantPushforward p hp).obj.obj (op V)) :
+    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) {z : Y}
+    (hstab : ∀ {g : K} (hg : ρ g z = z), e.stalkAction hg = 𝟙 _) (V : Opens Y') (hz : p z ∈ V)
+    (t : (e.invariantPushforward p hp).obj.obj (op V)) :
     Function.Bijective (fun c : k ↦ c • (e.invariantPushforward p hp).presheaf.germ V (p z) hz t) ↔
       Function.Bijective fun c : k ↦ c • F.presheaf.germ ((Opens.map p).obj V) z
         (Opens.mem_map.2 hz)
