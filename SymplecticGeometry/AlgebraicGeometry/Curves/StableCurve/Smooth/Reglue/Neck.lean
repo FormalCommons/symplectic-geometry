@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -108,13 +109,11 @@ theorem eventually_neckDiscs_reglue [Finite M]
   set p₀ : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) :=
     (0, fun j ↦ y (.inr (.inr j)))
   have hσ : ∀ᶠ p in 𝓝 p₀, ∀ e, ‖p.1.1 e‖ < 1 :=
-    eventually_all.2 fun e ↦ Tendsto.eventually_lt_const one_pos <| by
-      simpa [p₀] using
-        ((continuous_apply e).comp (continuous_fst.comp continuous_fst)).norm.tendsto p₀
+    ((continuous_fst.comp continuous_fst).tendsto p₀).eventually
+      (Pi.eventually_forall_norm_lt one_pos)
   have hτ : ∀ᶠ p in 𝓝 p₀, ∀ f, ‖p.1.2 f‖ < 1 :=
-    eventually_all.2 fun f ↦ Tendsto.eventually_lt_const one_pos <| by
-      simpa [p₀] using
-        ((continuous_apply f).comp (continuous_snd.comp continuous_fst)).norm.tendsto p₀
+    ((continuous_snd.comp continuous_fst).tendsto p₀).eventually
+      (Pi.eventually_forall_norm_lt one_pos)
   have hx : ∀ᶠ p in 𝓝 p₀, ∀ (e : (serreGraph C.data).E) (j : M),
       (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1 →
         ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], p.2 j]).det ≠ 0 :=

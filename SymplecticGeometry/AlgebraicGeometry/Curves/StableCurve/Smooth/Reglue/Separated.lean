@@ -14,13 +14,13 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 # Related points under separated branch coordinates
 
 Let `C` be a tree of spheres with invertible matrices `Z e` of Möbius coordinates at the branches
-`e` of its nodes. The branch coordinates are *separated* when, for any two distinct branches
-`e ≠ e₂` on one component, the flag point `Z e₂ *ᵥ ![0, 1]` of `e₂` lies outside the closed unit
-disc of the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`, or is its point at infinity: with
-`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])`, this is `‖b 1‖ < ‖b 0‖`. This is the condition that
-`CurveChart.BranchCoordinates.flagPoint_notMem` (`StableMap/GluingChart.lean`) gives for the
-charts of the regluing, which ask that the closed disc of radius `2` in the coordinate of a branch
-contain no other flag point; on the unit disc it is weaker.
+`e` of its nodes. The branch coordinates are *separated* (`TreeCurve.BranchCoordsSeparated`)
+when, for any two distinct branches `e ≠ e₂` on one component, the flag point `Z e₂ *ᵥ ![0, 1]`
+of `e₂` lies outside the closed unit disc of the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`, or is its
+point at infinity: with `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])`, this is `‖b 1‖ < ‖b 0‖`. This
+is the condition that `CurveChart.BranchCoordinates.flagPoint_notMem` (`StableMap/GluingChart.lean`)
+gives for the charts of the regluing, which ask that the closed disc of radius `2` in the
+coordinate of a branch contain no other flag point; on the unit disc it is weaker.
 
 Under this condition, for node positions and gluing parameters `(σ, τ)` near `(0, 0)`, two points
 `w` on `v` and `w'` on `v'` that are related by the plumbing at a glued node `e` from `v` to `v'`
@@ -103,6 +103,21 @@ theorem thick_or_thick_of_regluePlumbingRel
   rw [hn] at this
   exact lt_irrefl _ this
 
+/-- The branch coordinates `Z` are *separated* when, for any two distinct branches `e ≠ e₂` on one
+component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`: the flag point
+`Z e₂ *ᵥ ![0, 1]` of `e₂` lies outside the closed unit disc of the coordinate
+`u ↦ Z e *ᵥ ![u, 1]` of `e`, or is its point at infinity. -/
+def BranchCoordsSeparated (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
+  ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 → e ≠ e₂ →
+    ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖
+
+theorem branchCoordsSeparated_iff (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) :
+    C.BranchCoordsSeparated Z ↔
+      ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
+        e ≠ e₂ →
+        ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖ :=
+  Iff.rfl
+
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
 
 /-- The matrix `adjugate N₂ * N` that passes from the coordinate of the branch `e`, moved by
@@ -116,9 +131,7 @@ private abbrev changeMatrix (σ : (serreGraph C.data).E → ℂ) (e e₂ : (serr
 `‖P 0 0‖ < ‖P 0 1‖`, and the margin `‖P 0 1‖ - ‖P 0 0‖` dominates `‖τ e₂.1‖` times the norm of
 the second row. -/
 private theorem eventually_changeMatrix [Finite K] [Finite M]
-    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-      e ≠ e₂ →
-      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    (hsep : C.BranchCoordsSeparated Z) :
     ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), ∀ e e₂ : (serreGraph C.data).E,
       (flagPoint C.data e).1 = (flagPoint C.data e₂).1 → e ≠ e₂ →
       ‖C.changeMatrix (Z := Z) p.1 e e₂ 0 0‖ < ‖C.changeMatrix (Z := Z) p.1 e e₂ 0 1‖ ∧
@@ -131,7 +144,7 @@ private theorem eventually_changeMatrix [Finite K] [Finite M]
   · exact Eventually.of_forall fun _ h ↦ absurd h hv
   by_cases he : e = e₂
   · exact Eventually.of_forall fun _ _ h ↦ absurd he h
-  have hb := hsep e e₂ hv he
+  have hb := (C.branchCoordsSeparated_iff Z).1 hsep e e₂ hv he
   have hz : ∀ f, (0 : (serreGraph C.data).E → ℂ) f = 0 := Pi.zero_apply
   -- At `σ = 0` the first row of the matrix is `![b 1, -b 0]`.
   have h0 : C.changeMatrix (Z := Z) (0 : (serreGraph C.data).E → ℂ) e e₂ 0 0 =
@@ -237,8 +250,9 @@ private theorem not_isAtStayingNode_and_thick_of_changeMatrix
   · exact (side e₂ he₂ hne).2 ((C.branchCoord_apply_zero_eq_zero_iff Z σ e₂ w).2 hdet₂)
 
 /-- **Under separated branch coordinates, one of two points related at a glued node is thick.**
-Let the matrices `Z e` be invertible, and suppose that for any two distinct branches `e ≠ e₂` on
-one component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`: the flag point of
+Let the matrices `Z e` be invertible, and suppose that the branch coordinates are separated
+(`TreeCurve.BranchCoordsSeparated`): for any two distinct branches `e ≠ e₂` on one component,
+`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`: the flag point of
 `e₂` lies outside the closed unit disc of the coordinate `u ↦ Z e *ᵥ ![u, 1]`. For `(σ, τ)` near
 `(0, 0)`, let the branch `e` join the component `v` to the component `v'`, with `τ e.1 ≠ 0`, and
 let `w` on `v` and `w'` on `v'` be related by the plumbing at the node of `e`. Then neither point
@@ -246,9 +260,7 @@ is at a node that stays, and `w` is in the thick domain of `v` or `w'` is in tha
 neighbourhood does not depend on `e`, `w` or `w'`. -/
 theorem eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel
     [Finite K] [Finite M] (hdet : ∀ e, (Z e).det ≠ 0)
-    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-      e ≠ e₂ →
-      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    (hsep : C.BranchCoordsSeparated Z) :
     ∀ᶠ p in 𝓝 (0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
       ∀ (v v' : C.V) (e : (serreGraph C.data).E), (serreGraph C.data).src e = v →
       (serreGraph C.data).tgt e = v' → p.2 e.1 ≠ 0 → ∀ w w' : Fin 2 → ℂ,
@@ -289,8 +301,9 @@ include hy hZ in
 /-- **Near `((0, 0), x₀)`, related points have the same regluing with an extra point.** Let `C`
 be stable, let `y` be homogeneous coordinates of the actual special points of `C` as in
 `TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
-matrices `Z e` be invertible and the branch coordinates separated: for distinct branches `e ≠ e₂`
-on one component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. For
+matrices `Z e` be invertible and the branch coordinates separated
+(`TreeCurve.BranchCoordsSeparated`): for distinct branches `e ≠ e₂` on one component,
+`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. For
 `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, let the branch `e` join the
 component `v` to the component `v'`, and let `w` on `v` and `w'` on `v'` be related by the
 plumbing at the node of `e`. Then the regluing with the extra point at `w` on `v` is the one at
@@ -298,9 +311,7 @@ plumbing at the node of `e`. Then the regluing with the extra point at `w` on `v
 theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
     (hdet : ∀ e, (Z e).det ≠ 0)
     (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
-    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-      e ≠ e₂ →
-      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    (hsep : C.BranchCoordsSeparated Z) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (v v' : C.V) (e : (serreGraph C.data).E), (serreGraph C.data).src e = v →
       (serreGraph C.data).tgt e = v' → ∀ w w' : Fin 2 → ℂ,
