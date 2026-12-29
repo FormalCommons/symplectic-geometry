@@ -317,17 +317,12 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
     (eventually_all.2 hy).mono fun ν hν ↦
       TrajectoryDomain.injective_of_apply_eq_flagPointToward (hb ν) (hab · ν) hν
-  have hzB (z : L.atInfty.bubblingZ) : equivRealProdCLM.symm z.val ≠ 0 :=
-    SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL0 z.property
   obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
     T.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (T.injective_sumElim_sigma (fun z ↦ (fA z).injective)
         (fun z ↦ (fB z).injective) (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq)
-        hrA hrB Subtype.val_injective Subtype.val_injective
-        (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
-        (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property)
-        hzB hwA hfBr)
+        hrA hrB (L.injective_sumElim_bubblingZ hL0) hwA hfBr)
       (T.root_notMem_range_sumElim_sigma (fun z ↦ (hfA z).parent_eq)
         (fun z ↦ (hfB z).parent_eq) hrA hrB)
       hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
