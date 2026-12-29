@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
+import SymplecticGeometry.Dynamics.Flow.Orbit.Limit
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Breaking
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -337,7 +338,7 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq
   rw [read_def]
   exact ⟨B.addLEquiv.symm (B.q (negGradientFlow g hf s (B.q.symm (B.addL z)))),
     (hbox r _).2 ⟨h₁, h₂⟩, by simpa using B.q.map_source hsrc,
-    (B.read_eq_of_addL_eq_apply hsrc (B.addL_addLEquiv_symm _)).symm⟩
+    (B.read_addLEquiv_symm_q hsrc).symm⟩
 
 /-- **A passage through a small box chart stays in a given box, for any Riemannian structure.**
 Let `B` be a box chart at a nondegenerate critical point `c`, give `B.stable` and `B.unstable`
@@ -449,19 +450,15 @@ theorem eventually_exists_eventually_forall_mem_box_of_tendsto
       x ∈ K :=
     ⟨_, ⟨closedBall_subset_closedBall hδ.2 (ball_subset_closedBall hxδ.1),
       closedBall_subset_closedBall hδ.2 (ball_subset_closedBall hxδ.2)⟩,
-      B.read_eq_of_addL_eq_apply hx (B.addL_addLEquiv_symm _)⟩
+      B.read_addLEquiv_symm_q hx⟩
   -- As limits of the passages, the forward orbit of `p₀` and the backward orbit of `p₁` stay in
   -- `K`, so they tend to `c`.
+  have hpassK : ∀ᶠ n in l, ∀ u ∈ Icc 0 (t n), φ u (p n) ∈ K :=
+    hpass.mono fun n hn u hu ↦ hmemK (hn u hu).1 (hn u hu).2
   have hfw (u : ℝ) (hu : 0 ≤ u) : φ u p₀ ∈ K :=
-    hK.mem_of_tendsto (((φ.continuous_toFun u).tendsto _).comp hp) <| by
-      filter_upwards [hpass, ht.eventually_ge_atTop u] with n hn hun
-      exact hmemK (hn u ⟨hu, hun⟩).1 (hn u ⟨hu, hun⟩).2
-  have hbw (u : ℝ) (hu : u ≤ 0) : φ u p₁ ∈ K := by
-    refine hK.mem_of_tendsto (((φ.continuous_toFun u).tendsto _).comp hp₁) ?_
-    filter_upwards [hpass, ht.eventually_ge_atTop (-u)] with n hn hun
-    have h := hn (u + t n) ⟨by linarith, by linarith⟩
-    rw [Flow.map_add] at h
-    exact hmemK h.1 h.2
+    Flow.apply_mem_of_tendsto_of_forall_mem_Icc hK hp ht hpassK hu
+  have hbw (u : ℝ) (hu : u ≤ 0) : φ u p₁ ∈ K :=
+    Flow.apply_mem_of_tendsto_apply_of_forall_mem_Icc hK hp₁ ht hpassK hu
   obtain ⟨c₀, hc₀, hstab⟩ := exists_mem_stableSet_negGradientFlow_of_forall_mem g hf hK hfin hfw
   obtain ⟨c₁, hc₁, hunst⟩ :=
     exists_mem_unstableSet_negGradientFlow_of_forall_mem g hf hK hfin hbw
@@ -499,7 +496,7 @@ theorem eventually_exists_eventually_forall_mem_box_of_tendsto
       closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r :=
     ⟨ball_subset_closedBall hx.2.1, ball_subset_closedBall hx.2.2⟩
   have hread {x : M} (hx : x ∈ V) : B.read (B.addLEquiv.symm (B.q x)) = x :=
-    B.read_eq_of_addL_eq_apply hx.1 (B.addL_addLEquiv_symm _)
+    B.read_addLEquiv_symm_q hx.1
   have hflow : φ (t n - T - T) (B.read (B.addLEquiv.symm (B.q (φ T (p n))))) =
       B.read (B.addLEquiv.symm (B.q (φ (t n - T) (p n)))) := by
     rw [hread hn₁, hread hn₂, ← Flow.map_add, sub_add_cancel]
