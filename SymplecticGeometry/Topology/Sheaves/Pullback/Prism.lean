@@ -25,9 +25,6 @@ of twisted sheaves on two spaces passes to subspaces:
   isomorphisms `φ₀^* F₁ ≅ F₀` and `φ₁^* F₂ ≅ F₁` is the composite of their restrictions, and
   `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso`: the
   restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`;
-* `TopCat.Sheaf.pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp`: for sheaves of
-  modules, the twist `Hom(Λ, -)` of a composite of isomorphisms `ψ₀^* O₁ ≅ O₀` and
-  `ψ₁^* O₂ ≅ O₁`, moved past the pullbacks, is the composite of their twists;
 * `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`: let `Φ` and `Φ'` be
   isomorphisms `Hom(Λ, i^* F) ≅ ψ^* G` and `Hom(Λ', i'^* F') ≅ ψ'^* G'` of sheaves on spaces `C`
   and `C'`, compatible along a map `C' → C` with given isomorphisms of `F'`, `G'` with pullbacks
@@ -41,13 +38,12 @@ The prism lemmas are instances of the coherence of the identifications of triple
 follow by `simp` from the lemmas about `TopCat.Sheaf.pullbackCompCompIsoOfEq` in
 `SymplecticGeometry.Topology.Sheaves.Pullback.Comp`. So does the composition law of restrictions,
 once the naturality of `TopCat.Sheaf.pullbackCompIsoOfComm` has moved `Φ₁` past the
-identifications; its identity law follows from the unit laws of
-`TopCat.Sheaf.pullbackCompIsoOfEq`, and the twisted composition law from
-`TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app`. The
-compatibility of twisted isomorphisms rewrites with the prism lemmas, with the naturality of the
-identifications, and with the coherence lemmas of `TopCat.Sheaf.pullbackSheafComposeIso` in
-`SymplecticGeometry.Topology.Sheaves.Compose`. Its case `M = 𝟙 Λ` follows, where
-`MonoidalClosed.pre_id` and `sheafCompose_id` remove the precomposition with `M`.
+identifications, and its identity law follows from the unit laws of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. The compatibility of twisted isomorphisms rewrites with the
+prism lemmas, with the naturality of the identifications, and with the coherence lemmas of
+`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`. Its case
+`M = 𝟙 Λ` follows, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the precomposition
+with `M`.
 -/
 
 public section
@@ -170,34 +166,6 @@ theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso {Z X 
 end Prism
 
 variable {k : Type w} [CommRing k]
-
-/-- **Twisting a composite of comparisons along a composite of maps.** Let `ψ₀ : Z₀ ⟶ Z₁`,
-`ψ₁ : Z₁ ⟶ Z₂` and `ψχ : Z₀ ⟶ Z₂` be continuous maps with `ψ₀ ≫ ψ₁ = ψχ`, and let
-`R₀ : ψ₀^* O₁ ≅ O₀` and `R₁ : ψ₁^* O₂ ≅ O₁` be isomorphisms of sheaves of `k`-modules. Write
-`Hom(Λ, -)` for `sheafCompose _ (ihom Λ)`. Two isomorphisms `ψχ^* Hom(Λ, O₂) ≅ Hom(Λ, O₀)` agree:
-
-* the twist moved past the pullback along `ψχ` (`TopCat.Sheaf.pullbackSheafComposeIso`), followed
-  by the composite `ψχ^* O₂ ≅ ψ₀^* ψ₁^* O₂ ≅ ψ₀^* O₁ ≅ O₀` inside the twist;
-* the identification `ψχ^* ≅ ψ₀^* ψ₁^*`, then `ψ₀^*` of the twist moved past `ψ₁^*` followed by
-  `R₁` inside the twist, then the twist moved past `ψ₀^*` followed by `R₀` inside the twist. -/
-theorem pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp {Z₀ Z₁ Z₂ : TopCat.{w}}
-    {ψ₀ : Z₀ ⟶ Z₁} {ψ₁ : Z₁ ⟶ Z₂} {ψχ : Z₀ ⟶ Z₂} (eψ : ψ₀ ≫ ψ₁ = ψχ) (Λ : ModuleCat.{w} k)
-    [Limits.PreservesFilteredColimits (ihom Λ)] {O₀ : Z₀.Sheaf (ModuleCat.{w} k)}
-    {O₁ : Z₁.Sheaf (ModuleCat.{w} k)} {O₂ : Z₂.Sheaf (ModuleCat.{w} k)}
-    (R₀ : (pullback _ ψ₀).obj O₁ ≅ O₀) (R₁ : (pullback _ ψ₁).obj O₂ ≅ O₁) :
-    (pullbackSheafComposeIso (ihom Λ) ψχ).app O₂ ≪≫
-        (sheafCompose _ (ihom Λ)).mapIso ((pullbackCompIsoOfEq _ eψ).symm.app O₂ ≪≫
-          (pullback _ ψ₀).mapIso R₁ ≪≫ R₀) =
-      (pullbackCompIsoOfEq _ eψ).symm.app ((sheafCompose _ (ihom Λ)).obj O₂) ≪≫
-        (pullback _ ψ₀).mapIso ((pullbackSheafComposeIso (ihom Λ) ψ₁).app O₂ ≪≫
-          (sheafCompose _ (ihom Λ)).mapIso R₁) ≪≫
-        (pullbackSheafComposeIso (ihom Λ) ψ₀).app O₁ ≪≫ (sheafCompose _ (ihom Λ)).mapIso R₀ := by
-  ext : 1
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp,
-    Category.assoc]
-  rw [pullbackSheafComposeIso_hom_naturality_assoc,
-    pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
-    Iso.inv_hom_id_app_assoc]
 
 /-- **Restricting a compatibility of isomorphisms of twisted sheaves to subspaces.** On spaces `C`
 and `C'`, let `Φ : Hom(Λ, i^* oJ) ≅ ψC^* oI` and `Φ' : Hom(Λ', i'^* oJ') ≅ ψC'^* oI'` be
