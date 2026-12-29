@@ -22,7 +22,8 @@ The structure gathers what the earlier files prove of the universal curve:
   (`StableCurve.isProperMap_proj`, `StableCurve.surjective_proj`), the complement of the node
   locus is an open subspace (`StableCurve.isOpenEmbedding_subtypeVal_compl_nodeLocus`), and each
   fibre has finitely many nodes and its smooth points are dense in it;
-* the smooth fields, from `Smooth/UniversalCurve.lean`: the projection is a submersion on the smooth
+* the smooth fields, from `Smooth/UniversalCurve/Basic.lean` and
+  `Smooth/UniversalCurve/Fibre.lean`: the projection is a submersion on the smooth
   locus (`StableCurve.isSubmersion_proj_curveSmoothLocus`), with the complex structure
   `StableCurve.curveSmoothLocusVerticalStructure` of the fibres, which is locally the restriction
   of a smooth endomorphism field

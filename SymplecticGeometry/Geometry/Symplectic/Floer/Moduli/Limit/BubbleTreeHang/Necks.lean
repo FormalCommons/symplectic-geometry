@@ -159,8 +159,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees {s t :
         ∃ (P : BubbleLevelTree p) (e : {b // l b = a ∧ q b = p} ↪ P.ι)
           (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
           P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT a) (u a (equivRealProdCLM.symm p : ℂ))
-            (fun b ↦ ιS b (S b).root) ιP) ∧
+          ∃ ιP, R.IsConstLevelsEmbedding U P e (some (ιT a))
+            (u a (equivRealProdCLM.symm p : ℂ)) (fun b ↦ ιS b (S b).root) ιP) ∧
       ∃ (Rn : (r : range (ιT ∘ n)) → BubbleLevelTree (R.w r))
         (e : (r : range (ιT ∘ n)) → Option {a // (ιT ∘ n) a = r} ↪ (Rn r).ι)
         (c : (r : range (ιT ∘ n)) → (Rn r).ι → ℕ → ℝ × ℝ)
