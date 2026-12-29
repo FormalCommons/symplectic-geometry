@@ -35,12 +35,17 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   charts, without its finiteness hypothesis on `S`, followed by the passage to the model
   `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod`, which
   `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf` also uses.
-* `isNormalCoordinate_regStratumSlice`: `s_(J ∖ I)` is a normal coordinate of `C_IJ ∩ Y_J^s` in
-  `Y_J^s`, for the charts of `Y_J^s` and the model of `Y_I^s`. Its normal slice charts are the
-  product charts above, pulled back along the open embedding
-  `Set.restrictPreimage Subtype.val` of `Y_J^s` into `X_J^≤s`, restricted to an open set over
+* `isNormalCoordinate_of_eq_preimage_stratum`: for a set `U` of strata, `s_(J ∖ I)` is a normal
+  coordinate of the slice `C_IJ ∩ Y` in the part `Y` of `X_J^reg` with strata in `U`, given product
+  charts of `σ_J⁻¹(U)` whose second factor is `s_(J ∖ I)` and whose first factor sees the interior
+  of `Y`. Its normal slice charts are those charts, pulled back along the open embedding
+  `Set.restrictPreimage Subtype.val` of `Y` into `σ_J⁻¹(U)`, restricted to an open set over
   which the footprints of the zero set are regular, with their factors swapped: these are normal
   slice charts by `TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`.
+  `CellLike/StratumBoundarySlice.lean` applies it to `∂Y_J^t`.
+* `isNormalCoordinate_regStratumSlice`: `s_(J ∖ I)` is a normal coordinate of `C_IJ ∩ Y_J^s` in
+  `Y_J^s`, for the charts of `Y_J^s` and the model of `Y_I^s`: the case `U = Iic s` of
+  `isNormalCoordinate_of_eq_preimage_stratum`, with the product charts above.
 * `regStratumSliceNormalOrientationIso h s`: the isomorphism
   `Hom(k ⊗ o(E_(J∖I)), i^* o_(Y_J^s)) ≅ ψ^* o_(Y_I^s)` of sheaves of `k`-modules on
   `C_IJ ∩ Y_J^s`, for its inclusion `i` into `Y_J^s` and its footprint map `ψ`: the slice
@@ -118,6 +123,60 @@ theorem exists_openPartialHomeomorph_halfSpaceOrSelf_stratum {I J : Finset A} (h
     · exact Or.inr ⟨m, hm, c, hcx, hcQ, fun y hy ↦ by rw [hc y hy, he y.val (hce hy)]⟩
   exact ⟨c, hxc, fun y hy ↦ by simpa using hB y hy, hg⟩
 
+/-- **`s_(J ∖ I)` is a normal coordinate of the slice in a union of strata.** Let `I ⊆ J`, let
+`U` be a set of strata, and let `Y` be the part of `X_J^reg` whose strata lie in `U`, a space
+charted on `H`. Suppose that a point of `Y` lies in the interior of `Y` for `𝓘` exactly when its
+stratum lies in `V`, and that each point `x` of `Z_IJ` with regular footprint and stratum in `U`
+lies in the source of a chart `c` of `σ_J⁻¹(U)` with values in `H' × E_(J ∖ I)`, whose second
+factor is `s_(J ∖ I)` and whose first factor `𝓘'` sends into the interior of its range exactly at
+the points with stratum in `V`. Then `s_(J ∖ I) : Y → E_(J ∖ I)` is a normal coordinate of
+`C_IJ ∩ Y` in `Y`, for `𝓘` and `𝓘'`. Its normal slice charts are the charts `c`, pulled back
+along the open embedding `Set.restrictPreimage Subtype.val` of `Y` into `σ_J⁻¹(U)`, restricted to
+an open set over which the footprints of the zero set are regular, with their factors swapped
+(`TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`). -/
+theorem isNormalCoordinate_of_eq_preimage_stratum {I J : Finset A} (h : I ⊆ J) (U V : Set S)
+    {F H F' H' : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+    [NormedAddCommGroup F'] [NormedSpace ℝ F'] [TopologicalSpace H']
+    (𝓘 : ModelWithCorners ℝ F H) (𝓘' : ModelWithCorners ℝ F' H') {Y : Set (𝒜.regLocus J)}
+    [ChartedSpace H Y] (hY : Y = Subtype.val ⁻¹' (σ.stratum J ⁻¹' U))
+    (hint : ∀ y : Y, y ∈ 𝓘.interior Y ↔ σ.stratum J ((y : 𝒜.regLocus J) : T J) ∈ V)
+    (hchart : ∀ x : kuranishiZeroSet 𝒜.kuranishi I J, 𝒜.footprintMap h x ∈ 𝒜.regLocus I →
+      ∀ hxU : σ.stratum J x.val ∈ U,
+        ∃ c : OpenPartialHomeomorph (σ.stratum J ⁻¹' U) (H' × ((α : ↥(J \ I)) → E α)),
+          ⟨x.val, hxU⟩ ∈ c.source ∧
+            (∀ y ∈ c.source, σ.stratum J y ∈ V ↔ 𝓘' (c y).1 ∈ interior (range 𝓘')) ∧
+            ∀ y ∈ c.source, (c y).2 = kuranishiSdiff 𝒜.kuranishi I J y) :
+    IsNormalCoordinate 𝓘 𝓘'
+      (fun y : Y ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
+      (Y ↓∩ 𝒜.regLocusSlice h) := by
+  refine isNormalCoordinate_iff.2 fun x hx ↦ ?_
+  obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 hx
+  obtain ⟨W, hWo, hxW, hW⟩ := 𝒜.exists_isOpen_forall_footprintMap_mem_regLocus h ⟨_, hz⟩ hreg
+  have hxU : σ.stratum J ((x : 𝒜.regLocus J) : T J) ∈ U := by
+    simpa [hY] using x.property
+  obtain ⟨c, hxc, hV, hsnd⟩ := hchart ⟨_, hz⟩ hreg hxU
+  have : Nonempty Y := ⟨x⟩
+  set ι : Y → σ.stratum J ⁻¹' U :=
+    (σ.stratum J ⁻¹' U).restrictPreimage Subtype.val ∘ Homeomorph.setCongr hY
+  have hι : ∀ y, (ι y : T J) = y := fun _ ↦ by simp [ι]
+  have hιo : IsOpenEmbedding ι :=
+    ((𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal.restrictPreimage _).comp
+      (Homeomorph.setCongr hY).isOpenEmbedding
+  set e := (hιo.toOpenPartialHomeomorph ι).trans c
+  have hsrc : ∀ y, y ∈ e.source ↔ ι y ∈ c.source := fun y ↦ by
+    simp [e]
+  have happ : ∀ y, e y = c (ι y) := fun y ↦ by
+    simp [e]
+  have hιx : ι x = ⟨((x : 𝒜.regLocus J) : T J), hxU⟩ := Subtype.ext (hι x)
+  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h _ _ Subtype.val e
+    (hWo.preimage (continuous_subtypeVal.comp continuous_subtypeVal))
+    (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy) (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
+  · simpa [hsrc] using ⟨hιx ▸ hxc, hxW⟩
+  · rw [happ, ← hι]
+    exact hsnd _ ((hsrc y).1 hy)
+  · rw [hint, happ, ← hι]
+    exact hV _ ((hsrc y).1 hy)
+
 /-- **`s_(J ∖ I)` is a normal coordinate of the slice in a closed stratum.** For `I ⊆ J`, the map
 `s_(J ∖ I) : Y_J^s → E_(J ∖ I)` is a normal coordinate, in the sense of `IsNormalCoordinate`, of
 `C_IJ ∩ Y_J^s`, for the charts of the manifold with boundary `Y_J^s`
@@ -128,40 +187,14 @@ theorem isNormalCoordinate_regStratumSlice {I J : Finset A} (h : I ⊆ J) (s : S
       (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat)
       (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
       (fun y : σ.regStratumIic J s ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
-      (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) := by
-  let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
-  refine isNormalCoordinate_iff.2 fun x hx ↦ ?_
-  obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 hx
-  obtain ⟨W, hWo, hxW, hW⟩ := 𝒜.exists_isOpen_forall_footprintMap_mem_regLocus h ⟨_, hz⟩ hreg
-  obtain ⟨c, hxc, hbd, hsnd⟩ :=
-    σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratum h s ⟨_, hz⟩ hreg
-      (mem_regStratumIic_iff.1 x.property)
-  have : Nonempty (σ.regStratumIic J s) := ⟨x⟩
-  -- `regStratumIic` is not exposed, so its type differs from the preimage under `Subtype.val`
-  -- that `Set.restrictPreimage` takes, and the two are identified by `Homeomorph.setCongr`.
-  set ι : σ.regStratumIic J s → σ.stratum J ⁻¹' Iic s :=
-    (σ.stratum J ⁻¹' Iic s).restrictPreimage Subtype.val ∘
-      Homeomorph.setCongr (σ.regStratumIic_eq_preimage J s)
-  have hι : ∀ y, (ι y : T J) = y := fun _ ↦ by simp [ι]
-  have hιo : IsOpenEmbedding ι :=
-    ((𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal.restrictPreimage _).comp
-      (Homeomorph.setCongr (σ.regStratumIic_eq_preimage J s)).isOpenEmbedding
-  set e := (hιo.toOpenPartialHomeomorph ι).trans c
-  have hsrc : ∀ y, y ∈ e.source ↔ ι y ∈ c.source := fun y ↦ by
-    simp [e]
-  have happ : ∀ y, e y = c (ι y) := fun y ↦ by
-    simp [e]
-  have hιx : ι x = ⟨((x : 𝒜.regLocus J) : T J), mem_regStratumIic_iff.1 x.property⟩ :=
-    Subtype.ext (hι x)
-  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h _ _ Subtype.val e
-    (hWo.preimage (continuous_subtypeVal.comp continuous_subtypeVal))
-    (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy) (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
-  · simpa [hsrc] using ⟨hιx ▸ hxc, hxW⟩
-  · rw [happ, ← hι]
-    exact hsnd _ ((hsrc y).1 hy)
-  · rw [(σ.isManifoldBoundaryPair_regStratumIic J s).interior_chartedSpace, mem_ofPred_eq, happ,
-      mem_regStratumIio_iff, ← not_iff_not, not_not, ← hι]
-    exact hbd _ ((hsrc y).1 hy)
+      (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :=
+  letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
+  σ.isNormalCoordinate_of_eq_preimage_stratum h (Iic s) (Iio s)ᶜ _ _
+    (σ.regStratumIic_eq_preimage J s)
+    (fun y ↦ by simp [(σ.isManifoldBoundaryPair_regStratumIic J s).interior_chartedSpace,
+      mem_regStratumIio_iff])
+    fun x hx hxs ↦ (σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratum h s x hx hxs).imp
+      fun _ ⟨hxc, hbd, hsnd⟩ ↦ ⟨hxc, fun y hy ↦ (hbd y hy).not_left, hsnd⟩
 
 end Slice
 
