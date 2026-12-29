@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basi
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
@@ -257,7 +258,7 @@ lemma quasiIso_chainsFunctor_map_of_isIso_singularHomologyMap (N : ℤ) (M : C)
     {Q Q' : TopPair.{u}} (g : Q ⟶ Q') (hg : ∀ n, IsIso (TopPair.singularHomologyMap g M n)) :
     QuasiIso ((chainsFunctor C N).map (𝟙 M ×ₘ g)) := by
   have : QuasiIso (TopPair.singularChainComplexMap g M) :=
-    (quasiIso_iff _).2 fun n ↦ (quasiIsoAt_iff_isIso_homologyMap _ n).2 (hg n)
+    (TopPair.quasiIso_singularChainComplexMap_iff _ _).2 hg
   rw [chainsFunctor_map_id_prod, TopPair.singularChainComplexFunctor_obj_map]
   infer_instance
 

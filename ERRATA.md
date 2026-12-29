@@ -3925,21 +3925,41 @@ Pardon2016.
   point of a slice in the interior of a stratum when $\dim E_{J\setminus
   I}$ is odd. Reading Pardon's data without parities, his square holds
   with the sign $(-1)^{\dim s+m_I}$, the Koszul sign of the odd coboundary
-  passing the line $\mathfrak o_{(X_I^{\rm reg})^{\le s}}$; and the
-  signs of his compatibility with $\psi_{IJ}$ come from moving
-  $\mathfrak o_{E_{J\setminus I}}$ past $\mathfrak o_s$ and from writing
-  it on the right of the orientation sheaves. Under the assumption that
-  these give a sign $(-1)^{\dim E_{J\setminus I}\,q_s}$ with $q_s$ not
-  changing along the coboundaries, which is what the square of
-  $s<t$ and $I\subseteq J$ needs for his data to exist, multiplying his
-  isomorphism at $(I,s)$ by
-  $(-1)^{\dim s(\dim s-1)/2+m_I q_s}$ gives data of the library. This
-  sign was worked out by hand for this entry and not checked in Lean.
+  passing the line $\mathfrak o_{(X_I^{\rm reg})^{\le s}}$. Pardon does
+  not write out the signs of his compatibility with $\psi_{IJ}$. Write
+  $D=E_{J\setminus I}$ and read that compatibility on his even isomorphism
+  $F_{I,s}\colon\mathfrak o_{(X_I^{\rm reg})^{\le s}}\otimes\mathfrak o_s
+  \to\mathfrak o_{X_I^{\rm reg}}$, before any currying, with $\mathfrak o_D$
+  on the same side of both orientation sheaves. If it is on the left, as
+  in the library's slice comparisons, no Koszul sign arises. If it is on
+  the right, putting $\mathfrak o_D$ first in both sheaves and moving it
+  past $\mathfrak o_s$ gives the sign $(-1)^{\dim D\,(|\mathfrak o_s|+\dim
+  s+d)}$. That sign is $1$: since $F_{I,s}$ is even, $|\mathfrak o_s|\equiv
+  d-\dim s$ modulo $2$ wherever $(X_I^{\rm reg})^{\le s}$ is nonempty. In
+  both readings, his compatibility, with the parities forgotten and the
+  twists swapped without a sign, is `normalIso_footprintMap` for the
+  inverses of the curried maps $F_{I,s}$. Multiplying $F_{I,s}$ by
+  $(-1)^{\dim s(\dim s-1)/2}$ keeps this compatibility, since the factor
+  depends on $s$ alone. From $s$ to $t$ its exponent grows by $\dim s$,
+  which turns the sign of the square into $(-1)^{m_I}$. So the inverses of
+  the curried maps, after this change of sign, give data of the library,
+  and no assumption on the signs is needed. The conversion keeps Pardon's
+  coboundaries. The library asks them to be isomorphisms, and Pardon asks
+  only for odd maps. If some $(X_I^{\rm reg})^{\le s}$ is nonempty, his
+  square at one of its points has isomorphisms on three sides, so the
+  coboundary $\mathfrak o_s\to\mathfrak o_t$ must be an isomorphism too.
+  If every $(X_I^{\rm reg})^{\le s}$ is empty, the library's condition for
+  $s<t$ concerns sheaves on the empty space, so any isomorphism can stand
+  in for that coboundary. In that case $X^{\le s}$ is empty as well, by
+  the covering axiom, and the piece of $s$ in Pardon's stratified complex
+  is zero. These signs were worked out by hand for this entry and not
+  checked in Lean.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, the TeX source of its
   latest arXiv version, Definition 6.1.6 and Remark 4.4.1; the library's theorem
   `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`;
-  and the plan.
-- **Issue:** #30275.
+  for the signs of the compatibility with $\psi_{IJ}$, the argument given in
+  #30371; and the plan.
+- **Issue:** #30275, #30407.
 
 ### Equivariance and coefficients of condition 3 of cell-like stratified atlases
 
