@@ -71,6 +71,10 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
   the readings of the orbit segment also lie on the stable axis `y = 0`, the derivative keeps graphs
   of linear maps of norm at most `R`, for every `R ≥ L`, by
   `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero`.
+* `NegGradientBoxChart.mapsConeGraphs_zero_of_flowBoxEstimates_of_fst_eq_zero`: when the orbit
+  segment starts on the unstable axis `x = 0`, its readings stay there, and the derivative maps
+  the unstable factor onto itself, by
+  `SymplecticGeometry.BoxEstimates.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs`:
   for every `σ > 0` there is such a slope bound `L ≥ σ` that works on every small box.
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero`:
@@ -83,6 +87,9 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
   recursion `R ↦ (k R + ε) / m` of the time-one map, which
   `ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod` iterates below `η`, since the
   time-one estimates hold with `ε / (m - k) < η`.
+* `NegGradientBoxChart.eventually_map_range_zero_prod_eq_of_fst_eq_zero`: along the unstable
+  axis, on every small box, the derivative of the time-`t` map maps the unstable factor onto
+  itself.
 
 ## References
 
@@ -381,6 +388,58 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
   exact hest.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero hy.1 hy.2 hD (zero_lt_one.trans hm) hmε
     hR
 
+/-- **Along the unstable axis, the derivative of a long time map keeps the unstable factor, for
+one radius.** Let `Φ` agree on the closed box of radius `δ` with the time-`s` maps of the negative
+gradient flow `φ` read through `B.addL`, for `0 < s ≤ 1`, and let its time-`s` maps satisfy
+`SymplecticGeometry.FlowBoxEstimates Φ δ L`. Let `t ≥ 0`, let `x` lie on the unstable axis,
+`x.1 = 0`, with `B.addL x` in the target of the chart `q = B.q`, and let the orbit
+`φ u (B.read x)`, `u ∈ [0, t]`, stay in the source of `q` with readings
+`B.addLEquiv.symm (q (φ u (B.read x)))` in the open box of radius `δ`. Then the derivative at
+`B.addL x` of the time map `q ∘ φ t ∘ q.symm`, read in `B.stable × B.unstable`, maps the unstable
+factor, the graph of the zero map `B.unstable →L[ℝ] B.stable`, onto itself. -/
+theorem mapsConeGraphs_zero_of_flowBoxEstimates_of_fst_eq_zero
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {L : ℝ≥0} {t : ℝ}
+    (ht : 0 ≤ t) {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target) (hx : x.1 = 0) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (∀ s ∈ Ioc (0 : ℝ) 1,
+      ∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+        B.addL (Φ s y) = B.q (negGradientFlow g hf s (B.read y))) →
+    FlowBoxEstimates Φ δ L →
+    (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
+      B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
+        ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+    ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) 0 0 := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hΦ hΦs hxt
+  -- The readings of the orbit stay on the unstable axis: the reading at time `v + u` is the image
+  -- under `Φ v` of the reading at time `u`, and `Φ v` keeps the unstable axis.
+  have hax : ∀ u ∈ Icc 0 t,
+      (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x)))).1 = 0 := by
+    refine forall_mem_Icc_of_step one_pos ?_ fun u hu v hv huv hP ↦ ?_
+    · rw [Flow.map_zero_apply, B.addLEquiv_symm_q_read hxq, hx]
+    · obtain ⟨hux, hyU⟩ := hxt u ⟨hu, by linarith [hv.1]⟩
+      set y := B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x)))
+      have hready : B.read y = negGradientFlow g hf u (B.read x) :=
+        B.read_eq_of_addL_eq_apply hux (B.addL_addLEquiv_symm _)
+      have hyc : y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
+        ⟨ball_subset_closedBall hyU.1, ball_subset_closedBall hyU.2⟩
+      have hstep := hΦ v hv y hyc
+      rw [hready, ← Flow.map_add] at hstep
+      rw [← hstep, addLEquiv_symm_addL]
+      obtain ⟨_, _, _, _, -, -, -, -, hest⟩ := hΦs.exists_boxEstimates v hv
+      have hy : ((0 : B.stable), y.2) = y := Prod.ext hP.symm rfl
+      simpa only [hy] using hest.fst_apply_zero_left y.2 hyc.2
+  refine B.mapsConeGraphs_of_forall_hasFDerivAt (U := ball (0 : B.stable) δ ×ˢ
+      ball (0 : B.unstable) δ ∩ {y | y.1 = 0}) ht hxq inter_subset_left hΦ
+    (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2, hax u hu⟩
+  obtain ⟨k, m, ε, _, -, hm, hmS, -, hest⟩ := hΦs.exists_boxEstimates s hs
+  -- From `m + ε (1 + L) ≤ ‖B⁻¹‖⁻¹` follows `m + ε ≤ ‖B⁻¹‖⁻¹`.
+  have hmε : m + ε ≤ _ := le_trans (add_le_add_right
+    (le_mul_of_one_le_right (zero_le) (le_add_of_nonneg_right (zero_le))) m) hmS
+  exact hest.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero hy.1 hy.2 hD
+    (zero_lt_one.trans hm) hmε
+
 /-- **The derivative of a long time map keeps graphs of slope at most `L`.** Let `c` be a
 nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
 `finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative gradient flow.
@@ -445,6 +504,42 @@ theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero hLR ht hxq
     (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt
+
+/-- **Along the unstable axis, the derivative of a long time map keeps the unstable factor.** Let
+`c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
+`finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative gradient flow.
+For every small `δ > 0`, every `t ≥ 0` and every `x` on the unstable axis, `x.1 = 0`, with
+`B.addL x` in the target of `q`, whose orbit `φ u (B.read x)`, `u ∈ [0, t]`, stays in the source
+of `q` with readings `B.addLEquiv.symm (q (φ u (B.read x)))` in the open box of radius `δ`, the
+derivative at `B.addL x` of the time map `q ∘ φ t ∘ q.symm`, read in `B.stable × B.unstable`,
+maps the unstable factor, the graph `{(0, u)}` of the zero map `B.unstable →L[ℝ] B.stable`, onto
+itself. -/
+theorem eventually_map_range_zero_prod_eq_of_fst_eq_zero
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ (0 : ℝ), ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
+      x.1 = 0 →
+      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+          (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL :
+            B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
+              B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+          (LinearMap.range ((0 : B.unstable →L[ℝ] B.stable).prod (.id ℝ B.unstable) :
+            B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
+        LinearMap.range ((0 : B.unstable →L[ℝ] B.stable).prod (.id ℝ B.unstable) :
+          B.unstable →ₗ[ℝ] B.stable × B.unstable) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
+    hind hind' B
+  obtain ⟨_, _, _, L, _, _, -, _, _, hev⟩ := hfwd 1 1 one_pos one_pos
+  filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hx hxt
+  exact ContinuousLinearMap.mapsConeGraphs_zero_zero_iff.1
+    (B.mapsConeGraphs_zero_of_flowBoxEstimates_of_fst_eq_zero ht hxq hx
+      (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt)
 
 /-- A step of `exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero`: along an orbit segment on
 the stable axis of the open box of radius `δ`, where `Φ 1` agrees with the time-one map and `Φ`
