@@ -152,7 +152,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     rw [hp, hab, Option.map_some]
   -- The forest has no cycles, as the parent map of the domain of `x 0` has none.
   have hwf : WellFounded fun i j : Fin k ↦ p i = Option.some j :=
-    wellFounded_parent_of_parent_eq_some_imp (f 0) (fun _ _ ↦ hpar) (x 0).domain.wellFounded_parent
+    wellFounded_parent_of_parent_eq_map (f 0) (hp 0) (x 0).domain.wellFounded_parent
   -- A component and its parent have the same limit point of the simplex.
   have hb₀ {a b : Fin k} (hab : p b = Option.some a) : (L b).b₀ = (L a).b₀ :=
     (L a).b₀_eq_of_isAncestor (L b) fun _ ↦ isAncestor_of_parent_eq_some (hpar hab)
