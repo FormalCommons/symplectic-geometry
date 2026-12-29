@@ -271,6 +271,14 @@ theorem coe_coe_restrictRegStratumIioHomeomorph_apply (t : Iic s)
       ((y : (σ.restrictAtlas s).regLocus I) : σ.stratum I ⁻¹' Iic s) :=
   (rfl)
 
+/-- The inverse of `restrictRegStratumIioHomeomorph` is the identity on the points of `X_I`. -/
+@[simp]
+theorem coe_coe_coe_restrictRegStratumIioHomeomorph_symm_apply (t : Iic s)
+    (z : σ.regStratumIio I t) :
+    ((((σ.restrictRegStratumIioHomeomorph I s t).symm z : (σ.restrictAtlas s).regLocus I) :
+        σ.stratum I ⁻¹' Iic s) : T I) = z :=
+  (rfl)
+
 /-- `restrictRegStratumIicHomeomorph` is compatible with the inclusions of closed strata, as an
 equation of continuous maps: for `t ≤ t'` in `Iic s`, the inclusion `Y_I^t ⊆ Y_I^{t'}` after
 `restrictRegStratumIicHomeomorph I s t` is `restrictRegStratumIicHomeomorph I s t'` after the
@@ -708,37 +716,17 @@ theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
     (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap I k htt' hdim y') _))) ?_
   simp only [Category.assoc]
   -- the naturality of `orientationSheafRestrictMap` along `restrictRegStratumIioHomeomorph` and
-  -- `φ_t`, and of `orientationSheafBoundaryIso` along `φ_t'`; `L1` compares the two transports of
-  -- the orientation sheaf of the boundary of `Y'_t'`
+  -- `φ_t`, and of `orientationSheafBoundaryIso` along `φ_t'`, after comparing the two transports
+  -- of the orientation sheaf of the boundary of `Y'_t'`
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ hR))))) ?_
-  have L1 : (Presheaf.stalkFunctor (ModuleCat.{u} k)
-      (inclusion (regStratumIic_subset_regStratumIio htt') y')).map
-      (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
-        t').boundary.orientationSheaf_def k)).hom ≫
-    (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
-      (modelWithCornersHalfSpaceOrSelf.{u}
-        (dim t' + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
-      (modelWithCornersHalfSpaceOrSelf.{u}
-        (dim t' + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat) rfl
-      (σ.restrictRegStratumIioHomeomorph I s t')
-      (inclusion (regStratumIic_subset_regStratumIio htt') y')).hom =
-    ((σ.isManifoldBoundaryPair_regStratumIic I
-      t').boundary.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k
-      ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t').boundary
-      (σ.restrictRegStratumIioHomeomorph I s t')
-      (inclusion (regStratumIic_subset_regStratumIio htt') y')).hom ≫
-    (Presheaf.stalkFunctor (ModuleCat.{u} k) (σ.restrictRegStratumIioHomeomorph I s t'
-      (inclusion (regStratumIic_subset_regStratumIio htt') y'))).map
-      (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I
-        t').boundary.orientationSheaf_def k)).hom := by
-    rw [IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
-      Sheaf.stalkFunctor_map_eqToHom_hom, Sheaf.stalkFunctor_map_eqToHom_hom,
-      orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
-orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
-      ← orientationSheafStalkIsoOfHomeomorph_def]
-    simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  have hB := (σ.isManifoldBoundaryPair_regStratumIic I t').boundary
   refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
-    ((Category.assoc _ _ _).symm.trans ((eq_whisker L1 _).trans (Category.assoc _ _ _))))))) ?_
+    ((Category.assoc _ _ _).symm.trans ((eq_whisker
+      (hB.orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
+        ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t').boundary
+        (σ.restrictRegStratumIioHomeomorph I s t')
+        (inclusion (regStratumIic_subset_regStratumIio htt') y')) _).trans
+      (Category.assoc _ _ _))))))) ?_
   refine Eq.trans (whisker_eq _ (whisker_eq _
     (IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality_assoc k
       ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t')

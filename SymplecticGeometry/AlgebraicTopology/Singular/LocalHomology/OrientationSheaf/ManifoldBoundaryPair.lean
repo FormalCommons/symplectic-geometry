@@ -66,7 +66,9 @@ the choice does not matter.
   comes with its stalk isomorphisms, their germ lemmas, and the lemmas
   (`orientationSheafStalkIsoOfHomeomorph_hom`,
   `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom`) that write those as the
-  stalk isomorphisms of the library's transports.
+  stalk isomorphisms of the library's transports. The pair-to-pair stalk isomorphism is also
+  `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` for the charts of both
+  (`orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph`).
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap`: for `Y ⊆ N`, where `N` is a
   Hausdorff space charted with corners on a model of dimension `n.toNat` and `Y ∖ B` is open in
   `N`, the morphism from the inverse image along `Y → N` of the orientation sheaf of `N` to
@@ -489,6 +491,34 @@ theorem orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom
     φ.isInducing _ _ y).trans
       (whisker_eq _ (TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_trans_eqToIso_hom (f := f)
         φ.isInducing _ _ y))
+
+/-- **Two transports of the orientation sheaf along a homeomorphism agree.** For Hausdorff
+manifolds with boundary `(Y', B')` and `(Y, B)` of the same dimension `n`, a homeomorphism
+`φ : Y' ≃ₜ Y` and a point `y` of `Y'`, the stalk isomorphism
+`SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` along `φ`, for the charts
+`h'.chartedSpace` and `h.chartedSpace`, after the identification `orientationSheaf_def` of the
+stalk at `y` of `h'.orientationSheaf k`, is
+`orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` followed by the identification
+`orientationSheaf_def` of the stalk at `φ y` of `h.orientationSheaf k`. -/
+theorem orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph
+    (h : IsManifoldBoundaryPair Y B n) (h' : IsManifoldBoundaryPair Y' B' n) (φ : Y' ≃ₜ Y)
+    (y : Y') :
+    letI := h'.chartedSpace
+    letI := h.chartedSpace
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
+        (eqToHom (h'.orientationSheaf_def k)).hom ≫
+      (SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) rfl φ y).hom =
+    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ y).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
+        (eqToHom (h.orientationSheaf_def k)).hom := by
+  rw [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, TopCat.Sheaf.stalkFunctor_map_eqToHom_hom,
+    SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def,
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph,
+    ← SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph_def]
+  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
 
 /-- `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` sends the germ at `y` of a
 section over the preimage `φ⁻¹ V` of an open set `V` of `Y` to the germ at `φ y` of its image over
