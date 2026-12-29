@@ -231,35 +231,40 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
       Orientation.map (Fin 2) (τ x).toLinearEquiv ((oL.pullback i₁) x) = Complex.orientation := by
     rw [pullback_apply]
     exact hτo x
-  have ht' : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L) x (t x) :=
-    Pullback.continuous_section_comp ht continuous_subtypeVal
+  -- The restriction of `t` to `{g ≤ 0}`, read at a point of `{g ≤ 0}` as a point of `M`.
+  have hti (x : {x | g x ≤ 0}) : sectionPullback i₁ t x = t x := sectionPullback_apply i₁ t x
   refine Eq.trans ?_ (sum_sectionIndex_eq_boundaryDegree (oL.pullback i₁) hF
     (oM.comap (TopologicalSpace.Opens.isOpenEmbedding' _)) hn
     (hg.continuous.isOpenEmbedding_inclusion_preimage_Iio 0)
     (range_inclusion_eq_compl_range_levelInclusion (fun _ ↦ hg.continuous.mem_sublevelOpens) _)
     (isCollared_levelInclusion_of_compactSpace hg h0) hτ hτo'
-    (t := fun x ↦ t x) ht' (hZ.preimage Subtype.val_injective.injOn)
-    (fun x hx ↦ ⟨⟨x, hg.continuous.mem_sublevelOpens.2 (hZneg x hx)⟩, rfl⟩) (u := u)
+    (t := sectionPullback i₁ t) (Pullback.continuous_sectionPullback ht i₁.continuous)
+    (by simp only [hti]; exact hZ.preimage Subtype.val_injective.injOn)
+    (fun x hx ↦ ⟨⟨x, hg.continuous.mem_sublevelOpens.2 (hZneg x (by rwa [hti] at hx))⟩, rfl⟩)
+    (u := u)
     (fun z ↦ by
-      rw [ht₂ ⟨z, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩]
+      rw [hti, ht₂ ⟨z, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩]
       exact hu z _))
   -- Each local index on `{g < 0}` is the local index on `M` at the same point.
   symm
   -- The zeros of `t` on `{g < 0}` are its zeros on `M`, read in the fibres of a pull-back: the
-  -- membership is stated through `have` since `rw` does not see the two fibres as equal.
+  -- memberships end with `exact` since `simp` does not see the two fibres as equal.
   refine Finset.sum_nbij (fun y ↦ (y : M))
-    (fun y hy ↦ hZ.mem_toFinset.2 (by have := (Set.Finite.mem_toFinset _).1 hy; exact this))
+    (fun y hy ↦ hZ.mem_toFinset.2 (by
+      simp only [Set.Finite.mem_toFinset, mem_ofPred_eq, hti] at hy; exact hy))
     Subtype.val_injective.injOn (fun z hz ↦ ?_) (fun y _ ↦ ?_)
   · have hz' : t z = 0 := (Set.Finite.mem_toFinset _).1 hz
     exact ⟨⟨z, hg.continuous.mem_sublevelOpens.2 (hZneg z hz')⟩,
-      (Set.Finite.mem_toFinset _).2 hz', rfl⟩
+      (Set.Finite.mem_toFinset _).2 (by simp only [mem_ofPred_eq, hti]; exact hz'),
+      rfl⟩
   refine sectionIndex_comap_eq_of_fiberwise oL hF oM _ hF
     -- Not `Opens.subtypeVal _`: the pulled-back bundle along it does not find its topology.
     -- Not `ContinuousMap.subtypeVal _` either: then no `ChartedSpace E` instance is found on
     -- its domain.
     (j := ⟨Subtype.val, continuous_subtypeVal⟩) _
     (φ := fun x ↦ ContinuousLinearEquiv.refl ℝ (L x)) ?_ (fun x ↦ ?_) _ ht
-    (fun _ ↦ sectionPullback_apply _ _ _) y
+    -- `ContinuousLinearEquiv.refl_apply` does not match here, as the fibres differ in form.
+    (fun x ↦ (sectionPullback_apply _ _ x).trans (hti _)) y
   · exact (Pullback.continuous_lift F L i₁).comp (Pullback.continuous_lift F _ _)
   · rw [pullback_apply, pullback_apply, ContinuousLinearEquiv.toLinearEquiv_refl]
     exact Equiv.congr_fun (Orientation.map_refl _) _
