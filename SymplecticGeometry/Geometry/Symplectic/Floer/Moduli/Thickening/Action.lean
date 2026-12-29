@@ -39,9 +39,11 @@ The perturbed equations still hold, since the perturbation terms do not change: 
 * `ThickenedTrajectory.smul` and the `SMul` instance, with the lemmas `smul_toPreTrajectory`,
   `smul_start`, `smul_stop`, `smul_marking`, `point_smul_marking`, `smul_e`, `smul_b` and
   `smul_φ`.
-* `ThickenedTrajectory.smulHom γ f`: an arrow `f : x ⟶ y` gives an arrow `γ • x ⟶ γ • y` with
-  the same isomorphism of pre-trajectories; it is functorial (`smulHom_id`, `smulHom_comp`, the
-  functor `ThickenedTrajectory.smulFunctor γ`), and fully faithful
+* `ThickenedTrajectory.smulFunctor γ`: the action of `γ` as a functor, built by
+  `ThickenedTrajectory.keepPreTrajectoryFunctor` since the action keeps the pre-trajectory
+  (`ThickenedTrajectory.keepsPreTrajectory_smul`). Its value `ThickenedTrajectory.smulHom γ f` on
+  an arrow `f : x ⟶ y` is the arrow `γ • x ⟶ γ • y` with the same isomorphism of
+  pre-trajectories. It is fully faithful
   (`ThickenedTrajectory.fullyFaithfulSmulFunctor`), with inverse
   `ThickenedTrajectory.homOfSmulHom`.
 * The `MulAction` instance: the action laws hold as equalities. The markings satisfy them since
@@ -266,57 +268,64 @@ section Arrows
 
 variable {x y z : ThickenedTrajectory σ p q β h 𝔰 A}
 
+/-- **The action of `γ` keeps the pre-trajectory**: the isomorphism of pre-trajectories of an arrow
+`x ⟶ y` keeps the relabelled data of `γ • x` and `γ • y`, since the relabelling is the same on
+both sides. -/
+theorem keepsPreTrajectory_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
+    KeepsPreTrajectory (𝟭 _) fun x : ThickenedTrajectory σ p q β h 𝔰 A ↦ γ • x where
+  toPreTrajectory_eq x := smul_toPreTrajectory γ x
+  keepsThickening {x y} f := by
+    rw [keepPreTrajectoryHom_def, Functor.id_map]
+    -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
+    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+    exact
+      { val_start := (Iso.keepsThickening f).val_start
+        val_stop := (Iso.keepsThickening f).val_stop
+        e_eq α := by rw [smul_e, smul_e, (Iso.keepsThickening f).e_eq α]
+        domainIso_segmentIncl_marking_point_inr α k := by
+          simp only [point_smul_marking, Sum.map_inr]
+          exact (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr α ((γ α).symm k) }
+
+/-- **The action of `γ` as a functor** of the groupoid of thickened trajectories
+(`keepPreTrajectoryFunctor`): it sends `x` to `γ • x` and an arrow to the arrow with the same
+isomorphism of pre-trajectories. -/
+@[expose, reducible]
+def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
+    ThickenedTrajectory σ p q β h 𝔰 A ⥤ ThickenedTrajectory σ p q β h 𝔰 A :=
+  keepPreTrajectoryFunctor (keepsPreTrajectory_smul γ)
+
+@[simp]
+theorem smulFunctor_obj (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (x : ThickenedTrajectory σ p q β h 𝔰 A) : (smulFunctor γ).obj x = γ • x :=
+  (rfl)
+
 /-- **The action on arrows**: an arrow `f : x ⟶ y` of thickened trajectories gives an arrow
-`γ • x ⟶ γ • y` with the same isomorphism of pre-trajectories, which keeps the relabelled data
-since the relabelling is the same on both sides. -/
+`γ • x ⟶ γ • y` with the same isomorphism of pre-trajectories (`smulFunctor`). -/
 def smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) : γ • x ⟶ γ • y :=
-  ⟨⟨(f : x.Iso y).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2
-    { val_start := (Iso.keepsThickening f).val_start
-      val_stop := (Iso.keepsThickening f).val_stop
-      e_eq α := by rw [smul_e, smul_e, (Iso.keepsThickening f).e_eq α]
-      domainIso_segmentIncl_marking_point_inr α k := by
-        simp only [point_smul_marking, Sum.map_inr]
-        exact (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr α ((γ α).symm k) }⟩
+  (smulFunctor γ).map f
+
+@[simp]
+theorem smulFunctor_map (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) :
+    (smulFunctor γ).map f = smulHom γ f :=
+  (rfl)
 
 /-- The arrow `smulHom γ f` has the isomorphism of pre-trajectories of `f`. -/
 @[simp]
 theorem val_hom_smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) :
-    (smulHom γ f).val.hom = (f : x.Iso y).val.hom :=
-  (rfl)
+    (smulHom γ f).val.hom = (f : x.Iso y).val.hom := by
+  rw [smulHom, val_hom_keepPreTrajectoryFunctor_map, keepPreTrajectoryHom_def, Functor.id_map]
+  -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
 @[simp]
 theorem smulHom_id (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
     (x : ThickenedTrajectory σ p q β h 𝔰 A) : smulHom γ (𝟙 x) = 𝟙 (γ • x) :=
-  InducedWideGroupoid.hom_ext (by
-    rw [val_hom_smulHom, InducedWideGroupoid.val_hom_id, InducedWideGroupoid.val_hom_id]
-    -- The identity of `x.toPreTrajectory` is that of `(γ • x).toPreTrajectory`
-    -- (`smul_toPreTrajectory`); the pre-trajectory occurs in the type of the identity, so
-    -- `smul_toPreTrajectory` cannot rewrite it.
-    rfl)
+  (smulFunctor γ).map_id x
 
 @[simp]
 theorem smulHom_comp (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) (f' : y ⟶ z) :
     smulHom γ (f ≫ f') = smulHom γ f ≫ smulHom γ f' :=
-  InducedWideGroupoid.hom_ext (by
-    rw [val_hom_smulHom, InducedWideGroupoid.val_hom_comp, InducedWideGroupoid.val_hom_comp,
-      val_hom_smulHom, val_hom_smulHom]
-    -- The left composite is taken between the pre-trajectories of `x`, `y` and `z`, the right one
-    -- between those of `γ • x`, `γ • y` and `γ • z`; these are the same
-    -- (`smul_toPreTrajectory`), and occur in the types of the arrows, so `smul_toPreTrajectory`
-    -- cannot rewrite them.
-    rfl)
-
-/-- **The action of `γ` as a functor** of the groupoid of thickened trajectories: it sends `x` to
-`γ • x` and an arrow `f` to `smulHom γ f`. -/
--- Exposed, as `StableMap.ThickenedMap.smulFunctor` is, so that `simps` can prove its `obj` and
--- `map` lemmas by `rfl`.
-@[expose, simps]
-def smulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
-    ThickenedTrajectory σ p q β h 𝔰 A ⥤ ThickenedTrajectory σ p q β h 𝔰 A where
-  obj x := γ • x
-  map := smulHom γ
-  map_id := smulHom_id γ
-  map_comp := smulHom_comp γ
+  (smulFunctor γ).map_comp f f'
 
 /-- **An arrow between the images under `γ` comes from an arrow**: an arrow `f : γ • x ⟶ γ • y`
 is an arrow `x ⟶ y`, with the same isomorphism of pre-trajectories. -/
