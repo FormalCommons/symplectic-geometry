@@ -100,9 +100,6 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
   recursion `R ↦ (k R + ε) / m` of the time-one map, which
   `ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod` iterates below `η`, since the
   time-one estimates hold with `ε / (m - k) < η`.
-* `NegGradientBoxChart.eventually_map_range_zero_prod_eq_of_fst_eq_zero`: along the unstable
-  axis, on every small box, the derivative of the time-`t` map maps the unstable factor onto
-  itself.
 
 ## References
 
@@ -502,42 +499,6 @@ theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero hLR ht hxq
     (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt
-
-/-- **Along the unstable axis, the derivative of a long time map keeps the unstable factor.** Let
-`c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
-`finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative gradient flow.
-For every small `δ > 0`, every `t ≥ 0` and every `x` on the unstable axis, `x.1 = 0`, with
-`B.addL x` in the target of `q`, whose orbit `φ u (B.read x)`, `u ∈ [0, t]`, stays in the source
-of `q` with readings `B.addLEquiv.symm (q (φ u (B.read x)))` in the open box of radius `δ`, the
-derivative at `B.addL x` of the time map `q ∘ φ t ∘ q.symm`, read in `B.stable × B.unstable`,
-maps the unstable factor, the graph `{(0, u)}` of the zero map `B.unstable →L[ℝ] B.stable`, onto
-itself. -/
-theorem eventually_map_range_zero_prod_eq_of_fst_eq_zero
-    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
-    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ (0 : ℝ), ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
-      x.1 = 0 →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
-      Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-          (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL :
-            B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
-              B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
-          (LinearMap.range ((0 : B.unstable →L[ℝ] B.stable).prod (.id ℝ B.unstable) :
-            B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
-        LinearMap.range ((0 : B.unstable →L[ℝ] B.stable).prod (.id ℝ B.unstable) :
-          B.unstable →ₗ[ℝ] B.stable × B.unstable) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
-    hind hind' B
-  obtain ⟨_, _, _, L, _, _, -, _, _, hev⟩ := hfwd 1 1 one_pos one_pos
-  filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hx hxt
-  exact ContinuousLinearMap.mapsConeGraphs_zero_zero_iff.1
-    (B.mapsConeGraphs_zero_of_flowBoxEstimates_of_fst_eq_zero ht hxq hx
-      (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt)
 
 /-- **On small boxes, the derivative of a long time map keeps graphs of any given slope.** Let `c`
 be a nondegenerate critical point of positive Morse index of a `C²` function `f`, `B` a box chart
