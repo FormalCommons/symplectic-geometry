@@ -11,8 +11,8 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.ManifoldBoundaryPai
 /-!
 # The orientation sheaf of a manifold with boundary inside a space
 
-Tau Ceti's `TauCeti.IsManifoldBoundaryPair Y B n` says that a subset `Y` of a space `X` is a
-topological manifold of dimension `n` with boundary `B`, with no charts singled out. The charts
+Tau Ceti's `TauCeti.IsManifoldBoundaryPair Y B n` says that a subset `Y` of a space `X`, with
+boundary `B`, is an `n`-dimensional topological manifold; it singles out no charts. The charts
 `TauCeti.IsManifoldBoundaryPair.chartedSpace h`, chosen at each point and modelled on
 `SymplecticGeometry.HalfSpaceOrSelf n.toNat`, make `Y` a space charted with corners whose manifold
 interior is `Y ∖ B`. This file defines the orientation sheaf of `(Y, B)` as the library's
