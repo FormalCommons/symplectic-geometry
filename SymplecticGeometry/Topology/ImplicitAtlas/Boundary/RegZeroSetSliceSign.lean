@@ -532,17 +532,14 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
           (𝒜.regZeroSetOrientationSheafBoundaryMap k I) ≫
         (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
           (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion h)).app
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) =
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I) =
       (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
             (𝒜.regZeroSetOrientationSheafBoundaryMap k J) ≫
           (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k)
             (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)).app
-            ((sheafCompose _
-                (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) ≫
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k J) ≫
           (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).map
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso
@@ -602,8 +599,7 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
         (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).map
         (𝒜.regZeroSetSliceOrientationIso k h).hom.hom ≫
       (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (𝒜.regZeroSetSliceFootprint h))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I))
+        (𝒜.regZeroSetTwistedOrientationSheaf k I)
         (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).inv ≫
       (TopCat.Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom ≫
       TopCat.Presheaf.stalkSpecializes _ (specializes_of_eq
@@ -612,8 +608,7 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
     (-1 : ℤ) ^ Module.finrank ℝ ((α : (J \ I : Finset A)) → E α) •
       ((TopCat.Sheaf.stalkPullbackIso _
           (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k J))
+          (𝒜.regZeroSetTwistedOrientationSheaf k J)
           (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).inv ≫
         (TopCat.Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetOrientationSheafBoundaryMap k J).hom ≫
         TopCat.Presheaf.stalkSpecializes _ (specializes_of_eq
@@ -622,14 +617,13 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
         TopCat.Presheaf.stalkPushforward _ _ _ _ ≫
         (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.subtypeVal
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) z').hom ≫
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k J)
+          z').hom ≫
         (TopCat.Presheaf.stalkFunctor _ z').map
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso k h).hom.hom ≫
         (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I)
           z').inv) := by
   -- instance search does not find the additivity of the stalk functor here, so name it
   have := TopCat.instAdditivePresheafStalkFunctor (C := ModuleCat.{w} k)
@@ -641,8 +635,7 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
       TopCat.Presheaf.stalkPushforward _ _ _ z' ≫
       (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I))
+        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I)
         z').inv)
     (𝒜.regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap k h)
   simp only [Functor.map_zsmul, Functor.map_comp, Preadditive.zsmul_comp, Category.assoc] at key
@@ -653,8 +646,7 @@ theorem regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundar
   -- the base change morphism of the square `w' ≫ j'_J = ι_W ≫ w` on the stalks at `x`
   have hb := TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{w} k)
     (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion h)
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) z'
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k J) z'
   -- the stalks in `hb` are written both as `stalk` and through `stalkFunctor`, which agree
   -- only after unfolding, so `simp` cannot reassociate it: the steps are applied as terms
   replace hb := ((Iso.comp_inv_eq _).1 ((Category.assoc _ _ _).trans hb)).trans

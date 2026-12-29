@@ -33,7 +33,10 @@ face and the computation of the coefficient of a face of a face involve only `Y`
 `SymplecticGeometry.MFSet.faceCoeff`, `SymplecticGeometry.MFSet.faceOrientationEquiv` and
 `SymplecticGeometry.MFSet.orientationEquiv_faceCoeff_faceCoeff`. The two laws of a family are what
 the proofs that a face at `⊤` is the generator and that a face of a face is a face need, so the
-differential squares to zero by `PLCell.finsum_finsum_incidence_comp_incidence`.
+differential squares to zero by `PLCell.finsum_finsum_incidence_comp_incidence`. The differential,
+like other maps out of the chains, is given by one linear map per summand, through
+`SymplecticGeometry.MFSet.Family.intChainsLift` (`SymplecticGeometry.MFSet.Family.chainsLift`
+over a commutative ring).
 
 The chains of an MF-set on a space, `SymplecticGeometry.MFSet.chains`, are those of the family of
 continuous maps from its cells, `SymplecticGeometry.MFSet.cellMapFamily`, and the equivariant chains
@@ -405,6 +408,48 @@ theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ} {f f' : F.intCh
   classical
   exact DirectSum.linearMap_ext ℤ fun g => by simpa [intChainsLof_def] using h g
 
+section Lift
+
+variable {M : Type*} [AddCommGroup M]
+
+open scoped Classical in
+/-- The `ℤ`-linear map out of the chains of degree `n` of a family that is given by a `ℤ`-linear
+map `φ g` on the summand of every generator `g` of degree `n`: the chains are the direct sum of
+these summands, so `φ` extends uniquely
+(`SymplecticGeometry.MFSet.Family.intChainsLift_intChainsLof`,
+`SymplecticGeometry.MFSet.Family.intChains_hom_ext`). -/
+def intChainsLift {n : ℕ} (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) :
+    F.intChains n →ₗ[ℤ] M :=
+  DirectSum.toModule ℤ (F.Generator n) M φ
+
+open scoped Classical in
+/-- `SymplecticGeometry.MFSet.Family.intChainsLift` is `DirectSum.toModule`. -/
+theorem intChainsLift_def {n : ℕ}
+    (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) :
+    F.intChainsLift φ = DirectSum.toModule ℤ (F.Generator n) M φ :=
+  (rfl)
+
+/-- `SymplecticGeometry.MFSet.Family.intChainsLift φ` is `φ g` on the summand of a generator
+`g`. -/
+@[simp]
+theorem intChainsLift_comp_intChainsLof {n : ℕ}
+    (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) (g : F.Generator n) :
+    F.intChainsLift φ ∘ₗ F.intChainsLof g = φ g := by
+  classical
+  ext z
+  rw [intChainsLift_def, intChainsLof_def, LinearMap.comp_apply, DirectSum.toModule_lof]
+
+/-- `SymplecticGeometry.MFSet.Family.intChainsLift φ` sends `z` in the summand of a generator `g`
+to `φ g z`. -/
+@[simp]
+theorem intChainsLift_intChainsLof {n : ℕ}
+    (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) (g : F.Generator n)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    F.intChainsLift φ (F.intChainsLof g z) = φ g z :=
+  LinearMap.congr_fun (F.intChainsLift_comp_intChainsLof φ g) z
+
+end Lift
+
 -- The differential sums over the strata of codimension one of a cell, here and in the section on
 -- chains with coefficients; this makes them a `Fintype`.
 attribute [local instance] PLCell.fintypeCodimOne
@@ -417,8 +462,7 @@ on the summand of a generator, the sum over the strata of codimension one of its
 inclusions of the summands of its faces, through the coefficients
 `SymplecticGeometry.MFSet.faceCoeff` of the faces. -/
 def intDifferential (n : ℕ) : F.intChains (n + 1) →ₗ[ℤ] F.intChains n :=
-  open scoped Classical in
-  DirectSum.toModule ℤ (F.Generator (n + 1)) (F.intChains n) fun g =>
+  F.intChainsLift fun g =>
     ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
       F.intChainsLof (g.face s.val s.property) ∘ₗ (Y.faceCoeff g.idx s.val s.property).toLinearMap
 
@@ -431,8 +475,7 @@ theorem intDifferential_intChainsLof {n : ℕ} (g : F.Generator (n + 1))
     F.intDifferential n (F.intChainsLof g z) =
       ∑ᶠ s : {s : (Y.cell g.idx).Idx // (Y.cell g.idx).dim ⊤ = (Y.cell g.idx).dim s + 1},
         F.intChainsLof (g.face s.val s.property) (Y.faceCoeff g.idx s.val s.property z) := by
-  classical
-  rw [intDifferential, intChainsLof_def, DirectSum.toModule_lof, finsum_eq_sum_of_fintype,
+  rw [intDifferential, intChainsLift_intChainsLof, finsum_eq_sum_of_fintype,
     finsum_eq_sum_of_fintype, LinearMap.sum_apply]
   exact Finset.sum_congr rfl fun s _ => LinearMap.comp_apply ..
 
@@ -804,6 +847,38 @@ theorem chainsLof_tmul {n : ℕ} (g : F.Generator n) (r : R) (z : (Y.cell g.idx)
     chainsLof R g (r ⊗ₜ z) = r ⊗ₜ F.intChainsLof g z := by
   rw [chainsLof_apply, LinearMap.baseChange_tmul]
 
+variable (R) in
+/-- The morphism out of the chains over `R` of degree `n` of a family to an `R`-module `M` that is
+given by a `ℤ`-linear map `φ g` on the summand of every generator `g`: the extension of scalars
+of `SymplecticGeometry.MFSet.Family.intChainsLift φ`, which sends `r ⊗ z` in the summand of `g`
+to `r • φ g z` (`SymplecticGeometry.MFSet.Family.chainsLift_chainsLof_tmul`). -/
+def chainsLift {n : ℕ} {M : ModuleCat.{max u v w} R}
+    (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) : (F.chains R).X n ⟶ M :=
+  ModuleCat.ofHom (LinearMap.liftBaseChange R (F.intChainsLift φ))
+
+variable (R) in
+/-- `SymplecticGeometry.MFSet.Family.chainsLift` unfolded: the extension of scalars of
+`SymplecticGeometry.MFSet.Family.intChainsLift`. -/
+theorem chainsLift_def {n : ℕ} {M : ModuleCat.{max u v w} R}
+    (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) :
+    F.chainsLift R φ = ModuleCat.ofHom (LinearMap.liftBaseChange R (F.intChainsLift φ)) :=
+  (rfl)
+
+/-- `SymplecticGeometry.MFSet.Family.chainsLift R φ` sends `r ⊗ z` in the summand of a generator
+`g` to `r • φ g z`.
+
+The coercion of the linear map is written out with the domain `R ⊗[ℤ]` the chains over `ℤ`:
+`simp` reduces the domain `(F.chains R).X n` of the morphism to it before it looks for lemmas,
+and does not find one stated over the unreduced domain. -/
+@[simp]
+theorem chainsLift_chainsLof_tmul {n : ℕ} {M : ModuleCat.{max u v w} R}
+    (φ : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] M) (g : F.Generator n) (r : R)
+    (z : (Y.cell g.idx).orientation ⊤) :
+    @DFunLike.coe (R ⊗[ℤ] F.intChains n →ₗ[R] M) _ _ _ (F.chainsLift R φ).hom
+      (chainsLof R g (r ⊗ₜ z)) = r • φ g z := by
+  rw [chainsLof_tmul, chainsLift_def, ModuleCat.hom_ofHom, LinearMap.liftBaseChange_tmul,
+    intChainsLift_intChainsLof]
+
 section BaseChange
 
 variable {Z : MFSet.{u}} {G : Family.{u, v'} Z}
@@ -1174,11 +1249,10 @@ section Morphisms
 
 variable {G : Family.{u, v'} Y} {H : Family.{u, v''} Y}
 
-open scoped Classical in
 /-- The map of chains over `ℤ` of degree `n` induced by a morphism of families `φ : F.Hom G`: it
 sends the summand of a generator identically to the summand of its image under `φ`. -/
 def intChainsMap (φ : F.Hom G) (n : ℕ) : F.intChains n →ₗ[ℤ] G.intChains n :=
-  DirectSum.toModule ℤ (F.Generator n) (G.intChains n) fun g => G.intChainsLof (g.map φ)
+  F.intChainsLift fun g => G.intChainsLof (g.map φ)
 
 /-- The map of chains induced by a morphism of families `φ` sends the summand of a generator
 identically to the summand of its image under `φ`. -/
@@ -1186,8 +1260,7 @@ identically to the summand of its image under `φ`. -/
 theorem intChainsMap_intChainsLof (φ : F.Hom G) {n : ℕ} (g : F.Generator n)
     (z : (Y.cell g.idx).orientation ⊤) :
     intChainsMap φ n (F.intChainsLof g z) = G.intChainsLof (g.map φ) z := by
-  classical
-  rw [intChainsMap, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsMap, intChainsLift_intChainsLof]
 
 variable (F) in
 /-- The map of chains induced by the identity morphism is the identity. -/
