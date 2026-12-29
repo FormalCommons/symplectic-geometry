@@ -64,6 +64,8 @@ Nothing here uses a manifold structure.
   `SymplecticGeometry.relativeConeHomologyZeroδ` of the two cones, up to the sign `(-1)^b`; the
   other side is the cross product with the orientation line on local homology along
   `K ↦ N ∩ K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`).
+* `SymplecticGeometry.isIso_relativeConeOrientationLineCross_app_singleton_of_notMem`: on a `T₁`
+  space, its component at a point outside `N` is an isomorphism.
 
 ## References
 
@@ -632,5 +634,42 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
       (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm _)
     ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _)
     (localHomologyMulCross_orientationCycle_comp_unitNatIso_hom_comp_pre_app k F N q K)
+
+/-- **Off `N`, the cross product with the orientation line on `𝓗⁰` of relative cones is an
+isomorphism at points.** For a subset `N` of a `T₁` space `M`, `p : ℕ` and a point `x ∉ N`, the
+component of `SymplecticGeometry.relativeConeOrientationLineCross` at `{x}` is an isomorphism. -/
+theorem isIso_relativeConeOrientationLineCross_app_singleton_of_notMem [T1Space M] {x : M}
+    (hx : x ∉ N) : IsIso ((relativeConeOrientationLineCross k F N p).app (op {x})) := by
+  -- At `{x}` and at `z({x}) = {(0, x)}` the first terms of both relative cones vanish, so
+  -- `H⁰(inr)` is an isomorphism on both sides; the square
+  -- `mappingConeInr_comp_relativeConeOrientationLineCross` then reduces the claim to
+  -- `isIso_orientationLineCrossKPresheafHom_app_singleton`.
+  have hM := isIso_inr_relativeConeInclusion_app_of_disjoint (ModuleCat.of k k) p
+    (N := N) (Z := Compacts.coeOrderHom (TopCat.of M)) (L := {x})
+    (by rw [Compacts.coeOrderHom_singleton]; exact disjoint_singleton_right.2 hx)
+  have hFM := isIso_inr_relativeConeInclusion_app_of_disjoint (ModuleCat.of k k) (finrank ℝ F + p)
+    (N := univ ×ˢ N) (Z := Compacts.coeOrderHom (TopCat.of (F × M)))
+    (L := Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous {x})
+    (by
+      rw [Compacts.map_singleton, Compacts.coeOrderHom_singleton]
+      exact disjoint_singleton_right.2 fun h ↦ hx (mem_prod.1 h).2)
+  have := isIso_orientationLineCrossKPresheafHom_app_singleton k F M p x
+  have h := NatTrans.congr_app (mappingConeInr_comp_relativeConeOrientationLineCross k F N p)
+    (op {x})
+  rw [NatTrans.comp_app] at h
+  -- `hM` and `hFM` are passed with `@`: after `NatTrans.mappingConeInr_app` the goals still write
+  -- the middle object as `(NatTrans.mappingConeFunctor _).obj (op _)`, while `hM` and `hFM` write
+  -- it as `mappingCone ((relativeConeInclusion _ _ _ _).app (op _))`. The two agree only by
+  -- unfolding (Tau Ceti's `rfl` lemma `NatTrans.mappingConeFunctor_obj`), which instance search
+  -- does not do.
+  refine @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ ?_ ?_ h
+  · rw [Functor.whiskerRight_app, NatTrans.mappingConeInr_app]
+    exact @Functor.map_isIso _ _ _ _ _ _ _ _ hM
+  · simp only [NatTrans.comp_app, Functor.whiskerRight_app, TopCat.KPresheaf.pullback_map_app,
+      NatTrans.mappingConeInr_app]
+    refine IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this ?_)
+    exact @Functor.map_isIso _ _ _ _ _ _ _ _
+      (IsIso.comp_isIso' (Iso.isIso_inv ((localChainKPresheafHomologyIso _ _ _ _ _).app _))
+        (@Functor.map_isIso _ _ _ _ _ _ _ _ hFM))
 
 end SymplecticGeometry
