@@ -323,9 +323,9 @@ theorem StdSpace.sumEquiv_toEuclideanLin_symplecticSum {κ : Type*} [Fintype κ]
     (A : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) (B : Matrix (κ ⊕ κ) (κ ⊕ κ) ℝ) (z : StdSpace (ι ⊕ κ)) :
     sumEquiv ι κ (toEuclideanLin (symplecticSum A B) z) =
       (toEuclideanLin A (sumEquiv ι κ z).1, toEuclideanLin B (sumEquiv ι κ z).2) := by
-  rw [symplecticSum_def]
-  apply Prod.ext <;> apply StdSpace.ext <;> funext i <;>
-    simp [sumEquiv_def, Matrix.submatrix_mulVec_equiv, fromBlocks_mulVec, Function.comp_def]
+  refine Prod.ext (WithLp.ofLp_injective 2 ?_) (WithLp.ofLp_injective 2 ?_) <;> funext i <;>
+    simp [ofLp_sumEquiv_fst, ofLp_sumEquiv_snd, symplecticSum_mulVec_sumMap_inl,
+      symplecticSum_mulVec_sumMap_inr]
 
 /-- The `x`-coordinates of the image of `z` under the block matrix `fromBlocks A B C D` are
 `A x + B y`, where `x` and `y` are the coordinates of `z`. -/

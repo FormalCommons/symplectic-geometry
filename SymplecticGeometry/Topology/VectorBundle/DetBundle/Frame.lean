@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.VectorBundle.Determinant
+import TauCeti.LinearAlgebra.ExteriorPower.Basis
 import TauCeti.Topology.VectorBundle.Contractible
 
 /-!
@@ -20,7 +21,8 @@ the determinant line over `x`:
 
 * it is not zero (`TauCeti.DetBundle.ofFrame_ne_zero`);
 * changing the frame from `φ` to `ψ` multiplies it by the determinant of the automorphism
-  `φ⁻¹ ∘ ψ` of `G` (`TauCeti.DetBundle.ofFrame_eq_det_smul`);
+  `φ⁻¹ ∘ ψ` of `G` (`TauCeti.DetBundle.ofFrame_eq_det_smul`, an instance of Tau Ceti's
+  `Module.Basis.map_ιMulti_eq_det_smul_of_comp_eq`);
 * in the chart induced by a linear trivialization `e` of `E`, it reads as the determinant of the
   frame read in `e` (`TauCeti.DetBundle.chartCoord_ofFrame`).
 
@@ -69,14 +71,11 @@ theorem ofFrame_ne_zero (φ : G ≃ₗ[𝕜] E x) : ofFrame φ ≠ 0 := by
 of `ψ` is that of `φ` times the determinant of the automorphism `φ⁻¹ ∘ ψ` of `G`. -/
 theorem ofFrame_eq_det_smul (φ ψ : G ≃ₗ[𝕜] E x) :
     ofFrame ψ = LinearMap.det (ψ.trans φ.symm : G →ₗ[𝕜] G) • ofFrame φ := by
-  have hψ : (fun i ↦ ψ (Module.finBasis 𝕜 G i)) =
-      (φ : G →ₗ[𝕜] E x) ∘ ((ψ.trans φ.symm : G →ₗ[𝕜] G) ∘ Module.finBasis 𝕜 G) := by
-    ext i
-    simp
-  rw [ofFrame_def, ofFrame_def, hψ, ← exteriorPower.map_apply_ιMulti,
-    ← exteriorPower.map_apply_ιMulti, LinearMap.map_exteriorPower_finrank_eq_det_smul,
-    LinearMap.smul_apply, LinearMap.id_apply, map_smul, map_smul, exteriorPower.map_apply_ιMulti]
-  simp [Function.comp_def]
+  have h := (Module.finBasis 𝕜 G).map_ιMulti_eq_det_smul_of_comp_eq LinearMap.id
+    (ψ : G →ₗ[𝕜] E x) φ (ψ.trans φ.symm) (by ext; simp)
+  rw [exteriorPower.map_id, LinearMap.id_apply] at h
+  rw [ofFrame_def, ofFrame_def, ← map_smul]
+  simpa [Function.comp_def] using congrArg (linearEquiv 𝕜 G E x).symm h
 
 section Chart
 
