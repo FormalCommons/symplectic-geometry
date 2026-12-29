@@ -21,7 +21,10 @@ Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_s
 scaling its second row by `c` multiplies its determinant by `c` (`Matrix.det_of_smul_right`, the
 case of Tau Ceti's `Matrix.det_of_smul_smul` that leaves the first row as it is).
 Over a ring without zero divisors, a vector `w` that is dependent on each of two independent vectors
-`u` and `v` is zero (`Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero`).
+`u` and `v` is zero (`Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero`). In the plane,
+`det (w, u) • v = det (w, v) • u - det (u, v) • w` (`Matrix.det_of_smul_eq_det_of_smul_sub`), so a
+matrix that kills `u` kills every `v` dependent on `u` when some `w` is independent of `u`
+(`Matrix.mulVec_eq_zero_of_det_eq_zero`).
 -/
 
 public section
@@ -67,6 +70,23 @@ theorem eq_zero_of_det_ne_zero_of_det_eq_zero [NoZeroDivisors R] {w : Fin 2 → 
     exact (mul_eq_zero.1 this).resolve_left h
   · have : (u 0 * v 1 - u 1 * v 0) * w 1 = 0 := by linear_combination v 1 * hu - u 1 * hv
     exact (mul_eq_zero.1 this).resolve_left h
+
+/-- **Cramer's rule in the plane**: for vectors `u`, `v` and `w` of `R²`,
+`det (w, u) • v = det (w, v) • u - det (u, v) • w`, writing `det (a, b)` for the determinant
+of the matrix with rows `a` and `b`. -/
+theorem det_of_smul_eq_det_of_smul_sub (w : Fin 2 → R) :
+    (of ![w, u]).det • v = (of ![w, v]).det • u - (of ![u, v]).det • w := by
+  ext i
+  fin_cases i <;> simp [det_fin_two] <;> ring
+
+/-- Over a ring without zero divisors, if `u` and `v` are dependent and `w` and `u` are
+independent, a matrix `A` that sends `u` to `0` sends `v` to `0`. -/
+theorem mulVec_eq_zero_of_det_eq_zero [NoZeroDivisors R] {A : Matrix (Fin 2) (Fin 2) R}
+    {w : Fin 2 → R} (huv : (of ![u, v]).det = 0) (hwu : (of ![w, u]).det ≠ 0)
+    (hu : A *ᵥ u = 0) : A *ᵥ v = 0 := by
+  have h := congrArg (A *ᵥ ·) (det_of_smul_eq_det_of_smul_sub (u := u) (v := v) w)
+  simp only [huv, zero_smul, sub_zero, mulVec_smul, hu, smul_zero] at h
+  exact (smul_eq_zero.1 h).resolve_left hwu
 
 end Matrix
 
