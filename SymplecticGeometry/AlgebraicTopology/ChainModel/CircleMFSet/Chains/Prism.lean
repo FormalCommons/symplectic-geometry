@@ -1023,6 +1023,26 @@ theorem chains_d_chainsPrism_chainsLof_tmul_of_degree_zero
 
 end PrismOperator
 
+/-! ### The transport of orientations along the ends of the prism -/
+
+/-- The transport of orientations along the isomorphisms of cells of the end of the prism at `0`
+fixes the standard orientation of the simplex. -/
+theorem orientationEquiv_prismι₀_base_iso_stdSimplexOrientation
+    (i : (simplicialPL hE).base.ι) (h) :
+    PLCell.Iso.orientationEquiv ((Hom.base (prismι₀ hE)).iso i) h
+      (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
+  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (prismι₀_base_iso hE i) h) _
+
+/-- The transport of orientations along the isomorphisms of cells of the end of the prism at `1`
+fixes the standard orientation of the simplex. -/
+theorem orientationEquiv_prismι₁_base_iso_stdSimplexOrientation
+    (i : (simplicialPL hE).base.ι) (h) :
+    PLCell.Iso.orientationEquiv ((Hom.base (prismι₁ hE)).iso i) h
+      (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
+  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (prismι₁_base_iso hE i) h) _
+
 /-! ### The prism homotopy -/
 
 section Homotopy
@@ -1040,13 +1060,9 @@ theorem chainsPushforward_prismι₀_f_chainsLof_tmul (R : Type*) [CommRing R] {
         (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
       MFSet.Family.chainsLof R (prismFaceGenerator hE g (Fin.last _))
         (r ⊗ₜ stdSimplexOrientation ⊤) := by
-  have hstd (i : (simplicialPL hE).base.ι) (h) :
-      Iso.orientationEquiv ((Hom.base (prismι₀ hE)).iso i) h (stdSimplexOrientation ⊤) =
-        stdSimplexOrientation ⊤ :=
-    LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id
-      (X := simplex.{0} i.1.down) (prismι₀_base_iso hE i) h) _
-  rw [← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
-    LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap, hstd, prismFaceGenerator_last]
+  rw [chainsPushforward_f_chainsLof_tmul,
+    orientationEquiv_prismι₀_base_iso_stdSimplexOrientation,
+    prismFaceGenerator_last]
 
 variable (X : Type) [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
   (R : Type) [CommRing R]
@@ -1074,8 +1090,7 @@ theorem simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmu
       ((MFSet.comp_iso _ _ i).trans (Category.comp_id _)) h) _
   rw [← Category.assoc, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     simplicialPLToSingular_comp_simplicialChainsIso_inv_f_chainsLof_tmul hE X R g _ x hx,
-    ← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
-    LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap, hstd, prismFaceGenerator_zero hE g x hx]
+    chainsPushforward_f_chainsLof_tmul, hstd, prismFaceGenerator_zero hE g x hx]
 
 /-- **The prism homotopy.** With `ρ` the chain map `CircleMFSet.simplicialPLToSingular hE X R`
 followed by the inverse of `CircleMFSet.simplicialChainsIso hE X R`, the prism operator

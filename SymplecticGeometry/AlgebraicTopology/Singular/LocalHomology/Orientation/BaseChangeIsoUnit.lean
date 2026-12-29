@@ -77,6 +77,16 @@ theorem baseChangeOrientationModuleEquivSelf_smul_one_tmul (x : k ⊗[ℤ] orien
   rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one,
     ← baseChangeOrientationModuleEquivSelf_symm_apply, LinearEquiv.symm_apply_apply]
 
+/-- A `k`-linear map `f` out of `k ⊗ o_V` sends `x` to its coordinate
+`TauCeti.baseChangeOrientationModuleEquivSelf` times `f (1 ⊗ g)`, for the generator `g` of the
+orientation module selected by the identity chart. -/
+theorem baseChangeOrientationModuleEquivSelf_smul_map_one_tmul {M G : Type*} [AddCommGroup M]
+    [Module k M] [FunLike G (k ⊗[ℤ] orientationModule V) M]
+    [LinearMapClass G k (k ⊗[ℤ] orientationModule V) M] (f : G) (x : k ⊗[ℤ] orientationModule V) :
+    baseChangeOrientationModuleEquivSelf V k x • f ((1 : k) ⊗ₜ orientationModuleBasis V ()) =
+      f x := by
+  rw [← map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+
 /-- A `k`-linear map `f` out of `k ⊗ o_V` is the coordinate
 `TauCeti.baseChangeOrientationModuleEquivSelf` followed by `c ↦ c • f (1 ⊗ g)`, for the generator
 `g` of the orientation module selected by the identity chart. -/
@@ -86,7 +96,7 @@ theorem toSpanSingleton_comp_baseChangeOrientationModuleEquivSelf {M : Type*} [A
         (baseChangeOrientationModuleEquivSelf V k).toLinearMap = f := by
   refine LinearMap.ext fun x ↦ ?_
   rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.toSpanSingleton_apply,
-    ← map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+    baseChangeOrientationModuleEquivSelf_smul_map_one_tmul]
 
 /-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
 extension `k ⊗ o_V` of the orientation module of `V` is isomorphic to the unit `k` of
