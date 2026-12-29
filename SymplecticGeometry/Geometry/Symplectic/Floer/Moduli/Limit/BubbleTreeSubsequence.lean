@@ -37,6 +37,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeSpheres.compStrictMono`: the same for a family with the spheres of its levels,
   whose spheres do not change (`BubbleTreeSpheres.compStrictMono_sphere`), so that their
   attachment does not change either (`BubbleTreeSpheres.isAttached_compStrictMono_iff`).
+* `BubbleTreeSpheres.isBalancedStableAttached_compStrictMono_iff`: a family is balanced, stable
+  and attached (`BubbleTreeSpheres.IsBalancedStableAttached`) along a subsequence exactly when
+  it is.
 * `BubbleTreeSpheres.isAttachedTree_compStrictMono_iff`: a family is an attached tree of spheres
   with a given root value (`BubbleTreeSpheres.IsAttachedTree`) along a subsequence exactly when
   it is one.
@@ -211,6 +214,13 @@ theorem isAttached_compStrictMono_iff :
     (T.compStrictMono hχ hP).IsAttached (T.compStrictMono hχ hP).sphere ↔
       T.IsAttached T.sphere :=
   Iff.rfl
+
+/-- A family of levels along a subsequence is balanced for a gap `η`, stable and attached exactly
+when the family is: the balance, the stability and the attachment do not change. -/
+@[simp]
+theorem isBalancedStableAttached_compStrictMono_iff {η : ℝ} :
+    (T.compStrictMono hχ hP).IsBalancedStableAttached η ↔ T.IsBalancedStableAttached η := by
+  simp [isBalancedStableAttached_iff]
 
 /-- A family of levels along a subsequence is an attached tree of spheres with root value `p`,
 balanced for a gap `η`, exactly when the family is: the balance, the stability, the attachment and

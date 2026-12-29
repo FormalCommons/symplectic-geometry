@@ -94,17 +94,13 @@ theorem pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetS
         (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k J).inv ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
         (𝒜.ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph f hf h).symm).inv.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J.map f) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (J.map f))) ≫
+        (𝒜.regZeroSetTwistedOrientationSheaf k (J.map f)) ≫
       (Sheaf.pullback (ModuleCat.{w} k)
         (ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap)).map
         (𝒜.regZeroSetSliceOrientationIso k (Finset.map_subset_map.2 h)).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
         (𝒜.ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint f hf h)).hom.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (I.map f))) =
+        (𝒜.regZeroSetTwistedOrientationSheaf k (I.map f)) =
     ((𝒜.relabel f hf).regZeroSetSliceOrientationIso k h).hom ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜.relabel f hf).regZeroSetSliceFootprint h))).map
         (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).inv := by
