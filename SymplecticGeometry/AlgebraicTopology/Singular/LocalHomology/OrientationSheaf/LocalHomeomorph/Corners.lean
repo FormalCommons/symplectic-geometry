@@ -131,6 +131,8 @@ for an open embedding makes the local homology isomorphism the map of local homo
   identity laws of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq`: the
   composition law for a map equal to `g ∘ f`, as an equation of morphisms.
+* `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comm`: the isomorphisms
+  along the four sides of a commutative square of local homeomorphisms agree.
 * `pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq`:
   the isomorphisms for two charted structures on `M` and on `N` with the same interiors agree
   through the equalities of their orientation sheaves.
@@ -417,6 +419,38 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq {P : Type w}
           (orientationSheaf k P I'') := by
   subst e
   rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comp k I I' I'' f g hf hg]
+  simp
+
+/-- **`orientationSheafPullbackIsoOfIsLocalHomeomorph` around a commutative square.** Let `M'`,
+`M`, `N'` and `N` be charted with corners on the same `E`, with models `I₀`, `I`, `J` and `I'`, and
+let `φ : M' → M`, `ψ : M → N`, `ψ' : M' → N'` and `χ : N' → N` be local homeomorphisms with
+`ψ ∘ φ = χ ∘ ψ'`. Two morphisms `φ^* ψ^* 𝔬_N ⟶ 𝔬_M'` agree:
+
+* `φ^*` of the isomorphism `ψ^* 𝔬_N ≅ 𝔬_M`, then the isomorphism `φ^* 𝔬_M ≅ 𝔬_M'`;
+* the identification `φ^* ψ^* ≅ ψ'^* χ^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, then `ψ'^*` of
+  the isomorphism `χ^* 𝔬_N ≅ 𝔬_N'`, then the isomorphism `ψ'^* 𝔬_N' ≅ 𝔬_M'`. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_comm {M' N' : Type w}
+    [TopologicalSpace M'] [TopologicalSpace N'] [T2Space M'] [T2Space N'] {H₀ : Type*}
+    [TopologicalSpace H₀] (I₀ : ModelWithCorners ℝ E H₀) [ChartedSpace H₀ M'] {H₁ : Type*}
+    [TopologicalSpace H₁] (J : ModelWithCorners ℝ E H₁) [ChartedSpace H₁ N'] (φ : C(M', M))
+    (ψ : C(M, N)) (ψ' : C(M', N')) (χ : C(N', N)) (hφ : IsLocalHomeomorph φ)
+    (hψ : IsLocalHomeomorph ψ) (hψ' : IsLocalHomeomorph ψ') (hχ : IsLocalHomeomorph χ)
+    (hw : ∀ x, ψ (φ x) = χ (ψ' x)) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I I' ψ hψ).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I φ hφ).hom =
+    (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (f := TopCat.ofHom φ)
+        (g := TopCat.ofHom ψ) (f' := TopCat.ofHom ψ') (g' := TopCat.ofHom χ)
+        (by ext x; exact hw x)).hom.app (orientationSheaf k N I') ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ')).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k J I' χ hχ).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ J ψ' hψ').hom := by
+  -- both sides are the isomorphism along the common composite, by the composition law
+  have hh := hχ.comp hψ'
+  rw [(Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₀ I I'
+      φ ψ (χ.comp ψ') hφ hψ hh (ContinuousMap.ext hw)),
+    (Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₀ J I'
+      ψ' χ (χ.comp ψ') hψ' hχ hh rfl)]
   simp
 
 /-- **Identity law of `orientationSheafPullbackIsoOfIsLocalHomeomorph`.** For the identity of a
