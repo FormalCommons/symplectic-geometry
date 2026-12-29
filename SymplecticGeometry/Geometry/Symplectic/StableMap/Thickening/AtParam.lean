@@ -19,9 +19,9 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
 
 * `SymplecticGeometry.StableMap.ThickenedMap.toFamily p x`: a thickened map `x` of the constant
   family is a thickened map of `Jfam` with the same fields and parameter `p`, since its thickened
-  equation is already stated for `Jfam p`. The arrows of both groupoids are the arrows of the map
-  groupoid of `ThickenedMap.toChartElements` between maps with equal parameters and vectors
-  (`ThickenedMap.homMkOfAuxiliaryIso`), so this is a fully faithful functor
+  equation is already stated for `Jfam p`. So `toFamily p` keeps the curve and reflects arrows
+  (`ThickenedMap.keepsCurve_toFamily`, `ThickenedMap.keepsCurve_toFamily_reflectsArrows`), and
+  `ThickenedMap.keepCurveFunctor` makes it a fully faithful functor
   (`ThickenedMap.fullyFaithfulToFamilyFunctor`), which keeps the finiteness and the triviality of
   automorphism groups (`ThickenedMap.finite_aut_toFamily_iff`,
   `ThickenedMap.subsingleton_aut_toFamily_iff`). Its image is the set of thickened maps with
@@ -189,79 +189,63 @@ theorem ofFamily_toFamily (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
     ofFamily p (toFamily p x) rfl = x :=
   ThickenedMap.ext rfl (Subsingleton.elim _ _) rfl fun _ ↦ HEq.rfl
 
-variable {p} {x y z : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
+variable {p} {x y : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
 
-/-- An arrow of thickened maps of the constant family is an arrow between their images under
-`toFamily p`, with the same isomorphism of curves. -/
-def toFamilyHom (f : x ⟶ y) : toFamily p x ⟶ toFamily p y :=
-  homMkOfAuxiliaryIso rfl ((toFamily_e p x).trans ((e_eq_of_hom f).trans (toFamily_e p y).symm))
-    (homToElements f).hom
-    (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) (chartPoint_map_hom_apply f)
+/-- Read through `toFamily p`, which keeps the curve, the isomorphism of curves of `f : x ⟶ y`
+is that of `f`. -/
+theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = x.toElements) (f : x ⟶ y) :
+    keepCurveHom h f = homToElements f := by
+  rw [keepCurveHom_def]
+  -- `eqToHom_refl` applies only up to unfolding `toFamily`, whose curve is that of `x`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
-@[simp]
-theorem homToElements_toFamilyHom_hom (f : x ⟶ y) :
-    (homToElements (toFamilyHom f)).hom = (homToElements f).hom :=
-  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+/-- The isomorphism of curves of an arrow `toFamily p x ⟶ toFamily p y`, read as one between the
+curves of `x` and `y`, is that of the arrow. -/
+theorem eqToHom_comp_homToElements_comp_eqToHom_toFamily
+    (h : ∀ x, (toFamily p x).toElements = x.toElements) (f : toFamily p x ⟶ toFamily p y) :
+    eqToHom (h x).symm ≫ homToElements f ≫ eqToHom (h y) = homToElements f := by
+  -- `eqToHom_refl` applies only up to unfolding `toFamily`, whose curve is that of `x`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
-/-- An arrow between the images under `toFamily p` of two thickened maps of the constant family is
-an arrow between them, with the same isomorphism of curves. -/
-def homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) : x ⟶ y :=
-  homMkOfAuxiliaryIso (Subsingleton.elim _ _)
-    ((toFamily_e p x).symm.trans ((e_eq_of_hom f).trans (toFamily_e p y))) (homToElements f).hom
-    (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) (chartPoint_map_hom_apply f)
+variable (p) in
+/-- **`toFamily p` keeps the curve**: it keeps the smooth nodal map, the presentations and the
+vectors, and the parameter of its image is always `p`. -/
+theorem keepsCurve_toFamily : KeepsCurve (toFamily (Jfam := Jfam) (β := β) (A := A) p) where
+  toElements_eq x := congrArg SmoothNodalMap.toElements (toFamily_toSmoothNodalMap p x)
+  p_eq _ := (toFamily_p p _).trans (toFamily_p p _).symm
+  e_eq f := (toFamily_e p _).trans ((e_eq_of_hom f).trans (toFamily_e p _).symm)
+  chartPoint_eq f := by
+    rw [keepCurveHom_toFamily]
+    exact chartPoint_map_hom_apply f
 
-@[simp]
-theorem homToElements_homOfToFamilyHom_hom (f : toFamily p x ⟶ toFamily p y) :
-    (homToElements (homOfToFamilyHom f)).hom = (homToElements f).hom :=
-  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
-
-@[simp]
-theorem toFamilyHom_id (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
-    toFamilyHom (𝟙 x) = 𝟙 (toFamily p x) :=
-  hom_ext (Functor.Elements.Hom.ext (by
-    rw [homToElements_toFamilyHom_hom, homToElements_id, homToElements_id]
-    -- The identity of `x.curve` is that of `(toFamily p x).curve` (`toFamily_curve`); the curve
-    -- occurs in the type of the identity, so `toFamily_curve` cannot rewrite it.
-    rfl))
-
-@[simp]
-theorem toFamilyHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
-    toFamilyHom (f ≫ f') = toFamilyHom f ≫ toFamilyHom f' :=
-  hom_ext (Functor.Elements.Hom.ext (by
-    simp only [homToElements_toFamilyHom_hom, homToElements_comp, Functor.Elements.comp_hom]
-    -- The composite of the isomorphisms of curves is the same on both sides; the curves of
-    -- `toFamily p x` and `x` agree only by definition (`toFamily_curve`).
-    rfl))
-
-@[simp]
-theorem toFamilyHom_homOfToFamilyHom (f : toFamily p x ⟶ toFamily p y) :
-    toFamilyHom (homOfToFamilyHom f) = f :=
-  hom_ext (Functor.Elements.Hom.ext (by
-    rw [homToElements_toFamilyHom_hom, homToElements_homOfToFamilyHom_hom]))
-
-@[simp]
-theorem homOfToFamilyHom_toFamilyHom (f : x ⟶ y) : homOfToFamilyHom (toFamilyHom f) = f :=
-  hom_ext (Functor.Elements.Hom.ext (by
-    rw [homToElements_homOfToFamilyHom_hom, homToElements_toFamilyHom_hom]))
+variable (p) in
+/-- **`toFamily p` reflects arrows**: the constant family has one parameter, and the vectors and
+the presentations of `x` are those of `toFamily p x`. -/
+theorem keepsCurve_toFamily_reflectsArrows :
+    (keepsCurve_toFamily (Jfam := Jfam) (β := β) (A := A) p).ReflectsArrows where
+  p_eq _ := Subsingleton.elim _ _
+  e_eq f := (toFamily_e p _).symm.trans ((e_eq_of_hom f).trans (toFamily_e p _))
+  chartPoint_eq f := by
+    rw [eqToHom_comp_homToElements_comp_eqToHom_toFamily]
+    exact chartPoint_map_hom_apply f
 
 variable (Jfam β A p) in
 /-- The functor from the groupoid of thickened maps of the constant family at `p` to that of the
-family: it sends `x` to `toFamily p x` and an arrow `f` to `toFamilyHom f`. -/
-@[expose, simps]
-def toFamilyFunctor : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A ⥤ ThickenedMap Jfam β A where
-  obj := toFamily p
-  map := toFamilyHom
-  map_id := toFamilyHom_id
-  map_comp := toFamilyHom_comp
+family (`keepCurveFunctor`): it sends `x` to `toFamily p x`, keeping the isomorphisms of curves. -/
+@[expose, reducible] def toFamilyFunctor :
+    ThickenedMap (fun _ : PUnit ↦ Jfam p) β A ⥤ ThickenedMap Jfam β A :=
+  keepCurveFunctor (keepsCurve_toFamily p)
 
 variable (Jfam β A p) in
-/-- **The functor `toFamilyFunctor` is fully faithful**: an arrow between the images of two
-thickened maps of the constant family is the image of exactly one arrow between them, namely
-`homOfToFamilyHom f`. -/
-def fullyFaithfulToFamilyFunctor : (toFamilyFunctor Jfam β A p).FullyFaithful where
-  preimage := homOfToFamilyHom
-  map_preimage := toFamilyHom_homOfToFamilyHom
-  preimage_map := homOfToFamilyHom_toFamilyHom
+@[simp]
+theorem toFamilyFunctor_obj (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
+    (toFamilyFunctor Jfam β A p).obj x = toFamily p x :=
+  (rfl)
+
+variable (Jfam β A p) in
+/-- **The functor `toFamilyFunctor` is fully faithful**, since `toFamily p` reflects arrows. -/
+def fullyFaithfulToFamilyFunctor : (toFamilyFunctor Jfam β A p).FullyFaithful :=
+  (keepsCurve_toFamily_reflectsArrows p).fullyFaithful
 
 instance : (toFamilyFunctor Jfam β A p).Full :=
   (fullyFaithfulToFamilyFunctor Jfam β A p).full
@@ -273,17 +257,15 @@ variable (p) in
 /-- **`toFamily p` keeps the finiteness of the automorphism group**, since `toFamilyFunctor` is
 fully faithful. -/
 theorem finite_aut_toFamily_iff (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
-    Finite (Aut (toFamily p x)) ↔ Finite (Aut x) := by
-  rw [← toFamilyFunctor_obj Jfam β A p x]
-  exact (fullyFaithfulToFamilyFunctor Jfam β A p).finite_aut_iff x
+    Finite (Aut (toFamily p x)) ↔ Finite (Aut x) :=
+  (fullyFaithfulToFamilyFunctor Jfam β A p).finite_aut_iff x
 
 variable (p) in
 /-- **`toFamily p` keeps the triviality of the automorphism group**, since `toFamilyFunctor` is
 fully faithful. -/
 theorem subsingleton_aut_toFamily_iff (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
-    Subsingleton (Aut (toFamily p x)) ↔ Subsingleton (Aut x) := by
-  rw [← toFamilyFunctor_obj Jfam β A p x]
-  exact (fullyFaithfulToFamilyFunctor Jfam β A p).subsingleton_aut_iff x
+    Subsingleton (Aut (toFamily p x)) ↔ Subsingleton (Aut x) :=
+  (fullyFaithfulToFamilyFunctor Jfam β A p).subsingleton_aut_iff x
 
 end ThickenedMap
 
@@ -300,7 +282,9 @@ def thickenedToFamily :
   ObjectProperty.IsoClasses.lift
     (fun x hx ↦ ObjectProperty.IsoClasses.mk (ThickenedMap.toFamily p x)
       ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx))
-    fun _ _ _ _ f ↦ ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.toFamilyHom f)
+    fun _ _ _ _ f ↦
+      ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
+        ((ThickenedMap.toFamilyFunctor Jfam β A p).map f)
 
 @[simp]
 theorem thickenedToFamily_mk (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A)
@@ -326,7 +310,8 @@ theorem thickenedToFamily_injective :
   induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
   rw [thickenedToFamily_mk, thickenedToFamily_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at h
   obtain ⟨f⟩ := h
-  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (ThickenedMap.homOfToFamilyHom f)
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
+    ((ThickenedMap.fullyFaithfulToFamilyFunctor Jfam β A p).preimage f)
 
 /-- The image of `thickenedToFamily A p` is the set of points of parameter `p`. -/
 theorem range_thickenedToFamily :

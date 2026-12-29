@@ -34,6 +34,7 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
 
 ## Main results
 
+* `ContinuousLinearMap.range_prod_id_injective`: the graph `{(τ u, u)}` determines `τ`.
 * `ContinuousLinearMap.mapsConeGraphs_def`,
   `ContinuousLinearMap.MapsConeGraphs.exists_map_range_prod_eq`: the predicate unfolded, and
   applied to one `τ`.
@@ -48,6 +49,7 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   `ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod`: if each map sends slope `S` to
   slope `(k S + ε) / m` with `k < m`, a composite of `n` of them sends slope `S` to slope
   `(k / m) ^ n S + ε / (m - k)`, hence below any `δ > ε / (m - k)` once `n` is large.
+  The versions `…_of_le` ask this only for slopes up to a cap `S₁ ≥ S + ε / (m - k)`.
 * `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`: a map that sends the cone of slope `S` into
   that of slope `S'`, as above, maps graphs of slope at most `S` onto graphs of slope at most `S'`.
 * `ContinuousLinearMap.map_range_prod_eq_range_prod_of_surjective`: `D` maps the graph of `τ`
@@ -93,6 +95,17 @@ def MapsConeGraphs (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) (S S' : ℝ≥0) : 
     Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
       (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
         LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+
+/-- A graph `{(τ u, u)}` over the second factor determines the linear map `τ`. -/
+theorem range_prod_id_injective :
+    Function.Injective fun τ : Eᵤ →L[ℝ] Eₛ ↦
+      LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := fun a b h ↦ by
+  ext u
+  have hu : (a u, u) ∈ LinearMap.range (a.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := ⟨u, rfl⟩
+  obtain ⟨v, hv⟩ : (a u, u) ∈ LinearMap.range (b.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
+    simpa only [← h] using hu
+  obtain ⟨hb, rfl⟩ := Prod.mk.inj hv
+  exact hb.symm
 
 theorem mapsConeGraphs_def {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S S' : ℝ≥0} :
     D.MapsConeGraphs S S' ↔ ∀ τ : Eᵤ →L[ℝ] Eₛ, ‖τ‖₊ ≤ S → ∃ τ' : Eᵤ →L[ℝ] Eₛ, ‖τ'‖₊ ≤ S' ∧
@@ -164,20 +177,50 @@ theorem MapsConeGraphs.comp_pow_mul_add_div {D D' : Eₛ × Eᵤ →L[ℝ] Eₛ 
   field_simp
   ring
 
+/-- The iterated slope recursion with a cap. Let `k < m` and `S + ε / (m - k) ≤ S₁`, and let `l`
+be a list of continuous linear maps of `Eₛ × Eᵤ` each of which maps graphs of slope at most `R`
+onto graphs of slope at most `(k * R + ε) / m`, for every `R ≤ S₁`. Then their composite `l.prod`
+maps graphs of slope at most `S` onto graphs of slope at most
+`(k / m) ^ l.length * S + ε / (m - k)`. -/
+theorem mapsConeGraphs_list_prod_pow_mul_add_div_of_le {l : List (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)}
+    {k m ε S S₁ : ℝ≥0} (hkm : k < m)
+    (hl : ∀ D ∈ l, ∀ R ≤ S₁, MapsConeGraphs D R ((k * R + ε) / m)) (hS : S + ε / (m - k) ≤ S₁) :
+    MapsConeGraphs l.prod S ((k / m) ^ l.length * S + ε / (m - k)) := by
+  induction l with
+  | nil =>
+    simpa [one_def] using (mapsConeGraphs_id S).mono le_rfl le_self_add
+  | cons D l ih =>
+    rw [List.prod_cons, mul_def, List.length_cons]
+    -- The slopes of the recursion stay below `S + ε / (m - k) ≤ S₁`.
+    have hpow : (k / m) ^ l.length * S ≤ S :=
+      mul_le_of_le_one_left zero_le (pow_le_one₀ zero_le ((div_le_one (pos_of_gt hkm)).2 hkm.le))
+    exact (hl D List.mem_cons_self _ ((add_le_add_left hpow _).trans hS)).comp_pow_mul_add_div
+      hkm (ih fun D' hD' ↦ hl D' (List.mem_cons_of_mem D hD'))
+
 /-- The iterated slope recursion. Let `k < m`, and let `l` be a list of continuous linear maps of
 `Eₛ × Eᵤ` each of which maps graphs of slope at most `S` onto graphs of slope at most
 `(k * S + ε) / m`, for every `S`. Then their composite `l.prod` maps graphs of slope at most `S`
 onto graphs of slope at most `(k / m) ^ l.length * S + ε / (m - k)`. -/
 theorem mapsConeGraphs_list_prod_pow_mul_add_div {l : List (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)}
     {k m ε : ℝ≥0} (hkm : k < m) (hl : ∀ D ∈ l, ∀ S, MapsConeGraphs D S ((k * S + ε) / m))
-    (S : ℝ≥0) : MapsConeGraphs l.prod S ((k / m) ^ l.length * S + ε / (m - k)) := by
-  induction l generalizing S with
-  | nil =>
-    simpa [one_def] using (mapsConeGraphs_id S).mono le_rfl le_self_add
-  | cons D l ih =>
-    rw [List.prod_cons, mul_def, List.length_cons]
-    exact (hl D List.mem_cons_self _).comp_pow_mul_add_div hkm
-      (ih (fun D' hD' ↦ hl D' (List.mem_cons_of_mem D hD')) S)
+    (S : ℝ≥0) : MapsConeGraphs l.prod S ((k / m) ^ l.length * S + ε / (m - k)) :=
+  mapsConeGraphs_list_prod_pow_mul_add_div_of_le hkm (fun D hD R _ ↦ hl D hD R) le_rfl
+
+/-- Let `k < m`, `ε / (m - k) < δ` and `S + ε / (m - k) ≤ S₁`. There is `N` such that every
+composite of at least `N` continuous linear maps of `Eₛ × Eᵤ`, each of which maps graphs of slope
+at most `R` onto graphs of slope at most `(k * R + ε) / m` for every `R ≤ S₁`, maps graphs of slope
+at most `S` onto graphs of slope at most `δ`. -/
+theorem exists_forall_mapsConeGraphs_list_prod_of_le {k m ε δ S S₁ : ℝ≥0} (hkm : k < m)
+    (hδ : ε / (m - k) < δ) (hS : S + ε / (m - k) ≤ S₁) :
+    ∃ N : ℕ, ∀ l : List (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ), N ≤ l.length →
+      (∀ D ∈ l, ∀ R ≤ S₁, MapsConeGraphs D R ((k * R + ε) / m)) → MapsConeGraphs l.prod S δ := by
+  have hlim : Filter.Tendsto (fun n : ℕ ↦ (k / m) ^ n * S + ε / (m - k)) Filter.atTop
+      (nhds (ε / (m - k))) := by
+    simpa using ((NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one
+      ((div_lt_one (pos_of_gt hkm)).2 hkm)).mul_const S).add_const (ε / (m - k))
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (hlim.eventually (gt_mem_nhds hδ))
+  exact ⟨N, fun l hl hD ↦
+    (mapsConeGraphs_list_prod_pow_mul_add_div_of_le hkm hD hS).mono le_rfl (hN _ hl).le⟩
 
 /-- Let `k < m` and `ε / (m - k) < δ`. For every `S` there is `N` such that every composite of
 at least `N` continuous linear maps of `Eₛ × Eᵤ`, each of which maps graphs of slope at most `R`
@@ -186,14 +229,9 @@ onto graphs of slope at most `δ`. -/
 theorem exists_forall_mapsConeGraphs_list_prod {k m ε δ : ℝ≥0} (hkm : k < m)
     (hδ : ε / (m - k) < δ) (S : ℝ≥0) :
     ∃ N : ℕ, ∀ l : List (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ), N ≤ l.length →
-      (∀ D ∈ l, ∀ R, MapsConeGraphs D R ((k * R + ε) / m)) → MapsConeGraphs l.prod S δ := by
-  have hlim : Filter.Tendsto (fun n : ℕ ↦ (k / m) ^ n * S + ε / (m - k)) Filter.atTop
-      (nhds (ε / (m - k))) := by
-    simpa using ((NNReal.tendsto_pow_atTop_nhds_zero_of_lt_one
-      ((div_lt_one (pos_of_gt hkm)).2 hkm)).mul_const S).add_const (ε / (m - k))
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (hlim.eventually (gt_mem_nhds hδ))
-  exact ⟨N, fun l hl hD ↦
-    (mapsConeGraphs_list_prod_pow_mul_add_div hkm hD S).mono le_rfl (hN _ hl).le⟩
+      (∀ D ∈ l, ∀ R, MapsConeGraphs D R ((k * R + ε) / m)) → MapsConeGraphs l.prod S δ :=
+  (exists_forall_mapsConeGraphs_list_prod_of_le hkm hδ le_rfl).imp fun _ hN l hl hD ↦
+    hN l hl fun D hD' R _ ↦ hD D hD' R
 
 /-- If the map `u ↦ (D (τ u, u)).2` of `Eᵤ` is surjective and `τ'` sends `(D (τ u, u)).2` to
 `(D (τ u, u)).1` for every `u`, then the continuous linear map `D` of `Eₛ × Eᵤ` maps the graph
