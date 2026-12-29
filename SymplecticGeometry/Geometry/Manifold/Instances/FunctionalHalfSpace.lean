@@ -567,6 +567,12 @@ theorem halfSpaceFunctionalOrZero_ne_zero_iff {n : ℕ} :
   | zero => simp
   | succ m => simpa using halfSpaceFunctionalOrZero_succ_ne_zero m
 
+/-- If the functional is nonzero in dimension `m`, it is nonzero in every dimension `n ≥ m`. -/
+theorem halfSpaceFunctionalOrZero_ne_zero_of_le {m n : ℕ} (hmn : m ≤ n)
+    (hf : halfSpaceFunctionalOrZero.{w} m ≠ 0) : halfSpaceFunctionalOrZero.{w} n ≠ 0 := by
+  rw [halfSpaceFunctionalOrZero_ne_zero_iff] at hf ⊢
+  omega
+
 /-- The model space of dimension `n`: the half-space `{x | 0 ≤ x 0}` of
 `ULift (EuclideanSpace ℝ (Fin n))` for `n ≥ 1`, and all of it for `n = 0`. -/
 abbrev HalfSpaceOrSelf (n : ℕ) : Type w :=

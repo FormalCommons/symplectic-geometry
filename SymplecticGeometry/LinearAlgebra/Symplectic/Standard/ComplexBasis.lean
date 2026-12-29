@@ -10,6 +10,7 @@ public import SymplecticGeometry.Analysis.Normed.Operator.ComplexLinearPart
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
+import TauCeti.Analysis.Normed.Group.Basic
 import TauCeti.LinearAlgebra.Complex.Module
 
 /-!
@@ -298,11 +299,9 @@ theorem eq_zero_of_forall_apply_complexToRealEuclideanIsometry_single_eq_zero {F
     (hℓ : IsComplexLinear (J : StdSpace ι →ₗ[ℝ] StdSpace ι)
       (AlmostComplexStructure.ofComplexModule F).toLinearMap (ℓ : StdSpace ι →ₗ[ℝ] F))
     (h : ∀ i, ℓ (complexToRealEuclideanIsometry ι (EuclideanSpace.single i 1)) = 0) :
-    ℓ = 0 := by
-  have hb := mul_norm_le_norm_stdFrameCoords hℓ
-  simp only [stdFrameCoords_apply, h, ← Pi.zero_def, WithLp.toLp_zero, norm_zero] at hb
-  rw [← norm_le_zero_iff]
-  nlinarith [norm_nonneg ℓ]
+    ℓ = 0 :=
+  TauCeti.eq_zero_of_mul_norm_le_norm (sub_pos.2 hJ) (mul_norm_le_norm_stdFrameCoords hℓ)
+    (by simp only [stdFrameCoords_apply, h, ← Pi.zero_def, WithLp.toLp_zero])
 
 /-- **The complex-linear part of a map vanishes exactly when it does on the `e_i`.** Let `J` be
 a real-linear map with `J ∘L J = -1` and `‖J - J₀‖ < 1`, and `L` a real-linear map to a complex
