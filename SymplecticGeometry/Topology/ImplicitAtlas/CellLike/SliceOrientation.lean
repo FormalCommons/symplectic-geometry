@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
-import SymplecticGeometry.Topology.IsLocalHomeomorph
 import TauCeti.Topology.IsLocalHomeomorph.Basic
 
 /-!
@@ -234,7 +233,8 @@ theorem isNormalCoordinate_regStratumSlice {I J : Finset A} (h : I ⊆ J) (s : S
   obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 (mem_regStratumSlice_iff.1 hx)
   obtain ⟨W, hWo, hxW, hW⟩ := 𝒜.exists_isOpen_forall_footprintMap_mem_regLocus h ⟨_, hz⟩ hreg
   obtain ⟨c, hxc, hbd, hsnd⟩ :=
-    σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratum h s ⟨_, hz⟩ hreg (mem_regStratumIic_iff.1 x.property)
+    σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratum h s ⟨_, hz⟩ hreg
+      (mem_regStratumIic_iff.1 x.property)
   have : Nonempty (σ.regStratumIic J s) := ⟨x⟩
   set ι := σ.regStratumIicToPreimageIic J s
   have hW' : IsOpen {y : σ.regStratumIic J s | ((y : 𝒜.regLocus J) : T J) ∈ W} :=
