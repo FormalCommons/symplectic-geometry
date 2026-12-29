@@ -92,6 +92,28 @@ variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ] [N
   [NormedSpace ℝ Eᵤ] {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {B : Eᵤ ≃L[ℝ] Eᵤ} {r : ℝ} {k ε : ℝ≥0}
   {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {p : Eₛ × Eᵤ}
 
+/-- At a point `p` where `F` has derivative `D`, an estimate
+`‖(F a).1 - (F b).1‖ ≤ k ‖a.1 - b.1‖ + η ‖a.2 - b.2‖` on a neighbourhood `s` of `p` gives
+`‖(D v).1‖ ≤ k ‖v.1‖ + η ‖v.2‖` for every vector `v`. -/
+theorem norm_fst_apply_le_of_hasFDerivAt {s : Set (Eₛ × Eᵤ)} (hs : s ∈ 𝓝 p) {η : ℝ≥0}
+    (hF : ∀ a ∈ s, ∀ b ∈ s, ‖(F a).1 - (F b).1‖ ≤ k * ‖a.1 - b.1‖ + η * ‖a.2 - b.2‖)
+    (hD : HasFDerivAt F D p) (v : Eₛ × Eᵤ) : ‖(D v).1‖ ≤ k * ‖v.1‖ + η * ‖v.2‖ := by
+  -- The times at which the line `t ↦ p + t v` lies in `s` form a neighbourhood of `0`.
+  have hs' : {t : ℝ | p + t • v ∈ s} ∈ 𝓝 0 :=
+    (Continuous.tendsto' (by fun_prop) 0 p (by simp)).eventually hs
+  -- `HasLineDerivAt` is by definition the derivative of `t ↦ F (p + t v)` at `0`.
+  have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • v)).1) (D v).1 0 :=
+    (ContinuousLinearMap.fst ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ (hD.hasLineDerivAt v)
+  have hlip : LipschitzOnWith (k * ‖v.1‖₊ + η * ‖v.2‖₊) (fun t : ℝ ↦ (F (p + t • v)).1)
+      {t : ℝ | p + t • v ∈ s} := by
+    refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
+    have h := hF _ ha _ hb
+    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
+      add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs] at h
+    simp only [dist_eq_norm, NNReal.coe_add, NNReal.coe_mul, coe_nnNorm, Real.norm_eq_abs]
+    linarith
+  simpa using hd.le_of_lipschitzOn hs' hlip
+
 /-- At a point `p` of the open box where `F` has derivative `D`, the box estimates of `F` give
 `‖(D v).1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and `‖(D v).2 - B v.2‖ ≤ ε (‖v.1‖ + ‖v.2‖)` for every vector
 `v`. -/
@@ -99,41 +121,31 @@ theorem BoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
     (hD : HasFDerivAt F D p) (v : Eₛ × Eᵤ) :
     ‖(D v).1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖ ∧ ‖(D v).2 - B v.2‖ ≤ ε * (‖v.1‖ + ‖v.2‖) := by
+  have hbox : closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∈ 𝓝 p :=
+    prod_mem_nhds (closedBall_mem_nhds_of_mem hp.1) (closedBall_mem_nhds_of_mem hp.2)
+  refine ⟨norm_fst_apply_le_of_hasFDerivAt hbox hF.norm_fst_sub_le hD v, ?_⟩
   -- The times at which the line `t ↦ p + t v` lies in the box form a neighbourhood of `0`.
   have hs : {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} ∈ 𝓝 0 :=
-    (Continuous.tendsto' (by fun_prop) 0 p (by simp)).eventually
-      (prod_mem_nhds (closedBall_mem_nhds_of_mem hp.1) (closedBall_mem_nhds_of_mem hp.2))
+    (Continuous.tendsto' (by fun_prop) 0 p (by simp)).eventually hbox
   -- `HasLineDerivAt` is by definition the derivative of `t ↦ F (p + t v)` at `0`.
   have hl : HasDerivAt (fun t : ℝ ↦ F (p + t • v)) (D v) 0 := hD.hasLineDerivAt v
-  constructor
-  · have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • v)).1) (D v).1 0 :=
-      (ContinuousLinearMap.fst ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ hl
-    have hlip : LipschitzOnWith (k * ‖v.1‖₊ + ε * ‖v.2‖₊) (fun t : ℝ ↦ (F (p + t • v)).1)
-        {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} := by
-      refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
-      have h := hF.norm_fst_sub_le _ ha _ hb
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-        add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs] at h
-      simp only [dist_eq_norm, NNReal.coe_add, NNReal.coe_mul, coe_nnNorm, Real.norm_eq_abs]
-      linarith
-    simpa using hd.le_of_lipschitzOn hs hlip
-  · have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • v)).2 - t • B v.2) ((D v).2 - B v.2) 0 := by
-      refine HasDerivAt.sub ?_ (by simpa using (hasDerivAt_id (0 : ℝ)).smul_const (B v.2))
-      exact (ContinuousLinearMap.snd ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ hl
-    have hlip : LipschitzOnWith (ε * (‖v.1‖₊ + ‖v.2‖₊))
-        (fun t : ℝ ↦ (F (p + t • v)).2 - t • B v.2)
-        {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} := by
-      refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
-      have h := hF.norm_snd_sub_sub_le _ ha _ hb
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-        add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs, map_smul] at h
-      have he : (F (p + a • v)).2 - a • B v.2 - ((F (p + b • v)).2 - b • B v.2) =
-          (F (p + a • v)).2 - (F (p + b • v)).2 - (a - b) • B v.2 := by
-        rw [sub_smul]; abel
-      rw [dist_eq_norm, he]
-      simp only [NNReal.coe_mul, NNReal.coe_add, coe_nnNorm, Real.dist_eq]
-      linarith
-    simpa using hd.le_of_lipschitzOn hs hlip
+  have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • v)).2 - t • B v.2) ((D v).2 - B v.2) 0 := by
+    refine HasDerivAt.sub ?_ (by simpa using (hasDerivAt_id (0 : ℝ)).smul_const (B v.2))
+    exact (ContinuousLinearMap.snd ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ hl
+  have hlip : LipschitzOnWith (ε * (‖v.1‖₊ + ‖v.2‖₊))
+      (fun t : ℝ ↦ (F (p + t • v)).2 - t • B v.2)
+      {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} := by
+    refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
+    have h := hF.norm_snd_sub_sub_le _ ha _ hb
+    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
+      add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs, map_smul] at h
+    have he : (F (p + a • v)).2 - a • B v.2 - ((F (p + b • v)).2 - b • B v.2) =
+        (F (p + a • v)).2 - (F (p + b • v)).2 - (a - b) • B v.2 := by
+      rw [sub_smul]; abel
+    rw [dist_eq_norm, he]
+    simp only [NNReal.coe_mul, NNReal.coe_add, coe_nnNorm, Real.dist_eq]
+    linarith
+  simpa using hd.le_of_lipschitzOn hs hlip
 
 /-- **The cone step for derivatives.** Let `F` satisfy the box estimates with
 `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S'`, and let `D` be its derivative at a point of the
@@ -176,6 +188,37 @@ theorem BoxEstimates.mapsConeGraphs_of_hasFDerivAt [FiniteDimensional ℝ Eᵤ]
     D.MapsConeGraphs S S :=
   (hF.mapsConeGraphs_mul_add_div_of_hasFDerivAt hp hD hm hmS).mono le_rfl
     ((div_le_iff₀' hm).2 hS)
+
+/-- **The slope recursion near the unstable axis.** Let `Eᵤ` be finite-dimensional and let `F`
+satisfy the slab estimates. For every `η > 0` there is `ρ > 0` such that at every point `p` of the
+open box with `‖p.1‖ < ρ` where `F` has derivative `D`, and whenever `0 < m` and
+`m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹`, the derivative `D` maps the graph of each linear map of norm at most
+`S` onto the graph of one of norm at most `(k S + η) / m`. -/
+theorem SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt
+    [FiniteDimensional ℝ Eᵤ] (hF : SlabBoxEstimates F r k ε B) {η : ℝ≥0} (hη : 0 < η) :
+    ∃ ρ > 0, ∀ p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r, ‖p.1‖ < ρ →
+      ∀ D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ, HasFDerivAt F D p → ∀ m S : ℝ≥0, 0 < m →
+        m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ → D.MapsConeGraphs S ((k * S + η) / m) := by
+  obtain ⟨ρ, hρ, hslab⟩ := hF.exists_norm_fst_sub_le η hη
+  refine ⟨ρ, hρ, fun p hp hpρ D hD m S hm hmS ↦ ?_⟩
+  -- Near `p`, the points of the box in the slab `‖x‖ ≤ ρ` form a neighbourhood of `p`.
+  have hs : (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∩
+      (fun a : Eₛ × Eᵤ ↦ ‖a.1‖) ⁻¹' Iic ρ ∈ 𝓝 p :=
+    inter_mem (prod_mem_nhds (closedBall_mem_nhds_of_mem hp.1) (closedBall_mem_nhds_of_mem hp.2))
+      ((continuous_fst.norm.continuousAt).preimage_mem_nhds (Iic_mem_nhds hpρ))
+  have h₁ := norm_fst_apply_le_of_hasFDerivAt hs
+    (fun a ha b hb ↦ hslab a ha.1 b hb.1 ha.2 hb.2) hD
+  -- The unstable part of `D v` has norm at least `m ‖v.2‖` on the cone of slope `S`.
+  have hy {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ S * ‖v.2‖) : m * ‖v.2‖ ≤ ‖(D v).2‖ :=
+    have h := hF.toBoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v
+    (mul_norm_snd_le_and_norm_fst_le hmS (mul_div_cancel₀ _ hm.ne').ge h.1 h.2 hv).1
+  have hS : k * S + η ≤ m * ((k * S + η) / m) := (mul_div_cancel₀ _ hm.ne').ge
+  refine D.mapsConeGraphs_of_mapsTo_cone (fun v hv ↦ norm_fst_le_of_mul_norm_snd_le hS (h₁ v)
+    (hy hv) hv) fun v hv h0 ↦ ?_
+  have h := hy hv
+  rw [h0, norm_zero] at h
+  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
+    (norm_nonneg _))
 
 /-- At a point `p` of the open box on the stable axis, `p.2 = 0`, where `F` has derivative `D`,
 the derivative keeps the stable axis: `(D (x, 0)).2 = 0` for every `x`. This is because `F` keeps

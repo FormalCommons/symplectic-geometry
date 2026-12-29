@@ -572,52 +572,49 @@ theorem eventually_forall_mapsConeGraphs
       (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
       (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))) hxt
 
-/-- A step of `exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero`: along an orbit segment on
-the stable axis of the open box of radius `δ`, where `Φ 1` agrees with the time-one map and `Φ`
-has the estimates `SymplecticGeometry.FlowSlabEstimates` with `κ = k` and `θ = m`, the
-derivative of the time-`(s + n)` map, read in `B.stable × B.unstable`, is a composite of `n`
-linear maps, each of which maps graphs of slope at most `R` onto graphs of slope at most
-`(k * R + ε) / m` for every `R`, after the derivative of the time-`s` map. -/
-private theorem exists_list_prod_comp_of_readUnstable_eq_zero
-    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {L k m ε : ℝ≥0}
-    {T : B.unstable ≃L[ℝ] B.unstable} {t : ℝ} {x : B.stable × B.unstable}
-    (hxq : B.addL x ∈ B.q.target) :
+/-- **The derivative of a long time map as a composite of unit steps.** Let `Φ 1` agree on the
+closed box of radius `δ` with the time-one map read through `B.addL`, and let the orbit
+`φ u (B.read x)`, `u ∈ [0, t]`, stay in the source of `q = B.q` with readings in the open box of
+radius `δ`. Then for `s ≥ 0` and `n` with `s + n ≤ t`, the derivative of the time-`(s + n)` map,
+read in `B.stable × B.unstable`, is a composite of `n` derivatives of `Φ 1`, each at the reading
+of the orbit at a time `u ∈ [s, s + n]`, after the derivative of the time-`s` map. -/
+theorem exists_list_forall_hasFDerivAt_and_eq_list_prod_comp
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {t : ℝ}
+    {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (Φ 1 y) = B.q (negGradientFlow g hf 1 (B.read y))) →
-    FlowSlabEstimates Φ δ L k m ε T →
     (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
       B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-        ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
-      B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
+        ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
     ∀ (n : ℕ) (s : ℝ), 0 ≤ s → s + n ≤ t →
       ∃ l : List (B.stable × B.unstable →L[ℝ] B.stable × B.unstable), l.length = n ∧
-        (∀ D ∈ l, ∀ R, D.MapsConeGraphs R ((k * R + ε) / m)) ∧
+        (∀ D ∈ l, ∃ u ∈ Icc s (s + n),
+          HasFDerivAt (Φ 1) D (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))))) ∧
         ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
           (fderiv ℝ (B.q ∘ negGradientFlow g hf (s + n) ∘ B.q.symm) (B.addL x))).comp B.addL =
         l.prod ∘L ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
           (fderiv ℝ (B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))).comp B.addL := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro hΦ hslab hxt n
+  intro hΦ hxt n
   induction n with
   | zero => exact fun s _ _ ↦ ⟨[], rfl, by simp, by simp [ContinuousLinearMap.one_def]⟩
   | succ n ih =>
     intro s hs hst
     push_cast at hst
     obtain ⟨l, hl, hlD, hD⟩ := ih s hs (by linarith)
-    -- The reading `y` of the orbit at time `u = s + n` lies on the stable axis of the open box,
-    -- where `Φ 1` agrees with the time-one map; split the derivative at time `1 + u` there.
-    obtain ⟨hux, hyU, hy0⟩ := hxt (s + n) ⟨by positivity, by linarith⟩
+    -- The reading `y` of the orbit at time `u = s + n` lies in the open box, where `Φ 1` agrees
+    -- with the time-one map; split the derivative at time `1 + u` there.
+    obtain ⟨hux, hyU⟩ := hxt (s + n) ⟨by positivity, by linarith⟩
     obtain ⟨hvux, -⟩ := hxt (1 + (s + n)) ⟨by positivity, by linarith⟩
     obtain ⟨hDy, hsplit⟩ :=
       B.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add hxq hux hvux hyU hΦ
-    set y := B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) (B.read x)))
-    have hy₂ : y.2 = 0 := (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans hy0
-    refine ⟨fderiv ℝ (Φ 1) y :: l, by simp [hl], fun D hD' R ↦ ?_, ?_⟩
+    refine ⟨fderiv ℝ (Φ 1) (B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) (B.read x)))) :: l,
+      by simp [hl], fun D hD' ↦ ?_, ?_⟩
     · obtain rfl | hD' := List.mem_cons.1 hD'
-      · exact hslab.boxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero hyU hy₂
-          hDy.hasFDerivAt (zero_lt_one.trans hslab.one_lt_θ) hslab.add_le R
-      · exact hlD D hD' R
+      · exact ⟨s + n, ⟨by linarith, by push_cast; linarith⟩, hDy.hasFDerivAt⟩
+      · obtain ⟨u, hu, h⟩ := hlD D hD'
+        exact ⟨u, ⟨hu.1, by push_cast; linarith [hu.2]⟩, h⟩
     · rw [show s + ((n + 1 : ℕ) : ℝ) = 1 + (s + n) by push_cast; ring, hsplit,
         ContinuousLinearMap.comp_assoc, hD, List.prod_cons, ContinuousLinearMap.mul_def]
       exact (ContinuousLinearMap.comp_assoc _ _ _).symm
@@ -662,12 +659,21 @@ theorem exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero
   filter_upwards [hsum, hev] with δ hδ hslab S₀ t ht x hxq hxt
   -- Write `t = s + n` with `n = ⌊t⌋₊ ≥ N S₀` unit steps after a first piece of length `s ∈ [0, 1)`.
   have hs0 : 0 ≤ t - ⌊t⌋₊ := sub_nonneg.2 (Nat.floor_le ((Nat.cast_nonneg (N S₀)).trans ht))
-  obtain ⟨l, hl, hlD, hD⟩ := B.exists_list_prod_comp_of_readUnstable_eq_zero hxq
-    (hδ 1 ⟨by norm_num, le_rfl⟩) hslab hxt ⌊t⌋₊ (t - ⌊t⌋₊) hs0 (by simp)
+  obtain ⟨l, hl, hlD, hD⟩ := B.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp hxq
+    (hδ 1 ⟨by norm_num, le_rfl⟩) (fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2.1⟩) ⌊t⌋₊ (t - ⌊t⌋₊) hs0
+    (by simp)
   rw [sub_add_cancel] at hD
   rw [hD]
+  -- Each unit step is at a reading on the stable axis, so it is a step of the slope recursion.
+  have hlD' : ∀ D ∈ l, ∀ R, D.MapsConeGraphs R ((k * R + ε) / m) := fun D hD' R ↦ by
+    obtain ⟨u, hu, h⟩ := hlD D hD'
+    rw [sub_add_cancel] at hu
+    obtain ⟨-, hyU, hy0⟩ := hxt u ⟨hs0.trans hu.1, hu.2⟩
+    exact hslab.boxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero hyU
+      ((congrArg Prod.snd (B.addLEquiv_symm_q _)).trans hy0) h
+      (zero_lt_one.trans hslab.one_lt_θ) hslab.add_le R
   -- The first piece keeps slope `max S₀ L`, and the unit steps bring it below `η`.
-  refine (hN S₀ l (hl ▸ Nat.le_floor ht) hlD).comp
+  refine (hN S₀ l (hl ▸ Nat.le_floor ht) hlD').comp
     ((B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero (le_max_right S₀ L) hs0 hxq
       (fun r hr ↦ hδ r ⟨by linarith [hr.1], hr.2⟩) hslab.flowBoxEstimates fun u hu ↦
         hxt u ⟨hu.1, hu.2.trans (by linarith)⟩).mono (le_max_left _ _) le_rfl)
