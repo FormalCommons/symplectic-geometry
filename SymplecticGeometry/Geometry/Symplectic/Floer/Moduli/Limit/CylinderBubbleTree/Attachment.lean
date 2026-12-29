@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeAttachment
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderRootNeck
-import SymplecticGeometry.Topology.Algebra.Order.Floor
+import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
 # Attached bubble trees at the bubbling points of the cylinders of a sequence of trajectories
@@ -76,7 +76,7 @@ subsequence, in the form for these data that
 `Floer.Trajectory.exists_isUniformFloerData_closedBall_forall_isBubbleLevel_cylinderMap` gives
 with the data themselves. It gives the limit of `v` at `z` from the neck estimates, with no
 removal of singularities. The points `y ≠ z` near `z` do not lie over `Z`
-(`(y.1, Int.fract y.2) ∉ Z`), by `SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`.
+(`(y.1, Int.fract y.2) ∉ Z`), by Tau Ceti's `TauCeti.setOf_fract_snd_notMem_mem_codiscrete`.
 
 ## References
 
@@ -282,7 +282,8 @@ theorem exists_pos_forall_lt_forall_strictMono_tendsto_nhdsNE_of_isBubbleLevel_c
     isOpen_ball ball_subset_closedBall (hS hz) hu hfl hout (hann hmη hηδ) hin ?_
   -- Near `z`, the points other than `z` do not lie over `Z`, and there the shifted cylinders
   -- converge to `v`.
-  filter_upwards [eventually_nhdsNE_fract_snd_notMem Z z] with y hy
+  filter_upwards [nhdsNE_le_codiscrete z (TauCeti.setOf_fract_snd_notMem_mem_codiscrete Z)]
+    with y hy
   simpa only [comp_def] using ((he.continuous.tendsto _).comp (hv _ hy)).comp hχ.tendsto_atTop
 
 end SymplecticGeometry.Floer.Trajectory
