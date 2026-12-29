@@ -55,6 +55,9 @@ commutative squares of natural transformations:
   (`CategoryTheory.NatTrans.mappingConeFunctorMap_id`, `mappingConeFunctorMap_comp`). Tau Ceti
   builds its special case `α = 𝟙` by hand, as a local definition in the proof of
   `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
+* `CategoryTheory.NatTrans.mappingConeFunctorRetract`: a retract `τ → τ'` in the category of
+  arrows of functors induces a retract of mapping cone functors, whose section and retraction are
+  the maps of mapping cone functors of the two squares.
 
 Precomposed with a functor `H`, the mapping cone functor of `τ` is that of the whiskered
 transformation `H ◁ τ` (`CategoryTheory.NatTrans.comp_mappingConeFunctor`); whiskered by `H`, the
@@ -421,6 +424,30 @@ lemma mappingConeFunctorMap_comp {F'' G'' : D ⥤ CochainComplex C ℤ} {τ'' : 
   ext X : 2
   simp only [mappingConeFunctorMap_app, NatTrans.comp_app]
   exact mappingCone.map_comp ..
+
+/-- **Mapping cones of a retract.** If `τ : F ⟶ G` is a retract of `τ' : F' ⟶ G'` in the category
+of arrows, the mapping cone functor of `τ` is a retract of that of `τ'`: the section and the
+retraction are the maps of mapping cone functors (`mappingConeFunctorMap`) induced by the two
+commutative squares of the retract. -/
+noncomputable def mappingConeFunctorRetract (h : RetractArrow τ τ') :
+    Retract (mappingConeFunctor τ) (mappingConeFunctor τ') where
+  i := mappingConeFunctorMap h.i.left h.i.right h.i_w.symm
+  r := mappingConeFunctorMap h.r.left h.r.right h.r_w.symm
+  retract := by
+    rw [← mappingConeFunctorMap_comp]
+    simp only [RetractArrow.retract_left, RetractArrow.retract_right, mappingConeFunctorMap_id]
+
+/-- The section of the retract of mapping cone functors is the map of mapping cone functors of
+the square of the section of `h`. -/
+lemma mappingConeFunctorRetract_i (h : RetractArrow τ τ') :
+    (mappingConeFunctorRetract h).i = mappingConeFunctorMap h.i.left h.i.right h.i_w.symm :=
+  (rfl)
+
+/-- The retraction of the retract of mapping cone functors is the map of mapping cone functors of
+the square of the retraction of `h`. -/
+lemma mappingConeFunctorRetract_r (h : RetractArrow τ τ') :
+    (mappingConeFunctorRetract h).r = mappingConeFunctorMap h.r.left h.r.right h.r_w.symm :=
+  (rfl)
 
 /-- The mapping cone functor of `τ : F ⟶ G`, precomposed with a functor `H : E ⥤ D`, is the
 mapping cone functor of the whiskered transformation `H ◁ τ : H ⋙ F ⟶ H ⋙ G`. -/

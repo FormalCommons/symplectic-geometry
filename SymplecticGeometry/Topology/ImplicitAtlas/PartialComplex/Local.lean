@@ -72,6 +72,18 @@ and maps the complexes so obtained to `R_IJ`.
   `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex` is that of the boundary chains,
   and the two slice maps give the map of mapping cones
   `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHom` to it.
+* **The retract of the relative cone.** When the orders of the groups `Γ_α` are units of `k`,
+  the absolute partial slice complex is a retract of the library's relative cone
+  `SymplecticGeometry.relativeConeKPresheafOf` for `N ⊆ E_(B ∖ I) × Y_IJ`, the supports
+  `{0} × L_K`, the degree `d + m_B` and the coefficients `o_(E_B)^∨`
+  (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexRetract`), as a
+  K-presheaf, so that the library's results on that cone apply to it. Tau Ceti's retracts
+  `TauCeti.ImplicitAtlas.supportPairInvariantChainsRetract` of the invariant chains of `N` and of
+  `E_(B ∖ I) × Y_IJ` commute with the inclusion of `N`, which makes the inclusion of the boundary
+  slice chains a retract of arrows of the first map of the cone
+  (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialSliceComplexInclusionRetractArrow`), and
+  mapping cones carry retracts of arrows to retracts
+  (`CategoryTheory.NatTrans.mappingConeFunctorRetract`).
 
 The file follows, declaration by declaration, the boundary partial complexes of Tau Ceti's
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`, in the namespace
@@ -110,7 +122,8 @@ namespace TauCeti.ImplicitAtlasWithBoundary
 
 open ImplicitAtlas ImplicitAtlas.Core
 open SymplecticGeometry (relativeConeSupportOf relativeConeSupportOf_apply
-  mapsTo_smul_compl_relativeConeSupportOf mapsTo_subtypeVal_compl_relativeConeSupportOf)
+  mapsTo_smul_compl_relativeConeSupportOf mapsTo_subtypeVal_compl_relativeConeSupportOf
+  relativeConeInclusion relativeConeInclusion_def relativeConeKPresheafOf)
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
@@ -710,6 +723,98 @@ theorem absolutePartialVirtualSliceComplexHom_app {I J B : Finset A} (hIJ : I �
         (NatTrans.congr_app
           (boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom k hIJ hJB) K) :=
   NatTrans.mappingConeFunctorMap_app ..
+
+/-! ### The absolute partial slice complex as a retract of the relative cone -/
+
+variable {k} (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+
+variable (𝒜) in
+/-- **The inclusion of the boundary slice chains is a retract of the inclusion of all chains.**
+When the orders of the isotropy groups are units of `k`, the inclusion of the boundary slice
+chains in the partial slice complex is a retract, in the category of arrows, of the inclusion
+`C_(d + m_B - •)(N, N ∖ {0} × L_K) ⟶ C_(d + m_B - •)(M, M ∖ {0} × L_K)` of relative chains with
+coefficients in `o_(E_B)^∨`, for `M = E_(B ∖ I) × Y_IJ` and the boundary slice `N`, the first map
+of the library's relative cone `SymplecticGeometry.relativeConeKPresheafOf`. The section and the
+retraction are Tau Ceti's retracts `supportPairInvariantChainsRetract` of the invariant chains
+of `N` and of `M`, which commute with the inclusion of `N`
+(`supportPairInvariantChainsRetract_i_comp_localChainKPresheafMap`,
+`supportPairInvariantChainsRetract_r_comp_whiskerRight`). -/
+noncomputable def boundaryPartialSliceComplexInclusionRetractArrow {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    RetractArrow (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB)
+      (relativeConeInclusion ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+        (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceSupportHom hIJ hJB)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  { i := Arrow.homMk
+      (supportPairInvariantChainsRetract ρ _ _ (fun g K ↦ mapsTo_smul_compl_relativeConeSupportOf
+        coe_deformationSliceBoundaryMulAction_smul
+        (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K)) hΓ _).i
+      (supportPairInvariantChainsRetract ρ _ _
+        (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB) hΓ _).i
+      (by
+        rw [relativeConeInclusion_def]
+        exact supportPairInvariantChainsRetract_i_comp_localChainKPresheafMap ρ hΓ _
+          ⟨Subtype.val, continuous_subtypeVal⟩ coe_deformationSliceBoundaryMulAction_smul
+          mapsTo_subtypeVal_compl_relativeConeSupportOf)
+    r := Arrow.homMk
+      (supportPairInvariantChainsRetract ρ _ _ (fun g K ↦ mapsTo_smul_compl_relativeConeSupportOf
+        coe_deformationSliceBoundaryMulAction_smul
+        (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K)) hΓ _).r
+      (supportPairInvariantChainsRetract ρ _ _
+        (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB) hΓ _).r
+      (by
+        rw [relativeConeInclusion_def]
+        exact supportPairInvariantChainsRetract_r_comp_whiskerRight ρ hΓ _
+          ⟨Subtype.val, continuous_subtypeVal⟩ coe_deformationSliceBoundaryMulAction_smul
+          mapsTo_subtypeVal_compl_relativeConeSupportOf)
+    retract := Arrow.hom_ext _ _ (Retract.retract _) (Retract.retract _) }
+
+variable (𝒜) in
+/-- **The absolute partial slice complex is a retract of the relative cone.** When the orders of
+the isotropy groups are units of `k`, the absolute partial slice complex is a retract, as a
+K-presheaf of cochain complexes on `X`, of the library's relative cone
+`SymplecticGeometry.relativeConeKPresheafOf` for the boundary slice `N` in
+`M = E_(B ∖ I) × Y_IJ`, the supports `{0} × L_K` (`deformationSliceSupportHom`), the degree
+`d + m_B` and the coefficients `o_(E_B)^∨`: the mapping cone of a retract of arrows is a retract
+of the mapping cone (`CategoryTheory.NatTrans.mappingConeFunctorRetract`), applied to
+`boundaryPartialSliceComplexInclusionRetractArrow`. -/
+noncomputable def absolutePartialVirtualSliceComplexRetract {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    Retract (𝒜.absolutePartialVirtualSliceComplex k hIJ hJB)
+      (relativeConeKPresheafOf ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _))
+        (𝒜.deformationSliceBoundary hIJ hJB) (𝒜.deformationSliceSupportHom hIJ hJB)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
+  NatTrans.mappingConeFunctorRetract (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB)
+
+/-- The section of the retract of the relative cone onto the absolute partial slice complex is
+the map of mapping cones induced by the sections of Tau Ceti's retracts
+`supportPairInvariantChainsRetract` of the invariant chains of the boundary slice and of
+`E_(B ∖ I) × Y_IJ`. -/
+theorem absolutePartialVirtualSliceComplexRetract_i {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    (𝒜.absolutePartialVirtualSliceComplexRetract hΓ hIJ hJB).i =
+      NatTrans.mappingConeFunctorMap
+        (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i.left
+        (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i.right
+        (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i_w.symm :=
+  NatTrans.mappingConeFunctorRetract_i _
+
+/-- The retraction of the relative cone onto the absolute partial slice complex is the map of
+mapping cones induced by the retractions of Tau Ceti's retracts
+`supportPairInvariantChainsRetract` of the invariant chains of the boundary slice and of
+`E_(B ∖ I) × Y_IJ`. -/
+theorem absolutePartialVirtualSliceComplexRetract_r {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    (𝒜.absolutePartialVirtualSliceComplexRetract hΓ hIJ hJB).r =
+      NatTrans.mappingConeFunctorMap
+        (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r.left
+        (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r.right
+        (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r_w.symm :=
+  NatTrans.mappingConeFunctorRetract_r _
 
 end Complexes
 
