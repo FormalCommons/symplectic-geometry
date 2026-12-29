@@ -241,8 +241,7 @@ theorem intChainsCross_assoc (w : PLCell.circle.orientation ⊤) {p q r m k n : 
             ((Y.equivariantFamily X).intChains p) ∘ₗ
             (TensorProduct.assoc ℤ _ _ _).toLinearMap := by
   -- Linear maps out of the iterated tensor product are determined on the summands of generators.
-  refine TensorProduct.ext (MFSet.Family.intChains_tensor_hom_ext fun g z g' z' => ?_)
-  refine MFSet.Family.intChains_hom_ext fun g'' => LinearMap.ext fun z'' => ?_
+  refine MFSet.Family.intChains_tensor_tensor_hom_ext fun g z g' z' g'' z'' => ?_
   -- Both sides are those of the step on generators, up to unfolding the composites and the maps
   -- on tensor products, which `rw` and `simp` reach only slowly in these types.
   exact intChainsMap_intChainsPushforward_intChainsCross_intChainsLof w hm hn hk hn' g z g' z'
@@ -346,17 +345,10 @@ theorem chainsCross_assoc (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ
           (chainsCross Y' Y'' X' X'' R w q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
             (TensorProduct.assoc R _ _ _).toLinearMap := by
   -- Linear maps out of the iterated tensor product over `R` are determined on the elements
-  -- `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (s ⊗ c)`, and then on `s = 1` by `R`-linearity.
-  refine TensorProduct.ext (MFSet.Family.chains_tensor_hom_ext fun a b =>
-    LinearMap.ext fun y => ?_)
-  induction y using TensorProduct.inductionOn with
-  | add y y' hy hy' => rw [map_add, map_add, hy, hy']
-  | tmul s c =>
-    rw [← mul_one s, ← smul_eq_mul, ← TensorProduct.smul_tmul', map_smul, map_smul]
-    refine congrArg (s • ·) ?_
-    -- Both sides are those of the step on `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`, up to unfolding the
-    -- composites and the maps on tensor products.
-    exact chainsCross_assoc_tmul w hm hn hk hn' a b c
+  -- `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`, where both sides are those of the step on these elements, up
+  -- to unfolding the composites and the maps on tensor products.
+  refine MFSet.Family.chains_tensor_tensor_hom_ext fun a b c => ?_
+  exact chainsCross_assoc_tmul w hm hn hk hn' a b c
 
 end Ring
 

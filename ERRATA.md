@@ -3936,7 +3936,8 @@ Palais1960.
   (`SymplecticGeometry.CircleCell.orientationEquiv_prodAssocBaseIso_orientationProd_tmul`).
   So the products here are strictly associative up to that sign in each
   tridegree. Multiplying the product of chains of degrees $p$ and $q$ by
-  $(-1)^q$ would absorb it: both sides then carry $(-1)^{q+r}$.
+  $(-1)^q$ would absorb it: both sides then equal $(-1)^{q+1}$ times
+  $a \times (b \times c)$.
 - **Compared with:** the plan alone; [Pardon2016] was not read for this
   entry.
 - **Issue:** #29684.
