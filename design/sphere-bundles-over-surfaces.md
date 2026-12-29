@@ -70,12 +70,51 @@ design files (`design/sphere-diffeomorphisms.md`,
   `chernNumber_eq_integral_curvature` uses it. Only the parity of $e(P)$
   enters the classification, so its sign convention does not matter there.
 - **Circle action on the fibre.** `Circle` acts on `OnePoint ℂ` by
-  $u\cdot z=u^{-1}z$ on `ℂ` and fixes `∞`, so that the left action of
-  `Circleᵐᵒᵖ` on frames and this action give Tau Ceti's associated bundle
-  `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)`. The action is the
-  Möbius action of `diag(u⁻¹, 1)`, smooth by
-  `OnePoint.instContMDiffConstSMulGLReal`; joint smoothness in `(u, z)` is
-  a lemma of `Geometry/Diffeomorphism/Sphere/Rotation.lean`.
+  $u\cdot z=uz$ on `ℂ` and fixes `∞`. This is the action that every file
+  importing Tau Ceti's
+  `TauCeti/Topology/Compactification/OnePoint/Action.lean` already has:
+  `OnePoint.instMulAction` extends the action of `ℂ` on itself to
+  `OnePoint ℂ`, and Mathlib's `Circle.instMulAction` restricts it to the
+  circle. The library defines no circle action of its own, so `u • z`
+  means the same in every file, whatever else that file imports. With the
+  left action of `Circleᵐᵒᵖ` on frames, this action gives Tau Ceti's
+  associated bundle `TauCeti.AssociatedBundle Circle P (OnePoint ℂ)`. Each
+  rotation is the Möbius action of `diag(u, 1)` (`OnePoint.circleToGL u`),
+  smooth by `OnePoint.instContMDiffConstSMulGLReal`; joint smoothness in
+  `(u, z)` is a lemma of `Geometry/Diffeomorphism/Sphere/Rotation.lean`.
+
+  *Why this action (#30096).* The library first used $u\cdot z=u^{-1}z$,
+  as a definition `OnePoint.circleAction` that files made a local
+  instance. In a file that also imports Tau Ceti's action this fails
+  silently: `u • z` is elaborated through `SMul Circle (OnePoint ℂ)`,
+  which then resolves to Tau Ceti's action and not to the local one, so
+  `u • z` means $uz$ there and the library's lemmas no longer rewrite it.
+  Two other fixes were weighed and rejected. A type synonym of
+  `OnePoint ℂ` carrying the inverse action as a global instance would be
+  the fibre of every associated bundle of the part, and the atlases with
+  fibre `OnePoint ℂ`, `diffPlus`, the orientation
+  `complexCurveOrientation ℂ (OnePoint ℂ)` and part 46's results would all
+  have to be carried across an equivalence with `OnePoint ℂ`. An action of
+  a group other than `Circle`, used explicitly, does not fit
+  `TauCeti.AssociatedBundle Circle P F`, which takes the action of
+  `Circle` on `F` as an instance. Tau Ceti's action costs only signs, set
+  as follows.
+
+  *Signs.* The vertical bundle of $P\times_{S^1}S^2$ along the section
+  through `0` is `PowerBundle P 1`, and along the section through `∞` it
+  is `PowerBundle P (-1)`; so `verticalChernNumber_poleSection` gives
+  $e(P)$ at `0` and $-e(P)$ at `∞`, and `verticalEquivZero` starts from
+  `PowerBundle P 1`. The fundamental vector field of the period-one
+  generator is $2\pi$ times Tau Ceti's `rotationVectorField`, so the circle
+  moment map of `Hamiltonian/MomentMap/RiemannSphere.lean` changes sign.
+  `rotationLoop n θ` stays the action of `θ.toCircle ^ n`, and the
+  coordinate changes of an associated bundle stay the transition functions
+  of `P` acting on the fibre, so `exists_rotationClutching` and
+  `rotationClutching_iso_associated` keep their statements. `ruledSurface S`
+  is built from the clutching line bundle of exponent `-1` (Decision 1), so
+  its pole sections keep their vertical Chern numbers, `-1` through `0`
+  and `1` through `∞`, and `ruledCoefficients S` and both milestones keep
+  their statements.
 
 ## Decisions
 
@@ -85,10 +124,12 @@ notes of the reviews of #2280 and #2445.
 1. **The model of $X_B$.** The nontrivial bundle is
    `ruledSurface S := TauCeti.AssociatedBundle Circle P₁ (OnePoint ℂ)`,
    charted by `TauCeti.ManifoldTotalSpace`, for `P₁` the unitary frame
-   bundle of the merged `Bundle.clutchingLineBundle` (one disc, `k = 1`) of
+   bundle of the merged `Bundle.clutchingLineBundle` (one disc, `k = -1`) of
    `ChernNumber/Gluing.lean` with its metric `clutchingMetric`, for a
    coordinate disc `φ` of `S` fixed once (`CoordinateDisc.ofChart`). Its
-   first Chern number is `1` (`Gluing.lean`). This is the model of
+   first Chern number is `-1` (`Gluing.lean`), so that, for the circle
+   action of *Setting and notation*, the section through `0` has vertical
+   Chern number `-1`. This is the model of
    Exercise 6.2.4, with the merged circle bundles and Euler numbers. It is
    smooth by `TauCeti.AssociatedBundle.contMDiffFiberBundle`, and an
    oriented $S^2$-bundle by part 48's bridge
@@ -409,9 +450,18 @@ About 350 lines.
 
 ### `Geometry/Diffeomorphism/Sphere/Rotation.lean`
 
-- `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` by
-  Möbius rotations, jointly smooth, by elements of `mobiusSubgroup`, and
-  fixing `0` and `∞`; `rotationLoop n : AddCircle 1 → diffPlus`.
+- The rotations are Tau Ceti's action of `Circle` on `OnePoint ℂ`
+  (*Setting and notation*), which the file imports publicly from
+  `TauCeti/Topology/Compactification/OnePoint/Action.lean`.
+  `OnePoint.circleToGL u` is `diag(u, 1)`, and
+  `OnePoint.circle_smul_def : u • z = circleToGL u • z` is a theorem,
+  proved on finite points and on `∞`. The action is jointly smooth
+  (`OnePoint.instContMDiffSMulCircle`), acts by elements of
+  `mobiusSubgroup`, and fixes `0` and `∞`;
+  `rotationLoop n : AddCircle 1 → diffPlus`. There is no
+  `OnePoint.circleAction` and no local instance: every file, whether or
+  not it imports Tau Ceti's action directly, writes the rotation by `u`
+  as `u • z`.
 - Gluing, in `SphereBundle/Gluing.lean`: for smooth trivializations over
   an open `U` and over disjoint open discs, whose coordinate changes on the
   collars are maps into a subgroup `K` of `TauCeti.Diff` (here `diffPlus`),
