@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
@@ -65,6 +66,10 @@ the stable component need not decrease along orbits, even of a linear flow.
   the same for the norms of any Riemannian structure, with a change of radius: a passage between
   two points of a small enough box stays in a given box. It rests on the equivalence of the norms
   of two Riemannian structures (`Bundle.RiemannianMetric.exists_pos_norm_le_mul_norm`).
+* `SymplecticGeometry.exists_isNegGradientBallChart_eventually_forall_nonpos_mem_ball`: there is
+  a box chart on a ball at a nondegenerate critical point `p` such that, for every point of the
+  unstable set of `p` near `p`, the whole backward orbit stays in the open ball of the chart. The
+  backward orbit enters a small box, and a passage from there to the point stays in it.
 
 ## References
 
@@ -230,6 +235,58 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric
       (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) hc
       (by simpa only [ContinuousLinearEquiv.coe_coe] using h₁)
       (by simpa only [ContinuousLinearEquiv.coe_coe] using h₂)
+
+variable {g} in
+/-- **Near a critical point, backward orbits in the unstable set stay in a ball chart.** At a
+nondegenerate critical point `p` of `f` there is a box chart on a ball `(q, P, ρ)` at `p` such
+that every point `z` of the unstable set of `p` close enough to `p` has its whole backward orbit
+in the open ball of radius `ρ`: for every `u ≤ 0`, the image of `z` at time `u` lies in the
+source of `q` and is sent by `q` to a point of norm less than `ρ`. -/
+theorem exists_isNegGradientBallChart_eventually_forall_nonpos_mem_ball
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {p : M}
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) :
+    ∃ (q : OpenPartialHomeomorph M E) (P : E →L[ℝ] E) (ρ : ℝ),
+      IsNegGradientBallChart g hf p q P ρ ∧
+      ∀ᶠ z in 𝓝 p, z ∈ (negGradientFlow g hf).unstableSet p → ∀ u ≤ 0,
+        negGradientFlow g hf u z ∈ q.source ∧ ‖q (negGradientFlow g hf u z)‖ < ρ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set φ := negGradientFlow g hf
+  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
+    hp.exists_projection_exponential_bounds_neg_mgradient g (A := LinearMap.toContinuousLinearMap
+      (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)) rfl
+  obtain ⟨q, ρ, h⟩ :=
+    exists_isNegGradientBallChart_of_exponential_bounds (hf := hf) hp rfl hP hAP hα hs hu
+  obtain ⟨r₀, hr₀, hconf⟩ := exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq_of_metric
+    g hf hp rfl hP hAP hα hs hu h.mem_maximalAtlas h.mem_source h.apply_self h.hasFDerivAt
+  -- Both components are measured with the metric at `p`, read through `ι`.
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) p := (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
+  have hι (v : E) : ‖v‖ ≤ ‖(ι.symm : TangentSpace 𝓘(ℝ, E) p →L[ℝ] E)‖ * ‖ι v‖ := by
+    simpa using (ι.symm : TangentSpace 𝓘(ℝ, E) p →L[ℝ] E).le_opNorm (ι v)
+  -- A small box lies in the open ball of radius `ρ`.
+  obtain ⟨r₁, hr₁, hball⟩ := LinearMap.exists_pos_forall_mem_of_norm_apply_le ι ι
+    (P : E →ₗ[ℝ] E) (fun v ↦ hι _) (fun v ↦ hι _) (ball_mem_nhds (0 : E) h.pos)
+  set r := min r₀ r₁
+  have hr : 0 < r := lt_min hr₀ hr₁
+  set box : Set E := {w | ‖ι (P w)‖ ≤ r ∧ ‖ι ((1 - P) w)‖ ≤ r}
+  have hbox : box ∈ 𝓝 (0 : E) := by
+    have hc₁ : Continuous fun w : E ↦ ‖ι (P w)‖ := by fun_prop
+    have hc₂ : Continuous fun w : E ↦ ‖ι ((1 - P) w)‖ := by fun_prop
+    exact inter_mem
+      (hc₁.continuousAt.preimage_mem_nhds (Iic_mem_nhds (by simpa using hr)))
+      (hc₂.continuousAt.preimage_mem_nhds (Iic_mem_nhds (by simpa using hr)))
+  -- The points near `p` lie in the source of `q` and are read in the box.
+  have hV : q.source ∩ q ⁻¹' box ∈ 𝓝 p := inter_mem (q.open_source.mem_nhds h.mem_source)
+    ((q.continuousAt h.mem_source).preimage_mem_nhds (by rw [h.apply_self]; exact hbox))
+  refine ⟨q, P, ρ, h, Filter.mem_of_superset hV fun z hz hzu u hu0 ↦ ?_⟩
+  -- The backward orbit of `z` enters the box before time `u`.
+  obtain ⟨u', ⟨hu's, hu'b⟩, hu'u⟩ :=
+    (((Flow.mem_unstableSet.1 hzu).eventually hV).and (eventually_le_atBot u)).exists
+  have hzz : φ (-u') (q.symm (q (φ u' z))) = q.symm (q z) := by
+    rw [q.left_inv hu's, q.left_inv hz.1, ← Flow.map_add, neg_add_cancel, Flow.map_zero_apply]
+  obtain ⟨hsrc, h₁, h₂⟩ := hconf r (min_le_left _ _) _ _ _ hu'b.1 hu'b.2 hz.2.1 hz.2.2 hzz
+    (u - u') ⟨by linarith, by linarith⟩
+  rw [q.left_inv hu's, ← Flow.map_add, sub_add_cancel] at hsrc h₁ h₂
+  exact ⟨hsrc, mem_ball_zero_iff.1 (hball r (min_le_right _ _) _ h₁ h₂)⟩
 
 namespace NegGradientBoxChart
 

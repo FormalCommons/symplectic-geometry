@@ -353,11 +353,14 @@ theorem id_iso_apply (Y : MFSet.{u}) (i : Y.ι) (x : Y.cell i) : Hom.iso (𝟙 Y
   (ConcreteCategory.congr_hom (id_iso Y i) x).trans (ConcreteCategory.id_apply x)
 
 /-- The inverse of the isomorphism of cells of the identity of an MF-set fixes each point of each
-cell. It is not a `simp` lemma, for the reason given at `id_iso_apply`. -/
+cell. -/
+-- A pre-lemma: once `id_iso` has rewritten the isomorphism to `𝟙 (Y.cell i)`, `IsIso.inv_id` no
+-- longer matches, since the target of the isomorphism is the cell of `(𝟙 Y).map i`, which is
+-- `Y.cell i` only by unfolding.
+@[simp↓]
 theorem inv_id_iso_apply (Y : MFSet.{u}) (i : Y.ι) (x : Y.cell i) :
     inv (Hom.iso (𝟙 Y) i) x = x :=
-  (ConcreteCategory.congr_hom (IsIso.inv_id (X := Y.cell i)) x).trans
-    (ConcreteCategory.id_apply x)
+  PLCell.inv_id_apply (Y.cell i) x
 
 @[simp]
 theorem comp_map (f : Y ⟶ Z) (g : Z ⟶ W) (i : Y.ι) : (f ≫ g).map i = g.map (f.map i) :=

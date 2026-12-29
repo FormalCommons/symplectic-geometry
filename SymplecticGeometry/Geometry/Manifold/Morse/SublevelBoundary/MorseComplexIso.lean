@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.MorseBoundary
 public import TauCeti.Geometry.Manifold.Morse.Boundary.OrientationChange
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The sublevel complex of a self-indexing Morse function is its integral Morse complex
@@ -146,8 +147,7 @@ theorem sublevelCellEquiv_symm_apply (n : ℕ)
           (apply_eq_of_apply_eq_manifoldMorseIndex_intCast hself n) hf).symm
           ((levelIndexFinsuppEquiv ℤ ℤ (apply_eq_of_manifoldMorseIndex_eq hself n)).symm y)) := by
   rw [LinearEquiv.symm_apply_eq, sublevelCellEquiv_apply 𝔬 hf hself n D,
-    ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply,
-    LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+    eqToHom_symm_eqToHom_apply, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
 
 /-- **The basis vector of a critical point in the sublevel complex.** The inverse of
 `TauCeti.MorseOrientation.sublevelCellEquiv` sends `Finsupp.single p 1` to the sign of `𝔬` at `p`
@@ -210,9 +210,8 @@ theorem sublevelCellEquiv_d_symm_apply (n : ℕ)
   rw [MorseOrientation.sublevelCellEquiv_symm_apply 𝔬 hf hself (n + 1) Dn₁,
     MorseOrientation.sublevelCellEquiv_apply 𝔬 hf hself n Dn, sublevelChainComplex_d]
   simp only [ConcreteCategory.comp_apply]
-  rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl]
-  rw [← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl]
-  simp only [ConcreteCategory.id_apply, eqToIso.hom]
+  rw [eqToHom_symm_eqToHom_apply, eqToHom_symm_eqToHom_apply]
+  simp only [eqToIso.hom]
   rw [((MorseOrientation.bandCellEquiv D (n + 1) _ _ hf).eq_symm_apply).2
     (MorseOrientation.bandCellEquiv_eqToHom_apply hf (by push_cast; ring) (n + 1) Dn₁ D
       (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact

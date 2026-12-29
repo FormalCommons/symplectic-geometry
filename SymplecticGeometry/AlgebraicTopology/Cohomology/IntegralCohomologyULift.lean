@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Cohomology.IntegralCup.ULift
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.FundamentalClass
 public import TauCeti.CategoryTheory.Linear.Int
 import all TauCeti.AlgebraicTopology.Cohomology.IntegralCup
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # Integral cohomology with values in `ULift ℤ`
@@ -249,10 +250,9 @@ theorem integralCohomologyEquiv_symm_apply (X : TopCat.{0}) (n : ℕ)
   simp only [ConcreteCategory.comp_apply] at h
   -- The `eqToHom` in `h` has cochain values `ModuleCat.of ℤ ℤ`, and the one that
   -- `singularCohomologyLinearCongr_apply` gives has `𝟙_ (ModuleCat ℤ)`, which Mathlib defines
-  -- to be the former, so `rw` finds the composite of the two `eqToHom`s only with both given.
+  -- to be the former, so the two still cancel by `eqToHom_symm_eqToHom_apply`.
   rw [singularCohomologyLinearCongr_apply, h,
-    ← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl,
-    ConcreteCategory.id_apply, ← singularCohomologyChainCoefficientIso_hom,
+    eqToHom_symm_eqToHom_apply, ← singularCohomologyChainCoefficientIso_hom,
     ← singularCohomologyChainCoefficientIso_inv]
   exact (Iso.hom_inv_id_apply _ a).symm
 

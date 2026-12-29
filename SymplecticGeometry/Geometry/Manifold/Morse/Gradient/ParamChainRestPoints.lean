@@ -215,9 +215,7 @@ theorem range_eq_of_brokenTrajectory (hc : D.FollowsFlow c)
         (hzc j) with hr | ⟨s, hs, hzs⟩
       · exact absurd (Flow.eq_of_mem_unstableSet_inter_stableSet_of_forall_eq hr (hz j))
           (hxne j)
-      have hxs : x j.succ = s := by
-        by_contra hne
-        exact disjoint_left.1 (Flow.disjoint_stableSet hne) (hz j).2 hzs
+      have hxs : x j.succ = s := Flow.eq_of_mem_stableSet_of_mem_stableSet (hz j).2 hzs
       rw [hxs]
       rcases mem_insert_iff.1 hs with rfl | hs
       · exact mem_union_left _ (mem_insert_of_mem _ (mem_singleton _))
