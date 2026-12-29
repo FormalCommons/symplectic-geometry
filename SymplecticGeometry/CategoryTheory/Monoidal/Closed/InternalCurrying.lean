@@ -23,10 +23,13 @@ the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ih
 to be coherent with the associator of `C`. It also proves the naturality in `x`, and the
 naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g`. In a braided
 category, it shows that the two curryings and the braiding give Tau Ceti's exchange of internal
-homs `[y, [x, z]] ≅ [x, [y, z]]`.
+homs `[y, [x, z]] ≅ [x, [y, z]]`. It also writes the components of `unitNatIso.hom` as curries of
+the left unitor.
 
 ## Main results
 
+* `CategoryTheory.MonoidalClosed.unitNatIso_hom_app`: the component of `unitNatIso.hom` is the curry
+  of the left unitor.
 * `CategoryTheory.MonoidalClosed.ihom_map_comp_ihomCurryIso_hom`: naturality of
   `ihomCurryIso x y z` in `z`.
 * `CategoryTheory.MonoidalClosed.ihom_map_comp_ihomCurry`,
@@ -72,6 +75,13 @@ open MonoidalCategory
 universe v u
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
+
+/-- The component at `X` of `MonoidalClosed.unitNatIso.hom : 𝟭 C ⟶ ihom (𝟙_ C)` is the curry of
+the left unitor of `X`; Tau Ceti's `CategoryTheory.MonoidalClosed.unitNatIso_inv_app` gives the
+inverse. -/
+theorem unitNatIso_hom_app [Closed (𝟙_ C)] (X : C) :
+    unitNatIso.hom.app X = curry (λ_ X).hom := by
+  simp [unitNatIso, curry_eq]
 
 /-- The internal currying isomorphism `C(x ⊗ y, z) ≅ C(y, C(x, z))` is natural in `z`:
 postcomposition with `f : z ⟶ z'` on `C(x ⊗ y, -)` corresponds to postcomposition with `f`
