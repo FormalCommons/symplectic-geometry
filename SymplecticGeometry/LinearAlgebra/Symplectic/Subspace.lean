@@ -109,14 +109,11 @@ theorem IsCoisotropic.isIsotropic_orthogonal (h : ω.IsCoisotropic L) :
 finite-dimensional. -/
 theorem IsCoisotropic.finiteDimensional [FiniteDimensional ℝ L] (h : ω.IsCoisotropic L) :
     FiniteDimensional ℝ V := by
-  -- The map `v ↦ ω(v, ·)|_L` into the dual of `L` has kernel `L^ω`, which lies in `L` and so
+  -- The map `v ↦ ω(·, v)|_L` into the dual of `L` has kernel `L^ω`, which lies in `L` and so
   -- is finite-dimensional; its range lies in the finite-dimensional dual of `L`.
-  let φ : V →ₗ[ℝ] Dual ℝ L := (LinearMap.lcomp ℝ ℝ L.subtype).comp ω.toBilinForm
-  have hker : LinearMap.ker φ = ω.orthogonal L := by
-    ext v
-    simp only [LinearMap.mem_ker, mem_orthogonal_iff']
-    exact ⟨fun hv y hy => LinearMap.congr_fun hv ⟨y, hy⟩,
-      fun hv => LinearMap.ext fun y => hv y y.property⟩
+  let φ : V →ₗ[ℝ] Dual ℝ L := L.dualRestrict.comp ω.toBilinForm.flip
+  have hker : LinearMap.ker φ = ω.orthogonal L :=
+    LinearMap.BilinForm.ker_dualRestrict_comp_flip ω.toBilinForm L
   have : FiniteDimensional ℝ (ω.orthogonal L) :=
     Submodule.finiteDimensional_of_le (isCoisotropic_iff_le.1 h)
   have : FiniteDimensional ℝ (V ⧸ ω.orthogonal L) :=
