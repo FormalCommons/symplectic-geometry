@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Hom
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Stalk
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Category.TopCat.IsIso
@@ -49,6 +50,17 @@ such spaces, `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` identif
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` does. It is equivariant
 for actions that `φ` intertwines
 (`SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`).
+
+For an action of a monoid `G` on `M` and `N` and a homeomorphism `φ : M ≃ₜ N` that intertwines
+them, the transport `φ_* 𝔬_M ≅ 𝔬_N` is equivariant, from the pushforward along `φ` of the
+structure of `𝔬_M` (`SymplecticGeometry.EquivariantStructure.pushforward`) to the structure of
+`𝔬_N` (`SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom`). On sections
+over `V`, both sides of the square of `g` are the transport along `φ ∘ σ g = ρ g ∘ φ`, by the
+composition law `SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph_hom_trans`, up to
+the restriction between the preimages of `V` under these two equal maps. Across models of the
+same dimension, the change of charts is equivariant, which gives the same for
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`
+(`SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`).
 
 After `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, the transport
 `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along `φ` is the
@@ -114,6 +126,10 @@ of the square of pullback isomorphisms.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`: the same along a
   homeomorphism between spaces charted on models of the same dimension.
+* `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfHomeomorph_hom` and
+  `SymplecticGeometry.isHom_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`: the
+  transport along a homeomorphism that intertwines two actions is equivariant, from the
+  pushforward of the structure of the source.
 * `orientationSheafPullbackIsoOfFinrankEq_comm_orientationSheafPullbackIsoOfIsLocalHomeomorph`:
   these isomorphisms and those along local homeomorphisms commute around a commutative square.
 * `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph`:
@@ -276,6 +292,52 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
   exact
     pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
       k I I' (ContinuousMap.ext (hfσ g)) _ _ U
+
+/-- **The transport along an equivariant homeomorphism is equivariant.** Let a monoid `G` act on
+`M` and `N` by homeomorphisms through `σ` and `ρ`, and let `φ : M ≃ₜ N` satisfy
+`φ (σ g x) = ρ g (φ x)`. Then the transport `φ_* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPushforwardIsoOfHomeomorph` is equivariant, from the pushforward along `φ` of the
+equivariant structure of `𝔬_M` to the equivariant structure of `𝔬_N`. -/
+theorem isHom_orientationSheafPushforwardIsoOfHomeomorph_hom {G : Type*} [Monoid G]
+    (σ : G →* (M ≃ₜ M)) (ρ : G →* (N ≃ₜ N)) (φ : M ≃ₜ N) (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
+    EquivariantStructure.IsHom
+      ((orientationSheafEquivariantStructure k I σ).pushforward
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom hφ)
+      (orientationSheafEquivariantStructure k I' ρ)
+      (orientationSheafPushforwardIsoOfHomeomorph k I I' φ).hom where
+  comm g := by
+    -- the transports along two equal homeomorphisms differ by the restriction between the two
+    -- equal preimages
+    have key : ∀ {ψ χ : M ≃ₜ N} (h : ψ = χ) (V : Opens N),
+        (orientationSheafPushforwardIsoOfHomeomorph k I I' ψ).hom.hom.app (Opposite.op V) =
+          (orientationSheaf k M I).obj.map (eqToHom (by rw [h])) ≫
+            (orientationSheafPushforwardIsoOfHomeomorph k I I' χ).hom.hom.app (Opposite.op V) := by
+      intro ψ χ h V
+      subst h
+      simp
+    refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
+    -- both sides are the transport along `φ ∘ σ g = ρ g ∘ φ`, by the composition law
+    have e₁ := congrArg (fun f ↦ f.hom.app (Opposite.op V))
+      (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I I' I' φ (ρ g))
+    have e₂ := congrArg (fun f ↦ f.hom.app (Opposite.op V))
+      (orientationSheafPushforwardIsoOfHomeomorph_hom_trans k I I I' (σ g) φ)
+    have e₃ := key (Homeomorph.ext fun x ↦ (hφ g x).symm : φ.trans (ρ g) = (σ g).trans φ) V
+    -- `@`: given by name, the action `ρ` is not known when `hφ` is checked against the
+    -- equation for `(TopCat.isoOfHomeo φ).hom`
+    have e₄ := @EquivariantStructure.pushforward_iso_hom_app G _ (TopCat.of M) (TopCat.of N) σ ρ
+      _ _ _ (orientationSheafEquivariantStructure k I σ)
+      (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom hφ g V
+    rw [NatTrans.comp_app, NatTrans.comp_app, orientationSheafEquivariantStructure_iso, e₄,
+      orientationSheafEquivariantStructure_iso]
+    refine Eq.trans ?_ (e₁.symm.trans (e₃.trans ?_))
+    -- `rfl`: the component over `V` of a composite of morphisms of sheaves, and of the pushforward
+    -- of a morphism of sheaves, are those of the underlying morphisms of presheaves by definition
+    · rfl
+    · rw [e₂, TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
+        TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom]
+      -- `rfl`: as above; the `eqToHom`s of `TopCat.Sheaf.pushforward_obj_obj_obj` are identities,
+      -- and the two restrictions go between the same two opens
+      rfl
 
 /-! ### Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
 
@@ -498,6 +560,26 @@ theorem isHom_orientationSheafPullbackIsoOfFinrankEq_hom {G G' : Type*} [Group G
   exact (isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k I₂ I₂ σ ρ π φ.toContinuousMap
     φ.isLocalHomeomorph hφσ).comp (isHom_eqToHom_orientationSheafEquivariantStructure k I₂ I₁
       hE.symm (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE).symm σ)
+
+/-- **The transport across models of the same dimension is equivariant.** Let a monoid `G` act
+on `M` and `N` by homeomorphisms through `σ` and `ρ`, and let `φ : M ≃ₜ N` satisfy
+`φ (σ g x) = ρ g (φ x)`. Then the transport `φ_* 𝔬_M ≅ 𝔬_N` of
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` is equivariant, from the pushforward along
+`φ` of the equivariant structure of `𝔬_M` to the equivariant structure of `𝔬_N`. -/
+theorem isHom_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom {G : Type*} [Monoid G]
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (σ : G →* (M ≃ₜ M)) (ρ : G →* (N ≃ₜ N)) (φ : M ≃ₜ N)
+    (hφ : ∀ g x, φ (σ g x) = ρ g (φ x)) :
+    EquivariantStructure.IsHom
+      ((orientationSheafEquivariantStructure k I₁ σ).pushforward
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom hφ)
+      (orientationSheafEquivariantStructure k I₂ ρ)
+      (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom := by
+  let : ChartedSpace H₂ M := φ.symm.chartedSpace
+  rw [orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_def, Iso.trans_hom, Functor.mapIso_hom,
+    eqToIso.hom]
+  exact ((isHom_eqToHom_orientationSheafEquivariantStructure k I₁ I₂ hE
+    (φ.modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂ hE) σ).pushforward _ hφ).comp
+    (isHom_orientationSheafPushforwardIsoOfHomeomorph_hom k I₂ I₂ σ ρ φ hφ)
 
 /-- **Across models of the same dimension, the transport along a homeomorphism is the pullback
 along its inverse.** Let `M` be charted with `I₁` on `E₁` and `N` with `I₂` on `E₂`, of the same
