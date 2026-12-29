@@ -73,10 +73,10 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
   the readings of the orbit segment also lie on the stable axis `y = 0`, the derivative keeps graphs
   of linear maps of norm at most `R`, for every `R ≥ L`, by
   `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero`.
-* `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs`:
-  for every `σ > 0` there is such a slope bound `L ≥ σ` that works on every small box.
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero`:
-  the same for orbit segments on the stable axis, with every slope bound `R ≥ L`.
+  for every `σ > 0` there is a slope bound `L ≥ σ` such that, on every small box, the derivative
+  along orbit segments on the stable axis keeps graphs of linear maps of norm at most `R`, for
+  every `R ≥ L`.
 * `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mapsConeGraphs`: for every slope
   `S > 0`, however small, the derivative keeps graphs of linear maps of norm at most `S` on every
   small enough box, since the time-`s` maps have the box estimates with slope bound `S` there
@@ -387,37 +387,6 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
   exact hest.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero hy.1 hy.2 hD (zero_lt_one.trans hm) hmε
     hR
 
-/-- **The derivative of a long time map keeps graphs of slope at most `L`.** Let `c` be a
-nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
-`finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative gradient flow.
-For every `σ > 0` there is a slope bound `L ≥ σ` such that for every small `δ > 0`, every
-`t ≥ 0` and every `x` with `B.addL x` in the target of `q` whose orbit `φ u (B.read x)`,
-`u ∈ [0, t]`, stays in the source of `q` with readings `B.addLEquiv.symm (q (φ u (B.read x)))` in
-the open box of radius `δ`, the derivative at `B.addL x` of the time map `q ∘ φ t ∘ q.symm`, read
-in `B.stable × B.unstable`, maps the graph of every linear map `τ : B.unstable →L[ℝ] B.stable`
-with `‖τ‖₊ ≤ L` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ L`. -/
-theorem exists_forall_mapsConeGraphs
-    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
-    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ (0 : ℝ), ∀ x : B.stable × B.unstable,
-      B.addL x ∈ B.q.target →
-      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
-        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
-          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
-      ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L L := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro σ hσ
-  obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
-    hind hind' B
-  obtain ⟨_, _, _, L, _, _, hσL, _, _, hev⟩ := hfwd σ 1 hσ one_pos
-  refine ⟨L, hσL, ?_⟩
-  filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hxt
-  exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
-    (fun s hs ↦ hδ s ⟨by linarith [hs.1], hs.2⟩) hδ'.flowBoxEstimates hxt
-
 /-- **Along the stable axis, the derivative of a long time map keeps graphs of every slope
 `R ≥ L`.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is
 neither `0` nor `finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative
@@ -460,8 +429,7 @@ orbit `φ u (B.read x)`, `u ∈ [0, t]`, stays in the source of `q` with reading
 `B.addLEquiv.symm (q (φ u (B.read x)))` in the open box of radius `δ`, the derivative at
 `B.addL x` of the time map `q ∘ φ t ∘ q.symm`, read in `B.stable × B.unstable`, maps the graph of
 every linear map `τ : B.unstable →L[ℝ] B.stable` with `‖τ‖₊ ≤ S` onto the graph of a linear map
-`τ'` with `‖τ'‖₊ ≤ S`. Unlike `exists_forall_mapsConeGraphs`, the slope is the given `S` and not
-some slope bound `L ≥ S`; the radius of the box depends on `S`. -/
+`τ'` with `‖τ'‖₊ ≤ S`. The radius of the box depends on `S`. -/
 theorem eventually_forall_mapsConeGraphs
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) {S : ℝ≥0} (hS : 0 < S) :
