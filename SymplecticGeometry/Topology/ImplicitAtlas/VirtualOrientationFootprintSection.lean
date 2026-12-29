@@ -36,13 +36,13 @@ section of `𝔬_X` over `V_I`, the one whose `I`-th component is `t`.
   `I`-th component is the restriction of `t` has as `I`-th component the restriction of `t`.
 * `TauCeti.ImplicitAtlasWithBoundary.map_virtualOrientationSheafFootprintSection_inf_eq`: for a
   family of global sections `t I` of the chart orientation sheaves that is compatible under
-  `chartOrientationSheafIso`, the sections over `V_I` and `V_J` attached to `t I` and `t J` agree
-  on `V_I ∩ V_J`, for all finite `I` and `J`. Over an open `W ⊆ V_I ∩ V_K` with `I ⊆ K`, the
-  projection to `ι_K_* 𝓛_K` sends the restriction of the section attached to `t I` to the
-  restriction of `t K`
+  `chartOrientationSheafIso` (`IsCompatibleChartSectionFamily`), the sections over `V_I` and
+  `V_J` attached to `t I` and `t J` agree on `V_I ∩ V_J`, for all finite `I` and `J`.
+  Over an open `W ⊆ V_I ∩ V_K` with `I ⊆ K`, the projection to `ι_K_* 𝓛_K` sends the
+  restriction of the section attached to `t I` to the restriction of `t K`
   (`virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSection_of_subset`, from
   `sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafRestrictIso_hom` and
-  `chartOrientationSheafRestrictIso_hom_hom_app_res_of_chartOrientationSheafIso`); apply this with
+  `chartOrientationSheafRestrictIso_hom_hom_app_res_of_isCompatibleChartSection`); apply this with
   `K = I ∪ J`, over which the projection is injective on `V_I ∩ V_J`.
 
 Neither local orientability nor the invertibility of the orders of the groups `Γ_α` is used.
@@ -131,18 +131,11 @@ theorem virtualOrientationSheafπ_hom_app_map_of_hom_app_eq (I : Finset A)
       (𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t) :
     (𝒜.virtualOrientationSheafπ k I).hom.app (op W)
         ((𝒜.virtualOrientationSheaf k).obj.map (homOfLE hWU).op s) =
-      (𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t := by
-  have hn := ConcreteCategory.congr_hom
-    ((𝒜.virtualOrientationSheafπ k I).hom.naturality (homOfLE hWU).op) s
-  simp only [ConcreteCategory.comp_apply, hs] at hn
-  rw [hn]
-  -- the sections of `ι_I_* 𝓛_I` over `W` are those of `𝓛_I` over the preimage of `W`
+      (𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t :=
+  -- the sections of `ι_I_* 𝓛_I` over an open are those of `𝓛_I` over its preimage
   -- (`TopCat.Sheaf.pushforward_obj_obj_obj`, true by definition)
-  refine (eqToHom_apply_self (Sheaf.pushforward_obj_obj_obj _ (𝒜.chartOrientationSheaf k I) W)
-    _).symm.trans ((Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply _ _
-      (homOfLE hWU) _).trans ?_)
-  -- and the `eqToHom` of `TopCat.Sheaf.pushforward_obj_obj_obj` over `U` likewise
-  exact (congrArg _ (eqToHom_apply_self _ _)).trans (Functor.map_map_apply _ _ _ _ _)
+  (Sheaf.hom_app_map_eq_eqToHom_pushforward_obj_obj_obj_symm_map _ _ (homOfLE hWU) le_top s t
+    (hs.trans (eqToHom_apply_self _ _).symm)).trans (eqToHom_apply_self _ _)
 
 /-- For an open `W` of `X` inside the footprint `V_I`, the projection
 `virtualOrientationSheafπ 𝒜 k I` sends the restriction to `W` of the section over `V_I` attached to
@@ -192,8 +185,9 @@ theorem stalkFunctor_map_virtualOrientationSheafπ_germ_virtualOrientationSheafF
     virtualOrientationSheafπ_hom_app_virtualOrientationSheafFootprintSection]
 
 /-- Let `I ⊆ K`, and let `t_I` and `t_K` be global sections of `chartOrientationSheaf 𝒜 k I` and
-`chartOrientationSheaf 𝒜 k K` such that `chartOrientationSheafIso h` sends the restriction of `t_I`
-to `footprintInter I K` to the restriction of `t_K` to `footprintInter K I`. Then over every open
+`chartOrientationSheaf 𝒜 k K` that are compatible (`IsCompatibleChartSection h`): the isomorphism
+`chartOrientationSheafIso h` sends the restriction of `t_I` to `footprintInter I K` to the
+restriction of `t_K` to `footprintInter K I`. Then over every open
 `W` of `X` inside `V_I ∩ V_K`, the projection `virtualOrientationSheafπ 𝒜 k K` sends the
 restriction to `W` of the section over `V_I` attached to `t_I` to the restriction of `t_K` to the
 preimage of `W` in `V_K`. -/
@@ -201,15 +195,7 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
     {I K : Finset A} (h : I ⊆ K)
     (tI : ToType ((𝒜.chartOrientationSheaf k I).obj.obj (op ⊤)))
     (tK : ToType ((𝒜.chartOrientationSheaf k K).obj.obj (op ⊤)))
-    (ht : (𝒜.chartOrientationSheafIso k h).hom.hom.app (op ⊤)
-        (eqToHom ((𝒜.footprintInter I K).sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k I) ⊤).symm
-          ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op tI)) =
-      eqToHom (Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso I K).hom
-          ((𝒜.footprintInter K I).sheafRestrict.obj (𝒜.chartOrientationSheaf k K)) ⊤).symm
-        (eqToHom ((𝒜.footprintInter K I).sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k K) _).symm
-          ((𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op tK)))
+    (ht : 𝒜.IsCompatibleChartSection k h tI tK)
     (W : Opens (TopCat.of X)) (hWI : (W : Set X) ⊆ 𝒜.footprint I)
     (hWK : (W : Set X) ⊆ 𝒜.footprint K) :
     (𝒜.virtualOrientationSheafπ k K).hom.app (op W)
@@ -256,7 +242,7 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
       (eqToHom_symm_eqToHom_apply _ _).symm.trans <| congrArg _ <| by
         rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply,
           eqToHom_symm_eqToHom_apply]
-    rw [e, e, hI, 𝒜.chartOrientationSheafRestrictIso_hom_hom_app_res_of_chartOrientationSheafIso k
+    rw [e, e, hI, 𝒜.chartOrientationSheafRestrictIso_hom_hom_app_res_of_isCompatibleChartSection k
       h tI tK ht W hWI hWK ⊤] at hs
     rw [eqToHom_eqToHom_apply] at hs
     refine (eqToHom_symm_eqToHom_apply (W.sheafRestrict_obj_obj_obj' _ ⊤).symm _).symm.trans ?_
@@ -271,22 +257,15 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
 /-- **The sections over the footprints attached to compatible chart sections agree on overlaps.**
 Let `t I` be a global section of `chartOrientationSheaf 𝒜 k I` for every finite `I`, such that
 for every `h : I ⊆ J` the isomorphism `chartOrientationSheafIso h` sends the restriction of `t I`
-to `footprintInter I J` to the restriction of `t J` to `footprintInter J I`. Then for all finite
+to `footprintInter I J` to the restriction of `t J` to `footprintInter J I`
+(`IsCompatibleChartSectionFamily`). Then for all finite
 `I` and `J`, nested or not, the sections of the virtual orientation sheaf over `V_I` and over `V_J`
 attached to `t I` and to `t J` (`virtualOrientationSheafFootprintSection`) have the same
 restriction to `V_I ∩ V_J`. Both restrictions are sent by `virtualOrientationSheafπ 𝒜 k (I ∪ J)`,
 which is injective over `V_I ∩ V_J ⊆ V_(I ∪ J)`, to the restriction of `t (I ∪ J)`. -/
 theorem map_virtualOrientationSheafFootprintSection_inf_eq
     (t : ∀ I, ToType ((𝒜.chartOrientationSheaf k I).obj.obj (op ⊤)))
-    (ht : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), (𝒜.chartOrientationSheafIso k h).hom.hom.app (op ⊤)
-        (eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k I) ⊤).symm
-          ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op (t I))) =
-      eqToHom (Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso I J).hom
-          ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) ⊤).symm
-        (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k J) _).symm
-          ((𝒜.chartOrientationSheaf k J).obj.map (homOfLE le_top).op (t J))))
+    (ht : 𝒜.IsCompatibleChartSectionFamily k t)
     (I J : Finset A) :
     (𝒜.virtualOrientationSheaf k).obj.map
         (homOfLE inf_le_left : (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ ⊓
@@ -302,6 +281,7 @@ theorem map_virtualOrientationSheafFootprintSection_inf_eq
     ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ ⊓ ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩
   have hK : (U : Set X) ⊆ 𝒜.footprint (I ∪ J) :=
     𝒜.footprint_inter_footprint_subset_footprint_union I J
+  rw [isCompatibleChartSectionFamily_def] at ht
   refine (𝒜.virtualOrientationSheafπ_hom_app_bijective k (I ∪ J) U hK).injective ?_
   exact (𝒜.virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSection_of_subset
     k Finset.subset_union_left (t I) (t _) (ht _) U Set.inter_subset_left hK).trans
