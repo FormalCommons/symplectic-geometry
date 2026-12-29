@@ -183,7 +183,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
       ((ih b hb).resolve_left hPb).1)
-  rcases hres with ⟨R, U, hRU, hUsame, -⟩ | hsame0
+  rcases hres with ⟨-, -, -, -, -, -, -, -, -, -, -, R, U, -, hRU, hUsame, -⟩ | hsame0
   · exact .inl ⟨R, U, hRU, hUsame.trans hsame⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
