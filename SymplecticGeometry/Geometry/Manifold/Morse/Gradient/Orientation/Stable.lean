@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
+public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.LinearAlgebra.Orientation.Basic
@@ -61,7 +62,14 @@ at each of its points. No assumption is made on `g` near `q`.
   from which the orbit of `z` stays in the source of `stableSliceChart g hf hq`;
 * `SymplecticGeometry.eventually_map_stableCoorientation_eq`: read in any slice chart of the
   maximal `C¹` atlas, through `TauCeti.IsSliceChart.mfderivQuotientEquiv`, the coorientation is
-  constant near each point of the stable set.
+  constant near each point of the stable set;
+* `SymplecticGeometry.map_stableCoorientation_eq_of_forall_mem_source`: read in a slice chart
+  whose source contains `q`, the coorientation at a point whose forward orbit stays in that source
+  is the image of `o` read in the chart at `q`;
+* `SymplecticGeometry.map_stableCoorientation_eq_of_forall_norm_lt`: the same for a chart that
+  reads the stable set as `range P` on a ball, as a box chart does, restricted to the open ball
+  (`TauCeti.isSliceChart_restr_ball_range`), at the points of the local stable disc whose
+  forward orbits stay in that ball.
 
 ## Implementation notes
 
@@ -103,10 +111,17 @@ induced endomorphisms of `E ⧸ L` have positive determinant near `z₀`
 orientations of the unstable manifolds through a chart at the critical point after one flow time
 in the same way.
 
+The reading in a slice chart `e` at `q` at a point `z` whose forward orbit stays in the source of
+`e` does not change along the orbit (`Flow.orientation_map_mfderivQuotientEquiv_isSliceChart`,
+with `stableCoorientation_negGradientFlow`), and the orbit tends to `q`, near which the reading
+is the one at `q` (`SymplecticGeometry.eventually_map_stableCoorientation_eq`).
+
 ## References
 
 * [J. Weber, *The Morse–Witten complex via dynamical systems*, Expo. Math. 24 (2006),
   127–159][Weber2006], §3.4 (coorientations of the stable manifolds).
+* [J. Palis, W. de Melo, *Geometric Theory of Dynamical Systems*][PalisdeMelo1982], Chapter 2
+  (local stable manifolds of hyperbolic singularities).
 -/
 
 public section
@@ -536,6 +551,105 @@ theorem eventually_map_stableCoorientation_eq
   simp only [T, T₀, A, B, LinearEquiv.trans_symm, LinearEquiv.symm_symm,
     Orientation.map_trans] at key ⊢
   exact key
+
+variable {g hf} in
+/-- **The reading of the coorientation in a slice chart at the critical point.** Let `e` be a
+chart of the maximal `C¹` atlas that flattens the stable set `W^s(q)` onto a subspace `L` of `E`
+and whose source contains `q`, and `z` a point of `W^s(q)` whose forward orbit stays in the source
+of `e`. Read in `e` through `TauCeti.IsSliceChart.mfderivQuotientEquiv`, the coorientation
+`stableCoorientation g hf hq o` at `z` is the image of `o` under
+`unstableTangentEquivQuotientStable` read in `e` at `q`: the image of `o` under the differential of
+`e` at `q`, restricted to the unstable tangent space and followed by the quotient map onto
+`E ⧸ L`. -/
+theorem map_stableCoorientation_eq_of_forall_mem_source
+    (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    {L : Submodule ℝ E} {e : OpenPartialHomeomorph M E}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hslice : IsSliceChart e (L : Set E) (Flow.stableSet (negGradientFlow g hf) q))
+    (hqe : q ∈ e.source) {z : M} (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q)
+    (hze : ∀ t, 0 ≤ t → negGradientFlow g hf t z ∈ e.source) :
+    (stableCoorientation g hf hq o hz).map _
+        (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
+          (by simpa using hze 0 le_rfl) hz) =
+      (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
+        (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hqe
+          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) := by
+  have hS := Flow.isInvariant_stableSet (negGradientFlow g hf) q
+  have hq' := self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints
+  have hz0 : z ∈ e.source := by simpa using hze 0 le_rfl
+  have hcard : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) =
+      Module.finrank ℝ (E ⧸ L) := by
+    rw [Fintype.card_fin, ← finrank_unstableTangent hq]
+    exact ((unstableTangentEquivQuotientStable g hf hq).trans
+      (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hqe
+        hq')).finrank_eq
+  -- The reading in `e` is the same at every point of the forward orbit of `z`.
+  have hconst (t : ℝ) (ht : 0 ≤ t) :
+      (stableCoorientation g hf hq o (hS t hz)).map _
+          (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional
+            (hze t ht) (hS t hz)) =
+        (stableCoorientation g hf hq o hz).map _
+          (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hz0
+            hz) := by
+    have K := Flow.orientation_map_mfderivQuotientEquiv_isSliceChart
+      (contMDiff_negGradientFlow_uncurry g hf le_rfl hf)
+      (contMDiff_negGradientFlow_apply g hf le_rfl hf) hS he hslice hz
+      (fun u hu ↦ hze u (by rw [Set.uIcc_of_le ht] at hu; exact hu.1)) rfl hcard
+      ((stableCoorientation g hf hq o hz).map _
+        (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hz0 hz))
+    rw [← stableCoorientation_negGradientFlow g hf hq o hz t, ← Orientation.map_trans]
+    conv_rhs => rw [← K]
+    rw [← Orientation.map_trans]
+    congr 1
+    ext v
+    simp
+  -- Near `q`, the reading is the one at `q`, where the coorientation is the image of `o`.
+  obtain ⟨t, htq, ht⟩ := (((Flow.mem_stableSet.1 hz).eventually
+    (eventually_map_stableCoorientation_eq hq o hq' he hslice hqe)).and
+      (eventually_ge_atTop 0)).exists
+  rw [← hconst t ht, htq (hS t hz) (hze t ht), stableCoorientation_self]
+
+variable {g hf} in
+/-- **The reading of the coorientation in a chart that flattens the stable set on a ball.** Let
+`e` be a chart of the maximal `C¹` atlas at `q` with `e q = 0`, and `P`, `ρ` such that a point
+`w` of the closed ball of radius `ρ` is read from `W^s(q)` exactly when `w ∈ range P`, as for a box
+chart (`NegGradientBoxChart.ReadsInvariantSets`). Restricted to the open ball, `e` is a slice
+chart of `W^s(q)` onto `range P` (`TauCeti.isSliceChart_restr_ball_range`). Let `z` be
+a point of `W^s(q)` whose forward orbit stays in the source of `e`, with readings in the open
+ball. Then the coorientation `stableCoorientation g hf hq o` at `z`, read in this slice chart in
+`E ⧸ range P`, is the image of `o` under `unstableTangentEquivQuotientStable` read there at `q`:
+the image of `o` under the differential of `e` at `q`, restricted to the unstable tangent space and
+followed by the quotient map. -/
+theorem map_stableCoorientation_eq_of_forall_norm_lt
+    (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    {P : E →L[ℝ] E} {ρ : ℝ}
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (e.symm w ∈ Flow.stableSet (negGradientFlow g hf) q ↔ w ∈ range P))
+    (hqe : q ∈ e.source) (hq0 : e q = 0) {z : M}
+    (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q)
+    (hze : ∀ t, 0 ≤ t →
+      negGradientFlow g hf t z ∈ e.source ∧ ‖e (negGradientFlow g hf t z)‖ < ρ) :
+    (stableCoorientation g hf hq o hz).map _
+        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+          ).mfderivQuotientEquiv one_ne_zero
+          (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
+          (Submodule.isClosed_of_finiteDimensional _)
+          ((e.mem_restr_inter_preimage_source isOpen_ball).2 <| by
+            simpa only [Flow.map_zero_apply, mem_ball_zero_iff] using hze 0 le_rfl) hz) =
+      (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
+        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+          ).mfderivQuotientEquiv one_ne_zero
+          (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
+          (Submodule.isClosed_of_finiteDimensional _)
+          ((e.mem_restr_inter_preimage_source isOpen_ball).2
+            ⟨hqe, by rw [hq0]; exact mem_ball_self ((norm_nonneg _).trans_lt (hze 0 le_rfl).2)⟩)
+          (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) :=
+  map_stableCoorientation_eq_of_forall_mem_source hq o
+    (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
+    (isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)) _ hz
+    fun t ht ↦ (e.mem_restr_inter_preimage_source isOpen_ball).2
+      ⟨(hze t ht).1, mem_ball_zero_iff.2 (hze t ht).2⟩
 
 end Coorientation
 
