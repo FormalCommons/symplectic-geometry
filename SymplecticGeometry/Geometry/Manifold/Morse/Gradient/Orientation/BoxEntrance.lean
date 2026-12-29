@@ -17,7 +17,8 @@ Let `c` be a nondegenerate critical point of a `C²` function `f`, `or` an orien
 `W^s(c)` (`TauCeti.isSliceChart_restr_ball_range`), so it reads the normal spaces of `W^s(c)` as
 `E ⧸ range B.P`; the unstable component of the splitting `B.addLEquiv.symm` vanishes on
 `range B.P` and identifies that quotient with the unstable factor `B.unstable`
-(`SymplecticGeometry.NegGradientBoxChart.quotientRangeEquivUnstable`).
+(`SymplecticGeometry.NegGradientBoxChart.quotientRangeEquivUnstable`, in
+`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic`).
 
 Take a point `y₀ ∈ W^s(c)`, a time `s₁` after which the orbit of `y₀` stays in the open ball of
 `B.q`, and a linear map `ι₀` from a real normed space `C` to the tangent space at `y₀` that,
@@ -28,11 +29,6 @@ that it carries the orientation of `C` given by `stableCoorientation g hf hc or`
 orientation of `B.unstable` given by `or`. This is the orientation at the entrance of a box chart
 from which tangent spaces are followed through the box (`Orientation/BoxTransit.lean`).
 
-## Main definitions
-
-* `SymplecticGeometry.NegGradientBoxChart.quotientRangeEquivUnstable`: the linear equivalence
-  `E ⧸ range B.P ≃ₗ[ℝ] B.unstable` induced by the unstable component of `B.addLEquiv.symm`.
-
 ## Main results
 
 * `SymplecticGeometry.NegGradientBoxChart.exists_continuousLinearEquiv_eq_and_orientation_map_eq`:
@@ -40,7 +36,7 @@ from which tangent spaces are followed through the box (`Orientation/BoxTransit.
 
 The proof carries the coorientation from `y₀` to `φ_{s₁} y₀` with
 `SymplecticGeometry.stableCoorientation_negGradientFlow`, reads it there in the restricted chart
-as `or` read at `r` with `SymplecticGeometry.map_stableCoorientation_eq_of_forall_norm_lt`, and
+as `or` read at `c` with `SymplecticGeometry.map_stableCoorientation_eq_of_forall_norm_lt`, and
 checks that the composite of the maps of quotients is the projected derivative. This reading of
 the normal spaces of the stable manifold on the local stable disc is the entrance step of the
 λ-lemma ([PalisdeMelo1982], Chapter 2, §7).
@@ -65,36 +61,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   {g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)}
   {f : M → ℝ} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
-
-/-- **The quotient by the stable factor of a box chart is its unstable factor.** The linear
-equivalence from `E ⧸ range B.P` onto the unstable subspace `B.unstable` that sends the class of
-`v` to the unstable component of `B.addLEquiv.symm v`, the reading of `v - B.P v`
-(`NegGradientBoxChart.quotientRangeEquivUnstable_mk`). -/
-noncomputable def quotientRangeEquivUnstable :
-    (E ⧸ LinearMap.range (B.P : E →ₗ[ℝ] E)) ≃ₗ[ℝ] B.unstable :=
-  (Submodule.quotientEquivOfIsCompl _ _
-    (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).trans
-      B.unstableEquivKer.symm.toLinearEquiv
-
-theorem quotientRangeEquivUnstable_def :
-    B.quotientRangeEquivUnstable = (Submodule.quotientEquivOfIsCompl _ _
-      (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)).trans
-        B.unstableEquivKer.symm.toLinearEquiv :=
-  (rfl)
-
-/-- `NegGradientBoxChart.quotientRangeEquivUnstable` sends the class of `v` to the unstable
-component of `B.addLEquiv.symm v`. -/
-@[simp]
-theorem quotientRangeEquivUnstable_mk (v : E) :
-    B.quotientRangeEquivUnstable (Submodule.Quotient.mk v) = (B.addLEquiv.symm v).2 := by
-  have hv : (Submodule.Quotient.mk v : E ⧸ LinearMap.range (B.P : E →ₗ[ℝ] E)) =
-      Submodule.Quotient.mk (v - B.P v) := by
-    rw [eq_comm, Submodule.Quotient.eq, sub_sub_cancel_left, neg_mem_iff]
-    exact LinearMap.mem_range_self _ v
-  rw [quotientRangeEquivUnstable_def, LinearEquiv.trans_apply, hv, addLEquiv_symm_apply]
-  exact congrArg B.unstableEquivKer.symm
-    (Submodule.quotientEquivOfIsCompl_apply_mk_right _
-      ⟨v - B.P v, ContinuousLinearMap.IsIdempotentElem.sub_apply_mem_ker B.isIdempotentElem_P v⟩)
 
 variable (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
 
