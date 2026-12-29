@@ -153,6 +153,15 @@ structure IsLevelMap (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M
   /-- A level of `S` keeps its sphere in `R`. -/
   sphere_eq : ∀ j, U (f j) = V j
 
+/-- Under an injective map of levels that keeps parents, the image of a level of `S` has at least
+as many children in `R` as the level has in `S`. -/
+theorem IsLevelMap.natCard_parent_eq_some_le {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
+    {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M} {f : S.ι → R.ι}
+    (h : R.IsLevelMap U S V f) (hf : Injective f) (j : S.ι) :
+    Nat.card {r // S.parent r = some j} ≤ Nat.card {r // R.parent r = some (f j)} :=
+  Nat.card_le_card_of_injective (fun r ↦ ⟨f r.val, h.parent_eq _ _ r.property⟩)
+    fun _ _ hr ↦ Subtype.ext (hf (congrArg Subtype.val hr))
+
 /-- **A tree with spheres inside another as a full subtree.** The embedding `ι` of the levels of
 `S` into those of `R` covers the children of its images (`IsChildCovering`) and keeps bubbling
 points, parents and spheres (`IsLevelMap`): it keeps the bubbling point of every level other than

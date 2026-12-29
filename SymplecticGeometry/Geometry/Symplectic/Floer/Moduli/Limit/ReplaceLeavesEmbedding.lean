@@ -35,6 +35,9 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.exists_map_equiv`: an embedding
   of constant levels carried along a subtree embedding and a relabelling of the leaves.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding.map_isLevelMap`: an embedding
+  of constant levels at the root of a tree, carried along a map of levels that sends this root
+  to a child of a level `a`, becomes one below `a`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves`:
   `P.replaceLeaves e hl hleaf S` has this property, through `replaceLeavesInr` and
   `replaceLeavesInl`, when every level of `P` other than its leaves has at least two children.
@@ -112,6 +115,34 @@ theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     obtain ⟨e1, e2⟩ := h.leaf b ⟨x.val, hr ▸ x.property⟩ hx
     rw [hρ, hι.w_eq, e2]
     exact ⟨hι.parent_apply_of_parent_eq_some e1, rfl⟩
+
+/-- **An embedding of constant levels at the root, moved below a level.** An embedding of
+constant levels into `R₁` at its root (`A = none`), moved along an embedding `ι` of the levels of
+`R₁` into `R` that keeps parents, spheres and the bubbling points away from the root
+(`IsLevelMap`, as a full subtree embedding does), is one into `R` below `a`, when `ι` sends the
+root of `R₁` to a child of `a` found at the base point `w₁` of `R₁`. -/
+theorem IsConstLevelsEmbedding.map_isLevelMap {w₁ : ℝ × ℝ} {R₁ : BubbleLevelTree w₁}
+    {R : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M}
+    {ι : R₁.ι ↪ R.ι} (hι : R.IsLevelMap U R₁ U₁ ι) {a : R.ι}
+    (ha : R.parent (ι R₁.root) = some a) (hw : R.w (ι R₁.root) = w₁) {p : ℝ × ℝ}
+    {P : BubbleLevelTree p} {t : Type*} {e : t ↪ P.ι} {m : M} {ρ : t → R₁.ι}
+    {ιP : {x // x ∉ range e} → R₁.ι} (h : R₁.IsConstLevelsEmbedding U₁ P e none m ρ ιP) :
+    R.IsConstLevelsEmbedding U P e (some a) m (fun b ↦ ι (ρ b)) fun x ↦ ι (ιP x) where
+  injective := ι.injective.comp h.injective
+  parent_eq_of_parent_eq_none x hx := by
+    rw [(R₁.parent_eq_none_iff _).1 (h.parent_eq_of_parent_eq_none x hx), ha]
+  parent_eq_of_parent_eq_some x x' hx := hι.parent_eq _ _ (h.parent_eq_of_parent_eq_some x x' hx)
+  w_eq x := by
+    rw [← h.w_eq x]
+    by_cases hx : ιP x = R₁.root
+    · rw [hx, hw, w_root]
+    · exact hι.w_eq _ hx
+  sphere_eq x := by rw [hι.sphere_eq, h.sphere_eq]
+  two_le_natCard x := (h.two_le_natCard x).trans (hι.natCard_parent_eq_some_le ι.injective _)
+  leaf b x hx := by
+    obtain ⟨h₁, h₂⟩ := h.leaf b x hx
+    refine ⟨hι.parent_eq _ _ h₁, ?_⟩
+    rw [hι.w_eq _ fun hb ↦ by simp [hb] at h₁, h₂]
 
 /-- **A tree with the leaves of another replaced by trees, inside a larger tree.** The embeddings
 `ιS a` of the levels of the trees `S a`, and the map `ιP` of the levels of `P` other than its
