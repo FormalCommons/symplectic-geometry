@@ -63,8 +63,12 @@ This file goes on from there:
   (`TreeCurve.continuous_branchMatrix_moved`, by `TreeCurve.continuous_branchMatrix` of
   `Smooth/Plumbing/Matrix.lean`), so the general statements of
   `Smooth/Plumbing/CrossRatio.lean` apply to them with the parameters `((σ, τ), m)`, `m` being
-  homogeneous coordinates of the marks: near `((0, 0), m₀)`, for `m₀` the coordinates of the marks
-  in `y`, the cross ratios of the marks on the components `crossRatioComponent C q`
+  homogeneous coordinates of the marks: near `((0, 0), m₀)`, vectors of marks that are
+  independent at `((0, 0), m₀)` stay independent
+  (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero`); for `m₀`
+  the coordinates of the marks in `y`, so do those of marks with distinct projections
+  (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero`), and the cross ratios
+  of the marks on the components `crossRatioComponent C q`
   (`TreeCurve.branchCrossRatios`) lie, for a stable tree and invertible `Z`, in
   `moduliSet L` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`), the
   parameters with every `τ f ≠ 0` being dense, where the matrices of a branch and of its reverse
@@ -730,6 +734,48 @@ theorem continuous_branchMatrix_moved {R : Type*} [CommRing R] [TopologicalSpace
   C.continuous_branchMatrix.comp (f := fun στ : ((serreGraph C.data).E → R) × (C.Flag → R) ↦
     ((fun e ↦ Z e * !![1, στ.1 e; 0, 1]), στ.2)) (by fun_prop)
 
+/-- **Independent vectors of marks stay independent near `((0, 0), m₀)`.** For coordinate
+matrices `Z` and homogeneous coordinates `m₀` of the marks, for all `((σ, τ), m)` near
+`((0, 0), m₀)` and all `v`, `i`, `j`: if the vectors of the marks of `i` and `j` on `v`, for the
+branch matrices of `Z` at gluing parameters `0` and the coordinates `m₀`, are the rows of a
+matrix of nonzero determinant, then so are their vectors for the moved coordinate matrices
+`Z e * !![1, σ e; 0, 1]`, the gluing parameters `τ` and the coordinates `m`. -/
+theorem eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero {R : Type*}
+    [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] [T1Space R] [Finite L]
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (m₀ : L → Fin 2 → R) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → R) × (C.Flag → R)), m₀), ∀ v i j,
+      (of ![C.markVector (C.branchMatrix Z 0) m₀ v i,
+        C.markVector (C.branchMatrix Z 0) m₀ v j]).det ≠ 0 →
+      (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v i,
+        C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v j]).det ≠
+          0 := by
+  refine eventually_all.2 fun v ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦
+    eventually_imp_distrib_left.2 fun h ↦ C.eventually_det_markVector_ne_zero
+      ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd ?_
+  simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
+    branchMatrix_mul_one_fin_two] using h
+
+/-- **Marks with distinct projections have independent vectors near `((0, 0), m₀)`.** Let `y`
+be homogeneous coordinates of the special points with `y (.inl e) = Z e *ᵥ ![0, 1]`, such that
+two special points of one component with dependent coordinates are equal, and let
+`m₀ j = y (.inr j)`. For all `((σ, τ), m)` near `((0, 0), m₀)` and all `v`, `i`, `j`: if the
+marks of `i` and `j` project to distinct points of `v`, their vectors on `v`, for the moved
+coordinate matrices `Z e * !![1, σ e; 0, 1]`, the gluing parameters `τ` and the coordinates `m`,
+are the rows of a matrix of nonzero determinant. -/
+theorem eventually_det_markVector_branchMatrix_moved_ne_zero {K : Type*} [Field K]
+    [TopologicalSpace K] [IsTopologicalRing K] [T1Space K] [Finite L]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K} (y : C.Flag × Bool ⊕ L → Fin 2 → K)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → K) × (C.Flag → K)), fun j ↦ y (.inr j)),
+      ∀ v i j, C.pointToward v i ≠ C.pointToward v j →
+      (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v i,
+        C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v j]).det ≠
+          0 :=
+  (C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero Z _).mono
+    fun _ hp v i j h ↦ hp v i j (C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h)
+
 /-- **The denominators of the cross ratios for the branch matrices do not vanish near `0`.** For
 coordinate matrices `Z` and homogeneous coordinates `m` of the marks, if the denominator of the
 cross ratio of the quadruple `q` on `w` for the branch matrices of `Z` at gluing parameters `0`
@@ -961,19 +1007,8 @@ theorem eventually_branchCrossRatios_mem_moduliSet_of_pair [Fintype L] (hC : C.I
   have hm := continuous_snd (X := ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))
     (Y := L → Fin 2 → ℂ)
   -- Near `p₀`, the vectors of two marks on a component are independent where they are at `p₀`.
-  have hA : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
-      ∀ v i j, (of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
-        C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det ≠ 0 →
-      (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v i,
-        C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v j]).det ≠
-          0 := by
-    refine eventually_all.2 fun v ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ ?_
-    by_cases h : (of ![C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v i,
-        C.markVector (C.branchMatrix Z 0) (fun k ↦ y (.inr k)) v j]).det = 0
-    · exact Eventually.of_forall fun _ h' ↦ absurd h h'
-    refine (C.eventually_det_markVector_ne_zero hM hm ?_).mono fun _ h' _ ↦ h'
-    simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-      branchMatrix_mul_one_fin_two] using h
+  have hA := C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_det_ne_zero Z
+    fun k ↦ y (.inr k)
   -- Parameters with no gluing parameter zero and `m i₀`, `m j₀` independent are dense.
   have hG : Dense ({p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (L → Fin 2 → ℂ) |
       ∀ f, p.1.2 f ≠ 0} ∩
