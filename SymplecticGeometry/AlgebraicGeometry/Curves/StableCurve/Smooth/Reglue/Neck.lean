@@ -24,15 +24,20 @@ plumbed domain of radius `1` (`TreeCurve.regluePlumbedDomain`).
 Suppose that, in the coordinates `Z e`, the closed discs of radius `2` about the flag points are
 pairwise disjoint on each component, and contain no mark of their component: this is the
 condition that the coordinates of a gluing chart meet in `design/stable-curves.md`
-(`CurveChart.BranchCoordinates`), as in Pardon's §C.1. Then near `((0, 0), x₀)`, where
-`x₀ j = y (inr (inr j))`, the closed discs of radius `1` in the moved coordinates `Ẑ e` fit the
-necks in the sense of `Smooth/Plumbing/Smoothing/Neck.lean`
-(`TreeCurve.eventually_neckDiscs_reglue`). For
-`‖σ e‖ ≤ 1`, the closed disc of radius `1` about `σ e` lies in the closed disc of radius `2` about
-`0`; and the condition on the marks, which holds at `x₀`, holds for nearby `x` because the closed
+(`CurveChart.BranchCoordinates`), as in Pardon's §C.1, here named `TreeCurve.RadiusTwoDiscs`.
+Then near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the closed discs of radius `1` in the
+moved coordinates `Ẑ e` fit the necks in the sense of `Smooth/Plumbing/Smoothing/Neck.lean`
+(`TreeCurve.eventually_neckDiscs_reglue`). For `‖σ e‖ ≤ 1`,
+the closed disc of radius `1` about `σ e` lies in the closed disc of radius `2` about `0`; and
+the condition on the marks, which holds at `x₀`, holds for nearby `x` because the closed
 disc of radius `2` is compact. This differs from `TreeCurve.exists_eventually_neckDiscs`, which
 picks small radii for fixed coordinates: here the radius is `1`, the radius of the plumbed domain,
 and the coordinates and the marks move.
+
+## Main definition
+
+* `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs`: the closed discs of radius `2` in
+  the coordinates `Z e` are pairwise disjoint on each component and miss its marks.
 
 ## Main result
 
@@ -57,6 +62,30 @@ namespace SymplecticGeometry.StableCurve
 namespace TreeCurve
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
+
+/-- **Disjoint discs of radius `2` free of marks**, in the Möbius coordinates `Z e` at the
+branches of the nodes and the homogeneous coordinates `y` of the special points. The closed
+discs `{Z e *ᵥ ![u, 1] | ‖u‖ ≤ 2}` at different branches of one component are disjoint as sets
+of points of the projective line, and the disc at a branch contains no mark of its component.
+Both are said with determinants: two nonzero vectors of `ℂ²` give the same point exactly when
+the matrix with these rows has determinant `0`.
+
+This is the condition on the discs of radius `2` of `CurveChart.BranchCoordinates`
+(`StableMap/GluingChart.lean`), its fields `pairwise_disjoint` and `point_notMem`, written in
+the coordinates of a tree of spheres; there the coordinates are maps to the components rather
+than matrices. -/
+structure RadiusTwoDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ) : Prop where
+  /-- The closed discs of radius `2` at different branches of one component are disjoint:
+  `Z e *ᵥ ![u, 1]` and `Z e' *ᵥ ![u', 1]` are independent for `‖u‖, ‖u'‖ ≤ 2`. -/
+  pairwise_disjoint : ∀ e e' : (serreGraph C.data).E, e ≠ e' →
+    (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
+      ∀ u u' : ℂ, ‖u‖ ≤ 2 → ‖u'‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], Z e' *ᵥ ![u', 1]]).det ≠ 0
+  /-- The closed disc of radius `2` at a branch misses each mark `k` of its component:
+  `Z e *ᵥ ![u, 1]` and `y (inr k)` are independent for `‖u‖ ≤ 2`. -/
+  mark_notMem : ∀ (e : (serreGraph C.data).E) (k : K ⊕ M),
+    (C.marking.specialPoint (.inr k)).1 = (C.marking.specialPoint (.inl e)).1 →
+      ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0
 
 /-- The condition on the marks `inr j`: the closed disc of radius `2` at each branch misses the
 mark `inr j` of its component. It holds near `x₀` if it holds at `x₀`. -/
@@ -86,22 +115,15 @@ private theorem eventually_det_ne_zero_marks [Finite M]
   · exact Eventually.of_forall fun _ h ↦ absurd h hj
 
 /-- **Discs of radius `1` around the moved nodes.** Let the matrices `Z e` be invertible, and let
-the closed discs of radius `2` in the coordinates `Z e` be pairwise disjoint on each component:
-`Z e *ᵥ ![u, 1]` and `Z e' *ᵥ ![u', 1]` are independent for branches `e ≠ e'` on one component
-and `‖u‖, ‖u'‖ ≤ 2`; and let them miss the marks of their components: `Z e *ᵥ ![u, 1]` and
-`y (inr k)` are independent for a mark `k` on the component of `e` and `‖u‖ ≤ 2`. Then for
+the closed discs of radius `2` in the coordinates `Z e` be pairwise disjoint on each component
+and miss the marks of their components (`TreeCurve.RadiusTwoDiscs`). Then for
 `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the discs of radius `1` fit the
 necks in the moved coordinates `Z e * !![1, σ e; 0, 1]`, with the flag points at
 `Z e *ᵥ ![σ e, 1]` and the marks at `TreeCurve.reglueMarks y x`. -/
 theorem eventually_neckDiscs_reglue [Finite M]
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
     (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
-    (hdisc : ∀ e e' : (serreGraph C.data).E, e ≠ e' →
-      (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
-        ∀ u u' : ℂ, ‖u‖ ≤ 2 → ‖u'‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], Z e' *ᵥ ![u', 1]]).det ≠ 0)
-    (hmark : ∀ (e : (serreGraph C.data).E) (k : K ⊕ M),
-      (C.marking.specialPoint (.inr k)).1 = (C.marking.specialPoint (.inl e)).1 →
-        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0) :
+    (hZ : C.RadiusTwoDiscs Z y) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       C.NeckDiscs (fun e ↦ Z e * !![1, p.1.1 e; 0, 1])
         (Sum.elim (fun e ↦ Z e *ᵥ ![p.1.1 e, 1]) (C.reglueMarks y p.2)) p.1.2 (fun _ ↦ 1) := by
@@ -119,7 +141,7 @@ theorem eventually_neckDiscs_reglue [Finite M]
       (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1 →
         ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], p.2 j]).det ≠ 0 :=
     (continuous_snd.tendsto' p₀ _ rfl).eventually
-      (C.eventually_det_ne_zero_marks (Z := Z) _ fun e j ↦ hmark e (.inr j))
+      (C.eventually_det_ne_zero_marks (Z := Z) _ fun e j ↦ hZ.mark_notMem e (.inr j))
   filter_upwards [hσ, hτ, hx] with p hσ hτ hx
   have hσ' : ∀ e, ‖p.1.1 e‖ ≤ 1 := fun e ↦ (hσ e).le
   refine ⟨fun e ↦ by rw [det_mul_fin_two_of_one_zero_one]; exact hdet e, fun _ ↦ one_pos,
@@ -127,8 +149,9 @@ theorem eventually_neckDiscs_reglue [Finite M]
   · refine (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_one
       (by linarith [hσ' e]) fun u hu ↦ ?_
     rcases q with e' | k | j
-    · exact hdisc e e' (fun h ↦ hne (by rw [h])) hq.symm u _ hu ((hσ' e').trans one_le_two)
-    · simpa using hmark e (.inl k) hq u hu
+    · exact hZ.pairwise_disjoint e e' (fun h ↦ hne (by rw [h])) hq.symm u _ hu
+        ((hσ' e').trans one_le_two)
+    · simpa using hZ.mark_notMem e (.inl k) hq u hu
     · simpa using hx e j hq u hu
   · refine (Z e').lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_one
       (by linarith [hσ' e']) fun u' hu' h0 ↦ hv ?_
@@ -136,7 +159,7 @@ theorem eventually_neckDiscs_reglue [Finite M]
     have hw2 : ‖w‖ ≤ 2 :=
       (norm_le_norm_add_norm_sub' w (p.1.1 e)).trans (by linarith [hσ' e])
     exact eq_zero_of_det_ne_zero_of_det_eq_zero
-      (hdisc e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' hw2) h0 hw0
+      (hZ.pairwise_disjoint e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' hw2) h0 hw0
 
 end TreeCurve
 
