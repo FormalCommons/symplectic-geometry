@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Off
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Proportional
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Injective
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.StayingNode
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Points of the plumbed domain with the same regluing are related
@@ -154,10 +155,8 @@ theorem eventually_exists_regluePlumbingRel_of_reglueMove_eq (hC : C.IsStable)
     exact ⟨e, hv, hv', hr⟩
   by_cases hn' : C.IsAtStayingNode Z p.1.1 p.1.2 v' w'
   · -- Apply the case of a node that stays to the pair in the other order.
-    have hne' : v' ≠ v ∨ (of ![w', w]).det ≠ 0 := by
-      refine hne.imp Ne.symm fun hd hd' ↦ hd ?_
-      simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one, cons_val_fin_one] at hd' ⊢
-      linear_combination -hd'
+    have hne' : v' ≠ v ∨ (of ![w', w]).det ≠ 0 :=
+      hne.imp Ne.symm fun hd ↦ by rwa [det_of_swap, neg_ne_zero]
     obtain ⟨e, hv, hv', -, hr⟩ := hs v' v w' w hw' hw hwP hne' hn' h.symm
     exact ⟨(serreGraph C.data).rev e, (SerreGraph.src_rev _ e).trans hv',
       (SerreGraph.tgt_rev _ e).trans hv, C.regluePlumbingRel_rev_iff.2 hr⟩
