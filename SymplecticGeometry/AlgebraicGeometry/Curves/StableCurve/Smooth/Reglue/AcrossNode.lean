@@ -44,7 +44,7 @@ vector `n'` on `u'` depends on that of `k`, which the branch matrix of `e` kills
 and `(l, i, k, new)` have cross ratio `∞` with the new mark on `v'`; with the new mark on `v`, this
 would make its vector `n` on `u` depend on those of `k` and of `l`, which are independent, so
 `n = 0`. Near `((0, 0), x₀)`, uniformly, the vectors of marks with distinct projections are
-independent (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero'`, by continuity), so the cross
+independent (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero`), so the cross
 ratios of the regluing with an extra point on `v` at a `w` whose vector on `u` is nonzero differ
 from those with an extra point on `v'`, whatever `w'` is
 (`TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`).
@@ -172,19 +172,7 @@ theorem eventually_reglueMoveCrossRatios_ne_of_crosses [Fintype K] [Fintype M]
           C.reglueMoveCrossRatios hz' y Z p.1.1 p.1.2 p.2 w' := by
   -- Marks with distinct projections onto a component have independent vectors there, near
   -- `((0, 0), m₀)`.
-  have hA : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
-      ∀ u i j, C.pointToward u i ≠ C.pointToward u j →
-        (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 u i,
-          C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 u
-            j]).det ≠ 0 := by
-    refine eventually_all.2 fun u ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ ?_
-    by_cases hij : C.pointToward u i = C.pointToward u j
-    · exact Eventually.of_forall fun _ h ↦ absurd hij h
-    refine (C.eventually_det_markVector_ne_zero
-      ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd ?_).mono
-        fun _ h _ ↦ h
-    simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-      branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ hij
+  have hA := C.eventually_det_markVector_branchMatrix_moved_ne_zero y hy hZ
   filter_upwards [C.tendsto_prodMap_reglueMarks y hA] with p hp v v' e he hτ z z' hz hz' w w' hw
     heq
   set B := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2 with hB

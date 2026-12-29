@@ -3870,7 +3870,8 @@ Palais1960.
   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`),
   and the signs of the stratified complex are those of Mathlib's total
   complex. A datum of the plan gives one of the library by forgetting the
-  parities. Pardon's convention and the library's differ by a sign that
+  parities, with the signs of condition 3 changed as *Signs in condition 3
+  of cell-like stratified atlases without parity* says. Pardon's convention and the library's differ by a sign that
   depends only on $\dim s$ and the degree of a cochain of the piece of $s$;
   such a change of sign is an isomorphism of complexes, so the
   quasi-isomorphism of `QHR06@1` holds for both. For the stratified relative
@@ -3891,6 +3892,49 @@ Palais1960.
   of Pardon's Example 6.2.1 in #17402, which gives the parity $d-\dim s$;
   and the plan.
 - **Issue:** #17335, #17402.
+
+### Signs in condition 3 of cell-like stratified atlases without parity
+
+- **Kind:** `difference`.
+- **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
+  statement `6DN98@1`, condition 3; [Pardon2016], Definition 6.1.6.
+- **Difference:** Pardon's lines $\mathfrak o_s$ have parities, his
+  orientation sheaves have the parity of the dimension, the coboundaries
+  and the boundary maps of the closed strata are odd, and the left vertical
+  map of his square for $\dim t=\dim s+1$ is the tensor product of the
+  inverse boundary map with the coboundary, so the Koszul rule puts a sign
+  in it. The library's
+  `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
+  (`Topology/ImplicitAtlas/CellLike/Orientation.lean`) has ungraded lines
+  and states its two compatibilities with ungraded maps:
+  `normalIso_footprintMap` swaps the twists by $k\otimes\mathfrak o_s$ and
+  $k\otimes\mathfrak o(E_{J\setminus I})$ with no sign, and
+  `normalIso_coboundary` has the sign $(-1)^{m_I}$, $m_I=\sum_{\alpha\in
+  I}\dim E_\alpha$, the sign that the library's boundary maps carry on the
+  chart at $I$ (see *Signs of the boundary maps of the virtual orientation
+  sheaf on the charts*). The design asked for no sign there; but the
+  library's slice comparisons commute with its boundary maps only up to
+  $(-1)^{\dim E_{J\setminus I}}$
+  (`regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`),
+  so without a sign the two compatibilities could not both hold near a
+  point of a slice in the interior of a stratum when $\dim E_{J\setminus
+  I}$ is odd. Reading Pardon's data without parities, his square holds
+  with the sign $(-1)^{\dim s+m_I}$, the Koszul sign of the odd coboundary
+  passing the line $\mathfrak o_{(X_I^{\rm reg})^{\le s}}$; and the
+  signs of his compatibility with $\psi_{IJ}$ come from moving
+  $\mathfrak o_{E_{J\setminus I}}$ past $\mathfrak o_s$ and from writing
+  it on the right of the orientation sheaves. Under the assumption that
+  these give a sign $(-1)^{\dim E_{J\setminus I}\,q_s}$ with $q_s$ not
+  changing along the coboundaries, which is what the square of
+  $s<t$ and $I\subseteq J$ needs for his data to exist, multiplying his
+  isomorphism at $(I,s)$ by
+  $(-1)^{\dim s(\dim s-1)/2+m_I q_s}$ gives data of the library. This
+  sign was worked out by hand for this entry and not checked in Lean.
+- **Compared with:** [Pardon2016], arXiv:1309.2370, the TeX source of its
+  latest arXiv version, Definition 6.1.6 and Remark 4.4.1; the library's theorem
+  `regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationSheafBoundaryMap`;
+  and the plan.
+- **Issue:** #30275.
 
 ### Perturbations of the Gromov–Witten thickening data are not antilinear
 

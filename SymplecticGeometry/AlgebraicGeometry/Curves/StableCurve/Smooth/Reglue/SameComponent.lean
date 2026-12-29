@@ -36,7 +36,8 @@ nonzero `w` and `w'` on `v` give `ofHomogeneous w = ofHomogeneous w'`.
 
 The vectors of the marks on `v` at gluing parameters `0` are pairwise independent for marks with
 distinct projections (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero'`), and stay so near
-`((0, 0), x₀)` by continuity. So for `((σ, τ), x)` near `((0, 0), x₀)`, equal cross ratios of
+`((0, 0), x₀)` (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero`). So for
+`((σ, τ), x)` near `((0, 0), x₀)`, equal cross ratios of
 the regluing with an extra point at `w` and `w'` on the same component give proportional
 vectors (`TreeCurve.eventually_det_eq_zero_of_reglueMoveCrossRatios_eq`). The argument is that
 of `TreeCurve.eq_of_crossRatios_addMark_eq`, with the vectors of the marks for the moved branch
@@ -160,15 +161,8 @@ theorem eventually_det_eq_zero_of_reglueMoveCrossRatios_eq [Fintype K] [Fintype 
             (t v k),
           C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v
             (t v l)]).det ≠ 0 := by
-    refine eventually_all.2 fun v ↦ eventually_all.2 fun k ↦ eventually_all.2 fun l ↦ ?_
-    by_cases hkl : k = l
-    · exact Eventually.of_forall fun _ h ↦ absurd hkl h
-    refine (C.eventually_det_markVector_ne_zero
-      ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd ?_).mono
-        fun _ h _ ↦ h
-    simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-      branchMatrix_mul_one_fin_two] using
-      C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ ((ht v).ne hkl)
+    filter_upwards [C.eventually_det_markVector_branchMatrix_moved_ne_zero y hy hZ] with p hp v k l
+      hkl using hp v _ _ ((ht v).ne hkl)
   filter_upwards [C.tendsto_prodMap_reglueMarks y hA] with p hp v z z' hz hz' w w' h
   -- If `w` or `w'` is zero, a row of the matrix vanishes.
   rcases eq_or_ne w 0 with rfl | hw
