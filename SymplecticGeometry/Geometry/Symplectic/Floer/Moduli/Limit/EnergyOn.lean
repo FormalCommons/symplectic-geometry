@@ -43,7 +43,8 @@ tree is at most one
 sphere component of a stable trajectory has degree greater than two
 (`SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_degree`). So the leaf is not trivial, and
 its energy is at least `ħ`
-(`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`). With
+(`SymplecticGeometry.Floer.Trajectory.le_sphereEnergy_of_not_isTrivialComponent`); this step is
+`SymplecticGeometry.Floer.Trajectory.IsStable.le_sphereEnergy_of_forall_parent_ne`. With
 the quantum of `SymplecticGeometry.Floer.JHSimplex.exists_pos_isSphereEnergyQuantum`, this gives a
 single `ħ > 0` for all stable trajectories of `σ`.
 
@@ -53,6 +54,8 @@ single `ħ > 0` for all stable trajectories of `σ`.
   `SymplecticGeometry.Floer.Trajectory.energyOn_le_energy` and
   `SymplecticGeometry.Floer.Trajectory.energyOn_union`: on a closed manifold with a closed `ω`,
   the energy over a region is monotone, at most the energy, and additive over disjoint regions.
+* `SymplecticGeometry.Floer.Trajectory.IsStable.le_sphereEnergy_of_forall_parent_ne`: on a stable
+  trajectory, a sphere component that is no component's parent carries the energy quantum.
 * `SymplecticGeometry.Floer.Trajectory.IsStable.le_energyOn`: on a stable trajectory, the energy
   over a region where a sphere component is attached is at least the energy quantum of spheres.
 * `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_le_energyOn`: a single quantum `ħ > 0`
@@ -168,6 +171,19 @@ end Closed
 
 /-! ### The energy quantum of a sphere component -/
 
+variable {x} in
+/-- **A leaf of the forest of sphere components carries the energy quantum.** Let `x` be a stable
+trajectory, and suppose that every nonconstant pseudoholomorphic sphere for the almost complex
+structures of `σ` has energy at least `ħ`. A component `w` that is not a cylinder and is no
+component's parent has energy at least `ħ`: its degree in the dual tree is at most one, so it is
+not trivial. -/
+theorem IsStable.le_sphereEnergy_of_forall_parent_ne (hx : x.IsStable) {ħ : ℝ}
+    (hħ : σ.IsSphereEnergyQuantum ħ) {w : {v // v ∉ range x.domain.cylinders}}
+    (hw : ∀ u, x.domain.parent u ≠ some w) : ħ ≤ x.sphereEnergy w.property :=
+  x.le_sphereEnergy_of_not_isTrivialComponent hħ w.property fun h ↦ absurd
+    ((hx.two_lt_degree x w.property h).trans_le (x.domain.degree_le_one_of_forall_parent_ne hw))
+    (by decide)
+
 /-- **A region where a sphere component is attached carries the energy quantum.** Let `x` be a
 stable trajectory, and suppose that every nonconstant pseudoholomorphic sphere for the almost
 complex structures of `σ` has energy at least `ħ`. If a component `v` that is not a cylinder is
@@ -185,11 +201,7 @@ theorem IsStable.le_energyOn (hx : x.IsStable) {ħ : ℝ} (hħ : σ.IsSphereEner
       S (x.domain.attachedIndex w) := by
     rw [← x.domain.attachedIndex_of_isAncestor hvw, ← x.domain.attachmentPoint_of_isAncestor hvw]
     exact hS
-  -- The leaf `w` has degree at most one, so it is not trivial on a stable trajectory.
-  have htriv : ¬ x.IsTrivialComponent w := fun h ↦ absurd
-    ((hx.two_lt_degree x w.property h).trans_le (x.domain.degree_le_one_of_forall_parent_ne hw))
-    (by decide)
-  exact (x.le_sphereEnergy_of_not_isTrivialComponent hħ w.property htriv).trans
+  exact (hx.le_sphereEnergy_of_forall_parent_ne hħ hw).trans
     (x.sphereEnergy_le_energyOn w.property hwS)
 
 /-- **A uniform energy quantum for the regions where sphere components are attached.** Let `ω`
