@@ -515,16 +515,13 @@ theorem deformationSupport_toImplicitAtlasWithBoundary (I : Finset A) {J B : Fin
     𝒜.toImplicitAtlasWithBoundary.deformationSupport I hJB K =
       inclusion (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset ⁻¹'
         𝒜.deformationSupport I hJB K := by
-  ext ⟨p, hp⟩
-  -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, so the two cores agree only
-  -- propositionally: the claim is proved for any core equal to that of `𝒜`
-  have key : ∀ (c : type_of% 𝒜.toCore) (_ : c = 𝒜.toCore) (hp : p ∈ c.deformationSpace I hJB)
-      (hp' : p ∈ 𝒜.deformationSpace I hJB),
-      (⟨p, hp⟩ : c.deformationSpace I hJB) ∈ c.deformationSupport I hJB K ↔
-        (⟨p, hp'⟩ : 𝒜.deformationSpace I hJB) ∈ 𝒜.deformationSupport I hJB K := by
-    rintro c rfl hp _
-    exact Iff.rfl
-  exact key _ (toCore_toImplicitAtlasWithBoundary 𝒜) hp _
+  ext p
+  simp only [mem_preimage, mem_deformationSupport]
+  refine and_congr_right fun _ ↦ ⟨fun ⟨hx, hK⟩ ↦ ⟨?_, ?_⟩, fun ⟨hx, hK⟩ ↦ ⟨?_, ?_⟩⟩
+  · simpa only [kuranishi_toImplicitAtlasWithBoundary] using hx
+  · rwa [baseHomeomorph_toImplicitAtlasWithBoundary, footprintMap_toImplicitAtlasWithBoundary] at hK
+  · simpa only [kuranishi_toImplicitAtlasWithBoundary] using hx
+  · rwa [baseHomeomorph_toImplicitAtlasWithBoundary, footprintMap_toImplicitAtlasWithBoundary]
 
 /-! ### The slice of an implicit atlas -/
 

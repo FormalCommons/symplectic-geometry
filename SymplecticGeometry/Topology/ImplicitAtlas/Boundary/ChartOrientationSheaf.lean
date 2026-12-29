@@ -270,20 +270,13 @@ theorem regZeroSetFootprint_comp_footprintBoundaryInclusion (I : Finset A) :
     ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I) ≫
         ofHom (𝒜.footprintBoundaryInclusion I) =
       ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) ≫ ofHom (𝒜.regZeroSetFootprint I) := by
-  -- the core of `𝒜.boundaryAtlas.toImplicitAtlasWithBoundary` is that of `𝒜.boundaryAtlas`, which
-  -- `simp` cannot rewrite under the dependent pairs, so the claim is proved for any equal core
-  have key : ∀ (c : type_of% 𝒜.boundaryAtlas.toCore) (hc : c = 𝒜.boundaryAtlas.toCore)
-      (y : 𝒜.boundary I) (hy : y ∈ kuranishiZeroSet c.kuranishi ∅ I),
-      (c.baseHomeomorph (c.footprintMap (Finset.empty_subset I) ⟨y, hy⟩) : X) =
-        𝒜.baseHomeomorph (𝒜.footprintMap (Finset.empty_subset I)
-          ⟨y, 𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (hc ▸ hy)⟩) := by
-    rintro c rfl y hy
-    rw [coe_baseHomeomorph_boundaryAtlas, coe_footprintMap_boundaryAtlas]
   ext z
   simp only [ConcreteCategory.comp_apply, ConcreteCategory.hom_ofHom,
     coe_footprintBoundaryInclusion_apply, ImplicitAtlas.Core.coe_regZeroSetFootprint_apply,
     coe_regZeroSetBoundaryAtlasInclusion_apply, coe_regLocusBoundaryAtlasInclusion_apply]
-  exact key _ (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _) _ _
+  rw [ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary,
+    ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary, coe_baseHomeomorph_boundaryAtlas,
+    coe_footprintMap_boundaryAtlas]
 
 /-- **The open subset `V_I ∖ ∂X`** of the regular footprint `V_I`: its points off the boundary
 `∂X`, open since `∂X` is closed (`isClosed_baseBoundary`). It is the complement of the range of

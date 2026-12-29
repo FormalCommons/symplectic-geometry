@@ -21,7 +21,8 @@ It also gives the extensionality lemma for implicit atlases with boundary.
 * `TauCeti.ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary`: an implicit atlas, seen as an
   implicit atlas with empty boundary, has the same regular loci; likewise its footprints and its
   Kuranishi maps (`TauCeti.ImplicitAtlas.footprint_toImplicitAtlasWithBoundary`,
-  `TauCeti.ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary`), and its base homeomorphism
+  `TauCeti.ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary`), its footprint maps
+  (`TauCeti.ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary`), and its base homeomorphism
   (`TauCeti.ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary`).
 * `TauCeti.ImplicitAtlasWithBoundary.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas`: the
   regular locus at `I` of the boundary atlas (Pardon, Definition 3.2.3), seen as an implicit atlas

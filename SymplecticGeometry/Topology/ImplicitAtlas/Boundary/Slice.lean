@@ -73,16 +73,7 @@ theorem coe_footprintMap_toImplicitAtlasWithBoundary_boundaryAtlas {I J : Finset
     (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprintMap h y : T I) =
       𝒜.footprintMap h ⟨y.val, 𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (by
         simpa only [ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary] using y.property)⟩ := by
-  -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, so `coe_footprintMap_boundaryAtlas`
-  -- does not apply to `y` as it is, and `rw` cannot rewrite the core under the dependent pair:
-  -- the claim is proved for any core equal to that of `𝒜.boundaryAtlas`
-  have key : ∀ (c : type_of% 𝒜.boundaryAtlas.toCore) (hc : c = 𝒜.boundaryAtlas.toCore)
-      (y : kuranishiZeroSet c.kuranishi I J),
-      (c.footprintMap h y : T I) =
-        𝒜.footprintMap h ⟨y.val, 𝒜.mem_kuranishiZeroSet_boundaryAtlas.1 (hc ▸ y.property)⟩ := by
-    rintro c rfl y
-    rw [coe_footprintMap_boundaryAtlas]
-  exact key _ (ImplicitAtlas.toCore_toImplicitAtlasWithBoundary _) y
+  rw [ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary, coe_footprintMap_boundaryAtlas]
 
 /-! ### The slices of the regular loci -/
 
