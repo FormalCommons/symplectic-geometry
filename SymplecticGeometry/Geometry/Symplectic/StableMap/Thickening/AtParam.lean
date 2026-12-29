@@ -183,7 +183,7 @@ theorem toFamily_ofFamily (x : ThickenedMap Jfam β A) (hx : x.p = p) :
 
 @[simp]
 theorem ofFamily_toFamily (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
-    ofFamily p (toFamily p x) (toFamily_p p x) = x :=
+    ofFamily p (toFamily p x) rfl = x :=
   ThickenedMap.ext rfl (Subsingleton.elim _ _) rfl fun _ ↦ HEq.rfl
 
 variable {p} {x y z : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
@@ -498,12 +498,6 @@ theorem ofFamily_toFamily (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
   StableMap.ext ((ofFamily_toSmoothNodalMap p _ _).trans (toFamily_toSmoothNodalMap p x))
     (Subsingleton.elim _ _)
 
-/-- The object of the map groupoid of `toFamily p x` is that of `x`. -/
-@[simp]
-theorem toFamily_toElements (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
-    (toFamily p x).toElements = x.toElements := by
-  rw [toFamily_toSmoothNodalMap]
-
 section Hom
 
 variable {p} {x y z : StableMap (fun _ : PUnit ↦ Jfam p) g n β}
@@ -534,7 +528,7 @@ theorem toFamilyHom_id (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
   hom_ext (by
     rw [homToElements_toFamilyHom, homToElements_id, homToElements_id]
     -- The identity of `x.toElements` is that of `(toFamily p x).toElements`
-    -- (`toFamily_toElements`), which occurs in its type, so that lemma cannot rewrite it.
+    -- (`toFamily_toSmoothNodalMap`), which occurs in its type, so that lemma cannot rewrite it.
     rfl)
 
 @[simp]
@@ -543,7 +537,7 @@ theorem toFamilyHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
   hom_ext (by
     simp only [homToElements_toFamilyHom, homToElements_comp]
     -- The composite is the same on both sides; the objects of the map groupoid of
-    -- `toFamily p x` and `x` agree only by definition (`toFamily_toElements`).
+    -- `toFamily p x` and `x` agree only by definition (`toFamily_toSmoothNodalMap`).
     rfl)
 
 @[simp]
