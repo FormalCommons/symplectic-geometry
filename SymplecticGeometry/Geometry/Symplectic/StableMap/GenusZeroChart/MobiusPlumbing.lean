@@ -143,6 +143,9 @@ theorem genusZeroChart_mk_ofHomogeneous_mem_remainingNodes_iff
   have hpt := genusZeroChart_pt_eq_mk_iff ζ e (σ e) v (ofHomogeneous w)
   have hdet := OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
     (genusZeroMobiusMatrix_mulVec_ne_zero ζ e (σ e)) hw
+  -- `exact` matches the source `(serreGraph _).src e` of `hpt` with the component
+  -- `(flagPoint _ e).1` of `IsAtStayingNode`, which `serreGraph_src` equates by `rfl`; as above,
+  -- `rw` cannot rewrite it here.
   exact ⟨fun ⟨hτ, hz⟩ ↦ ⟨(hpt.1 hz.symm).1, hτ, hdet.1 (hpt.1 hz.symm).2⟩,
     fun ⟨hv, hτ, h⟩ ↦ ⟨hτ, (hpt.2 ⟨hv, hdet.2 h⟩).symm⟩⟩
 
