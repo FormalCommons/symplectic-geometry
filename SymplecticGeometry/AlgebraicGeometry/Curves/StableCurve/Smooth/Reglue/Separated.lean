@@ -375,9 +375,8 @@ theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
   · exact h0 v v' e hv hv' hτ w w' hr
   obtain ⟨hn, hn', hT⟩ := hs v v' e hv hv' hτ w w' hr
   have hr' := C.regluePlumbingRel_rev_iff.2 hr
-  obtain ⟨h1, h1', -, -, -, -⟩ := C.regluePlumbingRel_iff.1 hr
-  have hw : w ≠ 0 := fun h ↦ h1 (by simp [h])
-  have hw' : w' ≠ 0 := fun h ↦ h1' (by simp [h])
+  have hw : w ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr'
+  have hw' : w' ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr
   obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
   obtain ⟨z', hz'⟩ := (C.marking.finite_specialPoints v').infinite_compl.nonempty
   rcases hT with hT | hT
