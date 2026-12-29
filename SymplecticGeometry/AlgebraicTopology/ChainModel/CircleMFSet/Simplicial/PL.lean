@@ -624,7 +624,7 @@ def simplicialToSimplicialPLBase : (simplicial hE).base ⟶ (simplicialPL hE).ba
   map i := ⟨i.1, Quotient.mk _ (simplicialLift hE i.1.down i.2)⟩
   iso i := 𝟙 ((simplicial hE).base.cell i)
   map_faceIdx i s := by
-    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+    rw [PLCell.id_idxIso_apply]
     exact congrArg (Sigma.mk _) (mk_simplicialLift_singularFace hE i.1.down i.2 s)
   faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 
@@ -643,12 +643,18 @@ theorem simplicialToSimplicialPLBase_iso (i : (simplicial hE).base.ι) :
   (rfl)
 
 /-- The isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` fix every point. -/
+-- A pre-lemma, so that `simp` uses it before `simplicialToSimplicialPLBase_iso` rewrites the
+-- isomorphism to an identity, whose object is the cell of `i` only by unfolding.
+@[simp↓]
 theorem simplicialToSimplicialPLBase_iso_apply (i : (simplicial hE).base.ι)
     (n : (simplicial hE).base.cell i) : (simplicialToSimplicialPLBase hE).iso i n = n :=
   CategoryTheory.id_apply n
 
 /-- The inverses of the isomorphisms of cells of `CircleMFSet.simplicialToSimplicialPLBase` fix
 every point. -/
+-- A pre-lemma, for the reason given at `simplicialToSimplicialPLBase_iso_apply`: after the
+-- rewrite by `simplicialToSimplicialPLBase_iso`, `IsIso.inv_id` no longer matches.
+@[simp↓]
 theorem inv_simplicialToSimplicialPLBase_iso_apply (i : (simplicial hE).base.ι)
     (n : (simplicial hE).base.cell i) : inv ((simplicialToSimplicialPLBase hE).iso i) n = n := by
   have h := IsIso.hom_inv_id_apply ((simplicialToSimplicialPLBase hE).iso i) n
@@ -722,7 +728,7 @@ def simplicialPLMapBase : (simplicialPL hE).base ⟶ (simplicialPL hF).base wher
   map i := ⟨i.1, plShiftMap φ hφ i.2⟩
   iso i := 𝟙 ((simplicialPL hE).base.cell i)
   map_faceIdx i s := by
-    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+    rw [PLCell.id_idxIso_apply]
     exact congrArg (Sigma.mk _) (plShiftFace_plShiftMap φ hφ i.2 s).symm
   faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 

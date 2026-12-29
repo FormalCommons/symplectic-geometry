@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Subatlas
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabelOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationChart
-import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetSliceRelabelOrientation
+import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation
 
 /-!
 # The virtual orientation sheaf of a subatlas

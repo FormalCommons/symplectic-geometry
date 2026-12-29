@@ -35,7 +35,7 @@ regular loci,
 (`SliceNormalOrientation/Relabel.lean`), and the proof restricts it with the general
 `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`
 (`SymplecticGeometry.Topology.Sheaves.Pullback.Prism`), along the commutative squares of
-`RegZeroSetRelabel.lean` and `OrientationSheaf.lean`.
+`RegZeroSetRelabel/Basic.lean` and `OrientationSheaf.lean`.
 
 ## References
 
