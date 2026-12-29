@@ -503,12 +503,11 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
     (fun y ↦ mem_union_right _ y.property)
     fun _ (hy : _ ∈ (((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) ↦ (union_empty _).subset hy
   have hid : MapsTo (𝟙 (TopCat.of X)) Pᶜ Pᶜ := fun _ hx ↦ hx
-  have hm : MapsTo (TopCat.ofHom ⟨Set.codRestrict (TopCat.ofHom (ContinuousMap.subtypeVal B))
-      (Qᶜ ∪ B) (fun y ↦ mem_union_right _ y.property),
-        (TopCat.ofHom (ContinuousMap.subtypeVal B)).hom.continuous.codRestrict _⟩ :
-          TopCat.of B ⟶ TopCat.of (Qᶜ ∪ B : Set Y))
-      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) (Subtype.val ⁻¹' Qᶜ) :=
-    (union_empty _).subset
+  have hm : MapsTo (TopCat.codRestrict (TopCat.ofHom (ContinuousMap.subtypeVal B)) (Qᶜ ∪ B)
+        fun y ↦ mem_union_right _ y.property)
+      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) (Subtype.val ⁻¹' Qᶜ) := fun y hy ↦ by
+    rw [mem_preimage, TopCat.coe_codRestrict_apply]
+    exact (union_empty _).subset hy
   -- The maps of pairs on `X × B` into the inner pair of the triple of `X × Y` agree.
   have hE₂ : TopPair.ofSubsetMap (𝟙 (TopCat.of X) ⊗ₘ _)
         (TopCat.mapsTo_tensorHom_preimage_union (A := Pᶜ) (A' := Pᶜ) _ _ hid hm) ≫
@@ -537,7 +536,8 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
     refine (congrArg (TopCat.tensorObjIsoProd X Y).hom
       (TopPair.prodUnionInnerPairMap_fst_apply _ _ _)).trans ?_
     rw [TopPair.ofSubsetMap_fst_apply, TopCat.tensorObjIsoProd_hom_eq_id,
-      TopCat.tensorObjIsoProd_hom_eq_id]
+      TopCat.tensorObjIsoProd_hom_eq_id, ← TopCat.comp_app (_ ⊗ₘ _), ← id_tensor_comp,
+      TopPair.ιOfSubset_eq, TopPair.codRestrict_comp_ofSubset_map]
     -- Both sides send `z` to `(z.1, z.2)` read in `X × Y`.
     rfl
   -- The cross product of the pairs on `X × B`, compared with that on `X × ((Y ∖ Q) ∪ B)`.
