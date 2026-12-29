@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Group.Action.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Action.Prod
 public import Mathlib.GroupTheory.GroupAction.Defs
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 
@@ -19,6 +20,9 @@ For an action on a sum `α ⊕ β`, whose orbits are those of `α` and those of 
 `TauCeti.MulAction.orbitRelQuotientSumEquiv`), the points over the orbits that come from a set of
 orbits of one summand are the points of that summand over that set
 (`MulAction.preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inl` and `_inr`).
+
+For an action on a product `α × β`, pairing points of one orbit of `α` with a point of `β` fixed
+by `G` gives points of one orbit (`MulAction.orbitRel.Quotient.mk_prodMk_eq_of_mk_eq`).
 -/
 
 public section
@@ -60,6 +64,20 @@ theorem preimage_mk_preimage_orbitRelQuotientSumEquiv_image_inr
   ext (x | y) <;> simp [← Quotient.mk''_eq_mk]
 
 end Sum
+
+section Prod
+
+variable {G α β : Type*} [Group G] [MulAction G α] [MulAction G β]
+
+/-- If `y` and `y'` lie in the same orbit of `α` and `t` is fixed by `G`, then `(y, t)` and
+`(y', t)` lie in the same orbit of `α × β`. -/
+theorem orbitRel.Quotient.mk_prodMk_eq_of_mk_eq {y y' : α} {t : β} (ht : ∀ g : G, g • t = t)
+    (h : (Quotient.mk _ y : orbitRel.Quotient G α) = Quotient.mk _ y') :
+    (Quotient.mk _ (y, t) : orbitRel.Quotient G (α × β)) = Quotient.mk _ (y', t) := by
+  obtain ⟨g, hg⟩ := Quotient.exact h
+  exact Quotient.sound ⟨g, Prod.ext hg (ht g)⟩
+
+end Prod
 
 end MulAction
 
