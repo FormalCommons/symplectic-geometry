@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Pullback
-public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+public import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 public import SymplecticGeometry.AlgebraicTopology.Singular.Subdivision.Small
 public import Mathlib.Topology.Sets.Opens
 import Mathlib.Topology.Category.TopCat.Opens
@@ -28,12 +28,12 @@ identification `eqToHom` of their cochain complexes commutes with restriction
 (`subsetCochainComplexPullback_comp_eqToHom`,
 `cochainComplexPullback_subtypeVal_comp_eqToHom`).
 
-More generally, for a continuous map `f : Y ⟶ X` and subsets `A` of `X` and `B` of `Y` with
-`B ⊆ f ⁻¹' A`, `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback` pulls the cochains of
-`A` with values in `L` back to cochains of `B` with values in the pullback of `L` along `f`,
-along the restriction `TopCat.restrictMapsTo` of `f`. It commutes with the
-coefficient maps of a morphism of local systems, with the restrictions between subsets on
-both sides and with the identifications `eqToHom` of equal subsets
+More generally, for a continuous map `f : Y ⟶ X` that maps a subset `B` of `Y` into a subset `A`
+of `X` (`Set.MapsTo f B A`), `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback`
+pulls the cochains of `A` with values in `L` back to cochains of `B` with values in the
+pullback of `L` along `f`, along the restriction `TopCat.restrictMapsTo` of `f`. It commutes
+with the coefficient maps of a morphism of local systems, with the restrictions between subsets
+on both sides and with the identifications `eqToHom` of equal subsets
 (`restrictCochainComplexPullback_comp_eqToHom`), is the restriction between subsets for `f = 𝟙 X`,
 and is compatible with composition of maps, up to Tau Ceti's identifications
 `TauCeti.LocalCoefficientSystem.pullbackIdIso` and `TauCeti.LocalCoefficientSystem.pullbackCompIso`
@@ -161,12 +161,11 @@ of `X` to a subset `B` of `Y` that `f` maps into `A`: pullback along the restric
 `L` along `f`.
 For `f = 𝟙 X` it is `subsetCochainComplexPullback` up to the identification of `L` with its
 pullback along the identity (`restrictCochainComplexPullback_id`). -/
-noncomputable def restrictCochainComplexPullback {A : Set X} {B : Set Y} (h : B ⊆ f ⁻¹' A) :
+noncomputable def restrictCochainComplexPullback {A : Set X} {B : Set Y} (h : Set.MapsTo f B A) :
     restrictCochainComplex L A ⟶ restrictCochainComplex ((pullback f.hom).obj L) B :=
-  cochainComplexPullback (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h)) _ ≫
+  cochainComplexPullback (TopCat.restrictMapsTo f h) _ ≫
     cochainComplexCoefficientMap
-      ((pullbackCompIso (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h)).hom
-        (ContinuousMap.subtypeVal A)).inv.app L) ≫
+      ((pullbackCompIso (TopCat.restrictMapsTo f h).hom (ContinuousMap.subtypeVal A)).inv.app L) ≫
     cochainComplexCoefficientMap
       ((pullbackCompIso (X := TopCat.of ↥B) (ContinuousMap.subtypeVal B) f.hom).hom.app L)
 
@@ -175,16 +174,12 @@ noncomputable def restrictCochainComplexPullback {A : Set X} {B : Set Y} (h : B 
 -- side unfolds to only at default transparency: otherwise `simp` cannot close the equation that
 -- the rewrite leaves.
 @[simp↓]
-lemma restrictCochainComplexPullback_eval {A : Set X} {B : Set Y} (h : B ⊆ f ⁻¹' A) (n : ℕ)
+lemma restrictCochainComplexPullback_eval {A : Set X} {B : Set Y} (h : Set.MapsTo f B A) (n : ℕ)
     (c : (restrictCochainComplex L A).X n) (σ : (TopCat.toSSet.obj (TopCat.of ↥B)) _⦋n⦌) :
     @Eq (((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).obj
-        (initialVertex
-          ((TopCat.toSSet.map (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h))).app
-            (Opposite.op ⦋n⦌) σ)))
+        (initialVertex ((TopCat.toSSet.map (TopCat.restrictMapsTo f h)).app (Opposite.op ⦋n⦌) σ)))
       (cochainComplexEval _ n σ ((restrictCochainComplexPullback L f h).f n c))
-      (cochainComplexEval _ n
-        ((TopCat.toSSet.map (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h))).app
-          _ σ) c) := by
+      (cochainComplexEval _ n ((TopCat.toSSet.map (TopCat.restrictMapsTo f h)).app _ σ) c) := by
   rw [restrictCochainComplexPullback, HomologicalComplex.comp_f, ModuleCat.comp_apply,
     HomologicalComplex.comp_f, ModuleCat.comp_apply]
   refine (cochainComplexCoefficientMap_eval _ n _ σ).trans ?_
@@ -202,7 +197,7 @@ of the pullback of `η` along `f`. -/
 @[reassoc]
 lemma restrictCochainComplexPullback_coefficient_naturality
     {K : LocalCoefficientSystem.{u, v, w} R X} (η : L ⟶ K) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) :
+    (h : Set.MapsTo f B A) :
     cochainComplexCoefficientMap
           ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).map η) ≫
         restrictCochainComplexPullback K f h =
@@ -223,7 +218,7 @@ variable (L)
 them back along `f` to `Y` and then restricting them to `B`. -/
 @[reassoc (attr := simp)]
 lemma cochainComplexPullback_comp_restrictCochainComplexPullback {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) :
+    (h : Set.MapsTo f B A) :
     cochainComplexPullback (TopCat.ofHom (ContinuousMap.subtypeVal A)) L ≫
         restrictCochainComplexPullback L f h =
       cochainComplexPullback f L ≫
@@ -241,9 +236,9 @@ lemma cochainComplexPullback_comp_restrictCochainComplexPullback {A : Set X} {B 
 pulling them back from `A'` to `B`. -/
 @[reassoc (attr := simp)]
 lemma subsetCochainComplexPullback_comp_restrictCochainComplexPullback {A A' : Set X} {B : Set Y}
-    (hA : A ⊆ A') (h : B ⊆ f ⁻¹' A) :
+    (hA : A ⊆ A') (h : Set.MapsTo f B A) :
     subsetCochainComplexPullback L hA ≫ restrictCochainComplexPullback L f h =
-      restrictCochainComplexPullback L f (h.trans (Set.preimage_mono hA)) := by
+      restrictCochainComplexPullback L f (h.mono_right hA) := by
   ext n c : 3
   refine cochainComplex_ext _ fun σ ↦ ?_
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, restrictCochainComplexPullback_eval,
@@ -256,9 +251,9 @@ lemma subsetCochainComplexPullback_comp_restrictCochainComplexPullback {A A' : S
 pulling them back from `A` to `B'`. -/
 @[reassoc (attr := simp)]
 lemma restrictCochainComplexPullback_comp_subsetCochainComplexPullback {A : Set X}
-    {B B' : Set Y} (h : B ⊆ f ⁻¹' A) (hB : B' ⊆ B) :
+    {B B' : Set Y} (h : Set.MapsTo f B A) (hB : B' ⊆ B) :
     restrictCochainComplexPullback L f h ≫ subsetCochainComplexPullback _ hB =
-      restrictCochainComplexPullback L f (hB.trans h) := by
+      restrictCochainComplexPullback L f (h.mono_left hB) := by
   ext n c : 3
   refine cochainComplex_ext _ fun σ ↦ ?_
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, subsetCochainComplexPullback_eval,
@@ -270,7 +265,7 @@ lemma restrictCochainComplexPullback_comp_subsetCochainComplexPullback {A : Set 
 /-- Pullback of cochains along `f` commutes with the identifications `eqToHom` of the cochain
 complexes of equal subsets, on both sides. -/
 lemma restrictCochainComplexPullback_comp_eqToHom {A A' : Set X} {B B' : Set Y} (hA : A = A')
-    (hB : B = B') (h : B ⊆ f ⁻¹' A) (h' : B' ⊆ f ⁻¹' A') :
+    (hB : B = B') (h : Set.MapsTo f B A) (h' : Set.MapsTo f B' A') :
     restrictCochainComplexPullback L f h ≫
         eqToHom (congrArg ((pullback f.hom).obj L).restrictCochainComplex hB) =
       eqToHom (congrArg L.restrictCochainComplex hA) ≫ restrictCochainComplexPullback L f h' := by
@@ -304,8 +299,8 @@ along `g` and then along `f`, is pullback along `g` from `A` to `B` followed by 
 @[reassoc]
 lemma restrictCochainComplexPullback_comp {Z : TopCat.{v}} (g : X ⟶ Z)
     (L : LocalCoefficientSystem.{u, v, w} R Z) {A : Set Z} {B : Set X} {C : Set Y}
-    (hB : B ⊆ g ⁻¹' A) (hC : C ⊆ f ⁻¹' B) :
-    restrictCochainComplexPullback L (f ≫ g) (hC.trans (Set.preimage_mono hB)) ≫
+    (hB : Set.MapsTo g B A) (hC : Set.MapsTo f C B) :
+    restrictCochainComplexPullback L (f ≫ g) (hB.comp hC) ≫
         cochainComplexCoefficientMap
           ((pullback (X := TopCat.of ↥C) (ContinuousMap.subtypeVal C)).map
             ((pullbackCompIso f.hom g.hom).hom.app L)) =
