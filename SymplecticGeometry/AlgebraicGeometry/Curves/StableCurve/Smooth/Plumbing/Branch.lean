@@ -1010,6 +1010,24 @@ theorem branchCrossRatios_markAt_some {v : C.V} {z : OnePoint ℂ}
   simp only [branchCrossRatios_def, branchMatrix_withMarking, crossRatioComponent_markAt_some,
     crossRatioNum_markAt_some, crossRatioDen_markAt_some]
 
+/-- **A new mark with the coordinates of a mark `l` on its component stands in for `l` in the
+cross ratios for the moved branch matrices.** Let the mark `l` of `C` lie on the component `v`
+that carries the new mark, and let the coordinates `m` give the new mark those of `some l`. For a
+quadruple `q` of marks of `C.markAt v z hz` on which `fun k ↦ (q k).getD l` is injective, that
+is, which does not contain both the new mark and `some l`, the cross ratio of `q` is that of the
+quadruple `fun k ↦ (q k).getD l` in `C`, the mark `i` having the coordinates `m (some i)`. -/
+theorem branchCrossRatios_markAt_eq_getD {v : C.V} {z : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v) {l : L} (hl : (C.marking.point l).1 = v)
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) {m : Option L → Fin 2 → ℂ} (hm : m none = m (.some l))
+    (q : Fin 4 ↪ Option L) (hq : Function.Injective fun k ↦ (q k).getD l) :
+    (C.markAt v z hz).branchCrossRatios Z σ τ m q =
+      C.branchCrossRatios Z σ τ (fun i ↦ m (.some i)) ⟨fun k ↦ (q k).getD l, hq⟩ := by
+  rw [branchCrossRatios_def, branchCrossRatios_def]
+  beta_reduce
+  rw [branchMatrix_withMarking, C.crossRatioComponent_markAt_eq_getD v z hz hl q hq,
+    C.crossRatioNum_markAt_getD hz _ hl hm _ q hq, C.crossRatioDen_markAt_getD hz _ hl hm _ q hq]
+
 /-- **A finite cross ratio of the marks for the moved branch matrices is smooth in the marks.**
 For fixed `Z`, node positions `σ` and gluing parameters `τ`, and homogeneous coordinates `m x` of
 the marks that are `C^n` in `x` at every mark, if the cross ratio

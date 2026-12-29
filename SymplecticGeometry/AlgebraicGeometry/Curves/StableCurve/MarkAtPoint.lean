@@ -24,7 +24,11 @@ onto the components do not change, so neither do their cross ratios; the project
 mark onto `v` is `z`, and onto another component `w` it is the flag point on `w` toward `v`.
 Moving `z` within `v`, off the special points, therefore changes neither the comparisons between
 the projections of the marks nor the components `crossRatioComponent` on which the cross ratios
-are computed.
+are computed. If a mark `l` of `C` lies on `v`, the new mark sees the other marks as `l`
+does: onto a component other than `v` both project to the flag point toward `v`, and onto `v`
+neither projection is that of another mark. So a quadruple that does not contain both the new
+mark and `some l` has its cross ratio computed on the component of the quadruple of `C` that
+reads `l` for the new mark.
 
 For an end `v` of a node `f`, the tree `C.markAt v z hz` is compared with the tree
 `C.bubbleNode f` with a new sphere at `f` (`BubbleNode.lean`). Away from `v` the two trees project
@@ -57,6 +61,8 @@ the marks, since that component sees `v` and `v'` in the same direction.
   ratios of the old marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatioComponent_markAt_congr`: moving the new mark
   within `v` does not change `crossRatioComponent`.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioComponent_markAt_eq_getD`: the component of
+  a quadruple when the new mark stands in for a mark `l` on `v`.
 * `TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some`,
   `TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none`:
   the components of a quadruple in the tree with a new mark at an end of a node and in the tree
@@ -230,6 +236,58 @@ theorem crossRatioComponent_markAt_congr {z' : OnePoint ℂ}
     (C.markAt v z hz).crossRatioComponent q = (C.markAt v z' hz').crossRatioComponent q := by
   rw [crossRatioComponent_def, crossRatioComponent_def]
   exact C.median_withMarking_congr (C.pointToward_markAt_eq_iff_congr v z hz hz') _
+
+/-- **Away from `v`, the new mark projects like a mark `l` on `v`.** If the mark `l` of `C` lies
+on the component `v` that carries the new mark, then onto a component `w ≠ v` every mark `o` of
+the tree with the new mark projects like the mark `o.getD l` of `C`: the new mark like `l`, and
+an old mark `some j` like `j`. -/
+theorem pointToward_markAt_of_ne {l : L} (hl : (C.marking.point l).1 = v) {w : C.V} (hw : w ≠ v)
+    (o : Option L) : (C.markAt v z hz).pointToward w o = C.pointToward w (o.getD l) := by
+  rcases o with _ | j
+  · rw [C.pointToward_markAt_none_of_ne v z hz hw, Option.getD_none,
+      C.pointToward_of_fst_ne (hl.trans_ne hw.symm), hl]
+  · rw [pointToward_markAt_some, Option.getD_some]
+
+/-- **The new mark meets the other marks where a mark `l` on `v` meets them.** Let the mark `l`
+of `C` lie on the component `v` that carries the new mark, and let `a`, `b` be marks of the tree
+with the new mark that are not the new mark and `some l`. Then onto every component `w`, the marks
+`a` and `b` project to the same point exactly when the marks `a.getD l` and `b.getD l` of `C`
+do. -/
+theorem pointToward_markAt_eq_iff_getD {l : L} (hl : (C.marking.point l).1 = v) (w : C.V)
+    {a b : Option L} (hab : a.getD l = b.getD l → a = b) :
+    (C.markAt v z hz).pointToward w a = (C.markAt v z hz).pointToward w b ↔
+      C.pointToward w (a.getD l) = C.pointToward w (b.getD l) := by
+  obtain rfl | hw := eq_or_ne w v
+  · obtain rfl | hne := eq_or_ne a b
+    · exact iff_of_true rfl rfl
+    -- On `w`, the new mark is at `z` and the mark `l` at its own position: no other mark
+    -- projects to either.
+    have hl' (j : L) (hj : l ≠ j) : C.pointToward w l ≠ C.pointToward w j :=
+      hl ▸ C.pointToward_fst_ne hj
+    rcases a with _ | a <;> rcases b with _ | b
+    · exact absurd rfl hne
+    · exact iff_of_false (C.pointToward_markAt_none_ne_some w z hz b)
+        (hl' b fun h ↦ hne (hab h))
+    · exact iff_of_false (C.pointToward_markAt_some_ne_none w z hz a)
+        (hl' a fun h ↦ hne (hab h.symm)).symm
+    · simp only [pointToward_markAt_some, Option.getD_some]
+  · rw [C.pointToward_markAt_of_ne v z hz hl hw, C.pointToward_markAt_of_ne v z hz hl hw]
+
+/-- **The component of a quadruple for the new mark standing in for a mark `l` on `v`.** Let the
+mark `l` of `C` lie on the component `v` that carries the new mark, and let `q` be a quadruple of
+marks of the tree with the new mark on which `fun k ↦ (q k).getD l` is injective, so that `q`
+does not contain both the new mark and `some l`. Then the cross ratio of `q` is computed on the
+component on which that of the quadruple `fun k ↦ (q k).getD l` of `C` is. -/
+theorem crossRatioComponent_markAt_eq_getD {l : L} (hl : (C.marking.point l).1 = v)
+    (q : Fin 4 ↪ Option L) (hq : Function.Injective fun k ↦ (q k).getD l) :
+    (C.markAt v z hz).crossRatioComponent q = C.crossRatioComponent ⟨fun k ↦ (q k).getD l, hq⟩ :=
+  ((C.markAt v z hz).eq_crossRatioComponent_iff.2 <| by
+    have h (i j : Fin 4) := (C.pointToward_markAt_eq_iff_getD v z hz hl
+      (C.crossRatioComponent ⟨fun k ↦ (q k).getD l, hq⟩) (a := q i) (b := q j)
+      fun h ↦ congrArg q (hq h)).not
+    simp only [h]
+    simpa only [ne_eq, Function.Embedding.coeFn_mk] using
+      C.pairwise_ne_pointToward_crossRatioComponent ⟨fun k ↦ (q k).getD l, hq⟩).symm
 
 end PointToward
 
