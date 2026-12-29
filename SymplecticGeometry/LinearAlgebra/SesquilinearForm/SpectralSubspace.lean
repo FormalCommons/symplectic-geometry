@@ -36,7 +36,7 @@ The first result follows from Tau Ceti's `LinearMap.IsAdjointPair.apply_eq_zero_
 The second and third adapt the proofs of Tau Ceti's
 `LinearMap.IsAdjointPair.eq_zero_of_mem_maxGenEigenspace` and
 `LinearMap.IsAdjointPair.nondegenerate_domRestrict₁₂_maxGenEigenspace` to spectral subspaces,
-with the splitting `Module.End.isCompl_spectralSubspace_compl` in place of Fitting's decomposition.
+with the splitting `LinearMap.isCompl_spectralSubspace_compl` in place of Fitting's decomposition.
 
 ## References
 
