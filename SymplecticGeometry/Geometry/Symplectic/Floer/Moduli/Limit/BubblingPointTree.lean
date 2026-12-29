@@ -148,7 +148,7 @@ private theorem sum_subtype_add_sum_subtype_eq_sum {κ : Type} [Fintype κ] {r :
 
 omit [TopologicalSpace M] [CompactSpace M] in
 open Classical in
-/-- The non-constant spheres of families `W l`, for `l` in a finite type split into a set `r`
+/-- The non-constant spheres of families `W l`, for `l` in a type split into a set `r`
 and the sets `s` and `t` that cover its complement disjointly, when every sphere of `W l` is
 constant unless `P l`: those of the families `W l` with `l ∈ s` and `P l`, together with those
 of the families `W l` with `l` in `t ⊕ r` and `P l`. The counterpart for spheres of
@@ -164,16 +164,10 @@ private theorem hasSameSpheres_sumElim_sigma_subtype_sum {κ : Type} {r : Set κ
   -- Adding back the constant families of the indices without `P`.
   have h1 : HasSameSpheres (Sigma.uncurry fun b : {b : ↑s // P b.val.val} ↦ W b.val.val.val)
       (Sigma.uncurry fun b : ↑s ↦ W b.val.val) :=
-    (hasSameSpheres_sumElim_of_forall_const _
-      (W := Sigma.uncurry fun b : {b : ↑s // ¬P b.val.val} ↦ W b.val.val.val)
-      fun y ↦ h0 _ y.1.property y.2).symm.trans
-      (hasSameSpheres_sumElim_sigma_subtype (fun b : ↑s ↦ W b.val.val) fun b ↦ P b.val.val)
+    hasSameSpheres_sigma_subtype_of_forall_const (fun b : ↑s ↦ W b.val.val) fun _ hb ↦ h0 _ hb
   have h2 : HasSameSpheres (Sigma.uncurry fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ W (ιn a.val))
       (Sum.elim (Sigma.uncurry fun a : ↑t ↦ W a.val.val) (Sigma.uncurry fun a : ↑r ↦ W a.val)) :=
-    ((hasSameSpheres_sumElim_of_forall_const _
-      (W := Sigma.uncurry fun a : {a : ↑t ⊕ ↑r // ¬P (ιn a)} ↦ W (ιn a.val))
-      fun y ↦ h0 _ y.1.property y.2).symm.trans
-      (hasSameSpheres_sumElim_sigma_subtype (fun a ↦ W (ιn a)) fun a ↦ P (ιn a))).trans
+    (hasSameSpheres_sigma_subtype_of_forall_const (fun a ↦ W (ιn a)) fun _ ha ↦ h0 _ ha).trans
       (hasSameSpheres_sumElim_sigma_equiv (fun a ↦ W (ιn a)) (Equiv.refl _)).symm
   -- `s ⊕ t` is the complement of `r`, and `r` with its complement is everything.
   let e₁ : ↑s ⊕ ↑t ≃ {l // l ∉ r} := (Equiv.sumCongr (Equiv.refl _)
