@@ -129,6 +129,21 @@ theorem pushforward_map_apply (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantC
       Prod.map id (Hom.spaceMap f) (σ.map (inv (CircleCell.Hom.totalIso (Hom.cellHom f i)) p)) :=
   (rfl)
 
+/-- The map of the image of an equivariant map `σ` under `f` at a point `(n, u)`: with `m` the
+image of `n` under the inverse of the isomorphism of base cells of `f`, it is the map of `σ` at
+`(m, 0)`, moved by `u` minus the shift of `f` at `m`, followed by the map of spaces of `f` on the
+second component. -/
+theorem pushforward_map_mk (f : Y ⟶ Z) {i : Y.base.ι} (σ : Y.EquivariantCellMap X i)
+    (n : Z.base.cell ((Hom.base f).map i)) (u : AddCircle (1 : ℝ)) :
+    (σ.pushforward f).map ((n, u) : (Z.circleCell ((Hom.base f).map i)).total) =
+      Prod.map id (Hom.spaceMap f)
+        ((u - Hom.shift f i (inv ((Hom.base f).iso i) n)).toCircle •
+          σ.map ((inv ((Hom.base f).iso i) n, (0 : AddCircle (1 : ℝ))) :
+            (Y.circleCell i).total)) := by
+  rw [pushforward_map_apply, CircleCell.Hom.inv_totalIso, CircleCell.Hom.totalIso_apply,
+    CircleCell.inv_baseIso, CircleCell.inv_shift_apply, Hom.cellHom_baseIso, Hom.cellHom_shift,
+    ← σ.map_add, zero_add, sub_eq_neg_add]
+
 /-- The image of an equivariant map under the identity of a circle MF-set is the map. -/
 @[simp]
 theorem pushforward_id {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) :
