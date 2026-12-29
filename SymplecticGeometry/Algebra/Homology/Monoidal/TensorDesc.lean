@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Differential
 import TauCeti.Algebra.Homology.Monoidal.Summand
 
@@ -27,6 +28,14 @@ The construction is natural (`ChainComplex.tensorDesc_naturality`): for morphism
 `a : K ⟶ K'`, `b : L ⟶ L'` and `c : M ⟶ M'`, if the families `φ` and `ψ` commute with `c` and
 `a.f p ⊗ₘ b.f q` on each summand, then the morphism built from `φ` followed by `c` is the tensor
 product of `a` and `b` followed by the morphism built from `ψ`.
+
+For complexes of modules over a commutative ring `R`, `ChainComplex.linearTensorDesc` takes the
+maps as `R`-linear maps `φ p q n h : K.X p ⊗[R] L.X q →ₗ[R] M.X n` and the Leibniz rule as
+equations of linear maps, with `LinearMap.rTensor` and `LinearMap.lTensor` of the differentials
+in place of the whiskerings. Its summands and its naturality are
+`ChainComplex.ιTensorObj_linearTensorDesc_f` and `ChainComplex.linearTensorDesc_naturality`, the
+latter with the square of linear maps `(c.f n).hom ∘ₗ φ = ψ ∘ₗ TensorProduct.map (a.f p).hom
+(b.f q).hom` on each summand.
 
 The morphism is built summand by summand by `HomologicalComplex.mapBifunctorDesc`, and the check
 of the differentials splits the differential of the tensor product into its two parts
@@ -137,6 +146,110 @@ theorem tensorDesc_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L'] 
   refine mapBifunctor.hom_ext fun p q h => ?_
   rw [comp_f, comp_f, ιTensorObj_tensorDesc_f_assoc, ι_tensorHom_assoc, ιTensorObj_tensorDesc_f]
   exact hsq p q n h
+
+section ModuleCat
+
+universe u
+
+open TensorProduct
+
+variable {R : Type u} [CommRing R] {K L M : ChainComplex (ModuleCat.{u} R) ℕ} [K.HasTensor L]
+
+/-- The morphism of complexes of `R`-modules from the tensor product of `K` and `L` to `M` that
+is the linear map `φ p q n h : K.X p ⊗[R] L.X q →ₗ[R] M.X n` on the summand of degrees `(p, q)`,
+given that the maps `φ` satisfy the Leibniz rule with the Koszul sign `(-1) ^ p`, stated as
+equations of linear maps: `hφ` when both degrees are positive, `hφ₀` when the first degree is `0`
+and `hφ₀'` when the second one is. It is `ChainComplex.tensorDesc` of the maps `φ` read as
+morphisms of `ModuleCat R`. -/
+def linearTensorDesc (φ : ∀ p q n, p + q = n → (K.X p ⊗[R] L.X q →ₗ[R] M.X n))
+    (hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ (p + 1) (q + 1) (n + 1) h =
+        φ p (q + 1) n (by omega) ∘ₗ (K.d (p + 1) p).hom.rTensor (L.X (q + 1)) +
+          (-1 : ℤ) ^ (p + 1) • φ (p + 1) q n (by omega) ∘ₗ
+            (L.d (q + 1) q).hom.lTensor (K.X (p + 1)))
+    (hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ 0 (q + 1) (n + 1) h =
+        φ 0 q n (by omega) ∘ₗ (L.d (q + 1) q).hom.lTensor (K.X 0))
+    (hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ (p + 1) 0 (n + 1) h =
+        φ p 0 n (by omega) ∘ₗ (K.d (p + 1) p).hom.rTensor (L.X 0)) :
+    tensorObj K L ⟶ M :=
+  tensorDesc (fun p q n h => ModuleCat.ofHom (φ p q n h))
+    (fun p q n h => ModuleCat.hom_ext (by
+      rw [ModuleCat.hom_comp, ModuleCat.hom_add, ModuleCat.hom_zsmul, ModuleCat.hom_comp,
+        ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+        ModuleCat.hom_whiskerLeft, ModuleCat.hom_whiskerRight]
+      exact hφ p q n h))
+    (fun q n h => ModuleCat.hom_ext (by
+      rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+        ModuleCat.hom_whiskerLeft]
+      exact hφ₀ q n h))
+    (fun p n h => ModuleCat.hom_ext (by
+      rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+        ModuleCat.hom_whiskerRight]
+      exact hφ₀' p n h))
+
+/-- On the summand of degrees `(p, q)` of the tensor product, `ChainComplex.linearTensorDesc` is
+the linear map `φ p q n h`. -/
+@[reassoc (attr := simp)]
+theorem ιTensorObj_linearTensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗[R] L.X q →ₗ[R] M.X n))
+    (hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ (p + 1) (q + 1) (n + 1) h =
+        φ p (q + 1) n (by omega) ∘ₗ (K.d (p + 1) p).hom.rTensor (L.X (q + 1)) +
+          (-1 : ℤ) ^ (p + 1) • φ (p + 1) q n (by omega) ∘ₗ
+            (L.d (q + 1) q).hom.lTensor (K.X (p + 1)))
+    (hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ 0 (q + 1) (n + 1) h =
+        φ 0 q n (by omega) ∘ₗ (L.d (q + 1) q).hom.lTensor (K.X 0))
+    (hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ (p + 1) 0 (n + 1) h =
+        φ p 0 n (by omega) ∘ₗ (K.d (p + 1) p).hom.rTensor (L.X 0))
+    (p q n : ℕ) (h : p + q = n) :
+    ιTensorObj K L p q n h ≫ (linearTensorDesc φ hφ hφ₀ hφ₀').f n =
+      ModuleCat.ofHom (φ p q n h) := by
+  rw [linearTensorDesc, ιTensorObj_tensorDesc_f]
+
+/-- **Naturality of `ChainComplex.linearTensorDesc`**: for morphisms of complexes of `R`-modules
+`a : K ⟶ K'`, `b : L ⟶ L'` and `c : M ⟶ M'`, if the families of linear maps `φ` and `ψ` satisfy
+`(c.f n).hom ∘ₗ φ p q n h = ψ p q n h ∘ₗ TensorProduct.map (a.f p).hom (b.f q).hom` on every
+summand, then the morphism built from `φ` followed by `c` is the tensor product of `a` and `b`
+followed by the morphism built from `ψ`. -/
+theorem linearTensorDesc_naturality {K' L' M' : ChainComplex (ModuleCat.{u} R) ℕ}
+    [K'.HasTensor L'] {a : K ⟶ K'} {b : L ⟶ L'} {c : M ⟶ M'}
+    {φ : ∀ p q n, p + q = n → (K.X p ⊗[R] L.X q →ₗ[R] M.X n)}
+    {hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ (p + 1) (q + 1) (n + 1) h =
+        φ p (q + 1) n (by omega) ∘ₗ (K.d (p + 1) p).hom.rTensor (L.X (q + 1)) +
+          (-1 : ℤ) ^ (p + 1) • φ (p + 1) q n (by omega) ∘ₗ
+            (L.d (q + 1) q).hom.lTensor (K.X (p + 1))}
+    {hφ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ 0 (q + 1) (n + 1) h =
+        φ 0 q n (by omega) ∘ₗ (L.d (q + 1) q).hom.lTensor (K.X 0)}
+    {hφ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      (M.d (n + 1) n).hom ∘ₗ φ (p + 1) 0 (n + 1) h =
+        φ p 0 n (by omega) ∘ₗ (K.d (p + 1) p).hom.rTensor (L.X 0)}
+    {ψ : ∀ p q n, p + q = n → (K'.X p ⊗[R] L'.X q →ₗ[R] M'.X n)}
+    {hψ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
+      (M'.d (n + 1) n).hom ∘ₗ ψ (p + 1) (q + 1) (n + 1) h =
+        ψ p (q + 1) n (by omega) ∘ₗ (K'.d (p + 1) p).hom.rTensor (L'.X (q + 1)) +
+          (-1 : ℤ) ^ (p + 1) • ψ (p + 1) q n (by omega) ∘ₗ
+            (L'.d (q + 1) q).hom.lTensor (K'.X (p + 1))}
+    {hψ₀ : ∀ q n (h : 0 + (q + 1) = n + 1),
+      (M'.d (n + 1) n).hom ∘ₗ ψ 0 (q + 1) (n + 1) h =
+        ψ 0 q n (by omega) ∘ₗ (L'.d (q + 1) q).hom.lTensor (K'.X 0)}
+    {hψ₀' : ∀ p n (h : p + 1 + 0 = n + 1),
+      (M'.d (n + 1) n).hom ∘ₗ ψ (p + 1) 0 (n + 1) h =
+        ψ p 0 n (by omega) ∘ₗ (K'.d (p + 1) p).hom.rTensor (L'.X 0)}
+    (hsq : ∀ p q n (h : p + q = n),
+      (c.f n).hom ∘ₗ φ p q n h = ψ p q n h ∘ₗ TensorProduct.map (a.f p).hom (b.f q).hom) :
+    linearTensorDesc φ hφ hφ₀ hφ₀' ≫ c = tensorHom a b ≫ linearTensorDesc ψ hψ hψ₀ hψ₀' := by
+  rw [linearTensorDesc, linearTensorDesc]
+  refine tensorDesc_naturality fun p q n h => ModuleCat.hom_ext ?_
+  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom,
+    ModuleCat.hom_tensorHom]
+  exact hsq p q n h
+
+end ModuleCat
 
 end ChainComplex
 

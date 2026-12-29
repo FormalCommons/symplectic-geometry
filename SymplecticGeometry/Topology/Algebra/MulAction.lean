@@ -19,7 +19,8 @@ For a commutative monoid `G`, an action of `Gᵐᵒᵖ` on `X` gives an action o
 `Gᵐᵒᵖ` is (`MulAction.continuousSMul_ofMulOpposite`), by Mathlib's
 `MulAction.continuousSMul_compHom` applied to the continuous map `MulOpposite.op`. The trivial
 action `MulAction.trivial` of a monoid on a space is jointly continuous too
-(`MulAction.continuousSMul_trivial`).
+(`MulAction.continuousSMul_trivial`). The orbit projection of a group action, as a continuous
+map, is `MulAction.orbitRel.Quotient.mkContinuousMap`.
 
 It also shows that, for a compact monoid acting continuously on a locally compact space, a compact
 set inside an invariant open set `U` has an invariant compact neighbourhood inside `U`
@@ -70,6 +71,22 @@ theorem exists_isCompact_subMulAction_mem_nhdsSet [Monoid G] [TopologicalSpace G
   · refine subset_interior_iff_mem_nhdsSet.1 (hsL.trans (interior_mono fun x hx ↦ ?_))
     exact ⟨1, mem_univ _, x, hx, one_smul G x⟩
   · exact smul_subset_iff.2 fun a _ x hx ↦ hUinv a x (hLU hx)
+
+variable (G X) in
+/-- The projection of a space `X` onto its space of orbits under an action of a group `G`, as a
+continuous map. -/
+@[to_additive /-- The projection of a space `X` onto its space of orbits under an additive
+action of an additive group `G`, as a continuous map. -/]
+def orbitRel.Quotient.mkContinuousMap [Group G] [MulAction G X] [TopologicalSpace X] :
+    C(X, orbitRel.Quotient G X) :=
+  ⟨Quotient.mk _, continuous_quotient_mk'⟩
+
+/-- The projection `MulAction.orbitRel.Quotient.mkContinuousMap` sends a point to its orbit. -/
+@[to_additive (attr := simp) /-- The projection `AddAction.orbitRel.Quotient.mkContinuousMap`
+sends a point to its orbit. -/]
+theorem orbitRel.Quotient.mkContinuousMap_apply [Group G] [MulAction G X] [TopologicalSpace X]
+    (x : X) : orbitRel.Quotient.mkContinuousMap G X x = Quotient.mk _ x :=
+  (rfl)
 
 end MulAction
 

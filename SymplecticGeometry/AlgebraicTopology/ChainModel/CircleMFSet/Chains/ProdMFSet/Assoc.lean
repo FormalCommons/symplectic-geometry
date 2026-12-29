@@ -85,25 +85,13 @@ theorem map_pushforward_prodMFSetAssoc_prodMFSet (hX' : ∀ (c : Circle) (x : X'
         (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) =
       (prodMFSet (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) g
         ((MFSet.CellMapFamily.prod g' g'').cast hk)).cast hn' := by
-  refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
-  rw [eqToHom_refl, CategoryTheory.id_apply]
+  refine generator_ext rfl fun x => ?_
   obtain ⟨⟨a, ⟨b, c⟩⟩, u⟩ := x
   rw [MFSet.Family.Generator.map_val, equivariantFamilyMap_app,
     EquivariantCellMap.postcomp_map_apply]
   -- The point `((a, (b, c)), u)` is the image of `(((a, b), c), u)` under the isomorphism of total
-  -- cells of the associator, whose base isomorphism is `PLCell.prodAssoc` and whose shift is `0`.
-  have hx : CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetAssoc Y M M').hom
-        ((g.idx, g'.idx), g''.idx)) ((((a, b), c), u) : (((Y.prodMFSet M).prodMFSet M').circleCell
-          ((g.idx, g'.idx), g''.idx)).total) =
-      (((a, (b, c)), u) : ((Y.prodMFSet (M.prod M')).circleCell
-        (g.idx, (g'.idx, g''.idx))).total) := by
-    rw [Hom.totalIso_cellHom_apply]
-    refine Prod.ext ?_ ?_
-    · exact congrFun (PLCell.coe_prodAssoc (Y.base.cell g.idx) (M.cell g'.idx) (M'.cell g''.idx))
-        ((a, b), c)
-    · exact (congrArg (fun s : AddCircle (1 : ℝ) =>
-        HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s u)
-          (prodMFSetAssoc_hom_shift_apply Y M M' _ _)).trans (zero_add (M := AddCircle (1 : ℝ)) u)
+  -- cells of the associator (`totalIso_cellHom_prodMFSetAssoc_hom_apply`).
+  have hx := totalIso_cellHom_prodMFSetAssoc_hom_apply Y M M' g.idx g'.idx g''.idx a b c u
   refine (congrArg (fun z => ((Homeomorph.prodAssoc X X' X'') z.1, z.2))
     ((congrArg (EquivariantCellMap.map (X := (X × X') × X'') (pushforward
       (prodMFSetAssoc Y M M').hom ((prodMFSet hX'' ((prodMFSet hX' g g').cast hm) g'').cast
