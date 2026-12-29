@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
-public import Mathlib.Topology.Instances.Real.Lemmas
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
 import TauCeti.Geometry.RealAlgebraic.CAD.Existence
 import TauCeti.ModelTheory.OMinimal.CurveSelection
