@@ -27,8 +27,9 @@ fall in `T` along a subsequence: they tend to `∞`, or to a point of `ℂ` off 
 root of `T`, or they are placed in a tree `SA z` or `SB z`. These are the places that
 `Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
 (`SphereComponentChildren.lean`, in the namespace `SymplecticGeometry.Floer`) finds for the
-children of a sphere component. The file then turns each of the last three places into either the
-data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
+children of a sphere component. The file then shows that in each of the last three places the
+points either tend to `∞`, which happens only in a tree `SB z` with `zB z` equal to `0`, or give
+the data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
 found, or the data of a neck of `T` above a level `m`, in which the readings at the parent of `m`
 tend to the point `T.w m` while they eventually avoid the centres `p m`, which tend to the same
 point (`BubbleLevelTree.IsLevelOrNeck`, `BubbleTreeHang/SortPoints.lean`). These are the data that
