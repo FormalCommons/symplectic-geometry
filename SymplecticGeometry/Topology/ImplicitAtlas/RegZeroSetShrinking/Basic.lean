@@ -46,6 +46,19 @@ where the maps are homeomorphisms.
   of `X_I^reg`. The second map is still an open embedding
   (`isOpenEmbedding_regZeroSetSliceMap`), since the parts `W_IJ` are open in the regular zero
   sets.
+* For `I ⊆ J`, the slice of `X'_J^reg` sits in the preimage of the slice of `X_J^reg`
+  (`regLocusSlice_subset_preimage_regLocusSlice`) as an open subset: the inclusion is an open
+  embedding (`isOpenEmbedding_inclusion_regLocusSlice`), since on that preimage the slice of
+  `X'_J^reg` is cut out by the open condition that the footprint lie in `X'_I^reg`. Followed by
+  the restriction of `X'_J^reg → X_J^reg` to the preimage, it is the map of the slices
+  (`restrictPreimage_comp_inclusion_regLocusSlice`), which is therefore an open embedding too
+  (`isOpenEmbedding_regLocusSliceMap`). On the preimage, `s_(J ∖ I) ∘ ι_J`, the extra obstruction
+  of `𝒜'` (`TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`), is a normal
+  coordinate (`isNormalCoordinate_kuranishiSdiff_comp_regLocusMap`, from
+  `SymplecticGeometry.IsNormalCoordinate.comp_of_finrank_eq`). These are what the naturality of
+  the slice isomorphism of `SymplecticGeometry.IsNormalCoordinate` under a local homeomorphism,
+  `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'`,
+  asks for, with Mathlib's `ContinuousMap.subtypeVal_comp_inclusion` as its second equation.
 
 ## References
 
@@ -253,6 +266,69 @@ theorem regLocusSliceFootprint_regLocusSliceMap {I J : Finset A} (h : I ⊆ J)
   rw [coe_regLocusSliceFootprint_apply, ImplicitAtlas.Core.Shrinking.coe_regLocusMap_apply,
     coe_regLocusSliceFootprint_apply, S.thickeningMap_footprintMap_mk]
   simp only [coe_regLocusSliceMap_apply, ImplicitAtlas.Core.Shrinking.coe_regLocusMap_apply]
+
+/-- For `I ⊆ J`, the slice of `X'_J^reg` over `X'_I^reg` lies in the preimage, under the map
+`X'_J^reg → X_J^reg` of a shrinking, of the slice of `X_J^reg` over `X_I^reg`. -/
+theorem regLocusSlice_subset_preimage_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
+    𝒜'.regLocusSlice h ⊆ S.regLocusMap J ⁻¹' 𝒜.regLocusSlice h :=
+  fun _ ↦ S.regLocusMap_mem_regLocusSlice h
+
+/-- For `I ⊆ J`, the inclusion of the slice of `X'_J^reg` over `X'_I^reg` in the preimage, under
+the map `X'_J^reg → X_J^reg` of a shrinking, of the slice of `X_J^reg` over `X_I^reg` is an open
+embedding. That preimage lies in the zero set `Z'_IJ`, and on it the slice of `X'_J^reg` is cut
+out by the open condition that the footprint `ψ'_IJ` lie in `X'_I^reg`. -/
+theorem isOpenEmbedding_inclusion_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
+    IsOpenEmbedding (inclusion (S.regLocusSlice_subset_preimage_regLocusSlice h)) := by
+  refine IsOpenEmbedding.inclusion _ ?_
+  have hZ (y : S.regLocusMap J ⁻¹' 𝒜.regLocusSlice h) :
+      ((y : 𝒜'.regLocus J) : T' J) ∈ kuranishiZeroSet 𝒜'.kuranishi I J :=
+    S.thickeningMap_mem_kuranishiZeroSet_iff.1 (𝒜.mem_regLocusSlice.1 y.property).fst
+  have hc : Continuous fun y : S.regLocusMap J ⁻¹' 𝒜.regLocusSlice h ↦
+      𝒜'.footprintMap h ⟨(y : 𝒜'.regLocus J), hZ y⟩ :=
+    (𝒜'.continuous_footprintMap h).comp
+      ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _)
+  convert (𝒜'.isOpen_regLocus I).preimage hc using 1
+  ext y
+  exact ⟨fun hy ↦ (𝒜'.mem_regLocusSlice.1 hy).snd, fun hy ↦ 𝒜'.mem_regLocusSlice.2 ⟨hZ y, hy⟩⟩
+
+/-- For `I ⊆ J`, the inclusion of the slice of `X'_J^reg` over `X'_I^reg` in the preimage of the
+slice of `X_J^reg` over `X_I^reg`, followed by the restriction of the map `X'_J^reg → X_J^reg` to
+that preimage, is the map of the slices. -/
+theorem restrictPreimage_comp_inclusion_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
+    ((S.regLocusMap J).restrictPreimage (𝒜.regLocusSlice h)).comp
+        (ContinuousMap.inclusion (S.regLocusSlice_subset_preimage_regLocusSlice h)) =
+      S.regLocusSliceMap h :=
+  ContinuousMap.ext fun _ ↦ (rfl)
+
+/-- For `I ⊆ J`, the map of the slices of the regular loci of a shrinking is an open embedding:
+it is the open embedding of the slice of `X'_J^reg` in the preimage of the slice of `X_J^reg`
+(`isOpenEmbedding_inclusion_regLocusSlice`) followed by the restriction of the open embedding
+`X'_J^reg → X_J^reg` to that preimage. -/
+theorem isOpenEmbedding_regLocusSliceMap {I J : Finset A} (h : I ⊆ J) :
+    IsOpenEmbedding (S.regLocusSliceMap h) := by
+  rw [← S.restrictPreimage_comp_inclusion_regLocusSlice h, ContinuousMap.coe_comp]
+  exact ((S.isOpenEmbedding_regLocusMap J).restrictPreimage _).comp
+    (S.isOpenEmbedding_inclusion_regLocusSlice h)
+
+/-- **`s_(J ∖ I) ∘ ι_J` is a normal coordinate of the preimage of the slice.** For `I ⊆ J`, with
+the charts `regLocusChartedSpace` on the regular loci `X'_J^reg` and `X_J^reg`, the extra
+obstruction `s_(J ∖ I)` of `𝒜` composed with the map `X'_J^reg → X_J^reg` of a shrinking is a
+normal coordinate of the preimage of the slice of `X_J^reg` over `X_I^reg`, for the model of
+`X'_J^reg` and that of `X_I^reg`. This composite is the extra obstruction of `𝒜'`
+(`TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`). -/
+theorem isNormalCoordinate_kuranishiSdiff_comp_regLocusMap {I J : Finset A} (h : I ⊆ J) :
+    letI := 𝒜'.regLocusChartedSpace J
+    letI := 𝒜.regLocusChartedSpace J
+    SymplecticGeometry.IsNormalCoordinate
+      (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{w} (𝒜'.regLocusDim J))
+      (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
+      ((fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y) ∘ S.regLocusMap J)
+      (S.regLocusMap J ⁻¹' 𝒜.regLocusSlice h) := by
+  let := 𝒜'.regLocusChartedSpace J
+  let := 𝒜.regLocusChartedSpace J
+  exact (𝒜.isNormalCoordinate_regLocusSlice h).comp_of_finrank_eq
+    (S.isOpenEmbedding_regLocusMap J).isLocalHomeomorph
+    (by rw [𝒜.regLocusDim_eq_regLocusDim 𝒜' J])
 
 /-- For `I ⊆ J`, the map `Z'_J → Z_J` of a shrinking carries the part `W'_IJ` of `Z'_J` over
 `X'_I^reg` into the part `W_IJ` of `Z_J` over `X_I^reg`. -/
