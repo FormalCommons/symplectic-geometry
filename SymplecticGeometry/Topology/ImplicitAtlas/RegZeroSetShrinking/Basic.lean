@@ -267,6 +267,23 @@ theorem regLocusSliceFootprint_regLocusSliceMap {I J : Finset A} (h : I ⊆ J)
     coe_regLocusSliceFootprint_apply, S.thickeningMap_footprintMap_mk]
   simp only [coe_regLocusSliceMap_apply, ImplicitAtlas.Core.Shrinking.coe_regLocusMap_apply]
 
+/-- `regLocusSliceFootprint_regLocusSliceMap` as a square of morphisms of `TopCat`: the map of
+the slices followed by the footprint map of `𝒜` is the footprint map of `𝒜'` followed by the map
+`X'_I^reg → X_I^reg`. -/
+theorem ofHom_regLocusSliceMap_comp_regLocusSliceFootprint {I J : Finset A} (h : I ⊆ J) :
+    ofHom (S.regLocusSliceMap h) ≫ ofHom (𝒜.regLocusSliceFootprint h) =
+      ofHom (𝒜'.regLocusSliceFootprint h) ≫ ofHom (S.regLocusMap I) := by
+  ext y
+  simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom,
+    S.regLocusSliceFootprint_regLocusSliceMap h y]
+
+/-- The square of the inclusions of the slices in the regular loci at `J`, the map of the slices
+and the map `X'_J^reg → X_J^reg` of a shrinking commutes, as a square of morphisms of `TopCat`. -/
+theorem ofHom_regLocusSliceMap_comp_subtypeVal {I J : Finset A} (h : I ⊆ J) :
+    ofHom (S.regLocusSliceMap h) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)) ≫ ofHom (S.regLocusMap J) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _)
+
 /-- For `I ⊆ J`, the slice of `X'_J^reg` over `X'_I^reg` lies in the preimage, under the map
 `X'_J^reg → X_J^reg` of a shrinking, of the slice of `X_J^reg` over `X_I^reg`. -/
 theorem regLocusSlice_subset_preimage_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
