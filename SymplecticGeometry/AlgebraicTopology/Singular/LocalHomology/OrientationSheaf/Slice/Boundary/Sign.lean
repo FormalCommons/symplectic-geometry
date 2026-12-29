@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Rela
 import SymplecticGeometry.Algebra.Category.ModuleCat.Stalk
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
 import SymplecticGeometry.Topology.Sheaves.Stalks
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 
 /-!
 # The slice isomorphism and the boundary maps, up to the sign `(-1) ^ dim F`
@@ -136,7 +137,9 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
   -- A normal slice chart at `z`, and a radius `r` and a neighbourhood `v` of `z` in `C` on which
   -- the product chart is defined and lands in `U`.
   obtain ⟨e, hze, he⟩ := isNormalCoordinate_iff.1 h _ (h.boundarySliceHomeomorph x : C).property
-  obtain ⟨r, hr, v, hv, hrv⟩ := he.exists_closedBall_prod_subset_inter_preimage hze U.isOpen hzU
+  obtain ⟨r, hr, v, hv, hrv⟩ :=
+    e.exists_closedBall_prod_subset_zeroSliceProdChart_source_inter_preimage he.mem_iff_fst_eq_zero
+      hze U.isOpen hzU
   -- A compact neighbourhood `K ⊆ v ∩ i⁻¹ U` of `z` in `C` on which relative classes of
   -- `(C, (C ∖ K) ∪ ∂C)` have boundary classes.
   obtain ⟨K, hK, hKz, hKW, hγex⟩ := exists_isCompact_forall_exists_eq_singularHomologyδOfSubset
