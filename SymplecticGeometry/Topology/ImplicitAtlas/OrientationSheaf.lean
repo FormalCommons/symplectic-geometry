@@ -82,7 +82,10 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   (`SymplecticGeometry.EquivariantStructure.invariantPushforward`), with
   `chartOrientationSheaf_def`, and the description of its sections by
   `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv` and
-  `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`.
+  `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`; the global section
+  `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection` that an invariant section over
+  all of `Z_I` defines, which reads back as that section
+  (`invariantPushforwardObjEquiv_chartOrientationSheafSection`).
 
 As for the equivariant structure, neither local orientability nor the invertibility of the
 orders of the groups `Γ_α` is assumed.
@@ -730,6 +733,43 @@ theorem chartOrientationSheaf_def (I : Finset A) :
       (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforward
         (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) :=
   (rfl)
+
+/-- **The global section of the orientation sheaf of the chart at `I`** that a `Γ_I`-invariant
+section `s` of `o_(X_I^reg) ⊗ o_(E_I)^∨` over the whole regular zero set `Z_I` defines, through
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`. -/
+def chartOrientationSheafSection (I : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤) :
+    (𝒜.chartOrientationSheaf k I).obj.obj (op ⊤) :=
+  (eqToHom (𝒜.chartOrientationSheaf_def k I).symm).hom.app (op ⊤)
+    (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤).symm s)
+
+theorem chartOrientationSheafSection_def (I : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤) :
+    𝒜.chartOrientationSheafSection k I s =
+      (eqToHom (𝒜.chartOrientationSheaf_def k I).symm).hom.app (op ⊤)
+        (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+          (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤).symm s) :=
+  (rfl)
+
+/-- Read back as an element of the invariant submodule, through `chartOrientationSheaf_def` and
+`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`, the section
+`chartOrientationSheafSection 𝒜 k I s` is `s`. -/
+-- Not `@[simp]`: `simp` first rewrites the type of the sections inside the coercion of
+-- `invariantPushforwardObjEquiv` (by `sheafCompose_obj_obj`), and the lemma then no longer matches.
+theorem invariantPushforwardObjEquiv_chartOrientationSheafSection (I : Finset A)
+    (s : (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+      (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤) :
+    (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤
+        ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op ⊤)
+          (𝒜.chartOrientationSheafSection k I s)) = s := by
+  rw [chartOrientationSheafSection_def]
+  simp only [ObjectProperty.eqToHom_hom, eqToHom_app]
+  rw [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, ConcreteCategory.id_apply,
+    LinearEquiv.apply_symm_apply]
 
 /-- **The sections of the orientation sheaf of the chart at `I`.** Let `U` be open in `V_I`
 and `W` its preimage in `Z_I`. A linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the

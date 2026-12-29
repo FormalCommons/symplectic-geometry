@@ -12,8 +12,6 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
-public import SymplecticGeometry.Topology.Sheaves.Pushforward
-public import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!
 # The implicit atlas on the moduli space of stable maps
@@ -50,7 +48,8 @@ complex structure, that is, for families over `PUnit`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §9.2, Definition 9.2.4 and Theorem 9.2.10.
+  pseudo-holomorphic curves*][Pardon2016], §9.2, Definition 9.2.4, Proposition 9.2.6
+  (iii) and Theorem 9.2.10.
 -/
 
 public noncomputable section
@@ -272,29 +271,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
 
-/-- The global section of the orientation sheaf `chartOrientationSheaf 𝒜 k S` of the chart at
-`S` that a `Γ_S`-invariant section `s` of `o_(X_S^reg) ⊗ o_(E_S)^∨` over the whole regular zero
-set `Z_S` defines, through `invariantPushforwardObjEquiv`. -/
-def _root_.TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection
-    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k] (S : Finset A)
-    (s : (𝒜.regZeroSetOrientationEquivariantStructure k S).invariantSubmodule
-      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤) :
-    (𝒜.chartOrientationSheaf k S).obj.obj (Opposite.op ⊤) :=
-  (eqToHom (𝒜.chartOrientationSheaf_def k S).symm).hom.app (Opposite.op ⊤)
-    (((𝒜.regZeroSetOrientationEquivariantStructure k S).invariantPushforwardObjEquiv
-      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤).symm s)
-
-theorem _root_.TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection_def
-    (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k] (S : Finset A)
-    (s : (𝒜.regZeroSetOrientationEquivariantStructure k S).invariantSubmodule
-      (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤) :
-    𝒜.chartOrientationSheafSection k S s =
-      (eqToHom (𝒜.chartOrientationSheaf_def k S).symm).hom.app (Opposite.op ⊤)
-        (((𝒜.regZeroSetOrientationEquivariantStructure k S).invariantPushforwardObjEquiv
-          (TopCat.ofHom (𝒜.regZeroSetFootprint S)) (𝒜.regZeroSetFootprint_restrictAction S) ⊤).symm
-            s) :=
-  (rfl)
-
 /-- **The orientation data** of an implicit atlas with boundary `𝒜`, over a commutative ring `k`:
 for every finite set `S` of indices, a
 `Γ_S`-invariant section `orientation S`, over the whole regular zero set `Z_S`, of the sheaf
@@ -317,6 +293,7 @@ isomorphism on each regular zero set, invariant under the groups and compatible 
 footprint maps, and nothing of how it comes from the linearized operators. The coefficients `k`
 lie in the universe of the atlas, as `chartOrientationSheaf` asks; for the atlases on the moduli
 space of stable maps, that is `Type 1`. -/
+@[ext]
 structure GluingOrientation (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w)
     [CommRing k] : Type w where
   /-- The invariant section of `o_(X_S^reg) ⊗ o_(E_S)^∨` over the regular zero set `Z_S`. -/
@@ -379,9 +356,10 @@ data are units: this is `GluingOrientation.isLocallyOrientable` for the atlas wi
 that `atlas` gives, read through
 `TauCeti.ImplicitAtlas.isLocallyOrientable_toImplicitAtlasWithBoundary_iff`.
 
-In [Pardon2016], proof of Theorem 9.2.10, local orientability is drawn from the canonical
-isomorphism of Proposition 9.2.6 (iii); here the properties of that isomorphism are the hypothesis
-`o`.
+In [Pardon2016], §9.3, the canonical isomorphism of Proposition 9.2.6 (iii) trivializes the
+virtual orientation sheaf of the atlas of Theorem 9.2.10, over every ring in which the orders of
+the groups are units. This theorem differs in that the properties of that isomorphism are the
+hypothesis `o`, over the one ring `k`.
 
 Milestone: *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the local
 orientability of the atlas of the first statement. -/
