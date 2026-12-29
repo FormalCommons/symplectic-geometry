@@ -208,11 +208,7 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
         ((y ν).domain.attachmentPoint (Hl.f ν a.val)) =
           (τ ν j + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) ∧ Tendsto Y atTop (𝓝 z.val) := by
     rintro j z ⟨a, -, rfl, hs, ht⟩
-    obtain ⟨t', ht', htt⟩ := AddCircle.exists_coe_eq_tendsto_of_tendsto
-      (ht ▸ Hl.tendsto_attachmentPoint_snd a)
-    exact ⟨fun ν ↦ ((OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (Hl.f ν a))).1 -
-        τ ν (Hl.i a), t' ν), fun ν ↦ Prod.ext (add_sub_cancel _ _).symm (ht' ν).symm,
-      (hs ▸ Hl.tendsto_attachmentPoint_fst a).prodMk_nhds htt⟩
+    exact Hl.exists_lift_attachmentPoint a hs ht
   choose Y hY hYz using hlift
   have hP (z : ℝ × ℝ) {χ : ℕ → ℕ} (hχ : StrictMono χ) :=
     IsConvergentRoot.comp_strictMono (c₀ := z) hχ
