@@ -120,6 +120,14 @@ theorem isOpenEmbedding_regZeroSetInl (I : Finset A) :
   (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).restrict_of_mem_iff
     (𝒜₁.regLocusInl_mem_regZeroSet_iff 𝒜₂ I)
 
+/-- The square of the inclusions of the regular zero sets in the regular loci and the inclusions
+`Z₁_I → Z_I` and `X₁_I^reg → X_I^reg` commutes. -/
+theorem ofHom_subtypeVal_comp_regLocusInl (I : Finset A) :
+    ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSet I)) ≫ ofHom (𝒜₁.regLocusInl 𝒜₂ I) =
+      ofHom (𝒜₁.regZeroSetInl 𝒜₂ I) ≫
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
+
 /-- The inclusion `Z₁_I → Z_I` intertwines the actions of `Γ_I`, restricted from the regular
 loci. -/
 theorem regZeroSetInl_restrictAction (I : Finset A) (g : (α : I) → Γ α)
@@ -129,18 +137,9 @@ theorem regZeroSetInl_restrictAction (I : Finset A) (g : (α : I) → Γ α)
           (𝒜₁.mapsTo_regLocusAct_regZeroSet I) g x) =
       restrictAction (Y := TopCat.of ((𝒜₁.union 𝒜₂).regLocus I)) ((𝒜₁.union 𝒜₂).regLocusAct I)
         ((𝒜₁.union 𝒜₂).regZeroSet I) ((𝒜₁.union 𝒜₂).mapsTo_regLocusAct_regZeroSet I) g
-        (𝒜₁.regZeroSetInl 𝒜₂ I x) := by
-  refine Subtype.ext ?_
-  rw [coe_regZeroSetInl_apply, restrictAction_apply_coe, restrictAction_apply_coe,
-    coe_regZeroSetInl_apply, regLocusInl_regLocusAct]
-
-/-- The square of the inclusions of the regular zero sets in the regular loci and the inclusions
-`Z₁_I → Z_I` and `X₁_I^reg → X_I^reg` commutes. -/
-theorem ofHom_subtypeVal_comp_regLocusInl (I : Finset A) :
-    ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSet I)) ≫ ofHom (𝒜₁.regLocusInl 𝒜₂ I) =
-      ofHom (𝒜₁.regZeroSetInl 𝒜₂ I) ≫
-        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) :=
-  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
+        (𝒜₁.regZeroSetInl 𝒜₂ I x) :=
+  restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I) _ _
+    (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I) g x
 
 /-- The footprint map `Z_I → V_I` of the union sends the image of a point `x` of `Z₁_I` to the
 image under `Sum.inl` of the footprint of `x` for `𝒜₁`. -/
@@ -352,6 +351,14 @@ theorem isOpenEmbedding_regZeroSetInr (I : Finset A) :
   (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).restrict_of_mem_iff
     (𝒜₁.regLocusInr_mem_regZeroSet_iff 𝒜₂ I)
 
+/-- The square of the inclusions of the regular zero sets in the regular loci and the inclusions
+`Z₂_I → Z_I` and `X₂_I^reg → X_I^reg` commutes. -/
+theorem ofHom_subtypeVal_comp_regLocusInr (I : Finset A) :
+    ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSet I)) ≫ ofHom (𝒜₁.regLocusInr 𝒜₂ I) =
+      ofHom (𝒜₁.regZeroSetInr 𝒜₂ I) ≫
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
+
 /-- The inclusion `Z₂_I → Z_I` intertwines the actions of `Γ_I`, restricted from the regular
 loci. -/
 theorem regZeroSetInr_restrictAction (I : Finset A) (g : (α : I) → Γ α)
@@ -361,18 +368,9 @@ theorem regZeroSetInr_restrictAction (I : Finset A) (g : (α : I) → Γ α)
           (𝒜₂.mapsTo_regLocusAct_regZeroSet I) g x) =
       restrictAction (Y := TopCat.of ((𝒜₁.union 𝒜₂).regLocus I)) ((𝒜₁.union 𝒜₂).regLocusAct I)
         ((𝒜₁.union 𝒜₂).regZeroSet I) ((𝒜₁.union 𝒜₂).mapsTo_regLocusAct_regZeroSet I) g
-        (𝒜₁.regZeroSetInr 𝒜₂ I x) := by
-  refine Subtype.ext ?_
-  rw [coe_regZeroSetInr_apply, restrictAction_apply_coe, restrictAction_apply_coe,
-    coe_regZeroSetInr_apply, regLocusInr_regLocusAct]
-
-/-- The square of the inclusions of the regular zero sets in the regular loci and the inclusions
-`Z₂_I → Z_I` and `X₂_I^reg → X_I^reg` commutes. -/
-theorem ofHom_subtypeVal_comp_regLocusInr (I : Finset A) :
-    ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSet I)) ≫ ofHom (𝒜₁.regLocusInr 𝒜₂ I) =
-      ofHom (𝒜₁.regZeroSetInr 𝒜₂ I) ≫
-        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSet I)) :=
-  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _).symm
+        (𝒜₁.regZeroSetInr 𝒜₂ I x) :=
+  restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I) _ _
+    (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I) g x
 
 /-- The footprint map `Z_I → V_I` of the union sends the image of a point `x` of `Z₂_I` to the
 image under `Sum.inr` of the footprint of `x` for `𝒜₂`. -/
