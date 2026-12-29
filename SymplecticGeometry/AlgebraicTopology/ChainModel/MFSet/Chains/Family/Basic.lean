@@ -411,7 +411,7 @@ theorem intChains_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {n : ℕ}
 
 section Lift
 
-variable {M : Type*} [AddCommGroup M]
+variable {M : Type*} [AddCommMonoid M] [Module ℤ M]
 
 open scoped Classical in
 /-- The `ℤ`-linear map out of the chains of degree `n` of a family that is given by a `ℤ`-linear
