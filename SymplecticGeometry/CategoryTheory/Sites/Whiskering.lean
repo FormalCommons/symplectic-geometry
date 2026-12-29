@@ -292,6 +292,14 @@ theorem sheafComposeMapIso_internalHom_mapIso_op_hom (e : x₁ ≅ y) :
       sheafCompose_map J (pre e.hom) :=
   (rfl)
 
+/-- For an isomorphism `e : x₁ ≅ y`, the inverse of the twist of sheaves along
+`MonoidalClosed.internalHom.mapIso e.op : ihom y ≅ ihom x₁` is precomposition with the inverse of
+`e`: it is `sheafCompose_map J (pre e.inv)`. -/
+theorem sheafComposeMapIso_internalHom_mapIso_op_inv (e : x₁ ≅ y) :
+    (sheafComposeMapIso J (G := ihom y) (G' := ihom x₁) (internalHom.mapIso e.op)).inv =
+      sheafCompose_map J (pre e.inv) :=
+  (rfl)
+
 end Pre
 
 section PreNaturality

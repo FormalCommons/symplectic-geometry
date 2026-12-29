@@ -913,7 +913,7 @@ them fails.
      by the second point. Its second term is that of $(D^+,D^+\setminus Z_K)$
      by excision of the closed set $D\setminus D^+$.
 3. `PartialComplex/Local.lean` (about 300 lines): the local description.
-   - `partialVirtualSliceComplex 𝒜 k d hIJ hJB` and
+   - `partialVirtualSliceComplex 𝒜 k hIJ hJB` and
      `absolutePartialVirtualSliceComplex`: the K-presheaves on `X` of
      $\Gamma_B$-invariant chains of $(E_{B\setminus I}\times Y_{IJ},
      E_{B\setminus I}\times Y_{IJ}\setminus\{0\}\times L_K)$, with Tau

@@ -27,9 +27,7 @@ along `f_C ∘ φ` and along `φ` are then those of
 In the same way, `pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage` is
 `pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage` in this setting: a slice `S` of `T'`
 given with an equation `S = f⁻¹(C)`, a normal coordinate of `S` given with an equation to `ν ∘ f`,
-and a map `S → C` over `f`. It serves the open embeddings of the regular loci of one implicit atlas
-into those of another, such as the summands of a union of atlases, whose regular loci are charted
-on models of equal dimension that are not equal by unfolding.
+and a map `S → C` over `f`.
 
 After substituting the equations, these comparisons are those of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`

@@ -58,10 +58,15 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   finite-dimensional, if `D` maps the graph of `τ` onto the graph of `τ'`, and `Dₐ → D` and
   `τₐ → τ` along a filter `l`, then eventually along `l` the map `Dₐ` sends the graph of `τₐ` onto
   the graph of some `τₐ'`, where `τₐ' → τ'` along `l`.
+* `IsCompact.eventually_forall_exists_map_range_prod_eq`: a version uniform over a compact set of
+  parameters. If `D (t, x₀)` maps the graph of `τ₀` onto a graph for every `t` in a compact `K`,
+  and `D` is continuous at each `(t, x₀)`, then `D (t, x)` maps the graph of `τ` onto a graph for
+  every `t ∈ K` once `(x, τ)` is near `(x₀, τ₀)`.
 
-The last result is proved by conjugating with the swap of the factors and applying Tau Ceti's
-`TauCeti.HadamardPerron.continuousAt_slopeTransform`, which is stated for graphs over the first
-factor.
+The result along a filter is proved by conjugating with the swap of the factors and applying
+Tau Ceti's `TauCeti.HadamardPerron.continuousAt_slopeTransform`, which is stated for graphs over
+the first factor. The uniform version follows from it by the tube lemma
+`IsCompact.eventually_forall_of_forall_eventually`.
 
 ## References
 
@@ -305,5 +310,32 @@ theorem exists_eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ E
       (((hc.tendsto D₀).comp hD).prodMk_nhds hτ)
 
 end ContinuousLinearMap
+
+/-- Let `Eᵤ` be finite-dimensional, `K` a compact subset of a space `T`, and
+`D : T × X → (Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)` continuous at `(t, x₀)` for every `t ∈ K`. If for every
+`t ∈ K` the map `D (t, x₀)` sends the graph `{(τ₀ u, u)}` of `τ₀ : Eᵤ →L[ℝ] Eₛ` onto the graph of
+some linear map, then for all `(x, τ)` near `(x₀, τ₀)` and all `t ∈ K` the map `D (t, x)` sends
+the graph of `τ` onto the graph of some linear map. -/
+theorem IsCompact.eventually_forall_exists_map_range_prod_eq
+    {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ] [NormedAddCommGroup Eᵤ]
+    [NormedSpace ℝ Eᵤ] [FiniteDimensional ℝ Eᵤ]
+    {T X : Type*} [TopologicalSpace T] [TopologicalSpace X] {K : Set T} (hK : IsCompact K)
+    {D : T × X → Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {x₀ : X} {τ₀ : Eᵤ →L[ℝ] Eₛ}
+    (hD : ∀ t ∈ K, ContinuousAt D (t, x₀))
+    (h₀ : ∀ t ∈ K, ∃ τ' : Eᵤ →L[ℝ] Eₛ, Submodule.map (D (t, x₀) : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range (τ₀.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) :
+    ∀ᶠ p : X × (Eᵤ →L[ℝ] Eₛ) in 𝓝 (x₀, τ₀), ∀ t ∈ K, ∃ τ' : Eᵤ →L[ℝ] Eₛ,
+      Submodule.map (D (t, p.1) : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range (p.2.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
+  refine hK.eventually_forall_of_forall_eventually fun t ht ↦ ?_
+  obtain ⟨τ₀', h⟩ := h₀ t ht
+  have hz : Tendsto (fun z : (X × (Eᵤ →L[ℝ] Eₛ)) × T ↦ (z.2, z.1.1)) (𝓝 ((x₀, τ₀), t))
+      (𝓝 (t, x₀)) :=
+    (continuous_snd.prodMk (continuous_fst.comp continuous_fst)).tendsto _
+  obtain ⟨τ', hτ', -⟩ := ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto
+    ((hD t ht).tendsto.comp hz) ((continuous_snd.comp continuous_fst).tendsto _) h
+  exact hτ'.mono fun z hz ↦ ⟨τ' z, hz⟩
 
 end

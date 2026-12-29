@@ -44,7 +44,8 @@ Fixing the parameter at `t = 1_I` gives the slice
 `E_(B ∖ I) × Y_IJ → D_(I,J,B)`, `(e', x) ↦ (e' + s_I(x), 1_I, x)`
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSlice`, with `deformationSlice_apply` and
 `val_deformationSlice_apply`), where `e' + s_I(x)` has coordinates `s_α(x)` for `α ∈ I` and `e'_α`
-for `α ∈ B ∖ I`. It is `Γ_B`-equivariant for the actions above
+for `α ∈ B ∖ I`. It is `Γ_B`-equivariant for the actions above, the one on its domain being
+`TauCeti.ImplicitAtlasWithBoundary.deformationSliceMulAction`
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul`). A point `(e', x)` goes to the support
 `Z_K` of `K ⊆ X` exactly when `e' = 0` and `x` is a zero of `s_J` whose footprint lies in `K`: the
 preimage of `Z_K` is `{0} × L_K`, with `L_K` the points of `W_IJ = regZeroSetSlice hIJ` over `K`
@@ -361,22 +362,66 @@ theorem val_deformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J �
   rw [deformationSlice_apply, val_deformationSpacePosHomeomorph_symm_apply]
   simp
 
-/-- **The slice of the deformation space is `Γ_B`-equivariant.** For `g ∈ Γ_B`, acting on
-`E_(B ∖ I)` by the representations, on the slice `regLocusSlice hIJ ⊆ X_J^reg` through its
-restriction to `Γ_J`, and on `D_(I,J,B)` by `TauCeti.ImplicitAtlas.Core.deformationAction`, the
-slice at `t = 1_I` intertwines the two actions. -/
-theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+variable (𝒜) in
+/-- **The action of `Γ_B` on the domain of the slice** `E_(B ∖ I) × Y_IJ`, for `I ⊆ J ⊆ B`: the
+product of the action on `E_(B ∖ I)` by the representations and of the action on the slice
+`Y_IJ = regLocusSlice hIJ ⊆ X_J^reg` by `Γ_J` through the restriction `Γ_B → Γ_J`. The slice
+`deformationSlice` is equivariant for it (`deformationSlice_smul`). -/
+-- A definition and not an instance: the action needs `J ⊆ B`, which the type does not record.
+@[instance_reducible]
+def deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    MulAction ((α : B) → Γ α) (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
+  letI : MulAction ((α : B) → Γ α) ((α : ↥(B \ I)) → E α) := MulAction.compHom _
+    ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
+      (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset))
+  letI : MulAction ((α : B) → Γ α) (𝒜.regLocus J) :=
+    MulAction.compHom _ ((𝒜.regLocusAct J).comp (Finset.restrict₂MonoidHom Γ hJB))
+  letI : MulAction ((α : B) → Γ α) (𝒜.regLocusSlice hIJ) := SubMulAction.mulAction
+    ⟨𝒜.regLocusSlice hIJ, fun _ _ hx ↦ 𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ hx⟩
+  Prod.mulAction
+
+/-- An element `g` of `Γ_B` acts on `E_(B ∖ I) × Y_IJ` by the representation on the first factor
+and by the action of its restriction to `Γ_J` on the second. -/
+theorem deformationSliceMulAction_smul_def {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
     (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
-    𝒜.deformationSlice hIJ hJB
-        (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    g • q =
+      (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
           (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
         ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) q.2,
-          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ q.2.property⟩) =
-      g • 𝒜.deformationSlice hIJ hJB q := by
+          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ q.2.property⟩) :=
+  -- The second factor acts through `Finset.restrict₂MonoidHom`, which is not exposed, so its
+  -- value is rewritten to `Finset.restrict₂`; the rest is the definition of the action.
+  Prod.ext (rfl) (Subtype.ext (congrArg (fun g' ↦ (𝒜.regLocusAct J g' q.2 : 𝒜.regLocus J))
+    (congrFun (Finset.coe_restrict₂MonoidHom Γ hJB) g)))
+
+variable (𝒜) in
+/-- Each element of `Γ_B` acts continuously on `E_(B ∖ I) × Y_IJ`: by a linear map of the
+finite-dimensional space `E_(B ∖ I)` and by a homeomorphism of `X_J^reg`. -/
+theorem continuousConstSMul_deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    ContinuousConstSMul ((α : B) → Γ α) (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  ⟨fun g ↦ by
+    simp only [deformationSliceMulAction_smul_def]
+    exact (LinearMap.continuous_of_finiteDimensional _ |>.comp continuous_fst).prodMk
+      (((𝒜.regLocusAct J (Finset.restrict₂ hJB g)).continuous.comp
+        (continuous_subtypeVal.comp continuous_snd)).subtype_mk _)⟩
+
+/-- **The slice of the deformation space is `Γ_B`-equivariant.** For `g ∈ Γ_B`, acting on
+`E_(B ∖ I) × Y_IJ` by `deformationSliceMulAction` and on `D_(I,J,B)` by
+`TauCeti.ImplicitAtlas.Core.deformationAction`, the slice at `t = 1_I` intertwines the two
+actions. -/
+theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    𝒜.deformationSlice hIJ hJB (g • q) = g • 𝒜.deformationSlice hIJ hJB q := by
   have h := 𝒜.deformationSpacePosHomeomorph_smul g
     ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm (fun _ ↦ ⟨1, one_pos⟩, q))
   rw [Homeomorph.apply_symm_apply] at h
-  rw [deformationSlice_apply, deformationSlice_apply, ← h, Homeomorph.symm_apply_apply]
+  rw [deformationSliceMulAction_smul_def, deformationSlice_apply, deformationSlice_apply, ← h,
+    Homeomorph.symm_apply_apply]
 
 /-- **The support in the slice.** The preimage of the support `Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under
 the slice at `t = 1_I` is `{0} × L_K`, where `L_K ⊆ regLocusSlice hIJ` is the image of the points
@@ -482,19 +527,14 @@ theorem val_deformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J �
       (𝒜.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB q).val := by
   rw [coe_deformationSlice, Function.comp_apply, coe_inclusion]
 
-/-- **The slice of an implicit atlas is `Γ_B`-equivariant**, for the actions of
-`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul` on `E_(B ∖ I)` and on the slice, and
-for the action of `Γ_B` on the deformation space `D_(I,J,B)` of `𝒜`. -/
+/-- **The slice of an implicit atlas is `Γ_B`-equivariant**, for the action
+`TauCeti.ImplicitAtlasWithBoundary.deformationSliceMulAction` on its domain and for the action of
+`Γ_B` on the deformation space `D_(I,J,B)` of `𝒜`. -/
 theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
     (g : (α : B) → Γ α)
     (q : ((α : ↥(B \ I)) → E α) × 𝒜.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
-    𝒜.deformationSlice hIJ hJB
-        (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
-        ⟨𝒜.toImplicitAtlasWithBoundary.regLocusAct J (Finset.restrict₂ hJB g) q.2,
-          𝒜.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ _
-            q.2.property⟩) =
-      g • 𝒜.deformationSlice hIJ hJB q := by
+    letI := 𝒜.toImplicitAtlasWithBoundary.deformationSliceMulAction hIJ hJB
+    𝒜.deformationSlice hIJ hJB (g • q) = g • 𝒜.deformationSlice hIJ hJB q := by
   refine Subtype.ext ?_
   rw [val_deformationSlice_apply, ImplicitAtlasWithBoundary.deformationSlice_smul,
     deformationSpace_smul_def, deformationSpace_smul_def, val_deformationAction_apply,

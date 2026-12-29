@@ -37,7 +37,7 @@ compatibility of the slice comparisons with the union,
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`. The
 orientation lines of `E_I`, `E_J` and `E_(J∖I)` and their splittings are the same for the union
 and for `𝒜₁`, so the second hypothesis holds with identity changes of the twisting lines. This
-follows `pullback_map_regZeroSetRelabelTwistedOrientationIso_hom_comp_regZeroSetSliceOrientationIso`
+follows `pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`
 (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation`), which does the
 same for a relabelling.
 

@@ -63,6 +63,8 @@ read off as a map on the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.spherePoint_flagPoint_parentDart_of_parent_eq_some`:
   the point of a component at its node toward its parent and the point of the parent toward it
   are one point of the punctured domain.
+* `TrajectoryDomain.exists_parent_eq_none_of_cylinderPoint_mem_nodeSet`: a node at a point of a
+  cylinder is where a component without parent is attached, at the coordinates of that point.
 * `TrajectoryDomain.eq_of_cylinderCoord_attachmentPoint_eq_of_parent_eq_none`: two roots on the
   cylinder of the same index whose points of attachment have the same coordinates are equal.
 * `TrajectoryDomain.injective_of_cylinderCoord_attachmentPoint_eq`: pairwise distinct roots on one
@@ -394,6 +396,31 @@ theorem spherePoint_flagPoint_parentDart_of_parent_eq_none {v : {v // v ∉ rang
   simp only [cylinderCoord_spherePoint, cylinderCoord_cylinderPoint, hp, Prod.mk.injEq] at hc
   rw [heq, cylinderPoint_eq_cylinderPoint_iff]
   exact ⟨hc.1.symm, hc.2.symm⟩
+
+/-- **A node on a cylinder is the node of a root.** If the point `cylinderPoint i p` is a node of
+the domain, then it is the node of a component `v` without parent that is attached to the
+cylinder `i` at a point with the coordinates of `p`, with `t` read modulo `1`. -/
+theorem exists_parent_eq_none_of_cylinderPoint_mem_nodeSet {i : Fin (D.length + 1)}
+    {p : ℝ × ℝ} (h : (D.cylinderPoint i p : GluedCurve D.data) ∈ nodeSet D.data) :
+    ∃ v : {v // v ∉ range D.cylinders}, D.parent v = none ∧ D.attachedIndex v = i ∧
+      OnePoint.cylinderCoord (D.attachmentPoint v) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
+  rw [coe_cylinderPoint, mk_mem_nodeSet_iff, flagPointSet_eq_range] at h
+  obtain ⟨e, he⟩ := h
+  have hs : (serreGraph D.data).src e = D.cylinders i := by
+    rw [serreGraph_src, he]
+  -- The other side of the node is not a cylinder: a node between cylinders sits at `0` or `∞`.
+  have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
+    have h0 := D.snd_flagPoint_eq_zero_or_eq_infty (e := e) ⟨i, hs.symm⟩ ht
+    rw [he] at h0
+    exact h0.elim (fun h0 ↦ Complex.cylinderExp_ne_zero _ (OnePoint.coe_injective h0))
+      (OnePoint.coe_ne_infty _)
+  have hc := D.attachedCylinder_tgt_of_src_mem_range ⟨i, hs.symm⟩ ht
+  refine ⟨⟨_, ht⟩, parent_eq_none_iff_exists.2 ⟨(serreGraph D.data).rev e, ?_, ?_⟩,
+    D.attachedIndex_eq_iff.2 (hc.trans hs), ?_⟩
+  · rw [SerreGraph.src_rev]
+  · rw [SerreGraph.tgt_rev, hc]
+  · rw [D.attachmentPoint_tgt_of_src_mem_range ⟨i, hs.symm⟩ ht, he, OnePoint.cylinderCoord_coe,
+      Complex.cylinderCoord_cylinderExp]
 
 /-- **Distinct roots have distinct cylinder coordinates.** Two components without parent,
 attached to the cylinder of the same index at points with the same cylinder coordinates, are

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HalfSpaceOrSelf
+import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.OrientationPullback
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
@@ -30,19 +30,18 @@ sheaves of the regular loci:
   restriction of the first statement, by
   `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`.
 
-The same holds for `𝒜₂`, with names containing `Inr`. The union and `𝒜₁` have the same
-obstruction spaces and their normal coordinates `s_(J∖I)` agree on the first summand
-(`TauCeti.ImplicitAtlas.kuranishiSdiff_unionKuranishi_inl`), so, unlike the relabelling of
-`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Relabel` and
-`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.ZeroSetRelabel`, whose proofs
-these follow, no identification of twisting lines enters. Where those files use a homeomorphism
-of the slices, these use the open embedding `j_C`: the slice isomorphism is compared along it by
-`IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage`,
-and the comparisons of orientation sheaves around the square of footprint maps by
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm`.
-The regular loci of the union and of `𝒜₁` are charted on models whose dimensions are equal by
-`regLocusDim_eq_regLocusDim` but not by unfolding, which is why those two statements are needed in
-their forms for `HalfSpaceOrSelf` of equal dimensions.
+The same holds for `𝒜₂`, with names containing `Inr`. The statements on the slices of the
+regular loci are the case of the open embeddings `X₁_I^reg → X_I^reg` and `X₁_J^reg → X_J^reg`
+of the general comparison
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso`
+(`SliceNormalOrientation/OrientationPullback.lean`), as `regLocusInlOrientationIso` is
+`regLocusOrientationPullbackIso` along them: the slice `C₁` is the whole preimage of `C`, and the
+normal coordinates `s_(J∖I)` of the union and of `𝒜₁` agree on the first summand
+(`TauCeti.ImplicitAtlas.kuranishiSdiff_unionKuranishi_inl`). The union and `𝒜₁` have the same
+obstruction spaces, so, unlike the relabelling of
+`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.ZeroSetRelabel`, whose proof
+the statements over the regular zeros follow, no identification of twisting lines enters.
 
 ## References
 
@@ -128,52 +127,21 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
             (ofHom (ContinuousMap.subtypeVal (𝒜₁.regLocusSlice h)))).map
             (𝒜₁.regLocusInlOrientationIso 𝒜₂ k J).hom) ≫
       (𝒜₁.regLocusSliceNormalOrientationIso k h).hom := by
-  let := (𝒜₁.union 𝒜₂).regLocusChartedSpace J
-  let := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  let := 𝒜₁.regLocusChartedSpace J
-  let := 𝒜₁.regLocusChartedSpace I
-  have hC := (𝒜₁.union 𝒜₂).isNormalCoordinate_regLocusSlice h
-  have hC₁ := 𝒜₁.isNormalCoordinate_regLocusSlice h
-  let := hC.chartedSpace
-  let := hC₁.chartedSpace
-  -- the slice isomorphisms of the union and of `𝒜₁`, compared along `X₁_J^reg → X_J^reg`
-  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage k
+  rw [regLocusInlOrientationIso_def, regLocusInlOrientationIso_def]
+  exact 𝒜₁.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
+    (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ J)
-    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
+    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
     (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).isLocalHomeomorph
-    (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).symm
-    (funext fun y ↦ by
-      rw [Function.comp_apply, coe_regLocusInl_apply]
-      rw [kuranishi_union]
+    (fun y ↦ by
+      rw [coe_regLocusInl_apply, kuranishi_union]
       exact ImplicitAtlas.kuranishiSdiff_unionKuranishi_inl (s₁ := 𝒜₁.kuranishi)
         (s₂ := 𝒜₂.kuranishi) I J (y : T₁ J))
-    hC₁
-    (𝒜₁.isOpenEmbedding_regLocusSliceInl 𝒜₂ h).isLocalHomeomorph
-    (ContinuousMap.ext fun y ↦ 𝒜₁.coe_regLocusSliceInl_apply 𝒜₂ h y)
-  -- the comparisons of orientation sheaves around the square of the footprint maps
-  have hsq := orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm k
-    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
-    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I) rfl rfl
-    (𝒜₁.regLocusSliceInl 𝒜₂ h) ((𝒜₁.union 𝒜₂).regLocusSliceFootprint h)
-    (𝒜₁.regLocusSliceFootprint h) (𝒜₁.regLocusInl 𝒜₂ I)
-    (𝒜₁.isOpenEmbedding_regLocusSliceInl 𝒜₂ h).isLocalHomeomorph
-    ((𝒜₁.union 𝒜₂).isLocalHomeomorph_regLocusSliceFootprint h)
-    (𝒜₁.isLocalHomeomorph_regLocusSliceFootprint h)
-    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
-    (ConcreteCategory.congr_hom (𝒜₁.ofHom_regLocusSliceInl_comp_regLocusSliceFootprint 𝒜₂ h))
-  rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
-    regLocusInlOrientationIso_def, regLocusInlOrientationIso_def,
-    regLocusOrientationPullbackIso_def, regLocusOrientationPullbackIso_def,
-    ← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-      (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I))
-      (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I)) _
-      (𝒜₁.isLocalHomeomorph_regLocusSliceFootprint h)).hom]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl] at hsq
-  -- the square turns the comparisons along `ψ_C` and `R_I` into the one along `j_C`
-  rw [← hsq, ← Functor.map_comp_assoc]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  exact hsl
+    (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).ge
+    -- the slice of `𝒜₁` is the whole preimage: its inclusion there is a homeomorphism
+    (Homeomorph.setCongr (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).symm).isLocalHomeomorph
+    (ContinuousMap.ext fun y ↦ Subtype.ext (𝒜₁.coe_regLocusSliceInl_apply 𝒜₂ h y).symm)
+    (𝒜₁.regLocusSliceFootprint_regLocusSliceInl 𝒜₂ h)
 
 /-- **The slice comparison over the regular zeros of a union, on the first summand.** For
 `I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `W₁` the
@@ -298,52 +266,21 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
             (ofHom (ContinuousMap.subtypeVal (𝒜₂.regLocusSlice h)))).map
             (𝒜₁.regLocusInrOrientationIso 𝒜₂ k J).hom) ≫
       (𝒜₂.regLocusSliceNormalOrientationIso k h).hom := by
-  let := (𝒜₁.union 𝒜₂).regLocusChartedSpace J
-  let := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  let := 𝒜₂.regLocusChartedSpace J
-  let := 𝒜₂.regLocusChartedSpace I
-  have hC := (𝒜₁.union 𝒜₂).isNormalCoordinate_regLocusSlice h
-  have hC₂ := 𝒜₂.isNormalCoordinate_regLocusSlice h
-  let := hC.chartedSpace
-  let := hC₂.chartedSpace
-  -- the slice isomorphisms of the union and of `𝒜₂`, compared along `X₂_J^reg → X_J^reg`
-  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage k
+  rw [regLocusInrOrientationIso_def, regLocusInrOrientationIso_def]
+  exact 𝒜₂.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
+    (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ J)
-    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
+    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
     (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).isLocalHomeomorph
-    (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).symm
-    (funext fun y ↦ by
-      rw [Function.comp_apply, coe_regLocusInr_apply]
-      rw [kuranishi_union]
+    (fun y ↦ by
+      rw [coe_regLocusInr_apply, kuranishi_union]
       exact ImplicitAtlas.kuranishiSdiff_unionKuranishi_inr (s₁ := 𝒜₁.kuranishi)
         (s₂ := 𝒜₂.kuranishi) I J (y : T₂ J))
-    hC₂
-    (𝒜₁.isOpenEmbedding_regLocusSliceInr 𝒜₂ h).isLocalHomeomorph
-    (ContinuousMap.ext fun y ↦ 𝒜₁.coe_regLocusSliceInr_apply 𝒜₂ h y)
-  -- the comparisons of orientation sheaves around the square of the footprint maps
-  have hsq := orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm k
-    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
-    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I) rfl rfl
-    (𝒜₁.regLocusSliceInr 𝒜₂ h) ((𝒜₁.union 𝒜₂).regLocusSliceFootprint h)
-    (𝒜₂.regLocusSliceFootprint h) (𝒜₁.regLocusInr 𝒜₂ I)
-    (𝒜₁.isOpenEmbedding_regLocusSliceInr 𝒜₂ h).isLocalHomeomorph
-    ((𝒜₁.union 𝒜₂).isLocalHomeomorph_regLocusSliceFootprint h)
-    (𝒜₂.isLocalHomeomorph_regLocusSliceFootprint h)
-    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
-    (ConcreteCategory.congr_hom (𝒜₁.ofHom_regLocusSliceInr_comp_regLocusSliceFootprint 𝒜₂ h))
-  rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
-    regLocusInrOrientationIso_def, regLocusInrOrientationIso_def,
-    regLocusOrientationPullbackIso_def, regLocusOrientationPullbackIso_def,
-    ← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-      (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I))
-      (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I)) _
-      (𝒜₂.isLocalHomeomorph_regLocusSliceFootprint h)).hom]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl] at hsq
-  -- the square turns the comparisons along `ψ_C` and `R_I` into the one along `j_C`
-  rw [← hsq, ← Functor.map_comp_assoc]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  exact hsl
+    (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).ge
+    -- the slice of `𝒜₂` is the whole preimage: its inclusion there is a homeomorphism
+    (Homeomorph.setCongr (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).symm).isLocalHomeomorph
+    (ContinuousMap.ext fun y ↦ Subtype.ext (𝒜₁.coe_regLocusSliceInr_apply 𝒜₂ h y).symm)
+    (𝒜₁.regLocusSliceFootprint_regLocusSliceInr 𝒜₂ h)
 
 /-- **The slice comparison over the regular zeros of a union, on the second summand.** For
 `I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `W₂` the

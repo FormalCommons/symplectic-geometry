@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
-import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
 # The cross ratios of the regluing with an extra point on the plumbed domain
@@ -35,7 +34,9 @@ On the thick domain this is `TreeCurve.eventually_forall_reglueMoveCrossRatios_m
 related by the plumbing at the node of `e` to a point `w'` of the other component
 (`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`,
 `Smooth/Reglue/Related/Basic.lean`), which is in the thick domain and at no node that stays
-(`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`). The
+(`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`); the
+proof takes these steps together from
+`TreeCurve.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain`. The
 cross ratios at `w` are those at `w'` (`TreeCurve.reglueMoveCrossRatios_eq_of_branch`), which lie
 in `moduliSet` by the thick case.
 
@@ -92,24 +93,18 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet_of_mem_regluePlumb
           C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M)) := by
   set p₀ : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) :=
     (0, fun j ↦ y (.inr (.inr j)))
-  have hτ : ∀ᶠ p in 𝓝 p₀, ∀ f, ‖p.1.2 f‖ < 1 :=
-    ((continuous_snd.comp continuous_fst).tendsto p₀).eventually
-      (Pi.eventually_forall_norm_lt one_pos)
-  have hS := (continuous_fst.tendsto p₀).eventually
-    (C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep)
-  filter_upwards [hτ, hS, C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet
-    hyC] with p hτ hS hM v w hw hwP hns z hz
+  have hE := (continuous_fst.tendsto p₀).eventually
+    (C.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain hdet hsep)
+  filter_upwards [hE, C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet
+    hyC] with p hE hM v w hw hwP hns z hz
   by_cases hwT : w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v
   · exact hM v w hw hwT hns z hz
-  obtain ⟨e, w', hv, hτ₀, hr⟩ :=
-    C.exists_regluePlumbingRel_of_notMem_reglueThickDomain hτ hdet hwP hwT
-  obtain ⟨-, hn', hT⟩ := hS v _ e hv rfl hτ₀ w w' hr
-  have hw' : w' ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr
+  obtain ⟨e, w', hv, hτ₀, hr, hw', -, hn', hw'T⟩ := hE v w hwP hwT
   have hz' := (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
   obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
   rw [C.reglueMoveCrossRatios_eq_of_branch hv rfl hz hz'.some_mem y Z p.1.1 p.1.2 p.2 hτ₀
     (hdet _) (hdet _) h1 h1' h]
-  exact hM _ w' hw' (hT.resolve_left hwT) hn' _ hz'.some_mem
+  exact hM _ w' hw' hw'T hn' _ hz'.some_mem
 
 include hy hZ in
 /-- **The regluing with an extra point has the cross ratios of the regluing on the plumbed

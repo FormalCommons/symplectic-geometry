@@ -11,7 +11,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.NodeLocus
-import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
 # Regluing with an extra point off the node locus on the plumbed domain
@@ -39,7 +38,10 @@ plumbing at the node of `e` (`TreeCurve.regluePlumbingRel_mulVec_vecCons_div` an
 `Smooth/Reglue/Related/Basic.lean`). Under separated coordinates one of `w`, `w'` is in the thick
 domain of its component and neither is at a node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`);
-since `w` is not, `w'` is. There the cross ratios of the regluing lie in `moduliSet`
+since `w` is not, `w'` is. For `(σ, τ)` near `(0, 0)` these steps hold with one neighbourhood for
+all `v` and `w`
+(`TreeCurve.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain`, in
+`Smooth/Reglue/Separated.lean`). There the cross ratios of the regluing lie in `moduliSet`
 (`TreeCurve.eventually_forall_reglueMoveCrossRatios_mem_moduliSet`), so the regluing at `w` is the
 one at `w'` (`TreeCurve.reglueMove_eq_of_regluePlumbingRel_of_ne_zero`), and that one is off the
 node locus by the thick case. This gives the statement outside the thick domain
@@ -100,20 +102,12 @@ theorem eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomai
         C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w ∉ nodeLocus (K ⊕ M) := by
   set p₀ : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) :=
     (0, fun j ↦ y (.inr (.inr j)))
-  have hτ : ∀ᶠ p in 𝓝 p₀, ∀ f, ‖p.1.2 f‖ < 1 :=
-    ((continuous_snd.comp continuous_fst).tendsto p₀).eventually
-      (Pi.eventually_forall_norm_lt one_pos)
-  have hS := (continuous_fst.tendsto p₀).eventually
-    (C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep)
-  filter_upwards [hτ, hS, C.eventually_forall_reglueMove_notMem_nodeLocus y hy hZ hC hdet hyC,
+  have hE := (continuous_fst.tendsto p₀).eventually
+    (C.eventually_exists_regluePlumbingRel_of_notMem_reglueThickDomain hdet hsep)
+  filter_upwards [hE, C.eventually_forall_reglueMove_notMem_nodeLocus y hy hZ hC hdet hyC,
     C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet hyC]
-    with p hτ hS hN hM v w hwP hwT
-  -- `w` is in the neck of a glued branch `e` on `v`, so related to a point `w'` across its node.
-  obtain ⟨e, w', hv, hτ₀, hr⟩ :=
-    C.exists_regluePlumbingRel_of_notMem_reglueThickDomain hτ hdet hwP hwT
-  obtain ⟨hn, hn', hT⟩ := hS v _ e hv rfl hτ₀ w w' hr
-  have hw'T := hT.resolve_left hwT
-  have hw' : w' ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr
+    with p hE hN hM v w hwP hwT
+  obtain ⟨e, w', hv, hτ₀, hr, hw', hn, hn', hw'T⟩ := hE v w hwP hwT
   have hz := (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
   have hτ' : p.1.2 ((serreGraph C.data).rev e).1 ≠ 0 := by rwa [serreGraph_rev_fst]
   have heq := C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC (SerreGraph.src_rev _ e)
