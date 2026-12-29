@@ -97,7 +97,7 @@ def cellularChainRealizationSubcomplexLinearEquiv (n : ℕ) :
           {c : RealizationCell K n | c.val.val ∈ M}))).unitsSMul
       fun _ ↦ realizationChainScale R n)
     ((realizationCellEquiv K n).subtypeEquiv
-      (q := (· ∈ {c : RealizationCell K n | c.val.val ∈ M})) mem_realizationSubcomplex_I_iff)
+      (q := (· ∈ {c : RealizationCell K n | c.val.val ∈ M})) (mem_realizationSubcomplex_I K))
 
 variable {K R M}
 

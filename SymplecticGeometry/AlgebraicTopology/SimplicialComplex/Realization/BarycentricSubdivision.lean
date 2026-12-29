@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Vertex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.MapEquiv
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Subdivision.Homeomorph
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderComplex
+import TauCeti.AlgebraicTopology.SimplicialComplex.OrderComplex
 import TauCeti.Order.Chain
 
 /-!
@@ -68,7 +68,7 @@ coordinates.
 complexes, `AbstractSimplicialComplex.mapAffineEquiv_imageComplex_of_map_eq`: Tau Ceti's
 barycentric subdivision is the order complex of the face poset, and the order isomorphism of faces
 that the equivalence of vertices induces carries the order complex of the faces of `K` onto that
-of the faces of `L` (`TauCeti.AbstractSimplicialComplex.map_orderIso_orderComplex`).
+of the faces of `L` (Tau Ceti's `OrderIso.map_orderComplex`).
 
 ## References
 
@@ -411,7 +411,7 @@ theorem mapAffineEquiv_funCongrLeft_coordBarycentricSubdivision
   refine mapAffineEquiv_imageComplex_of_map_eq ?_ _ (funext (funCongrLeft_coordFaceBarycenter h))
   rw [TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision_eq_orderComplex,
     TauCeti.PreAbstractSimplicialComplex.barycentricSubdivision_eq_orderComplex]
-  exact TauCeti.AbstractSimplicialComplex.map_orderIso_orderComplex (faceOrderIsoOfMapEq h)
+  exact (faceOrderIsoOfMapEq h).map_orderComplex
 
 end Relabel
 
