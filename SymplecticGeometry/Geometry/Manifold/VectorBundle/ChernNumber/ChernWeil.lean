@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.CurvatureIntegral
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Associated.Circle.Power
 import SymplecticGeometry.Geometry.Manifold.GroupAction.CharacterLine
-import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
 import TauCeti.Topology.VectorBundle.Associated.LinearMap
 import TauCeti.Topology.VectorBundle.Associated.Circle.Character
 import SymplecticGeometry.Analysis.InnerProductSpace.Basic

@@ -549,7 +549,7 @@ theorem pullbackPushforwardUnit_app_comp_homEquiv_symm_app (f : X ⟶ Y) {F : Y.
 /-- Tau Ceti's `stalkPullbackIso`, from the stalk of `F` at `f x` to that of `f^* F` at `x`, sends
 the germ at `f x` of a section `s` of `F` over `U` to the germ at `x` of the image of `s` in
 `f^* F` over `f⁻¹ U` under the unit `F ⟶ f_* f^* F`. This is Tau Ceti's
-`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_germ`, read from left to right, with
+`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_germ`, read from right to left, with
 the unit written as `pullbackPushforwardUnit`. -/
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
