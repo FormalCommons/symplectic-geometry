@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Mark
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
 import SymplecticGeometry.Analysis.Normed.Module.Sphere
 
