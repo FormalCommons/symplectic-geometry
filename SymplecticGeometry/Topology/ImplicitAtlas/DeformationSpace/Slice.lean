@@ -132,6 +132,15 @@ theorem mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ 
     p ∈ 𝒜.deformationSpacePos hIJ hJB ↔ ∀ α : I, 0 < p.val.2.1 ⟨α, hJB (hIJ α.property)⟩ :=
   Iff.rfl
 
+/-- A point of `D_(I,J,B)` lies outside the positive part `D⁺` exactly when it lies on a face:
+its parameter `t_α` vanishes for some `α ∈ I`, since `t ≥ 0` on `D_(I,J,B)`. -/
+theorem notMem_deformationSpacePos_iff {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    {p : 𝒜.deformationSpace I hJB} :
+    p ∉ 𝒜.deformationSpacePos hIJ hJB ↔ ∃ α : I, p.val.2.1 ⟨α, hJB (hIJ α.property)⟩ = 0 := by
+  simp only [mem_deformationSpacePos, not_forall, not_lt]
+  exact exists_congr fun α ↦ ⟨fun h ↦ h.antisymm ((mem_deformationSpace.1 p.property).1 _),
+    fun h ↦ h.le⟩
+
 variable (𝒜) in
 /-- The positive part `D⁺` is open in `D_(I,J,B)`. -/
 theorem isOpen_deformationSpacePos {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :

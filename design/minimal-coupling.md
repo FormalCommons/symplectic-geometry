@@ -46,12 +46,12 @@ Tau Ceti `c9d170eed5a8`.
   whose homeomorphism is Mathlib's `iccHomeoI a b`, with
   `IsSmoothFamily.comp`.
 - **The generator and the sign.** The page's circle has period one, so its
-  generator is $\xi_1=2\pi\cdot$`circleLieGenerator`, as *Group actions,
+  generator is $\xi_1=2\pi\cdot$`circleGroupLieAlgebraGenerator`, as *Group actions,
   moment maps and periods* in `DESIGN.md` says, and its fundamental vector
   field on the total space is
-  $X=2\pi\cdot$`rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator`;
+  $X=2\pi\cdot$`rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator`;
   on the product it is $(X,0)$. A merged connection form `α` has
-  `α(X_gen) = 1` for the field $X_{\mathrm{gen}}$ of `circleLieGenerator`,
+  `α(X_gen) = 1` for the field $X_{\mathrm{gen}}$ of `circleGroupLieAlgebraGenerator`,
   so the page's connection forms, with value $1$ on $X$, are
   $(2\pi)^{-1}$ times the library's, as part 39 of `DESIGN.md` notes. The
   page's Hamiltonian sign is $\iota_X\omega=-d\lambda$, written out as it

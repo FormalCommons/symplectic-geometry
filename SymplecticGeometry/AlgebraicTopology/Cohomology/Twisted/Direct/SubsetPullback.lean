@@ -31,7 +31,7 @@ identification `eqToHom` of their cochain complexes commutes with restriction
 More generally, for a continuous map `f : Y ⟶ X` and subsets `A` of `X` and `B` of `Y` with
 `B ⊆ f ⁻¹' A`, `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback` pulls the cochains of
 `A` with values in `L` back to cochains of `B` with values in the pullback of `L` along `f`,
-along the restriction `TopCat.restrictOfSubsetPreimage f h` of `f`. It commutes with the
+along the restriction `TopCat.restrictMapsTo` of `f`. It commutes with the
 coefficient maps of a morphism of local systems, with the restrictions between subsets on
 both sides and with the identifications `eqToHom` of equal subsets
 (`restrictCochainComplexPullback_comp_eqToHom`), is the restriction between subsets for `f = 𝟙 X`,
@@ -157,15 +157,15 @@ variable {L} {Y : TopCat.{v}} (f : Y ⟶ X)
 variable (L) in
 /-- Pullback of cochains with values in `L` along a continuous map `f : Y ⟶ X`, from a subset `A`
 of `X` to a subset `B` of `Y` that `f` maps into `A`: pullback along the restriction
-`TopCat.restrictOfSubsetPreimage f h` of `f`, read in the restriction to `B` of the pullback of
+`TopCat.restrictMapsTo` of `f`, read in the restriction to `B` of the pullback of
 `L` along `f`.
 For `f = 𝟙 X` it is `subsetCochainComplexPullback` up to the identification of `L` with its
 pullback along the identity (`restrictCochainComplexPullback_id`). -/
 noncomputable def restrictCochainComplexPullback {A : Set X} {B : Set Y} (h : B ⊆ f ⁻¹' A) :
     restrictCochainComplex L A ⟶ restrictCochainComplex ((pullback f.hom).obj L) B :=
-  cochainComplexPullback (TopCat.restrictOfSubsetPreimage f h) _ ≫
+  cochainComplexPullback (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h)) _ ≫
     cochainComplexCoefficientMap
-      ((pullbackCompIso (TopCat.restrictOfSubsetPreimage f h).hom
+      ((pullbackCompIso (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h)).hom
         (ContinuousMap.subtypeVal A)).inv.app L) ≫
     cochainComplexCoefficientMap
       ((pullbackCompIso (X := TopCat.of ↥B) (ContinuousMap.subtypeVal B) f.hom).hom.app L)
@@ -179,10 +179,12 @@ lemma restrictCochainComplexPullback_eval {A : Set X} {B : Set Y} (h : B ⊆ f �
     (c : (restrictCochainComplex L A).X n) (σ : (TopCat.toSSet.obj (TopCat.of ↥B)) _⦋n⦌) :
     @Eq (((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).obj
         (initialVertex
-          ((TopCat.toSSet.map (TopCat.restrictOfSubsetPreimage f h)).app (Opposite.op ⦋n⦌) σ)))
+          ((TopCat.toSSet.map (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h))).app
+            (Opposite.op ⦋n⦌) σ)))
       (cochainComplexEval _ n σ ((restrictCochainComplexPullback L f h).f n c))
       (cochainComplexEval _ n
-        ((TopCat.toSSet.map (TopCat.restrictOfSubsetPreimage f h)).app _ σ) c) := by
+        ((TopCat.toSSet.map (TopCat.restrictMapsTo f ((Set.mapsTo_preimage f A).mono_left h))).app
+          _ σ) c) := by
   rw [restrictCochainComplexPullback, HomologicalComplex.comp_f, ModuleCat.comp_apply,
     HomologicalComplex.comp_f, ModuleCat.comp_apply]
   refine (cochainComplexCoefficientMap_eval _ n _ σ).trans ?_
@@ -246,7 +248,7 @@ lemma subsetCochainComplexPullback_comp_restrictCochainComplexPullback {A A' : S
   refine cochainComplex_ext _ fun σ ↦ ?_
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, restrictCochainComplexPullback_eval,
     subsetCochainComplexPullback_eval, restrictCochainComplexPullback_eval]
-  -- `rw [← TopCat.restrictOfSubsetPreimage_comp_ofHom_inclusion]` fails here, since the type of
+  -- `rw [← TopCat.restrictMapsTo_comp_ofHom_inclusion]` fails here, since the type of
   -- the value of a cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 
@@ -261,7 +263,7 @@ lemma restrictCochainComplexPullback_comp_subsetCochainComplexPullback {A : Set 
   refine cochainComplex_ext _ fun σ ↦ ?_
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, subsetCochainComplexPullback_eval,
     restrictCochainComplexPullback_eval, restrictCochainComplexPullback_eval]
-  -- `rw [← TopCat.ofHom_inclusion_comp_restrictOfSubsetPreimage]` fails here, since the type of
+  -- `rw [← TopCat.ofHom_inclusion_comp_restrictMapsTo]` fails here, since the type of
   -- the value of a cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 
@@ -291,7 +293,7 @@ lemma restrictCochainComplexPullback_id {A B : Set X} (h : B ⊆ A) :
   refine (restrictCochainComplexPullback_eval _ _ n c σ).trans
     (Eq.trans ?_ (ModuleCat.id_apply _ _).symm)
   rw [subsetCochainComplexPullback_eval]
-  -- `rw [TopCat.restrictOfSubsetPreimage_id]` finds the map here, but its motive is not type
+  -- `rw [TopCat.restrictMapsTo_id]` finds the map here, but its motive is not type
   -- correct, since the type of the value of a cochain depends on the simplex; that lemma holds by
   -- `rfl`, and so does this.
   rfl
@@ -318,7 +320,7 @@ lemma restrictCochainComplexPullback_comp {Z : TopCat.{v}} (g : X ⟶ Z)
     (Eq.trans ?_ (restrictCochainComplexPullback_eval (L := (pullback g.hom).obj L) f hC n
       ((restrictCochainComplexPullback L g hB).f n c) σ).symm))
   rw [restrictCochainComplexPullback_eval]
-  -- `rw [TopCat.restrictOfSubsetPreimage_comp]` fails here, since the type of the value of a
+  -- `rw [TopCat.restrictMapsTo_comp]` fails here, since the type of the value of a
   -- cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
 

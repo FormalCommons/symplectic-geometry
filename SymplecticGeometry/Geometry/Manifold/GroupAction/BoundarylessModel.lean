@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.ModelTransport.Interior
 public import TauCeti.Geometry.Lie.FundamentalVectorField
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 
 /-!

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.ChainLimit
+import SymplecticGeometry.Order.Filter.AtTopBot.Sigma
 
 /-!
 # The points of a sequence of trajectories on the levels of a bubbling limit
@@ -146,28 +147,12 @@ theorem eventually_levelPoint_ne
       have := congrArg (fun z : (y ν).domain.punctured ↦ (y ν).domain.cylinderCoord z) hpp'
       simp only [cylinderCoord_levelPoint, Prod.mk.injEq] at this
       exact hν this.1
-    have hne : h.lev i ≠ h.lev i' := h.lev.injective.ne hii'
-    generalize h.lev i = a, h.lev i' = a' at hr hne
-    obtain ⟨r, j⟩ := a
-    obtain ⟨r', j'⟩ := a'
-    obtain rfl : r = r' := hr
-    have hj : j ≠ j' := fun hjj' ↦ hne (hjj' ▸ rfl)
-    rcases hj.lt_or_gt with hlt | hlt
-    · filter_upwards [(hc r j j' hlt).eventually_gt_atTop (p.1 - p'.1)] with ν hν
-      linarith
-    · filter_upwards [(hc r j' j hlt).eventually_gt_atTop (p'.1 - p.1)] with ν hν
-      linarith
+    filter_upwards [(tendsto_abs_sub_atTop_of_ne_of_fst_eq hc (h.lev.injective.ne hii')
+      hr).eventually_gt_atTop |p.1 - p'.1|] with ν hν hpp'
+    rw [show c (h.lev i).1 (h.lev i).2 ν - c (h.lev i').1 (h.lev i').2 ν = p'.1 - p.1 by linarith,
+      abs_sub_comm] at hν
+    exact hν.false
   · exact .of_forall (h.levelPoint_ne_of_fst_ne hr p p')
-
-/-- The points `p` whose image in `ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`
-lie off the translates of the bubbling points `h.Z i`, where the level converges. -/
-theorem setOf_notMem_Z_subset (i : Fin (B.k + 1)) :
-    {p : ℝ × ℝ | (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i} ⊆
-      {p : ℝ × ℝ | (p.1, Int.fract p.2) ∉ h.Z i} := by
-  intro p hp hZ
-  refine hp ?_
-  rw [h.Z_eq i, Finset.mem_image]
-  exact ⟨_, Finset.mem_union_left _ hZ, by rw [AddCircle.coe_fract]⟩
 
 /-- **The maps converge at the points of a level.** If the image of `p` in `ℝ × ℝ/ℤ` is not a
 point of attachment of the level `i` of `B`, then the maps of the `y ν` at the points of `p` on
