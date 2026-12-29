@@ -464,6 +464,18 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ} (g : (Y.cellMapFam
   exact Family.chainsPushforward_f_chainsLof R _ g
 
 variable (R) in
+/-- The map of chains over `R` induced by a morphism of MF-sets `f` sends `r ⊗ z` in the summand
+of a generator `g` to `r ⊗` the transport of `z` along `f.iso g.idx`, in the summand of the image
+of `g` under `f`. -/
+theorem chainsPushforward_f_chainsLof_tmul (f : Y ⟶ Z) {n : ℕ}
+    (g : (Y.cellMapFamily X).Generator n) (r : R) (z : (Y.cell g.idx).orientation ⊤) :
+    ((chainsPushforward X R f).f n).hom (Family.chainsLof R g (r ⊗ₜ z)) =
+      Family.chainsLof R (CellMapFamily.pushforward f g)
+        (r ⊗ₜ PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
+  rw [← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
+    LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
+
+variable (R) in
 /-- The base change of the map of chains over `ℤ` induced by a morphism of MF-sets `f`, which is
 the map of chains over `R` (`SymplecticGeometry.MFSet.chainsPushforward_f`), sends an element of
 the summand of a generator `g` to its image under the base change of the transport of
