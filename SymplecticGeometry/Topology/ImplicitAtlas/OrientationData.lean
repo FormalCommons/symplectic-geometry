@@ -34,7 +34,7 @@ Let `𝒜` be an implicit atlas with boundary and `k` a commutative ring. This f
 
 The global sections of the chart orientation sheaves that orientation data define are compatible
 under `chartOrientationSheafIso`
-(`OrientationData.chartOrientationSheafIso_chartOrientationSheafSection`) and freely generate
+(`OrientationData.isCompatibleChartSectionFamily`) and freely generate
 every stalk (`OrientationData.bijective_smul_germ_chartOrientationSheafSection`), the two
 hypotheses of `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfChartSection`.
 
@@ -122,25 +122,18 @@ theorem OrientationData.isLocallyOrientable (o : OrientationData 𝒜 k) [Nontri
     (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) : 𝒜.IsLocallyOrientable :=
   𝒜.isLocallyOrientable_of_invariant_section k hΓ o.orientation o.span_germ_orientation
 
-/-- The global sections of the chart orientation sheaves that orientation data define are
-compatible under `chartOrientationSheafIso`, in the form that
+/-- The global sections of the chart orientation sheaves that orientation data define form a
+compatible family (`IsCompatibleChartSectionFamily`), the hypothesis that
 `virtualOrientationSheafIsoOfChartSection` asks for: this is the field
 `chartOrientationSheafIso_orientation`, without the identification of the sections of the
 pushforward along `footprintInterIso` and without the restriction to the preimage of the whole
 overlap. -/
-theorem OrientationData.chartOrientationSheafIso_chartOrientationSheafSection
-    (o : OrientationData 𝒜 k) {S S' : Finset A} (h : S ⊆ S') :
-    (𝒜.chartOrientationSheafIso k h).hom.hom.app (Opposite.op ⊤)
-        (eqToHom ((𝒜.footprintInter S S').sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k S) ⊤).symm
-          ((𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
-            (𝒜.chartOrientationSheafSection k S (o.orientation S)))) =
-      eqToHom (TopCat.Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso S S').hom
-          ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).symm
-        (eqToHom ((𝒜.footprintInter S' S).sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k S') _).symm
-          ((𝒜.chartOrientationSheaf k S').obj.map (homOfLE le_top).op
-            (𝒜.chartOrientationSheafSection k S' (o.orientation S')))) := by
+theorem OrientationData.isCompatibleChartSectionFamily (o : OrientationData 𝒜 k) :
+    𝒜.IsCompatibleChartSectionFamily k
+      fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S) := by
+  rw [isCompatibleChartSectionFamily_def]
+  intro S S' h
+  rw [isCompatibleChartSection_def]
   have h' := congrArg (TopCat.Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso S S').hom
     ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).inv
     (o.chartOrientationSheafIso_orientation h)
@@ -163,8 +156,7 @@ theorem OrientationData.bijective_smul_germ_chartOrientationSheafSection
     Function.Bijective fun c : k ↦ c • (𝒜.chartOrientationSheaf k S).presheaf.germ ⊤ y trivial
       (𝒜.chartOrientationSheafSection k S (o.orientation S)) :=
   𝒜.bijective_smul_germ_chartOrientationSheaf k ⊤ _ (fun z _ ↦ by
-    rw [← chartOrientationSheafObjEquiv_apply,
-      chartOrientationSheafObjEquiv_chartOrientationSheafSection]
+    rw [chartOrientationSheafObjEquiv_chartOrientationSheafSection]
     exact o.span_germ_orientation S z) y trivial
 
 /-- **The trivialization of the virtual orientation sheaf by orientation data.** Orientation data
@@ -189,14 +181,14 @@ noncomputable def OrientationData.virtualOrientationSheafIso (o : OrientationDat
         (ModuleCat.of k k) ≅ 𝒜.virtualOrientationSheaf k :=
   𝒜.virtualOrientationSheafIsoOfChartSection k
     (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
-    (fun _ _ h ↦ o.chartOrientationSheafIso_chartOrientationSheafSection h)
+    o.isCompatibleChartSectionFamily
     o.bijective_smul_germ_chartOrientationSheafSection
 
 theorem OrientationData.virtualOrientationSheafIso_def (o : OrientationData 𝒜 k) :
     o.virtualOrientationSheafIso =
       𝒜.virtualOrientationSheafIsoOfChartSection k
         (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
-        (fun _ _ h ↦ o.chartOrientationSheafIso_chartOrientationSheafSection h)
+        o.isCompatibleChartSectionFamily
         o.bijective_smul_germ_chartOrientationSheafSection :=
   (rfl)
 
