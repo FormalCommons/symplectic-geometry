@@ -13,7 +13,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.SymplecticVectorField
 public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.TopForm
 import SymplecticGeometry.Geometry.Manifold.DeRham.CompactSupport
 import SymplecticGeometry.Geometry.Manifold.DeRham.PoincarePairing.Nondegenerate
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Average
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Pow
 import SymplecticGeometry.Geometry.Manifold.GroupAction.InvariantForm

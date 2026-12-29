@@ -120,7 +120,7 @@ These settle the questions that `DESIGN.md` leaves to this file.
    `σ`, and not a connected `M`.
 
 2. **Initial pieces of a diffeotopy.** For `T : unitInterval`,
-   `Φ.truncate T` is the diffeotopy $t\mapsto\phi_{Tt}$, the
+   `Φ.initialPart T` is the diffeotopy $t\mapsto\phi_{Tt}$, the
    reparametrization `Φ.reparam` along $s\mapsto Ts$. Its flux is the flux
    of $\phi$ up to time $T$; in period coordinates it is
    $\int_0^T\langle[\iota_{X_t}\sigma],c_i\rangle\,dt$ (from
@@ -190,9 +190,9 @@ These settle the questions that `DESIGN.md` leaves to this file.
 
 New files of the library, with the topic of each:
 
-- `Geometry/Diffeomorphism/Diffeotopy/Truncate.lean`: `Diffeotopy.truncate`
-  and its API, including the truncations of `trans`, `symm` and
-  `orderedGlobalFlowDiffeotopy`, and the velocity of a truncation.
+- `Geometry/Diffeomorphism/Diffeotopy/Truncate.lean`: the truncations of
+  `orderedGlobalFlowDiffeotopy`, and the velocity of a truncation, for Tau
+  Ceti's `Diffeotopy.initialPart`.
 - `Geometry/Manifold/SmoothSingular/Rectangle.lean`: rectangle integrals of
   closed two-forms over doubly periodic maps are periods on
   $H_2(M;\mathbb Z)$.
@@ -208,17 +208,13 @@ finds), as `AGENTS.md` asks.
 
 ## Definitions and their API
 
-- `TauCeti.Diffeotopy.truncate (Φ : Diffeotopy J ∞ M) (T : unitInterval) :
-  Diffeotopy J ∞ M`, defined as `Φ.reparam` along $s\mapsto Ts$, with
-  `truncate_def`, `truncate_apply` (`Φ.truncate T (t, x) = Φ (T * t, x)`,
-  `@[simp]`), `timeSlice_truncate`, `final_truncate`
-  (`(Φ.truncate T).final = Φ.timeSlice T`), `truncate_one`,
-  `truncate_zero` (`= refl`), `truncate_trans`, `truncate_symm`,
-  `truncate_orderedGlobalFlowDiffeotopy` (the ordered flow with times
-  $t\mapsto A_i(Tt)$), and `velocity_truncate`
-  ($T\cdot X_{Tt}$, with `smoothVelocity_truncate`).
+- The truncation is Tau Ceti's `TauCeti.Diffeotopy.initialPart`, with its
+  API there. The library adds
+  `initialPart_orderedGlobalFlowDiffeotopy` (the ordered flow with times
+  $t\mapsto A_i(Tt)$), and `velocity_initialPart`
+  ($T\cdot X_{Tt}$, with `smoothVelocity_initialPart`).
 
-No other definition is added: the flux group, the endpoint flux and
+No definition is added: the flux group, the endpoint flux and
 $\mathrm{Ham}$ are Tau Ceti's.
 
 ## Main results
@@ -228,13 +224,13 @@ Throughout, `[FiniteDimensional ℝ E] [J.Boundaryless] [T2Space M]
 
 `Flux/Truncate.lean`:
 
-- `TauCeti.Diffeotopy.homologyPeriod_flux_truncate`: for `Φ` preserving
+- `TauCeti.Diffeotopy.homologyPeriod_flux_initialPart`: for `Φ` preserving
   `σ` at every time and an integral class $c\in H_1(M;\mathbb Z)$,
-  `deRhamCohomology.homologyPeriod ((Φ.truncate T).flux σ _) c` is the
+  `deRhamCohomology.homologyPeriod ((Φ.initialPart T).flux σ _) c` is the
   integral over $[0,T]$ of the period (`homologyPeriodHom`) of
   `σ.interiorₗ (Φ.smoothVelocity t)` on $c$. No compactness.
-- `TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_truncate_eq_zero`: `Φ`
-  preserving `σ` at every time, with `(Φ.truncate T).flux σ _ = 0` for
+- `TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_initialPart_eq_zero`: `Φ`
+  preserving `σ` at every time, with `(Φ.initialPart T).flux σ _ = 0` for
   every `T`, is `IsHamiltonian σ`.
 
 Theorem 10.2.5 and the kernel of the endpoint flux are Tau Ceti's (see
@@ -291,8 +287,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
 1. **Truncations of diffeotopies.** `Diffeotopy/Truncate.lean`, all of
    it. About 250 lines. No blockers.
 2. **Fluxes of initial pieces and the Hamiltonian criterion.** In
-   `Flux/Truncate.lean`: `homologyPeriod_flux_truncate` and
-   `isHamiltonian_of_forall_flux_truncate_eq_zero`. About 250 lines.
+   `Flux/Truncate.lean`: `homologyPeriod_flux_initialPart` and
+   `isHamiltonian_of_forall_flux_initialPart_eq_zero`. About 250 lines.
    Blocked by 1.
 3. **Theorem 10.2.5 and the kernel of the endpoint flux.** Now Tau Ceti's
    `exists_isHamiltonian_homotopicWith_of_flux_eq_zero`,

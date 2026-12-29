@@ -948,7 +948,7 @@ issues, in an order where each issue's blockers come before it.
    `SymplecticGeometry.IsCircleConnectionForm α` for a smooth real 1-form on the
    total space, invariant under the action and equal to $1$ on the
    fundamental vector field of $1$ (`TauCeti.rightFundamentalVectorField` of
-   `SymplecticGeometry.circleLieGenerator`, the velocity of `Circle.exp` at
+   `TauCeti.circleGroupLieAlgebraGenerator`, the velocity of `Circle.exp` at
    $0$, defined in `Geometry/Lie/Exponential/Circle.lean`, at the place of the
    Tau Ceti file of the same name, with the lemma that Tau Ceti's
    `circleExpGenerator` corresponds to it). Its curvature `IsCircleConnectionForm.curvature

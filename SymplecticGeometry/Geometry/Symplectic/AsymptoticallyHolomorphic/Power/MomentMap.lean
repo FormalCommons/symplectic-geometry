@@ -43,8 +43,8 @@ the bundle `SymplecticGeometry.PowerBundle P k`.
   `TauCeti.SymplecticForm.isEquivariantMomentMap_linearActionMomentMap`.
 
 With this sign, Weinstein's form `σ + d ⟨μ, A⟩` is `σ + d ((k r² / 2) α)` for a connection form `A`
-whose coordinate along `circleLieGenerator` is `α` (the coordinate along `ξ₁ = 2π • ξ₀` is
-`α / (2π)`), where `r = ‖z‖`.
+whose coordinate along `TauCeti.circleGroupLieAlgebraGenerator` is `α` (the coordinate along `ξ₁ =
+2π • ξ₀` is `α / (2π)`), where `r = ‖z‖`.
 
 ## Main definitions
 
@@ -115,11 +115,11 @@ theorem momentMap_apply_circlePeriodOneGenerator (z : 𝕃 k) :
     momentMap k z circlePeriodOneGenerator = π * k * ‖z‖ ^ 2 := by
   rw [momentMap_apply, circlePeriodOneCoord_circlePeriodOneGenerator, mul_one]
 
-/-- The moment map pairs with `circleLieGenerator` to `k ‖z‖² / 2`. -/
+/-- The moment map pairs with `TauCeti.circleGroupLieAlgebraGenerator` to `k ‖z‖² / 2`. -/
 @[simp]
-theorem momentMap_apply_circleLieGenerator (z : 𝕃 k) :
-    momentMap k z circleLieGenerator = k * ‖z‖ ^ 2 / 2 := by
-  rw [momentMap_apply, circlePeriodOneCoord_circleLieGenerator]
+theorem momentMap_apply_circleGroupLieAlgebraGenerator (z : 𝕃 k) :
+    momentMap k z circleGroupLieAlgebraGenerator = k * ‖z‖ ^ 2 / 2 := by
+  rw [momentMap_apply, circlePeriodOneCoord_circleGroupLieAlgebraGenerator]
   field_simp
 
 variable (k) in

@@ -8,9 +8,10 @@ module
 public import Mathlib.Algebra.Homology.Homotopy
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Homotopy
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Simplicial
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ToSimplicial
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.FromSimplicial
 import TauCeti.Algebra.Homology.Homotopy
 
@@ -23,9 +24,11 @@ MF-set `triangulationCylinder`, for the assignment by dimension `simplicialAssig
 standard triangulation `SymplecticGeometry.MFSet.simplicialTriangulation`, with ends `f` and `g`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_simplicialTriangulation_hom`).
 
-The cylinder homotopy `SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy` of the
-standard triangulation goes from its chain map `chainsToSimplicial` followed by the pushforward
-along the end `1` to the pushforward along the end `0`. That chain map is the identity
+The families of continuous maps from the cells have cylinder data for the standard triangulation
+(`SymplecticGeometry.MFSet.cellMapFamilyCylinderData`), and their cylinder homotopy
+`SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` goes from the chain map
+`chainsToSimplicial` of the standard triangulation followed by the pushforward along the end `1`
+to the pushforward along the end `0`. That chain map is the identity
 (`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial_simplicialTriangulation`), so this is
 a homotopy between the pushforwards along the two ends: the prism homotopy of the simplices
 (`SymplecticGeometry.MFSet.simplicialCylinderHomotopy`). Composing it with the pushforward along
@@ -84,8 +87,9 @@ variable (X R) in
 homotopy between the pushforwards along the two ends `triangulationCylinderι₀` and
 `triangulationCylinderι₁` of the cylinder MF-set of the standard triangulation
 `SymplecticGeometry.MFSet.simplicialTriangulation`, given by the cylinder homotopy
-`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy` of that triangulation, whose chain
-map `chainsToSimplicial` is the identity. -/
+`SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` of the cylinder data
+`SymplecticGeometry.MFSet.cellMapFamilyCylinderData` of that triangulation, whose chain map
+`chainsToSimplicial` is the identity. -/
 def simplicialCylinderHomotopy :
     Homotopy
       (chainsPushforward X R
@@ -95,31 +99,48 @@ def simplicialCylinderHomotopy :
         (triangulationCylinderι₁
             (simplicialTriangulation.{u}.simplicialAssignment
               isOrdered_simplicialTriangulation))) :=
-  (simplicialTriangulation.chainsCylinderHomotopy X R isOrdered_simplicialTriangulation).symm.trans
-    (Homotopy.ofEq (by rw [Triangulation.chainsToSimplicial_simplicialTriangulation,
-      Category.id_comp]))
+  (Homotopy.ofEq (by
+    rw [cellMapFamilyCylinderData_ψ₀, Family.chainsPushforward_cellMapFamilyHomOver])).trans <|
+    ((cellMapFamilyCylinderData X (simplicialTriangulation.{u}.simplicialAssignment
+        isOrdered_simplicialTriangulation)).chainsCylinderHomotopy
+          isOrdered_simplicialTriangulation R).symm.trans <|
+      Homotopy.ofEq (by
+        rw [cellMapFamilyCylinderData_ψ₁, Family.chainsPushforward_cellMapFamilyHomOver,
+          ← Triangulation.chainsToSimplicial_def,
+          Triangulation.chainsToSimplicial_simplicialTriangulation, Category.id_comp])
 
 variable (X R) in
-/-- The components of the prism homotopy are those of the cylinder homotopy of the standard
-triangulation, with the opposite sign. -/
+/-- The components of the prism homotopy are those of the cylinder homotopy of the cylinder data
+of the families of continuous maps for the standard triangulation, with the opposite sign. -/
 theorem simplicialCylinderHomotopy_hom (i j : ℕ) :
     (simplicialCylinderHomotopy X R).hom i j =
-      -(simplicialTriangulation.{u}.chainsCylinderHomotopy X R
-        isOrdered_simplicialTriangulation).hom i j := by
-  rw [simplicialCylinderHomotopy, Homotopy.trans_hom, Homotopy.symm_hom, Homotopy.ofEq_hom]
-  simp only [Pi.zero_apply, add_zero]
+      -((cellMapFamilyCylinderData X (simplicialTriangulation.{u}.simplicialAssignment
+        isOrdered_simplicialTriangulation)).chainsCylinderHomotopy
+          isOrdered_simplicialTriangulation R).hom i j := by
+  rw [simplicialCylinderHomotopy, Homotopy.trans_hom, Homotopy.trans_hom, Homotopy.symm_hom,
+    Homotopy.ofEq_hom, Homotopy.ofEq_hom]
+  simp only [Pi.zero_apply, zero_add, add_zero]
 
 variable (R) in
 /-- **Naturality of the prism homotopy in the space**: for a continuous map `φ : X → X'`, the
 components of the prism homotopies on `X` and on `X'` commute with the maps of chains induced by
-`φ`. -/
+`φ`. The morphisms of families induced by `φ` carry the cylinder data of the families of
+continuous maps on `X` to those on `X'`
+(`SymplecticGeometry.MFSet.cellMapFamilyMap_app_cylinderLift`), so this is the naturality of the
+cylinder homotopy of cylinder data,
+`SymplecticGeometry.MFSet.Family.CylinderData.chainsMap_f_comp_chainsCylinderHomotopy_hom`. -/
 @[reassoc]
 theorem chainsMap_f_comp_simplicialCylinderHomotopy_hom {X' : Type v} [TopologicalSpace X']
     (φ : C(X, X')) (i j : ℕ) :
     (chainsMap R φ).f i ≫ (simplicialCylinderHomotopy.{u} X' R).hom i j =
       (simplicialCylinderHomotopy X R).hom i j ≫ (chainsMap R φ).f j := by
   rw [simplicialCylinderHomotopy_hom, simplicialCylinderHomotopy_hom, Preadditive.comp_neg,
-    Preadditive.neg_comp, Triangulation.chainsMap_f_comp_chainsCylinderHomotopy_hom]
+    Preadditive.neg_comp, chainsMap_def, chainsMap_def,
+    Family.CylinderData.chainsMap_f_comp_chainsCylinderHomotopy_hom _ _ R _
+      (simplicial.{u}.cellMapFamilyMap φ) ((triangulationCylinder _).cellMapFamilyMap φ)
+      fun k x => by
+        rw [cellMapFamilyCylinderData_app, cellMapFamilyCylinderData_app,
+          cellMapFamilyMap_app_cylinderLift]]
 
 variable (X R) in
 /-- **Pushforwards from the simplicial MF-set into a saturated MF-set are homotopic.** For a

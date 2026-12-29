@@ -10,7 +10,7 @@ import Mathlib.Geometry.Manifold.Metrizable
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import SymplecticGeometry.Geometry.Lie.Adjoint.Differential
 import SymplecticGeometry.Geometry.Lie.Adjoint.InvariantForm
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Lie.LeftTrivializedCurve.Basic
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Lojasiewicz
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
@@ -88,9 +88,9 @@ Lie algebra of `Gc`, and `g = SymplecticGeometry.leftTrivializedCurve ξ 1`. The
 so has `x`, since the gradient of `f` is the fundamental vector field of `-2 i μ♯`
 (`SymplecticGeometry.mgradient_momentNormSq_eq_fundamentalVectorField`, from
 `mgradient_momentNormSq` and `X_{iη} = J X_η`). The time-dependent field `(t, z) ↦ -X_{ξ t}(z)` is
-`C¹` (`ContMDiff.contMDiff_prod_fundamentalVectorField`), so `x = y` by Tau Ceti's uniqueness of
-solutions, `TauCeti.timeDependentFlowOf_eq_of_forall_hasMFDerivAt`. The derivative of the
-Kempf–Ness function along `g` is
+`C¹` (Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField_comp`), so `x = y` by Tau Ceti's
+uniqueness of solutions, `TauCeti.timeDependentFlowOf_eq_of_forall_hasMFDerivAt`. The derivative of
+the Kempf–Ness function along `g` is
 `SymplecticGeometry.HasLeftTrivializedDerivOn.hasDerivAt_kempfNessFunction`.
 
 So `Φ_p (g t) ≤ -2 m² t` for `t ≥ 0`, with `m²` the infimum of `‖μ‖²` over the orbit, while
@@ -455,7 +455,8 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
   -- Both curves solve `ż = X_{-ξ t}(z)`, for the fundamental vector fields of `Gc`.
   have hX : ContMDiff (𝓘(ℝ, ℝ).prod I') I'.tangent 1 (fun q : ℝ × M ↦
       (⟨q.2, fundamentalVectorField I' (-ξ q.1) q.2⟩ : TangentBundle I' M)) :=
-    ContMDiff.contMDiff_prod_fundamentalVectorField Gc hξ.neg (by norm_cast)
+    contMDiff_fundamentalVectorField_comp (G := Gc) (by norm_cast) (hξ.neg.comp contMDiff_fst)
+      contMDiff_snd
   have hy (t : ℝ) : HasMFDerivAt 𝓘(ℝ, ℝ) I' (fun u ↦ (g u)⁻¹ • p) t
       ((1 : ℝ →L[ℝ] ℝ).smulRight (fundamentalVectorField I' (-ξ t) ((g t)⁻¹ • p))) := by
     have : ContMDiffSMul IC I' 1 Gc M := ContMDiffSMul.of_le (M := M) (m := ∞) (by norm_num)

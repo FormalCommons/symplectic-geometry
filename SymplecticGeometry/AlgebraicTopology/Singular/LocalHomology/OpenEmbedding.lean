@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.ContinuousMap.Basic
 public import TauCeti.Topology.ContinuousMap.Basic
 import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+import SymplecticGeometry.Topology.Category.TopTriple
 
 /-!
 # Local homology along open embeddings
@@ -22,7 +23,11 @@ import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 `j : M → N` as an isomorphism `Hₖ(M, M ∖ S) ≅ Hₖ(N, N ∖ T)`, for a closed set `T` in the image
 of `j` with `S = j ⁻¹' T`; Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` is the case
 of a point, and the two agree when `S` is a point
-(`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton`).
+(`TauCeti.localHomologyIsoOfIsOpenEmbeddingOfPreimage_singleton`). The closed set `T` need not
+lie in the image of `j` if local homology of `N` along `T ∖ j(M)` vanishes in two adjacent degrees:
+in the triple `(N, N ∖ (T ∖ j(M)), N ∖ T)` the inner pair then computes `Hₖ(N, N ∖ T)`, and
+excision identifies it with `Hₖ(M, M ∖ S)`
+(`TauCeti.isIso_localHomologyMap_of_isZero_diff_range`).
 
 The same excision holds with a further piece added to the relative sets: for `B' ⊆ N` with
 `B = j ⁻¹' B'`, the map induced by `j` is an isomorphism
@@ -76,6 +81,8 @@ homology of `M` along compact subsets of the source of `c`.
 
 ## Main results
 
+* `TauCeti.isIso_localHomologyMap_of_isZero_diff_range`: excision along an open embedding for a
+  closed set beyond its image, along whose part outside the image local homology vanishes.
 * `TauCeti.singularHomologyMap_ofSubsetMap_comp_singularHomologyMap_ofSubsetMap_id`: a map of
   pairs `(M, P) ⟶ (N, P')` along an open embedding, followed by the restriction to the local
   homology at `j x`, is the restriction at `x` followed by
@@ -162,6 +169,65 @@ lemma localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom {j : M → N} (hj : IsOpen
     (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj h hT hTj k).hom =
       localHomologyMap R ⟨j, hj.continuous⟩ h.subset k :=
   (rfl)
+
+/-- **Excision along an open embedding, beyond its image.** Let `j : M → N` be an open embedding,
+`T` a closed set of `N` and `S = j ⁻¹' T`. If the local homology `Hₖ(N, N ∖ (T ∖ j(M)))` of `N`
+along the part of `T` outside the image of `j` vanishes in degrees `k` and `k + 1`, then the map
+`Hₖ(M, M ∖ S) ⟶ Hₖ(N, N ∖ T)` induced by `j` is an isomorphism. For `T ⊆ j(M)` this is
+`TauCeti.isIso_localHomologyMap`. -/
+theorem isIso_localHomologyMap_of_isZero_diff_range (j : C(M, N)) (hj : IsOpenEmbedding j)
+    {S : Set M} {T : Set N} (h : j ⁻¹' T = S) (hT : IsClosed T) (k : ℕ)
+    (hk : IsZero (localHomology R (T \ range j) k))
+    (hk' : IsZero (localHomology R (T \ range j) (k + 1))) :
+    IsIso (localHomologyMap R j h.subset k) := by
+  -- In the triple `(N, N ∖ (T ∖ j(M)), N ∖ T)` the outer pair is acyclic in degrees `k`, `k + 1`,
+  -- and `j` maps `(M, M ∖ S)` into the inner pair by excision.
+  have hsub : (Tᶜ : Set (TopCat.of N)) ⊆ (T \ range j)ᶜ := compl_subset_compl.2 sdiff_subset
+  have hA : ∀ x, TopCat.ofHom j x ∈ (T \ range j)ᶜ := fun x hx ↦ hx.2 ⟨x, rfl⟩
+  have hB : MapsTo (TopCat.ofHom j) (Sᶜ : Set (TopCat.of M)) (Tᶜ : Set (TopCat.of N)) :=
+    fun x hx hxT ↦ hx (h ▸ hxT)
+  have hinner : IsIso (TopPair.singularHomologyMap
+      (TopTriple.ofSubsetInnerPairMap hsub (TopCat.ofHom j) hA hB) R k) := by
+    have hU : IsOpen ((T \ range j)ᶜ : Set N) := by
+      rw [compl_sdiff]
+      exact hj.isOpen_range.union hT.isOpen_compl
+    -- `j`, corestricted to the open set `(T ∖ j(M))ᶜ`, is an open embedding whose image contains
+    -- the closed set `T` of that subspace, so Tau Ceti's excision applies to it.
+    let g : C(M, ((T \ range j)ᶜ : Set N)) := (TopCat.ofHom j).hom.codRestrict _ hA
+    have hgj : Subtype.val ∘ g = j := funext fun x ↦ by
+      rw [Function.comp_apply, ContinuousMap.coe_codRestrict_apply, TopCat.hom_ofHom]
+    have hg : IsOpenEmbedding g := .of_comp _ hU.isOpenEmbedding_subtypeVal (by rw [hgj]; exact hj)
+    have hg' := isIso_localHomologyMap R g hg (S := S) (T := Subtype.val ⁻¹' T)
+      (by rw [← h, ← preimage_comp, hgj]) (hT.preimage continuous_subtypeVal) (fun x hx ↦ by
+        obtain ⟨y, hy⟩ : x.val ∈ range j := by
+          by_contra hxj
+          exact x.property ⟨hx, hxj⟩
+        exact ⟨y, Subtype.ext ((congrFun hgj y).trans hy)⟩) k
+    rw [localHomologyMap_def] at hg'
+    have he : TopTriple.ofSubsetInnerPairMap hsub (TopCat.ofHom j) hA hB =
+        TopPair.ofSubsetMap (TopCat.codRestrict (TopCat.ofHom j) _ hA) (fun y hy ↦ by
+          rw [mem_preimage, TopCat.coe_codRestrict_apply]
+          exact hB hy) ≫ (TopPair.ofSubsetPreimageValIso hsub).hom := by
+      rw [← TopTriple.ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv, Category.assoc,
+        Iso.inv_hom_id, Category.comp_id]
+    rw [he, TopPair.singularHomologyMap_comp]
+    simp only [TopCat.codRestrict_def]
+    exact IsIso.comp_isIso' hg' inferInstance
+  have := TopTriple.isIso_singularHomologyMap_innerToTotal_of_isZero
+    (TopTriple.ofSubset hsub) R k hk hk'
+  have hcomp : localHomologyMap R j h.subset k ≫ TopPair.singularHomologyMap
+      (TopTriple.ofSubsetTotalPairIso hsub).hom R k =
+      TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap hsub (TopCat.ofHom j) hA hB)
+        R k ≫
+        TopPair.singularHomologyMap (TopTriple.innerToTotal.app (TopTriple.ofSubset hsub)) R k := by
+    rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
+      ← TopPair.singularHomologyMap_comp, TopTriple.ofSubsetInnerPairMap_comp_innerToTotal]
+  have : IsIso (localHomologyMap R j h.subset k ≫ TopPair.singularHomologyMap
+      (TopTriple.ofSubsetTotalPairIso hsub).hom R k) := by
+    rw [hcomp]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ (TopPair.singularHomologyMap
+    (TopTriple.ofSubsetTotalPairIso hsub).hom R k)
 
 /-- **Excision at a point is the case `S = {x}` of excision along an open embedding.** For an
 open embedding `j : M → N` into a `T₁` space and a point `x` of `M` with `j ⁻¹' {j x} = {x}`,

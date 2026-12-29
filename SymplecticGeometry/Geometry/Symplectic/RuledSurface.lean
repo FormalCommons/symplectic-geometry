@@ -39,9 +39,9 @@ form `α` on the unitary frame bundle `P₁` of the clutching line bundle of Che
 which `ruledSurface S` is the associated sphere bundle: Weinstein's form
 `SymplecticGeometry.associatedForm` for the Fubini–Study form `ω_FS` of the fibre, of total area
 one, and the moment map `OnePoint.circleMomentMap` of the rotations, which is `0` at `0` and pairs
-with `circleLieGenerator` to `-(2π)⁻¹` at `∞`. It restricts to `ω_FS` on the fibres, so it has
-fibre integral `1` (`TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne`). Its pull-back
-along the pole section through a pole `p` is the value of the moment map at `p` times the
+with `TauCeti.circleGroupLieAlgebraGenerator` to `-(2π)⁻¹` at `∞`. It restricts to `ω_FS` on the
+fibres, so it has fibre integral `1` (`TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne`). Its
+pull-back along the pole section through a pole `p` is the value of the moment map at `p` times the
 curvature of `α`, whose integral over `S` is `-2π` times the Chern number `1`
 (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). So its coefficients are `(0, 1)`,
 without any rescaling of `ω_FS`.
@@ -297,11 +297,11 @@ theorem hasFiberIntegralOne_ruledForm (hα : IsCircleConnectionForm α) :
 
 /-- The pull-back of the normalized Weinstein form along the pole section through a fixed point
 `z` of the circle action is the value of the moment map `OnePoint.circleMomentMap z` on
-`circleLieGenerator` times the curvature of `α`. -/
+`TauCeti.circleGroupLieAlgebraGenerator` times the curvature of `α`. -/
 theorem mpullback_poleSection_ruledForm (hα : IsCircleConnectionForm α) {z : OnePoint ℂ}
     (hz : ∀ u : Circle, u • z = z) :
     SmoothForm.mpullback (poleSection S z hz) (contMDiff_poleSection S hz) (ruledForm S hα).val =
-      OnePoint.circleMomentMap z circleLieGenerator • hα.curvature := by
+      OnePoint.circleMomentMap z circleGroupLieAlgebraGenerator • hα.curvature := by
   refine (SmoothForm.mpullback_congr _
       (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ (𝓡 2) 𝓘(ℝ, ℂ) hz)
       (funext (poleSection_def S _ hz)) _).trans ?_
@@ -320,7 +320,8 @@ theorem mpullback_poleSection_infty_ruledForm (hα : IsCircleConnectionForm α) 
     SmoothForm.mpullback (poleSection S OnePoint.infty OnePoint.circle_smul_infty)
       (contMDiff_poleSection S OnePoint.circle_smul_infty) (ruledForm S hα).val =
       (-(2 * π)⁻¹) • hα.curvature := by
-  rw [mpullback_poleSection_ruledForm, OnePoint.circleMomentMap_apply_circleLieGenerator,
+  rw [mpullback_poleSection_ruledForm,
+      OnePoint.circleMomentMap_apply_circleGroupLieAlgebraGenerator,
     OnePoint.fubiniStudyHeight_infty, neg_div, one_div]
 
 /-- The curvature of a circle connection form `α` on the unitary frame bundle of the clutching line
@@ -574,13 +575,14 @@ theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) 
     simp only [ψ, Submodule.coe_add, Submodule.coe_smul, closedForms.coe_mpullback]
   -- On a fibre over a point of height `h`, the base part is `(μm + (μp - μm) h) ω_S`.
   have hβ (v : OnePoint ℂ) : S.o.IsPositive
-      (μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleLieGenerator) •
+      (μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleGroupLieAlgebraGenerator) •
         hα.curvature).val := by
     have hpos : 0 < μm + (μp - μm) * OnePoint.fubiniStudyHeight v := by
       nlinarith [OnePoint.fubiniStudyHeight_nonneg v]
-    have heq : μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleLieGenerator) •
+    have heq : μm • η + ((μp - μm) * OnePoint.circleMomentMap v circleGroupLieAlgebraGenerator) •
         hα.curvature = (μm + (μp - μm) * OnePoint.fubiniStudyHeight v) • η := by
-      rw [hcurv, smul_smul, ← add_smul, OnePoint.circleMomentMap_apply_circleLieGenerator]
+      rw [hcurv, smul_smul, ← add_smul,
+          OnePoint.circleMomentMap_apply_circleGroupLieAlgebraGenerator]
       congr 1
       field_simp
     rw [heq, Submodule.coe_smul]

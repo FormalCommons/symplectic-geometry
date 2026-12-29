@@ -13,7 +13,7 @@ public import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 public import TauCeti.Geometry.Manifold.Submersion.Basic
 public import TauCeti.LinearAlgebra.Prod
 public import TauCeti.Geometry.Lie.Subgroup.BalancedProduct
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Lie.Subgroup.BalancedProduct
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Submodule
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
