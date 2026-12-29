@@ -34,19 +34,25 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   `restrictRegStratumIicHomeomorph` of the orientation sheaf of the closed stratum of `t` of the
   restricted stratification is the orientation sheaf of `Y_I^t`.
 
-Both spaces in each pair have the dimension `dim s + m_I`, resp. `dim t + m_I`, where
-`m_I = ∑ α ∈ I, dim E_α`. So the isomorphisms are the transports of orientation sheaves along
-homeomorphisms between spaces charted on models of the same dimension,
-`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, which need nothing of
-the interiors: a homeomorphism between such spaces maps the manifold interior onto the manifold
-interior. The orientation sheaves of the manifolds with boundary are read through
-`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`. Each isomorphism comes with its definition
-lemma and with its stalk isomorphisms, `restrictRegLocusOrientationSheafStalkIso` and
-`restrictRegStratumIicOrientationSheafStalkIso`, which are
-`TopCat.Presheaf.stalkIsoOfPushforwardIso` for it, as for the transports
-(`SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`), with their germ lemmas
+The orientation sheaves of the manifolds with boundary are read through
+`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`. The closed strata of `t` of the two
+stratifications are charted on the same model, of dimension `dim t + m_I` where
+`m_I = ∑ α ∈ I, dim E_α`, so the second isomorphism is the transport
+`SymplecticGeometry.orientationSheafPushforwardIsoOfHomeomorph`. Only the first one crosses models:
+the regular locus of `σ.restrictAtlas s` is charted on a model of dimension `regLocusDim`, whose
+body is not visible here, and `Y_I^s` on one of dimension `dim s + m_I`; these are equal by
+`regLocusDim_def`, and the isomorphism is
+`SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, which needs nothing of
+the interiors. Each isomorphism comes with its definition lemma and with its stalk isomorphisms,
+`restrictRegLocusOrientationSheafStalkIso` and `restrictRegStratumIicOrientationSheafStalkIso`,
+which are `TopCat.Presheaf.stalkIsoOfPushforwardIso` for it, with their germ lemmas
 `germ_restrictRegLocusOrientationSheafStalkIso_hom` and
-`germ_restrictRegStratumIicOrientationSheafStalkIso_hom`.
+`germ_restrictRegStratumIicOrientationSheafStalkIso_hom`. The lemmas
+`restrictRegLocusOrientationSheafStalkIso_hom` and
+`restrictRegStratumIicOrientationSheafStalkIso_hom` write them through the stalk isomorphisms of
+the transports,
+`SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` and
+`SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph`, so that their API applies.
 
 ## References
 
@@ -232,6 +238,31 @@ theorem restrictRegLocusOrientationSheafStalkIso_def (x : (σ.restrictAtlas s).r
         ((TopCat.Sheaf.forget _ _).mapIso (σ.restrictRegLocusOrientationSheafIso k I s)) x :=
   (rfl)
 
+/-- `restrictRegLocusOrientationSheafStalkIso` is the stalk isomorphism
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of the transport along
+`restrictRegLocusHomeomorph I s`, followed by the identification of the stalks of the orientation
+sheaf of `Y_I^s` that `IsManifoldBoundaryPair.orientationSheaf_def` gives. -/
+theorem restrictRegLocusOrientationSheafStalkIso_hom (x : (σ.restrictAtlas s).regLocus I) :
+    letI := (σ.restrictAtlas s).regLocusChartedSpace I
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+    (σ.restrictRegLocusOrientationSheafStalkIso k I s x).hom =
+      (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
+          (by rw [regLocusDim_def]) (σ.restrictRegLocusHomeomorph I s) x).hom ≫
+        eqToHom (congrArg
+          (fun G : TopCat.Sheaf (ModuleCat.{u} k) (TopCat.of (σ.regStratumIic I s)) ↦
+          G.presheaf.stalk (σ.restrictRegLocusHomeomorph I s x))
+          ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k).symm) := by
+  rw [restrictRegLocusOrientationSheafStalkIso_def, restrictRegLocusOrientationSheafIso_def,
+    orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
+  -- `exact`: the stalk isomorphisms take `IsInducing` of `(TopCat.isoOfHomeo h).hom`, which is
+  -- that of `h` only by unfolding, so `rw` does not find the pattern
+  exact TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_trans_eqToIso_hom
+    (f := (TopCat.isoOfHomeo (X := TopCat.of ((σ.restrictAtlas s).regLocus I))
+      (Y := TopCat.of (σ.regStratumIic I s)) (σ.restrictRegLocusHomeomorph I s)).hom)
+    (σ.restrictRegLocusHomeomorph I s).isInducing _ _ x
+
 /-- `restrictRegLocusOrientationSheafStalkIso` sends the germ at `x` of a section over the
 preimage of an open set `V` of `Y_I^s` to the germ at the image of `x` of its image over `V`
 under `restrictRegLocusOrientationSheafIso`. -/
@@ -259,12 +290,11 @@ theorem germ_restrictRegLocusOrientationSheafStalkIso_hom
 
 variable (t : Iic s)
 
-
 /-- **The orientation sheaves of the closed strata of the restricted stratification.** For
 `t ≤ s`, the pushforward along `restrictRegStratumIicHomeomorph I s t` of the orientation sheaf
 of the closed stratum of `t` of the restricted stratification is isomorphic to the orientation
-sheaf of the closed stratum `Y_I^t` of `σ`. It is the transport
-`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along the homeomorphism, with both
+sheaf of the closed stratum `Y_I^t` of `σ`. Both are charted on the same model, so it is the
+transport `orientationSheafPushforwardIsoOfHomeomorph` along the homeomorphism, with both
 orientation sheaves read through `IsManifoldBoundaryPair.orientationSheaf_def`. -/
 def restrictRegStratumIicOrientationSheafIso :
     (TopCat.Sheaf.pushforward (ModuleCat.{u} k)
@@ -280,9 +310,9 @@ def restrictRegStratumIicOrientationSheafIso :
   (TopCat.Sheaf.pushforward _ _).mapIso
       (eqToIso (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
         t).orientationSheaf_def k)) ≪≫
-    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k
+    orientationSheafPushforwardIsoOfHomeomorph k
       (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
-      (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat) rfl
+      (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
       (σ.restrictRegStratumIicHomeomorph I s t) ≪≫
     eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k).symm
 
@@ -294,9 +324,9 @@ theorem restrictRegStratumIicOrientationSheafIso_def :
       (TopCat.Sheaf.pushforward _ _).mapIso
           (eqToIso (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
             t).orientationSheaf_def k)) ≪≫
-        orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k
+        orientationSheafPushforwardIsoOfHomeomorph k
           (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
-          (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat) rfl
+          (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
           (σ.restrictRegStratumIicHomeomorph I s t) ≪≫
         eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k).symm :=
   (rfl)
@@ -321,6 +351,41 @@ theorem restrictRegStratumIicOrientationSheafStalkIso_def
         (σ.restrictRegStratumIicHomeomorph I s t).isInducing
         ((TopCat.Sheaf.forget _ _).mapIso (σ.restrictRegStratumIicOrientationSheafIso k I s t)) y :=
   (rfl)
+
+/-- `restrictRegStratumIicOrientationSheafStalkIso` is the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorph` of the transport along
+`restrictRegStratumIicHomeomorph I s t`, between the identifications of the stalks of the two
+orientation sheaves that `IsManifoldBoundaryPair.orientationSheaf_def` gives. -/
+theorem restrictRegStratumIicOrientationSheafStalkIso_hom
+    (y : (σ.restrictCellLikeStratification s).regStratumIic I t) :
+    letI := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+      t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    (σ.restrictRegStratumIicOrientationSheafStalkIso k I s t y).hom =
+      eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{u} k)
+          (TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t)) ↦
+            G.presheaf.stalk y)
+          (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+            t).orientationSheaf_def k)) ≫
+        (orientationSheafStalkIsoOfHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
+          (modelWithCornersHalfSpaceOrSelf (dim t + ∑ α ∈ I, (finrank ℝ (E α) : ℤ)).toNat)
+          (σ.restrictRegStratumIicHomeomorph I s t) y).hom ≫
+        eqToHom (congrArg
+          (fun G : TopCat.Sheaf (ModuleCat.{u} k) (TopCat.of (σ.regStratumIic I t)) ↦
+          G.presheaf.stalk (σ.restrictRegStratumIicHomeomorph I s t y))
+          ((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_def k).symm) := by
+  rw [restrictRegStratumIicOrientationSheafStalkIso_def,
+    restrictRegStratumIicOrientationSheafIso_def, orientationSheafStalkIsoOfHomeomorph_def]
+  let f := (TopCat.isoOfHomeo
+    (X := TopCat.of ((σ.restrictCellLikeStratification s).regStratumIic I t))
+    (Y := TopCat.of (σ.regStratumIic I t)) (σ.restrictRegStratumIicHomeomorph I s t)).hom
+  -- `exact`: the stalk isomorphisms take `IsInducing` of `(TopCat.isoOfHomeo h).hom`, which is
+  -- that of `h` only by unfolding, so `rw` does not find the pattern
+  exact (TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom (f := f)
+    (σ.restrictRegStratumIicHomeomorph I s t).isInducing _ _ y).trans
+      (congrArg (_ ≫ ·) (TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_trans_eqToIso_hom (f := f)
+        (σ.restrictRegStratumIicHomeomorph I s t).isInducing _ _ y))
 
 /-- `restrictRegStratumIicOrientationSheafStalkIso` sends the germ at `y` of a section over the
 preimage of an open set `V` of `Y_I^t` to the germ at the image of `y` of its image over `V`
