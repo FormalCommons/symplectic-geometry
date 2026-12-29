@@ -472,6 +472,28 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_me
         (inf_right_idem _ _)
       infer_instance⟩
 
+/-- At a point `x` of `s`, the map on stalks of the unit `F ⟶ ι_* ι^* F` of
+`IsOpen.sheafRestrictPushforwardAdjunction`, followed by `TopCat.Presheaf.stalkPushforward` for
+`ι` and the restriction `ι^* F`, and by `TopologicalSpace.Opens.sheafRestrictStalkIso`, is the
+identity of the stalk of `F` at `x`. -/
+theorem stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_comp_stalkPushforward
+    (F : TopCat.Sheaf C X) (x : s) :
+    (TopCat.Presheaf.stalkFunctor C (x : X)).map
+        ((hs.sheafRestrictPushforwardAdjunction C).unit.app F).hom ≫
+      TopCat.Presheaf.stalkPushforward C (TopCat.ofHom (ContinuousMap.subtypeVal s))
+        (X := TopCat.of s) ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F).obj x ≫
+      ((⟨s, hs⟩ : Opens X).sheafRestrictStalkIso F x).hom = 𝟙 _ := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
+  refine Eq.trans ?_ (Category.comp_id _).symm
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc]
+  -- `erw`: the point `ι x` of the pushforward is `x` only by unfolding `ContinuousMap.subtypeVal`
+  erw [TopCat.Presheaf.stalkPushforward_germ_assoc]
+  rw [hs.sheafRestrictPushforwardAdjunction_unit_app_hom_app]
+  -- `erw`: the sections of `F|_s` over `ι⁻¹ V` are those of `F` over the image of `ι⁻¹ V` only by
+  -- unfolding `Opens.sheafRestrict`, and the two `eqToHom`s are identities for the same reason
+  erw [Opens.germ_sheafRestrictStalkIso_hom, eqToHom_refl, Category.comp_id, Category.comp_id]
+  exact TopCat.Presheaf.germ_res F.presheaf _ _ _
+
 end Stalks
 
 section Pullback
