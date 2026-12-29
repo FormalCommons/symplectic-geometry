@@ -121,8 +121,8 @@ theorem pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetS
   exact Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
     (𝒜.ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph f hf h).symm
     (𝒜.ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint f hf h)
-    (𝒜.regZeroSetRelabelOrientationIso f hf k J).symm
-    (𝒜.regZeroSetRelabelOrientationIso f hf k I).symm
+    (𝒜.regZeroSetRelabelOrientationIso f hf k J)
+    (𝒜.regZeroSetRelabelOrientationIso f hf k I)
     _ _ _ _ _ _ _
     (𝒜.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso
       f hf k h) hσ
