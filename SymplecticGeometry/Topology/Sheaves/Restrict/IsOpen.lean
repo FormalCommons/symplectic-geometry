@@ -53,7 +53,9 @@ set with `hs : IsOpen s`, with the inclusion written as `ContinuousMap.subtypeVa
   (`IsOpen.sheafRestrictPushforwardExtend_sheafRestrict_map`).
 * `IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_mem`: the unit
   `F ⟶ ι_* ι^* F` of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism on stalks at
-  every point of `s`.
+  every point of `s`. Read through `TopCat.Presheaf.stalkPushforward` and
+  `TopologicalSpace.Opens.sheafRestrictStalkIso`, its stalk map at a point of `s` is the identity
+  (`IsOpen.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom`).
 -/
 
 public section
@@ -471,6 +473,20 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_me
       have := homOfLE_isIso_of_eq (inf_le_left : W ⊓ ⟨s, hs⟩ ⊓ ⟨s, hs⟩ ≤ W ⊓ ⟨s, hs⟩)
         (inf_right_idem _ _)
       infer_instance⟩
+
+/-- At a point `x` of `s`, the map on stalks of the unit `F ⟶ ι_* ι^* F` of
+`IsOpen.sheafRestrictPushforwardAdjunction`, followed by `TopCat.Presheaf.stalkPushforward` for
+`ι` and the restriction `ι^* F`, and by `TopologicalSpace.Opens.sheafRestrictStalkIso`, is the
+identity of the stalk of `F` at `x`. -/
+@[reassoc]
+theorem stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom
+    (F : TopCat.Sheaf C X) (x : s) :
+    (TopCat.Presheaf.stalkFunctor C (x : X)).map
+        ((hs.sheafRestrictPushforwardAdjunction C).unit.app F).hom ≫
+      TopCat.Presheaf.stalkPushforward C (TopCat.ofHom (ContinuousMap.subtypeVal s))
+        (X := TopCat.of s) ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F).obj x ≫
+      ((⟨s, hs⟩ : Opens X).sheafRestrictStalkIso F x).hom = 𝟙 _ :=
+  Opens.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom ⟨s, hs⟩ F x
 
 end Stalks
 
