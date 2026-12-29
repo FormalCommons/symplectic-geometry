@@ -65,7 +65,10 @@ tree, since no level loses children.
 * `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_replaceLeavesSphere`,
   `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_sumElim_replaceLeavesSphere`,
   `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_sumElim_replaceLeavesSphere_root`:
-  which non-constant sphere of the new tree is which non-constant sphere of `T` or of an `S a`.
+  which non-constant sphere of the new tree is which non-constant sphere of `T` or of an `S a`;
+  by `SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_replaceLeavesSphere_of_forall_const`,
+  those of the trees `S a` alone when the levels of `T` other than the leaves carry constant
+  spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq`:
   a constant level `x` of the new tree has at least two children when this holds on every `S a`
   and at the level of `T` other than the leaves `l a` that is `x`, if there is one.
@@ -490,6 +493,15 @@ theorem hasSameSpheres_replaceLeavesSphere (u : T.ι → OnePoint ℂ → M)
       (Sum.elim (fun i : {i // i ∉ range l} ↦ u i) (Sigma.uncurry V)) := by
   rw [replaceLeavesSphere_def]
   exact hasSameSpheres_comp_equiv _ _
+
+/-- **The non-constant spheres of the tree with the leaves replaced, when the other levels of `T`
+carry constant spheres,** are those of the trees `S a`, with the same maps (`HasSameSpheres`). -/
+theorem hasSameSpheres_replaceLeavesSphere_of_forall_const {u : T.ι → OnePoint ℂ → M}
+    (hu : ∀ i ∉ range l, ∃ m, u i = fun _ ↦ m) (V : (a : s) → (S a).ι → OnePoint ℂ → M) :
+    HasSameSpheres (replaceLeavesSphere u V : (T.replaceLeaves l hl hleaf S).ι → OnePoint ℂ → M)
+      (Sigma.uncurry V) :=
+  (hasSameSpheres_replaceLeavesSphere u V).trans
+    (hasSameSpheres_sumElim_of_forall_const_left (fun i : {i // i ∉ range l} ↦ hu i i.prop) _)
 
 /-- **The non-constant spheres of the tree with the leaves replaced**, together with those of the
 replaced leaves `l a`, are those of `T` together with those of the trees `S a`, with the same

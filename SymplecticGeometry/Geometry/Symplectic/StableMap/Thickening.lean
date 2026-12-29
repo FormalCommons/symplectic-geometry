@@ -59,10 +59,12 @@ arrows to arrows (the functor `SymplecticGeometry.StableMap.ThickenedMap.smulFun
 is a `MulAction`, since the action on presentations is one
 (`SymplecticGeometry.CurveChart.Presentation`) and the representations of the data are
 multiplicative.
-It is `ThickenedMap.keepCurveFunctor` for a map that keeps the curve (`ThickenedMap.KeepsCurve`),
-fully faithful as the action reflects arrows (`ThickenedMap.KeepsCurve.ReflectsArrows`), so the
-action keeps the finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`) and
-descends to a `MulAction` on the thickened space below (`thickened.smul_mk`), for which the
+It is `ThickenedMap.keepCurveFunctor` for a map that keeps the curve (`ThickenedMap.KeepsCurve`;
+the builder takes its source to be any category with a functor to thickened maps, here the
+identity), fully faithful as the action reflects arrows
+(`ThickenedMap.KeepsCurve.ReflectsArrows`), so the action keeps the finiteness of the automorphism
+group (`ThickenedMap.finite_aut_smul_iff`) and descends to a `MulAction` on the thickened space
+below (`thickened.smul_mk`), for which the
 Kuranishi maps are equivariant (`SymplecticGeometry.StableMap.kuranishi_act`).
 
 The thickened space `SymplecticGeometry.StableMap.thickened Jfam g n β A` is the set of
@@ -839,35 +841,59 @@ theorem nonempty_hom_iff_chartImage_eq (hA : A.Nonempty) :
 /-! ### Functors that keep the curve -/
 
 variable {P' : Type} {Jfam' : P' → SmoothAlmostComplexStructure I M} {β' : secondHomology M}
-  {A' : Finset (Datum I M g n)} {G : ThickenedMap Jfam β A → ThickenedMap Jfam' β' A'}
+  {A' : Finset (Datum I M g n)} {C : Type*} [Category C] {Φ : C ⥤ ThickenedMap Jfam β A}
+  {G : C → ThickenedMap Jfam' β' A'} {c c' : C}
 
-/-- The isomorphism of curves of `f : x ⟶ y` as an arrow of the map groupoid between `G x` and
-`G y`, when `G` keeps the smooth nodal map (`hG`). -/
-@[expose] def keepCurveHom (hG : ∀ x, (G x).toElements = x.toElements) (f : x ⟶ y) :
-    (G x).toElements ⟶ (G y).toElements :=
-  eqToHom (hG x) ≫ homToElements f ≫ eqToHom (hG y).symm
+/-- The isomorphism of curves of `Φ.map f`, for `f : c ⟶ c'`, as an arrow of the map groupoid
+between `G c` and `G c'`, when `G` keeps the smooth nodal map of `Φ` (`hG`). -/
+@[expose] def keepCurveHom (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
+    (G c).toElements ⟶ (G c').toElements :=
+  eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm
 
-theorem keepCurveHom_def (hG : ∀ x, (G x).toElements = x.toElements) (f : x ⟶ y) :
-    keepCurveHom hG f = eqToHom (hG x) ≫ homToElements f ≫ eqToHom (hG y).symm :=
+theorem keepCurveHom_def (hG : ∀ c, (G c).toElements = (Φ.obj c).toElements) (f : c ⟶ c') :
+    keepCurveHom hG f = eqToHom (hG c) ≫ homToElements (Φ.map f) ≫ eqToHom (hG c').symm :=
   (rfl)
 
-variable (G) in
-/-- A map `G` of thickened maps, possibly to another family, class or set of data, **keeps the
-curve** when it keeps the smooth nodal map and the isomorphism of curves of each arrow `x ⟶ y` is
-an arrow `G x ⟶ G y`: the parameters and vectors of `G x` and `G y` agree, and it intertwines
-their points in the charts. -/
+variable (Φ G) in
+/-- A map `G` from the objects of a category `C` to thickened maps, possibly of another family,
+class or set of data, **keeps the curve** of a functor `Φ` from `C` to thickened maps when `G c`
+has the smooth nodal map of `Φ.obj c` and, for each arrow `f : c ⟶ c'`, the isomorphism of curves
+of `Φ.map f` is an arrow `G c ⟶ G c'`: the parameters and vectors of `G c` and `G c'` agree, and
+it intertwines their points in the charts. For `Φ` the identity, `G` is a map of thickened maps. -/
 structure KeepsCurve : Prop where
-  toElements_eq (x : ThickenedMap Jfam β A) : (G x).toElements = x.toElements
-  p_eq {x y : ThickenedMap Jfam β A} : (x ⟶ y) → (G x).p = (G y).p
-  e_eq {x y : ThickenedMap Jfam β A} : (x ⟶ y) → (G x).e = (G y).e
-  chartPoint_eq {x y : ThickenedMap Jfam β A} (f : x ⟶ y) (α : A') (w : Σ i, (G x).curve.X i) :
-    ((G y).presentation α).chartPoint (DFunLike.coe
-      (F := AuxiliaryIso 𝓘(ℂ) ∞ (G x).curve.marking (G y).curve.marking)
-        (keepCurveHom toElements_eq f).hom w) = ((G x).presentation α).chartPoint w
+  toElements_eq (c : C) : (G c).toElements = (Φ.obj c).toElements
+  p_eq {c c' : C} : (c ⟶ c') → (G c).p = (G c').p
+  e_eq {c c' : C} : (c ⟶ c') → (G c).e = (G c').e
+  chartPoint_eq {c c' : C} (f : c ⟶ c') (α : A') (w : Σ i, (G c).curve.X i) :
+    ((G c').presentation α).chartPoint (DFunLike.coe
+      (F := AuxiliaryIso 𝓘(ℂ) ∞ (G c).curve.marking (G c').curve.marking)
+        (keepCurveHom toElements_eq f).hom w) = ((G c).presentation α).chartPoint w
+
+/-- **The functor of a map that keeps the curve**: it sends `c` to `G c` and an arrow `f` to the
+arrow with the isomorphism of curves of `Φ.map f`. -/
+@[expose] def keepCurveFunctor (hG : KeepsCurve Φ G) :
+    C ⥤ ThickenedMap Jfam' β' A' where
+  obj := G
+  map f := homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
+  map_id c := hom_ext (by simp [keepCurveHom_def])
+  map_comp f f' := hom_ext (by simp [keepCurveHom_def])
+
+@[simp]
+theorem keepCurveFunctor_obj (hG : KeepsCurve Φ G) (c : C) : (keepCurveFunctor hG).obj c = G c :=
+  (rfl)
+
+/-- The isomorphism of curves of the image of `f` under `keepCurveFunctor hG` is that of `Φ.map f`,
+read through the equalities `hG.toElements_eq` (`keepCurveHom`). -/
+@[simp]
+theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve Φ G) (f : c ⟶ c') :
+    homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f :=
+  homToElements_homMk _ (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
+
+variable {G : ThickenedMap Jfam β A → ThickenedMap Jfam' β' A'}
 
 /-- A map that keeps the curve **reflects arrows** when, conversely, the isomorphism of curves of
 each arrow `G x ⟶ G y` is an arrow `x ⟶ y`. -/
-structure KeepsCurve.ReflectsArrows (hG : KeepsCurve G) : Prop where
+structure KeepsCurve.ReflectsArrows (hG : KeepsCurve (𝟭 _) G) : Prop where
   p_eq {x y : ThickenedMap Jfam β A} : (G x ⟶ G y) → x.p = y.p
   e_eq {x y : ThickenedMap Jfam β A} : (G x ⟶ G y) → x.e = y.e
   chartPoint_eq {x y : ThickenedMap Jfam β A} (f : G x ⟶ G y) (α : A) (w : Σ i, x.curve.X i) :
@@ -876,31 +902,10 @@ structure KeepsCurve.ReflectsArrows (hG : KeepsCurve G) : Prop where
         (eqToHom (hG.toElements_eq x).symm ≫ homToElements f ≫
           eqToHom (hG.toElements_eq y)).hom w) = (x.presentation α).chartPoint w
 
-/-- **The functor of a map that keeps the curve**: it sends `x` to `G x` and an arrow to the
-arrow with the same isomorphism of curves. -/
-@[expose] def keepCurveFunctor (hG : KeepsCurve G) :
-    ThickenedMap Jfam β A ⥤ ThickenedMap Jfam' β' A' where
-  obj := G
-  map f := homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
-  map_id x := hom_ext (by simp [keepCurveHom_def])
-  map_comp f f' := hom_ext (by simp [keepCurveHom_def])
-
-@[simp]
-theorem keepCurveFunctor_obj (hG : KeepsCurve G) (x : ThickenedMap Jfam β A) :
-    (keepCurveFunctor hG).obj x = G x :=
-  (rfl)
-
-/-- The isomorphism of curves of the image of `f` under `keepCurveFunctor hG` is that of `f`,
-read through the equalities `hG.toElements_eq` (`keepCurveHom`). -/
-@[simp]
-theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve G) (f : x ⟶ y) :
-    homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f :=
-  homToElements_homMk _ (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
-
 /-- **The functor of a map that keeps the curve and reflects arrows is fully faithful**: the
 preimage of an arrow `G x ⟶ G y` is the arrow `x ⟶ y` with the same isomorphism of curves. -/
 @[expose, simps preimage]
-def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve G} (h : hG.ReflectsArrows) :
+def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve (𝟭 _) G} (h : hG.ReflectsArrows) :
     (keepCurveFunctor hG).FullyFaithful where
   preimage f := homMk (eqToHom (hG.toElements_eq _).symm ≫ homToElements f ≫
     eqToHom (hG.toElements_eq _)) (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f)
@@ -1069,13 +1074,13 @@ variable {x y : ThickenedMap Jfam β A}
 `f : x ⟶ y` is that of `f`. -/
 @[simp]
 theorem keepCurveHom_smul (γ : (α : A) → α.val.Γ)
-    (h : ∀ x : ThickenedMap Jfam β A, (γ • x).toElements = x.toElements) (f : x ⟶ y) :
-    keepCurveHom h f = homToElements f := by
+    (h : ∀ x : ThickenedMap Jfam β A, (γ • x).toElements = ((𝟭 _).obj x).toElements)
+    (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
   simp [keepCurveHom_def]
 
 /-- **The action of `γ` keeps the curve**, and moves the data of both ends of an arrow alike. -/
 theorem keepsCurve_smul (γ : (α : A) → α.val.Γ) :
-    KeepsCurve fun x : ThickenedMap Jfam β A ↦ γ • x where
+    KeepsCurve (𝟭 _) fun x : ThickenedMap Jfam β A ↦ γ • x where
   toElements_eq x := congrArg SmoothNodalMap.toElements (smul_toSmoothNodalMap γ x)
   p_eq f := (smul_p γ _).trans ((p_eq_of_hom f).trans (smul_p γ _).symm)
   e_eq f := funext fun α ↦ by rw [smul_e, smul_e, e_eq_of_hom f]

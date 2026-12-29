@@ -23,8 +23,11 @@ isomorphism to the fibre of `x`. The thickened equation still holds, since the t
 of `B \ A` vanish (`SymplecticGeometry.CurveChart.pullback_zero`). This is the map of
 thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 
-* `ThickenedMap.restrictHom`: an arrow of thickened maps gives an arrow of their restrictions,
-  with the same isomorphism of curves; it is functorial and injective.
+* `ThickenedMap.restrictFunctor`: restriction is a functor on the full subcategory of the
+  thickened maps whose vectors vanish at the data of `B \ A` (`ThickenedMap.VanishesOff`), built
+  by `ThickenedMap.keepCurveFunctor` since it keeps the curve (`ThickenedMap.keepsCurve_restrict`).
+  Its value `ThickenedMap.restrictHom` on an arrow of thickened maps is the arrow of their
+  restrictions with the same isomorphism of curves; it is functorial and injective.
 * `ThickenedMap.restrict_self` and `ThickenedMap.restrict_restrict`: restricting to all the data
   is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedMap.restrict_smul`: the restriction of `γ • x` is `Finset.restrict₂ h γ` acting on the
@@ -292,39 +295,89 @@ end Extend
 variable {h : A ⊆ B} {x y z : ThickenedMap Jfam β B} {hx : ∀ α : B, α.val ∉ A → x.e α = 0}
   {hy : ∀ α : B, α.val ∉ A → y.e α = 0} {hz : ∀ α : B, α.val ∉ A → z.e α = 0}
 
+variable (A) in
+/-- The `B`-thickened maps whose vectors vanish at the data of `B \ A`: those that restrict to
+`A`. -/
+def VanishesOff : ObjectProperty (ThickenedMap Jfam β B) :=
+  fun x ↦ ∀ α : B, α.val ∉ A → x.e α = 0
+
+theorem vanishesOff_iff :
+    VanishesOff A x ↔ ∀ α : B, α.val ∉ A → x.e α = 0 :=
+  Iff.rfl
+
+/-- Read through the restriction, which keeps the curve, the isomorphism of curves of an arrow
+`f : X ⟶ Y` between `B`-thickened maps whose vectors vanish at the data of `B \ A` is that
+of `f`. -/
+theorem keepCurveHom_restrict
+    (hG : ∀ X : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory,
+      (X.obj.restrict h (vanishesOff_iff.mp X.property)).toElements =
+        ((VanishesOff A).ι.obj X).toElements)
+    {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory} (f : X ⟶ Y) :
+    keepCurveHom hG f = homToElements f.hom := by
+  rw [keepCurveHom_def, ObjectProperty.ι_map]
+  -- `eqToHom_refl` applies only up to unfolding `restrict`, whose curve is that of `X.obj`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+variable (h) in
+/-- **Restriction keeps the curve**: on the full subcategory of thickened maps whose vectors
+vanish at the data of `B \ A`, the isomorphism of curves of an arrow is one of the
+restrictions. -/
+theorem keepsCurve_restrict :
+    KeepsCurve (VanishesOff (Jfam := Jfam) (β := β) A).ι
+      fun x ↦ x.obj.restrict h (vanishesOff_iff.mp x.property) where
+  toElements_eq x := congrArg SmoothNodalMap.toElements (restrict_toSmoothNodalMap ..)
+  p_eq f := by rw [restrict_p, restrict_p, p_eq_of_hom f.hom]
+  e_eq f := funext fun α ↦ by simp [e_eq_of_hom f.hom]
+  chartPoint_eq f α w := by
+    rw [keepCurveHom_restrict]
+    exact (chartPoint_restrict ..).trans
+      ((chartPoint_map_hom_apply f.hom ⟨α, h α.property⟩ w).trans (chartPoint_restrict ..).symm)
+
+variable (h) in
+/-- **Restriction as a functor** (`keepCurveFunctor`), from the full subcategory of the
+`B`-thickened maps whose vectors vanish at the data of `B \ A` to the `A`-thickened maps: it
+sends `x` to its restriction and keeps the isomorphisms of curves. -/
+@[expose, reducible] def restrictFunctor :
+    (VanishesOff (Jfam := Jfam) (β := β) (B := B) A).FullSubcategory ⥤ ThickenedMap Jfam β A :=
+  keepCurveFunctor (keepsCurve_restrict h)
+
 variable (h hx hy) in
 /-- **An arrow of thickened maps restricts**: an arrow `x ⟶ y` gives an arrow between their
-restrictions to `A`, with the same isomorphism of curves. -/
+restrictions to `A`, with the same isomorphism of curves (`restrictFunctor`). -/
 def restrictHom (f : x ⟶ y) : x.restrict h hx ⟶ y.restrict h hy :=
-  homMkOfAuxiliaryIso (by rw [restrict_p, restrict_p, p_eq_of_hom f])
-    (funext fun α ↦ by simp [e_eq_of_hom f])
-    (homToElements f).hom (AuxiliaryMarkedCurve.val_comp_hom (homToElements f))
-    fun α w ↦ (chartPoint_restrict h y hy α _).trans
-      ((chartPoint_map_hom_apply f ⟨α, h α.property⟩ w).trans (chartPoint_restrict h x hx α w).symm)
+  (restrictFunctor h).map (X := ⟨x, vanishesOff_iff.mpr hx⟩) (Y := ⟨y, vanishesOff_iff.mpr hy⟩)
+    (ObjectProperty.homMk f)
 
 @[simp]
 theorem homToElements_restrictHom_hom (f : x ⟶ y) :
-    (homToElements (restrictHom h hx hy f)).hom = (homToElements f).hom :=
-  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+    (homToElements (restrictHom h hx hy f)).hom = (homToElements f).hom := by
+  -- `restrictHom` is typed with `x.restrict h hx`, which is `(restrictFunctor h).obj _` only once
+  -- `keepCurveFunctor` is unfolded, so `homToElements_keepCurveFunctor_map` is applied whole.
+  rw [restrictHom]
+  refine (congrArg Functor.Elements.Hom.hom
+    ((homToElements_keepCurveFunctor_map (keepsCurve_restrict h) _).trans
+      (keepCurveHom_restrict _ _))).trans ?_
+  rw [ObjectProperty.homMk_hom]
+
+@[simp]
+theorem restrictFunctor_map {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory}
+    (f : X ⟶ Y) : (restrictFunctor h).map f = restrictHom h (vanishesOff_iff.mp X.property)
+      (vanishesOff_iff.mp Y.property) f.hom :=
+  (rfl)
 
 @[simp]
 theorem restrictHom_id (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    restrictHom h hx hx (𝟙 x) = 𝟙 (x.restrict h hx) :=
-  hom_ext (Functor.Elements.Hom.ext (by
-    rw [homToElements_restrictHom_hom, homToElements_id, homToElements_id]
-    -- The identity of `x.curve` is that of `(x.restrict h hx).curve` (`restrict_curve`); the
-    -- curve occurs in the type of the identity, so `restrict_curve` cannot rewrite it.
-    rfl))
+    restrictHom h hx hx (𝟙 x) = 𝟙 (x.restrict h hx) := by
+  rw [restrictHom]
+  exact (restrictFunctor h).map_id _
 
 @[simp]
 theorem restrictHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
-    restrictHom h hx hz (f ≫ f') = restrictHom h hx hy f ≫ restrictHom h hy hz f' :=
-  hom_ext (Functor.Elements.Hom.ext (by
-    simp only [homToElements_restrictHom_hom, homToElements_comp, Functor.Elements.comp_hom]
-    -- The left composite is taken between the curves of the restrictions, the right one between
-    -- `x.curve`, `y.curve` and `z.curve`; these are the same curves (`restrict_curve`), which
-    -- occur in the types of the arrows, so `restrict_curve` cannot rewrite them.
-    rfl))
+    restrictHom h hx hz (f ≫ f') = restrictHom h hx hy f ≫ restrictHom h hy hz f' := by
+  rw [restrictHom, restrictHom, restrictHom]
+  exact (restrictFunctor h).map_comp (X := ⟨x, vanishesOff_iff.mpr hx⟩)
+    (Y := ⟨y, vanishesOff_iff.mpr hy⟩) (Z := ⟨z, vanishesOff_iff.mpr hz⟩)
+    (ObjectProperty.homMk f) (ObjectProperty.homMk f')
 
 /-- An arrow of thickened maps is determined by its restriction. -/
 theorem restrictHom_injective : Function.Injective (restrictHom (x := x) (y := y) h hx hy) :=

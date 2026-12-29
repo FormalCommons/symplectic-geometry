@@ -200,9 +200,9 @@ variable {p} {x y : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
 /-- Read through `toFamily p`, which keeps the curve, the isomorphism of curves of `f : x ⟶ y`
 is that of `f`. -/
 @[simp]
-theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = x.toElements) (f : x ⟶ y) :
-    keepCurveHom h f = homToElements f := by
-  rw [keepCurveHom_def]
+theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = ((𝟭 _).obj x).toElements)
+    (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
+  rw [keepCurveHom_def, Functor.id_map]
   -- `eqToHom_refl` applies only up to unfolding `toFamily`, whose curve is that of `x`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
@@ -217,7 +217,7 @@ theorem eqToHom_comp_homToElements_comp_eqToHom_toFamily
 variable (p) in
 /-- **`toFamily p` keeps the curve**: it keeps the smooth nodal map, the presentations and the
 vectors, and the parameter of its image is always `p`. -/
-theorem keepsCurve_toFamily : KeepsCurve (toFamily (Jfam := Jfam) (β := β) (A := A) p) where
+theorem keepsCurve_toFamily : KeepsCurve (𝟭 _) (toFamily (Jfam := Jfam) (β := β) (A := A) p) where
   toElements_eq x := congrArg SmoothNodalMap.toElements (toFamily_toSmoothNodalMap p x)
   p_eq _ := (toFamily_p p _).trans (toFamily_p p _).symm
   e_eq f := (toFamily_e p _).trans ((e_eq_of_hom f).trans (toFamily_e p _).symm)
