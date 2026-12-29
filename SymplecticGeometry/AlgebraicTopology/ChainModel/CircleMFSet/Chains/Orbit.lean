@@ -151,9 +151,8 @@ theorem orbitRelQuotientMap_snd_orbitMap {i : Y.base.ι} (σ : Y.EquivariantCell
     (n : Y.base.cell i) :
     (MulActionHom.snd Circle X Y.space).orbitRelQuotientMap (σ.orbitMap n) =
       Quotient.mk _ (Y.map i n) := by
-  rw [orbitMap_apply, MulActionHom.orbitRelQuotientMap_mk, MulActionHom.snd_apply, σ.snd_map,
-    CircleCell.totalMap_apply, AddCircle.toCircle_zero, one_smul]
-  rfl
+  rw [orbitMap_apply, MulActionHom.orbitRelQuotientMap_mk, MulActionHom.snd_apply,
+    σ.snd_map_mk_zero]
 
 /-- **Equivariant maps are determined by their orbit maps**: two equivariant maps over an index
 with the same orbit map are equal. Their values at `(n, 0)` lie in one orbit and have the same

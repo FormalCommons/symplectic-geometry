@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
 import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
 
 /-!
@@ -32,6 +33,11 @@ and maps the complexes so obtained to `R_IJ`.
   the deformation pairs (`TauCeti.ImplicitAtlasWithBoundary.deformationSlicePairHom`), an instance
   of the map of pairs along supports `TauCeti.ImplicitAtlas.supportPairPresheafHom` induced by
   the equivariant slice (`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul`).
+  On a Hausdorff `X`, each component of `deformationSlicePairHom` induces a quasi-isomorphism of
+  relative singular chains with coefficients in any module
+  (`quasiIso_singularChainComplexMap_ofSubsetMap_deformationSlice`,
+  from `TauCeti.ImplicitAtlasWithBoundary.quasiIso_singularChainComplexMap_deformationSlice` in
+  `SymplecticGeometry/Topology/ImplicitAtlas/DeformationSpace/Face.lean`).
 * **The partial slice complex.** Its invariant relative chains with coefficients in
   `o_(E_B)^∨`, in the cochain degrees `d + m_B - •` of `R_IJ`, form the K-presheaf of cochain
   complexes `TauCeti.ImplicitAtlasWithBoundary.partialVirtualSliceComplex`, and the slice induces
@@ -195,6 +201,20 @@ theorem deformationSlicePairHom_app_app_fst_apply {I J B : Finset A} (hIJ : I �
   letI := 𝒜.deformationSliceMulAction hIJ hJB
   haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
   supportPairPresheafHom_app_app_fst_apply ..
+
+/-- **The slice is a quasi-isomorphism onto the deformation pairs.** On a Hausdorff `X`, for every
+compact `K ⊆ X`, the slice at `t = 1_I`, as the map of pairs
+`(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ {0} × L_K) ⟶ (D_(I,J,B), D_(I,J,B) ∖ Z_K)` (the components
+of `deformationSlicePairHom`, by `deformationSlicePairHom_app_app`), induces a quasi-isomorphism
+of relative singular chain complexes with coefficients in any module `N`. -/
+theorem quasiIso_singularChainComplexMap_ofSubsetMap_deformationSlice [T2Space X] {Λ : Type u}
+    [Ring Λ] (N : ModuleCat.{u} Λ) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : Compacts (TopCat.of X)) :
+    QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap
+      (TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
+      (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB K)) N) :=
+  -- `deformationSliceSupportHom` is exposed, so its value at `K` is the preimage of `Z_K`.
+  quasiIso_singularChainComplexMap_deformationSlice N hIJ hJB K.isCompact.isClosed
 
 /-! ### The partial slice complex -/
 
