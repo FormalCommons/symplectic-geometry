@@ -134,11 +134,11 @@ theorem exists_reading_injOn {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → 
     by_cases hl : ∃ x, f x = l
     · obtain ⟨⟨z, i⟩ | ⟨z, i⟩, rfl⟩ := hl
       · filter_upwards [(SA z).eventually_injOn_levelCoord_affineChart
-          (((SA z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
+          ((SA z).eventually_ε_ne_zero_of_isConvergentRoot i)] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inl, hRA] at heq
         exact hn hy hy' heq
       · filter_upwards [(SB z).eventually_injective_levelCoord
-          (((SB z).prop i).eventually_pos.mono fun _ h ↦ h.ne')] with n hn y hy y' hy' heq
+          ((SB z).eventually_ε_ne_zero_of_isConvergentRoot i)] with n hn y hy y' hy' heq
         simp only [f, Sum.elim_inr, hRB] at heq
         exact hinv hy hy' (hn heq)
     · refine .of_forall fun n ↦ ?_
