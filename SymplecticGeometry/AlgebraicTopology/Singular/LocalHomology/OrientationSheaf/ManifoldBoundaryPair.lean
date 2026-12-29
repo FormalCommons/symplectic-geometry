@@ -247,17 +247,9 @@ theorem isIso_stalkFunctor_map_orientationSheafRestrictMap (h : IsManifoldBounda
   have hyY : y ∈ (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y := by
     rw [h.interior_chartedSpace]
     exact hy
-  have hunit : IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map
-      ((hs.sheafRestrictPushforwardAdjunction (ModuleCat.{w} k)).unit.app
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
-            (SymplecticGeometry.orientationSheaf k N I))).hom) := by
-    refine hs.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _
-      fun W hW ↦ ⟨W ⊓ ⟨_, hs⟩, inf_le_left, ⟨hW, hyY⟩, ?_⟩
-    -- the restriction map from `W ∩ Y°` to `(W ∩ Y°) ∩ Y°` is that of an equality of opens
-    have e : W ⊓ ⟨_, hs⟩ ⊓ ⟨_, hs⟩ = W ⊓ ⟨_, hs⟩ := by rw [inf_assoc, inf_idem]
-    rw [Subsingleton.elim (homOfLE _) (eqToHom e), eqToHom_op, eqToHom_map]
-    infer_instance
+  have := hs.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_mem
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+      (SymplecticGeometry.orientationSheaf k N I)) hyY
   rw [orientationSheafRestrictMap_def, Adjunction.homEquiv_unit,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     Functor.map_comp, Functor.map_comp]
