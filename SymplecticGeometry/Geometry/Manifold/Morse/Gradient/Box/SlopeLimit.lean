@@ -35,7 +35,8 @@ the subspace at the end of the passage tends to the unstable factor.
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_eventually_map_range_prod_eq_of_tendsto`:
   the graphs, and the bound `L` after a fixed time.
 * `SymplecticGeometry.NegGradientBoxChart.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le`: along
-  a passage, each unit step multiplies the norm of the stable coordinate by at most `k < 1`.
+  a passage, each unit step multiplies the norm of the stable coordinate by at most the constant
+  `k` of the box estimates of the time-one map.
 * `NegGradientBoxChart.eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto`,
   `NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto`:
   when `tₙ → ∞`, the slope at the time `tₙ` is eventually below every `η > 0`, so it tends to `0`.
@@ -198,7 +199,6 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
       hτ'L
   refine ⟨τ'', ?_, fun _ ↦ hτ''L⟩
   rw [hsplit, ContinuousLinearMap.toLinearMap_comp, Submodule.map_comp, hτ', hτ'']
-
 
 /-- **Along a passage through a box chart, the stable coordinate shrinks at every unit step.** Let
 `F` agree on the closed box of radius `δ` with the time-one map `q ∘ φ 1 ∘ q.symm` read through
