@@ -204,7 +204,7 @@ theorem MDifferentiableAt.mfderiv_comp_swap_subtypeVal_Icc_vecCons {E' H' : Type
     exact h
   · have h := hf.mfderiv_comp_swap_subtypeVal_Icc (z := (p, s)) (w j) 0
     rw [zero_smul] at h
-    exact h.trans (hf.mfderiv_apply_zero_mk (w j))
+    exact h.trans (hf.mfderiv_apply_inr_eq_of_eventuallyEq .rfl (w j))
 
 end ProdMapManifold
 
@@ -313,7 +313,7 @@ theorem mfderiv_apply_zero_one_of_eq_add_smul_Icc {E H M F : Type*} [NormedAddCo
   have hd : HasDerivAt (fun r : ℝ ↦ a + r • v) v (t : ℝ) := by
     simpa using ((hasDerivAt_id (t : ℝ)).smul_const v).const_add a
   have hslice : (fun s ↦ Φ (p, s)) = (fun r : ℝ ↦ a + r • v) ∘ Subtype.val := funext h
-  refine (hΦ.mfderiv_apply_zero_mk 1).trans ?_
+  refine (hΦ.mfderiv_apply_inr_eq_of_eventuallyEq .rfl 1).trans ?_
   rw [hslice]
   exact (mvfderiv_eq_mfderiv_apply (F := F) _ _ _).symm.trans
     hd.mvfderiv_comp_subtypeVal_Icc_one

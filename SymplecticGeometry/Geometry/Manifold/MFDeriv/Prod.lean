@@ -14,15 +14,12 @@ import TauCeti.Geometry.Manifold.MFDeriv.Prod
 # Partial derivatives of a map on a product manifold
 
 For a map `Ψ : M × M' → M''` differentiable at `(x, y)`, the derivative of `Ψ` at `(x, y)` on a
-vertical tangent vector `(0, v)` is the derivative at `y` of the slice `u ↦ Ψ (x, u)` on `v`
-(`MDifferentiableAt.mfderiv_apply_zero_mk`). It is stated for a map on the product itself, rather
-than for an uncurried family, so that its uses need not read `Ψ` as
-`Function.uncurry (Function.curry Ψ)`. Its proof is that of Tau Ceti's
-`MDifferentiableAt.mfderiv_uncurry_apply_zero_mk`. As an equality of maps, the derivative of the
-slice is that of `Ψ` composed with `ContinuousLinearMap.inr`
-(`MDifferentiableAt.mfderiv_comp_prodMk_right`). On a horizontal vector `(v, 0)`, the slice
-`z ↦ Ψ (z, y)` is given by Tau Ceti's `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`
-with `Filter.EventuallyEq.rfl`.
+vertical tangent vector `(0, v)` is the derivative at `y` of the slice `u ↦ Ψ (x, u)` on `v`: this
+is Tau Ceti's `MDifferentiableAt.mfderiv_apply_inr_eq_of_eventuallyEq` with
+`Filter.EventuallyEq.rfl`, and on a horizontal vector `(v, 0)` it is
+`MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`. As an equality of maps, the derivative
+of the slice is that of `Ψ` composed with `ContinuousLinearMap.inr`
+(`MDifferentiableAt.mfderiv_comp_prodMk_right`).
 
 The differentiability hypothesis cannot be dropped: if `Ψ` is not differentiable at `(x, y)`, its
 `mfderiv` is `0`, while a slice can still be differentiable with a nonzero derivative.
@@ -37,7 +34,8 @@ space of a product to the product of the model spaces. They sit next to Tau Ceti
 `TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMap_id`, which treats `Prod.map id φ`.
 
 That identification is the identity map, so the same two facts also hold with the tangent vector of
-`M × M'` written directly as a pair (`mfderiv_prodMk_right_apply`, `mfderiv_prodMk_left_apply`).
+`M × M'` written directly as a pair (`mfderiv_prodMk_right_apply`; for the other slice this is
+Tau Ceti's `TauCeti.mfderiv_prod_left_apply`).
 These are the forms that `rw` and `simp` can use on the differential of a slice inclusion applied
 to a vector.
 
@@ -116,13 +114,6 @@ namespace MDifferentiableAt
 
 variable {x : M} {y : M'}
 
-/-- The differential of a map `Ψ : M × M' → M''`, differentiable at `(x, y)`, on a vertical
-tangent vector `(0, v)` is the differential of the slice `u ↦ Ψ (x, u)` at `y` on `v`. -/
-theorem mfderiv_apply_zero_mk {Ψ : M × M' → M''}
-    (hΨ : MDifferentiableAt (I.prod I') I'' Ψ (x, y)) (v : TangentSpace I' y) :
-    mfderiv (I.prod I') I'' Ψ (x, y) (0, v) = mfderiv I' I'' (fun u ↦ Ψ (x, u)) y v :=
-  (mfderiv_prod_eq_add_apply hΨ).trans ((congrArg (· + _) (map_zero _)).trans (zero_add _))
-
 /-- The differential at `y` of the slice `u ↦ Ψ (x, u)` of a map `Ψ : M × M' → M''`,
 differentiable at `(x, y)`, is the differential of `Ψ` at `(x, y)` composed with the inclusion
 `ContinuousLinearMap.inr` of the second factor. -/
@@ -130,7 +121,7 @@ theorem mfderiv_comp_prodMk_right {Ψ : M × M' → M''}
     (hΨ : MDifferentiableAt (I.prod I') I'' Ψ (x, y)) :
     mfderiv I' I'' (fun u ↦ Ψ (x, u)) y =
       mfderiv (I.prod I') I'' Ψ (x, y) ∘L ContinuousLinearMap.inr 𝕜 E E' :=
-  ContinuousLinearMap.ext fun v ↦ (hΨ.mfderiv_apply_zero_mk v).symm
+  ContinuousLinearMap.ext fun v ↦ (hΨ.mfderiv_apply_inr_eq_of_eventuallyEq .rfl v).symm
 
 end MDifferentiableAt
 
@@ -271,13 +262,6 @@ theorem mfderiv_prodMk_right_apply (w : TangentSpace I' y) :
     mfderiv I' (I.prod I') (fun z ↦ (x, z)) y w = (0, w) :=
   (TauCeti.Manifold.tangentSpaceProdEquiv_apply _ _).symm.trans
     (TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right w)
-
-/-- The differential at `x` of the slice inclusion `z ↦ (z, y)` sends `v` to the tangent vector
-`(v, 0)` of `M × M'` at `(x, y)`. -/
-theorem mfderiv_prodMk_left_apply (v : TangentSpace I x) :
-    mfderiv I (I.prod I') (fun z ↦ (z, y)) x v = (v, 0) :=
-  (TauCeti.Manifold.tangentSpaceProdEquiv_apply _ _).symm.trans
-    (TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left v)
 
 /-- The slice inclusion `z ↦ (x, z)` of `M'` into `M × M'` is an immersion at every point, in the
 sense of differentials: its differential has a continuous left inverse. -/

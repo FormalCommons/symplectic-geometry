@@ -30,6 +30,7 @@ import TauCeti.Geometry.Manifold.Flow.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Basic
 import TauCeti.Topology.Maps.Proper.Metric
+import TauCeti.Geometry.Manifold.Morse.Interior
 
 /-!
 # Weinstein structures
@@ -613,12 +614,11 @@ theorem finite_criticalPoints [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) 
     (((𝓡∂ (n + 1)).isOpenEmbedding_subtypeVal_interior W).isCompact_preimage_iff
       (by simpa using hsub)).2
       (isClosed_criticalPoints (h.contMDiff.of_le (by simp))).isCompact
-  -- The inclusion of the interior is a local diffeomorphism, so it preserves critical points.
+  -- The inclusion of the interior preserves critical points.
   have hcrit : (Subtype.val ⁻¹' criticalPoints (𝓡∂ (n + 1)) f : Set ((𝓡∂ (n + 1)).interior W)) ⊆
       criticalPoints 𝓘(ℝ, EuclideanSpace ℝ (Fin (n + 1)))
-        (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) := fun x hx ↦
-    ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := 1) x
-      |>.mem_criticalPoints_comp_iff le_rfl).2 hx
+        (fun x : (𝓡∂ (n + 1)).interior W ↦ f x) :=
+    (TauCeti.criticalPoints_comp_subtypeVal_interior f).ge
   have hfin := (h.isGeneralizedMorse.finite_criticalPoints_inter hK).image Subtype.val
   rwa [inter_eq_right.2 hcrit, image_preimage_eq_of_subset (by simpa using hsub)] at hfin
 
@@ -626,9 +626,8 @@ theorem finite_criticalPoints [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) 
 has only finitely many critical points. -/
 theorem finite_criticalPoints_interior [CompactSpace W] (h : IsWeinsteinDomain σ Y f c) :
     (criticalPoints (𝓡 (n + 1)) fun x : (𝓡∂ (n + 1)).interior W ↦ f x).Finite :=
-  (h.finite_criticalPoints.preimage Subtype.val_injective.injOn).subset fun x hx ↦
-    ((𝓡∂ (n + 1)).isLocalDiffeomorph_subtypeVal_interior (n := 1) x
-      |>.mem_criticalPoints_comp_iff le_rfl).1 hx
+  (h.finite_criticalPoints.preimage Subtype.val_injective.injOn).subset
+    (TauCeti.criticalPoints_comp_subtypeVal_interior f).le
 
 end IsWeinsteinDomain
 

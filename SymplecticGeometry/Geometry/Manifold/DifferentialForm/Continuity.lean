@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Family
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Continuity of slice pullbacks in the parameter
@@ -97,7 +98,7 @@ theorem IsSmoothForm.continuous_apply_mfderiv_prod (hφ : IsSmoothForm I' 0 φ)
   have hd := (hasDerivAt_id' (0 : ℝ)).add_const s
   have hs : (fun t : ℝ ↦ t + s) 0 = s := zero_add s
   have hΨs := (hΨ (s, x)).mdifferentiableAt one_ne_zero
-  rw [← hΨs.mfderiv_apply_zero_mk v]
+  rw [← hΨs.mfderiv_apply_inr_eq_of_eventuallyEq .rfl v]
   -- The slice at `s` of `Ψ ∘ T` is `Ψ ∘ Prod.map (· + s) id` by the definitions of `Function.comp`
   -- and `Prod.map`; the chain rule `HasDerivAt.mfderiv_comp_prodMap_id_apply` needs that form.
   rw [show (fun x' : ℝ × M ↦ (Ψ ∘ fun p : (ℝ × M) × ℝ ↦ (p.1.1 + p.2, p.1.2)) (x', s)) =

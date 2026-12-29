@@ -240,7 +240,7 @@ theorem mpullback_prodMk_timeDeriv_apply_one
           ((0 : ℝ), u) := by
   rw [mpullback_prodMk_apply_one, coe_timeDeriv, mextDerivₗ_apply]
   exact mlieDerivForm_apply_eq_mextDeriv_add (fun _ ↦ rfl) (Λ.mdifferentiableAt _)
-    (SymplecticGeometry.contMDiff_timeField.mdifferentiableAt (by simp)) _
+    ((TauCeti.contMDiff_unitTimeField (n := ∞)).mdifferentiableAt (by simp)) _
 
 end Cartan
 

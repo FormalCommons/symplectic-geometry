@@ -634,8 +634,8 @@ collar of `∂S` (one exists: the instance `Nonempty (SmoothCollar n ∞ W)` of
   `TauCeti.Manifold.Orientation.comap_toHomologicalOrientation`, the
   pull-back of `toHomologicalOrientation` along an orientation-preserving
   open embedding, from
-  `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`,
-  in this library's `AlgebraicTopology/Singular/LocalHomology/Orientation/Smooth.lean`.
+  Tau Ceti's
+  `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt`.
 - `SymplecticSurfaceBundle.doubleClutching c o hS Ψ hΨ`, for `κ : Type`
   and `Ψ : C(∂S, GLSymplectic κ ℝ)` smooth as a map into
   `Matrix.symplecticGroup κ ℝ` (through
@@ -1007,8 +1007,7 @@ issues, in an order where each issue's blockers come before it.
    can be read with the model `ℂ`
    (`TauCeti.HomologicalOrientation.changeModel`).
    `Orientation/Smooth.lean` also holds
-   `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`,
-   which part *Pseudoholomorphic energy*'s `Orientation/Simplex.lean` uses,
+   `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation_eq_orientationSign_smul`,
    and for it imports Tau Ceti's
    `AlgebraicTopology/Singular/LocalHomology/LocalIndex.lean`, for
    `TauCeti.HomologicalOrientation.localIndex_eq_iff_of_preimage_subset`
