@@ -154,11 +154,12 @@ theorem isNormalCoordinate_of_eq_preimage_stratum {I J : Finset A} (h : I ⊆ J)
   refine 𝒜.isNormalCoordinate_of_product h 𝓘 _ Subtype.val
     ((𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal.restrictPreimage _) continuous_subtypeVal
     (fun y ↦ congrArg Subtype.val (restrictPreimage_mk _ y.property))
-    {y | σ.stratum J y ∉ Q} hint fun x hx ↦ ?_
+    {y | σ.stratum J y ∉ Q} hint fun ⟨x, hxP⟩ hx ↦ ?_
   obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 hx
   obtain ⟨c, hxc, hbd, hsnd⟩ :=
-    σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratum h P Q n hPQ ⟨_, hz⟩ hreg x.property
-  exact ⟨c, hxc, fun y hy ↦ (hbd y hy).not_left, hsnd⟩
+    σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratum h P Q n hPQ ⟨_, hz⟩ hreg hxP
+  refine ⟨c, ?_, fun y hy ↦ (hbd y hy).not_left, hsnd⟩
+  rwa [restrictPreimage_mk]
 
 /-- **`s_(J ∖ I)` is a normal coordinate of the slice in a closed stratum.** For `I ⊆ J`, the map
 `s_(J ∖ I) : Y_J^s → E_(J ∖ I)` is a normal coordinate, in the sense of `IsNormalCoordinate`, of
