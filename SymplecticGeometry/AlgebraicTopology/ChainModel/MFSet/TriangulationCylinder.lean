@@ -859,7 +859,7 @@ theorem inv_triangulationCylinderι₀_iso_apply (i : Y.ι)
     (x : (triangulationCylinder a).cell ((triangulationCylinderι₀ a).map i)) :
     inv ((triangulationCylinderι₀ a).iso i) x = (x : Y.cell i) := by
   rw [triangulationCylinderι₀_iso]
-  exact (ConcreteCategory.congr_hom IsIso.inv_id x).trans (CategoryTheory.id_apply x)
+  exact PLCell.inv_id_apply _ x
 
 /-- The inclusion at the end `1` sends `k` to `one k`. -/
 @[simp]
@@ -892,7 +892,7 @@ theorem inv_triangulationCylinderι₁_iso_apply (k : S.ι)
     (x : (triangulationCylinder a).cell ((triangulationCylinderι₁ a).map k)) :
     inv ((triangulationCylinderι₁ a).iso k) x = (x : S.cell k) := by
   rw [triangulationCylinderι₁_iso]
-  exact (ConcreteCategory.congr_hom IsIso.inv_id x).trans (CategoryTheory.id_apply x)
+  exact PLCell.inv_id_apply _ x
 
 /-- The inclusion of `Y` at the end `0` is injective on indices. -/
 theorem triangulationCylinderι₀_map_injective :
