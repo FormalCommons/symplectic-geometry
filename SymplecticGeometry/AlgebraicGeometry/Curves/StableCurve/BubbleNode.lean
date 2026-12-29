@@ -776,9 +776,9 @@ theorem src_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
   (serreGraph_src _).trans (congrArg Sigma.fst (flagPoint_bubbleNodeDartEquiv_symm_inl f p))
 
 /-! The components of the special points of `C.bubbleNode f`. They are stated for
-`C.bubbleNodeMarking f`, since `simp` reduces `(C.bubbleNode f).marking` to it. Only the first is
-`@[simp]`: `simp` proves the others from `Marking.specialPoint_inl`, `Marking.specialPoint_inr`
-and the lemmas on the flag points and marks of `C.bubbleNode f`. -/
+`C.bubbleNodeMarking f`, since `simp` reduces `(C.bubbleNode f).marking` to it. None of them is
+`@[simp]`: `simp` proves them from `Marking.specialPoint_inl`, `Marking.specialPoint_inr` and the
+lemmas on the flag points and marks of `C.bubbleNode f`. -/
 
 variable (f) in
 /-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
