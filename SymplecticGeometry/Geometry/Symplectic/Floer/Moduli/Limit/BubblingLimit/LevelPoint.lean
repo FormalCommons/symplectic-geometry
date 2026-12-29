@@ -258,14 +258,13 @@ theorem eventually_cylinderCoord_attachmentPoint_ne_of_tendsto
     replace hne := hne hi
     subst hi
     rcases not_and_or.1 (mt Prod.ext_iff.2 hne) with hne | hne
-    · filter_upwards [(hs.prodMk_nhds hq₁).eventually
-        ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hne)] with ν hν heq
+    · filter_upwards [hs.eventually_ne_of_ne hq₁ hne] with ν hν heq
       exact hν (by rw [heq]; ring)
     · have hq₂ : Tendsto (fun ν ↦ ((q ν).2 : AddCircle (1 : ℝ))) atTop
           (𝓝 (q₀.2 : AddCircle (1 : ℝ))) :=
         ((AddCircle.continuous_mk' 1).tendsto _).comp ((continuous_snd.tendsto _).comp hq)
-      filter_upwards [((h.spheres.tendsto_attachmentPoint_snd a).prodMk_nhds hq₂).eventually
-        ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hne)] with ν hν heq
+      filter_upwards [(h.spheres.tendsto_attachmentPoint_snd a).eventually_ne_of_ne hq₂ hne]
+        with ν hν heq
       exact hν (by rw [heq])
   · -- On another level of the same cylinder, the shifts of the two levels drift apart.
     filter_upwards [(tendsto_abs_sub_atTop_of_ne_of_fst_eq hc (h.lev.injective.ne hi)
