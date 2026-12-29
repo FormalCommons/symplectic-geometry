@@ -75,6 +75,7 @@ naturality over `ℤ` in the same way for every pairing: base change to `R` send
 `ℤ`-linear maps commuting with the cross products over `ℤ` to a square commuting with those over
 `R` (`SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`). Squares of the cross
 products in each pair of degrees give the square of the morphisms of complexes by
+`ChainComplex.linearTensorDesc_naturality`, the form for modules of
 `ChainComplex.tensorDesc_naturality`.
 
 ## Main definitions
