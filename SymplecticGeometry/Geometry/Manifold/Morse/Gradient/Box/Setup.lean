@@ -171,7 +171,7 @@ theorem NegGradientBoxChart.exists_boxSetup {hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, -, hread, hflow, hfwd, -⟩ :=
     exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc hind hind' B
-  obtain ⟨κ, θ, ε, σ, L, -, -, hev⟩ := hfwd 1 one_pos
+  obtain ⟨κ, θ, ε, σ, L, -, -, -, hev⟩ := hfwd 1 1 one_pos one_pos
   obtain ⟨δ₀, hδ₀, hest⟩ := B.exists_hasEqualTimeEstimate hc hind hind'
   -- One radius `r₁` below which the reading, the box flow, the estimates of `σ` and the map into
   -- the ball of radius `R₀` all hold.
@@ -212,7 +212,7 @@ theorem NegGradientBoxChart.exists_boxSetup {hf : ContMDiff 𝓘(ℝ, E) 𝓘(�
       exact ⟨T₁, hT₁ r ⟨hr.1, hr.2.trans (min_le_right _ _)⟩⟩
   · obtain ⟨⟨-, hσr⟩, -⟩ := hsub (hsub₀ r hr)
     exact hσr.congr (hΨ r hr.2)
-  · obtain ⟨κ', θ', ε', S₁, L', -, hσS, hev'⟩ := hfwd σ' hσ'
+  · obtain ⟨κ', θ', ε', S₁, L', -, hσS, -, hev'⟩ := hfwd σ' 1 hσ' one_pos
     refine ⟨κ', θ', ε', S₁, L', hσS, ?_⟩
     filter_upwards [hev', Ioo_mem_nhdsGT hr₀] with δ h hδ
     exact h.congr (hΨ δ hδ.2.le)
