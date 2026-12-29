@@ -64,6 +64,8 @@ dart `e` is.
   its target.
 * `TauCeti.SerreGraph.IsTree.crosses_src_or_crosses_tgt`: in a tree, each vertex `x` lies on one
   side of a dart: the dart is crossed from its source to `x` or from `x` to its target.
+* `TauCeti.SerreGraph.IsTree.exists_not_crosses_src_and_not_crosses_tgt`: in a tree, one of the
+  two darts of an edge has neither end of another edge beyond it.
 * `TauCeti.SerreGraph.IsAcyclic.exists_crosses_of_dist_eq_succ`: in an acyclic graph, vertices
   between `a` and `b` at consecutive distances from `a` are joined by a dart crossed from `a` to
   `b`.
@@ -306,6 +308,28 @@ theorem IsAcyclic.isConvex_setOf_isBetween_left (h : Γ.IsAcyclic) (a b : Γ.V) 
 theorem IsAcyclic.crosses_src_tgt_iff (h : Γ.IsAcyclic) (d : Γ.E) {e : Γ.E} :
     Γ.Crosses (Γ.src d) (Γ.tgt d) e ↔ e = d := by
   simpa using h.crosses_iff_mem_darts (Path.isReduced_toPath Γ (Γ.dart d)) (e := e)
+
+/-- **Another edge lies on one side of an edge.** In a tree, let `e` be a dart of an edge other
+than the edge of `d` (`d ≠ e` and `d ≠ rev e`). Then one of `e` and `rev e`, say `r`, has neither
+end of `d` beyond it: `r` is crossed neither from its source to the source of `d` nor from its
+source to the target of `d`. -/
+theorem IsTree.exists_not_crosses_src_and_not_crosses_tgt (h : Γ.IsTree) {d e : Γ.E}
+    (hde : d ≠ e) (hde' : d ≠ Γ.rev e) :
+    ∃ r, (r = e ∨ r = Γ.rev e) ∧ ¬Γ.Crosses (Γ.src r) (Γ.src d) r ∧
+      ¬Γ.Crosses (Γ.src r) (Γ.tgt d) r := by
+  -- The source of `d` lies on one side of `e`; take the dart pointing away from it.
+  obtain ⟨r, hr, hs⟩ : ∃ r, (r = e ∨ r = Γ.rev e) ∧ ¬Γ.Crosses (Γ.src r) (Γ.src d) r := by
+    rcases h.crosses_src_or_crosses_tgt e (Γ.src d) with he | he
+    · exact ⟨Γ.rev e, .inr rfl, he.not_crosses_rev_left⟩
+    · refine ⟨e, .inl rfl, ?_⟩
+      simpa only [rev_rev] using (crosses_rev.2 he).not_crosses_rev_left (c := Γ.src e)
+  refine ⟨r, hr, hs, fun ht ↦ ?_⟩
+  -- Otherwise `r` would be crossed from the source of `d` to its target, so it would be `d`.
+  rcases h.isAcyclic.crosses_or_crosses ht (h.nonempty_path _ (Γ.src d)) with h' | h'
+  · exact hs h'
+  · have hrd := (h.isAcyclic.crosses_src_tgt_iff d).1 h'
+    rcases hr with rfl | rfl
+    exacts [hde hrd.symm, hde' hrd.symm]
 
 /-- If the darts out of `v` are `e` and `f`, a path from a vertex other than `v` that leaves `v`
 along `f` has entered it along the reverse of `e`. -/
