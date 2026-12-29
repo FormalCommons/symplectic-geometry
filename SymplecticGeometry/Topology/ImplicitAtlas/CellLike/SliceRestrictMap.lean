@@ -263,7 +263,9 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [Functor.map_comp, Category.assoc] at hres
   rw [reassoc_of% hres]
   -- on the left, read the slice comparison of `D` on `D°` through the interior `Y_J^s°` of `Y_J^s`
-  have hfJ := ((modelWithCornersHalfSpaceOrSelf.{u}
+  have hfJ : IsLocalHomeomorph (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) :=
+    ((modelWithCornersHalfSpaceOrSelf.{u}
       (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).isOpenEmbedding_subtypeVal_interior
         (σ.regStratumIic J s)).isLocalHomeomorph
   have hνJ := (σ.isNormalCoordinate_regStratumSlice h s).comp_of_finrank_eq
@@ -280,8 +282,20 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   have hφJ : IsLocalHomeomorph φJ :=
     IsLocalHomeomorph.of_comp (g := (ContinuousMap.subtypeVal _).restrictPreimage _) hj
       (hfJ.restrictPreimage _) φJ.continuous
+  have hgφJ : ((ContinuousMap.subtypeVal _).restrictPreimage _).comp φJ =
+      ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) := by
+    ext; rfl
   rw [pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
-    (σ.isNormalCoordinate_regStratumSlice h s) k hfJ hνJ _ hφJ hj rfl rfl]
+    (σ.isNormalCoordinate_regStratumSlice h s) k hfJ hνJ _ hφJ hj hgφJ rfl]
+  -- move the restriction map of `Y_J^s` on the left past the twist and the identifications of
+  -- inverse images, next to the comparison along `Y_J^s° → Y_J^s`
+  conv_lhs => rw [← Functor.map_comp_assoc, ← Functor.map_comp,
+    Sheaf.pullbackSheafComposeIso_hom_naturality_assoc, ← Functor.map_comp,
+    ← Functor.map_comp_assoc, Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+    Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp_assoc,
+    pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph]
   sorry
 
 end RestrictMap
