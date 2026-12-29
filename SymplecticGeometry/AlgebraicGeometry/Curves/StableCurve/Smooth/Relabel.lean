@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Relabel
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve.Basic
+public import Mathlib.Geometry.Manifold.Algebra.SMul
 
 /-!
 # The relabelling actions are smooth
@@ -14,17 +15,17 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Uni
 A permutation `γ` of the labels `L` acts on the space `Moduli L` of stable genus-zero curves and on
 its universal curve `Moduli (Option L)` by relabelling the marks (`StableCurve/Relabel.lean`).
 This file shows that these actions are smooth, for the smooth structures of `Smooth/Moduli.lean`
-and `Smooth/UniversalCurve.lean`.
+and `Smooth/UniversalCurve/Basic.lean`.
 
 On the base, `γ • w` is `forgetHomeomorph γ⁻¹ _ w`, which is smooth
 (`contMDiff_forgetHomeomorph`).
 
 On the universal curve the action keeps the node locus (`smul_mem_nodeLocus_iff`), so it acts on
-the smooth locus `curveSmoothLocus L`. In the product chart of `Smooth/UniversalCurve.lean` for a
-triple `t` at `γ • y`, the base coordinate of `γ • y` is `γ • proj y` (`proj_smul`), smooth by the
-case of the base, and its fibre coordinate is the value of `y` at the quadruple of the relabelled
-triple, a finite cross ratio with the new mark, which is smooth on the smooth locus
-(`contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem`).
+the smooth locus `curveSmoothLocus L`. In the product chart of
+`Smooth/UniversalCurve/Basic.lean` for a triple `t` at `γ • y`, the base coordinate of `γ • y` is
+`γ • proj y` (`proj_smul`), smooth by the case of the base, and its fibre coordinate is the value
+of `y` at the quadruple of the relabelled triple, a finite cross ratio with the new mark, which is
+smooth on the smooth locus (`contMDiffAt_affineChart_apply_curveSmoothLocus_of_none_mem`).
 
 For labels `N ⊕ M`, a permutation of `M` acts as the permutation `Equiv.sumCongr (Equiv.refl N) γ`
 of `N ⊕ M`, so its actions are smooth too.
