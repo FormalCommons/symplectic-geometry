@@ -112,8 +112,8 @@ theorem orientationSheafStalkEquiv_inclusion_apply (h₁ : IsNormalCoordinate I 
             (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (ContinuousMap.inclusion hS)
               hι).hom.hom).hom
         (h₂.orientationSheafStalkEquiv k (ContinuousMap.inclusion hS x) hxT
-          ((hι.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC) s) := by
-  have hxC' := (hι.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC
+          (hι.mapsTo_modelWithCorners_interior I' I' rfl hxC) s) := by
+  have hxC' := hι.mapsTo_modelWithCorners_interior I' I' rfl hxC
   have hιinj : Function.Injective (ContinuousMap.inclusion hS) := inclusion_injective hS
   have hιpre : ContinuousMap.inclusion hS ⁻¹' {ContinuousMap.inclusion hS x} ⊆ {x} :=
     fun _ hy ↦ hιinj hy

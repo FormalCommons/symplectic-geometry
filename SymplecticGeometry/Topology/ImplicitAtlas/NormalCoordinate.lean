@@ -26,7 +26,10 @@ On the slice, `ψ_IJ` is a continuous map to `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceFootprint`): the slice is
 homeomorphic to the open set `ψ_IJ⁻¹(X_I^reg)` of `Z_IJ`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceHomeomorph`), on which Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.isLocalHomeomorph_restrict_footprintMap` applies. For
+`TauCeti.ImplicitAtlas.Core.isLocalHomeomorph_restrict_footprintMap` applies. At `I ⊆ I`, by
+Tau Ceti's field `TauCeti.ImplicitAtlas.Core.footprintMap_self`, the slice is all of `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_self`) and `ψ_II` is its inclusion
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceFootprint_self`). For
 `I ⊆ J ⊆ K`, the slice of `X_K^reg` over `X_I^reg` lies in the slice over `X_J^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusSlice_subset_regLocusSlice`, whose proof follows a
 step of Tau Ceti's `TauCeti.ImplicitAtlas.Core.exists_isOpen_forall_footprintMap_mem_regLocus`).
@@ -147,6 +150,27 @@ theorem coe_regLocusSliceFootprint_apply {I J : Finset A} (h : I ⊆ J) (y : �
     (𝒜.regLocusSliceFootprint h y : T I) =
       𝒜.footprintMap h ⟨y.val, (𝒜.mem_regLocusSlice.1 y.property).fst⟩ :=
   (rfl)
+
+/-- The slice of `X_I^reg` over itself is all of `X_I^reg`: every point lies in `Z_II`, and its
+footprint `ψ_II` is itself. -/
+@[simp]
+theorem regLocusSlice_self (I : Finset A) : 𝒜.regLocusSlice (subset_refl I) = univ :=
+  eq_univ_of_forall fun y ↦ 𝒜.mem_regLocusSlice.2
+    ⟨mem_kuranishiZeroSet_self _ _, by rw [𝒜.footprintMap_self]; exact y.property⟩
+
+/-- On the slice of `X_I^reg` over itself, the footprint map `ψ_II` sends a point to itself. -/
+@[simp]
+theorem regLocusSliceFootprint_self_apply (I : Finset A)
+    (y : 𝒜.regLocusSlice (subset_refl I)) :
+    𝒜.regLocusSliceFootprint (subset_refl I) y = y :=
+  Subtype.ext (𝒜.footprintMap_self I _)
+
+/-- On the slice of `X_I^reg` over itself, the footprint map `ψ_II` is the inclusion of the slice
+into `X_I^reg`. -/
+theorem regLocusSliceFootprint_self (I : Finset A) :
+    𝒜.regLocusSliceFootprint (subset_refl I) =
+      ContinuousMap.subtypeVal (𝒜.regLocusSlice (subset_refl I)) :=
+  ContinuousMap.ext (𝒜.regLocusSliceFootprint_self_apply I)
 
 /-- The slice `regLocusSlice h ⊆ X_J^reg` over `X_I^reg` and the open set `ψ_IJ⁻¹(X_I^reg)` of
 `Z_IJ` are the same subspace of `X_J`, since `ψ_IJ⁻¹(X_I^reg) ⊆ X_J^reg`. -/
