@@ -161,7 +161,7 @@ variable {τ} {S : MFSet.{u}} (a : τ.SimplexAssignment S)
 
 /-- The cylinder on the triangulated cell of a generator of degree `n` has a greatest stratum of
 dimension `n + 1`. -/
-theorem dim_top_cylinder_cell {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
+theorem dim_top_cylinder_cell {F : Family.{u, v} Y} {n : ℕ} (g : F.Generator n) :
     ((triangulationCylinder a).cell (cyl g.idx)).dim ⊤ = n + 1 :=
   (PLCell.cylinder_dim_interval (X := τ.cell g.idx) ⊤).trans
     (congrArg (· + 1) (g.dim_top_triangulation τ))
@@ -514,19 +514,8 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamil
           (Family.intChainsLof (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c)
             (PLCell.stdSimplexOrientation ⊤)) := by
   have hn : (τ.cell g.idx).dim ⊤ = n := g.dim_top_triangulation τ
-  -- The assignment by dimension carries the standard orientation of the standard simplex on the
-  -- vertices of `c` to the standard orientation, through the increasing identification.
-  have := AbstractSimplicialComplex.instNonemptyCoeSortFace _ c.val
-  have ho : ((τ.simplicialAssignment hτ).iso g.idx c.val).orientationEquiv (OrderIso.map_top _)
-      (PLCell.stdSimplexOrientation ⊤) =
-        (PLCell.stdSimplexOrientation ⊤ :
-          (PLCell.simplex.{u} (c.val.val.card - 1)).orientation ⊤) :=
-    (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-      ((Triangulation.simplicialAssignment_iso hτ g.idx c.val).trans
-        (PLCell.stdSimplexIsoSimplex_def _)) _ (OrderIso.map_top _)) _).trans
-      (PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ _)
   refine (congrArg _ (faceCoeff_cyl_atOne (τ.simplicialAssignment hτ) g.idx c.val hs w)).trans ?_
-  rw [ho]
+  rw [Triangulation.simplicialAssignment_iso_orientationEquiv_stdSimplexOrientation]
   refine (map_zsmul _ _ _).trans ?_
   rw [intChainsPushforward_intChainsLof,
     show ((-1 : ℤ) ^ (τ.cell g.idx).dim ⊤) = (-1) ^ n by rw [hn]]
