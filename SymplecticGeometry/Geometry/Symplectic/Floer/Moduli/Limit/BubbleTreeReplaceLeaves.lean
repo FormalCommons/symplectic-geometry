@@ -52,6 +52,8 @@ tree, since no level loses children.
   `SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves_w_replaceLeavesInr_of_parent_eq_some`:
   every `S a` is a subtree of the new tree, with the parents and bubbling points of its levels
   other than its root.
+* `SymplecticGeometry.Floer.BubbleLevelTree.isFullSubtreeEmbedding_replaceLeavesInr`: every `S a`
+  is a full subtree of the new tree, with its spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_replaceLeavesSphere`: the spheres are
   attached when those of `T` and of every `S a` are, and the root sphere of `S a` takes at `∞`
   the value at `∞` of the sphere of `l a`.
@@ -401,6 +403,25 @@ theorem replaceLeavesSphere_replaceLeavesInr (u : T.ι → OnePoint ℂ → M)
     (V : (a : s) → (S a).ι → OnePoint ℂ → M) (a : s) (j : (S a).ι) :
     replaceLeavesSphere u V (T.replaceLeavesInr l hl hleaf S a j) = V a j := by
   simp [replaceLeavesSphere_def]
+
+/-- **A tree `S a` is a full subtree of the tree with the leaves replaced**: through
+`replaceLeavesInr a`, the levels of `S a` keep their parents and their spheres `V a`, those other
+than the root keep their bubbling points, and the children in the new tree of the image of a
+level of `S a` are the images of its children there. The image of the root of `S a` takes the
+place of `l a` (`replaceLeaves_parent_replaceLeavesInr_root`,
+`replaceLeaves_w_replaceLeavesInr_root`). -/
+theorem isFullSubtreeEmbedding_replaceLeavesInr (u : T.ι → OnePoint ℂ → M)
+    (V : (a : s) → (S a).ι → OnePoint ℂ → M) (a : s) :
+    (T.replaceLeaves l hl hleaf S).IsFullSubtreeEmbedding (replaceLeavesSphere u V) (S a) (V a)
+      ⟨T.replaceLeavesInr l hl hleaf S a, T.replaceLeavesInr_injective l hl hleaf S a⟩ where
+  w_eq j hj := by
+    obtain ⟨j', hj'⟩ := Option.isSome_iff_exists.1 ((S a).isSome_parent hj)
+    exact replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'
+  exists_eq_of_parent_eq_some _ _ h := by
+    obtain ⟨j', rfl, hj'⟩ := replaceLeaves_parent_eq_some_replaceLeavesInr_iff.1 h
+    exact ⟨j', hj', rfl⟩
+  parent_eq _ _ h := replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some h
+  sphere_eq := replaceLeavesSphere_replaceLeavesInr u V a
 
 /-- **The spheres of the new tree do not depend on those of the replaced leaves**: maps `u` and
 `u'` that agree on the levels of `T` outside the range of `l` give the same spheres. -/

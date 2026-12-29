@@ -101,15 +101,7 @@ theorem isReplaceLeavesEmbedding_replaceLeaves {t : Type} [Fintype t] (P : Bubbl
       x.property)
   leaf a _ h := ⟨replaceLeaves_parent_replaceLeavesInr_root h,
     replaceLeaves_w_replaceLeavesInr_root P e hl hleaf S a⟩
-  inr a :=
-    { w_eq j hj := by
-        obtain ⟨j', hj'⟩ := Option.isSome_iff_exists.1 ((S a).isSome_parent hj)
-        exact replaceLeaves_w_replaceLeavesInr_of_parent_eq_some hj'
-      exists_eq_of_parent_eq_some j r h := by
-        obtain ⟨j', rfl, hj'⟩ := replaceLeaves_parent_eq_some_replaceLeavesInr_iff.1 h
-        exact ⟨j', hj', rfl⟩
-      parent_eq _ _ h := replaceLeaves_parent_replaceLeavesInr_of_parent_eq_some h
-      sphere_eq j := replaceLeavesSphere_replaceLeavesInr _ V a j }
+  inr := isFullSubtreeEmbedding_replaceLeavesInr _ V
   eq_of_inr_eq _ _ _ _ h := ((P.replaceLeavesInr_inj e hl hleaf S).1 h).1
   inr_ne_inl a j x := P.replaceLeavesInr_ne_replaceLeavesInl e hl hleaf S a j x.val x.property
   exists_eq r := by
