@@ -130,7 +130,9 @@ private theorem simplicialToIntChains_comp_map_faceVertexEmb (hτ : τ.IsOrdered
           ((a.iso _ σ').orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
     rintro σ _ rfl _ _
     rfl
-  rw [← intChainsLof_mk_app_faceOrderIso φ i s hc hmono hn
+  rw [intChainsLof_congr (φ.generator_def i x _) HEq.rfl,
+    intChainsLof_congr (φ.generator_def _ _ _) HEq.rfl,
+    ← intChainsLof_mk_app_faceOrderIso φ i s hc hmono hn
       (a.dim_top_cell_idx_of_card_eq _ (c.map f h1.injOn).prop) x,
     heq _ _ himg hn (a.dim_top_cell_idx_of_card_eq _ (c.map g h2.injOn).prop)]
 
