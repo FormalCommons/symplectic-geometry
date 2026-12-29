@@ -13,6 +13,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
 public import TauCeti.Geometry.Manifold.ModelTransport.Finrank
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
@@ -84,6 +85,19 @@ the choice does not matter.
   restriction map is the identity, so that it is the excision isomorphism
   `Hₙ(N, N ∖ {y}) ≅ Hₙ(Y, Y ∖ {y})`. The point `y` lies in the manifold interior of `N` by
   `TauCeti.IsManifoldBoundaryPair.inclusion_mem_interior`.
+* `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality`:
+  for a homeomorphism `φ : Y' ≃ₜ Y` from a second manifold with boundary `(Y', B')` of dimension
+  `n` and a homeomorphism `ψ : B' ≃ₜ B` that agrees with `φ` on `B'`,
+  `orientationSheafBoundaryIso` commutes on stalks with the stalk isomorphisms
+  `orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` of `φ` and of `ψ`. The charts
+  of `h'` carried along `φ` need not be those of `h`: for `n ≥ 1` the proof combines the
+  naturality of `SymplecticGeometry.orientationSheafStalkIso` under homeomorphisms between spaces
+  with any charts (`orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`)
+  with the commuting square of the stalk isomorphisms
+  `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of `boundaryHomeomorph` for
+  `h'` and `h` and `SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph` of the restriction
+  of `φ` to the manifold boundaries and of `ψ`
+  (`TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph_restrictModelWithCornersBoundary_apply`).
 
 ## References
 
@@ -842,6 +856,134 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
   rfl
 
 end RestrictMap
+
+section Homeomorph
+
+/-! ### Naturality under homeomorphisms of pairs -/
+
+variable {X' : Type w} [TopologicalSpace X'] {Y' B' : Set X'} [T2Space Y']
+
+/-- **`orientationSheafBoundaryIso` is natural under homeomorphisms of pairs.** Let `(Y', B')` and
+`(Y, B)` be Hausdorff manifolds with boundary of the same dimension `n`, in spaces `X'` and `X`,
+`φ : Y' ≃ₜ Y` a homeomorphism, and `ψ : B' ≃ₜ B` a homeomorphism that agrees with `φ` on `B'`,
+read in `X`. At a point `z` of `B'`, read through the stalks of the inverse images along
+`B' → Y'` and `B → Y` (`TopCat.Sheaf.stalkPullbackIso`): the stalk map at `z` of
+`h'.orientationSheafBoundaryIso k`, followed by the stalk isomorphism
+`orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair` of `ψ` on the boundaries, equals
+the stalk isomorphism of `φ` at `z`, followed by the identification of the stalks at the equal
+points `φ z` and `ψ z` of `Y` and the stalk map at `ψ z` of `h.orientationSheafBoundaryIso k`.
+
+For `n ≥ 1` this is the naturality of `SymplecticGeometry.orientationSheafStalkIso` under
+homeomorphisms (`orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom`),
+which allows different charts on the two sides, together with that of the transports along
+`boundaryHomeomorph`; for `n ≤ 0`, `B'` is empty. -/
+@[reassoc]
+theorem stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality
+    (h' : IsManifoldBoundaryPair Y' B' n) (h : IsManifoldBoundaryPair Y B n) (φ : Y' ≃ₜ Y)
+    (ψ : B' ≃ₜ B) (hψ : ∀ z, (ψ z : X) = φ (Set.inclusion h'.subset z)) (z : B') :
+    haveI := h.t2Space_boundary
+    haveI := h'.t2Space_boundary
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion h'.subset))
+        (h'.orientationSheaf k) z).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+        (h'.orientationSheafBoundaryIso k).hom.hom ≫
+      (h.boundary.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h'.boundary ψ
+        z).hom =
+    (h.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k h' φ
+        (TopCat.ofHom (ContinuousMap.inclusion h'.subset) z)).hom ≫
+      eqToHom (congrArg (h.orientationSheaf k).presheaf.stalk
+        (show φ (TopCat.ofHom (ContinuousMap.inclusion h'.subset) z) =
+          TopCat.ofHom (ContinuousMap.inclusion h.subset) (ψ z) from
+          Subtype.ext (hψ z).symm)) ≫
+      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion h.subset))
+        (h.orientationSheaf k) (ψ z)).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (ψ z)).map
+        (h.orientationSheafBoundaryIso k).hom.hom := by
+  have := h.t2Space_boundary
+  have := h'.t2Space_boundary
+  by_cases hf : halfSpaceFunctionalOrZero.{w} n.toNat = 0
+  · have hB' := h'.boundary_eq_empty_of_nonpos
+      (by have := halfSpaceFunctionalOrZero_ne_zero_iff.not.1 (not_not.2 hf); omega)
+    obtain ⟨_, hz⟩ := z
+    rw [hB'] at hz
+    exact absurd hz (Set.notMem_empty _)
+  let := h.chartedSpace
+  let := h'.chartedSpace
+  let := h.boundary.chartedSpace
+  let := h'.boundary.chartedSpace
+  obtain ⟨y, rfl⟩ := (h'.boundaryHomeomorph hf).surjective z
+  have hpt := boundaryHomeomorph_restrictModelWithCornersBoundary_apply h' h hf φ ψ hψ
+  rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom_assoc k h' hf y]
+  refine (cancel_mono
+    (eqToHom (congrArg (h.boundary.orientationSheaf k).presheaf.stalk (hpt y).symm))).1 ?_
+  have hnat := eqToHom_naturality (fun w : B ↦
+    (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion h.subset))
+        (h.orientationSheaf k) w).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) w).map
+        (h.orientationSheafBoundaryIso k).hom.hom) (hpt y).symm
+  simp only [Category.assoc] at hnat
+  -- `conv_rhs`: the left side is well typed only up to unfolding `ConcreteCategory.hom` of
+  -- `TopCat.ofHom`, so a `rw` on the whole goal does not find the pattern
+  conv_rhs => rw [Category.assoc, Category.assoc, Category.assoc, hnat]
+  rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom k h hf
+    (φ.restrictModelWithCornersBoundary
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl y)]
+  have spec {Z : TopCat.{w}} (F : Z.Presheaf (ModuleCat.{w} k)) {a b : Z} (hab : a ⤳ b)
+      (e : b = a) : F.stalkSpecializes hab = eqToHom (congrArg F.stalk e) :=
+    (TopCat.Presheaf.eqToHom_congrArg_stalk F e).symm
+  have hy' : TopCat.ofHom (ContinuousMap.inclusion h'.subset) (h'.boundaryHomeomorph hf y) =
+      (y : Y') :=
+    Subtype.ext (h'.coe_boundaryHomeomorph_apply hf y)
+  have hey : TopCat.ofHom (ContinuousMap.inclusion h.subset) (h.boundaryHomeomorph hf
+      (φ.restrictModelWithCornersBoundary
+        ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)
+        ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl y)) =
+      ((φ.restrictModelWithCornersBoundary
+        ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)
+        ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl y : _) : Y) :=
+    Subtype.ext (h.coe_boundaryHomeomorph_apply hf _)
+  rw [spec _ _ hy', spec _ _ hey]
+  simp only [orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_hom,
+    TopCat.Sheaf.stalkFunctor_map_eqToHom_hom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp]
+  -- on `B'`: the square of `∂Y' → B'`, the restriction of `φ`, `ψ`, and `∂Y → B`; on `Y'`: the
+  -- naturality of `orientationSheafStalkIso` under `φ`
+  rw [reassoc_of% (
+  orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom
+      k _ _ _ _ _ _ _ hpt y (by simp [ModelWithCorners.interior_eq_univ])),
+    orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom_assoc]
+  -- the transports along `φ` for the two equal models, at two equal points of `Y'`
+  have key : ∀ (I' : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
+      (HalfSpaceOrSelf.{w} n.toNat)) (_ : modelWithCornersHalfSpaceOrSelf.{w} n.toNat = I')
+      (p q : Y') (_ : p = q) {A : ModuleCat.{w} k}
+      (e₁ : A = (SymplecticGeometry.orientationSheaf k Y' I').presheaf.stalk q)
+      (e₂ : A = (SymplecticGeometry.orientationSheaf k Y'
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)).presheaf.stalk p)
+      (e₃ : (SymplecticGeometry.orientationSheaf k Y
+        (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)).presheaf.stalk (φ p) =
+          (SymplecticGeometry.orientationSheaf k Y I').presheaf.stalk (φ q))
+      {C : ModuleCat.{w} k}
+      (g : (SymplecticGeometry.orientationSheaf k Y I').presheaf.stalk (φ q) ⟶ C),
+      eqToHom e₁ ≫ (SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph k I' I' φ q).hom ≫ g =
+        eqToHom e₂ ≫ (SymplecticGeometry.orientationSheafStalkIsoOfHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
+          (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) φ p).hom ≫ eqToHom e₃ ≫ g := by
+    rintro _ rfl p _ rfl A rfl e₂ e₃ C g
+    simp
+  -- term steps: the composite of the transport along `φ` and `orientationSheafStalkIso` that the
+  -- rewrite above produced is well typed only up to unfolding `restrictModelWithCornersBoundary`,
+  -- so `rw` and `simp` cannot rewrite around it
+  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
+  refine (key _ (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm _ _ hy' _ rfl
+    ((congrArg (h.orientationSheaf k).presheaf.stalk (congrArg φ hy')).trans
+      (congrArg (fun F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y) ↦ F.presheaf.stalk (φ y))
+        (h.orientationSheaf_eq_halfSpaceModelWithCorners k hf))) _).trans ?_
+  exact whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    (by simp only [eqToHom_trans])))))
+
+end Homeomorph
+
 
 end TauCeti.IsManifoldBoundaryPair
 
