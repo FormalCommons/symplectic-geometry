@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 
 /-!
 # The restricted atlas on a closed stratum
@@ -26,6 +27,17 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   restricted stratification is homeomorphic to `Y_I^t`. It is compatible with the first
   homeomorphism (`inclusion_restrictRegStratumIicHomeomorph`) and with the inclusions of closed
   strata (`inclusion_restrictRegStratumIicHomeomorph_inclusion`).
+* `restrictRegStratumSliceHomeomorph h s t`: for `h : I ⊆ J` and `t ≤ s`, the slice
+  `Y ↓∩ C` of the restricted atlas in the closed stratum `Y` of `t` at `J` of the restricted
+  stratification is homeomorphic to the slice `Y_J^t ↓∩ C_IJ` of `σ`
+  (`CellLike/SliceOrientation.lean`), by the restriction of `restrictRegStratumIicHomeomorph J s t`
+  (membership by `mem_regLocusSlice_restrictAtlas_iff`). It is compatible with the inclusions of
+  the slices in the closed strata (`subtypeVal_comp_restrictRegStratumSliceHomeomorph`) and with
+  the footprint maps `regLocusSliceInterFootprint`
+  (`regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph`), and the normal
+  coordinates `s_(J ∖ I)` of the two atlases agree under it
+  (`kuranishiSdiff_restrictRegStratumIicHomeomorph`, from `kuranishiSdiff_restrictAtlas`, which
+  follows Tau Ceti's `TauCeti.ImplicitAtlas.Core.kuranishiSdiff_restrictThickening`).
 * `restrictRegLocusOrientationSheafIso k I s`: the pushforward along `restrictRegLocusHomeomorph`
   of the orientation sheaf of the regular locus of `σ.restrictAtlas s`, for its charts
   `regLocusChartedSpace`, is the orientation sheaf of the manifold with boundary `Y_I^s`
@@ -171,6 +183,130 @@ theorem inclusion_restrictRegStratumIicHomeomorph_inclusion {t t' : Iic s} (htt'
   (rfl)
 
 end Homeomorph
+
+section KuranishiSdiff
+
+variable (s : S)
+
+/-- The extra obstructions `s_(J ∖ I)` of the restricted atlas `σ.restrictAtlas s` are the
+restrictions of those of `𝒜` to the closed stratum `X_J^≤s`. -/
+@[simp]
+theorem kuranishiSdiff_restrictAtlas (I J : Finset A) (x : σ.stratum J ⁻¹' Iic s) :
+    kuranishiSdiff (σ.restrictAtlas s).kuranishi I J x = kuranishiSdiff 𝒜.kuranishi I J x :=
+  funext fun _ ↦ by simp only [kuranishiSdiff_apply, kuranishi_restrictAtlas]
+
+/-- The normal coordinates agree: at a point `y` of the closed stratum of `t ≤ s` of the restricted
+stratification, `s_(J ∖ I)` of the restricted atlas is `s_(J ∖ I)` of `𝒜` at the image of `y`
+under `restrictRegStratumIicHomeomorph J s t`. -/
+theorem kuranishiSdiff_restrictRegStratumIicHomeomorph (I J : Finset A) (t : Iic s)
+    (y : (σ.restrictCellLikeStratification s).regStratumIic J t) :
+    kuranishiSdiff 𝒜.kuranishi I J
+        ((σ.restrictRegStratumIicHomeomorph J s t y : 𝒜.regLocus J) : T J) =
+      kuranishiSdiff (σ.restrictAtlas s).kuranishi I J
+        ((y : (σ.restrictAtlas s).regLocus J) : σ.stratum J ⁻¹' Iic s) := by
+  rw [coe_coe_restrictRegStratumIicHomeomorph_apply, kuranishiSdiff_restrictAtlas]
+
+end KuranishiSdiff
+
+section Slice
+
+open Set.Notation
+
+variable {I J : Finset A} (h : I ⊆ J) (s : S)
+
+variable {σ h s} in
+/-- A point of the regular locus at `J` of the restricted atlas lies in its slice over the
+regular locus at `I` if and only if its image under `restrictRegLocusHomeomorph` lies in the
+slice `C_IJ` of `𝒜`. -/
+theorem mem_regLocusSlice_restrictAtlas_iff {x : (σ.restrictAtlas s).regLocus J} :
+    x ∈ (σ.restrictAtlas s).regLocusSlice h ↔
+      (σ.restrictRegLocusHomeomorph J s x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h := by
+  rw [mem_regLocusSlice, mem_regLocusSlice]
+  constructor
+  · rintro ⟨hz, hreg⟩
+    refine ⟨(σ.mem_kuranishiZeroSet_restrictAtlas s).1 hz, ?_⟩
+    rw [regLocus_restrictAtlas, mem_preimage, coe_footprintMap_restrictAtlas] at hreg
+    exact hreg
+  · rintro ⟨hz, hreg⟩
+    refine ⟨(σ.mem_kuranishiZeroSet_restrictAtlas s).2 hz, ?_⟩
+    rw [regLocus_restrictAtlas, mem_preimage, coe_footprintMap_restrictAtlas]
+    exact hreg
+
+/-- **The slices of the closed strata of the restricted stratification.** For `I ⊆ J` and
+`t ≤ s`, the part of the slice of the restricted atlas over its regular locus at `I` in the
+closed stratum of `t` of the restricted stratification is homeomorphic to the part
+`Y_J^t ↓∩ C_IJ` of the slice of `𝒜` in the closed stratum `Y_J^t` of `σ`: it is the restriction
+of `restrictRegStratumIicHomeomorph J s t`, and the identity on the points of `X_J`. -/
+def restrictRegStratumSliceHomeomorph (t : Iic s) :
+    (σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+        (σ.restrictAtlas s).regLocusSlice h ≃ₜ
+      σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h :=
+  (σ.restrictRegStratumIicHomeomorph J s t).subtype fun _ ↦ mem_regLocusSlice_restrictAtlas_iff
+
+/-- `restrictRegStratumSliceHomeomorph` is compatible with the inclusions of the slices in the
+closed strata: followed by the inclusion of `Y_J^t ↓∩ C_IJ` in `Y_J^t`, it is
+`restrictRegStratumIicHomeomorph J s t` after the inclusion of the slice of the restricted
+stratification. -/
+@[simp]
+theorem coe_restrictRegStratumSliceHomeomorph_apply (t : Iic s)
+    (y : (σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+      (σ.restrictAtlas s).regLocusSlice h) :
+    (σ.restrictRegStratumSliceHomeomorph h s t y : σ.regStratumIic J t) =
+      σ.restrictRegStratumIicHomeomorph J s t y :=
+  (rfl)
+
+/-- The inverse of `restrictRegStratumSliceHomeomorph`, followed by the inclusion of the slice of
+the restricted stratification in its closed stratum, is the inverse of
+`restrictRegStratumIicHomeomorph J s t` after the inclusion of `Y_J^t ↓∩ C_IJ` in `Y_J^t`. -/
+@[simp]
+theorem coe_restrictRegStratumSliceHomeomorph_symm_apply (t : Iic s)
+    (z : σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) :
+    ((σ.restrictRegStratumSliceHomeomorph h s t).symm z :
+        (σ.restrictCellLikeStratification s).regStratumIic J t) =
+      (σ.restrictRegStratumIicHomeomorph J s t).symm z :=
+  (rfl)
+
+/-- `restrictRegStratumSliceHomeomorph` is compatible with the inclusions of the slices in the
+closed strata, as an equation of continuous maps. -/
+theorem subtypeVal_comp_restrictRegStratumSliceHomeomorph (t : Iic s) :
+    (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)).comp
+        (σ.restrictRegStratumSliceHomeomorph h s t).toContinuousMap =
+      (σ.restrictRegStratumIicHomeomorph J s t).toContinuousMap.comp
+        (ContinuousMap.subtypeVal ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+          (σ.restrictAtlas s).regLocusSlice h)) :=
+  ContinuousMap.ext <| σ.coe_restrictRegStratumSliceHomeomorph_apply h s t
+
+/-- `restrictRegStratumSliceHomeomorph` is compatible with the footprint maps: the footprint map
+`Y_J^t ↓∩ C_IJ → Y_I^t` of `σ` after it is `restrictRegStratumIicHomeomorph I s t` after the
+footprint map of the slice of the restricted stratification. -/
+theorem regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph (t : Iic s)
+    (y : (σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+      (σ.restrictAtlas s).regLocusSlice h) :
+    𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)
+        (σ.restrictRegStratumSliceHomeomorph h s t y) =
+      σ.restrictRegStratumIicHomeomorph I s t
+        ((σ.restrictAtlas s).regLocusSliceInterFootprint h
+          ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t)
+          y) := by
+  refine Subtype.ext <| Subtype.ext ?_
+  simp only [coe_regLocusSliceInterFootprint_apply, coe_regLocusSliceFootprint_apply,
+    coe_coe_restrictRegStratumIicHomeomorph_apply, coe_footprintMap_restrictAtlas]
+  -- Both sides are `ψ_IJ` at the same point of `T J`; Mathlib has no lemma for the values of
+  -- `ContinuousMap.restrictPreimage`, which are those of the map by definition.
+  rfl
+
+/-- `restrictRegStratumSliceHomeomorph` is compatible with the footprint maps, as an equation of
+continuous maps. -/
+theorem regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph (t : Iic s) :
+    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).comp
+        (σ.restrictRegStratumSliceHomeomorph h s t).toContinuousMap =
+      (σ.restrictRegStratumIicHomeomorph I s t).toContinuousMap.comp
+        ((σ.restrictAtlas s).regLocusSliceInterFootprint h
+          ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h
+            t)) :=
+  ContinuousMap.ext <| σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t
+
+end Slice
 
 section OrientationSheaf
 
