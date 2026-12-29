@@ -9,9 +9,10 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPul
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HalfSpaceOrSelf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.OpenSubslice
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
-# The slice comparison along local homeomorphisms of the regular loci
+# The slice comparisons along local homeomorphisms of the regular loci
 
 Let `𝒜'` and `𝒜` be implicit atlases with boundary that share the index set `A`, the groups
 `Γ_α`, the obstruction spaces `E_α` and their representations `ρ_α`, and let `I ⊆ J` be finite.
@@ -43,6 +44,20 @@ proof of the relabelling form
 `.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusRelabelOrientationIso`
 (`SliceNormalOrientation/Relabel.lean`), with local homeomorphisms in place of the identities of
 the regular loci and without the change of twisting line.
+
+`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso` is
+the same statement over the regular zeros. Let `ψ_I : Z'_I → Z_I` and `ψ_J : Z'_J → Z_J` be maps
+of the regular zero sets over `φ_I` and `φ_J`, and `g_W : W' → W` a map of the parts of `Z'_J`
+and `Z_J` over `X'_I^reg` and `X_I^reg` that commutes with a map `g_C : C' → C` and with the
+inclusions and footprint maps. If the comparison on the slices of the regular loci holds for
+`g_C`, then the slice comparisons `regZeroSetSliceNormalOrientationIso` correspond under `g_W` and
+the comparisons `regZeroSetOrientationPullbackIso` along `ψ_I` and `ψ_J`. Both sides are
+restrictions of those on the slices of the regular loci, so it follows from
+`TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id`, as in the relabelling form
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso`
+(`SliceNormalOrientation/ZeroSetRelabel.lean`), whose proof it follows for one twisting line. The
+regular-zero forms for a shrinking and for the summands of a union are its cases.
 
 ## References
 
@@ -179,6 +194,115 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
   rw [hsl, hsub']
   simp only [Category.assoc, Functor.map_comp, Iso.inv_hom_id_app_assoc]
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id]
+
+/-- **The slice comparison over the regular zeros along local homeomorphisms.** For finite
+`I ⊆ J`, let `W'` and `W` be the parts of the regular zero sets `Z'_J` and `Z_J` of `𝒜'` and `𝒜`
+over `X'_I^reg` and `X_I^reg`, `C'` and `C` the slices of the regular loci at `J` over those at
+`I`, `w'`, `w` the inclusions of `W'`, `W` in the regular zero sets, and `ψ'`, `ψ` their footprint
+maps. Let `φ_I : X'_I^reg → X_I^reg` and `φ_J : X'_J^reg → X_J^reg` be local homeomorphisms,
+between models of equal dimensions (`hI`, `hJ`), and `ψ_I : Z'_I → Z_I`, `ψ_J : Z'_J → Z_J` maps
+of the regular zero sets over them (`hψI`, `hψJ`). Let `g_C : C' → C` and `g_W : W' → W` be maps
+that commute with the inclusions of `W` in `Z_J` (`hw`), of `W` in `C` (`hr`) and of `C` in
+`X_J^reg` (`hi`), and with the footprint maps (`hfpW`, `hfpC`). Write `𝓕`, `𝓕'` for the
+orientation sheaves `regZeroSetOrientationSheaf` of the regular zero sets of `𝒜` and `𝒜'`, and
+`R_I`, `R_J` for the comparisons `regZeroSetOrientationPullbackIso` along `ψ_I`, `ψ_J`. Suppose
+that the slice comparisons `regLocusSliceNormalOrientationIso` correspond under `g_C` and the
+comparisons `regLocusOrientationPullbackIso` along `φ_I`, `φ_J` (`hC`, in the form of
+`pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso`). Then
+two morphisms from `g_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψ'^* 𝓕'_I` agree:
+
+* `g_W^*` of `regZeroSetSliceNormalOrientationIso` of `𝒜`, then the identification
+  `g_W^* ψ^* ≅ ψ'^* ψ_I^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square `hfpW`, then
+  `ψ'^*` of `R_I`;
+* the twist moved past `g_W^*`, then the twist of the identification `g_W^* w^* ≅ w'^* ψ_J^*`
+  for the square `hw`, followed by `w'^*` of `R_J`; then `regZeroSetSliceNormalOrientationIso`
+  of `𝒜'`. -/
+theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso
+    {I J : Finset A} (h : I ⊆ J) (hI : 𝒜'.regLocusDim I = 𝒜.regLocusDim I)
+    (hJ : 𝒜'.regLocusDim J = 𝒜.regLocusDim J) {φI : C(𝒜'.regLocus I, 𝒜.regLocus I)}
+    (hφI : IsLocalHomeomorph φI) {φJ : C(𝒜'.regLocus J, 𝒜.regLocus J)}
+    (hφJ : IsLocalHomeomorph φJ) {ψI : C(𝒜'.regZeroSet I, 𝒜.regZeroSet I)}
+    (hψI : ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)) ≫ ofHom φI =
+      ofHom ψI ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    {ψJ : C(𝒜'.regZeroSet J, 𝒜.regZeroSet J)}
+    (hψJ : ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet J)) ≫ ofHom φJ =
+      ofHom ψJ ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)))
+    {gC : C(𝒜'.regLocusSlice h, 𝒜.regLocusSlice h)}
+    {gW : C(𝒜'.regZeroSetSlice h, 𝒜.regZeroSetSlice h)}
+    (hw : ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)) ≫ ofHom ψJ =
+      ofHom gW ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
+    (hr : ofHom (𝒜'.regZeroSetSliceInclusion h) ≫ ofHom gC =
+      ofHom gW ≫ ofHom (𝒜.regZeroSetSliceInclusion h))
+    (hi : ofHom gC ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)) ≫ ofHom φJ)
+    (hfpW : ofHom gW ≫ ofHom (𝒜.regZeroSetSliceFootprint h) =
+      ofHom (𝒜'.regZeroSetSliceFootprint h) ≫ ofHom ψI)
+    (hfpC : ofHom gC ≫ ofHom (𝒜.regLocusSliceFootprint h) =
+      ofHom (𝒜'.regLocusSliceFootprint h) ≫ ofHom φI)
+    (hC : letI := 𝒜'.regLocusChartedSpace J
+      letI := 𝒜'.regLocusChartedSpace I
+      letI := 𝒜.regLocusChartedSpace J
+      letI := 𝒜.regLocusChartedSpace I
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom gC)).map
+          (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
+        (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hfpC).hom.app
+          (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regLocusSliceFootprint h))).map
+          (𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI).hom =
+      (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+          (ofHom gC)).hom.app
+          ((Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+            (orientationSheaf k (𝒜.regLocus J)
+              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ≫
+        (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) hi).hom.app
+              (orientationSheaf k (𝒜.regLocus J)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))) ≫
+            (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
+              (f := ofHom (ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)))
+              (g := ofHom φJ) rfl).inv.app
+              (orientationSheaf k (𝒜.regLocus J)
+                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))) ≫
+            (Sheaf.pullback (ModuleCat.{w} k)
+              (ofHom (ContinuousMap.subtypeVal (𝒜'.regLocusSlice h)))).map
+              (𝒜'.regLocusOrientationPullbackIso 𝒜 k hJ hφJ).hom) ≫
+        (𝒜'.regLocusSliceNormalOrientationIso k h).hom) :
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom gW)).map
+        (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
+      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hfpW).hom.app
+        (𝒜.regZeroSetOrientationSheaf k I) ≫
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
+        (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI).hom =
+    (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (ofHom gW)).hom.app
+        ((Sheaf.pullback (ModuleCat.{w} k)
+          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+          (𝒜.regZeroSetOrientationSheaf k J)) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hw.symm).hom.app
+            (𝒜.regZeroSetOrientationSheaf k J) ≫
+          (Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)))).map
+            (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hJ hψJ hφJ).hom) ≫
+      (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom := by
+  have key := Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id
+    (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) (𝒜'.ofHom_subtypeVal_regZeroSetSlice_comp h)
+    hψJ hw.symm hr.symm hi
+    (𝒜.ofHom_regZeroSetSliceFootprint_comp h) (𝒜'.ofHom_regZeroSetSliceFootprint_comp h)
+    hψI hfpW hfpC
+    (RJ := 𝒜'.regLocusOrientationPullbackIso 𝒜 k hJ hφJ)
+    (RI := 𝒜'.regLocusOrientationPullbackIso 𝒜 k hI hφI)
+    (Φ := 𝒜.regLocusSliceNormalOrientationIso k h)
+    (Φ' := 𝒜'.regLocusSliceNormalOrientationIso k h) (hC := hC)
+  rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
+    regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def]
+  exact key
 
 end TauCeti.ImplicitAtlasWithBoundary
 
