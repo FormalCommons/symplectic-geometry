@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
 import SymplecticGeometry.Topology.Sheaves.Stalks
 
@@ -375,8 +376,7 @@ theorem sliceOrientationSheafIso_hom_comp_eqToHom_of_interior_eq [T2Space T']
   refine (congrArg (DFunLike.coe _) (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _ _ _
     (h₁.orientationSheafStalkEquiv_eqToHom_apply_of_interior_eq k h₂ h hE₀ hC y
       hyT y.property hy₂) _)).trans ?_
-  rw [← LinearMap.comp_apply, ← ModuleCat.hom_comp, eqToHom_trans, eqToHom_refl, ModuleCat.hom_id,
-    LinearMap.id_apply]
+  rw [eqToHom_symm_eqToHom_apply]
 
 end IsNormalCoordinate
 
