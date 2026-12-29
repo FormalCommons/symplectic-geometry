@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Notation
@@ -80,12 +81,6 @@ This file goes on from there:
   parameters with every `τ f ≠ 0` being dense, where the matrices of a branch and of its reverse
   multiply to a nonzero scalar (`TreeCurve.branchMatrix_mul_branchMatrix_rev_eq_smul_node` of
   `Smooth/Plumbing/Matrix.lean`);
-* in the tree `C.markAt v z hz` with a new mark on `v`, given the homogeneous coordinates of a
-  mark `l` of `v`, the vectors of the new mark and of `l` agree on every component while those
-  of the other marks of a quadruple stay independent of them near `((0, 0), m₀)`, so the cross
-  ratio of a quadruple with the new mark at the position `a` and `l` at the position `b` is
-  `OnePoint.crossRatioOfPair ℂ a b` there
-  (`TreeCurve.eventually_branchCrossRatios_markAt_eq_crossRatioOfPair`);
 * the same holds when the coordinates `y` of the marks of two labels `i₀` and `j₀` of one
   component may be dependent: over any field, at gluing parameters `0` two marks then have
   dependent vectors only if they have the same projection or are those two marks
@@ -111,6 +106,12 @@ This file goes on from there:
   `TreeCurve.branchCrossRatios` has an affine reading that is `C^n` in a `C^n` family of
   coordinates of the marks (`TreeCurve.contDiffAt_affineChart_branchCrossRatios`), the quotient
   of `TreeCurve.contDiff_crossRatioNum` by `TreeCurve.contDiff_crossRatioDen` near it.
+* in the tree `C.markAt v z hz` with a new mark on `v`, given the homogeneous coordinates of a
+  mark `l` of `v`, the vectors of the new mark and of `l` agree on every component while those
+  of the other marks of a quadruple stay independent of them near `((0, 0), m₀)`, so the cross
+  ratio of a quadruple with the new mark at the position `a` and `l` at the position `b` is
+  `OnePoint.crossRatioOfPair ℂ a b` there
+  (`TreeCurve.eventually_branchCrossRatios_markAt_eq_crossRatioOfPair`).
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -1167,20 +1168,16 @@ theorem eventually_branchCrossRatios_markAt_eq_crossRatioOfPair [Finite L] {v : 
       rw [hnl, hj, hb, pointToward_markAt_some, pointToward_markAt_some, h]
     -- But the projections of `q 0`, `q 1`, `q 2` are pairwise distinct, so no three of the four
     -- projections coincide.
-    have hinj : Set.InjOn (fun k ↦ (C.markAt v z hz).pointToward w (q k)) {3}ᶜ := by
-      obtain ⟨h01, h02, h12⟩ := (C.markAt v z hz).pairwise_ne_pointToward_crossRatioComponent q
-      intro x hx x' hx' hxx'
-      clear * - h01 h02 h12 hx hx' hxx'
-      fin_cases x <;> fin_cases x' <;> simp_all [w, eq_comm]
+    have hinj : Set.InjOn (fun k ↦ (C.markAt v z hz).pointToward w (q k)) {3}ᶜ :=
+      Fin.injOn_compl_singleton_three_iff.2
+        ((C.markAt v z hz).pairwise_ne_pointToward_crossRatioComponent q)
     exact hinj.noThreeCoincide.apply_ne hab hca.symm hcb.symm hnl (hnl ▸ hca'.symm)
   -- So the vectors of the other marks of `q` are independent of that of `l`.
   have hdet (c : Fin 4) (hca : c ≠ a) (hcb : c ≠ b) : (Matrix.of ![V c, V b]).det ≠ 0 := by
     obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.1 fun h ↦ hca (q.injective (h.trans ha.symm))
     simp only [V, hj, hb, markVector_markAt_some]
     exact hp w j l (hpt c hca hcb hj)
-  obtain ⟨c, hca, hcb⟩ : ∃ c, c ≠ a ∧ c ≠ b := by
-    revert hab
-    fin_cases a <;> fin_cases b <;> decide
+  obtain ⟨c, hca, hcb⟩ := Fin.exists_ne_and_ne_of_two_lt a b (by decide)
   have hV0 (k : Fin 4) : V k ≠ 0 := by
     by_cases hka : k = a
     · exact hka ▸ hVab ▸ right_ne_zero_of_det_ne_zero (hdet c hca hcb)
