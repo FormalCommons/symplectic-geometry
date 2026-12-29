@@ -22,9 +22,10 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
 * `isManifoldBoundaryPair_regStratumIic`: `(Y_I^s, ∂Y_I^s)` is a manifold with boundary, and
   its dimension is `dim s + m_I`, where `m_I = ∑ α ∈ I, dim E_α`. This is the cell-likeness of the
   regular loci (`isCellLikeOn_regLocus`), read in the subspace `𝒜.regLocus I`.
-* `regStratumIicToPreimageIic I s`: the inclusion of `Y_I^s` into the closed stratum `X_I^≤s`
-  of the thickening, an open embedding (`isOpenEmbedding_regStratumIicToPreimageIic`), since
-  `X_I^reg` is open in `X_I`.
+* `regStratumIic_eq_preimage`, `regStratumIio_eq_preimage`: `Y_I^s` and `∂Y_I^s` are the
+  preimages of the closed stratum `X_I^≤s` of the thickening and of `X_I^<s` in `X_I^reg`. Their
+  inclusions into `X_I^≤s` and `X_I^<s` are `Set.restrictPreimage Subtype.val`, open embeddings
+  by `Set.restrictPreimage_isOpenEmbedding` since `X_I^reg` is open in `X_I`.
 * For `s < t`, `Y_I^s ⊆ ∂Y_I^t` (`regStratumIic_subset_regStratumIio`); when moreover
   `dim t = dim s + 1`, the interior `Y_I^s ∖ ∂Y_I^s` is open in `∂Y_I^t`
   (`isOpen_regStratumIic_diff_regStratumIio`). Since `∂Y_I^t` is a manifold of dimension
@@ -85,6 +86,20 @@ theorem mem_regStratumIio_iff {x : 𝒜.regLocus I} :
     x ∈ σ.regStratumIio I s ↔ σ.stratum I x < s :=
   Iff.rfl
 
+/-- The closed stratum `Y_I^s` is the preimage of the closed stratum `X_I^≤s` of the thickening
+under the inclusion of `X_I^reg` into `X_I`. -/
+theorem regStratumIic_eq_preimage (σ : 𝒜.CellLikeStratification S dim bdS) (I : Finset A)
+    (s : S) :
+    σ.regStratumIic I s = Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iic s) :=
+  (rfl)
+
+/-- The boundary `∂Y_I^s` is the preimage of `X_I^<s` under the inclusion of `X_I^reg` into
+`X_I`. -/
+theorem regStratumIio_eq_preimage (σ : 𝒜.CellLikeStratification S dim bdS) (I : Finset A)
+    (s : S) :
+    σ.regStratumIio I s = Subtype.val ⁻¹' (σ.stratum I ⁻¹' Iio s) :=
+  (rfl)
+
 /-- The boundary of the closed stratum of `s` lies in it. -/
 theorem regStratumIio_subset_regStratumIic : σ.regStratumIio I s ⊆ σ.regStratumIic I s :=
   fun _ hx ↦ le_of_lt hx
@@ -110,32 +125,6 @@ theorem isManifoldBoundaryPair_regStratumIic :
   have h := (isCellLikeOn_iff.1 (σ.isCellLikeOn_regLocus I) s).preimage_subtypeVal
     (Z := 𝒜.regLocus I) inter_subset_left
   convert h using 1 <;> ext x <;> simp
-
-/-- The inclusion of the closed stratum `Y_I^s` of the regular locus into the closed stratum
-`X_I^≤s` of the thickening. -/
-def regStratumIicToPreimageIic : C(σ.regStratumIic I s, σ.stratum I ⁻¹' Iic s) where
-  toFun y := ⟨y.val, mem_regStratumIic_iff.1 y.property⟩
-  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
-
-@[simp]
-theorem coe_regStratumIicToPreimageIic_apply (y : σ.regStratumIic I s) :
-    (σ.regStratumIicToPreimageIic I s y : T I) = y :=
-  (rfl)
-
-/-- The inclusion of `Y_I^s` into `X_I^≤s` is an open embedding, since `X_I^reg` is open in
-`X_I`. -/
-theorem isOpenEmbedding_regStratumIicToPreimageIic :
-    IsOpenEmbedding (σ.regStratumIicToPreimageIic I s) := by
-  have : IsEmbedding ((Subtype.val : σ.stratum I ⁻¹' Iic s → T I) ∘
-      σ.regStratumIicToPreimageIic I s) :=
-    (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal :
-      IsEmbedding fun y : σ.regStratumIic I s ↦ ((y : 𝒜.regLocus I) : T I))
-  refine ⟨IsEmbedding.subtypeVal.of_comp_iff.1 this, ?_⟩
-  convert (𝒜.isOpen_regLocus I).preimage continuous_subtypeVal
-  ext y
-  refine ⟨?_, fun hy ↦ ⟨⟨⟨y, hy⟩, mem_regStratumIic_iff.2 y.property⟩, rfl⟩⟩
-  rintro ⟨z, rfl⟩
-  exact z.val.property
 
 variable {σ I s}
 

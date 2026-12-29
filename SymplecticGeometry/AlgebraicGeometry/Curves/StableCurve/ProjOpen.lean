@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Maps.Closed
+import SymplecticGeometry.Topology.Separation.Hausdorff
 import TauCeti.Topology.Maps.DomRestrict
 
 /-!
@@ -246,9 +247,7 @@ theorem eventually_mem_uniqueCoordLocus_of_continuousWithinAt (h : 3 ≤ Fintype
       by_cases hi : normalizedCoords (proj h (f x) : (Fin 4 ↪ L) → OnePoint ℂ) t i =
           (f x : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone
       · exact Eventually.of_forall fun _ h ↦ absurd hi h
-      · filter_upwards [((hN i).prodMk hc).eventually
-          ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hi)] with y hy
-        exact fun _ ↦ hy
+      · exact ((hN i).eventually_ne_of_ne hc hi).mono fun _ hy _ ↦ hy
   filter_upwards [hsub] with y hy
   rw [mem_uniqueCoordLocus_iff] at hx ⊢
   simp only [← normalizedCoords_proj h, normalizedCoords_trans_some_none] at hx ⊢
