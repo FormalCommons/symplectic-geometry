@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Cross
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ProdMFSet.Cross
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.RightComm
+public import SymplecticGeometry.Topology.Homeomorph.Prod
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
@@ -23,9 +24,9 @@ of `(Y.prodMFSet M).prod Y'` on `(X × X'') × X'`; or by the product of the two
 followed by the cross product with the chain of `M`, landing in the equivariant chains of
 `(Y.prod Y').prodMFSet M` on `(X × X') × X''` [Pardon2016, §8.7]. The two agree, up to the sign
 `(-1) ^ (r * (q + 1))`, once the first is pushed forward along the mixed associator
-`SymplecticGeometry.CircleMFSet.prodMFSetRightComm` and along the map
-`((x, x''), x') ↦ ((x, x'), x'')` of spaces, and the second is precomposed with the interchange
-`TensorProduct.rightComm` of the tensor factors.
+`SymplecticGeometry.CircleMFSet.prodMFSetRightComm` and along the homeomorphism
+`Homeomorph.prodRightComm X X'' X'`, `((x, x''), x') ↦ ((x, x'), x'')`, of spaces, and the
+second is precomposed with the interchange `TensorProduct.rightComm` of the tensor factors.
 
 On generators this holds because the image of the iterated product of generators
 `EquivariantFamily.prod (EquivariantFamily.prodMFSet g g'') g'` under these maps is
@@ -81,28 +82,12 @@ variable {Y : CircleMFSet.{v}} {Y' : CircleMFSet.{v'}} {M : MFSet.{0}}
   {X : Type w} [TopologicalSpace X] [MulAction Circle X] {X' : Type w'} [TopologicalSpace X']
   [MulAction Circle X'] {X'' : Type w''} [TopologicalSpace X''] [MulAction Circle X'']
 
-variable (X X' X'') in
-/-- The interchange `((x, x''), x') ↦ ((x, x'), x'')` of spaces, as a continuous map; it is
-equivariant for the diagonal actions of the circle (`rightCommMap_smul`). -/
-def rightCommMap : C((X × X'') × X', (X × X') × X'') where
-  toFun x := ((x.1.1, x.2), x.1.2)
-  continuous_toFun := by fun_prop
-
-omit [MulAction Circle X] [MulAction Circle X'] [MulAction Circle X''] in
-@[simp]
-theorem rightCommMap_apply (x : (X × X'') × X') :
-    rightCommMap X X' X'' x = ((x.1.1, x.2), x.1.2) :=
-  (rfl)
-
-theorem rightCommMap_smul (c : Circle) (x : (X × X'') × X') :
-    rightCommMap X X' X'' (c • x) = c • rightCommMap X X' X'' x :=
-  (rfl)
-
 namespace EquivariantFamily
 
 /-- The image of the iterated product of generators
 `EquivariantFamily.prod (EquivariantFamily.prodMFSet g g'') g'` under the mixed associator
-`prodMFSetRightComm Y M Y'` and the interchange `rightCommMap` of spaces is the product
+`prodMFSetRightComm Y M Y'` and the interchange `Homeomorph.prodRightComm X X'' X'` of spaces is
+the product
 `EquivariantFamily.prodMFSet (EquivariantFamily.prod g g') g''`, for generators `g`, `g''`, `g'`
 of degrees `p`, `r`, `q`; both have degree `p + q + r + 1`. -/
 theorem map_pushforward_prodMFSetRightComm_prod (hX'' : ∀ (c : Circle) (x : X''), c • x = x)
@@ -111,8 +96,9 @@ theorem map_pushforward_prodMFSetRightComm_prod (hX'' : ∀ (c : Circle) (x : X'
     (g'' : (M.cellMapFamily X'').Generator r) (g' : (Y'.equivariantFamily X').Generator q) :
     (pushforward (prodMFSetRightComm Y M Y').hom
         ((prod ((prodMFSet hX'' g g'').cast hm) g').cast hn)).map
-      (((Y.prod Y').prodMFSet M).equivariantFamilyMap (rightCommMap X X' X'')
-        rightCommMap_smul) =
+      (((Y.prod Y').prodMFSet M).equivariantFamilyMap
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul) =
       (prodMFSet hX'' ((prod g g').cast hk) g'').cast hn' := by
   refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
   rw [eqToHom_refl, CategoryTheory.id_apply]
@@ -123,7 +109,7 @@ theorem map_pushforward_prodMFSetRightComm_prod (hX'' : ∀ (c : Circle) (x : X'
   obtain ⟨y, rfl⟩ : ∃ y : (((Y.prodMFSet M).prod Y').circleCell ((g.idx, g''.idx), g'.idx)).total,
       CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetRightComm Y M Y').hom
       ((g.idx, g''.idx), g'.idx)) y = x := ⟨_, IsIso.inv_hom_id_apply _ x⟩
-  refine (congrArg (fun z => (rightCommMap X X' X'' z.1, z.2))
+  refine (congrArg (fun z => (Homeomorph.prodRightComm X X'' X' z.1, z.2))
     (pushforward_val_map_totalIso_apply (prodMFSetRightComm Y M Y').hom
       ((prod ((prodMFSet hX'' g g'').cast hm) g').cast hn) y)).trans ?_
   simp only [prodMFSetRightComm_hom_spaceMap, ContinuousMap.coe_id, Prod.map_id, id_eq,
@@ -136,7 +122,7 @@ theorem map_pushforward_prodMFSetRightComm_prod (hX'' : ∀ (c : Circle) (x : X'
       (Y'.circleCell g'.idx) (M.cell g''.idx)) y
   simp only [CategoryTheory.comp_apply, PLCell.Iso.coe_prod, PLCell.prodRightComm_apply,
     Prod.map, CategoryTheory.id_apply] at key
-  rw [prodMFSetRightComm_hom_cellHom, rightCommMap_apply]
+  rw [prodMFSetRightComm_hom_cellHom, Homeomorph.prodRightComm_apply]
   refine Eq.trans ?_ (EquivariantCellMap.prodMFSet_map_apply (X := X × X') hX''
     (EquivariantCellMap.prod g.val g'.val) g''.val _).symm
   rw [EquivariantCellMap.prod_map_apply (X := X) (X' := X') g.val g'.val]
@@ -163,7 +149,8 @@ private theorem intChainsMap_intChainsPushforward_intChainsLof_prod_prodMFSet
     (v : (M.cell g''.idx).orientation ⊤) (g' : (Y'.equivariantFamily X').Generator q)
     (z' : (Y'.base.cell g'.idx).orientation ⊤) :
     MFSet.Family.intChainsMap (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul) n
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul) n
         (intChainsPushforward (X := (X × X'') × X') (prodMFSetRightComm Y M Y').hom n
           (MFSet.Family.intChainsLof
             ((EquivariantFamily.prod ((EquivariantFamily.prodMFSet hX'' g g'').cast hm) g').cast hn)
@@ -209,7 +196,8 @@ private theorem intChainsCross_intChainsCrossMFSet_rightComm_lhs_tmul
     (v : (M.cell g''.idx).orientation ⊤) (g' : (Y'.equivariantFamily X').Generator q)
     (z' : (Y'.base.cell g'.idx).orientation ⊤) :
     (MFSet.Family.intChainsMap (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul) (n + 1) ∘ₗ
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul) (n + 1) ∘ₗ
         intChainsPushforward (X := (X × X'') × X') (prodMFSetRightComm Y M Y').hom (n + 1) ∘ₗ
           intChainsCross (Y.prodMFSet M) Y' (X × X'') X' w m q n hn ∘ₗ
             (intChainsCrossMFSet Y M X X'' hX'' p r m hm).rTensor
@@ -268,17 +256,18 @@ private theorem intChainsCross_intChainsCrossMFSet_rightComm_rhs_tmul
 /-- **Mixed associativity of the products of equivariant chains** over `ℤ`, for equivariant chains
 of `Y` of degree `p`, chains of `M` of degree `r` and equivariant chains of `Y'` of degree `q`: the
 cross product with the chain of `M` followed by the product with the chain of `Y'`, pushed forward
-along the mixed associator `prodMFSetRightComm Y M Y'` and the interchange `rightCommMap` of
-spaces, is `(-1) ^ (r * (q + 1))` times the product of the two equivariant chains followed by the
-cross product with the chain of `M`, after the interchange `TensorProduct.rightComm` of the tensor
-factors. The sign is the transport of orientations along the isomorphism of bases of the mixed
-associator, where the orientation of the cell of `M` passes that of `Y'` and that of the circle;
-the interchange of tensor factors carries no sign. -/
+along the mixed associator `prodMFSetRightComm Y M Y'` and the interchange
+`Homeomorph.prodRightComm X X'' X'` of spaces, is `(-1) ^ (r * (q + 1))` times the product of the
+two equivariant chains followed by the cross product with the chain of `M`, after the interchange
+`TensorProduct.rightComm` of the tensor factors. The sign is the transport of orientations along
+the isomorphism of bases of the mixed associator, where the orientation of the cell of `M` passes
+that of `Y'` and that of the circle; the interchange of tensor factors carries no sign. -/
 theorem intChainsCross_intChainsCrossMFSet_rightComm (w : PLCell.circle.orientation ⊤)
     (hX'' : ∀ (c : Circle) (x : X''), c • x = x) {p q r m k n : ℕ} (hm : p + r = m)
     (hn : m + q = n) (hk : p + q = k) (hn' : k + 1 + r = n + 1) :
     MFSet.Family.intChainsMap (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul) (n + 1) ∘ₗ
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul) (n + 1) ∘ₗ
         intChainsPushforward (X := (X × X'') × X') (prodMFSetRightComm Y M Y').hom (n + 1) ∘ₗ
           intChainsCross (Y.prodMFSet M) Y' (X × X'') X' w m q n hn ∘ₗ
             (intChainsCrossMFSet Y M X X'' hX'' p r m hm).rTensor
@@ -327,15 +316,17 @@ private theorem chainsPushforward_prodMFSetRightComm_tmul {n : ℕ} (s : R)
       s ⊗ₜ intChainsPushforward (X := (X × X'') × X') (prodMFSetRightComm Y M Y').hom n y := by
   rw [chainsPushforward_f_apply, LinearMap.baseChange_tmul]
 
-/-- The map of chains over `R` induced by `rightCommMap` is the base change of the map over `ℤ`,
-on an elementary tensor: `MFSet.Family.chainsMap_f_apply` at these chains, stated apart as
-`chainsPushforward_prodMFSetRightComm_tmul` is. -/
-private theorem chainsMap_rightCommMap_tmul {n : ℕ} (s : R)
+/-- The map of chains over `R` induced by `Homeomorph.prodRightComm X X'' X'` is the base change
+of the map over `ℤ`, on an elementary tensor: `MFSet.Family.chainsMap_f_apply` at these chains,
+stated apart as `chainsPushforward_prodMFSetRightComm_tmul` is. -/
+private theorem chainsMap_prodRightComm_tmul {n : ℕ} (s : R)
     (y : ((Y.prod Y').prodMFSet M).equivariantFamily ((X × X'') × X') |>.intChains n) :
     ((MFSet.Family.chainsMap R (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul)).f n).hom (s ⊗ₜ y) =
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul)).f n).hom (s ⊗ₜ y) =
       s ⊗ₜ MFSet.Family.intChainsMap (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul) n y := by
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul) n y := by
   rw [MFSet.Family.chainsMap_f_apply, LinearMap.baseChange_tmul]
 
 /-- The right side of `SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_rightComm`,
@@ -361,7 +352,8 @@ private theorem intChainsCross_intChainsCrossMFSet_rightComm_tmul_tmul
     (hn' : k + 1 + r = n + 1) (a : (Y.equivariantFamily X).intChains p)
     (c : (M.cellMapFamily X'').intChains r) (b : (Y'.equivariantFamily X').intChains q) :
     MFSet.Family.intChainsMap (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul) (n + 1)
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul) (n + 1)
         (intChainsPushforward (X := (X × X'') × X') (prodMFSetRightComm Y M Y').hom (n + 1)
           (intChainsCross (Y.prodMFSet M) Y' (X × X'') X' w m q n hn
             (intChainsCrossMFSet Y M X X'' hX'' p r m hm (a ⊗ₜ c) ⊗ₜ b))) =
@@ -382,7 +374,8 @@ private theorem chainsCross_chainsCrossMFSet_rightComm_tmul (w : PLCell.circle.o
     (a : (Y.equivariantFamily X).intChains p) (c : (M.cellMapFamily X'').intChains r)
     (b : (Y'.equivariantFamily X').intChains q) :
     ((MFSet.Family.chainsMap R (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul)).f (n + 1)).hom
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul)).f (n + 1)).hom
         (((chainsPushforward ((X × X'') × X') R (prodMFSetRightComm Y M Y').hom).f (n + 1)).hom
           (chainsCross (Y.prodMFSet M) Y' (X × X'') X' R w m q n hn
             (chainsCrossMFSet Y M X X'' R hX'' p r m hm ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ c)) ⊗ₜ (1 ⊗ₜ b)))) =
@@ -390,7 +383,7 @@ private theorem chainsCross_chainsCrossMFSet_rightComm_tmul (w : PLCell.circle.o
         chainsCrossMFSet (Y.prod Y') M (X × X') X'' R hX'' (k + 1) r (n + 1) hn'
           (chainsCross Y Y' X X' R w p q k hk ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) := by
   rw [chainsCross_chainsCrossMFSet_tmul, chainsPushforward_prodMFSetRightComm_tmul,
-    chainsMap_rightCommMap_tmul, intChainsCross_intChainsCrossMFSet_rightComm_tmul_tmul w hX'' hm
+    chainsMap_prodRightComm_tmul, intChainsCross_intChainsCrossMFSet_rightComm_tmul_tmul w hX'' hm
       hn hk hn', chainsCrossMFSet_chainsCross_tmul, ← TensorProduct.smul_tmul,
     TensorProduct.smul_tmul']
   -- The signs are compared as coefficients in `R`.
@@ -405,7 +398,8 @@ theorem chainsCross_chainsCrossMFSet_rightComm (w : PLCell.circle.orientation �
     (hX'' : ∀ (c : Circle) (x : X''), c • x = x) {p q r m k n : ℕ} (hm : p + r = m)
     (hn : m + q = n) (hk : p + q = k) (hn' : k + 1 + r = n + 1) :
     ((MFSet.Family.chainsMap R (((Y.prod Y').prodMFSet M).equivariantFamilyMap
-        (rightCommMap X X' X'') rightCommMap_smul)).f (n + 1)).hom ∘ₗ
+        (Homeomorph.prodRightComm X X'' X').toContinuousMap
+        Homeomorph.prodRightComm_toContinuousMap_smul)).f (n + 1)).hom ∘ₗ
         ((chainsPushforward ((X × X'') × X') R (prodMFSetRightComm Y M Y').hom).f (n + 1)).hom ∘ₗ
           chainsCross (Y.prodMFSet M) Y' (X × X'') X' R w m q n hn ∘ₗ
             (chainsCrossMFSet Y M X X'' R hX'' p r m hm).rTensor ((Y'.chains X' R).X q) =
