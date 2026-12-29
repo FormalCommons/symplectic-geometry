@@ -282,14 +282,15 @@ theorem chainsProdMFSet_assoc (hX' : ∀ (c : Circle) (x : X'), c • x = x)
       (α_ _ _ _).hom ≫ (Y.chains X R ◁ MFSet.chainsProd M M' X' X'' R) ≫
         chainsProdMFSet Y (M.prod M') X (X' × X'') R
           (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) := by
-  refine eq_associator_hom_comp fun p q r n h' => ?_
+  refine eq_associator_hom_comp fun p q r n _ => ?_
   simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_chainsProdMFSet_f_assoc]
   rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_chainsProdMFSet_f, MFSet.ιTensorObj_chainsProd_f, ιTensorObj_chainsProdMFSet_f]
   refine ModuleCat.hom_ext ?_
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
-  exact chainsCrossMFSet_assoc hX' hX'' rfl h' rfl (by omega)
+  -- The degree conditions are read off the goal, as in `MFSet.chainsProd_assoc`.
+  exact chainsCrossMFSet_assoc hX' hX'' _ _ _ _
 
 end Complex
 

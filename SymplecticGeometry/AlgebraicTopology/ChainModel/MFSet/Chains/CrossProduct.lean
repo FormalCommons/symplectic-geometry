@@ -558,13 +558,14 @@ theorem intChainComplexCross_assoc :
             (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ ((Y.cellMapFamily X).intChainComplex ◁ intChainComplexCross Y' Y'' X' X'') ≫
         intChainComplexCross Y (Y'.prod Y'') X (X' × X'') := by
-  refine eq_associator_hom_comp fun p q r n h => ?_
+  refine eq_associator_hom_comp fun p q r n _ => ?_
   simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
   rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
     ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
   -- The degree conditions of `intChainsCross_assoc` are read off the goal: given as terms
-  -- (`rfl`, `h`, ...), their elaboration unfolds the cross products and times out.
+  -- (`rfl`, the degree hypothesis, `by omega`), their elaboration unfolds the cross products
+  -- and times out.
   exact ModuleCat.hom_ext (intChainsCross_assoc _ _ _ _)
 
 end Complex
@@ -648,7 +649,7 @@ theorem chainsProd_assoc :
           chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ (Y.chains X R ◁ chainsProd Y' Y'' X' X'' R) ≫
         chainsProd Y (Y'.prod Y'') X (X' × X'') R := by
-  refine eq_associator_hom_comp fun p q r n h => ?_
+  refine eq_associator_hom_comp fun p q r n _ => ?_
   simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
   rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
