@@ -7,8 +7,10 @@ module
 
 public import Mathlib.Topology.MetricSpace.Defs
 import Mathlib.Topology.Compactness.Compact
+import Mathlib.Topology.MetricSpace.Pseudo.Basic
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Order.Compact
+import TauCeti.Topology.UniformSpace.HeineCantor
 
 /-!
 # The tube lemma with a metric ball
@@ -21,7 +23,7 @@ Mathlib's `generalized_tube_lemma` for `K` and the singleton `{y}`, followed by
 The same compactness gives a margin for families of maps. Let `G t` be maps from a topological
 space to a metric space, with `(t, v) ↦ G t v` continuous at `(t₀, v)` for `v` in a compact `K`,
 and let `c` avoid the image `G t₀ '' K`. Then that image keeps a distance `δ > 0` from `c`, and by
-Mathlib's `IsCompact.eventually_forall_of_forall_eventually` the maps `G t` for `t` near `t₀` stay
+Tau Ceti's `IsCompact.tendstoUniformlyOn_of_continuousAt` the maps `G t` for `t` near `t₀` stay
 within `δ / 3` of `G t₀` on all of `K`. This is the step of a degree argument that keeps the
 values of a perturbed map on the boundary of a domain away from a point.
 
@@ -69,10 +71,11 @@ theorem exists_pos_le_dist_and_eventually_dist_lt {P : Type*} [TopologicalSpace 
   obtain ⟨δ, hδ, hδK⟩ := hK.exists_forall_le'
     (continuous_dist.comp_continuousOn (hG₀.prodMk continuousOn_const))
     fun v hv ↦ dist_pos.2 fun h ↦ hc ⟨v, hv, h⟩
-  refine ⟨δ, hδ, hδK, hK.eventually_forall_of_forall_eventually fun v hv ↦ ?_⟩
-  have h := Filter.Tendsto.dist (hG v hv)
-    ((hG v hv).comp_of_eq (continuousAt_const.prodMk continuousAt_snd) rfl)
-  simpa using h.eventually (gt_mem_nhds (a := δ / 3) (by simpa using div_pos hδ three_pos))
+  refine ⟨δ, hδ, hδK, ?_⟩
+  filter_upwards [Metric.tendstoUniformlyOn_iff.1 (hK.tendstoUniformlyOn_of_continuousAt hG) _
+    (by positivity : 0 < δ / 3)] with t ht v hv
+  rw [dist_comm]
+  exact ht v hv
 
 end IsCompact
 
