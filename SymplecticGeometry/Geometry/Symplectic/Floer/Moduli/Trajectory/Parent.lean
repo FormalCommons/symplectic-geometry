@@ -86,6 +86,8 @@ sphere component reaches `none` within as many steps as there are sphere compone
   `SymplecticGeometry.Floer.TrajectoryDomain.parentDart_ne_rev_parentDart`: each node of the
   punctured domain is, on exactly one of its two sides, the branch of a component towards its
   attached cylinder, since the dual graph is a tree; so `parentFlagEquiv` is a bijection.
+  Hence no child is attached at the point of its parent toward the parent's own attached cylinder
+  (`SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward`).
 
 ## References
 
@@ -489,6 +491,17 @@ theorem parentDart_ne_rev_parentDart (v w : {v // v ∉ range D.cylinders}) :
   have := dist_of_parent_eq_some hv
   have := dist_of_parent_eq_some hw
   lia
+
+/-- **A child is not attached at the node toward the parent.** If `u` is the parent of `v`, the
+point of `u` at its node toward its attached cylinder, the flag point of `D.parentDart u`, is not
+the point of `u` toward `v`. -/
+theorem flagPoint_parentDart_ne_flagPointToward {v u : {v // v ∉ range D.cylinders}}
+    (h : D.parent v = some u) :
+    (flagPoint D.data (D.parentDart u)).2 ≠ D.flagPointToward u.val v.val := by
+  rw [← flagPoint_rev_parentDart_of_parent_eq_some h]
+  refine fun hf ↦ D.parentDart_ne_rev_parentDart v u (flagPoint_injective D.data <|
+    Sigma.ext ((serreGraph_src _).symm.trans ?_) (heq_of_eq hf))
+  rw [src_parentDart, ← serreGraph_src, SerreGraph.src_rev, parent_eq_some_iff.1 h]
 
 /-- **A node of the punctured domain is a branch towards a cylinder.** If the class of the flag
 point `p` lies in the punctured domain, then `p` or its reverse is `D.parentDart v` for some
