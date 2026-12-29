@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.ODE.ReturnMap
-public import SymplecticGeometry.Analysis.ODE.DysonSeries
 public import TauCeti.Analysis.ODE.DysonSeries.Path
 public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
 public import TauCeti.Geometry.Symplectic.ConleyZehnder.Parity

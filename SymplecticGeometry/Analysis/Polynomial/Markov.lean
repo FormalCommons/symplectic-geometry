@@ -19,17 +19,14 @@ Markov's inequality bounds the derivative of `p` on `[a, b]` by a multiple of
 
 ## Main results
 
-* `Polynomial.abs_eval_derivative_left_le_of_forall_mem_Icc` and
-  `Polynomial.abs_eval_derivative_right_le_of_forall_mem_Icc`: at an end of the interval,
-  `|p'| ≤ 2 * n ^ 2 * M / (b - a)`. This is sharp, as the Chebyshev polynomials show.
 * `Polynomial.abs_eval_derivative_le_of_forall_mem_Icc`: at every point of the interval,
-  `|p'| ≤ 4 * n ^ 2 * M / (b - a)`. The sharp constant is `2`; the bound here, with `4`, is
-  what the end-point bound gives on the longer of the two pieces into which the point cuts the
-  interval.
+  `|p'| ≤ 2 * n ^ 2 * M / (b - a)`. The constant `2` is sharp at the ends of the interval, as
+  the Chebyshev polynomials show.
+* `Polynomial.abs_eval_derivative_left_le_of_forall_mem_Icc` and
+  `Polynomial.abs_eval_derivative_right_le_of_forall_mem_Icc`: the same bound at the two ends.
 
-The end-point bound is Tau Ceti's Markov inequality on `[-1, 1]`
-(`Polynomial.abs_eval_derivative_le_sq_mul`) at `x = 1`, carried from `[-1, 1]` to `[a, b]` by
-an affine change of variable.
+The bound is Tau Ceti's Markov inequality on `[-1, 1]` (`Polynomial.abs_eval_derivative_le_sq_mul`),
+carried from `[-1, 1]` to `[a, b]` by an affine change of variable.
 
 ## References
 
@@ -44,67 +41,51 @@ namespace Polynomial
 open Set
 
 /-- Markov's inequality for `p` along an affine map `u ↦ c + h * u` that sends `[-1, 1]` into
-`[a, b]`, at the image of `1`. -/
+`[a, b]`, at the image of a point `u` of `[-1, 1]`. -/
 private theorem abs_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n)
     {a b M : ℝ} (hM : ∀ x ∈ Icc a b, |p.eval x| ≤ M) {c h : ℝ}
-    (hch : ∀ u ∈ Icc (-1 : ℝ) 1, c + h * u ∈ Icc a b) :
-    |h| * |p.derivative.eval (c + h)| ≤ n ^ 2 * M := by
+    (hch : ∀ u ∈ Icc (-1 : ℝ) 1, c + h * u ∈ Icc a b) {u : ℝ} (hu : u ∈ Icc (-1 : ℝ) 1) :
+    |h| * |p.derivative.eval (c + h * u)| ≤ n ^ 2 * M := by
   have hdeg : (p.comp (C c + C h * X)).natDegree ≤ n :=
     (natDegree_comp_le_of_natDegree_le_one
       (by simpa only [add_comm] using natDegree_linear_le (a := h) (b := c))).trans hp
   have := abs_eval_derivative_le_sq_mul hdeg (M := M) (fun u hu ↦ by
-    simpa only [eval_comp, eval_add, eval_C, eval_mul, eval_X] using hM _ (hch u hu))
-    (right_mem_Icc.2 (by norm_num))
+    simpa only [eval_comp, eval_add, eval_C, eval_mul, eval_X] using hM _ (hch u hu)) hu
   simpa only [derivative_comp, derivative_add, derivative_C, derivative_mul, derivative_X,
     zero_add, zero_mul, mul_one, eval_mul, eval_comp, eval_add, eval_C, eval_X, abs_mul]
     using this
+
+/-- **Markov's inequality** on an interval: if `p` has degree at most `n` and `|p| ≤ M` on
+`[a, b]`, where `a < b`, then `|p'(x)| ≤ 2 * n ^ 2 * M / (b - a)` for every `x ∈ [a, b]`. -/
+theorem abs_eval_derivative_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
+    (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
+    (hM : ∀ x ∈ Icc a b, |p.eval x| ≤ M) {x : ℝ} (hx : x ∈ Icc a b) :
+    |p.derivative.eval x| ≤ 2 * n ^ 2 * M / (b - a) := by
+  have hba : 0 < b - a := sub_pos.2 hab
+  have hu : (2 * x - a - b) / (b - a) ∈ Icc (-1 : ℝ) 1 :=
+    ⟨by rw [le_div_iff₀ hba]; linarith [hx.1], by rw [div_le_iff₀ hba]; linarith [hx.2]⟩
+  have h := abs_mul_abs_eval_derivative_le hp hM (c := (a + b) / 2) (h := (b - a) / 2)
+    (fun u ⟨hu₁, hu₂⟩ ↦ ⟨by nlinarith, by nlinarith⟩) hu
+  rw [show (a + b) / 2 + (b - a) / 2 * ((2 * x - a - b) / (b - a)) = x by field_simp; ring,
+    abs_of_pos (by linarith : 0 < (b - a) / 2)] at h
+  rw [le_div_iff₀ hba]
+  linarith
 
 /-- **Markov's inequality** at the left end of an interval: if `p` has degree at most `n` and
 `|p| ≤ M` on `[a, b]`, where `a < b`, then `|p'(a)| ≤ 2 * n ^ 2 * M / (b - a)`. -/
 theorem abs_eval_derivative_left_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
     (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
     (hM : ∀ x ∈ Icc a b, |p.eval x| ≤ M) :
-    |p.derivative.eval a| ≤ 2 * n ^ 2 * M / (b - a) := by
-  have h := abs_mul_abs_eval_derivative_le hp hM (c := (a + b) / 2) (h := -((b - a) / 2))
-    fun u ⟨hu₁, hu₂⟩ ↦ ⟨by nlinarith, by nlinarith⟩
-  rw [show (a + b) / 2 + -((b - a) / 2) = a by ring, abs_neg,
-    abs_of_pos (by linarith : 0 < (b - a) / 2)] at h
-  rw [le_div_iff₀ (by linarith)]
-  linarith
+    |p.derivative.eval a| ≤ 2 * n ^ 2 * M / (b - a) :=
+  abs_eval_derivative_le_of_forall_mem_Icc hp hab hM (left_mem_Icc.2 hab.le)
 
 /-- **Markov's inequality** at the right end of an interval: if `p` has degree at most `n` and
 `|p| ≤ M` on `[a, b]`, where `a < b`, then `|p'(b)| ≤ 2 * n ^ 2 * M / (b - a)`. -/
 theorem abs_eval_derivative_right_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
     (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
     (hM : ∀ x ∈ Icc a b, |p.eval x| ≤ M) :
-    |p.derivative.eval b| ≤ 2 * n ^ 2 * M / (b - a) := by
-  have h := abs_mul_abs_eval_derivative_le hp hM (c := (a + b) / 2) (h := (b - a) / 2)
-    fun u ⟨hu₁, hu₂⟩ ↦ ⟨by nlinarith, by nlinarith⟩
-  rw [show (a + b) / 2 + (b - a) / 2 = b by ring,
-    abs_of_pos (by linarith : 0 < (b - a) / 2)] at h
-  rw [le_div_iff₀ (by linarith)]
-  linarith
-
-/-- **Markov's inequality** on an interval: if `p` has degree at most `n` and `|p| ≤ M` on
-`[a, b]`, where `a < b`, then `|p'(x)| ≤ 4 * n ^ 2 * M / (b - a)` for every `x ∈ [a, b]`. -/
-theorem abs_eval_derivative_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
-    (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
-    (hM : ∀ x ∈ Icc a b, |p.eval x| ≤ M) {x : ℝ} (hx : x ∈ Icc a b) :
-    |p.derivative.eval x| ≤ 4 * n ^ 2 * M / (b - a) := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM a ⟨le_rfl, hab.le⟩)
-  rcases le_or_gt ((b - a) / 2) (x - a) with hxa | hxb
-  · have hax : a < x := by linarith
-    calc |p.derivative.eval x| ≤ 2 * n ^ 2 * M / (x - a) :=
-          abs_eval_derivative_right_le_of_forall_mem_Icc hp hax fun y hy ↦
-            hM y ⟨hy.1, hy.2.trans hx.2⟩
-      _ ≤ 2 * n ^ 2 * M / ((b - a) / 2) := by gcongr
-      _ = 4 * n ^ 2 * M / (b - a) := by field_simp; ring
-  · have hxb' : x < b := by linarith
-    calc |p.derivative.eval x| ≤ 2 * n ^ 2 * M / (b - x) :=
-          abs_eval_derivative_left_le_of_forall_mem_Icc hp hxb' fun y hy ↦
-            hM y ⟨hx.1.trans hy.1, hy.2⟩
-      _ ≤ 2 * n ^ 2 * M / ((b - a) / 2) := by gcongr; linarith
-      _ = 4 * n ^ 2 * M / (b - a) := by field_simp; ring
+    |p.derivative.eval b| ≤ 2 * n ^ 2 * M / (b - a) :=
+  abs_eval_derivative_le_of_forall_mem_Icc hp hab hM (right_mem_Icc.2 hab.le)
 
 end Polynomial
 

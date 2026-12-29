@@ -11,7 +11,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeNeck.Energy
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Attachment
 import TauCeti.Analysis.Complex.EquivRealProd
-import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Topology.Algebra.Order.Field
 
 /-!

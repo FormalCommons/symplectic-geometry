@@ -11,7 +11,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FDerivApply
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.DiscEstimate

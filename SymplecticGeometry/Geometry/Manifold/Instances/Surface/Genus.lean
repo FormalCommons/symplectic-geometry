@@ -242,7 +242,7 @@ private theorem injOn_cover : InjOn cover (Metric.ball ballCenter (1 / 4)) := by
 /-- The coordinate ball of the torus is injective. -/
 theorem ball_injective : Function.Injective ball := by
   have hball (x) : univBall ballCenter (1 / 4) x ∈ Metric.ball ballCenter (1 / 4) :=
-    (range_univBall ballCenter (by norm_num : (0 : ℝ) < 1 / 4)).subset (mem_range_self x)
+    univBall_mem_ball (by norm_num) ballCenter x
   exact fun s t h ↦ (isOpenEmbedding_univBall ballCenter (1 / 4)).injective
     (injOn_cover (hball s) (hball t) h)
 

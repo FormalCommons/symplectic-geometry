@@ -727,8 +727,7 @@ theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
       linarith [abs_lt.1 h0]
     exact key (fun v ↦ ULift.up (OpenPartialHomeomorph.univBall c 1 v))
       (Homeomorph.ulift.symm.isOpenEmbedding.comp
-        ((OpenPartialHomeomorph.univBall c 1).isOpenEmbedding
-          (OpenPartialHomeomorph.univBall_source c 1)))
+        (OpenPartialHomeomorph.isOpenEmbedding_univBall c 1))
       (fun v ↦ Or.inr (hpos v)) (fun v ↦ (hpos v).le)
 
 /-- A chart `e` with values in `ℝᵐ × G` gives a chart `c` with values in `HalfSpaceOrSelf m × G`,

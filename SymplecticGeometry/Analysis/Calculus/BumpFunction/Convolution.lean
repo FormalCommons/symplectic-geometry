@@ -41,10 +41,8 @@ theorem tsupport_normed_convolution_subset_cthickening_of_ae [μ.IsAddHaarMeasur
     · simp [hyK]
     · simp [hyK, hy hyK]
   rw [convolution_congr _ (EventuallyEq.refl _ (ρ.normed μ)) hgi]
-  refine ρ.tsupport_normed_convolution_subset.trans ?_
-  rintro _ ⟨b, hb, k, hk, rfl⟩
   rw [← cthickening_closure]
-  exact mem_cthickening_of_dist_le _ k _ _ (closure_mono support_indicator_subset hk)
-    (by simpa [dist_eq_norm] using hb)
+  exact ρ.tsupport_normed_convolution_subset_cthickening.trans
+    (cthickening_subset_of_subset _ (closure_mono support_indicator_subset))
 
 end ContDiffBump

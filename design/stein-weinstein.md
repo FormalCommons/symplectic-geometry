@@ -19649,7 +19649,7 @@ derivative more, which peak sections and the sections of part 64 have.
    step 3 needs no more. The complex proof, through the subharmonicity of
    $\log|P|$, does not carry over, and neither complex lines at real
    centres nor a Crofton count is needed: the route is Markov's
-   inequality $|p'| \le 2n^2 \max_{[a,b]}|p| / (b-a)$ at the ends of an
+   inequality $|p'| \le 2n^2 \max_{[a,b]}|p| / (b-a)$ on an
    interval [P. Borwein, T. Erdélyi, *Polynomials and Polynomial
    Inequalities*, GTM 161, Springer, 1995, §5.1], applied along
    segments, with no measure. One building issue, 25c, in two files.
@@ -19665,15 +19665,13 @@ derivative more, which peak sections and the sections of part 64 have.
    theorem abs_eval_derivative_le_of_forall_mem_Icc {p : ℝ[X]} {n : ℕ}
        (hp : p.natDegree ≤ n) {a b M : ℝ} (hab : a < b)
        (hM : ∀ x ∈ Set.Icc a b, |p.eval x| ≤ M) {x : ℝ} (hx : x ∈ Set.Icc a b) :
-       |p.derivative.eval x| ≤ 4 * n ^ 2 * M / (b - a)
+       |p.derivative.eval x| ≤ 2 * n ^ 2 * M / (b - a)
    ```
 
    Tau Ceti has Markov's inequality on `[-1, 1]`
-   (`Polynomial.abs_eval_derivative_le_sq_mul`). The first lemma
-   composes `p` with the affine map sending `1` to `a` and `[-1, 1]` onto
-   `[a, b]`, and applies it at `1`. The second applies the first, or
-   its mirror image under `x ↦ a + b - x`, on the longer of `[a, x]` and
-   `[x, b]`.
+   (`Polynomial.abs_eval_derivative_le_sq_mul`). The second lemma
+   composes `p` with the affine map sending `[-1, 1]` onto `[a, b]`, and
+   applies it at the point that goes to `x`. The first is its case `x = a`.
 
    In `Analysis/InnerProductSpace/RealAlgebraicTube.lean`, namespace
    `MvPolynomial`, with `[Fintype ι]`:
@@ -19767,7 +19765,7 @@ has the complex versions used above. For real polynomials, the
 library's `Analysis/Calculus/Lojasiewicz/Polynomial.lean` and
 `Geometry/RealAlgebraic/Semialgebraic/` and the line restrictions of
 `RingTheory/MvPolynomial/LineRestriction.lean` give no tube bound;
-step 2 uses Mathlib's endpoint Markov inequality instead.
+step 2 uses Tau Ceti's Markov inequality instead.
 
 Building issues 25a–25g below. They give the local estimate that
 *Giroux's Lemmas 14 and 15* below uses.
