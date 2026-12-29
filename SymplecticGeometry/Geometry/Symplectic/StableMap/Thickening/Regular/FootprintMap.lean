@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegLocus
 import SymplecticGeometry.Algebra.BigOperators.Subset
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.ChangeOfUnfolding
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Congr
 import TauCeti.Topology.Algebra.Module.ExtendByZero
 
 /-!
@@ -24,8 +25,10 @@ of Tau Ceti's implicit atlases.
 * `SymplecticGeometry.StableMap.ThickenedMap.restrict_markCorrection`,
   `SymplecticGeometry.StableMap.ThickenedMap.restrict_markDirection` and
   `SymplecticGeometry.StableMap.ThickenedMap.restrict_markTerm`: the pieces of the mark term of the
-  restriction of `x` to `A` at a datum of `A` are those of `x`, since they depend only on the map,
-  the markings and the presentations, which the restriction keeps.
+  restriction of `x` to `A` at a datum of `A` are those of `x`, by the congruence lemmas
+  `ThickenedMap.markCorrection_congr`, `ThickenedMap.markDirection_congr` and
+  `ThickenedMap.markTerm_congr`, since the restriction keeps the map, the structure and the
+  presentations.
 * `SymplecticGeometry.StableMap.ThickenedMap.restrict_regPerturbation_toFun`: at vectors that
   vanish at the data of `B \ A`, the perturbation term of the regular locus of the restriction is
   that of `x`, for the same unfoldings at the data of `A`. The frozen term and the mark term of a
@@ -71,23 +74,16 @@ the map and the markings, which the restriction keeps. -/
 @[simp]
 theorem restrict_markCorrection (α : A) (k : Fin α.val.r) :
     (x.restrict h hx).markCorrection α k = x.markCorrection ⟨α, h α.property⟩ k :=
-  -- The two sides of the definition differ only by fields of the restriction that are those of
-  -- `x`.
-  LinearMap.ext fun v ↦
-    (markCorrection_apply (x.restrict h hx) α k v).trans
-      (markCorrection_apply x ⟨α, h α.property⟩ k v).symm
+  congrFun (markCorrection_congr (restrict_toSmoothNodalMap h x hx) α.property (h α.property)
+    (heq_of_eq (restrict_presentation h x hx α))) k
 
 omit [T2Space M] in
 /-- The motion of the extra marks of a datum of `A` for the restriction of `x` is that for `x`. -/
 @[simp]
 theorem restrict_markDirection (α : A) (ys : Fin α.val.r → M) :
-    (x.restrict h hx).markDirection α ys = x.markDirection ⟨α, h α.property⟩ ys := by
-  funext k
-  rw [markDirection_apply, markDirection_apply, restrict_markCorrection]
-  -- The marking, the isomorphism to the fibre and the map of the restriction are those of `x` by
-  -- definition (`restrict_presentation`, `restrict_u`); they occur in the types of the
-  -- derivative and of the vector, so they are matched by unfolding `restrict`.
-  rfl
+    (x.restrict h hx).markDirection α ys = x.markDirection ⟨α, h α.property⟩ ys :=
+  congrFun (markDirection_congr (restrict_toSmoothNodalMap h x hx) α.property (h α.property)
+    (heq_of_eq (restrict_presentation h x hx α))) ys
 
 omit [T2Space M] in
 /-- The mark terms of a datum of `A` for the restriction of `x` are those for `x`, for the same
@@ -95,14 +91,11 @@ unfoldings. -/
 theorem restrict_markTerm (w : ∀ α : B, α.val.chart.Unfolding (x.presentation α).b) (α : A)
     (z : Σ i, (x.restrict h hx).curve.X i) (y : M) (ys : Fin α.val.r → M) (e : α.val.E) :
     (x.restrict h hx).markTerm (fun α ↦ w ⟨α, h α.property⟩) α z y ys e =
-      x.markTerm w ⟨α, h α.property⟩ z y ys e := by
-  refine (markTerm_apply (x.restrict h hx) (fun α ↦ w ⟨α, h α.property⟩) α z y ys e).trans
-    (Eq.trans ?_ (markTerm_apply x w ⟨α, h α.property⟩ z y ys e).symm)
-  simp only [restrict_markDirection]
-  -- The curve, the parameter and the presentations of the restriction are those of `x` by
-  -- definition (`restrict_curve`, `restrict_p`, `restrict_presentation`); the curve occurs in the
-  -- type of `z`, so they are matched by unfolding `restrict`.
-  rfl
+      x.markTerm w ⟨α, h α.property⟩ z y ys e :=
+  LinearMap.congr_fun (congrFun (congrFun (congrFun (eq_of_heq (markTerm_congr
+    (restrict_toSmoothNodalMap h x hx) (congrArg Jfam (restrict_p h x hx)) α.property
+    (h α.property) (heq_of_eq (restrict_presentation h x hx α)) (w := fun α ↦ w ⟨α, h α.property⟩)
+    (w' := w) HEq.rfl)) z) y) ys) e
 
 /-- **The perturbation term of the regular locus at vectors vanishing off `A`** is that of the
 restriction: for a `B`-thickened map `x` whose vectors vanish at the data of `B \ A`, unfoldings

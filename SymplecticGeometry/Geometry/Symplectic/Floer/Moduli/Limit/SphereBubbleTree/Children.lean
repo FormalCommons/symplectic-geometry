@@ -317,14 +317,45 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
     (eventually_all.2 hy).mono fun ν hν ↦
       TrajectoryDomain.injective_of_apply_eq_flagPointToward (hb ν) (hab · ν) hν
+  -- The trees of both charts, as one family, and their levels in `T`.
+  let S : (k : L.affine.bubblingZ ⊕ L.atInfty.bubblingZ) →
+      BubbleLevelTree (Sum.elim Subtype.val Subtype.val k) := fun k ↦
+    match k with
+    | .inl z => (SA z).toBubbleLevelTree
+    | .inr z => (SB z).toBubbleLevelTree
+  let f : (k : L.affine.bubblingZ ⊕ L.atInfty.bubblingZ) → (S k).ι → T.ι := fun k ↦
+    match k with
+    | .inl z => fA z
+    | .inr z => fB z
+  have hf (k) : Injective (f k) :=
+    match k with
+    | .inl z => (fA z).injective
+    | .inr z => (fB z).injective
+  have hp (k) : ∀ j i, (S k).parent j = Option.some i → T.parent (f k j) = Option.some (f k i) :=
+    match k with
+    | .inl z => (hfA z).parent_eq
+    | .inr z => (hfB z).parent_eq
+  have hr (k) : T.parent (f k (S k).root) = Option.some T.root :=
+    match k with
+    | .inl z => hrA z
+    | .inr z => hrB z
+  have hw (k) : T.w (f k (S k).root) = Sum.elim (fun z : L.affine.bubblingZ ↦ z.val)
+      (fun z : L.atInfty.bubblingZ ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) k :=
+    match k with
+    | .inl z => hwA z
+    | .inr z => hfBr z
+  -- The same map, with the trees of the two charts taken apart.
+  have hsplit : (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
+      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) =
+      (fun x : Σ k, (S k).ι ↦ f x.1 x.2) ∘ (Equiv.sumSigmaDistrib fun k ↦ (S k).ι).symm := by
+    -- `S` and `f` are defined by cases on the chart, so each side reduces to `fA` or `fB`.
+    ext (⟨z, i⟩ | ⟨z, i⟩) <;> rfl
   obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
     T.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
-      (T.injective_sumElim_sigma (fun z ↦ (fA z).injective)
-        (fun z ↦ (fB z).injective) (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq)
-        hrA hrB (L.injective_sumElim_bubblingZ hL0) hwA hfBr)
-      (T.root_notMem_range_sumElim_sigma (fun z ↦ (hfA z).parent_eq)
-        (fun z ↦ (hfB z).parent_eq) hrA hrB)
+      (hsplit ▸ (T.injective_sigma hf hp hr (L.injective_sumElim_bubblingZ hL0) hw).comp
+        (Equiv.injective _))
+      (hsplit ▸ fun h ↦ T.root_notMem_range_sigma hp hr (range_comp_subset_range _ _ h))
       hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
       htB₀
       hyinj (strictMono_id.comp hφ) hφk

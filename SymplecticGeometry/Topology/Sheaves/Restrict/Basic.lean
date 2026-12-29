@@ -328,6 +328,27 @@ lemma eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply {FA : A
   -- the two sides differ only in the proof that the inclusion of `U` is an open map
   rfl
 
+/-- In a concrete category, the restriction map of the restriction to `U` of a pushforward `f_* F`
+along an inclusion `V ⟶ W` of opens of `U` acts on sections as the restriction map of `F` along
+the inclusion of the preimages under `f` of the images of `V` and `W` in `X`. -/
+-- Not `@[simp]`: the right side has the type of the left only by unfolding `Opens.sheafRestrict`
+-- and `TopCat.Sheaf.pushforward`.
+lemma sheafRestrict_obj_pushforward_obj_obj_map_apply {FA : A → A → Type*}
+    {CA : A → Type*} [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')] [ConcreteCategory A FA]
+    {Y : TopCat.{u}} (f : Y ⟶ X) (F : Y.Sheaf A) {V W : Opens U} (i : V ⟶ W)
+    (s : ToType ((U.sheafRestrict.obj ((TopCat.Sheaf.pushforward A f).obj F)).obj.obj (op W))) :
+    (U.sheafRestrict.obj ((TopCat.Sheaf.pushforward A f).obj F)).obj.map i.op s =
+      F.obj.map ((Opens.map f).map (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i)).op s := by
+  have h₁ := U.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply _ i s
+  rw [eqToHom_sheafRestrict_obj_obj_obj'_apply, eqToHom_sheafRestrict_obj_obj_obj'_apply] at h₁
+  have h₂ := TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply f F
+    (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.map i)
+    (eqToHom (U.sheafRestrict_obj_obj_obj' ((TopCat.Sheaf.pushforward A f).obj F) W) s)
+  rw [TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_apply,
+    TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_apply,
+    eqToHom_sheafRestrict_obj_obj_obj'_apply] at h₂
+  exact h₁.trans h₂
+
 /-- Restriction of sheaves to an open `U` preserves the limits of each shape that `A` has: it is
 the pushforward along a continuous functor, so this is Tau Ceti's
 `CategoryTheory.Functor.preservesLimitsOfShape_sheafPushforwardContinuous`, which instance search
