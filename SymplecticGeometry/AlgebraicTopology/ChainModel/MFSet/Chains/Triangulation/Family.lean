@@ -104,6 +104,12 @@ variable {Y S : MFSet.{u}} {τ : Y.Triangulation}
 
 namespace Family
 
+/-- The greatest stratum of the triangulated cell `τ.cell g.idx` of a generator `g` of degree `n`
+of a family has dimension `n`, for any triangulation `τ` of the MF-set. -/
+theorem Generator.dim_top_triangulation {F : Family.{u, v} Y} {n : ℕ} (τ : Y.Triangulation)
+    (g : F.Generator n) : (τ.cell g.idx).dim ⊤ = n :=
+  (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+
 /-- A **map of families along an assignment of simplices** `a : τ.SimplexAssignment S`, from a
 family `F` over `Y` to a family `G` over `S`: a map `app i σ : F.obj i → G.obj (a.idx i σ)` for each
 index `i` of `Y` and each simplex `σ` of the triangulation of `τ.cell i`, such that
@@ -182,7 +188,7 @@ def HomAlong.simplicialToIntChains (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i
     OrderedSimplicialChain (τ.cell i).triangulation.K ℤ n →ₗ[ℤ] G.intChains n :=
   Finsupp.linearCombination ℤ fun c =>
     G.intChainsLof
-      ⟨a.idx i c.val, (a.dim_top_cell_idx i c.val).trans (Nat.sub_eq_of_eq_add c.prop),
+      ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
         φ.app i c.val x⟩
       ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤))
 
@@ -191,7 +197,7 @@ generators `(a.idx i c, φ.app i c x)` on the transported standard orientations.
 theorem HomAlong.simplicialToIntChains_def (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) (n : ℕ) :
     φ.simplicialToIntChains i x n = Finsupp.linearCombination ℤ fun c =>
       G.intChainsLof
-        ⟨a.idx i c.val, (a.dim_top_cell_idx i c.val).trans (Nat.sub_eq_of_eq_add c.prop),
+        ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
           φ.app i c.val x⟩
         ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) :=
   (rfl)
@@ -204,7 +210,7 @@ theorem HomAlong.simplicialToIntChains_single (φ : F.HomAlong a G) (i : Y.ι) (
     {n : ℕ} (c : RealizationCell (τ.cell i).triangulation.K n) (r : ℤ) :
     φ.simplicialToIntChains i x n (Finsupp.single c r) =
       r • G.intChainsLof
-        ⟨a.idx i c.val, (a.dim_top_cell_idx i c.val).trans (Nat.sub_eq_of_eq_add c.prop),
+        ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
           φ.app i c.val x⟩
         ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
   rw [simplicialToIntChains_def, Finsupp.linearCombination_single]
@@ -223,7 +229,7 @@ def intChainsAlong (φ : F.HomAlong a G) (n : ℕ) : F.intChains n →ₗ[ℤ] G
   DirectSum.toModule ℤ (F.Generator n) _ fun g =>
     φ.simplicialToIntChains g.idx g.val n ∘ₗ
       (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ)
-        (by rw [← (Iso.idxIso (τ.cellIso g.idx)).map_top, Iso.dim_idxIso, g.dim_top])).toLinearMap
+        (by rw [g.dim_top_triangulation τ])).toLinearMap
       ∘ₗ (τ.cell g.idx).fundamentalChain ⊤ ∘ₗ
       ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top).toLinearMap
 
@@ -235,8 +241,7 @@ theorem intChainsAlong_def (φ : F.HomAlong a G) (n : ℕ) :
     intChainsAlong φ n = DirectSum.toModule ℤ (F.Generator n) _ fun g =>
       φ.simplicialToIntChains g.idx g.val n ∘ₗ
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ)
-          (by rw [← (Iso.idxIso (τ.cellIso g.idx)).map_top, Iso.dim_idxIso,
-            g.dim_top])).toLinearMap
+          (by rw [g.dim_top_triangulation τ])).toLinearMap
         ∘ₗ (τ.cell g.idx).fundamentalChain ⊤ ∘ₗ
         ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top).toLinearMap :=
   (rfl)
@@ -250,7 +255,7 @@ theorem intChainsAlong_intChainsLof (φ : F.HomAlong a G) {n : ℕ} (g : F.Gener
     intChainsAlong φ n (F.intChainsLof g z) =
       φ.simplicialToIntChains g.idx g.val n
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ)
-          (by rw [← (Iso.idxIso (τ.cellIso g.idx)).map_top, Iso.dim_idxIso, g.dim_top])
+          (by rw [g.dim_top_triangulation τ])
           ((τ.cell g.idx).fundamentalChain ⊤
             ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top z))) := by
   classical

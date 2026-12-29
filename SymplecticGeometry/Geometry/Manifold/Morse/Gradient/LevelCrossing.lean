@@ -88,8 +88,7 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
   exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hxc a) hx ((hfn.of_le le_self_add) _)
-    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦ hyc (mem_criticalPoints.2
-      (mvfderiv_eq_zero_iff.1 h))).ne
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints.2 hyc).ne
 
 namespace NegGradientBoxChart
 
