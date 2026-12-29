@@ -43,7 +43,7 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
   child level, for a tree of a given structure `J₀` at a point of `Z`;
 * `exists_pos_forall_tendsto_nhdsNE_and_tendsto_sphere_cylinderMap`: both, together with the limit
   of `v` at `z`, for the trees of the structures `σ.J (ℓ (z.1))` of the bubble trees of
-  `exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`.
+  `exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`.
 
 ## Proof
 
@@ -203,7 +203,7 @@ point `y` with `(y.1, Int.fract y.2) ∉ Z`. There is `η₁ > 0` with the follo
 energies of the data `0`, `K_{χ k} dt` and the structure `σ.J (ℓ (z.1))`, with roots that are
 `SymplecticGeometry.IsConvergentRoot` for `z`, the root of centres `0`, scales `1` and point `z`,
 and the mass `m z`, balanced for `η`, such as the tree of
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`.
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`.
 Then:
 
 * `v y` tends to the sphere of the root at `∞` as `y → z`, `y ≠ z`;

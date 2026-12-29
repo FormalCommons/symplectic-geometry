@@ -180,6 +180,7 @@ theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq
           rw [uIcc_of_le (le_add_of_nonneg_right n.cast_nonneg)] at hσ
           rw [hXs.flowOf_eq_flow]
           refine (hXs.antitone_flow x hσ.1).trans (le_of_lt ?_)
+          dsimp only
           rw [← hXs.flowOf_eq_flow]
           exact hbelow s (hs.trans_le hδ₂') x hx)
       (hspanT s (hs.trans_le hδ₁') x hx)
@@ -214,7 +215,7 @@ theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq
   filter_upwards [ae_all_iff.2 fun n ↦ ae_all_iff.2 (hall n)] with s hs hsδ hXs p q hp hq x hxC
     hxu hys
   set φ := hXs.flow
-  have hφ : flowOf (X₀ + ∑ i, s i • Y i) = ⇑φ := hXs.flowOf_eq_flow
+  have hφ : flowOf (X₀ + ∑ i, s i • Y i) = ⇑φ := funext₂ hXs.flowOf_eq_flow
   rw [hφ] at hys ⊢
   have hq' : f q - ρ < f q ∧ f q < f q + ρ := ⟨sub_lt_self _ hρ, lt_add_of_pos_right _ hρ⟩
   -- The orbit of `φ T x` tends to `q`, so at some integer time it enters the band around `f q`.

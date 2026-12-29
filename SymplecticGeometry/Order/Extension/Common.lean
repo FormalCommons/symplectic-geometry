@@ -178,7 +178,7 @@ theorem exists_linearOrder_strictMono_of_le_iff_le {f : α → γ} {g : β → �
       le_antisymm := fun _ _ ↦ Rel.antisymm hf hg hfg }
   have hφ : StrictMono (TauCeti.linearExtensionEquiv (S := γ)) := by
     rw [TauCeti.coe_linearExtensionEquiv]
-    exact strictMono_toLinearExtension
+    exact TauCeti.strictMono_toLinearExtension
   -- The order lifted along `linearExtensionEquiv` compares two points as their images do, by
   -- definition, so `hφ` gives the strict inequalities; and `≤` on `γ` is `Rel f g`, by the
   -- definition of the partial order above, so a triple of steps proves it.

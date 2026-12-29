@@ -131,7 +131,8 @@ theorem orbitPow_bijective (p : X) [Finite (stabilizer Circle p)] :
 finite, of order `n`, the homeomorphism from `Circle` onto the orbit of `p` that sends `z ^ n` to
 `z • p`. -/
 def orbitHomeomorph (p : X) [Finite (stabilizer Circle p)] : Circle ≃ₜ orbit Circle p :=
-  have : CompactSpace (orbit Circle p) := isCompact_iff_compactSpace.1 (TauCeti.isCompact_orbit p)
+  have : CompactSpace (orbit Circle p) :=
+    isCompact_iff_compactSpace.1 (continuous_id.smul continuous_const).isCompact_orbit
   (Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective _ (orbitPow_bijective p))
     (orbitPow p).continuous).symm
 
@@ -176,7 +177,8 @@ private theorem exists_continuousMap_complex_pow_equivariant_orbit [LocallyCompa
       ∃ A : C(K₀, ℂ), (∀ (g : Circle) (y : K₀),
         A (g • y) = (g : ℂ) ^ Nat.card (stabilizer Circle p) * A y) ∧ A ⟨p, hp⟩ = 1 := by
   set n := Nat.card (stabilizer Circle p)
-  have hO : IsCompact (orbit Circle p) := TauCeti.isCompact_orbit p
+  have hO : IsCompact (orbit Circle p) :=
+    (continuous_id.smul continuous_const).isCompact_orbit
   obtain ⟨K₀, hK₀, hOK₀, -⟩ :=
     exists_isCompact_subMulAction_mem_nhdsSet (G := Circle) hO isOpen_univ
       (subset_univ _) fun _ _ _ ↦ mem_univ _
@@ -208,7 +210,8 @@ theorem exists_continuousMap_circle_pow_equivariant_orbit [LocallyCompactSpace X
       ∃ f : C(K, Circle), (∀ (g : Circle) (x : K),
         f (g • x) = g ^ Nat.card (stabilizer Circle p) * f x) ∧ ∀ x : K, (x : X) = p → f x = 1 := by
   set n := Nat.card (stabilizer Circle p)
-  have hO : IsCompact (orbit Circle p) := TauCeti.isCompact_orbit p
+  have hO : IsCompact (orbit Circle p) :=
+    (continuous_id.smul continuous_const).isCompact_orbit
   obtain ⟨K₀, hOK₀, hpK₀, A, hAsmul, hAp⟩ := exists_continuousMap_complex_pow_equivariant_orbit p
   -- The open invariant set `W` where `A` does not vanish, and `K` inside it.
   have hint (g : Circle) {x : X} (hx : x ∈ interior (K₀ : Set X)) :

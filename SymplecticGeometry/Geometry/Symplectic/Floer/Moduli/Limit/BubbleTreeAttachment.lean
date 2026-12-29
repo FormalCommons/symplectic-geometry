@@ -49,18 +49,20 @@ In the namespace `TauCeti.SmoothTwoForm`:
   `σₙ = cₙ + κₙ s''ₙ` of the child;
 * `IsAttachedChild`: at a bubbling point `z` of a level, every child level at `z` whose unit disc
   keeps all but at most `η` of the mass `m' z` is attached to the level at `z`;
-* `IsAttachedBubbleTree`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) with this condition
-  at every level and every bubbling point, the instance of
+* `IsAttachedChildBubbleTree`: a bubble tree (`TauCeti.SmoothTwoForm.IsBubbleTree`) with this
+  condition at every level and every bubbling point, the instance of
   `TauCeti.SmoothTwoForm.IsBubbleTreeWith` for `IsAttachedChild`;
-  `IsBubbleTreeWith.isBubbleTree` forgets the attachment;
+  `IsBubbleTreeWith.isBubbleTree` forgets the attachment. Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsAttachedBubbleTree` is a different notion: an inductive tree that
+  also records the limit at infinity of each level and the mass of each bubbling point;
 * `IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric`: a level whose
   root is an `IsConvergentRoot` is attached to its children at a point where the neck below it
   has the bounds of `IsSmallNeck`, with threshold `δ' ≤ δ`;
-* `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`: a
+* `IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric`: a
   bubble tree with neck energy below a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`,
   `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/BubbleTreeNeck/Basic.lean`) of
   solutions for the data at parameters in `C` on an open neighbourhood in `D` of the limit of its
-  root is an `IsAttachedBubbleTree`;
+  root is an `IsAttachedChildBubbleTree`;
 * `IsNondegenerate.exists_pos_forall_isAttachedChild_parametric`: for solutions at parameters
   `pₙ → p₀` with integrable energy densities on an open `Ω ⊆ D`, and every mass gap below a
   threshold that depends only on the data and `J₀`, every level whose root is an
@@ -180,7 +182,7 @@ every child level at `z` whose unit disc keeps the mass `m' z` up to `η` is att
 `IsAttachedChild`. The top level of the child tree at `z` is such a child level, by the unit
 condition of that tree, so every parent/child pair of the tree is attached.
 `IsBubbleTreeWith.isBubbleTree` forgets the attachment. -/
-abbrev IsAttachedBubbleTree (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
+abbrev IsAttachedChildBubbleTree (ω : SmoothTwoForm I M) (Ks Kt : ℕ → ℝ × ℝ → M → ℝ)
     (J₀ : SmoothAlmostComplexStructure I M) (e : M → F) (η : ℝ) (u : ℕ → ℝ × ℝ → M) :
     (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → ℝ → Prop :=
   IsBubbleTreeWith ω Ks Kt J₀ e η u (IsAttachedChild ω Ks Kt J₀ e η u)
@@ -580,12 +582,12 @@ parameters `pₙ`, eventually in `C`, on an open set `Ω ⊆ D`. Let a bubble tr
 `w ↦ uₙ(sₙ + εₙ w)` at `w₀`, whose root is an `IsConvergentRoot` for some `c₀ ∈ Ω` (eventually
 positive root scales `εₙ → ε₀` and root centres with `sₙ + εₙ w₀ → c₀`), have neck energy below
 a threshold `δ' ≤ δ` (`IsBubbleTreeNeck`). Then every child level is attached to its parent, as
-`IsAttachedBubbleTree` says.
+`IsAttachedChildBubbleTree` says.
 
 The proof applies `IsNondegenerate.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric`
 at each level, with the bounds of `IsSmallNeck` that `IsBubbleTreeNeck` gives there; the root of
 each child tree is again an `IsConvergentRoot` for `c₀`. -/
-theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric
+theorem IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric
     (hω : ω.IsNondegenerate) {e : M → F} (he : ∀ x, MDifferentiableAt I 𝓘(ℝ, F) e x)
     (he_inj : Injective e) {W : Set (P × (ℝ × ℝ))} {C : Set P} {D : Set (ℝ × ℝ)} (hC : IsCompact C)
     (hD : IsCompact D) {c B : ℝ} (hF : hω.IsUniformFloerData e J Ks Kt W C D c B) :
@@ -597,7 +599,7 @@ theorem IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNe
       (∀ᶠ n in atTop, ∀ y ∈ Ω, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
         (J (p n) y (u n y)) (ω.perturbedMFDeriv (Ks (p n)) (Kt (p n)) (u n) y).toLinearMap) →
       IsConvergentRoot c₀ s ε w₀ →
-      IsAttachedBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m := by
+      IsAttachedChildBubbleTree ω (fun n ↦ Ks (p n)) (fun n ↦ Kt (p n)) J₀ e η u s ε w₀ m := by
   obtain ⟨δ, hδ, hatt⟩ :=
     hω.exists_pos_forall_isAttachedChild_of_isSmallNeck_parametric (J₀ := J₀) he he_inj hC hD hF
   refine ⟨δ, hδ, fun p u Ω s ε w₀ η δ' m c₀ htree hδ' hp hΩ hΩD hc₀ hu hfl hr ↦ ?_⟩
@@ -620,7 +622,7 @@ integrable on `Ω`, and let `c₀ ∈ Ω` and `η < δ₀`. Then every level
 attached, for the mass gap `η`, to its children at each of its bubbling points
 (`IsAttachedChild`).
 
-Unlike `IsNondegenerate.exists_pos_forall_isAttachedBubbleTree_of_isBubbleTreeNeck_parametric`,
+Unlike `IsNondegenerate.exists_pos_forall_isAttachedChildBubbleTree_of_isBubbleTreeNeck_parametric`,
 no tree and no neck bounds are given: at each level the bounds of `IsSmallNeck` come from
 `IsNondegenerate.exists_pos_forall_isSmallNeck_parametric`. -/
 theorem IsNondegenerate.exists_pos_forall_isAttachedChild_parametric

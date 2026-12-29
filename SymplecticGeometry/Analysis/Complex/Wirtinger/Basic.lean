@@ -934,7 +934,7 @@ theorem norm_conjWirtingerDeriv_le_add_norm_fderiv_sub {e₁ e₂ : V → W}
     rw [← conjWirtingerDeriv_sub h₁ (h₁.sub h₂), sub_sub_cancel]
   rw [hd, conjWirtingerDeriv_eq_complexAntilinearPart (g := e₁ - e₂)]
   exact (norm_sub_le _ _).trans
-    (add_le_add le_rfl (fderiv ℝ (e₁ - e₂) x).norm_complexAntilinearPart_le)
+    (add_le_add le_rfl (fderiv ℝ (e₁ - e₂) x).opNorm_complexAntilinearPart_le)
 
 /-- The derivative at `x` of the conjugate Wirtinger derivative of `e₂`, in the bundled
 real-linear form `y ↦ complexAntilinearPartL (fderiv ℝ e₂ y)`, is at most that of `e₁` plus the

@@ -18,8 +18,6 @@ Algebraic facts about projective spaces of coordinate vector spaces that complem
 
 ## Main results
 
-* `Matrix.SpecialLinearGroup.toGL_smul_projectivization`: `SL_n(K)` acts on `ℙ K (n → K)`
-  through its image in `GL_n(K)`.
 * `Matrix.UnitaryGroup.toGL_smul_projectivization`: a unitary group acts on `ℙ K (n → K)`
   through its image in `GL_n(K)`.
 * `Matrix.UnitaryGroup.map_toLinearEquiv_projectivization`: the map of `ℙ K (n → K)` induced by
@@ -31,18 +29,6 @@ Algebraic facts about projective spaces of coordinate vector spaces that complem
 public section
 
 open scoped LinearAlgebra.Projectivization
-
-namespace Matrix.SpecialLinearGroup
-
-/-- A special linear matrix acts on the projective space `ℙ K (n → K)` as its image in the general
-linear group does. -/
-@[simp]
-theorem toGL_smul_projectivization {n K : Type*} [Fintype n] [DecidableEq n] [Field K]
-    (g : SpecialLinearGroup n K) (x : ℙ K (n → K)) : toGL g • x = g • x := by
-  induction x using Projectivization.ind with
-  | h v hv => simp [Projectivization.smul_mk, SpecialLinearGroup.smul_def, Units.smul_def]
-
-end Matrix.SpecialLinearGroup
 
 namespace Matrix.UnitaryGroup
 

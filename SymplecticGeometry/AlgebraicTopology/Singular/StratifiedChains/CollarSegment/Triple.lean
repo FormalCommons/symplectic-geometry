@@ -589,8 +589,8 @@ theorem
         ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
             c.preimage_Iic_inter_preimage_val_segmentFamily_subset
             (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd k)
-          (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
+          (ComplexShape.embeddingDownAdd k)
+          (ComplexShape.embeddingDownAdd_f k (j + 1))).hom ≫
         homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
           c.segmentCofiberDescSingularChains p L h) (j + 1) ≫
         TauCeti.TopTriple.singularHomologyδOfSubset (L.line t)
@@ -602,8 +602,8 @@ theorem
             (j + 1 + k) ≫
           ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
               (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-            (ComplexShape.embeddingDownNatAdd k)
-            (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
+            (ComplexShape.embeddingDownAdd k)
+            (ComplexShape.embeddingDownAdd_f k (j + 1))).hom ≫
           (closedStratumHomologyIso p L h (j + 1) j rfl).hom ≫
           homologyMap (c.closedStratumBoundaryToCollarTriple p L h) j) := by
   rw [homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSubset,
@@ -651,8 +651,8 @@ theorem homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoeffi
         ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
             c.preimage_Iic_inter_preimage_val_segmentFamily_subset
             (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd k)
-          (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
+          (ComplexShape.embeddingDownAdd k)
+          (ComplexShape.embeddingDownAdd_f k (j + 1))).hom ≫
         homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
           c.segmentCofiberDescSingularChains p L h) (j + 1) ≫
         TopPair.singularHomologyCoefficientMap φ _ (j + 1) =
@@ -663,8 +663,8 @@ theorem homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoeffi
             (j + 1 + k) ≫
           ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
               (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-            (ComplexShape.embeddingDownNatAdd k)
-            (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
+            (ComplexShape.embeddingDownAdd k)
+            (ComplexShape.embeddingDownAdd_f k (j + 1))).hom ≫
           (closedStratumHomologyIso p L h (j + 1) j rfl).hom ≫
           homologyMap (closedStratumBoundaryToBoundaryPointSingularChains p L h) j ≫
           TopPair.singularHomologyCoefficientMap φ _ j ≫

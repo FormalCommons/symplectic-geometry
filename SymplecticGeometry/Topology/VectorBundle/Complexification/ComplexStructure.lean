@@ -10,7 +10,7 @@ public import TauCeti.Topology.VectorBundle.Complex.Structure
 public import TauCeti.Topology.VectorBundle.Complexification
 public import TauCeti.Topology.VectorBundle.Conjugate
 import TauCeti.Topology.FiberBundle.Prod
-import TauCeti.Topology.VectorBundle.Section
+import TauCeti.Topology.VectorBundle.Section.Basic
 
 /-!
 # The complexification of a real bundle with a complex structure

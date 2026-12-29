@@ -167,14 +167,15 @@ theorem exists_contMDiff_diffeomorph_family_of_graph {ER HR R : Type*}
     contMDiff_timeDependentFlowDiffeomorph_param le_top hY hcomplete 0,
     fun q y ↦ (timeDependentFlowDiffeomorph_apply ..).trans (timeDependentFlowOf_self _ 0 y),
     C, hC, fun q t y hy ↦ (timeDependentFlowDiffeomorph_apply ..).trans
-      (timeDependentFlowOf_eq_self_of_forall_eq_zero (hYq₁ q) (fun u ↦ hYC q u y hy) 0 t),
+      (timeDependentFlowOf_eq_self_of_forall_eq_zero (fun _ ↦ (hYq₁ q).contMDiffAt)
+        (fun u ↦ hYC q u y hy) 0 t),
     fun t x hx ↦ ?_⟩
   -- The `M`-component of the motion of `x` solves the equation of `Y (π x)`.
   have hγ (u : ℝ) : HasMFDerivAt 𝓘(ℝ, ℝ) I (fun s ↦ G (s, x)) u
       ((1 : ℝ →L[ℝ] ℝ).smulRight (Y (π x) u (G (u, x)))) :=
     (hvel u x hx).snd_curve
   rw [timeDependentFlowDiffeomorph_apply]
-  exact timeDependentFlowOf_eq_of_forall_hasMFDerivAt (hYq₁ (π x)) hγ 0 t
+  exact timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ (hYq₁ (π x)).contMDiffAt) hγ 0 t
 
 /-- **Isotopy extension at every time, for a family of isotopies.** Let `k : Q × [0, 1] × P → M`
 be smooth, with `Q` a finite-dimensional, Hausdorff, σ-compact boundaryless manifold of

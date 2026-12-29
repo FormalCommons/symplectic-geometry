@@ -13,7 +13,7 @@ import SymplecticGeometry.Analysis.Complex.Wirtinger.Basic
 import SymplecticGeometry.Analysis.Complex.Wirtinger.WeightedIntegrationByParts
 import TauCeti.Analysis.Distribution.TestFunction.Integral
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
-import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
+import TauCeti.Geometry.Manifold.ContMDiff.Chart.Cutoff
 import TauCeti.Geometry.Manifold.ExtChartAt.Image
 public import TauCeti.Geometry.Manifold.Riemannian.Basic
 

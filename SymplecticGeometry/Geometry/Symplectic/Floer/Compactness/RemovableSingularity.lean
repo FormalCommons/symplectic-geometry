@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Chart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.RemovableSingularity.FromTauCeti
+import TauCeti.Analysis.Calculus.FDeriv.Integrable.Basic
 import TauCeti.Analysis.Complex.EquivRealProd
 import TauCeti.Geometry.Manifold.ContMDiff.Defs
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Germ
@@ -25,10 +26,6 @@ This file collects removal-of-singularity statements for the Floer equation
 manifold `M`, with domain-dependent almost complex structures `J(z, x)` and a Hamiltonian
 perturbation `K_s ds + K_t dt`.
 
-* `TauCeti.SmoothTwoForm.isComplexLinearMap_perturbedMFDeriv_of_forall_ne`: a map `w` that is
-  `C¹` on an open set `Ω` and solves the Floer equation at every point of `Ω` except possibly
-  `y₀` solves it at `y₀` too, provided the structures and the Hamiltonian vector fields, read in
-  the chart at `w y₀`, are continuous.
 * `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto`:
   a `C¹` solution `u` on a punctured disc, of finite energy, with a limit `q` at the puncture at
   which `J` is tamed by a nondegenerate `ω`, extends by `q` to a `C^ℓ` solution on the whole disc,
@@ -53,9 +50,10 @@ Hamiltonian term. Off the puncture `u` is `C^ℓ` by elliptic regularity
 coordinates of `TauCeti.SmoothTwoForm.IsNondegenerate.exists_coordinates_parametric`, with a
 parameter on which the data do not depend, turn `u` into a solution of a coordinate Floer
 equation whose energy is bounded by that of `u`, and Tau Ceti's removal of punctures in
-coordinates (`TauCeti.Floer.exists_contDiffOn_update_of_finite_energy`) fills it. Two steps of
-Tau Ceti's proof, `TauCeti.SmoothTwoForm.integrableOn_sq_norm_fderiv_one_ball` and
-`TauCeti.SmoothTwoForm.contMDiffAt_update_of_eq_chart`, are used as they stand, from their copy in
+coordinates (`TauCeti.Floer.exists_contDiffOn_update_of_finite_energy`) fills it.
+The finite energy of the filled map comes from Tau Ceti's
+`TauCeti.integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add`, and a step of Tau Ceti's proof,
+`TauCeti.SmoothTwoForm.contMDiffAt_update_of_eq_chart`, is used as it stands, from its copy in
 `SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/RemovableSingularity/FromTauCeti.lean`.
 The filled map is then `C¹` on the disc, so it solves the equation at `z₀` by the first theorem,
 and elliptic regularity on the whole disc gives `C^ℓ`.
@@ -77,44 +75,6 @@ open Floer
 variable {E G M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace G] {I : ModelWithCorners ℝ E G} [TopologicalSpace M] [ChartedSpace G M]
   [IsManifold I (⊤ : ℕ∞) M]
-
-/-- **The Floer equation extends across a point.** Let `J(z, x)` be a family, indexed by
-`z ∈ ℝ × ℝ`, of almost complex structures on `M`, and `Ks`, `Kt` a Hamiltonian perturbation.
-Let `Ω ⊆ ℝ × ℝ` be open, `y₀ ∈ Ω`, and `w` a map that is `C¹` on `Ω`, such that `J` and the
-Hamiltonian vector fields of `Ks` and `Kt`, read in the chart of `M` at `w y₀`, are continuous on
-`Ω ×ˢ (extChartAt I (w y₀)).target`. If `w` solves the Floer equation at every point of `Ω` other
-than `y₀`, then it solves the Floer equation at `y₀` as well. -/
-theorem isComplexLinearMap_perturbedMFDeriv_of_forall_ne (ω : SmoothTwoForm I M)
-    {Ks Kt : ℝ × ℝ → M → ℝ} {J : ℝ × ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)}
-    {Ω : Set (ℝ × ℝ)} {w : ℝ × ℝ → M} {y₀ : ℝ × ℝ} (hΩ : IsOpen Ω) (hy₀ : y₀ ∈ Ω)
-    (hJ : ContinuousOn (almostComplexInChartAt I (w y₀) J) (Ω ×ˢ (extChartAt I (w y₀)).target))
-    (hXs : ContinuousOn (ω.hamiltonianVectorFieldInChartAt (w y₀) Ks)
-      (Ω ×ˢ (extChartAt I (w y₀)).target))
-    (hXt : ContinuousOn (ω.hamiltonianVectorFieldInChartAt (w y₀) Kt)
-      (Ω ×ˢ (extChartAt I (w y₀)).target))
-    (hw : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 w Ω)
-    (h : ∀ y ∈ Ω, y ≠ y₀ → IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J y (w y))
-      (ω.perturbedMFDeriv Ks Kt w y).toLinearMap) :
-    IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J y₀ (w y₀))
-      (ω.perturbedMFDeriv Ks Kt w y₀).toLinearMap := by
-  have hΩ₀ : Ω ∈ 𝓝 y₀ := hΩ.mem_nhds hy₀
-  refine ω.isComplexLinearMap_perturbedMFDeriv_of_tendsto (l := 𝓝[≠] y₀) (u := fun _ ↦ w)
-    (z := id) nhdsWithin_le_nhds (fun e ↦ ?_)
-    (continuousAt_inCoordinates_of_continuousWithinAt_almostComplexInChartAt
-      (c := Prod.fst) (γ := Prod.snd) (x₀ := (y₀, w y₀))
-      (hJ _ ⟨hy₀, mem_extChartAt_target _⟩) continuousAt_fst continuousAt_snd
-      (continuousAt_fst.eventually_mem hΩ₀))
-    (ω.continuousAt_hamiltonianVectorField_of_continuousOn_inChartAt hΩ₀ hXs)
-    (ω.continuousAt_hamiltonianVectorField_of_continuousOn_inChartAt hΩ₀ hXt)
-    (eventually_nhdsWithin_iff.2 (eventually_of_mem hΩ₀ fun y hy hne ↦ h y hy hne))
-  -- The derivative of `w` in the direction `e` is continuous at `y₀`.
-  have hc : ContinuousAt (fun y : ℝ × ℝ ↦ (⟨y, e⟩ : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ))) y₀ :=
-    (FiberBundle.continuousAt_totalSpace _ _).2
-      ⟨continuousAt_id, by simpa using continuousAt_const⟩
-  exact (ContinuousAt.comp (x := y₀)
-    (f := fun y : ℝ × ℝ ↦ (⟨y, e⟩ : TangentBundle 𝓘(ℝ, ℝ × ℝ) (ℝ × ℝ)))
-    ((hw.contMDiffAt hΩ₀).continuousAt_tangentMap (x₀ := ⟨y₀, e⟩) le_rfl) hc).tendsto.mono_left
-    nhdsWithin_le_nhds
 
 /-- **Removal of a puncture with a given limit for the Floer equation.** Let `ω` be a
 nondegenerate two-form on `M`, `J(z, x)` a family of almost complex structures indexed by
@@ -220,11 +180,10 @@ theorem IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto [I.
     (fun x hx ↦ hJsq' 0 hp₀ x.1 (hball hx.1) x.2 hx.2)
     (fun w hw ↦ (hsolw hw).1.contDiffWithinAt) (fun w hw ↦ (hsolw hw).2.1)
     (fun w hw ↦ hvK hw) (fun w hw ↦ htame' 0 hp₀ w (hball hw.1) _ (hvK hw))
-    (integrableOn_sq_norm_fderiv_one_ball
+    (integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add (A := A₁) (B := A₁) 1
       (fun w hw ↦ ((hsolw hw).1.of_le (by norm_num)).contDiffWithinAt)
-      ((((integrableOn_comp_equivRealProdCLM_ball hint).mono_set
-        (ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)))).const_mul A₁).add
-          (integrableOn_const measure_ball_lt_top.ne))
+      ((integrableOn_comp_equivRealProdCLM_ball hint).mono_set
+        (ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _))))
       fun w hw ↦ (hsolw hw).2.2.2.1)
   have hq' : q' = T y₀ := tendsto_nhds_unique hlim
     ((T.continuous.continuousAt.comp (continuousAt_extChartAt q)).tendsto.comp hqw)
@@ -246,7 +205,7 @@ theorem IsNondegenerate.contMDiffOn_update_and_isComplexLinearMap_of_tendsto [I.
       IsComplexLinearMap (AlmostComplexStructure.product ℝ) (J z (Function.update u z₀ q z))
         (ω.perturbedMFDeriv Ks Kt (Function.update u z₀ q) z).toLinearMap := by
     rcases eq_or_ne z z₀ with rfl | hzz
-    · refine ω.isComplexLinearMap_perturbedMFDeriv_of_forall_ne isOpen_ball hz ?_ ?_ ?_ hC1 hne
+    · refine ω.isComplexLinearMap_perturbedMFDeriv_of_forall_ne isOpen_ball ?_ ?_ ?_ hC1 hz hne
       · simpa only [Function.update_self] using (hJ q).continuousOn
       · simpa only [Function.update_self] using (hXs q).continuousOn
       · simpa only [Function.update_self] using (hXt q).continuousOn

@@ -152,9 +152,9 @@ theorem isHamiltonian_of_forall_flux_truncate_eq_zero
   have hzero := hg.continuousOn.eqOn_zero_of_forall_intervalIntegral_eq_zero zero_lt_one
     fun s hs ↦ by
       have := homologyPeriod_flux_truncate hΦ ⟨s, hs⟩ c
-      rw [h, map_zero, AddMonoidHom.zero_apply] at this
+      rw [h, map_zero, _root_.zero_apply] at this
       exact this.symm
-  simpa only [g, projIcc_val, Pi.zero_apply, AddMonoidHom.zero_apply] using hzero t.property
+  simpa only [g, projIcc_val, Pi.zero_apply, _root_.zero_apply] using hzero t.property
 
 end TauCeti.Diffeotopy
 

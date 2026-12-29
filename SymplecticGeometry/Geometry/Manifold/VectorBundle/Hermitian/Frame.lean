@@ -310,6 +310,6 @@ theorem Bundle.Trivialization.contMDiffOn_totalSpaceMk_orthonormalFrameAt_comple
     (fun i y ↦ ⟪b i, w⟫_ℂ • gramSchmidtNormed ℂ (fun j ↦ e.symm y (c j)) i) contMDiffOn_id
     fun i _ ↦ contMDiffOn_const.smul_totalSpace (hσ i)).congr fun y hy ↦ ?_
   rw [e.orthonormalFrameAt_of_mem c b hy, e.orthonormalFrame_apply]
-  simp only [e.orthonormalBasis_apply, e.symmL_apply (R := ℂ) hy]
+  simp only [e.orthonormalBasis_apply]
 
 end GivenInstances

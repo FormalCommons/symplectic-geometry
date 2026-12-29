@@ -105,7 +105,7 @@ theorem subsingleton_ordered_of_combinatorialAction_eq_one
     (h : combinatorialAction I n m = 1) : Subsingleton (ordered I n m) := by
   have := subsingleton_ker_combinatorialAction (I := I) (n := n) (m := m)
   have hker (e : ordered I n m) : e ∈ (combinatorialAction I n m).ker := by
-    rw [MonoidHom.mem_ker, h, MonoidHom.one_apply]
+    rw [MonoidHom.mem_ker, h, _root_.one_apply]
   exact ⟨fun e f ↦ congrArg Subtype.val
     (Subsingleton.elim (⟨e, hker e⟩ : (combinatorialAction I n m).ker) ⟨f, hker f⟩)⟩
 
@@ -138,7 +138,7 @@ theorem combinatorialAction_eq_one_of_isTree [Finite ι] [Nonempty (N ⊕ R)]
   have hB : e.toIso.branchEquiv = 1 := Equiv.ext fun (p : (serreGraph d).E) ↦
     ((Aut.toSerreGraphAut_smul_dart _ p).symm.trans ((congrArg (· • p) hφ).trans
       (one_smul _ p))).trans (Equiv.Perm.one_apply p).symm
-  rw [combinatorialAction_apply, MonoidHom.one_apply, hV, hB, Prod.mk_one_one]
+  rw [combinatorialAction_apply, _root_.one_apply, hV, hB, Prod.mk_one_one]
 
 end Trivial
 

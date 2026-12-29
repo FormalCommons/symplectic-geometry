@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Analysis.Sobolev.Wkp.Restriction
 public import TauCeti.Analysis.Sobolev.Wkp.SmoothCoefficients
-public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.BundleMap
+public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.BundleMap.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Analysis.Sobolev.Wkp.SmoothMultiplicationBound
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiniteBundleAtlas.Basic
@@ -354,7 +354,7 @@ theorem tendsto_bundleMapL {ι : Type*} {l : Filter ι} {Φ : ι → ∀ x, V₁
       (nhds (bundleMapL A h hΦ₀ μ p k)) := by
   obtain ⟨c, hc0, hc⟩ := exists_norm_bundleMapL_sub_le A h k
   refine (Metric.tendsto_nhds
-    (α := SobolevSection A μ p k →L[ℝ] SobolevSection (A.ofBaseSet h) μ p k)).2
+    (X := SobolevSection A μ p k →L[ℝ] SobolevSection (A.ofBaseSet h) μ p k)).2
     fun ε hε ↦ ?_
   have hδ : 0 < ε / (c + 1) := div_pos hε (by positivity)
   have hev : ∀ᶠ t in l, ∀ i, ∀ j ∈ Finset.range (k + 1), ∀ y ∈ A.image i,

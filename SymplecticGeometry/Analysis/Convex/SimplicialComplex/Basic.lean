@@ -23,9 +23,8 @@ Facts about Mathlib's `Geometry.SimplicialComplex` that Mathlib and Tau Ceti do 
 
 * `Geometry.SimplicialComplex.vertices_toPreAbstractSimplicialComplex`: the vertices of the
   precomplex of faces of a complex are the vertices of the complex.
-* `Geometry.SimplicialComplex.finite_vertices`: a complex with finitely many simplices has
-  finitely many vertices.
-* `Geometry.SimplicialComplex.finite_faces_of_finite_vertices`: conversely, a complex with
+* `Geometry.SimplicialComplex.finite_faces_of_finite_vertices`: the converse of Tau Ceti's
+  `Geometry.SimplicialComplex.finite_vertices`, a complex with
   finitely many vertices has finitely many simplices.
 * `Geometry.SimplicialComplex.locallyFinite_convexHull_of_le`: a subcomplex of a complex whose
   simplices form a locally finite family has the same property.
@@ -81,11 +80,6 @@ vertices of `K`. -/
 theorem vertices_toPreAbstractSimplicialComplex :
     K.toPreAbstractSimplicialComplex.vertices = K.vertices :=
   Set.ext fun _ => PreAbstractSimplicialComplex.mem_vertices.trans mem_vertices.symm
-
-/-- A geometric simplicial complex with finitely many simplices has finitely many vertices. -/
-theorem finite_vertices (hK : K.faces.Finite) : K.vertices.Finite := by
-  rw [vertices_eq]
-  exact hK.biUnion fun t _ => t.finite_toSet
 
 /-- A geometric simplicial complex with finitely many vertices has finitely many simplices: each
 simplex is a set of vertices. -/

@@ -89,8 +89,8 @@ theorem tendstoUniformlyOn_reflectedAdjointCoeff_of_tendsto_neg
     TendstoUniformlyOn (fun s t ↦ reflectedAdjointCoeff a (s, t))
       (fun t ↦ stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F) S (0, t))
       l' K := by
-  refine (Metric.tendstoUniformlyOn_iff (α := F × F × F →L[ℝ] F)).2 fun ε hε ↦ ?_
-  have hlim' := (Metric.tendstoUniformlyOn_iff (α := F × F × F →L[ℝ] F)).1 hlim ε hε
+  refine (Metric.tendstoUniformlyOn_iff (X := F × F × F →L[ℝ] F)).2 fun ε hε ↦ ?_
+  have hlim' := (Metric.tendstoUniformlyOn_iff (X := F × F × F →L[ℝ] F)).1 hlim ε hε
   filter_upwards [hl.eventually hlim'] with s hs t ht
   have h := norm_reflectedAdjointCoeff_sub_le
     (stationaryJetCoeff (fun _ ↦ AlmostComplexStructure.ofComplexModule F) S) a (s, t)

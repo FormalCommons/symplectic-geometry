@@ -9,9 +9,10 @@ public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Hocolim
 public import SymplecticGeometry.Topology.Sheaves.IntervalDiagram
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
-import SymplecticGeometry.Topology.Sheaves.KSheaf.Gluing
+import TauCeti.Topology.Sheaves.KSheaf.LocalHom
+import TauCeti.Topology.Sets.Compacts
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
-import SymplecticGeometry.Order.SupClosed
+import TauCeti.Order.SupClosed
 
 /-!
 # Gluing pure homotopy K-sheaves along a convex cover
@@ -414,14 +415,23 @@ components `hocolimHomologyZeroApp` on the compact subsets of the `U s`. -/
 private noncomputable def hocolimHomologyZeroHom :
     G.presheaf.toKPresheaf ⟶
       F ⋙ hocolimFunctor S _ ⋙ HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0 :=
-  (isPure_comp_hocolimFunctor F hF G hU e).isKSheaf_homology_zero.glueHom hU.iSup_eq_top
-    (hocolimHomologyZeroApp F hU e) (fun s _ _ hK h ↦ map_comp_hocolimHomologyZeroApp F hU e s hK h)
-    (hocolimHomologyZeroApp_congr F hU e)
+  (isPure_comp_hocolimFunctor F hF G hU e).isKSheaf_homology_zero.glueHom
+    (P := fun K : Compacts X ↦ ∃ s, (K : Set X) ⊆ U s)
+    (fun x ↦ Compacts.exists_mem_nhds_forall_exists_subset (U := fun s ↦ (U s : Set X)) <| by
+      have hx : x ∈ ⨆ s, U s := by rw [hU.iSup_eq_top]; trivial
+      obtain ⟨s, hs⟩ := Opens.mem_iSup.1 hx
+      exact ⟨s, (U s).isOpen.mem_nhds hs⟩)
+    (fun _ _ hLK hK ↦ ⟨hK.choose, (SetLike.coe_subset_coe.2 hLK).trans hK.choose_spec⟩)
+    (fun K hK ↦ hocolimHomologyZeroApp F hU e hK.choose K hK.choose_spec)
+    (fun _ L hLK hK ↦ by
+      rw [hocolimHomologyZeroApp_congr F hU e _ hK.choose L _
+        ((SetLike.coe_subset_coe.2 hLK).trans hK.choose_spec)]
+      exact map_comp_hocolimHomologyZeroApp F hU e hK.choose hK.choose_spec hLK)
 
 include hF in
 private theorem hocolimHomologyZeroHom_app (s : S) (K : Compacts X) (hK : (K : Set X) ⊆ U s) :
     (hocolimHomologyZeroHom F hF hU e).app (op K) = hocolimHomologyZeroApp F hU e s K hK :=
-  IsKSheaf.glueHom_app _ _ _ _ _ s K hK
+  (IsKSheaf.glueHom_app _ _ _ _ _ ⟨s, hK⟩).trans (hocolimHomologyZeroApp_congr F hU e _ s K _ hK)
 
 /-- The glued morphism is an isomorphism on every point `{x}`: at the greatest `m` with `x ∈ U m`,
 each of its three factors is. -/

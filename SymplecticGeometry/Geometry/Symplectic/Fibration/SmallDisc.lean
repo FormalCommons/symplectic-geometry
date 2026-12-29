@@ -51,7 +51,7 @@ Exercise 6.4.9 (see also [McDuffSalamon2019Errata]), and of Guillemin–Lerman�
   the values of Tau Ceti's smooth fields `TauCeti.bumpChartField`, so the integrand is the
   pull-back along `(r, s, t, θ) ↦ C_r (s, t, θ)` (smooth by
   `contMDiffOn_transportedCylinder_param`) of the smooth one-form `ι_K τ`, with `K` the
-  curvature of those fields (smooth by `contMDiff_curvature`).
+  curvature of those fields (smooth by `contMDiff_curvatureField`).
 * `TauCeti.IsEhresmannConnection.chartDiscCurvatureIntegrand_zero`: at
   radius `r = 0` the disc is constant at `b`, its transported cylinder in the chart
   `e = A.trivAt b` of an atlas `A` is `(s, t, θ) ↦ e⁻¹ (b, c θ)`, and, when `τ` restricts to `σ`
@@ -252,9 +252,9 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
       Metric.isOpen_ball hΔ hc
     exact (contMDiffOn_prod_modelWithCornersSelf_iff.1 h).mono fun q hq ↦ ⟨hq.1, hseam _ _⟩
   -- The smooth one-form `ι_K τ`, for the curvature `K` of `V₁ V₂`.
-  have hK : CMDiff ∞ (T% (hD.curvature V₁ V₂)) :=
-    hD.contMDiff_curvature (k := ⊤) (m := ⊤) le_rfl (by simp) (hf.of_le (by simp)) hV₁ hV₂
-  set β := τ.interiorₗ ⟨hD.curvature V₁ V₂, hK⟩
+  have hK : CMDiff ∞ (T% (hD.curvatureField V₁ V₂)) :=
+    hD.contMDiff_curvatureField (k := ⊤) (m := ⊤) le_rfl (by simp) (hf.of_le (by simp)) hV₁ hV₂
+  set β := τ.interiorₗ ⟨hD.curvatureField V₁ V₂, hK⟩
   have hβ := β.contDiffOn_mpullback hS hG
   have hl : Continuous fun p : ℝ × ℝ × ℝ ↦ ((p.1, s₀, p.2.1, p.2.2) : ℝ × ℝ × ℝ × ℝ) := by
     fun_prop
@@ -271,14 +271,16 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
       (chartDiscCoord IB b w₁ w₂ r (s₀, t)) w =
         bumpChartField b ρ w (chartDisc IB b w₁ w₂ r (s₀, t)) := by
     obtain ⟨hz, hzU⟩ := hdisc r hrε (s₀, t)
-    rw [chartDisc_def, bumpChartField_extChartAt_symm_of_mem_ball w hρ
-      (by rw [← extChartAt_chartDisc hz]; exact hzU.2), IB.range_eq_univ, mfderivWithin_univ]
+    have hb : chartDiscCoord IB b w₁ w₂ r (s₀, t) ∈ Metric.closedBall (extChartAt IB b b) ρ.rIn :=
+      Metric.ball_subset_closedBall (by rw [← extChartAt_chartDisc hz]; exact hzU.2)
+    rw [chartDisc_def, bumpChartField_extChartAt_symm_of_mem_closedBall w hz hb, IB.range_eq_univ,
+      mfderivWithin_univ]
   have hproj : proj (G (r, s₀, t, θ)) = chartDisc IB b w₁ w₂ r (s₀, t) :=
     hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp
       ((contMDiff_chartDisc fun z ↦ (hdisc r hrε z).1).of_le (by simp)) (hseam r s₀) _ _
   -- The curvature tensor on the values of `V₁ V₂` is the curvature of `V₁ V₂`.
   have key : ∀ x y, proj x = y → ∀ hfx : ContMDiffAt IM IB 2 proj x,
-      hD.curvatureTensor (by simp) hfx (V₁ y) (V₂ y) = hD.curvature V₁ V₂ x := by
+      hD.curvatureTensor (by simp) hfx (V₁ y) (V₂ y) = hD.curvatureField V₁ V₂ x := by
     rintro x _ rfl hfx
     exact hD.curvatureTensor_apply _ hfx hV₁ hV₂
   -- The derivative of `C_r` in `θ` is that of `G` in the direction of `θ`.
@@ -360,7 +362,7 @@ theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
     rfl
   -- The curvature tensor on `w₁ = V₁ b` and `w₂ = V₂ b` is the curvature of `V₁ V₂`.
   have key : ∀ x, proj x = b → ∀ hfx : ContMDiffAt IM IB 2 proj x,
-      hD.curvatureTensor (by simp) hfx w₁ w₂ = hD.curvature V₁ V₂ x := by
+      hD.curvatureTensor (by simp) hfx w₁ w₂ = hD.curvatureField V₁ V₂ x := by
     rintro x rfl hfx
     rw [← h₁, ← h₂]
     exact hD.curvatureTensor_apply _ hfx hV₁ hV₂
@@ -395,7 +397,7 @@ theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
   rw [chartDiscCurvatureIntegrand_apply]
   rw [hW, hW,
     key _ (by rw [hC]; exact hp), hC, hΘ,
-    hD.apply_curvature_eq_apply_curvatureIn (by simp) hA hτ hb ((hV₁ b).of_le (by simp))
+    hD.apply_curvatureField_eq_apply_curvatureIn (by simp) hA hτ hb ((hV₁ b).of_le (by simp))
       ((hV₂ b).of_le (by simp)) (c θ) hv, hsnd]
 
 /-- **The integral of the curvature integrand at radius `0`.** In the setting of

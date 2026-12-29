@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
-import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
@@ -17,11 +16,11 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 For a face `σ` of an abstract simplicial complex `K`, the points of the realization of `K` whose
 barycentric coordinates have support exactly `σ` form the open simplex of `σ`, and those whose
 support lies in `σ` form its closed simplex, the range of the face inclusion of `σ`. This file
-shows that the closed simplex is the closure of the open one, and says when Tau Ceti's
-`AbstractSimplicialComplex.carrier` of a point, the face that its support is, lies in or equals
-a given face. It also names the polyhedron of a precomplex `M` in the realization, the set of
-points whose support is a face of `M`, shows that it grows with `M`, that a subcomplex of `K` is
-determined by its polyhedron, and that the polyhedron of `K` itself is the whole realization.
+says when Tau Ceti's `AbstractSimplicialComplex.carrier` of a point, the face that its support is,
+lies in or equals a given face. It also names the polyhedron of a precomplex `M` in the
+realization, the set of points whose support is a face of `M`, shows that it grows with `M`, that
+a subcomplex of `K` is determined by its polyhedron, and that the polyhedron of `K` itself is the
+whole realization.
 Polyhedra are closed, and taking polyhedra turns `⊔` and `⊓` of precomplexes into `∪` and `∩`.
 For an embedding `f` of vertices with `K.map f ≤ L`, the realization of `K` is homeomorphic to
 the polyhedron of `K.map f` in the realization of `L`, by pushing barycentric coordinates forward
@@ -44,14 +43,6 @@ along `f`.
   of `K.map f` in the realization of `L`. It is Tau Ceti's
   `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` with its target written as a
   polyhedron.
-* `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
-  support `σ` is the set of points with support in `σ`.
-
-In `closure_setOf_support_eq`, the set of points with support `σ` and the set of points with
-support in `σ` are the open and the closed cell of `σ` in Tau Ceti's CW structure
-`realizationCWComplex` on the realization (`openCell_realizationCellEquiv_symm`,
-`closedCell_realizationCellEquiv_symm`), so `closure_setOf_support_eq` is Mathlib's
-`Topology.RelCWComplex.closure_openCell_eq_closedCell` for that cell.
 
 ## References
 
@@ -165,20 +156,6 @@ barycentric coordinates of `x` have support `σ`. -/
 theorem carrier_eq_iff {K : AbstractSimplicialComplex ι} {x : Realization K} {σ : Face K} :
     carrier K x = σ ↔ x.val.support = σ.val := by
   rw [Subtype.ext_iff, carrier_val]
-
-/-- In the realization of `K`, the closure of the set of points whose barycentric coordinates
-have support exactly the face `σ` is the set of points whose support lies in `σ`. -/
-theorem closure_setOf_support_eq {K : AbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ K) :
-    closure {y : Realization K | y.val.support = σ} = {y | y.val.support ⊆ σ} := by
-  classical
-  let : LinearOrder ι := linearOrderOfSTO WellOrderingRel
-  let := realizationCWComplex K
-  have hne : σ.Nonempty := K.isRelLowerSet_faces.prop_of_mem hσ
-  let c : RealizationCell K (σ.card - 1) :=
-    ⟨⟨σ, hσ⟩, (Nat.sub_add_cancel (Finset.card_pos.mpr hne)).symm⟩
-  have := Topology.RelCWComplex.closure_openCell_eq_closedCell
-    (C := (univ : Set (Realization K))) (j := (realizationCellEquiv K _).symm c)
-  rwa [openCell_realizationCellEquiv_symm, closedCell_realizationCellEquiv_symm] at this
 
 section Map
 

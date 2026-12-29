@@ -26,8 +26,8 @@ of polyhedra, such as relative cellular homology, are computed from the simplici
 
 ## Main definitions and results
 
-* `AbstractSimplicialComplex.realizationSubcomplex K M`: the polyhedron of `M` in `|K|`, as a CW
-  subcomplex of `realizationCWComplex K`; its carrier and cells are given by
+* Tau Ceti's `AbstractSimplicialComplex.realizationSubcomplex K M`, the polyhedron of `M` in
+  `|K|` as a CW subcomplex of `realizationCWComplex K`: its carrier and cells are given by
   `AbstractSimplicialComplex.coe_realizationSubcomplex` and
   `AbstractSimplicialComplex.mem_realizationSubcomplex_I_iff`, and it is monotone in `M`
   (`AbstractSimplicialComplex.realizationSubcomplex_mono`).
@@ -71,40 +71,6 @@ namespace AbstractSimplicialComplex
 
 variable {ι : Type*} [LinearOrder ι] (K : AbstractSimplicialComplex ι)
 
-/-- The polyhedron of a family `M` of finite vertex sets closed under nonempty subsets, the
-points of `|K|` whose barycentric support lies in `M`, as a CW subcomplex of the CW structure
-`realizationCWComplex K` on `|K|`. Its cells are the cells of `|K|` whose vertex set lies in `M`.
-The family `M` need not consist of faces of `K`: only its faces of `K` contribute. -/
-def realizationSubcomplex (M : PreAbstractSimplicialComplex ι) :
-    letI := realizationCWComplex K
-    CWComplex.Subcomplex (univ : Set (Realization K)) :=
-  letI := realizationCWComplex K
-  CWComplex.Subcomplex.mk' univ (realizationPolyhedron K M)
-    (fun n ↦ {c | (realizationCellEquiv K n c).val.val ∈ M})
-    (fun n c ↦ by
-      intro x hx
-      rw [← (realizationCellEquiv K n).symm_apply_apply c.val,
-        closedCell_realizationCellEquiv_symm] at hx
-      exact mem_realizationPolyhedron.mpr <| M.isRelLowerSet_faces.mem_of_le c.property hx
-        (K.isRelLowerSet_faces.prop_of_mem (support_mem K x)))
-    (by
-      ext x
-      simp only [mem_iUnion, mem_ofPred_eq, mem_realizationPolyhedron]
-      constructor
-      · rintro ⟨n, c, hx⟩
-        rw [← (realizationCellEquiv K n).symm_apply_apply c.val,
-          openCell_realizationCellEquiv_symm, mem_ofPred_eq] at hx
-        exact hx ▸ c.property
-      · intro hx
-        obtain ⟨n, c, hxc⟩ := mem_iUnion₂.mp
-          ((CWComplex.iUnion_openCell_eq_complex (C := (univ : Set (Realization K)))).superset
-            (mem_univ x))
-        refine ⟨n, ⟨c, ?_⟩, hxc⟩
-        rw [← (realizationCellEquiv K n).symm_apply_apply c,
-          openCell_realizationCellEquiv_symm, mem_ofPred_eq] at hxc
-        rw [mem_ofPred_eq, ← hxc]
-        exact hx)
-
 variable {K}
 
 /-- The carrier of `realizationSubcomplex K M` is the set of points of `|K|` whose barycentric
@@ -113,15 +79,8 @@ support lies in `M`. -/
 theorem coe_realizationSubcomplex (M : PreAbstractSimplicialComplex ι) :
     letI := realizationCWComplex K
     (realizationSubcomplex K M : Set (Realization K)) = realizationPolyhedron K M :=
-  (rfl)
-
-/-- A point of `|K|` lies in `realizationSubcomplex K M` exactly when its barycentric support
-lies in `M`. -/
-@[simp]
-theorem mem_realizationSubcomplex {M : PreAbstractSimplicialComplex ι} {x : Realization K} :
-    letI := realizationCWComplex K
-    x ∈ realizationSubcomplex K M ↔ x.val.support ∈ M :=
-  mem_realizationPolyhedron
+  letI := realizationCWComplex K
+  Set.ext fun _ ↦ (mem_realizationSubcomplex K).trans mem_realizationPolyhedron.symm
 
 variable (K) in
 /-- The carrier of `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the
@@ -157,7 +116,7 @@ theorem mem_realizationSubcomplex_I_iff {M : PreAbstractSimplicialComplex ι} {n
     (c : (realizationCWComplex K).cell n) :
     letI := realizationCWComplex K
     c ∈ (realizationSubcomplex K M).I n ↔ (realizationCellEquiv K n c).val.val ∈ M :=
-  Iff.rfl
+  mem_realizationSubcomplex_I K c
 
 /-- The CW subcomplex `realizationSubcomplex K M` is monotone in `M`. -/
 theorem realizationSubcomplex_mono {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M) :
@@ -221,7 +180,8 @@ def realizationSubcomplexRelCWComplexCellEquiv {L M : PreAbstractSimplicialCompl
     (Equiv.subtypeSubtypeEquivSubtypeInter
       (· ∈ (realizationSubcomplex K M).I n) (· ∉ (realizationSubcomplex K L).I n)).trans <|
     (realizationCellEquiv K n).subtypeEquiv
-      (q := fun c : RealizationCell K n ↦ c.val.val ∈ M ∧ c.val.val ∉ L) fun _ ↦ Iff.rfl
+      (q := fun c : RealizationCell K n ↦ c.val.val ∈ M ∧ c.val.val ∉ L) fun c ↦ by
+        simp only [mem_realizationSubcomplex_I]
 /-- `realizationSubcomplexRelCWComplexCellEquiv` sends a relative `n`-cell to the cell of `|K|`
 that it is as a cell of Tau Ceti's relative structure
 `(realizationSubcomplexOfLE K h).relCWComplex`,
@@ -231,8 +191,8 @@ theorem realizationSubcomplexRelCWComplexCellEquiv_apply {L M : PreAbstractSimpl
     letI := realizationCWComplex K
     (realizationSubcomplexRelCWComplexCellEquiv K h n i).val =
       realizationCellEquiv K n (@Subtype.val _ (· ∈ (realizationSubcomplex K M).I n)
-        ((realizationSubcomplexOfLE K h).relCWComplexCellEquiv n i).val) :=
-  (rfl)
+        ((realizationSubcomplexOfLE K h).relCWComplexCellEquiv n i).val) := by
+  rfl
 
 /-- The relative `n`-cell that `realizationSubcomplexRelCWComplexCellEquiv` sends to a cell `c`
 of `|K|` is, as a cell of Tau Ceti's relative structure
@@ -260,7 +220,8 @@ theorem map_realizationSubcomplexRelCWComplex {L M : PreAbstractSimplicialComple
   let := realizationCWComplex K
   refine (RelCWComplex.Subcomplex.map_relCWComplex (realizationSubcomplexOfLE K h) n i).trans ?_
   rw [CWComplex.Subcomplex.map_def, ← map_realizationCellEquiv_symm]
-  exact congrArg _ ((realizationCellEquiv K n).symm_apply_apply _).symm
+  exact congrArg _ (by
+    rw [realizationSubcomplexRelCWComplexCellEquiv_apply, Equiv.symm_apply_apply])
 
 /-- The open cell of a relative `n`-cell of the polyhedron of `M` over the polyhedron of `L` is the
 set of points of `|K|` whose barycentric support is the face of that cell. -/

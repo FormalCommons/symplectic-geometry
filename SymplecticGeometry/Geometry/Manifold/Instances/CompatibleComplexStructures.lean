@@ -15,6 +15,7 @@ import TauCeti.Geometry.Symplectic.AlmostComplex.TangentFinrank
 import SymplecticGeometry.Topology.ComplexStructure.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
+import TauCeti.Geometry.Symplectic.AlmostComplex.Conjugacy
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
@@ -504,7 +505,7 @@ complex structures. -/
 theorem exists_compatibleTransport_eq (J J' : 𝒥) :
     ∃ (Ψ : V ≃L[ℝ] V) (hΨ : ω.IsSymplectomorphism ω Ψ.toLinearEquiv),
       ω.compatibleTransport hΨ J = J' := by
-  obtain ⟨Ψ, hΨ, hΨJ⟩ := J.property.exists_isSymplectomorphism_transport_eq J'.property
+  obtain ⟨Ψ, hΨ, hΨJ, -⟩ := J.property.exists_isSymplectomorphism_transport_eq J'.property
   refine ⟨Ψ.toContinuousLinearEquiv, by rwa [LinearEquiv.toLinearEquiv_toContinuousLinearEquiv],
     Subtype.ext ?_⟩
   rw [compatibleTransport_apply_coe, LinearEquiv.toLinearEquiv_toContinuousLinearEquiv, hΨJ]

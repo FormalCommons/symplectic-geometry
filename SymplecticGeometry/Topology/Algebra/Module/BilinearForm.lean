@@ -398,6 +398,7 @@ theorem isAdjointPair_bilinAdjoint (hβ₁ : β₁.IsInvertible) (T : V₁ →L[
 variable [CompleteSpace 𝕜] [IsTopologicalAddGroup V₁] [ContinuousSMul 𝕜 V₁] [T2Space V₁]
   [FiniteDimensional 𝕜 V₁]
 
+omit [CompleteSpace 𝕜] [T2Space V₁] in
 /-- In finite dimensions, for nondegenerate `β₁`, the adjoint is Tau Ceti's left adjoint
 `LinearMap.BilinForm.leftAdjoint` of `T`, the linear map `(β₁.toDual)⁻¹ ∘ T.dualMap ∘ β₀`. -/
 theorem toLinearMap_bilinAdjoint (hβ₁ : β₁.toBilinForm.Nondegenerate) (T : V₁ →L[𝕜] V₀) :

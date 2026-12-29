@@ -38,8 +38,6 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
 * `ContinuousMap.preimage_subtypeVal_singleton` and
   `ContinuousMap.mapsTo_subtypeVal_compl_singleton`: for `y ∈ s`, the inclusion `s → α` sends `y`,
   and no other point, to `y`.
-* `ContinuousMap.preimage_inclusion_singleton`: for `s ⊆ t` and `y ∈ s`, the inclusion
-  `s → t` sends `y`, and no other point, to `y`.
 * `ContinuousMap.restrictMapsTo`: a continuous map `f` that maps `s` into `t`, restricted to a
   continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
   `ContinuousMap.mk_restrict`: it is the map built by hand from `Set.MapsTo.restrict`;
@@ -134,12 +132,6 @@ other than `y`. -/
 theorem mapsTo_subtypeVal_compl_singleton (s : Set α) (y : s) :
     Set.MapsTo (subtypeVal s) {y}ᶜ {(y : α)}ᶜ :=
   Subtype.val_injective.mapsTo_compl_singleton y
-
-/-- For `s ⊆ t` and `y : s`, the preimage of the point `y` of `t` under the inclusion `s → t` is
-the point `y` of `s`. -/
-theorem preimage_inclusion_singleton {s t : Set α} (h : s ⊆ t) (y : s) :
-    ⇑(inclusion h) ⁻¹' {⟨y, h y.property⟩} = {y} :=
-  (Set.inclusion_injective h).preimage_singleton y
 
 /-- If `f : α → β` sends no point other than `x` to `y`, then `id × f : γ × α → γ × β` sends no
 point other than `(a, x)` to `(a, y)`. -/

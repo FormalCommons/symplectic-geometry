@@ -690,7 +690,7 @@ def discBundlePolarPartialDiffeomorph :
   open_source := (isOpen_lt continuous_const continuous_snd).inter
     (isOpen_lt (continuous_const.mul (continuous_snd.pow 2)) continuous_const)
   open_target := by
-    convert (isOpen_zeroSectionCompl (𝕃 k) (PowerBundle Q k)).preimage
+    convert (isOpen_zeroSectionCompl ℂ (𝕃 k) (PowerBundle Q k)).preimage
       ((ManifoldTotalSpace.homeomorph _ _).symm.continuous.comp continuous_subtypeVal) using 1
     ext y
     simp [mem_zeroSectionCompl]

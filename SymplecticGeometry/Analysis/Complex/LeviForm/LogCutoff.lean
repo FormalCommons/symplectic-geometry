@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Analysis.Complex.LeviForm.Basic
-public import TauCeti.Geometry.Manifold.Riemannian.Surface.LogCutoff.Profile
+public import TauCeti.Analysis.Calculus.BumpFunction.LogCutoffProfile
 import SymplecticGeometry.Analysis.Complex.LeviForm.Interpolation
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Surface.LogCutoff.Interpolation
 

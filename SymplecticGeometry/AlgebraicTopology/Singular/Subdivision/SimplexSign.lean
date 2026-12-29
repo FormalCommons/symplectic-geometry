@@ -10,6 +10,7 @@ public import SymplecticGeometry.LinearAlgebra.AffineSpace.SimplexSign
 import Mathlib.LinearAlgebra.Matrix.Block
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Basis
 import SymplecticGeometry.LinearAlgebra.AffineSpace.Independent
+public import TauCeti.AlgebraicTopology.Singular.Subdivision.Geometry
 
 /-!
 # The orientation of the simplices of the barycentric subdivision of the standard simplex
@@ -30,7 +31,6 @@ triangular with positive diagonal, with its columns permuted by `π`.
 
 ## Main results
 
-* `TauCeti.BarycentricSubdivision.weights_vertex_apply`: the weights of `vertex π k`.
 * `TauCeti.BarycentricSubdivision.sign_mul_det_toMatrix_weights_vertex_pos`: the determinant of
   the barycentric coordinates of the vertices of the simplex of `π`, with respect to the standard
   basis vectors, has the sign of `π`.
@@ -56,13 +56,6 @@ open Set Equiv SymplecticGeometry
 namespace TauCeti.BarycentricSubdivision
 
 variable {n : ℕ}
-
-/-- The weight of the vertex `vertex π k`, the barycenter of the face spanned by `π k, …, π n`, at
-the vertex `π j` of the standard simplex: `1 / (n + 1 - k)` if `k ≤ j`, and `0` otherwise. -/
-theorem weights_vertex_apply (π : Perm (Fin (n + 1))) (k j : Fin (n + 1)) :
-    (vertex π k).weights (π j) = if k ≤ j then ((n + 1 - k : ℕ) : ℝ)⁻¹ else 0 := by
-  rw [vertex_def, Convexity.StdSimplex.weights_subBarycenter]
-  simp [Finsupp.single_apply]
 
 /-- Let `b` be an affine basis, made of the standard basis vectors `Pi.single i 1`, of an affine
 subspace `S` of `Fin (n + 1) → ℝ` that contains the vertices of the simplex of `π`. Then the matrix
