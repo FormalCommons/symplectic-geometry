@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import SymplecticGeometry.Topology.Constructions.Pi
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -261,8 +262,8 @@ coordinate times `![u, 1]`, for the affine coordinate `u`. -/
 theorem branchCoord_eq_smul_branchAffineCoord {w : Fin 2 → K}
     (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
     C.branchCoord Z σ e w = C.branchCoord Z σ e w 1 • ![C.branchAffineCoord Z σ e w, 1] := by
-  ext i
-  fin_cases i <;> simp [branchAffineCoord_def, mul_div_cancel₀ _ h₁]
+  rw [branchAffineCoord_def]
+  exact Matrix.eq_smul_vec2_div_one h₁
 
 /-- The affine coordinate at a branch is continuous in the node positions and in `w` at each
 point where the second coordinate at the branch is nonzero. -/
