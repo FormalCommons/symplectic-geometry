@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
+public import SymplecticGeometry.Topology.Category.TopCat.Homeomorph
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 
 /-!
@@ -82,23 +83,6 @@ variable {n : ℕ} (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Sp
   (hE : finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) = finrank ℝ E')
   (e : (f.halfSpaceModelWithCorners hf).boundary M ≃ₜ B) {ι : C(B, M)}
 
-omit [T2Space M] [FiniteDimensional ℝ E] [T2Space B] in
-/-- The homeomorphism `e : ∂M ≃ₜ B`, followed by a map `ι : B → M` with `ι (e y) = y`, is the
-inclusion of `∂M` into `M`. -/
-theorem isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal (hι : ∀ y, ι (e y) = y) :
-    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e).hom ≫ TopCat.ofHom ι =
-      TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)) := by
-  ext y
-  simp [hι]
-
-omit [T2Space M] [FiniteDimensional ℝ E] [T2Space B] in
-/-- A map `ι : B → M` with `ι (e y) = y` is the inverse of the homeomorphism `e : ∂M ≃ₜ B`
-followed by the inclusion of `∂M` into `M`. -/
-theorem ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal (hι : ∀ y, ι (e y) = y) :
-    TopCat.ofHom ι = (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e).inv ≫
-      TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)) :=
-  (Iso.eq_inv_comp _).2 (isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal M hf e hι)
-
 /-- **The orientation sheaf along a boundary read through a homeomorphism.** Let `M` be a
 Hausdorff space charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space
 `E` of dimension `n + 1`, with the half-space model `I = f.halfSpaceModelWithCorners hf` and its
@@ -114,7 +98,7 @@ def orientationSheafBoundaryIsoOfHomeomorph (hι : ∀ y, ι (e y) = y) :
         (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) ≅
       orientationSheaf k B J :=
   ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-      (ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal M hf e hι).symm).app _).symm ≪≫
+      (TopCat.ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal e hι).symm).app _).symm ≪≫
     (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
       (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e)).app _ ≪≫
     (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -125,7 +109,7 @@ def orientationSheafBoundaryIsoOfHomeomorph (hι : ∀ y, ι (e y) = y) :
 theorem orientationSheafBoundaryIsoOfHomeomorph_def (hι : ∀ y, ι (e y) = y) :
     orientationSheafBoundaryIsoOfHomeomorph k M hf hn J hE e hι =
       ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-          (ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal M hf e hι).symm).app _).symm ≪≫
+          (TopCat.ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal e hι).symm).app _).symm ≪≫
         (TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
           (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) e)).app _ ≪≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -241,7 +225,7 @@ private theorem orientationSheafBoundaryMap_comp_app_germ (hι : ∀ y, ι (e y)
     (hy : (y : M) ∈ U) :
     (orientationSheafBoundaryMap k M hf hn ≫
         (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-          (isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal M hf e hι)).inv.app _ ≫
+          (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι)).inv.app _ ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom ι)).map
           (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _ J hE e).hom).hom.app
         (Opposite.op U) ≫
@@ -253,7 +237,7 @@ private theorem orientationSheafBoundaryMap_comp_app_germ (hι : ∀ y, ι (e y)
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
         ((TopologicalSpace.Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U) y hy ≫
       (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _ J hE e y).hom := by
-  have hc := isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal M hf e hι
+  have hc := TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι
   rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     NatTrans.comp_app, NatTrans.comp_app]
   -- the composites meet at objects that agree only after unfolding the pushforward, where
@@ -283,7 +267,7 @@ theorem orientationSheafBoundaryMapOfHomeomorph_eq (hι : ∀ y, ι (e y) = y) :
     orientationSheafBoundaryMapOfHomeomorph k M hf hn J hE e hι =
       orientationSheafBoundaryMap k M hf hn ≫
         (TopCat.Sheaf.pushforwardCompIsoOfEq (ModuleCat.{w} k)
-          (isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal M hf e hι)).inv.app _ ≫
+          (TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal e hι)).inv.app _ ≫
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom ι)).map
           (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _ J hE e).hom := by
   refine ((TopCat.Sheaf.pullbackPushforwardAdjunction _ _).homEquiv _ _).symm.injective
@@ -310,7 +294,7 @@ theorem isIso_stalkFunctor_map_orientationSheafBoundaryMapOfHomeomorph (hι : �
     rw [← orientationSheafBoundaryIsoOfHomeomorph_hom]
     infer_instance
   refine TopCat.Sheaf.isIso_stalkFunctor_map_of_isIso_homEquiv_symm (f := TopCat.ofHom ι) ?_ _ b
-  rw [ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal M hf e hι]
+  rw [TopCat.ofHom_eq_isoOfHomeo_inv_comp_ofHom_subtypeVal e hι]
   exact IsInducing.subtypeVal.comp e.symm.isInducing
 
 end SymplecticGeometry

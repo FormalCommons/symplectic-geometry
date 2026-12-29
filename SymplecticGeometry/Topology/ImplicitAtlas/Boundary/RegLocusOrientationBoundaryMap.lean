@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.HomeomorphFinrank
 public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Pushforward
+import SymplecticGeometry.Topology.Category.TopCat.Homeomorph
 
 /-!
 # The boundary map of the orientation sheaf of a regular locus
@@ -165,7 +166,7 @@ theorem regLocusBoundaryHomeomorph_comp_regLocusBoundaryAtlasInclusion (I : Fins
         (((halfSpaceFunctionalOrZero (𝒜.regLocusDim I)).halfSpaceModelWithCorners hf).boundary
           (𝒜.regLocus I))) :=
   letI := 𝒜.regLocusChartedSpace I
-  isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal _ hf _
+  TopCat.isoOfHomeo_hom_comp_ofHom_eq_ofHom_subtypeVal _
     (𝒜.regLocusBoundaryAtlasInclusion_regLocusBoundaryHomeomorph_apply I hf)
 
 /-- **The inclusion `j_I` is equivariant**: it intertwines the action of `g ∈ Γ_I` on the regular
