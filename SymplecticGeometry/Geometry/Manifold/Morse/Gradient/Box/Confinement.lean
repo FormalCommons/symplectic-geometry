@@ -76,7 +76,9 @@ the stable component need not decrease along orbits, even of a linear flow.
   `φ u pₙ`, `u ∈ [0, tₙ]`, through a small open box of a box chart, with `pₙ → p₀`, `tₙ → ∞`
   and `φ tₙ pₙ → p₁`, lie in any given smaller open box for `u ∈ [T, tₙ - T]`, for some `T` and
   large `n`. The forward orbit of `p₀` and the backward orbit of `p₁` stay, as limits of the
-  passages, in a closed box where `c` is the only critical point, so they tend to `c`
+  passages, in a closed box where `c` is the only critical point
+  (`Flow.apply_mem_of_tendsto_of_forall_mem_Icc`,
+  `Flow.apply_mem_of_tendsto_apply_of_forall_mem_Icc`), so they tend to `c`
   (`exists_mem_stableSet_negGradientFlow_of_forall_mem`); the passages are in the smaller box at
   the times `T` and `tₙ - T` by continuity of the flow, and in between by the confinement above.
 
