@@ -337,7 +337,7 @@ theorem regLocusBoundaryOrientationStalkIso_hom_comp_act (I : Finset A)
   letI := 𝒜.regLocusChartedSpace I
   letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
   orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfHomeomorph_hom
-    k _ _ _ _ _ _ (𝒜.regLocusBoundaryHomeomorph_act I hf g) x
+    k _ _ _ _ _ _ _ (𝒜.regLocusBoundaryHomeomorph_act I hf g) x
     (by simp [ModelWithCorners.interior_eq_univ])
 
 end TauCeti.ImplicitAtlasWithBoundary
