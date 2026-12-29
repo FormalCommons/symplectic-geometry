@@ -45,8 +45,8 @@ The construction has two steps.
 
 * The library's `SymplecticGeometry.exists_negGradientFlow_mem_iff_eq_add_localStableGraph`
   (`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold`): read in the centred
-  chart `κ` at `a`, the points near `a` whose forward orbit stays in a set `S` squeezed between
-  a small chart ball and a fixed larger one are those of a `C^n` graph `w ↦ w + G w` over the
+  chart `κ` at `a`, the points near `a` whose forward orbit stays in a neighbourhood `S` of `a`
+  inside a fixed chart ball are those of a `C^n` graph `w ↦ w + G w` over the
   range of `P`. Applied to `-f` and `1 - P`
   (`SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`), it gives the
   unstable graph, since the flow for `-f` is the flow for `f` reversed
@@ -316,15 +316,12 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   have hSR {R : ℝ} (hR : μ ≤ R) : S ⊆ κ.symm '' closedBall 0 R := by
     rintro _ ⟨z, hz, rfl⟩
     exact ⟨Θ z, mem_closedBall_zero_iff.2 ((hrb hz).2.2.le.trans hR), (hqsymm z).symm⟩
-  have hSδ : ∃ δ > 0, ∀ y ∈ κ.source, ‖κ y‖ < δ → y ∈ S := by
-    obtain ⟨δ₂, hδ₂, hδ₂V⟩ := Metric.mem_nhds_iff.1 (inter_mem (Θ.open_target.mem_nhds h0t)
-      ((Θ.continuousAt_symm h0t).preimage_mem_nhds (by rw [hΘs0]; exact ball_mem_nhds 0 hr)))
-    refine ⟨δ₂, hδ₂, fun y hy hyδ ↦ ?_⟩
-    obtain ⟨h1, h2⟩ := hδ₂V (mem_ball_zero_iff.2 hyδ)
-    exact ⟨Θ.symm (κ y), ball_subset_closedBall h2, by
-      rw [hqsymm, Θ.right_inv h1, κ.left_inv hy]⟩
-  obtain ⟨ηs, hηs, hSs⟩ := hSs S (hSR ((min_le_left _ _).trans (min_le_left _ _))) hSδ
-  obtain ⟨ηu, hηu, hSu⟩ := hSu S (hSR ((min_le_left _ _).trans (min_le_right _ _))) hSδ
+  have hSa : S ∈ 𝓝 a := by
+    have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
+    exact hqs0 ▸ q.symm.image_mem_nhds (hrt (mem_closedBall_self hr.le))
+      (closedBall_mem_nhds 0 hr)
+  obtain ⟨ηs, hηs, hSs⟩ := hSs S (hSR ((min_le_left _ _).trans (min_le_left _ _))) hSa
+  obtain ⟨ηu, hηu, hSu⟩ := hSu S (hSR ((min_le_left _ _).trans (min_le_right _ _))) hSa
   obtain ⟨ρ₁, hρ₁, hρ₁V⟩ := Metric.mem_nhds_iff.1 ((Θ.continuousAt h0Θ).preimage_mem_nhds
     (by rw [hΘ0]; exact ball_mem_nhds 0 (lt_min (lt_min hηs hηu) (lt_min hζs hζu))))
   set ρ := min (ρ₁ / 2) r

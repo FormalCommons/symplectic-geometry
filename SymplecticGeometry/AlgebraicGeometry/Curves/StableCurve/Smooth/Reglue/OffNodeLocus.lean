@@ -33,7 +33,8 @@ lies in the neck of a branch `e` from `v` to `v'` whose node is glued: with
 `a = C.branchCoord Z σ e w` and `u = a 0 / a 1`, it has
 `‖τ e.1‖ < ‖u‖` and `‖u‖ ^ 2 < ‖τ e.1‖`. The point
 `w' = (Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ ![τ e.1 / u, 1]` of `v'` is then related to `w` by the
-plumbing at the node of `e` (`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`, in
+plumbing at the node of `e` (`TreeCurve.regluePlumbingRel_mulVec_vecCons_div` and
+`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`, in
 `Smooth/Reglue/Related/Basic.lean`). Under separated coordinates one of `w`, `w'` is in the thick
 domain of its component and neither is at a node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`);

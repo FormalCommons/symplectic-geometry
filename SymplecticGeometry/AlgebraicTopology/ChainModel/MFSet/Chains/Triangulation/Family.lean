@@ -31,8 +31,9 @@ to commute with the differentials. It plays for `a` the part that a morphism of 
 morphism of MF-sets, `SymplecticGeometry.MFSet.Family.HomOver`, plays for that morphism, and its
 API follows that of `HomOver`.
 
-For `i : Y.ι` and `x : F.obj i`, the summands of the generators `(a.idx i σ, φ.app i σ x)` of `G`
-on the standard orientation carried by `a.iso i σ` extend linearly to a map from the ordered
+For `i : Y.ι` and `x : F.obj i`, the summands of the generators of `G` along `φ` at the simplices
+`σ` (`SymplecticGeometry.MFSet.Family.HomAlong.generator`), with index `a.idx i σ`, on the standard
+orientation carried by `a.iso i σ`, extend linearly to a map from the ordered
 simplicial `n`-chains of the triangulating complex of `τ.cell i` to the chains of `G`
 (`SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains`). In each degree `n`, a map
 `φ` along `a` gives a linear map of chains over `ℤ`

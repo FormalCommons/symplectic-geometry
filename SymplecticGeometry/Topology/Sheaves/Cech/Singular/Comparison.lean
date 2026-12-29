@@ -256,7 +256,7 @@ lemma flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback
   rw [cochainComplexEval₀_def]
   refine (restrictCochainComplexPullback_eval (L := L) f _ 0 _ _).trans ?_
   have h1 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply L V s
-    (TopCat.restrictOfSubsetPreimage f (fun _ hx ↦ h hx) x)
+    (TopCat.restrictMapsTo f (fun _ hx ↦ h hx) x)
   have h2 := cochainComplexEval₀_flatSectionsToRestrictCochainsZero_app_apply
     ((pullback f.hom).obj L) W
     (((pullback f.hom).obj L).flatSectionsSheaf.presheaf.map (homOfLE h).op

@@ -240,7 +240,7 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
         (G (χ (ψ ν)) a ∞)) atTop (𝓝 (L.w₀ ∞)) := by
     obtain ⟨L, hLθ⟩ := hQ a
     have h0 : (0 : ℝ × ℝ) ∉ L.atInfty.Z := by
-      refine L.atInfty.notMem_Z_of_setIntegral_le (by simpa using L.one_lt_r.trans' one_pos)
+      refine L.atInfty.notMem_Z_of_setIntegral_le (by simpa using L.r_pos)
         one_pos (half_lt_self hδ) (.of_forall fun ν ↦ ?_)
       have hv := (f₀ (χ (ψ ν)) a).property
       have hw := ((x (φ₀ (χ (ψ ν)))).contMDiff_sphereMap hv).comp (G (χ (ψ ν)) a).contMDiff

@@ -13,7 +13,7 @@ import SymplecticGeometry.Topology.Algebra.ProperAction.Basic
 import TauCeti.Algebra.Lie.Submodule.Finrank
 import TauCeti.Geometry.Lie.Subgroup.Stabilizer
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Pullback
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Submersion
 
 /-!
