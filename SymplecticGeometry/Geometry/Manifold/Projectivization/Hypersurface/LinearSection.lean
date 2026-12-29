@@ -17,6 +17,7 @@ import TauCeti.LinearAlgebra.Dimension.Submodule
 import TauCeti.LinearAlgebra.Dimension.RankNullity
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Topology.FiberBundle.Pullback
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 
@@ -217,17 +218,18 @@ instance {κ : Type*} [Fintype κ] (k : κ → ℤ) :
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **The pull-back to `X` of the section given by `ℓ` is holomorphic.** The section
-`x ↦ Projectivization.linearSection ℓ (X.embedding x)` of the pull-back of `𝒪(1) ⊗ ℂ^ι` to `X` is
+/-- **The pull-back to `X` of the section given by `ℓ` is holomorphic.** The pull-back
+`TauCeti.sectionPullback X.embedding (Projectivization.linearSection ℓ)`, the section
+`x ↦ Projectivization.linearSection ℓ (X.embedding x)` of the pull-back of `𝒪(1) ⊗ ℂ^ι` to `X`, is
 analytic. -/
 theorem contMDiff_linearSection_embedding (ℓ : (Fin (n + 2) → ℂ) →ₗ[ℂ] ι → ℂ) :
     ContMDiff 𝓘(ℂ, Fin n → ℂ)
       (𝓘(ℂ, Fin n → ℂ).prod 𝓘(ℂ, ι → ℂ)) ω
       (fun x : X ↦ TotalSpace.mk' (ι → ℂ)
         (E := X.embedding *ᵖ (twistSumCore (𝕜 := ℂ) (n := n + 1) fun _ : ι ↦ 1).Fiber) x
-        (Projectivization.linearSection ℓ (X.embedding x))) :=
-  (Bundle.Pullback.contMDiff_mk_iff X.embedding X.embedding.contMDiff).2
-    ((contMDiff_linearSection ℓ ω).comp X.embedding.contMDiff)
+        (TauCeti.sectionPullback X.embedding (Projectivization.linearSection ℓ) x)) :=
+  Bundle.Pullback.contMDiff_sectionPullback X.embedding X.embedding.contMDiff
+    (contMDiff_linearSection ℓ ω)
 
 /-- **The section of `X.embedding^* 𝒪(1)^{⊕ι}` given by linear forms.** For a linear map
 `ℓ : ℂ^{n+2} → ℂ^ι`, the smooth section of the pull-back of `𝒪(1) ⊗ ℂ^ι` to `X` whose value at
@@ -237,30 +239,28 @@ def linearSection : ((Fin (n + 2) → ℂ) →ₗ[ℂ] ι → ℂ) →ₗ[ℝ]
     ContMDiffSection 𝓘(ℝ, Fin n → ℂ) (ι → ℂ) ∞
       (X.embedding *ᵖ (twistSumCore (𝕜 := ℂ) (n := n + 1) fun _ : ι ↦ 1).Fiber) where
   toFun ℓ := ContMDiffSection.restrictScalars' ℝ
-    { toFun x := Projectivization.linearSection ℓ (X.embedding x)
+    { toFun := TauCeti.sectionPullback X.embedding (Projectivization.linearSection ℓ)
       contMDiff_toFun := (X.contMDiff_linearSection_embedding ℓ).of_le le_top }
   -- The fibres of the pull-back are those of `𝒪(1) ⊗ ℂ^ι` by the definition of `Bundle.Pullback`,
-  -- so the values of the sections are compared there; the closing `exact`s read the values of
-  -- the holomorphic sections through that definition (see `linearSection_apply`).
+  -- so the values of the sections are compared there, after `TauCeti.sectionPullback_apply`.
   map_add' ℓ ℓ' := by
     ext x
-    simp only [ContMDiffSection.coe_add, Pi.add_apply, ContMDiffSection.restrictScalars'_apply]
+    simp only [ContMDiffSection.coe_add, Pi.add_apply, ContMDiffSection.restrictScalars'_apply,
+      ContMDiffSection.coeFn_mk, TauCeti.sectionPullback_apply]
     exact Projectivization.linearSection_add ℓ ℓ' (X.embedding x)
   map_smul' c ℓ := by
     ext x
     simp only [RingHom.id_apply, ContMDiffSection.coe_smul, Pi.smul_apply,
-      ContMDiffSection.restrictScalars'_apply]
+      ContMDiffSection.restrictScalars'_apply, ContMDiffSection.coeFn_mk,
+      TauCeti.sectionPullback_apply]
     exact Projectivization.linearSection_smul (c : ℂ) ℓ (X.embedding x)
 
 /-- The value at `x` of the section given by `ℓ` is the section of `𝒪(1) ⊗ ℂ^ι` given by `ℓ` at
 the image of `x` in projective space. -/
 theorem linearSection_apply (ℓ : (Fin (n + 2) → ℂ) →ₗ[ℂ] ι → ℂ) (x : X) :
     X.linearSection ℓ x = Projectivization.linearSection ℓ (X.embedding x) := by
-  rw [linearSection, LinearMap.coe_mk, AddHom.coe_mk, ContMDiffSection.restrictScalars'_apply]
-  -- `ContMDiffSection.coeFn_mk` does not apply, since the section is written with values in the
-  -- fibres of `𝒪(1) ⊗ ℂ^ι`, which are those of the pull-back only by the definition of
-  -- `Bundle.Pullback`.
-  rfl
+  rw [linearSection, LinearMap.coe_mk, AddHom.coe_mk, ContMDiffSection.restrictScalars'_apply,
+    ContMDiffSection.coeFn_mk, TauCeti.sectionPullback_apply]
 
 /-- **The zeros of the section given by `ℓ`.** The section given by `ℓ` vanishes at `x` exactly
 when all the forms of `ℓ` vanish on the line `x`. -/

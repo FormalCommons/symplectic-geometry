@@ -13,9 +13,9 @@ import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Discrete
 import SymplecticGeometry.Geometry.Manifold.Boundary.Push
 import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Generic
+import SymplecticGeometry.Topology.FiberBundle.Pullback
 import TauCeti.Geometry.Manifold.Boundary.Interior
 import TauCeti.Geometry.Manifold.VectorBundle.Section.Nonvanishing
-import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.HomotopyInvariance
 
 /-!
@@ -161,11 +161,13 @@ theorem exists_contMDiffSection_forall_ne_zero_of_boundary_nonempty
   -- Transport `σ ∘ h` along an isomorphism `h^* V ≅ V`, and smooth the result.
   obtain ⟨Φ, hΦ, -⟩ := (hg.trans ⟨G'⟩).symm.exists_continuousLinearEquiv_pullback
     (𝕜 := ℝ) (F := F) (E := V)
-  have h1 : Continuous fun x ↦ TotalSpace.mk' F (E := (h : M → M) *ᵖ V) x (σ (h x)) :=
-    Pullback.continuous_section_comp σ.contMDiff.continuous h.continuous
+  have h1 : Continuous fun x ↦
+      TotalSpace.mk' F (E := (h : M → M) *ᵖ V) x (sectionPullback (h : M → M) σ x) :=
+    Pullback.continuous_sectionPullback σ.contMDiff.continuous h.continuous
   exact TauCeti.exists_contMDiffSection_forall_ne_zero_of_continuous (n := ⊤)
-    (s := fun x ↦ Φ x (σ (h x))) ((Pullback.continuous_lift F V _).comp (hΦ.comp h1))
-    fun x hx ↦ hh0 x ((Φ x).map_eq_zero_iff.1 hx)
+    (s := fun x ↦ Φ x (sectionPullback (h : M → M) σ x))
+    ((Pullback.continuous_lift F V _).comp (hΦ.comp h1)) fun x hx ↦
+      hh0 x (by simpa only [sectionPullback_apply] using (Φ x).map_eq_zero_iff.1 hx)
 
 end Surface
 

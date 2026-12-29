@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 public import Mathlib.Geometry.Manifold.VectorBundle.ContinuousAlternatingMap
 public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
+public import TauCeti.Topology.FiberBundle.Pullback.Section
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import TauCeti.Analysis.Calculus.ContDiff.ContinuousAlternatingMap
@@ -27,7 +28,9 @@ Along a map `f` that is only continuous, a map into the total space of a pull-ba
 `Bundle.Pullback.contMDiffWithinAt_of_contMDiffWithinAt_lift` and
 `Bundle.Pullback.contMDiff_of_contMDiff_lift`). This is the reverse direction of Tau Ceti's
 `Bundle.Pullback.contMDiffAt_iff`, whose proof it follows; only the forward direction of that iff
-uses the smoothness of `f`.
+uses the smoothness of `f`. When `f` is `C^n`, Tau Ceti's `Bundle.Pullback.contMDiff_mk_iff`
+shows that the pull-back `TauCeti.sectionPullback f σ` of a `C^n` section `σ` of `E` is a `C^n`
+section of `f *ᵖ E` (`Bundle.Pullback.contMDiff_sectionPullback`).
 
 Let `V` be a vector bundle over `B` and `f : X → B` a `C^n` map. A family
 `A x : V (f x) [⋀^ι]→L[𝕜] G` of alternating maps with values in a fixed normed space `G` can be
@@ -193,6 +196,16 @@ theorem contMDiff_of_contMDiff_lift (f : K) {q : X → TotalSpace F ((f : B' →
     (hl : ContMDiff IX (I.prod 𝓘(𝕜, F)) n (fun y ↦ Pullback.lift f (q y))) :
     ContMDiff IX (I'.prod 𝓘(𝕜, F)) n q :=
   fun x ↦ contMDiffAt_of_contMDiffAt_lift f (hq x) (hl x)
+
+/-- The pull-back `TauCeti.sectionPullback f σ` of a `C^n` section `σ` of `E` along a `C^n` map
+`f` is a `C^n` section of `f *ᵖ E`. It is the `C^n` analogue of Tau Ceti's
+`TauCeti.Manifold.mdifferentiableAt_sectionPullback`. -/
+theorem contMDiff_sectionPullback (f : K) (hf : ContMDiff I' I n f) {σ : ∀ b, E b}
+    (hσ : ContMDiff I (I.prod 𝓘(𝕜, F)) n fun b ↦ TotalSpace.mk' F b (σ b)) :
+    ContMDiff I' (I'.prod 𝓘(𝕜, F)) n
+      fun x ↦ TotalSpace.mk' F (E := (f : B' → B) *ᵖ E) x (TauCeti.sectionPullback f σ x) :=
+  (contMDiff_mk_iff f hf).2 <| by
+    simpa only [TauCeti.sectionPullback_apply, Function.comp_def] using hσ.comp hf
 
 end Bundle.Pullback
 
