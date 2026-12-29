@@ -403,7 +403,8 @@ theorem intChainsLof_def {n : ℕ} (g : F.Generator n) :
 /-- Two linear maps out of the chains of degree `n` agree when they agree on the summand of every
 generator. -/
 @[ext]
-theorem intChains_hom_ext {M : Type*} [AddCommGroup M] {n : ℕ} {f f' : F.intChains n →ₗ[ℤ] M}
+theorem intChains_hom_ext {M : Type*} [AddCommMonoid M] [Module ℤ M] {n : ℕ}
+    {f f' : F.intChains n →ₗ[ℤ] M}
     (h : ∀ g : F.Generator n, f ∘ₗ F.intChainsLof g = f' ∘ₗ F.intChainsLof g) : f = f' := by
   classical
   exact DirectSum.linearMap_ext ℤ fun g => by simpa [intChainsLof_def] using h g

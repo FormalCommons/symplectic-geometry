@@ -422,8 +422,8 @@ theorem intChains_tensor_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v
     f = f' := by
   classical
   refine TensorProduct.ext (intChains_tensor_hom_ext fun g z g' w => ?_)
-  refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
-  simpa [intChainsLof_def] using h g z g' w g'' v
+  refine intChains_hom_ext fun g'' => LinearMap.ext fun v => ?_
+  simpa using h g z g' w g'' v
 
 section Ring
 
