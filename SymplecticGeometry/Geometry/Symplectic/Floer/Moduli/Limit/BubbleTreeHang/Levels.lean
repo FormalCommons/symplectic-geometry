@@ -100,8 +100,8 @@ theorem exists_strictMono_isRescalingTree_graft_levels {s : Type} [Finite s]
         ∃ (P : BubbleLevelTree p) (e : {b // l b = a ∧ q b = p} ↪ P.ι)
           (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
           P.IsRescalingTree (fun (b : {b // l b = a ∧ q b = p}) ν ↦ y b ν) p φ e c ε ∧
-          ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT a) (u a (equivRealProdCLM.symm p : ℂ))
-            (fun b ↦ ιS b (S b).root) ιP) ∧
+          ∃ ιP, R.IsConstLevelsEmbedding U P e (some (ιT a))
+            (u a (equivRealProdCLM.symm p : ℂ)) (fun b ↦ ιS b (S b).root) ιP) ∧
       ((∀ b, (S b).IsStable (V b)) →
         ∀ x, (∀ a, ιT a = x → (∀ z z', u a z = u a z') →
           2 ≤ Nat.card {r // T.parent r = some a}) →

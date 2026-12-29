@@ -396,17 +396,9 @@ theorem intChains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} 
     (h : ∀ (g : F.Generator p) (z : (Y.cell g.idx).orientation ⊤) (g' : F'.Generator q)
       (w : (Y'.cell g'.idx).orientation ⊤),
       f (intChainsLof g z ⊗ₜ intChainsLof g' w) = f' (intChainsLof g z ⊗ₜ intChainsLof g' w)) :
-    f = f' := by
-  classical
-  refine TensorProduct.ext' fun x y => ?_
-  induction x using DirectSum.induction_on with
-  | zero => simp
-  | add x x' hx hx' => rw [add_tmul, map_add, map_add, hx, hx']
-  | of g z =>
-    induction y using DirectSum.induction_on with
-    | zero => simp
-    | add y y' hy hy' => rw [tmul_add, map_add, map_add, hy, hy']
-    | of g' w => simpa [intChainsLof_def, DirectSum.lof_eq_of] using h g z g' w
+    f = f' :=
+  TensorProduct.ext <| intChains_hom_ext fun g => LinearMap.ext fun z =>
+    intChains_hom_ext fun g' => LinearMap.ext fun w => by simpa using h g z g' w
 
 /-- Two linear maps out of the iterated tensor product of the chains of degree `p` of a family `F`,
 of degree `q` of a family `F'` and of degree `r` of a family `F''` agree when they agree on the
