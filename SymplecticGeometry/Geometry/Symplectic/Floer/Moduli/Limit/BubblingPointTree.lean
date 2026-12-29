@@ -231,7 +231,7 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
           (σ.J (ℓ.curve z.1)) e
           (fun k w ↦ (x (χ k)).cylinderMap (i (χ k)) (c (χ k) + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
-      T.IsBalanced η → T.IsStable → T.IsAttached T.sphere →
+      T.IsBalancedStableAttached η →
       ∀ ⦃κ : Type⦄ [Fintype κ] ⦃a : κ → ∀ k, {v // v ∉ range (x k).domain.cylinders}⦄,
       (∀ k, Injective (a · k)) →
       (∀ l k, (x k).domain.parent (a l k) = none) →
@@ -265,10 +265,10 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   obtain ⟨η₁, hη₁, H⟩ :=
     exists_pos_forall_exists_strictMono_isLevelData_isNeckData_addRoot he he_inj hZ hvper hvint
       hm hv
-  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTs hTa κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
+  refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hT κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
     α W hS ↦ ?_⟩
   -- The components, given for every `k`, are taken along `χ`.
-  have H' := (H hη hχ hz T hTb hTa).2
+  have H' := (H hη hχ hz T hT.isBalanced hT.isAttached).2
   obtain ⟨φ, -, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', -, hpar', hval, hneck⟩ :=
     H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
       (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
@@ -296,11 +296,11 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       2 ≤ Nat.card {c // (T.addRoot z).parent c = Option.some a} :=
     fun a ha hc ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
-      (fun _ ↦ T.isStable_sphere hTs)
+      (fun _ ↦ T.isStable_sphere hT.isStable)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
   obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW⟩ :=
     BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
-      (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
+      (BubbleLevelTree.isAttached_addRootSphere _ z hT.isAttached) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
       (fun b ↦ (hV _).isStable)
       _ (hneck.comp_injective (f := fun a : {a : ↑t ⊕ ↑r // P (ιn a)} ↦ a.val)

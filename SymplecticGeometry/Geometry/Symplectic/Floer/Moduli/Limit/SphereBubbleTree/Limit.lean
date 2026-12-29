@@ -162,8 +162,10 @@ readings `y ↦ w_k (c y)` of smooth spheres `w_k`, pseudoholomorphic for the st
 `σ.J (φ (p k))` with `p k ∈ C` and `p k → p₀`, in a map `c` that is the restriction to `ℂ` of a
 Möbius transformation, converging off `Z` to the reading `y ↦ w₀ (c y)` of a continuous sphere
 `w₀`, there is, for every structure `J₀` on `M`, a `δ₀ > 0` such that, along any subsequence
-and for every gap `η < δ₀`, every balanced `BubbleTreeSpheres` for `J₀` at a bubbling point
-`z ∈ Z ∩ V` of mass `m z` has each sphere attached to its parent, and its root attached to `w₀`. -/
+and for every gap `η < δ₀`, every `BubbleTreeSpheres` for `J₀` at a bubbling point `z ∈ Z ∩ V`
+of mass `m z` that is balanced for `η` and stable is an attached tree
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsAttachedTree`) whose root takes at `∞` the value of
+`w₀` at `c z`. -/
 private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω n)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e)
     {U C : Set (Fin (n + 1) → ℝ)} {φ : (Fin (n + 1) → ℝ) → orderPolytope (Fin n)} (hU : IsOpen U)
@@ -189,9 +191,8 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
     ∃ δ₀ > 0, ∀ ⦃χ : ℕ → ℕ⦄, StrictMono χ → ∀ ⦃η : ℝ⦄, η < δ₀ → ∀ ⦃z : ℝ × ℝ⦄, z ∈ Z → z ∈ V →
       ∀ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun k y ↦ w (χ k) (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
-          (fun _ ↦ 1) z (m z), T.IsBalanced η →
-        T.IsAttached T.sphere ∧
-        T.sphere T.root ∞ = w₀ (c (equivRealProdCLM.symm z)) := by
+          (fun _ ↦ 1) z (m z), T.IsBalanced η → T.IsStable →
+        T.IsAttachedTree η (w₀ (c (equivRealProdCLM.symm z))) := by
   -- A disc of `ℂ` about `0` whose real coordinates hold `Z`, and data uniform over
   -- `C × closedBall 0 R`, which holds that disc.
   obtain ⟨R, hZR⟩ := exists_subset_preimage_equivRealProdCLM_symm_ball Z.finite_toSet.isBounded
@@ -202,7 +203,7 @@ private theorem exists_pos_forall_sphere_infty_eq_of_reading (σ : JHSimplex ω 
       (fun y ↦ he.mdifferentiableAt one_ne_zero) he_inj hC (isCompact_closedBall 0 R) hF
   obtain ⟨δb, hδb, hroot⟩ :=
     σ.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_onePoint he he_inj R
-  refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT ↦ ⟨?_, ?_⟩⟩
+  refine ⟨min δa δb, lt_min hδa hδb, fun χ hχ η hηδ z hz hzV T hT hTs ↦ ⟨⟨hT, hTs, ?_⟩, ?_⟩⟩
   · obtain ⟨hsm, hlin, hint⟩ :=
       σ.eventually_contMDiffOn_and_isComplexLinearMap_and_integrableOn_onePoint
         (fun k ↦ hw (χ k)) (fun k ↦ hhol (χ k)) (p := p ∘ χ) (fun _ ↦ rfl) hc
@@ -320,11 +321,11 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη (hηη₁.trans (min_le_left _ _))
   refine ⟨ψ₀ ∘ χ, hψ₀.comp hχ, fun z hz hzV ↦ ?_, fun z hz hzV ↦ ?_⟩
   · obtain ⟨-, T, hTb, hTs⟩ := hT z hz hzV
-    obtain ⟨hTa, hTr⟩ := hatt hχ (hηδ.trans_le (min_le_left _ _)) hz hzV T hTb
-    exact hasAttachedBubbleTree_iff.2 ⟨T, hTb, hTs, hTa, hTr⟩
+    exact hasAttachedBubbleTree_iff.2
+      ⟨T, hatt hχ (hηδ.trans_le (min_le_left _ _)) hz hzV T hTb hTs⟩
   · obtain ⟨-, T, hTb, hTs⟩ := hT' z hz hzV
-    obtain ⟨hTa, hTr⟩ := hatt' hχ (hηδ.trans_le (min_le_right _ _)) hz hzV T hTb
-    exact hasAttachedBubbleTree_iff.2 ⟨T, hTb, hTs, hTa, hTr⟩
+    exact hasAttachedBubbleTree_iff.2
+      ⟨T, hatt' hχ (hηδ.trans_le (min_le_right _ _)) hz hzV T hTb hTs⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 

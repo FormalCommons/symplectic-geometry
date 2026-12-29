@@ -214,7 +214,7 @@ theorem
     (fun _ _ _ _ _ _ _ _ _ _ hl hP z' _ ↦ hl.isConvergentRoot hP z')
     (fun _ _ _ _ _ _ _ _ _ _ hl hP ↦ hattz hl hP), hlim, ?_⟩
   obtain ⟨T, hbal, htwo⟩ := hsphz
-  refine ⟨T, hbal, htwo, T.isAttached_sphere hbal fun b ↦ hattz (T.isBubbleLevel b) (T.prop b),
+  refine ⟨T, ⟨hbal, htwo, T.isAttached_sphere hbal fun b ↦ hattz (T.isBubbleLevel b) (T.prop b)⟩,
     ?_⟩
   -- The root of `T` is a level of the identity rescaling that keeps the mass `m z` up to `η`.
   have hl := T.isBubbleLevel T.root

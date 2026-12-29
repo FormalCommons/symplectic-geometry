@@ -513,6 +513,16 @@ theorem coe_regLocusSliceInterFootprint_apply {I J : Finset A} (h : I ⊆ J)
         ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h) y) :=
   (rfl)
 
+/-- The value in `T I` of the footprint map `Y ↓∩ C_IJ → Y'` at `y` is `ψ_IJ` of the point `y`
+of `X_J`. -/
+theorem coe_coe_regLocusSliceInterFootprint_apply {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y)
+    (y : Y ↓∩ 𝒜.regLocusSlice h) :
+    ((𝒜.regLocusSliceInterFootprint h hY y : 𝒜.regLocus I) : T I) =
+      𝒜.footprintMap h ⟨((y : Y) : 𝒜.regLocus J), (𝒜.mem_regLocusSlice.1 y.property).fst⟩ :=
+  (rfl)
+
 /-- **The footprint map of the slice in a set is a local homeomorphism.** For `I ⊆ J` and sets
 `Y` of `X_J^reg` and `Y'` of `X_I^reg` such that a point of `C_IJ` lies in `Y` exactly when `ψ_IJ`
 sends it into `Y'`, the footprint map `Y ↓∩ C_IJ → Y'` is a local homeomorphism: it is the
