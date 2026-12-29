@@ -299,11 +299,11 @@ orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIs
         (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ (a x)).hom ≫
         eqToHom (congrArg (orientationSheaf k N I₂).presheaf.stalk (h x)) := by
   have hφx : φ x ∈ I₂.interior N :=
-    (φ.isOpenEmbedding.isLocalHomeomorph.mem_modelWithCorners_interior_iff I₁ I₂ hE x).2 hx
+    φ.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₁ I₂ hE hx
   have hax : a x ∈ I₁.interior M :=
-    (a.isOpenEmbedding.isLocalHomeomorph.mem_modelWithCorners_interior_iff I₁ I₁ rfl x).2 hx
+    a.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₁ I₁ rfl hx
   have hq : b (φ x) ∈ I₂.interior N :=
-    (b.isOpenEmbedding.isLocalHomeomorph.mem_modelWithCorners_interior_iff I₂ I₂ rfl _).2 hφx
+    b.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₂ I₂ rfl hφx
   have e1 :=
     orientationSheafStalkIsoOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
       k I₂ I₂ b ⟨φ x, hφx⟩ (b (φ x)) rfl hq
@@ -365,7 +365,7 @@ theorem eqToHom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_of_finrank_eq
         (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁' I₂' hE hN)) := by
   have hx₂ : x ∈ I₂.interior M := hM ▸ hx
   have hax₁ : a x ∈ I₁'.interior N :=
-    (ha.isOpenEmbedding.isLocalHomeomorph.mem_modelWithCorners_interior_iff I₁ I₁' rfl x).2 hx
+    ha.isOpenEmbedding.isLocalHomeomorph.mapsTo_modelWithCorners_interior I₁ I₁' rfl hx
   have hax₂ : a x ∈ I₂'.interior N := hN ▸ hax₁
   have e1 :=
     orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom
