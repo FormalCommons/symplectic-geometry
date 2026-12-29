@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.Unstable
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Confinement
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Orientation.BoxChartContinuity
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
 import TauCeti.Dynamics.Flow.MFDeriv
 
 /-!
@@ -36,8 +35,9 @@ to the orientation of the unstable manifold by
 is the derivative of `e ∘ φ (-s)` at `z = φ s y`, applied to `dq_z⁻¹ (dq_p v)`
 (`SymplecticGeometry.coe_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_symm_apply`), and
 this depends continuously on `z`, by
-`ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart` (`MFDeriv/Regularity.lean`) applied
-to `e ∘ φ (-s)`, which is `C¹` since the time maps of the flow are
+`SymplecticGeometry.continuousAt_mfderiv_comp_inverse_mfderiv_comp_unstableTangent`
+(`Orientation/BoxChartContinuity.lean`) applied to `e ∘ φ (-s)`, which is `C¹` since the time
+maps of the flow are
 (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
 
 This follows the pattern of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.unstableFrame` and
@@ -166,25 +166,20 @@ theorem exists_trivialization_span_mtangentConeAt_unstableSet
       hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source hc.apply_self
       (hball hy)).symm
   · -- Read through `e`, the trivialization at `y` is a continuous function of `φ s y`.
-    let L : unstableTangent g hf p →L[ℝ] E :=
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p ∘L (unstableTangent g hf p).subtypeL
     let G : M → (unstableTangent g hf p →L[ℝ] E) := fun z ↦
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (e ∘ φ (-s)) z ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).inverse ∘L L
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (e ∘ φ (-s)) z ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).inverse ∘L
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p ∘L (unstableTangent g hf p).subtypeL
     have hy₀' : φ (-s) (φ s y₀) = y₀ := Flow.map_neg_apply_map _ _ _
-    have hG : ContinuousAt G (φ s y₀) := by
-      have he' : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (e ∘ φ (-s)) (φ s y₀) :=
-        (contMDiffAt_of_mem_maximalAtlas he (by rwa [hy₀'])).comp _ ((hφ (-s)).contMDiffAt)
-      refine ((ContinuousLinearMap.precomp E L).continuous.continuousAt.comp
-        (he'.continuousAt_mfderiv_comp_inverse_mfderiv_chart hc.mem_maximalAtlas
-          (hball ⟨hs, hy₀⟩ s le_rfl).1)).congr (Filter.Eventually.of_forall fun z ↦ ?_)
-      rw [Function.comp_apply, ContinuousLinearMap.precomp_apply]
-      exact ContinuousLinearMap.comp_assoc _ _ _
+    have hG : ContinuousAt G (φ s y₀) :=
+      continuousAt_mfderiv_comp_inverse_mfderiv_comp_unstableTangent g hf le_rfl
+        hc.mem_maximalAtlas (hball ⟨hs, hy₀⟩ s le_rfl).1
+        ((contMDiffAt_of_mem_maximalAtlas he (by rwa [hy₀'])).comp _ ((hφ (-s)).contMDiffAt))
     refine ⟨G ∘ φ s, hG.comp (hφ s).continuous.continuousAt, fun y hy hye v ↦ ?_⟩
     have hy' : φ (-s) (φ s y) = y := Flow.map_neg_apply_map _ _ _
     rw [coe_unstableSetTangentEquiv_trans_unstableSetBoxChartEquiv_symm_apply g hf le_rfl
       hc.mem_maximalAtlas hc.closedBall_subset_target hc.mem_unstableSet_iff hc.mem_source
       hc.apply_self s (hball hy s le_rfl).1 (hball hy s le_rfl).2 (hPz hy) v]
-    simp only [G, L, Function.comp_apply]
+    simp only [G, Function.comp_apply]
     rw [mfderiv_comp (φ s y) (mdifferentiableAt_of_mem_maximalAtlas he (by rwa [hy']))
       ((hφ (-s)).mdifferentiable one_ne_zero _), hy']
     -- The right side is a composite of continuous linear maps, applied to `v`.
