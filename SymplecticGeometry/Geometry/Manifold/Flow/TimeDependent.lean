@@ -64,7 +64,7 @@ defined and in the set form an open set, by Tau Ceti's
 `TauCeti.exists_Ioo_of_mem_timeDependentFlowDomain` and the continuity of the trajectory
 (`TauCeti.hasMFDerivAt_timeDependentFlowOf`), and Tau Ceti's
 `IsOpen.exists_Ioo_subset_of_uIcc_subset` finishes, as in
-`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem` for autonomous flows.
+Tau Ceti's `ContMDiffOn.exists_Ioo_isMIntegralCurveOn_flowOf` for autonomous flows.
 
 Let `Φ : ℝ × M → ℝ` be a differentiable function whose derivative along the suspension `(1, X)`
 vanishes on an open set containing the band `|Φ| < δ` over `[a, b]`. Then `Φ` is constant on
@@ -328,7 +328,7 @@ variable [T2Space M] [IsManifold I 1 M]
 time `s` under a jointly `C¹` time-dependent field `X` is defined at time `t` and lies in an
 open set `U` at all times between `s` and `t`, then it is defined and lies in `U` at all times of
 an open interval containing those times. This is the
-time-dependent analogue of `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`. -/
+time-dependent analogue of Tau Ceti's `ContMDiffOn.exists_Ioo_isMIntegralCurveOn_flowOf`. -/
 theorem exists_Ioo_forall_mem_timeDependentFlowDomain_and_mem
     (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
       (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
