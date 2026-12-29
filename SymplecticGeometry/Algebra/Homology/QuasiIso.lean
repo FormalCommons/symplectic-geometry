@@ -11,6 +11,10 @@ public import Mathlib.Algebra.Homology.QuasiIso
 /-!
 # Quasi-isomorphisms and finite biproducts
 
+A map of homological complexes is a quasi-isomorphism if and only if its maps on homology are
+isomorphisms in every degree (`HomologicalComplex.quasiIso_iff_forall_isIso_homologyMap`); this
+joins Mathlib's `quasiIso_iff` and `quasiIsoAt_iff_isIso_homologyMap`.
+
 A finite biproduct of maps of homological complexes that are quasi-isomorphisms in a degree is
 one in that degree (`HomologicalComplex.quasiIsoAt_biproduct_map`): homology is an additive
 functor, so it preserves finite biproducts, and on homology the biproduct of the maps becomes the
@@ -23,6 +27,19 @@ public section
 open CategoryTheory Limits
 
 namespace HomologicalComplex
+
+section
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] {ι : Type*} {c : ComplexShape ι}
+  {K L : HomologicalComplex C c}
+
+/-- A map of homological complexes is a quasi-isomorphism if and only if it induces isomorphisms
+on homology in every degree. -/
+theorem quasiIso_iff_forall_isIso_homologyMap (f : K ⟶ L) [∀ i, K.HasHomology i]
+    [∀ i, L.HasHomology i] : QuasiIso f ↔ ∀ i, IsIso (homologyMap f i) :=
+  (quasiIso_iff _).trans <| forall_congr' fun i ↦ quasiIsoAt_iff_isIso_homologyMap _ i
+
+end
 
 variable {C : Type*} [Category* C] [Preadditive C] [CategoryWithHomology C] {ι : Type*}
   {c : ComplexShape ι} {J : Type} [Finite J] {K L : J → HomologicalComplex C c}
