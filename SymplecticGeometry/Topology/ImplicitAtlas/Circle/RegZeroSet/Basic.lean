@@ -52,8 +52,9 @@ the homeomorphism at `z` is the one at `z⁻¹`. Each action is jointly continuo
   its composite with the restriction of the action at `J` to that preimage
   (`restrictPreimage_comp_inclusion_regLocusSlice`).
 
-The file follows `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic`, which
-does the same for the open embeddings of a shrinking.
+The file follows the maps of a shrinking, which
+`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap` builds for any map of thickenings and
+`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic` shows to be open embeddings.
 
 ## References
 
