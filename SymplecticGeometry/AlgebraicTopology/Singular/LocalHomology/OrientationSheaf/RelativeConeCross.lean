@@ -181,6 +181,24 @@ theorem relativeConeOrientationLineCross_app (K : (Compacts (TopCat.of M))ᵒᵖ
           (pre (baseChangeOrientationModuleIsoUnit F k).hom).app _) :=
   (rfl)
 
+/-- The map `Y ⟶ Hom_k(L, Y)` that `MonoidalClosed.unitNatIso` and precomposition with
+`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give sends `y` to `l ↦ c(l) • y`, for the
+coordinate `c` of `L = k ⊗ o_F`. -/
+lemma unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply (Y : ModuleCat.{w} k)
+    (y : Y) (l : k ⊗[ℤ] orientationModule F) :
+    (((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app Y).hom y).hom l =
+      baseChangeOrientationModuleEquivSelf F k l • y := by
+  -- `unitNatIso.hom.app Y` is `unitIsoSelf.inv` by definition, and `unitIsoSelf_inv` is stated
+  -- for the latter
+  change (((unitIsoSelf (X := Y)).inv ≫ (pre (baseChangeOrientationModuleIsoUnit F k).hom).app
+    Y).hom y).hom l = _
+  rw [unitIsoSelf_inv, curry_pre_app, ModuleCat.monoidalClosed_curry, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply, baseChangeOrientationModuleIsoUnit_hom,
+    ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap]
+  -- `exact`: `leftUnitor_hom_apply` is stated for `𝟙_ (ModuleCat k) ⊗ Y`, and the element here lies
+  -- in `ModuleCat.of k k ⊗ Y`, which is that tensor product only by unfolding `𝟙_`.
+  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
+
 /-- **The value of `SymplecticGeometry.relativeConeOrientationLineCross`**: it sends a class `u`
 to the map `l ↦ c(l) • (-1)^(dim F · p) • H⁰(e × -)(u)`, for the cross product with the relative
 cycle `e = SymplecticGeometry.orientationCycle` on relative cones and the coordinate `c` of
@@ -194,17 +212,13 @@ theorem relativeConeOrientationLineCross_app_apply (K : (Compacts (TopCat.of M))
         (homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
           (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
           (orientationCycle_comp_d k F)).app K) 0).hom u := by
-  rw [relativeConeOrientationLineCross_app, unitIsoSelf_inv, curry_pre_app, ModuleCat.hom_zsmul,
-    LinearMap.smul_apply, ModuleCat.hom_comp, LinearMap.comp_apply, ← Int.cast_smul_eq_zsmul k,
-    ModuleCat.ihom_hom_smul_apply, ModuleCat.monoidalClosed_curry,
-    mul_comm (baseChangeOrientationModuleEquivSelf F k l), mul_smul, ← Int.cast_pow]
-  -- The left unitor of `ModuleCat k` sends `c ⊗ x` to `c • x`.
-  congr 1
-  rw [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
-    baseChangeOrientationModuleIsoUnit_hom, ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap]
-  -- `exact`: `leftUnitor_hom_apply` is stated for `𝟙_ (ModuleCat k) ⊗ X`, and the element here lies
-  -- in `ModuleCat.of k k ⊗ X`, which is that tensor product only by unfolding `𝟙_`.
-  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
+  rw [relativeConeOrientationLineCross_app, ModuleCat.hom_zsmul, LinearMap.smul_apply,
+    ← Int.cast_smul_eq_zsmul k, ModuleCat.ihom_hom_smul_apply, ModuleCat.hom_comp,
+    LinearMap.comp_apply]
+  -- `erw`: `unitIsoSelf.inv ≫ (pre _).app _` is the component of `unitNatIso.hom ≫ pre _` only
+  -- by unfolding `unitIsoSelf`
+  erw [unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply]
+  rw [smul_smul, mul_comm, Int.cast_pow]
 
 /-- `𝓗⁰` of relative cones of `N' ⊆ X'` along equal support maps `Z₁ = Z₂`, read through local
 homology, agree through the identification of the cones and, on local homology, the restriction
@@ -435,24 +449,6 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
       (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
         K.unop))) 0).hom y)
     (orientationLineCrossKPresheafHom_app_apply k F M p K.unop v l)).symm
-
-/-- The map `Y ⟶ Hom_k(L, Y)` that `MonoidalClosed.unitNatIso` and precomposition with
-`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give sends `y` to `l ↦ c(l) • y`, for the
-coordinate `c` of `L = k ⊗ o_F`. -/
-lemma unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply (Y : ModuleCat.{w} k)
-    (y : Y) (l : k ⊗[ℤ] orientationModule F) :
-    (((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app Y).hom y).hom l =
-      baseChangeOrientationModuleEquivSelf F k l • y := by
-  -- `unitNatIso.hom.app Y` is `unitIsoSelf.inv` by definition, and `unitIsoSelf_inv` is stated
-  -- for the latter
-  change (((unitIsoSelf (X := Y)).inv ≫ (pre (baseChangeOrientationModuleIsoUnit F k).hom).app
-    Y).hom y).hom l = _
-  rw [unitIsoSelf_inv, curry_pre_app, ModuleCat.monoidalClosed_curry, ConcreteCategory.comp_apply,
-    ModuleCat.MonoidalCategory.whiskerRight_apply, baseChangeOrientationModuleIsoUnit_hom,
-    ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap]
-  -- `exact`: `leftUnitor_hom_apply` is stated for `𝟙_ (ModuleCat k) ⊗ Y`, and the element here lies
-  -- in `ModuleCat.of k k ⊗ Y`, which is that tensor product only by unfolding `𝟙_`.
-  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
 
 /-- The cross product with the class of `SymplecticGeometry.orientationCycle`, scaled by the
 coordinate of `l`, is the cross product with the class that `l` gives. -/
