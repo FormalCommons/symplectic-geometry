@@ -19,7 +19,6 @@ public import TauCeti.Topology.VectorBundle.ZeroSection
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.Algebra.Projectivization
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Topology.FiberBundle.Prod
 
 /-!
@@ -785,7 +784,7 @@ theorem isOpen_compl_range_inl :
   have hs : Continuous fun v : zeroSectionCompl (G₁ × G₂) (E₁ ×ᵇ E₂) ↦
       TotalSpace.mk' G₂ v.val.proj v.val.snd.2 :=
     FiberBundle.Prod.continuous_totalSpaceSnd.comp continuous_subtypeVal
-  convert (VectorBundle.isClosed_setOfPred_eq_zero 𝕜 hs).isOpen_compl using 1
+  convert (hs.isClosed_setOf_snd_eq_zero 𝕜).isOpen_compl using 1
   ext v
   simp only [mem_preimage, mem_compl_iff, mem_ofPred_eq, mk'_eq_mk, mk_mem_range_inl_iff]
 

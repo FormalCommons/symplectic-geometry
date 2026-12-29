@@ -145,8 +145,7 @@ theorem exists_mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive
     IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundleTangentOfOne
   -- Step 1: `‖∂ s‖ ≥ m > 0` on a neighbourhood `U` of the zero set.
   obtain ⟨U, hU, m, hm, hmU⟩ := exists_mem_nhdsSet_forall_le_norm_oneZeroPart_powerConnection
-    (J := J) hα hs (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id)
-      hs.continuous).isCompact
+    (J := J) hα hs (hs.continuous.isClosed_setOf_snd_eq_zero ℝ).isCompact
     fun x hx ↦ oneZeroPart_ne_zero_of_norm_dbar_lt D (powerConnection α k)
       ((hs x).mdifferentiableAt (by simp)) hx (hdom x hx)
   -- The constants: `κ₀ = max κ 0`, `ε' = (1 - κ₀) / 4` and `κ' = (κ₀ + ε') / (1 - ε') < 1`.

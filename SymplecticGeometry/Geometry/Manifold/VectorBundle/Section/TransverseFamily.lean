@@ -24,7 +24,7 @@ zero section at `x`, that is, `s a x = 0` implies that the linearization
 At a zero, surjective linearizations persist in a `C¹` family of sections
 (`TauCeti.eventually_surjective_sectionLinearization_uncurry`).
 Away from the zero set there is nothing to prove, and a continuous section that does not vanish
-at a point does not vanish nearby (`SymplecticGeometry.VectorBundle.eventually_ne_zero`).
+at a point does not vanish nearby (`VectorBundle.eventually_ne_zero`).
 
 For a compact `X` and a family over `ℝ` that is transverse at every time of `[a, b]`, the times
 of transversality form an open set (`TauCeti.isOpen_forall_prodMk_mem`),
