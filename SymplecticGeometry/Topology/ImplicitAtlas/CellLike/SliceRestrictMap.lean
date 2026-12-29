@@ -174,6 +174,29 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
             (regStratumIic_subset_regStratumIio hst)
             (isOpen_regStratumIic_diff_regStratumIio hst hdim)
             (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)) := by
+  let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
+  let := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
+  -- read the common target `ψ^* o_(Y_I^s)` as the orientation sheaf of the slice `D`, and pass to
+  -- its manifold interior `D°`, the part of `D` off `∂Y_J^s`
+  rw [← cancel_mono ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
+      (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)) ≫
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+      (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
+      (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))).hom)]
+  refine orientationSheaf_hom_ext_of_pullback_map k _ _ (ofHom (ContinuousMap.subtypeVal
+    ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+      (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))) (fun y hy ↦ ⟨⟨y, hy⟩, rfl⟩) ?_
+  -- on the left, the slice comparison of `D` ends with the inverse of the comparison along `ψ`
+  rw [regStratumSliceNormalOrientationIso_hom]
+  simp only [Category.assoc]
+  rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k) _), eqToHom_trans, eqToHom_refl,
+    CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id, Category.comp_id]
   sorry
 
 end RestrictMap
