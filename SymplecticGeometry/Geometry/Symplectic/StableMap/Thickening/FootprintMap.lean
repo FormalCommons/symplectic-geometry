@@ -49,7 +49,7 @@ set of the data of `B \ A` to that of the data of `C \ A`, after which the footp
 For the case `A = ∅` of the homeomorphism axiom ([Pardon2016], proof of Theorem 9.2.10),
 `mem_range_footprintMap_of_footprintMap_mem_range`: a point of the zero set over one datum `α`
 whose footprint over no data is that of a point over `B` is the footprint of a point over
-`insert α B`, by `ThickenedMap.exists_restrict_eq_of_isIsomorphic`.
+`insert α B`, which follows from the two fields below.
 
 Two more fields of `TauCeti.ImplicitAtlas.Core` are stated for the images of the footprint maps:
 
@@ -283,46 +283,6 @@ theorem footprintMap_footprintMapZeroSet (hAC : A ⊆ C) (hCB : C ⊆ B)
   rw [footprintMapZeroSet_def]
   exact footprintMap_footprintMap hAC hCB _ _ w.property
 
-/-- **A point over one datum whose footprint is that of a point over `B` extends.** Let `α` be a
-datum and `B` a finite set of data. A point of the zero set of the Kuranishi map of `α` whose
-image in the thickened space of no data lies in the image of the footprint map of `∅ ⊆ B` lies
-in the image of the footprint map of `{α} ⊆ insert α B`. Representatives combine by
-`ThickenedMap.exists_restrict_eq_of_isIsomorphic`, applied to `{α}` and `B.erase α`, which are
-disjoint and have union `insert α B`. -/
-theorem mem_range_footprintMap_of_footprintMap_mem_range [DecidableEq (Datum I M g n)]
-    (α : Datum I M g n) (B : Finset (Datum I M g n))
-    (z : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})
-    (hz : footprintMap (Finset.empty_subset {α}) z ∈
-      Set.range (footprintMap (Jfam := Jfam) (β := β) (Finset.empty_subset B))) :
-    z.val ∈ Set.range (footprintMap (Jfam := Jfam) (β := β)
-      (Finset.singleton_subset_iff.mpr (Finset.mem_insert_self α B))) := by
-  -- The footprint map of `{α} ⊆ insert α B` is that of `{α} ⊆ {α} ∪ B.erase α`.
-  suffices ∀ {C : Finset (Datum I M g n)} (hC : {α} ⊆ C), {α} ∪ B.erase α = C →
-      z.val ∈ Set.range (footprintMap (Jfam := Jfam) (β := β) hC) from
-    this _ (by rw [← Finset.insert_eq, Finset.insert_erase_eq_insert])
-  rintro _ - rfl
-  obtain ⟨⟨v, hv⟩, hvz⟩ := hz
-  obtain ⟨z, hz⟩ := z
-  induction z using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-  induction v using ObjectProperty.IsoClasses.ind with | h y hy => ?_
-  rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at hvz
-  obtain ⟨f⟩ := hvz
-  have hx₀ : x.e = 0 :=
-    funext fun γ ↦ mk_mem_kuranishiZeroSet_iff.mp hz γ (Finset.notMem_empty _)
-  have hy₀ : y.e = 0 :=
-    funext fun γ ↦ mk_mem_kuranishiZeroSet_iff.mp hv γ (Finset.notMem_empty _)
-  set y' := y.restrict (Finset.erase_subset α B) (fun γ _ ↦ congrFun hy₀ γ) with hy'
-  have hy'₀ : y'.e = 0 := funext fun γ ↦ by
-    rw [hy', ThickenedMap.restrict_e]
-    exact congrFun hy₀ _
-  obtain ⟨z', hz'A, -, hz'x, -⟩ := ThickenedMap.exists_restrict_eq_of_isIsomorphic
-    (Finset.disjoint_singleton_left.mpr (Finset.notMem_erase α B)) hx₀ hy'₀
-    (Groupoid.inv f ≫ eqToHom (ThickenedMap.restrict_restrict _ _ y _ _).symm)
-  refine ⟨⟨ObjectProperty.IsoClasses.mk z' (ThickenedMap.finite_aut z' ⟨α, by simp⟩),
-    mk_mem_kuranishiZeroSet_iff.mpr hz'A⟩, ?_⟩
-  rw [footprintMap_mk]
-  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (eqToHom hz'x)
-
 /-! ### Intersections and preimages of the images -/
 
 /-- The images of footprint maps of `A ⊆ B` and `A ⊆ B'` with `B = B'` agree. -/
@@ -388,6 +348,27 @@ theorem footprintMap_mem_range_iff (hAB : A ⊆ B) (hBC : B ⊆ C)
     have hw' := (mem_kuranishiZeroSet_iff_footprintMap_mem hBC w).mpr hc
     exact ⟨⟨w.val, hw'⟩, (footprintMap_footprintMap hAB hBC w hc hw').symm.trans
       (congrArg (footprintMap hAB) (Subtype.ext hw))⟩
+
+/-- **A point over one datum whose footprint is that of a point over `B` extends.** Let `α` be a
+datum and `B` a finite set of data. A point of the zero set of the Kuranishi map of `α` whose
+image in the thickened space of no data lies in the image of the footprint map of `∅ ⊆ B` lies
+in the image of the footprint map of `{α} ⊆ insert α B`. Its footprint lies in the image of the
+footprint map of `∅ ⊆ {α} ∪ B` (`range_footprintMap_inter`), and `footprintMap_mem_range_iff`
+concludes. -/
+theorem mem_range_footprintMap_of_footprintMap_mem_range [DecidableEq (Datum I M g n)]
+    (α : Datum I M g n) (B : Finset (Datum I M g n))
+    (z : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) ∅ {α})
+    (hz : footprintMap (Finset.empty_subset {α}) z ∈
+      Set.range (footprintMap (Jfam := Jfam) (β := β) (Finset.empty_subset B))) :
+    z.val ∈ Set.range (footprintMap (Jfam := Jfam) (β := β)
+      (Finset.singleton_subset_iff.mpr (Finset.mem_insert_self α B))) := by
+  have h : footprintMap (Finset.empty_subset {α}) z ∈ range (footprintMap (Jfam := Jfam)
+      (β := β) (Finset.empty_subset ({α} ∪ B))) := by
+    rw [← range_footprintMap_inter (Finset.empty_subset {α}) (Finset.empty_subset B)]
+    exact ⟨⟨z, rfl⟩, hz⟩
+  rw [range_footprintMap_eq_of_eq _ (Finset.empty_subset (insert α B))
+    (Finset.insert_eq α B).symm] at h
+  exact (footprintMap_mem_range_iff _ _ z).mp h
 
 end StableMap
 

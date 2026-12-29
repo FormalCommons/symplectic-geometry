@@ -47,15 +47,12 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   automorphism group is even trivial (`ThickenedMap.subsingleton_aut`). Conversely, `x` has finite
   automorphism group when its restriction has, since `restrictHom` is injective
   (`ThickenedMap.finite_aut_restrict_iff`).
-* `ThickenedMap.exists_restrict_eq_of_isIsomorphic`: for disjoint `A` and `B`, an `A`-thickened
-  map `x` and a `B`-thickened map `y` with vanishing vectors whose restrictions to no data are
-  isomorphic come from one `(A ∪ B)`-thickened map: its restriction to `A` is `x` and its
-  restriction to `B` is isomorphic to `y`. It extends `x` by the data of `y` at `B`, carried to
-  the curve of `x` along the isomorphism of stable maps (`AuxiliaryIso.ofImageRangeEq`).
 * `ThickenedMap.exists_restrict_eq_of_hom_restrict`: for `A ⊆ B₁` and `A ⊆ B₂`, a
   `B₁`-thickened map and a `B₂`-thickened map whose vectors vanish off `A` and whose restrictions
   to `A` are isomorphic glue to a `(B₁ ∪ B₂)`-thickened map whose vectors vanish off `A` and whose
-  restriction to `B₁` is the first; the same construction, with `B₁` in place of `A`.
+  restriction to `B₁` is the first. It extends the first by the data of the second at
+  `B₂ \ B₁`, carried to its curve along the isomorphism of stable maps
+  (`AuxiliaryIso.ofImageRangeEq`).
 
 ## References
 
@@ -394,89 +391,6 @@ theorem exists_nonempty_hom_smul_of_hom_restrict (f' : x.restrict h hx ⟶ y.res
   · rw [smul_presentation, CurveChart.Presentation.chartPoint_smul]
     exact hγ α w
 
-/-! ### Combining two thickened maps with isomorphic stable maps -/
-
-/-- **Thickened maps with isomorphic stable maps combine**: let `x` be an `A`-thickened map and
-`y` a `B`-thickened map, for disjoint `A` and `B`, whose vectors all vanish, and let `f` be an
-arrow between their restrictions to no data, so that they have the same parameter and isomorphic
-stable maps. Then there is an `(A ∪ B)`-thickened map `z` whose vectors vanish at the data of
-`B` (so that it restricts to `A`) and at those of `A` (so that it restricts to `B`), whose
-restriction to `A` is `x` and whose restriction to `B` is isomorphic to `y`. It is `x` extended
-(`extend`) by the markings, the points of the bases and the isomorphisms to the fibres of `y` at
-the data of `B`, carried to the curve of `x` along `f`. For `A = {α}` and `α ∉ B`, the union
-`{α} ∪ B` is `insert α B` (`Finset.insert_eq`, which holds by `rfl`): then a point of the zero
-set of `{α}` whose footprint in the thickened space of no data is that of a point of the zero
-set of `B` is the footprint of a point over `insert α B` ([Pardon2016], Definition 9.2.4 and
-the proof of Theorem 9.2.10). -/
-theorem exists_restrict_eq_of_isIsomorphic [DecidableEq (Datum I M g n)] (hAB : Disjoint A B)
-    {x : ThickenedMap Jfam β A} {y : ThickenedMap Jfam β B} (hx : x.e = 0) (hy : y.e = 0)
-    (f : x.restrict A.empty_subset (fun α _ ↦ congrFun hx α) ⟶
-      y.restrict B.empty_subset (fun α _ ↦ congrFun hy α)) :
-    ∃ (z : ThickenedMap Jfam β (A ∪ B)) (hzA : ∀ γ : (A ∪ B : Finset _), γ.val ∉ A → z.e γ = 0)
-      (hzB : ∀ γ : (A ∪ B : Finset _), γ.val ∉ B → z.e γ = 0),
-      z.restrict Finset.subset_union_left hzA = x ∧
-        Nonempty (z.restrict Finset.subset_union_right hzB ⟶ y) := by
-  -- The arrow of stable maps, from the curve of `x` to that of `y`; the curves of the
-  -- restrictions are those of `x` and `y` (`restrict_curve`).
-  let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
-  have hu : y.u ∘ e = x.u := AuxiliaryMarkedCurve.val_comp_hom (homToElements f)
-  have hB : ∀ γ : (A ∪ B : Finset _), γ.val ∉ A → γ.val ∈ B :=
-    fun γ hγ ↦ (Finset.mem_union.mp γ.property).resolve_left hγ
-  -- The marking of `y` at a datum of `B`, carried to the curve of `x`.
-  let m : ∀ γ : (A ∪ B : Finset _), γ.val ∉ A → Marking x.curve.data (Fin n ⊕ Fin γ.val.r) :=
-    fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).marking.map e.toIso.symm
-  have hm : ∀ γ hγ, e.toIso '' Set.range (fun k ↦ (m γ hγ).point (.inr k)) =
-      Set.range (fun k ↦ (y.presentation ⟨γ, hB γ hγ⟩).marking.point (.inr k)) := fun γ hγ ↦ by
-    simp only [m, Marking.point_map, ← Set.range_comp, Function.comp_def, Iso.apply_symm_apply]
-  have hm₁ : ∀ γ hγ i, (m γ hγ).point (.inl i) = x.curve.marking.point (.inl i) :=
-    fun γ hγ i ↦ by
-      rw [Marking.point_map, (y.presentation ⟨γ, hB γ hγ⟩).marking_point_inl,
-          ← AuxiliaryIso.toIso_symm, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl]
-  have hm₂ : ∀ γ hγ, Set.range (fun k ↦ (m γ hγ).point (.inr k)) =
-      transversePoints x.u γ.val.divisor := fun γ hγ ↦ by
-    rw [← hu, transversePoints_comp, ← y.range_marking_point_inr ⟨γ, hB γ hγ⟩, ← hm γ hγ,
-      AuxiliaryIso.coe_toIso, Set.preimage_image_eq _ (EquivLike.injective e)]
-  -- The isomorphism of `y` to the fibre at a datum of `B`, read on the curve of `x`.
-  let φ : ∀ γ hγ, AuxiliaryIso 𝓘(ℂ) ∞ (m γ hγ)
-      (γ.val.chart.fibre (y.presentation ⟨γ, hB γ hγ⟩).b).marking := fun γ hγ ↦
-    (AuxiliaryIso.ofImageRangeEq e.toIso
-      (fun i ↦ by rw [hm₁ γ hγ, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl,
-        (y.presentation ⟨γ, hB γ hγ⟩).marking_point_inl]) (hm γ hγ)).trans
-            (y.presentation ⟨γ, hB γ hγ⟩).φ
-  set z := x.extend Finset.subset_union_left
-    (fun γ hγ ↦ hu ▸ (y.isTransverse ⟨γ, hB γ hγ⟩).comp e) m hm₁ hm₂
-    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ with hz
-  have hzA : ∀ γ : (A ∪ B : Finset _), γ.val ∉ A → z.e γ = 0 := fun γ hγ ↦ by
-    rw [hz, extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ]
-  have hzB : ∀ γ : (A ∪ B : Finset _), γ.val ∉ B → z.e γ = 0 := fun γ hγ ↦ by
-    rw [hz, extend_e_of_mem _ _ _ _ _ _ _ _ γ ((Finset.mem_union.mp γ.property).resolve_right hγ),
-      hx, Pi.zero_apply]
-  have hnA : ∀ γ : B, γ.val ∉ A := fun γ hγ ↦ Finset.disjoint_left.mp hAB hγ γ.property
-  -- At a datum of `B`, the point that `z` assigns to a point of the curve of `x` in its chart is
-  -- the point that `y` assigns to its image under `e`.
-  have hf : ∀ (γ : B) (w : Σ i, x.curve.X i),
-      (y.presentation γ).chartPoint (e w) =
-          (z.presentation ⟨γ, Finset.mem_union_right A γ.property⟩).chartPoint w := by
-    intro γ w
-    have hγ := Finset.mem_union_right A γ.property
-    have hzγ : z.presentation ⟨γ, hγ⟩ =
-        ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ :=
-      extend_presentation_of_notMem Finset.subset_union_left x _ m hm₁ hm₂ _ φ ⟨γ, hγ⟩ (hnA γ)
-    -- The presentation of `z` is over the curve of `z`, which is that of `x` only up to unfolding
-    -- `extend`, so `chartPoint_apply` is stated for it over the curve of `x`.
-    rw [hzγ, CurveChart.Presentation.chartPoint_apply]
-    refine Eq.trans ?_ (CurveChart.Presentation.chartPoint_apply (C := x.curve)
-      ⟨m ⟨γ, hγ⟩ (hnA γ), hm₁ ⟨γ, hγ⟩ (hnA γ), _, φ ⟨γ, hγ⟩ (hnA γ)⟩ w).symm
-    simp only [φ, CurveChart.pointOf_trans, AuxiliaryIso.coe_ofImageRangeEq,
-      AuxiliaryIso.coe_toIso]
-  refine ⟨z, hzA, hzB, restrict_extend .., ⟨homMkOfAuxiliaryIso ?_ ?_ e hu
-    fun γ w ↦ (hf γ w).trans (chartPoint_restrict Finset.subset_union_right z hzB γ w).symm⟩⟩
-  · rw [restrict_p, hz, extend_p, ← restrict_p A.empty_subset x (fun α _ ↦ congrFun hx α),
-      p_eq_of_hom f, restrict_p]
-  · refine funext fun γ ↦ ?_
-    rw [restrict_e]
-    exact (hzA _ (hnA γ)).trans (congrFun hy γ).symm
-
 /-! ### Gluing two thickened maps along isomorphic restrictions -/
 
 /-- **Thickened maps with isomorphic restrictions glue**: let `A ⊆ B₁` and `A ⊆ B₂`, let `x` be a
@@ -488,8 +402,7 @@ the fibres of `y` at the data of `B₂ \ B₁`, carried to the curve of `x` alon
 the different data are independent of each other, which is what allows the gluing
 ([Pardon2016], proof of Theorem 9.2.10). At a datum of `B₁ ∩ B₂` off `A` the presentations of
 `x` and `y` need not correspond under `f`, so the restriction of `z` to `B₂` need not be
-isomorphic to `y`. The proof is that of `exists_restrict_eq_of_isIsomorphic`, with `B₁` in place
-of `A` and an arrow over `A` in place of one over no data. -/
+isomorphic to `y`. -/
 theorem exists_restrict_eq_of_hom_restrict [DecidableEq (Datum I M g n)]
     {B₁ B₂ : Finset (Datum I M g n)} (h₁ : A ⊆ B₁) (h₂ : A ⊆ B₂)
     {x : ThickenedMap Jfam β B₁} {y : ThickenedMap Jfam β B₂}
