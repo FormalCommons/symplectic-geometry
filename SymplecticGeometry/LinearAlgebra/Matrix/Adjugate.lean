@@ -14,8 +14,9 @@ import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 The matrix `!![1, a; 0, 1]` acts on homogeneous coordinates as the translation `u ↦ a + u`, and
 its adjugate as the inverse translation. This file computes the action of the adjugate on a
 vector: it sends `v` to `![v 0 - a * v 1, v 1]` (`Matrix.adjugate_affine_mulVec`), a consequence
-of Mathlib's `Matrix.adjugate_fin_two_of`. Multiplying a `2 × 2` matrix on the right by
-`!![1, a; 0, 1]` keeps its determinant (`Matrix.det_mul_fin_two_of_one_zero_one`).
+of Mathlib's `Matrix.adjugate_fin_two_of`. Multiplying a `2 × 2` matrix `A` on the right by
+`!![1, a; 0, 1]` keeps its determinant (`Matrix.det_mul_fin_two_of_one_zero_one`), and gives the
+matrix that sends `![u, 1]` to `A *ᵥ ![a + u, 1]` (`Matrix.mul_affine_mulVec_vecCons_one`).
 
 For any `2 × 2` matrix `A`, moving `A` from the first row of the matrix with rows `A *ᵥ u` and
 `v` to its second row, as its adjugate, does not change the determinant
@@ -43,6 +44,12 @@ The adjugate of a square matrix `A` undoes `A` on vectors up to the factor `A.de
 public section
 
 namespace Matrix
+
+/-- In homogeneous coordinates, `A * !![1, a; 0, 1]` is `A` after the translation `u ↦ a + u`:
+it sends `![u, 1]` to `A *ᵥ ![a + u, 1]`. -/
+theorem mul_affine_mulVec_vecCons_one {R : Type*} [Semiring R] (A : Matrix (Fin 2) (Fin 2) R)
+    (a u : R) : (A * !![1, a; 0, 1]) *ᵥ ![u, 1] = A *ᵥ ![a + u, 1] := by
+  simp [← mulVec_mulVec, add_comm]
 
 variable {R : Type*} [CommRing R]
 
@@ -91,10 +98,7 @@ theorem det_of_mulVec_eq_neg_adjugate_mul_mulVec (A : Matrix (Fin 2) (Fin 2) R) 
     (v : Fin 2 → R) :
     (of ![A *ᵥ ![a, 1], v]).det = -(adjugate (A * !![1, a; 0, 1]) *ᵥ v) 0 := by
   have h : A *ᵥ ![a, 1] = (A * !![1, a; 0, 1]) *ᵥ ![0, 1] := by
-    rw [← mulVec_mulVec]
-    congr 1
-    ext i
-    fin_cases i <;> simp [mulVec, dotProduct]
+    rw [mul_affine_mulVec_vecCons_one, add_zero]
   rw [h, det_of_mulVec_eq_det_of_adjugate_mulVec]
   simp [det_fin_two]
 
