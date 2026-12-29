@@ -42,10 +42,9 @@ coefficients in place of a refinement. The proof of the description on a family 
 member of the system, as that of Tau Ceti's
 `TauCeti.CategoryTheory.toCechHypercohomology_app_comp_cechHypercohomologyShiftIso_hom` does, and
 combines `TauCeti.CategoryTheory.cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom` with
-`TauCeti.CategoryTheory.cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom`, as the proof of
-Tau Ceti's private
-`homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom` does. Tau Ceti does
-not expose the bodies of
+Tau Ceti's
+`homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom`.
+Tau Ceti does not expose the bodies of
 `TauCeti.CategoryTheory.extendedCechRowIso` and
 `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero`, so this file imports their modules with
 `import all`.
@@ -200,14 +199,20 @@ lemma toCechHypercohomology_app_comp_cechHypercohomologyIsoOfIsZero_hom [IsDirec
         (toCechCohomology A E hE m U hU).app
           (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k) := by
   obtain ⟨j, ⟨φ⟩⟩ := hU
+  -- the composite of the three identifications is `homologyCechTotalComplexIsoOfIsZero`
+  have e {κ : Type w} (V : κ → C) :
+      HomologicalComplex.homologyMap (cechTotalComplexIsoOfIsZero V P k hP).hom n ≫
+        ((HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso (-k) n m
+          (by omega)).hom.app _ ≫
+        (HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingUpNat (j := m) rfl).hom =
+      (homologyCechTotalComplexIsoOfIsZero P k hP n m h V).hom := by
+    simp only [homologyCechTotalComplexIsoOfIsZero, Iso.trans_hom, Functor.mapIso_hom,
+      Iso.app_hom, HomologicalComplex.homologyFunctor_map]
   rw [← homologyMap_cechTotalComplexMap_comp_toCechHypercohomology_app A E hE n φ ⟨j, ⟨𝟙 _⟩⟩,
     toCechHypercohomology_self, Category.assoc,
     cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom,
-    ← toCechCohomology_self A E hE m j ⟨j, ⟨𝟙 _⟩⟩, ← HomologicalComplex.homologyMap_comp_assoc,
-    cechTotalComplexMap_comp_cechTotalComplexIsoOfIsZero_hom,
-    HomologicalComplex.homologyMap_comp_assoc,
-    CochainComplex.homologyMap_shift_comp_homologyFunctor_shiftIso_hom_app_assoc,
-    HomologicalComplex.extendHomologyIso_hom_naturality_assoc,
+    ← toCechCohomology_self A E hE m j ⟨j, ⟨𝟙 _⟩⟩, reassoc_of% e, reassoc_of% e,
+    homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom_assoc,
     homologyMap_cechComplexMap_comp_toCechCohomology_app]
 
 end TauCeti.CategoryTheory
