@@ -200,8 +200,7 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
       (fun k ↦ (hv k).comp Subtype.val_injective) (fun a ↦ hroot a) (fun a ↦ hj a)
       (fun a ↦ hs₀ a) (fun a ↦ ht₀ a) he he_inj hw ht₁ hZ
     have := Fintype.ofFinite κ
-    have hl (a : κ) : ι a ≠ P.root := fun h ↦ hP.root_notMem_range ⟨a, h⟩
-    have hR := BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves P ι hl
+    have hR := BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves P ι hP.apply_ne_root
       hP.parent_ne_some_apply S V (w (s₀, t₁)) fun _ ↦ hP.two_le_natCard
     refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, _, _, _,
       ⟨BubbleLevelTree.isAttached_replaceLeavesSphere (BubbleLevelTree.isAttached_const P _)
@@ -217,10 +216,8 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
       · rw [hR.sphere_eq]
         exact hQ _
     · -- The constant levels carry constant spheres, so only the spheres of the `S a` count.
-      refine ((BubbleLevelTree.hasSameSpheres_replaceLeavesSphere _ V).trans
-        (hasSameSpheres_comp_of_injective _ Sum.inr_injective fun z hz ↦ ?_).symm).trans hSW
-      rcases z with z | z
-      exacts [(hz _ rfl).elim, ⟨z, rfl⟩]
+      exact (BubbleLevelTree.hasSameSpheres_replaceLeavesSphere_of_forall_const
+        (fun _ _ ↦ ⟨_, rfl⟩) V).trans hSW
 
 end Trajectory
 
