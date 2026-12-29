@@ -157,7 +157,7 @@ part adds these.
   `orientationSheaf` for these charts and `modelWithCornersHalfSpaceOrSelf`.
   It does not depend on the choice: any charted structure on `Y` on a model
   of dimension `n` whose manifold interior is the complement of `B` gives
-  the same sheaf (`TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq`, from
+  the same sheaf (`TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq`, from
   `orientationSheaf_eq_of_finrank_eq_of_interior_eq`). This compares it with
   the sheaves of `regLocusChartedSpace` and of the slice charts below. No
   orientation sheaf without charts is defined.
@@ -167,7 +167,7 @@ part adds these.
   so the library's `orientationSheafBoundaryIso` applies. The manifold
   boundary of `Y` is homeomorphic to `B` (`boundary_chartedSpace`), and the
   transport `orientationSheafPushforwardIsoOfIsHomeomorph` along this
-  homeomorphism, with `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq` for
+  homeomorphism, with `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq` for
   `h.boundary` (the charts `h.boundary.chartedSpace` of `B`, of dimension
   `n - 1`, against those of `ker f`), moves its target to
   `h.boundary.orientationSheaf k`. This is
@@ -354,7 +354,7 @@ Under `Topology/ImplicitAtlas/`:
   `interior_chartedSpace` and `boundary_chartedSpace`. No atlas here.
 - `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/ManifoldBoundaryPair.lean`,
   outside this folder. `TauCeti.IsManifoldBoundaryPair.orientationSheaf k h`
-  with `orientationSheaf_def`; `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq`
+  with `orientationSheaf_def`; `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq`
   (any charts on a model of dimension `n` with interior the complement of
   `B` give the same sheaf); `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso h`,
   from the library's `orientationSheafBoundaryIso`; and

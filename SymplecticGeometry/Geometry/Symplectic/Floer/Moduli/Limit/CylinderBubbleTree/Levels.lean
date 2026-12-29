@@ -33,7 +33,7 @@ with the gap of the level `j` at most a given `θ j > 0`.
 
 ## Proof
 
-The levels are treated one at a time (`TauCeti.extraction_forall_mem_finset`). The threshold of
+The levels are treated one at a time (`TauCeti.extraction_forall_of_finite`). The threshold of
 the gap that the theorem for one level gives depends on the subsequence along which it is
 applied, so the gap of a level is chosen only once the subsequence left by the earlier levels is
 known: below that threshold and below `θ j`. The trees found for a level pass to every further
@@ -113,7 +113,7 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
       (x := fun ν ↦ x (ψ ν)) (i := fun ν ↦ c (ψ ν) j) (c := fun ν ↦ τ (ψ ν) j) he he_inj
       ((hℓ j).comp hψ) (hZ j) (hvper j) (hvint j)
       (fun z hz ↦ (hm j z hz).mono fun _ h ↦ h.comp hψ) (hm₀ j) (fun y hy ↦ (hv j y hy).comp hψ)
-  obtain ⟨χ, hχ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
+  obtain ⟨χ, hχ, hP⟩ := extraction_forall_of_finite
     (P := fun j χ ↦ ∃ η, 0 < η ∧ η ≤ θ j ∧ ∀ z ∈ Z j,
       ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
           (fun ν w ↦ σ.flowLineHamiltonian ((x (χ ν)).flowLine (c (χ ν) j)) (τ (χ ν) j + w.1, w.2))
@@ -121,19 +121,19 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
           (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z),
         T.IsBubblingTree η (v j))
-    (fun j _ ψ hψ ↦ by
+    (fun j ψ hψ ↦ by
       -- The level `j` along `ψ`: its threshold is that of the subsequence `ψ`, and the gap is
       -- taken below it and below `θ j`.
       obtain ⟨η₁, hη₁, H⟩ := H j hψ.tendsto_atTop
       obtain ⟨χ, hχ, hT⟩ := H (lt_min (hθ j) hη₁) (min_le_right _ _)
       exact ⟨χ, hχ, _, lt_min (hθ j) hη₁, min_le_left _ _, fun z hz ↦ (hT z hz).2.2⟩)
-    (fun j _ ψ ψ' hψ' ⟨η, hη, hηθ, hT⟩ ↦ by
+    (fun j ψ ψ' hψ' ⟨η, hη, hηθ, hT⟩ ↦ by
       -- The trees of the level `j` along `ψ` pass to the further subsequence `ψ ∘ ψ'`.
       refine ⟨η, hη, hηθ, fun z hz ↦ ?_⟩
       have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hψ'
       obtain ⟨T, hT⟩ := hT z hz
       exact ⟨T.compStrictMono hψ' hP, (T.isBubblingTree_compStrictMono_iff hψ' hP).2 hT⟩)
-  choose η hη hηθ hT using fun j ↦ hP j (Finset.mem_univ j)
+  choose η hη hηθ hT using hP
   exact ⟨χ, hχ, η, fun j ↦ ⟨hη j, hηθ j⟩, hT⟩
 
 end SymplecticGeometry.Floer.Trajectory

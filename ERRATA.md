@@ -3452,12 +3452,12 @@ Palais1960.
   finiteness of its automorphism group: the classical equivalence of the
   two needs analytic input in every genus, uniformization in genus 0
   and 1 and the finiteness of the automorphisms of a compact Riemann
-  surface (Hurwitz) in higher genus. Neither Tau Ceti nor the library
-  has Hurwitz finiteness in genus at least 2. So the library proves the
-  equivalence for curves whose components all have genus at most 1
+  surface (Hurwitz) in higher genus. Tau Ceti has both
+  (`Diffeomorph.finite_fixingSubgroup_iff_eulerChar_lt`), and from it
+  the library proves the equivalence for every prestable domain
   (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`),
-  from Tau Ceti's uniformization in genus 0 and 1,
-  and the finiteness of the automorphisms of every stable curve under
+  so the two notions of stability agree. The finiteness of the
+  automorphisms of every stable curve also follows from
   `DeligneMumfordHypothesis`.
   The local model at the nodes was added because, without it, the
   hypothesis was false, at least for $g\ge2$ and $n\ge3$ (#20120).

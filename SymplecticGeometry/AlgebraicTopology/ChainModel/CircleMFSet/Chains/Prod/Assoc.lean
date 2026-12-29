@@ -427,14 +427,10 @@ theorem chainsProd_assoc (w : PLCell.circle.orientation ⊤) :
         ChainComplex.tensorTruncateDescRight (K := Y.chains X R) (chainsProd Y' Y'' X' X'' R w)
           (chainsProd_f_zero_comp_d Y' Y'' X' X'' R w) ≫
           ChainComplex.truncate.map (chainsProd Y (Y'.prod Y'') X (X' × X'') R w)) := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, neg_f_apply, Preadditive.comp_neg, Category.assoc, ChainComplex.truncate_map_f]
-  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (Y''.chains X'' R) p q r (p + q)
-      (q + r) n rfl rfl h' (by omega),
-    ChainComplex.ιTensorObj_tensorTruncateDescLeft_f_assoc,
+  rw [← Preadditive.comp_neg]
+  refine eq_associator_hom_comp fun p q r n h' => ?_
+  simp only [comp_f, neg_f_apply, Preadditive.comp_neg, ChainComplex.truncate_map_f]
+  rw [ChainComplex.ιTensorObj_tensorTruncateDescLeft_f_assoc,
     ChainComplex.ιTensorObj_tensorTruncateDescRight_f_assoc, Preadditive.zsmul_comp,
     Preadditive.comp_zsmul, Category.assoc, ιTensorObj_chainsProd_f_assoc,
     ιTensorObj_chainsProd_f, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc,

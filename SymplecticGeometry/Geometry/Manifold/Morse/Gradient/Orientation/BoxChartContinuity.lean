@@ -21,20 +21,19 @@ box chart identifies the tangent space of `W^u(p)` at `z` with `unstableTangent 
 continuously with `z`.
 
 The domain of the inverse isomorphism at `z` is fixed, but its target moves with `z`; read through
-the differential at `z` of a chart `e` of the maximal `C¹` atlas, it becomes a map
-`unstableTangent g hf p →L[ℝ] E`. By the formula for the inverse, this map is
-`dq_z⁻¹ ∘ dq_p` followed by `de_z`, and `de_z ∘ dq_z⁻¹` is the derivative of the transition map
-`e ∘ q.symm` at `q z`, which is continuous in `z`.
+the differential at `z` of a map `h : M → F` that is `C¹` at the point, such as a chart of the
+maximal `C¹` atlas, it becomes a map `unstableTangent g hf p →L[ℝ] F`. By the formula for the
+inverse, this map is `dq_z⁻¹ ∘ dq_p` followed by `dh_z`, and `dh_z ∘ dq_z⁻¹` is the derivative of
+`h ∘ q.symm` at `q z`, which is continuous in `z`.
 
 ## Main results
 
 * `SymplecticGeometry.coe_unstableSetBoxChartEquiv_symm_apply`: the inverse of the box-chart
   isomorphism at `z` sends `v` to `dq_z⁻¹ (dq_p v)`;
-* `SymplecticGeometry.continuousAt_mfderiv_comp_inverse_mfderiv_comp_unstableTangent`: for a chart
-  `e` of the maximal `C¹` atlas at `z₀ ∈ q.source`, the map
-  `z ↦ de_z ∘ dq_z⁻¹ ∘ dq_p ∘ ι`, with `ι` the inclusion of `unstableTangent g hf p`, is
-  continuous at `z₀`. On the local unstable disc it is the inverse of the box-chart isomorphism at
-  `z` read through `de_z`, by the first result.
+* `SymplecticGeometry.continuousAt_mfderiv_comp_inverse_mfderiv_comp_unstableTangent`: for a map
+  `h : M → F` that is `C¹` at `z₀ ∈ q.source`, the map `z ↦ dh_z ∘ dq_z⁻¹ ∘ dq_p ∘ ι`, with `ι`
+  the inclusion of `unstableTangent g hf p`, is continuous at `z₀`. On the local unstable disc it
+  is the inverse of the box-chart isomorphism at `z` read through `dh_z`, by the first result.
 -/
 
 public section
@@ -73,25 +72,25 @@ theorem coe_unstableSetBoxChartEquiv_symm_apply (hp : p ∈ q.source) (hp0 : q p
 
 include hn hq in
 /-- **The box-chart isomorphisms vary continuously.** Let `q` be a chart of the maximal `C^n`
-atlas, `n ≥ 1`, and `e` a chart of the maximal `C¹` atlas, both with `z₀` in their source. Then
-the map `z ↦ de_z ∘ dq_z⁻¹ ∘ dq_p`, restricted to `unstableTangent g hf p`, is continuous at `z₀`
-as a map into `unstableTangent g hf p →L[ℝ] E`. When `q` is a box chart at `p` and `z` lies on its
-local unstable disc, this is the inverse of `SymplecticGeometry.unstableSetBoxChartEquiv` at `z`,
-read through the differential of `e` at `z`
+atlas, `n ≥ 1`, with `z₀` in its source, and `h : M → F` a map that is `C¹` at `z₀`, such as a
+chart of the maximal `C¹` atlas with `z₀` in its source. Then the map
+`z ↦ dh_z ∘ dq_z⁻¹ ∘ dq_p`, restricted to `unstableTangent g hf p`, is continuous at `z₀` as a map
+into `unstableTangent g hf p →L[ℝ] F`. When `q` is a box chart at `p` and `z` lies on its local
+unstable disc, this is the inverse of `SymplecticGeometry.unstableSetBoxChartEquiv` at `z`, read
+through the differential of `h` at `z`
 (`SymplecticGeometry.coe_unstableSetBoxChartEquiv_symm_apply`). -/
 theorem continuousAt_mfderiv_comp_inverse_mfderiv_comp_unstableTangent {z₀ : M}
-    (hz₀ : z₀ ∈ q.source) {e : OpenPartialHomeomorph M E}
-    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (hz₀e : z₀ ∈ e.source) :
-    ContinuousAt (fun z ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).inverse ∘L
+    (hz₀ : z₀ ∈ q.source) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {h : M → F}
+    (hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) 1 h z₀) :
+    ContinuousAt (fun z ↦ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, F) h z ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).inverse ∘L
       mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p ∘L (unstableTangent g hf p).subtypeL :
-        unstableTangent g hf p →L[ℝ] E)) z₀ := by
+        unstableTangent g hf p →L[ℝ] F)) z₀ := by
   have hq₁ : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq
-  have h := (contMDiffAt_of_mem_maximalAtlas he
-    hz₀e).continuousAt_mfderiv_comp_inverse_mfderiv_chart hq₁ hz₀
   let L : unstableTangent g hf p →L[ℝ] E :=
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p ∘L (unstableTangent g hf p).subtypeL
-  refine ((ContinuousLinearMap.precomp E L).continuous.continuousAt.comp h).congr
+  refine ((ContinuousLinearMap.precomp F L).continuous.continuousAt.comp
+    (hh.continuousAt_mfderiv_comp_inverse_mfderiv_chart hq₁ hz₀)).congr
     (Filter.Eventually.of_forall fun z ↦ ?_)
   rw [Function.comp_apply, ContinuousLinearMap.precomp_apply]
   exact ContinuousLinearMap.comp_assoc _ _ _

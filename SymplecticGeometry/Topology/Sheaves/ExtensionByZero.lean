@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.Sheaves.Restrict.Stalks
 import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Stalks
+import TauCeti.CategoryTheory.Adjunction.Naturality
 
 /-!
 # Extension by zero along open subsets and open embeddings
@@ -175,8 +176,8 @@ theorem extendByZero_obj_sheafRestrict_hom_ext {V W : Opens X} (h : V ≤ W) {F 
       g ≫ (W.extendByZeroAdjunction D).counit.app F) : f = g := by
   have := isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app h F
   apply ((V.extendByZeroAdjunction D).homEquiv _ _).injective
-  rw [← cancel_mono (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F)),
-    ← Adjunction.homEquiv_naturality_right, ← Adjunction.homEquiv_naturality_right, hfg]
+  rw [← cancel_mono (V.sheafRestrict.map ((W.extendByZeroAdjunction D).counit.app F))]
+  exact ((V.extendByZeroAdjunction D).homEquiv_comp_map_eq_iff f g _).2 hfg
 
 /-- The morphism `j_{V!} j_V^* F → j_{W!} j_W^* F`, followed by the counit of `W`, is the counit
 of `V`. -/
