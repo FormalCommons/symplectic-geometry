@@ -73,7 +73,8 @@ in [Pardon2016], Definition A.6.2 and Section 4.1.
 * `SymplecticGeometry.singularHomologyCrossComplUnionOfIsOpenEmbedding`: the cross product of
   pairs carried along an open embedding of an open set of `X × Y`.
 * `ContinuousMap.restrictProdSubtype`: the restriction of `j` to the points of `X × B` in
-  `W`, with values in `B'`; it is an open embedding
+  `W`, with values in `B'`, with `ContinuousMap.restrictProdSubtype_def`, which writes it as a
+  corestriction; it is an open embedding
   (`ContinuousMap.isOpenEmbedding_restrictProdSubtype`).
 
 ## Main results
@@ -116,27 +117,37 @@ values in `B'`: it sends `(x, b)` to `j (x, b)`, which lies in `B'` since
 `j ⁻¹' B' = W ∩ (X × B)`. It is the corestriction to `B'` of `j` after
 `ContinuousMap.restrictPreimage W` of `id × val : X × B → X × Y`. -/
 def restrictProdSubtype :
-    C((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W, B') where
-  toFun := Set.codRestrict
-    (j ∘ ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W) B'
-    fun z ↦ (Set.ext_iff.mp hB
+    C((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W, B') :=
+  ContinuousMap.codRestrict
+    (j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W))
+    B' fun z ↦ (Set.ext_iff.mp hB
       (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W z)).mpr
         z.val.snd.property
-  continuous_toFun := (j.continuous.comp (ContinuousMap.continuous _)).codRestrict _
+
+/-- `ContinuousMap.restrictProdSubtype j hB` is the corestriction to `B'` of `j` after the
+restriction of `id × val : X × B → X × Y` to the preimage of `W`. -/
+lemma restrictProdSubtype_def :
+    j.restrictProdSubtype hB = ContinuousMap.codRestrict
+      (j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W))
+      B' (fun z ↦ (Set.ext_iff.mp hB
+        (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W z)).mpr
+          z.val.snd.property) :=
+  (rfl)
 
 /-- Followed by the inclusion of `B'`, `ContinuousMap.restrictProdSubtype j hB` is `j` after the
 restriction of `id × val : X × B → X × Y` to the preimage of `W`. -/
 lemma subtypeVal_comp_restrictProdSubtype :
     (ContinuousMap.subtypeVal B').comp (j.restrictProdSubtype hB) =
-      j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W) :=
-  (rfl)
+      j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W) := by
+  rw [restrictProdSubtype_def, subtypeVal_comp_codRestrict]
 
 /-- The restriction `ContinuousMap.restrictProdSubtype j hB` sends `(x, b)` to `j (x, b)`. -/
 @[simp]
 lemma coe_restrictProdSubtype_apply
     (z : (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W) :
-    (j.restrictProdSubtype hB z : N) = j ⟨(z.val.fst, z.val.snd), z.property⟩ :=
-  (rfl)
+    (j.restrictProdSubtype hB z : N) = j ⟨(z.val.fst, z.val.snd), z.property⟩ := by
+  rw [restrictProdSubtype_def, coe_codRestrict_apply, comp_apply, restrictPreimage_apply]
+  congr 1
 
 /-- The range of `ContinuousMap.restrictProdSubtype j hB` consists of the points of `B'` in the
 range of `j`. -/
@@ -154,8 +165,11 @@ lemma range_restrictProdSubtype :
 embedding. -/
 lemma isOpenEmbedding_restrictProdSubtype (hj : IsOpenEmbedding j) :
     IsOpenEmbedding (j.restrictProdSubtype hB) :=
-  ⟨(hj.isEmbedding.comp ((IsEmbedding.id.prodMap IsEmbedding.subtypeVal).restrictPreimage
-    W)).codRestrict _ _, by
+  ⟨IsEmbedding.subtypeVal.of_comp_iff.1 <| by
+    rw [show Subtype.val ∘ j.restrictProdSubtype hB = _ from
+      funext (j.coe_restrictProdSubtype_apply hB)]
+    exact hj.isEmbedding.comp ((IsEmbedding.id.prodMap IsEmbedding.subtypeVal).restrictPreimage W),
+    by
     rw [range_restrictProdSubtype]
     exact hj.isOpen_range.preimage continuous_subtypeVal⟩
 
@@ -166,7 +180,9 @@ lemma restrictProdSubtype_preimage_preimage_subtypeVal {P : Set X} {Q : Set Y} {
     j.restrictProdSubtype hB ⁻¹' (((↑) : B' → N) ⁻¹' K') =
       ((↑) : (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W → X × B) ⁻¹'
         (P ×ˢ (((↑) : B → Y) ⁻¹' Q)) :=
-  Set.ext fun z ↦ Set.ext_iff.mp hK' ⟨(z.val.fst, z.val.snd), z.property⟩
+  Set.ext fun z ↦ by
+    rw [mem_preimage, mem_preimage, coe_restrictProdSubtype_apply]
+    exact Set.ext_iff.mp hK' ⟨(z.val.fst, z.val.snd), z.property⟩
 
 /-- A set `K'` in the range of `j` has its trace on `B'` in the range of
 `ContinuousMap.restrictProdSubtype j hB`. -/
@@ -397,9 +413,9 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_restrictProdSubtype_com
         (mapsTo_compl_of_preimage_subset hK'.subset)) := by
     refine (TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap ..).trans (Eq.trans ?_
       (TopTriple.ofSubsetInnerPairMap_comp_innerPair_map_ofSubsetMap ..).symm)
-    -- Both sides are `j` after the restriction of `id × val`
-    -- (`ContinuousMap.subtypeVal_comp_restrictProdSubtype`).
+    -- Both sides are `j` after the restriction of `id × val`.
     congr 1
+    rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp, ContinuousMap.subtypeVal_comp_restrictProdSubtype]
   -- Unfold the carried cross product and cancel the cross product of the pairs.
   refine (congrArg (· ≫ _) (singularHomologyCrossComplUnionOfIsOpenEmbedding_def ..)).trans ?_
   simp only [Category.assoc]
@@ -505,9 +521,8 @@ theorem singularHomologyCrossComplUnionOfIsOpenEmbedding_comp_singularHomologyδ
   have hid : MapsTo (𝟙 (TopCat.of X)) Pᶜ Pᶜ := fun _ hx ↦ hx
   have hm : MapsTo (TopCat.codRestrict (TopCat.ofHom (ContinuousMap.subtypeVal B)) (Qᶜ ∪ B)
         fun y ↦ mem_union_right _ y.property)
-      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) (Subtype.val ⁻¹' Qᶜ) := fun y hy ↦ by
-    rw [mem_preimage, TopCat.coe_codRestrict_apply]
-    exact (union_empty _).subset hy
+      ((((↑) : B → Y) ⁻¹' Q)ᶜ ∪ ∅) (Subtype.val ⁻¹' Qᶜ) :=
+    (TopCat.mapsTo_codRestrict_iff _ _ _).2 fun _ hy ↦ (union_empty _).subset hy
   -- The maps of pairs on `X × B` into the inner pair of the triple of `X × Y` agree.
   have hE₂ : TopPair.ofSubsetMap (𝟙 (TopCat.of X) ⊗ₘ _)
         (TopCat.mapsTo_tensorHom_preimage_union (A := Pᶜ) (A' := Pᶜ) _ _ hid hm) ≫
