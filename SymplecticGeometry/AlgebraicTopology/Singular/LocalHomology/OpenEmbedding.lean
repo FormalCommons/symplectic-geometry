@@ -191,33 +191,28 @@ theorem isIso_localHomologyMap_of_isZero_diff_range (j : C(M, N)) (hj : IsOpenEm
     have hU : IsOpen ((T \ range j)ᶜ : Set N) := by
       rw [compl_sdiff]
       exact hj.isOpen_range.union hT.isOpen_compl
-    have hjA (x : M) : (TopCat.codRestrict (TopCat.ofHom j) _ hA x : N) = j x :=
-      TopCat.coe_codRestrict_apply (TopCat.ofHom j) _ hA x
-    have hf : IsOpenEmbedding (TopCat.codRestrict (TopCat.ofHom j) _ hA) :=
-      .of_comp _ hU.isOpenEmbedding_subtypeVal (by rwa [show Subtype.val ∘ _ = ⇑j from funext hjA])
-    have hC : MapsTo (TopCat.codRestrict (TopCat.ofHom j) _ hA) (Sᶜ : Set (TopCat.of M))
-        (Subtype.val ⁻¹' (Tᶜ : Set (TopCat.of N))) := fun x hx ↦ by
-      rw [mem_preimage, hjA]
-      exact hB hx
-    have hTf : (Subtype.val ⁻¹' (Tᶜ : Set (TopCat.of N)))ᶜ ⊆
-        range (TopCat.codRestrict (TopCat.ofHom j) _ hA) := by
-      intro x hx
-      obtain ⟨y, hy⟩ : x.val ∈ range j := by
-        by_contra hxj
-        exact x.property ⟨not_not.1 hx, hxj⟩
-      exact ⟨y, Subtype.ext ((hjA y).trans hy)⟩
-    have := TopPair.isIso_singularHomologyMap_ofSubsetMap_of_isOpenEmbedding R
-      (f := TopCat.codRestrict (TopCat.ofHom j) _ hA)
-      (S := (Sᶜ : Set (TopCat.of M))) (T := Subtype.val ⁻¹' (Tᶜ : Set (TopCat.of N)))
-      hf hC (fun x hx hxS ↦ hx (by rw [hjA]; exact h.superset hxS))
-      (hT.isOpen_compl.preimage continuous_subtypeVal) hTf k
+    -- `j`, corestricted to the open set `(T ∖ j(M))ᶜ`, is an open embedding whose image contains
+    -- the closed set `T` of that subspace, so Tau Ceti's excision applies to it.
+    let g : C(M, ((T \ range j)ᶜ : Set N)) := (TopCat.ofHom j).hom.codRestrict _ hA
+    have hgj : Subtype.val ∘ g = j := funext fun x ↦ by
+      rw [Function.comp_apply, ContinuousMap.coe_codRestrict_apply, TopCat.hom_ofHom]
+    have hg : IsOpenEmbedding g := .of_comp _ hU.isOpenEmbedding_subtypeVal (by rw [hgj]; exact hj)
+    have hg' := isIso_localHomologyMap R g hg (S := S) (T := Subtype.val ⁻¹' T)
+      (by rw [← h, ← preimage_comp, hgj]) (hT.preimage continuous_subtypeVal) (fun x hx ↦ by
+        obtain ⟨y, hy⟩ : x.val ∈ range j := by
+          by_contra hxj
+          exact x.property ⟨hx, hxj⟩
+        exact ⟨y, Subtype.ext ((congrFun hgj y).trans hy)⟩) k
+    rw [localHomologyMap_def] at hg'
     have he : TopTriple.ofSubsetInnerPairMap hsub (TopCat.ofHom j) hA hB =
-        TopPair.ofSubsetMap (TopCat.codRestrict (TopCat.ofHom j) _ hA) hC ≫
-          (TopPair.ofSubsetPreimageValIso hsub).hom := by
-      rw [← TopTriple.ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv hsub, Category.assoc,
+        TopPair.ofSubsetMap (TopCat.codRestrict (TopCat.ofHom j) _ hA) (fun y hy ↦ by
+          rw [mem_preimage, TopCat.coe_codRestrict_apply]
+          exact hB hy) ≫ (TopPair.ofSubsetPreimageValIso hsub).hom := by
+      rw [← TopTriple.ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv, Category.assoc,
         Iso.inv_hom_id, Category.comp_id]
     rw [he, TopPair.singularHomologyMap_comp]
-    infer_instance
+    simp only [TopCat.codRestrict_def]
+    exact IsIso.comp_isIso' hg' inferInstance
   have := TopTriple.isIso_singularHomologyMap_innerToTotal_of_isZero
     (TopTriple.ofSubset hsub) R k hk hk'
   have hcomp : localHomologyMap R j h.subset k ≫ TopPair.singularHomologyMap
