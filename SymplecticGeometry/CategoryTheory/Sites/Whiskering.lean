@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 
 /-!
 # Composing a sheaf with a functor: whiskering, composites, and internal homs
@@ -41,7 +42,8 @@ the two ways of currying agree up to the associator of `A`.
   `(sheafCompose J (ihom (𝟙_ A))).obj F ≅ F`, with its action on sections of a sheaf of modules
   (`CategoryTheory.Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply`).
 * `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit`: for `e : L ≅ 𝟙_ A`, the isomorphism
-  `(sheafCompose J (ihom L)).obj F ≅ F`.
+  `(sheafCompose J (ihom L)).obj F ≅ F`, which evaluates sections of a sheaf of modules at `e⁻¹ 1`
+  (`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply`).
 * `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`: the isomorphism of functors
   `sheafCompose J (ihom (x ⊗ y)) ≅ sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y)`, whose
   component at a sheaf `F` and an object `U` is `MonoidalClosed.ihomCurryIso x y (F.obj.obj U)`,
@@ -402,6 +404,17 @@ theorem sheafComposeIhomUnitIso_hom_hom_app_apply (F : Sheaf J (ModuleCat.{w} R)
     (sheafComposeIhomUnitIso F).hom.hom.app U φ =
       (φ : ModuleCat.of R R ⟶ F.obj.obj U).hom 1 :=
   (rfl)
+
+/-- For a sheaf of `R`-modules and an isomorphism `e : L ≅ R`, the identification
+`sheafComposeIhomIsoOfIsoUnit e F` of `Hom(L, F)` with `F` maps a section `φ : L ⟶ F(U)` to
+`φ (e⁻¹ 1)`. -/
+theorem sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply {L : ModuleCat.{w} R}
+    (e : L ≅ 𝟙_ (ModuleCat.{w} R)) [J.HasSheafCompose (ihom L)] (F : Sheaf J (ModuleCat.{w} R))
+    (U : Cᵒᵖ) (φ : ((sheafCompose J (ihom L)).obj F).obj.obj U) :
+    (sheafComposeIhomIsoOfIsoUnit e F).hom.hom.app U φ =
+      (φ : L ⟶ F.obj.obj U).hom (e.inv.hom (1 : R)) := by
+  rw [sheafComposeIhomIsoOfIsoUnit_hom_hom_app, ConcreteCategory.comp_apply]
+  exact ModuleCat.pre_app_hom_apply e.inv _ φ 1
 
 end ModuleCat
 

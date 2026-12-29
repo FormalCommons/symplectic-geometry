@@ -6,9 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Iso
+public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.BaseChangeIsoUnit
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.ZeroDim
+import SymplecticGeometry.Topology.Sheaves.Compose
 
 /-!
 # The stalk isomorphism of a slice whose normal space has dimension zero
@@ -36,6 +39,16 @@ the stalk map `ψ` is the inverse of the map of local homology of the inclusion 
 (`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior`),
 and the product chart after `d ↦ (0, d)` is that inclusion
 (`IsNormalSliceChart.localHomologyMap_prodMk_comp_localHomologyProductChartIso_hom`).
+
+With the charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` on `C`, the slice isomorphism
+`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` is then made of canonical maps
+(`SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso_eq_of_finrank_eq_zero`): the
+identification `CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit` of `Hom_k(k ⊗ o_F, -)` with the
+identity, through `TauCeti.baseChangeOrientationModuleIsoUnit : k ⊗ o_F ≅ k`, followed by
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inclusion. Both sides
+are compared on stalks at interior points (`SymplecticGeometry.orientationSheaf_hom_ext`), where
+`SymplecticGeometry.IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads the
+left side through the stalk isomorphism computed above.
 
 ## References
 
@@ -150,6 +163,70 @@ theorem orientationSheafStalkEquiv_apply_of_finrank_eq_zero (hF : finrank ℝ F 
   -- the two sides write the point `y` of `T°` differently: as the restriction of the inclusion
   -- to the interiors applied to `y`, and with its membership proof `hyT`
   rfl
+
+end IsNormalCoordinate
+
+namespace IsNormalCoordinate
+
+variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+  {T : Type w} [TopologicalSpace T] [ChartedSpace H T] [T2Space T]
+  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E H'}
+  {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {ν : T → F} {C : Set T} (h : IsNormalCoordinate I I' ν C)
+
+variable (k : Type w) [CommRing k]
+
+/-- **The slice isomorphism when the normal space has dimension zero.** Let `C` be the slice of a
+normal coordinate `ν : T → F` with `dim F = 0`, with `T` and `C` charted on the same space `E`
+and `C` charted by `IsNormalCoordinate.chartedSpace`, and let `hC` say that the inclusion
+`C → T` is a local homeomorphism, which holds since `C` is open
+(`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`). Then
+`IsNormalCoordinate.sliceOrientationSheafIso` is the identification
+`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit` of `Hom_k(k ⊗ o_F, -)` with the identity, given
+by `TauCeti.baseChangeOrientationModuleIsoUnit : k ⊗ o_F ≅ k`, followed by
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the inclusion. -/
+theorem sliceOrientationSheafIso_eq_of_finrank_eq_zero (hF : finrank ℝ F = 0)
+    (hC : IsLocalHomeomorph (ContinuousMap.subtypeVal C)) :
+    letI := h.chartedSpace
+    h.sliceOrientationSheafIso k =
+      Sheaf.sheafComposeIhomIsoOfIsoUnit (baseChangeOrientationModuleIsoUnit F k) _ ≪≫
+        orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I (ContinuousMap.subtypeVal C) hC := by
+  let := h.chartedSpace
+  refine Iso.ext (orientationSheaf_hom_ext k C I' fun y ↦
+    ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_))
+  -- the right side on stalks evaluates the linear map `k ⊗ o_F → (orientationSheaf k T I)_y` read
+  -- from `s` at the generator `u` of coordinate `1`
+  rw [stalkFunctor_map_sliceOrientationSheafIso_hom, Iso.trans_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ModuleCat.hom_comp,
+    LinearMap.comp_apply,
+    TopCat.Presheaf.stalkFunctor_map_sheafComposeIhomIsoOfIsoUnit_hom_hom_apply,
+    baseChangeOrientationModuleIsoUnit_inv, ModuleCat.hom_ofHom, LinearEquiv.coe_toLinearMap]
+  -- the left side is the `n` with `Φ (f u) = u ⊗ n`, and in dimension zero `Φ m = u ⊗ ψ m`
+  have key := Invertible.apply_linearMapEquivOfEquivTensor
+    (h.orientationSheafStalkEquiv k (y : C) ((h.mem_interior_iff _).1 y.property) y.property)
+    (((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (X := TopCat.of C) (y : C)
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k T I)).presheaf).hom s ≫
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))
+        (orientationSheaf k T I) (y : C)).inv).hom)
+    ((baseChangeOrientationModuleEquivSelf F k).symm 1)
+  rw [h.orientationSheafStalkEquiv_apply_of_finrank_eq_zero k hF hC] at key
+  -- cancel `u ⊗ -` by the coordinate of `u` and `k ⊗ N ≅ N`
+  have hn := congrArg (fun z ↦ TensorProduct.lid k _
+    ((baseChangeOrientationModuleEquivSelf F k).toLinearMap.rTensor _ z)) key
+  simp only [LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
+    TensorProduct.lid_tmul, one_smul] at hn
+  rw [← hn]
+  -- `exact`: the stalk isomorphism of the pullback and its inverse meet only after unfolding the
+  -- composites of `ModuleCat`, which `rw` cannot do here
+  exact congrArg (ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+      (X := TopCat.of C) (y : C)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I (ContinuousMap.subtypeVal C)
+          hC).hom.hom))
+    (Iso.inv_hom_id_apply (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+      (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I) (y : C)) _)
 
 end IsNormalCoordinate
 

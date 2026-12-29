@@ -364,6 +364,20 @@ theorem stalkCompIso_hom_stalkFunctor_map_sheafCompose_map_pre_app_hom_apply
     stalkFunctor_map_sheafCompose_map_app_hom_comp_stalkCompIso_hom, ConcreteCategory.comp_apply]
   exact ModuleCat.pre_app_hom_apply u _ _ l
 
+open MonoidalCategory in
+/-- Read the stalk at `x` of `Hom(L, F)` as `Hom(L, F_x)` through `stalkCompIso`. For an
+isomorphism `e : L ≅ k`, the stalk map at `x` of
+`CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e F : Hom(L, F) ≅ F` evaluates at `e⁻¹ 1`. -/
+theorem stalkFunctor_map_sheafComposeIhomIsoOfIsoUnit_hom_hom_apply (e : L ≅ 𝟙_ (ModuleCat.{u} k))
+    [(Opens.grothendieckTopology X).HasSheafCompose (ihom L)] (F : X.Sheaf (ModuleCat.{u} k))
+    (s : ↑(stalk (F.presheaf ⋙ ihom L) x)) :
+    (stalkFunctor _ x).map (CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit e F).hom.hom s =
+      ((stalkCompIso (ihom L) x F.presheaf).hom s).hom (e.inv.hom 1) := by
+  obtain ⟨U, hx, φ, rfl⟩ := exists_germ_eq ((sheafCompose _ (ihom L)).obj F).obj s
+  rw [stalkFunctor_map_germ_apply,
+    CategoryTheory.Sheaf.sheafComposeIhomIsoOfIsoUnit_hom_hom_app_apply]
+  exact (stalkCompIso_ihom_hom_germ_apply x L F.presheaf U hx φ _).symm
+
 end Ihom
 
 section IhomTensorPre
