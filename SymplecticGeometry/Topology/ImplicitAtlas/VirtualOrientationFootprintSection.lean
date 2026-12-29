@@ -101,9 +101,9 @@ unique since that projection is bijective over `V_I`
 noncomputable def virtualOrientationSheafFootprintSection (I : Finset A)
     (t : ToType ((𝒜.chartOrientationSheaf k I).obj.obj (op ⊤))) :
     ToType ((𝒜.virtualOrientationSheaf k).obj.obj
-      (op (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)))) :=
-  have := 𝒜.isIso_virtualOrientationSheafπ_hom_app k I ⟨_, 𝒜.isOpen_footprint I⟩ subset_rfl
-  inv ((𝒜.virtualOrientationSheafπ k I).hom.app (op ⟨_, 𝒜.isOpen_footprint I⟩))
+      (op (𝒜.footprintOpens I : Opens (TopCat.of X)))) :=
+  have := 𝒜.isIso_virtualOrientationSheafπ_hom_app k I (𝒜.footprintOpens I) subset_rfl
+  inv ((𝒜.virtualOrientationSheafπ k I).hom.app (op (𝒜.footprintOpens I)))
     ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t)
 
 /-- The image under `virtualOrientationSheafπ 𝒜 k I` of the section of the virtual orientation
@@ -112,10 +112,10 @@ restriction of `t` to the preimage of `V_I`. -/
 theorem virtualOrientationSheafπ_hom_app_virtualOrientationSheafFootprintSection (I : Finset A)
     (t : ToType ((𝒜.chartOrientationSheaf k I).obj.obj (op ⊤))) :
     (𝒜.virtualOrientationSheafπ k I).hom.app
-        (op (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)))
+        (op (𝒜.footprintOpens I : Opens (TopCat.of X)))
         (𝒜.virtualOrientationSheafFootprintSection k I t) =
       (𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t := by
-  have := 𝒜.isIso_virtualOrientationSheafπ_hom_app k I ⟨_, 𝒜.isOpen_footprint I⟩ subset_rfl
+  have := 𝒜.isIso_virtualOrientationSheafπ_hom_app k I (𝒜.footprintOpens I) subset_rfl
   rw [virtualOrientationSheafFootprintSection]
   exact IsIso.inv_hom_id_apply _ _
 
@@ -146,7 +146,7 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
     (W : Opens (TopCat.of X)) (hWI : (W : Set X) ⊆ 𝒜.footprint I) :
     (𝒜.virtualOrientationSheafπ k I).hom.app (op W)
         ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hWI : W ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+          (homOfLE hWI : W ⟶ 𝒜.footprintOpens I).op
           (𝒜.virtualOrientationSheafFootprintSection k I t)) =
       (𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t :=
   𝒜.virtualOrientationSheafπ_hom_app_map_of_hom_app_eq k I hWI _ t
@@ -158,9 +158,9 @@ section `t` of `chartOrientationSheaf 𝒜 k I` if and only if its image under
 theorem eq_virtualOrientationSheafFootprintSection_iff (I : Finset A)
     (t : ToType ((𝒜.chartOrientationSheaf k I).obj.obj (op ⊤)))
     (s : ToType ((𝒜.virtualOrientationSheaf k).obj.obj
-      (op (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X))))) :
+      (op (𝒜.footprintOpens I : Opens (TopCat.of X))))) :
     s = 𝒜.virtualOrientationSheafFootprintSection k I t ↔
-      (𝒜.virtualOrientationSheafπ k I).hom.app (op ⟨_, 𝒜.isOpen_footprint I⟩) s =
+      (𝒜.virtualOrientationSheafπ k I).hom.app (op (𝒜.footprintOpens I)) s =
         (𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t := by
   rw [← virtualOrientationSheafπ_hom_app_virtualOrientationSheafFootprintSection,
     (𝒜.virtualOrientationSheafπ_hom_app_bijective k I _ subset_rfl).injective.eq_iff]
@@ -175,11 +175,11 @@ theorem stalkFunctor_map_virtualOrientationSheafπ_germ_virtualOrientationSheafF
     (hx : x ∈ 𝒜.footprint I) :
     (Presheaf.stalkFunctor (ModuleCat.{w} k) x).map (𝒜.virtualOrientationSheafπ k I).hom
         ((𝒜.virtualOrientationSheaf k).presheaf.germ
-          (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)) x hx
+          (𝒜.footprintOpens I : Opens (TopCat.of X)) x hx
           (𝒜.virtualOrientationSheafFootprintSection k I t)) =
       ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
           (𝒜.chartOrientationSheaf k I)).presheaf.germ
-          (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)) x hx
+          (𝒜.footprintOpens I : Opens (TopCat.of X)) x hx
         ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op t) := by
   rw [Presheaf.stalkFunctor_map_germ_apply,
     virtualOrientationSheafπ_hom_app_virtualOrientationSheafFootprintSection]
@@ -200,7 +200,7 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
     (hWK : (W : Set X) ⊆ 𝒜.footprint K) :
     (𝒜.virtualOrientationSheafπ k K).hom.app (op W)
         ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hWI : W ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+          (homOfLE hWI : W ⟶ 𝒜.footprintOpens I).op
           (𝒜.virtualOrientationSheafFootprintSection k I tI)) =
       (𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op tK := by
   -- `W` as the image in `X` of the top open of `W`, over which the comparison lemmas are stated
@@ -211,14 +211,14 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
     exact hWI y.property
   have H : (𝒜.virtualOrientationSheafπ k K).hom.app (op W')
         ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+          (homOfLE hW'I : W' ⟶ 𝒜.footprintOpens I).op
           (𝒜.virtualOrientationSheafFootprintSection k I tI)) =
       (𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op tK := by
     -- the image under `π_I` of the restriction to `W'` of the section attached to `t_I`, as a
     -- section of `ι_I_* 𝓛_I` (`TopCat.Sheaf.pushforward_obj_obj_obj`, true by definition)
     have hI : (𝒜.virtualOrientationSheafπ k I).hom.app (op W')
         ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+          (homOfLE hW'I : W' ⟶ 𝒜.footprintOpens I).op
           (𝒜.virtualOrientationSheafFootprintSection k I tI)) =
         eqToHom (Sheaf.pushforward_obj_obj_obj
             (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I))) (𝒜.chartOrientationSheaf k I)
@@ -231,7 +231,7 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
         W hWI hWK))
       (eqToHom (W.sheafRestrict_obj_obj_obj' (𝒜.virtualOrientationSheaf k) ⊤).symm
         ((𝒜.virtualOrientationSheaf k).obj.map
-          (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+          (homOfLE hW'I : W' ⟶ 𝒜.footprintOpens I).op
           (𝒜.virtualOrientationSheafFootprintSection k I tI)))
     simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
       ConcreteCategory.comp_apply] at hs
@@ -250,7 +250,7 @@ theorem virtualOrientationSheafπ_hom_app_map_virtualOrientationSheafFootprintSe
     -- the composite `eqToHom` is between the sections of `ι_K_* 𝓛_K` over `W'` and those of
     -- `𝓛_K` over the preimage of `W'`, equal by definition
     exact eqToHom_apply_self _ _
-  rw [← Functor.map_map_apply _ (homOfLE hW'I : W' ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+  rw [← Functor.map_map_apply _ (homOfLE hW'I : W' ⟶ 𝒜.footprintOpens I).op
     (homOfLE hWW').op]
   exact 𝒜.virtualOrientationSheafπ_hom_app_map_of_hom_app_eq k K hWW' _ tK H
 
@@ -268,17 +268,17 @@ theorem map_virtualOrientationSheafFootprintSection_inf_eq
     (ht : 𝒜.IsCompatibleChartSectionFamily k t)
     (I J : Finset A) :
     (𝒜.virtualOrientationSheaf k).obj.map
-        (homOfLE inf_le_left : (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ ⊓
-          ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ : Opens (TopCat.of X)) ⟶
-            ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+        (homOfLE inf_le_left : (𝒜.footprintOpens I ⊓
+          𝒜.footprintOpens J : Opens (TopCat.of X)) ⟶
+            𝒜.footprintOpens I).op
         (𝒜.virtualOrientationSheafFootprintSection k I (t I)) =
       (𝒜.virtualOrientationSheaf k).obj.map
-        (homOfLE inf_le_right : (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ ⊓
-          ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ : Opens (TopCat.of X)) ⟶
-            ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩).op
+        (homOfLE inf_le_right : (𝒜.footprintOpens I ⊓
+          𝒜.footprintOpens J : Opens (TopCat.of X)) ⟶
+            𝒜.footprintOpens J).op
         (𝒜.virtualOrientationSheafFootprintSection k J (t J)) := by
   let U : Opens (TopCat.of X) :=
-    ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ ⊓ ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩
+    𝒜.footprintOpens I ⊓ 𝒜.footprintOpens J
   have hK : (U : Set X) ⊆ 𝒜.footprint (I ∪ J) :=
     𝒜.footprint_inter_footprint_subset_footprint_union I J
   rw [isCompatibleChartSectionFamily_def] at ht

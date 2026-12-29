@@ -87,7 +87,7 @@ theorem bijective_smul_germ_virtualOrientationSheafFootprintSection (I : Finset 
       c • (𝒜.chartOrientationSheaf k I).presheaf.germ ⊤ y trivial t)
     {x : X} (hx : x ∈ 𝒜.footprint I) :
     Function.Bijective fun c : k ↦ c • (𝒜.virtualOrientationSheaf k).presheaf.germ
-      (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)) x hx
+      (𝒜.footprintOpens I : Opens (TopCat.of X)) x hx
       (𝒜.virtualOrientationSheafFootprintSection k I t) := by
   have := 𝒜.isIso_stalkFunctor_map_virtualOrientationSheafπ k I hx
   rw [← (ConcreteCategory.bijective_of_isIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
@@ -124,7 +124,7 @@ attached to `t I`
 noncomputable def virtualOrientationSheafIsoOfChartSection :
     (constantSheaf (Opens.grothendieckTopology (TopCat.of X)) (ModuleCat.{w} k)).obj
         (ModuleCat.of k k) ≅ 𝒜.virtualOrientationSheaf k :=
-  Sheaf.constantSheafIsoOfIsCompatible 𝒜.toCore.iSup_footprint_eq_top
+  Sheaf.constantSheafIsoOfIsCompatible 𝒜.toCore.iSup_footprintOpens_eq_top
     (s := fun I ↦ 𝒜.virtualOrientationSheafFootprintSection k I (t I))
     (fun I J ↦ 𝒜.map_virtualOrientationSheafFootprintSection_inf_eq k t ht I J)
     (fun I _ hx ↦
@@ -140,7 +140,7 @@ theorem virtualOrientationSheafIsoOfChartSection_hom_hom_app_toSheafify_app (I :
         ((toSheafify (Opens.grothendieckTopology (TopCat.of X))
           ((Functor.const _).obj (ModuleCat.of k k))).app (op W) c) =
       c • (𝒜.virtualOrientationSheaf k).obj.map
-        (homOfLE hW : W ⟶ ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩).op
+        (homOfLE hW : W ⟶ 𝒜.footprintOpens I).op
         (𝒜.virtualOrientationSheafFootprintSection k I (t I)) :=
   Sheaf.constantSheafIsoOfIsCompatible_hom_hom_app_toSheafify_app _ _ _ (homOfLE hW).le c
 
