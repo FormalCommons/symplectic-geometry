@@ -611,8 +611,8 @@ Ceti's* says why it is not Tau Ceti's `TauCeti.ProjectiveBundle`):
   spanned by $v_1+tv_2$, $t\in[0,1]$
   (`homotopic_inlCompl_comp_inlRetraction`, `inlHomotopyEquiv`).
 
-The file imports *Symplectic vector bundles*'
-`Topology/VectorBundle/ZeroSet.lean`, for the closedness of zero sets.
+Closedness of zero sets is Tau Ceti's `Continuous.isClosed_setOf_snd_eq_zero`,
+in `TauCeti/Topology/VectorBundle/ZeroSection.lean`, which this file imports.
 
 The instance `FiberBundle.compactSpace_totalSpace`, compactness of the total
 space of a fibre bundle with compact fibre over a compact base, is Tau Ceti's,
