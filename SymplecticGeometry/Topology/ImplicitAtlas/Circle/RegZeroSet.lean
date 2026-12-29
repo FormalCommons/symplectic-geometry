@@ -20,7 +20,9 @@ sheaves of `𝒜` are built from (`SymplecticGeometry.Topology.ImplicitAtlas.Ori
 and proves the squares that relate them, so that each `z` can be read as a map of the atlas `𝒜`
 to itself over the homeomorphism `z • · : X → X`. Each restriction is again an action of the
 circle, a monoid hom `Circle →* (S ≃ₜ S)` given by `MonoidHom.restrictHomeomorph`; the inverse of
-the homeomorphism at `z` is the one at `z⁻¹`.
+the homeomorphism at `z` is the one at `z⁻¹`. Each action is jointly continuous
+(`continuous_regLocusCircleAct`, `continuous_regZeroSetCircleAct`,
+`continuous_regLocusSliceCircleAct`, `continuous_regZeroSetSliceCircleAct`).
 
 * `SymplecticGeometry.CircleEquivariantAtlas.regLocusCircleAct`: the action on `X_I^reg`, which
   commutes with the action of `Γ_I` (`regLocusCircleAct_regLocusAct`).
@@ -92,6 +94,11 @@ theorem coe_regLocusCircleAct_apply (I : Finset A) (z : Circle) (x : 𝒜.regLoc
     (𝒮.regLocusCircleAct I z x : T I) = 𝒮.circleAct I z x :=
   MonoidHom.restrictHomeomorph_apply_coe _ _ _ _ _
 
+/-- The action of the circle on `X_I^reg` is jointly continuous. -/
+theorem continuous_regLocusCircleAct (I : Finset A) :
+    Continuous fun q : Circle × 𝒜.regLocus I ↦ 𝒮.regLocusCircleAct I q.1 q.2 :=
+  MonoidHom.continuous_restrictHomeomorph (𝒮.continuous_circleAct I) _ _
+
 /-- The actions of the circle and of `Γ_I` on `X_I^reg` commute. -/
 theorem regLocusCircleAct_regLocusAct (I : Finset A) (z : Circle) (g : (α : I) → Γ α)
     (x : 𝒜.regLocus I) :
@@ -119,6 +126,11 @@ noncomputable def regZeroSetCircleAct (I : Finset A) :
 theorem coe_regZeroSetCircleAct_apply (I : Finset A) (z : Circle) (x : 𝒜.regZeroSet I) :
     (𝒮.regZeroSetCircleAct I z x : 𝒜.regLocus I) = 𝒮.regLocusCircleAct I z x :=
   MonoidHom.restrictHomeomorph_apply_coe _ _ _ _ _
+
+/-- The action of the circle on `Z_I` is jointly continuous. -/
+theorem continuous_regZeroSetCircleAct (I : Finset A) :
+    Continuous fun q : Circle × 𝒜.regZeroSet I ↦ 𝒮.regZeroSetCircleAct I q.1 q.2 :=
+  MonoidHom.continuous_restrictHomeomorph (𝒮.continuous_regLocusCircleAct I) _ _
 
 /-- The actions of the circle and of `Γ_I` on `Z_I` commute. -/
 theorem regZeroSetCircleAct_restrictAction (I : Finset A) (z : Circle) (g : (α : I) → Γ α)
@@ -157,7 +169,7 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
   {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
   [ContinuousSMul Circle X] (𝒮 : CircleEquivariantAtlas 𝒜)
 
@@ -171,6 +183,22 @@ theorem ofHom_subtypeVal_comp_regLocusCircleAct (I : Finset A) (z : Circle) :
   ext x
   simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, ContinuousMap.subtypeVal_apply,
     Homeomorph.coe_toContinuousMap, coe_regZeroSetCircleAct_apply]
+
+end
+
+/-! The squares that go down to the base `X` also ask `X` to live in the universe of the
+thickenings. -/
+
+section
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
+  [ContinuousSMul Circle X] (𝒮 : CircleEquivariantAtlas 𝒜)
 
 /-- The action of `z` on `Z_I` lies over its action on `X`: `z` followed by the map `Z_I → X` is
 the map `Z_I → X` followed by `z • ·`. -/
@@ -252,6 +280,12 @@ theorem coe_regLocusSliceCircleAct_apply {I J : Finset A} (h : I ⊆ J) (z : Cir
     (𝒮.regLocusSliceCircleAct h z y : 𝒜.regLocus J) = 𝒮.regLocusCircleAct J z y :=
   MonoidHom.restrictHomeomorph_apply_coe _ _ _ _ _
 
+/-- For `I ⊆ J`, the action of the circle on the slice of `X_J^reg` over `X_I^reg` is jointly
+continuous. -/
+theorem continuous_regLocusSliceCircleAct {I J : Finset A} (h : I ⊆ J) :
+    Continuous fun q : Circle × 𝒜.regLocusSlice h ↦ 𝒮.regLocusSliceCircleAct h q.1 q.2 :=
+  MonoidHom.continuous_restrictHomeomorph (𝒮.continuous_regLocusCircleAct J) _ _
+
 /-- For `I ⊆ J`, the footprint map of the slice of `X_J^reg` over `X_I^reg` intertwines the
 actions of the circle on the slice and on `X_I^reg`. -/
 theorem regLocusSliceFootprint_regLocusSliceCircleAct {I J : Finset A} (h : I ⊆ J) (z : Circle)
@@ -328,6 +362,12 @@ theorem coe_regZeroSetSliceCircleAct_apply {I J : Finset A} (h : I ⊆ J) (z : C
     (x : 𝒜.regZeroSetSlice h) :
     (𝒮.regZeroSetSliceCircleAct h z x : 𝒜.regZeroSet J) = 𝒮.regZeroSetCircleAct J z x :=
   MonoidHom.restrictHomeomorph_apply_coe _ _ _ _ _
+
+/-- For `I ⊆ J`, the action of the circle on the part `W_IJ` of `Z_J` over `X_I^reg` is jointly
+continuous. -/
+theorem continuous_regZeroSetSliceCircleAct {I J : Finset A} (h : I ⊆ J) :
+    Continuous fun q : Circle × 𝒜.regZeroSetSlice h ↦ 𝒮.regZeroSetSliceCircleAct h q.1 q.2 :=
+  MonoidHom.continuous_restrictHomeomorph (𝒮.continuous_regZeroSetCircleAct J) _ _
 
 /-- For `I ⊆ J`, the footprint map `W_IJ → Z_I` intertwines the actions of the circle on `W_IJ`
 and on `Z_I`. -/
