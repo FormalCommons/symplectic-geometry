@@ -21,6 +21,9 @@ in this cone. This file shows that, when `Eᵤ` is finite-dimensional, a continu
 `Eₛ × Eᵤ` that sends this cone into the cone of slope `S'`, and sends no vector `v` of the first
 cone with `v.2 ≠ 0` to one whose second component vanishes, maps such a graph onto the graph of
 a linear map of norm at most `S'`. This is the linear step of the graph transform in the λ-lemma.
+It also says when `D` maps the graph of `τ` onto the graph of a given `τ'`, and shows that the
+image graph depends continuously on `(D, τ)`: maps near `D` send graphs near that of `τ` onto
+graphs near the image graph, when `Eᵤ` is finite-dimensional.
 
 ## Main definitions
 
@@ -39,12 +42,16 @@ a linear map of norm at most `S'`. This is the linear step of the graph transfor
   larger target slope.
 * `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`: a map that sends the cone of slope `S` into
   that of slope `S'`, as above, maps graphs of slope at most `S` onto graphs of slope at most `S'`.
+* `ContinuousLinearMap.map_range_prod_eq_range_prod_of_surjective`: `D` maps the graph of `τ`
+  onto the graph of `τ'` when `u ↦ (D (τ u, u)).2` is surjective and `τ'` sends
+  `(D (τ u, u)).2` to `(D (τ u, u)).1` for every `u`.
 * `ContinuousLinearMap.map_range_prod_eq_range_prod_iff`: for `Eᵤ` finite-dimensional, `D` maps
   the graph of `τ` onto the graph of `τ'` exactly when `u ↦ (D (τ u, u)).2` is invertible and `τ'`
   sends `(D (τ u, u)).2` to `(D (τ u, u)).1` for every `u`.
-* `ContinuousLinearMap.eventually_map_range_prod_eq_and_tendsto`: if `D` maps the graph of `τ`
-  onto the graph of `τ'`, then maps `Dₐ → D` map the graphs of slopes `τₐ → τ` onto graphs of
-  slopes `τₐ' → τ'`, along any filter.
+* `ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto`: for `Eᵤ`
+  finite-dimensional, if `D` maps the graph of `τ` onto the graph of `τ'`, and `Dₐ → D` and
+  `τₐ → τ` along a filter `l`, then eventually along `l` the map `Dₐ` sends the graph of `τₐ` onto
+  the graph of some `τₐ'`, where `τₐ' → τ'` along `l`.
 
 The last result is proved by conjugating with the swap of the factors and applying Tau Ceti's
 `TauCeti.HadamardPerron.continuousAt_slopeTransform`, which is stated for graphs over the first
@@ -114,6 +121,24 @@ theorem MapsConeGraphs.mono {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S S' T T'
   mapsConeGraphs_def.2 fun _ hτ ↦
     (hD.exists_map_range_prod_eq (hτ.trans hT)).imp fun _ h ↦ ⟨h.1.trans hT', h.2⟩
 
+/-- If the map `u ↦ (D (τ u, u)).2` of `Eᵤ` is surjective and `τ'` sends `(D (τ u, u)).2` to
+`(D (τ u, u)).1` for every `u`, then the continuous linear map `D` of `Eₛ × Eᵤ` maps the graph
+`{(τ u, u)}` of `τ` onto the graph `{(τ' w, w)}` of `τ'`. -/
+theorem map_range_prod_eq_range_prod_of_surjective {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ}
+    {τ τ' : Eᵤ →L[ℝ] Eₛ} (hA : Function.Surjective (snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ)))
+    (hfst : ∀ u, τ' (D (τ u, u)).2 = (D (τ u, u)).1) :
+    Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
+  set A := snd ℝ Eₛ Eᵤ ∘L D ∘L τ.prod (.id ℝ Eᵤ)
+  have hL : (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
+      (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (A : Eᵤ →ₗ[ℝ] Eᵤ) := by
+    ext u
+    · simp [A, hfst]
+    · simp [A]
+  rw [← LinearMap.range_comp, hL,
+    LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.2 hA)]
+
 /-- Let `Eᵤ` be finite-dimensional, and let `D` be a linear map of `Eₛ × Eᵤ` that maps the cone
 `‖v.1‖ ≤ S ‖v.2‖` into the cone `‖v.1‖ ≤ S' ‖v.2‖` and sends no vector of the first cone with
 `v.2 ≠ 0` to one with `(D v).2 = 0`. Then `D` maps the graph `{(τ u, u)}` of each linear map
@@ -140,13 +165,10 @@ theorem mapsConeGraphs_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S S' : ℝ�
     calc ‖τ' w‖ = ‖(L (e.symm w)).1‖ := by simp [τ']
       _ ≤ S' * ‖(L (e.symm w)).2‖ := hD₁ _ (hcone (e.symm w))
       _ = S' * ‖w‖ := by rw [← he, e.apply_symm_apply]
-  · have hL : (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
-        (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (e : Eᵤ →ₗ[ℝ] Eᵤ) := by
-      ext u
-      · simp [τ', L]
-      · simp [he, L]
-    rw [← LinearMap.range_comp, hL,
-      LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range e.toLinearEquiv)]
+  · refine map_range_prod_eq_range_prod_of_surjective (fun w ↦ ⟨e.symm w, ?_⟩) fun u ↦ ?_
+    · simpa [L] using (he (e.symm w)).symm.trans (e.apply_symm_apply w)
+    · have hu : (D (τ u, u)).2 = e u := by simp [he, L]
+      simp [τ', L, hu]
 
 /-- For `Eᵤ` finite-dimensional, the continuous linear map `D` of `Eₛ × Eᵤ` maps the graph
 `{(τ u, u)}` of `τ` onto the graph `{(τ' w, w)}` of `τ'` exactly when `u ↦ (D (τ u, u)).2` is an
@@ -177,21 +199,14 @@ theorem map_range_prod_eq_range_prod_iff [FiniteDimensional ℝ Eᵤ] {D : Eₛ 
       LinearMap.injective_iff_surjective.2 hsurj
     exact ⟨⟨.ofBijective A (LinearMap.ker_eq_bot.2 hinj) (LinearMap.range_eq_top.2 hsurj),
       ContinuousLinearEquiv.coe_ofBijective _ _ _⟩, hfst⟩
-  · rintro ⟨hA, hfst⟩
-    have hL : (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
-        (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (A : Eᵤ →ₗ[ℝ] Eᵤ) := by
-      ext u
-      · simp [A, hfst]
-      · simp [A]
-    rw [← LinearMap.range_comp, hL,
-      LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.2 hA.surjective)]
+  · exact fun ⟨hA, hfst⟩ ↦ map_range_prod_eq_range_prod_of_surjective hA.surjective hfst
 
 /-- Let `Eᵤ` be finite-dimensional, and let the continuous linear map `D` of `Eₛ × Eᵤ` map the
 graph `{(τ u, u)}` of `τ : Eᵤ →L[ℝ] Eₛ` onto the graph of `τ'`. If `Dₐ → D` and `τₐ → τ` along a
 filter `l`, then eventually along `l` the map `Dₐ` sends the graph of `τₐ` onto the graph of a
 linear map `τₐ'`, where `τₐ' → τ'` along `l`. -/
-theorem eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ Eᵤ] {α : Type*}
-    {l : Filter α} {D : α → Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {D₀ : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ}
+theorem exists_eventually_map_range_prod_eq_and_tendsto [FiniteDimensional ℝ Eᵤ]
+    {α : Type*} {l : Filter α} {D : α → Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {D₀ : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ}
     {τ : α → Eᵤ →L[ℝ] Eₛ} {τ₀ τ₀' : Eᵤ →L[ℝ] Eₛ} (hD : Tendsto D l (𝓝 D₀))
     (hτ : Tendsto τ l (𝓝 τ₀))
     (h₀ : Submodule.map (D₀ : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
