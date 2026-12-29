@@ -267,8 +267,13 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       hm hv
   refine ⟨η₁, hη₁, fun η hη χ hχ z hz T hTb hTs hTa κ _ a ha hpar hidx y hy hyz q hq δ η' g L Φ
     α W hS ↦ ?_⟩
+  -- The components, given for every `k`, are taken along `χ`.
+  have H' := (H hη hχ hz T hTb hTa).2
   obtain ⟨φ, -, r, -, s, t, hdisj, hst, ⟨j, q', hj⟩, n', m', p', -, hpar', hval, hneck⟩ :=
-    (H hη hχ hz T hTb hTa).2 ha hpar hidx hy hyz hq
+    H' (a := fun l k ↦ a l (χ k)) (fun k ↦ ha (χ k))
+      (fun l k ↦ hpar l (χ k)) (fun l k ↦ hidx l (χ k)) (y := fun l k ↦ y l (χ k))
+      (fun l k ↦ hy l (χ k)) (fun l ↦ (hyz l).comp hχ.tendsto_atTop)
+      (fun l ↦ (hq l).comp hχ.tendsto_atTop)
   -- The trees of the components are for the structure of the limit cylinder at `z`.
   have hb₀ (l : κ) : (L l).b₀ = ℓ.curve z.1 :=
     (L l).b₀_eq_curve_of_cylinderCoord_eq hχ.tendsto_atTop (hidx l) (hy l) (hyz l) hℓ

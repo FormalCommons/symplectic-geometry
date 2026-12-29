@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Matrix
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
@@ -188,24 +187,12 @@ theorem eventually_reglueBubbleCrossRatios_snocNone_ne_infty (f : C.Flag) {u : C
   set C' := C.bubbleNode f
   have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
   have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)
-  -- At the base parameters of `C'`, both factors of the denominator on `some u` are nonzero.
-  have hM : Continuous fun P : (((serreGraph C'.data).E → ℂ) × (C'.Flag → ℂ)) ×
-      (Option (K ⊕ M) → Fin 2 → ℂ) ↦
-      C'.branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-        !![1, P.1.1 e; 0, 1]) P.1.2 :=
-    (C'.continuous_branchMatrix_moved _).comp continuous_fst
-  have h01 := C'.eventually_det_markVector_ne_zero hM continuous_snd (v := some u)
-    (i := some (t 0)) (j := some (t 1))
-    (p₀ := ((0, 0), fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o))) (by
-      simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, branchMatrix_mul_one_fin_two] using
-        C'.det_markVector_branchMatrix_zero_ne_zero' _ hy' hZ'
-          (by rw [pointToward_bubbleNode_some_some, pointToward_bubbleNode_some_some]
-              exact ht.ne zero_ne_one))
-  have h23 := C'.eventually_det_markVector_ne_zero hM continuous_snd (v := some u)
-    (i := some (t 2)) (j := none)
-    (p₀ := ((0, 0), fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o))) (by
-      simpa only [Prod.fst_zero, Prod.snd_zero, Pi.zero_apply, branchMatrix_mul_one_fin_two] using
-        C'.det_markVector_branchMatrix_zero_ne_zero' _ hy' hZ' hn)
+  -- Near the base parameters of `C'`, both factors of the denominator on `some u` are nonzero.
+  have h01 := C'.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne _ hy' hZ'
+    (v := some u) (i := some (t 0)) (j := some (t 1)) (by
+      rw [pointToward_bubbleNode_some_some, pointToward_bubbleNode_some_some]
+      exact ht.ne zero_ne_one)
+  have h23 := C'.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne _ hy' hZ' hn
   filter_upwards [(C.tendsto_reglueBubbleParams Z y f).eventually (h01.and h23)] with p hp
   rw [C.reglueBubbleCrossRatios_snocNone_eq_projDiv f y Z p.1.1 p.1.2 p.2 ht, Ne,
     OnePoint.coe_projDiv_coe_eq_infty_iff, crossRatioDen_def, Function.Embedding.snocNone_zero,
