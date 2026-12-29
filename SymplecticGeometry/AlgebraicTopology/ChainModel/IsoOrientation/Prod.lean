@@ -426,7 +426,7 @@ theorem orientationEquiv_prodProdProdComm_orientationProd_tmul {W : PLCell.{u}} 
       (-1 : ℤ) ^ (X.dim b * Y.dim c) •
         (W.prod Y).orientationProd (X.prod Z) (a, c) (b, d)
           (W.orientationProd Y a c (x ⊗ₜ z) ⊗ₜ X.orientationProd Z b d (y ⊗ₜ w)) := by
-  have hZ : Iso.idxIso (𝟙 Z) d = d := by rw [id_idxIso, OrderIso.refl_apply]
+  have hZ := id_idxIso_apply Z d
   have h₁ := inv_prodAssoc_idxIso_apply_mk (X := W.prod X) (a, b) c d
   have h₂ : (Iso.prod (prodRightComm W X Y) (𝟙 Z)).idxIso
       (((((a, b) : (W.prod X).Idx), c) : ((W.prod X).prod Y).Idx), d) =
