@@ -34,11 +34,12 @@ point at a point `w'` of the plumbed domain of a component `v'` that is at no no
 (`TreeCurve.eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios`).
 
 Let `e` go from `u` to `u'`, and take marks `i`, `j` beyond `e` and `k`, `l` beyond its reverse
-`r`, with distinct projections (`TreeCurve.exists_crosses_pointToward_ne`). With the extra point at
-the node, the quadruples `(i, j, k, new)` and `(k, l, i, new)` have cross ratio `∞`
+`r`, with distinct projections (`TreeCurve.exists_crosses_crosses_rev_pointToward_ne`). With the
+extra point at the node, the quadruples `(i, j, k, new)` and `(k, l, i, new)` have cross ratio `∞`
 (`TreeCurve.reglueBubbleCrossRatios_snocNone_eq_infty`, for `e` and for `r`). With the extra point
 at `w'` on `v'`, this says that `T u' v' *ᵥ w'` depends on the vector of `k` on `u'`, and
-`T u v' *ᵥ w'` on that of `i` on `u` (`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff`).
+`T u v' *ᵥ w'` on that of `i` on `u`
+(`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne`).
 The node stays, so these vectors are nonzero multiples of the moved flag points
 `Z r *ᵥ ![σ r, 1]` and `Z e *ᵥ ![σ e, 1]`
 (`TreeCurve.exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero`). But the path from `v'` does
@@ -47,8 +48,8 @@ and near `((0, 0), x₀)` the discs of radius `1` fit the necks
 (`TreeCurve.eventually_neckDiscs_reglue`), so one of the two dependences is ruled out by
 `TreeCurve.det_mulVec_transitionMatrix_mulVec_ne_zero_of_not_crosses`.
 
-The choice of the marks and the independence of their vectors near `((0, 0), x₀)` follow the
-proof of `TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`.
+The independence of the vectors of the marks near `((0, 0), x₀)` follows the proof of
+`TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`.
 
 ## Main result
 
@@ -126,32 +127,14 @@ theorem eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios [Fintype K] 
   set r := (serreGraph C.data).rev e
   have hp' : ∀ u i j, C.pointToward u i ≠ C.pointToward u j →
       (of ![C.markVector B m u i, C.markVector B m u j]).det ≠ 0 := hp
-  -- Marks `i`, `j` beyond `e` and `k`, `l` beyond its reverse, none of them at the flag point of
-  -- the branch that it lies beyond.
-  obtain ⟨i, j, hij, hci, hcj⟩ := exists_crosses_pointToward_ne hC e
-  obtain ⟨k, l, hkl, hck, hcl⟩ := exists_crosses_pointToward_ne hC r
-  have hi : C.pointToward u' i ≠ (flagPoint C.data r).2 := pointToward_tgt_ne_flagPoint_rev hci
-  have hj : C.pointToward u' j ≠ (flagPoint C.data r).2 := pointToward_tgt_ne_flagPoint_rev hcj
-  have hk := pointToward_tgt_ne_flagPoint_rev hck
-  have hl := pointToward_tgt_ne_flagPoint_rev hcl
-  simp only [r, SerreGraph.tgt_rev, SerreGraph.src_rev, SerreGraph.rev_rev] at hkl hck hk hl
-  replace hij : C.pointToward u' i ≠ C.pointToward u' j := hij
-  replace hkl : C.pointToward u k ≠ C.pointToward u l := hkl
-  replace hck : (serreGraph C.data).Crosses u' (C.marking.point k).1 r := hck
-  replace hk : C.pointToward u k ≠ (flagPoint C.data e).2 := hk
-  replace hl : C.pointToward u l ≠ (flagPoint C.data e).2 := hl
-  have pi : C.pointToward u i = (flagPoint C.data e).2 := pointToward_eq_flagPoint rfl hci
-  have pk : C.pointToward u' k = (flagPoint C.data r).2 :=
-    pointToward_eq_flagPoint (SerreGraph.src_rev _ e) hck
-  have hik' : C.pointToward u' i ≠ C.pointToward u' k := fun h ↦ hi (h.trans pk)
-  have hjk' : C.pointToward u' j ≠ C.pointToward u' k := fun h ↦ hj (h.trans pk)
-  have hki : C.pointToward u k ≠ C.pointToward u i := fun h ↦ hk (h.trans pi)
-  have hli : C.pointToward u l ≠ C.pointToward u i := fun h ↦ hl (h.trans pi)
+  -- Marks `i`, `j` beyond `e` and `k`, `l` beyond its reverse.
+  obtain ⟨i, j, k, l, hci, -, hck, -, hij, hik', hjk', hkl, hki, hli⟩ :=
+    exists_crosses_crosses_rev_pointToward_ne hC e
   have hτr : p.1.2 r.1 = 0 := by rw [serreGraph_rev_fst, hτ]
-  -- For three marks seen at distinct points of `u₀`, the cross ratio with the extra point at the
-  -- node is `∞` when the third mark lies beyond the branch `d` of that node from `u₀`, and the
-  -- cross ratio with the extra point at `w'` is `∞` exactly when the vector of the third mark on
-  -- `u₀` and `T u₀ v' *ᵥ w'` are dependent. So the latter vectors are dependent.
+  -- For three marks seen at distinct points of the target of a branch `d` over the node, the third
+  -- one beyond the reverse of `d`, the cross ratio with the extra point at the node is `∞`. So,
+  -- with the extra point at `w'`, the vector of the third mark there and `T (tgt d) v' *ᵥ w'` are
+  -- dependent.
   have hdep {d : (serreGraph C.data).E} (hd : d.1 = e.1) {a b c : K ⊕ M}
       (hab : C.pointToward ((serreGraph C.data).tgt d) a ≠
         C.pointToward ((serreGraph C.data).tgt d) b)
@@ -163,20 +146,14 @@ theorem eventually_reglueBubbleCrossRatios_ne_reglueMoveCrossRatios [Fintype K] 
         ((serreGraph C.data).rev d)) :
       (of ![C.markVector B m ((serreGraph C.data).tgt d) c,
         C.transitionMatrix B ((serreGraph C.data).tgt d) v' *ᵥ w']).det = 0 := by
-    have hinj : Function.Injective fun l ↦
-        C.pointToward ((serreGraph C.data).tgt d) (![a, b, c] l) :=
-      Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩
-    set t : Fin 3 ↪ K ⊕ M := ⟨![a, b, c], hinj.of_comp⟩
-    have ht : Function.Injective fun l ↦ C.pointToward ((serreGraph C.data).tgt d) (t l) := by
-      simpa only [t, Function.Embedding.coeFn_mk] using hinj
-    have h01 := hp' _ a b hab
-    have hiff := C.reglueMoveCrossRatios_snocNone_eq_infty_iff hz' y Z p.1.1 p.1.2 p.2 w' ht
-      (by simpa only [t, Function.Embedding.coeFn_mk, cons_val_zero, cons_val_one] using h01)
     have hτd : p.1.2 d.1 = 0 := by rw [hd]; exact hτ
-    have hinf := C.reglueBubbleCrossRatios_snocNone_eq_infty (e := d) y Z p.1.1 hτd p.2 ht
-      (by simpa only [t, Function.Embedding.coeFn_mk, cons_val_two, tail_cons, head_cons] using hc)
-    rw [hd, congrFun heq, hiff] at hinf
-    simpa only [t, Function.Embedding.coeFn_mk, cons_val_two, tail_cons, head_cons] using hinf
+    have hinf := C.reglueBubbleCrossRatios_snocNone_eq_infty (e := d) y Z p.1.1 hτd p.2
+      (t := ⟨![a, b, c], (Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩).of_comp⟩)
+      (by simpa only [Function.Embedding.coeFn_mk] using Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩)
+      (by simpa only [Function.Embedding.coeFn_mk, cons_val_two, tail_cons, head_cons] using hc)
+    rw [hd, congrFun heq] at hinf
+    exact (C.reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne hz' y Z p.1.1 p.1.2 p.2 w' hab hac
+      hbc (hp' _ a b hab)).1 hinf
   -- A nonzero vector in the image of the branch matrix of a branch whose node stays is a nonzero
   -- multiple of its moved flag point, so a vector `n` that depends on it depends on that point.
   have hflag {d : (serreGraph C.data).E} (hd : p.1.2 d.1 = 0) {a n : Fin 2 → ℂ}
