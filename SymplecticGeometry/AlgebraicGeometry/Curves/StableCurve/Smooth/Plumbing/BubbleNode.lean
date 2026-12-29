@@ -39,18 +39,18 @@ parameters, as in Pardon's Appendix C and McDuff–Salamon's Appendix D.
   (`Smooth/Reglue/Basic.lean`), for a new mark at a point of a component instead of at a node.
 * **Branch matrices.** Extend `Z` by `1` and `!![0, 1; 1, 0]` and the node positions by `0` at
   the two branches on the new sphere, keep the gluing parameters of the other nodes, and give the
-  two nodes of the new sphere gluing parameters with product `τ f`. Then the moved branch
-  matrices of `Smooth/Plumbing/Matrix.lean` on `C.bubbleNode f` agree with those of `C` at the
+  two nodes of the new sphere gluing parameters with product `τ g`. Then the moved branch
+  matrices of `Smooth/Plumbing/Matrix.lean` on `C.bubbleNode g` agree with those of `C` at the
   other nodes (`TreeCurve.branchMatrix_bubbleNode_some_of_ne`), and across the subdivided edge
-  of `f` they multiply to the moved branch matrix of `C` at `(f, false)`, and to minus that at
-  `(f, true)` (`TreeCurve.branchMatrix_bubbleNode_some_false_mul_none_false`,
+  of `g` they multiply to the moved branch matrix of `C` at `(g, false)`, and to minus that at
+  `(g, true)` (`TreeCurve.branchMatrix_bubbleNode_some_false_mul_none_false`,
   `TreeCurve.branchMatrix_bubbleNode_none_true_mul_some_true`).
-* **Transition matrices.** For any branch matrices `M` of `C` and `M'` of `C.bubbleNode f`
+* **Transition matrices.** For any branch matrices `M` of `C` and `M'` of `C.bubbleNode g`
   related in this way, by induction along the path in the tree, the transition matrices of
-  `C.bubbleNode f` between old components are those of `C`, up to the sign of `(f, true)` when
+  `C.bubbleNode g` between old components are those of `C`, up to the sign of `(g, true)` when
   the path crosses it (`TreeCurve.transitionMatrix_bubbleNode_some_some_of_crosses`,
   `TreeCurve.transitionMatrix_bubbleNode_some_some_of_not_crosses`), and those to and from the
-  new sphere go through `C.data.fst f` or `C.data.snd f`, whichever lies on the path
+  new sphere go through `C.data.fst g` or `C.data.snd g`, whichever lies on the path
   (`TreeCurve.transitionMatrix_bubbleNode_some_none_of_crosses_false` and its three
   companions). The induction and the transitions from the new sphere share their first step out
   of it (`TreeCurve.transitionMatrix_bubbleNode_none_some_eq_mul_of_crosses_true`,
