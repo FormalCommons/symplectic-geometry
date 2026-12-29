@@ -157,12 +157,7 @@ theorem Matrix.exists_det_of_mulVec_eq_zero_of_norm_le {K : Type*} [NormedField 
     rcases eq_or_ne (a 1) 0 with h1 | -
     · simpa [h1] using hρ
     · exact div_le_of_le_mul₀ (norm_nonneg _) hρ hp
-  · have hA : A *ᵥ ![σ + a 0 / a 1, 1] = (A * !![1, σ; 0, 1]) *ᵥ ![a 0 / a 1, 1] := by
-      rw [← mulVec_mulVec]
-      congr 1
-      ext i
-      fin_cases i <;> simp [mulVec, dotProduct, add_comm]
-    rw [hA, det_of_mulVec_eq_det_of_adjugate_mulVec]
+  · rw [← mul_affine_mulVec_vecCons_one, det_of_mulVec_eq_det_of_adjugate_mulVec]
     simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one, cons_val_fin_one, one_mul]
     rcases eq_or_ne (a 1) 0 with h1 | h1
     · have h0 : a 0 = 0 := by simpa [h1] using hp

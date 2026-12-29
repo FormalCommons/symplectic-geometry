@@ -200,9 +200,8 @@ theorem movingPullback_u (e : α.val.E) :
 parametrization of the divisor of `α` that `Divisor.exists_parametrization` chooses. -/
 theorem u_marking_inr_mem_range (k : Fin α.val.r) :
     ∃ y, α.val.divisor.exists_parametrization.choose.ι y = x.u
-        ((x.presentation α).marking.point (.inr k)) := by
-  rw [← Set.mem_range, α.val.divisor.exists_parametrization.choose_spec.1]
-  exact x.u_marking_inr_mem_carrier α k
+        ((x.presentation α).marking.point (.inr k)) :=
+  α.val.divisor.exists_choose_ι_eq_of_mem (x.u_marking_inr_mem_carrier α k)
 
 variable {x α} in
 /-- The point of the parametrization of the divisor of `α` that
