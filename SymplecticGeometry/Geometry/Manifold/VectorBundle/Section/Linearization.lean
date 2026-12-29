@@ -14,13 +14,13 @@ import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.RegularValue
 import TauCeti.Topology.VectorBundle.Trivialization
+import TauCeti.Topology.VectorBundle.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 
 /-!
 # The linearization of a section: continuity along zeros, isolated zeros, direct sums, charts
@@ -324,7 +324,7 @@ theorem finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization [CompactSpace M]
     {x | s x = 0}.Finite := by
   have hb : Continuous b := (FiberBundle.continuous_proj F E).comp hs
   simpa using
-    (VectorBundle.isClosed_setOfPred_eq_zero 𝕜 hs).finite_inter_of_forall_eventually_notMem
+    (hs.isClosed_setOf_snd_eq_zero 𝕜).finite_inter_of_forall_eventually_notMem
       isCompact_univ fun z ⟨hz, _⟩ ↦ by
         obtain ⟨D, hD⟩ := hD z hz
         exact eventually_ne_zero_of_coe_eq_sectionLinearization hb.continuousAt hz (hsd z hz) D hD
