@@ -73,6 +73,27 @@ namespace SymplecticGeometry.StableCurve
 
 namespace TreeCurve
 
+section Separated
+
+variable {L : Type*} (C : TreeCurve L)
+
+/-- The branch coordinates `Z` are *separated* when, for any two distinct branches `e ≠ e₂` on one
+component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`: the flag point
+`Z e₂ *ᵥ ![0, 1]` of `e₂` lies outside the closed unit disc of the coordinate
+`u ↦ Z e *ᵥ ![u, 1]` of `e`, or is its point at infinity. -/
+def BranchCoordsSeparated (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
+  ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 → e ≠ e₂ →
+    ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖
+
+theorem branchCoordsSeparated_iff (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) :
+    C.BranchCoordsSeparated Z ↔
+      ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
+        e ≠ e₂ →
+        ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖ :=
+  Iff.rfl
+
+end Separated
+
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **At a glued node, one of two related points is thick at the node.** If `w` and `w'` are
@@ -102,21 +123,6 @@ theorem thick_or_thick_of_regluePlumbingRel
     exact mul_lt_mul'' hc hc' (by positivity) (by positivity)
   rw [hn] at this
   exact lt_irrefl _ this
-
-/-- The branch coordinates `Z` are *separated* when, for any two distinct branches `e ≠ e₂` on one
-component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`: the flag point
-`Z e₂ *ᵥ ![0, 1]` of `e₂` lies outside the closed unit disc of the coordinate
-`u ↦ Z e *ᵥ ![u, 1]` of `e`, or is its point at infinity. -/
-def BranchCoordsSeparated (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) : Prop :=
-  ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 → e ≠ e₂ →
-    ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖
-
-theorem branchCoordsSeparated_iff (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) :
-    C.BranchCoordsSeparated Z ↔
-      ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-        e ≠ e₂ →
-        ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖ :=
-  Iff.rfl
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
 
