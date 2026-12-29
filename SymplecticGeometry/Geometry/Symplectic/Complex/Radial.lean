@@ -647,10 +647,10 @@ theorem isKahler_mpullback_radialMap (hs : ContDiffOn ℝ ∞ h (Ioi 0))
   have hq : ContDiffOn ℝ ∞ q (Ioi 0) := hs.div contDiffOn_id fun _ ht ↦ ne_of_gt ht
   set g : ℝ → ℝ := fun t ↦ ∫ u in (1 : ℝ)..t, q u
   have hgq : EqOn (deriv g) q (Ioi 0) := fun _ ht ↦
-    (TauCeti.intervalIntegral.hasDerivAt_primitive hq.continuousOn isOpen_Ioi ordConnected_Ioi
-      one_pos ht).deriv
+    (hq.continuousOn.hasDerivAt_primitive (isOpen_Ioi.mem_nhds ht)
+      (ordConnected_Ioi.uIcc_subset one_pos ht)).deriv
   have hg : ContDiffOn ℝ ∞ g (Ioi 0) :=
-    TauCeti.intervalIntegral.contDiffOn_primitive hq isOpen_Ioi ordConnected_Ioi one_pos
+    (hq.contDiffOn_primitive ordConnected_Ioi 1).of_le le_self_add
   rw [mpullback_radialMap_stdForm hs hh hg hgq]
   refine isKahler_radialPotentialForm hg (fun s hs ↦ ?_) (fun s hs ↦ ?_)
   · rw [hgq hs]

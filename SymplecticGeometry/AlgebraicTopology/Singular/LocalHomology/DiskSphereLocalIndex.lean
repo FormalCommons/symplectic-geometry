@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.LocalIndex
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Derivative
-import Mathlib.Topology.TietzeExtension
+import Mathlib.Analysis.Complex.Tietze
 import TauCeti.Topology.ContinuousOn.PuncturedNhds
 
 /-!

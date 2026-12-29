@@ -16,7 +16,7 @@ Let `x ν` be Floer trajectories with finitely many levels `j : Fin N`: the cyli
 `x ν` with the shift `τ ν j`, under which the shifted cylinders converge to a limit cylinder `v j`
 off the translates of a finite set `Z j` of bubbling points, of positive masses `m j`. For each
 level separately,
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 (`CylinderBubbleTree/Sphere.lean`, namespace `SymplecticGeometry.Floer.Trajectory`) gives,
 below a threshold of the gap, a subsequence along which every bubbling point of that level carries
 a balanced, stable, attached tree of spheres, whose root sphere at `∞` is the limit of `v j` at
@@ -67,7 +67,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- **Trees of spheres at the bubbling points of every level, along one subsequence.** Let
 `x ν` be Floer trajectories with levels `j : Fin N`, the level `j` on the cylinder `c ν j` with
 the shift `τ ν j`, each with the hypotheses of
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`:
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`:
 the points `(x ν).flowLine (c ν j) (τ ν j)` tend to `ℓ j 0`, and the shifted cylinders
 `(s, t) ↦ (x ν).cylinderMap (c ν j) (τ ν j + s, t)` converge to `v j` at every point `y` with
 `(y.1, fract y.2) ∉ Z j`, with masses `m j z > 0` at the points `z ∈ Z j`. Then for every
@@ -109,7 +109,7 @@ theorem exists_strictMono_forall_exists_bubbleTreeSpheres_cylinderMap
         T.IsBubblingTree (η j) (v j) := by
   -- The theorem for the level `j` alone, along a subsequence `ψ`.
   have H (j : Fin N) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop) :=
-    exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap
+    exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap
       (x := fun ν ↦ x (ψ ν)) (i := fun ν ↦ c (ψ ν) j) (c := fun ν ↦ τ (ψ ν) j) he he_inj
       ((hℓ j).comp hψ) (hZ j) (hvper j) (hvint j)
       (fun z hz ↦ (hm j z hz).mono fun _ h ↦ h.comp hψ) (hm₀ j) (fun y hy ↦ (hv j y hy).comp hψ)

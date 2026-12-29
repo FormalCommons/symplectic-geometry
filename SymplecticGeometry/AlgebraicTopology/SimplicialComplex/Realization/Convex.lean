@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.LinearExtension
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.LinearExtension.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.Analysis.Convex.Hull
 import TauCeti.LinearAlgebra.AffineSpace.AffineMap

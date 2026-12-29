@@ -279,24 +279,24 @@ stand, they are the page's statement.
 - The tautological line:
   `Projectivization.firstChernClass_tautological`, for a finite-dimensional
   complex space `V`, `(uliftIntegralCohomologyIso _ 2).hom
-  (firstChernClass ℂ (Tautological ℂ V)) = -hyperplaneClass V`, from
-  `firstChernClass_eq_complexEulerClass` and `hyperplaneClass_def`.
+  (firstChernClass ℂ (Tautological ℂ V)) = -integralHyperplaneClass V`, from
+  `firstChernClass_eq_complexEulerClass` and `integralHyperplaneClass_def`.
 - The tangent bundle: `Projectivization.firstChernClass_tangentSpace`, on
   `ℙ ℂ (Fin (m + 1) → ℂ)`, `(uliftIntegralCohomologyIso _ 2).hom
   (firstChernClass (Fin m → ℂ) (TangentSpace 𝓘(ℂ, Fin m → ℂ))) =
-  ((m + 1 : ℕ) : ℤ) • hyperplaneClass (Fin (m + 1) → ℂ)`, the degree-one part
+  ((m + 1 : ℕ) : ℤ) • integralHyperplaneClass (Fin (m + 1) → ℂ)`, the degree-one part
   of `totalChernClass_tangentSpace` through
   `chernClass_one_eq_firstChernClass`. The page's $n\ge2$ is $m\ge1$; the
   case $m=0$ holds too and is not excluded.
 - The normalization of $h$:
-  `Projectivization.complexManifoldEvalFundamentalClass_map_hyperplaneClass`,
+  `Projectivization.complexManifoldEvalFundamentalClass_map_integralHyperplaneClass`,
   for every complex normed space `W` and injective `ι : (Fin 2 → ℂ) →ₗ[ℂ] W`: the
-  pull-back of `hyperplaneClass` along the induced map
+  pull-back of `integralHyperplaneClass` along the induced map
   `ℙ ℂ (Fin 2 → ℂ) → ℙ ℂ W`, evaluated by
   `complexManifoldEvalFundamentalClass` (the complex orientation), is `1`.
-  With `bijective_zsmul_hyperplaneClass_pow` for `k = 1`, which makes $h$ a
-  generator of $H^2$, this identifies `hyperplaneClass` with the page's $h$.
-  By `hyperplaneClass_map` it reduces to `ι = id`; there a nonzero linear
+  With `bijective_zsmul_integralHyperplaneClass_pow` for `k = 1`, which makes $h$ a
+  generator of $H^2$, this identifies `integralHyperplaneClass` with the page's $h$.
+  By `integralHyperplaneClass_map` it reduces to `ι = id`; there a nonzero linear
   form is a section of `twistCore 1`, whose Euler class is $h$
   (`complexEulerClass_twistCore_one`), with one zero, at which its
   derivative is complex linear and invertible, so of index $1$
@@ -745,21 +745,21 @@ and Tau Ceti's `Thom/Gysin.lean` and `Orientation/Complex/EulerClass.lean`.
 
 For a complex vector space `V` with `finrank ℂ V = n + 1`:
 
-- `Projectivization.hyperplaneClass V := -(uliftIntegralCohomologyIso _ 2).hom
+- `Projectivization.integralHyperplaneClass V := -(uliftIntegralCohomologyIso _ 2).hom
   (complexEulerClass ℂ (Projectivization.Tautological ℂ V) _)`, in degree
   two.
-- `Projectivization.bijective_zsmul_hyperplaneClass_pow`: for `k ≤ n`,
+- `Projectivization.bijective_zsmul_integralHyperplaneClass_pow`: for `k ≤ n`,
   `m ↦ m • h ^ k` is a bijection from `ℤ` onto `H^{2k}(ℙ ℂ V; ℤ)` (powers
   in `EvenIntegralCohomology`, read in degree `k`); the proof is the Thom
   argument above.
-- `Projectivization.hyperplaneClass_pow_eq_zero`: `h ^ (n + 1) = 0`, since
+- `Projectivization.integralHyperplaneClass_pow_eq_zero`: `h ^ (n + 1) = 0`, since
   `H^{2n+2}` vanishes (Tau Ceti's `isZero_singularCohomology_of_lt`,
   transported along a linear equivalence `V ≃ (Fin (n + 1) → ℂ)` and
   `TauCeti.ComplexProjectiveSpace.homeomorphProjectivization`).
 - `Projectivization.evenIntegralCohomologyEquiv`, the ring isomorphism
   `ℤ[X] ⧸ (X ^ (n + 1)) ≃+* EvenIntegralCohomology (ℙ ℂ V)` sending `X` to
   `h`; the even degrees above `2n` vanish as above.
-- `Projectivization.hyperplaneClass_map`: the map of projective spaces
+- `Projectivization.integralHyperplaneClass_map`: the map of projective spaces
   induced by a linear injection `V →ₗ[ℂ] W` pulls `h` back to `h`; for a
   linear equivalence this carries the results above from one fibre of a
   projective bundle to another.
@@ -773,7 +773,7 @@ In the namespace `SymplecticGeometry.Bundle`, for a complex vector bundle
   `ProjectiveBundle.Tautological ℂ G E`, in degree two, the image of its
   `complexEulerClass` under `uliftIntegralCohomologyIso`, negated; its
   restriction to each fibre, read through the trivialization there, is
-  `hyperplaneClass G`.
+  `integralHyperplaneClass G`.
 - `chernClass G E k : (TopCat.of B).integralCohomology (2 * k)`, defined
   from the inverse of `TopCat.integralLerayHirsch` for the classes $x^i$, $i<n$, applied to
   $-x^n$ when the Leray–Hirsch map is bijective, `1` for `k = 0`, and `0`
@@ -1004,7 +1004,7 @@ for it:
 - `Projectivization.complexEulerClass_twistCore_one`: on
   `ℙ ℂ (Fin (n + 1) → ℂ)`, the Euler class of Tau Ceti's
   `Projectivization.twistCore 1`, read through `uliftIntegralCohomologyIso`,
-  is `hyperplaneClass`, since
+  is `integralHyperplaneClass`, since
   `twistCore (-1)` is the tautological line (`twistTransition_neg_one_mul`)
   and `twistCore 1 ⊗ twistCore (-1)` is trivial (`twistTransition_add`).
   *Projective hypersurfaces* uses this to read the page's $h$.
@@ -1157,7 +1157,7 @@ pull-back of the tautological line of some `ℙ 𝕜 (Fin N → 𝕜)`.
 
 #### `Geometry/Manifold/Projectivization/HyperplaneClass.lean`
 
-`Projectivization.complexManifoldEvalFundamentalClass_map_hyperplaneClass`,
+`Projectivization.complexManifoldEvalFundamentalClass_map_integralHyperplaneClass`,
 the normalization of $h$ as stated above. It imports
 `Topology/VectorBundle/Orientation/SectionIndex/ComplexLinear.lean` and
 `Geometry/Manifold/Complex/HomologicalOrientation.lean`.

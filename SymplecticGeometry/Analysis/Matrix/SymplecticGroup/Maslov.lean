@@ -232,7 +232,7 @@ theorem homotopicWith_iff_maslovIndex_eq {A B : GLSymplectic ι ℝ} (γ : Path 
   have hχ := Path.homotopicWith_trans_trans_symm χ γ'
   have hγ : γ.Homotopic ((χ.trans γ').trans χ.symm) :=
     maslovIndex_eq_iff_homotopic'.1 (h.trans (maslovIndex_eq_of_homotopicWith hχ).symm)
-  exact hγ.homotopicWith.trans hχ
+  exact (hγ.homotopicWith rfl).trans hχ
 
 /-- A loop of symplectic matrices on the circle whose based loop has Maslov index `0` is
 null-homotopic. -/

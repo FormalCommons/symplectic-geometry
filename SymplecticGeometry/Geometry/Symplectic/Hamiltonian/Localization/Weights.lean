@@ -364,10 +364,8 @@ theorem exists_isTangentWeights [ContMDiffSMul (𝓡 1) I ∞ Circle M]
       rw [Function.comp_apply, Function.comp_apply, h.symm_smul g hy, ← hRa, C.apply_symm_apply]
     have hd' : mfderiv I 𝓘(ℝ, StdSpace (Fin m)) Φ.symm p
         (mfderiv I I (fun x : M ↦ g • x) p v) = R (mfderiv I 𝓘(ℝ, StdSpace (Fin m)) Φ.symm p v) :=
-      mfderiv_apply_mfderiv_of_apply_eq_self_of_eventuallyEq
-        (Φ.symm.mdifferentiableAt (by simp) hp)
-        ((ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) (n := ∞) g).mdifferentiableAt
-          (by simp)) (h.smul_eq g) hcomm v
+      ((ContMDiffSMul.contMDiff_const_smul (I := 𝓡 1) (n := ∞) g).mdifferentiableAt
+        (by simp)).mfderiv_apply_mfderiv_of_apply_eq_self_of_eventuallyEq (h.smul_eq g) hcomm v
     have hχ (j : Fin m) : (χ j g : ℂ) = Complex.exp (2 * π * k j * t * Complex.I) := by
       rw [show g = mulInvariantExp (I := 𝓡 1) (t • circlePeriodOneGenerator) from
           (mulInvariantExp_smul_circlePeriodOneGenerator t).symm, h.apply_mulInvariantExp,

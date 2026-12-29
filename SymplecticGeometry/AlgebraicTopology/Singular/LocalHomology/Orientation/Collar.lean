@@ -269,7 +269,7 @@ theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross
   set s := (homeomorphNormalIioOpens 1).symm CollarModel.half
   -- `c.complCollar` is `c` after the change of coordinates `Φ`.
   set Φ := (ContinuousMap.inclusion
-      (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset (α := S)).prodMap
+      (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset (X := S)).prodMap
     (homeomorphNormalIioOpens 1).symm.toContinuousMap
   have hΦ : (⟨c.complCollar, c.isCollar_complCollar.isOpenEmbedding.continuous⟩ : C(_, S)) =
       (⟨c, c.continuous⟩ : C(_, S)).comp Φ :=
@@ -304,7 +304,7 @@ theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross
   rw [hsplit]
   refine Eq.trans (ConcreteCategory.comp_apply _ _ _) ?_
   -- Naturality of the local cross product along `Φ`.
-  have hf : ⇑(ContinuousMap.inclusion (α := S)
+  have hf : ⇑(ContinuousMap.inclusion (X := S)
       (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset) ⁻¹'
         {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z} ⊆ {z} :=
     fun w hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)
@@ -317,8 +317,8 @@ theorem collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross
   -- The two inclusions between `∂S` and `(𝓡∂ (m + 2)).boundary S` are inverse to each other, and
   -- the inverse of `homeomorphNormalIioOpens` carries `[τ]` to the class of the path it reads.
   have ha := ConcreteCategory.congr_hom ((localHomologyMap_comp (ModuleCat.of ℤ (ULift.{0} ℤ))
-    (ContinuousMap.inclusion (α := S) (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
-    (ContinuousMap.inclusion (α := S) (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset)
+    (ContinuousMap.inclusion (X := S) (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.symm.subset)
+    (ContinuousMap.inclusion (X := S) (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset)
     (S := {Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z})
     (T := {z})
     (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) hf p).trans

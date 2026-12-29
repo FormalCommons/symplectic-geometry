@@ -302,7 +302,7 @@ def ofSmooth : SmoothForm I M ℝ k →ₗ[ℝ] L2Form I M k :=
 Borel measurable structure on `M`, as a linear isometric equivalence. -/
 def toTauCeti [MeasurableSpace M] [BorelSpace M] [SecondCountableTopology M] :
     L2Form I M k ≃ₗᵢ[ℝ] TauCeti.L2Form I M k := by
-  obtain rfl := BorelSpace.measurable_eq (α := M)
+  obtain rfl := BorelSpace.measurable_eq (X := M)
   exact LinearIsometryEquiv.refl ℝ _
 
 /-- `toTauCeti` sends a smooth form to its class in `TauCeti.L2Form I M k` as a compactly
@@ -312,7 +312,7 @@ theorem toTauCeti_ofSmooth [MeasurableSpace M] [BorelSpace M] [SecondCountableTo
     (α : SmoothForm I M ℝ k) :
     toTauCeti (ofSmooth α : L2Form I M k) =
       compactlySupportedForms.toL2Form I M k (compactlySupportedForms.ofCompactSpace I M k α) := by
-  obtain rfl := BorelSpace.measurable_eq (α := M)
+  obtain rfl := BorelSpace.measurable_eq (X := M)
   rfl
 
 /-- The inner product of two smooth forms in `L2Form I M k` is the integral of their pointwise

@@ -29,13 +29,13 @@ of maps into `X` then reassociate by `rw`.
 * `TopCat.smallSingularSubcomplexπ_comp_chainComplexMap_smallSingularSubcomplexPairToUnion`:
   Tau Ceti's `TopCat.chainComplexπ_smallSingularSubcomplexPairToUnion`, restated through
   `TopCat.smallSingularSubcomplexπ` and `TopPair.singularChainComplexπOfSubset`.
-* `TopCat.toSmallSingularSubcomplexPair`: the map of singular pairs from `(X, A)`, for `A`
-  contained in a member of `U`, to `X` relative to the small chains. Tau Ceti has it as the private
-  `toSmallPair` of `Singular/MayerVietoris/Relative.lean`.
-* `TopCat.singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPair`: its
-  chain map takes the quotient map onto `C(X, A)` to the quotient map onto the chains relative to
-  the small chains.
-* `TopCat.chainComplexMap_toSmallSingularSubcomplexPair_comp_smallSingularSubcomplexPairToUnion`:
+* `TopCat.toSmallSingularSubcomplexPairOfSubset`: the map of singular pairs from `(X, A)`, for `A`
+  contained in a member of `U`, to `X` relative to the small chains. Tau Ceti's
+  `TopCat.toSmallSingularSubcomplexPair` is the case of a family of two sets.
+* `TopCat.singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPairOfSubset`:
+  its chain map takes the quotient map onto `C(X, A)` to the quotient map onto the chains
+  relative to the small chains.
+* `chainComplexMap_toSmallSingularSubcomplexPairOfSubset_comp_smallSingularSubcomplexPairToUnion`:
   the map `C(X, U) ⟶ C(X, U ∪ V)` factors through the chains relative to the small chains.
 * `TopCat.isIso_homologyMap_smallSingularSubcomplexPairToUnion`: for `U` and `V` open in `U ∪ V`,
   the homology of `X` relative to its singular simplices lying in `U` or in `V` is that of
@@ -127,7 +127,7 @@ theorem smallSingularSubcomplexπ_comp_chainComplexMap_smallSingularSubcomplexPa
 /-- The map of singular pairs `(X, A) ⟶ (X, X.smallSingularSubcomplex U)` for a subset `A`
 contained in a member `U i` of the family `U`: the inclusion of the singular simplices of `A` into
 the small chains, and the identity on the singular simplicial set of `X`. -/
-noncomputable def toSmallSingularSubcomplexPair {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
+noncomputable def toSmallSingularSubcomplexPairOfSubset {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
     {A : Set X} {i : ι} (h : A ⊆ U i) :
     TopPair.toSSetPair.obj (TopPair.ofSubset A) ⟶ (X.smallSingularSubcomplex U).pair :=
   SSetPair.homMk (toSmallSingularSubcomplex U h) (𝟙 _)
@@ -137,50 +137,51 @@ noncomputable def toSmallSingularSubcomplexPair {X : TopCat.{w}} {ι : Type*} (U
 `(X, A) ⟶ (X, X.smallSingularSubcomplex U)` is their inclusion into the small simplices. -/
 -- Stated in the type of the right side: the left side's type agrees with it only after
 -- unfolding `TopPair.toSSetPair` and `SSetPair`, and `simp` needs the two to agree reducibly to
--- close the goal. The same holds for `toSmallSingularSubcomplexPair_right`.
+-- close the goal. The same holds for `toSmallSingularSubcomplexPairOfSubset_right`.
 @[simp]
-lemma toSmallSingularSubcomplexPair_left {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
+lemma toSmallSingularSubcomplexPairOfSubset_left {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
     {A : Set X} {i : ι} (h : A ⊆ U i) :
     Eq (α := toSSet.obj (TopCat.of A) ⟶ (X.smallSingularSubcomplex U).toSSet)
-      (toSmallSingularSubcomplexPair U h).left (toSmallSingularSubcomplex U h) :=
+      (toSmallSingularSubcomplexPairOfSubset U h).left (toSmallSingularSubcomplex U h) :=
   (rfl)
 
 /-- The map of singular pairs `(X, A) ⟶ (X, X.smallSingularSubcomplex U)` is the identity on the
 singular simplicial set of `X`. -/
 @[simp]
-lemma toSmallSingularSubcomplexPair_right {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
+lemma toSmallSingularSubcomplexPairOfSubset_right {X : TopCat.{w}} {ι : Type*} (U : ι → Set X)
     {A : Set X} {i : ι} (h : A ⊆ U i) :
-    Eq (α := toSSet.obj X ⟶ toSSet.obj X) (toSmallSingularSubcomplexPair U h).right
+    Eq (α := toSSet.obj X ⟶ toSSet.obj X) (toSmallSingularSubcomplexPairOfSubset U h).right
       (𝟙 (toSSet.obj X)) :=
   (rfl)
 
-/-- The chain map of `TopCat.toSmallSingularSubcomplexPair` takes the quotient map from the chains
-of `X` onto the relative chains of `(X, A)` to the quotient map onto its chains relative to the
-small chains. -/
+/-- The chain map of `TopCat.toSmallSingularSubcomplexPairOfSubset` takes the quotient map from
+the chains of `X` onto the relative chains of `(X, A)` to the quotient map onto its chains
+relative to the small chains. -/
 @[reassoc]
-theorem singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPair
+theorem singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPairOfSubset
     {X : TopCat.{w}} {ι : Type*} (U : ι → Set X) {A : Set X} {i : ι} (h : A ⊆ U i) (R : C) :
     TopPair.singularChainComplexπOfSubset R A ≫
-        SSetPair.chainComplexMap (toSmallSingularSubcomplexPair U h) R =
+        SSetPair.chainComplexMap (toSmallSingularSubcomplexPairOfSubset U h) R =
       smallSingularSubcomplexπ U R :=
   -- the naturality of `SSetPair.chainComplexπ`, whose map on the ambient chains is that of
-  -- `(toSmallSingularSubcomplexPair U h).right`, the identity
+  -- `(toSmallSingularSubcomplexPairOfSubset U h).right`, the identity
   (SSetPair.chainComplexπ_naturality R _).symm.trans
     ((congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _)).trans (Category.id_comp _))
 
 /-- The map `C(X, U) ⟶ C(X, U ∪ V)` of relative chains factors through the chains of `X` relative
 to its singular simplices lying in `U` or in `V`. -/
 @[reassoc]
-theorem chainComplexMap_toSmallSingularSubcomplexPair_comp_smallSingularSubcomplexPairToUnion
+theorem
+    chainComplexMap_toSmallSingularSubcomplexPairOfSubset_comp_smallSingularSubcomplexPairToUnion
     {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C]
     {X : TopCat.{w}} (U V : Set X) (R : C) :
     SSetPair.chainComplexMap
-        (toSmallSingularSubcomplexPair ![U, V] (A := U) (i := 0) subset_rfl) R ≫
+        (toSmallSingularSubcomplexPairOfSubset ![U, V] (A := U) (i := 0) subset_rfl) R ≫
         SSetPair.chainComplexMap (smallSingularSubcomplexPairToUnion U V) R =
       TopPair.singularChainComplexMap (TopPair.ofSubsetMap (𝟙 X) fun _ hx ↦ Or.inl hx) R := by
   rw [← cancel_epi (TopPair.singularChainComplexπOfSubset R U),
-    singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPair_assoc ![U, V]
-      (A := U) (i := 0) subset_rfl R,
+    singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPairOfSubset_assoc
+      ![U, V] (A := U) (i := 0) subset_rfl R,
     smallSingularSubcomplexπ_comp_chainComplexMap_smallSingularSubcomplexPairToUnion]
   refine Eq.trans ?_ (TopPair.singularChainComplexπOfSubset_naturality R (𝟙 X) _)
   simp

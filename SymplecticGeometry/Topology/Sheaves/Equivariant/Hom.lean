@@ -235,7 +235,8 @@ theorem IsHom.pullback_map_comp_pullbackAction (hφ : IsHom e₁ e₂ φ)
     (Sheaf.pullback A f).map φ ≫ e₂.pullbackAction f hf g =
       e₁.pullbackAction f hf g ≫
         (Sheaf.pushforward A (actionHom σ g)).map ((Sheaf.pullback A f).map φ) := by
-  refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  refine Sheaf.pullback_hom_ext' ?_
+  refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
     Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
@@ -331,16 +332,17 @@ theorem IsHom.of_pullbackPushforwardUnit_app {F : Y.Sheaf A} {e : EquivariantStr
             F₁.obj.map (eqToHom (congrArg op (map_map_actionHom_obj f hf g U)))) :
     IsHom (e.pullback f hf) e₁ ψ :=
   .of_pullbackAction_comp hf ψ fun g ↦
-    Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ by
-      rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
-        Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
-        ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
-        ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ g) _ ((Opens.map f).obj U)).hom]
-      simp only [Category.assoc]
-      rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
-        pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
-        Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom, h g U]
-      simp only [← ψ.hom.naturality]))
+    Sheaf.pullback_hom_ext' (by
+      exact NatTrans.ext (funext fun ⟨U⟩ ↦ by
+        rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
+          Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
+          ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
+          ← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ g) _ ((Opens.map f).obj U)).hom]
+        simp only [Category.assoc]
+        rw [Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom,
+          pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
+          Sheaf.homMk_comp_pushforwardObjIso_inv_hom_app_comp_pushforwardObjObjIso_hom, h g U]
+        simp only [← ψ.hom.naturality]))
 
 /-- For trivial actions on `X` and `Y`, the equivariant structure on `f^* F` pulled back from the
 trivial structure of `F` is the trivial structure of `f^* F`. -/
@@ -389,7 +391,8 @@ private theorem comp_pullbackAction_of_pullbackPushforwardUnit
       (e''.comap (π'.comp π)).pullbackAction (p ≫ p')
           (comp_apply_eq_of_semiconj_of_semiconj π π' p p' hp hp') g ≫
         (Sheaf.pushforward A (actionHom ρ g)).map ψ := by
-  refine Sheaf.pullback_hom_ext (p ≫ p') (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  refine Sheaf.pullback_hom_ext' ?_
+  refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
     Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,

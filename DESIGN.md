@@ -515,7 +515,7 @@ the library.
   which the library does not use otherwise. Tau Ceti's toric blowups
   (`TauCeti.Toric.Fan.starSubdivisionAlong`) are not the library's blowup.
 - **Generator and the class of the divisor.** $h$ is *Chern classes*'
-  `Projectivization.hyperplaneClass`, so $c_1(L)=-h$ is the merged
+  `Projectivization.integralHyperplaneClass`, so $c_1(L)=-h$ is the merged
   `complexEulerClass_twistCore_neg_one`. The class $e$ of the exceptional
   divisor $Z$, with its complex orientation, is the Thom-dual class of
   *Poincaré duals of submanifolds*, defined for every closed embedded
@@ -966,8 +966,8 @@ it into issues; the overview fixes its folders and its dependencies.
   `Matrix.GeneralLinearGroup.coe_polarUnitary_reindex`
   (`Analysis/Matrix/Polar/Basic.lean`) with its symplectic form
   `TauCeti.GLSymplectic.coe_polarUnitary_reindex`
-  (`Analysis/Matrix/Polar/GLSymplectic.lean`); and `Path.Homotopic.homotopicWith`
-  (`Topology/Homotopy/Path.lean`) says that a homotopy of loops with fixed
+  (`Analysis/Matrix/Polar/GLSymplectic.lean`); and Tau Ceti's `Path.Homotopic.homotopicWith`
+  (`TauCeti/Topology/Homotopy/Path.lean`) says that a homotopy of loops with fixed
   ends is a free one. The crossing forms add a third file outside these
   folders, `Analysis/Calculus/Deriv/Matrix.lean` (derivatives of
   matrix-valued functions), beside Tau Ceti's file of the same name so that

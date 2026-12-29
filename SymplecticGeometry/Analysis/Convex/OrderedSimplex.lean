@@ -33,8 +33,8 @@ between simplices given by maps of vertices. In these coordinates the simplex is
 polytope `TauCeti.orderPolytope (Fin n)`, the set of `x : Fin n → ℝ` with
 `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`; it is convex and compact with nonempty interior
 (`TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope` and
-`TauCeti.interior_orderPolytope_nonempty`, in
-`SymplecticGeometry.Analysis.Convex.OrderPolytope.Basic`).
+`TauCeti.interior_orderPolytope_nonempty`, in Tau Ceti's
+`TauCeti.Combinatorics.PosetPolytope.Vertices` and `TauCeti.Combinatorics.PosetPolytope.Facets`).
 Its vertex `simplexVertex n i`, for `i : Fin (n + 1)`, has its first `n - i` coordinates equal
 to `0` and the others equal to `1`. So vertex `0` is the origin and vertex `n` is the point with
 all coordinates `1`, and the vertices are the points of the simplex whose coordinates are all `0`
