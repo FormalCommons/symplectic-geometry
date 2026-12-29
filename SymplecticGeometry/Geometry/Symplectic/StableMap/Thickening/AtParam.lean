@@ -22,8 +22,9 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
   equation is already stated for `Jfam p`. So `toFamily p` keeps the curve and reflects arrows
   (`ThickenedMap.keepsCurve_toFamily`, `ThickenedMap.keepsCurve_toFamily_reflectsArrows`), and
   `ThickenedMap.keepCurveFunctor` makes it a fully faithful functor
-  (`ThickenedMap.fullyFaithfulToFamilyFunctor`), which keeps the finiteness of automorphism groups
-  (`ThickenedMap.finite_aut_toFamily_iff`). Its image is the set of thickened maps with
+  (`ThickenedMap.fullyFaithfulToFamilyFunctor`), which keeps the finiteness and the triviality of
+  automorphism groups (`ThickenedMap.finite_aut_toFamily_iff`,
+  `ThickenedMap.subsingleton_aut_toFamily_iff`). Its image is the set of thickened maps with
   parameter `p`: such a map is `toFamily p` of `ThickenedMap.ofFamily`.
 * `SymplecticGeometry.StableMap.thickenedToFamily A p`, the induced map of thickened spaces, and
   `SymplecticGeometry.StableMap.thickenedAtParamEquiv`, the bijection onto
@@ -236,6 +237,13 @@ fully faithful. -/
 theorem finite_aut_toFamily_iff (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
     Finite (Aut (toFamily p x)) ↔ Finite (Aut x) :=
   (fullyFaithfulToFamilyFunctor Jfam β A p).finite_aut_iff x
+
+variable (p) in
+/-- **`toFamily p` keeps the triviality of the automorphism group**, since `toFamilyFunctor` is
+fully faithful. -/
+theorem subsingleton_aut_toFamily_iff (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
+    Subsingleton (Aut (toFamily p x)) ↔ Subsingleton (Aut x) :=
+  (fullyFaithfulToFamilyFunctor Jfam β A p).subsingleton_aut_iff x
 
 end ThickenedMap
 

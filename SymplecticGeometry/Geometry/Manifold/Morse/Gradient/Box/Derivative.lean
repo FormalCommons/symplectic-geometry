@@ -10,12 +10,12 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
+import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.LambdaLemma.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
 
 /-!
 # Derivatives of the time maps of the negative gradient flow in a box chart
@@ -87,7 +87,8 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
 * `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mapsConeGraphs`: for every slope
   `S > 0`, however small, the derivative keeps graphs of linear maps of norm at most `S` on every
   small enough box, since the time-`s` maps have the box estimates with slope bound `S` there
-  (`SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm`, `Box/TimeS.lean`).
+  (`SymplecticGeometry.NegGradientBoxChart.eventually_flowBoxEstimates_of_isBoxRead`,
+  `Box/LambdaLemma.lean`).
 * `NegGradientBoxChart.exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero`: along the stable
   axis, for every `η > 0` and every slope `S₀`, once `t` is large the derivative of the time-`t`
   map maps graphs of slope at most `S₀` onto graphs of slope at most `η`, on every small box, the
@@ -385,17 +386,14 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
     (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2.1,
       (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt u hu).2.2⟩
   obtain ⟨k, m, ε, _, hk, hm, hmS, hS, hest⟩ := hΦs.exists_boxEstimates s hs
-  -- From `k ≤ m`, `m + ε (1 + L) ≤ ‖B⁻¹‖⁻¹` and `k L + ε ≤ m L` follow `m + ε ≤ ‖B⁻¹‖⁻¹` and
-  -- `k R + ε ≤ m R`.
-  have hmε : m + ε ≤ _ := le_trans (add_le_add_right
-    (le_mul_of_one_le_right (zero_le) (le_add_of_nonneg_right (zero_le))) m) hmS
+  -- From `k ≤ m` and `k L + ε ≤ m L` follows `k R + ε ≤ m R`.
   have hR : k * R + ε ≤ m * R := by
     obtain ⟨d, rfl⟩ := exists_add_of_le hLR
     calc k * (L + d) + ε = k * L + ε + k * d := by ring
       _ ≤ m * L + m * d := by gcongr; exact hk.trans hm.le
       _ = m * (L + d) := by ring
-  exact hest.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero hy.1 hy.2 hD (zero_lt_one.trans hm) hmε
-    hR
+  exact hest.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero hy.1 hy.2 hD (zero_lt_one.trans hm)
+    (add_le_of_add_mul_one_add_le hmS) hR
 
 /-- **The readings of an orbit that starts on the unstable axis stay on it.** Let `Φ` agree on the
 closed box of radius `δ` with the time-`s` maps of the negative gradient flow `φ` read through
@@ -465,11 +463,8 @@ theorem mapsConeGraphs_zero_of_flowBoxEstimates_of_fst_eq_zero
       ball (0 : B.unstable) δ ∩ {y | y.1 = 0}) ht hxq inter_subset_left hΦ
     (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2, hax u hu⟩
   obtain ⟨k, m, ε, _, -, hm, hmS, -, hest⟩ := hΦs.exists_boxEstimates s hs
-  -- From `m + ε (1 + L) ≤ ‖B⁻¹‖⁻¹` follows `m + ε ≤ ‖B⁻¹‖⁻¹`.
-  have hmε : m + ε ≤ _ := le_trans (add_le_add_right
-    (le_mul_of_one_le_right (zero_le) (le_add_of_nonneg_right (zero_le))) m) hmS
   exact hest.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero hy.1 hy.2 hD
-    (zero_lt_one.trans hm) hmε
+    (zero_lt_one.trans hm) (add_le_of_add_mul_one_add_le hmS)
 
 /-- **Along the stable axis, the derivative of a long time map keeps graphs of every slope
 `R ≥ L`.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is
@@ -563,14 +558,10 @@ theorem eventually_forall_mapsConeGraphs
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The flow read in the box, and the box estimates of its time-`s` maps with slope bound `S`.
   obtain ⟨Φ, hΦ⟩ := B.exists_isBoxRead hc.mem_criticalPoints
-  obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B S hS
-  have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦ ⟨by linarith [hs.1], hs.2⟩
-  filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁ t ht x hxq hxt
-  have hread := B.addL_apply_of_isBoxRead h
-  exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq (fun s hs ↦ hread s (hpos s hs))
-    (hflow δ hδ₁.2.le Φ (fun s hs ↦ hread s (hpos s hs))
-      (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
-      (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))) hxt
+  filter_upwards [hΦ, B.eventually_flowBoxEstimates_of_isBoxRead g hf hc hind hΦ hS]
+    with δ h hflow t ht x hxq hxt
+  exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
+    (fun s hs ↦ B.addL_apply_of_isBoxRead h s ⟨by linarith [hs.1], hs.2⟩) hflow hxt
 
 /-- A step of `exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero`: along an orbit segment on
 the stable axis of the open box of radius `δ`, where `Φ 1` agrees with the time-one map and `Φ`
