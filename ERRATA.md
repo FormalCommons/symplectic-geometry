@@ -3916,6 +3916,32 @@ Palais1960.
   e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
 - **Issue:** #19131.
 
+### Products of three equivariant chains associate up to a sign
+
+- **Kind:** `difference`.
+- **Where:** `9AS9E` *Circle actions and homology groups — sources and
+  correspondence*, on the models of equivariant chains; [Pardon2016], §8.7.
+- **Difference:** the plan requires that multiplying two equivariant
+  chains, which raises the degree by one, be strictly associative, and
+  it names no sign. The library's product
+  `SymplecticGeometry.CircleMFSet.intChainsCross` puts the new circle
+  coordinate after the two bases. With that convention, the theorems
+  `SymplecticGeometry.CircleMFSet.intChainsCross_assoc` and
+  `SymplecticGeometry.CircleMFSet.chainsCross_assoc` show that the products
+  of chains of degrees $p$, $q$, $r$ associate with no homotopy, after the
+  associators of circle MF-sets and of spaces, up to the sign
+  $(-1)^{r+1}$. The sign comes from the transport of orientations along
+  the isomorphism of base cells of the associator, which moves the circle
+  coordinate of the inner product past a factor of dimension $r + 1$
+  (`SymplecticGeometry.CircleCell.orientationEquiv_prodAssocBaseIso_orientationProd_tmul`).
+  So the products here are strictly associative up to that sign in each
+  tridegree. Multiplying the product of chains of degrees $p$ and $q$ by
+  $(-1)^q$ would absorb it: both sides then equal $(-1)^{q+1}$ times
+  $a \times (b \times c)$.
+- **Compared with:** the plan alone; [Pardon2016] was not read for this
+  entry.
+- **Issue:** #29684.
+
 ### Regular loci of thickened Floer trajectories ask for smooth decaying variations
 
 - **Kind:** `difference`.

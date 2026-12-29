@@ -182,7 +182,7 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
       r ⊗ₜ fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
         (g.dim_top_triangulation τ)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, Family.chainsLof_tmul, LinearMap.baseChange_tmul,
+  rw [chainsToSimplicial_def, Family.chainsAlong_def, Family.chainsHom_f_chainsLof_tmul,
     intChainsAlong_cellMapFamilyHomAlong_intChainsLof]
 
 section Naturality
