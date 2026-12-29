@@ -658,22 +658,17 @@ theorem regZeroSetOrientationSheafBoundaryMap_hom_app_hom_apply (I : Finset A)
 and `s` a section of `𝓛_I` over `U`. Read the image of `s` under
 `chartOrientationSheafBoundaryMap`, a section of `𝓛^∂_I` over `i_I⁻¹ U`, as a section of
 `o_(X^∂_I^reg) ⊗ o_(E_I)^∨` over the preimage of `i_I⁻¹ U` in `Z^∂_I`, through
-`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`. It is `(-1)^(e_I)` times
-the image under the raw map `regZeroSetOrientationSheafBoundaryMap` of the section of
+`chartOrientationSheafObjEquiv`. It is `(-1)^(e_I)` times the image under the raw map
+`regZeroSetOrientationSheafBoundaryMap` of the section of
 `o_(X_I^reg) ⊗ o_(E_I)^∨` that `s` is, read over `j'_I⁻¹` of the preimage of `U` in `Z_I` and
 restricted along the equality of that open with the first one. -/
 theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
     (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U)) :
-    ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-        k I).invariantPushforwardObjEquiv
-      (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheafObjEquiv k I
       ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
-      ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
-          k I)).hom.app _
-        ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
-          ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s))) :
+      ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
+        ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s)) :
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k
           I).obj.obj _) =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
@@ -690,9 +685,8 @@ theorem chartOrientationSheafBoundaryMap_hom_app_apply (I : Finset A)
               (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I)
               ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U)).hom
             ((𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom.app _
-              ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
-                (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
-                ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)))) := by
+              (𝒜.chartOrientationSheafObjEquiv k I U s))) := by
+  rw [chartOrientationSheafObjEquiv_apply, chartOrientationSheafObjEquiv_apply]
   have h1 := (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
     k I).coe_invariantPushforwardObjEquiv_invariantPushforwardPushforwardIsoOfComm_hom_app_apply
     (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I)) (ofHom (𝒜.regZeroSetFootprint I))
@@ -757,11 +751,11 @@ a section of `𝓛_I` over `U`, `ℓ` an element of `k ⊗ o_(E_I)`, and `z` a p
 set `Z^∂_I` of the boundary atlas whose footprint lies in `U`. Read `s` and its image under
 `chartOrientationSheafBoundaryMap` as linear maps from `k ⊗ o_(E_I)` to sections of the
 orientation sheaves of `X_I^reg` and of the regular locus of the boundary atlas, pulled back to
-`Z_I` and `Z^∂_I` (`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). Then
-the germ at `z` of the image at `ℓ`, moved to the stalk of the orientation sheaf at `z` by Tau
-Ceti's `TopCat.Sheaf.stalkPullbackIso`, is `(-1)^(e_I)` times the image of the germ at `j'_I z` of
-`s` at `ℓ` under the map of `regLocusOrientationSheafBoundaryMap` on stalks at `j'_I z`, read at
-`z` as in `stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap`. -/
+`Z_I` and `Z^∂_I` (`chartOrientationSheafObjEquiv`). Then the germ at `z` of the image at `ℓ`,
+moved to the stalk of the orientation sheaf at `z` by Tau Ceti's `TopCat.Sheaf.stalkPullbackIso`,
+is `(-1)^(e_I)` times the image of the germ at `j'_I z` of `s` at `ℓ` under the map of
+`regLocusOrientationSheafBoundaryMap` on stalks at `j'_I z`, read at `z` as in
+`stalkFunctor_map_regZeroSetOrientationSheafUntwistedBoundaryMap`. -/
 theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A)
     (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U))
     (ℓ : k ⊗[ℤ] orientationModule ((α : I) → E α))
@@ -778,16 +772,11 @@ theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A
       ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I).presheaf.germ
         _ z hz
         (ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
-          (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-              k I).invariantPushforwardObjEquiv
-            (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
-            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+          ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheafObjEquiv k I
             ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
-            ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
-                k I)).hom.app _
-              ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
-                  (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
-                ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s)))).val :
+            ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+                (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
+              ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s))).val :
             (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k
               I).obj.obj _) ℓ)) =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
@@ -804,9 +793,7 @@ theorem stalkPullbackIso_inv_germ_chartOrientationSheafBoundaryMap (I : Finset A
             rw [Opens.mem_map, ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I]
             exact hz)
           (ModuleCat.Hom.hom (A := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))
-            (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
-              (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
-              ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)).val :
+            ((𝒜.chartOrientationSheafObjEquiv k I U s).val :
               (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj _) ℓ)) := by
   rw [chartOrientationSheafBoundaryMap_hom_app_apply, ← Int.cast_smul_eq_zsmul k,
     ModuleCat.ihom_hom_smul_apply, Int.cast_smul_eq_zsmul,
@@ -842,9 +829,9 @@ be open in `V_I`, `s` a section of `𝓛_I` over `U`, `z` a point of the regular
 the boundary atlas whose footprint lies in `U`, and `p = j'_I z` its image in `Z_I`. Read `s` and
 its image under `chartOrientationSheafBoundaryMap` as sections of the twisted sheaves
 `Hom(k ⊗ o(E_I), o_(X_I^reg))` on `Z_I` and `Z^∂_I`
-(`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). Then the germ at `z` of
-the image is `(-1)^(e_I)` times the image of the germ of `s` at `p` under the map of the raw
-boundary map `regZeroSetOrientationSheafBoundaryMap` on stalks at `p`, read at `z` through
+(`chartOrientationSheafObjEquiv`). Then the germ at `z` of the image is `(-1)^(e_I)` times the
+image of the germ of `s` at `p` under the map of the raw boundary map
+`regZeroSetOrientationSheafBoundaryMap` on stalks at `p`, read at `z` through
 `TopCat.Presheaf.stalkSpecializes` and `TopCat.Presheaf.stalkPushforward`. -/
 theorem germ_chartOrientationSheafBoundaryMap (I : Finset A)
     (U : Opens (TopCat.of (𝒜.footprint I))) (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U))
@@ -854,16 +841,11 @@ theorem germ_chartOrientationSheafBoundaryMap (I : Finset A)
     (p : 𝒜.regZeroSet I) (hp : ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z = p) :
     Presheaf.germ (Sheaf.presheaf
         (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I)) _ z hz
-      (((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure
-          k I).invariantPushforwardObjEquiv
-        (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint I))
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint_restrictAction I)
+      ((𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheafObjEquiv k I
         ((Opens.map (ofHom (𝒜.footprintBoundaryInclusion I))).obj U)
-        ((eqToHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf_def
-            k I)).hom.app _
-          ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
-              (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
-            ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s)))).val) =
+        ((Sheaf.pushforwardObjObjIso (ofHom (𝒜.footprintBoundaryInclusion I))
+            (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheaf k I) U).hom
+          ((𝒜.chartOrientationSheafBoundaryMap k I).hom.app (op U) s))).val) =
       ((-1 : ℤ) ^ Module.finrank ℝ ((α : I) → E α)) •
         ((Presheaf.stalkFunctor _ p).map (𝒜.regZeroSetOrientationSheafBoundaryMap k I).hom ≫
           Presheaf.stalkSpecializes _ (specializes_of_eq hp) ≫
@@ -872,9 +854,7 @@ theorem germ_chartOrientationSheafBoundaryMap (I : Finset A)
               rw [← hp, Opens.mem_map,
                 ← 𝒜.regZeroSetFootprint_comp_footprintBoundaryInclusion_apply I]
               exact hz)
-          ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
-            (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U
-            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ s)).val) := by
+          (𝒜.chartOrientationSheafObjEquiv k I U s).val) := by
   subst hp
   rw [chartOrientationSheafBoundaryMap_hom_app_apply, map_zsmul]
   congr 1

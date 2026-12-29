@@ -68,6 +68,7 @@ identity.
   `HasSameSpheres.sigma`: the identification composes and passes to disjoint unions.
 * `SymplecticGeometry.Floer.hasSameSpheres_comp_of_injective`,
   `SymplecticGeometry.Floer.hasSameSpheres_sumElim_of_forall_const`,
+  `SymplecticGeometry.Floer.hasSameSpheres_sumElim_of_forall_const_left`,
   `SymplecticGeometry.Floer.hasSameSpheres_subtype`: reindexing a family, and adding or
   removing constant spheres, keeps its non-constant spheres.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_equiv`: several families of spheres,
@@ -381,6 +382,16 @@ theorem hasSameSpheres_sumElim_of_forall_const (U : ι → OnePoint ℂ → M)
   rintro (x | z) h
   · exact ⟨x, rfl⟩
   · exact (hW z).elim fun m hm ↦ (h m hm).elim
+
+/-- Adding constant spheres `U` in front of a family of spheres `V` keeps its non-constant
+spheres. -/
+theorem hasSameSpheres_sumElim_of_forall_const_left {U : ι → OnePoint ℂ → M}
+    (hU : ∀ x, ∃ m, U x = fun _ ↦ m) (V : κ → OnePoint ℂ → M) :
+    HasSameSpheres (Sum.elim U V) V := by
+  refine (hasSameSpheres_comp_of_injective (Sum.elim U V) Sum.inr_injective ?_).symm
+  rintro (x | z) h
+  · exact (hU x).elim fun m hm ↦ (h m hm).elim
+  · exact ⟨z, rfl⟩
 
 /-- Removing constant spheres from a family of spheres, by keeping only the indices that satisfy
 a predicate `p` that holds at every non-constant sphere, keeps its non-constant spheres. -/
