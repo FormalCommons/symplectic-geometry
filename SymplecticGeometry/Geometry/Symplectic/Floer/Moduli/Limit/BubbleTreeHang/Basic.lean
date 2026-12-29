@@ -616,10 +616,7 @@ theorem hasSameSpheres_hangSphere (u : T.ι → OnePoint ℂ → M)
   refine (HasSameSpheres.sumElim (hasSameSpheres_graftSphere _ _)
     (.sigma (V := fun p ↦ Sigma.uncurry fun b : {b // q b = p.val} ↦ V b) fun p ↦ ?_)).trans ?_
   · -- The spheres on the constant levels of `P p` are constant.
-    refine (hasSameSpheres_replaceLeavesSphere _ _).trans
-      (hasSameSpheres_comp_of_injective _ Sum.inr_injective ?_).symm
-    rintro (x | x) h
-    exacts [(h _ rfl).elim, ⟨x, rfl⟩]
+    exact hasSameSpheres_replaceLeavesSphere_of_forall_const (fun _ _ ↦ ⟨_, rfl⟩) _
   · -- The trees alone at their limit, and those at the points of collision, are all the `S b`.
     exact (hasSameSpheres_sumElim_assoc ..).trans
       (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_fiber V q))
@@ -711,8 +708,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
     (fun _ ν _ _ h ↦ Subtype.ext (hl.injective_of_const ν h))
     fun _ b ↦ by simpa only [b.property] using hl.tendsto b.val
   choose P e c ε hR using hP
-  have hroot (p) (b : {b // q b = p.val}) : e p b ≠ (P p).root :=
-    fun h ↦ (hR p).root_notMem_range ⟨b, h⟩
+  have hroot (p) := (hR p).apply_ne_root
   have hleaf (p) := (hR p).parent_ne_some_apply
   refine ⟨φ, hφ, T.hang i q hqw S P e hroot hleaf, T.hangSphere i q hqw S P e hroot hleaf u V,
     T.hangInl i q hqw S P e hroot hleaf, T.hangInr i q hqw S P e hroot hleaf,
