@@ -30,6 +30,9 @@ Write `C_IJ = regLocusSlice h` for the slice of `X_J^reg` over `X_I^reg` and
   `(Iio t, ∅)` of `isNormalCoordinate_of_eq_preimage_stratum`, since in a cell-like
   stratification `X^<t` is a manifold without boundary (`TauCeti.IsManifoldBoundaryPair.boundary`)
   of dimension `dim t + m_I - 1`.
+* `regStratumIioSliceOrientationSheaf h t` and `regStratumIioSliceTwistedOrientationSheaf h t`
+  name the sheaves `i^* o_(∂Y_J^t)` and `Hom(k ⊗ o(E_(J∖I)), i^* o_(∂Y_J^t))` on
+  `C_IJ ∩ ∂Y_J^t`, for its inclusion `i` into `∂Y_J^t`.
 * `regStratumIioSliceNormalOrientationIso h t`: the isomorphism
   `Hom(k ⊗ o(E_(J∖I)), i^* o_(∂Y_J^t)) ≅ ψ^* o_(∂Y_I^t)` of sheaves of `k`-modules on
   `C_IJ ∩ ∂Y_J^t`, for its inclusion `i` into `∂Y_J^t` and its footprint map `ψ`, built as
@@ -109,6 +112,47 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
   (k : Type u) [CommRing k]
 
+/-- **The orientation sheaf of the boundary of a closed stratum, restricted to the slice.** For
+`I ⊆ J`, with `i : C_IJ ∩ ∂Y_J^t → ∂Y_J^t` the inclusion, this is the pullback `i^* o_(∂Y_J^t)`
+(`TopCat.Sheaf.pullback`) of the orientation sheaf of the manifold `∂Y_J^t` without boundary
+(`TauCeti.IsManifoldBoundaryPair.boundary` of `isManifoldBoundaryPair_regStratumIic`). Twisted
+by the orientation line of the normal factor, it gives
+`regStratumIioSliceTwistedOrientationSheaf`. -/
+-- Reducible: it only names the sheaf in statements, and `rw` and `simp` must still see it as a
+-- pullback, as for `regLocusSliceOrientationSheaf`.
+abbrev regStratumIioSliceOrientationSheaf {I J : Finset A} (h : I ⊆ J) (t : S) :
+    (TopCat.of (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)).Sheaf (ModuleCat.{u} k) :=
+  (Sheaf.pullback (ModuleCat.{u} k)
+    (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).obj
+    ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)
+
+theorem regStratumIioSliceOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) (t : S) :
+    σ.regStratumIioSliceOrientationSheaf k h t =
+      (Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).obj
+        ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k) :=
+  (rfl)
+
+/-- **The twisted orientation sheaf on the slice in the boundary of a closed stratum.** For
+`I ⊆ J`, with `i : C_IJ ∩ ∂Y_J^t → ∂Y_J^t` the inclusion and `E_(J∖I) = ∏_(α ∈ J∖I) E_α`, this
+is the sheaf `Hom(k ⊗ o(E_(J∖I)), i^* o_(∂Y_J^t))` of `k`-modules on `C_IJ ∩ ∂Y_J^t`: the sheaf
+`regStratumIioSliceOrientationSheaf` twisted by the orientation line of the normal factor. It is
+the source of the slice comparison `regStratumIioSliceNormalOrientationIso`. -/
+-- Reducible: it only names the sheaf in statements, and `rw` and `simp` must still see it as a
+-- `sheafCompose` of an internal hom of a pullback, as for `regLocusSliceTwistedOrientationSheaf`.
+abbrev regStratumIioSliceTwistedOrientationSheaf {I J : Finset A} (h : I ⊆ J) (t : S) :
+    (TopCat.of (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)).Sheaf (ModuleCat.{u} k) :=
+  (sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+    (σ.regStratumIioSliceOrientationSheaf k h t)
+
+theorem regStratumIioSliceTwistedOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) (t : S) :
+    σ.regStratumIioSliceTwistedOrientationSheaf k h t =
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        (σ.regStratumIioSliceOrientationSheaf k h t) :=
+  (rfl)
+
 /-- **The slice comparison of orientation sheaves on the slice in the boundary of a closed
 stratum.** For `I ⊆ J`, with `i : C_IJ ∩ ∂Y_J^t → ∂Y_J^t` the inclusion,
 `ψ : C_IJ ∩ ∂Y_J^t → ∂Y_I^t` the footprint map `regLocusSliceInterFootprint` and
@@ -123,11 +167,7 @@ stratum.** For `I ⊆ J`, with `i : C_IJ ∩ ∂Y_J^t → ∂Y_J^t` the inclusio
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the local homeomorphism
 `ψ` (`isLocalHomeomorph_regLocusSliceInterFootprint`). -/
 def regStratumIioSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (t : S) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((Sheaf.pullback (ModuleCat.{u} k)
-          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).obj
-          ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)) ≅
+    σ.regStratumIioSliceTwistedOrientationSheaf k h t ≅
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))).obj
         ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) :=
