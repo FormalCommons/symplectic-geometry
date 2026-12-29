@@ -15,6 +15,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
+import TauCeti.Data.Fin.Tuple.Basic
 
 /-!
 # Compactness of the space of stable curves
@@ -166,9 +167,9 @@ theorem exists_normalizedCoords_ne_of_two_pairs {w : (Fin 4 ↪ L) → OnePoint 
     have : ∀ k l : Fin 4, ∃ n, n ≠ k ∧ n ≠ l := by decide
     exact this k l
   -- The normalizing labels have the distinct coordinates `0`, `1`, `∞`.
+  have hinj := injective_normalizedCoords_apply_self w t
   obtain ⟨m, hmk, hmn⟩ :=
-    (injective_normalizedCoords_apply_self w t).exists_apply_ne_and_ne (by decide)
-    (normalizedCoords w t (q k)) (normalizedCoords w t (q n))
+    hinj.exists_ne_and_ne hinj (by decide) (normalizedCoords w t (q k)) (normalizedCoords w t (q n))
   refine ⟨m, fun i hi ↦ ?_⟩
   by_cases h : i = k ∨ i = l
   · exact hmk (hi.symm.trans ((hN i k).2 (iff_of_true h (.inl rfl))))

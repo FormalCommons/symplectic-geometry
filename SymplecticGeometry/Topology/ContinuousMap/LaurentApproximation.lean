@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ContinuousMap.LaurentMonomial
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 public import Mathlib.Topology.Separation.CompletelyRegular
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+import TauCeti.Data.Int.Interval
 
 /-!
 # Laurent approximation on `X × Circle` with continuous coefficients
@@ -92,11 +93,9 @@ theorem mem_laurentSubmodule_iff {f : C(X × Circle, V)} :
       | smul a _ _ h =>
         obtain ⟨c, rfl⟩ := h
         exact ⟨a • c, by rw [Finsupp.sum_smul_index' (by simp), Finsupp.smul_sum]; simp⟩
-    refine ⟨c.support.sup Int.natAbs, c, Finset.sum_subset (fun i hi => ?_) fun i _ hi => ?_⟩
-    · have := Finset.le_sup (f := Int.natAbs) hi
-      simp only [mem_Icc]
-      omega
-    · simp [Finsupp.notMem_support_iff.1 hi]
+    refine ⟨c.support.sup Int.natAbs, c,
+      Finset.sum_subset (Finset.subset_Icc_neg_sup_natAbs c.support) fun i _ hi => ?_⟩
+    simp [Finsupp.notMem_support_iff.1 hi]
   · rintro ⟨N, c, rfl⟩
     exact Submodule.sum_mem _ fun i _ => laurentMonomial_mem_laurentSubmodule i (c i)
 
