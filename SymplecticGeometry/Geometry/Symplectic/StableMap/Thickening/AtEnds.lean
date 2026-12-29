@@ -212,24 +212,6 @@ open scoped UnfoldableDatum
 
 variable {𝒰 : ∀ r, Set (CurveChart g n r)} {S T : Finset (UnfoldableDatum I M 𝒰)}
 
-variable {P : Type} [TopologicalSpace P] {Jfam' : P → SmoothAlmostComplexStructure I M} in
-/-- **The map at a parameter commutes with the relabelled actions** of the groups of the
-unfoldable data (`thickenedToFamily_smul`). -/
-theorem relabelAct_thickenedToFamily (p : P) (γ : (α : S) → α.val.val.Γ)
-    (c : thickened (fun _ : PUnit ↦ Jfam' p) g n β (S.map (Function.Embedding.subtype _))) :
-    relabelAct (Function.Embedding.subtype _) (act Jfam' β) S γ (thickenedToFamily _ p c) =
-      thickenedToFamily _ p
-        (relabelAct (Function.Embedding.subtype _) (act (fun _ : PUnit ↦ Jfam' p) β) S γ c) := by
-  rw [relabelAct_act_apply, relabelAct_act_apply, thickenedToFamily_smul]
-
-variable {P : Type} {Jfam' : P → SmoothAlmostComplexStructure I M} in
-/-- **The map at a parameter commutes with the relabelled Kuranishi maps** of the unfoldable data
-(`liftKuranishi_thickenedToFamily`). -/
-theorem relabelKuranishi_liftKuranishi_thickenedToFamily (p : P) (α : S)
-    (c : thickened (fun _ : PUnit ↦ Jfam' p) g n β (S.map (Function.Embedding.subtype _))) :
-    𝒦[Jfam', β] S α (thickenedToFamily _ p c) = 𝒦[fun _ : PUnit ↦ Jfam' p, β] S α c := by
-  rw [relabelKuranishi_apply, relabelKuranishi_apply, liftKuranishi_thickenedToFamily]
-
 /-- **`thickenedAtEndsHomeomorph` is equivariant** for the relabelled actions of the groups of the
 unfoldable data: on each summand, the action of the constant family at that end. -/
 theorem thickenedAtEndsHomeomorph_relabelAct (γ : (α : S) → α.val.val.Γ)
@@ -244,9 +226,9 @@ theorem thickenedAtEndsHomeomorph_relabelAct (γ : (α : S) → α.val.val.Γ)
   obtain ⟨y, rfl⟩ := (thickenedAtEndsHomeomorph Jfam g n β _).symm.surjective x
   rw [Homeomorph.apply_symm_apply]
   rcases y with c | c
-  · simp only [coe_thickenedAtEndsHomeomorph_symm_inl, relabelAct_thickenedToFamily, Sum.map_inl,
+  · simp only [coe_thickenedAtEndsHomeomorph_symm_inl, ← thickenedToFamily_relabelAct, Sum.map_inl,
       thickenedAtEndsHomeomorph_mk_thickenedToFamily_zero]
-  · simp only [coe_thickenedAtEndsHomeomorph_symm_inr, relabelAct_thickenedToFamily, Sum.map_inr,
+  · simp only [coe_thickenedAtEndsHomeomorph_symm_inr, ← thickenedToFamily_relabelAct, Sum.map_inr,
       thickenedAtEndsHomeomorph_mk_thickenedToFamily_one]
 
 /-- **`thickenedAtEndsHomeomorph` commutes with the relabelled Kuranishi maps**: on each summand,

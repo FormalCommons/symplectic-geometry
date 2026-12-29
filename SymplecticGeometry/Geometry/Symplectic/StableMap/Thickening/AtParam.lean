@@ -34,9 +34,11 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
   `liftKuranishi_thickenedToFamily`), with the footprint maps on the zero sets
   (`footprintMap_thickenedToFamily`, `footprintMapZeroSet_thickenedToFamily`), and with the graph
   maps up to the first coordinate (`graph_thickenedToFamily`).
-* The same holds for the zero sets, the footprint maps and the Kuranishi maps of `T \ S` of the
-  unfoldable data of `StableMap/Thickening/Unfoldable.lean`
-  (`thickenedToFamily_mem_kuranishiZeroSet_relabelKuranishi_liftKuranishi_iff`,
+* The same holds for the relabelled actions, the relabelled Kuranishi maps, the zero sets, the
+  footprint maps and the Kuranishi maps of `T \ S` of the unfoldable data of
+  `StableMap/Thickening/Unfoldable.lean` (`thickenedToFamily_relabelAct`,
+  `relabelKuranishi_liftKuranishi_thickenedToFamily`,
+  `thickenedToFamily_mem_kuranishiZeroSet_relabelKuranishi_liftKuranishi_iff`,
   `unfoldableFootprintMap_thickenedToFamily`,
   `kuranishiSdiff_relabelKuranishi_liftKuranishi_thickenedToFamily`).
 * `SymplecticGeometry.StableMap.thickenedAtParamHomeomorph`: for `A ≠ ∅` both thickened spaces
@@ -796,6 +798,7 @@ theorem coe_thickenedAtParamHomeomorph_symm (hA : A ≠ ∅) :
 section Unfoldable
 
 open scoped UnfoldableDatum
+open ImplicitAtlas
 
 variable {𝒰 : ∀ r, Set (CurveChart g n r)} {S T : Finset (UnfoldableDatum I M 𝒰)}
 
@@ -820,6 +823,23 @@ theorem unfoldableFootprintMap_thickenedToFamily (h : S ⊆ T)
   rw [unfoldableFootprintMap_apply, unfoldableFootprintMap_apply,
     ← footprintMap_thickenedToFamily]
   exact congrArg _ (Subtype.ext (by rw [coe_thickenedToFamilyZeroSet]))
+
+/-- **The map at a parameter commutes with the relabelled actions** of the groups of the
+unfoldable data (`thickenedToFamily_smul`). -/
+theorem thickenedToFamily_relabelAct (γ : (α : S) → α.val.val.Γ)
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β (S.map (Function.Embedding.subtype _))) :
+    thickenedToFamily _ p
+        (relabelAct (Function.Embedding.subtype _) (act (fun _ : PUnit ↦ Jfam p) β) S γ c) =
+      relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ (thickenedToFamily _ p c) := by
+  rw [relabelAct_act_apply, relabelAct_act_apply, thickenedToFamily_smul]
+
+omit [TopologicalSpace P] in
+/-- **The map at a parameter commutes with the relabelled Kuranishi maps** of the unfoldable data
+(`liftKuranishi_thickenedToFamily`). -/
+theorem relabelKuranishi_liftKuranishi_thickenedToFamily (α : S)
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β (S.map (Function.Embedding.subtype _))) :
+    𝒦[Jfam, β] S α (thickenedToFamily _ p c) = 𝒦[fun _ : PUnit ↦ Jfam p, β] S α c := by
+  rw [relabelKuranishi_apply, relabelKuranishi_apply, liftKuranishi_thickenedToFamily]
 
 omit [TopologicalSpace P] in
 /-- **The map at a parameter commutes with the relabelled Kuranishi maps of `T \ S`** of the
