@@ -518,7 +518,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       φ' φC.toContinuousMap φJ hφ' φC.isLocalHomeomorph hφJ (by ext; rfl)
     simp only [Iso.trans_inv, eqToIso.inv, Functor.map_comp, Category.assoc]
     rw [← reassoc_of% hc, Iso.inv_hom_id, Category.comp_id]
-    exact pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
+    exact
+      pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq k
       _ _ _ _ (by
         rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
         congr 1; omega)
