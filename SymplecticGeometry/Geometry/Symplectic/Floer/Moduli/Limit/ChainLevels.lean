@@ -83,16 +83,10 @@ theorem eventually_lt_abs_sub_of_cast_eq (hL : ∀ k, (x k).domain.length = L)
         Fin.cast (congrArg (· + 1) (hL k).symm) (lev l).1 →
       R < |c (lev j).1 (lev j).2 k - c (lev l).1 (lev l).2 k| := by
   intro j l hjl R
-  have hne : lev j ≠ lev l := lev.injective.ne hjl
-  generalize lev j = a at hne ⊢
-  generalize lev l = b at hne ⊢
-  obtain ⟨r, i⟩ := a
-  obtain ⟨r', i'⟩ := b
-  by_cases hr : r = r'
-  · subst hr
-    have hii' : i ≠ i' := fun h ↦ hne (by rw [h])
-    filter_upwards [(hchain r).eventually_lt_abs_sub hii' R] with k hk _ using hk
-  · exact Eventually.of_forall fun k hk ↦ absurd (Fin.cast_injective _ hk) hr
+  by_cases hr : (lev j).1 = (lev l).1
+  · filter_upwards [eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq
+      (fun r _ _ ↦ (hchain r).tendsto_sub_of_lt) (lev.injective.ne hjl) hr R] with k hk _ using hk
+  · exact .of_forall fun k hk ↦ absurd (Fin.cast_injective _ hk) hr
 
 /-- **The limits of the levels, read on the chains of the cylinders.** Let the trajectories `x k`
 have `L + 1` cylinders, each cylinder `r` carrying shifts `c r i`, and number the levels by
