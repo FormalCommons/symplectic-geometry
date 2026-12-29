@@ -63,11 +63,9 @@ theorem halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset {A : T
     {E : A → Type*} [∀ α, AddCommGroup (E α)] [∀ α, Module ℝ (E α)] {I J : Finset A}
     (h : I ⊆ J) (a : ℤ)
     (hf : halfSpaceFunctionalOrZero.{u} (a + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
-    halfSpaceFunctionalOrZero.{u} (a + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0 := by
-  rw [halfSpaceFunctionalOrZero_ne_zero_iff] at hf ⊢
-  have : ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) ≤ ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) :=
-    Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ Int.natCast_nonneg _
-  omega
+    halfSpaceFunctionalOrZero.{u} (a + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0 :=
+  halfSpaceFunctionalOrZero_ne_zero_of_le (Int.toNat_le_toNat ((add_le_add_iff_left a).2
+    (Finset.sum_le_sum_of_subset_of_nonneg h fun _ _ _ ↦ Int.natCast_nonneg _))) hf
 
 end SymplecticGeometry
 
