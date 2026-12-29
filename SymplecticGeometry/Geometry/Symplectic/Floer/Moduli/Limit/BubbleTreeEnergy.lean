@@ -77,6 +77,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
   a gap `η` when it is balanced for `η`, its ghost levels are stable, its spheres are attached,
   and `v` tends at the root point to the value at `∞` of its root sphere;
   `BubbleTreeSpheres.isBubblingTree_iff` states it as that conjunction.
+* `BubbleTreeSpheres.IsAttachedTree`: a `BubbleTreeSpheres` is an attached tree with root value
+  `p` for a gap `η` when it is balanced for `η`, its ghost levels are stable, its spheres are
+  attached, and its root sphere takes the value `p` at `∞`.
 * `BubbleTreeLevels.exists_bubbleTreeSpheres`: a `BubbleTreeLevels` whose mass is the sum of the
   areas of the maps of its levels extends to a `BubbleTreeSpheres`.
 * `IsBubbleTree.exists_eq_sum_energy_of_tendsto`: the mass of a tree is the sum of the energies
@@ -730,6 +733,24 @@ structure BubbleTreeSpheres.IsBubblingTree {P : (ℕ → ℝ × ℝ) → (ℕ �
   isAttached : T.IsAttached T.sphere
   /-- The map `v` tends at the root point `w₀` to the value at `∞` of the root sphere. -/
   tendsto : Tendsto v (𝓝[≠] w₀) (𝓝 (T.sphere T.root ∞))
+
+/-- **An attached tree of spheres with a given root value.** For a gap `η` and a point `p` of
+`M`, a `BubbleTreeSpheres` `T` is an attached tree with root value `p` when it is balanced for `η`
+(`BubbleTreeLevels.IsBalanced`), its ghost levels are stable (`BubbleTreeLevels.IsStable`), its
+spheres are attached at the nodes of its tree
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`), and its root sphere takes the value `p`
+at `∞`. -/
+structure BubbleTreeSpheres.IsAttachedTree {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+    (η : ℝ) (p : M) : Prop where
+  /-- The tree is balanced for the gap `η`. -/
+  isBalanced : T.IsBalanced η
+  /-- Each ghost level of the tree has at least two bubbling points. -/
+  isStable : T.IsStable
+  /-- The spheres of the tree are attached at the nodes of its tree. -/
+  isAttached : T.IsAttached T.sphere
+  /-- The root sphere takes the value `p` at `∞`. -/
+  sphere_root_infty : T.sphere T.root ∞ = p
 
 /-- **The spheres of a family of levels.** If the mass `m` of a `BubbleTreeLevels` `L` is the
 sum of the areas `∫ ω(∂ₛv, ∂ₜv)` of the maps `L.v i` of its levels, then `L` extends to a
