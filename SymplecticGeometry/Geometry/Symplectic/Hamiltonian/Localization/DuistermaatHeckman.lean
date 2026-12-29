@@ -11,9 +11,10 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Localization.Real
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.ContMDiff
 import TauCeti.Analysis.Complex.RealIdentity
 import SymplecticGeometry.Analysis.SpecialFunctions.ExpDeriv
-import SymplecticGeometry.Probability.Moments.ComplexMGF
 import SymplecticGeometry.Topology.Algebra.ConstMulAction
 import TauCeti.Geometry.Symplectic.Manifold.LiouvilleMeasure.Integral
+import TauCeti.Probability.Moments.ComplexMGF
+import TauCeti.Probability.Moments.IntegrableExpMul
 
 /-!
 # Duistermaat–Heckman localization
@@ -34,9 +35,10 @@ measure, the measure of `σⁿ / n!`.
 * `SymplecticGeometry.integral_cexp_neg_mul_eq_finsum_fixedPoints`: the formula for complex
   `ħ ≠ 0`. The left side is `complexMGF H λ_σ (-ħ)`, an entire function of `ħ`, since `H` is
   continuous, hence bounded, and `λ_σ` is finite on the compact space `M`
-  (`ProbabilityTheory.analyticOnNhd_complexMGF_of_mem_Icc`); the right side is a finite sum of
-  functions analytic on `ℂ ∖ {0}`, which is connected. The two agree on the positive reals, so on
-  `ℂ ∖ {0}` (Tau Ceti's `DifferentiableOn.eqOn_of_frequently_ofReal_eq`).
+  (`TauCeti.integrableExpSet_eq_univ_of_mem_Icc` and
+  `TauCeti.differentiable_complexMGF_of_integrableExpSet_eq_univ`); the right side is a finite
+  sum of functions analytic on `ℂ ∖ {0}`, which is connected. The two agree on the positive
+  reals, so on `ℂ ∖ {0}` (Tau Ceti's `DifferentiableOn.eqOn_of_frequently_ofReal_eq`).
 * `SymplecticGeometry.tendsto_finsum_fixedPoints_liouvilleMeasure`: as `ħ → 0`, `ħ ≠ 0`, the right
   side tends to the total Liouville measure of `M`, the value of the left side at `ħ = 0`; so
   `ħ = 0` is a removable singularity of the sum.
@@ -137,13 +139,12 @@ theorem integral_cexp_neg_mul_eq_finsum_fixedPoints (hσ : σ.IsSymplectic)
   -- The left side is `complexMGF H λ_σ (-ħ)`, an entire function of `ħ`.
   obtain ⟨a, ha⟩ := (isCompact_range hc).bddBelow
   obtain ⟨b, hb⟩ := (isCompact_range hc).bddAbove
-  have hA := analyticOnNhd_complexMGF_of_mem_Icc (μ := σ.liouvilleMeasure n) hc.aemeasurable
-    (ae_of_all _ fun x ↦ ⟨ha ⟨x, rfl⟩, hb ⟨x, rfl⟩⟩)
-  have hL : AnalyticOnNhd ℂ (fun z : ℂ ↦
-      ∫ x, Complex.exp (-z * μ x circlePeriodOneGenerator) ∂σ.liouvilleMeasure n) {0}ᶜ :=
-    fun z _ ↦ by
-      simpa only [complexMGF, Function.comp_def, neg_mul] using
-        (hA (-z) trivial).comp analyticAt_id.neg
+  have hA := TauCeti.differentiable_complexMGF_of_integrableExpSet_eq_univ
+    (TauCeti.integrableExpSet_eq_univ_of_mem_Icc (μ := σ.liouvilleMeasure n) hc.aemeasurable
+      (ae_of_all _ fun x ↦ ⟨ha ⟨x, rfl⟩, hb ⟨x, rfl⟩⟩))
+  have hL : Differentiable ℂ (fun z : ℂ ↦
+      ∫ x, Complex.exp (-z * μ x circlePeriodOneGenerator) ∂σ.liouvilleMeasure n) := by
+    simpa only [complexMGF, Function.comp_def, neg_mul] using hA.comp differentiable_neg
   -- The right side is a finite sum of functions analytic away from `0`.
   have hR : AnalyticOnNhd ℂ (fun z : ℂ ↦ ∑ᶠ p ∈ MulAction.fixedPoints Circle M,
       Complex.exp (-z * μ p circlePeriodOneGenerator) / (z ^ n * ∏ j, (k p j : ℂ))) {0}ᶜ := by
@@ -197,12 +198,13 @@ theorem tendsto_finsum_fixedPoints_liouvilleMeasure (hσ : σ.IsSymplectic)
   -- The left side `complexMGF H λ_σ (-ħ)` is continuous at `0`, with value the total measure.
   obtain ⟨a, ha⟩ := (isCompact_range hc).bddBelow
   obtain ⟨b, hb⟩ := (isCompact_range hc).bddAbove
-  have hA := analyticOnNhd_complexMGF_of_mem_Icc (μ := σ.liouvilleMeasure n) hc.aemeasurable
-    (ae_of_all _ fun x ↦ ⟨ha ⟨x, rfl⟩, hb ⟨x, rfl⟩⟩)
+  have hA := TauCeti.differentiable_complexMGF_of_integrableExpSet_eq_univ
+    (TauCeti.integrableExpSet_eq_univ_of_mem_Icc (μ := σ.liouvilleMeasure n) hc.aemeasurable
+      (ae_of_all _ fun x ↦ ⟨ha ⟨x, rfl⟩, hb ⟨x, rfl⟩⟩))
   have hL : ContinuousAt (fun z : ℂ ↦
       ∫ x, Complex.exp (-z * μ x circlePeriodOneGenerator) ∂σ.liouvilleMeasure n) 0 := by
     simpa only [complexMGF, Function.comp_def, neg_mul] using
-      ((hA (-0) trivial).comp analyticAt_id.neg).continuousAt
+      (hA.comp differentiable_neg).continuous.continuousAt
   have h0 : ∫ x, Complex.exp (-0 * μ x circlePeriodOneGenerator) ∂σ.liouvilleMeasure n =
       ((σ.liouvilleMeasure n univ).toReal : ℂ) := by
     simp [measureReal_def]
