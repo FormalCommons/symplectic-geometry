@@ -34,7 +34,9 @@ For the limits of all the sphere components of a sequence of trajectories at onc
 `SymplecticGeometry.Floer.BubblingLimit.ChainLimit`), the points `g ν a q` of the components
 `f ν a` are moreover pairwise distinct (`SphereComponentLimits.prodMk_val_f_g_inj`), and the
 point `g ν a w` of a `w : ℂ` is never the node of `f ν a` toward its parent
-(`SphereComponentLimits.g_coe_ne_flagPoint_parentDart`), which is `g ν a ∞`. Both hold for every
+(`SphereComponentLimits.g_coe_ne_flagPoint_parentDart`), which is `g ν a ∞`; the point
+`g ν a (invChart.symm w)` of the chart at `∞` is that node exactly when `w = 0`
+(`SphereComponentLimits.g_invChart_symm_ne_flagPoint_parentDart_iff`). These hold for every
 `ν`, not only eventually. With the results above, applied to the limit `L a` of each component,
 they give the root level of the points of the sequence that correspond to points of the limits
 of its sphere components; the limit sphere `(L a).w₀` is the root sphere of the tree of `L a`
@@ -46,9 +48,10 @@ of its sphere components; the limit sphere `(L a).w₀` is the root sphere of th
   the locally uniform convergence on the regular points.
 * `Floer.Trajectory.SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_coe_of_notMem`:
   the convergence along moving points.
-* `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.prodMk_val_f_g_inj` and
-  `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.g_coe_ne_flagPoint_parentDart`: the
-  points are distinct, and are not the nodes toward the parents.
+* `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.prodMk_val_f_g_inj`,
+  `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.g_coe_ne_flagPoint_parentDart` and
+  `SphereComponentLimits.g_invChart_symm_ne_flagPoint_parentDart_iff`: the points are distinct,
+  and which of them are the nodes toward the parents.
 
 ## Proof
 
@@ -158,6 +161,18 @@ theorem g_coe_ne_flagPoint_parentDart (ν : ℕ) (a : Fin S.k) (w : ℂ) :
     S.g ν a w ≠ (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2 := by
   rw [← S.g_apply_infty]
   exact (S.g ν a).injective.ne (coe_ne_infty w)
+
+/-- **The points of the components named in the chart at `∞` that are not the nodes toward the
+parents.** For `w : ℂ`, the point `S.g ν a (invChart.symm w)` of the component `S.f ν a` differs
+from the point of that component at its node toward its parent, `S.g ν a ∞`, exactly when
+`w ≠ 0`. -/
+theorem g_invChart_symm_ne_flagPoint_parentDart_iff (ν : ℕ) (a : Fin S.k) {w : ℂ} :
+    S.g ν a (invChart.symm w) ≠
+        (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2 ↔ w ≠ 0 := by
+  rw [← S.g_apply_infty]
+  refine ⟨fun h hw ↦ h (by rw [hw, invChart_symm_zero]), fun hw h ↦ ?_⟩
+  rw [invChart_symm_of_ne_zero hw] at h
+  exact coe_ne_infty _ ((S.g ν a).injective h)
 
 end SphereComponentLimits
 

@@ -103,6 +103,13 @@ theorem ext {i : Y.base.ι} {σ τ : Y.EquivariantCellMap X i} (h : ∀ p, σ.ma
   obtain rfl : σ = τ := ContinuousMap.ext h
   rfl
 
+/-- The second component of the map of `σ` at a point `(n, 0)` of the total cell is the map of
+`Y` at `n`. -/
+@[simp]
+theorem snd_map_mk_zero {i : Y.base.ι} (σ : Y.EquivariantCellMap X i) (n : Y.base.cell i) :
+    (σ.map ((n, (0 : AddCircle (1 : ℝ))) : (Y.circleCell i).total)).2 = Y.map i n := by
+  rw [σ.snd_map, CircleCell.totalMap_apply, circleCell_map, AddCircle.toCircle_zero, one_smul]
+
 /-- An equivariant map over `i`, cast along an equality of indices `i = j`, is an equivariant map
 `τ` over `j` exactly when the two maps agree through the isomorphism `eqToHom` of base cells along
 that equality. -/

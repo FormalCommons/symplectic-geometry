@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffNodeLocus
 
@@ -95,19 +96,18 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
 
 include hy hZ in
 /-- **The lift is the regluing on the plumbed domain.** Let `C` be stable, let the matrices `Z e`
-be invertible and separated: for distinct branches `e ≠ e₂` on one component,
-`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. Let `y` be homogeneous coordinates
-of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are coordinates
-of the actual special points of `C` (`hyC`). Then for `((σ, τ), x)` near `((0, 0), x₀)`, where
+be invertible and the branch coordinates separated (`TreeCurve.BranchCoordsSeparated`): for
+distinct branches `e ≠ e₂` on one component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has
+`‖b 1‖ < ‖b 0‖`. Let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero` that are coordinates of the actual special points
+of `C` (`hyC`). Then for `((σ, τ), x)` near `((0, 0), x₀)`, where
 `x₀ j = y (inr (inr j))`, for every component `v` and every `w ≠ 0` in the plumbed domain of
 `(σ, τ)` on `v` that is at no node that stays, the lift `C.reglueMoveLift hC y Z d σ τ x v w`, read
 in `Moduli (Option (K ⊕ M))`, is `C.reglueMove hC y Z σ τ x v w`, whatever the point `d`. -/
 theorem eventually_coe_reglueMoveLift
     (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
     (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
-    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-      e ≠ e₂ →
-      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    (hsep : C.BranchCoordsSeparated Z) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (d : curveSmoothLocus (K ⊕ M)) (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 →
         w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v → ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
