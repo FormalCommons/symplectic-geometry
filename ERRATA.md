@@ -3562,7 +3562,8 @@ Palais1960.
   trivialization of the virtual orientation sheaf
   (`SymplecticGeometry.StableMap.orientationSheafTrivialization`) is made
   from orientation data over the one commutative ring it is given, and
-  depends on them, where the source's trivialization is canonical. The orientation data
+  depends on them, where the source's trivialization is canonical. The
+  orientation data
   ask less than the source's canonical isomorphism: an isomorphism between
   the orientation sheaf of each regular locus and the orientation line of
   its obstruction space on the regular zero set only, invariant under the
