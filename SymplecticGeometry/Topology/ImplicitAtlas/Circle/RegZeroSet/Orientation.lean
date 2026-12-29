@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.OrientationPullback
@@ -16,8 +16,8 @@ import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Orientat
 Let `𝒮 : CircleEquivariantAtlas 𝒜` be an `S¹`-equivariant structure on an implicit atlas with
 boundary, and `z : Circle`. The homeomorphisms by which `z` acts on the regular loci `X_I^reg`,
 on the regular zero sets `Z_I` and on the slices
-(`SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet`) are local homeomorphisms between
-regular loci of the same atlas, so the comparisons of orientation sheaves along local
+(`SymplecticGeometry.Topology.ImplicitAtlas.Circle.RegZeroSet.Basic`) are local homeomorphisms
+between regular loci of the same atlas, so the comparisons of orientation sheaves along local
 homeomorphisms of `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback`, with
 both atlases `𝒜`, apply to them. This file gives their cases for the action of `z`, each with
 its equivariance for `Γ_I`:
