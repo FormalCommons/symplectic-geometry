@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.Homology.Embedding.ExtendRestriction
+public import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 public import SymplecticGeometry.Algebra.Homology.Embedding.HomEquiv
 public import SymplecticGeometry.Algebra.Homology.Monoidal.CycleTensor
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
@@ -378,12 +378,12 @@ private lemma localChainKPresheafCycleCross_app_f_aux (Z : Compacts W →o Set Y
   rw [localChainKPresheafCycleCross_app]
   refine (ComplexShape.Embedding.descExtend_f _ _ _ hq).trans ?_
   subst hq hm
-  simp only [localChainCycleCrossRestriction_def, comp_f, extendRestrictionIso_inv_f,
-    restrictionXIso, eqToIso_refl, Iso.refl_hom, Iso.refl_inv, Category.id_comp]
-  -- the identities are those of the terms of the K-presheaves, whose objects `simp` does not
-  -- match with those of the composites; the two sides then differ only in a proof
-  erw [Category.comp_id, Category.comp_id]
-  rfl
+  simp only [ComplexShape.embeddingUpIntLE_f, restriction_X, localChainCycleCrossRestriction_def,
+    comp_f, extendRestrictionIso_inv_f, restrictionXIso, eqToIso_refl, Iso.refl_hom, Iso.refl_inv,
+    Category.comp_id, Category.id_comp]
+  -- the identity left is that of a term of the K-presheaf, whose object `simp` does not match
+  -- with that of the composite, so `Category.comp_id` applies only by unification up to defeq
+  exact congrArg _ (Category.comp_id _)
 
 /-- The component of `SymplecticGeometry.localChainKPresheafCycleCross` in cochain degree
 `q = p - n`, read through the identifications of the terms in that degree with the chains of
