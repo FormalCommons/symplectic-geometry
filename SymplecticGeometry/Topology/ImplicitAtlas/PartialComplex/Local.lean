@@ -773,9 +773,13 @@ noncomputable def boundaryPartialSliceComplexInclusionRetractArrow {I J B : Fins
           mapsTo_subtypeVal_compl_relativeConeSupportOf)
     retract := Arrow.hom_ext _ _ (Retract.retract _) (Retract.retract _) }
 
+/- The four component lemmas below are not `@[simp]`: the two sides of each have types that agree
+only after unfolding definitions, so `simp` would rewrite with them inside
+`NatTrans.mappingConeFunctorMap` and then could no longer apply
+`NatTrans.mappingConeFunctorMap_app`. Rewrite with them after that lemma instead. -/
+
 /-- The section of `boundaryPartialSliceComplexInclusionRetractArrow` on the boundary slice is the
 section of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant chains. -/
-@[simp]
 theorem boundaryPartialSliceComplexInclusionRetractArrow_i_left {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
     (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i.left =
@@ -789,7 +793,6 @@ theorem boundaryPartialSliceComplexInclusionRetractArrow_i_left {I J B : Finset 
 
 /-- The section of `boundaryPartialSliceComplexInclusionRetractArrow` on `E_(B ∖ I) × Y_IJ` is
 the section of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant chains. -/
-@[simp]
 theorem boundaryPartialSliceComplexInclusionRetractArrow_i_right {I J B : Finset A}
     (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i.right =
@@ -802,7 +805,6 @@ theorem boundaryPartialSliceComplexInclusionRetractArrow_i_right {I J B : Finset
 /-- The retraction of `boundaryPartialSliceComplexInclusionRetractArrow` on the boundary slice is
 the retraction of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant
 chains. -/
-@[simp]
 theorem boundaryPartialSliceComplexInclusionRetractArrow_r_left {I J B : Finset A} (hIJ : I ⊆ J)
     (hJB : J ⊆ B) :
     (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r.left =
@@ -817,7 +819,6 @@ theorem boundaryPartialSliceComplexInclusionRetractArrow_r_left {I J B : Finset 
 /-- The retraction of `boundaryPartialSliceComplexInclusionRetractArrow` on `E_(B ∖ I) × Y_IJ` is
 the retraction of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant
 chains. -/
-@[simp]
 theorem boundaryPartialSliceComplexInclusionRetractArrow_r_right {I J B : Finset A}
     (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r.right =
