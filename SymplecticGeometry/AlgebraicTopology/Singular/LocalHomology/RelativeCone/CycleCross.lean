@@ -207,13 +207,13 @@ section ZeroSection
 variable {A : Type*} [Category* A] [HasCoproducts.{u} A] [Abelian A] (R' : A) (F : Type u)
   [Zero F] [TopologicalSpace F] (q : ℤ)
 
-/-- The pullback along the zero section `y ↦ (0, y)` of the relative cone K-presheaf of
-`univ ×ˢ N ⊆ F × M` along `Compacts.coeOrderHom` is the relative cone K-presheaf of
-`univ ×ˢ N` along `K ↦ {0} × K` on `M`. -/
-theorem pullback_obj_relativeConeKPresheafOf_zeroSectionProd :
+/-- For any `N' ⊆ F × M`, the pullback along the zero section `y ↦ (0, y)` of the relative cone
+K-presheaf of `N'` along `Compacts.coeOrderHom` is the relative cone K-presheaf of `N'` along
+`K ↦ {0} × K` on `M`. -/
+theorem pullback_obj_relativeConeKPresheafOf_zeroSectionProd (N' : Set (F × M)) :
     (TopCat.KPresheaf.pullback (TopCat.zeroSectionProd F M)).obj
-        (relativeConeKPresheafOf R' (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) q) =
-      relativeConeKPresheafOf R' (Set.univ ×ˢ N)
+        (relativeConeKPresheafOf R' N' (Compacts.coeOrderHom (TopCat.of (F × M))) q) =
+      relativeConeKPresheafOf R' N'
         (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) q := by
   rw [pullback_obj_relativeConeKPresheafOf, coeOrderHom_comp_map_zeroSectionProd]
 
@@ -236,12 +236,14 @@ def relativeConeKPresheafZeroSectionCross :
         (relativeConeKPresheafOf R' (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
           (d + q)) :=
   relativeConeKPresheafOfCycleCross ν e he N _ q ≫
-    eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd N R' F (d + q)).symm
+    eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd R' F (d + q)
+      (Set.univ ×ˢ N)).symm
 
 lemma relativeConeKPresheafZeroSectionCross_def :
     relativeConeKPresheafZeroSectionCross N R' F q ν e he =
       relativeConeKPresheafOfCycleCross ν e he N _ q ≫
-        eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd N R' F (d + q)).symm :=
+        eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd R' F (d + q)
+          (Set.univ ×ˢ N)).symm :=
   (rfl)
 
 end ZeroSection

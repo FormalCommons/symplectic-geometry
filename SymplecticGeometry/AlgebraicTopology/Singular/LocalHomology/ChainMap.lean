@@ -205,7 +205,7 @@ lemma localChainKPresheafMap_app (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (p : ℤ) (
 
 /-- The morphisms of K-presheaves of relative chains induced by `j` and `j'` compose to the one
 induced by `j' ∘ j`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma localChainKPresheafMap_comp {P : Type w} [TopologicalSpace P] (j' : C(N, P))
     {Z'' : Compacts X →o Set P} (hZ : ∀ K, j ⁻¹' Z' K ⊆ Z K) (hZ' : ∀ K, j' ⁻¹' Z'' K ⊆ Z' K)
     (p : ℤ) :
