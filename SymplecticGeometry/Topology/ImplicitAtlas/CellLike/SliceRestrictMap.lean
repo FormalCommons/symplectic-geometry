@@ -38,7 +38,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Notation
+open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Notation Manifold
 
 universe u
 
@@ -197,6 +197,35 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   simp only [Category.assoc]
   rw [← Functor.map_comp_assoc (Sheaf.pullback (ModuleCat.{u} k) _), eqToHom_trans, eqToHom_refl,
     CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id, Category.comp_id]
+  have hj := ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).isOpenEmbedding_subtypeVal_interior
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)).isLocalHomeomorph
+  -- follow both sides by the comparison of orientation sheaves along `j : D° → D`
+  rw [← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+    (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+    (ContinuousMap.subtypeVal _) hj).hom]
+  -- on the right, the comparison along `ψ ∘ j` factors through the interior of `Y_I^s`
+  simp only [Functor.map_comp, Category.assoc]
+  have hψ := 𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+    (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
+  rw [orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _
+    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)))
+    (ContinuousMap.subtypeVal _) _
+    (hψ.restrictModelWithCornersInterior
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      rfl)
+    (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic I s))) hj hψ
+    (hψ.isLocalHomeomorph_restrictModelWithCornersInterior
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      rfl)
+    ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).isOpenEmbedding_subtypeVal_interior
+        (σ.regStratumIic I s)).isLocalHomeomorph (fun _ ↦ rfl)]
   sorry
 
 end RestrictMap
