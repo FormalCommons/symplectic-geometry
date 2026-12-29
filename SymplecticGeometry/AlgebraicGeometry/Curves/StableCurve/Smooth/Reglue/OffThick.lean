@@ -32,18 +32,14 @@ On the thick domain this is `TreeCurve.eventually_forall_reglueMoveCrossRatios_m
 `TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomain`
 (`Smooth/Reglue/OffNodeLocus.lean`): the point `w` lies in the neck of a glued branch `e`, and is
 related by the plumbing at the node of `e` to a point `w'` of the other component
-(`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`, from
-`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`), which is in the thick domain and at no node
-that stays
+(`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`, `Smooth/Reglue/Related.lean`),
+which is in the thick domain and at no node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`). The
 cross ratios at `w` are those at `w'` (`TreeCurve.reglueMoveCrossRatios_eq_of_branch`), which lie
 in `moduliSet` by the thick case.
 
 ## Main results
 
-* `TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`: a point of the plumbed domain
-  outside the thick domain is related to a point of a neighbouring component by the plumbing at a
-  glued node.
 * `TreeCurve.eventually_forall_reglueMoveCrossRatios_mem_moduliSet_of_mem_regluePlumbedDomain`:
   near `((0, 0), x₀)`, the cross ratios lie in `moduliSet` at every nonzero point of the plumbed
   domain at no node that stays, on every component.
@@ -66,29 +62,6 @@ namespace SymplecticGeometry.StableCurve
 namespace TreeCurve
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
-
-/-- **A point in a neck is related to a point of the next component.** Let `‖τ f‖ < 1` for every
-node `f` and let the matrices `Z e` be invertible. If `w` is in the plumbed domain of `(σ, τ)` on
-the component `v` but not in its thick domain, then there are a branch `e` from `v` whose node is
-glued (`τ e.1 ≠ 0`) and a point `w'` of the component of `e.rev` that is related to `w` by the
-plumbing at the node of `e`. -/
-theorem exists_regluePlumbingRel_of_notMem_reglueThickDomain
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
-    {τ : C.Flag → ℂ} {v : C.V} {w : Fin 2 → ℂ} (hτ : ∀ f, ‖τ f‖ < 1)
-    (hdet : ∀ e, (Z e).det ≠ 0) (hwP : w ∈ C.regluePlumbedDomain Z σ τ v)
-    (hwT : w ∉ C.reglueThickDomain Z σ τ v) :
-    ∃ (e : (serreGraph C.data).E) (w' : Fin 2 → ℂ), (serreGraph C.data).src e = v ∧
-      τ e.1 ≠ 0 ∧ C.RegluePlumbingRel Z σ τ e w w' := by
-  -- `w` fails the thick condition at a branch `e` on `v`, whose node is then glued.
-  obtain ⟨e, he, hlt⟩ : ∃ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v ∧
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 <
-        ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 := by
-    simpa [C.mem_reglueThickDomain_iff] using hwT
-  have hτ₀ : τ e.1 ≠ 0 := fun h ↦ by
-    rw [h, norm_zero, zero_mul] at hlt
-    nlinarith [norm_nonneg ((adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0)]
-  exact ⟨e, _, (serreGraph_src e).trans he, hτ₀, C.regluePlumbingRel_mulVec_vecCons_div (hτ e.1)
-    (hdet _) (C.mem_regluePlumbedDomain_iff.1 hwP e he hτ₀) hlt⟩
 
 variable [Fintype K] [Fintype M]
   {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
@@ -133,10 +106,7 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet_of_mem_regluePlumb
   obtain ⟨e, w', hv, hτ₀, hr⟩ :=
     C.exists_regluePlumbingRel_of_notMem_reglueThickDomain hτ hdet hwP hwT
   obtain ⟨-, hn', hT⟩ := hS v _ e hv rfl hτ₀ w w' hr
-  -- `w'` is nonzero, since the second coordinate of `w'` in the coordinate of `e.rev` is.
-  have hw' : w' ≠ 0 := by
-    rintro rfl
-    exact (C.regluePlumbingRel_iff.1 hr).2.1 (by simp)
+  have hw' : w' ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr
   have hz' := (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
   obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
   rw [C.reglueMoveCrossRatios_eq_of_branch hv rfl hz hz'.some_mem y Z p.1.1 p.1.2 p.2 hτ₀
