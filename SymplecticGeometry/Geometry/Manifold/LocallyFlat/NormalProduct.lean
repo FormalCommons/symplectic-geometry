@@ -11,6 +11,7 @@ public import TauCeti.Topology.OpenPartialHomeomorph.Basic
 public import TauCeti.Topology.OpenPartialHomeomorph.ZeroSlice
 public import TauCeti.Topology.Sets.OpenCover
 import Mathlib.Topology.LocalAtTarget
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 import TauCeti.Geometry.Manifold.Boundary.Invariance
 import TauCeti.Topology.Constructions.Basic
 
@@ -42,14 +43,10 @@ pair `(u, d)` of `D ×ˢ K` with `d ∉ ∂C`
 (`SymplecticGeometry.IsNormalSliceChart.exists_eq_zeroSliceProdChart_of_mem_image`); each
 such `Ψ (u, d)` lies in that image and off `∂T`
 (`IsNormalSliceChart.zeroSliceProdChart_apply_notMem_compl_image_union_boundary`).
-The chart maps a product `D ×ˢ K` of compact sets inside its source onto a compact set
-(`SymplecticGeometry.IsNormalSliceChart.isCompact_image_zeroSliceProdChart`), which is a
-neighbourhood of a point `z` of the slice in the source of `e` when `D` is a neighbourhood of `0`
-and `K` one of `z`
-(`SymplecticGeometry.IsNormalSliceChart.image_mem_nhds_zeroSliceProdChart`). For `F` a
-pseudometric space and `T` an `R1Space`, each compact neighbourhood of such a `z` in `C` contains
-one, `K₁`, with `closedBall 0 r ×ˢ K₁` inside the source for some `r > 0`
-(`IsNormalSliceChart.exists_closedBall_prod_subset_zeroSliceProdChart_source`).
+The neighbourhoods of the points of the slice read through this chart, such as the image of
+`D ×ˢ K` for neighbourhoods `D` of `0` and `K` of a point `z` of the slice
+(`OpenPartialHomeomorph.image_mem_nhds_zeroSliceProdChart`), need only that `e` cuts out `C` by
+its first coordinate, and are stated in that generality in the namespace `OpenPartialHomeomorph`.
 
 `SymplecticGeometry.IsNormalSliceChart.productChart` is its restriction to the pairs `(u, d)`
 with `d` an interior point of `T` (`SymplecticGeometry.IsNormalSliceChart.productChart_def`).
@@ -124,14 +121,6 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
   (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
 include he
-
-/-- A point `x ∈ K` lies in the source of `e` when `D ×ˢ K` lies in the source of the product
-chart `OpenPartialHomeomorph.zeroSliceProdChart` for some `D ∋ 0`. -/
-theorem coe_mem_source_of_prod_subset {D : Set F} {K : Set C}
-    (hDK : D ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source) (h0 : (0 : F) ∈ D)
-    {x : C} (hxK : x ∈ K) : (x : T) ∈ e.source :=
-  (e.mem_zeroSliceProdChart_source he.mem_iff_fst_eq_zero).1 (hDK (mk_mem_prod h0 hxK)) |>.1
-
 /-- The product chart `OpenPartialHomeomorph.zeroSliceProdChart` maps the pairs `(u, d)` of its
 source with `d` in the manifold interior of `T` exactly onto the points of its target in the
 manifold interior of `T`: interiority is decided by the second coordinate of `e`, which the chart
@@ -165,24 +154,6 @@ theorem zeroSliceProdChart_mem_boundary_iff {p : F × C}
     (hp : p ∈ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source) :
     e.zeroSliceProdChart he.mem_iff_fst_eq_zero p ∈ I.boundary T ↔ (p.2 : T) ∈ I.boundary T := by
   rw [he.isImage_boundary hp, mem_preimage, mem_preimage]
-
-/-- The image under the product chart `OpenPartialHomeomorph.zeroSliceProdChart` of a product
-`D ×ˢ K` of compact sets inside its source is compact. -/
-theorem isCompact_image_zeroSliceProdChart {D : Set F} {K : Set C} (hD : IsCompact D)
-    (hK : IsCompact K) (hDK : D ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source) :
-    IsCompact (e.zeroSliceProdChart he.mem_iff_fst_eq_zero '' (D ×ˢ K)) :=
-  (hD.prod hK).image_of_continuousOn
-    ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).continuousOn.mono hDK)
-
-/-- For a point `z` of the slice in the source of `e`, a neighbourhood `D` of `0` in `F` and a
-neighbourhood `K` of `z` in `C`, the image of `D ×ˢ K` under the product chart
-`OpenPartialHomeomorph.zeroSliceProdChart` is a neighbourhood of `z` in `T`. -/
-theorem image_mem_nhds_zeroSliceProdChart {z : C} (hz : (z : T) ∈ e.source) {D : Set F}
-    {K : Set C} (hD : D ∈ 𝓝 0) (hK : K ∈ 𝓝 z) :
-    e.zeroSliceProdChart he.mem_iff_fst_eq_zero '' (D ×ˢ K) ∈ 𝓝 (z : T) := by
-  have h := (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).image_mem_nhds
-    (e.mk_zero_mem_zeroSliceProdChart_source he.mem_iff_fst_eq_zero hz) (prod_mem_nhds hD hK)
-  rwa [e.zeroSliceProdChart_mk_zero he.mem_iff_fst_eq_zero hz] at h
 
 /-- **The product chart of a normal slice chart**: the open partial homeomorphism
 `(u, d) ↦ e.symm (u, (e d).2)` from `F × C` to `T`, defined where `d` is an interior point of `T`
@@ -425,63 +396,6 @@ theorem preimage_singleton_subset_of_coe_eq_productChart {x : C} (hx : (x : T) �
   exact mem_singleton_iff.2 (Subtype.ext (Prod.ext h1 (hj h2)))
 
 end IsNormalSliceChart
-
-section Metric
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
-  {I : ModelWithCorners 𝕜 E H} {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
-  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
-  {I' : ModelWithCorners 𝕜 E' H'} {F : Type*} [PseudoMetricSpace F] [Zero F]
-  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
-  (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
-
-namespace IsNormalSliceChart
-
-open Metric
-
-include he in
-/-- **A closed ball times a compact neighbourhood inside the product chart.** Let `z` be a point
-of the slice in the source of `e`, and `K` a compact neighbourhood of `z` in `C`, with `T` an
-`R1Space`. Then `K` contains a compact neighbourhood `K₁` of `z` in `C` such that, for some
-`r > 0`, the product `closedBall 0 r ×ˢ K₁`, with the ball taken in `F`, lies in the
-source of the product chart up to the boundary. -/
-theorem exists_closedBall_prod_subset_zeroSliceProdChart_source [R1Space T] {z : C}
-    (hz : (z : T) ∈ e.source) {K : Set C} (hK : IsCompact K) (hKz : K ∈ 𝓝 z) :
-    ∃ K₁ ⊆ K, IsCompact K₁ ∧ K₁ ∈ 𝓝 z ∧ ∃ r : ℝ, 0 < r ∧
-      closedBall (0 : F) r ×ˢ K₁ ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source := by
-  obtain ⟨U, hU, V, hV, hUV⟩ := mem_nhds_prod_iff.1
-    ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).open_source.mem_nhds
-      (e.mk_zero_mem_zeroSliceProdChart_source he.mem_iff_fst_eq_zero hz))
-  obtain ⟨r, hr, hrU⟩ := nhds_basis_closedBall.mem_iff.1 hU
-  obtain ⟨K₁, hK₁z, hK₁, hK₁KV⟩ := exists_mem_nhds_isCompact_mapsTo_of_isCompact_mem_nhds
-    continuous_id (Filter.inter_mem hKz hV) hK hKz
-  exact ⟨K₁, fun y hy ↦ (hK₁KV hy).1, hK₁, hK₁z, r, hr,
-    fun p hp ↦ hUV ⟨hrU hp.1, (hK₁KV hp.2).2⟩⟩
-
-include he in
-/-- **A closed ball times a neighbourhood inside the product chart, landing in an open set.** Let
-`z` be a point of the slice in the source of `e`, and `U` an open neighbourhood of `z` in `T`.
-Then for some `r > 0` and some neighbourhood `v` of `z` in `C`, the product
-`closedBall 0 r ×ˢ v`, with the ball taken in `F`, lies in the source of the product chart up to
-the boundary, which sends it into `U`. -/
-theorem exists_closedBall_prod_subset_inter_preimage {z : C} (hz : (z : T) ∈ e.source)
-    {U : Set T} (hU : IsOpen U) (hzU : (z : T) ∈ U) :
-    ∃ r : ℝ, 0 < r ∧ ∃ v ∈ 𝓝 z, closedBall (0 : F) r ×ˢ v ⊆
-      (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source ∩
-          (e.zeroSliceProdChart he.mem_iff_fst_eq_zero) ⁻¹' U := by
-  obtain ⟨u, hu, v, hv, huv⟩ := mem_nhds_prod_iff.1
-    (((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).continuousOn.isOpen_inter_preimage
-      (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).open_source hU).mem_nhds
-      ⟨e.mk_zero_mem_zeroSliceProdChart_source he.mem_iff_fst_eq_zero hz, by
-        rw [mem_preimage, e.zeroSliceProdChart_mk_zero he.mem_iff_fst_eq_zero hz]; exact hzU⟩)
-  obtain ⟨r, hr, hru⟩ := nhds_basis_closedBall.mem_iff.1 hu
-  exact ⟨r, hr, v, hv, fun p hp ↦ huv ⟨hru hp.1, hp.2⟩⟩
-
-end IsNormalSliceChart
-
-end Metric
-
 section Interior
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
@@ -697,7 +611,7 @@ theorem coe_notMem_compl_image_zeroSliceProdChart_union_boundary {D : Set F} {K 
   have := zeroSliceProdChart_apply_notMem_compl_image_union_boundary h he hDK h0 hxK
     (h.notMem_boundary_of_coe_mem_interior hxT)
   rwa [e.zeroSliceProdChart_mk_zero he.mem_iff_fst_eq_zero
-      (he.coe_mem_source_of_prod_subset hDK h0 hxK)]
+      (e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK h0 hxK)]
     at this
 
 end IsNormalSliceChart
