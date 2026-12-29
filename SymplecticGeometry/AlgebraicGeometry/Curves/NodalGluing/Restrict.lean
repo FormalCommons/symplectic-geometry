@@ -202,7 +202,6 @@ theorem mem_inducedDarts_serreGraph_iff {p : (serreGraph d).E} :
   obtain ⟨f, _ | _⟩ := p
   · refine mem_inducedDarts_iff.trans ?_
     rw [serreGraph_src_false, serreGraph_tgt_false]
-    exact .rfl
   · refine mem_inducedDarts_iff.trans ?_
     rw [serreGraph_src_true, serreGraph_tgt_true]
     exact and_comm

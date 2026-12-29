@@ -913,12 +913,8 @@ along the stratum**, for every parameter `s` along the stratum. -/
 theorem plumb_eq_toModuli_stratumDeform (hC : C.IsStable) (s : C.Flag × Bool ⊕ L → ℂ)
     (hs : s ∈ C.stratumParams) :
     C.plumb hC s 0 = (C.stratumDeform s hs).toModuli ((isStable_stratumDeform_iff s hs).2 hC) := by
-  have h : C.plumbCrossRatios s 0 ∈ moduliSet L := by
-    rw [C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs]
-    exact crossRatios_mem_moduliSet _ ((isStable_stratumDeform_iff s hs).2 hC)
-  refine Subtype.ext ?_
-  rw [plumb_def, Subtype.coe_mkD_of_pos h, coe_toModuli]
-  exact C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs
+  rw [plumb_def, C.plumbCrossRatios_eq_crossRatios_stratumDeform s hs, mkD_crossRatios]
+
 /-- **The plumbing is continuous near `(0, 0)`**: on a neighbourhood of `0`, its cross ratios
 are the quotients `TreeCurve.plumbCrossRatios` of polynomials in the parameters, which are
 continuous there. -/
