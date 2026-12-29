@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Reg
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Limit.Loop
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 public import TauCeti.Geometry.Symplectic.Floer.Sobolev.Stationary
-import TauCeti.Analysis.Normed.Operator.FiniteDimensional
 import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.TendstoLoop
 import SymplecticGeometry.Geometry.Symplectic.Floer.Sobolev.Stationary
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
@@ -67,17 +66,18 @@ stationary cylinder in the limit frame.
 
 ## Proof
 
-Fix `a : F`. Near the end, the coefficient of order zero applied to `a` is the reading in the
-frame of the covariant linearization of the Floer operator for the data of the vertex of that
-end, applied to `w ↦ Φ w a` (`CylinderFrame.eventually_zeroOrderCoeff_eq_atTop`). Since the
-vectors `Φ z a` tend to `ψ t a` in `C¹` (`CylinderFrame.tendstoLoopC1_limitFrameAtTop`), that
-covariant linearization tends in `TM` to the one at the stationary cylinder over `γ`, applied to
-`(s, t) ↦ ψ t a` (`Floer.TendstoLoopC1.tendsto_floerLinearization`), which is
-`ψ t₀ (-(i • T_t₀ a))` (`CylinderFrame.floerLinearization_limitFrameAtTop`). The frames `Φ z`
-tend to the invertible `ψ t₀` on each vector, so the coordinates in `Φ z` of this convergent
-family tend to `-(i • T_t₀ a)` (`Bundle.tendsto_continuousLinearEquiv_symm_apply`). Convergence on
-each vector gives convergence in the operator norm, since `F` is finite-dimensional
-(`ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional`). The coefficient field
+Near the end, the coefficient of order zero is Tau Ceti's coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` in the frame of the covariant linearization of the Floer
+operator for the data of the vertex of that end, since on each `a : F` both are the reading in
+the frame of that linearization applied to `w ↦ Φ w a`
+(`CylinderFrame.eventually_zeroOrderCoeff_eq_atTop`). Since the vectors `Φ z a` tend to `ψ t a`
+in `C¹` (`CylinderFrame.tendstoLoopC1_limitFrameAtTop`), that covariant linearization tends in
+`TM` to the one at the stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t a`
+(`Floer.TendstoLoopC1.tendsto_floerLinearization`), which is
+`ψ t₀ (-(i • T_t₀ a))` (`CylinderFrame.floerLinearization_limitFrameAtTop`). Since the frames
+`Φ z` tend to the invertible `ψ t₀` on each vector, Tau Ceti's
+`TauCeti.SmoothTwoForm.tendsto_floerFrameCoeff_of_tendsto_floerLinearization` turns this into
+convergence of the coefficient to `a ↦ -(i • T_t₀ a)` in the operator norm. The coefficient field
 is then read with `TauCeti.Floer.stationaryJetCoeff_ofComplexModule`.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
@@ -296,26 +296,34 @@ theorem tendsto_zeroOrderCoeff {l : Filter ℝ} {v : Fin (n + 1)} {γ : ℝ → 
     Tendsto (Φ.zeroOrderCoeff cov) (l ×ˢ 𝓝 t₀)
       (𝓝 (-(Complex.I • ContinuousLinearMap.id ℝ F) ∘L T)) := by
   have := Φ.finiteDimensional
-  refine ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional.1 fun a ↦ ?_
-  have hξ := (Φ.contMDiff a).of_le (m := 1) (by simp)
-  have hD := (hl a).tendsto_floerLinearization ω cov (t₀ := t₀)
+  have hD (a : F) := (hl a).tendsto_floerLinearization ω cov (t₀ := t₀)
     (J := fun _ y ↦ (σ.vertexJ v).toEndomorphism y)
     (J' := fun _ y ↦ (σ.vertexJ v).toEndomorphism y)
     (Ks := fun _ _ ↦ 0) (Ks' := fun _ _ ↦ 0)
-    (Kt := fun w ↦ -σ.vertexH v w.2) (Kt' := fun t ↦ -σ.vertexH v t) hξ
-    ((hψ.contMDiff a).of_le (by simp))
+    (Kt := fun w ↦ -σ.vertexH v w.2) (Kt' := fun t ↦ -σ.vertexH v t)
+    ((Φ.contMDiff a).of_le (m := 1) (by simp)) ((hψ.contMDiff a).of_le (by simp))
     (((σ.vertexJ v).toEndomorphism.contMDiff.of_le (by exact_mod_cast le_top)).comp
       contMDiff_snd)
     ((ω.contMDiff_hamiltonianVectorField_const 0).comp contMDiff_snd)
     ((σ.contMDiff_hamiltonianVectorField_neg_vertexH _).of_le (by simp))
     (.of_forall fun _ ↦ rfl) (.of_forall fun _ ↦ rfl) (.of_forall fun _ ↦ rfl)
-  rw [hstat a] at hD
-  have he : (-(Complex.I • ContinuousLinearMap.id ℝ F) ∘L T) a = -(Complex.I • T a) := by
-    simp
-  rw [he]
-  refine (Φ.tendsto_toEquiv_symm_apply hψ hl hD).congr' ?_
+  have hC := SmoothTwoForm.tendsto_floerFrameCoeff_of_tendsto_floerLinearization ω cov
+    (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0) (fun w ↦ -σ.vertexH v w.2)
+    (x.cylinderMap i) (Φ := fun w ↦ Φ w) (hψ.isInvertible t₀)
+    (fun a ↦ (hl a).tendsto (hψ.continuous a).continuousAt)
+    (C₀ := -(Complex.I • ContinuousLinearMap.id ℝ F) ∘L T) fun a ↦ by
+      have he : (-(Complex.I • ContinuousLinearMap.id ℝ F) ∘L T) a = -(Complex.I • T a) := by
+        simp
+      have h := hD a
+      rw [hstat a, ← he] at h
+      exact h
+  refine hC.congr' ?_
   filter_upwards [heq.prod_inl (𝓝 t₀)] with z hz
-  exact (hz z.2 a).symm
+  refine ContinuousLinearMap.ext fun a ↦ ((hz z.2 a).trans ?_).symm
+  -- The coefficient on `a` is the reading in the frame of the linearization on `w ↦ Φ w a`.
+  exact (Φ.toEquiv z).symm_apply_eq.2 ((SmoothTwoForm.apply_floerFrameCoeff ω cov _ _ _ _
+    (Φ.isInvertible z) (Φ.differentiableAt_sectionCoord_fst · z)
+    (Φ.differentiableAt_sectionCoord_snd · z) a).symm.trans (Φ.toEquiv_apply z _).symm)
 
 /-- **The coefficient of order zero of a frame at `-∞`.** For a continuous torsion-free connection
 `cov`, the coefficient of order zero of `Φ` tends, in the operator norm, jointly as `s → -∞` and
