@@ -53,6 +53,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   `eventually_levelRescale_ne_of_isAncestor`; for two levels of which neither is below the other,
   the points at which the children of their last common ancestor toward them are found differ
   (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`).
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`: if the
+  roots of the levels converge to `z`, the rescalings of every point at every level tend to `z`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
   of a level are eventually nonzero, its reading of the finite points of the Riemann sphere is
   eventually injective.
@@ -382,6 +384,16 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
     · exact (T.eventually_levelRescale_ne_of_isAncestor (isAncestor_def.2 (.head hc hcj))
         (fun e ↦ SymplecticGeometry.not_isAncestor_of_parent_eq_some T.wellFounded_parent hc
           (e ▸ isAncestor_def.2 hcj)) (hε _) hw' w).mono fun _ h e ↦ h e.symm
+
+/-- **The rescaled points of a tree whose roots converge to `z` tend to `z`.** If the root of
+every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), as for the trees of
+spheres at a bubbling point `z`, then for every level `j` and every point `w`, the rescalings
+`T.levelRescale j n w` tend to `z`, since the composed scales of the level tend to `0`. -/
+theorem tendsto_levelRescale_of_isConvergentRoot {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    (j : T.ι) (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelRescale j n w) atTop (𝓝 z) := by
+  obtain ⟨-, ⟨_, hε⟩, hsw⟩ := T.prop j
+  simpa only [← levelRescale_def] using (T.isBubbleLevel j).tendsto_add_smul hε hsw w
 
 /-- **Small discs about the rescaled points of a level.** If the scales `T.ε i n` of a level `i`
 are eventually positive, then for every `ρ > 0` and every index `j`, eventually the closed disc of
