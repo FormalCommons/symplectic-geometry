@@ -119,7 +119,6 @@ theorem parentDart_def (v : {v // v ∉ range D.cylinders}) :
 variable {D}
 
 /-- The branch towards the attached cylinder leaves `v`. -/
-@[simp]
 theorem src_parentDart (v : {v // v ∉ range D.cylinders}) :
     (serreGraph D.data).src (D.parentDart v) = v.val := by
   rw [parentDart_def, TreeCurve.src_dartToward]
@@ -189,7 +188,7 @@ cylinder is that cylinder. -/
 theorem parent_eq_none_iff {v : {v // v ∉ range D.cylinders}} :
     D.parent v = none ↔ (serreGraph D.data).tgt (D.parentDart v) = D.attachedCylinder v := by
   rw [parent_def, ← tgt_parentDart_mem_range_iff]
-  split_ifs with h <;> simp [h]
+  split_ifs with h <;> simpa using h
 
 /-- A component and its parent are joined by a node. -/
 theorem exists_src_tgt_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}}

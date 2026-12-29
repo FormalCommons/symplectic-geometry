@@ -9,6 +9,7 @@ import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The cross product of chains of MF-sets
@@ -128,8 +129,7 @@ theorem CellMapFamily.pushforward_prod {Z Z' : MFSet.{u}} {m n : ℕ} (f : Y ⟶
       ((congrArg (CellMapFamily.prod g g').val (PLCell.Iso.hom_prod_apply _ _ x)).trans
         (congrArg
           (CellMapFamily.prod (CellMapFamily.pushforward f g) (CellMapFamily.pushforward f' g')).val
-          ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
-            (ConcreteCategory.id_apply x))).symm)
+          (eqToHom_apply_self _ x)).symm)
 
 variable (Y Y' X X') in
 /-- The **cross product** of chains of degree `p` of `Y` on `X` and of degree `q` of `Y'` on `X'`,
@@ -588,40 +588,6 @@ universe t
 
 variable {R : Type t} [CommRing R]
 
-/-- The left side of `SymplecticGeometry.MFSet.chainsCross_assoc` on `(1 ⊗ a) ⊗ (1 ⊗ b) ⊗
-(1 ⊗ c)`: `1` tensored with the left side of `SymplecticGeometry.MFSet.intChainsCross_assoc` on
-`(a ⊗ b) ⊗ c`. -/
-private theorem chainsMap_chainsPushforward_chainsCross_chainsCross_tmul {p q r m n : ℕ}
-    (hm : p + q = m) (hn : m + r = n) (a : (Y.cellMapFamily X).intChains p)
-        (b : (Y'.cellMapFamily X').intChains q)
-    (c : (Y''.cellMapFamily X'').intChains r) :
-    ((chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap).f n).hom
-        (((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f n).hom
-          (chainsCross (Y.prod Y') Y'' (X × X') X'' R m r n hn
-            ((chainsCross Y Y' X X' R p q m hm
-              ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b))) ⊗ₜ (1 ⊗ₜ c)))) =
-      1 ⊗ₜ (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
-          (intChainsPushforward (prodAssoc Y Y' Y'').hom n
-            (intChainsCross (Y.prod Y') Y'' (X × X') X'' m r n hn
-              (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
-  rw [chainsCross_tmul_tmul, chainsCross_tmul_tmul, chainsPushforward_f_apply,
-    LinearMap.baseChange_tmul, chainsMap_f_apply, LinearMap.baseChange_tmul, mul_one,
-    mul_one]
-
-/-- `SymplecticGeometry.MFSet.intChainsCross_assoc` on an iterated tensor product of chains. -/
-private theorem intChainsCross_assoc_tmul_tmul {p q r m k n : ℕ} (hm : p + q = m)
-    (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n) (a : (Y.cellMapFamily X).intChains p)
-    (b : (Y'.cellMapFamily X').intChains q) (c : (Y''.cellMapFamily X'').intChains r) :
-    (Y.prod (Y'.prod Y'')).intChainsMap (Homeomorph.prodAssoc X X' X'').toContinuousMap n
-        (intChainsPushforward (prodAssoc Y Y' Y'').hom n
-          (intChainsCross (Y.prod Y') Y'' (X × X') X'' m r n hn
-            (intChainsCross Y Y' X X' p q m hm (a ⊗ₜ b) ⊗ₜ c))) =
-      intChainsCross Y (Y'.prod Y'') X (X' × X'') p k n hn'
-        (a ⊗ₜ intChainsCross Y' Y'' X' X'' q r k hk (b ⊗ₜ c)) := by
-  have key := LinearMap.congr_fun (intChainsCross_assoc hm hn hk hn') ((a ⊗ₜ b) ⊗ₜ c)
-  simpa only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
-    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul] using key
-
 /-- **Associativity of the cross product** of chains over `R`: the base change of
 `SymplecticGeometry.MFSet.intChainsCross_assoc`. -/
 theorem chainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n)
@@ -633,12 +599,9 @@ theorem chainsCross_assoc {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n)
       chainsCross Y (Y'.prod Y'') X (X' × X'') R p k n hn' ∘ₗ
         (chainsCross Y' Y'' X' X'' R q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
           (TensorProduct.assoc R _ _ _).toLinearMap := by
-  refine Family.chains_tensor_tensor_hom_ext fun a b c => ?_
-  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
-    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
-  rw [chainsMap_chainsPushforward_chainsCross_chainsCross_tmul,
-    intChainsCross_assoc_tmul_tmul hm hn hk hn', chainsCross_tmul_tmul,
-    chainsCross_tmul_tmul, mul_one, mul_one]
+  exact Family.comp_rTensor_eq_of_intChains (chainsCross_tmul_tmul hm)
+    (chainsCross_tmul_tmul hn) (chainsPushforward_f_apply _ n) (chainsMap_f_apply _ n)
+    (chainsCross_tmul_tmul hk) (chainsCross_tmul_tmul hn') (intChainsCross_assoc hm hn hk hn')
 
 section Complex
 

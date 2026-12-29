@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Topology.Category.TopPair
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # Relative chains of an MF-set on a pair of spaces
@@ -157,7 +158,7 @@ theorem postcomp_preimage {n : ℕ} {f : C(X, X')} (g : (Y.cellMapFamily X').Gen
     (hg : g.val ∈ Set.range f.comp) : postcomp f (preimage g hg) = g :=
   CellMapFamily.generator_ext ((postcomp_idx f _).trans (preimage_idx g hg)) fun x =>
     (apply_preimage_val_apply g hg x).trans <| congrArg g.val <|
-      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (id_apply x)).symm
+      (eqToHom_apply_self _ x).symm
 
 /-- The generator on `X` whose image under an injective map `f` is the image of a generator `g`
 is `g`. -/
@@ -167,7 +168,7 @@ theorem preimage_postcomp {n : ℕ} {f : C(X, X')} (hf : Function.Injective f)
     preimage (postcomp f g) hg = g :=
   CellMapFamily.generator_ext ((preimage_idx _ hg).trans (postcomp_idx f g)) fun x =>
     (hf (apply_preimage_val_apply _ hg x)).trans <| congrArg g.val <|
-      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (id_apply x)).symm
+      (eqToHom_apply_self _ x).symm
 
 end CellMapFamily
 

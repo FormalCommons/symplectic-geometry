@@ -23,7 +23,9 @@ homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing 
 `u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
 `u = u' = 0` when the node stays. This is `CurveChart.BranchCoordinates.PlumbingRel` of
 `StableMap/GluingChart.lean`, read through the matrices `Ẑ e`. The relation is symmetric
-(`TreeCurve.regluePlumbingRel_rev_iff`).
+(`TreeCurve.regluePlumbingRel_rev_iff`). A point `w` in the neck of a glued branch, with
+`‖τ e.1‖ < ‖u‖` and `‖u‖ ^ 2 < ‖τ e.1‖`, is related to the point of `v'` with `u' = τ e.1 / u`
+(`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`).
 
 Related points have the same regluing with an extra point `TreeCurve.reglueMove`:
 
@@ -40,15 +42,15 @@ Related points have the same regluing with an extra point `TreeCurve.reglueMove`
   `Smooth/Reglue/StayingNode.lean`), so the two values agree
   (`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero`).
 
-`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel` combines the two cases, with one
-neighbourhood of `((0, 0), x₀)` for all pairs of related points.
-
 `TreeCurve.reglueMove` is `Subtype.mkD` with a default, `TreeCurve.reglueMoveDefault`, that
-depends on the point. So at a glued node the statements ask that the cross ratios
-`TreeCurve.reglueMoveCrossRatios`, which depend on the point, lie in `moduliSet`. They also ask
+depends on the point. So at a glued node the statement asks that the cross ratios
+`TreeCurve.reglueMoveCrossRatios`, which depend on the point, lie in `moduliSet`. It also asks
 that neither point be at a node that stays: the relation constrains `w` only near the flag point
 of `e`, and the unit disc of the coordinate of `e` may contain the moved flag point of another
-branch on `v`, whose node may stay.
+branch on `v`, whose node may stay. When the branch coordinates are separated, these hypotheses
+hold near `((0, 0), x₀)`, and `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`
+(`Smooth/Reglue/Separated.lean`) combines the two cases without them, with one neighbourhood of
+`((0, 0), x₀)` for all pairs of related points.
 
 ## Main definitions
 
@@ -57,8 +59,10 @@ branch on `v`, whose node may stay.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`: near
-  `((0, 0), x₀)`, related points have the same regluing with an extra point.
+* `TreeCurve.reglueMove_eq_of_regluePlumbingRel_of_ne_zero`: points related at a glued node have
+  the same regluing with an extra point, where its cross ratios lie in `moduliSet`.
+* `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero`: near `((0, 0), x₀)`,
+  points related at a node that stays have the same regluing with an extra point.
 
 ## References
 
@@ -154,6 +158,49 @@ theorem regluePlumbingRel_rev_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) 
     exact ⟨h1', h1, hu', hu, by rw [mul_comm, h],
       fun hτ ↦ ⟨(h0 hτ).2, (h0 hτ).1⟩⟩
 
+/-- **A point in the neck of a glued branch is related to a point of the other component.** Let
+`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` with `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖` (the plumbed domain at
+`e`) and `‖a 0‖ ^ 2 < ‖τ e.1‖ * ‖a 1‖ ^ 2` (outside the thick domain at `e`), where
+`‖τ e.1‖ < 1` and `Z e.rev` is invertible. Then, with `u = a 0 / a 1`, the point
+`(Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ ![τ e.1 / u, 1]` of the other component is related to `w` by
+the plumbing at the node of `e`. -/
+theorem regluePlumbingRel_mulVec_vecCons_div
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
+    {τ : C.Flag → ℂ} {e : (serreGraph C.data).E} {w : Fin 2 → ℂ} (hτ : ‖τ e.1‖ < 1)
+    (hZ : (Z ((serreGraph C.data).rev e)).det ≠ 0)
+    (hP : ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
+      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖)
+    (hT : ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 <
+      ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2) :
+    C.RegluePlumbingRel Z σ τ e w
+      ((Z ((serreGraph C.data).rev e) * !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ
+        ![τ e.1 / ((adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
+          (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1), 1]) := by
+  -- In the coordinate of `e.rev`, the second point is `det (Z e.rev) • ![τ e.1 / u, 1]`.
+  rw [C.regluePlumbingRel_iff, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec,
+    det_mul_fin_two_of_one_zero_one]
+  generalize adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w = a at hP hT ⊢
+  simp only [Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, cons_val_fin_one,
+    mul_one, mul_div_cancel_left₀ _ hZ]
+  have h₁ : a 1 ≠ 0 := fun h ↦ by
+    rw [h, norm_zero] at hT
+    nlinarith [norm_nonneg (a 0)]
+  have hτ₀ : τ e.1 ≠ 0 := fun h ↦ by
+    rw [h, norm_zero, zero_mul] at hT
+    nlinarith [norm_nonneg (a 0)]
+  have h₀ : a 0 ≠ 0 := fun h ↦ by
+    rw [h, norm_zero] at hP
+    nlinarith [norm_nonneg (τ e.1), norm_nonneg (a 1)]
+  have hn₁ : 0 < ‖a 1‖ := norm_pos_iff.2 h₁
+  have hu : a 0 / a 1 ≠ 0 := div_ne_zero h₀ h₁
+  refine ⟨h₁, hZ, ?_, ?_, mul_div_cancel₀ _ hu, fun h ↦ (hτ₀ h).elim⟩
+  · -- `‖a 0‖ < ‖a 1‖`, since `‖a 0‖ ^ 2 < ‖τ e.1‖ * ‖a 1‖ ^ 2 < ‖a 1‖ ^ 2`.
+    rw [norm_div, div_lt_one hn₁]
+    nlinarith [norm_nonneg (a 0), norm_nonneg (τ e.1)]
+  · -- `‖τ e.1 / u‖ < 1`, since `‖τ e.1‖ < ‖u‖` on the plumbed domain.
+    rw [norm_div, div_lt_one (norm_pos_iff.2 hu), norm_div, lt_div_iff₀ hn₁]
+    exact hP
+
 /-- At a branch `e` whose node stays, if `w` and `w'` are related at the node of `e`, then `w` is
 nonzero and the determinant of `w` with the moved flag point `Z e *ᵥ ![σ e, 1]` of `e` vanishes. -/
 theorem ne_zero_and_det_eq_zero_of_regluePlumbingRel
@@ -227,35 +274,6 @@ theorem eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero (hC : C.IsStabl
     (serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans hv')
   rw [hp v e he hτ w hw hd, hp v' _ he' hτ' w' hw' hd', serreGraph_rev_fst,
     Subtype.mkD_of_pos (hm e.1), Subtype.mkD_of_pos (hm e.1)]
-
-include hy hZ in
-/-- **Near `((0, 0), x₀)`, related points have the same regluing with an extra point.** Let `C`
-be stable, let `y` be homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
-matrices `Z e` be invertible. For `((σ, τ), x)` near `((0, 0), x₀)`, where
-`x₀ j = y (inr (inr j))`, let the branch `e` join the component `v` to the component `v'`, and
-let `w` on `v` and `w'` on `v'` be related by the plumbing at the node of `e`. Suppose that,
-if the node of `e` is glued, neither point is at a node that stays, and the cross ratios
-`TreeCurve.reglueMoveCrossRatios` at `w`, computed on the tree with the new mark at a point `z` of
-`v` that is not special, lie in `moduliSet`. Then the regluing with the extra point at `w` on
-`v` is the one at `w'` on `v'`. The neighbourhood does not depend on `e`, `w` or `w'`. -/
-theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
-    (hdet : ∀ e, (Z e).det ≠ 0) :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      ∀ (v v' : C.V) (e : (serreGraph C.data).E), (serreGraph C.data).src e = v →
-      (serreGraph C.data).tgt e = v' → ∀ {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
-      (w w' : Fin 2 → ℂ), C.RegluePlumbingRel Z p.1.1 p.1.2 e w w' →
-      (p.1.2 e.1 ≠ 0 → ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w ∧
-        ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v' w' ∧
-        C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M))) →
-      C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w = C.reglueMove hC y Z p.1.1 p.1.2 p.2 v' w' := by
-  filter_upwards [C.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero y hy hZ hC hdet]
-    with p hp v v' e hv hv' z hz w w' hr hg
-  by_cases hτ : p.1.2 e.1 = 0
-  · exact hp v v' e hv hv' hτ w w' hr
-  · obtain ⟨hn, hn', hm⟩ := hg hτ
-    exact C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC hv hv' hz y p.2 hτ (hdet e)
-      (hdet _) hr hn hn' hm
 
 end Near
 

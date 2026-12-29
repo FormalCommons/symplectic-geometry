@@ -343,8 +343,6 @@ theorem toModuli_addMark_mem_nodeLocus_iff (hC : C.IsStable) (x : GluedCurve C.d
       exact OnePoint.coe_ne_infty _ h
     · -- At a point that is not special: the new mark projects onto `v` away from all marks.
       rw [addMark_mk_of_notMem C v z hz] at H
-      have hzp (j : L) : z ≠ C.pointToward v j :=
-        fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints v j)
       -- A cross ratio `(none, some b, some c, some c')` read on `v`, with the projections of `b`
       -- and `c`, and of `c` and `c'`, distinct, is not `∞`.
       have key (b c c' : L) (hcc' : c ≠ c') (hc' : c' ∈ A ↔ c ∈ A) (hb : b ∈ A ↔ c ∉ A)
@@ -352,8 +350,8 @@ theorem toModuli_addMark_mem_nodeLocus_iff (hC : C.IsStable) (x : GluedCurve C.d
           (hcp : C.pointToward v c ≠ C.pointToward v c') : False := by
         have h := H b c c' (by rintro rfl; tauto) (by rintro rfl; tauto) hcc' hc' hb
         have h' := (crossRatios_eq_infty_iff_of_pairwise_ne (C := C.markAt v z hz) (v := v)
-          (by simpa [pointToward_markAt_none_self, pointToward_markAt_some] using hzp b)
-          (by simpa [pointToward_markAt_none_self, pointToward_markAt_some] using hzp c)
+          (by simpa using C.pointToward_markAt_none_ne_some v z hz b)
+          (by simpa using C.pointToward_markAt_none_ne_some v z hz c)
           (by simpa [pointToward_markAt_some] using hbc)).1 h
         simp only [coe_optionQuad, Matrix.cons_val, pointToward_markAt_some] at h'
         exact hcp h'.symm

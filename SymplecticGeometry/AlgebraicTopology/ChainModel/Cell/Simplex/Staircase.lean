@@ -268,6 +268,18 @@ theorem singularFace_staircaseSimplex_castSucc_simplexFacet_succ_of_castSucc_lt 
     Fin.val_succ] at h ⊢
   split_ifs <;> omega
 
+/-- The staircase simplices over standard simplices of equal dimensions `m = D`, at indices of
+equal values, agree through the casts `eqToHom`. -/
+theorem staircaseSimplex_eqToHom_apply {m D : ℕ} (h : m = D) (b : Fin (D + 1))
+    (b' : Fin (m + 1)) (hb : (b : ℕ) = b') (y : simplex.{u} (m + 1)) :
+    staircaseSimplex D b (eqToHom (congrArg (fun d => simplex.{u} (d + 1)) h) y) =
+      Prod.map (eqToHom (congrArg simplex.{u} h)) id (staircaseSimplex m b' y) := by
+  subst h
+  obtain rfl := Fin.ext hb
+  rw [eqToHom_refl, eqToHom_refl]
+  exact Prod.ext (by simp) (by simp)
+
+
 /-! ### The faces between the staircase simplices -/
 
 /-- The vertex map of the `a`-th face between the staircase simplices of the prism over the
