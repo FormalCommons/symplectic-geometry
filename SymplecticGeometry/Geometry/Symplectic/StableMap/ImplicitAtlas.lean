@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Gromov
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
+import Mathlib.Topology.Maps.Strict.Basic
 
 /-!
 # The implicit atlas on the moduli space of stable maps
@@ -122,17 +123,13 @@ theorem isQuotientMap_unfoldableFootprintMap
     (ht : HasTransitions 𝒰) (h : S ⊆ T) :
     Topology.IsQuotientMap
       (rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) := by
-  -- `rangeFactorization` of a composite with a homeomorphism, read through the equality of
-  -- the images `range_unfoldableFootprintMap`
-  have key : rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h) =
-      Homeomorph.setCongr (range_unfoldableFootprintMap h).symm ∘
-        rangeFactorization (footprintMap (Finset.map_subset_map.2 h)) ∘
-          Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi_liftKuranishi Jfam β S T) :=
-    funext fun c ↦ Subtype.ext (unfoldableFootprintMap_apply h c)
-  rw [key]
-  exact (Homeomorph.setCongr _).isQuotientMap.comp
-    ((isQuotientMap_footprintMap hJ _ ht fun γ _ ↦
-      UnfoldableDatum.chart_mem_of_mem_map γ.property).comp (Homeomorph.setCongr _).isQuotientMap)
+  -- the footprint map of the atlas is that of the images in the data after a homeomorphism
+  rw [unfoldableFootprintMap_def]
+  exact Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.1 <|
+    (Homeomorph.setCongr _).isQuotientMap.isStrictMap_iff.1 <|
+      Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.2 <|
+        isQuotientMap_footprintMap hJ _ ht fun γ _ ↦
+          UnfoldableDatum.chart_mem_of_mem_map γ.property
 
 end FootprintMapOpen
 

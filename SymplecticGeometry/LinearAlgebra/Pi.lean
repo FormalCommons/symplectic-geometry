@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Pi
 public import Mathlib.LinearAlgebra.Pi
+public import TauCeti.Algebra.Group.Pi.Finset
 import TauCeti.LinearAlgebra.Pi
 
 /-!
@@ -49,6 +50,12 @@ hypothesis from the context.
 The lemma `LinearMap.coe_pi` gives the coercion of `LinearMap.pi f` to a function, unapplied, as
 `ContinuousLinearMap.coe_pi'` does for continuous linear maps. It lets `simp` rewrite
 `LinearMap.pi f` where it stands as an argument, where `LinearMap.pi_apply` cannot fire.
+
+For families in groups and finite sets `s ⊆ t`, `MulEquiv.restrict₂_piFinsetMap_eq_one_iff` says
+that a family on `t` is trivial on `s` if and only if its relabelling along `f` by Tau Ceti's
+`MulEquiv.piFinsetMap` is trivial on `s.map f`. It is Tau Ceti's `MulEquiv.restrict₂_piFinsetMap`
+followed by `EmbeddingLike.map_eq_one_iff`, and carries the condition on the groups in the fibres
+of the footprint maps of an implicit atlas through a relabelling of its indices.
 -/
 
 public section
@@ -248,5 +255,21 @@ theorem piFinsetSdiffSdiff_symm_apply_of_notMem {K : Finset ι} (hIJ : I ⊆ J) 
     piFinsetSdiff_symm_apply_of_notMem R M _ _ fun h ↦ hi (Finset.mem_sdiff.1 h).1]
 
 end LinearEquiv
+
+namespace MulEquiv
+
+/-- For an embedding `f : ι' ↪ ι` and finite sets `s ⊆ t` of `ι'`, the relabelling
+`MulEquiv.piFinsetMap π f t g` of a family `g` on `t` is trivial on `s.map f` if and only if `g`
+is trivial on `s`. -/
+@[to_additive /-- For an embedding `f : ι' ↪ ι` and finite sets `s ⊆ t` of `ι'`, the relabelling
+`AddEquiv.piFinsetMap π f t g` of a family `g` on `t` vanishes on `s.map f` if and only if `g`
+vanishes on `s`. -/]
+theorem restrict₂_piFinsetMap_eq_one_iff {ι ι' : Type*} (π : ι → Type*) [∀ i, MulOneClass (π i)]
+    (f : ι' ↪ ι) {s t : Finset ι'} (h : s ⊆ t) (g : ∀ i : t, π (f i)) :
+    Finset.restrict₂ (Finset.map_subset_map.2 h) (piFinsetMap π f t g) = 1 ↔
+      Finset.restrict₂ (π := fun i ↦ π (f i)) h g = 1 := by
+  rw [restrict₂_piFinsetMap, EmbeddingLike.map_eq_one_iff]
+
+end MulEquiv
 
 end
