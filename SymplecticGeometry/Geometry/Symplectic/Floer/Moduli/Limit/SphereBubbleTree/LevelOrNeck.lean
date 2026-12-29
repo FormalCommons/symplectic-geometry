@@ -48,8 +48,9 @@ The second case is a level datum at the root of `T`. In the third and fourth cas
 continuous there. In the neck above the root of `SB z`, the readings in the chart at `∞` differ
 from the composed centres of the root, and the affine reading of a point is the inverse of its
 reading at `∞` (`OnePoint.inv_invChart`), so the affine readings differ from the inverses of these
-centres. In the last three cases the points tend to a point of `ℂ`, so they are eventually
-finite; for the last, this uses that `zB z` is not `0`.
+centres. In the second and third cases the points tend to a point of `ℂ`, so they are eventually
+finite. In the fourth they tend to the image of `zB z` under the chart at `∞`: this is `∞` when
+`zB z` is `0`, and a point of `ℂ` otherwise.
 
 ## Main results
 
@@ -158,7 +159,7 @@ theorem IsChildPlace.comp (h : IsChildPlace T U SA fA SB fB φ y v) {χ : ℕ �
   · exact .inr (.inr (.inr ⟨z, hz.comp hχ, hp.comp hχ, hc.comp hχ⟩))
 
 /-- **The level or neck data of one child, in the tree of a sphere component's limit.** Let
-trees of levels `SA z` and `SB z`, based at `zA z` and at the nonzero points `zB z`, map to the
+trees of levels `SA z` and `SB z`, based at `zA z` and at the points `zB z`, map to the
 levels of `T` by `fA z` and `fB z`, sending their roots to children of the root of `T`, the root
 of `SA z` to a level at `zA z`, keeping the points `T.w` of the other levels, and such that every
 child in `T` of an image level `fA z i` (or `fB z i`) is the image of a child of `i`
@@ -182,7 +183,7 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
     (h : IsChildPlace T U SA fA SB fB φ y v)
     (hrA : ∀ z, T.parent (fA z (SA z).root) = Option.some T.root)
     (hrB : ∀ z, T.parent (fB z (SB z).root) = Option.some T.root)
-    (hwA : ∀ z, T.w (fA z (SA z).root) = zA z) (hzB : ∀ z, equivRealProdCLM.symm (zB z) ≠ 0)
+    (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
     (hfA : ∀ z, T.IsChildCovering (SA z).toBubbleLevelTree (fA z))
     (hfB : ∀ z, T.IsChildCovering (SB z).toBubbleLevelTree (fB z))
     {p : T.ι → ℕ → ℝ × ℝ}
@@ -224,8 +225,12 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
       · simpa only [hRA, hw] using hi
       · simpa only [hRA, hpA z j hj₀] using hne
       · simpa only [hpA z j hj₀, hw] using hj
-  · refine .inr ⟨hz.eventually_ne ?_, ?_⟩
-    · rw [invChart_symm_of_ne_zero (hzB z)]
+  · -- At `zB z = 0` the points tend to `∞`; otherwise they tend to a point of `ℂ`.
+    by_cases h0 : equivRealProdCLM.symm (zB z) = 0
+    · rw [h0, invChart_symm_zero] at hz
+      exact .inl hz
+    refine .inr ⟨hz.eventually_ne ?_, ?_⟩
+    · rw [invChart_symm_of_ne_zero h0]
       exact coe_ne_infty _
     rcases hL.exists_level_or_neck hφ (hfB z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩

@@ -184,7 +184,6 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
     (htB₀ : ∀ z, Tendsto (fun n ↦ equivRealProdCLM (equivRealProdCLM.symm
       ((SB z).s (SB z).root n + (SB z).ε (SB z).root n • (SB z).s' (SB z).root n))⁻¹) atTop
       (𝓝 (T.w (fB z (SB z).root))))
-    (hzB : ∀ z, equivRealProdCLM.symm (zB z) ≠ 0)
     {κ : Type*} [Finite κ] {y : κ → ℕ → OnePoint ℂ} {v : κ → M}
     (hy : ∀ᶠ ν in atTop, Injective (y · ν)) {φ : ℕ → ℕ} (hφ : StrictMono φ)
     (h : ∀ k, IsChildPlace T U SA fA SB fB φ (y k) (v k)) :
@@ -204,7 +203,7 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
     (fun z ↦ (hfA z).w_eq) (fun z ↦ (hfB z).w_eq)
   obtain ⟨R, hR, hRA, hRB, hRinj⟩ := exists_reading_injOn SA SB hinj hroot
   -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
-  have hk (k : κ) := (h k).tendsto_infty_or_eventually_ne_and_isLevelOrNeck hrA hrB hwA hzB hfA hfB
+  have hk (k : κ) := (h k).tendsto_infty_or_eventually_ne_and_isLevelOrNeck hrA hrB hwA hfA hfB
     hpA hpA₀ hpB hpB₀ htA₀ (fun z ↦ (htB₀ z).congr fun ν ↦ (hpB₀ z ν).symm) hR hRA hRB
     hφ.tendsto_atTop
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀,
@@ -331,7 +330,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
       (SphereBubbleTreeLimit.root_notMem_range_sumElim_sigma (fun z ↦ (hfA z).parent_eq)
         (fun z ↦ (hfB z).parent_eq) hrA hrB)
       hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
-      htB₀ hzB
+      htB₀
       hyinj (strictMono_id.comp hφ) hφk
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, fun ν ↦ φ (ν + N),
     hφ.comp fun _ _ h ↦ Nat.add_lt_add_right h N, s, t, hD⟩
