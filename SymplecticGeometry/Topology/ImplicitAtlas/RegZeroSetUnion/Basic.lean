@@ -31,11 +31,14 @@ and `𝒜₂` into those of the union. They come with the equivariance and the s
 the chart sheaves are compared. What is particular to a union is stated here:
 
 * the slices of `𝒜₁` are the preimages of those of the union
-  (`regLocusMap_thickeningMapInl_mem_regLocusSlice_iff`, `preimage_regLocusMap_thickeningMapInl`,
-  `regZeroSetMap_thickeningMapInl_mem_regZeroSetSlice_iff`,
-  `preimage_regZeroSetMap_thickeningMapInl`), and the same holds for `𝒜₂`;
+  (`preimage_regLocusMap_thickeningMapInl_regLocusSlice`,
+  `preimage_regZeroSetMap_thickeningMapInl_regZeroSetSlice`), and the same holds for `𝒜₂`; these
+  are instances of `TauCeti.ImplicitAtlas.Core.ThickeningMap.preimage_regLocusMap_regLocusSlice`
+  and `TauCeti.ImplicitAtlas.Core.ThickeningMap.preimage_regZeroSetMap_regZeroSetSlice`, since the
+  regular locus of each summand is the whole preimage of that of the union;
 * the images of the regular loci and of the regular zero sets of `𝒜₁` and `𝒜₂` are complementary
-  (`isCompl_range_regLocusMap_thickeningMapInl`, `isCompl_range_regZeroSetMap_thickeningMapInl`).
+  (`isCompl_range_regLocusMap_thickeningMapInl_range_regLocusMap_thickeningMapInr`,
+  `isCompl_range_regZeroSetMap_thickeningMapInl_range_regZeroSetMap_thickeningMapInr`).
 
 ## References
 
@@ -92,46 +95,21 @@ theorem isOpenEmbedding_thickeningMapInl (I : Finset A) :
   rw [thickeningMapInl_thickeningMap]
   exact .inl
 
-/-- For `I ⊆ J`, a point `y` of `X₁_J^reg` lies in the slice of the union over `X_I^reg`,
-through `Sum.inl`, exactly when it lies in the slice of `𝒜₁` over `X₁_I^reg`. -/
-theorem regLocusMap_thickeningMapInl_mem_regLocusSlice_iff {I J : Finset A} (h : I ⊆ J)
-    (y : 𝒜₁.regLocus J) :
-    (𝒜₁.thickeningMapInl 𝒜₂).regLocusMap J y ∈ (𝒜₁.union 𝒜₂).regLocusSlice h ↔
-      y ∈ 𝒜₁.regLocusSlice h := by
-  refine ⟨fun hy ↦ ?_, (𝒜₁.thickeningMapInl 𝒜₂).regLocusMap_mem_regLocusSlice h⟩
-  obtain ⟨hy, hreg⟩ := (𝒜₁.union 𝒜₂).mem_regLocusSlice.1 hy
-  have hy' : (𝒜₁.thickeningMapInl 𝒜₂).thickeningMap J y ∈
-      kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J := by
-    rwa [← coe_regLocusMap_apply]
-  have hz : (⟨_, hy⟩ : kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J) = ⟨_, hy'⟩ :=
-    Subtype.ext (coe_regLocusMap_apply ..)
-  have hy₁ := (𝒜₁.thickeningMapInl 𝒜₂).thickeningMap_mem_kuranishiZeroSet_iff.1 hy'
-  refine 𝒜₁.mem_regLocusSlice.2 ⟨hy₁, ?_⟩
-  rwa [hz, ← (𝒜₁.thickeningMapInl 𝒜₂).thickeningMap_footprintMap h ⟨_, hy₁⟩,
-    thickeningMapInl_thickeningMap, inl_mem_regLocus_union] at hreg
-
 /-- For `I ⊆ J`, the slice of `X₁_J^reg` over `X₁_I^reg` is the preimage of the slice of the
 union under the inclusion `X₁_J^reg → X_J^reg`. -/
-theorem preimage_regLocusMap_thickeningMapInl {I J : Finset A} (h : I ⊆ J) :
+theorem preimage_regLocusMap_thickeningMapInl_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
     (𝒜₁.thickeningMapInl 𝒜₂).regLocusMap J ⁻¹' (𝒜₁.union 𝒜₂).regLocusSlice h =
       𝒜₁.regLocusSlice h :=
-  Set.ext (𝒜₁.regLocusMap_thickeningMapInl_mem_regLocusSlice_iff 𝒜₂ h)
-
-/-- For `I ⊆ J`, a point `x` of `Z₁_J` lies, through `Sum.inl`, in the part `W_IJ` of `Z_J` over
-`X_I^reg` exactly when it lies in the part of `Z₁_J` over `X₁_I^reg`. -/
-theorem regZeroSetMap_thickeningMapInl_mem_regZeroSetSlice_iff {I J : Finset A} (h : I ⊆ J)
-    (x : 𝒜₁.regZeroSet J) :
-    (𝒜₁.thickeningMapInl 𝒜₂).regZeroSetMap J x ∈ (𝒜₁.union 𝒜₂).regZeroSetSlice h ↔
-      x ∈ 𝒜₁.regZeroSetSlice h := by
-  rw [mem_regZeroSetSlice, mem_regZeroSetSlice, coe_regZeroSetMap_apply,
-    regLocusMap_thickeningMapInl_mem_regLocusSlice_iff]
+  (𝒜₁.thickeningMapInl 𝒜₂).preimage_regLocusMap_regLocusSlice h
+    fun _ hx ↦ (inl_mem_regLocus_union 𝒜₁ 𝒜₂).1 hx
 
 /-- For `I ⊆ J`, the part of `Z₁_J` over `X₁_I^reg` is the preimage of the part `W_IJ` of `Z_J`
 over `X_I^reg` under the inclusion `Z₁_J → Z_J`. -/
-theorem preimage_regZeroSetMap_thickeningMapInl {I J : Finset A} (h : I ⊆ J) :
+theorem preimage_regZeroSetMap_thickeningMapInl_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
     (𝒜₁.thickeningMapInl 𝒜₂).regZeroSetMap J ⁻¹' (𝒜₁.union 𝒜₂).regZeroSetSlice h =
       𝒜₁.regZeroSetSlice h :=
-  Set.ext (𝒜₁.regZeroSetMap_thickeningMapInl_mem_regZeroSetSlice_iff 𝒜₂ h)
+  (𝒜₁.thickeningMapInl 𝒜₂).preimage_regZeroSetMap_regZeroSetSlice h
+    fun _ hx ↦ (inl_mem_regLocus_union 𝒜₁ 𝒜₂).1 hx
 
 /-! ### The second summand -/
 
@@ -160,52 +138,28 @@ theorem isOpenEmbedding_thickeningMapInr (I : Finset A) :
   rw [thickeningMapInr_thickeningMap]
   exact .inr
 
-/-- For `I ⊆ J`, a point `y` of `X₂_J^reg` lies in the slice of the union over `X_I^reg`,
-through `Sum.inr`, exactly when it lies in the slice of `𝒜₂` over `X₂_I^reg`. -/
-theorem regLocusMap_thickeningMapInr_mem_regLocusSlice_iff {I J : Finset A} (h : I ⊆ J)
-    (y : 𝒜₂.regLocus J) :
-    (𝒜₁.thickeningMapInr 𝒜₂).regLocusMap J y ∈ (𝒜₁.union 𝒜₂).regLocusSlice h ↔
-      y ∈ 𝒜₂.regLocusSlice h := by
-  refine ⟨fun hy ↦ ?_, (𝒜₁.thickeningMapInr 𝒜₂).regLocusMap_mem_regLocusSlice h⟩
-  obtain ⟨hy, hreg⟩ := (𝒜₁.union 𝒜₂).mem_regLocusSlice.1 hy
-  have hy' : (𝒜₁.thickeningMapInr 𝒜₂).thickeningMap J y ∈
-      kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J := by
-    rwa [← coe_regLocusMap_apply]
-  have hz : (⟨_, hy⟩ : kuranishiZeroSet (𝒜₁.union 𝒜₂).kuranishi I J) = ⟨_, hy'⟩ :=
-    Subtype.ext (coe_regLocusMap_apply ..)
-  have hy₂ := (𝒜₁.thickeningMapInr 𝒜₂).thickeningMap_mem_kuranishiZeroSet_iff.1 hy'
-  refine 𝒜₂.mem_regLocusSlice.2 ⟨hy₂, ?_⟩
-  rwa [hz, ← (𝒜₁.thickeningMapInr 𝒜₂).thickeningMap_footprintMap h ⟨_, hy₂⟩,
-    thickeningMapInr_thickeningMap, inr_mem_regLocus_union] at hreg
-
 /-- For `I ⊆ J`, the slice of `X₂_J^reg` over `X₂_I^reg` is the preimage of the slice of the
 union under the inclusion `X₂_J^reg → X_J^reg`. -/
-theorem preimage_regLocusMap_thickeningMapInr {I J : Finset A} (h : I ⊆ J) :
+theorem preimage_regLocusMap_thickeningMapInr_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
     (𝒜₁.thickeningMapInr 𝒜₂).regLocusMap J ⁻¹' (𝒜₁.union 𝒜₂).regLocusSlice h =
       𝒜₂.regLocusSlice h :=
-  Set.ext (𝒜₁.regLocusMap_thickeningMapInr_mem_regLocusSlice_iff 𝒜₂ h)
-
-/-- For `I ⊆ J`, a point `x` of `Z₂_J` lies, through `Sum.inr`, in the part `W_IJ` of `Z_J` over
-`X_I^reg` exactly when it lies in the part of `Z₂_J` over `X₂_I^reg`. -/
-theorem regZeroSetMap_thickeningMapInr_mem_regZeroSetSlice_iff {I J : Finset A} (h : I ⊆ J)
-    (x : 𝒜₂.regZeroSet J) :
-    (𝒜₁.thickeningMapInr 𝒜₂).regZeroSetMap J x ∈ (𝒜₁.union 𝒜₂).regZeroSetSlice h ↔
-      x ∈ 𝒜₂.regZeroSetSlice h := by
-  rw [mem_regZeroSetSlice, mem_regZeroSetSlice, coe_regZeroSetMap_apply,
-    regLocusMap_thickeningMapInr_mem_regLocusSlice_iff]
+  (𝒜₁.thickeningMapInr 𝒜₂).preimage_regLocusMap_regLocusSlice h
+    fun _ hx ↦ (inr_mem_regLocus_union 𝒜₁ 𝒜₂).1 hx
 
 /-- For `I ⊆ J`, the part of `Z₂_J` over `X₂_I^reg` is the preimage of the part `W_IJ` of `Z_J`
 over `X_I^reg` under the inclusion `Z₂_J → Z_J`. -/
-theorem preimage_regZeroSetMap_thickeningMapInr {I J : Finset A} (h : I ⊆ J) :
+theorem preimage_regZeroSetMap_thickeningMapInr_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
     (𝒜₁.thickeningMapInr 𝒜₂).regZeroSetMap J ⁻¹' (𝒜₁.union 𝒜₂).regZeroSetSlice h =
       𝒜₂.regZeroSetSlice h :=
-  Set.ext (𝒜₁.regZeroSetMap_thickeningMapInr_mem_regZeroSetSlice_iff 𝒜₂ h)
+  (𝒜₁.thickeningMapInr 𝒜₂).preimage_regZeroSetMap_regZeroSetSlice h
+    fun _ hx ↦ (inr_mem_regLocus_union 𝒜₁ 𝒜₂).1 hx
 
 /-! ### The two summands together -/
 
 /-- The images of `X₁_I^reg` and `X₂_I^reg` in the regular locus `X_I^reg` of the union are
 complementary. -/
-theorem isCompl_range_regLocusMap_thickeningMapInl (I : Finset A) :
+theorem isCompl_range_regLocusMap_thickeningMapInl_range_regLocusMap_thickeningMapInr
+    (I : Finset A) :
     IsCompl (range ((𝒜₁.thickeningMapInl 𝒜₂).regLocusMap I))
       (range ((𝒜₁.thickeningMapInr 𝒜₂).regLocusMap I)) := by
   refine ⟨Set.disjoint_left.2 ?_, codisjoint_iff.2 (Set.eq_univ_of_forall ?_)⟩
@@ -221,17 +175,17 @@ theorem isCompl_range_regLocusMap_thickeningMapInl (I : Finset A) :
 
 /-- The images of `Z₁_I` and `Z₂_I` in the regular zero set `Z_I` of the union are
 complementary. -/
-theorem isCompl_range_regZeroSetMap_thickeningMapInl (I : Finset A) :
+theorem isCompl_range_regZeroSetMap_thickeningMapInl_range_regZeroSetMap_thickeningMapInr
+    (I : Finset A) :
     IsCompl (range ((𝒜₁.thickeningMapInl 𝒜₂).regZeroSetMap I))
       (range ((𝒜₁.thickeningMapInr 𝒜₂).regZeroSetMap I)) := by
+  have hc := 𝒜₁.isCompl_range_regLocusMap_thickeningMapInl_range_regLocusMap_thickeningMapInr 𝒜₂ I
   refine ⟨Set.disjoint_left.2 ?_, codisjoint_iff.2 (Set.eq_univ_of_forall ?_)⟩
   · rintro _ ⟨x, rfl⟩ ⟨y, hy⟩
     rw [Subtype.ext_iff, coe_regZeroSetMap_apply, coe_regZeroSetMap_apply] at hy
-    exact Set.disjoint_left.1 (𝒜₁.isCompl_range_regLocusMap_thickeningMapInl 𝒜₂ I).disjoint
-      ⟨_, rfl⟩ ⟨_, hy⟩
+    exact Set.disjoint_left.1 hc.disjoint ⟨_, rfl⟩ ⟨_, hy⟩
   · rintro ⟨z, hz⟩
-    rcases (𝒜₁.isCompl_range_regLocusMap_thickeningMapInl 𝒜₂ I).codisjoint.top_le
-      (Set.mem_univ z) with ⟨x, rfl⟩ | ⟨y, rfl⟩
+    rcases hc.codisjoint.top_le (Set.mem_univ z) with ⟨x, rfl⟩ | ⟨y, rfl⟩
     · exact Or.inl ⟨⟨x, ((𝒜₁.thickeningMapInl 𝒜₂).regLocusMap_mem_regZeroSet_iff I x).1 hz⟩,
         Subtype.ext (coe_regZeroSetMap_apply ..)⟩
     · exact Or.inr ⟨⟨y, ((𝒜₁.thickeningMapInr 𝒜₂).regLocusMap_mem_regZeroSet_iff I y).1 hz⟩,
