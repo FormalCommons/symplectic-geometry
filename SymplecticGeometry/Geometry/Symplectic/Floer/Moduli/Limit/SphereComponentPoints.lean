@@ -39,15 +39,21 @@ point `g ν a w` of a `w : ℂ` is never the node of `f ν a` toward its parent
 (`SphereComponentLimits.g_invChart_symm_ne_flagPoint_parentDart_iff`). These hold for every
 `ν`, not only eventually; so points `g ν a (p ν)` and `g ν a' (q ν)` whose arguments tend to
 distinct points of the Riemann sphere, or that lie on distinct components, are eventually
-distinct (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). A point `g ν a q`
-of `f ν a` is a special point only if it is the node toward the parent or a node toward a child
-(`TrajectoryDomain.mem_marking_specialPoints_iff`), so points `g ν a (p ν)` that are eventually
-neither are eventually not special points
-(`SphereComponentLimits.eventually_g_notMem_specialPoints`). With the results
+distinct (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). With the results
 above, applied to the limit `L a` of each component, they give the root level of the points of
 the sequence that correspond to points of the limits of its sphere components; the limit sphere
 `(L a).w₀` is the root sphere of the tree of `L a`
 (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sphere_root`).
+
+The special points of a component are its nodes toward its parent and toward its children
+(`TrajectoryDomain.mem_marking_specialPoints_iff`), so points `g ν a (p ν)` that are eventually
+neither are eventually not special points
+(`SphereComponentLimits.eventually_g_notMem_specialPoints`). Read through `g ν a`, the node toward
+a child tends to `∞`, to a point of `ℂ`, or to a bubbling point of one of the two charts of `L a`,
+by the place of the child in the tree of `L a` (`SphereBubbleTreeLimit.IsChildPlacement`). So for a
+regular `w : ℂ` that is not the limit of the nodes of a child placed at the root level, the point
+`g ν a w` is eventually not a special point of `f ν a`
+(`SphereComponentLimits.eventually_g_coe_notMem_specialPoints`).
 
 ## Main results
 
@@ -65,6 +71,9 @@ the sequence that correspond to points of the limits of its sphere components; t
 * `SphereComponentLimits.eventually_g_notMem_specialPoints`: points of a component that are
   eventually neither the node toward its parent nor a node toward a child are eventually not
   special points.
+* `SphereComponentLimits.eventually_g_coe_notMem_specialPoints`: the regular points of the root
+  level, other than the limits of the nodes of children placed there, are eventually not special
+  points of the components.
 
 ## Proof
 
@@ -221,6 +230,55 @@ theorem eventually_g_notMem_specialPoints {a : Fin S.k} {p : ℕ → OnePoint �
     rw [S.parent_eq] at hv
     refine hν ⟨b, Option.map_injective (S.f ν).injective hv⟩ ?_
     rw [← h, Diffeomorph.symm_apply_apply]
+
+/-- **The points of the root level are eventually not special points.** Let `w : ℂ` be a bubbling
+point of neither chart of the limit `S.L a` of the component `a`
+(`equivRealProdCLM w ∉ (S.L a).affine.bubblingZ`, and
+`equivRealProdCLM w⁻¹ ∉ (S.L a).atInfty.bubblingZ` if `w ≠ 0`), and suppose that no child `b` of
+`a` has its place in the tree `S.S a` by the second case of `BubbleLevelTree.IsChildPlace` with
+the limit `w`: that is, it is never the case that no child of the root of `S.S a` is found at `w`,
+the nodes of `b` on `S.f ν a`, read through `S.g ν a`, tend to `w`, and the value at `∞` of the
+limit of `b` is that of the root sphere of `S.S a` at `w`. Then eventually the point `S.g ν a w`
+is not a special point of the component `S.f ν a`: it is neither its node toward its parent nor
+one toward a child. -/
+theorem eventually_g_coe_notMem_specialPoints {a : Fin S.k} {w : ℂ}
+    (hw : equivRealProdCLM w ∉ (S.L a).affine.bubblingZ)
+    (hw' : w ≠ 0 → equivRealProdCLM w⁻¹ ∉ (S.L a).atInfty.bubblingZ)
+    (hne : ∀ b : {b // S.p b = Option.some a},
+      ¬ ((∀ c, (S.S a).parent c = Option.some (S.S a).root →
+          (S.S a).w c ≠ equivRealProdCLM w) ∧
+        Tendsto (fun ν ↦ (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)))
+          atTop (𝓝 (w : OnePoint ℂ)) ∧
+        (S.L b.val).w₀ ∞ = S.u a (S.S a).root w)) :
+    ∀ᶠ ν in atTop, S.g ν a w ∉ (y ν).domain.marking.specialPoints (S.f ν a) := by
+  -- The node toward each child, read through `S.g ν a`, tends to a point other than `w`.
+  have hlim (b : {b // S.p b = Option.some a}) : ∃ l : OnePoint ℂ, l ≠ w ∧
+      Tendsto (fun ν ↦ (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)))
+        atTop (𝓝 l) := by
+    obtain ⟨_, _, _, _, -, -, hC⟩ :=
+      SphereBubbleTreeLimit.isChildPlacement_iff.1 (S.isChildPlacement a)
+    rcases BubbleLevelTree.isChildPlace_iff.1 (hC b) with
+      h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, -⟩ | ⟨z, hz, -, -⟩
+    · exact ⟨∞, infty_ne_coe w, h⟩
+    · refine ⟨q, fun e ↦ hne b ?_, hq⟩
+      obtain rfl := coe_injective e
+      exact ⟨hqT, hq, hv⟩
+    · refine ⟨_, fun e ↦ hw ?_, hz⟩
+      rw [← coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
+      exact z.property
+    · refine ⟨_, fun e ↦ ?_, hz⟩
+      by_cases h0 : equivRealProdCLM.symm z.val = 0
+      · rw [h0, invChart_symm_zero] at e
+        exact infty_ne_coe w e
+      · rw [invChart_symm_of_ne_zero h0] at e
+        obtain rfl := coe_injective e
+        refine hw' (inv_ne_zero h0) ?_
+        rw [inv_inv, ContinuousLinearEquiv.apply_symm_apply]
+        exact z.property
+  refine S.eventually_g_notMem_specialPoints (p := fun _ ↦ (w : OnePoint ℂ))
+    (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a w) fun b ↦ ?_
+  obtain ⟨l, hl, h⟩ := hlim b
+  exact h.eventually_ne hl
 
 end SphereComponentLimits
 
