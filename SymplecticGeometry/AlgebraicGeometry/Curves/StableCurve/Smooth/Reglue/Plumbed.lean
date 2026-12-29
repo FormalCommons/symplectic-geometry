@@ -22,7 +22,10 @@ The plumbed domain `TreeCurve.regluePlumbedDomain Z σ τ v` is the set of `w` t
 invertible and `w ≠ 0`, this says that the point of `w` lies outside the closed disc of radius
 `‖τ e.1‖` around the moved flag point `Z e *ᵥ ![σ e, 1]` of `e`, where `a 1 ≠ 0`
 (`TreeCurve.lt_norm_div_of_mem_regluePlumbedDomain`), or is the point at infinity of that
-coordinate, where `a 1 = 0`. It is the form, in the coordinates of
+coordinate, where `a 1 = 0`. At a point at no node that stays, the bound
+`‖τ e.1‖ * ‖a 1‖ < ‖a 0‖` holds at every branch `e` on `v`, glued or not, since at a node that
+stays it only says `a 0 ≠ 0` (`TreeCurve.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain`).
+It is the form, in the coordinates of
 `Smooth/Reglue/Basic.lean`, of `CurveChart.BranchCoordinates.plumbedDomain` of
 `StableMap/GluingChart.lean`. Like the thick domain `TreeCurve.reglueThickDomain` it needs no
 inverse of `Z e`, and it is homogeneous in `w`, here under nonzero scalars
@@ -140,6 +143,21 @@ theorem lt_norm_div_of_mem_regluePlumbedDomain (hw : w ∈ C.regluePlumbedDomain
       (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ := by
   rw [norm_div, lt_div_iff₀ (norm_pos_iff.2 h₁)]
   exact hw e he hτ
+
+/-- **A plumbed point at no node that stays lies outside every core of its component.** If `w`
+lies in the plumbed domain of `v` and is at no node that stays, then at every branch `e` on `v`
+the vector `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` satisfies `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖`,
+whether the node of `e` is glued or stays. -/
+theorem lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain
+    (hw : w ∈ C.regluePlumbedDomain Z σ τ v) (hn : ¬ C.IsAtStayingNode Z σ τ v w)
+    {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) :
+    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
+      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ := by
+  by_cases hτ : τ e.1 = 0
+  · rw [hτ, norm_zero, zero_mul, norm_pos_iff]
+    exact fun h₀ ↦ hn <| (C.isAtStayingNode_def Z σ τ v w).2
+      ⟨e, he, hτ, (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).1 h₀⟩
+  · exact C.mem_regluePlumbedDomain_iff.1 hw e he hτ
 
 /-- **The thick domain in the plumbed domain.** For gluing parameters of norm less than `1`, a
 point `w` of the thick domain lies in the plumbed domain when, at every branch `e` on `v` whose

@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
@@ -62,20 +61,6 @@ variable {K M : Type*} {C : TreeCurve (K ⊕ M)}
   {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
   {τ : C.Flag → ℂ}
 
-/-- **A plumbed point at no node that stays lies outside every core of its component.** If `w`
-lies in the plumbed domain of `v` and is at no node that stays, then at every branch `e` on `v`
-the vector `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` satisfies `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖`,
-whether the node of `e` is glued or stays. -/
-theorem lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain {v : C.V} {w : Fin 2 → ℂ}
-    (hw : w ∈ C.regluePlumbedDomain Z σ τ v) (hn : ¬ C.IsAtStayingNode Z σ τ v w)
-    {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) :
-    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ := by
-  by_cases hτ : τ e.1 = 0
-  · rw [hτ, norm_zero, zero_mul, norm_pos_iff]
-    exact fun h₀ ↦ hn (C.isAtStayingNode_of_adjugate_mulVec_eq_zero he hτ h₀)
-  · exact C.mem_regluePlumbedDomain_iff.1 hw e he hτ
-
 /-- **Plumbed points on components that are not neighbours across a glued node are carried to
 independent vectors.** Let discs of radius `1` fit the coordinates `Z e * !![1, σ e; 0, 1]` and
 the gluing parameters `τ`. Let `v ≠ v'` be components that are not the two ends of a branch whose
@@ -96,7 +81,7 @@ theorem det_transitionMatrix_mulVec_ne_zero_of_mem_regluePlumbedDomain
   rcases h.eq_or_norm_lt_transitionMatrix_mulVec (m := v) (u := v') (P := w')
       (fun e _ he ↦ by
         rw [one_mul]
-        exact lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain hw' hn'
+        exact C.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain hw' hn'
           ((serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans he))) with
     hvv | ⟨g, hg, -, hlt, hle⟩
   · exact absurd hvv.symm hvv'
@@ -114,7 +99,7 @@ theorem det_transitionMatrix_mulVec_ne_zero_of_mem_regluePlumbedDomain
       rw [C.transitionMatrix_src_tgt, hb]
       simp [hτg]
     · exact hle hg'
-  have hout := lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain hw hn (e := g)
+  have hout := C.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain hw hn (e := g)
     ((serreGraph_src g).symm.trans hg)
   rw [Matrix.det_of_swap, neg_ne_zero]
   refine Matrix.det_ne_zero_of_norm_mulVec_lt_of_le (c := ‖τ g.1‖) (d := 1) (by rwa [one_mul])
