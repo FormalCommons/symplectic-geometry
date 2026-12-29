@@ -196,7 +196,7 @@ private theorem contMDiffWithinAt_reglueMoveLift [Fact (3 ≤ Fintype.card (K �
       𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))) ∞
       (fun q : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦ C.reglueBase hC y Z σ τ q.1) S q₀ :=
     (hB.comp q₀ contDiff_fst.contMDiff.contMDiffAt).contMDiffWithinAt
-  have hA := (C.contDiffAt_affineChart_reglueMoveCrossRatios y hz σ τ t.snocNone hfinG
+  have hA := (C.contDiffAt_affineChart_reglueMoveCrossRatios (𝕜 := ℝ) y hz σ τ t.snocNone hfinG
     (n := ∞)).contMDiffAt
   exact contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart hmem
     (hBS.congr_of_eventuallyEq

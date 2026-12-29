@@ -701,6 +701,17 @@ theorem not_isAtStayingNode_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (F
       τ e.1 = 0 → (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det ≠ 0 := by
   simp only [isAtStayingNode_def, not_exists, not_and, ne_eq]
 
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+/-- The coordinates `w` at no node that stays form an open set: it is cut out by finitely many
+determinants, continuous in `w`, being nonzero. -/
+theorem isOpen_setOf_not_isAtStayingNode (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) :
+    IsOpen {w | ¬ C.IsAtStayingNode Z σ τ v w} := by
+  simp only [not_isAtStayingNode_iff, Set.ofPred_forall]
+  refine isOpen_iInter_of_finite fun e ↦ isOpen_iInter_of_finite fun _ ↦
+    isOpen_iInter_of_finite fun _ ↦ isOpen_ne_fun ?_ continuous_const
+  fun_prop
+
 section ThickDomain
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
