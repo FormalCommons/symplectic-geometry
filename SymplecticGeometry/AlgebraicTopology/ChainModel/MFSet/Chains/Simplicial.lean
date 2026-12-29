@@ -705,11 +705,12 @@ theorem singularToSimplicialIntChains_map {L : TopCat.{u}} (f : K ⟶ L) {n : �
     simplicialChainsIso_inv_f] at h
   simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
   rw [h, chainsMap_f_apply]
-  exact LinearMap.congr_fun (LinearMap.liftBaseChange_comp_baseChange (ULift.{u} ℤ)
-    (h₁ := .id) (h₂ := .id) (f := simplicial.intChainsMap f.hom n)
-    (f' := { simplicial.intChainsMap f.hom n with
-      map_smul' := fun r m => (simplicial.intChainsMap f.hom n).map_smul r.down m })
-    (LinearMap.ext fun _ => rfl)) _
+  induction (singularToSimplicialChains K (ULift.{u} ℤ) n).hom c
+    using TensorProduct.inductionOn with
+  | tmul r x =>
+    rw [LinearMap.baseChange_tmul, LinearMap.liftBaseChange_tmul, LinearMap.liftBaseChange_tmul,
+      LinearMap.id_apply, LinearMap.id_apply, ULift.smul_def, ULift.smul_def, map_zsmul]
+  | add x y hx hy => simp only [map_add, hx, hy]
 
 /-- Reading a singular chain `c` of `K` in the equal degree `n`, applying
 `singularToSimplicialIntChains` and pushing forward along the composite `ρ ∘ f` gives the same
