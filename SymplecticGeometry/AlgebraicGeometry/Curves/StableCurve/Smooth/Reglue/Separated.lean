@@ -6,11 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
-# Related points at a glued node, under separated branch coordinates
+# Related points under separated branch coordinates
 
 Let `C` be a tree of spheres with invertible matrices `Z e` of Möbius coordinates at the branches
 `e` of its nodes. The branch coordinates are *separated* when, for any two distinct branches
@@ -40,11 +41,21 @@ is not at the moved flag point of `e₂`. At `e` itself, `u * u' = τ e.1` for t
 of `w` and `u'` of `w'` gives `‖τ e.1‖ ≤ ‖u‖ ^ 2` or `‖τ e.1‖ ≤ ‖u'‖ ^ 2`, the thick condition
 at `e` or at `e.rev` (`TreeCurve.thick_or_thick_of_regluePlumbingRel`).
 
+So, for a stable `C` and `((σ, τ), x)` near `((0, 0), x₀)`, related points have the same
+regluing with an extra point `TreeCurve.reglueMove`, with one neighbourhood for all pairs
+(`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`). At a node that stays this is
+`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero`. At a glued node, the cross
+ratios `TreeCurve.reglueMoveCrossRatios` lie in `moduliSet` at whichever of the two points is
+thick (`TreeCurve.eventually_forall_reglueMoveCrossRatios_mem_moduliSet`), and the glued case
+`TreeCurve.reglueMove_eq_of_regluePlumbingRel_of_ne_zero`, at `e` or at `e.rev`, applies.
+
 ## Main results
 
 * `TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`:
   under separated branch coordinates, near `(0, 0)`, two points related at a glued node are at
   no node that stays, and one of them is in the thick domain.
+* `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`: under separated branch coordinates,
+  near `((0, 0), x₀)`, related points have the same regluing with an extra point.
 
 ## References
 
@@ -271,6 +282,60 @@ theorem eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbi
     · rw [hne, serreGraph_rev_fst]
       exact h
     · exact (hs' e₂ he₂ hne).1
+
+section Near
+
+variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
+  (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+  (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+    (Matrix.of ![y p, y q]).det = 0 → p = q)
+  (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
+
+include hy hZ in
+/-- **Near `((0, 0), x₀)`, related points have the same regluing with an extra point.** Let `C`
+be stable, let `y` be homogeneous coordinates of the actual special points of `C` as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
+matrices `Z e` be invertible and the branch coordinates separated: for distinct branches `e ≠ e₂`
+on one component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. For
+`((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, let the branch `e` join the
+component `v` to the component `v'`, and let `w` on `v` and `w'` on `v'` be related by the
+plumbing at the node of `e`. Then the regluing with the extra point at `w` on `v` is the one at
+`w'` on `v'`. The neighbourhood does not depend on `e`, `w` or `w'`. -/
+theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0)
+    (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
+    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
+      e ≠ e₂ →
+      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ (v v' : C.V) (e : (serreGraph C.data).E), (serreGraph C.data).src e = v →
+      (serreGraph C.data).tgt e = v' → ∀ w w' : Fin 2 → ℂ,
+      C.RegluePlumbingRel Z p.1.1 p.1.2 e w w' →
+      C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w = C.reglueMove hC y Z p.1.1 p.1.2 p.2 v' w' := by
+  filter_upwards [C.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero y hy hZ hC hdet,
+    C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet hyC,
+    tendsto_fst.eventually
+      (C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep)]
+    with p h0 hm hs v v' e hv hv' w w' hr
+  by_cases hτ : p.1.2 e.1 = 0
+  · exact h0 v v' e hv hv' hτ w w' hr
+  obtain ⟨hn, hn', hT⟩ := hs v v' e hv hv' hτ w w' hr
+  have hr' := C.regluePlumbingRel_rev_iff.2 hr
+  obtain ⟨h1, h1', -, -, -, -⟩ := C.regluePlumbingRel_iff.1 hr
+  have hw : w ≠ 0 := fun h ↦ h1 (by simp [h])
+  have hw' : w' ≠ 0 := fun h ↦ h1' (by simp [h])
+  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  obtain ⟨z', hz'⟩ := (C.marking.finite_specialPoints v').infinite_compl.nonempty
+  rcases hT with hT | hT
+  · exact C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC hv hv' hz y p.2 hτ (hdet e)
+      (hdet _) hr hn hn' (hm v w hw hT hn z hz)
+  · -- `w'` is thick: apply the glued case at the branch `e.rev` from `v'` to `v`.
+    refine (C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC
+      ((SerreGraph.src_rev _ e).trans hv') ((SerreGraph.tgt_rev _ e).trans hv) hz' y p.2
+      (by rwa [serreGraph_rev_fst]) (hdet _) (hdet _) hr' hn' hn
+      (hm v' w' hw' hT hn' z' hz')).symm
+
+end Near
 
 end TreeCurve
 
