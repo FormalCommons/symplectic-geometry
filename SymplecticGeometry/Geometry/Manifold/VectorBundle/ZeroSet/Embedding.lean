@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.SmoothZero
 import TauCeti.Geometry.Manifold.ModelTransport.Immersion
 import TauCeti.Geometry.Manifold.PullbackGroupoid
 import TauCeti.Geometry.Manifold.Immersion.Basic
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Topology.VectorBundle.ZeroSection
 
 /-!
 # Zero sets of transverse sections as embedded submanifolds
@@ -307,7 +307,7 @@ theorem isClosed_range_ofTransverseSection :
     letI := transverseZeroSetChartedSpace hm hsm hs hE
     IsClosed (range (ofTransverseSection hm hsm hs hE)) := by
   rw [range_ofTransverseSection]
-  exact VectorBundle.isClosed_setOfPred_eq_zero 𝕜 (b := _root_.id) hsm.continuous
+  exact hsm.continuous.isClosed_setOf_snd_eq_zero 𝕜
 
 end TauCeti.SmoothEmbedding
 
