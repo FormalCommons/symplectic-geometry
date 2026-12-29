@@ -97,8 +97,8 @@ For the tree `C.markAt v z hz` with a new mark at a point `z` of `v` that is not
 (`StableCurve/MarkAtPoint.lean`), the vectors of the marks do not depend on `z`
 (`TreeCurve.markVector_markAt_congr`), and neither do the numerators and denominators of their
 cross ratios. Moving `z` changes no comparison between the projections of the marks, so it does
-not change `crossRatioComponent` either (`TreeCurve.crossRatioComponent_markAt_congr`, from
-`TreeCurve.median_withMarking_congr` for any two markings with the same comparisons).
+not change `crossRatioComponent` either (`TreeCurve.crossRatioComponent_markAt_congr`, in
+`StableCurve/MarkAtPoint.lean`).
 Moving the new mark from `v` to the other end `v'` of a branch keeps its projection onto every
 other component, since such a component sees `v` and `v'` in the same direction
 (`TreeCurve.flagPointToward_tgt_of_ne`); so it keeps the projections of all the marks onto that
@@ -107,11 +107,10 @@ coordinates `w'` of the new mark on `v'` to a nonzero multiple of its coordinate
 `M e * M e.rev` is a nonzero scalar, then moving the new mark scales the vector of each mark on a
 fixed component by a nonzero factor (`TreeCurve.exists_markVector_markAt_eq_smul`), and `M e`
 carries the vectors on `v'` to nonzero multiples of the vectors on `v`
-(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). `Smooth/Plumbing/Branch.lean` goes on from
-there: through the tree with a new sphere at the node of the branch,
-`crossRatioComponent` stays the same unless it is `v` for the new mark on `v` and `v'` for the
-new mark on `v'`
-(`TreeCurve.crossRatioComponent_markAt_eq_or`).
+(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). Through the tree with a new sphere at the
+node of the branch, `crossRatioComponent` stays the same unless it is `v` for the new mark on `v`
+and `v'` for the new mark on `v'` (`TreeCurve.crossRatioComponent_markAt_eq_or`, in
+`StableCurve/MarkAtPoint.lean`).
 
 ## Main definitions
 
@@ -1005,13 +1004,6 @@ theorem crossRatioDen_markAt_congr (m : Option L → Fin 2 → R) (u : C.V)
     (q : Fin 4 ↪ Option L) :
     (C.markAt v z hz).crossRatioDen M m u q = (C.markAt v z' hz').crossRatioDen M m u q := by
   simp only [crossRatioDen_def, C.markVector_markAt_congr v hz hz' M]
-
-/-- The component on which the cross ratio of a quadruple of the tree with a new mark on `v` is
-computed does not depend on where on `v` the new mark is. -/
-theorem crossRatioComponent_markAt_congr (q : Fin 4 ↪ Option L) :
-    (C.markAt v z hz).crossRatioComponent q = (C.markAt v z' hz').crossRatioComponent q := by
-  rw [crossRatioComponent_def, crossRatioComponent_def]
-  exact C.median_withMarking_congr (C.pointToward_markAt_eq_iff_congr v z hz hz') _
 
 end MarkAt
 
