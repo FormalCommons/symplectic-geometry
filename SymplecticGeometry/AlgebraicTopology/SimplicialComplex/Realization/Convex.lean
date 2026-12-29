@@ -15,13 +15,12 @@ import TauCeti.LinearAlgebra.AffineSpace.AffineMap
 
 The linear extension `K.linearExtension p` of vertex data `p : ι → E` sends a point of the
 realization of `K` to a convex combination of the values of `p` at the vertices of its carrier.
-So it takes that point into every convex set that contains those values, and a map that is affine
-on the convex hull of the values at the vertices of each face commutes with it.
+So it takes that point into every convex set that contains those values (Tau Ceti's
+`Convex.linearExtension_mem`), and a map that is affine on the convex hull of the values at the
+vertices of each face commutes with it.
 
 ## Main results
 
-* `AbstractSimplicialComplex.linearExtension_mem_of_convex`: the linear extension at a point lies
-  in every convex set that contains the vertex data at the vertices of its carrier.
 * `AbstractSimplicialComplex.apply_linearExtension`: a map that agrees with an affine map on the
   convex hull of the vertex data of each face takes the linear extension of the vertex data to the
   linear extension of their images.
@@ -32,14 +31,6 @@ public section
 namespace AbstractSimplicialComplex
 
 variable {ι E : Type*} [AddCommGroup E] [Module ℝ E] {K : AbstractSimplicialComplex ι}
-
-/-- The linear extension of vertex data `p` at a point `x` of the realization lies in every convex
-set that contains `p i` for each vertex `i` in the barycentric support of `x`. -/
-theorem linearExtension_mem_of_convex {s : Set E} (hs : Convex ℝ s) (p : ι → E)
-    (x : Realization K) (hp : ∀ i ∈ x.val.support, p i ∈ s) : K.linearExtension p x ∈ s := by
-  rw [linearExtension_apply, Finsupp.linearCombination_apply, Finsupp.sum]
-  refine hs.sum_mem (fun i _ => Realization.nonneg K x i) ?_ hp
-  simpa [Finsupp.sum] using Realization.sum_eq_one K x
 
 /-- If `f` agrees with an affine map on the convex hull of `p '' σ` for each face `σ` of `K`, then
 `f` takes the linear extension of `p` to the linear extension of `f ∘ p`. -/
@@ -52,7 +43,7 @@ theorem apply_linearExtension {F : Type*} [AddCommGroup F] [Module ℝ F] {p : �
   have hw : ∑ i ∈ S, x.val i = 1 := Realization.sum_eq_one_of_support_subset K x subset_rfl
   have hp (i : ι) (hi : i ∈ S) : p i ∈ convexHull ℝ (p '' S) :=
     subset_convexHull ℝ _ (Set.mem_image_of_mem p hi)
-  rw [hg (linearExtension_mem_of_convex (convex_convexHull ℝ _) p x hp), linearExtension_apply,
+  rw [hg ((convex_convexHull ℝ _).linearExtension_mem hp), linearExtension_apply,
     linearExtension_apply, Finsupp.linearCombination_apply, Finsupp.sum,
     Finsupp.linearCombination_apply, Finsupp.sum, g.map_sum_smul_of_sum_eq_one S p hw]
   exact Finset.sum_congr rfl fun i hi => by

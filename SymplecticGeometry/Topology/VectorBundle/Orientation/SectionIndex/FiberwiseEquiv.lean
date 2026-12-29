@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.VectorBundle.Orientation.FiberwiseEquiv
 public import TauCeti.Topology.VectorBundle.Orientation.SectionIndex
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Local indices of sections along fibrewise isomorphisms
@@ -73,10 +74,10 @@ the local orientation of `V` at `j x` corresponding to `z`. -/
 lemma localHomologyMap_restrict_localOrientationEquiv_symm (hj : IsOpenEmbedding j) {U : Set M}
     {V : Set N} (hU : IsOpen U) (hV : IsOpen V) (hUV : MapsTo j U V) (x : U) {d : ℕ}
     (z : LocalOrientation N (j x) d)
-    (h : ContinuousMap.mk (hUV.restrict j U V) (hj.continuous.restrict hUV) ⁻¹'
+    (h : (⟨j, hj.continuous⟩ : C(M, N)).restrictMapsTo hUV ⁻¹'
       {Subtype.mk (j x) (hUV x.property)} ⊆ {x}) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
-        (ContinuousMap.mk (hUV.restrict j U V) (hj.continuous.restrict hUV)) h d
+        ((⟨j, hj.continuous⟩ : C(M, N)).restrictMapsTo hUV) h d
         ((hU.isOpenEmbedding_subtypeVal.localOrientationEquiv x d).symm
           ((hj.localOrientationEquiv x d).symm z)).val =
       ((hV.isOpenEmbedding_subtypeVal.localOrientationEquiv (Subtype.mk (j x) (hUV x.property))
@@ -141,8 +142,7 @@ theorem sectionIndex_comap_eq_of_fiberwise {M₁ : Type} [TopologicalSpace M₁]
     have hVz : ∀ y ∈ j '' U, s y = 0 → y = j z := by
       rintro _ ⟨x, hx, rfl⟩ h0
       rw [hUz x hx ((hzero x).1 h0)]
-    let k : C(U, j '' U) :=
-      ContinuousMap.mk ((mapsTo_image j U).restrict j U (j '' U)) (hj.continuous.restrict _)
+    let k : C(U, j '' U) := j.restrictMapsTo (mapsTo_image j U)
     have hkz : k ⁻¹' {⟨j z, hjz⟩} ⊆ {⟨z, hz⟩} := fun x hx ↦
       Subtype.ext (hj.injective (congrArg Subtype.val hx :))
     -- `k` carries the local orientation of `U` at `z` to that of `j(U)` at `j z`.

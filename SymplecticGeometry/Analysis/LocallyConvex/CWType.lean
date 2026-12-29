@@ -8,7 +8,7 @@ module
 public import Mathlib.Topology.Algebra.Module.LocallyConvex
 public import TauCeti.Topology.CWComplex.Classical.CWType
 import SymplecticGeometry.AlgebraicTopology.Homotopy.Domination
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Convex
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.LinearExtension.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PartitionOfUnity
 import SymplecticGeometry.Topology.Homotopy.Affine
 import SymplecticGeometry.Topology.MetricSpace.PartitionOfUnity
@@ -32,7 +32,7 @@ a partition of unity on `O`, indexed by `O`, subordinate to the balls `B(x, r x)
 puts `z` and every `xᵢ` in the ball `B(xⱼ, 2 * r xⱼ)`, hence in one convex subset of `O`
 (`PartitionOfUnity.IsSubordinate.exists_mem_forall_mem_of_ne_zero`). So the map `ψ` from the
 realization of the nerve of `ρ` to `O`, the linear extension of the inclusion of the vertices, is
-well defined (`AbstractSimplicialComplex.linearExtension_mem_of_convex`). The segment from
+well defined (Tau Ceti's `Convex.linearExtension_mem`). The segment from
 `ψ (ρ.toNerve x)` to `x` lies in `O`, so the straight-line homotopy
 `ContinuousMap.Homotopy.affineOfSegmentSubset` joins `ψ ∘ ρ.toNerve` to the identity of `O`.
 Thus `O` is dominated by the realization, a CW complex, and has CW type by
@@ -101,7 +101,7 @@ theorem cwType_inter {E : Type u} [AddCommGroup E] [Module ℝ E]
   -- The map from the realization of the nerve, affine on each simplex.
   have hmem (p : ρ.nerve.Realization) : ρ.nerve.linearExtension Subtype.val p ∈ C ∩ U := by
     obtain ⟨S, hS, hSO, htS⟩ := hface _ (support_mem _ p)
-    exact hSO (linearExtension_mem_of_convex hS _ p htS)
+    exact hSO (hS.linearExtension_mem htS)
   let ψ : C(ρ.nerve.Realization, ↥(C ∩ U)) :=
     ⟨fun p => ⟨_, hmem p⟩, (continuous_linearExtension _).subtype_mk hmem⟩
   -- The straight-line homotopy from `ψ ∘ ρ.toNerve` to the identity stays in `O`.
@@ -110,7 +110,7 @@ theorem cwType_inter {E : Type u} [AddCommGroup E] [Module ℝ E]
     obtain ⟨S, hS, hSO, hxS, htS⟩ := key x (ρ.finsupport x)
       ⟨i, (ρ.mem_finsupport x).2 hi.ne'⟩ fun j hj => (ρ.mem_finsupport x).1 hj
     refine (hS.segment_subset ?_ hxS).trans hSO
-    exact linearExtension_mem_of_convex hS _ _ (by simpa using htS)
+    exact hS.linearExtension_mem (by simpa using htS)
   let H : (ψ.comp ρ.toNerve).Homotopy (ContinuousMap.id _) :=
     ContinuousMap.Homotopy.affineOfSegmentSubset _ _ hseg
   -- The realization of the nerve is a CW complex, for any linear order on the vertices.

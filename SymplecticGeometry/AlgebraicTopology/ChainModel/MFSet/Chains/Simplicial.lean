@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.Relative.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.StdSimplexFace
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import SymplecticGeometry.LinearAlgebra.TensorProduct.ULift
 
 /-!
 # The chains of the standard simplicial MF-set are the singular chains
@@ -50,8 +50,8 @@ generator of a singular simplex `σ` at the strata of codimension one, which are
 A singular chain with coefficients in `ULift ℤ`, such as a fundamental chain of a cell, is read
 as a chain over `ℤ` of `simplicial` by `SymplecticGeometry.MFSet.singularToSimplicialIntChains`:
 `SymplecticGeometry.MFSet.singularToSimplicialChains` with `R = ULift ℤ`, followed by the
-multiplication `ULift ℤ ⊗[ℤ] M → M`, which commutes with base changed maps by Tau Ceti's
-`LinearMap.liftBaseChange_comp_baseChange`. It commutes with the differentials and is natural
+multiplication `ULift ℤ ⊗[ℤ] M → M`, which commutes with base changed maps
+(`LinearMap.liftBaseChange_id_baseChange_ulift`). It commutes with the differentials and is natural
 in the space.
 
 On a pair `P` (Mathlib's `TopPair`), the relative chains `SymplecticGeometry.MFSet.relChains` of
@@ -715,14 +715,8 @@ theorem singularToSimplicialIntChains_d (n : ℕ)
   have h := congrArg (fun f => f.hom c)
     (singularToSimplicialChains_comp_d (X := K) (ULift.{u} ℤ) n)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
-  rw [singularToSimplicialIntChains, singularToSimplicialIntChains, AddMonoidHom.comp_apply,
-    AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe,
-    LinearMap.toAddMonoidHom_coe, LinearMap.toAddMonoidHom_coe, ← h, Family.chains_d_apply]
-  exact LinearMap.congr_fun (LinearMap.liftBaseChange_comp_baseChange (ULift.{u} ℤ)
-    (h₁ := .id) (h₂ := .id) (f := (simplicial.cellMapFamily K).intDifferential n)
-    (f' := { (simplicial.cellMapFamily K).intDifferential n with
-      map_smul' := fun r m => ((simplicial.cellMapFamily K).intDifferential n).map_smul r.down m })
-    (LinearMap.ext fun _ => rfl)) _
+  simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
+  rw [← h, Family.chains_d_apply, LinearMap.liftBaseChange_id_baseChange_ulift]
 
 /-- The map `singularToSimplicialIntChains` is natural in the space, as the inverse of
 `SymplecticGeometry.MFSet.simplicialChainsIso` is
@@ -736,12 +730,7 @@ theorem singularToSimplicialIntChains_map {L : TopCat.{u}} (f : K ⟶ L) {n : �
   simp only [HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
     simplicialChainsIso_inv_f] at h
   simp only [singularToSimplicialIntChains, AddMonoidHom.comp_apply, LinearMap.toAddMonoidHom_coe]
-  rw [h, chainsMap_f_apply]
-  exact LinearMap.congr_fun (LinearMap.liftBaseChange_comp_baseChange (ULift.{u} ℤ)
-    (h₁ := .id) (h₂ := .id) (f := simplicial.intChainsMap f.hom n)
-    (f' := { simplicial.intChainsMap f.hom n with
-      map_smul' := fun r m => (simplicial.intChainsMap f.hom n).map_smul r.down m })
-    (LinearMap.ext fun _ => rfl)) _
+  rw [h, chainsMap_f_apply, LinearMap.liftBaseChange_id_baseChange_ulift]
 
 /-- Reading a singular chain `c` of `K` in the equal degree `n`, applying
 `singularToSimplicialIntChains` and pushing forward along the composite `ρ ∘ f` gives the same

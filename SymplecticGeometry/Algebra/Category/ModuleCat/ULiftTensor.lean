@@ -31,7 +31,8 @@ are its `μ` without rewriting.
 
 The proof of commutativity follows Tau Ceti's `TauCeti.integralCoeffMul_comm`, the same statement
 for the multiplication of `ℤ`. The right unit law evaluates `a ↦ a ⊗ 1` with Tau Ceti's
-`TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply`.
+`TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply`, and the associativity law
+is Tau Ceti's `ModuleCat.uliftTensorSelfIso_hom_assoc`.
 -/
 
 public section
@@ -67,16 +68,7 @@ instance instMonObjULift : MonObj (of R (ULift.{u} R)) where
     rw [h, ConcreteCategory.comp_apply,
       TauCeti.ModuleCat.rightUnitor_inv_whiskerLeft_toSpanSingleton_apply,
       uliftTensorSelfIso_hom_tmul, _root_.mul_one, hom_id, LinearMap.id_apply]
-  mul_assoc := by
-    refine MonoidalCategory.tensor_ext₃' fun a b c ↦ ?_
-    -- the whiskerings and the associator act on pure tensors by definition
-    -- (`ModuleCat.MonoidalCategory.whiskerRight_apply` and its neighbours), which `simp` does not
-    -- see through the carrier of `ModuleCat.of R (ULift R)`
-    change (uliftTensorSelfIso R).hom ((uliftTensorSelfIso R).hom (a ⊗ₜ b) ⊗ₜ c) =
-      (uliftTensorSelfIso R).hom (a ⊗ₜ (uliftTensorSelfIso R).hom (b ⊗ₜ c))
-    rw [uliftTensorSelfIso_hom_tmul R a b, uliftTensorSelfIso_hom_tmul R b c,
-      uliftTensorSelfIso_hom_tmul, uliftTensorSelfIso_hom_tmul]
-    exact congrArg ULift.up (_root_.mul_assoc _ _ _)
+  mul_assoc := uliftTensorSelfIso_hom_assoc R
 
 /-- The multiplication of the monoid object `ULift R` is `(uliftTensorSelfIso R).hom`. -/
 theorem mul_ulift : μ[of R (ULift.{u} R)] = (uliftTensorSelfIso R).hom := (rfl)

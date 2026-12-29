@@ -31,6 +31,10 @@ Over a commutative ring without zero divisors, the adjugate of a square matrix o
 determinant has nonzero determinant (`Matrix.det_adjugate_ne_zero`), since that determinant is a
 power of `A.det` (Mathlib's `Matrix.det_adjugate`). So it sends nonzero vectors to nonzero
 vectors (`Matrix.adjugate_mulVec_ne_zero`).
+
+For square matrices `A` and `B`, the vector `adjugate B *ᵥ v`, scaled by `A.det`, is the image of
+`adjugate A *ᵥ v` under `adjugate B * A` (`Matrix.det_smul_adjugate_mulVec`): this passes from the
+coordinates that `A` gives to those that `B` gives.
 -/
 
 public section
@@ -92,6 +96,12 @@ theorem adjugate_mul_affine_mulVec_zero_eq_zero_iff (A : Matrix (Fin 2) (Fin 2) 
     (v : Fin 2 → R) :
     (adjugate (A * !![1, a; 0, 1]) *ᵥ v) 0 = 0 ↔ (of ![A *ᵥ ![a, 1], v]).det = 0 := by
   rw [det_of_mulVec_eq_neg_adjugate_mul_mulVec, neg_eq_zero]
+
+/-- For square matrices `A` and `B`, the vector `adjugate B *ᵥ v` scaled by `A.det` is the image
+of `adjugate A *ᵥ v` under `adjugate B * A`. -/
+theorem det_smul_adjugate_mulVec {n : Type*} [Fintype n] [DecidableEq n] (A B : Matrix n n R)
+    (v : n → R) : A.det • (adjugate B *ᵥ v) = (adjugate B * A) *ᵥ (adjugate A *ᵥ v) := by
+  rw [← mulVec_mulVec, mulVec_mulVec _ A, mul_adjugate, smul_mulVec, one_mulVec, mulVec_smul]
 
 end Matrix
 
