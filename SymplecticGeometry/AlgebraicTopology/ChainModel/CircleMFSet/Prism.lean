@@ -45,6 +45,19 @@ it to `Y` induced by the projection to `E`, followed by `G`.
 The trivial actions of `Circle` on `unitInterval` and on `Bool`, `MulAction.trivial`, are local
 instances of this file: neither type has a preferred action of `Circle`.
 
+Over an index `i = (k, q)` of `simplicialPL hE`, the prism over the standard `k`-simplex is cut
+into staircase simplices, separated by the faces `PLCell.staircaseFace k a` for
+`a : Fin (k + 2)`. For each of them, `SymplecticGeometry.CircleMFSet.prismFace hE i a` is an
+index of the prism of dimension `k` lying over that face, followed by `(x, t) ↦ [(g x, t)]` for
+the chosen representative `g` of `q`. At the bottom and at the top it is the image of `i` under
+the ends, through `simplicialToSimplicialPL hE` at the top, and its faces of codimension one are
+the indices chosen over the faces of `i`. The indices strictly between are chosen by strong
+induction on `k`, with `SymplecticGeometry.CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq`:
+its hypothesis at the faces of codimension two holds by the face property one dimension down,
+`SymplecticGeometry.CircleMFSet.plShiftFace_plShiftFace`, and the simplicial identities between
+`Fin.predAbove` and `Fin.succAbove`. The choice by `Classical.epsilon` along a strong induction on
+the dimension follows that of `SymplecticGeometry.CircleMFSet.simplicialLift`.
+
 This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
 `design/circle-implicit-atlases.md`, following the proof of [Pardon2016, Lemma 8.7.10].
 
@@ -54,6 +67,8 @@ This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
 * `SymplecticGeometry.CircleMFSet.prismι₀`, `SymplecticGeometry.CircleMFSet.prismι₁`: its ends.
 * `SymplecticGeometry.CircleMFSet.prismEnds`: the morphism from `simplicialPL` of `E × Bool`
   that restricts to both ends.
+* `SymplecticGeometry.CircleMFSet.prismFace`: the indices of the prism over the faces between
+  the staircase simplices over an index of `simplicialPL hE`.
 
 ## Main results
 
@@ -65,6 +80,12 @@ This is the circle MF-set of step 7 of the route to `CircleMFSet.homologyIso` in
 * `SymplecticGeometry.CircleMFSet.IsSaturated.exists_prism_extension`: a morphism from
   `simplicialPL hE` to a saturated circle MF-set extends over the prism, equal to it at both
   ends.
+* `SymplecticGeometry.CircleMFSet.mk_prismFace_out_apply`: `prismFace` lies over the faces
+  between the staircase simplices.
+* `SymplecticGeometry.CircleMFSet.sigma_mk_prismFace_last`,
+  `SymplecticGeometry.CircleMFSet.sigma_mk_prismFace_zero`: at the bottom and the top, it is the
+  image under the ends.
+* `SymplecticGeometry.CircleMFSet.sigma_mk_plShiftFace_prismFace`: its faces of codimension one.
 
 ## References
 
