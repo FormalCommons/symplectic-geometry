@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import Mathlib.Algebra.Homology.QuasiIso
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Homotopy
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.ToSimplicial
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Subdivision
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
 import TauCeti.AlgebraicTopology.Singular.Subdivision.Homotopy
@@ -28,10 +28,9 @@ the standard simplices on the image of `f`
 (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`).
 
 * The retraction `h` of the cylinder MF-set of `τ'` onto `Y` and `f`
-  (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`) carries the
-  cylinder homotopy `SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` of the
-  cylinder data `SymplecticGeometry.MFSet.cellMapFamilyCylinderData` to a homotopy
-  from `chainsToSimplicial ≫ chainsPushforward f` to the identity.
+  (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`) gives the
+  cylinder homotopy `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialHomotopy` from
+  `chainsToSimplicial ≫ chainsPushforward f` to the identity.
 * On the other side, `chainsPushforward f ≫ chainsToSimplicial` is, through
   `simplicialChainsIso`, Tau Ceti's singular barycentric subdivision applied twice
   (`SymplecticGeometry.MFSet.Triangulation.chainsPushforward_comp_chainsToSimplicial_subdivision`),
@@ -82,8 +81,6 @@ def IsSaturated.chainsPushforwardHomotopyEquiv (hY : Y.IsSaturated) (f : simplic
   let τ := (hY.exists_triangulation f).choose
   let hf := (hY.exists_triangulation f).choose_spec.2
   let hτ := τ.isOrdered_subdivision
-  let h := (hY.exists_triangulationCylinder_retraction (τ.subdivision.simplicialAssignment hτ)
-      hasCollaredCells_simplicial f).choose
   let hh := (hY.exists_triangulationCylinder_retraction (τ.subdivision.simplicialAssignment hτ)
       hasCollaredCells_simplicial f).choose_spec
   let S := singularSubdivisionHomotopy (ModuleCat.of R R) X
@@ -98,16 +95,8 @@ def IsSaturated.chainsPushforwardHomotopyEquiv (hY : Y.IsSaturated) (f : simplic
           (eqToHom (singularChains_obj R X).symm ≫ (simplicialChainsIso X R).inv)).trans <|
           Homotopy.ofEq (by simp)
     homotopyInvHomId :=
-      (Homotopy.ofEq (by
-        rw [cellMapFamilyCylinderData_ψ₁, Family.chainsPushforward_cellMapFamilyHomOver,
-          ← Triangulation.chainsToSimplicial_def, ← hh.2, chainsPushforward_comp,
-          Category.assoc])).trans <|
-        (((cellMapFamilyCylinderData X
-          (τ.subdivision.simplicialAssignment hτ)).chainsCylinderHomotopy hτ R).compRight
-            (chainsPushforward X R h)).trans <|
-          Homotopy.ofEq (by
-            rw [cellMapFamilyCylinderData_ψ₀, Family.chainsPushforward_cellMapFamilyHomOver,
-              ← chainsPushforward_comp, hh.1, chainsPushforward_id]) }
+      (Homotopy.ofEq (by rw [hh.2])).trans
+        (Triangulation.chainsToSimplicialHomotopy X R hh.1) }
 
 /-- The underlying map of `SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`
 is the pushforward along `f`. -/

@@ -61,8 +61,8 @@ identity at the end `0`, the cylinder homotopy of these data
 chains of `h`, is a homotopy from that chain map followed by the map of chains of the restriction
 of `h` to the end `1` to the identity
 (`SymplecticGeometry.CircleMFSet.chainsToSimplicialPLHomotopy`). Its construction adapts, step
-for step, the field `homotopyInvHomId` of
-`SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`, where the same homotopy is
+for step, that of its counterpart for MF-sets,
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialHomotopy`, where the same homotopy is
 built for the cylinder data `SymplecticGeometry.MFSet.cellMapFamilyCylinderData`.
 
 ## Main definitions
@@ -496,9 +496,9 @@ variable {τ hτ} in
 the restriction `triangulationCylinderι₁ τ hτ ≫ h` of `h` to the end `1`, is homotopic to the
 identity. It is the cylinder homotopy
 `SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` of the cylinder data
-`CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`; the
-construction adapts the field `homotopyInvHomId` of
-`SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`. Such an
+`CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`; its
+counterpart for MF-sets, whose construction it adapts, is
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialHomotopy`. Such an
 `h` exists when `Y` is saturated
 (`CircleMFSet.IsSaturated.exists_triangulationCylinder_retraction`); the homotopy does not ask
 for saturation. It plays the part, for the circle MF-sets of this library, of the homotopy given
