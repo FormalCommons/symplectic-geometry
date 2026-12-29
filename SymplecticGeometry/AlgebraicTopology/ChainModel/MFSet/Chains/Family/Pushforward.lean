@@ -354,6 +354,15 @@ theorem chainsPushforward_def (φ : F.HomOver f G) :
   (rfl)
 
 variable (R) in
+/-- The map of chains over `R` induced by a morphism `φ` of families over a morphism of MF-sets
+is the base change to `R` of `SymplecticGeometry.MFSet.Family.intChainComplexPushforward φ`, its
+image under `ModuleCat.baseChange`. -/
+theorem chainsPushforward_eq_map (φ : F.HomOver f G) :
+    chainsPushforward R φ =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexPushforward φ) := by
+  rw [chainsPushforward_def, chainsHom_def, intChainComplexPushforward_def]
+
+variable (R) in
 /-- The map of chains over `R` induced by `φ`, in degree `n`, is the base change of
 `SymplecticGeometry.MFSet.Family.intChainsPushforward`. -/
 @[simp]
@@ -466,7 +475,7 @@ theorem isIso_chainsPushforward (φ : F.HomOver f G)
     (hφ : ∀ n, Function.Bijective (Generator.pushforward (n := n) φ)) :
     IsIso (chainsPushforward R φ) := by
   have := isIso_intChainComplexPushforward φ hφ
-  rw [chainsPushforward_def, chainsHom_def, ← intChainComplexPushforward_def]
+  rw [chainsPushforward_eq_map]
   exact Functor.map_isIso _ _
 
 end Chains

@@ -865,10 +865,8 @@ identity is the identity. -/
 theorem chainsHom_id :
     chainsHom R (fun n => LinearMap.id) (fun n => by
       rw [LinearMap.comp_id, LinearMap.id_comp]) = 𝟙 (F.chains R) := by
-  rw [chainsHom_def, intChainComplexHom_id, CategoryTheory.Functor.map_id]
-  -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
-  rfl
+  ext n : 1
+  simp
 
 variable (R) in
 /-- The composite of the maps of complexes `SymplecticGeometry.MFSet.Family.chainsHom` given by
@@ -882,11 +880,8 @@ theorem chainsHom_comp {W : MFSet.{u}} {H : Family.{u, v} W}
     chainsHom R φ hφ ≫ chainsHom R ψ hψ =
       chainsHom R (fun n => ψ n ∘ₗ φ n) (fun n => by
         rw [← LinearMap.comp_assoc, hψ, LinearMap.comp_assoc, hφ, LinearMap.comp_assoc]) := by
-  rw [chainsHom_def, chainsHom_def, chainsHom_def, ← intChainComplexHom_comp]
-  -- The composite is taken in `F.chains R ⟶ H.chains R`, which is the image of the complexes over
-  -- `ℤ` only by definition (`chains_eq_mapHomologicalComplex`), so `rw` cannot unfold it with
-  -- `Functor.map_comp`; `exact` unifies up to that unfolding.
-  exact (CategoryTheory.Functor.map_comp _ _ _).symm
+  ext n : 1
+  simp [LinearMap.baseChange_comp]
 
 end ChainsHom
 
@@ -1306,6 +1301,14 @@ variable (R) in
 theorem chainsMap_def (φ : F ⟶ G) :
     chainsMap R φ = chainsHom R (intChainsMap φ) (intDifferential_comp_intChainsMap φ) :=
   (rfl)
+
+variable (R) in
+/-- The map of chains over `R` induced by a morphism of families `φ` is the base change to `R` of
+`SymplecticGeometry.MFSet.Family.intChainComplexMap φ`, its image under `ModuleCat.baseChange`. -/
+theorem chainsMap_eq_map (φ : F ⟶ G) :
+    chainsMap R φ =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexMap φ) := by
+  rw [chainsMap_def, chainsHom_def, intChainComplexMap_def]
 
 variable (R) in
 /-- The map of chains over `R` induced by `φ`, in degree `n`, is the base change of

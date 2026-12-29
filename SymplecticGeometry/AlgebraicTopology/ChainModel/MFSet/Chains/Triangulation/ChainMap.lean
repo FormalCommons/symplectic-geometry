@@ -168,6 +168,15 @@ theorem chainsAlong_def (hτ : τ.IsOrdered) (φ : F.HomAlong a G) :
   (rfl)
 
 variable (R) in
+/-- The chain map along `φ` over `R` is the base change to `R` of
+`SymplecticGeometry.MFSet.Family.intChainComplexAlong hτ φ`, its image under
+`ModuleCat.baseChange`. -/
+theorem chainsAlong_eq_map (hτ : τ.IsOrdered) (φ : F.HomAlong a G) :
+    chainsAlong R hτ φ =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexAlong hτ φ) := by
+  rw [chainsAlong_def, chainsHom_def, intChainComplexAlong_def]
+
+variable (R) in
 /-- The chain map along `φ` over `R` is, in degree `n`, the base change of the map of chains over
 `ℤ` along `φ`. -/
 @[simp]
