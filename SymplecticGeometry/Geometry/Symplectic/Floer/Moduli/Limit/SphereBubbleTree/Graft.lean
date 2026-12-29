@@ -68,22 +68,10 @@ be stable.
   is the image of exactly one level of one of them
   (`SymplecticGeometry.Floer.BubbleLevelTree.bijective_optionElim_sigma`).
 * The trees that `exists_bubbleLevelTree` hangs at distinct bubbling points occupy disjoint sets
-  of levels, none of them the root. Each of them avoids the root by
-  `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_root`; that two of them share no level is
-  `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_ne` in each pair of charts:
-  - `SymplecticGeometry.Floer.BubbleLevelTree.eq_of_apply_eq_of_w_eq`: two trees hanging from
-    one level at points `z` and `z'` share a level only if `z = z'`;
-  - `SymplecticGeometry.Floer.BubbleLevelTree.eq_of_apply_eq_of_w_eq_inv`: two trees hanging
-    from one level at the points `1 / z` and `1 / z'` share a level only if `z = z'`;
-  - `SymplecticGeometry.Floer.BubbleLevelTree.apply_ne_apply_of_w_eq_inv`: two trees hanging
-    from one level, at a point `z` with `|z| < r` and at the point `1 / z'` for a point `z' ≠ 0`
-    with `|z'| < r⁻¹`, share no level, since these points of the Riemann sphere differ
-    (`OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`).
-* `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma`: so the levels of the trees
-  hanging from one level of `T` at such points, in both charts, map injectively into those of
-  `T`;
-* `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`: and the root of
-  `T` is the image of none of their levels.
+  of levels, none of them the root, so the levels of all of them map injectively into those of
+  the tree: `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma` and
+  `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`
+  (`BubbleTreeCurve.lean`); `IsBubbleLevelTreeOf.sum_eq` uses the first.
 
 ## References
 
@@ -96,123 +84,6 @@ public section
 open Complex Metric Set TauCeti
 open scoped Manifold OnePoint TauCeti.ComplexManifold
 open SymplecticGeometry (complexCurveOrientation)
-
-namespace SymplecticGeometry.Floer.BubbleLevelTree
-
-variable {w₀ w₁ w₂ : ℝ × ℝ} (T : BubbleLevelTree w₀) {S : BubbleLevelTree w₁}
-  {S' : BubbleLevelTree w₂} {f : S.ι → T.ι} {f' : S'.ι → T.ι} {a : T.ι}
-
-/-- **The trees at bubbling points of the affine chart are disjoint.** Let `f` and `f'` be maps
-from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
-parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at the
-points `z` and `z'`. If a level of `S` and a level of `S'` have the same image, then `z = z'`.
-This is the case of the trees that `Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
-hangs at two bubbling points of `L.affine`. -/
-theorem eq_of_apply_eq_of_w_eq (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
-    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
-    {z z' : ℝ × ℝ} (hw : T.w (f S.root) = z) (hw' : T.w (f' S'.root) = z') {i : S.ι}
-    {i' : S'.ι} (h : f i = f' i') : z = z' := by
-  by_contra hzz'
-  exact T.apply_ne_apply_of_w_ne hf hf' hroot hroot' (by rwa [hw, hw']) i i' h
-
-/-- **The trees at bubbling points of the chart at `∞` are disjoint.** Let `f` and `f'` be maps
-from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
-parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at the
-coordinates `1 / z` and `1 / z'` of points `z` and `z'` of the chart at `∞`. If a level of `S` and
-a level of `S'` have the same image, then `z = z'`. This is the case of the trees that
-`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree` hangs at two bubbling points of
-`L.atInfty`. -/
-theorem eq_of_apply_eq_of_w_eq_inv
-    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
-    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
-    {z z' : ℝ × ℝ} (hw : T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹)
-    (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹) {i : S.ι}
-    {i' : S'.ι} (h : f i = f' i') : z = z' := by
-  by_contra hzz'
-  refine T.apply_ne_apply_of_w_ne hf hf' hroot hroot' ?_ i i' h
-  rwa [hw, hw', Ne, equivRealProdCLM.injective.eq_iff, inv_inj,
-    equivRealProdCLM.symm.injective.eq_iff]
-
-/-- **The trees at bubbling points of the two charts are disjoint.** Let `f` and `f'` be maps
-from the levels of trees `S` and `S'` to those of `T`, each sending the parent of a level to the
-parent of its image, and the roots of `S` and `S'` to children of one level of `T`, found at a
-point `z` with `|z| < r` and at the coordinate `1 / z'` of a point `z' ≠ 0` with `|z'| < r⁻¹`.
-Then no level of `S` has the same image as a level of `S'`. This is the case of the trees that
-`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree` hangs at a bubbling point of `L.affine`
-and at one of `L.atInfty`. -/
-theorem apply_ne_apply_of_w_eq_inv
-    (hf : ∀ j i, S.parent j = some i → T.parent (f j) = some (f i))
-    (hf' : ∀ j i, S'.parent j = some i → T.parent (f' j) = some (f' i))
-    (hroot : T.parent (f S.root) = some a) (hroot' : T.parent (f' S'.root) = some a)
-    {z z' : ℝ × ℝ} {r : ℝ} (hz : ‖equivRealProdCLM.symm z‖ < r)
-    (hz' : ‖equivRealProdCLM.symm z'‖ < r⁻¹) (hz0 : equivRealProdCLM.symm z' ≠ 0)
-    (hw : T.w (f S.root) = z)
-    (hw' : T.w (f' S'.root) = equivRealProdCLM (equivRealProdCLM.symm z')⁻¹)
-    (i : S.ι) (i' : S'.ι) : f i ≠ f' i' := by
-  refine T.apply_ne_apply_of_w_ne hf hf' hroot hroot' (fun h ↦
-    OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt hz.le hz' ?_) i i'
-  rw [OnePoint.invChart_symm_of_ne_zero hz0, OnePoint.coe_eq_coe, ← hw, h, hw',
-    ContinuousLinearEquiv.symm_apply_apply]
-
-section Levels
-
-open Function
-
-variable {A B : Type*} {wA : A → ℝ × ℝ} {wB : B → ℝ × ℝ}
-  {SA : (z : A) → BubbleLevelTree (wA z)}
-  {SB : (z : B) → BubbleLevelTree (wB z)} {fA : ∀ z, (SA z).ι → T.ι} {fB : ∀ z, (SB z).ι → T.ι}
-
-/-- **The trees at the bubbling points of both charts map injectively into `T`.** Let `fA z` and
-`fB z` be injective maps from the levels of trees `SA z` and `SB z` to those of `T`, each sending
-the parent of a level to the parent of its image, and the roots to children of one level of `T`:
-the root of `SA z` at the point `zA z`, with `|zA z| < r` and `zA` injective, and the root of
-`SB z` at the coordinate `1 / zB z` of a point `zB z ≠ 0`, with `|zB z| < r⁻¹` and `zB`
-injective. Then the map from the levels of all these trees to those of `T` is injective. -/
-theorem injective_sumElim_sigma (hfA : ∀ z, Injective (fA z)) (hfB : ∀ z, Injective (fB z))
-    (hpA : ∀ z j i, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
-    (hpB : ∀ z j i, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
-    (hrA : ∀ z, T.parent (fA z (SA z).root) = some a)
-    (hrB : ∀ z, T.parent (fB z (SB z).root) = some a) {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
-    (hzA : Injective zA) (hzB : Injective zB) {r : ℝ}
-    (hzAr : ∀ z, ‖equivRealProdCLM.symm (zA z)‖ < r)
-    (hzBr : ∀ z, ‖equivRealProdCLM.symm (zB z)‖ < r⁻¹)
-    (hzB0 : ∀ z, equivRealProdCLM.symm (zB z) ≠ 0)
-    (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
-    (hwB : ∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm (zB z))⁻¹) :
-    Injective (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
-      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) := by
-  refine Injective.sumElim ?_ ?_ fun x x' h ↦ ?_
-  · rintro ⟨z, i⟩ ⟨z', i'⟩ h
-    obtain rfl := hzA (T.eq_of_apply_eq_of_w_eq (hpA z) (hpA z') (hrA z) (hrA z') (hwA z)
-      (hwA z') h)
-    exact congrArg (Sigma.mk z) (hfA z h)
-  · rintro ⟨z, i⟩ ⟨z', i'⟩ h
-    obtain rfl := hzB (T.eq_of_apply_eq_of_w_eq_inv (hpB z) (hpB z') (hrB z) (hrB z') (hwB z)
-      (hwB z') h)
-    exact congrArg (Sigma.mk z) (hfB z h)
-  · exact T.apply_ne_apply_of_w_eq_inv (hpA x.1) (hpB x'.1) (hrA x.1) (hrB x'.1) (hzAr x.1)
-      (hzBr x'.1) (hzB0 x'.1) (hwA x.1) (hwB x'.1) x.2 x'.2 h
-
-/-- **The trees hanging from a level of `T` avoid its root.** If maps `fA z` and `fB z` from the
-levels of trees `SA z` and `SB z` to those of `T` send the parent of each level to the parent of
-its image, and the roots to levels with a parent, then the root of `T` is the image of no level
-of these trees. -/
-theorem root_notMem_range_sumElim_sigma
-    (hpA : ∀ z j i, (SA z).parent j = some i → T.parent (fA z j) = some (fA z i))
-    (hpB : ∀ z j i, (SB z).parent j = some i → T.parent (fB z j) = some (fB z i))
-    (hrA : ∀ z, T.parent (fA z (SA z).root) = some a)
-    (hrB : ∀ z, T.parent (fB z (SB z).root) = some a) :
-    T.root ∉ range (Sum.elim (fun x : Σ z, (SA z).ι ↦ fA x.1 x.2)
-      fun x : Σ z, (SB z).ι ↦ fB x.1 x.2) := by
-  rintro ⟨x | x, hx⟩
-  exacts [T.apply_ne_root (SA x.1) (hpA x.1) (hrA x.1) x.2 hx,
-    T.apply_ne_root (SB x.1) (hpB x.1) (hrB x.1) x.2 hx]
-
-end Levels
-
-end SymplecticGeometry.Floer.BubbleLevelTree
 
 namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
