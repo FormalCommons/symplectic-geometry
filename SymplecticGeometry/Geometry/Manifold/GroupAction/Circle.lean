@@ -34,7 +34,7 @@ fundamental vector field of `TauCeti.circleGroupLieAlgebraGenerator` at `x`
 (`SymplecticGeometry.rightFundamentalVectorField_circleGroupLieAlgebraGenerator_eq_mfderiv`). Maps
 of weight `k` between right actions, with `f (x · g) = f x · g ^ k`, are treated for every Lie
 group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
-`SymplecticGeometry.Geometry.Lie.FundamentalVectorField`.
+`SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic`.
 
 ## Main definitions
 

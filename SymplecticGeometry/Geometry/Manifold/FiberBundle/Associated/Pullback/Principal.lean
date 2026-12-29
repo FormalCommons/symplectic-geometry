@@ -12,7 +12,7 @@ public import TauCeti.Geometry.Manifold.FiberBundle.Principal.FundamentalVectorF
 public import TauCeti.Geometry.Manifold.Submersion.Split
 public import TauCeti.Topology.VectorBundle.Associated.Basic
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
