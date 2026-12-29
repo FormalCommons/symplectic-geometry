@@ -41,7 +41,7 @@ of the slices, these use the open embedding `j_C`: the slice isomorphism is comp
 comparisons of orientation sheaves around the square of footprint maps by
 `SymplecticGeometry.pullback_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_ofEq`.
 The regular loci of the union and of `𝒜₁` are charted on models whose dimensions are equal by
-`regLocusDim_union_eq_left` but not by unfolding, which is why those two statements are needed in
+`regLocusDim_eq_regLocusDim` but not by unfolding, which is why those two statements are needed in
 their forms for `HalfSpaceOrSelf` of equal dimensions.
 
 ## References
@@ -138,7 +138,8 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
   let := hC₁.chartedSpace
   -- the slice isomorphisms of the union and of `𝒜₁`, compared along `X₁_J^reg → X_J^reg`
   have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq k
-    (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ J).symm (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ J)
+    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
     (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).isLocalHomeomorph
     (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).symm
     (funext fun y ↦ by
@@ -152,7 +153,8 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
     (ContinuousMap.ext fun y ↦ 𝒜₁.coe_regLocusSliceInl_apply 𝒜₂ h y)
   -- the comparisons of orientation sheaves around the square of the footprint maps
   have hsq := pullback_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_ofEq k
-    (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm (𝒜₁.isLocalHomeomorph_regLocusSliceFootprint h)
+    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
+    (𝒜₁.isLocalHomeomorph_regLocusSliceFootprint h)
     (𝒜₁.isOpenEmbedding_regLocusSliceInl 𝒜₂ h).isLocalHomeomorph
     ((𝒜₁.union 𝒜₂).isLocalHomeomorph_regLocusSliceFootprint h)
     (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
@@ -162,18 +164,19 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
     Category.assoc, hsq, reassoc_of% hsl]
 
 /-- **The slice comparison over the regular zeros of a union, on the first summand.** For
-`I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `WS` the
-part of `ZS_J` over `X₁_I^reg`, `j_W : WS → W` the inclusion `regZeroSetSliceInl`, `w`, `wS` the
-inclusions of `W`, `WS` in the regular zero sets, and `ψ`, `ψS` the footprint maps of `W`, `WS`.
-Write `R_I`, `R_J` for the comparisons `regZeroSetInlOrientationIso` of the orientation sheaves of
-the regular zero sets at `I` and `J`. Two morphisms from
-`j_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψS^* 𝓕S_I` agree:
+`I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `W₁` the
+part of `Z₁_J` over `X₁_I^reg`, `j_W : W₁ → W` the inclusion `regZeroSetSliceInl`, `w`, `w₁` the
+inclusions of `W`, `W₁` in the regular zero sets, and `ψ`, `ψ₁` the footprint maps of `W`, `W₁`.
+Write `𝓕_I`, `𝓕₁_I` for the orientation sheaves `regZeroSetOrientationSheaf` of the regular zero
+sets of the union and of `𝒜₁`, and `R_I`, `R_J` for the comparisons `regZeroSetInlOrientationIso`
+between them at `I` and `J`. Two morphisms from
+`j_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψ₁^* 𝓕₁_I` agree:
 
 * `j_W^*` of `regZeroSetSliceNormalOrientationIso` of the union, then the identification
-  `j_W^* ψ^* ≅ ψS^* (ZS_I → Z_I)^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square of the
-  footprint maps, then `ψS^*` of `R_I`;
+  `j_W^* ψ^* ≅ ψ₁^* (Z₁_I → Z_I)^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square of the
+  footprint maps, then `ψ₁^*` of `R_I`;
 * the twist moved past `j_W^*`, then the twist of the identification
-  `j_W^* w^* ≅ wS^* (ZS_J → Z_J)^*` followed by `wS^*` of `R_J`, then
+  `j_W^* w^* ≅ w₁^* (Z₁_J → Z_J)^*` followed by `w₁^*` of `R_J`, then
   `regZeroSetSliceNormalOrientationIso` of `𝒜₁`.
 
 It is the restriction to the regular zeros of
@@ -291,7 +294,8 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
   let := hC₂.chartedSpace
   -- the slice isomorphisms of the union and of `𝒜₂`, compared along `X₂_J^reg → X_J^reg`
   have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq k
-    (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ J).symm (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ J)
+    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
     (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).isLocalHomeomorph
     (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).symm
     (funext fun y ↦ by
@@ -305,7 +309,8 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
     (ContinuousMap.ext fun y ↦ 𝒜₁.coe_regLocusSliceInr_apply 𝒜₂ h y)
   -- the comparisons of orientation sheaves around the square of the footprint maps
   have hsq := pullback_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_ofEq k
-    (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm (𝒜₂.isLocalHomeomorph_regLocusSliceFootprint h)
+    ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
+    (𝒜₂.isLocalHomeomorph_regLocusSliceFootprint h)
     (𝒜₁.isOpenEmbedding_regLocusSliceInr 𝒜₂ h).isLocalHomeomorph
     ((𝒜₁.union 𝒜₂).isLocalHomeomorph_regLocusSliceFootprint h)
     (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
@@ -315,18 +320,19 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
     Category.assoc, hsq, reassoc_of% hsl]
 
 /-- **The slice comparison over the regular zeros of a union, on the second summand.** For
-`I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `WS` the
-part of `ZS_J` over `X₂_I^reg`, `j_W : WS → W` the inclusion `regZeroSetSliceInr`, `w`, `wS` the
-inclusions of `W`, `WS` in the regular zero sets, and `ψ`, `ψS` the footprint maps of `W`, `WS`.
-Write `R_I`, `R_J` for the comparisons `regZeroSetInrOrientationIso` of the orientation sheaves of
-the regular zero sets at `I` and `J`. Two morphisms from
-`j_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψS^* 𝓕S_I` agree:
+`I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `W₂` the
+part of `Z₂_J` over `X₂_I^reg`, `j_W : W₂ → W` the inclusion `regZeroSetSliceInr`, `w`, `w₂` the
+inclusions of `W`, `W₂` in the regular zero sets, and `ψ`, `ψ₂` the footprint maps of `W`, `W₂`.
+Write `𝓕_I`, `𝓕₂_I` for the orientation sheaves `regZeroSetOrientationSheaf` of the regular zero
+sets of the union and of `𝒜₂`, and `R_I`, `R_J` for the comparisons `regZeroSetInrOrientationIso`
+between them at `I` and `J`. Two morphisms from
+`j_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψ₂^* 𝓕₂_I` agree:
 
 * `j_W^*` of `regZeroSetSliceNormalOrientationIso` of the union, then the identification
-  `j_W^* ψ^* ≅ ψS^* (ZS_I → Z_I)^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square of the
-  footprint maps, then `ψS^*` of `R_I`;
+  `j_W^* ψ^* ≅ ψ₂^* (Z₂_I → Z_I)^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square of the
+  footprint maps, then `ψ₂^*` of `R_I`;
 * the twist moved past `j_W^*`, then the twist of the identification
-  `j_W^* w^* ≅ wS^* (ZS_J → Z_J)^*` followed by `wS^*` of `R_J`, then
+  `j_W^* w^* ≅ w₂^* (Z₂_J → Z_J)^*` followed by `w₂^*` of `R_J`, then
   `regZeroSetSliceNormalOrientationIso` of `𝒜₂`.
 
 It is the restriction to the regular zeros of
