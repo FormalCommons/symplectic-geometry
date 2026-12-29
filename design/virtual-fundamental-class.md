@@ -733,8 +733,8 @@ sign, and the maps glue.
   a sign there would change all of these. The glued map has no index, so it
   cannot carry a sign that depends on `I`.
 - The signs of the virtual complexes do not depend on the chart. Tau Ceti's
-  cone and the reindexing of `Boundary/Comparison.lean` give the sign
-  $(-1)^{q+1}$ in cochain degree $q$ (`boundaryPartialVirtualComplexIso`),
+  cone and its reindexing in `Boundary/Shift.lean` give the sign
+  $(-1)^{q+1}$ in cochain degree $q$ (`boundaryPartialVirtualComplexShiftIso`),
   and `virtualComplexReindexIso` the sign $(-1)^{n(q-d)}$; both depend on
   degrees only, so in $H^0$ they give one sign for all intervals and cannot
   stand in for $(-1)^{e_I}$. On a diagonal interval $(I,I)$ of a finite
@@ -881,7 +881,7 @@ them fails.
    - The same for `𝒜.boundaryAtlas`, whose slice is $E_{B\setminus I}$ times
      the boundary of $Y_{IJ}$, compatibly with Tau Ceti's
      `deformationBoundary` through `deformationBoundaryHomeomorph`
-     (`Boundary/Comparison.lean`).
+     (Tau Ceti's `Boundary/Shift.lean`).
 2. `DeformationSpace/Face.lean` (about 250 lines): local homology along
    the faces.
    - `isZero_localHomology_deformationSpace_singleton_of_eq_zero`: at a point
@@ -1058,7 +1058,7 @@ them fails.
    - `absolutePartialVirtualComplexHomologyZeroIso_boundary`, the boundary
      square: let $\pi_{IJ}$ be $\mathcal H^0$ of the projection of Tau
      Ceti's cone `absolutePartialVirtualComplex` onto the shifted boundary
-     chains, followed by the inverse of `boundaryPartialVirtualComplexIso`
+     chains, followed by the inverse of `boundaryPartialVirtualComplexShiftIso`
      on $H^0$, a map to $\mathcal H^0$ of the partial complex of
      `𝒜.boundaryAtlas` at $(I,J)$. Under the isomorphisms of `𝒜` and of
      `𝒜.boundaryAtlas` (the latter pushed forward along $i\colon\partial
@@ -1069,7 +1069,7 @@ them fails.
      The sign: in degree $0$ a cocycle $(a,b)$ of Tau Ceti's cone, with
      differential $(a,b)\mapsto(-\partial a,i_*a+\partial b)$, has
      $i_*a=-\partial b$, so the projection is $-1$ times the connecting map
-     of the pair; `boundaryPartialVirtualComplexIso` has the sign
+     of the pair; `boundaryPartialVirtualComplexShiftIso` has the sign
      $(-1)^{q+1}=-1$ at $q=0$; so $\pi_{IJ}$ is the connecting map itself.
      It is computed on the slice, through
      `quasiIso_partialVirtualSliceComplexHom_app`, which commutes with the
@@ -1110,7 +1110,7 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
   $\mathfrak o_{X\,\mathrm{rel}\,\partial}\to\mathfrak o_X$;
   `absoluteVirtualCohomologyIso_naturality_boundary`: the map of the
   mapping cone to the boundary term, read in the boundary atlas's complex
-  through `boundaryPartialVirtualComplexIso`, goes to $(-1)^{\dim E_B}$
+  through `boundaryPartialVirtualComplexShiftIso`, goes to $(-1)^{\dim E_B}$
   times the map $\check H^n(X;\mathfrak o_X)\to\check H^n(\partial
   X;\mathfrak o_{\partial X})$ induced by
   `virtualOrientationSheafBoundaryMap`, in every degree `n`. The sign is
@@ -1147,7 +1147,7 @@ For compact Hausdorff `X`, a locally orientable `𝒜` and a finite subatlas
     naturally in the sheaf (`compactCoverCechCohomologyNatIso`).
 
   No sign depending on `n` arises: the sign $(-1)^{q+1}$ of
-  `boundaryPartialVirtualComplexIso` is part of the map of complexes, and
+  `boundaryPartialVirtualComplexShiftIso` is part of the map of complexes, and
   the projection onto the shifted boundary term is one too;
   `virtualCohomologyIso_comp_δ`: the connecting maps of the two long
   exact sequences correspond (Pardon, Proposition 4.4.2).
