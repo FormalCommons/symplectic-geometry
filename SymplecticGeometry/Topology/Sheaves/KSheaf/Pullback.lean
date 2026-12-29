@@ -18,7 +18,8 @@ of the presheaf `F.toPresheaf` is a compatible family of values of `F` on the co
 `U`; reading it on the images `f(L)` of the compact subsets `L ⊆ f⁻¹(U)` gives a section over
 `f⁻¹(U)` of the presheaf of Tau Ceti's pullback `f^* F`, whose value on `L` is `F(f(L))`. This is
 a morphism of presheaves `F.toPresheaf ⟶ f_* (f^* F).toPresheaf`
-(`TopCat.KPresheaf.toPresheafPushforwardPullback`), natural in `F`.
+(`TopCat.KPresheaf.toPresheafPushforwardPullback`), natural in `F`. Its components are Tau Ceti's
+`TopCat.KPresheaf.toPresheafPullbackMap` for the inclusion `f(f⁻¹(U)) ⊆ U`.
 
 For a K-sheaf `G` on `Y`, with `X` and `Y` Hausdorff and locally compact and `f` injective, the
 adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` turns this morphism into a morphism from
@@ -87,30 +88,6 @@ namespace KPresheaf
 variable {C : Type u} [Category.{v} C] [HasLimitsOfSize.{w, w} C] {X Y : TopCat.{w}}
   (f : X ⟶ Y) (F : KPresheaf C Y)
 
-/-- The cone over the values of `f^* F` on the compact subsets of `f⁻¹(U)` whose leg at `L` is the
-component on `f(L)` of a section of `F.toPresheaf` over `U`. -/
-private noncomputable abbrev toPresheafPushforwardPullbackCone (U : Opens Y) :
-    Cone (((pullback f).obj F).compactsInsideDiagram ((Opens.map f).obj U)) where
-  pt := F.toPresheaf.obj (op U)
-  π :=
-    { app L := F.kRestrict U (Compacts.map f f.hom.continuous L.unop.val)
-        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 L.unop.property)
-      naturality _ _ i := (Category.id_comp _).trans (F.kRestrict_map U _ _).symm }
-
-/-- The component on an open `U ⊆ Y` of `toPresheafPushforwardPullback`. -/
-private noncomputable abbrev toPresheafPushforwardPullbackApp (U : Opens Y) :
-    F.toPresheaf.obj (op U) ⟶ ((pullback f).obj F).toPresheaf.obj (op ((Opens.map f).obj U)) :=
-  (((pullback f).obj F).isLimitKRestrictCone ((Opens.map f).obj U)).lift
-    (toPresheafPushforwardPullbackCone f F U)
-
-private lemma toPresheafPushforwardPullbackApp_kRestrict (U : Opens Y) (L : Compacts X)
-    (hL : (L : Set X) ⊆ (Opens.map f).obj U) :
-    toPresheafPushforwardPullbackApp f F U ≫
-        ((pullback f).obj F).kRestrict ((Opens.map f).obj U) L hL =
-      F.kRestrict U (Compacts.map f f.hom.continuous L)
-        (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
-  (((pullback f).obj F).isLimitKRestrictCone _).fac _ (op ⟨L, hL⟩)
-
 /-- For a continuous map `f : X ⟶ Y` and a K-presheaf `F` on `Y`, the morphism of presheaves on
 `Y` from `F.toPresheaf` to the pushforward along `f` of the presheaf of the pullback `f^* F`:
 it sends a section over `U` to the section over `f⁻¹(U)` whose component on a compact
@@ -118,11 +95,9 @@ it sends a section over `U` to the section over `f⁻¹(U)` whose component on a
 (`TopCat.KPresheaf.toPresheafPushforwardPullback_app_kRestrict`). -/
 noncomputable def toPresheafPushforwardPullback :
     F.toPresheaf ⟶ (Presheaf.pushforward C f).obj ((pullback f).obj F).toPresheaf where
-  app U := toPresheafPushforwardPullbackApp f F U.unop
-  naturality U V i := ((pullback f).obj F).toPresheaf_hom_ext fun L hL ↦ by
-    simp only [Presheaf.pushforward_obj_map, toPresheaf_map, Category.assoc,
-      toPresheaf_map_kRestrict, toPresheafPushforwardPullbackApp_kRestrict]
-    exact F.toPresheaf_map_kRestrict _ _ _
+  app U := F.toPresheafPullbackMap f (Set.image_preimage_subset f U.unop)
+  naturality _ _ i := F.toPresheaf_map_toPresheafPullbackMap f i.unop
+    ((Opens.map f).map i.unop) _ _
 
 /-- `toPresheafPushforwardPullback f F` sends a section over `U` to the section over `f⁻¹(U)`
 whose component on a compact `L ⊆ f⁻¹(U)` is the component of the given section on `f(L)`. -/
@@ -141,7 +116,7 @@ theorem toPresheafPushforwardPullback_app_kRestrict (U : Opens Y) (L : Compacts 
         (((pullback f).obj F).kRestrict ((Opens.map f).obj U) L hL))
       (F.kRestrict U (Compacts.map f f.hom.continuous L)
         (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL)) :=
-  toPresheafPushforwardPullbackApp_kRestrict f F U L hL
+  F.toPresheafPullbackMap_kRestrict f _ L hL
 
 variable {F} in
 /-- `toPresheafPushforwardPullback` is natural in the K-presheaf: for a morphism `φ : F ⟶ F'`,
