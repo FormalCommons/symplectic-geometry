@@ -642,13 +642,13 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
 
 /-- **Off `N`, the cross product with the orientation line on `𝓗⁰` of relative cones is an
 isomorphism at points.** For a subset `N` of a `T₁` space `M`, `p : ℕ` and a point `x ∉ N`, the
-component of `SymplecticGeometry.relativeConeOrientationLineCross` at `{x}` is an isomorphism.
-At `{x}` and at `z({x}) = {(0, x)}` the first terms of both relative cones vanish, so `H⁰(inr)` is
-an isomorphism on both sides, and the square
-`SymplecticGeometry.mappingConeInr_comp_relativeConeOrientationLineCross` reduces the claim to
-`SymplecticGeometry.isIso_orientationLineCrossKPresheafHom_app_singleton`. -/
+component of `SymplecticGeometry.relativeConeOrientationLineCross` at `{x}` is an isomorphism. -/
 theorem isIso_relativeConeOrientationLineCross_app_singleton_of_notMem [T1Space M] {x : M}
     (hx : x ∉ N) : IsIso ((relativeConeOrientationLineCross k F N p).app (op {x})) := by
+  -- At `{x}` and at `z({x}) = {(0, x)}` the first terms of both relative cones vanish, so
+  -- `H⁰(inr)` is an isomorphism on both sides; the square
+  -- `mappingConeInr_comp_relativeConeOrientationLineCross` then reduces the claim to
+  -- `isIso_orientationLineCrossKPresheafHom_app_singleton`.
   have hM := isIso_inr_relativeConeInclusion_app_of_disjoint (ModuleCat.of k k) p
     (N := N) (Z := Compacts.coeOrderHom (TopCat.of M)) (L := {x})
     (by rw [Compacts.coeOrderHom_singleton]; exact disjoint_singleton_right.2 hx)
@@ -662,8 +662,9 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_notMem [T1Space 
   have h := NatTrans.congr_app (mappingConeInr_comp_relativeConeOrientationLineCross k F N p)
     (op {x})
   rw [NatTrans.comp_app] at h
-  -- The instances are given explicitly: the compact sets in `h` and in `hM`, `hFM` are written
-  -- through different coercions, which instance search does not unfold.
+  -- The instances are given explicitly: `h` is stated with `(TopCat.of M).str` (and its analogue
+  -- for `F × M`), while `hM` and `hFM` use the `TopologicalSpace` instance on `M`, and instance
+  -- search does not identify the two.
   refine @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ ?_ ?_ h
   · rw [Functor.whiskerRight_app, NatTrans.mappingConeInr_app]
     exact @Functor.map_isIso _ _ _ _ _ _ _ _ hM
