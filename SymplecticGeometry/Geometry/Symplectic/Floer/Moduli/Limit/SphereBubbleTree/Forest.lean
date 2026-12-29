@@ -49,17 +49,18 @@ tree of `d` into `(L d).totalEnergy`.
 The trees and the energies are data of the limits, which do not change along a subsequence, so
 no further subsequence is needed.
 
-These identities are stated through `SymplecticGeometry.Floer.HasSameSpheres` and
-`SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`), and the statement that all the sums
-over the descendants of a component are `0` is `HasSphereSum` over the empty family.
+The identification is stated through `SymplecticGeometry.Floer.HasSameSpheres`, and the sums
+follow from it by `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sigma_subtype`
+(`SphereSum.lean`). The statement that all the sums over the descendants of a component are `0`
+is `SymplecticGeometry.Floer.HasSphereSum` over the empty family.
 
 ## Main results
 
 * `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`: a tree of spheres of
   every limit, and for every component `a`, either a stable tree of smooth, pseudoholomorphic,
   attached spheres, whose root sphere takes the value of the limit sphere of `a` at `∞`, whose
-  non-constant spheres are those of the fixed trees of `a` and its descendants, and over which the
-  sum of any function vanishing on constant maps is its sum over those fixed trees; or all the
+  non-constant spheres are those of the fixed trees of `a` and its descendants, so that the sum
+  over it of any function vanishing on constant maps is its sum over those fixed trees; or all the
   spheres of those fixed trees are constant, and the latter sums are all `0`.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
@@ -107,7 +108,7 @@ component `a`, one of the following holds:
   whose root sphere takes the value `(L a).w₀ ∞` at `∞`, and on which every level with a constant
   sphere has at least two children, such that the non-constant spheres `U` correspond one to one,
   maps included, to the non-constant spheres `u d c` for `d` a descendant of `a` or `a` itself
-  (`HasSameSpheres`), and such that, for every function `φ` on maps `OnePoint ℂ → M`, with values
+  (`HasSameSpheres`), and so such that, for every function `φ` on maps `OnePoint ℂ → M`, with values
   in an additive commutative monoid, that vanishes on constant maps, the sum of `φ` over the
   spheres `U` is the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres
   `u d`;
@@ -139,13 +140,11 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
-          HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) ∧
-          HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
+          HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)) ∨
         (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-  -- The universe given is that of the `HasSphereSum` conjuncts, which the proof does not use.
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero.{0} σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
@@ -160,21 +159,14 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   -- One tree of spheres of every limit, for all the merge steps.
   choose T u hTu using fun d ↦ (L d).exists_bubbleLevelTree (hL0 d)
   refine ⟨T, u, hTu, ?_⟩
-  -- The sum of a function over the spheres of the fixed trees of `a` and its descendants.
-  have hsumD (a : Fin k) {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ) :
-      ∑ x, φ (Sigma.uncurry (fun d : {d // IsAncestor p a d} ↦ u d) x) =
-        ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-    rw [Fintype.sum_sigma]
-    exact (Finset.sum_subtype _ (fun _ ↦ by simp) fun d ↦ ∑ c, φ (u d c)).symm
   intro a
   induction a using hwf.induction with
   | _ a ih =>
   -- The children of `a` that have a tree.
   set P : Fin k → Prop := fun b ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
     R.IsStablePseudoholomorphic (σ.J (L b).b₀) U ((L b).w₀ ∞) ∧
-    HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p b d} ↦ u d) ∧
-    HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p b d, ∑ c, φ (u d c)
-  choose S V hV hVsame _ using
+    HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p b d} ↦ u d)
+  choose S V hV hVsame using
     fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
   obtain ⟨-, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
@@ -190,13 +182,11 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
       ((ih b hb).resolve_left hPb).1)
-  rcases hres with ⟨R, U, hRU, hUsame, -⟩ | ⟨hsame0, -⟩
-  · have hU := hUsame.trans hsame
-    exact .inl ⟨R, U, hRU, hU,
-      hasSphereSum_iff.2 fun φ hφ ↦ (hU.hasSphereSum.sum_eq φ hφ).trans (hsumD a φ)⟩
+  rcases hres with ⟨R, U, hRU, hUsame⟩ | hsame0
+  · exact .inl ⟨R, U, hRU, hUsame.trans hsame⟩
   · have hU := hsame0.trans hsame
-    refine .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
-      hasSphereSum_iff.2 fun φ hφ ↦ (hU.hasSphereSum.sum_eq φ hφ).trans (hsumD a φ)⟩
+    exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
+      hU.hasSphereSum_sigma_subtype⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

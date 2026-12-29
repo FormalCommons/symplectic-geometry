@@ -28,15 +28,14 @@ node toward `a ν` are those of `a ν` at the point of the child, and these tend
 one tree, under a constant root level when there are at least two. The tree of `Merge.lean` is left
 out when it is a single constant level: then the spheres of the tree of `L` and of the trees of
 the children whose points do not tend to `∞` are all constant. If nothing is then left, every
-sphere of a tree of `L` and of the trees of the children is constant. As in `Forest.lean`, this
-is stated over the empty family (`SphereSum.lean`), with the same right-hand side as in the first
-case.
+sphere of a tree of `L` and of the trees of the children is constant. This is stated as an
+identification of their non-constant spheres with those of the empty family (`SphereSum.lean`).
 
 In both cases the theorem identifies the non-constant spheres with their maps
 (`SymplecticGeometry.Floer.HasSameSpheres`): those of the joined tree are those of the tree of
 `L` and of the trees of all the children. This is the identification of `Merge.lean` together
 with that of the join, regrouped by `SphereSum.lean`. It gives the sums of functions that vanish
-on constant maps (`SymplecticGeometry.Floer.HasSphereSum`), which the theorem also states. The
+on constant maps (`SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sumElim_sigma`). The
 energy is one (`SmoothTwoForm.energy_const`), and its sum over the tree of spheres of `L` is
 `L.totalEnergy`, the energy of `L.w₀` plus the masses of the bubbling points of `L`
 (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_energy`).
@@ -59,8 +58,6 @@ public section
 
 open Filter Function OnePoint Set Topology
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
-
-universe u
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -131,18 +128,14 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
       ∃ φ : ℕ → ℕ, StrictMono φ ∧
         ((∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J L.b₀) U (L.w₀ ∞) ∧
-          HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) ∧
-          HasSphereSum.{u} U fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) ∨
-          HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M) (Sum.elim u (Sigma.uncurry V)) ∧
-          HasSphereSum.{u} (Empty.elim : Empty → OnePoint ℂ → M)
-            fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j)) := by
+          HasSameSpheres U (Sum.elim u (Sigma.uncurry V))) ∨
+          HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M) (Sum.elim u (Sigma.uncurry V))) := by
   classical
-  -- The universes given below are those of `HasSphereSum` conjuncts that the proof does not use.
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children.{0} σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_children σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hT ↦ ?_⟩
-  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, hsame, -⟩ :=
+  obtain ⟨φ, hφ, s, hinf, R, U, hroot, hUs, hUJ, hUA, hstab, -, hsame⟩ :=
     H hb hab hg hg' hv L hη hL0 hy hV hT
   -- The root sphere of the merged tree takes the value `L.w₀ ∞` at `∞`.
   have hUinf : U R.root ∞ = L.w₀ ∞ := by
@@ -181,6 +174,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     let S' : Option {k // k ∉ s} → BubbleLevelTree 0 := fun i ↦ i.elim R fun k ↦ S k
     let V' : ∀ i, (S' i).ι → OnePoint ℂ → M :=
       fun i ↦ @Option.rec _ (fun i ↦ (S' i).ι → OnePoint ℂ → M) U (fun k ↦ V k) i
+    -- The universe given, here and below, is that of a `HasSphereSum` conjunct that the proof
+    -- does not use.
     obtain ⟨R', U', hR', hUV', hsame', -⟩ :=
       exists_isStableAttached_sum_eq_sum_sum.{_, 0} S' (V := V') (L.w₀ ∞) fun i ↦ by
         cases i with
@@ -198,8 +193,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
     have hU' : HasSameSpheres U' (Sum.elim u (Sigma.uncurry V)) :=
       hsame'.trans <| (hasSameSpheres_sumElim_sigma_option V').symm.trans <|
         (hsame.sumElim .rfl).trans hsplit
-    exact ⟨φ, hφ, .inl ⟨R', U', isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hU',
-      hU'.hasSphereSum_sumElim_sigma⟩⟩
+    exact ⟨φ, hφ, .inl ⟨R', U', isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hU'⟩⟩
   · -- The merged tree is a single constant level, so the spheres of `u` and of the trees with
     -- `k ∈ s` are all constant.
     obtain ⟨hone, hW, hconst⟩ := hstab.resolve_left hex
@@ -225,14 +219,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero {e : 
             (σ.J L.b₀) (U' X) := by
         obtain h | ⟨k, j, h⟩ := hUV' X <;> rw [h]
         exacts [hregC _, ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩]
-      have hU' := hsame'.trans hns
-      exact ⟨φ, hφ, .inl ⟨R', U', isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hU',
-        hU'.hasSphereSum_sumElim_sigma⟩⟩
+      exact ⟨φ, hφ, .inl ⟨R', U', isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hsame'.trans hns⟩⟩
     · -- Every child is in `s`, so every sphere is constant.
       have h0 : HasSameSpheres (Empty.elim : Empty → OnePoint ℂ → M)
           (Sum.elim u (Sigma.uncurry V)) :=
         (hasSameSpheres_of_forall_const isEmptyElim fun x ↦ (hne ⟨x.1⟩).elim).trans hns
-      exact ⟨φ, hφ, .inr ⟨h0, h0.hasSphereSum_sumElim_sigma⟩⟩
+      exact ⟨φ, hφ, .inr h0⟩
 
 end SymplecticGeometry.Floer.Trajectory
 
