@@ -105,7 +105,7 @@ theorem linearMapEquivOfEquivTensor_orientationSheafStalkEquiv_homeomorph [Chart
     (g : k ⊗[ℤ] orientationModule F →ₗ[k] (orientationSheaf k T I).presheaf.stalk (x : T)) :
     Module.Invertible.linearMapEquivOfEquivTensor
         (h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
-          ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
+          (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
           (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
             I' I' rfl _).2 hxC))
         ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom.hom ∘ₗ g ∘ₗ
@@ -116,7 +116,7 @@ theorem linearMapEquivOfEquivTensor_orientationSheafStalkEquiv_homeomorph [Chart
   refine (LinearEquiv.eq_symm_apply _).1 (LinearMap.ext fun m ↦ ?_)
   refine Eq.trans ?_ (Module.Invertible.linearMapEquivOfEquivTensor_symm_apply
     (h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
-      ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
+      (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
       (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
         I' I' rfl _).2 hxC)) _ m).symm
   rw [LinearEquiv.eq_symm_apply]

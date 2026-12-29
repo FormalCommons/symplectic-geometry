@@ -142,7 +142,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     (x : C) (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
     h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
-        ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
+        (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
         (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
           I' I' rfl _).2 hxC)
         ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
@@ -157,7 +157,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl
   have hφxT : (φC x : T) ∈ I.interior T := (hint x).2 hxT
   have hφxC : φC x ∈ I'.interior C :=
-    (φC.isLocalHomeomorph.mem_modelWithCorners_interior_iff I' I' rfl _).2 hxC
+    φC.isLocalHomeomorph.mapsTo_modelWithCorners_interior I' I' rfl hxC
   set e := h.chart (φC x)
   have he := h.isNormalSliceChart_chart (φC x)
   have hx : (φC x : T) ∈ e.source := h.mem_chart_source _
@@ -280,7 +280,7 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
     (x : C) (hxT : (x : T) ∈ I.interior T) (hxC : x ∈ I'.interior C)
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
     h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
-        ((φ.isLocalHomeomorph.mem_modelWithCorners_interior_iff I I rfl _).2 hxT)
+        (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
         (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
           I' I' rfl _).2 hxC)
         ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
