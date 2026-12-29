@@ -104,6 +104,10 @@ of the square of pullback isomorphisms.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` and
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom`: the same for
   spaces charted on `HalfSpaceOrSelf m` and `HalfSpaceOrSelf n` with `m = n`.
+* `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm`: these isomorphisms
+  along the four sides of a commutative square of local homeomorphisms agree
+  (`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comm` after substituting the
+  equations of dimensions).
 * `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`: the same along a
   homeomorphism between spaces charted on models of the same dimension.
@@ -313,6 +317,38 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom
       (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k h f hf).hom := by
   subst h
   exact isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k _ _ σ ρ π f hf hfσ
+
+/-- **`orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` around a commutative square.** Let
+`M'`, `M`, `N'` and `N` be charted on `HalfSpaceOrSelf m'`, `HalfSpaceOrSelf m`,
+`HalfSpaceOrSelf n'` and `HalfSpaceOrSelf n`, with `m' = m`, `n' = n`, `m = n` and `m' = n'`, and
+let `φ : M' → M`, `ψ : M → N`, `ψ' : M' → N'` and `χ : N' → N` be local homeomorphisms with
+`ψ ∘ φ = χ ∘ ψ'`. Two morphisms `φ^* ψ^* 𝔬_N ⟶ 𝔬_M'` agree:
+
+* `φ^*` of the isomorphism `ψ^* 𝔬_N ≅ 𝔬_M`, then the isomorphism `φ^* 𝔬_M ≅ 𝔬_M'`;
+* the identification `φ^* ψ^* ≅ ψ'^* χ^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, then `ψ'^*` of
+  the isomorphism `χ^* 𝔬_N ≅ 𝔬_N'`, then the isomorphism `ψ'^* 𝔬_N' ≅ 𝔬_M'`,
+
+all four isomorphisms being those of `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm
+    [ChartedSpace (HalfSpaceOrSelf.{w} n) N] {M' N' : Type w} [TopologicalSpace M'] [T2Space M']
+    [TopologicalSpace N'] [T2Space N'] {m' n' : ℕ} [ChartedSpace (HalfSpaceOrSelf.{w} m') M']
+    [ChartedSpace (HalfSpaceOrSelf.{w} n') N'] (hm : m' = m) (hn : n' = n) (hmn : m = n)
+    (hmn' : m' = n') (φ : C(M', M)) (ψ : C(M, N)) (ψ' : C(M', N')) (χ : C(N', N))
+    (hφ : IsLocalHomeomorph φ) (hψ : IsLocalHomeomorph ψ) (hψ' : IsLocalHomeomorph ψ')
+    (hχ : IsLocalHomeomorph χ) (hw : ∀ x, ψ (φ x) = χ (ψ' x)) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn ψ hψ).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hm φ hφ).hom =
+    (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (f := TopCat.ofHom φ)
+        (g := TopCat.ofHom ψ) (f' := TopCat.ofHom ψ') (g' := TopCat.ofHom χ)
+        (by ext x; exact hw x)).hom.app
+        (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf n)) ≫
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ψ')).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hn χ hχ).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k hmn' ψ' hψ').hom := by
+  subst hmn hm hn
+  simp only [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k _ _ _ _ φ ψ ψ' χ hφ hψ hψ' hχ hw
 
 end HalfSpaceOrSelf
 

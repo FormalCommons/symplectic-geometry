@@ -7,33 +7,28 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
-public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
 /-!
-# Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
+# Slices under a local homeomorphism, for `HalfSpaceOrSelf` of equal dimensions
 
 The model `modelWithCornersHalfSpaceOrSelf n` depends on `n`, and for spaces charted on
 `HalfSpaceOrSelf m` and `HalfSpaceOrSelf n` with `m = n` by a proof but not by unfolding, the
 comparison of orientation sheaves along a local homeomorphism is
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`. This file restates two
-facts about `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for it:
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`. This file restates the
+slice isomorphism under a local homeomorphism for it:
 
-* `SymplecticGeometry.pullback_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_ofEq`:
-  for a commutative square `r ∘ q = s ∘ p` of local homeomorphisms, where `p` and `r` keep the
-  dimension and `q` and `s` pass from dimension `m` to dimension `n = m`, the comparisons along
-  the four sides agree, up to the identification of iterated pullbacks around the square
-  (`TopCat.Sheaf.pullbackCompIsoOfComm`);
 * `SymplecticGeometry.IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_ofEq`: the
   slice isomorphism under a local homeomorphism `f`, on a slice equal to the preimage
   (`IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_of_eq_preimage`),
   for ambient spaces and slices whose dimensions are equal by proofs, and for a normal coordinate
   of the slice upstairs that is equal to `ν ∘ f` by a proof.
 
-Both are proved by substituting the equalities, after which they are
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq` and the slice
-statement itself. They serve the open embeddings of the regular loci of one implicit atlas into
-those of another, such as the summands of a union of atlases, whose regular loci are charted on
-models of equal dimension that are not equal by unfolding.
+It is proved by substituting the equalities, after which it is the slice statement itself. It
+serves the open embeddings of the regular loci of one implicit atlas into those of another, such
+as the summands of a union of atlases, whose regular loci are charted on models of equal dimension
+that are not equal by unfolding. The comparisons around a commutative square of local
+homeomorphisms in this setting are
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm`.
 -/
 
 public section
@@ -48,74 +43,6 @@ universe w
 namespace SymplecticGeometry
 
 variable (k : Type w) [CommRing k] {m n : ℕ}
-
-section Square
-
-variable {P Q R S : Type w} [TopologicalSpace P] [T2Space P] [TopologicalSpace Q] [T2Space Q]
-  [TopologicalSpace R] [T2Space R] [TopologicalSpace S] [T2Space S]
-  [ChartedSpace (HalfSpaceOrSelf.{w} m) P] [ChartedSpace (HalfSpaceOrSelf.{w} m) Q]
-  [ChartedSpace (HalfSpaceOrSelf.{w} n) R] [ChartedSpace (HalfSpaceOrSelf.{w} n) S]
-
-/-- **The comparisons of orientation sheaves around a square of local homeomorphisms.** Let
-`p : P → Q`, `q : P → R`, `r : R → S` and `s : Q → S` be local homeomorphisms with
-`r ∘ q = s ∘ p`, where `P` and `Q` are charted on `HalfSpaceOrSelf m`, `R` and `S` on
-`HalfSpaceOrSelf n`, and `m = n`. Two morphisms `q^* 𝔬_R ⟶ p^* 𝔬_Q` agree:
-
-* `q^*` of the inverse of the comparison `orientationSheafPullbackIsoOfIsLocalHomeomorph` along
-  `r`, then the identification `q^* r^* ≅ p^* s^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, then
-  `p^*` of the comparison `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` along `s`;
-* the comparison `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` along `q`, then the inverse
-  of the comparison along `p`. -/
-theorem pullback_map_orientationSheafPullbackIsoOfIsLocalHomeomorph_inv_comp_ofEq (h : m = n)
-    {p : C(P, Q)} {q : C(P, R)} {r : C(R, S)} {s : C(Q, S)} (hp : IsLocalHomeomorph p)
-    (hq : IsLocalHomeomorph q) (hr : IsLocalHomeomorph r) (hs : IsLocalHomeomorph s)
-    (sq : ofHom q ≫ ofHom r = ofHom p ≫ ofHom s) :
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom q)).map
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf n)
-          (modelWithCornersHalfSpaceOrSelf n) r hr).inv ≫
-      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) sq).hom.app
-        (orientationSheaf k S (modelWithCornersHalfSpaceOrSelf n)) ≫
-      (Sheaf.pullback (ModuleCat.{w} k) (ofHom p)).map
-        (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k h s hs).hom =
-    (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k h q hq).hom ≫
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-        (modelWithCornersHalfSpaceOrSelf m) p hp).inv := by
-  subst h
-  rw [orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl,
-    orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl]
-  have e : r.comp q = s.comp p := ContinuousMap.ext fun x ↦ ConcreteCategory.congr_hom sq x
-  -- both sides go through the comparison along the common composite `s ∘ p`
-  have h₁ : (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-        (modelWithCornersHalfSpaceOrSelf m) q hq).hom ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-          (modelWithCornersHalfSpaceOrSelf m) (s.comp p) (hs.comp hp)).inv =
-      (Sheaf.pullback (ModuleCat.{w} k) (ofHom q)).map
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-            (modelWithCornersHalfSpaceOrSelf m) r hr).inv ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) sq).hom.app
-          (orientationSheaf k S (modelWithCornersHalfSpaceOrSelf m)) :=
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _ q r (s.comp p) hq hr
-      (hs.comp hp) e
-  have h₂ : (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-        (modelWithCornersHalfSpaceOrSelf m) p hp).hom ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-          (modelWithCornersHalfSpaceOrSelf m) (s.comp p) (hs.comp hp)).inv =
-      (Sheaf.pullback (ModuleCat.{w} k) (ofHom p)).map
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k (modelWithCornersHalfSpaceOrSelf m)
-            (modelWithCornersHalfSpaceOrSelf m) s hs).inv ≫
-        (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := ofHom p) (g := ofHom s) rfl).hom.app
-          (orientationSheaf k S (modelWithCornersHalfSpaceOrSelf m)) :=
-    orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k _ _ _ p s (s.comp p) hp hs
-      (hs.comp hp) rfl
-  simp only [Sheaf.pullbackCompIsoOfComm_hom_app, Category.assoc]
-  rw [reassoc_of% h₁.symm]
-  refine whisker_eq _ ?_
-  rw [← cancel_epi (orientationSheafPullbackIsoOfIsLocalHomeomorph k
-    (modelWithCornersHalfSpaceOrSelf m) (modelWithCornersHalfSpaceOrSelf m) p hp).hom,
-    reassoc_of% h₂]
-  simp
-
-end Square
 
 namespace IsNormalCoordinate
 
