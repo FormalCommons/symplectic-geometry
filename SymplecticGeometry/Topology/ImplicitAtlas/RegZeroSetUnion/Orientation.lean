@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Basic
 
 /-!
 # The orientation sheaves of the regular zero sets of a union of atlases with boundary

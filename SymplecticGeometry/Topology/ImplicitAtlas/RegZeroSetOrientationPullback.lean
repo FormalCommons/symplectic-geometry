@@ -42,7 +42,7 @@ of `𝒜'`:
   inside the twist; its equivariance is `isHom_regZeroSetTwistedOrientationPullbackIso_hom`.
 
 The open embeddings of the regular loci of a summand into those of a union of atlases
-(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnionOrientation`) and of a shrinking into
+(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation`) and of a shrinking into
 the atlas it shrinks (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation`)
 are the cases that the library uses. The steps are those of
 `TauCeti.ImplicitAtlasWithBoundary.regZeroSetRelabelOrientationIso` and
