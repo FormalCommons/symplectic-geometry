@@ -898,6 +898,116 @@ private theorem mk_out_eq_singularFace_staircaseSimplex {m : ℕ}
     ((Quotient.out_eq _).trans (plShiftFace_eq_mk_out q _))]
   simp only [MFSet.singularFace_apply, ContinuousMap.id_apply]
 
+/-- At the vertices `j` and `j + 1`, `prismSimplexFacet` is the class `prismFace` there. -/
+private theorem prismSimplexFacet_of_mem {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1)))
+    (j : Fin (m + 2)) {v : Fin (m + 3)} (h : v = j.castSucc ∨ v = j.succ) :
+    prismSimplexFacet hE q j v = ⟨⟨m + 1⟩, prismFace hE ⟨⟨m + 1⟩, q⟩ v⟩ :=
+  dif_pos h
+
+/-- At a vertex `v` other than `j` and `j + 1`, `prismSimplexFacet` is a class `prismSimplex`
+over a face of `q`, at any face `W` of `q` opposite to `v` (for `v < j`) or `v - 1`, and at any
+index of value `j - 1` (for `v < j`) or `j`. -/
+private theorem prismSimplexFacet_of_not_mem {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1)))
+    (j : Fin (m + 2)) {v : Fin (m + 3)} (h : ¬(v = j.castSucc ∨ v = j.succ))
+    {W : (simplex.{0} (m + 1)).Idx} {w : Fin (m + 2)} (hW : W.val = Finset.univ.erase ⟨w⟩)
+    (hw : (w : ℕ) = if (v : ℕ) < j then (v : ℕ) else (v : ℕ) - 1)
+    (b : Fin (W.val.card - 1 + 1)) (hb : (b : ℕ) = if (v : ℕ) < j then (j : ℕ) - 1 else j) :
+    prismSimplexFacet hE q j v = ⟨⟨_⟩, prismSimplex hE ⟨⟨_⟩, plShiftFace q W⟩ b⟩ := by
+  rw [prismSimplexFacet, dif_neg h]
+  obtain rfl : W = simplexFacet w := Subtype.ext (hW.trans (coe_simplexFacet w).symm)
+  refine sigma_mk_prismSimplex_congr hE ?_ _ _ ?_
+  · exact congrArg (fun w : Fin (m + 2) =>
+      (⟨⟨_⟩, plShiftFace q (simplexFacet w)⟩ : (simplicialPL hE).base.ι)) (Fin.ext (by exact hw.symm))
+  · exact hb.symm
+
+/-- The dimension of `prismSimplexFacet` is that of the facets of the standard
+`(m + 2)`-simplex. -/
+private theorem prismSimplexFacet_fst {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1)))
+    (j : Fin (m + 2)) (v : Fin (m + 3)) :
+    (prismSimplexFacet hE q j v).1.down = (simplexFacet v).val.card - 1 := by
+  rw [card_simplexFacet_sub_one, prismSimplexFacet]
+  by_cases h : v = j.castSucc ∨ v = j.succ
+  · rw [dif_pos h]
+  · rw [dif_neg h]
+    exact congrArg (· + 1) (card_simplexFacet_sub_one _)
+/-- The first property of `prismSimplex` at its facets: a class `c'` at the face `V` opposite to
+`v` of the standard `(m + 2)`-simplex that is `prismSimplexFacet hE q j v`, as a pair with its
+dimension, lies over the face at `V` of the map of the `j`-th staircase simplex over `q`. -/
+private theorem mk_out_eq_singularFace_of_sigma_mk_eq {m : ℕ}
+    (q : Quotient (plShiftSetoid E (m + 1))) (j : Fin (m + 2))
+    (ih : ∀ k < m + 1, ∀ (q' : Quotient (plShiftSetoid E k)) (j' : Fin (k + 1)),
+      IsPrismSimplex hE k q' j' (fun V _ b => prismSimplex hE ⟨⟨_⟩, plShiftFace q' V⟩ b)
+        (prismSimplex hE ⟨⟨k⟩, q'⟩ j'))
+    (v : Fin (m + 3)) {V : (simplex.{0} (m + 2)).Idx} (hV : V = simplexFacet v)
+    (c' : Quotient (plShiftSetoid (E × unitInterval) (V.val.card - 1)))
+    (hc' : (⟨⟨_⟩, c'⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      prismSimplexFacet hE q j v)
+    (y : simplex.{0} (V.val.card - 1)) :
+    (Quotient.mk _ (c'.out y) : orbitRel.Quotient Circle (E × unitInterval)) =
+      MFSet.singularFace ((orbitRel.Quotient.mkContinuousMap Circle (E × unitInterval)).comp
+        ((q.out.prodMap (ContinuousMap.id unitInterval)).comp (staircaseSimplex (m + 1) j)))
+        V y := by
+  subst hV
+  by_cases hv : v = j.castSucc ∨ v = j.succ
+  · have h := hc'.trans (prismSimplexFacet_of_mem hE q j hv)
+    rw [← out_eqToHom_of_sigma_mk_eq h (card_simplexFacet_sub_one v) y]
+    have := mk_prismFace_out_eq_singularFace hE q j v hv
+      (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v)) y)
+    simp only [eqToHom_eqToHom_apply, eqToHom_refl, CategoryTheory.id_apply] at this
+    exact this
+  · have hvj : (v : ℕ) ≠ j := fun h => hv (.inl (Fin.ext h))
+    have hvj' : (v : ℕ) ≠ j + 1 := fun h => hv (.inr (Fin.ext h))
+    let w : Fin (m + 2) := ⟨if (v : ℕ) < j then v else v - 1, by
+      have := v.isLt; split_ifs <;> omega⟩
+    let b : Fin ((simplexFacet w).val.card - 1 + 1) :=
+      ⟨if (v : ℕ) < j then (j : ℕ) - 1 else j, by
+        rw [card_simplexFacet_sub_one]; have := j.isLt; have := v.isLt
+        split_ifs <;> omega⟩
+    have h := hc'.trans (prismSimplexFacet_of_not_mem hE q j hv (coe_simplexFacet w) rfl b rfl)
+    have hd : (simplexFacet v).val.card - 1 = (simplexFacet w).val.card - 1 + 1 := by
+      rw [card_simplexFacet_sub_one, card_simplexFacet_sub_one]
+    rw [← out_eqToHom_of_sigma_mk_eq h hd y]
+    have := mk_out_eq_singularFace_staircaseSimplex q j v hvj hvj' w rfl b rfl _
+      (ih _ (by rw [card_simplexFacet_sub_one]; omega) _ b).1
+      (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v)) y)
+    simp only [eqToHom_eqToHom_apply, eqToHom_refl, CategoryTheory.id_apply] at this
+    exact this
+
+/-- The interior case of the construction of `prismSimplex`, in dimension `m + 1`: some class
+has the property that defines `prismSimplex`, a lift with the classes `prismSimplexFacet` as
+facets. -/
+private theorem exists_isPrismSimplex_succ {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1)))
+    (j : Fin (m + 2))
+    (ih : ∀ k < m + 1, ∀ (q' : Quotient (plShiftSetoid E k)) (j' : Fin (k + 1)),
+      IsPrismSimplex hE k q' j' (fun V _ b => prismSimplex hE ⟨⟨_⟩, plShiftFace q' V⟩ b)
+        (prismSimplex hE ⟨⟨k⟩, q'⟩ j')) :
+    ∃ c, IsPrismSimplex hE (m + 1) q j
+      (fun V _ b => prismSimplex hE ⟨⟨_⟩, plShiftFace q V⟩ b) c := by
+  classical
+  choose c hc using fun v : ULift.{0} (Fin (m + 3)) =>
+    exists_sigma_mk_eq (prismSimplexFacet hE q j v.down)
+      ((prismSimplexFacet_fst hE q j v.down).trans
+        (congrArg (fun V => V.val.card - 1) (simplexFacet_def v.down)))
+  obtain ⟨G, hGf, hG⟩ := exists_plShiftFace_stdSimplexFacet_eq (hE.prod unitInterval)
+    ((orbitRel.Quotient.mkContinuousMap Circle (E × unitInterval)).comp
+      ((q.out.prodMap (ContinuousMap.id unitInterval)).comp (staircaseSimplex (m + 1) j))) c
+    (fun v y => mk_out_eq_singularFace_of_sigma_mk_eq hE q j ih v.down
+      (simplexFacet_def v.down).symm _ (hc v) y)
+    (fun ⟨v⟩ ⟨u⟩ hvu V hv hu hV => by
+      sorry)
+  refine ⟨Quotient.mk _ G, fun x => ?_, ?_, ?_⟩
+  · rw [mk_apply_eq_of_plShiftSetoid_mk_eq_mk (Quotient.out_eq _) x, hGf x,
+      ContinuousMap.comp_apply, orbitRel.Quotient.mkContinuousMap_apply]
+    rfl
+  · intro V v hVv hv
+    obtain rfl : V = stdSimplexFacet ⟨v⟩ := Subtype.ext (hVv.trans (coe_stdSimplexFacet _).symm)
+    rw [hG ⟨v⟩]
+    exact (hc ⟨v⟩).trans (prismSimplexFacet_of_mem hE q j hv)
+  · intro V v hVv hv hv' W hW w hWw hw b hb
+    obtain rfl : V = stdSimplexFacet ⟨v⟩ := Subtype.ext (hVv.trans (coe_stdSimplexFacet _).symm)
+    rw [hG ⟨v⟩]
+    exact (hc ⟨v⟩).trans (prismSimplexFacet_of_not_mem hE q j (by tauto) hWw hw b hb)
+
 end StaircaseSimplex
 
 end SymplecticGeometry.CircleMFSet
