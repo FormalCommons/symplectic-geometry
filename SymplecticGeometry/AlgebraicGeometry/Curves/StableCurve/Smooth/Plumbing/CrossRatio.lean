@@ -102,15 +102,15 @@ not change `crossRatioComponent` either (`TreeCurve.crossRatioComponent_markAt_c
 Moving the new mark from `v` to the other end `v'` of a branch keeps its projection onto every
 other component, since such a component sees `v` and `v'` in the same direction
 (`TreeCurve.flagPointToward_tgt_of_ne`); so it keeps the projections of all the marks onto that
-component (`TreeCurve.pointToward_markAt_eq_of_ne`). If the matrix `M e` of the branch sends the
-coordinates `w'` of the new mark on `v'` to a nonzero multiple of its coordinates `w` on `v`, and
-`M e * M e.rev` is a nonzero scalar, then moving the new mark scales the vector of each mark on a
-fixed component by a nonzero factor (`TreeCurve.exists_markVector_markAt_eq_smul`), and `M e`
-carries the vectors on `v'` to nonzero multiples of the vectors on `v`
-(`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). Through the tree with a new sphere at the
-node of the branch, `crossRatioComponent` stays the same unless it is `v` for the new mark on `v`
-and `v'` for the new mark on `v'` (`TreeCurve.crossRatioComponent_markAt_eq_or`, in
-`StableCurve/MarkAtPoint.lean`).
+component (`TreeCurve.pointToward_markAt_eq_of_ne`, in `StableCurve/MarkAtPoint.lean`). If the
+matrix `M e` of the branch sends the coordinates `w'` of the new mark on `v'` to a nonzero
+multiple of its coordinates `w` on `v`, and `M e * M e.rev` is a nonzero scalar, then moving the
+new mark scales the vector of each mark on a fixed component by a nonzero factor
+(`TreeCurve.exists_markVector_markAt_eq_smul`), and `M e` carries the vectors on `v'` to nonzero
+multiples of the vectors on `v` (`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). Through
+the tree with a new sphere at the node of the branch, `crossRatioComponent` stays the same unless
+it is `v` for the new mark on `v` and `v'` for the new mark on `v'`
+(`TreeCurve.crossRatioComponent_markAt_eq_or`, in `StableCurve/MarkAtPoint.lean`).
 
 ## Main definitions
 
@@ -1010,17 +1010,6 @@ section MarkAtBranch
 variable {e : (serreGraph C.data).E} {v v' : C.V} (hv : (serreGraph C.data).src e = v)
   (hv' : (serreGraph C.data).tgt e = v') {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
   (hz' : z' ∉ C.marking.specialPoints v')
-
-include hv hv' in
-/-- **Moving the new mark across a branch keeps the projections away from the branch.** Let the
-branch `e` join `v` to `v'`. Onto a component `u` other than `v` and `v'`, every mark projects to
-the same point whether the new mark is on `v` or on `v'`. -/
-theorem pointToward_markAt_eq_of_ne {u : C.V} (huv : u ≠ v) (huv' : u ≠ v') (o : Option L) :
-    (C.markAt v z hz).pointToward u o = (C.markAt v' z' hz').pointToward u o := by
-  rcases o with _ | l
-  · rw [C.pointToward_markAt_none_of_ne _ _ hz huv, C.pointToward_markAt_none_of_ne _ _ hz' huv',
-      ← hv, ← hv', flagPointToward_tgt_of_ne (hv ▸ huv) (hv' ▸ huv')]
-  · rw [pointToward_markAt_some, pointToward_markAt_some]
 
 section Field
 
