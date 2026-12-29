@@ -277,6 +277,26 @@ lemma relativeConeKPresheafOf_map {K L : (Compacts Y)ᵒᵖ} (h : K ⟶ L) :
   (rfl)
 
 variable {N Z} in
+/-- The value of a relative cone at a compact set depends only on the subset `Z K` of `M`: for
+support maps `Z` on `Y` and `Z'` on `Y'` and compact sets with `Z K = Z' K'`, the cones of `Z` at
+`K` and of `Z'` at `K'` are equal. -/
+lemma relativeConeKPresheafOf_obj_eq_of_eq {Y' : TopCat.{w}} {Z' : Compacts Y' →o Set M}
+    {K : (Compacts Y)ᵒᵖ} {K' : (Compacts Y')ᵒᵖ} (h : Z K.unop = Z' K'.unop) :
+    (relativeConeKPresheafOf R N Z' p).obj K' = (relativeConeKPresheafOf R N Z p).obj K := by
+  rw [relativeConeKPresheafOf_obj, relativeConeKPresheafOf_obj, relativeConeInclusion_app,
+    relativeConeInclusion_app]
+  have key : ∀ (S S' : Set N) (U U' : Set M) (_ : S = S') (_ : U = U')
+      (i : ContinuousMap.subtypeVal N ⁻¹' U ⊆ S) (i' : ContinuousMap.subtypeVal N ⁻¹' U' ⊆ S'),
+      CochainComplex.mappingCone (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i')
+          (ComplexShape.embeddingUpIntLE p)) =
+        CochainComplex.mappingCone (extendMap (localChainMap R (ContinuousMap.subtypeVal N) i)
+          (ComplexShape.embeddingUpIntLE p)) := by
+    intro S S' U U' hS hU i i'
+    subst hS hU
+    rfl
+  exact key _ _ _ _ (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h]) h _ _
+
+variable {N Z} in
 /-- At a compact set `L` with `Z L` disjoint from `N`, the chains `C_(p - •)(N, N ∖ Z L)` of the
 first term of the relative cone vanish. -/
 lemma isZero_localChainKPresheaf_relativeConeSupportOf_obj {L : Compacts Y}

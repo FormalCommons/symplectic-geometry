@@ -239,15 +239,14 @@ variable {N} in
 /-- The connecting morphism of a relative cone at a compact set depends only on the subset
 `Z K` of `M`: for support maps `Z` on `Y` and `Z'` on `Y'` and compact sets `K`, `K'` with
 `Z K = Z' K'`, the component of `relativeConeHomologyZeroδ` for `Z` at `K`, read on the cone for
-`Z'` at `K'` through an equality `e` of the two cones, is that for `Z'` at `K'`, followed by the
-identification of `H_k(N, N ∖ Z' K')` with `H_k(N, N ∖ Z K)`. The equality `e` is a hypothesis,
-since it is not definitional where the body of `relativeConeSupportOf` is hidden. -/
+`Z'` at `K'` through the equality `SymplecticGeometry.relativeConeKPresheafOf_obj_eq_of_eq` of
+the two cones, is that for `Z'` at `K'`, followed by the identification of `H_k(N, N ∖ Z' K')`
+with `H_k(N, N ∖ Z K)`. -/
 theorem homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app {Y' : TopCat.{w}}
     {Z' : Compacts Y' →o Set M} {K : (Compacts Y)ᵒᵖ} {K' : (Compacts Y')ᵒᵖ}
-    (h : Z K.unop = Z' K'.unop)
-    (e : (relativeConeKPresheafOf R N Z' (k + 1)).obj K' =
-      (relativeConeKPresheafOf R N Z (k + 1)).obj K) :
-    homologyMap (eqToHom e) 0 ≫ (relativeConeHomologyZeroδ R N Z k).app K =
+    (h : Z K.unop = Z' K'.unop) :
+    homologyMap (eqToHom (relativeConeKPresheafOf_obj_eq_of_eq R (k + 1) h)) 0 ≫
+        (relativeConeHomologyZeroδ R N Z k).app K =
       (relativeConeHomologyZeroδ R N Z' k).app K' ≫
         eqToHom (congrArg (localHomology R · k)
           (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h] :
@@ -278,7 +277,7 @@ theorem homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app {Y' : TopCat.{w}
   exact key _ _ _ _ (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h]) h
     (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop)
     (subtypeVal_preimage_subset_relativeConeSupportOf N Z' K'.unop) _ _
-    (relativeConeInclusion_app R N Z _ K) (relativeConeInclusion_app R N Z' _ K') e (by simp)
+    (relativeConeInclusion_app R N Z _ K) (relativeConeInclusion_app R N Z' _ K') _ (by simp)
 
 /-! ### Comparison with the connecting morphism of a triple -/
 

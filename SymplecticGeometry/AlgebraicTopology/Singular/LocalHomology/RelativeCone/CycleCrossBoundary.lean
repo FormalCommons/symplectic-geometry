@@ -112,10 +112,16 @@ theorem relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
           localHomologyMap R (prodSubtypeToSubtypeProd N)
             (preimage_relativeConeSupportOf_prodSupportOf_subset N Z K.unop) n) := by
   rw [relativeConeHomologyZeroδ_app, relativeConeHomologyZeroδ_app]
+  -- In what follows the objects between the maps are written in two ways: as values of the
+  -- K-presheaves `relativeConeKPresheafOf` and `localChainKPresheaf`, and as the complexes they
+  -- are (`relativeConeKPresheafOf_obj`, `localChainKPresheaf_obj`, both `rfl`). `rw` matches the
+  -- objects of a composite syntactically, so each `erw` below rewrites up to these identities.
   have H := (homologyMap_eqToHom_comp_triangle_mor₃_comp_extendHomologyIso_hom R
     (Set.univ ×ˢ N) (prodSupportOf T Z) K (d₁ := (b : ℤ) + ((q : ℤ) + 1)) (d₂ := (n : ℤ) + 1)
     (by omega) n
     (by omega) (by omega))
+  -- `erw`: `H` passes through the value of `relativeConeKPresheafOf` at `K`, the goal through
+  -- the mapping cone of `relativeConeInclusion` at `K`
   erw [H]
   rw [relativeConeKPresheafOfCycleCross_def, NatTrans.mappingConeFunctorMap_app]
   have h3 := congrArg (homologyMap · 0) (CochainComplex.mappingCone.triangleMap _ _ _ _
@@ -127,6 +133,8 @@ theorem relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
     CochainComplex.mappingCone.triangleMap_hom₁, homologyMap_comp, Functor.comp_map,
     CochainComplex.homologyFunctor_shift,
     homologyFunctor_map] at h3 h4
+  -- `erw`: `h3` and `h4` are stated for the complexes of `mappingCone.triangleMap` and of the
+  -- shift of `homologyFunctor`, the goal for the values of the two K-presheaves at `K`
   erw [← reassoc_of% h3, reassoc_of% h4]
   have key : ∀ n' (hn' : q + b = n') (hi' : (b : ℤ) + ((q : ℤ) + 1) - (n' : ℕ) = 1),
       (localChainKPresheafHomologyIsoOf R (relativeConeSupportOf N Z) ((q : ℤ) + 1) q
@@ -148,14 +156,23 @@ theorem relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
   have h5 := extendHomologyIso_hom_naturality
     (localChainMap R (prodSubtypeToSubtypeProd (X := X) N)
     (preimage_relativeConeSupportOf_prodSupportOf_subset (T := T) N Z K.unop))
-    (ComplexShape.embeddingUpIntLE (b + ((q : ℤ) + 1))) (j := n) (j' := 1) (by simp; omega)
+    (ComplexShape.embeddingUpIntLE (b + ((q : ℤ) + 1))) (j := n) (j' := 1)
+    (by simp only [ComplexShape.embeddingUpIntLE_f]; omega)
   rw [homologyMap_localChainMap] at h5
   rw [relativeConeSupportOfCycleCross_def, NatTrans.comp_app]
+  -- `erw`: the maps are between values of `localChainKPresheaf` at `K`, and the
+  -- `extendHomologyIso` that follows them is stated for `(localChainComplex R _).extend _`
   erw [homologyMap_comp_assoc, localChainKPresheafMap_app]
+  -- `erw`: `h5` is stated for `(localChainComplex R _).extend _`, the goal for the value of
+  -- `localChainKPresheaf` at `K`
   erw [h5]
   have key'' := fun {E : C} (g : _ ⟶ E) ↦ (Category.assoc _ _ g).symm.trans
     ((congrArg (· ≫ g) key').trans (Category.assoc _ _ g))
+  -- `erw`: `key''` is stated for the complexes `(localChainComplex R _).extend _`, the goal
+  -- for the values of `localChainKPresheaf` at `K`
   erw [key'']
+  -- `erw`: as above, the objects around the scalar are values of `localChainKPresheaf` on one
+  -- side of each composite and the complexes they are on the other
   erw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Preadditive.comp_zsmul,
     Preadditive.comp_zsmul]
   -- the two sides agree up to associativity, but their objects only after unfolding the
