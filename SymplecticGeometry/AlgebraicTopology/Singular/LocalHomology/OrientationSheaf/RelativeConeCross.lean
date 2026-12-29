@@ -431,6 +431,50 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
         K.unop))) 0).hom y)
     (orientationLineCrossKPresheafHom_app_apply k F M p K.unop v l)).symm
 
+/-- The map `Y ⟶ Hom_k(L, Y)` of `SymplecticGeometry.relativeConeOrientationLineCross` sends `y`
+to `l ↦ c(l) • y`, for the coordinate `c` of `L = k ⊗ o_F`. -/
+private lemma unitNatIso_hom_comp_pre_app_apply (Y : ModuleCat.{w} k) (y : Y)
+    (l : k ⊗[ℤ] orientationModule F) :
+    (((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app Y).hom y).hom l =
+      baseChangeOrientationModuleEquivSelf F k l • y := by
+  change (((unitIsoSelf (X := Y)).inv ≫ (pre (baseChangeOrientationModuleIsoUnit F k).hom).app
+    Y).hom y).hom l = _
+  rw [unitIsoSelf_inv, curry_pre_app, ModuleCat.monoidalClosed_curry, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply, baseChangeOrientationModuleIsoUnit_hom,
+    ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap]
+  -- `exact`: `leftUnitor_hom_apply` is stated for `𝟙_ (ModuleCat k) ⊗ Y`, and the element here lies
+  -- in `ModuleCat.of k k ⊗ Y`, which is that tensor product only by unfolding `𝟙_`.
+  exact ModuleCat.MonoidalCategory.leftUnitor_hom_apply _ _
+
+/-- The cross product with the class of `SymplecticGeometry.orientationCycle`, scaled by the
+coordinate of `l`, is the cross product with the class that `l` gives. -/
+private lemma smul_localHomologyMulCross_orientationCycle_apply {X : Type w} [TopologicalSpace X]
+    (S : Set X) (q : ℕ) (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) S q)
+    (l : k ⊗[ℤ] orientationModule F) :
+    baseChangeOrientationModuleEquivSelf F k l •
+      (localHomologyMulCross (λ_ (ModuleCat.of k k)).hom {(0 : F)} S (finrank ℝ F) q
+        (finrank ℝ F + q) rfl).hom
+        ((((localChainComplex (ModuleCat.of k k) ({0} : Set F)).liftCycles (orientationCycle k F) _
+          rfl (orientationCycle_comp_d k F _) ≫
+          (localChainComplex (ModuleCat.of k k) ({0} : Set F)).homologyπ (finrank ℝ F)) ▷
+            localHomology (ModuleCat.of k k) S q).hom
+          ((λ_ (localHomology (ModuleCat.of k k) S q)).inv.hom u)) =
+      (localHomologyLinearCrossProd k {(0 : F)} S (finrank ℝ F) q).hom
+        (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ u) := by
+  have hc := liftCycles_orientationCycle_comp_homologyπ k F
+  have hl : baseChangeOrientationModuleLocalHomologyEquiv k F l =
+      baseChangeOrientationModuleEquivSelf F k l •
+        baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()) := by
+    rw [← LinearEquiv.map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+  erw [hc]
+  rw [ModuleCat.MonoidalCategory.leftUnitor_inv_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
+    ConcreteCategory.hom_ofHom]
+  -- `erw`: the `1` lies in `𝟙_ (ModuleCat k)`, which is `k` only by unfolding
+  erw [LinearMap.toSpanSingleton_apply]
+  rw [one_smul, hl, ← TensorProduct.smul_tmul', LinearMap.map_smul, localHomologyLinearCrossProd_def]
+  -- the two sides differ only in writing the coefficients `ModuleCat.of k k` as `𝟙_ (ModuleCat k)`
+  rfl
+
 /-- **The square of the cross product with the orientation line with the connecting morphisms of
 relative cones**, at a compact set `K`, for `p = q + 1` and `b = dim F`. The cross product with
 the orientation line on `𝓗⁰` of relative cones, followed by `Hom_k(L, -)` of the degree transport
@@ -542,7 +586,17 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
     simp only [Category.assoc]
   refine G₃ _ _ _ _ _ _ _ _
     ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _) ?_
-  trace_state
-  sorry
+  refine ModuleCat.hom_ext (LinearMap.ext fun (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+    (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K.unop) q) ↦
+     ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
+  refine Eq.trans ?_ (orientationLineCrossKPresheafHomOf_app_apply k F N q _ K.unop u l).symm
+  have G₄ : ∀ {X₀ X₁ X₂ X₃ : ModuleCat.{w} k} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃) (x : X₀),
+      ((a ≫ b ≫ c ≫ (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app
+        X₃).hom x).hom l = baseChangeOrientationModuleEquivSelf F k l • c.hom (b.hom (a.hom x)) := by
+    intro _ _ _ _ a b c x
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
+      unitNatIso_hom_comp_pre_app_apply]
+  refine (G₄ _ _ _ u).trans ?_
+  exact smul_localHomologyMulCross_orientationCycle_apply k F _ q u l
 
 end SymplecticGeometry
