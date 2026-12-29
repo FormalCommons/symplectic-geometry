@@ -1065,13 +1065,21 @@ instance : MulAction ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
 
 variable {x y : ThickenedMap Jfam β A}
 
+/-- Read through the action of `γ`, which keeps the curve, the isomorphism of curves of
+`f : x ⟶ y` is that of `f`. -/
+@[simp]
+theorem keepCurveHom_smul (γ : (α : A) → α.val.Γ)
+    (h : ∀ x : ThickenedMap Jfam β A, (γ • x).toElements = x.toElements) (f : x ⟶ y) :
+    keepCurveHom h f = homToElements f := by
+  simp [keepCurveHom_def]
+
 /-- **The action of `γ` keeps the curve**, and moves the data of both ends of an arrow alike. -/
 theorem keepsCurve_smul (γ : (α : A) → α.val.Γ) :
     KeepsCurve fun x : ThickenedMap Jfam β A ↦ γ • x where
   toElements_eq x := congrArg SmoothNodalMap.toElements (smul_toSmoothNodalMap γ x)
   p_eq f := (smul_p γ _).trans ((p_eq_of_hom f).trans (smul_p γ _).symm)
   e_eq f := funext fun α ↦ by rw [smul_e, smul_e, e_eq_of_hom f]
-  chartPoint_eq f α w := by simp [keepCurveHom_def]
+  chartPoint_eq f α w := by simp
 
 /-- **The action of `γ` reflects arrows**: it is injective on the vectors and in the charts. -/
 theorem keepsCurve_smul_reflectsArrows (γ : (α : A) → α.val.Γ) :
