@@ -63,8 +63,8 @@ branch matrix of `e` carries the vectors on `v'` to nonzero multiples of those o
 (`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). Two cases follow. Any `w'` on `v'` may be
 moved to its image under the branch matrix of `e` on `v`
 (`TreeCurve.branchCrossRatios_markAt_eq_branchMatrix_mulVec`). And `w` on `v` and `w'` on `v'`
-may be points that the plumbing at the node of `e` identifies: for `a = adjugate (Ẑ e) *ᵥ w` and
-`a' = adjugate (Ẑ e.rev) *ᵥ w'`, we have `a 1 ≠ 0`, `a' 1 ≠ 0` and
+may be points that the plumbing at the node of `e` identifies: for `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'`, we have `a 1 ≠ 0`, `a' 1 ≠ 0` and
 `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1` (`TreeCurve.branchCrossRatios_markAt_eq_of_branch`), since
 then the branch matrix of `e` sends `w'` to a nonzero multiple of `w`
 (`TreeCurve.exists_branchMatrix_mulVec_eq_smul`).
