@@ -33,7 +33,7 @@ This file goes on from there:
 
 * the coordinates `TreeCurve.branchCoord C Z σ e w` of `w` at the branch `e`, for the matrices
   `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`, with their
-  linearity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
+  homogeneity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
 * for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
   the branch matrices, their transition matrices, the vectors of the marks and the denominators
   of their cross ratios are polynomial in `σ`, `τ` and the entries of `Z`
@@ -170,7 +170,7 @@ theorem branchCoord_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
 variable (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (σ : (serreGraph C.data).E → R)
   (e : (serreGraph C.data).E)
 
-/-- The coordinates at a branch are linear in `w`: they commute with scalars. -/
+/-- The coordinates at a branch are homogeneous in `w`: they commute with scalars. -/
 @[simp]
 theorem branchCoord_smul (c : R) (w : Fin 2 → R) :
     C.branchCoord Z σ e (c • w) = c • C.branchCoord Z σ e w := by
@@ -191,7 +191,8 @@ theorem branchCoord_apply_zero (w : Fin 2 → R) :
 `Z e *ᵥ ![σ e, 1]` and `w` has determinant zero. -/
 theorem branchCoord_apply_zero_eq_zero_iff (w : Fin 2 → R) :
     C.branchCoord Z σ e w 0 = 0 ↔ (of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
-  rw [branchCoord_apply_zero, neg_eq_zero]
+  rw [branchCoord_def]
+  exact adjugate_mul_affine_mulVec_zero_eq_zero_iff (Z e) (σ e) w
 
 /-- Over a ring without zero divisors, where `Z e` is invertible the coordinates at `e` of a
 nonzero vector are nonzero. -/
