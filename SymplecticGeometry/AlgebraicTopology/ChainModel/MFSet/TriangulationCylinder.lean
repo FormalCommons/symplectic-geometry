@@ -309,6 +309,18 @@ theorem simplicialAssignment_iso (i : Y.ι) (σ : Face (τ.cell i).triangulation
       stdSimplexIsoSimplex (fintypeCard_face_eq_card_sub_one_add_one σ) :=
   (rfl)
 
+/-- The assignment by dimension carries the standard orientation of the standard simplex on the
+vertices of `σ` to the standard orientation of the standard simplex of dimension `σ.card - 1`. -/
+theorem simplicialAssignment_iso_orientationEquiv_stdSimplexOrientation (i : Y.ι)
+    (σ : Face (τ.cell i).triangulation.K) :
+    ((simplicialAssignment hτ).iso i σ).orientationEquiv (OrderIso.map_top _)
+        (stdSimplexOrientation ⊤) =
+      (stdSimplexOrientation ⊤ : (simplex.{u} (σ.val.card - 1)).orientation ⊤) :=
+  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
+    ((simplicialAssignment_iso hτ i σ).trans (stdSimplexIsoSimplex_def _)) _
+      (OrderIso.map_top _)) _).trans
+    (Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ _)
+
 end Triangulation
 
 /-- The indices of the cylinder MF-set `SymplecticGeometry.MFSet.triangulationCylinder` of a
