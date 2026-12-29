@@ -65,9 +65,11 @@ Where the node `f` stays (`τ f = 0`), every `w` near `w₀` is in the thick dom
 (`TreeCurve.eventually_mem_reglueThickDomain_of_flagPoint`): the condition of the thick domain
 at the branches of `f` reads `0 ≤ ‖a 0‖ ^ 2`, and at the other branches `e` of `v` it holds
 because `C.branchCoord Z σ e w 0` stays away from `0` near `w₀`, which is at no other flag point
-of `v` (`TreeCurve.eventually_eq_of_det_mulVec_eq_zero`), while `τ` is small. So there the
-regluing with an extra point is continuous in `w` alone
-(`TreeCurve.eventually_continuousAt_reglueMove_of_flagPoint`).
+of `v` (`TreeCurve.eventually_eq_of_det_mulVec_eq_zero`), while `τ` is small. So near
+`(((0, 0), x₀), w₀)` the regluing with an extra point is continuous within the set where `f`
+stays (`TreeCurve.eventually_continuousWithinAt_reglueMove_of_stays`), and so, for
+parameters with `τ f = 0`, it is continuous in `w` alone
+(`TreeCurve.eventually_continuousAt_reglueMove_extraPoint_of_flagPoint`).
 
 ## Main results
 
@@ -82,9 +84,9 @@ regluing with an extra point is continuous in `w` alone
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousWithinAt_reglueMove_of_flagPoint`:
   the regluing with an extra point is continuous within the thick domain at every point near
   `(((0, 0), x₀), w₀)` for `w₀` at the flag point of a branch.
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousAt_reglueMove_of_flagPoint`:
-  near the same point, where the node of the branch stays, the regluing with an extra point is
-  continuous in the extra point.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_continuousWithinAt_reglueMove_of_stays`:
+  near the same point, the regluing with an extra point is continuous within the set where the
+  node of the branch stays.
 
 ## References
 
@@ -484,29 +486,46 @@ theorem eventually_mem_reglueThickDomain_of_flagPoint [Finite K] [Finite M] {f :
   · exact (hp e he hef).le
 
 include hy hZ in
+/-- **The regluing with an extra point is continuous where the node of a branch stays, near its
+flag point.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, let
+`(f, s)` be a branch on `v`, and let `w₀ ≠ 0` be proportional to the coordinates `y (inl (f, s))`
+of its flag point. At every point near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, the
+map `(((σ, τ), x), w) ↦ C.reglueMove hC y Z σ τ x v w` is continuous within the set where the node
+`f` stays (`τ f = 0`). -/
+theorem eventually_continuousWithinAt_reglueMove_of_stays (hC : C.IsStable)
+    {f : C.Flag} {s : Bool} (hv : (flagPoint C.data (f, s)).1 = v) (hdet : ∀ e, (Z e).det ≠ 0)
+    {w₀ : Fin 2 → ℂ} (hw₀ : w₀ ≠ 0) (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
+    ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+        w₀),
+      ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
+          (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
+        C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2)
+        {p | p.1.1.2 f = 0} p := by
+  -- Near such a point, the set where `f` stays lies in the thick domain.
+  filter_upwards [C.eventually_continuousWithinAt_reglueMove_of_flagPoint y hy hZ hC hv hdet hw₀
+    hd₀, (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ hv hw₀ hd₀).eventually_nhds]
+    with p hc hT
+  exact hc.mono_of_mem_nhdsWithin (mem_nhdsWithin_iff_eventually.2 hT)
+
+include hy hZ in
 /-- **The regluing with an extra point is continuous in the extra point near the flag point of a
-branch whose node stays.** Let `C` be stable, let the matrices `Z e` be invertible, let `y` be
-homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`, let `(f, s)` be a branch on `v`, and let
-`w₀ ≠ 0` be proportional to the coordinates `y (inl (f, s))` of its flag point. For
-`(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, if the node `f`
-stays (`τ f = 0`), then `C.reglueMove hC y Z σ τ x v` is continuous at `w`. -/
-theorem eventually_continuousAt_reglueMove_of_flagPoint (hC : C.IsStable) {f : C.Flag}
-    {s : Bool} (hv : (flagPoint C.data (f, s)).1 = v) (hdet : ∀ e, (Z e).det ≠ 0)
+branch whose node stays.** Under the hypotheses of
+`TreeCurve.eventually_continuousWithinAt_reglueMove_of_stays`, for
+`(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, if the node `f` stays (`τ f = 0`), then
+`C.reglueMove hC y Z σ τ x v` is continuous at `w`. -/
+theorem eventually_continuousAt_reglueMove_extraPoint_of_flagPoint (hC : C.IsStable)
+    {f : C.Flag} {s : Bool} (hv : (flagPoint C.data (f, s)).1 = v) (hdet : ∀ e, (Z e).det ≠ 0)
     {w₀ : Fin 2 → ℂ} (hw₀ : w₀ ≠ 0) (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
     ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
         w₀),
       p.1.1.2 f = 0 →
         ContinuousAt (fun w ↦ C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v w) p.2 := by
-  filter_upwards [C.eventually_continuousWithinAt_reglueMove_of_flagPoint y hy hZ hC hv hdet hw₀
-    hd₀, (C.eventually_mem_reglueThickDomain_of_flagPoint y hy hZ hv hw₀ hd₀).eventually_nhds]
-    with ⟨q, w⟩ hc hT hτ
-  -- Near `w`, the point `(q, w')` lies in the thick domain, since `τ f = 0` there.
-  have hι : Continuous fun w' : Fin 2 → ℂ ↦ (q, w') := Continuous.prodMk_right q
-  have hm : ∀ᶠ w' in 𝓝 w, (q, w') ∈ {p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} :=
-    ((hι.tendsto w).eventually hT).mono fun _ h ↦ h hτ
-  exact (hc.comp hι.continuousWithinAt (mapsTo_preimage _ _)).continuousAt hm
+  filter_upwards [C.eventually_continuousWithinAt_reglueMove_of_stays y hy hZ hC hv
+    hdet hw₀ hd₀] with ⟨q, w⟩ hc hτ
+  -- The slice `w' ↦ (q, w')` stays in the set where `f` stays, since `τ` is fixed along it.
+  exact (continuousWithinAt_univ _ _).1
+    (hc.comp (Continuous.prodMk_right q).continuousWithinAt fun _ _ ↦ hτ)
 
 end Near
 
