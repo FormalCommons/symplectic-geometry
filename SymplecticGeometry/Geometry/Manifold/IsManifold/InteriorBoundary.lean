@@ -483,9 +483,9 @@ theorem ofHom_restrictModelWithCornersInterior_comp_subtypeVal {M N : Type u}
     TopCat.ofHom (hf.restrictModelWithCornersInterior I I' hEE') ≫
         TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)) =
       TopCat.ofHom (ContinuousMap.subtypeVal (I.interior M)) ≫ TopCat.ofHom f := by
-  have := TopCat.restrictOfSubsetPreimage_comp_ofHom_subtypeVal (TopCat.ofHom f)
-    (hf.preimage_modelWithCorners_interior I I' hEE').ge
-  rwa [TopCat.restrictOfSubsetPreimage_ofHom, ← restrictModelWithCornersInterior_def] at this
+  have := TopCat.restrictMapsTo_comp_ofHom_subtypeVal (TopCat.ofHom f)
+    ((Set.mapsTo_preimage f _).mono_left (hf.preimage_modelWithCorners_interior I I' hEE').ge)
+  rwa [TopCat.restrictMapsTo_ofHom, ← restrictModelWithCornersInterior_def] at this
 
 open CategoryTheory in
 /-- For a continuous map `f : M → N` that is a local homeomorphism between spaces charted with
@@ -498,9 +498,9 @@ theorem ofHom_restrictModelWithCornersBoundary_comp_subtypeVal {M N : Type u}
     TopCat.ofHom (hf.restrictModelWithCornersBoundary I I' hEE') ≫
         TopCat.ofHom (ContinuousMap.subtypeVal (I'.boundary N)) =
       TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary M)) ≫ TopCat.ofHom f := by
-  have := TopCat.restrictOfSubsetPreimage_comp_ofHom_subtypeVal (TopCat.ofHom f)
-    (hf.preimage_modelWithCorners_boundary I I' hEE').ge
-  rwa [TopCat.restrictOfSubsetPreimage_ofHom, ← restrictModelWithCornersBoundary_def] at this
+  have := TopCat.restrictMapsTo_comp_ofHom_subtypeVal (TopCat.ofHom f)
+    ((Set.mapsTo_preimage f _).mono_left (hf.preimage_modelWithCorners_boundary I I' hEE').ge)
+  rwa [TopCat.restrictMapsTo_ofHom, ← restrictModelWithCornersBoundary_def] at this
 
 end IsLocalHomeomorph
 

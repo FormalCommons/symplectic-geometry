@@ -1,0 +1,251 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCross
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
+public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+
+/-!
+# The cross product with a relative cycle on relative cone K-presheaves
+
+Let `c` be a relative cycle of degree `b` of a pair `(X, X ∖ T)`, with coefficients `R₀`, and
+`μ : R₀ ⊗ R ⟶ R` a map of coefficients, as in
+`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/CycleCross.lean`. Let `N` be any
+subset of a space `M`, `Z` a monotone map from the compact subsets of a space `W` to the subsets
+of `M`, and `p : ℤ`. The relative cone K-presheaf `SymplecticGeometry.relativeConeKPresheafOf R N
+Z p` is the mapping cone of the map `C_(p - •)(N, N ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z K)` induced by
+the inclusion. This file maps it, by the cross product with `c`, to the relative cone K-presheaf
+of `X × N = univ ×ˢ N ⊆ X × M` along `K ↦ T × Z K` in degree `b + p`
+(`SymplecticGeometry.relativeConeKPresheafOfCycleCross`):
+
+* on the term of `M`, it is the cross product
+  `SymplecticGeometry.localChainKPresheafCycleCross` of
+  `C_(p - •)(M, M ∖ Z K)` into `C_(b + p - •)(X × M, X × M ∖ T × Z K)`;
+* on the term of `N`, it is the cross product of `C_(p - •)(N, N ∖ Z K)` into the relative chains
+  of `X × N`, followed by the map induced by `X × N ≅ univ ×ˢ N`
+  (`SymplecticGeometry.relativeConeSupportOfCycleCross`).
+
+The two commute with the inclusions of `N` and of `univ ×ˢ N` by the naturality of the cross
+product, `SymplecticGeometry.localChainKPresheafMap_comp_localChainKPresheafCycleCross`, and the
+map of cones is the library's `CategoryTheory.NatTrans.mappingConeFunctorMap` of that square.
+
+**Signs.** As in `SymplecticGeometry.localChainKPresheafCycleCross`, a chain `x` of degree `n`
+goes to `(-1)^(b n) μ_*(c × x)`, and each of the two cross products is a map of cochain complexes
+with no shift of the target. In the cone, the term of `N` in cochain degree `k` is the chains of
+degree `p - 1 - k`, and the map there is the cross product with the sign `(-1)^(b (p - 1 - k))`
+of that chain degree (`SymplecticGeometry.relativeConeKPresheafOfCycleCross_app_f_fst_v`). The
+cone's target thus needs no shift and no twist of the inclusion: the sign is carried by the two
+cross products, and `mappingCone.map` of a square of cochain maps is a cochain map.
+
+Nothing here uses a manifold structure; for a manifold `M` with boundary, the boundary case is
+`N = ∂M`.
+
+For `X = F` with `T = {0}` and `Z = Compacts.coeOrderHom`, the target is the pullback along the
+zero section `TopCat.zeroSectionProd F M` of the relative cone K-presheaf of `univ ×ˢ N ⊆ F × M`
+along `Compacts.coeOrderHom`
+(`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`, from
+`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf`), and the map is
+`SymplecticGeometry.relativeConeKPresheafZeroSectionCross`.
+
+## Main definitions
+
+* `SymplecticGeometry.relativeConeKPresheafOfCycleCross`: the cross product with `c` as a morphism
+  of relative cone K-presheaves.
+* `SymplecticGeometry.relativeConeKPresheafZeroSectionCross`: the case of a relative cycle of
+  `(F, F ∖ {0})`, into the pullback along the zero section.
+
+## Main results
+
+* `SymplecticGeometry.mappingConeInr_comp_relativeConeKPresheafOfCycleCross`: on the term of `M`
+  it is the cross product of the chains of `M`.
+* `SymplecticGeometry.relativeConeKPresheafOfCycleCross_app_f_fst_v`: on the shifted term of `N`
+  it is the cross product of the chains of `N`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B, the relative cross
+  product.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4), for
+  the relative cone.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits MonoidalCategory TauCeti TopologicalSpace
+
+universe u
+
+namespace SymplecticGeometry
+
+variable {C : Type*} [Category* C] [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C]
+  [HasCoproducts.{u} C]
+  [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
+  [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
+  {X M : Type u} [TopologicalSpace X] [TopologicalSpace M]
+  {R₀ R : C} (μ : R₀ ⊗ R ⟶ R) {T : Set X} {b : ℕ} (c : 𝟙_ C ⟶ (localChainComplex R₀ T).X b)
+  (hc : ∀ j, c ≫ (localChainComplex R₀ T).d b j = 0)
+  (N : Set M) {W : TopCat.{u}} (Z : Compacts W →o Set M) (p : ℤ)
+
+/-- The map `X × N → univ ×ˢ N` onto the subset `univ ×ˢ N` of `X × M`. -/
+def prodSubtypeToSubtypeProd : C(X × N, (Set.univ ×ˢ N : Set (X × M))) :=
+  ((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal N)).codRestrict _
+    fun x ↦ Set.mk_mem_prod (Set.mem_univ _) x.2.property
+
+variable {N} in
+@[simp]
+lemma coe_prodSubtypeToSubtypeProd_apply (x : X × N) :
+    (prodSubtypeToSubtypeProd (X := X) N x : X × M) = (x.1, (x.2 : M)) :=
+  ContinuousMap.coe_codRestrict_apply ..
+
+/-- The map `X × N → univ ×ˢ N`, followed by the inclusion of `univ ×ˢ N` in `X × M`, is
+`id × (N ↪ M)`. -/
+lemma subtypeVal_comp_prodSubtypeToSubtypeProd :
+    (ContinuousMap.subtypeVal _).comp (prodSubtypeToSubtypeProd (X := X) N) =
+      (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal N) :=
+  ContinuousMap.subtypeVal_comp_codRestrict ..
+
+/-- The preimage of the support `T × Z K` of the cone of `univ ×ˢ N` under `X × N → univ ×ˢ N`
+lies in `T × (N ∩ Z K)`. -/
+lemma preimage_relativeConeSupportOf_prodSupportOf_subset (K : Compacts W) :
+    prodSubtypeToSubtypeProd (X := X) N ⁻¹'
+        relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K ⊆
+      prodSupportOf T (relativeConeSupportOf N Z) K := fun x hx ↦ by
+  simpa [Set.mem_prod] using hx
+
+/-- The cross product with `c` on the term of `N` of the relative cone: the morphism from the
+K-presheaf `K ↦ C_(p - •)(N, N ∖ Z K)` to the K-presheaf of the relative chains of `univ ×ˢ N`
+along `K ↦ T × Z K` in degree `b + p`. It is `SymplecticGeometry.localChainKPresheafCycleCross`
+into the relative chains of `X × N`, followed by the map that `X × N → univ ×ˢ N` induces. -/
+def relativeConeSupportOfCycleCross :
+    localChainKPresheaf R (relativeConeSupportOf N Z) p ⟶
+      localChainKPresheaf R (relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z)) (b + p) :=
+  localChainKPresheafCycleCross μ c hc (relativeConeSupportOf N Z) p ≫
+    localChainKPresheafMap R (prodSubtypeToSubtypeProd N)
+      (preimage_relativeConeSupportOf_prodSupportOf_subset N Z) (b + p)
+
+lemma relativeConeSupportOfCycleCross_def :
+    relativeConeSupportOfCycleCross μ c hc N Z p =
+      localChainKPresheafCycleCross μ c hc (relativeConeSupportOf N Z) p ≫
+        localChainKPresheafMap R (prodSubtypeToSubtypeProd N)
+          (preimage_relativeConeSupportOf_prodSupportOf_subset N Z) (b + p) :=
+  (rfl)
+
+/-- The cross products with `c` on the terms of `N` and of `M` commute with the inclusions of
+`N` in `M` and of `univ ×ˢ N` in `X × M`. -/
+@[reassoc]
+theorem relativeConeInclusion_comp_localChainKPresheafCycleCross :
+    relativeConeInclusion R N Z p ≫ localChainKPresheafCycleCross μ c hc Z p =
+      relativeConeSupportOfCycleCross μ c hc N Z p ≫
+        relativeConeInclusion R (Set.univ ×ˢ N) (prodSupportOf T Z) (b + p) := by
+  rw [relativeConeInclusion_def, localChainKPresheafMap_comp_localChainKPresheafCycleCross,
+    relativeConeSupportOfCycleCross_def, Category.assoc, relativeConeInclusion_def,
+    localChainKPresheafMap_comp]
+  congr 2
+  exact (subtypeVal_comp_prodSubtypeToSubtypeProd N).symm
+
+/-- **The cross product with a relative cycle, on relative cones.** For a relative cycle `c` of
+degree `b` of `(X, X ∖ T)`, a subset `N ⊆ M`, a monotone map `Z` from the compact subsets of `W`
+to the subsets of `M`, and `p : ℤ`, the morphism from the relative cone K-presheaf of `N ⊆ M`
+along `Z` in degree `p` to that of `univ ×ˢ N ⊆ X × M` along `K ↦ T × Z K` in degree `b + p`,
+induced on the mapping cones by the cross products with `c` on the term of `N`
+(`SymplecticGeometry.relativeConeSupportOfCycleCross`) and on the term of `M`
+(`SymplecticGeometry.localChainKPresheafCycleCross`). -/
+def relativeConeKPresheafOfCycleCross :
+    relativeConeKPresheafOf R N Z p ⟶
+      relativeConeKPresheafOf R (Set.univ ×ˢ N) (prodSupportOf T Z) (b + p) :=
+  NatTrans.mappingConeFunctorMap (relativeConeSupportOfCycleCross μ c hc N Z p)
+    (localChainKPresheafCycleCross μ c hc Z p)
+    (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c hc N Z p)
+
+lemma relativeConeKPresheafOfCycleCross_def :
+    relativeConeKPresheafOfCycleCross μ c hc N Z p =
+      NatTrans.mappingConeFunctorMap (relativeConeSupportOfCycleCross μ c hc N Z p)
+        (localChainKPresheafCycleCross μ c hc Z p)
+        (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c hc N Z p) :=
+  (rfl)
+
+/-- On the term of `M`, the cross product on relative cones is the cross product of the relative
+chains of `M`: it commutes with the inclusions of the targets in the cones. -/
+@[simp, reassoc]
+theorem mappingConeInr_comp_relativeConeKPresheafOfCycleCross :
+    NatTrans.mappingConeInr (relativeConeInclusion R N Z p) ≫
+        relativeConeKPresheafOfCycleCross μ c hc N Z p =
+      localChainKPresheafCycleCross μ c hc Z p ≫
+        NatTrans.mappingConeInr (relativeConeInclusion R (Set.univ ×ˢ N) (prodSupportOf T Z)
+          (b + p)) := by
+  rw [relativeConeKPresheafOfCycleCross_def]
+  exact NatTrans.mappingConeInr_comp_mappingConeFunctorMap ..
+
+/-- On the shifted term of `N`, the cross product on relative cones is the cross product of the
+relative chains of `N`: in cochain degrees `k` and `k + 1`, it commutes with the projections of the
+cones to the terms of `N` (`CochainComplex.mappingCone.fst`). In cochain degree `k + 1`, the term
+of `N` holds the chains of degree `p - 1 - k`, where the cross product carries the sign
+`(-1)^(b (p - 1 - k))` (`SymplecticGeometry.localChainKPresheafCycleCross_app_f`). -/
+@[simp, reassoc]
+theorem relativeConeKPresheafOfCycleCross_app_f_fst_v (K : (Compacts W)ᵒᵖ) (k l : ℤ)
+    (hkl : k + 1 = l) :
+    ((relativeConeKPresheafOfCycleCross μ c hc N Z p).app K).f k ≫
+        (CochainComplex.mappingCone.fst ((relativeConeInclusion R (Set.univ ×ˢ N)
+          (prodSupportOf T Z) (b + p)).app K)).val.v k l hkl =
+      (CochainComplex.mappingCone.fst ((relativeConeInclusion R N Z p).app K)).val.v k l hkl ≫
+        ((relativeConeSupportOfCycleCross μ c hc N Z p).app K).f l := by
+  rw [relativeConeKPresheafOfCycleCross_def]
+  exact CochainComplex.mappingCone.map_f_fst_v _ _ _ _ (by
+    simpa only [NatTrans.comp_app] using NatTrans.congr_app
+      (relativeConeInclusion_comp_localChainKPresheafCycleCross μ c hc N Z p) K) k l hkl
+
+section ZeroSection
+
+variable {A : Type*} [Category* A] [HasCoproducts.{u} A] [Abelian A] (R' : A) (F : Type u)
+  [Zero F] [TopologicalSpace F] (q : ℤ)
+
+/-- For any `N' ⊆ F × M`, the pullback along the zero section `y ↦ (0, y)` of the relative cone
+K-presheaf of `N'` along `Compacts.coeOrderHom` is the relative cone K-presheaf of `N'` along
+`K ↦ {0} × K` on `M`. -/
+theorem pullback_obj_relativeConeKPresheafOf_zeroSectionProd (N' : Set (F × M)) :
+    (TopCat.KPresheaf.pullback (TopCat.zeroSectionProd F M)).obj
+        (relativeConeKPresheafOf R' N' (Compacts.coeOrderHom (TopCat.of (F × M))) q) =
+      relativeConeKPresheafOf R' N'
+        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) q := by
+  rw [pullback_obj_relativeConeKPresheafOf, coeOrderHom_comp_map_zeroSectionProd]
+
+variable [MonoidalCategory A] [MonoidalPreadditive A]
+  [∀ (T : A) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
+  [∀ (T : A) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
+  {S₀ : A} (ν : S₀ ⊗ R' ⟶ R') {d : ℕ}
+  (e : 𝟙_ A ⟶ (localChainComplex S₀ ({0} : Set F)).X d)
+  (he : ∀ j, e ≫ (localChainComplex S₀ ({0} : Set F)).d d j = 0)
+
+/-- **The cross product with a relative cycle of `(F, F ∖ {0})`, on relative cones.** For a
+relative cycle `e` of degree `d` of `(F, F ∖ {0})` and `N ⊆ M`, the morphism from the relative
+cone K-presheaf of `N ⊆ M` (along `Compacts.coeOrderHom`) in degree `q` to the pullback along the
+zero section `TopCat.zeroSectionProd F M` of the relative cone K-presheaf of `univ ×ˢ N ⊆ F × M`
+in degree `d + q`: `SymplecticGeometry.relativeConeKPresheafOfCycleCross`, read through
+`SymplecticGeometry.pullback_obj_relativeConeKPresheafOf_zeroSectionProd`. -/
+def relativeConeKPresheafZeroSectionCross :
+    relativeConeKPresheafOf R' N (Compacts.coeOrderHom (TopCat.of M)) q ⟶
+      (TopCat.KPresheaf.pullback (TopCat.zeroSectionProd F M)).obj
+        (relativeConeKPresheafOf R' (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
+          (d + q)) :=
+  relativeConeKPresheafOfCycleCross ν e he N _ q ≫
+    eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd R' F (d + q)
+      (Set.univ ×ˢ N)).symm
+
+lemma relativeConeKPresheafZeroSectionCross_def :
+    relativeConeKPresheafZeroSectionCross N R' F q ν e he =
+      relativeConeKPresheafOfCycleCross ν e he N _ q ≫
+        eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd R' F (d + q)
+          (Set.univ ×ˢ N)).symm :=
+  (rfl)
+
+end ZeroSection
+
+end SymplecticGeometry

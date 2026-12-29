@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Hamiltonian.MomentMap.ReducedForm
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.Basic
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.Principal.BasicForm
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.FinrankOne

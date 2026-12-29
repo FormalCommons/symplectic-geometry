@@ -133,8 +133,8 @@ two more.
   go through the identification of $\mathfrak g$ with $\mathbb R$, for
   nothing. Instead `isConnectionForm_mapCoeff_iff` says that $\alpha$ is a
   circle connection form exactly when $\alpha\,\xi_0$ is a connection form,
-  for $\xi_0=$ `circleLieGenerator`, and the curvatures agree. The circle
-  connection forms are normalized on `circleLieGenerator`, not on the
+  for $\xi_0=$ `circleGroupLieAlgebraGenerator`, and the curvatures agree. The circle
+  connection forms are normalized on `circleGroupLieAlgebraGenerator`, not on the
   period-one generator, so this comparison does not use
   `circlePeriodOneGenerator`; no other statement of this part needs a
   period-one circle.
@@ -259,7 +259,7 @@ All of it is Tau Ceti's, in
   `IsCircleConnectionForm.gaugeCurvature_mapCoeff`:
   the curvature of the $\mathfrak g$-valued form of $\alpha$ is
   `mapCoeff` of the pull-back of `hα.curvature`; the bracket vanishes
-  since $\mathfrak g$ is spanned by `circleLieGenerator`.
+  since $\mathfrak g$ is spanned by `circleGroupLieAlgebraGenerator`.
 
 ### `Geometry/Manifold/FiberBundle/Associated/Pullback/Principal.lean`
 
@@ -387,7 +387,7 @@ Issues 1, 2 and 5 can start at once.
   forms along fundamental fields) and
   `CircleConnection.lean` (the circle comparison);
   `Geometry/Lie/Exponential/Circle.lean`
-  (`circleLieGenerator`).
+  (`circleGroupLieAlgebraGenerator`).
 - No file of *Lie group actions* or *Moment maps*: the moment map
   predicate is Tau Ceti's.
 - Tau Ceti: principal, pull-back and associated bundles and their smooth
