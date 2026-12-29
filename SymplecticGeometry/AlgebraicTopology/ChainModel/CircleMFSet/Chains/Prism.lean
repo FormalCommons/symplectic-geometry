@@ -97,8 +97,19 @@ So the prism operator is a chain homotopy between these two chain maps,
 `SymplecticGeometry.CircleMFSet.chainsPrismHomotopy`, built from its components by Tau Ceti's
 `Homotopy.mkChainComplex`.
 
+For a morphism `K` from the prism to a circle MF-set `Y` with ends `G₀` and `G₁`, morphisms
+`simplicialPL hE ⟶ Y`, the maps of chains of the two ends followed by that of `K` are the maps of
+chains of `G₀` and `G₁` (`SymplecticGeometry.CircleMFSet.chainsPushforward_comp`). So the prism
+homotopy followed by the map of chains of `K`, which Tau Ceti's `Homotopy.compLeftRightOfEq`
+transports along these equalities, is a chain homotopy from `ρ` followed by the map of chains of
+`simplicialToSimplicialPL hE ≫ G₁` to the map of chains of `G₀`
+(`SymplecticGeometry.CircleMFSet.chainsPrismHomotopyComp`). When `Y` is saturated, every
+`G : simplicialPL hE ⟶ Y` extends over the prism with both ends `G`
+(`SymplecticGeometry.CircleMFSet.IsSaturated.exists_prism_extension`), which gives
+`SymplecticGeometry.CircleMFSet.IsSaturated.chainsPrismHomotopy`.
+
 This is the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
-`design/circle-implicit-atlases.md`, before its composite with the extension of the two ends. It
+`design/circle-implicit-atlases.md`. It
 adapts the prism argument of [Pardon2016, proof of Lemma 8.7.10], and the prism operator of
 singular homology [Hatcher2002, §2.1, proof of Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into
 staircase simplices it follows.
@@ -117,6 +128,11 @@ staircase simplices it follows.
   the prism operator, over `ℤ` and over a commutative ring.
 * `SymplecticGeometry.CircleMFSet.chainsPrismHomotopy`: the prism operator as a chain homotopy
   between the maps of chains of the two ends of the prism.
+* `SymplecticGeometry.CircleMFSet.chainsPrismHomotopyComp`: the prism homotopy followed by the
+  map of chains of a morphism from the prism with ends `G₀` and `G₁`.
+* `SymplecticGeometry.CircleMFSet.IsSaturated.chainsPrismHomotopy`: for a saturated `Y`, a chain
+  homotopy from `ρ` followed by the map of chains of `simplicialToSimplicialPL hE ≫ G` to the map
+  of chains of `G`.
 
 ## Main results
 
@@ -163,6 +179,8 @@ staircase simplices it follows.
   the two terms `P₀` and `Pₗ` of the right-hand side of the boundary formula on a generator.
 * `SymplecticGeometry.CircleMFSet.chainsPrismHomotopy_hom`: the components of the prism homotopy
   are the prism operator.
+* `SymplecticGeometry.CircleMFSet.chainsPrismHomotopyComp_hom`: the components of its composite
+  with the map of chains of `K` are the prism operator followed by that map.
 
 ## References
 
@@ -1126,6 +1144,53 @@ theorem chainsPrismHomotopy_hom (n : ℕ) :
     (chainsPrismHomotopy hE X R).hom n (n + 1) = chainsPrism hE X R n := by
   simp only [chainsPrismHomotopy, Homotopy.equivSubZero, Equiv.coe_fn_symm_mk,
     Homotopy.mkChainComplex_hom_succ]
+
+variable {hE X R} in
+/-- **The prism homotopy pushed forward along an extension over the prism.** Let
+`K : prism hE ⟶ Y` have ends `G₀` and `G₁`, morphisms `simplicialPL hE ⟶ Y`. With `ρ` the
+chain map `CircleMFSet.simplicialPLToSingular hE X R` followed by the inverse of
+`CircleMFSet.simplicialChainsIso hE X R`, the prism homotopy `CircleMFSet.chainsPrismHomotopy`
+followed by the map of chains of `K` is a chain homotopy from `ρ` followed by the map of chains of
+`simplicialToSimplicialPL hE ≫ G₁` to the map of chains of `G₀`, since the two ends of the prism
+followed by `K` are `G₀` and `G₁` (`CircleMFSet.chainsPushforward_comp`). Its components
+are the prism operator followed by the map of chains of `K`
+(`CircleMFSet.chainsPrismHomotopyComp_hom`). -/
+def chainsPrismHomotopyComp {Y : CircleMFSet.{0}} {G₀ G₁ : simplicialPL hE ⟶ Y}
+    {K : prism hE ⟶ Y} (h₀ : prismι₀ hE ≫ K = G₀) (h₁ : prismι₁ hE ≫ K = G₁) :
+    Homotopy (simplicialPLToSingular hE X R ≫ (simplicialChainsIso hE X R).inv ≫
+        chainsPushforward X R (simplicialToSimplicialPL hE ≫ G₁))
+      (chainsPushforward X R G₀) :=
+  (chainsPrismHomotopy hE X R).compLeftRightOfEq (𝟙 _) (chainsPushforward X R K)
+    (by simp [← chainsPushforward_comp, h₁])
+    (by simp [← chainsPushforward_comp, h₀])
+
+variable {hE X R} in
+/-- The components of `CircleMFSet.chainsPrismHomotopyComp` from degree `n` to degree `n + 1`
+are the prism operator followed by the map of chains of the extension `K`. -/
+@[simp]
+theorem chainsPrismHomotopyComp_hom {Y : CircleMFSet.{0}} {G₀ G₁ : simplicialPL hE ⟶ Y}
+    {K : prism hE ⟶ Y} (h₀ : prismι₀ hE ≫ K = G₀) (h₁ : prismι₁ hE ≫ K = G₁) (n : ℕ) :
+    (chainsPrismHomotopyComp (X := X) (R := R) h₀ h₁).hom n (n + 1) =
+      chainsPrism hE X R n ≫ (chainsPushforward X R K).f (n + 1) := by
+  rw [chainsPrismHomotopyComp, Homotopy.compLeftRightOfEq_hom, chainsPrismHomotopy_hom,
+    HomologicalComplex.id_f, Category.id_comp]
+
+variable {hE} in
+/-- **The homotopy between the two maps of chains of a morphism to a saturated circle MF-set.**
+For a saturated circle MF-set `Y` and any morphism `G : simplicialPL hE ⟶ Y`, with `ρ` the chain
+map `CircleMFSet.simplicialPLToSingular hE X R` followed by the inverse of
+`CircleMFSet.simplicialChainsIso hE X R`, the chain map `ρ` followed by the map of chains of
+`simplicialToSimplicialPL hE ≫ G` is chain homotopic to the map of chains of `G`. This is
+`CircleMFSet.chainsPrismHomotopyComp` for the extension of `G` over the prism that
+`CircleMFSet.IsSaturated.exists_prism_extension` chooses. The map of spaces of `G` is
+arbitrary. -/
+def IsSaturated.chainsPrismHomotopy {Y : CircleMFSet.{0}} (hY : Y.IsSaturated)
+    (G : simplicialPL hE ⟶ Y) :
+    Homotopy (simplicialPLToSingular hE X R ≫ (simplicialChainsIso hE X R).inv ≫
+        chainsPushforward X R (simplicialToSimplicialPL hE ≫ G))
+      (chainsPushforward X R G) :=
+  chainsPrismHomotopyComp (hY.exists_prism_extension hE G).choose_spec.1
+    (hY.exists_prism_extension hE G).choose_spec.2.1
 
 end Homotopy
 
