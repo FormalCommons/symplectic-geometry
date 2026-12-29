@@ -6,17 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.GroupTheory.Torsion
-import Mathlib.Algebra.EuclideanDomain.Int
-import Mathlib.LinearAlgebra.FreeModule.PID
+import TauCeti.Algebra.Module.Torsion.Free.Quotient
 
 /-!
 # Lifting homomorphisms off the torsion subgroup
 
-Let `G` be a finitely generated abelian group and `π : V →+ W` a surjective homomorphism of
-abelian groups. A homomorphism `f : G →+ W` lifts through `π` to a homomorphism `G →+ V` as soon
-as it vanishes on the torsion subgroup of `G`: the quotient of `G` by its torsion is a finitely
-generated torsion-free abelian group, hence a free `ℤ`-module, and a free module lifts along a
-surjection. The main case is the reduction `V → V ⧸ Λ` modulo a subgroup `Λ`.
+Let `G` be a finitely generated abelian group, `V` an abelian group and `Λ` a subgroup of `V`. A
+homomorphism `f : G →+ V ⧸ Λ` is the reduction modulo `Λ` of a homomorphism `G →+ V` as soon as
+it vanishes on the torsion subgroup of `G`. This is the case `R = ℤ`, with the reduction
+`V → V ⧸ Λ` as the surjection, of Tau Ceti's `TauCeti.exists_comp_eq_of_torsion_le_ker`, which
+lifts linear maps that kill torsion along surjections, over a principal ideal domain.
 
 Conversely, a homomorphism into a torsion-free monoid is trivial on torsion, since it sends
 torsion elements to torsion elements. So when `V` has no torsion, the reduction modulo `Λ` of a
@@ -30,8 +29,6 @@ This is used for the flux homomorphism of a Hamiltonian fibration, whose target 
 
 * `CommGroup.torsion_le_ker`: a homomorphism into a torsion-free monoid is trivial on the torsion
   subgroup of its source; its additive form is `AddCommGroup.torsion_le_ker`.
-* `AddMonoidHom.exists_comp_eq_of_torsion_le_ker`: a homomorphism from a finitely generated
-  abelian group that vanishes on torsion lifts through any surjective homomorphism.
 * `AddMonoidHom.exists_lift_of_torsion_le_ker`: a homomorphism from a finitely generated abelian
   group to `V ⧸ Λ` that vanishes on torsion is the reduction of a homomorphism to `V`.
 * `AddMonoidHom.torsion_le_ker_of_lift`: for `V` torsion-free, the reduction of a homomorphism
@@ -59,28 +56,19 @@ end CommGroup
 
 namespace AddMonoidHom
 
-variable {G V W : Type*} [AddCommGroup G] [AddCommGroup V] [AddCommGroup W]
-
-/-- A homomorphism `f : G →+ W` from a finitely generated abelian group that vanishes on the
-torsion subgroup of `G` is `π.comp g` for some `g : G →+ V`, for any surjective
-homomorphism `π : V →+ W`. -/
-theorem exists_comp_eq_of_torsion_le_ker [AddGroup.FG G] {π : V →+ W}
-    (hπ : Function.Surjective π) (f : G →+ W) (hf : AddCommGroup.torsion G ≤ f.ker) :
-    ∃ g : G →+ V, π.comp g = f := by
-  obtain ⟨h, hh⟩ := Module.projective_lifting_property π.toIntLinearMap
-    (QuotientAddGroup.lift _ f hf).toIntLinearMap hπ
-  refine ⟨h.toAddMonoidHom.comp (QuotientAddGroup.mk' (AddCommGroup.torsion G)), ?_⟩
-  ext x
-  simpa using congr($hh (QuotientAddGroup.mk' _ x))
-
-variable {Λ : AddSubgroup V}
+variable {G V : Type*} [AddCommGroup G] [AddCommGroup V] {Λ : AddSubgroup V}
 
 /-- A homomorphism `f : G →+ V ⧸ Λ` from a finitely generated abelian group that vanishes on the
 torsion subgroup of `G` is the reduction modulo `Λ` of a homomorphism `g : G →+ V`. -/
 theorem exists_lift_of_torsion_le_ker [AddGroup.FG G] (f : G →+ V ⧸ Λ)
     (hf : AddCommGroup.torsion G ≤ f.ker) :
-    ∃ g : G →+ V, (QuotientAddGroup.mk' Λ).comp g = f :=
-  exists_comp_eq_of_torsion_le_ker (QuotientAddGroup.mk'_surjective Λ) f hf
+    ∃ g : G →+ V, (QuotientAddGroup.mk' Λ).comp g = f := by
+  have : Module.Finite ℤ G := Module.Finite.iff_addGroup_fg.2 ‹_›
+  obtain ⟨g, hg⟩ := TauCeti.exists_comp_eq_of_torsion_le_ker
+    (g := (QuotientAddGroup.mk' Λ).toIntLinearMap) (QuotientAddGroup.mk'_surjective Λ)
+    (φ := f.toIntLinearMap) fun x hx ↦
+      hf (by rwa [← Submodule.torsion_int, Submodule.mem_toAddSubgroup])
+  exact ⟨g.toAddMonoidHom, ext fun x ↦ congr($hg x)⟩
 
 /-- If `V` is torsion-free, the reduction modulo `Λ` of a homomorphism `g : G →+ V` vanishes on
 the torsion subgroup of `G`. -/

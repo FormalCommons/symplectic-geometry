@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Algebra
 public import TauCeti.AlgebraicTopology.Cohomology.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import SymplecticGeometry.Topology.Algebra.Projectivization
-import SymplecticGeometry.Algebra.Category.ModuleCat.Injective
+import TauCeti.Algebra.Category.ModuleCat.Injective.Divisible
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SecondHomology
 import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
@@ -32,9 +32,10 @@ says that restricting to a projective line is injective on `H²(ℙ ℂ W; ℝ)`
 The map `g` is a bijection on integral second homology
 (`Projectivization.bijective_singularHomologyMap_map_two`), hence also on homology with the
 coefficients `ULift ℤ` of integral chains, through Tau Ceti's `TauCeti.integralCoeffIso`. As
-`ℝ` is a divisible, hence injective, abelian group (`ModuleCat.injective_of_divisible`), a map
-that is onto integral homology in some degree is injective on real cohomology in that degree
-(`TopCat.injective_singularCohomologyMap_of_surjective`, from the universal coefficient theorem).
+`ℝ` is a divisible, hence injective, abelian group (Tau Ceti's
+`ModuleCat.injective_of_isDivisibleBy`), a map that is onto integral homology in some degree is
+injective on real cohomology in that degree (`TopCat.injective_singularCohomologyMap_of_surjective`,
+from the universal coefficient theorem).
 
 ## References
 

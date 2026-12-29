@@ -73,8 +73,8 @@ theorem singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_n
     (TopCat.singularCohomologyMap φ.inv 2 (integralHyperplaneClass (Fin 2 → ℂ)))
   have hba : (b * a) • integralHyperplaneClass (Fin 2 → ℂ) =
       (1 : ℤ) • integralHyperplaneClass (Fin 2 → ℂ) := by
-    rw [one_smul, mul_smul, ← ha, ← map_zsmul, ← hb, ← TopCat.singularCohomologyMap_comp_apply,
-      φ.hom_inv_id, TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
+    rw [one_smul, mul_smul, ← ha, ← map_zsmul, ← hb,
+      TopCat.singularCohomologyMap_singularCohomologyMap_apply_of_comp_eq_id φ.hom_inv_id]
   rcases Int.eq_one_or_neg_one_of_mul_eq_one'
     ((bijective_zsmul_integralHyperplaneClass hV one_pos).1 hba) with ⟨-, rfl⟩ | ⟨-, rfl⟩
   · exact .inl (ha.trans (one_smul _ _))
@@ -108,9 +108,8 @@ private theorem exists_singularCohomologyMap_homeomorphTopCatSphere_symm
   obtain ⟨j, rfl⟩ := exists_eq_zsmul_integralHyperplaneClass hV b
   have hj : j ≠ 0 := by rintro rfl; exact hb (zero_smul _ _)
   have hback : TopCat.singularCohomologyMap φ.inv 2 (TopCat.singularCohomologyMap φ.hom 2 θ) =
-      θ := by
-    rw [← TopCat.singularCohomologyMap_comp_apply, φ.inv_hom_id,
-      TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
+      θ :=
+    TopCat.singularCohomologyMap_singularCohomologyMap_apply_of_comp_eq_id φ.inv_hom_id _
   rcases singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_neg
     homeomorphTopCatSphere with h | h
   · exact ⟨j, hj, by rw [map_zsmul, ← h, hback]⟩

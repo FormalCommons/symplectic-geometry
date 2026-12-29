@@ -118,21 +118,21 @@ theorem cellularChainRealizationSubcomplexLinearEquiv_mem_comap_iff {n : ℕ}
       rw [Finsupp.mem_support_iff,
         cellularChainRealizationSubcomplexLinearEquiv_apply_realizationCellEquiv]
       exact (Units.mul_left_eq_zero _).not.mpr hj)
-    rw [realizationSubcomplexOfLE_I, mem_preimage, mem_realizationSubcomplex_I_iff]
+    rw [realizationSubcomplexOfLE_I, mem_preimage, mem_realizationSubcomplex_I]
     exact hc
   · intro hE c hc
     have hcM : c.val.val ∈ M := mem_supportedOn_iff.mp
       (cellularChainRealizationSubcomplexLinearEquiv K R M n x).property c hc
     let j : (realizationSubcomplex K M).I n :=
       ⟨(realizationCellEquiv K n).symm c,
-        (mem_realizationSubcomplex_I_iff _).mpr (by rwa [Equiv.apply_symm_apply])⟩
+        (mem_realizationSubcomplex_I K _).mpr (by rwa [Equiv.apply_symm_apply])⟩
     have hcj : c = realizationCellEquiv K n j.val :=
       ((realizationCellEquiv K n).apply_symm_apply c).symm
     rw [hcj, Finsupp.mem_support_iff,
       cellularChainRealizationSubcomplexLinearEquiv_apply_realizationCellEquiv,
       Ne, Units.mul_left_eq_zero] at hc
     have hj := hE (Finsupp.mem_support_iff.mpr hc)
-    rw [realizationSubcomplexOfLE_I, mem_preimage, mem_realizationSubcomplex_I_iff] at hj
+    rw [realizationSubcomplexOfLE_I, mem_preimage, mem_realizationSubcomplex_I] at hj
     rw [hcj]
     exact hj
 

@@ -318,6 +318,25 @@ theorem chainsCross_tmul_tmul {p q n : ℕ} (h : p + q = n) (r s : R)
       (r * s) ⊗ₜ intChainsCross Y Y' X X' p q n h (a ⊗ₜ b) := by
   rw [chainsCross_def, intChainsCross_def, Family.Pairing.chainsCross_tmul_tmul]
 
+-- On the chains of a product of MF-sets, the additive structure that instance search finds and
+-- the one that `ModuleCat` carries agree without unfolding a cell, since both come from
+-- `SymplecticGeometry.MFSet.Family.instAddCommGroupIntChains`; and generic `simp` lemmas apply
+-- to the elements of the objects of the complex.
+example (n : ℕ) :
+    (inferInstance : AddCommMonoid (((Y.prod Y').cellMapFamily (X × X')).intChains n)) =
+      (ModuleCat.of ℤ
+        (((Y.prod Y').cellMapFamily (X × X')).intChains n)).isAddCommGroup.toAddCommMonoid := by
+  with_reducible_and_instances rfl
+
+example (n : ℕ) : (inferInstance : AddCommMonoid ↑(((Y.prod Y').chains (X × X') R).X n)) =
+    (((Y.prod Y').chains (X × X') R).X n).isAddCommGroup.toAddCommMonoid := by
+  with_reducible_and_instances rfl
+
+example (n : ℕ) (f : ((Y.prod Y').chains (X × X') R).X n ⟶ ((Y.prod Y').chains (X × X') R).X n)
+    (x y : ((Y.prod Y').chains (X × X') R).X n) :
+    f.hom (x + y) - f.hom y = f.hom x := by
+  simp
+
 /-- **Naturality of the cross product over `R` in morphisms of MF-sets**: the cross product of
 chains over `R` followed by the map of chains induced by `MFSet.prodMap f f'` is the cross product
 of the images under the maps of chains induced by `f` and by `f'`. -/

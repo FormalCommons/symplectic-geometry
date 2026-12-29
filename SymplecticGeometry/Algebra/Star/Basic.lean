@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Star.Basic
 import SymplecticGeometry.Algebra.GroupWithZero.Units.Basic
-import SymplecticGeometry.Algebra.Ring.Units
+import TauCeti.Algebra.Ring.Units
 
 /-!
 # Star rings: elements of square `-1`
@@ -37,7 +37,7 @@ variable {A : Type*} [Ring A] [StarRing A]
 /-- In a star ring, if `a * a = -1`, then `a⋆ a` is the inverse of `a a⋆`. -/
 theorem star_mul_self_eq_inverse_of_mul_self_eq_neg_one {a : A} (ha : a * a = -1) :
     star a * a = (a * star a)⁻¹ʳ := by
-  rw [inverse_mul (.inl (isUnit_of_mul_self_eq_neg_one ha)), inverse_star,
+  rw [inverse_mul (.inl (TauCeti.isUnit_of_mul_self_eq_neg_one ha)), inverse_star,
     inverse_eq_neg_of_mul_self_eq_neg_one ha, star_neg, neg_mul_neg]
 
 end SymplecticGeometry

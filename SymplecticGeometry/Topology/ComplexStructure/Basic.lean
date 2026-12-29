@@ -10,7 +10,7 @@ public import TauCeti.Geometry.Symplectic.AlmostComplex.Topology
 public import TauCeti.Topology.Algebra.Star.Unitary
 import SymplecticGeometry.Analysis.CStarAlgebra.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.NonsingularInverse
-import SymplecticGeometry.Algebra.Ring.Units
+import TauCeti.Algebra.Ring.Units
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
 import TauCeti.Algebra.Ring.Hom
 
@@ -144,7 +144,7 @@ theorem homeomorphMatrix_symm_apply_apply (A : {A : Matrix n n ℝ // A * A = -1
 `-J`, since `J * J = -1`. -/
 noncomputable def toGeneralLinearGroup (J : AlmostComplexStructure (EuclideanSpace ℝ n)) :
     GL n ℝ :=
-  (SymplecticGeometry.isUnit_of_mul_self_eq_neg_one (homeomorphMatrix n J).property).unit
+  (TauCeti.isUnit_of_mul_self_eq_neg_one (homeomorphMatrix n J).property).unit
 
 /-- The invertible matrix of `J` is its matrix. -/
 @[simp]
