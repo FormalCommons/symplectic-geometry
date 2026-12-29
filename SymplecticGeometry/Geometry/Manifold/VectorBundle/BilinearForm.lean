@@ -51,10 +51,12 @@ section of the endomorphism bundle along that map that is `Cⁿ` at that point
 The smoothness proof reads the section in the trivialization at the base point `x₀`. Near `x₀`,
 by `mapBilinPairAt_eq_conj` with the fibre equivalence of that trivialization, the reading is
 `Φ` at the coordinate readings of the two forms, conjugated by a constant equivalence of the
-model fibre with `W`; it is then `Cⁿ` since `Φ` is. This is the argument of the proof of Tau
-Ceti's private `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_polarEnd`
-(`TauCeti/Geometry/Symplectic/Manifold/AlmostComplex/Polar.lean`), with any natural map in place
-of the polar formula and sections along a map in place of a fixed section.
+model fibre with `W`; it is then `Cⁿ` since `Φ` is. This adapts the argument of Tau Ceti's
+`TauCeti.Bundle.contMDiff_polarComplexStructure`
+(`TauCeti/Geometry/Manifold/VectorBundle/ComplexStructure/Polar.lean`; before Tau Ceti
+`cfcbe3fbcc2f` it was the private `TauCeti.SmoothTwoForm.IsNondegenerate.contMDiff_polarEnd`),
+with any natural map in place of the polar formula and sections along a map in place of a fixed
+section.
 -/
 
 public section
