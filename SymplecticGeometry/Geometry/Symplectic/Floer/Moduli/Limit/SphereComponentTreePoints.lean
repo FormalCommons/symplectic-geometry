@@ -62,7 +62,7 @@ The convergence comes from the field `tendstoLocallyUniformlyOn` of
 
 public section
 
-open Filter Set Topology TauCeti
+open Filter Topology TauCeti
 open Complex (equivRealProdCLM)
 open OnePoint (invChart)
 open scoped Manifold OnePoint
@@ -144,8 +144,7 @@ theorem eventually_g_invChart_symm_levelRescale_ne_flagPoint_parentDart (a : Fin
     (T : SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e u (IsConvergentRoot z) s₀ ε₀ w₀ m)
     (j : T.ι) (w : ℝ × ℝ) :
     ∀ᶠ ν in atTop, S.g ν a (invChart.symm (equivRealProdCLM.symm (T.levelRescale j ν w))) ≠
-      (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2 :=
-by
+      (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2 := by
   obtain ⟨-, ⟨_, hε⟩, hsw⟩ := T.prop j
   -- The rescaled points tend to `z`, which is not `0`.
   have hlim : Tendsto (fun ν ↦ T.levelRescale j ν w) atTop (𝓝 z) := by
