@@ -166,11 +166,10 @@ part adds these.
   (`modelWithCornersHalfSpaceOrSelf_succ`), whose manifold boundary is `B`,
   so the library's `orientationSheafBoundaryIso` applies. The manifold
   boundary of `Y` is homeomorphic to `B` (`boundary_chartedSpace`), and the
-  transport `orientationSheafPushforwardIsoOfIsHomeomorph` along this
-  homeomorphism, with `TauCeti.IsManifoldBoundaryPair.orientationSheaf_eq_of_finrank_eq_of_interior_eq` for
-  `h.boundary` (the charts `h.boundary.chartedSpace` of `B`, of dimension
-  `n - 1`, against those of `ker f`), moves its target to
-  `h.boundary.orientationSheaf k`. This is
+  transport `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` along this
+  homeomorphism, from the charts on `ker f` to the charts
+  `h.boundary.chartedSpace` of `B`, both of dimension `n - 1`, moves its
+  target to `h.boundary.orientationSheaf k`. This is
   `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso h`, from the
   inverse image of `h.orientationSheaf k` along `Set.inclusion h.subset` to
   the orientation sheaf of `B`; for `n ≤ 0`, `B` is empty and the

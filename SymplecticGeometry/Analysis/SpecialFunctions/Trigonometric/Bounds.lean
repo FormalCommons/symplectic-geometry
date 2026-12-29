@@ -6,13 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # A lower bound for the sine
 
-The sine is at least `1 / 2` on `[π / 6, 5 π / 6]`, and `sign x * sin x` is at least `1 / 2`
-where `π / 6 ≤ |x| ≤ 5 π / 6`. Both follow from `Real.sin_pi_div_six` and the monotonicity of the
-sine on `[-π / 2, π / 2]`.
+The value `sign x * sin x` is at least `1 / 2` where `π / 6 ≤ |x| ≤ 5 π / 6`. This follows from
+`Real.sin_pi_div_six` and Tau Ceti's `Real.sin_le_sin_of_mem_Icc`, by which the sine is at least
+`1 / 2` on `[π / 6, 5 π / 6]`.
 -/
 
 public section
@@ -21,19 +22,13 @@ open scoped Real
 
 namespace Real
 
-/-- The sine is at least `1 / 2` on `[π / 6, 5 π / 6]`. -/
-theorem one_half_le_sin {x : ℝ} (h₁ : π / 6 ≤ x) (h₂ : x ≤ 5 * π / 6) : 1 / 2 ≤ sin x := by
-  have hπ := pi_pos
-  rw [← sin_pi_div_six]
-  rcases le_total x (π / 2) with hx | hx
-  · exact sin_le_sin_of_le_of_le_pi_div_two (by linarith) hx h₁
-  · rw [← sin_pi_sub x]
-    exact sin_le_sin_of_le_of_le_pi_div_two (by linarith) (by linarith) (by linarith)
-
 /-- Where `π / 6 ≤ |x| ≤ 5 π / 6`, the sine has the sign of `x` and absolute value at least
 `1 / 2`. -/
 theorem one_half_le_sign_mul_sin {x : ℝ} (h₁ : π / 6 ≤ |x|) (h₂ : |x| ≤ 5 * π / 6) :
     1 / 2 ≤ (SignType.sign x : ℝ) * sin x := by
+  have one_half_le_sin {y : ℝ} (h₁ : π / 6 ≤ y) (h₂ : y ≤ 5 * π / 6) : 1 / 2 ≤ sin y := by
+    simpa only [sin_pi_div_six] using
+      sin_le_sin_of_mem_Icc (a := π / 6) (by linarith [pi_pos]) ⟨h₁, by linarith⟩
   rcases lt_trichotomy x 0 with hx | rfl | hx
   · rw [abs_of_neg hx] at h₁ h₂
     rw [_root_.sign_neg hx, SignType.coe_neg_one, neg_one_mul, ← sin_neg]

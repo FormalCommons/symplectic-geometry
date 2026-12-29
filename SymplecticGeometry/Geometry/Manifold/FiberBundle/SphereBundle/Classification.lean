@@ -629,6 +629,8 @@ end SymplecticGeometry
 
 namespace SymplecticGeometry
 
+attribute [local instance] OnePoint.circleAction
+
 open TauCeti SymplecticGeometry.Bundle
 
 variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*} [TopologicalSpace HB]

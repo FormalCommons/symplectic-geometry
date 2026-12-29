@@ -11,7 +11,7 @@ public import Mathlib.Topology.Homotopy.Affine
 public import TauCeti.Geometry.Symplectic.Cayley.Smooth
 import SymplecticGeometry.Geometry.Symplectic.Cayley.Domain
 import SymplecticGeometry.LinearAlgebra.Symplectic.Compatible
-import SymplecticGeometry.Analysis.InnerProductSpace.LinearMap
+import TauCeti.Analysis.InnerProductSpace.LinearMap
 
 /-!
 # Symplectic forms and complex structures for a fixed inner product
