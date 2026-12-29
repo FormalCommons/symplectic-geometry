@@ -25,7 +25,7 @@ sends the points off the nodes into the smooth locus `curveSmoothLocus L`
 `fiberHomeomorph hC`, and proves that it is smooth there, with a differential that is vertical
 and complex linear for the complex structure `curveSmoothLocusVerticalStructure` of the fibres.
 
-The proof is a computation in the product chart of `Smooth/UniversalCurve.lean` at the image
+The proof is a computation in the product chart of `Smooth/UniversalCurve/Basic.lean` at the image
 `y` of a point `⟨v, x₀⟩` that is not a flag point. The base coordinate of the image of `⟨v, x⟩`
 is constant, since the whole fibre lies over the point of `C`. Near `x₀` the image stays in the
 source of the chart of `y`, whose triple of labels `t` projects onto `v` at three distinct points

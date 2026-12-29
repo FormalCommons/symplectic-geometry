@@ -411,6 +411,17 @@ theorem baseChange_intChainsPushforward_chainsLof_tmul (φ : F.HomOver f G) {n :
   rw [baseChange_intChainsPushforward_chainsLof, LinearMap.baseChange_tmul,
     LinearEquiv.coe_toLinearMap]
 
+variable (R) in
+/-- The map of chains over `R` induced by a morphism `φ` over `f` sends `r ⊗ z` in the summand of
+a generator `g` to `r ⊗` the transport of `z` along `f.iso g.idx`, in the summand of the image of
+`g` under `φ`. -/
+theorem chainsPushforward_f_chainsLof_tmul (φ : F.HomOver f G) {n : ℕ} (g : F.Generator n)
+    (r : R) (z : (Y.cell g.idx).orientation ⊤) :
+    ((chainsPushforward R φ).f n).hom (chainsLof R g (r ⊗ₜ z)) =
+      chainsLof R (g.pushforward φ)
+        (r ⊗ₜ PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
+  rw [chainsPushforward_f_apply, baseChange_intChainsPushforward_chainsLof_tmul]
+
 variable (F R) in
 /-- The map of chains over `R` induced by the identity morphism of a family over `𝟙 Y` is the
 identity. -/

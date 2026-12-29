@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.AtParam
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegLocus
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Congr
 
 /-!
 # The regular locus at one parameter of a family
@@ -27,8 +28,9 @@ for the same unfoldings; one has a trivial automorphism group exactly when the o
 ## Main results
 
 * `SymplecticGeometry.StableMap.ThickenedMap.toFamily_regPerturbation`: the perturbation term of
-  `toFamily p x` is that of `x`, through the same statement for the motion of the extra marks
-  (`ThickenedMap.toFamily_markDirection`, `ThickenedMap.toFamily_markCorrection`).
+  `toFamily p x` is that of `x`, by `ThickenedMap.regPerturbation_congr`, with the same statement
+  for the mark corrections and the motion of the extra marks
+  (`ThickenedMap.toFamily_markCorrection`, `ThickenedMap.toFamily_markDirection`).
 * `SymplecticGeometry.StableMap.thickenedToFamily_mem_regLocus_iff`: a point of the thickened
   space of the constant family lies in its regular locus exactly when its image lies in the regular
   locus of the family.
@@ -69,46 +71,26 @@ transversality isomorphism. -/
 @[simp]
 theorem toFamily_markCorrection (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) (α : A)
     (k : Fin α.val.r) : (toFamily p x).markCorrection α k = x.markCorrection α k :=
-  LinearMap.ext fun v ↦ ((toFamily p x).markCorrection_apply α k v).trans
-    (x.markCorrection_apply α k v).symm
+  congrFun (markCorrection_congr (toFamily_toSmoothNodalMap p x) α.property α.property
+    (heq_of_eq (toFamily_presentation p x α))) k
 
 omit [T2Space M] in
 /-- The motion of the extra marks of `toFamily p x` is that of `x`. -/
 @[simp]
 theorem toFamily_markDirection (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) (α : A)
-    (ys : Fin α.val.r → M) : (toFamily p x).markDirection α ys = x.markDirection α ys := by
-  funext k
-  rw [markDirection_apply_eq_markDirectionL, markDirection_apply_eq_markDirectionL,
-    markDirectionL_apply, markDirectionL_apply, toFamily_markCorrection]
-  -- Both sides are the same expression in the map and presentations of `x`, which are those of
-  -- `toFamily p x` (`toFamily_u`, `toFamily_presentation`); the presentations occur in the type of
-  -- the differential, so `rw` cannot rewrite them.
-  rfl
+    (ys : Fin α.val.r → M) : (toFamily p x).markDirection α ys = x.markDirection α ys :=
+  congrFun (markDirection_congr (toFamily_toSmoothNodalMap p x) α.property α.property
+    (heq_of_eq (toFamily_presentation p x α))) ys
 
 /-- **The perturbation term of the regular locus at a parameter**: for a thickened map `x` of the
 constant family at `p` and unfoldings `w` at its points `(x.presentation α).b`, the perturbation
 term of `toFamily p x` is that of `x`. Both are stated for the structure `Jfam p`, and the frozen
-and mark terms are built from the same curve, map, vectors and presentations. -/
+and mark terms are built from the same map and presentations. -/
 theorem toFamily_regPerturbation (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A)
     (w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b) :
-    (toFamily p x).regPerturbation w = x.regPerturbation w := by
-  refine Perturbation.ext (funext fun u ↦ funext fun z ↦ ContinuousLinearMap.ext fun e ↦ ?_)
-  refine (congrArg (· e) ((toFamily p x).regPerturbation_toFun_apply w u z)).trans
-    (Eq.trans ?_ (congrArg (· e) (x.regPerturbation_toFun_apply w u z)).symm)
-  simp only [add_apply]
-  refine congrArg₂ (· + ·) (((toFamily p x).frozenPerturbation_toFun_apply u z e).trans
-    (Eq.trans ?_ (x.frozenPerturbation_toFun_apply u z e).symm))
-    (((toFamily p x).markPerturbation_toFun_apply w u z e).trans
-    (Eq.trans ?_ (x.markPerturbation_toFun_apply w u z e).symm))
-  -- In both remaining goals the two sides are the same expression in the curve, structure and
-  -- presentations of `x`, which are those of `toFamily p x` (`toFamily_curve`, `toFamily_p`,
-  -- `toFamily_presentation`); these occur in the types of the terms, so `rw` cannot rewrite them.
-  · rfl
-  · refine Finset.sum_congr rfl fun α _ ↦ ?_
-    refine ((toFamily p x).markTerm_apply w α z _ _ _).trans
-      (Eq.trans ?_ (x.markTerm_apply w α z _ _ _).symm)
-    rw [toFamily_markDirection]
-    rfl
+    (toFamily p x).regPerturbation w = x.regPerturbation w :=
+  eq_of_heq (regPerturbation_congr (toFamily_toSmoothNodalMap p x) (congrArg Jfam (toFamily_p p x))
+    (fun α ↦ heq_of_eq (toFamily_presentation p x α)) fun _ ↦ HEq.rfl)
 
 end ThickenedMap
 
