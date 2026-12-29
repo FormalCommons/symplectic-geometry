@@ -71,16 +71,16 @@ theorem preferredSection_eq_homeomorph_mk_localSection [∀ b, Nonempty (P b)] (
 
 variable {G P} in
 /-- Near `b`, the preferred section at `b` of the pull-back `f *ᵖ P` along a continuous map `f`
-takes at `y` the value at `f y` of the preferred local section of `P` at `f b`
-(`TauCeti.PrincipalBundle.localSection_pullback`). -/
+is the pull-back `TauCeti.sectionPullback f` of the preferred local section of `P` at `f b`,
+read in the charted total space (`TauCeti.PrincipalBundle.localSection_pullback`). -/
 theorem preferredSection_pullback [∀ b, Nonempty (P b)] {B' : Type*} [TopologicalSpace B']
     {K : Type*} [FunLike K B' B] [ContinuousMapClass K B' B] (f : K) (b : B') :
     preferredSection G ((f : B' → B) *ᵖ P) b =ᶠ[𝓝 b] fun y ↦
       ManifoldTotalSpace.homeomorph G ((f : B' → B) *ᵖ P)
-        ⟨y, (localSection G P (f b) (f y) : ((f : B' → B) *ᵖ P) y)⟩ := by
+        ⟨y, sectionPullback f (localSection G P (f b)) y⟩ := by
   filter_upwards [(map_continuous f).continuousAt.eventually_mem_baseSet_trivializationAt G P]
     with y hfy
-  rw [preferredSection_apply, localSection_pullback f hfy]
+  rw [preferredSection_apply, localSection_pullback f hfy, sectionPullback_apply]
 
 end TauCeti.PrincipalBundle
 
