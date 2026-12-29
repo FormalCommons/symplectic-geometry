@@ -668,12 +668,9 @@ theorem exists_flagPointToward_eq_or_exists_pointToward_eq {v : C.V} {z : OnePoi
     (hz : z ∈ C.marking.specialPoints v) :
     (∃ x, x ≠ v ∧ C.flagPointToward v x = z) ∨ ∃ i, C.pointToward v i = z := by
   rcases Marking.mem_specialPoints_iff.1 hz with hz | ⟨i, hi⟩
-  · rw [flagPointSet_eq_range] at hz
-    obtain ⟨e, he⟩ := hz
-    have hsrc : (serreGraph C.data).src e = v := (serreGraph_src e).trans (congrArg Sigma.fst he)
-    subst hsrc
+  · obtain ⟨e, rfl, he⟩ := mk_mem_flagPointSet_iff.1 hz
     exact .inl ⟨(serreGraph C.data).tgt e, (C.isTree.isAcyclic.src_ne_tgt e).symm,
-      (C.flagPointToward_src_tgt e).trans (congrArg Sigma.snd he)⟩
+      (C.flagPointToward_src_tgt e).trans he⟩
   · exact .inr ⟨i, by rw [pointToward_of_fst_eq (congrArg Sigma.fst hi), hi]⟩
 
 /-- **Three distinct projections give three special points.** If three labels have marks whose

@@ -1061,8 +1061,7 @@ theorem notMem_specialPoints_of_surjective_cylinders (hD : Function.Surjective D
     z ∉ D.marking.specialPoints v := by
   intro h
   rcases Marking.mem_specialPoints_iff.1 h with h | ⟨l, hl⟩
-  · rw [flagPointSet_eq_range] at h
-    obtain ⟨e, he⟩ := h
+  · obtain ⟨e, -, he⟩ := mk_mem_flagPointSet_iff.1 h
     have h := D.snd_flagPoint_eq_zero_or_eq_infty (e := e) (hD _) (hD _)
     rw [he] at h
     exact h.elim h0 hinf

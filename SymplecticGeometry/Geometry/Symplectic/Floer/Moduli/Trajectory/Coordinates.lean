@@ -404,10 +404,8 @@ theorem exists_parent_eq_none_of_cylinderPoint_mem_nodeSet {i : Fin (D.length + 
     {p : ℝ × ℝ} (h : (D.cylinderPoint i p : GluedCurve D.data) ∈ nodeSet D.data) :
     ∃ v : {v // v ∉ range D.cylinders}, D.parent v = none ∧ D.attachedIndex v = i ∧
       OnePoint.cylinderCoord (D.attachmentPoint v) = (p.1, (p.2 : AddCircle (1 : ℝ))) := by
-  rw [coe_cylinderPoint, mk_mem_nodeSet_iff, flagPointSet_eq_range] at h
-  obtain ⟨e, he⟩ := h
-  have hs : (serreGraph D.data).src e = D.cylinders i := by
-    rw [serreGraph_src, he]
+  rw [coe_cylinderPoint, mk_mem_nodeSet_iff, mk_mem_flagPointSet_iff] at h
+  obtain ⟨e, hs, he⟩ := h
   -- The other side of the node is not a cylinder: a node between cylinders sits at `0` or `∞`.
   have ht : (serreGraph D.data).tgt e ∉ range D.cylinders := fun ht ↦ by
     have h0 := D.snd_flagPoint_eq_zero_or_eq_infty (e := e) ⟨i, hs.symm⟩ ht
