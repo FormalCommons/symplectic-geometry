@@ -84,7 +84,7 @@ variation of holonomy, `TauCeti.IsEhresmannConnection.period_interior_velocity_h
   transporting a loop of the fibre over `Δ (s, 0)` along the curves `t ↦ Δ (s, t)`.
 * `TauCeti.IsEhresmannConnection.cylinderCurvatureIntegrand`: for tangent vectors `v₁ v₂` at
   `Δ (s, t)`, the value `τ(Ω(v₁, v₂), ∂_θC)` at `(s, t, θ)` of a two-form `τ`, with `Ω` the
-  curvature tensor and `C` the transported cylinder.
+  curvature and `C` the transported cylinder.
 
 ## Main results
 
@@ -378,28 +378,31 @@ theorem transportedCylinder_def (p : ℝ × ℝ × ℝ) :
       (e.toOpenPartialHomeomorph.symm (Δ (p.1, 0), c p.2.2)) :=
   (rfl)
 
-omit [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [IB.Boundaryless] in
+omit [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [FiniteDimensional ℝ EB]
+  [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B] in
 variable [CompleteSpace EM] in
 /-- **The curvature integrand of a transported cylinder.** Let `D` be an Ehresmann connection on
 a smooth map `proj`, `τ` a two-form on `M`, `e` a trivialization of `proj`, `Δ : ℝ × ℝ → B`,
 `c : ℝ → F` and `C = hD.transportedCylinder e Δ c`. For tangent vectors `v₁ v₂` of `B` at
-`Δ (s, t)`, this is the value of `τ` at `C (s, t, θ)` on the curvature tensor `Ω(v₁, v₂)` of `D`
-there and on the derivative `∂_θC` of `C` in `θ` at `(s, t, θ)`. -/
+`Δ (s, t)`, this is the value of `τ` at `C (s, t, θ)` on the curvature `Ω(v₁, v₂)` of `D`
+there (Tau Ceti's `TauCeti.IsEhresmannConnection.curvature`) and on the derivative `∂_θC` of
+`C` in `θ` at `(s, t, θ)`. -/
 def cylinderCurvatureIntegrand (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
+    (τ : SmoothTwoForm IM M) (e : Trivialization F proj)
     (Δ : ℝ × ℝ → B) (c : ℝ → F) (s t θ : ℝ) (v₁ v₂ : TangentSpace IB (Δ (s, t))) : ℝ :=
   τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-    ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp)) v₁ v₂,
+    ![(hD.curvature (hD.transportedCylinder e Δ c (s, t, θ)) v₁ v₂ : TangentSpace IM _),
       mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)]
 
-omit [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [IB.Boundaryless] in
+omit [FiniteDimensional ℝ EM] [IM.Boundaryless] [T2Space M] [FiniteDimensional ℝ EB]
+  [IsManifold IB ∞ B] [IB.Boundaryless] [T2Space B] in
 variable [CompleteSpace EM] in
 theorem cylinderCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
+    (τ : SmoothTwoForm IM M) (e : Trivialization F proj)
     (Δ : ℝ × ℝ → B) (c : ℝ → F) (s t θ : ℝ) (v₁ v₂ : TangentSpace IB (Δ (s, t))) :
-    hD.cylinderCurvatureIntegrand τ hf e Δ c s t θ v₁ v₂ =
+    hD.cylinderCurvatureIntegrand τ e Δ c s t θ v₁ v₂ =
       τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-        ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp)) v₁ v₂,
+        ![(hD.curvature (hD.transportedCylinder e Δ c (s, t, θ)) v₁ v₂ : TangentSpace IM _),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)] :=
   (rfl)
 

@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Basic
 import SymplecticGeometry.Algebra.BigOperators.Module
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Basic
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 
@@ -31,7 +30,7 @@ pseudo-gradient is perturbed in a region that contains no critical point.
 
 That the perturbed field is `X₀` off `K` is `Pi.add_sum_smul_apply_of_notMem` and
 `Pi.eqOn_add_sum_smul_compl`, and that it stays adapted near the critical points is
-`TauCeti.IsAdaptedPseudoGradient.of_forall_eventuallyEq`.
+Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.of_eventuallyEq`.
 
 ## References
 
@@ -78,7 +77,8 @@ theorem IsAdaptedPseudoGradient.exists_pos_forall_norm_lt_add_sum_smul [T2Space 
     exact ⟨∑ i, |B i|, fun i x hx ↦ (hB i x hx).trans <| (le_abs_self _).trans <|
       Finset.single_le_sum (f := fun i ↦ |B i|) (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i)⟩
   set C : ℝ := Fintype.card ι * |B|
-  refine ⟨c / (C + 1), by positivity, fun s hs ↦ hX₀.of_forall_eventuallyEq ?_ (fun x hx ↦ ?_) ?_⟩
+  refine ⟨c / (C + 1), by positivity, fun s hs ↦
+    IsAdaptedPseudoGradient.of_eventuallyEq ?_ (fun x hx ↦ ?_) ?_⟩
   · have hsum : (∑ i, s i • Y i) = fun x ↦ ∑ i, s i • Y i x := by
       funext x; simp [Finset.sum_apply]
     rw [hsum]
@@ -104,6 +104,7 @@ theorem IsAdaptedPseudoGradient.exists_pos_forall_norm_lt_add_sum_smul [T2Space 
       exact hX₀.mvfderiv_apply_lt_zero x hx
   · intro x hx
     have hxK : x ∈ Kᶜ := fun hxK ↦ hKf x hxK hx
+    refine ⟨X₀, hX₀, ?_⟩
     filter_upwards [hK.isClosed.isOpen_compl.mem_nhds hxK] with y hy
     exact Pi.add_sum_smul_apply_of_notMem (fun i _ ↦ hYK i) s hy
 

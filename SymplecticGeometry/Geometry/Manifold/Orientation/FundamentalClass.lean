@@ -22,8 +22,8 @@ the fundamental class of `o.map e` is evaluating its pullback along `e` on that 
 
 No connectedness is assumed. Since `e` preserves orientation from `o` to `o.map e` at every
 point, the map it induces on local homology at `x` carries the local orientation of `o` to that
-of `o.map e` (`TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`), and a
-homeomorphism that does so carries the fundamental class of the one to that of the other
+of `o.map e` (Tau Ceti's `localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt`),
+and a homeomorphism that does so carries the fundamental class of the one to that of the other
 (`TauCeti.HomologicalOrientation.mapFundamentalClass_homeomorph_of_localHomologyMap`).
 
 ## Main results
@@ -72,8 +72,9 @@ theorem mapFundamentalClass_toHomologicalOrientation_map (o : Orientation I M (F
       ((o.map e hk ((Fintype.card_fin _).trans hF.symm)).toHomologicalOrientation hF
         ).fundamentalClass hF :=
   HomologicalOrientation.mapFundamentalClass_homeomorph_of_localHomologyMap hE hF _ _
-    e.toHomeomorph fun x hx ↦ localHomologyMap_toHomologicalOrientation hE hF _ hx
-      (isOrientationPreservingAt_map o e hk _ x)
+    e.toHomeomorph fun x hx ↦
+      localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt hE hF _ _ _ rfl hx
+        (isOrientationPreservingAt_map o e hk _ x)
 
 /-- For a `C^k` diffeomorphism `e : M → N`, `k ≠ 0`, of compact manifolds of dimension `n + 1`,
 an orientation `o` of `M` and a map `g : N → X`, the image under `g` of the fundamental class of
