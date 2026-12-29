@@ -54,7 +54,8 @@ the homeomorphism at `z` is the one at `z⁻¹`. Each action is jointly continuo
 
 The file follows the maps of a shrinking, which
 `SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap` builds for any map of thickenings and
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic` shows to be open embeddings.
+shows to be open embeddings when the maps of thickenings are; a shrinking supplies that through
+`TauCeti.ImplicitAtlas.Core.Shrinking.isOpenEmbedding_toThickeningMap`.
 
 ## References
 
