@@ -430,8 +430,8 @@ theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {F H F' H' 
     exact hint _ ((hsrc y).1 hy).1
 
 /-- **Product charts give normal coordinates.** For `I ⊆ J`, let `M` be a charted space on the
-model `𝓘` with a map `f : M → X_J^reg`, and `ι : M → N` an open embedding into a space `N` with a
-continuous map `g : N → X_J` such that `g ∘ ι = f`. Let `B` be a set of `N` such that a point of
+model `𝓘` with a continuous map `f : M → X_J^reg`, and `ι : M → N` an open embedding into a space
+`N` with a map `g : N → X_J` such that `g ∘ ι = f`. Let `B` be a set of `N` such that a point of
 `M` lies in the manifold interior of `M` exactly when `ι` sends it into `B`. Suppose that `ι`
 sends each point of the preimage under `f` of the slice `regLocusSlice h` into the source of a
 partial homeomorphism `c : N → H' × E_(J ∖ I)` whose second factor is `s_(J ∖ I) ∘ g`, and such
@@ -444,8 +444,8 @@ theorem isNormalCoordinate_of_product {I J : Finset A} (h : I ⊆ J) {F H F' H' 
     [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H] [NormedAddCommGroup F']
     [NormedSpace ℝ F'] [TopologicalSpace H'] (𝓘 : ModelWithCorners ℝ F H)
     (𝓘' : ModelWithCorners ℝ F' H') {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    [TopologicalSpace N] (f : M → 𝒜.regLocus J) {ι : M → N} (hι : IsOpenEmbedding ι)
-    {g : N → T J} (hg : Continuous g) (hgι : ∀ y, g (ι y) = f y) (B : Set N)
+    [TopologicalSpace N] (f : M → 𝒜.regLocus J) (hf : Continuous f) {ι : M → N}
+    (hι : IsOpenEmbedding ι) {g : N → T J} (hgι : ∀ y, g (ι y) = f y) (B : Set N)
     (hint : ∀ y : M, y ∈ 𝓘.interior M ↔ ι y ∈ B)
     (hchart : ∀ x ∈ f ⁻¹' 𝒜.regLocusSlice h,
       ∃ c : OpenPartialHomeomorph N (H' × ((α : ↥(J \ I)) → E α)), ι x ∈ c.source ∧
@@ -463,8 +463,8 @@ theorem isNormalCoordinate_of_product {I J : Finset A} (h : I ⊆ J) {F H F' H' 
     simp [e]
   have happ : ∀ y, e y = c (ι y) := fun y ↦ by
     simp [e]
-  have hf : Continuous fun y ↦ (f y : T J) := (hg.comp hι.continuous).congr hgι
-  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h _ _ f e (hWo.preimage hf)
+  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h _ _ f e
+    (hWo.preimage (continuous_subtypeVal.comp hf))
     (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy) (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
   · simpa [hsrc] using ⟨hxc, hxW⟩
   · rw [happ, ← hgι]
@@ -482,8 +482,8 @@ theorem isNormalCoordinate_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
       (fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y) (𝒜.regLocusSlice h) := by
   let := 𝒜.regLocusChartedSpace J
-  refine 𝒜.isNormalCoordinate_of_product h _ _ id
-    (𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal continuous_id (fun _ ↦ rfl) (𝒜.boundary J)ᶜ
+  refine 𝒜.isNormalCoordinate_of_product h _ _ id continuous_id (g := id)
+    (𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal (fun _ ↦ rfl) (𝒜.boundary J)ᶜ
     (fun y ↦ ?_) fun x ⟨hz, hreg⟩ ↦ ?_
   · rw [interior_regLocus, mem_ofPred_eq, mem_compl_iff]
   · obtain ⟨e, hxe, hbd, hsnd⟩ := 𝒜.exists_openPartialHomeomorph_halfSpaceOrSelf h ⟨_, hz⟩ hreg

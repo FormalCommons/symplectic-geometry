@@ -151,8 +151,9 @@ theorem isNormalCoordinate_of_eq_preimage_stratum {I J : Finset A} (h : I ⊆ J)
       (fun y : Y ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
       (Y ↓∩ 𝒜.regLocusSlice h) := by
   subst hY
-  refine 𝒜.isNormalCoordinate_of_product h 𝓘 _ Subtype.val
-    ((𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal.restrictPreimage _) continuous_subtypeVal
+  refine 𝒜.isNormalCoordinate_of_product h 𝓘 _ Subtype.val continuous_subtypeVal
+    (g := Subtype.val)
+    ((𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal.restrictPreimage _)
     (fun y ↦ congrArg Subtype.val (restrictPreimage_mk _ y.property))
     {y | σ.stratum J y ∉ Q} hint fun ⟨x, hxP⟩ hx ↦ ?_
   obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 hx
