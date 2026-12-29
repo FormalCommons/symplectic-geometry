@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCrossBoundary
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross.Boundary
 
 /-!
 # The cross product with the orientation line on `𝓗⁰` of relative cones as an isomorphism
@@ -24,7 +24,7 @@ The cohomology in degree `0` of the relative cone of `N ⊆ M` in degree `q + 1`
 half-space of `f ∘L snd` (`ContinuousLinearMap.prodHalfSpaceChartedSpace`), with boundary
 `univ ×ˢ N` (`ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace`), so the cohomology in
 degree `0` of the relative cone of `univ ×ˢ N ⊆ F × M` in degree `dim F + q + 1` is a K-sheaf on
-`F × M` too (`SymplecticGeometry.prodRelativeConeHomologyZeroKSheaf`).
+`F × M` too (`SymplecticGeometry.prodBoundaryRelativeConeHomologyZeroKSheaf`).
 
 The cross product with the orientation line `SymplecticGeometry.relativeConeOrientationLineCross`
 goes from the first to the pullback along `z` of the second, composed with `ihom L`. Both are
@@ -41,10 +41,11 @@ A nonzero functional exists only on a space of positive dimension, so the hypoth
 
 ## Main definitions
 
-* `SymplecticGeometry.prodRelativeConeHomologyZeroKSheaf`: the K-sheaf of the cohomology in
-  degree `0` of the relative cone of `univ ×ˢ ∂M ⊆ F × M`.
-* `SymplecticGeometry.relativeConeOrientationLineCrossKSheafIso`: the cross product with the
-  orientation line on `𝓗⁰` of relative cones as an isomorphism of K-sheaves on `M`.
+* `SymplecticGeometry.prodBoundaryRelativeConeHomologyZeroKSheaf`: the K-sheaf of the cohomology
+  in degree `0` of the relative cone of `univ ×ˢ ∂M ⊆ F × M`.
+* `SymplecticGeometry.relativeConeOrientationLineCrossBoundaryKSheafIso`: the cross product with
+  the orientation line on `𝓗⁰` of the relative cones of `∂M ⊆ M` as an isomorphism of K-sheaves
+  on `M`.
 
 ## Main results
 
@@ -84,12 +85,11 @@ variable (k : Type w) [CommRing k] (F : Type w) [NormedAddCommGroup F] [NormedSp
 
 /-- The K-sheaf on `F × M` of the cohomology in degree `0` of the relative cone of
 `univ ×ˢ ∂M ⊆ F × M` in degree `dim F + q + 1`, for a Hausdorff space `M` charted on the
-half-space `{x | 0 ≤ f x}`, `f ≠ 0`, of a space of dimension `q + 1`. It is a K-sheaf because
-`F × M` is charted on the half-space of `f ∘L snd`
-(`ContinuousLinearMap.prodHalfSpaceChartedSpace`), whose boundary `univ ×ˢ ∂M` is a tame boundary
-subset, so that the cone is pure
-(`SymplecticGeometry.isPure_relativeConeKPresheafOf_coeOrderHom`). -/
-@[expose] def prodRelativeConeHomologyZeroKSheaf :
+half-space `{x | 0 ≤ f x}`, `f ≠ 0`, of a space of dimension `q + 1`. It is a K-sheaf because this
+is the presheaf of `SymplecticGeometry.relativeConeHomologyZeroKSheaf` for `F × M`, charted on
+the half-space of `f ∘L snd` (`ContinuousLinearMap.prodHalfSpaceChartedSpace`), whose boundary
+`univ ×ˢ ∂M` is a tame boundary subset. -/
+@[expose] def prodBoundaryRelativeConeHomologyZeroKSheaf :
     TopCat.KSheaf (ModuleCat.{w} k) (TopCat.of (F × M)) :=
   ⟨relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ (f.halfSpaceModelWithCorners hf).boundary M)
       (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + ((q + 1 : ℕ) : ℤ)) ⋙
@@ -100,14 +100,14 @@ subset, so that the cone is pure
       rw [Module.finrank_prod, hE, add_assoc]
     let := ContinuousLinearMap.prodHalfSpaceChartedSpace F f M
     let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf' hFE (F × M)
-    have hN := isTameBoundarySubset_boundary_halfSpaceModelWithCorners (F × M) hf' hFE
-    rw [ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace F M hf] at hN
-    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (finrank ℝ F + q + 1)) (M := F × M)
-    exact (isPure_relativeConeKPresheafOf_coeOrderHom (ModuleCat.of k k) hN).isKSheaf_homology_zero⟩
+    have hN := ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace F M hf ▸
+      isTameBoundarySubset_boundary_halfSpaceModelWithCorners (F × M) hf' hFE
+    exact relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k) hN ▸
+      (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).property⟩
 
 @[simp]
-theorem prodRelativeConeHomologyZeroKSheaf_obj :
-    (prodRelativeConeHomologyZeroKSheaf k F M hf hE).obj =
+theorem prodBoundaryRelativeConeHomologyZeroKSheaf_obj :
+    (prodBoundaryRelativeConeHomologyZeroKSheaf k F M hf hE).obj =
       relativeConeKPresheafOf (ModuleCat.of k k)
           (univ ×ˢ (f.halfSpaceModelWithCorners hf).boundary M)
           (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + ((q + 1 : ℕ) : ℤ)) ⋙
@@ -131,7 +131,7 @@ theorem isIso_relativeConeOrientationLineCross_boundary :
   refine TopCat.KPresheaf.IsKSheaf.isIso_of_forall_isIso_app_singleton
     (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k) hN ▸
       (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).property)
-    (((prodRelativeConeHomologyZeroKSheaf k F M hf hE).property.pullback
+    (((prodBoundaryRelativeConeHomologyZeroKSheaf k F M hf hE).property.pullback
       (injective_zeroSectionProd F M)).comp _) _ fun x ↦ ?_
   by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
   · exact isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary k F hf hE hx
@@ -141,27 +141,29 @@ theorem isIso_relativeConeOrientationLineCross_boundary :
 K-sheaves on `M`: from the K-sheaf of `H⁰` of the relative cone of `∂M ⊆ M`
 (`SymplecticGeometry.relativeConeHomologyZeroKSheaf`, for the charts of `M` read in
 `EuclideanHalfSpace (q + 1)`) to the pullback along the zero section of the K-sheaf of `H⁰` of the
-relative cone of `univ ×ˢ ∂M ⊆ F × M` (`SymplecticGeometry.prodRelativeConeHomologyZeroKSheaf`),
-composed with the internal hom out of `L = k ⊗ o_F`. -/
-def relativeConeOrientationLineCrossKSheafIso :
+relative cone of `univ ×ˢ ∂M ⊆ F × M`
+(`SymplecticGeometry.prodBoundaryRelativeConeHomologyZeroKSheaf`), composed with the internal hom
+out of `L = k ⊗ o_F`. -/
+def relativeConeOrientationLineCrossBoundaryKSheafIso :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hE M
     relativeConeHomologyZeroKSheaf (ModuleCat.of k k)
         (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hE) ≅
       (TopCat.KSheaf.compose (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
         ((TopCat.KSheaf.pullback (zeroSectionProd F M) (injective_zeroSectionProd F M)).obj
-          (prodRelativeConeHomologyZeroKSheaf k F M hf hE)) :=
+          (prodBoundaryRelativeConeHomologyZeroKSheaf k F M hf hE)) :=
   letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hE M
   ObjectProperty.isoMk _ (eqToIso (relativeConeHomologyZeroKSheaf_obj _ _) ≪≫
     @asIso _ _ _ _ (relativeConeOrientationLineCross k F _ (q + 1))
       (isIso_relativeConeOrientationLineCross_boundary k F M hf hE))
 
-/-- The morphism of K-presheaves underlying `relativeConeOrientationLineCrossKSheafIso` is
-`relativeConeOrientationLineCross`, after the identification of the source with `H⁰` of the cone. -/
-theorem relativeConeOrientationLineCrossKSheafIso_hom_hom :
+/-- The morphism of K-presheaves underlying
+`relativeConeOrientationLineCrossBoundaryKSheafIso` is `relativeConeOrientationLineCross`, after
+the identification of the source with `H⁰` of the cone. -/
+theorem relativeConeOrientationLineCrossBoundaryKSheafIso_hom_hom :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hE M
-    (relativeConeOrientationLineCrossKSheafIso k F M hf hE).hom.hom =
+    (relativeConeOrientationLineCrossBoundaryKSheafIso k F M hf hE).hom.hom =
       eqToHom (relativeConeHomologyZeroKSheaf_obj _
           (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hE)) ≫
         relativeConeOrientationLineCross k F ((f.halfSpaceModelWithCorners hf).boundary M)
