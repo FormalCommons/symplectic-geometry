@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ToSingular.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.SimplexFamily
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Singular
 
 /-!
@@ -44,11 +45,18 @@ generator of `f` are, with the signs `(-1) ^ i`, the images of the generators of
 (`SymplecticGeometry.MFSet.chainsLof_face_simplexFacet_singular`), and the composite is natural
 in the space.
 
+Since `c f` is moreover the point in dimension zero, the composite is the chain map
+`SymplecticGeometry.MFSet.simplexFamilyChainMap` of the family `c` over `E/S¹` through `q`, and
+the homotopy `SymplecticGeometry.MFSet.simplexFamilyHomotopy`, built by acyclic models, connects
+it to the identity of the singular chains of `(X × E)/S¹`.
+
 ## Main definitions
 
 * `SymplecticGeometry.CircleMFSet.simplexFundamentalChain`: the chain of the standard simplex of a
   singular simplex of `Y.space/S¹`, for a morphism from the simplicial circle MF-set and an ordered
   triangulation of `Y.base`.
+* `SymplecticGeometry.CircleMFSet.chainsPushforwardChainsToSingularHomotopy`: the homotopy from
+  the composite, read through `simplicialChainsIso`, to the identity.
 
 ## Main results
 
@@ -63,6 +71,9 @@ in the space.
 * `SymplecticGeometry.CircleMFSet.singularChains_d_simplexFundamentalChain`: the singular
   boundary of `simplexFundamentalChain` is the alternating sum of the pushforwards along the face
   inclusions of the chains of the faces.
+* `CircleMFSet.simplicialChainsIso_inv_comp_chainsPushforward_comp_chainsToSingular`:
+  read through `simplicialChainsIso`, the composite is
+  `SymplecticGeometry.MFSet.simplexFamilyChainMap` of the chains `c f`.
 
 ## References
 
@@ -303,6 +314,63 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
     MFSet.Triangulation.chainsMap_comp_chainsToSimplicial_assoc, hnat,
     simplexFundamentalChain_def, ← Category.assoc, ← Category.assoc, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, LinearMap.comp_apply, Category.assoc]
+
+/-- **`chainsToSingular` after the pushforward from the simplicial circle MF-set is the chain map
+of the chains `c f`.** For `F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of
+`E = Y.space` as map of spaces, the inverse of `CircleMFSet.simplicialChainsIso`, followed by the
+map of equivariant chains of `F` and by `chainsToSingular τ hτ`, is the chain map
+`MFSet.simplexFamilyChainMap` of the family `c f = simplexFundamentalChain τ hτ R F f` over `E/S¹`,
+through the map `q : (X × E)/S¹ → E/S¹` of orbit spaces of the second projection. -/
+theorem simplicialChainsIso_inv_comp_chainsPushforward_comp_chainsToSingular
+    (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
+    (hF : Hom.spaceMap F = ContinuousMap.id Y.space) :
+    (simplicialChainsIso Y.hasPrincipalOrbitBundle X R).inv ≫ chainsPushforward X R F ≫
+        chainsToSingular τ hτ X R =
+      MFSet.simplexFamilyChainMap (simplexFundamentalChain τ hτ R F)
+        (Z := TopCat.of (orbitRel.Quotient Circle (X × Y.space)))
+        ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap continuous_snd)
+        (singularChains_d_simplexFundamentalChain τ hτ R F) := by
+  refine HomologicalComplex.hom_ext _ _ fun n =>
+    ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => ?_)
+  rw [chainsPushforward_comp_chainsToSingular_f_simplexChain τ hτ R F hF,
+    MFSet.simplexFamilyChainMap_f_simplexChain, one_smul, MFSet.simplexFamilyChain_def]
+
+/-- **The homotopy from `chainsToSingular` after the pushforward from the simplicial circle MF-set
+to the identity** [Pardon2016, §8.7, proof of Lemma 8.7.10]. For
+`F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y` with the identity of `E = Y.space` as map of
+spaces, a homotopy from the inverse of `CircleMFSet.simplicialChainsIso`, followed by the map of
+equivariant chains of `F` and by `chainsToSingular τ hτ`, to the identity of the singular chains
+of `(X × E)/S¹`. It is the homotopy `MFSet.simplexFamilyHomotopy` of the chains
+`c f = simplexFundamentalChain τ hτ R F f` over `E/S¹`, through the map `q : (X × E)/S¹ → E/S¹` of
+orbit spaces of the second projection, transported along
+`CircleMFSet.simplicialChainsIso_inv_comp_chainsPushforward_comp_chainsToSingular`.
+-/
+def chainsPushforwardChainsToSingularHomotopy (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
+    (hF : Hom.spaceMap F = ContinuousMap.id Y.space) :
+    Homotopy ((simplicialChainsIso Y.hasPrincipalOrbitBundle X R).inv ≫ chainsPushforward X R F ≫
+        chainsToSingular τ hτ X R)
+      (𝟙 ((singularChains R).obj (TopCat.of (orbitRel.Quotient Circle (X × Y.space))))) :=
+  (Homotopy.ofEq
+    (simplicialChainsIso_inv_comp_chainsPushforward_comp_chainsToSingular τ hτ R F hF)).trans
+      (MFSet.simplexFamilyHomotopy _ _ _ (simplexFundamentalChain_zero τ hτ R F))
+
+/-- The components of `SymplecticGeometry.CircleMFSet.chainsPushforwardChainsToSingularHomotopy`
+are those of `MFSet.simplexFamilyHomotopy` of the chains `c f = simplexFundamentalChain τ hτ R F f`
+through `q : (X × E)/S¹ → E/S¹`; on a singular simplex `φ` they are the pushforward along `φ` of
+the chain `h (q ∘ φ)` of `MFSet.simplexHomotopyGen`
+(`SymplecticGeometry.MFSet.simplexFamilyHomotopy_hom_simplexChain`). -/
+@[simp]
+theorem chainsPushforwardChainsToSingularHomotopy_hom
+    (F : simplicial Y.hasPrincipalOrbitBundle ⟶ Y)
+    (hF : Hom.spaceMap F = ContinuousMap.id Y.space) (i j : ℕ) :
+    (chainsPushforwardChainsToSingularHomotopy τ hτ R F hF).hom i j =
+      (MFSet.simplexFamilyHomotopy (simplexFundamentalChain τ hτ R F)
+        (Z := TopCat.of (orbitRel.Quotient Circle (X × Y.space)))
+        ((MulActionHom.snd Circle X Y.space).orbitRelQuotientContinuousMap continuous_snd)
+        (singularChains_d_simplexFundamentalChain τ hτ R F)
+        (simplexFundamentalChain_zero τ hτ R F)).hom i j := by
+  simp only [chainsPushforwardChainsToSingularHomotopy, Homotopy.trans_hom,
+    Homotopy.ofEq_hom, Pi.zero_apply, zero_add]
 
 end SymplecticGeometry.CircleMFSet
 
