@@ -151,7 +151,7 @@ defined.** Let `(f, s)` be a branch with `Z (f, s)` invertible, let `y` satisfy
 `y (inl (f, s))`.
 For `(((σ, τ), x), w)` near `(((0, 0), x₀), w₀)`, where `x₀ j = y (inr (inr j))`, the vector
 `a = C.branchCoord Z σ (f, s) w` has `a 1 ≠ 0`. -/
-theorem eventually_branchCoord_one_ne_zero {f : C.Flag} {s : Bool}
+theorem eventually_branchCoord_apply_one_ne_zero {f : C.Flag} {s : Bool}
     (hdet : (Z (f, s)).det ≠ 0) {w₀ : Fin 2 → ℂ} (hw₀ : w₀ ≠ 0)
     (hd₀ : (Matrix.of ![y (.inl (f, s)), w₀]).det = 0) :
     ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
@@ -214,7 +214,7 @@ theorem eventually_reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {
     by_cases he : (flagPoint C.data e).1 = v ∧ e ≠ (f, s)
     · exact (C.eventually_det_mulVec_ne_zero y hZ (hf e he.1 he.2)).mono fun p hp _ _ ↦ hp
     · exact Eventually.of_forall fun p h hne ↦ absurd ⟨h, hne⟩ he
-  filter_upwards [C.eventually_branchCoord_one_ne_zero y hZ hdet hw₀ hd₀, hn]
+  filter_upwards [C.eventually_branchCoord_apply_one_ne_zero y hZ hdet hw₀ hd₀, hn]
     with p h₁ hn hw
   exact C.reglueMove_eq_mkD_bubbleNode hC hv hdet hw h₁ hn
 
@@ -329,7 +329,7 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
         (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))), w₀))
       (𝓝 ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j))) := by
   convert (C.continuousWithinAt_reglueBubbleNodeParams y hv (by simp)
-    (C.eventually_branchCoord_one_ne_zero y hZ hdet hw₀ hd₀).self_of_nhds).tendsto using 2
+    (C.eventually_branchCoord_apply_one_ne_zero y hZ hdet hw₀ hd₀).self_of_nhds).tendsto using 2
   -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
   have h0 : C.branchCoord Z 0 (f, s) w₀ 0 = 0 := by
     refine (C.branchCoord_apply_zero_eq_zero_iff Z 0 (f, s) w₀).2 ?_
@@ -372,7 +372,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   have hΦ : ∀ p ∈ T, C.branchCoord Z p.1.1.1 (f, s) p.2 1 ≠ 0 →
       ContinuousWithinAt Φ T p := fun _ hp h₁ ↦
     C.continuousWithinAt_reglueBubbleNodeParams y hv hp h₁
-  have h₁ := C.eventually_branchCoord_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
+  have h₁ := C.eventually_branchCoord_apply_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
   -- The statements of `Smooth/Plumbing/Branch.lean` on `C.bubbleNode f`.
   have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
   have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)

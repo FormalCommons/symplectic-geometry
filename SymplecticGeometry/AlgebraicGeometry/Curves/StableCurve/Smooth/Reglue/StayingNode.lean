@@ -15,12 +15,11 @@ import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 Let `C` be a tree of spheres with matrices `Z e` of Möbius coordinates at the branches `e` of its
 nodes, node positions `σ` and gluing parameters `τ`. At a branch `e` on a component `v`, write
-`a = C.branchCoord Z σ e w` for homogeneous coordinates `w` on `v`. The
-determinant of the matrix with rows `Z e *ᵥ ![σ e, 1]` and `w` is `-a 0`
-(`TreeCurve.branchCoord_apply_zero`), so where `a 0 = 0` and the node of `e`
-stays (`τ e.1 = 0`) the extra point `w` is at a node that stays
-(`TreeCurve.isAtStayingNode_of_branchCoord_eq_zero`). In the coordinate `u = a 0 / a 1` of
-the plumbing relation, this is the case `u = 0` at a node that stays.
+`a = C.branchCoord Z σ e w` for homogeneous coordinates `w` on `v`. The determinant of the
+matrix with rows `Z e *ᵥ ![σ e, 1]` and `w` is `-a 0` (`TreeCurve.branchCoord_apply_zero`), so
+where `a 0 = 0` and the node of `e` stays (`τ e.1 = 0`) the extra point `w` is at a node that
+stays (`TreeCurve.isAtStayingNode_of_branchCoord_apply_zero_eq_zero`). In the coordinate
+`u = a 0 / a 1` of the plumbing relation, this is the case `u = 0` at a node that stays.
 
 For coordinates `y` of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`
 and `y (inl e) = Z e *ᵥ ![0, 1]`, the moved flag points `Z e *ᵥ ![σ e, 1]` of distinct branches
@@ -73,7 +72,7 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 /-- At a branch `e` on `v` whose node stays (`τ e.1 = 0`), if
 `a = C.branchCoord Z σ e w` has `a 0 = 0`, then the extra point `w` is at a node
 that stays. -/
-theorem isAtStayingNode_of_branchCoord_eq_zero
+theorem isAtStayingNode_of_branchCoord_apply_zero_eq_zero
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
     {τ : C.Flag → ℂ} {v : C.V} {w : Fin 2 → ℂ} {e : (serreGraph C.data).E}
     (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 = 0)
