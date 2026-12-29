@@ -258,7 +258,8 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     -- Not `ContinuousMap.subtypeVal _` either: then no `ChartedSpace E` instance is found on
     -- its domain.
     (j := ⟨Subtype.val, continuous_subtypeVal⟩) _
-    (φ := fun x ↦ ContinuousLinearEquiv.refl ℝ (L x)) ?_ (fun x ↦ ?_) _ ht (fun _ ↦ rfl) y
+    (φ := fun x ↦ ContinuousLinearEquiv.refl ℝ (L x)) ?_ (fun x ↦ ?_) _ ht
+    (fun _ ↦ sectionPullback_apply _ _ _) y
   · exact (Pullback.continuous_lift F L i₁).comp (Pullback.continuous_lift F _ _)
   · rw [pullback_apply, pullback_apply, ContinuousLinearEquiv.toLinearEquiv_refl]
     exact Equiv.congr_fun (Orientation.map_refl _) _
