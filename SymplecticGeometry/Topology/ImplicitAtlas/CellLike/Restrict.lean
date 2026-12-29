@@ -440,7 +440,7 @@ def restrictRegLocusOrientationSheafIso :
   letI := (σ.restrictAtlas s).regLocusChartedSpace I
   (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafPushforwardIsoOfHomeomorph k
     (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))
-    (by rw [finrank_ulift, finrank_euclideanSpace_fin, regLocusDim_def])
+    (by rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def])
     (σ.restrictRegLocusHomeomorph I s)
 
 theorem restrictRegLocusOrientationSheafIso_def :
@@ -448,7 +448,7 @@ theorem restrictRegLocusOrientationSheafIso_def :
       letI := (σ.restrictAtlas s).regLocusChartedSpace I
       (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafPushforwardIsoOfHomeomorph k
         (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim I))
-        (by rw [finrank_ulift, finrank_euclideanSpace_fin, regLocusDim_def])
+        (by rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def])
         (σ.restrictRegLocusHomeomorph I s) :=
   (rfl)
 
@@ -533,10 +533,7 @@ theorem pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom
     (Sheaf.pushforwardSheafComposeIso
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom
-        ((Sheaf.pullback (ModuleCat.{u} k)
-          (ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))).obj
-          (orientationSheaf k ((σ.restrictAtlas s).regLocus J)
-            (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim J))))).inv ≫
+        ((σ.restrictAtlas s).regLocusSliceOrientationSheaf k h)).inv ≫
       (sheafCompose _
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
@@ -561,7 +558,7 @@ theorem pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom
       Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ (Fin ((σ.restrictAtlas s).regLocusDim K)))) =
         Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
           (Fin (dim s + ∑ α ∈ K, (Module.finrank ℝ (E α) : ℤ)).toNat))) := fun K ↦ by
-    rw [finrank_ulift, finrank_ulift, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin,
+    rw [Module.finrank_ulift_euclideanSpace_fin, Module.finrank_ulift_euclideanSpace_fin,
       regLocusDim_def]
   -- the naturality of the slice comparisons along `φ_J`, `φ_C` and `φ_I`
   open IsNormalCoordinate in
