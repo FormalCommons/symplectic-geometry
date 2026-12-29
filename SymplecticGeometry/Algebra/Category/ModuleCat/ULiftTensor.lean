@@ -93,14 +93,14 @@ theorem hom_one_ulift :
 
 /-- The right unit law of the product `a ⊗ b ↦ a * b` of `ULift R`: the product of `a` with the
 unit `ULift.up 1` on the right is `a`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem whiskerLeft_one_ulift_uliftTensorSelfIso_hom :
     of R (ULift.{u} R) ◁ η[of R (ULift.{u} R)] ≫ (uliftTensorSelfIso R).hom = (ρ_ _).hom :=
   MonObj.mul_one _
 
 /-- The left unit law of the product `a ⊗ b ↦ a * b` of `ULift R`: the product of the unit
 `ULift.up 1` with `a` on the left is `a`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem one_ulift_whiskerRight_uliftTensorSelfIso_hom :
     η[of R (ULift.{u} R)] ▷ of R (ULift.{u} R) ≫ (uliftTensorSelfIso R).hom = (λ_ _).hom :=
   MonObj.one_mul _
@@ -115,7 +115,7 @@ instance instIsCommMonObjULift : IsCommMonObj (of R (ULift.{u} R)) where
 
 /-- The product `a ⊗ b ↦ a * b` of `ULift R` is commutative: preceded by the braiding it is
 unchanged. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem braiding_uliftTensorSelfIso_hom :
     (β_ _ _).hom ≫ (uliftTensorSelfIso R).hom = (uliftTensorSelfIso R).hom :=
   IsCommMonObj.mul_comm _
