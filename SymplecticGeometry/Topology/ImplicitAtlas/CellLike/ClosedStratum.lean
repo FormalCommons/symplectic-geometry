@@ -8,7 +8,6 @@ module
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
 public import TauCeti.Topology.Category.TopCat.Subspace
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # The closed strata of the regular loci of a cell-like stratified atlas
@@ -27,9 +26,8 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   `dim t = dim s + 1`, the interior `Y_I^s ∖ ∂Y_I^s` is open in `∂Y_I^t`
   (`isOpen_regStratumIic_diff_regStratumIio`). Since `∂Y_I^t` is a manifold of dimension
   `dim t + m_I - 1 = dim s + m_I` without boundary, this is the invariance of domain statement
-  `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`; it needs only a preorder on
-  `S`, unlike `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`, whose proof the
-  proof here adapts.
+  `TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`; it needs only a preorder on `S`, unlike
+  `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`.
 * `regStratumBoundaryMap I k hst hdim`: the boundary map of Pardon's square for condition 3 of
   Definition 6.1.6, a morphism from the inverse image along `Y_I^s → Y_I^t` of the orientation
   sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is the inverse image along
@@ -122,13 +120,7 @@ theorem isOpen_regStratumIic_diff_regStratumIio (hst : s < t) (hdim : dim t = di
       (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) := by
     convert (σ.isManifoldBoundaryPair_regStratumIic I t).boundary using 1
     omega
-  refine isOpen_iff_mem_nhds.2 fun z hz ↦ ?_
-  rw [mem_nhds_subtype_iff_nhdsWithin]
-  have hnhds := (hS.notMem_and_diff_mem_nhdsWithin hT hz.1 hz.2
-    (Filter.mem_of_superset self_mem_nhdsWithin (regStratumIic_subset_regStratumIio hst))).2
-  refine Filter.mem_of_superset (Filter.inter_mem self_mem_nhdsWithin hnhds) ?_
-  rintro y ⟨hyt, hy⟩
-  exact ⟨⟨y, hyt⟩, hy, rfl⟩
+  exact hS.isOpen_preimage_diff hT (regStratumIic_subset_regStratumIio hst)
 
 variable (I) (k : Type u) [Ring k]
 

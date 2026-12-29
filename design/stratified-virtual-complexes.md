@@ -176,8 +176,8 @@ part adds these.
   isomorphism is the one between sheaves on the empty space. For $s<t$
   with $\dim t=\dim s+1$, $Y_I^s$ lies in $\partial Y_I^t$, a manifold of
   the same dimension $\dim s+m_I$ with empty boundary, in which the interior
-  $Y_I^s\setminus\partial Y_I^s$ is open (Tau Ceti's
-  `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`). A manifold `(Y, B)` of
+  $Y_I^s\setminus\partial Y_I^s$ is open
+  (`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`). A manifold `(Y, B)` of
   dimension `n` inside a manifold `N` of dimension `n` without boundary,
   with `Y ∖ B` open in `N`, has a restriction map
   `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from the

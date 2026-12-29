@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 import TauCeti.Geometry.Manifold.Boundary.Model
+import TauCeti.Topology.Stratification.Dimension
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -25,6 +26,13 @@ coordinate `x₀` (`EuclideanHalfSpace.boundaryProj`) turns its restriction to `
 A manifold with boundary is a `T₁` space (`TauCeti.IsManifoldBoundaryPair.t1Space`), since every
 point has a chart into a `T₁` space; it need not be Hausdorff. When `Y` is Hausdorff, so is `B`
 (`TauCeti.IsManifoldBoundaryPair.t2Space_boundary`).
+
+If `(Y₁, B₁)` and `(Y₂, B₂)` are manifolds with boundary of the same dimension and `Y₁ ⊆ Y₂`, then
+the manifold interior `Y₁ \ B₁` is open in `Y₂`
+(`TauCeti.IsManifoldBoundaryPair.isOpen_preimage_diff`). This is invariance of domain, in the
+pointwise form `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`, read in the
+subspace `Y₂` as in the proof of Tau Ceti's
+`TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`.
 
 When `B` is the boundary of a manifold with boundary filling the whole space `X`, every point of
 `B` has a local collar inside any given neighbourhood
@@ -106,6 +114,16 @@ theorem t1Space (h : IsManifoldBoundaryPair Y B n) : T1Space Y := by
 /-- The boundary of a Hausdorff manifold with boundary is Hausdorff. -/
 theorem t2Space_boundary [T2Space Y] (h : IsManifoldBoundaryPair Y B n) : T2Space B :=
   (Topology.IsEmbedding.inclusion h.subset).t2Space
+
+/-- **The interior of a manifold with boundary is open in a manifold of the same dimension.** If
+`(Y₁, B₁)` and `(Y₂, B₂)` are topological manifolds with boundary of the same dimension `n` and
+`Y₁ ⊆ Y₂`, then `Y₁ \ B₁` is open in the subspace `Y₂`. -/
+theorem isOpen_preimage_diff {Y₁ B₁ Y₂ B₂ : Set X} (h₁ : IsManifoldBoundaryPair Y₁ B₁ n)
+    (h₂ : IsManifoldBoundaryPair Y₂ B₂ n) (hY : Y₁ ⊆ Y₂) :
+    IsOpen ((↑) ⁻¹' (Y₁ \ B₁) : Set Y₂) :=
+  isOpen_iff_mem_nhds.2 fun _ hz ↦ preimage_coe_mem_nhds_subtype.2
+    (h₁.notMem_and_diff_mem_nhdsWithin h₂ hz.1 hz.2
+      (Filter.mem_of_superset self_mem_nhdsWithin hY)).2
 
 end IsManifoldBoundaryPair
 
