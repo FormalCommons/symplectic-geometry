@@ -100,7 +100,7 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet_of_mem_regluePlumb
   by_cases hwT : w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v
   · exact hM v w hw hwT hns z hz
   obtain ⟨e, w', hv, hτ₀, hr, hw', -, hn', hw'T⟩ := hE v w hwP hwT
-  have hz' := (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
+  have hz' := C.marking.nonempty_compl_specialPoints ((serreGraph C.data).tgt e)
   obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
   rw [C.reglueMoveCrossRatios_eq_of_branch hv rfl hz hz'.some_mem y Z p.1.1 p.1.2 p.2 hτ₀
     (hdet _) (hdet _) h1 h1' h]

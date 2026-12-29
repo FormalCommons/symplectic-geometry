@@ -80,6 +80,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   `TauCeti.localHomologyPointClass_coefficient_naturality` from the pairs `(M, M ∖ S)` to any
   pair, and is proved from Tau Ceti's `TauCeti.singularHomology₀Section_coefficient_naturality`
   and `TopPair.singularHomologyπFst_coefficient_naturality`.
+* `TopPair.quasiIso_singularChainComplexMap_iff`: a map of pairs induces a quasi-isomorphism of
+  relative singular chains exactly when it induces isomorphisms on relative homology in every
+  degree.
 * `TopPair.excisionMap_fst`: the ambient map of the excision map is the inclusion of `A`.
 * `TopPair.codRestrict_comp_ofSubset_map`: the corestriction of a map to `A`, followed by the
   embedding of the subspace of `(X, A)`, is the map.
@@ -341,6 +344,12 @@ lemma chainComplexMap_tensorHom_comp_singularChainComplexπOfSubset_eq_zero
     · exact Or.inr (h ⟨z.2, rfl⟩))
 
 variable [CategoryWithHomology C]
+
+/-- A map of pairs `f` induces a quasi-isomorphism of relative singular chains with coefficients
+in `R` if and only if it induces isomorphisms on relative singular homology in every degree. -/
+theorem quasiIso_singularChainComplexMap_iff {P Q : TopPair.{w}} (f : P ⟶ Q) :
+    QuasiIso (singularChainComplexMap f R) ↔ ∀ n, IsIso (TopPair.singularHomologyMap f R n) :=
+  (quasiIso_iff _).trans <| forall_congr' fun n ↦ quasiIsoAt_iff_isIso_homologyMap _ n
 
 section Fst
 
