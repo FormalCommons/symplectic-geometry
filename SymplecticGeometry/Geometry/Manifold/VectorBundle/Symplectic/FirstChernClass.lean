@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.Topology.VectorBundle.Complex.FirstChernClass
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.ComplexStructure.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Symplectic.Classification
+import SymplecticGeometry.Topology.ContinuousMap.Defs
 import TauCeti.Topology.VectorBundle.Complex.Conjugation
+import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.ComplexStructure
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Conjugate
 
 /-!
@@ -70,7 +72,8 @@ theorem firstChernClass_pullback {EN HN : Type*} {N : Type} [NormedAddCommGroup 
       TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass f)) 2
         (firstChernClass G J.toContinuousComplexStructure.Fiber) := by
   rw [toContinuousComplexStructure_pullback,
-    TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback]
+    TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback_fiber G G,
+    ← ContinuousMap.ofClass_def]
 
 /-- **Transport does not change the first Chern class.** The transport `Φ ∘ J ∘ Φ⁻¹` of a complex
 structure `J` along an isomorphism `Φ : V ≃ V₂` of vector bundles, whose map of total spaces is

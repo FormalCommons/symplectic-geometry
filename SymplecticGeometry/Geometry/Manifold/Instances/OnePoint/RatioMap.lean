@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.TwistCore
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Topology
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Basic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Topology.VectorBundle.ZeroSection
 import TauCeti.Geometry.Manifold.ContMDiffMap.Basic
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Prod
 import TauCeti.Geometry.Manifold.VectorBundle.Section.FrameCover
@@ -97,7 +97,7 @@ theorem equivProjectivization_symm_mk_eventuallyEq_coe_div (hst : ∀ y, ![s y, 
     (hx : t x ≠ 0) :
     (fun y ↦ (equivProjectivization ℂ).symm (Projectivization.mk ℂ ![s y, t y] (hst y))) =ᶠ[𝓝 x]
       (↑) ∘ fun y ↦ s y / t y := by
-  filter_upwards [VectorBundle.eventually_ne_zero ℂ (b := id) ht hx] with y hy
+  filter_upwards [ContinuousAt.eventually_section_ne_zero ℂ ht hx] with y hy
   exact equivProjectivization_symm_mk_of_ne_zero (hst y) hy
 
 /-- Near a point where the section `s` of `𝒪(k)`, continuous there, does not vanish,
@@ -108,7 +108,7 @@ theorem equivProjectivization_symm_mk_eventuallyEq_invChart_symm_div
     (hx : s x ≠ 0) :
     (fun y ↦ (equivProjectivization ℂ).symm (Projectivization.mk ℂ ![s y, t y] (hst y))) =ᶠ[𝓝 x]
       invChart.symm ∘ fun y ↦ t y / s y := by
-  filter_upwards [VectorBundle.eventually_ne_zero ℂ (b := id) hs hx] with y hy
+  filter_upwards [ContinuousAt.eventually_section_ne_zero ℂ hs hx] with y hy
   exact equivProjectivization_symm_mk_eq_invChart_symm (hst y) hy
 
 /-- In a trivialization of `𝒪(k)`, over a point of its base set, the coordinates of two vectors
