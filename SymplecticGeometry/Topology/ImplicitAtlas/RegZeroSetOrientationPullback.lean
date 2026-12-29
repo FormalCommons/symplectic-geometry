@@ -62,7 +62,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopCat SymplecticGeometry Set
+open CategoryTheory TopCat SymplecticGeometry
 open scoped TensorProduct
 
 universe w
