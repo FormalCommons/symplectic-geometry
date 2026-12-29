@@ -676,7 +676,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 variable (k : Type w) [CommRing k]
 
 /-- **The orientation sheaf of `X_I^reg` restricted to the regular zero set** `Z_I`: the
-pullback (`CategoryTheory.Sheaf.pullback`) of the orientation sheaf of `X_I^reg` along the
+pullback (`TopCat.Sheaf.pullback`) of the orientation sheaf of `X_I^reg` along the
 inclusion `Z_I → X_I^reg`. -/
 -- Exposed: the equivariant structures below have the pullback in their types, and their
 -- statements and those of later files see this sheaf as that pullback.
