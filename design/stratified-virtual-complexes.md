@@ -104,7 +104,7 @@ part adds these.
   infinite poset Tau Ceti's condition is the weaker one; the plan's atlases
   have finite posets, and `ERRATA.md` records the difference.
 - **The lines are ungraded.** A line $\mathfrak o_s$ is a free `ℤ`-module of
-  rank one (`Module.Free ℤ`, `Module.finrank ℤ = 1`), with no parity; the
+  rank one (`Module.Invertible ℤ`, so `Module.Free ℤ` and `Module.finrank ℤ = 1`), with no parity; the
   coboundaries are linear isomorphisms. The plan, like Pardon, gives the
   lines parities and odd coboundaries; it writes no sign in the differential
   of the stratified complex, but its odd coboundaries give Pardon's.
@@ -193,7 +193,7 @@ part adds these.
   inverse image along $Y_I^s\to\partial Y_I^t$ of
   `orientationSheafBoundaryIso` of $Y_I^t$, followed by
   `orientationSheafRestrictMap`. `normalIso_coboundary` says that
-  `normalIso I s` is the composite of `ihom` of the coboundary
+  `normalIso I s` is $(-1)^{m_I}$ times the composite of `ihom` of the coboundary
   (identifying the sources over $k\otimes\mathfrak o_s$ and
   $k\otimes\mathfrak o_t$), the inverse image of `normalIso I t` along
   $Y_I^s\to Y_I^t$, and `regStratumBoundaryMap I k hst hdim`; so only the boundary
@@ -334,7 +334,7 @@ Under `Topology/ImplicitAtlas/`:
 - `CellLike/Orientation.lean`. The structure
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
   over a commutative ring `k`,
-  with fields `line : S → ModuleCat ℤ`, `free_line`, `finrank_line`,
+  with fields `line : S → ModuleCat ℤ`, `invertible_line`,
   `coboundary` (for `s < t` with `dim t = dim s + 1`, an isomorphism
   `line s ≅ line t`), `normalIso` (for each `I` and `s`, the isomorphism of
   sheaves of `k`-modules of condition 3 on `σ.regStratumIic I s`, in the

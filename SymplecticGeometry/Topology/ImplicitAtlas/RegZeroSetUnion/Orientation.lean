@@ -195,7 +195,7 @@ theorem isHom_regZeroSetInlOrientationIso_hom (I : Finset A) :
       (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I).hom := by
   rw [regZeroSetInlOrientationIso_def]
   exact 𝒜₁.isHom_regZeroSetOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
-    (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I)
+    (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I)
 
 /-- **The orientation sheaves of the regular zero sets of a union, on the second summand.** The
 pullback, along the open embedding `regZeroSetInr : Z₂_I → Z_I`, of the restriction
@@ -234,7 +234,7 @@ theorem isHom_regZeroSetInrOrientationIso_hom (I : Finset A) :
       (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I).hom := by
   rw [regZeroSetInrOrientationIso_def]
   exact 𝒜₂.isHom_regZeroSetOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
-    (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I)
+    (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I)
 
 /-! ### The twisted sheaves on the regular zero sets -/
 
@@ -273,7 +273,7 @@ theorem isHom_regZeroSetInlTwistedOrientationIso_hom (I : Finset A) :
       (𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I).hom := by
   rw [regZeroSetInlTwistedOrientationIso_def]
   exact 𝒜₁.isHom_regZeroSetTwistedOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
-    (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I)
+    (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I)
 
 /-- **The twisted orientation sheaves of the regular zero sets of a union, on the second
 summand.** The pullback along `regZeroSetInr : Z₂_I → Z_I` of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨`
@@ -310,7 +310,7 @@ theorem isHom_regZeroSetInrTwistedOrientationIso_hom (I : Finset A) :
       (𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I).hom := by
   rw [regZeroSetInrTwistedOrientationIso_def]
   exact 𝒜₂.isHom_regZeroSetTwistedOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
-    (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I)
+    (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I)
 
 end CommRing
 
