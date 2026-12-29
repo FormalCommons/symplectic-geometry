@@ -293,18 +293,10 @@ theorem ofHomogeneous_eq_ofHomogeneous_mulVec_iff {w : Fin 2 → K} (hZ : (Z e).
     (hw : w ≠ 0) (u : K) :
     OnePoint.ofHomogeneous w = OnePoint.ofHomogeneous (Z e *ᵥ ![σ e + u, 1]) ↔
       C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchAffineCoord Z σ e w = u := by
-  have hA : (Z e * !![1, σ e; 0, 1]).det ≠ 0 :=
-    (Matrix.det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
-  have hv : (![u, 1] : Fin 2 → K) ≠ 0 := fun h ↦ one_ne_zero (congrFun h 1)
-  rw [← Matrix.mul_affine_mulVec_vecCons_one, eq_comm, OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
-    (fun h ↦ hv (Matrix.eq_zero_of_mulVec_eq_zero hA h)) hw,
-    Matrix.det_of_mulVec_eq_det_of_adjugate_mulVec,
-    ← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hv (Matrix.adjugate_mulVec_ne_zero hA hw),
-    OnePoint.ofHomogeneous_vecCons_one, ← branchCoord_def, branchAffineCoord_def]
-  by_cases h₁ : C.branchCoord Z σ e w 1 = 0
-  · simp [OnePoint.ofHomogeneous_def, h₁, OnePoint.coe_projDiv_coe_zero]
-  · rw [OnePoint.ofHomogeneous_eq_coe_div h₁, OnePoint.coe_eq_coe, eq_comm]
-    exact (and_iff_right h₁).symm
+  rw [eq_comm, OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
+    (fun h ↦ one_ne_zero (congrFun (Matrix.eq_zero_of_mulVec_eq_zero hZ h) 1)) hw,
+    Matrix.det_of_mulVec_eq_zero_iff hZ (σ e) (σ e + u) hw, ← branchCoord_def,
+    branchAffineCoord_def, add_right_inj, eq_comm]
 
 /-- The affine coordinate at a branch is continuous in the node positions and in `w` at each
 point where the second coordinate at the branch is nonzero. -/
