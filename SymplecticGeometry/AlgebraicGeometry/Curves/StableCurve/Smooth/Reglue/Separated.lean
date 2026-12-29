@@ -87,6 +87,7 @@ theorem thick_or_thick_of_regluePlumbingRel
       ‖τ e.1‖ * ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ ^ 2 ≤
         ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0‖ ^ 2 := by
   obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
+  simp only [branchAffineCoord_def] at h
   set a := C.branchCoord Z σ e w
   set a' := C.branchCoord Z σ ((serreGraph C.data).rev e) w'
   have hn : ‖a 0 / a 1‖ * ‖a' 0 / a' 1‖ = ‖τ e.1‖ := by rw [← norm_mul, h]
@@ -186,10 +187,11 @@ private theorem not_isAtStayingNode_and_thick_of_changeMatrix
         (‖C.changeMatrix (Z := Z) σ e e₂ 0 1‖ - ‖C.changeMatrix (Z := Z) σ e e₂ 0 0‖) ^ 2)
     {v : C.V} {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0)
     {w : Fin 2 → ℂ} (h1 : C.branchCoord Z σ e w 1 ≠ 0)
-    (hu : ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1) :
+    (hu : ‖C.branchAffineCoord Z σ e w‖ < 1) :
     ¬ C.IsAtStayingNode Z σ τ v w ∧ ∀ e₂ : (serreGraph C.data).E, (flagPoint C.data e₂).1 = v →
       e₂ ≠ e → ‖τ e₂.1‖ * ‖C.branchCoord Z σ e₂ w 1‖ ^ 2 ≤ ‖C.branchCoord Z σ e₂ w 0‖ ^ 2 ∧
         C.branchCoord Z σ e₂ w 0 ≠ 0 := by
+  rw [branchAffineCoord_def] at hu
   set a := C.branchCoord Z σ e w
   have ha1 : 0 < ‖a 1‖ := norm_pos_iff.2 h1
   have ha : ‖a 0‖ ≤ ‖a 1‖ := by

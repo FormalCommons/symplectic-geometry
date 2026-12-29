@@ -133,13 +133,13 @@ theorem zero_notMem_regluePlumbedDomain {e : (serreGraph C.data).E}
   C.ne_zero_of_mem_regluePlumbedDomain hw he hτ (by simp)
 
 /-- In the plumbed domain, at a branch `e` on `v` whose node is glued and where `a 1 ≠ 0`, for
-`a = C.branchCoord Z σ e w`, the point `σ e + u`, `u = a 0 / a 1`, of `w` in
-the coordinate of `e` satisfies `‖τ e.1‖ < ‖u‖`. -/
+`a = C.branchCoord Z σ e w`, the point `σ e + u`, for the affine coordinate `u = a 0 / a 1`
+(`TreeCurve.branchAffineCoord`), of `w` in the coordinate of `e` satisfies `‖τ e.1‖ < ‖u‖`. -/
 theorem lt_norm_div_of_mem_regluePlumbedDomain (hw : w ∈ C.regluePlumbedDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0)
     (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
-    ‖τ e.1‖ < ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ := by
-  rw [norm_div, lt_div_iff₀ (norm_pos_iff.2 h₁)]
+    ‖τ e.1‖ < ‖C.branchAffineCoord Z σ e w‖ := by
+  rw [branchAffineCoord_def, norm_div, lt_div_iff₀ (norm_pos_iff.2 h₁)]
   exact hw e he hτ
 
 /-- **A plumbed point at no node that stays lies outside every core of its component.** If `w`

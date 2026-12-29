@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.GroupWithZero
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
@@ -34,6 +35,10 @@ This file goes on from there:
 * the coordinates `TreeCurve.branchCoord C Z σ e w` of `w` at the branch `e`, for the matrices
   `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`, with their
   homogeneity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
+* the affine coordinate `TreeCurve.branchAffineCoord C Z σ e w`, the quotient of the two
+  coordinates at `e`, with its continuity where the second coordinate is nonzero
+  (`TreeCurve.continuousAt_branchAffineCoord`) and the coordinates at `e` in terms of it
+  (`TreeCurve.branchCoord_eq_smul_branchAffineCoord`);
 * for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
   the branch matrices, their transition matrices, the vectors of the marks and the denominators
   of their cross ratios are polynomial in `σ`, `τ` and the entries of `Z`
@@ -122,6 +127,8 @@ coordinates are Möbius maps.
 
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCoord`: the coordinates of a vector at a branch,
   for coordinate matrices moved by node positions.
+* `SymplecticGeometry.StableCurve.TreeCurve.branchAffineCoord`: the affine coordinate of a vector
+  at a branch.
 * `SymplecticGeometry.StableCurve.TreeCurve.movedCoordMatrixPoly`: the moved coordinate matrices
   over the polynomial ring of the parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCrossRatios`: the cross ratios of the marks on
@@ -214,6 +221,67 @@ theorem continuous_branchCoord [TopologicalSpace R] [IsTopologicalRing R] {X : T
   fun_prop
 
 end BranchCoord
+
+/-! ### The affine coordinate at a branch -/
+
+section BranchAffineCoord
+
+variable {K : Type*} [Field K]
+
+/-- **The affine coordinate of `w` at the branch `e`**: the quotient `a 0 / a 1` of the entries
+of `a = C.branchCoord Z σ e w`. Where `a 1 ≠ 0` and `Z e` is invertible, the point of `w` is
+`σ e + C.branchAffineCoord Z σ e w` in the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`
+(`TreeCurve.branchCoord_eq_smul_branchAffineCoord`); where `a 1 = 0` it is `0`. -/
+def branchAffineCoord (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K)
+    (σ : (serreGraph C.data).E → K) (e : (serreGraph C.data).E) (w : Fin 2 → K) : K :=
+  C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1
+
+/-- The definition of the affine coordinate at a branch. -/
+theorem branchAffineCoord_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K)
+    (σ : (serreGraph C.data).E → K) (e : (serreGraph C.data).E) (w : Fin 2 → K) :
+    C.branchAffineCoord Z σ e w = C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 :=
+  (rfl)
+
+variable (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K) (σ : (serreGraph C.data).E → K)
+  (e : (serreGraph C.data).E)
+
+/-- The affine coordinate at a branch does not change when `w` is scaled by a nonzero number. -/
+theorem branchAffineCoord_smul {c : K} (hc : c ≠ 0) (w : Fin 2 → K) :
+    C.branchAffineCoord Z σ e (c • w) = C.branchAffineCoord Z σ e w := by
+  simp only [branchAffineCoord_def, branchCoord_smul, Pi.smul_apply, smul_eq_mul,
+    mul_div_mul_left _ _ hc]
+
+/-- Where the second coordinate at the branch vanishes, the affine coordinate is `0`. -/
+theorem branchAffineCoord_of_apply_one_eq_zero {w : Fin 2 → K}
+    (h₁ : C.branchCoord Z σ e w 1 = 0) : C.branchAffineCoord Z σ e w = 0 := by
+  rw [branchAffineCoord_def, h₁, div_zero]
+
+/-- Where the second coordinate at the branch is nonzero, the affine coordinate vanishes exactly
+when the first coordinate does. -/
+theorem branchAffineCoord_eq_zero_iff {w : Fin 2 → K} (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
+    C.branchAffineCoord Z σ e w = 0 ↔ C.branchCoord Z σ e w 0 = 0 := by
+  rw [branchAffineCoord_def, div_eq_zero_iff, or_iff_left h₁]
+
+/-- Where the second coordinate at the branch is nonzero, the coordinates at the branch are that
+coordinate times `![u, 1]`, for the affine coordinate `u`. -/
+theorem branchCoord_eq_smul_branchAffineCoord {w : Fin 2 → K}
+    (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
+    C.branchCoord Z σ e w = C.branchCoord Z σ e w 1 • ![C.branchAffineCoord Z σ e w, 1] := by
+  ext i
+  fin_cases i <;> simp [branchAffineCoord_def, mul_div_cancel₀ _ h₁]
+
+/-- The affine coordinate at a branch is continuous in the node positions and in `w` at each
+point where the second coordinate at the branch is nonzero. -/
+theorem continuousAt_branchAffineCoord [TopologicalSpace K] [IsTopologicalRing K]
+    [ContinuousInv₀ K] {X : Type*} [TopologicalSpace X] {σ : X → (serreGraph C.data).E → K}
+    {w : X → Fin 2 → K} (hσ : Continuous σ) (hw : Continuous w) {x : X}
+    (h₁ : C.branchCoord Z (σ x) e (w x) 1 ≠ 0) :
+    ContinuousAt (fun x ↦ C.branchAffineCoord Z (σ x) e (w x)) x := by
+  simp only [branchAffineCoord_def]
+  have ha (i : Fin 2) : Continuous fun x ↦ C.branchCoord Z (σ x) e (w x) i := by fun_prop
+  exact (ha 0).continuousAt.div (ha 1).continuousAt h₁
+
+end BranchAffineCoord
 
 /-! ### Polynomial dependence on the parameters -/
 

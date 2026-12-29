@@ -84,23 +84,20 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 /-- **The plumbing relation at the node of a branch**, in the coordinates of the regluing. For a
 branch `e`, with `a = C.branchCoord Z σ e w` and
 `a' = C.branchCoord Z σ e.rev w'`, the coordinates `w` on the component of
-`e` and `w'` on the component of `e.rev` are related when `a 1 ≠ 0`, `a' 1 ≠ 0`, and
-`u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
-`u = 0` and `u' = 0` when `τ e.1 = 0`. -/
+`e` and `w'` on the component of `e.rev` are related when `a 1 ≠ 0`, `a' 1 ≠ 0`, and the affine
+coordinates `u = a 0 / a 1` and `u' = a' 0 / a' 1` (`TreeCurve.branchAffineCoord`) satisfy
+`‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with `u = 0` and `u' = 0` when `τ e.1 = 0`. -/
 def RegluePlumbingRel (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (e : (serreGraph C.data).E)
     (w w' : Fin 2 → ℂ) : Prop :=
   C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
-    ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
-    ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-      C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
-    C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
-      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
+    ‖C.branchAffineCoord Z σ e w‖ < 1 ∧
+    ‖C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w'‖ < 1 ∧
+    C.branchAffineCoord Z σ e w *
+      C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = τ e.1 ∧
     (τ e.1 = 0 →
-      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0)
+      C.branchAffineCoord Z σ e w = 0 ∧
+        C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = 0)
 
 /-- The definition of the plumbing relation at the node of a branch. -/
 theorem regluePlumbingRel_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
@@ -109,16 +106,13 @@ theorem regluePlumbingRel_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin
     C.RegluePlumbingRel Z σ τ e w w' ↔
       C.branchCoord Z σ e w 1 ≠ 0 ∧
       C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
-      ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
-      ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
-      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
-        (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
+      ‖C.branchAffineCoord Z σ e w‖ < 1 ∧
+      ‖C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w'‖ < 1 ∧
+      C.branchAffineCoord Z σ e w *
+        C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = τ e.1 ∧
       (τ e.1 = 0 →
-        C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
-          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-            C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0) :=
+        C.branchAffineCoord Z σ e w = 0 ∧
+          C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = 0) :=
   Iff.rfl
 
 /-- **The plumbing relation is symmetric**: `w` and `w'` are related at the node of `e` exactly
@@ -151,10 +145,11 @@ theorem regluePlumbingRel_mulVec_vecCons_div
     (hT : ‖C.branchCoord Z σ e w 0‖ ^ 2 < ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ ^ 2) :
     C.RegluePlumbingRel Z σ τ e w
       ((Z ((serreGraph C.data).rev e) * !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ
-        ![τ e.1 / (C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1), 1]) := by
+        ![τ e.1 / C.branchAffineCoord Z σ e w, 1]) := by
   -- In the coordinate of `e.rev`, the second point is `det (Z e.rev) • ![τ e.1 / u, 1]`.
-  rw [C.regluePlumbingRel_iff, C.branchCoord_def Z σ ((serreGraph C.data).rev e), mulVec_mulVec,
-    adjugate_mul, smul_mulVec, one_mulVec, det_mul_fin_two_of_one_zero_one]
+  simp only [C.regluePlumbingRel_iff, branchAffineCoord_def]
+  rw [C.branchCoord_def Z σ ((serreGraph C.data).rev e), mulVec_mulVec, adjugate_mul,
+    smul_mulVec, one_mulVec, det_mul_fin_two_of_one_zero_one]
   generalize C.branchCoord Z σ e w = a at hP hT ⊢
   simp only [Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, cons_val_fin_one,
     mul_one, mul_div_cancel_left₀ _ hZ]
@@ -186,7 +181,7 @@ theorem ne_zero_and_det_eq_zero_of_regluePlumbingRel
     w ≠ 0 ∧ (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
   obtain ⟨h1, -, -, -, -, h0⟩ := hr
   refine ⟨fun hw ↦ h1 (by simp [hw]), (C.branchCoord_apply_zero_eq_zero_iff Z σ e w).1 ?_⟩
-  exact (div_eq_zero_iff.1 (h0 hτ).1).resolve_right h1
+  exact (C.branchAffineCoord_eq_zero_iff Z σ e h1).1 (h0 hτ).1
 
 variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
 
