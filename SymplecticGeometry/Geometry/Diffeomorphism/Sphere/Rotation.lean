@@ -49,7 +49,9 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 * `OnePoint.circle_smul_def`: the rotation by `u` is the Möbius transformation of
   `circleToGL u`.
 * `OnePoint.circle_smul_coe`, `OnePoint.circle_smul_infty`, `OnePoint.circle_smul_zero`: the
-  rotation by `u` multiplies a finite point by `u`, and fixes `∞` and `0`.
+  rotation by `u` multiplies a finite point by `u`, and fixes `∞` and `0`;
+  `OnePoint.circle_smul_coe_instSMul` is the first for the instance `OnePoint.instSMul`, which
+  `simp` reaches through Tau Ceti's `OnePoint.coe_smul`.
 * `OnePoint.mfderiv_circle_smul_zero_apply`, `OnePoint.mfderiv_circle_smul_infty_apply`: its
   derivative is multiplication by `u` at `0`, in the affine chart, and by `u⁻¹` at `∞`, in the
   inverted chart.
@@ -151,6 +153,17 @@ theorem circleToGL_eq_dilation (u : Circle) :
 @[simp]
 theorem circle_smul_coe (u : Circle) (z : ℂ) : u • (z : OnePoint ℂ) = ((u * z : ℂ) : OnePoint ℂ) :=
   OnePoint.coe_smul (u : ℂ) z
+
+/-- The rotation by `u` multiplies a finite point of the sphere by `u`, for the instance
+`OnePoint.instSMul` that the circle's action on `ℂ` induces. This instance agrees with
+`Circle.instSMul` up to definitional unfolding, but `simp` does not see it; it reaches this form
+when Tau Ceti's `OnePoint.coe_smul` rewrites `↑(u • z)`. At `∞`, Tau Ceti's
+`OnePoint.smul_infty` covers this instance already. -/
+@[simp]
+theorem circle_smul_coe_instSMul (u : Circle) (z : ℂ) :
+    @HSMul.hSMul _ _ _ (@instHSMul _ _ (OnePoint.instSMul (G := Circle))) u (z : OnePoint ℂ) =
+      ((u * z : ℂ) : OnePoint ℂ) := by
+  rw [← OnePoint.coe_smul, Circle.smul_def, smul_eq_mul]
 
 /-- The rotations fix the point at infinity. -/
 @[simp]

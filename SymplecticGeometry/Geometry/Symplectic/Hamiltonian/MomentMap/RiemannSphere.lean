@@ -178,16 +178,13 @@ is the infinitesimal rotation, is the Hamiltonian vector field of minus the heig
 `h = |z|² / (1 + |z|²)` for `ω_FS`, with the convention `ι_{X_f} σ = df`. This is Tau Ceti's
 `OnePoint.isHamiltonianVectorField_rotationVectorField`, for `-2π ω_FS`, with the factor `-2π`
 moved to the vector field by `TauCeti.SmoothTwoForm.isHamiltonianVectorField_smul_iff` and the
-sign moved to the function. -/
+sign moved to the function by `TauCeti.SmoothTwoForm.IsHamiltonianVectorField.neg`. -/
 theorem isHamiltonianVectorField_two_pi_smul_rotationVectorField :
     fubiniStudyForm.IsHamiltonianVectorField (-fubiniStudyHeight)
       ((2 * π) • rotationVectorField) := by
-  have h := SmoothTwoForm.isHamiltonianVectorField_iff.1
-    (SmoothTwoForm.isHamiltonianVectorField_smul_iff.1 isHamiltonianVectorField_rotationVectorField)
-  refine SmoothTwoForm.isHamiltonianVectorField_iff.2 fun x v ↦ ?_
-  have hx := h x v
-  rw [Pi.smul_apply, SmoothBundleForm.eval₂_smul_left] at hx ⊢
-  simp [mvfderiv_neg, ← hx]
+  simpa [_root_.neg_smul] using
+    (SmoothTwoForm.isHamiltonianVectorField_smul_iff.1
+      isHamiltonianVectorField_rotationVectorField).neg
 
 /-- The **moment map of the rotations** of the Riemann sphere: `z ↦ h(z) · ξ₁*`, where `h` is
 Tau Ceti's height `|z|² / (1 + |z|²)` (`OnePoint.fubiniStudyHeight`) and `ξ₁*` is the coordinate

@@ -129,7 +129,7 @@ on the product.
   `P ×_{S¹} OnePoint ℂ` has structure group `diffPlus`, for every principal circle bundle `P`.
 * `TauCeti.CharacterLine.toTangentSpace_smul_zero`,
   `TauCeti.CharacterLine.toTangentSpace_smul_infty`: the circle acts on the tangent space
-  of the sphere at `0` with weight `-1`, and at `∞` with weight `1`.
+  of the sphere at `0` with weight `1`, and at `∞` with weight `-1`.
 * `SymplecticGeometry.PowerBundle.contMDiff_verticalEquivZero`,
   `SymplecticGeometry.PowerBundle.contMDiff_verticalEquivInfty`: these isomorphisms form smooth
   maps into the pull-backs of the vertical bundle along the pole sections, in the form that
