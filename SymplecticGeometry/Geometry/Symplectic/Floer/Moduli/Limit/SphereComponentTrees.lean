@@ -288,6 +288,91 @@ theorem le_sum_totalEnergy (h : SphereComponentLimits e δ y c τ) (hy : ∀ ν,
           (y ν).sphereEnergy (h.f ν d).property) (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ hnn d)
         (by simpa using ⟨ha, ht.symm⟩)
 
+/-- **The limits of the sphere components along a subsequence.** The same forest, levels,
+attachment limits, gaps and trees of spheres, with the numberings `f`, the reparametrizations `g`
+and the limits `L` read along a strictly monotone `χ` (`SphereBubbleTreeLimit.compStrictMono`). -/
+@[expose] noncomputable def compStrictMono (h : SphereComponentLimits e δ y c τ) {χ : ℕ → ℕ}
+    (hχ : StrictMono χ) :
+    SphereComponentLimits e δ (fun ν ↦ y (χ ν)) (fun ν ↦ c (χ ν)) (fun ν ↦ τ (χ ν)) where
+  k := h.k
+  p := h.p
+  f ν := h.f (χ ν)
+  i := h.i
+  s₀ := h.s₀
+  t₀ := h.t₀
+  g ν := h.g (χ ν)
+  η := h.η
+  L a := (h.L a).compStrictMono hχ
+  S := h.S
+  u := h.u
+  η' := h.η'
+  parent_eq ν := h.parent_eq (χ ν)
+  attachedIndex_eq ν := h.attachedIndex_eq (χ ν)
+  tendsto_attachmentPoint_fst a := (h.tendsto_attachmentPoint_fst a).comp hχ.tendsto_atTop
+  tendsto_attachmentPoint_snd a := (h.tendsto_attachmentPoint_snd a).comp hχ.tendsto_atTop
+  g_apply_infty ν := h.g_apply_infty (χ ν)
+  isPseudoholomorphic_g ν := h.isPseudoholomorphic_g (χ ν)
+  η_pos := h.η_pos
+  zero_notMem_atInfty_Z a := by simpa using h.zero_notMem_atInfty_Z a
+  tendsto_sphereMap a := by
+    rw [SphereBubbleTreeLimit.compStrictMono_w₀]
+    exact (h.tendsto_sphereMap a).comp hχ.tendsto_atTop
+  isBubbleLevelTreeOf d := (h.isBubbleLevelTreeOf d).compStrictMono hχ
+  isChildPlacement a := by
+    simpa only [SphereBubbleTreeLimit.compStrictMono_w₀] using
+      ((h.isChildPlacement a).comp hχ.tendsto_atTop).compStrictMono hχ
+  η'_pos := h.η'_pos
+  tendsto_sum j z := by
+    simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, Function.comp_def] using
+      (h.tendsto_sum j z).comp hχ.tendsto_atTop
+
+variable (h : SphereComponentLimits e δ y c τ) {χ : ℕ → ℕ} (hχ : StrictMono χ)
+
+@[simp]
+theorem compStrictMono_p : (h.compStrictMono hχ).p = h.p :=
+  rfl
+
+@[simp]
+theorem compStrictMono_f : (h.compStrictMono hχ).f = fun ν ↦ h.f (χ ν) :=
+  rfl
+
+@[simp]
+theorem compStrictMono_i : (h.compStrictMono hχ).i = h.i :=
+  rfl
+
+@[simp]
+theorem compStrictMono_s₀ : (h.compStrictMono hχ).s₀ = h.s₀ :=
+  rfl
+
+@[simp]
+theorem compStrictMono_t₀ : (h.compStrictMono hχ).t₀ = h.t₀ :=
+  rfl
+
+@[simp]
+theorem compStrictMono_g : (h.compStrictMono hχ).g = fun ν ↦ h.g (χ ν) :=
+  rfl
+
+@[simp]
+theorem compStrictMono_η : (h.compStrictMono hχ).η = h.η :=
+  rfl
+
+@[simp]
+theorem compStrictMono_L (a : Fin (h.compStrictMono hχ).k) :
+    (h.compStrictMono hχ).L a = (h.L a).compStrictMono hχ :=
+  rfl
+
+@[simp]
+theorem compStrictMono_S : (h.compStrictMono hχ).S = h.S :=
+  rfl
+
+@[simp]
+theorem compStrictMono_u : (h.compStrictMono hχ).u = h.u :=
+  rfl
+
+@[simp]
+theorem compStrictMono_η' : (h.compStrictMono hχ).η' = h.η' :=
+  rfl
+
 end SphereComponentLimits
 
 open Classical in
