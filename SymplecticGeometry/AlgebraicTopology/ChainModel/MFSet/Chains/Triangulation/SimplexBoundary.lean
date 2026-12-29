@@ -16,12 +16,12 @@ import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 Let `τ` be a triangulation of an MF-set `Y`, `a : τ.SimplexAssignment S` an assignment of its
 simplices to an MF-set `S`, and `φ : F.HomAlong a G` a map of families along `a`. The map of chains
 along `φ` (`SymplecticGeometry.MFSet.Family.intChainsAlong`) sends a generator `(i, x)` of `F` to a
-combination of the summands of the generators `(a.idx i c, φ.app i c x)` of `G`, for simplices `c`
-of the triangulation of `τ.cell i`, each on the standard orientation of the standard simplex on the
-vertices of `c` carried along `a.iso i c`.
+combination of the summands of the generators of `G` along `φ` at the simplices `c` of the
+triangulation of `τ.cell i` (`SymplecticGeometry.MFSet.Family.HomAlong.generator`), each on the
+standard orientation of the standard simplex on the vertices of `c` carried along `a.iso i c`.
 
 This file computes the differential of `G` on one such summand
-(`SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_intChainsLof_mk_app`): for a simplex
+(`SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_intChainsLof_generator`): for a simplex
 `c` with `m + 2` vertices, it is `∑ j, (-1) ^ j` times the summand of the face `c.face j` of `c`
 without its `j`-th vertex in increasing order, the same combination as the simplicial boundary of
 `c`. The strata of codimension one of `S.cell (a.idx i c)` correspond to the vertices of `c`
@@ -56,8 +56,8 @@ map commutes with the differential of `G` and the simplicial boundary.
 
 * `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_face_mk_app`: the term of the
   differential of the summand of `(a.idx i σ, φ.app i σ x)` at the stratum of a vertex `v` of `σ`.
-* `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_intChainsLof_mk_app`: the differential
-  of the summand of one simplex is the alternating sum of the summands of its faces.
+* `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_intChainsLof_generator`: the
+  differential of the summand of one simplex is the alternating sum of the summands of its faces.
 * `SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`: the summand of a
   simplex in the face of a cell, read in the cell of that face.
 * `SymplecticGeometry.MFSet.Family.HomAlong.intDifferential_comp_simplicialToIntChains`: the map
@@ -124,28 +124,27 @@ theorem intChainsLof_face_mk_app (φ : F.HomAlong a G) {n : ℕ} (i : Y.ι)
 
 /-- **The boundary of the summand of one simplex along a map of families.** For a simplex `c` of
 the triangulation of `τ.cell i` with `m + 2` vertices and `x : F.obj i`, the differential of `G`
-on the summand of the generator `(a.idx i c, φ.app i c x)`, on the standard orientation of the
-standard simplex on the vertices of `c` carried along `a.iso i c`, is the sum over `j` of
-`(-1) ^ j` times the summand of the generator `(a.idx i (c.face j), φ.app i (c.face j) x)` on the
-standard orientation carried along `a.iso i (c.face j)`, where `c.face j` is the face of `c`
-without its `j`-th vertex in increasing order. -/
-theorem intDifferential_intChainsLof_mk_app (φ : F.HomAlong a G) {m : ℕ} (i : Y.ι)
+on the summand of the generator along `φ` at `c`, on the standard orientation of the standard
+simplex on the vertices of `c` carried along `a.iso i c`, is the sum over `j` of `(-1) ^ j` times
+the summand of the generator along `φ` at `c.face j` on the standard orientation carried along
+`a.iso i (c.face j)`, where `c.face j` is the face of `c` without its `j`-th vertex in increasing
+order. -/
+theorem intDifferential_intChainsLof_generator (φ : F.HomAlong a G) {m : ℕ} (i : Y.ι)
     (c : RealizationCell (τ.cell i).triangulation.K (m + 1)) (x : F.obj i) :
     G.intDifferential m
-        (G.intChainsLof
-          ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
-            φ.app i c.val x⟩
+        (G.intChainsLof (φ.generator i x c)
           ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤))) =
       ∑ j : Fin (m + 2), (-1 : ℤ) ^ (j : ℕ) •
-        G.intChainsLof
-          ⟨a.idx i (c.face j).val,
-            a.dim_top_cell_idx_of_card_eq i (c.face j).prop,
-            φ.app i (c.face j).val x⟩
+        G.intChainsLof (φ.generator i x (c.face j))
           ((a.iso i (c.face j).val).orientationEquiv (OrderIso.map_top _)
             (stdSimplexOrientation ⊤)) := by
   have : Nontrivial c.val.val :=
     Fintype.one_lt_card_iff_nontrivial.mp (by rw [Fintype.card_coe, c.prop]; omega)
-  let e := (c.val.val.orderIsoOfFin c.prop).toEquiv.trans (a.codimOneEquiv i c.val)
+  -- The strata of codimension one, indexed as the sum in `Family.intDifferential_intChainsLof`
+  -- indexes them, through the index `a.idx i c` of the generator along `φ` at `c`.
+  let e : Fin (m + 1 + 1) ≃ {s // (S.cell (φ.generator i x c).idx).dim ⊤ =
+      (S.cell (φ.generator i x c).idx).dim s + 1} :=
+    (c.val.val.orderIsoOfFin c.prop).toEquiv.trans (a.codimOneEquiv i c.val)
   rw [Family.intDifferential_intChainsLof, ← finsum_comp_equiv e, finsum_eq_sum_of_fintype]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hj : c.vertexEmbedding j = (c.val.val.orderIsoOfFin c.prop j).val := by
@@ -154,8 +153,10 @@ theorem intDifferential_intChainsLof_mk_app (φ : F.HomAlong a G) {m : ℕ} (i :
     Triangulation.SimplexAssignment.exists_coe_codimOneEquiv_apply (a := a)
       (c.val.val.orderIsoOfFin c.prop j)
   obtain rfl : ρ = (c.face j).val := Subtype.ext (by rw [hρ, RealizationCell.face_val, hj])
-  rw [intChainsLof_face_mk_app φ i c.val _ x (e j) t ht hts (RealizationCell.face_val c j) _,
-    RealizationCell.card_filter_lt_vertexEmbedding]
+  refine (intChainsLof_face_mk_app φ i c.val _ x (e j) t ht hts (RealizationCell.face_val c j)
+    (a.dim_top_cell_idx_of_card_eq i (c.face j).prop)).trans ?_
+  rw [RealizationCell.card_filter_lt_vertexEmbedding]
+  exact congrArg _ (intChainsLof_congr (φ.generator_def i x (c.face j)).symm HEq.rfl)
 
 /-- The summand of a simplex `ρ` in the face of `τ.cell i` at `s`, compared with that of its image
 `ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`: if `τ.vertexEquiv i s` is increasing on
@@ -194,7 +195,7 @@ theorem intDifferential_comp_simplicialToIntChains (φ : F.HomAlong a G) (i : Y.
       φ.simplicialToIntChains i x m ∘ₗ OrderedSimplicialChain.boundary ℤ m := by
   refine Finsupp.lhom_ext fun c r => ?_
   rw [LinearMap.comp_apply, LinearMap.comp_apply, simplicialToIntChains_single, map_zsmul,
-    intDifferential_intChainsLof_mk_app, OrderedSimplicialChain.boundary_single, map_sum,
+    intDifferential_intChainsLof_generator, OrderedSimplicialChain.boundary_single, map_sum,
     Finset.smul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_zsmul, simplicialToIntChains_single, smul_comm]
