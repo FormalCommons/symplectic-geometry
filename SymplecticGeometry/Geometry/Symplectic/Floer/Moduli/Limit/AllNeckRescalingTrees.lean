@@ -42,8 +42,7 @@ of `n`, indexed by `j : range n`.
 
 * `SymplecticGeometry.Floer.BubbleLevelTree.exists_strictMono_isRescalingTree_spliceAllNeckTrees`:
   along one subsequence, with `R j` the trees of rescaled differences in the necks, the tree with
-  the trees of components hung in all necks has attached spheres, stable inserted levels and the
-  sum of the energies.
+  the trees of components hung in all necks has attached spheres and stable inserted levels.
 
 ## References
 
@@ -176,14 +175,11 @@ at `u j ∞` on the other levels of `R j`):
 * every inserted constant level has at least two children;
 * a level `x` with a constant sphere has at least two children when this holds on every `S a`
   and, if `x` is the image of a level of `T`, at that level of `T`;
-* each of them is constant, a sphere of `T` or a sphere of some `S a`;
-* the sum over them of a function `f` of the spheres that vanishes on the constant map at
-  `u j ∞` for each `j` in the range of `n` is the sum over the spheres of `T` plus the sums over
-  the spheres of the `S a`.
+* each of them is constant, a sphere of `T` or a sphere of some `S a`.
 
 That `T` and every `S a` are subtrees of the new tree, with their spheres, is the API of
 `spliceAllNeckTrees` (`spliceAllNeckTrees_parent_spliceAllNeckTreesInl_of_notMem` and the lemmas
-around it). -/
+around it), and so are the sums over these spheres (`sum_spliceAllNeckTrees`). -/
 theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ} {s : Type} [Fintype s]
     (T : BubbleLevelTree w₀) (n : s → T.ι) {p : T.ι → ℕ → ℝ × ℝ} {y : s → ℕ → ℝ × ℝ}
     (hn : T.IsNeckData n p y) :
@@ -214,12 +210,7 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
               (∃ i, replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x =
                 u i) ∨
               ∃ a k, replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x =
-                V a k) ∧
-          ∀ {β : Type*} [AddCommMonoid β] (f : (OnePoint ℂ → M) → β),
-            (∀ j ∈ range n, f (fun _ ↦ u j ∞) = 0) →
-            ∑ x : (T.spliceAllNeckTrees n hleaf S).ι,
-                f (replaceLeavesSphere (spliceNecksSphere u fun (j : range n) _ _ ↦ u j ∞) V x) =
-              ∑ i, f (u i) + ∑ a, ∑ k, f (V a k) := by
+                V a k) := by
   classical
   -- One subsequence along which every neck in the range of `n` has its tree.
   have : ∀ j : range n, Nonempty {a // n a = j.val} := fun ⟨_, a, ha⟩ ↦ ⟨⟨a, ha⟩⟩
@@ -236,8 +227,7 @@ theorem exists_strictMono_isRescalingTree_spliceAllNeckTrees {w₀ : ℝ × ℝ}
     ⟨isAttached_spliceAllNeckTrees hu hV hVroot,
       fun j r hr ↦ two_le_natCard_spliceAllNeckTrees_neck (fun _ ↦ (hR j).two_le_natCard) r hr,
       fun hS x hT ↦ two_le_natCard_spliceAllNeckTrees_of_forall_eq
-        (fun j _ ↦ (hR j).two_le_natCard) x hT hS, fun x ↦ ?_,
-      fun f hf ↦ sum_spliceAllNeckTrees f u V hf⟩⟩
+        (fun j _ ↦ (hR j).two_le_natCard) x hT hS, fun x ↦ ?_⟩⟩
   -- A level of the new tree is a level of `T`, of some `R j` or of some `S a`.
   induction x using spliceAllNeckTrees_induction with
   | inl i => exact .inr (.inl ⟨i, replaceLeavesSphere_spliceAllNeckTreesInl u V i⟩)

@@ -25,7 +25,7 @@ This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`.
 The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
 (`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). So they form a family whose
 roots agree at `∞`, which
-`SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum`
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_hasSameSpheres`
 (`BubbleTreeJoin.lean`) makes into one tree; that tree is then pinned at `(s₀, t₁)`
 (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). Each sphere of that tree is constant or a
 sphere of one of the trees, so a property of spheres that constant maps have passes to it. The
@@ -135,8 +135,7 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
   · -- No component has a tree.
     exact .inr fun a ↦ (hS a).resolve_left fun h ↦ h0.false ⟨a, h⟩
   -- The trees of the components join into one tree, pinned at `(s₀, t₁)`.
-  -- The universe given is that of a `HasSphereSum` conjunct that the proof does not use.
-  obtain ⟨R, U, hU, hUV, hUW, -⟩ := BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum.{_, 0} S
+  obtain ⟨R, U, hU, hUV, hUW⟩ := BubbleLevelTree.exists_isStableAttached_hasSameSpheres S
     (w (s₀, t₁)) fun a ↦ ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val),
       (hV a).isStable⟩
   refine .inl ⟨R.recenter (s₀, t₁), U, (BubbleLevelTree.isStableAttached_recenter_iff _).2 hU,
