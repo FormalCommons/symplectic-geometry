@@ -47,6 +47,11 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
 
 * `SymplecticGeometry.NegGradientBoxChart.hasFDerivAt_of_addL_eq_comp_negGradientFlow`: the
   derivative of a map that agrees near a point with a time map read through `B.addL`.
+* `NegGradientBoxChart.continuousAt_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_comp_addL`:
+  the derivative of the time-`t` map at `B.addL x`, read as a linear map of
+  `B.stable × B.unstable`, is continuous in `(t, x)`. It is
+  `SymplecticGeometry.continuousAt_fderiv_comp_negGradientFlow_comp_symm` (`Box/TimeMap.lean`),
+  conjugated by `B.addLEquiv`.
 * `SymplecticGeometry.NegGradientBoxChart.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add`: the
   derivative of the time-`(v + u)` map, read in `B.stable × B.unstable`, is the derivative of such
   a map for the time `v` at the reading of the image at time `u`, composed with the derivative of
@@ -122,6 +127,31 @@ theorem hasFDerivAt_of_addL_eq_comp_negGradientFlow
   filter_upwards [hF] with y hy
   simp only [comp_apply]
   rw [← read_def, ← hy, addLEquiv_symm_addL]
+
+/-- **The derivative of the time maps in a box chart is continuous in the time and the point.**
+Let `φ` be the negative gradient flow and `q = B.q`, and read the derivative at `B.addL x` of the
+time-`t` map `q ∘ φ t ∘ q.symm` as a linear map of `B.stable × B.unstable`, by conjugating it by
+`B.addLEquiv`. If `B.addL x₀` lies in the target of `q` and `φ t₀ (B.read x₀)` in its source, then
+this linear map depends continuously on `(t, x)` at `(t₀, x₀)`. -/
+theorem continuousAt_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_comp_addL {t₀ : ℝ}
+    {x₀ : B.stable × B.unstable} (hx₀ : B.addL x₀ ∈ B.q.target)
+    (ht₀ : negGradientFlow g hf t₀ (B.read x₀) ∈ B.q.source) :
+    ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
+      ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+        (fderiv ℝ (B.q ∘ negGradientFlow g hf p.1 ∘ B.q.symm) (B.addL p.2))).comp B.addL)
+      (t₀, x₀) := by
+  have h := continuousAt_fderiv_comp_negGradientFlow_comp_symm g hf B.mem_maximalAtlas_one
+    B.mem_maximalAtlas_one hx₀ (by rwa [← read_def])
+  have hL : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦ (p.1, B.addL p.2)) (t₀, x₀) := by
+    fun_prop
+  have hD : ContinuousAt (fun p : ℝ × (B.stable × B.unstable) ↦
+      fderiv ℝ (B.q ∘ negGradientFlow g hf p.1 ∘ B.q.symm) (B.addL p.2)) (t₀, x₀) :=
+    ContinuousAt.comp (f := fun p : ℝ × (B.stable × B.unstable) ↦ (p.1, B.addL p.2))
+      (x := (t₀, x₀)) h hL
+  -- The conjugation by `B.addLEquiv` is a continuous linear equivalence of the spaces of operators.
+  refine ((B.addLEquiv.symm.arrowCongr B.addLEquiv.symm).continuous.continuousAt.comp hD).congr
+    (Eventually.of_forall fun p ↦ ContinuousLinearMap.ext fun v ↦ ?_)
+  simp
 
 /-- **A step of the derivative of a time map along the orbit, in the box chart.** Let `φ` be the
 negative gradient flow and `q = B.q`, and read the derivative at `B.addL x` of the time-`t` map
