@@ -186,8 +186,7 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
     ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
     Iso.hom_inv_id_assoc, chainsPushforward_comp_chainsToSingular τ hτ R F hF,
     HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    ← LinearMap.comp_apply ((MFSet.Family.chainsMap R _).f n).hom,
-    MFSet.Family.chainsMap_f_chainsLof]
+    MFSet.Family.chainsMap_f_apply, MFSet.Family.baseChange_intChainsMap_chainsLof]
   obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq _ X hg
   -- The image of the generator of an equivariant map `y` whose orbit map is `v` is `v` after the
   -- generator with the identity of the standard simplex.
@@ -234,8 +233,7 @@ theorem simplexFundamentalChain_zero (F : simplicial Y.hasPrincipalOrbitBundle �
     simplexFundamentalChain τ hτ R F f = simplexChain σ 1 := by
   rw [simplexFundamentalChain_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    ← LinearMap.comp_apply ((MFSet.chainsPushforward _ R _).f 0).hom,
-    MFSet.chainsPushforward_f_chainsLof, LinearMap.comp_apply, LinearMap.baseChange_tmul,
+    MFSet.chainsPushforward_f_chainsLof_tmul,
     MFSet.Triangulation.chainsToSimplicial_f_chainsLof_tmul]
   set g := MFSet.CellMapFamily.pushforward (Hom.base F)
     (⟨⟨⟨0⟩, f⟩, PLCell.simplex_dim_top, ContinuousMap.id _⟩ :
@@ -252,7 +250,7 @@ theorem simplexFundamentalChain_zero (F : simplicial Y.hasPrincipalOrbitBundle �
     (PLCell.coe_top_stdSimplex (ι := ULift.{0} (Fin 1))).trans
       (Finset.eq_singleton_iff_unique_mem.mpr ⟨Finset.mem_univ _, fun x _ => Subsingleton.elim x w⟩)
   rw [MFSet.fundamentalSimplicialChain_of_subcomplex_eq_simplex _ _ hd hv,
-    LinearEquiv.coe_toLinearMap, PLCell.Iso.orientationEquiv_comp_apply,
+    PLCell.Iso.orientationEquiv_comp_apply,
     PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply_of_subcomplex_eq_simplex _ _ hw hv,
     Finsupp.single_eq_same, PLCell.toFinsetFinsupp_stdSimplexOrientation_simplex, htop,
     Finsupp.single_eq_same, one_smul, ← MFSet.Family.chainsLof_tmul,
