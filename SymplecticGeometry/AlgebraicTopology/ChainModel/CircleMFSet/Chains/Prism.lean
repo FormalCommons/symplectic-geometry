@@ -83,8 +83,8 @@ The differential of the chains of `simplicialPL` on a generator is the alternati
 faces of the generators over the staircase simplices are the generators above, and the signs cancel
 as in the prism operator of singular homology (`Fin.sum_neg_one_pow_smul_sum_prism`).
 
-The two sides of this formula are the values on `x` of the maps of chains of the two ends. The
-map of chains of `prismι₀ hE` sends `x` to `Pₗ`
+The two terms `P₀` and `Pₗ` of the right-hand side of this formula are the values on `x` of the
+maps of chains of the two ends. The map of chains of `prismι₀ hE` sends `x` to `Pₗ`
 (`SymplecticGeometry.CircleMFSet.chainsPushforward_prismι₀_f_chainsLof_tmul`). With `ρ` the chain
 map `SymplecticGeometry.CircleMFSet.simplicialPLToSingular` followed by the inverse of
 `SymplecticGeometry.CircleMFSet.simplicialChainsIso`, `ρ` followed by the map of chains of
@@ -160,7 +160,7 @@ staircase simplices it follows.
   formula of the prism operator on a generator.
 * `SymplecticGeometry.CircleMFSet.chainsPushforward_prismι₀_f_chainsLof_tmul`,
   `CircleMFSet.simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmul`:
-  the two sides of the boundary formula on a generator.
+  the two terms `P₀` and `Pₗ` of the right-hand side of the boundary formula on a generator.
 * `SymplecticGeometry.CircleMFSet.chainsPrismHomotopy_hom`: the components of the prism homotopy
   are the prism operator.
 
@@ -1063,7 +1063,7 @@ theorem simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmu
         chainsPushforward X R (simplicialToSimplicialPL hE ≫ prismι₁ hE)).f n).hom
         (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
       MFSet.Family.chainsLof R (prismFaceGenerator hE g 0) (r ⊗ₜ stdSimplexOrientation ⊤) := by
-  obtain ⟨x, hx⟩ := exists_simplicial_orbitMap_eq hE X g.val
+  obtain ⟨x, hx⟩ := exists_simplicial_orbitMap_eq hE g.val
   -- The isomorphisms of cells of both morphisms are identities (`simplicialToSimplicialPLBase_iso`,
   -- `prismι₁_base_iso`), so that of their composite is `𝟙 ≫ 𝟙`; these lemmas cannot be rewritten
   -- with, since the type of the isomorphism depends on the index.

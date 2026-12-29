@@ -415,7 +415,9 @@ theorem orbitMap_faceAt_simplicialPL_apply {X : Type*} [TopologicalSpace X]
 an equivariant map `σ` over an index `i = (k, q)` of `simplicialPL hE`, there is an equivariant
 map of `simplicial hE` over the singular simplex `π ∘ h` of `E/S¹`, where `h` is the chosen
 representative of `q` and `π` the orbit projection, with the same orbit map as `σ`. -/
-theorem exists_simplicial_orbitMap_eq {i : (simplicialPL hE).base.ι}
+-- Unlike the rest of this file, this holds for `X` in any universe.
+theorem exists_simplicial_orbitMap_eq {X : Type*} [TopologicalSpace X] [MulAction Circle X]
+    [ContinuousSMul Circle X] {i : (simplicialPL hE).base.ι}
     (σ : (simplicialPL hE).EquivariantCellMap X i) :
     ∃ x : (simplicial hE).EquivariantCellMap X
         ⟨i.1, (orbitRel.Quotient.mkContinuousMap Circle E).comp i.2.out⟩,
