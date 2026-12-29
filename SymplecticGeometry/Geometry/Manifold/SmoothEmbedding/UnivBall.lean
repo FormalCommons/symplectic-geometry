@@ -90,8 +90,7 @@ contains the ball `ball c r`, with `0 < r`, gives an open embedding of `E` into 
 after Mathlib's map `univBall c r` of `E` onto that ball. -/
 theorem isOpenEmbedding_symm_comp_univBall (hr : 0 < r) (h : ball c r ⊆ φ.target) :
     Topology.IsOpenEmbedding (φ.symm ∘ univBall c r) := by
-  have hb (v : E) : univBall c r v ∈ φ.target :=
-    h (univBall_target c hr ▸ (univBall c r).map_source (by simp))
+  have hb (v : E) : univBall c r v ∈ φ.target := h (univBall_mem_ball hr c v)
   have hψ : ((univBall c r).trans φ.symm).source = univ := by
     rw [trans_source, univBall_source, symm_source, univ_inter]
     exact eq_univ_of_forall hb
@@ -106,7 +105,7 @@ theorem isLocalDiffeomorph_symm_comp_univBall [ChartedSpace E N] [IsManifold �
     (h : ball c r ⊆ φ.target) :
     IsLocalDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) n (φ.symm ∘ univBall c r) := fun v ↦
   (isLocalDiffeomorph_univBall hn v).comp (hg := φ.isLocalDiffeomorphAt_symm_of_mem_maximalAtlas hφ
-    (h (univBall_target c hr ▸ (univBall c r).map_source (by simp))))
+    (h (univBall_mem_ball hr c v)))
 
 end Chart
 
