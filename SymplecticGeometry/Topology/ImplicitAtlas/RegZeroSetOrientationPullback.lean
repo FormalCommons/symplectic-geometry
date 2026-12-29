@@ -41,7 +41,9 @@ of `𝒜'`:
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetTwistedOrientationPullbackIso`: the same for the
   twisted sheaves, along `ψ`: the twist by `k ⊗ o(E_I)`, which is the same for both atlases, moved
   past the pullback (`TopCat.Sheaf.pullbackSheafComposeIso`), followed by the isomorphism above
-  inside the twist; its equivariance is `isHom_regZeroSetTwistedOrientationPullbackIso_hom`.
+  inside the twist; its equivariance is `isHom_regZeroSetTwistedOrientationPullbackIso_hom`, the
+  case of `isHom_regZeroSetTwistedOrientationPullbackIsoOfIso_hom` below with the identity change
+  of the twisting line.
 
 `TauCeti.ImplicitAtlasWithBoundary`
 `.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
@@ -494,17 +496,16 @@ theorem isHom_regZeroSetTwistedOrientationPullbackIso_hom (hφ : IsLocalHomeomor
           (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ))
       (𝒜'.regZeroSetOrientationEquivariantStructure k I)
       (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h hψ hφ).hom := by
-  have hT := EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist
-    ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
-      (𝒜.mapsTo_regLocusAct_regZeroSet I))
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
-    (restrictAction_comp_apply_of_comm (π := MonoidHom.id _) hφact
-      (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ)
-  have hR := (𝒜'.isHom_regZeroSetOrientationPullbackIso_hom 𝒜 k h hψ hφ hφact).twist
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
-  rw [regZeroSetOrientationEquivariantStructure_def, regZeroSetOrientationEquivariantStructure_def,
-    regZeroSetTwistedOrientationPullbackIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
-  exact hT.comp hR
+  have hΨ := 𝒜'.isHom_regZeroSetOrientationPullbackIso_hom 𝒜 k h hψ hφ hφact
+  rw [← EquivariantStructure.comap_id ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict
+    (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I))] at hΨ
+  -- the general comparison with the identity change of the twisting line; `simpa` removes that
+  -- identity step, `MonoidalClosed.pre` of the identity
+  have h' := 𝒜'.isHom_regZeroSetTwistedOrientationPullbackIsoOfIso_hom 𝒜 k hψ (MonoidHom.id _)
+    hφact (Representation.Equiv.refl _) hΨ
+  rw [EquivariantStructure.comap_id, regZeroSetTwistedOrientationPullbackIsoOfIso_hom] at h'
+  rw [regZeroSetTwistedOrientationPullbackIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+  simpa using h'
 
 /-! ### The twisted sheaves on the slices -/
 
