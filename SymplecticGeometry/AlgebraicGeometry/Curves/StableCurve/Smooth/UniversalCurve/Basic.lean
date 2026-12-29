@@ -108,6 +108,9 @@ The complex structure of the fibres on the smooth locus is in `Smooth/UniversalC
 
 * `SymplecticGeometry.StableCurve.fibreCoordChart_source`: its source is the part of
   `uniqueCoordLocus t` where the coordinate is finite.
+* `SymplecticGeometry.StableCurve.eventually_mem_fibreCoordChart_source_of_continuousWithinAt`:
+  a map stays in the source of the chart near a point of it, once its base point and its value
+  at the quadruple of the chart are continuous.
 * `SymplecticGeometry.StableCurve.fibreCoordChart_source_subset_compl_nodeLocus`: the source
   avoids the node locus.
 * `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_fibreCoordChart_source_iff`: the
@@ -233,6 +236,20 @@ theorem mem_fibreCoordChart_source_iff {y : Moduli (Option L)} :
     y ∈ (fibreCoordChart h t).source ↔ y ∈ uniqueCoordLocus t ∧
       (y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone ≠ OnePoint.infty := by
   simp [fibreCoordChart_source]
+
+/-- **A map stays in the source of the product chart near a point of it.** If `f x` lies in the
+source of `fibreCoordChart h t`, and the projection `proj h ∘ f` and the value of `f` at the
+quadruple `some (t 0), some (t 1), some (t 2), none` are continuous within `s` at `x`, then near
+`x` within `s`, `f` takes its values in that source. -/
+theorem eventually_mem_fibreCoordChart_source_of_continuousWithinAt {X : Type*}
+    [TopologicalSpace X] {f : X → Moduli (Option L)} {s : Set X} {x : X}
+    (hx : f x ∈ (fibreCoordChart h t).source) (hp : ContinuousWithinAt (proj h ∘ f) s x)
+    (hc : ContinuousWithinAt (fun y ↦ (f y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) s x) :
+    ∀ᶠ y in 𝓝[s] x, f y ∈ (fibreCoordChart h t).source := by
+  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1 hx
+  filter_upwards [eventually_mem_uniqueCoordLocus_of_continuousWithinAt t h huniq hp hc,
+    hc.eventually_ne hfin] with y hy1 hy2
+  exact (mem_fibreCoordChart_source_iff h t).2 ⟨hy1, hy2⟩
 
 /-- On its source, the second component of `fibreCoordChart h t` is the value at the quadruple
 `some (t 0), some (t 1), some (t 2), none`. -/

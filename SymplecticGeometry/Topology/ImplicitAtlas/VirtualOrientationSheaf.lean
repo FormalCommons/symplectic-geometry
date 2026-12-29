@@ -154,10 +154,7 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
   apply (ConcreteCategory.bijective_of_isIso (eqToHom (Sheaf.pushforward_obj_obj_obj
     (ofHom (ContinuousMap.subtypeVal (𝒜.footprint K))) (𝒜.chartOrientationSheaf k K)
     (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)))).1
-  apply (ConcreteCategory.bijective_of_isIso
-    ((eqToHom (𝒜.chartOrientationSheaf_def k K)).hom.app _)).1
-  apply ((𝒜.regZeroSetOrientationEquivariantStructure k K).invariantPushforwardObjEquiv
-    (ofHom (𝒜.regZeroSetFootprint K)) (𝒜.regZeroSetFootprint_restrictAction K) _).injective
+  apply (𝒜.chartOrientationSheafObjEquiv k K _).injective
   apply Subtype.ext
   refine TopCat.Presheaf.section_ext _ _ _ _ fun y hy ↦ ?_
   have hyU : (𝒜.regZeroSetFootprint K y : X) ∈ U := by

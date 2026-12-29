@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
 public import TauCeti.Geometry.Manifold.ModelTransport.Finrank
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
+public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
@@ -153,9 +154,8 @@ theorem orientationSheaf_eq_of_finrank_eq_of_interior_eq (h : IsManifoldBoundary
     h.orientationSheaf k = SymplecticGeometry.orientationSheaf k Y I := by
   let := h.chartedSpace
   rw [orientationSheaf_def]
-  refine SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k _ I ?_
-    (h.interior_chartedSpace.trans hI.symm)
-  rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+  exact SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k _ I
+    (Module.finrank_ulift_euclideanSpace_fin_eq hE) (h.interior_chartedSpace.trans hI.symm)
 
 /-- Two morphisms of sheaves into the orientation sheaf of a Hausdorff manifold with boundary
 `(Y, B)` are equal if their maps on the stalks at the points of `Y` outside `B` are equal: the
@@ -324,7 +324,7 @@ noncomputable def orientationSheafPushforwardIsoOfHomeomorph (h : IsManifoldBoun
   letI := h.chartedSpace
   orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I
       (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-      (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin]) φ ≪≫
+      (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm φ ≪≫
     eqToIso (h.orientationSheaf_def k).symm
 
 /-- `orientationSheafPushforwardIsoOfHomeomorph` is the transport
@@ -336,7 +336,7 @@ theorem orientationSheafPushforwardIsoOfHomeomorph_def (h : IsManifoldBoundaryPa
       letI := h.chartedSpace
       orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I
           (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-          (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin]) φ ≪≫
+          (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm φ ≪≫
         eqToIso (h.orientationSheaf_def k).symm :=
   (rfl)
 
@@ -371,7 +371,7 @@ theorem orientationSheafStalkIsoOfHomeomorph_hom (h : IsManifoldBoundaryPair Y B
     (h.orientationSheafStalkIsoOfHomeomorph k I hE φ x).hom =
       (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I
           (modelWithCornersHalfSpaceOrSelf.{w} n.toNat)
-          (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin]) φ x).hom ≫
+          (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm φ x).hom ≫
         eqToHom (congrArg (fun G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y) ↦
           G.presheaf.stalk (φ x)) (h.orientationSheaf_def k).symm) := by
   rw [orientationSheafStalkIsoOfHomeomorph_def, orientationSheafPushforwardIsoOfHomeomorph_def,
@@ -527,6 +527,29 @@ variable {N : Set X} [T2Space N] {E : Type w} [NormedAddCommGroup E] [NormedSpac
   [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   [ChartedSpace H N]
 
+omit [T2Space Y] in
+/-- The charts on the manifold interior `Y°` of `h.chartedSpace`, the points of `Y` outside `B`,
+modelled on `E`, whose real dimension is `n.toNat`: the charts of `Y°` on `ULift ℝⁿ`
+that `h.chartedSpace` induces, followed by the continuous linear isomorphism
+`ContinuousLinearEquiv.ofFinrankEq` from `ULift ℝⁿ` to `E` (`ChartedSpace.ofFinrankEq`). -/
+@[instance_reducible]
+noncomputable def interiorChartedSpace (h : IsManifoldBoundaryPair Y B n)
+    (hE : finrank ℝ E = n.toNat) :
+    letI := h.chartedSpace
+    ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
+  letI := h.chartedSpace
+  ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ (Module.finrank_ulift_euclideanSpace_fin_eq hE)
+
+omit [T2Space Y] in
+/-- The charts `h.interiorChartedSpace hE` on `Y°` are those of `h.chartedSpace`, carried to `E`
+by `ChartedSpace.ofFinrankEq`. -/
+theorem interiorChartedSpace_def (h : IsManifoldBoundaryPair Y B n)
+    (hE : finrank ℝ E = n.toNat) :
+    h.interiorChartedSpace hE =
+      letI := h.chartedSpace
+      ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ (Module.finrank_ulift_euclideanSpace_fin_eq hE) :=
+  (rfl)
+
 omit [T2Space Y] [T2Space N] in
 /-- For `Y ⊆ N`, the inclusion into `N` of the manifold interior of `Y` for the charts
 `h.chartedSpace`, the set of points of `Y` outside `B`, is an open embedding when `Y ∖ B` is open
@@ -572,10 +595,7 @@ noncomputable def orientationSheafRestrictInteriorIso (h : IsManifoldBoundaryPai
           ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
           (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))) :=
   letI := h.chartedSpace
-  haveI hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
-    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
-  letI : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  letI := h.interiorChartedSpace hE
   (TopologicalSpace.Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
       (g := TopCat.ofHom ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _)))
       rfl).app _ ≪≫
@@ -584,23 +604,21 @@ noncomputable def orientationSheafRestrictInteriorIso (h : IsManifoldBoundaryPai
       (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph ≪≫
     eqToIso (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
       𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
-      (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) hfr.symm
+      (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+      (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
       ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
         (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
     orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
 
 /-- The isomorphism `orientationSheafRestrictInteriorIso` is the comparison of the restriction to
 `Y°` with the inverse image along `Y° → N`, then `orientationSheafPullbackIsoOfIsLocalHomeomorph`
-for `Y°` charted on `E` through `ChartedSpace.ofFinrankEq`, then the independence of
+for `Y°` charted on `E` by `h.interiorChartedSpace hE`, then the independence of
 the orientation sheaf of `Y°` of these charts, then `orientationSheafIso`. -/
 theorem orientationSheafRestrictInteriorIso_def (h : IsManifoldBoundaryPair Y B n)
     (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N)) (hE : finrank ℝ E = n.toNat) :
     orientationSheafRestrictInteriorIso k I h hYN hopen hE =
       letI := h.chartedSpace
-      haveI hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
-        rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
-      letI : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
-        ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+      letI := h.interiorChartedSpace hE
       (TopologicalSpace.Opens.pullbackCompSheafRestrictIso (ModuleCat.{w} k) _ _
           (g := TopCat.ofHom ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _)))
           rfl).app _ ≪≫
@@ -609,7 +627,8 @@ theorem orientationSheafRestrictInteriorIso_def (h : IsManifoldBoundaryPair Y B 
           (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph ≪≫
         eqToIso (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
           𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
-          (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) hfr.symm
+          (M := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)
+          (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
           ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
             (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) ≪≫
         orientationSheafIso k ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
@@ -682,10 +701,7 @@ theorem inclusion_mem_interior (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N
     (y : letI := h.chartedSpace; (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :
     ContinuousMap.inclusion hYN y.val ∈ I.interior N := by
   let := h.chartedSpace
-  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
-    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
-  let : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  let := h.interiorChartedSpace hE
   exact (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph
     |>.mapsTo_modelWithCorners_interior 𝓘(ℝ, E) I rfl
       (Set.eq_univ_iff_forall.1 (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))) y)
@@ -776,7 +792,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
         ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y) y
         _).inv ≫
       eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) ({y} : Set _))
-        (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin])) =
+        (Module.finrank_ulift_euclideanSpace_fin_eq hE)) =
     (orientationSheafStalkIsoOfMemInterior k N I
         ⟨_, inclusion_mem_interior I h hYN hopen hE y⟩).hom ≫
       (TauCeti.localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
@@ -784,11 +800,10 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
         (finrank ℝ E)).inv := by
   let := h.chartedSpace
   have hf := (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph
-  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
-    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E :=
+    Module.finrank_ulift_euclideanSpace_fin_eq hE
   -- `Y°` charted on `E`, as in `orientationSheafRestrictInteriorIso`
-  let : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  let := h.interiorChartedSpace hE
   have hyE : y ∈ 𝓘(ℝ, E).interior ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
     Set.eq_univ_iff_forall.1 ModelWithCorners.interior_eq_univ y
   have hyU : y ∈ 𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))).interior
@@ -867,7 +882,7 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_h
 an open embedding.** Let `j : Y° → Y` be the inclusion of the manifold interior `Y°` of `(Y, B)`,
 the points of `Y` outside `B`. Chart `Y°` on `ULift ℝⁿ` by the charts of `h.chartedSpace`, as the
 interior of `Y` (`ModelWithCorners.instChartedSpaceInterior`), and, for the open embedding
-`incl ∘ j : Y° → N`, on `E` through `ChartedSpace.ofFinrankEq`. Then the inverse image along
+`incl ∘ j : Y° → N`, on `E` by `h.interiorChartedSpace hE`. Then the inverse image along
 `j` of `orientationSheafRestrictMap`, read in the library's orientation sheaf of `Y` through
 `orientationSheaf_def`, followed by the comparison
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` along `j`, is the identification
@@ -879,10 +894,7 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat) :
     letI := h.chartedSpace
-    letI : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
-      ChartedSpace.ofFinrankEq (𝕜 := ℝ) _
-        (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin] :
-          finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E)
+    letI := h.interiorChartedSpace hE
     (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
         ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y)))).map
         (h.orientationSheafRestrictMap k I hYN hopen hE ≫ eqToHom (h.orientationSheaf_def k)) ≫
@@ -901,14 +913,13 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
         (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph).hom ≫
       eqToHom (SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k 𝓘(ℝ, E)
         𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)))
-        (by rw [hE, finrank_ulift, finrank_euclideanSpace_fin])
+        (Module.finrank_ulift_euclideanSpace_fin_eq hE).symm
         ((ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, E))).trans
           (ModelWithCorners.interior_eq_univ (I := 𝓘(ℝ, _))).symm)) := by
   let := h.chartedSpace
-  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E := by
-    rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
-  let : ChartedSpace E ((modelWithCornersHalfSpaceOrSelf.{w} n.toNat).interior Y) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ hfr
+  have hfr : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n.toNat))) = finrank ℝ E :=
+    Module.finrank_ulift_euclideanSpace_fin_eq hE
+  let := h.interiorChartedSpace hE
   have hj' := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpenEmbedding_subtypeVal_interior Y
   have hf := (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph
   refine SymplecticGeometry.orientationSheaf_hom_ext k _
