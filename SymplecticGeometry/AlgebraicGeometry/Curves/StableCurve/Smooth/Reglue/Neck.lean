@@ -25,6 +25,9 @@ Suppose that, in the coordinates `Z e`, the closed discs of radius `2` about the
 pairwise disjoint on each component, and contain no mark of their component: this is the
 condition that the coordinates of a gluing chart meet in `design/stable-curves.md`
 (`CurveChart.BranchCoordinates`), as in Pardon's §C.1, here named `TreeCurve.RadiusTwoDiscs`.
+For invertible `Z e` it is `TreeCurve.NeckDiscs` of `Smooth/Plumbing/Smoothing/Neck.lean` at the
+gluing parameters `τ = 0` and the radii `2`, with the flag points at `Z e *ᵥ ![0, 1]`
+(`TreeCurve.RadiusTwoDiscs.neckDiscs`, `TreeCurve.NeckDiscs.radiusTwoDiscs`).
 Then near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the closed discs of radius `1` in the
 moved coordinates `Ẑ e` fit the necks in the sense of `Smooth/Plumbing/Smoothing/Neck.lean`
 (`TreeCurve.eventually_neckDiscs_reglue`). For `‖σ e‖ ≤ 1`,
@@ -39,8 +42,11 @@ and the coordinates and the marks move.
 * `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs`: the closed discs of radius `2` in
   the coordinates `Z e` are pairwise disjoint on each component and miss its marks.
 
-## Main result
+## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs`,
+  `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.radiusTwoDiscs`: for invertible `Z e`,
+  `TreeCurve.RadiusTwoDiscs` is `TreeCurve.NeckDiscs` at `τ = 0` and radii `2`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_neckDiscs_reglue`: near `((0, 0), x₀)`,
   the discs of radius `1` in the moved coordinates fit the necks.
 
@@ -73,7 +79,11 @@ the matrix with these rows has determinant `0`.
 This is the condition on the discs of radius `2` of `CurveChart.BranchCoordinates`
 (`StableMap/GluingChart.lean`), its fields `pairwise_disjoint` and `point_notMem`, written in
 the coordinates of a tree of spheres; there the coordinates are maps to the components rather
-than matrices. -/
+than matrices.
+
+For invertible matrices `Z e`, this is `TreeCurve.NeckDiscs` at the gluing parameters `τ = 0`
+and the radii `2`, with the flag point of each branch `e` at `Z e *ᵥ ![0, 1]` and the marks at
+`y (inr k)` (`TreeCurve.RadiusTwoDiscs.neckDiscs`, `TreeCurve.NeckDiscs.radiusTwoDiscs`). -/
 structure RadiusTwoDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ) : Prop where
   /-- The closed discs of radius `2` at different branches of one component are disjoint:
@@ -86,6 +96,78 @@ structure RadiusTwoDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) �
   mark_notMem : ∀ (e : (serreGraph C.data).E) (k : K ⊕ M),
     (C.marking.specialPoint (.inr k)).1 = (C.marking.specialPoint (.inl e)).1 →
       ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0
+
+variable {C} in
+/-- **Disjoint discs of radius `2` fit the necks at `τ = 0`.** For invertible matrices `Z e`,
+`TreeCurve.RadiusTwoDiscs` gives `TreeCurve.NeckDiscs` with gluing parameters `0` and radii `2`,
+the flag point of each branch `e` being `Z e *ᵥ ![0, 1]` and the marks `y (inr k)`. -/
+theorem RadiusTwoDiscs.neckDiscs {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ} (hZ : C.RadiusTwoDiscs Z y)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    C.NeckDiscs Z (Sum.elim (fun e ↦ Z e *ᵥ ![0, 1]) fun k ↦ y (.inr k)) 0 fun _ ↦ 2 := by
+  have h1 : ∀ e, Z e * !![1, 0; 0, 1] = Z e := fun e ↦ by rw [← one_fin_two, mul_one]
+  refine ⟨hdet, fun _ ↦ two_pos, fun _ ↦ by norm_num, fun e q hq hne ↦ ?_,
+    fun e e' hee he v hv hle ↦ ?_⟩
+  · rw [← h1 e]
+    refine (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_two (by simp)
+      fun u hu ↦ ?_
+    rcases q with e' | k
+    · exact hZ.pairwise_disjoint e e' (fun h ↦ hne (by rw [h])) hq.symm u 0 hu (by simp)
+    · exact hZ.mark_notMem e k hq u hu
+  · rw [← h1 e']
+    rw [← h1 e] at hle
+    refine (Z e').lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_two (by simp)
+      fun u' hu' h0 ↦ hv ?_
+    obtain ⟨w, hw, hw0⟩ := (Z e).exists_det_of_mulVec_eq_zero_of_norm_le zero_le_two hle
+    exact eq_zero_of_det_ne_zero_of_det_eq_zero
+      (hZ.pairwise_disjoint e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' (by simpa using hw))
+      h0 hw0
+
+variable {C} in
+/-- **Discs of radius `2` that fit the necks at `τ = 0` are disjoint and free of marks.**
+`TreeCurve.NeckDiscs` with gluing parameters `0` and radii `2`, the flag point of each branch `e`
+being `Z e *ᵥ ![0, 1]` and the marks `y (inr k)`, gives `TreeCurve.RadiusTwoDiscs`. Two
+different branches with the same source lie over different nodes, since the tree has no loops. -/
+theorem NeckDiscs.radiusTwoDiscs {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ}
+    (h : C.NeckDiscs Z (Sum.elim (fun e ↦ Z e *ᵥ ![0, 1]) fun k ↦ y (.inr k)) 0 fun _ ↦ 2) :
+    C.RadiusTwoDiscs Z y := by
+  have hadj : ∀ e x, (Z e).adjugate *ᵥ (Z e *ᵥ x) = (Z e).det • x := fun e x ↦ by
+    rw [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
+  refine ⟨fun e e' hne he u u' hu hu' ↦ ?_, fun e k hk u hu ↦ ?_⟩
+  · have hf : e.1 ≠ e'.1 := fun hf ↦ by
+      rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with h' | h'
+      · exact hne h'
+      · refine C.isTree.isAcyclic.src_ne_tgt e' ?_
+        rw [← Marking.fst_specialPoint_inl C.marking, ← he, Marking.fst_specialPoint_inl, h',
+          SerreGraph.src_rev]
+    have hd := norm_pos_iff.2 (h.det_ne_zero e)
+    have hd' := h.det_ne_zero e'
+    have hv : 2 * ‖((Z e').adjugate *ᵥ (Z e *ᵥ ![u, 1])) 1‖ <
+        1 * ‖((Z e').adjugate *ᵥ (Z e *ᵥ ![u, 1])) 0‖ := by
+      rw [one_mul]
+      refine h.lt_norm_of_norm_le e e' hf he _ (fun h0 ↦ ?_) ?_
+      · have := congrArg (fun v ↦ ((Z e).adjugate *ᵥ v) 1) h0
+        simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_one, cons_val_zero, mulVec_zero,
+          Pi.zero_apply, mul_one] at this
+        exact h.det_ne_zero e this
+      · simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, norm_mul,
+          mul_one]
+        nlinarith
+    refine det_ne_zero_of_norm_mulVec_lt_of_le (A := (Z e').adjugate) (c := 2) (d := 1) hv ?_ ?_
+    · simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, norm_mul,
+        mul_one, one_mul]
+      nlinarith [norm_pos_iff.2 hd']
+    · rw [hadj]
+      simpa using hd'
+  · have hne : (.inr k : C.Flag × Bool ⊕ (K ⊕ M)) ≠ .inl e := Sum.inr_ne_inl
+    have hd := h.det_ne_zero e
+    have h' := det_ne_zero_of_norm_mulVec_lt_of_le (A := (Z e).adjugate) (c := 2) (d := 1)
+      (v := y (.inr k)) (w := Z e *ᵥ ![u, 1]) (by simpa using h.lt_norm e (.inr k) hk hne)
+      (by simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, norm_mul,
+        mul_one, one_mul]; nlinarith [norm_pos_iff.2 hd])
+      (by rw [hadj]; simpa using hd)
+    rwa [det_of_swap, neg_ne_zero] at h'
 
 /-- The condition on the marks `inr j`: the closed disc of radius `2` at each branch misses the
 mark `inr j` of its component. It holds near `x₀` if it holds at `x₀`. -/
