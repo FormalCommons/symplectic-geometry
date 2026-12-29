@@ -99,6 +99,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app`: its components, as a composite of
   morphisms.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app_apply`: its value on a compact set.
+* `SymplecticGeometry.orientationLineCrossKPresheafHomOf_app`: the components of the cross
+  product along a support map, as a composite of morphisms.
 * `SymplecticGeometry.orientationLineCrossKPresheafHomOf_app_apply`: the value of the cross
   product along a support map on a compact set.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_comp_eqToHom`: along
@@ -299,6 +301,18 @@ def orientationLineCrossKPresheafHomOf :
     rw [Functor.comp_map _ (ihom _), ← curry_natural_left, ← curry_natural_right]
     exact congrArg curry (orientationLineCrossKPresheafHomOfApp_naturality k F Y a Z h)
 
+/-- **The components of `orientationLineCrossKPresheafHomOf`**: at a compact set `K`, the curry of
+the map `L ⊗ Hₐ(Y, Y ∖ Z K; k) → H_(b+a)(F × Y, F × Y ∖ {0} × Z K; k)` that identifies
+`L = k ⊗ o_F` with `H_b(F, F ∖ {0}; k)` (Tau Ceti's
+`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`) and takes the cross product along `{0}`
+and `Z K`. -/
+theorem orientationLineCrossKPresheafHomOf_app (K : (Compacts W)ᵒᵖ) :
+    (orientationLineCrossKPresheafHomOf k F Y a Z).app K =
+      curry ((ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
+          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (Z K.unop) a) ≫
+        localHomologyLinearCrossProd k {(0 : F)} (Z K.unop) (finrank ℝ F) a) :=
+  (rfl)
+
 /-- **The value of `orientationLineCrossKPresheafHomOf` on a compact set `K`**: it sends a class
 `u ∈ Hₐ(Y, Y ∖ Z K; k)` to the map taking `l ∈ k ⊗ o_F` to the cross product along `{0}` and
 `Z K` of the class of `H_b(F, F ∖ {0}; k)` that corresponds to `l` with `u`. -/
@@ -350,19 +364,12 @@ theorem orientationLineCrossKPresheafHom_comp_eqToHom :
     -- Two `eqToHom`s between the same objects, written once as values of the functors and once
     -- as internal homs into local homology groups.
     rfl
-  rw [e]
-  refine ModuleCat.hom_ext (LinearMap.ext fun u ↦ ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
-  refine (congrArg (fun φ ↦ ModuleCat.Hom.hom φ l)
-    (ConcreteCategory.comp_apply (C := ModuleCat.{w} k) _ _ u)).trans ?_
-  refine (ModuleCat.ihom_map_hom_apply _ _ l).trans ?_
-  refine (congrArg _ (orientationLineCrossKPresheafHom_app_apply k F Y a K u l)).trans ?_
-  refine Eq.trans ?_ (orientationLineCrossKPresheafHomOf_app_apply k F Y a
-    (Compacts.coeOrderHom (TopCat.of Y)) K u l).symm
-  -- A term: `rw [localHomologyRestriction_comp_apply]` does not find the composite of the two
-  -- restrictions, whose objects are written as values of the functors and agree with those of the
-  -- lemma only by unfolding.
-  exact (localHomologyRestriction_comp_apply _ _ _ _ _).trans
-    (ConcreteCategory.congr_hom (localHomologyRestriction_refl _ _ _) _)
+  rw [e, orientationLineCrossKPresheafHom_app, orientationLineCrossKPresheafHomOf_app]
+  -- A term: the restrictions are typed by the values of the functors, which are the local
+  -- homology groups of `localHomologyRestriction_comp` only by unfolding.
+  exact (curry_natural_right _ _).symm.trans (congrArg curry ((Category.assoc _ _ _).trans
+    (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
+      ((localHomologyRestriction_comp _ _ _ _).trans (localHomologyRestriction_refl _ _ _)))))))
 
 /-- **At a singleton `{y}`, `orientationLineCrossKPresheafHom` is the cross product
 `SymplecticGeometry.orientationLineCross` at `y`**: it sends `u ∈ Hₐ(Y, Y ∖ {y}; k)` to the map
