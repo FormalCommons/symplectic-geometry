@@ -123,9 +123,9 @@ theorem intChainsAlong_cellMapFamilyHomAlong_intChainsLof (hτ : τ.IsOrdered) {
     Family.intChainsAlong (cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)) n
         (Family.intChainsLof g z) =
       fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
+        (g.dim_top_triangulation τ)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  have hn : (τ.cell g.idx).dim ⊤ = n := (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+  have hn : (τ.cell g.idx).dim ⊤ = n := g.dim_top_triangulation τ
   rw [Family.intChainsAlong_intChainsLof, fundamentalSimplicialChain_eq_finsum, generatorMap_def]
   simp_rw [← OrderedSimplicialChain.toFinsetFinsupp_cast hn,
     OrderedSimplicialChain.toFinsetFinsupp_apply_val]
@@ -182,7 +182,7 @@ theorem chainsToSimplicial_f_chainsLof_tmul (hτ : τ.IsOrdered) {n : ℕ}
     (r : R) (z : (Y.cell g.idx).orientation ⊤) :
     ((τ.chainsToSimplicial X R hτ).f n).hom (Family.chainsLof R g (r ⊗ₜ z)) =
       r ⊗ₜ fundamentalSimplicialChain (τ.cell g.idx) (τ.generatorMap g) ⊤
-        ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
+        (g.dim_top_triangulation τ)
         (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
   rw [chainsToSimplicial_f, ModuleCat.hom_ofHom, Family.chainsLof_tmul, LinearMap.baseChange_tmul,
     intChainsAlong_cellMapFamilyHomAlong_intChainsLof]
