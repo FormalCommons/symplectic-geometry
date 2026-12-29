@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.LinearAlgebra.TensorProduct.Invertible
 public import SymplecticGeometry.Topology.Sheaves.Compose
-import Mathlib.RingTheory.PicardGroup
 
 /-!
 # Orientation data of a cell-like stratified implicit atlas
