@@ -217,7 +217,7 @@ theorem isNormalCoordinate_regStratumSlice {I J : Finset A} (h : I ⊆ J) (s : S
     simp [e]
   have hιx : ι x = ⟨((x : 𝒜.regLocus J) : T J), mem_regStratumIic_iff.1 x.property⟩ :=
     Subtype.ext (hι x)
-  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h Subtype.val e
+  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h _ _ Subtype.val e
     (hWo.preimage (continuous_subtypeVal.comp continuous_subtypeVal))
     (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy) (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
   · simpa [hsrc] using ⟨hιx ▸ hxc, hxW⟩

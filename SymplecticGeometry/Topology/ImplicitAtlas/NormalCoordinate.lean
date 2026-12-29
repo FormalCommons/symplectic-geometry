@@ -357,24 +357,24 @@ theorem kuranishiSdiff_regLocusSliceFootprint (I : Finset A) {J K : Finset A} (h
   rw [coe_regLocusSliceFootprint_apply, LinearEquiv.piFinsetSdiff_apply]
   exact ImplicitAtlas.Core.kuranishiSdiff_footprintMap _ I hJK _
 
-/-- **Product charts are normal slice charts.** For `I ⊆ J`, let `M` be a charted space on
-`HalfSpaceOrSelf m` with a map `f : M → X_J^reg`, and `e : M → HalfSpaceOrSelf n × E_(J ∖ I)` a
-partial homeomorphism whose second factor is `s_(J ∖ I) ∘ f`, and which on its source sends a
-point into the manifold interior of `M` exactly when the model sends its first factor into the
-interior of its range. Then `e`, cut down to an open set `W` of `M` over which `f` sends the points
-of `Z_IJ` to points with regular footprints, with its factors swapped, is a normal slice chart of
-the preimage under `f` of the slice `regLocusSlice h`, for the normal coordinate `s_(J ∖ I) ∘ f`. -/
-theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {m n : ℕ} {M : Type*}
-    [TopologicalSpace M] [ChartedSpace (HalfSpaceOrSelf m) M] (f : M → 𝒜.regLocus J)
-    (e : OpenPartialHomeomorph M (HalfSpaceOrSelf n × ((α : ↥(J \ I)) → E α)))
+/-- **Product charts are normal slice charts.** For `I ⊆ J`, let `M` be a charted space on the
+model `𝓘` with a map `f : M → X_J^reg`, and `e : M → H' × E_(J ∖ I)` a partial homeomorphism
+whose second factor is `s_(J ∖ I) ∘ f`, such that a point of the source of `e` lies in the manifold
+interior of `M` exactly when `𝓘'` sends the first factor of its image into the interior of its
+range. Then `e`, cut down to an open set `W` of `M` whose points that `f` sends into `Z_IJ` have
+regular footprints, with its factors swapped, is a normal slice chart of the preimage under `f` of
+the slice `regLocusSlice h`, for the normal coordinate `s_(J ∖ I) ∘ f` and the models `𝓘`, `𝓘'`. -/
+theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {F H F' H' : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H] [NormedAddCommGroup F']
+    [NormedSpace ℝ F'] [TopologicalSpace H'] (𝓘 : ModelWithCorners ℝ F H)
+    (𝓘' : ModelWithCorners ℝ F' H') {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    (f : M → 𝒜.regLocus J) (e : OpenPartialHomeomorph M (H' × ((α : ↥(J \ I)) → E α)))
     {W : Set M} (hW : IsOpen W)
     (hWreg : ∀ y ∈ W, ∀ hz : ((f y : 𝒜.regLocus J) : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J,
       𝒜.footprintMap h ⟨_, hz⟩ ∈ 𝒜.regLocus I)
     (hsnd : ∀ y ∈ e.source, (e y).2 = kuranishiSdiff 𝒜.kuranishi I J (f y : T J))
-    (hint : ∀ y ∈ e.source, (y ∈ (modelWithCornersHalfSpaceOrSelf m).interior M ↔
-      modelWithCornersHalfSpaceOrSelf n (e y).1 ∈
-        interior (range (modelWithCornersHalfSpaceOrSelf n)))) :
-    IsNormalSliceChart (modelWithCornersHalfSpaceOrSelf m) (modelWithCornersHalfSpaceOrSelf n)
+    (hint : ∀ y ∈ e.source, (y ∈ 𝓘.interior M ↔ 𝓘' (e y).1 ∈ interior (range 𝓘'))) :
+    IsNormalSliceChart 𝓘 𝓘'
       (fun y ↦ kuranishiSdiff 𝒜.kuranishi I J (f y : T J)) (f ⁻¹' 𝒜.regLocusSlice h)
       ((e.restrOpen W hW).trans (Homeomorph.prodComm _ _).toOpenPartialHomeomorph) := by
   set c := (e.restrOpen W hW).trans (Homeomorph.prodComm _ _).toOpenPartialHomeomorph
@@ -412,7 +412,7 @@ theorem exists_isNormalSliceChart_regLocusSlice {I J : Finset A} (h : I ⊆ J) (
   have hsrc (y : 𝒜.regLocus J) : y ∈ (e.subtypeRestr hU).source ↔ (y : T J) ∈ e.source := by
     simp [OpenPartialHomeomorph.subtypeRestr_source]
   refine ⟨_, by simpa [hsrc] using ⟨hxe, hxW⟩,
-    𝒜.isNormalSliceChart_of_product h id (e.subtypeRestr hU)
+    𝒜.isNormalSliceChart_of_product h _ _ id (e.subtypeRestr hU)
       (hWo.preimage continuous_subtypeVal) (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy)
       (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
   · rw [OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply]
