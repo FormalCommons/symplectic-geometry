@@ -59,6 +59,12 @@ the two ways of currying agree up to the associator of `A`.
   precomposition followed by currying is natural in both factors of the tensor product.
 * `CategoryTheory.Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom`: the twist along
   `MonoidalClosed.internalHom.mapIso e.op`, for an isomorphism `e`, is precomposition with `e`.
+* `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso`: for a braided `A`, the isomorphism of
+  functors `sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y) ≅
+  sheafCompose J (ihom y) ⋙ sheafCompose J (ihom x)` given by Tau Ceti's
+  `MonoidalClosed.ihomCompIhomIso`. By
+  `CategoryTheory.Sheaf.sheafComposeIhomCompIhomIso_hom_app_eq`, it is uncurrying, precomposing
+  with the braiding and currying again.
 -/
 
 public section
@@ -229,6 +235,60 @@ theorem sheafComposeIhomTensorIso_inv_naturality {F F' : Sheaf J A} (φ : F ⟶ 
   (sheafComposeIhomTensorIso x y).inv.naturality φ
 
 end Tensor
+
+section Swap
+
+variable {A : Type*} [Category A] [MonoidalCategory A] [MonoidalClosed A] [BraidedCategory A]
+  (x y : A) [J.HasSheafCompose (ihom x)] [J.HasSheafCompose (ihom y)]
+
+/-- Composing sheaves with `ihom x` and then with `ihom y` is composing them with `ihom y` and
+then with `ihom x`: the isomorphism of functors given by Tau Ceti's exchange of internal homs,
+`MonoidalClosed.ihomCompIhomIso x y : ihom x ⋙ ihom y ≅ ihom y ⋙ ihom x`. -/
+noncomputable def sheafComposeIhomCompIhomIso :
+    sheafCompose J (ihom x) ⋙ sheafCompose J (ihom y) ≅
+      sheafCompose J (ihom y) ⋙ sheafCompose J (ihom x) :=
+  (sheafComposeCompIso J (ihom x) (ihom y)).symm ≪≫
+    sheafComposeMapIso J (MonoidalClosed.ihomCompIhomIso x y) ≪≫
+    sheafComposeCompIso J (ihom y) (ihom x)
+
+theorem sheafComposeIhomCompIhomIso_def :
+    sheafComposeIhomCompIhomIso (J := J) x y =
+      (sheafComposeCompIso J (ihom x) (ihom y)).symm ≪≫
+        sheafComposeMapIso J (MonoidalClosed.ihomCompIhomIso x y) ≪≫
+        sheafComposeCompIso J (ihom y) (ihom x) :=
+  (rfl)
+
+/-- The component of `sheafComposeIhomCompIhomIso x y` at a sheaf `F` and an object `U` is the
+component of `MonoidalClosed.ihomCompIhomIso x y` at `F.obj.obj U`. -/
+@[simp]
+theorem sheafComposeIhomCompIhomIso_hom_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIhomCompIhomIso x y).hom.app F).hom.app U =
+      (MonoidalClosed.ihomCompIhomIso x y).hom.app (F.obj.obj U) := by
+  simp [sheafComposeIhomCompIhomIso]
+
+/-- The component of the inverse of `sheafComposeIhomCompIhomIso x y` at a sheaf `F` and an
+object `U` is the component of the inverse of `MonoidalClosed.ihomCompIhomIso x y` at
+`F.obj.obj U`. -/
+@[simp]
+theorem sheafComposeIhomCompIhomIso_inv_app_hom_app (F : Sheaf J A) (U : Cᵒᵖ) :
+    ((sheafComposeIhomCompIhomIso x y).inv.app F).hom.app U =
+      (MonoidalClosed.ihomCompIhomIso x y).inv.app (F.obj.obj U) := by
+  simp [sheafComposeIhomCompIhomIso]
+
+/-- The component of `sheafComposeIhomCompIhomIso x y` at a sheaf is uncurrying along
+`sheafComposeIhomTensorIso x y`, precomposing with the braiding `β_ y x : y ⊗ x ⟶ x ⊗ y`, and
+currying along `sheafComposeIhomTensorIso y x`, as
+`MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry` says on sections. -/
+theorem sheafComposeIhomCompIhomIso_hom_app_eq
+    [J.HasSheafCompose (ihom (x ⊗ y))] [J.HasSheafCompose (ihom (y ⊗ x))] (F : Sheaf J A) :
+    (sheafComposeIhomCompIhomIso x y).hom.app F =
+      (sheafComposeIhomTensorIso x y).inv.app F ≫
+        (sheafCompose_map J (MonoidalClosed.pre (β_ y x).hom)).app F ≫
+        (sheafComposeIhomTensorIso y x).hom.app F := by
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+  simp [sheafCompose_map_app_hom, MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry]
+
+end Swap
 
 section Assoc
 

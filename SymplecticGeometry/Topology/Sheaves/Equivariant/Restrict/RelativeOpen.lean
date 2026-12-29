@@ -97,7 +97,6 @@ theorem IsHom.restrict_relativeOpen_pullbackCompIsoOfComm_hom_app :
   have key := IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm (π := MonoidHom.id G)
     (ofHom_subtypeVal_restrictAction ρ _ hW) e
     (Opens.mapsTo_relativeOpen_restrictAction ((Opens.map q).monotone h) ρ hW hW') hW'
-    (Opens.preimageRelativeOpenIso_hom_restrictAction q h ρ hW hW')
     (Opens.preimageRelativeOpenIso_hom_comp_ofHom_subtypeVal q h).symm
   rw [comap_id, comap_id] at key
   rw [restrict_def e _ hW]

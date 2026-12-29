@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import TauCeti.CategoryTheory.Monoidal.Closed.Basic
+public import TauCeti.CategoryTheory.Monoidal.Closed.Swap
 
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 import TauCeti.CategoryTheory.Monoidal.Closed.InternalCurrying
@@ -20,7 +21,9 @@ For objects `x y` of a monoidal category with the needed `Closed` instances, Mat
 (ihom y).obj ((ihom x).obj z)` is natural in `z`. This file proves that naturality and assembles
 the components into an isomorphism of functors `ihom (x ⊗ y) ≅ ihom x ⋙ ihom y`, which it shows
 to be coherent with the associator of `C`. It also proves the naturality in `x`, and the
-naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g`.
+naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g`. In a braided
+category, it shows that the two curryings and the braiding give Tau Ceti's exchange of internal
+homs `[y, [x, z]] ≅ [x, [y, z]]`.
 
 ## Main results
 
@@ -50,6 +53,9 @@ naturality in `x` and `y` together, along a tensor product of morphisms `f ⊗ g
 * `CategoryTheory.MonoidalClosed.pre_app_comp_pre_app_comp_ihomCurry_comp_ihom_map_pre_app_eq`:
   precomposition followed by currying is natural in both factors of the tensor product, on
   components.
+* `CategoryTheory.MonoidalClosed.ihomUncurry_comp_pre_app_comp_ihomCurry`: in a braided
+  category, uncurrying, precomposing with the braiding and currying again is Tau Ceti's exchange
+  of internal homs `CategoryTheory.MonoidalClosed.ihomCompIhomIso`.
 
 The proofs of naturality in `z`, in `x` and along `f ⊗ g` uncurry twice, as Tau Ceti's
 `CategoryTheory.MonoidalClosed.pre_whiskerLeft_app_comp_ihomCurryIso_hom`, the naturality in
@@ -272,6 +278,28 @@ instance preservesColimitsOfShape_ihom_tensor {K : Type*} [Category K] (x y : C)
     [Closed y] [Closed (x ⊗ y)] [PreservesColimitsOfShape K (ihom x)]
     [PreservesColimitsOfShape K (ihom y)] : PreservesColimitsOfShape K (ihom (x ⊗ y)) :=
   preservesColimitsOfShape_of_natIso (ihomCurryNatIso x y).symm
+
+section Braided
+
+variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [BraidedCategory C]
+
+/-- In a braided monoidal category, uncurrying `C(y, C(x, z)) ⟶ C(x ⊗ y, z)`, precomposing with
+the braiding `β_ y x : y ⊗ x ⟶ x ⊗ y`, and currying `C(y ⊗ x, z) ⟶ C(x, C(y, z))` is the
+component at `z` of Tau Ceti's exchange of internal homs `ihomCompIhomIso x y`. -/
+theorem ihomUncurry_comp_pre_app_comp_ihomCurry (x y z : C) [Closed x] [Closed y]
+    [Closed (x ⊗ y)] [Closed (y ⊗ x)] :
+    ihomUncurry x y z ≫ (pre (β_ y x).hom).app z ≫ ihomCurry y x z =
+      (ihomCompIhomIso x y).hom.app z := by
+  rw [ihomCompIhomIso_hom_app]
+  apply uncurry_injective
+  apply uncurry_injective
+  simp only [uncurry_curry, uncurry_natural_left]
+  simp only [Functor.id_obj, uncurry_uncurry_ihomCurry]
+  rw [associator_inv_naturality_right_assoc, associator_inv_naturality_right_assoc,
+    id_tensor_pre_app_comp_ev, whisker_exchange_assoc,
+    ← uncurry_eq (ihomUncurry x y z), uncurry_ihomUncurry]
+
+end Braided
 
 end CategoryTheory.MonoidalClosed
 
