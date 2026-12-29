@@ -181,11 +181,7 @@ change morphism of the square
 `ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion`
 (`regZeroSetFootprintBoundarySliceOrientationSheafMap_def`). -/
 def regZeroSetFootprintBoundarySliceOrientationSheafMap {I J : Finset A} (h : I ⊆ J) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ⟶
+    𝒜.regZeroSetSliceTwistedOrientationSheaf k h ⟶
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -222,11 +218,7 @@ of the twist past `ι_W_*` (`TopCat.Sheaf.pushforwardSheafComposeIso`), and `ι_
 comparison `regZeroSetSliceNormalOrientationIso` of `𝒜'`
 (`regZeroSetBoundarySliceOrientationSheafMap_def`). It carries no sign. -/
 def regZeroSetBoundarySliceOrientationSheafMap {I J : Finset A} (h : I ⊆ J) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ⟶
+    𝒜.regZeroSetSliceTwistedOrientationSheaf k h ⟶
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -318,11 +310,7 @@ def regZeroSetSlicePullbackMap {I J : Finset A} (h : I ⊆ J) :
             (orientationSheaf k (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I)
               (modelWithCornersHalfSpaceOrSelf
                 (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I))))) →+
-    ((sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ⟶
+    (𝒜.regZeroSetSliceTwistedOrientationSheaf k h ⟶
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h))).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -415,7 +403,7 @@ theorem regZeroSetFootprintBoundarySliceOrientationSheafMap_eq_pullback_map {I J
   rw [regZeroSetSlicePullbackMap_def, regZeroSetFootprintBoundarySliceOrientationSheafMap_def,
     regLocusFootprintBoundarySliceOrientationSheafMap_def, regZeroSetSliceNormalOrientationIso_def,
     regZeroSetOrientationSheafUntwistedBoundaryMap_def]
-  dsimp only [regZeroSetOrientationSheaf, Functor.comp_obj]
+  dsimp only [regZeroSetSliceTwistedOrientationSheaf, regZeroSetOrientationSheaf, Functor.comp_obj]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,
     Category.assoc]
   have cube := fun G ↦ TopCat.Sheaf.pullbackPushforwardBaseChange_comp_app_of_comp_eq
@@ -444,7 +432,7 @@ theorem regZeroSetBoundarySliceOrientationSheafMap_eq_pullback_map {I J : Finset
     regLocusBoundarySliceOrientationSheafMap_def,
     regZeroSetSliceNormalOrientationIso_def,
     regZeroSetOrientationSheafUntwistedBoundaryMap_def]
-  dsimp only [regZeroSetOrientationSheaf, Functor.comp_obj]
+  dsimp only [regZeroSetSliceTwistedOrientationSheaf, regZeroSetOrientationSheaf, Functor.comp_obj]
   simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Functor.map_comp,
     Category.assoc]
   -- move `r^*` of `ι_*` of the slice comparison of `𝒜'` past the base change morphism
