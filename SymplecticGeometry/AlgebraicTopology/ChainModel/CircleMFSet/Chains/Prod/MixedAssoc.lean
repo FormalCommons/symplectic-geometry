@@ -5,12 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Cross
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Assoc
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.ProdMFSet.Cross
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.MixedAssoc
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.RightComm
 public import SymplecticGeometry.Topology.Homeomorph.Prod
+public import TauCeti.Algebra.Homology.Monoidal.Tensor.Symmetry
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
+import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Symmetric
+import TauCeti.Algebra.Homology.Monoidal.Summand
+import TauCeti.CategoryTheory.Monoidal.Preadditive
 
 /-!
 # Mixed associativity of the products of equivariant chains
@@ -67,6 +71,20 @@ dimension `q`, and the orientation `w` of the model circle. The interchange of t
 `TensorProduct.rightComm`, which carries no sign; read through the braiding of the tensor product
 of complexes, which carries the Koszul sign `(-1) ^ (q * r)`, the sign is `(-1) ^ r`.
 
+## Complexes
+
+The product `SymplecticGeometry.CircleMFSet.chainsProd` of complexes of equivariant chains raises
+degrees by one, so it lands in the truncation `ChainComplex.truncate` of the chains of the
+product, while the cross product `SymplecticGeometry.CircleMFSet.chainsProdMFSet` with the chains
+of `M` takes an untruncated complex as its first factor. Where the product of two equivariant
+chains is followed by the cross product, the two are composed through the comparison
+`ChainComplex.tensorTruncateDescLeft`, which carries the sign `(-1) ^ r` on the summand where
+the chain of `M` has degree `r`. For `(Y × Y') × M` this sign cancels that of the statement in
+each tridegree, and for `(Y × M) × Y'` it combines with the Koszul sign `(-1) ^ (r * q)` of the
+signed interchange `HomologicalComplex.tensorBraiding` of the chains of `M` and `Y'` into the
+sign `(-1) ^ (r * (q + 1))` of the statement in each tridegree. So both statements for complexes
+hold with no sign.
+
 ## Proofs
 
 The proofs follow those of `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc` and
@@ -74,7 +92,9 @@ The proofs follow those of `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_a
 steps on generators follow
 `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`
 in `Chains/Prod/Assoc.lean`. Each statement over a commutative ring `R` is the base change of the
-statement over `ℤ`.
+statement over `ℤ`. The statements for complexes are reduced to those in each tridegree on the
+summands of the iterated tensor product, as in the proof of
+`SymplecticGeometry.CircleMFSet.chainsProd_assoc` in `Chains/Prod/Assoc.lean`.
 
 ## Main results
 
@@ -92,6 +112,11 @@ statement over `ℤ`.
   associativity for `(Y × M) × Y'` over `ℤ`, in each tridegree.
 * `SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_rightComm`: mixed associativity
   for `(Y × M) × Y'` over a commutative ring `R`, in each tridegree.
+* `SymplecticGeometry.CircleMFSet.chainsProd_chainsProdMFSet_assoc`: mixed associativity for
+  `(Y × Y') × M` as an equation of morphisms of complexes over `R`, into the truncation.
+* `SymplecticGeometry.CircleMFSet.chainsProdMFSet_chainsProd_rightComm`: mixed associativity for
+  `(Y × M) × Y'` as an equation of morphisms of complexes over `R`, into the truncation, with
+  the braiding of complexes.
 
 ## References
 
@@ -716,6 +741,125 @@ theorem chainsCross_chainsCrossMFSet_rightComm (w : PLCell.circle.orientation �
     exact chainsCross_chainsCrossMFSet_rightComm_tmul w hX'' hm hn hk hn' a c b
 
 end Ring
+
+/-! ### Mixed associativity of the products of complexes over a commutative ring -/
+
+section Complex
+
+universe t
+
+/-! As for `SymplecticGeometry.CircleMFSet.chainsProd` and
+`SymplecticGeometry.CircleMFSet.chainsProdMFSet`, the circle MF-sets and the MF-set have indices in
+`Type` and the spaces are in `Type`. -/
+
+variable {Y Y' : CircleMFSet.{0}} {M : MFSet.{0}} {X X' X'' : Type} [TopologicalSpace X]
+  [MulAction Circle X] [TopologicalSpace X'] [MulAction Circle X'] [TopologicalSpace X'']
+  [MulAction Circle X''] {R : Type t} [CommRing R]
+
+open HomologicalComplex MonoidalCategory
+
+variable (Y Y' M X X' X'' R) in
+/-- **Mixed associativity of the products of complexes of equivariant chains** for `(Y × Y') × M`
+over a commutative ring `R`, for an orientation `w` of the model circle, as an equation of
+morphisms of complexes into the truncation of the chains of `Y.prod (Y'.prodMFSet M)` on
+`X × (X' × X'')`. On the left, the product `chainsProd Y Y' X X' R w` of the two equivariant
+factors is followed by the cross product with the chains of `M` through
+`ChainComplex.tensorTruncateDescLeft`, and by the mixed associator `prodMFSetProdAssoc Y Y' M` of
+circle MF-sets and the associator `Homeomorph.prodAssoc` of spaces. On the right, the associator
+of tensor products is followed by the cross product of the chains of `Y'` and `M` and by the
+product with the chains of `Y`. No sign is left: in each tridegree `(p, q, r)`, the sign
+`(-1) ^ r` of the comparison cancels the sign `(-1) ^ r` of
+`SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_assoc`. -/
+theorem chainsProd_chainsProdMFSet_assoc (w : PLCell.circle.orientation ⊤)
+    (hX'' : ∀ (c : Circle) (x : X''), c • x = x) :
+    ChainComplex.tensorTruncateDescLeft (L := M.chains X'' R) (chainsProd Y Y' X X' R w)
+        (chainsProd_f_zero_comp_d Y Y' X X' R w) ≫
+      ChainComplex.truncate.map (chainsProdMFSet (Y.prod Y') M (X × X') X'' R hX'') ≫
+        ChainComplex.truncate.map
+          (chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom ≫
+            MFSet.Family.chainsMap R ((Y.prod (Y'.prodMFSet M)).equivariantFamilyMap
+              (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)) =
+      (α_ (Y.chains X R) (Y'.chains X' R) (M.chains X'' R)).hom ≫
+        (Y.chains X R ◁ chainsProdMFSet Y' M X' X'' R hX'') ≫
+          chainsProd Y (Y'.prodMFSet M) X (X' × X'') R w := by
+  ext n : 1
+  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
+  have h' : p + q + r = n := h
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
+  simp only [comp_f, Category.assoc, ChainComplex.truncate_map_f]
+  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (M.chains X'' R) p q r (p + q)
+      (q + r) n rfl rfl h' (by omega),
+    ChainComplex.ιTensorObj_tensorTruncateDescLeft_f_assoc, ι_whiskerLeft_assoc,
+    Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc,
+    ιTensorObj_chainsProdMFSet_f_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc,
+    ιTensorObj_chainsProd_f, ιTensorObj_chainsProdMFSet_f, ιTensorObj_chainsProd_f]
+  refine ModuleCat.hom_ext ?_
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
+    ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, ModuleCat.hom_zsmul, LinearMap.comp_assoc]
+  rw [chainsCross_chainsCrossMFSet_assoc w hX'' rfl (by omega) rfl (by omega),
+    ← Int.cast_smul_eq_zsmul R, smul_smul, Int.cast_pow, Int.cast_neg, Int.cast_one, ← pow_add,
+    Even.neg_one_pow ⟨r, rfl⟩, one_smul]
+
+variable (Y Y' M X X' X'' R) in
+/-- **Mixed associativity of the products of complexes of equivariant chains** for `(Y × M) × Y'`
+over a commutative ring `R`, for an orientation `w` of the model circle, as an equation of
+morphisms of complexes into the truncation of the chains of `(Y.prod Y').prodMFSet M` on
+`(X × X') × X''`. On the left, the cross product `chainsProdMFSet Y M X X'' R hX''` is followed by
+the product with the chains of `Y'`, and by the mixed associator `prodMFSetRightComm Y M Y'` of
+circle MF-sets and the homeomorphism `Homeomorph.prodRightComm X X'' X'` of spaces. On the right,
+the chains of `M` are moved past those of `Y'` by the associators and the signed interchange
+`HomologicalComplex.tensorBraiding` of tensor products of complexes, and then the product of the
+two equivariant factors is followed by the cross product with the chains of `M` through
+`ChainComplex.tensorTruncateDescLeft`. No sign is left: in each tridegree `(p, r, q)`, the Koszul
+sign `(-1) ^ (r * q)` of the interchange and the sign `(-1) ^ r` of the comparison multiply to the
+sign `(-1) ^ (r * (q + 1))` of
+`SymplecticGeometry.CircleMFSet.chainsCross_chainsCrossMFSet_rightComm`. -/
+theorem chainsProdMFSet_chainsProd_rightComm (w : PLCell.circle.orientation ⊤)
+    (hX'' : ∀ (c : Circle) (x : X''), c • x = x) :
+    (chainsProdMFSet Y M X X'' R hX'' ▷ Y'.chains X' R) ≫
+        chainsProd (Y.prodMFSet M) Y' (X × X'') X' R w ≫
+          ChainComplex.truncate.map
+            (chainsPushforward ((X × X'') × X') R (prodMFSetRightComm Y M Y').hom ≫
+              MFSet.Family.chainsMap R (((Y.prod Y').prodMFSet M).equivariantFamilyMap
+                (Homeomorph.prodRightComm X X'' X').toContinuousMap
+                Homeomorph.prodRightComm_toContinuousMap_smul)) =
+      (α_ (Y.chains X R) (M.chains X'' R) (Y'.chains X' R)).hom ≫
+        (Y.chains X R ◁ (tensorBraiding (M.chains X'' R) (Y'.chains X' R)).hom) ≫
+          (α_ (Y.chains X R) (Y'.chains X' R) (M.chains X'' R)).inv ≫
+            ChainComplex.tensorTruncateDescLeft (L := M.chains X'' R) (chainsProd Y Y' X X' R w)
+              (chainsProd_f_zero_comp_d Y Y' X X' R w) ≫
+              ChainComplex.truncate.map (chainsProdMFSet (Y.prod Y') M (X × X') X'' R hX'') := by
+  ext n : 1
+  refine mapBifunctor₁₂.hom_ext fun p r q h => ?_
+  have h' : p + r + q = n := h
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p r q (p + r) n rfl h']
+  simp only [comp_f, Category.assoc, ChainComplex.truncate_map_f]
+  rw [ι_ι_associator_hom_assoc (Y.chains X R) (M.chains X'' R) (Y'.chains X' R) p r q (p + r)
+      (r + q) n rfl rfl h' (by omega),
+    ι_whiskerLeft_assoc, ← whiskerLeft_comp_assoc, ιTensorObj_tensorBraiding_hom_f,
+    Units.smul_def, ComplexShape.val_σ_down_ℕ, whiskerLeft_zsmul,
+    Preadditive.zsmul_comp, Preadditive.comp_zsmul, whiskerLeft_comp_assoc]
+  -- `HomologicalComplex.tensorBraiding` has target `HomologicalComplex.tensorObj`, which is the
+  -- tensor product `⊗` of complexes only up to unfolding the monoidal structure.
+  erw [ι_ι_associator_inv_assoc (Y.chains X R) (Y'.chains X' R) (M.chains X'' R) p q r (p + q)
+      (r + q) n rfl _ (by omega) _]
+  rw [ChainComplex.ιTensorObj_tensorTruncateDescLeft_f_assoc]
+  simp only [Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc, smul_smul]
+  rw [← comp_whiskerRight_assoc,
+    ιTensorObj_chainsProd_f, ιTensorObj_chainsProdMFSet_f, ι_whiskerRight_assoc,
+    ← comp_whiskerRight_assoc, ιTensorObj_chainsProdMFSet_f, ιTensorObj_chainsProd_f_assoc]
+  refine ModuleCat.hom_ext ?_
+  simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
+    ModuleCat.hom_hom_associator, ModuleCat.hom_inv_associator, ModuleCat.hom_ofHom,
+    ModuleCat.hom_zsmul, ModuleCat.MonoidalCategory.braiding_hom_hom, LinearMap.comp_assoc]
+  rw [chainsCross_chainsCrossMFSet_rightComm w hX'' rfl (by omega) rfl (by omega),
+    ← Int.cast_smul_eq_zsmul R, ← pow_add, ← mul_add_one, Int.cast_pow, Int.cast_neg, Int.cast_one]
+  -- The interchange `TensorProduct.rightComm` is the composite of the associators and the exchange
+  -- of the last two factors.
+  congr 3
+  exact TensorProduct.ext_threefold fun _ _ _ => rfl
+
+end Complex
 
 end CircleMFSet
 
