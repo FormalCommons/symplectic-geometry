@@ -135,11 +135,11 @@ theorem isOpenEmbedding_regZeroSetMap (I : Finset A) : IsOpenEmbedding (S.regZer
   (S.isOpenEmbedding_regLocusMap I).restrict_of_mem_iff (S.regLocusMap_mem_regZeroSet_iff I)
 
 /-- The map `Z'_I → Z_I` commutes with the footprint maps `Z'_I → V'_I` and `Z_I → V_I`, read
-in `X`, where `V'_I ⊆ V_I` (`TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset`). -/
+in `X`, where `V'_I ⊆ V_I` (`TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint`). -/
 theorem coe_regZeroSetFootprint_regZeroSetMap (I : Finset A) (x : 𝒜'.regZeroSet I) :
     (𝒜.regZeroSetFootprint I (S.regZeroSetMap I x) : X) = 𝒜'.regZeroSetFootprint I x := by
   rw [coe_regZeroSetFootprint_apply, coe_regZeroSetFootprint_apply,
-    ← S.baseHomeomorph_thickeningMap, S.thickeningMap_footprintMap_mk]
+    ← S.baseHomeomorph_thickeningMap', S.thickeningMap_footprintMap_mk]
   simp only [coe_regZeroSetMap_apply, coe_regLocusMap_apply]
 
 end
