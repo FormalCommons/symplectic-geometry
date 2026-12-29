@@ -252,7 +252,7 @@ private theorem exists_strictMono_forall_isLevelOrNeckLimit_compStrictMono
   refine ((SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff (φ := id) hχ₂
     (hP z.val hχ₂)).2 (hC ⟨_, z⟩ a')).congr tendsto_id ?_
   filter_upwards [AddCircle.eventuallyEq_of_coe_eq_of_tendsto
-    (fun ν ↦ congrArg Prod.snd (hpair ν))
+    (Eventually.of_forall fun ν ↦ congrArg Prod.snd (hpair ν))
     ((continuous_snd.tendsto _).comp ((hYz _ z a').comp hχ₂.tendsto_atTop))
     ((continuous_snd.tendsto _).comp hY'z)] with ν hν
   exact Prod.ext (add_left_cancel (congrArg Prod.fst (hpair ν))) hν
@@ -481,11 +481,10 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
         have hZ := fun h ↦ hmem (Finset.mem_image.2 ⟨(H.toLimits.s₀ a,
           (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)), h,
           Prod.ext rfl AddCircle.coe_equivIco⟩)
-        have h0 : ∑ d with IsAncestor H.toLimits.p a d,
-            ((H.toLimits.L d).compStrictMono hχ₂).totalEnergy = 0 := by
-          simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using
-            hEroot a ha (hZ ∘ Finset.mem_union_left _) (hZ ∘ Finset.mem_union_right _)
-        exact h0
+        simp only [SphereComponentLimits.compStrictMono_p, SphereComponentLimits.compStrictMono_L]
+        refine (Finset.sum_congr rfl fun d _ ↦ ?_).trans
+          (hEroot a ha (hZ ∘ Finset.mem_union_left _) (hZ ∘ Finset.mem_union_right _))
+        exact SphereBubbleTreeLimit.compStrictMono_totalEnergy _ _
       exists_u_eq_const := fun a ha hmem ↦
         have hZ := fun h ↦ hmem (Finset.mem_image.2 ⟨(H.toLimits.s₀ a,
           (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)), h,

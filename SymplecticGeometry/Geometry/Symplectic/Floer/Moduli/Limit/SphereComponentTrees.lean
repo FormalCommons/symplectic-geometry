@@ -326,9 +326,55 @@ and the limits `L` read along a strictly monotone `χ` (`SphereBubbleTreeLimit.c
     simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy, Function.comp_def] using
       (h.tendsto_sum j z).comp hχ.tendsto_atTop
 
+variable (h : SphereComponentLimits e δ y c τ) {χ : ℕ → ℕ} (hχ : StrictMono χ)
+
 @[simp]
-theorem compStrictMono_L (h : SphereComponentLimits e δ y c τ) {χ : ℕ → ℕ} (hχ : StrictMono χ)
-    (a : Fin h.k) : (h.compStrictMono hχ).L a = (h.L a).compStrictMono hχ :=
+theorem compStrictMono_k : (h.compStrictMono hχ).k = h.k :=
+  rfl
+
+@[simp]
+theorem compStrictMono_p : (h.compStrictMono hχ).p = h.p :=
+  rfl
+
+@[simp]
+theorem compStrictMono_f : (h.compStrictMono hχ).f = fun ν ↦ h.f (χ ν) :=
+  rfl
+
+@[simp]
+theorem compStrictMono_i : (h.compStrictMono hχ).i = h.i :=
+  rfl
+
+@[simp]
+theorem compStrictMono_s₀ : (h.compStrictMono hχ).s₀ = h.s₀ :=
+  rfl
+
+@[simp]
+theorem compStrictMono_t₀ : (h.compStrictMono hχ).t₀ = h.t₀ :=
+  rfl
+
+@[simp]
+theorem compStrictMono_g : (h.compStrictMono hχ).g = fun ν ↦ h.g (χ ν) :=
+  rfl
+
+@[simp]
+theorem compStrictMono_η : (h.compStrictMono hχ).η = h.η :=
+  rfl
+
+@[simp]
+theorem compStrictMono_L (a : Fin (h.compStrictMono hχ).k) :
+    (h.compStrictMono hχ).L a = (h.L a).compStrictMono hχ :=
+  rfl
+
+@[simp]
+theorem compStrictMono_S : (h.compStrictMono hχ).S = h.S :=
+  rfl
+
+@[simp]
+theorem compStrictMono_u : (h.compStrictMono hχ).u = h.u :=
+  rfl
+
+@[simp]
+theorem compStrictMono_η' : (h.compStrictMono hχ).η' = h.η' :=
   rfl
 
 end SphereComponentLimits

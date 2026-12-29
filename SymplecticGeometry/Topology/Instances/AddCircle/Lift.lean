@@ -50,15 +50,16 @@ theorem exists_coe_eq_tendsto_of_tendsto {α : Type*} {l : Filter α} {t : α �
     (continuous_subtypeVal.continuousAt.comp (continuousAt_equivIco p a hne)).tendsto.comp ht
   rwa [Function.comp_apply, equivIco_coe_of_mem hmem] at h
 
-/-- **Lifts that tend to the same point eventually agree.** Two families `t`, `t'` in `𝕜` with the
-same classes in `AddCircle p` that tend to the same `t₀` along `l` are eventually equal. -/
+/-- **Lifts that tend to the same point eventually agree.** Two families `t`, `t'` in `𝕜` that
+eventually have the same classes in `AddCircle p`, and that tend to the same `t₀` along `l`, are
+eventually equal. -/
 theorem eventuallyEq_of_coe_eq_of_tendsto {α : Type*} {l : Filter α} {t t' : α → 𝕜} {t₀ : 𝕜}
-    (h : ∀ i, (t i : AddCircle p) = t' i) (ht : Tendsto t l (𝓝 t₀))
+    (h : ∀ᶠ i in l, (t i : AddCircle p) = t' i) (ht : Tendsto t l (𝓝 t₀))
     (ht' : Tendsto t' l (𝓝 t₀)) : t =ᶠ[l] t' := by
   have hp : 0 < p := Fact.out
   have hI : Ico (t₀ - p / 2) (t₀ - p / 2 + p) ∈ 𝓝 t₀ := Ico_mem_nhds (by linarith) (by linarith)
-  filter_upwards [ht hI, ht' hI] with i hi hi'
-  exact (coe_eq_coe_iff_of_mem_Ico hi hi').1 (h i)
+  filter_upwards [h, ht hI, ht' hI] with i h hi hi'
+  exact (coe_eq_coe_iff_of_mem_Ico hi hi').1 h
 
 end AddCircle
 
