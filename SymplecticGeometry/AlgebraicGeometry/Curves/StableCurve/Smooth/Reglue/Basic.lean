@@ -336,27 +336,6 @@ theorem eventually_reglueCrossRatios_mem_moduliSet (hC : C.IsStable)
     (C.eventually_branchCrossRatios_mem_moduliSet y hy hZ hC hdet)] with p hp
   rwa [reglueCrossRatios_def]
 
-include hy hZ in
-/-- **Near the base coordinates, the cross ratios of the marks of `C.bubbleNode f` lie in
-`moduliSet`.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be
-homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`. For a node
-`f`, the cross ratios `TreeCurve.branchCrossRatios` of the marks of `C.bubbleNode f`, for the
-branch matrices `C.extendBubbleNode f Z 1 !![0, 1; 1, 0]`, lie in `moduliSet (Option (K ⊕ M))`
-for all `((σ, τ), m)` near `((0, 0), m₀)`, where
-`m₀ o = C.bubbleNodeVec f Z (fun l ↦ y (inr l)) (inr o)` are the coordinates of the marks of
-`C.bubbleNode f`. -/
-theorem eventually_branchCrossRatios_bubbleNode_mem_moduliSet (hC : C.IsStable)
-    (hdet : ∀ e, (Z e).det ≠ 0) (f : C.Flag) :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph (C.bubbleNode f).data).E → ℂ) × ((C.bubbleNode f).Flag → ℂ)),
-        fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o)),
-      (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0]) p.1.1 p.1.2
-        p.2 ∈ moduliSet (Option (K ⊕ M)) :=
-  (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
-    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
-    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC)
-    (C.det_extendBubbleNode_ne_zero f hdet)
-
 omit [Fintype K] [Fintype M] in
 variable (Z) in
 /-- At `x₀ j = y (inr (inr j))`, the coordinates of the marks of `C.bubbleNode f` for regluing,

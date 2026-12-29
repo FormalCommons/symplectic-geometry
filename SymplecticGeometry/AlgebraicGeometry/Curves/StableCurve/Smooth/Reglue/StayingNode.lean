@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -168,7 +169,7 @@ theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
   refine eventually_all.2 fun f ↦ ?_
   -- The cross ratios of the plumbings of `C.bubbleNode f` lie in `moduliSet` near
   -- `((0, 0), m₀)`, and the parameters of `C.bubbleNode f` tend to `((0, 0), m₀)`.
-  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet y hy hZ hC hdet f
+  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
   have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
       ((C.extendBubbleNode f p.1.1 0 0, fun o : Option C.Flag ↦ o.elim (p.1.2 f) p.1.2),
         fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.2)) := by

@@ -206,7 +206,7 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
       C.reglueMove hC y Z p.1.1.1 p.1.1.2 p.1.2 v p.2 ∉ nodeLocus (K ⊕ M) := by
   -- Near the base point, on the thick domain, the regluing is given by the cross ratios of the
   -- plumbings of `C.bubbleNode f`, whose parameters tend to `((0, 0), m₀)`.
-  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet y hy hZ hC hdet f
+  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
   have hn := C.eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus hC hdet y hy hZ f
   filter_upwards [eventually_nhdsWithin_iff.1
       ((C.tendsto_reglueBubbleNodeParams y hZ hv (hdet (f, s)) hw₀ hd₀).eventually (hm.and hn)),
