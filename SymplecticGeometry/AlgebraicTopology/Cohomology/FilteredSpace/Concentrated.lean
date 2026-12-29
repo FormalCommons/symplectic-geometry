@@ -83,18 +83,6 @@ lemma filteredSpaceCochainComplexD_def (n : ℕ) :
           (filteredSpace_ofInclusion_succ hX n)) :=
   (rfl)
 
-/-- The identification of the object at `(p, q)` of the first page with `Hⁿ(X p, X a)` does not
-depend on the way the index `a = p - 1` is written. -/
-private lemma eqToHom_comp_filteredSpaceCohomologySpectralSequenceFirstPageXIso_inv
-    (p q a a' b : ℤ) (ha : a = p - 1) (ha' : a' = p - 1) (hb : b = p) (n : ℕ) (hn : p + q = n)
-    (h : (TopPair.ofInclusion (hX (by lia : a ≤ b))).singularCohomology R k M n =
-      (TopPair.ofInclusion (hX (by lia : a' ≤ b))).singularCohomology R k M n) :
-    eqToHom h ≫
-        (filteredSpaceCohomologySpectralSequenceFirstPageXIso R k M hX p q a' b ha' hb n hn).inv =
-      (filteredSpaceCohomologySpectralSequenceFirstPageXIso R k M hX p q a b ha hb n hn).inv := by
-  subst ha ha'
-  simp
-
 /-- The first differential `d₁ : E₁^{p,q} ⟶ E₁^{p',q}` for `p' = p + 1`, as the connecting map of
 the triple `(X p', X p, X (p - 1))`. -/
 private lemma filteredSpaceCohomologySpectralSequence_first_page_d_eq_of_eq (p p' q : ℤ)
@@ -125,8 +113,8 @@ lemma filteredSpaceCochainComplexD_comp_inv (n : ℕ) :
   rw [filteredSpaceCohomologySpectralSequence_first_page_d_eq_of_eq R k M hX n ((n + 1 : ℕ) : ℤ)
     0 (by lia) n (add_zero _), Iso.inv_hom_id_assoc, filteredSpaceCochainComplexD_def,
     Category.assoc]
-  exact congrArg (_ ≫ ·) (eqToHom_comp_filteredSpaceCohomologySpectralSequenceFirstPageXIso_inv
-    R k M hX _ 0 n _ _ (by lia) (by lia) rfl (n + 1) (by lia) _)
+  exact congrArg (_ ≫ ·) (filteredSpaceCohomologySpectralSequenceFirstPageXIso_inv_congr
+    R k M hX _ 0 n _ _ _ (by lia) rfl (by lia) rfl (n + 1) (by lia)).symm
 
 /-- **The cochain complex of a filtered space.** For an increasing family `X : ℤ → Set Y` of
 subsets of `Y`, the cochain complex whose object in degree `n` is `Hⁿ(X n, X (n - 1))` and whose
