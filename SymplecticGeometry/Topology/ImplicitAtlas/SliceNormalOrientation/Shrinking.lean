@@ -112,10 +112,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (ofHom (S.toThickeningMap.regLocusSliceMap h))).hom.app
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-          (orientationSheaf k (𝒜.regLocus J)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ≫
+        (𝒜.regLocusSliceOrientationSheaf k h) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)

@@ -110,12 +110,9 @@ first step of the two-step slice isomorphism of `h` in
 noncomputable def regLocusSliceSplitFstHom :
     letI := 𝒜.regLocusChartedSpace K
     let Λ₁ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))
-    let oK := orientationSheaf k (𝒜.regLocus K)
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
     letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
     (sheafCompose _ (ihom Λ₁)).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj oK) ⟶
+        (𝒜.regLocusSliceOrientationSheaf k (hIJ.trans hJK)) ⟶
       (TopCat.Sheaf.pullback (ModuleCat.{w} k)
           (TopCat.ofHom (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap)).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal
@@ -457,8 +454,7 @@ theorem regLocusSliceSplitFstHom_comp_pullbackCompIsoOfEq_hom_app :
             (h := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))
             rfl).inv.app oK) ≫
         (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom ι)).inv.app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj oK) ≫
+          (𝒜.regLocusSliceOrientationSheaf k hJK) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ι)).map
           ((𝒜.isNormalCoordinate_regLocusSlice hJK).sliceOrientationSheafIso k).hom := by
   let := 𝒜.regLocusChartedSpace K
@@ -489,18 +485,14 @@ private theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq_aux
     let ψ₂ := (𝒜.regLocusSlicePreimageHomeomorph hIJ hJK).toContinuousMap
     let Λ₁ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))
     let Λ₂ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(J \ I)) → E α))
-    let oK := orientationSheaf k (𝒜.regLocus K)
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
-    let oC := (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-      (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj oK
+    let oC := 𝒜.regLocusSliceOrientationSheaf k (hIJ.trans hJK)
     letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
     letI := n₂.chartedSpace
     (letI := hμ.chartedSpace; (hμ.sliceOrientationSheafIso k).hom) =
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _
             _).symm.toLinearMap))).app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj oK) ≫
+          (𝒜.regLocusSliceOrientationSheaf k (hIJ.trans hJK)) ≫
         (sheafCompose_map _ (MonoidalClosed.pre (baseChangeOrientationModuleCrossIso k
           ((α : ↥(K \ J)) → E α) ((α : ↥(J \ I)) → E α)).hom)).app oC ≫
         (Sheaf.sheafComposeIhomTensorIso Λ₁ Λ₂).hom.app oC ≫
@@ -529,10 +521,7 @@ private theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq_aux
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
             ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _
               _).symm.toLinearMap))).app
-            ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-              (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj
-              (orientationSheaf k (𝒜.regLocus K)
-                (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K)))) ≫
+            (𝒜.regLocusSliceOrientationSheaf k (hIJ.trans hJK)) ≫
           (h.twoStepSliceOrientationSheafIso k).hom ≫
           eqToHom (orientationSheaf_eq_of_interior_eq k
             (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)) h.chartedSpace hμ.chartedSpace
@@ -593,12 +582,9 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
     let g := 𝒜.regLocusSliceFootprintRestrict hIJ hJK
     let Λ₁ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(K \ J)) → E α))
     let Λ₂ := ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : ↥(J \ I)) → E α))
-    let oK := orientationSheaf k (𝒜.regLocus K)
-      (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim K))
     let oJ := orientationSheaf k (𝒜.regLocus J)
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
-    let oC := (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-      (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj oK
+    let oC := 𝒜.regLocusSliceOrientationSheaf k (hIJ.trans hJK)
     letI := (𝒜.isNormalCoordinate_regLocusSlice hIJ).chartedSpace
     letI := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
     letI := hμ.chartedSpace
@@ -631,8 +617,7 @@ theorem sliceOrientationSheafIso_regLocusSlice_trans_hom_eq
               (h := TopCat.ofHom ι ≫ TopCat.ofHom (𝒜.regLocusSliceFootprint hJK))
               (𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal hIJ hJK)).inv.app oJ) ≫
         (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₂) (TopCat.ofHom g)).inv.app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)))).obj oJ) ≫
+          (𝒜.regLocusSliceOrientationSheaf k hIJ) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).map
           ((𝒜.isNormalCoordinate_regLocusSlice hIJ).sliceOrientationSheafIso k).hom ≫
         (orientationSheafPullbackIsoOfIsLocalHomeomorph k
