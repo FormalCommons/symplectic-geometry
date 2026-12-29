@@ -198,6 +198,46 @@ theorem IsChildPlacement.comp (h : L.IsChildPlacement T u y v φ) {χ : ℕ → 
   · exact .inr (.inr (.inl ⟨z, hz.comp hχ, hp.comp hχ⟩))
   · exact .inr (.inr (.inr ⟨z, hz.comp hχ, hp.comp hχ, hc.comp hχ⟩))
 
+/-- **The places of the children, for the limit read along a subsequence.** If a family of
+children falls in `T` along a strictly monotone `χ` (`IsChildPlacement`), then the same children
+read along `χ` fall in `T` for the limit read along `χ` (`SphereBubbleTreeLimit.compStrictMono`),
+along the whole sequence. -/
+theorem IsChildPlacement.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (h : L.IsChildPlacement T u y v χ) :
+    (L.compStrictMono hχ).IsChildPlacement T u (fun k n ↦ y k (χ n)) v id := by
+  obtain ⟨SA, fA, SB, fB, hA, hB, hk⟩ := h
+  -- The limit along `χ` has the same bubbling points; its trees are those of `L` read along `χ`.
+  have hA' (z : (L.compStrictMono hχ).affine.bubblingZ) : z.val ∈ L.affine.bubblingZ :=
+    L.affine.compStrictMono_bubblingZ hχ ▸ z.property
+  have hB' (z : (L.compStrictMono hχ).atInfty.bubblingZ) : z.val ∈ L.atInfty.bubblingZ :=
+    L.atInfty.compStrictMono_bubblingZ hχ ▸ z.property
+  have hP (z : ℝ × ℝ) := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
+  refine ⟨fun z ↦ (SA ⟨z.val, hA' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fA ⟨z.val, hA' z⟩,
+    fun z ↦ (SB ⟨z.val, hB' z⟩).compStrictMono hχ (hP z.val), fun z ↦ fB ⟨z.val, hB' z⟩,
+    fun z ↦ ?_, fun z ↦ ?_, fun k ↦ ?_⟩
+  · obtain ⟨hb, hs, ha, hr, hf, hpr, hw⟩ := hA ⟨z.val, hA' z⟩
+    obtain ⟨hb', hs', ha', hr'⟩ :=
+      (SA ⟨z.val, hA' z⟩).isBalanced_and_isStable_and_isAttached_compStrictMono hχ (hP z.val) hb
+        hs ha
+    exact ⟨hb', hs', ha', (congrFun hr' ∞).trans hr, hf, hpr, hw⟩
+  · obtain ⟨hb, hs, ha, hr, hf, hpr, hw⟩ := hB ⟨z.val, hB' z⟩
+    obtain ⟨hb', hs', ha', hr'⟩ :=
+      (SB ⟨z.val, hB' z⟩).isBalanced_and_isStable_and_isAttached_compStrictMono hχ (hP z.val) hb
+        hs ha
+    exact ⟨hb', hs', ha', (congrFun hr' ∞).trans hr, hf, hpr, hw⟩
+  -- The placements along `χ` are placements of the trees read along `χ`, along `id`.
+  rcases hk k with h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
+  · exact .inl h
+  · exact .inr (.inl ⟨q, hqT, hq, hv⟩)
+  · refine .inr (.inr (.inl ⟨⟨z.val, (L.affine.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩,
+      hz, ?_⟩))
+    exact (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hχ (hP z.val)
+      (Y := fun n ↦ equivRealProdCLM (affineChart (y k n)))).2 hp
+  · refine .inr (.inr (.inr ⟨⟨z.val, (L.atInfty.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩,
+      hz, ?_, hc⟩))
+    exact (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hχ (hP z.val)
+      (Y := fun n ↦ equivRealProdCLM (invChart (y k n)))).2 hp
+
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
 namespace SymplecticGeometry.Floer.Trajectory
