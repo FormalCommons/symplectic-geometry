@@ -17,7 +17,7 @@ import TauCeti.AlgebraicTopology.Homotopy.Relative.Exact
 For a based pair `(X, A, a₀)`, the long exact homotopy sequence of the pair (Hatcher,
 Theorem 4.3) shows that if `π_1(X, A, a₀)` is trivial, then every point of `A` joined to `a₀` by
 a path in `X` is joined to it by a path in `A`
-(`TauCeti.RelHomotopyGroup.joined_of_subsingleton`).
+(Tau Ceti's `TauCeti.RelHomotopyGroup.joined_of_joined_map_of_subsingleton`).
 Tau Ceti's `TauCeti.RelHomotopyGroup.surjective_homotopyGroupMap_of_subsingleton` and
 `TauCeti.RelHomotopyGroup.injective_homotopyGroupMap_of_subsingleton` give the other two
 consequences: if `π_{n+1}(X, A, a₀)` is trivial, then `π_{n+1}(A, a₀) → π_{n+1}(X, a₀)` is
@@ -33,12 +33,9 @@ of a subset this is `ContinuousMap.isWeakHomotopyEquivalence_subtypeVal_iff`. Fo
 of `X`, `ContinuousMap.isWeakHomotopyEquivalence_inclusion_iff_subtypeVal` reduces the inclusion
 `S → W` to the inclusion of the preimage of `S` in `W`, to which that criterion applies.
 
-The proof of `TauCeti.RelHomotopyGroup.joined_of_subsingleton` follows those of
-`TauCeti.surjective_homotopyGroupMap_skeletonLT` and
-`TauCeti.injective_homotopyGroupMap_skeletonLT`, which make the same kind of deductions for the
-skeleta of a CW complex. `ContinuousMap.isWeakHomotopyEquivalence_inclusion_iff_subtypeVal` is
-derived from Tau Ceti's `ContinuousMap.isWeakHomotopyEquivalence_inclusion_preimage_val_iff`,
-applied to `W` itself, whose preimage in `W` is identified with `W` by a homeomorphism.
+`ContinuousMap.isWeakHomotopyEquivalence_inclusion_iff_subtypeVal` is derived from Tau Ceti's
+`ContinuousMap.isWeakHomotopyEquivalence_inclusion_preimage_val_iff`, applied to `W` itself,
+whose preimage in `W` is identified with `W` by a homeomorphism.
 
 ## References
 
@@ -49,29 +46,6 @@ applied to `W` itself, whose preimage in `W` is identified with `W` by a homeomo
 public section
 
 open Topology
-
-namespace TauCeti.RelHomotopyGroup
-
-variable {N : Type*} {X : BasedTopPair}
-
-/-- If the relative homotopy set `π_1(X, A, a₀)` is trivial, a point of `A` that is joined to the
-basepoint `a₀` by a path in `X` is joined to it by a path in `A`. Here `N` is empty, so that
-`RelHomotopyGroup N X` is `π_1(X, A, a₀)`. -/
-theorem joined_of_subsingleton [IsEmpty N] [Subsingleton (RelHomotopyGroup N X)]
-    {c : X.pair.snd} (h : Joined (X.pair.map c) (X.pair.map X.basepoint)) :
-    Joined c X.basepoint := by
-  have hmap : HomotopyGroup.map X.pair.map.hom rfl
-      (⟦(genLoopHomeoOfIsEmpty N X.basepoint).symm c⟧ :
-        HomotopyGroup N X.pair.snd X.basepoint) =
-      (⟦GenLoop.const⟧ : HomotopyGroup N X.pair.fst (X.pair.map X.basepoint)) := by
-    rw [HomotopyGroup.map_mk]
-    refine HomotopyGroup.mk_eq_mk_iff_joined.2 ?_
-    rwa [GenLoop.map_apply, genLoopHomeoOfIsEmpty_symm_apply, GenLoop.const_apply]
-  obtain ⟨r, hr⟩ := mem_range_boundary_iff.2 hmap
-  rw [Subsingleton.elim r default, boundary_default] at hr
-  exact (HomotopyGroup.mk_eq_mk_iff_joined.1 hr).symm
-
-end TauCeti.RelHomotopyGroup
 
 namespace TauCeti.TopPair
 
@@ -88,8 +62,8 @@ theorem isWeakHomotopyEquivalence_map_iff (P : TopPair) :
     fun ⟨hjoined, hrel⟩ ↦ ⟨hjoined, fun n a ↦ ⟨?_, ?_⟩⟩⟩
   · rcases n with _ | n
     · refine HomotopyGroup.map_injective_of_isEmpty_of_joined _ rfl fun b c hbc ↦ ?_
-      have := hrel 0 c
-      exact RelHomotopyGroup.joined_of_subsingleton (X := ⟨P, c⟩) (N := Fin 0) hbc
+      exact RelHomotopyGroup.joined_of_joined_map_of_subsingleton (X := ⟨P, c⟩) (N := Fin 0)
+        (hrel 0 c) hbc
     · have := hrel (n + 1) a
       exact RelHomotopyGroup.injective_homotopyGroupMap_of_subsingleton (X := ⟨P, a⟩) this
   · rcases n with _ | n
