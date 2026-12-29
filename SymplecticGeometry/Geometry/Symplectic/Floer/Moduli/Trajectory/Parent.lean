@@ -86,6 +86,8 @@ sphere component reaches `none` within as many steps as there are sphere compone
   `SymplecticGeometry.Floer.TrajectoryDomain.parentDart_ne_rev_parentDart`: each node of the
   punctured domain is, on exactly one of its two sides, the branch of a component towards its
   attached cylinder, since the dual graph is a tree; so `parentFlagEquiv` is a bijection.
+  Hence no child is attached at the point of its parent toward the parent's own attached cylinder
+  (`SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward`).
 
 ## References
 

@@ -31,7 +31,7 @@ These trees are joined where they meet in the limit. Read in the chart at `∞` 
 point `∞` and so for the tree of `Merge.lean`. The points are eventually pairwise distinct and
 distinct from `0`: distinct children are attached at distinct points
 (`SymplecticGeometry.Floer.TrajectoryDomain.injOn_invChart_of_apply_eq_flagPointToward`), and
-no child at the node of `a ν` toward its parent, which `g ν` sends `∞` to
+no child at the node of `a ν` along its `parentDart`, which `g ν` sends `∞` to
 (`SymplecticGeometry.Floer.TrajectoryDomain.flagPoint_parentDart_ne_flagPointToward`). With at
 least two trees, along a further subsequence, the points form a tree of rescaled differences
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`), and the trees are put in place of its
@@ -132,7 +132,8 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 /-- **A sphere component's limit, merged with the trees of all its children.** There is a
 positive function `δ₀` on the simplex with the following property. Let `x ν` be trajectories,
 `a ν` a sphere component with distinct children `b k ν`, for `k` in a finite type, `g ν` Möbius
-maps sending `∞` to the node of `a ν` toward its parent, `g' k ν` parametrizations of the children sending `∞` to their nodes toward `a ν`, along
+maps sending `∞` to the node of `a ν` along its `parentDart`, toward its parent or its attached
+cylinder, `g' k ν` parametrizations of the children sending `∞` to their nodes toward `a ν`, along
 which the children tend to `v k` at these nodes, and `L` a limit of the reparametrized components
 `a ν`, for `η < δ₀ L.b₀`, that does not bubble at `∞`. Let `y k ν` be the point of the child
 `b k ν` on `a ν`, read through `g ν`, and let each child `k` come with a tree `S k` of attached
