@@ -799,7 +799,7 @@ noncomputable def chartOrientationSheafTransitionLift (I J : Finset A) (U : Open
       U.sheafRestrict.obj ((Sheaf.pushforward _ (ofHom (ContinuousMap.subtypeVal
         (𝒜.footprint J)))).obj (𝒜.chartOrientationSheaf k J)) :=
   IsOpen.sheafRestrictPushforwardExtend (X := TopCat.of X) (𝒜.isOpen_footprint J)
-    (𝒜.chartOrientationSheafTransitionIso k I J (⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ ⊓ U)
+    (𝒜.chartOrientationSheafTransitionIso k I J (𝒜.footprintOpens J ⊓ U)
       (fun _ hx ↦ hU hx.2) (fun _ hx ↦ hx.1)).hom
 
 theorem chartOrientationSheafTransitionLift_def (I J : Finset A) (U : Opens (TopCat.of X))
@@ -807,7 +807,7 @@ theorem chartOrientationSheafTransitionLift_def (I J : Finset A) (U : Opens (Top
     𝒜.chartOrientationSheafTransitionLift k I J U hU =
       IsOpen.sheafRestrictPushforwardExtend (X := TopCat.of X) (𝒜.isOpen_footprint J)
         (𝒜.chartOrientationSheafTransitionIso k I J
-          ((⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ : Opens (TopCat.of X)) ⊓ U)
+          ((𝒜.footprintOpens J : Opens (TopCat.of X)) ⊓ U)
           (fun _ hx ↦ hU hx.2) (fun _ hx ↦ hx.1)).hom :=
   (rfl)
 
@@ -818,7 +818,7 @@ theorem chartOrientationSheafTransitionLift_self (I : Finset A) (U : Opens (TopC
     𝒜.chartOrientationSheafTransitionLift k I I U hU = 𝟙 _ := by
   rw [chartOrientationSheafTransitionLift_def,
     𝒜.chartOrientationSheafTransitionIso_self k I
-      ((⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)) ⊓ U) (fun _ hx ↦ hx.1),
+      ((𝒜.footprintOpens I : Opens (TopCat.of X)) ⊓ U) (fun _ hx ↦ hx.1),
     Iso.refl_hom, IsOpen.sheafRestrictPushforwardExtend_id]
 
 /-- **The extended comparison restricts to the comparison.** For finite `I`, `J`, an open `U` of
@@ -834,7 +834,7 @@ theorem restrictAlongInclusion_map_chartOrientationSheafTransitionLift (I J : Fi
       (Opens.sheafRestrictionCompositionIso hWU).hom.app _ ≫
         (𝒜.chartOrientationSheafTransitionIso k I J W ((SetLike.coe_subset_coe.2 hWU).trans hU)
           hWJ).hom := by
-  have hWV : W ≤ ⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ := hWJ
+  have hWV : W ≤ 𝒜.footprintOpens J := hWJ
   rw [chartOrientationSheafTransitionLift_def,
     IsOpen.restrictAlongInclusion_map_sheafRestrictPushforwardExtend _ hWU hWV,
     𝒜.restrictAlongInclusion_map_chartOrientationSheafTransitionIso_hom k I J (le_inf hWV hWU)
@@ -867,7 +867,7 @@ theorem sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTr
   rw [chartOrientationSheafTransitionLift_def,
     IsOpen.sheafRestrict_map_comp_sheafRestrictPushforwardExtend,
     𝒜.sheafRestrict_map_virtualOrientationSheafπ_comp_chartOrientationSheafTransitionIso_hom k I J
-      ((⟨𝒜.footprint J, 𝒜.isOpen_footprint J⟩ : Opens (TopCat.of X)) ⊓ U) (fun _ hx ↦ hU hx.2)
+      ((𝒜.footprintOpens J : Opens (TopCat.of X)) ⊓ U) (fun _ hx ↦ hU hx.2)
       (fun _ hx ↦ hx.1),
     IsOpen.sheafRestrictPushforwardExtend_sheafRestrict_map]
 
@@ -912,12 +912,12 @@ virtual orientation sheaf to `ι_I_* 𝓛_I` is an isomorphism on stalks, since 
 theorem isIso_stalkFunctor_map_virtualOrientationSheafπ (I : Finset A) {x : X}
     (hx : x ∈ 𝒜.footprint I) :
     IsIso ((Presheaf.stalkFunctor (ModuleCat.{w} k) x).map (𝒜.virtualOrientationSheafπ k I).hom) :=
-  have : IsIso ((⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)).sheafRestrict.map
+  have : IsIso ((𝒜.footprintOpens I : Opens (TopCat.of X)).sheafRestrict.map
       (𝒜.virtualOrientationSheafπ k I)) := by
     rw [← 𝒜.virtualOrientationSheafFootprintIso_hom k I _ subset_rfl]
     infer_instance
   TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map
-    ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ (𝒜.virtualOrientationSheafπ k I) hx
+    (𝒜.footprintOpens I) (𝒜.virtualOrientationSheafπ k I) hx
 
 /-- The `J`-th component of the inverse of `virtualOrientationSheafFootprintIso 𝒜 k I U` is the
 extended comparison `chartOrientationSheafTransitionLift 𝒜 k I J U`. -/
@@ -973,7 +973,7 @@ theorem IsLocallyOrientable.virtualOrientationSheaf_isLocallyConstant
       (ObjectProperty.singleton (ModuleCat.of k k)).isoClosure := by
   refine Sheaf.isLocallyConstantIn_of_sheafRestrict _ _ fun x ↦ ?_
   obtain ⟨I, hI⟩ := Set.mem_iUnion.1 (𝒜.iUnion_footprint.symm ▸ Set.mem_univ x)
-  exact ⟨⟨_, 𝒜.isOpen_footprint I⟩, hI,
+  exact ⟨𝒜.footprintOpens I, hI,
     (h.chartOrientationSheaf_isLocallyConstant k I).of_iso
       (((𝒜.isOpen_footprint I).sheafRestrictPushforwardIso _).symm ≪≫
         (𝒜.virtualOrientationSheafFootprintIso k I _ subset_rfl).symm)⟩

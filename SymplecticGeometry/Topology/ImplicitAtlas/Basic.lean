@@ -15,8 +15,8 @@ public import Mathlib.Topology.Sets.Opens
 Facts about Tau Ceti's zero sets `TauCeti.kuranishiZeroSet` of a family of Kuranishi maps,
 the domains of the footprint maps of an implicit atlas, and about the restriction
 `TauCeti.ImplicitAtlas.restrictAct` of the action of `Γ_I` on `X_I` to an invariant subset,
-extensionality lemmas for Tau Ceti's implicit atlases and their cores, and the cover of `X` by
-the regular footprints of an atlas core.
+extensionality lemmas for Tau Ceti's implicit atlases and their cores, and the regular
+footprints of an atlas core as opens of `X`, which cover `X`.
 
 ## Main results
 
@@ -30,8 +30,9 @@ the regular footprints of an atlas core.
 * `TauCeti.ImplicitAtlas.Core.ext`, `TauCeti.ImplicitAtlas.toCore_injective`: the core of an
   implicit atlas is determined by its base identification, Kuranishi maps, regular loci and
   footprint maps, and an implicit atlas is determined by its core.
-* `TauCeti.ImplicitAtlas.Core.iSup_footprint_eq_top`: the regular footprints, as opens of `X`,
-  cover `X`.
+* `TauCeti.ImplicitAtlas.Core.footprintOpens`: the regular footprint `V_I`, as an open of `X`.
+* `TauCeti.ImplicitAtlas.Core.iSup_footprintOpens_eq_top`: the regular footprints, as opens of
+  `X`, cover `X`.
 
 ## References
 
@@ -115,9 +116,21 @@ theorem toCore_injective :
   rintro ⟨_, _⟩ ⟨_, _⟩ rfl
   rfl
 
+-- An `abbrev`, so that rewriting with lemmas about an open `⟨s, hs⟩` given by `hs : IsOpen s`,
+-- such as those of `IsOpen.sheafRestrictPushforwardExtend`, sees through it; `simp` reduces its
+-- coercion and its membership by `TopologicalSpace.Opens.coe_mk` and `Opens.mem_mk`.
+/-- The regular footprint `V_I = 𝒜.footprint I` of an atlas core, as an open of `X`. -/
+abbrev Core.footprintOpens (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (I : Finset A) :
+    TopologicalSpace.Opens X :=
+  ⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩
+
+theorem Core.coe_footprintOpens (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) (I : Finset A) :
+    (𝒜.footprintOpens I : Set X) = 𝒜.footprint I :=
+  rfl
+
 /-- The regular footprints `V_I`, as opens of `X`, cover `X`. -/
-theorem Core.iSup_footprint_eq_top (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) :
-    ⨆ I, (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : TopologicalSpace.Opens X) = ⊤ :=
+theorem Core.iSup_footprintOpens_eq_top (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) :
+    ⨆ I, 𝒜.footprintOpens I = ⊤ :=
   SetLike.coe_injective <| by simpa using 𝒜.iUnion_footprint
 
 end Ext

@@ -1857,7 +1857,7 @@ and *Virtual fundamental class*.
   is the disjoint union `TauCeti.ImplicitAtlasWithBoundary.union` of
   *Virtual fundamental class* of the atlases at the two ends, both indexed
   by that subtype
-  (`boundaryAtlas_iso_union`). Milestone line on `atlas`,
+  (`boundaryAtlasIsoUnion`). Milestone line on `atlas`,
   `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
@@ -1932,7 +1932,7 @@ and *Virtual fundamental class*.
   generates every stalk.
 - `OrientationData.restrictEnd (o : OrientationData (atlasWithBoundary …) k)
   (i : unitInterval) (hi : i = 0 ∨ i = 1)`: the orientation data of the
-  atlas of `Jfam i` (`P = PUnit`), the end `i` of `boundaryAtlas_iso_union`:
+  atlas of `Jfam i` (`P = PUnit`), the end `i` of `boundaryAtlasIsoUnion`:
   the image of `o.orientation I` under `orientationSheafBoundaryMap` on
   $X_I^{\rm reg}$, whose boundary at `i` is the regular locus of that
   atlas (*Regular locus*), read through that identification, and negated

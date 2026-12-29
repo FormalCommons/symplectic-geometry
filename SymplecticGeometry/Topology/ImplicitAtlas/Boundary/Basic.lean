@@ -66,6 +66,21 @@ theorem regLocus_toImplicitAtlasWithBoundary (I : Finset A) :
     𝒜.toImplicitAtlasWithBoundary.regLocus I = 𝒜.regLocus I := by
   rw [toCore_toImplicitAtlasWithBoundary]
 
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same footprint
+maps. -/
+theorem footprintMap_toImplicitAtlasWithBoundary {I J : Finset A} (h : I ⊆ J)
+    (x : kuranishiZeroSet 𝒜.toImplicitAtlasWithBoundary.kuranishi I J) :
+    𝒜.toImplicitAtlasWithBoundary.footprintMap h x =
+      𝒜.footprintMap h ⟨x.val, by
+        simpa only [kuranishi_toImplicitAtlasWithBoundary] using x.property⟩ := by
+  -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, and `rw` cannot rewrite the
+  -- core under the dependent pair: the claim is proved for any core equal to that of `𝒜`
+  have key : ∀ (c : type_of% 𝒜.toCore) (hc : c = 𝒜.toCore) (y : kuranishiZeroSet c.kuranishi I J),
+      c.footprintMap h y = 𝒜.footprintMap h ⟨y.val, hc ▸ y.property⟩ := by
+    rintro c rfl y
+    rfl
+  exact key _ (toCore_toImplicitAtlasWithBoundary _) x
+
 /-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same regular
 footprints. -/
 theorem footprint_toImplicitAtlasWithBoundary (I : Finset A) :
