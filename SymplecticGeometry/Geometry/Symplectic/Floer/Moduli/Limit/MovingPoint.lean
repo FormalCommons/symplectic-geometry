@@ -74,6 +74,11 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_sphere`: for a level `i` of a tree of
   spheres, with composed centres `cₙ` and scales `κₙ`, if `κₙ⁻¹ (yₙ - cₙ) → q` and `q` is not a
   bubbling point of the level, then `uₙ (yₙ)` tends to the sphere of the level at `q`.
+* `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_levelRescale` and
+  `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendstoLocallyUniformlyOn_levelRescale`: for a level
+  of a tree of spheres, the maps at the rescalings `T.levelRescale i n wₙ` of points `wₙ → w`
+  off the bubbling points of the level tend to the sphere of the level at `w`, and the maps
+  `y ↦ uₙ (T.levelRescale i n y)` converge to it locally uniformly through `e`.
 * `SymplecticGeometry.Floer.ChartBubbleTreeLimit.tendsto_apply_of_tendsto_symm`: the same for
   maps on the domain of a chart, at points that tend to a point of the domain read off the
   bubbling points in the chart.
@@ -86,8 +91,8 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   or a point at which the reparametrized components converge to the limit sphere along moving
   points.
 
-All of them come from `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`, the ones in a chart
-through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
+The results along moving points come from `TendstoLocallyUniformlyOn.tendsto_comp_of_mem_nhds`,
+the ones in a chart through `SymplecticGeometry.TendstoLocallyC1On.tendsto_comp`.
 
 ## References
 
@@ -463,6 +468,30 @@ theorem BubbleTreeSpheres.tendsto_apply_sphere
   have hκ := T.eventually_ε_mul_ε'_ne_zero hε
   simpa using ((T.isBubbleLevel i).tendsto_apply_add_smul he hy hq).congr' <| hκ.mono fun n h ↦ by
     rw [← BubbleTreeLevels.levelRescale_def, BubbleTreeLevels.levelRescale_levelCoord _ h]
+
+/-- **The maps at the rescaled points of a level converge locally uniformly to its sphere.** For a
+level `i` of a tree of spheres of the maps `uₙ`, the maps `y ↦ e (uₙ (T.levelRescale i n y))`
+converge to `y ↦ e (T.sphere i y)`, `y` read in `ℂ` through `Complex.equivRealProdCLM`, locally
+uniformly off the bubbling points of the level. -/
+theorem BubbleTreeSpheres.tendstoLocallyUniformlyOn_levelRescale
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (i : T.ι) :
+    TendstoLocallyUniformlyOn (fun n y ↦ e (u n (T.levelRescale i n y)))
+      (fun y ↦ e (T.sphere i (equivRealProdCLM.symm y))) atTop (↑(T.Z i))ᶜ := by
+  simpa only [Function.comp_def, ← BubbleTreeLevels.levelRescale_def, sphere_coe,
+    ContinuousLinearEquiv.apply_symm_apply] using (T.isBubbleLevel i).tendstoLocallyUniformlyOn
+
+/-- **The maps at moving rescaled points of a level converge to its sphere.** For a level `i` of a
+tree of spheres of the maps `uₙ`, with an inducing `e`, and points `wₙ → w` of the plane with `w`
+not a bubbling point of the level, `uₙ (T.levelRescale i n wₙ)` tends to the sphere of the level
+at `w`, read in `ℂ` through `Complex.equivRealProdCLM`. No condition on the scales is needed. -/
+theorem BubbleTreeSpheres.tendsto_apply_levelRescale
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (he : IsInducing e) (i : T.ι)
+    {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w')) (hw' : w' ∉ T.Z i) :
+    Tendsto (fun n ↦ u n (T.levelRescale i n (w n))) atTop
+      (𝓝 (T.sphere i (equivRealProdCLM.symm w'))) := by
+  simpa only [← BubbleTreeLevels.levelRescale_def, sphere_coe,
+    ContinuousLinearEquiv.apply_symm_apply] using
+    (T.isBubbleLevel i).tendsto_apply_add_smul he hw hw'
 
 end BubbleTree
 
