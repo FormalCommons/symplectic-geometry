@@ -26,9 +26,9 @@ be given separately from the complex ones as long as they are compatible with th
 `ContinuousLinearMap.complexLinearPart` and `ContinuousLinearMap.complexAntilinearPart` both have
 operator norm at most `‖Ψ‖` (Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`, and
 `ContinuousLinearMap.opNorm_complexAntilinearPart_le`, which Tau Ceti has only when the real
-structures come from the complex ones), with pointwise forms. Seen as a real-linear operator by Tau
-Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the complex-antilinear part keeps its
-operator norm (`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so
+structures come from the complex ones), the latter with a pointwise form. Seen as a real-linear
+operator by Tau Ceti's `ContinuousLinearMap.complexAntilinearPartL`, the complex-antilinear part
+keeps its operator norm (`ContinuousLinearMap.norm_complexAntilinearPartL_apply`), so
 `complexAntilinearPartL` itself has operator norm at most `1`
 (`ContinuousLinearMap.norm_complexAntilinearPartL_le`). The bound on the complex-antilinear part
 also makes it a continuous real-linear map into the
@@ -48,8 +48,8 @@ followed by this isometry
 complex-antilinear operator is its own complex-antilinear part
 (`ContinuousLinearMap.complexAntilinearPart_restrictScalarsₛₗLI`).
 
-Each value of either part is half the sum of two vectors of norm at most `‖Ψ‖ * ‖v‖`, so the
-pointwise bounds follow from Tau Ceti's `TauCeti.norm_two_inv_smul_add_le`.
+Each value of the complex-antilinear part is half the sum of two vectors of norm at most
+`‖Ψ‖ * ‖v‖`, so the pointwise bound follows from Tau Ceti's `TauCeti.norm_two_inv_smul_add_le`.
 
 For continuous real-linear endomorphisms `J` and `J'` of real normed spaces, with no complex
 structure and no finite dimension, `TauCeti.complexLinearPartContinuousLinearMap J J'` and
@@ -202,14 +202,6 @@ section CompatibleReal
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
   [IsScalarTower ℝ ℂ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F]
   [IsScalarTower ℝ ℂ F]
-
-/-- The value of the complex-linear part of a real-linear operator `Ψ` at `v` has norm at most
-`‖Ψ‖ * ‖v‖`. -/
-theorem norm_complexLinearPart_apply_le (Ψ : E →L[ℝ] F) (v : E) :
-    ‖Ψ.complexLinearPart v‖ ≤ ‖Ψ‖ * ‖v‖ := by
-  rw [complexLinearPart_apply, sub_eq_add_neg]
-  exact TauCeti.norm_two_inv_smul_add_le (Ψ.le_opNorm v)
-    (by simpa [norm_smul] using Ψ.le_opNorm (Complex.I • v))
 
 /-- The value of the complex-antilinear part of a real-linear operator `Ψ` at `v` has norm at
 most `‖Ψ‖ * ‖v‖`. -/
