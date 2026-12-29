@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
-public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+public import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
 
 /-!

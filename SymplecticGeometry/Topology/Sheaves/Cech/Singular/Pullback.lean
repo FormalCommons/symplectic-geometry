@@ -89,7 +89,7 @@ private lemma flatSectionsPullbackMap_comp_flatSectionsToRestrictCochainsZero_π
         (restrictCochainComplexPullback L f
           (mapsTo_openCoverTupleIntersection (fun i ↦ (Opens.map f).obj (U i)) U f id
             (fun _ _ hx ↦ hx)
-            b).subset_preimage).f 0 := by
+            b)).f 0 := by
   have hle : (∏ᶜ fun j ↦ (Opens.map f).obj (U (b j))) ≤
       (Opens.map f).obj (∏ᶜ fun j ↦ U (b j)) := (inv (piComparison (Opens.map f) _)).le
   have h₁ := flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f_assoc
@@ -100,7 +100,7 @@ private lemma flatSectionsPullbackMap_comp_flatSectionsToRestrictCochainsZero_π
     (coe_piObj_eq_openCoverTupleIntersection (fun i ↦ (Opens.map f).obj (U i)) b)
     (fun _ hx ↦ hle hx)
     (mapsTo_openCoverTupleIntersection (fun i ↦ (Opens.map f).obj (U i)) U f id
-      (fun _ _ hx ↦ hx) b).subset_preimage)
+      (fun _ _ hx ↦ hx) b))
   simp only [HomologicalComplex.comp_f] at h₂
   -- `inv (piComparison _ _)` and `homOfLE hle` are morphisms of the poset `Opens X`, so they
   -- agree, and the sheaf of flat sections of the pullback is read through the pushforward
