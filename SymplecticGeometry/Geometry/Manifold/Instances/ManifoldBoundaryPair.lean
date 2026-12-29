@@ -46,6 +46,8 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
   of `f`, the homeomorphism `y ↦ y` from the manifold boundary of `Y` for that model onto `B`.
   It is natural under homeomorphisms of pairs
   (`TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph_restrictModelWithCornersBoundary_apply`).
+  `TauCeti.IsManifoldBoundaryPair.boundaryPreimageHomeomorph h hf C` is its restriction to the
+  points of the manifold boundary that lie in a set `C` of `X`, onto `B ↓∩ C`.
 
 `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` is this construction for the regular
 loci of an implicit atlas with boundary.
@@ -58,7 +60,7 @@ loci of an implicit atlas with boundary.
 
 public section
 
-open Set Topology SymplecticGeometry
+open Set Topology SymplecticGeometry Set.Notation
 
 universe w
 
@@ -198,6 +200,38 @@ theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
     (((h.boundaryHomeomorph hf).symm b : Y) : X) = b := by
   conv_rhs => rw [← (h.boundaryHomeomorph hf).apply_symm_apply b]
   rw [coe_boundaryHomeomorph_apply]
+
+/-- The restriction of `boundaryHomeomorph` to the points of the manifold boundary of `Y` that lie
+in a set `C` of `X`: a homeomorphism from `{x : ∂Y | ↑x ∈ Y ↓∩ C}` onto `B ↓∩ C`, built with
+`Homeomorph.sets`, which sends a point to itself. -/
+noncomputable def boundaryPreimageHomeomorph (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (C : Set X) :
+    letI := h.chartedSpace
+    {x : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y |
+      (x : Y) ∈ Y ↓∩ C} ≃ₜ B ↓∩ C :=
+  letI := h.chartedSpace
+  (h.boundaryHomeomorph hf).sets (by ext x; simp)
+
+/-- `boundaryPreimageHomeomorph` is `boundaryHomeomorph` on the underlying points of `B`. -/
+@[simp]
+theorem coe_boundaryPreimageHomeomorph_apply (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (C : Set X)
+    (x : letI := h.chartedSpace
+      {x : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y |
+        (x : Y) ∈ Y ↓∩ C}) :
+    (h.boundaryPreimageHomeomorph hf C x : B) = h.boundaryHomeomorph hf x :=
+  (rfl)
+
+/-- The inverse of `boundaryPreimageHomeomorph` is the inverse of `boundaryHomeomorph` on the
+underlying points of the manifold boundary of `Y`. -/
+@[simp]
+theorem coe_boundaryPreimageHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (C : Set X) (b : B ↓∩ C) :
+    letI := h.chartedSpace
+    ((h.boundaryPreimageHomeomorph hf C).symm b :
+        ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y) =
+      (h.boundaryHomeomorph hf).symm b :=
+  (rfl)
 
 /-- `boundaryHomeomorph` is natural under homeomorphisms of pairs. Let `φ : Y' ≃ₜ Y` be a
 homeomorphism from a second manifold with boundary `(Y', B')` of dimension `n`, and `ψ : B' ≃ₜ B`
