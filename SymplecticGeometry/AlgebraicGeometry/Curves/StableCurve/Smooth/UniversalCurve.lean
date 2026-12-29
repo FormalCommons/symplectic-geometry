@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Projectivization
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
+import TauCeti.Data.Fin.Tuple.Basic
 import TauCeti.Geometry.Manifold.Algebra.ComplexSmoothFunctions
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.Submersion.Basic
@@ -944,7 +945,7 @@ quadruple `some c, some b, some a, none` of `Option L`, at which `y₀` is finit
 `some (t 1)`, `some (t 2)`, then the value at `q`, read in `ℂ`, is smooth at `y₀`.
 
 The coordinate of `none` differs from `p`, since at most one label shares it, and one of the labels
-`d` of `t` has a coordinate outside both (`Function.Injective.exists_apply_ne_and_ne`). At `y₀` the
+`d` of `t` has a coordinate outside both (`Function.Injective.exists_ne_and_ne`). At `y₀` the
 value at `c, d, a, none` is `1` (`apply_eq_crossRatioOfPair_of_normalizedCoords_eq`), and the value
 at `c, b, a, d` is the value at `q` (`apply_eq_apply_of_normalizedCoords_ne`), hence finite. Near
 `y₀` the value at `q` is then the product of the values at `c, b, a, d`, a cross ratio of the base
@@ -979,9 +980,10 @@ theorem contMDiffAt_affineChart_apply_curveSmoothLocus_of_coe_eq_of_normalizedCo
       (show N (some c) = N none from hc.trans h) (show N (some a) = N none from h)
   -- A label `d` of `t` whose coordinate is neither `p` nor that of `none`.
   obtain ⟨m, hmp, hmn⟩ : ∃ m, N (some (t m)) ≠ p ∧ N (some (t m)) ≠ N none := by
+    have hinj := injective_normalizedCoords_apply_self
+      ((y₀ : Moduli (Option L)) : (Fin 4 ↪ Option L) → OnePoint ℂ) (t.trans .some)
     simpa only [Function.Embedding.trans_apply, Function.Embedding.some_apply] using
-      (injective_normalizedCoords_apply_self _ (t.trans .some)).exists_apply_ne_and_ne
-        (by decide) p (N none)
+      hinj.exists_ne_and_ne hinj (by decide) p (N none)
   set d := t m
   have hdc : d ≠ c := fun h ↦ hmp (by rw [h, hc])
   have hdb : d ≠ b := fun h ↦ hmp (by rw [h, hb])

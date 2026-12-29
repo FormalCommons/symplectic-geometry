@@ -657,9 +657,8 @@ every point. -/
 -- rewrite by `simplicialToSimplicialPLBase_iso`, `IsIso.inv_id` no longer matches.
 @[simp↓]
 theorem inv_simplicialToSimplicialPLBase_iso_apply (i : (simplicial hE).base.ι)
-    (n : (simplicial hE).base.cell i) : inv ((simplicialToSimplicialPLBase hE).iso i) n = n := by
-  have h := IsIso.hom_inv_id_apply ((simplicialToSimplicialPLBase hE).iso i) n
-  rwa [simplicialToSimplicialPLBase_iso_apply] at h
+    (n : (simplicial hE).base.cell i) : inv ((simplicialToSimplicialPLBase hE).iso i) n = n :=
+  PLCell.inv_id_apply _ n
 
 /-- The **morphism from the standard simplicial circle MF-set to the circle MF-set of lifted
 simplices up to piecewise-linear shifts**: it sends a singular simplex `(n, f)` of `E ⧸ Circle`

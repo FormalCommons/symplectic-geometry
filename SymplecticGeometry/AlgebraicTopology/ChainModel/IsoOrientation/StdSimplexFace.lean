@@ -22,10 +22,19 @@ as functions on finite sets of vertices.
 `SymplecticGeometry.MFSet.simplicial_faceOrientationEquiv_stdSimplexOrientation`, the case of the
 simplex `PLCell.simplex n`, is derived from this lemma.
 
+The file also shows that the increasing identification
+`SymplecticGeometry.PLCell.stdSimplexIsoSimplex`
+of the standard simplex on a linearly ordered type with `n + 1` elements with `PLCell.simplex n`
+keeps the standard generator of the greatest stratum. By `stdSimplexIsoSimplex_def` this
+identification is `PLCell.stdSimplexCongr` of an order isomorphism, so this is a case of
+`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`.
+
 ## Main results
 
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation`: the
   transport of the standard generator of `V` along `stdSimplexFaceIso V`.
+* `SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation`:
+  the transport of the standard generator of the greatest stratum along `stdSimplexIsoSimplex h`.
 -/
 
 public section
@@ -73,6 +82,17 @@ theorem orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation (V : (stdSimple
   congr 1
   ext a
   simp
+
+/-- **`stdSimplexIsoSimplex` keeps the standard generators.** The increasing identification
+`stdSimplexIsoSimplex h` of the standard simplex on a linearly ordered type `κ` with `n + 1`
+elements with the standard simplex of dimension `n` carries the standard generator of the greatest
+stratum to the standard generator of the greatest stratum. -/
+theorem orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation {κ : Type u} [LinearOrder κ]
+    [Fintype κ] [Nonempty κ] {n : ℕ} (h : Fintype.card κ = n + 1) :
+    (stdSimplexIsoSimplex h).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤) =
+      (stdSimplexOrientation ⊤ : (simplex.{u} n).orientation ⊤) :=
+  (LinearEquiv.congr_fun (orientationEquiv_congr (stdSimplexIsoSimplex_def h) _
+    (OrderIso.map_top _)) _).trans (orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ _)
 
 end Iso
 
