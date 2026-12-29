@@ -103,25 +103,35 @@ theorem coe_mem_regLocus_of_mem_regLocus_boundaryAtlas (I : Finset A)
   (𝒜.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas I).subset y.property
 
 /-- **The inclusion `j_I`** of the regular locus of the boundary atlas at `I` into the regular
-locus `X_I^reg` of `𝒜`, sending a point to itself in `T I`. -/
+locus `X_I^reg` of `𝒜`, sending a point to itself in `T I`: the restriction
+`ContinuousMap.restrictMapsTo` of the inclusion of `𝒜.boundary I` into `T I`. -/
 def regLocusBoundaryAtlasInclusion (I : Finset A) :
-    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I, 𝒜.regLocus I) where
-  toFun y := ⟨(y : 𝒜.boundary I), 𝒜.coe_mem_regLocus_of_mem_regLocus_boundaryAtlas I y⟩
-  continuous_toFun := by fun_prop
+    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I, 𝒜.regLocus I) :=
+  (ContinuousMap.subtypeVal (𝒜.boundary I)).restrictMapsTo (t := 𝒜.regLocus I) fun y hy ↦
+    𝒜.coe_mem_regLocus_of_mem_regLocus_boundaryAtlas I ⟨y, hy⟩
+
+/-- The inclusion `j_I` is the restriction `ContinuousMap.restrictMapsTo` of the inclusion of
+`𝒜.boundary I` into `T I`. -/
+theorem regLocusBoundaryAtlasInclusion_def (I : Finset A) :
+    𝒜.regLocusBoundaryAtlasInclusion I =
+      (ContinuousMap.subtypeVal (𝒜.boundary I)).restrictMapsTo fun y hy ↦
+        𝒜.coe_mem_regLocus_of_mem_regLocus_boundaryAtlas I ⟨y, hy⟩ :=
+  (rfl)
 
 /-- The inclusion `j_I` sends a point to itself. -/
 @[simp]
 theorem coe_regLocusBoundaryAtlasInclusion_apply (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I) :
-    (𝒜.regLocusBoundaryAtlasInclusion I y : T I) = (y : 𝒜.boundary I) :=
-  (rfl)
+    (𝒜.regLocusBoundaryAtlasInclusion I y : T I) = (y : 𝒜.boundary I) := by
+  rw [regLocusBoundaryAtlasInclusion_def]
+  exact ContinuousMap.coe_restrictMapsTo_apply _ _ y
 
 /-- The inclusion `j_I` is a topological embedding: both its domain and its codomain carry the
 topology induced from `T I`. -/
 theorem isEmbedding_regLocusBoundaryAtlasInclusion (I : Finset A) :
-    IsEmbedding (𝒜.regLocusBoundaryAtlasInclusion I) :=
-  (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal).codRestrict _
-    (𝒜.coe_mem_regLocus_of_mem_regLocus_boundaryAtlas I)
+    IsEmbedding (𝒜.regLocusBoundaryAtlasInclusion I) := by
+  rw [regLocusBoundaryAtlasInclusion_def]
+  exact ContinuousMap.isEmbedding_restrictMapsTo IsEmbedding.subtypeVal _
 
 /-- Where `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, `j_I` sends the image of a
 point `x` of the manifold boundary of `X_I^reg` under `regLocusBoundaryHomeomorph` back to `x`. -/

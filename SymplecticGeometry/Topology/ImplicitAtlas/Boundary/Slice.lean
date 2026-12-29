@@ -166,8 +166,9 @@ theorem coe_regLocusSliceBoundaryAtlasInclusion_apply {I J : Finset A} (h : I �
 embedding, as `j_J` is (`isEmbedding_regLocusBoundaryAtlasInclusion`). -/
 theorem isEmbedding_regLocusSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
     IsEmbedding (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
-  rw [regLocusSliceBoundaryAtlasInclusion_def, ContinuousMap.coe_restrictMapsTo]
-  exact (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion J).restrict _
+  rw [regLocusSliceBoundaryAtlasInclusion_def]
+  exact ContinuousMap.isEmbedding_restrictMapsTo
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion J) _
 
 /-- The range of the inclusion of the slice of the boundary atlas into the slice of `𝒜` is the
 set of points of the slice that lie in the range of `j_J`. -/
@@ -273,8 +274,9 @@ theorem coe_regZeroSetSliceBoundaryAtlasInclusion_apply {I J : Finset A} (h : I 
 `regZeroSetBoundaryAtlasInclusion J` is (`isEmbedding_regZeroSetBoundaryAtlasInclusion`). -/
 theorem isEmbedding_regZeroSetSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
     IsEmbedding (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) := by
-  rw [regZeroSetSliceBoundaryAtlasInclusion_def, ContinuousMap.coe_restrictMapsTo]
-  exact (𝒜.isEmbedding_regZeroSetBoundaryAtlasInclusion J).restrict _
+  rw [regZeroSetSliceBoundaryAtlasInclusion_def]
+  exact ContinuousMap.isEmbedding_restrictMapsTo
+    (𝒜.isEmbedding_regZeroSetBoundaryAtlasInclusion J) _
 
 /-- The inclusions of the parts `W_IJ` and of the slices commute with the inclusions
 `regZeroSetSliceInclusion h` of the parts `W_IJ` into the slices. -/
