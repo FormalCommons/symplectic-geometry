@@ -67,7 +67,8 @@ there.
   (`Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`,
   `BubblingPointTree.lean`).
 * At a point `z` where the limit cylinder does not bubble, the trees of the root components that
-  fall at `z` are joined under one root, a new constant level if there are several of them
+  fall at `z` are joined, if there are several of them, by putting them in place of the leaves of
+  the tree of rescaled differences of their attachment points
   (`Trajectory.exists_bubbleLevelTree_or_forall_const_of_parent_eq_none`,
   `RootTreeJoin.lean`).
 
@@ -335,14 +336,15 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     rcases exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
         (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
         (s := A) (v := fun a ν ↦ f (χ ν) a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
-        (fun a ν ↦ (hg ν a).1) (fun a ν ↦ hroot a (χ ν)) (fun a ν ↦ hidx a (χ ν))
+        (fun a ν ↦ (hg ν a).1) (fun ν ↦ (f (χ ν)).injective.comp Subtype.val_injective)
+        (fun a ν ↦ hroot a (χ ν)) (fun a ν ↦ hidx a (χ ν))
         (fun a ↦ (hs a).comp hχ') (fun a ↦ (ht a).comp hχ') he.continuous he_inj
         ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
         (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
         (fun a ↦ (hS a).imp (fun ⟨R, U, h, h6⟩ ↦
           ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h6⟩)
           fun h ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c) with
-      ⟨R, U, hU, hUQ, hUW⟩ | h0
+      ⟨-, -, -, -, -, R, U, -, hU, hUQ, hUW, -⟩ | h0
     · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW.trans hAW.symm⟩
       -- The energies over the joined tree, regrouped over the components and their descendants.
       rw [((hUW.trans hAW.symm).hasSphereSum_sigma_subtype_sigma_subtype

@@ -34,9 +34,11 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
   `liftKuranishi_thickenedToFamily`), with the footprint maps on the zero sets
   (`footprintMap_thickenedToFamily`, `footprintMapZeroSet_thickenedToFamily`), and with the graph
   maps up to the first coordinate (`graph_thickenedToFamily`).
-* The same holds for the zero sets, the footprint maps and the Kuranishi maps of `T \ S` of the
-  unfoldable data of `StableMap/Thickening/Unfoldable.lean`
-  (`thickenedToFamily_mem_kuranishiZeroSet_relabelKuranishi_liftKuranishi_iff`,
+* The same holds for the relabelled actions, the relabelled Kuranishi maps, the zero sets, the
+  footprint maps and the Kuranishi maps of `T \ S` of the unfoldable data of
+  `StableMap/Thickening/Unfoldable.lean` (`thickenedToFamily_relabelAct`,
+  `relabelKuranishi_liftKuranishi_thickenedToFamily`,
+  `thickenedToFamily_mem_kuranishiZeroSet_relabelKuranishi_liftKuranishi_iff`,
   `unfoldableFootprintMap_thickenedToFamily`,
   `kuranishiSdiff_relabelKuranishi_liftKuranishi_thickenedToFamily`).
 * `SymplecticGeometry.StableMap.thickenedAtParamHomeomorph`: for `A ≠ ∅` both thickened spaces
@@ -199,9 +201,9 @@ variable {p} {x y : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
 
 /-- Read through `toFamily p`, which keeps the curve, the isomorphism of curves of `f : x ⟶ y`
 is that of `f`. -/
-theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = x.toElements) (f : x ⟶ y) :
-    keepCurveHom h f = homToElements f := by
-  rw [keepCurveHom_def]
+theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = ((𝟭 _).obj x).toElements)
+    (f : x ⟶ y) : keepCurveHom h f = homToElements f := by
+  rw [keepCurveHom_def, Functor.id_map]
   -- `eqToHom_refl` applies only up to unfolding `toFamily`, whose curve is that of `x`.
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
@@ -216,7 +218,7 @@ theorem eqToHom_comp_homToElements_comp_eqToHom_toFamily
 variable (p) in
 /-- **`toFamily p` keeps the curve**: it keeps the smooth nodal map, the presentations and the
 vectors, and the parameter of its image is always `p`. -/
-theorem keepsCurve_toFamily : KeepsCurve (toFamily (Jfam := Jfam) (β := β) (A := A) p) where
+theorem keepsCurve_toFamily : KeepsCurve (𝟭 _) (toFamily (Jfam := Jfam) (β := β) (A := A) p) where
   toElements_eq x := congrArg SmoothNodalMap.toElements (toFamily_toSmoothNodalMap p x)
   p_eq _ := (toFamily_p p _).trans (toFamily_p p _).symm
   e_eq f := (toFamily_e p _).trans ((e_eq_of_hom f).trans (toFamily_e p _).symm)
@@ -796,6 +798,7 @@ theorem coe_thickenedAtParamHomeomorph_symm (hA : A ≠ ∅) :
 section Unfoldable
 
 open scoped UnfoldableDatum
+open ImplicitAtlas
 
 variable {𝒰 : ∀ r, Set (CurveChart g n r)} {S T : Finset (UnfoldableDatum I M 𝒰)}
 
@@ -820,6 +823,23 @@ theorem unfoldableFootprintMap_thickenedToFamily (h : S ⊆ T)
   rw [unfoldableFootprintMap_apply, unfoldableFootprintMap_apply,
     ← footprintMap_thickenedToFamily]
   exact congrArg _ (Subtype.ext (by rw [coe_thickenedToFamilyZeroSet]))
+
+/-- **The map at a parameter commutes with the relabelled actions** of the groups of the
+unfoldable data (`thickenedToFamily_smul`). -/
+theorem thickenedToFamily_relabelAct (γ : (α : S) → α.val.val.Γ)
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β (S.map (Function.Embedding.subtype _))) :
+    thickenedToFamily _ p
+        (relabelAct (Function.Embedding.subtype _) (act (fun _ : PUnit ↦ Jfam p) β) S γ c) =
+      relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ (thickenedToFamily _ p c) := by
+  rw [relabelAct_act_apply, relabelAct_act_apply, thickenedToFamily_smul]
+
+omit [TopologicalSpace P] in
+/-- **The map at a parameter commutes with the relabelled Kuranishi maps** of the unfoldable data
+(`liftKuranishi_thickenedToFamily`). -/
+theorem relabelKuranishi_liftKuranishi_thickenedToFamily (α : S)
+    (c : thickened (fun _ : PUnit ↦ Jfam p) g n β (S.map (Function.Embedding.subtype _))) :
+    𝒦[Jfam, β] S α (thickenedToFamily _ p c) = 𝒦[fun _ : PUnit ↦ Jfam p, β] S α c := by
+  rw [relabelKuranishi_apply, relabelKuranishi_apply, liftKuranishi_thickenedToFamily]
 
 omit [TopologicalSpace P] in
 /-- **The map at a parameter commutes with the relabelled Kuranishi maps of `T \ S`** of the

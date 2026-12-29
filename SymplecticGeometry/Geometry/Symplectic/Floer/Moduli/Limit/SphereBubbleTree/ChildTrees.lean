@@ -183,7 +183,8 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
               (cP : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
               P.IsRescalingTree (fun (b : {b // l b = c ∧ q b = p}) ν ↦
                 Rd (l b.val) (φ ν) (y b.val (φ ν))) p ψ e cP ε ∧
-              ∃ ιP, R.IsConstLevelsEmbedding U P e (ιT c) (u c (equivRealProdCLM.symm p : ℂ))
+              ∃ ιP, R.IsConstLevelsEmbedding U P e (Option.some (ιT c))
+                (u c (equivRealProdCLM.symm p : ℂ))
                 (fun b ↦ ιS b (S b).root) ιP) ∧
           ∃ (Rn : (r : range (ιT ∘ nt)) → BubbleLevelTree (R.w r))
             (en : (r : range (ιT ∘ nt)) → Option {a // (ιT ∘ nt) a = r} ↪ (Rn r).ι)

@@ -152,6 +152,26 @@ variable {E : Type} [TopologicalSpace E] [MulAction Circle E] [ContinuousSMul Ci
   (hE : HasPrincipalOrbitBundle Circle E)
   (X : Type) [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
 
+/-- The transport of orientations along the isomorphisms of cells of
+`CircleMFSet.simplicialPLBaseToSimplicial` fixes the standard orientation of
+the simplex. -/
+theorem orientationEquiv_simplicialPLBaseToSimplicial_iso_stdSimplexOrientation
+    (i : (simplicialPL hE).base.ι) (h) :
+    PLCell.Iso.orientationEquiv ((simplicialPLBaseToSimplicial hE).iso i) h
+      (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
+  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (simplicialPLBaseToSimplicial_iso hE i) h) _
+
+/-- The transport of orientations along the isomorphisms of cells of
+`CircleMFSet.simplicialToSimplicialPLBase` fixes the standard orientation of
+the simplex. -/
+theorem orientationEquiv_simplicialToSimplicialPLBase_iso_stdSimplexOrientation
+    (i : (simplicial hE).base.ι) (h) :
+    PLCell.Iso.orientationEquiv ((simplicialToSimplicialPLBase hE).iso i) h
+      (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
+  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (simplicialToSimplicialPLBase_iso hE i) h) _
+
 /-- The **orbit maps of the standard simplicial circle MF-set**, as a morphism of families over
 the morphism `MFSet.singularToSimplicial (E/S¹)` to the standard simplicial MF-set: an equivariant
 map `σ` over a singular simplex `(n, f)` of `E/S¹` goes to its orbit map
@@ -332,9 +352,7 @@ theorem simplicialChainsIso_hom_f_chainsLof_of_pushforward_eq {n : ℕ}
       PLCell.stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul]
   rw [simplicialChainsIso_hom, HomologicalComplex.comp_f, ModuleCat.hom_comp,
     LinearMap.comp_apply,
-    ← LinearMap.comp_apply ((MFSet.Family.chainsPushforward R _).f n).hom,
-    MFSet.Family.chainsPushforward_f_chainsLof, LinearMap.comp_apply, LinearMap.baseChange_tmul,
-    LinearEquiv.coe_toLinearMap]
+    MFSet.Family.chainsPushforward_f_chainsLof_tmul]
   -- The isomorphism of cells of `MFSet.singularToSimplicial` is the identity
   -- (`MFSet.singularToSimplicial_iso`), but its orientation map is stated with the cell of the
   -- singular simplex, which `rw` does not identify with the standard simplex.
@@ -512,23 +530,10 @@ theorem simplicialPLToSingular_f_chainsLof_tmul_eq_of_orbitMap_eq {n : ℕ}
           (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       ((simplicialPLToSingular hE X R).f n).hom
         (MFSet.Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-  have hstd (i : (simplicialPL hE).base.ι) (h) :
-      PLCell.Iso.orientationEquiv ((simplicialPLBaseToSimplicial hE).iso i) h
-        (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
-    LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-      (X := PLCell.simplex.{0} i.1.down) (simplicialPLBaseToSimplicial_iso hE i) h) _
-  simp only [simplicialPLToSingular_def, chainsToSingularOfBaseHom_def, HomologicalComplex.comp_f,
-    ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [← LinearMap.comp_apply ((MFSet.Family.chainsMap R _).f n).hom,
-    MFSet.Family.chainsMap_f_chainsLof,
-    ← LinearMap.comp_apply ((MFSet.Family.chainsMap R _).f n).hom,
-    MFSet.Family.chainsMap_f_chainsLof,
-    ← LinearMap.comp_apply ((MFSet.chainsPushforward _ R _).f n).hom,
-    MFSet.chainsPushforward_f_chainsLof,
-    ← LinearMap.comp_apply ((MFSet.chainsPushforward _ R _).f n).hom,
-    MFSet.chainsPushforward_f_chainsLof, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.coe_toLinearMap, hstd, hstd]
+  rw [simplicialPLToSingular_def, chainsToSingularOfBaseHom_f_chainsLof_tmul,
+    chainsToSingularOfBaseHom_f_chainsLof_tmul,
+    orientationEquiv_simplicialPLBaseToSimplicial_iso_stdSimplexOrientation,
+    orientationEquiv_simplicialPLBaseToSimplicial_iso_stdSimplexOrientation]
   -- The two generators of `MFSet.simplicial` have the index `g.idx.1` and the orbit maps.
   have key : MFSet.CellMapFamily.pushforward (simplicialPLBaseToSimplicial hE)
       (MFSet.Family.Generator.map ((simplicialPL hE).orbitFamilyHom X)
@@ -541,7 +546,7 @@ theorem simplicialPLToSingular_f_chainsLof_tmul_eq_of_orbitMap_eq {n : ℕ}
         orbitFamilyHom_app, hσ]
       exact congrArg _ ((PLCell.inv_id_apply _ x).trans ((PLCell.inv_id_apply _ _).trans
         ((PLCell.eqToHom_apply _ x).trans (cast_eq _ x))).symm)
-  exact congrArg (fun G => ((MFSet.simplicialChainsIso _ R).hom.f n).hom
+  exact congrArg (fun G => (MFSet.simplicialChainsToSingular _ R n).hom
     (MFSet.Family.chainsLof R G (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) key
 
 open scoped TensorProduct in
@@ -565,18 +570,16 @@ theorem simplicialPLToSingular_comp_simplicialChainsIso_inv_f_chainsLof_tmul {n 
         (⟨⟨g.idx.1, f⟩, g.dim_top, x⟩ : ((simplicial hE).equivariantFamily X).Generator n)
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
   set g' : ((simplicial hE).equivariantFamily X).Generator n := ⟨⟨g.idx.1, f⟩, g.dim_top, x⟩
-  have hstd (i : (simplicial hE).base.ι) (h) :
-      PLCell.Iso.orientationEquiv ((Hom.base (simplicialToSimplicialPL hE)).iso i) h
-        (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
-    LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-      (X := PLCell.simplex.{0} i.1.down) (simplicialToSimplicialPLBase_iso hE i) h) _
   -- The map of chains of `simplicialToSimplicialPL hE` on the generator of `x`.
   have hpush : ((chainsPushforward X R (simplicialToSimplicialPL hE)).f n).hom
       (MFSet.Family.chainsLof R g' (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
       MFSet.Family.chainsLof R (EquivariantFamily.pushforward (simplicialToSimplicialPL hE) g')
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-    rw [← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
-      LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap, hstd]
+    rw [chainsPushforward_f_chainsLof_tmul]
+    -- `Hom.base (simplicialToSimplicialPL hE)` is `simplicialToSimplicialPLBase hE` only by
+    -- definition (`simplicialToSimplicialPL_base`), so `rw` does not match the lemma here.
+    exact congrArg (fun z => MFSet.Family.chainsLof R _ (r ⊗ₜ z))
+      (orientationEquiv_simplicialToSimplicialPLBase_iso_stdSimplexOrientation hE _ _)
   calc _ = ((simplicialChainsIso hE X R).inv.f n).hom (((simplicialPLToSingular hE X R).f n).hom
           (MFSet.Family.chainsLof R (EquivariantFamily.pushforward (simplicialToSimplicialPL hE) g')
             (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) := by
