@@ -49,11 +49,12 @@ When `μ` has a right unit `η : 𝟙_ C ⟶ R`, the cross product at points wit
 `y` (Tau Ceti's `localHomologyPointClass`) weighted by `η` is the map of local homology induced by
 the inclusion `x' ↦ (x', y)`
 (`SymplecticGeometry.whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt`). The relative
-cross product with that weighted class is a change of coefficients followed by the inclusion
-(`TopCat.singularHomology₀Section_singularHomologyCrossRel`), read in the product of the pairs by
-Tau Ceti's `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`, and the unit law makes that
-change of coefficients followed by `μ` the identity. When `μ` is moreover commutative, the class of
-a point on the left gives the inclusion `y' ↦ (x, y')`
+cross product with that weighted class, followed by `μ`, is the inclusion, since the unit law
+cancels the change of coefficients
+(`TopCat.singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap`); it is
+read in the product of the pairs by Tau Ceti's
+`TopCat.singularHomologyCrossRel_comp_singularHomologyMap`. When `μ` is moreover commutative, the
+class of a point on the left gives the inclusion `y' ↦ (x, y')`
 (`SymplecticGeometry.localHomologyPointClass_whiskerRight_localHomologyMulCrossAt`): the exchange of
 factors, with the sign `(-1)^(0 * q) = 1`, reduces it to the first case.
 
@@ -329,13 +330,13 @@ theorem whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt (hμ : R ◁
     (eq_whisker ((congrArg (_ ◁ ·) ((congrArg (η ≫ ·) (localHomologyPointClass_def R _ y)).trans
       (Category.assoc _ _ _).symm)).trans (whiskerLeft_comp _ _ _)) _).trans
         ((Category.assoc _ _ _).trans (whisker_eq _ hT.symm))
+  -- Carry the multiplication `μ` past the maps of pairs, where the unit law cancels it.
   rw [localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso,
-    reassoc_of% hA, TopCat.singularHomology₀Section_singularHomologyCrossRel_assoc,
-    ← TopPair.singularHomologyMap_comp_assoc, ← TopPair.singularHomologyMap_comp_assoc,
+    reassoc_of% hA, ← TopPair.singularHomologyMap_comp_assoc,
     TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    ← TopPair.singularHomologyCoefficientMap_comp_assoc, Category.assoc, hμ, Iso.inv_hom_id,
-    TopPair.singularHomologyCoefficientMap_id, Category.id_comp,
-    TopPair.prodComplSingletonIso_hom]
+    TopCat.singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap_assoc
+      _ _ _ R R p μ η hμ,
+    ← TopPair.singularHomologyMap_comp, TopPair.prodComplSingletonIso_hom]
   refine Eq.trans ?_ (localHomologyMap_def R _ _ p).symm
   -- The three maps of pairs compose to the inclusion `x' ↦ (x', y)`.
   congr 1

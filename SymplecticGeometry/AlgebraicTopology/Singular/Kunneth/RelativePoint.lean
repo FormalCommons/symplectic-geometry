@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.AlgebraicTopology.Singular.CrossProduct
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
+import SymplecticGeometry.Algebra.Group.ULift
 
 /-!
 # The relative cross product with the class of a point
@@ -19,10 +20,12 @@ computes the relative cross product (`TopCat.singularHomologyCrossRel`) of a cla
 `a ∈ Hₚ(X, B; R)` with the class `t[y] ∈ H₀(Y; S)` of `y` weighted by `t`: it is the image of `a`
 under the coefficient map `R ≅ R ⊗ 𝟙_ C ⟶ R ⊗ S`, `r ↦ r ⊗ t`, followed by the map of pairs
 `(X, B) ⟶ (X × Y, B × Y)`, `x ↦ (x, y)`
-(`TopCat.singularHomology₀Section_singularHomologyCrossRel`). With coefficients `ULift ℤ`,
-`t = 1`, and the product `ULift ℤ ⊗ ULift ℤ ≅ ULift ℤ` applied afterwards, the change of
-coefficients cancels and only the map of pairs remains
-(`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`).
+(`TopCat.singularHomology₀Section_singularHomologyCrossRel`). When a multiplication
+`m : R ⊗ S ⟶ R` is applied afterwards and `t` is a right unit for it, the change of coefficients
+cancels and only the map of pairs remains
+(`TopCat.singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap`). Over
+`ULift ℤ`, with `t = 1` and the product `ULift ℤ ⊗ ULift ℤ ≅ ULift ℤ`, this is
+`TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`.
 
 On chains, the shuffle product with a singular vertex, followed by the projection to the first
 factor, is a change of coefficients (`TopCat.rightUnitor_inv_whiskerLeft_shuffle_f_fst`, private
@@ -37,6 +40,8 @@ absolute cross product, to the relative one.
 
 * `TopCat.singularHomology₀Section_singularHomologyCrossRel`: the relative cross product with the
   class of a point.
+* `TopCat.singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap`: the
+  same, with the coefficients multiplied back by a multiplication of which `t` is a right unit.
 * `TopCat.singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfIso`: its form
   over `ULift ℤ`, with the coefficients multiplied back into `ULift ℤ`.
 
@@ -206,6 +211,24 @@ theorem singularHomology₀Section_singularHomologyCrossRel (y : Y) (t : 𝟙_ C
     (singularHomology₀Section_singularHomologyCrossRel_map_fst X Y B R S p y t))
   simp only [Category.assoc]
 
+/-- **The relative cross product with the class of a point, for a multiplication with a unit.**
+Let `m : R ⊗ S ⟶ R` multiply the coefficients `R` by those of `S`, and let `t : 𝟙_ C ⟶ S` be a
+right unit for it, `r ⊗ t ↦ r`. The relative cross product `a × t[y]` of a class
+`a ∈ Hₚ(X, B; R)` with the class of a point `y` of `Y` weighted by `t`, carried back to `R` by
+`m`, is the image of `a` under the map of pairs `(X, B) ⟶ (X × Y, B × Y)`, `x ↦ (x, y)`. -/
+@[reassoc]
+theorem singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap
+    (m : R ⊗ S ⟶ R) (t : 𝟙_ C ⟶ S) (hm : R ◁ t ≫ m = (ρ_ R).hom) (y : Y) :
+    (ρ_ _).inv ≫ (_ ◁ (t ≫ TauCeti.singularHomology₀Section S y)) ≫
+        singularHomologyCrossRel X Y B R S p 0 p (add_zero p) ≫
+        (TopPair.ofSubset (fst X Y ⁻¹' B)).singularHomologyCoefficientMap m p =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h)) R p := by
+  rw [singularHomology₀Section_singularHomologyCrossRel_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    ← TopPair.singularHomologyCoefficientMap_comp_assoc, Category.assoc, hm, Iso.inv_hom_id,
+    TopPair.singularHomologyCoefficientMap_id, Category.id_comp]
+
 /-- **The relative cross product with the class of a point, over `ℤ`.** With coefficients
 `ULift ℤ`, the relative cross product of a class `a ∈ Hₚ(X, B)` with the class of a point `y`
 of `Y`, carried back to `ULift ℤ` by the product `ULift ℤ ⊗ ULift ℤ ≅ ULift ℤ`, is the image
@@ -222,32 +245,17 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) p a := by
-  have hpt := singularHomology₀Section_singularHomologyCrossRel_apply X Y B
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p y
-    η[ModuleCat.of ℤ (ULift.{0} ℤ)] a
-  -- `ρ⁻¹` and the whiskering act on `a ⊗ 1` by definition, and `ULift.up 1 = 1`.
-  have hpt' : singularHomologyCrossRel X Y B (ModuleCat.of ℤ (ULift.{0} ℤ))
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) p 0 p (add_zero p)
-      (a ⊗ₜ TauCeti.singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ)) y 1) = _ :=
-    (Eq.trans rfl hpt).trans rfl
-  let f : TopPair.ofSubset B ⟶ TopPair.ofSubset (fst X Y ⁻¹' B) :=
-    TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h)
-  have key : (TopPair.ofSubset B).singularHomologyCoefficientMap
-        ((ρ_ (ModuleCat.of ℤ (ULift.{0} ℤ))).inv ≫ (ModuleCat.of ℤ (ULift.{0} ℤ) ◁
-          η[ModuleCat.of ℤ (ULift.{0} ℤ)])) p ≫
-      TopPair.singularHomologyMap f
-        (ModuleCat.of ℤ (ULift.{0} ℤ) ⊗ ModuleCat.of ℤ (ULift.{0} ℤ)) p ≫
-      (TopPair.ofSubset (fst X Y ⁻¹' B)).singularHomologyCoefficientMap
-        (ModuleCat.uliftTensorSelfIso ℤ).hom p =
-      TopPair.singularHomologyMap f (ModuleCat.of ℤ (ULift.{0} ℤ)) p := by
-    rw [TopPair.singularHomologyCoefficientMap_comp,
-      TopPair.singularHomologyMap_singularHomologyCoefficientMap, Category.assoc,
-      ← TopPair.singularHomologyCoefficientMap_comp_assoc,
-      ← TopPair.singularHomologyCoefficientMap_comp_assoc, Category.assoc,
-      ← ModuleCat.mul_ulift, MonObj.mul_one, Iso.inv_hom_id,
-      TopPair.singularHomologyCoefficientMap_id, Category.id_comp]
-  rw [hpt']
-  exact ConcreteCategory.congr_hom key a
+  -- The product of `ULift ℤ` is the multiplication of a monoid object, with unit `η`.
+  have h := ConcreteCategory.congr_hom
+    (singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap X Y B
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p
+      (ModuleCat.uliftTensorSelfIso ℤ).hom η[ModuleCat.of ℤ (ULift.{0} ℤ)]
+      (ModuleCat.mul_ulift (R := ℤ) ▸ MonObj.mul_one _) y) a
+  -- `ρ⁻¹` and the whiskering act on `a ⊗ 1` factorwise, and `η` sends `1` to `ULift.up 1 = 1`.
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
+  simpa [ModuleCat.one_ulift, ULift.up_one] using h
 
 end TopCat
 

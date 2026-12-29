@@ -31,7 +31,8 @@ identifications of pushforwards along equal maps, along the identity, and along 
   identification and its inverse as `eqToHom`s
   (`TopCat.Sheaf.pushforwardObjObjIso_hom_eq_eqToHom`,
   `TopCat.Sheaf.pushforwardObjObjIso_inv_eq_eqToHom`), and its naturality
-  in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`) and in the sheaf
+  in `U` (`TopCat.Sheaf.pushforwardObjObjIso_hom_naturality`, on sections
+  `TopCat.Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply`) and in the sheaf
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`), with its form for a
   morphism of sheaves made by `ObjectProperty.homMk` from a morphism of presheaves into the
   presheaf pushforward (`TopCat.Sheaf.homMk_hom_app_comp_pushforwardObjObjIso_hom`), and for one
@@ -196,6 +197,19 @@ theorem pushforwardObjObjIso_hom_naturality (f : X ⟶ Y) (F : X.Sheaf C) {U V :
     ((pushforward C f).obj F).obj.map i ≫ (pushforwardObjObjIso f F V).hom =
       (pushforwardObjObjIso f F U).hom ≫ F.obj.map ((Opens.map f).op.map i) := by
   simp [pushforwardObjObjIso_hom_def]
+
+/-- In a concrete category, through the `eqToHom`s of `pushforward_obj_obj_obj`, the restriction
+map of `f_* F` along an inclusion `U ⟶ V` acts on sections as the restriction map of `F` along the
+inclusion `f⁻¹ U ⟶ f⁻¹ V`. -/
+theorem eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply {A : Type*} [Category* A]
+    {FA : A → A → Type*} {CA : A → Type*} [∀ Z Z', FunLike (FA Z Z') (CA Z) (CA Z')]
+    [ConcreteCategory A FA] (f : X ⟶ Y) (F : X.Sheaf A) {U V : Opens Y} (i : U ⟶ V)
+    (s : ToType (((pushforward A f).obj F).obj.obj (op V))) :
+    eqToHom (pushforward_obj_obj_obj f F U) (((pushforward A f).obj F).obj.map i.op s) =
+      F.obj.map ((Opens.map f).map i).op (eqToHom (pushforward_obj_obj_obj f F V) s) := by
+  simpa only [ConcreteCategory.comp_apply, pushforwardObjObjIso_hom_eq_eqToHom, Functor.op_map,
+    Quiver.Hom.unop_op] using
+    ConcreteCategory.congr_hom (pushforwardObjObjIso_hom_naturality f F i.op) s
 
 /-- The identification `TopCat.Sheaf.pushforwardObjObjIso` is natural in the sheaf: it takes the
 component over `U` of the pushforward of a morphism `α` to the component of `α` over `f⁻¹ U`. -/
