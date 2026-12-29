@@ -27,12 +27,18 @@ for large `n`, the derivative of every time-`s` map, `s ∈ [0, tₙ]`, at `wₙ
 after which that linear map has norm at most `L`. Here `L > 0` is any slope bound such that, on
 small boxes, the derivatives of the time maps carry graphs of slope at most `L` onto graphs of
 slope at most `L`; `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mapsConeGraphs` gives
-such bounds.
+such bounds. When moreover `tₙ → ∞`, the linear map at the time `tₙ` tends to `0`: the image of
+the subspace at the end of the passage tends to the unstable factor.
 
 ## Main results
 
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_eventually_map_range_prod_eq_of_tendsto`:
-  the statement above.
+  the graphs, and the bound `L` after a fixed time.
+* `SymplecticGeometry.NegGradientBoxChart.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le`: along
+  a passage, each unit step multiplies the norm of the stable coordinate by at most `k < 1`.
+* `NegGradientBoxChart.eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto`,
+  `NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto`:
+  when `tₙ → ∞`, the slope at the time `tₙ` is eventually below every `η > 0`, so it tends to `0`.
 
 The proof follows the passage of tangent spaces through a box in the λ-lemma
 ([PalisdeMelo1982], Chapter 2, §7). Along the orbit of `w₀`, on the stable axis, the slope
@@ -46,6 +52,18 @@ and `ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto` gives 
 `L` at the time `N`. From there the assumed cone invariance at `L` keeps the slope at most `L`
 for the rest of the passage, by the chain rule
 `NegGradientBoxChart.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add_comp_addL`.
+
+For the limit, the box estimates of the time-one map make the stable coordinate shrink by a factor
+`k < 1` at each unit step, so after a fixed number of steps the passage stays in a thin slab around
+the unstable axis. There the slab estimates (`SymplecticGeometry.SlabBoxEstimates`) give the slope
+recursion `R ↦ (k R + η') / m` with an error `η'` as small as wanted
+(`SymplecticGeometry.SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt`),
+and the unit steps from the time at which the slope is at most `1` to the time `tₙ`
+(`NegGradientBoxChart.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp`) bring the slope below
+`η` by `ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod_of_le`. The thin slab around
+the unstable axis is the device of Tau Ceti's λ-lemma
+`TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, used here for the
+derivatives along one orbit rather than for Lipschitz graphs.
 
 ## References
 

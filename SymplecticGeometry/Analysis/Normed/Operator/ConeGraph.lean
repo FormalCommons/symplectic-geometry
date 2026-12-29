@@ -34,6 +34,7 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
 
 ## Main results
 
+* `ContinuousLinearMap.range_prod_id_injective`: the graph `{(τ u, u)}` determines `τ`.
 * `ContinuousLinearMap.mapsConeGraphs_def`,
   `ContinuousLinearMap.MapsConeGraphs.exists_map_range_prod_eq`: the predicate unfolded, and
   applied to one `τ`.

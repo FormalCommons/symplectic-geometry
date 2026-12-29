@@ -58,6 +58,9 @@ This is the step of the λ-lemma that follows the tangent spaces of a disc.
   `m ‖v.2‖ ≤ ‖(D v).2‖` holds for every vector `v`
   (`SymplecticGeometry.BoxEstimates.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt`), not only for
   those of the cone, so no condition ties `ε` to the slope.
+* `SymplecticGeometry.SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt`:
+  near the unstable axis, the slab estimates give the slope recursion with the error `ε` in the
+  stable component replaced by any `η > 0`, at the points of a thin enough slab `‖x‖ < ρ`.
 * `SymplecticGeometry.BoxEstimates.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero`: at a point
   of the open box on the unstable axis `x = 0`, which `F` keeps, the derivative maps the unstable
   factor onto itself, as soon as `0 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`.

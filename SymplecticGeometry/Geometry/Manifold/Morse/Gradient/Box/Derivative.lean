@@ -64,6 +64,9 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
 * `NegGradientBoxChart.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add`:
   the same split, for a map that agrees with the time-`v` map on a closed box and the reading of
   the image at time `u` in the open box, with the differentiability of that map there.
+* `NegGradientBoxChart.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp`: along an orbit
+  segment in the open box, the derivative of a long time map is a composite of derivatives of the
+  time-one map at the readings of the orbit, after that of a short time map.
 * `NegGradientBoxChart.mapsConeGraphs_of_flowBoxEstimates`:
   for a map `Φ` that agrees with the time maps on a closed box and has the box estimates there,
   the derivative of the time-`t` map, `t ≥ 0`, along an orbit segment in the open box keeps
