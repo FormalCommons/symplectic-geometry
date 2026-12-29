@@ -293,7 +293,9 @@ theorem thickenedEmptyEquiv_footprintMap_toThickenedMap (x : StableMap Jfam g n 
   congr 1
   exact StableMap.ext (by simp [hx]) (by simp [hp])
 
-variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F]
+variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
+  [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
+  [FiniteDimensional ℝ F]
   [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
 
 open scoped Topology TauCeti.ComplexManifold in
@@ -308,7 +310,7 @@ Then there are an open set `O` of presented maps containing `y₀` and a map `s`
 maps over `A` to the zero set of the Kuranishi map of `δ`, continuous at `y₀`, such that for
 every `y ∈ O`, `s y` is the class of a thickened map `y.toThickenedMap …` over `{δ}`. -/
 theorem exists_continuousAt_toThickenedMap
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {A : Finset (Datum I M g n)} (hA : ∀ α : A, α.val.perturbation = 0) (γ₀ : A)
     (y₀ : PresentedMap Jfam β A) (δ : Datum I M g n)
     (hT : IsTransverse y₀.curve.marking y₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, y₀.curve.X i}
@@ -426,7 +428,9 @@ end PresentedMap
 
 /-! ### Every Gromov neighbourhood contains one of Pardon's sets -/
 
-variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F]
+variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
+  [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
+  [FiniteDimensional ℝ F]
   [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
 
 open scoped Topology TauCeti.ComplexManifold in
@@ -444,7 +448,7 @@ the footprint of a point of the zero set of that datum close to one over `x`
 (`PresentedMap.exists_continuousAt_toThickenedMap`), and the Gromov topology makes the footprint
 map from that zero set continuous. -/
 theorem exists_graphSet_subset_of_mem_nhds
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : IsUnfoldingCover 𝒰) (h𝒰' : HasTransitions 𝒰)
     (x : StableMap Jfam g n β) {U : Set (moduli Jfam g n β)}
     (hU : U ∈ 𝓝 (Groupoid.IsoClasses.mk x)) :
