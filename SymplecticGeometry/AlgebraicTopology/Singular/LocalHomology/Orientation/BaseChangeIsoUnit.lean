@@ -26,6 +26,8 @@ for the dual line.
 * `TauCeti.baseChangeOrientationModuleIsoUnit`: the same map as an isomorphism from `k ⊗ o_V`
   to `ModuleCat.of k k`, which is `𝟙_ (ModuleCat k)` by definition, with its `hom` and `inv`
   lemmas.
+* `TauCeti.baseChangeOrientationModuleIsoUnit_hom_comp_ofHom_toSpanSingleton`: a `k`-linear map
+  `f` out of `k ⊗ o_V` is this isomorphism followed by `c ↦ c • f (1 ⊗ g)`.
 
 ## References
 
@@ -75,6 +77,17 @@ theorem baseChangeOrientationModuleEquivSelf_smul_one_tmul (x : k ⊗[ℤ] orien
   rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one,
     ← baseChangeOrientationModuleEquivSelf_symm_apply, LinearEquiv.symm_apply_apply]
 
+/-- A `k`-linear map `f` out of `k ⊗ o_V` is the coordinate
+`TauCeti.baseChangeOrientationModuleEquivSelf` followed by `c ↦ c • f (1 ⊗ g)`, for the generator
+`g` of the orientation module selected by the identity chart. -/
+theorem toSpanSingleton_comp_baseChangeOrientationModuleEquivSelf {M : Type*} [AddCommGroup M]
+    [Module k M] (f : k ⊗[ℤ] orientationModule V →ₗ[k] M) :
+    LinearMap.toSpanSingleton k M (f ((1 : k) ⊗ₜ orientationModuleBasis V ())) ∘ₗ
+        (baseChangeOrientationModuleEquivSelf V k).toLinearMap = f := by
+  refine LinearMap.ext fun x ↦ ?_
+  rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.toSpanSingleton_apply,
+    ← map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+
 /-- **The orientation line is the monoidal unit.** Over a commutative ring `k`, the scalar
 extension `k ⊗ o_V` of the orientation module of `V` is isomorphic to the unit `k` of
 `ModuleCat k`, by the coordinate `TauCeti.baseChangeOrientationModuleEquivSelf`.
@@ -101,6 +114,18 @@ theorem baseChangeOrientationModuleIsoUnit_inv :
     (baseChangeOrientationModuleIsoUnit V k).inv =
       ModuleCat.ofHom (baseChangeOrientationModuleEquivSelf V k).symm.toLinearMap := by
   rw [baseChangeOrientationModuleIsoUnit, LinearEquiv.toModuleIso_inv]
+
+/-- A morphism of `ModuleCat k` given by a `k`-linear map `f` out of `k ⊗ o_V` is
+`TauCeti.baseChangeOrientationModuleIsoUnit` followed by `c ↦ c • f (1 ⊗ g)`, for the generator
+`g` of the orientation module selected by the identity chart. -/
+theorem baseChangeOrientationModuleIsoUnit_hom_comp_ofHom_toSpanSingleton {M : Type w}
+    [AddCommGroup M] [Module k M] (f : k ⊗[ℤ] orientationModule V →ₗ[k] M) :
+    (baseChangeOrientationModuleIsoUnit V k).hom ≫
+        ModuleCat.ofHom
+          (LinearMap.toSpanSingleton k M (f ((1 : k) ⊗ₜ orientationModuleBasis V ()))) =
+      ModuleCat.ofHom f := by
+  rw [baseChangeOrientationModuleIsoUnit_hom, ← ModuleCat.ofHom_comp,
+    toSpanSingleton_comp_baseChangeOrientationModuleEquivSelf]
 
 end TauCeti
 

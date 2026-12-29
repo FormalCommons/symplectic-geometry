@@ -65,8 +65,7 @@ With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
 sense of `SymplecticGeometry.IsNormalCoordinate`
 (`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice`). Its normal slice charts
-(`TauCeti.ImplicitAtlasWithBoundary.exists_isNormalSliceChart_regLocusSlice`, from
-`TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`) are the local
+(`TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`) are the local
 product charts of the atlas read on the model `SymplecticGeometry.HalfSpaceOrSelf` of `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf`), cut down to
 an open part of `X_J^reg` over which the footprints of `Z_IJ` are regular
@@ -76,8 +75,11 @@ asks for. The boundary condition of a normal slice chart is about the manifold i
 of `X_J^reg`, which is the complement of the boundary `∂X_J` of the atlas
 (`TauCeti.ImplicitAtlasWithBoundary.interior_regLocus`); the product chart cuts `∂X_J` out by its
 first factor. The lemma `TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product` is stated
-for any charted space with a map to `X_J^reg` and a chart on it, so that the closed strata of a
-cell-like stratification, which map into `X_J^reg`, get their normal slice charts from it too.
+for any charted space with a map to `X_J^reg` and a chart on it, and
+`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_of_product` turns a family of such product
+charts, given on a space into which the charted space embeds openly, into a normal coordinate.
+`X_J^reg` is the case of its inclusion into `X_J`; the closed strata of a cell-like
+stratification, which map into `X_J^reg`, get their normal coordinates from it too.
 
 So `SymplecticGeometry.IsNormalCoordinate.chartedSpace` puts charts on the slice, on the model
 of `X_I^reg`, for which the manifold boundary of the slice is the trace of that of `X_J^reg`.
@@ -427,33 +429,48 @@ theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {F H F' H' 
   · rw [happ]
     exact hint _ ((hsrc y).1 hy).1
 
-/-- **Normal slice charts of `Z_IJ`.** For `I ⊆ J`, each point `x` of the slice `Z_IJ` of
-`X_J^reg` over `X_I^reg` lies in the source of a normal slice chart of the slice for the normal
-coordinate `s_(J ∖ I)`, with values in `E_(J ∖ I) × HalfSpaceOrSelf (regLocusDim I)`, for the
-charts `regLocusChartedSpace` of `X_J^reg`. -/
-theorem exists_isNormalSliceChart_regLocusSlice {I J : Finset A} (h : I ⊆ J) (x : 𝒜.regLocus J)
-    (hx : x ∈ 𝒜.regLocusSlice h) :
-    letI := 𝒜.regLocusChartedSpace J
-    ∃ e : OpenPartialHomeomorph (𝒜.regLocus J)
-        (((α : ↥(J \ I)) → E α) × HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)),
-      x ∈ e.source ∧ IsNormalSliceChart (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y) (𝒜.regLocusSlice h) e := by
-  let := 𝒜.regLocusChartedSpace J
-  obtain ⟨hz, hreg⟩ := hx
-  obtain ⟨W, hWo, hxW, hW⟩ := 𝒜.exists_isOpen_forall_footprintMap_mem_regLocus h ⟨x, hz⟩ hreg
-  have hU : Nonempty (⟨_, 𝒜.isOpen_regLocus J⟩ : Opens (T J)) := ⟨x⟩
-  obtain ⟨e, hxe, hbd, hsnd⟩ := 𝒜.exists_openPartialHomeomorph_halfSpaceOrSelf h ⟨x, hz⟩ hreg
-  have hsrc (y : 𝒜.regLocus J) : y ∈ (e.subtypeRestr hU).source ↔ (y : T J) ∈ e.source := by
-    simp [OpenPartialHomeomorph.subtypeRestr_source]
-  refine ⟨_, by simpa [hsrc] using ⟨hxe, hxW⟩,
-    𝒜.isNormalSliceChart_of_product h _ _ id (e.subtypeRestr hU)
-      (hWo.preimage continuous_subtypeVal) (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy)
-      (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
-  · rw [OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply]
+/-- **Product charts give normal coordinates.** For `I ⊆ J`, let `M` be a charted space on the
+model `𝓘` with a continuous map `f : M → X_J^reg`, and `ι : M → N` an open embedding into a space
+`N` with a map `g : N → X_J` such that `g ∘ ι = f`. Let `B` be a set of `N` such that a point of
+`M` lies in the manifold interior of `M` exactly when `ι` sends it into `B`. Suppose that `ι`
+sends each point of the preimage under `f` of the slice `regLocusSlice h` into the source of a
+partial homeomorphism `c : N → H' × E_(J ∖ I)` whose second factor is `s_(J ∖ I) ∘ g`, and such
+that a point of its source lies in `B` exactly when `𝓘'` sends the first factor of its image into
+the interior of its range. Then `s_(J ∖ I) ∘ f` is a normal coordinate of that preimage, for `𝓘`
+and `𝓘'`. Its normal slice charts are the charts `c` pulled back along `ι`, cut down to an open
+set over which the footprints of `Z_IJ` are regular, with their factors swapped
+(`isNormalSliceChart_of_product`). -/
+theorem isNormalCoordinate_of_product {I J : Finset A} (h : I ⊆ J) {F H F' H' : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H] [NormedAddCommGroup F']
+    [NormedSpace ℝ F'] [TopologicalSpace H'] (𝓘 : ModelWithCorners ℝ F H)
+    (𝓘' : ModelWithCorners ℝ F' H') {M N : Type*} [TopologicalSpace M] [ChartedSpace H M]
+    [TopologicalSpace N] (f : M → 𝒜.regLocus J) (hf : Continuous f) {ι : M → N}
+    (hι : IsOpenEmbedding ι) {g : N → T J} (hgι : ∀ y, g (ι y) = f y) (B : Set N)
+    (hint : ∀ y : M, y ∈ 𝓘.interior M ↔ ι y ∈ B)
+    (hchart : ∀ x ∈ f ⁻¹' 𝒜.regLocusSlice h,
+      ∃ c : OpenPartialHomeomorph N (H' × ((α : ↥(J \ I)) → E α)), ι x ∈ c.source ∧
+        (∀ y ∈ c.source, y ∈ B ↔ 𝓘' (c y).1 ∈ interior (range 𝓘')) ∧
+        ∀ y ∈ c.source, (c y).2 = kuranishiSdiff 𝒜.kuranishi I J (g y)) :
+    IsNormalCoordinate 𝓘 𝓘' (fun y ↦ kuranishiSdiff 𝒜.kuranishi I J (f y : T J))
+      (f ⁻¹' 𝒜.regLocusSlice h) := by
+  refine isNormalCoordinate_iff.2 fun x hx ↦ ?_
+  obtain ⟨hz, hreg⟩ := 𝒜.mem_regLocusSlice.1 hx
+  obtain ⟨W, hWo, hxW, hW⟩ := 𝒜.exists_isOpen_forall_footprintMap_mem_regLocus h ⟨_, hz⟩ hreg
+  obtain ⟨c, hxc, hB, hsnd⟩ := hchart x hx
+  have : Nonempty M := ⟨x⟩
+  set e := (hι.toOpenPartialHomeomorph ι).trans c
+  have hsrc : ∀ y, y ∈ e.source ↔ ι y ∈ c.source := fun y ↦ by
+    simp [e]
+  have happ : ∀ y, e y = c (ι y) := fun y ↦ by
+    simp [e]
+  refine ⟨_, ?_, 𝒜.isNormalSliceChart_of_product h _ _ f e
+    (hWo.preimage (continuous_subtypeVal.comp hf))
+    (fun y hy hz ↦ hW (subset_refl I) h ⟨_, hz⟩ hy) (fun y hy ↦ ?_) (fun y hy ↦ ?_)⟩
+  · simpa [hsrc] using ⟨hxc, hxW⟩
+  · rw [happ, ← hgι]
     exact hsnd _ ((hsrc y).1 hy)
-  · rw [interior_regLocus, mem_ofPred_eq, OpenPartialHomeomorph.subtypeRestr_coe,
-      Set.domRestrict_apply, hbd _ ((hsrc y).1 hy), not_not]
+  · rw [hint, happ]
+    exact hB _ ((hsrc y).1 hy)
 
 /-- **`s_(J ∖ I)` is a normal coordinate of `Z_IJ`.** For `I ⊆ J`, the map
 `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate, in the sense of `IsNormalCoordinate`,
@@ -465,7 +482,12 @@ theorem isNormalCoordinate_regLocusSlice {I J : Finset A} (h : I ⊆ J) :
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
       (fun y : 𝒜.regLocus J ↦ kuranishiSdiff 𝒜.kuranishi I J y) (𝒜.regLocusSlice h) := by
   let := 𝒜.regLocusChartedSpace J
-  exact isNormalCoordinate_iff.2 fun x hx ↦ 𝒜.exists_isNormalSliceChart_regLocusSlice h x hx
+  refine 𝒜.isNormalCoordinate_of_product h _ _ id continuous_id (g := id)
+    (𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal (fun _ ↦ rfl) (𝒜.boundary J)ᶜ
+    (fun y ↦ ?_) fun x ⟨hz, hreg⟩ ↦ ?_
+  · rw [interior_regLocus, mem_ofPred_eq, mem_compl_iff]
+  · obtain ⟨e, hxe, hbd, hsnd⟩ := 𝒜.exists_openPartialHomeomorph_halfSpaceOrSelf h ⟨_, hz⟩ hreg
+    exact ⟨e, hxe, fun y hy ↦ by rw [mem_compl_iff, hbd y hy, not_not], hsnd⟩
 
 /-- **`s_(J ∖ I) ∘ ψ_JK` is a normal coordinate.** For `I ⊆ J ⊆ K`, on the slice of `X_K^reg`
 over `X_J^reg`, with its charts from `isNormalCoordinate_regLocusSlice` on the model of `X_J^reg`,
