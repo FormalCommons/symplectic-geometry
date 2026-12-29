@@ -408,6 +408,36 @@ theorem eq_inr_of_det_eq_zero_of_ofHomogeneous_eq [Fintype L] {C : TreeCurve L}
   rw [(ofHomogeneous_eq_ofHomogeneous_iff (C.ne_zero_of_det_eq_zero_imp_eq hC y hy p) hw).2 h,
     hwl]
 
+/-- **A nonzero vector is at a flag point, at a mark, or off the special points.** Let `C` be
+stable, let `y` be as in `TreeCurve.eq_of_ofHomogeneous_eq`, with `ofHomogeneous (y p)` the point
+of the special point `p` (`hyC`), and let `w ≠ 0`. Then on the component `v`, either the vector
+`y (inl (f, s))` of the flag point of a branch `(f, s)` on `v` is dependent on `w`, or `w` gives
+the point of a mark `l` of `v`, or `w` gives no special point of `v` and no vector of a special
+point of `v` is dependent on `w`. -/
+theorem exists_flagPoint_or_exists_mark_or_notMem_specialPoints [Fintype L] {C : TreeCurve L}
+    (hC : C.IsStable) (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) (v : C.V) {w : Fin 2 → ℂ}
+    (hw : w ≠ 0) :
+    (∃ f s, (flagPoint C.data (f, s)).1 = v ∧ (Matrix.of ![y (.inl (f, s)), w]).det = 0) ∨
+      (∃ l, (C.marking.point l).1 = v ∧ ofHomogeneous w = ofHomogeneous (y (.inr l))) ∨
+      (ofHomogeneous w ∉ C.marking.specialPoints v ∧
+        ∀ p, (C.marking.specialPoint p).1 = v → (Matrix.of ![y p, w]).det ≠ 0) := by
+  by_cases hsp : ∃ q, (C.marking.specialPoint q).1 = v ∧ (Matrix.of ![y q, w]).det = 0
+  · obtain ⟨q, hqv, hd⟩ := hsp
+    rcases q with ⟨f, s⟩ | l
+    · rw [Marking.specialPoint_inl] at hqv
+      exact Or.inl ⟨f, s, hqv, hd⟩
+    · rw [Marking.specialPoint_inr] at hqv
+      refine Or.inr (Or.inl ⟨l, hqv, ?_⟩)
+      rw [ofHomogeneous_eq_ofHomogeneous_iff hw (C.ne_zero_of_det_eq_zero_imp_eq hC y hy _),
+        Matrix.det_of_swap, hd, neg_zero]
+  · simp only [not_exists, not_and] at hsp
+    refine Or.inr (Or.inr ⟨fun hz ↦ ?_, hsp⟩)
+    obtain ⟨q, hqv, hqz⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
+    exact hsp q hqv (det_eq_zero_of_ofHomogeneous_eq (by rw [hyC, hqz]))
+
 /-- **Special points at distinct projections have distinct points.** With `y` as in
 `TreeCurve.eq_of_ofHomogeneous_eq`, let `p` and `p'` be the special points of a component `w` at
 the projections of the marks `i` and `j` onto `w`. If these projections differ, then the vectors
