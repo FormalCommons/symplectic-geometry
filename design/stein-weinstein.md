@@ -19668,13 +19668,10 @@ derivative more, which peak sections and the sections of part 64 have.
        |p.derivative.eval x| ≤ 4 * n ^ 2 * M / (b - a)
    ```
 
-   Mathlib has the first at the end `1` of `[-1, 1]`:
-   `Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one`
-   with `k = 1` bounds `p'(1)` by `T_n'(1)`, which is `n ^ 2` by
-   `Polynomial.Chebyshev.derivative_T_eval_one`. The first lemma
+   Tau Ceti has Markov's inequality on `[-1, 1]`
+   (`Polynomial.abs_eval_derivative_le_sq_mul`). The first lemma
    composes `p` with the affine map sending `1` to `a` and `[-1, 1]` onto
-   `[a, b]`, and applies this to the result divided by `M` and to its
-   negative (if `M = 0`, then `p = 0`). The second applies the first, or
+   `[a, b]`, and applies it at `1`. The second applies the first, or
    its mirror image under `x ↦ a + b - x`, on the longer of `[a, x]` and
    `[x, b]`.
 

@@ -7,9 +7,8 @@ module
 
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Extremal
 import TauCeti.Algebra.Polynomial.Degree.Operations
+import TauCeti.Analysis.Polynomial.DerivativeBound
 
 /-!
 # Markov's inequality on an interval
@@ -28,10 +27,9 @@ Markov's inequality bounds the derivative of `p` on `[a, b]` by a multiple of
   what the end-point bound gives on the longer of the two pieces into which the point cuts the
   interval.
 
-The end-point bound is Mathlib's
-`Polynomial.Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one` with `k = 1` at `x = 1`,
-where `T_n'(1) = n ^ 2` (`Polynomial.Chebyshev.derivative_T_eval_one`), carried from `[-1, 1]`
-to `[a, b]` by an affine change of variable.
+The end-point bound is Tau Ceti's Markov inequality on `[-1, 1]`
+(`Polynomial.abs_eval_derivative_le_sq_mul`) at `x = 1`, carried from `[-1, 1]` to `[a, b]` by
+an affine change of variable.
 
 ## References
 
@@ -45,34 +43,6 @@ namespace Polynomial
 
 open Set
 
-/-- Markov's inequality at the end `1` of `[-1, 1]`, for the absolute value. -/
-private theorem abs_eval_derivative_one_le {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n) {M : ℝ}
-    (hM : ∀ x ∈ Icc (-1 : ℝ) 1, |p.eval x| ≤ M) :
-    |p.derivative.eval 1| ≤ n ^ 2 * M := by
-  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM 0 (by norm_num))
-  rcases hM0.eq_or_lt with rfl | hMpos
-  · have : p = 0 := by
-      refine eq_zero_of_infinite_isRoot p ((Icc_infinite (by norm_num : (-1 : ℝ) < 1)).mono ?_)
-      intro x hx
-      exact abs_nonpos_iff.mp (hM x hx)
-    simp [this]
-  have key (q : ℝ[X]) (hq : q.natDegree ≤ n) (hqM : ∀ x ∈ Icc (-1 : ℝ) 1, |q.eval x| ≤ M) :
-      q.derivative.eval 1 ≤ n ^ 2 * M := by
-    have h := Chebyshev.eval_iterate_derivative_le_of_forall_abs_le_one (k := 1) (x := 1)
-      (P := C M⁻¹ * q) (n := n) le_rfl
-      (degree_le_of_natDegree_le ((natDegree_C_mul_le _ _).trans hq)) fun x hx ↦ by
-        rw [eval_mul, eval_C, abs_mul, abs_inv, abs_of_pos hMpos, inv_mul_le_iff₀ hMpos,
-          mul_one]
-        exact hqM x hx
-    simp only [Function.iterate_one, derivative_mul, derivative_C, zero_mul, zero_add,
-      eval_mul, eval_C, Chebyshev.derivative_T_eval_one, Int.cast_natCast] at h
-    rwa [inv_mul_le_iff₀ hMpos, mul_comm] at h
-  rw [abs_le]
-  refine ⟨?_, key p hp hM⟩
-  have := key (-p) (by rwa [natDegree_neg]) (by simpa only [eval_neg, abs_neg] using hM)
-  rw [derivative_neg, eval_neg] at this
-  linarith
-
 /-- Markov's inequality for `p` along an affine map `u ↦ c + h * u` that sends `[-1, 1]` into
 `[a, b]`, at the image of `1`. -/
 private theorem abs_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ} (hp : p.natDegree ≤ n)
@@ -82,8 +52,9 @@ private theorem abs_mul_abs_eval_derivative_le {p : ℝ[X]} {n : ℕ} (hp : p.na
   have hdeg : (p.comp (C c + C h * X)).natDegree ≤ n :=
     (natDegree_comp_le_of_natDegree_le_one
       (by simpa only [add_comm] using natDegree_linear_le (a := h) (b := c))).trans hp
-  have := abs_eval_derivative_one_le hdeg (M := M) fun u hu ↦ by
-    simpa only [eval_comp, eval_add, eval_C, eval_mul, eval_X] using hM _ (hch u hu)
+  have := abs_eval_derivative_le_sq_mul hdeg (M := M) (fun u hu ↦ by
+    simpa only [eval_comp, eval_add, eval_C, eval_mul, eval_X] using hM _ (hch u hu))
+    (right_mem_Icc.2 (by norm_num))
   simpa only [derivative_comp, derivative_add, derivative_C, derivative_mul, derivative_X,
     zero_add, zero_mul, mul_one, eval_mul, eval_comp, eval_add, eval_C, eval_X, abs_mul]
     using this
