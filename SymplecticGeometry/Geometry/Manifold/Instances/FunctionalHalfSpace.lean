@@ -113,6 +113,16 @@ For it, the boundary and the interior of `M` for the model `𝓡∂ (n + 1)` are
 `ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace`), by Tau Ceti's
 `TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff`.
 
+For a real normed space `F`, the product `F × {x | 0 ≤ f x}` is the half-space of the functional
+`f ∘L snd` on `F × E` (`ContinuousLinearMap.prodHalfSpaceHomeomorph`), which is nonzero with `f`
+(`ContinuousLinearMap.comp_snd_ne_zero`). Following the product charts of `F × M` with this
+homeomorphism charts `F × M` on that half-space
+(`ContinuousLinearMap.prodHalfSpaceChartedSpace F f M`, a local instance too); for it the boundary
+of `F × M` is `univ ×ˢ ∂M` (`ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace`). This
+adapts Tau Ceti's `TauCeti.prodHalfSpaceChartedSpace` and
+`TauCeti.boundary_prodHalfSpaceChartedSpace`, made for the models `ℝᵖ` and `EuclideanHalfSpace`,
+to the half-space of a functional.
+
 ## References
 
 * [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], Chapter 1
@@ -955,12 +965,12 @@ def prodHalfSpaceHomeomorph :
 
 variable {F f}
 
-@[simp]
+/-- `prodHalfSpaceHomeomorph F f` sends `(v, x)` to `(v, x)`. -/
 theorem coe_prodHalfSpaceHomeomorph_apply (p : F × {x : E | 0 ≤ f x}) :
     (prodHalfSpaceHomeomorph F f p : F × E) = (p.1, p.2.val) :=
   (rfl)
 
-@[simp]
+/-- The inverse of `prodHalfSpaceHomeomorph F f` sends `(v, x)` to `(v, x)`. -/
 theorem prodHalfSpaceHomeomorph_symm_apply (q : {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p}) :
     (prodHalfSpaceHomeomorph F f).symm q = (q.val.1, ⟨q.val.2, q.property⟩) :=
   (rfl)

@@ -100,7 +100,7 @@ theorem prodOrientationRelBoundaryKSheaf_obj :
 include hf in
 /-- **The cross product with the orientation line of `F` along the zero section is an
 isomorphism of K-presheaves over a base with boundary**: for a Hausdorff space `M` charted on the
-half-space `{x | 0 ≤ f x}` of a finite-dimensional real normed space `E`, `f ≠ 0`, of dimension
+half-space `{x | 0 ≤ f x}`, `f ≠ 0`, of a finite-dimensional real normed space `E` of dimension
 `n`, it goes from `K ↦ Hₙ(M, M ∖ K; k)` to `K ↦ Hom_k(k ⊗ o_F, H_(dim F + n)(F × M, F × M ∖ z(K);
 k))`. -/
 theorem isIso_orientationLineCrossKPresheafHom_halfSpace :
