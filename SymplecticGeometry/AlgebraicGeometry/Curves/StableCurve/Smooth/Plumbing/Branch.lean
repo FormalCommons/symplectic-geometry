@@ -31,6 +31,9 @@ behaviour under ring homomorphisms (`TreeCurve.map_branchMatrix`), and the plumb
 the case of affine coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`).
 This file goes on from there:
 
+* the coordinates `TreeCurve.branchCoord C Z σ e w` of `w` at the branch `e`, for the matrices
+  `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`, with their
+  homogeneity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
 * for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
   the branch matrices, their transition matrices, the vectors of the marks and the denominators
   of their cross ratios are polynomial in `σ`, `τ` and the entries of `Z`
@@ -114,8 +117,10 @@ coordinates are Möbius maps.
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.branchCoordPoly`: the moved coordinate matrices over
-  the polynomial ring of the parameters.
+* `SymplecticGeometry.StableCurve.TreeCurve.branchCoord`: the coordinates of a vector at a branch,
+  for coordinate matrices moved by node positions.
+* `SymplecticGeometry.StableCurve.TreeCurve.movedCoordMatrixPoly`: the moved coordinate matrices
+  over the polynomial ring of the parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCrossRatios`: the cross ratios of the marks on
   the components `crossRatioComponent C q`, for the moved branch matrices.
 
@@ -140,6 +145,73 @@ namespace TreeCurve
 
 variable {L : Type u} (C : TreeCurve L)
 
+/-! ### The coordinates at a branch -/
+
+section BranchCoord
+
+open Matrix
+
+variable {R : Type*} [CommRing R]
+
+/-- **The coordinates of `w` at the branch `e`**, for matrices `Z` of coordinates at the branches
+and node positions `σ`: the vector `adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`. Where `Z e` is
+invertible and the entry `a 1` of this vector `a` is nonzero, the point of `w` is the point
+`σ e + a 0 / a 1` of the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`. -/
+def branchCoord (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (σ : (serreGraph C.data).E → R) (e : (serreGraph C.data).E) (w : Fin 2 → R) : Fin 2 → R :=
+  adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w
+
+/-- The definition of the coordinates at a branch. -/
+theorem branchCoord_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (σ : (serreGraph C.data).E → R) (e : (serreGraph C.data).E) (w : Fin 2 → R) :
+    C.branchCoord Z σ e w = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w :=
+  (rfl)
+
+variable (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (σ : (serreGraph C.data).E → R)
+  (e : (serreGraph C.data).E)
+
+/-- The coordinates at a branch are homogeneous in `w`: they commute with scalars. -/
+@[simp]
+theorem branchCoord_smul (c : R) (w : Fin 2 → R) :
+    C.branchCoord Z σ e (c • w) = c • C.branchCoord Z σ e w := by
+  simp only [branchCoord_def, mulVec_smul]
+
+/-- The coordinates of `0` at a branch are `0`. -/
+@[simp]
+theorem branchCoord_zero : C.branchCoord Z σ e 0 = 0 := by
+  simp only [branchCoord_def, mulVec_zero]
+
+/-- The first coordinate of `w` at the branch `e` is minus the determinant of the matrix with
+rows `Z e *ᵥ ![σ e, 1]` and `w`. -/
+theorem branchCoord_apply_zero (w : Fin 2 → R) :
+    C.branchCoord Z σ e w 0 = -(of ![Z e *ᵥ ![σ e, 1], w]).det := by
+  rw [det_of_mulVec_eq_neg_adjugate_mul_mulVec, neg_neg, branchCoord_def]
+
+/-- The first coordinate of `w` at the branch `e` vanishes exactly when the matrix with rows
+`Z e *ᵥ ![σ e, 1]` and `w` has determinant zero. -/
+theorem branchCoord_apply_zero_eq_zero_iff (w : Fin 2 → R) :
+    C.branchCoord Z σ e w 0 = 0 ↔ (of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
+  rw [branchCoord_def]
+  exact adjugate_mul_affine_mulVec_zero_eq_zero_iff (Z e) (σ e) w
+
+/-- Over a ring without zero divisors, where `Z e` is invertible the coordinates at `e` of a
+nonzero vector are nonzero. -/
+theorem branchCoord_ne_zero [NoZeroDivisors R] {w : Fin 2 → R} (hZ : (Z e).det ≠ 0)
+    (hw : w ≠ 0) : C.branchCoord Z σ e w ≠ 0 := by
+  rw [branchCoord_def]
+  exact adjugate_mulVec_ne_zero ((det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ) hw
+
+/-- The coordinates at a branch are continuous in the node positions and in `w`. -/
+@[fun_prop]
+theorem continuous_branchCoord [TopologicalSpace R] [IsTopologicalRing R] {X : Type*}
+    [TopologicalSpace X] {σ : X → (serreGraph C.data).E → R} {w : X → Fin 2 → R}
+    (hσ : Continuous σ) (hw : Continuous w) :
+    Continuous fun x ↦ C.branchCoord Z (σ x) e (w x) := by
+  simp only [branchCoord_def]
+  fun_prop
+
+end BranchCoord
+
 /-! ### Polynomial dependence on the parameters -/
 
 section Polynomial
@@ -154,25 +226,25 @@ variable {R : Type*} [CommRing R]
 `.inl (.inl e)` are the node positions `σ e`, the variables `.inl (.inr f)` the gluing parameters
 `τ f`, and the variables `.inr (e, i, j)` the entries of the matrices `Z e`; the matrix of the
 branch `e` is `Z e * !![1, σ e; 0, 1]` with these variables. -/
-def branchCoordPoly (e : (serreGraph C.data).E) :
+def movedCoordMatrixPoly (e : (serreGraph C.data).E) :
     Matrix (Fin 2) (Fin 2)
       (MvPolynomial (((serreGraph C.data).E ⊕ C.Flag) ⊕ (serreGraph C.data).E × Fin 2 × Fin 2) R) :=
   Matrix.of (fun i j ↦ X (.inr (e, i, j))) * !![1, X (.inl (.inl e)); 0, 1]
 
 /-- The definition of the polynomial coordinate matrices. -/
-theorem branchCoordPoly_def (e : (serreGraph C.data).E) :
-    C.branchCoordPoly (R := R) e =
+theorem movedCoordMatrixPoly_def (e : (serreGraph C.data).E) :
+    C.movedCoordMatrixPoly (R := R) e =
       Matrix.of (fun i j ↦ X (.inr (e, i, j))) * !![1, X (.inl (.inl e)); 0, 1] :=
   (rfl)
 
 /-- Evaluated at `(σ, τ, Z)`, the polynomial coordinate matrix of `e` is
 `Z e * !![1, σ e; 0, 1]`. -/
 @[simp]
-theorem map_eval_branchCoordPoly (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+theorem map_eval_movedCoordMatrixPoly (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
     (σ : (serreGraph C.data).E → R) (τ : C.Flag → R) (e : (serreGraph C.data).E) :
-    (C.branchCoordPoly e).map (eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)) =
+    (C.movedCoordMatrixPoly e).map (eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)) =
       Z e * !![1, σ e; 0, 1] := by
-  rw [← RingHom.mapMatrix_apply, branchCoordPoly_def, map_mul]
+  rw [← RingHom.mapMatrix_apply, movedCoordMatrixPoly_def, map_mul]
   congr 1
   · ext i j
     simp
@@ -186,11 +258,11 @@ theorem branchMatrix_eq_map_eval (Z : (serreGraph C.data).E → Matrix (Fin 2) (
     (σ : (serreGraph C.data).E → R) (τ : C.Flag → R) (e : (serreGraph C.data).E) :
     C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ e =
       (eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)).mapMatrix
-        (C.branchMatrix C.branchCoordPoly (fun f ↦ X (.inl (.inr f))) e) := by
+        (C.branchMatrix C.movedCoordMatrixPoly (fun f ↦ X (.inl (.inr f))) e) := by
   rw [map_branchMatrix]
   congr 1
   · ext e : 1
-    rw [RingHom.mapMatrix_apply, map_eval_branchCoordPoly]
+    rw [RingHom.mapMatrix_apply, map_eval_movedCoordMatrixPoly]
   · ext f
     simp
 
@@ -201,7 +273,7 @@ theorem transitionMatrix_branchMatrix_eq_map_eval
     (τ : C.Flag → R) (v w : C.V) :
     C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) v w =
       (eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)).mapMatrix
-        (C.transitionMatrix (C.branchMatrix C.branchCoordPoly (fun f ↦ X (.inl (.inr f)))) v
+        (C.transitionMatrix (C.branchMatrix C.movedCoordMatrixPoly (fun f ↦ X (.inl (.inr f)))) v
           w) := by
   rw [map_transitionMatrix]
   exact congrArg (C.transitionMatrix · v w) (funext (C.branchMatrix_eq_map_eval Z σ τ))
@@ -218,7 +290,7 @@ theorem markVector_branchMatrix_eq_eval_comp
     C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
         (fun j ↦ eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2) ∘ m j) v i =
       eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2) ∘
-        C.markVector (C.branchMatrix C.branchCoordPoly (fun f ↦ X (.inl (.inr f)))) m v i := by
+        C.markVector (C.branchMatrix C.movedCoordMatrixPoly (fun f ↦ X (.inl (.inr f)))) m v i := by
   rw [map_markVector]
   exact congrArg (C.markVector · _ v i) (funext (C.branchMatrix_eq_map_eval Z σ τ))
 
@@ -235,7 +307,8 @@ theorem crossRatioDen_branchMatrix_eq_eval
     C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
         (fun j ↦ eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2) ∘ m j) w q =
       eval (Sum.elim (Sum.elim σ τ) fun p ↦ Z p.1 p.2.1 p.2.2)
-        (C.crossRatioDen (C.branchMatrix C.branchCoordPoly (fun f ↦ X (.inl (.inr f)))) m w q) := by
+        (C.crossRatioDen (C.branchMatrix C.movedCoordMatrixPoly (fun f ↦ X (.inl (.inr f)))) m w
+          q) := by
   rw [map_crossRatioDen]
   exact congrArg (C.crossRatioDen · _ w q) (funext (C.branchMatrix_eq_map_eval Z σ τ))
 
