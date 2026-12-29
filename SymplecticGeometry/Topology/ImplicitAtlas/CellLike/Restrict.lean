@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 
@@ -221,16 +220,7 @@ slice `C_IJ` of `𝒜`. -/
 theorem mem_regLocusSlice_restrictAtlas_iff {x : (σ.restrictAtlas s).regLocus J} :
     x ∈ (σ.restrictAtlas s).regLocusSlice h ↔
       (σ.restrictRegLocusHomeomorph J s x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h := by
-  rw [mem_regLocusSlice, mem_regLocusSlice]
-  constructor
-  · rintro ⟨hz, hreg⟩
-    refine ⟨(σ.mem_kuranishiZeroSet_restrictAtlas s).1 hz, ?_⟩
-    rw [regLocus_restrictAtlas, mem_preimage, coe_footprintMap_restrictAtlas] at hreg
-    exact hreg
-  · rintro ⟨hz, hreg⟩
-    refine ⟨(σ.mem_kuranishiZeroSet_restrictAtlas s).2 hz, ?_⟩
-    rw [regLocus_restrictAtlas, mem_preimage, coe_footprintMap_restrictAtlas]
-    exact hreg
+  simp [mem_regLocusSlice]
 
 /-- **The slices of the closed strata of the restricted stratification.** For `I ⊆ J` and
 `t ≤ s`, the part of the slice of the restricted atlas over its regular locus at `I` in the
@@ -289,11 +279,9 @@ theorem regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph (t : Iic s
           ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t)
           y) := by
   refine Subtype.ext <| Subtype.ext ?_
-  simp only [coe_regLocusSliceInterFootprint_apply, coe_regLocusSliceFootprint_apply,
-    coe_coe_restrictRegStratumIicHomeomorph_apply, coe_footprintMap_restrictAtlas]
-  -- Both sides are `ψ_IJ` at the same point of `T J`; Mathlib has no lemma for the values of
-  -- `ContinuousMap.restrictPreimage`, which are those of the map by definition.
-  rfl
+  simp only [coe_coe_regLocusSliceInterFootprint_apply,
+    coe_coe_restrictRegStratumIicHomeomorph_apply, coe_footprintMap_restrictAtlas,
+    coe_restrictRegStratumSliceHomeomorph_apply]
 
 /-- `restrictRegStratumSliceHomeomorph` is compatible with the footprint maps, as an equation of
 continuous maps. -/
