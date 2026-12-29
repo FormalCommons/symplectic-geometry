@@ -344,7 +344,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ (hS a).imp (fun ⟨R, U, h, h6⟩ ↦
           ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h6⟩)
           fun h ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c) with
-      ⟨-, -, -, -, -, -, -, -, -, R, U, -, hU, hUQ, hUW, -⟩ | h0
+      ⟨-, -, -, -, -, R, U, -, hU, hUQ, hUW, -⟩ | h0
     · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW.trans hAW.symm⟩
       -- The energies over the joined tree, regrouped over the components and their descendants.
       rw [((hUW.trans hAW.symm).hasSphereSum_sigma_subtype_sigma_subtype

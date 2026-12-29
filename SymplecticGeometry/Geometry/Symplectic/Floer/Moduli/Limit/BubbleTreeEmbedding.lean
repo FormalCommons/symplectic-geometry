@@ -164,6 +164,14 @@ structure IsFullSubtreeEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoi
     (S : BubbleLevelTree w₁) (V : S.ι → OnePoint ℂ → M) (ι : S.ι ↪ R.ι) : Prop
     extends R.IsChildCovering S ι, R.IsLevelMap U S V ι
 
+/-- A tree with spheres is a full subtree of itself through the identity. -/
+theorem IsFullSubtreeEmbedding.refl (T : BubbleLevelTree w₀) (u : T.ι → OnePoint ℂ → M) :
+    T.IsFullSubtreeEmbedding u T u (Embedding.refl _) where
+  w_eq _ _ := by simp only [Embedding.refl_apply]
+  exists_eq_of_parent_eq_some _ r h := ⟨r, by simpa only [Embedding.refl_apply] using h, rfl⟩
+  parent_eq _ _ h := by simpa only [Embedding.refl_apply] using h
+  sphere_eq _ := by simp only [Embedding.refl_apply]
+
 /-- The children in `R` of the image of a level `j` of `S` are exactly the images of the
 children of `j` in `S`. -/
 theorem IsFullSubtreeEmbedding.parent_eq_some_iff {R : BubbleLevelTree w₀}

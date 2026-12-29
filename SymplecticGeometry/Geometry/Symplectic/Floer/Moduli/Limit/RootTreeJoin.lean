@@ -9,7 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNodeValue
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CollidingNodes
 
 /-!
@@ -83,60 +83,6 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
   {v : s → ∀ k, {v // v ∉ range (x k).domain.cylinders}}
   {g : s → ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ} {δ η : s → ℝ}
 
-/-- The tree of rescaled differences `P` of the points of the components that have a tree, with
-each leaf replaced by the tree `S a` of its component: a stable tree with attached spheres, the
-constant map at `m` on the constant levels of `P` and `V a` on `S a`, in which each level is a
-level of some `S a` or a constant level of `P`. A step of
-`exists_bubbleLevelTree_or_forall_const_of_parent_eq_none`. -/
-private theorem exists_replaceLeaves_of_isRescalingTree {N : Type*} {κ : Type} [Finite κ]
-    {w₀ : ℝ × ℝ} {y : κ → ℕ → ℝ × ℝ} {φ : ℕ → ℕ} {P : BubbleLevelTree w₀} {e : κ ↪ P.ι}
-    {c : P.ι → ℕ → ℝ × ℝ} {ε : P.ι → ℕ → ℝ} (hP : P.IsRescalingTree y w₀ φ e c ε)
-    (S : κ → BubbleLevelTree 0) {V : ∀ a, (S a).ι → OnePoint ℂ → N} {m : N}
-    (hV : ∀ a, (S a).IsStableAttached (V a) m) :
-    ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → N) (ιS : ∀ a, (S a).ι ↪ R.ι)
-      (ιP : {x // x ∉ range e} ↪ R.ι),
-      R.IsStableAttached U m ∧ HasSameSpheres U (Sigma.uncurry V) ∧ (∀ a j, U (ιS a j) = V a j) ∧
-      (∀ x, U (ιP x) = fun _ ↦ m) ∧ (∀ x, R.w (ιP x) = P.w x) ∧
-      (∀ x, P.parent x.val = none → ιP x = R.root) ∧
-      (∀ x x' : {x // x ∉ range e}, P.parent x.val = Option.some x'.val →
-        R.parent (ιP x) = Option.some (ιP x')) ∧
-      (∀ a (x : {x // x ∉ range e}), P.parent (e a) = Option.some x.val →
-        R.parent (ιS a (S a).root) = Option.some (ιP x) ∧ R.w (ιS a (S a).root) = P.w (e a)) ∧
-      ∀ X, (∃ a j, X = ιS a j) ∨ ∃ x, X = ιP x := by
-  have := Fintype.ofFinite κ
-  have hl (a : κ) : e a ≠ P.root := fun h ↦ hP.root_notMem_range ⟨a, h⟩
-  have hleaf := hP.parent_ne_some_apply
-  refine ⟨P.replaceLeaves e hl hleaf S, BubbleLevelTree.replaceLeavesSphere (fun _ _ ↦ m) V,
-    fun a ↦ ⟨P.replaceLeavesInr e hl hleaf S a,
-      BubbleLevelTree.replaceLeavesInr_injective P e hl hleaf S a⟩,
-    ⟨fun x ↦ P.replaceLeavesInl e hl hleaf S x.val x.property, fun (x x' : {x // x ∉ range e}) h ↦
-      Subtype.ext ((BubbleLevelTree.replaceLeavesInl_inj P e hl hleaf S).1 h)⟩,
-    ⟨BubbleLevelTree.isAttached_replaceLeavesSphere (BubbleLevelTree.isAttached_const P m)
-      (fun a ↦ (hV a).isAttached) fun a ↦ (hV a).apply_root_infty,
-      by rw [BubbleLevelTree.replaceLeavesSphere_root],
-      ⟨fun x hx ↦ BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq x
-        (fun _ hi _ _ ↦ hP.two_le_natCard hi) (fun a ↦ (hV a).isStable) hx⟩⟩,
-    (BubbleLevelTree.hasSameSpheres_replaceLeavesSphere _ V).trans
-      (hasSameSpheres_comp_of_injective _ Sum.inr_injective fun y hy ↦ ?_).symm,
-    fun a j ↦ BubbleLevelTree.replaceLeavesSphere_replaceLeavesInr _ V a j,
-    fun x ↦ BubbleLevelTree.replaceLeavesSphere_replaceLeavesInl _ V x.val x.property,
-    fun x ↦ BubbleLevelTree.replaceLeaves_w_replaceLeavesInl P e hl hleaf S x.val x.property,
-    fun x hx ↦ ?_,
-    fun x x' hx ↦ BubbleLevelTree.replaceLeaves_parent_replaceLeavesInl_of_parent_eq_some
-      x.property hx,
-    fun a x hx ↦ ⟨BubbleLevelTree.replaceLeaves_parent_replaceLeavesInr_root hx,
-      BubbleLevelTree.replaceLeaves_w_replaceLeavesInr_root P e hl hleaf S a⟩,
-    fun X ↦ ?_⟩
-  · -- The constant levels carry constant spheres, so only the spheres of the `S a` count.
-    rcases y with x | x
-    exacts [(hy m rfl).elim, ⟨x, rfl⟩]
-  · obtain ⟨x, hx'⟩ := x
-    obtain rfl := (P.parent_eq_none_iff x).1 hx
-    exact (BubbleLevelTree.replaceLeaves_root ..).symm
-  · induction X using BubbleLevelTree.replaceLeaves_induction with
-    | inl i hi => exact .inr ⟨⟨i, hi⟩, rfl⟩
-    | inr a j => exact .inl ⟨a, j, rfl⟩
-
 namespace Trajectory
 
 /-- **The trees of the root components at a point that does not bubble, joined through the tree
@@ -160,21 +106,22 @@ Then either, for every `a`, every sphere of `W a` is constant; or there are:
 
 * a set `κ` of components, each with such a tree `S a` with spheres `V a`, every component
   outside `κ` having only constant spheres in `W a`;
-* lifts `y a k ∈ ℝ × ℝ` of the shifted coordinates `(s_{a,k} - τ k, t_{a,k})` of the components
-  in `κ`, and a subsequence `φ`;
 * a tree `R` rooted at `(s₀, t₁)` with attached spheres `U`, whose root sphere takes the value
   `w (s₀, t₁)` at `∞`, on which every level with a constant sphere has at least two children,
   whose spheres have the property `Q`, whose non-constant spheres correspond one to one, maps
-  included, to those of all the families `W a` together, and in which each `S a` embeds through
-  `ιS a` with its spheres;
+  included, to those of all the families `W a` together, and in which each `S a` is a full
+  subtree, with its spheres, through `ιS a` (`IsFullSubtreeEmbedding`);
 
-such that either every level of `R` is a level of the tree `S a` of one component `a`, or there
-is a tree `P` of rescaled differences of the points `y a` along `φ`, tending to `(s₀, t₁)`
-(`BubbleLevelTree.IsRescalingTree`), whose constant levels embed in `R` through `ιP`: the root of
-`P` goes to the root of `R`, a child to a child, with the bubbling points, each with the constant
-sphere at `w (s₀, t₁)`; the root of each `S a` takes the place of the leaf of `a` in `P`; and
-every level of `R` is a level of some `S a` or a constant level of `P`. The second case is that of
-two or more components in `κ`.
+such that either `κ` has at most one element and every level of `R` is a level of the tree `S a`
+of one component `a`; or `κ` has at least two elements, and there are lifts `y a k ∈ ℝ × ℝ` of
+the shifted coordinates `(s_{a,k} - τ k, t_{a,k})` of the components in `κ`, a subsequence `φ`,
+and a tree `P` of rescaled differences of the points `y a` along `φ`, tending to `(s₀, t₁)`
+(`BubbleLevelTree.IsRescalingTree`), such that `R` is `P` with the leaf of each `a` replaced by
+`S a` (`BubbleLevelTree.IsReplaceLeavesEmbedding`): the levels of `P` other than its leaves embed
+in `R` through `ιP` with the constant sphere at `w (s₀, t₁)`, the root of `P` going to the root of
+`R`, a child to a child, with the bubbling points; the root of each `S a` takes the place of the
+leaf of `a` in `P`; the images of the trees `S a` meet neither each other nor those of the levels
+of `P`; and every level of `R` is a level of some `S a` or of `P`.
 
 The components outside `κ` are left out of `P` as well. All the spheres that they and their
 descendants leave in the limit are constant, so they add no sphere that the identification of
@@ -205,24 +152,18 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
       (∀ a, (S a).IsStableAttached (V a) ((L a).w₀ ∞) ∧ (∀ X, Q (V a X)) ∧
         HasSameSpheres (V a) (W a)) ∧
       (∀ a ∉ κ, ∀ y, ∃ m, W a y = fun _ ↦ m) ∧
-      ∃ y : κ → ℕ → ℝ × ℝ,
-      (∀ a k, (y a k).1 = (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k ∧
-        ((y a k).2 : AddCircle (1 : ℝ)) =
-          (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) ∧
-      ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∃ (R : BubbleLevelTree (s₀, t₁)) (U : R.ι → OnePoint ℂ → M) (ιS : ∀ a, (S a).ι ↪ R.ι),
       R.IsStableAttached U (w (s₀, t₁)) ∧ (∀ X, Q (U X)) ∧ HasSameSpheres U (Sigma.uncurry W) ∧
-      (∀ a i, U (ιS a i) = V a i) ∧
-      ((∃ a, ∀ X, ∃ i, X = ιS a i) ∨
-        ∃ (P : BubbleLevelTree (s₀, t₁)) (ι : κ ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ),
-          P.IsRescalingTree y (s₀, t₁) φ ι c ε ∧ ∃ ιP : {p // p ∉ range ι} ↪ R.ι,
-          (∀ p, U (ιP p) = fun _ ↦ w (s₀, t₁)) ∧ (∀ p, R.w (ιP p) = P.w p) ∧
-          (∀ p, P.parent p.val = none → ιP p = R.root) ∧
-          (∀ p p' : {p // p ∉ range ι}, P.parent p.val = Option.some p'.val →
-            R.parent (ιP p) = Option.some (ιP p')) ∧
-          (∀ a (p : {p // p ∉ range ι}), P.parent (ι a) = Option.some p.val →
-            R.parent (ιS a (S a).root) = Option.some (ιP p) ∧ R.w (ιS a (S a).root) = P.w (ι a)) ∧
-          ∀ X, (∃ a i, X = ιS a i) ∨ ∃ p, X = ιP p)) ∨
+      (∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)) ∧
+      ((Subsingleton κ ∧ ∃ a, ∀ X, ∃ i, X = ιS a i) ∨
+        Nontrivial κ ∧ ∃ y : κ → ℕ → ℝ × ℝ,
+          (∀ a k, (y a k).1 = (cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k ∧
+            ((y a k).2 : AddCircle (1 : ℝ)) =
+              (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2) ∧
+          ∃ φ : ℕ → ℕ, StrictMono φ ∧
+          ∃ (P : BubbleLevelTree (s₀, t₁)) (ι : κ ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
+            (ε : P.ι → ℕ → ℝ), P.IsRescalingTree y (s₀, t₁) φ ι c ε ∧
+          ∃ ιP, R.IsReplaceLeavesEmbedding U P ι (w (s₀, t₁)) V ιS ιP)) ∨
       ∀ a y, ∃ m, W a y = fun _ ↦ m := by
   classical
   -- The components that have a tree.
@@ -242,35 +183,44 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
   have hVm (a : κ) : (S a).IsStableAttached (V a) (w (s₀, t₁)) :=
     ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val), (hV a).isStable⟩
   rcases subsingleton_or_nontrivial κ with hκ1 | hκ2
-  · -- A single tree is pinned at `(s₀, t₁)`; the lifts of the coordinates play no role.
-    choose t' hcoe using fun (a : κ) k ↦ QuotientAddGroup.mk_surjective
-      (cylinderCoord ((x k).domain.attachmentPoint (v a k))).2
-    refine .inl ⟨κ, fun _ ↦ S a₀, fun _ ↦ V a₀, fun a ↦ ?_, hconst,
-      fun a k ↦ ((cylinderCoord ((x k).domain.attachmentPoint (v a k))).1 - τ k, t' a k),
-      fun a k ↦ ⟨rfl, hcoe a k⟩, id, strictMono_id, (S a₀).recenter (s₀, t₁), V a₀,
-      fun _ ↦ Embedding.refl _, (BubbleLevelTree.isStableAttached_recenter_iff _).2 (hVm a₀),
-      hVQ a₀, ?_, fun _ _ ↦ rfl, .inl ⟨a₀, fun X ↦ ⟨X, rfl⟩⟩⟩
+  · -- A single tree is pinned at `(s₀, t₁)`.
+    refine .inl ⟨κ, fun _ ↦ S a₀, fun _ ↦ V a₀, fun a ↦ ?_, hconst, (S a₀).recenter (s₀, t₁),
+      V a₀, fun _ ↦ Embedding.refl _, (BubbleLevelTree.isStableAttached_recenter_iff _).2 (hVm a₀),
+      hVQ a₀, ?_, fun _ ↦ (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (.refl _ _),
+      .inl ⟨hκ1, a₀, fun X ↦ ⟨X, rfl⟩⟩⟩
     · obtain rfl := Subsingleton.elim a a₀
       exact ⟨hV a, hVQ a, hVW a⟩
     · refine (hasSameSpheres_comp_of_injective (Sigma.uncurry V) sigma_mk_injective ?_).trans hSW
       rintro ⟨a, i⟩ -
       obtain rfl := Subsingleton.elim a a₀
       exact ⟨i, rfl⟩
-  · -- Several trees hang from the tree of rescaled differences of their attachment points.
+  · -- Several trees replace the leaves of the tree of rescaled differences of their points.
     obtain ⟨y, hy, φ, hφ, P, ι, c, ε, hP, -⟩ := exists_strictMono_bubbleLevelTree_of_parent_eq_none
       (s := κ) (v := fun a ↦ v a) (fun a ↦ L a) (fun a ↦ hL a) (fun a ↦ hg a)
       (fun k ↦ (hv k).comp Subtype.val_injective) (fun a ↦ hroot a) (fun a ↦ hj a)
       (fun a ↦ hs₀ a) (fun a ↦ ht₀ a) he he_inj hw ht₁ hZ
-    obtain ⟨R, U, ιS, ιP, hU, hUV, hUS, hP₁, hP₂, hP₃, hP₄, hP₅, hcover⟩ :=
-      exists_replaceLeaves_of_isRescalingTree hP S hVm
-    refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, y, hy, φ, hφ, R, U, ιS, hU,
-      fun X ↦ ?_, hUV.trans hSW, hUS, .inr ⟨P, ι, c, ε, hP, ιP, hP₁, hP₂, hP₃, hP₄, hP₅, hcover⟩⟩
-    -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
-    rcases hcover X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
-    · rw [hUS]
-      exact hVQ a i
-    · rw [hP₁]
-      exact hQ _
+    have := Fintype.ofFinite κ
+    have hl (a : κ) : ι a ≠ P.root := fun h ↦ hP.root_notMem_range ⟨a, h⟩
+    have hR := BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves P ι hl
+      hP.parent_ne_some_apply S V (w (s₀, t₁)) fun _ ↦ hP.two_le_natCard
+    refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, _, _, _,
+      ⟨BubbleLevelTree.isAttached_replaceLeavesSphere (BubbleLevelTree.isAttached_const P _)
+        (fun a ↦ (hVm a).isAttached) fun a ↦ (hVm a).apply_root_infty,
+        by rw [BubbleLevelTree.replaceLeavesSphere_root],
+        ⟨fun X hX ↦ BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq X
+          (fun _ hi _ _ ↦ hP.two_le_natCard hi) (fun a ↦ (hVm a).isStable) hX⟩⟩,
+      fun X ↦ ?_, ?_, hR.inr, .inr ⟨hκ2, y, hy, φ, hφ, P, ι, c, ε, hP, _, hR⟩⟩
+    · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
+      rcases hR.exists_eq X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
+      · rw [(hR.inr a).sphere_eq]
+        exact hVQ a i
+      · rw [hR.sphere_eq]
+        exact hQ _
+    · -- The constant levels carry constant spheres, so only the spheres of the `S a` count.
+      refine ((BubbleLevelTree.hasSameSpheres_replaceLeavesSphere _ V).trans
+        (hasSameSpheres_comp_of_injective _ Sum.inr_injective fun z hz ↦ ?_).symm).trans hSW
+      rcases z with z | z
+      exacts [(hz _ rfl).elim, ⟨z, rfl⟩]
 
 end Trajectory
 
