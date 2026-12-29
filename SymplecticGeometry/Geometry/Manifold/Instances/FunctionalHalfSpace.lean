@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
@@ -115,7 +116,7 @@ For it, the boundary and the interior of `M` for the model `𝓡∂ (n + 1)` are
 
 For a real normed space `F`, the product `F × {x | 0 ≤ f x}` is the half-space of the functional
 `f ∘L snd` on `F × E` (`ContinuousLinearMap.prodHalfSpaceHomeomorph`), which is nonzero with `f`
-(`ContinuousLinearMap.comp_snd_ne_zero`). Following the product charts of `F × M` with this
+(`ContinuousLinearMap.comp_snd_eq_zero_iff`). Following the product charts of `F × M` with this
 homeomorphism charts `F × M` on that half-space
 (`ContinuousLinearMap.prodHalfSpaceChartedSpace F f M`, a local instance too); for it the boundary
 of `F × M` is `univ ×ˢ ∂M` (`ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace`). This
@@ -938,14 +939,6 @@ end EuclideanHalfSpace
 
 section Prod
 
-/-- The composite of a nonzero continuous linear map with the second projection of a product is
-nonzero. -/
-theorem comp_snd_ne_zero {R M₁ M₂ M₃ : Type*} [Semiring R] [TopologicalSpace M₁]
-    [AddCommMonoid M₁] [Module R M₁] [TopologicalSpace M₂] [AddCommMonoid M₂] [Module R M₂]
-    [TopologicalSpace M₃] [AddCommMonoid M₃] [Module R M₃] {g : M₂ →L[R] M₃} (hg : g ≠ 0) :
-    g ∘L snd R M₁ M₂ ≠ 0 :=
-  fun h ↦ hg <| ext fun x ↦ by simpa using congr($h (0, x))
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (F : Type*) [NormedAddCommGroup F]
   [NormedSpace ℝ F] (f : StrongDual ℝ E)
 
@@ -1001,7 +994,6 @@ theorem prodHalfSpaceChartedSpace_chartAt_source (x : F × M) :
 
 /-- The chart at `x` of `prodHalfSpaceChartedSpace F f M` sends `y` to its first coordinate and the
 image of its second under the chart at `x.2` of `M`. -/
-@[simp]
 theorem coe_prodHalfSpaceChartedSpace_chartAt_apply (x y : F × M) :
     letI := prodHalfSpaceChartedSpace F f M
     (chartAt {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p} x y : F × E) =
@@ -1020,7 +1012,8 @@ half-space model of `f ∘L snd` is `F` times the boundary of `M` for the half-s
 `f`. -/
 theorem boundary_prodHalfSpaceChartedSpace :
     letI := prodHalfSpaceChartedSpace F f M
-    ((f ∘L snd ℝ F E).halfSpaceModelWithCorners (comp_snd_ne_zero hf)).boundary (F × M) =
+    ((f ∘L snd ℝ F E).halfSpaceModelWithCorners
+        ((comp_snd_eq_zero_iff (M₁ := F)).not.2 hf)).boundary (F × M) =
       univ ×ˢ (f.halfSpaceModelWithCorners hf).boundary M := by
   let := prodHalfSpaceChartedSpace F f M
   ext x

@@ -89,7 +89,8 @@ K-sheaf because `F × M` is charted on the half-space of `f ∘L snd` on `F × E
   ⟨localHomologyKPresheaf (ModuleCat.of k k) (F × M) (finrank ℝ F + finrank ℝ E),
     letI := ContinuousLinearMap.prodHalfSpaceChartedSpace F f M
     isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k)
-      (ContinuousLinearMap.comp_snd_ne_zero hf) (Module.finrank_prod (R := ℝ) (M := F) (M' := E))⟩
+      ((ContinuousLinearMap.comp_snd_eq_zero_iff (M₁ := F)).not.2 hf)
+      (Module.finrank_prod (R := ℝ) (M := F) (M' := E))⟩
 
 @[simp]
 theorem prodOrientationRelBoundaryKSheaf_obj :

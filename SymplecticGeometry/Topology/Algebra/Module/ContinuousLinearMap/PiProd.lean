@@ -26,6 +26,12 @@ with the inclusion `single R φ j` of the factor `j`, is the identity of `φ i` 
 (`ContinuousLinearMap.proj_comp_single_same`) and `0` otherwise
 (`ContinuousLinearMap.proj_comp_single_ne`). These are `LinearMap.proj_comp_single_same` and
 `LinearMap.proj_comp_single_ne` for continuous linear maps, with the same proofs.
+
+## Composition with the second projection
+
+A continuous linear map `g : M₂ →L[R] M₃`, composed with the second projection
+`snd R M₁ M₂ : M₁ × M₂ →L[R] M₂`, is `0` exactly when `g` is `0`
+(`ContinuousLinearMap.comp_snd_eq_zero_iff`).
 -/
 
 public section
@@ -58,6 +64,15 @@ theorem proj_comp_single_same (i : ι) : (proj i).comp (single R φ i) = .id R (
 @[simp]
 theorem proj_comp_single_ne (i j : ι) (h : i ≠ j) : (proj i).comp (single R φ j) = 0 :=
   ext <| Pi.single_eq_of_ne h
+
+/-- A continuous linear map composed with the second projection of a product is `0` exactly when
+the map is `0`. -/
+@[simp]
+theorem comp_snd_eq_zero_iff {R M₁ M₂ M₃ : Type*} [Semiring R] [TopologicalSpace M₁]
+    [AddCommMonoid M₁] [Module R M₁] [TopologicalSpace M₂] [AddCommMonoid M₂] [Module R M₂]
+    [TopologicalSpace M₃] [AddCommMonoid M₃] [Module R M₃] {g : M₂ →L[R] M₃} :
+    g ∘L snd R M₁ M₂ = 0 ↔ g = 0 :=
+  ⟨fun h ↦ ext fun x ↦ by simpa using congr($h (0, x)), fun h ↦ by rw [h, zero_comp]⟩
 
 end ContinuousLinearMap
 
