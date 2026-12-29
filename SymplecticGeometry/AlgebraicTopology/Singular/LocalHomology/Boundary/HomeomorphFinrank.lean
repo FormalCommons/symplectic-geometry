@@ -200,6 +200,31 @@ theorem orientationSheafBoundaryIsoOfHomeomorph_hom (hι : ∀ y, ι (e y) = y) 
         (orientationSheafBoundaryMapOfHomeomorph k M hf hn J hE e hι) := by
   rw [orientationSheafBoundaryMapOfHomeomorph_def, Equiv.symm_apply_apply]
 
+/-- **`orientationSheafBoundaryMapOfHomeomorph` on germs.** For a point `y` of `∂M` and a section
+`s` of the orientation sheaf of `M` over an open `U ∋ y`, the germ at `e y` of the image of `s`, a
+section of the orientation sheaf of `B` over `ι⁻¹ U`, is the germ at `y` of the image of `s` under
+`orientationSheafBoundaryMap`, sent to the stalk of `B` at `e y` by
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph`. -/
+@[reassoc]
+theorem orientationSheafBoundaryMapOfHomeomorph_app_germ (hι : ∀ y, ι (e y) = y)
+    (U : TopologicalSpace.Opens M) (y : (f.halfSpaceModelWithCorners hf).boundary M)
+    (hy : (y : M) ∈ U) :
+    (orientationSheafBoundaryMapOfHomeomorph k M hf hn J hE e hι).hom.app (Opposite.op U) ≫
+      (orientationSheaf k B J).presheaf.germ
+        ((TopologicalSpace.Opens.map (TopCat.ofHom ι)).obj U) (e y)
+        (TopologicalSpace.Opens.mem_map.2 (by simpa [hι] using hy)) =
+    (orientationSheafBoundaryMap k M hf hn).hom.app (Opposite.op U) ≫
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+        ((TopologicalSpace.Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U) y hy ≫
+      (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _ J hE e y).hom := by
+  have h := TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm (TopCat.ofHom ι)
+    (orientationSheafBoundaryMapOfHomeomorph k M hf hn J hE e hι) (e y) U (by simpa [hι] using hy)
+  rw [← orientationSheafBoundaryIsoOfHomeomorph_hom,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIsoOfHomeomorph_hom,
+    TopCat.Presheaf.germ_stalkSpecializes_assoc, germ_orientationSheafStalkIso_hom_assoc] at h
+  exact h.symm
+
 /-- A step of `orientationSheafBoundaryMapOfHomeomorph_eq`: the germ at `e y` of the image of a
 section under `orientationSheafBoundaryMap`, carried to `B` along `e`, is the germ at `y` of its
 image under `orientationSheafBoundaryMap`, sent to the stalk of `B` by
@@ -261,37 +286,14 @@ theorem orientationSheafBoundaryMapOfHomeomorph_eq (hι : ∀ y, ι (e y) = y) :
   refine ((TopCat.Sheaf.pullbackPushforwardAdjunction _ _).homEquiv _ _).symm.injective
     (TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun b ↦ ?_)
   obtain ⟨y, rfl⟩ := e.surjective b
-  rw [← orientationSheafBoundaryIsoOfHomeomorph_hom,
-    ← cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom ι)
+  rw [← cancel_epi (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom ι)
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) (e y)).hom]
   refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
   have hy : (y : M) ∈ U := by simpa [hι] using hU
-  rw [stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIsoOfHomeomorph_hom,
-    TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm,
-    TopCat.Presheaf.germ_stalkSpecializes_assoc]
-  exact (germ_orientationSheafStalkIso_hom_assoc k M hf hn U y hy _).trans
+  rw [TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm,
+    TopCat.Sheaf.germ_stalkPullbackIso_hom_stalkFunctor_map_homEquiv_symm]
+  exact (orientationSheafBoundaryMapOfHomeomorph_app_germ k M hf hn J hE e hι U y hy).trans
     (orientationSheafBoundaryMap_comp_app_germ k M hf hn J hE e hι U y hy).symm
-
-/-- **`orientationSheafBoundaryMapOfHomeomorph` on germs.** For a point `y` of `∂M` and a section
-`s` of the orientation sheaf of `M` over an open `U ∋ y`, the germ at `e y` of the image of `s`, a
-section of the orientation sheaf of `B` over `ι⁻¹ U`, is the germ at `y` of the image of `s` under
-`orientationSheafBoundaryMap`, sent to the stalk of `B` at `e y` by
-`orientationSheafStalkIsoOfFinrankEqOfHomeomorph`. -/
-@[reassoc]
-theorem orientationSheafBoundaryMapOfHomeomorph_app_germ (hι : ∀ y, ι (e y) = y)
-    (U : TopologicalSpace.Opens M) (y : (f.halfSpaceModelWithCorners hf).boundary M)
-    (hy : (y : M) ∈ U) :
-    (orientationSheafBoundaryMapOfHomeomorph k M hf hn J hE e hι).hom.app (Opposite.op U) ≫
-      (orientationSheaf k B J).presheaf.germ
-        ((TopologicalSpace.Opens.map (TopCat.ofHom ι)).obj U) (e y)
-        (TopologicalSpace.Opens.mem_map.2 (by simpa [hι] using hy)) =
-    (orientationSheafBoundaryMap k M hf hn).hom.app (Opposite.op U) ≫
-      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
-          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
-        ((TopologicalSpace.Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U) y hy ≫
-      (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _ J hE e y).hom := by
-  rw [orientationSheafBoundaryMapOfHomeomorph_eq]
-  exact orientationSheafBoundaryMap_comp_app_germ k M hf hn J hE e hι U y hy
 
 /-- **`orientationSheafBoundaryMapOfHomeomorph` is an isomorphism on stalks** at every point
 `ι b` of the range of `ι`: its adjoint transpose `orientationSheafBoundaryIsoOfHomeomorph` is an
