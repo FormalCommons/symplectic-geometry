@@ -117,7 +117,8 @@ values in `B'`: it sends `(x, b)` to `j (x, b)`, which lies in `B'` since
 `ContinuousMap.restrictPreimage W` of `id × val : X × B → X × Y`. -/
 def restrictProdSubtype :
     C((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W, B') :=
-  (j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W)).codRestrict
+  ContinuousMap.codRestrict
+    (j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W))
     B' fun z ↦ (Set.ext_iff.mp hB
       (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W z)).mpr
         z.val.snd.property
