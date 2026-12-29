@@ -50,10 +50,9 @@ embedding `e` of the complex shape that sends `j` to `i`, where `c.Rel i j`, the
 composite is `a` times the map induced by `ρ`, read through Mathlib's
 `HomologicalComplex.extendHomologyIso`
 (`HomologicalComplex.homotopyCofiber.homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX`).
-Since Mathlib's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
-morphism of arrows `α` keeps first components up to `α.left` (Tau Ceti's
-`HomologicalComplex.homotopyCofiber.mapArrowHom_f_fstX`), the isomorphism is natural in the
-arrow (`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom`).
+Its naturality in the arrow is Tau Ceti's
+`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ`, read through
+`HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic_hom`.
 
 Finally, let `S` be a short exact sequence of complexes with acyclic middle term and
 `g : F ⟶ S.X₁`. The map from the cone of `g ≫ S.f` to `S.X₃` induced by `S.g`, followed by the
@@ -187,24 +186,6 @@ theorem homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX {K : HomologicalC
   refine congrArg (· ≫ F.homologyπ j) ?_
   rw [← cancel_mono (F.iCycles j)]
   simp [hψ]
-
-/-- The isomorphism `homologyIsoOfAcyclic` is natural in the arrow: for a morphism of arrows
-`α` from `φ : F ⟶ G` to `φ' : F' ⟶ G'` with `G` and `G'` acyclic, the map induced in homology
-by the map of cones `mapArrowHom φ φ' hc α`, followed by `homologyIsoOfAcyclic φ'`, is
-`homologyIsoOfAcyclic φ` followed by the map induced by `α.left`. -/
-@[reassoc]
-theorem homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom {F' G' : HomologicalComplex C c}
-    (φ' : F' ⟶ G') (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (hG' : G'.Acyclic)
-    (α : Arrow.mk φ ⟶ Arrow.mk φ') (i j : ι) (hij : c.Rel i j) :
-    homologyMap (mapArrowHom φ φ' hc α) i ≫ (homologyIsoOfAcyclic φ' hc hG' i j hij).hom =
-      (homologyIsoOfAcyclic φ hc hG i j hij).hom ≫ homologyMap α.left j := by
-  rw [← cancel_epi ((homotopyCofiber φ).homologyπ i), homologyπ_naturality_assoc,
-    homologyπ_homologyIsoOfAcyclic_hom _ hc hG' hij _ rfl,
-    homologyπ_homologyIsoOfAcyclic_hom_assoc _ hc hG hij _ rfl, homologyπ_naturality,
-    liftCycles_comp_cyclesMap_assoc, ← Category.assoc]
-  congr 1
-  rw [← cancel_mono (F'.iCycles j)]
-  simp
 
 /-- Let `S` be a short exact sequence of complexes with acyclic middle term, and `g : F ⟶ S.X₁`.
 Since `(g ≫ S.f) ≫ S.g = 0`, the map `S.g` induces a map `desc (g ≫ S.f) S.g _` from the cone of

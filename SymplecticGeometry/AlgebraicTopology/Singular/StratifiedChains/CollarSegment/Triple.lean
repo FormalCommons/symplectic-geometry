@@ -521,15 +521,9 @@ theorem homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSu
   have hc : ∀ j, ∃ i, (ComplexShape.down ℕ).Rel i j := fun j ↦ ⟨j + 1, rfl⟩
   have hG₂ : (Sq).X₂.Acyclic :=
     c.acyclic_singularChainComplex_compl_preimage_val_segment (L.line t)
-  have hG : (((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
-      (TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ :
-        Set (TopCat.of (σ ⁻¹' Iic t))))).Acyclic := by
-    rw [TopPair.singularChainComplexFunctor_obj_obj]
-    exact hG₂
-  -- `homologyIsoOfAcyclic` of `closedStratumBoundaryToSegmentCompl` through that of
+  -- the connecting map `homologyδ` of `closedStratumBoundaryToSegmentCompl` through that of
   -- `closedStratumBoundaryToPointCompl`
-  have nat := homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom _ _ hc hG
-    (acyclic_closedStratumBoundaryToPointCompl_target p h (L.line t))
+  have nat := homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ _ hc _
     (c.segmentArrowHom p L h) (k + 1) k rfl
   simp only [segmentArrowHom_left, homologyMap_id, Arrow.mk_left, Category.comp_id] at nat
   rw [TauCeti.TopTriple.singularHomologyδOfSubset_def,
@@ -538,14 +532,15 @@ theorem homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSu
     homotopyCofiber.homologyMap_desc_comp_δ
       (TauCeti.TopTriple.shortExact_singularChainComplexShortComplexOfSubset _ _) _ hc hG₂,
     Preadditive.comp_neg, Preadditive.comp_neg,
-    homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom_assoc _ _ hc hG hG₂,
+    homotopyCofiber.homologyIsoOfAcyclic_hom,
+    homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ_assoc,
     segmentTripleArrowHom_left, homologyMap_id]
   -- the identity of `(Arrow.mk _).left.homology k` is that of the homology of the stratified
   -- chains of `M^{<t}` only after `Arrow.mk_left`
   simp only [Arrow.mk_left, Category.id_comp]
   rw [← nat, Category.assoc, ← homologyMap_comp_assoc,
     segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom, homologyMap_comp, Category.assoc,
-    closedStratumHomologyIso_hom, Category.assoc]
+    closedStratumHomologyIso_hom, Category.assoc, homotopyCofiber.homologyIsoOfAcyclic_hom]
 
 /-! ### The same map, read in the stratified chains of `M` -/
 
