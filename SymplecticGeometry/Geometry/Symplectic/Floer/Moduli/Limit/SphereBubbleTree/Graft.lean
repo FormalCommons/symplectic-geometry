@@ -68,8 +68,8 @@ be stable.
   (`SymplecticGeometry.Floer.BubbleLevelTree.bijective_optionElim_sigma`).
 * The trees that `exists_bubbleLevelTree` hangs at distinct bubbling points occupy disjoint sets
   of levels, none of them the root, so the levels of all of them map injectively into those of
-  the tree: `SymplecticGeometry.Floer.BubbleLevelTree.injective_sumElim_sigma` and
-  `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sumElim_sigma`
+  the tree: `SymplecticGeometry.Floer.BubbleLevelTree.injective_sigma` and
+  `SymplecticGeometry.Floer.BubbleLevelTree.root_notMem_range_sigma`
   (`BubbleTreeCurve.lean`), since the points at which they are grafted are distinct
   (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.injective_sumElim_bubblingZ`,
   `Limit.lean`); `IsBubbleLevelTreeOf.sum_eq` uses the first.
@@ -383,16 +383,14 @@ theorem IsBubbleLevelTreeOf.sum_eq {L : SphereBubbleTreeLimit e δ η x v g}
   have hr (k : κ) : T.parent (f k (S k).root) = some T.root := by
     rcases k with z | z
     exacts [hrA z, hrB z]
+  have hw (k : κ) : T.w (f k (S k).root) = Sum.elim (fun z : L.affine.bubblingZ ↦ z.val)
+      (fun z : L.atInfty.bubblingZ ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) k := by
+    rcases k with z | z
+    exacts [hwA z, hwB z]
   -- The roots of the trees hang from the root of `T` at distinct points.
-  have hinj : Function.Injective fun k ↦ f k (S k).root := by
-    have h := T.injective_sumElim_sigma (fun z ↦ (fA z).injective) (fun z ↦ (fB z).injective)
-      (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq) hrA hrB
-      (L.injective_sumElim_bubblingZ hL) hwA hwB
-    rintro (z | z) (z' | z') hzz
-    · cases (h (a₁ := .inl ⟨z, _⟩) (a₂ := .inl ⟨z', _⟩) hzz); rfl
-    · cases h (a₁ := .inl ⟨z, _⟩) (a₂ := .inr ⟨z', _⟩) hzz
-    · cases h (a₁ := .inr ⟨z, _⟩) (a₂ := .inl ⟨z', _⟩) hzz
-    · cases (h (a₁ := .inr ⟨z, _⟩) (a₂ := .inr ⟨z', _⟩) hzz); rfl
+  have hinj : Function.Injective fun k ↦ f k (S k).root := fun k k' h ↦
+    congrArg Sigma.fst <| T.injective_sigma (fun k ↦ (f k).injective) (fun k ↦ (hf k).parent_eq)
+      hr (L.injective_sumElim_bubblingZ hL) hw (a₁ := ⟨k, (S k).root⟩) (a₂ := ⟨k', (S k').root⟩) h
   -- Every child of the root is the root of one of the trees, found at the same point.
   have hcov (c : T.ι) (hc : T.parent c = some T.root) : ∃ k, f k (S k).root = c := by
     rcases hT.w_of_parent_eq_some_root c hc with ⟨z, hz, hw⟩ | ⟨z, hz, hw⟩
