@@ -16,7 +16,8 @@ Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases with boundary,
 Write `C' = 𝒜'.regLocusSlice h` and `C = 𝒜.regLocusSlice h` for the slices of the regular loci at
 `J` over those at `I`, and `g = S.toThickeningMap.regLocusSliceMap h : C' → C` for the open
 embedding between them
-(`TauCeti.ImplicitAtlasWithBoundary.Shrinking.isOpenEmbedding_regLocusSliceMap`).
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regLocusSliceMap`, applied to
+`TauCeti.ImplicitAtlas.Core.Shrinking.isOpenEmbedding_toThickeningMap`).
 
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationIso` says that the
 slice comparison `regLocusSliceNormalOrientationIso` commutes with the shrinking: `g^*` of the
