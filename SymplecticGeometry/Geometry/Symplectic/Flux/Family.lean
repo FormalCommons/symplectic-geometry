@@ -108,7 +108,7 @@ theorem isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
   have hsub := Set.Countable.isTotallyDisconnected
     (countable_range_closedFormHomologyPeriod σ) _ hrange
     (isPreconnected_range hFc)
-  rw [homologyPeriod_flux_truncate hΦ T c, AddMonoidHom.zero_apply]
+  rw [homologyPeriod_flux_truncate hΦ T c, _root_.zero_apply]
   have h0 : F 0 = 0 := intervalIntegral.integral_same
   exact (hsub (mem_range_self T) (mem_range_self 0)).trans h0
 

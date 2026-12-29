@@ -132,9 +132,9 @@ theorem mextDeriv_interior_horizontalLiftField_apply_eq_zero
   set U₁ := hD.horizontalLiftField v₁
   set U₂ := hD.horizontalLiftField v₂
   have hU₁ : MDifferentiableAt IM IM.tangent (T% U₁) x :=
-    hD.mdifferentiableAt_horizontalLiftField hn (hproj x) hv₁
+    hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn (hproj x) hv₁
   have hU₂ : MDifferentiableAt IM IM.tangent (T% U₂) x :=
-    hD.mdifferentiableAt_horizontalLiftField hn (hproj x) hv₂
+    hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn (hproj x) hv₂
   have hdτ := ((isSmoothForm_def 1 _).mp
     (isSmoothForm_mextDeriv τ.isSmoothForm (n := 1) (by simp)) x).mdifferentiableAt one_ne_zero
   have hγ := RoughForm.mdifferentiableAt_interior hU₂ (RoughForm.mdifferentiableAt_interior hU₁ hdτ)

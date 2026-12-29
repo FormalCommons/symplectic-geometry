@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -34,6 +36,12 @@ parameters `((σ, τ), x)` near `((0, 0), x₀)`, at every point at the moved fl
 have the same node `e.1`, so at two points related by the plumbing relation at a node that stays
 these cross ratios are the same.
 
+These cross ratios depend only on the parameters and the node. When the matrices `Z e` are
+invertible, they lie in `moduliSet` near `((0, 0), x₀)` for every node at once
+(`TreeCurve.eventually_reglueBubbleCrossRatios_mem_moduliSet`): the tree with a new sphere at the
+node is stable, `TreeCurve.eventually_branchCrossRatios_mem_moduliSet` applies to it, and its
+parameters depend continuously on `((σ, τ), x)` and are `((0, 0), m₀)` at the base point.
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_eq_of_det_mulVec_eq_zero`: for `σ` near
@@ -42,6 +50,9 @@ these cross ratios are the same.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_eq_mkD_of_branch`: near
   `((0, 0), x₀)`, at the moved flag point of a branch whose node stays, the regluing with an
   extra point takes the cross ratios of the tree with a new sphere at that node.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueBubbleCrossRatios_mem_moduliSet`:
+  near `((0, 0), x₀)`, the cross ratios of the tree with a new sphere at a node lie in `moduliSet`,
+  for every node.
 
 ## References
 
@@ -138,6 +149,53 @@ theorem eventually_reglueMove_eq_mkD_of_branch (hC : C.IsStable) :
     with p hp v e he hτ w hw hd
   refine C.reglueMove_eq_mkD_of_branch hC e he hτ hd fun e' he' _ hd' ↦ ?_
   rw [hp e e' (he.trans he'.symm) w hw hd hd']
+
+omit [DecidableEq K] [DecidableEq M] in
+include hy hZ in
+/-- **Near `((0, 0), x₀)`, the cross ratios for regluing with the extra point at a node lie in
+`moduliSet`.** Let `C` be stable, let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
+matrices `Z e` be invertible. For `((σ, τ), x)` near `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))`, the cross ratios `TreeCurve.reglueBubbleCrossRatios` of the tree with a
+new sphere at the node `f` lie in `moduliSet`, for every node `f`. -/
+theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ f : C.Flag,
+        C.reglueBubbleCrossRatios f y Z p.1.1 p.1.2 p.2 ∈ moduliSet (Option (K ⊕ M)) := by
+  refine eventually_all.2 fun f ↦ ?_
+  -- The cross ratios of the plumbings of `C.bubbleNode f` lie in `moduliSet` near
+  -- `((0, 0), m₀)`, and the parameters of `C.bubbleNode f` tend to `((0, 0), m₀)`.
+  have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
+    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
+    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC)
+    (C.det_extendBubbleNode_ne_zero f hdet)
+  have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
+      ((C.extendBubbleNode f p.1.1 0 0, fun o : Option C.Flag ↦ o.elim (p.1.2 f) p.1.2),
+        fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.2)) := by
+    refine ((C.continuous_extendBubbleNode f continuous_fst.fst continuous_const
+      continuous_const).prodMk (continuous_pi fun o ↦ ?_)).prodMk (continuous_pi fun o ↦ ?_) <;>
+      rcases o with _ | g
+    · exact (continuous_apply f).comp continuous_fst.snd
+    · exact (continuous_apply g).comp continuous_fst.snd
+    · exact continuous_const
+    · exact (continuous_apply g).comp ((C.continuous_reglueMarks y).comp continuous_snd)
+  have ht := hc.tendsto ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
+    fun j ↦ y (.inr (.inr j)))
+  -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
+  have h0 : ((C.extendBubbleNode f (0 : (serreGraph C.data).E → ℂ) 0 0,
+      fun o : Option C.Flag ↦ o.elim ((0 : C.Flag → ℂ) f) 0),
+      fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y fun j ↦ y (.inr (.inr j)))) =
+      ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)) := by
+    rw [extendBubbleNode_zero, reglueMarks_self]
+    refine Prod.ext (Prod.ext rfl (funext fun o ↦ ?_)) (funext fun o ↦ ?_) <;> rcases o with _ | g
+    · rfl
+    · rfl
+    · exact (bubbleNodeVec_inr_none f Z _).symm
+    · exact (bubbleNodeVec_inr_some f Z (fun l ↦ y (.inr l)) g).symm
+  rw [Prod.fst_zero, Prod.snd_zero, h0] at ht
+  filter_upwards [ht.eventually hm] with p hp
+  rwa [reglueBubbleCrossRatios_def]
 
 end Near
 

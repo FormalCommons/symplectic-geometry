@@ -49,14 +49,13 @@ inclusion is a homeomorphism of the slice of `X_K^reg` over `X_I^reg` onto that 
 restriction of `ψ_JK` is `regLocusSliceFootprintRestrict`
 (`restrictPreimage_comp_regLocusSlicePreimageHomeomorph`). For any
 implicit atlas, on `Z_JK`, `s_(J ∖ I) ∘ ψ_JK` is the
-component of `s_(K ∖ I)` along `E_(J ∖ I)` for the splitting `LinearEquiv.piFinsetSdiff`
-(`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_footprintMap`, from Tau Ceti's field
-`TauCeti.ImplicitAtlas.Core.kuranishi_footprintMap`); on the slice of `X_K^reg` over `X_J^reg`
+component of `s_(K ∖ I)` along `E_(J ∖ I)` (Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_footprintMap`), the first factor of the splitting
+`LinearEquiv.piFinsetSdiff`; on the slice of `X_K^reg` over `X_J^reg`
 this is `TauCeti.ImplicitAtlasWithBoundary.kuranishiSdiff_regLocusSliceFootprint`. By Tau Ceti's
 field `TauCeti.ImplicitAtlas.Core.kuranishi_act`, `s_(J ∖ I)` is `Γ_J`-equivariant, with `Γ_J`
-acting on `E_(J ∖ I)` through `Γ_J → Γ_(J ∖ I)` (`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_act`,
-computed as in the proof of Tau Ceti's
-`TauCeti.ImplicitAtlas.localHomologyMap_act_eq_sign_det_mul_smul`).
+acting on `E_(J ∖ I)` through `Γ_J → Γ_(J ∖ I)` (Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.kuranishiSdiff_act`).
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J^reg` and
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
@@ -94,38 +93,6 @@ public section
 open Set Topology TopologicalSpace SymplecticGeometry CategoryTheory
 
 universe w
-
-namespace TauCeti.ImplicitAtlas.Core
-
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
-
-/-- For `J ⊆ K` and any `I`, at a point `x` of `Z_JK`, the extra obstruction `s_(J ∖ I)` at the
-footprint `ψ_JK(x)` is the component along `E_(J ∖ I)` of `s_(K ∖ I)(x)`, for the splitting
-`E_(K ∖ I) ≃ E_(J ∖ I) × E_((K ∖ I) ∖ (J ∖ I))` of `LinearEquiv.piFinsetSdiff`. -/
-theorem kuranishiSdiff_footprintMap (I : Finset A) {J K : Finset A} (hJK : J ⊆ K)
-    (x : kuranishiZeroSet 𝒜.kuranishi J K) :
-    kuranishiSdiff 𝒜.kuranishi I J (𝒜.footprintMap hJK x) =
-      (LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))
-        (kuranishiSdiff 𝒜.kuranishi I K x)).1 := by
-  ext α
-  simp [𝒜.kuranishi_footprintMap]
-
-/-- The extra obstruction `s_(J ∖ I) : X_J → E_(J ∖ I)` is `Γ_J`-equivariant, for the action of
-`Γ_J` on `E_(J ∖ I)` through the restriction `Γ_J → Γ_(J ∖ I)`. -/
-theorem kuranishiSdiff_act (I J : Finset A) (g : (α : J) → Γ α) (x : T J) :
-    kuranishiSdiff 𝒜.kuranishi I J (act J g x) =
-      ((Representation.externalPi fun α : (J \ I : Finset A) ↦ ρ α).comp
-        (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g
-        (kuranishiSdiff 𝒜.kuranishi I J x) := by
-  funext α
-  simp [kuranishiSdiff_apply, 𝒜.kuranishi_act, Finset.restrict₂]
-
-end TauCeti.ImplicitAtlas.Core
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -385,7 +352,7 @@ theorem kuranishiSdiff_regLocusSliceFootprint (I : Finset A) {J K : Finset A} (h
     kuranishiSdiff 𝒜.kuranishi I J (𝒜.regLocusSliceFootprint hJK y : T J) =
       (LinearEquiv.piFinsetSdiff ℝ E (Finset.sdiff_subset_sdiff hJK (subset_refl I))
         (kuranishiSdiff 𝒜.kuranishi I K ((y : 𝒜.regLocus K) : T K))).1 := by
-  rw [coe_regLocusSliceFootprint_apply]
+  rw [coe_regLocusSliceFootprint_apply, LinearEquiv.piFinsetSdiff_apply]
   exact ImplicitAtlas.Core.kuranishiSdiff_footprintMap _ I hJK _
 
 /-- A product chart `e : X_J → HalfSpaceOrSelf n × E_(J ∖ I)` of the atlas, whose second factor is

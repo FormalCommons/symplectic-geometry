@@ -106,8 +106,8 @@ cylinder `v` representing `δ.symm`, glued to it by
 glued cylinder, in the frame of `R'`, is the index through the first one in the frame of `R'`
 carried over `v`
 (`TauCeti.IsSmoothCylinder.conleyZehnderIndex_trans_of_isCylinderFrame`), and Tau Ceti's
-`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex` compares that frame with the frame
-of `R` along `R.point c`; so the grading drops by twice a Maslov index that depends on `v` and its
+`TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_maslovIndex` compares that frame with the frame
+of `R` along `R.point c`; so the grading rises by twice a Maslov index that depends on `v` and its
 frame only.
 
 On a class `c` that contains a constant loop, the reference loop is the constant loop at
@@ -206,7 +206,7 @@ the integral of `ω` over the cap (`SymplecticGeometry.CylinderClass.area_orbitC
 * `SymplecticGeometry.Floer.LoopCappedOrbit.changeReference_vadd`,
   `SymplecticGeometry.Floer.LoopCappedOrbit.action_changeReference` and
   `SymplecticGeometry.Floer.LoopCappedOrbit.grading_changeReference`: the change of reference loops
-  commutes with the torus classes, lowers the action by the area of `δ`, and lowers the grading by
+  commutes with the torus classes, lowers the action by the area of `δ`, and raises the grading by
   twice a Maslov index that does not depend on the solution
   (`SymplecticGeometry.Floer.LoopCappedOrbit.exists_grading_changeReference`).
 * `SymplecticGeometry.Floer.LoopCappedOrbit.toDiscCappedOrbit_injective`,
@@ -961,7 +961,7 @@ theorem action_toDiscCappedOrbit (hω : ω ∈ closedForms I M 2)
   have hint : ∫ t in (0 : ℝ)..1, H t (u (0, t)) = ∫ t in (0 : ℝ)..1, H t (x.val.val t) := by
     simp only [Floer.IsSmoothBasedCap.apply_zero_eq_orbit hu, x']
   rw [action_eq_sub_area hX hω, harea, CylinderClass.area_orbitCylinderClass, hint,
-    AddSubgroup.coe_inclusion, AddMonoidHom.neg_apply]
+    AddSubgroup.coe_inclusion, _root_.neg_apply]
   ring
 
 end actionToDiscCappedOrbit
@@ -1270,7 +1270,7 @@ theorem grading_vadd (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [Fin
 of cylinders from `R'.point c` to `R.point c`, `v` a smooth cylinder from `R.point c` to
 `R'.point c` whose restriction `wv` to the unit square represents `δ.symm`, and `χ` a frame of
 `v` extending the frame `R'.frame c` (`TauCeti.SmoothTwoForm.IsCylinderFrame`). Then changing the
-reference loops from `R` to `R'` along `δ` lowers the grading of every capped solution by twice
+reference loops from `R` to `R'` along `δ` raises the grading of every capped solution by twice
 the Maslov index of the loop of changes of frame `t ↦ (R.frame c t)⁻¹ ∘ χ (0, t)` along
 `R.point c` (`TauCeti.SmoothTwoForm.transitionLoop`), which does not depend on the solution. -/
 theorem grading_changeReference {R' : ReferenceLoops I ω}
@@ -1283,7 +1283,7 @@ theorem grading_changeReference {R' : ReferenceLoops I ω}
     (hχ : SmoothTwoForm.IsCylinderFrame ω
       (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))) v (R'.frame c) χ)
     (p : LoopCappedOrbit R H c) :
-    grading hX hω hH (changeReference δ p) = grading hX hω hH p -
+    grading hX hω hH (changeReference δ p) = grading hX hω hH p +
       2 * (imInnerSymplecticForm (EuclideanSpace ℂ (Fin (finrank ℝ E / 2)))).maslovIndex
         (SmoothTwoForm.transitionLoop (R.isSymplecticFrame c).continuous
           (hχ.isSymplecticFrame_apply_zero hv).continuous
@@ -1302,9 +1302,9 @@ theorem grading_changeReference {R' : ReferenceLoops I ω}
     grading_mk hX hω hH x β hu (fun s t _ ↦ hw s t) hβ, cylinderConleyZehnderIndex_def,
     cylinderConleyZehnderIndex_def, hu.conleyZehnderIndex_trans_of_isCylinderFrame
       hω.isNondegenerate hv huv (R'.isSymplecticFrame c) (R'.frame_zero c) hχ,
-    hu.conleyZehnderIndex_eq_add_maslovIndex hω.isNondegenerate (R.isSymplecticFrame c)
+    hu.conleyZehnderIndex_eq_sub_maslovIndex hω.isNondegenerate (R.isSymplecticFrame c)
       (R.frame_zero c) (hχ.isSymplecticFrame_apply_zero hv) fun w ↦ (hχ.periodic 0 w).symm,
-    ← Int.cast_ofNat, ← Int.cast_mul, round_add_intCast]
+    ← Int.cast_ofNat, ← Int.cast_mul, round_sub_intCast]
   ring
 
 /-- **The change of reference loops shifts the grading by an even constant**: for a class `δ` of
@@ -1324,7 +1324,7 @@ theorem exists_grading_changeReference {R' : ReferenceLoops I ω}
   obtain ⟨χ, hχ⟩ :=
     hv.exists_isCylinderFrame hω.isNondegenerate (R'.isSymplecticFrame c) (R'.frame_zero c)
   have h := grading_changeReference hX hω hH hv hwv hδ hχ
-  exact ⟨-_, fun p ↦ by rw [h p]; ring⟩
+  exact ⟨_, h⟩
 
 /-- **The index through a based cap followed by a curve to the reference loop.** Let `c` contain
 a constant loop, `x` a solution of `c`, `u` a smooth based cap of its loop, centred at `x 0`, and
@@ -1428,7 +1428,7 @@ theorem grading_toDiscCappedOrbit (G : Type*) [NormedAddCommGroup G] [NormedSpac
     cylinderConleyZehnderIndex_rectangleTrans hX hω hH hc x hu hℓ (hℓ₀ 0 le_rfl)
       (hℓ₁ 1 le_rfl), DiscClass.mk_def, DiscCappedOrbit.grading_mk]
   simp only [ZeroMemClass.coe_zero, map_zero, mul_zero, add_zero, AddSubgroup.coe_neg,
-    AddSubgroup.coe_inclusion, map_neg, AddMonoidHom.neg_apply, neg_neg]
+    AddSubgroup.coe_inclusion, map_neg, _root_.neg_apply, neg_neg]
 
 /-- **The normalization of the grading on the classes of constant loops.** Let `ω` be a symplectic
 form on a compact boundaryless manifold `M`, `G` a complex model of its tangent spaces, and `f` a

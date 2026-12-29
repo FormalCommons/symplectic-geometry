@@ -146,9 +146,12 @@ theorem isHom_regZeroSetSliceNormalOrientationIso_hom {I J : Finset A} (h : I �
   -- for the normal coordinate `s_(J∖I)`, then the inverse of the isomorphism along the local
   -- homeomorphism `regLocusSliceFootprint h`, pulled back to `W_IJ`.
   have hS := (𝒜.isNormalCoordinate_regLocusSlice h).isHom_sliceOrientationSheafIso_hom k
-    (𝒜.regLocusAct J) (𝒜.mapsTo_regLocusAct_regLocusSlice h) _ fun g y ↦ by
+    (𝒜.regLocusAct J) (𝒜.mapsTo_regLocusAct_regLocusSlice h)
+      ((Representation.externalPi fun α : ↥(J \ I) ↦ ρ α).comp
+        (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) fun g y ↦ by
       rw [𝒜.coe_regLocusAct_apply]
-      exact 𝒜.kuranishiSdiff_act I J g y
+      simpa only [MonoidHom.comp_apply, Finset.coe_restrict₂MonoidHom] using
+        𝒜.kuranishiSdiff_act I g y
   have hL := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
     (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ (𝒜.regLocusAct I)

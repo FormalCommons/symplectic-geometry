@@ -163,7 +163,7 @@ projection `totalToExtendOfDToEqZero`, followed by Mathlib's identification
 lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq (j n : ℕ) (hn : i₀ + j = n) :
     (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j n hn).inv =
       homologyMap (K.totalToExtendOfDToEqZero i₀ h) n ≫
-        ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).hom := by
+        ((K.X i₀).extendHomologyIso (embeddingDownAdd i₀) (by simp [← hn, add_comm])).hom := by
   rw [homologyIsoTotalOfAcyclicOfDToEqZero_inv, totalToExtendOfDToEqZero_eq, homologyMap_comp,
     homologyMap_comp, Category.assoc, Category.assoc, extendHomologyIso_hom_naturality]
   congr 1

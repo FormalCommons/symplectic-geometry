@@ -54,7 +54,7 @@ the library and Tau Ceti of that time: at first the library at
   $\mathbb CP^1$, `ℙ ℂ (Fin 2 → ℂ)`, so that the line bundle $H$ of Bott
   periodicity is the library's tautological line
   `Projectivization.Tautological ℂ (Fin 2 → ℂ)`, whose first Chern class
-  is minus the generator `Projectivization.hyperplaneClass` (the merged
+  is minus the generator `Projectivization.integralHyperplaneClass` (the merged
   `complexEulerClass_twistCore_neg_one` and
   `chernClass_one_eq_complexEulerClass`).
 
@@ -377,7 +377,7 @@ $\mathbb CP^1$ with $S^2$, and that $y_1\cdots y_m$ has infinite order.
   `chernClass_congr`, `totalChernClass_trivial`,
   `chernClass_finrank_eq_complexEulerClass`,
   `chernClass_one_eq_complexEulerClass`, `chernClass_one_tensorProduct`,
-  `Projectivization.hyperplaneClass`.
+  `Projectivization.integralHyperplaneClass`.
 - The library's `Geometry/Manifold/Orientation/EulerCharacteristic.lean`
   (`evalFundamentalClass_eulerClass_eq_eulerChar_of_finiteCWType`) and
   `Geometry/Manifold/VectorBundle/ComplexStructure.lean`.

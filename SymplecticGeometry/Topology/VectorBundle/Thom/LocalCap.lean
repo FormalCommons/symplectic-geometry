@@ -181,7 +181,7 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap_canonicalThomCla
           (zeroSectionCompl_union_preimage_thomPairProj_compl_singleton b).superset hv) T n ≫
         TopCat.singularRelativeCap ℤ u μ _
           (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
-          ((isOpen_zeroSectionCompl P E).preimage continuous_subtypeVal)
+          ((isOpen_zeroSectionCompl ℝ P E).preimage continuous_subtypeVal)
           ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
             continuous_subtypeVal) r q n hn (o.canonicalThomClass hr) ≫
         TopPair.singularHomologyMap
@@ -254,7 +254,7 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_localOrientat
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
-              ((isOpen_zeroSectionCompl P E).preimage continuous_subtypeVal)
+              ((isOpen_zeroSectionCompl ℝ P E).preimage continuous_subtypeVal)
               ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
                 continuous_subtypeVal) r q n hn (o.canonicalThomClass hr)
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦
@@ -307,7 +307,7 @@ theorem localHomologyMap_singularRelativeCap_canonicalThomClass_of_finrank_eq_ze
               (ModuleCat.of ℤ (ULift.{0} ℤ)) q
             (TopCat.singularRelativeCap ℤ (ρ_ _).inv (ρ_ _).hom _
               (thomPairProj P E ⁻¹' ({b}ᶜ : Set (TopCat.of B)))
-              ((isOpen_zeroSectionCompl P E).preimage continuous_subtypeVal)
+              ((isOpen_zeroSectionCompl ℝ P E).preimage continuous_subtypeVal)
               ((isOpen_compl_singleton.preimage (thomPairProj P E).hom.continuous).preimage
                 continuous_subtypeVal) r q n hn (o.canonicalThomClass hr)
               (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hv ↦

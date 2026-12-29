@@ -497,12 +497,12 @@ private def homotopyMapVertexHocolimιOfLT (A : IntervalDiagram S (CochainComple
   hom i j := if hij : j + 1 = i then
       -((A.map (homOfLE (flagInterval_pair h.le).le).op).f i ≫
         A.hocolimι (IsFlag.pair h.le)
-          (card_pair (strictMono_toLinearExtension h).ne) j i (by omega))
+          (card_pair (TauCeti.strictMono_toLinearExtension h).ne) j i (by omega))
     else 0
   zero i j hij := dite_eq_right_iff.2 fun h' ↦ absurd h' (by simpa using hij)
   comm i := by
     obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
-    have hst := strictMono_toLinearExtension h
+    have hst := TauCeti.strictMono_toLinearExtension h
     rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel (n + 1) (n + 1 + 1) by simp),
       prevD_eq _ (show (ComplexShape.up ℤ).Rel n (n + 1) by simp),
       dite_eq_left_of_eq_true (eq_self _), dite_eq_left_of_eq_true (eq_self _)]
@@ -550,7 +550,8 @@ lemma homotopyMapVertexHocolimι_hom_of_lt (A : IntervalDiagram S (CochainComple
     (h : s < t) (q : ℤ) :
     (A.homotopyMapVertexHocolimι h.le).hom (q + 1) q =
       -((A.map (homOfLE (flagInterval_pair h.le).le).op).f (q + 1) ≫
-        A.hocolimι (IsFlag.pair h.le) (card_pair (strictMono_toLinearExtension h).ne) q (q + 1)
+        A.hocolimι (IsFlag.pair h.le) (card_pair (TauCeti.strictMono_toLinearExtension h).ne) q
+          (q + 1)
           rfl) := by
   rw [homotopyMapVertexHocolimι, dite_eq_right h.ne]
   dsimp only [homotopyMapVertexHocolimιOfLT]
@@ -698,7 +699,7 @@ lemma vertexHocolimι_hocolimExtendIso_hom (A : IntervalDiagram S (ChainComplex 
     hocolimι_hocolimExtendIso_hom_f A N _ _ _ hk (zero_add k) hk, Functor.comp_map,
     ComplexShape.Embedding.extendFunctor_map, ComplexShape.Embedding.extendFunctor_map,
     HomologicalComplex.extendMap_f _ _ hk, HomologicalComplex.extendMap_f _ _ hk, vertexι_f,
-    HomologicalComplex.comp_f]
+    vertexFlagι_def, HomologicalComplex.comp_f]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
 
 end Extend

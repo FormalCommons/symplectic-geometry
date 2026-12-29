@@ -30,13 +30,12 @@ namespace SymplecticGeometry
 
 open Set
 
-/-- A point `x` of `[a, a + N h]`, for `h > 0` and `N > 0`, lies in one of the intervals
+/-- A point `x` of `[a, a + N h]`, for `N > 0`, lies in one of the intervals
 `[a + j h, a + (j + 1) h]` of the mesh with `j < N`. -/
 theorem exists_lt_mem_Icc_add_mul {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
-    [FloorSemiring K] {a h x : K} {N : ℕ} (hh : 0 < h) (hN : 0 < N)
+    [FloorSemiring K] {a h x : K} {N : ℕ} (hN : 0 < N)
     (hx : x ∈ Icc a (a + N * h)) : ∃ j < N, x ∈ Icc (a + j * h) (a + (j + 1) * h) := by
-  have hxa := TauCeti.mem_Icc_min_sub_one_natFloor_div
-    (mul_nonneg (Nat.cast_nonneg N) hh.le) hN (x := x - a)
+  have hxa := TauCeti.mem_Icc_min_sub_one_natFloor_div hN (W := N * h) (x := x - a)
     ⟨sub_nonneg.2 hx.1, sub_le_iff_le_add'.2 hx.2⟩
   rw [mul_div_cancel_left₀ h (Nat.cast_ne_zero.2 hN.ne')] at hxa
   exact ⟨_, (min_le_left _ _).trans_lt (Nat.sub_lt hN one_pos),

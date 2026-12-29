@@ -467,7 +467,7 @@ The other properties also come from Tau Ceti:
 - `changeReference` shifts the grading by twice the Maslov index of the loop
   of changes of frame along `R.point c` between the frame of `R` and the
   frame of `R'` carried over a fixed cylinder from `R'.point c` to
-  `R.point c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`;
+  `R.point c`, by `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_maslovIndex`;
   the shift does not depend on the orbit.
 - For a constant class, `R.point c` and `R.frame c` are constant, and a
   smooth based cap (`TauCeti.Floer.IsSmoothBasedCap`, which runs from the
@@ -604,8 +604,8 @@ data near the vertices, in `Simplex/Vertex.lean`).
   `simplexVertex n i`, the vertex `i : Fin (n + 1)` with its first
   `n - i` coordinates `0` and the others `1`, as in `D7YBY`. API:
   `TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`,
-  `TauCeti.interior_orderPolytope_nonempty` (in
-  `Analysis/Convex/OrderPolytope/Basic.lean`), `simplexVertex_mem`, and the affine
+  `TauCeti.interior_orderPolytope_nonempty` (in Tau Ceti's
+  `Combinatorics/PosetPolytope/Vertices.lean` and `Facets.lean`), `simplexVertex_mem`, and the affine
   map `simplexCoordsMap f` of a map of vertices
   `f : Fin (m + 1) → Fin (n + 1)`, sending vertices to vertices
   (`simplexCoordsMap_vertex`, `simplexCoordsMap_comp`, `simplexCoordsMap_id`).

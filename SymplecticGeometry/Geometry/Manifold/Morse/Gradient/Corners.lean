@@ -382,8 +382,7 @@ theorem IsMorseSmaleGradient.exists_levelChart_of_manifoldMorseIndex_eq_finrank_
     simp only [Ξ]
     rw [hPΛ, ← (he _ (e.map_target hs)).2, e.right_inv hs, add_sub_cancel_right]
   obtain ⟨O, δ, χ, hOo, hγO, -, hδ, hχ⟩ := exists_homeomorph_cornerBall_of_injOn hNγ hNc hΞc hΞi
-    (fun _ _ i ↦ i.elim0) (by simp [Ξ, show P γ = z₀ from hz₀, a, Prod.ext_iff, funext_iff]) hΛ
-    hΞΛ
+    (fun _ _ i ↦ i.elim0) hΛ hΞΛ
   exact ⟨O, δ, χ, hOo, hγO, hδ, fun γ' ↦ hχ γ'⟩
 
 open BoxChainData (Chains)
@@ -544,18 +543,9 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
   have hrec := C.isBrokenChainRecord
   -- The point of the record of a chain on a chart level is its point there.
   have hlp := C.brokenTrajectoryLevelPoint_chainLevelPoints_e hbI hbc
-  have hγ₀ : (γ : lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) → M) =
-      C.D.chainLevelPoints (C.e C.q₀ : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
-        (f (cond bs (C.D.c 1) x)) := by
-    rw [hγ, C.chainLevelPoints_e_q₀]
   have hz : ∀ s, z' s = C.D.chainLevelPoints (C.e C.q₀ : Chains M (n + 1)) (Sum.elim lv b)
       (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x)) ⟨.inr s, hbI s⟩ := fun s ↦ by
     rw [hz' s, C.brokenTrajectoryLevelPoint_eq_chainLevelPoints_e_q₀ hc₀ hcl hbI hbc s]
-  have hγz : ∀ s, (negGradientFlow g hf).brokenTrajectoryLevelPoint f (cond bs (C.D.c 1) x)
-      (cond be (C.D.c (n + 1)) y)
-      ((lv ⁻¹' Ioo (f (cond be (C.D.c (n + 1)) y)) (f (cond bs (C.D.c 1) x))).domRestrict lv)
-      γ (b s) = z' s := fun s ↦ by
-    rw [hγ₀, hlp, hz]
   -- Neighbourhoods of the `z' s` on which the readings `φ s` in the charts are continuous.
   set O : Fin (k + 1) → Set M := fun s ↦ (extChartAt 𝓘(ℝ, E) (z' s)).source ∩
     extChartAt 𝓘(ℝ, E) (z' s) ⁻¹' {p | ContDiffAt ℝ 1 (φ s) p}
@@ -596,7 +586,7 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
         (continuous_apply _).continuousAt)
     (fun q _ ↦ hF q) hw₀ hinj₀ hnhds
   -- The corner coordinates, and the records of the chains as a closed embedding of the cube.
-  obtain ⟨N₀, hN₀, -, τ, hτL, hτc, hτI, hτ0, hτiff⟩ := C.exists_cornerCoords hisol
+  obtain ⟨N₀, hN₀, -, τ, hτL, hτc, hτI, -, hτiff⟩ := C.exists_cornerCoords hisol
   obtain ⟨-, hsub, -⟩ := C.isClosedEmbedding_chainLevelPoints_and_range_mem_nhdsWithin hisol
   set L := fun q : ((univ.pi fun _ : Fin k ↦ Icc 0 C.a) ×ˢ (C.S ×ˢ C.K) : Set _) ↦
     C.D.chainLevelPoints (C.e q : Chains M (n + 1)) lv (f (cond be (C.D.c (n + 1)) y))
@@ -605,7 +595,7 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
   -- lie in `N₀` and form a compact neighbourhood `N` of `γ`.
   obtain ⟨B, hBA, -, -, hBN₀, hBc, hBγ⟩ := C.exists_isCompact_image_chainLevelPoints_mem_nhdsWithin
     hisol (C.preimage_pi_Icc_prod_mem_nhds_q₀ ha' hW) hN₀
-  rw [← hγ] at hBγ hτ0
+  rw [← hγ] at hBγ
   set N : Set ((negGradientFlow g hf).brokenTrajectorySpace f lv (cond bs (C.D.c 1) x)
     (cond be (C.D.c (n + 1)) y)) := Subtype.val ⁻¹' (L '' B) with hNdef
   have hNγ : N ∈ 𝓝 γ := preimage_coe_mem_nhds_subtype.2 hBγ
@@ -648,13 +638,11 @@ theorem exists_levelChart (hMS : IsMorseSmaleGradient g f)
     exact ContinuousAt.comp (g := fun p ↦ φ s (extChartAt 𝓘(ℝ, E) (z' s) p)) (hOc s _ hmem) hP
   -- `Ξ` is injective on `N`, by the injectivity of the joint reading at fixed box parameters.
   have hΞi : InjOn Ξ N := C.injOn_of_forall_chainLevelPoints_eq hFinj (fun _ hq ↦ hBA hq) hΞL
-  have hw0 : Ξ γ = 0 := Prod.ext (funext fun j ↦ hτ0 j) (funext fun s ↦
-    (congrArg (fun p ↦ φ s (extChartAt 𝓘(ℝ, E) (z' s) p) - _) (hγz s)).trans (sub_self _))
   -- The inverse near `0`: the record of the chain at `(τ, σ (τ, ξ))`.
   obtain ⟨Λ, hΛt, hΞΛ⟩ := C.exists_tendsto_eventually_eq_of_chainLevelPoints_eq hisol
     (hσ.mono fun _ hp ↦ hp.2.2) hσt hΞL γ hγ
   obtain ⟨O', δ, χ, hO'o, hγO', hO'N, hδ, hχ⟩ := exists_homeomorph_cornerBall_of_injOn hNγ hNc hΞc
-    hΞi (fun γ' hγ' i ↦ (hτI i _ (hNN₀ γ' hγ')).1) hw0 hΛt hΞΛ
+    hΞi (fun γ' hγ' i ↦ (hτI i _ (hNN₀ γ' hγ')).1) hΛt hΞΛ
   refine ⟨O', δ, fun j γ' ↦ τ j γ', χ, hO'o, hγO', hδ,
     fun j ↦ (hτc j).comp continuous_subtypeVal.continuousOn fun γ' h ↦ hNN₀ γ' (hO'N h),
     fun j γ' hγ' ↦ ?_, hχ⟩

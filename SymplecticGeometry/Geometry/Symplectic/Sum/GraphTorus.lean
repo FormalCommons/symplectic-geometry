@@ -663,7 +663,7 @@ theorem map_fst_fundamentalGroupMulEquivOfPath_map_graphTorus_const {z x : M}
     ContinuousMap.ext fun _ ↦ by simp
   have h₁ (β : FundamentalGroup (AddCircle (p i)) 0) :
       map (⟨fun _ ↦ z, continuous_const⟩ : C(AddCircle (p i), M)) 0 β = 1 := by
-    rw [hc, FundamentalGroup.map_const, MonoidHom.one_apply]
+    rw [hc, FundamentalGroup.map_const, _root_.one_apply]
   rw [map_fst_fundamentalGroupMulEquivOfPath_map_graphTorus]
   exact (congrArg _ (h₁ _)).trans (map_one _)
 

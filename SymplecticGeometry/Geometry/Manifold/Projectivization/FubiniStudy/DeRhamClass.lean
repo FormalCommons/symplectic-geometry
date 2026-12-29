@@ -25,7 +25,8 @@ import TauCeti.Geometry.Manifold.Projectivization.CoordLine
 # The de Rham class of the Fubini–Study form
 
 Let `ω_FS = fubiniStudyForm n` be the Fubini–Study form of `ℂPⁿ = ℙ ℂ (Fin (n + 1) → ℂ)`,
-normalized so that a line has area `π`, and `h = Projectivization.hyperplaneClass` the hyperplane
+normalized so that a line has area `π`, and `h = Projectivization.integralHyperplaneClass` the
+hyperplane
 class, an integral class with `⟨h, [ℂP¹]⟩ = 1` for the complex orientation. This file computes
 the image of the de Rham class `[ω_FS / π]` under Tau Ceti's de Rham homomorphism
 `TauCeti.deRhamHom`: it is **minus** the real image of `h`
@@ -48,10 +49,10 @@ and of the exceptional class in
 
 ## Main results
 
-* `SymplecticGeometry.deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one`: on `ℂP¹`,
-  a closed two-form of integral `1` for the complex orientation has de Rham image `-h`.
-* `SymplecticGeometry.deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`: on `ℂPⁿ`, the de Rham
-  image of `[ω_FS / π]` is `-h`.
+* `SymplecticGeometry.deRhamHom_mk_eq_neg_integralHyperplaneClass_of_integralTopForm_eq_one`: on
+  `ℂP¹`, a closed two-form of integral `1` for the complex orientation has de Rham image `-h`.
+* `SymplecticGeometry.deRhamHom_fubiniStudyForm_eq_neg_integralHyperplaneClass`: on `ℂPⁿ`, the de
+  Rham image of `[ω_FS / π]` is `-h`.
 * `SymplecticGeometry.deRhamHom_fubiniStudyForm_eq_neg_firstChernClass`: on `ℂPⁿ`, the de Rham
   image of `[(n + 1) ω_FS / π]` is minus the real image of Tau Ceti's first Chern class
   `TauCeti.firstChernClass` of the tangent bundle.
@@ -59,15 +60,16 @@ and of the exceptional class in
 ## Proof
 
 On `ℂP¹`, for the complex orientation `o`, the integral `∫_o φ = 1` is the value of `h` on the
-fundamental class of `o` (`Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+fundamental class of `o`
+(`Projectivization.complexManifoldEvalFundamentalClass_integralHyperplaneClass`),
 so the surface comparison
 `TauCeti.Manifold.Orientation.deRhamHom_mk_eq_neg_realImage_of_integralTopForm_eq` gives
 `deRhamHom [φ] = -h`. Over `ℂPⁿ` with `n ≥ 1`, restriction along the coordinate line, the
 inclusion `Projectivization.coordLineEmbedding` of the first two coordinates, is injective on
 `H²(-; ℝ)` (`Projectivization.injective_singularCohomologyMap_map_real`); both sides restrict to
 the classes on `ℂP¹`, since a line has area `π` (`integralTopForm_mpullback_map_fubiniStudyForm`)
-and `h` restricts to `h` (`Projectivization.hyperplaneClass_map`). For `n = 0` the space is a point
-(`Projectivization.isZero_singularCohomology_of_finrank_eq_one`). This reduction is
+and `h` restricts to `h` (`Projectivization.integralHyperplaneClass_map`). For `n = 0` the space is
+a point (`Projectivization.isZero_singularCohomology_of_finrank_eq_one`). This reduction is
 that of `SymplecticGeometry.Bundle.deRhamHom_realFirstChernClass_eq_neg_projectiveSpace`, for a
 fixed closed form instead of a curvature form. The corollary for the first Chern class uses
 `Projectivization.firstChernClass_tangentSpace`, `c₁(Tℂℙⁿ) = (n + 1) h`.
@@ -94,21 +96,21 @@ namespace SymplecticGeometry
 be a closed two-form on `ℂP¹ = ℙ ℂ (Fin 2 → ℂ)` whose integral over `ℂP¹`, for its orientation
 as a complex curve, is `1`. Then the de Rham homomorphism sends the class of `φ` to minus the real
 image of the hyperplane class. Classically `[φ]` is the hyperplane class; the sign is that of
-`Projectivization.hyperplaneClass`, which is minus the classical hyperplane class, since Tau
+`Projectivization.integralHyperplaneClass`, which is minus the classical hyperplane class, since Tau
 Ceti's fundamental class of an oriented surface and its Euler class of a complex line bundle are
 minus the classical ones. -/
-theorem deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one
+theorem deRhamHom_mk_eq_neg_integralHyperplaneClass_of_integralTopForm_eq_one
     (φ : closedForms 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2)
     (hφ : integralTopForm (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) φ.val.val = 1) :
     deRhamHom 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2 (deRhamCohomology.mk _ 2 φ) =
       -(TopCat.of (ℙ ℂ (Fin 2 → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (((TopCat.of (ℙ ℂ (Fin 2 → ℂ))).uliftIntegralCohomologyIso 2).inv
-          (hyperplaneClass (Fin 2 → ℂ))) := by
+          (integralHyperplaneClass (Fin 2 → ℂ))) := by
   have hE : finrank ℝ (Fin 1 → ℂ) = 2 := by
     rw [Complex.finrank_real_pi, Fintype.card_fin]
   refine Manifold.Orientation.deRhamHom_mk_eq_neg_realImage_of_integralTopForm_eq hE
     (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) φ _ ?_
-  have h1 := complexManifoldEvalFundamentalClass_hyperplaneClass
+  have h1 := complexManifoldEvalFundamentalClass_integralHyperplaneClass
   rw [complexManifoldEvalFundamentalClass_eq_complexCurveOrientation] at h1
   rw [hφ, ← HomologicalOrientation.evalFundamentalClass_uliftIntegralCohomologyIso_hom,
     Iso.inv_hom_id_apply]
@@ -117,16 +119,17 @@ theorem deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one
 /-- **The de Rham class of the Fubini–Study form.** On `ℂPⁿ = ℙ ℂ (Fin (n + 1) → ℂ)`, the de Rham
 homomorphism sends the class of `ω_FS / π`, for the Fubini–Study form `ω_FS = fubiniStudyForm n`,
 to minus the real image of the hyperplane class. Classically `[ω_FS / π]` is the hyperplane class;
-the sign is that of `Projectivization.hyperplaneClass`, which is minus the classical hyperplane
-class, as in `deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one`. For `n = 0` both
-sides vanish. -/
-theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
+the sign is that of `Projectivization.integralHyperplaneClass`, which is minus the classical
+hyperplane
+class, as in `deRhamHom_mk_eq_neg_integralHyperplaneClass_of_integralTopForm_eq_one`. For `n = 0`
+both sides vanish. -/
+theorem deRhamHom_fubiniStudyForm_eq_neg_integralHyperplaneClass (n : ℕ) :
     deRhamHom 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)) 2
         (deRhamCohomology.mk _ 2 ⟨(Real.pi)⁻¹ • fubiniStudyForm n,
           ((isSymplectic_fubiniStudyForm n).isClosed.smul _).mem_closedForms⟩) =
       -(TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).inv
-          (hyperplaneClass (Fin (n + 1) → ℂ))) := by
+          (integralHyperplaneClass (Fin (n + 1) → ℂ))) := by
   rcases n with _ | m
   · -- `ℙ ℂ (Fin 1 → ℂ)` is a point, so its second cohomology vanishes.
     exact (ModuleCat.subsingleton_of_isZero (isZero_singularCohomology_of_finrank_eq_one
@@ -141,12 +144,12 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
       ((isSymplectic_fubiniStudyForm (m + 1)).isClosed.smul _).mem_closedForms⟩)
     rw [deRhamCohomology.map_mk] at h
     refine h.symm.trans ?_
-    rw [deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one, map_neg,
+    rw [deRhamHom_mk_eq_neg_integralHyperplaneClass_of_integralTopForm_eq_one, map_neg,
       ← TopCat.singularCohomologyIntCastAddMonoidHom_naturality]
     · -- The hyperplane class restricts to the hyperplane class.
       rw [TopCat.uliftIntegralCohomologyIso_inv, TopCat.uliftIntegralCohomologyIso_inv,
         ← TopCat.singularCohomologyValueMap_singularCohomologyMap_apply,
-        ← TopCat.uliftIntegralCohomologyIso_inv, hyperplaneClass_map]
+        ← TopCat.uliftIntegralCohomologyIso_inv, integralHyperplaneClass_map]
     · -- A line has area `π`.
       rw [closedForms.coe_mpullback, map_smul, Submodule.coe_smul, integralTopForm_smul,
         integralTopForm_mpullback_map_fubiniStudyForm, inv_mul_cancel₀ Real.pi_ne_zero]
@@ -154,7 +157,7 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
 /-- **The de Rham image of the first Chern class of `ℂPⁿ`.** On `ℂPⁿ = ℙ ℂ (Fin (n + 1) → ℂ)`, the
 de Rham homomorphism sends the class of `(n + 1) ω_FS / π`, for the Fubini–Study form
 `ω_FS = fubiniStudyForm n`, to minus the real image of Tau Ceti's first Chern class of the
-tangent bundle. The sign is that of `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`. -/
+tangent bundle. The sign is that of `deRhamHom_fubiniStudyForm_eq_neg_integralHyperplaneClass`. -/
 theorem deRhamHom_fubiniStudyForm_eq_neg_firstChernClass (n : ℕ) :
     deRhamHom 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)) 2
         (deRhamCohomology.mk _ 2 ⟨((n + 1 : ℝ) / Real.pi) • fubiniStudyForm n,
@@ -173,7 +176,7 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_firstChernClass (n : ℕ) :
     ext1
     rw [Submodule.coe_smul, smul_smul, div_eq_mul_inv, Nat.cast_succ]
   rw [hc, hφ, map_smul, map_smul, Nat.cast_smul_eq_nsmul,
-    deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass, natCast_zsmul, map_nsmul, smul_neg]
+    deRhamHom_fubiniStudyForm_eq_neg_integralHyperplaneClass, natCast_zsmul, map_nsmul, smul_neg]
 
 end SymplecticGeometry
 

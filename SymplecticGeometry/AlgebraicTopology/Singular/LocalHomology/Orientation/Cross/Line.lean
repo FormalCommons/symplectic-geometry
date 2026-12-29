@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossA
 public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualLine

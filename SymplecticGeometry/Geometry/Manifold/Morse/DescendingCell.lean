@@ -156,7 +156,7 @@ theorem descendingCell_eq {r : ℝ} (hr : 0 ≤ r)
   · rintro ⟨hy, hnorm, hzero⟩
     set w := φ.toChart y
     have hw : φ.negativeExtend (φ.negativeCoord w) = w :=
-      φ.negativeExtend_negativeCoord ((φ.forall_normalizedCoord_eq_zero_iff w).1 hzero)
+      φ.negativeExtend_negativeCoord (φ.forall_normalizedCoord_eq_zero_iff.1 hzero)
     set v : EuclideanSpace ℝ {i // φ.weight i < 0} := WithLp.toLp 2 (φ.negativeCoord w)
     have hvw : φ.negativeExtend v.ofLp = w := hw
     refine ⟨v, ?_, by rw [hvw, φ.toChart.left_inv hy]⟩
@@ -187,7 +187,7 @@ theorem negativeExtend_mem_target_of_negativeDisc_subset {k : ℕ} {ε : ℝ}
     refine Real.le_sqrt_of_sq_le ?_
     rw [norm_normalizedCoord_sq, sum_coord_negativeExtend_sq]
     linarith
-  · exact (φ.forall_normalizedCoord_eq_zero_iff _).2 fun i hi ↦
+  · exact φ.forall_normalizedCoord_eq_zero_iff.2 fun i hi ↦
       φ.coord_negativeExtend_of_not_weight_neg _ hi
 
 /-- **The Morse cell of the normalized chart is a descending cell.** If the closed disc of radius

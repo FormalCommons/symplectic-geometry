@@ -87,7 +87,7 @@ theorem NDRPair.exists_forall_exact {Q : Set M} (hN : NDRPair Q) {U : Opens M}
   -- The class pushed into `U` comes from `Q`, where the periods of `φ` vanish.
   obtain ⟨z, hz⟩ := hV 1 ⟨c, rfl⟩
   rw [SmoothForm.coe_mpullback, ← homologyPeriodHom_singularHomologyMap (hi.of_le (by simp))
-    (φ.isSmoothForm.of_le (by simp)) ((mem_closedForms I _).mp hφ), AddMonoidHom.zero_apply]
+    (φ.isSmoothForm.of_le (by simp)) ((mem_closedForms I _).mp hφ), _root_.zero_apply]
   -- The inclusion `V → U` as a continuous map is `ContinuousMap.inclusion hVU`.
   change homologyPeriodHom (φ : RoughForm I U ℝ 1)
     (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hVU) c) = 0
@@ -208,7 +208,7 @@ theorem exists_contMDiff_primitive_of_periods {Q : Set M} (hN : NDRPair Q) {U : 
       ((mem_closedForms I _).mp (hαcl t)) ((SmoothForm.mpullback _ (hφt t) (β t)).isSmoothForm.of_le
         (by simp)) ((mem_closedForms I _).mp (hψcl t))]
     simp only [AddMonoidHom.coe_comp, LinearMap.toAddMonoidHom_coe, Function.comp_apply,
-      AddMonoidHom.sub_apply, AddMonoidHom.zero_apply, SmoothForm.coe_mpullback]
+      _root_.sub_apply, _root_.zero_apply, SmoothForm.coe_mpullback]
     rw [hψ, hz, sub_eq_zero]
     -- `Subtype.val ∘ inclusion hQU` is the inclusion of `Q` in `M`.
     rfl

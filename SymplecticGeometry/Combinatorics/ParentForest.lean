@@ -51,6 +51,8 @@ below it.
 * `TauCeti.IsAncestor.total`: the ancestors of a vertex form a chain, since each vertex has at
   most one parent (Mathlib's `Relation.ReflTransGen.total_of_right_unique`).
 * `TauCeti.IsAncestor.eq_of_parent_eq_none`: a vertex without a parent is its only ancestor.
+* `TauCeti.isAncestor_iff_eq_or_exists_parent_eq_some`: the descendants of a vertex are the
+  vertex itself and the descendants of its children.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
 * `SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`: on a finite type, under a
@@ -116,6 +118,12 @@ theorem IsAncestor.eq_of_parent_eq_none (h : IsAncestor parent u v) (hv : parent
     u = v := by
   rcases isAncestor_iff_eq_or_exists.1 h with h | ⟨p, hp, -⟩
   exacts [h, by simp [hv] at hp]
+
+/-- `u` is an ancestor of `v` exactly when `u = v` or some child of `u` is an ancestor of `v`. -/
+theorem isAncestor_iff_eq_or_exists_parent_eq_some :
+    IsAncestor parent u v ↔ u = v ∨ ∃ c, parent c = some u ∧ IsAncestor parent c v := by
+  rw [isAncestor_def, Relation.ReflTransGen.cases_head_iff, eq_comm]
+  simp only [isAncestor_def]
 
 end TauCeti
 
@@ -280,8 +288,7 @@ theorem prod_isAncestor_eq_mul_prod_prod {M : Type*} [CommMonoid M] [Fintype V] 
     ext d
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
       Finset.mem_biUnion]
-    rw [isAncestor_def, Relation.ReflTransGen.cases_head_iff, eq_comm]
-    simp only [isAncestor_def]
+    rw [isAncestor_iff_eq_or_exists_parent_eq_some, eq_comm]
   rw [hset, Finset.prod_insert, Finset.prod_biUnion]
   · -- The descendants of two distinct children are disjoint.
     intro b hb b' hb' hne

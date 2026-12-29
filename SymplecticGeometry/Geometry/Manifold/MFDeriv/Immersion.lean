@@ -83,8 +83,9 @@ theorem range_mfderiv_le_of_eventually_mem_range {ι : N → M} {y₀ : N}
   obtain ⟨L, hL⟩ := isDiffImmersionAt_iff.1 hι
   have hcd : HasMFDerivAt IP J (ι ∘ γ) p₀ (mfderiv IP J c p₀) :=
     hc.hasMFDerivAt.congr_of_eventuallyEq hγ
-  have hγd := ((hcd.hasMFDerivWithinAt (s := univ)).of_comp_of_leftInverse
-    hι.mdifferentiableAt.hasMFDerivAt hγc.continuousWithinAt hL).hasMFDerivAt univ_mem
+  have hγd := (HasMFDerivWithinAt.of_comp_of_leftInverse
+    hι.mdifferentiableAt.hasMFDerivAt.hasMFDerivWithinAt hγc.continuousWithinAt
+    (hcd.hasMFDerivWithinAt (s := univ)) hL).hasMFDerivAt univ_mem
   -- By the chain rule, `dc v = dι (dγ v)`, where `dγ v = L (dc v)`.
   rintro _ ⟨v, rfl⟩
   exact ⟨L (mfderiv IP J c p₀ v), congrArg (· v)

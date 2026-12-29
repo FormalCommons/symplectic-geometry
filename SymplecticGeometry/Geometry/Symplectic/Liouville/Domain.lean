@@ -425,8 +425,10 @@ theorem isMIntegralCurveOn_toCompletion_comp_iff {Γ : ℝ → (𝓡∂ (n + 1))
     IsMIntegralCurveOn (h.toCompletion ∘ Subtype.val ∘ Γ) h.completionField s ↔
       IsMIntegralCurveOn Γ ((𝓡∂ (n + 1)).restrictInterior Y) s := by
   refine ⟨fun hΓ ↦ ?_, fun hΓ ↦ ?_⟩
-  · refine h.isLocalDiffeomorph_toCompletion_comp_subtypeVal.isMIntegralCurveOn_of_comp
-      (by simp) (fun t _ ↦ h.mfderiv_toCompletion_comp_subtypeVal_apply (Γ t)) ?_ hΓ
+  · refine IsMIntegralCurveOn.of_comp (f := h.toCompletion ∘ Subtype.val) hΓ
+      (fun t _ ↦ ((h.isLocalDiffeomorph_toCompletion_comp_subtypeVal (Γ t)).isDiffImmersionAt
+        (by simp)).isEmbedding_mfderiv)
+      (fun t _ ↦ h.mfderiv_toCompletion_comp_subtypeVal_apply (Γ t)) ?_
     exact h.isOpenEmbedding_toCompletion_comp_subtypeVal.isInducing.continuousOn_iff.2
       hΓ.continuousOn
   · exact hΓ.map_of_mfderiv_eq (f := h.toCompletion ∘ Subtype.val)
@@ -464,7 +466,7 @@ theorem isCompleteVectorField_completionField (h : IsStrongFilling σ U Y) :
   obtain ⟨δ, hδ, hball⟩ := hK.exists_pos_forall_norm_lt
     (Q := fun (t : ℝ) z ↦ (t, z) ∈ flowDomain h.completionField) fun z _ ↦
       (isOpen_flowDomain hv).mem_nhds (mem_flowDomain_zero (hv z))
-  refine isCompleteVectorField_of_exists_isMIntegralCurveOn hv (lt_min hδ hε) fun z ↦ ?_
+  refine isCompleteVectorField_of_exists_isMIntegralCurveOn (lt_min hδ hε) fun z ↦ ?_
   have hz := h.range_toCompletion_union.symm ▸ mem_univ z
   rcases hz with hz | ⟨⟨s, x⟩, ⟨hs, -⟩, rfl⟩
   · refine ⟨fun t ↦ flowOf h.completionField t z, flowOf_zero _ z,
