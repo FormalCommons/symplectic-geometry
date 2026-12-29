@@ -54,23 +54,24 @@ This is the first step of the computation of the stalks of the virtual complexes
 `t|_I = 1` rather than, as Pardon does, by duality on `D_(I,J,B)` and the Künneth formula for the
 factor `ℝ_{>0}^I`.
 
-For the boundary atlas `𝒜.boundaryAtlas`, an implicit atlas of virtual dimension `d - 1` on `∂X`,
-the slice is that of the boundary atlas viewed as an implicit atlas with empty boundary, read in
-the deformation space `D^∂_(I,J,B)` of the boundary atlas
-(`TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasDeformationSlice`). The two views have the same
-core only propositionally, so the deformation spaces and supports are compared by
-`TauCeti.ImplicitAtlas.deformationSpace_toImplicitAtlasWithBoundary` and
-`TauCeti.ImplicitAtlas.mk_mem_deformationSupport_toImplicitAtlasWithBoundary_iff`. Its domain is
-`E_(B ∖ I)` times the slice of the boundary atlas, the points of `Y_IJ` on `∂X_J` up to the
-inclusion `regLocusSliceBoundaryAtlasInclusion`
+An implicit atlas `𝒜` without boundary has the same slice,
+`TauCeti.ImplicitAtlas.deformationSlice`: that of `𝒜` viewed as an implicit atlas with empty
+boundary, read in the deformation space of `𝒜`.
+The two views have the same core only propositionally, so their deformation spaces and supports
+are compared by `TauCeti.ImplicitAtlas.deformationSpace_toImplicitAtlasWithBoundary` and
+`TauCeti.ImplicitAtlas.deformationSupport_toImplicitAtlasWithBoundary`. This slice is again
+`Γ_B`-equivariant (`TauCeti.ImplicitAtlas.deformationSlice_smul`), and the preimage of the support
+of `K ⊆ X` is again `{0} × L_K`
+(`TauCeti.ImplicitAtlas.preimage_deformationSlice_deformationSupport`).
+
+The boundary atlas `𝒜.boundaryAtlas` is an implicit atlas of virtual dimension `d - 1` on `∂X`.
+The domain of its slice is `E_(B ∖ I)` times the slice of the boundary atlas, the points of `Y_IJ`
+on `∂X_J` up to the inclusion `regLocusSliceBoundaryAtlasInclusion`
 (`regLocusBoundaryHomeomorph_preimage_regLocusSlice`).
 Composed with Tau Ceti's homeomorphism `deformationBoundaryHomeomorph` onto the physical boundary
 `∂ₓD_(I,J,B) ⊆ D_(I,J,B)`, it is the slice of `𝒜` restricted along the inclusion of slices
 `regLocusSliceBoundaryAtlasInclusion`
-(`coe_deformationBoundaryHomeomorph_boundaryAtlasDeformationSlice`).
-It is `Γ_B`-equivariant (`TauCeti.ImplicitAtlasWithBoundary.boundaryAtlasDeformationSlice_smul`),
-and the preimage of the support of `K ⊆ ∂X` is `{0} × L^∂_K`
-(`TauCeti.ImplicitAtlasWithBoundary.preimage_boundaryAtlasDeformationSlice_deformationSupport`).
+(`coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice`).
 
 The definitions of `D⁺` and the lemmas that do not use the slice `Y_IJ` hold for any
 `TauCeti.ImplicitAtlas.Core`; the slice and the homeomorphism need an atlas with boundary.
@@ -154,46 +155,6 @@ theorem smul_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J
   simpa [deformationSpacePos, deformationSpace_smul_def] using hp
 
 end TauCeti.ImplicitAtlas.Core
-
-namespace TauCeti.ImplicitAtlas
-
-open ImplicitAtlas.Core
-
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type*} [TopologicalSpace X] {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
-
-/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same deformation
-spaces. -/
-theorem deformationSpace_toImplicitAtlasWithBoundary (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) :
-    𝒜.toImplicitAtlasWithBoundary.deformationSpace I hJB = 𝒜.deformationSpace I hJB := by
-  rw [toCore_toImplicitAtlasWithBoundary]
-
-variable {𝒜} in
-/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same supports in its
-deformation spaces: a point of `D_(I,J,B)` lies in the support `Z_K` of `K ⊆ X` for one exactly
-when it does for the other. -/
-theorem mk_mem_deformationSupport_toImplicitAtlasWithBoundary_iff {I J B : Finset A}
-    {hJB : J ⊆ B} {K : Set X} {p : ((α : B) → E α) × (B → ℝ) × T J}
-    (hp : p ∈ 𝒜.toImplicitAtlasWithBoundary.deformationSpace I hJB)
-    (hp' : p ∈ 𝒜.deformationSpace I hJB) :
-    (⟨p, hp⟩ : 𝒜.toImplicitAtlasWithBoundary.deformationSpace I hJB) ∈
-        𝒜.toImplicitAtlasWithBoundary.deformationSupport I hJB K ↔
-      (⟨p, hp'⟩ : 𝒜.deformationSpace I hJB) ∈ 𝒜.deformationSupport I hJB K := by
-  -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, so the two cores agree only
-  -- propositionally: the claim is proved for any core equal to that of `𝒜`
-  have key : ∀ (c : type_of% 𝒜.toCore) (_ : c = 𝒜.toCore) (hp : p ∈ c.deformationSpace I hJB),
-      (⟨p, hp⟩ : c.deformationSpace I hJB) ∈ c.deformationSupport I hJB K ↔
-        (⟨p, hp'⟩ : 𝒜.deformationSpace I hJB) ∈ 𝒜.deformationSupport I hJB K := by
-    rintro c rfl hp
-    exact Iff.rfl
-  exact key _ (toCore_toImplicitAtlasWithBoundary 𝒜) hp
-
-end TauCeti.ImplicitAtlas
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
@@ -440,92 +401,143 @@ theorem preimage_deformationSlice_deformationSupport {I J B : Finset A} (hIJ : I
     rw [mem_deformationSupport_iff_of_eq_zero he]
     simpa [val_deformationSlice_apply] using hz
 
-/-! ### The slice of the boundary atlas -/
+end TauCeti.ImplicitAtlasWithBoundary
 
-variable (𝒜) in
-/-- **The slice of the deformation space of the boundary atlas at `t = 1_I`.** For `I ⊆ J ⊆ B`,
-the continuous map `E_(B ∖ I) × Y^∂_IJ → D^∂_(I,J,B)`, `(e', x) ↦ (e' + s_I(x), 1_I, x)`, from the
-product with the slice `Y^∂_IJ` of the boundary atlas `𝒜.boundaryAtlas`: the slice
-`deformationSlice` of the boundary atlas, seen as an implicit atlas with empty boundary, read in
-the deformation space `D^∂_(I,J,B)` of the boundary atlas
-(`ImplicitAtlas.deformationSpace_toImplicitAtlasWithBoundary`). -/
-def boundaryAtlasDeformationSlice {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
-    C(((α : ↥(B \ I)) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ,
-      𝒜.boundaryAtlas.deformationSpace I hJB) where
-  toFun q := inclusion (𝒜.boundaryAtlas.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB q)
-  continuous_toFun := (continuous_inclusion
-    (𝒜.boundaryAtlas.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset).comp
-      (map_continuous _)
+namespace TauCeti.ImplicitAtlas
 
-/-- The slice of the deformation space of the boundary atlas is, in the ambient product, the
-slice `deformationSlice` of the boundary atlas seen as an implicit atlas with empty boundary. -/
-theorem val_boundaryAtlasDeformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
-    (q : ((α : ↥(B \ I)) → E α) ×
-      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
-    (𝒜.boundaryAtlasDeformationSlice hIJ hJB q).val =
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB q).val :=
+open ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {d : ℤ} (𝒜 : ImplicitAtlas Γ E ρ T act X d)
+
+/-! ### Implicit atlases seen as implicit atlases with empty boundary -/
+
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same deformation
+spaces. -/
+theorem deformationSpace_toImplicitAtlasWithBoundary (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) :
+    𝒜.toImplicitAtlasWithBoundary.deformationSpace I hJB = 𝒜.deformationSpace I hJB := by
+  rw [toCore_toImplicitAtlasWithBoundary]
+
+/-- An implicit atlas, seen as an implicit atlas with empty boundary, has the same supports in its
+deformation spaces: the support `Z_K` of `K ⊆ X` in `D_(I,J,B)` for the atlas with empty boundary
+is the preimage of the support for `𝒜` under the inclusion of the equal deformation spaces. -/
+theorem deformationSupport_toImplicitAtlasWithBoundary (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (K : Set X) :
+    𝒜.toImplicitAtlasWithBoundary.deformationSupport I hJB K =
+      inclusion (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset ⁻¹'
+        𝒜.deformationSupport I hJB K := by
+  ext ⟨p, hp⟩
+  -- `ImplicitAtlas.toImplicitAtlasWithBoundary` is not exposed, so the two cores agree only
+  -- propositionally: the claim is proved for any core equal to that of `𝒜`
+  have key : ∀ (c : type_of% 𝒜.toCore) (_ : c = 𝒜.toCore) (hp : p ∈ c.deformationSpace I hJB)
+      (hp' : p ∈ 𝒜.deformationSpace I hJB),
+      (⟨p, hp⟩ : c.deformationSpace I hJB) ∈ c.deformationSupport I hJB K ↔
+        (⟨p, hp'⟩ : 𝒜.deformationSpace I hJB) ∈ 𝒜.deformationSupport I hJB K := by
+    rintro c rfl hp _
+    exact Iff.rfl
+  exact key _ (toCore_toImplicitAtlasWithBoundary 𝒜) hp _
+
+/-! ### The slice of an implicit atlas -/
+
+/-- **The slice of the deformation space of an implicit atlas at `t = 1_I`.** For `I ⊆ J ⊆ B`, the
+continuous map `E_(B ∖ I) × Y_IJ → D_(I,J,B)`, `(e', x) ↦ (e' + s_I(x), 1_I, x)`: the slice
+`TauCeti.ImplicitAtlasWithBoundary.deformationSlice` of `𝒜` seen as an implicit atlas with empty
+boundary, followed by the inclusion of its deformation space into the equal deformation space of
+`𝒜` (`deformationSpace_toImplicitAtlasWithBoundary`). -/
+def deformationSlice {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    C(((α : ↥(B \ I)) → E α) × 𝒜.toImplicitAtlasWithBoundary.regLocusSlice hIJ,
+      𝒜.deformationSpace I hJB) :=
+  (ContinuousMap.inclusion (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset).comp
+    (𝒜.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB)
+
+/-- The slice of an implicit atlas is that of the atlas seen as an implicit atlas with empty
+boundary, followed by the inclusion of deformation spaces. -/
+theorem coe_deformationSlice {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    ⇑(𝒜.deformationSlice hIJ hJB) =
+      inclusion (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset ∘
+        𝒜.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB :=
   (rfl)
 
+variable {𝒜}
+
+/-- The slice of an implicit atlas is, in the ambient product, the slice of the atlas seen as an
+implicit atlas with empty boundary. -/
+theorem val_deformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
+    (𝒜.deformationSlice hIJ hJB q).val =
+      (𝒜.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB q).val := by
+  rw [coe_deformationSlice, Function.comp_apply, coe_inclusion]
+
+/-- **The slice of an implicit atlas is `Γ_B`-equivariant**, for the actions of
+`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul` on `E_(B ∖ I)` and on the slice, and
+for the action of `Γ_B` on the deformation space `D_(I,J,B)` of `𝒜`. -/
+theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α)
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
+    𝒜.deformationSlice hIJ hJB
+        (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
+          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
+        ⟨𝒜.toImplicitAtlasWithBoundary.regLocusAct J (Finset.restrict₂ hJB g) q.2,
+          𝒜.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ _
+            q.2.property⟩) =
+      g • 𝒜.deformationSlice hIJ hJB q := by
+  refine Subtype.ext ?_
+  rw [val_deformationSlice_apply, ImplicitAtlasWithBoundary.deformationSlice_smul,
+    deformationSpace_smul_def, deformationSpace_smul_def, val_deformationAction_apply,
+    val_deformationAction_apply, val_deformationSlice_apply]
+
+/-- **The support in the slice of an implicit atlas.** The preimage of the support
+`Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under the slice at `t = 1_I` is `{0} × L_K`, with `L_K` the image in
+the slice of the points of `regZeroSetSlice hIJ` whose footprint in `X` lies in `K`, as for
+`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`. -/
+theorem preimage_deformationSlice_deformationSupport {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : Set X) :
+    𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K =
+      {0} ×ˢ (𝒜.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion hIJ ''
+        ((fun z : 𝒜.toImplicitAtlasWithBoundary.regZeroSetSlice hIJ ↦
+          (𝒜.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : X)) ⁻¹' K)) := by
+  rw [← ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport hIJ hJB,
+    deformationSupport_toImplicitAtlasWithBoundary, coe_deformationSlice, preimage_comp]
+
+end TauCeti.ImplicitAtlas
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+
+open ImplicitAtlas.Core
+
+/-! ### The slice of the boundary atlas -/
+
 /-- **The slice of the boundary atlas is the restriction of the slice of `𝒜`.** For `I ⊆ J ⊆ B`,
-the slice of the deformation space of the boundary atlas at `t = 1_I`, followed by Tau Ceti's
-homeomorphism `deformationBoundaryHomeomorph` onto the physical boundary `∂ₓD_(I,J,B)` and read in
-`D_(I,J,B)`, is the slice `deformationSlice` of `𝒜` on `E_(B ∖ I)` times the image of the slice of
-the boundary atlas under `regLocusSliceBoundaryAtlasInclusion`. -/
-theorem coe_deformationBoundaryHomeomorph_boundaryAtlasDeformationSlice {I J B : Finset A}
+the slice `TauCeti.ImplicitAtlas.deformationSlice` of the boundary atlas `𝒜.boundaryAtlas` at
+`t = 1_I`, followed by Tau Ceti's homeomorphism `deformationBoundaryHomeomorph` onto the physical
+boundary `∂ₓD_(I,J,B)` and read in `D_(I,J,B)`, is the slice `deformationSlice` of `𝒜` on
+`E_(B ∖ I)` times the image of the slice of the boundary atlas under
+`regLocusSliceBoundaryAtlasInclusion`. -/
+theorem coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice {I J B : Finset A}
     {hIJ : I ⊆ J} {hJB : J ⊆ B}
     (q : ((α : ↥(B \ I)) → E α) ×
       𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
-    (𝒜.deformationBoundaryHomeomorph I hJB (𝒜.boundaryAtlasDeformationSlice hIJ hJB q) :
+    (𝒜.deformationBoundaryHomeomorph I hJB (𝒜.boundaryAtlas.deformationSlice hIJ hJB q) :
         𝒜.deformationSpace I hJB) =
       𝒜.deformationSlice hIJ hJB (q.1, 𝒜.regLocusSliceBoundaryAtlasInclusion hIJ q.2) := by
   refine Subtype.ext ?_
   rw [val_deformationBoundaryHomeomorph, val_deformationBoundaryInclusion,
-    val_boundaryAtlasDeformationSlice_apply, val_deformationSlice_apply,
+    ImplicitAtlas.val_deformationSlice_apply, val_deformationSlice_apply,
     val_deformationSlice_apply]
   simp [coe_regLocusSliceBoundaryAtlasInclusion_apply, coe_regLocusBoundaryAtlasInclusion_apply]
-
-/-- **The slice of the boundary atlas is `Γ_B`-equivariant**, for the actions of
-`deformationSlice_smul` on `E_(B ∖ I)` and on the slice of the boundary atlas, and for the action
-of `Γ_B` on the deformation space `D^∂_(I,J,B)` of the boundary atlas. -/
-theorem boundaryAtlasDeformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
-    (g : (α : B) → Γ α)
-    (q : ((α : ↥(B \ I)) → E α) ×
-      𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
-    𝒜.boundaryAtlasDeformationSlice hIJ hJB
-        (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
-        ⟨𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusAct J (Finset.restrict₂ hJB g) q.2,
-          𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regLocusSlice hIJ _
-            q.2.property⟩) =
-      g • 𝒜.boundaryAtlasDeformationSlice hIJ hJB q := by
-  refine Subtype.ext ?_
-  rw [val_boundaryAtlasDeformationSlice_apply, deformationSlice_smul, deformationSpace_smul_def,
-    deformationSpace_smul_def, val_deformationAction_apply, val_deformationAction_apply,
-    val_boundaryAtlasDeformationSlice_apply]
-
-/-- **The support in the slice of the boundary atlas.** The preimage of the support
-`Z^∂_K ⊆ D^∂_(I,J,B)` of `K ⊆ ∂X` under the slice of the boundary atlas at `t = 1_I` is
-`{0} × L^∂_K`, with `L^∂_K` the image in the slice of the boundary atlas of the points of its part
-`regZeroSetSlice hIJ` whose footprint in `∂X` lies in `K`: the support preimage
-`preimage_deformationSlice_deformationSupport` of the boundary atlas, seen as an implicit atlas
-with empty boundary. -/
-theorem preimage_boundaryAtlasDeformationSlice_deformationSupport {I J B : Finset A}
-    (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Set bd) :
-    𝒜.boundaryAtlasDeformationSlice hIJ hJB ⁻¹' 𝒜.boundaryAtlas.deformationSupport I hJB K =
-      {0} ×ˢ (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceInclusion hIJ ''
-        ((fun z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice hIJ ↦
-          (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetFootprint J z.val : bd)) ⁻¹'
-            K)) := by
-  rw [← preimage_deformationSlice_deformationSupport hIJ hJB]
-  ext q
-  have hq : 𝒜.boundaryAtlasDeformationSlice hIJ hJB q =
-      ⟨_, (𝒜.boundaryAtlas.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset
-        (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB q).property⟩ :=
-    Subtype.ext (val_boundaryAtlasDeformationSlice_apply q)
-  rw [mem_preimage, mem_preimage, hq]
-  exact (ImplicitAtlas.mk_mem_deformationSupport_toImplicitAtlasWithBoundary_iff
-    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.deformationSlice hIJ hJB q).property _).symm
 
 end TauCeti.ImplicitAtlasWithBoundary
 
