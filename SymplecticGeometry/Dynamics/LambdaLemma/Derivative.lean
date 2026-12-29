@@ -58,6 +58,9 @@ This is the step of the λ-lemma that follows the tangent spaces of a disc.
   `m ‖v.2‖ ≤ ‖(D v).2‖` holds for every vector `v`
   (`SymplecticGeometry.BoxEstimates.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt`), not only for
   those of the cone, so no condition ties `ε` to the slope.
+* `SymplecticGeometry.BoxEstimates.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero`: at a point
+  of the open box on the unstable axis `x = 0`, which `F` keeps, the derivative maps the unstable
+  factor onto itself, as soon as `0 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`.
 
 ## Implementation notes
 
@@ -68,8 +71,9 @@ cone step `TauCeti.hadamardPerron_cone_step` (`TauCeti/Dynamics/HadamardPerron/C
 the error of both components by the same multiple of `‖v.1‖ + ‖v.2‖` and asks for another
 smallness condition, so it does not give the conditions of `SymplecticGeometry.FlowBoxEstimates`.
 
-The proof of `SymplecticGeometry.BoxEstimates.snd_apply_mk_zero_of_hasFDerivAt` applies Tau Ceti's
-`HasFDerivAt.apply_eq_zero_of_eventually_eq_zero` to the kernel of `Prod.snd`.
+The proofs of `SymplecticGeometry.BoxEstimates.snd_apply_mk_zero_of_hasFDerivAt` and
+`SymplecticGeometry.BoxEstimates.fst_apply_zero_mk_of_hasFDerivAt` apply Tau Ceti's
+`HasFDerivAt.apply_eq_zero_of_eventually_eq_zero` to the kernels of `Prod.snd` and `Prod.fst`.
 
 ## References
 
@@ -190,6 +194,45 @@ theorem BoxEstimates.snd_apply_mk_zero_of_hasFDerivAt (hF : BoxEstimates F r k �
     filter_upwards [nhdsWithin_le_nhds this, self_mem_nhdsWithin] with ⟨y1, y2⟩ hy hyS
     obtain rfl : y2 = 0 := by simpa using hyS
     exact hF.snd_apply_zero_right y1 hy
+
+/-- At a point `p` of the open box on the unstable axis, `p.1 = 0`, where `F` has derivative `D`,
+the derivative keeps the unstable axis: `(D (0, y)).1 = 0` for every `y`. This is because `F`
+keeps the unstable axis of the box (`SymplecticGeometry.BoxEstimates.fst_apply_zero_left`). -/
+theorem BoxEstimates.fst_apply_zero_mk_of_hasFDerivAt (hF : BoxEstimates F r k ε B)
+    (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₁ : p.1 = 0) (hD : HasFDerivAt F D p)
+    (y : Eᵤ) : (D (0, y)).1 = 0 := by
+  -- The stable component of `F` vanishes on the unstable axis near `p`, which is the kernel of
+  -- `Prod.fst` through `p`.
+  have := ((ContinuousLinearMap.fst ℝ Eₛ Eᵤ).hasFDerivAt.comp p hD)
+    |>.apply_eq_zero_of_eventually_eq_zero (S := LinearMap.ker (LinearMap.fst ℝ Eₛ Eᵤ))
+      (by simpa using hp₁) ?_ (v := (0, y)) (by simp)
+  · simpa using this
+  · have : ∀ᶠ z in 𝓝 p, z.2 ∈ closedBall (0 : Eᵤ) r :=
+      continuous_snd.continuousAt.eventually (closedBall_mem_nhds_of_mem hp.2)
+    filter_upwards [nhdsWithin_le_nhds this, self_mem_nhdsWithin] with ⟨z1, z2⟩ hz hzS
+    obtain rfl : z1 = 0 := by simpa using hzS
+    exact hF.fst_apply_zero_left z2 hz
+
+/-- **On the unstable axis, the derivative keeps the unstable factor.** Let `Eᵤ` be
+finite-dimensional, let `F` satisfy the box estimates with `0 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`, and let
+`D` be its derivative at a point `p` of the open box with `p.1 = 0`. Then `D` maps the unstable
+factor, the graph `{(0, u)}` of the zero map, onto itself
+(`ContinuousLinearMap.MapsConeGraphs D 0 0`, see
+`ContinuousLinearMap.mapsConeGraphs_zero_zero_iff`). -/
+theorem BoxEstimates.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero [FiniteDimensional ℝ Eᵤ]
+    (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₁ : p.1 = 0)
+    (hD : HasFDerivAt F D p) {m : ℝ≥0} (hm : 0 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) :
+    D.MapsConeGraphs 0 0 := by
+  refine D.mapsConeGraphs_of_mapsTo_cone (fun v hv ↦ ?_) fun v hv h0 ↦ ?_
+  · obtain ⟨v₁, v₂⟩ := v
+    obtain rfl : v₁ = 0 := by simpa using hv
+    simp [hF.fst_apply_zero_mk_of_hasFDerivAt hp hp₁ hD]
+  · -- On the cone of slope `0`, the unstable part of `D v` has norm at least `m ‖v.2‖`.
+    have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD (S := 0) (S' := ε / m)
+      (by simpa using hmε) (by simp [mul_div_cancel₀ _ hm.ne']) hv).1
+    rw [h0, norm_zero] at h
+    exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
+      (norm_nonneg _))
 
 /-- At a point `p` of the open box on the stable axis, `p.2 = 0`, where `F` has derivative `D`, if
 `m + ε ≤ ‖B⁻¹‖⁻¹`, then `D` multiplies the norm of the unstable part of **every** vector by at least

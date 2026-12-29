@@ -192,6 +192,15 @@ theorem mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero (hτ : ∀ f
   C.mem_regluePlumbedDomain_of_mem_reglueThickDomain hτ hw fun e he hτ₀ ↦
     C.branchCoord_ne_zero Z σ e (hdet e he hτ₀) hw₀
 
+variable (Z σ τ v) in
+/-- The plumbed domain is open: it is cut out by finitely many strict inequalities between
+continuous functions of `w`. -/
+theorem isOpen_regluePlumbedDomain : IsOpen (C.regluePlumbedDomain Z σ τ v) := by
+  simp only [regluePlumbedDomain_def, ofPred_forall]
+  refine isOpen_iInter_of_finite fun e ↦ isOpen_iInter_of_finite fun _ ↦
+    isOpen_iInter_of_finite fun _ ↦ isOpen_lt ?_ ?_ <;>
+  fun_prop
+
 end TreeCurve
 
 end SymplecticGeometry.StableCurve

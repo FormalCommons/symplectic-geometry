@@ -33,6 +33,13 @@ Where the times stay bounded, `m` lies on the orbit of `z₀` by the joint conti
 This is the elementary step behind the compactness of spaces of broken trajectories of a negative
 gradient flow.
 
+With no function `f`, in any topological space: if `t i → ∞` and the orbit segments
+`φ u (z i)`, `u ∈ [0, t i]`, eventually lie in a closed set `K`, then the forward orbit of `z₀`
+lies in `K` (`Flow.apply_mem_of_tendsto_of_forall_mem_Icc`), and so does the backward orbit of
+each limit of the end points `φ (t i) (z i)`
+(`Flow.apply_mem_of_tendsto_apply_of_forall_mem_Icc`), since each time map of the flow is
+continuous.
+
 ## References
 
 * [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3
@@ -114,6 +121,34 @@ theorem mem_orbit_or_mem_orbit_or_eq_of_mem_stableSet_of_mem_unstableSet (hf : C
     (hs.mono fun i hi ↦ sub_nonpos.2 hi.2) (by simpa only [hshift] using hm) with h | hge
   · exact Or.inr (Or.inl h)
   · exact Or.inr (Or.inr (le_antisymm hle hge))
+
+end Flow
+
+namespace Flow
+
+variable {α : Type*} [TopologicalSpace α] {φ : Flow ℝ α} {K : Set α}
+  {ι : Type*} {l : Filter ι} [l.NeBot] {z : ι → α} {t : ι → ℝ} {z₀ w₀ : α}
+
+/-- **Forward orbits of limits of passages through a closed set stay in it.** Let `K` be closed,
+and along a nontrivial filter let `z i → z₀` and `t i → ∞`, such that eventually the orbit
+segment `φ u (z i)`, `u ∈ [0, t i]`, lies in `K`. Then `φ u z₀ ∈ K` for every `u ≥ 0`. -/
+theorem apply_mem_of_tendsto_of_forall_mem_Icc (hK : IsClosed K) (hz : Tendsto z l (𝓝 z₀))
+    (ht : Tendsto t l atTop) (hseg : ∀ᶠ i in l, ∀ u ∈ Icc 0 (t i), φ u (z i) ∈ K) {u : ℝ}
+    (hu : 0 ≤ u) : φ u z₀ ∈ K :=
+  hK.mem_of_tendsto (((φ.continuous_toFun u).tendsto _).comp hz) <| by
+    filter_upwards [hseg, ht.eventually_ge_atTop u] with i hi hui
+    exact hi u ⟨hu, hui⟩
+
+/-- **Backward orbits of limits of passages through a closed set stay in it.** Let `K` be closed,
+and along a nontrivial filter let `t i → ∞` and `φ (t i) (z i) → w₀`, such that eventually the
+orbit segment `φ u (z i)`, `u ∈ [0, t i]`, lies in `K`. Then `φ u w₀ ∈ K` for every `u ≤ 0`. -/
+theorem apply_mem_of_tendsto_apply_of_forall_mem_Icc (hK : IsClosed K)
+    (hw : Tendsto (fun i ↦ φ (t i) (z i)) l (𝓝 w₀)) (ht : Tendsto t l atTop)
+    (hseg : ∀ᶠ i in l, ∀ u ∈ Icc 0 (t i), φ u (z i) ∈ K) {u : ℝ} (hu : u ≤ 0) : φ u w₀ ∈ K :=
+  hK.mem_of_tendsto (((φ.continuous_toFun u).tendsto _).comp hw) <| by
+    filter_upwards [hseg, ht.eventually_ge_atTop (-u)] with i hi hui
+    rw [Function.comp_apply, ← map_add]
+    exact hi (u + t i) ⟨by linarith, by linarith⟩
 
 end Flow
 
