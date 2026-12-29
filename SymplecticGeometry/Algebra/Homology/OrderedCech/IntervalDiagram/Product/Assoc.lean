@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Product.Basic
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Reindex
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Assoc
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import TauCeti.CategoryTheory.Monoidal.Preadditive
 
@@ -24,7 +25,10 @@ the first is carried to `hocolim (tensor A (tensor B C))` by the associator of t
 diagrams `TauCeti.IntervalDiagram.tensorAssocIso` and the reindexing along `OrderIso.prodAssoc`
 `TauCeti.IntervalDiagram.hocolimReindexIso`.
 
-The proof works summand by summand (`TauCeti.IntervalDiagram.hocolim_tensor_tensor_hom_ext`). On
+The proof works summand by summand: `HomologicalComplex.eq_associator_hom_comp` reduces it to the
+summands of degrees `i`, `j` and `k` of the three homotopy colimits, where Mathlib's associator of
+complexes is that of the three objects, and
+`TauCeti.IntervalDiagram.hocolim_tensor_tensor_hom_ext` to the summands of flags. On
 the summands of flags `σ`, `τ` and `υ` with `p + 1`, `q + 1` and `r + 1` vertices, in degrees `a`,
 `b` and `c`, both composites are flag sums (`TauCeti.IntervalDiagram.hocolimFlagSum`) of the
 bilinear extension of the signed staircase sum, by
@@ -35,8 +39,8 @@ colimits move these flag sums along (`TauCeti.IntervalDiagram.hocolimFlagSum_hoc
 the associativity of the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum_assoc`,
 restated for the reindexing as
 `TauCeti.IntervalDiagram.mapDomain_map_flagEmbedding_staircaseSum_assoc`, the
-Koszul signs `(-1) ^ (q * a + r * (a + b))` and `(-1) ^ (r * b + (q + r) * a)` agree, and the
-inclusions of the summands agree by Tau Ceti's `HomologicalComplex.ι_ι_associator_hom`.
+Koszul signs `(-1) ^ (q * a + r * (a + b))` and `(-1) ^ (r * b + (q + r) * a)` agree, and so do
+the inclusions of the summands.
 
 ## Main results
 
@@ -131,14 +135,9 @@ theorem hocolimTensor_assoc :
           (hocolimReindexIso (OrderIso.prodAssoc S T U) (tensor A (tensor B C))).hom =
       (α_ (hocolim A) (hocolim B) (hocolim C)).hom ≫ (hocolim A ◁ hocolimTensor B C) ≫
         hocolimTensor A (tensor B C) := by
-  ext n : 1
-  refine HomologicalComplex.mapBifunctor₁₂.hom_ext fun i j k hijk ↦ ?_
-  have hn : i + j + k = n := hijk
-  rw [HomologicalComplex.mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ i j k (i + j) n rfl hn]
+  refine HomologicalComplex.eq_associator_hom_comp fun i j k n hn ↦ ?_
   refine hocolim_tensor_tensor_hom_ext fun σ hσ' p hσ a ha τ hτ' q hτ b hb υ hυ' r hυ c hc ↦ ?_
-  simp only [HomologicalComplex.comp_f, Category.assoc, HomologicalComplex.ι_whiskerRight_assoc,
-    HomologicalComplex.ι_ι_associator_hom_assoc _ _ _ i j k (i + j) (j + k) n rfl rfl hn
-      (by omega)]
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.ι_whiskerRight_assoc]
   rw [← tensorHom_id, tensorHom_comp_tensorHom_assoc, ← tensorHom_id,
     tensorHom_comp_tensorHom_assoc, Category.comp_id, Category.comp_id, Category.assoc,
     hocolimTensor_f A B, ι_hocolimTensorCochain_eq_hocolimFlagSum hσ' hσ hτ' hτ i j (i + j) a b
