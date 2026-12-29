@@ -125,11 +125,8 @@ theorem isQuotientMap_unfoldableFootprintMap
       (rangeFactorization (unfoldableFootprintMap (Jfam := Jfam) (β := β) h)) := by
   -- the footprint map of the atlas is that of the images in the data after a homeomorphism
   rw [unfoldableFootprintMap_def]
-  exact Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.1 <|
-    (Homeomorph.setCongr _).isQuotientMap.isStrictMap_iff.1 <|
-      Topology.isStrictMap_iff_isQuotientMap_rangeFactorization.2 <|
-        isQuotientMap_footprintMap hJ _ ht fun γ _ ↦
-          UnfoldableDatum.chart_mem_of_mem_map γ.property
+  exact (Homeomorph.setCongr _).isStrictMap_comp_iff.2 <|
+    isQuotientMap_footprintMap hJ _ ht fun γ _ ↦ UnfoldableDatum.chart_mem_of_mem_map γ.property
 
 end FootprintMapOpen
 

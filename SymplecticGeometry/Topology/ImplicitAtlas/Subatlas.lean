@@ -9,6 +9,7 @@ public import SymplecticGeometry.LinearAlgebra.Pi
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
+import SymplecticGeometry.Algebra.Group.Pi.Finset
 import Mathlib.Topology.Maps.Strict.Basic
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 
@@ -42,7 +43,7 @@ composed with the identification of the equal zero sets
 (`TauCeti.ImplicitAtlas.kuranishiZeroSet_relabelKuranishi`), and the coordinates of `E_(J \ I)`
 are reordered along `J \ I ≃ f J \ f I`. Where Tau Ceti's proof writes out how a quotient map onto
 the image and the condition of triviality on `I` pass through these identifications, this file
-uses Mathlib's `Topology.IsQuotientMap.isStrictMap_iff` and the library's
+uses Mathlib's `Homeomorph.isStrictMap_comp_iff` and the library's
 `MulEquiv.restrict₂_piFinsetMap_eq_one_iff`. The subatlas and its covering hypothesis
 (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_subtype_eq_univ`) follow Tau Ceti's
 `TauCeti.ImplicitAtlas.restrict`, and the API of the subatlas follows Tau Ceti's API of
@@ -150,9 +151,7 @@ noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = un
     exact 𝒜.footprintMap_mem_range_iff (map_subset_map.2 hIJ) (map_subset_map.2 hJK) ⟨x.val, _⟩
   isQuotientMap_footprintMap I J h :=
     -- `ψ_IJ` is `ψ_(f I)(f J)` after a homeomorphism, so it is strict as `ψ_(f I)(f J)` is.
-    isStrictMap_iff_isQuotientMap_rangeFactorization.1 <|
-      (Homeomorph.setCongr _).isQuotientMap.isStrictMap_iff.1 <|
-        isStrictMap_iff_isQuotientMap_rangeFactorization.2 (𝒜.isQuotientMap_footprintMap _)
+    (Homeomorph.setCongr _).isStrictMap_comp_iff.2 (𝒜.isQuotientMap_footprintMap _)
   footprintMap_eq_footprintMap_iff I J h x y := by
     let Φ := MulEquiv.piFinsetMap Γ f J
     refine (𝒜.footprintMap_eq_footprintMap_iff (map_subset_map.2 h) ⟨x.val, _⟩ ⟨y.val, _⟩).trans

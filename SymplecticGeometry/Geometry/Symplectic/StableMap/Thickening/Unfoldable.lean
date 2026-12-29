@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 public import TauCeti.RepresentationTheory.Intertwining.Transport
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.FootprintMap
-import SymplecticGeometry.LinearAlgebra.Pi
+import SymplecticGeometry.Algebra.Group.Pi.Finset
 
 /-!
 # The index type of the Gromov–Witten atlas
