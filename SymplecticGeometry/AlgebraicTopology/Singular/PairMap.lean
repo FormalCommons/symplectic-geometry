@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.Reduced
 public import SymplecticGeometry.Topology.Category.TopPair
+import SymplecticGeometry.Algebra.Homology.QuasiIso
 
 /-!
 # Maps of topological pairs: excision maps and maps into a subspace
@@ -349,7 +350,7 @@ variable [CategoryWithHomology C]
 in `R` if and only if it induces isomorphisms on relative singular homology in every degree. -/
 theorem quasiIso_singularChainComplexMap_iff {P Q : TopPair.{w}} (f : P ⟶ Q) :
     QuasiIso (singularChainComplexMap f R) ↔ ∀ n, IsIso (TopPair.singularHomologyMap f R n) :=
-  (quasiIso_iff _).trans <| forall_congr' fun n ↦ quasiIsoAt_iff_isIso_homologyMap _ n
+  HomologicalComplex.quasiIso_iff_forall_isIso_homologyMap _
 
 section Fst
 
