@@ -59,7 +59,7 @@ A smooth one-form evaluated on a vector field differentiable at `x`, and a smoot
 evaluated on two such vector fields, are functions differentiable at `x`
 (`TauCeti.SmoothForm.mdifferentiableAt_apply_one`,
 `TauCeti.SmoothForm.mdifferentiableAt_apply_two`), by
-`TauCeti.RoughForm.mdifferentiableAt_apply_one` and
+Tau Ceti's `TauCeti.RoughForm.IsMDifferentiableAt.apply_one` and
 `TauCeti.RoughForm.mdifferentiableAt_apply_two` for the underlying rough form.
 
 Along a map `b : N → M`, a smooth bundle-valued two-form evaluated on two tangent fields that
@@ -394,7 +394,7 @@ theorem mdifferentiableAt_apply_one (φ : SmoothForm I M F 1)
     {Z : (y : M) → TangentSpace I y} {x : M}
     (hZ : MDifferentiableAt I I.tangent (fun y ↦ (Z y : TangentBundle I M)) x) :
     MDifferentiableAt I 𝓘(ℝ, F) (fun y ↦ φ.val y ![Z y]) x :=
-  RoughForm.mdifferentiableAt_apply_one (φ.mdifferentiableAt x) hZ
+  RoughForm.IsMDifferentiableAt.apply_one (φ.mdifferentiableAt x) hZ
 
 /-- Evaluating a smooth two-form `φ` on two vector fields `A` and `B` differentiable at `x` gives
 a function `y ↦ φ y (A y, B y)` differentiable at `x`. -/
