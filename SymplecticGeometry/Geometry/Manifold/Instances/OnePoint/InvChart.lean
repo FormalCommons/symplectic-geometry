@@ -15,8 +15,9 @@ Tau Ceti's chart `OnePoint.invChart` of `OnePoint 𝕜` reads `∞` as `0` and a
 as `z⁻¹`. This file records topological facts about its inverse, with few imports: it is an open
 embedding of `𝕜`; for `0 < r` the closed ball of radius `r` in the affine chart and the closed
 ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`; and the closed ball of radius `r`
-in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`. It
-also records the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use.
+in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`, so
+that injective families of points of these two balls are jointly injective. It also records
+the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use.
 
 ## Main results
 
@@ -27,6 +28,8 @@ also records the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these f
 * `OnePoint.coe_ne_invChart_symm_of_norm_le_of_norm_lt`: no point of the closed ball of radius
   `r` of the affine chart is the image of a point of the open ball of radius `r⁻¹` of the chart
   at `∞`.
+* `OnePoint.injective_sumElim_coe_invChart_symm`: so injective families of points of these two
+  balls give together an injective family of points of `OnePoint 𝕜`.
 -/
 
 public section
@@ -80,6 +83,17 @@ theorem coe_ne_invChart_symm_of_norm_le_of_norm_lt {c w : 𝕜} {r : ℝ} (hc : 
   rintro rfl
   exact mapsTo_inv_ball_diff_singleton_compl_closedBall r ⟨mem_ball_zero_iff.2 hw, hw0⟩
     (mem_closedBall_zero_iff.2 hc)
+
+/-- **Points of reciprocal balls of the two charts are distinct.** If `c` is an injective family
+of points of the affine chart with `‖c a‖ ≤ r` and `w` an injective family of points of the
+chart at `∞` with `‖w b‖ < r⁻¹`, then the points `c a` and `OnePoint.invChart.symm (w b)` of
+`OnePoint 𝕜`, together, form an injective family. -/
+theorem injective_sumElim_coe_invChart_symm {α β : Type*} {c : α → 𝕜} {w : β → 𝕜} {r : ℝ}
+    (hc : Function.Injective c) (hw : Function.Injective w) (hcr : ∀ a, ‖c a‖ ≤ r)
+    (hwr : ∀ b, ‖w b‖ < r⁻¹) :
+    Function.Injective (Sum.elim (fun a ↦ (c a : OnePoint 𝕜)) fun b ↦ invChart.symm (w b)) :=
+  (coe_injective.comp hc).sumElim (isOpenEmbedding_invChart_symm.injective.comp hw)
+    fun a b ↦ coe_ne_invChart_symm_of_norm_le_of_norm_lt (hcr a) (hwr b)
 
 end OnePoint
 

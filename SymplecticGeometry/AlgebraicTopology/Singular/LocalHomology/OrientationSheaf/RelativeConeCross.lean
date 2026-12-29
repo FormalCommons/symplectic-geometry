@@ -425,10 +425,8 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
           (baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()))) ▷
           _ =
       ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷ _ := by
-    rw [Iso.hom_inv_id_assoc, ← comp_whiskerRight]
-    congr 1
-    ext l
-    simp [← LinearEquiv.map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+    rw [Iso.hom_inv_id_assoc, ← comp_whiskerRight,
+      baseChangeOrientationModuleIsoUnit_hom_comp_ofHom_toSpanSingleton]
   simp only [Category.assoc]
   -- `exact`: `hb` is typed by `localHomology` at `K`, and the goal by the values of
   -- `localHomologyKPresheaf`, which are those groups only by unfolding.

@@ -819,6 +819,31 @@ theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I 
   -- the restriction maps of `sheafCompose _ (ihom L)` are those of `ihom L`, by definition
   exact congrArg (_ ∘ₗ · ∘ₗ _) (ModuleCat.ihom_map_hom _ φ)
 
+/-- **The twisted orientation sheaf on the slice of the regular zeros**, for `I ⊆ J`. Write
+`W_IJ = regZeroSetSlice h ⊆ Z_J`, `w : W_IJ → Z_J` for the inclusion and
+`𝓕_J = regZeroSetOrientationSheaf k J`. This is the sheaf `Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` of
+`k`-modules on `W_IJ`, where `E_(J∖I) = ∏_(α ∈ J∖I) E_α`: the pullback of `𝓕_J` to the slice,
+twisted by the orientation line of the normal factor. It is the source of the slice comparison
+`regZeroSetSliceNormalOrientationIso`. -/
+-- Reducible: it only names the sheaf in statements, and `rw` and `simp` must still see it as a
+-- `sheafCompose` of an internal hom of a pullback, as for `regZeroSetTwistedOrientationSheaf`.
+abbrev regZeroSetSliceTwistedOrientationSheaf {I J : Finset A} (h : I ⊆ J) :
+    (TopCat.of (𝒜.regZeroSetSlice h)).Sheaf (ModuleCat.{w} k) :=
+  (sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+    ((Sheaf.pullback (ModuleCat.{w} k)
+      (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+      (𝒜.regZeroSetOrientationSheaf k J))
+
+theorem regZeroSetSliceTwistedOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetSliceTwistedOrientationSheaf k h =
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
+        ((Sheaf.pullback (ModuleCat.{w} k)
+          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+          (𝒜.regZeroSetOrientationSheaf k J)) :=
+  (rfl)
+
 /-- **The slice comparison of orientation sheaves over the regular zeros**, for `I ⊆ J`. Write
 `W_IJ = regZeroSetSlice h ⊆ Z_J`, `w : W_IJ → Z_J` for the inclusion,
 `ψ = regZeroSetSliceFootprint h : W_IJ → Z_I`, and `𝓕_I = regZeroSetOrientationSheaf k I`, the
@@ -843,11 +868,7 @@ coordinate `s_(J∖I)` (`isNormalCoordinate_regLocusSlice`), `r : W_IJ → C` th
 The line `k ⊗ o(F)` of the slice isomorphism is `k ⊗ o(E_(J∖I))` itself, since the target `F`
 of `TauCeti.kuranishiSdiff` is `E_(J∖I)`. -/
 def regZeroSetSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) :
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ≅
+    𝒜.regZeroSetSliceTwistedOrientationSheaf k h ≅
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).obj
         (𝒜.regZeroSetOrientationSheaf k I) :=
   letI := 𝒜.regLocusChartedSpace J
@@ -919,11 +940,7 @@ theorem stalkPullbackIso_inv_stalkFunctor_map_regZeroSetSliceNormalOrientationIs
       𝒜.regZeroSetSliceInclusion h y ∈
         (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)).interior (𝒜.regLocusSlice h))
     (s : ↑(Presheaf.stalk (X := TopCat.of (𝒜.regZeroSetSlice h))
-      ((sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
-          (𝒜.regZeroSetOrientationSheaf k J))).obj y)) :
+      (𝒜.regZeroSetSliceTwistedOrientationSheaf k h).obj y)) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.regLocusChartedSpace I
     letI := (𝒜.isNormalCoordinate_regLocusSlice h).chartedSpace
