@@ -12,14 +12,15 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 For a finite index type `ι`, the map `x ↦ Function.update (f x) i (g x)` is `C^n` as soon as
 both `f : E → ∀ i, F' i` and `g : E → F' i` are. Mathlib's `contDiff_update` covers only the
-dependence on the new value with the family fixed, and Tau Ceti's `ContDiff.update_self` only
-the case where `f` is the identity. The proofs go coordinatewise through `contDiffWithinAt_pi`,
-as those of `contDiff_update` and `ContDiff.update_self` do.
+dependence on the new value with the family fixed, and Tau Ceti's `ContDiff.update` covers only
+global smoothness. The proofs go coordinatewise through `contDiffWithinAt_pi`, as that of Tau
+Ceti's `ContDiff.update` goes through `contDiff_pi`.
 
 ## Main results
 
-* `ContDiffWithinAt.update`, `ContDiffAt.update`, `ContDiffOn.update`, `ContDiff.update`: the
-  update of a `C^n` family at one index by a `C^n` value is `C^n`.
+* `ContDiffWithinAt.update`, `ContDiffAt.update`, `ContDiffOn.update`: the update of a family at
+  one index by a value, both `C^n` within a set at a point, at a point, or on a set, is so too.
+  Tau Ceti's `ContDiff.update` is the global form.
 -/
 
 public section
@@ -57,11 +58,5 @@ theorem ContDiffOn.update (hf : ContDiffOn 𝕜 n f s) (i : ι) {g : E → F' i}
     (hg : ContDiffOn 𝕜 n g s) :
     ContDiffOn 𝕜 n (fun y ↦ update (f y) i (g y)) s :=
   fun y hy ↦ (hf y hy).update i (hg y hy)
-
-/-- Updating a `C^n` family, at one index, by a `C^n` value gives a `C^n` map. -/
-@[fun_prop]
-theorem ContDiff.update (hf : ContDiff 𝕜 n f) (i : ι) {g : E → F' i} (hg : ContDiff 𝕜 n g) :
-    ContDiff 𝕜 n fun y ↦ update (f y) i (g y) :=
-  contDiff_iff_contDiffAt.2 fun _ ↦ hf.contDiffAt.update i hg.contDiffAt
 
 end

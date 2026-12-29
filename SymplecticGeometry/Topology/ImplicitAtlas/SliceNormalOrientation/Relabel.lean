@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabelOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 

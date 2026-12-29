@@ -99,7 +99,8 @@ part adds these.
 - **Stratifications agree with the plan's for finite posets.** The plan asks
   for the upper preimages $X^{\ge s}$ to be open; Tau Ceti asks for the
   closed strata $X^{\le s}$ to be closed. For a finite poset these agree,
-  and `TauCeti.isStratification_iff_isOpen_preimage_Ici` says so. For an
+  and `TauCeti.isStratification_iff_isOpen_preimage_Ici`, in
+  `Topology/Stratification/CellLike.lean`, says so. For an
   infinite poset Tau Ceti's condition is the weaker one; the plan's atlases
   have finite posets, and `ERRATA.md` records the difference.
 - **The lines are ungraded.** A line $\mathfrak o_s$ is a free `ℤ`-module of
@@ -269,7 +270,7 @@ part adds these.
   at a point and the cycle built stratum by stratum, is a file of its own
   about manifolds, with no atlas. The quasi-isomorphism then reduces to it
   through the local description of the virtual complexes that *Virtual
-  fundamental class* proves for `VirtualCohomology.lean`, the input that
+  fundamental class* proves in `PartialComplex/Local.lean`, the input that
   Pardon's proof of Proposition 6.2.3 takes from §4.
 - **Products live with the virtual complexes.** The product of virtual
   complexes is about Tau Ceti's atlases, with no stratification, so it is in
@@ -331,8 +332,7 @@ part adds these.
 
 Under `Topology/ImplicitAtlas/`:
 
-- `CellLike/Orientation.lean`. `TauCeti.isStratification_iff_isOpen_preimage_Ici`;
-  the structure
+- `CellLike/Orientation.lean`. The structure
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
   over a commutative ring `k`,
   with fields `line : S → ModuleCat ℤ`, `free_line`, `finrank_line`,
@@ -485,9 +485,10 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
   orientation sheaves of manifolds with boundary; from
   `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean`, the virtual orientation
   sheaf, with local orientability for atlases with boundary over `k`; from
-  `VirtualCohomology.lean`, the purity of the virtual complexes, the
-  isomorphism of their degree-zero cohomology with $\mathfrak o_X$ and their
-  local description at a point; `IndexedChains`, its virtual complexes and
+  `VirtualCohomology.lean`, the purity of the virtual complexes and the
+  isomorphism of their degree-zero cohomology with $\mathfrak o_X$; from
+  `PartialComplex/Local.lean`, the local description of the partial
+  complexes at a point; `IndexedChains`, its virtual complexes and
   `virtualComplexWithSingularIso` (`VirtualComplex/Chains.lean`), for
   `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`; and the
   enlargement maps `virtualComplexEnlargeAt` and `virtualComplexEnlarge`

@@ -201,7 +201,7 @@ def thomCapMap (P : CirclePair.{u}) :
     ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
         (lineBundlePair.obj P) ⟶
       (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-        (base.obj P)).extend (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ))) :=
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ))) :=
   eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
     TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
       (thomCochain R P) (d_comp_thomCochain R P) ≫
@@ -260,7 +260,7 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
 
 /-- **The chains of the orbit pair, shifted against the cone.** The relative singular chains of the
 Borel pair $(B(Y), B(Y'))$ with coefficients in `R`, with chain degree $j$ read in cochain degree
-$-(j+1)$: extended first along `ComplexShape.embeddingDownNatAdd 2` (`2 = finrank ℝ (ULift ℂ)`)
+$-(j+1)$: extended first along `ComplexShape.embeddingDownAdd 2` (`2 = finrank ℝ (ULift ℂ)`)
 and then along `ComplexShape.embeddingUpIntLE 1`, as `circleChains.chainsFunctor` places the
 complexes of the cone `circleChains R`. -/
 -- Exposed so that its values are definitionally extensions of relative singular chains, the target
@@ -269,13 +269,13 @@ complexes of the cone `circleChains R`. -/
 @[expose]
 def baseChains : CirclePair.{u} ⥤ CochainComplex (ModuleCat.{u} R) ℤ :=
   base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R) ⋙
-    (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ))).extendFunctor _ ⋙
+    (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ))).extendFunctor _ ⋙
       (ComplexShape.embeddingUpIntLE 1).extendFunctor _
 
 theorem baseChains_obj (P : CirclePair.{u}) :
     (baseChains R).obj P = ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
       (ModuleCat.of R R)).obj (base.obj P)).extend
-        (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).extend
+        (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))).extend
           (ComplexShape.embeddingUpIntLE 1) :=
   (rfl)
 
@@ -523,8 +523,8 @@ theorem homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomolog
         (ModuleCat.of R R)).map (lineBundleZeroSection.app P) ≫ thomCapMap R P) m ≫
       ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
         (base.obj P)).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
-          ((ComplexShape.embeddingDownNatAdd_f _ j).trans (by omega))).hom =
+          (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))
+          ((ComplexShape.embeddingDownAdd_f _ j).trans (by omega))).hom =
     homologyMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) m ≫
       (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv (λ_ (ModuleCat.of R R)).hom
         (finrank ℝ (ULift.{u} ℂ)) j m h

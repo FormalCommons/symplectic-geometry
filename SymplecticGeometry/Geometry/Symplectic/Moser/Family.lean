@@ -477,7 +477,8 @@ theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq
     exists_contMDiff_diffeomorph_eq_timeDependentFlowOf_moserField hρ (fun q hq ↦ hρO hq) hc
   have hχ0 (p : P) (x : N) (h : ∀ s, Y p s x = 0) : χ p x = x := by
     rw [hχ]
-    exact timeDependentFlowOf_eq_self_of_forall_eq_zero ((hYp p).of_le (by simp)) h 0 1
+    exact timeDependentFlowOf_eq_self_of_forall_eq_zero
+      (fun _ ↦ ((hYp p).of_le (by simp)).contMDiffAt) h 0 1
   refine ⟨χ, hχC, ⟨C, hC, fun p x hx ↦ hχ0 p x fun s ↦ hYC p s x hx⟩,
     fun p x hx ↦ hχ0 p x (hY0 hx), ?_, fun p hp x hx hjet ↦ ?_⟩
   rotate_left
@@ -506,7 +507,7 @@ theorem exists_contMDiff_diffeomorph_fix_eventually_mpullback_eq_of_mextDeriv_eq
   obtain ⟨u, W, -, hW, hu, hKW, huW⟩ :=
     generalized_tube_lemma (hL.prod isCompact_Icc) hK hT fun q hq ↦ by
       rw [mem_ofPred_eq, timeDependentFlowOf_eq_self_of_forall_eq_zero
-        ((hYp _).of_le (by simp)) (hY0 (hβK _ hq.1.1 _ hq.2)) 0 q.1.2]
+        (fun _ ↦ ((hYp _).of_le (by simp)).contMDiffAt) (hY0 (hβK _ hq.1.1 _ hq.2)) 0 q.1.2]
       exact hKS hq
   filter_upwards [hW.mem_nhdsSet.2 hKW] with x hx p hp
   -- For this `p`, `Y p` is the Moser field of the segment `ω₀ + s (σ_p - ω₀)`, with the

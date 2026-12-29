@@ -238,7 +238,7 @@ theorem exists_pos_injOn_and_isMaximalTotallyReal_of_near_piOfRealCLM
   obtain ⟨ε₁, hε₁, hrad⟩ := exists_pos_isMaximalTotallyReal_range_of_continuousOn hB
     (continuousOn_const (c := A))
     (fun x hx ↦ ((hJc x hx).comp A.continuous.continuousAt).continuousWithinAt)
-    (fun _ _ ↦ hA) hJA hJ
+    hJA hJ
   -- A radius `η` on the values that keeps `J` within `ε₁` of its values at the real points.
   obtain ⟨η, hη, hJη⟩ := Metric.mem_uniformity_dist.1
     ((hB.image A.continuous).uniformContinuousAt_of_continuousAt J

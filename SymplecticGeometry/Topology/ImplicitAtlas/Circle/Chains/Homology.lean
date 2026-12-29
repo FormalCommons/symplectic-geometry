@@ -10,7 +10,7 @@ import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.QuasiIso
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ShortExact
-import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+import TauCeti.Algebra.Homology.Embedding.Add
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
 
 /-!
@@ -95,7 +95,7 @@ def baseChainsHomologyIso (j : ℕ) :
       base ⋙ TopPair.singularHomologyFunctor (ModuleCat.of R R) j :=
   Functor.isoWhiskerLeft (base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
       (ModuleCat.of R R) ⋙
-        (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ))).extendFunctor _)
+        (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ))).extendFunctor _)
       ((ComplexShape.embeddingUpIntLE 1).extendFunctorCompHomologyFunctorIso _
         (j := j + finrank ℝ (ULift.{u} ℂ)) (by
           simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
@@ -103,8 +103,8 @@ def baseChainsHomologyIso (j : ℕ) :
     Functor.isoWhiskerLeft (base ⋙ (TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
       (ModuleCat.of R R))
       (ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso
-        (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ))) _
-        (ComplexShape.embeddingDownNatAdd_f _ j)) ≪≫
+        (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ))) _
+        (ComplexShape.embeddingDownAdd_f _ j)) ≪≫
     Functor.isoWhiskerLeft base
       (eqToIso (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm)
 
@@ -113,24 +113,24 @@ def baseChainsHomologyIso (j : ℕ) :
 -- `Category.comp_id` then no longer apply, so `simp` would stop cancelling it against the
 -- component of the inverse.
 /-- The component of `baseChainsHomologyIso` at a circle pair: the homology isomorphism of the
-extension along `embeddingUpIntLE 1`, then that of the extension along `embeddingDownNatAdd`, then
+extension along `embeddingUpIntLE 1`, then that of the extension along `embeddingDownAdd`, then
 the identification of the homology of the singular chain complex with singular homology. -/
 theorem baseChainsHomologyIso_hom_app (j : ℕ) (P : CirclePair.{u}) :
     Eq (α := (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-          (base.obj P)).extend (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).extend
+          (base.obj P)).extend (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))).extend
             (ComplexShape.embeddingUpIntLE 1)).homology (-((j : ℤ) + 1)) ⟶
         (TopPair.singularHomologyFunctor (ModuleCat.of R R) j).obj (base.obj P))
       ((baseChainsHomologyIso R j).hom.app P)
       ((((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extend
-            (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).extendHomologyIso
+            (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))).extendHomologyIso
           (ComplexShape.embeddingUpIntLE 1) (j := j + finrank ℝ (ULift.{u} ℂ)) (by
             simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
             ring)).hom ≫
         ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extendHomologyIso
-            (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
-            (ComplexShape.embeddingDownNatAdd_f _ j)).hom ≫
+            (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))
+            (ComplexShape.embeddingDownAdd_f _ j)).hom ≫
         eqToHom (Functor.congr_obj
           (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm
           (base.obj P))) := by
@@ -179,7 +179,7 @@ private theorem isZero_baseChains_obj_X (P : CirclePair.{u}) {n : ℤ} (hn : 0 �
   rw [baseChains_obj]
   by_cases h : ∃ k, (ComplexShape.embeddingUpIntLE 1).f k = n
   · obtain ⟨k, rfl⟩ := h
-    refine (extendXIso _ _ rfl).isZero_iff.2 (isZero_extend_embeddingDownNatAdd_X _ ?_)
+    refine (extendXIso _ _ rfl).isZero_iff.2 (isZero_extend_embeddingDownAdd_X _ ?_)
     simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'] at hn ⊢
     omega
   · exact isZero_extend_X _ _ _ fun k hk ↦ h ⟨k, hk⟩

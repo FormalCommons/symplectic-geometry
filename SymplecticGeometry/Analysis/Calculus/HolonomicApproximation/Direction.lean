@@ -8,7 +8,7 @@ module
 public import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Translate
 import Mathlib.Geometry.Manifold.PartitionOfUnity
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Pi
+import TauCeti.Analysis.Calculus.ContDiff.Pi
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic

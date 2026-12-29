@@ -25,14 +25,12 @@ for every character `χ`:
 
 * the complex and real inner products of `ℂ`
   (`TauCeti.CharacterLine.instInnerProductSpaceComplex`,
-  `TauCeti.CharacterLine.instInnerProductSpaceReal`), whose normed space structures are Tau Ceti's
-  `TauCeti.CharacterLine.instNormedSpaceComplex` and `TauCeti.CharacterLine.instNormedSpaceReal`,
+  Tau Ceti's `TauCeti.CharacterLine.instInnerProductSpaceReal`), whose normed space structures
+  are Tau Ceti's `TauCeti.CharacterLine.instNormedSpaceComplex` and
+  `TauCeti.CharacterLine.instNormedSpaceReal`,
   and the real inner product as the real part of the complex one
   (`TauCeti.CharacterLine.real_inner_eq_re_inner`);
-* the real dimension two (`TauCeti.CharacterLine.finrank_real_eq_two`), and the complex dimension
-  one as a `Fact`;
-* the isometric action of `G` (`TauCeti.CharacterLine.instIsIsometricSMul`), since `χ` takes its
-  values in the unit circle, and its commutation with real scalars;
+* the complex dimension one as a `Fact`;
 * Tau Ceti's identification `TauCeti.CharacterLine.toComplex` with `ℂ` as a complex linear
   isometry equivalence, `TauCeti.CharacterLine.toComplexLIE`, and with its scalars restricted to
   `ℝ`, `TauCeti.CharacterLine.toComplexReal`; the norm and the Hermitian inner product through
@@ -83,9 +81,6 @@ variable {G : Type} [Group G] [TopologicalSpace G] (χ : G →ₜ* Circle)
 instance instInnerProductSpaceComplex : InnerProductSpace ℂ (CharacterLine χ) :=
   inferInstanceAs (InnerProductSpace ℂ ℂ)
 
-instance instInnerProductSpaceReal : InnerProductSpace ℝ (CharacterLine χ) :=
-  inferInstanceAs (InnerProductSpace ℝ ℂ)
-
 example : (instInnerProductSpaceComplex χ).toNormedSpace = instNormedSpaceComplex χ := rfl
 
 example : (instInnerProductSpaceReal χ).toNormedSpace = instNormedSpaceReal χ := rfl
@@ -102,10 +97,6 @@ theorem real_inner_eq_re_inner (u w : CharacterLine χ) : inner ℝ u w = (inner
 /-- The line of a character has complex dimension one, as a `Fact` for instance arguments. -/
 instance instFactFinrankEqOne : Fact (finrank ℂ (CharacterLine χ) = 1) :=
   ⟨finrank_eq_one χ⟩
-
-/-- The line of a character has real dimension two. -/
-theorem finrank_real_eq_two : finrank ℝ (CharacterLine χ) = 2 :=
-  SymplecticGeometry.finrank_real_eq_two_of_finrank_complex_eq_one (finrank_eq_one χ)
 
 /- The action of `G` through `χ`, rather than an action through the `ℂ`-module structure, such
 as Mathlib's `Circle.instDistribMulAction` when `G = Circle`. -/
@@ -131,13 +122,6 @@ is the one through `ψ`. -/
 example (ψ : Circle →ₜ* Circle) (g : Circle) (u w : CharacterLine ψ) :
     g • (u + w) = (ψ g : ℂ) • u + (ψ g : ℂ) • w := by
   rw [smul_add, smul_def, smul_def]
-
-instance instSMulCommClassReal : SMulCommClass G ℝ (CharacterLine χ) where
-  smul_comm g c w := by rw [smul_def, smul_def, smul_comm]
-
-instance instIsIsometricSMul : IsIsometricSMul G (CharacterLine χ) where
-  isometry_smul g := AddMonoidHomClass.isometry_of_norm (DistribSMul.toAddMonoidHom _ g)
-    fun w ↦ by rw [DistribSMul.toAddMonoidHom_apply, smul_def, norm_smul, Circle.norm_coe, one_mul]
 
 /-- The line of a character as `ℂ`, as a complex linear isometry equivalence. As a continuous
 linear equivalence it is Tau Ceti's `TauCeti.CharacterLine.toComplex`

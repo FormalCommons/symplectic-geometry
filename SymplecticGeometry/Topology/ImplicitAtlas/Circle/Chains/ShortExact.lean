@@ -199,7 +199,7 @@ theorem baseChains_map_sndPairHom_comp_map_fstPairHom :
     (baseChains R).map (sndPairHom P) ≫ (baseChains R).map (fstPairHom P) = 0 :=
   (((ShortComplex.mk _ _ (TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero
     (ModuleCat.of R R) (range_fst_base_map P).subset)).map
-    ((ComplexShape.embeddingDownNatAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctor _)).map
+    ((ComplexShape.embeddingDownAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctor _)).map
       ((ComplexShape.embeddingUpIntLE 1).extendFunctor _)).zero
 
 /-- **Short exact sequence of the chains of the orbit pairs.** For a circle pair `P` with pair

@@ -143,26 +143,32 @@ theorem isEmpty_regLocusSlice_boundaryAtlas_of_eq_zero {I J : Finset A} (h : I �
 /-- **The inclusion of the slices.** For `I ⊆ J`, the inclusion `j_J`, restricted to the slice of
 the boundary atlas, as a continuous map into the slice `regLocusSlice h ⊆ X_J^reg` of `𝒜`
 (`mem_regLocusSlice_boundaryAtlas_iff`). -/
-def regLocusSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h, 𝒜.regLocusSlice h) where
-  toFun y := ⟨𝒜.regLocusBoundaryAtlasInclusion J y,
-    𝒜.mem_regLocusSlice_boundaryAtlas_iff.1 y.property⟩
-  continuous_toFun := ((𝒜.regLocusBoundaryAtlasInclusion J).continuous.comp
-    continuous_subtypeVal).subtype_mk _
+noncomputable def regLocusSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h, 𝒜.regLocusSlice h) :=
+  (𝒜.regLocusBoundaryAtlasInclusion J).restrictMapsTo
+    (mapsTo_iff_subset_preimage.2 (𝒜.regLocusSlice_boundaryAtlas h).subset)
+
+/-- The inclusion of the slices is the restriction `ContinuousMap.restrictMapsTo` of `j_J`. -/
+theorem regLocusSliceBoundaryAtlasInclusion_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regLocusSliceBoundaryAtlasInclusion h =
+      (𝒜.regLocusBoundaryAtlasInclusion J).restrictMapsTo
+        (mapsTo_iff_subset_preimage.2 (𝒜.regLocusSlice_boundaryAtlas h).subset) :=
+  (rfl)
 
 @[simp]
 theorem coe_regLocusSliceBoundaryAtlasInclusion_apply {I J : Finset A} (h : I ⊆ J)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice h) :
     (𝒜.regLocusSliceBoundaryAtlasInclusion h y : 𝒜.regLocus J) =
-      𝒜.regLocusBoundaryAtlasInclusion J y :=
-  (rfl)
+      𝒜.regLocusBoundaryAtlasInclusion J y := by
+  rw [regLocusSliceBoundaryAtlasInclusion_def, ContinuousMap.coe_restrictMapsTo_apply]
 
 /-- The inclusion of the slice of the boundary atlas into that of `𝒜` is a topological
 embedding, as `j_J` is (`isEmbedding_regLocusBoundaryAtlasInclusion`). -/
 theorem isEmbedding_regLocusSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
-    IsEmbedding (𝒜.regLocusSliceBoundaryAtlasInclusion h) :=
-  ((𝒜.isEmbedding_regLocusBoundaryAtlasInclusion J).comp IsEmbedding.subtypeVal).codRestrict _
-    fun y ↦ 𝒜.mem_regLocusSlice_boundaryAtlas_iff.1 y.property
+    IsEmbedding (𝒜.regLocusSliceBoundaryAtlasInclusion h) := by
+  rw [regLocusSliceBoundaryAtlasInclusion_def]
+  exact ContinuousMap.isEmbedding_restrictMapsTo
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion J) _
 
 /-- The range of the inclusion of the slice of the boundary atlas into the slice of `𝒜` is the
 set of points of the slice that lie in the range of `j_J`. -/
@@ -244,26 +250,33 @@ theorem isEmpty_regZeroSetSlice_boundaryAtlas_of_eq_zero {I J : Finset A} (h : I
 `regZeroSetBoundaryAtlasInclusion J`, restricted to the part of the regular zero set of the
 boundary atlas over its regular locus at `I`, as a continuous map into the part
 `regZeroSetSlice h` of `𝒜` (`mem_regZeroSetSlice_boundaryAtlas_iff`). -/
-def regZeroSetSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
-    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h, 𝒜.regZeroSetSlice h) where
-  toFun z := ⟨𝒜.regZeroSetBoundaryAtlasInclusion J z,
-    𝒜.mem_regZeroSetSlice_boundaryAtlas_iff.1 z.property⟩
-  continuous_toFun := ((𝒜.regZeroSetBoundaryAtlasInclusion J).continuous.comp
-    continuous_subtypeVal).subtype_mk _
+noncomputable def regZeroSetSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
+    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h, 𝒜.regZeroSetSlice h) :=
+  (𝒜.regZeroSetBoundaryAtlasInclusion J).restrictMapsTo
+    (mapsTo_iff_subset_preimage.2 (𝒜.regZeroSetSlice_boundaryAtlas h).subset)
+
+/-- The inclusion of the parts `W_IJ` is the restriction `ContinuousMap.restrictMapsTo` of
+`regZeroSetBoundaryAtlasInclusion J`. -/
+theorem regZeroSetSliceBoundaryAtlasInclusion_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regZeroSetSliceBoundaryAtlasInclusion h =
+      (𝒜.regZeroSetBoundaryAtlasInclusion J).restrictMapsTo
+        (mapsTo_iff_subset_preimage.2 (𝒜.regZeroSetSlice_boundaryAtlas h).subset) :=
+  (rfl)
 
 @[simp]
 theorem coe_regZeroSetSliceBoundaryAtlasInclusion_apply {I J : Finset A} (h : I ⊆ J)
     (z : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h) :
     (𝒜.regZeroSetSliceBoundaryAtlasInclusion h z : 𝒜.regZeroSet J) =
-      𝒜.regZeroSetBoundaryAtlasInclusion J z :=
-  (rfl)
+      𝒜.regZeroSetBoundaryAtlasInclusion J z := by
+  rw [regZeroSetSliceBoundaryAtlasInclusion_def, ContinuousMap.coe_restrictMapsTo_apply]
 
 /-- The inclusion of the parts `W_IJ` is a topological embedding, as
 `regZeroSetBoundaryAtlasInclusion J` is (`isEmbedding_regZeroSetBoundaryAtlasInclusion`). -/
 theorem isEmbedding_regZeroSetSliceBoundaryAtlasInclusion {I J : Finset A} (h : I ⊆ J) :
-    IsEmbedding (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) :=
-  ((𝒜.isEmbedding_regZeroSetBoundaryAtlasInclusion J).comp IsEmbedding.subtypeVal).codRestrict _
-    fun z ↦ 𝒜.mem_regZeroSetSlice_boundaryAtlas_iff.1 z.property
+    IsEmbedding (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) := by
+  rw [regZeroSetSliceBoundaryAtlasInclusion_def]
+  exact ContinuousMap.isEmbedding_restrictMapsTo
+    (𝒜.isEmbedding_regZeroSetBoundaryAtlasInclusion J) _
 
 /-- The inclusions of the parts `W_IJ` and of the slices commute with the inclusions
 `regZeroSetSliceInclusion h` of the parts `W_IJ` into the slices. -/

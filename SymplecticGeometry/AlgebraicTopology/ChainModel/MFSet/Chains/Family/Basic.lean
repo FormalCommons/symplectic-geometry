@@ -76,6 +76,9 @@ of the continuous map; `SymplecticGeometry.MFSet.CellMapFamily.postcomp` becomes
 * `SymplecticGeometry.MFSet.Family.chains`: the complex of chains with coefficients in a
   commutative ring `R`, with differential `SymplecticGeometry.MFSet.Family.chainsD` and summand
   inclusions `SymplecticGeometry.MFSet.Family.chainsLof`.
+* `SymplecticGeometry.MFSet.Family.chainsHom`: the base change to `R` of
+  `SymplecticGeometry.MFSet.Family.intChainComplexHom`, through which the maps of chains over `R`
+  of morphisms of families are defined.
 * `SymplecticGeometry.MFSet.Family.Hom`: a morphism of families over an MF-set, with
   `SymplecticGeometry.MFSet.Family.Hom.id` and `SymplecticGeometry.MFSet.Family.Hom.comp`, and the
   category of families over an MF-set whose types live in one universe.
@@ -814,6 +817,74 @@ theorem baseChange_chainsLof {n m : ℕ} (L : F.intChains n →ₗ[ℤ] G.intCha
 
 end BaseChange
 
+section ChainsHom
+
+variable {Z : MFSet.{u}} {G : Family.{u, v} Z}
+
+variable (R) in
+/-- The map of complexes of chains over a commutative ring `R` given in each degree `n` by the
+base change to `R` of a linear map `φ n : F.intChains n →ₗ[ℤ] G.intChains n` that commutes with
+the differentials: the image of `SymplecticGeometry.MFSet.Family.intChainComplexHom φ hφ` under
+`ModuleCat.baseChange`. -/
+@[expose]
+def chainsHom (φ : ∀ n, F.intChains n →ₗ[ℤ] G.intChains n)
+    (hφ : ∀ n, G.intDifferential n ∘ₗ φ (n + 1) = φ n ∘ₗ F.intDifferential n) :
+    F.chains R ⟶ G.chains R :=
+  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexHom φ hφ)
+
+variable (R) in
+/-- `SymplecticGeometry.MFSet.Family.chainsHom` unfolded. -/
+theorem chainsHom_def (φ : ∀ n, F.intChains n →ₗ[ℤ] G.intChains n)
+    (hφ : ∀ n, G.intDifferential n ∘ₗ φ (n + 1) = φ n ∘ₗ F.intDifferential n) :
+    chainsHom R φ hφ =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexHom φ hφ) :=
+  (rfl)
+
+variable (R) in
+/-- The map of complexes `SymplecticGeometry.MFSet.Family.chainsHom R φ hφ` is, in degree `n`,
+the base change of `φ n` to `R`. -/
+@[simp]
+theorem chainsHom_f (φ : ∀ n, F.intChains n →ₗ[ℤ] G.intChains n)
+    (hφ : ∀ n, G.intDifferential n ∘ₗ φ (n + 1) = φ n ∘ₗ F.intDifferential n) (n : ℕ) :
+    (chainsHom R φ hφ).f n = ModuleCat.ofHom ((φ n).baseChange R) := by
+  rw [chainsHom_def, Functor.mapHomologicalComplex_map_f, intChainComplexHom_f,
+    ModuleCat.baseChange_map_ofHom]
+
+/-- The map of complexes `SymplecticGeometry.MFSet.Family.chainsHom R φ hφ` sends `r ⊗ z` in the
+summand of a generator `g` of degree `n` to `r ⊗ φ n (intChainsLof g z)`. -/
+theorem chainsHom_f_chainsLof_tmul (φ : ∀ n, F.intChains n →ₗ[ℤ] G.intChains n)
+    (hφ : ∀ n, G.intDifferential n ∘ₗ φ (n + 1) = φ n ∘ₗ F.intDifferential n) {n : ℕ}
+    (g : F.Generator n) (r : R) (z : (Y.cell g.idx).orientation ⊤) :
+    ((chainsHom R φ hφ).f n).hom (chainsLof R g (r ⊗ₜ z)) = r ⊗ₜ φ n (F.intChainsLof g z) := by
+  rw [chainsHom_f, ModuleCat.hom_ofHom, chainsLof_tmul, LinearMap.baseChange_tmul]
+
+variable (F R) in
+/-- The map of complexes `SymplecticGeometry.MFSet.Family.chainsHom` given in each degree by the
+identity is the identity. -/
+@[simp]
+theorem chainsHom_id :
+    chainsHom R (fun n => LinearMap.id) (fun n => by
+      rw [LinearMap.comp_id, LinearMap.id_comp]) = 𝟙 (F.chains R) := by
+  ext n : 1
+  simp
+
+variable (R) in
+/-- The composite of the maps of complexes `SymplecticGeometry.MFSet.Family.chainsHom` given by
+`φ` and by `ψ` is the map of complexes given in each degree `n` by `ψ n ∘ₗ φ n`. -/
+@[reassoc]
+theorem chainsHom_comp {W : MFSet.{u}} {H : Family.{u, v} W}
+    (φ : ∀ n, F.intChains n →ₗ[ℤ] G.intChains n)
+    (hφ : ∀ n, G.intDifferential n ∘ₗ φ (n + 1) = φ n ∘ₗ F.intDifferential n)
+    (ψ : ∀ n, G.intChains n →ₗ[ℤ] H.intChains n)
+    (hψ : ∀ n, H.intDifferential n ∘ₗ ψ (n + 1) = ψ n ∘ₗ G.intDifferential n) :
+    chainsHom R φ hφ ≫ chainsHom R ψ hψ =
+      chainsHom R (fun n => ψ n ∘ₗ φ n) (fun n => by
+        rw [← LinearMap.comp_assoc, hψ, LinearMap.comp_assoc, hφ, LinearMap.comp_assoc]) := by
+  ext n : 1
+  simp [LinearMap.baseChange_comp]
+
+end ChainsHom
+
 /-- Two morphisms out of the chains over `R` of degree `n` agree when they agree on the summand of
 every generator. -/
 @[ext]
@@ -884,6 +955,22 @@ theorem chainsLof_eq_of_idx_eq {n : ℕ} {g g' : F.Generator n} (hidx : g.idx = 
   rw [← baseChange_comp_chainsLof LinearMap.id
       (LinearMap.ext (F.intChainsLof_eq_of_idx_eq hidx hval)),
     LinearMap.baseChange_id, LinearMap.id_comp]
+
+/-- Let `g` and `g'` be generators with equal indices whose elements agree through the cast along
+that equality, and let `z` and `z'` be orientations of the top strata of their cells such that the
+transport `PLCell.Iso.orientationEquiv` along the isomorphism `eqToHom` of the cells sends `z` to
+`z'`. Then the summand over `R` of `g` at `r ⊗ k • z` is `k` times the summand of `g'` at `r ⊗ z'`.
+For cells that are standard simplices, `z` and `z'` may be the standard generators
+(`PLCell.Iso.orientationEquiv_eqToHom_simplex_stdSimplexOrientation`). -/
+theorem chainsLof_tmul_zsmul_of_idx_eq {n : ℕ} {g g' : F.Generator n} (hidx : g.idx = g'.idx)
+    (hval : _root_.cast (congrArg F.obj hidx) g.val = g'.val)
+    {z : (Y.cell g.idx).orientation ⊤} {z' : (Y.cell g'.idx).orientation ⊤}
+    (hz : PLCell.Iso.orientationEquiv (eqToHom (congrArg Y.cell hidx) : Y.cell g.idx ⟶ _)
+      (PLCell.Iso.idxIso _).map_top z = z') (r : R) (k : ℤ) :
+    chainsLof R g (r ⊗ₜ (k • z)) = k • chainsLof R g' (r ⊗ₜ z') := by
+  rw [chainsLof_eq_of_idx_eq hidx hval, LinearMap.comp_apply, LinearMap.baseChange_tmul,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul, hz, TensorProduct.tmul_smul,
+    LinearMap.map_smul_of_tower]
 
 end Chains
 
@@ -1202,18 +1289,26 @@ variable {R : Type w} [CommRing R]
 
 variable (R) in
 /-- The map of chains over `R` induced by a morphism of families `φ : F ⟶ G`: the base change to
-`R` of `SymplecticGeometry.MFSet.Family.intChainComplexMap`, its image under
-`ModuleCat.baseChange`. -/
+`R` of `SymplecticGeometry.MFSet.Family.intChainComplexMap`, that is,
+`SymplecticGeometry.MFSet.Family.chainsHom` for the maps of chains
+`SymplecticGeometry.MFSet.Family.intChainsMap`. -/
 @[expose]
 def chainsMap (φ : F ⟶ G) : F.chains R ⟶ G.chains R :=
-  ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexMap φ)
+  chainsHom R (intChainsMap φ) (intDifferential_comp_intChainsMap φ)
 
 variable (R) in
 /-- `SymplecticGeometry.MFSet.Family.chainsMap` unfolded. -/
 theorem chainsMap_def (φ : F ⟶ G) :
-    chainsMap R φ = ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map
-      (intChainComplexMap φ) :=
+    chainsMap R φ = chainsHom R (intChainsMap φ) (intDifferential_comp_intChainsMap φ) :=
   (rfl)
+
+variable (R) in
+/-- The map of chains over `R` induced by a morphism of families `φ` is the base change to `R` of
+`SymplecticGeometry.MFSet.Family.intChainComplexMap φ`, its image under `ModuleCat.baseChange`. -/
+theorem chainsMap_eq_map (φ : F ⟶ G) :
+    chainsMap R φ =
+      ((ModuleCat.baseChange ℤ R).mapHomologicalComplex _).map (intChainComplexMap φ) := by
+  rw [chainsMap_def, chainsHom_def, intChainComplexMap_def]
 
 variable (R) in
 /-- The map of chains over `R` induced by `φ`, in degree `n`, is the base change of
@@ -1221,8 +1316,7 @@ variable (R) in
 @[simp]
 theorem chainsMap_f (φ : F ⟶ G) (n : ℕ) :
     (chainsMap R φ).f n = ModuleCat.ofHom ((intChainsMap φ n).baseChange R) := by
-  rw [chainsMap_def, Functor.mapHomologicalComplex_map_f, intChainComplexMap_f,
-    ModuleCat.baseChange_map_ofHom]
+  rw [chainsMap_def, chainsHom_f]
 
 /-- The map of chains over `R` induced by a morphism of families `φ` on an element `x` is the base
 change of the map of chains over `ℤ` at `x`. -/
@@ -1253,10 +1347,9 @@ variable (F R) in
 /-- The map of chains over `R` induced by the identity morphism is the identity. -/
 @[simp]
 theorem chainsMap_id : chainsMap R (𝟙 F) = 𝟙 (F.chains R) := by
-  rw [chainsMap_def, intChainComplexMap_id, CategoryTheory.Functor.map_id]
-  -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
-  rfl
+  rw [chainsMap_def, ← chainsHom_id F R]
+  congr 1
+  exact funext (intChainsMap_categoryId F)
 
 variable (R) in
 /-- The map of chains over `R` induced by a composite of morphisms of families is the composite of
@@ -1264,10 +1357,9 @@ the maps of chains. -/
 @[simp, reassoc]
 theorem chainsMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
     chainsMap R (φ ≫ ψ) = chainsMap R φ ≫ chainsMap R ψ := by
-  rw [chainsMap_def, intChainComplexMap_comp, CategoryTheory.Functor.map_comp]
-  -- The chains over `R` are the image of the chains over `ℤ`
-  -- (`chains_eq_mapHomologicalComplex`), by definition.
-  rfl
+  rw [chainsMap_def, chainsMap_def, chainsMap_def, chainsHom_comp]
+  congr 1
+  exact funext (intChainsMap_categoryComp φ ψ)
 
 variable (F R) in
 /-- The map of chains over `R` induced by the identity morphism

@@ -37,7 +37,6 @@ stratum homotopy of the Maslov index for paths moves the ends of a path in this 
 
 ## Main results
 
-* `Path.Homotopic.homotopicWith`: a homotopy with fixed ends is a homotopy through loops.
 * `Path.Homotopic.toCircle`: loops homotopic with fixed ends are freely homotopic as maps from
   the circle.
 * `Path.Homotopic.nullhomotopic_toCircle`: a loop homotopic to the constant loop is
@@ -71,13 +70,6 @@ open scoped unitInterval
 namespace Path.Homotopic
 
 variable {X : Type*} [TopologicalSpace X] {x : X}
-
-/-- Loops at `x` that are homotopic with fixed ends are homotopic through loops: a homotopy
-relative to the ends keeps every intermediate map closed. -/
-theorem homotopicWith {γ γ' : Path x x} (h : γ.Homotopic γ') :
-    γ.toContinuousMap.HomotopicWith γ'.toContinuousMap fun p ↦ p 0 = p 1 := by
-  obtain ⟨F⟩ := h
-  exact ⟨{ toHomotopy := F.toHomotopy, prop' := fun s ↦ by simp }⟩
 
 /-- Loops at `x` that are homotopic with fixed ends are freely homotopic as maps from the circle
 (`Path.toCircle`). -/

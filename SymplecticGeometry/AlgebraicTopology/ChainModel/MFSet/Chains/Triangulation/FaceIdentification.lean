@@ -31,11 +31,7 @@ chain maps of the inclusion of vertices (`SymplecticGeometry.PLCell.map_fundamen
 and of `τ.vertexEquiv i s` (`SymplecticGeometry.PLCell.Iso.map_fundamentalChain`), which is
 increasing on the simplices of the face as `τ` is ordered. On each simplex of the face the two
 summands agree
-(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`). The proof follows
-the same two steps as `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso` and
-`SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_val`, which carry fundamental simplicial
-chains along isomorphisms of cells and inclusions of faces, on simplicial chains in place of
-singular ones.
+(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`).
 
 ## Main results
 
@@ -107,8 +103,13 @@ private theorem simplicialToIntChains_comp_map_faceVertexEmb (hτ : τ.IsOrdered
       Finset.map_eq_image]
   have hc : (atOne ρ : (τ.cell i).CylinderIdx) ≤ interval s :=
     atOne_le_interval_iff.mpr (hρv ▸ (mem_face_triangulation_K_iff _).mp c.val.prop)
-  have hpre : facePreimage ρ.val (atOne_le_interval_iff.mp hc) = c.val :=
-    Subtype.ext (by rw [coe_facePreimage, hρv, Finset.preimage_map])
+  have hpre : facePreimage ρ.val (atOne_le_interval_iff.mp hc) = c.val := by
+    -- `ρ.val` also occurs in the type of the membership proof, so that proof is
+    -- generalized before `ρ.val` is rewritten to the image of `c`.
+    generalize atOne_le_interval_iff.mp hc = h
+    revert h
+    rw [hρv]
+    exact facePreimage_map_coe _
   have hmono : StrictMonoOn (τ.vertexEquiv i s)
       ((facePreimage ρ.val (atOne_le_interval_iff.mp hc)).val : Set _) := by
     rw [hpre]
@@ -119,10 +120,7 @@ private theorem simplicialToIntChains_comp_map_faceVertexEmb (hτ : τ.IsOrdered
       rw [hpre, Iso.faceOrderIso_apply_val, RealizationCell.map_face,
         TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply, hg,
         Finset.map_eq_image, Equiv.coe_toEmbedding])
-  have hdim : ∀ {j : Y.ι} (σ : Face (τ.cell j).triangulation.K), σ.val.card = n + 1 →
-      (S.cell (a.idx j σ)).dim ⊤ = n := fun σ hσ =>
-    (a.dim_top_cell_idx _ σ).trans (Nat.sub_eq_of_eq_add hσ)
-  have hn := hdim _ (himg ▸ (c.map g h2.injOn).prop)
+  have hn := a.dim_top_cell_idx_of_card_eq _ (himg ▸ (c.map g h2.injOn).prop)
   -- The summands of a generator at two equal simplices agree.
   have heq : ∀ (σ σ' : Face (τ.cell (Y.faceIdx i s)).triangulation.K) (_ : σ = σ')
       (hσ : (S.cell (a.idx _ σ)).dim ⊤ = n) (hσ' : (S.cell (a.idx _ σ')).dim ⊤ = n),
@@ -132,8 +130,9 @@ private theorem simplicialToIntChains_comp_map_faceVertexEmb (hτ : τ.IsOrdered
           ((a.iso _ σ').orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
     rintro σ _ rfl _ _
     rfl
-  rw [← intChainsLof_mk_app_faceOrderIso φ i s hc hmono hn (hdim _ (c.map f h1.injOn).prop) x,
-    heq _ _ himg hn (hdim _ (c.map g h2.injOn).prop)]
+  rw [← intChainsLof_mk_app_faceOrderIso φ i s hc hmono hn
+      (a.dim_top_cell_idx_of_card_eq _ (c.map f h1.injOn).prop) x,
+    heq _ _ himg hn (a.dim_top_cell_idx_of_card_eq _ (c.map g h2.injOn).prop)]
 
 /-- **The summands of one generator along a face identification.** Let `τ` be ordered, and `s` a
 stratum of `τ.cell i` of dimension `n`. The summands of the generator `(i, x)` along `φ` on the

@@ -224,7 +224,7 @@ theorem omegaLimit_globalFlow_subset_union_unstableSet {X : (x : M) → TangentS
   -- The backward orbit of `y` under `Φ` stays above `a`, where `Y = X`, so it is also the
   -- backward orbit of `y` under `Ψ`.
   have heq (t : ℝ) (ht : t ≤ 0) : Ψ t y = Φ t y := by
-    have h := flowOf_eq_of_eqOn (U := {x | a < g x}) hY hX
+    have h := hY.contMDiffOn.flowOf_eq_of_eqOn (U := {x | a < g x}) (w := X)
       (isOpen_lt continuous_const hg.continuous) (fun x hx ↦ (hYX x hx).symm)
       (hYc.mem_flowDomain t y) ?_
     · simpa only [flowOf_eq_globalFlow hY hYc, flowOf_eq_globalFlow hX hXc] using h.2

@@ -182,7 +182,8 @@ theorem fderiv_timeDependentFlowOf_eq_dysonSeriesLeft
       (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ' s u) (by simp)
     simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_coe, PartialEquiv.refl_symm,
       modelWithCornersSelf_coe, range_id, VectorField.mpullbackWithin_univ,
-      VectorField.mpullback_id, timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ',
+      VectorField.mpullback_id,
+      timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt) hγ',
       Function.id_comp, mfderiv_eq_fderiv] at h
     -- The tangent spaces of `E` are `E` by definition, which identifies the two types of `h`.
     exact h

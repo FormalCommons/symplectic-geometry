@@ -144,7 +144,7 @@ theorem _root_.IsMIntegralCurveOn.flowOf_sub_eq [T2Space M] [IsManifold I 1 M]
     (hv : ContMDiff I I.tangent 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
     (hγ : IsMIntegralCurveOn γ v (Ioo a b)) (ht₀ : t₀ ∈ Ioo a b) (ht : t ∈ Ioo a b) :
     flowOf v (t - t₀) (γ t₀) = γ t := by
-  rw [flowOf_apply, (hγ.comp_add_Ioo t₀).eqOn_maximalIntegralCurve hv
+  rw [flowOf_apply, (hγ.comp_add_Ioo t₀).eqOn_maximalIntegralCurve (fun _ _ ↦ hv _)
     ⟨by linarith [ht₀.1], by linarith [ht₀.2]⟩ (by simp) ⟨by linarith [ht.1], by linarith [ht.2]⟩]
   simp
 
@@ -174,12 +174,14 @@ theorem _root_.IsMIntegralCurveOn.flowOf_eq_of_Ici [T2Space M] [IsManifold I 1 M
   -- From `γ b`, the maximal trajectory is `γ` shifted by `b`.
   have htb' : (t - ε / 2, flowOf v (ε / 2) (γ 0)) ∈ flowDomain v := by
     rw [hγb, mem_flowDomain]
-    exact hγ.Ioi_subset_maximalIntegralCurveInterval_of_Ici hb (by rw [mem_Ioi]; linarith)
+    exact (hγ.mono Ioi_subset_Ici_self).Ioi_sub_subset_maximalIntegralCurveInterval hb
+      (by rw [mem_Ioi]; linarith)
   obtain ⟨hmem, hadd⟩ := flowOf_add hv (hsub ⟨hb.le, le_rfl⟩) htb'
   rw [add_sub_cancel] at hmem hadd
   refine ⟨hmem, ?_⟩
   rw [← hadd, hγb, flowOf_apply,
-    hγ.eqOn_maximalIntegralCurve_Ici hv hb (by rw [mem_Ioi]; linarith)]
+    (hγ.mono Ioi_subset_Ici_self).eqOn_maximalIntegralCurve_Ici_zero (fun _ _ ↦ hv _) hb
+      (by rw [mem_Ici]; linarith)]
   simp
 
 /-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` under
@@ -351,6 +353,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
   [IsManifold I 1 M] [BoundarylessManifold I M] {v : (x : M) → TangentSpace I x}
 
+omit [BoundarylessManifold I M] in
 /-- **Equivariance of flows.** The maximal flow of a `C¹` vector field `v` that is invariant under
 a `C¹` group action (the differential of each `g • ·` carries `v x` to `v (g • x)`) commutes
 with the action. -/
@@ -362,6 +365,7 @@ theorem smul_flowOf {G : Type*} [Group G] [MulAction G M] [ContMDiffConstSMul I 
   simpa [Diffeomorph.coe_constSmul] using (Diffeomorph.constSmul I 1 g).apply_flowOf one_ne_zero
     hv (by rw [Diffeomorph.coe_constSmul]; exact hinv g) t x
 
+omit [BoundarylessManifold I M] in
 /-- If a `C¹` vector field `v` satisfies `df(v) = 1` on a set `W`, then
 `f (φ_t x) = f x + t` for the maximal flow `φ` of `v`, whenever `(t, x)` is in the flow domain
 and the trajectory from time `0` to time `t` stays in `W`. -/
@@ -456,6 +460,7 @@ theorem apply_flowOf_eq_add_of_preimage_uIcc_subset
     exact hloc r (by linarith) hrt
   exact (hsub right_mem_uIcc).self_of_nhds
 
+omit [BoundarylessManifold I M] in
 /-- If the orbit of `x` under a `C¹` field lies in `A` for the times between `-T` and `0`, then
 the orbit of `φ_{-T} x` lies in `A` for the times between `0` and `T`. -/
 theorem mapsTo_flowOf_flowOf_neg
@@ -602,7 +607,7 @@ theorem maximalIntegralCurve_eqOn_add_smul {v : E → E}
     EqOn (maximalIntegralCurve (I := 𝓘(ℝ, E)) v x) (fun s ↦ x + s • c) (Ioo a b) := by
   have hline : IsMIntegralCurveOn (I := 𝓘(ℝ, E)) (fun s : ℝ ↦ x + s • c) v (Ioo a b) :=
     fun s hs ↦ (hvc s hs).symm ▸ (TauCeti.isMIntegralCurve_translation c x s).hasMFDerivWithinAt
-  exact hline.eqOn_maximalIntegralCurve hv h0 (by simp)
+  exact hline.eqOn_maximalIntegralCurve (fun _ _ ↦ hv _) h0 (by simp)
 
 end VectorSpace
 

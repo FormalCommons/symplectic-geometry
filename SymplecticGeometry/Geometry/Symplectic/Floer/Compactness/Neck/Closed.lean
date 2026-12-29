@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.UniformData
-public import TauCeti.Geometry.Symplectic.Floer.Compactness.Closed
+public import TauCeti.Geometry.Symplectic.Floer.Compactness.CompactSet
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Annulus.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Neck.Chart
 import TauCeti.Analysis.Real.Sqrt

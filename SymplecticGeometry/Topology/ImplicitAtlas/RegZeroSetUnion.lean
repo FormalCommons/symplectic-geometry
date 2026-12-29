@@ -41,7 +41,7 @@ are built from. For `Sum.inl`:
   `isCompl_range_regZeroSetInl_range_regZeroSetInr`).
 
 The same holds for `Sum.inr`, with names ending in `Inr`. The file follows
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel`, which does the same for a
+`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic`, which does the same for a
 relabelling, with open embeddings in place of its homeomorphisms.
 
 ## References

@@ -736,7 +736,7 @@ theorem contDiffOn_blowupModelChart_symm_trans (i k : Fin (n + 1)) (r : ℕ∞ω
     ContDiffOn ℂ r ((blowupModelChart i).symm.trans (blowupModelChart k))
       ((blowupModelChart i).symm.trans (blowupModelChart k)).source := by
   have hv (j : Fin (n + 1)) : ContDiff ℂ r fun w : Fin (n + 1) → ℂ => update w i 1 j :=
-    (contDiff_apply ℂ (fun _ => ℂ) j).comp (ContDiff.update_self i contDiff_const)
+    (contDiff_apply ℂ (fun _ => ℂ) j).comp (contDiff_id.update i contDiff_const)
   rw [blowupModelChart_symm_trans_source]
   refine contDiffOn_pi.2 fun j => ?_
   by_cases hj : j = k
@@ -803,7 +803,7 @@ theorem contMDiff_pr (r : ℕ∞ω) :
   -- In the chart `i`, the line `pr` is spanned by `update w i 1`.
   contMDiff_iff_forall_contMDiff_comp_blowupModelChart_symm.2 fun i _ =>
     contMDiffAt_of_eventually_eq_mk
-      (ContDiff.update_self i contDiff_const).contMDiff.contMDiffAt
+      (contDiff_id.update i contDiff_const).contMDiff.contMDiffAt
       (Eventually.of_forall fun w =>
         ⟨update_ne_zero w i one_ne_zero, pr_blowupModelChart_symm_apply i w⟩)
 
@@ -814,7 +814,7 @@ theorem contMDiff_blowdown (r : ℕ∞ω) :
   -- In the chart `i`, the blowdown is `w ↦ w i • update w i 1`.
   contMDiff_iff_forall_contMDiff_comp_blowupModelChart_symm.2 fun i =>
     (((contDiff_apply ℂ (fun _ => ℂ) i).smul
-      (ContDiff.update_self i contDiff_const)).contMDiff).congr fun w =>
+      (contDiff_id.update i contDiff_const)).contMDiff).congr fun w =>
         blowdown_blowupModelChart_symm_apply i w
 
 /-- The inclusion of the blowup into `ℙ ℂ E × E` is `C^r` for every `r`; for `r = ω` it is

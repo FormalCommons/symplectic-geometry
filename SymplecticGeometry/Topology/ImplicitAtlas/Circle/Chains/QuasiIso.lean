@@ -153,7 +153,7 @@ extended relative chains of the Borel pair. -/
 private def thomPairCapMap :
     (thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplex (ModuleCat.of R R) ⟶
       (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
-        (base.obj P)).extend (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ))) :=
+        (base.obj P)).extend (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ))) :=
   (thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
       (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of R R) _
       (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
@@ -167,11 +167,11 @@ private theorem quasiIso_thomPairCapMap : QuasiIso (thomPairCapMap R P) := by
   have h₁ := quasiIso_pushforwardCapChainMap_thomPair (thomCocycle R P)
     (isThomClass_thomCocycle R P)
   have h₂ := (quasiIso_extendMap_iff ((base.obj P).singularChainComplexπ (ModuleCat.of R R))
-    (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).2 inferInstance
+    (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))).2 inferInstance
   have h₃ := (quasiIso_extendMap_iff
     (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := ModuleCat.{u} R)
       (base.obj P) (ModuleCat.of R R)).symm)
-    (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).2 inferInstance
+    (ComplexShape.embeddingDownAdd (finrank ℝ (ULift.{u} ℂ)))).2 inferInstance
   exact quasiIso_comp _ _ (hφ := h₁) (hφ' := quasiIso_comp _ _ (hφ := h₂) (hφ' := h₃))
 
 /-- `thomCapMap` is the map into the Thom pair followed by `thomPairCapMap`. -/

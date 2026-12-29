@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Basic
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Combinatorics.Graph.Serre.Degree
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
@@ -183,16 +183,13 @@ theorem parent_eq_some_iff {v u : {v // v ∉ range D.cylinders}} :
   split_ifs with h
   · exact ⟨nofun, fun hu ↦ (u.property (hu ▸ h)).elim⟩
   · rw [Option.some_inj, Subtype.ext_iff]
-    -- The two sides differ only in the type at which the equation is read, `D.V` or the vertices
-    -- of the dual tree, which are the same.
-    exact Iff.rfl
 
 /-- A component has no parent exactly when the target of the branch out of it towards its attached
 cylinder is that cylinder. -/
 theorem parent_eq_none_iff {v : {v // v ∉ range D.cylinders}} :
     D.parent v = none ↔ (serreGraph D.data).tgt (D.parentDart v) = D.attachedCylinder v := by
   rw [parent_def, ← tgt_parentDart_mem_range_iff]
-  split_ifs with h <;> simpa
+  split_ifs with h <;> simp [h]
 
 /-- A component and its parent are joined by a node. -/
 theorem exists_src_tgt_of_parent_eq_some {v u : {v // v ∉ range D.cylinders}}

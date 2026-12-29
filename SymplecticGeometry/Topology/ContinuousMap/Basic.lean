@@ -38,12 +38,11 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
 * `ContinuousMap.preimage_subtypeVal_singleton` and
   `ContinuousMap.mapsTo_subtypeVal_compl_singleton`: for `y ∈ s`, the inclusion `s → α` sends `y`,
   and no other point, to `y`.
-* `ContinuousMap.preimage_inclusion_singleton`: for `s ⊆ t` and `y ∈ s`, the inclusion
-  `s → t` sends `y`, and no other point, to `y`.
 * `ContinuousMap.restrictMapsTo`: a continuous map `f` that maps `s` into `t`, restricted to a
   continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
   `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
-  inclusion of `s` followed by `f`. For `f` a homeomorphism and `s` the whole preimage of
+  inclusion of `s` followed by `f`; and `ContinuousMap.isEmbedding_restrictMapsTo`: the restriction
+  of an embedding is an embedding. For `f` a homeomorphism and `s` the whole preimage of
   `t`, it is the continuous map underlying `Homeomorph.subtype`
   (`IsHomeomorph.restrictMapsTo_eq_toContinuousMap_subtype`).
 * `ContinuousMap.preimage_id_prodMap_singleton_subset`: if `f` sends only `x` to `y`, then
@@ -133,12 +132,6 @@ theorem mapsTo_subtypeVal_compl_singleton (s : Set α) (y : s) :
     Set.MapsTo (subtypeVal s) {y}ᶜ {(y : α)}ᶜ :=
   Subtype.val_injective.mapsTo_compl_singleton y
 
-/-- For `s ⊆ t` and `y : s`, the preimage of the point `y` of `t` under the inclusion `s → t` is
-the point `y` of `s`. -/
-theorem preimage_inclusion_singleton {s t : Set α} (h : s ⊆ t) (y : s) :
-    ⇑(inclusion h) ⁻¹' {⟨y, h y.property⟩} = {y} :=
-  (Set.inclusion_injective h).preimage_singleton y
-
 /-- If `f : α → β` sends no point other than `x` to `y`, then `id × f : γ × α → γ × β` sends no
 point other than `(a, x)` to `(a, y)`. -/
 theorem preimage_id_prodMap_singleton_subset {γ : Type*} [TopologicalSpace γ] (f : C(α, β))
@@ -183,6 +176,12 @@ of `s` followed by `f`. -/
 theorem subtypeVal_comp_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β}
     (h : Set.MapsTo f s t) : (subtypeVal t).comp (f.restrictMapsTo h) = f.comp (subtypeVal s) :=
   ext fun x ↦ coe_restrictMapsTo_apply f h x
+
+/-- The restriction from `s` to `t` of a continuous map `f` that is an embedding is an embedding. -/
+theorem isEmbedding_restrictMapsTo {f : C(α, β)} (hf : Topology.IsEmbedding f) {s : Set α}
+    {t : Set β} (h : Set.MapsTo f s t) : Topology.IsEmbedding (f.restrictMapsTo h) := by
+  rw [coe_restrictMapsTo]
+  exact hf.restrict h
 
 /-- For a continuous map `f` that is a homeomorphism and maps `s` into `t`, with `s` the whole
 preimage of `t`, the restriction of `f` from `s` to `t` is the continuous map underlying the

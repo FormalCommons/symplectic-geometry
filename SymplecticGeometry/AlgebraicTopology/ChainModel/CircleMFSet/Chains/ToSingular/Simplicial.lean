@@ -232,8 +232,7 @@ theorem simplexFundamentalChain_zero (F : simplicial Y.hasPrincipalOrbitBundle �
         (PLCell.simplex.{0} 0)).Generator 0)
   -- The top strata of the standard `0`-simplex and of the triangulated cell of `g` have
   -- dimension `0`: each is a single vertex.
-  have hd : (τ.cell g.idx).dim ⊤ = 0 :=
-    (PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top
+  have hd : (τ.cell g.idx).dim ⊤ = 0 := g.dim_top_triangulation τ
   obtain ⟨v, hv⟩ := PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero _ hd
   obtain ⟨w, hw⟩ := PLCell.exists_subcomplex_eq_simplex_of_dim_eq_zero _
     (PLCell.simplex_dim_top (n := 0))
@@ -252,7 +251,6 @@ theorem simplexFundamentalChain_zero (F : simplicial Y.hasPrincipalOrbitBundle �
   exact congrArg (simplexChain · 1) ((TopCat.toSSetObjEquiv _ _).injective
     (ContinuousMap.ext fun _ => Subsingleton.elim _ _))
 
-attribute [local instance] PLCell.fintypeCodimOne in
 /-- **The boundary of the chains `c f` of the standard simplex** [Pardon2016, §8.7, proof of
 Lemma 8.7.10]. For a singular `(n + 1)`-simplex `f` of `E/S¹`, where `E = Y.space`, the singular
 differential of `simplexFundamentalChain τ hτ R F f` is the alternating sum over the vertices `i`
@@ -270,13 +268,8 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
   have hs := PLCell.simplex_dim_top_eq_dim_simplexFacet_add_one.{0} (n := n)
   rw [simplexFundamentalChain_def, ← LinearMap.comp_apply, ← ModuleCat.hom_comp,
     HomologicalComplex.Hom.comm, ModuleCat.hom_comp, LinearMap.comp_apply,
-    MFSet.Family.chains_d_chainsLof_tmul, finsum_eq_sum_of_fintype, map_sum]
-  refine ((Equiv.ulift.symm.trans (PLCell.stdSimplexFacetEquiv (ULift.{0} (Fin (n + 2))))).sum_comp
-    _).symm.trans (Finset.sum_congr rfl fun i _ => ?_)
-  have he : PLCell.stdSimplexFacetEquiv (ULift.{0} (Fin (n + 2))) ⟨i⟩ =
-      ⟨PLCell.simplexFacet i, hs i⟩ :=
-    Subtype.ext ((PLCell.coe_stdSimplexFacetEquiv_apply _).trans (PLCell.simplexFacet_def i).symm)
-  rw [Equiv.trans_apply, Equiv.ulift_symm_apply, he]
+    MFSet.Family.chains_d_chainsLof_tmul, map_finsum _ (Set.toFinite _)]
+  refine (PLCell.finsum_codimOne_simplex.{0} _).trans (Finset.sum_congr rfl fun i _ => ?_)
   -- The MF-set of bases of `simplicial Y.hasPrincipalOrbitBundle` is `MFSet.singular` only by
   -- definition (`simplicial_base`), and the generator's type depends on it, so `rw` does not
   -- match the face lemma of `MFSet.singular` here.

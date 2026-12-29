@@ -66,7 +66,8 @@ private theorem comp_twist_pullbackAction_of_pullbackPushforwardUnit
     ψ ≫ ObjectProperty.homMk ((((e.pullback f hf).twist τ).iso g).inv ≫
         (Sheaf.pushforwardObjIso (actionHom σ g) _).inv) =
       (e.twist τ).pullbackAction f hf g ≫ (Sheaf.pushforward _ (actionHom σ g)).map ψ := by
-  refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
+  refine Sheaf.pullback_hom_ext' ?_
+  refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
   rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
     Presheaf.pushforward_map_app, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,

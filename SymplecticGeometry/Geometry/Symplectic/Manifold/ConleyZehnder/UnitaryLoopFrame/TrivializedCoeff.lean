@@ -121,7 +121,8 @@ theorem exists_loop_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ ψ)
   let P : E →L[ℝ] E := mfderiv I I (timeDependentFlowOf X 0 1) (γ 0)
   -- `dφ_{0, t + 1}(γ 0) = dφ_{0, t}(γ 0) ∘ P` along the periodic orbit, and `ψ` is periodic.
   have hγ1 : γ 1 = γ 0 :=
-    (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 1).symm.trans hnd.isFixedPt
+    (timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt) hγ 0 1).symm.trans
+      hnd.isFixedPt
   have hΨP (t : ℝ) : P ∘L Ψ (t + 1) = Ψ t := by
     ext v
     refine (linearizedFlowAlong hX hγ t).injective ?_
@@ -201,7 +202,7 @@ theorem floerLinearization_eq_trivializedCoeff (hψ : IsUnitaryLoopFrame ω J γ
     exact (linearizedFlowAlong hX hγ t).apply_symm_apply (ψ t v)
   have hγt (t : ℝ) :
       timeDependentFlowOf (fun u ↦ ω.hamiltonianVectorField (G u)) 0 t (γ 0) = γ t :=
-    timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 t
+    timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt) hγ 0 t
   have hΨ : ContDiff ℝ 1 Ψ := contDiff_linearizedFlowAlong_symm_comp hX hγ (m := 1) (n := 2)
     le_rfl hXs fun v ↦ (hψ.contMDiff v).of_le (by simp)
   have hΨi (t : ℝ) : (Ψ t).IsInvertible :=

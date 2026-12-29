@@ -145,7 +145,8 @@ theorem energyDensity_apply_complexFrame_eq_zero_iff (hω : ∀ v, v ≠ 0 → 0
     rintro rfl
     exact ω.map_coord_zero 0 rfl
   rw [energyDensity_apply_complexFrame, mul_eq_zero, or_iff_right (by norm_num),
-    add_eq_zero_iff_of_nonneg (apply_complexFrame_nonneg hω _) (apply_complexFrame_nonneg hω _),
+    add_eq_zero_iff_of_nonneg_left (apply_complexFrame_nonneg hω _)
+      (apply_complexFrame_nonneg hω _),
     h, h]
 
 open scoped Classical in

@@ -614,7 +614,10 @@ theorem exists_diffeomorph_image_sublevel_eq (hW : IsWeinsteinCobordism ω X f a
     fun x hx ↦ hS.attachmentTime_eq_zero_of_le hδa hμδ hx, hτK, hτc, hpos, Ψ, hΨ, hΨK, ?_⟩
   -- The levels are the frontiers of the sublevels, and `Ψ` is a homeomorphism.
   rw [← frontier_setOf_le_eq_of_mvfderiv_pos (I := 𝓘(ℝ, E)) hg.continuous hgX,
-    ← hW.isRegularValue_upper.frontier_setOfPred_le hS.isGeneralizedMorse.contMDiff.continuous,
+    ← hW.isRegularValue_upper.frontier_setOfPred_le
+      (isClosed_le hS.isGeneralizedMorse.contMDiff.continuous continuous_const)
+      (isOpen_lt hS.isGeneralizedMorse.contMDiff.continuous continuous_const)
+      fun _ _ ↦ BoundarylessManifold.isInteriorPoint,
     ← hΨK]
   exact Ψ.toHomeomorph.image_frontier _
 

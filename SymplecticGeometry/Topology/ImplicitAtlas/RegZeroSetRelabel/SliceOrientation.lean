@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabelOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.ZeroSetRelabel
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
@@ -24,7 +24,7 @@ sheaves `𝓖'_I` of the relabelling with the pullbacks of the sheaves `𝓖_(f 
 
 This file proves that the two commute, in the namespace `TauCeti.ImplicitAtlasWithBoundary`:
 `pullback_map_regZeroSetRelabelTwistedOrientationIso_hom_comp_regZeroSetSliceOrientationIso`.
-Around the commutative squares of `RegZeroSetRelabel.lean` for the inclusions of the slices and
+Around the commutative squares of `Basic.lean` for the inclusions of the slices and
 for the footprint maps, the comparison at `J` followed by `e_W^*` of the isomorphism of `𝒜` at
 `h'` is the isomorphism of the relabelling at `h` followed by the comparison at `I`.
 

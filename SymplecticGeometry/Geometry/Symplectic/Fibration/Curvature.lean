@@ -34,7 +34,7 @@ derivative of `τ`: for every vertical vector `η` at `x`,
 
 `τ(Ω(v₁, v₂), η) = η(τ(v₁♯, v₂♯)) - dτ(v₁♯, v₂♯, η)`,
 
-where `Ω(v₁, v₂) = [v₁♯, v₂♯] - [v₁, v₂]♯` is `hD.curvature v₁ v₂`. No closedness of `τ` is
+where `Ω(v₁, v₂) = [v₁♯, v₂♯] - [v₁, v₂]♯` is `hD.curvatureField v₁ v₂`. No closedness of `τ` is
 assumed. When `τ` is closed, the last term vanishes, and the identity says that on each fibre the
 contraction of `τ` with the curvature is the differential of the restriction of `τ(v₁♯, v₂♯)`.
 
@@ -79,10 +79,10 @@ patch of a base without boundary. With `φ` the extended chart of `B` at `b`, th
 of `EB × F`. If a two-form `τ'` there pulls back by `Φ` to `τ` near a point, then `dΦ` carries
 the connection of `τ` into that of `τ'` near that point
 (`TauCeti.SmoothTwoForm.map_mfderiv_horizontalDistribution`), so by the naturality of the curvature
-(`TauCeti.IsEhresmannConnection.mfderiv_curvature_of_related`) the curvature of `v₁ v₂` is carried
-to that of their push-forwards by `φ`. On `EB` these push-forwards are combinations of constant
-fields, and the curvature expands bilinearly
-(`TauCeti.IsEhresmannConnection.curvature_eq_sum_basis`). The fibre component of the result is
+(`TauCeti.IsEhresmannConnection.mfderiv_curvatureField_of_related`) the curvature of `v₁ v₂` is
+carried to that of their push-forwards by `φ`. On `EB` these push-forwards are combinations of
+constant fields, and the curvature expands bilinearly
+(`TauCeti.IsEhresmannConnection.curvatureField_eq_sum_basis`). The fibre component of the result is
 the curvature read in `e`.
 
 In the other direction, a two-form `τ` on `M` is read on `EB × F` through
@@ -120,7 +120,7 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
 
 ## Main results
 
-* `TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_sub_mextDeriv`: the curvature
+* `TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_sub_mextDeriv`: the curvature
   identity for the connection of a two-form.
 * `TauCeti.IsEhresmannConnection.mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero`:
   for two forms with the same connection, closed at `x`, `τ(v₁♯, v₂♯)` and `τ'(v₁♯, v₂♯)` have
@@ -131,17 +131,17 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
   trivializations differs by the derivative of the coordinate change.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_iff_forall_exists`: for an atlas whose
   coordinate changes preserve `σ`, Hamiltonian curvature can be checked in one chart per point.
-* `TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField`: for a
-  Hamiltonian `f` of the curvature read in a chart `e`, the contraction of `τ` with the curvature
+* `TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_of_isHamiltonianVectorField`: for
+  a Hamiltonian `f` of the curvature read in a chart `e`, the contraction of `τ` with the curvature
   is `df` composed with the derivative of the fibre coordinate of `e`, on vertical vectors.
-* `TauCeti.IsEhresmannConnection.apply_curvature_eq_apply_curvatureIn`: at `e⁻¹ (b, y)`, the
+* `TauCeti.IsEhresmannConnection.apply_curvatureField_eq_apply_curvatureIn`: at `e⁻¹ (b, y)`, the
   value of `τ` on the curvature and a vertical vector `w` is that of `σ` at `y` on the curvature
   read in `e` and the image of `w` under the derivative of the fibre coordinate of `e`.
-* `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_curvature_eq_zero`: a connection with
-  vanishing curvature has Hamiltonian curvature.
+* `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_curvatureField_eq_zero`: a connection
+  with vanishing curvature has Hamiltonian curvature.
 * `TauCeti.IsEhresmannConnection.curvatureIn_local`: the curvature of two constant fields in a
   product chart, through the components of the local form.
-* `TauCeti.IsEhresmannConnection.exists_isHamiltonianVectorField_curvature_iff`: in a product
+* `TauCeti.IsEhresmannConnection.exists_isHamiltonianVectorField_curvatureField_iff`: in a product
   chart, the curvature of two constant fields is Hamiltonian on the fibre over `x` exactly when
   `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` has a smooth primitive on `F`.
 * `TauCeti.IsEhresmannConnection.apply_curvatureIn_eq_mvfderiv_sub_mextDeriv`: the curvature
@@ -152,8 +152,9 @@ exactly when `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` is the differential of a smooth f
   vector field of `τ(v₁♯, v₂♯)` read on the fibre.
 * `TauCeti.IsEhresmannConnection.hasHamiltonianCurvature_of_isClosed`: the connection of a closed
   two-form that restricts to `σ` on the fibres has Hamiltonian curvature.
-* `TauCeti.IsEhresmannConnection.curvatureIn_eq_snd_sum_curvature`: the curvature read in a chart
-  over a coordinate patch, in terms of the curvature of a two-form on `EB × F` on constant fields.
+* `TauCeti.IsEhresmannConnection.curvatureIn_eq_snd_sum_curvatureField`: the curvature read in a
+  chart over a coordinate patch, in terms of the curvature of a two-form on `EB × F` on constant
+  fields.
 * `TauCeti.MapFiber.Atlas.IsContMDiff.contMDiffOn_mpullback_patchMap`,
   `TauCeti.MapFiber.Atlas.RestrictsTo.fiberComponent_mpullback_patchMap` and
   `TauCeti.SmoothTwoForm.IsVerticallyClosed.isVerticallyClosedOn_mpullback_patchMap`:
@@ -196,21 +197,21 @@ horizontal lifts `v₁♯ v₂♯`. Then for every vertical vector `η` at `x`, 
 `dτ(v₁♯, v₂♯, η)`.
 
 Milestone: *Curvature identity for symplectic connections*. -/
-theorem apply_curvature_eq_mvfderiv_sub_mextDeriv
+theorem apply_curvatureField_eq_mvfderiv_sub_mextDeriv
     (hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ))
     (hn : 1 ≤ n) (hproj : ContMDiff IM IB 2 proj) {v₁ v₂ : Π b : B, TangentSpace IB b} {x : M}
     (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) (proj x))
     (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) (proj x))
     {η : TangentSpace IM x} (hη : η ∈ (mfderiv IM IB proj x).ker) :
-    τ.val x ![hD.curvature v₁ v₂ x, η] =
+    τ.val x ![hD.curvatureField v₁ v₂ x, η] =
       mvfderiv IM (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y])
           x η -
         mextDeriv τ.val x ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x, η] := by
   -- A vertical field `W` through `η`, differentiable at `x`.
   obtain ⟨W, hWx, hWv, hW⟩ := hD.exists_mdifferentiableAt_verticalField hn hproj hη
   have hpx : ContMDiffAt IM IB 2 proj x := hproj x
-  have hU := hD.mdifferentiableAt_horizontalLiftField hn hpx hv₁
-  have hV := hD.mdifferentiableAt_horizontalLiftField hn hpx hv₂
+  have hU := hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn hpx hv₁
+  have hV := hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn hpx hv₂
   -- The brackets of the lifts with `W` are vertical.
   have hbr {v : Π b : B, TangentSpace IB b} (hv : ContMDiffAt IB IB.tangent 1 (T% v) (proj x)) :=
     hD.mlieBracket_horizontalLiftField_mem_ker hn hpx hv hW (.of_forall hWv)
@@ -226,8 +227,8 @@ theorem apply_curvature_eq_mvfderiv_sub_mextDeriv
       (hD.horizontalLiftField_mem v₁ x)] at h
   -- The bracket of the lifts is the curvature plus the horizontal lift of the bracket.
   have hsplit : mlieBracket IM (hD.horizontalLiftField v₁) (hD.horizontalLiftField v₂) x =
-      hD.curvature v₁ v₂ x + hD.horizontalLiftField (mlieBracket IB v₁ v₂) x := by
-    rw [curvature_apply, sub_add_cancel]
+      hD.curvatureField v₁ v₂ x + hD.horizontalLiftField (mlieBracket IB v₁ v₂) x := by
+    rw [curvatureField_apply, sub_add_cancel]
   have hlift := SmoothTwoForm.val_eq_zero_of_mem_horizontalDistribution_of_mem_ker
     (hD.horizontalLiftField_mem (mlieBracket IB v₁ v₂) x) hη
   rw [hsplit, ContinuousAlternatingMap.vecCons_add, hlift, add_zero] at h
@@ -260,19 +261,19 @@ theorem mvfderiv_val_horizontalLiftField_eq_of_mextDeriv_eq_zero
     SmoothTwoForm.horizontalDistribution_eq_of_forall h
   have key : ∀ D (hD' : IsEhresmannConnection IM IB n proj D),
       D = SmoothTwoForm.horizontalDistribution IB proj τ' →
-      τ'.val x ![hD'.curvature v₁ v₂ x, η] =
+      τ'.val x ![hD'.curvatureField v₁ v₂ x, η] =
         mvfderiv IM (fun y ↦ τ'.val y ![hD'.horizontalLiftField v₁ y,
             hD'.horizontalLiftField v₂ y]) x η -
           mextDeriv τ'.val x ![hD'.horizontalLiftField v₁ x, hD'.horizontalLiftField v₂ x, η] := by
     rintro D hD' rfl
-    exact apply_curvature_eq_mvfderiv_sub_mextDeriv hD' hn hproj hv₁ hv₂ hη
+    exact apply_curvatureField_eq_mvfderiv_sub_mextDeriv hD' hn hproj hv₁ hv₂ hη
   have h' := key _ hD hdist
-  have h₀ := apply_curvature_eq_mvfderiv_sub_mextDeriv hD hn hproj hv₁ hv₂ hη
+  have h₀ := apply_curvatureField_eq_mvfderiv_sub_mextDeriv hD hn hproj hv₁ hv₂ hη
   rw [hτ] at h₀
   rw [hτ'] at h'
   -- `τ` and `τ'` pair the curvature with the vertical vector `η` alike.
-  have hΩ : τ'.val x ![hD.curvature v₁ v₂ x, η] = τ.val x ![hD.curvature v₁ v₂ x, η] := by
-    have hη' := h x η hη (hD.curvature v₁ v₂ x)
+  have hΩ : τ'.val x ![hD.curvatureField v₁ v₂ x, η] = τ.val x ![hD.curvatureField v₁ v₂ x, η] := by
+    have hη' := h x η hη (hD.curvatureField v₁ v₂ x)
     rw [SmoothForm.bilinFormAt_apply, SmoothForm.bilinFormAt_apply] at hη'
     rw [← SmoothBundleForm.eval₂_apply τ', ← SmoothBundleForm.eval₂_apply τ,
       SmoothBundleForm.eval₂_swap τ', SmoothBundleForm.eval₂_swap τ, hη']
@@ -314,19 +315,19 @@ variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
 
 /-- **The curvature on a fibre, read in a trivialization.** For a trivialization `e` of `proj`
 with fibre `F`, a point `b` of the base and vector fields `v₁ v₂` on `B`, the vector field on `F`
-whose value at `y` is the image of the curvature `hD.curvature v₁ v₂` at `e⁻¹ (b, y)` under the
+whose value at `y` is the image of the curvature `hD.curvatureField v₁ v₂` at `e⁻¹ (b, y)` under the
 derivative of the fibre coordinate `x ↦ (e x).2` of `e`. When `b ∈ e.baseSet` and the curvature
 is vertical, this is the curvature on the fibre over `b`, carried to `F` by `e`. -/
 def curvatureIn (IF : ModelWithCorners ℝ EF HF) (e : Trivialization F proj) (b : B)
     (v₁ v₂ : Π b : B, TangentSpace IB b) : Π y : F, TangentSpace IF y := fun y ↦
   mfderiv IM IF (fun x ↦ (e x).2) (e.toOpenPartialHomeomorph.symm (b, y))
-    (hD.curvature v₁ v₂ (e.toOpenPartialHomeomorph.symm (b, y)))
+    (hD.curvatureField v₁ v₂ (e.toOpenPartialHomeomorph.symm (b, y)))
 
 theorem curvatureIn_def (IF : ModelWithCorners ℝ EF HF) (e : Trivialization F proj) (b : B)
     (v₁ v₂ : Π b : B, TangentSpace IB b) (y : F) :
     hD.curvatureIn IF e b v₁ v₂ y =
       mfderiv IM IF (fun x ↦ (e x).2) (e.toOpenPartialHomeomorph.symm (b, y))
-        (hD.curvature v₁ v₂ (e.toOpenPartialHomeomorph.symm (b, y))) :=
+        (hD.curvatureField v₁ v₂ (e.toOpenPartialHomeomorph.symm (b, y))) :=
   (rfl)
 
 /-! ### Hamiltonian curvature -/
@@ -357,9 +358,9 @@ theorem hasHamiltonianCurvature_def (A : MapFiber.Atlas F proj) (σ : SmoothTwoF
 /-- A connection whose curvature vanishes on smooth vector fields has Hamiltonian curvature, for
 every atlas and every two-form on the fibre: the curvature read in a chart is the zero field,
 a Hamiltonian vector field of the zero function. -/
-theorem hasHamiltonianCurvature_of_curvature_eq_zero
+theorem hasHamiltonianCurvature_of_curvatureField_eq_zero
     (h : ∀ v₁ v₂ : Π b : B, TangentSpace IB b, ContMDiff IB IB.tangent ∞ (T% v₁) →
-      ContMDiff IB IB.tangent ∞ (T% v₂) → hD.curvature v₁ v₂ = 0)
+      ContMDiff IB IB.tangent ∞ (T% v₂) → hD.curvatureField v₁ v₂ = 0)
     (A : MapFiber.Atlas F proj) (σ : SmoothTwoForm IF F) : hD.HasHamiltonianCurvature A σ := by
   intro b' b _ v₁ v₂ hv₁ hv₂
   refine ⟨fun _ ↦ 0, contMDiff_const, ?_⟩
@@ -392,7 +393,7 @@ theorem curvatureIn_coordChange (hn : 1 ≤ n) (hproj : ContMDiff IM IB 2 proj)
     hD.curvatureIn IF e' b v₁ v₂ (e.coordChange e' b y) =
       mfderiv IF IF (e.coordChange e' b) y (hD.curvatureIn IF e b v₁ v₂ y) := by
   have hx := e.proj_fiberInclusionMap hb y
-  have hker := hD.curvature_mem_ker hn (hproj (e.fiberInclusionMap hb y)) (v₁ := v₁) (v₂ := v₂)
+  have hker := hD.curvatureField_mem_ker hn (hproj (e.fiberInclusionMap hb y)) (v₁ := v₁) (v₂ := v₂)
     (by rwa [hx]) (by rwa [hx])
   rw [curvatureIn_def, curvatureIn_def, ← e'.fiberInclusionMap_apply hb',
     e.fiberInclusionMap_coordChange e' hb hb', ← e.fiberInclusionMap_apply hb]
@@ -457,7 +458,7 @@ Let `b` be in the base set of the chart `e = A.trivAt b'`, and `v₁ v₂` field
 is the curvature of `v₁ v₂` at `x`, is the value of `σ` at `y` on the curvature read in `e`,
 `hD.curvatureIn IF e b v₁ v₂ y`, and on the image of `w` under the derivative of the fibre
 coordinate of `e`. -/
-theorem apply_curvature_eq_apply_curvatureIn (hn : 1 ≤ n) {A : MapFiber.Atlas F proj}
+theorem apply_curvatureField_eq_apply_curvatureIn (hn : 1 ≤ n) {A : MapFiber.Atlas F proj}
     (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothTwoForm IF F} {τ : SmoothTwoForm IM M}
     (hτ : A.RestrictsTo σ τ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
     {v₁ v₂ : Π b : B, TangentSpace IB b} (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) b)
@@ -465,14 +466,14 @@ theorem apply_curvature_eq_apply_curvatureIn (hn : 1 ≤ n) {A : MapFiber.Atlas 
     {w : TangentSpace IM ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))}
     (hw : w ∈ (mfderiv IM IB proj ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))).ker) :
     τ.val ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))
-        ![hD.curvature v₁ v₂ ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)), w] =
+        ![hD.curvatureField v₁ v₂ ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)), w] =
       σ.val y ![hD.curvatureIn IF (A.trivAt b') b v₁ v₂ y,
         mfderiv IM IF (fun z ↦ (A.trivAt b' z).2)
           ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)) w] := by
   have hx : proj ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y)) = b :=
     (A.trivAt b').proj_symm_apply' hb
   rw [← hx] at hv₁ hv₂
-  have hker := hD.curvature_mem_ker hn ((hA.contMDiff_proj _).of_le (by simp)) hv₁ hv₂
+  have hker := hD.curvatureField_mem_ker hn ((hA.contMDiff_proj _).of_le (by simp)) hv₁ hv₂
   have hy : (A.trivAt b' ((A.trivAt b').toOpenPartialHomeomorph.symm (b, y))).2 = y := by
     rw [(A.trivAt b').apply_symm_apply' hb]
   -- On vertical vectors, `τ` is the pull-back of `σ` by the fibre coordinate of `A.trivAt b'`.
@@ -491,14 +492,14 @@ vertical vector `w` at `x`, `τ(Ω, w)`, where `Ω` is the curvature of `v₁ v�
 derivative of `f` at `(e x).2` along the image of `w` under the derivative of the fibre
 coordinate of `e`. This is a converse to
 `TauCeti.IsEhresmannConnection.isHamiltonianVectorField_curvatureIn_of_isClosed`. -/
-theorem apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (hn : 1 ≤ n)
+theorem apply_curvatureField_eq_mvfderiv_of_isHamiltonianVectorField (hn : 1 ≤ n)
     {A : MapFiber.Atlas F proj} (hA : A.IsContMDiff ∞ IB IF IM) {σ : SmoothTwoForm IF F}
     {τ : SmoothTwoForm IM M} (hτ : A.RestrictsTo σ τ) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
     {v₁ v₂ : Π b : B, TangentSpace IB b} (hv₁ : ContMDiffAt IB IB.tangent 1 (T% v₁) b)
     (hv₂ : ContMDiffAt IB IB.tangent 1 (T% v₂) b) {f : F → ℝ}
     (hX : σ.IsHamiltonianVectorField f (hD.curvatureIn IF (A.trivAt b') b v₁ v₂))
     {x : M} (hx : proj x = b) {w : TangentSpace IM x} (hw : w ∈ (mfderiv IM IB proj x).ker) :
-    τ.val x ![hD.curvature v₁ v₂ x, w] =
+    τ.val x ![hD.curvatureField v₁ v₂ x, w] =
       mvfderiv IF f (A.trivAt b' x).2 (mfderiv IM IF (fun y ↦ (A.trivAt b' y).2) x w) := by
   obtain ⟨y, rfl⟩ : ∃ y, (A.trivAt b').toOpenPartialHomeomorph.symm (b, y) = x :=
     ⟨_, hx ▸ (A.trivAt b').symm_apply_mk_proj ((A.trivAt b').mem_source.2 (hx ▸ hb))⟩
@@ -507,7 +508,7 @@ theorem apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (hn : 1 ≤ n)
   have key : ∀ y', y' = y → ∀ v : EF, mvfderiv IF f y v = mvfderiv IF f y' v := by
     rintro _ rfl _
     rfl
-  rw [hD.apply_curvature_eq_apply_curvatureIn hn hA hτ hb hv₁ hv₂ y hw]
+  rw [hD.apply_curvatureField_eq_apply_curvatureIn hn hA hτ hb hv₁ hv₂ y hw]
   exact (SmoothBundleForm.eval₂_apply σ y _ _).symm.trans
     ((SmoothTwoForm.isHamiltonianVectorField_iff.1 hX y _).trans
       (key _ (by rw [(A.trivAt b').apply_symm_apply' hb]) _))
@@ -571,16 +572,17 @@ theorem apply_curvatureIn_eq_mvfderiv_sub_mextDeriv
   have hg : MDifferentiableAt IM 𝓘(ℝ)
       (fun x ↦ τ.val x ![hD.horizontalLiftField v₁ x, hD.horizontalLiftField v₂ x])
       ((A.trivAt b').fiberInclusionMap hb y) :=
-    τ.mdifferentiableAt_apply_two (hD.mdifferentiableAt_horizontalLiftField hn hproj₂ hv₁x)
-      (hD.mdifferentiableAt_horizontalLiftField hn hproj₂ hv₂x)
+    τ.mdifferentiableAt_apply_two
+      (hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn hproj₂ hv₁x)
+      (hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn hproj₂ hv₂x)
   -- The curvature read in the chart is carried back to the curvature by the fibre inclusion.
   have hΩ : mfderiv IF IM ((A.trivAt b').fiberInclusionMap hb) y
       (hD.curvatureIn IF (A.trivAt b') b v₁ v₂ y) =
-        hD.curvature v₁ v₂ ((A.trivAt b').fiberInclusionMap hb y) := by
+        hD.curvatureField v₁ v₂ ((A.trivAt b').fiberInclusionMap hb y) := by
     rw [curvatureIn_def, ← (A.trivAt b').fiberInclusionMap_apply hb]
     exact (A.trivAt b').mfderiv_fiberInclusionMap_mfderiv_snd_apply he hb y
-      (hD.curvature_mem_ker hn hproj₂ hv₁x hv₂x)
-  have hid := apply_curvature_eq_mvfderiv_sub_mextDeriv hD hn (hproj.of_le (by simp)) hv₁x hv₂x
+      (hD.curvatureField_mem_ker hn hproj₂ hv₁x hv₂x)
+  have hid := apply_curvatureField_eq_mvfderiv_sub_mextDeriv hD hn (hproj.of_le (by simp)) hv₁x hv₂x
     ((A.trivAt b').mfderiv_proj_mfderiv_fiberInclusionMap_apply (IM := IM) (IB := IB) hb y w)
   have hc := mvfderiv_comp_apply y hg ((hi y).mdifferentiableAt (by simp)) w
   rw [Function.comp_def] at hc
@@ -661,7 +663,7 @@ and a basis `bs` of `EB`, the curvature on the fibre over `b` read in `e`, at `y
 component of `∑ i, ∑ j, cᵢ dⱼ • Ω'(bs i, bs j)` at `(φ b, y)`, where `Ω'(bs i, bs j)` is the
 curvature of `hD'` on the constant fields `bs i`, `bs j`, and `c`, `d` are the coordinates in
 `bs` of `dφ (v₁ b)` and `dφ (v₂ b)`. -/
-theorem curvatureIn_eq_snd_sum_curvature
+theorem curvatureIn_eq_snd_sum_curvatureField
     {τ : SmoothTwoForm IM M} {n : ℕ∞ω}
     (hD : IsEhresmannConnection IM IB n proj (SmoothTwoForm.horizontalDistribution IB proj τ))
     (hn : 1 ≤ n) (hA : A.IsContMDiff ∞ IB IF IM) {b' b : B} (hb : b ∈ (A.trivAt b').baseSet)
@@ -676,7 +678,7 @@ theorem curvatureIn_eq_snd_sum_curvature
     hD.curvatureIn IF (A.trivAt b') b v₁ v₂ y =
       (∑ i, ∑ j, (bs.repr (mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b₀) b (v₁ b)) i *
           bs.repr (mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b₀) b (v₂ b)) j) •
-        hD'.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2 := by
+        hD'.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2 := by
   set e := A.trivAt b'
   set Φ : M → EB × F := e.patchChart IB b₀ with hΦdef
   set x := e.toOpenPartialHomeomorph.symm (b, y)
@@ -727,14 +729,14 @@ theorem curvatureIn_eq_snd_sum_curvature
       (contMDiffAt_extChartAt_symm hbt)
       (TauCeti.isInvertible_mfderiv_extChartAt_symm hbt) one_add_one_eq_two.le
     rwa [(extChartAt IB b₀).left_inv hbs]
-  have hcurv := hD.mfderiv_curvature_of_related hD' hn hn' ((hproj x).of_le (by simp))
+  have hcurv := hD.mfderiv_curvatureField_of_related hD' hn hn' ((hproj x).of_le (by simp))
     contMDiffAt_fst (hΦ x (mem_of_mem_nhds hU)).1
     (contMDiffAt_extChartAt' (n := 2) (by rw [hpx]; exact hb₀))
     (e.fst_comp_patchChart b₀).eventuallyEq hΦD (by rw [hpx]; exact hv₁) (by rw [hpx]; exact hv₂)
     (hreg hv₁) (hreg hv₂) (hrel v₁) (hrel v₂)
   -- The curvature read in `e` is the fibre component of `dΦ` applied to the curvature.
   have hsnd : hD.curvatureIn IF e b v₁ v₂ y =
-      (mfderiv IM (𝓘(ℝ, EB).prod IF) Φ x (hD.curvature v₁ v₂ x)).2 := by
+      (mfderiv IM (𝓘(ℝ, EB).prod IF) Φ x (hD.curvatureField v₁ v₂ x)).2 := by
     rw [curvatureIn_def, hΦdef, show e.patchChart IB b₀ = _ from funext (e.patchChart_def b₀),
       MDifferentiableAt.mfderiv_prodMk_apply (f := fun p ↦ extChartAt IB b₀ (proj p))
       (g := fun p ↦ (e p).2)
@@ -744,8 +746,8 @@ theorem curvatureIn_eq_snd_sum_curvature
   have h₁ := (hrel v₁).self_of_nhds
   have h₂ := (hrel v₂).self_of_nhds
   rw [hpx] at h₁ h₂
-  rw [hsnd, hcurv, hD'.curvature_eq_sum_basis hn' contMDiffAt_fst bs (hreg hv₁) (hreg hv₂), hΦx,
-    h₁, h₂]
+  rw [hsnd, hcurv,
+    hD'.curvatureField_eq_sum_basis hn' contMDiffAt_fst bs (hreg hv₁) (hreg hv₂), hΦx, h₁, h₂]
 
 end ChartReading
 
@@ -943,10 +945,10 @@ where `αₖ(x)` is the mixed component of `τ`, `∂ᵢ` differentiates in `x` 
 `Xₖ(x)` is the vector field on `F` with `ι(Xₖ(x)) σ(x) = αₖ(x)`. -/
 theorem curvatureIn_local (hn : 1 ≤ n) {y : F}
     (hτ : RoughForm.IsVerticallyClosedOn 𝓘(ℝ, EB) Prod.fst τ.val {(x, y)}) (i j : ι) :
-    (hD.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)).1 = 0 ∧
+    (hD.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)).1 = 0 ∧
       ∀ w : TangentSpace IF y,
         SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y
-            (hD.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)).2 w =
+            (hD.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)).2 w =
           RoughForm.mixedCurl τ.val bs i j x y w -
             mvfderiv IF (fun y' ↦ SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y'
               (τ.mixedVectorField bs i x y') (τ.mixedVectorField bs j x y')) y w := by
@@ -954,17 +956,17 @@ theorem curvatureIn_local (hn : 1 ≤ n) {y : F}
       (fun b ↦ (⟨b, bs k⟩ : TangentBundle 𝓘(ℝ, EB) EB)) x :=
     (contMDiff_tangentBundle_mk_const _).contMDiffAt
   have hproj : ContMDiff (𝓘(ℝ, EB).prod IF) 𝓘(ℝ, EB) 2 (Prod.fst : EB × F → EB) := contMDiff_fst
-  have hver := hD.curvature_mem_ker hn (hproj (x, y)) (hc i) (hc j)
+  have hver := hD.curvatureField_mem_ker hn (hproj (x, y)) (hc i) (hc j)
   rw [mem_ker_mfderiv_fst_iff] at hver
   refine ⟨hver, fun w ↦ ?_⟩
-  set Ω := hD.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)
+  set Ω := hD.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)
   set Lᵢ := hD.horizontalLiftField (fun _ ↦ bs i : Π b : EB, TangentSpace 𝓘(ℝ, EB) b)
   set Lⱼ := hD.horizontalLiftField (fun _ ↦ bs j : Π b : EB, TangentSpace 𝓘(ℝ, EB) b)
   -- The curvature identity along the vertical vector `(0, w)`.
   have hη : (((0 : EB), w) : TangentSpace (𝓘(ℝ, EB).prod IF) (x, y)) ∈
       (mfderiv (𝓘(ℝ, EB).prod IF) 𝓘(ℝ, EB) Prod.fst (x, y)).ker :=
     mem_ker_mfderiv_fst_iff.2 rfl
-  have hid := apply_curvature_eq_mvfderiv_sub_mextDeriv hD hn hproj (hc i) (hc j) hη
+  have hid := apply_curvatureField_eq_mvfderiv_sub_mextDeriv hD hn hproj (hc i) (hc j) hη
   -- Its left side: the curvature is vertical, so `τ` pairs it with `(0, w)` through `σ(x)`.
   have hlhs : τ.val (x, y) ![Ω, ((0 : EB), w)] =
       SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y Ω.2 w := by
@@ -976,7 +978,7 @@ theorem curvatureIn_local (hn : 1 ≤ n) {y : F}
   have hcurl := SmoothTwoForm.mixedCurl_eq_mvfderiv_baseComponent_sub_mextDeriv τ bs i j x y w
   -- The derivative along `(0, w)` of `τ(Lᵢ, Lⱼ)` is read on the fibre over `x`.
   have hfd := (SmoothTwoForm.contMDiff_baseComponent τ bs i j (x, y)).mdifferentiableAt (by simp)
-  have hL (k : ι) := hD.mdifferentiableAt_horizontalLiftField hn (hproj (x, y))
+  have hL (k : ι) := hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt hn (hproj (x, y))
     (V := (fun _ ↦ bs k : Π b : EB, TangentSpace 𝓘(ℝ, EB) b)) (hc k)
   have hg := τ.mdifferentiableAt_apply_two (hL i) (hL j)
   have hS : mvfderiv IF (fun y' ↦ SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y'
@@ -998,10 +1000,10 @@ that `τ` is vertically closed along the fibre over `x`. Then the fibre componen
 of the constant fields `bs i`, `bs j` along that fibre is a Hamiltonian vector field, for `σ(x)`,
 of a smooth function on `F` exactly when the one-form `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` on `F` is the
 differential of a smooth function on `F`. The two functions differ by `σ(x)(Xᵢ(x), Xⱼ(x))`. -/
-theorem exists_isHamiltonianVectorField_curvature_iff (hn : 1 ≤ n)
+theorem exists_isHamiltonianVectorField_curvatureField_iff (hn : 1 ≤ n)
     (hτ : RoughForm.IsVerticallyClosedOn 𝓘(ℝ, EB) Prod.fst τ.val ({x} ×ˢ Set.univ)) (i j : ι) :
     (∃ f : F → ℝ, ContMDiff IF 𝓘(ℝ) ∞ f ∧ (τ.smoothFiberComponent x).IsHamiltonianVectorField f
-        fun y ↦ (hD.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)).2) ↔
+        fun y ↦ (hD.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (x, y)).2) ↔
       ∃ g : F → ℝ, ContMDiff IF 𝓘(ℝ) ∞ g ∧ ∀ (y : F) (w : TangentSpace IF y),
         mvfderiv IF g y w = RoughForm.mixedCurl τ.val bs i j x y w := by
   set S : F → ℝ := fun y ↦ SmoothBundleForm.eval₂ (τ.smoothFiberComponent x) y

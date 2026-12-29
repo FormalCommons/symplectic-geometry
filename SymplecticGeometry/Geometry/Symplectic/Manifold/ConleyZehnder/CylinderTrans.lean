@@ -28,7 +28,7 @@ adapts Tau Ceti's `TauCeti.exists_frame_rectangleTrans`, for symplectic frames o
 bundle in place of complex frames of a complex vector bundle, and for `rectangleTrans u v` in
 place of `rectangleTrans (u ∘ Prod.map (1 - ·) id) u'`.
 
-Together with `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_add_maslovIndex`, which compares two
+Together with `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_sub_maslovIndex`, which compares two
 reference frames along the same loop, this computes how the index through a cylinder to `γ₀`
 changes when `γ₀` and its frame are replaced by `γ₁` and `φ₁`, through a fixed cylinder `v`.
 

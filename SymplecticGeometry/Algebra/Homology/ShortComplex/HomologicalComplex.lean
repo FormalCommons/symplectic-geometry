@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
 # Cycles of a homological complex
@@ -17,8 +18,6 @@ Mathlib's file of the same name.
 
 * `HomologicalComplex.liftCycles_comp_iCycles`: a morphism `a` into the cycles `K.cycles i` is
   the lift through `K.liftCycles` of its composite `a ≫ K.iCycles i` with the inclusion.
-* `HomologicalComplex.liftCycles_iCycles`: lifting the inclusion `K.iCycles i` of the cycles
-  back through `K.liftCycles` gives the identity of `K.cycles i`.
 * `HomologicalComplex.liftCycles_sum`, `HomologicalComplex.liftCycles_zsmul`: in a preadditive
   category, the lift to the cycles of a finite sum of morphisms is the sum of their lifts, and the
   lift of an integer multiple is that multiple of the lift.
@@ -44,14 +43,6 @@ theorem liftCycles_comp_iCycles {C ι : Type*} [Category* C] [HasZeroMorphisms C
     K.liftCycles (a ≫ K.iCycles i) j hj hz = a := by
   rw [← cancel_mono (K.iCycles i), liftCycles_i]
 
-/-- Lifting the inclusion `K.iCycles i` of the cycles of a complex `K` in degree `i` back to the
-cycles gives the identity of `K.cycles i`. -/
-@[simp]
-theorem liftCycles_iCycles {C ι : Type*} [Category* C] [HasZeroMorphisms C] {c : ComplexShape ι}
-    (K : HomologicalComplex C c) (i j : ι) [K.HasHomology i] (hj : c.next i = j) :
-    K.liftCycles (K.iCycles i) j hj (K.iCycles_d i j) = 𝟙 _ := by
-  simpa using K.liftCycles_comp_iCycles (𝟙 _) j hj (by simp)
-
 /-- In a preadditive category, the lift to the cycles of a complex `K` of a finite sum of
 morphisms `f k`, each of whose composites with the differential vanishes, is the sum of their
 lifts. -/
@@ -71,7 +62,7 @@ theorem liftCycles_zsmul {C ι : Type*} [Category* C] [Preadditive C] {c : Compl
     (j : ι) (hj : c.next i = j) (hz : (m • f) ≫ K.d i j = 0) (hf : f ≫ K.d i j = 0) :
     K.liftCycles (m • f) j hj hz = m • K.liftCycles f j hj hf := by
   rw [← cancel_mono (K.iCycles i)]
-  simp [Preadditive.zsmul_comp]
+  simp
 
 /-- A morphism of complexes `φ : K ⟶ L` that is a monomorphism in degree `j` is a monomorphism on
 homology in degree `j` when the differential `L.d i j` into degree `j` vanishes: then so does

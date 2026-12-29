@@ -71,6 +71,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
   [IsManifold I 1 M] [BoundarylessManifold I M] {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
 
+omit [BoundarylessManifold I M] in
 /-- **Flowing back over a period fixes a periodic orbit.** For a `C¹` time-dependent vector
 field `X` and a `T`-periodic solution `γ`, flowing back over one period, from time `s + T` to time
 `s`, fixes `γ s`. -/
@@ -79,10 +80,11 @@ theorem timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions
       (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
     {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) (s : ℝ) :
     timeDependentFlowOf X (s + T) s (γ s) = γ s := by
-  have h := timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX (mem_periodicSolutions.1 hγ).1
-    (s + T) s
+  have h := timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt)
+    (mem_periodicSolutions.1 hγ).1 (s + T) s
   rwa [periodic_of_mem_periodicSolutions hγ s] at h
 
+omit [BoundarylessManifold I M] in
 /-- **The return map fixes a periodic orbit.** For a `C¹` time-dependent vector field `X` and a
 `T`-periodic solution `γ`, the flow from time `T` back to time `0` fixes `γ 0`. -/
 theorem timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions
@@ -227,7 +229,7 @@ theorem timeDependentFlowPathHomeomorph_const_eq_toLoop_periodicSolutionLoop (r 
   ContinuousMap.ext fun t ↦ by
     rw [timeDependentFlowPathHomeomorph_apply, ContinuousMap.const_apply, Path.coe_toContinuousMap,
       ContinuousMap.toLoop_apply, mul_one, periodicSolutionLoop_coe]
-    exact timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX
+    exact timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt)
       (mem_periodicSolutions.1 γ.property).1 r t
 
 end Path

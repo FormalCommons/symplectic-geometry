@@ -38,13 +38,13 @@ class `ContinuousMap.Homotopy.cylinderHomologyClass w w'` of the two cylinders:
   `x`, in a symplectic frame along `y`, by `2 * chernHomologyHom (w'.cylinderHomologyClass w)`.
   Its glued torus is built as in the proof of Tau Ceti's
   `TauCeti.IsSmoothCylinder.conleyZehnderIndex_eq_of_torusClutchingNumber_eq_zero`.
-* `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_chernHomologyHom`: for maps `u u'`
-  that are `w w'` on the unit square and continuous symplectic frames `χ χ'` along them,
+* `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_neg_chernHomologyHom`: for maps
+  `u u'` that are `w w'` on the unit square and continuous symplectic frames `χ χ'` along them,
   periodic in `t` and equal along `s = 0`, the Maslov index of the change of frame
   `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` at the end `y`
   (`TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex`) is
-  `chernHomologyHom (w'.cylinderHomologyClass w)`. It joins the first result to
-  `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_torusClutchingNumber`,
+  `-chernHomologyHom (w'.cylinderHomologyClass w)`. It joins the first result to
+  `TauCeti.SmoothTwoForm.IsSymplecticFrame.edgeMaslovIndex_eq_neg_torusClutchingNumber`,
   with the torus read off the cylinder of
   `ContinuousMap.Homotopy.exists_apply_eq_rectangleTrans_and_cylinderHomologyClass_refl_eq`. So
   that index vanishes for two cylinders in one class
@@ -199,9 +199,9 @@ loop `y` that are, on the unit square, the maps `u u' : ℝ × ℝ → M`: `w (s
 and `χ'` be symplectic frames with model `(W, ω₀)` along `u` and `u'` on the unit square,
 periodic in `t` and equal along the edge `s = 0`. Then the Maslov index of the change of frame
 `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` (`IsSymplecticFrame.edgeMaslovIndex`), where
-both maps run along `y`, is `chernHomologyHom (w'.cylinderHomologyClass w)`, the Chern
+both maps run along `y`, is `-chernHomologyHom (w'.cylinderHomologyClass w)`, minus the Chern
 homomorphism of `σ`, for any complex model `G`, on the class of `w'` against `w`. -/
-theorem IsSymplecticFrame.edgeMaslovIndex_eq_chernHomologyHom
+theorem IsSymplecticFrame.edgeMaslovIndex_eq_neg_chernHomologyHom
     {σ : SmoothTwoForm I M} (h : σ.IsNondegenerate) {x y : C(AddCircle (1 : ℝ), M)}
     (w w' : Homotopy x y) {u u' : ℝ × ℝ → M} (h₀ : ∀ t : ℝ, u (0, t) = u' (0, t))
     (hw : ∀ (s : unitInterval) (t : ℝ), t ∈ Icc (0 : ℝ) 1 → w (s, t) = u (s, t))
@@ -213,7 +213,7 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_chernHomologyHom
     (hper : ∀ s v, χ (s, 1) v = χ (s, 0) v) (hper' : ∀ s v, χ' (s, 1) v = χ' (s, 0) v)
     (hseamχ : ∀ t v, χ (0, t) v = χ' (0, t) v) :
     hχ.edgeMaslovIndex hχ' hper hper' (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw') =
-      h.chernHomologyHom G (w'.cylinderHomologyClass w) := by
+      -h.chernHomologyHom G (w'.cylinderHomologyClass w) := by
   obtain ⟨J, hJ⟩ := h.exists_compatible
   -- The glued torus, read off the cylinder from `y` to itself that it is on the unit square.
   obtain ⟨v, hvT, -⟩ :=
@@ -223,14 +223,15 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_chernHomologyHom
   have hT : ∀ z, T z =
       rectangleTrans (u ∘ Prod.map (fun s ↦ 1 - s) id) u' ((z 0 : ℝ), (z 1 : ℝ)) :=
     fun z ↦ hvT (z 0) (z 1) (z 1).property
-  exact (hχ.edgeMaslovIndex_eq_torusClutchingNumber hJ.tames G hT
+  exact (hχ.edgeMaslovIndex_eq_neg_torusClutchingNumber hJ.tames G hT
     (Homotopy.apply_one_eq_apply_zero_of_eqOn_square w hw)
     (Homotopy.apply_one_eq_apply_zero_of_eqOn_square w' hw') h₀
     (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw') hχ' hper hper' hseamχ).trans
-    (h.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom G G hJ.tames 0 w w' h₀ hw hw' hT)
+    (congrArg Neg.neg
+      (h.torusClutchingNumber_rectangleTrans_eq_chernHomologyHom G G hJ.tames 0 w w' h₀ hw hw' hT))
 
 /-- **The change of two symplectic frames at the free end of two cylinders in one class.** In the
-setting of `IsSymplecticFrame.edgeMaslovIndex_eq_chernHomologyHom`, if the cylinders
+setting of `IsSymplecticFrame.edgeMaslovIndex_eq_neg_chernHomologyHom`, if the cylinders
 `w` and `w'` have one class, `CylinderClass.mk w = CylinderClass.mk w'`, then the Maslov index of
 the change of frame `t ↦ χ (1, t)⁻¹ ∘ χ' (1, t)` along the edge `s = 1` is zero. -/
 theorem IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk
@@ -248,8 +249,8 @@ theorem IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk
     hχ.edgeMaslovIndex hχ' hper hper' (Homotopy.apply_one_eq_of_eqOn_square w w' hw hw') = 0 := by
   let G₀ := EuclideanSpace ℂ (Fin (finrank ℝ E / 2))
   have : Fact (finrank ℝ E = 2 * finrank ℂ G₀) := ⟨h.two_mul_finrank_euclideanSpace (u (0, 0))⟩
-  rw [edgeMaslovIndex_eq_chernHomologyHom G₀ h w w' h₀ hw hw' hχ hχ' hper hper'
-    hseamχ, SymplecticGeometry.CylinderClass.mk_eq_mk_iff.1 hc.symm, map_zero]
+  rw [edgeMaslovIndex_eq_neg_chernHomologyHom G₀ h w w' h₀ hw hw' hχ hχ' hper hper'
+    hseamχ, SymplecticGeometry.CylinderClass.mk_eq_mk_iff.1 hc.symm, map_zero, neg_zero]
 
 /-- **The Conley–Zehnder index at the free end of two cylinders in one class.** In the setting of
 `IsSymplecticFrame.edgeMaslovIndex_eq_zero_of_mk_eq_mk`, let `γ` be the loop `t ↦ u (1, t)` along
@@ -279,9 +280,9 @@ theorem IsSymplecticFrame.frameConleyZehnderIndex_eq_of_mk_eq_mk
         hΦ hΦσ := by
   have hm := hχ.edgeMaslovIndex_eq_zero_of_mk_eq_mk h hc h₀ hw hw' hχ' hper hper' hseamχ
   rw [edgeMaslovIndex_def] at hm
-  refine (frameConleyZehnderIndex_eq_add_maslovIndex _ _
+  refine (frameConleyZehnderIndex_eq_sub_maslovIndex _ _
     (trans_symm_zero_eq_trans_symm_one (χ := fun t ↦ χ (1, t)) (χ' := fun t ↦ χ' (1, t))
-      (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm) _ _).trans (add_eq_left.2 ?_)
+      (fun v ↦ (hper 1 v).symm) fun v ↦ (hper' 1 v).symm) _ _).trans (sub_eq_self.2 ?_)
   rw [(ω₀.maslovIndex_congr _ _ _ fun t ↦ ?_).trans hm, Int.cast_zero, mul_zero]
   -- The two changes of frame are read along `γ` and along `t ↦ u (1, t)`, equal only pointwise,
   -- so `rw` cannot match them; both are `χ (1, t)⁻¹ ∘ χ' (1, t)`.
