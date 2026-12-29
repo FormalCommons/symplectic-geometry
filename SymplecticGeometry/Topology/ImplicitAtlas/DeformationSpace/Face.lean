@@ -9,6 +9,7 @@ public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Chart
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Quadrant
+import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.OnePoint
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.Topology.ImplicitAtlas.DeformationSpace.LocalHomology
@@ -51,6 +52,22 @@ along every closed set `T`: the inclusion `(D⁺, D⁺ ∖ T) ⟶ (D_(I,J,B), D_
 isomorphism on homology (`isIso_localHomologyMap_deformationSpacePos`), since `T ∖ D⁺` is a closed
 subset of the faces (`TauCeti.isIso_localHomologyMap_of_isZero_diff_range`). This applies to the
 supports `Z_K` of closed sets `K ⊆ X`, which are closed.
+
+Together with the product decomposition of `D⁺`, this shows that the slice at `t = 1_I`
+(`TauCeti.ImplicitAtlasWithBoundary.deformationSlice`) induces a quasi-isomorphism of relative
+singular chains `C_•(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ deformationSlice⁻¹ Z_K; N) ⟶
+C_•(D_(I,J,B), D_(I,J,B) ∖ Z_K; N)` for every closed `K ⊆ X`
+(`quasiIso_singularChainComplexMap_deformationSlice`). In the coordinates
+`D⁺ ≃ₜ ℝ_{>0}^I × E_(B ∖ I) × Y_IJ` of
+`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePosHomeomorph`, the slice into `D⁺` is
+`q ↦ (1_I, q)`, the projection onto `(e', x)` is a left inverse of it, and the straight-line
+homotopy from `1_I` to `t` in the convex set `ℝ_{>0}^I` joins its composite with the projection
+to the identity. Whether a point of `D⁺` lies in `Z_K` does not depend on `t`
+(`val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff`),
+so these are maps and homotopies of pairs, and the slice into `D⁺` is a homotopy equivalence of
+pairs onto `(D⁺, D⁺ ∖ Z_K)` (`TopPair.quasiIso_singularChainComplexMap`). Its composite with the
+inclusion of `D⁺` is the slice. All maps here are maps of spaces: no orientation of `ℝ_{>0}^I`
+enters, so the quasi-isomorphism carries no sign.
 
 ## References
 
@@ -138,6 +155,73 @@ theorem isIso_localHomologyMap_deformationSpacePos (hIJ : I ⊆ J) (hJB : J ⊆ 
       (hT.sdiff hD) (fun p hp ↦ ImplicitAtlas.Core.notMem_deformationSpacePos_iff.1 hp.2) k
   exact isIso_localHomologyMap_of_isZero_diff_range N _ hD.isOpenEmbedding_subtypeVal rfl hT k
     (hW k) (hW (k + 1))
+
+/-- **The slice at `t = 1_I` computes the local homology of a deformation space along the
+supports.** For an implicit atlas with boundary, `I ⊆ J ⊆ B` and a closed set `K ⊆ X`, the slice
+`E_(B ∖ I) × Y_IJ → D_(I,J,B)` at `t = 1_I` (`deformationSlice`), as a map of pairs
+`(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ deformationSlice⁻¹ Z_K) ⟶ (D_(I,J,B), D_(I,J,B) ∖ Z_K)`,
+induces a quasi-isomorphism of relative singular chain complexes with coefficients in a module
+`N`. -/
+theorem quasiIso_singularChainComplexMap_deformationSlice (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {K : Set X} (hK : IsClosed K) :
+    QuasiIso (TopPair.singularChainComplexMap
+      (TopPair.ofSubsetMap
+        (B := (𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ)
+        (B' := (𝒜.deformationSupport I hJB K)ᶜ) (TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
+        fun _ hq ↦ hq) N) := by
+  set Φ := 𝒜.deformationSpacePosHomeomorph hIJ hJB
+  set Z := 𝒜.deformationSupport I hJB K
+  let ι := ContinuousMap.subtypeVal (𝒜.deformationSpacePos hIJ hJB)
+  -- the slice into `D⁺`, and the projection of `D⁺` onto its coordinates `(e', x)`
+  let s : C(((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ, 𝒜.deformationSpacePos hIJ hJB) :=
+    ⟨fun q ↦ Φ.symm (fun _ ↦ ⟨1, one_pos⟩, q),
+      Φ.symm.continuous.comp (continuous_const.prodMk continuous_id)⟩
+  let r : C(𝒜.deformationSpacePos hIJ hJB, ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
+    ⟨fun p ↦ (Φ p).2, continuous_snd.comp Φ.continuous⟩
+  have hs : MapsTo (TopCat.ofHom s) (𝒜.deformationSlice hIJ hJB ⁻¹' Z)ᶜ (ι ⁻¹' Z)ᶜ :=
+    fun q hq h ↦ hq (by rwa [mem_preimage, deformationSlice_apply])
+  have hr : MapsTo (TopCat.ofHom r) (ι ⁻¹' Z)ᶜ (𝒜.deformationSlice hIJ hJB ⁻¹' Z)ᶜ :=
+    fun p hp h ↦ hp <| by
+      rw [mem_preimage, deformationSlice_apply] at h
+      exact (val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff _ p).1 h
+  have hι : MapsTo (TopCat.ofHom ι) (ι ⁻¹' Z)ᶜ Zᶜ := fun _ hp ↦ hp
+  -- the slice into `D⁺` is a homotopy equivalence of pairs, with homotopy inverse `r`
+  have hsr : TopPair.ofSubsetMap _ hs ≫ TopPair.ofSubsetMap _ hr = 𝟙 _ := by
+    refine (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq hs hr
+      (fun _ hq ↦ by simpa using hq) (g'' := 𝟙 _) ?_).trans (TopPair.ofSubsetMap_id _)
+    ext q
+    · simp [s, r]
+    · simp [s, r]
+  -- the straight-line homotopy from `t = 1_I` to `t`, in the coordinates of `D⁺`
+  have ht (τ : unitInterval) (t : Ioi (0 : ℝ)) : 0 < 1 - (τ : ℝ) + τ * t := by
+    simpa using convex_Ioi (0 : ℝ) (mem_Ioi.2 one_pos) t.property (sub_nonneg.2 τ.property.2)
+      τ.property.1 (sub_add_cancel 1 _)
+  have hq₁ : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap _ hs) N) := by
+    refine TopPair.quasiIso_singularChainComplexMap _ (TopPair.ofSubsetMap _ hr)
+      (.ofEq hsr) (.ofHomotopyFst
+        { toFun x := Φ.symm (fun α ↦ ⟨_, ht x.1 ((Φ x.2).1 α)⟩, (Φ x.2).2)
+          continuous_toFun := by
+            have := Φ.continuous
+            fun_prop
+          map_zero_left p := by simp [s, r]
+          map_one_left p := by simp } fun τ x h ↦ x.property ?_) N
+    exact (val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff _ _).1 h
+  -- the inclusion of `D⁺` is an isomorphism on local homology along `Z_K`
+  have hq₂ : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap _ hι) N) := by
+    refine (quasiIso_iff _).2 fun n ↦ (quasiIsoAt_iff_isIso_homologyMap _ n).2 ?_
+    have h := isIso_localHomologyMap_deformationSpacePos N hIJ hJB
+      (𝒜.toCore.isClosed_deformationSupport hK) n
+    rw [localHomologyMap_def] at h
+    -- relative singular homology is, by definition, the homology of the relative chains
+    exact h
+  have hcomp : TopPair.ofSubsetMap _ hs ≫ TopPair.ofSubsetMap _ hι =
+      TopPair.ofSubsetMap (B := (𝒜.deformationSlice hIJ hJB ⁻¹' Z)ᶜ) (B' := Zᶜ)
+        (TopCat.ofHom (𝒜.deformationSlice hIJ hJB)) fun _ hq ↦ hq :=
+    TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq hs hι _ (by
+      ext q : 1
+      simp [s, ι, Φ, deformationSlice_apply])
+  rw [← hcomp, TopPair.singularChainComplexMap_comp]
+  infer_instance
 
 end Module
 

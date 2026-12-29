@@ -172,22 +172,16 @@ theorem sum_sectionIndex_eq_boundaryDegree (oL : VectorBundleOrientation F L (Fi
     {u : C(↥((range ι)ᶜ : Set X), Circle)}
     (hu : ∀ z, (u z : ℂ) = ‖τ z (t z)‖⁻¹ • τ z (t z)) :
     ∑ z ∈ hZ.toFinset, (oL.pullback ⟨ι, hι.continuous⟩).sectionIndex hF o
-        (s := fun x ↦ t (ι x)) (Pullback.continuous_section_comp ht hι.continuous)
-        z =
+        (s := sectionPullback (⟨ι, hι.continuous⟩ : C(M, X)) t)
+        (Pullback.continuous_sectionPullback ht hι.continuous) z =
       o.boundaryDegree hn hι hιf hf u := by
   set G : C(X, ℂ) := ⟨fun x ↦ τ x (t x), hτ.comp ht⟩
   have hG : G ⁻¹' {0} ⊆ range ι := fun x hx ↦ hZι x ((τ x).map_eq_zero_iff.1 hx)
-  -- The section is named, with the fibres of the pull-back, so that every term is type-correct.
-  set s : ∀ x, ((⟨ι, hι.continuous⟩ : C(M, X)) *ᵖ L) x := fun x ↦ t (ι x)
-  have hs : Continuous fun x ↦ TotalSpace.mk' F x (s x) :=
-    Pullback.continuous_section_comp ht hι.continuous
-  suffices key : o.boundaryDegree hn hι hιf hf u = ∑ z ∈ hZ.toFinset,
-      (oL.pullback ⟨ι, hι.continuous⟩).sectionIndex hF o hs z from
-    key.symm
+  refine .symm ?_
   refine HomologicalOrientation.boundaryDegree_eq_of_localHomologyMap_eq_zsmul o hn hι hιf hf hG
     hu ?_
   rw [localHomologyMap_fundamentalClassRel_eq_sum oL hF o hn hι hιf hf hτ hτo ht hZ hZι hG
-    (fun _ ↦ rfl) hs]
+    (sectionPullback_apply _ t) (Pullback.continuous_sectionPullback ht hι.continuous)]
   -- Both sides scale by `ℤ` through `zsmul`, the action of `AddCommGroup.toIntModule`, not
   -- through the module structure of the homology that instance search finds.
   exact (@Finset.sum_smul _ ℤ _ _ _ (AddCommGroup.toIntModule _) _ _ _).symm
