@@ -596,6 +596,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       ((sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map z))
       (Functor.map_comp _ _ _)
+  -- the `eqToHom` of the target of `eqToHom_cancel_aux` is that of a `rfl` proof
+  simp only [eqToHom_refl, Category.id_comp]
   sorry
 
 end RestrictMap
