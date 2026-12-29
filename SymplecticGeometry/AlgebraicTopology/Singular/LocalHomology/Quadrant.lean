@@ -34,7 +34,9 @@ These are the pointwise counterparts of Tau Ceti's bounds along compact sets,
 `TauCeti.isZero_localHomology_of_homeomorph_prod_nnreal_quadrant`. The proofs follow theirs:
 the contractibility argument of the first, the two excisions of the second, and the change of
 model of the third, which moves the half-line coordinate to the corner coordinate at `none` of
-`(V × W) × ℝ^(Option ι)`.
+`(V × W) × ℝ^(Option ι)`. The regrouping of `V × W × ℝ^ι` as `(V × W) × ℝ^ι` through
+`Homeomorph.prodAssoc` follows the interior case of the proof of
+`TauCeti.ImplicitAtlasWithBoundary.isZero_localHomology_of_isCompact_deformationSpace`.
 
 ## References
 
@@ -132,17 +134,8 @@ theorem isZero_localHomology_singleton_of_homeomorph_prod_quadrant {U : Set M} (
     (φ : U ≃ₜ ↥(O ∩ {m : V × W × (ι → ℝ) | ∀ i, 0 ≤ m.2.2 i})) {x : M} (hx : x ∈ U) {j : ι}
     (hj : (φ ⟨x, hx⟩ : V × W × (ι → ℝ)).2.2 j = 0) (k : ℕ) : IsZero (localHomology R {x} k) := by
   let e := Homeomorph.prodAssoc V W (ι → ℝ)
-  let ψ : ↥(O ∩ {m : V × W × (ι → ℝ) | ∀ i, 0 ≤ m.2.2 i}) ≃ₜ
-      ↥(e ⁻¹' O ∩ {m : (V × W) × (ι → ℝ) | ∀ i, 0 ≤ m.2 i}) :=
-    { toFun m := ⟨e.symm m.val, by rw [mem_preimage, e.apply_symm_apply]; exact m.property.1,
-        m.property.2⟩
-      invFun m := ⟨e m.val, m.property.1, m.property.2⟩
-      left_inv m := Subtype.ext (e.apply_symm_apply m.val)
-      right_inv m := Subtype.ext (e.symm_apply_apply m.val)
-      continuous_toFun := (e.symm.continuous.comp continuous_subtypeVal).subtype_mk _
-      continuous_invFun := (e.continuous.comp continuous_subtypeVal).subtype_mk _ }
   exact isZero_localHomology_singleton_of_homeomorph_quadrant R hU (hO.preimage e.continuous)
-    (φ.trans ψ) hx hj k
+    (φ.trans (e.symm.subtype fun _ ↦ Iff.rfl)) hx hj k
 
 end Prod
 
