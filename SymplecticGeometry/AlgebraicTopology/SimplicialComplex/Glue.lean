@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
+import TauCeti.AlgebraicTopology.SimplicialComplex.Union
 
 /-!
 # Gluing two abstract simplicial complexes along isomorphic subcomplexes
@@ -22,11 +23,12 @@ membership in the vertices of `Q` is decidable.
 
 The glued complex `AbstractSimplicialComplex.glue K L φ` has as faces the images of the faces of
 `K` under `inl` and of the faces of `L` under `inr φ`: it is the union of the two pieces
-`K.map inl` and `L.map (inr φ)`. When `P ≤ K`, `Q ≤ L`, `φ` sends the faces of `P` to faces of
-`Q`, and `P` is full in `K` (a face of `K` whose vertices are vertices of `P` is a face of
-`P`), the two pieces meet exactly in the image of `P`. Fullness cannot be dropped: glue two
-edges along their two endpoints, with `P` and `Q` the two endpoints and no edge; then both
-pieces have the edge on the two glued vertices, which is not a face of the image of `P`.
+`K.map inl` and `L.map (inr φ)`, Tau Ceti's `AbstractSimplicialComplex.mapSupMap`. When `P ≤ K`,
+`Q ≤ L`, `φ` sends the faces of `P` to faces of `Q`, and `P` is full in `K` (a face of `K` whose
+vertices are vertices of `P` is a face of `P`), the two pieces meet exactly in the image of `P`.
+Fullness cannot be dropped: glue two edges along their two endpoints, with `P` and `Q` the two
+endpoints and no edge; then both pieces have the edge on the two glued vertices, which is not a
+face of the image of `P`.
 
 Each piece is a copy of the complex it comes from: since `inl` and `inr φ` are injective,
 `AbstractSimplicialComplex.mapEquiv_equivVerticesMap`, in
@@ -183,39 +185,36 @@ variable {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] (K : AbstractSimplici
   {Q : PreAbstractSimplicialComplex κ} (φ : P.vertices ≃ Q.vertices)
 
 /-- The complex glued from `K` on `ι` and `L` on `κ` along `φ : P.vertices ≃ Q.vertices`: its
-faces are the images of the faces of `K` under `inl` and of the faces of `L` under `inr φ`. -/
+faces are the images of the faces of `K` under `inl` and of the faces of `L` under `inr φ`.
+It is Tau Ceti's union `AbstractSimplicialComplex.mapSupMap` of the two relabelled complexes. -/
 noncomputable def glue : AbstractSimplicialComplex (GlueVertex ι Q) :=
-  toAbstractSimplicialComplex _
-    (K.toPreAbstractSimplicialComplex.map inl ⊔ L.toPreAbstractSimplicialComplex.map (inr φ))
-    fun w ↦ by
-    obtain ⟨v, rfl⟩ | ⟨v, rfl⟩ := (Set.mem_union _ _ _).mp
-      ((range_inl_union_range_inr φ).symm ▸ Set.mem_univ w)
-    · exact Or.inl (mem_map_iff.mpr ⟨{v}, K.singleton_mem v, Finset.image_singleton _ _⟩)
-    · exact Or.inr (mem_map_iff.mpr ⟨{v}, L.singleton_mem v, Finset.image_singleton _ _⟩)
+  K.mapSupMap L inl (inr φ) fun w ↦
+    (Set.mem_union _ _ _).mp ((range_inl_union_range_inr φ).symm ▸ Set.mem_univ w)
 
 /-- The glued complex is the union of its two pieces, the images of `K` and of `L`. -/
 theorem toPreAbstractSimplicialComplex_glue :
     (glue K L φ).toPreAbstractSimplicialComplex =
-      K.toPreAbstractSimplicialComplex.map inl ⊔ L.toPreAbstractSimplicialComplex.map (inr φ) :=
-  (rfl)
+      K.toPreAbstractSimplicialComplex.map inl ⊔ L.toPreAbstractSimplicialComplex.map (inr φ) := by
+  ext σ
+  rw [PreAbstractSimplicialComplex.mem_faces, PreAbstractSimplicialComplex.mem_faces,
+    mem_toPreAbstractSimplicialComplex, glue, mem_mapSupMap_iff, mem_sup]
 
 /-- A face of the glued complex is the image of a face of `K` under `inl` or the image of a face
 of `L` under `inr φ`. -/
 theorem mem_glue_iff {σ : Finset (GlueVertex ι Q)} :
     σ ∈ glue K L φ ↔ (∃ τ ∈ K, τ.image inl = σ) ∨ ∃ τ ∈ L, τ.image (inr φ) = σ := by
-  rw [← mem_toPreAbstractSimplicialComplex, toPreAbstractSimplicialComplex_glue, mem_sup,
-    mem_map_iff, mem_map_iff]
+  rw [glue, mem_mapSupMap_iff, mem_map_iff, mem_map_iff]
   simp only [mem_toPreAbstractSimplicialComplex]
 
 /-- The image of `K` lies in the glued complex. -/
 theorem map_inl_le_glue :
     K.toPreAbstractSimplicialComplex.map inl ≤ (glue K L φ).toPreAbstractSimplicialComplex :=
-  toPreAbstractSimplicialComplex_glue K L φ ▸ le_sup_left
+  map_le_mapSupMap_left K L inl (inr φ) _
 
 /-- The image of `L` lies in the glued complex. -/
 theorem map_inr_le_glue :
     L.toPreAbstractSimplicialComplex.map (inr φ) ≤ (glue K L φ).toPreAbstractSimplicialComplex :=
-  toPreAbstractSimplicialComplex_glue K L φ ▸ le_sup_right
+  map_le_mapSupMap_right K L inl (inr φ) _
 
 variable {K L}
 
