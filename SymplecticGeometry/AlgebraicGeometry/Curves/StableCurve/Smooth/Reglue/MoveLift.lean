@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.CurveSmoothLocusChart
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffNodeLocus
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffThick
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Proj
@@ -42,10 +43,9 @@ point of the lift, which is the regluing `TreeCurve.reglueBase`
 (`TreeCurve.eventually_forall_coe_reglueMove_of_mem_regluePlumbedDomain`), so its fibre
 coordinate is the affine reading of one of them, smooth by
 `TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`. That cross ratio is finite, so it is
-continuous (`TreeCurve.continuousAt_reglueMoveCrossRatios_of_ne_infty`);
-with the continuity of the base point, this keeps the image in the source of the chart nearby
-(`eventually_mem_uniqueCoordLocus_of_continuousWithinAt`), and
-`contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart` applies.
+continuous (`TreeCurve.continuousAt_reglueMoveCrossRatios_of_ne_infty`), and
+`contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart` (`Smooth/CurveSmoothLocusChart.lean`)
+applies.
 
 ## Main definitions
 
@@ -168,43 +168,22 @@ private theorem contMDiffWithinAt_reglueMoveLift [Fact (3 ≤ Fintype.card (K �
       ((f q : Moduli (Option (K ⊕ M))) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) = G q := hfS
   replace hpS : ∀ q ∈ S, proj h (f q) = C.reglueBase hC y Z σ τ q.1 := hpS
   set t := curveSmoothLocusTriple (f q₀)
-  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1
-    (mem_fibreCoordChart_curveSmoothLocusTriple_source (f q₀))
-  have hfinG : G q₀ t.snocNone ≠ OnePoint.infty := by rwa [← hfS q₀ hq₀]
-  -- The fibre coordinate `G · t.snocNone` is finite at `q₀`, so it is continuous at `q₀`.
-  have hGc : ContinuousAt (fun q ↦ G q t.snocNone) q₀ :=
-    C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfinG
-  -- Near `q₀`, within `S`, the image lies in the source of the chart for `t`: its base point
-  -- `reglueBase` and its value `G · t.snocNone` at `t.snocNone` are continuous.
-  have hmem : ∀ᶠ q in 𝓝[S] q₀,
-      (f q : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h t).source := by
-    have hcS : ContinuousWithinAt (fun q ↦ ((f q : Moduli (Option (K ⊕ M))) :
-        (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) t.snocNone) S q₀ :=
-      hGc.continuousWithinAt.congr (fun q hq ↦ by rw [hfS q hq]) (by rw [hfS q₀ hq₀])
-    have hpS' : ContinuousWithinAt (fun q ↦ proj h (f q : Moduli (Option (K ⊕ M)))) S q₀ :=
-      (hB.continuousAt.comp (x := q₀) continuous_fst.continuousAt).continuousWithinAt.congr hpS
-        (hpS q₀ hq₀)
-    filter_upwards [eventually_mem_uniqueCoordLocus_of_continuousWithinAt t h huniq hpS' hcS,
-      hcS.eventually_ne hfin] with q hq1 hq2
-    exact (mem_fibreCoordChart_source_iff h t).2 ⟨hq1, hq2⟩
-  have hchart : ∀ᶠ q in 𝓝[S] q₀, fibreCoordChart h t (f q) =
-      (C.reglueBase hC y Z σ τ q.1, OnePoint.affineChart (G q t.snocNone)) := by
-    filter_upwards [self_mem_nhdsWithin] with q hq
-    rw [fibreCoordChart_apply, hfS q hq, hpS q hq]
-  have hchart₀ := hchart.self_of_nhdsWithin hq₀
+  have hfinG : G q₀ t.snocNone ≠ OnePoint.infty := by
+    rw [← hfS q₀ hq₀]
+    exact ((mem_fibreCoordChart_source_iff h t).1
+      (mem_fibreCoordChart_curveSmoothLocusTriple_source (f q₀))).2
   have hBS : ContMDiffWithinAt 𝓘(ℝ, (M → Fin 2 → ℂ) × (Fin 2 → ℂ))
       𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))) ∞
       (fun q : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦ C.reglueBase hC y Z σ τ q.1) S q₀ :=
     (hB.comp q₀ contDiff_fst.contMDiff.contMDiffAt).contMDiffWithinAt
-  have hA := (C.contDiffAt_affineChart_reglueMoveCrossRatios (𝕜 := ℝ) y hz σ τ t.snocNone hfinG
-    (n := ∞)).contMDiffAt
-  exact contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart hmem
-    (hBS.congr_of_eventuallyEq
-      (hchart.mono fun q hq ↦ by dsimp only; rw [← fst_fibreCoordChart h t, hq])
-      (by rw [← fst_fibreCoordChart h t, hchart₀]))
-    (hA.contMDiffWithinAt.congr_of_eventuallyEq (hchart.mono fun q hq ↦ by dsimp only; rw [hq])
-      (by rw [hchart₀]))
-
+  -- The fibre coordinate `G · t.snocNone` is finite at `q₀`, so it is continuous at `q₀` and its
+  -- affine reading is smooth there.
+  exact contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart hq₀
+    (eventually_mem_nhdsWithin.mono hpS) (eventually_mem_nhdsWithin.mono fun q hq ↦ by
+      rw [hfS q hq]) hBS
+    (C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfinG).continuousWithinAt
+    (C.contDiffAt_affineChart_reglueMoveCrossRatios (𝕜 := ℝ) y hz σ τ t.snocNone hfinG
+      (n := ∞)).contMDiffAt.contMDiffWithinAt
 
 include hy hZ in
 /-- **The lift is smooth in the marks and the point for fixed `(σ, τ)`.** Under the hypotheses of

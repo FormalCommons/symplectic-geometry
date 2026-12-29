@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Union
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
-import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.SliceOrientation
 
 /-!
 # The virtual orientation sheaf of a union of atlases
@@ -79,6 +79,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 with the identity of index sets and groups, the inclusions `regZeroSetInl` and
 `regZeroSetSliceInl` of the regular zero sets and their slices, and the comparisons
 `regZeroSetInlTwistedOrientationIso` of the twisted orientation sheaves. -/
+@[expose, simps index groupHom regZeroSetMap sliceMap twistedOrientationIso]
 def virtualOrientationPullbackDataUnionInl :
     VirtualOrientationPullbackData 𝒜₁ (𝒜₁.union 𝒜₂) k (ofHom ⟨Sum.inl, continuous_inl⟩) where
   index I := I
@@ -111,7 +112,10 @@ theorem virtualOrientationPullbackDataUnionInl_chartIso (h₁ : 𝒜₁.IsLocall
         (Sheaf.pullback _ (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).mapIso
           ((𝒜₁.union 𝒜₂).virtualOrientationSheafChartIso k (h₁.union h₂) I) ≪≫
         𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I := by
-  rw [VirtualOrientationPullbackData.chartIso_def]
+  rw [VirtualOrientationPullbackData.chartIso_def,
+    virtualOrientationPullbackDataUnionInl_twistedOrientationIso]
+  -- what is left are the fields `index` and `regZeroSetMap`, which the types of the other
+  -- terms mention, so that their projection lemmas cannot rewrite them
   rfl
 
 /-- **The virtual orientation sheaf of a union on the first summand.** For locally orientable
@@ -155,6 +159,7 @@ theorem pullback_mapIso_virtualOrientationSheafUnionInlIso_trans_virtualOrientat
 with the identity of index sets and groups, the inclusions `regZeroSetInr` and
 `regZeroSetSliceInr` of the regular zero sets and their slices, and the comparisons
 `regZeroSetInrTwistedOrientationIso` of the twisted orientation sheaves. -/
+@[expose, simps index groupHom regZeroSetMap sliceMap twistedOrientationIso]
 def virtualOrientationPullbackDataUnionInr :
     VirtualOrientationPullbackData 𝒜₂ (𝒜₁.union 𝒜₂) k (ofHom ⟨Sum.inr, continuous_inr⟩) where
   index I := I
@@ -187,7 +192,10 @@ theorem virtualOrientationPullbackDataUnionInr_chartIso (h₁ : 𝒜₁.IsLocall
         (Sheaf.pullback _ (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).mapIso
           ((𝒜₁.union 𝒜₂).virtualOrientationSheafChartIso k (h₁.union h₂) I) ≪≫
         𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I := by
-  rw [VirtualOrientationPullbackData.chartIso_def]
+  rw [VirtualOrientationPullbackData.chartIso_def,
+    virtualOrientationPullbackDataUnionInr_twistedOrientationIso]
+  -- what is left are the fields `index` and `regZeroSetMap`, which the types of the other
+  -- terms mention, so that their projection lemmas cannot rewrite them
   rfl
 
 /-- **The virtual orientation sheaf of a union on the second summand.** For locally orientable

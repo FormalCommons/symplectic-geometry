@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.Sobolev.Frame.Coeff.Basic
-import SymplecticGeometry.Geometry.Symplectic.Floer.CovariantLinearization.Congr
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 
 /-!
@@ -15,18 +14,18 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamil
 Let `Φ : x.CylinderFrame i F` be a frame along the cylinder `i` of a thickened Floer trajectory
 `x`, and `v` the vertex of the orbit at one end of the cylinder: `(x.orbit i.succ).1` at `+∞`,
 `(x.orbit i.castSucc).1` at `-∞`. Far enough along that end, the coefficient of order zero
-`CylinderFrame.zeroOrderCoeff Φ cov` of the operator read in `Φ` is that of Tau Ceti's covariant
-linearization `ω.floerLinearization cov` of the Floer operator for the data
-`(σ.vertexJ v, -σ.vertexH v)` of the vertex alone, read in `Φ`, with no term from the
-perturbations of the thickening. This is the first step towards the limits of the coefficient
-field `CylinderFrame.frameCoeff Φ` at the ends.
+`CylinderFrame.zeroOrderCoeff Φ cov` of the operator read in `Φ` equals Tau Ceti's coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` in `Φ` of the covariant linearization
+`ω.floerLinearization cov` of the Floer operator for the data `(σ.vertexJ v, -σ.vertexH v)` of
+the vertex alone, with no term from the perturbations of the thickening. This is the first step
+towards the limits of the coefficient field `CylinderFrame.frameCoeff Φ` at the ends.
 
 ## Main results
 
 * `ThickenedTrajectory.CylinderFrame.eventually_zeroOrderCoeff_eq_atTop`,
   `ThickenedTrajectory.CylinderFrame.eventually_zeroOrderCoeff_eq_atBot`: near each end, the
-  coefficient of order zero is that of the covariant linearization for the data of the vertex of
-  that end.
+  coefficient of order zero is the coefficient `floerFrameCoeff` in the frame of the covariant
+  linearization for the data of the vertex of that end.
 
 ## Proof
 
@@ -34,8 +33,8 @@ Three facts hold near each end: the covariant derivative of the frozen perturbat
 vanishes (`ThickenedTrajectory.eventually_cylinderFrozenDeriv_eq_zero_atTop`); the structure
 along the flow line is that of the vertex (`PreTrajectory.eventually_J_curve_eq_atTop`); and the
 Hamiltonian along it is minus that of the vertex
-(`PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`). The covariant linearization at a point
-sees its data only at that point (`TauCeti.SmoothTwoForm.floerLinearization_congr_data`), so
+(`PreTrajectory.eventually_flowLineHamiltonian_eq_atTop`). The coefficient `floerFrameCoeff` at a
+point sees the Floer data only at that point (`TauCeti.SmoothTwoForm.floerFrameCoeff_congr`), so
 these pointwise equalities suffice.
 
 The citation of Lecture 2 of Salamon's lectures [Salamon1999] was not checked: no copy of the
@@ -83,60 +82,58 @@ variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 
 /-- At a point `(s, t)` where the structure along the flow line is that of a vertex `v`, the
 Hamiltonian along it is `-σ.vertexH v`, and the covariant derivative of the frozen perturbation
-field vanishes, the coefficient of order zero of the frame is that of the covariant linearization
-for the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex. -/
-theorem zeroOrderCoeff_apply_of_eq {v : Fin (n + 1)} {s t : ℝ}
+field vanishes, the coefficient of order zero of the frame is Tau Ceti's coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` in the frame of the covariant linearization for the data
+`(σ.vertexJ v, -σ.vertexH v)` of the vertex. -/
+theorem zeroOrderCoeff_eq_floerFrameCoeff_of_eq {v : Fin (n + 1)} {s t : ℝ}
     (hJ : σ.J ((x.flowLine i).curve s) = σ.vertexJ v)
     (hH : σ.flowLineHamiltonian (x.flowLine i) (s, t) = -σ.vertexH v t)
-    (hZ : x.cylinderFrozenDeriv i (s, t) cov = 0) (a : F) :
-    Φ.zeroOrderCoeff cov (s, t) a =
-      (Φ.toEquiv (s, t)).symm
-        (ω.floerLinearization cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0)
-          (fun w ↦ -σ.vertexH v w.2) (x.cylinderMap i)
-          (fun w ↦ Φ w a) (s, t)) := by
-  have hD := SmoothTwoForm.floerLinearization_congr_data ω cov
-    (J := fun z' y ↦ (σ.J ((x.flowLine i).curve z'.1)).toEndomorphism y)
-    (J' := fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (Ks := fun _ _ ↦ 0) (Ks' := fun _ _ ↦ 0)
-    (Kt' := fun w ↦ -σ.vertexH v w.2)
-    (x.cylinderMap i) (fun w ↦ Φ w a)
-    (funext fun y ↦ by rw [hJ]) rfl hH
-  rw [zeroOrderCoeff_apply, hZ, hD]
-  -- What is left is `D + 0 (Φ (s, t) a) = D`, the zero map applied to a vector; the sum is taken
-  -- in `E`, the tangent space at the point by definition, so `rw` cannot reach the term.
-  exact congrArg (Φ.toEquiv (s, t)).symm (add_zero (M := E) _)
+    (hZ : x.cylinderFrozenDeriv i (s, t) cov = 0) :
+    Φ.zeroOrderCoeff cov (s, t) =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0)
+        (fun w ↦ -σ.vertexH v w.2) (x.cylinderMap i) (fun w ↦ Φ w) (s, t) := by
+  have := Φ.finiteDimensional
+  rw [zeroOrderCoeff_def, hZ]
+  -- `rw` cannot remove the zero map: the tangent spaces along the cylinder are `E` only after
+  -- unfolding, and the rewritten goal is not type-correct.
+  refine (congrArg (_ + ·) ((congrArg _ (ContinuousLinearMap.zero_comp _)).trans
+    (ContinuousLinearMap.comp_zero _))).trans ((add_zero _).trans ?_)
+  exact SmoothTwoForm.floerFrameCoeff_congr ω cov _ _ _ _ (funext fun y ↦ by rw [hJ]) rfl hH
+    (.of_forall fun _ ↦ rfl)
 
 /-- **Near `+∞`, the coefficient of order zero of a frame is that of the vertex data.** For `s`
-large, for all `t` and `a`, the coefficient of order zero of `Φ` at `(s, t)` sends `a` to the
-reading in `Φ` of the covariant linearization of the Floer operator for the data
-`(σ.vertexJ v, -σ.vertexH v)` of the vertex `v = (x.orbit i.succ).1` of the orbit at the positive
-end, applied to the field `w ↦ Φ w a`: the perturbations of the thickening play no part there. -/
+large and all `t`, the coefficient of order zero of `Φ` at `(s, t)` is Tau Ceti's coefficient
+`TauCeti.SmoothTwoForm.floerFrameCoeff` in `Φ` of the covariant linearization of the Floer
+operator for the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex `v = (x.orbit i.succ).1` of the
+orbit at the positive end: the perturbations of the thickening play no part there. -/
 theorem eventually_zeroOrderCoeff_eq_atTop :
-    ∀ᶠ s in atTop, ∀ t a, Φ.zeroOrderCoeff cov (s, t) a =
-      (Φ.toEquiv (s, t)).symm
-        (ω.floerLinearization cov
-          (fun _ y ↦ (σ.vertexJ (x.orbit i.succ).1).toEndomorphism y) (fun _ _ ↦ 0)
-          (fun w ↦ -σ.vertexH (x.orbit i.succ).1 w.2)
-          (x.cylinderMap i) (fun w ↦ Φ w a) (s, t)) := by
+    ∀ᶠ s in atTop, ∀ t, Φ.zeroOrderCoeff cov (s, t) =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov
+        (fun _ y ↦ (σ.vertexJ (x.orbit i.succ).1).toEndomorphism y) (fun _ _ ↦ 0)
+        (fun w ↦ -σ.vertexH (x.orbit i.succ).1 w.2)
+        (x.cylinderMap i) (fun w ↦ Φ w) (s, t) := by
   filter_upwards [x.eventually_J_curve_eq_atTop i, x.eventually_flowLineHamiltonian_eq_atTop i,
     x.eventually_cylinderFrozenDeriv_eq_zero_atTop i cov] with s hJ hH hZ t
-  exact Φ.zeroOrderCoeff_apply_of_eq cov hJ (hH t) (hZ t)
+  exact Φ.zeroOrderCoeff_eq_floerFrameCoeff_of_eq cov hJ (hH t) (hZ t)
 
 /-- **Near `-∞`, the coefficient of order zero of a frame is that of the vertex data.** For `s`
-small enough, for all `t` and `a`, the coefficient of order zero of `Φ` at `(s, t)` sends `a` to
-the reading in `Φ` of the covariant linearization of the Floer operator for the data
-`(σ.vertexJ v, -σ.vertexH v)` of the vertex `v = (x.orbit i.castSucc).1` of the orbit at the
-negative end, applied to the field `w ↦ Φ w a`: the perturbations of the thickening play no part
-there. -/
+small enough and all `t`, the coefficient of order zero of `Φ` at `(s, t)` is Tau Ceti's
+coefficient `TauCeti.SmoothTwoForm.floerFrameCoeff` in `Φ` of the covariant linearization of the
+Floer operator for the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex
+`v = (x.orbit i.castSucc).1` of the orbit at the negative end: the perturbations of the
+thickening play no part there. -/
 theorem eventually_zeroOrderCoeff_eq_atBot :
-    ∀ᶠ s in atBot, ∀ t a, Φ.zeroOrderCoeff cov (s, t) a =
-      (Φ.toEquiv (s, t)).symm
-        (ω.floerLinearization cov
-          (fun _ y ↦ (σ.vertexJ (x.orbit i.castSucc).1).toEndomorphism y) (fun _ _ ↦ 0)
-          (fun w ↦ -σ.vertexH (x.orbit i.castSucc).1 w.2)
-          (x.cylinderMap i) (fun w ↦ Φ w a) (s, t)) := by
+    ∀ᶠ s in atBot, ∀ t, Φ.zeroOrderCoeff cov (s, t) =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov
+        (fun _ y ↦ (σ.vertexJ (x.orbit i.castSucc).1).toEndomorphism y) (fun _ _ ↦ 0)
+        (fun w ↦ -σ.vertexH (x.orbit i.castSucc).1 w.2)
+        (x.cylinderMap i) (fun w ↦ Φ w) (s, t) := by
   filter_upwards [x.eventually_J_curve_eq_atBot i, x.eventually_flowLineHamiltonian_eq_atBot i,
     x.eventually_cylinderFrozenDeriv_eq_zero_atBot i cov] with s hJ hH hZ t
-  exact Φ.zeroOrderCoeff_apply_of_eq cov hJ (hH t) (hZ t)
+  exact Φ.zeroOrderCoeff_eq_floerFrameCoeff_of_eq cov hJ (hH t) (hZ t)
 
 end CylinderFrame
 

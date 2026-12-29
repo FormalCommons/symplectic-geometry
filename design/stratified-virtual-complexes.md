@@ -198,6 +198,19 @@ part adds these.
   $k\otimes\mathfrak o_t$), the inverse image of `normalIso I t` along
   $Y_I^s\to Y_I^t$, and `regStratumBoundaryMap I k hst hdim`; so only the boundary
   map, not its inverse, enters the statement.
+- **Condition 3 is `Γ_I`-equivariant.** `Γ_I` maps each $Y_I^s$ to itself,
+  as the stratification of $X_I$ is invariant. `normalIso_isHom` asks
+  `normalIso I s` to be a morphism of equivariant sheaves
+  (`SymplecticGeometry.EquivariantStructure.IsHom`): from the restriction
+  to $Y_I^s$ of `regLocusOrientationSheafEquivariantStructure`, twisted
+  (`EquivariantStructure.twist`) by $k\otimes\mathfrak o_s$ with the
+  trivial action, to `orientationSheafEquivariantStructure` of $Y_I^s$
+  for the restricted action. Pardon's Definition 6.1.6 does not say this,
+  but his proof of Proposition 6.2.3 passes condition 3 to the quotients
+  by $\Gamma_I$, and his Definition 4.1.3 asks the same of the
+  isomorphisms of the virtual orientation sheaf. Without it, the signs of
+  the top strata below need not be invariant, and `normalIso` need not
+  induce a map of virtual orientation sheaves.
 - **Compatibility with the footprint maps.** The footprint map $\psi_{IJ}$
   is defined on the zero set of $s_{J\setminus I}$ in $X_J$; on the regular
   part it is the local homeomorphism `regLocusSliceFootprint h` from the
@@ -255,13 +268,22 @@ part adds these.
   sequence, the part uses that one instead.
 - **Top strata carry locally constant signs.** For $\dim t=d$, and for
   $t\in\partial S$ with $\dim t=d-1$, condition 3 identifies
-  $\mathfrak o_t$ with `ℤ` only locally. The part transports this
-  identification to a locally constant function on the deformation spaces of
-  `σ.restrictAtlas t`, using the compatibility of condition 3 with the
+  $k\otimes\mathfrak o_t$ with $k$ only locally. `normalIso` is an
+  isomorphism of sheaves of $k$-modules, and multiplying all of it by a unit
+  of $k$ keeps every field of `Orientation`, so these identifications are
+  $k$-linear and need not come from isomorphisms $\mathfrak o_t\cong\mathbb Z$:
+  for a generator of $\mathfrak o_t$ they give a locally constant function
+  with values in the units of $k$, not a sign $\pm1$. The part transports
+  this identification to a locally constant `k`-valued function on the
+  deformation spaces of `σ.restrictAtlas t`, invariant by
+  `normalIso_isHom`, using the compatibility of condition 3 with the
   footprint maps, and the component of the map multiplies each singular
   simplex by its value; a simplex is connected, so this commutes with the
-  boundary. This extends Tau Ceti's `ℕ`-valued multiplication of
-  `AlgebraicTopology/Singular/LocallyConstant.lean` to `ℤ`-valued functions;
+  boundary. Asking `normalIso` to be defined over `ℤ` and extending scalars
+  would give signs $\pm1$, but the virtual orientation sheaf and the
+  orientation sheaves are sheaves of $k$-modules, and condition 3 enters
+  the quasi-isomorphism only through them. This extends Tau Ceti's `ℕ`-valued multiplication of
+  `AlgebraicTopology/Singular/LocallyConstant.lean` to `k`-valued functions;
   if Tau Ceti's statement generalizes, the generalization is a public lemma
   in the same namespace, not a copy.
 - **The local argument is separate.** Pardon's Example 6.2.1, the stratified
@@ -339,6 +361,7 @@ Under `Topology/ImplicitAtlas/`:
   `line s ≅ line t`), `normalIso` (for each `I` and `s`, the isomorphism of
   sheaves of `k`-modules of condition 3 on `σ.regStratumIic I s`, in the
   `ihom` form of *Decisions*),
+  `normalIso_isHom` (its `Γ_I`-equivariance),
   `normalIso_footprintMap` (its compatibility with $\psi_{IJ}$, through
   `regStratumSliceNormalOrientationIso`) and
   `normalIso_coboundary` (the square with `regStratumBoundaryMap`); `@[ext]`;
@@ -397,7 +420,7 @@ Under `Topology/ImplicitAtlas/`:
 - `CellLike/Sign.lean`. The locally constant identifications of the top
   lines on the deformation spaces, `topLineSign`, with its compatibility with
   the comparison maps and the restrictions in `K`; the multiplication of
-  invariant chains by a locally constant `ℤ`-valued function, as a chain
+  invariant chains by a locally constant `k`-valued function, as a chain
   map, at its natural generality in the namespace of Tau Ceti's file.
 - `VirtualComplex/Cone.lean`. `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplexIsoMappingCone`:
   the absolute virtual complex is the mapping cone of the boundary chain map
