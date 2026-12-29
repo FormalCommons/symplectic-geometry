@@ -97,8 +97,7 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim J))
     let oI := orientationSheaf k (𝒜.regLocus I)
       (modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I))
-    let oC := (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-      (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))).obj oK
+    let oC := 𝒜.regLocusSliceOrientationSheaf k (hIJ.trans hJK)
     (𝒜.regLocusSliceNormalOrientationIso k (hIJ.trans hJK)).hom =
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           ((LinearEquiv.piFinsetSdiffSdiff ℝ E hIJ hJK).orientationModuleEquiv.baseChange ℤ k _
@@ -113,8 +112,7 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
                 (h := TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice (hIJ.trans hJK))))
                 rfl).inv.app oK) ≫
             (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₁) (TopCat.ofHom ι)).inv.app
-              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-                (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hJK)))).obj oK) ≫
+              (𝒜.regLocusSliceOrientationSheaf k hJK) ≫
             (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom ι)).map
               (𝒜.regLocusSliceNormalOrientationIso k hJK).hom ≫
             (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom ι)
@@ -124,8 +122,7 @@ theorem regLocusSliceNormalOrientationIso_trans_hom_eq :
               (h := TopCat.ofHom ι ≫ TopCat.ofHom (𝒜.regLocusSliceFootprint hJK))
               (𝒜.ofHom_regLocusSliceFootprintRestrict_comp_subtypeVal hIJ hJK)).inv.app oJ) ≫
         (TopCat.Sheaf.pullbackSheafComposeIso (ihom Λ₂) (TopCat.ofHom g)).inv.app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)))).obj oJ) ≫
+          (𝒜.regLocusSliceOrientationSheaf k hIJ) ≫
         (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom g)).map
           (𝒜.regLocusSliceNormalOrientationIso k hIJ).hom ≫
         (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := TopCat.ofHom g)
