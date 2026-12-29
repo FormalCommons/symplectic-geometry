@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.MoveLift
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.FibreHolomorphic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.CurveSmoothLocusChart
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffThick
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Proj
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Smooth
@@ -42,7 +43,8 @@ node that stays are open (`TreeCurve.isOpen_regluePlumbedDomain`,
 affine reading of a cross ratio `TreeCurve.reglueMoveCrossRatios` at `u b`. That reading is
 holomorphic in the homogeneous coordinates
 (`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios` over `ℂ`), so the fibre coordinate is
-holomorphic in `b`.
+holomorphic in `b`, and the lift is continuous in `b`
+(`contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart`).
 
 ## Main results
 
@@ -142,9 +144,10 @@ private theorem mfderiv_reglueMoveLift_toHomogeneous_eq [hK : Fact (3 ≤ Fintyp
       proj h (F a : Moduli (Option (K ⊕ M))) :=
     hFu.mono fun b hb ↦ hb.2.trans hFu.self_of_nhds.2.symm
   set t := curveSmoothLocusTriple (F a)
-  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1
-    (mem_fibreCoordChart_curveSmoothLocusTriple_source (F a))
-  have hfinG : G (u a) t.snocNone ≠ OnePoint.infty := by rwa [← hFu.self_of_nhds.1]
+  have hfinG : G (u a) t.snocNone ≠ OnePoint.infty := by
+    rw [← hFu.self_of_nhds.1]
+    exact ((mem_fibreCoordChart_source_iff h t).1
+      (mem_fibreCoordChart_curveSmoothLocusTriple_source (F a))).2
   -- The cross ratio at `t.snocNone` is continuous in `b`, and its affine reading holomorphic.
   have hux : ContMDiffAt 𝓘(ℂ, ℂ) 𝓘(ℂ, (M → Fin 2 → ℂ) × (Fin 2 → ℂ)) 1
       (fun b ↦ (x, u b)) a :=
@@ -152,18 +155,6 @@ private theorem mfderiv_reglueMoveLift_toHomogeneous_eq [hK : Fact (3 ≤ Fintyp
   have hGc : ContinuousAt (fun b ↦ G (u b) t.snocNone) a :=
     (C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfinG).comp
       (f := fun b ↦ (x, u b)) hux.continuousAt
-  have hcS : ContinuousAt (fun b ↦ ((F b : Moduli (Option (K ⊕ M))) :
-      (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) t.snocNone) a :=
-    hGc.congr (hFu.mono fun b hb ↦ by dsimp only; rw [hb.1])
-  have hmem : ∀ᶠ b in 𝓝 a, (F b : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h t).source := by
-    have hpS : ContinuousAt (fun b ↦ proj h (F b : Moduli (Option (K ⊕ M)))) a :=
-      continuousAt_const.congr (hproj.mono fun b hb ↦ hb.symm)
-    have hU' := eventually_mem_uniqueCoordLocus_of_continuousWithinAt t h
-      (f := fun b ↦ (F b : Moduli (Option (K ⊕ M)))) (s := univ) (x := a) huniq
-      hpS.continuousWithinAt hcS.continuousWithinAt
-    rw [nhdsWithin_univ] at hU'
-    filter_upwards [hU', hcS.eventually_ne hfin] with b hb1 hb2
-    exact (mem_fibreCoordChart_source_iff h t).2 ⟨hb1, hb2⟩
   have hchart : (fun b ↦ (fibreCoordChart h t (F b)).2) =ᶠ[𝓝 a]
       fun b ↦ OnePoint.affineChart (G (u b) t.snocNone) :=
     hFu.mono fun b hb ↦ by dsimp only; rw [fibreCoordChart_apply, hb.1]
@@ -173,17 +164,21 @@ private theorem mfderiv_reglueMoveLift_toHomogeneous_eq [hK : Fact (3 ≤ Fintyp
       (fun b ↦ OnePoint.affineChart (G (u b) t.snocNone)) a :=
     ContMDiffAt.comp (g := fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
       OnePoint.affineChart (C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 t.snocNone)) a hA hux
+  have hAuℝ : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1
+      (fun b ↦ OnePoint.affineChart (G (u b) t.snocNone)) a := by
+    have := hAu.restrictScalars ℝ
+    rwa [modelWithCornersSelf_restrictScalars] at this
   have hφℂ : ContMDiffAt 𝓘(ℂ, ℂ) 𝓘(ℂ, ℂ) 1 (fun b ↦ (fibreCoordChart h t (F b)).2) a :=
     hAu.congr_of_eventuallyEq hchart
-  have hφ : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1 (fun b ↦ (fibreCoordChart h t (F b)).2) a := by
-    have := hφℂ.restrictScalars ℝ
-    rwa [modelWithCornersSelf_restrictScalars] at this
+  have hφ : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 1 (fun b ↦ (fibreCoordChart h t (F b)).2) a :=
+    hAuℝ.congr_of_eventuallyEq hchart
+  -- The base point is constant and the fibre coordinate is the affine reading of `G (u ·)`.
   have hFc : ContinuousAt F a := by
-    have := contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart (n := 1) (s := univ)
-      (by rwa [nhdsWithin_univ]) ((contMDiffWithinAt_const (c := proj h
-        (F a : Moduli (Option (K ⊕ M))))).congr_of_eventuallyEq
-        (by rw [nhdsWithin_univ]; exact hproj) rfl)
-      hφ.contMDiffWithinAt
+    have := contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart (n := 1) (mem_univ a)
+      (B := fun _ ↦ C.reglueBase hC y Z σ τ x)
+      (by rw [nhdsWithin_univ]; exact hFu.mono fun b hb ↦ hb.2)
+      (by rw [nhdsWithin_univ]; exact hFu.mono fun b hb ↦ congrFun hb.1 _)
+      contMDiffWithinAt_const hGc.continuousWithinAt hAuℝ.contMDiffWithinAt
     exact (continuousWithinAt_univ _ _).1 this.continuousWithinAt
   refine ⟨mdifferentiableAt_curveSmoothLocus_of_eventually_proj_eq hFc hproj
     (hφ.mdifferentiableAt one_ne_zero), _, fun w ↦ ?_,

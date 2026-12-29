@@ -11,18 +11,19 @@ public import TauCeti.LinearAlgebra.Complex.LinearPart
 /-!
 # Maps into one fibre of the smooth locus of the universal curve
 
-Let `f` be a map from a manifold `N` modelled on `ℂ` to the smooth locus `curveSmoothLocus L` of
-the universal curve. Suppose that near `x₀` the map `f` stays in one fibre of the projection to
-`Moduli L`, and that its fibre coordinate, the second component of `fibreCoordChart` for the
-triple of labels `curveSmoothLocusTriple (f x₀)` of the product chart at `f x₀`, is differentiable
-at `x₀`. Read in the product chart at `f x₀`, the map `f` has a constant first component, so its
-differential at `x₀` is `w ↦ (0, φ' w)`, with `φ'` the differential of the fibre coordinate
-(`mfderiv_curveSmoothLocus_eq_of_eventually_proj_eq`). Such a differential takes values in the
-vertical space of the universal curve (`mfderiv_mem_verticalSpace_of_mfderiv_eq_prod`), on which
-the complex structure of the fibres is multiplication by `i` in the second component
-(`curveSmoothLocusVerticalStructure_apply`); so if `φ'` commutes with multiplication by `i`, as
-it does when the fibre coordinate is holomorphic, the differential of `f` is complex linear for
-that structure (`isComplexLinear_mfderiv_of_mfderiv_eq_prod`).
+Let `f` be a map from a manifold `N`, on any real model with corners `I`, to the smooth locus
+`curveSmoothLocus L` of the universal curve. Suppose that near `x₀` the map `f` stays in one
+fibre of the projection to `Moduli L`, and that its fibre coordinate, the second component of
+`fibreCoordChart` for the triple of labels `curveSmoothLocusTriple (f x₀)` of the product chart
+at `f x₀`, is differentiable at `x₀`. Read in the product chart at `f x₀`, the map `f` has a
+constant first component, so its differential at `x₀` is `w ↦ (0, φ' w)`, with `φ'` the
+differential of the fibre coordinate (`mfderiv_curveSmoothLocus_eq_of_eventually_proj_eq`). Such
+a differential takes values in the vertical space of the universal curve
+(`mfderiv_mem_verticalSpace_of_mfderiv_eq_prod`), on which the complex structure of the fibres is
+multiplication by `i` in the second component (`curveSmoothLocusVerticalStructure_apply`). So
+when `N` is modelled on `ℂ` and `φ'` commutes with multiplication by `i`, as it does when the
+fibre coordinate is holomorphic, the differential of `f` is complex linear for that structure
+(`isComplexLinear_mfderiv_of_mfderiv_eq_prod`).
 
 This is the argument of `mfderiv_normalizationLift_eq`,
 `mfderiv_normalizationLift_mem_verticalSpace` and `isComplexLinear_mfderiv_normalizationLift`
@@ -56,9 +57,11 @@ open TauCeti NodalGluing
 open scoped Manifold ContDiff Moduli
 
 variable {L : Type*} [Fintype L] [hL : Fact (3 ≤ Fintype.card L)]
-  {N : Type*} [TopologicalSpace N] [ChartedSpace ℂ N] {f : N → curveSmoothLocus L} {x₀ : N}
+  {E H N : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace N] [ChartedSpace H N]
+  {f : N → curveSmoothLocus L} {x₀ : N}
 
-omit [ChartedSpace ℂ N] in
+omit [ChartedSpace H N] in
 /-- Read in the product chart at `f x₀`, a map that stays near `x₀` in the fibre of `f x₀` has
 first component the constant point of the chart of `Moduli L` at `proj (f x₀)`, and second
 component its fibre coordinate. -/
@@ -73,14 +76,14 @@ private theorem eventuallyEq_extChartAt_comp_of_eventually_proj_eq
   rw [Function.comp_apply, extChartAt_curveSmoothLocus_apply, curveSmoothLocusChart_apply, hx]
 
 /-- **A map into one fibre with a differentiable fibre coordinate is differentiable.** Let `f`
-from a manifold modelled on `ℂ` to the smooth locus of the universal curve be continuous at
-`x₀`, stay near `x₀` in the fibre of `f x₀`, and have a fibre coordinate in the product chart at
-`f x₀` that is differentiable at `x₀`. Then `f` is differentiable at `x₀`. -/
+from a manifold to the smooth locus of the universal curve be continuous at `x₀`, stay near `x₀`
+in the fibre of `f x₀`, and have a fibre coordinate in the product chart at `f x₀` that is
+differentiable at `x₀`. Then `f` is differentiable at `x₀`. -/
 theorem mdifferentiableAt_curveSmoothLocus_of_eventually_proj_eq (hc : ContinuousAt f x₀)
     (hp : ∀ᶠ x in 𝓝 x₀, proj hL.out (f x) = proj hL.out (f x₀))
-    (hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+    (hφ : MDifferentiableAt I 𝓘(ℝ, ℂ)
       (fun x ↦ (fibreCoordChart hL.out (curveSmoothLocusTriple (f x₀)) (f x)).2) x₀) :
-    MDifferentiableAt 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod
+    MDifferentiableAt I ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod
       𝓘(ℝ, ℂ)) f x₀ :=
   mdifferentiableAt_iff_target.2 ⟨hc,
     (mdifferentiableAt_const.prodMk_space hφ).congr_of_eventuallyEq
@@ -92,17 +95,17 @@ read in the product chart at `f x₀`, is zero on the base and the differential 
 coordinate on the fibre. -/
 theorem mfderiv_curveSmoothLocus_eq_of_eventually_proj_eq (hc : ContinuousAt f x₀)
     (hp : ∀ᶠ x in 𝓝 x₀, proj hL.out (f x) = proj hL.out (f x₀))
-    (hφ : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+    (hφ : MDifferentiableAt I 𝓘(ℝ, ℂ)
       (fun x ↦ (fibreCoordChart hL.out (curveSmoothLocusTriple (f x₀)) (f x)).2) x₀) :
-    mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
+    mfderiv I ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       f x₀ =
-      (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
-        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ)
+      (0 : TangentSpace I x₀ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
+        (mfderiv I 𝓘(ℝ, ℂ)
           (fun x ↦ (fibreCoordChart hL.out (curveSmoothLocusTriple (f x₀)) (f x)).2) x₀) := by
-  set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
-  have h1 := (hasMFDerivAt_extChartAt_self (I := I) (f x₀)).comp x₀
+  set J := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
+  have h1 := (hasMFDerivAt_extChartAt_self (I := J) (f x₀)).comp x₀
     (mdifferentiableAt_curveSmoothLocus_of_eventually_proj_eq hc hp hφ).hasMFDerivAt
-  have h2 := (hasMFDerivAt_const (I := 𝓘(ℝ, ℂ))
+  have h2 := (hasMFDerivAt_const (I := I)
     (I' := 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))))
     (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out (f x₀))
       (proj hL.out (f x₀))) x₀).prodMk hφ.hasMFDerivAt
@@ -114,22 +117,24 @@ theorem mfderiv_curveSmoothLocus_eq_of_eventually_proj_eq (hc : ContinuousAt f x
 /-- **A differential that vanishes on the base is vertical.** If the differential of `f` at `x₀`,
 read in the product chart at `f x₀`, is `(0, D)`, then it takes values in the vertical space of
 the universal curve, the kernel of the differential of the projection. -/
-theorem mfderiv_mem_verticalSpace_of_mfderiv_eq_prod {D : ℂ →L[ℝ] ℂ}
-    (h : mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
-      f x₀ = (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod D) (w : ℂ) :
-    mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
+theorem mfderiv_mem_verticalSpace_of_mfderiv_eq_prod {D : TangentSpace I x₀ →L[ℝ] ℂ}
+    (h : mfderiv I ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
+      f x₀ = (0 : TangentSpace I x₀ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod D)
+    (w : TangentSpace I x₀) :
+    mfderiv I ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       f x₀ w ∈ (nodalCurveFamily L).verticalSpace (f x₀) := by
   rw [nodalCurveFamily_verticalSpace, mem_ker_mfderiv_proj_curveSmoothLocus_iff, h]
   -- The first component of `(0, D) w` is `0` by the definition of `ContinuousLinearMap.prod`;
   -- the tangent spaces in the goal block `ContinuousLinearMap.prod_apply`.
   rfl
 
+omit [TopologicalSpace H] [ChartedSpace H N] in
 /-- **A vertical differential that is complex linear on the fibre.** If the differential of `f`
 at `x₀`, read in the product chart at `f x₀`, is `(0, D)` with `D` commuting with multiplication
 by `i`, then, as a map to the vertical space of the universal curve, it is complex linear from
 multiplication by `i` on the tangent space `ℂ` of `N` to the complex structure of the fibre
 (`curveSmoothLocusVerticalStructure`). -/
-theorem isComplexLinear_mfderiv_of_mfderiv_eq_prod {D : ℂ →L[ℝ] ℂ}
+theorem isComplexLinear_mfderiv_of_mfderiv_eq_prod [ChartedSpace ℂ N] {D : ℂ →L[ℝ] ℂ}
     (h : mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       f x₀ = (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod D)
     (hD : ∀ w, D (Complex.I • w) = Complex.I • D w) :
@@ -138,7 +143,7 @@ theorem isComplexLinear_mfderiv_of_mfderiv_eq_prod {D : ℂ →L[ℝ] ℂ}
       (LinearMap.codRestrict _
         (mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod
           𝓘(ℝ, ℂ)) f x₀ : TangentSpace 𝓘(ℝ, ℂ) x₀ →ₗ[ℝ] _)
-        (mfderiv_mem_verticalSpace_of_mfderiv_eq_prod h)) := by
+        (fun w ↦ mfderiv_mem_verticalSpace_of_mfderiv_eq_prod (I := 𝓘(ℝ, ℂ)) h w)) := by
   refine isComplexLinear_of_apply fun w ↦ Subtype.ext ?_
   rw [nodalCurveFamily_verticalStructure_apply, curveSmoothLocusVerticalStructure_apply]
   -- The coercions of `codRestrict` and of `DistribSMul.toLinearMap` unfold to the differential
