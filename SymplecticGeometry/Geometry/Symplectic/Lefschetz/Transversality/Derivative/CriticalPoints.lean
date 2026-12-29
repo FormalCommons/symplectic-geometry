@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.Basic
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.RescaledDist
 public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.Basic
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Topology.VectorBundle.ZeroSection
 import TauCeti.Analysis.Calculus.ContDiff.Differentiable
 import SymplecticGeometry.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Normed.Group.Prod
@@ -194,7 +194,7 @@ holomorphy: those of `f⁰` and `f¹` are bounded, and those of `∂̄f⁰` and 
 
 Write `f` for the pencil quotient, `∂sⁱ` and `∂̄sⁱ` for the `(1,0)`- and `(0,1)`-parts of the
 covariant derivatives of the components at `y`. Near `y` the first component does not vanish
-(`VectorBundle.eventually_ne_zero`), so `s¹ = f • s⁰` there, and the Leibniz rule
+(`ContinuousAt.eventually_section_ne_zero`), so `s¹ = f • s⁰` there, and the Leibniz rule
 `IsCovariantDerivativeOn.leibniz_complex`, for the complex linear connection, gives
 `∂s¹ = f(y) • ∂s⁰ + ∂f ⊗ s⁰(y)` and
 `∂̄s¹ = f(y) • ∂̄s⁰ + ∂̄f ⊗ s⁰(y)`. Uniform transversality gives, since `‖s k y‖ < η`, a right
@@ -432,7 +432,7 @@ theorem powerConnection_snd_eq {k : ℕ} {s : Π y, PowerBundle P k y × PowerBu
         (mvfderiv I (pencilQuotient k s) y).smulRight (s y).1 := by
   -- Near `y`, the second component is the pencil quotient times the first.
   have hev : ∀ᶠ y' in 𝓝 y, (s y').2 = (pencilQuotient k s • fun y' ↦ (s y').1) y' := by
-    filter_upwards [VectorBundle.eventually_ne_zero ℝ (b := id) (s := fun y' ↦ (s y').1)
+    filter_upwards [ContinuousAt.eventually_section_ne_zero ℝ (s := fun y' ↦ (s y').1)
       hd₀.continuousAt hne] with y' hy'
     exact (pencilQuotient_smul_fst hy').symm
   have hd : MDifferentiableAt I (I.prod 𝓘(ℝ, 𝕃 k))
