@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Homotopy
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
+public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram.Edge
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 public import SymplecticGeometry.Order.Extension.Linear
 public import SymplecticGeometry.Data.Finset.Card
@@ -461,18 +462,6 @@ lemma vertexHocolimι_hocolimMap {A B : IntervalDiagram S (CochainComplex D ℤ)
     Category.assoc, hocolimι_hocolimMap, ← HomologicalComplex.comp_f_assoc, α.naturality,
     HomologicalComplex.comp_f_assoc]
 
-omit [Finite S] in
-/-- Two vertices `s ≤ t` of `S` form a flag. -/
-lemma IsFlag.pair {s t : S} (h : s ≤ t) :
-    IsFlag ({toLinearExtension s, toLinearExtension t} : Finset (LinearExtension S)) :=
-  ⟨insert_nonempty _ _, by simp [h]⟩
-
-omit [Finite S] in
-/-- The interval of the flag `{s, t}` with `s ≤ t` is `[s, t]`. -/
-lemma flagInterval_pair {s t : S} (h : s ≤ t) : flagInterval (IsFlag.pair h) = ⟨(s, t), h⟩ := by
-  ext <;> simp [min_eq_left (toLinearExtension.monotone h),
-    max_eq_right (toLinearExtension.monotone h)]
-
 /-- Restricting along `K ≤ J` and then to the summand of a one-vertex flag `u = {a}` with
 `flagInterval u ≤ K` is restricting along `[a, a] ≤ J` and then including by `vertexHocolimι`. -/
 private lemma map_map_hocolimι_of_eq_singleton (A : IntervalDiagram S (CochainComplex D ℤ))
@@ -495,8 +484,8 @@ private def homotopyMapVertexHocolimιOfLT (A : IntervalDiagram S (CochainComple
       (A.map (homOfLE (NonemptyInterval.le_def.2 ⟨h.le, le_rfl⟩ :
         NonemptyInterval.pure t ≤ ⟨(s, t), h.le⟩)).op ≫ A.vertexHocolimι t) where
   hom i j := if hij : j + 1 = i then
-      -((A.map (homOfLE (flagInterval_pair h.le).le).op).f i ≫
-        A.hocolimι (IsFlag.pair h.le)
+      -((A.map (homOfLE (flagInterval_edge ⟨(s, t), h.le⟩).le).op).f i ≫
+        A.hocolimι (isFlag_edge ⟨(s, t), h.le⟩)
           (card_pair (TauCeti.strictMono_toLinearExtension h).ne) j i (by omega))
     else 0
   zero i j hij := dite_eq_right_iff.2 fun h' ↦ absurd h' (by simpa using hij)
@@ -549,10 +538,9 @@ flag `{s, t}`. -/
 lemma homotopyMapVertexHocolimι_hom_of_lt (A : IntervalDiagram S (CochainComplex D ℤ)) {s t : S}
     (h : s < t) (q : ℤ) :
     (A.homotopyMapVertexHocolimι h.le).hom (q + 1) q =
-      -((A.map (homOfLE (flagInterval_pair h.le).le).op).f (q + 1) ≫
-        A.hocolimι (IsFlag.pair h.le) (card_pair (TauCeti.strictMono_toLinearExtension h).ne) q
-          (q + 1)
-          rfl) := by
+      -((A.map (homOfLE (flagInterval_edge ⟨(s, t), h.le⟩).le).op).f (q + 1) ≫
+        A.hocolimι (isFlag_edge ⟨(s, t), h.le⟩)
+          (card_pair (TauCeti.strictMono_toLinearExtension h).ne) q (q + 1) rfl) := by
   rw [homotopyMapVertexHocolimι, dite_eq_right h.ne]
   dsimp only [homotopyMapVertexHocolimιOfLT]
   rw [dite_eq_left rfl]
