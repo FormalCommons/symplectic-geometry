@@ -8,7 +8,7 @@ module
 public import TauCeti.Topology.Category.TopTriple
 public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
-import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 
 /-!
 # Maps of triples of subsets, and maps into their inner pairs

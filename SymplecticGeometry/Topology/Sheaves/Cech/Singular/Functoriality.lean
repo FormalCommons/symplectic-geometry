@@ -374,7 +374,7 @@ def cechSingularBicomplexPullback :
     (fun _ b ↦
       restrictCochainComplexPullback L f
         (mapsTo_openCoverTupleIntersection V U f r
-          (fun j _ hx ↦ h j hx) b).subset_preimage)
+          (fun j _ hx ↦ h j hx) b))
     fun _ _ _ _ ↦ by
       simp only [subsetCochainComplexPullback_comp_restrictCochainComplexPullback,
         restrictCochainComplexPullback_comp_subsetCochainComplexPullback]
@@ -388,7 +388,7 @@ lemma cechSingularBicomplexPullback_π (p : ℕ) (b : Fin (p + 1) → κ) :
       cechSingularBicomplexπ L U p (r ∘ b) ≫
         restrictCochainComplexPullback L f
           (mapsTo_openCoverTupleIntersection V U f r
-            (fun j _ hx ↦ h j hx) b).subset_preimage :=
+            (fun j _ hx ↦ h j hx) b) :=
   cechSingularBicomplexMap_π L U _ V r _ _ p b
 
 /-- The pullback map commutes with the coaugmentations: Tau Ceti's pullback of the cochains of
