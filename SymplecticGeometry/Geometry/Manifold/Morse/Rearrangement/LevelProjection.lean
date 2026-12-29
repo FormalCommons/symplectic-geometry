@@ -121,7 +121,8 @@ theorem contMDiffOn_levelPoint {n : ℕ∞} (hn : 1 ≤ n) (hf : ContMDiff 𝓘(
   rw [show hX.levelPoint a = fun y ↦ hX.flow (Flow.levelCrossingTime hX.flow f a y) y from
     funext (hX.levelPoint_def a)]
   exact contMDiffOn_flow_levelCrossingTime hn (hX.contMDiff.of_le (by exact_mod_cast le_top))
-    hX.isCompleteVectorField hX.flowOf_eq_flow (hX.isOpen_setOfPred_exists_apply_flow_eq ha)
+    hX.isCompleteVectorField (funext₂ hX.flowOf_eq_flow)
+    (hX.isOpen_setOfPred_exists_apply_flow_eq ha)
     (fun y _ ↦ hX.subsingleton_setOfPred_apply_flow_eq ha y) (fun _ hy ↦ hy) (fun _ _ ↦ hf _)
     fun _ hy ↦ (hX.mvfderiv_apply_lt_zero _
       (ha.mfderiv_ne_zero (Flow.apply_flow_levelCrossingTime hy))).ne

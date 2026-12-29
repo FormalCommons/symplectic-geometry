@@ -14,8 +14,9 @@ import SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic
 import TauCeti.Algebra.Group.Semiconj
 import TauCeti.Data.Nat.Cast.Order.Field
 import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Hyperbolic
-import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Inertia
+import TauCeti.Analysis.InnerProductSpace.LyapunovForm.Cone
 import TauCeti.Analysis.ODE.ExponentialDichotomy.Hyperbolic
+import TauCeti.Analysis.ODE.ExponentialDichotomy.StableSubspace
 import TauCeti.Topology.Algebra.Module.BilinearForm
 import TauCeti.Topology.MetricSpace.Lebesgue
 import TauCeti.LinearAlgebra.QuadraticForm.Signature
@@ -50,31 +51,27 @@ bounds a multiple of `‖P w‖ ^ 2` on cones, for an operator `P` commuting wit
   the negative index of each `R i` is the dimension of the stable subspace of `A 0`.
 * `ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply`: the flow of `A` has an
   exponential dichotomy.
-* `ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace` and
-  `ContinuousLinearMap.apply_self_pos_of_mem_unstableSubspace`: `B` is negative definite on the
-  stable subspace and positive definite on the unstable one.
+* `ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le`: such a form satisfies `0 < B (A v) v`
+  for `v ≠ 0`, the hypothesis of Tau Ceti's
+  `ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`,
+  `ContinuousLinearMap.apply_self_pos_of_mem_unstableSubspace` and
+  `ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace`, which give the sign of
+  `B` on the stable and unstable subspaces and its negative index of inertia.
 * `ContinuousLinearMap.stableSubspace_eq_bot_of_apply_pos`: if moreover `B` is positive definite,
   the stable subspace of `A` is `⊥`; here only `0 < B v (A v)` for `v ≠ 0` is assumed, and the
   constant `c` comes from compactness of the unit sphere.
-* `ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace`: the negative index of
-  inertia of `v ↦ B v v` is the dimension of the stable subspace of `A`.
 * `ContinuousLinearMap.exists_forall_half_mul_norm_sq_le_apply`: for a map `Y` with derivative
   `A` at a zero `0` and an operator `P` commuting with `A`, the bound
   `c / 2 * ‖P w‖ ^ 2 ≤ B (P w) (P (Y w))` on each cone `‖w‖ ≤ C * ‖P w‖` near `0`.
 
 ## Implementation notes
 
-The sign statements are deduced from Tau Ceti's
-`ContinuousLinearMap.inner_apply_self_neg_of_mem_stableSubspace`, after a choice of a continuous
-linear equivalence of `X` with a Euclidean space, in which `B` becomes `⟪S ·, ·⟫` by
-`InnerProductSpace.continuousLinearMapOfBilin`. The absence of rotating pairs follows the proof of
-Tau Ceti's `ContinuousLinearMap.HasLyapunovForm.eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`,
-and the index is Sylvester's law of inertia for a definite splitting,
-`QuadraticForm.sigNeg_eq_finrank_of_isCompl_of_negDef`. The existence of such a form is
-Tau Ceti's
+The absence of rotating pairs follows the proof of
+Tau Ceti's `ContinuousLinearMap.HasLyapunovForm.eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`.
+The existence of such a form is Tau Ceti's
 `ContinuousLinearMap.hasLyapunovForm_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul`
-read through the same equivalence `e`, as `⟪S (e ·), e ·⟫`. In both of these transfers the
-coercivity constant moves along `e` by
+read through a continuous linear equivalence `e` of `X` with a Euclidean space, as
+`⟪S (e ·), e ·⟫`; the coercivity constant moves along `e` by
 `ContinuousLinearEquiv.mul_norm_sq_le_comp`. The persistence of such a form
 near `A` follows the proof of Tau Ceti's
 `ContinuousLinearMap.HasLyapunovForm.exists_eventually_nhds`. The subdivision of `unitInterval`
@@ -98,6 +95,14 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 namespace ContinuousLinearMap
 
 variable {A : X →L[ℝ] X} {B : X →L[ℝ] X →L[ℝ] ℝ} {c : ℝ}
+
+/-- If `B` is symmetric and `c * ‖v‖ ^ 2 ≤ B v (A v)` with `c > 0`, then `0 < B (A v) v` for every
+nonzero `v`: the hypothesis of Tau Ceti's lemmas on bilinear Lyapunov forms, such as
+`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`. -/
+theorem apply_apply_pos_of_mul_norm_sq_le (hB : ∀ u v, B u v = B v u) (hc : 0 < c)
+    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) {v : X} (hv : v ≠ 0) : 0 < B (A v) v := by
+  rw [hB]
+  exact (mul_pos hc (pow_pos (norm_pos_iff.2 hv) 2)).trans_le (hcB v)
 
 /-- **No rotating pairs.** If `B` is symmetric and `c * ‖v‖ ^ 2 ≤ B v (A v)` with `c > 0`, then
 `A v = -ω • w` and `A w = ω • v` force `v = 0` and `w = 0`: the operator `A` has no purely
@@ -188,44 +193,6 @@ theorem exists_projection_exponential_bounds_of_le_apply (hB : ∀ u v, B u v = 
   A.exists_projection_exponential_bounds fun _ _ _ hv hw ↦
     eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul_of_le_apply hB hc hcB hv hw
 
-/-- **A Lyapunov bilinear form is negative definite on the stable subspace.** If `B` is symmetric
-and `c * ‖v‖ ^ 2 ≤ B v (A v)` with `c > 0`, then `B v v < 0` for every nonzero stable `v`. -/
-theorem apply_self_neg_of_mem_stableSubspace (hB : ∀ u v, B u v = B v u) (hc : 0 < c)
-    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) {v : X} (hv : v ∈ A.stableSubspace) (hv0 : v ≠ 0) :
-    B v v < 0 := by
-  -- Identify `X` with a Euclidean space `F`, where `B` becomes `⟪S ·, ·⟫`.
-  let F := EuclideanSpace ℝ (Fin (finrank ℝ X))
-  let e : X ≃L[ℝ] F := .ofFinrankEq (finrank_euclideanSpace_fin (𝕜 := ℝ)).symm
-  set B' : F →L[ℝ] F →L[ℝ] ℝ := B.bilinearComp (e.symm : F →L[ℝ] X) (e.symm : F →L[ℝ] X)
-  set S : F →L[ℝ] F := InnerProductSpace.continuousLinearMapOfBilin B'
-  have hB' (u w : F) : B' u w = B (e.symm u) (e.symm w) := by
-    rw [bilinearComp_apply, ContinuousLinearEquiv.coe_coe]
-  have hS (u w : F) : ⟪S u, w⟫_ℝ = B (e.symm u) (e.symm w) :=
-    (InnerProductSpace.continuousLinearMapOfBilin_apply B' u w).trans (hB' u w)
-  have hSsymm : (S : F →ₗ[ℝ] F).IsSymmetric := fun u w ↦ by
-    simp only [coe_coe]
-    rw [hS, real_inner_comm, hS, hB]
-  -- `B'` is a Lyapunov form of the conjugate of `A`, with another constant.
-  obtain ⟨c', hc', hc'B⟩ : ∃ c' > 0, ∀ u, c' * ‖u‖ ^ 2 ≤ B (e.symm u) (A (e.symm u)) :=
-    ⟨_, by positivity, e.symm.mul_norm_sq_le_comp hc.le hcB⟩
-  have hcS (u : F) : c' * ‖u‖ ^ 2 ≤ ⟪S (e.conjContinuousAlgEquiv A u), u⟫_ℝ := by
-    rw [hS, hB, ContinuousLinearEquiv.conjContinuousAlgEquiv_apply_apply, e.symm_apply_apply]
-    exact hc'B u
-  have h := inner_apply_self_neg_of_mem_stableSubspace hSsymm hc' hcS
-    (e.apply_mem_stableSubspace_conjContinuousAlgEquiv_iff.2 hv) (e.map_ne_zero_iff.2 hv0)
-  rwa [hS, e.symm_apply_apply] at h
-
-/-- **A Lyapunov bilinear form is positive definite on the unstable subspace.** If `B` is
-symmetric and `c * ‖v‖ ^ 2 ≤ B v (A v)` with `c > 0`, then `0 < B v v` for every nonzero unstable
-`v`. -/
-theorem apply_self_pos_of_mem_unstableSubspace (hB : ∀ u v, B u v = B v u) (hc : 0 < c)
-    (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) {v : X} (hv : v ∈ A.unstableSubspace) (hv0 : v ≠ 0) :
-    0 < B v v := by
-  rw [← stableSubspace_neg] at hv
-  have h := apply_self_neg_of_mem_stableSubspace (B := -B) (fun u w ↦ by simp [hB u w]) hc
-    (fun w ↦ by simpa using hcB w) hv hv0
-  simpa using h
-
 /-- **An operator with a positive definite Lyapunov form has no nonzero stable vector.** If `B` is
 symmetric and positive definite, and `0 < B v (A v)` for every nonzero `v`, then the stable
 subspace of `A` is `⊥`. No uniform constant `c` with `c * ‖v‖ ^ 2 ≤ B v (A v)` is assumed. -/
@@ -235,25 +202,8 @@ theorem stableSubspace_eq_bot_of_apply_pos (hB : ∀ u v, B u v = B v u)
   obtain ⟨c, hc, hcB⟩ := isCompact_singleton.exists_pos_forall_mul_norm_sq_le_compRight B
     (T := {A}) (by simpa using hBA)
   refine (Submodule.eq_bot_iff _).2 fun v hv ↦ by_contra fun hv0 ↦ ?_
-  exact (apply_self_neg_of_mem_stableSubspace hB hc (hcB A rfl) hv hv0).not_gt (hBpos v hv0)
-
-/-- **The inertia theorem for a Lyapunov bilinear form.** If `B` is symmetric and
-`c * ‖v‖ ^ 2 ≤ B v (A v)` with `c > 0`, then the negative index of inertia of the quadratic form
-`v ↦ B v v` is the dimension of the stable subspace of `A`. -/
-theorem sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB : ∀ u v, B u v = B v u)
-    (hc : 0 < c) (hcB : ∀ v, c * ‖v‖ ^ 2 ≤ B v (A v)) :
-    sigNeg B.toBilinForm.toQuadraticMap = finrank ℝ A.stableSubspace := by
-  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
-    exists_projection_exponential_bounds_of_le_apply hB hc hcB
-  have hcompl := isCompl_stableSubspace_unstableSubspace_of_exponential_bounds hα hP hAP
-    hs hu
-  refine QuadraticForm.sigNeg_eq_finrank_of_isCompl_of_negDef _ hcompl ?_ fun v hv ↦ ?_
-  · intro ⟨v, hv⟩ hv0
-    have hv0' : v ≠ 0 := by simpa using hv0
-    simpa using apply_self_neg_of_mem_stableSubspace hB hc hcB hv hv0'
-  · rcases eq_or_ne v 0 with rfl | hv0
-    · simp
-    simpa using (apply_self_pos_of_mem_unstableSubspace hB hc hcB hv hv0).le
+  exact (apply_self_neg_of_mem_stableSubspace hB
+    (fun _ ↦ apply_apply_pos_of_mul_norm_sq_le hB hc (hcB A rfl)) hv hv0).not_gt (hBpos v hv0)
 
 /-- **Hyperbolic operators have Lyapunov bilinear forms.** On a finite-dimensional real normed
 space, there are a symmetric continuous bilinear form `B` and `c > 0` with
@@ -294,8 +244,10 @@ theorem eventually_nhds_finrank_stableSubspace_eq
   obtain ⟨B, hB, c, hc, hcB⟩ :=
     exists_le_apply_iff_forall_eq_zero_of_apply_eq_neg_smul_of_apply_eq_smul.2 h
   filter_upwards [eventually_nhds_half_mul_norm_sq_le_apply hc hcB] with A' hA'
-  rw [← sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB (half_pos hc) hA',
-    ← sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
+  rw [← sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB
+      (fun _ ↦ apply_apply_pos_of_mul_norm_sq_le hB (half_pos hc) hA'),
+    ← sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB
+      (fun _ ↦ apply_apply_pos_of_mul_norm_sq_le hB hc hcB)]
 
 /-- **The stable dimension is constant along a path of hyperbolic operators.** If
 `A : T → (X →L[ℝ] X)` is continuous on a preconnected space `T` and no `A t` has a rotating pair,
@@ -346,7 +298,8 @@ theorem exists_forall_mul_norm_sq_le_apply_of_continuous {A : unitInterval → X
   have hsig (i : Fin (n + 1)) (t : unitInterval) (h₁ : ((i : ℕ) : ℝ) / (n + 1 : ℕ) ≤ t)
       (h₂ : (t : ℝ) ≤ ((i : ℕ) + 1) / (n + 1 : ℕ)) :
       sigNeg (B (s i)).toBilinForm.toQuadraticMap = finrank ℝ (A t).stableSubspace :=
-    sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB _) (half_pos (hc _)) (hserve i t h₁ h₂)
+    sigNeg_toQuadraticMap_eq_finrank_stableSubspace (hB _)
+      (fun _ ↦ apply_apply_pos_of_mul_norm_sq_le (hB _) (half_pos (hc _)) (hserve i t h₁ h₂))
   refine ⟨n + 1, n.succ_pos, fun i ↦ B (s i), fun i ↦ ⟨hB _, ?_, c (s i) / 2, half_pos (hc _),
     hserve i⟩⟩
   rw [hsig i ⟨_, hx i i.isLt.le⟩ le_rfl (by rw [Subtype.coe_mk]; gcongr; linarith)]

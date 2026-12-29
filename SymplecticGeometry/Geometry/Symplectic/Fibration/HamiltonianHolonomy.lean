@@ -20,6 +20,7 @@ import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.SymplecticIsotopy
 import SymplecticGeometry.Geometry.Manifold.DeRham.PeriodicLoop
 import TauCeti.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Topology.UnitInterval.Half
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # Hamiltonian holonomy and Hamiltonian curvature
@@ -40,7 +41,7 @@ Fix `p = (s, t, θ)` and smooth vector fields `v₁ v₂` on `B` with values `�
 derivative `∂ₜC` is horizontal over `∂ₜΔ`, hence equal to `v₂♯`; `∂_θC` is vertical; and `∂ₛC`
 differs from `v₁♯` by a vertical vector. When `τ` is vertically closed, `dτ` vanishes on two
 vertical vectors, so `dτ(∂ₛC, ∂ₜC, ∂_θC) = dτ(v₁♯, v₂♯, ∂_θC)`. The curvature identity
-`TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_sub_mextDeriv` then gives
+`TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_sub_mextDeriv` then gives
 
 `dτ(∂ₛC, ∂ₜC, ∂_θC) = ∂_θ (τ(v₁♯, v₂♯) ∘ C) - τ(Ω, ∂_θC)`
 
@@ -62,7 +63,7 @@ in `θ` because `C` is smooth near each `(s, t, θ)` with `Δ (s, 0)` in the bas
 When `D` has Hamiltonian curvature for an atlas `A` on whose fibres `τ` restricts to `σ`, the
 inner integral vanishes. Fix `s, t`, a chart `e'` of `A` at `Δ (s, t)` and a Hamiltonian `f` of
 the curvature read in `e'`. Since `∂_θC` is vertical,
-`TauCeti.IsEhresmannConnection.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField` turns
+`TauCeti.IsEhresmannConnection.apply_curvatureField_eq_mvfderiv_of_isHamiltonianVectorField` turns
 `τ(Ω, ∂_θC)` into the `θ`-derivative of `f ((e' (C (s, t, θ))).2)`, a `1`-periodic function, whose
 derivative integrates to zero over a period (`Function.Periodic.intervalIntegral_deriv_eq_zero`).
 No relation between `τ` and `D` is needed for this step.
@@ -263,7 +264,7 @@ theorem mpullback_mextDeriv_transportedCylinder_eq_deriv_sub {τ : SmoothTwoForm
         ![hD.horizontalLiftField v₁ (hD.transportedCylinder e Δ c (s, t, θ')),
           hD.horizontalLiftField v₂ (hD.transportedCylinder e Δ c (s, t, θ'))]) θ -
       τ.val (hD.transportedCylinder e Δ c (s, t, θ))
-        ![hD.curvature v₁ v₂ (hD.transportedCylinder e Δ c (s, t, θ)),
+        ![hD.curvatureField v₁ v₂ (hD.transportedCylinder e Δ c (s, t, θ)),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e Δ c) (s, t, θ) (0, 0, 1)] := by
   have hsplit := mextDeriv_mfderiv_transportedCylinder_eq (hD := hD) hτ hf hfp he_symm hΔ hc
     hs h₁ h₂ (θ := θ)
@@ -273,15 +274,17 @@ theorem mpullback_mextDeriv_transportedCylinder_eq_deriv_sub {τ : SmoothTwoForm
     hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs _ _
   rw [← hx] at hv₁ hv₂
   -- The curvature identity at `C (s, t, θ)`, along the vertical vector `∂_θC`.
-  have hid := apply_curvature_eq_mvfderiv_sub_mextDeriv hD (by simp) (hf.of_le (by simp)) hv₁
+  have hid := apply_curvatureField_eq_mvfderiv_sub_mextDeriv hD (by simp) (hf.of_le (by simp)) hv₁
     hv₂ (hD.mfderiv_transportedCylinder_apply_mem_ker (by simp) (hf.of_le (by simp)) hfp
       (hΔ.of_le (by simp)) (p := (s, t, θ)) hs)
   have hg : MDifferentiableAt IM 𝓘(ℝ)
       (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y])
       (C (s, t, θ)) :=
     SmoothForm.mdifferentiableAt_apply_two τ
-      (hD.mdifferentiableAt_horizontalLiftField (by simp) ((hf _).of_le (by simp)) hv₁)
-      (hD.mdifferentiableAt_horizontalLiftField (by simp) ((hf _).of_le (by simp)) hv₂)
+      (hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt (by simp) ((hf _).of_le (by simp))
+        hv₁)
+      (hD.mdifferentiableAt_horizontalLiftField_of_contMDiffAt (by simp) ((hf _).of_le (by simp))
+        hv₂)
   have hpb : mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (mextDeriv τ.val) (s, t, θ)
       ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] =
         mextDeriv τ.val (C (s, t, θ)) ![mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (s, t, θ) (1, 0, 0),
@@ -346,7 +349,7 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
       deriv g θ - mpullback 𝓘(ℝ, ℝ × ℝ × ℝ) IM C (mextDeriv τ.val) (s, t, θ)
         ![(1, 0, 0), (0, 1, 0), (0, 0, 1)] := by
     rw [cylinderCurvatureIntegrand_def,
-      ← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp))
+      ← hD.curvatureField_contMDiffExtend (by simp) ((hf _).of_le (by simp))
         (hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp (hΔ.of_le (by simp)) hs
           t θ) u₁ u₂,
       mpullback_mextDeriv_transportedCylinder_eq_deriv_sub (hD := hD) hτD hτ hf hfp
@@ -372,7 +375,7 @@ theorem integral_mpullback_mextDeriv_transportedCylinder_eq_neg {τ : SmoothTwoF
     congrArg (fun y ↦ τ.val y ![hD.horizontalLiftField v₁ y, hD.horizontalLiftField v₂ y])
       (hD.transportedCylinder_add_one hcp s t θ)
   have hderiv : ∫ θ in 0..1, deriv g θ = 0 := by
-    simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0)
+    simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0) hg.continuous.continuousOn
       (fun θ _ ↦ hg.differentiable (by simp) θ)
       ((hg.continuous_deriv (by simp)).intervalIntegrable _ _)
   rw [intervalIntegral.integral_congr fun θ _ ↦ hpt θ,
@@ -484,8 +487,8 @@ theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
     have hfd : MDifferentiableAt IM 𝓘(ℝ) (fun y ↦ f (e' y).2) (C (s, t, θ)) :=
       ((hfs _).mdifferentiableAt (by simp)).comp _ hsnd
     rw [cylinderCurvatureIntegrand_def,
-      ← hD.curvature_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
-      hD.apply_curvature_eq_mvfderiv_of_isHamiltonianVectorField (by simp) hA hτ hy
+      ← hD.curvatureField_contMDiffExtend (by simp) ((hf _).of_le (by simp)) (hp θ) u₁ u₂,
+      hD.apply_curvatureField_eq_mvfderiv_of_isHamiltonianVectorField (by simp) hA hτ hy
         ((hv₁ _).of_le (by simp)) ((hv₂ _).of_le (by simp)) hX (hp θ)
         (hD.mfderiv_transportedCylinder_apply_mem_ker (by simp) (hf.of_le (by simp)) hfp
           (hΔ.of_le (by simp)) hs),
@@ -494,7 +497,7 @@ theorem integral_cylinderCurvatureIntegrand_eq_zero {σ : SmoothTwoForm IF F}
   have hgp : Periodic (fun θ ↦ f (e' (C (s, t, θ))).2) 1 := fun θ ↦ by
     simp only [C, hD.transportedCylinder_add_one hcp]
   rw [intervalIntegral.integral_congr fun θ _ ↦ hpt θ]
-  simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0)
+  simpa using hgp.intervalIntegral_deriv_eq_zero (a := 0) hg.continuous.continuousOn
     (fun θ _ ↦ hg.differentiable (by simp) θ)
     ((hg.continuous_deriv (by simp)).intervalIntegrable _ _)
 

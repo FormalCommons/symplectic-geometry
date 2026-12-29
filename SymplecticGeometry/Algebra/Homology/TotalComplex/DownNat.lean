@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.TotalComplex
-public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+public import TauCeti.Algebra.Homology.Embedding.Add
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
@@ -22,7 +22,7 @@ Let `K` be a double complex indexed by `ℕ × ℕ` with homological differentia
 (`HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)`), and suppose that its
 columns `K.X i` vanish for `i ≠ i₀`. Then the total complex of `K` is the column `K.X i₀` placed
 `i₀` degrees higher, that is, extended along Tau Ceti's embedding
-`ComplexShape.embeddingDownNatAdd i₀ : n ↦ n + i₀`
+`ComplexShape.embeddingDownAdd i₀ : n ↦ n + i₀`
 (`HomologicalComplex₂.extendIsoTotalOfIsZero`). Its terms of degree `< i₀` vanish as soon as
 the columns `< i₀` do (`HomologicalComplex₂.isZero_total_X_of_isZero_of_lt`), so it is exact there
 (`HomologicalComplex₂.exactAt_total_of_isZero_of_lt`), and its homology in degree `i₀ + j` is that
@@ -281,7 +281,7 @@ it is `(-1) ^ (i₀ * j)` times the identification of the extension in degree `i
 `(K.X i₀).X j` (`ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
 (`ιTotal_totalToExtendOfDToEqZero_f_of_ne`). -/
 noncomputable def totalToExtendOfDToEqZero :
-    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
+    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownAdd i₀) :=
   ChainComplex.liftExtendDownNatAdd i₀ (K.totalToXf i₀) (K.totalToXf_comm i₀ h)
 
 /-- On the term `(i₀, j)`, the projection `totalToExtendOfDToEqZero` is `(-1) ^ (i₀ * j)` times
@@ -290,7 +290,7 @@ the identification of the extended column in degree `i₀ + j` with `(K.X i₀).
 lemma ιTotal_totalToExtendOfDToEqZero_f (j n : ℕ) (hn : i₀ + j = n) :
     K.ιTotal (down ℕ) i₀ j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n =
       ((-1 : ℤˣ) ^ (i₀ * j)) •
-        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).inv := by
+        ((K.X i₀).extendXIso (embeddingDownAdd i₀) (by simp [← hn, add_comm])).inv := by
   obtain rfl : n = j + i₀ := by omega
   rw [totalToExtendOfDToEqZero, ChainComplex.liftExtendDownNatAdd_f, K.ιTotal_totalToXf_assoc]
   simp
@@ -303,7 +303,7 @@ lemma ιTotal_totalToExtendOfDToEqZero_f_of_ne {i : ℕ} (hi : i ≠ i₀) (j n 
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + i₀ := ⟨n - i₀, by omega⟩
     rw [totalToExtendOfDToEqZero, ChainComplex.liftExtendDownNatAdd_f,
       K.ιTotal_totalToXf_of_ne_assoc i₀ hi, zero_comp]
-  · exact ((K.X i₀).isZero_extend_embeddingDownNatAdd_X (by omega)).eq_of_tgt _ _
+  · exact ((K.X i₀).isZero_extend_embeddingDownAdd_X (by omega)).eq_of_tgt _ _
 
 end Projection
 
@@ -318,7 +318,7 @@ augmentation `totalAugmentation` of the total complex by `ε`. -/
 @[reassoc]
 lemma totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp (n : ℕ) :
     (K.totalToExtendOfDToEqZero 0 h).f n ≫
-        ((K.X 0).extendXIso (embeddingDownNatAdd 0) (by simp)).hom ≫ ε.f n =
+        ((K.X 0).extendXIso (embeddingDownAdd 0) (by simp)).hom ≫ ε.f n =
       (K.totalAugmentation ε hε).f n := by
   refine total.hom_ext _ fun p q hpq ↦ ?_
   rcases p with _ | p
@@ -334,7 +334,7 @@ complex by `ε : K.X 0 ⟶ E` induces in homology is the map induced by the proj
 lemma homologyMap_totalAugmentation [CategoryWithHomology C] (n : ℕ) :
     HomologicalComplex.homologyMap (K.totalAugmentation ε hε) n =
       HomologicalComplex.homologyMap (K.totalToExtendOfDToEqZero 0 h) n ≫
-        ((K.X 0).extendHomologyIso (embeddingDownNatAdd 0) (by simp)).hom ≫
+        ((K.X 0).extendHomologyIso (embeddingDownAdd 0) (by simp)).hom ≫
           HomologicalComplex.homologyMap ε n :=
   ChainComplex.homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap _ _ _ n
     (totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp K h ε hε n).symm
@@ -368,7 +368,7 @@ private lemma isIso_totalToExtendOfDToEqZero :
     by_cases hn : n < i₀
     · exact isIso_of_source_target_iso_zero _
         (K.isZero_total_X_of_isZero_of_lt i₀ (fun i hi ↦ hK i (by omega)) hn).isoZero
-        ((K.X i₀).isZero_extend_embeddingDownNatAdd_X hn).isoZero
+        ((K.X i₀).isZero_extend_embeddingDownAdd_X (not_le.2 hn)).isoZero
     · rw [totalToExtendOfDToEqZero,
         ChainComplex.isIso_liftExtendDownNatAdd_f_iff _ _ _ (Nat.sub_add_cancel (not_lt.1 hn)),
         K.totalToXf_eq_of_isZero i₀ hK, ← Iso.symm_hom, ← Preadditive.smul_iso_hom]
@@ -381,7 +381,7 @@ column `i₀` placed `i₀` degrees higher. Its inverse is the projection `total
 `(-1) ^ (i₀ * j)` times the inclusion of the term `(i₀, j)`
 (`HomologicalComplex₂.extendXIso_inv_extendIsoTotalOfIsZero_hom_f`). -/
 noncomputable def extendIsoTotalOfIsZero :
-    (K.X i₀).extend (embeddingDownNatAdd i₀) ≅ K.total (down ℕ) :=
+    (K.X i₀).extend (embeddingDownAdd i₀) ≅ K.total (down ℕ) :=
   have := K.isIso_totalToExtendOfDToEqZero i₀ hK
   (asIso (K.totalToExtendOfDToEqZero i₀ (K.d_add_one_eq_zero_of_isZero i₀ hK))).symm
 
@@ -398,14 +398,14 @@ identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`
 lemma ιTotal_extendIsoTotalOfIsZero_inv_f (j n : ℕ) (h : i₀ + j = n) :
     K.ιTotal (down ℕ) i₀ j n h ≫ (K.extendIsoTotalOfIsZero i₀ hK).inv.f n =
       ((-1 : ℤˣ) ^ (i₀ * j)) •
-        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv := by
+        ((K.X i₀).extendXIso (embeddingDownAdd i₀) (by simp [← h, add_comm])).inv := by
   rw [extendIsoTotalOfIsZero_inv, ιTotal_totalToExtendOfDToEqZero_f]
 
 /-- In degree `i₀ + j`, the isomorphism `extendIsoTotalOfIsZero` is `(-1) ^ (i₀ * j)` times the
 inclusion of the term `(i₀, j)` into the total complex. -/
 @[reassoc (attr := simp)]
 lemma extendXIso_inv_extendIsoTotalOfIsZero_hom_f (j n : ℕ) (h : i₀ + j = n) :
-    ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv ≫
+    ((K.X i₀).extendXIso (embeddingDownAdd i₀) (by simp [← h, add_comm])).inv ≫
         (K.extendIsoTotalOfIsZero i₀ hK).hom.f n =
       ((-1 : ℤˣ) ^ (i₀ * j)) • K.ιTotal (down ℕ) i₀ j n h := by
   rw [← cancel_mono ((K.extendIsoTotalOfIsZero i₀ hK).inv.f n), Category.assoc,
@@ -420,12 +420,12 @@ total complex of a first-quadrant double complex whose columns `i ≠ i₀` vani
 homology. -/
 noncomputable def homologyIsoTotalOfIsZero (j n : ℕ) (h : i₀ + j = n) :
     (K.X i₀).homology j ≅ (K.total (down ℕ)).homology n :=
-  ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).symm ≪≫
+  ((K.X i₀).extendHomologyIso (embeddingDownAdd i₀) (by simp [← h, add_comm])).symm ≪≫
     (HomologicalComplex.homologyFunctor C _ n).mapIso (K.extendIsoTotalOfIsZero i₀ hK)
 
 lemma homologyIsoTotalOfIsZero_hom (j n : ℕ) (h : i₀ + j = n) :
     (K.homologyIsoTotalOfIsZero i₀ hK j n h).hom =
-      ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv ≫
+      ((K.X i₀).extendHomologyIso (embeddingDownAdd i₀) (by simp [← h, add_comm])).inv ≫
         HomologicalComplex.homologyMap (K.extendIsoTotalOfIsZero i₀ hK).hom n := by
   simp [homologyIsoTotalOfIsZero]
 
@@ -465,7 +465,7 @@ lemma totalToExtendOfDToEqZero_eq :
     K.totalToExtendOfDToEqZero i₀ h =
       total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ) ≫
         (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
-          extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀) := by
+          extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownAdd i₀) := by
   ext n : 1
   ext i j hij
   by_cases hi : i = i₀

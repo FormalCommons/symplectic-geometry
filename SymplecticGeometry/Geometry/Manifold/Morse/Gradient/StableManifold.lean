@@ -375,16 +375,16 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   have hfin (m : ℕ) (hm : 1 ≤ m) (hfm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (m + 1) f) :
       ∃ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) m M, a ∈ q.source ∧ ∀ y ∈ q.source,
         y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ q y ∈ range P := by
-    obtain ⟨U, hU, haU, ρ, hρ, G, hGc, -, hPG, -, hGd, hGn, htgt, hS⟩ :=
+    obtain ⟨U, hU, haU, ρ, hρ, G, -, -, hPG, -, hGd, hGn, htgt, hS⟩ :=
       exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf hm hfm ha hA hP hAP hα hs hu
-    exact exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ hGn htgt
+    exact exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hPG hGd hρ hGn htgt
       fun y hy _ _ ↦ hS y hy
   induction n using ENat.recTopCoe with
   | coe n => exact hfin n (by exact_mod_cast hn) (by exact_mod_cast hfn)
   | top => ?_
   have hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f := by simpa using hfn
   -- The local stable graph `G` for `n = 1`, `C^1` on the ball of radius `ρ`.
-  obtain ⟨U, hU, haU, ρ, hρ, G, hGc, hG0, hPG, hGP, hGd, hG1, htgt, hS⟩ :=
+  obtain ⟨U, hU, haU, ρ, hρ, G, -, hG0, hPG, hGP, hGd, hG1, htgt, hS⟩ :=
     exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf le_rfl
       (hf.of_le (by norm_num)) ha hA hP hAP hα hs hu
   set e := extChartAt 𝓘(ℝ, E) a with he
@@ -396,7 +396,7 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   have hz0 : (0 : E) ∈ range P ∩ closedBall 0 ρ := ⟨⟨0, map_zero P⟩, by simp [hρ.le]⟩
   have hΓc : ContinuousAt Γ 0 :=
     (continuousAt_extChartAt_symm'' (htgt 0 hz0)).comp (f := fun z ↦ e a + (z + G z))
-      (by fun_prop)
+      (continuousAt_const.add (continuousAt_id.add hGd.continuousAt))
   have hΓ0 : Γ 0 = a := by simp [hΓ, hG0, he]
   -- Near `0`, the graph lies in `U`, hence in the stable set.
   obtain ⟨δ, hδ, hδU⟩ := Metric.mem_nhds_iff.1 (hΓc.preimage_mem_nhds (hΓ0 ▸ hU.mem_nhds haU))
@@ -437,7 +437,7 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
       _ < ρ₁ := by
         rw [mul_div_assoc', div_lt_iff₀ hc]
         nlinarith [norm_nonneg P]
-  refine exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ₂ hGinf
+  refine exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hPG hGd hρ₂ hGinf
     (fun z hz ↦ htgt z ⟨hz.1, closedBall_subset_closedBall hρ₂ρ hz.2⟩) fun y hyU _ hyP ↦ ?_
   rw [hS y hyU]
   constructor

@@ -119,7 +119,7 @@ theorem untwistStructure_apply (J : ℝ → (x : M) → AlmostComplexStructure (
 
 include hc hX
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] in
 /-- Flowing the untwisted map forward from time `0` to time `t` gives back `u`:
 `φ_{0, t} (v (s, t)) = u (s, t)`. -/
 theorem timeDependentFlowOf_untwist (u : ℝ × ℝ → M) (z : ℝ × ℝ) :
@@ -131,7 +131,7 @@ theorem continuous_untwist {u : ℝ × ℝ → M} (hu : Continuous u) : Continuo
   ((contMDiff_timeDependentFlowOf hc le_rfl hX).continuous.comp
     ((continuous_snd.prodMk continuous_const).prodMk hu)).congr fun z ↦ (untwist_apply u z).symm
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] in
 /-- A map `u` is the untwisted map moved forward by the flow, in the form of Tau Ceti's
 `Floer/Untwisting/`. -/
 theorem comp_untwist_eq (u : ℝ × ℝ → M) :
@@ -139,7 +139,7 @@ theorem comp_untwist_eq (u : ℝ × ℝ → M) :
       (untwist σ H u z)) = u :=
   funext (timeDependentFlowOf_untwist hc hX u)
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] in
 /-- Untwisting the image of a map `v` under the flow, `(s, t) ↦ φ_{0, t} (v (s, t))`, gives back
 `v`; this takes Tau Ceti's statements of `Floer/Untwisting/`, which start from `v`, to `untwist`. -/
 theorem untwist_timeDependentFlowOf (v : ℝ × ℝ → M) :
@@ -158,7 +158,7 @@ theorem contMDiff_untwist_iff {n : ℕ∞} (hn : 1 ≤ n)
   rw [← contMDiff_timeDependentFlowOf_comp_iff hc hn hX 0 (contDiff_snd.contMDiff),
     comp_untwist_eq hc hX₁]
 
-omit [FiniteDimensional ℝ E] in
+omit [FiniteDimensional ℝ E] [BoundarylessManifold I M] in
 /-- **The seam.** If `H` and `u` are `1`-periodic in `t`, the untwisted map satisfies
 `v (s, t + 1) = ψ (v (s, t))` for the return map `ψ = φ_{1, 0}`. -/
 theorem untwist_add_one (hP : Periodic H 1) {u : ℝ × ℝ → M}

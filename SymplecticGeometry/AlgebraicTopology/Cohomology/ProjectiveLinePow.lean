@@ -22,7 +22,7 @@ class of infinite order in `H^{2m}(Pᵐ; ℤ)`.
 
 ## Main results
 
-* `Projectivization.singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_…`:
+* `Projectivization.singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_neg`:
   under any homeomorphism `e : P ≃ₜ S²`, the generator `θ ∈ H²(S²; ℤ)` of
   `SymplecticGeometry/AlgebraicTopology/Cohomology/Sphere/Generator.lean` pulls back to `h` or to
   `-h`, and so to `±c₁` of the tautological line, which is `-h` by
@@ -59,23 +59,24 @@ open scoped LinearAlgebra.Projectivization
 /-- **The hyperplane class of `ℂP¹` generates `H²(ℂP¹; ℤ)` as the sphere generator does.** Under
 any homeomorphism `e : ℙ ℂ (Fin 2 → ℂ) ≃ₜ S²`, the integral class `θ` dual to the standard
 generator of `H₂(S²)` pulls back to the hyperplane class `h` or to `-h`. -/
-theorem singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_hyperplaneClass
+theorem singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_neg
     (e : ℙ ℂ (Fin 2 → ℂ) ≃ₜ TopCat.sphere.{0} 2) :
     TopCat.singularCohomologyMap (TopCat.isoOfHomeo (X := TopCat.of (ℙ ℂ (Fin 2 → ℂ))) e).hom 2
-        (TopCat.integralSphereGenerator 1) = hyperplaneClass (Fin 2 → ℂ) ∨
+        (TopCat.integralSphereGenerator 1) = integralHyperplaneClass (Fin 2 → ℂ) ∨
       TopCat.singularCohomologyMap (TopCat.isoOfHomeo (X := TopCat.of (ℙ ℂ (Fin 2 → ℂ))) e).hom 2
-        (TopCat.integralSphereGenerator 1) = -hyperplaneClass (Fin 2 → ℂ) := by
+        (TopCat.integralSphereGenerator 1) = -integralHyperplaneClass (Fin 2 → ℂ) := by
   set φ := TopCat.isoOfHomeo (X := TopCat.of (ℙ ℂ (Fin 2 → ℂ))) e
   have hV : Module.finrank ℂ (Fin 2 → ℂ) = 1 + 1 := by simp
-  obtain ⟨a, ha⟩ := exists_eq_zsmul_hyperplaneClass hV
+  obtain ⟨a, ha⟩ := exists_eq_zsmul_integralHyperplaneClass hV
     (TopCat.singularCohomologyMap φ.hom 2 (TopCat.integralSphereGenerator 1))
   obtain ⟨b, hb⟩ := TopCat.exists_eq_zsmul_sphereGenerator (d := 1)
-    (TopCat.singularCohomologyMap φ.inv 2 (hyperplaneClass (Fin 2 → ℂ)))
-  have hba : (b * a) • hyperplaneClass (Fin 2 → ℂ) = (1 : ℤ) • hyperplaneClass (Fin 2 → ℂ) := by
+    (TopCat.singularCohomologyMap φ.inv 2 (integralHyperplaneClass (Fin 2 → ℂ)))
+  have hba : (b * a) • integralHyperplaneClass (Fin 2 → ℂ) =
+      (1 : ℤ) • integralHyperplaneClass (Fin 2 → ℂ) := by
     rw [one_smul, mul_smul, ← ha, ← map_zsmul, ← hb, ← TopCat.singularCohomologyMap_comp_apply,
       φ.hom_inv_id, TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
   rcases Int.eq_one_or_neg_one_of_mul_eq_one'
-    ((bijective_zsmul_hyperplaneClass hV one_pos).1 hba) with ⟨-, rfl⟩ | ⟨-, rfl⟩
+    ((bijective_zsmul_integralHyperplaneClass hV one_pos).1 hba) with ⟨-, rfl⟩ | ⟨-, rfl⟩
   · exact .inl (ha.trans (one_smul _ _))
   · exact .inr (ha.trans (neg_one_zsmul _))
 
@@ -89,8 +90,7 @@ theorem singularCohomologyMap_sphereGenerator_eq_zsmul_chernClass
         (TopCat.integralSphereGenerator 1) =
         σ • SymplecticGeometry.Bundle.chernClass ℂ (Tautological ℂ (Fin 2 → ℂ)) 1 := by
   have hc := chernClass_one_tautological (Fin 2 → ℂ)
-  rcases singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_hyperplaneClass e
-    with h | h
+  rcases singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_neg e with h | h
   · exact ⟨-1, .inr rfl, by rw [h, hc, neg_one_zsmul, neg_neg]⟩
   · exact ⟨1, .inl rfl, by rw [h, hc, one_zsmul]⟩
 
@@ -105,16 +105,16 @@ private theorem exists_singularCohomologyMap_homeomorphTopCatSphere_symm
   set φ := TopCat.isoOfHomeo (X := TopCat.of (ℙ ℂ (Fin 2 → ℂ))) homeomorphTopCatSphere.{0}
   set θ := TopCat.integralSphereGenerator 1
   have hV : Module.finrank ℂ (Fin 2 → ℂ) = 1 + 1 := by simp
-  obtain ⟨j, rfl⟩ := exists_eq_zsmul_hyperplaneClass hV b
+  obtain ⟨j, rfl⟩ := exists_eq_zsmul_integralHyperplaneClass hV b
   have hj : j ≠ 0 := by rintro rfl; exact hb (zero_smul _ _)
   have hback : TopCat.singularCohomologyMap φ.inv 2 (TopCat.singularCohomologyMap φ.hom 2 θ) =
       θ := by
     rw [← TopCat.singularCohomologyMap_comp_apply, φ.inv_hom_id,
       TopCat.singularCohomologyMap_id, ConcreteCategory.id_apply]
-  rcases singularCohomologyMap_sphereGenerator_eq_hyperplaneClass_or_eq_neg_hyperplaneClass
+  rcases singularCohomologyMap_sphereGenerator_eq_integralHyperplaneClass_or_eq_neg
     homeomorphTopCatSphere with h | h
   · exact ⟨j, hj, by rw [map_zsmul, ← h, hback]⟩
-  · have h' : hyperplaneClass (Fin 2 → ℂ) = -TopCat.singularCohomologyMap φ.hom 2 θ := by
+  · have h' : integralHyperplaneClass (Fin 2 → ℂ) = -TopCat.singularCohomologyMap φ.hom 2 θ := by
       rw [h, neg_neg]
     exact ⟨-j, neg_ne_zero.2 hj, by rw [map_zsmul, h', map_neg, hback, zsmul_neg, neg_zsmul]⟩
 
@@ -196,8 +196,8 @@ theorem not_isOfFinAddOrder_prod_chernClass (m : ℕ) :
           (Tautological ℂ (Fin 2 → ℂ))) 1)) m) := by
   have hV : Module.finrank ℂ (Fin 2 → ℂ) = 1 + 1 := by simp
   simp_rw [SymplecticGeometry.Bundle.chernClass_pullback, chernClass_one_tautological]
-  have hh : hyperplaneClass (Fin 2 → ℂ) ≠ 0 := by
-    simpa using (bijective_zsmul_hyperplaneClass hV one_pos).1.ne (one_ne_zero (α := ℤ))
+  have hh : integralHyperplaneClass (Fin 2 → ℂ) ≠ 0 := by
+    simpa using (bijective_zsmul_integralHyperplaneClass hV one_pos).1.ne (one_ne_zero (α := ℤ))
   exact not_isOfFinAddOrder_prod_singularCohomologyMap m _ fun _ ↦ neg_ne_zero.2 hh
 
 end Projectivization

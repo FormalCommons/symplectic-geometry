@@ -21,22 +21,24 @@ import SymplecticGeometry.AlgebraicTopology.Cohomology.SubsetSingleton
 /-!
 # Maps into complex projective space that realize a class of degree two
 
-Let `N` be a natural number, `ℙ = ℙ ℂ (Fin (N + 1) → ℂ)` and `h = Projectivization.hyperplaneClass`
+Let `N` be a natural number, `ℙ = ℙ ℂ (Fin (N + 1) → ℂ)` and
+`h = Projectivization.integralHyperplaneClass`
 its hyperplane class. This file constructs maps into `ℙ` that pull `h` back to a prescribed class
 of `H²(-; ℤ)`, by induction over the skeleta of a CW complex.
 
 The first step is the `2`-skeleton
-(`Projectivization.exists_continuousMap_skeletonLT_singularCohomologyMap_hyperplaneClass_eq`): for a
-CW complex `C`, a class `b ∈ H²(C; ℤ)` and a point `p ∈ ℙ`, there is a map `f : X² → ℙ` from the
-`2`-skeleton, constant at `p` on the `1`-skeleton, with `f^* h` the restriction of `b` to `X²`.
-When `C` has no cells of dimension above `2N`, such a map extends to all of `C`
+(`Projectivization.exists_continuousMap_skeletonLT_singularCohomologyMap_integralHyperplaneClass_eq`
+below): for a CW complex `C`, a class `b ∈ H²(C; ℤ)` and a point `p ∈ ℙ`, there is a map
+`f : X² → ℙ` from the `2`-skeleton, constant at `p` on the `1`-skeleton, with `f^* h` the
+restriction of `b` to `X²`. When `C` has no cells of dimension above `2N`, such a map extends to
+all of `C`
 (`Projectivization.exists_continuousMap_projectivization_pullback_eq`), and the extension pulls
 `h` back to `b` itself.
 
 ## Main results
 
-* `Projectivization.exists_continuousMap_skeletonLT_singularCohomologyMap_hyperplaneClass_eq`: the
-  statement above on the `2`-skeleton.
+* `exists_continuousMap_skeletonLT_singularCohomologyMap_integralHyperplaneClass_eq`: the statement
+  above on the `2`-skeleton.
 * `Projectivization.nullhomotopic_cellAttachingMap_comp_of_singularCohomologyMap_eq`: the attaching
   map of a `3`-cell, followed by such a map on the `2`-skeleton, is null-homotopic.
 * `Projectivization.exists_continuousMap_projectivization_pullback_eq`: on a CW complex with no
@@ -61,7 +63,8 @@ To extend `f : X² → ℙ` over a `3`-cell, compose it with the attaching map
 pulls `h` back to the pull-back of `b` along `S² → X² ⊆ C`, which is zero since that map extends
 over the disk by the characteristic map (`TauCeti.cellAttachingMap_comp_skeletonFunctor_map`,
 `TopCat.Hom.nullhomotopic_iff_exists_diskBoundaryInclusion_comp_eq`). So the composition is
-null-homotopic (`Projectivization.nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero`,
+null-homotopic
+(`Projectivization.nullhomotopic_iff_singularCohomologyMap_integralHyperplaneClass_eq_zero`,
 `Projectivization.nullhomotopic_cellAttachingMap_comp_of_singularCohomologyMap_eq`), and `f`
 extends over the `3`-cells, which `TauCeti.skeletonAttachCells` attaches along these maps
 (`HomotopicalAlgebra.AttachCells.exists_comp_eq_iff_nullhomotopic`). The cells of
@@ -97,11 +100,12 @@ CW complex, `N ≠ 0`, `b ∈ H²(C; ℤ)` and `p` a point of `ℙ ℂ (Fin (N +
 continuous map `f` from the `2`-skeleton `skeletonLT C 3` to `ℙ ℂ (Fin (N + 1) → ℂ)`, equal to `p`
 on the `1`-skeleton `skeletonLT C 2`, that pulls the hyperplane class back to the restriction of
 `b` to the `2`-skeleton. -/
-theorem exists_continuousMap_skeletonLT_singularCohomologyMap_hyperplaneClass_eq (hN : N ≠ 0)
+theorem exists_continuousMap_skeletonLT_singularCohomologyMap_integralHyperplaneClass_eq
+    (hN : N ≠ 0)
     (b : (TopCat.of C).integralCohomology 2) (p : ℙ ℂ (Fin (N + 1) → ℂ)) :
     ∃ f : C(skeletonLT C 3, ℙ ℂ (Fin (N + 1) → ℂ)),
       (∀ x : skeletonLT C 3, (x : X) ∈ skeletonLT C 2 → f x = p) ∧
-      TopCat.singularCohomologyMap (TopCat.ofHom f) 2 (hyperplaneClass (Fin (N + 1) → ℂ)) =
+      TopCat.singularCohomologyMap (TopCat.ofHom f) 2 (integralHyperplaneClass (Fin (N + 1) → ℂ)) =
         TopCat.singularCohomologyMap
           (TopCat.ofHom (ContinuousMap.inclusion (skeletonLT C 3).subset_complex)) 2 b := by
   -- The relative classes below are taken with the `ℤ`-linear structure of
@@ -111,7 +115,7 @@ theorem exists_continuousMap_skeletonLT_singularCohomologyMap_hyperplaneClass_eq
     (R := 𝟙_ (ModuleCat.{0} ℤ)) (k := ℤ) (M := 𝟙_ (ModuleCat.{0} ℤ))
     (X := TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))) p two_ne_zero
     ((TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))).integralCohomologyEquiv 2
-      (hyperplaneClass (Fin (N + 1) → ℂ)))
+      (integralHyperplaneClass (Fin (N + 1) → ℂ)))
   obtain ⟨c, hc⟩ := surjective_singularCohomologyπ_skeletonPair C (𝟙_ (ModuleCat.{0} ℤ))
     (𝟙_ (ModuleCat.{0} ℤ)) one_lt_two (TopCat.singularCohomologyMap
       (TopCat.ofHom (ContinuousMap.inclusion (skeletonLT C 3).subset_complex)) 2
@@ -132,7 +136,8 @@ the restriction of `b` to the `2`-skeleton. Then the attaching map `TauCeti.cell
 of each `3`-cell `j`, followed by `f`, is null-homotopic. -/
 theorem nullhomotopic_cellAttachingMap_comp_of_singularCohomologyMap_eq
     (b : (TopCat.of C).integralCohomology 2) (f : C(skeletonLT C 3, ℙ ℂ (Fin (N + 1) → ℂ)))
-    (hf : TopCat.singularCohomologyMap (TopCat.ofHom f) 2 (hyperplaneClass (Fin (N + 1) → ℂ)) =
+    (hf : TopCat.singularCohomologyMap (TopCat.ofHom f) 2 (integralHyperplaneClass (Fin (N + 1) →
+      ℂ)) =
       TopCat.singularCohomologyMap
         (TopCat.ofHom (ContinuousMap.inclusion (skeletonLT C 3).subset_complex)) 2 b)
     (j : cell C 3) : (cellAttachingMap j ≫ TopCat.ofHom f).hom.Nullhomotopic := by
@@ -145,7 +150,7 @@ theorem nullhomotopic_cellAttachingMap_comp_of_singularCohomologyMap_eq
       ⟨cellDiskHom j ≫ TopCat.ofHom (ContinuousMap.inclusion (skeletonLT C _).subset_complex), by
         rw [← reassoc_of% (cellAttachingMap_comp_skeletonFunctor_map j)]
         rw [← TopCat.ofHom_comp, ContinuousMap.inclusion_comp_inclusion]⟩
-  refine (nullhomotopic_iff_singularCohomologyMap_hyperplaneClass_eq_zero hV _).2 ?_
+  refine (nullhomotopic_iff_singularCohomologyMap_integralHyperplaneClass_eq_zero hV _).2 ?_
   rw [TopCat.singularCohomologyMap_comp_apply, hf, ← TopCat.singularCohomologyMap_comp_apply,
     TopCat.singularCohomologyMap_eq_zero_of_nullhomotopic ha two_ne_zero]
   simp
@@ -157,7 +162,8 @@ hyperplane class `h` of `ℙ ℂ (Fin (N + 1) → ℂ)` along some continuous ma
 theorem exists_continuousMap_projectivization_pullback_eq
     (hC : ∀ m, 2 * N < m → IsEmpty (cell C m)) (b : (TopCat.of C).integralCohomology 2) :
     ∃ f : C(C, ℙ ℂ (Fin (N + 1) → ℂ)),
-      TopCat.singularCohomologyMap (TopCat.ofHom f) 2 (hyperplaneClass (Fin (N + 1) → ℂ)) = b := by
+      TopCat.singularCohomologyMap (TopCat.ofHom f) 2 (integralHyperplaneClass (Fin (N + 1) → ℂ)) =
+        b := by
   have hV : finrank ℂ (Fin (N + 1) → ℂ) = N + 1 := by simp
   obtain ⟨p⟩ : Nonempty (ℙ ℂ (Fin (N + 1) → ℂ)) := inferInstance
   rcases eq_or_ne N 0 with rfl | hN
@@ -167,7 +173,7 @@ theorem exists_continuousMap_projectivization_pullback_eq
     have := ModuleCat.subsingleton_of_isZero hz
     exact ⟨ContinuousMap.const _ p, Subsingleton.elim _ _⟩
   obtain ⟨f₂, -, hf₂⟩ :=
-    exists_continuousMap_skeletonLT_singularCohomologyMap_hyperplaneClass_eq hN b p
+    exists_continuousMap_skeletonLT_singularCohomologyMap_integralHyperplaneClass_eq hN b p
   -- `f₂` extends over the `3`-cells, whose attaching maps it sends to null-homotopic maps.
   obtain ⟨F₃, hF₃⟩ := ((skeletonAttachCells C 3).exists_comp_eq_iff_nullhomotopic
     (TopCat.ofHom f₂)).2 fun j ↦ by

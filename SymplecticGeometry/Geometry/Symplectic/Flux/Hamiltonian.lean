@@ -237,7 +237,7 @@ theorem HasHamiltonian.exists_sub_eq (hF : Φ.HasHamiltonian σ F) (hG : Φ.HasH
     ∃ c : ConnectedComponents M → unitInterval → ℝ,
       (∀ i, ContMDiff (𝓡∂ 1) 𝓘(ℝ) ∞ (c i)) ∧
         ∀ p, F p - G p = c (ConnectedComponents.mk p.1) p.2 := by
-  let r := Function.surjInv (ConnectedComponents.surjective_coe (α := M))
+  let r := Function.surjInv (ConnectedComponents.surjective_coe (X := M))
   refine ⟨fun i t ↦ F (r i, t) - G (r i, t), fun i ↦ ?_, fun p ↦ ?_⟩
   · exact (hF.contMDiff.comp (contMDiff_const.prodMk contMDiff_id)).sub
       (hG.contMDiff.comp (contMDiff_const.prodMk contMDiff_id))

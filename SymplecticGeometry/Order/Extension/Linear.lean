@@ -13,10 +13,10 @@ import SymplecticGeometry.Data.Finset.Image
 # The embedding of a partial order in its linear extension
 
 Mathlib's `toLinearExtension` is a monotone map from a partial order `α` to its linear extension
-`LinearExtension α`. Since it is injective, it is strictly monotone
-(`strictMono_toLinearExtension`). The identity map back, Tau Ceti's `TauCeti.ofLinearExtension`,
-is injective as well (`TauCeti.ofLinearExtension_injective`), and it carries a finite set read in
-the linear extension back to itself (`TauCeti.image_ofLinearExtension_map_linearExtensionEquiv`).
+`LinearExtension α`, strictly monotone by Tau Ceti's `TauCeti.strictMono_toLinearExtension`.
+The identity map back, Tau Ceti's `TauCeti.ofLinearExtension`, is injective as well
+(`TauCeti.ofLinearExtension_injective`), and it carries a finite set read in the linear extension
+back to itself (`TauCeti.image_ofLinearExtension_map_linearExtensionEquiv`).
 
 An embedding `φ` acts on the linear extensions as Mathlib's
 `φ.congr linearExtensionEquiv linearExtensionEquiv`. For linear orders this is strictly monotone
@@ -35,10 +35,6 @@ embedding it is `e.toEmbedding.congr linearExtensionEquiv linearExtensionEquiv`
 public section
 
 variable {α : Type*} [PartialOrder α]
-
-/-- The embedding of a partial order in its linear extension is strictly monotone. -/
-theorem strictMono_toLinearExtension : StrictMono (toLinearExtension (α := α)) :=
-  toLinearExtension.monotone.strictMono_of_injective fun _ _ h ↦ h
 
 /-- The identity map from the linear extension of a partial order back to the order is
 injective. -/
@@ -75,10 +71,10 @@ theorem Function.Embedding.strictMono_congr_linearExtensionEquiv {α β : Type*}
   intro a b hab
   simp only [Function.Embedding.congr_apply, TauCeti.coe_linearExtensionEquiv,
     TauCeti.coe_linearExtensionEquiv_symm]
-  refine strictMono_toLinearExtension (hφ ?_)
+  refine TauCeti.strictMono_toLinearExtension (hφ ?_)
   rwa [← TauCeti.toLinearExtension_ofLinearExtension a,
     ← TauCeti.toLinearExtension_ofLinearExtension b,
-    (strictMono_toLinearExtension (α := α)).lt_iff_lt] at hab
+    (TauCeti.strictMono_toLinearExtension (S := α)).lt_iff_lt] at hab
 
 /-- Mapping a finite set along an embedding `φ` and reading it in the linear extension is reading
 it in the linear extension and mapping it along `φ` read on the linear extensions, that is, along

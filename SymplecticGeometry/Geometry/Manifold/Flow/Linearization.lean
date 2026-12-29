@@ -14,6 +14,7 @@ import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
+import TauCeti.Geometry.Manifold.IntegralCurve.Flow
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
@@ -67,8 +68,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
   [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I 2 M]
 
+omit [T2Space M] in
 /-- **The derivative of a flow at a zero of its vector field, in a chart.** Let `ϕ` be a flow on a
-`C²` boundaryless Hausdorff manifold modelled on a finite-dimensional real space, whose orbits are
+`C²` boundaryless manifold modelled on a finite-dimensional real space, whose orbits are
 integral curves of a vector field `V`, and let `c` be a zero of `V` at which `V` is `C¹`. If `A` is
 the chart derivative of `V` at `c`, then for every `t` the time-`t` map, read in the extended chart
 at `c`, has derivative `exp (t • A)` at the image of `c`. -/
@@ -88,10 +90,7 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
   have hzc : e.symm z = c := extChartAt_to_inv c
   have hte : e.target ∈ 𝓝 z := extChartAt_target_mem_nhds c
   -- Every time map fixes the zero `c` of `V`.
-  have hfix (u : ℝ) : ϕ u c = c := by
-    have h := (hϕ c).apply_eq_of_eq_zero (t₀ := 0) (by rwa [Flow.map_zero_apply])
-      (by rwa [Flow.map_zero_apply]) u
-    rwa [Flow.map_zero_apply] at h
+  have hfix (u : ℝ) : ϕ u c = c := Flow.apply_eq_self_of_eq_zero hV (hϕ c) hc u
   have hψz (u : ℝ) : ψ u z = z := by
     simp only [ψ, Function.comp_apply, hzc, hfix, z]
   -- The derivative of the chart expression of `V` at `z` is `A`.

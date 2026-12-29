@@ -22,6 +22,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.ODE.ExponentialDichotomy
+import TauCeti.Analysis.ODE.ExponentialDichotomy.StableSubspace
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
@@ -160,11 +161,12 @@ argument runs in `e` itself, with no change of chart for `A` or `B`. There `B` i
 (`IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`).
 
 With `B` a symmetric bilinear Lyapunov form for `A`, the dichotomy and the index come from
-`ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply` and
-`ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace`, which transfer Tau Ceti's
-inertia theorem to bilinear forms on a normed space. The Euclidean coordinate on the stable
-subspace is `QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace` applied to `-B`,
-which is positive definite there by `ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`.
+`ContinuousLinearMap.exists_projection_exponential_bounds_of_le_apply` and Tau Ceti's inertia
+theorem `ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace`, whose hypothesis
+`ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le` gives. The Euclidean coordinate on
+the stable subspace is `QuadraticMap.PosDef.exists_continuousLinearEquiv_euclideanSpace` applied
+to `-B`, which is positive definite there by Tau Ceti's
+`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`.
 
 For the negative gradient, `-grad f = grad (-f)` (Tau Ceti's `mgradient_neg`) is gradient-like
 for `-f` by `isGradientLike_mgradient`, and differentiable at `p` by Tau Ceti's
@@ -467,7 +469,8 @@ theorem IsGradientLikeAt.finrank_stableSubspace_eq_manifoldMorseIndex_of_mem_max
   rw [manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas he₂ hpe
       hp.contMDiffAt (mem_criticalPoints.1 hp.mem_criticalPoints), morseIndex_def,
     hessianQuadraticForm_def,
-    ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB hc hcB]
+    ContinuousLinearMap.sigNeg_toQuadraticMap_eq_finrank_stableSubspace hB
+      (fun _ ↦ ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le hB hc hcB)]
 
 /-- **The stable dimension of the linearization is the Morse index.** Let `X` be gradient-like
 for `f`, let `p` be a nondegenerate critical point of `f`, let `X` be differentiable at `p`, and
@@ -527,7 +530,8 @@ theorem IsGradientLike.exists_continuousLinearEquiv_stableSubspace
     simp [Q, LinearMap.BilinMap.toQuadraticMap_apply]
   have hQpos : Q.PosDef := fun v hv ↦ by
     rw [hQ, neg_pos]
-    exact ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace hB hc hcB v.property
+    exact ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace hB
+      (fun _ ↦ ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le hB hc hcB) v.property
       (by simpa using hv)
   obtain ⟨L, hL⟩ := hQpos.exists_continuousLinearEquiv_euclideanSpace
     ((hX.finrank_stableSubspace_eq_manifoldMorseIndex hp hXp hA).trans hm)
@@ -894,7 +898,9 @@ theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
       rwa [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds
         (NNReal.coe_pos.2 hα) hP hAP hs hu]
     have h := ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace
-      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hvs hv
+      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm
+      (fun _ ↦ ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le
+        hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB) hvs hv
     rw [Pi.neg_comp, fderiv_fderiv_neg] at h
     simpa [H, e] using h
   obtain ⟨c', hc', hc'H⟩ := H.exists_pos_forall_mem_mul_norm_sq_le hpos
@@ -915,7 +921,9 @@ theorem fderiv_fderiv_apply_self_neg_of_mem_unstableSubspace_of_neg_mgradient
   obtain ⟨X, hX, hXp, hA'⟩ := hp.contMDiffAt.exists_isGradientLike_neg_of_neg_mgradient g hA
   obtain ⟨c, hc, hcB⟩ := hX.exists_pos_mul_norm_sq_le_fderiv_fderiv hp.neg hXp hA'
   have h := ContinuousLinearMap.apply_self_pos_of_mem_unstableSubspace
-    hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hv hv0
+    hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm
+    (fun _ ↦ ContinuousLinearMap.apply_apply_pos_of_mul_norm_sq_le
+      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB) hv hv0
   rw [Pi.neg_comp, fderiv_fderiv_neg] at h
   simpa using h
 

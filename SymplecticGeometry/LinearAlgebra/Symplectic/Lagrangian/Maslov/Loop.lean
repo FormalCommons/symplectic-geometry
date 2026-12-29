@@ -15,6 +15,7 @@ import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import SymplecticGeometry.Topology.Grassmannian.Lagrangian.Fibration
 import SymplecticGeometry.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Algebra.Matrix.UnitaryGroup
+import TauCeti.Topology.Homotopy.Path
 
 /-!
 # The Maslov index of loops of Lagrangian subspaces: classification and uniqueness
@@ -165,7 +166,7 @@ theorem homotopicWith_iff_maslovIndex_eq {Λ Λ' : ℒ ι} (γ : Path Λ Λ) (γ
   have hχ := Path.homotopicWith_trans_trans_symm χ γ'
   have hγ : γ.Homotopic ((χ.trans γ').trans χ.symm) :=
     maslovIndex_eq_iff_homotopic.1 (h.trans (maslovIndex_eq_of_homotopicWith hχ).symm)
-  exact hγ.homotopicWith.trans hχ
+  exact (hγ.homotopicWith rfl).trans hχ
 
 /-- **Normal form of a loop.** A loop `γ` in `ℒ (Fin (n + 1))` is freely homotopic to the direct
 sum of the constant loop at the horizontal Lagrangian of `StdSpace (Fin n)` and the loop

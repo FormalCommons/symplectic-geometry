@@ -11,7 +11,7 @@ public import Mathlib.Algebra.Homology.Monoidal
 public import SymplecticGeometry.Algebra.Homology.Bifunctor
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.Bifunctor.Basic
-import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
 

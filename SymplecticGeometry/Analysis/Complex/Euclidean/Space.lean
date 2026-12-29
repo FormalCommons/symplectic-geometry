@@ -108,6 +108,7 @@ variable (ι) in
 noncomputable def complexToRealEuclideanCoord (j : ι) : EuclideanSpace ℝ (ι ⊕ ι) →L[ℝ] ℂ :=
   ContinuousLinearMap.proj j ∘L (complexToRealEuclidean ι).symm.toContinuousLinearMap
 
+omit [Fintype ι] in
 @[simp]
 theorem complexToRealEuclideanCoord_apply (j : ι) (x : EuclideanSpace ℝ (ι ⊕ ι)) :
     complexToRealEuclideanCoord ι j x = (complexToRealEuclidean ι).symm x j :=

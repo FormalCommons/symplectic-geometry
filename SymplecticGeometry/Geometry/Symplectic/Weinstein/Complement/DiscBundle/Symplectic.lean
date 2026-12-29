@@ -95,7 +95,7 @@ point `z = j (Ψ'⁻¹ x)` is `ψ_u (0, e φ)` for some `u < T`
 then `z` is not in the flow-out of the boundary of the completion at all, since the points
 `ψ_u (0, e φ)` with `u ≥ T` lie at height `u`; so the forward orbit of `z` stays in the image of
 `W` (`IsStrongFilling.range_flowOf_completionField_completionEnd_zero`), below the height `T`, and
-it lifts through `j` (Tau Ceti's `IsLocalDiffeomorph.isMIntegralCurveOn_of_comp`) and `Ψ'` to a
+it lifts through `j` (Tau Ceti's `IsMIntegralCurveOn.of_comp`) and `Ψ'` to a
 forward curve of `X'`. Conversely, a forward curve of `X'` from `x`, carried to the completion, is
 the forward orbit of `z` by uniqueness (Tau Ceti's `IsMIntegralCurveOn.eqOn_of_isPreconnected`),
 and stays below `T`; if `z = ψ_u (0, e φ)` with `u < T`, then at the time `T - u` that orbit is at
@@ -966,7 +966,9 @@ theorem notMem_image_discBundleEmbedding_iff
       ((((hflow z).continuous.comp (continuous_id.max continuous_const)).subtype_mk _).subtype_mk _)
     have hL0 : L 0 = q.symm x := hjinj (by simp [j, L, z])
     refine ⟨L, hL0, ?_⟩
-    refine hj.isMIntegralCurveOn_of_comp (by simp) (fun t _ ↦ hZ _) hLc.continuousOn ?_
+    refine IsMIntegralCurveOn.of_comp (f := j) ?_
+      (fun t _ ↦ ((hj (L t)).isDiffImmersionAt (by simp)).isEmbedding_mfderiv) (fun t _ ↦ hZ _)
+      hLc.continuousOn
     rw [hjL]
     exact ((hflow z).isMIntegralCurveOn _).congr fun t ht ↦ by
       simp only [max_eq_left (mem_Ici.1 ht)]

@@ -93,7 +93,8 @@ theorem contMDiff_totalSpaceMk_linearizedFlowAlong_prod {m n : ℕ∞} (hmn : m 
   refine h.congr_of_eventuallyEq (Eventually.of_forall fun (p : ℝ × TangentSpace I (γ 0)) ↦ ?_)
   dsimp only
   -- The flow carries `γ 0` to `γ t`, so the two tangent vectors have the same base point.
-  rw [linearizedFlowAlong_apply, timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 p.1]
+  rw [linearizedFlowAlong_apply,
+    timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt) hγ 0 p.1]
 
 /-- **The linearized flow is `C^m` along the solution.** Let `X` be jointly `C^n`, with
 `m + 1 ≤ n`. For each tangent vector `v` at `γ 0`, the tangent vector `Φ(t) v` at `γ t` is a `C^m`
@@ -140,7 +141,7 @@ theorem linearizedFlowAlong_add_period_apply {T : ℝ} (hper : Periodic X T) (h�
       linearizedFlowAlong hX hγ t (mfderiv I I (timeDependentFlowOf X 0 T) (γ 0) v) := by
   have hfix : IsFixedPt (timeDependentFlowOf X 0 (0 + T)) (γ 0) := by
     rw [zero_add]
-    exact (timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX hγ 0 T).trans hγT
+    exact (timeDependentFlowOf_eq_of_forall_hasMFDerivAt (fun _ ↦ hX.contMDiffAt) hγ 0 T).trans hγT
   have h := mfderiv_timeDependentFlowOf_add_period_apply_of_isFixedPt hX hper
     (mem_timeDependentFlowDomain_of_forall_hasMFDerivAt hγ 0 (0 + T)) hfix v t
   have e : timeDependentFlowOf X 0 (0 + T) = timeDependentFlowOf X 0 T := by rw [zero_add]

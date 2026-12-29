@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.
 
 Let `T` be the stable, balanced, attached tree of spheres of shifted cylinders `u_k` at a
 bubbling point `z` of their limit `v`, as the theorem
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 (`CylinderBubbleTree/Sphere.lean`) gives it, and let finitely many root components `a l`, pairwise
 distinct at each step, be attached to the cylinders at shifted points `y l k → z`. Let each
 component come with a limit `L l` and, as

@@ -19,7 +19,7 @@ Let `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` be the shifted cylinder maps
 Floer trajectories, with bubbling points `z ∈ Z` of masses `m z`, and let `T` be a balanced tree
 of spheres of the rescalings `w ↦ u_{χ k}(0 + 1 • w)` at `z`, along a subsequence `χ`, whose
 spheres are attached to each other, as
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 gives. Read the plane of `u_k` as `ℂ` through `(s, t) ↦ s + t i`, write `z'` for `z` read in `ℂ`,
 and `c₀ = T.sphere T.root ∞` for the value of the root sphere at `∞`, which is the limit at `z` of
 the limit cylinder.

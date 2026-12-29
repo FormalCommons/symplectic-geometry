@@ -66,11 +66,11 @@ variable {n d : ℕ} (X : SmoothProjectiveHypersurface n d)
 its pull-back by the inclusion. -/
 def hyperplaneClass : (TopCat.of X).integralCohomology 2 :=
   TopCat.singularCohomologyMap (TopCat.ofHom X.embedding.toContinuousMap) 2
-    (Projectivization.hyperplaneClass (Fin (n + 2) → ℂ))
+    (Projectivization.integralHyperplaneClass (Fin (n + 2) → ℂ))
 
 theorem hyperplaneClass_def :
     X.hyperplaneClass = TopCat.singularCohomologyMap (TopCat.ofHom X.embedding.toContinuousMap) 2
-      (Projectivization.hyperplaneClass (Fin (n + 2) → ℂ)) :=
+      (Projectivization.integralHyperplaneClass (Fin (n + 2) → ℂ)) :=
   (rfl)
 
 /-- In the even integral cohomology rings, the inclusion pulls the hyperplane class of `ℂℙⁿ⁺¹`
@@ -78,7 +78,7 @@ back to `ι^* h`. -/
 theorem evenIntegralCohomologyMap_hyperplaneClass :
     TopCat.evenIntegralCohomologyMap (TopCat.ofHom X.embedding.toContinuousMap)
         ((TopCat.of (ℙ ℂ (Fin (n + 2) → ℂ))).evenIntegralCohomologyOf 1
-          (Projectivization.hyperplaneClass (Fin (n + 2) → ℂ))) =
+          (Projectivization.integralHyperplaneClass (Fin (n + 2) → ℂ))) =
       (TopCat.of X).evenIntegralCohomologyOf 1 X.hyperplaneClass := by
   rw [TopCat.evenIntegralCohomologyMap_of, hyperplaneClass_def]
 
@@ -86,7 +86,7 @@ theorem evenIntegralCohomologyMap_hyperplaneClass :
 theorem hyperplaneClass_pow_eq_zero :
     (TopCat.of X).evenIntegralCohomologyOf 1 X.hyperplaneClass ^ (n + 2) = 0 := by
   rw [← evenIntegralCohomologyMap_hyperplaneClass,
-    Projectivization.evenIntegralCohomologyMap_hyperplaneClass_pow_eq_zero (by simp)]
+    Projectivization.evenIntegralCohomologyMap_integralHyperplaneClass_pow_eq_zero (by simp)]
 
 /-! ### The normal bundle -/
 
