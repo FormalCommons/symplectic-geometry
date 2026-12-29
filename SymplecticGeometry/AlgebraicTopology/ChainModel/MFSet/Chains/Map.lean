@@ -387,12 +387,12 @@ theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).
   exact Family.chainsMap_f_chainsLof R _ g
 
 variable (R) in
-/-- The map of chains over `R` induced by a continuous map `f` sends `r ⊗ z` in the summand of a
-generator `g` to `r ⊗ z` in the summand of its image under `f`. -/
-theorem chainsMap_f_chainsLof_tmul (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
-    (r : R) (z : (Y.cell g.idx).orientation ⊤) :
-    ((chainsMap R f).f n).hom (Family.chainsLof R g (r ⊗ₜ z)) =
-      Family.chainsLof R (CellMapFamily.postcomp f g) (r ⊗ₜ z) := by
+/-- The map of chains over `R` induced by a continuous map `f` sends an element of the summand of
+a generator `g` to the same element of the summand of its image under `f`. -/
+theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    ((chainsMap R f).f n).hom (Family.chainsLof R g x) =
+      Family.chainsLof R (CellMapFamily.postcomp f g) x := by
   rw [← LinearMap.comp_apply, chainsMap_f_chainsLof]
 
 variable (R) in

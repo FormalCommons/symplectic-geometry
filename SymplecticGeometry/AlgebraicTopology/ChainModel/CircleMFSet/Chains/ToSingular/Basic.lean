@@ -188,7 +188,7 @@ theorem chainsToSingularOfBaseHom_f_chainsLof_tmul {n : ℕ}
             (PLCell.Iso.idxIso _).map_top z)) := by
   rw [chainsToSingularOfBaseHom_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    MFSet.Family.chainsMap_f_chainsLof_tmul,
+    MFSet.Family.chainsMap_f_chainsLof_apply,
     MFSet.simplicialChainsIso_hom_f]
   -- The image of `c` under the orbit maps has the index of `c` (`MFSet.Family.Generator.map_idx`,
   -- true by definition), on which the type of `z` depends, so the equation is used by `exact`.
@@ -262,7 +262,7 @@ theorem chainsToSingular_f_chainsLof_tmul {n : ℕ} (g : (Y.equivariantFamily X)
           (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z)) := by
   rw [chainsToSingular_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    MFSet.Family.chainsMap_f_chainsLof_tmul,
+    MFSet.Family.chainsMap_f_chainsLof_apply,
     MFSet.simplicialChainsIso_hom_f]
   -- The image of `g` under the orbit maps has the index of `g` (`MFSet.Family.Generator.map_idx`,
   -- true by definition), on which the type of `z` depends, so the equation is used by `exact`.

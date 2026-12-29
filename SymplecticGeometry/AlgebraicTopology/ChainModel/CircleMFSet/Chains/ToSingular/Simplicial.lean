@@ -186,7 +186,7 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
     ← LinearMap.comp_apply, ← ModuleCat.hom_comp, ← HomologicalComplex.comp_f,
     Iso.hom_inv_id_assoc, chainsPushforward_comp_chainsToSingular τ hτ R F hF,
     HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
-    MFSet.Family.chainsMap_f_chainsLof_tmul]
+    MFSet.Family.chainsMap_f_chainsLof_apply]
   obtain ⟨x, hx, rfl⟩ := exists_eq_of_pushforward_simplicialOrbitFamilyHom_eq _ X hg
   -- The image of the generator of an equivariant map `y` whose orbit map is `v` is `v` after the
   -- generator with the identity of the standard simplex.
@@ -202,7 +202,7 @@ theorem chainsPushforward_comp_chainsToSingular_f_simplexChain
             ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
               (PLCell.simplex.{0} n)).Generator n)
           (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-    rw [MFSet.chainsMap_f_chainsLof_tmul]
+    rw [MFSet.chainsMap_f_chainsLof_apply]
     congr 2
     -- The generator with the identity map is read on `PLCell.simplex n`, the cell of its index
     -- by definition, so `rw` does not match it with `MFSet.CellMapFamily.postcomp_mk_id`.
@@ -298,7 +298,7 @@ theorem singularChains_d_simplexFundamentalChain (F : simplicial Y.hasPrincipalO
           ((simplicial Y.hasPrincipalOrbitBundle).base.cellMapFamily
             (PLCell.simplex.{0} n)).Generator n)
         (1 ⊗ₜ PLCell.stdSimplexOrientation ⊤)) := by
-    rw [MFSet.chainsMap_f_chainsLof_tmul, ContinuousMap.id_comp]
+    rw [MFSet.chainsMap_f_chainsLof_apply, ContinuousMap.id_comp]
     -- This is `MFSet.CellMapFamily.postcomp_mk_id`, which `rw` does not match: the generator is
     -- read on `PLCell.simplex n`, the cell of its index only by definition.
     rfl

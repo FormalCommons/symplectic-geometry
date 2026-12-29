@@ -50,6 +50,11 @@ of the continuous map; `SymplecticGeometry.MFSet.CellMapFamily.postcomp` becomes
   by a morphism of families commute with the differential.
 * `SymplecticGeometry.MFSet.Family.chainsMap_id`, `SymplecticGeometry.MFSet.Family.chainsMap_comp`:
   the maps of chains over `R` are functorial in the morphism of families.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
 -/
 
 public section
@@ -430,11 +435,11 @@ theorem chainsMap_f_chainsLof (φ : F ⟶ G) {n : ℕ} (g : F.Generator n) :
     LinearMap.baseChange_id, LinearMap.comp_id]
 
 variable (R) in
-/-- The map of chains over `R` induced by a morphism of families `φ` sends `r ⊗ z` in the summand
-of a generator `g` to `r ⊗ z` in the summand of its image under `φ`. -/
-theorem chainsMap_f_chainsLof_tmul (φ : F ⟶ G) {n : ℕ} (g : F.Generator n) (r : R)
-    (z : (Y.cell g.idx).orientation ⊤) :
-    ((chainsMap R φ).f n).hom (chainsLof R g (r ⊗ₜ z)) = chainsLof R (g.map φ) (r ⊗ₜ z) := by
+/-- The map of chains over `R` induced by a morphism of families `φ` sends an element of the
+summand of a generator `g` to the same element of the summand of its image under `φ`. -/
+theorem chainsMap_f_chainsLof_apply (φ : F ⟶ G) {n : ℕ} (g : F.Generator n)
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    ((chainsMap R φ).f n).hom (chainsLof R g x) = chainsLof R (g.map φ) x := by
   rw [← LinearMap.comp_apply, chainsMap_f_chainsLof]
 
 variable (R) in
