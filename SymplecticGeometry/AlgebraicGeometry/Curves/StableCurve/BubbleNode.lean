@@ -262,15 +262,11 @@ def bubbleNodeDartEquiv :
     rintro ⟨_ | g, _ | b⟩
     · rfl
     · simp only [and_self, ↓reduceIte]
-      rfl
     · simp only [Bool.false_eq_true, and_false, ↓reduceIte]
-      rfl
     · by_cases hg : g = f
       · subst hg
         simp only [and_self, ↓reduceIte]
-        rfl
       · simp only [hg, false_and, ↓reduceIte]
-        rfl
   right_inv := by
     rintro (⟨g, _ | _⟩ | _ | _)
     · simp only [Bool.false_eq_true, and_false, ↓reduceIte]
@@ -774,21 +770,19 @@ theorem flagPoint_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
 variable (f) in
 /-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
 starts on the component `some` of the source of `p`. -/
-@[simp]
 theorem src_bubbleNodeDartEquiv_symm_inl (p : (serreGraph C.data).E) :
     (serreGraph (C.bubbleNodeData f)).src ((C.bubbleNodeDartEquiv f).symm (.inl p)) =
       some (flagPoint C.data p).1 :=
   (serreGraph_src _).trans (congrArg Sigma.fst (flagPoint_bubbleNodeDartEquiv_symm_inl f p))
 
 /-! The components of the special points of `C.bubbleNode f`. They are stated for
-`C.bubbleNodeMarking f`, since `simp` reduces `(C.bubbleNode f).marking` to it. Only the first is
-`@[simp]`: `simp` proves the others from `Marking.specialPoint_inl`, `Marking.specialPoint_inr`
-and the lemmas on the flag points and marks of `C.bubbleNode f`. -/
+`C.bubbleNodeMarking f`, since `simp` reduces `(C.bubbleNode f).marking` to it. None of them is
+`@[simp]`: `simp` proves them from `Marking.specialPoint_inl`, `Marking.specialPoint_inr` and the
+lemmas on the flag points and marks of `C.bubbleNode f`. -/
 
 variable (f) in
 /-- The branch of `C.bubbleNode f` that lies on the branch `p` of `C` and starts where `p` starts
 has its special point on the component `some` of that of `p`. -/
-@[simp]
 theorem fst_specialPoint_bubbleNodeMarking_inl_bubbleNodeDartEquiv_symm_inl (p : C.Flag × Bool) :
     ((C.bubbleNodeMarking f).specialPoint (.inl ((C.bubbleNodeDartEquiv f).symm (.inl p)))).1 =
       some (C.marking.specialPoint (.inl p)).1 :=
