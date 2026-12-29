@@ -30,14 +30,26 @@ zero (`ComplexShape.Embedding.hasDesc_embeddingUpIntLE_iff`).
 A chain map out of `L.extend e` is determined by its components in the degrees `e.f i`
 (`ComplexShape.Embedding.eq_descExtend_iff`), and `descExtend` is natural on both sides
 (`ComplexShape.Embedding.extendMap_comp_descExtend`, `ComplexShape.Embedding.descExtend_comp`).
-In a degree `e.f i` its component is isomorphic, as an arrow, to `φ.f i`
+Conversely, a chain map `ψ : L.extend e ⟶ K` restricts to a chain map
+`e.homRestrict' ψ : L ⟶ K.restriction e`, whose component in degree `i` is that of `ψ` in degree
+`e.f i` (`ComplexShape.Embedding.homRestrict'_f`). It always satisfies `e.HasDesc`, since at an
+upper boundary degree the differential of `L.extend e` lands in a zero object
+(`ComplexShape.Embedding.homRestrict'_hasDesc`), so the condition `HasDesc` is necessary as well
+as sufficient. Restricting and extending are mutually inverse, giving the bijection
+`ComplexShape.Embedding.homEquiv'` between chain maps `L.extend e ⟶ K` and chain maps
+`φ : L ⟶ K.restriction e` with `e.HasDesc φ`, the dual of Mathlib's
+`ComplexShape.Embedding.homEquiv`.
+
+In a degree `e.f i` the component of `descExtend` is isomorphic, as an arrow, to `φ.f i`
 (`ComplexShape.Embedding.descExtendfArrowIso`), so it is an isomorphism, a monomorphism or an
 epimorphism exactly when `φ.f i` is.
 
 The construction and its lemmas follow, with the arrows reversed, Mathlib's
 `ComplexShape.Embedding.liftExtend` and its lemmas in
 `Mathlib.Algebra.Homology.Embedding.HomEquiv`: `liftExtend.f`, `liftExtend.f_eq`,
-`liftExtend.comm`, `liftExtend_f`, `liftExtendfArrowIso` and `isIso_liftExtend_f_iff`.
+`liftExtend.comm`, `liftExtend_f`, `liftExtendfArrowIso`, `isIso_liftExtend_f_iff`,
+`homRestrict`, `homRestrict_hasLift`, `liftExtend_homRestrict`, `homRestrict_liftExtend`,
+`homRestrict_precomp`, `homRestrict_comp_extendMap` and `homEquiv`.
 
 Joël Riou's draft Mathlib pull request leanprover-community/mathlib4#25848 (branch
 `jriou_localization`, commit `e312a501311bc3d21692fce35e61327a3056edef`, in its version of
@@ -46,7 +58,12 @@ names: `HasDesc`, `descExtend.f`, `descExtend.f_eq`, `descExtend.comm`, `descExt
 `descExtend_f`, `descExtendfArrowIso`, `isIso_descExtend_f_iff`, `mono_descExtend_f_iff` and
 `epi_descExtend_f_iff`. These declarations match that draft and their proofs follow it, some
 lines unchanged, such as the boundary case of `descExtend.comm` and the body of
-`descExtendfArrowIso`.
+`descExtendfArrowIso`. The same draft also has `homRestrict'.f`, `homRestrict'.f_eq`,
+`homRestrict'.comm`, `homRestrict'`, `homRestrict'_f`, `homRestrict'_hasDesc`,
+`descExtend_homRestrict'`, `homRestrict'_descExtend` and `homEquiv'`, which this file follows
+under the same names, and the two naturality lemmas of `homRestrict'`, which this file names
+`homRestrict'_comp` and `homRestrict'_extendMap_comp` after their statements, where the draft has
+`homRestrict'_postcomp` and `extend_comp_homRestrict'`.
 -/
 
 public section
@@ -219,5 +236,83 @@ lemma descExtend_comp (β : K ⟶ K') :
     e.descExtend φ hφ ≫ β = e.descExtend (φ ≫ restrictionMap β e) (hφ.comp β) := by
   refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
   simp [e.descExtend_f _ _ rfl, restrictionXIso]
+
+namespace homRestrict'
+
+variable {e} (ψ : L.extend e ⟶ K)
+
+/-- Auxiliary definition for `ComplexShape.Embedding.homRestrict'`. -/
+noncomputable def f (i : ι) : L.X i ⟶ (K.restriction e).X i :=
+  (L.extendXIso e rfl).inv ≫ ψ.f (e.f i)
+
+lemma f_eq {i : ι} {i' : ι'} (h : e.f i = i') :
+    f ψ i = (L.extendXIso e h).inv ≫ ψ.f i' ≫ (K.restrictionXIso e h).inv := by
+  subst h
+  simp [f, restrictionXIso]
+
+@[reassoc (attr := simp)]
+lemma comm (i j : ι) :
+    f ψ i ≫ K.d (e.f i) (e.f j) = L.d i j ≫ f ψ j := by
+  dsimp [f]
+  simp only [assoc, ψ.comm, L.extend_d_eq e rfl rfl, Iso.inv_hom_id_assoc]
+
+end homRestrict'
+
+/-- The chain map `L ⟶ K.restriction e` given by a chain map `ψ : L.extend e ⟶ K`: in degree `i`
+it is the component of `ψ` in degree `e.f i`, read through `HomologicalComplex.extendXIso`. -/
+noncomputable def homRestrict' (ψ : L.extend e ⟶ K) : L ⟶ K.restriction e where
+  f i := homRestrict'.f ψ i
+
+lemma homRestrict'_f (ψ : L.extend e ⟶ K) {i : ι} {i' : ι'} (h : e.f i = i') :
+    (e.homRestrict' ψ).f i = (L.extendXIso e h).inv ≫ ψ.f i' ≫ (K.restrictionXIso e h).inv :=
+  homRestrict'.f_eq ψ h
+
+/-- The restriction of a chain map `ψ : L.extend e ⟶ K` satisfies `e.HasDesc`: at a degree `j` of
+the upper boundary of `e`, the differential of `L.extend e` out of `e.f j` lands in a zero
+object. -/
+lemma homRestrict'_hasDesc (ψ : L.extend e ⟶ K) : e.HasDesc (e.homRestrict' ψ) := by
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
+  have : (L.extend e).d (e.f j) k' = 0 :=
+    (L.isZero_extend_X e k' (hj.notMem hjk')).eq_of_tgt _ _
+  simp [homRestrict'_f _ _ rfl, restrictionXIso, this]
+
+@[simp]
+lemma descExtend_homRestrict' (ψ : L.extend e ⟶ K) :
+    e.descExtend (e.homRestrict' ψ) (e.homRestrict'_hasDesc ψ) = ψ := by
+  refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
+  simp [e.homRestrict'_f _ rfl, e.descExtend_f _ _ rfl]
+
+@[simp]
+lemma homRestrict'_descExtend (φ : L ⟶ K.restriction e) (hφ : e.HasDesc φ) :
+    e.homRestrict' (e.descExtend φ hφ) = φ := by
+  ext i
+  simp [e.homRestrict'_f _ rfl, e.descExtend_f _ _ rfl]
+
+/-- Restricting the composite of `ψ : L.extend e ⟶ K` and `β : K ⟶ K'` is restricting `ψ`, then
+composing with the restriction of `β`. -/
+@[reassoc]
+lemma homRestrict'_comp (ψ : L.extend e ⟶ K) (β : K ⟶ K') :
+    e.homRestrict' (ψ ≫ β) = e.homRestrict' ψ ≫ restrictionMap β e := by
+  ext i
+  simp [homRestrict'_f _ _ rfl, restrictionXIso]
+
+/-- Restricting the composite of the extension of `α : L' ⟶ L` and `ψ : L.extend e ⟶ K` is
+composing `α` with the restriction of `ψ`. -/
+@[reassoc]
+lemma homRestrict'_extendMap_comp (α : L' ⟶ L) (ψ : L.extend e ⟶ K) :
+    e.homRestrict' (extendMap α e ≫ ψ) = α ≫ e.homRestrict' ψ := by
+  ext i
+  simp [homRestrict'_f _ _ rfl, extendMap_f α e rfl]
+
+/-- The bijection between chain maps `L.extend e ⟶ K` and chain maps `φ : L ⟶ K.restriction e`
+that satisfy `e.HasDesc φ`, given by `ComplexShape.Embedding.homRestrict'` and
+`ComplexShape.Embedding.descExtend`. -/
+@[expose, simps]
+noncomputable def homEquiv' (L : HomologicalComplex C c) (K : HomologicalComplex C c') :
+    (L.extend e ⟶ K) ≃ { φ : L ⟶ K.restriction e // e.HasDesc φ } where
+  toFun ψ := ⟨e.homRestrict' ψ, e.homRestrict'_hasDesc ψ⟩
+  invFun φ := e.descExtend φ.val φ.property
+  left_inv ψ := by simp
+  right_inv φ := by simp
 
 end ComplexShape.Embedding
