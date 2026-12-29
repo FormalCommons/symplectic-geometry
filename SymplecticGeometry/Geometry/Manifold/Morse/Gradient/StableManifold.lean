@@ -53,8 +53,8 @@ The chart at `a` is built in three steps.
   `SymplecticGeometry.eventually_forall_negGradientFlow_mem_of_mem_stableSet` applies. These two
   steps make up
   `SymplecticGeometry.exists_negGradientFlow_mem_iff_eq_add_localStableGraph`, which describes in
-  the same way the points near `a` whose forward orbit stays in any set squeezed between a small
-  chart ball and a fixed larger one.
+  the same way the points near `a` whose forward orbit stays in any neighbourhood of `a` inside a
+  fixed chart ball.
 * The graph chart `ContinuousLinearMap.exists_projectionGraphChart_ball` straightens the graph onto
   the range of `P`; composed with the centred chart at `a`, it is a chart of the `C^n` maximal
   atlas (`SymplecticGeometry.exists_mem_maximalAtlas_mem_iff_mem_range`).
@@ -215,11 +215,10 @@ target of `e` for every `w` in the range of `P` with `‖w‖ ≤ ρ`, and such 
 
 * There is `η > 0` such that a point `y` of the source of `κ` with `‖κ y‖ < η` lies in the stable
   set of `a` if and only if `κ y = w + G w` for some `w` in the range of `P` with `‖w‖ ≤ ρ`.
-* There is a radius `R > 0` such that, for every set `S` of points of the form `κ.symm v` with
-  `‖v‖ ≤ R`, that contains every point `y` of the source of `κ` with `‖κ y‖ < δ` for some
-  `δ > 0`, there is `η > 0` such that, for a point `y` of the source of `κ` with `‖κ y‖ < η`, the
-  forward orbit of `y` under the flow of `-∇f` stays in `S` if and only if `κ y = w + G w` for
-  some `w` in the range of `P` with `‖w‖ ≤ ρ`. -/
+* There is a radius `R > 0` such that, for every neighbourhood `S` of `a` made of points of the
+  form `κ.symm v` with `‖v‖ ≤ R`, there is `η > 0` such that, for a point `y` of the source of
+  `κ` with `‖κ y‖ < η`, the forward orbit of `y` under the flow of `-∇f` stays in `S` if and only
+  if `κ y = w + G w` for some `w` in the range of `P` with `‖w‖ ≤ ρ`. -/
 theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
@@ -240,9 +239,7 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
         (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔
           ∃ w ∈ range P ∩ closedBall 0 ρ, centeredExtChartAt 𝓘(ℝ, E) a y = w + G w)) ∧
       ∃ R > 0, ∀ S : Set M, S ⊆ (centeredExtChartAt 𝓘(ℝ, E) a).symm '' closedBall 0 R →
-        (∃ δ > 0, ∀ y ∈ (centeredExtChartAt 𝓘(ℝ, E) a).source,
-          ‖centeredExtChartAt 𝓘(ℝ, E) a y‖ < δ → y ∈ S) →
-        ∃ η > 0, ∀ y ∈ (centeredExtChartAt 𝓘(ℝ, E) a).source,
+        S ∈ 𝓝 a → ∃ η > 0, ∀ y ∈ (centeredExtChartAt 𝓘(ℝ, E) a).source,
           ‖centeredExtChartAt 𝓘(ℝ, E) a y‖ < η →
           ((∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) ↔
             ∃ w ∈ range P ∩ closedBall 0 ρ, centeredExtChartAt 𝓘(ℝ, E) a y = w + G w) := by
@@ -256,19 +253,14 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
   set κ := centeredExtChartAt 𝓘(ℝ, E) a
   have htgt (w : E) (hw : w ∈ range P ∩ closedBall 0 ρ) : e a + (w + G w) ∈ e.target :=
     hrt (by simpa [dist_eq_norm] using hnorm w hw)
-  -- Both iffs, for a set `S` squeezed between a small chart ball and the chart ball of radius `r`.
-  have hkey (S : Set M) (hSR : S ⊆ κ.symm '' closedBall 0 r)
-      (hδS : ∃ δ > 0, ∀ y ∈ κ.source, ‖κ y‖ < δ → y ∈ S) :
+  -- Both iffs, for a neighbourhood `S` of `a` inside the chart ball of radius `r`.
+  have hkey (S : Set M) (hSR : S ⊆ κ.symm '' closedBall 0 r) (hSa : S ∈ 𝓝 a) :
       ∃ η > 0, ∀ y ∈ κ.source, ‖κ y‖ < η →
         ((∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) ↔
           ∃ w ∈ range P ∩ closedBall 0 ρ, κ y = w + G w) ∧
         (y ∈ Flow.stableSet (negGradientFlow g hf) a ↔
           ∃ w ∈ range P ∩ closedBall 0 ρ, κ y = w + G w) := by
-    obtain ⟨δ, hδ, hδS⟩ := hδS
-    -- `S` is a neighbourhood of `a`, so the forward orbits of the points of the stable set close
-    -- enough to `a` stay in `S`.
-    have hSa : S ∈ 𝓝 a := mem_of_superset (chartBall_mem_nhds 𝓘(ℝ, E) a hδ) fun _ hy ↦
-      ((mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hy).elim (hδS _)
+    -- The forward orbits of the points of the stable set close enough to `a` stay in `S`.
     obtain ⟨η₀, hη₀, -, hη₀S⟩ := exists_ball_mapsTo_centeredExtChartAt_symm 𝓘(ℝ, E) a
       (eventually_forall_negGradientFlow_mem_of_mem_stableSet g hf ha.mem_criticalPoints
         ha.eventually_notMem_criticalPoints hSa)
@@ -317,12 +309,14 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
       exact this hst
     exact ⟨⟨hSB, fun h ↦ hsS (hBs h)⟩, ⟨fun h ↦ hSB (hsS h), hBs⟩⟩
   refine ⟨ρ, hρ, G, hGL.continuous, hG0, hPG, hGP, hGd, hGn, htgt, ?_, r, hr,
-    fun S hSR hδS ↦ ?_⟩
+    fun S hSR hSa ↦ ?_⟩
   · -- The stable set does not depend on `S`: take the chart ball of radius `r`.
     obtain ⟨η, hη, h⟩ := hkey (κ.symm '' closedBall 0 r) subset_rfl
-      ⟨r, hr, fun y hy hyr ↦ ⟨κ y, mem_closedBall_zero_iff.2 hyr.le, κ.left_inv hy⟩⟩
+      (mem_of_superset (chartBall_mem_nhds 𝓘(ℝ, E) a hr) fun y hy ↦
+        ((mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hy).elim fun hyκ hyr ↦
+          ⟨κ y, mem_closedBall_zero_iff.2 hyr.le, κ.left_inv hyκ⟩)
     exact ⟨η, hη, fun y hy hyη ↦ (h y hy hyη).2⟩
-  · obtain ⟨η, hη, h⟩ := hkey S hSR hδS
+  · obtain ⟨η, hη, h⟩ := hkey S hSR hSa
     exact ⟨η, hη, fun y hy hyη ↦ (h y hy hyη).1⟩
 
 /-- **Near the critical point, the stable set is a graph over the range of `P`.** Under the
