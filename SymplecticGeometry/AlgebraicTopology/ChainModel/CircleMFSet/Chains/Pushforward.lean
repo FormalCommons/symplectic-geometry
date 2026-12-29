@@ -576,6 +576,19 @@ theorem chainsPushforward_f_chainsLof (f : Y ⟶ Z) {n : ℕ}
   exact MFSet.Family.chainsPushforward_f_chainsLof R _ g
 
 variable (R) in
+/-- The map of equivariant chains over `R` induced by a morphism of circle MF-sets `f` sends
+`r ⊗ z` in the summand of a generator `g` to `r ⊗` the transport of `z` along the isomorphism of
+base cells `(Hom.base f).iso g.idx`, in the summand of the image of `g` under `f`. -/
+theorem chainsPushforward_f_chainsLof_tmul (f : Y ⟶ Z) {n : ℕ}
+    (g : (Y.equivariantFamily X).Generator n) (r : R) (z : (Y.base.cell g.idx).orientation ⊤) :
+    ((chainsPushforward X R f).f n).hom (MFSet.Family.chainsLof R g (r ⊗ₜ z)) =
+      MFSet.Family.chainsLof R (EquivariantFamily.pushforward f g)
+        (r ⊗ₜ PLCell.Iso.orientationEquiv ((Hom.base f).iso g.idx)
+          (PLCell.Iso.idxIso _).map_top z) := by
+  rw [← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
+    LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap]
+
+variable (R) in
 /-- The base change of the map of equivariant chains over `ℤ` induced by a morphism of circle
 MF-sets `f`, which is the map over `R` (`SymplecticGeometry.CircleMFSet.chainsPushforward_f`),
 sends an element of the summand of a generator `g` to its image under the base change of the
