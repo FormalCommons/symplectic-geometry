@@ -45,6 +45,12 @@ public section
 
 namespace Matrix
 
+/-- In homogeneous coordinates, `A * !![1, a; 0, 1]` is `A` after the translation `u ↦ a + u`:
+it sends `![u, 1]` to `A *ᵥ ![a + u, 1]`. -/
+theorem mul_affine_mulVec_vecCons_one {R : Type*} [Semiring R] (A : Matrix (Fin 2) (Fin 2) R)
+    (a u : R) : (A * !![1, a; 0, 1]) *ᵥ ![u, 1] = A *ᵥ ![a + u, 1] := by
+  simp [← mulVec_mulVec, add_comm]
+
 variable {R : Type*} [CommRing R]
 
 /-- The adjugate of a square matrix `A` undoes `A` on vectors, up to the factor `A.det`. -/
@@ -77,15 +83,6 @@ determinant. -/
 theorem det_mul_fin_two_of_one_zero_one (A : Matrix (Fin 2) (Fin 2) R) (a : R) :
     (A * !![1, a; 0, 1]).det = A.det := by
   simp
-
-/-- In homogeneous coordinates, `A * !![1, a; 0, 1]` is `A` after the translation `u ↦ a + u`:
-it sends `![u, 1]` to `A *ᵥ ![a + u, 1]`. -/
-theorem mul_affine_mulVec_vecCons_one (A : Matrix (Fin 2) (Fin 2) R) (a u : R) :
-    (A * !![1, a; 0, 1]) *ᵥ ![u, 1] = A *ᵥ ![a + u, 1] := by
-  rw [← mulVec_mulVec]
-  congr 1
-  ext i
-  fin_cases i <;> simp [mulVec, dotProduct, add_comm]
 
 /-- The determinant of the matrix with rows `A *ᵥ u` and `v` is that of the matrix with rows `u`
 and `adjugate A *ᵥ v`. -/
