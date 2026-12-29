@@ -11,7 +11,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Basic
 import SymplecticGeometry.Topology.Perfect
 
 /-!
-# The universal curve is proper, with finitely many nodes in each fibre
+# The universal curve is proper, with connected fibres and finitely many nodes in each
 
 This file proves the topological properties of the universal curve
 `proj h : Moduli (Option L) → Moduli L` and its node locus `nodeLocus L` that a family of nodal
@@ -27,7 +27,7 @@ tree `C` is the image of its glued curve under `TreeCurve.fiberHomeomorph`, whic
 nodes of `C` into `nodeLocus L` (`TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff`). So the fibre
 meets the node locus in the image of the finite set of nodes, and its points off the node locus are
 dense in it, since the glued curve has no isolated points and the complement of its finite node set
-is dense there.
+is dense there. The fibre is connected, since the glued curve of a tree is.
 
 ## Main results
 
@@ -40,6 +40,7 @@ is dense there.
   meets the node locus in a finite set.
 * `SymplecticGeometry.StableCurve.preimage_proj_subset_closure_range_subtypeVal_inter`: each fibre
   lies in the closure of its points off the node locus.
+* `SymplecticGeometry.StableCurve.isConnected_preimage_proj`: each fibre is connected.
 
 ## References
 
@@ -115,6 +116,16 @@ theorem preimage_proj_subset_closure_range_subtypeVal_inter (h : 3 ≤ Fintype.c
     exact (TreeCurve.coe_fiberHomeomorph_mem_nodeLocus_iff hC x).not.2 hx
   · rw [(nodeSet_finite (d := C.data)).dense_compl.closure_eq]
     exact Set.mem_univ x
+
+/-- **Each fibre of the universal curve is connected.** The fibre over the point of a stable tree
+is the image of its glued curve, which is connected, under `TreeCurve.fiberHomeomorph`. -/
+theorem isConnected_preimage_proj (h : 3 ≤ Fintype.card L) (b : Moduli L) :
+    IsConnected (proj h ⁻¹' {b}) := by
+  classical
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq b
+  rw [isConnected_iff_connectedSpace]
+  exact (TreeCurve.fiberHomeomorph hC).surjective.connectedSpace
+    (TreeCurve.fiberHomeomorph hC).continuous
 
 end SymplecticGeometry.StableCurve
 

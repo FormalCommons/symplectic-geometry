@@ -3550,7 +3550,15 @@ Palais1960.
   everything else in the source's proof is proved. Local orientability of
   the atlas is drawn from the orientation data, as the source draws it
   from its canonical isomorphism, so the theorem stating it takes them as
-  an argument. The orientation data
+  an argument. That theorem
+  (`SymplecticGeometry.StableMap.atlas_isLocallyOrientable`) asks for
+  data with coefficients in one nontrivial commutative ring in which the
+  orders of the finite groups are units, such as the rationals. The
+  source works over such rings throughout (its standing assumption of
+  §4), and its canonical isomorphism of Proposition 9.2.6 (iii) comes
+  from the complex orientation of the linearized operators, which does
+  not depend on the ring, so it serves every such ring at once; the
+  library asks for data over the one ring it is given. The orientation data
   ask less than the source's canonical isomorphism: an isomorphism between
   the orientation sheaf of each regular locus and the orientation line of
   its obstruction space on the regular zero set only, invariant under the
@@ -3582,8 +3590,9 @@ Palais1960.
   charts fail near a regular point as well.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370 (the LaTeX source of its last version, of May 2016),
-  Definition 9.2.1 (iv), Proposition 9.2.6, Theorem 9.2.10 and the setup
-  of Appendix B: the source's base of a datum is a manifold with a finite
+  Definition 9.2.1 (iv), Proposition 9.2.6, Theorem 9.2.10, the setup
+  of Appendix B, and the standing assumption on the ring of §4 with
+  Definition 4.1.2: the source's base of a datum is a manifold with a finite
   group whose quotient is identified, as orbifolds, with an open part of
   $\overline{\mathcal M}_{g,n+r}/S_r$, its proposition is stated for all
   finite sets of such data, and its appendix moves the marks through the
