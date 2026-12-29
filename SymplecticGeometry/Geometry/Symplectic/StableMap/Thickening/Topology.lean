@@ -38,7 +38,8 @@ of thickening data ([Pardon2016], Definition 9.2.4 and its footnote).
   `SymplecticGeometry.StableMap.thickenedEmptyEquiv`
   (`SymplecticGeometry.StableMap.continuous_moduli_iff`), so a set of the moduli space is open
   exactly when its preimages under these maps are
-  (`SymplecticGeometry.StableMap.isOpen_moduli_iff`), and a set of the thickened space of no
+  (`SymplecticGeometry.StableMap.isOpen_moduli_iff`, and `isClosed_moduli_iff` for closed sets),
+  and a set of the thickened space of no
   data is open exactly when its preimages under the footprint maps alone are
   (`SymplecticGeometry.StableMap.isOpen_thickened_empty_iff`).
 * The thickened space of no data carries the Gromov topology through `thickenedEmptyEquiv`, which
@@ -285,6 +286,15 @@ theorem isOpen_moduli_iff {s : Set (moduli Jfam g n β)} :
       IsOpen ((fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap
         (Finset.empty_subset {α}) z)) ⁻¹' s) :=
   isOpen_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def
+
+/-- **The closed sets of the Gromov topology**: a set of the moduli space is closed exactly when,
+for every datum `α`, its preimage under the footprint map from the zero set of the thickened space
+of `{α}` to the thickened space of no data, followed by `thickenedEmptyEquiv`, is closed. -/
+theorem isClosed_moduli_iff {s : Set (moduli Jfam g n β)} :
+    IsClosed s ↔ ∀ α : Datum I M g n,
+      IsClosed ((fun z ↦ thickenedEmptyEquiv Jfam g n β (footprintMap
+        (Finset.empty_subset {α}) z)) ⁻¹' s) :=
+  isClosed_iff_of_eq_iSup_coinduced moduli.topologicalSpace_def
 
 /-- The footprint map from the zero set of the thickened space of one datum to the thickened
 space of no data is continuous, into the moduli space. -/
