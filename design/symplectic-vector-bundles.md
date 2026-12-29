@@ -2222,9 +2222,8 @@ of *Constructions* for *First Chern number*.
     it charts in the model vector space. For a connected `M` it is connected
     (`ModelWithCorners.isConnected_interior`), with no hypothesis on
     the dimension, since every point has a neighbourhood whose interior part
-    is the image of a convex set in a chart; the topological step,
-    `Dense.isPreconnected_of_forall_exists_mem_nhds`, goes in
-    `Topology/Connected/Clopen.lean`. The instance
+    is the image of a convex set in a chart; its preconnectedness is Tau
+    Ceti's `ModelWithCorners.isPreconnected_interior`. The instance
     `ModelWithCorners.connectedSpace_interiorOpens` is Tau Ceti's
     `ModelWithCorners.connectedSpace_interior` for `I.interiorOpens M`. Blockers: none.
 13. **Pushing into the interior.** `Boundary/Push.lean`, namespace

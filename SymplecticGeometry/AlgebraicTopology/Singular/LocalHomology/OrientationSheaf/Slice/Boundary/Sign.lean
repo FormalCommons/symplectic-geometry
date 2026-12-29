@@ -143,9 +143,9 @@ private theorem stalkFunctor_map_apply_eq_of_comp_germ_eq
     C hf' hn' (h.boundarySliceHomeomorph x)
     (W := v ∩ ((↑) : C → T) ⁻¹' U) (Filter.inter_mem hv
       (U.isOpen.preimage continuous_subtypeVal |>.mem_nhds hzU))
-  have hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source :=
+  have hDK : closedBall (0 : F) r ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source :=
     fun p hp ↦ (hrv ⟨hp.1, (hKW hp.2).1⟩).1
-  have hKU : he.productChartWithBoundary '' (closedBall 0 r ×ˢ K) ⊆ U := by
+  have hKU : (e.zeroSliceProdChart he.mem_iff_fst_eq_zero) '' (closedBall 0 r ×ˢ K) ⊆ U := by
     rintro _ ⟨p, hp, rfl⟩
     exact (hrv ⟨hp.1, (hKW hp.2).1⟩).2
   -- The section `σ` of the twisted pullback given by `t`, and its image `τ` in `𝔬_C`.
