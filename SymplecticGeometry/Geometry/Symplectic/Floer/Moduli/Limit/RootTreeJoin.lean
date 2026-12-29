@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootNode
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CollidingNodes
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RescalingTreeJoin
 
 /-!
 # The trees of the root components at a point where the limit cylinder does not bubble
@@ -203,11 +204,7 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
     have hR := BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves P ι hP.apply_ne_root
       hP.parent_ne_some_apply S V (w (s₀, t₁)) fun _ ↦ hP.two_le_natCard
     refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, _, _, _,
-      ⟨BubbleLevelTree.isAttached_replaceLeavesSphere (BubbleLevelTree.isAttached_const P _)
-        (fun a ↦ (hVm a).isAttached) fun a ↦ (hVm a).apply_root_infty,
-        by rw [BubbleLevelTree.replaceLeavesSphere_root],
-        ⟨fun X hX ↦ BubbleLevelTree.two_le_natCard_replaceLeaves_of_replaceLeavesSphere_eq X
-          (fun _ hi _ _ ↦ hP.two_le_natCard hi) (fun a ↦ (hVm a).isStable) hX⟩⟩,
+      hP.isStableAttached_replaceLeavesSphere hVm,
       fun X ↦ ?_, ?_, hR.inr, .inr ⟨hκ2, y, hy, φ, hφ, P, ι, c, ε, hP, _, hR⟩⟩
     · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
       rcases hR.exists_eq X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
