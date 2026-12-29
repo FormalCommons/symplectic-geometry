@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Topology.Homotopy.Basic
-import TauCeti.Topology.Homeomorph.Prod
 import SymplecticGeometry.Topology.Compactification.OnePoint.Homotopy
 
 /-!
@@ -24,8 +23,8 @@ disc of centre `z` and radius `|r|`.
 For `r > 0` and a proper space `E`, both are homotopic to the identity relative to `{∞}`
 (`SymplecticGeometry.homotopicRel_onePointAffineHomeomorph`,
 `SymplecticGeometry.homotopicRel_onePointAffineHomeomorph_symm`): the affine maps
-`y ↦ t • z + ((1 - t) + t * r) • y` form an ambient isotopy (`TauCeti.AmbientIsotopy`), whose
-total map is a shear homeomorphism of `I × E` (Tau Ceti's `Homeomorph.prodShear`), and the
+`y ↦ t • z + ((1 - t) + t * r) • y` form an ambient isotopy, built from this continuous family of
+homeomorphisms by Tau Ceti's `TauCeti.AmbientIsotopy.ofContinuousFamily`, and the
 extension of its final map by `∞ ↦ ∞` is homotopic to the identity
 (`TauCeti.AmbientIsotopy.homotopicRel_onePointCongr_finalHomeomorph`). The sign of `r` matters: on
 `OnePoint ℝ`, a circle, `y ↦ -y` is a reflection.
@@ -77,23 +76,21 @@ theorem onePointAffineHomeomorph_symm_infty : (onePointAffineHomeomorph z hr).sy
 identity relative to `{∞}`. -/
 theorem homotopicRel_onePointAffineHomeomorph [ProperSpace E] (hr : 0 < r) :
     (onePointAffineHomeomorph z hr.ne').toContinuousMap.HomotopicRel (ContinuousMap.id _) {∞} := by
-  -- The maps `y ↦ t • z + ((1 - t) + t * r) • y` form an ambient isotopy, whose total map is a
-  -- shear homeomorphism of `I × E` since the scale `(1 - t) + t * r` never vanishes.
+  -- The maps `y ↦ t • z + ((1 - t) + t * r) • y` are homeomorphisms, since the scale
+  -- `(1 - t) + t * r` never vanishes, and they form an ambient isotopy.
   have hs : ∀ t : I, 1 - (t : ℝ) + t * r ≠ 0 := fun t ↦
     (by nlinarith [t.prop.1, t.prop.2, mul_nonneg t.prop.1 hr.le] : (0 : ℝ) < _).ne'
-  let e : I → E ≃ E := fun t ↦ (Equiv.smulRight (hs t)).trans (Equiv.addLeft ((t : ℝ) • z))
-  have he : Continuous fun p : I × E ↦ e p.1 p.2 := by
-    simp only [e, Equiv.trans_apply, Equiv.smulRight_apply, Equiv.coe_addLeft]; fun_prop
-  let Φ : TauCeti.AmbientIsotopy E :=
-    { toFun := fun p ↦ e p.1 p.2
-      continuous_toFun := he
-      isHomeomorph_total' := (Homeomorph.prodShear (Homeomorph.refl I) e he (by
-        simp only [e, Equiv.symm_trans, Equiv.addLeft_symm, Equiv.trans_apply,
-          Equiv.coe_addLeft, Equiv.smulRight_symm_apply]
-        fun_prop (disch := exact fun p ↦ hs p.1))).isHomeomorph
-      map_zero_left' := fun y ↦ by simp [e] }
+  let F : I → E ≃ₜ E := fun t ↦
+    (Homeomorph.smulOfNeZero _ (hs t)).trans (Homeomorph.addLeft ((t : ℝ) • z))
+  let Φ := TauCeti.AmbientIsotopy.ofContinuousFamily F
+    (by simp only [F, Homeomorph.trans_apply, Homeomorph.smulOfNeZero_apply,
+      Homeomorph.coe_addLeft]; fun_prop)
+    (by simp only [F, Homeomorph.symm_trans_apply, Homeomorph.smulOfNeZero_symm_apply,
+      Homeomorph.addLeft_symm, Homeomorph.coe_addLeft]
+        fun_prop (disch := exact fun p ↦ hs p.1))
+    (Homeomorph.ext fun y ↦ by simp [F])
   have hΦ : Φ.finalHomeomorph = (Homeomorph.smulOfNeZero r hr.ne').trans (Homeomorph.addLeft z) :=
-    Homeomorph.ext fun y ↦ by simp [Φ, e]
+    Homeomorph.ext fun y ↦ by simp [Φ, F]
   rw [onePointAffineHomeomorph, ← hΦ]
   exact Φ.homotopicRel_onePointCongr_finalHomeomorph
 
@@ -144,22 +141,17 @@ theorem preimage_complexReStretch_reProdIm (hL : 0 < L) :
 theorem homotopicRel_onePointCongr_complexReStretch (hL : 0 < L) :
     (complexReStretch u hL.ne').onePointCongr.toContinuousMap.HomotopicRel
       (ContinuousMap.id _) {∞} := by
-  -- The maps `p ↦ t u + ((1 - t) + t L) re p + (im p) i` form an ambient isotopy, whose total
-  -- map is a shear homeomorphism of `I × ℂ` since the factor `(1 - t) + t L` never vanishes.
+  -- The maps `p ↦ t u + ((1 - t) + t L) re p + (im p) i` are homeomorphisms, since the factor
+  -- `(1 - t) + t L` never vanishes, and they form an ambient isotopy.
   have hs : ∀ t : I, 1 - (t : ℝ) + t * L ≠ 0 := fun t ↦
     (by nlinarith [t.prop.1, t.prop.2, mul_nonneg t.prop.1 hL.le] : (0 : ℝ) < _).ne'
-  let e : I → ℂ ≃ ℂ := fun t ↦ (complexReStretch ((t : ℝ) • u) (hs t)).toEquiv
-  have he : Continuous fun p : I × ℂ ↦ e p.1 p.2 := by
-    simp only [e, Homeomorph.coe_toEquiv, complexReStretch_apply]; fun_prop
-  let Φ : TauCeti.AmbientIsotopy ℂ :=
-    { toFun := fun p ↦ e p.1 p.2
-      continuous_toFun := he
-      isHomeomorph_total' := (Homeomorph.prodShear (Homeomorph.refl I) e he (by
-        simp only [e, Homeomorph.coe_symm_toEquiv, complexReStretch_symm_apply]
-        fun_prop (disch := exact fun p ↦ hs p.1))).isHomeomorph
-      map_zero_left' := fun y ↦ by simp [e, Complex.re_add_im] }
+  let F : I → ℂ ≃ₜ ℂ := fun t ↦ complexReStretch ((t : ℝ) • u) (hs t)
+  let Φ := TauCeti.AmbientIsotopy.ofContinuousFamily F
+    (by simp only [F, complexReStretch_apply]; fun_prop)
+    (by simp only [F, complexReStretch_symm_apply]; fun_prop (disch := exact fun p ↦ hs p.1))
+    (Homeomorph.ext fun p ↦ by simp [F, Complex.re_add_im])
   have hΦ : Φ.finalHomeomorph = complexReStretch u hL.ne' :=
-    Homeomorph.ext fun y ↦ by simp [Φ, e]
+    Homeomorph.ext fun y ↦ by simp [Φ, F]
   rw [← hΦ]
   exact Φ.homotopicRel_onePointCongr_finalHomeomorph
 

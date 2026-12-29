@@ -7,20 +7,19 @@ module
 
 public import Mathlib.Topology.Maps.Proper.Basic
 public import Mathlib.Topology.VectorBundle.Basic
-import TauCeti.Topology.VectorBundle.Trivialization
-import SymplecticGeometry.Topology.FiberBundle.Basic
+import TauCeti.Topology.VectorBundle.ZeroSection
 
 /-!
 # Zero sets of continuous sections
 
 For a topological vector bundle `E → B` and a map `b : M → B`, a section of `E` along `b` that
 is continuous and nonzero at a point is nonzero near it, so the set of points where a continuous
-section vanishes is closed in `M`. In a local trivialization the section becomes a map into the
-model fibre, continuous where the section is, and it vanishes exactly where that map does.
+section vanishes is closed in `M`. The first statement is derived from Tau Ceti's
+`TauCeti.isOpen_zeroSectionCompl`, the openness of the set of nonzero vectors. It extends Tau
+Ceti's `ContinuousAt.eventually_section_ne_zero`, the case `b = id`, to sections along a map.
 
-The argument adapts the closedness step in the proof of Tau Ceti's
-`TauCeti.finite_sectionZero_of_contMDiff`, and the reading in a trivialization of Tau Ceti's
-`TauCeti.isOpen_zeroSectionCompl` (stated there over `ℝ`).
+The closedness argument adapts the one in the proof of Tau Ceti's
+`TauCeti.finite_sectionZero_of_contMDiff`.
 
 ## Main results
 
@@ -55,17 +54,9 @@ include 𝕜 in
 and does not vanish at `x` does not vanish near `x`. -/
 theorem eventually_ne_zero {b : M → B} {s : ∀ y, E (b y)} {x : M}
     (hs : ContinuousAt (fun y ↦ (⟨b y, s y⟩ : TotalSpace F E)) x) (hx : s x ≠ 0) :
-    ∀ᶠ y in 𝓝 x, s y ≠ 0 := by
-  let e := trivializationAt F E (b x)
-  have hxe : b x ∈ e.baseSet := mem_baseSet_trivializationAt F E (b x)
-  -- In the trivialization at `b x` the section becomes a map into `F`, continuous at `x`, that
-  -- vanishes exactly where the section does.
-  have hc : ContinuousAt (fun y ↦ (e ⟨b y, s y⟩).2) x :=
-    (e.continuousOn.continuousAt (e.open_source.mem_nhds (e.mem_source.2 hxe))).snd.comp hs
-  have hb : ContinuousAt b x := (FiberBundle.continuous_proj F E).continuousAt.comp hs
-  filter_upwards [hc.eventually_ne ((e.snd_apply_ne_zero_iff 𝕜 hxe).2 hx),
-    hb.eventually_mem_baseSet_trivializationAt F E] with y hy hye
-  exact (e.snd_apply_ne_zero_iff 𝕜 hye).1 hy
+    ∀ᶠ y in 𝓝 x, s y ≠ 0 :=
+  (hs.eventually_mem ((TauCeti.isOpen_zeroSectionCompl 𝕜 F E).mem_nhds
+    (TauCeti.mem_zeroSectionCompl.2 hx))).mono fun _ ↦ TauCeti.mem_zeroSectionCompl.1
 
 variable (𝕜) in
 include 𝕜 in
