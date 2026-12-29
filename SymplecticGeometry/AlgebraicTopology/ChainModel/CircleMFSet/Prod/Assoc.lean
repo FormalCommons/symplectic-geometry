@@ -49,6 +49,11 @@ circle MF-sets of `CircleMFSet/Basic.lean`.
 
 * `SymplecticGeometry.CircleMFSet.prodAssoc_hom_cellHom`: at each index, the associator is the
   associator of circle cells.
+* `SymplecticGeometry.CircleMFSet.totalIso_cellHom_prodAssoc_hom_apply`: at each index, the
+  isomorphism of total cells of the associator on points.
+* `SymplecticGeometry.CircleMFSet.prodTotalIso_comp_prod_comp_prodAssoc`: at each index, the
+  isomorphism of total cells of the associator is compatible with the isomorphisms
+  `SymplecticGeometry.CircleCell.prodTotalIso`.
 * `SymplecticGeometry.CircleMFSet.prodMap_prodMap_comp_prodAssoc_hom`: naturality of the
   associator.
 * `SymplecticGeometry.CircleMFSet.forgetProdIso_hom_comp_prodAssoc_hom`: the comparison with the
@@ -116,6 +121,15 @@ theorem prodAssoc_hom_shift_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
     Hom.shift (prodAssoc Y Y' Y'').hom p n = 0 :=
   (rfl)
 
+-- Stated on points, since `prodAssoc_hom_base` cannot rewrite inside the dependently typed
+-- isomorphisms of cells; a pre-lemma, as `prodMFSetAssoc_hom_base_iso_apply` in
+-- `CircleMFSet/Prod/MFSet.lean`.
+@[simp↓]
+theorem prodAssoc_hom_base_iso_apply (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι)
+    (x : ((Y.prod Y').prodBase Y'').cell p) :
+    (Hom.base (prodAssoc Y Y' Y'').hom).iso p x = (prodBaseAssoc Y Y' Y'').hom.iso p x :=
+  (rfl)
+
 @[simp]
 theorem prodAssoc_inv_spaceMap :
     Hom.spaceMap (prodAssoc Y Y' Y'').inv =
@@ -146,6 +160,24 @@ theorem prodAssoc_hom_cellHom (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
     (funext fun n => by
       rw [Hom.cellHom_shift, CircleCell.prodAssoc_shift_apply, prodAssoc_hom_shift_apply])
 
+/-- At the index `((i, j), k)`, the isomorphism of total cells of the associator sends the point
+`(a, b, u, c, v, w)` to `(a, ((b, c), v), v + u, w)`: its isomorphism of bases reassociates the
+points of the cells and adds the circle coordinate `v` to `u`, and its shift is `0`. -/
+theorem totalIso_cellHom_prodAssoc_hom_apply (i : Y.base.ι) (j : Y'.base.ι) (k : Y''.base.ι)
+    (a : Y.base.cell i) (b : Y'.base.cell j) (u : AddCircle (1 : ℝ)) (c : Y''.base.cell k)
+    (v w : AddCircle (1 : ℝ)) :
+    CircleCell.Hom.totalIso (Hom.cellHom (prodAssoc Y Y' Y'').hom ((i, j), k))
+        ((((((a, b), u), c), v), w) : (((Y.prod Y').prod Y'').circleCell ((i, j), k)).total) =
+      ((((a, ((b, c), v)), HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) v u), w) :
+        ((Y.prod (Y'.prod Y'')).circleCell (i, (j, k))).total) := by
+  rw [Hom.totalIso_cellHom_apply, prodAssoc_hom_shift_apply, prodAssoc_hom_base_iso_apply,
+    prodBaseAssoc_hom_iso_apply]
+  simp only [zero_add]
+  -- The two sides differ only in the index of the cell that types them,
+  -- `(prodBaseAssoc Y Y' Y'').hom.map ((i, j), k)` against `(i, (j, k))`, which agree by
+  -- definition (`prodBaseAssoc_hom_map`).
+  rfl
+
 variable {Y Y' Y''} {Z : CircleMFSet.{v}} {Z' : CircleMFSet.{v'}} {Z'' : CircleMFSet.{v''}}
 
 /-- **Naturality of the associator** of circle MF-sets: for `f : Y ⟶ Z`, `f' : Y' ⟶ Z'` and
@@ -163,10 +195,10 @@ theorem prodMap_prodMap_comp_prodAssoc_hom (f : Y ⟶ Z) (f' : Y' ⟶ Z') (f'' :
 
 variable (Y Y' Y'')
 
-/-- The step of `forgetProdIso_hom_comp_prodAssoc_hom` at an index `p`: the compatibility of the
-associator of circle cells with `CircleCell.prodTotalIso`, with the isomorphism of cells of the
-forgetful image of `prodAssoc` in place of that associator. -/
-private theorem prodTotalIso_comp_prod_comp_prodAssoc (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
+/-- At an index `p`, the isomorphism of total cells of the associator `prodAssoc Y Y' Y''` is
+compatible with the isomorphisms `CircleCell.prodTotalIso` and the associator of products of cells:
+this is `CircleCell.prodAssoc_totalIso_comp_prodTotalIso` through `prodAssoc_hom_cellHom`. -/
+theorem prodTotalIso_comp_prod_comp_prodAssoc (p : (Y.base.ι × Y'.base.ι) × Y''.base.ι) :
     ((Y.prod Y').circleCell p.1).prodTotalIso (Y''.circleCell p.2) ≫
         ((Y.circleCell p.1.1).prodTotalIso (Y'.circleCell p.1.2)).prod
           (𝟙 (Y''.circleCell p.2).total) ≫

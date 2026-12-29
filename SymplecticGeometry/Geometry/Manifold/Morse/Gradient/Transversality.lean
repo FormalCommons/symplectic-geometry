@@ -199,8 +199,8 @@ theorem mvfderiv_apply_neg_mgradient_lt_zero_of_mem_unstableSet_inter_stableSet_
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     mvfderiv 𝓘(ℝ, E) f z (-mgradient 𝓘(ℝ, E) f z) < 0 :=
   letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
-    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))
+  mvfderiv_apply_neg_mgradient_lt_zero_iff_notMem_criticalPoints.2
+    (notMem_criticalPoints_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz)
 
 /-- **Levels are transverse to invariant sets away from the critical points.** Let `S` be
 invariant under the flow of `-∇f` and `z ∈ S` with `df_z ≠ 0`. Then the tangent space of `S` at
