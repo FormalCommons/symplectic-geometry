@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.NormalProduct
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 
 /-!
 # Normal slice charts restricted to the boundary of a half-space manifold
@@ -224,7 +225,7 @@ omit [Nonempty ((f.halfSpaceModelWithCorners hf).boundary T)] [FiniteDimensional
 `φ = IsNormalCoordinate.boundarySliceHomeomorph : S ≃ₜ ∂C` and the charts
 `IsNormalCoordinate.chartedSpace` of `C`, lies in the source of `e` when `D ×ˢ K` lies in the
 source of the product chart up to the boundary of `e` for some `D ∋ 0`. This is the boundary
-slice form of `IsNormalSliceChart.coe_mem_source_of_prod_subset`. -/
+slice form of `OpenPartialHomeomorph.coe_mem_source_of_prod_subset_zeroSliceProdChart_source`. -/
 theorem coe_coe_mem_source_of_prod_subset {D : Set F} {K : Set C}
     (hDK : D ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source) (h0 : (0 : F) ∈ D)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
@@ -232,7 +233,7 @@ theorem coe_coe_mem_source_of_prod_subset {D : Set F} {K : Set C}
     ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ e.source := by
   let := h.chartedSpace
   rw [← h.coe_coe_boundarySliceHomeomorph_apply x]
-  exact he.coe_mem_source_of_prod_subset hDK h0 hxK
+  exact e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK h0 hxK
 
 omit [FiniteDimensional ℝ E]
   [Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C}] in

@@ -35,7 +35,8 @@ with an extra point, as functions of the coordinates `x` of the moved marks and 
 point: a finite one has a smooth affine reading in `(x, w)`
 (`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`), and each is continuous in `(x, w)`
 wherever its numerator and denominator do not both vanish
-(`TreeCurve.continuousAt_reglueMoveCrossRatios`).
+(`TreeCurve.continuousAt_reglueMoveCrossRatios`), so in particular wherever it is finite
+(`TreeCurve.continuousAt_reglueMoveCrossRatios_of_ne_infty`).
 
 ## Main results
 
@@ -48,6 +49,9 @@ wherever its numerator and denominator do not both vanish
 * `SymplecticGeometry.StableCurve.TreeCurve.continuousAt_reglueMoveCrossRatios`: a cross ratio
   for regluing with an extra point is continuous in the moved marks and the point wherever its
   numerator and denominator do not both vanish, for fixed `σ` and `τ`.
+* `SymplecticGeometry.StableCurve.TreeCurve.continuousAt_reglueMoveCrossRatios_of_ne_infty`: a
+  finite cross ratio for regluing with an extra point is continuous in the moved marks and the
+  point, for fixed `σ` and `τ`.
 
 ## References
 
@@ -151,6 +155,22 @@ theorem continuousAt_reglueMoveCrossRatios (σ : (serreGraph C.data).E → ℂ) 
   exact (C.markAt v z hz).continuousAt_projDiv_crossRatioNum_of_ne_zero
     (M := fun _ ↦ C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) continuous_const
     (C.continuous_elim_reglueMarks y) h
+
+omit [Fintype M] in
+/-- **A finite cross ratio for regluing with an extra point is continuous in the moved marks and
+the point.** For fixed node positions `σ` and gluing parameters `τ`, if the cross ratio
+`C.reglueMoveCrossRatios hz y Z σ τ x₁ w₁ q` is finite, then
+`(x, w) ↦ C.reglueMoveCrossRatios hz y Z σ τ x w q` is continuous at `(x₁, w₁)`: the denominator
+of the cross ratio does not vanish there, so this is
+`TreeCurve.continuousAt_reglueMoveCrossRatios`. -/
+theorem continuousAt_reglueMoveCrossRatios_of_ne_infty (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) {x₁ : M → Fin 2 → ℂ} {w₁ : Fin 2 → ℂ} {q : Fin 4 ↪ Option (K ⊕ M)}
+    (hq : C.reglueMoveCrossRatios hz y Z σ τ x₁ w₁ q ≠ OnePoint.infty) :
+    ContinuousAt (fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+      C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 q) (x₁, w₁) := by
+  refine C.continuousAt_reglueMoveCrossRatios y hz σ τ (Or.inr ?_)
+  simp only [reglueMoveCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking] at hq
+  exact OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty hq
 
 variable [Fintype K]
 

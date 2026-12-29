@@ -1287,8 +1287,10 @@ For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`
   `virtualComplexShrinking_comp_globalTrace` (in `Trace/Shrinking.lean`),
   adapted from Tau Ceti's
   `virtualComplexInclusionTop_comp_globalTrace`;
-- `virtualOrientationSheafShrinkingIso hS k`: `𝒜'` and `𝒜` have the same
-  virtual orientation sheaf, through `existsUnique_virtualOrientationSheafIso`.
+- `virtualOrientationSheafShrinkingIso hS k h`, for `h : 𝒜.IsLocallyOrientable`,
+  in `Topology/ImplicitAtlas/VirtualOrientationShrinking.lean`: `𝒜'` and `𝒜`
+  have the same virtual orientation sheaf, through
+  `existsUnique_virtualOrientationSheafIso`.
 
 Sources: Pardon, Section 5.2. About 600 lines; its issue may put the map of
 complexes in a second file.

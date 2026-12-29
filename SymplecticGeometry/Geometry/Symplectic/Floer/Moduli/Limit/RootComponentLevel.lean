@@ -16,9 +16,11 @@ trajectories that converge to a map `v` off the integer translates of a finite s
 bubbling points, and let `T` be a balanced tree of spheres of the rescalings of `u_{χ k}` at a
 point `z ∈ Z`, as the theorem
 `exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
-of `CylinderBubbleTree/Sphere.lean` gives. Let `a` be sphere components of the `x_k` that are
-roots of their forests of spheres, attached to the cylinders `i_k` at points whose coordinates,
-shifted by `c_k` and with `t` lifted to `ℝ`, are `y_k → z`. These are the root components of
+of `CylinderBubbleTree/Sphere.lean` gives. Let `a_k` be sphere components of the `x_{χ k}` that
+are roots of their forests of spheres, attached to the cylinders `i_{χ k}` at points whose
+coordinates, shifted by `c_{χ k}` and with `t` lifted to `ℝ`, are `y_k → z`. The components
+are given only along `χ`, the subsequence of `T`, so that `χ` may be one that is chosen after
+the threshold `η₁` of the theorem below. These are the root components of
 `Trajectory.exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeLimit`
 whose attachment point tends to a bubbling point; `AddCircle.exists_coe_eq_tendsto_of_tendsto`
 lifts their coordinates `t`, which tend to a point of the circle, to reals that tend to a lift.
@@ -46,7 +48,7 @@ component at its node toward its cylinder is the value of the cylinder at the at
 (`SymplecticGeometry.Floer.PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none`),
 as in the proof of
 `SymplecticGeometry.Floer.Trajectory.eq_of_tendsto_sphereMap_parentDart_of_parent_eq_none`; so the
-values `u_{χ k} (y_{χ k})` converge to the limits of the components. The descent through the
+values `u_{χ k} (y_k)` converge to the limits of the components. The descent through the
 levels and the limits in the necks are
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.exists_strictMono_level_and_eq_sphere`
 (`BubbleTreeLevel/Basic.lean`), stated for any attached balanced tree with convergent roots, which
@@ -96,16 +98,16 @@ There is `η₁ > 0` with the following property.
 Let `η < η₁`, `χ` a subsequence, `z ∈ Z` and `T` a tree of spheres of the rescalings of
 `u_{χ k}` at `z`, for the structure `σ.J (ℓ (z.1))`, with the root of centres `0`, scales `1`,
 point `z` and the mass `m z`, balanced for `η`, whose spheres are attached to each other. Let
-`a l k`, for `l` in a countable type, be sphere components of `x k` with no parent, attached to
-the cylinder `i k`, whose attachment points have the coordinates `(c_k + s, t)` for some
-`y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
+`a l k`, for `l` in a countable type, be sphere components of `x (χ k)` with no parent, attached
+to the cylinder `i (χ k)`, whose attachment points have the coordinates `(c_{χ k} + s, t)` for
+some `y l k = (s, t')` with `t` the class of `t'`, where `y l k → z`, and whose values at their node
 toward the cylinder tend to `q l`.
 
 Then `v` tends at `z` to the value of the root sphere at `∞`, and there is one subsequence `φ`
-along which, for every `l`, the points `y l ∘ χ` with the limit `q l` are placed in `T` with its
+along which, for every `l`, the points `y l` with the limit `q l` are placed in `T` with its
 spheres (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`), that is, one of the
 following holds, where `T.levelCoord j k` reads a point at the level `j` and `y'` stands for
-`y l ∘ χ ∘ φ`:
+`y l ∘ φ`:
 
 * the readings of `y'` at a level `j` tend to a point `p` that is not a bubbling point of `j`,
   and `q l` is the value of the sphere of `j` at `p`;
@@ -140,17 +142,19 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m z),
       T.IsBalanced η → T.IsAttached T.sphere →
       Tendsto v (𝓝[≠] z) (𝓝 (T.sphere T.root ∞)) ∧
-      ∀ ⦃κ : Type*⦄ [Countable κ] ⦃a : κ → ∀ k, {v // v ∉ range (x k).domain.cylinders}⦄,
-      (∀ l k, (x k).domain.parent (a l k) = none) →
-      (∀ l k, (x k).domain.attachedIndex (a l k) = i k) →
+      ∀ ⦃κ : Type*⦄ [Countable κ]
+        ⦃a : κ → ∀ k, {v // v ∉ range (x (χ k)).domain.cylinders}⦄,
+      (∀ l k, (x (χ k)).domain.parent (a l k) = none) →
+      (∀ l k, (x (χ k)).domain.attachedIndex (a l k) = i (χ k)) →
       ∀ ⦃y : κ → ℕ → ℝ × ℝ⦄, (∀ l k, OnePoint.cylinderCoord
-        ((x k).domain.attachmentPoint (a l k)) =
-          (c k + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
+        ((x (χ k)).domain.attachmentPoint (a l k)) =
+          (c (χ k) + (y l k).1, ((y l k).2 : AddCircle (1 : ℝ)))) →
       (∀ l, Tendsto (y l) atTop (𝓝 z)) →
-      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x k).sphereMap (a l k).property
-        (flagPoint (x k).domain.data ((x k).domain.parentDart (a l k))).2) atTop (𝓝 (q l))) →
+      ∀ ⦃q : κ → M⦄, (∀ l, Tendsto (fun k ↦ (x (χ k)).sphereMap (a l k).property
+        (flagPoint (x (χ k)).domain.data ((x (χ k)).domain.parentDart (a l k))).2) atTop
+          (𝓝 (q l))) →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ l,
-        T.IsLevelOrNeckLimit T.toBubbleLevelTree T.sphere id φ (fun k ↦ y l (χ k)) (q l) := by
+        T.IsLevelOrNeckLimit T.toBubbleLevelTree T.sphere id φ (y l) (q l) := by
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   obtain ⟨η₁, hη₁, hneck⟩ :=
@@ -161,12 +165,11 @@ theorem exists_pos_forall_exists_strictMono_level_of_parent_eq_none
   -- The values of the root components at their node toward the cylinder are the values of the
   -- shifted cylinders at the shifted attachment coordinates.
   have hq' (l : κ) : Tendsto (fun k ↦ (x (χ k)).cylinderMap (i (χ k))
-      (c (χ k) + (y l (χ k)).1, (y l (χ k)).2)) atTop (𝓝 (q l)) :=
-    ((hq l).comp hχ.tendsto_atTop).congr fun k ↦
-      (PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hpar l (χ k))
-        (p := (c (χ k) + (y l (χ k)).1, (y l (χ k)).2)) (hy l (χ k))).trans (by rw [hidx l (χ k)])
-  exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa
-    (fun l ↦ (hyz l).comp hχ.tendsto_atTop) hq'
+      (c (χ k) + (y l k).1, (y l k).2)) atTop (𝓝 (q l)) :=
+    (hq l).congr fun k ↦
+      (PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_none _ (hpar l k)
+        (p := (c (χ k) + (y l k).1, (y l k).2)) (hy l k)).trans (by rw [hidx l k])
+  exact T.exists_strictMono_level_and_eq_sphere hind hTb hTa hyz hq'
     (fun φ hφ T' hT' _ hy' hr ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.1 hy' hr)
     (fun φ hφ T' hT' _ _ hij _ hi hj ↦ (hneck hη (hχ.comp hφ) hz T' hT').2.2 hij hi hj)
 

@@ -131,42 +131,6 @@ theorem projDiv_crossRatioNum_eq_of_smul_mulVec_markVector_eq {C C' : TreeCurve 
 
 end CrossRatio
 
-section BubbleNodeMatrix
-
-variable {R : Type*} [CommRing R] (C : TreeCurve L) (f : C.Flag)
-  (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (σ : (serreGraph C.data).E → R)
-  (τ' : Option C.Flag → R)
-
-/-- **The moved branch matrix from `C.data.fst f` to the new sphere.** With `Z` and `σ` extended
-to `C.bubbleNode f` as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, the moved branch matrix
-at `(some f, false)` is the moved coordinate matrix of `(f, false)` times
-`!![0, τ' (some f); 1, 0]`. -/
-theorem branchMatrix_bubbleNode_some_self_false :
-    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, false) =
-      Z (f, false) * !![1, σ (f, false); 0, 1] * !![0, τ' (some f); 1, 0] := by
-  rw [branchMatrix_def]
-  simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
-    extendBubbleNode_some_self_true, ← one_fin_two, Matrix.mul_one, adjugate_one]
-
-/-- **The moved branch matrix from `C.data.snd f` to the new sphere.** With `Z` and `σ` extended
-as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, the moved branch matrix at `(none, true)`
-is minus the moved coordinate matrix of `(f, true)` times `!![0, τ' none; 1, 0]` and
-`!![0, 1; 1, 0]`: the sign comes from `adjugate !![0, 1; 1, 0] = -!![0, 1; 1, 0]`. -/
-theorem branchMatrix_bubbleNode_none_true :
-    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
-        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, true) =
-      -(Z (f, true) * !![1, σ (f, true); 0, 1] * !![0, τ' none; 1, 0] * !![0, 1; 1, 0]) := by
-  rw [branchMatrix_def]
-  simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_none_false,
-    extendBubbleNode_none_true, ← one_fin_two, Matrix.mul_one]
-  rw [adjugate_fin_two_of, ← Matrix.mul_neg]
-  congr 1
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-end BubbleNodeMatrix
-
 section BubbleNodeMarkVector
 
 variable {R : Type*} [CommRing R] (C : TreeCurve L) (f : C.Flag)

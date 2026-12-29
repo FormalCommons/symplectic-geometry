@@ -271,11 +271,8 @@ theorem orbitMap_prismCellMap_apply_eq {i i' : (simplicialPL hE).base.ι} {m m' 
   rw [EquivariantCellMap.orbitMap_apply, EquivariantCellMap.orbitMap_apply] at h₁
   obtain ⟨c, hc⟩ := Quotient.exact h₁
   -- The `E` coordinates of `σ` and `σ'` at circle coordinate `0` are the representatives.
-  have hs := σ.snd_map (((φ x).1, (0 : AddCircle (1 : ℝ))) :
-    ((simplicialPL hE).circleCell i).total)
-  have hs' := σ'.snd_map (((φ' x').1, (0 : AddCircle (1 : ℝ))) :
-    ((simplicialPL hE).circleCell i').total)
-  rw [CircleCell.totalMap_apply, circleCell_map, AddCircle.toCircle_zero, one_smul] at hs hs'
+  have hs := σ.snd_map_mk_zero (φ x).1
+  have hs' := σ'.snd_map_mk_zero (φ' x').1
   have hfst := congrArg Prod.fst hc
   have hsnd := congrArg Prod.snd hc
   simp only [Prod.smul_fst, Prod.smul_snd, simplicialPL_map] at hfst hsnd hs hs'
@@ -434,8 +431,7 @@ theorem faceAt_prismFaceGenerator {k : ℕ}
   have hsnd {i : (simplicialPL hE).base.ι} (τ : (simplicialPL hE).EquivariantCellMap X i) (n) :
       i.2.out n = (τ.map ((n, (0 : AddCircle (1 : ℝ))) :
         ((simplicialPL hE).circleCell i).total)).2 := by
-    rw [τ.snd_map, CircleCell.totalMap_apply, AddCircle.toCircle_zero, one_smul, circleCell_map,
-      simplicialPL_map]
+    rw [τ.snd_map_mk_zero, simplicialPL_map]
   obtain ⟨y, rfl⟩ : ∃ y : simplex.{0} k,
       CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y = x :=
     ⟨CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j)) x,
