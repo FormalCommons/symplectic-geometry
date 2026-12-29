@@ -15,6 +15,7 @@ import SymplecticGeometry.Topology.PL.Triangulation.StdSimplex
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Defs
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import TauCeti.Analysis.Convex.StdSimplex.Faces
+import TauCeti.Order.Hom.Set
 
 /-!
 # The standard simplex on a finite linearly ordered type, as a cell
@@ -458,17 +459,12 @@ def stdSimplexCongr (e : ι ≃ κ) : stdSimplex ι ⟶ stdSimplex κ where
   -- (`stdSimplex_triangulation`).
   toPLHomeomorph := OrderedTriangulation.PLHomeomorph.stdSimplexCongr e
   -- On indices, the order isomorphism of finite sets along `e`, restricted to nonempty ones.
-  idxIso :=
-    { toEquiv := e.finsetCongrOrderIso.toEquiv.subtypeEquiv fun _ => by
-        rw [Equiv.toEquiv_finsetCongrOrderIso, Equiv.finsetCongr_apply, Finset.map_nonempty]
-      -- `Equiv.subtypeEquiv_apply` holds by definition, and the order of a subtype is that of
-      -- the values.
-      map_rel_iff' := Subtype.coe_le_coe.symm.trans
-        (e.finsetCongrOrderIso.le_iff_le.trans Subtype.coe_le_coe) }
+  idxIso := e.finsetCongrOrderIso.subtypeEquiv fun _ => by
+    rw [Equiv.finsetCongrOrderIso_apply, Finset.map_nonempty]
   stratum_apply' x := Subtype.ext <| by
     rw [OrderedTriangulation.PLHomeomorph.coe_stdSimplexCongr,
-      stdSimplex_stratum, stdSimplex_stratum, RelIso.coe_fn_mk, Equiv.subtypeEquiv_apply,
-      Subtype.coe_mk, Subtype.coe_mk, OrderIso.coe_toEquiv, Equiv.finsetCongrOrderIso_apply,
+      stdSimplex_stratum, stdSimplex_stratum, OrderIso.subtypeEquiv_apply_coe,
+      Subtype.coe_mk, Equiv.finsetCongrOrderIso_apply,
       Subtype.coe_mk, Convexity.StdSimplex.weights_map, ← Equiv.coe_toEmbedding,
       Finsupp.support_mapDomain_embedding]
 
@@ -496,7 +492,7 @@ theorem realizes_stdSimplexCongr (e : ι ≃ κ) :
 @[simp]
 theorem coe_coe_stdSimplexCongr_idxIso_apply (e : ι ≃ κ) (V : (stdSimplex ι).Idx) :
     ((stdSimplexCongr e).idxIso V).val = V.val.map e.toEmbedding :=
-  e.finsetCongrOrderIso_apply V.val
+  (OrderIso.subtypeEquiv_apply_coe _ _ V).trans (e.finsetCongrOrderIso_apply V.val)
 
 /-- The isomorphism of standard simplices along the identity is the identity. -/
 @[simp]

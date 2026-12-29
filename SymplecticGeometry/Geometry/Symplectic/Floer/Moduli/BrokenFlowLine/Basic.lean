@@ -648,7 +648,8 @@ theorem closure_range (ℓ : SimplexFlowLine n) :
 /-- The closure of the range of a flow line lies in the simplex. -/
 theorem closure_range_subset_orderPolytope (ℓ : SimplexFlowLine n) :
     closure (range ℓ) ⊆ TauCeti.orderPolytope (Fin n) :=
-  closure_minimal (range_subset_iff.2 ℓ.apply_mem_orderPolytope) TauCeti.isClosed_orderPolytope
+  closure_minimal (range_subset_iff.2 ℓ.apply_mem_orderPolytope)
+    TauCeti.isCompact_orderPolytope.isClosed
 
 /-- The closure of the range of a flow line is compact. -/
 theorem isCompact_closure_range (ℓ : SimplexFlowLine n) : IsCompact (closure (range ℓ)) := by

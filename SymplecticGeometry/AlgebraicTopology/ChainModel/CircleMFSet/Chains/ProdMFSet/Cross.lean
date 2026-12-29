@@ -11,7 +11,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Map
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
 # The cross product of equivariant chains with chains of MF-sets
@@ -42,16 +41,15 @@ cross products of chains of families of `MFSet/Chains/Family/Prod.lean` under th
 The cross product is natural in morphisms: for `f : Y ⟶ Z` of circle MF-sets and `g : M ⟶ M'` of
 MF-sets, the image of a product of generators under `prodMFSetMap f g` is the product of their
 images (`SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward_prodMFSetMap_prodMFSet`),
-and the isomorphism of base cells of `prodMFSetMap f g` is the product of those of `f` and `g`, so
-the transport of a product orientation is the product of the transports
-(`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`). It is natural in maps of spaces: for an
-equivariant map `φ : X → X₁` and a map `ψ : X' → X₁'` between spaces with the trivial action, the
-map of chains induced by `φ × ψ` sends a product of generators to the product of their images,
-which has the same index
+and the morphism of base MF-sets of `prodMFSetMap f g` is `MFSet.prodMap f.base g`, so the
+naturality over `ℤ` is that of the cross product under the pairing
+(`SymplecticGeometry.MFSet.Family.Pairing.intChainsPushforward_comp_intChainsCross`). It is
+natural in maps of spaces: for an equivariant map `φ : X → X₁` and a map `ψ : X' → X₁'` between
+spaces with the trivial action, the map of chains induced by `φ × ψ` sends a product of generators
+to the product of their images, which has the same index
 (`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_equivariantFamilyMap_prodMFSet`).
 
-The proofs over `ℤ` follow those of
-`SymplecticGeometry.MFSet.intChainsPushforward_comp_intChainsCross` and
+The proof of naturality in maps of spaces over `ℤ` follows that of
 `SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross` in
 `MFSet/Chains/CrossProduct.lean`. Over `R`, the naturality of the cross product of chains follows
 from that over `ℤ` by `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`, and
@@ -252,22 +250,14 @@ theorem intChainsPushforward_comp_intChainsCrossMFSet {Z : CircleMFSet.{v}} {M' 
         intChainsCrossMFSet Y M X X' hX' p q n h =
       intChainsCrossMFSet Z M' X X' hX' p q n h ∘ₗ
         TensorProduct.map (intChainsPushforward (X := X) f p) (MFSet.intChainsPushforward g q) := by
-  refine MFSet.Family.intChains_tensor_hom_ext fun a z b w => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul,
-    intChainsCrossMFSet_tmul, intChainsPushforward_intChainsLof,
-    MFSet.intChainsPushforward_intChainsLof, intChainsCrossMFSet_tmul]
-  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
-  -- up to unfolding; the generators of the two sides agree by
-  -- `EquivariantFamily.pushforward_prodMFSetMap_prodMFSet`, and the isomorphism of base cells of
-  -- `prodMFSetMap f g` is the product of those of `f` and `g`.
-  exact (intChainsPushforward_intChainsLof _ _ _).trans <|
-    MFSet.Family.intChainsLof_congr
-        (congrArg (MFSet.Family.Generator.cast h)
-          (EquivariantFamily.pushforward_prodMFSetMap_prodMFSet hX' f g a b))
-      (heq_of_eq ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-        (MFSet.prodMap_iso (Hom.base f) g (a.idx, b.idx)) _ (OrderIso.map_top _)) _).trans
-        (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
-          (OrderIso.map_top _) z w)))
+  rw [intChainsCrossMFSet_def, intChainsCrossMFSet_def, intChainsPushforward_def,
+    intChainsPushforward_def, MFSet.intChainsPushforward_def]
+  -- `EquivariantFamily.pushforward`, `MFSet.CellMapFamily.pushforward` and
+  -- `EquivariantFamily.prodMFSet` are, by definition, the images under the morphisms of families
+  -- and the product under `prodMFSetPairing`.
+  exact (prodMFSetPairing Y M X X' hX').intChainsPushforward_comp_intChainsCross
+    (prodMFSetPairing Z M' X X' hX') _ _ _ p q n h
+    (EquivariantFamily.pushforward_prodMFSetMap_prodMFSet hX' f g)
 
 /-- **Naturality of the cross product in maps of spaces**: for an equivariant map `φ : X → X₁` and
 a map `ψ : X' → X₁'` between spaces on which `Circle` acts trivially, the cross product followed

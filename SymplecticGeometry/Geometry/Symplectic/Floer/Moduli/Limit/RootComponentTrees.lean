@@ -68,7 +68,7 @@ there.
   `BubblingPointTree.lean`).
 * At a point `z` where the limit cylinder does not bubble, the trees of the root components that
   fall at `z` are joined under one root, a new constant level if there are several of them
-  (`Trajectory.exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none`,
+  (`Trajectory.exists_bubbleLevelTree_or_forall_const_of_parent_eq_none`,
   `RootTreeJoin.lean`).
 
 A component whose energy, with that of all its descendants, is `0` in the limit leaves no tree and
@@ -315,7 +315,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       (q := fun a ↦ (L a).w₀ ∞) (fun a ↦ hL a)
       (g := fun a ν ↦ g ν a) (L := fun a ↦ L a)
       (Φ := fun a _ _ φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-      fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, _, h'⟩ ↦ ⟨R, U, h, h'⟩) And.right
+      fun a ↦ (hF₀ a).imp (fun ⟨R, U, h, h'⟩ ↦ ⟨R, U, h, h'.hasSphereSum_sigma_subtype⟩) And.right
     refine ⟨R, U, hU, ?_, hasSphereSum_iff.2 fun φ hφ ↦ ?_⟩
     · rw [hUsum, ← Finset.sum_coe_sort A D]
       exact congrArg _ (Finset.sum_congr rfl fun a _ ↦ hD a)
@@ -331,27 +331,37 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       have h := hF₀ a
       rw [hb₀ a] at h
       exact h
-    rcases exists_bubbleLevelTree_or_forall_eq_zero_of_parent_eq_none
+    rcases exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
         (γx := fun _ ↦ γx) (γy := fun _ ↦ γy) (β := fun _ ↦ β) (x := fun ν ↦ x (χ ν))
         (s := A) (v := fun a ν ↦ f (χ ν) a) (g := fun a ν ↦ g ν a) (fun a ↦ L a) (fun a ↦ hL0 a)
         (fun a ν ↦ (hg ν a).1) (fun a ν ↦ hroot a (χ ν)) (fun a ν ↦ hidx a (χ ν))
         (fun a ↦ (hs a).comp hχ') (fun a ↦ (ht a).comp hχ') he.continuous he_inj
         ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
-        (D := fun a {B : Type} [AddCommMonoid B] φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
         (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
-        (fun a ↦ (hS a).imp (fun ⟨R, U, h, h6, h7⟩ ↦
-          ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h6, h7⟩)
-          fun h ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c, h.2⟩) with
-      ⟨R, U, hU, hUQ, -, hUsum⟩ | h0
-    · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_,
+        (fun a ↦ (hS a).imp (fun ⟨R, U, h, h6⟩ ↦
+          ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h6⟩)
+          fun h ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c) with
+      ⟨R, U, hU, hUQ, hUW⟩ | h0
+    · -- The sums over the joined tree, regrouped over the components and their descendants.
+      have hUsum : HasSphereSum.{0} U fun φ ↦ ∑ a : A, ∑ d with IsAncestor p a d, ∑ c, φ (u d c) :=
+        hUW.hasSphereSum.trans <| hasSphereSum_iff.2 fun φ hφ ↦ by
+          rw [Fintype.sum_sigma]
+          exact Fintype.sum_congr _ _ fun a ↦ HasSphereSum.sum_eq
+            (HasSameSpheres.hasSphereSum_sigma_subtype
+              (.refl (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d))) φ hφ
+      refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_,
         hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩
       rw [hUsum.sum_energy, ← Finset.sum_coe_sort A D]
       exact Finset.sum_congr rfl fun a _ ↦ hD a
-    · exact .inr fun a ha hi hs₀ ht₀ ↦
-        have ha' : a ∈ A := by simp [hA, ha, hi, hs₀, ht₀]
-        ⟨(hD ⟨a, ha'⟩).symm.trans
-          ((h0 ⟨a, ha'⟩).2.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), (h0 ⟨a, ha'⟩).2⟩
+    · refine .inr fun a ha hi hs₀ ht₀ ↦ ?_
+      have ha' : a ∈ A := by simp [hA, ha, hi, hs₀, ht₀]
+      -- Every sphere of the fixed trees of `a` and its descendants is constant.
+      have h0' : HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) :=
+        (hasSameSpheres_of_forall_const isEmptyElim (h0 ⟨a, ha'⟩)
+          (V := Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)).hasSphereSum_sigma_subtype
+      exact ⟨(hD ⟨a, ha'⟩).symm.trans (h0'.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0'⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

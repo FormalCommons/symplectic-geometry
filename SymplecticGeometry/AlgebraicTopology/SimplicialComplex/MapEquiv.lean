@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Maps
+public import TauCeti.Order.Hom.Set
+public import SymplecticGeometry.Data.Finset.Image
 
 /-!
 # Relabelling the vertices of an abstract simplicial complex along an equivalence
@@ -24,7 +26,8 @@ relabelling `e` and its inverse are mutually inverse simplicial maps between `K`
 * `AbstractSimplicialComplex.ofMapEquiv`: the inverse relabelling `e.symm`, as a simplicial map
   from `K.mapEquiv e` to `K`.
 * `AbstractSimplicialComplex.faceOrderIsoOfMapEq`: for an equivalence `e` that maps the faces
-  of `K` onto those of a complex `L`, the order isomorphism `σ ↦ e '' σ` of their faces.
+  of `K` onto those of a complex `L`, the order isomorphism `σ ↦ e '' σ` of their faces; it is
+  Tau Ceti's `OrderIso.subtypeEquiv` applied to `Equiv.finsetCongrOrderIso e`.
 
 ## Main results
 
@@ -90,24 +93,23 @@ variable {K e} {L : AbstractSimplicialComplex κ}
 of vertices `e` that maps the faces of `K` onto those of `L`. -/
 def faceOrderIsoOfMapEq
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex) :
-    Face K ≃o Face L where
-  toEquiv := e.finsetCongr.subtypeEquiv fun _ =>
-    (PreAbstractSimplicialComplex.map_mem_iff_of_map_eq h).symm
-  map_rel_iff' {σ τ} := by
-    rw [face_le_iff, face_le_iff]
-    exact Finset.map_subset_map
+    Face K ≃o Face L :=
+  e.finsetCongrOrderIso.subtypeEquiv fun _ => by
+    rw [Equiv.finsetCongrOrderIso_apply]
+    exact (PreAbstractSimplicialComplex.map_mem_iff_of_map_eq h).symm
 
 @[simp]
 theorem faceOrderIsoOfMapEq_apply_val
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
     (σ : Face K) : (faceOrderIsoOfMapEq h σ).val = σ.val.map e.toEmbedding :=
-  (rfl)
+  (OrderIso.subtypeEquiv_apply_coe _ _ σ).trans (e.finsetCongrOrderIso_apply σ.val)
 
 @[simp]
 theorem faceOrderIsoOfMapEq_symm_apply_val
     (h : K.toPreAbstractSimplicialComplex.map e.toEmbedding = L.toPreAbstractSimplicialComplex)
     (τ : Face L) : ((faceOrderIsoOfMapEq h).symm τ).val = τ.val.map e.symm.toEmbedding :=
-  (rfl)
+  (OrderIso.subtypeEquiv_symm_apply_coe _ _ τ).trans <| by
+    rw [Equiv.finsetCongrOrderIso_symm, Equiv.finsetCongrOrderIso_apply]
 
 end OfMapEq
 

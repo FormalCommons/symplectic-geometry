@@ -9,9 +9,6 @@ public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.HomologySequence
 public import TauCeti.Algebra.Homology.HomotopyCofiber
 public import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
-import Mathlib.Algebra.Homology.QuasiIso
-import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
-import TauCeti.Algebra.Homology.HomologySequenceLemmas
 
 /-!
 # Homology of a homotopy cofiber with acyclic target
@@ -50,16 +47,9 @@ embedding `e` of the complex shape that sends `j` to `i`, where `c.Rel i j`, the
 composite is `a` times the map induced by `ρ`, read through Mathlib's
 `HomologicalComplex.extendHomologyIso`
 (`HomologicalComplex.homotopyCofiber.homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX`).
-Since Mathlib's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
-morphism of arrows `α` keeps first components up to `α.left` (Tau Ceti's
-`HomologicalComplex.homotopyCofiber.mapArrowHom_f_fstX`), the isomorphism is natural in the
-arrow (`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom`).
-
-Finally, let `S` be a short exact sequence of complexes with acyclic middle term and
-`g : F ⟶ S.X₁`. The map from the cone of `g ≫ S.f` to `S.X₃` induced by `S.g`, followed by the
-connecting morphism of `S`, is `-1` times `homologyIsoOfAcyclic` followed by the map induced by
-`g` (`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`). The sign is that of the
-first component in Mathlib's differential of the cone (`HomologicalComplex.homotopyCofiber.d`).
+Its naturality in the arrow is Tau Ceti's
+`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ`, read through
+`HomologicalComplex.homotopyCofiber.homologyIsoOfAcyclic_hom`.
 -/
 
 public section
@@ -187,62 +177,6 @@ theorem homologyMap_comp_homologyIsoOfAcyclic_hom_of_comp_fstX {K : HomologicalC
   refine congrArg (· ≫ F.homologyπ j) ?_
   rw [← cancel_mono (F.iCycles j)]
   simp [hψ]
-
-/-- The isomorphism `homologyIsoOfAcyclic` is natural in the arrow: for a morphism of arrows
-`α` from `φ : F ⟶ G` to `φ' : F' ⟶ G'` with `G` and `G'` acyclic, the map induced in homology
-by the map of cones `mapArrowHom φ φ' hc α`, followed by `homologyIsoOfAcyclic φ'`, is
-`homologyIsoOfAcyclic φ` followed by the map induced by `α.left`. -/
-@[reassoc]
-theorem homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom {F' G' : HomologicalComplex C c}
-    (φ' : F' ⟶ G') (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (hG' : G'.Acyclic)
-    (α : Arrow.mk φ ⟶ Arrow.mk φ') (i j : ι) (hij : c.Rel i j) :
-    homologyMap (mapArrowHom φ φ' hc α) i ≫ (homologyIsoOfAcyclic φ' hc hG' i j hij).hom =
-      (homologyIsoOfAcyclic φ hc hG i j hij).hom ≫ homologyMap α.left j := by
-  rw [← cancel_epi ((homotopyCofiber φ).homologyπ i), homologyπ_naturality_assoc,
-    homologyπ_homologyIsoOfAcyclic_hom _ hc hG' hij _ rfl,
-    homologyπ_homologyIsoOfAcyclic_hom_assoc _ hc hG hij _ rfl, homologyπ_naturality,
-    liftCycles_comp_cyclesMap_assoc, ← Category.assoc]
-  congr 1
-  rw [← cancel_mono (F'.iCycles j)]
-  simp
-
-/-- Let `S` be a short exact sequence of complexes with acyclic middle term, and `g : F ⟶ S.X₁`.
-Since `(g ≫ S.f) ≫ S.g = 0`, the map `S.g` induces a map `desc (g ≫ S.f) S.g _` from the cone of
-`g ≫ S.f` to `S.X₃`, which sends a cycle `(x, y)` to `S.g y`. Its composite in homology with
-the connecting morphism of `S` is `-1` times the isomorphism `homologyIsoOfAcyclic` followed by
-the map induced by `g`.
-
-The sign comes from the differential of the cone: a cycle `(x, y)` in degree `i` satisfies
-`d y = -(g ≫ S.f) x`, so `S.f` sends `-g x` to `d y`, and the connecting morphism takes the class
-of `S.g y` to the class of `-g x`. -/
-@[reassoc]
-theorem homologyMap_desc_comp_δ {F : HomologicalComplex C c}
-    {S : ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (g : F ⟶ S.X₁)
-    (hc : ∀ j, ∃ i, c.Rel i j) (hG : S.X₂.Acyclic) (i j : ι) (hij : c.Rel i j) :
-    homologyMap (desc (g ≫ S.f) S.g (Homotopy.ofEq (by simp))) i ≫ hS.δ i j hij =
-      -((homologyIsoOfAcyclic (g ≫ S.f) hc hG i j hij).hom ≫ homologyMap g j) := by
-  let K := homotopyCofiber (g ≫ S.f)
-  have hz : K.iCycles i ≫ K.d i j = 0 := K.iCycles_d i j
-  have e : K.homologyπ i = K.liftCycles (K.iCycles i) j (c.next_eq' hij) hz ≫ K.homologyπ i := by
-    rw [liftCycles_iCycles, Category.id_comp]
-  -- the component of the boundary of a cycle in `S.X₂` vanishes
-  have hx₁ : (-(K.iCycles i ≫ fstX (g ≫ S.f) i j hij ≫ g.f j)) ≫ S.f.f j =
-      (K.iCycles i ≫ sndX (g ≫ S.f) i) ≫ S.X₂.d i j := by
-    have := hz =≫ sndX (g ≫ S.f) j
-    rw [Category.assoc, zero_comp, homotopyCofiber_d, d_sndX _ _ _ hij] at this
-    simp only [Preadditive.comp_add, comp_f] at this
-    simp only [Preadditive.neg_comp, Category.assoc]
-    exact neg_eq_of_add_eq_zero_right this
-  rw [← cancel_epi (K.homologyπ i), Preadditive.comp_neg, e]
-  simp only [Category.assoc]
-  rw [liftCycles_homologyπ_homologyIsoOfAcyclic_hom_assoc _ hc hG hij _ hz _ rfl,
-    homologyπ_naturality_assoc, liftCycles_comp_cyclesMap_assoc, homologyπ_naturality,
-    liftCycles_comp_cyclesMap_assoc,
-    hS.δ_eq i j hij _ _ (K.iCycles i ≫ sndX (g ≫ S.f) i) (by simp) _ hx₁ _ rfl,
-    ← Preadditive.neg_comp _ (S.X₁.homologyπ j)]
-  congr 1
-  rw [← cancel_mono (S.X₁.iCycles j)]
-  simp
 
 end HomologicalComplex.homotopyCofiber
 

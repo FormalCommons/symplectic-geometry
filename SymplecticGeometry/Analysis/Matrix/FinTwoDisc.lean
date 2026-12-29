@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -24,8 +26,17 @@ coordinates taken through a `2 × 2` matrix `A`, as `A *ᵥ v`:
   (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt`, `Matrix.det_ne_zero_of_norm_mulVec_lt`), and so
   are a vector outside a closed disc and one inside it with nonzero second coordinate
   (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_le`, `Matrix.det_ne_zero_of_norm_mulVec_lt_of_le`);
+* the bounds `‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖`
+  (`Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero`) and
+  `‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖` (`Matrix.norm_mulVec_one_le`) on the
+  entries of `N *ᵥ X`;
 * a matrix `N` whose entry `N 0 1` is large compared with its other entries sends the finite
-  points of a small closed disc outside that disc (`Matrix.lt_norm_mulVec_of_norm_le`).
+  points of a small closed disc outside that disc (`Matrix.lt_norm_mulVec_of_norm_le`);
+* a vector whose coordinate under `A * !![1, σ; 0, 1]` lies in the closed disc of radius `ρ` is
+  dependent on `A *ᵥ ![u, 1]` for some `u` with `‖u - σ‖ ≤ ρ`
+  (`Matrix.exists_det_of_mulVec_eq_zero_of_norm_le`); so a vector independent of every
+  `A *ᵥ ![u, 1]` with `‖u‖ ≤ R` lies outside each closed disc of radius `ρ` about a point `A • σ`
+  with `‖σ‖ + ρ ≤ R` (`Matrix.lt_norm_adjugate_mul_mulVec_of_det_ne_zero`).
 -/
 
 public section
@@ -89,6 +100,27 @@ theorem Matrix.det_ne_zero_of_norm_mulVec_lt {K : Type*} [NormedField K]
       rw [h, norm_zero, mul_zero] at hw; exact (norm_nonneg _).not_gt hw)
   exact ⟨h, by rwa [Matrix.det_of_swap, neg_ne_zero]⟩
 
+/-- A lower bound on the first entry of `N *ᵥ X` for a `2 × 2` matrix `N`:
+`‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖`. -/
+theorem Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero {K : Type*} [NormedDivisionRing K]
+    (N : Matrix (Fin 2) (Fin 2) K) (X : Fin 2 → K) :
+    ‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖ := by
+  have e : N 0 1 * X 1 = (N *ᵥ X) 0 - N 0 0 * X 0 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have := norm_sub_le ((N *ᵥ X) 0) (N 0 0 * X 0)
+  rw [← e, norm_mul, norm_mul] at this
+  linarith
+
+/-- An upper bound on the second entry of `N *ᵥ X` for a `2 × 2` matrix `N`:
+`‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖`. -/
+theorem Matrix.norm_mulVec_one_le {K : Type*} [SeminormedRing K]
+    (N : Matrix (Fin 2) (Fin 2) K) (X : Fin 2 → K) :
+    ‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖ := by
+  have e : (N *ᵥ X) 1 = N 1 0 * X 0 + N 1 1 * X 1 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  rw [e]
+  exact (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+
 /-- **A matrix with a large corner entry moves a small disc off itself.** If the entries of a
 `2 × 2` matrix `N` satisfy `ρ * (‖N 1 0‖ * ρ + (‖N 1 1‖ + ‖N 0 0‖)) < ‖N 0 1‖`, then `N` sends
 each vector `X` with `X 1 ≠ 0` in the closed disc of radius `ρ`, `‖X 0‖ ≤ ρ * ‖X 1‖`, outside
@@ -102,20 +134,52 @@ theorem Matrix.lt_norm_mulVec_of_norm_le {K : Type*} [NormedDivisionRing K]
   have hρ : 0 ≤ ρ := by
     by_contra hρ
     nlinarith [norm_nonneg (X 0)]
-  have hN0 : ‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖ := by
-    have e : N 0 1 * X 1 = (N *ᵥ X) 0 - N 0 0 * X 0 := by
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    have := norm_sub_le ((N *ᵥ X) 0) (N 0 0 * X 0)
-    rw [← e, norm_mul, norm_mul] at this
-    linarith
-  have hN1 : ‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖ := by
-    have e : (N *ᵥ X) 1 = N 1 0 * X 0 + N 1 1 * X 1 := by
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    rw [e, ← norm_mul, ← norm_mul]
-    exact norm_add_le _ _
+  have hN0 := N.norm_mul_sub_norm_mul_le_norm_mulVec_zero X
+  have hN1 := N.norm_mulVec_one_le X
   nlinarith [mul_le_mul_of_nonneg_left hX (norm_nonneg (N 1 0)),
     mul_le_mul_of_nonneg_left hX (norm_nonneg (N 0 0)),
     mul_le_mul_of_nonneg_left hN1 hρ, mul_lt_mul_of_pos_right hN hX1,
     mul_nonneg (mul_nonneg hρ (norm_nonneg (N 1 0))) (norm_nonneg (X 0))]
+
+open Matrix in
+/-- **A point of a closed disc in an affine coordinate.** If the coordinates
+`a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p` of a vector `p` satisfy `‖a 0‖ ≤ ρ * ‖a 1‖`, with
+`0 ≤ ρ`, then `p` is dependent on `A *ᵥ ![u, 1]` for some `u` with `‖u - σ‖ ≤ ρ`: the point of
+`p` lies in the closed disc of radius `ρ` about the point `A • σ`. -/
+theorem Matrix.exists_det_of_mulVec_eq_zero_of_norm_le {K : Type*} [NormedField K]
+    (A : Matrix (Fin 2) (Fin 2) K) {σ : K} {ρ : ℝ} (hρ : 0 ≤ ρ) {p : Fin 2 → K}
+    (hp : ‖(adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 0‖ ≤
+      ρ * ‖(adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 1‖) :
+    ∃ u : K, ‖u - σ‖ ≤ ρ ∧ (of ![A *ᵥ ![u, 1], p]).det = 0 := by
+  set a := adjugate (A * !![1, σ; 0, 1]) *ᵥ p
+  refine ⟨σ + a 0 / a 1, ?_, ?_⟩
+  · rw [add_sub_cancel_left, norm_div]
+    rcases eq_or_ne (a 1) 0 with h1 | -
+    · simpa [h1] using hρ
+    · exact div_le_of_le_mul₀ (norm_nonneg _) hρ hp
+  · have hA : A *ᵥ ![σ + a 0 / a 1, 1] = (A * !![1, σ; 0, 1]) *ᵥ ![a 0 / a 1, 1] := by
+      rw [← mulVec_mulVec]
+      congr 1
+      ext i
+      fin_cases i <;> simp [mulVec, dotProduct, add_comm]
+    rw [hA, det_of_mulVec_eq_det_of_adjugate_mulVec]
+    simp only [det_fin_two, of_apply, cons_val_zero, cons_val_one, cons_val_fin_one, one_mul]
+    rcases eq_or_ne (a 1) 0 with h1 | h1
+    · have h0 : a 0 = 0 := by simpa [h1] using hp
+      simp [a, h0, h1]
+    · rw [div_mul_cancel₀ _ h1, sub_self]
+
+open Matrix in
+/-- **A point off a closed disc in an affine coordinate.** If a vector `p` is independent of
+`A *ᵥ ![u, 1]` for every `u` with `‖u‖ ≤ R`, and `‖σ‖ + ρ ≤ R` with `0 ≤ ρ`, then the
+coordinates `a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p` satisfy `ρ * ‖a 1‖ < ‖a 0‖`: the point of
+`p` lies outside the closed disc of radius `ρ` about the point `A • σ`. -/
+theorem Matrix.lt_norm_adjugate_mul_mulVec_of_det_ne_zero {K : Type*} [NormedField K]
+    (A : Matrix (Fin 2) (Fin 2) K) {σ : K} {ρ R : ℝ} (hρ : 0 ≤ ρ) (hσ : ‖σ‖ + ρ ≤ R)
+    {p : Fin 2 → K} (hp : ∀ u : K, ‖u‖ ≤ R → (of ![A *ᵥ ![u, 1], p]).det ≠ 0) :
+    ρ * ‖(adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 1‖ < ‖(adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 0‖ := by
+  by_contra h
+  obtain ⟨u, hu, h0⟩ := A.exists_det_of_mulVec_eq_zero_of_norm_le hρ (not_lt.1 h)
+  exact hp u ((norm_le_norm_add_norm_sub' u σ).trans (by linarith)) h0
 
 end

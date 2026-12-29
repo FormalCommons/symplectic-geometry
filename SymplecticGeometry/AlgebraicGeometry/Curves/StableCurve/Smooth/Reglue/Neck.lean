@@ -1,0 +1,145 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Neck
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
+import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+
+/-!
+# Discs of radius `1` around the moved nodes
+
+Let `C` be a tree of spheres with invertible matrices `Z e` of Möbius coordinates at the branches
+`e` of its nodes, and with homogeneous coordinates `y` of its special points. The regluing of
+`Smooth/Reglue/Basic.lean` moves the flag point of each branch `e` to `Z e *ᵥ ![σ e, 1]`, takes
+the coordinate `Ẑ e = Z e * !![1, σ e; 0, 1]` at `e`, centred at the moved point, moves the marks
+`inr j` to `x j` (`TreeCurve.reglueMarks`) and plumbs with the gluing parameters `τ`, in the
+plumbed domain of radius `1` (`TreeCurve.regluePlumbedDomain`).
+
+Suppose that, in the coordinates `Z e`, the closed discs of radius `2` about the flag points are
+pairwise disjoint on each component, and contain no mark of their component: this is the
+condition that the coordinates of a gluing chart meet in `design/stable-curves.md`
+(`CurveChart.BranchCoordinates`), as in Pardon's §C.1. Then near `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))`, the closed discs of radius `1` in the moved coordinates `Ẑ e` fit the
+necks in the sense of `Smooth/Plumbing/Smoothing/Neck.lean`
+(`TreeCurve.eventually_neckDiscs_reglue`). For
+`‖σ e‖ ≤ 1`, the closed disc of radius `1` about `σ e` lies in the closed disc of radius `2` about
+`0`; and the condition on the marks, which holds at `x₀`, holds for nearby `x` because the closed
+disc of radius `2` is compact. This differs from `TreeCurve.exists_eventually_neckDiscs`, which
+picks small radii for fixed coordinates: here the radius is `1`, the radius of the plumbed domain,
+and the coordinates and the marks move.
+
+## Main result
+
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_neckDiscs_reglue`: near `((0, 0), x₀)`,
+  the discs of radius `1` in the moved coordinates fit the necks.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Appendix C, §C.1.
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+-/
+
+public section
+
+open Filter Topology Metric Matrix TauCeti NodalGluing
+open scoped Matrix
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+variable {K M : Type*} (C : TreeCurve (K ⊕ M))
+
+/-- The condition on the marks `inr j`: the closed disc of radius `2` at each branch misses the
+mark `inr j` of its component. It holds near `x₀` if it holds at `x₀`. -/
+private theorem eventually_det_ne_zero_marks [Finite M]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (x₀ : M → Fin 2 → ℂ)
+    (h : ∀ (e : (serreGraph C.data).E) (j : M),
+      (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1 →
+        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], x₀ j]).det ≠ 0) :
+    ∀ᶠ x in 𝓝 x₀, ∀ (e : (serreGraph C.data).E) (j : M),
+      (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1 →
+        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], x j]).det ≠ 0 := by
+  refine eventually_all.2 fun e ↦ eventually_all.2 fun j ↦ ?_
+  by_cases hj : (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1
+  · have hK : IsCompact (closedBall (0 : ℂ) 2) := isCompact_closedBall 0 2
+    have hdet : ∀ a b : Fin 2 → ℂ, (of ![a, b]).det = a 0 * b 1 - a 1 * b 0 := fun a b ↦ by
+      simp [det_fin_two]
+    have hc : Continuous fun z : (M → Fin 2 → ℂ) × ℂ ↦ (of ![Z e *ᵥ ![z.2, 1], z.1 j]).det := by
+      simp only [hdet]
+      fun_prop
+    have hP : ∀ u ∈ closedBall (0 : ℂ) 2, ∀ᶠ z : (M → Fin 2 → ℂ) × ℂ in 𝓝 (x₀, u),
+        (of ![Z e *ᵥ ![z.2, 1], z.1 j]).det ≠ 0 := fun u hu ↦
+      (isOpen_ne_fun hc continuous_const).mem_nhds (h e j hj u (mem_closedBall_zero_iff.1 hu))
+    filter_upwards [hK.eventually_forall_of_forall_eventually
+      (P := fun (x : M → Fin 2 → ℂ) (u : ℂ) ↦ (of ![Z e *ᵥ ![u, 1], x j]).det ≠ 0) hP]
+      with x hx _ u hu
+    exact hx u (mem_closedBall_zero_iff.2 hu)
+  · exact Eventually.of_forall fun _ h ↦ absurd h hj
+
+/-- **Discs of radius `1` around the moved nodes.** Let the matrices `Z e` be invertible, and let
+the closed discs of radius `2` in the coordinates `Z e` be pairwise disjoint on each component:
+`Z e *ᵥ ![u, 1]` and `Z e' *ᵥ ![u', 1]` are independent for branches `e ≠ e'` on one component
+and `‖u‖, ‖u'‖ ≤ 2`; and let them miss the marks of their components: `Z e *ᵥ ![u, 1]` and
+`y (inr k)` are independent for a mark `k` on the component of `e` and `‖u‖ ≤ 2`. Then for
+`((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the discs of radius `1` fit the
+necks in the moved coordinates `Z e * !![1, σ e; 0, 1]`, with the flag points at
+`Z e *ᵥ ![σ e, 1]` and the marks at `TreeCurve.reglueMarks y x`. -/
+theorem eventually_neckDiscs_reglue [Finite M]
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
+    (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (hdisc : ∀ e e' : (serreGraph C.data).E, e ≠ e' →
+      (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
+        ∀ u u' : ℂ, ‖u‖ ≤ 2 → ‖u'‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], Z e' *ᵥ ![u', 1]]).det ≠ 0)
+    (hmark : ∀ (e : (serreGraph C.data).E) (k : K ⊕ M),
+      (C.marking.specialPoint (.inr k)).1 = (C.marking.specialPoint (.inl e)).1 →
+        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      C.NeckDiscs (fun e ↦ Z e * !![1, p.1.1 e; 0, 1])
+        (Sum.elim (fun e ↦ Z e *ᵥ ![p.1.1 e, 1]) (C.reglueMarks y p.2)) p.1.2 (fun _ ↦ 1) := by
+  set p₀ : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) :=
+    (0, fun j ↦ y (.inr (.inr j)))
+  have hσ : ∀ᶠ p in 𝓝 p₀, ∀ e, ‖p.1.1 e‖ < 1 :=
+    eventually_all.2 fun e ↦ Tendsto.eventually_lt_const one_pos <| by
+      simpa [p₀] using
+        ((continuous_apply e).comp (continuous_fst.comp continuous_fst)).norm.tendsto p₀
+  have hτ : ∀ᶠ p in 𝓝 p₀, ∀ f, ‖p.1.2 f‖ < 1 :=
+    eventually_all.2 fun f ↦ Tendsto.eventually_lt_const one_pos <| by
+      simpa [p₀] using
+        ((continuous_apply f).comp (continuous_snd.comp continuous_fst)).norm.tendsto p₀
+  have hx : ∀ᶠ p in 𝓝 p₀, ∀ (e : (serreGraph C.data).E) (j : M),
+      (C.marking.specialPoint (.inr (.inr j))).1 = (C.marking.specialPoint (.inl e)).1 →
+        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], p.2 j]).det ≠ 0 :=
+    (continuous_snd.tendsto' p₀ _ rfl).eventually
+      (C.eventually_det_ne_zero_marks (Z := Z) _ fun e j ↦ hmark e (.inr j))
+  filter_upwards [hσ, hτ, hx] with p hσ hτ hx
+  have hσ' : ∀ e, ‖p.1.1 e‖ ≤ 1 := fun e ↦ (hσ e).le
+  refine ⟨fun e ↦ by rw [det_mul_fin_two_of_one_zero_one]; exact hdet e, fun _ ↦ one_pos,
+    fun f ↦ by simpa using hτ f, fun e q hq hne ↦ ?_, fun e e' hee he v hv hle ↦ ?_⟩
+  · refine (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_one
+      (by linarith [hσ' e]) fun u hu ↦ ?_
+    rcases q with e' | k | j
+    · exact hdisc e e' (fun h ↦ hne (by rw [h])) hq.symm u _ hu ((hσ' e').trans one_le_two)
+    · simpa using hmark e (.inl k) hq u hu
+    · simpa using hx e j hq u hu
+  · refine (Z e').lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_one
+      (by linarith [hσ' e']) fun u' hu' h0 ↦ hv ?_
+    obtain ⟨w, hw, hw0⟩ := (Z e).exists_det_of_mulVec_eq_zero_of_norm_le zero_le_one hle
+    have hw2 : ‖w‖ ≤ 2 :=
+      (norm_le_norm_add_norm_sub' w (p.1.1 e)).trans (by linarith [hσ' e])
+    exact eq_zero_of_det_ne_zero_of_det_eq_zero
+      (hdisc e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' hw2) h0 hw0
+
+end TreeCurve
+
+end SymplecticGeometry.StableCurve
+
+end

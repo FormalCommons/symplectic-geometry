@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.ULift
 import SymplecticGeometry.AlgebraicTopology.Sphere.Equator
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The generators of the homology of spheres across universes
@@ -201,8 +202,7 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
           {p}ᶜ).inter_inter
           (TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm (X := TopCat.of (sphere (0 : E) 1))
             {-p}ᶜ)) ≫
-        TopCat.ofHom ⟨(hU.inter_inter hV).restrict,
-          f.uliftUnitSphereHom.hom.continuous.restrict (hU.inter_inter hV)⟩ ≫
+        TopCat.ofHom (f.uliftUnitSphereHom.hom.restrictMapsTo (hU.inter_inter hV)) ≫
         TopCat.ofHom (equatorHomotopyEquiv q).toFun =
       TopCat.uliftFunctor.{u}.map (TopCat.ofHom (equatorHomotopyEquiv p).toFun) ≫
         (f.orthogonalComplementSingletonMap hpq).uliftUnitSphereHom := by
@@ -214,14 +214,14 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
     have := DFunLike.congr_fun
       (equatorHomotopyEquiv_comp_restrict_unitSphereMap f hpq) x
     simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk] at this
-    simp only [Homeomorph.symm_apply_apply, TopCat.hom_ofHom, ContinuousMap.coe_mk]
+    simp only [Homeomorph.symm_apply_apply, TopCat.hom_ofHom]
     -- Both sides are now the radial projection of `f x` onto the equator of `q`; it remains to
     -- identify the two restrictions of `f` at `x`.
     refine (congrArg (fun y ↦ (((equatorHomotopyEquiv q).toFun y : (ℝ ∙ (q : F))ᗮ) : F))
       (Subtype.ext ?_)).trans
       (congrArg (fun z : sphere (0 : (ℝ ∙ (q : F))ᗮ) 1 ↦ ((z : (ℝ ∙ (q : F))ᗮ) : F)) this)
-    rw [Set.MapsTo.val_restrict_apply, Set.MapsTo.val_restrict_apply, f.uliftUnitSphereHom_apply,
-      Homeomorph.symm_apply_apply]
+    rw [ContinuousMap.coe_restrictMapsTo_apply, Set.MapsTo.val_restrict_apply,
+      f.uliftUnitSphereHom_apply, Homeomorph.symm_apply_apply]
   have hC' := congrArg (fun φ ↦ SSet.homologyMap (TopCat.toSSet.map φ) M' n) hC
   simp only [Functor.map_comp, SSet.homologyMap_comp] at hC'
   symm
@@ -235,7 +235,8 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
     ← TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom_assoc
       (X := TopCat.of (sphere (0 : E) 1)) isOpen_compl_singleton isOpen_compl_singleton
       (compl_singleton_union_compl_singleton_neg one_ne_zero p) M (n + 1) n rfl,
-    hC', ← TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom_assoc,
+    ContinuousMap.mk_restrict_eq_restrictMapsTo, hC',
+    ← TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom_assoc,
     ← Functor.map_comp_assoc]
 
 /-- **The generators of the homology of spheres correspond across universes.** Let

@@ -11,8 +11,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains
 public import Mathlib.Algebra.Homology.Augment
 public import Mathlib.Algebra.Homology.Monoidal
 import SymplecticGeometry.Algebra.Homology.Monoidal.TensorDesc
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleShear
-import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 
 /-!
 # The product of equivariant chains: its Leibniz rule and its naturality
@@ -90,10 +88,12 @@ the image of a product under `prodMap f f'` is the product of the images
 (`SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward_prod`): the isomorphisms of total
 cells of `prodMap f f'` and of `f`, `f'` agree through `CircleCell.prodTotalIso`
 (`SymplecticGeometry.CircleMFSet.prodTotalIso_inv_totalIso_cellHom_prodMap_apply`). The
-isomorphism of base cells of `prodMap f f'` is the product of those of `f` and `f'` followed by a
-shear of the circle coordinate, which fixes product orientations, so it transports
-`(z ⊗ z') ⊗ w` to the product orientation of the transports of `z` and `z'` and of `w`
-(`SymplecticGeometry.CircleMFSet.orientationEquiv_prodBaseMap_iso_orientationProd_tmul`). In the
+morphism of base MF-sets of `prodMap f f'` is a morphism of sheared products over
+`MFSet.prodMap f.base f'.base`, so the map of chains that it induces commutes with the shift
+(`SymplecticGeometry.MFSet.Family.intChainsPushforward_comp_intChainsCircleShear`), and the
+naturality over `ℤ` is that of the cross product under `prodPairing`
+(`SymplecticGeometry.MFSet.Family.Pairing.intChainsPushforward_comp_intChainsCross`) followed by
+the shift. In the
 same way, for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product commutes
 with the maps of equivariant chains induced by `f`, `f'` and `f × f'`
 (`SymplecticGeometry.CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexMap`,
@@ -149,8 +149,6 @@ the form for modules of `ChainComplex.tensorDesc_naturality`, which adapts Tau C
   `SymplecticGeometry.CircleMFSet.EquivariantCellMap.postcomp_prod`,
   `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_equivariantFamilyMap_prod`: products of
   equivariant maps and of generators under morphisms of circle MF-sets and equivariant maps.
-* `SymplecticGeometry.CircleMFSet.orientationEquiv_prodBaseMap_iso_orientationProd_tmul`: the
-  transport of product orientations along the isomorphisms of cells of `prodBaseMap f f'`.
 * `SymplecticGeometry.CircleMFSet.intChainsPushforward_comp_intChainsCross`,
   `CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexPushforward`,
   `SymplecticGeometry.CircleMFSet.chainsPushforward_f_comp_chainsCross`,
@@ -654,33 +652,6 @@ theorem EquivariantFamily.pushforward_prod {m n : ℕ} (f : Y ⟶ Z) (f' : Y' �
     pushforward (prodMap f f') (prod g g') = prod (pushforward f g) (pushforward f' g') :=
   Generator.ext rfl (EquivariantCellMap.pushforward_prod f f' g.val g'.val)
 
-/-- The transport of orientations along the isomorphism of cells of `prodBaseMap f f'` at
-`(i, i')` sends `(z ⊗ z') ⊗ w` to the product orientation of the transports of `z` and `z'` along
-the isomorphisms of base cells of `f` and of `f'`, and of `w`. That isomorphism shears the circle
-coordinate, which fixes product orientations. -/
-theorem orientationEquiv_prodBaseMap_iso_orientationProd_tmul (f : Y ⟶ Z) (f' : Y' ⟶ Z')
-    (i : Y.base.ι) (i' : Y'.base.ι) (z : (Y.base.cell i).orientation ⊤)
-    (z' : (Y'.base.cell i').orientation ⊤) (w : PLCell.circle.orientation ⊤) :
-    PLCell.Iso.orientationEquiv ((prodBaseMap f f').iso (i, i')) (PLCell.Iso.idxIso _).map_top
-        (((Y.base.cell i).prod (Y'.base.cell i')).orientationProd PLCell.circle ⊤ ⊤
-          ((Y.base.cell i).orientationProd (Y'.base.cell i') ⊤ ⊤ (z ⊗ₜ z') ⊗ₜ w)) =
-      ((Z.base.cell ((Hom.base f).map i)).prod
-          (Z'.base.cell ((Hom.base f').map i'))).orientationProd PLCell.circle ⊤ ⊤
-        ((Z.base.cell ((Hom.base f).map i)).orientationProd
-          (Z'.base.cell ((Hom.base f').map i')) ⊤ ⊤
-          (PLCell.Iso.orientationEquiv ((Hom.base f).iso i) (PLCell.Iso.idxIso _).map_top z ⊗ₜ
-            PLCell.Iso.orientationEquiv ((Hom.base f').iso i') (PLCell.Iso.idxIso _).map_top z') ⊗ₜ
-          w) :=
-  -- The isomorphism of cells of `prodBaseMap f f'` is `PLCell.circleShearProd` of the product of
-  -- those of `f` and `f'` (`MFSet.circleShearMap_iso`, `MFSet.prodMap_iso`), by definition.
-  (PLCell.orientationEquiv_circleShearProd_orientationProd_tmul _ ⊤
-      (((Hom.base f).iso i).prod ((Hom.base f').iso i')) (OrderIso.map_top _)
-      (OrderIso.map_top _) _ w).trans
-    (congrArg (fun x => ((Z.base.cell ((Hom.base f).map i)).prod
-        (Z'.base.cell ((Hom.base f').map i'))).orientationProd PLCell.circle ⊤ ⊤ (x ⊗ₜ w))
-      (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
-        (OrderIso.map_top _) z z'))
-
 /-- **Naturality of the product of equivariant chains in morphisms of circle MF-sets**: the
 product followed by the map of equivariant chains induced by `prodMap f f'` is the product of the
 images under the maps of equivariant chains induced by `f` and by `f'`. -/
@@ -690,13 +661,38 @@ theorem intChainsPushforward_comp_intChainsCross (w : PLCell.circle.orientation 
         intChainsCross Y Y' X X' w p q n h =
       intChainsCross Z Z' X X' w p q n h ∘ₗ
         TensorProduct.map (intChainsPushforward f p) (intChainsPushforward f' q) := by
-  refine intChains_tensor_hom_ext fun g z g' z' => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
-    intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
-  exact (intChainsPushforward_intChainsLof _ _ _).trans <|
-    intChainsLof_congr
-      (congrArg (Generator.cast _) (EquivariantFamily.pushforward_prod f f' g g'))
-      (heq_of_eq (orientationEquiv_prodBaseMap_iso_orientationProd_tmul f f' g.idx g'.idx z z' w))
+  rw [intChainsCross_def, intChainsCross_def, intChainsPushforward_def, intChainsPushforward_def,
+    intChainsPushforward_def]
+  -- The morphism of base MF-sets of `prodMap f f'` is the morphism of sheared products
+  -- `prodBaseMap f f'` over `MFSet.prodMap f.base f'.base`, so the map of chains that it induces
+  -- commutes with the shift. The proofs of compatibility of the shifts in the sheared products
+  -- are not found by unification, so they are given, and `rw` rewrites with the stated form.
+  have hshear :
+      MFSet.Family.intChainsPushforward (equivariantFamilyHomOver (X × X') (prodMap f f'))
+          (n + 1) ∘ₗ
+        ((Y.prod Y').equivariantFamily (X × X')).intChainsCircleShear w n =
+      ((Z.prod Z').equivariantFamily (X × X')).intChainsCircleShear w n ∘ₗ
+        MFSet.Family.intChainsPushforward
+          (HomOver.circleShearBase (hc_add := fun x => Y.prodBaseShift_add_prodBaseShift_of_eq Y' x)
+            (hc'_add := fun x => Z.prodBaseShift_add_prodBaseShift_of_eq Z' x)
+            (hk_face := fun x _ hu y hy => prodBaseShift_add_shift_sub_shift f f' x hu y hy)
+            (equivariantFamilyHomOver (X × X') (prodMap f f'))) n :=
+    intChainsPushforward_comp_intChainsCircleShear _ w n
+  rw [← LinearMap.comp_assoc, hshear, LinearMap.comp_assoc, LinearMap.comp_assoc,
+    (prodPairing Y Y' X X').intChainsPushforward_comp_intChainsCross (prodPairing Z Z' X X')
+      _ _ _ p q n h]
+  -- The image of a product of generators under `prodMap f f'` is the product of their images;
+  -- `HomOver.circleShearBase` is not exposed, so its maps are read by `circleShearBase_app`.
+  refine fun g g' => Generator.ext rfl ((cast_eq _ _).trans ?_)
+  rw [Generator.pushforward_val]
+  refine (HomOver.circleShearBase_app
+    (hc_add := fun x => Y.prodBaseShift_add_prodBaseShift_of_eq Y' x)
+    (hc'_add := fun x => Z.prodBaseShift_add_prodBaseShift_of_eq Z' x)
+    (hk_face := fun x _ hu y hy => prodBaseShift_add_shift_sub_shift f f' x hu y hy) _ _ _).trans ?_
+  rw [equivariantFamilyHomOver_app, Pairing.prod_val, Pairing.prod_val, prodPairing_pair,
+    prodPairing_pair, Generator.pushforward_val, Generator.pushforward_val,
+    equivariantFamilyHomOver_app, equivariantFamilyHomOver_app]
+  exact EquivariantCellMap.pushforward_prod f f' g.val g'.val
 
 variable {X₁ : Type w} {X₁' : Type w'} [TopologicalSpace X₁] [MulAction Circle X₁]
   [TopologicalSpace X₁'] [MulAction Circle X₁']
