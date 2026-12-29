@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.ChainMap
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Naturality
 
 /-!
 # The chain map from the chains of a triangulated MF-set to simplicial chains
@@ -189,14 +190,9 @@ theorem intChainsMap_comp_intChainsAlong_cellMapFamilyHomAlong (hτ : τ.IsOrder
         Family.intChainsAlong (cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)) n =
       Family.intChainsAlong (cellMapFamilyHomAlong X' (τ.simplicialAssignment hτ)) n ∘ₗ
         Y.intChainsMap f n := by
-  refine Family.intChains_hom_ext fun g => LinearMap.ext fun z => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    intChainsAlong_cellMapFamilyHomAlong_intChainsLof, intChainsMap_fundamentalSimplicialChain,
-    intChainsMap_intChainsLof, intChainsAlong_cellMapFamilyHomAlong_intChainsLof,
-    generatorMap_postcomp]
-  -- The two sides differ only in the index `(CellMapFamily.postcomp f g).idx`, which is `g.idx`;
-  -- the type of `z` depends on it, so only `dsimp` can use `postcomp_idx`.
-  dsimp only [CellMapFamily.postcomp_idx]
+  rw [intChainsMap_def, intChainsMap_def]
+  exact (Family.intChainsAlong_comp_intChainsMap _ _ _ _
+    (fun _ _ _ => cellMapFamilyMap_app_cellMapFamilyHomAlong_app _ f _ _ _) n).symm
 
 -- `MFSet.chainsMap` takes `X'` in the universe of `X`.
 variable {X' : Type v} [TopologicalSpace X'] in
