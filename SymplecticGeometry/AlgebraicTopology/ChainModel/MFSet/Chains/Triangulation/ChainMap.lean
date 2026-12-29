@@ -29,11 +29,7 @@ chain of such a stratum `s` is the map at the face of the generator at `s` on th
 chain of the top stratum of its cell
 (`SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains_fundamentalChain`), and the
 orientations match by
-`SymplecticGeometry.MFSet.Triangulation.orientationEquiv_faceIso_incidence`. The steps are those
-of the boundary of a fundamental simplicial chain
-(`SymplecticGeometry.MFSet.intDifferential_fundamentalSimplicialChain`) and of its transport along
-a face identification (`SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso`), with
-simplicial chains in place of singular ones.
+`SymplecticGeometry.MFSet.Triangulation.orientationEquiv_faceIso_incidence`.
 
 ## Main definitions
 
@@ -89,8 +85,7 @@ theorem intDifferential_comp_intChainsAlong (hτ : τ.IsOrdered) (φ : F.HomAlon
     G.intDifferential n ∘ₗ intChainsAlong φ (n + 1) =
       intChainsAlong φ n ∘ₗ F.intDifferential n := by
   refine intChains_hom_ext fun g => LinearMap.ext fun z => ?_
-  have hdim : (τ.cell g.idx).dim ⊤ = n + 1 := by
-    rw [← (Iso.idxIso (τ.cellIso g.idx)).map_top, Iso.dim_idxIso, g.dim_top]
+  have hdim : (τ.cell g.idx).dim ⊤ = n + 1 := g.dim_top_triangulation τ
   rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.comp_apply,
     intChainsAlong_intChainsLof, ← LinearMap.comp_apply (G.intDifferential n),
     HomAlong.intDifferential_comp_simplicialToIntChains, LinearMap.comp_apply,
@@ -184,7 +179,7 @@ theorem chainsAlong_f_chainsLof_tmul (hτ : τ.IsOrdered) (φ : F.HomAlong a G) 
     ((chainsAlong R hτ φ).f n).hom (chainsLof R g (r ⊗ₜ z)) =
       r ⊗ₜ φ.simplicialToIntChains g.idx g.val n
         (LinearEquiv.cast (R := ℤ) (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ)
-          (by rw [← (Iso.idxIso (τ.cellIso g.idx)).map_top, Iso.dim_idxIso, g.dim_top])
+          (by rw [g.dim_top_triangulation τ])
           ((τ.cell g.idx).fundamentalChain ⊤
             ((τ.cellIso g.idx).orientationEquiv (Iso.idxIso _).map_top z))) := by
   rw [chainsAlong_f, ModuleCat.hom_ofHom, chainsLof_tmul, LinearMap.baseChange_tmul,
