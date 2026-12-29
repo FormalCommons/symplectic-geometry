@@ -630,29 +630,25 @@ theorem map_stableCoorientation_eq_of_forall_norm_lt
     (hze : ∀ t, 0 ≤ t →
       negGradientFlow g hf t z ∈ e.source ∧ ‖e (negGradientFlow g hf t z)‖ < ρ) :
     (stableCoorientation g hf hq o hz).map _
-        ((isSliceChart_restr_ball_range hS).mfderivQuotientEquiv one_ne_zero
+        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+          ).mfderivQuotientEquiv one_ne_zero
           (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
           (Submodule.isClosed_of_finiteDimensional _)
-          (by
-            rw [e.restr_source' _ (e.isOpen_inter_preimage isOpen_ball)]
-            have h := hze 0 le_rfl
-            rw [Flow.map_zero_apply] at h
-            exact ⟨h.1, h.1, mem_ball_zero_iff.2 h.2⟩) hz) =
+          ((mem_restr_inter_preimage_source isOpen_ball).2 <| by
+            simpa only [Flow.map_zero_apply, mem_ball_zero_iff] using hze 0 le_rfl) hz) =
       (o.map _ (unstableTangentEquivQuotientStable g hf hq)).map _
-        ((isSliceChart_restr_ball_range hS).mfderivQuotientEquiv one_ne_zero
+        ((isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)
+          ).mfderivQuotientEquiv one_ne_zero
           (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
           (Submodule.isClosed_of_finiteDimensional _)
-          (by
-            rw [e.restr_source' _ (e.isOpen_inter_preimage isOpen_ball)]
-            refine ⟨hqe, hqe, ?_⟩
-            rw [mem_preimage, hq0]
-            exact mem_ball_self ((norm_nonneg _).trans_lt (hze 0 le_rfl).2))
+          ((mem_restr_inter_preimage_source isOpen_ball).2
+            ⟨hqe, by rw [hq0]; exact mem_ball_self ((norm_nonneg _).trans_lt (hze 0 le_rfl).2)⟩)
           (self_mem_stableSet_negGradientFlow g hf hq.mem_criticalPoints)) :=
   map_stableCoorientation_eq_of_forall_mem_source hq o
     (restr_mem_maximalAtlas _ he (e.isOpen_inter_preimage isOpen_ball))
-    (isSliceChart_restr_ball_range hS) _ hz fun t ht ↦ by
-    rw [e.restr_source' _ (e.isOpen_inter_preimage isOpen_ball)]
-    exact ⟨(hze t ht).1, (hze t ht).1, mem_ball_zero_iff.2 (hze t ht).2⟩
+    (isSliceChart_restr_ball_range fun w hw ↦ hS w (ball_subset_closedBall hw)) _ hz
+    fun t ht ↦ (mem_restr_inter_preimage_source isOpen_ball).2
+      ⟨(hze t ht).1, mem_ball_zero_iff.2 (hze t ht).2⟩
 
 end Coorientation
 
