@@ -661,16 +661,33 @@ theorem smul_mem_deformationSliceBoundary_iff {I J B : Finset A} {hIJ : I ⊆ J}
     SetLike.mem_coe, SetLike.mem_coe, SubMulAction.smul_mem_iff']
 
 variable (𝒜) in
+/-- **The boundary slice as a `SubMulAction`** of `deformationSliceMulAction`: the boundary slice
+`N ⊆ E_(B ∖ I) × Y_IJ` is invariant under `Γ_B` (`smul_mem_deformationSliceBoundary_iff`). -/
+def deformationSliceBoundarySubMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    SubMulAction ((α : B) → Γ α) (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  ⟨𝒜.deformationSliceBoundary hIJ hJB, fun g q hq ↦
+    (smul_mem_deformationSliceBoundary_iff g q).2 hq⟩
+
+/-- The underlying set of the boundary slice as a `SubMulAction` is the boundary slice. -/
+@[simp]
+theorem coe_deformationSliceBoundarySubMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    (𝒜.deformationSliceBoundarySubMulAction hIJ hJB : Set _) =
+      𝒜.deformationSliceBoundary hIJ hJB :=
+  (rfl)
+
+variable (𝒜) in
 /-- **The action of `Γ_B` on the boundary slice**, the restriction of `deformationSliceMulAction`
-to the invariant subset `N ⊆ E_(B ∖ I) × Y_IJ` (`smul_mem_deformationSliceBoundary_iff`). -/
+to the invariant subset `N ⊆ E_(B ∖ I) × Y_IJ`, as the `SubMulAction`
+`deformationSliceBoundarySubMulAction`. -/
 -- A definition and not an instance, as `deformationSliceMulAction` is.
 @[instance_reducible]
 def deformationSliceBoundaryMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
     MulAction ((α : B) → Γ α) (𝒜.deformationSliceBoundary hIJ hJB) :=
   letI := 𝒜.deformationSliceMulAction hIJ hJB
-  SubMulAction.mulAction
-    ⟨𝒜.deformationSliceBoundary hIJ hJB, fun g q hq ↦
-      (smul_mem_deformationSliceBoundary_iff g q).2 hq⟩
+  (𝒜.deformationSliceBoundarySubMulAction hIJ hJB).mulAction
 
 /-- An element of `Γ_B` acts on a point of the boundary slice as it acts on the point of
 `E_(B ∖ I) × Y_IJ`. -/
@@ -682,6 +699,22 @@ theorem coe_deformationSliceBoundaryMulAction_smul {I J B : Finset A} {hIJ : I �
         ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) = g • (q : _) :=
   (rfl)
 
+/-- The slice restricted to the boundary slice, with values in the physical boundary
+`∂ₓD_(I,J,B)`, is `Γ_B`-equivariant. -/
+theorem restrictMapsTo_deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) (q : 𝒜.deformationSliceBoundary hIJ hJB) :
+    letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+    (𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) (g • q) =
+      g • (𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  Subtype.ext <| by
+    rw [SubMulAction.val_smul, ContinuousMap.coe_restrictMapsTo_apply,
+      ContinuousMap.coe_restrictMapsTo_apply, coe_deformationSliceBoundaryMulAction_smul,
+      deformationSlice_smul]
+
 variable (𝒜) in
 /-- Each element of `Γ_B` acts continuously on the boundary slice, as it does on
 `E_(B ∖ I) × Y_IJ`. -/
@@ -691,8 +724,7 @@ theorem continuousConstSMul_deformationSliceBoundaryMulAction {I J B : Finset A}
     ContinuousConstSMul ((α : B) → Γ α) (𝒜.deformationSliceBoundary hIJ hJB) :=
   letI := 𝒜.deformationSliceMulAction hIJ hJB
   haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
-  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
-  ⟨fun g ↦ ((continuous_const_smul g).comp continuous_subtypeVal).subtype_mk _⟩
+  SubMulAction.continuousConstSMul (𝒜.deformationSliceBoundarySubMulAction hIJ hJB)
 
 /-- The image of `E_(B ∖ I)` times the slice of the boundary atlas under the product of the
 identity and the inclusion of slices `regLocusSliceBoundaryAtlasInclusion` is the boundary
