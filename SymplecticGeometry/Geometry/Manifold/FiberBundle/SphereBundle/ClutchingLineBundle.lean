@@ -21,8 +21,8 @@ of the closed discs of radius `1 / 2` (the chart `none`), by `v ↦ e^{ik_iθ} v
 chart to the first. Suppose that `V` is smooth, as it is when the coordinates of the `φ i` are
 smooth on their ranges (`SymplecticGeometry.Bundle.isContMDiff_clutchingLineBundle`). Give `V` a
 smooth Hermitian metric, such as `clutchingMetric`, let `P` be its principal `Circle`-bundle of
-unitary frames, and let the circle act on `OnePoint ℂ` by the rotations `u • z = u⁻¹ * z`
-(`OnePoint.circleAction`).
+unitary frames, and let the circle act on `OnePoint ℂ` by the rotations `u • z = u * z`
+(Tau Ceti's `OnePoint.instMulAction`).
 
 The vector of `V x` that the chart `a` reads as `1`, normalized for the metric, is a unitary frame
 (`SymplecticGeometry.Bundle.clutchingUnitFrame φ k hdisj a`); it is a smooth local section of `P`
@@ -81,8 +81,6 @@ open Bundle Function Module MulOpposite Set TauCeti TauCeti.OrthonormalFrameBund
 open scoped Manifold ContDiff VectorBundle.ComplexToReal
 
 namespace SymplecticGeometry.Bundle
-
-attribute [local instance] OnePoint.circleAction
 
 open scoped ContMDiffHermitianMetric
 

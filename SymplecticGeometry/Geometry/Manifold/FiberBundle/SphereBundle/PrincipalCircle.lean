@@ -67,8 +67,6 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
-attribute [local instance] OnePoint.circleAction
-
 attribute [local instance] finrank_real_complex_fact' Bundle.contMDiffFiberBundle_circleFiber
 
 variable {EX HX X : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX] [TopologicalSpace HX]
