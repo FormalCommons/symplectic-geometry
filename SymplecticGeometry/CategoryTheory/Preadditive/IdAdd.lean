@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Preadditive.Biproducts
+import TauCeti.CategoryTheory.Preadditive.OverAut
 
 /-!
 # The automorphism `𝟙 + n` for an endomorphism of square zero
@@ -20,7 +21,10 @@ Elementary row and column operations on block matrices are of this form. For a b
 block matrix `[[1, r], [0, 1]]`, and `b.unipotentLower r` for `r : X₂ ⟶ X₁` is
 `𝟙 + b.snd ≫ r ≫ b.inl`, with block matrix `[[1, 0], [r, 1]]`. They follow the names and the
 orientation of Mathlib's `Biprod.unipotentUpper` and `Biprod.unipotentLower`, which are the same
-matrices on the chosen biproduct `X₁ ⊞ X₂`, but are stated for any bicone.
+matrices on the chosen biproduct `X₁ ⊞ X₂`, but are stated for any bicone. They compose by
+adding their off-diagonal blocks (`CategoryTheory.Limits.BinaryBicone.unipotentUpper_trans` and
+`CategoryTheory.Limits.BinaryBicone.unipotentLower_trans`), which this file proves from Tau Ceti's
+`CategoryTheory.Preadditive.id_add_comp_id_add_of_comp_eq_zero`.
 
 ## Main definitions and results
 
@@ -32,6 +36,9 @@ matrices on the chosen biproduct `X₁ ⊞ X₂`, but are stated for any bicone.
 * `CategoryTheory.Limits.BinaryBicone.unipotentUpper` and
   `CategoryTheory.Limits.BinaryBicone.unipotentLower`: the block unitriangular automorphisms of the
   point of a binary bicone;
+* `CategoryTheory.Limits.BinaryBicone.unipotentUpper_trans` and
+  `CategoryTheory.Limits.BinaryBicone.unipotentLower_trans`: they compose by adding their
+  off-diagonal blocks;
 * `CategoryTheory.Limits.BinaryBiproduct.bicone_unipotentUpper` and
   `CategoryTheory.Limits.BinaryBiproduct.bicone_unipotentLower`: on the chosen biproduct, they are
   Mathlib's `Biprod.unipotentUpper` and `Biprod.unipotentLower`.
@@ -124,7 +131,8 @@ theorem unipotentUpper_zero : b.unipotentUpper 0 = Iso.refl b.pt := by
 theorem unipotentUpper_trans (r s : X₁ ⟶ X₂) :
     b.unipotentUpper r ≪≫ b.unipotentUpper s = b.unipotentUpper (r + s) := by
   ext : 1
-  simp [add_assoc]
+  rw [Iso.trans_hom, unipotentUpper_hom, unipotentUpper_hom, unipotentUpper_hom]
+  exact id_add_comp_id_add_of_comp_eq_zero b.inr_fst r s
 
 /-- The lower unitriangular automorphism `𝟙 + b.snd ≫ r ≫ b.inl` of the point of a binary bicone,
 for `r : X₂ ⟶ X₁`: the block matrix `[[1, 0], [r, 1]]`, which adds `r` of the second component to
@@ -156,7 +164,8 @@ theorem unipotentLower_zero : b.unipotentLower 0 = Iso.refl b.pt := by
 theorem unipotentLower_trans (r s : X₂ ⟶ X₁) :
     b.unipotentLower r ≪≫ b.unipotentLower s = b.unipotentLower (r + s) := by
   ext : 1
-  simp [add_assoc]
+  rw [Iso.trans_hom, unipotentLower_hom, unipotentLower_hom, unipotentLower_hom]
+  exact id_add_comp_id_add_of_comp_eq_zero b.inl_snd r s
 
 end CategoryTheory.Limits.BinaryBicone
 

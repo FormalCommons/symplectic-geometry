@@ -123,6 +123,10 @@ theorem bubbleNodeVec_inl (e : (C.bubbleNode g).Flag × Bool) :
     C.bubbleNodeVec g Z y (.inl e) = C.extendBubbleNode g Z 1 !![0, 1; 1, 0] e *ᵥ ![0, 1] :=
   (rfl)
 
+/-- The mark `o` has the coordinates `![1, 1]` for the new mark `none` and `y l` for `some l`. -/
+theorem bubbleNodeVec_inr (o : Option L) : C.bubbleNodeVec g Z y (.inr o) = o.elim ![1, 1] y :=
+  (rfl)
+
 /-- The new mark `none` has the coordinates `![1, 1]`. -/
 @[simp]
 theorem bubbleNodeVec_inr_none : C.bubbleNodeVec g Z y (.inr none) = ![1, 1] :=

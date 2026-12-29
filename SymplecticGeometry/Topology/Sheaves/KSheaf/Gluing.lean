@@ -22,12 +22,11 @@ Let `G` be a K-presheaf of types on a Hausdorff space `X` that meets the first t
 and let `U` be a family of open subsets of `X`. As every compact set `K` covered by `U` lies under a
 finite union of compact sets each inside one member of `U`, Tau Ceti's finite gluing
 (`CategoryTheory.Functor.eq_of_forall_map_eq_of_finset` and
-`CategoryTheory.Functor.exists_forall_map_eq_of_finset`) shows that an element of `G(K)` is the
-same as a
-family of elements of `G(L)`, for the compact sets `L ⊆ K` lying in a single member of `U`,
-compatible under restriction (`TopCat.KPresheaf.eq_of_forall_map_eq_of_subset_iUnion` and
-`TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`). These two statements and their
-proofs adapt Tau Ceti's `TopCat.KPresheaf.IsKSheaf.eq_of_forall_map_eq_types` and
+`CategoryTheory.Functor.existsUnique_forall_map_eq_of_finset`) shows that an element of `G(K)` is
+the same as a family of elements of `G(L)`, for the compact sets `L ⊆ K` lying in a single member
+of `U`, compatible under restriction (`TopCat.KPresheaf.eq_of_forall_map_eq_of_subset_iUnion` and
+`TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`). These two statements adapt
+Tau Ceti's `TopCat.KPresheaf.IsKSheaf.eq_of_forall_map_eq_types` and
 `TopCat.KPresheaf.IsKSheaf.existsUnique_forall_map_eq_types`
 (`TauCeti/Topology/Sheaves/KSheaf/ToPresheaf.lean`), which assume all three K-sheaf axioms; here
 only the first two are assumed, and the family is given only on the compact subsets of `K`.
@@ -100,31 +99,18 @@ theorem existsUnique_forall_map_eq_of_subset_iUnion {K : Compacts X}
     ∃! y : G.obj (op K), ∀ (L : Compacts X) (h : L ≤ K) (hL : ∃ i, (L : Set X) ⊆ U i),
       G.map (opHomOfLE h) y = x L h hL := by
   obtain ⟨t, L, hLU, hKL⟩ := Compacts.exists_finset_le_sup_of_subset_iUnion hK
-  -- glue over the finite cover of `K` by the compact sets `K ⊓ L i`, each in a member of `U`
-  let L' (i : ι) : Compacts X := K ⊓ L i
-  have hL'U (i : ι) (M : Compacts X) (hM : M ≤ L' i) : ∃ i, (M : Set X) ⊆ U i :=
-    ⟨i, (SetLike.coe_subset_coe.2 (hM.trans inf_le_right)).trans (hLU i).2⟩
-  have hKL' : K ≤ t.sup L' := by
+  -- glue over the finite cover of `K` by the compact sets `K ⊓ L i`, each in a member of `U`,
+  -- along the down-closed property of lying in `K` and in a single member of `U`
+  have hKL' : K ≤ t.sup fun i ↦ K ⊓ L i := by
     rw [← Finset.sup_inf_distrib_left]
     exact le_inf le_rfl hKL
-  obtain ⟨y, hy⟩ := G.exists_forall_map_eq_of_finset hG₀ hG L'
-    (fun i ↦ x (L' i) inf_le_left (hL'U i _ le_rfl))
-    (fun i j M hi hj ↦ (hx _ _ _ (hi.trans inf_le_left) _ (hL'U i M hi) hi).trans
-      (hx _ _ _ _ _ _ hj).symm) t hKL'
-  -- `y` restricts to `x M` on every compact `M ⊆ K` in a member of `U`, as both sides restrict to
-  -- the values of `x` on the compact subsets of `M` in a single `L' i`.
-  have hyx (M : Compacts X) (hM : M ≤ K) (hMU : ∃ i, (M : Set X) ⊆ U i) :
-      G.map (opHomOfLE hM) y = x M hM hMU :=
-    G.eq_of_forall_map_eq_of_finset hG₀ hG L' t (hM.trans hKL') fun i hi N hN hNi ↦ by
-      -- Tau Ceti's lemmas restrict along `(homOfLE h).op`, which is `opHomOfLE h`.
-      change G.map (opHomOfLE hN) _ = G.map (opHomOfLE hN) _
-      have hyN : G.map (opHomOfLE (hN.trans hM)) y =
-          G.map (opHomOfLE hNi) (x (L' i) inf_le_left (hL'U i _ le_rfl)) :=
-        hy i hi N (hN.trans hM) hNi
-      rw [map_opHomOfLE_comp_map_opHomOfLE_apply, hyN,
-        hx _ _ _ (hN.trans hM) _ (hL'U i N hNi), hx _ _ _ (hN.trans hM) _ (hL'U i N hNi)]
-  exact ⟨y, hyx, fun y' hy' ↦ eq_of_forall_map_eq_of_subset_iUnion hG₀ hG hK fun M h hM ↦
-    (hy' M h hM).trans (hyx M h hM).symm⟩
+  obtain ⟨y, hy, hy'⟩ := G.existsUnique_forall_map_eq_of_finset hG₀ hG (fun i ↦ K ⊓ L i)
+    (fun M ↦ M ≤ K ∧ ∃ i, (M : Set X) ⊆ U i) (fun M hM ↦ x M hM.1 hM.2)
+    (fun M N hM hN h ↦ hx M N hM.1 hN.1 hM.2 hN.2 h)
+    (fun M N hNM hM ↦ ⟨hNM.trans hM.1, hM.2.imp fun _ hi ↦ (SetLike.coe_subset_coe.2 hNM).trans hi⟩)
+    (fun i ↦ ⟨inf_le_left, i, (SetLike.coe_subset_coe.2 inf_le_right).trans (hLU i).2⟩) t hKL'
+  -- Tau Ceti's lemma restricts along `(homOfLE h).op`, which is `opHomOfLE h`
+  exact ⟨y, fun M h hM ↦ hy M h ⟨h, hM⟩, fun y' h ↦ hy' y' fun M hMK hM ↦ h M hMK hM.2⟩
 
 end types
 

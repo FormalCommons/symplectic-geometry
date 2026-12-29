@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -166,10 +167,7 @@ theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
   refine eventually_all.2 fun f ↦ ?_
   -- The cross ratios of the plumbings of `C.bubbleNode f` lie in `moduliSet` near
   -- `((0, 0), m₀)`, and the parameters of `C.bubbleNode f` tend to `((0, 0), m₀)`.
-  have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
-    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
-    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC)
-    (C.det_extendBubbleNode_ne_zero f hdet)
+  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
   have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
       ((C.extendBubbleNode f p.1.1 0 0, fun o : Option C.Flag ↦ o.elim (p.1.2 f) p.1.2),
         fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.2)) := by
@@ -186,13 +184,9 @@ theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
   have h0 : ((C.extendBubbleNode f (0 : (serreGraph C.data).E → ℂ) 0 0,
       fun o : Option C.Flag ↦ o.elim ((0 : C.Flag → ℂ) f) 0),
       fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y fun j ↦ y (.inr (.inr j)))) =
-      ((0, 0), fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)) := by
-    rw [extendBubbleNode_zero, reglueMarks_self]
-    refine Prod.ext (Prod.ext rfl (funext fun o ↦ ?_)) (funext fun o ↦ ?_) <;> rcases o with _ | g
-    · rfl
-    · rfl
-    · exact (bubbleNodeVec_inr_none f Z _).symm
-    · exact (bubbleNodeVec_inr_some f Z (fun l ↦ y (.inr l)) g).symm
+      ((0, 0), fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o)) := by
+    rw [extendBubbleNode_zero, C.elim_reglueMarks_self Z y f]
+    exact Prod.ext (Prod.ext rfl (funext fun o ↦ by cases o <;> rfl)) rfl
   rw [Prod.fst_zero, Prod.snd_zero, h0] at ht
   filter_upwards [ht.eventually hm] with p hp
   rwa [reglueBubbleCrossRatios_def]

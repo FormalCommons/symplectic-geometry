@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
@@ -341,12 +342,8 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
   have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
   simp only [Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
   rw [Pi.zero_apply, h0, zero_div,
-    C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), reglueMarks_self]
-  refine Prod.ext (Prod.ext rfl (funext fun o ↦ ?_)) (funext fun o ↦ ?_) <;> rcases o with _ | g
-  · rfl
-  · rfl
-  · exact bubbleNodeVec_inr_none f Z _
-  · exact bubbleNodeVec_inr_some f Z (fun l ↦ y (.inr l)) g
+    C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), C.elim_reglueMarks_self Z y f]
+  exact Prod.ext (Prod.ext rfl (funext fun o ↦ by cases o <;> rfl)) rfl
 
 include hy hZ in
 /-- **The regluing with an extra point is continuous on the thick domain near the flag point of a
@@ -382,11 +379,9 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
   -- The statements of `Smooth/Plumbing/Branch.lean` on `C.bubbleNode f`.
   have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
   have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)
-  have hdet' := C.det_extendBubbleNode_ne_zero f hdet
   have hc := (C.bubbleNode f).eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
     (j₀ := none) _ (fun p q h hd ↦ Or.inl (hy' p q h hd)) hZ'
-  have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _ hy' hZ'
-    (IsStable.bubbleNode C f hC) hdet'
+  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
   have ht : Tendsto Φ (𝓝[T] (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
       fun j ↦ y (.inr (.inr j))), w₀)) (𝓝 ((0, 0), fun j ↦
         C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j))) :=

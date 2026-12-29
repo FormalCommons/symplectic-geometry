@@ -346,9 +346,10 @@ theorem id_iso_idxIso_apply (Y : MFSet.{u}) (i : Y.ι) (t : (Y.cell i).Idx) :
   change PLCell.Iso.idxIso (𝟙 (Y.cell i)) t = t
   rw [PLCell.id_idxIso_apply]
 
-/-- The isomorphism of cells of the identity of an MF-set fixes each point of each cell. It is not
-a `simp` lemma, since `simp` rewrites the isomorphism `(𝟙 Y).iso i` by `id_iso` before it reaches
-the point. -/
+/-- The isomorphism of cells of the identity of an MF-set fixes each point of each cell. -/
+-- Not a `simp` lemma, not even a `simp↓` one: rewriting with it leaves the goal `x = x`, an
+-- equation in `Y.cell ((𝟙 Y).map i)` between points of `Y.cell i`, two types that agree only by
+-- unfolding, and `simp` does not close it.
 theorem id_iso_apply (Y : MFSet.{u}) (i : Y.ι) (x : Y.cell i) : Hom.iso (𝟙 Y) i x = x :=
   (ConcreteCategory.congr_hom (id_iso Y i) x).trans (ConcreteCategory.id_apply x)
 
