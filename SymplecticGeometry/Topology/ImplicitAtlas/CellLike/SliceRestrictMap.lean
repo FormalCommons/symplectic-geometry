@@ -425,6 +425,15 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (by ext; rfl) rfl)
   conv_rhs => rw [hs]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  -- the identity of the preimage of `D'` in `Y_J^s°`, as a map to the preimage of `D`
+  let φC : ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+        (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+          (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+            (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) ≃ₜ
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹'
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :=
+    Homeomorph.refl _
   -- compare the slice isomorphisms of `Y_J^s°` for its two charted structures: the preimages of
   -- `D` and of `D'` in `Y_J^s°` agree by unfolding, and so do the normal coordinates
   have hslice :=
@@ -435,7 +444,7 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (by
         rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
         congr 1; omega)
-      (Homeomorph.refl _) (Homeomorph.refl _) (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
+      (Homeomorph.refl _) φC (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
   -- on the left, split `φJ^*` as `φ'^* φC^*`, `φC` the identity of the preimage of `D'` in `Y°`,
   -- and rewrite `φC^*` of the slice isomorphism of `Y°` by `hslice`
   have hsplit := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ (Iso.inv_comp_eq ((Sheaf.pullbackCompIsoOfEq
@@ -443,16 +452,14 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     (Z := TopCat.of ((ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
         (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s))) ⁻¹'
         (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))
-    (f := ofHom φ') (g := ofHom (Homeomorph.refl _).toContinuousMap) (h := ofHom φJ)
+    (f := ofHom φ') (g := ofHom φC.toContinuousMap) (h := ofHom φJ)
     (by ext; rfl)).app F₁)).2
     (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) _ φ)
   simp only [Iso.app_inv] at hsplit
   rw [← hsplit]
   rw [show (ContinuousLinearEquiv.refl ℝ ((α : (J \ I : Finset A)) → E α)).toLinearEquiv =
     LinearEquiv.refl ℝ _ from rfl] at hslice
-  -- `erw`: the inverse image along `φC` in `hslice` and in the goal differ by unfolding (not yet
-  -- found where); replace this by a matching restatement
-  erw [(Iso.eq_comp_inv _).2 hslice]
+  rw [(Iso.eq_comp_inv _).2 hslice]
   -- the twist by the identity of `E_(J∖I)` is the identity
   have hbc : ((LinearEquiv.refl ℤ (orientationModule ((α : (J \ I : Finset A)) → E α))).baseChange
       ℤ k _ _).symm.toLinearMap = LinearMap.id := by
