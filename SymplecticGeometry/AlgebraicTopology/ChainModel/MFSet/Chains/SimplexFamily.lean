@@ -26,8 +26,9 @@ is natural in the space over `B`.
 
 If moreover `c f` is the singular `0`-simplex of the point with coefficient `1` in dimension `0`,
 the chain map is homotopic to the identity (`SymplecticGeometry.MFSet.simplexFamilyHomotopy`),
-naturally in the space over `B`. This is the method of acyclic models [EilenbergMacLane1953], in
-the form of Tau Ceti's `TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
+naturally in the space over `B`. This is the method of acyclic models
+[EilenbergMacLane1953Acyclic], in the form of Tau Ceti's
+`TauCeti.AcyclicModels.MultiModelPresentation.homotopy`
 (`TauCeti/Algebra/Homology/AcyclicModels.lean`), applied on the category of spaces over `B`.
 There the singular chains are free on the standard simplices `PLCell.simplex n` over `B`
 through each map `f : C(PLCell.simplex n, B)`, with the identity singular simplex
@@ -88,7 +89,7 @@ on circle MF-sets.
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7, proof of
   Lemma 8.7.10
 * [S. Eilenberg and S. Mac Lane, *Acyclic models*, Amer. J. Math. 75 (1953),
-  189–199][EilenbergMacLane1953]
+  189–199][EilenbergMacLane1953Acyclic]
 -/
 
 public section
@@ -326,6 +327,12 @@ theorem simplexOverModelPresentation_model (n : ℕ) (f : C(PLCell.simplex.{u} n
 singular simplices. -/
 theorem simplexOverModelPresentation_gen (n : ℕ) (f : C(PLCell.simplex.{u} n, B)) :
     (simplexOverModelPresentation R B).gen n f = simplexChain (identitySimplex n) 1 :=
+  (rfl)
+
+/-- The coefficients of `SymplecticGeometry.MFSet.simplexOverModelPresentation` are given by
+`SymplecticGeometry.MFSet.simplexOverCoord`. -/
+theorem simplexOverModelPresentation_coord (X : Over (TopCat.of B)) (n : ℕ) :
+    (simplexOverModelPresentation R B).coord X n = simplexOverCoord R X n :=
   (rfl)
 
 variable (R B) in
