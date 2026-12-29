@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.Category.TopTriple
 public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 
 /-!
@@ -23,7 +24,9 @@ of pairs `(Y, S) ⟶ (A, B)`. A continuous map `f : X ⟶ Y` that sends `A` into
 
 * `TauCeti.TopTriple.ofSubsetInnerPairMap`: the map of pairs `(Y, S) ⟶ (A, B)` into the inner
   pair of `TopTriple.ofSubset`, given by a continuous map `Y ⟶ X`, with
-  `TauCeti.TopTriple.ofSubsetInnerPairMap_fst_apply` and `_snd_apply`, which compute it, and
+  `TauCeti.TopTriple.ofSubsetInnerPairMap_def`, which writes it as a corestriction and a
+  restriction of that map, `TauCeti.TopTriple.ofSubsetInnerPairMap_fst_apply` and
+  `_snd_apply`, which compute it, and
   `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_innerToTotal`, its composite with the inclusion of
   the inner pair into the total pair, and
   `TauCeti.TopTriple.ofSubsetMap_comp_ofSubsetInnerPairMap` and
@@ -59,23 +62,36 @@ variable {X Y : TopCat.{u}} {A B : Set X} (h : B ⊆ A) {S : Set Y}
 `(Y, S) ⟶ (A, B)` into the inner pair of the triple `(X, A, B)` of `TopTriple.ofSubset h`. -/
 def ofSubsetInnerPairMap (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B) :
     TopPair.ofSubset S ⟶ innerPair.obj (ofSubset h) :=
-  TopPair.ofHom (TopCat.ofHom ⟨fun y ↦ ⟨g y, hA y⟩, g.hom.continuous.subtype_mk _⟩)
-    (TopCat.ofHom ⟨fun y ↦ ⟨g y, hB y.property⟩,
-      (g.hom.continuous.comp continuous_subtypeVal).subtype_mk _⟩) rfl
+  TopPair.ofHom (TopCat.codRestrict g A hA) (TopCat.ofHom (g.hom.restrictMapsTo hB)) <| by
+    ext y
+    apply Subtype.ext
+    exact (TopCat.coe_codRestrict_apply g A hA y.val).symm
+
+/-- The map of pairs `TopTriple.ofSubsetInnerPairMap h g hA hB` is the corestriction of `g` to `A`
+on the ambient spaces, and the restriction of `g` from `S` to `B` on the subspaces. -/
+lemma ofSubsetInnerPairMap_def (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B) :
+    ofSubsetInnerPairMap h g hA hB =
+      TopPair.ofHom (TopCat.codRestrict g A hA) (TopCat.ofHom (g.hom.restrictMapsTo hB)) (by
+        ext y
+        apply Subtype.ext
+        exact (TopCat.coe_codRestrict_apply g A hA y.val).symm) :=
+  (rfl)
 
 /-- The map of pairs `TopTriple.ofSubsetInnerPairMap h g hA hB` sends `y` to `g y`. -/
 -- Not `@[simp]`: the codomain of the map is the ambient space of the inner pair, which
 -- `simp` reduces in goals, through `TopCat.of` and the projections of `Arrow.mk`, to a form
 -- other than the one in the keys of this lemma, so `simp` would never use it.
 lemma ofSubsetInnerPairMap_fst_apply (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B)
-    (y : Y) : (TopPair.Hom.fst (ofSubsetInnerPairMap h g hA hB) y).val = g y :=
-  (rfl)
+    (y : Y) : (TopPair.Hom.fst (ofSubsetInnerPairMap h g hA hB) y).val = g y := by
+  rw [ofSubsetInnerPairMap_def]
+  exact TopCat.coe_codRestrict_apply g A hA y
 
 /-- On the subspace, the map of pairs `TopTriple.ofSubsetInnerPairMap h g hA hB` sends `y ∈ S`
 to `g y`. -/
 lemma ofSubsetInnerPairMap_snd_apply (g : Y ⟶ X) (hA : ∀ y, g y ∈ A) (hB : Set.MapsTo g S B)
-    (y : S) : ((TopPair.Hom.snd (ofSubsetInnerPairMap h g hA hB) y).val : X) = g y :=
-  (rfl)
+    (y : S) : ((TopPair.Hom.snd (ofSubsetInnerPairMap h g hA hB) y).val : X) = g y := by
+  rw [ofSubsetInnerPairMap_def]
+  exact g.hom.coe_restrictMapsTo_apply hB y
 
 /-- Followed by the inclusion of the inner pair `(A, B)` into the total pair `(X, B)`, the map
 `TopTriple.ofSubsetInnerPairMap h g hA hB` is the map of pairs `(Y, S) ⟶ (X, B)` given by `g`,
@@ -112,9 +128,8 @@ lemma ofSubsetMap_comp_ofSubsetInnerPairMap {Z : TopCat.{u}} {T : Set Z} (k : Z 
 lemma ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv (g : Y ⟶ X) (hA : ∀ y, g y ∈ A)
     (hB : Set.MapsTo g S B) :
     ofSubsetInnerPairMap h g hA hB ≫ (TopPair.ofSubsetPreimageValIso h).inv =
-      TopPair.ofSubsetMap (TopCat.codRestrict g A hA) (fun y hy ↦ by
-        rw [Set.mem_preimage, TopCat.coe_codRestrict_apply]
-        exact hB hy) :=
+      TopPair.ofSubsetMap (TopCat.codRestrict g A hA)
+        ((TopCat.mapsTo_codRestrict_iff g A hA).2 hB) :=
   TopPair.hom_ext_of_fst _ <| by
     ext y
     apply Subtype.ext

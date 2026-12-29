@@ -47,6 +47,13 @@ lemma coe_codRestrict_apply (f : Z ⟶ X) (S : Set X) (h : ∀ z, f z ∈ S) (z 
     (codRestrict f S h z : X) = f z := by
   rw [← ContinuousMap.coe_codRestrict_apply f.hom S h, ← hom_codRestrict]
 
+/-- The corestriction of `f` to `S` maps `s` into the trace on `S` of a set `t` exactly when `f`
+maps `s` into `t`. -/
+lemma mapsTo_codRestrict_iff (f : Z ⟶ X) (S : Set X) (h : ∀ z, f z ∈ S) {s : Set Z}
+    {t : Set X} : Set.MapsTo (codRestrict f S h) s (Subtype.val ⁻¹' t) ↔ Set.MapsTo f s t := by
+  refine forall₂_congr fun z _ ↦ ?_
+  rw [Set.mem_preimage, coe_codRestrict_apply]
+
 /-- The corestriction of `f` to `S`, followed by the inclusion of `S`, is `f`. -/
 @[reassoc (attr := simp)]
 lemma codRestrict_comp_ofHom_subtypeVal (f : Z ⟶ X) (S : Set X) (h : ∀ z, f z ∈ S) :
