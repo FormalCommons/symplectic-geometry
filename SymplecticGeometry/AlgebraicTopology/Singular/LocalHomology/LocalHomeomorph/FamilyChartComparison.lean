@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartC
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
 public import Mathlib.Geometry.Manifold.ChartedSpace
 import SymplecticGeometry.Topology.Homotopy.Affine
-import SymplecticGeometry.Topology.MetricSpace.Tube
+import TauCeti.Topology.UniformSpace.HeineCantor
 import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Family
@@ -30,13 +30,13 @@ The proof is the usual argument for the local constancy of local degrees. Let `�
 are injective on one neighbourhood of `x`. Inside it take the chart ball `U = χ.chartBall x (2ρ)`
 (Tau Ceti's `OpenPartialHomeomorph.chartBall`) and the compact set `C` of points whose chart value
 lies in the closed ball `closedBall (χ x) ρ`. On `U ∖ C`, the chart values of `Φ (t₀, ·)` keep a
-distance `δ > 0` from the centre `φ (Φ (t₀, x))`. By the tube lemma
-`IsCompact.eventually_forall_dist_lt`, for `t` near `t₀` the chart values of `Φ (t, ·)` stay
-within `δ / 3` of those of `Φ (t₀, ·)` on that annulus. The straight-line homotopy in the chart
-between the two maps, `OpenPartialHomeomorph.convexHomotopy`, stays as close to `Φ (t₀, ·)`, so it
-sends no point of `U ∖ C` into the image `S` of a closed ball of radius at most `δ / 3`, and Tau
-Ceti's homotopy invariance `TauCeti.localHomologyMap_eq_of_homotopy` makes the two maps
-`Hₖ(U, U ∖ C) ⟶ Hₖ(N, N ∖ S)` equal.
+distance `δ > 0` from the centre `φ (Φ (t₀, x))`. By Tau Ceti's
+`IsCompact.tendstoUniformlyOn_of_continuousAt`, for `t` near `t₀` the chart values of
+`Φ (t, ·)` stay within `δ / 3` of those of `Φ (t₀, ·)` on that annulus. The straight-line
+homotopy in the chart between the two maps, `OpenPartialHomeomorph.convexHomotopy`, stays as close
+to `Φ (t₀, ·)`, so it sends no point of `U ∖ C` into the image `S` of a closed ball of radius at
+most `δ / 3`, and Tau Ceti's homotopy invariance `TauCeti.localHomologyMap_eq_of_homotopy`
+makes the two maps `Hₖ(U, U ∖ C) ⟶ Hₖ(N, N ∖ S)` equal.
 Restricting to points gives the claim: the restriction from `C` to a point `x'` is an isomorphism
 (`TauCeti.isIso_localHomologyRestriction_symm_image`, with excision
 `TauCeti.isIso_localHomologyMap`), and the chart comparison is characterized by
@@ -224,11 +224,12 @@ theorem exists_localHomologyIsoOfIsLocalHomeomorph_curry_hom_comp_localHomologyC
     filter_upwards [(isCompact_closedBall a _).eventually_forall_of_forall_eventually
         (P := fun t w ↦ Φ (t, χ.symm w) ∈ B) fun w hw ↦
         (hcont hw).preimage_mem_nhds ((φ.isOpen_chartBall _ _).mem_nhds (hB hw).1.2),
-      (isCompact_closedBall a _).eventually_forall_dist_lt
-        (G := fun p : P × E ↦ φ (Φ (p.1, χ.symm p.2)))
-        (fun w hw ↦ (φ.continuousAt (φ.mem_chartBall.1 (hB hw).1.2).1).comp_of_eq (hcont hw) rfl)
-        (by positivity : 0 < δ / 3)] with t h₁ h₂ w hw
-    exact ⟨h₁ w hw, h₂ w hw⟩
+      Metric.tendstoUniformlyOn_iff.1
+        ((isCompact_closedBall a _).tendstoUniformlyOn_of_continuousAt
+          (Φ := fun t w ↦ φ (Φ (t, χ.symm w))) fun w hw ↦
+          (φ.continuousAt (φ.mem_chartBall.1 (hB hw).1.2).1).comp_of_eq (hcont hw) rfl)
+        (δ / 3) (by positivity)] with t h₁ h₂ w hw
+    exact ⟨h₁ w hw, dist_comm (φ (Φ (t₀, χ.symm w))) _ ▸ h₂ w hw⟩
   -- The neighbourhoods `W` and `V`.
   have hnear : {p : P × M | Φ p ∈ φ.source} ∩ {p | φ (Φ p) ∈ ball c r} ∈ 𝓝 (t₀, x) :=
     inter_mem (Φ.continuous.continuousAt.preimage_mem_nhds (φ.open_source.mem_nhds hcφ))
