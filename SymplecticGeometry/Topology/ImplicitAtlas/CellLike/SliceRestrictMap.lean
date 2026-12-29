@@ -124,6 +124,40 @@ private theorem eqToHom_cancel_aux (k : Type u) [CommRing k] {W Y Y' Z : TopCat.
   subst e hφ₀ hφ₂
   simp
 
+/-- A step of `sliceNormalOrientationIso_restrictMap`. For `φC ≫ pre = h₁ = pre' ≫ i`, a map
+`χ X : i^* X ⟶ X` natural in `ψ : F ⟶ G`, and a functor `Φ`, the inverse image `φC^* pre^* ψ`
+followed by the identifications of iterated pullbacks with `h₁^*` and by `pre'^* (χ G)` is the same
+chain for `F` followed by `pre'^* ψ`: it moves `ψ` to the end. The three factors after `ψ` and
+their target are left free, with their values as one hypothesis, so that the lemma rewrites a
+chain whose sites and objects agree with these only by unfolding. -/
+private theorem pullback_map_pullbackIdIso_aux (k : Type u) [CommRing k] {P' P Y : TopCat.{u}}
+    {C : Type*} [Category C]
+    (Φ : Sheaf (Opens.grothendieckTopology P') (ModuleCat.{u} k) ⥤ C)
+    (φC : P' ⟶ P) (pre : P ⟶ Y) (pre' : P' ⟶ Y) (i : Y ⟶ Y) {h₁ : P' ⟶ Y}
+    (e₁ : φC ≫ pre = h₁) (e₂ : pre' ≫ i = h₁)
+    (χ : ∀ X, (Sheaf.pullback (ModuleCat.{u} k) i).obj X ⟶ X)
+    {F G : Sheaf (Opens.grothendieckTopology Y) (ModuleCat.{u} k)} (ψ : F ⟶ G)
+    (hχ : (Sheaf.pullback (ModuleCat.{u} k) i).map ψ ≫ χ G = χ F ≫ ψ) {R₁ R₂ R : C}
+    (φ₁ : Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) φC).obj
+      ((Sheaf.pullback (ModuleCat.{u} k) pre).obj G)) ⟶ R₁) (φ₂ : R₁ ⟶ R₂) (φ₃ : R₂ ⟶ R)
+    (hR : R = Φ.obj ((Sheaf.pullback (ModuleCat.{u} k) pre').obj G))
+    (hφ : φ₁ ≫ φ₂ ≫ φ₃ = Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₁).hom.app G) ≫
+      Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₂).inv.app G) ≫
+      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map (χ G)) ≫ eqToHom hR.symm) :
+    Φ.map ((Sheaf.pullback (ModuleCat.{u} k) φC).map
+      ((Sheaf.pullback (ModuleCat.{u} k) pre).map ψ)) ≫ φ₁ ≫ φ₂ ≫ φ₃ =
+    Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₁).hom.app F) ≫
+      Φ.map ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) e₂).inv.app F) ≫
+      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map (χ F)) ≫
+      Φ.map ((Sheaf.pullback (ModuleCat.{u} k) pre').map ψ) ≫ eqToHom hR.symm := by
+  rw [hφ]
+  subst hR
+  simp only [eqToHom_refl, Category.comp_id, ← Functor.map_comp]
+  congr 1
+  rw [Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
+    Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
+  simp only [← Functor.map_comp, hχ]
+
 section RestrictMap
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
