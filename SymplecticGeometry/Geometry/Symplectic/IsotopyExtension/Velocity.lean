@@ -187,7 +187,7 @@ theorem velocityForm_apply (t : unitInterval) (x : P) (v : E') :
   rw [hT]
   exact congrArg₂ (fun a b ↦ σ.val (F (t, x)) ![a, b])
     (hF.mfderiv_apply_inl_eq_of_eventuallyEq .rfl _)
-    (hF.mfderiv_apply_zero_mk v)
+    (hF.mfderiv_apply_inr_eq_of_eventuallyEq .rfl v)
 
 /-- The slice of the velocity form at time `t` sends `v` at `x` to `σ (∂ₜ F (t, x), dF_t v)`. -/
 theorem mpullback_prodMk_velocityForm (t : unitInterval) (x : P) (v : E') :
@@ -525,8 +525,9 @@ theorem isSmoothFamily_velocityForm (σ : SmoothTwoForm I M)
   rw [unitIntervalSqSndField_apply]
   refine congrArg₂ (fun a b ↦ σ.val _ ![a, b]) ?_ ?_
   · exact (hĜd.mfderiv_apply_inl_eq_of_eventuallyEq .rfl _).trans
-      ((MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd).mfderiv_apply_zero_mk _)
-  · exact hĜd.mfderiv_apply_zero_mk _
+      ((MDifferentiableAt.curry_left (f := fun q y ↦ Ĝ (q, y)) hĜd)
+        |>.mfderiv_apply_inr_eq_of_eventuallyEq .rfl _)
+  · exact hĜd.mfderiv_apply_inr_eq_of_eventuallyEq .rfl _
 
 end Family
 

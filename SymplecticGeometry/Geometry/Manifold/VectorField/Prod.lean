@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.VectorField.Constant
 public import TauCeti.Geometry.Manifold.VectorField.ModelChart
 public import TauCeti.Geometry.Manifold.VectorField.Prod
+import TauCeti.Geometry.Manifold.VectorField.Suspension
 
 /-!
 # Values of product vector fields
@@ -36,8 +37,8 @@ product field `(1, 0)` above (`SymplecticGeometry.coe_timeField_eq_prodVectorFie
 * `TauCeti.Manifold.contMDiff_prodVectorField_constVectorField_zero`: the field `(v, 0)` is `C^n`
   for every `n`; `TauCeti.Manifold.contMDiff_prodVectorField_const_zero` states it with the
   constant field written as `fun x ↦ v`.
-* `SymplecticGeometry.contMDiff_timeField`: the time field `∂_t = (1, 0)` on `ℝ × M` is smooth.
-* `SymplecticGeometry.timeField`: the time field, as a smooth section of the tangent bundle.
+* `SymplecticGeometry.timeField`: the time field, as a smooth section of the tangent bundle, by
+  Tau Ceti's `TauCeti.contMDiff_unitTimeField`.
 * `SymplecticGeometry.coe_timeField_eq_prodVectorField`: the time field is the product of the
   constant field `1` of `ℝ` and the zero field of `M`.
 
@@ -116,17 +117,10 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
 
-/-- The time field `∂_t = (1, 0)` on `ℝ × M` is a smooth section of the tangent bundle. -/
-theorem contMDiff_timeField :
-    ContMDiff (𝓘(ℝ, ℝ).prod I) (𝓘(ℝ, ℝ).prod I).tangent ∞
-      (fun p : ℝ × M ↦ (⟨p, ((1 : ℝ), (0 : E))⟩ : TangentBundle (𝓘(ℝ, ℝ).prod I) (ℝ × M))) := by
-  simpa only [TauCeti.Manifold.prodVectorField_constVectorField_zero_apply] using
-    TauCeti.Manifold.contMDiff_prodVectorField_constVectorField_zero (N := M) (1 : ℝ)
-
 /-- The time field `∂_t = (1, 0)` on `ℝ × M`, as a smooth section of the tangent bundle. -/
 noncomputable def timeField :
     Cₛ^∞⟮𝓘(ℝ, ℝ).prod I; ℝ × E, TangentSpace (𝓘(ℝ, ℝ).prod I) (M := ℝ × M)⟯ :=
-  ⟨fun _ ↦ ((1 : ℝ), (0 : E)), contMDiff_timeField⟩
+  ⟨fun _ ↦ ((1 : ℝ), (0 : E)), TauCeti.contMDiff_unitTimeField⟩
 
 /-- The time field is `(1, 0)` at every point. -/
 @[simp]

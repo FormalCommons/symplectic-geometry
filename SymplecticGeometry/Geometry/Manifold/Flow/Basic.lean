@@ -34,15 +34,12 @@ Ceti's `TauCeti.Geometry.Manifold.Flow.Basic`.
   `IsMIntegralCurveOn.eqOn_of_isPreconnected`; from a small positive time on, `γ` is the maximal
   curve by `IsMIntegralCurveOn.eqOn_maximalIntegralCurve_Ici`, and `TauCeti.flowOf_add` joins
   the two.
-* `TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`: a trajectory segment over the
-  times between `0` and `t` that lies in an open set extends to an open interval of times on
-  which the trajectory is defined and stays in that set.
 * `TauCeti.eventually_mem_flowDomain_and_flowOf_mem`: if the trajectory of `x` is defined at
   time `t`, then at all times near `t` it is defined and lies in any given neighbourhood of its
   position at time `t`.
 * `IsMIntegralCurve.flowOf_eq_of_eqOn`: an integral curve of a field `Y` that agrees with a `C¹`
   field `v` on an open set containing the curve between the times `0` and `t` is a trajectory of
-  `v` up to time `t`. Only `v` needs to be `C¹`, unlike in Tau Ceti's `TauCeti.flowOf_eq_of_eqOn`.
+  `v` up to time `t`. Tau Ceti's `ContMDiffOn.flowOf_eq_of_eqOn` compares the flows of two fields.
 * `IsMIntegralCurveOn.globalFlow_sub_eq`: for a complete field, an integral curve `γ` on a
   preconnected set `s` of times satisfies `γ t = φ_{t - t₀} (γ t₀)` for `t₀, t ∈ s`, also at
   endpoints of `s` where `γ` has only a one-sided derivative. The shifted flow line and `γ` are
@@ -183,23 +180,6 @@ theorem _root_.IsMIntegralCurveOn.flowOf_eq_of_Ici [T2Space M] [IsManifold I 1 M
     (hγ.mono Ioi_subset_Ici_self).eqOn_maximalIntegralCurve_Ici_zero (fun _ _ ↦ hv _) hb
       (by rw [mem_Ici]; linarith)]
   simp
-
-/-- **A trajectory segment in an open set lies in a longer one.** If the trajectory of `x` under
-a `C¹` field `v` is defined up to time `t` and lies in an open set `O` for the times between `0`
-and `t`, then it is defined and lies in `O` for all times of an open interval containing those
-times. -/
-theorem exists_Ioo_forall_mem_flowDomain_and_flowOf_mem [T2Space M] [IsManifold I 1 M]
-    [BoundarylessManifold I M] (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
-    {O : Set M} (hO : IsOpen O) {x : M} (ht : (t, x) ∈ flowDomain v)
-    (htO : MapsTo (fun s ↦ flowOf v s x) (uIcc 0 t) O) :
-    ∃ a b, uIcc 0 t ⊆ Ioo a b ∧ ∀ s ∈ Ioo a b, (s, x) ∈ flowDomain v ∧ flowOf v s x ∈ O := by
-  have hdom : IsOpen {s | (s, x) ∈ flowDomain v} := by
-    simpa only [mem_flowDomain, ofPred_mem_eq] using isOpen_maximalIntegralCurveInterval
-  have hS : IsOpen ({s | (s, x) ∈ flowDomain v} ∩ (fun s ↦ flowOf v s x) ⁻¹' O) :=
-    (isMIntegralCurveOn_flowOf hv x).continuousOn.isOpen_inter_preimage hdom hO
-  obtain ⟨a, b, hsub, hab⟩ := hS.exists_Ioo_subset_of_uIcc_subset
-    fun s hs ↦ ⟨uIcc_subset_setOf_mem_flowDomain ht hs, htO hs⟩
-  exact ⟨a, b, hsub, fun s hs ↦ hab hs⟩
 
 /-- **Near a defined time the trajectory stays defined and in a neighbourhood.** If the
 trajectory of `x` under a `C¹` field `v` is defined at time `t` and `U` is a neighbourhood of
