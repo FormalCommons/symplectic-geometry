@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 
 /-!
 # The stalk isomorphism of a slice on an open subslice
@@ -30,12 +31,13 @@ is a normal slice chart of `(ν, S₁)`
 (`SymplecticGeometry.IsNormalSliceChart.restrOpen_of_inter_eq`), and its product chart is that of
 `e` after `id × ι`. So the local homology isomorphism of the product chart of the restriction is
 the map of local homology of `id × ι`, followed by that of `e`
-(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap_eq`).
-The cross product with the orientation line commutes with the map of `ι`
-(`SymplecticGeometry.localHomologyMap_comp_orientationLineCross`), and the stalk map along `ι` is
-the inverse of the local homology isomorphism of `ι`
-(`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior`),
-which for an open embedding is its map of local homology.
+(`IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyMap_eq`), and for the
+open embedding `id × ι` that map is its local homology isomorphism. What is left is the comparison
+of two normal slice charts along a local homeomorphism of slices,
+`IsNormalSliceChart.orientationSheafStalkEquiv_apply_of_localHomologyIsoOfIsLocalHomeomorph`
+(`Slice/LocalHomeomorph.lean`), which the proof of
+`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_isLocalHomeomorph_apply` uses
+too.
 
 ## References
 
@@ -143,60 +145,22 @@ theorem orientationSheafStalkEquiv_inclusion_apply (h₁ : IsNormalCoordinate I 
     (Iso.hom_inv_id_apply P₂ _).symm.trans (congrArg P₂.inv.hom
       ((ConcreteCategory.comp_apply _ _ _).symm.trans
         ((ConcreteCategory.congr_hom hP (P₁.inv w)).symm.trans (Iso.inv_hom_id_apply P₁ w))))
-  have hMg : Function.Injective Mg := fun a b hab ↦ by
-    have ha := hinv (P₁.hom a)
-    have hb := hinv (P₁.hom b)
-    rw [Iso.hom_inv_id_apply] at ha hb
-    exact P₁.toLinearEquiv.injective (P₂.toLinearEquiv.symm.injective
-      (ha.symm.trans (hab.trans hb)))
-  -- the stalk map of `ι` is the inverse of the map of local homology of `ι`
-  set a := finrank ℝ E'
-  set φ := (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom (ContinuousMap.inclusion hS))
-      (orientationSheaf k S₂ I') x).hom ≫
-    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of S₁) x).map
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (ContinuousMap.inclusion hS)
-        hι).hom.hom
-  have hιe : IsOpenEmbedding (ContinuousMap.inclusion hS) :=
-    hι.isOpenEmbedding_of_injective hιinj
-  have hLC : (localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hι x a).hom =
-      localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hS) hιpre a := by
-    rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ hι hιe,
+  -- `id × ι` is an open embedding, so its local homology isomorphism is its map of local homology
+  have hprod := IsLocalHomeomorph.prodMap (f := (id : F → F))
+    IsOpenEmbedding.id.isLocalHomeomorph hι
+  have hLp : (localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hprod ((0 : F), x)
+      (finrank ℝ F + finrank ℝ E')).hom = Mg := by
+    rw [localHomologyIsoOfIsLocalHomeomorph_eq_localHomologyIsoOfIsOpenEmbedding _ hprod
+      (IsOpenEmbedding.id.prodMap (hι.isOpenEmbedding_of_injective hιinj)),
       localHomologyIsoOfIsOpenEmbedding_hom]
     -- `rfl`: the continuous map that `localHomologyIsoOfIsOpenEmbedding_hom` builds from the
-    -- open embedding is `ContinuousMap.inclusion hS` itself
+    -- open embedding is `g` itself
     rfl
-  have hCs : ∀ v, localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hS) hιpre a
-      ((orientationSheafStalkIsoOfMemInterior k S₁ I' ⟨x, hxC⟩).hom (φ v)) =
-      (orientationSheafStalkIsoOfMemInterior k S₂ I' ⟨ContinuousMap.inclusion hS x, hxC'⟩).hom v :=
-    fun v ↦ by
-    rw [← hLC]
-    exact ConcreteCategory.congr_hom
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
-        k I' I' (ContinuousMap.inclusion hS) hι ⟨x, hxC⟩) v
-  set z := he₂.orientationSheafStalkEquiv k (ContinuousMap.inclusion hS x) hx₂ hxT hxC' s
-  have hlin : ((localHomologyMap (ModuleCat.of k k) (ContinuousMap.inclusion hS) hιpre
-      a).hom.lTensor (k ⊗[ℤ] orientationModule F)) ∘ₗ LinearMap.lTensor _
-      (orientationSheafStalkIsoOfMemInterior k S₁ I' ⟨x, hxC⟩).hom.hom ∘ₗ
-      LinearMap.lTensor _ φ.hom =
-      LinearMap.lTensor _ (orientationSheafStalkIsoOfMemInterior k S₂ I'
-        ⟨ContinuousMap.inclusion hS x, hxC'⟩).hom.hom :=
-    TensorProduct.ext' fun u v ↦ by
-      simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
-      exact congrArg (u ⊗ₜ ·) (hCs v)
-  -- compare both sides after the cross product with the orientation line and the map of `id × ι`
-  refine (orientationLineCrossStalkEquiv k F I' ⟨x, hxC⟩).injective (hMg ?_)
-  rw [orientationLineCrossStalkEquiv_apply, orientationLineCrossStalkEquiv_apply,
-    he₁.orientationLineCross_map_orientationSheafStalkEquiv k x hx₁ hxT hxC s, hinv]
-  have hs₂ := he₂.orientationLineCross_map_orientationSheafStalkEquiv k
-    (ContinuousMap.inclusion hS x) hx₂ hxT hxC' s
-  have hcross := LinearMap.congr_fun
-    (localHomologyMap_comp_orientationLineCross k F (ContinuousMap.inclusion hS) hιpre a)
-    ((orientationSheafStalkIsoOfMemInterior k S₁ I' ⟨x, hxC⟩).hom.hom.lTensor _
-      (LinearMap.lTensor _ φ.hom z))
-  rw [LinearMap.comp_apply, LinearMap.comp_apply] at hcross
-  -- `exact`: `hs₂` is stated at `ι x`, the goal at `x`, the same point of `T`
-  exact hs₂.symm.trans ((congrArg (orientationLineCross k F (ContinuousMap.inclusion hS x) a)
-    (LinearMap.congr_fun hlin z)).symm.trans hcross.symm)
+  refine he₂.orientationSheafStalkEquiv_apply_of_localHomologyIsoOfIsLocalHomeomorph k he₁ hι x
+    hx₁ hxT hxC hx₂ hxT s s ?_
+  rw [hLp]
+  -- `exact`: `hinv` is stated at `ι x`, the goal at `x`, the same point of `T`
+  exact hinv _
 
 end IsNormalCoordinate
 
