@@ -206,7 +206,7 @@ theorem singularRelativeCap_singularHomologyCrossRelPair_ulift
     rw [Category.comp_id, id_tensorHom, ← cancel_mono (ModuleCat.uliftTensorSelfIso ℤ).hom,
       Iso.inv_hom_id, Category.assoc]
     rw [TauCeti.integralCoeffIso_inv_eq_one_ulift,
-      ← ModuleCat.mul_ulift, MonObj.mul_one, Iso.inv_hom_id]
+      ModuleCat.whiskerLeft_one_ulift_uliftTensorSelfIso_hom, Iso.inv_hom_id]
   have hμ : (TauCeti.integralCoeffIso.inv ▷ 𝟙_ (ModuleCat.{0} ℤ)) ≫ (ρ_ _).hom =
       (𝟙_ (ModuleCat.{0} ℤ) ◁ TauCeti.integralCoeffIso.inv) ≫ (λ_ _).hom ≫ 𝟙 _ := by
     rw [Category.comp_id, rightUnitor_naturality, leftUnitor_naturality]
