@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import Mathlib.Algebra.Homology.QuasiIso
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Basic
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Homotopy
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Subdivision
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
 import TauCeti.AlgebraicTopology.Singular.Subdivision.Homotopy
@@ -29,7 +29,8 @@ the standard simplices on the image of `f`
 
 * The retraction `h` of the cylinder MF-set of `τ'` onto `Y` and `f`
   (`SymplecticGeometry.MFSet.IsSaturated.exists_triangulationCylinder_retraction`) carries the
-  cylinder homotopy `SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy` to a homotopy
+  cylinder homotopy `SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` of the
+  cylinder data `SymplecticGeometry.MFSet.cellMapFamilyCylinderData` to a homotopy
   from `chainsToSimplicial ≫ chainsPushforward f` to the identity.
 * On the other side, `chainsPushforward f ≫ chainsToSimplicial` is, through
   `simplicialChainsIso`, Tau Ceti's singular barycentric subdivision applied twice
@@ -97,9 +98,16 @@ def IsSaturated.chainsPushforwardHomotopyEquiv (hY : Y.IsSaturated) (f : simplic
           (eqToHom (singularChains_obj R X).symm ≫ (simplicialChainsIso X R).inv)).trans <|
           Homotopy.ofEq (by simp)
     homotopyInvHomId :=
-      (Homotopy.ofEq (by rw [← hh.2, chainsPushforward_comp, Category.assoc])).trans <|
-        ((τ.subdivision.chainsCylinderHomotopy X R hτ).compRight (chainsPushforward X R h)).trans <|
-          Homotopy.ofEq (by rw [← chainsPushforward_comp, hh.1, chainsPushforward_id]) }
+      (Homotopy.ofEq (by
+        rw [cellMapFamilyCylinderData_ψ₁, Family.chainsPushforward_cellMapFamilyHomOver,
+          ← Triangulation.chainsToSimplicial_def, ← hh.2, chainsPushforward_comp,
+          Category.assoc])).trans <|
+        (((cellMapFamilyCylinderData X
+          (τ.subdivision.simplicialAssignment hτ)).chainsCylinderHomotopy hτ R).compRight
+            (chainsPushforward X R h)).trans <|
+          Homotopy.ofEq (by
+            rw [cellMapFamilyCylinderData_ψ₀, Family.chainsPushforward_cellMapFamilyHomOver,
+              ← chainsPushforward_comp, hh.1, chainsPushforward_id]) }
 
 /-- The underlying map of `SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`
 is the pushforward along `f`. -/

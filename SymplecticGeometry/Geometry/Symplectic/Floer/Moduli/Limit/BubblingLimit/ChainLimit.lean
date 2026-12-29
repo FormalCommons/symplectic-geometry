@@ -48,6 +48,9 @@ with their descendants, tend to the total energies of their limits.
   `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_empty`: the sums over the
   spheres of the trees of `B`, read off the identification of their non-constant spheres
   (`HasSameSpheres.hasSphereSum_sumElim_sigma_subtype_sigma_subtype`).
+* `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.setOf_notMem_Z_subset`: the points of a level
+  of `B` off its points of attachment lie off the translates of the bubbling points `Z i`, where
+  the level converges (`ChainLimit.isCylinderLevelLimit`).
 
 ## References
 
@@ -202,6 +205,16 @@ variable {e : M → F} {E₀ : ℝ} {y : ℕ → Trajectory σ γx γy β} {L : 
   {B : BubblingLimit σ γx γy β}
 
 omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F]
+
+/-- The points `p` whose image in `ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`
+lie off the translates of the bubbling points `h.Z i`, where the level converges. -/
+theorem setOf_notMem_Z_subset (h : B.ChainLimit e E₀ y hL c) (i : Fin (B.k + 1)) :
+    {p : ℝ × ℝ | (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i} ⊆
+      {p : ℝ × ℝ | (p.1, Int.fract p.2) ∉ h.Z i} := by
+  intro p hp hZ
+  refine hp ?_
+  rw [h.Z_eq i, Finset.mem_image]
+  exact ⟨_, Finset.mem_union_left _ hZ, by rw [AddCircle.coe_fract]⟩
 
 open Classical in
 /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
