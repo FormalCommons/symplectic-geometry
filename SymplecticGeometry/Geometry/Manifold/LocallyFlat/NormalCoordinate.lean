@@ -37,7 +37,7 @@ The union of the sources of the charts chosen at the points of `C` is an open se
 (`SymplecticGeometry.IsNormalCoordinate.chartDomain`) that contains `C` and on which `C` is the
 zero set of `ν` (`SymplecticGeometry.IsNormalCoordinate.chartDomain_inter`). When `F` has a
 single point, as a normed space of dimension zero does, that open set is `C` itself, so `C` is
-open (`SymplecticGeometry.IsNormalCoordinate.isOpen`).
+open (`SymplecticGeometry.IsNormalCoordinate.isOpen_of_subsingleton`).
 
 Followed by the swap of the factors, a normal slice chart is a slice chart onto `H' × {0}`
 (`SymplecticGeometry.IsNormalSliceChart.isSliceChart_trans_prodComm`), the form that Tau Ceti's
@@ -225,13 +225,9 @@ theorem restrOpen_of_inter_eq {C₁ V : Set T} (hV : IsOpen V) (hC : C₁ ∩ V 
   mem_interior_iff y hy := he.mem_interior_iff y hy.1
 
 /-- **A normal slice chart with a normal coordinate in a trivial space.** If `F` has a single
-point, then `{0} × H'` is all of `F × H'`, so the source of a normal slice chart lies in the
-slice. -/
-theorem source_subset [Subsingleton F] : e.source ⊆ C := by
-  have h := he.isSliceChart
-  rwa [show ({0} : Set F) ×ˢ (univ : Set H') = univ from
-    eq_univ_of_forall fun _ ↦ ⟨Subsingleton.elim _ _, trivial⟩,
-    TauCeti.isSliceChart_univ_iff] at h
+point, then the source of a normal slice chart lies in the slice. -/
+theorem source_subset_of_subsingleton [Subsingleton F] : e.source ⊆ C :=
+  fun _ hy ↦ (he.mem_iff hy).2 (Subsingleton.elim _ _)
 
 end IsNormalSliceChart
 
@@ -283,14 +279,14 @@ theorem chartDomain_inter :
 /-- If the normal coordinate takes values in a space with a single point, the chart domain is the
 slice itself. -/
 theorem coe_chartDomain_of_subsingleton [Subsingleton F] : (h.chartDomain : Set T) = C :=
-  (iUnion_subset fun x ↦ (h.isNormalSliceChart_chart x).source_subset).antisymm
+  (iUnion_subset fun x ↦ (h.isNormalSliceChart_chart x).source_subset_of_subsingleton).antisymm
     h.subset_chartDomain
 
 include h in
 /-- **A slice cut out by a normal coordinate in a trivial space is open.** If the normal
 coordinate takes values in a space with a single point, such as a normed space of dimension zero,
 then the slice is open, being the union of the sources of its normal slice charts. -/
-theorem isOpen [Subsingleton F] : IsOpen C :=
+theorem isOpen_of_subsingleton [Subsingleton F] : IsOpen C :=
   h.coe_chartDomain_of_subsingleton ▸ h.chartDomain.isOpen
 
 /-- **The charts of a slice** `C` cut out by a normal coordinate `ν`: at each point `x` of `C`,
