@@ -618,6 +618,12 @@ theorem addLEquiv_symm_q_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.
     B.addLEquiv.symm (B.q (B.read y)) = y := by
   rw [B.apply_read hy, addLEquiv_symm_addL]
 
+/-- A point of the source of the chart `B.q` is the reading of the pair that the inverse of
+`B.addLEquiv` gives for its chart value. -/
+theorem read_addLEquiv_symm_q {x : M} (hx : x ∈ B.q.source) :
+    B.read (B.addLEquiv.symm (B.q x)) = x :=
+  B.read_eq_of_addL_eq_apply hx (B.addL_addLEquiv_symm _)
+
 /-- Recovering a pair from the point that it reads is continuous: for `B.addL y` in the target of
 the chart `B.q`, the map `x ↦ B.addLEquiv.symm (B.q x)` tends to `y` at `B.read y`. -/
 theorem tendsto_addLEquiv_symm_q_read {y : B.stable × B.unstable} (hy : B.addL y ∈ B.q.target) :
@@ -1129,8 +1135,8 @@ theorem addLEquiv_symm_q (x : M) :
 /-- A point `x` of the source of a box chart is the point that the chart reads as the pair of its
 stable and unstable coordinates. -/
 theorem read_readStable_readUnstable {x : M} (hx : x ∈ B.q.source) :
-    B.read (B.readStable x, B.readUnstable x) = x :=
-  B.read_eq_of_addL_eq_apply hx (by rw [← addLEquiv_symm_q, addL_addLEquiv_symm])
+    B.read (B.readStable x, B.readUnstable x) = x := by
+  rw [← addLEquiv_symm_q, B.read_addLEquiv_symm_q hx]
 
 /-- **The two coordinates of a box chart are continuous at a point it reads.** For every `y`
 whose sum `B.addL y` lies in the target of the chart `B.q`, the stable and unstable coordinates
