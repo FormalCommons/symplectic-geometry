@@ -34,56 +34,56 @@ splitting results take sets `S` stable under complex conjugation.
 
 ## Main results
 
-* `Module.End.mem_spectralSubspace_iff`: membership through a single polynomial, and
-  `Module.End.spectralSubspace_eq_iSup_ker_aeval`: the spectral subspace is the sum of the
+* `LinearMap.mem_spectralSubspace_iff`: membership through a single polynomial, and
+  `LinearMap.spectralSubspace_eq_iSup_ker_aeval`: the spectral subspace is the sum of the
   kernels of these `p(A)`. The proof goes through the complexification, with
   `Module.End.mem_biSup_maxGenEigenspace_iff` for `A ⊗ ℂ`, Tau Ceti's
   `Module.End.aeval_map_comp_of_comp_eq` for its conjugation, and Tau Ceti's
   `Polynomial.exists_map_of_map_conj_eq` for the real form of a conjugation-fixed polynomial.
-* `Module.End.mapsTo_spectralSubspace_of_comm`: endomorphisms commuting with `A` preserve it.
-* `Module.End.maxGenEigenspace_aeval_le_spectralSubspace` and
-  `Module.End.maxGenEigenspace_le_spectralSubspace`: the vectors killed by a power of `p(A)`,
+* `LinearMap.mapsTo_spectralSubspace_of_comm`: endomorphisms commuting with `A` preserve it.
+* `LinearMap.maxGenEigenspace_aeval_le_spectralSubspace` and
+  `LinearMap.maxGenEigenspace_le_spectralSubspace`: the vectors killed by a power of `p(A)`,
   for `p` with roots in `S`, and the generalized eigenspaces for real eigenvalues in `S`, lie
   in it.
-* `Module.End.exists_spectralSubspace_eq_ker_aeval`: in finite dimension it is the kernel of
+* `LinearMap.exists_spectralSubspace_eq_ker_aeval`: in finite dimension it is the kernel of
   `p(A)` for a single such `p`, and also the maximal generalized eigenspace of `p(A)` at `0`
-  (`Module.End.exists_spectralSubspace_eq_maxGenEigenspace_aeval`).
-* `Module.End.disjoint_spectralSubspace_maxGenEigenspace_aeval`: it meets the vectors killed by
+  (`LinearMap.exists_spectralSubspace_eq_maxGenEigenspace_aeval`).
+* `LinearMap.disjoint_spectralSubspace_maxGenEigenspace_aeval`: it meets the vectors killed by
   a power of `q(A)`, for `q` with no root in `S`, only in `0`.
-* `Module.End.spectralSubspace_eq_sup`: for a set `T` stable under conjugation, the spectral
+* `LinearMap.spectralSubspace_eq_sup`: for a set `T` stable under conjugation, the spectral
   subspace for `S` is the sum of those for `S ∩ T` and `S \ T`; hence, for a finite family of
-  pairwise disjoint conjugation-stable sets covering `ℂ`, `Module.End.isInternal_spectralSubspace`.
-* `Module.End.spectralSubspace_union_of_eq_bot`: a conjugation-stable set whose spectral
+  pairwise disjoint conjugation-stable sets covering `ℂ`, `LinearMap.isInternal_spectralSubspace`.
+* `LinearMap.spectralSubspace_union_of_eq_bot`: a conjugation-stable set whose spectral
   subspace is `⊥` can be added to `S` without changing its spectral subspace.
-* `Module.End.spectralSubspace_empty` and `Module.End.spectralSubspace_univ`.
-* `Module.End.spectralSubspace_aeval_le`: for a real polynomial `q` of positive degree, the
+* `LinearMap.spectralSubspace_empty` and `LinearMap.spectralSubspace_univ`.
+* `LinearMap.spectralSubspace_aeval_le`: for a real polynomial `q` of positive degree, the
   spectral subspace of `q(A)` for `T` lies in that of `A` for the preimage of `T` under `q`.
-* `Module.End.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`;
-  `Module.End.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
-  cases of `Module.End.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
+* `LinearMap.spectralSubspace_neg`: the spectral subspace of `-A` for `S` is that of `A` for `-S`;
+  `LinearMap.spectralSubspace_smul_one_sub`: the same for `c • 1 - A` and `c - S`. Both are
+  cases of `LinearMap.spectralSubspace_smul_add_smul_one`, for `a • A + c • 1` with real
   `a ≠ 0`, and the preimage of `S` under `z ↦ a * z + c`.
-* `Module.End.spectralSubspace_le_smul_add_smul_one_of_starConvex`: if `S` is star-convex about
+* `LinearMap.spectralSubspace_le_smul_add_smul_one_of_starConvex`: if `S` is star-convex about
   a real `c`, the spectral subspace of `A` for `S` lies in that of every convex combination of `A`
-  and `c • 1`; the case `a = 0` uses `Module.End.spectralSubspace_smul_one_eq_top`. Hence
-  `Module.End.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex`, and for real matrices
+  and `c • 1`; the case `a = 0` uses `LinearMap.spectralSubspace_smul_one_eq_top`. Hence
+  `LinearMap.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex`, and for real matrices
   `Matrix.spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top` (the segment from a matrix
   with eigenvalues of negative real part to `-1`) and `Matrix.spectralSubspace_toLin'_smul_eq_top`
   (the segment from `0` to a matrix with eigenvalues of real part in `(a, b)`, `a < 0 < b`).
-* `Module.End.spectralSubspace_restrict`: for the restriction of `A` to an invariant submodule,
+* `LinearMap.spectralSubspace_restrict`: for the restriction of `A` to an invariant submodule,
   the spectral subspace is the preimage of that of `A`; in particular the restriction of `A` to
   its spectral subspace for `S` has spectral subspace `⊤` for `S`
-  (`Module.End.spectralSubspace_restrict_spectralSubspace`).
-* `Module.End.spectralSubspace_conj`: conjugating `A` by a linear equivalence `e` maps its spectral
-  subspaces by `e`; hence `Module.End.spectralSubspace_toLin'_toMatrix` for the matrix of `A` in a
-  basis, and `Module.End.spectralSubspace_toEuclideanLin` for the map of a square matrix on
+  (`LinearMap.spectralSubspace_restrict_spectralSubspace`).
+* `LinearMap.spectralSubspace_conj`: conjugating `A` by a linear equivalence `e` maps its spectral
+  subspaces by `e`; hence `LinearMap.spectralSubspace_toLin'_toMatrix` for the matrix of `A` in a
+  basis, and `LinearMap.spectralSubspace_toEuclideanLin` for the map of a square matrix on
   Euclidean space.
-* `Module.End.spectralSubspace_prodMap`: the spectral subspace of a componentwise product `A × B`
+* `LinearMap.spectralSubspace_prodMap`: the spectral subspace of a componentwise product `A × B`
   is the product of those of `A` and `B`, by Tau Ceti's `Module.End.aeval_prodMap`.
-* `Module.End.spectralSubspace_eq_top_iff`: in finite dimension, the spectral subspace for `S` is
+* `LinearMap.spectralSubspace_eq_top_iff`: in finite dimension, the spectral subspace for `S` is
   everything exactly when `p(A) = 0` for a nonzero `p` with roots in `S`; hence a square matrix and
   its transpose have spectral subspace `⊤` for the same sets
-  (`Module.End.spectralSubspace_toLin'_transpose_eq_top_iff`, by Tau Ceti's
-  `Matrix.aeval_transpose`), and `Module.End.spectralSubspace_eq_bot_of_eq_top`: if it is
+  (`LinearMap.spectralSubspace_toLin'_transpose_eq_top_iff`, by Tau Ceti's
+  `Matrix.aeval_transpose`), and `LinearMap.spectralSubspace_eq_bot_of_eq_top`: if it is
   everything for `S`, it is `⊥` for every set disjoint from `S`.
 
 The splitting uses Mathlib's `Polynomial.sup_ker_aeval_eq_ker_aeval_mul_of_coprime` and
@@ -101,15 +101,17 @@ polynomial along a conjugation-stable choice of its complex roots
 
 public section
 
-open Polynomial ComplexConjugate
+open Polynomial ComplexConjugate Module Module.End
 open LinearMap (spectralSubspace)
 open scoped Pointwise TensorProduct
 
-namespace Module.End
+namespace LinearMap
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 variable {A : Module.End ℝ V} {S T : Set ℂ}
+
+attribute [gcongr] spectralSubspace_mono
 
 /-- A vector lies in the spectral subspace of `A` for `S` if and only if it is killed by `p(A)`
 for a nonzero real polynomial `p` whose complex roots all lie in `S`. -/
@@ -451,17 +453,17 @@ sum of those for `S ∩ T` and `S \ T`. -/
 theorem spectralSubspace_eq_sup (hT : ∀ z ∈ T, conj z ∈ T) :
     A.spectralSubspace S = A.spectralSubspace (S ∩ T) ⊔ A.spectralSubspace (S \ T) :=
   le_antisymm (spectralSubspace_le_sup hT)
-    (sup_le (LinearMap.spectralSubspace_mono _ Set.inter_subset_left)
-      (LinearMap.spectralSubspace_mono _ Set.sdiff_subset))
+    (sup_le (spectralSubspace_mono _ Set.inter_subset_left)
+      (spectralSubspace_mono _ Set.sdiff_subset))
 
 /-- Adding to `S` a set `T` stable under complex conjugation whose spectral subspace is `⊥` does
 not change the spectral subspace. -/
 theorem spectralSubspace_union_of_eq_bot (hT : ∀ z ∈ T, conj z ∈ T)
     (hT0 : A.spectralSubspace T = ⊥) : A.spectralSubspace (S ∪ T) = A.spectralSubspace S := by
   refine le_antisymm ((spectralSubspace_le_sup hT).trans (sup_le ?_ ?_))
-    (LinearMap.spectralSubspace_mono _ Set.subset_union_left)
-  · exact (LinearMap.spectralSubspace_mono _ Set.inter_subset_right).trans (hT0.le.trans bot_le)
-  · exact LinearMap.spectralSubspace_mono _ fun z hz => hz.1.resolve_right hz.2
+    (spectralSubspace_mono _ Set.subset_union_left)
+  · exact (spectralSubspace_mono _ Set.inter_subset_right).trans (hT0.le.trans bot_le)
+  · exact spectralSubspace_mono _ fun z hz => hz.1.resolve_right hz.2
 
 /-- In finite dimension, the spectral subspace for all of `ℂ` is the whole space. -/
 @[simp]
@@ -501,7 +503,7 @@ theorem spectralSubspace_le_smul_add_smul_one_of_starConvex {c : ℝ}
     A.spectralSubspace S ≤ (a • A + (b * c) • 1).spectralSubspace S := by
   rcases ha.lt_or_eq with ha | rfl
   · rw [spectralSubspace_smul_add_smul_one A ha.ne']
-    refine LinearMap.spectralSubspace_mono _ fun z hz => ?_
+    refine spectralSubspace_mono _ fun z hz => ?_
     simpa [Complex.real_smul, add_comm] using hS hz hb ha.le (by linarith)
   · rcases S.eq_empty_or_nonempty with rfl | hne
     · simp
@@ -531,7 +533,7 @@ theorem spectralSubspace_le_biSup {ι : Type*} {S : ι → Set ℂ} (hS : ∀ i,
     simp [hT]
   | insert j s _ ih =>
     refine (spectralSubspace_le_sup (S := T) (hS j)).trans (sup_le ?_ ?_)
-    · exact (LinearMap.spectralSubspace_mono _ Set.inter_subset_right).trans
+    · exact (spectralSubspace_mono _ Set.inter_subset_right).trans
         (le_biSup (fun i => A.spectralSubspace (S i)) (Finset.mem_insert_self j s))
     · refine (ih fun z hz => ?_).trans (biSup_mono fun i hi => Finset.mem_insert_of_mem hi)
       obtain ⟨hzT, hzj⟩ := hz
@@ -549,18 +551,16 @@ theorem isInternal_spectralSubspace [FiniteDimensional ℝ V] (A : Module.End �
   refine ⟨fun i => ?_, eq_top_iff.2 ?_⟩
   · refine (LinearMap.disjoint_spectralSubspace _ (t := ⋃ j ∈ {j | j ≠ i}, S j) ?_).mono_right
       (iSup₂_le fun j hj =>
-        LinearMap.spectralSubspace_mono _ (Set.subset_biUnion_of_mem (u := S) hj))
+        spectralSubspace_mono _ (Set.subset_biUnion_of_mem (u := S) hj))
     simp only [Set.disjoint_iUnion_right]
     exact fun j hj => hdisj (Ne.symm hj)
   · rw [← A.spectralSubspace_univ]
     refine (spectralSubspace_le_biSup hS Finset.univ (by simp [← hcover])).trans ?_
     simp
 
-end Module.End
+end LinearMap
 
 namespace Matrix
-
-open Module.End
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
@@ -571,8 +571,8 @@ theorem spectralSubspace_toLin'_one_sub_smul_sub_smul_one_eq_top {C : Matrix ι 
     spectralSubspace (toLin' ((1 - s) • C - s • 1)) {z | z.re < 0} = ⊤ := by
   have hS : StarConvex ℝ ((-1 : ℝ) : ℂ) {z : ℂ | z.re < 0} :=
     ((convex_Iio 0).linear_preimage Complex.reLm).starConvex (by simp)
-  have h := spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hC (sub_nonneg.2 hs.2)
-    hs.1 (sub_add_cancel 1 s)
+  have h := LinearMap.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hC
+    (sub_nonneg.2 hs.2) hs.1 (sub_add_cancel 1 s)
   convert h using 2
   rw [map_sub, map_smul, map_smul, toLin'_apply' (1 : Matrix ι ι ℝ), mulVecLin_one,
     Module.End.one_eq_id]
@@ -586,7 +586,7 @@ theorem spectralSubspace_toLin'_smul_eq_top {B : Matrix ι ι ℝ} {a b : ℝ} (
     spectralSubspace (toLin' (t • B)) {z | z.re ∈ Set.Ioo a b} = ⊤ := by
   have hS : StarConvex ℝ ((0 : ℝ) : ℂ) {z : ℂ | z.re ∈ Set.Ioo a b} :=
     ((convex_Ioo a b).linear_preimage Complex.reLm).starConvex (by simp [ha, hb])
-  have h := spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hB ht.1
+  have h := LinearMap.spectralSubspace_smul_add_smul_one_eq_top_of_starConvex hS hB ht.1
     (sub_nonneg.2 ht.2) (add_sub_cancel t 1)
   rwa [mul_zero, zero_smul, add_zero, ← map_smul] at h
 
