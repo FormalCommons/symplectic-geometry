@@ -40,7 +40,7 @@ Write `C_IJ = regLocusSlice h` for the slice of `X_J^reg` over `X_I^reg` and
 * `isNormalCoordinate_regStratumIioSlice`: `s_(J ∖ I)` is a normal coordinate of
   `C_IJ ∩ ∂Y_J^t` in `∂Y_J^t`, for the charts of `∂Y_J^t` and the model of `∂Y_I^t`. Its normal
   slice charts are the product charts above, pulled back along the open embedding
-  `regStratumIioToPreimageIio` of `∂Y_J^t` into `X_J^<t`, as in the proof of
+  `Set.restrictPreimage Subtype.val` of `∂Y_J^t` into `X_J^<t`, as in the proof of
   `isNormalCoordinate_regStratumSlice`, through
   `TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`.
 * `regStratumIioSliceNormalOrientationIso h t`: the isomorphism
@@ -160,35 +160,7 @@ theorem isLocalHomeomorph_regStratumIioSliceFootprint {I J : Finset A} (h : I �
   rintro ⟨z, rfl⟩
   exact z.val.property
 
-variable (J : Finset A) (t : S)
-
-/-- The inclusion of the boundary `∂Y_J^t` of the closed stratum of the regular locus into the
-boundary `X_J^<t` of the closed stratum of the thickening. -/
-def regStratumIioToPreimageIio : C(σ.regStratumIio J t, σ.stratum J ⁻¹' Iio t) where
-  toFun y := ⟨y.val, mem_regStratumIio_iff.1 y.property⟩
-  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
-
-@[simp]
-theorem coe_regStratumIioToPreimageIio_apply (y : σ.regStratumIio J t) :
-    (σ.regStratumIioToPreimageIio J t y : T J) = y :=
-  (rfl)
-
-/-- The inclusion of `∂Y_J^t` into `X_J^<t` is an open embedding, since `X_J^reg` is open in
-`X_J`. -/
-theorem isOpenEmbedding_regStratumIioToPreimageIio :
-    IsOpenEmbedding (σ.regStratumIioToPreimageIio J t) := by
-  have : IsEmbedding ((Subtype.val : σ.stratum J ⁻¹' Iio t → T J) ∘
-      σ.regStratumIioToPreimageIio J t) :=
-    (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal :
-      IsEmbedding fun y : σ.regStratumIio J t ↦ ((y : 𝒜.regLocus J) : T J))
-  refine ⟨IsEmbedding.subtypeVal.of_comp_iff.1 this, ?_⟩
-  convert (𝒜.isOpen_regLocus J).preimage continuous_subtypeVal
-  ext y
-  refine ⟨?_, fun hy ↦ ⟨⟨⟨y, hy⟩, mem_regStratumIio_iff.2 y.property⟩, rfl⟩⟩
-  rintro ⟨z, rfl⟩
-  exact z.val.property
-
-variable {J t}
+variable {J : Finset A} {t : S}
 
 /-- **Product charts on the boundary of a closed stratum.** For `I ⊆ J` and a point `x` of `Z_IJ`
 whose footprint `ψ_IJ(x)` is regular and whose stratum lies strictly below `t`, the boundary
@@ -243,9 +215,17 @@ theorem isNormalCoordinate_regStratumIioSlice {I J : Finset A} (h : I ⊆ J) (t 
     σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratumIio h ⟨_, hz⟩ hreg
       (mem_regStratumIio_iff.1 x.property)
   have : Nonempty (σ.regStratumIio J t) := ⟨x⟩
-  set ι := σ.regStratumIioToPreimageIio J t
-  have hι : ∀ y, (ι y : T J) = y := σ.coe_regStratumIioToPreimageIio_apply J t
-  set e := ((σ.isOpenEmbedding_regStratumIioToPreimageIio J t).toOpenPartialHomeomorph ι).trans c
+  -- `regStratumIio` is not exposed, so its type differs from the preimage under `Subtype.val`
+  -- that `Set.restrictPreimage` takes, and the two are identified by `Homeomorph.setCongr`.
+  have hset : σ.regStratumIio J t = Subtype.val ⁻¹' (σ.stratum J ⁻¹' Iio t) :=
+    ext fun _ ↦ mem_regStratumIio_iff
+  set ι : σ.regStratumIio J t → σ.stratum J ⁻¹' Iio t :=
+    (σ.stratum J ⁻¹' Iio t).restrictPreimage Subtype.val ∘ Homeomorph.setCongr hset
+  have hι : ∀ y, (ι y : T J) = y := fun _ ↦ by simp [ι]
+  have hιo : IsOpenEmbedding ι :=
+    ((𝒜.isOpen_regLocus J).isOpenEmbedding_subtypeVal.restrictPreimage _).comp
+      (Homeomorph.setCongr hset).isOpenEmbedding
+  set e := (hιo.toOpenPartialHomeomorph ι).trans c
   have hsrc : ∀ y, y ∈ e.source ↔ ι y ∈ c.source := fun y ↦ by
     simp [e]
   have happ : ∀ y, e y = c (ι y) := fun y ↦ by
