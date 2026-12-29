@@ -526,6 +526,46 @@ theorem triangulationCylinderι₁_shift_apply (k : (simplicialPL Y.hasPrincipal
     Hom.shift (triangulationCylinderι₁ τ hτ) k n = 0 :=
   (rfl)
 
+/-- The isomorphism of total cells at `i` of the inclusion at the end `0` is the identity on
+points: its isomorphism of bases is the identity and its shift is `0`. -/
+@[simp]
+theorem totalIso_cellHom_triangulationCylinderι₀_apply (i : Y.base.ι)
+    (q : (Y.circleCell i).total) :
+    CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₀ τ hτ) i) q = q := by
+  rw [Hom.totalIso_cellHom_apply, triangulationCylinderι₀_shift_apply, zero_add]
+  exact Prod.ext (CategoryTheory.id_apply q.1) rfl
+
+/-- The inverse of the isomorphism of total cells at `i` of the inclusion at the end `0` is
+the identity on points. It is not `simp`, since `simp` first rewrites `inv (totalIso _)` to
+`totalIso (inv _)`. -/
+theorem inv_totalIso_cellHom_triangulationCylinderι₀_apply (i : Y.base.ι)
+    (q : (Y.circleCell i).total) :
+    inv (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₀ τ hτ) i)) q = q := by
+  have h := IsIso.hom_inv_id_apply
+    (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₀ τ hτ) i)) q
+  rwa [totalIso_cellHom_triangulationCylinderι₀_apply] at h
+
+/-- The isomorphism of total cells at `k` of the inclusion at the end `1` is the identity on
+points: its isomorphism of bases is the identity and its shift is `0`. -/
+@[simp]
+theorem totalIso_cellHom_triangulationCylinderι₁_apply
+    (k : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι)
+    (q : ((simplicialPL Y.hasPrincipalOrbitBundle).circleCell k).total) :
+    CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₁ τ hτ) k) q = q := by
+  rw [Hom.totalIso_cellHom_apply, triangulationCylinderι₁_shift_apply, zero_add]
+  exact Prod.ext (CategoryTheory.id_apply q.1) rfl
+
+/-- The inverse of the isomorphism of total cells at `k` of the inclusion at the end `1` is
+the identity on points. It is not `simp`, since `simp` first rewrites `inv (totalIso _)` to
+`totalIso (inv _)`. -/
+theorem inv_totalIso_cellHom_triangulationCylinderι₁_apply
+    (k : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι)
+    (q : ((simplicialPL Y.hasPrincipalOrbitBundle).circleCell k).total) :
+    inv (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₁ τ hτ) k)) q = q := by
+  have h := IsIso.hom_inv_id_apply
+    (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₁ τ hτ) k)) q
+  rwa [totalIso_cellHom_triangulationCylinderι₁_apply] at h
+
 /-! ### The retraction onto `Y` -/
 
 /-- A morphism `h` out of `CircleMFSet.triangulationCylinder τ hτ` that restricts to the identity

@@ -60,7 +60,10 @@ identity at the end `0`, the cylinder homotopy of these data
 (`SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy`), followed by the map of
 chains of `h`, is a homotopy from that chain map followed by the map of chains of the restriction
 of `h` to the end `1` to the identity
-(`SymplecticGeometry.CircleMFSet.chainsToSimplicialPLHomotopy`).
+(`SymplecticGeometry.CircleMFSet.chainsToSimplicialPLHomotopy`). Its construction adapts, step
+for step, the field `homotopyInvHomId` of
+`SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`, where the same homotopy is
+built for the cylinder data `SymplecticGeometry.MFSet.cellMapFamilyCylinderData`.
 
 ## Main definitions
 
@@ -348,20 +351,11 @@ theorem cast_cylinderLift_faceAt_atZero_top (i : Y.base.ι) (x : Y.EquivariantCe
           (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))))
       ((x.cylinderLift τ hτ).faceAt (atZero ⊤ : (τ.cell i).CylinderIdx)) =
       x.pushforward (triangulationCylinderι₀ τ hτ) := by
-  -- The isomorphism of total cells of the inclusion of the end `0` is the identity on points.
-  have hT (q : (Y.circleCell i).total) :
-      CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₀ τ hτ) i) q = q := by
-    rw [Hom.totalIso_cellHom_apply, triangulationCylinderι₀_shift_apply, zero_add]
-    exact Prod.ext (CategoryTheory.id_apply q.1) rfl
-  have hinv (q : (Y.circleCell i).total) :
-      inv (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₀ τ hτ) i)) q = q := by
-    have h := IsIso.hom_inv_id_apply
-      (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₀ τ hτ) i)) q
-    rwa [hT q] at h
   refine (cast_eq_iff ((MFSet.triangulationCylinder_faceIdx_cyl_atZero _ i ⊤).trans
     (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))) _ _).mpr fun p => ?_
   refine Eq.trans ?_ (pushforward_map_apply _ x _).symm
-  rw [faceAt_map_apply, cylinderLift_map_apply, hinv, triangulationCylinderι₀_spaceMap,
+  rw [faceAt_map_apply, cylinderLift_map_apply, inv_totalIso_cellHom_triangulationCylinderι₀_apply,
+    triangulationCylinderι₀_spaceMap,
     ContinuousMap.coe_id, Prod.map_id, id_eq]
   refine congrArg x.map (Prod.ext ?_ ?_)
   · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_fst]
@@ -384,16 +378,9 @@ theorem pushforward_triangulationCylinderι₁_ofTriangulationCylinderOne
     {k : (simplicialPL Y.hasPrincipalOrbitBundle).base.ι}
     (x : (triangulationCylinder τ hτ).EquivariantCellMap X (one k)) :
     (x.ofTriangulationCylinderOne τ hτ).pushforward (triangulationCylinderι₁ τ hτ) = x := by
-  -- The isomorphism of total cells of the inclusion of the end `1` is the identity on points.
-  have hT (q : ((simplicialPL Y.hasPrincipalOrbitBundle).circleCell k).total) :
-      CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₁ τ hτ) k) q = q := by
-    rw [Hom.totalIso_cellHom_apply, triangulationCylinderι₁_shift_apply, zero_add]
-    exact Prod.ext (CategoryTheory.id_apply q.1) rfl
   refine EquivariantCellMap.ext fun p => ?_
-  have h := IsIso.hom_inv_id_apply
-    (CircleCell.Hom.totalIso (Hom.cellHom (triangulationCylinderι₁ τ hτ) k)) p
-  rw [hT p] at h
-  rw [pushforward_map_apply, h, triangulationCylinderι₁_spaceMap, ContinuousMap.coe_id,
+  rw [pushforward_map_apply, inv_totalIso_cellHom_triangulationCylinderι₁_apply τ hτ k p,
+    triangulationCylinderι₁_spaceMap, ContinuousMap.coe_id,
     Prod.map_id, id_eq, ofTriangulationCylinderOne_map]
   -- The two sides differ only in the index of `p`, which is
   -- `(Hom.base (triangulationCylinderι₁ τ hτ)).map k` on the left, `one k` by definition.
@@ -447,14 +434,22 @@ open scoped TensorProduct
 variable (R : Type w') [CommRing R]
 
 /-- The map of chains over `R` of the morphism over the end `0` of the cylinder data of the families
-of equivariant maps is the map of chains of the inclusion of the end `0`. -/
+of equivariant maps is the map of chains of the inclusion of the end `0`. It is a `simp` lemma that
+fires before `equivariantFamilyCylinderData_ψ₀` rewrites the morphism, since after that rewrite
+its morphism of bases is `MFSet.triangulationCylinderι₀ _` and
+`MFSet.Family.chainsPushforward_equivariantFamilyHomOver` no longer applies. -/
+@[simp↓]
 theorem chainsPushforward_equivariantFamilyCylinderData_ψ₀ :
     MFSet.Family.chainsPushforward R (equivariantFamilyCylinderData τ hτ X).ψ₀ =
       chainsPushforward X R (triangulationCylinderι₀ τ hτ) :=
   (rfl)
 
 /-- The map of chains over `R` of the morphism over the end `1` of the cylinder data of the families
-of equivariant maps is the map of chains of the inclusion of the end `1`. -/
+of equivariant maps is the map of chains of the inclusion of the end `1`. It is a `simp` lemma that
+fires before `equivariantFamilyCylinderData_ψ₁` rewrites the morphism, since after that rewrite
+its morphism of bases is `MFSet.triangulationCylinderι₁ _` and
+`MFSet.Family.chainsPushforward_equivariantFamilyHomOver` no longer applies. -/
+@[simp↓]
 theorem chainsPushforward_equivariantFamilyCylinderData_ψ₁ :
     MFSet.Family.chainsPushforward R (equivariantFamilyCylinderData τ hτ X).ψ₁ =
       chainsPushforward X R (triangulationCylinderι₁ τ hτ) :=
@@ -500,7 +495,9 @@ variable {τ hτ} in
 the restriction `triangulationCylinderι₁ τ hτ ≫ h` of `h` to the end `1`, is homotopic to the
 identity. It is the cylinder homotopy
 `SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` of the cylinder data
-`CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`. Such an
+`CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`; the
+construction adapts the field `homotopyInvHomId` of
+`SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`. Such an
 `h` exists when `Y` is saturated
 (`CircleMFSet.IsSaturated.exists_triangulationCylinder_retraction`); the homotopy does not ask
 for saturation. It plays the part, for the circle MF-sets of this library, of the homotopy given
@@ -529,9 +526,6 @@ theorem chainsToSimplicialPLHomotopy_hom {h : triangulationCylinder τ hτ ⟶ Y
       ((equivariantFamilyCylinderData τ hτ X).chainsCylinderHomotopy hτ R).hom i j ≫
         (chainsPushforward X R h).f j := by
   rw [chainsToSimplicialPLHomotopy, Homotopy.trans_hom, Homotopy.trans_hom, Homotopy.ofEq_hom,
-    Homotopy.ofEq_hom, Pi.zero_apply, Pi.zero_apply, zero_add, add_zero]
-  -- The components of `Homotopy.compRight` are those of the homotopy followed by the chain map,
-  -- by definition; Mathlib states no lemma for them.
-  rfl
+    Homotopy.ofEq_hom, Pi.zero_apply, Pi.zero_apply, zero_add, add_zero, Homotopy.compRight_hom]
 
 end SymplecticGeometry.CircleMFSet
