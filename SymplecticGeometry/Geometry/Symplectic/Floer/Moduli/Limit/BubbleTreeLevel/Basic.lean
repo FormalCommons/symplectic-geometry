@@ -241,6 +241,24 @@ theorem IsLevelOrNeckLimit.comp (h : S.IsLevelOrNeckLimit T U f φ Y v) {χ : �
   · exact .inr (.inl ⟨hn.comp hχ, hv⟩)
   · exact .inr (.inr ⟨i, j, hij, hp, hw, hi.comp hχ, hj.comp hχ, hv₁, hv₂⟩)
 
+/-- **A placement depends only on the points from some step on.** Along a subsequence `φ` that
+tends to `∞`, points `Y'` that eventually agree with placed points `Y` are placed, with the same
+limit `v`. -/
+theorem IsLevelOrNeckLimit.congr (h : S.IsLevelOrNeckLimit T U f φ Y v)
+    (hφ : Tendsto φ atTop atTop) {Y' : ℕ → ℝ × ℝ} (hY : Y =ᶠ[atTop] Y') :
+    S.IsLevelOrNeckLimit T U f φ Y' v := by
+  have hc (i : S.ι) : (fun n ↦ S.levelCoord i (φ n) (Y (φ n))) =ᶠ[atTop]
+      fun n ↦ S.levelCoord i (φ n) (Y' (φ n)) :=
+    (hφ.eventually hY).mono fun n hn ↦ congrArg (S.levelCoord i (φ n)) hn
+  have hc' (i : S.ι) : (fun n ↦ ‖S.levelCoord i (φ n) (Y (φ n))‖) =ᶠ[atTop]
+      fun n ↦ ‖S.levelCoord i (φ n) (Y' (φ n))‖ :=
+    (hc i).mono fun _ hn ↦ congrArg norm hn
+  rw [isLevelOrNeckLimit_iff] at h ⊢
+  rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hn, hv⟩ | ⟨i, j, hij, hp, hw, hi, hj, hv₁, hv₂⟩
+  · exact .inl ⟨i, q, hq, hi.congr' (hc i), hv⟩
+  · exact .inr (.inl ⟨hn.congr' (hc' _), hv⟩)
+  · exact .inr (.inr ⟨i, j, hij, hp, hw, hi.congr' (hc i), hj.congr' (hc' j), hv₁, hv₂⟩)
+
 /-- **Placements for the levels read along a subsequence.** Points placed by the levels
 `S.compStrictMono hχ hP` read along `χ`, at the steps `φ n`, are the points placed by `S` at the
 steps `χ (φ n)`. -/
