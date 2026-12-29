@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 
 /-!
@@ -424,6 +425,17 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (by ext; rfl) rfl)
   conv_rhs => rw [hs]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
+  -- compare the slice isomorphisms of `Y_J^s°` for its two charted structures: the preimages of
+  -- `D` and of `D'` in `Y_J^s°` agree by unfolding, and so do the normal coordinates
+  have hslice :=
+    hνJ.pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq k hν'
+      (by
+        rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
+        congr 1; omega)
+      (by
+        rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
+        congr 1; omega)
+      (Homeomorph.refl _) (Homeomorph.refl _) (fun _ ↦ rfl) (ContinuousLinearEquiv.refl ℝ _) rfl
   sorry
 
 end RestrictMap
