@@ -171,8 +171,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι, hιr⟩, hsame, hreg⟩ :=
-    H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA fA hA
-      SB fB hB hTu.w_of_parent_eq_some_root hy
+    H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
+      (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
+      (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)
+      (fun z ↦ (hA z).w_root) SB (fun z ↦ (hB z).isBalanced) (fun z ↦ (hB z).isAttached) fB
+      (fun z ↦ (hB z).isFullSubtreeEmbedding) (fun z ↦ (hB z).parent_root)
+      (fun z ↦ (hB z).w_root) hTu.w_of_parent_eq_some_root hy
       fun k ↦ (hV k).toIsStableAttached
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
