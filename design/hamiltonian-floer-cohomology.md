@@ -1914,7 +1914,9 @@ is the stable counterpart of `Orientation/UnstableTrivialization.lean`.
   the derivative over the box, which bounds `ε`, tends to `0` with the
   radius. If its proof does not give the bound, it is added in
   `Box/LambdaLemma.lean`;
-- `SymplecticGeometry.NegGradientBoxChart.tendsto_slope_of_broken`: let
+- `SymplecticGeometry.NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto`
+  (the graphs at every `t` are
+  `NegGradientBoxChart.exists_forall_eventually_map_range_prod_eq_of_tendsto`): let
   $w_n\to w_0$ with $w_0$ on the local stable disc, transit times
   $t_n\to\infty$ with $\varphi_{t_n}(w_n)\to x_0$ on the local unstable disc,
   and subspaces $V_n$ at $w_n$ that, read in `B`, converge to a complement
@@ -1930,12 +1932,12 @@ is the stable counterpart of `Orientation/UnstableTrivialization.lean`.
   unit times $N$; by continuity of the derivative of the flow in the
   point, the same holds below `L` at $\varphi_N(w_n)$ for large `n`, and
   `NegGradientBoxChart.mapsConeGraphs_of_flowBoxEstimates` keeps it for
-  the rest of the passage. For every $\delta>0$, a box of the same chart
-  with `ε` small makes the recursion end below $\delta$; the pieces of the
-  orbit before and after that box have bounded times, near the limit
-  orbits of $w_0$ and of $x_0$, as the passages of `Passage.lean` and
-  `Box/Confinement.lean` give, so continuity of the derivative of the
-  flow carries the bound to the exit of `B`.
+  the rest of the passage. Each unit step multiplies the stable coordinate
+  by at most `k < 1`, so after a fixed time the passage stays in a thin
+  slab around the unstable axis, where the slab estimates of the time-one
+  map give the recursion with an error as small as wanted
+  (`SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt`),
+  and the unit steps up to $t_n$ bring the slope below any $\delta>0$.
 
 **Step 3: orientations through the box, `Orientation/BoxPassage.lean`**
 (about 400 lines).
