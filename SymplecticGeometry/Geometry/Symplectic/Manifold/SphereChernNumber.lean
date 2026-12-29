@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ChernNumber.RiemannSphere
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.PullbackFiber
 import SymplecticGeometry.Topology.ContinuousMap.Defs
+import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.ComplexStructure
 
 /-!
 # The Chern homomorphism on the spherical class of a map of the Riemann sphere
@@ -34,7 +35,7 @@ clutching number on the standard sphere `TauCeti.riemannSphereSquare`. That clut
 the first Chern number of the pull-back over the Riemann sphere by
 `SymplecticGeometry.Bundle.chernNumber_pullback_eq_clutchingNumberHom`, and the pull-back of the
 complex bundle `(TM, J)` along `v` has the same first Chern class as the bundle of the
-pulled-back structure (`TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback`).
+pulled-back structure (`TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback_fiber`).
 
 ## References
 
@@ -74,7 +75,8 @@ theorem IsNondegenerate.chernHomologyHom_sphericalClass {σ : SmoothTwoForm I M}
     h.firstChernHom_eq_clutchingNumberHom G hJ ⊤,
     ← Bundle.chernNumber_pullback_eq_clutchingNumberHom, Bundle.chernNumber_def,
     Bundle.chernNumber_def, SmoothAlmostComplexStructure.pullbackComplexStructure_def,
-    Bundle.ContinuousComplexStructure.firstChernClass_pullback,
+    Bundle.ContinuousComplexStructure.firstChernClass_pullback_fiber G G,
+    ← ContinuousMap.ofClass_def,
     Bundle.firstChernClass_pullback_coe, ContinuousMap.ofClass_eq_self]
 
 end TauCeti.SmoothTwoForm

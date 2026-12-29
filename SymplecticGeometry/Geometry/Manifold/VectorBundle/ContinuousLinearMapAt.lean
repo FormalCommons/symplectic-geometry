@@ -144,8 +144,9 @@ theorem contDiffAt_continuousLinearEquiv_symm_apply_of_contMDiffAt {f : D → B}
   have hf : ∀ᶠ x in 𝓝 x₀, f x ∈ e.baseSet :=
     (contMDiffAt_totalSpace_iff.1 hs).1.continuousAt.eventually
       (FiberBundle.eventually_mem_baseSet_trivializationAt F V (f x₀))
-  have hinv := e.isInvertible_continuousLinearMapAt_comp (R := 𝕜)
-    (mem_baseSet_trivializationAt F V (f x₀)) (A x₀)
+  have hinv := (e.isInvertible_continuousLinearMapAt_comp_iff
+    (mem_baseSet_trivializationAt F V (f x₀)) (A := (A x₀ : G →L[𝕜] V (f x₀)))).2
+      ContinuousLinearMap.isInvertible_equiv
   refine ((hinv.contDiffAt_map_inverse.comp x₀
     (contDiffAt_continuousLinearMapAt_comp_of_contMDiffAt (L := fun x ↦ (A x : G →L[𝕜] V (f x)))
       hA)).clm_apply
