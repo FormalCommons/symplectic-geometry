@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnionOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorphOfEq
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
