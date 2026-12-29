@@ -63,6 +63,17 @@ Both sides map into a pushforward along `i`, so they agree once their stalk maps
 `∂M` do (`TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`); there the base change morphism
 is the identity on germs (`TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`), and
 the stalk form above gives the rest.
+Its adjoint form, for the isomorphism `SymplecticGeometry.orientationSheafBoundaryIso` from
+`i^* 𝔬_M` to `𝔬_∂M`, says that `i^*` of the isomorphism for `φ`, followed by
+`orientationSheafBoundaryIso` of `M`, is the identification `TopCat.Sheaf.pullbackCompIsoOfComm`
+of `i^* φ^*` with `(∂φ)^* i'^*`, then `(∂φ)^*` of `orientationSheafBoundaryIso` of `M'`, then
+the isomorphism for `∂φ` (`SymplecticGeometry.orientationSheafBoundaryIso_hom_naturality`). It
+follows by the adjunction between `i^*` and `i_*`, through the base change morphism and the unit
+of `i'^* ⊣ i'_*`
+(`pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app`
+in `TopCat.Sheaf`), as the slice sign theorem
+`IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryIso_hom`
+is derived from its pushforward form.
 
 For a homeomorphism `e : M ≃ₜ M'`, the germ statement for open embeddings reads with the
 transport `orientationSheafPushforwardIsoOfHomeomorph` on the side of `M` and the stalk
@@ -109,6 +120,8 @@ For a space charted on the model space `SymplecticGeometry.HalfSpaceOrSelf N` of
 * `orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap`:
   the boundary maps commute with `orientationSheafPullbackIsoOfIsLocalHomeomorph` for local
   homeomorphisms, as morphisms of sheaves.
+* `SymplecticGeometry.orientationSheafBoundaryIso_hom_naturality`: the same for
+  `orientationSheafBoundaryIso`, as morphisms of sheaves on `∂M`.
 
 ## References
 
@@ -467,6 +480,64 @@ theorem orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheaf
   refine (eq_whisker hS.symm _).trans ?_
   refine Eq.trans ?_ (whisker_eq _ (Iso.hom_inv_id_assoc _ _).symm)
   exact Category.assoc _ _ _
+
+/-- **The boundary isomorphism of orientation sheaves commutes with local homeomorphisms.** Let
+`φ : M → M'` be a local homeomorphism of Hausdorff spaces charted on the same half-space
+`{x | 0 ≤ f x}`, `∂φ : ∂M → ∂M'` its restriction to the boundaries
+(`IsLocalHomeomorph.restrictModelWithCornersBoundary`), and `i : ∂M → M`, `i' : ∂M' → M'` the
+inclusions, so that `i' ∘ ∂φ = φ ∘ i`. As morphisms of sheaves on `∂M` from `i^* φ^* 𝔬_M'` to
+`𝔬_∂M`, the inverse image along `i` of the isomorphism `φ^* 𝔬_M' ≅ 𝔬_M` of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`, followed by `orientationSheafBoundaryIso` of
+`M`, equals the identification `i^* φ^* ≅ (∂φ)^* i'^*` of that square
+(`TopCat.Sheaf.pullbackCompIsoOfComm`), followed by the inverse image along `∂φ` of
+`orientationSheafBoundaryIso` of `M'` and by the isomorphism `(∂φ)^* 𝔬_∂M' ≅ 𝔬_∂M`. There is no
+sign. This is the adjoint form of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap`. -/
+@[reassoc]
+theorem orientationSheafBoundaryIso_hom_naturality
+    (hn : Module.finrank ℝ E = n + 1) (φ : C(M, M')) (hφ : IsLocalHomeomorph φ) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) φ hφ).hom ≫
+      (orientationSheafBoundaryIso k M hf hn).hom =
+      (TopCat.Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
+          (hφ.ofHom_restrictModelWithCornersBoundary_comp_subtypeVal
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm).hom.app
+          (orientationSheaf k M' (f.halfSpaceModelWithCorners hf)) ≫
+        (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (hφ.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+              (f.halfSpaceModelWithCorners hf) rfl))).map
+          (orientationSheafBoundaryIso k M' hf hn).hom ≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          (hφ.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+            (f.halfSpaceModelWithCorners hf) rfl)
+          (hφ.isLocalHomeomorph_restrictModelWithCornersBoundary
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl)).hom := by
+  let I := f.halfSpaceModelWithCorners hf
+  have hsq := hφ.ofHom_restrictModelWithCornersBoundary_comp_subtypeVal I I rfl
+  -- compare the adjoint transposes under `i^* ⊣ i_*`
+  apply ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary M)))).homEquiv _ _).injective
+  -- the unit of `i'^* ⊣ i'_*` and the base change morphism give `pullbackCompIsoOfComm`
+  open TopCat.Sheaf in
+  have hu :=
+    pullback_map_pullbackPushforwardAdjunction_unit_app_comp_pullbackPushforwardBaseChange_app
+      (ModuleCat.{w} k) hsq (orientationSheaf k M' I)
+  rw [orientationSheafBoundaryIso_hom, orientationSheafBoundaryIso_hom,
+    ← Adjunction.homEquiv_naturality_left_symm, Equiv.apply_symm_apply,
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_comp_orientationSheafBoundaryMap,
+    Adjunction.homEquiv_unit, Functor.map_comp, Functor.map_comp, ← reassoc_of% hu]
+  -- the base change morphism at `i'^* 𝔬_M'` moves the inverse image of the boundary isomorphism
+  -- of `M'` past it, and the unit with that isomorphism gives back the boundary map of `M'`
+  have hbc := (TopCat.Sheaf.pullbackPushforwardBaseChange (ModuleCat.{w} k) hsq).naturality
+    (((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k)
+      (TopCat.ofHom (ContinuousMap.subtypeVal (I.boundary M')))).homEquiv _ _).symm
+      (orientationSheafBoundaryMap k M' hf hn))
+  simp only [Functor.comp_map] at hbc
+  rw [reassoc_of% hbc.symm, ← Functor.map_comp_assoc, ← Adjunction.homEquiv_unit,
+    Equiv.apply_symm_apply]
 
 /-- **The boundary map of the orientation sheaf commutes with homeomorphisms on germs at boundary
 points.** Let `e : M ≃ₜ M'` be a homeomorphism of Hausdorff spaces charted on the same half-space
