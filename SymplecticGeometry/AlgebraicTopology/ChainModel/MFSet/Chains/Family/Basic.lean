@@ -371,6 +371,20 @@ of the generator. There is no quotient by isomorphisms of cells. -/
 abbrev intChains (n : ℕ) : Type (max u v) :=
   DirectSum (F.Generator n) fun g => (Y.cell g.idx).orientation ⊤
 
+/-- The additive group of the chains of degree `n`: that of the direct sum, as an instance of its
+own. The `AddCommMonoid` instance below, the `ℤ`-module structure `AddCommGroup.toIntModule`,
+and the instances that `ModuleCat` carries on `ModuleCat.of ℤ (F.intChains n)` and on the
+modules of chains over a ring all come from it, so Lean sees that they agree without comparing
+the instances of the summands, which would unfold the cells. -/
+instance instAddCommGroupIntChains (n : ℕ) : AddCommGroup (F.intChains n) :=
+  inferInstanceAs (AddCommGroup (DirectSum _ _))
+
+/-- The additive monoid of the chains of degree `n`: the one of
+`SymplecticGeometry.MFSet.Family.instAddCommGroupIntChains`. Instance search finds it in place of
+`DirectSum.instAddCommMonoid`. -/
+instance instAddCommMonoidIntChains (n : ℕ) : AddCommMonoid (F.intChains n) :=
+  (instAddCommGroupIntChains (F := F) n).toAddCommMonoid
+
 open scoped Classical in
 /-- The inclusion of the summand of a generator into the chains of its degree. -/
 def intChainsLof {n : ℕ} (g : F.Generator n) :

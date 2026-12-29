@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Category.TopTriple
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Maps of triples of subsets, and maps into their inner pairs
@@ -132,8 +133,8 @@ variable {A' B' : Set Y} (h' : B' ⊆ A')
 `(X, A, B) ⟶ (Y, A', B')` from `TopTriple.ofSubset h` to `TopTriple.ofSubset h'`. -/
 def ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') :
     ofSubset h ⟶ ofSubset h' :=
-  homMk (TopCat.ofHom ⟨hB.restrict, f.hom.continuous.restrict hB⟩)
-    (TopCat.ofHom ⟨hA.restrict, f.hom.continuous.restrict hA⟩) f rfl rfl
+  homMk (TopCat.ofHom (f.hom.restrictMapsTo hB)) (TopCat.ofHom (f.hom.restrictMapsTo hA)) f
+    rfl rfl
 
 /-- On the total spaces, `TopTriple.ofSubsetMap h h' f hA hB` is `f`. -/
 @[simp]
