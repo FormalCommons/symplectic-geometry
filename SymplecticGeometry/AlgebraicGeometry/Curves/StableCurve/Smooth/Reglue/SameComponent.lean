@@ -37,7 +37,7 @@ nonzero `w` and `w'` on `v` give `ofHomogeneous w = ofHomogeneous w'`.
 The vectors of the marks on `v` at gluing parameters `0` are pairwise independent for marks with
 distinct projections (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero'`), and stay so near
 `((0, 0), x₀)` by continuity. So for `((σ, τ), x)` near `((0, 0), x₀)`, equal cross ratios of
-the regluing with an extra point at nonzero `w` and `w'` on the same component give proportional
+the regluing with an extra point at `w` and `w'` on the same component give proportional
 vectors (`TreeCurve.eventually_det_eq_zero_of_reglueMoveCrossRatios_eq`). The argument is that
 of `TreeCurve.eq_of_crossRatios_addMark_eq`, with the vectors of the marks for the moved branch
 matrices in place of the projections of the marks.
@@ -140,14 +140,14 @@ component give proportional vectors.** Let `C` be stable and let `y` be homogene
 of the special points such that two special points of one component with dependent coordinates
 are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`. For `((σ, τ), x)` near `((0, 0), x₀)`, where
 `x₀ j = y (inr (inr j))`: for every component `v`, points `z`, `z'` of `v` that are not special,
-and nonzero `w`, `w'`, if the cross ratios of the regluing with the extra point at `w` and at `w'`
+and any `w`, `w'`, if the cross ratios of the regluing with the extra point at `w` and at `w'`
 on `v` are equal, then `w'` and `w` are proportional. The neighbourhood does not depend on `v`,
 `z`, `z'`, `w` or `w'`. -/
 theorem eventually_det_eq_zero_of_reglueMoveCrossRatios_eq [Fintype K] [Fintype M]
     (hC : C.IsStable) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (v : C.V) {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
-        (hz' : z' ∉ C.marking.specialPoints v) {w w' : Fin 2 → ℂ}, w ≠ 0 → w' ≠ 0 →
+        (hz' : z' ∉ C.marking.specialPoints v) {w w' : Fin 2 → ℂ},
         C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w =
           C.reglueMoveCrossRatios hz' y Z p.1.1 p.1.2 p.2 w' →
         (Matrix.of ![w', w]).det = 0 := by
@@ -169,7 +169,12 @@ theorem eventually_det_eq_zero_of_reglueMoveCrossRatios_eq [Fintype K] [Fintype 
     simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
       branchMatrix_mul_one_fin_two] using
       C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ ((ht v).ne hkl)
-  filter_upwards [C.tendsto_prodMap_reglueMarks y hA] with p hp v z z' hz hz' w w' hw hw' h
+  filter_upwards [C.tendsto_prodMap_reglueMarks y hA] with p hp v z z' hz hz' w w' h
+  -- If `w` or `w'` is zero, a row of the matrix vanishes.
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [det_fin_two]
+  rcases eq_or_ne w' 0 with rfl | hw'
+  · simp [det_fin_two]
   rw [C.reglueMoveCrossRatios_congr hz' hz] at h
   have h' := congrFun h (t v).snocNone
   rw [C.reglueMoveCrossRatios_snocNone hz y Z p.1.1 p.1.2 p.2 hw (ht v) (hp v),
