@@ -36,6 +36,9 @@ be stable.
 
 ## Main definitions
 
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsTreeAt`: a tree of spheres at a
+  bubbling point of one chart of `L`, with an embedding of its levels, is a tree of `L` at that
+  point hanging from the root of a tree of bubble levels with spheres.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf`: a tree of
   bubble levels with spheres is the tree of spheres of `L` with its trees at the bubbling points.
 
@@ -51,6 +54,9 @@ be stable.
   root neck of such a tree, which
   `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
   (`ChildNeck.lean`) gives as that value of the root sphere, are values of the limit sphere.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsTreeAt.compStrictMono`: such a
+  tree at a bubbling point, read along a subsequence, is one of `L` taken along it, with the same
+  embedding.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.compStrictMono`:
   such a tree, with the same spheres, is still one of `L` taken along a subsequence
   (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`), with each tree at
@@ -234,6 +240,57 @@ theorem root_notMem_range_sumElim_sigma
 
 end Levels
 
+/-- **A tree of spheres of `L` at a bubbling point, with its embedding.** Let `S` be a tree of
+spheres at a point `z` of one chart of the `SphereBubbleTreeLimit` `L`, read through
+`c : ℂ → OnePoint ℂ` (the inclusion of `ℂ` for `L.affine`, `OnePoint.invChart.symm` for
+`L.atInfty`), and `f` an embedding of its levels into those of a rooted tree of bubble levels `T`,
+pinned at `0`, with spheres `u`. Then `S`, with `f`, is a tree of `L` at `z` hanging from the root
+of `T` at the point `p` of the affine chart when:
+
+* `S` is balanced for `η`, stable, and its spheres are attached to each other;
+* its root sphere takes at `∞` the value of `L.w₀` at the point `c z` of the Riemann sphere;
+* `f` makes `S` a full subtree of `T` with the spheres of `S` (`IsFullSubtreeEmbedding`);
+* `f` sends the root of `S` to a child of the root of `T` found at `p`.
+
+For `L.affine`, `p` is `z`; for `L.atInfty`, `p` is the point `1 / z` of the affine chart. -/
+structure IsTreeAt (L : SphereBubbleTreeLimit e δ η x v g) (T : BubbleLevelTree 0)
+    (u : T.ι → OnePoint ℂ → M) (c : ℂ → OnePoint ℂ) (p : ℝ × ℝ) {z : ℝ × ℝ} {m : ℝ}
+    (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+      (fun k y ↦ (x k).sphereMap (v k).property (g k (c (equivRealProdCLM.symm y))))
+      (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m)
+    (f : S.ι ↪ T.ι) : Prop where
+  /-- The tree is balanced for `η`. -/
+  isBalanced : S.IsBalanced η
+  /-- The tree is stable. -/
+  isStable : S.IsStable
+  /-- The spheres of the tree are attached to each other. -/
+  isAttached : S.IsAttached S.sphere
+  /-- The root sphere takes at `∞` the value of the limit sphere at the bubbling point. -/
+  sphere_root_infty : S.sphere S.root ∞ = L.w₀ (c (equivRealProdCLM.symm z))
+  /-- The tree is a full subtree of `T`, with its spheres. -/
+  isFullSubtreeEmbedding : T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f
+  /-- The root of the tree is sent to a child of the root of `T`. -/
+  parent_root : T.parent (f S.root) = some T.root
+  /-- The root of the tree is sent to a level found at `p`. -/
+  w_root : T.w (f S.root) = p
+
+/-- **A tree of `L` at a bubbling point stays one along a subsequence.** If `S`, with the
+embedding `f`, is a tree of `L` at a bubbling point (`IsTreeAt`), then `S` read along a strictly
+increasing `χ` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), with the same
+embedding, is one of `L` taken along `χ` (`SphereBubbleTreeLimit.compStrictMono`). -/
+theorem IsTreeAt.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g} {T : BubbleLevelTree 0}
+    {u : T.ι → OnePoint ℂ → M} {c : ℂ → OnePoint ℂ} {p z : ℝ × ℝ} {m : ℝ}
+    {S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+      (fun k y ↦ (x k).sphereMap (v k).property (g k (c (equivRealProdCLM.symm y))))
+      (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m}
+    {f : S.ι ↪ T.ι} (h : L.IsTreeAt T u c p S f) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
+    (L.compStrictMono hχ).IsTreeAt T u c p
+      (S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)) f := by
+  obtain ⟨hb', hs', ha', hr'⟩ := S.isBalanced_and_isStable_and_isAttached_compStrictMono hχ
+    (IsConvergentRoot.comp_strictMono hχ) h.isBalanced h.isStable h.isAttached
+  exact ⟨hb', hs', ha', (congrFun hr' ∞).trans h.sphere_root_infty, h.isFullSubtreeEmbedding,
+    h.parent_root, h.w_root⟩
+
 /-- A rooted tree of bubble levels `T`, pinned at `0`, with spheres `u a` of its levels, is a tree
 of spheres of the `SphereBubbleTreeLimit` `L` with its trees at the bubbling points when:
 
@@ -245,14 +302,12 @@ of spheres of the `SphereBubbleTreeLimit` `L` with its trees at the bubbling poi
 * every child of the root is found at a bubbling point `z` of `L.affine` with `|z| < L.r`, or at
   the point `1 / z` of the affine chart for a bubbling point `z` of `L.atInfty` with
   `|z| < L.r⁻¹`;
-* every bubbling point `z` of `L.affine` with `|z| < L.r` carries a balanced, stable tree of
-  spheres `S`, attached to each other, whose root sphere takes at `∞` the value of `L.w₀` at `z`,
-  and which is a full subtree of `T` with the spheres of `S` (`IsFullSubtreeEmbedding`), by an
-  embedding `f` of its levels that sends the root of `S` to a child of the root of `T` found at
-  `z`;
-* likewise every bubbling point `z` of `L.atInfty` with `|z| < L.r⁻¹`, whose root sphere takes at
-  `∞` the value of `L.w₀` at the point `OnePoint.invChart.symm z`, and whose tree hangs from the
-  root of `T` at the point `1 / z` of the affine chart.
+* every bubbling point `z` of `L.affine` with `|z| < L.r` carries a tree of spheres `S` with an
+  embedding `f` of its levels into those of `T` that is a tree of `L` at `z` hanging from the
+  root of `T` at `z` (`IsTreeAt`, for the inclusion of `ℂ` in the Riemann sphere);
+* likewise every bubbling point `z` of `L.atInfty` with `|z| < L.r⁻¹`, for the chart
+  `OnePoint.invChart.symm`, its tree hanging from the root of `T` at the point `1 / z` of the
+  affine chart.
 
 Each `S`, with `L.affine` or `L.atInfty`, is in the form that
 `Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some` takes, with the
@@ -284,29 +339,21 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
   w_of_parent_eq_some_root (c : T.ι) : T.parent c = some T.root →
     (∃ z ∈ L.affine.bubblingZ, T.w c = z) ∨
       ∃ z ∈ L.atInfty.bubblingZ, T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹
-  /-- Every bubbling point `z` of the affine chart in the disc of radius `L.r` carries a balanced,
-  stable tree of attached spheres, a full subtree of `T` hanging from the root at `z`. -/
+  /-- Every bubbling point `z` of the affine chart in the disc of radius `L.r` carries a tree of
+  `L` at `z`, hanging from the root of `T` at `z`. -/
   exists_affine (z : ℝ × ℝ) : z ∈ L.affine.bubblingZ →
-    ∃ S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+    ∃ (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
         (fun k y ↦ (x k).sphereMap (v k).property (g k (equivRealProdCLM.symm y)))
-        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z),
-      S.IsBalanced η ∧ S.IsStable ∧ S.IsAttached S.sphere ∧
-      S.sphere S.root ∞ = L.w₀ (equivRealProdCLM.symm z) ∧
-      ∃ f : S.ι ↪ T.ι, T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f ∧
-        T.parent (f S.root) = some T.root ∧ T.w (f S.root) = z
-  /-- Every bubbling point `z` of the chart at `∞` in the disc of radius `L.r⁻¹` carries a
-  balanced, stable tree of attached spheres, a full subtree of `T` hanging from the root at the
-  point `1 / z` of the affine chart. -/
+        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.affine.m z)) (f : S.ι ↪ T.ι),
+      L.IsTreeAt T u (↑) z S f
+  /-- Every bubbling point `z` of the chart at `∞` in the disc of radius `L.r⁻¹` carries a tree of
+  `L` at `z`, hanging from the root of `T` at the point `1 / z` of the affine chart. -/
   exists_atInfty (z : ℝ × ℝ) : z ∈ L.atInfty.bubblingZ →
-    ∃ S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
+    ∃ (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
         (fun k y ↦ (x k).sphereMap (v k).property
           (g k (OnePoint.invChart.symm (equivRealProdCLM.symm y))))
-        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z),
-      S.IsBalanced η ∧ S.IsStable ∧ S.IsAttached S.sphere ∧
-      S.sphere S.root ∞ = L.w₀ (OnePoint.invChart.symm (equivRealProdCLM.symm z)) ∧
-      ∃ f : S.ι ↪ T.ι, T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f ∧
-        T.parent (f S.root) = some T.root ∧
-        T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹
+        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (L.atInfty.m z)) (f : S.ι ↪ T.ι),
+      L.IsTreeAt T u OnePoint.invChart.symm (equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) S f
 
 /-- **A tree of spheres of `L` stays one along a subsequence.** If `T`, with the spheres `u`, is a
 tree of spheres of `L` with its trees at the bubbling points, then it is one of `L` taken along a
@@ -330,19 +377,13 @@ theorem IsBubbleLevelTreeOf.compStrictMono {L : SphereBubbleTreeLimit e δ η x 
   exists_affine z hz := by
     simp only [compStrictMono_b₀, compStrictMono_w₀, compStrictMono_r, compStrictMono_affine,
       ChartBubbleTreeLimit.compStrictMono_bubblingZ, ChartBubbleTreeLimit.compStrictMono_m] at hz ⊢
-    obtain ⟨S, hb, hs, ha, hr, f, hf, hfr, hfw⟩ := hT.exists_affine z hz
-    have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
-    obtain ⟨hb', hs', ha', hr'⟩ :=
-      S.isBalanced_and_isStable_and_isAttached_compStrictMono hχ hP hb hs ha
-    exact ⟨S.compStrictMono hχ hP, hb', hs', ha', (congrFun hr' ∞).trans hr, f, hf, hfr, hfw⟩
+    obtain ⟨S, f, h⟩ := hT.exists_affine z hz
+    exact ⟨S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ), f, h.compStrictMono hχ⟩
   exists_atInfty z hz := by
     simp only [compStrictMono_b₀, compStrictMono_w₀, compStrictMono_r, compStrictMono_atInfty,
       ChartBubbleTreeLimit.compStrictMono_bubblingZ, ChartBubbleTreeLimit.compStrictMono_m] at hz ⊢
-    obtain ⟨S, hb, hs, ha, hr, f, hf, hfr, hfw⟩ := hT.exists_atInfty z hz
-    have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
-    obtain ⟨hb', hs', ha', hr'⟩ :=
-      S.isBalanced_and_isStable_and_isAttached_compStrictMono hχ hP hb hs ha
-    exact ⟨S.compStrictMono hχ hP, hb', hs', ha', (congrFun hr' ∞).trans hr, f, hf, hfr, hfw⟩
+    obtain ⟨S, f, h⟩ := hT.exists_atInfty z hz
+    exact ⟨S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ), f, h.compStrictMono hχ⟩
 
 /-- **The tree of spheres of a sphere component's limit, with its trees at the bubbling points.**
 Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a rooted tree of bubble
@@ -431,13 +472,13 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     · exact .inr ⟨z.val, z.property, (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hzA
     have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inl ⟨z, hzA⟩))
-    exact ⟨SA ⟨z, hzA⟩, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, _, h,
+    exact ⟨SA ⟨z, hzA⟩, _, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, h,
       (BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
       (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hzB
     have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inr ⟨z, hzB⟩))
-    exact ⟨SB ⟨z, hzB⟩, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, _, h,
+    exact ⟨SB ⟨z, hzB⟩, _, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, h,
       (BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
       (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩

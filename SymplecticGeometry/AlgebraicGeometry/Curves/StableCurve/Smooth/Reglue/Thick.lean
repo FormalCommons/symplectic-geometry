@@ -161,7 +161,7 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
       · subst hes
         exact mt hd.2 h₀
       · exact hn e he hes
-    obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+    obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
     rw [C.reglueMove_eq_mkD hC hz hns,
       C.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode hv hz y hdet σ τ x h₀ h₁]
 
@@ -187,22 +187,15 @@ theorem eventually_branchCoord_apply_one_ne_zero {f : C.Flag} {s : Bool}
     ∀ᶠ p in 𝓝 (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
         w₀),
       C.branchCoord Z p.1.1.1 (f, s) p.2 1 ≠ 0 := by
-  -- At the base point, `a = C.branchCoord Z 0 (f, s) w₀` has `a 0 = 0` and `a ≠ 0`, so `a 1 ≠ 0`.
+  -- At the base point the first coordinate of `w₀` vanishes, so the second does not.
   let F : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) →
       ℂ := fun p ↦ C.branchCoord Z p.1.1.1 (f, s) p.2 1
   have hc : Continuous F := by fun_prop
-  refine hc.continuousAt.eventually_ne fun h1 ↦ ?_
-  have h0 : C.branchCoord Z 0 (f, s) w₀ 0 = 0 := by
-    refine (C.branchCoord_apply_zero_eq_zero_iff Z 0 (f, s) w₀).2 ?_
-    rw [Pi.zero_apply]
-    exact hZ (f, s) ▸ hd₀
-  simp only [F, Prod.fst_zero] at h1
-  have ha : C.branchCoord Z 0 (f, s) w₀ = 0 := by
-    ext i
-    fin_cases i
-    · exact h0
-    · exact h1
-  exact C.branchCoord_ne_zero Z 0 (f, s) hdet hw₀ ha
+  refine hc.continuousAt.eventually_ne ?_
+  simp only [F, Prod.fst_zero]
+  refine C.branchCoord_apply_one_ne_zero_of_det_eq_zero Z 0 (f, s) hdet hw₀ ?_
+  rw [Pi.zero_apply]
+  exact hZ (f, s) ▸ hd₀
 
 include hy hZ in
 /-- **Near the flag point of a branch, the regluing with an extra point on the thick domain.** Let

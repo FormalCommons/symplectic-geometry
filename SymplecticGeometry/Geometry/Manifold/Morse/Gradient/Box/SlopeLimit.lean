@@ -24,7 +24,7 @@ for large `n`, the derivative of every time-`s` map, `s ∈ [0, tₙ]`, at `wₙ
 `τₙ` onto the graph of a linear map `B.unstable →L[ℝ] B.stable`, and that there is a time `N`
 after which that linear map has norm at most `L`. Here `L > 0` is any slope bound such that, on
 small boxes, the derivatives of the time maps carry graphs of slope at most `L` onto graphs of
-slope at most `L`; `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs` gives
+slope at most `L`; `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mapsConeGraphs` gives
 such bounds.
 
 ## Main results
@@ -73,7 +73,7 @@ negative gradient flow. Let `L > 0` be a slope bound such that, for every small 
 derivative at `B.addL x` of every time map `q ∘ φ t ∘ q.symm`, `t ≥ 0`, where the orbit
 `φ u (B.read x)`, `u ∈ [0, t]`, stays in the source of `q` with readings in the open box of
 radius `δ`, read in `B.stable × B.unstable`, maps the graph of every linear map of norm at most
-`L` onto the graph of one of norm at most `L`, as `exists_forall_mapsConeGraphs` gives. Then for
+`L` onto the graph of one of norm at most `L`, as `eventually_forall_mapsConeGraphs` gives. Then for
 every small `δ > 0` the following holds. Let `wₙ → w₀` in `B.stable × B.unstable`, with
 `B.addL w₀` in the target of `q`, the orbit `φ u (B.read w₀)`, `u ≥ 0`, in the source of `q`
 with readings in the open box of radius `δ` and on its stable axis, and, for large `n`, the orbit
