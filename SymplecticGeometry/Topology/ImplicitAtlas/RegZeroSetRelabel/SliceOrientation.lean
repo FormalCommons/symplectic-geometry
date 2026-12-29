@@ -30,7 +30,7 @@ isomorphism of `𝒜` at `h'` is the isomorphism of the relabelling at `h` follo
 of the comparison at `I`.
 
 The proof unfolds the isomorphisms (`regZeroSetSliceOrientationIso_hom`,
-`regZeroSetRelabelTwistedOrientationIso_hom`) and applies the general transport lemma
+`regZeroSetRelabelTwistedOrientationIso_inv`) and applies the general transport lemma
 `TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport`
 (`SymplecticGeometry.Topology.Sheaves.Pullback.Transport`). Its two hypotheses are the
 compatibility of the slice comparison with relabelling,
