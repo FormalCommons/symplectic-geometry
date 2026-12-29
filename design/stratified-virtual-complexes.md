@@ -177,8 +177,7 @@ part adds these.
   with $\dim t=\dim s+1$, $Y_I^s$ lies in $\partial Y_I^t$, a manifold of
   the same dimension $\dim s+m_I$ with empty boundary, in which the interior
   $Y_I^s\setminus\partial Y_I^s$ is open (Tau Ceti's
-  `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`, for the
-  stratification of $\partial Y_I^t$ by `Iio t`). A manifold `(Y, B)` of
+  `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`). A manifold `(Y, B)` of
   dimension `n` inside a manifold `N` of dimension `n` without boundary,
   with `Y ∖ B` open in `N`, has a restriction map
   `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` from the
@@ -189,14 +188,15 @@ part adds these.
   `orientationSheafPullbackIsoOfIsLocalHomeomorph`), which lands in the
   orientation sheaf of `Y` as `orientationSheaf_def` writes it.
   At points of `Y ∖ B` it is an isomorphism on stalks. The boundary map of
-  Pardon's square on $Y_I^s$ is `σ.regStratumBoundaryMap I hst`: the
+  Pardon's square on $Y_I^s$ is `σ.regStratumBoundaryMap I k hst hdim`: read
+  through the factorization of $Y_I^s\to Y_I^t$ by $\partial Y_I^t$, the
   inverse image along $Y_I^s\to\partial Y_I^t$ of
   `orientationSheafBoundaryIso` of $Y_I^t$, followed by
   `orientationSheafRestrictMap`. `normalIso_coboundary` says that
   `normalIso I s` is the composite of `ihom` of the coboundary
   (identifying the sources over $k\otimes\mathfrak o_s$ and
   $k\otimes\mathfrak o_t$), the inverse image of `normalIso I t` along
-  $Y_I^s\to Y_I^t$, and `regStratumBoundaryMap I hst`; so only the boundary
+  $Y_I^s\to Y_I^t$, and `regStratumBoundaryMap I k hst hdim`; so only the boundary
   map, not its inverse, enters the statement.
 - **Compatibility with the footprint maps.** The footprint map $\psi_{IJ}$
   is defined on the zero set of $s_{J\setminus I}$ in $X_J$; on the regular
@@ -371,7 +371,7 @@ Under `Topology/ImplicitAtlas/`:
   `dim t = dim s + 1`, `regStratumIic_subset_regStratumIio`,
   `isOpen_regStratumIic_diff_regStratumIio` (the interior of the closed
   stratum of `s` is open in the boundary of that of `t`) and
-  `regStratumBoundaryMap I hst`, the boundary map of Pardon's square.
+  `regStratumBoundaryMap I k hst hdim`, the boundary map of Pardon's square.
 - `CellLike/SliceOrientation.lean`. For `h : I ⊆ J`:
   `σ.regStratumSlice h s`, the part of `regLocusSlice h` in
   `σ.regStratumIic J s`, the preimage of `σ.regStratumIic I s` under
