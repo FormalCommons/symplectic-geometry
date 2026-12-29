@@ -153,8 +153,8 @@ theorem apply_eq_zero_of_mem_maxGenEigenspace
     (hμν : μ + ν ≠ 1) {v w : V} (hv : v ∈ A.maxGenEigenspace μ) (hw : w ∈ A.maxGenEigenspace ν) :
     ω v w = 0 := by
   refine apply_eq_zero_of_mem_spectralSubspace hA (S := {(μ : ℂ)}) (T := {(ν : ℂ)})
-    (fun z hz h => hμν ?_) (Module.End.maxGenEigenspace_le_spectralSubspace rfl hv)
-    (Module.End.maxGenEigenspace_le_spectralSubspace rfl hw)
+    (fun z hz h => hμν ?_) (LinearMap.maxGenEigenspace_le_spectralSubspace rfl hv)
+    (LinearMap.maxGenEigenspace_le_spectralSubspace rfl hw)
   rw [Set.mem_singleton_iff] at hz h
   subst hz
   exact_mod_cast (by linear_combination -h : (μ : ℂ) + ν = 1)
@@ -169,7 +169,7 @@ theorem nondegenerate_domRestrict₁₂_spectralSubspace [FiniteDimensional ℝ 
       (A.spectralSubspace ((fun z => 1 - z) ⁻¹' S))).Nondegenerate := by
   have h := (isAdjointPair_one_sub ω hA).nondegenerate_domRestrict₁₂_spectralSubspace
     ω.nondegenerate hS
-  rwa [← one_smul ℝ (1 : Module.End ℝ V), Module.End.spectralSubspace_smul_one_sub,
+  rwa [← one_smul ℝ (1 : Module.End ℝ V), LinearMap.spectralSubspace_smul_one_sub,
     Complex.ofReal_one] at h
 
 /-- If `A - ½ • 1` lies in the symplectic Lie algebra of `ω`, then the spectral subspace of `A`
@@ -259,7 +259,7 @@ theorem spectralSubspace_re_eq_one_eq_bot
   have h := nondegenerate_domRestrict₁₂_spectralSubspace hA (S := {z | z.re = 1})
     fun z hz => by simpa using hz
   rw [show (fun z : ℂ => 1 - z) ⁻¹' {z | z.re = 1} = {z | z.re = 0} by ext; simp,
-    Module.End.spectralSubspace_re_eq_zero_eq_bot hhyp] at h
+    LinearMap.spectralSubspace_re_eq_zero_eq_bot hhyp] at h
   refine eq_bot_iff.2 fun v hv => ?_
   have := h.1 ⟨v, hv⟩ fun w => by
     rw [Subsingleton.elim w 0, map_zero]
@@ -275,13 +275,13 @@ theorem isInternal_spectralSubspace_re
     DirectSum.IsInternal ![A.spectralSubspace {z | z.re < 0},
       A.spectralSubspace {z | z.re ∈ Set.Ioo 0 1}, A.spectralSubspace {z | 1 < z.re}] := by
   have hN : A.spectralSubspace {z | z.re ≤ 0} = A.spectralSubspace {z | z.re < 0} := by
-    rw [← Module.End.spectralSubspace_union_of_eq_bot (S := {z | z.re < 0})
+    rw [← LinearMap.spectralSubspace_union_of_eq_bot (S := {z | z.re < 0})
         (fun z hz => by simpa using hz)
-        (Module.End.spectralSubspace_re_eq_zero_eq_bot hhyp)]
+        (LinearMap.spectralSubspace_re_eq_zero_eq_bot hhyp)]
     congr 1
     ext; simp [le_iff_lt_or_eq]
   have hP : A.spectralSubspace {z | 1 ≤ z.re} = A.spectralSubspace {z | 1 < z.re} := by
-    rw [← Module.End.spectralSubspace_union_of_eq_bot (S := {z | 1 < z.re})
+    rw [← LinearMap.spectralSubspace_union_of_eq_bot (S := {z | 1 < z.re})
         (fun z hz => by simpa using hz)
         (spectralSubspace_re_eq_one_eq_bot hA hhyp)]
     congr 1
@@ -343,7 +343,7 @@ theorem IsSymplectomorphism.conj_mem_hyperbolicLiouvilleEnds {Φ : V ≃ₗ[ℝ]
   exact mem_hyperbolicLiouvilleEnds_iff.2
     ⟨hΦ.conj_sub_smul_one_mem_skewAdjointLieSubalgebra hskew,
     Φ.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul hhyp,
-    by rw [Module.End.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]⟩
+    by rw [LinearMap.spectralSubspace_conj, LinearEquiv.finrank_map_eq, hk]⟩
 
 /-- Conjugation by a linear symplectomorphism `Φ` from `ω` to `ω'` maps the hyperbolic linear
 Liouville fields of index `k` of `ω` onto those of `ω'`: `Φ ∘ A ∘ Φ⁻¹` is one for `ω'` if and
