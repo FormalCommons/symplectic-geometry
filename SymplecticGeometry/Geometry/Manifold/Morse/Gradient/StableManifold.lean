@@ -267,9 +267,7 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
     obtain ⟨δ, hδ, hδS⟩ := hδS
     -- `S` is a neighbourhood of `a`, so the forward orbits of the points of the stable set close
     -- enough to `a` stay in `S`.
-    have hSa : S ∈ 𝓝 a := mem_of_superset ((chartBall 𝓘(ℝ, E) a δ).isOpen.mem_nhds
-      ((mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).2
-        ⟨mem_centeredExtChartAt_source _ a, by simp [hδ]⟩)) fun _ hy ↦
+    have hSa : S ∈ 𝓝 a := mem_of_superset (chartBall_mem_nhds 𝓘(ℝ, E) a hδ) fun _ hy ↦
       ((mem_chartBall_iff_norm_centeredExtChartAt_lt _ _).1 hy).elim (hδS _)
     obtain ⟨η₀, hη₀, -, hη₀S⟩ := exists_ball_mapsTo_centeredExtChartAt_symm 𝓘(ℝ, E) a
       (eventually_forall_negGradientFlow_mem_of_mem_stableSet g hf ha.mem_criticalPoints
