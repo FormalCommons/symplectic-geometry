@@ -266,7 +266,7 @@ theorem ext {f g : Hom Y Z} (hmap : ∀ i, f.map i = g.map i)
 protected def id (Y : MFSet.{u}) : Hom Y Y where
   map i := i
   iso i := 𝟙 (Y.cell i)
-  map_faceIdx i s := by rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  map_faceIdx i s := by rw [PLCell.id_idxIso_apply]
   faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 
 /-- The composite of morphisms of MF-sets: the composite of the maps of indices, with the
@@ -344,7 +344,7 @@ theorem id_iso_idxIso_apply (Y : MFSet.{u}) (i : Y.ι) (t : (Y.cell i).Idx) :
   -- The isomorphism of cells of `𝟙 Y` at `i` is `𝟙 (Y.cell i)` by `MFSet.id_iso`, up to the
   -- type of its target, which `MFSet.id_map` reduces.
   change PLCell.Iso.idxIso (𝟙 (Y.cell i)) t = t
-  rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  rw [PLCell.id_idxIso_apply]
 
 /-- The isomorphism of cells of the identity of an MF-set fixes each point of each cell. It is not
 a `simp` lemma, since `simp` rewrites the isomorphism `(𝟙 Y).iso i` by `id_iso` before it reaches

@@ -624,7 +624,7 @@ def simplicialToSimplicialPLBase : (simplicial hE).base ⟶ (simplicialPL hE).ba
   map i := ⟨i.1, Quotient.mk _ (simplicialLift hE i.1.down i.2)⟩
   iso i := 𝟙 ((simplicial hE).base.cell i)
   map_faceIdx i s := by
-    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+    rw [PLCell.id_idxIso_apply]
     exact congrArg (Sigma.mk _) (mk_simplicialLift_singularFace hE i.1.down i.2 s)
   faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 
@@ -728,7 +728,7 @@ def simplicialPLMapBase : (simplicialPL hE).base ⟶ (simplicialPL hF).base wher
   map i := ⟨i.1, plShiftMap φ hφ i.2⟩
   iso i := 𝟙 ((simplicialPL hE).base.cell i)
   map_faceIdx i s := by
-    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+    rw [PLCell.id_idxIso_apply]
     exact congrArg (Sigma.mk _) (plShiftFace_plShiftMap φ hφ i.2 s).symm
   faceIso_comp_iso i s := by simp [PLCell.Iso.face_id]
 
