@@ -61,7 +61,8 @@ fields of `TauCeti.ImplicitAtlas.Core` are transferred to these data: the contin
 equivariance of the Kuranishi maps, the invariance of the regular loci under the actions, the
 freeness of the actions of the forgotten groups over the regular loci, the compatibilities of the
 footprint maps with the Kuranishi maps, with the identities, with each other and with the actions,
-their images, and the regularity of the points whose footprint is regular.
+their images, the intersections and preimages of those images, and the regularity of the points
+whose footprint is regular.
 The relabelled actions are the actions of the images through Tau Ceti's
 `MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`).
 
@@ -340,6 +341,31 @@ theorem range_unfoldableFootprintMap (h : S ⊆ T) :
       range (footprintMap (Jfam := Jfam) (β := β) (Finset.map_subset_map.2 h)) := by
   rw [unfoldableFootprintMap_def]
   exact (Homeomorph.setCongr _).surjective.range_comp _
+
+/-- **The intersection of the images of two footprint maps of the atlas** for `S ⊆ T₁` and
+`S ⊆ T₂` is the image of the footprint map of the atlas for `S ⊆ T₁ ∪ T₂`
+(`range_footprintMap_inter`, with `Finset.map_union`). This is the form of the field
+`TauCeti.ImplicitAtlas.Core.range_footprintMap_inter`. -/
+theorem range_unfoldableFootprintMap_inter [DecidableEq (UnfoldableDatum I M 𝒰)]
+    {T₁ T₂ : Finset (UnfoldableDatum I M 𝒰)} (h₁ : S ⊆ T₁) (h₂ : S ⊆ T₂) :
+    range (unfoldableFootprintMap (Jfam := Jfam) (β := β) h₁) ∩
+        range (unfoldableFootprintMap h₂) =
+      range (unfoldableFootprintMap (h₁.trans (Finset.subset_union_left (s₂ := T₂)))) := by
+  classical
+  simp only [range_unfoldableFootprintMap]
+  rw [range_footprintMap_inter]
+  exact range_footprintMap_eq_of_eq _ _ (Finset.map_union T₁ T₂).symm
+
+/-- **The preimage of the image of a footprint map of the atlas**: for `S ⊆ T ⊆ U` and a point
+`c` of the zero set of the Kuranishi maps of the atlas of the data of `T \ S`, the image of `c`
+under the footprint map of the atlas for `S ⊆ T` lies in the image of that for `S ⊆ U` exactly
+when `c` lies in the image of that for `T ⊆ U` (`footprintMap_mem_range_iff`). This is the form
+of the field `TauCeti.ImplicitAtlas.Core.footprintMap_mem_range_iff`. -/
+theorem unfoldableFootprintMap_mem_range_iff (hST : S ⊆ T) (hTU : T ⊆ U) (c : 𝒵[Jfam, β] S T) :
+    unfoldableFootprintMap hST c ∈ range (unfoldableFootprintMap (hST.trans hTU)) ↔
+      c.val ∈ range (unfoldableFootprintMap hTU) := by
+  simp only [range_unfoldableFootprintMap, unfoldableFootprintMap_apply]
+  exact footprintMap_mem_range_iff _ _ ⟨c.val, _⟩
 
 /-- **Regularity pulls back along the footprint maps of the atlas**: a point of the zero set of the
 Kuranishi maps of the data of `T \ S` whose image under the footprint map of the atlas is in the
