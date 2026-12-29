@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Compose
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 public import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Closed
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Topology.Sheaves.KSheaf.ToPresheaf
@@ -296,19 +297,16 @@ theorem orientationLineCrossKPresheafHomOf_app_apply (K : Compacts W)
 
 end SupportMap
 
-omit [NormedSpace ℝ F] [FiniteDimensional ℝ F] in
 /-- The pullback along the zero section `z : y ↦ (0, y)` of the local homology K-presheaf of
 `F × Y` in degree `n` is the local homology of `F × Y` along the support map `K ↦ {0} × K` on
 `Y`. -/
-theorem pullback_obj_localHomologyKPresheaf_zeroSectionProd (n : ℕ) :
-    (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj
-        (localHomologyKPresheaf (ModuleCat.of k k) (F × Y) n) =
+theorem pullback_obj_localHomologyKPresheaf_zeroSectionProd {A : Type*} [Category* A]
+    [HasCoproducts.{w} A] [Abelian A] (R : A) (F : Type w) [Zero F] [TopologicalSpace F]
+    (n : ℕ) :
+    (TopCat.KPresheaf.pullback (zeroSectionProd F Y)).obj (localHomologyKPresheaf R (F × Y) n) =
       (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of Y))).monotone.functor.op ⋙
-        localHomologyFunctor (ModuleCat.of k k) (F × Y) n := by
-  rw [← coeOrderHom_comp_map_zeroSectionProd]
-  -- Both sides take `K` to `Hₙ(F × Y, F × Y ∖ z(K))`, with the restrictions as maps, by the
-  -- definitions of `localHomologyKPresheaf`, of the pullback and of `Compacts.coeOrderHom`.
-  rfl
+        localHomologyFunctor R (F × Y) n := by
+  rw [pullback_obj_localHomologyKPresheaf, coeOrderHom_comp_map_zeroSectionProd]
 
 /-- **`orientationLineCrossKPresheafHom` is `orientationLineCrossKPresheafHomOf` along
 `Compacts.coeOrderHom`**, once its target, the pullback along the zero section `z`, is read as the
@@ -317,7 +315,8 @@ local homology along the support map `K ↦ {0} × K`, which is `K ↦ z(K)`
 theorem orientationLineCrossKPresheafHom_comp_eqToHom :
     orientationLineCrossKPresheafHom k F Y a ≫
         eqToHom (congrArg (· ⋙ ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (pullback_obj_localHomologyKPresheaf_zeroSectionProd k F Y (finrank ℝ F + a))) =
+          (pullback_obj_localHomologyKPresheaf_zeroSectionProd Y (ModuleCat.of k k) F
+            (finrank ℝ F + a))) =
       orientationLineCrossKPresheafHomOf k F Y a (Compacts.coeOrderHom (TopCat.of Y)) := by
   ext ⟨K⟩ : 2
   rw [NatTrans.comp_app, eqToHom_app]
