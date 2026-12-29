@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.Ba
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GluingChart
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Smoothing.Centered
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
@@ -26,9 +27,10 @@ special points:
 * the point with coordinate `u` at the branch `e` is `ofHomogeneous (Z e *ᵥ ![u, 1])` on the
   component of `e` (`StableCurve.genusZeroChart_pt_eq`);
 * the vectors `y`, with `y (inl e) = Z e *ᵥ ![0, 1]` at the flag points and the standard
-  homogeneous coordinates `toHomogeneous` at the marks, are coordinates of the special points:
-  two special points of one component with dependent vectors are equal
-  (`StableCurve.genusZeroSpecialVector_eq_of_det_eq_zero`). With
+  homogeneous coordinates `toHomogeneous` at the marks, give the positions of the special points
+  (`StableCurve.ofHomogeneous_genusZeroSpecialVector`), so two special points of one component
+  with dependent vectors are equal (`StableCurve.eq_of_det_genusZeroSpecialVector_eq_zero`, from
+  `TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq`). With
   `StableCurve.genusZeroSpecialVector_inl`, these are the hypotheses of
   `TreeCurve.markVector_branchMatrix_zero_ne_zero`;
 * the condition on the closed discs of radius `2` of `ζ`, its fields `pairwise_disjoint` and
@@ -45,7 +47,7 @@ special points:
 ## Main results
 
 * `SymplecticGeometry.StableCurve.genusZeroChart_pt_eq`: the point dictionary.
-* `SymplecticGeometry.StableCurve.genusZeroSpecialVector_eq_of_det_eq_zero`: special points of
+* `SymplecticGeometry.StableCurve.eq_of_det_genusZeroSpecialVector_eq_zero`: special points of
   one component with dependent vectors are equal.
 * `SymplecticGeometry.StableCurve.radiusTwoDiscs_genusZeroMobiusMatrix`: the discs of radius `2`
   of `ζ` satisfy `TreeCurve.RadiusTwoDiscs`.
@@ -117,6 +119,12 @@ def genusZeroSpecialVector (ζ : (genusZeroChart r).BranchCoordinates b₀) :
   Sum.elim (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![0, 1])
     fun k ↦ toHomogeneous ((genusZeroTree b₀).marking.point k).2
 
+theorem genusZeroSpecialVector_def :
+    genusZeroSpecialVector ζ =
+      Sum.elim (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![0, 1])
+        fun k ↦ toHomogeneous ((genusZeroTree b₀).marking.point k).2 :=
+  (rfl)
+
 @[simp]
 theorem genusZeroSpecialVector_inl (e : (genusZeroTree b₀).Flag × Bool) :
     genusZeroSpecialVector ζ (.inl e) =
@@ -145,20 +153,25 @@ theorem mk_ofHomogeneous_genusZeroSpecialVector
     exact (genusZeroChart_pt_eq ζ e 0).symm.trans (ζ.pt_zero e)
   · rw [genusZeroSpecialVector_inr, ofHomogeneous_toHomogeneous, Marking.specialPoint_inr]
 
+/-- The position of a special point is given by its vector `genusZeroSpecialVector ζ p`. -/
+@[simp]
+theorem ofHomogeneous_genusZeroSpecialVector
+    (p : (genusZeroTree b₀).Flag × Bool ⊕ (Fin 2 ⊕ Fin r)) :
+    ofHomogeneous (genusZeroSpecialVector ζ p) = ((genusZeroTree b₀).marking.specialPoint p).2 :=
+  congrArg Sigma.snd (mk_ofHomogeneous_genusZeroSpecialVector ζ p)
+
 /-- **The vectors `genusZeroSpecialVector ζ` are coordinates of the special points**: two special
 points of one component with dependent vectors are equal. With
 `genusZeroSpecialVector_inl`, this is what `TreeCurve.markVector_branchMatrix_zero_ne_zero` asks
 of homogeneous coordinates. -/
-theorem genusZeroSpecialVector_eq_of_det_eq_zero
+theorem eq_of_det_genusZeroSpecialVector_eq_zero
     (p q : (genusZeroTree b₀).Flag × Bool ⊕ (Fin 2 ⊕ Fin r))
     (hpq : ((genusZeroTree b₀).marking.specialPoint p).1 =
       ((genusZeroTree b₀).marking.specialPoint q).1)
     (h : (Matrix.of ![genusZeroSpecialVector ζ p, genusZeroSpecialVector ζ q]).det = 0) :
-    p = q := by
-  refine (genusZeroTree b₀).marking.specialPoint_injective ?_
-  rw [← mk_ofHomogeneous_genusZeroSpecialVector ζ p, ← mk_ofHomogeneous_genusZeroSpecialVector ζ q]
-  exact Sigma.ext hpq (heq_of_eq ((ofHomogeneous_eq_ofHomogeneous_iff
-    (genusZeroSpecialVector_ne_zero ζ p) (genusZeroSpecialVector_ne_zero ζ q)).2 h))
+    p = q :=
+  (genusZeroTree b₀).eq_of_det_eq_zero_of_ofHomogeneous_eq (genusZeroSpecialVector_ne_zero ζ)
+    (ofHomogeneous_genusZeroSpecialVector ζ) p q hpq h
 
 /-- **The discs of radius `2` of the branch coordinates, in matrices.** In the Möbius matrices
 `genusZeroMobiusMatrix ζ` and the homogeneous coordinates `genusZeroSpecialVector ζ`, the closed
@@ -196,7 +209,7 @@ example {v : (genusZeroTree b₀).V} {i j : Fin 2 ⊕ Fin r}
         (fun e ↦ (genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ)) 0)
       (fun k ↦ genusZeroSpecialVector ζ (.inr k)) v i ≠ 0 :=
   (genusZeroTree b₀).markVector_branchMatrix_zero_ne_zero _
-    (genusZeroSpecialVector_eq_of_det_eq_zero ζ) (genusZeroSpecialVector_inl ζ) h
+    (eq_of_det_genusZeroSpecialVector_eq_zero ζ) (genusZeroSpecialVector_inl ζ) h
 
 end StableCurve
 
