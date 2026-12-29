@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.FiberBundle.FiberDiffeomorph
 public import TauCeti.Geometry.Diffeomorphism.Group
 public import TauCeti.Topology.FiberBundle.Associated.Basic
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.ChangeModelFiber
+import TauCeti.Topology.FiberBundle.Trivialization
 
 /-!
 # Structure groups of atlases of a map
@@ -180,11 +181,14 @@ theorem _root_.Bundle.Trivialization.CoordChangeMem.glueOfEqOn {e' : Trivializat
     (hUe' : U' ⊆ e'.baseSet) (heq : EqOn e e' (proj ⁻¹' (U ∩ U'))) (he : e.CoordChangeMem A H)
     (he' : e'.CoordChangeMem A H) : (e.glueOfEqOn e' hU hU' hUe hUe' heq).CoordChangeMem A H := by
   intro b x hx hb
+  have hx' := hx
   rw [Trivialization.glueOfEqOn_baseSet] at hx
   rcases hx with hx | hx
-  · rw [e.coordChange_glueOfEqOn_left e' hU hU' hUe hUe' heq _ hx]
+  · rw [Trivialization.coordChange_eq_of_eqOn _ e _ hx' (hUe hx)
+      fun y hy ↦ e.glueOfEqOn_apply_of_mem_left e' hU hU' hUe hUe' heq (hy.symm ▸ hx)]
     exact he b x (hUe hx) hb
-  · rw [e.coordChange_glueOfEqOn_right e' hU hU' hUe hUe' heq _ hx]
+  · rw [Trivialization.coordChange_eq_of_eqOn _ e' _ hx' (hUe' hx)
+      fun y hy ↦ e.glueOfEqOn_apply_of_mem_right e' hU hU' hUe hUe' heq (hy.symm ▸ hx)]
     exact he' b x (hUe' hx) hb
 
 /-- If a trivialization is compatible with `A` through `H`, so is its restriction to an open set

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Opens
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.UnitInterval
+import TauCeti.Topology.Maps.IsClosedEmbedding
 
 /-!
 # Push-forward of a smooth family of forms along a family of open embeddings
@@ -112,7 +113,7 @@ theorem exists_isSmoothFamily_mpullback_eq {e : unitInterval × N → M}
       (∀ t, SmoothForm.mpullback (fun y ↦ e (t, y)) (hd t).contMDiff (A t) = α t) ∧
       ∀ t, ∀ x ∉ (fun y ↦ e (t, y)) '' {y | (t, y) ∈ C}, (A t).val x = 0 := by
   have hslice (t : unitInterval) : IsCompact {y | (t, y) ∈ C} :=
-    (isInducing_prodMkRight t).isCompact_preimage (isClosedMap_prodMk_left t).isClosed_range hC
+    (TauCeti.isClosedEmbedding_prodMkRight t).isCompact_preimage hC
   choose A hA hA0 using fun t ↦ (hd t).exists_smoothForm_mpullback_eq_of_injective (hinj t)
     (α t) (hslice t) (hαC t)
   refine ⟨A, of_mpullback_family_of_eq_zero he (he.isLocalDiffeomorph_prodMk_unitInterval hd)

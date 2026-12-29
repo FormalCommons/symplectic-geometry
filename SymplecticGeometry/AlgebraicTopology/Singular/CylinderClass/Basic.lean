@@ -23,6 +23,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.Cubical.Triangulation
 import SymplecticGeometry.Topology.Homotopy.AddCircle
 import TauCeti.AlgebraicTopology.Singular.Cubical.Prism
 import TauCeti.Topology.Homotopy.Homotopic.With
+import TauCeti.Topology.Instances.AddCircle.Loops
 import TauCeti.Topology.PathComponent
 
 /-!
@@ -721,7 +722,7 @@ private theorem cylinderHomologyClass_torusCylinder :
   set Λ := (genLoopEquivOfUnique (Fin 1)).symm
     ((AddCircle.zsmulLoop 1 0 1).map torusFreeLoop.continuous)
   have hz (t : I) : AddCircle.zsmulLoop 1 0 1 t = ((t : ℝ) : UnitAddCircle) := by
-    rw [AddCircle.zsmulLoop_zero_apply_eq_coe, Int.cast_one, one_mul, one_mul]
+    rw [AddCircle.zsmulLoop_zero_one_apply, one_mul]
   have hΛ (t : I) : torusFreeLoop (t : ℝ) = Λ (fun _ ↦ t) := by
     simp [Λ, GenLoop.genLoopEquivOfUnique_symm_apply, Path.map_coe, hz]
   have hmap : freeLoopTorusMap torusFreeLoop = ContinuousMap.id _ := by

@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homotopy.Contractible
 public import TauCeti.Analysis.Complex.ClosedAnnulus
 import SymplecticGeometry.Topology.Sets.Annulus
+import TauCeti.Topology.Circle.Normalize
 import TauCeti.Topology.Homotopy.Extension.Ball
 import TauCeti.Analysis.Normed.Module.Ball.Retraction
 
@@ -57,15 +58,14 @@ theorem ContinuousOn.homotopic_of_eq_mul {M : Type*} [TopologicalSpace M] {r s :
     (hf : ContinuousOn f (closedAnnulus r s)) (hr : 0 ≤ r) (hrs : r ≤ s) (γ₀ γ₁ : C(Circle, M))
     (hγ₀ : ∀ ζ : Circle, γ₀ ζ = f (r * ζ)) (hγ₁ : ∀ ζ : Circle, γ₁ ζ = f (s * ζ)) :
     γ₀.Homotopic γ₁ := by
-  have hnorm {t : ℝ} (ht : 0 ≤ t) (ζ : Circle) : ‖(t : ℂ) * ζ‖ = t := by
-    simp [abs_of_nonneg ht]
   refine ⟨{ toFun := fun p ↦ f (((1 - (p.1 : ℝ)) * r + p.1 * s : ℝ) * p.2)
             continuous_toFun := hf.comp_continuous (by fun_prop) fun p ↦ ?_
             map_zero_left := fun ζ ↦ by simp [hγ₀]
             map_one_left := fun ζ ↦ by simp [hγ₁] }⟩
   have h0 := unitInterval.nonneg p.1
   have h1 := unitInterval.le_one p.1
-  refine mem_closedAnnulus.2 ⟨?_, ?_⟩ <;> rw [hnorm (by nlinarith)] <;> nlinarith
+  refine mem_closedAnnulus.2 ⟨?_, ?_⟩ <;>
+    rw [Circle.norm_ofReal_mul_coe (by nlinarith)] <;> nlinarith
 
 /-- A null-homotopic loop `γ : C(Circle, M)` extends continuously over the closed disc of radius
 `r > 0` in `ℂ`: some `D : ℂ → M`, continuous on `closedBall 0 r`, has `D (r ζ) = γ ζ` for every
