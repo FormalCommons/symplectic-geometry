@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualLine
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.BaseChangeIsoUnit
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Line
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ModuleBasis
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
 
@@ -31,8 +32,16 @@ generators that Tau Ceti and the library choose in that group all are this class
   of `k ⊗ o_F` corresponds to the class of the origin with coefficient `1` in `H₀(F, F ∖ 0; k)`
   (`TauCeti.eqToHom_baseChangeOrientationModuleLocalHomologyEquiv_tmul_orientationModuleBasis`).
 
+Consequently, the cross product with the orientation line of `F`
+(`SymplecticGeometry.orientationLineCross`) at a point `y` of a space `Y`, applied to `1 ⊗ g`
+tensored with a class `β`, is just the push-forward of `β` along `y' ↦ (0, y')`, without a sign
+(`eqToHom_orientationLineCross_baseChangeOrientationModuleEquivSelf_symm_one_tmul`, in the
+namespace `SymplecticGeometry`), because the cross product with the class of a point on the left
+is such a push-forward
+(`SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul`).
+
 The degree `finrank ℝ F` is zero only propositionally, so the statements carry classes from degree
-`finrank ℝ F` to degree `0` by `eqToHom`.
+`finrank ℝ F` to degree `0` (or from `finrank ℝ F + a` to `a`) by `eqToHom`.
 
 ## References
 
@@ -148,3 +157,47 @@ theorem eqToHom_baseChangeOrientationModuleLocalHomologyEquiv_tmul_orientationMo
     ← ConcreteCategory.comp_apply, localHomologyIso_positiveOrientation_inv_comp_eqToHom _ rfl hF]
 
 end TauCeti
+
+namespace SymplecticGeometry
+
+open TauCeti
+
+variable (k : Type w) [CommRing k] {F : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [FiniteDimensional ℝ F] {Y : Type w} [TopologicalSpace Y]
+
+/-- **The cross product with the orientation line of a point.** For `F` of dimension zero, the
+cross product with the orientation line of `F` at a point `y` of `Y` sends `u ⊗ β`, where
+`u = 1 ⊗ g` is the element of `k ⊗ o_F` with coordinate `1`
+(`TauCeti.baseChangeOrientationModuleEquivSelf`), to a class that, carried from degree
+`finrank ℝ F + a` to degree `a`, is the image of `β` under the inclusion `Y → F × Y`,
+`y' ↦ (0, y')`. There is no sign. -/
+theorem eqToHom_orientationLineCross_baseChangeOrientationModuleEquivSelf_symm_one_tmul
+    (hF : finrank ℝ F = 0) (y : Y) (a : ℕ)
+    (β : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) a) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({((0 : F), y)} : Set (F × Y))) (by rw [hF, zero_add]))).hom
+      (orientationLineCross k F y a ((baseChangeOrientationModuleEquivSelf F k).symm 1 ⊗ₜ β)) =
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.const Y (0 : F)).prodMk
+          (ContinuousMap.id Y)) (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) a β := by
+  rw [baseChangeOrientationModuleEquivSelf_symm_apply, orientationLineCross_tmul]
+  -- In degree `d = 0` the class `u` is the class of the origin, so the cross product with it is the
+  -- inclusion; the degree `finrank ℝ F` is zero only propositionally, so the claim is stated for
+  -- a free degree `d`.
+  have key : ∀ (d : ℕ) (hd : d = 0) (h : d + a = a)
+      (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({0} : Set F) d),
+      (eqToHom (congrArg (localHomology (𝟙_ (ModuleCat.{w} k)) ({0} : Set F)) hd)).hom u =
+          localHomologyPointClass (𝟙_ (ModuleCat.{w} k)) {(0 : F)} 0 1 →
+        (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+            ({((0 : F), y)} : Set (F × Y))) h)).hom
+          (localHomologyLinearCross k (0 : F) y d a (u ⊗ₜ β)) =
+        localHomologyMap (ModuleCat.of k k) ((ContinuousMap.const Y (0 : F)).prodMk
+          (ContinuousMap.id Y)) (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) a β := by
+    rintro d rfl h u hu
+    rw [eqToHom_refl, ModuleCat.id_apply] at hu
+    subst hu
+    -- The coefficients `𝟙_ (ModuleCat k)` of `hu` are `ModuleCat.of k k` by definition.
+    exact eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul k (0 : F) y a β
+  exact key _ hF (by rw [hF, zero_add]) _
+    (eqToHom_baseChangeOrientationModuleLocalHomologyEquiv_tmul_orientationModuleBasis k hF)
+
+end SymplecticGeometry
