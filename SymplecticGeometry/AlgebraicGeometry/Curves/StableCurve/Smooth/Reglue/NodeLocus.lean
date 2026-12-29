@@ -217,12 +217,12 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
   refine hn ?_ hm
   -- Off a node that stays, the gluing parameter `u` of the node of the new sphere on the side
   -- of `(f, s)` is nonzero: for `u = 0` the node `f` stays on the thick domain.
-  have hu : C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1 ≠ 0 := by
-    refine div_ne_zero (fun h₀ ↦ hns ?_) h₁
+  have hu : C.branchAffineCoord Z p.1.1.1 (f, s) p.2 ≠ 0 := by
+    refine (C.branchAffineCoord_eq_zero_iff Z _ (f, s) h₁).not.2 fun h₀ ↦ hns ?_
     exact C.isAtStayingNode_of_branchCoord_apply_zero_eq_zero hv
       (C.eq_zero_of_mem_reglueThickDomain hpT hv h₀ h₁) h₀
   have hside := bubbleNodeGluing_side (C := C) (f := f) s p.1.1.2
-    (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1)
+    (C.branchAffineCoord Z p.1.1.1 (f, s) p.2)
   cases s <;> simp only [Bool.cond_false, Bool.cond_true] at hside
   · exact Or.inr (by rw [hside]; exact hu)
   · exact Or.inl (by rw [hside]; exact hu)

@@ -111,16 +111,15 @@ theorem reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode {f : C.Flag} {s : 
     C.reglueMoveCrossRatios hz y Z σ τ x w =
       (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
         (C.extendBubbleNode f σ 0 0)
-        (C.bubbleNodeGluing f s τ (C.branchCoord Z σ (f, s) w 0 / C.branchCoord Z σ (f, s) w 1))
+        (C.bubbleNodeGluing f s τ (C.branchAffineCoord Z σ (f, s) w))
         fun o ↦ o.elim ![1, 1] (C.reglueMarks y x) := by
+  have hu : C.branchAffineCoord Z σ (f, s) w ≠ 0 :=
+    (C.branchAffineCoord_eq_zero_iff Z σ (f, s) h₁).not.2 h₀
   rw [reglueMoveCrossRatios_def,
     branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode (by rwa [serreGraph_src]) hz hdet σ
       (fun g hg ↦ bubbleNodeGluing_some_of_ne s τ _ hg)
-      (bubbleNodeGluing_some_self_mul_none s τ (div_ne_zero h₀ h₁)) (div_ne_zero h₀ h₁) h₁
-      (bubbleNodeGluing_side s τ _)]
-  generalize C.branchCoord Z σ (f, s) w = a at h₁ ⊢
-  ext i
-  fin_cases i <;> simp [mul_div_cancel₀ _ h₁]
+      (bubbleNodeGluing_some_self_mul_none s τ hu) hu h₁ (bubbleNodeGluing_side s τ _)
+      (C.branchCoord_eq_smul_branchAffineCoord Z σ (f, s) h₁)]
 
 /-- **The regluing with an extra point near the flag point of a branch, on the thick domain.**
 Let `(f, s)` be a branch on `v` with `Z (f, s)` invertible, let `w` lie in the thick domain of
@@ -141,7 +140,7 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
     C.reglueMove hC y Z σ τ x v w =
       Subtype.mkD ((C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
         (C.extendBubbleNode f σ 0 0)
-        (C.bubbleNodeGluing f s τ (C.branchCoord Z σ (f, s) w 0 / C.branchCoord Z σ (f, s) w 1))
+        (C.bubbleNodeGluing f s τ (C.branchAffineCoord Z σ (f, s) w))
         fun o ↦ o.elim ![1, 1] (C.reglueMarks y x))
         (C.reglueMoveDefault hC x v w) := by
   have hd := C.branchCoord_apply_zero_eq_zero_iff Z σ (f, s) w
@@ -150,7 +149,8 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
     have hτ : τ f = 0 := C.eq_zero_of_mem_reglueThickDomain hw hv h₀ h₁
     rw [C.reglueMove_eq_mkD_of_branch hC (f, s) hv hτ (hd.1 h₀)
       fun e he _ hde ↦ ?_]
-    · rw [reglueBubbleCrossRatios_def, h₀, zero_div, C.bubbleNodeGluing_zero_of_eq_zero s hτ]
+    · rw [reglueBubbleCrossRatios_def, (C.branchAffineCoord_eq_zero_iff Z σ (f, s) h₁).2 h₀,
+        C.bubbleNodeGluing_zero_of_eq_zero s hτ]
     · by_contra hne
       exact hn e he (fun h ↦ hne (by rw [h])) hde
   · -- The extra point is at no node that stays, and `u ≠ 0`.
@@ -223,7 +223,7 @@ theorem eventually_reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {
         Subtype.mkD ((C.bubbleNode f).branchCrossRatios
           (C.extendBubbleNode f Z 1 !![0, 1; 1, 0]) (C.extendBubbleNode f p.1.1.1 0 0)
           (C.bubbleNodeGluing f s p.1.1.2
-            (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1))
+            (C.branchAffineCoord Z p.1.1.1 (f, s) p.2))
           fun o ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2))
           (C.reglueMoveDefault hC p.1.2 v p.2) := by
   -- `w₀` is independent of the coordinates of the other flag points of `v`.
@@ -273,26 +273,21 @@ theorem continuousWithinAt_bubbleNodeGluing {f : C.Flag} {s : Bool}
     ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
         (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
       C.bubbleNodeGluing f s p.1.1.2
-        (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1))
+        (C.branchAffineCoord Z p.1.1.1 (f, s) p.2))
       {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p := by
-  have ha (i : Fin 2) : Continuous fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
-        C.branchCoord Z p.1.1.1 (f, s) p.2 i := by
-    fun_prop
   have hu : ContinuousAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
       (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
-        C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1) p :=
-    (ha 0).continuousAt.div (ha 1).continuousAt h₁
+        C.branchAffineCoord Z p.1.1.1 (f, s) p.2) p :=
+    C.continuousAt_branchAffineCoord Z (f, s) continuous_fst.fst.fst continuous_snd h₁
   have hτ (g : C.Flag) : Continuous fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
       (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ p.1.1.2 g := by fun_prop
   -- The gluing parameter `τ f / u` of the other node of the new sphere.
   have hd : ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
-      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ p.1.1.2 f / (C.branchCoord Z p.1.1.1 (f, s) p.2 0 /
-          C.branchCoord Z p.1.1.1 (f, s) p.2 1))
+      (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ p.1.1.2 f / C.branchAffineCoord Z p.1.1.1 (f, s) p.2)
       {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p := by
-    by_cases hu₀ : C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1 = 0
+    by_cases hu₀ : C.branchAffineCoord Z p.1.1.1 (f, s) p.2 = 0
     · have hτf : p.1.1.2 f = 0 := C.eq_zero_of_mem_reglueThickDomain hp hv
-        ((div_eq_zero_iff.1 hu₀).resolve_right h₁) h₁
+        ((C.branchAffineCoord_eq_zero_iff Z _ (f, s) h₁).1 hu₀) h₁
       rw [ContinuousWithinAt, hu₀, div_zero]
       have h0 : Tendsto (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
           (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦ √‖p.1.1.2 f‖) (𝓝 p) (𝓝 0) := by
@@ -329,7 +324,7 @@ theorem continuousWithinAt_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
     ContinuousWithinAt (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
         (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
       ((C.extendBubbleNode f p.1.1.1 0 0, C.bubbleNodeGluing f s p.1.1.2
-        (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1)),
+        (C.branchAffineCoord Z p.1.1.1 (f, s) p.2)),
         fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2)))
       {p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v} p :=
   ((C.continuous_extendBubbleNode f continuous_fst.fst.fst continuous_const
@@ -353,7 +348,7 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
     Tendsto (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) ×
         (M → Fin 2 → ℂ)) × (Fin 2 → ℂ) ↦
       ((C.extendBubbleNode f p.1.1.1 0 0, C.bubbleNodeGluing f s p.1.1.2
-        (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1)),
+        (C.branchAffineCoord Z p.1.1.1 (f, s) p.2)),
         fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2)))
       (𝓝[{p | p.2 ∈ C.reglueThickDomain Z p.1.1.1 p.1.1.2 v}]
         (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))), w₀))
@@ -366,7 +361,8 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
     rw [Pi.zero_apply]
     exact hZ (f, s) ▸ hd₀
   simp only [Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
-  rw [h0, zero_div, C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f),
+  rw [(C.branchAffineCoord_eq_zero_iff' Z 0 (f, s)).2 (Or.inl h0),
+    C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f),
     C.elim_reglueMarks_self Z y f]
   exact Prod.ext (Prod.ext rfl (funext fun o ↦ by cases o <;> rfl)) rfl
 
@@ -394,7 +390,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
       (((serreGraph (C.bubbleNode f).data).E → ℂ) × ((C.bubbleNode f).Flag → ℂ)) ×
         (Option (K ⊕ M) → Fin 2 → ℂ) := fun p ↦
     ((C.extendBubbleNode f p.1.1.1 0 0, C.bubbleNodeGluing f s p.1.1.2
-      (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1)),
+      (C.branchAffineCoord Z p.1.1.1 (f, s) p.2)),
       fun o ↦ o.elim ![1, 1] (C.reglueMarks y p.1.2))
   have hΦ : ∀ p ∈ T, C.branchCoord Z p.1.1.1 (f, s) p.2 1 ≠ 0 →
       ContinuousWithinAt Φ T p := fun _ hp h₁ ↦
