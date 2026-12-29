@@ -88,7 +88,10 @@ boundary parameter `p ∈ bdP` when the other boundary parameters form a closed 
 for `Jfam`, `bdP` and the dimension `d + 1` gives the one for the constant family, no boundary
 parameters and the dimension `d`. Its charts are the half-space charts of `Jfam`, cut down to the
 points whose parameter is not another boundary parameter and then to the boundary hyperplane by
-Tau Ceti's `OpenPartialHomeomorph.hyperplaneChart`. For a path `Jfam` over `unitInterval` with
+Tau Ceti's `OpenPartialHomeomorph.hyperplaneChart`, read on the thickened space of the constant
+family through `thickenedAtParamHomeomorphOfT1Space`. This construction follows the proof of the
+product-chart field of Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas`, which
+formalizes [Pardon2016], Definition 3.2.3. For a path `Jfam` over `unitInterval` with
 `bdP = {0, 1}`, these give the hypotheses of the atlases at the two ends from those over the path,
 as an example at the end of this file shows, with the smoothness and tameness of the constant
 family from `TauCeti.SmoothTwoForm.tamesSmoothFamily_const`.
@@ -96,8 +99,8 @@ family from `TauCeti.SmoothTwoForm.tamesSmoothFamily_const`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definition 9.1.3, Proposition 9.2.6, Theorem 9.2.10
-  and Appendix B.
+  pseudo-holomorphic curves*][Pardon2016], Definition 3.2.3, Definition 9.1.3, Proposition 9.2.6,
+  Theorem 9.2.10 and Appendix B.
 -/
 
 public section
@@ -487,7 +490,7 @@ when `bdP` is finite). The regular loci correspond under `thickenedToFamily`, an
 chart of the family at a point with parameter `p`, restricted to the points whose parameter is not
 another boundary parameter and then to the boundary hyperplane
 (`OpenPartialHomeomorph.hyperplaneChart`), is a chart of the fibre over `p`, which is the
-thickened space of the constant family (`thickenedAtParamEquiv`). -/
+thickened space of the constant family (`thickenedAtParamHomeomorphOfT1Space`). -/
 theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p ∈ bdP)
     (hbd : IsClosed (bdP \ {p})) : GluingHypothesis 𝒰 (fun _ : PUnit ↦ Jfam p) ∅ d β where
   isOpen_regLocus S := by
@@ -496,18 +499,11 @@ theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p
   exists_openPartialHomeomorph S T h x hx _ := by
     set B := T.map (Function.Embedding.subtype _)
     -- The image of `x` in the thickened space of the family, and its footprint.
-    have hxz : thickenedToFamily B p x.val ∈ 𝒵[Jfam, β] S T := by
-      rw [kuranishiZeroSet_relabelKuranishi_liftKuranishi]
-      exact (thickenedToFamily_mem_kuranishiZeroSet_iff p).2
-        ((kuranishiZeroSet_relabelKuranishi_liftKuranishi _ β S T).subset x.property)
-    have hfp : unfoldableFootprintMap h ⟨_, hxz⟩ =
-        thickenedToFamily _ p (unfoldableFootprintMap h x) := by
-      rw [unfoldableFootprintMap_apply, unfoldableFootprintMap_apply,
-        ← footprintMap_thickenedToFamily]
-      exact congrArg _ (Subtype.ext (by rw [coe_thickenedToFamilyZeroSet]))
+    have hxz := (thickenedToFamily_mem_kuranishiZeroSet_relabelKuranishi_liftKuranishi_iff
+      (S := S) p).2 x.property
     have hreg : unfoldableFootprintMap h ⟨_, hxz⟩ ∈
         regLocus Jfam β (S.map (Function.Embedding.subtype _)) := by
-      rw [hfp, thickenedToFamily_mem_regLocus_iff]
+      rw [unfoldableFootprintMap_thickenedToFamily, thickenedToFamily_mem_regLocus_iff]
       exact hx
     obtain ⟨N, hN, e, hxe, hbde, he⟩ := hg.exists_openPartialHomeomorph_halfSpace h ⟨_, hxz⟩ hreg
       (by rw [thickened.param_thickenedToFamily]; exact hp)
@@ -523,14 +519,10 @@ theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p
         Set.mem_singleton_iff]
       exact ⟨fun hwp ↦ hwp ▸ hp, fun hwb ↦ by_contra fun hwp ↦ hwU ⟨hwb, hwp⟩⟩
     -- The thickened space of the constant family is the fibre over `p`.
-    have hcomp : Subtype.val ∘ thickenedAtParamEquiv Jfam g n β B p = thickenedToFamily B p :=
-      funext (coe_thickenedAtParamEquiv_apply p)
-    let ι := (thickenedAtParamEquiv Jfam g n β B p).toHomeomorphOfIsInducing
-      (Topology.IsInducing.subtypeVal.of_comp_iff.mp
-        (hcomp ▸ (isEmbedding_thickenedToFamily_of_t1Space p).isInducing))
+    set ι := thickenedAtParamHomeomorphOfT1Space Jfam g n β B p
     have hι (y : thickened (fun _ : PUnit ↦ Jfam p) g n β B) :
         (ι y : thickened Jfam g n β B) = thickenedToFamily B p y := by
-      rw [Equiv.toHomeomorphOfIsInducing_apply, coe_thickenedAtParamEquiv_apply]
+      rw [coe_thickenedAtParamHomeomorphOfT1Space, coe_thickenedAtParamEquiv_apply]
     have hsrc (y : thickened (fun _ : PUnit ↦ Jfam p) g n β B) :
         y ∈ (ι.toOpenPartialHomeomorph.trans
           ((e.restrOpen _ hU).hyperplaneChart he₁ (ι x.val))).source ↔
@@ -545,9 +537,7 @@ theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p
     simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
       OpenPartialHomeomorph.hyperplaneChart_apply, Prod.map_snd,
       OpenPartialHomeomorph.coe_restrOpen, mfld_simps, hι, he _ ((hsrc y).1 hy)]
-    exact funext fun α ↦ (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).trans
-      ((congrArg ULift.up (kuranishi_thickenedToFamily p _ y)).trans
-        (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).symm)
+    exact kuranishiSdiff_relabelKuranishi_liftKuranishi_thickenedToFamily p y
   exists_openPartialHomeomorph_halfSpace _ _ _ _ _ hp := absurd hp (Set.notMem_empty _)
 
 end AtParam
