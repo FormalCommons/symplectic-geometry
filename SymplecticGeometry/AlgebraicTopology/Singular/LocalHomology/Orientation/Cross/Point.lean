@@ -26,7 +26,9 @@ the two classes is the class of a point in degree zero, Tau Ceti's `localHomolog
   (`SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`). The integral cross
   product is the cross product at points for the product `ULift ℤ ⊗ ULift ℤ ≅ ULift ℤ`
   (`SymplecticGeometry.localHomologyCrossAt_eq_localHomologyMulCrossAt`), which is the
-  commutative multiplication of a monoid object with unit `1` (`ModuleCat.mul_ulift`), so both
+  commutative multiplication of a monoid object with unit `1`
+  (`ModuleCat.braiding_uliftTensorSelfIso_hom`,
+  `ModuleCat.whiskerLeft_one_ulift_uliftTensorSelfIso_hom`), so both
   are the cases of `SymplecticGeometry.whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt`
   and `SymplecticGeometry.localHomologyPointClass_whiskerRight_localHomologyMulCrossAt` for it.
 * For a real normed space `P` with one point, the image of a local orientation `z` of `Q` under
@@ -94,13 +96,13 @@ theorem localHomologyCrossAt_tmul_localHomologyPointClass (x : X) (y : Y) (p : �
   -- The product of `ULift ℤ` is the multiplication of a monoid object, with unit `η`.
   have h := ConcreteCategory.congr_hom (whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt
     (ModuleCat.uliftTensorSelfIso ℤ).hom MonObj.one
-    (ModuleCat.mul_ulift (R := ℤ) ▸ MonObj.mul_one _) x y p) a
+    (ModuleCat.whiskerLeft_one_ulift_uliftTensorSelfIso_hom ℤ) x y p) a
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
     ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
   rw [localHomologyCrossAt_eq_localHomologyMulCrossAt]
   -- `η` sends `1` to `ULift.up 1 = 1`.
-  simpa [ModuleCat.one_ulift, ULift.up_one] using h
+  simpa using h
 
 /-- **The cross product with the class of a point, on the left.** For points `x` of `X` and `y`
 of `Y` and a class `b` of `H_q(Y, Y ∖ {y}; ℤ)`, the cross product of the class of `x` in
@@ -116,14 +118,14 @@ theorem localHomologyCrossAt_localHomologyPointClass_tmul (x : X) (y : Y) (q : �
   -- The product of `ULift ℤ` is a commutative multiplication, with unit `η`.
   have h := ConcreteCategory.congr_hom (localHomologyPointClass_whiskerRight_localHomologyMulCrossAt
     (ModuleCat.uliftTensorSelfIso ℤ).hom MonObj.one
-    (ModuleCat.mul_ulift (R := ℤ) ▸ IsCommMonObj.mul_comm _)
-    (ModuleCat.mul_ulift (R := ℤ) ▸ MonObj.mul_one _) x y q) b
+    (ModuleCat.braiding_uliftTensorSelfIso_hom ℤ)
+    (ModuleCat.whiskerLeft_one_ulift_uliftTensorSelfIso_hom ℤ) x y q) b
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
     ModuleCat.MonoidalCategory.whiskerRight_apply] at h
   rw [localHomologyCrossAt_eq_localHomologyMulCrossAt]
   -- `η` sends `1` to `ULift.up 1 = 1`.
-  simpa [ModuleCat.one_ulift, ULift.up_one] using h
+  simpa using h
 
 end SymplecticGeometry
 

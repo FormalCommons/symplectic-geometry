@@ -699,6 +699,26 @@ theorem coe_ne_invChart_symm_of_mem_bubblingZ {z z' : ℝ × ℝ}
     (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz).le
     (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz')
 
+/-- **The bubbling points of both charts, read in the affine chart, are distinct.** If `L` does
+not bubble at `∞`, the bubbling points `z` of `L.affine` and the points `1 / z` of the affine
+chart, for the bubbling points `z` of `L.atInfty`, form together an injective family: the former
+lie in the disc of radius `L.r` and the latter come from points `z ≠ 0` of the disc of radius
+`L.r⁻¹` of the chart at `∞` (`OnePoint.injective_sumElim_coe_invChart_symm`). -/
+theorem injective_sumElim_bubblingZ (hL : (0 : ℝ × ℝ) ∉ L.atInfty.Z) :
+    Function.Injective (Sum.elim (fun z : L.affine.bubblingZ ↦ z.val)
+      fun z : L.atInfty.bubblingZ ↦ equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) := by
+  refine Function.Injective.of_comp (f := fun p ↦ ((equivRealProdCLM.symm p : ℂ) : OnePoint ℂ)) ?_
+  convert OnePoint.injective_sumElim_coe_invChart_symm
+    (equivRealProdCLM.symm.injective.comp Subtype.val_injective)
+    (equivRealProdCLM.symm.injective.comp Subtype.val_injective)
+    (fun z ↦ (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property).le)
+    (fun z ↦ ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ z.property) using 1
+  ext (z | z)
+  · rfl
+  · simp only [Function.comp_apply, Sum.elim_inr, ContinuousLinearEquiv.symm_apply_apply,
+      OnePoint.invChart_symm_of_ne_zero
+        (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL z.property)]
+
 end SphereBubbleTreeLimit
 
 end Trajectory
