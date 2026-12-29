@@ -51,6 +51,8 @@ below it.
 
 * `TauCeti.IsRootedForest.of_finite_of_wellFounded`: on a finite type, a parent map whose child
   relation is well founded is a rooted forest.
+* `TauCeti.IsAncestor.head_induction_on`: induction on the ancestors of a vertex, from the vertex
+  up, the counterpart of Tau Ceti's `TauCeti.IsAncestor.tail_induction_on`.
 * `TauCeti.IsAncestor.map`: a map that respects the parents respects ancestors.
 * `TauCeti.IsAncestor.total`: the ancestors of a vertex form a chain, since each vertex has at
   most one parent (Mathlib's `Relation.ReflTransGen.total_of_right_unique`).
@@ -108,6 +110,18 @@ too. -/
 theorem IsRootedForest.of_finite_of_wellFounded [Finite V]
     (h : WellFounded fun i j ↦ parent i = some j) : IsRootedForest parent :=
   isRootedForest_iff_wellFounded.2 h.swap_of_finite
+
+/-- Induction on the ancestors relation, adding one parent edge at the top at each step: to prove a
+property of every ancestor of `v`, prove it for `v` and pass it from a vertex to its parent. This
+is the counterpart of Tau Ceti's `TauCeti.IsAncestor.tail_induction_on`. -/
+@[elab_as_elim]
+theorem IsAncestor.head_induction_on {motive : ∀ u, IsAncestor parent u v → Prop}
+    (huv : IsAncestor parent u v) (refl : motive v .rfl)
+    (head : ∀ {a c} (hc : parent c = some a) (hcv : IsAncestor parent c v),
+      motive c hcv → motive a (hcv.head hc)) :
+    motive u huv :=
+  (isAncestor_def.1 huv).head_induction_on (motive := fun u h ↦ motive u (isAncestor_def.2 h))
+    refl fun hc hcv ih ↦ head hc (isAncestor_def.2 hcv) ih
 
 /-- A map that sends the parent of each vertex to the parent of its image sends ancestors to
 ancestors. -/
