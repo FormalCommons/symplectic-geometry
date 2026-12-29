@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.FiberBundle.Pullback
+public import TauCeti.Topology.FiberBundle.Pullback.Section
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Topology.VectorBundle.Constructions
 
@@ -30,6 +31,9 @@ lift to the total space of `V` are. The proof is that of `Bundle.Pullback.contin
 * `Bundle.Pullback.continuous_totalSpaceMk_trivial`: a family of maps from the model fibre `F` to
   the fibres of `V` along `f : X → B`, continuous on `X × F`, is continuous from the trivial
   bundle `Bundle.Trivial X F` to the pull-back `f *ᵖ V`.
+* `Bundle.Pullback.continuous_sectionPullback`: the pull-back `TauCeti.sectionPullback f σ` of a
+  continuous section along a continuous map is continuous, by Tau Ceti's
+  `Bundle.Pullback.continuous_section_comp`.
 * `Bundle.Pullback.instIsModuleTopologySMul`: a fibre of `f *ᵖ E` carries the module topology
   for Tau Ceti's scalar action `Bundle.Pullback.instSMul` when the fibre of `E` it comes from
   does.
@@ -93,6 +97,16 @@ theorem continuous_totalSpaceMk_trivial {f : X → B} {φ : ∀ y, F → V (f y)
       TotalSpace.mk' F (E := f *ᵖ V) p.proj (φ p.proj p.snd) :=
   Pullback.continuous_iff.2 ⟨FiberBundle.continuous_proj F _,
     hφ.comp (Trivial.homeomorphProd X F).continuous⟩
+
+omit [TopologicalSpace F] in
+/-- The pull-back `TauCeti.sectionPullback f σ` of a continuous section `σ` of `V` along a
+continuous map `f : X → B` is a continuous section of `f *ᵖ V`. This is Tau Ceti's
+`Bundle.Pullback.continuous_section_comp`, stated for `TauCeti.sectionPullback`, whose
+definition is not exposed. -/
+theorem continuous_sectionPullback [TopologicalSpace B] {σ : ∀ b, V b}
+    (hσ : Continuous fun b ↦ TotalSpace.mk' F b (σ b)) {f : X → B} (hf : Continuous f) :
+    Continuous fun y ↦ TotalSpace.mk' F y (TauCeti.sectionPullback f σ y) := by
+  simpa only [TauCeti.sectionPullback_apply] using continuous_section_comp hσ hf
 
 /-- A fibre of the pull-back `f *ᵖ E` carries the module topology, for Tau Ceti's scalar action
 `Bundle.Pullback.instSMul`, when the fibre of `E` it comes from does. The instance for the action

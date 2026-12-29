@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
 
 /-!
 # The partial virtual complexes of a shrinking
@@ -40,7 +41,8 @@ virtual complexes (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`).
   (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.deformationEmbedding_mem_deformationBoundary_iff`).
   It gives the embedding of physical boundaries
   (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.deformationBoundaryEmbedding`) and a map of the
-  physical boundary pairs (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.boundaryPairHom`),
+  physical boundary pairs (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.boundaryPairHom`), an
+  instance of the map of pairs along supports `TauCeti.ImplicitAtlas.supportPairPresheafHom`,
   compatible with the inclusions in the deformation pairs and with the comparisons.
 * **The boundary and absolute partial complexes.** Taking invariant chains gives the map of
   boundary partial complexes `N'^{𝒜'}_IJ ⟶ N'^𝒜_IJ`
@@ -295,26 +297,34 @@ theorem _root_.TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf_obj_obj_fs
     Eq (α := (((𝒜.boundaryPairPresheaf I hJB).obj K).obj Y).fst) a b ↔ a = b :=
   Iff.rfl
 
+/-- The embedding of physical boundaries maps the complement of `Z_K ∩ ∂ₓD^{𝒜'}` into the
+complement of `Z_K ∩ ∂ₓD^𝒜`. -/
+theorem mapsTo_deformationBoundaryEmbedding_compl_boundarySupportHom (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    Set.MapsTo (S.deformationBoundaryEmbedding I hJB) (𝒜'.boundarySupportHom I hJB K)ᶜ
+      (𝒜.boundarySupportHom I hJB K)ᶜ := fun p hp h ↦ by
+  rw [Set.mem_compl_iff, boundarySupportHom_apply, Set.mem_preimage] at hp
+  rw [boundarySupportHom_apply, Set.mem_preimage] at h
+  exact hp ((S.deformationEmbedding_mem_deformationSupport_iff p.val).1 h)
+
 /-- **The map of physical boundary pairs** `(∂ₓD^{𝒜'}, ∂ₓD^{𝒜'} ∖ Z_K) ⟶ (∂ₓD^𝒜, ∂ₓD^𝒜 ∖ Z_K)` of
 a shrinking of atlases with boundary, induced by the embedding of physical boundaries: it is
-equivariant for `Γ_B` and natural in the compact set `K ⊆ X`. -/
+equivariant for `Γ_B` and natural in the compact set `K ⊆ X`. It is the map of pairs along
+supports (`TauCeti.ImplicitAtlas.supportPairPresheafHom`) induced by the embedding. -/
 def boundaryPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    𝒜'.boundaryPairPresheaf I hJB ⟶ 𝒜.boundaryPairPresheaf I hJB where
-  app K :=
-    SingleObj.natTrans (TopPair.ofSubsetMap (TopCat.ofHom (S.deformationBoundaryEmbedding I hJB))
-        fun p hp h ↦ by
-          rw [Set.mem_compl_iff, boundarySupportHom_apply, Set.mem_preimage] at hp
-          rw [boundarySupportHom_apply, Set.mem_preimage] at h
-          exact hp ((S.deformationEmbedding_mem_deformationSupport_iff p.val).1 h))
-      fun g ↦
-        -- Both composites send `p` to `g • (e, t, ι_J x)`, as the embedding is equivariant.
-        TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
-          fun p ↦ Subtype.ext (S.deformationEmbedding_deformationAction g p.val)) ..
-  naturality K L h := by
-    refine NatTrans.ext (funext fun _ ↦ ?_)
-    -- Both composites are the embedding, as the restrictions are identities.
-    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
-      (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
+    𝒜'.boundaryPairPresheaf I hJB ⟶ 𝒜.boundaryPairPresheaf I hJB :=
+  supportPairPresheafHom (S.deformationBoundaryEmbedding I hJB)
+    (fun g p ↦ Subtype.ext (S.deformationEmbedding_deformationAction g p.val))
+    (S.mapsTo_deformationBoundaryEmbedding_compl_boundarySupportHom I hJB)
+
+/-- The components of the map of physical boundary pairs are the maps of pairs induced by the
+embedding of physical boundaries. -/
+theorem boundaryPairHom_app_app (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
+    ((S.boundaryPairHom I hJB).app K).app Y =
+      TopPair.ofSubsetMap (TopCat.ofHom (S.deformationBoundaryEmbedding I hJB))
+        (S.mapsTo_deformationBoundaryEmbedding_compl_boundarySupportHom I hJB K.unop) :=
+  supportPairPresheafHom_app_app ..
 
 /-- The map of physical boundary pairs is the embedding of physical boundaries. -/
 @[simp]
@@ -324,7 +334,7 @@ theorem boundaryPairHom_app_app_fst_apply (I : Finset A) {J B : Finset A} (hJB :
     Eq (α := 𝒜.deformationBoundary I hJB)
       (TopPair.Hom.fst (((S.boundaryPairHom I hJB).app K).app Y) p)
       (S.deformationBoundaryEmbedding I hJB p) :=
-  TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜'.deformationBoundary I hJB)) _ _ p
+  supportPairPresheafHom_app_app_fst_apply ..
 
 /-- **The map of physical boundary pairs commutes with the inclusions of the physical boundaries**
 in the deformation pairs: on the physical boundary, the map of deformation pairs
@@ -361,7 +371,8 @@ theorem boundaryPairHom_comp_boundaryPairArrow {I I' J J' B : Finset A} (hII' : 
       𝒜'.boundaryPairArrow hII' hI'J' hJ'J hJB ≫ S.boundaryPairHom I' (hJ'J.trans hJB) := by
   refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun Y ↦ ?_))
   rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
-    boundaryPairArrow_app_app, boundaryPairArrow_app_app]
+    boundaryPairArrow_app_app, boundaryPairArrow_app_app, boundaryPairHom_app_app,
+    boundaryPairHom_app_app]
   exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun p ↦
     (S.deformationBoundaryEmbedding_deformationBoundaryMap hII' hI'J' hJ'J hJB p).symm)
 
