@@ -217,6 +217,31 @@ theorem pullback_obj_relativeConeKPresheafOf_zeroSectionProd (N' : Set (F × M))
         (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) q := by
   rw [pullback_obj_relativeConeKPresheafOf, coeOrderHom_comp_map_zeroSectionProd]
 
+/-- For the zero section `z : y ↦ (0, y)`, the support of the relative cone of `univ ×ˢ N ⊆ F × M`
+along `Compacts.coeOrderHom` at `z(K)` is its support along `K ↦ {0} ×ˢ K` at `K`. -/
+lemma relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (K : Compacts (TopCat.of M)) :
+    relativeConeSupportOf (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
+        (Compacts.map (TopCat.zeroSectionProd F M)
+          (TopCat.zeroSectionProd F M).hom.continuous K) =
+      relativeConeSupportOf (Set.univ ×ˢ N)
+        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) K := by
+  rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply,
+    ← coeOrderHom_comp_map_zeroSectionProd F]
+  rfl
+
+/-- The preimage under `F × N → univ ×ˢ N` of the support of the relative cone of
+`univ ×ˢ N ⊆ F × M` along `Compacts.coeOrderHom` at `z(K)` lies in `{0} ×ˢ (N ∩ K)`. -/
+lemma preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset
+    (K : Compacts (TopCat.of M)) :
+    prodSubtypeToSubtypeProd (X := F) N ⁻¹'
+        relativeConeSupportOf (Set.univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
+          (Compacts.map (TopCat.zeroSectionProd F M)
+          (TopCat.zeroSectionProd F M).hom.continuous K) ⊆
+      prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))
+        K := by
+  rw [relativeConeSupportOf_coeOrderHom_map_zeroSectionProd]
+  exact preimage_relativeConeSupportOf_prodSupportOf_subset N _ K
+
 variable [MonoidalCategory A] [MonoidalPreadditive A]
   [∀ (T : A) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
   [∀ (T : A) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)]

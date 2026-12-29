@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.BaseChangeIsoUnit
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ZeroSectionCross
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCross
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.CycleCrossBoundary
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCrossHomology
@@ -429,5 +430,119 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
       (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
         K.unop))) 0).hom y)
     (orientationLineCrossKPresheafHom_app_apply k F M p K.unop v l)).symm
+
+/-- **The square of the cross product with the orientation line with the connecting morphisms of
+relative cones**, at a compact set `K`, for `p = q + 1` and `b = dim F`. The cross product with
+the orientation line on `𝓗⁰` of relative cones, followed by `Hom_k(L, -)` of the degree transport
+`b + (q + 1) = (b + q) + 1` and of the connecting morphism of the cone of `univ ×ˢ N ⊆ F × M` at
+`z(K)`, is `(-1)^b` times the connecting morphism of the cone of `N ⊆ M`, followed by the cross
+product with the orientation line on local homology along `K ↦ N ∩ K`
+(`SymplecticGeometry.orientationLineCrossKPresheafHomOf`) and `Hom_k(L, -)` of the map that
+`F × N → univ ×ˢ N` induces on local homology. -/
+theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q : ℕ)
+    (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    (relativeConeOrientationLineCross k F N (q + 1)).app K ≫
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+          (homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
+              (Compacts.coeOrderHom (TopCat.of (F × M))))
+              (by push_cast; ring : ((finrank ℝ F + (q + 1) : ℕ) : ℤ) =
+                ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app
+            (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
+              K.unop))) 0 ≫
+          (relativeConeHomologyZeroδ (ModuleCat.of k k) (univ ×ˢ N)
+            (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)).app
+            (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous
+              K.unop))) =
+      ((-1 : ℤ) ^ finrank ℝ F) •
+        ((relativeConeHomologyZeroδ (ModuleCat.of k k) N
+            (Compacts.coeOrderHom (TopCat.of M)) q).app K ≫
+          (orientationLineCrossKPresheafHomOf k F N q
+            (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))).app K ≫
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+            (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
+              (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
+                K.unop)
+              (finrank ℝ F + q))) := by
+  dsimp only [relativeConeOrientationLineCross]
+  rw [Preadditive.zsmul_comp, Category.assoc]
+  erw [← (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality]
+  simp only [Functor.whiskerRight_app, homologyFunctor_map, Functor.id_map]
+  rw [relativeConeKPresheafZeroSectionCross_def, NatTrans.comp_app, homologyMap_comp]
+  have hsq := relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
+    (R := ModuleCat.of k k) (λ_ (ModuleCat.of k k)).hom (orientationCycle k F) (orientationCycle_comp_d k F) N
+    (Compacts.coeOrderHom (TopCat.of M)) q (finrank ℝ F + q) rfl K
+  have h1 := homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app (ModuleCat.of k k)
+    (N := univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)
+    (Z' := prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M)))
+    (K := op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))
+    (K' := K) (DFunLike.congr_fun (coeOrderHom_comp_map_zeroSectionProd F) K.unop)
+    (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F
+      _ (univ ×ˢ N)) K).symm
+  have hE : homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
+        (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K) 0 ≫
+      homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
+        (Compacts.coeOrderHom (TopCat.of (F × M))))
+        (by push_cast; ring : ((finrank ℝ F + (q + 1) : ℕ) : ℤ) =
+          ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app
+        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0 =
+    homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
+        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))))
+        (by omega : (finrank ℝ F : ℤ) + ((q : ℤ) + 1) = ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app K) 0 ≫
+      homologyMap (eqToHom (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
+        (ModuleCat.of k k) F _ (univ ×ˢ N)) K).symm) 0 := by
+    have H : ∀ {A B C D : CochainComplex (ModuleCat.{w} k) ℤ} (p : A = B) (q : B = D) (r : A = C)
+        (s : C = D), homologyMap (eqToHom p) 0 ≫ homologyMap (eqToHom q) 0 =
+          homologyMap (eqToHom r) 0 ≫ homologyMap (eqToHom s) 0 := by
+      intros; subst_vars; simp
+    simp only [eqToHom_app]
+    exact H _ _ _ _
+  -- the objects between the maps agree only by unfolding the K-presheaves, so the steps are
+  -- combined by a general identity in `ModuleCat k`, applied by `exact`
+  have G : ∀ {X₀ X₁ X₂ X₃ X₄ X₅ Y₂ Y₄ : ModuleCat.{w} k} (s : ℤ) (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂)
+      (c : X₂ ⟶ X₃) (d : X₃ ⟶ X₄) (φ : X₄ ⟶ X₅) (b' : X₁ ⟶ Y₂) (e : Y₂ ⟶ X₃) (δ' : Y₂ ⟶ Y₄)
+      (g : Y₄ ⟶ X₄) (r : X₀ ⟶ Y₄) (_ : b ≫ c = b' ≫ e) (_ : e ≫ d = δ' ≫ g)
+      (_ : a ≫ b' ≫ δ' = r), s • ((a ≫ b) ≫ (c ≫ d) ≫ φ) = s • (r ≫ g ≫ φ) := by
+    intro _ _ _ _ _ _ _ _ s a b c d φ b' e δ' g r h₁ h₂ h₃
+    subst h₃
+    simp only [Category.assoc, reassoc_of% h₁, reassoc_of% h₂]
+  refine (G _ _ _ _ _ _ _ _ _ _ _ hE h1 hsq).trans ?_
+  have G₂ : ∀ {X₀ X₁ X₂ X₃ X₄ X₅ X₆ X₇ X₈ : ModuleCat.{w} k} (s₁ s₂ s : ℤ) (δ : X₀ ⟶ X₁)
+      (x₁ : X₁ ⟶ X₂) (x₂ : X₂ ⟶ X₃) (x₃ : X₃ ⟶ X₄) (m : X₄ ⟶ X₅) (e : X₅ ⟶ X₆) (φ : X₆ ⟶ X₇)
+      (m' : X₄ ⟶ X₆) (o : X₁ ⟶ X₈) (ψ : X₈ ⟶ X₇) (_ : s₁ * s₂ = s) (_ : m ≫ e = m')
+      (_ : x₁ ≫ x₂ ≫ x₃ ≫ m' ≫ φ = o ≫ ψ),
+      s₁ • ((s₂ • (δ ≫ x₁ ≫ x₂ ≫ x₃ ≫ m)) ≫ e ≫ φ) = s • (δ ≫ o ≫ ψ) := by
+    intro _ _ _ _ _ _ _ _ _ s₁ s₂ s δ x₁ x₂ x₃ m e φ m' o ψ hs hm h
+    subst hs hm
+    rw [Preadditive.zsmul_comp, smul_smul]
+    simp only [Category.assoc] at h ⊢
+    rw [h]
+  have hL : ∀ {S S' : Set (univ ×ˢ N : Set (F × M))} (hS : S = S')
+      (h : prodSubtypeToSubtypeProd N ⁻¹' S ⊆
+        prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) K.unop)
+      (h' : prodSubtypeToSubtypeProd N ⁻¹' S' ⊆
+        prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) K.unop),
+      localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N) h (finrank ℝ F + q) ≫
+        eqToHom (congrArg (localHomology (ModuleCat.of k k) · (finrank ℝ F + q)) hS) =
+      localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N) h' (finrank ℝ F + q) := by
+    intro _ _ hS _ _
+    subst hS
+    simp
+  refine G₂ _ _ _ _ _ _ _ _ _ _ _ _ _ ?_
+    (hL (relativeConeSupportOf_coeOrderHom_map_zeroSectionProd (F := F) N K.unop).symm _
+      (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N K.unop)) ?_
+  · rw [← pow_add, show finrank ℝ F * (q + 1) + finrank ℝ F * q =
+      finrank ℝ F + 2 * (finrank ℝ F * q) by ring, pow_add, pow_mul]
+    simp
+  have G₃ : ∀ {X₀ X₁ X₂ X₃ X₄ X₅ X₆ : ModuleCat.{w} k} (x₁ : X₀ ⟶ X₁) (x₂ : X₁ ⟶ X₂)
+      (x₃ : X₂ ⟶ X₃) (m : X₃ ⟶ X₄) (φ₃ : X₃ ⟶ X₅) (φ₄ : X₄ ⟶ X₆) (ψ : X₅ ⟶ X₆) (o : X₀ ⟶ X₅)
+      (_ : m ≫ φ₄ = φ₃ ≫ ψ) (_ : x₁ ≫ x₂ ≫ x₃ ≫ φ₃ = o),
+      x₁ ≫ x₂ ≫ x₃ ≫ m ≫ φ₄ = o ≫ ψ := by
+    intro _ _ _ _ _ _ _ x₁ x₂ x₃ m φ₃ φ₄ ψ o h₁ h₂
+    rw [h₁, ← h₂]
+    simp only [Category.assoc]
+  refine G₃ _ _ _ _ _ _ _ _
+    ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _) ?_
+  trace_state
+  sorry
 
 end SymplecticGeometry
