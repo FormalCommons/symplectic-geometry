@@ -19,9 +19,9 @@ part `(𝒜.relabel f hf).regZeroSetSlice h` of the regular zero set `Z_J` of th
 
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso` says
 that the slice comparison over the regular zeros, `regZeroSetSliceNormalOrientationIso`, commutes
-with the relabelling: `e_W^*` of the comparison of `𝒜` at `h'`, followed by the inverse of the
+with the relabelling: `e_W^*` of the comparison of `𝒜` at `h'`, followed by the
 comparison `regZeroSetRelabelOrientationIso` at `I` pulled back along the footprint map, is the
-comparison of the relabelling at `h`, preceded by the inverse of `regZeroSetRelabelOrientationIso`
+comparison of the relabelling at `h`, preceded by `regZeroSetRelabelOrientationIso`
 at `J` inside the twist and by the identification
 `k ⊗ o(∏_(α ∈ J∖I) E_(f α)) ≅ k ⊗ o(E_(f J ∖ f I))` of the twisting lines along
 `LinearEquiv.piFinsetMap` and `LinearEquiv.piFinsetCongr`.
@@ -74,7 +74,7 @@ variable (k : Type w) [CommRing k]
 `regZeroSetSliceRelabelHomeomorph`, `w`, `w'` the inclusions of `W`, `W'` in the regular zero
 sets, and `ψ`, `ψ'` the footprint maps of `W`, `W'`. Write `R_I`, `R_J` for the comparisons
 `regZeroSetRelabelOrientationIso` of the orientation sheaves of the regular zero sets, with
-`R_J : 𝓕'_J ≅ e_J^* 𝓕_(f J)`, and `M : k ⊗ o(∏_(α ∈ J ∖ I) E_(f α)) ≃ k ⊗ o(E_(f J ∖ f I))` for
+`R_J : e_J^* 𝓕_(f J) ≅ 𝓕'_J`, and `M : k ⊗ o(∏_(α ∈ J ∖ I) E_(f α)) ≃ k ⊗ o(E_(f J ∖ f I))` for
 the base change of `LinearEquiv.orientationModuleEquiv` for `LinearEquiv.piFinsetMap` followed by
 `LinearEquiv.piFinsetCongr` for `(J ∖ I).map f = f J ∖ f I`. Two morphisms from
 `e_W^* Hom(k ⊗ o(E_(f J ∖ f I)), w^* 𝓕_(f J))` to `ψ'^* 𝓕'_I` agree:
@@ -82,10 +82,10 @@ the base change of `LinearEquiv.orientationModuleEquiv` for `LinearEquiv.piFinse
 * `e_W^*` of `regZeroSetSliceNormalOrientationIso` of `𝒜` at `f I ⊆ f J`, then the
   identification `e_W^* ψ^* ≅ ψ'^* e_I^*` of `TopCat.Sheaf.pullbackCompIsoOfComm` for the square
   of the footprint maps (`ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint`),
-  then `ψ'^*` of the inverse of `R_I`;
+  then `ψ'^*` of `R_I`;
 * the twist moved past `e_W^*`, then, inside the twist, the identification
   `e_W^* w^* ≅ w'^* e_J^*` for the square of the inclusions
-  (`ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph`) followed by `w'^*` of the inverse of
+  (`ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph`) followed by `w'^*` of
   `R_J`; then the precomposition with `M`, and `regZeroSetSliceNormalOrientationIso` of the
   relabelled atlas at `I ⊆ J`. -/
 theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso
@@ -97,7 +97,7 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
         (𝒜.ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint f hf h)).hom.app
         (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜.relabel f hf).regZeroSetSliceFootprint h))).map
-        (𝒜.regZeroSetRelabelOrientationIso f hf k I).inv =
+        (𝒜.regZeroSetRelabelOrientationIso f hf k I).hom =
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J.map f \ I.map f : Finset A)) → E α))))
         (ofHom (𝒜.regZeroSetSliceRelabelHomeomorph f hf h).toContinuousMap)).hom.app
@@ -111,7 +111,7 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRela
             (𝒜.regZeroSetOrientationSheaf k (J.map f)) ≫
           (Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSetSlice h)))).map
-            (𝒜.regZeroSetRelabelOrientationIso f hf k J).inv) ≫
+            (𝒜.regZeroSetRelabelOrientationIso f hf k J).hom) ≫
       (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           ((LinearEquiv.piFinsetMap ℝ E f (J \ I) ≪≫ₗ
             LinearEquiv.piFinsetCongr ℝ E (Finset.map_sdiff J I)).orientationModuleEquiv.baseChange

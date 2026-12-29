@@ -25,10 +25,10 @@ For a finite `I ⊆ A'`, write `e_I : Z'_I ≃ₜ Z_(f I)` for the homeomorphism
 sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases. With the homeomorphisms of the slices
 `regZeroSetSliceRelabelHomeomorph`, these make `𝒜'` a map of atlases to `𝒜` over `𝟙 X`
 (`virtualOrientationPullbackDataRelabel`), its groups compared by `MulEquiv.piFinsetMap Γ f I`
-and its orientations by the inverses of `R_I`. Its equivariance and its compatibility with the
+and its orientations by `R_I`. Its equivariance and its compatibility with the
 slices are `regZeroSetRelabelHomeomorph_restrictAction`,
 `isHom_regZeroSetRelabelTwistedOrientationIso_hom` and
-`pullback_map_regZeroSetRelabelTwistedOrientationIso_hom_comp_regZeroSetSliceOrientationIso`.
+`pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`.
 The isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
 `VirtualOrientationPullback.lean` then identifies `(𝟙 X)^* 𝔬_X`, and so `𝔬_X` by Tau Ceti's
 `TopCat.Sheaf.pullbackIdIso`, with the virtual orientation sheaf of `𝒜'`.
@@ -80,8 +80,8 @@ variable (k : Type w) [CommRing k]
 footprints cover `X`, the relabelled atlas `𝒜.relabel f hf` maps to `𝒜` over the identity of `X`:
 a finite `I ⊆ A'` goes to its image `f I`, with the isomorphism `MulEquiv.piFinsetMap Γ f I` of
 the groups, the homeomorphisms `regZeroSetRelabelHomeomorph` and
-`regZeroSetSliceRelabelHomeomorph` of the regular zero sets and of their slices, and the inverses
-of the comparisons `regZeroSetRelabelTwistedOrientationIso` of the twisted orientation sheaves. -/
+`regZeroSetSliceRelabelHomeomorph` of the regular zero sets and of their slices, and the comparisons
+`regZeroSetRelabelTwistedOrientationIso` of the twisted orientation sheaves. -/
 def virtualOrientationPullbackDataRelabel :
     VirtualOrientationPullbackData (𝒜.relabel f hf) 𝒜 k (𝟙 (TopCat.of X)) where
   index I := I.map f
@@ -97,11 +97,11 @@ def virtualOrientationPullbackDataRelabel :
     𝒜.ofHom_subtypeVal_comp_regZeroSetRelabelHomeomorph f hf
   ofHom_sliceMap_comp_regZeroSetSliceFootprint _ _ :=
     𝒜.ofHom_regZeroSetSliceRelabelHomeomorph_comp_regZeroSetSliceFootprint f hf
-  twistedOrientationIso I := (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).symm
+  twistedOrientationIso I := 𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I
   isHom_twistedOrientationIso_hom I :=
-    (𝒜.isHom_regZeroSetRelabelTwistedOrientationIso_hom f hf k I).inv
+    𝒜.isHom_regZeroSetRelabelTwistedOrientationIso_hom f hf k I
   pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso _ _ :=
-    𝒜.pullback_map_regZeroSetRelabelTwistedOrientationIso_hom_comp_regZeroSetSliceOrientationIso
+    𝒜.pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso
       f hf k
 
 theorem virtualOrientationPullbackDataRelabel_index (I : Finset A') :
@@ -111,7 +111,7 @@ theorem virtualOrientationPullbackDataRelabel_index (I : Finset A') :
 /-- **The pulled back chart isomorphisms of a relabelled atlas.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataRelabel` at `I` is the
 pullback along `regZeroSetRelabelHomeomorph` of the chart isomorphism of `𝒜` at `f I`, followed
-by the inverse of `regZeroSetRelabelTwistedOrientationIso`. -/
+by `regZeroSetRelabelTwistedOrientationIso`. -/
 theorem virtualOrientationPullbackDataRelabel_chartIso (h : 𝒜.IsLocallyOrientable)
     (I : Finset A') :
     (𝒜.virtualOrientationPullbackDataRelabel f hf k).chartIso h I =
@@ -121,7 +121,7 @@ theorem virtualOrientationPullbackDataRelabel_chartIso (h : 𝒜.IsLocallyOrient
           (𝒜.virtualOrientationSheaf k) ≪≫
         (Sheaf.pullback _ (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).mapIso
           (𝒜.virtualOrientationSheafChartIso k h (I.map f)) ≪≫
-        (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).symm := by
+        𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I := by
   rw [VirtualOrientationPullbackData.chartIso_def]
   rfl
 
@@ -151,7 +151,7 @@ regular zero set of the relabelled atlas at `I`, followed by the chart isomorphi
 identification of `𝔬_X` with its pullback along the identity, followed by the isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataRelabel`: the
 pullback along `regZeroSetRelabelHomeomorph` of the chart isomorphism of `𝒜` at `f I`, followed
-by the inverse of `regZeroSetRelabelTwistedOrientationIso`. By
+by `regZeroSetRelabelTwistedOrientationIso`. By
 `existsUnique_virtualOrientationSheafIso`, no other isomorphism has this property. -/
 theorem pullback_mapIso_virtualOrientationSheafRelabelIso_trans_virtualOrientationSheafChartIso
     (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
@@ -190,7 +190,7 @@ the regular zero set of the subatlas at `I`, followed by the chart isomorphism
 identification of `𝔬_X` with its pullback along the identity, followed by the isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataRelabel` for the
 inclusion `S ↪ A`: the pullback along `regZeroSetRelabelHomeomorph` of the chart isomorphism of
-`𝒜` at the image of `I` in `A`, followed by the inverse of
+`𝒜` at the image of `I` in `A`, followed by
 `regZeroSetRelabelTwistedOrientationIso`. -/
 theorem pullback_mapIso_virtualOrientationSheafRestrictIso_trans_virtualOrientationSheafChartIso
     (h : 𝒜.IsLocallyOrientable) (S : Set A)
