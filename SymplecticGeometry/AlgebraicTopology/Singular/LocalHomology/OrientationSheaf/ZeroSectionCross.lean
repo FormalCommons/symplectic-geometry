@@ -365,8 +365,8 @@ theorem orientationLineCrossKPresheafHom_comp_eqToHom :
     -- as internal homs into local homology groups.
     rfl
   rw [e, orientationLineCrossKPresheafHom_app, orientationLineCrossKPresheafHomOf_app]
-  -- A term: the restrictions are typed by the values of the functors, which are the local
-  -- homology groups of `localHomologyRestriction_comp` only by unfolding.
+  -- A term: `rw [← curry_natural_right]` does not match, since the objects of the two sides are
+  -- written as values of the functors and agree with local homology groups only by unfolding.
   exact (curry_natural_right _ _).symm.trans (congrArg curry ((Category.assoc _ _ _).trans
     (congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
       ((localHomologyRestriction_comp _ _ _ _).trans (localHomologyRestriction_refl _ _ _)))))))
