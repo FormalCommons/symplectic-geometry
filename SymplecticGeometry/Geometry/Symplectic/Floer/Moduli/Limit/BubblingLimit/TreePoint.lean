@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.LevelPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
-import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 
 /-!
 # The points of a sequence of trajectories on the trees at the bubbling points of a limit
@@ -284,20 +283,7 @@ theorem eventually_treePoint_notMem_nodeSet
   · -- A root attached at `z` is placed in the tree, away from the rescalings of `w`.
     obtain ⟨hai, hst⟩ := hz
     obtain ⟨hs, ht⟩ := Prod.mk_inj.1 hst
-    have hfst : Tendsto (fun ν ↦ (OnePoint.cylinderCoord
-        ((y ν).domain.attachmentPoint (h.spheres.f ν a))).1 - c (h.lev i).1 (h.lev i).2 ν)
-        atTop (𝓝 z.val.1) := by
-      rw [← hs, ← hai]
-      exact h.spheres.tendsto_attachmentPoint_fst a
-    have hsnd := h.spheres.tendsto_attachmentPoint_snd a
-    rw [ht] at hsnd
-    obtain ⟨τ, hτ, hτz⟩ := AddCircle.exists_coe_eq_tendsto_of_tendsto hsnd
-    set Y : ℕ → ℝ × ℝ := fun ν ↦ ((OnePoint.cylinderCoord
-      ((y ν).domain.attachmentPoint (h.spheres.f ν a))).1 - c (h.lev i).1 (h.lev i).2 ν, τ ν)
-    have hY (ν : ℕ) : OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.spheres.f ν a)) =
-        (c (h.lev i).1 (h.lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ))) :=
-      Prod.ext (by simp only [Y]; ring) (hτ ν).symm
-    have hYz : Tendsto Y atTop (𝓝 z.val) := hfst.prodMk_nhds hτz
+    obtain ⟨Y, hY, hYz⟩ := hai ▸ h.spheres.exists_lift_attachmentPoint a hs ht
     have hne := (h.isLevelOrNeckLimit_T i z a ha hai Y hY hYz).eventually_ne_levelRescale
       (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hw
       (hroot a ha hai Y hY hYz)
