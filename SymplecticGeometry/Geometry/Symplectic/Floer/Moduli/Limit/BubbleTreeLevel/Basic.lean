@@ -82,7 +82,7 @@ level found here leaves that identity unchanged.
   or of a neck of `T`, with centres that the points eventually avoid.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale`: points
   placed along the whole sequence are eventually not the rescalings of a point `w` off the bubbling
-  points of a level `i`, unless they are placed at `i` with limit `w`.
+  points of a level `i'`, unless they are placed at `i'` with limit `w`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_strictMono_level`: along one subsequence, every
   point of the family is seen at a finite point off the bubbling points of some level, or falls in
   the neck above the root, or in the neck between a level and its child at a bubbling point.

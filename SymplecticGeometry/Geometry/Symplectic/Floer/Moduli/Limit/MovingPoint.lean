@@ -299,6 +299,14 @@ theorem eventually_ε_ne_zero_of_parent_eq_some {i c : T.ι} (h : T.parent c = O
   rw [T.ε_eq_of_parent_eq_some h]
   exact T.eventually_ε_mul_ε'_ne_zero hε
 
+/-- If the scales `T.ε i n` of a level are eventually nonzero, so are those of each of its
+descendants. -/
+theorem eventually_ε_ne_zero_of_isAncestor {i j : T.ι} (hij : IsAncestor T.parent i j)
+    (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) : ∀ᶠ n in atTop, T.ε j n ≠ 0 := by
+  induction hij using IsAncestor.head_induction_on with
+  | refl => exact hε
+  | head hc _ ih => exact ih (T.eventually_ε_ne_zero_of_parent_eq_some hc hε)
+
 /-- **Converging readings at a child, read at the parent.** Let `c` be a child of `i`, whose
 scales `T.ε i n` are eventually nonzero. If the readings of points `yₙ` at `c` converge, then
 their readings at `i` tend to the point `T.w c` at which `c` is found, since the centres of `c`
@@ -345,16 +353,9 @@ point `T.w c` at which `c` is found. -/
 theorem tendsto_levelCoord_levelRescale_of_isAncestor {i c j : T.ι}
     (h : T.parent c = Option.some i) (hcj : IsAncestor T.parent c j)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) (w : ℝ × ℝ) :
-    Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale j n w)) atTop (𝓝 (T.w c)) := by
-  induction hcj using IsAncestor.head_induction_on generalizing i with
-  | refl =>
-    refine T.tendsto_levelCoord_of_parent_eq_some h hε (q := w) (tendsto_const_nhds.congr' ?_)
-    filter_upwards [T.eventually_ε_mul_ε'_ne_zero (T.eventually_ε_ne_zero_of_parent_eq_some h hε)]
-      with n hn
-    rw [levelCoord_levelRescale T hn]
-  | head hcd _ ih =>
-    exact T.tendsto_levelCoord_of_parent_eq_some h hε
-      (ih hcd (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
+    Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale j n w)) atTop (𝓝 (T.w c)) :=
+  T.tendsto_levelCoord_of_isAncestor h hcj hε (T.tendsto_levelCoord_levelRescale
+    (T.eventually_ε_ne_zero_of_isAncestor hcj (T.eventually_ε_ne_zero_of_parent_eq_some h hε)) w)
 
 /-- **A point off the bubbling points of a level, and a point below it.** Let `j` be a strict
 ancestor of `j'`, whose scales `T.ε j n` are eventually nonzero. For a point `w` that is not a
