@@ -351,8 +351,13 @@ def restrictHom (f : x ⟶ y) : x.restrict h hx ⟶ y.restrict h hy :=
 @[simp]
 theorem homToElements_restrictHom_hom (f : x ⟶ y) :
     (homToElements (restrictHom h hx hy f)).hom = (homToElements f).hom := by
-  rw [restrictHom, homToElements_keepCurveFunctor_map, keepCurveHom_restrict,
-    ObjectProperty.homMk_hom]
+  -- `restrictHom` is typed with `x.restrict h hx`, which is `(restrictFunctor h).obj _` only once
+  -- `keepCurveFunctor` is unfolded, so `homToElements_keepCurveFunctor_map` is applied whole.
+  rw [restrictHom]
+  refine (congrArg Functor.Elements.Hom.hom
+    ((homToElements_keepCurveFunctor_map (keepsCurve_restrict h) _).trans
+      (keepCurveHom_restrict _ _))).trans ?_
+  rw [ObjectProperty.homMk_hom]
 
 @[simp]
 theorem restrictFunctor_map {X Y : (VanishesOff (Jfam := Jfam) (β := β) A).FullSubcategory}
