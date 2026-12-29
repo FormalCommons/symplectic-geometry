@@ -503,6 +503,12 @@ noncomputable def union : ImplicitAtlasWithBoundary Γ E ρ (fun I ↦ T₁ I �
 theorem toCore_union : (𝒜₁.union 𝒜₂).toCore = 𝒜₁.toCore.union 𝒜₂.toCore :=
   (rfl)
 
+/-- The identification `X₁_∅ ⊕ X₂_∅ ≃ₜ X₁ ⊕ X₂` of the union is that of `𝒜₁` on the first
+summand and that of `𝒜₂` on the second. -/
+theorem coe_baseHomeomorph_union :
+    ⇑(𝒜₁.union 𝒜₂).baseHomeomorph = Sum.map 𝒜₁.baseHomeomorph 𝒜₂.baseHomeomorph :=
+  funext fun z ↦ by cases z <;> rfl
+
 theorem kuranishi_union : (𝒜₁.union 𝒜₂).kuranishi =
     ImplicitAtlas.unionKuranishi 𝒜₁.kuranishi 𝒜₂.kuranishi :=
   (rfl)
