@@ -36,7 +36,7 @@ sphere `T.sphere T.root ∞` above the root of `T`: on it, they lie in the neck 
 on that tree. The components without a tree, whose total energy is `0`, are left out of these
 data (`BubbleLevelTree.IsLevelData.comp_injective`, `BubbleLevelTree.IsNeckData.comp_injective`).
 
-`BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData`
+`BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData`
 (`BubbleTreeHang/Contract.lean`) then hangs the trees of the components on the levels and in the
 necks of `T.addRoot z`, as
 `Trajectory.exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees`
@@ -293,8 +293,8 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
       (fun _ hi _ ↦ absurd (hi ▸ BubbleLevelTree.graft_root ..).symm ha)
       (fun _ ↦ T.isStable_sphere hTs)
       (BubbleLevelTree.addRootSphere_def (T := T.toBubbleLevelTree) z T.sphere ▸ hc)
-  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW, hUsum⟩ :=
-    BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData (T.addRoot z)
+  obtain ⟨R, U, ⟨hUA, hUr, hUS⟩, hUV, hUW⟩ :=
+    BubbleLevelTree.exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData (T.addRoot z)
       (BubbleLevelTree.isAttached_addRootSphere _ z hTa) hstabT
       ⟨_, BubbleLevelTree.addRootEmb_ne_root _ z T.root⟩ _ (fun b ↦ (hV _).isAttached) hl
       (fun b ↦ (hV _).isStable)
@@ -323,8 +323,9 @@ theorem exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none
   -- A sum over the new tree of a function that vanishes on constant maps splits over the pieces.
   have hsum : HasSphereSum U fun f ↦ ∑ X, f (T.sphere X) + ∑ l, Φ l f := by
     refine hasSphereSum_iff.2 fun f hf ↦ ?_
-    rw [hUsum.sum_eq f hf,
-      (BubbleLevelTree.hasSphereSum_addRootSphere _ _ _).sum_eq f hf, add_assoc]
+    rw [hUW.hasSphereSum.sum_eq f hf]
+    simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma, Sigma.uncurry]
+    rw [(BubbleLevelTree.hasSphereSum_addRootSphere _ _ _).sum_eq f hf, add_assoc]
     simp only [fun l ↦ (hVΦ l).sum_eq f hf]
     exact congrArg (_ + ·) (sum_subtype_add_sum_subtype_eq_sum hdisj hst
       fun l hl ↦ ((hS l).resolve_left hl).2.eq_zero_of_isEmpty f hf)

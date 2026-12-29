@@ -60,7 +60,10 @@ identity.
 * `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum`: families with the same non-constant
   spheres have the same sums of functions that vanish on constant maps;
   `HasSameSpheres.hasSphereSum_sumElim_sigma` and `HasSameSpheres.hasSphereSum_sigma_subtype`
-  split these sums over several families of spheres.
+  split these sums over several families of spheres, and
+  `HasSameSpheres.hasSphereSum_sigma_subtype_sigma_subtype` and
+  `HasSameSpheres.hasSphereSum_sumElim_sigma_subtype_sigma_subtype` over families indexed by two
+  predicates, one after the other.
 * `SymplecticGeometry.Floer.HasSameSpheres.trans`, `HasSameSpheres.sumElim`,
   `HasSameSpheres.sigma`: the identification composes and passes to disjoint unions.
 * `SymplecticGeometry.Floer.hasSameSpheres_comp_of_injective`,
@@ -333,6 +336,40 @@ theorem hasSphereSum_sigma_subtype [Fintype ι] [Fintype κ] {α : κ → Type*}
   HasSphereSum.trans h.hasSphereSum (D := fun f ↦ ∑ k with p k, ∑ j, f (V k j)) fun f _ ↦ by
     rw [Fintype.sum_sigma]
     exact (Finset.sum_subtype _ (fun _ ↦ Finset.mem_filter_univ _) fun k ↦ ∑ j, f (V k j)).symm
+
+/-- If the non-constant spheres of `W` are those of the families `V k l`, for the `k` with `p k`
+and, for each of them, the `l` with `q k l`, then every function `f` that vanishes on constant
+maps has its sum over `W` equal to the sum, over these `k` and `l`, of its sums over the families
+`V k l`. -/
+theorem hasSphereSum_sigma_subtype_sigma_subtype [Fintype ι] [Fintype κ] {κ' : Type*}
+    [Fintype κ'] {α : κ → κ' → Type*} [∀ k l, Fintype (α k l)] {p : κ → Prop} [DecidablePred p]
+    {q : κ → κ' → Prop} [∀ k, DecidablePred (q k)] {W : ι → OnePoint ℂ → M}
+    {V : (k : κ) → (l : κ') → α k l → OnePoint ℂ → M}
+    (h : HasSameSpheres W (Sigma.uncurry fun k : {k // p k} ↦
+      Sigma.uncurry fun l : {l // q k l} ↦ V k l)) :
+    HasSphereSum.{u} W fun f ↦ ∑ k with p k, ∑ l with q k l, ∑ j, f (V k l j) :=
+  HasSphereSum.trans h.hasSphereSum
+    (D := fun f ↦ ∑ k with p k, ∑ l with q k l, ∑ j, f (V k l j)) fun f _ ↦ by
+    simp only [Fintype.sum_sigma, Sigma.uncurry]
+    rw [Finset.sum_subtype _ (fun _ ↦ Finset.mem_filter_univ _)]
+    exact Fintype.sum_congr _ _ fun k ↦
+      (Finset.sum_subtype _ (fun _ ↦ Finset.mem_filter_univ _) fun l ↦ ∑ j, f (V k l j)).symm
+
+/-- If the non-constant spheres of `W` are those of `u` together with those of the families
+`V k l`, for the `k` with `p k` and, for each of them, the `l` with `q k l`, then every function
+`f` that vanishes on constant maps has its sum over `W` equal to its sum over `u` plus the sum,
+over these `k` and `l`, of its sums over the families `V k l`. -/
+theorem hasSphereSum_sumElim_sigma_subtype_sigma_subtype [Fintype ι] [Fintype κ] {ι' κ' : Type*}
+    [Fintype ι'] [Fintype κ'] {α : κ → κ' → Type*} [∀ k l, Fintype (α k l)] {p : κ → Prop}
+    [DecidablePred p] {q : κ → κ' → Prop} [∀ k, DecidablePred (q k)] {W : ι' → OnePoint ℂ → M}
+    {u : ι → OnePoint ℂ → M} {V : (k : κ) → (l : κ') → α k l → OnePoint ℂ → M}
+    (h : HasSameSpheres W (Sum.elim u (Sigma.uncurry fun k : {k // p k} ↦
+      Sigma.uncurry fun l : {l // q k l} ↦ V k l))) :
+    HasSphereSum.{u} W fun f ↦ ∑ c, f (u c) + ∑ k with p k, ∑ l with q k l, ∑ j, f (V k l j) :=
+  HasSphereSum.trans h.hasSphereSum
+    (D := fun f ↦ ∑ c, f (u c) + ∑ k with p k, ∑ l with q k l, ∑ j, f (V k l j)) fun f hf ↦ by
+    rw [Fintype.sum_sum_type]
+    exact congrArg _ (HasSphereSum.sum_eq (hasSphereSum_sigma_subtype_sigma_subtype .rfl) f hf)
 
 end HasSameSpheres
 
