@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingPointChildren
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelOrNeck
 import SymplecticGeometry.Topology.Sequences
 import TauCeti.Topology.Compactification.OnePoint.Nhds
 
@@ -23,8 +24,10 @@ spheres embedded in it, as
 (`SphereBubbleTree/Graft.lean`) gives.
 
 For a finite family of children `b k ν` of `a ν`, whose values at their node toward `a ν`
-converge, this file finds one subsequence along which each child falls in one of these places of
-`T`:
+converge, this file finds, as a further subsequence of any subsequence, one subsequence along which
+each child falls in one of these places of `T`, which
+`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsChildPlace`
+(`SphereBubbleTree/LevelOrNeck.lean`) records:
 
 * its point on `a ν` tends to `∞`, the node of `a ν` toward its parent;
 * its point tends to a point `q` of `ℂ` that is not the point of any child of the root of `T`,
@@ -41,11 +44,12 @@ converge, this file finds one subsequence along which each child falls in one of
 
 The Riemann sphere is compact, so along any subsequence the points of the finitely many children
 converge after a further one, and `extraction_forall_of_forall_tendsto`
-(`SymplecticGeometry/Topology/Sequences.lean`) reduces the statement to the children whose points
-tend to one point `q` along a subsequence `ψ`, since each case persists along further
-subsequences. Every point `q` is `∞`, a bubbling point of one of the two charts in its disc, or a
-point of `ℂ` off these (`SphereBubbleTreeLimit.eq_infty_or_exists_mem_Z_or_tendsto_sphereMap`,
-`MovingPoint.lean`): a
+(`SymplecticGeometry/Topology/Sequences.lean`), applied to the points along the given subsequence
+`ψ₀`, reduces the statement to the children whose points tend to one point `q` along a further
+subsequence `ψ₀ ∘ ψ`, since each case persists along further subsequences
+(`SphereBubbleTreeLimit.IsChildPlace.comp`). Every point `q` is `∞`, a bubbling point of one of
+the two charts in its disc, or a point of `ℂ` off these
+(`SphereBubbleTreeLimit.eq_infty_or_exists_mem_Z_or_tendsto_sphereMap`, `MovingPoint.lean`): a
 finite point `w` with `|w| ≤ L.r` is read in the affine chart, where no bubbling point lies on the
 circle of radius `L.r`, and one with `|w| > L.r` in the chart at `∞`, where `|w⁻¹| < L.r⁻¹`. Off
 the bubbling points, the values of `a ν` converge to `L.w₀`
@@ -62,7 +66,8 @@ bubbling point, the children are placed by
 In the namespace `SymplecticGeometry.Floer.Trajectory`:
 
 * `exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`:
-  along one subsequence, each child of a finite family is in one of the four cases above.
+  along a further subsequence of any subsequence, each child of a finite family is in one of the
+  four cases above.
 
 ## References
 
@@ -109,8 +114,9 @@ second. Such data are given by `SphereBubbleTreeLimit.exists_bubbleLevelTree`. L
 through `g ν`, eventually.
 
 Then the inverses `1 / ·` of the composed centres of the root of each `SB z` tend to the point
-of `T` at which `fB z` puts that root, and there is one subsequence `φ` along which, for every
-`k`, one of the following holds:
+of `T` at which `fB z` puts that root, and every strictly monotone `ψ₀` has a strictly monotone
+`φ` such that along `ψ₀ ∘ φ`, for every `k`, one of the following holds
+(`SphereBubbleTreeLimit.IsChildPlace`):
 
 * `y k` tends to `∞`;
 * `y k` tends to a point `q` of `ℂ` that is not the point of any child of the root of `T`, and
@@ -166,18 +172,10 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
           (𝓝 (T.w (fB z (SB z).root)))) ∧
       ∀ ⦃y : κ → ℕ → OnePoint ℂ⦄,
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
+      ∀ ⦃ψ₀ : ℕ → ℕ⦄, StrictMono ψ₀ →
       ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k,
-        Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 ∞) ∨
-        (∃ q : ℂ, (∀ c, T.parent c = Option.some T.root → T.w c ≠ equivRealProdCLM q) ∧
-          Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 (q : OnePoint ℂ)) ∧ v k = u T.root q) ∨
-        (∃ z, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 (equivRealProdCLM.symm z.val : OnePoint ℂ)) ∧
-          (SA z).IsLevelOrNeckLimit T u (fA z) φ
-            (fun n ↦ equivRealProdCLM (affineChart (y k n))) (v k)) ∨
-        ∃ z, Tendsto (fun n ↦ y k (φ n)) atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) ∧
-          (SB z).IsLevelOrNeckLimit T u (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y k n)))
-            (v k) ∧
-          Tendsto (fun n ↦ equivRealProdCLM (affineChart (y k (φ n)))) atTop
-            (𝓝 (T.w (fB z (SB z).root))) := by
+        SphereBubbleTreeLimit.IsChildPlace T u (fun z ↦ (SA z).toBubbleTreeLevels) fA
+          (fun z ↦ (SB z).toBubbleTreeLevels) fB (ψ₀ ∘ φ) (y k) (v k) := by
   obtain ⟨δA, hδA, hA⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_affine_bubblingZ σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   obtain ⟨δB, hδB, hB⟩ := exists_pos_forall_exists_strictMono_comp_level_of_mem_atInfty_bubblingZ σ
@@ -191,7 +189,7 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
     hB hab hg hg' hv L (hη.trans_le (min_le_right _ _)) z.property
       (SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL0 z.property)
       T (SB z) (hSBb _) (hSBa _) (hfBr _) (hfB _)
-  refine ⟨fun z ↦ (hSB z).1, fun y hy ↦ ?_⟩
+  refine ⟨fun z ↦ (hSB z).1, fun y hy ψ₀ hψ₀ ↦ ?_⟩
   have : T2Space M := .of_injective_continuous he_inj he.continuous
   have hind : IsInducing e := (he.continuous.isClosedEmbedding he_inj).isInducing
   -- The values of `a` at the point of a child converge to the limit of the child.
@@ -201,34 +199,30 @@ theorem exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree {e : M → 
       -- Both values are those of `x ν` at the node joining `a ν` and `b k ν`.
       dsimp only
       rw [hg', hν, PreTrajectory.sphereMap_flagPoint_parentDart_of_parent_eq_some _ (hab k ν)]
-  refine extraction_forall_of_forall_tendsto (y := y) ?_ fun ψ hψ q ↦ ?_
-  · -- Each case persists along further subsequences.
-    intro k φ χ hχ h
-    have hχ' := hχ.tendsto_atTop
-    rcases h with h | ⟨q, hqT, hq, hv'⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
-    · exact .inl (h.comp hχ')
-    · exact .inr (.inl ⟨q, hqT, hq.comp hχ', hv'⟩)
-    · exact .inr (.inr (.inl ⟨z, hz.comp hχ', hp.comp hχ'⟩))
-    · exact .inr (.inr (.inr ⟨z, hz.comp hχ', hp.comp hχ', hc.comp hχ'⟩))
-  -- The children whose points tend to `q` along `ψ`, by the place of `q`.
+  -- Each case persists along further subsequences.
+  refine extraction_forall_of_forall_tendsto (y := fun k n ↦ y k (ψ₀ n))
+    (fun k φ χ hχ h ↦ h.comp hχ.tendsto_atTop) fun ψ hψ q ↦ ?_
+  -- The children whose points tend to `q` along `ψ₀ ∘ ψ`, by the place of `q`.
+  replace hψ := hψ₀.comp hψ
   have hq := (L.compStrictMono hψ).eq_infty_or_exists_mem_Z_or_tendsto_sphereMap hind hL0 q
   simp only [SphereBubbleTreeLimit.compStrictMono_b₀, SphereBubbleTreeLimit.compStrictMono_r,
     SphereBubbleTreeLimit.compStrictMono_w₀, SphereBubbleTreeLimit.compStrictMono_affine,
     SphereBubbleTreeLimit.compStrictMono_atInfty, ChartBubbleTreeLimit.compStrictMono_bubblingZ]
     at hq
   rcases hq with rfl | ⟨z, hz, rfl⟩ | ⟨z, hz, rfl⟩ | ⟨w, rfl, hwA, hwB, hw⟩
-  · exact ⟨id, strictMono_id, fun k hk ↦ .inl hk⟩
+  · exact ⟨id, strictMono_id, fun k hk ↦ SphereBubbleTreeLimit.isChildPlace_iff.2 (.inl hk)⟩
   · obtain ⟨ψ', hψ', H⟩ := hA hab hg hg' hv L (hη.trans_le (min_le_left _ _)) hz T
       (SA ⟨z, hz⟩) (hSAb _) (hSAa _) (hfA _) hy hψ
-    exact ⟨ψ', hψ', fun k hk ↦
-      .inr (.inr (.inl ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩))⟩
+    exact ⟨ψ', hψ', fun k hk ↦ SphereBubbleTreeLimit.isChildPlace_iff.2
+      (.inr (.inr (.inl ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩)))⟩
   · obtain ⟨ψ', hψ', H⟩ := (hSB ⟨z, hz⟩).2 hy hψ
-    exact ⟨ψ', hψ', fun k hk ↦
-      .inr (.inr (.inr ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩))⟩
+    exact ⟨ψ', hψ', fun k hk ↦ SphereBubbleTreeLimit.isChildPlace_iff.2
+      (.inr (.inr (.inr ⟨⟨z, hz⟩, hk.comp hψ'.tendsto_atTop, H k hk⟩)))⟩
   · -- Off the bubbling points, the limit of the child is the value of the root sphere.
     -- Every child of the root of `T` sits at a bubbling point, so not at `w`.
-    refine ⟨id, strictMono_id, fun k hk ↦ .inr (.inl ⟨w, fun c hc ↦ ?_, hk,
-      hu ▸ tendsto_nhds_unique ((hva k).comp hψ.tendsto_atTop) (hw hk)⟩)⟩
+    refine ⟨id, strictMono_id, fun k hk ↦ SphereBubbleTreeLimit.isChildPlace_iff.2
+      (.inr (.inl ⟨w, fun c hc ↦ ?_, hk,
+        hu ▸ tendsto_nhds_unique ((hva k).comp hψ.tendsto_atTop) (hw hk)⟩))⟩
     rcases hTr c hc with ⟨z, hz, hc⟩ | ⟨z, hz, hc⟩
     exacts [hc ▸ hwA z hz, hc ▸ hwB z hz]
 

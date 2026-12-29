@@ -237,6 +237,17 @@ theorem orientationEquiv_congr {e e' : X ⟶ Y} (he : e = e') {s : X.Idx} {t : Y
   subst he
   rfl
 
+/-- The transports of orientation modules to the greatest strata along isomorphisms of cells
+`e : X ⟶ Y` and `e' : X ⟶ Y'` agree, as elements of heterogeneous types, when the targets are
+equal and `e` and `e'` agree up to that equality. Unlike `orientationEquiv_congr`, the targets
+need not be the same cell by definition. -/
+theorem orientationEquiv_apply_heq {Y' : PLCell.{u}} (hY : Y = Y') {e : X ⟶ Y} {e' : X ⟶ Y'}
+    (he : e ≍ e') {s : X.Idx} (h : e.idxIso s = ⊤) (h' : e'.idxIso s = ⊤) (z : X.orientation s) :
+    e.orientationEquiv h z ≍ e'.orientationEquiv h' z := by
+  subst hY
+  obtain rfl := eq_of_heq he
+  rfl
+
 /-- The transport of orientation modules along a composite of isomorphisms of cells is the
 composite of the transports. -/
 theorem orientationEquiv_comp (e : X ⟶ Y) (f : Y ⟶ Z) {s : X.Idx} {t : Y.Idx} {r : Z.Idx}
