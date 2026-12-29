@@ -130,7 +130,8 @@ restriction to `U ⊓ V`, the proof follows.
   `α : f_* F ≅ G`, the isomorphism `F_x ≅ G_{f x}`, with its germ lemma
   `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom`, its identity and composition laws, and
   `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`, which reads `f_* S ≫ α` on
-  stalks for a morphism `S` into `F`; and, for sheaves,
+  stalks for a morphism `S` into `F`; and, for sheaves, its form
+  `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom` and
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom`, which reads the pushforward
   of an equality `F₁ = F₂` followed by `α` as the identification of the stalks of `F₁` and `F₂`
   followed by the stalk isomorphism of `α`.
@@ -392,6 +393,22 @@ theorem stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom {f : X ⟶ Y} (hf : Is
         (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom := by
   subst h
   simp
+
+/-- The form for sheaves of `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`: for
+an inducing map `f : X ⟶ Y`, an isomorphism `α : f_* F ≅ G'` and a morphism of sheaves
+`S : G ⟶ F` on `X`, the stalk map at `f x` of `f_* S` followed by `α` is the comparison map
+`stalkPushforward` from the stalk of `f_* G` at `f x` to that of `G` at `x`, followed by the
+stalk map of `S` at `x` and `stalkIsoOfPushforwardIso` of `α` at `x`. -/
+@[reassoc]
+theorem stalkFunctor_map_pushforward_map_comp_iso_hom {f : X ⟶ Y} (hf : IsInducing f)
+    {F G : Sheaf C X} {G' : Sheaf C Y} (α : (pushforward C f).obj F ≅ G') (S : G ⟶ F) (x : X) :
+    (Presheaf.stalkFunctor C (f x)).map ((pushforward C f).map S ≫ α.hom).hom =
+      G.presheaf.stalkPushforward C f x ≫ (Presheaf.stalkFunctor C x).map S.hom ≫
+        (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, pushforward_map]
+  -- `exact`: the forgetful functor `TopCat.Sheaf.forget` sends a morphism of sheaves to its
+  -- morphism of presheaves only by unfolding
+  exact Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom hf ((forget C Y).mapIso α) S.hom x
 
 end StalkIsoOfPushforwardIso
 

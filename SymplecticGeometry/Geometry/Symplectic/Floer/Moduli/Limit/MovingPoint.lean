@@ -571,12 +571,11 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
           equivRealProdCLM (equivRealProdCLM.symm z)⁻¹ ≠ equivRealProdCLM w) ∧
         ∀ ⦃y : ℕ → OnePoint ℂ⦄, Tendsto y atTop (𝓝 (w : OnePoint ℂ)) →
           Tendsto (fun k ↦ (x k).sphereMap (v k).property (g k (y k))) atTop (𝓝 (L.w₀ w)) := by
-  have hr : 0 < L.r := one_pos.trans L.one_lt_r
   -- Every point lies in the closed disc of radius `L.r` of the affine chart or in that of radius
   -- `L.r⁻¹` of the chart at `∞`; in either disc a bubbling point of the chart is a point of its
   -- `bubblingZ`.
   have hq := mem_univ q
-  rw [← image_coe_closedBall_union_image_invChart_symm_closedBall hr] at hq
+  rw [← image_coe_closedBall_union_image_invChart_symm_closedBall L.r_pos] at hq
   rcases hq with ⟨w, hw, rfl⟩ | ⟨u, hu, rfl⟩
   · rw [mem_closedBall_zero_iff] at hw
     by_cases hwZ : equivRealProdCLM w ∈ L.affine.Z
@@ -585,7 +584,7 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
         by rw [ContinuousLinearEquiv.symm_apply_apply]⟩)
     refine .inr (.inr (.inr ⟨w, rfl,
       fun z hz h ↦ hwZ (h ▸ ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz), fun z hz h ↦ ?_,
-      fun y hy ↦ L.tendsto_sphereMap_of_tendsto_coe he hy (by linarith [L.r_lt_two]) hwZ⟩))
+      fun y hy ↦ L.tendsto_sphereMap_of_tendsto_coe he hy (hw.trans_lt L.r_lt_two) hwZ⟩))
     refine coe_ne_invChart_symm_of_norm_le_of_norm_lt hw
       (ChartBubbleTreeLimit.norm_lt_of_mem_bubblingZ hz) ?_
     rw [invChart_symm_of_ne_zero (equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL hz),
@@ -612,7 +611,7 @@ theorem eq_infty_or_exists_mem_Z_or_tendsto_sphereMap (he : IsInducing e)
     exact ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz
   · rw [← hui]
     exact L.tendsto_sphereMap_of_tendsto_invChart_symm he (by rwa [hui])
-      (by linarith [inv_lt_one_of_one_lt₀ L.one_lt_r]) huZ
+      (hu.trans_lt L.inv_r_lt_two) huZ
 
 end Trajectory.SphereBubbleTreeLimit
 
