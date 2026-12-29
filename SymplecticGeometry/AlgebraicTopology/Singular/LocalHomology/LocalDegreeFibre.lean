@@ -20,8 +20,8 @@ points of a set `s`. Let `U ⊆ s` be a preconnected open set with compact closu
 `f` sends to `y`, up to a sign that is the same for all of them.
 
 Indeed, there are finitely many such points
-(`IsLocalHomeomorphOn.finite_preimage_singleton_inter`), and the local degree is the sum of the
-local indices of `f` at them
+(`IsLocalHomeomorphOn.finite_preimage_singleton_inter`), and adding up the local indices of `f`
+at these points gives the local degree
 (`TauCeti.HomologicalOrientation.localDegree_restrict_eq_sum_localIndex`). Each local index is `1`
 or `-1`
 (`TauCeti.HomologicalOrientation.localIndex_eq_one_or_eq_neg_one_of_isLocalHomeomorphOn`), and it
