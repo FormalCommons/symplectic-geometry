@@ -211,6 +211,17 @@ theorem crossRatios_markAt_some (q : Fin 4 ↪ L) :
   C.crossRatios_eq_of_pointToward_eq (C' := C.markAt v z hz) id fun w k ↦
     pointToward_markAt_some C v z hz w (q k)
 
+/-- **The new mark keeps the component of a quadruple of old marks.** The cross ratio of a
+quadruple of old marks `some ∘ q` in the tree with the new mark is computed on the component
+`C.crossRatioComponent q`. -/
+@[simp]
+theorem crossRatioComponent_markAt_some (q : Fin 4 ↪ L) :
+    (C.markAt v z hz).crossRatioComponent (q.trans Function.Embedding.some) =
+      C.crossRatioComponent q :=
+  ((C.markAt v z hz).eq_crossRatioComponent_iff.2 <| by
+    simpa only [Function.Embedding.trans_apply, Function.Embedding.some_apply,
+      pointToward_markAt_some] using C.pairwise_ne_pointToward_crossRatioComponent q).symm
+
 variable {z} in
 /-- The component on which the cross ratio of a quadruple of the tree with a new mark on `v` is
 computed does not depend on where on `v` the new mark is. -/

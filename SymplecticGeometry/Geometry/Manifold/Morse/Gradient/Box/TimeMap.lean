@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Velocity
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.Flow.Diffeomorph
+import TauCeti.Analysis.Calculus.ContDiff.Prod
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
@@ -44,6 +45,12 @@ hypotheses, so that any chart with them can be used.
   diffeomorphism (`Flow.isLocalDiffeomorphAt`, `IsLocalDiffeomorphAt.isInvertible_mfderiv`). So
   the map is strictly
   differentiable at `q x`, with a linear equivalence as derivative.
+* For charts `q`, `q'` of the maximal `C¹` atlas and `f` of class `C²`, the derivative at `y` of
+  the time-`t` map read from `q` to `q'` is continuous in `(t, y)`, wherever `φ t` carries
+  `q.symm y` into the source of `q'`. The flow is jointly `C¹`
+  (`SymplecticGeometry.contMDiff_negGradientFlow_uncurry`), so read through the charts it is a
+  `C¹` family of maps (Tau Ceti's `ContMDiffAt.contDiffAt_comp_prodMap_extend_symm`), whose
+  derivative in the point is continuous in both variables (Tau Ceti's `ContDiffAt.fderiv_slice`).
 * Through three charts `q₀`, `q₁`, `q₂` of the maximal `C¹` atlas, the derivative of the
   time-`(a + b)` map read from `q₀` to `q₂` is that of the time-`a` map read from `q₁` to `q₂`
   composed with that of the time-`b` map read from `q₀` to `q₁`. Since `φ (a + b) = φ a ∘ φ b`,
@@ -76,6 +83,8 @@ hypotheses, so that any chart with them can be used.
   of the maximal `C^n` atlas to another are `C^n`.
 * `SymplecticGeometry.fderiv_comp_negGradientFlow_comp_symm`: their derivative is the composite of
   the differentials of the two charts and of the time map.
+* `SymplecticGeometry.continuousAt_fderiv_comp_negGradientFlow_comp_symm`: this derivative is
+  continuous in the time and the point together.
 * `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_add_comp_symm`,
   `SymplecticGeometry.fderiv_comp_negGradientFlow_add_comp_symm`: the chain rule for these
   derivatives through three charts.
@@ -123,6 +132,27 @@ theorem contDiffAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) �
     (contMDiffAt_of_mem_maximalAtlas hq' htx).comp x
       (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn) t x)
   exact hchart.contDiffAt_comp_symm_of_mem_maximalAtlas hq hx
+
+/-- **The derivative of the time maps of the negative gradient flow between two charts is
+continuous in the time and the point.** Let `f` be `C²` and `q`, `q'` charts of the maximal `C¹`
+atlas. If `y₀` lies in the target of `q` and the time-`t₀` map of the negative gradient flow
+carries `q.symm y₀` into the source of `q'`, then the derivative at `y` of the time-`t` map read
+from `q` to `q'` depends continuously on `(t, y)` at `(t₀, y₀)`. -/
+theorem continuousAt_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q q' : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {t₀ : ℝ} {y₀ : E} (hy₀ : y₀ ∈ q.target)
+    (ht₀ : negGradientFlow g hf t₀ (q.symm y₀) ∈ q'.source) :
+    ContinuousAt (fun p : ℝ × E ↦ fderiv ℝ (q' ∘ negGradientFlow g hf p.1 ∘ q.symm) p.2)
+      (t₀, y₀) := by
+  have hF : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, E)) 𝓘(ℝ, E) 1
+      (fun p : ℝ × M ↦ q' (negGradientFlow g hf p.1 p.2)) (t₀, q.symm y₀) :=
+    (contMDiffAt_of_mem_maximalAtlas hq' ht₀).comp (t₀, q.symm y₀)
+      (contMDiff_negGradientFlow_uncurry g hf le_rfl hf _)
+  have h := hF.contDiffAt_comp_prodMap_extend_symm hq (q.map_target hy₀)
+  simp only [OpenPartialHomeomorph.extend_coe, OpenPartialHomeomorph.extend_coe_symm,
+    modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm,
+    Function.comp_apply, q.right_inv hy₀] at h
+  exact (h.fderiv_slice (m := 0) le_rfl).continuousAt
 
 /-- **The derivative of a time map of the negative gradient flow between two charts.** Let `f` be
 `C²` and `q`, `q'` charts of the maximal `C¹` atlas. If `x` lies in the source of `q` and its
