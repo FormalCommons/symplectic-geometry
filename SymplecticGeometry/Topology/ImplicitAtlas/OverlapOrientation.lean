@@ -1135,17 +1135,13 @@ theorem chartOrientationSheafRestrictIso_hom_hom_app_res_of_isCompatibleChartSec
         (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
             (𝒜.chartOrientationSheaf k J) _).symm
           ((𝒜.chartOrientationSheaf k J).obj.map (homOfLE le_top).op tJ)) := by
-    refine (eqToHom_symm_eqToHom_apply (Sheaf.pushforward_obj_obj_obj
-      (𝒜.footprintInterIso I J).hom
-      ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) W) _).symm.trans ?_
+    rw [Sheaf.pushforward_obj_obj_map_eqToHom_pushforward_obj_obj_obj_symm_apply]
     congr 1
     refine (eqToHom_symm_eqToHom_apply ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
       (𝒜.chartOrientationSheaf k J) _) _).symm.trans ?_
     congr 1
-    rw [Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply,
-      Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply]
-    simp only [eqToHom_eqToHom_apply, eqToHom_apply_self]
-    rw [Functor.map_map_apply]
+    rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply,
+      eqToHom_eqToHom_apply, eqToHom_apply_self, Functor.map_map_apply]
   rw [eI, eJ] at hn
   rw [chartOrientationSheafRestrictIso_hom_hom_app]
   simp only [ConcreteCategory.comp_apply, eqToHom_eqToHom_apply, eqToHom_apply_self]

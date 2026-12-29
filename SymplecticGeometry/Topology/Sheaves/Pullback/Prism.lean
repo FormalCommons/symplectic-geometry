@@ -20,6 +20,11 @@ of twisted sheaves on two spaces passes to subspaces:
 * `TopCat.Sheaf.pullbackCompIsoOfEq_prism_of_comm` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_prism_of_comm'`: two identifications of the same iterated
   pullbacks, built along different faces of a prism of commutative squares, agree;
+* `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_comp`: for maps
+  `Z₀ → Z₁ → Z₂` lying over maps `X₀ → X₁ → X₂`, the restriction to `Z₀` of a composite of
+  isomorphisms `φ₀^* F₁ ≅ F₀` and `φ₁^* F₂ ≅ F₁` is the composite of their restrictions, and
+  `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso`: the
+  restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`;
 * `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`: let `Φ` and `Φ'` be
   isomorphisms `Hom(Λ, i^* F) ≅ ψ^* G` and `Hom(Λ', i'^* F') ≅ ψ'^* G'` of sheaves on spaces `C`
   and `C'`, compatible along a map `C' → C` with given isomorphisms of `F'`, `G'` with pullbacks
@@ -29,13 +34,16 @@ of twisted sheaves on two spaces passes to subspaces:
   module `Λ = Λ'` and the identity map `Λ → Λ`, where neither the hypothesis nor the conclusion
   has a change of twisting line.
 
-The first two are instances of the coherence of the identifications of triple pullbacks, and
+The prism lemmas are instances of the coherence of the identifications of triple pullbacks, and
 follow by `simp` from the lemmas about `TopCat.Sheaf.pullbackCompCompIsoOfEq` in
-`SymplecticGeometry.Topology.Sheaves.Pullback.Comp`. The third rewrites with them, with the
-naturality of the identifications, and with the coherence lemmas of
-`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`. The
-fourth is the third for `M = 𝟙 Λ`, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the
-precomposition with `M`.
+`SymplecticGeometry.Topology.Sheaves.Pullback.Comp`. So does the composition law of restrictions,
+once the naturality of `TopCat.Sheaf.pullbackCompIsoOfComm` has moved `Φ₁` past the
+identifications, and its identity law follows from the unit laws of
+`TopCat.Sheaf.pullbackCompIsoOfEq`. The compatibility of twisted isomorphisms rewrites with the
+prism lemmas, with the naturality of the identifications, and with the coherence lemmas of
+`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`. Its case
+`M = 𝟙 Λ` follows, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the precomposition
+with `M`.
 -/
 
 public section
@@ -98,6 +106,62 @@ theorem pullbackCompIsoOfEq_prism_of_comm' (hWC : w ≫ z = r ≫ i) (hWC' : w' 
       (pullbackCompIsoOfEq _ hWC').inv.app ((pullback _ φ).obj F) := by
   rw [← cancel_mono ((pullbackCompCompIsoOfEq _ (f := w') (g := z') (h := φ) rfl).hom.app F)]
   simp
+
+/-- **Restricting a composite of comparisons along a composite of maps to subspaces.** Let
+`i₀ : Z₀ ⟶ X₀`, `i₁ : Z₁ ⟶ X₁` and `i₂ : Z₂ ⟶ X₂` be continuous maps, and `φ₀ : X₀ ⟶ X₁`,
+`φ₁ : X₁ ⟶ X₂`, `χ : X₀ ⟶ X₂` and `ψ₀ : Z₀ ⟶ Z₁`, `ψ₁ : Z₁ ⟶ Z₂`, `ψχ : Z₀ ⟶ Z₂` maps over them
+(`h₀`, `h₁`, `hχ`) with `φ₀ ≫ φ₁ = χ` and `ψ₀ ≫ ψ₁ = ψχ`. For isomorphisms
+`Φ₀ : φ₀^* F₁ ≅ F₀` and `Φ₁ : φ₁^* F₂ ≅ F₁`, two isomorphisms `ψχ^* i₂^* F₂ ≅ i₀^* F₀` agree:
+
+* the identification `ψχ^* i₂^* ≅ i₀^* χ^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, followed by
+  `i₀^*` of the composite `χ^* F₂ ≅ φ₀^* φ₁^* F₂ ≅ φ₀^* F₁ ≅ F₀`;
+* the identification `ψχ^* ≅ ψ₀^* ψ₁^*`, then `ψ₀^*` of the restriction of `Φ₁` to `Z₁`
+  (`ψ₁^* i₂^* F₂ ≅ i₁^* φ₁^* F₂ ≅ i₁^* F₁`), then the restriction of `Φ₀` to `Z₀`. -/
+theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_comp
+    {Z₀ Z₁ Z₂ X₀ X₁ X₂ : TopCat.{w}} {i₀ : Z₀ ⟶ X₀} {i₁ : Z₁ ⟶ X₁} {i₂ : Z₂ ⟶ X₂}
+    {φ₀ : X₀ ⟶ X₁} {φ₁ : X₁ ⟶ X₂} {χ : X₀ ⟶ X₂} {ψ₀ : Z₀ ⟶ Z₁} {ψ₁ : Z₁ ⟶ Z₂}
+    {ψχ : Z₀ ⟶ Z₂} (h₀ : i₀ ≫ φ₀ = ψ₀ ≫ i₁) (h₁ : i₁ ≫ φ₁ = ψ₁ ≫ i₂)
+    (hχ : i₀ ≫ χ = ψχ ≫ i₂) (e : φ₀ ≫ φ₁ = χ) (eψ : ψ₀ ≫ ψ₁ = ψχ) {F₀ : X₀.Sheaf A}
+    {F₁ : X₁.Sheaf A} {F₂ : X₂.Sheaf A} (Φ₀ : (pullback A φ₀).obj F₁ ≅ F₀)
+    (Φ₁ : (pullback A φ₁).obj F₂ ≅ F₁) :
+    (pullbackCompIsoOfComm A hχ).symm.app F₂ ≪≫
+        (pullback A i₀).mapIso ((pullbackCompIsoOfEq A e).symm.app F₂ ≪≫
+          (pullback A φ₀).mapIso Φ₁ ≪≫ Φ₀) =
+      (pullbackCompIsoOfEq A eψ).symm.app ((pullback A i₂).obj F₂) ≪≫
+        (pullback A ψ₀).mapIso ((pullbackCompIsoOfComm A h₁).symm.app F₂ ≪≫
+          (pullback A i₁).mapIso Φ₁) ≪≫
+        (pullbackCompIsoOfComm A h₀).symm.app F₁ ≪≫ (pullback A i₀).mapIso Φ₀ := by
+  -- the identifications of the iterated pullbacks of `F₂` agree
+  have hC : (pullbackCompIsoOfComm A hχ).inv.app F₂ ≫
+        (pullback A i₀).map ((pullbackCompIsoOfEq A e).inv.app F₂) =
+      (pullbackCompIsoOfEq A eψ).inv.app ((pullback A i₂).obj F₂) ≫
+        (pullback A ψ₀).map ((pullbackCompIsoOfComm A h₁).inv.app F₂) ≫
+        (pullbackCompIsoOfComm A h₀).inv.app ((pullback A φ₁).obj F₂) := by
+    subst e eψ
+    rw [← cancel_mono ((pullbackCompCompIsoOfEq A (f := i₀) (g := φ₀) (h := φ₁) hχ).hom.app F₂)]
+    simp
+  have hn := (pullbackCompIsoOfComm A h₀).inv.naturality Φ₁.hom
+  simp only [Functor.comp_obj, Functor.comp_map] at hn
+  ext : 1
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom, Functor.map_comp,
+    Category.assoc]
+  rw [reassoc_of% hC, reassoc_of% hn]
+
+/-- **Restricting the identification of the pullback along the identity to a subspace.** For a
+continuous map `i : Z ⟶ X` and the square `i ≫ 𝟙 X = 𝟙 Z ≫ i`, the identification
+`(𝟙 Z)^* i^* F ≅ i^* (𝟙 X)^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm`, followed by `i^*` of the
+isomorphism `(𝟙 X)^* F ≅ F` of `TopCat.Sheaf.pullbackIdIso`, is that isomorphism at `i^* F`. -/
+theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso {Z X : TopCat.{w}}
+    {i : Z ⟶ X} (h : i ≫ 𝟙 X = 𝟙 Z ≫ i) (F : X.Sheaf A) :
+    (pullbackCompIsoOfComm A h).symm.app F ≪≫ (pullback A i).mapIso ((pullbackIdIso A X).app F) =
+      (pullbackIdIso A Z).app ((pullback A i).obj F) := by
+  ext : 1
+  simp only [Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Functor.mapIso_hom,
+    pullbackCompIsoOfComm_inv_app, Category.assoc]
+  rw [← pullbackCompIsoOfEq_hom_app_comp_id (Category.comp_id i),
+    ← pullbackCompIsoOfEq_hom_app_id_comp (Category.id_comp i),
+    pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq h (Category.comp_id i) rfl
+      (Category.id_comp i), Iso.hom_inv_id_app_assoc]
 
 end Prism
 

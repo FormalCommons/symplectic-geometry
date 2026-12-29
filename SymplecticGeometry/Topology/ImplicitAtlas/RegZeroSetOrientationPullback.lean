@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
@@ -83,6 +84,20 @@ are cases of the comparisons along a local homeomorphism that the library uses. 
 an atlas (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation`) is a case of
 the general ones, with `π` the relabelling `MulEquiv.piFinsetMap` of the groups, `Φ` its own
 comparison of the regular loci and `L` the relabelling of the orientation lines.
+
+The three comparisons compose along local homeomorphisms `φ₀ : X''_I^reg → X'_I^reg` and
+`φ : X'_I^reg → X_I^reg`, with maps `ψ₀` and `ψ` of the regular zero sets over them: the
+comparison along a composite is the identification `TopCat.Sheaf.pullbackCompIsoOfEq` of the
+pullback along it with the iterated pullback, followed by the pullback along `φ₀` (or `ψ₀`) of the
+comparison along `φ` (or `ψ`) and by the comparison along `φ₀` (or `ψ₀`). Along the identity each
+comparison is `TopCat.Sheaf.pullbackIdIso`:
+
+* `regLocusOrientationPullbackIso_comp` and `regLocusOrientationPullbackIso_id`, from those of
+  `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`;
+* `regZeroSetOrientationPullbackIso_comp` and `regZeroSetOrientationPullbackIso_id`, through
+  `regZeroSetOrientationPullbackIsoOfIso_comp`, the composition law of the restrictions of any
+  comparisons of the regular loci;
+* `regZeroSetTwistedOrientationPullbackIso_comp` and `regZeroSetTwistedOrientationPullbackIso_id`.
 
 ## References
 
@@ -344,6 +359,10 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {act' : ∀ I : Finset A, ((α : I) → Γ α) →* (T' I ≃ₜ T' I)}
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X' X : Type w} [TopologicalSpace X'] [TopologicalSpace X] {bd' : Set X'} {bd : Set X}
+  {T'' : Finset A → Type w} [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
+  {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)} {X'' : Type w}
+  [TopologicalSpace X''] {bd'' : Set X''} {d'' : ℤ}
+  (𝒜'' : ImplicitAtlasWithBoundary Γ E ρ T'' act'' X'' bd'' d'')
   {d' d : ℤ} (𝒜' : ImplicitAtlasWithBoundary Γ E ρ T' act' X' bd' d')
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) {I : Finset A}
   (h : 𝒜'.regLocusDim I = 𝒜.regLocusDim I) {φ : C(𝒜'.regLocus I, 𝒜.regLocus I)}
@@ -394,6 +413,40 @@ theorem isHom_regLocusOrientationPullbackIso_hom (hφ : IsLocalHomeomorph φ)
   rw [regLocusOrientationSheafEquivariantStructure_def,
     regLocusOrientationSheafEquivariantStructure_def, regLocusOrientationPullbackIso_def]
   exact h'
+
+/-- **Composition law of the comparisons of the orientation sheaves of the regular loci.** For
+local homeomorphisms `φ₀ : X''_I^reg → X'_I^reg`, `φ : X'_I^reg → X_I^reg` and
+`χ : X''_I^reg → X_I^reg` with `φ ∘ φ₀ = χ`, between models of equal dimensions, the comparison
+`regLocusOrientationPullbackIso` along `χ` is the identification `χ^* ≅ φ₀^* φ^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`, followed by `φ₀^*` of the comparison along `φ` and by the
+comparison along `φ₀`. -/
+theorem regLocusOrientationPullbackIso_comp (h₀ : 𝒜''.regLocusDim I = 𝒜'.regLocusDim I)
+    (h' : 𝒜''.regLocusDim I = 𝒜.regLocusDim I) {φ₀ : C(𝒜''.regLocus I, 𝒜'.regLocus I)}
+    {χ : C(𝒜''.regLocus I, 𝒜.regLocus I)} (hφ₀ : IsLocalHomeomorph φ₀)
+    (hφ : IsLocalHomeomorph φ) (hχ : IsLocalHomeomorph χ) (e : φ.comp φ₀ = χ) :
+    𝒜''.regLocusOrientationPullbackIso 𝒜 k h' hχ =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := ofHom φ₀) (g := ofHom φ) (h := ofHom χ)
+          (by rw [← e]; rfl)).symm.app _ ≪≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom φ₀)).mapIso
+          (𝒜'.regLocusOrientationPullbackIso 𝒜 k h hφ) ≪≫
+        𝒜''.regLocusOrientationPullbackIso 𝒜' k h₀ hφ₀ := by
+  let := 𝒜''.regLocusChartedSpace I
+  let := 𝒜'.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace I
+  simp only [regLocusOrientationPullbackIso_def]
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comp k h₀ h h' φ₀ φ χ hφ₀ hφ hχ e
+
+/-- **Identity law of the comparisons of the orientation sheaves of the regular loci.** The
+comparison `regLocusOrientationPullbackIso` along the identity of `X_I^reg` is the
+identification `TopCat.Sheaf.pullbackIdIso` of the pullback along the identity with the
+orientation sheaf itself. -/
+theorem regLocusOrientationPullbackIso_id (h : 𝒜.regLocusDim I = 𝒜.regLocusDim I)
+    (hid : IsLocalHomeomorph (ContinuousMap.id (𝒜.regLocus I))) :
+    𝒜.regLocusOrientationPullbackIso 𝒜 k h hid =
+      (Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regLocus I))).app _ := by
+  let := 𝒜.regLocusChartedSpace I
+  rw [regLocusOrientationPullbackIso_def]
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_id k h hid
 
 end Ring
 
@@ -448,6 +501,92 @@ theorem isHom_regZeroSetOrientationPullbackIso_hom (hφ : IsLocalHomeomorph φ)
   have h' := 𝒜'.isHom_regZeroSetOrientationPullbackIsoOfIso_hom 𝒜 k hψ (MonoidHom.id _) hφact hΦ
   rw [EquivariantStructure.comap_id] at h'
   exact h'
+
+/-- **Composition law of the comparisons of the orientation sheaves of the regular zero sets
+from comparisons of the regular loci.** Let `φ₀ : X''_I^reg → X'_I^reg`, `φ : X'_I^reg → X_I^reg`
+and `χ : X''_I^reg → X_I^reg` be maps with `φ ∘ φ₀ = χ` (`e`), and `ψ₀`, `ψ`, `ψχ` maps of the
+regular zero sets over them (`hψ₀`, `hψ`, `hψχ`) with `ψ ∘ ψ₀ = ψχ` (`eψ`). For comparisons
+`Φ₀ : φ₀^* o_(X'_I^reg) ≅ o_(X''_I^reg)` and `Φ : φ^* o_(X_I^reg) ≅ o_(X'_I^reg)`,
+`regZeroSetOrientationPullbackIsoOfIso` of their composite along `χ` (the identification
+`χ^* ≅ φ₀^* φ^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, then `φ₀^* Φ`, then `Φ₀`) is the
+identification `ψχ^* ≅ ψ₀^* ψ^*`, followed by `ψ₀^*` of the comparison from `Φ` and by the
+comparison from `Φ₀`. -/
+theorem regZeroSetOrientationPullbackIsoOfIso_comp {φ₀ : C(𝒜''.regLocus I, 𝒜'.regLocus I)}
+    {χ : C(𝒜''.regLocus I, 𝒜.regLocus I)} {ψ₀ : C(𝒜''.regZeroSet I, 𝒜'.regZeroSet I)}
+    {ψχ : C(𝒜''.regZeroSet I, 𝒜.regZeroSet I)}
+    (hψ₀ : ofHom (ContinuousMap.subtypeVal (𝒜''.regZeroSet I)) ≫ ofHom φ₀ =
+      ofHom ψ₀ ≫ ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)))
+    (hψχ : ofHom (ContinuousMap.subtypeVal (𝒜''.regZeroSet I)) ≫ ofHom χ =
+      ofHom ψχ ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (e : φ.comp φ₀ = χ) (eψ : ψ.comp ψ₀ = ψχ)
+    (Φ₀ : letI := 𝒜''.regLocusChartedSpace I
+      letI := 𝒜'.regLocusChartedSpace I
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom φ₀)).obj
+          (orientationSheaf k (𝒜'.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜'.regLocusDim I))) ≅
+        orientationSheaf k (𝒜''.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜''.regLocusDim I)))
+    (Φ : letI := 𝒜'.regLocusChartedSpace I
+      letI := 𝒜.regLocusChartedSpace I
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom φ)).obj
+          (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) ≅
+        orientationSheaf k (𝒜'.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜'.regLocusDim I))) :
+    𝒜''.regZeroSetOrientationPullbackIsoOfIso 𝒜 k hψχ
+        ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := ofHom φ₀) (g := ofHom φ)
+            (h := ofHom χ) (by rw [← e]; rfl)).symm.app _ ≪≫
+          (Sheaf.pullback (ModuleCat.{w} k) (ofHom φ₀)).mapIso Φ ≪≫ Φ₀) =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := ofHom ψ₀) (g := ofHom ψ) (h := ofHom ψχ)
+          (by rw [← eψ]; rfl)).symm.app _ ≪≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ₀)).mapIso
+          (𝒜'.regZeroSetOrientationPullbackIsoOfIso 𝒜 k hψ Φ) ≪≫
+        𝒜''.regZeroSetOrientationPullbackIsoOfIso 𝒜' k hψ₀ Φ₀ := by
+  rw [regZeroSetOrientationPullbackIsoOfIso_def, regZeroSetOrientationPullbackIsoOfIso_def,
+    regZeroSetOrientationPullbackIsoOfIso_def]
+  exact Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_comp hψ₀ hψ hψχ
+    (by rw [← e]; rfl) (by rw [← eψ]; rfl) Φ₀ Φ
+
+/-- **Composition law of the comparisons of the orientation sheaves of the regular zero sets.**
+For local homeomorphisms `φ₀ : X''_I^reg → X'_I^reg`, `φ : X'_I^reg → X_I^reg` and
+`χ : X''_I^reg → X_I^reg` with `φ ∘ φ₀ = χ`, between models of equal dimensions, and maps `ψ₀`,
+`ψ`, `ψχ` of the regular zero sets over them with `ψ ∘ ψ₀ = ψχ`, the comparison
+`regZeroSetOrientationPullbackIso` along `ψχ` is the identification `ψχ^* ≅ ψ₀^* ψ^*` of
+`TopCat.Sheaf.pullbackCompIsoOfEq`, followed by `ψ₀^*` of the comparison along `ψ` and by the
+comparison along `ψ₀`. -/
+theorem regZeroSetOrientationPullbackIso_comp (h₀ : 𝒜''.regLocusDim I = 𝒜'.regLocusDim I)
+    (h' : 𝒜''.regLocusDim I = 𝒜.regLocusDim I) {φ₀ : C(𝒜''.regLocus I, 𝒜'.regLocus I)}
+    {χ : C(𝒜''.regLocus I, 𝒜.regLocus I)} {ψ₀ : C(𝒜''.regZeroSet I, 𝒜'.regZeroSet I)}
+    {ψχ : C(𝒜''.regZeroSet I, 𝒜.regZeroSet I)}
+    (hψ₀ : ofHom (ContinuousMap.subtypeVal (𝒜''.regZeroSet I)) ≫ ofHom φ₀ =
+      ofHom ψ₀ ≫ ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)))
+    (hψχ : ofHom (ContinuousMap.subtypeVal (𝒜''.regZeroSet I)) ≫ ofHom χ =
+      ofHom ψχ ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hφ₀ : IsLocalHomeomorph φ₀) (hφ : IsLocalHomeomorph φ) (hχ : IsLocalHomeomorph χ)
+    (e : φ.comp φ₀ = χ) (eψ : ψ.comp ψ₀ = ψχ) :
+    𝒜''.regZeroSetOrientationPullbackIso 𝒜 k h' hψχ hχ =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := ofHom ψ₀) (g := ofHom ψ) (h := ofHom ψχ)
+          (by rw [← eψ]; rfl)).symm.app _ ≪≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ₀)).mapIso
+          (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h hψ hφ) ≪≫
+        𝒜''.regZeroSetOrientationPullbackIso 𝒜' k h₀ hψ₀ hφ₀ := by
+  rw [regZeroSetOrientationPullbackIso, regZeroSetOrientationPullbackIso,
+    regZeroSetOrientationPullbackIso,
+    𝒜''.regLocusOrientationPullbackIso_comp 𝒜' 𝒜 k h h₀ h' hφ₀ hφ hχ e]
+  exact 𝒜''.regZeroSetOrientationPullbackIsoOfIso_comp 𝒜' 𝒜 k hψ hψ₀ hψχ e eψ _ _
+
+/-- **Identity law of the comparisons of the orientation sheaves of the regular zero sets.** The
+comparison `regZeroSetOrientationPullbackIso` along the identities of `X_I^reg` and of `Z_I` is
+the identification `TopCat.Sheaf.pullbackIdIso` of the pullback along the identity with the
+restriction of the orientation sheaf itself. -/
+theorem regZeroSetOrientationPullbackIso_id (h : 𝒜.regLocusDim I = 𝒜.regLocusDim I)
+    (hψ : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) ≫
+        ofHom (ContinuousMap.id (𝒜.regLocus I)) =
+      ofHom (ContinuousMap.id (𝒜.regZeroSet I)) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hid : IsLocalHomeomorph (ContinuousMap.id (𝒜.regLocus I))) :
+    𝒜.regZeroSetOrientationPullbackIso 𝒜 k h hψ hid =
+      (Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).app _ := by
+  rw [regZeroSetOrientationPullbackIso, regLocusOrientationPullbackIso_id,
+    regZeroSetOrientationPullbackIsoOfIso_def]
+  exact Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso hψ _
 
 /-! ### The twisted sheaves on the regular zero sets -/
 
@@ -516,6 +655,49 @@ theorem isHom_regZeroSetTwistedOrientationPullbackIso_hom (hφ : IsLocalHomeomor
   rw [EquivariantStructure.comap_id] at h'
   rw [regZeroSetTwistedOrientationPullbackIso_eq_ofIso]
   exact h'
+
+/-- **Composition law of the comparisons of the twisted orientation sheaves of the regular zero
+sets.** For `φ₀`, `φ`, `χ` and `ψ₀`, `ψ`, `ψχ` as in `regZeroSetOrientationPullbackIso_comp`,
+the comparison `regZeroSetTwistedOrientationPullbackIso` along `ψχ` is the identification
+`ψχ^* ≅ ψ₀^* ψ^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by `ψ₀^*` of the comparison
+along `ψ` and by the comparison along `ψ₀`. -/
+theorem regZeroSetTwistedOrientationPullbackIso_comp
+    (h₀ : 𝒜''.regLocusDim I = 𝒜'.regLocusDim I) (h' : 𝒜''.regLocusDim I = 𝒜.regLocusDim I)
+    {φ₀ : C(𝒜''.regLocus I, 𝒜'.regLocus I)} {χ : C(𝒜''.regLocus I, 𝒜.regLocus I)}
+    {ψ₀ : C(𝒜''.regZeroSet I, 𝒜'.regZeroSet I)} {ψχ : C(𝒜''.regZeroSet I, 𝒜.regZeroSet I)}
+    (hψ₀ : ofHom (ContinuousMap.subtypeVal (𝒜''.regZeroSet I)) ≫ ofHom φ₀ =
+      ofHom ψ₀ ≫ ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)))
+    (hψχ : ofHom (ContinuousMap.subtypeVal (𝒜''.regZeroSet I)) ≫ ofHom χ =
+      ofHom ψχ ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hφ₀ : IsLocalHomeomorph φ₀) (hφ : IsLocalHomeomorph φ) (hχ : IsLocalHomeomorph χ)
+    (e : φ.comp φ₀ = χ) (eψ : ψ.comp ψ₀ = ψχ) :
+    𝒜''.regZeroSetTwistedOrientationPullbackIso 𝒜 k h' hψχ hχ =
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k) (f := ofHom ψ₀) (g := ofHom ψ) (h := ofHom ψχ)
+          (by rw [← eψ]; rfl)).symm.app _ ≪≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ₀)).mapIso
+          (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h hψ hφ) ≪≫
+        𝒜''.regZeroSetTwistedOrientationPullbackIso 𝒜' k h₀ hψ₀ hφ₀ := by
+  rw [regZeroSetTwistedOrientationPullbackIso_def, regZeroSetTwistedOrientationPullbackIso_def,
+    regZeroSetTwistedOrientationPullbackIso_def,
+    𝒜''.regZeroSetOrientationPullbackIso_comp 𝒜' 𝒜 k h hψ h₀ h' hψ₀ hψχ hφ₀ hφ hχ e eψ]
+  exact Sheaf.pullbackSheafComposeIso_app_trans_sheafCompose_mapIso_comp _ _ _ _
+
+/-- **Identity law of the comparisons of the twisted orientation sheaves of the regular zero
+sets.** The comparison `regZeroSetTwistedOrientationPullbackIso` along the identities of
+`X_I^reg` and of `Z_I` is the identification `TopCat.Sheaf.pullbackIdIso` of the pullback along
+the identity with the twisted sheaf itself. -/
+theorem regZeroSetTwistedOrientationPullbackIso_id (h : 𝒜.regLocusDim I = 𝒜.regLocusDim I)
+    (hψ : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)) ≫
+        ofHom (ContinuousMap.id (𝒜.regLocus I)) =
+      ofHom (ContinuousMap.id (𝒜.regZeroSet I)) ≫
+        ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hid : IsLocalHomeomorph (ContinuousMap.id (𝒜.regLocus I))) :
+    𝒜.regZeroSetTwistedOrientationPullbackIso 𝒜 k h hψ hid =
+      (Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).app _ := by
+  ext : 1
+  rw [regZeroSetTwistedOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_id,
+    Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_hom]
+  exact Sheaf.pullbackSheafComposeIso_hom_app_id _ _
 
 /-! ### The twisted sheaves on the slices -/
 
