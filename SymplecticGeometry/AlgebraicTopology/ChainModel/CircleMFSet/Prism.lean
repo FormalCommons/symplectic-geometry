@@ -13,6 +13,7 @@ public import SymplecticGeometry.Topology.Algebra.MulAction
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Extension
 import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.PLLift
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
+import SymplecticGeometry.GroupTheory.GroupAction.Quotient
 import TauCeti.Data.Fin.SuccAbove
 
 /-!
@@ -281,15 +282,6 @@ section StaircaseFace
 
 open MulAction PLCell
 
-omit [TopologicalSpace E] [ContinuousSMul Circle E] in
-/-- Points of `E` in the same orbit stay in the same orbit of `E × unitInterval` when paired with
-the same `t`, since `Circle` acts trivially on `unitInterval`. -/
-private theorem mk_prodMk_eq_of_mk_eq {y y' : E} (h : (Quotient.mk _ y : orbitRel.Quotient Circle E) =
-    Quotient.mk _ y') (t : unitInterval) :
-    (Quotient.mk _ (y, t) : orbitRel.Quotient Circle (E × unitInterval)) = Quotient.mk _ (y', t) := by
-  obtain ⟨c, hc⟩ := Quotient.exact h
-  exact Quotient.sound ⟨c, Prod.ext hc rfl⟩
-
 /-- The second components of faces between the staircase simplices over standard simplices of
 equal dimensions `m = d` agree, at indices with equal values, through the cast `eqToHom`. -/
 private theorem snd_staircaseFace_eqToHom {m d : ℕ} (h : m = d) (b : Fin (d + 2))
@@ -355,12 +347,6 @@ private theorem sigma_mk_prismFace_congr {i i' : (simplicialPL hE).base.ι} (h :
   obtain rfl := Fin.ext ha
   rfl
 
-/-- The set of vertices other than `j` has `n` elements, out of `n + 1`. -/
-private theorem card_erase_simplex {n : ℕ} (j : Fin (n + 1)) :
-    (Finset.univ.erase (⟨j⟩ : ULift.{0} (Fin (n + 1)))).card = n := by
-  rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_ulift,
-    Fintype.card_fin, Nat.add_sub_cancel]
-
 omit [ContinuousSMul Circle E] in
 /-- The first property of `prismFace` at a face: if a class `c` at the face `V` of the standard
 `(m + 1)`-simplex opposite to `j` lies over the `b`-th face between the staircase simplices over
@@ -384,13 +370,14 @@ private theorem mk_out_eq_singularFace {m : ℕ} (q : Quotient (plShiftSetoid E 
       eqToHom_symm_eqToHom_apply (congrArg simplex.{0} (card_simplexFacet_sub_one _)) y⟩
   rw [hc, MFSet.singularFace_comp, MFSet.singularFace_comp, ContinuousMap.comp_apply,
     ContinuousMap.comp_apply, singularFace_staircaseFace_simplexFacet]
-  refine (mk_prodMk_eq_of_mk_eq ?_ _).trans (congrArg (Quotient.mk _) (Prod.ext rfl
-    (snd_staircaseFace_eqToHom (card_simplexFacet_sub_one j).symm b _
-      (by rw [hb, Fin.val_predAbove]) x)))
+  refine (orbitRel.Quotient.mk_prodMk_eq_of_mk_eq (fun _ => rfl) ?_).trans
+    (congrArg (Quotient.mk _) (Prod.ext rfl
+      (snd_staircaseFace_eqToHom (card_simplexFacet_sub_one j).symm b _
+        (by rw [hb, Fin.val_predAbove]) x)))
   rw [mk_apply_eq_of_plShiftSetoid_mk_eq_mk
     ((Quotient.out_eq _).trans (plShiftFace_eq_mk_out q _)), MFSet.singularFace_apply]
-  simp only [ContinuousMap.toFun_eq_coe, fst_staircaseFace_apply, ContinuousMap.prodMap_apply, Prod.map_fst,
-    MFSet.singularFace_apply, ContinuousMap.id_apply]
+  simp only [ContinuousMap.toFun_eq_coe, fst_staircaseFace_apply, ContinuousMap.prodMap_apply,
+    Prod.map_fst, MFSet.singularFace_apply, ContinuousMap.id_apply]
 
 /-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the classes of
 `prismFace` on the faces: the classes at the faces opposite to `i` and `j` of the standard
@@ -435,7 +422,8 @@ private theorem sigma_mk_plShiftFace_prismFace_eq {m : ℕ}
     rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hvj, Finset.mem_erase.mpr
         ⟨hvi, Finset.mem_univ _⟩⟩),
       Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨fun h => hij (congrArg ULift.down h).symm,
-        Finset.mem_univ _⟩), card_erase_simplex, hV] at hc
+        Finset.mem_univ _⟩), Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
+      Fintype.card_ulift, Fintype.card_fin, hV] at hc
     omega
   -- The image of `V` in the face opposite to `i` is the face opposite to `j'` there.
   have hW {i j : Fin (m + 3)} (j' : Fin (m + 2)) (hj' : i.succAbove j' = j)
@@ -453,7 +441,7 @@ private theorem sigma_mk_plShiftFace_prismFace_eq {m : ℕ}
         ((congrArg ULift.down h).trans hj'.symm))
       simpa using this
     · exact ((card_coe_simplexFaceIso_idxIso_apply _ ⟨V, hi⟩).trans
-        (hV.trans (by rw [card_erase_simplex, card_simplexFacet_sub_one]))).le
+        (hV.trans (by simp))).le
   have hWt {n : ℕ} {W : (simplex.{0} n).Idx} {v} (hW : W.val = Finset.univ.erase v) :
       W ≠ ⊤ := by
     rintro rfl
@@ -534,7 +522,7 @@ private theorem prismFace_spec (n : ℕ) (q : Quotient (plShiftSetoid E n)) (a :
   -- A face `V` opposite to a vertex `j` has `n` vertices, one at least.
   have hVc (V : (simplex.{0} n).Idx) (j : Fin (n + 1)) (hVj : V.val = Finset.univ.erase ⟨j⟩) :
       V.val.card = n ∧ 0 < V.val.card :=
-    ⟨hVj ▸ card_erase_simplex j, V.prop.card_pos⟩
+    ⟨by rw [hVj]; simp, V.prop.card_pos⟩
   by_cases hl : a = Fin.last _
   · -- The bottom: the image of `q` under `x ↦ (x, 0)`.
     subst hl
@@ -562,8 +550,9 @@ private theorem prismFace_spec (n : ℕ) (q : Quotient (plShiftSetoid E n)) (a :
         (fun _ _ => Prod.ext rfl rfl) (Quotient.mk _ (simplicialLift hE n (orbitMap.comp q.out)))
       rw [staircaseFace_zero]
       refine orbitRel.Quotient.quotient_smul_eq.symm.trans ((congrArg _ (hp x)).trans ?_)
-      exact mk_prodMk_eq_of_mk_eq ((mk_apply_eq_of_plShiftSetoid_mk_eq_mk (Quotient.out_eq _) x).trans
-        (mk_simplicialLift_apply hE n _ x)) 1
+      exact orbitRel.Quotient.mk_prodMk_eq_of_mk_eq (fun _ => rfl)
+        ((mk_apply_eq_of_plShiftSetoid_mk_eq_mk (Quotient.out_eq _) x).trans
+          (mk_simplicialLift_apply hE n _ x))
     · intro V hV j hVj b hb
       have hb' : b = 0 := Fin.ext (by rw [hb]; simp)
       rw [plShiftFace_plShiftMap, ← mk_simplicialLift_singularFace,
@@ -580,7 +569,7 @@ private theorem prismFace_spec (n : ℕ) (q : Quotient (plShiftSetoid E n)) (a :
     omega
   have hcard (i : ULift.{0} (Fin (m + 2))) : (stdSimplexFacet i).val.card = m + 1 := by
     rw [coe_stdSimplexFacet]
-    exact card_erase_simplex i.down
+    simp
   obtain ⟨G, hGf, hG⟩ := exists_plShiftFace_stdSimplexFacet_eq (hE.prod unitInterval)
     (orbitMap.comp ((q.out.prodMap (ContinuousMap.id unitInterval)).comp
       (staircaseFace (m + 1) a)))
@@ -594,8 +583,8 @@ private theorem prismFace_spec (n : ℕ) (q : Quotient (plShiftSetoid E n)) (a :
       obtain _ | m := m
       · exact absurd hV V.prop.card_pos.ne'
       exact sigma_mk_plShiftFace_prismFace_eq hE (fun ⟨⟨k⟩, q'⟩ a hk => (ih k hk q' a).2.2.2) q a
-        (fun h => hij (ULift.ext h)) (coe_stdSimplexFacet i) (coe_stdSimplexFacet j) _ (by rfl) _ (by rfl) V
-        hi hj hV)
+        (fun h => hij (ULift.ext h)) (coe_stdSimplexFacet i) (coe_stdSimplexFacet j) _ (by rfl) _
+        (by rfl) V hi hj hV)
   refine ⟨Quotient.mk _ G, fun x => ?_, fun h => absurd h hl, fun h => absurd h ha0, ?_⟩
   · rw [mk_apply_eq_of_plShiftSetoid_mk_eq_mk (Quotient.out_eq _) x, hGf x]
     rfl
@@ -649,7 +638,8 @@ orbit map of the chosen representative of `q`, a singular simplex of `E ⧸ Circ
 theorem sigma_mk_prismFace_zero (i : (simplicialPL hE).base.ι) :
     (⟨i.1, prismFace hE i 0⟩ : (prism hE).base.ι) =
       (Hom.base (prismι₁ hE)).map ((Hom.base (simplicialToSimplicialPL hE)).map
-        ⟨i.1, ⟨fun x => Quotient.mk _ (i.2.out x), continuous_quotient_mk'.comp i.2.out.continuous⟩⟩) := by
+        ⟨i.1, ⟨fun x => Quotient.mk _ (i.2.out x),
+          continuous_quotient_mk'.comp i.2.out.continuous⟩⟩) := by
   rw [prismFace_zero, simplicialToSimplicialPL_base, simplicialToSimplicialPLBase_map,
     prismι₁_base_map]
 
