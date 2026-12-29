@@ -60,6 +60,8 @@ its limit configuration has two points at distance one.
 
 * `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_tendsto`: the tree of rescaled
   differences of finitely many pairwise distinct points that tend to one point.
+* `SymplecticGeometry.Floer.exists_strictMono_bubbleLevelTree_of_eventually_injective`: the same
+  for points that are pairwise distinct only for all large indices.
 * `SymplecticGeometry.Floer.exists_strictMono_forall_bubbleLevelTree_of_tendsto`: trees of
   rescaled differences for finitely many configurations of points, along one subsequence.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree.comp_strictMono`,
@@ -587,6 +589,22 @@ theorem exists_strictMono_bubbleLevelTree_of_tendsto {s : Type} [Finite s] [Nont
     rw [apply_eq_apply_levelRep hlam htwo hne hζ hi₁ hk₁,
       apply_eq_apply_levelRep hlam htwo hne hζ hi₁ hl₂, sub_self, norm_zero] at hkl
     exact zero_ne_one hkl
+
+/-- **The tree of rescaled differences of points that are eventually distinct.** As
+`exists_strictMono_bubbleLevelTree_of_tendsto`, for points `z a ν` that are pairwise distinct only
+for all large `ν`. -/
+theorem exists_strictMono_bubbleLevelTree_of_eventually_injective {s : Type} [Finite s]
+    [Nontrivial s] {z : s → ℕ → ℝ × ℝ} (hz : ∀ᶠ ν in atTop, Injective (z · ν)) {q : ℝ × ℝ}
+    (hq : ∀ a, Tendsto (z a) atTop (𝓝 q)) (w₀ : ℝ × ℝ) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (T : BubbleLevelTree w₀) (e : s ↪ T.ι)
+      (c : T.ι → ℕ → ℝ × ℝ) (ε : T.ι → ℕ → ℝ), T.IsRescalingTree z q φ e c ε := by
+  -- The points shifted by `N` are distinct at every `ν`.
+  obtain ⟨N, hN⟩ := eventually_atTop.1 hz
+  obtain ⟨φ, hφ, T, e, c, ε, h⟩ := exists_strictMono_bubbleLevelTree_of_tendsto
+    (z := fun a ν ↦ z a (ν + N)) (fun ν ↦ hN _ (Nat.le_add_left N ν))
+    (fun a ↦ (hq a).comp (tendsto_add_atTop_nat N)) w₀
+  exact ⟨_, fun _ _ hab ↦ Nat.add_lt_add_right (hφ hab) N, T, e, _, _,
+    h.of_comp (φ₀ := (· + N)) (add_left_injective N)⟩
 
 /-- **Trees of rescaled differences of finitely many configurations, along one subsequence.**
 Let `κ` be a finite type and, for each `k : κ`, let `z k a ν`, for `a` in a finite type `α k` with
