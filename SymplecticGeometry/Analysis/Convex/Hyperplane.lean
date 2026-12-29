@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Convex.PathConnected
 public import Mathlib.Analysis.LocallyConvex.SeparatingDual
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 
 /-!
 # Convex open sets minus a piece of a hyperplane
@@ -127,9 +128,8 @@ omit [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [IsTopologicalAddGroup F]
 private theorem exists_ne_zero_forall_prod_zero :
     ∃ g : StrongDual ℝ (E × F), g ≠ 0 ∧ ∀ c : E, g (c, 0) = 0 := by
   obtain ⟨ℓ, hℓ⟩ := exists_ne (0 : StrongDual ℝ F)
-  obtain ⟨y, hy⟩ := DFunLike.ne_iff.1 hℓ
   exact ⟨ℓ.comp (ContinuousLinearMap.snd ℝ E F),
-    fun h => hy (by simpa using DFunLike.congr_fun h (0, y)), fun c => by simp⟩
+    ContinuousLinearMap.comp_snd_eq_zero_iff.not.2 hℓ, fun c => by simp⟩
 
 omit [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [IsTopologicalAddGroup F]
   [ContinuousSMul ℝ F] [SeparatingDual ℝ F] [Nontrivial F] in

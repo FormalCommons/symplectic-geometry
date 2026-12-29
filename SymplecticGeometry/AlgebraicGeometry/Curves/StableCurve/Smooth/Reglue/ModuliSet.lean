@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
@@ -33,10 +33,10 @@ locus. Near a point `w₀` off the special points of `v` or at a mark of `v`, th
 `(f, s)` on `v`, at a point `w` with `a = adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w`,
 `a 0 ≠ 0` and `a 1 ≠ 0`, the cross ratios are those of `C.bubbleNode f` with the gluing parameters
 `TreeCurve.bubbleNodeGluing` split at `f` by `u = a 0 / a 1`
-(`TreeCurve.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode`, from
-`TreeCurve.branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode`). On the thick domain, off a
-node that stays, `a 0 ≠ 0` (`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the parameters of
-`C.bubbleNode f` tend to the base parameters (`TreeCurve.tendsto_reglueBubbleNodeParams`), near
+(`TreeCurve.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode`, `Smooth/Reglue/Thick.lean`).
+On the thick domain, off a node that stays, `a 0 ≠ 0`
+(`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the parameters of `C.bubbleNode f` tend
+to the base parameters (`TreeCurve.tendsto_reglueBubbleNodeParams`), near
 which its cross ratios lie in `moduliSet` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`).
 The unit sphere of `Fin 2 → ℂ` is compact, there are finitely many components, and the cross
 ratios, the thick domain and the nodes that stay do not change when `w` is rescaled
@@ -45,9 +45,6 @@ tree with the new mark is built (`TreeCurve.reglueMoveCrossRatios_congr`).
 
 ## Main results
 
-* `TreeCurve.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode`:
-  near the flag point of a branch `(f, s)`, the cross ratios of the regluing with an extra point are
-  those of a plumbing of `C.bubbleNode f`.
 * `TreeCurve.eventually_reglueMoveCrossRatios_mem_moduliSet_of_flagPoint`:
   near a point at the flag point of a branch on `v`, the cross ratios lie in `moduliSet` on the
   thick domain, at the points at no node that stays.
@@ -76,36 +73,6 @@ namespace TreeCurve
 
 variable {K M : Type*} [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
   (C : TreeCurve (K ⊕ M)) {v : C.V}
-
-omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
-/-- **The cross ratios of the regluing with an extra point near the flag point of a branch.** Let
-`(f, s)` be a branch on `v` with `Z (f, s)` invertible, and write
-`a = adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w` with `a 0 ≠ 0` and `a 1 ≠ 0`. Then the
-cross ratios `TreeCurve.reglueMoveCrossRatios` are those of the marks of `C.bubbleNode f`,
-computed with the moved branch matrices extended to it, the gluing parameters `τ` split at `f` by
-`u = a 0 / a 1` (`TreeCurve.bubbleNodeGluing`), and the new mark at the point `1` of the new
-sphere. -/
-theorem reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode {f : C.Flag} {s : Bool}
-    (hv : (flagPoint C.data (f, s)).1 = v) {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
-    (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
-    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : (Z (f, s)).det ≠ 0)
-    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) {w : Fin 2 → ℂ}
-    (h₀ : (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 0 ≠ 0)
-    (h₁ : (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 1 ≠ 0) :
-    C.reglueMoveCrossRatios hz y Z σ τ x w =
-      (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
-        (C.extendBubbleNode f σ 0 0)
-        (C.bubbleNodeGluing f s τ ((adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 0 /
-          (adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w) 1))
-        fun o ↦ o.elim ![1, 1] (C.reglueMarks y x) := by
-  rw [reglueMoveCrossRatios_def,
-    branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode (by rwa [serreGraph_src]) hz hdet σ
-      (fun g hg ↦ bubbleNodeGluing_some_of_ne s τ _ hg)
-      (bubbleNodeGluing_some_self_mul_none s τ (div_ne_zero h₀ h₁)) (div_ne_zero h₀ h₁) h₁
-      (bubbleNodeGluing_side s τ _)]
-  generalize adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w = a at h₁ ⊢
-  ext i
-  fin_cases i <;> simp [mul_div_cancel₀ _ h₁]
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
