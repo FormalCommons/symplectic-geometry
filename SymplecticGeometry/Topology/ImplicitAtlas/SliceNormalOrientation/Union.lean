@@ -15,11 +15,11 @@ import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Orientat
 Let `𝒜₁` and `𝒜₂` be implicit atlases with boundary indexed by the same set `A`, and
 `𝒜₁.union 𝒜₂` their union. For finite `I ⊆ J`, the slice `C₁` of the regular locus `X₁_J^reg` of
 `𝒜₁` over `X₁_I^reg` is the preimage of the slice `C` of the union under the open embedding
-`X₁_J^reg → X_J^reg`, and the inclusion `j_C : C₁ → C`
-(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInl`) commutes with the footprint maps of the
-slices. This file shows that the slice comparisons of orientation sheaves of the union and of
-`𝒜₁` correspond under `j_C` and the comparisons `regLocusInlOrientationIso` of the orientation
-sheaves of the regular loci:
+`X₁_J^reg → X_J^reg`, and the inclusion `j_C : C₁ → C`, the map `regLocusSliceMap` of the map of
+thickenings `TauCeti.ImplicitAtlasWithBoundary.thickeningMapInl`, commutes with the footprint
+maps of the slices. This file shows that the slice comparisons of orientation sheaves of the union
+and of `𝒜₁` correspond under `j_C` and the comparisons `regLocusInlOrientationIso` of the
+orientation sheaves of the regular loci:
 
 * `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrientationIso`, for
   `regLocusSliceNormalOrientationIso` on the slices of the regular loci;
@@ -38,8 +38,10 @@ of the general comparison
 `TauCeti.ImplicitAtlasWithBoundary`
 `.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso`
 (`SliceNormalOrientation/OrientationPullback.lean`), as `regLocusInlOrientationIso` is
-`regLocusOrientationPullbackIso` along them: the slice `C₁` is the whole preimage of `C`, and the
-normal coordinates `s_(J∖I)` of the union and of `𝒜₁` agree on the first summand
+`regLocusOrientationPullbackIso` along them. Its slice hypotheses are the general ones of a map
+of thickenings (`TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_inclusion_regLocusSlice`
+and `TauCeti.ImplicitAtlas.Core.ThickeningMap.restrictPreimage_comp_inclusion_regLocusSlice`), and
+the normal coordinates `s_(J∖I)` of the union and of `𝒜₁` agree on the first summand
 (`TauCeti.ImplicitAtlas.kuranishiSdiff_unionKuranishi_inl`). The union and `𝒜₁` have the same
 obstruction spaces, so, unlike the relabelling of
 `SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.ZeroSetRelabel`, no
@@ -78,8 +80,8 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 /-- **The slice comparison on the slices of the regular loci of a union, on the first
 summand.** For `I ⊆ J`, let `C` be the slice of the regular locus `X_J^reg` of the union over
 `X_I^reg`, `C₁` that of `X₁_J^reg` over `X₁_I^reg`, `j_C : C₁ → C` the inclusion
-`regLocusSliceInl`, `i`, `i₁` the inclusions of `C`, `C₁` in the regular loci, and `ψ_C`, `ψ_C₁`
-the footprint maps of the slices. Write `R_I`, `R_J` for the comparisons
+`regLocusSliceMap h` of `thickeningMapInl`, `i`, `i₁` the inclusions of `C`, `C₁` in the regular
+loci, and `ψ_C`, `ψ_C₁` the footprint maps of the slices. Write `R_I`, `R_J` for the comparisons
 `regLocusInlOrientationIso` of the orientation sheaves of the regular loci at `I` and `J`. Two
 morphisms from `j_C^* Hom(k ⊗ o(E_(J∖I)), i^* o_(X_J^reg))` to `ψ_C₁^* o_(X₁_I^reg)` agree:
 
@@ -99,17 +101,17 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
     letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
     letI := 𝒜₁.regLocusChartedSpace J
     letI := 𝒜₁.regLocusChartedSpace I
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regLocusSliceInl 𝒜₂ h))).map
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regLocusSliceMap h))).map
         ((𝒜₁.union 𝒜₂).regLocusSliceNormalOrientationIso k h).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-        (𝒜₁.ofHom_regLocusSliceInl_comp_regLocusSliceFootprint 𝒜₂ h)).hom.app
+        ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h)).hom.app
         (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
           (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regLocusSliceFootprint h))).map
         (𝒜₁.regLocusInlOrientationIso 𝒜₂ k I).hom =
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-        (ofHom (𝒜₁.regLocusSliceInl 𝒜₂ h))).hom.app
+        (ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regLocusSliceMap h))).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)))).obj
           (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
@@ -117,12 +119,12 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-            (𝒜₁.ofHom_regLocusSliceInl_comp_subtypeVal 𝒜₂ h)).hom.app
+            ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regLocusSliceMap_comp_subtypeVal h)).hom.app
             (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
               (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim J))) ≫
           (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := ofHom (ContinuousMap.subtypeVal (𝒜₁.regLocusSlice h)))
-            (g := ofHom (𝒜₁.regLocusInl 𝒜₂ J)) rfl).inv.app
+            (g := ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regLocusMap J)) rfl).inv.app
             (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
               (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim J))) ≫
           (Sheaf.pullback (ModuleCat.{w} k)
@@ -133,25 +135,27 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
   exact 𝒜₁.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
     (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ J)
-    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
-    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInl 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInl 𝒜₂ I)).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInl 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInl 𝒜₂ J)).isLocalHomeomorph
     (fun y ↦ by
-      rw [coe_regLocusInl_apply, kuranishi_union]
+      rw [ImplicitAtlas.Core.ThickeningMap.coe_regLocusMap_apply, thickeningMapInl_thickeningMap,
+        kuranishi_union]
       exact ImplicitAtlas.kuranishiSdiff_unionKuranishi_inl (s₁ := 𝒜₁.kuranishi)
         (s₂ := 𝒜₂.kuranishi) I J (y : T₁ J))
-    (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).ge
-    -- the slice of `𝒜₁` is the whole preimage: its inclusion there is a homeomorphism
-    (Homeomorph.setCongr (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).symm).isLocalHomeomorph
-    (ContinuousMap.ext fun y ↦ Subtype.ext (𝒜₁.coe_regLocusSliceInl_apply 𝒜₂ h y).symm)
-    (𝒜₁.regLocusSliceFootprint_regLocusSliceInl 𝒜₂ h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).regLocusSlice_subset_preimage_regLocusSlice h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInl 𝒜₂).restrictPreimage_comp_inclusion_regLocusSlice h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).regLocusSliceFootprint_regLocusSliceMap h)
 
 /-- **The slice comparison over the regular zeros of a union, on the first summand.** For
 `I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `W₁` the
-part of `Z₁_J` over `X₁_I^reg`, `j_W : W₁ → W` the inclusion `regZeroSetSliceInl`, `w`, `w₁` the
-inclusions of `W`, `W₁` in the regular zero sets, and `ψ`, `ψ₁` the footprint maps of `W`, `W₁`.
-Write `𝓕_I`, `𝓕₁_I` for the orientation sheaves `regZeroSetOrientationSheaf` of the regular zero
-sets of the union and of `𝒜₁`, and `R_I`, `R_J` for the comparisons `regZeroSetInlOrientationIso`
-between them at `I` and `J`. Two morphisms from
+part of `Z₁_J` over `X₁_I^reg`, `j_W : W₁ → W` the inclusion `regZeroSetSliceMap h` of
+`thickeningMapInl`, `w`, `w₁` the inclusions of `W`, `W₁` in the regular zero sets, and `ψ`,
+`ψ₁` the footprint maps of `W`, `W₁`. Write `𝓕_I`, `𝓕₁_I` for the orientation sheaves
+`regZeroSetOrientationSheaf` of the regular zero sets of the union and of `𝒜₁`, and `R_I`, `R_J`
+for the comparisons `regZeroSetInlOrientationIso` between them at `I` and `J`. Two morphisms from
 `j_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψ₁^* 𝓕₁_I` agree:
 
 * `j_W^*` of `regZeroSetSliceNormalOrientationIso` of the union, then the identification
@@ -165,23 +169,23 @@ It is the restriction to the regular zeros of
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrientationIso`. -/
 theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso
     {I J : Finset A} (h : I ⊆ J) :
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetSliceInl 𝒜₂ h))).map
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regZeroSetSliceMap h))).map
         ((𝒜₁.union 𝒜₂).regZeroSetSliceNormalOrientationIso k h).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-        (𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h)).hom.app
+        ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)).hom.app
         ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetSliceFootprint h))).map
         (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I).hom =
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-        (ofHom (𝒜₁.regZeroSetSliceInl 𝒜₂ h))).hom.app
+        (ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regZeroSetSliceMap h))).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSetSlice h)))).obj
           ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k J)) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-            (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInl 𝒜₂ h).symm).hom.app
+            ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_subtypeVal_comp_regZeroSetMap h).symm).hom.app
             ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k J) ≫
           (Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSetSlice h)))).map
@@ -191,14 +195,17 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlO
   exact pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso
     𝒜₁ (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ J)
-    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
-    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).isLocalHomeomorph
-    (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I) (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ J)
-    (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInl 𝒜₂ h)
-    (𝒜₁.ofHom_regZeroSetSliceInclusion_comp_regLocusSliceInl 𝒜₂ h)
-    (𝒜₁.ofHom_regLocusSliceInl_comp_subtypeVal 𝒜₂ h)
-    (𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h)
-    (𝒜₁.ofHom_regLocusSliceInl_comp_regLocusSliceFootprint 𝒜₂ h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInl 𝒜₂ I)).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInl 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInl 𝒜₂ J)).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_subtypeVal_comp_regLocusMap I)
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_subtypeVal_comp_regLocusMap J)
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_subtypeVal_comp_regZeroSetMap h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regZeroSetSliceInclusion_comp_regLocusSliceMap h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regLocusSliceMap_comp_subtypeVal h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
+    ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h)
     (by
       rw [← regLocusInlOrientationIso_def, ← regLocusInlOrientationIso_def]
       exact 𝒜₁.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrientationIso
@@ -207,8 +214,8 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlO
 /-- **The slice comparison on the slices of the regular loci of a union, on the second
 summand.** For `I ⊆ J`, let `C` be the slice of the regular locus `X_J^reg` of the union over
 `X_I^reg`, `C₂` that of `X₂_J^reg` over `X₂_I^reg`, `j_C : C₂ → C` the inclusion
-`regLocusSliceInr`, `i`, `i₂` the inclusions of `C`, `C₂` in the regular loci, and `ψ_C`, `ψ_C₂`
-the footprint maps of the slices. Write `R_I`, `R_J` for the comparisons
+`regLocusSliceMap h` of `thickeningMapInr`, `i`, `i₂` the inclusions of `C`, `C₂` in the regular
+loci, and `ψ_C`, `ψ_C₂` the footprint maps of the slices. Write `R_I`, `R_J` for the comparisons
 `regLocusInrOrientationIso` of the orientation sheaves of the regular loci at `I` and `J`. Two
 morphisms from `j_C^* Hom(k ⊗ o(E_(J∖I)), i^* o_(X_J^reg))` to `ψ_C₂^* o_(X₂_I^reg)` agree:
 
@@ -228,17 +235,17 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
     letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
     letI := 𝒜₂.regLocusChartedSpace J
     letI := 𝒜₂.regLocusChartedSpace I
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regLocusSliceInr 𝒜₂ h))).map
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regLocusSliceMap h))).map
         ((𝒜₁.union 𝒜₂).regLocusSliceNormalOrientationIso k h).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-        (𝒜₁.ofHom_regLocusSliceInr_comp_regLocusSliceFootprint 𝒜₂ h)).hom.app
+        ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h)).hom.app
         (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
           (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₂.regLocusSliceFootprint h))).map
         (𝒜₁.regLocusInrOrientationIso 𝒜₂ k I).hom =
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-        (ofHom (𝒜₁.regLocusSliceInr 𝒜₂ h))).hom.app
+        (ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regLocusSliceMap h))).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)))).obj
           (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
@@ -246,12 +253,12 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-            (𝒜₁.ofHom_regLocusSliceInr_comp_subtypeVal 𝒜₂ h)).hom.app
+            ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regLocusSliceMap_comp_subtypeVal h)).hom.app
             (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
               (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim J))) ≫
           (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
             (f := ofHom (ContinuousMap.subtypeVal (𝒜₂.regLocusSlice h)))
-            (g := ofHom (𝒜₁.regLocusInr 𝒜₂ J)) rfl).inv.app
+            (g := ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regLocusMap J)) rfl).inv.app
             (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
               (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim J))) ≫
           (Sheaf.pullback (ModuleCat.{w} k)
@@ -262,25 +269,27 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
   exact 𝒜₂.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
     (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ J)
-    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
-    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInr 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInr 𝒜₂ I)).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInr 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInr 𝒜₂ J)).isLocalHomeomorph
     (fun y ↦ by
-      rw [coe_regLocusInr_apply, kuranishi_union]
+      rw [ImplicitAtlas.Core.ThickeningMap.coe_regLocusMap_apply, thickeningMapInr_thickeningMap,
+        kuranishi_union]
       exact ImplicitAtlas.kuranishiSdiff_unionKuranishi_inr (s₁ := 𝒜₁.kuranishi)
         (s₂ := 𝒜₂.kuranishi) I J (y : T₂ J))
-    (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).ge
-    -- the slice of `𝒜₂` is the whole preimage: its inclusion there is a homeomorphism
-    (Homeomorph.setCongr (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).symm).isLocalHomeomorph
-    (ContinuousMap.ext fun y ↦ Subtype.ext (𝒜₁.coe_regLocusSliceInr_apply 𝒜₂ h y).symm)
-    (𝒜₁.regLocusSliceFootprint_regLocusSliceInr 𝒜₂ h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).regLocusSlice_subset_preimage_regLocusSlice h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInr 𝒜₂).restrictPreimage_comp_inclusion_regLocusSlice h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).regLocusSliceFootprint_regLocusSliceMap h)
 
 /-- **The slice comparison over the regular zeros of a union, on the second summand.** For
 `I ⊆ J`, let `W` be the part of the regular zero set `Z_J` of the union over `X_I^reg`, `W₂` the
-part of `Z₂_J` over `X₂_I^reg`, `j_W : W₂ → W` the inclusion `regZeroSetSliceInr`, `w`, `w₂` the
-inclusions of `W`, `W₂` in the regular zero sets, and `ψ`, `ψ₂` the footprint maps of `W`, `W₂`.
-Write `𝓕_I`, `𝓕₂_I` for the orientation sheaves `regZeroSetOrientationSheaf` of the regular zero
-sets of the union and of `𝒜₂`, and `R_I`, `R_J` for the comparisons `regZeroSetInrOrientationIso`
-between them at `I` and `J`. Two morphisms from
+part of `Z₂_J` over `X₂_I^reg`, `j_W : W₂ → W` the inclusion `regZeroSetSliceMap h` of
+`thickeningMapInr`, `w`, `w₂` the inclusions of `W`, `W₂` in the regular zero sets, and `ψ`,
+`ψ₂` the footprint maps of `W`, `W₂`. Write `𝓕_I`, `𝓕₂_I` for the orientation sheaves
+`regZeroSetOrientationSheaf` of the regular zero sets of the union and of `𝒜₂`, and `R_I`, `R_J`
+for the comparisons `regZeroSetInrOrientationIso` between them at `I` and `J`. Two morphisms from
 `j_W^* Hom(k ⊗ o(E_(J∖I)), w^* 𝓕_J)` to `ψ₂^* 𝓕₂_I` agree:
 
 * `j_W^*` of `regZeroSetSliceNormalOrientationIso` of the union, then the identification
@@ -294,23 +303,23 @@ It is the restriction to the regular zeros of
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrientationIso`. -/
 theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrOrientationIso
     {I J : Finset A} (h : I ⊆ J) :
-    (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetSliceInr 𝒜₂ h))).map
+    (Sheaf.pullback (ModuleCat.{w} k) (ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regZeroSetSliceMap h))).map
         ((𝒜₁.union 𝒜₂).regZeroSetSliceNormalOrientationIso k h).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-        (𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h)).hom.app
+        ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)).hom.app
         ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₂.regZeroSetSliceFootprint h))).map
         (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I).hom =
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-        (ofHom (𝒜₁.regZeroSetSliceInr 𝒜₂ h))).hom.app
+        (ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regZeroSetSliceMap h))).hom.app
         ((Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regZeroSetSlice h)))).obj
           ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k J)) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-            (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInr 𝒜₂ h).symm).hom.app
+            ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_subtypeVal_comp_regZeroSetMap h).symm).hom.app
             ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k J) ≫
           (Sheaf.pullback (ModuleCat.{w} k)
             (ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSetSlice h)))).map
@@ -320,14 +329,17 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrO
   exact pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso
     𝒜₂ (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ J)
-    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
-    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).isLocalHomeomorph
-    (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I) (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ J)
-    (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInr 𝒜₂ h)
-    (𝒜₁.ofHom_regZeroSetSliceInclusion_comp_regLocusSliceInr 𝒜₂ h)
-    (𝒜₁.ofHom_regLocusSliceInr_comp_subtypeVal 𝒜₂ h)
-    (𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h)
-    (𝒜₁.ofHom_regLocusSliceInr_comp_regLocusSliceFootprint 𝒜₂ h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInr 𝒜₂ I)).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInr 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInr 𝒜₂ J)).isLocalHomeomorph
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_subtypeVal_comp_regLocusMap I)
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_subtypeVal_comp_regLocusMap J)
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_subtypeVal_comp_regZeroSetMap h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regZeroSetSliceInclusion_comp_regLocusSliceMap h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regLocusSliceMap_comp_subtypeVal h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
+    ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h)
     (by
       rw [← regLocusInrOrientationIso_def, ← regLocusInrOrientationIso_def]
       exact 𝒜₁.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrientationIso
