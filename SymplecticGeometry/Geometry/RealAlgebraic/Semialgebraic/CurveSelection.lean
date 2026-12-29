@@ -5,19 +5,20 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.FieldTheory.IsRealClosed.Basic
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
-import TauCeti.Geometry.RealAlgebraic.CAD.Existence
 import TauCeti.ModelTheory.OMinimal.CurveSelection
 
 /-!
 # The curve selection lemma
 
-A point `x` in the closure of a semialgebraic set `A ⊆ σ → ℝ`, `σ` finite, is reached by a
-semialgebraic curve through `A`: there are `ε > 0` and `γ : ℝ → (σ → ℝ)` with `γ 0 = x`, `γ`
+Let `R` be a real closed field with its order topology (and semialgebraic projections, as Tau
+Ceti asks). A point `x` in the closure of a semialgebraic set `A ⊆ σ → R`, `σ` finite, is reached
+by a semialgebraic curve through `A`: there are `ε > 0` and `γ : R → (σ → R)` with `γ 0 = x`, `γ`
 continuous on `[0, ε)`, `γ t ∈ A` for `0 < t < ε`, and `γ` semialgebraic on `(0, ε)`
 (`TauCeti.IsSemialgebraic.exists_curve_of_mem_closure`). Semialgebraicity of `γ` is meant in Tau
-Ceti's sense, for the function `s ↦ γ (s 0)` of the line `Fin 1 → ℝ`.
+Ceti's sense, for the function `s ↦ γ (s 0)` of the line `Fin 1 → R`.
 
 ## Proof
 
@@ -39,28 +40,30 @@ open Filter Set Topology TauCeti.OMinimalStructure
 
 namespace TauCeti
 
-variable {σ : Type*}
+variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
+  [HasSemialgebraicProjections R] [TopologicalSpace R] [OrderTopology R] {σ : Type*}
 
-/-- **Curve selection**: a point `x` in the closure of a semialgebraic set `A ⊆ σ → ℝ` is the
-starting point of a curve `γ`, continuous on `[0, ε)` for some `ε > 0`, which lies in `A` on
-`(0, ε)` and is semialgebraic there, as the function `s ↦ γ (s 0)` of the line `Fin 1 → ℝ`. -/
-theorem IsSemialgebraic.exists_curve_of_mem_closure [Finite σ] {A : Set (σ → ℝ)}
-    (hA : IsSemialgebraic A) {x : σ → ℝ} (hx : x ∈ _root_.closure A) :
-    ∃ ε > 0, ∃ γ : ℝ → σ → ℝ, γ 0 = x ∧ ContinuousOn γ (Ico 0 ε) ∧ (∀ t ∈ Ioo 0 ε, γ t ∈ A) ∧
-      IsSemialgebraicOn (fun s : Fin 1 → ℝ ↦ γ (s 0)) {s | s 0 ∈ Ioo 0 ε} := by
-  -- Number the coordinates, and select a curve in `Fin n → ℝ`.
+/-- **Curve selection**: over a real closed field `R` with its order topology, a point `x` in the
+closure of a semialgebraic set `A ⊆ σ → R` is the starting point of a curve `γ`, continuous on
+`[0, ε)` for some `ε > 0`, which lies in `A` on `(0, ε)` and is semialgebraic there, as the
+function `s ↦ γ (s 0)` of the line `Fin 1 → R`. -/
+theorem IsSemialgebraic.exists_curve_of_mem_closure [Finite σ] {A : Set (σ → R)}
+    (hA : IsSemialgebraic A) {x : σ → R} (hx : x ∈ _root_.closure A) :
+    ∃ ε > 0, ∃ γ : R → σ → R, γ 0 = x ∧ ContinuousOn γ (Ico 0 ε) ∧ (∀ t ∈ Ioo 0 ε, γ t ∈ A) ∧
+      IsSemialgebraicOn (fun s : Fin 1 → R ↦ γ (s 0)) {s | s 0 ∈ Ioo 0 ε} := by
+  -- Number the coordinates, and select a curve in `Fin n → R`.
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin σ
-  set A' : Set (Fin n → ℝ) := (fun y ↦ y ∘ e) ⁻¹' A
+  set A' : Set (Fin n → R) := (fun y ↦ y ∘ e) ⁻¹' A
   have hx' : x ∘ e.symm ∈ _root_.closure A' :=
-    map_mem_closure (f := fun y : σ → ℝ ↦ y ∘ e.symm)
+    map_mem_closure (f := fun y : σ → R ↦ y ∘ e.symm)
       (continuous_pi fun i ↦ continuous_apply (e.symm i)) hx
       fun y hy ↦ by simpa [A', Function.comp_assoc] using hy
   obtain ⟨ε, hε, γ', hγ'd, hγ'c, hγ'A, hγ'x⟩ := exists_tendsto_of_mem_closure
-    (definable_semialgebraic_setOf_eq_add ℝ)
-    (definable_semialgebraic_iff.2 (hA.preimage_comp e) : (semialgebraic ℝ).Definable n A') hx'
-  have hΦ : Continuous fun y : Fin n → ℝ ↦ y ∘ e := continuous_pi fun i ↦ continuous_apply (e i)
-  set γ : ℝ → σ → ℝ := Function.update (fun t ↦ γ' t ∘ e) 0 x
-  have hγ {t : ℝ} (ht : t ≠ 0) : γ t = γ' t ∘ e := Function.update_of_ne ht _ _
+    (definable_semialgebraic_setOf_eq_add R)
+    (definable_semialgebraic_iff.2 (hA.preimage_comp e) : (semialgebraic R).Definable n A') hx'
+  have hΦ : Continuous fun y : Fin n → R ↦ y ∘ e := continuous_pi fun i ↦ continuous_apply (e i)
+  set γ : R → σ → R := Function.update (fun t ↦ γ' t ∘ e) 0 x
+  have hγ {t : R} (ht : t ≠ 0) : γ t = γ' t ∘ e := Function.update_of_ne ht _ _
   refine ⟨ε, hε, γ, Function.update_self .., fun t ht ↦ ?_, fun t ht ↦ ?_, ?_⟩
   · rcases ht.1.eq_or_lt with rfl | ht₀
     · -- At `0`, the curve tends to `x` from the right.
