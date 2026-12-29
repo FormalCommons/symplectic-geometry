@@ -33,9 +33,11 @@ moved coordinates `Ẑ e` fit the necks in the sense of `Smooth/Plumbing/Smoothi
 (`TreeCurve.eventually_neckDiscs_reglue`). For `‖σ e‖ ≤ 1`,
 the closed disc of radius `1` about `σ e` lies in the closed disc of radius `2` about `0`; and
 the condition on the marks, which holds at `x₀`, holds for nearby `x` because the closed
-disc of radius `2` is compact. This differs from `TreeCurve.exists_eventually_neckDiscs`, which
-picks small radii for fixed coordinates: here the radius is `1`, the radius of the plumbed domain,
-and the coordinates and the marks move.
+disc of radius `2` is compact. Both statements are cases of
+`TreeCurve.RadiusTwoDiscs.neckDiscs_mul`, which moves the flag points by `σ` with
+`‖σ e‖ + ρ ≤ 2` and fits discs of radius `ρ` to necks with `‖τ f‖ < ρ ^ 2`. This differs from
+`TreeCurve.exists_eventually_neckDiscs`, which picks small radii for fixed coordinates: here the
+radius is `1`, the radius of the plumbed domain, and the coordinates and the marks move.
 
 ## Main definition
 
@@ -44,6 +46,9 @@ and the coordinates and the marks move.
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs_mul`: under
+  `TreeCurve.RadiusTwoDiscs`, the discs of radius `ρ` in the moved coordinates
+  `Z e * !![1, σ e; 0, 1]` fit the necks when `‖σ e‖ + ρ ≤ 2` and `‖τ f‖ < ρ ^ 2`.
 * `SymplecticGeometry.StableCurve.TreeCurve.RadiusTwoDiscs.neckDiscs`,
   `SymplecticGeometry.StableCurve.TreeCurve.NeckDiscs.radiusTwoDiscs`: for invertible `Z e`,
   `TreeCurve.RadiusTwoDiscs` is `TreeCurve.NeckDiscs` at `τ = 0` and radii `2`.
@@ -98,6 +103,32 @@ structure RadiusTwoDiscs (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) �
       ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0
 
 variable {C} in
+/-- **Disjoint discs of radius `2` give discs of radius `ρ` about moved points that fit the
+necks.** Let the matrices `Z e` be invertible and satisfy `TreeCurve.RadiusTwoDiscs`. Move the
+flag point of each branch `e` to `Z e *ᵥ ![σ e, 1]` and take the coordinate
+`Z e * !![1, σ e; 0, 1]` there. If `‖σ e‖ + ρ ≤ 2` for every branch and `‖τ f‖ < ρ ^ 2` for every
+node, then the closed discs of radius `ρ` in these coordinates fit the necks with the gluing
+parameters `τ`, the marks staying at `y (inr k)`. -/
+theorem RadiusTwoDiscs.neckDiscs_mul {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ} (hZ : C.RadiusTwoDiscs Z y)
+    (hdet : ∀ e, (Z e).det ≠ 0) {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {ρ : ℝ}
+    (hρ : 0 < ρ) (hσ : ∀ e, ‖σ e‖ + ρ ≤ 2) (hτ : ∀ f, ‖τ f‖ < ρ ^ 2) :
+    C.NeckDiscs (fun e ↦ Z e * !![1, σ e; 0, 1])
+      (Sum.elim (fun e ↦ Z e *ᵥ ![σ e, 1]) fun k ↦ y (.inr k)) τ fun _ ↦ ρ := by
+  refine ⟨fun e ↦ by rw [det_mul_fin_two_of_one_zero_one]; exact hdet e, fun _ ↦ hρ, hτ,
+    fun e q hq hne ↦ ?_, fun e e' hee he v hv hle ↦ ?_⟩
+  · refine (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero hρ.le (hσ e) fun u hu ↦ ?_
+    rcases q with e' | k
+    · exact hZ.pairwise_disjoint e e' (fun h ↦ hne (by rw [h])) hq.symm u _ hu
+        (by linarith [hσ e'])
+    · exact hZ.mark_notMem e k hq u hu
+  · refine (Z e').lt_norm_adjugate_mul_mulVec_of_det_ne_zero hρ.le (hσ e') fun u' hu' h0 ↦ hv ?_
+    obtain ⟨w, hw, hw0⟩ := (Z e).exists_det_of_mulVec_eq_zero_of_norm_le hρ.le hle
+    have hw2 : ‖w‖ ≤ 2 := (norm_le_norm_add_norm_sub' w (σ e)).trans (by linarith [hσ e])
+    exact eq_zero_of_det_ne_zero_of_det_eq_zero
+      (hZ.pairwise_disjoint e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' hw2) h0 hw0
+
+variable {C} in
 /-- **Disjoint discs of radius `2` fit the necks at `τ = 0`.** For invertible matrices `Z e`,
 `TreeCurve.RadiusTwoDiscs` gives `TreeCurve.NeckDiscs` with gluing parameters `0` and radii `2`,
 the flag point of each branch `e` being `Z e *ᵥ ![0, 1]` and the marks `y (inr k)`. -/
@@ -105,23 +136,8 @@ theorem RadiusTwoDiscs.neckDiscs {Z : (serreGraph C.data).E → Matrix (Fin 2) (
     {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ} (hZ : C.RadiusTwoDiscs Z y)
     (hdet : ∀ e, (Z e).det ≠ 0) :
     C.NeckDiscs Z (Sum.elim (fun e ↦ Z e *ᵥ ![0, 1]) fun k ↦ y (.inr k)) 0 fun _ ↦ 2 := by
-  have h1 : ∀ e, Z e * !![1, 0; 0, 1] = Z e := fun e ↦ by rw [← one_fin_two, mul_one]
-  refine ⟨hdet, fun _ ↦ two_pos, fun _ ↦ by norm_num, fun e q hq hne ↦ ?_,
-    fun e e' hee he v hv hle ↦ ?_⟩
-  · rw [← h1 e]
-    refine (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_two (by simp)
-      fun u hu ↦ ?_
-    rcases q with e' | k
-    · exact hZ.pairwise_disjoint e e' (fun h ↦ hne (by rw [h])) hq.symm u 0 hu (by simp)
-    · exact hZ.mark_notMem e k hq u hu
-  · rw [← h1 e']
-    rw [← h1 e] at hle
-    refine (Z e').lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_two (by simp)
-      fun u' hu' h0 ↦ hv ?_
-    obtain ⟨w, hw, hw0⟩ := (Z e).exists_det_of_mulVec_eq_zero_of_norm_le zero_le_two hle
-    exact eq_zero_of_det_ne_zero_of_det_eq_zero
-      (hZ.pairwise_disjoint e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' (by simpa using hw))
-      h0 hw0
+  simpa [← one_fin_two] using
+    hZ.neckDiscs_mul hdet (σ := 0) (τ := 0) two_pos (by simp) (by simp)
 
 variable {C} in
 /-- **Discs of radius `2` that fit the necks at `τ = 0` are disjoint and free of marks.**
@@ -225,23 +241,12 @@ theorem eventually_neckDiscs_reglue [Finite M]
     (continuous_snd.tendsto' p₀ _ rfl).eventually
       (C.eventually_det_ne_zero_marks (Z := Z) _ fun e j ↦ hZ.mark_notMem e (.inr j))
   filter_upwards [hσ, hτ, hx] with p hσ hτ hx
-  have hσ' : ∀ e, ‖p.1.1 e‖ ≤ 1 := fun e ↦ (hσ e).le
-  refine ⟨fun e ↦ by rw [det_mul_fin_two_of_one_zero_one]; exact hdet e, fun _ ↦ one_pos,
-    fun f ↦ by simpa using hτ f, fun e q hq hne ↦ ?_, fun e e' hee he v hv hle ↦ ?_⟩
-  · refine (Z e).lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_one
-      (by linarith [hσ' e]) fun u hu ↦ ?_
-    rcases q with e' | k | j
-    · exact hZ.pairwise_disjoint e e' (fun h ↦ hne (by rw [h])) hq.symm u _ hu
-        ((hσ' e').trans one_le_two)
-    · simpa using hZ.mark_notMem e (.inl k) hq u hu
-    · simpa using hx e j hq u hu
-  · refine (Z e').lt_norm_adjugate_mul_mulVec_of_det_ne_zero (R := 2) zero_le_one
-      (by linarith [hσ' e']) fun u' hu' h0 ↦ hv ?_
-    obtain ⟨w, hw, hw0⟩ := (Z e).exists_det_of_mulVec_eq_zero_of_norm_le zero_le_one hle
-    have hw2 : ‖w‖ ≤ 2 :=
-      (norm_le_norm_add_norm_sub' w (p.1.1 e)).trans (by linarith [hσ' e])
-    exact eq_zero_of_det_ne_zero_of_det_eq_zero
-      (hZ.pairwise_disjoint e' e (fun h ↦ hee (by rw [h])) he.symm u' w hu' hw2) h0 hw0
+  have hZ' : C.RadiusTwoDiscs Z (Sum.elim (fun f ↦ y (.inl f)) (C.reglueMarks y p.2)) :=
+    ⟨hZ.pairwise_disjoint, fun e k hk u hu ↦ by
+      rcases k with k | j
+      · simpa using hZ.mark_notMem e (.inl k) hk u hu
+      · simpa using hx e j hk u hu⟩
+  exact hZ'.neckDiscs_mul hdet one_pos (fun e ↦ by linarith [hσ e]) (by simpa using hτ)
 
 end TreeCurve
 
