@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import SymplecticGeometry.Topology.Sheaves.Abelian
 public import SymplecticGeometry.Topology.Category.TopTriple
 import Mathlib.Topology.Sheaves.Stalks
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 
 /-!
@@ -937,7 +938,7 @@ theorem nontrivial_stalk_orientationSheaf_halfSpaceOrSelf {N : ℕ}
   rw [modelWithCornersHalfSpaceOrSelf_succ] at hx ⊢
   exact nontrivial_stalk_orientationSheaf_of_mem_boundary k
     (halfSpaceFunctionalOrZero_succ_ne_zero m)
-    (by rw [finrank_ulift, finrank_euclideanSpace_fin]) ⟨x, hx⟩
+    Module.finrank_ulift_euclideanSpace_fin ⟨x, hx⟩
 
 end Nontrivial
 

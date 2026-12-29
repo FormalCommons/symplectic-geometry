@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusBoundary
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
@@ -106,7 +107,7 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   obtain ⟨n', hn', φ, hxφ⟩ := 𝒜.boundaryAtlas.exists_openPartialHomeomorph_of_mem_regLocus hxreg
   have hk := localHomologyMap_eq_intCast_smul_of_uliftInt k
     (φ.transHomeomorph Homeomorph.ulift.{w}.symm) hxφ
-    (by rw [finrank_ulift, finrank_euclideanSpace_fin]; omega) _ h
+    (by rw [Module.finrank_ulift_euclideanSpace_fin]; omega) _ h
   rw [Int.cast_smul_eq_zsmul] at hk ⊢
   -- `hk` holds at the image of `y` in `∂X_I`, which is the point `x` of `∂X_I`
   have hk' : ∀ (p : 𝒜.boundary I) (_ : p = ⟨x, hxb⟩)
