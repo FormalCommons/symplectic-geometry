@@ -21,12 +21,12 @@ function on the levels of `T`.
 
 The trees occupy disjoint sets of levels of `T`, none of which is the root of `T`, so the
 map from the levels of all of them to those of `T` is injective
-(`injective_sumElim_sigma` and `root_notMem_range_sumElim_sigma`, `BubbleTreeCurve.lean`); and one
-function `p` on the levels of `T`, extended by `0` elsewhere (`Function.extend`), takes at the
-image of a level `j` of `SA z` or `SB z` other than the root its centres `s' j`, which are read
-in the coordinates of the parent of `j`, and at the image of the root its composed centres
-`s + ε • s'`, read in the coordinates of `a`: for `SB z`, through the inversion `1 / ·` between
-the two charts.
+(`injective_sigma` and `root_notMem_range_sigma`, `BubbleTreeCurve.lean`, applied to the trees
+of both charts as one family); and one function `p` on the levels of `T`, extended by `0`
+elsewhere (`Function.extend`), takes at the image of a level `j` of `SA z` or `SB z` other than
+the root its centres `s' j`, which are read in the coordinates of the parent of `j`, and at the
+image of the root its composed centres `s + ε • s'`, read in the coordinates of `a`: for `SB z`,
+through the inversion `1 / ·` between the two charts.
 
 ## Main results
 
@@ -65,7 +65,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 /-- **One centre function on the levels of `T`.** Let `SA z` and `SB z` be families of levels,
 the root of `SA z` being an `IsConvergentRoot` for its point `zA z`, and let `fA z` and `fB z`
 map their levels to those of `T`, so that the map from the levels of all of them is injective
-(`injective_sumElim_sigma`), keeping the points `T.w` of the levels other than the roots and
+(`injective_sigma`), keeping the points `T.w` of the levels other than the roots and
 sending the root of `SA z` to a level at `zA z`. Then there is one function `p` on the levels of
 `T` such that:
 
