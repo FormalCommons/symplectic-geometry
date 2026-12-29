@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderSmooth
-import SymplecticGeometry.Topology.Algebra.Order.Floor
+import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
 # The limit cylinder of a level, made smooth, is still the limit of the level
@@ -42,7 +42,7 @@ in the same namespace. Since the smooth map agrees with `v` off the translates o
 period one in `t`, the level still converges to it
 (`SymplecticGeometry.Floer.Trajectory.IsCylinderLevelLimit.congr_of_eqOn`). Being continuous, it
 is at every point the limit of `v`, since the punctured neighbourhoods of a point eventually avoid
-the translates of `Z` (`SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`).
+the translates of `Z` (Tau Ceti's `TauCeti.setOf_fract_snd_notMem_mem_codiscrete`).
 
 ## References
 
@@ -108,7 +108,8 @@ theorem IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero [Compac
     h.contMDiffOn h.periodic h.isComplexLinearMap h.integrableOn he he_inj
   refine ⟨v', hv'v, hper, hsm, hfl, fun z ↦ ?_, h.congr_of_eqOn hv'v hper⟩
   refine (hsm.continuous.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
-  filter_upwards [eventually_nhdsNE_fract_snd_notMem Z z] with y hy using hv'v hy
+  filter_upwards [nhdsNE_le_codiscrete z (TauCeti.setOf_fract_snd_notMem_mem_codiscrete Z)]
+    with y hy using hv'v hy
 
 end SymplecticGeometry.Floer.Trajectory
 

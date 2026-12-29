@@ -46,8 +46,9 @@ plurisubharmonic. Here it is proved from one complex variable:
   `Metric.ball c r`, the lower integral of `ofReal (log M - log ‖P‖)` over the ball is at most
   its volume times `log M - log ‖P c‖`. The ball is a family of circles about `c`
   (`MeasureTheory.setLIntegral_ball_eq_mul_setLIntegral_setLAverage_circleMap`); on each of them
-  `P` is a polynomial in one variable, by Tau Ceti's `MvPolynomial.eval_aeval_C_add_C_mul_X`,
-  and `Polynomial.setLAverage_ofReal_log_sub_log_norm_eval_circleMap_le` bounds its mean. The
+  `P` is a polynomial in one variable, by Tau Ceti's
+  `MvPolynomial.exists_polynomial_eval_eq_eval_line`, and
+  `Polynomial.setLAverage_ofReal_log_sub_log_norm_eval_circleMap_le` bounds its mean. The
   `ofReal` makes the integrand nonnegative even on the zero set of `P`, where `log ‖P‖ = 0`.
 * `MvPolynomial.ae_restrict_log_norm_eval_le_log`: for `P ≠ 0`, a bound `‖P‖ ≤ M` on a measurable
   set gives `log ‖P‖ ≤ log M` at almost every point of it.
@@ -69,7 +70,7 @@ Last comes the comparison with the maximum:
   `Metric.closedBall c r` gives `‖P‖ ≤ (t + 1) ^ P.totalDegree * M` on
   `Metric.closedBall c (t * r)`. On each complex line through `c`, `P` is a polynomial in one
   variable of degree at most `P.totalDegree`, by Tau Ceti's
-  `MvPolynomial.natDegree_eval₂_C_add_C_mul_X_le`, and
+  `MvPolynomial.exists_polynomial_eval_eq_eval_line`, and
   `Polynomial.exists_norm_eval_le_add_one_pow_mul` bounds its growth.
 * `MvPolynomial.log_sup_sub_setAverage_log_norm_eval_le`: for `P.totalDegree ≤ D` and `R > 0`,
   the logarithm of the supremum of `‖P‖` on `Metric.closedBall y R` exceeds the average of
@@ -115,17 +116,6 @@ namespace MvPolynomial
 
 variable {ι : Type*} [Fintype ι]
 
-omit [Fintype ι] in
-/-- The restriction of `P` to the complex line through `c` in the direction `v` is a polynomial in
-one variable of degree at most `P.totalDegree`. -/
-private theorem exists_polynomial_eval_eq (P : MvPolynomial ι ℂ) (c v : EuclideanSpace ℂ ι) :
-    ∃ p : Polynomial ℂ, p.natDegree ≤ P.totalDegree ∧
-      ∀ s : ℂ, p.eval s = eval (c + s • v).ofLp P :=
-  ⟨aeval (fun i => Polynomial.C (c.ofLp i) + Polynomial.C (v.ofLp i) * Polynomial.X) P,
-    by simpa [aeval_def, Polynomial.algebraMap_eq] using
-      P.natDegree_eval₂_C_add_C_mul_X_le (RingHom.id ℂ) c.ofLp v.ofLp,
-    fun s => by simp [eval_aeval_C_add_C_mul_X]⟩
-
 /-- A nonzero polynomial in the coordinates of `EuclideanSpace ℂ ι` is nonzero at almost every
 point. -/
 theorem ae_eval_ne_zero {Q : MvPolynomial ι ℂ} (hQ : Q ≠ 0) :
@@ -163,7 +153,10 @@ theorem setLIntegral_ofReal_log_sub_log_norm_eval_le {P : MvPolynomial ι ℂ}
     Measure.addHaar_ball_of_pos volume c hr, mul_assoc,
     mul_comm (volume (ball (0 : EuclideanSpace ℂ ι) 1)), ← setLIntegral_const]
   refine mul_le_mul_right (setLIntegral_mono measurable_const fun v hv => ?_) _
-  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq P c v
+  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap.toAffineMap c v P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • v)] at hpe
   have hp0 : p.eval 0 = eval c.ofLp P := by simpa using hpe 0
   simp_rw [← hpe]
   rw [← hp0]
@@ -257,7 +250,10 @@ theorem norm_eval_le_add_one_pow_totalDegree_mul (P : MvPolynomial ι ℂ)
       (le_mul_of_one_le_left hM0 (one_le_pow₀ (by linarith)))
   set v := z - c with hv_def
   have hv : 0 < ‖v‖ := norm_pos_iff.2 (sub_ne_zero.2 hzc)
-  obtain ⟨p, hdeg, hpe⟩ := exists_polynomial_eval_eq P c v
+  obtain ⟨p, hdeg, hpe⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap.toAffineMap c v P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • v)] at hpe
   obtain ⟨s, hs, hle⟩ := p.exists_norm_eval_le_add_one_pow_mul (div_pos hr hv) ht
   have h1 := hle 1 (by
     rw [norm_one, mul_div_assoc', le_div_iff₀ hv, one_mul]
@@ -354,7 +350,10 @@ private theorem circleAverage_log_norm_eval_line_le {P : MvPolynomial ι ℂ}
     (hM : ∀ z ∈ closedBall c r, Real.log ‖eval z.ofLp P‖ ≤ Real.log M)
     {v : EuclideanSpace ℂ ι} (hv : v ∈ ball (0 : EuclideanSpace ℂ ι) 1) :
     Real.circleAverage (fun s : ℂ => Real.log ‖eval (c + s • v).ofLp P‖) 0 ρ ≤ Real.log M := by
-  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq P c v
+  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap.toAffineMap c v P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • v)] at hpe
   simp_rw [← hpe]
   have han : AnalyticOnNhd ℂ (fun z => p.eval z) univ := fun z _ =>
     p.differentiable.analyticAt z
@@ -399,7 +398,10 @@ private theorem setLIntegral_ofReal_log_sub_circleAverage {P : MvPolynomial ι �
   rw [(ENNReal.mul_right_inj (ENNReal.ofReal_pos.2 (by positivity)).ne' ENNReal.ofReal_ne_top).1
     h2]
   refine setLIntegral_congr_fun measurableSet_ball fun v hv => ?_
-  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq P c v
+  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap.toAffineMap c v P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • v)] at hpe
   simp_rw [← hpe]
   refine (Polynomial.setLAverage_ofReal_log_sub_log_norm_eval_circleMap p fun θ => ?_).symm
   rw [hpe]
@@ -425,7 +427,10 @@ private theorem circleAverage_log_norm_eval_line_sub {P : MvPolynomial ι ℂ} {
         Real.circleAverage (fun s : ℂ => Real.log ‖eval (c + s • v).ofLp P‖) 0 r₂ -
           Real.circleAverage (fun s : ℂ => Real.log ‖eval (c + s • v).ofLp P‖) 0 r₁ = 0) := by
   have hL : 0 ≤ Real.log (r₂ / r₁) := Real.log_nonneg ((one_le_div hr₁).2 h)
-  obtain ⟨p, hpD, hpe⟩ := exists_polynomial_eval_eq P c v
+  obtain ⟨p, hpD, hpe⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap.toAffineMap c v P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • v)] at hpe
   simp_rw [← hpe]
   refine ⟨(by positivity : (0 : ℝ) ≤ p.rootMultiplicity 0 * Real.log (r₂ / r₁)).trans
       (p.rootMultiplicity_mul_log_le_circleAverage_sub hr₁ h),
@@ -448,7 +453,10 @@ private theorem log_div_le_circleAverage_log_norm_eval_line_sub {P : MvPolynomia
       Real.circleAverage (fun s : ℂ => Real.log ‖eval (y + s • v).ofLp P‖) 0 r₂ -
         Real.circleAverage (fun s : ℂ => Real.log ‖eval (y + s • v).ofLp P‖) 0 r₁ := by
   have hL : 0 ≤ Real.log (r₂ / r₁) := Real.log_nonneg ((one_le_div hr₁).2 h)
-  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq P y v
+  obtain ⟨p, -, hpe⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℂ (ι → ℂ)).toLinearMap.toAffineMap y v P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • v)] at hpe
   have hp0 : p ≠ 0 := by
     obtain ⟨s, hs⟩ := hv
     rintro rfl
