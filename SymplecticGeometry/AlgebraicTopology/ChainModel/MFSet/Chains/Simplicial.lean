@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.ToTop
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Relative
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 public import TauCeti.AlgebraicTopology.Singular.ModuleChains.Basic
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Comparison.Relative.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.StdSimplexFace
@@ -473,44 +474,17 @@ theorem chainsLof_face_simplexFacet_simplicialGenerator (σ : (TopCat.toSSet.obj
     ((PLCell.down_simplexHomeomorphToTop_inv_simplexFaceIso_simplexFacet i x).trans
       (congrArg _ (PLCell.simplexHomeomorphStdSimplex_apply _).symm))
 
-open scoped Classical in
-/-- The morphism out of the chains of degree `n` of the standard simplicial MF-set to an
-`R`-module `M` that sends the summand of a generator `g` to the multiples of `f g`: it sends
-`r ⊗ k • e` to `k • r • f g`, where `e` is the standard generator of the orientation module of
-the cell of `g` (`SymplecticGeometry.MFSet.simplicialChainsDesc_chainsLof_tmul`). -/
-def simplicialChainsDesc {M : ModuleCat.{u} R}
-    (f : (simplicial.{u}.cellMapFamily X).Generator n → M) :
-    (simplicial.{u}.chains X R).X n ⟶ M :=
-  ModuleCat.ofHom (LinearMap.liftBaseChange R
-    (DirectSum.toModule ℤ _ M fun g =>
-      LinearMap.toSpanSingleton ℤ M (f g) ∘ₗ
-        ((PLCell.stdSimplexOrientationEquiv
-          (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm.toLinearMap :
-          (simplicial.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ)))
-
-/-- `SymplecticGeometry.MFSet.simplicialChainsDesc` on the summand of a generator `g`: it sends
-`r ⊗ z` to `k • r • f g`, where `z` is `k` times the standard generator. -/
-theorem simplicialChainsDesc_chainsLof_tmul {M : ModuleCat.{u} R}
-    (f : (simplicial.{u}.cellMapFamily X).Generator n → M)
-        (g : (simplicial.{u}.cellMapFamily X).Generator n) (r : R)
-    (z : (simplicial.cell g.idx).orientation ⊤) :
-    (simplicialChainsDesc R f).hom (Family.chainsLof R g (r ⊗ₜ z)) =
-      ((PLCell.stdSimplexOrientationEquiv
-          (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm z : ℤ) • r • f g := by
-  classical
-  rw [Family.chainsLof_apply, LinearMap.baseChange_tmul, simplicialChainsDesc, ModuleCat.hom_ofHom,
-    LinearMap.liftBaseChange_tmul,
-    Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
-        LinearEquiv.coe_toLinearMap,
-    LinearMap.toSpanSingleton_apply, smul_comm]
-
 variable (X) in
 /-- The map from the chains of degree `n` of the standard simplicial MF-set to the singular
 `n`-chains: the summand of a generator `g` goes to the multiples of the singular simplex of `g`,
 the standard generator to the simplex with coefficient `1`. -/
 def simplicialChainsToSingular (n : ℕ) :
     (simplicial.{u}.chains X R).X n ⟶ ((singularChains R).obj X).X n :=
-  simplicialChainsDesc R fun g => simplexChain (simplicialGeneratorEquiv X n g) (1 : R)
+  Family.chainsDesc R
+    (fun g => ((PLCell.stdSimplexOrientationEquiv
+      (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm.toLinearMap :
+      (simplicial.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ))
+    fun g => simplexChain (simplicialGeneratorEquiv X n g) (1 : R)
 
 /-- The map from the chains of the standard simplicial MF-set to the singular chains sends
 `r ⊗ k • e` in the summand of a generator `g`, where `e` is the standard generator, to `k` times
@@ -529,7 +503,8 @@ theorem simplicialChainsToSingular_chainsLof_tmul (g : (simplicial.{u}.cellMapFa
       ((PLCell.stdSimplexOrientationEquiv
           (⊤ : (PLCell.simplex.{u} g.idx.down).Idx)).symm z : ℤ) •
         simplexChain (simplicialGeneratorEquiv X n g) r := by
-  rw [simplicialChainsToSingular, simplicialChainsDesc_chainsLof_tmul, ← simplexChain_eq_smul]
+  rw [simplicialChainsToSingular, Family.chainsDesc_chainsLof_tmul, LinearEquiv.coe_toLinearMap,
+    ← simplexChain_eq_smul]
 
 variable (X) in
 /-- The map from the singular `n`-chains to the chains of degree `n` of the standard simplicial
@@ -564,9 +539,8 @@ def simplicialChainsXIso (n : ℕ) :
     (simplicial.{u}.chains X R).X n ≅ ((singularChains R).obj X).X n where
   hom := simplicialChainsToSingular X R n
   inv := singularToSimplicialChains X R n
-  hom_inv_id := Family.chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.ext fun r z => by
-    obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq z
-    simp [TensorProduct.tmul_smul]
+  hom_inv_id := Family.chains_hom_ext_of_span_eq_top (fun _ => PLCell.stdSimplexOrientation ⊤)
+    (fun _ => PLCell.span_stdSimplexOrientation ⊤) fun g r => by simp
   inv_hom_id := ModuleCat.hom_ext (singularChains_linearMap_ext fun σ => by simp)
 
 /-- The map from the singular chains to the chains of the standard simplicial MF-set commutes

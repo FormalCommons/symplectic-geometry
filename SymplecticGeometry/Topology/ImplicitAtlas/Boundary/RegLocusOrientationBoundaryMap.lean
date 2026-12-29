@@ -140,6 +140,22 @@ theorem isEmbedding_regLocusBoundaryAtlasInclusion (I : Finset A) :
   rw [regLocusBoundaryAtlasInclusion_def]
   exact ContinuousMap.isEmbedding_restrictMapsTo IsEmbedding.subtypeVal _
 
+/-- The range of the inclusion `j_I` is the set of points of `X_I^reg` that lie in
+`𝒜.boundary I`. -/
+theorem range_regLocusBoundaryAtlasInclusion (I : Finset A) :
+    range (𝒜.regLocusBoundaryAtlasInclusion I) =
+      {x : 𝒜.regLocus I | (x : T I) ∈ 𝒜.boundary I} := by
+  ext x
+  refine ⟨?_, fun hx ↦ ?_⟩
+  · rintro ⟨y, rfl⟩
+    rw [mem_ofPred_eq, coe_regLocusBoundaryAtlasInclusion_apply]
+    exact (y : 𝒜.boundary I).property
+  · have hy : (⟨x, hx⟩ : 𝒜.boundary I) ∈
+        𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I := by
+      rw [regLocus_toImplicitAtlasWithBoundary_boundaryAtlas]
+      exact x.property
+    exact ⟨⟨_, hy⟩, Subtype.ext (𝒜.coe_regLocusBoundaryAtlasInclusion_apply I _)⟩
+
 /-- Where `f = halfSpaceFunctionalOrZero (regLocusDim I)` is nonzero, `j_I` sends the image of a
 point `x` of the manifold boundary of `X_I^reg` under `regLocusBoundaryHomeomorph` back to `x`. -/
 @[simp]

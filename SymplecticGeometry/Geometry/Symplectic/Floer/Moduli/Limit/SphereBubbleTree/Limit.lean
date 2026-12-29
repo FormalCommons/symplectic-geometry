@@ -119,14 +119,14 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- **An attached tree of spheres at a bubbling point.** For maps `u k : ℝ × ℝ → M`, a point `z`,
 a mass `m`, a gap `η` and a point `p` of `M`, there is a
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres` `T` of the `u k`, for the zero Hamiltonians, the
-structure `J`, the root at `z` with centres `0` and scales `1` and the mass `m`, which is balanced
-for `η` and stable, whose spheres are attached to each other, and whose root sphere takes the
-value `p` at `∞`. -/
+structure `J`, the root at `z` with centres `0` and scales `1` and the mass `m`, which is an
+attached tree with root value `p` for `η`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsAttachedTree`): balanced for `η` and stable, whose
+spheres are attached to each other, and whose root sphere takes the value `p` at `∞`. -/
 def HasAttachedBubbleTree (ω : SmoothTwoForm I M) (J : SmoothAlmostComplexStructure I M)
     (e : M → F) (η : ℝ) (u : ℕ → ℝ × ℝ → M) (z : ℝ × ℝ) (m : ℝ) (p : M) : Prop :=
   ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J e u
-      (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m,
-    T.IsBalanced η ∧ T.IsStable ∧ T.IsAttached T.sphere ∧ T.sphere T.root ∞ = p
+      (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m, T.IsAttachedTree η p
 
 variable {J : SmoothAlmostComplexStructure I M} {e : M → F} {η : ℝ} {u : ℕ → ℝ × ℝ → M}
   {z : ℝ × ℝ} {m : ℝ} {p : M}
@@ -134,8 +134,7 @@ variable {J : SmoothAlmostComplexStructure I M} {e : M → F} {η : ℝ} {u : �
 /-- The definition of `HasAttachedBubbleTree`. -/
 theorem hasAttachedBubbleTree_iff : HasAttachedBubbleTree ω J e η u z m p ↔
     ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J e u
-        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m,
-      T.IsBalanced η ∧ T.IsStable ∧ T.IsAttached T.sphere ∧ T.sphere T.root ∞ = p :=
+        (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m, T.IsAttachedTree η p :=
   Iff.rfl
 
 /-- An attached tree of spheres of the maps `u k` gives one of the `u (χ k)`, for a strictly
@@ -144,10 +143,9 @@ increasing `χ`: the tree read along `χ` (`TauCeti.SmoothTwoForm.BubbleTreeSphe
 theorem HasAttachedBubbleTree.comp_strictMono (h : HasAttachedBubbleTree ω J e η u z m p)
     {χ : ℕ → ℕ} (hχ : StrictMono χ) : HasAttachedBubbleTree ω J e η (fun k ↦ u (χ k)) z m p := by
   have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
-  obtain ⟨T, hTb, hTs, hTa, hTr⟩ := hasAttachedBubbleTree_iff.1 h
-  obtain ⟨hb, hs, ha, hr⟩ :=
-    T.isBalanced_and_isStable_and_isAttached_compStrictMono hχ hP hTb hTs hTa
-  exact hasAttachedBubbleTree_iff.2 ⟨T.compStrictMono hχ hP, hb, hs, ha, (congrFun hr ∞).trans hTr⟩
+  obtain ⟨T, hT⟩ := hasAttachedBubbleTree_iff.1 h
+  exact hasAttachedBubbleTree_iff.2
+    ⟨T.compStrictMono hχ hP, (T.isAttachedTree_compStrictMono_iff hχ hP).2 hT⟩
 
 end SymplecticGeometry.Floer
 
@@ -321,12 +319,12 @@ theorem exists_pos_forall_le_exists_strictMono_bubbleTreeSpheres_onePoint
   have hηδ : η < min δ δ' := (hηη₁.trans (min_le_right _ _)).trans_lt (half_lt_self hδδ)
   obtain ⟨χ, hχ, hT, hT'⟩ := htree hη (hηη₁.trans (min_le_left _ _))
   refine ⟨ψ₀ ∘ χ, hψ₀.comp hχ, fun z hz hzV ↦ ?_, fun z hz hzV ↦ ?_⟩
-  · obtain ⟨-, T, hTb, hT2⟩ := hT z hz hzV
-    exact hasAttachedBubbleTree_iff.2
-      ⟨T, hTb, hT2, hatt hχ (hηδ.trans_le (min_le_left _ _)) hz hzV T hTb⟩
-  · obtain ⟨-, T, hTb, hT2⟩ := hT' z hz hzV
-    exact hasAttachedBubbleTree_iff.2
-      ⟨T, hTb, hT2, hatt' hχ (hηδ.trans_le (min_le_right _ _)) hz hzV T hTb⟩
+  · obtain ⟨-, T, hTb, hTs⟩ := hT z hz hzV
+    obtain ⟨hTa, hTr⟩ := hatt hχ (hηδ.trans_le (min_le_left _ _)) hz hzV T hTb
+    exact hasAttachedBubbleTree_iff.2 ⟨T, hTb, hTs, hTa, hTr⟩
+  · obtain ⟨-, T, hTb, hTs⟩ := hT' z hz hzV
+    obtain ⟨hTa, hTr⟩ := hatt' hχ (hηδ.trans_le (min_le_right _ _)) hz hzV T hTb
+    exact hasAttachedBubbleTree_iff.2 ⟨T, hTb, hTs, hTa, hTr⟩
 
 end SymplecticGeometry.Floer.JHSimplex
 
