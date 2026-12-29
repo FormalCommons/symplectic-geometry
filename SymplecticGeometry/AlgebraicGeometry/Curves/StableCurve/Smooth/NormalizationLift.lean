@@ -7,10 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.NodeChart.Family
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.FibreHolomorphic
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Preferred
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
@@ -36,7 +36,8 @@ holomorphic (`OnePoint.contMDiffAt_affineChart_crossRatio` over `ℂ`), so its r
 commutes with multiplication by `i` (`MDifferentiableAt.mfderiv_modelWithCornersSelf_smul`). Read
 in the chart at `y`, the differential of the lift is therefore `w ↦ (0, φ' w)` with `φ'` complex
 linear, which is a vertical vector on which the structure of the fibre is multiplication by `i`
-in the second component (`curveSmoothLocusVerticalStructure_apply`).
+in the second component. These last steps hold for any map into one fibre with a holomorphic
+fibre coordinate, and are taken from `Smooth/FibreHolomorphic.lean`.
 
 The statements use the model `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))` of `Moduli L`
 from `Smooth/Moduli.lean`.
@@ -238,32 +239,13 @@ theorem mfderiv_normalizationLift_eq (hC : C.IsStable) {v : C.V} {x₀ : OnePoin
       (normalizationLift hC) ⟨v, x₀⟩ =
       (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (normalizationLiftFibreCoord hC v x₀) x₀) := by
-  set I := (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ)
-  set y := normalizationLift hC ⟨v, x₀⟩
-  set g : OnePoint ℂ → curveSmoothLocus L := fun x ↦ normalizationLift hC ⟨v, x⟩
-  have hg : MDifferentiableAt 𝓘(ℝ, ℂ) I g x₀ :=
-    (contMDiffAt_sigma_iff.1 (contMDiffAt_normalizationLift hC hz)).mdifferentiableAt
-      (by simp)
-  -- In the chart at `y`, `g` has constant base coordinate and fibre coordinate
-  -- `normalizationLiftFibreCoord`.
-  have heq : (extChartAt I y ∘ g) =ᶠ[𝓝 x₀] fun x ↦
-      (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y)
-        (C.toModuli hC), normalizationLiftFibreCoord hC v x₀ x) := by
-    refine Filter.Eventually.of_forall fun x ↦ ?_
-    rw [Function.comp_apply, extChartAt_curveSmoothLocus_apply, curveSmoothLocusChart_apply]
-    exact Prod.ext (congrArg
-      (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y))
-      (proj_normalizationLift hC _)) (normalizationLiftFibreCoord_def hC v x₀ x).symm
-  have h1 := (hasMFDerivAt_extChartAt_self (I := I) y).comp x₀ hg.hasMFDerivAt
-  have h2 := ((hasMFDerivAt_const (I := 𝓘(ℝ, ℂ))
-    (I' := 𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))))
-    (chartAt (EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (proj hL.out y)
-      (C.toModuli hC)) x₀).prodMk
-    ((contMDiffAt_normalizationLiftFibreCoord hC hz).mdifferentiableAt (by simp)).hasMFDerivAt)
-  have hu := hasMFDerivAt_unique h1 (h2.congr_of_eventuallyEq heq)
+  have hp : ∀ᶠ x in 𝓝 x₀, proj hL.out (normalizationLift hC ⟨v, x⟩) =
+      proj hL.out (normalizationLift hC ⟨v, x₀⟩) :=
+    Eventually.of_forall fun x ↦ by simp only [proj_normalizationLift]
   rw [mfderiv_sigma]
-  -- `ContinuousLinearMap.id` and `tangentSpaceCast` act as the identity of the model space.
-  exact ContinuousLinearMap.ext fun w ↦ congr($hu w)
+  exact mfderiv_curveSmoothLocus_eq_of_eventually_proj_eq
+    ((continuousAt_normalizationLift hC hz).comp continuous_sigmaMk.continuousAt) hp
+    ((contMDiffAt_normalizationLiftFibreCoord hC hz).mdifferentiableAt (by simp))
 
 /-- **The differential of the lift of the normalization is vertical.** At a point that is not a
 flag point, the differential of `normalizationLift hC` takes values in the vertical space of the
@@ -273,9 +255,7 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (hC : C.IsStable)
     mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
       (normalizationLift hC) z w ∈ (nodalCurveFamily L).verticalSpace (normalizationLift hC z) := by
   obtain ⟨v, x₀⟩ := z
-  rw [nodalCurveFamily_verticalSpace, mem_ker_mfderiv_proj_curveSmoothLocus_iff,
-    mfderiv_normalizationLift_eq hC hz]
-  rfl
+  exact mfderiv_mem_verticalSpace_of_mfderiv_eq_prod (mfderiv_normalizationLift_eq hC hz) w
 
 /-- **The differential of the lift of the normalization is complex linear.** At a point `z` that
 is not a flag point, the differential of `normalizationLift hC`, as a map to the vertical space of
@@ -290,22 +270,9 @@ theorem isComplexLinear_mfderiv_normalizationLift (hC : C.IsStable)
           (normalizationLift hC) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _)
         (mfderiv_normalizationLift_mem_verticalSpace hC hz)) := by
   obtain ⟨v, x₀⟩ := z
-  refine isComplexLinear_of_apply fun w ↦ Subtype.ext ?_
-  rw [nodalCurveFamily_verticalStructure_apply, curveSmoothLocusVerticalStructure_apply]
-  have hs := (mdifferentiableAt_normalizationLiftFibreCoord hC hz).mfderiv_modelWithCornersSelf_smul
-    ℝ Complex.I w
-  -- The coercions of `codRestrict` and of `DistribSMul.toLinearMap` unfold to the differential
-  -- and to multiplication by `i`, and the tangent spaces to `ℂ` and to the model space.
-  change mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
-      (normalizationLift hC) ⟨v, x₀⟩ (Complex.I • w) =
-    ((0 : EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))), Complex.I *
-      (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))).prod 𝓘(ℝ, ℂ))
-        (normalizationLift hC) ⟨v, x₀⟩ w :
-          EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)) × ℂ).2)
-  rw [mfderiv_normalizationLift_eq hC hz]
-  have h0 : (0 : ℂ →L[ℝ] EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))) (Complex.I • w) = 0 :=
-    zero_apply _
-  exact Prod.ext h0 hs
+  exact isComplexLinear_mfderiv_of_mfderiv_eq_prod (mfderiv_normalizationLift_eq hC hz)
+    ((mdifferentiableAt_normalizationLiftFibreCoord hC hz).mfderiv_modelWithCornersSelf_smul ℝ
+      Complex.I)
 
 end SymplecticGeometry.StableCurve
 

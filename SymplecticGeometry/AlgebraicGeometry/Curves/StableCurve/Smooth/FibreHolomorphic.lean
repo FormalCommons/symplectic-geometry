@@ -25,9 +25,9 @@ when `N` is modelled on `ℂ` and `φ'` commutes with multiplication by `i`, as 
 fibre coordinate is holomorphic, the differential of `f` is complex linear for that structure
 (`isComplexLinear_mfderiv_of_mfderiv_eq_prod`).
 
-This is the argument of `mfderiv_normalizationLift_eq`,
-`mfderiv_normalizationLift_mem_verticalSpace` and `isComplexLinear_mfderiv_normalizationLift`
-(`Smooth/NormalizationLift.lean`), stated for any such map.
+`Smooth/NormalizationLift.lean` applies these lemmas to the lift of the normalization of a
+stable tree, in `mfderiv_normalizationLift_eq`, `mfderiv_normalizationLift_mem_verticalSpace` and
+`isComplexLinear_mfderiv_normalizationLift`.
 
 ## Main results
 
