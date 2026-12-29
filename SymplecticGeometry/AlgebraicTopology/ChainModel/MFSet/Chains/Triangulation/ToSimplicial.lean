@@ -127,15 +127,10 @@ theorem intChainsAlong_cellMapFamilyHomAlong_intChainsLof (hτ : τ.IsOrdered) {
     (M := OrderedSimplicialChain (τ.cell g.idx).triangulation.K ℤ) hn
     ((τ.cell g.idx).fundamentalChain ⊤
       ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) = l
-  rw [finsum_eq_sum_of_support_subset _ (s := l.support) ?_]
-  · conv_lhs => rw [← Finsupp.sum_single l]
-    rw [Finsupp.sum, map_sum]
-    exact Finset.sum_congr rfl fun c _ =>
-      τ.simplicialToIntChains_cellMapFamilyHomAlong_single hτ g.idx g.val c (l c)
-  · intro c hc
-    rw [Finset.mem_coe, Finsupp.mem_support_iff]
-    rintro h0
-    exact hc (by simp only [h0, zero_smul])
+  rw [Family.HomAlong.simplicialToIntChains_apply]
+  exact finsum_congr fun c =>
+    (Family.HomAlong.simplicialToIntChains_single _ _ _ c (l c)).symm.trans
+      (τ.simplicialToIntChains_cellMapFamilyHomAlong_single hτ g.idx g.val c (l c))
 
 variable (R : Type w) [CommRing R]
 

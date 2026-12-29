@@ -40,8 +40,8 @@ derivative and a slope bound. The estimates are stated as `SymplecticGeometry.Sl
   with constant `‖S‖₊ + ε` up to an error `ε` in `y` (an arbitrarily small error near the unstable
   axis), and its unstable component is `T` up to an error `ε`.
 * `ContDiffAt.exists_box_estimates`: given a slope bound `σ` and `ε₀ > 0`, there are constants
-  `k < 1 < m`, `ε ≤ ε₀` and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L` such
-  that every box of radius `r ≤ r₀` satisfies the hypotheses of
+  `k < 1 < m`, `ε ≤ ε₀` with `ε ≤ ε₀ (m - k)`, and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
+  `k L + ε ≤ m L` such that every box of radius `r ≤ r₀` satisfies the hypotheses of
   `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T`.
 * `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap`: the constants for a
   map `F` that keeps both axes of the box and approximates `L × B` with error `η s`, where
@@ -154,29 +154,33 @@ theorem exists_box_estimates_of_hasFDerivAt_prodMap (hF : ContDiffAt ℝ 1 F 0)
 /-- **The box estimates of the λ-lemma for a `C¹` map at a hyperbolic fixed point.** Let `F` be
 `C¹` at the origin of `Eₛ × Eᵤ`, with `Eᵤ` proper, with derivative `S × T` there, `‖S‖₊ < 1` and
 `1 < ‖T⁻¹‖₊⁻¹`, and keep the unstable axis `x = 0` and the stable axis `y = 0` near the origin.
-Then for every slope bound `σ` and every `ε₀ > 0` there are constants `k < 1 < m`, `ε ≤ ε₀` and
-`L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that on every box
-`‖x‖, ‖y‖ ≤ r` with `0 < r ≤ r₀`, `F` keeps both axes, its stable component contracts with
-constant `k` up to an error `ε` in `y`, and up to an arbitrarily small error `η` on a thin slab
-`‖x‖ ≤ δ`, and its unstable component is `T` up to an `ε`-Lipschitz error
-(`SymplecticGeometry.SlabBoxEstimates F r k ε T`). These are the hypotheses on `F` of
+Then for every slope bound `σ` and every `ε₀ > 0` there are constants `k < 1 < m`, `ε ≤ ε₀` with
+`ε ≤ ε₀ (m - k)`, and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`,
+such that on every box `‖x‖, ‖y‖ ≤ r` with `0 < r ≤ r₀`, `F` keeps both axes, its stable
+component contracts with constant `k` up to an error `ε` in `y`, and up to an arbitrarily small
+error `η` on a thin slab `‖x‖ ≤ δ`, and its unstable component is `T` up to an `ε`-Lipschitz error
+(`SymplecticGeometry.SlabBoxEstimates F r k ε T`). The bound `ε ≤ ε₀ (m - k)` makes the error
+small against the gap `m - k`, not only small. These are the hypotheses on `F` of
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound `L`. -/
 theorem exists_box_estimates (hF : ContDiffAt ℝ 1 F 0)
     (hF' : HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0)
     (hFs : ∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) (hFu : ∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0)
     (hS : ‖S‖₊ < 1) (hT : 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (σ : ℝ≥0) {ε₀ : ℝ≥0}
     (hε₀ : 0 < ε₀) :
-    ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧ ε ≤ ε₀ ∧
+    ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧ ε ≤ ε₀ ∧ ε ≤ ε₀ * (m - k) ∧
       m + ε * (1 + L) ≤ ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
       ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SymplecticGeometry.SlabBoxEstimates F r k ε T := by
   set b := ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹
   obtain ⟨m, hm, hmb⟩ := exists_between hT
-  -- Every small enough error `ε` satisfies `‖S‖₊ + 2 ε < 1`, `m + (σ + 2) ε < b` and `ε < ε₀`.
-  have hsmall : ∀ᶠ ε in 𝓝 (0 : ℝ≥0), (‖S‖₊ + 2 * ε < 1 ∧ m + (σ + 2) * ε < b) ∧ ε < ε₀ :=
+  -- Every small enough error `ε` satisfies `‖S‖₊ + 2 ε < 1`, `m + (σ + 2) ε < b`, `ε < ε₀` and
+  -- `ε < ε₀ (m - 1)`; the last gives `ε ≤ ε₀ (m - k)`, since `k < 1`.
+  have hε₀m : 0 < min ε₀ (ε₀ * (m - 1)) := lt_min hε₀ (mul_pos hε₀ (tsub_pos_of_lt hm))
+  have hsmall : ∀ᶠ ε in 𝓝 (0 : ℝ≥0),
+      (‖S‖₊ + 2 * ε < 1 ∧ m + (σ + 2) * ε < b) ∧ ε < min ε₀ (ε₀ * (m - 1)) :=
     ((((continuous_const.add (continuous_const.mul continuous_id)).tendsto' 0 _
         (by simp)).eventually (gt_mem_nhds hS)).and
       (((continuous_const.add (continuous_const.mul continuous_id)).tendsto' 0 _
-        (by simp)).eventually (gt_mem_nhds hmb))).and (gt_mem_nhds hε₀)
+        (by simp)).eventually (gt_mem_nhds hmb))).and (gt_mem_nhds hε₀m)
   obtain ⟨ρ, hρ, hρε⟩ := Metric.eventually_nhds_iff.1 hsmall
   set ε : ℝ≥0 := (ρ / 2).toNNReal
   have hε : 0 < ε := Real.toNNReal_pos.2 (half_pos hρ)
@@ -185,10 +189,13 @@ theorem exists_box_estimates (hF : ContDiffAt ℝ 1 F 0)
       Real.coe_toNNReal _ (half_pos hρ).le]
     exact half_lt_self hρ)
   obtain ⟨R, hR, hbox⟩ := exists_box_estimates_of_hasFDerivAt_prodMap hF hF' hFs hFu hε
-  refine ⟨‖S‖₊ + ε, m, ε, σ + 1, ?_, hm, le_self_add, hεε₀.le, ?_, ?_, R / 2, half_pos hR,
-    fun r hr ↦ hbox r (hr.2.trans_lt (half_lt_self hR))⟩
-  · calc ‖S‖₊ + ε ≤ ‖S‖₊ + 2 * ε := by gcongr; exact le_mul_of_one_le_left' one_le_two
+  have hk : ‖S‖₊ + ε < 1 :=
+    calc ‖S‖₊ + ε ≤ ‖S‖₊ + 2 * ε := by gcongr; exact le_mul_of_one_le_left' one_le_two
       _ < 1 := hεS
+  refine ⟨‖S‖₊ + ε, m, ε, σ + 1, hk, hm, le_self_add, (hεε₀.trans_le (min_le_left _ _)).le, ?_,
+    ?_, ?_, R / 2, half_pos hR, fun r hr ↦ hbox r (hr.2.trans_lt (half_lt_self hR))⟩
+  · calc ε ≤ ε₀ * (m - 1) := (hεε₀.trans_le (min_le_right _ _)).le
+      _ ≤ ε₀ * (m - (‖S‖₊ + ε)) := by gcongr
   · calc m + ε * (1 + (σ + 1)) = m + (σ + 2) * ε := by ring
       _ ≤ b := hεT.le
   · -- `(‖S‖₊ + ε) (σ + 1) + ε ≤ (‖S‖₊ + 2 ε) (σ + 1) ≤ σ + 1 ≤ m (σ + 1)`.

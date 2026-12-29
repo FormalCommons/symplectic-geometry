@@ -232,16 +232,16 @@ and `D a` for the sum, over `a` and its descendants `d`, of the total energies o
   least two children
   (`BubbleLevelTree.IsStablePseudoholomorphic`), whose energies add up to `m j z + ∑ a ∈ A, D a`,
   whose non-constant spheres correspond one to one, maps included, to those of `T` together with
-  those of the spheres `u d` of the `a ∈ A` and their descendants `d` (`HasSameSpheres`), and
-  over whose spheres the sum of every function `φ` that vanishes on constant maps is its sum
-  over the spheres of `T` plus its sums over the spheres `u d` of the `a ∈ A` and their
-  descendants `d` (`HasSphereSum`) (`exists_of_mem`);
+  those of the spheres `u d` of the `a ∈ A` and their descendants `d` (`HasSameSpheres`)
+  (`exists_of_mem`);
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a `BubbleLevelTree 0`, whose root sphere
-  takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, whose non-constant
-  spheres correspond one to one, maps included, to those of the spheres `u d` of the `a ∈ A` and
-  their descendants `d`, and over whose spheres the sum of every such `φ` is its sum over those
-  spheres `u d`; or, for every `a ∈ A`, `D a = 0`, every sphere `u d` of `a` and its descendants
-  `d` is constant, and the sum of every such `φ` over these spheres is `0` (`of_notMem`).
+  takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose
+  non-constant spheres correspond one to one, maps included, to those of the spheres `u d` of the
+  `a ∈ A` and their descendants `d`; or, for every `a ∈ A`, `D a = 0` and every sphere `u d` of
+  `a` and its descendants `d` is constant (`of_notMem`).
+
+The sums over these spheres of a function that vanishes on constant maps follow by
+`HasSameSpheres.hasSphereSum`.
 
 `exists_pos_forall_nonempty_sphereComponentTrees` gives one. -/
 structure SphereComponentTrees {σ : JHSimplex ω n}
@@ -281,10 +281,7 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
             toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy ∧
       HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry fun a : {a // toLimits.p a = none ∧
           toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2} ↦
-            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d)) ∧
-      HasSphereSum.{0} U fun φ ↦ ∑ X, φ (T.sphere X) +
-          ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
-            toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)
+            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d))
   /-- At a point of a level that does not bubble: a tree that holds the trees of the components
   there, or else the components there leave no energy and no spheres. -/
   of_notMem (j : Fin N) (z : ℝ × ℝ) (hz : (z.1, Int.fract z.2) ∉ Z j) :
@@ -297,16 +294,11 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
           toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy ∧
       HasSameSpheres U (Sigma.uncurry fun a : {a // toLimits.p a = none ∧
           toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2} ↦
-            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d) ∧
-      HasSphereSum.{0} U fun φ ↦ ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧
-        toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2,
-          ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)) ∨
+            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d)) ∨
     ∀ a, toLimits.p a = none → toLimits.i a = j → toLimits.s₀ a = z.1 →
       toLimits.t₀ a = z.2 →
       ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy = 0 ∧
-      (∀ d, IsAncestor toLimits.p a d → ∀ X, ∃ m, toLimits.u d X = fun _ ↦ m) ∧
-      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)
+      ∀ d, IsAncestor toLimits.p a d → ∀ X, ∃ m, toLimits.u d X = fun _ ↦ m
 
 namespace SphereComponentTrees
 
@@ -454,12 +446,12 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
       exact (hLθ' a _ (hLθ a)).2
     η'_lt := fun j ↦ (hη'θ j).2
     exists_of_mem := fun j z hz ↦
-      let ⟨R, U, hU, hUE, hUW, hUφ⟩ := (H j z).2.1 hz
+      let ⟨R, U, hU, hUE, hUW⟩ := (H j z).2.1 hz
       ⟨T j z hz, hT j z hz, R.recenter 0, U,
-        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUW, hUφ⟩
-    of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUW, hUφ⟩ ↦
+        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUW⟩
+    of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUW⟩ ↦
       ⟨R.recenter 0, U, (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE,
-        hUW, hUφ⟩ }⟩
+        hUW⟩ }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

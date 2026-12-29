@@ -237,8 +237,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (fun j ↦ (hcyl' _ _).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp)
       (θ := δ₀) hδ₀ (θ' := fun _ ↦ η₁) (fun _ ↦ hη₁)
   -- The points and trees of the levels.
-  obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hSZ, hSP, hSroot, hQZ, hQP,
-      hQroot⟩ :=
+  obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hQZ, hQP, hQroot⟩ :=
     exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
       (x := fun ν ↦ x (ψ₁ ν)) (ψ := H.ψ)
       (c := fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
@@ -246,6 +245,19 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (Z := fun j ↦ Z (lev j).1 (lev j).2) (v := fun j ↦ v' (lev j).1 (lev j).2)
       (m := fun j ↦ m (lev j).1 (lev j).2) (D := fun d ↦ (H.toLimits.L d).totalEnergy)
       (fun j ↦ (hcyl' _ _).subset_univ_prod_Ico) H.exists_of_mem H.of_notMem
+  -- The sphere sums of the trees of the levels, from the identification of their spheres.
+  classical
+  have hSZ : ∀ j (z : Z (lev j).1 (lev j).2), HasSphereSum.{0} (U j z) _ := fun j z ↦
+    (hQZ j z).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
+      (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)
+  have hSP : ∀ j, ∀ z ∈ P j, HasSphereSum.{0} (U j z) _ := fun j z hz ↦
+    (hQP j z hz).hasSphereSum_sigma_subtype_sigma_subtype
+      (q := fun a d ↦ IsAncestor H.toLimits.p a d) (V := fun _ d ↦ H.toLimits.u d)
+  have hSroot : ∀ a ha haZ haP, HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M) _ :=
+    fun a ha haZ haP ↦ (hasSameSpheres_of_forall_const isEmptyElim
+      (fun ⟨⟨d, hd⟩, c⟩ ↦ hQroot a ha haZ haP d hd c)
+      (V := Sigma.uncurry fun d : {d // IsAncestor H.toLimits.p a d} ↦
+        H.toLimits.u d)).hasSphereSum_sigma_subtype
   -- The trees of the shifted cylinders, read on the chains of the cylinders.
   obtain ⟨Tc, hTc⟩ : ∃ Tc : ∀ a : Σ r, Fin (K r + 1), ∀ z : Z a.1 a.2,
       SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
@@ -276,7 +288,8 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     H.η_lt H.toLimits.zero_notMem_atInfty_Z H.toLimits.S H.toLimits.u
     H.toLimits.isBubbleLevelTreeOf lev H.toLimits.i H.toLimits.s₀ H.toLimits.t₀ P R U
     (fun j z hz X ↦ ((hU j z hz).contMDiff X).continuous)
-    (fun j z ↦ by rw [hTc]; exact hSZ j z) hSP hSroot
+    (fun j z ↦ by rw [hTc]; exact hSZ j z)
+    (fun j z hz ↦ ⟨(hEP j z hz).1, (hEP j z hz).2.1, hSP j z hz⟩) hSroot
   -- 5. The energies.
   have hEn := tendsto_energy_of_chain_of_bubbleLevelTree hω (fun ν ↦ x (ψ₁ ν))
     (fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)
