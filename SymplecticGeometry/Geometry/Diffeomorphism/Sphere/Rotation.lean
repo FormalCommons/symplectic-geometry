@@ -34,7 +34,8 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 
 * `OnePoint.circleToGL`: the homomorphism `u ↦ diag(u⁻¹, 1)` from the circle to `GL(2, ℂ)`.
 * `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` through `OnePoint.circleToGL`
-  and the Möbius action of `GL(2, ℂ)`.
+  and the Möbius action of `GL(2, ℂ)`. It is a definition that files make a local instance, since
+  Tau Ceti's `OnePoint.instMulAction` gives `Circle` the other action `u • z = u * z`.
 * `SymplecticGeometry.circleRotationHom` and `SymplecticGeometry.circleMobiusHom`: the rotations
   as homomorphisms from the circle to `rotationSubgroup` and to the Möbius group
   `mobiusSubgroup`.
@@ -145,9 +146,16 @@ theorem circleToGL_eq_dilation (u : Circle) :
   Units.ext <| by rw [coe_circleToGL, Diffeomorph.coe_dilation]
 
 /-- The circle acts on the Riemann sphere by the rotations `u • z = u⁻¹ * z`, the Möbius
-transformations of the matrices `diag(u⁻¹, 1)`. -/
-noncomputable instance circleAction : MulAction Circle (OnePoint ℂ) :=
+transformations of the matrices `diag(u⁻¹, 1)`.
+
+This is a definition, not an instance: Tau Ceti's `OnePoint.instMulAction`, with Mathlib's action
+of `Circle` on `ℂ`, already makes `Circle` act on `OnePoint ℂ`, by `u • z = u * z`. Files that use
+the rotations make it a local instance. -/
+@[instance_reducible]
+noncomputable def circleAction : MulAction Circle (OnePoint ℂ) :=
   MulAction.compHom (OnePoint ℂ) circleToGL
+
+attribute [local instance] circleAction
 
 /-- The rotation by `u` is the Möbius transformation of `circleToGL u`. -/
 theorem circle_smul_def (u : Circle) (x : OnePoint ℂ) : u • x = circleToGL u • x :=
@@ -305,6 +313,8 @@ end Smooth
 end OnePoint
 
 namespace SymplecticGeometry
+
+attribute [local instance] OnePoint.circleAction
 
 open scoped TauCeti.DiffeomorphWeakWhitney TauCeti.ComplexManifold
 
