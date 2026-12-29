@@ -51,6 +51,8 @@ that family, with the coefficients of faces of the MF-set of bases.
   an equality of indices, described on points.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_faceAt_top`,
   `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cast_faceAt_faceAt`: the two laws of a family.
+* `SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext`: two generators of the family of
+  equivariant maps are equal when their maps agree on points.
 * `SymplecticGeometry.CircleMFSet.EquivariantFamily.face_val_map_apply`,
   `SymplecticGeometry.CircleMFSet.EquivariantFamily.face_face_val_map_apply`: the map of a face, and
   of a face of a face, of a generator of the family of equivariant maps.
@@ -218,6 +220,24 @@ theorem equivariantFamily_res_map_apply (i : Y.base.ι) (t : (Y.base.cell i).Idx
   EquivariantCellMap.faceAt_map_apply (X := X) σ t x
 
 namespace EquivariantFamily
+
+/-- Two generators of the family of equivariant maps are equal when their indices agree and their
+maps agree at each point, read in the total cell of the second index by the cast along that
+equality.
+
+The point is cast rather than moved by `eqToHom` of base cells: when the indices agree by
+definition, the cast of a point is the point by definition, so that the hypothesis can be proved
+with the lemmas about the second generator at that point. -/
+theorem generator_ext {n : ℕ} {g g' : (Y.equivariantFamily X).Generator n} (hidx : g.idx = g'.idx)
+    (hmap : ∀ p : (Y.circleCell g.idx).total, EquivariantCellMap.map (X := X) g.val p =
+      EquivariantCellMap.map (X := X) g'.val
+        (cast (congrArg (fun i => ((Y.circleCell i).total : Type _)) hidx) p)) :
+    g = g' := by
+  obtain ⟨i, _, σ⟩ := g
+  obtain ⟨j, _, τ⟩ := g'
+  obtain rfl : i = j := hidx
+  exact MFSet.Family.Generator.ext rfl ((cast_eq _ σ).trans
+    (EquivariantCellMap.ext fun p => (hmap p).trans (congrArg _ (cast_eq _ p))))
 
 /-- The map of the face of a generator of the family of equivariant maps at `t` is the map of the
 generator, read on the face of the total cell at `(t, ⊤)` through the inverse of the face
