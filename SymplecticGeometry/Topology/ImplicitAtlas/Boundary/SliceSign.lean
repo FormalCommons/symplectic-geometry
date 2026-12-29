@@ -113,12 +113,7 @@ inclusion, `ι : C' → C` the inclusion of the slices, `ψ`, `ψ'` the footprin
 def regLocusFootprintBoundarySliceOrientationSheafMap {I J : Finset A} (h : I ⊆ J) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-          (orientationSheaf k (𝒜.regLocus J)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ⟶
+    𝒜.regLocusSliceTwistedOrientationSheaf k h ⟶
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -168,12 +163,7 @@ twisted pullback `Hom(Λ, i^* δ_J)` of the boundary map `δ_J`
 def regLocusBoundarySliceOrientationSheafMap {I J : Finset A} (h : I ⊆ J) :
     letI := 𝒜.regLocusChartedSpace J
     letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-    (sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-          (orientationSheaf k (𝒜.regLocus J)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ⟶
+    𝒜.regLocusSliceTwistedOrientationSheaf k h ⟶
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
           (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
