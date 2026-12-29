@@ -32,11 +32,13 @@ let `I ⊆ J`. Write `Y_I^s = σ.regStratumIic I s` for the closed stratum of `s
   factor (`TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`) and on the model
   `HalfSpaceOrSelf (dim s + m_I)`. This is how Tau Ceti's
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.restrictAtlas` builds its product
-  charts, without its finiteness hypothesis on `S`, followed by the passage to the model of
-  `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf`.
+  charts, without its finiteness hypothesis on `S`, followed by the passage to the model
+  `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod`, which
+  `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf` also uses.
 * `isNormalCoordinate_regStratumSlice`: `s_(J ∖ I)` is a normal coordinate of `C_IJ ∩ Y_J^s` in
   `Y_J^s`, for the charts of `Y_J^s` and the model of `Y_I^s`. Its normal slice charts are the
-  product charts above, restricted to `Y_J^s` and to an open set over which the footprints of the
+  product charts above, pulled back along the open embedding `regStratumIicToPreimageIic` of
+  `Y_J^s` into `X_J^≤s`, restricted to an open set over which the footprints of the
   zero set are regular, with their factors swapped, as in
   `TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`.
 * `regStratumSliceNormalOrientationIso h s`: the isomorphism
@@ -63,12 +65,14 @@ universe u
 
 namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
-variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+section Slice
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
   {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
   {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
 
@@ -167,55 +171,16 @@ theorem exists_openPartialHomeomorph_halfSpaceOrSelf_stratum {I J : Finset A} (h
             (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat))) ∧
         ∀ y ∈ c.source, (c y).2 = kuranishiSdiff 𝒜.kuranishi I J y := by
   obtain ⟨F, _, τ, hτ, e, hxe, he, hστ⟩ := σ.exists_openPartialHomeomorph_stratum h x hx
-  rcases (hτ.isManifoldBoundaryPair s).exists_openPartialHomeomorph_prod e
-      (P := σ.stratum J ⁻¹' Iic s) (Q := σ.stratum J ⁻¹' Iio s) (fun y hy ↦ by simp [hστ y hy])
-      (fun y hy ↦ by simp [hστ y hy]) hxe hxs with
-    ⟨m, hm, c, hcx, hce, hcQ, hc⟩ | ⟨m, hm, c, hcx, hce, hcQ, hc⟩
-  · obtain hN : (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = m := by omega
-    rw [hN]
-    obtain ⟨c', hsrc, hc'⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace c
-    refine ⟨c', hsrc ▸ hcx, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
-    · rw [hsrc] at hy
-      exact iff_of_false (disjoint_left.1 hcQ hy) (not_not.2 (hc' y).2)
-    · rw [hsrc] at hy
-      rw [(hc' y).1, hc y hy, he _ (hce hy)]
-  · obtain hN : (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat = m + 1 := by omega
-    rw [hN]
-    obtain ⟨c', hsrc, hc'⟩ :=
-      exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace c
-    refine ⟨c', hsrc ▸ hcx, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
-    · rw [hsrc] at hy
-      rw [(hc' y).2]
-      exact hcQ y hy
-    · rw [hsrc] at hy
-      rw [(hc' y).1, hc y hy, he _ (hce hy)]
-
-/-- The inclusion of the closed stratum `Y_J^s` of the regular locus into the closed stratum
-`X_J^≤s` of the thickening. -/
-def regStratumIicToPreimageIic (J : Finset A) (s : S) :
-    C(σ.regStratumIic J s, σ.stratum J ⁻¹' Iic s) where
-  toFun y := ⟨y.val, mem_regStratumIic_iff.1 y.property⟩
-  continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
-
-@[simp]
-theorem coe_regStratumIicToPreimageIic_apply (J : Finset A) (s : S) (y : σ.regStratumIic J s) :
-    (σ.regStratumIicToPreimageIic J s y : T J) = y :=
-  (rfl)
-
-/-- The inclusion of `Y_J^s` into `X_J^≤s` is an open embedding, since `X_J^reg` is open in
-`X_J`. -/
-theorem isOpenEmbedding_regStratumIicToPreimageIic (J : Finset A) (s : S) :
-    IsOpenEmbedding (σ.regStratumIicToPreimageIic J s) := by
-  have : IsEmbedding ((Subtype.val : σ.stratum J ⁻¹' Iic s → T J) ∘
-      σ.regStratumIicToPreimageIic J s) :=
-    (IsEmbedding.subtypeVal.comp IsEmbedding.subtypeVal :
-      IsEmbedding fun y : σ.regStratumIic J s ↦ ((y : 𝒜.regLocus J) : T J))
-  refine ⟨IsEmbedding.subtypeVal.of_comp_iff.1 this, ?_⟩
-  convert (𝒜.isOpen_regLocus J).preimage continuous_subtypeVal
-  ext y
-  refine ⟨?_, fun hy ↦ ⟨⟨⟨y, hy⟩, mem_regStratumIic_iff.2 y.property⟩, rfl⟩⟩
-  rintro ⟨z, rfl⟩
-  exact z.val.property
+  obtain ⟨c, hxc, hB, hg⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod
+    (B := Subtype.val ⁻¹' (σ.stratum J ⁻¹' Iio s))
+    (g := fun y : σ.stratum J ⁻¹' Iic s ↦ kuranishiSdiff 𝒜.kuranishi I J y) <| by
+    rcases (hτ.isManifoldBoundaryPair s).exists_openPartialHomeomorph_prod e
+        (P := σ.stratum J ⁻¹' Iic s) (Q := σ.stratum J ⁻¹' Iio s) (fun y hy ↦ by simp [hστ y hy])
+        (fun y hy ↦ by simp [hστ y hy]) hxe hxs with
+      ⟨m, hm, c, hcx, hce, hcQ, hc⟩ | ⟨m, hm, c, hcx, hce, hcQ, hc⟩
+    · exact Or.inl ⟨m, hm, c, hcx, hcQ, fun y hy ↦ by rw [hc y hy, he y.val (hce hy)]⟩
+    · exact Or.inr ⟨m, hm, c, hcx, hcQ, fun y hy ↦ by rw [hc y hy, he y.val (hce hy)]⟩
+  exact ⟨c, hxc, fun y hy ↦ by simpa using hB y hy, hg⟩
 
 /-- **`s_(J ∖ I)` is a normal coordinate of the slice in a closed stratum.** For `I ⊆ J`, the map
 `s_(J ∖ I) : Y_J^s → E_(J ∖ I)` is a normal coordinate, in the sense of `IsNormalCoordinate`, of
@@ -237,6 +202,7 @@ theorem isNormalCoordinate_regStratumSlice {I J : Finset A} (h : I ⊆ J) (s : S
       (mem_regStratumIic_iff.1 x.property)
   have : Nonempty (σ.regStratumIic J s) := ⟨x⟩
   set ι := σ.regStratumIicToPreimageIic J s
+  have hι : ∀ y, (ι y : T J) = y := σ.coe_regStratumIicToPreimageIic_apply J s
   have hW' : IsOpen {y : σ.regStratumIic J s | ((y : 𝒜.regLocus J) : T J) ∈ W} :=
     hWo.preimage (continuous_subtypeVal.comp continuous_subtypeVal)
   set e := ((((σ.isOpenEmbedding_regStratumIicToPreimageIic J s).toOpenPartialHomeomorph ι).trans
@@ -245,19 +211,34 @@ theorem isNormalCoordinate_regStratumSlice {I J : Finset A} (h : I ⊆ J) (s : S
     simp [e]
   have happ : ∀ y, e y = ((c (ι y)).2, (c (ι y)).1) := fun y ↦ by
     simp [e, Prod.swap]
-  refine ⟨e, (hsrc x).2 ⟨hxc, hxW⟩, fun y hy ↦ ?_, TauCeti.isSliceChart_iff.2 fun y hy ↦ ?_,
+  have hιx : ι x = ⟨((x : 𝒜.regLocus J) : T J), mem_regStratumIic_iff.1 x.property⟩ :=
+    Subtype.ext (hι x)
+  refine ⟨e, (hsrc x).2 ⟨hιx ▸ hxc, hxW⟩, fun y hy ↦ ?_, TauCeti.isSliceChart_iff.2 fun y hy ↦ ?_,
     fun y hy ↦ ?_⟩
-  · rw [happ]
+  · rw [happ, ← hι]
     exact hsnd _ ((hsrc y).1 hy).1
   · obtain ⟨hyc, hyW⟩ := (hsrc y).1 hy
     simp only [happ, mem_prod, mem_singleton_iff, mem_univ, and_true, hsnd _ hyc,
-      kuranishiSdiff_eq_zero_iff, mem_regStratumSlice_iff, mem_regLocusSlice]
+      kuranishiSdiff_eq_zero_iff, mem_regStratumSlice_iff, mem_regLocusSlice, hι]
     exact ⟨fun ⟨hz, _⟩ ↦ hz, fun hz ↦ ⟨hz, hW (subset_refl I) h ⟨_, hz⟩ hyW⟩⟩
   · rw [(σ.isManifoldBoundaryPair_regStratumIic J s).interior_chartedSpace, mem_ofPred_eq, happ,
       mem_regStratumIio_iff, ← not_iff_not, not_not]
+    rw [← hι]
     exact hbd _ ((hsrc y).1 hy).1
 
-variable (k : Type u) [CommRing k]
+end Slice
+
+section OrientationIso
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+  (k : Type u) [CommRing k]
 
 /-- **The slice comparison of orientation sheaves on the slice in a closed stratum.** For
 `I ⊆ J`, with `i : C_IJ ∩ Y_J^s → Y_J^s` the inclusion, `ψ : C_IJ ∩ Y_J^s → Y_I^s` the footprint
@@ -295,6 +276,26 @@ def regStratumSliceNormalOrientationIso {I J : Finset A} (h : I ⊆ J) (s : S) :
     (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprint h s))).mapIso
       (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)).symm
 
+theorem regStratumSliceNormalOrientationIso_def {I J : Finset A} (h : I ⊆ J) (s : S) :
+    σ.regStratumSliceNormalOrientationIso k h s =
+      letI := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
+      letI := (σ.isManifoldBoundaryPair_regStratumIic I s).chartedSpace
+      letI := (σ.isNormalCoordinate_regStratumSlice h s).chartedSpace
+      (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
+          ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumSlice h s)))).mapIso
+            (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheaf_def k))) ≪≫
+        (σ.isNormalCoordinate_regStratumSlice h s).sliceOrientationSheafIso k ≪≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+          (modelWithCornersHalfSpaceOrSelf (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+          (σ.regStratumSliceFootprint h s)
+          (σ.isLocalHomeomorph_regStratumSliceFootprint h s)).symm ≪≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprint h s))).mapIso
+          (eqToIso ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k)).symm :=
+  (rfl)
+
 /-- The forward map of `regStratumSliceNormalOrientationIso`: read the orientation sheaf of
 `Y_J^s` in its charts, apply the slice isomorphism, then the inverse of
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the footprint map of the
@@ -316,8 +317,11 @@ theorem regStratumSliceNormalOrientationIso_hom {I J : Finset A} (h : I ⊆ J) (
           (σ.regStratumSliceFootprint h s)
           (σ.isLocalHomeomorph_regStratumSliceFootprint h s)).inv ≫
         (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprint h s))).map
-          (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k).symm) :=
-  (rfl)
+          (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf_def k).symm) := by
+  simp only [regStratumSliceNormalOrientationIso_def, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_hom, eqToIso.hom, eqToIso.inv]
+
+end OrientationIso
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
