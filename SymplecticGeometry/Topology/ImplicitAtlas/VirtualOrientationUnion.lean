@@ -27,7 +27,7 @@ sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases. The isomorphism
 `virtualOrientationSheafUnionInlChartIso` of `ψ₁_I^* Sum.inl^* 𝔬` with the sheaf of `𝒜₁` at `I`
 is the composite of
 
-* `ψ₁_I^* Sum.inl^* 𝔬 ≅ j_I^* ψ_I^* 𝔬`, Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfComm`;
+* `ψ₁_I^* Sum.inl^* 𝔬 ≅ j_I^* ψ_I^* 𝔬`, the library's `TopCat.Sheaf.pullbackCompIsoOfComm`;
 * the pullback along `j_I` of the chart isomorphism `virtualOrientationSheafChartIso` of the
   union at `I`;
 * `R_I`.
