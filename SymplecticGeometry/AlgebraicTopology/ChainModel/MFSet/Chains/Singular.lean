@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The faces of the generators of the chains of the MF-set of singular simplices
@@ -111,8 +112,7 @@ theorem chainsLof_face_simplexFacet_singular {n : ℕ} (f : C(PLCell.simplex.{u}
     (cast_continuousMap_eq_iff (singular_faceIdx_simplexFacet f i) _ _).mpr fun x => by
       rw [CellMapFamily.face_val_apply, ContinuousMap.comp_apply,
         PLCell.simplexFacetIncl_apply (n := n) i,
-        ← ConcreteCategory.comp_apply (eqToHom _) (eqToHom _), eqToHom_trans, eqToHom_refl,
-        ConcreteCategory.id_apply]
+        eqToHom_symm_eqToHom_apply]
       -- The face identifications of `singular B` are `PLCell.simplexFaceIso` by definition.
       rfl
   rw [singular_faceCoeff_stdSimplexOrientation f i hs]
