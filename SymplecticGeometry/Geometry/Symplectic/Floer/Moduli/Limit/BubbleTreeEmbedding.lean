@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeCurve
+import SymplecticGeometry.Combinatorics.ParentForest
 
 /-!
 # Trees of bubble levels with spheres inside larger ones
@@ -123,9 +124,7 @@ theorem parent_apply_of_parent_eq_some (h : R.IsSubtreeEmbedding U T u ι) {a b 
 /-- The image of a level of `T` has at least as many children in `R` as the level has in `T`. -/
 theorem natCard_parent_eq_some_le (h : R.IsSubtreeEmbedding U T u ι) (a : T.ι) :
     Nat.card {r // T.parent r = some a} ≤ Nat.card {r // R.parent r = some (ι a)} :=
-  Nat.card_le_card_of_injective
-    (fun r ↦ ⟨ι r.val, h.parent_apply_of_parent_eq_some r.property⟩)
-    fun _ _ hr ↦ Subtype.ext (ι.injective (congrArg Subtype.val hr))
+  natCard_parent_eq_some_le_of_injective ι.injective fun _ ↦ h.parent_apply_of_parent_eq_some
 
 end IsSubtreeEmbedding
 
@@ -161,6 +160,14 @@ structure IsLevelMap (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M
   parent_eq : ∀ j j', S.parent j = some j' → R.parent (f j) = some (f j')
   /-- A level of `S` keeps its sphere in `R`. -/
   sphere_eq : ∀ j, U (f j) = V j
+
+/-- Under an injective map of levels that keeps parents, the image of a level of `S` has at least
+as many children in `R` as the level has in `S`. -/
+theorem IsLevelMap.natCard_parent_eq_some_le {R : BubbleLevelTree w₀} {U : R.ι → OnePoint ℂ → M}
+    {S : BubbleLevelTree w₁} {V : S.ι → OnePoint ℂ → M} {f : S.ι → R.ι}
+    (h : R.IsLevelMap U S V f) (hf : Injective f) (j : S.ι) :
+    Nat.card {r // S.parent r = some j} ≤ Nat.card {r // R.parent r = some (f j)} :=
+  natCard_parent_eq_some_le_of_injective hf fun _ ↦ h.parent_eq _ _
 
 /-- **A tree with spheres inside another as a full subtree.** The embedding `ι` of the levels of
 `S` into those of `R` covers the children of its images (`IsChildCovering`) and keeps bubbling
