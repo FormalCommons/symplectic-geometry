@@ -55,8 +55,9 @@ The proofs over `ℤ` follow those of
 `SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross` in
 `MFSet/Chains/CrossProduct.lean`. Over `R`, the naturality of the cross product of chains follows
 from that over `ℤ` by `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`, and
-that of the morphism of complexes from it by `ChainComplex.tensorDesc_naturality`, which adapts
-Tau Ceti's `cubicalCrossProduct_naturality`.
+that of the morphism of complexes from it by `ChainComplex.linearTensorDesc_naturality`, the form
+for modules of `ChainComplex.tensorDesc_naturality`, which adapts Tau Ceti's
+`cubicalCrossProduct_naturality`.
 
 ## Main definitions
 
@@ -441,9 +442,7 @@ theorem chainsProdMFSet_comp_chainsPushforward {Z : CircleMFSet.{0}} {M' : MFSet
         chainsProdMFSet Z M' X X' R hX' := by
   rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd_def,
     MFSet.Family.Pairing.chainsProd_def]
-  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
-  refine ModuleCat.hom_ext ?_
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  refine ChainComplex.linearTensorDesc_naturality (R := R) fun p q n h => ?_
   simpa only [chainsCrossMFSet_def, ModuleCat.hom_ofHom] using
     chainsPushforward_f_comp_chainsCrossMFSet hX' f g p q n h
 
@@ -463,9 +462,7 @@ theorem chainsProdMFSet_comp_chainsMap {X₁ : Type} [TopologicalSpace X₁] [Mu
         chainsProdMFSet Y M X₁ X₁' R hX₁' := by
   rw [chainsProdMFSet_def, chainsProdMFSet_def, MFSet.Family.Pairing.chainsProd_def,
     MFSet.Family.Pairing.chainsProd_def]
-  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
-  refine ModuleCat.hom_ext ?_
-  rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom]
+  refine ChainComplex.linearTensorDesc_naturality (R := R) fun p q n h => ?_
   simpa only [chainsCrossMFSet_def, ModuleCat.hom_ofHom] using
     chainsMap_f_comp_chainsCrossMFSet hX' hX₁' φ hφ ψ h
 
