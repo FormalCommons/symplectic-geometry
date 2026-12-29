@@ -117,11 +117,10 @@ lemma surjective_prodSubtypeToSubtypeProd :
     Function.Surjective (prodSubtypeToSubtypeProd (X := X) N) :=
   fun ⟨⟨v, y⟩, hy⟩ ↦ ⟨(v, ⟨y, hy.2⟩), Subtype.ext (coe_prodSubtypeToSubtypeProd_apply _)⟩
 
-/-- The map `X × N → univ ×ˢ N` is an open embedding; it is a homeomorphism. -/
-lemma isOpenEmbedding_prodSubtypeToSubtypeProd :
-    Topology.IsOpenEmbedding (prodSubtypeToSubtypeProd (X := X) N) := by
-  refine Topology.IsEmbedding.isOpenEmbedding_of_surjective ?_
-    (surjective_prodSubtypeToSubtypeProd N)
+/-- The map `X × N → univ ×ˢ N` is a homeomorphism. -/
+lemma isHomeomorph_prodSubtypeToSubtypeProd :
+    IsHomeomorph (prodSubtypeToSubtypeProd (X := X) N) := by
+  refine isHomeomorph_iff_isEmbedding_surjective.2 ⟨?_, surjective_prodSubtypeToSubtypeProd N⟩
   rw [← Topology.IsEmbedding.subtypeVal.of_comp_iff,
     show Subtype.val ∘ prodSubtypeToSubtypeProd (X := X) N = Prod.map id Subtype.val from
       funext coe_prodSubtypeToSubtypeProd_apply]

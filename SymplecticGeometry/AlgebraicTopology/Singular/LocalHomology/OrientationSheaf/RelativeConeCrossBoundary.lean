@@ -7,8 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RelativeConeCross
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.CategoryTheory.Preadditive.ZSMul
 
 /-!
 # The cross product with the orientation line on `𝓗⁰` of relative cones at boundary points
@@ -35,8 +36,9 @@ Every map in it other than the one in question is an isomorphism:
   at `{x}` is a point
   (`SymplecticGeometry.isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton`);
 * the map that the homeomorphism `F × N → univ ×ˢ N` induces on local homology
-  (`TauCeti.isIso_localHomologyMap`);
-* the sign `(-1)^(dim F)`.
+  (`SymplecticGeometry.isHomeomorph_prodSubtypeToSubtypeProd`,
+  `TauCeti.isIso_localHomologyMap_of_isHomeomorph`);
+* the multiplication by the sign `(-1)^(dim F)` (`CategoryTheory.IsIso.zsmul_of_isUnit`).
 
 ## Main results
 
@@ -104,10 +106,11 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
   have hC := isIso_orientationLineCrossKPresheafHomOf_app_of_eq_singleton k F N q
     (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) {x}
     (relativeConeSupportOf_coeOrderHom_singleton_of_mem hx)
-  have hD : IsIso (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
-      (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
-        (op ({x} : Compacts (TopCat.of M))).unop)
-      (finrank ℝ F + q)) := by
+  have hD : IsIso ((ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+      (localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N)
+        (preimage_relativeConeSupportOf_coeOrderHom_map_zeroSectionProd_subset (F := F) N
+          (op ({x} : Compacts (TopCat.of M))).unop)
+        (finrank ℝ F + q))) := by
     have hpre : prodSubtypeToSubtypeProd (X := F) N ⁻¹'
         relativeConeSupportOf (univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
           (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous {x}) =
@@ -115,26 +118,26 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_mem_boundary {E 
           {x} := by
       rw [relativeConeSupportOf_coeOrderHom_map_zeroSectionProd,
         preimage_relativeConeSupportOf_prodSupportOf]
-    have hT : IsClosed (relativeConeSupportOf (univ ×ˢ N)
-        (Compacts.coeOrderHom (TopCat.of (F × M)))
-        (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous {x})) := by
-      rw [relativeConeSupportOf_apply, Compacts.coeOrderHom_apply]
-      exact (Compacts.isCompact _).isClosed.preimage continuous_subtypeVal
-    exact isIso_localHomologyMap (ModuleCat.of k k) _ (isOpenEmbedding_prodSubtypeToSubtypeProd N)
-      hpre hT (fun y _ ↦ surjective_prodSubtypeToSubtypeProd N y) _
-  -- a morphism followed by an isomorphism `G.map b` is `±` an isomorphism, hence is one
-  have key : ∀ {X Y Z : ModuleCat.{w} k} (G : ModuleCat.{w} k ⥤ ModuleCat.{w} k) {a : X ⟶ G.obj Y}
-      {b : Y ⟶ Z} {c : X ⟶ G.obj Z} (s : ℤ), s * s = 1 → a ≫ G.map b = s • c → IsIso b →
-      IsIso c → IsIso a := by
-    intro X Y Z G a b c s hs h hb hc
-    have : IsIso (s • c) := ⟨s • inv c, by simp [smul_smul, hs], by simp [smul_smul, hs]⟩
-    rw [← h] at this
-    exact IsIso.of_isIso_comp_right a (G.map b)
-  refine key _ _ (by rw [← mul_pow]; simp)
-    (relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app k F N q (op {x})) ?_
-    (IsIso.comp_isIso' hδ (IsIso.comp_isIso' hC (@Functor.map_isIso _ _ _ _ _ _ _ _ hD)))
-  refine IsIso.comp_isIso' ?_ hδ'
-  rw [eqToHom_app]
-  exact (HomologicalComplex.homologyFunctor _ _ 0).map_isIso _
+    have := isIso_localHomologyMap_of_isHomeomorph (ModuleCat.of k k)
+      (isHomeomorph_prodSubtypeToSubtypeProd N) hpre.subset (hpre ▸ image_preimage_subset _ _)
+      (finrank ℝ F + q)
+    infer_instance
+  -- The square at `{x}`, with the map `b` after the component and the map `c` on its other side,
+  -- both isomorphisms.
+  have H : ∃ (Y : ModuleCat.{w} k) (b : _ ⟶ Y)
+      (c : _ ⟶ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).obj Y), IsIso b ∧ IsIso c ∧
+      (relativeConeOrientationLineCross k F N (q + 1)).app (op {x}) ≫
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map b =
+        ((-1 : ℤ) ^ finrank ℝ F) • c :=
+    ⟨_, _, _, ?hb, IsIso.comp_isIso' hδ (IsIso.comp_isIso' hC hD),
+      relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app k F N q (op {x})⟩
+  case hb =>
+    refine IsIso.comp_isIso' ?_ hδ'
+    rw [eqToHom_app]
+    exact (HomologicalComplex.homologyFunctor _ _ 0).map_isIso _
+  obtain ⟨Y, b, c, hb, hc, hsq⟩ := H
+  have := IsIso.zsmul_of_isUnit ((isUnit_neg_one (α := ℤ)).pow (finrank ℝ F)) c
+  rw [← hsq] at this
+  exact IsIso.of_isIso_comp_right _ ((ihom _).map b)
 
 end SymplecticGeometry
