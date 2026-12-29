@@ -77,11 +77,10 @@ along the inclusion of the indices (`TauCeti.ImplicitAtlasWithBoundary.restrict_
 since `restrict` is by definition that relabelling, `subatlas` is the relabelled structure, and
 `circleAct_subatlas` holds by definition.
 
-On a shrinking, the circle acts on `X'_I` through the homeomorphism `X'_I ≃ₜ ι_I(X'_I)` given by
-the open embedding `ι_I` (`Topology.IsEmbedding.toHomeomorph`) and the restriction
-(`MonoidHom.restrictHomeomorph`) of the action on `X_I` to the invariant image. The invariance
-of the image of the regular locus is needed since a shrinking may shrink the regular loci
-(`TauCeti.ImplicitAtlasWithBoundary.Shrinking.restrictRegLocus`); the invariance of the
+On a shrinking, the circle acts on `X'_I` by the pull-back of the action on `X_I` along the open
+embedding `ι_I` (`MonoidHom.pullbackHomeomorph`), defined when the image of `ι_I` is invariant.
+The invariance of the image of the regular locus is needed since a shrinking may shrink the regular
+loci (`TauCeti.ImplicitAtlasWithBoundary.Shrinking.restrictRegLocus`); the invariance of the
 boundaries `∂X'_I = ι_I⁻¹(∂X_I)`, the equivariance of the footprint maps and the invariance of the
 Kuranishi maps of `𝒜'` follow from those of `𝒜`.
 
@@ -507,31 +506,6 @@ variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circ
   {act' : ∀ I : Finset A, ((α : I) → Γ α) →* (T' I ≃ₜ T' I)}
   {𝒜' : ImplicitAtlasWithBoundary Γ E ρ T' act' X bd d}
 
-/-- The action of the circle on `X'_I` through the open embedding `ι_I : X'_I → X_I` of a
-shrinking, when its image is invariant: the action on `X_I` restricted to `ι_I(X'_I)` and moved
-to `X'_I` by the homeomorphism `X'_I ≃ₜ ι_I(X'_I)`. -/
-private noncomputable def shrinkCircleAct (𝒮 : CircleEquivariantAtlas 𝒜) (S : 𝒜'.Shrinking 𝒜)
-    (I : Finset A) (h : ∀ z, MapsTo (𝒮.circleAct I z) (range (S.thickeningMap I))
-      (range (S.thickeningMap I))) :
-    Circle →* (T' I ≃ₜ T' I) where
-  toFun z := ((S.isOpenEmbedding_thickeningMap I).isEmbedding.toHomeomorph.trans
-      ((𝒮.circleAct I).restrictHomeomorph _ h z)).trans
-    (S.isOpenEmbedding_thickeningMap I).isEmbedding.toHomeomorph.symm
-  map_one' := by ext; simp
-  map_mul' z w := by ext; simp
-
-private theorem thickeningMap_shrinkCircleAct (𝒮 : CircleEquivariantAtlas 𝒜)
-    (S : 𝒜'.Shrinking 𝒜) (I : Finset A)
-    (h : ∀ z, MapsTo (𝒮.circleAct I z) (range (S.thickeningMap I))
-      (range (S.thickeningMap I))) (z : Circle) (x : T' I) :
-    S.thickeningMap I (𝒮.shrinkCircleAct S I h z x) = 𝒮.circleAct I z (S.thickeningMap I x) := by
-  have := congrArg Subtype.val
-    ((S.isOpenEmbedding_thickeningMap I).isEmbedding.toHomeomorph.apply_symm_apply
-      ((𝒮.circleAct I).restrictHomeomorph _ h z
-        ((S.isOpenEmbedding_thickeningMap I).isEmbedding.toHomeomorph x)))
-  rwa [Topology.IsEmbedding.toHomeomorph_apply_coe, MonoidHom.restrictHomeomorph_apply_coe,
-    Topology.IsEmbedding.toHomeomorph_apply_coe] at this
-
 /-- **The restriction of a circle-equivariant structure to a shrinking** `ι : 𝒜' → 𝒜`: the
 equivariant structure on `𝒜'` for which every open embedding `ι_I : X'_I → X_I` is equivariant
 (`CircleEquivariantAtlas.thickeningMap_circleAct_shrink`). The hypotheses are that the images
@@ -544,31 +518,33 @@ noncomputable def shrink (𝒮 : CircleEquivariantAtlas 𝒜) (S : 𝒜'.Shrinki
     (hreg : ∀ I z, MapsTo (𝒮.circleAct I z) (S.thickeningMap I '' 𝒜'.regLocus I)
       (S.thickeningMap I '' 𝒜'.regLocus I)) :
     CircleEquivariantAtlas 𝒜' where
-  circleAct I := 𝒮.shrinkCircleAct S I (hrange I)
-  continuous_circleAct I := by
-    have he := (S.isOpenEmbedding_thickeningMap I).isEmbedding
-    refine he.continuous_iff.2 ?_
-    simp only [Function.comp_def, thickeningMap_shrinkCircleAct]
-    exact (𝒮.continuous_circleAct I).comp
-      (continuous_fst.prodMk (he.continuous.comp continuous_snd))
+  circleAct I :=
+    (𝒮.circleAct I).pullbackHomeomorph (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I)
+  continuous_circleAct I := MonoidHom.continuous_pullbackHomeomorph (𝒮.continuous_circleAct I) _ _
   circleAct_act I z g x := (S.isOpenEmbedding_thickeningMap I).injective <| by
-    rw [thickeningMap_shrinkCircleAct, S.thickeningMap_act, S.thickeningMap_act,
-      thickeningMap_shrinkCircleAct, 𝒮.circleAct_act]
+    have hι := MonoidHom.apply_pullbackHomeomorph_apply _
+      (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I)
+    rw [hι, S.thickeningMap_act, S.thickeningMap_act, hι, 𝒮.circleAct_act]
   baseHomeomorph_circleAct z x := by
-    rw [← S.baseHomeomorph_thickeningMap, thickeningMap_shrinkCircleAct,
+    rw [← S.baseHomeomorph_thickeningMap, MonoidHom.apply_pullbackHomeomorph_apply _
+      (S.isOpenEmbedding_thickeningMap ∅).isEmbedding (hrange ∅),
       𝒮.baseHomeomorph_circleAct, S.baseHomeomorph_thickeningMap]
   kuranishi_circleAct I α z x := by
-    rw [← S.kuranishi_thickeningMap, thickeningMap_shrinkCircleAct, 𝒮.kuranishi_circleAct,
-      S.kuranishi_thickeningMap]
+    rw [← S.kuranishi_thickeningMap, MonoidHom.apply_pullbackHomeomorph_apply _
+      (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I),
+      𝒮.kuranishi_circleAct, S.kuranishi_thickeningMap]
   footprintMap_circleAct I J h z x hx := (S.isOpenEmbedding_thickeningMap I).injective <| by
-    simp only [S.thickeningMap_footprintMap_mk, thickeningMap_shrinkCircleAct]
+    simp only [S.thickeningMap_footprintMap_mk, MonoidHom.apply_pullbackHomeomorph_apply _
+      (S.isOpenEmbedding_thickeningMap _).isEmbedding (hrange _)]
     exact 𝒮.footprintMap_circleAct h z ⟨S.thickeningMap J x, _⟩ _
   circleAct_mem_regLocus I z x hx := by
     obtain ⟨y, hy, hxy⟩ := hreg I z ⟨x, hx, rfl⟩
-    rw [← thickeningMap_shrinkCircleAct _ _ _ (hrange I)] at hxy
+    rw [← MonoidHom.apply_pullbackHomeomorph_apply _
+      (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I)] at hxy
     rwa [← (S.isOpenEmbedding_thickeningMap I).injective hxy]
   circleAct_mem_boundary I z x hx := by
-    rw [← S.thickeningMap_mem_boundary_iff, thickeningMap_shrinkCircleAct,
+    rw [← S.thickeningMap_mem_boundary_iff, MonoidHom.apply_pullbackHomeomorph_apply _
+      (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I),
       circleAct_mem_boundary_iff, S.thickeningMap_mem_boundary_iff]
     exact hx
 
@@ -584,7 +560,8 @@ variable (𝒮 : CircleEquivariantAtlas 𝒜) (S : 𝒜'.Shrinking 𝒜)
 theorem thickeningMap_circleAct_shrink (I : Finset A) (z : Circle) (x : T' I) :
     S.thickeningMap I ((𝒮.shrink S hrange hreg).circleAct I z x) =
       𝒮.circleAct I z (S.thickeningMap I x) :=
-  𝒮.thickeningMap_shrinkCircleAct S I (hrange I) z x
+  MonoidHom.apply_pullbackHomeomorph_apply _ (S.isOpenEmbedding_thickeningMap I).isEmbedding
+    (hrange I) z x
 
 /-- The restriction to the identity shrinking is the structure itself. -/
 @[simp]
@@ -597,20 +574,52 @@ theorem shrink_refl
   ext I z x
   simpa using 𝒮.thickeningMap_circleAct_shrink (Shrinking.refl 𝒜) hrange hreg I z x
 
+variable {T'' : Finset A → Type*} [∀ I, TopologicalSpace (T'' I)] [∀ I, T2Space (T'' I)]
+  {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
+  {𝒜'' : ImplicitAtlasWithBoundary Γ E ρ T'' act'' X bd d} (S' : 𝒜''.Shrinking 𝒜')
+
+/-- If the circle preserves the image of a shrinking `ι : 𝒜' → 𝒜`, and the restricted action on
+`𝒜'` preserves the image of a shrinking `ι' : 𝒜'' → 𝒜'`, then the circle preserves the image of
+the composite `ι ∘ ι'`. -/
+theorem mapsTo_range_thickeningMap_trans
+    (hrange' : ∀ I z, MapsTo ((𝒮.shrink S hrange hreg).circleAct I z)
+      (range (S'.thickeningMap I)) (range (S'.thickeningMap I)))
+    (I : Finset A) (z : Circle) :
+    MapsTo (𝒮.circleAct I z) (range ((S'.trans S).thickeningMap I))
+      (range ((S'.trans S).thickeningMap I)) := by
+  rintro _ ⟨x, rfl⟩
+  obtain ⟨y, hy⟩ := hrange' I z ⟨x, rfl⟩
+  refine ⟨y, ?_⟩
+  simp only [Shrinking.toShrinking_trans, Core.Shrinking.trans_thickeningMap, Function.comp_apply,
+    hy, thickeningMap_circleAct_shrink]
+
+/-- If the circle preserves the images of a shrinking `ι : 𝒜' → 𝒜` and of its regular loci, and
+the restricted action on `𝒜'` preserves the images of the regular loci of a shrinking
+`ι' : 𝒜'' → 𝒜'`, then the circle preserves the images of the regular loci of `𝒜''` under the
+composite `ι ∘ ι'`. -/
+theorem mapsTo_image_regLocus_thickeningMap_trans
+    (hreg' : ∀ I z, MapsTo ((𝒮.shrink S hrange hreg).circleAct I z)
+      (S'.thickeningMap I '' 𝒜''.regLocus I) (S'.thickeningMap I '' 𝒜''.regLocus I))
+    (I : Finset A) (z : Circle) :
+    MapsTo (𝒮.circleAct I z) ((S'.trans S).thickeningMap I '' 𝒜''.regLocus I)
+      ((S'.trans S).thickeningMap I '' 𝒜''.regLocus I) := by
+  rintro _ ⟨x, hx, rfl⟩
+  obtain ⟨y, hy, hxy⟩ := hreg' I z ⟨x, hx, rfl⟩
+  refine ⟨y, hy, ?_⟩
+  simp only [Shrinking.toShrinking_trans, Core.Shrinking.trans_thickeningMap, Function.comp_apply,
+    hxy, thickeningMap_circleAct_shrink]
+
 /-- Restricting along a shrinking and then along a second one is restricting along their
 composite. -/
-theorem shrink_shrink {T'' : Finset A → Type*} [∀ I, TopologicalSpace (T'' I)]
-    [∀ I, T2Space (T'' I)] {act'' : ∀ I : Finset A, ((α : I) → Γ α) →* (T'' I ≃ₜ T'' I)}
-    {𝒜'' : ImplicitAtlasWithBoundary Γ E ρ T'' act'' X bd d} (S' : 𝒜''.Shrinking 𝒜')
+@[simp]
+theorem shrink_shrink
     (hrange' : ∀ I z, MapsTo ((𝒮.shrink S hrange hreg).circleAct I z)
       (range (S'.thickeningMap I)) (range (S'.thickeningMap I)))
     (hreg' : ∀ I z, MapsTo ((𝒮.shrink S hrange hreg).circleAct I z)
-      (S'.thickeningMap I '' 𝒜''.regLocus I) (S'.thickeningMap I '' 𝒜''.regLocus I))
-    (hrange'' : ∀ I z, MapsTo (𝒮.circleAct I z) (range ((S'.trans S).thickeningMap I))
-      (range ((S'.trans S).thickeningMap I)))
-    (hreg'' : ∀ I z, MapsTo (𝒮.circleAct I z) ((S'.trans S).thickeningMap I '' 𝒜''.regLocus I)
-      ((S'.trans S).thickeningMap I '' 𝒜''.regLocus I)) :
-    (𝒮.shrink S hrange hreg).shrink S' hrange' hreg' = 𝒮.shrink (S'.trans S) hrange'' hreg'' := by
+      (S'.thickeningMap I '' 𝒜''.regLocus I) (S'.thickeningMap I '' 𝒜''.regLocus I)) :
+    (𝒮.shrink S hrange hreg).shrink S' hrange' hreg' =
+      𝒮.shrink (S'.trans S) (𝒮.mapsTo_range_thickeningMap_trans S hrange hreg S' hrange')
+        (𝒮.mapsTo_image_regLocus_thickeningMap_trans S hrange hreg S' hreg') := by
   ext I z x
   refine ((S'.trans S).isOpenEmbedding_thickeningMap I).injective ?_
   rw [thickeningMap_circleAct_shrink]

@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import SymplecticGeometry.Topology.Category.TopCat.Invariant
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
+public import TauCeti.Topology.Homeomorph.Congr
 
 /-!
 # Restricting an action by homeomorphisms to an invariant subset
@@ -26,6 +27,11 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
 * `MonoidHom.restrictHomeomorphSetLike`: the same action for the underlying set of a `SetLike`
   object `s`, such as a `SubMulAction`, typed as an action on `↥s`, so that its lemmas apply to the
   points of `↥s`.
+* `MonoidHom.pullbackHomeomorph`: the action `G →* (X ≃ₜ X)` pulled back along an embedding
+  `e : X → Y` whose range every `ρ g` maps into itself: the restriction to `range e`, moved to `X`
+  by Tau Ceti's conjugation `Homeomorph.homeoCongr` along `X ≃ₜ range e`. The embedding is
+  equivariant for it (`MonoidHom.apply_pullbackHomeomorph_apply`), and it is jointly continuous
+  when the action on `Y` is (`MonoidHom.continuous_pullbackHomeomorph`).
 * `TopCat.restrictAction`: the same action, for `Y : TopCat`, typed as an action on the object
   `TopCat.of Z`, so that it can be passed where an action on an object of `TopCat` is expected.
   A point of `Z` is fixed by `g` for it if and only if it is fixed by `ρ g`
@@ -113,6 +119,34 @@ theorem continuous_restrictHomeomorphSetLike [TopologicalSpace G] {S : Type*} [S
   rw [restrictHomeomorphSetLike_def]
   -- `↥s` and `↥(s : Set Y)` agree up to unfolding the membership in `s`.
   exact continuous_restrictHomeomorph hρ s hs
+
+/-- The action of `G` on `X` pulled back along an embedding `e : X → Y` whose range each `ρ g`
+maps into itself: `g` acts on `X` by the restriction of `ρ g` to `range e`, moved to `X` by the
+homeomorphism `X ≃ₜ range e` that `e` gives. The embedding `e` is equivariant for it
+(`MonoidHom.apply_pullbackHomeomorph_apply`). -/
+noncomputable def pullbackHomeomorph {X : Type*} [TopologicalSpace X] (ρ : G →* (Y ≃ₜ Y))
+    {e : X → Y} (he : Topology.IsEmbedding e)
+    (h : ∀ g, Set.MapsTo (ρ g) (Set.range e) (Set.range e)) : G →* (X ≃ₜ X) :=
+  (Homeomorph.homeoCongr he.toHomeomorph.symm).toMonoidHom.comp (ρ.restrictHomeomorph _ h)
+
+/-- The embedding `e` is equivariant for the pulled back action: `e (g • x) = ρ g (e x)`. -/
+theorem apply_pullbackHomeomorph_apply {X : Type*} [TopologicalSpace X] (ρ : G →* (Y ≃ₜ Y))
+    {e : X → Y} (he : Topology.IsEmbedding e)
+    (h : ∀ g, Set.MapsTo (ρ g) (Set.range e) (Set.range e)) (g : G) (x : X) :
+    e (ρ.pullbackHomeomorph he h g x) = ρ g (e x) := by
+  rw [pullbackHomeomorph, comp_apply, MulEquiv.coe_toMonoidHom, Homeomorph.homeoCongr_apply_apply,
+    Homeomorph.symm_symm, ← Topology.IsEmbedding.toHomeomorph_apply_coe he,
+    Homeomorph.apply_symm_apply, restrictHomeomorph_apply_coe,
+    Topology.IsEmbedding.toHomeomorph_apply_coe]
+
+/-- The pull-back of a jointly continuous action along an embedding is jointly continuous. -/
+theorem continuous_pullbackHomeomorph [TopologicalSpace G] {X : Type*} [TopologicalSpace X]
+    {ρ : G →* (Y ≃ₜ Y)} (hρ : Continuous fun q : G × Y ↦ ρ q.1 q.2) {e : X → Y}
+    (he : Topology.IsEmbedding e) (h : ∀ g, Set.MapsTo (ρ g) (Set.range e) (Set.range e)) :
+    Continuous fun q : G × X ↦ ρ.pullbackHomeomorph he h q.1 q.2 := by
+  refine he.continuous_iff.2 ?_
+  simp only [Function.comp_def, apply_pullbackHomeomorph_apply]
+  exact hρ.comp (continuous_fst.prodMk (he.continuous.comp continuous_snd))
 
 end MonoidHom
 
