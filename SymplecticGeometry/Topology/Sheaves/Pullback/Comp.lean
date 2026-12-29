@@ -120,6 +120,9 @@ identification (`cancel_mono`).
 * `TopCat.Sheaf.pullbackCompIsoOfEq_hom_naturality` and
   `TopCat.Sheaf.pullbackCompIsoOfEq_inv_naturality`: its naturality in the sheaf, with the
   composite functors unfolded.
+* `TopCat.Sheaf.pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq`: for maps `h₁` and `h₂` that are
+  equal, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
+  `f^* g^* F ≅ h₂^* F` is the same for every factorization `f ≫ g` of them.
 * `TopCat.Sheaf.pullbackCompCompIsoOfEq`: the identification of a triple pullback with the
   pullback along the composite, with the `simp` lemmas
   `TopCat.Sheaf.pullback_map_pullbackCompIsoOfEq_hom_app_comp_hom_app`,
@@ -587,6 +590,18 @@ theorem pullbackCompIsoOfEq_inv_naturality {f : X ⟶ Y} {g : Y ⟶ Z} {h : X �
     (pullback A h).map φ ≫ (pullbackCompIsoOfEq A e).inv.app F' =
       (pullbackCompIsoOfEq A e).inv.app F ≫ (pullback A f).map ((pullback A g).map φ) :=
   (pullbackCompIsoOfEq A e).inv.naturality φ
+
+/-- For two factorizations `f ≫ g` and `f' ≫ g'` of the same map, written once as `h₁` and once
+as `h₂`, the inverse of the identification `f^* g^* F ≅ h₁^* F` followed by the identification
+`f^* g^* F ≅ h₂^* F` does not depend on the factorization: it is the same through
+`f'^* g'^* F`. -/
+theorem pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq {Y' : TopCat.{v}} {f : X ⟶ Y} {g : Y ⟶ Z}
+    {f' : X ⟶ Y'} {g' : Y' ⟶ Z} {h₁ h₂ : X ⟶ Z} (e₁ : f ≫ g = h₁) (e₂ : f ≫ g = h₂)
+    (e₁' : f' ≫ g' = h₁) (e₂' : f' ≫ g' = h₂) (F : Z.Sheaf A) :
+    (pullbackCompIsoOfEq A e₁).inv.app F ≫ (pullbackCompIsoOfEq A e₂).hom.app F =
+      (pullbackCompIsoOfEq A e₁').inv.app F ≫ (pullbackCompIsoOfEq A e₂').hom.app F := by
+  obtain rfl : h₁ = h₂ := e₁.symm.trans e₂
+  simp
 
 section Triple
 
