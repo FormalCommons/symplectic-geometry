@@ -16,8 +16,8 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSu
 (`Limit/SphereComponentTrees.lean`) describes, point by point, what the limit of a sequence of
 Floer trajectories holds on each of its levels `j`: at a bubbling point `z ∈ Z j` of the limit
 cylinder, a tree `T` of spheres of the shifted cylinders and a merged tree `R` of spheres `U`; at
-a point off `Z j`, either such a merged tree, or the vanishing of the energies and of the sphere
-sums of the root components that fall there and of their descendants.
+a point off `Z j`, either such a merged tree, or the vanishing of the energies of the root
+components that fall there and of their descendants, whose spheres are then all constant.
 
 This file turns those clauses, for fixed data, into the data that a bubbling limit is built from:
 the trees `T j z` at the points of `Z j`; for each level `j`, a finite set `P j` of points of the
@@ -27,19 +27,19 @@ representative of `t₀ a` in `[0, 1)`. Its conclusion is in the form of the hyp
 
 * `Trajectory.tendsto_energy_of_chain_of_bubbleLevelTree` (`Limit/TrajectoryEnergyLimit.lean`):
   `hRZ`, `hP` and `hroot`;
-* `Trajectory.exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass`
-  (`Limit/BubblingLimit/Class.lean`): the three `HasSphereSum` hypotheses;
 * `BubblingLimit.ofLevels` (`Limit/BubblingLimit/OfLevels.lean`): `hZP`, and `hU` at the points
   of `P j`; at a point `z` of `Z j`, the root sphere of `R j z` takes at `∞` the value
   `(T j z).sphere (T j z).root ∞`, the limit of `v j` at `z`.
 
 Every root component `a` that lies neither on a point of `Z (i a)` nor on one of `P (i a)` has,
-with its descendants, total energy `0` and sphere sums `0`.
+with its descendants, total energy `0`.
 
-Besides the sums, the conclusion identifies the non-constant spheres of `U j z`, one to one and
-with the same maps, with those of `T j z` and of the spheres of the root components at `z` and of
-their descendants (`SymplecticGeometry.Floer.HasSameSpheres`); those of a root component on no
-such point, and of its descendants, are all constant.
+The conclusion also identifies the non-constant spheres of `U j z`, one to one and with the same
+maps, with those of `T j z` and of the spheres of the root components at `z` and of their
+descendants (`SymplecticGeometry.Floer.HasSameSpheres`); those of a root component on no such
+point, and of its descendants, are all constant. The three `HasSphereSum` hypotheses of
+`Trajectory.exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass`
+(`Limit/BubblingLimit/Class.lean`) follow from these by `HasSameSpheres.hasSphereSum`.
 
 ## Main results
 
@@ -147,25 +147,23 @@ disjoint from `Z j`; and trees `R j z` with spheres `U j z` such that:
 * at `z ∈ Z j`, `R j z` is a stable tree of pseudoholomorphic spheres whose root sphere takes the
   value of the root of `T j z` at `∞`, of energy `m j z + ∑ a ∈ A j z, ∑ d ≥ a, D d`, and whose
   non-constant spheres are, one to one and with the same maps, those of `T j z` and of the `u d`,
-  `a ∈ A j z`, `d ≥ a`, so that its sphere sums are those over these spheres;
+  `a ∈ A j z`, `d ≥ a`;
 * at `z ∈ P j`, `R j z` is a stable tree of pseudoholomorphic spheres whose root sphere takes the
   value `v j z` at `∞`, of energy `∑ a ∈ A j z, ∑ d ≥ a, D d`, and whose non-constant spheres
-  are, one to one and with the same maps, those of the `u d`, `a ∈ A j z`, `d ≥ a`, so that its
-  sphere sums are those over these spheres;
+  are, one to one and with the same maps, those of the `u d`, `a ∈ A j z`, `d ≥ a`;
 * a root `a` placed on no point of `Z (i a) ∪ P (i a)` has `∑ d ≥ a, D d = 0`, and the spheres
-  `u d`, `d ≥ a`, are constant, so that their sphere sums vanish.
+  `u d`, `d ≥ a`, are constant.
 
 The conclusion repeats some of these facts, so that each of its clauses but the last three is a
-hypothesis of `tendsto_energy_of_chain_of_bubbleLevelTree`, of
-`exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` or of `BubblingLimit.ofLevels` in
-the form that they take it. The last three state the identification of the spheres. -/
+hypothesis of `tendsto_energy_of_chain_of_bubbleLevelTree` or of `BubblingLimit.ofLevels` in the
+form that they take it. The last three state the identification of the spheres. -/
 theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
     {x : ℕ → Trajectory σ γx γy β} {ψ : ℕ → ℕ} {N : ℕ}
     {c : ∀ ν, Fin N → Fin ((x ν).domain.length + 1)} {τ : ℕ → Fin N → ℝ}
     {ℓ : Fin N → SimplexFlowLine n} {Z : Fin N → Finset (ℝ × ℝ)} {v : Fin N → ℝ × ℝ → M}
     {m : Fin N → ℝ × ℝ → ℝ} {η' : Fin N → ℝ} {k : ℕ} {p : Fin k → Option (Fin k)}
     {i : Fin k → Fin N} {s₀ : Fin k → ℝ} {t₀ : Fin k → AddCircle (1 : ℝ)} {D : Fin k → ℝ}
-    {κ : Fin k → Type} [∀ d, Fintype (κ d)] {u : ∀ d, κ d → OnePoint ℂ → M}
+    {κ : Fin k → Type} {u : ∀ d, κ d → OnePoint ℂ → M}
     (hZ : ∀ j, (Z j : Set (ℝ × ℝ)) ⊆ univ ×ˢ Ico 0 1)
     (hB : ∀ j, ∀ z ∈ Z j, ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
         (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
@@ -183,10 +181,7 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
           ∑ d with IsAncestor p a d, D d ∧
       HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry
         fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
-          Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∧
-      HasSphereSum.{0} U fun φ ↦ ∑ X, φ (T.sphere X) +
-          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-            ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
+          Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)))
     (hN : ∀ j (z : ℝ × ℝ), (z.1, Int.fract z.2) ∉ Z j →
       (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
         R.IsStablePseudoholomorphic (σ.J ((ℓ j).curve z.1)) U (v j z) ∧
@@ -197,14 +192,10 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
             ∑ d with IsAncestor p a d, D d ∧
         HasSameSpheres U (Sigma.uncurry
           fun a : {a // p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2} ↦
-            Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d) ∧
-        HasSphereSum.{0} U fun φ ↦ ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-          ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
+            Sigma.uncurry fun d : {d // IsAncestor p a.val d} ↦ u d)) ∨
       ∀ a, p a = none → i a = j → s₀ a = z.1 → t₀ a = z.2 →
         ∑ d with IsAncestor p a d, D d = 0 ∧
-        (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
-        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) :
+        ∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) :
     ∃ (T : ∀ j, ∀ z : Z j, SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0)
         (fun ν w ↦ σ.flowLineHamiltonian ((x (ψ ν)).flowLine (c (ψ ν) j))
           (τ (ψ ν) j + w.1, w.2))
@@ -232,20 +223,6 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
       (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
         (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
         ∑ d with IsAncestor p a d, D d = 0) ∧
-      -- The sphere sums, as `exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` takes
-      -- them.
-      (∀ j (z : Z j), HasSphereSum.{0} (U j z) fun φ ↦
-        ∑ q, φ ((T j z).sphere q) +
-        ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.val.1 ∧ t₀ a = z.val.2,
-          ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
-      (∀ j, ∀ z ∈ P j, z ∈ univ ×ˢ Ico 0 1 ∧ z ∉ Z j ∧
-        HasSphereSum.{0} (U j z) fun φ ↦
-          ∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
-            ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
-      (∀ a, p a = none → (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ Z (i a) →
-        (s₀ a, (AddCircle.equivIco 1 0 (t₀ a) : ℝ)) ∉ P (i a) →
-        HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-          fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∧
       -- The non-constant spheres of the trees `R j z`: those of `T j z` at a point of `Z j`, and
       -- those of the `u d` of the roots there and their descendants.
       (∀ j (z : Z j), HasSameSpheres (U j z) (Sum.elim (T j z).sphere (Sigma.uncurry
@@ -265,10 +242,8 @@ theorem exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
     fun j ↦ ?_, fun j z ↦ (hRZ j z z.property).1,
     fun j z hz ↦ (hP j z hz).2.2.1, fun j z hz ↦ (hRZ j z hz).2.1,
     fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2.1, (hP j z hz).2.2.2.1⟩,
-    fun a ha haZ haP ↦ (hroot a ha haZ haP).1, fun j z ↦ (hRZ j z z.property).2.2.2,
-    fun j z hz ↦ ⟨(hP j z hz).1, (hP j z hz).2.1, (hP j z hz).2.2.2.2.2⟩,
-    fun a ha haZ haP ↦ (hroot a ha haZ haP).2.2, fun j z ↦ (hRZ j z z.property).2.2.1,
-    fun j z hz ↦ (hP j z hz).2.2.2.2.1, fun a ha haZ haP ↦ (hroot a ha haZ haP).2.1⟩
+    fun a ha haZ haP ↦ (hroot a ha haZ haP).1, fun j z ↦ (hRZ j z z.property).2.2,
+    fun j z hz ↦ (hP j z hz).2.2.2.2, fun a ha haZ haP ↦ (hroot a ha haZ haP).2⟩
   rw [Finset.coe_union, Set.union_subset_iff]
   exact ⟨hZ j, fun z hz ↦ (hP j z hz).1⟩
 
