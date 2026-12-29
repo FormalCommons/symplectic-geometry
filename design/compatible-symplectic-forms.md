@@ -172,7 +172,7 @@ $\pi_P\circ\Phi=f\circ\pi_Q$ and $\Phi(q\cdot z)=\Phi(q)\cdot z$:
 
 - `IsCircleConnectionForm.mpullback (hα) (hΦ …)`: $\Phi^*\alpha$ is a
   connection form on $Q$. Equivariance makes $d\Phi$ carry the fundamental
-  field of `circleLieGenerator` to that of $P$, and $\Phi^*\alpha$
+  field of `circleGroupLieAlgebraGenerator` to that of $P$, and $\Phi^*\alpha$
   invariant.
 - `IsCircleConnectionForm.curvature_mpullback`: its curvature is
   $f^*F_\alpha$, since both pull back to $d\Phi^*\alpha$ along $\pi_Q$ and

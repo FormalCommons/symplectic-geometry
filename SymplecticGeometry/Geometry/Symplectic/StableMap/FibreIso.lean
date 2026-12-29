@@ -24,7 +24,9 @@ identity, `CurveChart.fibreIso_mul_comp_eqToHom` says that these arrows are mult
 `CurveChart.perm_stabilizerToAut` says that `stabilizerToAut b γ` permutes the
 auxiliary marks as `fibreIso γ b` does. An arrow that sends each point of the fibre over `b` to
 itself in the total space is an identity, read through `eqToHom`
-(`CurveChart.exists_eq_eqToHom_of_fibreHomeomorph`).
+(`CurveChart.exists_eq_eqToHom_of_fibreHomeomorph`). Likewise an element of the group that fixes
+each point of the fibre over `b` is the unit (`CurveChart.eq_one_of_forall_smul_fibreHomeomorph_eq`,
+and `CurveChart.eq_one_of_forall_smul_pointOf_eq` for the points given by an arrow to that curve).
 
 The identification of a marked curve with a curve of the chart is unique once it keeps the label
 of each auxiliary mark, when the chart has an injective homomorphism `p` from its group to the
@@ -105,6 +107,33 @@ theorem exists_eq_eqToHom_of_fibreHomeomorph {b b' : c.B} (f : c.fibre b ⟶ c.f
     simpa [Iso.gluedCurveHomeomorph_mk] using hf (Quotient.mk _ z)
   refine ⟨rfl, c.hom_ext fun z ↦ ?_⟩
   simpa [AuxiliaryMarkedCurve.id_def] using hf z
+
+/-- **An element of the group that fixes the fibre over `b` pointwise is the unit**: it fixes `b`,
+and the automorphism of the curve over `b` that it induces acts on the fibre as the identity does,
+so it is the identity, and the stabilizer of `b` maps injectively to these automorphisms
+(`CurveChart.bijective_stabilizerToAut`). -/
+theorem eq_one_of_forall_smul_fibreHomeomorph_eq {b : c.B} {δ : c.Γ}
+    (h : ∀ z, δ • (c.fibreHomeomorph b z : c.X) = c.fibreHomeomorph b z) : δ = 1 := by
+  have hb : δ • b = b := by
+    obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
+    obtain ⟨z, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
+    have := congrArg c.family.proj (h z)
+    rwa [c.proj_smul, c.family.mem_fibre_iff.mp (c.fibreHomeomorph b z).property] at this
+  refine congrArg Subtype.val ((c.bijective_stabilizerToAut b).1
+    (((c.stabilizerToAut_eq_iff b ⟨δ, hb⟩ 1).2 fun z ↦ ?_).trans (map_one _).symm))
+  rw [h z, ← (c.stabilizerToAut_eq_iff b 1 1).1 (map_one _) z, OneMemClass.coe_one, one_smul]
+
+/-- **An element of the group that fixes the points given by an arrow to a fibre is the unit**:
+if `δ` fixes the point `c.pointOf φ w` of the total space for every point `w` of the source of an
+arrow `φ` to the curve over `b`, then `δ = 1`, since these points fill the fibre over `b`. -/
+theorem eq_one_of_forall_smul_pointOf_eq {ι Flag : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    {δ : c.Γ} (h : ∀ w, δ • c.pointOf φ w = c.pointOf φ w) : δ = 1 :=
+  c.eq_one_of_forall_smul_fibreHomeomorph_eq fun q ↦ by
+    obtain ⟨z, rfl⟩ := Quotient.exists_rep q
+    obtain ⟨w, rfl⟩ := EquivLike.surjective φ z
+    simpa only [pointOf_def] using h w
 
 variable {c} (p : c.Γ →* Equiv.Perm (Fin r)) (hp : Function.Injective p)
   (hperm : ∀ γ b, (c.fibreIso γ b).perm = p γ)

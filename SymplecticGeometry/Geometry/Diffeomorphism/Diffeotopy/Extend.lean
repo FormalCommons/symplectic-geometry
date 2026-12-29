@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothIsotopy.IsSymplectic
+import TauCeti.Geometry.Diffeomorphism.Diffeotopy.Extend
 import TauCeti.Geometry.Manifold.Diffeomorph.Extend.Basic
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 import SymplecticGeometry.Geometry.Diffeomorphism.Diffeotopy.Basic
@@ -27,9 +28,9 @@ then `Λ₀` and every `Φ_t` preserve `σ`
 (`TauCeti.SmoothIsotopy.exists_diffeotopy_comp_eq_extend_of_isSymplectic`).
 
 A diffeotopy of `N` also extends along one smooth open embedding `χ : N → M` when the points it
-moves map into a closed subset of `range χ`, which need not be compact
-(`TauCeti.Diffeotopy.exists_extend`). For a diffeotopy `h` of `S × N` that moves only points
-over a compact `C ⊆ N`, extending along `id × φ` gives the diffeotopy
+moves map into a closed subset of `range χ`, which need not be compact (Tau Ceti's
+`TauCeti.Diffeotopy.exists_extend_of_isClosed`). For a diffeotopy `h` of `S × N` that moves only
+points over a compact `C ⊆ N`, extending along `id × φ` gives the diffeotopy
 `TauCeti.extendDiffeotopyAlong` of `S × M`: it reads `h` through `φ` and fixes every point
 `(q, y)` with `y ∉ φ '' C`. The parameter space `S` need not be compact.
 
@@ -43,8 +44,6 @@ over a compact `C ⊆ N`, extending along `id × φ` gives the diffeotopy
 * `TauCeti.SmoothIsotopy.exists_diffeotopy_comp_eq_extend_of_isSymplectic`: for a symplectic
   isotopy `G` and a diffeomorphism `Λ` preserving the form on `W`, `Λ₀` and every `Φ_t` preserve
   the form on `M`.
-* `TauCeti.Diffeotopy.exists_extend`: a diffeotopy of `N` that fixes every `z` with `χ z` outside
-  a closed `C ⊆ range χ` extends along `χ` to a diffeotopy of `M` fixing every point outside `C`.
 * `TauCeti.extendDiffeotopyAlong`: the extension along `id × φ` of a diffeotopy of `S × N` that
   moves only points over a compact subset of `N`, with
   `TauCeti.extendDiffeotopyAlong_apply_prodMk`, `TauCeti.extendDiffeotopyAlong_apply_of_notMem`
@@ -68,11 +67,6 @@ That `Φ_t ∘ Λ₀` preserves `σ` follows from the lemma on transplants along
 `G_t` (`TauCeti.SmoothForm.mem_diffeomorphStabilizer_of_semiconj`, in
 `Pullback/LocalDiffeomorph.lean`, with the closed set
 `G_t '' K`); the slice `Φ_t` is then `(Φ_t ∘ Λ₀) ∘ Λ₀⁻¹`.
-
-The proof of `TauCeti.Diffeotopy.exists_extend` is that of Tau Ceti's
-`TauCeti.Diffeotopy.exists_extend_of_isCompact`, with the closed set `univ ×ˢ C` in place of the
-image of a compact set, so that it calls `IsLocalDiffeomorph.exists_diffeomorph_extend` rather
-than its compact form.
 
 ## References
 
@@ -220,45 +214,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M]
   {N : Type*} [TopologicalSpace N] [ChartedSpace H N] {n : ℕ∞ω}
 
-/-- A diffeotopy `Λ` of `N` extends along a smooth open embedding `χ : N → M` by the identity if,
-at all times, it fixes every point `z` with `χ z` outside a closed set `C ⊆ range χ`. The
-extension moves `χ z` as `Λ` moves `z`, and fixes every point outside `C` at all times. -/
-theorem Diffeotopy.exists_extend {χ : N → M} (hχ : IsLocalDiffeomorph J J' n χ)
-    (hχo : IsOpenEmbedding χ) (Λ : Diffeotopy J n N) {C : Set M} (hC : IsClosed C)
-    (hCχ : C ⊆ range χ) (hΛ : ∀ t z, χ z ∉ C → Λ (t, z) = z) :
-    ∃ Φ : Diffeotopy J' n M, (∀ t z, Φ (t, χ z) = χ (Λ (t, z))) ∧
-      ∀ t, ∀ y ∉ C, Φ (t, y) = y := by
-  let χ' : unitInterval × N → unitInterval × M := Prod.map id χ
-  have hχ' : IsLocalDiffeomorph ((𝓡∂ 1).prod J) ((𝓡∂ 1).prod J') n χ' :=
-    (Diffeomorph.refl (𝓡∂ 1) unitInterval n).isLocalDiffeomorph.prodMap hχ
-  have hC' : univ ×ˢ C ⊆ range χ' := by
-    rintro ⟨t, y⟩ ⟨-, hy⟩
-    obtain ⟨z, rfl⟩ := hCχ hy
-    exact ⟨(t, z), rfl⟩
-  obtain ⟨Ψ, hΨχ, hΨC⟩ := hχ'.exists_diffeomorph_extend (IsOpenEmbedding.id.prodMap hχo)
-    Λ.toDiffeomorph (isClosed_univ.prod hC) hC' fun z hz ↦ by
-      rw [Diffeotopy.toDiffeomorph_apply, hΛ z.1 z.2 fun h ↦ hz ⟨mem_univ _, h⟩]
-  -- Off `univ ×ˢ C` the extension is the identity; on it, it is the motion read through `χ'`.
-  have hΨ (p : unitInterval × M) :
-      Ψ p = p ∨ ∃ z : unitInterval × N, p = χ' z ∧ Ψ p = χ' (Λ.toDiffeomorph z) := by
-    by_cases hp : p ∈ univ ×ˢ C
-    · obtain ⟨z, rfl⟩ := hC' hp
-      exact .inr ⟨z, rfl, hΨχ z⟩
-    · exact .inl (hΨC p hp)
-  refine ⟨⟨Ψ, fun p ↦ ?_, fun x ↦ ?_⟩, fun t z ↦ ?_, fun t y hy ↦ ?_⟩
-  · rcases hΨ p with h | ⟨z, rfl, h⟩
-    · rw [h]
-    · simp [h, χ']
-  · rcases hΨ (0, x) with h | ⟨⟨t, w⟩, hz, h⟩
-    · rw [h]
-    · simp only [χ', Prod.map, id, Prod.mk.injEq] at hz
-      obtain ⟨rfl, rfl⟩ := hz
-      simp [h, χ']
-  · rw [Diffeotopy.coe_apply, Diffeotopy.coe_apply]
-    exact congrArg Prod.snd (hΨχ (t, z))
-  · rw [Diffeotopy.coe_apply]
-    exact congrArg Prod.snd (hΨC (t, y) fun h ↦ hy h.2)
-
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   {G : Type*} [TopologicalSpace G] {I : ModelWithCorners ℝ F G}
   {S : Type*} [TopologicalSpace S] [ChartedSpace G S]
@@ -271,11 +226,14 @@ include hφ hφo hC hh
 private theorem exists_extendDiffeotopyAlong :
     ∃ Φ : Diffeotopy (I.prod J') n (S × M),
       (∀ t p, Φ (t, Prod.map id φ p) = Prod.map id φ (h (t, p))) ∧
-      ∀ t, ∀ p ∉ univ ×ˢ (φ '' C), Φ (t, p) = p :=
-  Diffeotopy.exists_extend ((Diffeomorph.refl I S n).isLocalDiffeomorph.prodMap hφ)
-    (IsOpenEmbedding.id.prodMap hφo) h (isClosed_univ.prod (hC.image hφo.continuous).isClosed)
-    (fun _ ⟨_, ⟨z, _, hz⟩⟩ ↦ ⟨(_, z), Prod.ext rfl hz⟩)
-    fun t p hp ↦ hh t p fun hpC ↦ hp ⟨mem_univ _, p.2, hpC, rfl⟩
+      ∀ t, ∀ p ∉ univ ×ˢ (φ '' C), Φ (t, p) = p := by
+  have himage : Prod.map id φ '' (univ ×ˢ C) = (univ : Set S) ×ˢ (φ '' C) := by
+    rw [prodMap_image_prod, image_id]
+  rw [← himage]
+  exact Diffeotopy.exists_extend_of_isClosed
+    ((Diffeomorph.refl I S n).isLocalDiffeomorph.prodMap hφ) (IsOpenEmbedding.id.prodMap hφo) h
+    (himage ▸ isClosed_univ.prod (hC.image hφo.continuous).isClosed)
+    fun t p hp ↦ hh t p fun hpC ↦ hp ⟨mem_univ _, hpC⟩
 
 /-- The extension of a family of diffeotopies along a smooth open embedding. Let `φ : N → M` be
 a smooth open embedding into a Hausdorff manifold, and `h` a diffeotopy of `S × N` that fixes
