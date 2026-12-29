@@ -297,12 +297,7 @@ multiples to sums and the same multiples (`map_add`, `map_zsmul`). -/
 def regZeroSetSlicePullbackMap {I J : Finset A} (h : I ⊆ J) :
     (letI := 𝒜.regLocusChartedSpace J;
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I;
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-            (orientationSheaf k (𝒜.regLocus J)
-              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ⟶
+      𝒜.regLocusSliceTwistedOrientationSheaf k h ⟶
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
@@ -349,12 +344,7 @@ def regZeroSetSlicePullbackMap {I J : Finset A} (h : I ⊆ J) :
 theorem regZeroSetSlicePullbackMap_def {I J : Finset A} (h : I ⊆ J)
     (f : letI := 𝒜.regLocusChartedSpace J
       letI := 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusChartedSpace I
-      (sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-            (orientationSheaf k (𝒜.regLocus J)
-              (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ⟶
+      𝒜.regLocusSliceTwistedOrientationSheaf k h ⟶
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
             (TopCat.ofHom (𝒜.regLocusSliceBoundaryAtlasInclusion h))).obj
           ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom

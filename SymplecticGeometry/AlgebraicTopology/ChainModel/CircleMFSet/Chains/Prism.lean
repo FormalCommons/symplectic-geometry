@@ -7,12 +7,13 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prism
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Desc
 import SymplecticGeometry.Algebra.BigOperators.Prism
-import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
+import TauCeti.Algebra.Homology.Homotopy
 
 /-!
 # The prism over a generator of the equivariant chains of `simplicialPL`, and the prism operator
@@ -82,10 +83,25 @@ The differential of the chains of `simplicialPL` on a generator is the alternati
 faces of the generators over the staircase simplices are the generators above, and the signs cancel
 as in the prism operator of singular homology (`Fin.sum_neg_one_pow_smul_sum_prism`).
 
-This is a step towards the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
-`design/circle-implicit-atlases.md`. It adapts the prism argument of [Pardon2016, proof of
-Lemma 8.7.10], and the prism operator of singular homology [Hatcher2002, §2.1, proof of
-Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it follows.
+The two terms `P₀` and `Pₗ` of the right-hand side of this formula are the values on `x` of the
+maps of chains of the two ends. The map of chains of `prismι₀ hE` sends `x` to `Pₗ`
+(`SymplecticGeometry.CircleMFSet.chainsPushforward_prismι₀_f_chainsLof_tmul`). With `ρ` the chain
+map `SymplecticGeometry.CircleMFSet.simplicialPLToSingular` followed by the inverse of
+`SymplecticGeometry.CircleMFSet.simplicialChainsIso`, `ρ` followed by the map of chains of
+`simplicialToSimplicialPL hE ≫ prismι₁ hE` sends `x` to `P₀`
+(`CircleMFSet.simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmul`):
+`ρ` sends `x` to `r` times the standard generator of the summand of the generator of an
+equivariant map of `simplicial hE` with the orbit map of `g`
+(`CircleMFSet.simplicialPLToSingular_comp_simplicialChainsIso_inv_f_chainsLof_tmul`).
+So the prism operator is a chain homotopy between these two chain maps,
+`SymplecticGeometry.CircleMFSet.chainsPrismHomotopy`, built from its components by Tau Ceti's
+`Homotopy.mkChainComplex`.
+
+This is the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
+`design/circle-implicit-atlases.md`, before its composite with the extension of the two ends. It
+adapts the prism argument of [Pardon2016, proof of Lemma 8.7.10], and the prism operator of
+singular homology [Hatcher2002, §2.1, proof of Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into
+staircase simplices it follows.
 
 ## Main definitions
 
@@ -99,6 +115,8 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
   faces between them.
 * `SymplecticGeometry.CircleMFSet.intChainsPrism`, `SymplecticGeometry.CircleMFSet.chainsPrism`:
   the prism operator, over `ℤ` and over a commutative ring.
+* `SymplecticGeometry.CircleMFSet.chainsPrismHomotopy`: the prism operator as a chain homotopy
+  between the maps of chains of the two ends of the prism.
 
 ## Main results
 
@@ -140,6 +158,11 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
 * `SymplecticGeometry.CircleMFSet.chains_d_chainsPrism_add_chainsPrism_d_chainsLof_tmul`,
   `SymplecticGeometry.CircleMFSet.chains_d_chainsPrism_chainsLof_tmul_of_degree_zero`: the boundary
   formula of the prism operator on a generator.
+* `SymplecticGeometry.CircleMFSet.chainsPushforward_prismι₀_f_chainsLof_tmul`,
+  `CircleMFSet.simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmul`:
+  the two terms `P₀` and `Pₗ` of the right-hand side of the boundary formula on a generator.
+* `SymplecticGeometry.CircleMFSet.chainsPrismHomotopy_hom`: the components of the prism homotopy
+  are the prism operator.
 
 ## References
 
@@ -999,6 +1022,97 @@ theorem chains_d_chainsPrism_chainsLof_tmul_of_degree_zero
   exact h
 
 end PrismOperator
+
+/-! ### The prism homotopy -/
+
+section Homotopy
+
+open scoped TensorProduct
+
+/-- **The end of the prism at `0` on a generator**: the map of equivariant chains of
+`CircleMFSet.prismι₀ hE` sends `r` times the standard generator of the summand of a generator `g`
+to `r` times the standard generator of the summand of the generator
+`prismFaceGenerator hE g (Fin.last _)` over the last face between the staircase simplices
+(`CircleMFSet.prismFaceGenerator_last`). -/
+theorem chainsPushforward_prismι₀_f_chainsLof_tmul (R : Type*) [CommRing R] {n : ℕ}
+    (g : ((simplicialPL hE).equivariantFamily X).Generator n) (r : R) :
+    ((chainsPushforward X R (prismι₀ hE)).f n).hom
+        (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
+      MFSet.Family.chainsLof R (prismFaceGenerator hE g (Fin.last _))
+        (r ⊗ₜ stdSimplexOrientation ⊤) := by
+  have hstd (i : (simplicialPL hE).base.ι) (h) :
+      Iso.orientationEquiv ((Hom.base (prismι₀ hE)).iso i) h (stdSimplexOrientation ⊤) =
+        stdSimplexOrientation ⊤ :=
+    LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id
+      (X := simplex.{0} i.1.down) (prismι₀_base_iso hE i) h) _
+  rw [← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
+    LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap, hstd, prismFaceGenerator_last]
+
+variable (X : Type) [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul Circle X]
+  (R : Type) [CommRing R]
+
+/-- **The other end of the prism on a generator.** With `ρ` the chain map
+`CircleMFSet.simplicialPLToSingular hE X R` followed by the inverse of
+`CircleMFSet.simplicialChainsIso hE X R`, the composite of `ρ` and the map of equivariant chains
+of `simplicialToSimplicialPL hE ≫ prismι₁ hE` sends `r` times the standard generator of the
+summand of a generator `g` to `r` times the standard generator of the summand of the generator
+`prismFaceGenerator hE g 0` over the `0`-th face between the staircase simplices. -/
+theorem simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmul {n : ℕ}
+    (g : ((simplicialPL hE).equivariantFamily X).Generator n) (r : R) :
+    ((simplicialPLToSingular hE X R ≫ (simplicialChainsIso hE X R).inv ≫
+        chainsPushforward X R (simplicialToSimplicialPL hE ≫ prismι₁ hE)).f n).hom
+        (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
+      MFSet.Family.chainsLof R (prismFaceGenerator hE g 0) (r ⊗ₜ stdSimplexOrientation ⊤) := by
+  obtain ⟨x, hx⟩ := exists_simplicial_orbitMap_eq hE g.val
+  -- The isomorphisms of cells of both morphisms are identities (`simplicialToSimplicialPLBase_iso`,
+  -- `prismι₁_base_iso`), so that of their composite is `𝟙 ≫ 𝟙`; these lemmas cannot be rewritten
+  -- with, since the type of the isomorphism depends on the index.
+  have hstd (i : (simplicial hE).base.ι) (h) :
+      Iso.orientationEquiv ((Hom.base (simplicialToSimplicialPL hE ≫ prismι₁ hE)).iso i) h
+        (stdSimplexOrientation ⊤) = stdSimplexOrientation ⊤ :=
+    LinearEquiv.congr_fun (Iso.orientationEquiv_of_eq_id (X := simplex.{0} i.1.down)
+      ((MFSet.comp_iso _ _ i).trans (Category.comp_id _)) h) _
+  rw [← Category.assoc, HomologicalComplex.comp_f, ModuleCat.hom_comp, LinearMap.comp_apply,
+    simplicialPLToSingular_comp_simplicialChainsIso_inv_f_chainsLof_tmul hE X R g _ x hx,
+    ← LinearMap.comp_apply, chainsPushforward_f_chainsLof, LinearMap.comp_apply,
+    LinearMap.baseChange_tmul, LinearEquiv.coe_toLinearMap, hstd, prismFaceGenerator_zero hE g x hx]
+
+/-- **The prism homotopy.** With `ρ` the chain map `CircleMFSet.simplicialPLToSingular hE X R`
+followed by the inverse of `CircleMFSet.simplicialChainsIso hE X R`, the prism operator
+`CircleMFSet.chainsPrism` is a chain homotopy, on the equivariant chains of `simplicialPL hE` on
+`X` over `R`, from `ρ` followed by the map of chains of
+`simplicialToSimplicialPL hE ≫ prismι₁ hE` to the map of chains of the end `prismι₀ hE`
+(`CircleMFSet.chainsPrismHomotopy_hom`). This is the relation `∂P + P∂ = g♯ - f♯` of the prism
+operator of singular homology [Hatcher2002, §2.1, proof of Theorem 2.10]: the components
+are the prism operator, which satisfies the boundary formula
+(`CircleMFSet.chains_d_chainsPrism_add_chainsPrism_d_chainsLof_tmul`). -/
+def chainsPrismHomotopy :
+    Homotopy (simplicialPLToSingular hE X R ≫ (simplicialChainsIso hE X R).inv ≫
+        chainsPushforward X R (simplicialToSimplicialPL hE ≫ prismι₁ hE))
+      (chainsPushforward X R (prismι₀ hE)) :=
+  Homotopy.equivSubZero.symm <| Homotopy.mkChainComplex _ (chainsPrism hE X R)
+    (simplicialPL_chains_hom_ext hE fun g r => by
+      rw [HomologicalComplex.sub_f_apply, ModuleCat.hom_sub, LinearMap.sub_apply,
+        simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmul,
+        chainsPushforward_prismι₀_f_chainsLof_tmul, ModuleCat.hom_comp, LinearMap.comp_apply,
+        chains_d_chainsPrism_chainsLof_tmul_of_degree_zero])
+    fun n => simplicialPL_chains_hom_ext hE fun g r => by
+      rw [HomologicalComplex.sub_f_apply, ModuleCat.hom_sub, LinearMap.sub_apply,
+        simplicialPLToSingular_comp_chainsPushforward_prismι₁_f_chainsLof_tmul,
+        chainsPushforward_prismι₀_f_chainsLof_tmul, ModuleCat.hom_add, LinearMap.add_apply,
+        ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_comp, LinearMap.comp_apply]
+      exact (chains_d_chainsPrism_add_chainsPrism_d_chainsLof_tmul hE X R g r).symm.trans
+        (add_comm _ _)
+
+/-- The prism homotopy from degree `n` to degree `n + 1` is the prism operator
+`CircleMFSet.chainsPrism hE X R n`. -/
+@[simp]
+theorem chainsPrismHomotopy_hom (n : ℕ) :
+    (chainsPrismHomotopy hE X R).hom n (n + 1) = chainsPrism hE X R n := by
+  simp only [chainsPrismHomotopy, Homotopy.equivSubZero, Equiv.coe_fn_symm_mk,
+    Homotopy.mkChainComplex_hom_succ]
+
+end Homotopy
 
 end SymplecticGeometry.CircleMFSet
 

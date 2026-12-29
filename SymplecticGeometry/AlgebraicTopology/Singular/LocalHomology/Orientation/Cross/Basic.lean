@@ -315,13 +315,9 @@ theorem localHomologyCrossAt_comp_localHomologyMap_prodSwap (x : X) (y : Y) (p q
           (S := {(x, y)}) (T := {(y, x)})
           (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) n =
       ((-1 : ℤ) ^ (p * q)) • ((β_ _ _).hom ≫ localHomologyCrossAt y x q p n (by omega)) := by
-  -- The multiplication of `ULift ℤ` is commutative.
-  have hμ : (β_ (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ))).hom ≫
-      (ModuleCat.uliftTensorSelfIso ℤ).hom = (ModuleCat.uliftTensorSelfIso ℤ).hom := by
-    rw [← ModuleCat.mul_ulift]
-    exact IsCommMonObj.mul_comm _
   simp only [localHomologyCrossAt_eq_localHomologyMulCrossAt]
-  exact localHomologyMulCrossAt_comp_localHomologyMap_prodSwap _ hμ x y p q n h
+  exact localHomologyMulCrossAt_comp_localHomologyMap_prodSwap _
+    (ModuleCat.braiding_uliftTensorSelfIso_hom ℤ) x y p q n h
 
 end Cross
 

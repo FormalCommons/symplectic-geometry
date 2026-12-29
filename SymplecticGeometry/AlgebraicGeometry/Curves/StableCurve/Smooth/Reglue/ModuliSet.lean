@@ -43,9 +43,9 @@ Every `w₀ ≠ 0` on `v` is at the flag point of a branch on `v`, at a mark of 
 special points of `v` (`TreeCurve.exists_flagPoint_or_exists_mark_or_notMem_specialPoints`). The
 cross ratios, the thick domain and the nodes that stay do not change when `w` is rescaled
 (`TreeCurve.reglueMoveCrossRatios_smul`), so by compactness of the unit sphere one neighbourhood
-serves for every `w ≠ 0` (`eventually_forall_ne_zero_of_forall_eventually`); there are finitely
-many components, and the cross ratios do not depend on the point on which the tree with the new
-mark is built (`TreeCurve.reglueMoveCrossRatios_congr`).
+serves for every `w ≠ 0` (`eventually_forall_ne_zero_of_forall_eventually_of_ne_zero`); there
+are finitely many components, and the cross ratios do not depend on the point on which the tree
+with the new mark is built (`TreeCurve.reglueMoveCrossRatios_congr`).
 
 ## Main results
 
@@ -173,11 +173,9 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet (hC : C.IsStable)
       ∀ w : Fin 2 → ℂ, w ≠ 0 → w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v →
         ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
         C.reglueMoveCrossRatios (hz v) y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M)) :=
-    eventually_forall_ne_zero_of_forall_eventually (fun p w c hc h hwT hns ↦ by
-        have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hc.ne'
-        rw [← Complex.coe_smul] at h
-        rw [← C.reglueMoveCrossRatios_smul (hz v) y Z p.1.1 p.1.2 p.2 w hc']
-        exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc').1 hns))
+    eventually_forall_ne_zero_of_forall_eventually_of_ne_zero (fun p w c hc h hwT hns ↦ by
+        rw [← C.reglueMoveCrossRatios_smul (hz v) y Z p.1.1 p.1.2 p.2 w hc]
+        exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc).1 hns))
       fun w₀ hw₀ ↦ C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_ne_zero y hy hZ (hz v) hC
         hdet hyC hw₀
   filter_upwards [eventually_all.2 hS] with p hp v w hw hwT hns z' hz'
