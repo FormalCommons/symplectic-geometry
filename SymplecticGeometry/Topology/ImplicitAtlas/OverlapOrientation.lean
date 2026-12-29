@@ -11,7 +11,6 @@ public import SymplecticGeometry.Topology.Sheaves.Equivariant.Restrict.Basic
 public import SymplecticGeometry.Algebra.Group.Pi.Finset
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Quotient
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
-import TauCeti.CategoryTheory.ConcreteCategory.Basic
 import TauCeti.CategoryTheory.Thin
 
 /-!
@@ -525,10 +524,11 @@ section over `f⁻¹ V` of the restriction of `chartOrientationSheaf 𝒜 k J` t
 `Γ_J`-invariant section over `q_J⁻¹ (f⁻¹ V)` of the restriction of
 `𝓕_J = o_(X_J^reg) ⊗ o_(E_J)^∨` to `φ_J⁻¹ U_J`, through
 `SymplecticGeometry.EquivariantStructure.sheafRestrictInvariantPushforwardIso`. It is obtained
-from the `Γ_I`-invariant section `s̃` of `𝓕_I` over `φ_I⁻¹ V` that `s` is, by restricting `s̃` to
-`φ_I⁻¹ U_I` (the unit of the inclusion, then the restriction to `q_I⁻¹ V`), pulling it back along
-`p = regZeroSetOverlapHom h`, restricting it along `p⁻¹ (q_I⁻¹ V) = q_J⁻¹ (f⁻¹ V)`, and applying
-the inverse of `regZeroSetOverlapOrientationIso h`. -/
+from the `Γ_I`-invariant section `s̃` of `𝓕_I` over `φ_I⁻¹ V` that `s` is (read through
+`chartOrientationSheafObjEquiv`), by restricting `s̃` to `φ_I⁻¹ U_I` (the unit of the inclusion,
+then the restriction to `q_I⁻¹ V`), pulling it back along `p = regZeroSetOverlapHom h`,
+restricting it along `p⁻¹ (q_I⁻¹ V) = q_J⁻¹ (f⁻¹ V)`, and applying the inverse of
+`regZeroSetOverlapOrientationIso h`. -/
 theorem coe_invariantPushforwardObjEquiv_chartOrientationSheafIso_hom_app_apply {I J : Finset A}
     (h : I ⊆ J) (V : Opens (𝒜.footprintInter I J))
     (s : ((𝒜.footprintInter I J).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)).obj.obj
@@ -588,14 +588,11 @@ theorem coe_invariantPushforwardObjEquiv_chartOrientationSheafIso_hom_app_apply 
                 (𝒜.regZeroSetTwistedOrientationSheaf k I)).app
                 (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj
                   ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V)))
-                ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
-                  (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) _
+                (𝒜.chartOrientationSheafObjEquiv k I _
                   (eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
-                    ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforward
-                      (ofHom (𝒜.regZeroSetFootprint I))
-                      (𝒜.regZeroSetFootprint_restrictAction I)) V)
-                    (((𝒜.footprintInter I J).sheafRestrict.map
-                      (eqToHom (𝒜.chartOrientationSheaf_def k I))).hom.app (op V) s))))))) := by
+                    (𝒜.chartOrientationSheaf k I) V) s)))))) := by
+  rw [chartOrientationSheafObjEquiv_apply,
+    ← Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply]
   have := congrArg (fun φ ↦ φ.hom.app (op V) s)
     (𝒜.chartOrientationSheafIso_hom_comp_pushforward_map k h)
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
@@ -609,8 +606,8 @@ in `U_I = footprintInter I J`, `s` a section over `V` of the restriction of
 `chartOrientationSheaf 𝒜 k I` to `U_I`, and `t` its image under `chartOrientationSheafIso h`, a
 section over `f⁻¹ V` of the restriction of `chartOrientationSheaf 𝒜 k J` to `U_J`. Let `s̃` and
 `t̃` be the `Γ_I`-invariant section of `𝓕_I` over `φ_I⁻¹ V` and the `Γ_J`-invariant section of
-`𝓕_J` over `φ_J⁻¹ (f⁻¹ V)` that `s` and `t` are (through
-`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`). Let `z` be a point of
+`𝓕_J` over `φ_J⁻¹ (f⁻¹ V)` that `s` and `t` are, read as sections of the chart sheaves over the
+images of `V` and `f⁻¹ V` through `chartOrientationSheafObjEquiv`. Let `z` be a point of
 `W_IJ = regZeroSetSlice h` whose footprint lies in `V`, and `w : W_IJ → Z_J`, `ψ : W_IJ → Z_I` the
 inclusion and the footprint map. Then the map on the stalks at `z` of
 `regZeroSetSliceOrientationIso h : w^* 𝓕_J ≅ ψ^* 𝓕_I` sends the germ of `t̃` at `w z`, moved to
@@ -633,18 +630,12 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
             ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
               ((Opens.map (𝒜.footprintInterIso I J).hom).obj V)))
           (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z) hz
-          ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
-            (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
+          (𝒜.chartOrientationSheafObjEquiv k J _
             (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
-              ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforward
-                (ofHom (𝒜.regZeroSetFootprint J))
-                (𝒜.regZeroSetFootprint_restrictAction J))
-              ((Opens.map (𝒜.footprintInterIso I J).hom).obj V))
-              (((𝒜.footprintInter J I).sheafRestrict.map
-                (eqToHom (𝒜.chartOrientationSheaf_def k J))).hom.app _
-                ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
-                  ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J))
-                  V).hom ((𝒜.chartOrientationSheafIso k h).hom.hom.app (op V) s))))).val)) =
+              (𝒜.chartOrientationSheaf k J) ((Opens.map (𝒜.footprintInterIso I J).hom).obj V))
+              ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
+                ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J))
+                V).hom ((𝒜.chartOrientationSheafIso k h).hom.hom.app (op V) s)))).val)) =
       (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint h))
         (𝒜.regZeroSetTwistedOrientationSheaf k I) z).hom
         (Presheaf.germ (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I))
@@ -652,14 +643,9 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
             ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V))
           (ofHom (𝒜.regZeroSetSliceFootprint h) z)
           (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz)
-          ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
-            (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) _
+          (𝒜.chartOrientationSheafObjEquiv k I _
             (eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
-              ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforward
-                (ofHom (𝒜.regZeroSetFootprint I))
-                (𝒜.regZeroSetFootprint_restrictAction I)) V)
-              (((𝒜.footprintInter I J).sheafRestrict.map
-                (eqToHom (𝒜.chartOrientationSheaf_def k I))).hom.app (op V) s))).val) := by
+              (𝒜.chartOrientationSheaf k I) V) s)).val) := by
   -- `z` is the image of the point `z'` of `φ_J⁻¹ U_J` with the same underlying point
   obtain ⟨z', rfl⟩ := 𝒜.surjective_regZeroSetOverlapInclusion h z
   obtain ⟨a, ha, hae⟩ := id hz
@@ -681,7 +667,9 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
     ConcreteCategory.comp_apply, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
     ConcreteCategory.comp_apply] at hsec
   open EquivariantStructure in
-  rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply] at hsec
+  rw [coe_invariantPushforwardObjEquiv_sheafRestrictInvariantPushforwardIso_hom_app_apply,
+    Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_map_hom_app_apply,
+    ← chartOrientationSheafObjEquiv_apply] at hsec
   -- the stalk form of `regZeroSetOverlapOrientationIso h`, at the germ of `t̃`
   have key :=
     𝒜.stalkPullbackIso_hom_comp_stalkFunctor_map_regZeroSetOverlapOrientationIso_hom_apply k h z'
@@ -692,18 +680,12 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
       (ofHom (ContinuousMap.subtypeVal ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
         (𝒜.footprintInter J I) : Set (𝒜.regZeroSet J))) z')
       (Opens.mem_map.1 (Opens.map_restrictPreimage_obj_le _ _ _ hzq))
-      ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
-        (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
+      (𝒜.chartOrientationSheafObjEquiv k J _
         (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
-          ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforward
-            (ofHom (𝒜.regZeroSetFootprint J))
-            (𝒜.regZeroSetFootprint_restrictAction J))
-          ((Opens.map (𝒜.footprintInterIso I J).hom).obj V))
-          (((𝒜.footprintInter J I).sheafRestrict.map
-            (eqToHom (𝒜.chartOrientationSheaf_def k J))).hom.app _
-            ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
-              ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J))
-              V).hom ((𝒜.chartOrientationSheafIso k h).hom.hom.app (op V) s))))).val)
+          (𝒜.chartOrientationSheaf k J) ((Opens.map (𝒜.footprintInterIso I J).hom).obj V))
+          ((Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso I J).hom
+            ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J))
+            V).hom ((𝒜.chartOrientationSheafIso k h).hom.hom.app (op V) s)))).val)
   -- `regZeroSetOverlapOrientationIso h` followed by its inverse, on sections
   have hΩ : ∀ U x, (𝒜.regZeroSetOverlapOrientationIso k h).hom.hom.app U
       ((𝒜.regZeroSetOverlapOrientationIso k h).inv.hom.app U x) = x := fun U x ↦
@@ -1013,7 +995,6 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
             (eqToHom (U.sheafRestrict_obj_obj_obj' ((Sheaf.pushforward _
               (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
                 (𝒜.chartOrientationSheaf k I)) D) s))).val) := by
-  rw [chartOrientationSheafObjEquiv_apply, chartOrientationSheafObjEquiv_apply]
   have hz₀ : ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) z ∈
       (Opens.map (ofHom (𝒜.regZeroSetFootprint J))).obj
         ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.obj
@@ -1039,33 +1020,17 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_hom_germ_chartOrientation
   rw [← Presheaf.germ_res_apply' _ ((Opens.map (ofHom (𝒜.regZeroSetFootprint J))).op.map
       (eqToHom (𝒜.functor_obj_map_obj_footprintInterIso
             ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D).trans hUI)).symm).op) _ hz,
-    ← EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply] at key
+    ← coe_chartOrientationSheafObjEquiv_map_apply] at key
   rw [← Presheaf.germ_res_apply' _ ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).op.map
       (eqToHom (𝒜.functor_obj_map_obj_footprintInter
             ((U.coe_isOpenEmbedding_ofHomVal_functor_obj_subset D).trans hUJ))).op) _
       (𝒜.ofHom_regZeroSetSliceFootprint_apply_mem h hz₀),
-    ← EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply]
+    ← coe_chartOrientationSheafObjEquiv_map_apply]
   convert key using 5
   · rw [chartOrientationSheafRestrictIso_hom_hom_app]
-    simp only [ConcreteCategory.comp_apply, ObjectProperty.eqToHom_hom, eqToHom_app, eqToHom_map,
-      Sheaf.pushforwardObjObjIso_hom_def]
-    congr 1
-    apply eq_of_heq
-    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine Functor.map_apply_heq_of_eq (congrArg (·.obj) (𝒜.chartOrientationSheaf_def k J)) _ ?_
-    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine HEq.symm ?_
-    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    exact heq_of_eq (ConcreteCategory.id_apply _)
-  · simp only [ConcreteCategory.comp_apply, ObjectProperty.eqToHom_hom, eqToHom_app, eqToHom_map]
-    apply eq_of_heq
-    refine HEq.symm ?_
-    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine Functor.map_apply_heq_of_eq (congrArg (·.obj) (𝒜.chartOrientationSheaf_def k I)) _ ?_
-    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    refine HEq.symm ?_
-    repeat refine (TauCeti.eqToHom_apply_heq _ _).trans ?_
-    rfl
+    simp only [ConcreteCategory.comp_apply, Sheaf.pushforwardObjObjIso_hom_eq_eqToHom,
+      eqToHom_eqToHom_apply, eqToHom_apply_self]
+  · simp only [ConcreteCategory.comp_apply, eqToHom_eqToHom_apply, eqToHom_apply_self]
 
 /-- **Compatible global sections correspond under the comparison on an open `U ⊆ V_I ∩ V_J`.**
 Let `t_I` and `t_J` be global sections of `chartOrientationSheaf 𝒜 k I` and
