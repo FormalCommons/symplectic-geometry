@@ -47,12 +47,12 @@ below it.
 
 ## Main results
 
+* `TauCeti.IsRootedForest.of_finite_of_wellFounded`: on a finite type, a parent map whose child
+  relation is well founded is a rooted forest.
 * `TauCeti.IsAncestor.map`: a map that respects the parents respects ancestors.
 * `TauCeti.IsAncestor.total`: the ancestors of a vertex form a chain, since each vertex has at
   most one parent (Mathlib's `Relation.ReflTransGen.total_of_right_unique`).
 * `TauCeti.IsAncestor.eq_of_parent_eq_none`: a vertex without a parent is its only ancestor.
-* `TauCeti.IsRootedForest.of_finite_of_wellFounded`: on a finite type, a parent map whose child
-  relation is well founded is a rooted forest.
 * `SymplecticGeometry.exists_isAncestor_parent_eq_none`: on a finite type, under a well-founded
   child relation, every vertex has an ancestor without a parent.
 * `SymplecticGeometry.isAncestor_of_forall_parent_eq_none_imp_eq`: on a finite type, under a
@@ -91,6 +91,20 @@ namespace TauCeti
 
 variable {V W : Type*} {parent : V → Option V} {u u' v : V}
 
+/-- **A finite forest without cycles is a rooted forest.** On a finite type, if the relation "`i`
+is a child of `j`" given by `parent` is well founded, then `parent` is a rooted forest in the sense
+of Tau Ceti's `TauCeti.IsRootedForest`. -/
+theorem IsRootedForest.of_finite_of_wellFounded [Finite V]
+    (h : WellFounded fun i j ↦ parent i = some j) : IsRootedForest parent := by
+  refine (isRootedForest_iff_wellFounded (p := parent)).2 ?_
+  -- On a finite type, the transitive closure of the parent relation has no cycle, since a cycle
+  -- of parents would be one of children.
+  have : IsTrans V (Relation.TransGen fun u v ↦ parent v = some u) := ⟨fun _ _ _ ↦ .trans⟩
+  have : Std.Irrefl (Relation.TransGen fun u v ↦ parent v = some u) :=
+    ⟨fun v hv ↦ h.transGen.irrefl.irrefl v (Relation.transGen_swap.1 hv)⟩
+  exact (Finite.wellFounded_of_trans_of_irrefl (Relation.TransGen fun u v ↦ parent v = some u)).mono
+    fun _ _ h ↦ .single h
+
 /-- A map that sends the parent of each vertex to the parent of its image sends ancestors to
 ancestors. -/
 theorem IsAncestor.map {parent' : W → Option W} (f : V → W)
@@ -115,20 +129,6 @@ theorem IsAncestor.eq_of_parent_eq_none (h : IsAncestor parent u v) (hv : parent
     u = v := by
   rcases isAncestor_iff_eq_or_exists.1 h with h | ⟨p, hp, -⟩
   exacts [h, by simp [hv] at hp]
-
-/-- **A finite forest without cycles is a rooted forest.** On a finite type, if the relation "`i`
-is a child of `j`" given by `parent` is well founded, then `parent` is a rooted forest in the sense
-of Tau Ceti's `TauCeti.IsRootedForest`. -/
-theorem IsRootedForest.of_finite_of_wellFounded [Finite V]
-    (h : WellFounded fun i j ↦ parent i = some j) : IsRootedForest parent := by
-  refine (isRootedForest_iff_wellFounded (p := parent)).2 ?_
-  -- On a finite type, the transitive closure of the parent relation has no cycle, since a cycle
-  -- of parents would be one of children.
-  have : IsTrans V (Relation.TransGen fun u v ↦ parent v = some u) := ⟨fun _ _ _ ↦ .trans⟩
-  have : Std.Irrefl (Relation.TransGen fun u v ↦ parent v = some u) :=
-    ⟨fun v hv ↦ h.transGen.irrefl.irrefl v (Relation.transGen_swap.1 hv)⟩
-  exact (Finite.wellFounded_of_trans_of_irrefl (Relation.TransGen fun u v ↦ parent v = some u)).mono
-    fun _ _ h ↦ .single h
 
 end TauCeti
 
