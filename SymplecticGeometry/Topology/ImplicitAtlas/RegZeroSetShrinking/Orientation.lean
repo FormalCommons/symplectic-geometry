@@ -152,10 +152,8 @@ along the open embedding `j_I : Z'_I → Z_I` of `regZeroSetMap` of the sheaf
 of `regZeroSetTwistedOrientationPullbackIso` for `regLocusMap` and `regZeroSetMap`. -/
 def regZeroSetTwistedOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (S.regZeroSetMap I))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜'.regZeroSetOrientationSheaf k I) :=
+        (𝒜.regZeroSetTwistedOrientationSheaf k I) ≅
+      𝒜'.regZeroSetTwistedOrientationSheaf k I :=
   𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜' I)
     (S.ofHom_subtypeVal_comp_regLocusMap I) (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
 

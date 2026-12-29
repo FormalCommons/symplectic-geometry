@@ -245,10 +245,8 @@ sheaf `o_(X₁_I^reg) ⊗ o_(E_I)^∨` of `𝒜₁`: the case of
 `regZeroSetTwistedOrientationPullbackIso` for `regLocusInl` and `regZeroSetInl`. -/
 def regZeroSetInlTwistedOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I)) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜₁.regZeroSetOrientationSheaf k I) :=
+        ((𝒜₁.union 𝒜₂).regZeroSetTwistedOrientationSheaf k I) ≅
+      𝒜₁.regZeroSetTwistedOrientationSheaf k I :=
   𝒜₁.regZeroSetTwistedOrientationPullbackIso (𝒜₁.union 𝒜₂) k
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
     (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
@@ -282,10 +280,8 @@ sheaf `o_(X₂_I^reg) ⊗ o_(E_I)^∨` of `𝒜₂`: the case of
 `regZeroSetTwistedOrientationPullbackIso` for `regLocusInr` and `regZeroSetInr`. -/
 def regZeroSetInrTwistedOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I)) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜₂.regZeroSetOrientationSheaf k I) :=
+        ((𝒜₁.union 𝒜₂).regZeroSetTwistedOrientationSheaf k I) ≅
+      𝒜₂.regZeroSetTwistedOrientationSheaf k I :=
   𝒜₂.regZeroSetTwistedOrientationPullbackIso (𝒜₁.union 𝒜₂) k
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
     (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
