@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Blowup.Normalized.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.Remodel
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 import SymplecticGeometry.Geometry.Symplectic.Manifold.ComplexOrientation
+import TauCeti.Analysis.Complex.Euclidean.Finrank
 public import TauCeti.Geometry.Symplectic.Manifold.Orientation
 
 /-!
@@ -90,8 +91,7 @@ theorem isOrientationPreservingAt_euclideanChart :
       (complexManifoldOrientationOfFinrank (EuclideanSpace ℂ (Fin (n + 1)))
         (EuclideanSpace ℂ (Fin (n + 1))) (r := n) (by simp))
       hN.blowupChart.euclideanChart (remodelHomeomorph _ M p₀) := by
-  have hk : finrank ℝ (Fin (n + 1) → ℂ) = 2 * n + 1 + 1 := by
-    rw [Complex.finrank_real_pi, Fintype.card_fin]; ring
+  have hk := finrank_real_fin_succ_complex n
   set c := hN.blowupChart
   -- The centre, read through the re-modelled copy.
   set p := (remodelHomeomorph (EuclideanSpace.equiv (Fin (n + 1)) ℂ).toDiffeomorph.symm M).symm

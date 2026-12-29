@@ -18,6 +18,7 @@ import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Geometry.Manifold.ModelTransport.Homeomorph
 import SymplecticGeometry.Topology.Constructions.ULift
+import TauCeti.Analysis.Normed.Module.Ball.Homeomorph
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
@@ -728,10 +729,7 @@ theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
     have hpos (v : EuclideanSpace ℝ (Fin (m + 1))) :
         0 < halfSpaceFunctionalOrZero.{w} (m + 1)
           (ULift.up (OpenPartialHomeomorph.univBall c 1 v)) := by
-      have hv : OpenPartialHomeomorph.univBall c 1 v ∈ Metric.ball c 1 := by
-        rw [← OpenPartialHomeomorph.univBall_target c one_pos]
-        exact (OpenPartialHomeomorph.univBall c 1).map_source
-          (by rw [OpenPartialHomeomorph.univBall_source]; exact mem_univ v)
+      have hv := OpenPartialHomeomorph.univBall_mem_ball one_pos c v
       have h0 := (PiLp.norm_apply_le (OpenPartialHomeomorph.univBall c 1 v - c) 0).trans_lt
         (by rwa [← dist_eq_norm])
       simp only [halfSpaceFunctionalOrZero_succ, euclideanHalfSpaceFunctional_apply]
@@ -740,8 +738,7 @@ theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
       linarith [abs_lt.1 h0]
     exact key (fun v ↦ ULift.up (OpenPartialHomeomorph.univBall c 1 v))
       (Homeomorph.ulift.symm.isOpenEmbedding.comp
-        ((OpenPartialHomeomorph.univBall c 1).isOpenEmbedding
-          (OpenPartialHomeomorph.univBall_source c 1)))
+        (OpenPartialHomeomorph.isOpenEmbedding_univBall c 1))
       (fun v ↦ Or.inr (hpos v)) (fun v ↦ (hpos v).le)
 
 /-- A chart `e` with values in `ℝᵐ × G` gives a chart `c` with values in `HalfSpaceOrSelf m × G`,
