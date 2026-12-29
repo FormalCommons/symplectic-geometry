@@ -52,6 +52,10 @@ identity.
   family of spheres.
 * `SymplecticGeometry.Floer.hasSphereSum_sumElim_iff`: a sum over one family of spheres together
   with several more families, indexed by `ι ⊕ Σ k, α k`, splits into the sums over each family.
+* `SymplecticGeometry.Floer.HasSphereSum.sumElim`: sum identities for two families give one for
+  their disjoint union.
+* `SymplecticGeometry.Floer.hasSphereSum_sigma_subtype_sigma_subtype`: the sums over families
+  indexed by two nested subtypes, as double sums over filtered finsets.
 * `SymplecticGeometry.Floer.HasSphereSum.sum_energy`: the energies of the spheres add up to the
   value of `D` at the energy, which vanishes on constant maps
   (`TauCeti.SmoothTwoForm.energy_const`).
@@ -127,6 +131,20 @@ theorem hasSphereSum_sumElim_iff [Fintype ι] [Fintype κ] {α : κ → Type*} [
   simp only [hasSphereSum_iff, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
     Fintype.sum_sigma, Sigma.uncurry]
 
+/-- Every function on maps sums over the spheres of the families `V l`, for the `k` with `p k`
+and, for each of them, the `l` with `q k l`, to the sum over these `k` and `l` of its sums over
+the families `V l`. -/
+theorem hasSphereSum_sigma_subtype_sigma_subtype [Fintype κ] {ρ : Type*} [Fintype ρ]
+    {α : ρ → Type*} [∀ l, Fintype (α l)] {p : κ → Prop} [DecidablePred p] {q : κ → ρ → Prop}
+    [∀ k, DecidablePred (q k)] (V : (l : ρ) → α l → OnePoint ℂ → M) :
+    HasSphereSum.{u} (Sigma.uncurry fun k : {k // p k} ↦ Sigma.uncurry fun l : {l // q k l} ↦ V l)
+      fun f ↦ ∑ k with p k, ∑ l with q k l, ∑ j, f (V l j) := by
+  intro β _ f _
+  simp only [Fintype.sum_sigma, Sigma.uncurry]
+  rw [Finset.sum_subtype _ (fun _ ↦ Finset.mem_filter_univ _)]
+  exact Fintype.sum_congr _ _ fun k ↦
+    (Finset.sum_subtype _ (fun _ ↦ Finset.mem_filter_univ _) fun l ↦ ∑ j, f (V l j)).symm
+
 namespace HasSphereSum
 
 variable [Fintype ι] {U : ι → OnePoint ℂ → M}
@@ -142,6 +160,12 @@ the spheres `V`, and sums over `V` to `D f`, then it sums over `U` to `D f`. -/
 theorem trans [Fintype κ] {V : κ → OnePoint ℂ → M}
     (hUV : HasSphereSum.{u} U fun f ↦ ∑ y, f (V y)) (hV : HasSphereSum V D) : HasSphereSum U D :=
   fun f hf ↦ (hUV f hf).trans (hV f hf)
+
+/-- Sum identities for two families of spheres give one for their disjoint union. -/
+theorem sumElim [Fintype κ] {V : κ → OnePoint ℂ → M}
+    {D' : ∀ {β : Type u} [AddCommMonoid β], ((OnePoint ℂ → M) → β) → β} (hU : HasSphereSum U D)
+    (hV : HasSphereSum V D') : HasSphereSum (Sum.elim U V) fun f ↦ D f + D' f := fun f hf ↦ by
+  simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, hU f hf, hV f hf]
 
 /-- The energies of the spheres `U`, for any almost complex structures on `M` and on the sphere
 and any orientation of the sphere, add up to the value of `D` at the energy, since a constant map
