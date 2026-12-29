@@ -11,9 +11,9 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.B
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocallyConstant
 import SymplecticGeometry.CategoryTheory.Sites.LocallyConstant.Ihom
 import SymplecticGeometry.GroupTheory.GroupAction.Hom
-import SymplecticGeometry.LinearAlgebra.Span.Singleton
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
 import SymplecticGeometry.Topology.Sheaves.Equivariant.LocallyConstant
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 /-!
 # Local constancy and generators of the chart orientation sheaf
@@ -44,7 +44,7 @@ the atlas is locally orientable:
 Without local orientability, a section `t` of `𝓛_I` still freely generates its stalks when,
 read as an invariant section of `𝓕_I`, its germs span the stalks of `𝓕_I`
 (`bijective_smul_germ_chartOrientationSheaf`). Since the stalks of `𝓕_I` are free of rank one, a
-spanning germ is a free generator (`Submodule.bijective_smul_of_span_singleton_eq_top`); the
+spanning germ is a free generator (`LinearEquiv.bijective_toSpanSingleton_of_span_eq_top`); the
 stabilizers fix it, so act on the stalks of `𝓕_I` by the identity
 (`SymplecticGeometry.EquivariantStructure.stalkAction_eq_id_of_span_germ_eq_top`), and then the
 stalk of `𝓛_I` at `p z` is that of `𝓕_I` at `z`, with the same germ
@@ -70,8 +70,9 @@ Nothing is asked of the orders of the groups `Γ_α` in `k`.
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
   (implicit atlases with boundary), 4.1.1 (the orientation line of a real vector space), 4.1.2
   (locally orientable implicit atlases) and 4.1.3 (the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the
-  regular zeros of `s_I`, to which the virtual orientation sheaf pulls back), and Definition A.6.2
-  (the orientation sheaf of a manifold).
+  regular zeros of `s_I`, to which the virtual orientation sheaf pulls back), Definition A.6.2
+  (the orientation sheaf of a manifold), and the proof of Theorem 9.2.10 (generators of the chart
+  orientation sheaves from invariant sections over the regular zeros).
 -/
 
 public section
@@ -154,7 +155,8 @@ theorem bijective_smul_germ_chartOrientationSheaf
   -- upstairs, the stalk at `z` is free of rank one, so the spanning germ is a free generator
   obtain ⟨U, hzU, u, hu⟩ := (Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ _).1
     (isLocallyConstantIn_sheafCompose_ihom_regZeroSetOrientationSheaf k 𝒜 I) z
-  have hgen := Submodule.bijective_smul_of_span_singleton_eq_top (hu z hzU) (ht z hx)
+  have hgen := (LinearEquiv.ofBijective (LinearMap.toSpanSingleton k _ _) (hu z hzU)).symm
+    |>.bijective_toSpanSingleton_of_span_eq_top (ht z hx)
   -- the stabilizer of `z` fixes the spanning germ of an invariant section, so acts trivially
   have hstab {g : (α : I) → Γ α}
       (hg : restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
