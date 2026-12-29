@@ -330,8 +330,8 @@ theorem continuousWithinAt_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
   ((C.continuous_extendBubbleNode f continuous_fst.fst.fst continuous_const
     continuous_const).continuousWithinAt.prodMk
       (C.continuousWithinAt_bubbleNodeGluing hv hp h₁)).prodMk
-    ((C.continuous_reglueMoveParams y).comp
-      (continuous_fst.prodMk continuous_const)).snd.continuousWithinAt
+    ((C.continuous_elim_reglueMarks y).comp
+      (continuous_fst.snd.prodMk continuous_const)).continuousWithinAt
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 include hZ in
