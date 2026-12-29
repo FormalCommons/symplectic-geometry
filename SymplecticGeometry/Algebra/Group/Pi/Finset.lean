@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Algebra.Group.Pi.Finset
-import SymplecticGeometry.Data.Finset.Pi
+import TauCeti.Data.Finset.Pi
 
 /-!
 # Restricting products of monoids to a smaller finset
@@ -19,7 +19,7 @@ the projection `Γ_J → Γ_I` for `I ⊆ J`.
 ## Main results
 
 * `Finset.surjective_restrict₂MonoidHom`: the restriction homomorphism is onto, from
-  `Finset.surjective_restrict₂`, since every monoid is nonempty.
+  `Finset.restrict₂_surjective`, since every monoid is nonempty.
 
 ## References
 
@@ -40,7 +40,7 @@ monoids `π i` over `t` to that over `s` is onto. -/]
 theorem surjective_restrict₂MonoidHom (h : s ⊆ t) :
     Function.Surjective (restrict₂MonoidHom π h) := by
   rw [coe_restrict₂MonoidHom]
-  exact surjective_restrict₂ h
+  exact restrict₂_surjective h
 
 end Finset
 

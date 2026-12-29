@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import SymplecticGeometry.Data.Set.Function
+import TauCeti.Data.Set.UnionLift
 import TauCeti.Geometry.Manifold.Immersion.Basic
 
 /-!
@@ -65,14 +66,9 @@ theorem exists_eqOn_Iic_tendsto_cocompact (hT : Monotone T) (hT' : Tendsto T atT
     ∃ δ : SmoothEmbedding 𝓘(ℝ) I n ℝ M, (∀ j, EqOn δ (γ j) (Iic (T j))) ∧
       (∀ j, MapsTo δ (Ici (T j)) (K j)ᶜ) ∧ Tendsto δ atTop (cocompact M) := by
   have hex (t : ℝ) : ∃ k, t < T k := (hT'.eventually_gt_atTop t).exists
-  let N (t : ℝ) : ℕ := (hex t).choose
-  let f (t : ℝ) : M := γ (N t) t
   have hS : Monotone fun j ↦ Iic (T j) := fun _ _ h ↦ Iic_subset_Iic.2 (hT h)
-  have hf {k : ℕ} {t : ℝ} (ht : t ≤ T k) : f t = γ k t := by
-    have hN : t ≤ T (N t) := (hex t).choose_spec.le
-    rcases le_total (N t) k with h | h
-    · exact (eqOn_of_eqOn_succ (f := (γ ·)) hS hγ h hN).symm
-    · exact eqOn_of_eqOn_succ (f := (γ ·)) hS hγ h ht
+  obtain ⟨f, hf'⟩ := TauCeti.exists_forall_eqOn_of_monotone (u := fun j ↦ ⇑(γ j)) hS hγ
+  have hf {k : ℕ} {t : ℝ} (ht : t ≤ T k) : f t = γ k t := hf' k ht
   have hfK {j : ℕ} {t : ℝ} (ht : T j ≤ t) : f t ∉ K j := by
     obtain ⟨k, hk⟩ := (hT'.eventually_ge_atTop t).exists_forall_of_atTop
     have htk := hk (max k (j + 1)) (le_max_left _ _)
