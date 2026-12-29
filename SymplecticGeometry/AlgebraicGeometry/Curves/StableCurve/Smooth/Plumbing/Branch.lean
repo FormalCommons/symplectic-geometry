@@ -91,7 +91,10 @@ This file goes on from there:
   continuous there is then continuous there, as the cross ratios are, within a set
   (`TreeCurve.continuousWithinAt_of_eventually_coe_eq_branchCrossRatios`) or not
   (`TreeCurve.continuousAt_of_eventually_coe_eq_branchCrossRatios`), since `Moduli L` has the
-  topology of a subspace.
+  topology of a subspace. For fixed `Z`, `σ` and `τ`, a finite cross ratio
+  `TreeCurve.branchCrossRatios` has an affine reading that is `C^n` in a `C^n` family of
+  coordinates of the marks (`TreeCurve.contDiffAt_affineChart_branchCrossRatios`), the quotient
+  of `TreeCurve.contDiff_crossRatioNum` by `TreeCurve.contDiff_crossRatioDen` near it.
 * on the tree `C.bubbleNode f` with a new sphere at the node `f` (`BubbleNode.lean`), extend `Z`
   by `1` and `!![0, 1; 1, 0]` and the node positions by `0` at the two branches on the new
   sphere, keep the gluing parameters of the other nodes, and give the two nodes of the new sphere
@@ -797,6 +800,32 @@ theorem branchCrossRatios_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin
       (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m
         (C.crossRatioComponent q) q : ℂ) :=
   (rfl)
+
+/-- **A finite cross ratio of the marks for the moved branch matrices is smooth in the marks.**
+For fixed `Z`, node positions `σ` and gluing parameters `τ`, and homogeneous coordinates `m x` of
+the marks that are `C^n` in `x` at every mark, if the cross ratio
+`C.branchCrossRatios Z σ τ (m x₁) q` is finite, then its affine reading is `C^n` in `x` at `x₁`:
+near `x₁` it is the quotient of the numerator by the denominator of the cross ratio, and the
+denominator does not vanish at `x₁`. -/
+theorem contDiffAt_affineChart_branchCrossRatios {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAlgebra 𝕜 ℂ] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {n : WithTop ℕ∞}
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) {m : E → L → Fin 2 → ℂ}
+    (hm : ∀ i, ContDiff 𝕜 n fun x ↦ m x i) {x₁ : E} (q : Fin 4 ↪ L)
+    (hq : C.branchCrossRatios Z σ τ (m x₁) q ≠ ∞) :
+    ContDiffAt 𝕜 n (fun x ↦ affineChart (C.branchCrossRatios Z σ τ (m x) q)) x₁ := by
+  simp only [branchCrossRatios_def] at hq ⊢
+  set B := C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ
+  have hN : ContDiff 𝕜 n fun x ↦ C.crossRatioNum B (m x) (C.crossRatioComponent q) q :=
+    C.contDiff_crossRatioNum B hm _ q
+  have hD : ContDiff 𝕜 n fun x ↦ C.crossRatioDen B (m x) (C.crossRatioComponent q) q :=
+    C.contDiff_crossRatioDen B hm _ q
+  refine (hN.contDiffAt.mul (hD.contDiffAt.inv
+    (ne_zero_of_coe_projDiv_coe_ne_infty hq))).congr_of_eventuallyEq ?_
+  filter_upwards [eventuallyEq_affineChart_coe_projDiv_coe
+    (f := fun x ↦ C.crossRatioNum B (m x) (C.crossRatioComponent q) q)
+    hD.continuous.continuousAt hq] with x hx
+  rw [hx, Pi.div_apply, div_eq_mul_inv, Pi.inv_apply]
 
 /-- **The moved branch matrices of a branch and of its reverse multiply to a nonzero scalar.**
 If the matrices `Z e` are invertible and no gluing parameter `τ f` vanishes, then for the moved
