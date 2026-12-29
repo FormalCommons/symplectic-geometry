@@ -1,0 +1,283 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
+public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
+import TauCeti.Topology.Constructions.Pi
+
+/-!
+# The positive part of a deformation space as a product
+
+Let `𝒜` be an implicit atlas with boundary and `I ⊆ J ⊆ B` finite sets of indices. Pardon's
+deformation space `D_(I,J,B)` (`TauCeti.ImplicitAtlas.Core.deformationSpace`) consists of the
+triples `(e, t, x) ∈ E_B × ℝ^B × X_J` with `t ≥ 0` vanishing off `I`, `s_α(x) = t_α e_α` for
+`α ∈ J`, and `ψ_SJ(x) ∈ X_S^reg` for `S = {α | t_α > 0}`.
+
+This file studies the open part `D⁺ ⊆ D_(I,J,B)` where `t_α > 0` for every `α ∈ I`
+(`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePos`, open by
+`TauCeti.ImplicitAtlasWithBoundary.isOpen_deformationSpacePos`). On `D⁺` the set `S` of positive
+indices is exactly `I`
+(`TauCeti.ImplicitAtlasWithBoundary.positiveIndices_eq_of_mem_deformationSpacePos`), so the
+conditions on `x` say that `s_(J ∖ I)(x) = 0` and `ψ_IJ(x) ∈ X_I^reg`: `x` lies in the slice
+`Y_IJ = regLocusSlice hIJ` of `X_J^reg` over `X_I^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.mem_regLocusSlice_of_mem_deformationSpacePos`; the
+regularity condition is moved from `S` to `I` by
+`TauCeti.ImplicitAtlas.Core.footprintMap_mem_regLocus_congr`). The equations at `α ∈ I` determine
+`e_α = t_α⁻¹ s_α(x)`, and the coordinates `e_α`, `α ∈ B ∖ I`, are free. Hence the homeomorphism
+
+  `D⁺ ≃ₜ ℝ_{>0}^I × E_(B ∖ I) × Y_IJ`,  `(e, t, x) ↦ (t|_I, e|_(B ∖ I), x)`
+
+(`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePosHomeomorph`). The action of `Γ_B` on
+`D_(I,J,B)` (`TauCeti.ImplicitAtlas.Core.deformationAction`) preserves `D⁺`
+(`TauCeti.ImplicitAtlasWithBoundary.smul_mem_deformationSpacePos`), and the homeomorphism
+intertwines it with the action of `Γ_B` that is trivial on `t`, given by the representations on
+`E_(B ∖ I)`, and given on `Y_IJ` through `Γ_B → Γ_J` by the action of `Γ_J` on `X_J^reg`
+(`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePosHomeomorph_smul`).
+
+This is the first step of the computation of the stalks of the virtual complexes on the slice
+`t|_I = 1` rather than, as Pardon does, by duality on `D_(I,J,B)` and the Künneth formula for the
+factor `ℝ_{>0}^I`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.2.1
+  (the deformation spaces) and the proof of Lemma 4.3.1 (the part where the parameters `t_α`,
+  `α ∈ I`, are positive, and the solution for `e_α` there).
+-/
+
+public section
+
+noncomputable section
+
+open Set Topology
+
+universe w
+
+namespace TauCeti.ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type*} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
+
+/-- Whether the footprint `ψ_SJ(x)` of a point `x ∈ Z_SJ` is regular depends only on the set `S`:
+for `S = I` it is regular exactly when `ψ_IJ(x)` is. -/
+theorem footprintMap_mem_regLocus_congr {S I J : Finset A} (hS : S ⊆ J) (hI : I ⊆ J)
+    {x : T J} (hxS : x ∈ kuranishiZeroSet 𝒜.kuranishi S J)
+    (hxI : x ∈ kuranishiZeroSet 𝒜.kuranishi I J) (h : S = I) :
+    𝒜.footprintMap hS ⟨x, hxS⟩ ∈ 𝒜.regLocus S ↔ 𝒜.footprintMap hI ⟨x, hxI⟩ ∈ 𝒜.regLocus I := by
+  subst h
+  rfl
+
+end TauCeti.ImplicitAtlas.Core
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open ImplicitAtlas ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- The positive part `D⁺` of the deformation space `D_(I,J,B)`, for `I ⊆ J ⊆ B`: the points
+`(e, t, x)` with `t_α > 0` for every `α ∈ I`. -/
+def deformationSpacePos {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    Set (𝒜.deformationSpace I hJB) :=
+  {p | ∀ α : I, 0 < p.val.2.1 ⟨α, hJB (hIJ α.property)⟩}
+
+variable {𝒜}
+
+@[simp]
+theorem mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    {p : 𝒜.deformationSpace I hJB} :
+    p ∈ 𝒜.deformationSpacePos hIJ hJB ↔ ∀ α : I, 0 < p.val.2.1 ⟨α, hJB (hIJ α.property)⟩ :=
+  Iff.rfl
+
+variable (𝒜) in
+/-- The positive part `D⁺` is open in `D_(I,J,B)`. -/
+theorem isOpen_deformationSpacePos {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    IsOpen (𝒜.deformationSpacePos hIJ hJB) := by
+  simp only [deformationSpacePos, ofPred_forall]
+  exact isOpen_iInter_of_finite fun α ↦ isOpen_lt continuous_const (by fun_prop)
+
+/-- On the positive part `D⁺ ⊆ D_(I,J,B)`, the parameter `t` is positive exactly at the indices
+of `I`. -/
+theorem positiveIndices_eq_of_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} {p : 𝒜.deformationSpace I hJB} (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) :
+    positiveIndices p.val.2.1 = I := by
+  ext α
+  refine ⟨fun h ↦ ?_, fun h ↦ mem_positiveIndices.2 ⟨_, hp ⟨α, h⟩⟩⟩
+  obtain ⟨hB, hpos⟩ := mem_positiveIndices.1 h
+  by_contra hI
+  exact hpos.ne' ((mem_deformationSpace.1 p.property).2.1 ⟨α, hB⟩ hI)
+
+/-- The point `x` of a point `(e, t, x)` of `D⁺` lies in the slice `regLocusSlice hIJ` of
+`X_J^reg` over `X_I^reg`. -/
+theorem mem_regLocusSlice_of_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} {p : 𝒜.deformationSpace I hJB} (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) :
+    (⟨p.val.2.2, mem_regLocus_of_mem_deformationSpace p.property⟩ : 𝒜.regLocus J) ∈
+      𝒜.regLocusSlice hIJ := by
+  obtain ⟨-, -, -, hS, hxS, hreg⟩ := mem_deformationSpace.1 p.property
+  have hxI := mem_kuranishiZeroSet_of_mem_deformationSpace (Finset.Subset.refl I) p.property
+  exact 𝒜.mem_regLocusSlice.2 ⟨hxI, (𝒜.footprintMap_mem_regLocus_congr hS hIJ hxS hxI
+    (positiveIndices_eq_of_mem_deformationSpacePos hp)).1 hreg⟩
+
+/-- The action of `Γ_B` on `D_(I,J,B)` preserves the positive part `D⁺`, since it does not change
+the parameter `t`. -/
+theorem smul_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) {p : 𝒜.deformationSpace I hJB}
+    (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) : g • p ∈ 𝒜.deformationSpacePos hIJ hJB := by
+  simpa [deformationSpace_smul_def] using hp
+
+/-- The obstruction coordinate `e ∈ E_B` of the point of `D⁺` with coordinates `(t, e', x)`:
+`t_α⁻¹ s_α(x)` for `α ∈ I`, and `e'_α` for `α ∈ B ∖ I`. -/
+private def extendObstruction {I J B : Finset A} (hIJ : I ⊆ J) (t : I → Ioi (0 : ℝ))
+    (e' : (α : ↥(B \ I)) → E α) (x : T J) (α : B) : E α :=
+  if h : α.val ∈ I then (t ⟨α, h⟩ : ℝ)⁻¹ • 𝒜.kuranishi J ⟨α, hIJ h⟩ x
+  else e' ⟨α, Finset.mem_sdiff.2 ⟨α.property, h⟩⟩
+
+private theorem extendObstruction_mem_deformationSpace {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (t : I → Ioi (0 : ℝ)) (e' : (α : ↥(B \ I)) → E α)
+    (x : 𝒜.regLocusSlice hIJ) :
+    (extendObstruction (𝒜 := 𝒜) (B := B) hIJ t e' x,
+      Finset.extendByZero₂ (π := fun _ ↦ ℝ) B (fun α ↦ (t α : ℝ)), (x : T J)) ∈
+        𝒜.deformationSpace I hJB := by
+  obtain ⟨hxI, hreg⟩ := 𝒜.mem_regLocusSlice.1 x.property
+  have hs : ∀ α : J, 𝒜.kuranishi J α (x : T J) =
+      Finset.extendByZero₂ (π := fun _ ↦ ℝ) B (fun α ↦ (t α : ℝ)) ⟨α, hJB α.property⟩ •
+        extendObstruction (𝒜 := 𝒜) hIJ t e' x ⟨α, hJB α.property⟩ := fun α ↦ by
+    by_cases hα : α.val ∈ I
+    · simp [extendObstruction, hα, smul_smul, (t _).property.out.ne']
+    · simpa [extendObstruction, hα] using mem_kuranishiZeroSet.1 hxI α hα
+  have hpos : positiveIndices (Finset.extendByZero₂ (π := fun _ ↦ ℝ) B fun α ↦ (t α : ℝ)) = I := by
+    ext α
+    simp only [mem_positiveIndices, Finset.extendByZero₂_pos_iff (π := fun _ ↦ ℝ)]
+    exact ⟨fun ⟨_, h, _⟩ ↦ h, fun h ↦ ⟨hJB (hIJ h), h, (t ⟨α, h⟩).property.out⟩⟩
+  exact mem_deformationSpace_of_footprintMap_mem hIJ hJB
+    (Finset.extendByZero₂_nonneg (π := fun _ ↦ ℝ) fun α ↦ (t α).property.out.le)
+    (fun _ h ↦ Finset.extendByZero₂_of_notMem _ _ h) hs
+    ((𝒜.footprintMap_mem_regLocus_congr _ hIJ _ hxI hpos).2 hreg)
+
+variable (𝒜) in
+/-- **The positive part of the deformation space is a product.** For `I ⊆ J ⊆ B`, the
+homeomorphism `D⁺ ≃ₜ ℝ_{>0}^I × E_(B ∖ I) × Y_IJ`, `(e, t, x) ↦ (t|_I, e|_(B ∖ I), x)`, onto the
+product with the slice `Y_IJ = regLocusSlice hIJ` of `X_J^reg` over `X_I^reg`. Its inverse sends
+`(t, e', x)` to the point with `e_α = t_α⁻¹ s_α(x)` for `α ∈ I`, `e_α = e'_α` for `α ∈ B ∖ I`,
+and parameter `t` extended by zero. -/
+def deformationSpacePosHomeomorph {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSpacePos hIJ hJB ≃ₜ
+      (I → Ioi (0 : ℝ)) × ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ where
+  toFun p :=
+    (fun α ↦ ⟨p.val.val.2.1 ⟨α, hJB (hIJ α.property)⟩, p.property α⟩,
+      Finset.restrict₂ Finset.sdiff_subset p.val.val.1,
+      ⟨_, mem_regLocusSlice_of_mem_deformationSpacePos p.property⟩)
+  invFun q :=
+    ⟨⟨_, extendObstruction_mem_deformationSpace hIJ hJB q.1 q.2.1 q.2.2⟩, fun α ↦ by
+      simpa using (q.1 α).property.out⟩
+  left_inv p := by
+    obtain ⟨⟨⟨e, t, x⟩, hp⟩, hpos⟩ := p
+    replace hp := mem_deformationSpace.1 hp
+    refine Subtype.ext (Subtype.ext (Prod.ext (funext fun α ↦ ?_) (Prod.ext ?_ rfl)))
+    · by_cases hα : α.val ∈ I
+      · have hs := hp.2.2.1 ⟨α, hIJ hα⟩
+        simp only at hs
+        simp only [extendObstruction, hα, ↓reduceDIte, hs, smul_smul]
+        rw [inv_mul_cancel₀ (hpos ⟨α, hα⟩).ne', one_smul]
+      · simp [extendObstruction, hα, Finset.restrict₂]
+    · exact Finset.extendByZero₂_restrict₂ (hIJ.trans hJB) hp.2.1
+  right_inv q := by
+    obtain ⟨t, e', x⟩ := q
+    refine Prod.ext (funext fun α ↦ Subtype.ext ?_) (Prod.ext (funext fun α ↦ ?_) rfl)
+    · simp
+    · simp [extendObstruction, (Finset.mem_sdiff.1 α.property).2]
+  continuous_toFun := by
+    have hp : Continuous fun p : 𝒜.deformationSpacePos hIJ hJB ↦ p.val.val :=
+      continuous_subtypeVal.comp continuous_subtypeVal
+    refine (continuous_pi fun α ↦ ?_).prodMk
+      (((Finset.continuous_restrict₂ _).comp hp.fst).prodMk ?_)
+    · exact ((continuous_apply _).comp hp.snd.fst).subtype_mk _
+    · exact (hp.snd.snd.subtype_mk _).subtype_mk _
+  continuous_invFun := by
+    have hx : Continuous fun q : (I → Ioi (0 : ℝ)) × ((α : ↥(B \ I)) → E α) ×
+        𝒜.regLocusSlice hIJ ↦ (q.2.2 : T J) :=
+      continuous_subtypeVal.comp (continuous_subtypeVal.comp continuous_snd.snd)
+    have ht : Continuous fun q : (I → Ioi (0 : ℝ)) × ((α : ↥(B \ I)) → E α) ×
+        𝒜.regLocusSlice hIJ ↦ fun α ↦ (q.1 α : ℝ) :=
+      continuous_pi fun α ↦ continuous_subtypeVal.comp ((continuous_apply α).comp continuous_fst)
+    refine ((Continuous.prodMk (continuous_pi fun α ↦ ?_)
+      (((Finset.continuous_extendByZero₂ (π := fun _ ↦ ℝ) B).comp ht).prodMk hx)).subtype_mk
+        _).subtype_mk _
+    unfold extendObstruction
+    by_cases hα : α.val ∈ I
+    · simp only [hα, ↓reduceDIte]
+      exact (((continuous_apply _).comp ht).inv₀ fun q ↦ (q.1 _).property.out.ne').smul
+        ((𝒜.continuous_kuranishi J _).comp hx)
+    · simp only [hα, ↓reduceDIte]
+      exact (continuous_apply _).comp continuous_snd.fst
+
+@[simp]
+theorem coe_deformationSpacePosHomeomorph_apply_fst {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} (p : 𝒜.deformationSpacePos hIJ hJB) (α : I) :
+    ((𝒜.deformationSpacePosHomeomorph hIJ hJB p).1 α : ℝ) =
+      p.val.val.2.1 ⟨α, hJB (hIJ α.property)⟩ :=
+  (rfl)
+
+@[simp]
+theorem deformationSpacePosHomeomorph_apply_snd_fst {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} (p : 𝒜.deformationSpacePos hIJ hJB) :
+    (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.1 =
+      Finset.restrict₂ Finset.sdiff_subset p.val.val.1 :=
+  (rfl)
+
+@[simp]
+theorem coe_deformationSpacePosHomeomorph_apply_snd_snd {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} (p : 𝒜.deformationSpacePos hIJ hJB) :
+    (((𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2 : 𝒜.regLocus J) : T J) = p.val.val.2.2 :=
+  (rfl)
+
+/-- The inverse of `deformationSpacePosHomeomorph`: the point `(e, t, x)` of `D⁺` with
+coordinates `(t', e', x)` has `e_α = t'_α⁻¹ s_α(x)` for `α ∈ I`, `e_α = e'_α` for `α ∈ B ∖ I`,
+and `t` the extension of `t'` by zero. -/
+theorem val_deformationSpacePosHomeomorph_symm_apply {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} (q : (I → Ioi (0 : ℝ)) × ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm q).val.val =
+      (fun α : B ↦ if h : α.val ∈ I then (q.1 ⟨α, h⟩ : ℝ)⁻¹ • 𝒜.kuranishi J ⟨α, hIJ h⟩ q.2.2
+          else q.2.1 ⟨α, Finset.mem_sdiff.2 ⟨α.property, h⟩⟩,
+        Finset.extendByZero₂ (π := fun _ ↦ ℝ) B (fun α ↦ (q.1 α : ℝ)), (q.2.2 : T J)) :=
+  (rfl)
+
+/-- **The product decomposition of `D⁺` is `Γ_B`-equivariant.** For `g ∈ Γ_B`, acting on
+`D_(I,J,B)` by `TauCeti.ImplicitAtlas.Core.deformationAction`, the coordinates of `g • p` are
+those of `p` with `t` unchanged, `g` acting on `E_(B ∖ I)` by the representations, and its
+restriction to `Γ_J` acting on the slice `regLocusSlice hIJ ⊆ X_J^reg`. -/
+theorem deformationSpacePosHomeomorph_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) (p : 𝒜.deformationSpacePos hIJ hJB) :
+    𝒜.deformationSpacePosHomeomorph hIJ hJB ⟨g • p.val, smul_mem_deformationSpacePos g p.property⟩ =
+      ((𝒜.deformationSpacePosHomeomorph hIJ hJB p).1,
+        ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
+          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g
+          (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.1,
+        ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2,
+          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _
+            (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2.2.property⟩) := by
+  refine Prod.ext (funext fun α ↦ Subtype.ext ?_) (Prod.ext (funext fun α ↦ ?_)
+    (Subtype.ext (Subtype.ext ?_)))
+  · simp [deformationSpace_smul_def]
+  · simp [deformationSpace_smul_def, Finset.restrict₂]
+  · simp [deformationSpace_smul_def]
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+end
