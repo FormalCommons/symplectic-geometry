@@ -96,8 +96,9 @@ section GromovTopology
 variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
   [TopologicalSpace H] {I : ModelWithCorners ℝ F H} [I.Boundaryless] {M P : Type}
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M] [NormedAddCommGroup P]
-  [NormedSpace ℝ P] {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ}
+  [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M] [TopologicalSpace P] {EP HP : Type}
+  [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP}
+  [ChartedSpace HP P] [IsManifold IP ∞ P] {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ}
   {β : secondHomology M}
 
 open CategoryTheory in
@@ -115,7 +116,7 @@ basis the sets `graphSet Jfam β c N`, indexed by a number `ℓ` of extra marks,
 distance, and no family of charts is chosen; here the universal curve is read through the chart
 `c`, and the graphs are compared in the Vietoris topology on compact subsets of `M × c.X`. -/
 theorem nhds_hasBasis_graph
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : IsUnfoldingCover 𝒰) (h𝒰' : HasTransitions 𝒰)
     (x : StableMap Jfam g n β) :
     (𝓝 (Groupoid.IsoClasses.mk x)).HasBasis

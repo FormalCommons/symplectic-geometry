@@ -111,7 +111,9 @@ restriction to `U ⊓ V`, the proof follows.
 * `TopCat.Sheaf.stalkPullbackIso_inv_naturality`: the inverse of the isomorphism is natural in
   `F`, and `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the same for the isomorphism. So the
   pullback of a morphism that is an isomorphism on the stalk at `f x` is one on the stalk at `x`
-  (`TopCat.Sheaf.isIso_stalkFunctor_map_pullback_map`).
+  (`TopCat.Sheaf.isIso_stalkFunctor_map_pullback_map`), and two morphisms with equal pullbacks
+  along `f` have equal maps on the stalk at `f x`
+  (`TopCat.Sheaf.stalkFunctor_map_eq_of_pullback_map_eq`).
 * `TopCat.Sheaf.stalkSpecializes_comp_stalkPullbackIso_inv`: the inverse of the isomorphism
   commutes with the maps `TopCat.Presheaf.stalkSpecializes` along a specialization `x ⤳ x'` and
   its image `f x ⤳ f x'`.
@@ -744,6 +746,16 @@ theorem stalkPullbackIso_hom_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
     germ_stalkPullbackIso_hom, Presheaf.stalkFunctor_map_germ,
     pullbackPushforwardUnit_naturality_app_assoc]
 
+/-- Two morphisms `α β : F ⟶ G` of sheaves on `Y` whose pullbacks along `f : X ⟶ Y` are equal
+induce equal maps on the stalks at every point `f x` of the range of `f`: through
+`stalkPullbackIso`, these are the maps of the pullbacks on the stalks at `x`
+(`stalkPullbackIso_hom_naturality`). -/
+theorem stalkFunctor_map_eq_of_pullback_map_eq (f : X ⟶ Y) {F G : Y.Sheaf A} {α β : F ⟶ G}
+    (h : (pullback A f).map α = (pullback A f).map β) (x : X) :
+    (Presheaf.stalkFunctor A (f x)).map α.hom = (Presheaf.stalkFunctor A (f x)).map β.hom := by
+  rw [← cancel_mono (stalkPullbackIso _ f G x).hom, stalkPullbackIso_hom_naturality,
+    stalkPullbackIso_hom_naturality, h]
+
 /-- The inverse of `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of
 sheaves on `Y`, it intertwines the map on stalks at `x` induced by `f^* α` with the map on
 stalks at `f x` induced by `α`. -/
@@ -922,8 +934,8 @@ theorem hom_ext_pushforward_of_pullback_map {Z : TopCat.{v}} {f : X ⟶ Y} (j : 
     g₁ = g₂ :=
   hom_ext_pushforward_of_stalkFunctor_map fun x ↦ by
     obtain ⟨z, hz⟩ := hj ⟨x, rfl⟩
-    rw [← hz, ← cancel_mono (stalkPullbackIso _ j _ z).hom, stalkPullbackIso_hom_naturality,
-      stalkPullbackIso_hom_naturality, h]
+    rw [← hz]
+    exact stalkFunctor_map_eq_of_pullback_map_eq j h z
 
 include FA CA in
 /-- The pullbacks along a family of continuous maps `q i : Z i ⟶ X` whose ranges cover `X` are
@@ -936,8 +948,7 @@ theorem jointlyFaithful_pullback {ι : Type*} {Z : ι → TopCat.{v}} (q : ∀ i
     JointlyFaithful fun i ↦ pullback A (q i) where
   map_injective {F G f g} h := hom_ext_of_stalkFunctor_map fun x ↦ by
     obtain ⟨i, z, rfl⟩ := hq x
-    rw [← cancel_mono (stalkPullbackIso _ (q i) G z).hom, stalkPullbackIso_hom_naturality,
-      stalkPullbackIso_hom_naturality, h i]
+    exact stalkFunctor_map_eq_of_pullback_map_eq (q i) (h i) z
 
 include FA CA in
 /-- The pullbacks along a family of continuous maps `q i : Z i ⟶ X` whose ranges cover `X`
@@ -951,13 +962,7 @@ theorem jointlyReflectIsomorphisms_pullback {ι : Type*} {Z : ι → TopCat.{v}}
   isIso {F G} f _ := by
     have (x : X) : IsIso ((Presheaf.stalkFunctor A x).map f.hom) := by
       obtain ⟨i, z, rfl⟩ := hq x
-      have e : (Presheaf.stalkFunctor A (q i z)).map f.hom =
-          (stalkPullbackIso _ (q i) F z).hom ≫
-            (Presheaf.stalkFunctor A z).map ((pullback A (q i)).map f).hom ≫
-              (stalkPullbackIso _ (q i) G z).inv := by
-        rw [← stalkPullbackIso_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
-      rw [e]
-      infer_instance
+      exact IsIso.of_isIso_fac_right (stalkPullbackIso_hom_naturality (q i) f z)
     exact Presheaf.isIso_of_stalkFunctor_map_iso f
 
 /-- The map on stalks at `x` of `eqToHom` between equal sheaves `F = G` is `eqToHom` of the induced

@@ -168,14 +168,12 @@ theorem chartOrientationSheafRestrictIso_trans {I J K : Finset A} (hIJ : I ⊆ J
   let z : TopCat.of (𝒜.regZeroSetSlice (hIJ.trans hJK)) := ⟨y, hIK⟩
   apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso _
     (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-      (𝒜.regZeroSetOrientationSheaf k K)) z).hom).1
+    (𝒜.regZeroSetTwistedOrientationSheaf k K) z).hom).1
   apply (ConcreteCategory.bijective_of_isIso ((Presheaf.stalkFunctor _ z).map
     ((sheafToPresheaf _ _).map (𝒜.regZeroSetSliceOrientationIso k (hIJ.trans hJK)).hom))).1
   apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso _
     (ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-      (𝒜.regZeroSetOrientationSheaf k I)) z).inv).1
+    (𝒜.regZeroSetTwistedOrientationSheaf k I) z).inv).1
   symm
   -- In what follows the stalks are taken at points that agree only after unfolding (`z` in
   -- `Z_K` through `W_IK` or through `W_JK`, and `ψ_JK (j z)` against `q z`), so the rewrites

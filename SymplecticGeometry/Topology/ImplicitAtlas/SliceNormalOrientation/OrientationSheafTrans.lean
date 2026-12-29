@@ -88,30 +88,26 @@ theorem regZeroSetSliceOrientationIso_trans_hom_eq :
           (f := ofHom (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))
           (g := ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))
           (h := ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK)))) rfl).inv.app
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k K)) ≫
+          (𝒜.regZeroSetTwistedOrientationSheaf k K) ≫
         (Sheaf.pullback (ModuleCat.{w} k)
           (ofHom (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))).map
           (𝒜.regZeroSetSliceOrientationIso k hJK).hom ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (f := ofHom (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)))
           (g := ofHom (𝒜.regZeroSetSliceFootprint hJK)) rfl).hom.app
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k J)) ≫
+          (𝒜.regZeroSetTwistedOrientationSheaf k J) ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (f := ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK))
           (g := ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ)))
           (h := ofHom (ContinuousMap.inclusion (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) ≫
             ofHom (𝒜.regZeroSetSliceFootprint hJK))
           (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm).inv.app
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k J)) ≫
+          (𝒜.regZeroSetTwistedOrientationSheaf k J) ≫
         (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK))).map
           (𝒜.regZeroSetSliceOrientationIso k hIJ).hom ≫
         (Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
           (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK)).hom.app
-          ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I)) := by
+          (𝒜.regZeroSetTwistedOrientationSheaf k I) := by
   have hN := 𝒜.regZeroSetSliceNormalOrientationIso_trans_hom_eq hIJ hJK k
   have hC :=
     Representation.orientationSplittingKoszul_sheafCompose_comp_sheafComposeIhomTensorIso_hom_eq
@@ -162,39 +158,31 @@ points `ψ_JK (j z)` and `q z` of `Z_J`, and of `𝓖_I` at the equal points `ψ
 theorem stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom {I J K : Finset A}
     (hIJ : I ⊆ J) (hJK : J ⊆ K) (z : TopCat.of (𝒜.regZeroSetSlice (hIJ.trans hJK))) :
     (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice (hIJ.trans hJK))))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k K)) z).hom ≫
+        (𝒜.regZeroSetTwistedOrientationSheaf k K) z).hom ≫
       (Presheaf.stalkFunctor _ z).map (𝒜.regZeroSetSliceOrientationIso k (hIJ.trans hJK)).hom.hom ≫
       (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint (hIJ.trans hJK)))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) z).inv =
+        (𝒜.regZeroSetTwistedOrientationSheaf k I) z).inv =
     (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hJK)))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : K) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k K))
+        (𝒜.regZeroSetTwistedOrientationSheaf k K)
         (ofHom (ContinuousMap.inclusion
           (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) z)).hom ≫
       (Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetSliceOrientationIso k hJK).hom.hom ≫
       (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint hJK))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J))
+        (𝒜.regZeroSetTwistedOrientationSheaf k J)
         (ofHom (ContinuousMap.inclusion
           (𝒜.regZeroSetSlice_subset_regZeroSetSlice hIJ hJK)) z)).inv ≫
-      eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k J))))
+      eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k J)))
         ((TopCat.comp_app _ _ z).symm.trans ((ConcreteCategory.congr_hom
           (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK) z).trans
           (TopCat.comp_app _ _ z)))) ≫
       (Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ)))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J))
+        (𝒜.regZeroSetTwistedOrientationSheaf k J)
         (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) z)).hom ≫
       (Presheaf.stalkFunctor _ _).map (𝒜.regZeroSetSliceOrientationIso k hIJ).hom.hom ≫
       (Sheaf.stalkPullbackIso _ (ofHom (𝒜.regZeroSetSliceFootprint hIJ))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I))
+        (𝒜.regZeroSetTwistedOrientationSheaf k I)
         (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK) z)).inv ≫
-      eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k I))))
+      eqToHom (congrArg (Presheaf.stalk (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)))
         ((TopCat.comp_app _ _ z).symm.trans (ConcreteCategory.congr_hom
           (𝒜.ofHom_regZeroSetSliceFootprintRestrict_comp hIJ hJK) z))) := by
   rw [𝒜.regZeroSetSliceOrientationIso_trans_hom_eq hIJ hJK k]
@@ -210,8 +198,7 @@ theorem stalkFunctor_map_regZeroSetSliceOrientationIso_trans_hom {I J K : Finset
     (ofHom (𝒜.regZeroSetSliceFootprint hJK)) (ofHom (𝒜.regZeroSetSliceFootprintRestrict hIJ hJK))
     (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice hIJ))) rfl
     (𝒜.ofHom_inclusion_comp_regZeroSetSliceFootprint hIJ hJK).symm
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-      (𝒜.regZeroSetOrientationSheaf k J)) z
+    (𝒜.regZeroSetTwistedOrientationSheaf k J) z
   rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp] at L
   simp only [← Category.assoc] at L
   rw [Iso.comp_inv_eq] at L
