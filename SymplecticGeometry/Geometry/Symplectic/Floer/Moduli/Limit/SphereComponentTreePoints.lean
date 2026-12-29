@@ -196,7 +196,7 @@ of the component `a`, and `T'` one whose roots converge to a bubbling point `z'`
 `w` and `w'`, eventually the point of `S.f ν a` at the rescaling of `w` at `j`, in the affine
 chart, differs from the point of `S.f ν a'` at the rescaling of `w'` at `j'`, in the chart at
 `∞`: for `a = a'`, the two tend to distinct points of the Riemann sphere, since `z` lies in the
-disc of radius `L.r` and `z'` in that of radius `L.r⁻¹`
+disc of radius `(S.L a).r` and `z'` in that of radius `(S.L a).r⁻¹`
 (`SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ`). -/
 theorem eventually_prodMk_val_f_g_coe_levelRescale_ne_invChart_symm {a a' : Fin S.k}
     (hz : z ∈ (S.L a).affine.bubblingZ) (hz' : z' ∈ (S.L a').atInfty.bubblingZ)
