@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Coords
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.CurveSmoothLocusChart
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.AffineChart
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
@@ -31,12 +32,13 @@ The same holds for `remarkMove`, with the coordinates `remarkMoveCoords`
 (`contMDiff_remarkMoveCoords`). Read on the smooth locus, `remarkMoveLift h p x` is
 `remarkMove h p x` where that is off the node locus, which holds at the positions in
 `remarkChartSet h τ` (`coe_remarkMoveLift`). There it is smooth in the pair and the point
-(`contMDiffOn_remarkMoveLift`). In the product chart for the triple `t` of the image of a point,
-the first coordinate is that of `remarkBase` (`proj_remarkMove`), and the normalized coordinates of
-the image with respect to the marks of `t` are, nearby, cross ratios of the smooth coordinates
-`remarkMoveCoords s` for an `s` in which the marks of `t` have distinct coordinates. These cross
-ratios keep the image in the source of that chart nearby, which gives continuity, and read off its
-fibre coordinate there, which gives smoothness.
+(`contMDiffOn_remarkMoveLift`). For the triple `t` of the image of a point, the base point of the
+image is `remarkBase` (`proj_remarkMove`), and its value at `t.snocNone` is, nearby, the cross
+ratio `G · none` of the smooth coordinates `remarkMoveCoords s`, for an `s` in which the marks of
+`t` have distinct coordinates. This cross ratio is continuous, and finite at the point, hence
+smooth in the affine chart there, so that
+`contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart` (`Smooth/CurveSmoothLocusChart.lean`)
+gives smoothness.
 
 Through the nodes, `remarkMove` is continuous at every position, in the pair and the point of the
 fibre (`continuousOn_remarkMove`). For every quadruple, its cross ratio is the extended cross ratio
@@ -229,9 +231,8 @@ of the smooth locus, to the model of the smooth locus. In the product chart at t
 point, the first coordinate is that of `remarkBase h p` (`proj_remarkMove`), smooth by
 `contMDiffOn_remarkBase`, and the fibre coordinate is, nearby, a cross ratio of the smooth
 coordinates `remarkMoveCoords s` (`coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords`), for
-three labels `s` in which the marks of the chart have distinct coordinates. The same cross ratios
-show that the image stays in the source of the chart, so that
-`contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart` applies. -/
+three labels `s` in which the marks of the chart have distinct coordinates. That cross ratio is
+continuous, so that `contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart` applies. -/
 theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
     (τ : M → Fin 3 ↪ K ⊕ M) :
     ContMDiffOn ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod
@@ -262,7 +263,7 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
   have hs' : Function.Injective fun k ↦ c z₀ (some (t k)) := by
     simpa only [c, remarkMoveCoords_some] using hs
   obtain ⟨hs01, hs02, hs12⟩ := Fin.injective_three_iff.1 hs'
-  have hG (l : Option (K ⊕ M)) : ContinuousAt (fun z ↦ G z l) z₀ :=
+  have hG : ContinuousAt (fun z ↦ G z none) z₀ :=
     (hc _).continuous.continuousAt.crossRatio (hc _).continuous.continuousAt
       (hc _).continuous.continuousAt (hc _).continuous.continuousAt hs01 hs02 hs12
   have hne : ∀ᶠ z in 𝓝 z₀, Function.Injective fun k ↦ c z (some (t k)) := by
@@ -272,42 +273,21 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
         (isOpen_ne_fun (hcc (some (t 1))) (hcc (some (t 2)))))).mem_nhds (x := z₀)
         ⟨hs01, hs02, hs12⟩] with z hz
     exact Fin.injective_three_iff.2 hz
-  -- Near `z₀`, within `S`, the normalized coordinates of the image are the cross ratios `G`.
-  have hnc : ∀ᶠ z in 𝓝[S] z₀, ∀ l, normalizedCoords
-      ((f z : Moduli (Option (K ⊕ M))) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
-        (t.trans .some) l = G z l := by
-    filter_upwards [nhdsWithin_le_nhds hne, self_mem_nhdsWithin] with z hz hzS l
+  -- Near `z₀`, within `S`, the value of the image at the quadruple of the chart for `t` is the
+  -- cross ratio `G · none`.
+  have hfg : ∀ᶠ z in 𝓝[S] z₀,
+      ((f z : Moduli (Option (K ⊕ M))) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) t.snocNone =
+        G z none := by
+    filter_upwards [nhdsWithin_le_nhds hne, self_mem_nhdsWithin] with z hz hzS
+    refine (normalizedCoords_trans_some_none _ t).symm.trans ?_
     rw [hfS z hzS]
-    refine normalizedCoords_eq_crossRatio (f := c z) (t := t.trans .some) hz (fun i hi ↦ ?_) l
+    refine normalizedCoords_eq_crossRatio (f := c z) (t := t.trans .some) hz (fun i hi ↦ ?_) none
     exact coe_remarkMove_apply_eq_crossRatio_remarkMoveCoords hzS.1.2 hzS.2 _
       (hz.ne (by decide : (0 : Fin 3) ≠ 1)) (hz.ne (by decide : (0 : Fin 3) ≠ 2))
       (hz.ne (by decide : (1 : Fin 3) ≠ 2))
-  have hnc₀ := hnc.self_of_nhdsWithin hz₀
-  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1 hsrc
-  rw [(normalizedCoords_trans_some_none _ t).symm.trans (hnc₀ none)] at hfin
-  rw [uniqueCoordLocus_def, mem_ofPred_eq] at huniq
-  simp only [hnc₀] at huniq
-  have hsub : ∀ᶠ z in 𝓝 z₀, ∀ i : K ⊕ M, G z₀ (some i) ≠ G z₀ none →
-      G z (some i) ≠ G z none :=
-    eventually_all.2 fun i ↦ by
-      by_cases hi : G z₀ (some i) = G z₀ none
-      · exact Eventually.of_forall fun _ h ↦ absurd hi h
-      · exact ((hG (some i)).eventually_ne_of_ne (hG none) hi).mono fun _ hz _ ↦ hz
-  -- Near `z₀`, within `S`, the image lies in the source of the chart for `t`, where the chart
-  -- reads it as `remarkBase` and the cross ratio `G` of the extra mark.
-  have hmem : ∀ᶠ z in 𝓝[S] z₀, (f z : Moduli (Option (K ⊕ M))) ∈ (fibreCoordChart h t).source := by
-    filter_upwards [hnc, nhdsWithin_le_nhds hsub,
-      nhdsWithin_le_nhds ((hG none).eventually_ne hfin)] with z hz hz1 hz2
-    refine (mem_fibreCoordChart_source_iff h t).2
-      ⟨?_, by rwa [(normalizedCoords_trans_some_none _ t).symm.trans (hz none)]⟩
-    rw [uniqueCoordLocus_def, mem_ofPred_eq]
-    simp only [hz]
-    exact huniq.anti fun i hi ↦ by_contra fun hne ↦ hz1 i hne hi
-  have hchart : ∀ᶠ z in 𝓝[S] z₀, fibreCoordChart h t (f z) =
-      (remarkBase h z.1, OnePoint.affineChart (G z none)) := by
-    filter_upwards [hnc, self_mem_nhdsWithin] with z hz hzS
-    rw [fibreCoordChart_apply, (normalizedCoords_trans_some_none _ t).symm.trans (hz none),
-      hfS z hzS, proj_remarkMove hzS.1.2 hzS.2]
+  have hfin : G z₀ none ≠ OnePoint.infty := by
+    rw [← hfg.self_of_nhdsWithin hz₀]
+    exact ((mem_fibreCoordChart_source_iff h t).1 hsrc).2
   have hB : ContMDiffWithinAt ((𝓘(ℝ, EuclideanSpace ℝ
       (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod (ModelWithCorners.pi fun _ : M ↦
         𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))).prod 𝓘(ℝ, ℂ))).prod
@@ -317,14 +297,10 @@ theorem contMDiffOn_remarkMoveLift [Fact (3 ≤ Fintype.card (K ⊕ M))]
     (contMDiffOn_remarkBase.comp contMDiff_fst.contMDiffOn fun z (hz : z ∈ S) ↦ hz.1.2) z₀ hz₀
   have hA := OnePoint.contMDiffAt_affineChart_crossRatio hfin (hc _).contMDiffAt
     (hc _).contMDiffAt (hc _).contMDiffAt (hc _).contMDiffAt
-  -- In the chart for `t`, the image reads as the smooth pair of `remarkBase` and `G`.
-  have hchart₀ := hchart.self_of_nhdsWithin hz₀
-  exact contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart hmem
-    (hB.congr_of_eventuallyEq
-      (hchart.mono fun z hz ↦ by dsimp only; rw [← fst_fibreCoordChart h t, hz])
-      (by rw [← fst_fibreCoordChart h t, hchart₀]))
-    (hA.contMDiffWithinAt.congr_of_eventuallyEq (hchart.mono fun z hz ↦ by dsimp only; rw [hz])
-      (by rw [hchart₀]))
+  -- In the chart for `t`, the image reads as the smooth pair of `remarkBase` and `G · none`.
+  exact contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart hz₀
+    (eventually_mem_nhdsWithin.mono fun z hz ↦ by rw [hfS z hz, proj_remarkMove hz.1.2 hz.2])
+    hfg hB hG.continuousWithinAt hA.contMDiffWithinAt
 
 variable (h) in
 /-- **Moving the marks near a base point is smooth off the nodes.** For every

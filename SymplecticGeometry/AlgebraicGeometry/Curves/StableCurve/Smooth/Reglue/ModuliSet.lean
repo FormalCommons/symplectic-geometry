@@ -165,7 +165,7 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet (hC : C.IsStable)
         ∀ (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v),
           C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M)) := by
   -- A point of each component that is not special, on which the tree with the new mark is built.
-  choose z hz using fun v : C.V ↦ (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  choose z hz using fun v : C.V ↦ C.marking.nonempty_compl_specialPoints v
   -- The cross ratios, the thick domain and the nodes that stay depend on `w` only up to a nonzero
   -- scalar, and there are finitely many components.
   have hS (v : C.V) : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
