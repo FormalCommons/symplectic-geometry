@@ -873,6 +873,24 @@ theorem branchCrossRatios_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin
         (C.crossRatioComponent q) q : ℂ) :=
   (rfl)
 
+/-- **The cross ratio of the marks on a component seen by three of them.** If the marks of
+`q 0`, `q 1`, `q 2` project onto the component `v` at pairwise distinct points, then the cross
+ratio `C.branchCrossRatios Z σ τ m q` is `projDiv` of `TreeCurve.crossRatioNum` by
+`TreeCurve.crossRatioDen` on `v`, since `v` is then `C.crossRatioComponent q`
+(`eq_crossRatioComponent_iff`). -/
+theorem branchCrossRatios_eq_projDiv (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (m : L → Fin 2 → ℂ) {q : Fin 4 ↪ L}
+    {v : C.V}
+    (hv : C.pointToward v (q 0) ≠ C.pointToward v (q 1) ∧
+      C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
+      C.pointToward v (q 1) ≠ C.pointToward v (q 2)) :
+    C.branchCrossRatios Z σ τ m q = projDiv
+      (C.crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m v q : ℂ)
+      (C.crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) m v q : ℂ) := by
+  rw [branchCrossRatios_def]
+  beta_reduce
+  rw [← C.eq_crossRatioComponent_iff.2 hv]
+
 /-- **A finite cross ratio of the marks for the moved branch matrices is smooth in the marks.**
 For fixed `Z`, node positions `σ` and gluing parameters `τ`, and homogeneous coordinates `m x` of
 the marks that are `C^n` in `x` at every mark, if the cross ratio

@@ -39,7 +39,8 @@ These cross ratios depend only on the parameters and the node. When the matrices
 invertible, they lie in `moduliSet` near `((0, 0), x₀)` for every node at once
 (`TreeCurve.eventually_reglueBubbleCrossRatios_mem_moduliSet`): the tree with a new sphere at the
 node is stable, `TreeCurve.eventually_branchCrossRatios_mem_moduliSet` applies to it, and its
-parameters depend continuously on `((σ, τ), x)` and are `((0, 0), m₀)` at the base point.
+parameters depend continuously on `((σ, τ), x)` and are `((0, 0), m₀)` at the base point
+(`TreeCurve.tendsto_reglueBubbleParams`).
 
 ## Main results
 
@@ -149,23 +150,22 @@ theorem eventually_reglueMove_eq_mkD_of_branch (hC : C.IsStable) :
   refine C.reglueMove_eq_mkD_of_branch hC e he hτ hd fun e' he' _ hd' ↦ ?_
   rw [hp e e' (he.trans he'.symm) w hw hd hd']
 
-omit [DecidableEq K] [DecidableEq M] in
-include hy hZ in
-/-- **Near `((0, 0), x₀)`, the cross ratios for regluing with the extra point at a node lie in
-`moduliSet`.** Let `C` be stable, let `y` be homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
-matrices `Z e` be invertible. For `((σ, τ), x)` near `((0, 0), x₀)`, where
-`x₀ j = y (inr (inr j))`, the cross ratios `TreeCurve.reglueBubbleCrossRatios` of the tree with a
-new sphere at the node `f` lie in `moduliSet`, for every node `f`. -/
-theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
-    (hdet : ∀ e, (Z e).det ≠ 0) :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      ∀ f : C.Flag,
-        C.reglueBubbleCrossRatios f y Z p.1.1 p.1.2 p.2 ∈ moduliSet (Option (K ⊕ M)) := by
-  refine eventually_all.2 fun f ↦ ?_
-  -- The cross ratios of the plumbings of `C.bubbleNode f` lie in `moduliSet` near
-  -- `((0, 0), m₀)`, and the parameters of `C.bubbleNode f` tend to `((0, 0), m₀)`.
-  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
+omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
+variable (Z) in
+/-- **The parameters of the tree with a new sphere at a node tend to its base parameters.** The
+node positions `C.extendBubbleNode f σ 0 0`, the gluing parameters `τ f` at the new node `none`
+and `τ` at the others, and the coordinates `![1, 1]` of the new mark and `C.reglueMarks y x` of
+the others, from which `TreeCurve.reglueBubbleCrossRatios` computes the cross ratios of
+`C.bubbleNode f`, tend to `((0, 0), m₀)` as `((σ, τ), x)` tends to `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))` and `m₀ o = C.bubbleNodeVec f Z (fun l ↦ y (inr l)) (inr o)` are the
+base coordinates of the marks of `C.bubbleNode f`. -/
+theorem tendsto_reglueBubbleParams (f : C.Flag) :
+    Tendsto (fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
+        ((C.extendBubbleNode f p.1.1 0 0, fun o : Option C.Flag ↦ o.elim (p.1.2 f) p.1.2),
+          fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.2)))
+      (𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))))
+      (𝓝 ((0 : ((serreGraph (C.bubbleNode f).data).E → ℂ) × ((C.bubbleNode f).Flag → ℂ)),
+        fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o))) := by
   have hc : Continuous fun p : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) ↦
       ((C.extendBubbleNode f p.1.1 0 0, fun o : Option C.Flag ↦ o.elim (p.1.2 f) p.1.2),
         fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.2)) := by
@@ -185,8 +185,26 @@ theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
       ((0, 0), fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o)) := by
     rw [extendBubbleNode_zero, C.elim_reglueMarks_self Z y f]
     exact Prod.ext (Prod.ext rfl (funext fun o ↦ by cases o <;> rfl)) rfl
-  rw [Prod.fst_zero, Prod.snd_zero, h0] at ht
-  filter_upwards [ht.eventually hm] with p hp
+  rwa [Prod.fst_zero, Prod.snd_zero, h0] at ht
+
+omit [DecidableEq K] [DecidableEq M] in
+include hy hZ in
+/-- **Near `((0, 0), x₀)`, the cross ratios for regluing with the extra point at a node lie in
+`moduliSet`.** Let `C` be stable, let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
+matrices `Z e` be invertible. For `((σ, τ), x)` near `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))`, the cross ratios `TreeCurve.reglueBubbleCrossRatios` of the tree with a
+new sphere at the node `f` lie in `moduliSet`, for every node `f`. -/
+theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ f : C.Flag,
+        C.reglueBubbleCrossRatios f y Z p.1.1 p.1.2 p.2 ∈ moduliSet (Option (K ⊕ M)) := by
+  refine eventually_all.2 fun f ↦ ?_
+  -- The cross ratios of the plumbings of `C.bubbleNode f` lie in `moduliSet` near
+  -- `((0, 0), m₀)`, and the parameters of `C.bubbleNode f` tend to `((0, 0), m₀)`.
+  filter_upwards [(C.tendsto_reglueBubbleParams Z y f).eventually
+    (C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f)] with p hp
   rwa [reglueBubbleCrossRatios_def]
 
 end Near
