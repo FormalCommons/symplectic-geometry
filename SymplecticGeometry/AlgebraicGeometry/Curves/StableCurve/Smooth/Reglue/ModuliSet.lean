@@ -175,9 +175,11 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet (hC : C.IsStable)
       ∀ w : Fin 2 → ℂ, w ≠ 0 → w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v →
         ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
         C.reglueMoveCrossRatios (hz v) y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M)) :=
-    eventually_forall_ne_zero_of_forall_eventually (𝕜 := ℂ) (fun p w c hc h hwT hns ↦ by
-        rw [← C.reglueMoveCrossRatios_smul (hz v) y Z p.1.1 p.1.2 p.2 w hc]
-        exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc).1 hns))
+    eventually_forall_ne_zero_of_forall_eventually (fun p w c hc h hwT hns ↦ by
+        have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hc.ne'
+        rw [← Complex.coe_smul] at h
+        rw [← C.reglueMoveCrossRatios_smul (hz v) y Z p.1.1 p.1.2 p.2 w hc']
+        exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc').1 hns))
       fun w₀ hw₀ ↦ C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_ne_zero y hy hZ (hz v) hC
         hdet hyC hw₀
   filter_upwards [eventually_all.2 hS] with p hp v w hw hwT hns z' hz'

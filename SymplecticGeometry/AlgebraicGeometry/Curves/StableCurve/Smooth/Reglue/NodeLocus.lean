@@ -269,11 +269,13 @@ theorem eventually_forall_reglueMove_notMem_nodeLocus (hC : C.IsStable)
         C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w ∉ nodeLocus (K ⊕ M) := by
   -- There are finitely many components, and the regluing, the thick domain and the nodes that stay
   -- depend on `w` only up to a nonzero scalar.
-  refine eventually_all.2 fun v ↦ eventually_forall_ne_zero_of_forall_eventually (𝕜 := ℂ)
+  refine eventually_all.2 fun v ↦ eventually_forall_ne_zero_of_forall_eventually
     (fun p w c hc h hwT hns ↦ ?_) fun w₀ hw₀ ↦
       C.eventually_reglueMove_notMem_nodeLocus_of_ne_zero y hy hZ hC hdet hyC hw₀
-  rw [← C.reglueMove_smul hC y Z p.1.1 p.1.2 p.2 v w hc]
-  exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc).1 hns)
+  have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hc.ne'
+  rw [← Complex.coe_smul] at h
+  rw [← C.reglueMove_smul hC y Z p.1.1 p.1.2 p.2 v w hc']
+  exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc').1 hns)
 
 end TreeCurve
 
