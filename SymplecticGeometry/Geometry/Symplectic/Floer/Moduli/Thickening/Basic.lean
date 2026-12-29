@@ -79,7 +79,11 @@ vanish off the segment of `α`.
   a functor `Φ` to thickened trajectories, of a map `G` from `C` to thickened trajectories that
   keeps the pre-trajectory of `Φ` (`Floer.ThickenedTrajectory.KeepsPreTrajectory`): it sends an
   arrow `f` to the arrow with the isomorphism of pre-trajectories of `Φ.map f`, and its functor
-  laws are those of `Φ`. It follows `SymplecticGeometry.StableMap.ThickenedMap.keepCurveFunctor`.
+  laws are those of `Φ`. When `G` also reflects arrows
+  (`Floer.ThickenedTrajectory.KeepsPreTrajectory.ReflectsArrows`) and `Φ` is fully faithful, so is
+  this functor (`Floer.ThickenedTrajectory.KeepsPreTrajectory.ReflectsArrows.fullyFaithful`). It
+  follows `SymplecticGeometry.StableMap.ThickenedMap.keepCurveFunctor` and
+  `SymplecticGeometry.StableMap.ThickenedMap.KeepsCurve.ReflectsArrows.fullyFaithful`.
 * `Floer.ThickenedTrajectory.toPreTrajectoryAut x`: the injective homomorphism from the
   automorphisms of a thickened trajectory to those of its pre-trajectory.
 * `Floer.ThickenedTrajectory.Iso.markingIso e α` and `Floer.ThickenedTrajectory.Iso.markedSegmentIso
@@ -784,6 +788,29 @@ isomorphism of pre-trajectories of `Φ.map f`. -/
 theorem val_hom_keepPreTrajectoryFunctor_map (hG : KeepsPreTrajectory Φ G) (f : c ⟶ c') :
     ((keepPreTrajectoryFunctor hG).map f).val.hom = keepPreTrajectoryHom hG.toPreTrajectory_eq f :=
   (rfl)
+
+/-- A map that keeps the pre-trajectory of `Φ` **reflects arrows** when, conversely, the
+isomorphism of pre-trajectories of each arrow `G c ⟶ G c'`, read between the pre-trajectories of
+`Φ.obj c` and `Φ.obj c'`, keeps their thickening data. -/
+structure KeepsPreTrajectory.ReflectsArrows (hG : KeepsPreTrajectory Φ G) : Prop where
+  keepsThickening {c c' : C} (f : G c ⟶ G c') :
+    KeepsThickening (Φ.obj c) (Φ.obj c')
+      (eqToHom (hG.toPreTrajectory_eq c).symm ≫ (f : (G c).Iso (G c')).val.hom ≫
+        eqToHom (hG.toPreTrajectory_eq c'))
+
+/-- **The functor of a map that keeps the pre-trajectory and reflects arrows is fully faithful**
+when `Φ` is: the preimage of an arrow `G c ⟶ G c'` is the preimage under `Φ` of the arrow
+`Φ.obj c ⟶ Φ.obj c'` with the same isomorphism of pre-trajectories. -/
+@[expose, simps preimage]
+def KeepsPreTrajectory.ReflectsArrows.fullyFaithful {hG : KeepsPreTrajectory Φ G}
+    (h : hG.ReflectsArrows) (hΦ : Φ.FullyFaithful) :
+    (keepPreTrajectoryFunctor hG).FullyFaithful where
+  preimage f := hΦ.preimage ⟨InducedCategory.homMk (eqToHom (hG.toPreTrajectory_eq _).symm ≫
+    (f : (G _).Iso (G _)).val.hom ≫ eqToHom (hG.toPreTrajectory_eq _)),
+    mem_isoSubgroupoid_arrows_iff.2 (h.keepsThickening f)⟩
+  map_preimage f := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_def])
+  preimage_map f := hΦ.map_injective <| InducedWideGroupoid.hom_ext (by
+    simp [keepPreTrajectoryHom_def])
 
 end KeepPreTrajectory
 

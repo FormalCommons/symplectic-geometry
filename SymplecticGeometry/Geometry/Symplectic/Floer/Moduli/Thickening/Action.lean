@@ -43,9 +43,8 @@ The perturbed equations still hold, since the perturbation terms do not change: 
   `ThickenedTrajectory.keepPreTrajectoryFunctor` since the action keeps the pre-trajectory
   (`ThickenedTrajectory.keepsPreTrajectory_smul`). Its value `ThickenedTrajectory.smulHom γ f` on
   an arrow `f : x ⟶ y` is the arrow `γ • x ⟶ γ • y` with the same isomorphism of
-  pre-trajectories. It is fully faithful
-  (`ThickenedTrajectory.fullyFaithfulSmulFunctor`), with inverse
-  `ThickenedTrajectory.homOfSmulHom`.
+  pre-trajectories. It is fully faithful (`ThickenedTrajectory.fullyFaithfulSmulFunctor`), since
+  the action also reflects arrows (`ThickenedTrajectory.keepsPreTrajectory_smul_reflectsArrows`).
 * The `MulAction` instance: the action laws hold as equalities. The markings satisfy them since
   their relabellings compose (`TauCeti.NodalGluing.Marking.reindex_eq_iff`), and the vectors
   since the representations `ρ` are multiplicative; these fields fix the points `b α` and the
@@ -268,6 +267,26 @@ section Arrows
 
 variable {x y z : ThickenedTrajectory σ p q β h 𝔰 A}
 
+/-- Read through the action of `γ`, which keeps the pre-trajectory, the isomorphism of
+pre-trajectories of an arrow `f : x ⟶ y` is that of `f`. -/
+theorem keepPreTrajectoryHom_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (hG : ∀ x : ThickenedTrajectory σ p q β h 𝔰 A,
+      (γ • x).toPreTrajectory = ((𝟭 _).obj x).toPreTrajectory) (f : x ⟶ y) :
+    keepPreTrajectoryHom (Φ := 𝟭 _) hG f = (f : x.Iso y).val.hom := by
+  rw [keepPreTrajectoryHom_def, Functor.id_map]
+  -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+/-- The isomorphism of pre-trajectories of an arrow `γ • x ⟶ γ • y`, read as one between the
+pre-trajectories of `x` and `y`, is that of the arrow. -/
+theorem eqToHom_comp_val_hom_comp_eqToHom_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
+    (hG : ∀ x : ThickenedTrajectory σ p q β h 𝔰 A,
+      (γ • x).toPreTrajectory = ((𝟭 _).obj x).toPreTrajectory) (f : γ • x ⟶ γ • y) :
+    eqToHom (hG x).symm ≫ (f : (γ • x).Iso (γ • y)).val.hom ≫ eqToHom (hG y) =
+      (f : (γ • x).Iso (γ • y)).val.hom := by
+  -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
 /-- **The action of `γ` keeps the pre-trajectory**: the isomorphism of pre-trajectories of an arrow
 `x ⟶ y` keeps the relabelled data of `γ • x` and `γ • y`, since the relabelling is the same on
 both sides. -/
@@ -275,9 +294,7 @@ theorem keepsPreTrajectory_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) 
     KeepsPreTrajectory (𝟭 _) fun x : ThickenedTrajectory σ p q β h 𝔰 A ↦ γ • x where
   toPreTrajectory_eq x := smul_toPreTrajectory γ x
   keepsThickening {x y} f := by
-    rw [keepPreTrajectoryHom_def, Functor.id_map]
-    -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
-    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+    rw [keepPreTrajectoryHom_smul]
     exact
       { val_start := (Iso.keepsThickening f).val_start
         val_stop := (Iso.keepsThickening f).val_stop
@@ -285,6 +302,22 @@ theorem keepsPreTrajectory_smul (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) 
         domainIso_segmentIncl_marking_point_inr α k := by
           simp only [point_smul_marking, Sum.map_inr]
           exact (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr α ((γ α).symm k) }
+
+/-- **The action of `γ` reflects arrows**: the isomorphism of pre-trajectories of an arrow
+`γ • x ⟶ γ • y` keeps the data of `x` and `y`, by relabelling back with `γ⁻¹`. -/
+theorem keepsPreTrajectory_smul_reflectsArrows (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
+    (keepsPreTrajectory_smul (σ := σ) (p := p) (q := q) (β := β) (h := h) γ).ReflectsArrows where
+  keepsThickening {x y} f := by
+    rw [eqToHom_comp_val_hom_comp_eqToHom_smul]
+    exact
+      { val_start := (Iso.keepsThickening f).val_start
+        val_stop := (Iso.keepsThickening f).val_stop
+        e_eq α := by
+          simpa using congrArg (α.val.2.ρ (γ α)⁻¹) ((Iso.keepsThickening f).e_eq α)
+        domainIso_segmentIncl_marking_point_inr α k := by
+          have key := (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr α (γ α k)
+          simp only [point_smul_marking, Sum.map_inr, Equiv.symm_apply_apply] at key
+          exact key }
 
 /-- **The action of `γ` as a functor** of the groupoid of thickened trajectories
 (`keepPreTrajectoryFunctor`): it sends `x` to `γ • x` and an arrow to the arrow with the same
@@ -313,9 +346,7 @@ theorem smulFunctor_map (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x �
 @[simp]
 theorem val_hom_smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) :
     (smulHom γ f).val.hom = (f : x.Iso y).val.hom := by
-  rw [smulHom, val_hom_keepPreTrajectoryFunctor_map, keepPreTrajectoryHom_def, Functor.id_map]
-  -- `eqToHom_refl` applies only up to unfolding `smul`, whose pre-trajectory is that of `x`.
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [smulHom, val_hom_keepPreTrajectoryFunctor_map, keepPreTrajectoryHom_smul]
 
 @[simp]
 theorem smulHom_id (γ : (α : A) → Equiv.Perm (Fin α.val.2.r))
@@ -327,42 +358,13 @@ theorem smulHom_comp (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ 
     smulHom γ (f ≫ f') = smulHom γ f ≫ smulHom γ f' :=
   (smulFunctor γ).map_comp f f'
 
-/-- **An arrow between the images under `γ` comes from an arrow**: an arrow `f : γ • x ⟶ γ • y`
-is an arrow `x ⟶ y`, with the same isomorphism of pre-trajectories. -/
-def homOfSmulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : γ • x ⟶ γ • y) : x ⟶ y :=
-  ⟨⟨(f : (γ • x).Iso (γ • y)).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2
-    { val_start := (Iso.keepsThickening f).val_start
-      val_stop := (Iso.keepsThickening f).val_stop
-      e_eq α := by
-        simpa using congrArg (α.val.2.ρ (γ α)⁻¹) ((Iso.keepsThickening f).e_eq α)
-      domainIso_segmentIncl_marking_point_inr α k := by
-        have key := (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr α (γ α k)
-        simp only [point_smul_marking, Sum.map_inr, Equiv.symm_apply_apply] at key
-        exact key }⟩
-
-/-- The arrow `homOfSmulHom γ f` has the isomorphism of pre-trajectories of `f`. -/
-@[simp]
-theorem val_hom_homOfSmulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : γ • x ⟶ γ • y) :
-    (homOfSmulHom γ f).val.hom = (f : (γ • x).Iso (γ • y)).val.hom :=
-  (rfl)
-
-@[simp]
-theorem smulHom_homOfSmulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : γ • x ⟶ γ • y) :
-    smulHom γ (homOfSmulHom γ f) = f :=
-  InducedWideGroupoid.hom_ext (by rw [val_hom_smulHom, val_hom_homOfSmulHom])
-
-@[simp]
-theorem homOfSmulHom_smulHom (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) (f : x ⟶ y) :
-    homOfSmulHom γ (smulHom γ f) = f :=
-  InducedWideGroupoid.hom_ext (by rw [val_hom_homOfSmulHom, val_hom_smulHom])
-
-/-- The functor `smulFunctor γ` is fully faithful: an arrow `f : γ • x ⟶ γ • y` is the image of
-exactly one arrow `x ⟶ y`, namely `homOfSmulHom γ f`. -/
+/-- The functor `smulFunctor γ` is fully faithful, since the action keeps the pre-trajectory and
+reflects arrows (`KeepsPreTrajectory.ReflectsArrows.fullyFaithful`): an arrow
+`f : γ • x ⟶ γ • y` is the image of exactly one arrow `x ⟶ y`, the one with the same isomorphism
+of pre-trajectories. -/
 def fullyFaithfulSmulFunctor (γ : (α : A) → Equiv.Perm (Fin α.val.2.r)) :
-    (smulFunctor (σ := σ) (p := p) (q := q) (β := β) (h := h) γ).FullyFaithful where
-  preimage := homOfSmulHom γ
-  map_preimage := smulHom_homOfSmulHom γ
-  preimage_map := homOfSmulHom_smulHom γ
+    (smulFunctor (σ := σ) (p := p) (q := q) (β := β) (h := h) γ).FullyFaithful :=
+  (keepsPreTrajectory_smul_reflectsArrows γ).fullyFaithful (Functor.FullyFaithful.id _)
 
 /-- **The action keeps the finiteness of the automorphism group**: `γ • x` has a finite
 automorphism group exactly when `x` has, since `smulFunctor γ` is full and faithful. -/
