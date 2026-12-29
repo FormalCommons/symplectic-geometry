@@ -585,6 +585,14 @@ variable {e : M → F} {δ η : ℝ} {x : ∀ k, Trajectory σ (γx k) (γy k) (
   {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
   (L : SphereBubbleTreeLimit e δ η x v g) {χ : ℕ → ℕ} (hχ : StrictMono χ)
 
+/-- The radius of a sphere limit is positive. -/
+theorem r_pos : 0 < L.r :=
+  one_pos.trans L.one_lt_r
+
+/-- The radius `L.r⁻¹` of the chart at `∞` of a sphere limit is less than `2`. -/
+theorem inv_r_lt_two : L.r⁻¹ < 2 :=
+  (inv_lt_one_of_one_lt₀ L.one_lt_r).trans one_lt_two
+
 /-- **The limit of a sphere component along a subsequence.** For a strictly increasing
 `χ : ℕ → ℕ`, a `SphereBubbleTreeLimit` of the components `v k` read through `g k` gives one of
 the `v (χ k)` read through `g (χ k)`: the limit point, the radius, the limit sphere, the bubbling

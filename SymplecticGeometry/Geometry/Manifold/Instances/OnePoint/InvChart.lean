@@ -15,10 +15,12 @@ Tau Ceti's chart `OnePoint.invChart` of `OnePoint 𝕜` reads `∞` as `0` and a
 as `z⁻¹`. This file records topological facts about its inverse, with few imports: it is an open
 embedding of `𝕜`; for `0 < r` the closed ball of radius `r` in the affine chart and the closed
 ball of radius `r⁻¹` in the chart at `∞` cover `OnePoint 𝕜`; and the closed ball of radius `r`
-in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`.
+in the affine chart meets no image of the open ball of radius `r⁻¹` in the chart at `∞`. It
+also records the formula `invChart.symm w⁻¹ = w` for `w ≠ 0`, which these facts use.
 
 ## Main results
 
+* `OnePoint.invChart_symm_inv`: for `w ≠ 0`, the inverse of the chart at `∞` maps `w⁻¹` to `w`.
 * `OnePoint.isOpenEmbedding_invChart_symm`: the inverse of the chart at `∞` is an open embedding.
 * `OnePoint.image_coe_closedBall_union_image_invChart_symm_closedBall`: the two closed balls of
   reciprocal radii, one in each chart, cover `OnePoint 𝕜`.
@@ -34,6 +36,11 @@ namespace OnePoint
 open Metric Set Topology TauCeti
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜]
+
+/-- For `w ≠ 0`, the inverse of the chart `OnePoint.invChart` at `∞` maps `w⁻¹` to the point `w`
+of the affine chart. -/
+theorem invChart_symm_inv {w : 𝕜} (hw : w ≠ 0) : invChart.symm w⁻¹ = (w : OnePoint 𝕜) := by
+  rw [invChart_symm_of_ne_zero (inv_ne_zero hw), inv_inv]
 
 /-- The inverse of the chart `OnePoint.invChart` at `∞` is an open embedding of `𝕜` into
 `OnePoint 𝕜`. -/
@@ -55,7 +62,7 @@ theorem image_coe_closedBall_union_image_invChart_symm_closedBall {r : ℝ} (hr 
     · have hc0 : c ≠ 0 := by
         rintro rfl
         exact hc (by simpa using hr.le)
-      refine Or.inr ⟨c⁻¹, ?_, by rw [invChart_symm_of_ne_zero (inv_ne_zero hc0), inv_inv]⟩
+      refine Or.inr ⟨c⁻¹, ?_, invChart_symm_inv hc0⟩
       rw [mem_closedBall_zero_iff, norm_inv]
       exact inv_anti₀ hr (not_le.1 hc).le
 

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Uniform
 
@@ -55,8 +56,9 @@ In the closed disc of radius `ρ` of a chart, its points of `Z` are those of `bu
 (`ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le`). So a regular `w` with
 `‖w‖ ≤ L.r` is a point of the disc of radius `2` of the affine chart that is not in
 `L.affine.Z`. Otherwise `w ≠ 0` and `‖w⁻¹‖ < L.r⁻¹ < 2`, and `w = invChart.symm w⁻¹` is the
-image of a point of the disc of radius `2` of the chart at `∞` that is not in `L.atInfty.Z`. So
-the results come from the convergence in the two charts:
+image of a point of the disc of radius `2` of the chart at `∞` that is not in `L.atInfty.Z`
+(`SphereBubbleTreeLimit.notMem_affine_Z_or_notMem_atInfty_Z`). So the results come from the
+convergence in the two charts:
 `SphereBubbleTreeLimit.tendstoLocallyUniformlyOn_image_union` and the moving-point lemmas
 `SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_coe` and
 `SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`.
@@ -91,6 +93,28 @@ variable {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (
   {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
   (L : SphereBubbleTreeLimit e δ η x v g)
 
+/-- **A regular point is read in one of the two charts.** If `w : ℂ` is a bubbling point of
+neither chart of a sphere limit `L` (`equivRealProdCLM w ∉ L.affine.bubblingZ`, and
+`equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ` if `w ≠ 0`), then `w` lies in the disc of radius `2`
+of the affine chart and off `L.affine.Z`, or `w ≠ 0` and `w⁻¹` lies in the disc of radius `2` of
+the chart at `∞` and off `L.atInfty.Z`. -/
+theorem notMem_affine_Z_or_notMem_atInfty_Z {w : ℂ}
+    (hw : equivRealProdCLM w ∉ L.affine.bubblingZ)
+    (hw' : w ≠ 0 → equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ) :
+    (‖w‖ < 2 ∧ equivRealProdCLM w ∉ L.affine.Z) ∨
+      (w ≠ 0 ∧ ‖w⁻¹‖ < 2 ∧ equivRealProdCLM w⁻¹ ∉ L.atInfty.Z) := by
+  rcases le_or_gt ‖w‖ L.r with hr | hr
+  · -- In the closed disc of radius `L.r`, `w` is read in the affine chart.
+    exact .inl ⟨hr.trans_lt L.r_lt_two, fun hZ ↦
+      hw ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hr).2 hZ)⟩
+  · -- Outside it, `w⁻¹` is read in the chart at `∞`, at `‖w⁻¹‖ < L.r⁻¹`.
+    have hw0 : w ≠ 0 := norm_pos_iff.1 (L.r_pos.trans hr)
+    have hinv : ‖w⁻¹‖ < L.r⁻¹ := by
+      rw [norm_inv]
+      exact inv_strictAnti₀ L.r_pos hr
+    exact .inr ⟨hw0, hinv.trans L.inv_r_lt_two, fun hZ ↦ hw' hw0
+      ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hinv.le).2 hZ)⟩
+
 /-- **The maps of the components converge locally uniformly at the regular points.** For a
 sphere limit `L`, the maps `w ↦ e ((x k).sphereMap (v k).property (g k w))` on `ℂ` converge to
 `w ↦ e (L.w₀ w)` locally uniformly on the set of the points `w` that are bubbling points of
@@ -103,25 +127,14 @@ theorem tendstoLocallyUniformlyOn_sphereMap_coe :
         (w ≠ 0 → equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ)} := by
   refine L.tendstoLocallyUniformlyOn_image_union.comp _ (fun w ⟨hw, hw'⟩ ↦ ?_)
     continuous_coe.continuousOn
-  rcases le_or_gt ‖w‖ L.r with hr | hr
-  · -- In the closed disc of radius `L.r`, `w` is read in the affine chart.
-    refine Or.inl ⟨equivRealProdCLM w, ⟨?_, fun hZ ↦ hw
-      ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hr).2 hZ)⟩, ?_⟩
-    · rw [mem_preimage, ContinuousLinearEquiv.symm_apply_apply, mem_ball_zero_iff]
-      exact hr.trans_lt L.r_lt_two
+  rcases L.notMem_affine_Z_or_notMem_atInfty_Z hw hw' with ⟨hr, hZ⟩ | ⟨hw0, hr, hZ⟩
+  · refine Or.inl ⟨equivRealProdCLM w, ⟨?_, hZ⟩, ?_⟩
+    · rwa [mem_preimage, ContinuousLinearEquiv.symm_apply_apply, mem_ball_zero_iff]
     · simp only [ContinuousLinearEquiv.symm_apply_apply]
-  · -- Outside it, `w = invChart.symm w⁻¹` is read in the chart at `∞`, at `‖w⁻¹‖ < L.r⁻¹`.
-    have hr0 : 0 < L.r := one_pos.trans L.one_lt_r
-    have hw0 : w ≠ 0 := norm_pos_iff.1 (hr0.trans hr)
-    have hinv : ‖w⁻¹‖ < L.r⁻¹ := by
-      rw [norm_inv]
-      exact inv_strictAnti₀ hr0 hr
-    refine Or.inr ⟨equivRealProdCLM w⁻¹, ⟨?_, fun hZ ↦ hw' hw0
-      ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hinv.le).2 hZ)⟩, ?_⟩
-    · rw [mem_preimage, ContinuousLinearEquiv.symm_apply_apply, mem_ball_zero_iff]
-      exact hinv.trans ((inv_lt_one_of_one_lt₀ L.one_lt_r).trans one_lt_two)
+  · refine Or.inr ⟨equivRealProdCLM w⁻¹, ⟨?_, hZ⟩, ?_⟩
+    · rwa [mem_preimage, ContinuousLinearEquiv.symm_apply_apply, mem_ball_zero_iff]
     · simp only [ContinuousLinearEquiv.symm_apply_apply]
-      rw [invChart_symm_of_ne_zero (inv_ne_zero hw0), inv_inv]
+      exact invChart_symm_inv hw0
 
 /-- **The maps of the components along moving points tending to a regular point.** For a sphere
 limit `L` with an inducing `e`, and a point `w : ℂ` that is a bubbling point of neither chart
@@ -134,21 +147,10 @@ theorem tendsto_sphereMap_of_tendsto_coe_of_notMem (he : IsInducing e) {y : ℕ 
     (hw' : w ≠ 0 → equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ) :
     Tendsto (fun k ↦ (x k).sphereMap (v k).property (g k (y k))) atTop
       (𝓝 (L.w₀ (w : OnePoint ℂ))) := by
-  rcases le_or_gt ‖w‖ L.r with hr | hr
-  · exact L.tendsto_sphereMap_of_tendsto_coe he hy (hr.trans_lt L.r_lt_two) fun hZ ↦
-      hw ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hr).2 hZ)
-  · -- Outside the closed disc of radius `L.r`, `w = invChart.symm w⁻¹` with `‖w⁻¹‖ < L.r⁻¹`.
-    have hr0 : 0 < L.r := one_pos.trans L.one_lt_r
-    have hw0 : w ≠ 0 := norm_pos_iff.1 (hr0.trans hr)
-    have hninv : ‖w⁻¹‖ < L.r⁻¹ := by
-      rw [norm_inv]
-      exact inv_strictAnti₀ hr0 hr
-    have hinv : invChart.symm w⁻¹ = (w : OnePoint ℂ) := by
-      rw [invChart_symm_of_ne_zero (inv_ne_zero hw0), inv_inv]
-    rw [← hinv] at hy ⊢
-    exact L.tendsto_sphereMap_of_tendsto_invChart_symm he hy
-      (hninv.trans ((inv_lt_one_of_one_lt₀ L.one_lt_r).trans one_lt_two)) fun hZ ↦
-        hw' hw0 ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hninv.le).2 hZ)
+  rcases L.notMem_affine_Z_or_notMem_atInfty_Z hw hw' with ⟨hr, hZ⟩ | ⟨hw0, hr, hZ⟩
+  · exact L.tendsto_sphereMap_of_tendsto_coe he hy hr hZ
+  · rw [← invChart_symm_inv hw0] at hy ⊢
+    exact L.tendsto_sphereMap_of_tendsto_invChart_symm he hy hr hZ
 
 end SphereBubbleTreeLimit
 
