@@ -34,6 +34,13 @@ lies outside the core at `g`, so `w` and `T v v' *ᵥ w'` are independent
 holds when the path from `v` to `v'` crosses a node that stays
 (`TreeCurve.det_transitionMatrix_mulVec_ne_zero_of_crosses`).
 
+The moved flag point `Z e *ᵥ ![σ e, 1]` of a branch `e` on `v` whose node stays is kept apart in
+the same way from the point `T v v' *ᵥ w'` when the path from `v` to `v'` does not cross `e`
+(`TreeCurve.det_mulVec_transitionMatrix_mulVec_ne_zero_of_not_crosses`). For `v' = v` this is the
+condition that `w'` is not at a node that stays. Otherwise the first branch `g` of the path is
+neither `e` nor its reverse, so it lies over another node, and the disc at `g` misses the moved
+flag point of `e`, while it contains `T v v' *ᵥ w'`.
+
 ## Main results
 
 * `TreeCurve.det_transitionMatrix_mulVec_ne_zero_of_mem_regluePlumbedDomain`:
@@ -41,6 +48,9 @@ holds when the path from `v` to `v'` crosses a node that stays
   vectors on the first one unless the components are equal or joined by a glued node.
 * `SymplecticGeometry.StableCurve.TreeCurve.det_transitionMatrix_mulVec_ne_zero_of_crosses`:
   the same when the path between the components crosses a node that stays.
+* `TreeCurve.det_mulVec_transitionMatrix_mulVec_ne_zero_of_not_crosses`: a plumbed point at no
+  node that stays is not carried onto the moved flag point of a branch on the first component
+  whose node stays, when the path between the components does not cross that branch.
 
 ## References
 
@@ -127,6 +137,51 @@ theorem det_transitionMatrix_mulVec_ne_zero_of_crosses
     exact SerreGraph.not_crosses_self _ _ hf
   · rintro g rfl rfl
     rwa [(C.isTree.isAcyclic.crosses_src_tgt_iff g).1 hf] at hτ
+
+/-- **Plumbed points are not carried onto the moved flag point of a staying branch they do not
+cross.** Let discs of radius `1` fit the coordinates `Z e * !![1, σ e; 0, 1]`, the vectors `y` of
+the special points and the gluing parameters `τ`, and let `y` give the flag point of a branch `e`
+whose node stays its moved position `Z e *ᵥ ![σ e, 1]`. Let `u` be the source of `e`, and let the
+path in the tree from `u` to `v'` not cross `e` (`v' = u` is allowed). For a point `w'` of the
+plumbed domain of `v'` that is at no node that stays, the transition matrix of the branch matrices
+carries `w'` to a vector on `u` independent of `Z e *ᵥ ![σ e, 1]`. -/
+theorem det_mulVec_transitionMatrix_mulVec_ne_zero_of_not_crosses
+    {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ}
+    (h : C.NeckDiscs (fun e ↦ Z e * !![1, σ e; 0, 1]) y τ fun _ ↦ 1)
+    {e : (serreGraph C.data).E} (hy : y (.inl e) = Z e *ᵥ ![σ e, 1]) (hτ : τ e.1 = 0)
+    {u v' : C.V} (hu : (serreGraph C.data).src e = u)
+    (he : ¬ (serreGraph C.data).Crosses u v' e) {w' : Fin 2 → ℂ}
+    (hw' : w' ∈ C.regluePlumbedDomain Z σ τ v') (hn' : ¬ C.IsAtStayingNode Z σ τ v' w') :
+    (Matrix.of ![Z e *ᵥ ![σ e, 1],
+      C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v' *ᵥ w']).det ≠
+        0 := by
+  -- Seen from `u`, the point `w'` stays on `u` or lands in the open disc at the first branch `g`
+  -- of the path.
+  rcases h.eq_or_norm_lt_transitionMatrix_mulVec (m := u) (u := v') (P := w')
+      (fun g _ hg ↦ by
+        have h := C.lt_norm_branchCoord_of_mem_regluePlumbedDomain hw' hn'
+          ((serreGraph_src _).symm.trans ((SerreGraph.src_rev _ g).trans hg))
+        rw [branchCoord_def, serreGraph_rev_fst] at h
+        rwa [one_mul]) with
+    rfl | ⟨g, hg, hcr, hlt, -⟩
+  · -- On `u` itself, `w'` is not at the node of `e`, which stays.
+    rw [C.transitionMatrix_self, Matrix.one_mulVec]
+    exact fun hd ↦ hn' ((C.isAtStayingNode_def Z σ τ _ w').2
+      ⟨e, (serreGraph_src e).symm.trans hu, hτ, hd⟩)
+  -- The branch `g` lies over another node than `e`: it is not `e`, which the path does not
+  -- cross, nor its reverse, which starts at the other end of `e`.
+  have hge : g.1 ≠ e.1 := by
+    intro hf
+    rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with hge | hge
+    · exact he (hge ▸ hcr)
+    · rw [hge, SerreGraph.src_rev] at hg
+      exact C.isTree.isAcyclic.src_ne_tgt e (hu.trans hg.symm)
+  -- So the moved flag point of `e` lies outside the closed disc at `g`.
+  have hout := h.lt_norm g (.inl e)
+    (by rw [Marking.fst_specialPoint_inl, Marking.fst_specialPoint_inl, hg, hu])
+    fun h' ↦ hge (by rw [Sum.inl_injective h'])
+  rw [hy] at hout
+  exact (Matrix.det_ne_zero_of_norm_mulVec_lt hout hlt).1
 
 end TreeCurve
 
