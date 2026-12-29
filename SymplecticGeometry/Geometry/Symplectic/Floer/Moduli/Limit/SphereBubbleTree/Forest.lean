@@ -35,11 +35,11 @@ A tree of spheres of every limit `L d`, with its trees at the bubbling points
 and given to every merge step. The identification of `AllChildren.lean` then carries along: the
 non-constant spheres of the merged tree of `a` are, maps included, those of the fixed trees of `a`
 and of its descendants. Its step splits the descendants of `a` into `a` and the descendants of
-each child (`TauCeti.isAncestor_iff_eq_or_exists_parent_eq_some`); those of two children are
-disjoint (`SymplecticGeometry.eq_of_isAncestor_of_parent_eq_some`), and `a` is none of them
-(`SymplecticGeometry.not_isAncestor_of_parent_eq_some`). For any function on maps that vanishes
-on constant maps, such as the energy or the spherical class, it follows that its sum over the
-merged tree of `a` is its sum over the spheres of the fixed trees of `a` and of its descendants.
+each child, leaving out the children without a tree
+(`SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_isAncestor`). For any function on maps
+that vanishes on constant maps, such as the energy or the spherical class, it follows that its sum
+over the merged tree of `a` is its sum over the spheres of the fixed trees of `a` and of its
+descendants.
 
 The energies are this identity at the energy for `σ.J (L a).b₀`, which vanishes on constant maps
 (`SmoothTwoForm.energy_const`): every descendant `d` of `a` has `(L d).b₀ = (L a).b₀`, so
@@ -187,42 +187,9 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   -- The non-constant spheres of the fixed trees of `a` and of its descendants are those of the
   -- fixed tree of `a` and of the fixed trees of the descendants of the children with a tree: the
   -- descendants of a child without a tree have only constant spheres.
-  have hdesc : HasSameSpheres
-      (Sum.elim (u a) (Sigma.uncurry fun b : {b // p b = Option.some a ∧ P b} ↦
-        Sigma.uncurry fun d : {d // IsAncestor p b.val d} ↦ u d))
-      (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) := by
-    let G : (T a).ι ⊕ (Σ b : {b // p b = Option.some a ∧ P b},
-        Σ d : {d // IsAncestor p b.val d}, (T d).ι) → Σ d : {d // IsAncestor p a d}, (T d).ι :=
-      Sum.elim (fun c ↦ ⟨⟨a, .rfl⟩, c⟩)
-        fun y ↦ ⟨⟨y.2.1, (isAncestor_of_parent_eq_some y.1.property.1).trans y.2.1.property⟩,
-          y.2.2⟩
-    convert hasSameSpheres_comp_of_injective
-      (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) (g := G) ?_ ?_ using 1
-    · funext y
-      rcases y with c | y <;> rfl
-    · rintro (c | ⟨⟨b, hb⟩, ⟨d, hd⟩, c⟩) (c' | ⟨⟨b', hb'⟩, ⟨d', hd'⟩, c'⟩) h <;>
-        simp only [G, Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff, Subtype.mk.injEq] at h
-      · obtain ⟨-, h⟩ := h
-        rw [eq_of_heq h]
-      · -- `a` is no descendant of its child `b'`.
-        obtain ⟨rfl, -⟩ := h
-        exact (not_isAncestor_of_parent_eq_some hwf hb'.1 hd').elim
-      · obtain ⟨rfl, -⟩ := h
-        exact (not_isAncestor_of_parent_eq_some hwf hb.1 hd).elim
-      · -- Two children of `a` have no common descendant.
-        obtain ⟨rfl, h⟩ := h
-        obtain rfl : b = b' := eq_of_isAncestor_of_parent_eq_some hwf hb.1 hb'.1 hd hd'
-        rw [eq_of_heq h]
-    · rintro ⟨⟨d, hd⟩, c⟩ hc
-      rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
-      · exact ⟨.inl c, rfl⟩
-      · -- A non-constant sphere below the child `b` shows that `b` has a tree.
-        have hPb : P b := by
-          by_contra hPb
-          obtain ⟨m, hm⟩ := ((ih b hb).resolve_left hPb).1 d hbd c
-          exact hc m hm
-        exact ⟨.inr ⟨⟨b, hb, hPb⟩, ⟨d, hbd⟩, c⟩, rfl⟩
-  have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans hdesc
+  have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
+    (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
+      ((ih b hb).resolve_left hPb).1)
   rcases hres with ⟨R, U, hRU, hUsame, -⟩ | ⟨hsame0, -⟩
   · have hU := hUsame.trans hsame
     exact .inl ⟨R, U, hRU, hU,
