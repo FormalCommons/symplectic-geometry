@@ -8,17 +8,18 @@ module
 public import Mathlib.FieldTheory.IsRealClosed.Basic
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
+import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Uniform.RealClosed
 import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Image
 import TauCeti.ModelTheory.OMinimal.DefinableChoice
 
 /-!
 # Semialgebraic choice
 
-Over a real closed field `R` (with semialgebraic projections, as Tau Ceti asks), a semialgebraic
-family of subsets of `R^τ`, `τ` finite, given as a semialgebraic set
-`S : Set (σ ⊕ τ → R)` whose fiber over `x : σ → R` is `{y | Sum.elim x y ∈ S}`, has a
-semialgebraic section: a function `f`, semialgebraic on the set of parameters with nonempty fiber,
-with `Sum.elim x (f x) ∈ S` there (`TauCeti.IsSemialgebraic.exists_isSemialgebraicOn_sumElim_mem`).
+Over a real closed field `R`, a semialgebraic family of subsets of `R^τ`, `τ` finite, given as a
+semialgebraic set `S : Set (σ ⊕ τ → R)` whose fiber over `x : σ → R` is `{y | Sum.elim x y ∈ S}`,
+has a semialgebraic section: a function `f`, semialgebraic on the set of parameters with nonempty
+fiber, with `Sum.elim x (f x) ∈ S` there
+(`TauCeti.IsSemialgebraic.exists_isSemialgebraicOn_sumElim_mem`).
 The parameters `σ` need not be finite.
 
 ## Proof
@@ -44,7 +45,7 @@ open Set Topology MvPolynomial
 namespace TauCeti
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
-  [HasSemialgebraicProjections R] {σ τ : Type*}
+  {σ τ : Type*}
 
 open OMinimalStructure in
 /-- **Semialgebraic choice**: a semialgebraic family `S` of subsets of `R^τ`, `τ` finite,

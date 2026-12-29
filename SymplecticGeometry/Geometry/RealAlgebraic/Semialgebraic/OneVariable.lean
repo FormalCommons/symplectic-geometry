@@ -8,6 +8,7 @@ module
 public import Mathlib.FieldTheory.IsRealClosed.Basic
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
+import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Uniform.RealClosed
 import TauCeti.ModelTheory.OMinimal.Monotonicity
 import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Image
 import SymplecticGeometry.Topology.Constructions.FinOne
@@ -45,7 +46,6 @@ open Filter Set Topology TauCeti.OMinimalStructure
 namespace TauCeti
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
-  [HasSemialgebraicProjections R]
 
 /-- A set of points of the line, read as a subset of `R`, is definable in the semialgebraic
 o-minimal structure if it is semialgebraic. -/

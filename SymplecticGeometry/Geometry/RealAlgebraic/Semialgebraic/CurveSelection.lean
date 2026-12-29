@@ -8,15 +8,16 @@ module
 public import Mathlib.FieldTheory.IsRealClosed.Basic
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
+import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Uniform.RealClosed
 import TauCeti.ModelTheory.OMinimal.CurveSelection
 
 /-!
 # The curve selection lemma
 
-Let `R` be a real closed field with its order topology (and semialgebraic projections, as Tau
-Ceti asks). A point `x` in the closure of a semialgebraic set `A ⊆ σ → R`, `σ` finite, is reached
-by a semialgebraic curve through `A`: there are `ε > 0` and `γ : R → (σ → R)` with `γ 0 = x`, `γ`
-continuous on `[0, ε)`, `γ t ∈ A` for `0 < t < ε`, and `γ` semialgebraic on `(0, ε)`
+Let `R` be a real closed field with its order topology. A point `x` in the closure of a
+semialgebraic set `A ⊆ σ → R`, `σ` finite, is reached by a semialgebraic curve through `A`: there
+are `ε > 0` and `γ : R → (σ → R)` with `γ 0 = x`, `γ` continuous
+on `[0, ε)`, `γ t ∈ A` for `0 < t < ε`, and `γ` semialgebraic on `(0, ε)`
 (`TauCeti.IsSemialgebraic.exists_curve_of_mem_closure`). Semialgebraicity of `γ` is meant in Tau
 Ceti's sense, for the function `s ↦ γ (s 0)` of the line `Fin 1 → R`.
 
@@ -41,7 +42,7 @@ open Filter Set Topology TauCeti.OMinimalStructure
 namespace TauCeti
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
-  [HasSemialgebraicProjections R] [TopologicalSpace R] [OrderTopology R] {σ : Type*}
+  [TopologicalSpace R] [OrderTopology R] {σ : Type*}
 
 /-- **Curve selection**: over a real closed field `R` with its order topology, a point `x` in the
 closure of a semialgebraic set `A ⊆ σ → R` is the starting point of a curve `γ`, continuous on
