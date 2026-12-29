@@ -8,7 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
 public import Mathlib.Order.Filter.AtTopBot.Basic
 import SymplecticGeometry.Data.Set.Prod
-import SymplecticGeometry.Topology.Algebra.Periodic
+import TauCeti.Topology.Instances.Real.Periodic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Diffeomorph.Family
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Injective
@@ -31,9 +31,9 @@ diffeomorphism there, so its inverse is smooth on the image by Tau Ceti's
 `IsLocalDiffeomorphOn.contMDiffOn_invFunOn`. The image under `Ψ` of `univ ×ˢ ball 0 ε` is a
 neighbourhood of every point `(t, γ t)` of the graph of `γ` (`IsLocalDiffeomorphAt.image_mem_nhds`)
 and is invariant under the shift by `1` in `t`; by compactness of `[0, 1]`, `(t, u (s, t))` lies
-in such a set for every `t` once `s` is large, by the library's
-`Function.Periodic.eventually_forall_of_forall_mem_Icc`. This makes `v` small, and tend to `0`
-uniformly.
+in such a set for every `t` once `s` is large, by Tau Ceti's
+`TauCeti.eventually_forall_of_periodic_of_forall_eventually_prod_nhds`. This makes `v` small, and
+tend to `0` uniformly.
 
 ## References
 
@@ -92,9 +92,9 @@ theorem exists_contDiffOn_eq_apply_of_tendsto_atTop
       ∀ᶠ s in atTop, ∀ t, w (s, t) ∈ Ψ '' (univ ×ˢ ball 0 ε) := by
     intro ε hε hερ
     -- by compactness of `[0, 1]` and periodicity, it suffices to work near each `t ∈ [0, 1]`
-    refine Periodic.eventually_forall_of_forall_mem_Icc
-      (p := fun z ↦ w z ∈ Ψ '' (univ ×ˢ ball 0 ε)) one_pos
-      (fun z ↦ by simp [hw, hu1, hΨ, hκper]) fun t _ ↦ ?_
+    refine TauCeti.eventually_forall_of_periodic_of_forall_eventually_prod_nhds one_pos
+      (p := fun z ↦ w z ∈ Ψ '' (univ ×ˢ ball 0 ε))
+      (fun _ _ ↦ by simp [hw, hu1, hΨ, hκper]) fun t _ ↦ ?_
     -- `Ψ '' (univ ×ˢ ball 0 ε)` is a neighbourhood of `(t, γ t)`, which `w` tends to
     have hpt : (t, (0 : F)) ∈ S := ⟨mem_univ _, mem_ball_self (hε.trans_le hερ)⟩
     have hnhds : Ψ '' (univ ×ˢ ball 0 ε) ∈ 𝓝 (Ψ (t, 0)) :=

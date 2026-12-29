@@ -149,6 +149,11 @@ theorem mem_iff {y : T} (hy : y ∈ e.source) : y ∈ C ↔ ν y = 0 := by
   rw [he.isSliceChart.mem_iff hy, ← he.fst_eq y hy]
   simp
 
+/-- On the source of a normal slice chart, the slice is the zero set of the first coordinate of
+the chart, the hypothesis of Tau Ceti's `OpenPartialHomeomorph.zeroSliceProdChart`. -/
+theorem mem_iff_fst_eq_zero : ∀ y ∈ e.source, y ∈ C ↔ (e y).1 = 0 := fun y hy ↦ by
+  rw [he.mem_iff hy, he.fst_eq y hy]
+
 /-- On the source of a normal slice chart, a point lies in the manifold boundary of `T` exactly
 when `I'` does not send the second coordinate of the chart into the interior of its range. -/
 theorem mem_boundary_iff {y : T} (hy : y ∈ e.source) :
@@ -342,7 +347,7 @@ theorem coe_coe_boundarySliceHomeomorph_apply
     ((h.boundarySliceHomeomorph x : C) : T) = x := by
   let := h.chartedSpace
   rw [boundarySliceHomeomorph, Homeomorph.trans_apply, Homeomorph.setCongr_apply]
-  exact Homeomorph.Set.preimageValComm_apply_coe_coe _ _ x
+  rw [Homeomorph.Set.preimageValComm_apply]
 
 /-- The inverse of `IsNormalCoordinate.boundarySliceHomeomorph` keeps the underlying point
 of `T`. -/
@@ -352,8 +357,7 @@ theorem coe_coe_boundarySliceHomeomorph_symm_apply
     ((h.boundarySliceHomeomorph.symm y : I.boundary T) : T) = y := by
   let := h.chartedSpace
   rw [boundarySliceHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.setCongr_symm_apply,
-    Homeomorph.Set.preimageValComm_symm]
-  exact Homeomorph.Set.preimageValComm_apply_coe_coe _ _ _
+    Homeomorph.Set.preimageValComm_symm, Homeomorph.Set.preimageValComm_apply]
 
 /-- **The inclusion of the interior of the slice into the interior of `T`**, for the charts
 `chartedSpace` of the slice: a point of the manifold interior of `C` lies in the manifold interior
