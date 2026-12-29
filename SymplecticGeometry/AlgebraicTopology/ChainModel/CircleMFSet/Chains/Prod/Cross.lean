@@ -834,13 +834,13 @@ theorem chainsPushforward_f_comp_chainsCross (w : PLCell.circle.orientation ⊤)
       chainsCross Z Z' X X' R w p q n h ∘ₗ
         TensorProduct.map ((chainsPushforward X R f).f p).hom
           ((chainsPushforward X' R f').f q).hom := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    chainsPushforward_f_apply, chainsPushforward_f_apply, chainsPushforward_f_apply,
-    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul]
-  exact congrArg _
-    (LinearMap.congr_fun (intChainsPushforward_comp_intChainsCross w f f' p q n h) (a ⊗ₜ b))
+  refine eq_of_intChains₂ (fun a b => ?_) (fun a b => ?_)
+    (intChainsPushforward_comp_intChainsCross w f f' p q n h)
+  · rw [LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one, chainsPushforward_f_apply,
+      LinearMap.baseChange_tmul, LinearMap.comp_apply]
+  · rw [LinearMap.comp_apply, TensorProduct.map_tmul, chainsPushforward_f_apply,
+      chainsPushforward_f_apply, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+      chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply, TensorProduct.map_tmul]
 
 /-- **Naturality of the product of equivariant chains over `R` in equivariant maps**: the base
 change of `SymplecticGeometry.CircleMFSet.intChainsMap_prodMap_comp_intChainsCross`. -/
@@ -853,12 +853,13 @@ theorem chainsMap_prodMap_f_comp_chainsCross (w : PLCell.circle.orientation ⊤)
       chainsCross Y Y' X₁ X₁' R w p q n h ∘ₗ
         TensorProduct.map ((chainsMap R (Y.equivariantFamilyMap f hf)).f p).hom
           ((chainsMap R (Y'.equivariantFamilyMap f' hf')).f q).hom := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    chainsMap_f_apply, chainsMap_f_apply, chainsMap_f_apply, LinearMap.baseChange_tmul,
-    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, chainsCross_tmul_tmul]
-  exact congrArg _
-    (LinearMap.congr_fun (intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf') (a ⊗ₜ b))
+  refine eq_of_intChains₂ (fun a b => ?_) (fun a b => ?_)
+    (intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf')
+  · rw [LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one, chainsMap_f_apply,
+      LinearMap.baseChange_tmul, LinearMap.comp_apply]
+  · rw [LinearMap.comp_apply, TensorProduct.map_tmul, chainsMap_f_apply, chainsMap_f_apply,
+      LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one,
+      LinearMap.comp_apply, TensorProduct.map_tmul]
 
 end NaturalityRing
 

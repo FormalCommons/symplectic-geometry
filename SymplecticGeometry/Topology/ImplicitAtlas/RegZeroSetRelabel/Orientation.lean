@@ -206,7 +206,6 @@ theorem isHom_regZeroSetRelabelOrientationIso_hom (I : Finset A') :
     (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I)
     (𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f))
     ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))
-    (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I)
     (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)
   rw [regZeroSetRelabelOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
     Iso.symm_hom]

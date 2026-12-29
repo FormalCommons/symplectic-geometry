@@ -187,16 +187,15 @@ theorem chainsPushforward_f_comp_transfer_f_comp_chainsCrossMFSet
         ((transfer (X × X') R w).f n).hom ∘ₗ chainsCrossMFSet Y M X X' R hX' p q n h =
       (-1 : ℤ) ^ q • (MFSet.chainsCross Y.toMFSet M X X' R (p + 1) q (n + 1) (by omega) ∘ₗ
         ((transfer X R w).f p).hom.rTensor ((M.chains X' R).X q)) := by
-  refine MFSet.Family.chains_tensor_hom_ext fun a b => ?_
-  have e := LinearMap.congr_fun
-    (intChainsPushforward_comp_intTransfer_comp_intChainsCrossMFSet w hX' p q n h) (a ⊗ₜ b)
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    LinearMap.rTensor_tmul] at e
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    LinearMap.rTensor_tmul, chainsCrossMFSet_tmul_tmul, transfer_f, transfer_f, ModuleCat.hom_ofHom,
-    ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
-    MFSet.chainsCross_tmul_tmul, ← tmul_smul, ← e]
-  exact (MFSet.chainsPushforward_f_apply _ _ _).trans (LinearMap.baseChange_tmul _ _ _)
+  refine MFSet.Family.eq_smul_of_intChains₂ (fun a b => ?_) (fun a b => ?_)
+    (intChainsPushforward_comp_intTransfer_comp_intChainsCrossMFSet w hX' p q n h)
+  · simp only [LinearMap.comp_apply]
+    rw [chainsCrossMFSet_tmul_tmul, mul_one, transfer_f, ModuleCat.hom_ofHom,
+      LinearMap.baseChange_tmul]
+    exact (MFSet.chainsPushforward_f_apply _ _ _).trans (LinearMap.baseChange_tmul _ _ _)
+  · rw [LinearMap.comp_apply, LinearMap.rTensor_tmul, transfer_f, ModuleCat.hom_ofHom,
+      LinearMap.baseChange_tmul, MFSet.chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply,
+      LinearMap.rTensor_tmul]
 
 section Complex
 

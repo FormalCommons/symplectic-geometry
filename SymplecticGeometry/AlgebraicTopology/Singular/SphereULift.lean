@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.MayerVietoris.ULift
 import SymplecticGeometry.AlgebraicTopology.Sphere.Equator
+import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
@@ -202,7 +203,7 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
           {p}ᶜ).inter_inter
           (TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm (X := TopCat.of (sphere (0 : E) 1))
             {-p}ᶜ)) ≫
-        TopCat.ofHom (f.uliftUnitSphereHom.hom.restrictMapsTo (hU.inter_inter hV)) ≫
+        TopCat.restrictMapsTo f.uliftUnitSphereHom (hU.inter_inter hV) ≫
         TopCat.ofHom (equatorHomotopyEquiv q).toFun =
       TopCat.uliftFunctor.{u}.map (TopCat.ofHom (equatorHomotopyEquiv p).toFun) ≫
         (f.orthogonalComplementSingletonMap hpq).uliftUnitSphereHom := by
@@ -220,7 +221,7 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
     refine (congrArg (fun y ↦ (((equatorHomotopyEquiv q).toFun y : (ℝ ∙ (q : F))ᗮ) : F))
       (Subtype.ext ?_)).trans
       (congrArg (fun z : sphere (0 : (ℝ ∙ (q : F))ᗮ) 1 ↦ ((z : (ℝ ∙ (q : F))ᗮ) : F)) this)
-    rw [ContinuousMap.coe_restrictMapsTo_apply, Set.MapsTo.val_restrict_apply,
+    rw [TopCat.coe_restrictMapsTo_apply, Set.MapsTo.val_restrict_apply,
       f.uliftUnitSphereHom_apply, Homeomorph.symm_apply_apply]
   have hC' := congrArg (fun φ ↦ SSet.homologyMap (TopCat.toSSet.map φ) M' n) hC
   simp only [Functor.map_comp, SSet.homologyMap_comp] at hC'
@@ -235,7 +236,7 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
     ← TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom_assoc
       (X := TopCat.of (sphere (0 : E) 1)) isOpen_compl_singleton isOpen_compl_singleton
       (compl_singleton_union_compl_singleton_neg one_ne_zero p) M (n + 1) n rfl,
-    ContinuousMap.mk_restrict_eq_restrictMapsTo, hC',
+    ContinuousMap.mk_restrict_eq_restrictMapsTo, ← TopCat.restrictMapsTo_def, hC',
     ← TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom_assoc,
     ← Functor.map_comp_assoc]
 

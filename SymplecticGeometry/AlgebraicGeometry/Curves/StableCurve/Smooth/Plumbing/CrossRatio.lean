@@ -1001,6 +1001,24 @@ theorem crossRatioDen_markAt_congr (m : Option L → Fin 2 → R) (u : C.V)
     (C.markAt v z hz).crossRatioDen M m u q = (C.markAt v z' hz').crossRatioDen M m u q := by
   simp only [crossRatioDen_def, C.markVector_markAt_congr v hz hz' M]
 
+/-- The numerator of the cross ratio of a quadruple of old marks `some ∘ q` of the tree with a
+new mark is that of `q` in `C`, the mark `l` having the coordinates `m (some l)`. -/
+@[simp]
+theorem crossRatioNum_markAt_some (m : Option L → Fin 2 → R) (u : C.V) (q : Fin 4 ↪ L) :
+    (C.markAt v z hz).crossRatioNum M m u (q.trans Function.Embedding.some) =
+      C.crossRatioNum M (fun l ↦ m (.some l)) u q := by
+  simp only [crossRatioNum_def, Function.Embedding.trans_apply, Function.Embedding.some_apply,
+    markVector_markAt_some]
+
+/-- The denominator of the cross ratio of a quadruple of old marks `some ∘ q` of the tree with a
+new mark is that of `q` in `C`, the mark `l` having the coordinates `m (some l)`. -/
+@[simp]
+theorem crossRatioDen_markAt_some (m : Option L → Fin 2 → R) (u : C.V) (q : Fin 4 ↪ L) :
+    (C.markAt v z hz).crossRatioDen M m u (q.trans Function.Embedding.some) =
+      C.crossRatioDen M (fun l ↦ m (.some l)) u q := by
+  simp only [crossRatioDen_def, Function.Embedding.trans_apply, Function.Embedding.some_apply,
+    markVector_markAt_some]
+
 end MarkAt
 
 /-! ### Moving the new mark across a branch -/

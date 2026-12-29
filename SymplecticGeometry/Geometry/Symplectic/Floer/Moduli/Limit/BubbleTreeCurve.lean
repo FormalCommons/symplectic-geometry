@@ -225,14 +225,16 @@ theorem apply_ne_apply_of_w_ne {w₁ w₂ : ℝ × ℝ} {S : BubbleLevelTree w�
 /-- **A tree whose root has no children has no other level.** -/
 theorem eq_root_of_forall_parent_ne_some_root (h : ∀ r, T.parent r ≠ some T.root) (i : T.ι) :
     i = T.root := by
-  rcases (isAncestor_def.1 (T.isAncestor_root i)).cases_head with hi | ⟨c, hc, -⟩
+  rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 (T.isAncestor_root i) with
+    hi | ⟨c, hc, -⟩
   exacts [hi.symm, (h c hc).elim]
 
 /-- **Every level other than the root lies below a child of the root.** -/
 theorem exists_parent_eq_some_root_isAncestor {i : T.ι} (hi : i ≠ T.root) :
     ∃ c, T.parent c = some T.root ∧ IsAncestor T.parent c i := by
-  rcases (isAncestor_def.1 (T.isAncestor_root i)).cases_head with h | ⟨c, hc, hci⟩
-  exacts [absurd h.symm hi, ⟨c, hc, isAncestor_def.2 hci⟩]
+  rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 (T.isAncestor_root i) with
+    h | ⟨c, hc, hci⟩
+  exacts [absurd h.symm hi, ⟨c, hc, hci⟩]
 
 /-- When a tree has at least two levels without children, given by an embedding `l` of a
 nontrivial type, none of them is the root. -/

@@ -154,8 +154,8 @@ theorem regluePlumbingRel_mulVec_vecCons_div
         ![τ e.1 / C.branchAffineCoord Z σ e w, 1]) := by
   -- In the coordinate of `e.rev`, the second point is `det (Z e.rev) • ![τ e.1 / u, 1]`.
   simp only [C.regluePlumbingRel_iff, branchAffineCoord_def]
-  rw [C.branchCoord_def Z σ ((serreGraph C.data).rev e), mulVec_mulVec, adjugate_mul,
-    smul_mulVec, one_mulVec, det_mul_fin_two_of_one_zero_one]
+  rw [C.branchCoord_def Z σ ((serreGraph C.data).rev e), adjugate_mulVec_mulVec,
+    det_mul_fin_two_of_one_zero_one]
   generalize C.branchCoord Z σ e w = a at hP hT ⊢
   simp only [Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, cons_val_fin_one,
     mul_one, mul_div_cancel_left₀ _ hZ]

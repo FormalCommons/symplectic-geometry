@@ -523,10 +523,9 @@ theorem chainsCross_chainsCrossMFSet_assoc (w : PLCell.circle.orientation ⊤)
         ((chainsPushforward ((X × X') × X'') R (prodMFSetProdAssoc Y Y' M).hom).f (n + 1)).hom ∘ₗ
           chainsCrossMFSet (Y.prod Y') M (X × X') X'' R hX'' (m + 1) r (n + 1) hn ∘ₗ
             (chainsCross Y Y' X X' R w p q m hm).rTensor ((M.chains X'' R).X r) =
-      (-1 : R) ^ r • (chainsCross Y (Y'.prodMFSet M) X (X' × X'') R w p k n hn' ∘ₗ
+      (-1 : ℤ) ^ r • (chainsCross Y (Y'.prodMFSet M) X (X' × X'') R w p k n hn' ∘ₗ
         (chainsCrossMFSet Y' M X' X'' R hX'' q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
           (TensorProduct.assoc R _ _ _).toLinearMap) := by
-  rw [show (-1 : R) ^ r = (((-1 : ℤ) ^ r : ℤ) : R) by simp]
   -- Each hypothesis is closed by `rw` with the lemma over `R`: an `exact` with the same lemma
   -- unifies the chains of the two sides by unfolding them, and exceeds the heartbeat limit.
   refine MFSet.Family.comp_rTensor_eq_smul_of_intChains ?_ ?_ ?_ ?_ ?_ ?_
@@ -547,7 +546,7 @@ theorem chainsCross_chainsCrossMFSet_assoc (w : PLCell.circle.orientation ⊤)
 /-- **Mixed associativity of the products of equivariant chains** over a commutative ring `R`, in
 each tridegree: the base change of
 `SymplecticGeometry.CircleMFSet.intChainsCross_intChainsCrossMFSet_rightComm`, with the same sign
-`(-1) ^ (r * (q + 1))`, read in `R`. -/
+`(-1) ^ (r * (q + 1))`. -/
 theorem chainsCross_chainsCrossMFSet_rightComm (w : PLCell.circle.orientation ⊤)
     (hX'' : ∀ (c : Circle) (x : X''), c • x = x) {p q r m k n : ℕ} (hm : p + r = m)
     (hn : m + q = n) (hk : p + q = k) (hn' : k + 1 + r = n + 1) :
@@ -557,11 +556,10 @@ theorem chainsCross_chainsCrossMFSet_rightComm (w : PLCell.circle.orientation �
         ((chainsPushforward ((X × X'') × X') R (prodMFSetRightComm Y M Y').hom).f (n + 1)).hom ∘ₗ
           chainsCross (Y.prodMFSet M) Y' (X × X'') X' R w m q n hn ∘ₗ
             (chainsCrossMFSet Y M X X'' R hX'' p r m hm).rTensor ((Y'.chains X' R).X q) =
-      (-1 : R) ^ (r * (q + 1)) •
+      (-1 : ℤ) ^ (r * (q + 1)) •
         (chainsCrossMFSet (Y.prod Y') M (X × X') X'' R hX'' (k + 1) r (n + 1) hn' ∘ₗ
           (chainsCross Y Y' X X' R w p q k hk).rTensor ((M.chains X'' R).X r) ∘ₗ
             (TensorProduct.rightComm R _ _ _).toLinearMap) := by
-  rw [show (-1 : R) ^ (r * (q + 1)) = (((-1 : ℤ) ^ (r * (q + 1)) : ℤ) : R) by simp]
   -- The hypotheses are closed by `rw`, as in `chainsCross_chainsCrossMFSet_assoc`.
   refine MFSet.Family.comp_rTensor_eq_smul_rightComm_of_intChains ?_ ?_ ?_ ?_ ?_ ?_
     (intChainsCross_intChainsCrossMFSet_rightComm w hX'' hm hn hk hn')
@@ -630,8 +628,7 @@ theorem chainsProd_chainsProdMFSet_assoc (w : PLCell.circle.orientation ⊤)
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, ModuleCat.hom_zsmul, LinearMap.comp_assoc]
   rw [chainsCross_chainsCrossMFSet_assoc w hX'' rfl (by omega) rfl (by omega),
-    ← Int.cast_smul_eq_zsmul R, smul_smul, Int.cast_pow, Int.cast_neg, Int.cast_one, ← pow_add,
-    Even.neg_one_pow ⟨r, rfl⟩, one_smul]
+    smul_smul, ← pow_add, Even.neg_one_pow ⟨r, rfl⟩, one_smul]
 
 variable (Y Y' M X X' X'' R) in
 /-- **Mixed associativity of the products of complexes of equivariant chains** for `(Y × M) × Y'`
@@ -683,7 +680,7 @@ theorem chainsProdMFSet_chainsProd_rightComm (w : PLCell.circle.orientation ⊤)
     ModuleCat.hom_hom_associator, ModuleCat.hom_inv_associator, ModuleCat.hom_ofHom,
     ModuleCat.hom_zsmul, ModuleCat.MonoidalCategory.braiding_hom_hom, LinearMap.comp_assoc]
   rw [chainsCross_chainsCrossMFSet_rightComm w hX'' rfl (by omega) rfl (by omega),
-    ← Int.cast_smul_eq_zsmul R, ← pow_add, ← mul_add_one, Int.cast_pow, Int.cast_neg, Int.cast_one]
+    ← pow_add, ← mul_add_one]
   -- The interchange `TensorProduct.rightComm` is the composite of the associators and the exchange
   -- of the last two factors.
   congr 3

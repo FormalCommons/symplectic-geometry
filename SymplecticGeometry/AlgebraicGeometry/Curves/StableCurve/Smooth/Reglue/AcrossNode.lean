@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.SameComponent
+public import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
-import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
@@ -27,21 +27,24 @@ A cross ratio `projDiv a b` of finite points is `∞` exactly when `b = 0`
 projections onto a component `u` are pairwise distinct, followed by the new mark, the cross ratio
 `TreeCurve.reglueMoveCrossRatios` is `∞` exactly when the vector of the third mark on `u` and that
 of the new mark are dependent, once the vectors of the first two marks on `u` are independent
-(`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff`).
+(`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff`, and
+`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne` for three given labels).
 
 Let a branch `e`, from `u` to `u'`, lie on the path from `v` to `v'`, with `τ e.1 = 0`. Then the
 branch matrices of `e` and of its reverse have determinant `0` and multiply to `0`
 (`TreeCurve.det_branchMatrix`, `TreeCurve.branchMatrix_mul_branchMatrix_rev`). Take marks `i`,
 `j` beyond `e` with distinct projections onto `u'`, and marks `k`, `l` beyond the reverse of `e`
-with distinct projections onto `u` (`TreeCurve.exists_crosses_pointToward_ne`). With the new mark
-on `v`, its vector on `u'` and that of `k` are both images under the branch matrix of the reverse of
-`e`, so the quadruple `(i, j, k, new)` has cross ratio `∞`. If the same holds with the new mark on
-`v'`, its vector `n'` on `u'` depends on that of `k`, which the branch matrix of `e` kills, so its
-vector on `u`, the image of `n'` under that matrix, is `0`. Then the quadruples `(k, i, l, new)`
+with distinct projections onto `u`, neither `i` nor `j` projecting onto `u'` where `k` does, and
+neither `k` nor `l` onto `u` where `i` does
+(`TreeCurve.exists_crosses_crosses_rev_pointToward_ne`). With the new mark on `v`, its vector on
+`u'` and that of `k` are both images under the branch matrix of the reverse of `e`, so the
+quadruple `(i, j, k, new)` has cross ratio `∞`. If the same holds with the new mark on `v'`, its
+vector `n'` on `u'` depends on that of `k`, which the branch matrix of `e` kills, so its vector on
+`u`, the image of `n'` under that matrix, is `0`. Then the quadruples `(k, i, l, new)`
 and `(l, i, k, new)` have cross ratio `∞` with the new mark on `v'`; with the new mark on `v`, this
 would make its vector `n` on `u` depend on those of `k` and of `l`, which are independent, so
 `n = 0`. Near `((0, 0), x₀)`, uniformly, the vectors of marks with distinct projections are
-independent (`TreeCurve.det_markVector_branchMatrix_zero_ne_zero'`, by continuity), so the cross
+independent (`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero`), so the cross
 ratios of the regluing with an extra point on `v` at a `w` whose vector on `u` is nonzero differ
 from those with an extra point on `v'`, whatever `w'` is
 (`TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`).
@@ -59,6 +62,9 @@ reverse of `f`, which is crossed from `v` to `v'`
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff`: the
   cross ratio of three marks seen at distinct points of `u`, followed by the new mark, is `∞`
   exactly when the vectors of the third mark and of the new mark on `u` are dependent.
+* `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne`:
+  the same for the quadruple of three given labels, with pairwise distinct projections onto `u`,
+  and the new mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMoveCrossRatios_ne_of_crosses`: near
   `((0, 0), x₀)`, across a branch whose node stays, the cross ratios of the regluing with an
   extra point on either side differ, when the vector of the point on the near side is nonzero on
@@ -109,6 +115,34 @@ theorem reglueMoveCrossRatios_snocNone_eq_infty_iff {v u : C.V} {z : OnePoint �
     markVector_markAt_none, Option.elim_none, Option.elim_some]
   exact ⟨fun h ↦ (mul_eq_zero.1 h).resolve_left h01, fun h ↦ by rw [h, mul_zero]⟩
 
+/-- **Where the cross ratio of three given marks and the new mark is `∞`.** The form of
+`TreeCurve.reglueMoveCrossRatios_snocNone_eq_infty_iff` for the quadruple `(a, b, c, new)` of
+three labels whose marks project onto `u` at pairwise distinct points, the vectors of `a` and `b`
+on `u` being independent: its cross ratio is `∞` exactly when the vector of `c` on `u` and the
+vector of the new mark on `u` are dependent. -/
+theorem reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne {v u : C.V} {z : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) (w : Fin 2 → ℂ) {a b c : K ⊕ M}
+    (hab : C.pointToward u a ≠ C.pointToward u b) (hac : C.pointToward u a ≠ C.pointToward u c)
+    (hbc : C.pointToward u b ≠ C.pointToward u c)
+    (h01 : (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+        (C.reglueMarks y x) u a,
+      C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+        (C.reglueMarks y x) u b]).det ≠ 0) :
+    C.reglueMoveCrossRatios hz y Z σ τ x w
+        (⟨![a, b, c], (Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩).of_comp⟩ :
+          Fin 3 ↪ K ⊕ M).snocNone = ∞ ↔
+      (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+          (C.reglueMarks y x) u c,
+        C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ w]).det =
+        0 := by
+  have := C.reglueMoveCrossRatios_snocNone_eq_infty_iff hz y Z σ τ x w
+    (t := ⟨![a, b, c], (Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩).of_comp⟩)
+    (by simpa only [Function.Embedding.coeFn_mk] using Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩)
+    (by simpa only [Function.Embedding.coeFn_mk, cons_val_zero, cons_val_one] using h01)
+  simpa only [Function.Embedding.coeFn_mk, cons_val_two, tail_cons, head_cons] using this
+
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
   (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
@@ -138,19 +172,7 @@ theorem eventually_reglueMoveCrossRatios_ne_of_crosses [Fintype K] [Fintype M]
           C.reglueMoveCrossRatios hz' y Z p.1.1 p.1.2 p.2 w' := by
   -- Marks with distinct projections onto a component have independent vectors there, near
   -- `((0, 0), m₀)`.
-  have hA : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
-      ∀ u i j, C.pointToward u i ≠ C.pointToward u j →
-        (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 u i,
-          C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 u
-            j]).det ≠ 0 := by
-    refine eventually_all.2 fun u ↦ eventually_all.2 fun i ↦ eventually_all.2 fun j ↦ ?_
-    by_cases hij : C.pointToward u i = C.pointToward u j
-    · exact Eventually.of_forall fun _ h ↦ absurd hij h
-    refine (C.eventually_det_markVector_ne_zero
-      ((C.continuous_branchMatrix_moved Z).comp continuous_fst) continuous_snd ?_).mono
-        fun _ h _ ↦ h
-    simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-      branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ hij
+  have hA := C.eventually_det_markVector_branchMatrix_moved_ne_zero y hy hZ
   filter_upwards [C.tendsto_prodMap_reglueMarks y hA] with p hp v v' e he hτ z z' hz hz' w w' hw
     heq
   set B := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2 with hB
@@ -160,24 +182,9 @@ theorem eventually_reglueMoveCrossRatios_ne_of_crosses [Fintype K] [Fintype M]
   set r := (serreGraph C.data).rev e
   have hp' : ∀ u i j, C.pointToward u i ≠ C.pointToward u j →
       (of ![C.markVector B m u i, C.markVector B m u j]).det ≠ 0 := hp
-  -- Marks `i`, `j` beyond `e` and `k`, `l` beyond its reverse, none of them at the flag point of
-  -- the branch that it lies beyond.
-  obtain ⟨i, j, hij, hci, hcj⟩ := exists_crosses_pointToward_ne hC e
-  obtain ⟨k, l, hkl, hck, hcl⟩ := exists_crosses_pointToward_ne hC r
-  have hi : C.pointToward u' i ≠ (flagPoint C.data r).2 := pointToward_tgt_ne_flagPoint_rev hci
-  have hj : C.pointToward u' j ≠ (flagPoint C.data r).2 := pointToward_tgt_ne_flagPoint_rev hcj
-  have hk := pointToward_tgt_ne_flagPoint_rev hck
-  have hl := pointToward_tgt_ne_flagPoint_rev hcl
-  simp only [r, SerreGraph.tgt_rev, SerreGraph.src_rev, SerreGraph.rev_rev] at hkl hck hk hl
-  replace hij : C.pointToward u' i ≠ C.pointToward u' j := hij
-  replace hkl : C.pointToward u k ≠ C.pointToward u l := hkl
-  replace hck : (serreGraph C.data).Crosses u' (C.marking.point k).1 r := hck
-  replace hk : C.pointToward u k ≠ (flagPoint C.data e).2 := hk
-  replace hl : C.pointToward u l ≠ (flagPoint C.data e).2 := hl
-  have pi : C.pointToward u i = (flagPoint C.data e).2 := pointToward_eq_flagPoint rfl hci
-  have pk : C.pointToward u' k = (flagPoint C.data r).2 :=
-    pointToward_eq_flagPoint (SerreGraph.src_rev _ e) hck
-  have hik' : C.pointToward u' i ≠ C.pointToward u' k := fun h ↦ hi (h.trans pk)
+  -- Marks `i`, `j` beyond `e` and `k`, `l` beyond its reverse.
+  obtain ⟨i, j, k, l, -, -, hck, -, hij, hik', hjk', hkl, hki, hli⟩ :=
+    exists_crosses_crosses_rev_pointToward_ne hC e
   -- The branch matrices of `e` and of its reverse are singular, and multiply to `0`.
   have hτr : p.1.2 r.1 = 0 := by rw [serreGraph_rev_fst, hτ]
   have hdetr : (B r).det = 0 := by rw [hB, det_branchMatrix, hτr, neg_zero, zero_mul]
@@ -188,28 +195,16 @@ theorem eventually_reglueMoveCrossRatios_ne_of_crosses [Fintype K] [Fintype M]
     have := C.markVector_eq_mulVec_of_crosses B m (e := r)
       (by rw [SerreGraph.src_rev]; exact hck)
     rwa [SerreGraph.src_rev, SerreGraph.tgt_rev] at this
-  have hjk' : C.pointToward u' j ≠ C.pointToward u' k := fun h ↦ hj (h.trans pk)
-  have hki : C.pointToward u k ≠ C.pointToward u i := fun h ↦ hk (h.trans pi)
-  have hik : C.pointToward u i ≠ C.pointToward u k := fun h ↦ hk (h.symm.trans pi)
-  have hli : C.pointToward u l ≠ C.pointToward u i := fun h ↦ hl (h.trans pi)
-  have hil : C.pointToward u i ≠ C.pointToward u l := fun h ↦ hl (h.symm.trans pi)
+  have hik : C.pointToward u i ≠ C.pointToward u k := hki.symm
+  have hil : C.pointToward u i ≠ C.pointToward u l := hli.symm
   -- For three marks seen at distinct points of `u₀`, the cross ratio with the new mark is `∞`
   -- exactly when the vectors of the third mark and of the new mark on `u₀` are dependent.
   have hinf {v₀ u₀ : C.V} {z₀ : OnePoint ℂ} (hz₀ : z₀ ∉ C.marking.specialPoints v₀)
       (w₀ : Fin 2 → ℂ) {a b c : K ⊕ M} (hab : C.pointToward u₀ a ≠ C.pointToward u₀ b)
       (hac : C.pointToward u₀ a ≠ C.pointToward u₀ c)
-      (hbc : C.pointToward u₀ b ≠ C.pointToward u₀ c) :
-      C.reglueMoveCrossRatios hz₀ y Z p.1.1 p.1.2 p.2 w₀
-          (⟨![a, b, c], (Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩).of_comp⟩ :
-            Fin 3 ↪ K ⊕ M).snocNone = ∞ ↔
-        (of ![C.markVector B m u₀ c, C.transitionMatrix B u₀ v₀ *ᵥ w₀]).det = 0 := by
-    have := C.reglueMoveCrossRatios_snocNone_eq_infty_iff hz₀ y Z p.1.1 p.1.2 p.2 w₀
-      (t := ⟨![a, b, c], (Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩).of_comp⟩)
-      (by simpa only [Function.Embedding.coeFn_mk] using
-        Fin.injective_three_iff.2 ⟨hab, hac, hbc⟩)
-      (by simpa only [Function.Embedding.coeFn_mk, cons_val_zero, cons_val_one] using
-        hp' u₀ a b hab)
-    simpa only [Function.Embedding.coeFn_mk, cons_val_two, tail_cons, head_cons] using this
+      (hbc : C.pointToward u₀ b ≠ C.pointToward u₀ c) :=
+    C.reglueMoveCrossRatios_snocNone_eq_infty_iff_of_ne hz₀ y Z p.1.1 p.1.2 p.2 w₀ hab hac hbc
+      (hp' u₀ a b hab)
   -- With the new mark on `v`, the quadruple `(i, j, k, new)` has cross ratio `∞`: the vectors
   -- of `k` and of the new mark on `u'` are images under the singular matrix `B r`.
   have hT : C.transitionMatrix B u' v = B r * C.transitionMatrix B u v := by

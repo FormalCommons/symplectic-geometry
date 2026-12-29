@@ -149,15 +149,10 @@ theorem NeckDiscs.radiusTwoDiscs {Z : (serreGraph C.data).E → Matrix (Fin 2) (
     {y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ}
     (h : C.NeckDiscs Z (Sum.elim (fun e ↦ Z e *ᵥ ![0, 1]) fun k ↦ y (.inr k)) 0 fun _ ↦ 2) :
     C.RadiusTwoDiscs Z y := by
-  have hadj : ∀ e x, (Z e).adjugate *ᵥ (Z e *ᵥ x) = (Z e).det • x := fun e x ↦ by
-    rw [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
   refine ⟨fun e e' hne he u u' hu hu' ↦ ?_, fun e k hk u hu ↦ ?_⟩
-  · have hf : e.1 ≠ e'.1 := fun hf ↦ by
-      rcases serreGraph_eq_or_eq_rev_of_fst_eq hf with h' | h'
-      · exact hne h'
-      · refine C.isTree.isAcyclic.src_ne_tgt e' ?_
-        rw [← Marking.fst_specialPoint_inl C.marking, ← he, Marking.fst_specialPoint_inl, h',
-          SerreGraph.src_rev]
+  · have hf : e.1 ≠ e'.1 := fst_ne_fst_of_src_eq C.isTree.isAcyclic hne <|
+      (Marking.fst_specialPoint_inl C.marking e).symm.trans
+        (he.trans (Marking.fst_specialPoint_inl C.marking e'))
     have hd := norm_pos_iff.2 (h.det_ne_zero e)
     have hd' := h.det_ne_zero e'
     have hv : 2 * ‖((Z e').adjugate *ᵥ (Z e *ᵥ ![u, 1])) 1‖ <
@@ -165,25 +160,25 @@ theorem NeckDiscs.radiusTwoDiscs {Z : (serreGraph C.data).E → Matrix (Fin 2) (
       rw [one_mul]
       refine h.lt_norm_of_norm_le e e' hf he _ (fun h0 ↦ ?_) ?_
       · have := congrArg (fun v ↦ ((Z e).adjugate *ᵥ v) 1) h0
-        simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_one, cons_val_zero, mulVec_zero,
-          Pi.zero_apply, mul_one] at this
+        simp only [adjugate_mulVec_mulVec, Pi.smul_apply, smul_eq_mul, cons_val_one,
+          cons_val_zero, mulVec_zero, Pi.zero_apply, mul_one] at this
         exact h.det_ne_zero e this
-      · simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, norm_mul,
-          mul_one]
+      · simp only [adjugate_mulVec_mulVec, Pi.smul_apply, smul_eq_mul, cons_val_zero,
+          cons_val_one, norm_mul, mul_one]
         nlinarith
     refine det_ne_zero_of_norm_mulVec_lt_of_le (A := (Z e').adjugate) (c := 2) (d := 1) hv ?_ ?_
-    · simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, norm_mul,
-        mul_one, one_mul]
+    · simp only [adjugate_mulVec_mulVec, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one,
+        norm_mul, mul_one, one_mul]
       nlinarith [norm_pos_iff.2 hd']
-    · rw [hadj]
+    · rw [adjugate_mulVec_mulVec]
       simpa using hd'
   · have hne : (.inr k : C.Flag × Bool ⊕ (K ⊕ M)) ≠ .inl e := Sum.inr_ne_inl
     have hd := h.det_ne_zero e
     have h' := det_ne_zero_of_norm_mulVec_lt_of_le (A := (Z e).adjugate) (c := 2) (d := 1)
       (v := y (.inr k)) (w := Z e *ᵥ ![u, 1]) (by simpa using h.lt_norm e (.inr k) hk hne)
-      (by simp only [hadj, Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, norm_mul,
-        mul_one, one_mul]; nlinarith [norm_pos_iff.2 hd])
-      (by rw [hadj]; simpa using hd)
+      (by simp only [adjugate_mulVec_mulVec, Pi.smul_apply, smul_eq_mul, cons_val_zero,
+        cons_val_one, norm_mul, mul_one, one_mul]; nlinarith [norm_pos_iff.2 hd])
+      (by rw [adjugate_mulVec_mulVec]; simpa using hd)
     rwa [det_of_swap, neg_ne_zero] at h'
 
 /-- The condition on the marks `inr j`: the closed disc of radius `2` at each branch misses the

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.Basic
 public import SymplecticGeometry.Topology.Compactification.OnePoint.Compacts
-public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
+public import SymplecticGeometry.Topology.Category.TopCat.RestrictMapsTo
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Duality
