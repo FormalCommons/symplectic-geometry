@@ -30,14 +30,14 @@ A periodic solution of a `C^n` field is moreover a `C^n` curve
 `TauCeti.contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent`.
 
 A `T`-periodic solution, contractible or not, is a loop on the circle `AddCircle T`
-(`TauCeti.periodicSolutionLoop`, the library's `Function.Periodic.toAddCircle` of it), which sends
-the class of `t` to `γ t`; read on the real line it solves the equation of `γ`
+(`TauCeti.periodicSolutionLoop`, Tau Ceti's `Function.Periodic.liftContinuousMap` of it), which
+sends the class of `t` to `γ t`; read on the real line it solves the equation of `γ`
 (`TauCeti.hasMFDerivAt_periodicSolutionLoop_coe`) and is as smooth as the field
 (`TauCeti.contMDiff_periodicSolutionLoop_coe`). For a contractible `1`-periodic solution, its
 loop read back on the unit interval by Tau Ceti's `ContinuousMap.toLoop` is Tau Ceti's
 `TauCeti.orbitLoop` (`TauCeti.toLoop_periodicSolutionLoop_apply_eq_orbitLoop`), by
-`Function.Periodic.toLoop_toAddCircle_apply`, and `TauCeti.orbitLoop` read on the circle is that
-loop (`TauCeti.toAddCircle_orbitLoop`). The loop of a contractible periodic solution is
+`Function.Periodic.toLoop_liftContinuousMap_apply`, and `TauCeti.orbitLoop` read on the circle is
+that loop (`TauCeti.toAddCircle_orbitLoop`). The loop of a contractible periodic solution is
 null-homotopic (`TauCeti.nullhomotopic_periodicSolutionLoop`), and a periodic solution whose loop
 is null-homotopic is contractible (`TauCeti.mem_contractiblePeriodicSolutions_iff_nullhomotopic`),
 such as one whose loop lies in a class that contains a constant loop
@@ -110,12 +110,12 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The **loop of a `T`-periodic solution** `γ`, of any free homotopy class, as a map from the
 circle `AddCircle T`: the class of `t` goes to `γ t`. -/
 def periodicSolutionLoop (γ : periodicSolutions X T) : C(AddCircle T, M) :=
-  (periodic_of_mem_periodicSolutions γ.property).toAddCircle
+  (periodic_of_mem_periodicSolutions γ.property).liftContinuousMap
     (continuous_of_mem_periodicSolutions γ.property)
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 theorem periodicSolutionLoop_def (γ : periodicSolutions X T) :
-    periodicSolutionLoop γ = (periodic_of_mem_periodicSolutions γ.property).toAddCircle
+    periodicSolutionLoop γ = (periodic_of_mem_periodicSolutions γ.property).liftContinuousMap
       (continuous_of_mem_periodicSolutions γ.property) :=
   (rfl)
 
@@ -124,7 +124,7 @@ omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 @[simp]
 theorem periodicSolutionLoop_coe (γ : periodicSolutions X T) (t : ℝ) :
     periodicSolutionLoop γ t = γ.val t := by
-  rw [periodicSolutionLoop_def, Function.Periodic.toAddCircle_coe]
+  rw [periodicSolutionLoop_def, Function.Periodic.liftContinuousMap_apply]
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in
 /-- The loop of a periodic solution that stays at a point `z` is the constant loop at `z`. -/
@@ -160,7 +160,7 @@ theorem toLoop_periodicSolutionLoop_apply_eq_orbitLoop (γ : contractiblePeriodi
     (t : unitInterval) :
     (periodicSolutionLoop (Set.inclusion contractiblePeriodicSolutions_subset γ)).toLoop t =
       orbitLoop γ t := by
-  rw [periodicSolutionLoop_def, Function.Periodic.toLoop_toAddCircle_apply,
+  rw [periodicSolutionLoop_def, Function.Periodic.toLoop_liftContinuousMap_apply,
     Function.Periodic.loop_apply, zero_add, mul_one, orbitLoop_apply, Set.coe_inclusion]
 
 omit [T2Space M] [IsManifold I 1 M] [BoundarylessManifold I M] in

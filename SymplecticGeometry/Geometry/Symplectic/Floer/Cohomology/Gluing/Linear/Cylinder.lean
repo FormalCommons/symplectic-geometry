@@ -137,7 +137,7 @@ field `∂ₛ + i (∂ₜ - S(s, t))` of the path of loops `S = Φ.weightedLoop 
 (`weightedCoeff_apply_eq_weightedLoop`). -/
 noncomputable def weightedLoop {κ : ℝ → ℝ} (hκ : Continuous (deriv κ)) (s : ℝ) :
     C(AddCircle (1 : ℝ), F →L[ℝ] F) :=
-  Function.Periodic.toAddCircle (p := 1) (γ := fun t ↦ Φ.weightedLoopCoeff κ (s, t))
+  Function.Periodic.liftContinuousMap (p := (1 : ℝ)) (f := fun t ↦ Φ.weightedLoopCoeff κ (s, t))
     (fun t ↦ Φ.weightedLoopCoeff_add_one κ s t)
     ((Φ.continuous_weightedLoopCoeff hκ).comp (continuous_const.prodMk continuous_id))
 
@@ -145,7 +145,7 @@ noncomputable def weightedLoop {κ : ℝ → ℝ} (hκ : Continuous (deriv κ)) 
 @[simp]
 theorem weightedLoop_coe {κ : ℝ → ℝ} (hκ : Continuous (deriv κ)) (s t : ℝ) :
     Φ.weightedLoop hκ s t = Φ.weightedLoopCoeff κ (s, t) :=
-  Function.Periodic.toAddCircle_coe _ _ t
+  Function.Periodic.liftContinuousMap_apply _ _ t
 
 /-- The path of loops of the weighted field is continuous, into the loops with the topology of
 uniform convergence. -/
