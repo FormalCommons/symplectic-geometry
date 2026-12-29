@@ -426,8 +426,8 @@ theorem curvatureField_eq_zero_of_isInvolutiveDistribution (hn : 1 ≤ n) {x : P
     hD.curvatureField v₁ v₂ x = 0 := by
   rw [hD.curvatureField_apply_eq_curvature hn hf (hv₁.mdifferentiableAt one_ne_zero)
     (hv₂.mdifferentiableAt one_ne_zero),
-    (hD.isInvolutiveDistribution_iff_curvature_eq_zero hn).1 hDi]
-  rfl
+    (hD.isInvolutiveDistribution_iff_curvature_eq_zero hn).1 hDi, Pi.zero_apply,
+    LinearMap.zero_apply, LinearMap.zero_apply, ZeroMemClass.coe_zero]
 
 omit [CompleteSpace F] in
 /-- If the curvature of a `C^n` connection on a `C^(n+1)` map `f`, with `1 ≤ n`, vanishes at
