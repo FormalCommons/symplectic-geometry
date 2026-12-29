@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.OnePoint
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Duality
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
@@ -246,7 +247,8 @@ For a tame boundary subset `N` of a Hausdorff `(n + 1)`-manifold with boundary `
 space of its own, and `x ∈ N`, the local homology `Hₖ(N, N ∖ {x})` vanishes for `k ≠ n`. -/
 theorem IsTameBoundarySubset.isZero_localHomology_singleton (hN : IsTameBoundarySubset n N)
     (x : N) {k : ℕ} (hk : k ≠ n) : IsZero (localHomology R {x} k) := by
-  have hE : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = n := by simp
+  have hE : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = n :=
+    Module.finrank_ulift_euclideanSpace_fin
   rcases hN.exists_openPartialHomeomorph x with ⟨f, φ, hf, hx, -⟩ | ⟨⟨φ, hx⟩, -⟩
   · exact isZero_localHomology_singleton_of_mem_source_halfSpace R φ hf hE hx hk
   · exact isZero_singularHomology_complSingleton_of_ne R φ hx hE hk
@@ -283,7 +285,8 @@ seen as a space of its own, and a compact `K ⊆ N`, `Hₖ(N, N ∖ K)` vanishes
 coefficients in a module. -/
 theorem IsTameBoundarySubset.isZero_localHomology_of_isCompact (hN : IsTameBoundarySubset n N)
     {K : Set N} (hK : IsCompact K) {k : ℕ} (hk : n < k) : IsZero (localHomology R K k) := by
-  have hE : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = n := by simp
+  have hE : finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) = n :=
+    finrank_ulift_euclideanSpace_fin
   refine isZero_localHomology_of_isCompact_of_forall_mem_nhds R (fun x ↦ ?_) hK hk
   rcases hN.exists_openPartialHomeomorph x with ⟨f, φ, hf, hx, -⟩ | ⟨⟨φ, hx⟩, -⟩
   · exact ⟨φ.source, φ.open_source.mem_nhds hx, fun B hB hBc k hk ↦
