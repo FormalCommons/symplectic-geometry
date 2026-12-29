@@ -18,14 +18,14 @@ locus `X₁_I^reg` of `𝒜₁` is an open subspace of the regular locus `X_I^re
 `Sum.inl` (`TauCeti.ImplicitAtlasWithBoundary.regLocusInl`), and the same holds for the regular
 zero sets (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetInl`, written `j_I : Z₁_I → Z_I`). The
 charts `regLocusChartedSpace` of the two regular loci are chosen independently, on models of the
-same dimension (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_union_eq_left`). This file compares
+same dimension (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`). This file compares
 the orientation sheaves of the two regular loci, of the two regular zero sets, and the twisted
 sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero sets, equivariantly for `Γ_I`:
 
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusInlOrientationIso`: the pullback along
   `X₁_I^reg → X_I^reg` of the orientation sheaf of `X_I^reg` is the orientation sheaf of
   `X₁_I^reg`: it is `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`
-  along `regLocusDim_union_eq_left`, and its equivariance
+  along `regLocusDim_eq_regLocusDim`, and its equivariance
   (`isHom_regLocusInlOrientationIso_hom`) is
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetInlOrientationIso`: the pullback along `j_I` of the
@@ -86,7 +86,7 @@ pullback, along the open embedding `X₁_I^reg → X_I^reg` of `regLocusInl`, of
 sheaf of the regular locus of the union at `I`, for its charts `regLocusChartedSpace`, is
 isomorphic to the orientation sheaf of the regular locus of `𝒜₁` at `I`, for its own charts:
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` for the equality of the
-dimensions of the two models (`regLocusDim_union_eq_left`). -/
+dimensions of the two models (`regLocusDim_eq_regLocusDim`). -/
 def regLocusInlOrientationIso (I : Finset A) :
     letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
     letI := 𝒜₁.regLocusChartedSpace I
@@ -96,14 +96,16 @@ def regLocusInlOrientationIso (I : Finset A) :
       orientationSheaf k (𝒜₁.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I)) :=
   letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
   letI := 𝒜₁.regLocusChartedSpace I
-  orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+  orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k
+    (regLocusDim_eq_regLocusDim (𝒜₁.union 𝒜₂) 𝒜₁ I)
     (𝒜₁.regLocusInl 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
 
 theorem regLocusInlOrientationIso_def (I : Finset A) :
     𝒜₁.regLocusInlOrientationIso 𝒜₂ k I =
       letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
       letI := 𝒜₁.regLocusChartedSpace I
-      orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+      orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k
+        (regLocusDim_eq_regLocusDim (𝒜₁.union 𝒜₂) 𝒜₁ I)
         (𝒜₁.regLocusInl 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
@@ -119,7 +121,7 @@ theorem isHom_regLocusInlOrientationIso_hom (I : Finset A) :
   let := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
   let := 𝒜₁.regLocusChartedSpace I
   have h := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom k
-    (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm (𝒜₁.regLocusAct I) ((𝒜₁.union 𝒜₂).regLocusAct I)
+    (regLocusDim_eq_regLocusDim (𝒜₁.union 𝒜₂) 𝒜₁ I) (𝒜₁.regLocusAct I) ((𝒜₁.union 𝒜₂).regLocusAct I)
     (MonoidHom.id _) (𝒜₁.regLocusInl 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
     (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I)
   rw [EquivariantStructure.comap_id] at h
@@ -132,7 +134,7 @@ pullback, along the open embedding `X₂_I^reg → X_I^reg` of `regLocusInr`, of
 sheaf of the regular locus of the union at `I`, for its charts `regLocusChartedSpace`, is
 isomorphic to the orientation sheaf of the regular locus of `𝒜₂` at `I`, for its own charts:
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` for the equality of the
-dimensions of the two models (`regLocusDim_union_eq_right`). -/
+dimensions of the two models (`regLocusDim_eq_regLocusDim`). -/
 def regLocusInrOrientationIso (I : Finset A) :
     letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
     letI := 𝒜₂.regLocusChartedSpace I
@@ -142,14 +144,16 @@ def regLocusInrOrientationIso (I : Finset A) :
       orientationSheaf k (𝒜₂.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I)) :=
   letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
   letI := 𝒜₂.regLocusChartedSpace I
-  orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+  orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k
+    (regLocusDim_eq_regLocusDim (𝒜₁.union 𝒜₂) 𝒜₂ I)
     (𝒜₁.regLocusInr 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
 
 theorem regLocusInrOrientationIso_def (I : Finset A) :
     𝒜₁.regLocusInrOrientationIso 𝒜₂ k I =
       letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
       letI := 𝒜₂.regLocusChartedSpace I
-      orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+      orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k
+        (regLocusDim_eq_regLocusDim (𝒜₁.union 𝒜₂) 𝒜₂ I)
         (𝒜₁.regLocusInr 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
@@ -165,7 +169,7 @@ theorem isHom_regLocusInrOrientationIso_hom (I : Finset A) :
   let := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
   let := 𝒜₂.regLocusChartedSpace I
   have h := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom k
-    (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm (𝒜₂.regLocusAct I) ((𝒜₁.union 𝒜₂).regLocusAct I)
+    (regLocusDim_eq_regLocusDim (𝒜₁.union 𝒜₂) 𝒜₂ I) (𝒜₂.regLocusAct I) ((𝒜₁.union 𝒜₂).regLocusAct I)
     (MonoidHom.id _) (𝒜₁.regLocusInr 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
     (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I)
   rw [EquivariantStructure.comap_id] at h
