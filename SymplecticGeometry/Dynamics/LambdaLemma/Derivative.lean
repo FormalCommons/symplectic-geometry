@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import TauCeti.Analysis.Calculus.FDeriv.Submodule
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # The box estimates for derivatives
@@ -172,13 +173,10 @@ theorem BoxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt [FiniteDimensiona
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) :
     D.MapsConeGraphs S ((k * S + ε) / m) := by
   have hS : k * S + ε ≤ m * ((k * S + ε) / m) := (mul_div_cancel₀ _ hm.ne').ge
-  refine D.mapsConeGraphs_of_mapsTo_cone
+  exact D.mapsConeGraphs_of_mapsTo_cone
     (fun v hv ↦ (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).2)
-    fun v hv h0 ↦ ?_
-  have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).1
-  rw [h0, norm_zero] at h
-  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
-    (norm_nonneg _))
+    fun v hv h0 ↦ TauCeti.eq_zero_of_mul_norm_le_norm (by exact_mod_cast hm)
+      (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).1 h0
 
 /-- **The derivative keeps graphs of slope at most `S`.** Let `Eᵤ` be finite-dimensional, let `F`
 satisfy the box estimates with `0 < m`, `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `D`
@@ -274,11 +272,9 @@ theorem BoxEstimates.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero [FiniteDi
     obtain rfl : v₁ = 0 := by simpa using hv
     simp [hF.fst_apply_zero_mk_of_hasFDerivAt hp hp₁ hD]
   · -- On the cone of slope `0`, the unstable part of `D v` has norm at least `m ‖v.2‖`.
-    have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD (S := 0) (S' := ε / m)
-      (by simpa using hmε) (by simp [mul_div_cancel₀ _ hm.ne']) hv).1
-    rw [h0, norm_zero] at h
-    exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
-      (norm_nonneg _))
+    exact TauCeti.eq_zero_of_mul_norm_le_norm (by exact_mod_cast hm)
+      (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD (S := 0) (S' := ε / m)
+        (by simpa using hmε) (by simp [mul_div_cancel₀ _ hm.ne']) hv).1 h0
 
 /-- At a point `p` of the open box on the stable axis, `p.2 = 0`, where `F` has derivative `D`, if
 `m + ε ≤ ‖B⁻¹‖⁻¹`, then `D` multiplies the norm of the unstable part of **every** vector by at least
@@ -325,14 +321,11 @@ theorem BoxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero
     {m : ℝ≥0} (hm : 0 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (R : ℝ≥0) :
     D.MapsConeGraphs R ((k * R + ε) / m) := by
   have hR : k * R + ε ≤ m * ((k * R + ε) / m) := (mul_div_cancel₀ _ hm.ne').ge
-  refine D.mapsConeGraphs_of_mapsTo_cone
+  exact D.mapsConeGraphs_of_mapsTo_cone
     (fun v hv ↦
       (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt_of_snd_eq_zero hp hp₂ hD hmε hR hv).2)
-    fun v _ h0 ↦ ?_
-  have h := hF.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt hp hp₂ hD hmε v
-  rw [h0, norm_zero] at h
-  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
-    (norm_nonneg _))
+    fun v _ h0 ↦ TauCeti.eq_zero_of_mul_norm_le_norm (by exact_mod_cast hm)
+      (hF.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt hp hp₂ hD hmε v) h0
 
 /-- **On the stable axis, the derivative keeps graphs of every slope `R` with `k R + ε ≤ m R`.**
 Let `Eᵤ` be finite-dimensional, let `F` satisfy the box estimates with `0 < m`,
