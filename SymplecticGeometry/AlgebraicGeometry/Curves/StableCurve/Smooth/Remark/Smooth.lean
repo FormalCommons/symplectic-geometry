@@ -32,12 +32,13 @@ The same holds for `remarkMove`, with the coordinates `remarkMoveCoords`
 (`contMDiff_remarkMoveCoords`). Read on the smooth locus, `remarkMoveLift h p x` is
 `remarkMove h p x` where that is off the node locus, which holds at the positions in
 `remarkChartSet h τ` (`coe_remarkMoveLift`). There it is smooth in the pair and the point
-(`contMDiffOn_remarkMoveLift`). In the product chart for the triple `t` of the image of a point,
-the first coordinate is that of `remarkBase` (`proj_remarkMove`), and the normalized coordinates of
-the image with respect to the marks of `t` are, nearby, cross ratios of the smooth coordinates
-`remarkMoveCoords s` for an `s` in which the marks of `t` have distinct coordinates. These cross
-ratios keep the image in the source of that chart nearby, which gives continuity, and read off its
-fibre coordinate there, which gives smoothness.
+(`contMDiffOn_remarkMoveLift`). For the triple `t` of the image of a point, the base point of the
+image is `remarkBase` (`proj_remarkMove`), and its value at `t.snocNone` is, nearby, the cross
+ratio `G · none` of the smooth coordinates `remarkMoveCoords s`, for an `s` in which the marks of
+`t` have distinct coordinates. This cross ratio is continuous, and finite at the point, hence
+smooth in the affine chart there, so that
+`contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart` (`Smooth/CurveSmoothLocusChart.lean`)
+gives smoothness.
 
 Through the nodes, `remarkMove` is continuous at every position, in the pair and the point of the
 fibre (`continuousOn_remarkMove`). For every quadruple, its cross ratio is the extended cross ratio
