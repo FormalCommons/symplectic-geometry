@@ -29,10 +29,10 @@ period of `σ` on `H₂(M; ℤ)`
 (`TauCeti.homologyPeriod_mem_range_closedFormHomologyPeriod_of_mem_fluxGroup`). These form a
 countable set (`TauCeti.countable_range_closedFormHomologyPeriod`). On the other hand, this
 period is the integral over `[0, T]` of a continuous function of time
-(`TauCeti.Diffeotopy.homologyPeriod_flux_truncate`), so it is continuous in `T`, and it vanishes
+(`TauCeti.Diffeotopy.homologyPeriod_flux_initialPart`), so it is continuous in `T`, and it vanishes
 at `T = 0`. A continuous function on `[0, 1]` with countably many values is constant, so every
 truncation has zero flux, and `φ_t` is Hamiltonian by
-`TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_truncate_eq_zero`.
+`TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_initialPart_eq_zero`.
 
 Nondegeneracy of `σ` is not used, and neither is connectedness of `M`.
 
@@ -83,13 +83,14 @@ theorem isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
   have hΦ (t : unitInterval) : Φ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ.val :=
     SmoothForm.hamiltonianGroup_le_diffeomorphStabilizer (h t)
   -- The flux of every truncation lies in the flux group.
-  have hmem (T : unitInterval) : (Φ.truncate T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
-      (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T)) ∈ fluxGroup σ := by
+  have hmem (T : unitInterval) :
+      (Φ.initialPart T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
+        (SmoothForm.timeSlice_initialPart_mem_diffeomorphStabilizer hΦ T)) ∈ fluxGroup σ := by
     obtain ⟨Ψ, hΨ, hΨT⟩ := SmoothForm.mem_hamiltonianGroup.mp (h T)
-    have := flux_sub_flux_mem_fluxGroup (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer
-      hΦ T) hΨ.timeSlice_mem_diffeomorphStabilizer ((Φ.final_truncate T).trans hΨT.symm)
+    have := flux_sub_flux_mem_fluxGroup (SmoothForm.timeSlice_initialPart_mem_diffeomorphStabilizer
+      hΦ T) hΨ.timeSlice_mem_diffeomorphStabilizer ((Φ.final_initialPart T).trans hΨT.symm)
     rwa [hΨ.flux_eq_zero, sub_zero] at this
-  refine isHamiltonian_of_forall_flux_truncate_eq_zero hΦ fun T ↦
+  refine isHamiltonian_of_forall_flux_initialPart_eq_zero hΦ fun T ↦
     deRhamCohomology.homologyPeriod_injective ?_
   rw [map_zero]
   ext c
@@ -104,11 +105,11 @@ theorem isHamiltonian_of_forall_timeSlice_mem_hamiltonianGroup [CompactSpace M]
   have hrange : range F ⊆ range (closedFormHomologyPeriod σ) := by
     rintro _ ⟨S, rfl⟩
     have := homologyPeriod_mem_range_closedFormHomologyPeriod_of_mem_fluxGroup (hmem S) c
-    rwa [homologyPeriod_flux_truncate hΦ S c] at this
+    rwa [homologyPeriod_flux_initialPart hΦ S c] at this
   have hsub := Set.Countable.isTotallyDisconnected
     (countable_range_closedFormHomologyPeriod σ) _ hrange
     (isPreconnected_range hFc)
-  rw [homologyPeriod_flux_truncate hΦ T c, _root_.zero_apply]
+  rw [homologyPeriod_flux_initialPart hΦ T c, _root_.zero_apply]
   have h0 : F 0 = 0 := intervalIntegral.integral_same
   exact (hsub (mem_range_self T) (mem_range_self 0)).trans h0
 

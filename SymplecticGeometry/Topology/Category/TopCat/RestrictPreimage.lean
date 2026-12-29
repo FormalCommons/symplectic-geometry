@@ -12,8 +12,8 @@ public import SymplecticGeometry.Topology.ContinuousMap.Basic
 # Restriction of morphisms of `TopCat` to subsets
 
 A morphism `f : Y ⟶ X` of `TopCat` that maps a subset `B` of `Y` into a subset `A` of `X`
-restricts to a morphism `TopCat.restrictOfSubsetPreimage f h : TopCat.of B ⟶ TopCat.of A`, the
-restriction `ContinuousMap.restrictMapsTo` of `f` (`TopCat.restrictOfSubsetPreimage_def`).
+restricts to a morphism `TopCat.restrictMapsTo f h : TopCat.of B ⟶ TopCat.of A`, the
+restriction `ContinuousMap.restrictMapsTo` of `f` (`TopCat.restrictMapsTo_def`).
 Followed by the inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of
 the identity is the inclusion `ContinuousMap.inclusion`, restrictions compose along composites
 of maps, and they commute with inclusions of subsets on both sides. The inclusion of a subset,
@@ -46,22 +46,20 @@ variable {X Y : TopCat.{u}}
 /-- The restriction of a morphism `f : Y ⟶ X` to a subset `B` of `Y` that `f` maps into a
 subset `A` of `X`, as a morphism from `B` to `A`: the restriction
 `ContinuousMap.restrictMapsTo` of `f`. -/
-@[expose] def restrictOfSubsetPreimage (f : Y ⟶ X) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) : TopCat.of ↥B ⟶ TopCat.of ↥A :=
-  ofHom (f.hom.restrictMapsTo (Set.mapsTo_iff_subset_preimage.2 h))
+@[expose] def restrictMapsTo (f : Y ⟶ X) {A : Set X} {B : Set Y} (h : Set.MapsTo f B A) :
+    TopCat.of ↥B ⟶ TopCat.of ↥A :=
+  ofHom (f.hom.restrictMapsTo h)
 
 /-- The restriction of `f` is `ContinuousMap.restrictMapsTo` of its underlying continuous map. -/
-lemma restrictOfSubsetPreimage_def (f : Y ⟶ X) {A : Set X} {B : Set Y} (h : B ⊆ f ⁻¹' A) :
-    restrictOfSubsetPreimage f h =
-      ofHom (f.hom.restrictMapsTo (Set.mapsTo_iff_subset_preimage.2 h)) :=
+lemma restrictMapsTo_def (f : Y ⟶ X) {A : Set X} {B : Set Y} (h : Set.MapsTo f B A) :
+    restrictMapsTo f h = ofHom (f.hom.restrictMapsTo h) :=
   (rfl)
 
 /-- The restriction of a continuous map `f`, as a morphism of `TopCat`, is
 `ContinuousMap.restrictMapsTo` of `f`. -/
-lemma restrictOfSubsetPreimage_ofHom {X' Y' : Type u} [TopologicalSpace X'] [TopologicalSpace Y']
-    (f : C(Y', X')) {A : Set X'} {B : Set Y'} (h : B ⊆ f ⁻¹' A) :
-    restrictOfSubsetPreimage (ofHom f) h =
-      ofHom (f.restrictMapsTo (Set.mapsTo_iff_subset_preimage.2 h)) :=
+lemma restrictMapsTo_ofHom {X' Y' : Type u} [TopologicalSpace X'] [TopologicalSpace Y']
+    (f : C(Y', X')) {A : Set X'} {B : Set Y'} (h : Set.MapsTo f B A) :
+    restrictMapsTo (ofHom f) h = ofHom (f.restrictMapsTo h) :=
   (rfl)
 
 /-- The restriction of `f` sends a point of `B` to its image under `f`. -/
@@ -69,50 +67,47 @@ lemma restrictOfSubsetPreimage_ofHom {X' Y' : Type u} [TopologicalSpace X'] [Top
 -- reduces `(TopCat.of B).carrier` to `B` in goals but not in the keys of a lemma, so it finds
 -- the lemma only in this form.
 @[simp]
-lemma coe_restrictOfSubsetPreimage_apply (f : Y ⟶ X) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) (y : ↥B) :
-    (DFunLike.coe (F := C(B, A)) (ConcreteCategory.hom (restrictOfSubsetPreimage f h)) y : X) =
-      f y :=
+lemma coe_restrictMapsTo_apply (f : Y ⟶ X) {A : Set X} {B : Set Y} (h : Set.MapsTo f B A)
+    (y : ↥B) :
+    (DFunLike.coe (F := C(B, A)) (ConcreteCategory.hom (restrictMapsTo f h)) y : X) = f y :=
   (rfl)
 
 /-- The restriction of `f`, followed by the inclusion of `A`, is the inclusion of `B` followed
 by `f`. -/
 @[reassoc (attr := simp)]
-lemma restrictOfSubsetPreimage_comp_ofHom_subtypeVal (f : Y ⟶ X) {A : Set X} {B : Set Y}
-    (h : B ⊆ f ⁻¹' A) :
-    restrictOfSubsetPreimage f h ≫ ofHom (ContinuousMap.subtypeVal A) =
+lemma restrictMapsTo_comp_ofHom_subtypeVal (f : Y ⟶ X) {A : Set X} {B : Set Y}
+    (h : Set.MapsTo f B A) :
+    restrictMapsTo f h ≫ ofHom (ContinuousMap.subtypeVal A) =
       ofHom (ContinuousMap.subtypeVal B) ≫ f :=
   (rfl)
 
 /-- The restriction of the identity from `B` to `A ⊇ B` is the inclusion of `B` into `A`. -/
 @[simp]
-lemma restrictOfSubsetPreimage_id {A B : Set X} (h : B ⊆ A) :
-    restrictOfSubsetPreimage (𝟙 X) (A := A) (B := B) h = ofHom (ContinuousMap.inclusion h) :=
+lemma restrictMapsTo_id {A B : Set X} (h : B ⊆ A) :
+    restrictMapsTo (𝟙 X) (A := A) (B := B) (fun _ hx ↦ h hx) =
+      ofHom (ContinuousMap.inclusion h) :=
   (rfl)
 
 /-- The restriction of a composite `f ≫ g` is the restriction of `f` followed by that of `g`. -/
-lemma restrictOfSubsetPreimage_comp {Z : TopCat.{u}} (f : Y ⟶ X) (g : X ⟶ Z) {A : Set Z}
-    {B : Set X} {C : Set Y} (hB : B ⊆ g ⁻¹' A) (hC : C ⊆ f ⁻¹' B) :
-    restrictOfSubsetPreimage (f ≫ g) (hC.trans (Set.preimage_mono hB)) =
-      restrictOfSubsetPreimage f hC ≫ restrictOfSubsetPreimage g hB :=
+lemma restrictMapsTo_comp {Z : TopCat.{u}} (f : Y ⟶ X) (g : X ⟶ Z) {A : Set Z}
+    {B : Set X} {C : Set Y} (hB : Set.MapsTo g B A) (hC : Set.MapsTo f C B) :
+    restrictMapsTo (f ≫ g) (hB.comp hC) = restrictMapsTo f hC ≫ restrictMapsTo g hB :=
   (rfl)
 
 /-- The inclusion of `B'` into `B`, followed by the restriction of `f` from `B` to `A`, is the
 restriction of `f` from `B'` to `A`. -/
 @[reassoc (attr := simp)]
-lemma ofHom_inclusion_comp_restrictOfSubsetPreimage (f : Y ⟶ X) {A : Set X} {B B' : Set Y}
-    (hB : B' ⊆ B) (h : B ⊆ f ⁻¹' A) :
-    ofHom (ContinuousMap.inclusion hB) ≫ restrictOfSubsetPreimage f h =
-      restrictOfSubsetPreimage f (hB.trans h) :=
+lemma ofHom_inclusion_comp_restrictMapsTo (f : Y ⟶ X) {A : Set X} {B B' : Set Y}
+    (hB : B' ⊆ B) (h : Set.MapsTo f B A) :
+    ofHom (ContinuousMap.inclusion hB) ≫ restrictMapsTo f h = restrictMapsTo f (h.mono_left hB) :=
   (rfl)
 
 /-- The restriction of `f` from `B` to `A`, followed by the inclusion of `A` into `A'`, is the
 restriction of `f` from `B` to `A'`. -/
 @[reassoc (attr := simp)]
-lemma restrictOfSubsetPreimage_comp_ofHom_inclusion (f : Y ⟶ X) {A A' : Set X} {B : Set Y}
-    (hA : A ⊆ A') (h : B ⊆ f ⁻¹' A) :
-    restrictOfSubsetPreimage f h ≫ ofHom (ContinuousMap.inclusion hA) =
-      restrictOfSubsetPreimage f (h.trans (Set.preimage_mono hA)) :=
+lemma restrictMapsTo_comp_ofHom_inclusion (f : Y ⟶ X) {A A' : Set X} {B : Set Y}
+    (hA : A ⊆ A') (h : Set.MapsTo f B A) :
+    restrictMapsTo f h ≫ ofHom (ContinuousMap.inclusion hA) = restrictMapsTo f (h.mono_right hA) :=
   (rfl)
 
 end TopCat

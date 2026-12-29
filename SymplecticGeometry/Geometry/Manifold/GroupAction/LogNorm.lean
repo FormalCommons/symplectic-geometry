@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LogNormSq
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import TauCeti.Analysis.SpecialFunctions.Log.NormSq
 
 /-!

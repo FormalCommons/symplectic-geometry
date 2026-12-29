@@ -10,6 +10,7 @@ public import Mathlib.Data.Finset.Pi
 import SymplecticGeometry.Algebra.BigOperators.Subset
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.Geometry.Symplectic.StableMap.FibreIso
 
 /-!
 # Restricting a thickened map to a subset of its data
@@ -34,6 +35,10 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   between their restrictions to `A` differ, up to isomorphism, by the action of a family of elements
   of the groups of the data of `B` that is trivial on `A`; at a datum of `B \ A`, it is the
   element of the group of its chart given by `CurveChart.exists_smul_fibreHomeomorph_eq`.
+* `ThickenedMap.eq_one_of_hom_smul`: conversely, when the restriction to `A` has trivial
+  automorphism group, a family of elements of the groups of the data of `B`, trivial on `A`,
+  with an arrow from `x` to its action on `x`, is trivial: the groups of the forgotten data act
+  freely there ([Pardon2016], proof of Theorem 9.2.10).
 * `ThickenedMap.extend`: conversely, an `A`-thickened map extends to a `B`-thickened map with
   the same curve, map and parameter, given at each datum of `B \ A` the transversality of the map
   to its divisor, a marking by the points sent into the divisor, a point of the base and an
@@ -390,6 +395,46 @@ theorem exists_nonempty_hom_smul_of_hom_restrict (f' : x.restrict h hx ⟶ y.res
     · rw [hx α hα, hy α hα, map_zero]
   · rw [smul_presentation, CurveChart.Presentation.chartPoint_smul]
     exact hγ α w
+
+variable (h hx) in
+/-- **The groups of the forgotten data act freely where the restriction is rigid**: if the
+restriction of `x` to `A` has trivial automorphism group, then a family `γ` of elements of the
+groups of the data of `B`, trivial at the data of `A`, with an arrow from `x` to `γ • x`, is
+trivial. The isomorphism of curves of the arrow is an automorphism of the restriction, hence the
+identity; so at a datum of `B \ A` the element `γ α` fixes every point that `x` assigns in the
+chart, and it is the unit (`CurveChart.eq_one_of_forall_smul_pointOf_eq`). -/
+theorem eq_one_of_hom_smul (hs : Subsingleton (Aut (x.restrict h hx)))
+    {γ : (α : B) → α.val.Γ} (hγ : Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1)
+    (f : x ⟶ γ • x) : γ = 1 := by
+  have hγA (α : B) (hα : α.val ∈ A) : γ α = 1 := congrFun hγ ⟨α, hα⟩
+  -- The arrow `f`, read on the restrictions, whose curves are that of `x`.
+  let a : x.restrict h hx ⟶ x.restrict h hx :=
+    homMkOfAuxiliaryIso rfl rfl (homToElements f).hom
+      (AuxiliaryMarkedCurve.val_comp_hom (homToElements f)) fun α w ↦ by
+        have hf := chartPoint_map_hom_apply f ⟨α, h α.property⟩ w
+        rw [smul_presentation, CurveChart.Presentation.chartPoint_smul, hγA _ α.property,
+          one_smul] at hf
+        exact (chartPoint_restrict h x hx α _).trans
+          (hf.trans (chartPoint_restrict h x hx α w).symm)
+  have ha : a = 𝟙 _ :=
+    congrArg (fun k ↦ k.asIso.hom) (Subsingleton.elim (Aut.of (asIso a)) (Aut.of (Iso.refl _)))
+  have hw (w : Σ i, x.curve.X i) : DFunLike.coe
+      (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking (γ • x).curve.marking) (homToElements f).hom w =
+        w := by
+    have he : (homToElements a).hom = (homToElements f).hom :=
+      homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+    rw [ha, homToElements_id] at he
+    have hk := congrArg (fun e ↦ DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞
+      (x.restrict h hx).curve.marking (x.restrict h hx).curve.marking) e w) he
+    rw [Functor.Elements.id_hom, AuxiliaryMarkedCurve.id_def] at hk
+    exact hk.symm.trans (AuxiliaryIso.refl_apply _)
+  funext α
+  by_cases hα : α.val ∈ A
+  · exact hγA α hα
+  · refine CurveChart.eq_one_of_forall_smul_pointOf_eq _ (x.presentation α).φ fun w ↦ ?_
+    have hf := chartPoint_map_hom_apply f α w
+    rw [hw, smul_presentation, CurveChart.Presentation.chartPoint_smul] at hf
+    simpa only [CurveChart.Presentation.chartPoint_apply] using hf
 
 /-! ### Gluing two thickened maps along isomorphic restrictions -/
 

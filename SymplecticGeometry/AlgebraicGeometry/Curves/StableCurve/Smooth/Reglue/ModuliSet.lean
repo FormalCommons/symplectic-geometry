@@ -11,7 +11,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.B
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
-import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.Analysis.Normed.Module.Sphere
 
 /-!
 # The cross ratios of the regluing with an extra point lie in `moduliSet`
@@ -38,10 +38,13 @@ On the thick domain, off a node that stays, `a 0 ≠ 0`
 (`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the parameters of `C.bubbleNode f` tend
 to the base parameters (`TreeCurve.tendsto_reglueBubbleNodeParams`), near
 which its cross ratios lie in `moduliSet` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`).
-The unit sphere of `Fin 2 → ℂ` is compact, there are finitely many components, and the cross
-ratios, the thick domain and the nodes that stay do not change when `w` is rescaled
-(`TreeCurve.reglueMoveCrossRatios_smul`), nor do the cross ratios depend on the point on which the
-tree with the new mark is built (`TreeCurve.reglueMoveCrossRatios_congr`).
+Every `w₀ ≠ 0` on `v` is at the flag point of a branch on `v`, at a mark of `v`, or off the
+special points of `v` (`TreeCurve.exists_flagPoint_or_exists_mark_or_notMem_specialPoints`). The
+cross ratios, the thick domain and the nodes that stay do not change when `w` is rescaled
+(`TreeCurve.reglueMoveCrossRatios_smul`), so by compactness of the unit sphere one neighbourhood
+serves for every `w ≠ 0` (`eventually_forall_ne_zero_of_forall_eventually`); there are finitely
+many components, and the cross ratios do not depend on the point on which the tree with the new
+mark is built (`TreeCurve.reglueMoveCrossRatios_congr`).
 
 ## Main results
 
@@ -136,23 +139,13 @@ theorem eventually_reglueMoveCrossRatios_mem_moduliSet_of_ne_zero (hC : C.IsStab
       C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 ∈ moduliSet (Option (K ⊕ M)) := by
   -- The point `w₀` is at the flag point of a branch on `v`, at a mark of `v`, or off the special
   -- points of `v`.
-  by_cases hsp : ∃ q, (C.marking.specialPoint q).1 = v ∧ (Matrix.of ![y q, w₀]).det = 0
-  · obtain ⟨q, hqv, hd⟩ := hsp
-    rcases q with ⟨f, s⟩ | l
-    · rw [Marking.specialPoint_inl] at hqv
-      exact C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_flagPoint y hy hZ hz hC hdet hqv
-        hw₀ hd
-    · rw [Marking.specialPoint_inr] at hqv
-      have hwl : ofHomogeneous w₀ = ofHomogeneous (y (.inr l)) := by
-        rw [ofHomogeneous_eq_ofHomogeneous_iff hw₀ (ne_zero_of_det_eq_zero_imp_eq hC y hy _),
-          Matrix.det_of_swap, hd, neg_zero]
-      filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hqv hw₀
-        hwl hC hdet] with p hp _ _ using hp
-  · simp only [not_exists, not_and] at hsp
-    have hz₀ : ofHomogeneous w₀ ∉ C.marking.specialPoints v := fun hz ↦ by
-      obtain ⟨q, hqv, hqz⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
-      exact hsp q hqv (det_eq_zero_of_ofHomogeneous_eq (by rw [hyC, hqz]))
-    filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hsp hC hdet]
+  obtain ⟨f, s, hv, hd⟩ | ⟨l, hl, hwl⟩ | ⟨hz₀, hsp⟩ :=
+    C.exists_flagPoint_or_exists_mark_or_notMem_specialPoints hC y hy hyC v hw₀
+  · exact C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_flagPoint y hy hZ hz hC hdet hv hw₀
+      hd
+  · filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark y hy hZ hz hl hw₀
+      hwl hC hdet] with p hp _ _ using hp
+  · filter_upwards [C.eventually_reglueMoveCrossRatios_mem_moduliSet y hy hZ hz₀ hsp hC hdet]
       with p hp _ _
     rwa [C.reglueMoveCrossRatios_congr hz hz₀]
 
@@ -175,22 +168,23 @@ theorem eventually_forall_reglueMoveCrossRatios_mem_moduliSet (hC : C.IsStable)
           C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M)) := by
   -- A point of each component that is not special, on which the tree with the new mark is built.
   choose z hz using fun v : C.V ↦ (C.marking.finite_specialPoints v).infinite_compl.nonempty
-  -- The unit sphere is compact, there are finitely many components, and the cross ratios, the
-  -- thick domain and the nodes that stay depend on `w` only up to a nonzero scalar.
+  -- The cross ratios, the thick domain and the nodes that stay depend on `w` only up to a nonzero
+  -- scalar, and there are finitely many components.
   have hS (v : C.V) : ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
         fun j ↦ y (.inr (.inr j))),
-      ∀ w ∈ Metric.sphere (0 : Fin 2 → ℂ) 1, w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v →
+      ∀ w : Fin 2 → ℂ, w ≠ 0 → w ∈ C.reglueThickDomain Z p.1.1 p.1.2 v →
         ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
         C.reglueMoveCrossRatios (hz v) y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M)) :=
-    (isCompact_sphere (0 : Fin 2 → ℂ) 1).eventually_forall_of_forall_eventually
+    eventually_forall_ne_zero_of_forall_eventually (fun p w c hc h hwT hns ↦ by
+        have hc' : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hc.ne'
+        rw [← Complex.coe_smul] at h
+        rw [← C.reglueMoveCrossRatios_smul (hz v) y Z p.1.1 p.1.2 p.2 w hc']
+        exact h (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc').1 hns))
       fun w₀ hw₀ ↦ C.eventually_reglueMoveCrossRatios_mem_moduliSet_of_ne_zero y hy hZ (hz v) hC
-        hdet hyC (ne_zero_of_mem_sphere one_ne_zero ⟨w₀, hw₀⟩)
+        hdet hyC hw₀
   filter_upwards [eventually_all.2 hS] with p hp v w hw hwT hns z' hz'
-  have hc : (‖w‖⁻¹ : ℂ) ≠ 0 := inv_ne_zero (Complex.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hw))
-  rw [C.reglueMoveCrossRatios_congr hz' (hz v),
-    ← C.reglueMoveCrossRatios_smul (hz v) y Z p.1.1 p.1.2 p.2 w hc]
-  exact hp v _ (mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm hw))
-    (C.smul_mem_reglueThickDomain _ hwT) (mt (C.isAtStayingNode_smul_iff hc).1 hns)
+  rw [C.reglueMoveCrossRatios_congr hz' (hz v)]
+  exact hp v w hw hwT hns
 
 end TreeCurve
 

@@ -150,8 +150,7 @@ variable {A' B' : Set Y} (h' : B' ⊆ A')
 `(X, A, B) ⟶ (Y, A', B')` from `TopTriple.ofSubset h` to `TopTriple.ofSubset h'`. -/
 def ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') :
     ofSubset h ⟶ ofSubset h' :=
-  homMk (TopCat.restrictOfSubsetPreimage f (Set.mapsTo_iff_subset_preimage.1 hB))
-    (TopCat.restrictOfSubsetPreimage f (Set.mapsTo_iff_subset_preimage.1 hA)) f rfl rfl
+  homMk (TopCat.restrictMapsTo f hB) (TopCat.restrictMapsTo f hA) f rfl rfl
 
 /-- On the total spaces, `TopTriple.ofSubsetMap h h' f hA hB` is `f`. -/
 @[simp]
