@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
+public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
-import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
 
 /-!
 # The partial virtual complexes on the slice `t = 1_I`
@@ -45,6 +45,11 @@ and maps the complexes so obtained to `R_IJ`.
   built from `TauCeti.ImplicitAtlas.supportPairPresheaf`, the partial slice complex is, for the
   action `deformationSliceMulAction`, a retract of the relative chains along the supports by Tau
   Ceti's `TauCeti.ImplicitAtlas.supportPairInvariantChainsRetract`.
+* **The local quasi-isomorphism.** On a Hausdorff `X`, when the orders of the groups `Γ_α` are
+  units of `k`, every component of `partialVirtualSliceComplexHom` is a quasi-isomorphism
+  (`TauCeti.ImplicitAtlasWithBoundary.quasiIso_partialVirtualSliceComplexHom_app`): the slice is
+  one on all relative chains, and averaging over `Γ_B` passes this to the invariant chains
+  (`TauCeti.ImplicitAtlas.quasiIso_invariantChainsFunctor_map_supportPairPresheafHom_app`).
 
 The file follows, declaration by declaration, the boundary partial complexes of Tau Ceti's
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`, in the namespace
@@ -181,6 +186,16 @@ def deformationSlicePairHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
   supportPairPresheafHom (𝒜.deformationSlice hIJ hJB) deformationSlice_smul
     (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB)
 
+/-- The slice as a map of pairs is Tau Ceti's map of pairs along supports induced by the
+equivariant slice `deformationSlice`. -/
+theorem deformationSlicePairHom_def {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSlicePairHom hIJ hJB =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      supportPairPresheafHom (𝒜.deformationSlice hIJ hJB) deformationSlice_smul
+        (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB) :=
+  (rfl)
+
 /-- The components of the slice as a map of pairs are the maps of pairs induced by the slice. -/
 theorem deformationSlicePairHom_app_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
     (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
@@ -279,6 +294,24 @@ theorem partialVirtualSliceComplexHom_app {I J B : Finset A} (hIJ : I ⊆ J) (hJ
     (𝒜.partialVirtualSliceComplexHom k hIJ hJB).app K =
       (invariantChainsFunctor ρ k B _).map ((𝒜.deformationSlicePairHom hIJ hJB).app K) :=
   (rfl)
+
+/-- **The partial slice complex is quasi-isomorphic to the partial virtual complex.** On a
+Hausdorff `X`, when the orders of the isotropy groups `Γ_α` are units of `k`, the component at
+every compact set `K` of the map `partialVirtualSliceComplexHom` from the partial slice complex to
+the partial virtual complex `R_IJ` is a quasi-isomorphism. -/
+theorem quasiIso_partialVirtualSliceComplexHom_app [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    QuasiIso ((𝒜.partialVirtualSliceComplexHom k hIJ hJB).app K) := by
+  let := 𝒜.deformationSliceMulAction hIJ hJB
+  have := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  rw [partialVirtualSliceComplexHom_app, deformationSlicePairHom_def]
+  -- On all relative chains, the slice is a quasi-isomorphism; averaging over `Γ_B` passes this
+  -- to the invariant chains.
+  exact quasiIso_invariantChainsFunctor_map_supportPairPresheafHom_app ρ hΓ _ _
+    deformationSlice_smul (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB) K
+    (hfK := 𝒜.quasiIso_singularChainComplexMap_ofSubsetMap_deformationSlice
+      ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) hIJ hJB K.unop)
 
 end Complexes
 

@@ -27,6 +27,9 @@ abelian category induces on local homology the map that corresponds to `ψ`.
   inverse form `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq_inv_coefficient_naturality`.
 * `TauCeti.singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality` and its inverse
   form `TauCeti.singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality`.
+* `TauCeti.localHomologySingletonIso_inv_eq_localHomologyPointClass`: in dimension zero, the
+  inverse of the chart isomorphism `TauCeti.localHomologySingletonIso` is the class of the point.
+* `TauCeti.localHomologySingletonIso_inv_comp_eqToHom`: a change of degree of that isomorphism.
 * `TauCeti.nontrivial_localHomology_singleton`: with nontrivial coefficients, the local homology
   `H_d(M, M ∖ {x})` in degree `d = finrank ℝ E` is nontrivial.
 
@@ -44,6 +47,9 @@ the identification selected by an orientation in place of the standard generator
 The nontriviality of the local homology transports that of the coefficients along
 `TauCeti.singularHomologyComplSingletonFinrankIso`, as in a step of the proof of Tau Ceti's
 `TauCeti.IsFundamentalClass.singularHomologyToLocalHomology_ne_zero`, here for any chart.
+
+In dimension zero, the case split reduces the inverse of the chart isomorphism to Tau Ceti's
+`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass`.
 
 Tau Ceti neither exposes the definition of `TauCeti.singularHomologyComplSingletonFinrankIso`, a
 case split on the dimension, nor states its two cases as lemmas, so this file imports its module
@@ -151,6 +157,53 @@ theorem singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality
       ψ ≫ (singularHomologyComplSingletonFinrankIso R' φ hx).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
     singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality]
+
+variable (R) in
+/-- **A change of degree of the chart isomorphism of local homology.** Carrying the inverse of
+`TauCeti.localHomologySingletonIso` in degree `n` to an equal degree `n'` gives its inverse in
+degree `n'`. -/
+theorem localHomologySingletonIso_inv_comp_eqToHom (φ : OpenPartialHomeomorph M E) {x : M}
+    (hx : x ∈ φ.source) {n n' : ℕ} (hn : finrank ℝ E = n) (h : n = n') :
+    (localHomologySingletonIso R φ hx hn).inv ≫
+        eqToHom (congrArg (localHomology R ({x} : Set M)) h) =
+      (localHomologySingletonIso R φ hx (hn.trans h)).inv := by
+  subst h
+  rw [eqToHom_refl, Category.comp_id]
+
+variable (R) in
+/-- The case split of `TauCeti.singularHomologyComplSingletonFinrankIso` on the dimension, with
+the dimension generalized to `d` so that the case `d = 0` can be selected. -/
+private theorem localHomologySingletonIso_inv_aux (φ : OpenPartialHomeomorph M E) {x : M}
+    (hx : x ∈ φ.source) (d : ℕ) (hd : finrank ℝ E = d) (h0 : d = 0) :
+    (match (generalizing := false) h : d with
+        | 0 => singularHomologyComplSingletonIsoOfFinrankEqZero R φ hx (hd.trans h)
+        | _ + 1 => singularHomologyComplSingletonIsoOfFinrankEq R φ hx (hd.trans h) :
+        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomology R d ≅ R).inv ≫
+      eqToHom (congrArg (localHomology R ({x} : Set M)) h0) =
+      localHomologyPointClass R {x} x := by
+  subst h0
+  exact (Category.comp_id _).trans
+    (singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass R φ hx hd)
+
+variable (R) in
+/-- **In dimension zero the chart isomorphism of local homology is the class of the point.** For
+a chart `φ` at `x` into a real normed space of dimension zero, the inverse of the identification
+`H₀(M, M ∖ {x}; R) ≅ R` of `TauCeti.localHomologySingletonIso` is the class of `x`. This is the
+companion, for the identification that is uniform in the dimension, of Tau Ceti's
+`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass`. -/
+theorem localHomologySingletonIso_inv_eq_localHomologyPointClass (φ : OpenPartialHomeomorph M E)
+    {x : M} (hx : x ∈ φ.source) (hE : finrank ℝ E = 0) :
+    (localHomologySingletonIso R φ hx hE).inv = localHomologyPointClass R {x} x := by
+  have h : (singularHomologyComplSingletonFinrankIso R φ hx).inv ≫
+      eqToHom (congrArg (localHomology R ({x} : Set M)) hE) =
+        localHomologyPointClass R {x} x := by
+    -- The definition is a `match` on `finrank ℝ E` whose type depends on it; it is the case split
+    -- of the auxiliary lemma at `d = finrank ℝ E`.
+    unfold singularHomologyComplSingletonFinrankIso
+    exact localHomologySingletonIso_inv_aux R φ hx _ rfl hE
+  refine Iso.inv_ext ?_
+  rw [localHomologySingletonIso_hom, ← h, Category.assoc, Iso.hom_inv_id_assoc, eqToHom_trans,
+    eqToHom_refl]
 
 /-- **The local homology at a point with a chart is nontrivial** in the top degree `n`, with
 nontrivial coefficients: through the chart, `Hₙ(M, M ∖ {x}; N)` is a copy of `N`. -/

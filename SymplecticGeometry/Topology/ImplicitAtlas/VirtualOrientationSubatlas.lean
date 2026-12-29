@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Subatlas
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
-import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation
 
 /-!
 # The virtual orientation sheaf of a subatlas
@@ -29,9 +29,9 @@ and its orientations by `R_I`. Its equivariance and its compatibility with the
 slices are `regZeroSetRelabelHomeomorph_restrictAction`,
 `isHom_regZeroSetRelabelTwistedOrientationIso_hom` and
 `pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`.
-The isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
-`VirtualOrientationPullback.lean` then identifies `(𝟙 X)^* 𝔬_X`, and so `𝔬_X` by Tau Ceti's
-`TopCat.Sheaf.pullbackIdIso`, with the virtual orientation sheaf of `𝒜'`.
+The isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId` of
+`VirtualOrientationPullback.lean`, for data over the identity, then identifies `𝔬_X` with the
+virtual orientation sheaf of `𝒜'`.
 
 ## Main definitions and results
 
@@ -82,6 +82,7 @@ a finite `I ⊆ A'` goes to its image `f I`, with the isomorphism `MulEquiv.piFi
 the groups, the homeomorphisms `regZeroSetRelabelHomeomorph` and
 `regZeroSetSliceRelabelHomeomorph` of the regular zero sets and of their slices, and the comparisons
 `regZeroSetRelabelTwistedOrientationIso` of the twisted orientation sheaves. -/
+@[expose, simps index groupHom regZeroSetMap sliceMap twistedOrientationIso]
 def virtualOrientationPullbackDataRelabel :
     VirtualOrientationPullbackData (𝒜.relabel f hf) 𝒜 k (𝟙 (TopCat.of X)) where
   index I := I.map f
@@ -104,10 +105,6 @@ def virtualOrientationPullbackDataRelabel :
     𝒜.pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso
       f hf k
 
-theorem virtualOrientationPullbackDataRelabel_index (I : Finset A') :
-    (𝒜.virtualOrientationPullbackDataRelabel f hf k).index I = I.map f :=
-  (rfl)
-
 /-- **The pulled back chart isomorphisms of a relabelled atlas.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataRelabel` at `I` is the
 pullback along `regZeroSetRelabelHomeomorph` of the chart isomorphism of `𝒜` at `f I`, followed
@@ -122,25 +119,25 @@ theorem virtualOrientationPullbackDataRelabel_chartIso (h : 𝒜.IsLocallyOrient
         (Sheaf.pullback _ (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).mapIso
           (𝒜.virtualOrientationSheafChartIso k h (I.map f)) ≪≫
         𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I := by
-  rw [VirtualOrientationPullbackData.chartIso_def]
+  rw [VirtualOrientationPullbackData.chartIso_def,
+    virtualOrientationPullbackDataRelabel_twistedOrientationIso]
+  -- what is left are the fields `index` and `regZeroSetMap`, which the types of the other
+  -- terms mention, so that their projection lemmas cannot rewrite them
   rfl
 
 /-- **The virtual orientation sheaf of a relabelled atlas.** For a locally orientable atlas with
 boundary `𝒜`, the virtual orientation sheaf of `𝒜` is isomorphic to that of the relabelled atlas
-`𝒜.relabel f hf`: the identification `TopCat.Sheaf.pullbackIdIso` of `𝔬_X` with its pullback
-along the identity, followed by the isomorphism
-`VirtualOrientationPullbackData.virtualOrientationSheafIso` of
-`virtualOrientationPullbackDataRelabel`. -/
+`𝒜.relabel f hf`: the isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId`
+of `virtualOrientationPullbackDataRelabel`, which lies over the identity of `X`. -/
 def virtualOrientationSheafRelabelIso (h : 𝒜.IsLocallyOrientable) :
     𝒜.virtualOrientationSheaf k ≅ (𝒜.relabel f hf).virtualOrientationSheaf k :=
-  ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
-    (𝒜.virtualOrientationPullbackDataRelabel f hf k).virtualOrientationSheafIso h (h.relabel f hf)
+  (𝒜.virtualOrientationPullbackDataRelabel f hf k).virtualOrientationSheafIsoOfId h
+    (h.relabel f hf)
 
 theorem virtualOrientationSheafRelabelIso_def (h : 𝒜.IsLocallyOrientable) :
     𝒜.virtualOrientationSheafRelabelIso f hf k h =
-      ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
-        (𝒜.virtualOrientationPullbackDataRelabel f hf k).virtualOrientationSheafIso h
-          (h.relabel f hf) :=
+      (𝒜.virtualOrientationPullbackDataRelabel f hf k).virtualOrientationSheafIsoOfId h
+        (h.relabel f hf) :=
   (rfl)
 
 open VirtualOrientationPullbackData in
@@ -161,8 +158,8 @@ theorem pullback_mapIso_virtualOrientationSheafRelabelIso_trans_virtualOrientati
     (Sheaf.pullback _ ((𝒜.relabel f hf).regZeroSetToBase I)).mapIso
         ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
       (𝒜.virtualOrientationPullbackDataRelabel f hf k).chartIso h I := by
-  rw [virtualOrientationSheafRelabelIso_def, Functor.mapIso_trans, Iso.trans_assoc,
-    pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso]
+  rw [virtualOrientationSheafRelabelIso_def,
+    pullback_mapIso_virtualOrientationSheafIsoOfId_trans_virtualOrientationSheafChartIso]
 
 /-- **The virtual orientation sheaf of a subatlas.** For a locally orientable atlas with boundary
 `𝒜` and a set `S` of indices whose regular footprints `V_I`, `I ⊆ S`, cover `X`, the virtual
