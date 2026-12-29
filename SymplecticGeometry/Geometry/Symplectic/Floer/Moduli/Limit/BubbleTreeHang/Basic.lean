@@ -67,7 +67,9 @@ component and for the levels of the trees at its bubbling points.
   with its embeddings `hangInl`, `hangInr`, `hangConst` and its spheres `hangSphere`.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsHangEmbedding`: embeddings of a tree `T` and of
   trees `S b` into a tree `R` that hang the `S b` on some levels of `T`: the properties of `R`
-  that the theorems hanging trees on one level or on several share, as named fields.
+  that the theorems hanging trees on one level or on several share, as named fields. It extends
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsDisjointFullSubtreesEmbedding`, which it shares
+  with `IsReplaceLeavesEmbedding`.
 
 ## Main results
 
@@ -100,26 +102,20 @@ on `T`, with spheres `u` on `T`, `V b` on `S b` and `U` on `R`, at levels of `T`
   (`IsSubtreeEmbedding`);
 * a level of `T` outside `L` has no other children in `R` than its children in `T`;
 * each `S b` is a full subtree of `R`, with its spheres and the bubbling points of its levels
-  other than its root (`IsFullSubtreeEmbedding`);
-* the images of the trees `S b` meet neither the image of `T` nor each other;
+  other than its root, and the images of the trees `S b` meet neither the image of `T` nor each
+  other (`IsDisjointFullSubtreesEmbedding` with `ι = ιT`);
 * the spheres `U` are attached.
 
 It says nothing of where the roots of the `S b` are found in `R`. -/
 structure IsHangEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
     (T : BubbleLevelTree w₀) (u : T.ι → OnePoint ℂ → M) (L : Set T.ι) {s : Type*}
     {S : s → BubbleLevelTree 0} (V : ∀ b, (S b).ι → OnePoint ℂ → M) (ιT : T.ι ↪ R.ι)
-    (ιS : ∀ b, (S b).ι ↪ R.ι) : Prop where
+    (ιS : ∀ b, (S b).ι ↪ R.ι) : Prop extends R.IsDisjointFullSubtreesEmbedding U V ιS ιT where
   /-- The tree `T` sits in `R` with its parents, bubbling points and spheres. -/
   inl : R.IsSubtreeEmbedding U T u ιT
   /-- The children in `R` of a level of `T` outside `L` are the images of its children in `T`. -/
   exists_eq_inl_of_parent_eq_some :
     ∀ r a, R.parent r = some (ιT a) → a ∉ L → ∃ j, r = ιT j ∧ T.parent j = some a
-  /-- Each tree `S b` is a full subtree of `R`, with its spheres. -/
-  inr : ∀ b, R.IsFullSubtreeEmbedding U (S b) (V b) (ιS b)
-  /-- No level of a tree `S b` goes to a level of `T`. -/
-  inr_ne_inl : ∀ b j c, ιS b j ≠ ιT c
-  /-- Levels of two trees `S b` and `S b'` with the same image belong to the same tree. -/
-  eq_of_inr_eq : ∀ b b' j j', ιS b j = ιS b' j' → b = b'
   /-- The spheres of `R` are attached. -/
   isAttached : R.IsAttached U
 
@@ -151,13 +147,8 @@ theorem trans {R₁ : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ →
   have hS₁L₂ (b : {b // p b}) (j) : ιS₁ b j ∉ L₂ := fun h ↦ by
     obtain ⟨c, -, hc⟩ := hL₂ h
     exact H.inr_ne_inl b j c hc.symm
-  refine ⟨H.inl.trans G.inl, fun r a hr ha ↦ ?_, fun b ↦ ?_, fun b j c ↦ ?_,
-    fun b b' j j' h ↦ ?_, G.isAttached⟩
-  · obtain ⟨j, rfl, hj⟩ := G.exists_eq_inl_of_parent_eq_some r (ιT₁ a) hr fun h ↦ by
-      obtain ⟨c, hc, hca⟩ := hL₂ h
-      exact ha (ιT₁.injective hca ▸ hc)
-    obtain ⟨j', rfl, hj'⟩ := H.exists_eq_inl_of_parent_eq_some j a hj fun h ↦ ha (hL₁ h)
-    exact ⟨j', rfl, hj'⟩
+  refine ⟨⟨fun b ↦ ?_, fun b b' j j' h ↦ ?_, fun b j c ↦ ?_⟩, H.inl.trans G.inl,
+    fun r a hr ha ↦ ?_, G.isAttached⟩
   · by_cases h : p b
     · have := (H.inr ⟨b, h⟩).trans_isSubtreeEmbedding G.inl fun j r hr ↦ by
         obtain ⟨r₁, rfl, -⟩ := G.exists_eq_inl_of_parent_eq_some r _ hr (hS₁L₂ ⟨b, h⟩ j)
@@ -168,11 +159,6 @@ theorem trans {R₁ : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ →
     · convert G.inr ⟨b, h⟩ using 1
       ext j
       exact hS₂ b h j
-  · by_cases h : p b
-    · rw [hS₁ b h, Embedding.trans_apply, Ne, ιT₂.injective.eq_iff]
-      exact H.inr_ne_inl ⟨b, h⟩ j c
-    · rw [hS₂ b h, Embedding.trans_apply]
-      exact G.inr_ne_inl ⟨b, h⟩ j (ιT₁ c)
   · by_cases hb : p b <;> by_cases hb' : p b'
     · rw [hS₁ b hb, hS₁ b' hb', ιT₂.injective.eq_iff] at h
       exact congrArg Subtype.val (H.eq_of_inr_eq _ _ _ _ h)
@@ -182,6 +168,16 @@ theorem trans {R₁ : BubbleLevelTree w₀} {U₁ : R₁.ι → OnePoint ℂ →
       exact (G.inr_ne_inl _ _ _ h).elim
     · rw [hS₂ b hb, hS₂ b' hb'] at h
       exact congrArg Subtype.val (G.eq_of_inr_eq _ _ _ _ h)
+  · by_cases h : p b
+    · rw [hS₁ b h, Embedding.trans_apply, Ne, ιT₂.injective.eq_iff]
+      exact H.inr_ne_inl ⟨b, h⟩ j c
+    · rw [hS₂ b h, Embedding.trans_apply]
+      exact G.inr_ne_inl ⟨b, h⟩ j (ιT₁ c)
+  · obtain ⟨j, rfl, hj⟩ := G.exists_eq_inl_of_parent_eq_some r (ιT₁ a) hr fun h ↦ by
+      obtain ⟨c, hc, hca⟩ := hL₂ h
+      exact ha (ιT₁.injective hca ▸ hc)
+    obtain ⟨j', rfl, hj'⟩ := H.exists_eq_inl_of_parent_eq_some j a hj fun h ↦ ha (hL₁ h)
+    exact ⟨j', rfl, hj'⟩
 
 end IsHangEmbedding
 
