@@ -553,8 +553,7 @@ theorem chainsToSimplicialPLHomotopy_hom {h : triangulationCylinder τ hτ ⟶ Y
 /-- **The orbit maps of the map along `CircleMFSet.simplicialPLAssignment τ hτ`**: the orbit map
 of the image of `x` at a simplex `σ` of `τ.cell i` is the image of the orbit map of `x` under the
 map along the same assignment of the families of continuous maps from the cells
-(`MFSet.cellMapFamilyHomAlong`). The face shift of the cylinder at `σ × {1}` only moves the circle
-coordinate, which the orbit forgets. -/
+(`MFSet.cellMapFamilyHomAlong`). -/
 theorem orbitMap_equivariantFamilyHomAlong_app (i : Y.base.ι)
     (σ : Face (τ.cell i).triangulation.K) (x : (Y.equivariantFamily X).obj i) :
     EquivariantCellMap.orbitMap (Y := simplicialPL Y.hasPrincipalOrbitBundle)
@@ -575,14 +574,9 @@ theorem orbitMap_equivariantFamilyHomAlong_app (i : Y.base.ι)
 chain map to singular chains of `τ`**: `CircleMFSet.chainsToSimplicialPL τ hτ X R` followed by
 `CircleMFSet.simplicialPLToSingular Y.hasPrincipalOrbitBundle X R` is
 `CircleMFSet.chainsToSingular τ hτ X R`, the chain map to the singular chains of
-`(X × Y.space)/S¹` through the chain map `MFSet.Triangulation.chainsToSimplicial` of `τ`. The
-proof reduces it, by the naturality of `MFSet.Family.chainsAlong` in the families and under
-pushforwards, to two facts: the orbit maps of the map along `simplicialPLAssignment τ hτ` are the
-restrictions of those of `Y` (`orbitMap_equivariantFamilyHomAlong_app`), and that assignment
-followed by `CircleMFSet.simplicialPLBaseToSimplicial` is the assignment by dimension
-`MFSet.Triangulation.simplicialAssignment hτ`. -/
+`(X × Y.space)/S¹` through the chain map `MFSet.Triangulation.chainsToSimplicial` of `τ`. -/
 theorem chainsToSimplicialPL_comp_simplicialPLToSingular (X : Type) [TopologicalSpace X]
-    [MulAction Circle X] [ContinuousSMul Circle X] (R : Type) [CommRing R] :
+    [MulAction Circle X] (R : Type) [CommRing R] :
     chainsToSimplicialPL τ hτ X R ≫ simplicialPLToSingular Y.hasPrincipalOrbitBundle X R =
       chainsToSingular τ hτ X R := by
   rw [simplicialPLToSingular_def, chainsToSingularOfBaseHom_def, chainsToSimplicialPL_def,
