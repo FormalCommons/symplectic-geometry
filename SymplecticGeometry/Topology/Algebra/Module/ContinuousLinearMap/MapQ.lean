@@ -35,9 +35,13 @@ rather than on a quotient.
 
 * `IsPreconnected.det_mapQ_pos`: the determinants of the induced endomorphisms of `E ⧸ L` are
   positive.
+* `Filter.Tendsto.eventually_det_mapQ_pos`: the version along a filter; if the family tends to
+  the identity, the induced endomorphisms of `E ⧸ L` eventually have positive determinant.
 -/
 
 public section
+
+open Filter Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {X : Type*} [TopologicalSpace X] {T : Set X} {D : X → E →L[ℝ] E} {L : Submodule ℝ E}
@@ -74,3 +78,31 @@ theorem IsPreconnected.det_mapQ_pos (hT : IsPreconnected T) (hD : ContinuousOn D
       simp [Submodule.mapQ_id]
     exact key _ h₀ _
   rw [hg x hx, ← sign_eq_one_iff, hT.sign_eq_of_continuousOn hgc hne hx hx₀, hg₀, sign_one]
+
+/-- **A family tending to the identity preserves the orientations of a quotient eventually.** Let
+`D x`, for `x` in a type `X` with a filter `l`, be continuous linear endomorphisms of a
+finite-dimensional real normed space `E` that tend to the identity along `l` and eventually map a
+subspace `L` into itself. Then eventually along `l` the endomorphism of `E ⧸ L` induced by `D x`
+has positive determinant. -/
+theorem Filter.Tendsto.eventually_det_mapQ_pos {X : Type*} {l : Filter X} {D : X → E →L[ℝ] E}
+    (hD : Tendsto D l (𝓝 (ContinuousLinearMap.id ℝ E)))
+    (hL : ∀ᶠ x in l, L ≤ L.comap (D x : E →ₗ[ℝ] E)) :
+    ∀ᶠ x in l, ∃ h : L ≤ L.comap (D x : E →ₗ[ℝ] E),
+      0 < LinearMap.det (L.mapQ L (D x : E →ₗ[ℝ] E) h) := by
+  obtain ⟨K, hK⟩ := L.exists_isCompl
+  let P : E →L[ℝ] K := LinearMap.toContinuousLinearMap (K.projectionOnto L hK.symm)
+  -- the determinant of the endomorphism induced on `E ⧸ L`, read on `K`
+  let g : (E →L[ℝ] E) → ℝ := fun F ↦ ((P ∘L F) ∘L K.subtypeL).det
+  have hgc : Continuous g := ContinuousLinearMap.continuous_det.comp
+    ((continuous_const.clm_comp continuous_id).clm_comp continuous_const)
+  have hg₀ : g (ContinuousLinearMap.id ℝ E) = 1 := by
+    have h : L ≤ L.comap ((ContinuousLinearMap.id ℝ E : E →L[ℝ] E) : E →ₗ[ℝ] E) :=
+      fun v hv ↦ hv
+    have key : LinearMap.det (L.mapQ L _ h) = 1 := by simp [Submodule.mapQ_id]
+    rw [LinearMap.det_mapQ_of_isCompl hK] at key
+    exact key
+  filter_upwards [hL, ((hgc.tendsto _).comp hD).eventually (lt_mem_nhds (hg₀ ▸ zero_lt_one))]
+    with x hx hgx
+  refine ⟨hx, ?_⟩
+  rw [LinearMap.det_mapQ_of_isCompl hK]
+  exact hgx

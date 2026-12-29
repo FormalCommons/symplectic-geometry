@@ -11,6 +11,8 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.Orient
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import TauCeti.LinearAlgebra.Orientation.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Regularity
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.MapQ
 
 /-!
 # Coorientations of the stable sets of a negative gradient flow
@@ -55,7 +57,10 @@ at each of its points. No assumption is made on `g` near `q`.
   normal spaces (`Flow.mfderivQuotientEquiv`) carry the coorientation at `z` to the coorientation
   at its image;
 * `SymplecticGeometry.stableCoorientation_eq`: the coorientation at `z` is the reading at any time
-  from which the orbit of `z` stays in the source of `stableSliceChart g hf hq`.
+  from which the orbit of `z` stays in the source of `stableSliceChart g hf hq`;
+* `SymplecticGeometry.eventually_map_stableCoorientation_eq`: read in any slice chart of the
+  maximal `C¹` atlas, through `TauCeti.IsSliceChart.mfderivQuotientEquiv`, the coorientation is
+  constant near each point of the stable set.
 
 ## Implementation notes
 
@@ -83,6 +88,19 @@ Morse chart in which the field is linear, so readings at different times differ 
 scalars; here the chart is any slice chart, and the readings at different times are compared by
 `Flow.det_mapQ_mfderiv_comp_inverse_pos`, in its form for orientations
 `Flow.orientation_map_mfderivQuotientEquiv_isSliceChart`.
+
+For the local constancy in a slice chart `e` at `z₀`, one time `s` serves all points `z` of the
+stable set near `z₀`. The coorientation at `z`, read in `e`, is then
+`stableSliceOrientation g hf hq o` pulled back along the map `E ⧸ L → E ⧸ stableSlice g hf hq`
+induced by the differential of `stableSliceChart g hf hq ∘ φ s`, read in `e` at `z`; that
+differential depends continuously on `z`
+(`ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart`). Composed with the inverse of its
+value at `z₀`, it gives endomorphisms of `E` that preserve `L` and tend to the identity, so the
+induced endomorphisms of `E ⧸ L` have positive determinant near `z₀`
+(`Filter.Tendsto.eventually_det_mapQ_pos`). This is the stable counterpart of
+`SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet`, which reads the
+orientations of the unstable manifolds through a chart at the critical point after one flow time
+in the same way.
 
 ## References
 
@@ -394,6 +412,113 @@ theorem stableCoorientation_negGradientFlow
   simp only [stableCoorientationAt_def]
   rw [Flow.mfderivQuotientEquiv_add _ _ _ rfl hw rfl]
   simp only [LinearEquiv.trans_symm, Orientation.map_trans, Orientation.map_map_symm]
+
+variable {g hf} in
+/-- **The coorientation of the stable set is locally constant in a slice chart.** Let `z₀` be a
+point of the stable set `W^s(q)` and `e` a chart of the maximal `C¹` atlas at `z₀` that flattens
+`W^s(q)` onto a subspace `L` of `E`. At the points `z` of `W^s(q)` in the source of `e`, the
+differential of `e` identifies the normal space of `W^s(q)` with `E ⧸ L`
+(`TauCeti.IsSliceChart.mfderivQuotientEquiv`). For `z` close enough to `z₀`, the image of the
+coorientation `stableCoorientation g hf hq o` at `z` under this identification is its image at
+`z₀`. -/
+theorem eventually_map_stableCoorientation_eq
+    (o : Orientation ℝ (unstableTangent g hf q) (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)))
+    {z₀ : M} (hz₀ : z₀ ∈ Flow.stableSet (negGradientFlow g hf) q) {L : Submodule ℝ E}
+    {e : OpenPartialHomeomorph M E} (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hslice : IsSliceChart e (L : Set E) (Flow.stableSet (negGradientFlow g hf) q))
+    (hz₀e : z₀ ∈ e.source) :
+    ∀ᶠ z in 𝓝 z₀, ∀ (hz : z ∈ Flow.stableSet (negGradientFlow g hf) q) (hze : z ∈ e.source),
+      (stableCoorientation g hf hq o hz).map _
+          (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hze hz) =
+        (stableCoorientation g hf hq o hz₀).map _
+          (hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hz₀e
+            hz₀) := by
+  set φ := negGradientFlow g hf
+  set C := stableSliceChart g hf hq
+  set S := Flow.stableSet φ q
+  have hS := Flow.isInvariant_stableSet φ q
+  have hφ (t : ℝ) : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) 1 (φ t) :=
+    contMDiff_negGradientFlow_apply g hf le_rfl hf t
+  have hC := stableSliceChart_mem_maximalAtlas g hf hq
+  obtain ⟨s, hs⟩ := exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source hq hz₀
+  have hs₀ : φ s z₀ ∈ C.source := hs.self_of_nhds hz₀ s le_rfl
+  -- The derivative of `C ∘ φ s`, read in `e`.
+  let G : M → E →L[ℝ] E := fun z ↦
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (C ∘ φ s) z ∘L (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e z).inverse
+  have hGc : ContinuousAt G z₀ :=
+    ((contMDiffAt_of_mem_maximalAtlas hC hs₀).comp _
+      (hφ s).contMDiffAt).continuousAt_mfderiv_comp_inverse_mfderiv_chart he hz₀e
+  -- The map `E ⧸ L → E ⧸ stableSlice g hf hq` through the normal space at `z`.
+  let B : ∀ z (hz : z ∈ S), φ s z ∈ C.source → _ := fun z hz hsz ↦
+    (Flow.mfderivQuotientEquiv S hφ one_ne_zero hS s (y := z) rfl).trans
+      (stableSliceQuotientEquiv g hf hq hsz (hS s hz))
+  let A : ∀ z (hz : z ∈ S) (hze : z ∈ e.source), _ := fun z hz hze ↦
+    hslice.mfderivQuotientEquiv one_ne_zero he L.isClosed_of_finiteDimensional hze hz
+  have hQ (z : M) (hz : z ∈ S) (hze : z ∈ e.source) (hsz : φ s z ∈ C.source) (v : E) :
+      ((A z hz hze).symm.trans (B z hz hsz)) (Submodule.Quotient.mk v) =
+        Submodule.Quotient.mk (G z v) := by
+    simp only [A, B, G]
+    rw [LinearEquiv.trans_apply, TauCeti.IsSliceChart.mfderivQuotientEquiv_symm_mk]
+    -- the class is that of a vector of the tangent space at `z`, which `rw` does not see as `E`
+    refine (LinearEquiv.trans_apply _).trans <|
+      (congrArg _ (Flow.mfderivQuotientEquiv_mk _ _ _ _ _ _)).trans <|
+        (stableSliceQuotientEquiv_mk g hf hq hsz _ _).trans ?_
+    rw [mfderiv_comp z (mdifferentiableAt_of_mem_maximalAtlas hC hsz)
+        ((hφ s).mdifferentiableAt one_ne_zero)]
+    -- `ContinuousLinearMap.comp_apply` is stated on tangent spaces, which `rw` does not see as `E`
+    rfl
+  -- The derivative of `C ∘ φ s` at `z₀`, read in `e`, is invertible.
+  have hGinv : (G z₀).IsInvertible := by
+    have h1 : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (C ∘ φ s) z₀ =
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) C (φ s z₀) ∘L mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (φ s) z₀ :=
+      mfderiv_comp z₀ (mdifferentiableAt_of_mem_maximalAtlas hC hs₀)
+        ((hφ s).mdifferentiableAt one_ne_zero)
+    simp only [G, h1]
+    exact ((isInvertible_mfderiv_chart hC hs₀).comp
+      ((φ.isLocalDiffeomorphAt hφ s z₀).isInvertible_mfderiv one_ne_zero)).comp
+        (isInvertible_mfderiv_chart he hz₀e).inverse
+  -- The endomorphisms of `E` that compare the readings at `z` and at `z₀`.
+  let D : M → E →L[ℝ] E := fun z ↦ (G z₀).inverse ∘L G z
+  have hD : Tendsto D (𝓝[S ∩ e.source] z₀) (𝓝 (ContinuousLinearMap.id ℝ E)) := by
+    have h := (continuousAt_const (y := (G z₀).inverse)).clm_comp hGc
+    rw [ContinuousAt, hGinv.inverse_comp_self] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  have hDQ (z : M) (hz : z ∈ S) (hze : z ∈ e.source) (hsz : φ s z ∈ C.source) (v : E) :
+      Submodule.Quotient.mk (p := L) (D z v) =
+        ((A z hz hze).symm.trans (B z hz hsz)).trans
+          ((A z₀ hz₀ hz₀e).symm.trans (B z₀ hz₀ hs₀)).symm (Submodule.Quotient.mk v) := by
+    rw [LinearEquiv.trans_apply, LinearEquiv.eq_symm_apply, hQ, hQ]
+    simp only [D, ContinuousLinearMap.comp_apply, hGinv.self_apply_inverse]
+  have hpos := hD.eventually_det_mapQ_pos (L := L) <| by
+    filter_upwards [nhdsWithin_le_nhds hs, self_mem_nhdsWithin] with z hsz ⟨hz, hze⟩ v hv
+    rw [Submodule.mem_comap, ← Submodule.Quotient.mk_eq_zero, ContinuousLinearMap.coe_coe,
+      hDQ z hz hze (hsz hz s le_rfl), (Submodule.Quotient.mk_eq_zero L).2 hv, map_zero]
+  have hcard : Fintype.card (Fin (manifoldMorseIndex 𝓘(ℝ, E) f q)) =
+      Module.finrank ℝ (E ⧸ L) := by
+    rw [Fintype.card_fin, ← finrank_quotient_stableSlice g hf hq,
+      ((A z₀ hz₀ hz₀e).symm.trans (B z₀ hz₀ hs₀)).finrank_eq]
+  filter_upwards [eventually_nhdsWithin_iff.1 hpos, hs] with z hp hsz hz hze
+  obtain ⟨h, hdet⟩ := hp ⟨hz, hze⟩
+  set T := (A z hz hze).symm.trans (B z hz (hsz hz s le_rfl))
+  set T₀ := (A z₀ hz₀ hz₀e).symm.trans (B z₀ hz₀ hs₀)
+  set ωq := stableSliceOrientation g hf hq o
+  have hdet' : 0 < LinearMap.det (T.trans T₀.symm : (E ⧸ L) →ₗ[ℝ] E ⧸ L) := by
+    convert hdet using 2
+    ext v
+    exact (hDQ z hz hze (hsz hz s le_rfl) v).symm
+  have hfix := (Orientation.map_eq_iff_det_pos (ωq.map _ T₀.symm) _ hcard).2 hdet'
+  have key : ωq.map _ T.symm = ωq.map _ T₀.symm := by
+    rw [Orientation.map_trans] at hfix
+    have := congrArg (Orientation.map _ T₀) hfix
+    rw [Orientation.map_map_symm, Orientation.map_map_symm] at this
+    conv_lhs => rw [← this]
+    exact Orientation.map_symm_map _ _
+  rw [stableCoorientation_eq g hf hq o hz rfl (hsz hz),
+    stableCoorientation_eq g hf hq o hz₀ rfl (hs.self_of_nhds hz₀), stableCoorientationAt_def,
+    stableCoorientationAt_def, ← Orientation.map_trans, ← Orientation.map_trans]
+  simp only [T, T₀, A, B, LinearEquiv.trans_symm, LinearEquiv.symm_symm,
+    Orientation.map_trans] at key ⊢
+  exact key
 
 end Coorientation
 
