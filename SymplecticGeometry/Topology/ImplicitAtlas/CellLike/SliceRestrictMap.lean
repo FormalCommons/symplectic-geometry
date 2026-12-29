@@ -359,6 +359,71 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   conv_rhs => rw [Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     Sheaf.pullbackSheafComposeIso_inv_naturality_assoc,
     Sheaf.pullbackSheafComposeIso_inv_app_comp_pullbackCompIsoOfEq_hom_app_assoc]
+  -- on the right, read the slice comparison of `D'` on `D°` through `Y_J^s°`, charted on the model
+  -- space of `∂Y_J^t` as in the reading of the restriction map of `Y_J^s` on the left
+  let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+      ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)) :=
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ (by
+      rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
+      congr 1; omega :
+      Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
+          (Fin (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat))) =
+        Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
+          (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat))))
+  let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+      ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) :=
+    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ (by
+      rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
+      congr 1; omega :
+      Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
+          (Fin (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat))) =
+        Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
+          (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat))))
+  have hf' : IsLocalHomeomorph
+      ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)))) :=
+    (isOpenEmbedding_inclusion_comp_subtypeVal (σ.isManifoldBoundaryPair_regStratumIic J s)
+      (regStratumIic_subset_regStratumIio hst)
+      (isOpen_regStratumIic_diff_regStratumIio hst hdim)).isLocalHomeomorph
+  have hν' := (σ.isNormalCoordinate_regStratumIioSlice h t).comp_of_finrank_eq
+    (I₀ := 𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))) hf' rfl
+  let φ' : C((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h),
+      ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+        (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+          (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+            (σ.regStratumIic J s)))) ⁻¹' (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)) :=
+    ⟨fun y ↦ ⟨⟨y.val.val, Set.ext_iff.1 (σ.isNormalCoordinate_regStratumSlice h s).interior_eq
+      y.val |>.1 y.property⟩, y.val.property⟩, by fun_prop⟩
+  -- `φ'` is `φJ`, with the preimage of `D'` in `Y_J^s°` for that of `D`: the two sets agree by
+  -- unfolding
+  have hφ' : IsLocalHomeomorph φ' := hφJ
+  have hg' : IsLocalHomeomorph ((σ.regStratumSliceToRegStratumIioSlice h hst).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+          (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))) :=
+    (hf'.restrictPreimage _).comp hφ'
+  let := (σ.isNormalCoordinate_regStratumIioSlice h t).chartedSpace
+  have hs := (Iso.eq_comp_inv (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+    (modelWithCornersHalfSpaceOrSelf.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat) _ hg')).2
+    (pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'
+      (σ.isNormalCoordinate_regStratumIioSlice h t) k hf' hν'
+      𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+        (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat))) hφ' hg'
+      (by ext; rfl) rfl)
+  conv_rhs => rw [hs]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   sorry
 
 end RestrictMap
