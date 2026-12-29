@@ -22,7 +22,8 @@ this tree and a point `w` of the plane name, at step `ν`, the point
 puncture.
 
 The maps of `y ν` at these points converge to the sphere of the level `j` of the tree, off the
-bubbling points of that level, both along a fixed `w` and locally uniformly in `w` after `e`.
+bubbling points of that level, both along points `w ν` that move to a limit off those bubbling
+points and locally uniformly in `w` after `e`.
 The maps of the tree `h.T i z` are those of `y ν` at the points of the level `i`
 (`ChainLimit.u_levelPoint`), so both statements are those of `MovingPoint.lean` for this tree:
 `TauCeti.SmoothTwoForm.BubbleTreeSpheres.tendsto_apply_levelRescale` and
@@ -39,8 +40,9 @@ matches the non-constant ones among them with spheres of the trees of `B`.
 
 ## Main results
 
-* `ChainLimit.tendsto_u_treePoint`: off the bubbling points of the level `j`, the maps of the
-  `y ν` at the points of `w` tend to the sphere of the level `j` at `w`.
+* `ChainLimit.tendsto_u_treePoint`: for points `w ν → w'` with `w'` off the bubbling points of
+  the level `j`, the maps of the `y ν` at the points of `w ν` tend to the sphere of the level `j`
+  at `w'`.
 * `ChainLimit.tendstoLocallyUniformlyOn_u_treePoint`: after `e`, they do so locally uniformly in
   `w` off those bubbling points.
 
@@ -116,16 +118,18 @@ theorem u_treePoint (i : Fin (B.k + 1)) (z : h.Z i) (j : (h.T i z).ι) (w : ℝ 
           ((h.T i z).levelRescale j ν w).2) := by
   rw [treePoint_def, u_levelPoint]
 
-/-- **The maps converge at the points of a level of a tree.** Let `e` be inducing. If `w` is not
-a bubbling point of the level `j` of the tree `h.T i z` at the bubbling point `z` of the level `i`
-of `B`, then the maps of the `y ν` at the points of `w` on the level `j` tend to the sphere of the
-level `j` at `w`, read in `ℂ` through `Complex.equivRealProdCLM`. -/
+/-- **The maps converge at moving points of a level of a tree.** Let `e` be inducing, and let
+`w ν → w'` be points of the plane with `w'` not a bubbling point of the level `j` of the tree
+`h.T i z` at the bubbling point `z` of the level `i` of `B`. Then the maps of the `y ν` at the
+points of `w ν` on the level `j` tend to the sphere of the level `j` at `w'`, read in `ℂ` through
+`Complex.equivRealProdCLM`. -/
 theorem tendsto_u_treePoint (he : IsInducing e) {i : Fin (B.k + 1)} {z : h.Z i}
-    {j : (h.T i z).ι} {w : ℝ × ℝ} (hw : w ∉ (h.T i z).Z j) :
-    Tendsto (fun ν ↦ (y ν).u (h.treePoint i z j w ν)) atTop
-      (𝓝 ((h.T i z).sphere j (equivRealProdCLM.symm w))) := by
+    {j : (h.T i z).ι} {w : ℕ → ℝ × ℝ} {w' : ℝ × ℝ} (hw : Tendsto w atTop (𝓝 w'))
+    (hw' : w' ∉ (h.T i z).Z j) :
+    Tendsto (fun ν ↦ (y ν).u (h.treePoint i z j (w ν) ν)) atTop
+      (𝓝 ((h.T i z).sphere j (equivRealProdCLM.symm w'))) := by
   simp only [u_treePoint]
-  exact (h.T i z).tendsto_apply_levelRescale he j tendsto_const_nhds hw
+  exact (h.T i z).tendsto_apply_levelRescale he j hw hw'
 
 /-- **The maps converge locally uniformly on a level of a tree.** After `e`, the maps
 `w ↦ (y ν).u (h.treePoint i z j w ν)` converge to the sphere `w ↦ (h.T i z).sphere j w` of the
