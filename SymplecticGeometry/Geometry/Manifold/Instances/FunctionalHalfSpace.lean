@@ -636,7 +636,7 @@ theorem finrank_ker_halfSpaceFunctionalOrZero (n : ℕ) :
     have h := Submodule.finrank_le
       (LinearMap.ker
         (halfSpaceFunctionalOrZero.{w} 0 : ULift.{w} (EuclideanSpace ℝ (Fin 0)) →ₗ[ℝ] ℝ))
-    rw [finrank_ulift, finrank_euclideanSpace_fin] at h
+    rw [Module.finrank_ulift_euclideanSpace_fin] at h
     omega
   | succ m =>
     exact Module.Dual.finrank_ker_eq_of_ne_zero
@@ -650,7 +650,7 @@ theorem finrank_ker_halfSpaceFunctionalOrZero_toNat (n : ℤ) :
     Module.finrank ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{w} n.toNat :
         ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)) →ₗ[ℝ] ℝ)) =
       Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (n - 1).toNat))) := by
-  rw [finrank_ker_halfSpaceFunctionalOrZero, finrank_ulift, finrank_euclideanSpace_fin]
+  rw [finrank_ker_halfSpaceFunctionalOrZero, Module.finrank_ulift_euclideanSpace_fin]
   omega
 
 /-- In dimension `m + 1`, `euclideanHalfSpaceHomeomorph` as a homeomorphism from Mathlib's

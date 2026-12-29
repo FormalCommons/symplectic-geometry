@@ -12,6 +12,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Twist
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.TransportPow
 import SymplecticGeometry.Topology.Sheaves.Equivariant.InvariantGerm
@@ -320,7 +321,7 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
         (𝓘.isOpen_interior_of_finiteDimensional _).isOpenEmbedding_subtypeVal
     have hdim : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) = n := by
       have := 𝒜.nonneg_of_mem_regLocus hx
-      rw [finrank_ulift, finrank_euclideanSpace_fin, regLocusDim_def]
+      rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def]
       omega
     let i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ) :=
       (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{w} ℤ)) hemb y n).symm ≪≫
@@ -338,7 +339,7 @@ theorem isLocallyOrientable_iff_stalk {𝒜 : ImplicitAtlasWithBoundary Γ E ρ 
       (ImplicitAtlas.restrictAct_apply_eq_self_iff (hC := 𝒜.act_mem_boundary)).1 hg
     obtain ⟨n', hn', e, hxe⟩ := 𝒜.boundaryAtlas.exists_openPartialHomeomorph_of_mem_regLocus hx
     have hdim : n = Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n'))) := by
-      rw [finrank_ulift, finrank_euclideanSpace_fin]; omega
+      rw [Module.finrank_ulift_euclideanSpace_fin]; omega
     let i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ) :=
       localHomologySingletonIso _ (e.transHomeomorph Homeomorph.ulift.{w}.symm) hxe hdim.symm
     let := 𝒜.regLocusChartedSpace I

@@ -167,7 +167,7 @@ noncomputable def regStratumBoundaryMap (hst : s < t) (hdim : dim t = dim s + 1)
       (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
         (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
       (regStratumIic_subset_regStratumIio hst) (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-      (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+      (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega)
 
 /-- The boundary map `regStratumBoundaryMap` is the comparison of the inverse image along
 `Y_I^s → Y_I^t` with the inverse image along `Y_I^s → ∂Y_I^t → Y_I^t`, then the inverse image
@@ -188,7 +188,7 @@ theorem regStratumBoundaryMap_def (hst : s < t) (hdim : dim t = dim s + 1) :
             (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
           (regStratumIic_subset_regStratumIio hst)
           (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-          (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega) :=
+          (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega) :=
   (rfl)
 
 /-- **The boundary map is an isomorphism on stalks in the interior.** At each point of the closed
@@ -204,7 +204,7 @@ theorem isIso_stalkFunctor_map_regStratumBoundaryMap (hst : s < t) (hdim : dim t
     (SymplecticGeometry.modelWithCornersHalfSpaceOrSelf.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
     (regStratumIic_subset_regStratumIio hst) (isOpen_regStratumIic_diff_regStratumIio hst hdim)
-    (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega) hy
+    (by rw [Module.finrank_ulift_euclideanSpace_fin]; congr 1; omega) hy
   rw [regStratumBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
   infer_instance
