@@ -28,6 +28,12 @@ where `(K ⊗ L)[b]` is the restriction of `K ⊗ L` along Tau Ceti's
 `K` (`ChainComplex.cycleTensor_comp_restrictionMap_tensorHom_id`), and in degree `0` it lands in
 the cycles of `K ⊗ L` (`ChainComplex.cycleTensor_f_zero_comp_d`), as a cycle of degree `b` should.
 
+The construction of `ChainComplex.cycleTensor` and its proof, through the boundary formula
+`cycleTensorX_comp_d`, adapt Tau Ceti's `TauCeti.ChainComplex.capChainMap` (through its private
+`capChainMapRestriction`, in `TauCeti.Algebra.Homology.Monoidal.Cap.ChainMap`) from capping with
+a cocycle to tensoring with a cycle: the same boundary formula as a lemma, and the same steps and
+sign computation in the proof that the components commute with the differentials.
+
 ## Main definitions
 
 * `ChainComplex.cycleTensor`: tensoring with a cycle of degree `b` on the left, as a chain map
