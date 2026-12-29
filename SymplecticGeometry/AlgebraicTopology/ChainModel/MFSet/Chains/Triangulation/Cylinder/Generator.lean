@@ -38,11 +38,9 @@ This file computes its faces of the three kinds, from the compatibilities of the
   one at the end `1`, these faces give `(-1) ^ n` times the image under the map of chains of `d.ψ₁`
   of the image of `g` on `z` under the map of chains along `φ`.
 
-The definitions and proofs follow those that the library first gave for the families of continuous
-maps from the cells and the assignment by dimension, with the compatibilities of the cylinder data
-in place of the computations of the cylinder lift; that case is now the instance at
-`SymplecticGeometry.MFSet.cellMapFamilyCylinderData`. The face coefficients are those of
-`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top`,
+The case of the families of continuous maps from the cells and the assignment by dimension
+is the instance at `SymplecticGeometry.MFSet.cellMapFamilyCylinderData`. The face coefficients are
+those of `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top`,
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_interval` and
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atOne`. The expansion of the map of chains
 along `φ` as a sum over the simplices follows the proof of
@@ -82,7 +80,7 @@ noncomputable section
 
 namespace SymplecticGeometry
 
-universe u v v' v''
+universe u v v' v'' w₁ w₂ w₃
 
 namespace MFSet
 
@@ -126,8 +124,8 @@ theorem cylinderGenerator_val {n : ℕ} (g : F.Generator n) :
 in `H'`, and morphisms of families `α` from `F` to `F'` over `Y` and `γ` from `H` to `H'` over
 the cylinder MF-set that carry the maps of `d` to those of `d'`, the cylinder generator for `d'`
 of the image of `g` under `α` is the image under `γ` of the cylinder generator of `g` for `d`. -/
-theorem cylinderGenerator_map {F' : Family.{u, v} Y} {G' : Family.{u, v'} S}
-    {φ' : F'.HomAlong a G'} {H' : Family.{u, v''} (triangulationCylinder a)}
+theorem cylinderGenerator_map {F' : Family.{u, w₁} Y} {G' : Family.{u, w₂} S}
+    {φ' : F'.HomAlong a G'} {H' : Family.{u, w₃} (triangulationCylinder a)}
     (d' : CylinderData φ' H') (α : F.Hom F') (γ : H.Hom H')
     (h : ∀ (i : Y.ι) (x : F.obj i), γ.app (cyl i) (d.app i x) = d'.app i (α.app i x)) {n : ℕ}
     (g : F.Generator n) :

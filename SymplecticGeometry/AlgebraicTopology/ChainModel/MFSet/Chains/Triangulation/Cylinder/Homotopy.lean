@@ -50,9 +50,7 @@ assignment by dimension, is the homotopy from the chain map to simplicial chains
 `cellMapFamilyHomAlong`, followed by the pushforward along the end `1`, to the pushforward along
 the end `0`. The morphisms of families induced by a continuous map carry those data on `X` to
 those on another space (`SymplecticGeometry.MFSet.cellMapFamilyMap_app_cylinderLift`), so this
-homotopy is natural in the space. The definitions and proofs here follow those that the library
-first gave for that case, with the face lemmas of the cylinder generator of a family in place of
-those of the cell-map case.
+homotopy is natural in the space.
 
 ## Main definitions
 
@@ -92,7 +90,7 @@ open scoped TensorProduct
 
 namespace SymplecticGeometry
 
-universe u v v' v'' w
+universe u v v' v'' w w₁ w₂ w₃
 
 namespace MFSet
 
@@ -230,8 +228,8 @@ theorem intDifferential_intChainsCylinder {n : ℕ} (x : F.intChains (n + 1)) :
 `H'`, and morphisms of families `α` from `F` to `F'` over `Y` and `γ` from `H` to `H'` over the
 cylinder MF-set that carry the maps of `d` to those of `d'`, the cylinder maps commute with the
 maps of chains over `ℤ` induced by `α` and `γ`: `P' ∘ α = γ ∘ P`. -/
-theorem intChainsCylinder_comp_intChainsMap {F' : Family.{u, v} Y} {G' : Family.{u, v'} S}
-    {φ' : F'.HomAlong a G'} {H' : Family.{u, v''} (triangulationCylinder a)}
+theorem intChainsCylinder_comp_intChainsMap {F' : Family.{u, w₁} Y} {G' : Family.{u, w₂} S}
+    {φ' : F'.HomAlong a G'} {H' : Family.{u, w₃} (triangulationCylinder a)}
     (d' : CylinderData φ' H') (α : F.Hom F') (γ : H.Hom H')
     (h : ∀ (i : Y.ι) (x : F.obj i), γ.app (cyl i) (d.app i x) = d'.app i (α.app i x)) (n : ℕ) :
     d'.intChainsCylinder n ∘ₗ intChainsMap α n =
