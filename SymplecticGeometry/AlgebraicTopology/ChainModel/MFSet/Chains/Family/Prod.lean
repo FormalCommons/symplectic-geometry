@@ -96,7 +96,13 @@ naturality over `ℤ` in the same way for every pairing: base change to `R` send
 `R` (`SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`). Squares of the cross
 products in each pair of degrees give the square of the morphisms of complexes by
 `ChainComplex.linearTensorDesc_naturality`, the form for modules of
-`ChainComplex.tensorDesc_naturality`.
+`ChainComplex.tensorDesc_naturality`. Such equations of two maps out of a tensor product of two
+modules of chains over `R`, as in these squares, come from one comparison: two `R`-linear maps that
+take `(1 ⊗ a) ⊗ (1 ⊗ b)` to `1` tensored with the values at `a ⊗ b` of two `ℤ`-linear maps are
+related by an integer sign `ε` when those `ℤ`-linear maps are
+(`SymplecticGeometry.MFSet.Family.eq_smul_of_intChains₂`, and
+`SymplecticGeometry.MFSet.Family.eq_of_intChains₂` without a sign). The signs of all these
+comparisons over `R` are integers acting on `R`-linear maps, as over `ℤ`.
 
 Associativity over `R` of the products of chains of three families follows from associativity
 over `ℤ` in the same way: when every map in the two triple composites is a base change of a
@@ -161,6 +167,10 @@ computed on such elements once
   the cross product over `ℤ` in morphisms of families.
 * `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`: naturality of the cross
   product over `R`, from that over `ℤ`, in maps between two pairings.
+* `SymplecticGeometry.MFSet.Family.eq_smul_of_intChains₂`,
+  `SymplecticGeometry.MFSet.Family.eq_of_intChains₂`: maps of chains over `R` out of a tensor
+  product of two modules of chains that are equal, or equal up to an integer sign, because maps
+  over `ℤ` are.
 * `SymplecticGeometry.MFSet.Family.eq_smul_of_intChains`: maps of chains over `R` out of a triple
   tensor product that are integer multiples of each other because maps over `ℤ` are.
 * `SymplecticGeometry.MFSet.Family.comp_rTensor_eq_of_intChains`: an associativity equation of
@@ -433,6 +443,33 @@ theorem chains_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {M 
     (g₁ := (TensorProduct.mk R _ _).compr₂ f) (g₂ := (TensorProduct.mk R _ _).compr₂ f')
     (by simpa using h))
 
+/-- Two `R`-linear maps `f` and `g` out of the tensor product over `R` of chains over `R` satisfy
+`f = ε • g`, for an integer `ε`, when they send each `(1 ⊗ a) ⊗ (1 ⊗ b)` to `1 ⊗ f₀ (a ⊗ b)` and
+`1 ⊗ g₀ (a ⊗ b)` for `ℤ`-linear maps `f₀` and `g₀` of chains over `ℤ` with `f₀ = ε • g₀`. -/
+theorem eq_smul_of_intChains₂ {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {Z : MFSet.{u₁}}
+    {H : Family.{u₁, w₁} Z} {p q n : ℕ}
+    {f g : (F.chains R).X p ⊗[R] (F'.chains R).X q →ₗ[R] (H.chains R).X n}
+    {f₀ g₀ : F.intChains p ⊗[ℤ] F'.intChains q →ₗ[ℤ] H.intChains n} {ε : ℤ}
+    (hf : ∀ a b, f ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) = 1 ⊗ₜ f₀ (a ⊗ₜ b))
+    (hg : ∀ a b, g ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) = 1 ⊗ₜ g₀ (a ⊗ₜ b))
+    (h : f₀ = ε • g₀) :
+    f = ε • g := by
+  refine chains_tensor_hom_ext fun a b => ?_
+  rw [hf, LinearMap.smul_apply, hg, h, LinearMap.smul_apply, TensorProduct.tmul_smul]
+
+/-- The form of `SymplecticGeometry.MFSet.Family.eq_smul_of_intChains₂` without a sign: two
+`R`-linear maps `f` and `g` out of the tensor product over `R` of chains over `R` agree when they
+send each `(1 ⊗ a) ⊗ (1 ⊗ b)` to `1 ⊗ f₀ (a ⊗ b)` and `1 ⊗ g₀ (a ⊗ b)` for `ℤ`-linear maps `f₀`
+and `g₀` of chains over `ℤ` with `f₀ = g₀`. -/
+theorem eq_of_intChains₂ {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'} {Z : MFSet.{u₁}}
+    {H : Family.{u₁, w₁} Z} {p q n : ℕ}
+    {f g : (F.chains R).X p ⊗[R] (F'.chains R).X q →ₗ[R] (H.chains R).X n}
+    {f₀ g₀ : F.intChains p ⊗[ℤ] F'.intChains q →ₗ[ℤ] H.intChains n}
+    (hf : ∀ a b, f ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) = 1 ⊗ₜ f₀ (a ⊗ₜ b))
+    (hg : ∀ a b, g ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) = 1 ⊗ₜ g₀ (a ⊗ₜ b)) (h : f₀ = g₀) :
+    f = g := by
+  simpa using eq_smul_of_intChains₂ (ε := 1) hf hg (by rwa [one_smul])
+
 /-- Two `R`-linear maps out of the iterated tensor product over `R` of the chains of degree `p` of a
 family `F`, of degree `q` of a family `F'` and of degree `r` of a family `F''` agree when they agree
 on the iterated tensor products of the elements `1 ⊗ a`, `1 ⊗ b` and `1 ⊗ c`, for chains `a`, `b`
@@ -451,7 +488,7 @@ theorem chains_tensor_tensor_hom_ext {F : Family.{u, v} Y} {F' : Family.{u, v'} 
   | add y y' hy hy' => rw [map_add, map_add, hy, hy']
 
 /-- Two `R`-linear maps `f` and `g` out of the iterated tensor product over `R` of chains over `R`
-satisfy `f = ε • g`, with the integer `ε` read in `R`, when they send each
+satisfy `f = ε • g`, for an integer `ε`, when they send each
 `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)` to `1 ⊗ f₀ ((a ⊗ b) ⊗ c)` and `1 ⊗ g₀ ((a ⊗ b) ⊗ c)` for
 `ℤ`-linear maps `f₀` and `g₀` of chains over `ℤ` with `f₀ = ε • g₀`. -/
 theorem eq_smul_of_intChains {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
@@ -463,10 +500,9 @@ theorem eq_smul_of_intChains {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
     (hf : ∀ a b c, f (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) = 1 ⊗ₜ f₀ ((a ⊗ₜ b) ⊗ₜ c))
     (hg : ∀ a b c, g (((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)) = 1 ⊗ₜ g₀ ((a ⊗ₜ b) ⊗ₜ c))
     (h : f₀ = ε • g₀) :
-    f = (ε : R) • g := by
+    f = ε • g := by
   refine chains_tensor_tensor_hom_ext fun a b c => ?_
-  rw [hf, LinearMap.smul_apply, hg, h, LinearMap.smul_apply, TensorProduct.tmul_smul,
-    Int.cast_smul_eq_zsmul]
+  rw [hf, LinearMap.smul_apply, hg, h, LinearMap.smul_apply, TensorProduct.tmul_smul]
 
 /-- The composite `φ ∘ ψ ∘ ν ∘ (μ ⊗ id)` of `R`-linear maps of chains that come from `ℤ`-linear maps
 `μ₀`, `ν₀`, `ψ₀` and `φ₀` sends `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)` to `1 ⊗ z`, where `z` is the value
@@ -499,7 +535,7 @@ theorem comp_rTensor_apply_of_intChains {F : Family.{u, v} Y} {F' : Family.{u, v
 `ν₀`, `κ₀` or `ρ₀`, and let `φ` and `ψ` be `R`-linear maps of chains over `R` that are the base
 changes of `ℤ`-linear maps `φ₀` and `ψ₀`. If `φ₀ ∘ ψ₀ ∘ ν₀ ∘ (μ₀ ⊗ id) = ε • (ρ₀ ∘ (id ⊗ κ₀) ∘ α)`
 over `ℤ` for an integer `ε`, where `α` is the associator of tensor products, then
-`φ ∘ ψ ∘ ν ∘ (μ ⊗ id) = ε • (ρ ∘ (id ⊗ κ) ∘ α)` over `R`, with `ε` read in `R`. -/
+`φ ∘ ψ ∘ ν ∘ (μ ⊗ id) = ε • (ρ ∘ (id ⊗ κ) ∘ α)` over `R`. -/
 theorem comp_rTensor_eq_smul_of_intChains {F : Family.{u, v} Y} {F' : Family.{u, v'} Y'}
     {F'' : Family.{u, v''} Y''} {Z₁ : MFSet.{u₁}} {Z₂ : MFSet.{u₂}} {Z₃ : MFSet.{u₃}}
     {Z₄ : MFSet.{u₄}} {Z₅ : MFSet.{u₅}} {G : Family.{u₁, w₁} Z₁} {H : Family.{u₂, w₂} Z₂}
@@ -524,7 +560,7 @@ theorem comp_rTensor_eq_smul_of_intChains {F : Family.{u, v} Y} {F' : Family.{u,
     (h : φ₀ ∘ₗ ψ₀ ∘ₗ ν₀ ∘ₗ μ₀.rTensor (F''.intChains r) =
       ε • (ρ₀ ∘ₗ κ₀.lTensor (F.intChains p) ∘ₗ (TensorProduct.assoc ℤ _ _ _).toLinearMap)) :
     φ ∘ₗ ψ ∘ₗ ν ∘ₗ μ.rTensor ((F''.chains R).X r) =
-      (ε : R) • (ρ ∘ₗ κ.lTensor ((F.chains R).X p) ∘ₗ
+      ε • (ρ ∘ₗ κ.lTensor ((F.chains R).X p) ∘ₗ
         (TensorProduct.assoc R _ _ _).toLinearMap) := by
   refine eq_smul_of_intChains (comp_rTensor_apply_of_intChains hμ hν hψ hφ) (fun a b c => ?_) h
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul,
@@ -593,7 +629,7 @@ theorem comp_rTensor_eq_smul_rightComm_of_intChains {F : Family.{u, v} Y}
     (h : φ₀ ∘ₗ ψ₀ ∘ₗ ν₀ ∘ₗ μ₀.rTensor (F''.intChains r) =
       ε • (ρ₀ ∘ₗ κ₀.rTensor (F'.intChains q) ∘ₗ (TensorProduct.rightComm ℤ _ _ _).toLinearMap)) :
     φ ∘ₗ ψ ∘ₗ ν ∘ₗ μ.rTensor ((F''.chains R).X r) =
-      (ε : R) • (ρ ∘ₗ κ.rTensor ((F'.chains R).X q) ∘ₗ
+      ε • (ρ ∘ₗ κ.rTensor ((F'.chains R).X q) ∘ₗ
         (TensorProduct.rightComm R _ _ _).toLinearMap) := by
   refine eq_smul_of_intChains (comp_rTensor_apply_of_intChains hμ hν hψ hφ) (fun a b c => ?_) h
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.rightComm_tmul,
@@ -981,11 +1017,12 @@ theorem baseChange_comp_chainsCross {Y₁ Y₁' : MFSet.{u₁}} {F₁ : Family.{
     (hsq : γ ∘ₗ P.intChainsCross p q n h = P₁.intChainsCross p q n h ∘ₗ TensorProduct.map α β) :
     γ.baseChange R ∘ₗ P.chainsCross R p q n h =
       P₁.chainsCross R p q n h ∘ₗ TensorProduct.map (α.baseChange R) (β.baseChange R) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, chainsCross_tmul_tmul,
-    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, ← LinearMap.comp_apply γ, hsq, LinearMap.comp_apply,
-    TensorProduct.map_tmul]
+  refine eq_of_intChains₂ (fun a b => ?_) (fun a b => ?_) hsq
+  · rw [LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one, LinearMap.baseChange_tmul,
+      LinearMap.comp_apply]
+  · rw [LinearMap.comp_apply, TensorProduct.map_tmul, LinearMap.baseChange_tmul,
+      LinearMap.baseChange_tmul, chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply,
+      TensorProduct.map_tmul]
 
 end Ring
 

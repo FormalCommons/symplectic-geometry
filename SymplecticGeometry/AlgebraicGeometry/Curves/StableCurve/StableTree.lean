@@ -42,6 +42,9 @@ branch: a farthest component of the set has one branch
   stable tree, two marks project to distinct points other than a given point.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_crosses_pointToward_ne`: beyond each branch
   of a stable tree, two marks project onto its target at distinct points.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_crosses_crosses_rev_pointToward_ne`: on each
+  side of a branch of a stable tree, two marks, such that two on one side and one on the other
+  project onto an end of the branch at distinct points.
 
 ## References
 
@@ -138,6 +141,42 @@ theorem exists_crosses_pointToward_ne [Fintype L] (hC : C.IsStable)
       hk ((pointToward_eq_flagPoint_iff (SerreGraph.src_rev _ e)).2 (SerreGraph.crosses_rev.2 h))
   exact ⟨i, j, hij, key i hi, key j hj⟩
 
+/-- **Two marks on each side of a branch, with distinct projections.** For every branch `e` of a
+stable tree, there are labels `i`, `j` whose marks lie beyond `e`, seen from its source, and
+labels `k`, `l` whose marks lie beyond the reverse of `e`, seen from its target, such that `i`,
+`j`, `k` project onto the target of `e` at pairwise distinct points and `k`, `l`, `i` project
+onto the source of `e` at pairwise distinct points. -/
+theorem exists_crosses_crosses_rev_pointToward_ne [Fintype L] (hC : C.IsStable)
+    (e : (serreGraph C.data).E) :
+    ∃ i j k l : L,
+      (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point i).1 e ∧
+      (serreGraph C.data).Crosses ((serreGraph C.data).src e) (C.marking.point j).1 e ∧
+      (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) (C.marking.point k).1
+        ((serreGraph C.data).rev e) ∧
+      (serreGraph C.data).Crosses ((serreGraph C.data).tgt e) (C.marking.point l).1
+        ((serreGraph C.data).rev e) ∧
+      C.pointToward ((serreGraph C.data).tgt e) i ≠ C.pointToward ((serreGraph C.data).tgt e) j ∧
+      C.pointToward ((serreGraph C.data).tgt e) i ≠ C.pointToward ((serreGraph C.data).tgt e) k ∧
+      C.pointToward ((serreGraph C.data).tgt e) j ≠ C.pointToward ((serreGraph C.data).tgt e) k ∧
+      C.pointToward ((serreGraph C.data).src e) k ≠ C.pointToward ((serreGraph C.data).src e) l ∧
+      C.pointToward ((serreGraph C.data).src e) k ≠ C.pointToward ((serreGraph C.data).src e) i ∧
+      C.pointToward ((serreGraph C.data).src e) l ≠
+        C.pointToward ((serreGraph C.data).src e) i := by
+  obtain ⟨i, j, hij, hci, hcj⟩ := exists_crosses_pointToward_ne hC e
+  obtain ⟨k, l, hkl, hck, hcl⟩ := exists_crosses_pointToward_ne hC ((serreGraph C.data).rev e)
+  -- On the target of `e`, the marks beyond its reverse project to the flag point of the reverse
+  -- and those beyond `e` do not; on its source, the same with `e` and its reverse swapped.
+  have hk := pointToward_tgt_ne_flagPoint_rev hck
+  have hl := pointToward_tgt_ne_flagPoint_rev hcl
+  rw [SerreGraph.src_rev] at hck hcl
+  rw [SerreGraph.tgt_rev] at hkl hk hl
+  rw [SerreGraph.rev_rev] at hk hl
+  have pk := pointToward_eq_flagPoint (SerreGraph.src_rev _ e) hck
+  have pi := pointToward_eq_flagPoint rfl hci
+  have hi := pointToward_tgt_ne_flagPoint_rev hci
+  have hj := pointToward_tgt_ne_flagPoint_rev hcj
+  exact ⟨i, j, k, l, hci, hcj, hck, hcl, hij, fun h ↦ hi (h.trans pk),
+    fun h ↦ hj (h.trans pk), hkl, fun h ↦ hk (h.trans pi), fun h ↦ hl (h.trans pi)⟩
 
 end SymplecticGeometry.StableCurve.TreeCurve
 
