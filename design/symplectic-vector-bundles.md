@@ -2248,9 +2248,8 @@ of *Constructions* for *First Chern number*.
     (`Section/SmoothZero.lean`) gives a regular section whose zero set is a
     $0$-dimensional submanifold. The new work is the closed-and-discrete step,
     which the proof of Tau Ceti's `finite_sectionZero_of_contMDiff` contains
-    for a compact base, without compactness. Its closedness half,
-    `VectorBundle.isClosed_setOfPred_eq_zero` for a continuous section along a
-    map, goes in `Topology/VectorBundle/ZeroSet.lean`. Blockers: none.
+    for a compact base, without compactness. Its closedness half is Tau
+    Ceti's `Continuous.isClosed_setOf_snd_eq_zero`. Blockers: none.
 15. **Smoothing nowhere-zero sections.** Tau Ceti's
     `TauCeti/Geometry/Manifold/VectorBundle/Section/Nonvanishing.lean`:
     `TauCeti.exists_contMDiffSection_forall_ne_zero_of_continuous`,

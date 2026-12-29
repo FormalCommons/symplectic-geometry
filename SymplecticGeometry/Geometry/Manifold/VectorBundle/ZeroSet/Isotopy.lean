@@ -18,6 +18,7 @@ import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Basic
 import TauCeti.Topology.Maps.Proper.Basic
+import TauCeti.Topology.VectorBundle.ZeroSection
 
 /-!
 # The isotopy of the zero sets of a family of transverse sections
@@ -161,7 +162,7 @@ theorem exists_contMDiff_forall_range_eq_setOfPred_eq_zero {σ : ℝ → Π x, E
       rw [show (Ψ (t, x) : ℝ × X).2 = (Ψ (t, y) : ℝ × X).2 from hxy, congrFun (hslice t) y] at h
       exact (hΨt t).2.1 (Subtype.val_injective h.symm)
     have : CompactSpace ↥{x | σ 0 x = 0} := isCompact_iff_compactSpace.1
-      (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id) hs₀m.continuous).isCompact
+      (hs₀m.continuous.isClosed_setOf_snd_eq_zero ℝ).isCompact
     exact himm.isSmoothEmbedding_of_isProperMap hinj hsl.continuous.isProperMap
   · ext y
     constructor
