@@ -263,6 +263,37 @@ private lemma localChainKPresheafHomologyIsoOf_inv_app_comp_homologyMap_orientat
   rw [localHomologyLinearCrossProd_def]
   exact hm
 
+/-- On the relative term, the cross product with `SymplecticGeometry.orientationCycle` on
+relative cones is that on the relative chains of `M`, followed by `inr` and the identification of
+the target with the pullback along the zero section. -/
+private lemma homologyMap_inr_comp_homologyMap_relativeConeKPresheafZeroSectionCross
+    (K : (Compacts (TopCat.of M))ᵒᵖ) :
+    homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) N
+        (Compacts.coeOrderHom (TopCat.of M)) p)).app K) 0 ≫
+      homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
+        (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
+        (orientationCycle_comp_d k F)).app K) 0 =
+    homologyMap ((localChainKPresheafCycleCross (λ_ (ModuleCat.of k k)).hom
+        (orientationCycle k F) (orientationCycle_comp_d k F)
+        (Compacts.coeOrderHom (TopCat.of M)) p).app K) 0 ≫
+      homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) (univ ×ˢ N)
+        (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) (finrank ℝ F + p))).app K)
+        0 ≫
+      homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
+        (ModuleCat.of k k) F (finrank ℝ F + p) (univ ×ˢ N)).symm).app K) 0 := by
+  refine (homologyMap_comp ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) N
+      (Compacts.coeOrderHom (TopCat.of M)) p)).app K)
+    ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p (λ_ (ModuleCat.of k k)).hom
+      (orientationCycle k F) (orientationCycle_comp_d k F)).app K) 0).symm.trans
+    ((congrArg (homologyMap · 0) ?_).trans ((homologyMap_comp _ _ 0).trans
+      (congrArg _ (homologyMap_comp _ _ 0))))
+  rw [relativeConeKPresheafZeroSectionCross_def]
+  exact NatTrans.congr_app
+    (mappingConeInr_comp_relativeConeKPresheafOfCycleCross_assoc (λ_ (ModuleCat.of k k)).hom
+      (orientationCycle k F) (orientationCycle_comp_d k F) N (Compacts.coeOrderHom (TopCat.of M)) p
+      (eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
+        (ModuleCat.of k k) F (finrank ℝ F + p) (univ ×ˢ N)).symm)) K
+
 /-- **The square with the relative term.** The cross product with the orientation line on `𝓗⁰`
 of relative cones, after the map `H⁰(inr)` from `K ↦ H_p(M, M ∖ K; k)` into `𝓗⁰` of the relative
 cone of `N ⊆ M`, is the cross product with the orientation line on local homology
