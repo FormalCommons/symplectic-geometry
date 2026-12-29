@@ -3546,7 +3546,7 @@ Palais1960.
   atlas* takes the first two statements as the hypothesis
   `SymplecticGeometry.StableMap.GluingHypothesis` of both statements of
   the item, also for a path of structures, and the third as orientation
-  data `SymplecticGeometry.StableMap.GluingOrientation` over the atlas;
+  data `TauCeti.ImplicitAtlasWithBoundary.OrientationData` over the atlas;
   everything else in the source's proof is proved. Local orientability of
   the atlas is drawn from the orientation data, as the source draws it
   from its canonical isomorphism, so the theorem stating it takes them as

@@ -347,7 +347,7 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   rw [Iso.hom_inv_id_apply]
   -- the side through `I`: the boundary map at `I` on germs at `ψ' z'`
   rw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k I U D s,
-    germ_invariantPushforwardObjEquiv_map_eqToHom,
+    germ_invariantPushforwardObjEquiv_map_eqToHom, ← chartOrientationSheafObjEquiv_apply,
     𝒜.germ_chartOrientationSheafBoundaryMap k I _ _ _ _
       (ofHom (𝒜.regZeroSetSliceFootprint h) (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
       (𝒜.ofHom_regZeroSetSliceFootprint_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
@@ -358,7 +358,8 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   erw [𝒜.pushforwardCompSheafRestrictIsoRestrictPreimage_sheafRestrict_map_apply k J U D]
   rw [germ_invariantPushforwardObjEquiv_map_eqToHom]
   -- `erw`: for the same reason as the first rewrite of this side
-  erw [𝒜.germ_chartOrientationSheafBoundaryMap k J _ _ _ _
+  erw [← 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.chartOrientationSheafObjEquiv_apply k J,
+    𝒜.germ_chartOrientationSheafBoundaryMap k J _ _ _ _
       (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h))
         (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z'))
       (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp_regZeroSetBoundaryAtlasInclusion_apply h z')]
@@ -397,7 +398,7 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   rw [hR, Iso.hom_inv_id_apply, Iso.hom_inv_id_apply] at hS
   -- the signs: `(-1)^(e_I) (-1)^r = (-1)^(e_J)`
   -- `erw`: as for the side through `J`, the goal does not type-check at the transparency of `rw`
-  erw [hS]
+  erw [𝒜.chartOrientationSheafObjEquiv_apply k I, 𝒜.chartOrientationSheafObjEquiv_apply k J, hS]
   rw [map_zsmul, map_zsmul, map_zsmul, smul_smul, ← pow_add,
     ← Module.finrank_pi_finset_eq_add_sdiff (R := ℝ) (M := E) h]
   congr 1
