@@ -43,9 +43,9 @@ The second of these is the slice hypothesis of
 derives from it the compatibility of the twisted comparisons with
 `regZeroSetSliceOrientationIso`, so this file does not state that compatibility.
 
-The file follows `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation` and
-`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking`, which do the same
-for the open embeddings of a shrinking.
+The file follows `SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Orientation`, which
+does the same for the maps of thickenings that are local homeomorphisms, such as the open
+embeddings of a shrinking or of the summands of a union.
 
 ## References
 
