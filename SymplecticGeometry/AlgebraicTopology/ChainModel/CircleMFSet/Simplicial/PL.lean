@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Simplicial.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Collared
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Singular
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.PL.Triangulation.Prod
 
 /-!
@@ -396,7 +397,7 @@ theorem exists_isPLMap_smul_out_plShiftFace_simplexFaceIso {n : ℕ} {V W : (sim
     (ψ x) (by rw [simplexFaceFaceIso_apply_coe]; exact congrArg _ (Subtype.ext hz.symm)) x
     hz.symm
   dsimp only [MFSet.simplicial] at hx
-  rw [← hx, ← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply, hcq,
+  rw [← hx, eqToHom_symm_eqToHom_apply, hcq,
     simplexFaceFaceIso_apply_coe]
 
 omit [ContinuousSMul Circle E] in
@@ -420,7 +421,7 @@ theorem exists_isPLMap_smul_out_of_plShiftFace_eq {n : ℕ} {V V' W : (simplex.{
   refine ⟨fun x => k' x - k x, hk'.addCircle_sub hk, fun x => ?_⟩
   rw [← hkq x, ← hkq' x, smul_smul, ← AddCircle.toCircle_add, sub_add_cancel,
     ← out_eqToHom_of_sigma_mk_eq h (congrArg (fun i => i.1.down) h),
-    ← ConcreteCategory.comp_apply, eqToHom_trans]
+    eqToHom_eqToHom_apply]
 
 omit [ContinuousSMul Circle E] in
 /-- Let `q` and `q'` be classes of maps from the standard simplices of the faces at `V` and `V'`
@@ -453,7 +454,7 @@ theorem sigma_mk_plShiftFace_eq_of_isPLMap_smul_out {n : ℕ} {V V' W : (simplex
     (((hk₁.addCircle_add hk).addCircle_sub hk₂).comp (Iso.isPLMap ψ)) fun y => ?_
   have hy := hkq₂ (ψ y)
   rw [← hkq (ψ y), ← hkq₁ (ψ y), smul_smul, hψ] at hy
-  simp only [← ConcreteCategory.comp_apply, eqToHom_trans, eqToHom_refl, id_apply] at hy
+  simp only [eqToHom_eqToHom_apply, eqToHom_refl, id_apply] at hy
   rw [← smul_left_cancel_iff ((k₂ (ψ y)).toCircle), hy, smul_smul, ← AddCircle.toCircle_add,
     ← AddCircle.toCircle_add]
   congr 2
