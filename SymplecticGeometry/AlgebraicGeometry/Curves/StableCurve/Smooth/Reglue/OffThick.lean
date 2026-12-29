@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
@@ -32,8 +32,8 @@ On the thick domain this is `TreeCurve.eventually_forall_reglueMoveCrossRatios_m
 `TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomain`
 (`Smooth/Reglue/OffNodeLocus.lean`): the point `w` lies in the neck of a glued branch `e`, and is
 related by the plumbing at the node of `e` to a point `w'` of the other component
-(`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`, `Smooth/Reglue/Related.lean`),
-which is in the thick domain and at no node that stays
+(`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`,
+`Smooth/Reglue/Related/Basic.lean`), which is in the thick domain and at no node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`). The
 cross ratios at `w` are those at `w'` (`TreeCurve.reglueMoveCrossRatios_eq_of_branch`), which lie
 in `moduliSet` by the thick case.
