@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The restricted atlas on a closed stratum
@@ -52,8 +54,26 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
 * `restrictRegStratumIicOrientationSheafIso k I s t`: the pushforward along
   `restrictRegStratumIicHomeomorph` of the orientation sheaf of the closed stratum of `t` of the
   restricted stratification is the orientation sheaf of `Y_I^t`.
+* `pushforward_map_regStratumSliceNormalOrientationIso_restrictCellLikeStratification_hom`: for
+  `h : I ⊆ J` and `t ≤ s`, the slice comparison `regStratumSliceNormalOrientationIso k h t` of
+  the restricted stratification, pushed forward along `restrictRegStratumSliceHomeomorph h s t`,
+  is `σ.regStratumSliceNormalOrientationIso k h t` once `restrictRegStratumIicOrientationSheafIso`
+  at `J` and at `I` is inserted through the base change isomorphisms
+  `TopCat.Sheaf.pullbackPushforwardBaseChangeIsoOfIso` of the square of the inclusions of the
+  slices and of the square of their footprint maps. The proof applies the lemma of
+  `SymplecticGeometry.IsNormalCoordinate`
+pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
+  to the normal coordinates `s_(J∖I)` with the identity of `E_(J∖I)`, as the proof of
+  `TauCeti.ImplicitAtlasWithBoundary`
+  `.pushforward_map_sliceOrientationSheafIso_regLocusSlice_boundary` does for the boundary atlas,
+  and `SymplecticGeometry`'s
+  `orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph` to
+  the square of the footprint maps; the rest moves the readings of the orientation sheaves of
+  the closed strata in their charts (`TauCeti.IsManifoldBoundaryPair.orientationSheaf_def`) past
+  the base change isomorphisms.
 
-Both are transports of the orientation sheaf of a manifold with boundary along a homeomorphism.
+`restrictRegLocusOrientationSheafIso` and `restrictRegStratumIicOrientationSheafIso` are transports
+of the orientation sheaf of a manifold with boundary along a homeomorphism.
 The regular locus of `σ.restrictAtlas s` is charted on a model of dimension `regLocusDim`, whose
 body is not visible here, equal to the dimension `dim s + m_I` of `Y_I^s`, where
 `m_I = ∑ α ∈ I, dim E_α`, by `regLocusDim_def`; so the first isomorphism is
@@ -457,6 +477,185 @@ theorem restrictRegStratumIicOrientationSheafIso_def :
   (rfl)
 
 end OrientationSheaf
+
+section StratumSliceNormalOrientation
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S] [Finite S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+  (k : Type u) [CommRing k]
+
+open _root_.TopCat Set.Notation TensorProduct
+
+/-- **The slice comparison of the closed strata of the restricted stratification.** For
+`I ⊆ J` and `t ≤ s`, write `φ_I`, `φ_J` for the homeomorphisms
+`restrictRegStratumIicHomeomorph I s t`, `restrictRegStratumIicHomeomorph J s t` of the closed
+strata `Y'_I`, `Y'_J` of `t` of the restricted stratification with `Y_I^t`, `Y_J^t`, and
+`φ_C = restrictRegStratumSliceHomeomorph h s t` for that of the slice `C' = Y'_J ↓∩ C'_IJ` of the
+restricted atlas with `C = Y_J^t ↓∩ C_IJ`; let `i'`, `i` be the inclusions of `C'` and `C` in
+`Y'_J` and `Y_J^t`, `ψ'`, `ψ` their footprint maps to `Y'_I` and `Y_I^t`, and
+`Λ = k ⊗ o(E_(J∖I))`.
+
+Then the pushforward along `φ_C` of the slice comparison
+`(σ.restrictCellLikeStratification s).regStratumSliceNormalOrientationIso k h t`, followed by the
+inverse base change isomorphism `(φ_C)_* ψ'^* ≅ ψ^* (φ_I)_*` of the square of the footprint maps
+and by `ψ^*` of `restrictRegStratumIicOrientationSheafIso k I s t`, is the move of the twist
+`Hom(Λ, -)` past `(φ_C)_*`, then the twist of the inverse base change isomorphism
+`(φ_C)_* i'^* ≅ i^* (φ_J)_*` of the square of the inclusions followed by `i^*` of
+`restrictRegStratumIicOrientationSheafIso k J s t`, then the slice comparison
+`σ.regStratumSliceNormalOrientationIso k h t`. -/
+theorem pushforward_map_regStratumSliceNormalOrientationIso_restrictCellLikeStratification_hom
+    {I J : Finset A} (h : I ⊆ J) (s : S) (t : Iic s) :
+    (Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
+        (σ.restrictRegStratumSliceHomeomorph h s t)).hom).map
+        ((σ.restrictCellLikeStratification s).regStratumSliceNormalOrientationIso k h t).hom ≫
+      (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+        (f' := ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
+          ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h
+            t)))
+        (f := ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
+        (by ext y : 1; exact (σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t
+          y).symm)).inv.app
+        (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t).orientationSheaf k) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))).map
+        (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom =
+    (Sheaf.pushforwardSheafComposeIso
+        (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom
+        ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal
+            ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+              (σ.restrictAtlas s).regLocusSlice h)))).obj
+          (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
+            t).orientationSheaf k))).inv ≫
+      (sheafCompose _
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+          (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
+          (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+          (f' := ofHom (ContinuousMap.subtypeVal
+            ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+              (σ.restrictAtlas s).regLocusSlice h)))
+          (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
+          (by ext y : 1; exact
+            (σ.coe_restrictRegStratumSliceHomeomorph_apply h s t y).symm)).inv.app
+            (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
+              t).orientationSheaf k) ≫
+          (Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))).map
+            (σ.restrictRegStratumIicOrientationSheafIso k J s t).hom) ≫
+      (σ.regStratumSliceNormalOrientationIso k h t).hom := by
+  let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
+    t).chartedSpace
+  let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+    t).chartedSpace
+  let := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+  let := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+  let := ((σ.restrictCellLikeStratification s).isNormalCoordinate_regStratumSlice h t).chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice h t).chartedSpace
+  -- the naturality of the slice isomorphisms along `φ_J`, with the identity of `E_(J∖I)`
+  open IsNormalCoordinate in
+  have hslice :=
+pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
+    k (σ.isNormalCoordinate_regStratumSlice h t)
+    ((σ.restrictCellLikeStratification s).isNormalCoordinate_regStratumSlice h t) rfl rfl
+    (σ.restrictRegStratumIicHomeomorph J s t) (σ.restrictRegStratumSliceHomeomorph h s t)
+    (σ.coe_restrictRegStratumSliceHomeomorph_apply h s t)
+    (ContinuousLinearEquiv.refl ℝ _)
+    (by ext y : 1; exact (σ.kuranishiSdiff_restrictRegStratumIicHomeomorph s I J t y).symm)
+  -- the square of the transports along `φ_C`, `φ_I` and the footprint maps
+  have hfoot :=
+    orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_comm_pullbackIsoOfIsLocalHomeomorph
+      k (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      rfl (σ.restrictRegStratumSliceHomeomorph h s t) (σ.restrictRegStratumIicHomeomorph I s t)
+      (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t))
+      ((σ.restrictAtlas s).regLocusSliceInterFootprint h
+        ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t))
+      (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t))
+      ((σ.restrictAtlas s).isLocalHomeomorph_regLocusSliceInterFootprint h
+        ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t))
+      (fun y ↦ σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t y)
+  rw [← Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom (ModuleCat.{u} k)
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)),
+    ← Iso.comp_inv_eq] at hfoot
+  rw [regStratumSliceNormalOrientationIso_hom, regStratumSliceNormalOrientationIso_hom,
+    restrictRegStratumIicOrientationSheafIso_def, restrictRegStratumIicOrientationSheafIso_def]
+  -- unfold the transports of the closed strata into transports across models; the lemma's name
+  -- is too long to be indented
+  simp only [
+    IsManifoldBoundaryPair.orientationSheafPushforwardIsoOfHomeomorphOfIsManifoldBoundaryPair_def,
+    ←
+orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushforwardIsoOfHomeomorph
+      _ _ _ rfl,
+    Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, Category.assoc]
+  -- move the reading of the orientation sheaf of the restricted `Y_I^t` in its charts past the
+  -- base change isomorphism of the footprint square
+  have hnat := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+    (f' := ofHom ((σ.restrictAtlas s).regLocusSliceInterFootprint h
+      ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
+    (f := ofHom (𝒜.regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
+    (by ext y : 1; exact (σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t
+      y).symm)).inv.naturality
+    (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+      t).orientationSheaf_def k))
+  simp only [Functor.comp_map] at hnat
+  rw [reassoc_of% hnat.symm]
+  simp only [← Functor.map_comp_assoc, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
+    CategoryTheory.Functor.map_id, Category.id_comp]
+  simp only [Functor.map_comp, Category.assoc, ← hfoot, Iso.inv_hom_id_app_assoc,
+    Iso.inv_hom_id_map_assoc]
+  rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
+  simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.coe_baseChange,
+    LinearEquiv.refl_toLinearMap, LinearMap.baseChange_id, ModuleCat.ofHom_id,
+    MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app] at hslice
+  rw [reassoc_of% hslice]
+  -- what is left is the reading of the orientation sheaf of the restricted `Y_J^t` in its charts,
+  -- moved past the twist and the base change isomorphism of the square of the inclusions
+  have hJ := Sheaf.pushforwardSheafComposeIso_hom_naturality
+    (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t)).hom
+    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+        (σ.restrictAtlas s).regLocusSlice h)))).map
+      (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
+        t).orientationSheaf_def k)))
+  rw [← Iso.inv_comp_eq, ← Category.assoc, eq_comm, ← Iso.comp_inv_eq] at hJ
+  have hnatJ := (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph J s t))
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumSliceHomeomorph h s t))
+    (f' := ofHom (ContinuousMap.subtypeVal
+      ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
+        (σ.restrictAtlas s).regLocusSlice h)))
+    (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
+    (by ext y : 1; exact
+      (σ.coe_restrictRegStratumSliceHomeomorph_apply h s t y).symm)).inv.naturality
+    (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
+      t).orientationSheaf_def k))
+  simp only [Functor.comp_map] at hnatJ
+  rw [reassoc_of% hJ]
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← Functor.map_comp_assoc (sheafCompose _ _), hnatJ]
+  simp only [Functor.map_comp, Category.assoc]
+
+end StratumSliceNormalOrientation
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
