@@ -66,6 +66,7 @@ namespace ThickenedMap
 omit [FiniteDimensional ℝ F] [T2Space M] in
 /-- The correction of an extra mark of `toFamily p x` is that of `x`: both invert the same
 transversality isomorphism. -/
+@[simp]
 theorem toFamily_markCorrection (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) (α : A)
     (k : Fin α.val.r) : (toFamily p x).markCorrection α k = x.markCorrection α k :=
   LinearMap.ext fun v ↦ ((toFamily p x).markCorrection_apply α k v).trans
@@ -73,6 +74,7 @@ theorem toFamily_markCorrection (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β 
 
 omit [T2Space M] in
 /-- The motion of the extra marks of `toFamily p x` is that of `x`. -/
+@[simp]
 theorem toFamily_markDirection (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) (α : A)
     (ys : Fin α.val.r → M) : (toFamily p x).markDirection α ys = x.markDirection α ys := by
   funext k
