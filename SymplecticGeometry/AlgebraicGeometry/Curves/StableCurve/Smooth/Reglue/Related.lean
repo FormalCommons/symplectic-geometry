@@ -40,15 +40,15 @@ Related points have the same regluing with an extra point `TreeCurve.reglueMove`
   `Smooth/Reglue/StayingNode.lean`), so the two values agree
   (`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero`).
 
-`TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel` combines the two cases, with one
-neighbourhood of `((0, 0), x₀)` for all pairs of related points.
-
 `TreeCurve.reglueMove` is `Subtype.mkD` with a default, `TreeCurve.reglueMoveDefault`, that
-depends on the point. So at a glued node the statements ask that the cross ratios
-`TreeCurve.reglueMoveCrossRatios`, which depend on the point, lie in `moduliSet`. They also ask
+depends on the point. So at a glued node the statement asks that the cross ratios
+`TreeCurve.reglueMoveCrossRatios`, which depend on the point, lie in `moduliSet`. It also asks
 that neither point be at a node that stays: the relation constrains `w` only near the flag point
 of `e`, and the unit disc of the coordinate of `e` may contain the moved flag point of another
-branch on `v`, whose node may stay.
+branch on `v`, whose node may stay. When the branch coordinates are separated, these hypotheses
+hold near `((0, 0), x₀)`, and `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`
+(`Smooth/Reglue/Separated.lean`) combines the two cases without them, with one neighbourhood of
+`((0, 0), x₀)` for all pairs of related points.
 
 ## Main definitions
 
@@ -57,8 +57,10 @@ branch on `v`, whose node may stay.
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel`: near
-  `((0, 0), x₀)`, related points have the same regluing with an extra point.
+* `TreeCurve.reglueMove_eq_of_regluePlumbingRel_of_ne_zero`: points related at a glued node have
+  the same regluing with an extra point, where its cross ratios lie in `moduliSet`.
+* `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero`: near `((0, 0), x₀)`,
+  points related at a node that stays have the same regluing with an extra point.
 
 ## References
 
@@ -227,35 +229,6 @@ theorem eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero (hC : C.IsStabl
     (serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans hv')
   rw [hp v e he hτ w hw hd, hp v' _ he' hτ' w' hw' hd', serreGraph_rev_fst,
     Subtype.mkD_of_pos (hm e.1), Subtype.mkD_of_pos (hm e.1)]
-
-include hy hZ in
-/-- **Near `((0, 0), x₀)`, related points have the same regluing with an extra point.** Let `C`
-be stable, let `y` be homogeneous coordinates of the special points as in
-`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`, and let the
-matrices `Z e` be invertible. For `((σ, τ), x)` near `((0, 0), x₀)`, where
-`x₀ j = y (inr (inr j))`, let the branch `e` join the component `v` to the component `v'`, and
-let `w` on `v` and `w'` on `v'` be related by the plumbing at the node of `e`. Suppose that,
-if the node of `e` is glued, neither point is at a node that stays, and the cross ratios
-`TreeCurve.reglueMoveCrossRatios` at `w`, computed on the tree with the new mark at a point `z` of
-`v` that is not special, lie in `moduliSet`. Then the regluing with the extra point at `w` on
-`v` is the one at `w'` on `v'`. The neighbourhood does not depend on `e`, `w` or `w'`. -/
-theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
-    (hdet : ∀ e, (Z e).det ≠ 0) :
-    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
-      ∀ (v v' : C.V) (e : (serreGraph C.data).E), (serreGraph C.data).src e = v →
-      (serreGraph C.data).tgt e = v' → ∀ {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
-      (w w' : Fin 2 → ℂ), C.RegluePlumbingRel Z p.1.1 p.1.2 e w w' →
-      (p.1.2 e.1 ≠ 0 → ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w ∧
-        ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v' w' ∧
-        C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w ∈ moduliSet (Option (K ⊕ M))) →
-      C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w = C.reglueMove hC y Z p.1.1 p.1.2 p.2 v' w' := by
-  filter_upwards [C.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero y hy hZ hC hdet]
-    with p hp v v' e hv hv' z hz w w' hr hg
-  by_cases hτ : p.1.2 e.1 = 0
-  · exact hp v v' e hv hv' hτ w w' hr
-  · obtain ⟨hn, hn', hm⟩ := hg hτ
-    exact C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC hv hv' hz y p.2 hτ (hdet e)
-      (hdet _) hr hn hn' hm
 
 end Near
 
