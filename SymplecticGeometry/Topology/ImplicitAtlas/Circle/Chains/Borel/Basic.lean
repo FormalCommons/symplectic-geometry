@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.Orbit
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Topology.Algebra.MulAction.ULift
 public import TauCeti.Topology.FiberBundle.Principal.MilnorJoin.Contractible
+import SymplecticGeometry.Topology.Homeomorph.Prod
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
 
 /-!
@@ -51,7 +52,8 @@ to embeddings (`circleBorel.isEmbedding_totalSpaceMap`, `circleBorel.isEmbedding
 
 For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
 `CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
-$E(Y \times Z) \cong E(Y) \times Z$ (`circleBorel.totalSpaceProdHomeomorph`), equivariant for the
+$E(Y \times Z) \cong E(Y) \times Z$ (`circleBorel.totalSpaceProdHomeomorph`, the interchange
+`Homeomorph.prodRightComm` of the last two factors), equivariant for the
 action on the factor $E(Y)$. It descends to a homeomorphism $B(Y \times Z) \cong B(Y) \times Z$
 (`circleBorel.baseSpaceProdHomeomorph`), by Tau Ceti's
 `Topology.IsQuotientMap.orbitRelQuotientHomeomorph`: the quotient map $E(Y) \to B(Y)$ is
@@ -743,19 +745,13 @@ variable (P : CirclePair.{u}) (Q : TopPair.{u})
 a circle pair `P` with ambient space $Y$ and a pair `Q` with ambient space $Z$, on which `Circle`
 acts trivially (`CirclePair.prodObj`). It is equivariant for the action of `Circle` on the factor
 $E(Y)$ (`totalSpaceProdHomeomorph_smul`). -/
-def totalSpaceProdHomeomorph : totalSpace (prodObj P Q) ≃ₜ totalSpace P × Q.fst where
-  toFun (x : ((forget.obj P).fst × Q.fst) × ULift.{u} circleUniversalSpace) :=
-    ((x.1.1, x.2), x.1.2)
-  invFun x := ((x.1.1, x.2), x.1.2)
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
+def totalSpaceProdHomeomorph : totalSpace (prodObj P Q) ≃ₜ totalSpace P × Q.fst :=
+  Homeomorph.prodRightComm (forget.obj P).fst Q.fst (ULift.{u} circleUniversalSpace)
 
 lemma totalSpaceProdHomeomorph_apply (y : (forget.obj P).fst) (z : Q.fst)
     (e : ULift.{u} circleUniversalSpace) :
     totalSpaceProdHomeomorph P Q ((y, z), e) = ((y, e), z) :=
-  (rfl)
+  Homeomorph.prodRightComm_apply _ _ _ ((y, z), e)
 
 -- The coordinates of `x.1`, a point of the ambient space of `forget.obj (prodObj P Q)`, are read
 -- through `prodObjHomeomorph`, the form in which `act_prodObj_fst_apply'` and
@@ -764,21 +760,24 @@ lemma totalSpaceProdHomeomorph_apply (y : (forget.obj P).fst) (z : Q.fst)
 @[simp]
 lemma totalSpaceProdHomeomorph_fst_fst (x : totalSpace (prodObj P Q)) :
     (totalSpaceProdHomeomorph P Q x).1.1 = (prodObjHomeomorph P Q x.1).1 :=
-  (fst_prodObjHomeomorph P Q x.1).symm
+  (congrArg (·.1.1) (Homeomorph.prodRightComm_apply _ _ _ x)).trans
+    (fst_prodObjHomeomorph P Q x.1).symm
 
 @[simp]
 lemma totalSpaceProdHomeomorph_fst_snd (x : totalSpace (prodObj P Q)) :
     (totalSpaceProdHomeomorph P Q x).1.2 = x.2 :=
-  (rfl)
+  congrArg (·.1.2) (Homeomorph.prodRightComm_apply _ _ _ x)
 
 @[simp]
 lemma totalSpaceProdHomeomorph_snd (x : totalSpace (prodObj P Q)) :
     (totalSpaceProdHomeomorph P Q x).2 = (prodObjHomeomorph P Q x.1).2 :=
-  (snd_prodObjHomeomorph P Q x.1).symm
+  (congrArg Prod.snd (Homeomorph.prodRightComm_apply _ _ _ x)).trans
+    (snd_prodObjHomeomorph P Q x.1).symm
 
 lemma totalSpaceProdHomeomorph_symm_apply (x : totalSpace P) (z : Q.fst) :
     (totalSpaceProdHomeomorph P Q).symm (x, z) = ((x.1, z), x.2) :=
-  (rfl)
+  DFunLike.congr_fun (Homeomorph.prodRightComm_symm _ _ _) (x, z) |>.trans
+    (Homeomorph.prodRightComm_apply _ _ _ (x, z))
 
 -- The point of the ambient space of `forget.obj (prodObj P Q)` is given through
 -- `prodObjHomeomorph`, so that `simp` cancels it against the `prodObjHomeomorph` of
@@ -786,12 +785,13 @@ lemma totalSpaceProdHomeomorph_symm_apply (x : totalSpace P) (z : Q.fst) :
 @[simp]
 lemma totalSpaceProdHomeomorph_symm_fst (x : totalSpace P × Q.fst) :
     ((totalSpaceProdHomeomorph P Q).symm x).1 = (prodObjHomeomorph P Q).symm (x.1.1, x.2) :=
-  (prodObjHomeomorph_symm_apply P Q (x.1.1, x.2)).symm
+  (congrArg Prod.fst (totalSpaceProdHomeomorph_symm_apply P Q x.1 x.2)).trans
+    (prodObjHomeomorph_symm_apply P Q (x.1.1, x.2)).symm
 
 @[simp]
 lemma totalSpaceProdHomeomorph_symm_snd (x : totalSpace P × Q.fst) :
     ((totalSpaceProdHomeomorph P Q).symm x).2 = x.1.2 :=
-  (rfl)
+  congrArg Prod.snd (totalSpaceProdHomeomorph_symm_apply P Q x.1 x.2)
 
 /-- The homeomorphism $E(Y \times Z) \cong E(Y) \times Z$ is equivariant, for the action of
 `Circle` on the factor $E(Y)$ of the target. -/
@@ -967,6 +967,8 @@ lemma totalProdIso_inv_comp_proj_app :
   TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ by
     rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, proj_app_fst_apply,
       totalProdIso_inv_fst_apply]
+    refine (totalSpaceProdHomeomorph_symm_fst P Q x).trans ?_
+    rw [prodObjHomeomorph_symm_apply]
     exact ((TopPair.ofSubsetMap_fst_apply
       (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)) ⊗ₘ 𝟙 Q.fst) _ x).trans
         (TopCat.tensor_apply _ _ x)).symm
