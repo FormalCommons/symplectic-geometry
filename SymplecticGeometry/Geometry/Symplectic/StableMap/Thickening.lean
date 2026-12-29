@@ -55,8 +55,8 @@ external product of the representations of the data
 (`ThickenedMap.externalPi_toContinuousLinearEquiv_e`). The thickened equation is kept because
 the pullback of the perturbation is invariant
 (`SymplecticGeometry.StableMap.Datum.pullback_perturbation_trans_fibreIso`). The action carries
-arrows to arrows (`SymplecticGeometry.StableMap.ThickenedMap.smulHom`, the functor
-`ThickenedMap.smulFunctor`), and it is a `MulAction`, since the action on presentations is one
+arrows to arrows (the functor `SymplecticGeometry.StableMap.ThickenedMap.smulFunctor`), and it
+is a `MulAction`, since the action on presentations is one
 (`SymplecticGeometry.CurveChart.Presentation`) and the representations of the data are
 multiplicative.
 It is `ThickenedMap.keepCurveFunctor` for a map that keeps the curve (`ThickenedMap.KeepsCurve`),
@@ -847,6 +847,10 @@ variable {P' : Type} {Jfam' : P' → SmoothAlmostComplexStructure I M} {β' : se
     (G x).toElements ⟶ (G y).toElements :=
   eqToHom (hG x) ≫ homToElements f ≫ eqToHom (hG y).symm
 
+theorem keepCurveHom_def (hG : ∀ x, (G x).toElements = x.toElements) (f : x ⟶ y) :
+    keepCurveHom hG f = eqToHom (hG x) ≫ homToElements f ≫ eqToHom (hG y).symm :=
+  (rfl)
+
 variable (G) in
 /-- A map `G` of thickened maps, possibly to another family, class or set of data, **keeps the
 curve** when it keeps the smooth nodal map and the isomorphism of curves of each arrow `x ⟶ y` is
@@ -878,8 +882,8 @@ arrow with the same isomorphism of curves. -/
     ThickenedMap Jfam β A ⥤ ThickenedMap Jfam' β' A' where
   obj := G
   map f := homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
-  map_id x := hom_ext (by simp [keepCurveHom])
-  map_comp f f' := hom_ext (by simp [keepCurveHom])
+  map_id x := hom_ext (by simp [keepCurveHom_def])
+  map_comp f f' := hom_ext (by simp [keepCurveHom_def])
 
 theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve G) (f : x ⟶ y) :
     homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f :=
@@ -892,8 +896,8 @@ def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve G} (h : hG.Reflects
     (keepCurveFunctor hG).FullyFaithful where
   preimage f := homMk (eqToHom (hG.toElements_eq _).symm ≫ homToElements f ≫
     eqToHom (hG.toElements_eq _)) (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f)
-  map_preimage f := hom_ext (by simp [keepCurveHom, homToElements_homMk])
-  preimage_map f := hom_ext (by simp [keepCurveHom, homToElements_homMk])
+  map_preimage f := hom_ext (by simp [keepCurveHom_def, homToElements_homMk])
+  preimage_map f := hom_ext (by simp [keepCurveHom_def, homToElements_homMk])
 
 end ThickenedMap
 
@@ -1048,7 +1052,7 @@ instance : MulAction ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
     fun α ↦ heq_of_eq (by rw [smul_presentation, smul_presentation, smul_presentation,
       Pi.mul_apply, mul_smul])
 
-variable {x y z : ThickenedMap Jfam β A}
+variable {x y : ThickenedMap Jfam β A}
 
 /-- **The action of `γ` keeps the curve**, and moves the data of both ends of an arrow alike. -/
 theorem keepsCurve_smul (γ : (α : A) → α.val.Γ) :
@@ -1056,7 +1060,7 @@ theorem keepsCurve_smul (γ : (α : A) → α.val.Γ) :
   toElements_eq x := congrArg SmoothNodalMap.toElements (smul_toSmoothNodalMap γ x)
   p_eq f := (smul_p γ _).trans ((p_eq_of_hom f).trans (smul_p γ _).symm)
   e_eq f := funext fun α ↦ by rw [smul_e, smul_e, e_eq_of_hom f]
-  chartPoint_eq f α w := by simp [keepCurveHom]
+  chartPoint_eq f α w := by simp [keepCurveHom_def]
 
 /-- **The action of `γ` reflects arrows**: it is injective on the vectors and in the charts. -/
 theorem keepsCurve_smul_reflectsArrows (γ : (α : A) → α.val.Γ) :
@@ -1077,54 +1081,10 @@ theorem smulFunctor_obj (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β 
     (smulFunctor γ).obj x = γ • x :=
   (rfl)
 
-/-- **The action is compatible with arrows**: `f : x ⟶ y` gives `γ • x ⟶ γ • y`, with the same
-isomorphism of curves. -/
-def smulHom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) : γ • x ⟶ γ • y :=
-  (smulFunctor γ).map f
-
-@[simp]
-theorem smulFunctor_map (γ : (α : A) → α.val.Γ) (f : x ⟶ y) :
-    (smulFunctor γ).map f = smulHom γ f :=
-  (rfl)
-
-@[simp]
-theorem homToElements_smulHom_hom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) :
-    (homToElements (smulHom γ f)).hom = (homToElements f).hom := by
-  simp [smulHom, keepCurveHom]
-
-@[simp]
-theorem smulHom_id (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
-    smulHom γ (𝟙 x) = 𝟙 (γ • x) :=
-  (smulFunctor γ).map_id x
-
-@[simp]
-theorem smulHom_comp (γ : (α : A) → α.val.Γ) (f : x ⟶ y) (f' : y ⟶ z) :
-    smulHom γ (f ≫ f') = smulHom γ f ≫ smulHom γ f' :=
-  (smulFunctor γ).map_comp f f'
-
 /-- The functor `ThickenedMap.smulFunctor γ` is fully faithful. -/
 noncomputable def fullyFaithfulSmulFunctor (γ : (α : A) → α.val.Γ) :
     (smulFunctor (Jfam := Jfam) (β := β) γ).FullyFaithful :=
   (keepsCurve_smul_reflectsArrows γ).fullyFaithful
-
-/-- An arrow `γ • x ⟶ γ • y` gives an arrow `x ⟶ y` with the same isomorphism of curves. -/
-def homOfSmulHom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) : x ⟶ y :=
-  (fullyFaithfulSmulFunctor γ).preimage f
-
-@[simp]
-theorem homToElements_homOfSmulHom_hom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) :
-    (homToElements (homOfSmulHom γ f)).hom = (homToElements f).hom := by
-  simp [homOfSmulHom, fullyFaithfulSmulFunctor, homToElements_homMk]
-
-@[simp]
-theorem smulHom_homOfSmulHom (γ : (α : A) → α.val.Γ) (f : γ • x ⟶ γ • y) :
-    smulHom γ (homOfSmulHom γ f) = f :=
-  (fullyFaithfulSmulFunctor γ).map_preimage f
-
-@[simp]
-theorem homOfSmulHom_smulHom (γ : (α : A) → α.val.Γ) (f : x ⟶ y) :
-    homOfSmulHom γ (smulHom γ f) = f :=
-  (fullyFaithfulSmulFunctor γ).preimage_map f
 
 instance (γ : (α : A) → α.val.Γ) : (smulFunctor (Jfam := Jfam) (β := β) γ).Full :=
   (fullyFaithfulSmulFunctor γ).full
@@ -1149,12 +1109,12 @@ end ThickenedMap
 /-- **The action of the groups of the data on the thickened space**: a family `γ` of elements of
 the groups of the data of `A` sends the class of a thickened map `x` to the class of `γ • x`
 (`thickened.smul_mk`). It is the action `ObjectProperty.IsoClasses.mulAction` defined by the
-action on thickened maps, which carries arrows to arrows (`ThickenedMap.smulHom`), keeps the
+action on thickened maps, which carries arrows to arrows (`ThickenedMap.smulFunctor`), keeps the
 finiteness of the automorphism group (`ThickenedMap.finite_aut_smul_iff`) and satisfies its laws,
 since the action on thickened maps is a `MulAction`. -/
 instance : MulAction ((α : A) → α.val.Γ) (thickened Jfam g n β A) :=
   ObjectProperty.IsoClasses.mulAction (fun γ x hx ↦ (ThickenedMap.finite_aut_smul_iff γ x).mpr hx)
-    (fun γ _ _ e ↦ ThickenedMap.smulHom γ e) (fun x ↦ eqToHom (one_smul _ x))
+    (fun γ _ _ e ↦ (ThickenedMap.smulFunctor γ).map e) (fun x ↦ eqToHom (one_smul _ x))
     fun γ δ x ↦ eqToHom (mul_smul γ δ x)
 
 @[simp]
