@@ -127,6 +127,7 @@ theorem ιTensorObj_tensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q
 `φ p q n h ≫ c.f n = (a.f p ⊗ₘ b.f q) ≫ ψ p q n h` on every summand, then the morphism built from
 `φ` followed by `c` is the tensor product of `a` and `b` followed by the morphism built from
 `ψ`. -/
+@[reassoc]
 theorem tensorDesc_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L'] {a : K ⟶ K'}
     {b : L ⟶ L'} {c : M ⟶ M'} {φ : ∀ p q n, p + q = n → (K.X p ⊗ L.X q ⟶ M.X n)}
     {hφ : ∀ p q n (h : p + 1 + (q + 1) = n + 1),
@@ -220,6 +221,7 @@ theorem ιTensorObj_linearTensorDesc_f (φ : ∀ p q n, p + q = n → (K.X p ⊗
 `(c.f n).hom ∘ₗ φ p q n h = ψ p q n h ∘ₗ TensorProduct.map (a.f p).hom (b.f q).hom` on every
 summand, then the morphism built from `φ` followed by `c` is the tensor product of `a` and `b`
 followed by the morphism built from `ψ`. -/
+@[reassoc]
 theorem linearTensorDesc_naturality {K' L' M' : ChainComplex (ModuleCat.{u} R) ℕ}
     [K'.HasTensor L'] {a : K ⟶ K'} {b : L ⟶ L'} {c : M ⟶ M'}
     {φ : ∀ p q n, p + q = n → (K.X p ⊗[R] L.X q →ₗ[R] M.X n)}
