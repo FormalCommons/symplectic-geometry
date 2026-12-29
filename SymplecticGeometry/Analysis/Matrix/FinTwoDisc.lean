@@ -37,10 +37,8 @@ coordinates taken through a `2 × 2` matrix `A`, as `A *ᵥ v`:
   (`Matrix.exists_det_of_mulVec_eq_zero_of_norm_le`); so a vector independent of every
   `A *ᵥ ![u, 1]` with `‖u‖ ≤ R` lies outside each closed disc of radius `ρ` about a point `A • σ`
   with `‖σ‖ + ρ ≤ R` (`Matrix.lt_norm_adjugate_mul_mulVec_of_det_ne_zero`);
-* for invertible `A` and `p ≠ 0`, with `a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p`, the vector `p`
-  is dependent on `A *ᵥ ![u, 1]` exactly when `a 1 ≠ 0` and `u = σ + a 0 / a 1`
-  (`Matrix.det_of_mulVec_eq_zero_iff`); so the point of `p` lies in the closed disc of radius `ρ`
-  about `A • σ` exactly when `‖a 0‖ ≤ ρ * ‖a 1‖`
+* for invertible `A` and `p ≠ 0`, with `a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p`, the point of
+  `p` lies in the closed disc of radius `ρ` about `A • σ` exactly when `‖a 0‖ ≤ ρ * ‖a 1‖`
   (`Matrix.exists_norm_sub_le_det_eq_zero_iff`), and in the open disc exactly when
   `‖a 0‖ < ρ * ‖a 1‖` (`Matrix.exists_norm_sub_lt_det_eq_zero_iff`).
 -/
@@ -187,35 +185,6 @@ theorem Matrix.lt_norm_adjugate_mul_mulVec_of_det_ne_zero {K : Type*} [NormedFie
   by_contra h
   obtain ⟨u, hu, h0⟩ := A.exists_det_of_mulVec_eq_zero_of_norm_le hρ (not_lt.1 h)
   exact hp u ((norm_le_norm_add_norm_sub' u σ).trans (by linarith)) h0
-
-open Matrix in
-/-- **The affine coordinate of a point of the line of `A *ᵥ ![u, 1]`.** For an invertible
-`A` and `p ≠ 0`, with `a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p`, the vector `p` is dependent on
-`A *ᵥ ![u, 1]` exactly when `a 1 ≠ 0` and `u = σ + a 0 / a 1`. -/
-theorem Matrix.det_of_mulVec_eq_zero_iff {K : Type*} [Field K] {A : Matrix (Fin 2) (Fin 2) K}
-    (hA : A.det ≠ 0) (σ u : K) {p : Fin 2 → K} (hp : p ≠ 0) :
-    (of ![A *ᵥ ![u, 1], p]).det = 0 ↔
-      (adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 1 ≠ 0 ∧
-        u = σ + (adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 0 /
-          (adjugate (A * !![1, σ; 0, 1]) *ᵥ p) 1 := by
-  rw [det_of_mulVec_eq_sub_mul_adjugate_mul_mulVec A σ u]
-  set a := adjugate (A * !![1, σ; 0, 1]) *ᵥ p
-  have ha : a ≠ 0 := adjugate_mulVec_ne_zero (by rwa [det_mul_fin_two_of_one_zero_one]) hp
-  constructor
-  · intro h
-    have h1 : a 1 ≠ 0 := by
-      intro h1
-      refine ha (funext fun i ↦ ?_)
-      fin_cases i
-      · simpa [h1] using h
-      · exact h1
-    refine ⟨h1, ?_⟩
-    field_simp
-    rw [← sub_eq_zero.1 h]
-    ring
-  · rintro ⟨h1, rfl⟩
-    field_simp
-    ring
 
 open Matrix in
 /-- **The closed disc of radius `ρ` about `A • σ` in an affine coordinate.** For an invertible
