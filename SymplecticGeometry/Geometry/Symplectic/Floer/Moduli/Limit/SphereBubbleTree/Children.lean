@@ -7,12 +7,12 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComplexStructure
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.LevelOrNeck
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Rescaling.Tree.ConvergentRoot
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentChildren
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.Necks
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AffineChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Centre
-import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Graft
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.SortPoints
 
@@ -230,9 +230,9 @@ limit.** Take the setting of `exists_pos_forall_exists_strictMono_level_of_bubbl
 a positive function `δ₀` on the simplex, trajectories `x ν`, a sphere component `a ν` of each read
 through `g ν`, and a limit `L` of these readings with a tree `T` of spheres `u` and trees `SA z`
 and `SB z` embedded in it by `fA z` and `fB z`. Assume moreover that the children `b k ν` of
-`a ν`, for `k` in a finite type, are distinct for each `ν`, that the embeddings `fA z` and `fB z`
-make `SA z` and `SB z` full subtrees of `T` with their spheres (`IsFullSubtreeEmbedding`) and
-send their roots to children of the root of `T`, the root of `SA z` to a level at `z`, as
+`a ν`, for `k` in a finite type, are distinct for each `ν`, and that each `SA z` and each `SB z`,
+with its embedding, is a tree of `L` at its bubbling point hanging from the root of `T`
+(`SphereBubbleTreeLimit.IsTreeAt`), the root of `SA z` at `z` and that of `SB z` at `1 / z`, as
 `SphereBubbleTreeLimit.exists_bubbleLevelTree` gives.
 
 Then for the points `y k ν` of the children on `a ν`, there are readings `R` of the points of the
@@ -273,21 +273,14 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property (g ν (equivRealProdCLM.symm y)))
           (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.affine.m z.val)),
-      (∀ z, (SA z).IsBalanced η) → (∀ z, (SA z).IsAttached (SA z).sphere) →
-      ∀ (fA : ∀ z, (SA z).ι ↪ T.ι),
-      (∀ z, T.IsFullSubtreeEmbedding u (SA z).toBubbleLevelTree (SA z).sphere (fA z)) →
-      (∀ z, T.parent (fA z (SA z).root) = Option.some T.root) →
-      (∀ z, T.w (fA z (SA z).root) = z.val) →
+      ∀ (fA : ∀ z, (SA z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) →
       ∀ (SB : (z : L.atInfty.bubblingZ) →
         SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
           (fun ν y ↦ (x ν).sphereMap (a ν).property
             (g ν (invChart.symm (equivRealProdCLM.symm y))))
           (IsConvergentRoot z.val) (fun _ ↦ 0) (fun _ ↦ 1) z.val (L.atInfty.m z.val)),
-      (∀ z, (SB z).IsBalanced η) → (∀ z, (SB z).IsAttached (SB z).sphere) →
-      ∀ (fB : ∀ z, (SB z).ι ↪ T.ι),
-      (∀ z, T.IsFullSubtreeEmbedding u (SB z).toBubbleLevelTree (SB z).sphere (fB z)) →
-      (∀ z, T.parent (fB z (SB z).root) = Option.some T.root) →
-      (∀ z, T.w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) →
+      ∀ (fB : ∀ z, (SB z).ι ↪ T.ι), (∀ z, L.IsTreeAt T u invChart.symm
+        (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) (SB z) (fB z)) →
       (∀ c, T.parent c = Option.some T.root →
         (∃ z ∈ L.affine.bubblingZ, T.w c = z) ∨
         ∃ z ∈ L.atInfty.bubblingZ, T.w c = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹) →
@@ -306,11 +299,18 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
         ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ s t : Set κ, T.IsLevelsAndNecks u R p y v φ s t := by
   obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree σ
     (γx := γx) (γy := γy) (β := β) he he_inj
-  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA hSAb hSAa fA hfA
-    hrA hwA SB hSBb hSBa fB hfB hrB hfBr hTr y hy ↦ ?_⟩
-  obtain ⟨htB₀, H'⟩ := H hab hg hg' hv L hη hL0 T hu SA hSAb hSAa (fun z ↦ fA z)
-    (fun z ↦ (hfA z).toIsLevelMap) SB hSBb hSBa (fun z ↦ fB z) hfBr (fun z ↦ (hfB z).toIsLevelMap)
-    hTr
+  refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 T u hu SA fA hA SB fB hB
+    hTr y hy ↦ ?_⟩
+  have hfA (z : L.affine.bubblingZ) := (hA z).isFullSubtreeEmbedding
+  have hfB (z : L.atInfty.bubblingZ) := (hB z).isFullSubtreeEmbedding
+  have hrA (z : L.affine.bubblingZ) := (hA z).parent_root
+  have hrB (z : L.atInfty.bubblingZ) := (hB z).parent_root
+  have hwA (z : L.affine.bubblingZ) := (hA z).w_root
+  have hfBr (z : L.atInfty.bubblingZ) := (hB z).w_root
+  obtain ⟨htB₀, H'⟩ := H hab hg hg' hv L hη hL0 T hu SA (fun z ↦ (hA z).isBalanced)
+    (fun z ↦ (hA z).isAttached) (fun z ↦ fA z) (fun z ↦ (hfA z).toIsLevelMap) SB
+    (fun z ↦ (hB z).isBalanced) (fun z ↦ (hB z).isAttached) (fun z ↦ fB z) hfBr
+    (fun z ↦ (hfB z).toIsLevelMap) hTr
   obtain ⟨φ, hφ, hφk⟩ := H' hy strictMono_id
   -- The points of distinct children are eventually distinct.
   have hyinj : ∀ᶠ ν in atTop, Injective (y · ν) :=
