@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Homotopy.Relative.Basic
-public import TauCeti.AlgebraicTopology.Homotopy.Relative.ConnectedMap
 public import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
+import TauCeti.AlgebraicTopology.Homotopy.Relative.ConnectedMap
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Univ
 
 /-!

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Union
+import TauCeti.AlgebraicTopology.SimplicialComplex.Union
 
 /-!
 # Gluing two abstract simplicial complexes along isomorphic subcomplexes
