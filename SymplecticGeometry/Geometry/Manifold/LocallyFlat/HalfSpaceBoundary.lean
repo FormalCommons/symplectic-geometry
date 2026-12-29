@@ -188,7 +188,7 @@ theorem mem_zeroSliceProdChart_boundaryChart_source_iff
           (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source := by
   let := h.chartedSpace
   rw [OpenPartialHomeomorph.mem_zeroSliceProdChart_source,
-      OpenPartialHomeomorph.mem_zeroSliceProdChart_source,
+    OpenPartialHomeomorph.mem_zeroSliceProdChart_source,
     boundaryChart_source, mem_preimage, h.coe_coe_boundarySliceHomeomorph_apply]
   refine and_congr_right fun hs ↦ ?_
   rw [boundaryChart_target, mem_preimage, Prod.map_apply, id_eq,
@@ -214,7 +214,7 @@ theorem coe_zeroSliceProdChart_boundaryChart_apply
   rw [OpenPartialHomeomorph.mem_zeroSliceProdChart_source, boundaryChart_source,
     mem_preimage] at hp'
   rw [OpenPartialHomeomorph.zeroSliceProdChart_apply,
-      OpenPartialHomeomorph.zeroSliceProdChart_apply,
+    OpenPartialHomeomorph.zeroSliceProdChart_apply,
     he.coe_boundaryChart_symm_apply hp'.2, h.coe_coe_boundarySliceHomeomorph_apply,
     Prod.map_apply, id_eq, he.kerToHalfSpace_boundaryChart_apply_snd hp'.1]
 
