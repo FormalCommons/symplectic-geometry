@@ -93,9 +93,8 @@ restriction to `U ⊓ V`, the proof follows.
   (`TopCat.Presheaf.isIso_stalkFunctor_map_pushforward_map_iff`).
 * `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
   Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
-  `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
-  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification,
-  and its components as those of the unit read through `TopCat.Sheaf.pushforwardObjObjIso`
+  `TopCat.Sheaf.pullbackPushforwardUnit_naturality`, and its components as those of the unit
+  read through `TopCat.Sheaf.pushforwardObjObjIso`
   (`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom`);
   by Tau Ceti's `TopCat.Sheaf.pullback_hom_ext`, morphisms out of `f^* F` are determined by their
   composites with it.
@@ -529,69 +528,19 @@ theorem pullbackPushforwardUnit_app_comp_homEquiv_symm_app (f : X ⟶ Y) {F : Y.
   simpa only [NatTrans.comp_app, Presheaf.pushforward_map_app] using
     NatTrans.congr_app (pullbackPushforwardUnit_comp_homEquiv_symm f g) (op U)
 
-/-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
-pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed
-by the pushforward of the sheafification map of the presheaf pullback, and of Mathlib's
-identification `TopCat.Sheaf.pullbackIso` of the sheafified presheaf pullback with `f^* F`. -/
-theorem pullbackPushforwardUnit_eq (f : X ⟶ Y) (F : Y.Sheaf A) :
-    pullbackPushforwardUnit f F =
-      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
-        (Presheaf.pushforward A f).map (toSheafify _ _) ≫
-          (Presheaf.pushforward A f).map ((pullbackIso A f).inv.app F).hom := by
-  -- `pullbackIso` compares the chosen left adjoint `pullback A f` with the construction by a
-  -- sheafified left Kan extension, so it carries the unit of one adjunction to the other's
-  have h := Adjunction.unit_leftAdjointUniq_hom_app
-    (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
-      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X))
-    (Functor.sheafAdjunctionContinuous (Opens.map f) A (Opens.grothendieckTopology Y)
-      (Opens.grothendieckTopology X)) F
-  rw [← Adjunction.leftAdjointUniq_inv_app] at h
-  rw [pullbackPushforwardUnit_def, pullbackPushforwardAdjunction, ← h]
-  have hu : ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
-      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app F).hom =
-      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
-        (Presheaf.pushforward A f).map (toSheafify _ _) := by
-    -- `map_restrictFullyFaithful_unit_app` is stated for the image under `sheafToPresheaf`
-    change (sheafToPresheaf (Opens.grothendieckTopology Y) A).map
-      ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
-        (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app F) = _
-    rw [Functor.sheafPullbackConstruction.sheafAdjunctionContinuous]
-    -- the identity isomorphisms of the construction only match up to unfolding
-    erw [Adjunction.map_restrictFullyFaithful_unit_app]
-    simp only [Functor.id_obj, ObjectProperty.ι_obj, Functor.comp_obj,
-      Functor.whiskeringLeft_obj_obj, Adjunction.comp_unit_app, Functor.lanAdjunction_unit,
-      sheafificationAdjunction_unit_app, Functor.whiskeringLeft_obj_map, Iso.refl_hom,
-      NatTrans.id_app, Category.assoc, Presheaf.pullbackPushforwardAdjunction]
-    erw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id]
-    -- whiskering by `(Opens.map f).op` is `Presheaf.pushforward A f` by definition
-    rfl
-  rw [ObjectProperty.FullSubcategory.comp_hom]
-  -- `hu` is stated for the target of the constructed adjunction, equal to it only by unfolding
-  erw [hu]
-  exact Category.assoc _ _ _
-
 /-- Tau Ceti's `stalkPullbackIso`, from the stalk of `F` at `f x` to that of `f^* F` at `x`, sends
 the germ at `f x` of a section `s` of `F` over `U` to the germ at `x` of the image of `s` in
-`f^* F` over `f⁻¹ U` under the unit `F ⟶ f_* f^* F`. -/
+`f^* F` over `f⁻¹ U` under the unit `F ⟶ f_* f^* F`. This is Tau Ceti's
+`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_germ`, read from left to right, with
+the unit written as `pullbackPushforwardUnit`. -/
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
     (hx : f x ∈ U) :
     F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso _ f F x).hom =
       (pullbackPushforwardUnit f F).app (op U) ≫
         ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
-  rw [pullbackPushforwardUnit_eq, stalkPullbackIso_hom]
-  simp only [Category.assoc, Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj,
-    Functor.id_obj, NatTrans.comp_app, Presheaf.pushforward_map_app]
-  -- The germ lemma is applied to each map by name: `rw` does not find it in the goal, where the
-  -- maps are elaborated in the category of functors rather than of presheaves.
-  refine congrArg _ ?_
-  have h1 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
-    (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      ((Presheaf.pullback A f).obj F.presheaf))
-  have h2 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
-    ((pullbackIso A f).inv.app F).hom
-  rw [reassoc_of% h1]
-  exact congrArg _ h2
+  rw [pullbackPushforwardUnit_def]
+  exact (pullbackPushforwardAdjunction_unit_app_hom_app_germ A f F U x hx).symm
 
 /-- The inverse of `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F`
 over `U` under the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. The hypothesis is
