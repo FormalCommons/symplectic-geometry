@@ -19,13 +19,14 @@ by the same set `A`, and `𝒜₁.union 𝒜₂` their union on `X₁ ⊕ X₂`,
 `𝔬` of the union along `Sum.inl : X₁ → X₁ ⊕ X₂` is the virtual orientation sheaf of `𝒜₁`, and
 the same for `Sum.inr` and `𝒜₂`.
 
-For a finite `I ⊆ A`, the inclusions `regZeroSetInl : Z₁_I → Z_I` of the regular zero sets, which
-lie over `Sum.inl` (`ofHom_regZeroSetInl_comp_regZeroSetToBase`), the inclusions
-`regZeroSetSliceInl` of their slices and the comparisons `regZeroSetInlTwistedOrientationIso` of
-the twisted orientation sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` make `𝒜₁` a map of atlases to the union
-over `Sum.inl` (`virtualOrientationPullbackDataUnionInl`), with the identity of index sets and
+View `𝒜₁` as a map of thickenings to the union over `Sum.inl` (`thickeningMapInl`). For a
+finite `I ⊆ A`, its inclusions `regZeroSetMap : Z₁_I → Z_I` of the regular zero sets, which lie
+over `Sum.inl` (`ofHom_regZeroSetMap_comp_regZeroSetToBase`), its inclusions `regZeroSetSliceMap`
+of their slices and the comparisons `regZeroSetInlTwistedOrientationIso` of the twisted
+orientation sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` make `𝒜₁` a map of atlases to the union over
+`Sum.inl` (`virtualOrientationPullbackDataUnionInl`), with the identity of index sets and
 groups. This is the case of `VirtualOrientationPullbackData.ofIsLocalHomeomorph` for the open
-embeddings `regLocusInl` of the regular loci; its slice hypothesis is
+embeddings `regLocusMap` of the regular loci; its slice hypothesis is
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`. The
 isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
 `VirtualOrientationPullback.lean` then identifies the pullback along `Sum.inl` of the virtual
@@ -76,19 +77,23 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 /-! ### The first summand -/
 
 /-- **The first summand of a union as a map of atlases.** The inclusion `Sum.inl : X₁ → X₁ ⊕ X₂`
-with the identity of index sets and groups, the inclusions `regZeroSetInl` and
-`regZeroSetSliceInl` of the regular zero sets and their slices, and the comparisons
-`regZeroSetInlTwistedOrientationIso` of the twisted orientation sheaves. -/
+with the identity of index sets and groups, the inclusions `regZeroSetMap` and
+`regZeroSetSliceMap` of `thickeningMapInl` of the regular zero sets and their slices, and
+the comparisons `regZeroSetInlTwistedOrientationIso` of the twisted orientation sheaves. -/
 @[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackDataUnionInl :
     VirtualOrientationPullbackData 𝒜₁ (𝒜₁.union 𝒜₂) k (ofHom ⟨Sum.inl, continuous_inl⟩) :=
-  VirtualOrientationPullbackData.ofIsLocalHomeomorph (𝒜₁.regLocusInl 𝒜₂) (𝒜₁.regZeroSetInl 𝒜₂)
-    (fun _ _ h ↦ 𝒜₁.regZeroSetSliceInl 𝒜₂ h)
-    (fun I ↦ (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph)
-    (𝒜₁.regLocusInl_regLocusAct 𝒜₂) (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂)
-    (𝒜₁.ofHom_regZeroSetInl_comp_regZeroSetToBase 𝒜₂)
-    (fun _ _ h ↦ (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInl 𝒜₂ h).symm)
-    (fun _ _ h ↦ 𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h) fun _ _ h ↦ by
+  VirtualOrientationPullbackData.ofIsLocalHomeomorph (𝒜₁.thickeningMapInl 𝒜₂).regLocusMap
+    (𝒜₁.thickeningMapInl 𝒜₂).regZeroSetMap
+    (fun _ _ h ↦ (𝒜₁.thickeningMapInl 𝒜₂).regZeroSetSliceMap h)
+    (fun I ↦ ((𝒜₁.thickeningMapInl 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInl 𝒜₂ I)).isLocalHomeomorph)
+    (𝒜₁.thickeningMapInl 𝒜₂).regLocusMap_regLocusAct
+    (𝒜₁.thickeningMapInl 𝒜₂).ofHom_subtypeVal_comp_regLocusMap
+    (𝒜₁.thickeningMapInl 𝒜₂).ofHom_regZeroSetMap_comp_regZeroSetToBase
+    (fun _ _ h ↦ ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_subtypeVal_comp_regZeroSetMap h).symm)
+    (fun _ _ h ↦ (𝒜₁.thickeningMapInl 𝒜₂).ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
+    fun _ _ h ↦ by
       have hΦ :=
         𝒜₁.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso
           𝒜₂ k h
@@ -107,15 +112,15 @@ theorem virtualOrientationPullbackDataUnionInl_twistedOrientationIso (I : Finset
 
 /-- **The pulled back chart isomorphisms on the first summand.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInl` at `I` is
-the pullback along `regZeroSetInl` of the chart isomorphism of the union at `I`, followed by
-`regZeroSetInlTwistedOrientationIso`. -/
+the pullback along the map `regZeroSetMap I` of `thickeningMapInl` of the chart isomorphism of
+the union at `I`, followed by `regZeroSetInlTwistedOrientationIso`. -/
 theorem virtualOrientationPullbackDataUnionInl_chartIso (h₁ : 𝒜₁.IsLocallyOrientable)
     (h₂ : 𝒜₂.IsLocallyOrientable) (I : Finset A) :
     (𝒜₁.virtualOrientationPullbackDataUnionInl 𝒜₂ k).chartIso (h₁.union h₂) I =
       (Sheaf.pullbackCompIsoOfComm _
-          (𝒜₁.ofHom_regZeroSetInl_comp_regZeroSetToBase 𝒜₂ I)).symm.app
+          ((𝒜₁.thickeningMapInl 𝒜₂).ofHom_regZeroSetMap_comp_regZeroSetToBase I)).symm.app
           ((𝒜₁.union 𝒜₂).virtualOrientationSheaf k) ≪≫
-        (Sheaf.pullback _ (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).mapIso
+        (Sheaf.pullback _ (ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regZeroSetMap I))).mapIso
           ((𝒜₁.union 𝒜₂).virtualOrientationSheafChartIso k (h₁.union h₂) I) ≪≫
         𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I := by
   rw [virtualOrientationPullbackDataUnionInl,
@@ -145,9 +150,9 @@ The pullback of `virtualOrientationSheafUnionInlIso` along the map `ψ₁_I : Z�
 regular zero set of `𝒜₁` at `I`, followed by the chart isomorphism
 `virtualOrientationSheafChartIso` of `𝒜₁`, is the isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInl`: the
-pullback along `regZeroSetInl` of the chart isomorphism of the union at `I`, followed by
-`regZeroSetInlTwistedOrientationIso`. By `existsUnique_virtualOrientationSheafIso`, no other
-isomorphism has this property. -/
+pullback along the map `regZeroSetMap I` of `thickeningMapInl` of the chart isomorphism of
+the union at `I`, followed by `regZeroSetInlTwistedOrientationIso`. By
+`existsUnique_virtualOrientationSheafIso`, no other isomorphism has this property. -/
 theorem pullback_mapIso_virtualOrientationSheafUnionInlIso_trans_virtualOrientationSheafChartIso
     (h₁ : 𝒜₁.IsLocallyOrientable) (h₂ : 𝒜₂.IsLocallyOrientable) (I : Finset A) :
     (Sheaf.pullback _ (𝒜₁.regZeroSetToBase I)).mapIso
@@ -160,19 +165,23 @@ theorem pullback_mapIso_virtualOrientationSheafUnionInlIso_trans_virtualOrientat
 
 
 /-- **The second summand of a union as a map of atlases.** The inclusion `Sum.inr : X₂ → X₁ ⊕ X₂`
-with the identity of index sets and groups, the inclusions `regZeroSetInr` and
-`regZeroSetSliceInr` of the regular zero sets and their slices, and the comparisons
-`regZeroSetInrTwistedOrientationIso` of the twisted orientation sheaves. -/
+with the identity of index sets and groups, the inclusions `regZeroSetMap` and
+`regZeroSetSliceMap` of `thickeningMapInr` of the regular zero sets and their slices, and
+the comparisons `regZeroSetInrTwistedOrientationIso` of the twisted orientation sheaves. -/
 @[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackDataUnionInr :
     VirtualOrientationPullbackData 𝒜₂ (𝒜₁.union 𝒜₂) k (ofHom ⟨Sum.inr, continuous_inr⟩) :=
-  VirtualOrientationPullbackData.ofIsLocalHomeomorph (𝒜₁.regLocusInr 𝒜₂) (𝒜₁.regZeroSetInr 𝒜₂)
-    (fun _ _ h ↦ 𝒜₁.regZeroSetSliceInr 𝒜₂ h)
-    (fun I ↦ (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph)
-    (𝒜₁.regLocusInr_regLocusAct 𝒜₂) (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂)
-    (𝒜₁.ofHom_regZeroSetInr_comp_regZeroSetToBase 𝒜₂)
-    (fun _ _ h ↦ (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInr 𝒜₂ h).symm)
-    (fun _ _ h ↦ 𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h) fun _ _ h ↦ by
+  VirtualOrientationPullbackData.ofIsLocalHomeomorph (𝒜₁.thickeningMapInr 𝒜₂).regLocusMap
+    (𝒜₁.thickeningMapInr 𝒜₂).regZeroSetMap
+    (fun _ _ h ↦ (𝒜₁.thickeningMapInr 𝒜₂).regZeroSetSliceMap h)
+    (fun I ↦ ((𝒜₁.thickeningMapInr 𝒜₂).isOpenEmbedding_regLocusMap
+      (𝒜₁.isOpenEmbedding_thickeningMapInr 𝒜₂ I)).isLocalHomeomorph)
+    (𝒜₁.thickeningMapInr 𝒜₂).regLocusMap_regLocusAct
+    (𝒜₁.thickeningMapInr 𝒜₂).ofHom_subtypeVal_comp_regLocusMap
+    (𝒜₁.thickeningMapInr 𝒜₂).ofHom_regZeroSetMap_comp_regZeroSetToBase
+    (fun _ _ h ↦ ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_subtypeVal_comp_regZeroSetMap h).symm)
+    (fun _ _ h ↦ (𝒜₁.thickeningMapInr 𝒜₂).ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
+    fun _ _ h ↦ by
       have hΦ :=
         𝒜₁.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrOrientationIso
           𝒜₂ k h
@@ -191,15 +200,15 @@ theorem virtualOrientationPullbackDataUnionInr_twistedOrientationIso (I : Finset
 
 /-- **The pulled back chart isomorphisms on the second summand.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInr` at `I` is
-the pullback along `regZeroSetInr` of the chart isomorphism of the union at `I`, followed by
-`regZeroSetInrTwistedOrientationIso`. -/
+the pullback along the map `regZeroSetMap I` of `thickeningMapInr` of the chart isomorphism of
+the union at `I`, followed by `regZeroSetInrTwistedOrientationIso`. -/
 theorem virtualOrientationPullbackDataUnionInr_chartIso (h₁ : 𝒜₁.IsLocallyOrientable)
     (h₂ : 𝒜₂.IsLocallyOrientable) (I : Finset A) :
     (𝒜₁.virtualOrientationPullbackDataUnionInr 𝒜₂ k).chartIso (h₁.union h₂) I =
       (Sheaf.pullbackCompIsoOfComm _
-          (𝒜₁.ofHom_regZeroSetInr_comp_regZeroSetToBase 𝒜₂ I)).symm.app
+          ((𝒜₁.thickeningMapInr 𝒜₂).ofHom_regZeroSetMap_comp_regZeroSetToBase I)).symm.app
           ((𝒜₁.union 𝒜₂).virtualOrientationSheaf k) ≪≫
-        (Sheaf.pullback _ (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).mapIso
+        (Sheaf.pullback _ (ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regZeroSetMap I))).mapIso
           ((𝒜₁.union 𝒜₂).virtualOrientationSheafChartIso k (h₁.union h₂) I) ≪≫
         𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I := by
   rw [virtualOrientationPullbackDataUnionInr,
@@ -229,9 +238,9 @@ The pullback of `virtualOrientationSheafUnionInrIso` along the map `ψ₂_I : Z�
 regular zero set of `𝒜₂` at `I`, followed by the chart isomorphism
 `virtualOrientationSheafChartIso` of `𝒜₂`, is the isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInr`: the
-pullback along `regZeroSetInr` of the chart isomorphism of the union at `I`, followed by
-`regZeroSetInrTwistedOrientationIso`. By `existsUnique_virtualOrientationSheafIso`, no other
-isomorphism has this property. -/
+pullback along the map `regZeroSetMap I` of `thickeningMapInr` of the chart isomorphism of
+the union at `I`, followed by `regZeroSetInrTwistedOrientationIso`. By
+`existsUnique_virtualOrientationSheafIso`, no other isomorphism has this property. -/
 theorem pullback_mapIso_virtualOrientationSheafUnionInrIso_trans_virtualOrientationSheafChartIso
     (h₁ : 𝒜₁.IsLocallyOrientable) (h₂ : 𝒜₂.IsLocallyOrientable) (I : Finset A) :
     (Sheaf.pullback _ (𝒜₂.regZeroSetToBase I)).mapIso
