@@ -3456,8 +3456,9 @@ Palais1960.
   (`Diffeomorph.finite_fixingSubgroup_iff_eulerChar_lt`), and from it
   the library proves the equivalence for every prestable domain
   (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`),
-  so the two notions of stability agree. The finiteness of the
-  automorphisms of every stable curve also follows from
+  so the two notions of stability agree, and every stable curve has
+  finitely many automorphisms
+  (`SymplecticGeometry.IsStableDomainCurve.finite_auxiliaryAut`) without
   `DeligneMumfordHypothesis`.
   The local model at the nodes was added because, without it, the
   hypothesis was false, at least for $g\ge2$ and $n\ge3$ (#20120).

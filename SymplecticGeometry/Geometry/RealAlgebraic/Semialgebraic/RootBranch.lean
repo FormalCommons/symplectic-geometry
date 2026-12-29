@@ -10,6 +10,7 @@ public import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 import TauCeti.Algebra.MvPolynomial.Polynomial
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OneVariable
 import TauCeti.Geometry.RealAlgebraic.CAD.Existence
+import Mathlib.FieldTheory.IsRealClosed.Real
 import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Image
 import SymplecticGeometry.RingTheory.Polynomial.Irreducible
 import SymplecticGeometry.RingTheory.UniqueFactorizationDomain

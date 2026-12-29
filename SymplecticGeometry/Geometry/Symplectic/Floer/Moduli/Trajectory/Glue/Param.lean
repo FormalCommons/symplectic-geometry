@@ -92,7 +92,6 @@ theorem centeredCoord_breakBranch (j : Fin D.length) :
 
 /-- At the break `j`, the coordinate centred at the point `0` of the cylinder `j + 1` is the
 identity: the coordinate is `w` itself. -/
-@[simp]
 theorem centeredCoord_rev_breakBranch (j : Fin D.length) :
     D.centeredCoord ((serreGraph D.data).rev (D.breakBranch j)) = 1 := by
   rw [TreeCurve.centeredCoord_def, flagPoint_rev_breakBranch, OnePoint.centeredMatrix_coe,

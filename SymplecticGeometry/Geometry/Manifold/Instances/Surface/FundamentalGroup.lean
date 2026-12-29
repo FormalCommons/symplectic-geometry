@@ -427,7 +427,7 @@ private theorem isPushout_gluingMaps
       MulEquiv.toGrpIso_hom, MulEquiv.coe_toMonoidHom]
     rw [LinearIsometryEquiv.fundamentalGroupComplSingletonMulEquivInt_circleLoop,
       SurfaceGroup.Orientable.gluingMaps_true, zpowersHom_apply, toAdd_ofAdd, zpow_one,
-      FundamentalGroup.mapOfEq_fromPath_mk, map_puncturedNeckInr_circleLoop]
+      ContinuousMap.mapOfEq_fromPath_mk, map_puncturedNeckInr_circleLoop]
     -- `Path.cast` keeps the underlying map, so the cast circle is `puncturedBallCircle` itself.
     exact neckMulEquiv_puncturedBallCircle he
   · refine GrpCat.ext fun x ↦ ?_
@@ -583,7 +583,7 @@ theorem exists_puncturedFundamentalGroupMulEquiv_succ
       rw [neckMulEquiv, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
     rw [hx, ← neckSuccMulEquiv_mapOfEq_puncturedSuccInr (hp (Fin.last n)),
       FundamentalGroup.mapOfEq_fundamentalGroupMulEquivOfPath _ puncturedSuccInr_basePoint,
-      FundamentalGroup.mapOfEq_fromPath_mk, MulEquiv.trans_apply]
+      ContinuousMap.mapOfEq_fromPath_mk, MulEquiv.trans_apply]
     congr 4
     ext t
     exact congrArg Subtype.val (hL t).symm

@@ -230,19 +230,17 @@ each mark.
 The extra marks are, first, points that make the domain stable
 (`IsPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve`), then further points
 that leave no automorphism (`IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered`),
-which is possible since the cover leaves finitely many
-(`StableMap.IsUnfoldingCover.finite_auxiliaryAut`); the chart and the arrow come from the cover
+which is possible since a stable curve has finitely many (`IsStableDomainCurve.finite_ordered`);
+the chart and the arrow come from the cover
 (`StableMap.IsUnfoldingCover.exists_auxiliaryIso`). These are the data at which [Pardon2016],
 Definition 9.1.3, centres its neighbourhoods, with its universal curve read through a chart. -/
 theorem IsUnfoldingCover.exists_graphDatum_isRigid {𝒰 : ∀ r, Set (CurveChart g n r)}
     (h𝒰 : IsUnfoldingCover 𝒰) (x : StableMap Jfam g n β) :
     ∃ (ℓ : ℕ) (c : CurveChart g n ℓ), c ∈ unfoldableCharts 𝒰 ℓ ∧
       ∃ d : GraphDatum x c, d.IsRigid := by
-  -- Marks that make the domain stable; the stable curve so marked has finitely many
-  -- automorphisms.
+  -- Marks that make the domain stable.
   obtain ⟨r, m', hm', hC⟩ :=
     x.isPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve
-  have := h𝒰.finite_auxiliaryAut hC
   -- More marks that leave no automorphism, and a chart through the curve with all the marks.
   obtain ⟨s, m'', hm'', hC', hrig⟩ := hC.exists_reindex_eq_and_subsingleton_ordered
   obtain ⟨c, hc, b, ⟨φ⟩⟩ := h𝒰.exists_auxiliaryIso hC'
