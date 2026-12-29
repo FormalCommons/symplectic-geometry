@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCo
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Uniform
+import SymplecticGeometry.Topology.Separation.Hausdorff
 
 /-!
 # The points of the sphere components that correspond to points of their limit spheres
@@ -188,8 +189,7 @@ theorem eventually_prodMk_val_f_g_ne_of_tendsto {a a' : Fin S.k} {p q : ℕ → 
       ((S.f ν a' : (y ν).domain.V), S.g ν a' (q ν)) := by
   rcases h with h | h
   · exact .of_forall fun ν e ↦ h ((S.prodMk_val_f_g_inj ν).1 e).1
-  · filter_upwards [(hp.prodMk_nhds hq).eventually
-      ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds h)] with ν hν e
+  · filter_upwards [hp.eventually_ne_of_ne hq h] with ν hν e
     exact hν ((S.prodMk_val_f_g_inj ν).1 e).2
 
 /-- **The points of the components named by points of `ℂ` are not the nodes toward the

@@ -312,8 +312,9 @@ theorem mk_mem_newMarkPositions (x : PresentedMap Jfam β A) (α : A) {r' : ℕ}
   refine (x.presentation α).eq_of_chartPoint_eq (x.curve.marking.point_notMem_flagPointSet _) ?_
   rw [CurveChart.Presentation.chartPoint_marking_point_inl, hz, h]
 
-variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
-  [TopologicalSpace.PseudoMetrizableSpace M]
+variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
+  [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
+  [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M]
 
 open scoped TauCeti.ComplexManifold in
 /-- **A transverse intersection point is followed along presented maps.** Let `Jfam` be the frozen
@@ -334,7 +335,7 @@ neighbourhood `O ⊆ U` of `x₀`, a neighbourhood `W` of `z₀` and a map `ζ`,
 image of `p.ι`, and the ranges of the differentials of `f (x, ·)` at `ζ x` and of `p.ι` at each
 `y` with `p.ι y = f (x, ζ x)` span the tangent space of `M`. -/
 theorem exists_transverse_continuation_chartRead
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (α : A) (x₀ : PresentedMap Jfam β A) {V : Set α.val.chart.B} {D : Set ℂ}
     {σ : PartialDiffeomorph (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.val.r).prod 𝓘(ℝ, ℂ)) (α.val.chart.B × ℂ) α.val.chart.Y ∞}
@@ -407,7 +408,7 @@ flag point, and the ranges of the differentials of `x.u` at `z` and of `p.ι` at
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem exists_transverse_continuation_chartPoint
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (α : A) (x₀ : PresentedMap Jfam β A) {z₀ : Σ i, x₀.curve.X i}
     (hz₀ : (x₀.presentation α).φ z₀ ∉ flagPointSet (α.val.chart.fibre (x₀.presentation α).b).data)
     (p : Divisor.Parametrization I M) {y₀ : p.N}
@@ -550,7 +551,7 @@ Transversality includes that these points are neither flag points nor ordered ma
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem exists_continuousOn_isTransverse
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (α : A) (x₀ : PresentedMap Jfam β A) (δ : Datum I M g n)
     (hT : IsTransverse x₀.curve.marking x₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, x₀.curve.X i}
     (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints x₀.u δ.divisor) :
@@ -664,7 +665,7 @@ that:
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem exists_transition_newMarkingIso
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (α : A) (x₀ : PresentedMap Jfam β A) (δ : Datum I M g n)
     (hT : IsTransverse x₀.curve.marking x₀.u δ.divisor) {z₀ : Fin δ.r → Σ i, x₀.curve.X i}
     (hz₀ : Function.Injective z₀) (hz₀D : Set.range z₀ = transversePoints x₀.u δ.divisor)
