@@ -58,39 +58,6 @@ universe w
 
 namespace SymplecticGeometry
 
-namespace IsNormalSliceChart
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
-  {F : Type*} [TopologicalSpace F] [Zero F]
-  {ν : T → F} {C : Set T} {e : OpenPartialHomeomorph T (F × H')}
-
-/-- **A normal slice chart restricted to an open set.** The restriction of a normal slice chart
-of `(ν, C)` to an open set `V` is a normal slice chart of `(ν, C₁)` for every `C₁` with the same
-trace on `V` as `C`. -/
-theorem restrOpen_of_inter_eq (he : IsNormalSliceChart I I' ν C e) {C₁ V : Set T}
-    (hV : IsOpen V) (hC : C₁ ∩ V = C ∩ V) :
-    IsNormalSliceChart I I' ν C₁ (e.restrOpen V hV) where
-  fst_eq y hy := by
-    rw [OpenPartialHomeomorph.restrOpen_source] at hy
-    rw [OpenPartialHomeomorph.coe_restrOpen]
-    exact he.fst_eq y hy.1
-  isSliceChart := TauCeti.isSliceChart_iff.2 fun y hy ↦ by
-    rw [OpenPartialHomeomorph.restrOpen_source] at hy
-    rw [OpenPartialHomeomorph.coe_restrOpen, ← he.isSliceChart.mem_iff hy.1]
-    exact ⟨fun h ↦ ((Set.ext_iff.1 hC y).1 ⟨h, hy.2⟩).1,
-      fun h ↦ ((Set.ext_iff.1 hC y).2 ⟨h, hy.2⟩).1⟩
-  mem_interior_iff y hy := by
-    rw [OpenPartialHomeomorph.restrOpen_source] at hy
-    rw [OpenPartialHomeomorph.coe_restrOpen]
-    exact he.mem_interior_iff y hy.1
-
-end IsNormalSliceChart
-
 namespace IsNormalCoordinate
 
 variable {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
