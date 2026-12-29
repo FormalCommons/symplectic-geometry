@@ -197,12 +197,7 @@ theorem CellMapFamily.postcomp_prod {m n : ℕ} (f : C(X, X₁)) (f' : C(X', X�
     (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n) :
     CellMapFamily.postcomp (f.prodMap f') (CellMapFamily.prod g g') =
       CellMapFamily.prod (CellMapFamily.postcomp f g) (CellMapFamily.postcomp f' g') :=
-  Family.Generator.ext rfl (by
-    rw [cast_eq, postcomp_val]
-    refine ContinuousMap.ext fun x => ?_
-    rw [ContinuousMap.comp_apply, prod_val_apply, prod_val_apply, ContinuousMap.prodMap_apply,
-      Prod.map_apply, postcomp_val, postcomp_val, ContinuousMap.comp_apply,
-      ContinuousMap.comp_apply])
+  (rfl)
 
 /-- **Naturality of the cross product** of chains in continuous maps: for `f : X → X₁` and
 `f' : X' → X₁'`, the cross product followed by the map of chains induced by `f × f'` is the
