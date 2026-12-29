@@ -330,7 +330,7 @@ theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
   · exact C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC hv hv' hz y p.2 hτ (hdet e)
       (hdet _) hr hn hn' (hm v w hw hT hn z hz)
   · -- `w'` is thick: apply the glued case at the branch `e.rev` from `v'` to `v`.
-    refine (C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC
+    exact (C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC
       ((SerreGraph.src_rev _ e).trans hv') ((SerreGraph.tgt_rev _ e).trans hv) hz' y p.2
       (by rwa [serreGraph_rev_fst]) (hdet _) (hdet _) hr' hn' hn
       (hm v' w' hw' hT hn' z' hz')).symm
