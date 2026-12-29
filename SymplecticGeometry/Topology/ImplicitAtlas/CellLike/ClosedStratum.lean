@@ -20,8 +20,8 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
 (`σ.regStratumIic I s`), and `∂Y_I^s` for the points whose stratum lies strictly below `s`
 (`σ.regStratumIio I s`). Both are sets of the subspace `𝒜.regLocus I`.
 
-* `isManifoldBoundaryPair_regStratumIic`: `(Y_I^s, ∂Y_I^s)` is a topological manifold with
-  boundary of dimension `dim s + m_I`, `m_I = ∑ α ∈ I, dim E_α`. This is the cell-likeness of the
+* `isManifoldBoundaryPair_regStratumIic`: `(Y_I^s, ∂Y_I^s)` is a manifold with boundary, and
+  its dimension is `dim s + m_I`, where `m_I = ∑ α ∈ I, dim E_α`. This is the cell-likeness of the
   regular loci (`isCellLikeOn_regLocus`), read in the subspace `𝒜.regLocus I`.
 * For `s < t`, `Y_I^s ⊆ ∂Y_I^t` (`regStratumIic_subset_regStratumIio`); when moreover
   `dim t = dim s + 1`, the interior `Y_I^s ∖ ∂Y_I^s` is open in `∂Y_I^t`
