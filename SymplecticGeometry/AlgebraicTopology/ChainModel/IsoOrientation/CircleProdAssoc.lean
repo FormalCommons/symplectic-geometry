@@ -131,9 +131,10 @@ theorem orientationEquiv_prodAssocBaseIso_orientationProd_tmul (s : X.base.Idx)
     PLCell.Iso.orientationEquiv_comp _ _ h₃ h₄, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     LinearEquiv.trans_apply, PLCell.orientationEquiv_prodAssoc_orientationProd_tmul,
     orientationEquiv_prodCellAssocBaseIso_orientationProd_tmul, map_zsmul, map_zsmul,
-    PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ hf hc, PLCell.Iso.orientationEquiv_id,
-    LinearEquiv.refl_apply, PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ hid hinv,
-    PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply,
+    PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ hf hc,
+    PLCell.Iso.orientationEquiv_id_apply,
+    PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ hid hinv,
+    PLCell.Iso.orientationEquiv_id_apply,
     PLCell.orientationEquiv_inv_prodAssoc_orientationProd_tmul,
     orientationEquiv_circleShear_orientationProd_tmul, hd]
 

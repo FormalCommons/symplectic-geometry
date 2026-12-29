@@ -151,9 +151,7 @@ theorem pullback_map_regStratumIioSliceNormalOrientationIso_hom {I J : Finset A}
         (ofHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundaryPreimageHomeomorph
           (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)
           (𝒜.regLocusSlice h)).toContinuousMap)).hom.app
-        ((Sheaf.pullback (ModuleCat.{u} k)
-          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).obj
-          ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)) ≫
+        (σ.regStratumIioSliceOrientationSheaf k h t) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
@@ -256,6 +254,9 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
       (σ.isLocalHomeomorph_regStratumSliceFootprintBoundary h t hf)
       (fun x ↦ (σ.boundaryHomeomorph_regStratumSliceFootprintBoundary_apply h t hf x).symm)
   rw [regStratumIioSliceNormalOrientationIso_hom]
+  -- unfold the names of the sheaves, so that `generalize` below finds the orientation sheaves:
+  -- `dsimp only` with their `_def` lemmas leaves occurrences that `generalize` then misses
+  unfold regStratumIioSliceTwistedOrientationSheaf regStratumIioSliceOrientationSheaf
   simp only [Functor.map_comp, Category.assoc]
   -- the orientation sheaves of `∂Y_J^t` and `∂Y_I^t` are those of their charts: replace them
   generalize (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf_def k = pJ

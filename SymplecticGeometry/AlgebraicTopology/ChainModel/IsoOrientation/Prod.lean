@@ -391,7 +391,7 @@ theorem orientationEquiv_prodRightComm_orientationProd_tmul (s : X.Idx) (t : Y.I
     Iso.orientationEquiv_comp _ _ h₂ h₃, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     orientationEquiv_prodAssoc_orientationProd_tmul,
     Iso.orientationEquiv_prod_orientationProd_tmul _ _ hX (prodComm_idxIso_apply_mk t r),
-    Iso.orientationEquiv_id, LinearEquiv.refl_apply, orientationEquiv_prodComm_orientationProd_tmul,
+    Iso.orientationEquiv_id_apply, orientationEquiv_prodComm_orientationProd_tmul,
     TensorProduct.tmul_smul, map_zsmul, map_zsmul,
     orientationEquiv_inv_prodAssoc_orientationProd_tmul]
 
@@ -444,8 +444,8 @@ theorem orientationEquiv_prodProdProdComm_orientationProd_tmul {W : PLCell.{u}} 
     LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     orientationEquiv_inv_prodAssoc_orientationProd_tmul,
     Iso.orientationEquiv_prod_orientationProd_tmul _ _ (prodRightComm_idxIso_apply_mk a b c) hZ,
-    orientationEquiv_prodRightComm_orientationProd_tmul, Iso.orientationEquiv_id,
-    LinearEquiv.refl_apply, ← smul_tmul', map_zsmul, map_zsmul,
+    orientationEquiv_prodRightComm_orientationProd_tmul, Iso.orientationEquiv_id_apply,
+    ← smul_tmul', map_zsmul, map_zsmul,
     orientationEquiv_prodAssoc_orientationProd_tmul]
 
 end PLCell

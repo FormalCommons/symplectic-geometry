@@ -9,8 +9,10 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Geometry.Manifold.ChartedSpace
 public import Mathlib.Topology.CompactOpen
 public import Mathlib.Topology.IsLocalHomeomorph
+import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalDegreeFibre
+import SymplecticGeometry.Topology.MetricSpace.Tube
 
 /-!
 # Continuous families of local homeomorphisms are injective on a common neighbourhood
@@ -25,8 +27,9 @@ that for `t` near a given `t₀` one neighbourhood `W` of a point `x` serves for
 This is a degree argument; pointwise local injectivity does not give it. Read in charts, the maps
 become maps `G t` from an open set of `E` to `E`. Take a closed ball `closedBall c ρ` about the
 chart value `c` of `x` on which `G t₀` is injective. On the sphere `sphere c ρ`, the values of
-`G t₀` keep a positive distance from `G t₀ c`, hence from every `z` near it. For `t` near `t₀`,
-the map `G t` is uniformly close to `G t₀` on that sphere, which is compact. By Rouché's principle
+`G t₀` keep a positive distance from `G t₀ c`, hence from every `z` near it, and for `t` near
+`t₀` the map `G t` is uniformly close to `G t₀` on that compact sphere
+(`IsCompact.exists_pos_le_dist_and_eventually_dist_lt`). By Rouché's principle
 (`TauCeti.HomologicalOrientation.localDegree_restrict_eq_of_norm_sub_lt`), `G t` and `G t₀` have
 the same local degree on the ball `ball c ρ` at `z`. For a local homeomorphism on a preconnected
 set, the absolute value of that degree is the number of points of the fibre
@@ -38,6 +41,12 @@ in `SymplecticGeometry.exists_pos_eventually_subsingleton_preimage_inter_ball`).
 that the local degree needs are those of the simply connected space `E`
 (`TauCeti.HomologicalOrientation.nonempty_of_simplyConnectedSpace`) and of its open subsets
 (`TauCeti.HomologicalOrientation.comap`); the spaces `M` and `N` need not be orientable.
+
+Tau Ceti states these local degree results for spaces in `Type` only, so the ball lemma
+`SymplecticGeometry.exists_pos_eventually_subsingleton_preimage_inter_ball` takes `E : Type`.
+The theorems on `ContinuousMap` hold for a model space `E` in any universe: they read the family
+in the charts of `M` and `N` followed by Mathlib's `toEuclidean`, a continuous linear
+equivalence of `E` with `EuclideanSpace ℝ (Fin (finrank ℝ E))`, which lies in `Type`.
 
 ## Main results
 
@@ -72,7 +81,11 @@ once.** Let `G t` be local homeomorphisms on an open set `O` of a finite-dimensi
 space `E`, for `t` near `t₀`, with `(t, v) ↦ G t v` continuous at the points `(t₀, v)` with `v` on
 the sphere `sphere c ρ`. Let `closedBall c ρ ⊆ O`, with `0 < ρ`, and let `G t₀` be injective on
 `closedBall c ρ`. Then there is `ε > 0` such that, for all `t` near `t₀`, each `z` at distance
-less than `ε` from `G t₀ c` has at most one preimage under `G t` in the open ball `ball c ρ`. -/
+less than `ε` from `G t₀ c` has at most one preimage under `G t` in the open ball `ball c ρ`.
+
+The space `E` lies in `Type` because the Tau Ceti local degree results that the proof uses,
+such as `TauCeti.HomologicalOrientation.subsingleton_preimage_singleton_inter_of_norm_sub_lt`,
+are stated there. -/
 theorem exists_pos_eventually_subsingleton_preimage_inter_ball {G : P → E → E} {t₀ : P}
     {O : Set E} (hO : IsOpen O) {c : E} {ρ : ℝ} (hρ : 0 < ρ) (hcO : closedBall c ρ ⊆ O)
     (hG : ∀ᶠ t in 𝓝 t₀, IsLocalHomeomorphOn (G t) O)
@@ -101,23 +114,16 @@ theorem exists_pos_eventually_subsingleton_preimage_inter_ball {G : P → E → 
     convert (convex_ball c ρ).isPreconnected using 1
     exact (Subtype.image_preimage_coe _ _).trans
       (inter_eq_right.2 (ball_subset_closedBall.trans hcO))
-  -- The margin: `G t₀` keeps a distance `ε` from `G t₀ c` on the sphere.
-  have hK : IsCompact (G t₀ '' sphere c ρ) := (isCompact_sphere c ρ).image_of_continuousOn
-    (hG₀.continuousOn.mono (sphere_subset_closedBall.trans hcO))
+  -- The margin: `G t₀` keeps a distance `δ` from `G t₀ c` on the sphere, and on that compact
+  -- sphere `G t` is uniformly within `δ / 3` of `G t₀` for `t` near `t₀`.
   have hy : G t₀ c ∉ G t₀ '' sphere c ρ := by
     rintro ⟨v, hv, hvc⟩
     have := hinj (sphere_subset_closedBall hv) (mem_closedBall_self hρ.le) hvc
     rw [this, mem_sphere, dist_self] at hv
     exact hρ.ne hv
-  obtain ⟨ε, hε, hεK⟩ := Metric.isOpen_iff.1 hK.isClosed.isOpen_compl _ hy
-  refine ⟨ε / 2, half_pos hε, ?_⟩
-  -- On the compact sphere, `G t` is uniformly close to `G t₀` for `t` near `t₀`.
-  have hclose : ∀ᶠ t in 𝓝 t₀, ∀ v ∈ sphere c ρ, ‖G t v - G t₀ v‖ < ε / 2 :=
-    (isCompact_sphere c ρ).eventually_forall_of_forall_eventually fun v hv ↦ by
-      have h := (hcont v hv).sub ((hcont v hv).comp_of_eq
-        (continuousAt_const.prodMk continuousAt_snd) rfl)
-      filter_upwards [h.eventually (ball_mem_nhds _ (half_pos hε))] with p hp
-      simpa [dist_eq_norm] using hp
+  obtain ⟨δ, hδ, hδK, hclose⟩ :=
+    (isCompact_sphere c ρ).exists_pos_le_dist_and_eventually_dist_lt hcont hy
+  refine ⟨δ / 3, by positivity, ?_⟩
   -- A local homeomorphism on `O` is a continuous map on `B`, and a local homeomorphism there.
   have hmk : ∀ {f : E → E}, IsLocalHomeomorphOn f O →
       ∃ g : C(B, E), ⇑g = f ∘ (↑) ∧ IsLocalHomeomorphOn g univ := fun hf ↦
@@ -128,12 +134,10 @@ theorem exists_pos_eventually_subsingleton_preimage_inter_ball {G : P → E → 
   obtain ⟨g, hgG, hg⟩ := hmk ht
   -- On the frontier of `U`, `G t` is closer to `G t₀` than `G t₀` is to `z`.
   have hfg : ∀ v ∈ frontier (U : Set B), ‖g v - g₀ v‖ < ‖g₀ v - z‖ := fun v hv ↦ by
-    have h₁ : ε ≤ dist (G t₀ v) (G t₀ c) :=
-      not_lt.1 fun h ↦ hεK (mem_ball.2 h) ⟨v, hfr v hv, rfl⟩
     have h₂ := dist_triangle (G t₀ v) z (G t₀ c)
     rw [mem_ball] at hz
-    rw [hgG, hg₀G, Function.comp_apply, Function.comp_apply, ← dist_eq_norm (G t₀ v) z]
-    linarith [dist_comm z (G t₀ c), htc v (hfr v hv)]
+    rw [hgG, hg₀G, Function.comp_apply, Function.comp_apply, ← dist_eq_norm, ← dist_eq_norm]
+    linarith [dist_comm z (G t₀ c), htc v (hfr v hv), hδK v (hfr v hv)]
   have hsub₀ : (g₀ ⁻¹' {z} ∩ U).Subsingleton := fun a ha b hb ↦ Subtype.ext <|
     hinj (ball_subset_closedBall ha.2) (ball_subset_closedBall hb.2) (by
       simpa [hg₀G] using ha.1.trans hb.1.symm)
@@ -156,19 +160,27 @@ such that `Φ.curry t` is a local homeomorphism at the points of a neighbourhood
 `t` near `t₀`. Then there is a neighbourhood `W` of `x` on which `Φ.curry t` is injective for all
 `t` near `t₀`. -/
 theorem exists_mem_nhds_eventually_injOn_curry_of_isLocalHomeomorphOn {M N : Type*}
-    [TopologicalSpace M] [TopologicalSpace N] {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [TopologicalSpace N] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [ChartedSpace E M] [ChartedSpace E N] (Φ : C(P × M, N)) {s : Set M}
     {t₀ : P} {x : M} (hs : s ∈ 𝓝 x) (hΦ : ∀ᶠ t in 𝓝 t₀, IsLocalHomeomorphOn (Φ.curry t) s) :
     ∃ W ∈ 𝓝 x, ∀ᶠ t in 𝓝 t₀, InjOn (Φ.curry t) W := by
-  set e := chartAt E x
-  set e' := chartAt E (Φ (t₀, x))
-  have hx : x ∈ e.source := mem_chart_source E x
+  -- The charts of `M` at `x` and of `N` at `Φ (t₀, x)`, followed by `toEuclidean`: the degree
+  -- argument of `SymplecticGeometry.exists_pos_eventually_subsingleton_preimage_inter_ball` needs
+  -- a model space in `Type`, and `EuclideanSpace ℝ (Fin (finrank ℝ E))` is one for any `E`.
+  set e := (chartAt E x).transHomeomorph (toEuclidean (E := E)).toHomeomorph
+  set e' := (chartAt E (Φ (t₀, x))).transHomeomorph (toEuclidean (E := E)).toHomeomorph
+  have hx : x ∈ e.source := by simp [e]
+  have hx' : Φ (t₀, x) ∈ e'.source := by simp [e']
   have hex : e x ∈ e.target := e.map_source hx
-  -- The family read in the charts of `M` at `x` and of `N` at `Φ (t₀, x)`.
-  set G : P → E → E := fun t ↦ e' ∘ Φ.curry t ∘ e.symm
-  have hGeq : (fun p : P × E ↦ G p.1 p.2) = fun p ↦ e' (Φ (p.1, e.symm p.2)) := by
+  -- The family read in these charts.
+  set G : P → EuclideanSpace ℝ (Fin (finrank ℝ E)) → EuclideanSpace ℝ (Fin (finrank ℝ E)) :=
+    fun t ↦ e' ∘ Φ.curry t ∘ e.symm
+  have hGeq : (fun p : P × EuclideanSpace ℝ (Fin (finrank ℝ E)) ↦ G p.1 p.2) =
+      fun p ↦ e' (Φ (p.1, e.symm p.2)) := by
     ext p; simp [G, curry_apply]
-  have hΦc : ∀ {t v}, v ∈ e.target → ContinuousAt (fun p : P × E ↦ Φ (p.1, e.symm p.2)) (t, v) :=
+  have hΦc : ∀ {t v}, v ∈ e.target →
+      ContinuousAt (fun p : P × EuclideanSpace ℝ (Fin (finrank ℝ E)) ↦ Φ (p.1, e.symm p.2))
+        (t, v) :=
     fun hv ↦ Φ.continuous.continuousAt.comp <|
       continuousAt_fst.prodMk ((e.continuousAt_symm hv).comp continuousAt_snd)
   -- A neighbourhood of `x` on which `Φ.curry t₀` is injective and everything is defined.
@@ -176,7 +188,7 @@ theorem exists_mem_nhds_eventually_injOn_curry_of_isLocalHomeomorphOn {M N : Typ
   have hA : e.source ∩ h.source ∩ s ∩ {y | Φ (t₀, y) ∈ e'.source} ∈ 𝓝 x :=
     inter_mem (inter_mem (inter_mem (e.open_source.mem_nhds hx) (h.open_source.mem_nhds hxh)) hs)
       ((Φ.continuous.comp (continuous_const.prodMk continuous_id)).continuousAt.preimage_mem_nhds
-        (e'.open_source.mem_nhds (mem_chart_source E _)))
+        (e'.open_source.mem_nhds hx'))
   have hA' : e.target ∩ e.symm ⁻¹' (e.source ∩ h.source ∩ s ∩ {y | Φ (t₀, y) ∈ e'.source}) ∈
       𝓝 (e x) :=
     inter_mem (e.open_target.mem_nhds hex)
@@ -205,14 +217,15 @@ theorem exists_mem_nhds_eventually_injOn_curry_of_isLocalHomeomorphOn {M N : Typ
       (half_pos hr) (closedBall_subset_ball (half_lt_self hr)) hG (fun v hv ↦ by
         have hv' := hrA (hsub (sphere_subset_closedBall hv))
         rw [hGeq]
-        exact ContinuousAt.comp (g := e') (f := fun p : P × E ↦ Φ (p.1, e.symm p.2))
+        exact ContinuousAt.comp (g := e')
+          (f := fun p : P × EuclideanSpace ℝ (Fin (finrank ℝ E)) ↦ Φ (p.1, e.symm p.2))
           (e'.continuousAt hv'.2.2) (hΦc hv'.1)) hinj
   -- For `w` near `x` and `t` near `t₀`, the value `Φ (t, w)` lies in the chart of `N`, where its
   -- chart value is within `ε` of that of `Φ (t₀, x)`.
   have hGx : G t₀ (e x) = e' (Φ (t₀, x)) := by simp [G, e.left_inv hx, curry_apply]
   have hnear : ∀ᶠ p in 𝓝 t₀ ×ˢ 𝓝 x, e' (Φ p) ∈ ball (G t₀ (e x)) ε := by
     rw [← nhds_prod_eq, hGx]
-    exact ((e'.continuousAt (mem_chart_source E _)).comp Φ.continuous.continuousAt).eventually
+    exact ((e'.continuousAt hx').comp Φ.continuous.continuousAt).eventually
       (ball_mem_nhds _ hε)
   obtain ⟨pa, hpa, pb, hpb, hp⟩ := eventually_prod_iff.1 hnear
   set W := e.source ∩ e ⁻¹' ball (e x) (r / 2) ∩ {w | pb w}
@@ -231,7 +244,7 @@ theorem exists_mem_nhds_eventually_injOn_curry_of_isLocalHomeomorphOn {M N : Typ
 such that every `Φ.curry t` is a local homeomorphism. Then for `x : M` and `t₀ : P` there is a
 neighbourhood `W` of `x` on which `Φ.curry t` is injective for all `t` near `t₀`. -/
 theorem exists_mem_nhds_eventually_injOn_curry {M N : Type*} [TopologicalSpace M]
-    [TopologicalSpace N] {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace N] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [ChartedSpace E M] [ChartedSpace E N] (Φ : C(P × M, N))
     (hΦ : ∀ t, IsLocalHomeomorph (Φ.curry t)) (x : M) (t₀ : P) :
     ∃ W ∈ 𝓝 x, ∀ᶠ t in 𝓝 t₀, InjOn (Φ.curry t) W :=

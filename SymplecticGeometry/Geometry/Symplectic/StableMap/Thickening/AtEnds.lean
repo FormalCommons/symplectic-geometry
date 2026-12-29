@@ -19,7 +19,7 @@ proof of [Pardon2016], Lemma 9.3.2.
 
 The fibres over `0` and over `1` of a continuous map to `unitInterval` are disjoint and closed, so
 the preimage of `{0, 1}` is their sum (`Homeomorph.Set.preimagePair`). Each fibre is the space of
-the constant family at its point (`thickenedAtParamHomeomorphOfT1Space`,
+the constant family at its point (`thickenedAtParamHomeomorph`,
 `moduliAtParamHomeomorph` in `StableMap/Thickening/AtParam.lean`).
 
 ## Main definitions
@@ -74,14 +74,14 @@ variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpa
 /-- **The thickened space over the ends of a path is the sum of the thickened spaces at its
 ends**: the points of the thickened space of `Jfam` with parameter `0` or `1` form the sum of the
 fibres over `0` and over `1` (`Homeomorph.Set.preimagePair`), and each fibre is the thickened
-space of the constant family at its point (`thickenedAtParamHomeomorphOfT1Space`). -/
+space of the constant family at its point (`thickenedAtParamHomeomorph`). -/
 def thickenedAtEndsHomeomorph (Jfam : unitInterval → SmoothAlmostComplexStructure I M) (g n : ℕ)
     (β : secondHomology M) (A : Finset (Datum I M g n)) :
     thickened.param (Jfam := Jfam) (β := β) A ⁻¹' {0, 1} ≃ₜ
       thickened (fun _ : PUnit ↦ Jfam 0) g n β A ⊕ thickened (fun _ : PUnit ↦ Jfam 1) g n β A :=
   (Homeomorph.Set.preimagePair thickened.continuous_param zero_ne_one).trans
-    ((thickenedAtParamHomeomorphOfT1Space Jfam g n β A 0).symm.sumCongr
-      (thickenedAtParamHomeomorphOfT1Space Jfam g n β A 1).symm)
+    ((thickenedAtParamHomeomorph Jfam g n β A 0).symm.sumCongr
+      (thickenedAtParamHomeomorph Jfam g n β A 1).symm)
 
 /-- The inverse of `thickenedAtEndsHomeomorph` on the first summand is the map at the parameter
 `0`. -/
@@ -92,7 +92,7 @@ theorem coe_thickenedAtEndsHomeomorph_symm_inl (c : thickened (fun _ : PUnit ↦
   rw [thickenedAtEndsHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.sumCongr_symm,
     Homeomorph.symm_symm, Homeomorph.symm_symm]
   exact (Homeomorph.Set.coe_preimagePair_symm_inl _ _ _).trans
-    (by rw [toEquiv_thickenedAtParamHomeomorphOfT1Space, coe_thickenedAtParamEquiv_apply])
+    (by rw [toEquiv_thickenedAtParamHomeomorph, coe_thickenedAtParamEquiv_apply])
 
 /-- The inverse of `thickenedAtEndsHomeomorph` on the second summand is the map at the
 parameter `1`. -/
@@ -103,7 +103,7 @@ theorem coe_thickenedAtEndsHomeomorph_symm_inr (c : thickened (fun _ : PUnit ↦
   rw [thickenedAtEndsHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.sumCongr_symm,
     Homeomorph.symm_symm, Homeomorph.symm_symm]
   exact (Homeomorph.Set.coe_preimagePair_symm_inr _ _ _).trans
-    (by rw [toEquiv_thickenedAtParamHomeomorphOfT1Space, coe_thickenedAtParamEquiv_apply])
+    (by rw [toEquiv_thickenedAtParamHomeomorph, coe_thickenedAtParamEquiv_apply])
 
 /-- The image under the map at the parameter `0` goes to the first summand. -/
 theorem thickenedAtEndsHomeomorph_mk_thickenedToFamily_zero

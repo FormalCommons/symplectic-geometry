@@ -30,6 +30,10 @@ Both are kept by composition with an embedding of the first kind
 (`IsSubtreeEmbedding.trans`, `IsFullSubtreeEmbedding.trans_isSubtreeEmbedding`), the second
 when no new child is given to the image of a level.
 
+When several trees `S a` are put into `R`, each as a full subtree, beside levels of `R` that
+come from elsewhere, the images of the trees meet neither each other nor those other levels
+(`IsDisjointFullSubtreesEmbedding`). Replacing leaves and hanging trees both give this shape.
+
 The image of a map that covers children contains every descendant of each of its points
 (`IsChildCovering.mem_range_of_isAncestor`). So when subtrees hang from pairwise distinct
 children of the root of a tree, one from each child, by injective maps that keep parents and cover
@@ -45,6 +49,11 @@ of the subtrees (`sum_eq_add_sum_sum_of_isFullSubtreeEmbedding`).
   spheres that keeps parents, bubbling points and spheres.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsFullSubtreeEmbedding`: an embedding of a tree with
   spheres as a full subtree.
+* `SymplecticGeometry.Floer.BubbleLevelTree.IsDisjointFullSubtreesEmbedding`: embeddings of trees
+  `S a` into a tree `R` as full subtrees with their spheres, whose images meet neither each other
+  nor the image of a given map into the levels of `R`; `IsReplaceLeavesEmbedding`
+  (`ReplaceLeavesEmbedding.lean`) and `IsHangEmbedding` (`BubbleTreeHang/Basic.lean`) both
+  extend it.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsChildCovering`: a map of levels that keeps the
   bubbling points away from the root, the images having no children but images of children; a
   full subtree embedding is one (`IsFullSubtreeEmbedding.toIsChildCovering`), and so is the
@@ -215,6 +224,21 @@ theorem IsFullSubtreeEmbedding.trans_isSubtreeEmbedding {R R₁ : BubbleLevelTre
     exact ⟨j', hj', rfl⟩
   w_eq j hj := by rw [Embedding.trans_apply, h₂.w_eq, h₁.w_eq j hj]
   sphere_eq j := by rw [Embedding.trans_apply, h₂.sphere_eq, h₁.sphere_eq]
+
+/-- **Disjoint full subtrees of a tree.** The embeddings `ιS a` of the levels of trees `S a` into
+the levels of `R`, with spheres `V a` on `S a` and `U` on `R`, make each `S a` a full subtree of
+`R` with its spheres (`IsFullSubtreeEmbedding`); levels of two trees `S a` and `S a'` with the same
+image belong to the same tree; and no level of a tree `S a` is the image under `ι` of an element
+of `α`. -/
+structure IsDisjointFullSubtreesEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
+    {t : Type*} {S : t → BubbleLevelTree w₁} (V : ∀ a, (S a).ι → OnePoint ℂ → M)
+    (ιS : ∀ a, (S a).ι ↪ R.ι) {α : Type*} (ι : α → R.ι) : Prop where
+  /-- Each tree `S a` is a full subtree of `R`, with its spheres. -/
+  inr : ∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)
+  /-- Levels of two trees `S a` and `S a'` with the same image belong to the same tree. -/
+  eq_of_inr_eq : ∀ a a' j j', ιS a j = ιS a' j' → a = a'
+  /-- No level of a tree `S a` is an image under `ι`. -/
+  inr_ne_inl : ∀ a j x, ιS a j ≠ ι x
 
 /-- **The image of a map that covers children is closed under descendants**: every descendant in
 `R` of the image of a level of `S` is the image of a level of `S`. -/
