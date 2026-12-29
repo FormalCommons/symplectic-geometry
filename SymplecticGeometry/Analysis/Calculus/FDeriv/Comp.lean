@@ -20,12 +20,10 @@ import TauCeti.Analysis.Normed.Operator.Prod
 
 For `g : F → G` and `f : E → F`, both `C²`, Tau Ceti's second-order chain rule
 `TauCeti.fderiv_fderiv_comp_apply` writes the second derivative of `g ∘ f` as
-`D²g(f x)(Df v, Df w) + Dg(f x)(D²f(v, w))`. This file turns it into a bound on the operator
-norm:
+`D²g(f x)(Df v, Df w) + Dg(f x)(D²f(v, w))`, and Tau Ceti's
+`TauCeti.norm_fderiv_fderiv_comp_le` turns it into a bound on the operator norm:
 
-`‖D²(g ∘ f)(x)‖ ≤ ‖D²g(f x)‖ ‖Df(x)‖² + ‖Dg(f x)‖ ‖D²f(x)‖`
-
-(`SymplecticGeometry.norm_fderiv_fderiv_comp_le`).
+`‖D²(g ∘ f)(x)‖ ≤ ‖D²g(f x)‖ ‖Df(x)‖² + ‖Dg(f x)‖ ‖D²f(x)‖`.
 
 Two composites `T ∘ G₁` and `T ∘ G₀` with the same outer map are compared the same way: writing
 `DT(G₁ x) DG₁ - DT(G₀ x) DG₀` and the difference of the two second-order chain rules as sums in
@@ -99,28 +97,6 @@ namespace SymplecticGeometry
 variable {𝕜 E F G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedAddCommGroup G]
   [NormedSpace 𝕜 G] {x : E}
-
-/-- **The second derivative of a composite.** For `g` `C²` at `f x` and `f` `C²` at `x`, the
-second derivative of `g ∘ f` at `x` has norm at most
-`‖D²g(f x)‖ ‖Df(x)‖² + ‖Dg(f x)‖ ‖D²f(x)‖`. -/
-theorem norm_fderiv_fderiv_comp_le {g : F → G} {f : E → F} (hg : ContDiffAt 𝕜 2 g (f x))
-    (hf : ContDiffAt 𝕜 2 f x) :
-    ‖fderiv 𝕜 (fderiv 𝕜 (g ∘ f)) x‖ ≤
-      ‖fderiv 𝕜 (fderiv 𝕜 g) (f x)‖ * ‖fderiv 𝕜 f x‖ ^ 2 +
-        ‖fderiv 𝕜 g (f x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound₂ _ (by positivity) fun v w ↦ ?_
-  rw [TauCeti.fderiv_fderiv_comp_apply hg hf]
-  refine (norm_add_le _ _).trans ?_
-  have h1 := (fderiv 𝕜 f x).le_opNorm v
-  have h2 := (fderiv 𝕜 f x).le_opNorm w
-  have h3 := (fderiv 𝕜 (fderiv 𝕜 g) (f x)).le_opNorm₂ (fderiv 𝕜 f x v) (fderiv 𝕜 f x w)
-  have h4 := (fderiv 𝕜 g (f x)).le_opNorm (fderiv 𝕜 (fderiv 𝕜 f) x v w)
-  have h5 := (fderiv 𝕜 (fderiv 𝕜 f) x).le_opNorm₂ v w
-  calc _ ≤ ‖fderiv 𝕜 (fderiv 𝕜 g) (f x)‖ * ‖fderiv 𝕜 f x v‖ * ‖fderiv 𝕜 f x w‖ +
-        ‖fderiv 𝕜 g (f x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 f) x v w‖ := add_le_add h3 h4
-    _ ≤ ‖fderiv 𝕜 (fderiv 𝕜 g) (f x)‖ * (‖fderiv 𝕜 f x‖ * ‖v‖) * (‖fderiv 𝕜 f x‖ * ‖w‖) +
-        ‖fderiv 𝕜 g (f x)‖ * (‖fderiv 𝕜 (fderiv 𝕜 f) x‖ * ‖v‖ * ‖w‖) := by gcongr
-    _ = _ := by ring
 
 /-- **The derivatives of two composites with the same outer map.** For `T` differentiable at
 `G₀ x` and `G₁ x`, and `G₀`, `G₁` differentiable at `x`, the derivatives of `T ∘ G₁` and
@@ -341,7 +317,7 @@ theorem norm_fderiv_fderiv_scalar_comp_le (hφ : ContDiffAt 𝕜 2 φ (f x))
         ‖deriv φ (f x)‖ * ‖fderiv 𝕜 (fderiv 𝕜 f) x‖ := by
   rw [← norm_iteratedFDeriv_eq_norm_iteratedDeriv, ← TauCeti.norm_fderiv_fderiv,
     norm_deriv_eq_norm_fderiv]
-  exact norm_fderiv_fderiv_comp_le hφ hf
+  exact TauCeti.norm_fderiv_fderiv_comp_le hφ hf
 
 /-- **The first two derivatives of a composite with a function of one variable, together.** Let
 `φ` of one variable be `C²` at `f x` and `f : E → 𝕜` be `C²` at `x`. If `‖φ'(f x)‖ ≤ a` and
