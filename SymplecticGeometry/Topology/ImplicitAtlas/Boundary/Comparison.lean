@@ -10,7 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.Reindex
 
 /-!
-# Tau Ceti's two models of the boundary partial complexes agree
+# The sign and the interval diagram of Tau Ceti's boundary shift isomorphism
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on `(X, ∂X)`, and let
 `I ⊆ J ⊆ B` be finite sets of indices, `m_B = dim E_B`. Tau Ceti builds the boundary chains of
