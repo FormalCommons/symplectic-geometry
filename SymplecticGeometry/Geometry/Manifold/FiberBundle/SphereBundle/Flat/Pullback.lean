@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Flat.Basic
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Riemannian.Pullback
+public import TauCeti.Topology.FiberBundle.Pullback.Section
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import TauCeti.Topology.Algebra.Module.Equiv.Submodule
@@ -222,26 +223,27 @@ the flat bundle over `f x`, as the normalization of the pulled-back section `x �
 noncomputable def unitSection : S → pullback f :=
   UnitVectors.normalizedSection (EuclideanSpace ℝ (Fin 3))
     (V := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
-    (fun x ↦ (flatSectionS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))
-    fun x ↦ flatSectionS_ne_zero (f x)
+    (sectionPullback (f : S → torus) flatSectionS)
+    fun x ↦ by rw [sectionPullback_apply]; exact flatSectionS_ne_zero (f x)
 
 /-- `f^*ŝ` is the normalization of the pulled-back section `x ↦ s (f x)`. -/
 theorem unitSection_def :
     unitSection f = UnitVectors.normalizedSection (EuclideanSpace ℝ (Fin 3))
       (V := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
-      (fun x ↦ (flatSectionS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))
-      fun x ↦ flatSectionS_ne_zero (f x) :=
+      (sectionPullback (f : S → torus) flatSectionS)
+      fun x ↦ by rw [sectionPullback_apply]; exact flatSectionS_ne_zero (f x) :=
   (rfl)
 
 /-- The vector of `f^*ŝ` at `x` is `ŝ (f x)`. -/
 @[simp]
 theorem val_unitSection (x : S) :
     (unitSection f x).val =
-      ⟨x, (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)⟩ := by
+      ⟨x, sectionPullback (f : S → torus) flatUnitS x⟩ := by
   rw [unitSection_def]
   -- The two sides differ only in the norm and scalar multiplication instances, those of the
   -- pull-back fibre against those of the fibre over `f x`, which agree by definition.
-  exact (UnitVectors.val_normalizedSection _ _ x).trans (by rw [flatUnitS_eq_normalize]; rfl)
+  exact (UnitVectors.val_normalizedSection _ _ x).trans
+    (by rw [sectionPullback_apply, sectionPullback_apply, flatUnitS_eq_normalize]; rfl)
 
 /-- `f^*ŝ` is a section of the pull-back of the flat sphere bundle. -/
 @[simp]
@@ -254,15 +256,19 @@ theorem lift_unitSection (x : S) :
   ext1
   rw [lift_def, flatSphereBundle.val_unitSection]
   refine (UnitVectors.val_mk _ _).trans ?_
-  rw [val_unitSection]
+  rw [val_unitSection, sectionPullback_apply]
   rfl
 
-/-- The pulled-back section `x ↦ s (f x)` of `f *ᵖ flatVectorBundleCore.Fiber` is smooth. -/
+/-- The pulled-back section `sectionPullback f s` of `f *ᵖ flatVectorBundleCore.Fiber` is
+smooth. -/
 private theorem contMDiff_flatSectionS_comp :
     ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3))
-        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x (flatSectionS (f x)) :=
-  (Bundle.Pullback.contMDiff_mk_iff f f.contMDiff).2 (contMDiff_flatSectionS.comp f.contMDiff)
+        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x
+        (sectionPullback (f : S → torus) flatSectionS x) :=
+  (Bundle.Pullback.contMDiff_mk_iff f f.contMDiff).2 (by
+    simpa only [sectionPullback_apply, Function.comp_def] using
+      contMDiff_flatSectionS.comp f.contMDiff)
 
 /-- `f^*ŝ` is a smooth section of the pull-back of the flat sphere bundle. -/
 theorem contMDiff_unitSection :
@@ -275,9 +281,10 @@ theorem contMDiff_unitSection :
 `ŝ (f x)` in the fibre of `f *ᵖ flatVectorBundleCore.Fiber` over `x`: the identity on vectors. -/
 noncomputable def unitSectionOrthogonalEquiv (x : S) :
     ((f : S → torus) *ᵖ fun y ↦ flatUnitSOrthogonal y) x ≃L[ℝ]
-      ((ℝ ∙ (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))ᗮ :
+      ((ℝ ∙ sectionPullback (f : S → torus) flatUnitS x)ᗮ :
         Submodule ℝ (((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x)) :=
-  ContinuousLinearEquiv.ofEq _ _ (flatUnitSOrthogonal_def (f x))
+  ContinuousLinearEquiv.ofEq _ _
+    (by rw [sectionPullback_apply]; exact flatUnitSOrthogonal_def (f x))
 
 /-- `unitSectionOrthogonalEquiv f x` does not change the underlying vector. -/
 @[simp]
@@ -321,7 +328,7 @@ theorem mfderiv_val_unitSectionVerticalEquiv_apply (x : S)
         ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3)))
         (TotalSpace.mk x : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x →
           TotalSpace (EuclideanSpace ℝ (Fin 3)) ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber))
-        (flatUnitS (f x))
+        (sectionPullback (f : S → torus) flatUnitS x)
         (w : flatUnitSOrthogonal (f x)).val := by
   rw [unitSectionVerticalEquiv_def, ContinuousLinearEquiv.trans_apply,
     ContinuousLinearEquiv.trans_apply]
@@ -356,15 +363,17 @@ theorem contMDiff_unitSectionVerticalEquiv
   let := hD.fiberBundle
   have hσ : ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
       fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3))
-        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x (flatUnitS (f x)) :=
+        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x
+        (sectionPullback (f : S → torus) flatUnitS x) :=
     (UnitVectors.contMDiff_val.comp (contMDiff_unitSection f)).congr
       fun x ↦ (val_unitSection f x).symm
   have hW := Bundle.hasLocalContMDiffSubbundleFrames_orthogonal_span_singleton hσ
-    (fun x ↦ flatUnitS_ne_zero (f x)) (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
+    (fun x ↦ by rw [sectionPullback_apply]; exact flatUnitS_ne_zero (f x))
+    (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
     (k := 2) (by simp)
   let := subbundleTopology (EuclideanSpace ℝ (Fin 3)) (F' := Fin 2 → ℝ)
     (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber)
-    fun x ↦ (ℝ ∙ (flatUnitS (f x) : ((f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x))ᗮ
+    fun x ↦ (ℝ ∙ sectionPullback (f : S → torus) flatUnitS x)ᗮ
   let := hW.fiberBundle
   -- The identity on vectors is smooth from `f *ᵖ ŝ^⊥` to the subbundle `x ↦ (ℝ ∙ ŝ (f x))ᗮ` of
   -- `f *ᵖ ℝ³`: both include smoothly in `f *ᵖ ℝ³`.
