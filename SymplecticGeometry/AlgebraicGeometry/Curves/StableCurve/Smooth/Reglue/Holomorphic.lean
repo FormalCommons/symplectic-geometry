@@ -12,7 +12,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Pro
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Smooth
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
 
 /-!
@@ -34,8 +33,8 @@ The argument is that of `mfderiv_normalizationLift_mem_verticalSpace` and
 `σ = 0`, `τ = 0` at `x₀`, through the general statements of `Smooth/FibreHolomorphic.lean`. For
 fixed `(σ, τ, x)`, the lift lies over the regluing `TreeCurve.reglueBase`, which does not depend
 on the point (`TreeCurve.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain`). Near a
-point `a` of `OnePoint ℂ`, the identity map has homogeneous coordinates `u b` holomorphic in `b`
-(`OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk`), proportional to
+point `a` of `OnePoint ℂ`, the points `b` have homogeneous coordinates `u b` holomorphic in `b`
+(`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`), proportional to
 `OnePoint.toHomogeneous b`; the lift does not change when its coordinates are rescaled
 (`TreeCurve.reglueMoveCrossRatios_smul`), and the plumbed domain and the set of coordinates at no
 node that stays are open (`TreeCurve.isOpen_regluePlumbedDomain`,
@@ -82,20 +81,6 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     (Matrix.of ![y p, y q]).det = 0 → p = q)
   (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1])
 
-open Classical in
-/-- Near a point `a` of `OnePoint ℂ`, the identity map has homogeneous coordinates `u b` that are
-holomorphic at `a` and proportional to `OnePoint.toHomogeneous b` by a nonzero factor. -/
-private theorem exists_contMDiffAt_toHomogeneous_eq_smul (a : OnePoint ℂ) :
-    ∃ u : OnePoint ℂ → Fin 2 → ℂ, ContMDiffAt 𝓘(ℂ, ℂ) 𝓘(ℂ, Fin 2 → ℂ) 1 u a ∧
-      ∀ᶠ b in 𝓝 a, ∃ c : ℂ, c ≠ 0 ∧ OnePoint.toHomogeneous b = c • u b := by
-  obtain ⟨u, hu, hmk⟩ := OnePoint.exists_contMDiffAt_eventually_equivProjectivization_eq_mk
-    (n := 1) (contMDiffAt_id (I := 𝓘(ℂ, ℂ)) (x := a))
-  refine ⟨u, hu, hmk.mono fun b ⟨hb, hbe⟩ ↦ ?_⟩
-  obtain ⟨c, hc, hce⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hb
-  refine ⟨c, hc, ?_⟩
-  rwa [(OnePoint.equivProjectivization ℂ).injective
-    ((OnePoint.equivProjectivization_ofHomogeneous hb).trans hbe.symm)] at hce
-
 /-- Step of `TreeCurve.eventually_mfderiv_reglueMoveLift_mem_verticalSpace`: for fixed
 `(σ, τ, x)` at which the lift has the cross ratios `reglueMoveCrossRatios` and lies over
 `reglueBase` on the plumbed domain at no node that stays, the map `b ↦ lift (toHomogeneous b)` on
@@ -126,7 +111,7 @@ private theorem mfderiv_reglueMoveLift_toHomogeneous_eq [hK : Fact (3 ≤ Fintyp
   set F := fun b ↦ C.reglueMoveLift hC y Z d σ τ x v (OnePoint.toHomogeneous b)
   obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
   set G := fun w ↦ C.reglueMoveCrossRatios hz y Z σ τ x w
-  obtain ⟨u, hu, hsm⟩ := exists_contMDiffAt_toHomogeneous_eq_smul a
+  obtain ⟨u, hu, hsm⟩ := OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul 1 a
   -- The coordinates `u a` lie in the open set of the plumbed domain at no node that stays, and
   -- so do the `u b` for `b` near `a`.
   obtain ⟨c₀, hc₀, hc₀e⟩ := hsm.self_of_nhds

@@ -37,7 +37,9 @@ is the Möbius coordinate centred at `z`, a translation for `z ∈ K` and the in
 it sends `![0, 1]` to `OnePoint.toHomogeneous z` (`OnePoint.centeredMatrix_mulVec_zero_one`). The
 Möbius transformation of an invertible matrix `g` acts as `g *ᵥ` on homogeneous coordinates
 (`OnePoint.ofHomogeneous_mulVec_toHomogeneous`). Over a proper nontrivially normed field the map
-`OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`).
+`OnePoint.ofHomogeneous` is continuous at every `u ≠ 0` (`OnePoint.continuousAt_ofHomogeneous`),
+and near each point the points have homogeneous coordinates that are `C^n` in the point and
+proportional to `OnePoint.toHomogeneous` (`OnePoint.exists_contMDiffAt_toHomogeneous_eq_smul`).
 Over a normed field, the point of `u ≠ 0` lies in the closed disc of radius `a / b` around `0`,
 for `0 < b`, exactly when `b * ‖u 0‖ ≤ a * ‖u 1‖`
 (`OnePoint.ofHomogeneous_mem_image_coe_closedBall_iff`).
@@ -301,6 +303,25 @@ theorem continuousAt_ofHomogeneous {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     exact ofHomogeneous_eq_symm_mk hu
   rw [this]
   exact continuous_equivProjectivization_symm.comp Projectivization.continuous_mk'
+
+open scoped Manifold in
+/-- **Smooth local homogeneous coordinates.** Near each point `a` of `OnePoint 𝕜`, for every
+`n`, there are homogeneous coordinates `u b` of the points `b`, `C^n` in `b` at `a` for the
+models over `𝕜`, of which the coordinates `OnePoint.toHomogeneous b` are nonzero multiples. Over
+`ℂ` they are holomorphic, while `OnePoint.toHomogeneous` is not continuous at `∞`. -/
+theorem exists_contMDiffAt_toHomogeneous_eq_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [ProperSpace 𝕜] (n : WithTop ℕ∞) (a : OnePoint 𝕜) :
+    ∃ u : OnePoint 𝕜 → Fin 2 → 𝕜, ContMDiffAt 𝓘(𝕜) 𝓘(𝕜, Fin 2 → 𝕜) n u a ∧
+      ∀ᶠ b in 𝓝 a, ∃ c : 𝕜, c ≠ 0 ∧ toHomogeneous b = c • u b := by
+  classical
+  obtain ⟨u, hu, hmk⟩ := exists_contMDiffAt_eventually_equivProjectivization_eq_mk
+    (n := n) (contMDiffAt_id (I := 𝓘(𝕜)) (x := a))
+  refine ⟨u, hu, hmk.mono fun b ⟨hb, hbe⟩ ↦ ?_⟩
+  obtain ⟨c, hc, hce⟩ := exists_toHomogeneous_ofHomogeneous_eq_smul hb
+  refine ⟨c, hc, ?_⟩
+  rwa [(equivProjectivization 𝕜).injective
+    ((equivProjectivization_ofHomogeneous hb).trans hbe.symm)] at hce
+
 
 end OnePoint
 

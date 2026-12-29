@@ -120,6 +120,8 @@ theorem mfderiv_mem_verticalSpace_of_mfderiv_eq_prod {D : ℂ →L[ℝ] ℂ}
     mfderiv 𝓘(ℝ, ℂ) ((𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6)))).prod 𝓘(ℝ, ℂ))
       f x₀ w ∈ (nodalCurveFamily L).verticalSpace (f x₀) := by
   rw [nodalCurveFamily_verticalSpace, mem_ker_mfderiv_proj_curveSmoothLocus_iff, h]
+  -- The first component of `(0, D) w` is `0` by the definition of `ContinuousLinearMap.prod`;
+  -- the tangent spaces in the goal block `ContinuousLinearMap.prod_apply`.
   rfl
 
 /-- **A vertical differential that is complex linear on the fibre.** If the differential of `f`
