@@ -1265,17 +1265,20 @@ About 300 lines.
 For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`,
 `ρ` and `d`, and thickenings `T'` and `T`:
 
-- `TauCeti.ImplicitAtlas.Core.Shrinking 𝒜' 𝒜`, as in *Decisions*: fields
-  `thickeningMap I : T' I → T I` with `isOpenEmbedding_thickeningMap`,
-  `thickeningMap_act`, `kuranishi_thickeningMap`,
+- `TauCeti.ImplicitAtlas.Core.Shrinking 𝒜' 𝒜`, as in *Decisions*: it extends
+  `TauCeti.ImplicitAtlas.Core.ThickeningMap (ContinuousMap.id X) 𝒜' 𝒜`, with fields
+  `thickeningMap I : T' I → T I`, `thickeningMap_act`, `kuranishi_thickeningMap`,
   `regLocus_subset_preimage_regLocus`, `thickeningMap_footprintMap` and
-  `baseHomeomorph_thickeningMap`; for atlases with boundary,
+  `baseHomeomorph_thickeningMap`, and adds `isOpenEmbedding_thickeningMap`;
+  for atlases with boundary,
   `TauCeti.ImplicitAtlasWithBoundary.Shrinking` adds
   $\partial X'_I=\iota_I^{-1}(\partial X_I)$;
 - `Shrinking.refl`, `Shrinking.trans`, and `Shrinking.restrictRegLocus`
   from Tau Ceti's `restrictRegLocus`, the examples;
-- `Shrinking.thickeningMap_mem_kuranishiZeroSet_iff` and `Shrinking.footprint_subset`
-  (the regular footprints of `𝒜'` lie in those of `𝒜`);
+- `ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff` and
+  `ThickeningMap.mapsTo_footprint` (the regular footprints of `𝒜'` lie in
+  those of `𝒜`), in `ThickeningMap/Defs.lean`, applied to the parent
+  `Shrinking.toThickeningMap`;
 - `IsLocallyOrientable.of_shrinking`, in
   `Topology/ImplicitAtlas/LocallyOrientable/Shrinking.lean`;
 - `Shrinking.deformationEmbedding`, the embedding of deformation spaces
@@ -1491,9 +1494,10 @@ In an order in which they can be done, each with what it waits for:
 - **10a. Shrinkings.** `Shrinking.lean`:
    `TauCeti.ImplicitAtlas.Core.Shrinking` and
    `TauCeti.ImplicitAtlasWithBoundary.Shrinking` with their fields,
-   `Shrinking.refl`, `Shrinking.trans`, `Shrinking.restrictRegLocus`,
-   `Shrinking.thickeningMap_mem_kuranishiZeroSet_iff` and
-   `Shrinking.footprint_subset`. Waits for nothing.
+   `Shrinking.refl`, `Shrinking.trans`, `Shrinking.restrictRegLocus`
+   and, in `ThickeningMap/Defs.lean`,
+   `ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff` and
+   `ThickeningMap.mapsTo_footprint`. Waits for nothing.
 - **10b. Local orientability under shrinking.**
    `IsLocallyOrientable.of_shrinking`, which needs the shrinking induced
    between the boundary atlases. Waits for 2a and 10a.
