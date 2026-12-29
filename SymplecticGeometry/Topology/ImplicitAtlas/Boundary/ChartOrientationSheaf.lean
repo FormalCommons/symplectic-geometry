@@ -129,18 +129,28 @@ theorem coe_mem_footprint_of_mem_footprint_boundaryAtlas (I : Finset A)
     simpa only [ImplicitAtlas.footprint_toImplicitAtlasWithBoundary] using y.property)
 
 /-- **The inclusion `i_I : ∂V_I → V_I`** of the regular footprint of the boundary atlas at `I`,
-a subset of `∂X`, into the regular footprint of `𝒜`, sending a point to itself in `X`. -/
+a subset of `∂X`, into the regular footprint of `𝒜`, sending a point to itself in `X`: the
+restriction `ContinuousMap.restrictMapsTo` of the inclusion `∂X → X`. -/
 def footprintBoundaryInclusion (I : Finset A) :
-    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I, 𝒜.footprint I) where
-  toFun y := ⟨(y : bd), 𝒜.coe_mem_footprint_of_mem_footprint_boundaryAtlas I y⟩
-  continuous_toFun := by fun_prop
+    C(𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I, 𝒜.footprint I) :=
+  (ContinuousMap.subtypeVal bd).restrictMapsTo fun y hy ↦
+    𝒜.coe_mem_footprint_of_mem_footprint_boundaryAtlas I ⟨y, hy⟩
+
+/-- The inclusion `i_I` is the restriction `ContinuousMap.restrictMapsTo` of the inclusion
+`∂X → X`. -/
+theorem footprintBoundaryInclusion_def (I : Finset A) :
+    𝒜.footprintBoundaryInclusion I =
+      (ContinuousMap.subtypeVal bd).restrictMapsTo fun y hy ↦
+        𝒜.coe_mem_footprint_of_mem_footprint_boundaryAtlas I ⟨y, hy⟩ :=
+  (rfl)
 
 /-- The inclusion `i_I` sends a point to itself. -/
 @[simp]
 theorem coe_footprintBoundaryInclusion_apply (I : Finset A)
     (y : 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.footprint I) :
-    (𝒜.footprintBoundaryInclusion I y : X) = (y : bd) :=
-  (rfl)
+    (𝒜.footprintBoundaryInclusion I y : X) = (y : bd) := by
+  rw [footprintBoundaryInclusion_def]
+  exact ContinuousMap.coe_restrictMapsTo_apply _ _ y
 
 /-- The square of inclusions of the regular footprints, in `TopCat`: `i_I : ∂V_I → V_I` followed
 by `V_I → X` is `∂V_I → ∂X` followed by `∂X → X`. -/
@@ -220,8 +230,9 @@ theorem coe_regZeroSetBoundaryAtlasInclusion_apply (I : Finset A)
 (`isEmbedding_regLocusBoundaryAtlasInclusion`) to subspaces. -/
 theorem isEmbedding_regZeroSetBoundaryAtlasInclusion (I : Finset A) :
     IsEmbedding (𝒜.regZeroSetBoundaryAtlasInclusion I) := by
-  rw [regZeroSetBoundaryAtlasInclusion_def, ContinuousMap.coe_restrictMapsTo]
-  exact (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I).restrict _
+  rw [regZeroSetBoundaryAtlasInclusion_def]
+  exact ContinuousMap.isEmbedding_restrictMapsTo
+    (𝒜.isEmbedding_regLocusBoundaryAtlasInclusion I) _
 
 /-- The square of the inclusions of the regular zero sets into the regular loci, with `j_I` and
 `j'_I`, commutes. -/

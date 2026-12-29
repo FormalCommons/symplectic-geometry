@@ -92,7 +92,7 @@ equality of the index types. -/
 theorem eqToHom_idxIso_apply (h : X = Y) (s : X.Idx) :
     Iso.idxIso (eqToHom h) s = cast (congrArg Idx h) s := by
   subst h
-  rw [eqToHom_refl, id_idxIso, OrderIso.refl_apply, cast_eq]
+  rw [eqToHom_refl, id_idxIso_apply, cast_eq]
 
 /-- The isomorphism between the faces of `X` at equal strata maps a point to itself. -/
 @[simp]
@@ -106,7 +106,7 @@ theorem eqToHom_face_apply_coe {s t : X.Idx} (h : s = t) (x : X.face s) :
 theorem eqToHom_face_idxIso_apply_coe {s t : X.Idx} (h : s = t) (u : (X.face s).Idx) :
     (Iso.idxIso (eqToHom (congrArg X.face h)) u).val = u.val := by
   subst h
-  rw [eqToHom_refl, id_idxIso, OrderIso.refl_apply]
+  rw [eqToHom_refl, id_idxIso_apply]
 
 namespace Iso
 
@@ -176,7 +176,7 @@ theorem face_idxIso_symm_apply_coe (f : X ⟶ Y) (s : X.Idx) (t : (Y.face (Iso.i
 /-- The face of the identity of `X` at `s` is the isomorphism `eqToHom` from the face of `X` at
 `s` to that at `(𝟙 X).idxIso s`, which is `s`. -/
 theorem face_id (X : PLCell.{u}) (s : X.Idx) :
-    face (𝟙 X) s = eqToHom (congrArg X.face (by rw [id_idxIso, OrderIso.refl_apply])) := by
+    face (𝟙 X) s = eqToHom (congrArg X.face (by rw [id_idxIso_apply])) := by
   refine ConcreteCategory.hom_ext _ _ fun x => Subtype.ext ?_
   simp
 
