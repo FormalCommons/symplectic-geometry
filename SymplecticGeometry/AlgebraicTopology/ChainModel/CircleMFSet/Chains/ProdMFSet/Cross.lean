@@ -112,8 +112,7 @@ theorem pushforward_prodMFSetMap_prodMFSet {Z : CircleMFSet.{v}} {M' : MFSet.{0}
     (a : (Y.equivariantFamily X).Generator m) (b : (M.cellMapFamily X').Generator n) :
     pushforward (prodMFSetMap f g) (prodMFSet hX' a b) =
       prodMFSet hX' (pushforward f a) (MFSet.CellMapFamily.pushforward g b) := by
-  refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
-  rw [eqToHom_refl, CategoryTheory.id_apply]
+  refine generator_ext rfl fun x => ?_
   obtain ⟨y, rfl⟩ : ∃ y, CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetMap f g) (a.idx, b.idx))
       y = x :=
     ⟨_, IsIso.inv_hom_id_apply
@@ -147,8 +146,7 @@ theorem map_equivariantFamilyMap_prodMFSet {X₁ : Type w} [TopologicalSpace X�
     (prodMFSet hX' a b).map ((Y.prodMFSet M).equivariantFamilyMap (φ.prodMap ψ)
         (φ.prodMap_smul_of_smul_eq_self hφ ψ hX' hX₁')) =
       prodMFSet hX₁' (a.map (Y.equivariantFamilyMap φ hφ)) (MFSet.CellMapFamily.postcomp ψ b) := by
-  refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
-  rw [eqToHom_refl, CategoryTheory.id_apply]
+  refine generator_ext rfl fun x => ?_
   obtain ⟨⟨p, q⟩, u⟩ := x
   rw [MFSet.Family.Generator.map_val, equivariantFamilyMap_app,
     EquivariantCellMap.postcomp_map_apply]
