@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLi
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
@@ -363,9 +364,8 @@ theorem exists_eventually_neckDiscs [Finite L]
   obtain ⟨ρ, ⟨hρ₁, hρ₂⟩, hρ0⟩ :=
     (((hρ₁.and hρ₂).filter_mono nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Ioi 0))).exists
   refine ⟨fun _ ↦ ρ, ?_⟩
-  have ht : ∀ᶠ τ in 𝓝 (0 : C.Flag → ℂ), ∀ f, ‖τ f‖ < ρ ^ 2 := by
-    refine eventually_all.2 fun f ↦ Tendsto.eventually_lt_const (pow_pos hρ0 2) ?_
-    simpa using ((continuous_apply f).norm).tendsto (0 : C.Flag → ℂ)
+  have ht : ∀ᶠ τ in 𝓝 (0 : C.Flag → ℂ), ∀ f, ‖τ f‖ < ρ ^ 2 :=
+    Pi.eventually_forall_norm_lt (pow_pos hρ0 2)
   filter_upwards [ht] with τ ht
   refine ⟨hZ, fun _ ↦ hρ0, ht, hρ₁, fun e e' hee he v hv hle ↦ ?_⟩
   -- Write `X = adjugate (Z e) *ᵥ v`, so that `det (Z e) • adjugate (Z e') *ᵥ v = N *ᵥ X`.
