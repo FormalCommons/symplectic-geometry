@@ -17,6 +17,7 @@ public import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.CategoryTheory.Adjunction.Unique
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # Restricting sheaves to an open subset
@@ -297,7 +298,7 @@ lemma eqToHom_sheafRestrict_obj_obj_obj'_apply {FA : A → A → Type*} {CA : A 
     (F : Sheaf (Opens.grothendieckTopology X) A) (V : Opens U)
     (s : ToType ((U.sheafRestrict.obj F).obj.obj (op V))) :
     eqToHom (U.sheafRestrict_obj_obj_obj' F V) s = s :=
-  (ConcreteCategory.congr_hom (eqToHom_refl _ _) s).trans (ConcreteCategory.id_apply s)
+  eqToHom_apply_self _ s
 
 /-- In a concrete category, through the `eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'`, the
 restriction to `U` of a morphism of sheaves `f : F ⟶ G` acts on the sections over an open `V` of

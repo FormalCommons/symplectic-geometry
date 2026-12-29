@@ -270,7 +270,7 @@ theorem mextDeriv_sliceAlong_apply {α : ℝ → SmoothForm I M ℝ 1} (hα : Is
   have hf : ContMDiff (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ) ∞ f :=
     Λ.contMDiff_apply_vectorField
       (V := fun p : ℝ × M ↦ (((1 : ℝ), (0 : E)) : TangentSpace (𝓘(ℝ, ℝ).prod I) p))
-      contMDiff_timeField
+      (TauCeti.contMDiff_unitTimeField (n := ∞))
   let h : C^∞⟮I, M; ℝ⟯ := ⟨f ∘ g, hf.comp hg⟩
   have hh : ∀ y, h y = f (g y) := fun y ↦ by
     rw [show ⇑h = f ∘ g from ContMDiffMap.coeFn_mk _ _, Function.comp_apply]

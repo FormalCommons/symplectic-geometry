@@ -36,12 +36,13 @@ depends neither on the sequence nor on `θ` and `θ'`:
 * at a bubbling point `z ∈ Z j`, a stable, attached tree `T` of spheres of the shifted cylinders
   at `z`, balanced for a gap of the level (`IsBalanced (η' j)`, with `0 < η' j < θ' j`), whose
   root sphere at `∞` is the limit of `v j` at `z`, and a `BubbleLevelTree 0` with
-  attached, smooth, pseudoholomorphic spheres, stable at its constant levels, that holds the
-  spheres of that tree and of the trees of the components at `z` and of their descendants, with
-  the energies adding up;
+  attached, smooth, pseudoholomorphic spheres, stable at its constant levels, whose non-constant
+  spheres are, one to one and with the same maps, those of that tree and of the trees of the
+  components at `z` and of their descendants, with the energies adding up;
 * at a point `z` that does not bubble, such a `BubbleLevelTree 0` holding the spheres of the trees
   of the components at `z`, with root sphere taking the value `v j z` at `∞`, or else the
-  limit energy of every component at `z` and of its descendants is `0`.
+  limit energy of every component at `z` and of its descendants is `0`, and their trees have only
+  constant spheres.
 
 The bounds by `θ` and `θ'` let the class results be applied to these limits. With the threshold
 of `Trajectory.exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum`
@@ -230,14 +231,17 @@ and `D a` for the sum, over `a` and its descendants `d`, of the total energies o
   whose root sphere takes that value at `∞`, on which every level with a constant sphere has at
   least two children
   (`BubbleLevelTree.IsStablePseudoholomorphic`), whose energies add up to `m j z + ∑ a ∈ A, D a`,
-  and over whose spheres the sum of every function `φ` that vanishes on constant maps is its sum
+  whose non-constant spheres correspond one to one, maps included, to those of `T` together with
+  those of the spheres `u d` of the `a ∈ A` and their descendants `d` (`HasSameSpheres`), and
+  over whose spheres the sum of every function `φ` that vanishes on constant maps is its sum
   over the spheres of `T` plus its sums over the spheres `u d` of the `a ∈ A` and their
   descendants `d` (`HasSphereSum`) (`exists_of_mem`);
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a `BubbleLevelTree 0`, whose root sphere
-  takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and over whose spheres
-  the sum of every such `φ` is its sum over the spheres `u d` of the `a ∈ A` and their
-  descendants `d`; or, for every `a ∈ A`, `D a = 0` and the sum of every such `φ` over the
-  spheres `u d` of `a` and its descendants `d` is `0` (`of_notMem`).
+  takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, whose non-constant
+  spheres correspond one to one, maps included, to those of the spheres `u d` of the `a ∈ A` and
+  their descendants `d`, and over whose spheres the sum of every such `φ` is its sum over those
+  spheres `u d`; or, for every `a ∈ A`, `D a = 0`, every sphere `u d` of `a` and its descendants
+  `d` is constant, and the sum of every such `φ` over these spheres is `0` (`of_notMem`).
 
 `exists_pos_forall_nonempty_sphereComponentTrees` gives one. -/
 structure SphereComponentTrees {σ : JHSimplex ω n}
@@ -275,6 +279,9 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
           (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
         m j z + ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
             toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy ∧
+      HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry fun a : {a // toLimits.p a = none ∧
+          toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2} ↦
+            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d)) ∧
       HasSphereSum.{0} U fun φ ↦ ∑ X, φ (T.sphere X) +
           ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
             toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)
@@ -288,12 +295,16 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
           (complexCurveOrientation ℂ (OnePoint ℂ)) (U X) =
         ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
           toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy ∧
+      HasSameSpheres U (Sigma.uncurry fun a : {a // toLimits.p a = none ∧
+          toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2} ↦
+            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d) ∧
       HasSphereSum.{0} U fun φ ↦ ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧
         toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2,
           ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)) ∨
     ∀ a, toLimits.p a = none → toLimits.i a = j → toLimits.s₀ a = z.1 →
       toLimits.t₀ a = z.2 →
       ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy = 0 ∧
+      (∀ d, IsAncestor toLimits.p a d → ∀ X, ∃ m, toLimits.u d X = fun _ ↦ m) ∧
       HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
         fun φ ↦ ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)
 
@@ -443,12 +454,12 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
       exact (hLθ' a _ (hLθ a)).2
     η'_lt := fun j ↦ (hη'θ j).2
     exists_of_mem := fun j z hz ↦
-      let ⟨R, U, hU, hUE, hUφ⟩ := (H j z).2.1 hz
+      let ⟨R, U, hU, hUE, hUW, hUφ⟩ := (H j z).2.1 hz
       ⟨T j z hz, hT j z hz, R.recenter 0, U,
-        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUφ⟩
-    of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUφ⟩ ↦
+        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUW, hUφ⟩
+    of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUW, hUφ⟩ ↦
       ⟨R.recenter 0, U, (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE,
-        hUφ⟩ }⟩
+        hUW, hUφ⟩ }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

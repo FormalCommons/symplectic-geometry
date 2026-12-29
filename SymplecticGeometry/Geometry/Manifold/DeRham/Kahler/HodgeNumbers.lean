@@ -26,7 +26,7 @@ proofs we equip `M` with the metric `g_J(u, v) = σ(u, J v)`
 (`TauCeti.SmoothTwoForm.Compatible.metric`) and with the symplectic orientation of `σ`
 (`TauCeti.SmoothTwoForm.IsNondegenerate.volumeOrientation`); the statements depend on neither.
 The Hodge star commutes with the derivation of `J`
-(`TauCeti.SmoothForm.complexHodgeStar_alternatingDerivation`, in `Kahler/Decomposition.lean`),
+(Tau Ceti's `ContMDiffSection.alternatingDerivation_complexHodgeStar`),
 so it maps the harmonic forms of type `(p,q)` injectively to those of type `(n - q, n - p)`,
 which gives `h^{p,q} = h^{n-q,n-p}` for `p, q ≤ n`. The Hodge decomposition
 (`Kahler/Decomposition.lean`) holds in every degree (above the dimension all pieces vanish), and

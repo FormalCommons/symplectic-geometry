@@ -42,8 +42,8 @@ horizontal lift is a time-dependent field on `P`, jointly `C¹` in time and poin
 Lifted through their clocks
 (`TauCeti.isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff`), they are integral
 curves of its suspension on `ℝ × P`, which is `C¹` at that point
-(`TauCeti.contMDiffAt_timeDependentSuspensionField`). Tau Ceti's local uniqueness of integral
-curves on a preconnected set of times,
+(`TauCeti.contMDiffWithinAt_timeDependentSuspensionField`). Tau Ceti's local uniqueness of
+integral curves on a preconnected set of times,
 `IsMIntegralCurveOn.eventuallyEq_of_isPreconnected`, which allows `t` to be an end of the
 interval, makes them agree near `t`. The set of times where the curves agree is then open and
 closed in the interval, which is connected. The last step follows the proof of Tau Ceti's
@@ -253,7 +253,8 @@ private theorem eventuallyEq_of_isHorizontalMap
     hD.contMDiffAt_horizontalLift (g := Prod.snd) (fun _ ↦ rfl) ((hf (c₁ t)).of_le (by norm_num))
       contMDiffAt_snd hw
   -- The suspension of `X` is `C¹` at `(t, c₁ t)`.
-  have hW := contMDiffAt_timeDependentSuspensionField hX
+  have hW := contMDiffWithinAt_univ.1
+    (contMDiffWithinAt_timeDependentSuspensionField (contMDiffWithinAt_univ.2 hX))
   -- Near `t`, `γ` stays in the base set of `eB`.
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1
     (hγ.continuous.continuousAt.eventually_mem_baseSet_trivializationAt F (TangentSpace J))

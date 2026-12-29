@@ -188,46 +188,6 @@ universe t
 
 variable {R : Type t} [CommRing R]
 
-/-- The left side of `SymplecticGeometry.CircleMFSet.chainsCrossMFSet_assoc` on
-`((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`: `1` tensored with the left side of
-`SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc` on `(a ⊗ b) ⊗ c`. -/
-private theorem chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul
-    (hX' : ∀ (c : Circle) (x : X'), c • x = x) (hX'' : ∀ (c : Circle) (x : X''), c • x = x)
-    {p q r m n : ℕ} (hm : p + q = m) (hn : m + r = n) (a : (Y.equivariantFamily X).intChains p)
-    (b : (M.cellMapFamily X').intChains q) (c : (M'.cellMapFamily X'').intChains r) :
-    ((MFSet.Family.chainsMap R ((Y.prodMFSet (M.prod M')).equivariantFamilyMap
-        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f n).hom
-        (((chainsPushforward ((X × X') × X'') R (prodMFSetAssoc Y M M').hom).f n).hom
-          (chainsCrossMFSet (Y.prodMFSet M) M' (X × X') X'' R hX'' m r n hn
-            (chainsCrossMFSet Y M X X' R hX' p q m hm ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)))) =
-      1 ⊗ₜ MFSet.Family.intChainsMap ((Y.prodMFSet (M.prod M')).equivariantFamilyMap
-        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) n
-          (intChainsPushforward (X := (X × X') × X'') (prodMFSetAssoc Y M M').hom n
-            (intChainsCrossMFSet (Y.prodMFSet M) M' (X × X') X'' hX'' m r n hn
-              (intChainsCrossMFSet Y M X X' hX' p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
-  rw [chainsCrossMFSet_tmul_tmul, chainsCrossMFSet_tmul_tmul, chainsPushforward_f_apply,
-    LinearMap.baseChange_tmul, MFSet.Family.chainsMap_f_apply, LinearMap.baseChange_tmul]
-  -- The two sides are compared through their coefficients `(1 * 1) * 1` and `1`, since closing the
-  -- goal by `rfl` after rewriting them unfolds the types of the chains.
-  exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
-
-/-- `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc` on an iterated tensor product of
-chains. -/
-private theorem intChainsCrossMFSet_assoc_tmul_tmul (hX' : ∀ (c : Circle) (x : X'), c • x = x)
-    (hX'' : ∀ (c : Circle) (x : X''), c • x = x) {p q r m k n : ℕ} (hm : p + q = m)
-    (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n) (a : (Y.equivariantFamily X).intChains p)
-    (b : (M.cellMapFamily X').intChains q) (c : (M'.cellMapFamily X'').intChains r) :
-    MFSet.Family.intChainsMap ((Y.prodMFSet (M.prod M')).equivariantFamilyMap
-        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) n
-        (intChainsPushforward (X := (X × X') × X'') (prodMFSetAssoc Y M M').hom n
-          (intChainsCrossMFSet (Y.prodMFSet M) M' (X × X') X'' hX'' m r n hn
-            (intChainsCrossMFSet Y M X X' hX' p q m hm (a ⊗ₜ b) ⊗ₜ c))) =
-      intChainsCrossMFSet Y (M.prod M') X (X' × X'') (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2))
-        p k n hn' (a ⊗ₜ MFSet.intChainsCross M M' X' X'' q r k hk (b ⊗ₜ c)) := by
-  have key := LinearMap.congr_fun (intChainsCrossMFSet_assoc hX' hX'' hm hn hk hn') ((a ⊗ₜ b) ⊗ₜ c)
-  simpa only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
-    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul] using key
-
 /-- **Associativity of the cross product** of equivariant chains with chains of two MF-sets over
 a commutative ring `R`, in each tridegree: the base change of
 `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc`. -/
@@ -243,16 +203,10 @@ theorem chainsCrossMFSet_assoc (hX' : ∀ (c : Circle) (x : X'), c • x = x)
           (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) p k n hn' ∘ₗ
         (MFSet.chainsCross M M' X' X'' R q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
           (TensorProduct.assoc R _ _ _).toLinearMap := by
-  refine MFSet.Family.chains_tensor_tensor_hom_ext fun a b c => ?_
-  simp only [LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearEquiv.coe_toLinearMap,
-    TensorProduct.assoc_tmul, LinearMap.lTensor_tmul]
-  rw [chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul,
-    intChainsCrossMFSet_assoc_tmul_tmul hX' hX'' hm hn hk hn', MFSet.chainsCross_tmul_tmul]
-  -- The outer cross product is rewritten by an instance stated here, and the coefficients are
-  -- compared as in `chainsMap_chainsPushforward_chainsCrossMFSet_chainsCrossMFSet_tmul`.
-  rw [chainsCrossMFSet_tmul_tmul (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) hn' (1 : R)
-    (1 * 1 : R) a (MFSet.intChainsCross M M' X' X'' q r k hk (b ⊗ₜ c))]
-  exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
+  exact MFSet.Family.comp_rTensor_eq_of_intChains (chainsCrossMFSet_tmul_tmul hX' hm)
+    (chainsCrossMFSet_tmul_tmul hX'' hn) (chainsPushforward_f_apply _ n)
+    (MFSet.Family.chainsMap_f_apply _ n) (MFSet.chainsCross_tmul_tmul hk)
+    (chainsCrossMFSet_tmul_tmul _ hn') (intChainsCrossMFSet_assoc hX' hX'' hm hn hk hn')
 
 section Complex
 
