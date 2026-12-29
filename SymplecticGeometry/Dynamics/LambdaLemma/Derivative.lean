@@ -8,8 +8,10 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Norm
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import TauCeti.Analysis.Calculus.FDeriv.Submodule
 import TauCeti.Analysis.Normed.Group.Basic
@@ -29,9 +31,6 @@ This is the step of the λ-lemma that follows the tangent spaces of a disc.
 
 ## Main results
 
-* `HasFDerivAt.norm_apply_le_mul_norm_fst_add_mul_norm_snd`: a Lipschitz estimate
-  `‖G a - G b‖ ≤ c₁ ‖a.1 - b.1‖ + c₂ ‖a.2 - b.2‖` near a point gives the same bound for the
-  derivative there.
 * `SymplecticGeometry.BoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt`:
   the derivative at a point of the open box satisfies `‖(D v).1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and
   `‖(D v).2 - B v.2‖ ≤ ε (‖v.1‖ + ‖v.2‖)`.
@@ -68,8 +67,8 @@ This is the step of the λ-lemma that follows the tangent spaces of a disc.
 
 ## Implementation notes
 
-The estimates on the derivative follow from those of `F` along the line `t ↦ p + t v`, by Mathlib's
-`HasFDerivAt.hasLineDerivAt` and `HasDerivAt.le_of_lipschitzOn`. The cone step for vectors
+The estimates on the derivative follow from those of `F` by
+`HasFDerivAt.norm_apply_le_mul_norm_fst_add_mul_norm_snd`. The cone step for vectors
 `SymplecticGeometry.mul_norm_snd_le_and_norm_fst_le` then gives the cone estimate. Tau Ceti's
 cone step `TauCeti.hadamardPerron_cone_step` (`TauCeti/Dynamics/HadamardPerron/Cone.lean`) bounds
 the error of both components by the same multiple of `‖v.1‖ + ‖v.2‖` and asks for another
@@ -95,29 +94,6 @@ namespace SymplecticGeometry
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ] [NormedAddCommGroup Eᵤ]
   [NormedSpace ℝ Eᵤ] {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {B : Eᵤ ≃L[ℝ] Eᵤ} {r : ℝ} {k ε : ℝ≥0}
   {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {p : Eₛ × Eᵤ}
-
-/-- A map `G` of `Eₛ × Eᵤ` with derivative `G'` at `p` and an estimate
-`‖G a - G b‖ ≤ c₁ ‖a.1 - b.1‖ + c₂ ‖a.2 - b.2‖` on a neighbourhood `s` of `p` satisfies
-`‖G' v‖ ≤ c₁ ‖v.1‖ + c₂ ‖v.2‖` for every vector `v`. -/
-theorem _root_.HasFDerivAt.norm_apply_le_mul_norm_fst_add_mul_norm_snd {Y : Type*}
-    [NormedAddCommGroup Y] [NormedSpace ℝ Y] {G : Eₛ × Eᵤ → Y} {G' : Eₛ × Eᵤ →L[ℝ] Y}
-    (hG : HasFDerivAt G G' p) {s : Set (Eₛ × Eᵤ)} (hs : s ∈ 𝓝 p) {c₁ c₂ : ℝ≥0}
-    (h : ∀ a ∈ s, ∀ b ∈ s, ‖G a - G b‖ ≤ c₁ * ‖a.1 - b.1‖ + c₂ * ‖a.2 - b.2‖) (v : Eₛ × Eᵤ) :
-    ‖G' v‖ ≤ c₁ * ‖v.1‖ + c₂ * ‖v.2‖ := by
-  -- The times at which the line `t ↦ p + t v` lies in `s` form a neighbourhood of `0`.
-  have hs' : {t : ℝ | p + t • v ∈ s} ∈ 𝓝 0 :=
-    (Continuous.tendsto' (by fun_prop) 0 p (by simp)).eventually hs
-  have hlip : LipschitzOnWith (c₁ * ‖v.1‖₊ + c₂ * ‖v.2‖₊) (fun t : ℝ ↦ G (p + t • v))
-      {t : ℝ | p + t • v ∈ s} := by
-    refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
-    have h := h _ ha _ hb
-    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-      add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs] at h
-    simp only [dist_eq_norm, NNReal.coe_add, NNReal.coe_mul, coe_nnNorm, Real.norm_eq_abs]
-    linarith
-  -- `HasLineDerivAt` is by definition the derivative of `t ↦ G (p + t v)` at `0`.
-  have hd : HasDerivAt (fun t : ℝ ↦ G (p + t • v)) (G' v) 0 := hG.hasLineDerivAt v
-  simpa using hd.le_of_lipschitzOn hs' hlip
 
 /-- At a point `p` of the open box where `F` has derivative `D`, the box estimates of `F` give
 `‖(D v).1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and `‖(D v).2 - B v.2‖ ≤ ε (‖v.1‖ + ‖v.2‖)` for every vector
