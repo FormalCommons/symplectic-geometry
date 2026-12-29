@@ -25,11 +25,8 @@ Mathlib's `Mathlib/Topology/VectorBundle/Basic.lean` and Tau Ceti's
   base set, the inverse of `e⁻¹_b : F → E b` is `e_b`.
 * `Bundle.Trivialization.isInvertible_continuousLinearMapAt`: for a linear trivialization `e`
   and a point `b` of its base set, `e_b : E b → F` is invertible.
-* `Bundle.Trivialization.continuousLinearMapAt_comp_coe`,
-  `Bundle.Trivialization.isInvertible_continuousLinearMapAt_comp`,
-  `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply`: for an isomorphism
-  `A : G ≃ E b` onto a fibre over the base set, `e_b ∘ A` is `A` followed by the fibre
-  equivalence of `e`; it is invertible, and its inverse sends `e_b y` to `A⁻¹ y`.
+* `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply`: for an isomorphism
+  `A : G ≃ E b` onto a fibre over the base set, the inverse of `e_b ∘ A` sends `e_b y` to `A⁻¹ y`.
 * `Bundle.Trivialization.inverse_continuousLinearMapAt_comp_apply'`: for any continuous linear
   map `A : G → E b`, the inverse of `e_b ∘ A` sends `e_b y` to `A.inverse y`.
 * `ContinuousAt.continuousLinearMapAt_trivializationAt`: a map into the total space of a vector
@@ -92,22 +89,6 @@ theorem isInvertible_continuousLinearMapAt (e : Trivialization F (π F E)) [e.Is
   ⟨e.continuousLinearEquivAt R b hb, e.coe_continuousLinearEquivAt_eq' hb⟩
 
 variable {G : Type*} [NormedAddCommGroup G] [NormedSpace R G]
-
-/-- For a linear trivialization `e`, a point `b` of its base set and an isomorphism
-`A : G ≃ E b`, the map `e_b ∘ A : G → F` is the isomorphism `A` followed by the fibre
-equivalence of `e` at `b`. -/
-theorem continuousLinearMapAt_comp_coe (e : Trivialization F (π F E)) [e.IsLinear R] {b : B}
-    (hb : b ∈ e.baseSet) (A : G ≃L[R] E b) :
-    e.continuousLinearMapAt R b ∘L (A : G →L[R] E b) =
-      ((A.trans (e.continuousLinearEquivAt R b hb) : G ≃L[R] F) : G →L[R] F) := by
-  rw [← ContinuousLinearEquiv.comp_coe, e.coe_continuousLinearEquivAt_eq' hb]
-
-/-- For a linear trivialization `e`, a point `b` of its base set and an isomorphism
-`A : G ≃ E b`, the map `e_b ∘ A : G → F` is invertible. -/
-theorem isInvertible_continuousLinearMapAt_comp (e : Trivialization F (π F E)) [e.IsLinear R]
-    {b : B} (hb : b ∈ e.baseSet) (A : G ≃L[R] E b) :
-    (e.continuousLinearMapAt R b ∘L (A : G →L[R] E b)).IsInvertible :=
-  e.continuousLinearMapAt_comp_coe hb A ▸ ContinuousLinearMap.isInvertible_equiv
 
 /-- For a linear trivialization `e`, a point `b` of its base set and any continuous linear map
 `A : G → E b`, the inverse of `e_b ∘ A : G → F` sends the reading `e_b y` of a point `y` of the
