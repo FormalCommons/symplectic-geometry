@@ -14,7 +14,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.C
 import SymplecticGeometry.Topology.Sheaves.Compose
 
 /-!
-# The stalk isomorphism of a slice whose normal space has dimension zero
+# The stalk and slice isomorphisms of a slice whose normal space has dimension zero
 
 Let `C ⊆ T` be a slice cut out by a normal coordinate `ν : T → F`
 (`SymplecticGeometry.IsNormalCoordinate`), and suppose that `F` has dimension zero and that `T`
