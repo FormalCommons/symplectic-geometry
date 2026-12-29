@@ -35,7 +35,10 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
 * `OnePoint.circleToGL`: the homomorphism `u ↦ diag(u⁻¹, 1)` from the circle to `GL(2, ℂ)`.
 * `OnePoint.circleAction`: the action of `Circle` on `OnePoint ℂ` through `OnePoint.circleToGL`
   and the Möbius action of `GL(2, ℂ)`. It is a definition that files make a local instance, since
-  Tau Ceti's `OnePoint.instMulAction` gives `Circle` the other action `u • z = u * z`.
+  Tau Ceti's `OnePoint.instMulAction` gives `Circle` the other action `u • z = u * z`. The local
+  instance gives the rotations only in files that do not import Tau Ceti's action: where both are
+  present, `u • z` resolves to Tau Ceti's action, and one writes the rotation as
+  `circleToGL u • z` (`OnePoint.circle_smul_def`) or passes `circleAction` explicitly.
 * `SymplecticGeometry.circleRotationHom` and `SymplecticGeometry.circleMobiusHom`: the rotations
   as homomorphisms from the circle to `rotationSubgroup` and to the Möbius group
   `mobiusSubgroup`.
@@ -52,7 +55,7 @@ the rotations by `e^{2πinθ}`, for `θ` in `AddCircle 1`, form the loop
   derivative is multiplication by `u⁻¹` at `0`, in the affine chart, and by `u` at `∞`, in the
   inverted chart.
 * `OnePoint.contMDiff_circleToGL`: the map `circleToGL` is real analytic.
-* `OnePoint.instContMDiffSMulCircle`: the action of the circle on the sphere is jointly `C^n` over
+* `OnePoint.instContMDiffSMulCircle`: the rotation action `circleAction` is jointly `C^n` over
   `ℝ`, for every `n`, and so continuous (`OnePoint.instContinuousSMulCircle`).
 * `SymplecticGeometry.diffeomorphSmul_circleExp`: the rotation by `e^{it}` is the Möbius
   transformation of `TauCeti.SU2.torusExp (-t / 2)`.
@@ -150,7 +153,11 @@ transformations of the matrices `diag(u⁻¹, 1)`.
 
 This is a definition, not an instance: Tau Ceti's `OnePoint.instMulAction`, with Mathlib's action
 of `Circle` on `ℂ`, already makes `Circle` act on `OnePoint ℂ`, by `u • z = u * z`. Files that use
-the rotations make it a local instance. -/
+the rotations make it a local instance. That works only in files that do not import Tau Ceti's
+action. Where that action is present, `u • z` elaborates through Mathlib's `Circle.instSMul` and
+Tau Ceti's action of `ℂ` on `OnePoint ℂ`, even with this local instance, and so means `u * z`.
+There one writes the rotation as `circleToGL u • z` (`circle_smul_def`), or passes `circleAction`
+explicitly. -/
 @[instance_reducible]
 noncomputable def circleAction : MulAction Circle (OnePoint ℂ) :=
   MulAction.compHom (OnePoint ℂ) circleToGL
@@ -233,13 +240,14 @@ theorem contMDiff_circleToGL :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [← Circle.coe_inv_eq_conj]
 
-/-- The action of the circle on the Riemann sphere, regarded as a real surface, is jointly `Cⁿ`
-for every `n`. -/
+/-- The action `OnePoint.circleAction` of the circle on the Riemann sphere by the rotations
+`u • z = u⁻¹ * z`, with the sphere regarded as a real surface, is jointly `Cⁿ` for every `n`. -/
 instance instContMDiffSMulCircle (n : ℕ∞ω) :
     ContMDiffSMul (𝓡 1) 𝓘(ℝ, ℂ) n Circle (OnePoint ℂ) :=
   MulAction.contMDiffSMul_compHom (contMDiff_circleToGL.of_le le_top)
 
-/-- The action of the circle on the Riemann sphere is continuous. -/
+/-- The action `OnePoint.circleAction` of the circle on the Riemann sphere by the rotations
+`u • z = u⁻¹ * z` is continuous. -/
 instance instContinuousSMulCircle : ContinuousSMul Circle (OnePoint ℂ) :=
   ContMDiffSMul.continuousSMul (I := 𝓡 1) (I' := 𝓘(ℝ, ℂ)) 0
 
