@@ -46,7 +46,8 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   map with finite automorphism group has finite automorphism group. For `A` not empty its
   automorphism group is even trivial (`ThickenedMap.subsingleton_aut`). Conversely, `x` has finite
   automorphism group when its restriction has, since `restrictHom` is injective
-  (`ThickenedMap.finite_aut_restrict_iff`).
+  (`ThickenedMap.finite_aut_restrict_iff`); likewise it has trivial automorphism group when its
+  restriction has (`ThickenedMap.subsingleton_aut_of_restrict`).
 * `ThickenedMap.exists_restrict_eq_of_isIsomorphic`: for disjoint `A` and `B`, an `A`-thickened
   map `x` and a `B`-thickened map `y` with vanishing vectors whose restrictions to no data are
   isomorphic come from one `(A ∪ B)`-thickened map: its restriction to `A` is `x` and its
@@ -351,6 +352,16 @@ theorem finite_aut_restrict_iff : Finite (Aut (x.restrict h hx)) ↔ Finite (Aut
   refine ⟨fun hx' ↦ ?_, finite_aut_restrict h hx⟩
   rw [Groupoid.finite_aut_iff_finite_hom] at hx' ⊢
   exact Finite.of_injective _ (restrictHom_injective (h := h) (hx := hx) (hy := hx))
+
+variable (h hx) in
+/-- **A thickened map has trivial automorphism group when its restriction has.** For a
+`B`-thickened map `x` whose vectors vanish at the data of `B \ A`, if the restriction to `A` has
+trivial automorphism group, so has `x`, since the restriction of arrows (`restrictHom`) is
+injective. -/
+theorem subsingleton_aut_of_restrict (hs : Subsingleton (Aut (x.restrict h hx))) :
+    Subsingleton (Aut x) := by
+  rw [Groupoid.subsingleton_aut_iff_subsingleton_hom] at hs ⊢
+  exact (restrictHom_injective (h := h) (hx := hx) (hy := hx)).subsingleton
 
 /-! ### Isomorphic restrictions -/
 

@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Footpr
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegLocus
 import SymplecticGeometry.Algebra.BigOperators.Subset
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.ChangeOfUnfolding
+import TauCeti.Topology.Algebra.Module.ExtendByZero
 
 /-!
 # Regularity along the footprint maps
@@ -30,11 +31,11 @@ of Tau Ceti's implicit atlases.
   that of `x`, for the same unfoldings at the data of `A`. The frozen term and the mark term of a
   datum are linear in its vector, so the terms of the data of `B \ A` vanish there, at every map.
 * `SymplecticGeometry.StableMap.mem_regLocus_of_footprintMap_mem`: the statement above. The
-  automorphism group of `x` is trivial since that of its restriction is and arrows of thickened
-  maps are determined by their restrictions (`ThickenedMap.restrictHom_injective`). For
-  regularity, the unfoldings of the restriction are extended by any unfoldings at the data of
-  `B \ A`, which changes nothing (`ThickenedMap.isRegularAt_regPerturbation_iff`); the vectors at
-  the data of `A` are extended by zero, and a family of maps and vectors that reaches a section for
+  automorphism group of `x` is trivial since that of its restriction is
+  (`ThickenedMap.subsingleton_aut_of_restrict`). For regularity, the unfoldings of the restriction
+  are extended by any unfoldings at the data of `B \ A`, which changes nothing
+  (`ThickenedMap.isRegularAt_regPerturbation_iff`); the vectors at the data of `A` are extended by
+  zero (`Finset.extendByZero₂L`), and a family of maps and vectors that reaches a section for
   the restriction reaches it for `x` (`StableMap.IsRegularAt.of_comp`). Since the perturbation term
   is linear in each vector at every map, no derivative is computed.
 
@@ -161,19 +162,16 @@ theorem mem_regLocus_of_footprintMap_mem (h : A ⊆ B)
   let w' : ∀ α : B, α.val.chart.Unfolding (x.presentation α).b := fun α ↦
     if hα : α.val ∈ A then w ⟨α, hα⟩ else (hB α hα).unfolding _
   refine (mk_mem_regLocus_iff x hx).2 ⟨?_, w', ?_⟩
-  · -- The arrows `x ⟶ x` inject into those of the restriction (`restrictHom_injective`).
-    have := (Aut.isoEquiv.trans (Groupoid.isoEquivHom _ _)).subsingleton_congr.1 hs
-    exact (Aut.isoEquiv.trans (Groupoid.isoEquivHom x x)).subsingleton_congr.2
-      (ThickenedMap.restrictHom_injective (h := h) (hx := hxe) (hy := hxe)).subsingleton
+  · exact ThickenedMap.subsingleton_aut_of_restrict h hxe hs
   · -- The extension by zero of the vectors at the data of `A`.
-    let L : ((α : A) → α.val.E) →L[ℝ] (α : B) → α.val.E :=
-      ContinuousLinearMap.pi fun α ↦ if hα : α.val ∈ A then
-        ContinuousLinearMap.proj (φ := fun a : A ↦ a.val.E) ⟨α, hα⟩ else 0
+    let L := Finset.extendByZero₂L ℝ (M := fun α : Datum I M g n ↦ α.E) (s := A) B
+    have hLe (e : (α : A) → α.val.E) : L e = Finset.extendByZero₂ B e :=
+      Finset.extendByZero₂L_apply ℝ B e
     have hL (e : (α : A) → α.val.E) (α : B) (hα : α.val ∉ A) : L e α = 0 := by
-      simp [L, hα]
+      rw [hLe, Finset.extendByZero₂_of_notMem e α hα]
     have hLA (e : (α : A) → α.val.E) : (fun α : A ↦ L e ⟨α, h α.property⟩) = e := by
-      funext α
-      simp [L, α.property]
+      have := Finset.restrict₂_extendByZero₂ h e
+      rwa [Finset.restrict₂_def, ← hLe] at this
     -- Regularity of the restriction does not depend on its unfoldings.
     have hw' := (ThickenedMap.isRegularAt_regPerturbation_iff (x := x.restrict h hxe) w
       (fun α ↦ w' ⟨α, h α.property⟩) _).1 hw
@@ -185,10 +183,9 @@ theorem mem_regLocus_of_footprintMap_mem (h : A ⊆ B)
           ((ThickenedMap.restrict_regPerturbation_toFun h x hxe w' u z (hL e)).symm.trans
             (congrArg _ (hLA e))))
     have hxL : L (x.restrict h hxe).e = x.e := by
-      funext α
-      by_cases hα : α.val ∈ A
-      · exact congrFun (hLA _) ⟨α, hα⟩
-      · rw [hL _ α hα, hxe α hα]
+      have hr : (x.restrict h hxe).e = Finset.restrict₂ h x.e := funext fun α ↦ by
+        rw [ThickenedMap.restrict_e, Finset.restrict₂_def]
+      rw [hr, hLe, Finset.extendByZero₂_restrict₂ h hxe]
     -- The curve, the map and the parameter of the restriction are those of `x` by definition
     -- (`restrict_curve`, `restrict_u`, `restrict_p`); the curve occurs in the types of the other
     -- arguments, so it is matched by unfolding `restrict`.
