@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 
 /-!
 # The slice comparisons of the closed strata and the restriction maps of orientation sheaves
