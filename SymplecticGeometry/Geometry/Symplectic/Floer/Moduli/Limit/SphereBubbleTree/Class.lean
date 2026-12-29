@@ -159,18 +159,16 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum
     equivRealProdCLM.symm.injective.injOn equivRealProdCLM.symm.injective.injOn
     fun _ hi _ hj ↦ SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ hi hj
   -- The trees at the bubbling points of both charts.
-  choose SA hbalA _hstabA hattA hrootA fA hfA hrA hwA using
-    fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property
-  choose SB hbalB _hstabB hattB hrootB fB hfB hrB hwB using
-    fun z : L.atInfty.bubblingZ ↦ hT.exists_atInfty z.val z.property
+  choose SA fA htA using fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property
+  choose SB fB htB using fun z : L.atInfty.bubblingZ ↦ hT.exists_atInfty z.val z.property
   -- The discs about the bubbling points carry the classes of their trees.
   have hA := fun z : L.affine.bubblingZ ↦ hdisc L.b₀ hg (c := fun y : ℂ ↦ (y : OnePoint ℂ))
     ⟨1, fun y ↦ (one_smul _ _).symm⟩ (w := w) (fun _ _ ↦ by simp [w]) L.affine hη z.property (SA z)
-    (hbalA z) (hattA z)
+    (htA z).isBalanced (htA z).isAttached
   have hB := fun z : L.atInfty.bubblingZ ↦ hdisc L.b₀ hg (c := invChart.symm)
     ⟨A, invChart_symm_eq_smul⟩ (w := fun k ↦ (w k).comp τ)
     (fun _ _ ↦ by simp [w, hτ]) L.atInfty hη z.property (SB z)
-    (hbalB z) (hattB z)
+    (htB z).isBalanced (htB z).isAttached
   obtain ⟨ρ, ⟨hA', hB'⟩, hρρ₀, hρ⟩ := (((eventually_all.2 hA).and (eventually_all.2 hB)).and
     ((eventually_nhdsWithin_of_eventually_nhds (eventually_le_nhds hρ₀)).and
       self_mem_nhdsWithin)).exists
@@ -194,19 +192,21 @@ theorem exists_pos_forall_eventually_sphericalClass_sphereMap_eq_sum
   -- The sum over the spheres of `T` splits along the trees.
   rw [hw k, hcl,
     Finset.sum_congr rfl fun a _ ↦ (sphericalClassFun_of_continuous (v := u a) _).symm,
-    hT.sum_eq hL SA fA hfA hrA hwA SB fB hfB hrB hwB sphericalClassFun,
+    hT.sum_eq hL SA fA (fun z ↦ (htA z).isFullSubtreeEmbedding) (fun z ↦ (htA z).parent_root)
+      (fun z ↦ (htA z).w_root) SB fB (fun z ↦ (htB z).isFullSubtreeEmbedding)
+      (fun z ↦ (htB z).parent_root) (fun z ↦ (htB z).w_root) sphericalClassFun,
     sphericalClassFun_of_continuous L.contMDiff.continuous,
     add_assoc]
   congr 2
   · refine Finset.sum_congr rfl fun z _ ↦ ?_
     obtain ⟨hwz, hz⟩ := hkA z
-    refine (sphericalClass_sphereCutDisc_spherePinch_congr h (w k) _ hρ (hrootA z).symm _
-      hwz).trans (hz.trans ?_)
+    refine (sphericalClass_sphereCutDisc_spherePinch_congr h (w k) _ hρ
+      (htA z).sphere_root_infty.symm _ hwz).trans (hz.trans ?_)
     exact Finset.sum_congr rfl fun j _ ↦ (sphericalClassFun_of_continuous _).symm
   · refine Finset.sum_congr rfl fun z _ ↦ ?_
     obtain ⟨hwz, hz⟩ := hkB z
     refine (sphericalClass_sphereCutDisc_spherePinch_congr h ((w k).comp τ) _ hρ
-      (hrootB z).symm _ hwz).trans (hz.trans ?_)
+      (htB z).sphere_root_infty.symm _ hwz).trans (hz.trans ?_)
     exact Finset.sum_congr rfl fun j _ ↦ (sphericalClassFun_of_continuous _).symm
 
 end SymplecticGeometry.Floer.Trajectory

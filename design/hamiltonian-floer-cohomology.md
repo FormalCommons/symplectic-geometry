@@ -1925,8 +1925,8 @@ is the stable counterpart of `Orientation/UnstableTrivialization.lean`.
   limit orbit of $w_0$, on the stable axis, the derivative carries the
   reading of $V_0$ to graphs (as in `SliceSlope.lean`, which bounds these
   slopes for the tangent space of an unstable manifold), and the recursion brings their
-  slope below half the slope bound `L` of
-  `NegGradientBoxChart.exists_forall_mapsConeGraphs` after finitely many
+  slope below half a slope bound `L` that
+  `NegGradientBoxChart.eventually_forall_mapsConeGraphs` keeps, after finitely many
   unit times $N$; by continuity of the derivative of the flow in the
   point, the same holds below `L` at $\varphi_N(w_n)$ for large `n`, and
   `NegGradientBoxChart.mapsConeGraphs_of_flowBoxEstimates` keeps it for
