@@ -354,8 +354,8 @@ theorem cast_cylinderLift_faceAt_atZero_top (i : Y.base.ι) (x : Y.EquivariantCe
   refine (cast_eq_iff ((MFSet.triangulationCylinder_faceIdx_cyl_atZero _ i ⊤).trans
     (congrArg TriangulationCylinderIdx.zero (Y.base.faceIdx_top i))) _ _).mpr fun p => ?_
   refine Eq.trans ?_ (pushforward_map_apply _ x _).symm
-  rw [faceAt_map_apply, cylinderLift_map_apply, inv_totalIso_cellHom_triangulationCylinderι₀_apply,
-    triangulationCylinderι₀_spaceMap,
+  rw [faceAt_map_apply, cylinderLift_map_apply, CircleCell.Hom.inv_totalIso,
+    totalIso_inv_cellHom_triangulationCylinderι₀_apply, triangulationCylinderι₀_spaceMap,
     ContinuousMap.coe_id, Prod.map_id, id_eq]
   refine congrArg x.map (Prod.ext ?_ ?_)
   · rw [toMFSet_faceIso, inv_circleShearFaceIso_apply_fst]
@@ -379,7 +379,8 @@ theorem pushforward_triangulationCylinderι₁_ofTriangulationCylinderOne
     (x : (triangulationCylinder τ hτ).EquivariantCellMap X (one k)) :
     (x.ofTriangulationCylinderOne τ hτ).pushforward (triangulationCylinderι₁ τ hτ) = x := by
   refine EquivariantCellMap.ext fun p => ?_
-  rw [pushforward_map_apply, inv_totalIso_cellHom_triangulationCylinderι₁_apply τ hτ k p,
+  rw [pushforward_map_apply, CircleCell.Hom.inv_totalIso,
+    totalIso_inv_cellHom_triangulationCylinderι₁_apply τ hτ k p,
     triangulationCylinderι₁_spaceMap, ContinuousMap.coe_id,
     Prod.map_id, id_eq, ofTriangulationCylinderOne_map]
   -- The two sides differ only in the index of `p`, which is
