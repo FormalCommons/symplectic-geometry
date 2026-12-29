@@ -11,7 +11,7 @@ public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
 import TauCeti.Topology.Constructions.Pi
 
 /-!
-# The positive part of a deformation space as a product
+# The positive part of a deformation space as a product, and its slice at `t = 1_I`
 
 Let `𝒜` be an implicit atlas with boundary and `I ⊆ J ⊆ B` finite sets of indices. Pardon's
 deformation space `D_(I,J,B)` (`TauCeti.ImplicitAtlas.Core.deformationSpace`) consists of the
@@ -37,6 +37,16 @@ regularity condition is moved from `S` to `I` by
 intertwines it with the action of `Γ_B` that is trivial on `t`, given by the representations on
 `E_(B ∖ I)`, and given on `Y_IJ` through `Γ_B → Γ_J` by the action of `Γ_J` on `X_J^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePosHomeomorph_smul`).
+
+Fixing the parameter at `t = 1_I` gives the slice
+`E_(B ∖ I) × Y_IJ → D_(I,J,B)`, `(e', x) ↦ (e' + s_I(x), 1_I, x)`
+(`TauCeti.ImplicitAtlasWithBoundary.deformationSlice`, with `deformationSlice_apply` and
+`val_deformationSlice_apply`), where `e' + s_I(x)` has coordinates `s_α(x)` for `α ∈ I` and `e'_α`
+for `α ∈ B ∖ I`. It is `Γ_B`-equivariant for the actions above
+(`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul`). A point `(e', x)` goes to the support
+`Z_K` of `K ⊆ X` exactly when `e' = 0` and `x` is a zero of `s_J` whose footprint lies in `K`: the
+preimage of `Z_K` is `{0} × L_K`, with `L_K` the points of `W_IJ = regZeroSetSlice hIJ` over `K`
+(`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`).
 
 This is the first step of the computation of the stalks of the virtual complexes on the slice
 `t|_I = 1` rather than, as Pardon does, by duality on `D_(I,J,B)` and the Künneth formula for the
@@ -285,6 +295,89 @@ theorem deformationSpacePosHomeomorph_smul {I J B : Finset A} {hIJ : I ⊆ J} {h
   · simp [deformationSpace_smul_def]
   · simp [deformationSpace_smul_def, Finset.restrict₂]
   · simp [deformationSpace_smul_def]
+
+variable (𝒜) in
+/-- **The slice of the deformation space at `t = 1_I`.** For `I ⊆ J ⊆ B`, the continuous map
+`E_(B ∖ I) × Y_IJ → D_(I,J,B)`, `(e', x) ↦ (e' + s_I(x), 1_I, x)`, from the product with the slice
+`Y_IJ = regLocusSlice hIJ` of `X_J^reg` over `X_I^reg`: the inverse of
+`deformationSpacePosHomeomorph` at the parameter `t = 1_I`, followed by the inclusion of the
+positive part `D⁺` into `D_(I,J,B)`. Here `e' + s_I(x)` is the point of `E_B` with coordinates
+`s_α(x)` for `α ∈ I` and `e'_α` for `α ∈ B ∖ I`. -/
+def deformationSlice {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    C(((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ, 𝒜.deformationSpace I hJB) where
+  toFun q := ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm (fun _ ↦ ⟨1, one_pos⟩, q)).val
+  continuous_toFun := continuous_subtypeVal.comp
+    ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm.continuous.comp
+      (continuous_const.prodMk continuous_id))
+
+/-- The slice of the deformation space at `t = 1_I` is the inverse of
+`deformationSpacePosHomeomorph` at `t = 1_I`, read in `D_(I,J,B)`. -/
+theorem deformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    𝒜.deformationSlice hIJ hJB q =
+      ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm (fun _ ↦ ⟨1, one_pos⟩, q)).val :=
+  (rfl)
+
+/-- The slice of the deformation space at `t = 1_I` sends `(e', x)` to the point `(e, t, x)` of
+`D_(I,J,B)` with `e_α = s_α(x)` for `α ∈ I`, `e_α = e'_α` for `α ∈ B ∖ I`, and `t = 1_I` extended
+by zero. -/
+theorem val_deformationSlice_apply {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    (𝒜.deformationSlice hIJ hJB q).val =
+      (fun α : B ↦ if h : α.val ∈ I then 𝒜.kuranishi J ⟨α, hIJ h⟩ q.2
+          else q.1 ⟨α, Finset.mem_sdiff.2 ⟨α.property, h⟩⟩,
+        Finset.extendByZero₂ (π := fun _ ↦ ℝ) B (fun _ : I ↦ (1 : ℝ)), (q.2 : T J)) := by
+  rw [deformationSlice_apply, val_deformationSpacePosHomeomorph_symm_apply]
+  simp
+
+/-- **The slice of the deformation space is `Γ_B`-equivariant.** For `g ∈ Γ_B`, acting on
+`E_(B ∖ I)` by the representations, on the slice `regLocusSlice hIJ ⊆ X_J^reg` through its
+restriction to `Γ_J`, and on `D_(I,J,B)` by `TauCeti.ImplicitAtlas.Core.deformationAction`, the
+slice at `t = 1_I` intertwines the two actions. -/
+theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    𝒜.deformationSlice hIJ hJB
+        (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
+          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
+        ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) q.2,
+          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ q.2.property⟩) =
+      g • 𝒜.deformationSlice hIJ hJB q := by
+  have h := 𝒜.deformationSpacePosHomeomorph_smul g
+    ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm (fun _ ↦ ⟨1, one_pos⟩, q))
+  rw [Homeomorph.apply_symm_apply] at h
+  rw [deformationSlice_apply, deformationSlice_apply, ← h, Homeomorph.symm_apply_apply]
+
+/-- **The support in the slice.** The preimage of the support `Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under
+the slice at `t = 1_I` is `{0} × L_K`, where `L_K ⊆ regLocusSlice hIJ` is the image of the points
+of `W_IJ = regZeroSetSlice hIJ ⊆ Z_J` whose footprint in `X` lies in `K`. -/
+theorem preimage_deformationSlice_deformationSupport {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : Set X) :
+    𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K =
+      {0} ×ˢ (𝒜.regZeroSetSliceInclusion hIJ ''
+        ((fun z : 𝒜.regZeroSetSlice hIJ ↦ (𝒜.regZeroSetFootprint J z.val : X)) ⁻¹' K)) := by
+  ext ⟨e', x⟩
+  simp only [mem_preimage, mem_prod, mem_singleton_iff, mem_image]
+  constructor
+  · intro h
+    obtain ⟨he, hx, hK⟩ := mem_deformationSupport.1 h
+    rw [val_deformationSlice_apply] at he
+    have hx' : (x : T J) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ J := by
+      simpa [val_deformationSlice_apply] using hx
+    refine ⟨funext fun α ↦ ?_,
+      ⟨⟨x.val, 𝒜.mem_regZeroSet.2 hx'⟩, 𝒜.mem_regZeroSetSlice.2 x.property⟩,
+      ?_, Subtype.ext (𝒜.coe_regZeroSetSliceInclusion_apply hIJ _)⟩
+    · simpa [(Finset.mem_sdiff.1 α.property).2] using
+        congrFun he ⟨α, Finset.sdiff_subset α.property⟩
+    · simpa [val_deformationSlice_apply] using hK
+  · rintro ⟨rfl, z, hz, rfl⟩
+    have hs : ∀ α : J, 𝒜.kuranishi J α (z.val : T J) = 0 := fun α ↦
+      mem_kuranishiZeroSet.1 (𝒜.mem_regZeroSet.1 z.val.property) α (Finset.notMem_empty _)
+    have he : (𝒜.deformationSlice hIJ hJB (0, 𝒜.regZeroSetSliceInclusion hIJ z)).val.1 = 0 := by
+      funext α
+      simp only [val_deformationSlice_apply]
+      split_ifs <;> simp [hs]
+    rw [mem_deformationSupport_iff_of_eq_zero he]
+    simpa [val_deformationSlice_apply] using hz
 
 end TauCeti.ImplicitAtlasWithBoundary
 
