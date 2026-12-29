@@ -27,7 +27,7 @@ stays: the image of a neighbourhood of `w` in the plumbed domain is a neighbourh
 the argument that the image of the plumbed domain is open in the fibre.
 
 The open half is a fact about the product chart `fibreCoordChart h t` of the universal curve off
-the node locus (`Smooth/UniversalCurve.lean`) alone
+the node locus (`Smooth/UniversalCurve/Basic.lean`) alone
 (`image_mem_nhdsWithin_of_analyticAt_fibreCoordChart`): a map `g` from a complex normed space
 that stays in the source of the chart near `z₀`, lies over one point `B` there, has an analytic
 fibre coordinate and is not constant near `z₀` sends neighbourhoods of `z₀` onto neighbourhoods

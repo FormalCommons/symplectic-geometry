@@ -5,13 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve.Basic
 
 /-!
 # Smooth maps into the smooth locus, from the base point and one cross ratio
 
 A map `f` into the smooth locus `curveSmoothLocus L` of the universal curve
-(`Smooth/UniversalCurve.lean`) is read in the product chart `fibreCoordChart` for the triple
+(`Smooth/UniversalCurve/Basic.lean`) is read in the product chart `fibreCoordChart` for the triple
 `t = curveSmoothLocusTriple (f x)` of its value at `x`: the first coordinate is the base point
 `proj (f y)`, the second the affine reading of the value of `f y` at the quadruple
 `t.snocNone`. This file gives a criterion for `f` to be smooth within `s` at `x` that asks only

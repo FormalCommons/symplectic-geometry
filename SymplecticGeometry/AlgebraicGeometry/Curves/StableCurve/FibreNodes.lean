@@ -17,7 +17,7 @@ This file proves the topological properties of the universal curve
 `proj h : Moduli (Option L) → Moduli L` and its node locus `nodeLocus L` that a family of nodal
 curves (`SymplecticGeometry.NodalCurveFamily`) asks of its projection and of the inclusion of its
 smooth locus, here the inclusion `Subtype.val` of the complement of `nodeLocus L`, which is the
-type `curveSmoothLocus L` of `Smooth/UniversalCurve.lean`. They are stated in the form of the
+type `curveSmoothLocus L` of `Smooth/UniversalCurve/Basic.lean`. They are stated in the form of the
 fields of that structure.
 
 The projection is proper since `Moduli (Option L)` is compact and `Moduli L` is Hausdorff, and

@@ -56,29 +56,6 @@ universe u
 
 namespace SymplecticGeometry
 
-/-- The component of the connecting morphism of the relative cone, written for a degree `d` of
-the cone and stated after the identification of the cones in two equal degrees. -/
-private lemma homologyMap_eqToHom_comp_triangle_mor₃_comp_extendHomologyIso_hom
-    {A : Type*} [Category* A] [Abelian A] [HasCoproducts.{u} A] (R : A)
-    {M : Type u} [TopologicalSpace M] (N : Set M) {W : TopCat.{u}}
-    (Z : Compacts W →o Set M) (K : (Compacts W)ᵒᵖ) {d₁ d₂ : ℤ} (h : d₁ = d₂) (n : ℕ)
-    (h₁ : d₁ - n = 1) (h₂ : d₂ - n = 1) :
-    homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf R N Z) h)).app K) 0 ≫
-        homologyMap (CochainComplex.mappingCone.triangle
-          ((relativeConeInclusion R N Z d₂).app K)).mor₃ 0 ≫
-        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
-        ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
-          (ComplexShape.embeddingUpIntLE d₂) h₂).hom =
-      homologyMap (CochainComplex.mappingCone.triangle
-          ((relativeConeInclusion R N Z d₁).app K)).mor₃ 0 ≫
-        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
-        ((localChainComplex R (relativeConeSupportOf N Z K.unop)).extendHomologyIso
-          (ComplexShape.embeddingUpIntLE d₁) h₁).hom := by
-  subst h
-  rw [eqToHom_refl, NatTrans.id_app, homologyMap_id, Category.id_comp]
-  -- the two sides differ only in the proofs `h₁` and `h₂`
-  rfl
-
 variable {C : Type*} [Category* C] [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C]
   [HasCoproducts.{u} C]
   [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
@@ -116,10 +93,11 @@ theorem relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
   -- K-presheaves `relativeConeKPresheafOf` and `localChainKPresheaf`, and as the complexes they
   -- are (`relativeConeKPresheafOf_obj`, `localChainKPresheaf_obj`, both `rfl`). `rw` matches the
   -- objects of a composite syntactically, so each `erw` below rewrites up to these identities.
-  have H := (homologyMap_eqToHom_comp_triangle_mor₃_comp_extendHomologyIso_hom R
-    (Set.univ ×ˢ N) (prodSupportOf T Z) K (d₁ := (b : ℤ) + ((q : ℤ) + 1)) (d₂ := (n : ℤ) + 1)
-    (by omega) n
-    (by omega) (by omega))
+  have H := homologyMap_eqToHom_comp_triangle_mor₃_comp_extendHomologyIso_hom R
+    (N := Set.univ ×ˢ N) (prodSupportOf T Z) n (K := K) (K' := K) rfl
+    (d := (n : ℤ) + 1) (d' := (b : ℤ) + ((q : ℤ) + 1)) (by omega) (by omega) (by omega)
+  rw [eqToHom_refl, Category.comp_id] at H
+  rw [eqToHom_app]
   -- `erw`: `H` passes through the value of `relativeConeKPresheafOf` at `K`, the goal through
   -- the mapping cone of `relativeConeInclusion` at `K`
   erw [H]
