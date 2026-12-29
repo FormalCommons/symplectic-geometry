@@ -10,6 +10,8 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import all TauCeti.Topology.ImplicitAtlas.Subatlas
+import SymplecticGeometry.Algebra.Group.Pi.Finset
+import Mathlib.Topology.Maps.Strict.Basic
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 
 /-!
@@ -40,7 +42,10 @@ The construction of `TauCeti.ImplicitAtlas.Core.relabel` and of the product mode
 Ceti's `TauCeti.ImplicitAtlas.relabel`, field by field: the footprint map is `ψ_(f I)(f J)`
 composed with the identification of the equal zero sets
 (`TauCeti.ImplicitAtlas.kuranishiZeroSet_relabelKuranishi`), and the coordinates of `E_(J \ I)`
-are reordered along `J \ I ≃ f J \ f I`. The subatlas and its covering hypothesis
+are reordered along `J \ I ≃ f J \ f I`. Where Tau Ceti's proof writes out how a quotient map onto
+the image and the condition of triviality on `I` pass through these identifications, this file
+uses Mathlib's `Homeomorph.isStrictMap_comp_iff` and the library's
+`MulEquiv.restrict₂_piFinsetMap_eq_one_iff`. The subatlas and its covering hypothesis
 (`TauCeti.ImplicitAtlas.Core.iUnion_footprint_map_subtype_eq_univ`) follow Tau Ceti's
 `TauCeti.ImplicitAtlas.restrict`, and the API of the subatlas follows Tau Ceti's API of
 `restrict`. Tau Ceti's module does not expose the definition of `TauCeti.ImplicitAtlas.relabel`,
@@ -145,36 +150,24 @@ noncomputable def relabel (hf : ⋃ I : Finset A', 𝒜.footprint (I.map f) = un
   footprintMap_mem_range_iff I J K hIJ hJK x := by
     simp only [(Homeomorph.setCongr _).surjective.range_comp]
     exact 𝒜.footprintMap_mem_range_iff (map_subset_map.2 hIJ) (map_subset_map.2 hJK) ⟨x.val, _⟩
-  isQuotientMap_footprintMap I J h := by
-    -- `ψ_IJ` corestricted to its image is that of `ψ_(f I)(f J)`, up to the identifications of
-    -- the equal zero sets and of the equal images.
-    have hr := (Homeomorph.setCongr
-      (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J)).surjective.range_comp
-        (𝒜.footprintMap (map_subset_map.2 h))
-    have key : rangeFactorization (𝒜.footprintMap (map_subset_map.2 h) ∘
-          Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J)) =
-        Homeomorph.setCongr hr.symm ∘
-          rangeFactorization (𝒜.footprintMap (map_subset_map.2 h)) ∘
-            Homeomorph.setCongr (kuranishiZeroSet_relabelKuranishi f 𝒜.kuranishi I J) :=
-      (rfl)
-    rw [key]
-    exact (Homeomorph.setCongr _).isQuotientMap.comp
-      ((𝒜.isQuotientMap_footprintMap _).comp (Homeomorph.setCongr _).isQuotientMap)
+  isQuotientMap_footprintMap I J h :=
+    -- `ψ_IJ` is `ψ_(f I)(f J)` after a homeomorphism, so it is strict as `ψ_(f I)(f J)` is.
+    (Homeomorph.setCongr _).isStrictMap_comp_iff.2 (𝒜.isQuotientMap_footprintMap _)
   footprintMap_eq_footprintMap_iff I J h x y := by
     let Φ := MulEquiv.piFinsetMap Γ f J
     refine (𝒜.footprintMap_eq_footprintMap_iff (map_subset_map.2 h) ⟨x.val, _⟩ ⟨y.val, _⟩).trans
       ⟨fun ⟨g, hg, hgx⟩ ↦ ⟨Φ.symm g, ?_, ?_⟩, fun ⟨g, hg, hgx⟩ ↦ ⟨Φ g, ?_, ?_⟩⟩
-    · rw [← (MulEquiv.piFinsetMap Γ f I).map_eq_one_iff, ← MulEquiv.restrict₂_piFinsetMap,
-        MulEquiv.apply_symm_apply, hg]
+    · rwa [← MulEquiv.restrict₂_piFinsetMap_eq_one_iff, MulEquiv.apply_symm_apply]
     · simpa [Φ, relabelAct_apply] using hgx
-    · rw [MulEquiv.restrict₂_piFinsetMap Γ f h g, hg, map_one]
+    · exact (MulEquiv.restrict₂_piFinsetMap_eq_one_iff Γ f h g).2 hg
     · rwa [relabelAct_apply] at hgx
   mem_regLocus_of_footprintMap_mem I J h x hx :=
     𝒜.mem_regLocus_of_footprintMap_mem (map_subset_map.2 h) ⟨x.val, _⟩ hx
-  eq_one_of_act_eq I J h x hx g hg hgx := by
-    refine (MulEquiv.piFinsetMap Γ f J).map_eq_one_iff.1 <|
-      𝒜.eq_one_of_act_eq (map_subset_map.2 h) ⟨x.val, _⟩ hx _ ?_ (by rwa [relabelAct_apply] at hgx)
-    rw [MulEquiv.restrict₂_piFinsetMap Γ f h g, hg, map_one]
+  eq_one_of_act_eq I J h x hx g hg hgx :=
+    (MulEquiv.piFinsetMap Γ f J).map_eq_one_iff.1 <|
+      𝒜.eq_one_of_act_eq (map_subset_map.2 h) ⟨x.val, _⟩ hx _
+        ((MulEquiv.restrict₂_piFinsetMap_eq_one_iff Γ f h g).2 hg)
+        (by rwa [relabelAct_apply] at hgx)
   exists_footprintMap_eq y := by
     obtain ⟨I, hI⟩ := mem_iUnion.1 (hf.ge (mem_univ y))
     obtain ⟨x, hx, hxy⟩ := 𝒜.mem_footprint.1 hI
