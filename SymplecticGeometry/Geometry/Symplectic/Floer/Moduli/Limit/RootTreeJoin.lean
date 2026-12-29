@@ -147,10 +147,7 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
   · -- The non-constant spheres of the joined tree are those of the trees of the components, so
     -- those of the families `W a` of the components with a tree; the other families are constant.
     refine hUW.trans ((HasSameSpheres.sigma hVW).trans ?_)
-    refine (hasSameSpheres_sumElim_of_forall_const _ ?_).symm.trans
-      (hasSameSpheres_sumElim_sigma_subtype W P)
-    rintro ⟨a, y⟩
-    exact (hS a).resolve_left a.property y
+    exact hasSameSpheres_sigma_subtype_of_forall_const W fun a ha ↦ (hS a).resolve_left ha
 
 end Trajectory
 
