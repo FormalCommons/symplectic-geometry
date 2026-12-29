@@ -160,8 +160,8 @@ theorem exists_contMDiff_forall_range_eq_setOfPred_eq_zero {σ : ℝ → Π x, E
       have h := congrFun (hslice t) x
       rw [show (Ψ (t, x) : ℝ × X).2 = (Ψ (t, y) : ℝ × X).2 from hxy, congrFun (hslice t) y] at h
       exact (hΨt t).2.1 (Subtype.val_injective h.symm)
-    have : CompactSpace ↥{x | σ 0 x = 0} := isCompact_iff_compactSpace.1
-      (VectorBundle.isClosed_setOfPred_eq_zero ℝ (b := _root_.id) hs₀m.continuous).isCompact
+    have : CompactSpace ↥{x | σ 0 x = 0} :=
+      VectorBundle.compactSpace_setOfPred_eq_zero ℝ (b := _root_.id) hs₀m.continuous
     exact himm.isSmoothEmbedding_of_isProperMap hinj hsl.continuous.isProperMap
   · ext y
     constructor

@@ -21488,8 +21488,8 @@ on `X` and needs no finite dimension.
   The first, in `Topology/VectorBundle/ZeroSet.lean` for any topological
   `T` and a topological vector bundle over a compact `B`, applies to `P`
   as it is. It is Mathlib's `isProperMap_fst_of_compactSpace` composed with
-  the closed embedding of the zero set, closed by
-  `VectorBundle.isClosed_setOfPred_eq_zero`. For
+  the closed embedding of the zero set, closed by Tau Ceti's
+  `Continuous.isClosed_setOf_snd_eq_zero`. For
   the second, the tangent space of `P` at `z` is the kernel of the
   linearization of `Ŝ` (`range_mfderiv_coe_transverseZeroSet`); for
   `τ : ℝ`, surjectivity in the `X` direction gives `v` with `(τ, v)` in
