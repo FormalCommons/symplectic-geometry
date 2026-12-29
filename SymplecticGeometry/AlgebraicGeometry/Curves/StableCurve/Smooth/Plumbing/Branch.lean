@@ -819,6 +819,20 @@ theorem branchCrossRatios_eq_projDiv (Z : (serreGraph C.data).E → Matrix (Fin 
   beta_reduce
   rw [← C.eq_crossRatioComponent_iff.2 hv]
 
+/-- **A new mark keeps the cross ratios of the old marks for the moved branch matrices.** In the
+tree `C.markAt v z hz` with a new mark, the cross ratio of a quadruple of old marks `some ∘ q`, the
+marks having the coordinates `m`, is the cross ratio of `q` in `C`, the mark `l` having the
+coordinates `m (some l)`. -/
+@[simp]
+theorem branchCrossRatios_markAt_some {v : C.V} {z : OnePoint ℂ}
+    (hz : z ∉ C.marking.specialPoints v) (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (m : Option L → Fin 2 → ℂ)
+    (q : Fin 4 ↪ L) :
+    (C.markAt v z hz).branchCrossRatios Z σ τ m (q.trans Function.Embedding.some) =
+      C.branchCrossRatios Z σ τ (fun l ↦ m (.some l)) q := by
+  simp only [branchCrossRatios_def, branchMatrix_withMarking, crossRatioComponent_markAt_some,
+    crossRatioNum_markAt_some, crossRatioDen_markAt_some]
+
 /-- **A finite cross ratio of the marks for the moved branch matrices is smooth in the marks.**
 For fixed `Z`, node positions `σ` and gluing parameters `τ`, and homogeneous coordinates `m x` of
 the marks that are `C^n` in `x` at every mark, if the cross ratio
