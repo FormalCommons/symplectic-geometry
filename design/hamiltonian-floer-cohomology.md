@@ -1798,6 +1798,217 @@ box parameter of a chart of `ParamChainEnds.lean`: $e^{-t}$ for the time
 the time spent in Wehrheim's Euclidean neighbourhood (*The corner
 coordinates*, above).
 
+#### Orientations near a broken trajectory for any metric
+
+This is the route to the third point of #29329: near a trajectory broken
+once, the orientations `unstableSetInterStableSetLevelOrientation` of the
+nearby unbroken trajectories compare with the two pieces by the sign
+$(-1)^{m_1+1}$ of
+`SymplecticGeometry.IsMorseSmaleGradient.basis_orientation_eq_shortExactLeft_ker_of_broken`
+(`Orientation/BrokenLimit.lean`). It replaces the convergence of
+comparison maps that #29783 asked for, which fails for a general metric
+(#29998 explains why: read through a fixed isomorphism, the maps
+`negGradientTrajectoryComparison p q yₙ` grow without bound, and after
+rescaling, the limits of their kernels depend on the eigenvalues of the
+Hessian at the break).
+
+*Setting.* `p`, `r`, `q` are critical points with
+$\operatorname{ind}p=m_1+1+\operatorname{ind}r$ and
+$\operatorname{ind}r=m_2+1+\operatorname{ind}q$, with orientations `op`,
+`or`, `oq` of their unstable tangent spaces; $y_0$ lies on a trajectory
+from `p` to `r` and $z_0$ on one from `r` to `q`; $y_n\in W^u(p)\cap
+W^s(q)$ tend to $y_0$, and $z_n=\varphi_{T_n}(y_n)$ tend to $z_0$ with
+$T_n\to\infty$, where $\varphi$ is `negGradientFlow g hf`. The break `r` is
+neither a maximum nor a minimum, so
+`exists_flowBoxEstimates_comp_negGradientFlow_comp_symm` applies at `r`.
+Write $U_n=T_{y_n}W^u(p)$, $S_n=T_{z_n}W^s(q)$, $D_n$ for the derivative of
+$\varphi_{T_n}$ at $y_n$, $K_0=T_{y_0}(W^u(p)\cap W^s(r))$, and $\tau_y$
+for the trivialization of
+`SymplecticGeometry.exists_trivialization_span_mtangentConeAt_unstableSet`
+at $y_0$. Fix a complement $C$ of $\tau_{y_0}^{-1}K_0$ in
+`unstableTangent g hf p`, and put $C_n=\tau_{y_n}C$ and
+$K_n=\tau_{y_n}\tau_{y_0}^{-1}K_0$, so that $U_n=K_n\oplus C_n$. Give $C_0$
+the orientation that `stableCoorientation g hf hr or` at $y_0$ induces
+through the isomorphism $C_0\cong T_{y_0}M/T_{y_0}W^s(r)$ (transversality),
+and $C_n$ its image under $\tau_{y_n}\tau_{y_0}^{-1}$.
+
+*Why no limit is needed.* The orientation of $T_{y_n}(W^u(p)\cap W^s(q))$
+is read on bases made of two blocks:
+
+1. vectors $k-c(k)$, for $k$ in a basis of $K_n$ and $c(k)\in C_n$ with
+   $D_n(k-c(k))\in S_n$;
+2. vectors $c'\in C_n$ with $D_nc'\in S_n$.
+
+Lifts $e\in C_n$ of a positive basis of $T_{z_n}M/S_n$ (through $D_n$; the
+flow carries the coorientation of $W^s(q)$ at $y_n$ to that at $z_n$,
+`stableCoorientation_negGradientFlow`) complete them to a basis of $U_n$.
+Subtracting the $c(k)$ is unitriangular, so the sign of that basis of $U_n$
+is the sign of $(k)$ in $K_n$ times the sign of $(c',e)$ in $C_n$. The
+first sign is read at $y_0$, by the continuity of $\tau$. The second is the
+sign of $(D_nc',D_ne)$ in $G_n=D_nC_n$ for the orientation pushed forward
+from $C_n$, and the only analytic input is the comparison of that
+orientation with `unstableSetOrientation g hf hr or` at $z_0$, together
+with $G_n\to T_{z_0}W^u(r)$. Neither $c(k)$ nor $c'$ need converge, and no
+isomorphism $\iota$ is chosen. The comparison is a homotopy: in a box chart
+at `r`, the projection onto the unstable factor along the stable one is
+injective on $d\varphi_t(C_n)$ at every time $t$ of the passage, so the
+composite of that projection, $d\varphi_t$ and the inverse projection on
+$C_n$ is a continuous family of automorphisms of the unstable factor,
+starting at the identity, so its determinant stays positive. This is the
+argument of `Flow.det_mapQ_mfderiv_comp_inverse_pos`
+(`Geometry/Manifold/Flow/TangentCone.lean`), here with a family of
+subspaces that is not invariant, held transverse by the cones of
+`Box/Derivative.lean`.
+
+Routes weighed:
+
+1. *Rescaled convergence* (#29998, point 1). The rescaled limits depend on
+   the eigenvalues at `r`, and the sign that #29784 needs is exactly that
+   the rescaling keeps the coorientation of $W^s(q)$; the homotopy above
+   proves that sign without a limit map. Of the sketch's three estimates
+   only the first is used (step 2 below); the growth of the minimal
+   expansion and the domination of the directions along $T W^s(r)$ are
+   not. Not taken in its limit form.
+2. *Deformation to an adapted field.* It needs Morse–Smale flows and their
+   spaces of broken trajectories to persist along a deformation of the
+   metric, which is the structural stability that route 1 of *Corners for
+   any metric* lacks. Not taken.
+3. *The sign read off the charts of `Corners.lean`.* Those charts are only
+   homeomorphisms, and nothing shows them, or the corner coordinate
+   $e^{-t}$, to be `C¹` up to the face. Not taken.
+4. *Two blocks and a homotopy* (taken), as above, in four steps.
+
+**Step 1: the stable manifold near a point, `Orientation/StableNear.lean`**
+(about 200 lines). At $z_0\in W^s(q)$, take a slice chart `e` of the
+maximal `C¹` atlas flattening $W^s(q)$ onto `L`
+(`exists_submodule_forall_isSliceChart_stableSet_negGradientFlow`). For
+$z\in W^s(q)$ near $z_0$, the differential of `e` at `z` carries
+$T_zW^s(q)$ onto `L` (`TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`),
+and `SymplecticGeometry.eventually_map_stableCoorientation_eq`: the image
+of `stableCoorientation g hf hq oq` at `z` in `E ⧸ L`, through that
+differential, is eventually the same orientation as at $z_0$. Proof: by
+`stableCoorientation_eq`, the coorientation at `z` is read in
+`stableSliceChart` after the flow for one time `s` that serves all `z`
+near $z_0$; the map from `E ⧸ L` to `E ⧸ stableSlice g hf hq` induced by
+the derivative of `stableSliceChart ∘ φ s ∘ e.symm` at `e z` is
+invertible and continuous in `z`, so its determinant keeps its sign. This
+is the stable counterpart of `Orientation/UnstableTrivialization.lean`.
+
+**Step 2: tangent spaces through a box, `Box/TangentLimit.lean`** (about
+400 lines). In a box chart `B` at `r`:
+
+- the slope recursion: at a point of the open box where the derivative `D`
+  of a time map has the box estimates with constants `k`, `m`, `ε`, `D`
+  maps the graph of a linear map `B.unstable →L[ℝ] B.stable` of norm at
+  most `S` onto the graph of one of norm at most `(k * S + ε) / m`, from
+  `BoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt`
+  and `BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt`
+  (`Dynamics/LambdaLemma/Derivative.lean`), and on the stable axis for
+  every `S` with `BoxEstimates.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt`.
+  The lemma goes in `Dynamics/LambdaLemma/Derivative.lean`;
+- the box estimates with `ε` as small as wanted on small boxes: for every
+  `ε₀ > 0`, the estimates of
+  `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm` hold with
+  `ε ≤ ε₀` on every small enough box. The time maps are `C¹` and their
+  derivatives at `r` are the hyperbolic linear maps, so the variation of
+  the derivative over the box, which bounds `ε`, tends to `0` with the
+  radius. If its proof does not give the bound, it is added in
+  `Box/LambdaLemma.lean`;
+- `SymplecticGeometry.NegGradientBoxChart.tendsto_slope_of_broken`: let
+  $w_n\to w_0$ with $w_0$ on the local stable disc, transit times
+  $t_n\to\infty$ with $\varphi_{t_n}(w_n)\to x_0$ on the local unstable disc,
+  and subspaces $V_n$ at $w_n$ that, read in `B`, converge to a complement
+  $V_0$ of the stable factor. Then the readings of $d\varphi_{t_n}(V_n)$ are
+  eventually graphs over the unstable factor of linear maps whose norms
+  tend to `0`, and for every `t` between `0` and $t_n$ the reading of
+  $d\varphi_t(V_n)$ meets the stable factor only in `0`. Proof: along the
+  limit orbit of $w_0$, on the stable axis, the derivative carries the
+  reading of $V_0$ to graphs (as in `SliceSlope.lean`, which bounds these
+  slopes for the tangent space of an unstable manifold), and the recursion brings their
+  slope below half the slope bound `L` of
+  `NegGradientBoxChart.exists_forall_mapsConeGraphs` after finitely many
+  unit times $N$; by continuity of the derivative of the flow in the
+  point, the same holds below `L` at $\varphi_N(w_n)$ for large `n`, and
+  `NegGradientBoxChart.mapsConeGraphs_of_flowBoxEstimates` keeps it for
+  the rest of the passage. For every $\delta>0$, a box of the same chart
+  with `ε` small makes the recursion end below $\delta$; the pieces of the
+  orbit before and after that box have bounded times, near the limit
+  orbits of $w_0$ and of $x_0$, as the passages of `Passage.lean` and
+  `Box/Confinement.lean` give, so continuity of the derivative of the
+  flow carries the bound to the exit of `B`.
+
+**Step 3: orientations through the box, `Orientation/BoxPassage.lean`**
+(about 400 lines).
+`SymplecticGeometry.IsMorseSmaleGradient.eventually_orientation_map_mfderiv_negGradientFlow_of_broken`:
+in the setting above, read $T_{z_n}M$ through the differential of a chart
+of the maximal `C¹` atlas at $z_0$, and fix a complement `H` of the reading
+of $T_{z_0}W^u(r)$. Then eventually $D_n$ maps $C_n$ onto a subspace $G_n$
+whose reading is the graph over that of $T_{z_0}W^u(r)$ of a linear map
+into `H` tending to `0`, and $D_n$ followed by the projection along `H`
+carries the orientation of $C_n$ to `unstableSetOrientation g hf hr or` at
+$z_0$. Proof: flow from $y_n$ to the entrance of a box chart at `r` and
+from its exit to $z_n$ for bounded times; step 2 for the passage, with
+$V_n$ the image of $C_n$; the homotopy of *Why no limit is needed*, whose
+invertibility at every time is the last clause of step 2. At the ends:
+on the local stable disc the box chart is a slice chart of $W^s(r)$, and
+the coorientation read there through the projection onto the unstable
+factor is `or`, by `stableCoorientation_eq` and `stableCoorientation_self`
+with the same homotopy along the stable axis; on the local unstable disc
+the box chart reads `unstableSetOrientation` as `or`
+(`orientationMap_unstableSetOrientation`).
+
+**Step 4: the sign, `Orientation/Broken.lean`** (about 400 lines), in the
+namespace `SymplecticGeometry.IsMorseSmaleGradient`, for every `m₁ m₂ : ℕ`:
+
+- `eventually_basis_orientation_eq_unstableSetInterStableSetOrientation_of_broken`
+  (no sign): let $a_{n,i}=k_{n,i}-c_{n,i}$ for $i<m_1+1$, with
+  $k_{n,i}\in K_n$ tending through $\tau$ to a positive basis of $K_0$ for
+  `unstableSetInterStableSetOrientation` of `p`, `r` at $y_0$, $c_{n,i}\in
+  C_n$ and $D_na_{n,i}\in S_n$; and let $c'_{n,j}\in C_n$, $j<m_2+1$, with
+  $D_nc'_{n,j}\in S_n$ tending, read in a chart at $z_0$, to a positive
+  basis of $T_{z_0}(W^u(r)\cap W^s(q))$ for the same orientation of `r`,
+  `q`. Then eventually $(a_n,c'_n)$ is a basis of
+  $T_{y_n}(W^u(p)\cap W^s(q))$, positive for
+  `unstableSetInterStableSetOrientation` of `p`, `q`. Proof: the two blocks,
+  with steps 1 and 3; the limits of $G_n\cap S_n$ and of the lifts come
+  from $G_n\to T_{z_0}W^u(r)$, $S_n\to T_{z_0}W^s(q)$ and transversality at
+  $z_0$;
+- the existence of such vectors: eventually $G_n\cap S_n$ has dimension
+  $m_2+1$ and tends to $T_{z_0}(W^u(r)\cap W^s(q))$, and the $c_{n,i}$
+  exist, since eventually $G_n+S_n=T_{z_n}M$, transversality at $z_0$
+  being an open condition;
+- `eventually_basis_orientation_eq_unstableSetInterStableSetLevelOrientation_of_broken`
+  (the sign): let $\pi_n$ be the projection of $U_n$ onto $\ker
+  df_{y_n}$ along $-\nabla f(y_n)$. Take for the first block $k_{n,i}$
+  tending to a positive basis $u$ of the level slice of $W^u(p)\cap W^s(r)$
+  at $y_0$ (`unstableSetInterStableSetLevelOrientation`), $i<m_1$, and for
+  $i=m_1$ the vector $-\nabla f(y_n)$ itself, split along $K_n\oplus C_n$;
+  for the second block $c'_{n,j}$ with $D_nc'_{n,j}$ tending to a positive
+  basis $v$ of the level slice of $W^u(r)\cap W^s(q)$ at $z_0$, $j<m_2$,
+  and a gluing vector $\gamma_n\in C_n$ with $D_n\gamma_n\in S_n$ tending
+  to a vector `w` of $T_{z_0}(W^u(r)\cap W^s(q))$ with $-df_{z_0}w>0$.
+  Then eventually $\pi_n\gamma_n$, the $\pi_na_{n,i}$ for $i<m_1$ and the
+  $\pi_nc'_{n,j}$ for $j<m_2$, in this order, form a basis of the tangent space of the level slice of
+  $W^u(p)\cap W^s(q)$ at $y_n$ with orientation $(-1)^{m_1+1}$ times
+  `unstableSetInterStableSetLevelOrientation`. Proof: by the first point,
+  $(u,-\nabla f,v,w)$ read as above is positive, as the level orientations
+  followed by the flow direction are the full ones
+  (`unstableSetInterStableSetOrientation_eq_orientation_iff_level`, with
+  `w` a positive multiple of $-\nabla f(z_0)$ up to the level slice);
+  moving the flow direction of the first piece to the end and the gluing
+  vector to the front is the permutation sign
+  $(-1)^{m_2+1}(-1)^{m_1+m_2}=(-1)^{m_1+1}$, and $\pi_n$ changes nothing
+  once $-\nabla f(y_n)$ is last. This is the sign, and the order of the
+  basis, of `basis_orientation_eq_shortExactLeft_ker_of_broken`, which the
+  proof does not use.
+
+**How this replaces #29783 and feeds #29784.** Steps 1, 2 and 3 take the
+place of #29783, and step 4 is #29784 with the statements above in place
+of the convergence to `G ∘ τ_{y₀}`; neither the limit map `G` nor an
+isomorphism `ι` enters. The ends of #29330 read step 4 along the
+trajectories that a corner chart of `Corners.lean` sends near the broken
+one, with the gluing vector $\pi_n\gamma_n$.
+
 ### `Geometry/Symplectic/Floer/Cohomology/Diagram.lean`
 
 The flow category diagram of the plan's Step 1 for `6XYWZ` (Pardon,

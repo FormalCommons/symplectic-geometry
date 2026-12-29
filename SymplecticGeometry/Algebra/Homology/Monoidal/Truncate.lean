@@ -121,6 +121,7 @@ theorem ιTensorObj_tensorTruncateDescLeft_f (f : M ⟶ truncate.obj K) (hf : f.
 `f' : M' ⟶ truncate.obj K'` satisfy `f ≫ truncate.map a = m ≫ f'`, then the comparison for `f`
 followed by the truncation of the tensor product of `a` and `b` is the tensor product of `m` and
 `b` followed by the comparison for `f'`. -/
+@[reassoc]
 theorem tensorTruncateDescLeft_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L']
     [M'.HasTensor L'] (a : K ⟶ K') (b : L ⟶ L') (m : M ⟶ M') {f : M ⟶ truncate.obj K}
     (hf : f.f 0 ≫ K.d 1 0 = 0) {f' : M' ⟶ truncate.obj K'} (hf' : f'.f 0 ≫ K'.d 1 0 = 0)
@@ -137,6 +138,7 @@ theorem tensorTruncateDescLeft_naturality {K' L' M' : ChainComplex C ℕ} [K'.Ha
 /-- Precomposing `ChainComplex.tensorTruncateDescLeft f hf` with the tensor product of morphisms
 `m : M' ⟶ M` and `b : L' ⟶ L` gives the comparison for `m ≫ f`, followed by the truncation of the
 tensor product of the identity of `K` and `b`. -/
+@[reassoc]
 theorem tensorHom_comp_tensorTruncateDescLeft {L' M' : ChainComplex C ℕ} [K.HasTensor L']
     [M'.HasTensor L'] (m : M' ⟶ M) (b : L' ⟶ L) (f : M ⟶ truncate.obj K)
     (hf : f.f 0 ≫ K.d 1 0 = 0) :
@@ -149,6 +151,7 @@ theorem tensorHom_comp_tensorTruncateDescLeft {L' M' : ChainComplex C ℕ} [K.Ha
 /-- Postcomposing `ChainComplex.tensorTruncateDescLeft f hf` with the truncation of the tensor
 product of morphisms `a : K ⟶ K'` and `b : L ⟶ L'` gives the tensor product of the identity of `M`
 and `b`, followed by the comparison for `f ≫ truncate.map a`. -/
+@[reassoc]
 theorem tensorTruncateDescLeft_comp_truncate_map {K' L' : ChainComplex C ℕ} [K'.HasTensor L']
     [M.HasTensor L'] (a : K ⟶ K') (b : L ⟶ L') (f : M ⟶ truncate.obj K)
     (hf : f.f 0 ≫ K.d 1 0 = 0) :
@@ -213,6 +216,7 @@ theorem ιTensorObj_tensorTruncateDescRight_f (g : M ⟶ truncate.obj L) (hg : g
 `g' : M' ⟶ truncate.obj L'` satisfy `g ≫ truncate.map b = m ≫ g'`, then the comparison for `g`
 followed by the truncation of the tensor product of `a` and `b` is the tensor product of `a` and
 `m` followed by the comparison for `g'`. -/
+@[reassoc]
 theorem tensorTruncateDescRight_naturality {K' L' M' : ChainComplex C ℕ} [K'.HasTensor L']
     [K'.HasTensor M'] (a : K ⟶ K') (b : L ⟶ L') (m : M ⟶ M') {g : M ⟶ truncate.obj L}
     (hg : g.f 0 ≫ L.d 1 0 = 0) {g' : M' ⟶ truncate.obj L'} (hg' : g'.f 0 ≫ L'.d 1 0 = 0)
@@ -229,6 +233,7 @@ theorem tensorTruncateDescRight_naturality {K' L' M' : ChainComplex C ℕ} [K'.H
 /-- Precomposing `ChainComplex.tensorTruncateDescRight g hg` with the tensor product of morphisms
 `a : K' ⟶ K` and `m : M' ⟶ M` gives the comparison for `m ≫ g`, followed by the truncation of the
 tensor product of `a` and the identity of `L`. -/
+@[reassoc]
 theorem tensorHom_comp_tensorTruncateDescRight {K' M' : ChainComplex C ℕ} [K'.HasTensor L]
     [K'.HasTensor M'] (a : K' ⟶ K) (m : M' ⟶ M) (g : M ⟶ truncate.obj L)
     (hg : g.f 0 ≫ L.d 1 0 = 0) :
@@ -241,6 +246,7 @@ theorem tensorHom_comp_tensorTruncateDescRight {K' M' : ChainComplex C ℕ} [K'.
 /-- Postcomposing `ChainComplex.tensorTruncateDescRight g hg` with the truncation of the tensor
 product of morphisms `a : K ⟶ K'` and `b : L ⟶ L'` gives the tensor product of `a` and the identity
 of `M`, followed by the comparison for `g ≫ truncate.map b`. -/
+@[reassoc]
 theorem tensorTruncateDescRight_comp_truncate_map {K' L' : ChainComplex C ℕ} [K'.HasTensor L']
     [K'.HasTensor M] (a : K ⟶ K') (b : L ⟶ L') (g : M ⟶ truncate.obj L)
     (hg : g.f 0 ≫ L.d 1 0 = 0) :
