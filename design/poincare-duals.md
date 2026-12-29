@@ -140,7 +140,7 @@ the only `dualClass` is a private helper of local orientations.
   positive codimension `VectorBundleOrientation.eulerClass` with no
   conversion; its cap product with Tau Ceti's fundamental class is defined,
   and *Complex blowup* compares it with `complexEulerClass` directly (and
-  with `hyperplaneClass` through *Chern classes*' `uliftIntegralCohomologyIso`).
+  with `integralHyperplaneClass` through *Chern classes*' `uliftIntegralCohomologyIso`).
   The Thom isomorphism of the milestone is stated for the same Thom class,
   carried to chain coefficients and values `ℤ` by the isomorphism
   `ULift ℤ ≅ ℤ` through these conversion lemmas, so that the milestone

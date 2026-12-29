@@ -131,7 +131,7 @@ theorem neg_closedFormSingularHomologyPeriod_hurewiczIntHom (φ : closedForms I 
     (-closedFormSingularHomologyPeriod φ) (HomotopyGroup.hurewiczIntHom M x 1 a) =
       sphereIntegralHom x (SmoothForm.isSmoothForm_of_leInfty φ.val 1)
         ((mem_closedForms I _).mp φ.property) a := by
-  rw [AddMonoidHom.neg_apply, closedFormSingularHomologyPeriod_hurewiczIntHom, neg_neg]
+  rw [neg_apply, closedFormSingularHomologyPeriod_hurewiczIntHom, neg_neg]
 
 end TauCeti
 

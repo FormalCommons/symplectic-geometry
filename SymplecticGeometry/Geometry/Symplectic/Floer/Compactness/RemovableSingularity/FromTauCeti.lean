@@ -8,29 +8,30 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.Compactness.RemovableSingularity
 
 /-!
-# Two steps of the removal of punctures of pseudoholomorphic maps in a manifold
+# A step of the removal of punctures of pseudoholomorphic maps in a manifold
 
 This file is a part of Tau Ceti's file
 `TauCeti/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean`, as of the commit
-`9417c6f053b8881b189573ee368b2d9a9610d05a` of Tau Ceti, the version that this library is pinned
-to. It contains two steps of the proof of Tau Ceti's
-`TauCeti.SmoothTwoForm.IsNondegenerate.exists_contMDiffOn_update_of_finite_energy`, and not that
-theorem, which the library takes from Tau Ceti:
+`9417c6f053b8881b189573ee368b2d9a9610d05a` of Tau Ceti. It contains a step of the proof of Tau
+Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_contMDiffOn_update_of_finite_energy`, and not
+that theorem, which the library takes from Tau Ceti:
 
-* `TauCeti.SmoothTwoForm.integrableOn_sq_norm_fderiv_one_ball`: a pointwise bound of `‖∂ₛv‖²` by
-  a function integrable on a disc makes `‖∂ₛv‖²` integrable on the disc;
 * `TauCeti.SmoothTwoForm.contMDiffAt_update_of_eq_chart`: a map whose coordinate expression in a
   chart extends to a `Cⁿ` map across a point is `Cⁿ` there, once updated to the matching value.
 
-They are stated under their Tau Ceti names and namespace, with Tau Ceti's statements, proofs and
-docstrings. The changes are these: they are public, where Tau Ceti's are `private`, since
-`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean` uses them;
-the variables of Tau Ceti's file that they do not use, and with them the `omit` line before the
-second, are left out; of Tau Ceti's `open` lines, the first is kept, the scoped one keeps only
+It is stated under its Tau Ceti name and namespace, with Tau Ceti's statement, proof and
+docstring. The changes are these: it is public, where Tau Ceti's is `private`, since
+`SymplecticGeometry/Geometry/Symplectic/Floer/Compactness/RemovableSingularity.lean` uses it;
+the variables of Tau Ceti's file that it does not use, and with them the `omit` line before it,
+are left out; of Tau Ceti's `open` lines, the first is kept, the scoped one keeps only
 `Manifold`, and `open SmoothAlmostComplexStructure` is left out; and this file imports Tau Ceti's
-file in place of the imports of that file.
-Because of the first change, a move of Tau Ceti past this commit keeps this file: it can be
-deleted only once Tau Ceti makes these declarations public.
+file in place of the imports of that file. Because of the first change, a move of Tau Ceti past
+this commit keeps this file: it can be deleted only once Tau Ceti makes this declaration public.
+
+The copy of `integrableOn_sq_norm_fderiv_one_ball`, a second step of that proof, was deleted at
+the move of the library to Tau Ceti's commit `cfcbe3fbcc2f79cbc65825f61a23f7f969c61212`: Tau Ceti
+no longer has it there, and its public
+`TauCeti.integrableOn_sq_norm_fderiv_apply_ball_of_le_mul_add` says more.
 
 ## References
 
@@ -46,24 +47,6 @@ open Complex Filter Function MeasureTheory Metric Set Topology
 open scoped Manifold
 
 namespace TauCeti.SmoothTwoForm
-
-/-- **Finite energy from a pointwise bound.** If `v` is `C¹` on the punctured disc
-`B_R(w₀) \ {w₀}`, with `‖∂ₛv‖² ≤ g` there for `g` integrable on the disc, then `‖∂ₛv‖²` is
-integrable on the disc. -/
-theorem integrableOn_sq_norm_fderiv_one_ball {W : Type*} [NormedAddCommGroup W]
-    [NormedSpace ℝ W] {v : ℂ → W} {g : ℂ → ℝ} {w₀ : ℂ} {R : ℝ}
-    (hv : ContDiffOn ℝ 1 v (ball w₀ R \ {w₀})) (hg : IntegrableOn g (ball w₀ R))
-    (hvg : ∀ w ∈ ball w₀ R \ {w₀}, ‖fderiv ℝ v w 1‖ ^ 2 ≤ g w) :
-    IntegrableOn (fun w ↦ ‖fderiv ℝ v w 1‖ ^ 2) (ball w₀ R) := by
-  have hS : MeasurableSet (ball w₀ R \ {w₀}) := measurableSet_ball.diff (measurableSet_singleton _)
-  refine (integrableOn_of_le_mul_add (A := 1) (B := 0) hS
-    ((measure_mono sdiff_subset).trans_lt measure_ball_lt_top).ne
-    ((((hv.continuousOn_fderiv_of_isOpen (isOpen_ball.sdiff isClosed_singleton)
-      le_rfl).clm_apply continuousOn_const).norm.pow 2).aestronglyMeasurable hS)
-    (hg.mono_set sdiff_subset) (fun _ _ ↦ sq_nonneg _) fun w hw ↦ ?_).congr_set_ae
-      (sdiff_null_ae_eq_self (measure_singleton _)).symm
-  rw [one_mul, add_zero]
-  exact hvg w hw
 
 variable {E G M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace G] {I : ModelWithCorners ℝ E G} [TopologicalSpace M] [ChartedSpace G M]

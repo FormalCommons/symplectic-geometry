@@ -108,7 +108,7 @@ along a loop with a symplectic trivialization lies in the isotopy stabilizer of 
 
 `mfderiv_one_velocity_transportDiffeotopy_mem` reads the velocity off the curve
 `u ↦ (hΦ.transportBack … u).symm y`, which is defined for every real `u`, by
-`TauCeti.Diffeotopy.velocity_apply_eq_mfderiv`. So the ends of `[0, 1]` need no separate
+`TauCeti.Diffeotopy.velocity_apply_eq_mfderiv_of_eq`. So the ends of `[0, 1]` need no separate
 argument. This follows the proof of
 `TauCeti.IsEhresmannConnection.mfderiv_transportedCylinder_one_apply`. Its image under `Φ` is a
 transport curve (`apply_transportBack_symm`), which is horizontal, and the chain rule gives the
@@ -753,7 +753,7 @@ theorem mfderiv_one_velocity_transportDiffeotopy_mem (t : unitInterval) (v : F) 
     rw [show φ = _ from hΦ.transportDiffeotopy_def hD hfp hA hγ, Diffeotopy.symm_ofReal_apply]
   have hgt : g t = v := Diffeomorph.symm_apply_apply _ _
   have hX : φ.velocity t v = mfderiv 𝓘(ℝ, ℝ) IF g t 1 := by
-    rw [← φ.velocity_apply_eq_mfderiv (by simp) hgφ hg, ← hgφ, hgt]
+    rw [← φ.velocity_apply_eq_mfderiv_of_eq (by simp) hgφ hg, ← hgφ, hgt]
   -- The curve `u ↦ Φ (u, g u)` is the transport of `Φ (0, y)` along `γ`, so it is horizontal.
   have hc : (fun u ↦ Φ (u, g u)) = fun u ↦ hD.parallelTransport γ 0 u (Φ (0, y)) :=
     funext fun u ↦ hΦ.apply_transportBack_symm hD hfp hA hγ u y

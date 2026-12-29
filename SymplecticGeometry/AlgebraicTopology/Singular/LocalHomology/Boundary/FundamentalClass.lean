@@ -143,7 +143,7 @@ lemma isClosed_segment [T1Space B] : IsClosed (segment b) :=
 lemma isCompact_segment : IsCompact (segment b) := by
   have hI : IsCompact (Iic half) := by
     rw [IsEmbedding.subtypeVal.isCompact_iff, Set.image_subtype_val_Ico_Iic half]
-    exact isCompact_Icc (α := ℝ)
+    exact isCompact_Icc (X := ℝ)
   have hs : segment b = {b} ×ˢ Iic half := by
     ext q
     simp [segment, ← Subtype.coe_le_coe, coe_half]

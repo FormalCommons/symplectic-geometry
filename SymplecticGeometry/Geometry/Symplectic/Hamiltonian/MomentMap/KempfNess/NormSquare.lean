@@ -469,9 +469,9 @@ theorem exists_mem_orbit_maximalIntegralCurve (h : IsComplexifiedAction C J)
     rwa [fundamentalVectorField_neg, Pi.neg_apply]
   have heq (t : ℝ) : γ t = (g t)⁻¹ • p := by
     have h₁ := timeDependentFlowOf_eq_of_forall_hasMFDerivAt
-      (X := fun u z ↦ fundamentalVectorField I' (-ξ u) z) hX hx 0 t
+      (X := fun u z ↦ fundamentalVectorField I' (-ξ u) z) (fun _ ↦ hX.contMDiffAt) hx 0 t
     have h₂ := timeDependentFlowOf_eq_of_forall_hasMFDerivAt
-      (X := fun u z ↦ fundamentalVectorField I' (-ξ u) z) hX hy 0 t
+      (X := fun u z ↦ fundamentalVectorField I' (-ξ u) z) (fun _ ↦ hX.contMDiffAt) hy 0 t
     have hγ0 : γ 0 = p := maximalIntegralCurve_zero
     rw [← h₁, ← h₂, hg0, inv_one, one_smul, hγ0]
   have hξg :

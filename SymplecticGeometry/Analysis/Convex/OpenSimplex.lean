@@ -174,7 +174,8 @@ theorem IsExtreme.subset_of_mem_intrinsicInterior {V : Type*} [AddCommGroup V] [
     [TopologicalSpace V] [ContinuousAdd V] [ContinuousSMul ℝ V] {P F C : Set V} {x : V}
     (hF : IsExtreme ℝ P F) (hCP : C ⊆ P) (hxF : x ∈ F) (hx : x ∈ intrinsicInterior ℝ C) :
     C ⊆ F := fun y hy => by
-  obtain ⟨z, hz, hseg⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx hy
+  obtain ⟨z, hz, hseg⟩ := TauCeti.exists_mem_and_mem_openSegment_of_mem_intrinsicInterior hx
+    (subset_affineSpan ℝ C hy)
   exact hF.left_mem_of_mem_openSegment (hCP hy) (hCP hz) hxF hseg
 
 /-- Let `C` be a subset of the closed simplex of an affinely independent finite set `s` and `x` a

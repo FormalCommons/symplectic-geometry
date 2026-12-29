@@ -689,11 +689,11 @@ theorem isHamiltonian_iff_holonomyFluxHom_eq_zero (hA : A.IsContMDiff ∞ IB IF 
   · obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ := exists_contMDiff_periodic_rep (J := IB) ⊤ g
     rw [holonomyFluxLoopHom_apply hA hG hσ hL hτ hr hγ hγp hq, toAdd_ofAdd,
       hz γ hγ hγp (Path.apply_zero_eq_source_of_forall_apply_eq hq),
-      AddMonoidHom.zero_apply]
+      _root_.zero_apply]
   · -- The loop at `b₀` traced by `γ` over the period `[0, 1]`.
     rw [← holonomyFluxHom_loopClass hA hG hσ hL hτ hr hγ hγp
       (q := (hγp.loop hγ.continuous 0).cast hγ0.symm hγ0.symm) fun _ ↦ by simp, hz,
-      AddMonoidHom.zero_apply]
+      _root_.zero_apply]
 
 end IsEhresmannConnection
 

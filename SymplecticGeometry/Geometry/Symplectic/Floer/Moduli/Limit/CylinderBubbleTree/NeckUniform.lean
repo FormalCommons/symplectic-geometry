@@ -16,7 +16,7 @@ import SymplecticGeometry.Topology.MetricSpace.Pseudo.Subsequence
 Let `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` be the shifted cylinder maps of a sequence of
 Floer trajectories, with bubbling points `z ∈ Z` of masses `m z`, and let `T` be a balanced tree
 of spheres of the rescalings `w ↦ u_{χ k}(0 + 1 • w)` at `z`, along a subsequence `χ`, as
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 gives. For a gap of `T` below a threshold chosen before the subsequence and the tree, this file
 shows that the `u_{χ k}` map the neck annuli of `T` into small balls, measured through `e`,
 uniformly in the point of the annulus, for all large `k`:
@@ -199,7 +199,7 @@ energies of the data `0`, `K_{χ k} dt` and the structure `σ.J (ℓ (z.1))`, wi
 `SymplecticGeometry.IsConvergentRoot` for `z`, the root of centres `0`, scales `1` and point `z`,
 and the mass `m z`, balanced for `η`, whose spheres are attached to each other, such as the tree
 of
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`.
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`.
 Then, for every `ε > 0`, every small enough `ρ > 0` and every large enough `C`, for all large
 `k`, the map `u_{χ k}` sends, within `ε` measured through `e`:
 

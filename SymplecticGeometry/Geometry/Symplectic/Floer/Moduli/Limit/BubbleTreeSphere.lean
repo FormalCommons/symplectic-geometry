@@ -94,9 +94,9 @@ theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint
 /-- **The spheres of two attached levels meet.** Let `v` be the map of a level of a bubble tree and
 `v''` that of a second level, with limit `q''` at infinity, and let the second be attached to the
 first at a point `z` of the plane, `v z = q''`, as the levels of
-`TauCeti.SmoothTwoForm.IsAttachedBubbleTree` are. Then the spheres `V` and `V''` of the two levels,
-as in `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`, satisfy
-`V'' ∞ = V z`, `z` read in `ℂ` through `Complex.equivRealProdCLM`. -/
+`TauCeti.SmoothTwoForm.IsAttachedChildBubbleTree` are. Then the spheres `V` and `V''` of the two
+levels, as in `TauCeti.SmoothTwoForm.IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint`,
+satisfy `V'' ∞ = V z`, `z` read in `ℂ` through `Complex.equivRealProdCLM`. -/
 theorem IsBubbleLevel.exists_contMDiff_isPseudoholomorphic_onePoint_infty_eq
     {Ks'' Kt'' : ℕ → ℝ × ℝ → M → ℝ} {J₀'' : SmoothAlmostComplexStructure I M}
     {u'' : ℕ → ℝ × ℝ → M} {σ s'' : ℕ → ℝ × ℝ} {κ ε'' : ℕ → ℝ} {z : ℝ × ℝ}

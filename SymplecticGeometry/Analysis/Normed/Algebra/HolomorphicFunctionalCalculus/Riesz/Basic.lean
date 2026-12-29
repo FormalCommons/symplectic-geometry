@@ -10,13 +10,7 @@ public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Ries
 import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Eigenspace
 
 /-!
-# Naturality of Riesz idempotents, and eigenvectors in their range and kernel
-
-For a continuous unital algebra homomorphism `φ` between complex Banach algebras, of any type
-with an `AlgHomClass` instance, `φ` maps Tau Ceti's Riesz idempotent `rieszIdempotent a K` to
-`rieszIdempotent (φ a) K'` whenever the clopen parts `K` and `K'` of the spectra agree on the
-spectrum of `φ a` (`AlgHom.map_rieszIdempotent`). This follows from Tau Ceti's
-`AlgHom.map_holomorphicCalculus`.
+# Eigenvectors in the range and kernel of Riesz idempotents
 
 For an operator `T` on a complex Banach space and the part `spectrumBallClopens T μ r` of its
 spectrum inside a circle, an eigenvector in the range of the Riesz idempotent has its eigenvalue
@@ -38,29 +32,6 @@ eigenvalue.
 public section
 
 open Metric Set TauCeti TopologicalSpace
-
-namespace AlgHom
-
-variable {A B : Type*} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [NormedRing B]
-  [NormedAlgebra ℂ B] [CompleteSpace B]
-
-/-- A continuous unital algebra homomorphism `φ` maps the Riesz idempotent of a clopen part `K`
-of the spectrum of `a` to that of a clopen part `K'` of the spectrum of `φ a`, as soon as `K'` is
-the trace of `K` on the spectrum of `φ a`. -/
-theorem map_rieszIdempotent {F : Type*} [FunLike F A B] [AlgHomClass F ℂ A B] (φ : F)
-    (hφ : Continuous φ) {a : A} (K : Clopens (spectrum ℂ a))
-    (K' : Clopens (spectrum ℂ (φ a)))
-    (hK : ∀ (x : ℂ) (hx : x ∈ spectrum ℂ (φ a)),
-      (⟨x, hx⟩ : spectrum ℂ (φ a)) ∈ K' ↔
-        (⟨x, AlgHom.spectrum_apply_subset φ a hx⟩ : spectrum ℂ a) ∈ K) :
-    φ (rieszIdempotent a K) = rieszIdempotent (φ a) K' := by
-  rw [rieszIdempotent_def, rieszIdempotent_def, map_holomorphicCalculus φ hφ,
-    holomorphicGerms.eq_indicator_of_isIdempotentElem
-      ((holomorphicGerms.isIdempotentElem_indicator K).map _) (K := K')]
-  intro x hx
-  rw [holomorphicGerms.eval_restrict, holomorphicGerms.eval_indicator_eq_one_iff, hK]
-
-end AlgHom
 
 namespace ContinuousLinearMap
 

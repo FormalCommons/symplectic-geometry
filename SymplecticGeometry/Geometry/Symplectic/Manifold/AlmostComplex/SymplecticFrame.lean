@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.ConleyZehnder
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.UnitaryFrame
-import TauCeti.Topology.VectorBundle.Section
+import TauCeti.Topology.VectorBundle.Section.Basic
 import TauCeti.Topology.VectorBundle.Smul
 
 /-!

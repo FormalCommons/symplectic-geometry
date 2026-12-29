@@ -329,7 +329,7 @@ theorem sphereEnergy_eq_neg_closedFormSingularHomologyPeriod {v : x.domain.V}
   have h := x.sphereEnergy_eq_area (SmoothForm.isSmoothForm_of_leInfty ω 1)
     ((mem_closedForms I _).mp hωc) (area := -closedFormSingularHomologyPeriod ⟨ω, hωc⟩)
     (neg_closedFormSingularHomologyPeriod_hurewiczIntHom ⟨ω, hωc⟩) hv
-  exact h.trans (AddMonoidHom.neg_apply _ _)
+  exact h.trans (_root_.neg_apply _ _)
 
 include hωc in
 /-- **The energy identity of one cylinder of a trajectory.** On a closed manifold with a closed

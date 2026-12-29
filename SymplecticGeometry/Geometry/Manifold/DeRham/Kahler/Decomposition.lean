@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.AlmostComplexType
 public import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
 import SymplecticGeometry.Geometry.Manifold.DeRham.Kahler.Identities
 import TauCeti.Algebra.DirectSum.Component
+import TauCeti.RingTheory.Idempotents.Module
 import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.AlmostComplexType
 
@@ -375,11 +376,7 @@ theorem isHodgeDecomposition_hodgePiece (o : Manifold.Orientation I M (Fin m))
     have hmem (i : ℤ) (c) : P i c ∈ hodgePiece J k i.toNat ((k : ℤ) - i).toNat :=
       hrange i ▸ LinearMap.mem_range_self _ c
     rw [← funext hrange]
-    refine DirectSum.isInternal_range_of_sum_eq (Finset.Icc 0 k) (fun i c ↦ ?_)
-      (fun i j hij c ↦ ?_) fun c ↦ ?_
-    · by_cases hi : 0 ≤ i ∧ i ≤ k
-      · rw [hP i i hi (hmem i c), ite_eq_left rfl]
-      · simp only [P, ite_eq_right hi, LinearMap.zero_apply]
+    refine TauCeti.isInternal_range_of_sum_eq (Finset.Icc 0 k) (fun i j hij c ↦ ?_) fun c ↦ ?_
     · by_cases hj : 0 ≤ j ∧ j ≤ k
       · rw [hP i j hj (hmem j c), ite_eq_right hij]
       · simp only [P, ite_eq_right hj, LinearMap.zero_apply, map_zero]

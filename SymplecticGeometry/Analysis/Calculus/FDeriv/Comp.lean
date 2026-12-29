@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-import SymplecticGeometry.Analysis.Calculus.ContDiff.Lipschitz
+import TauCeti.Analysis.Holder.Jet.Bounds
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Bilinear
 import TauCeti.Analysis.Calculus.FDeriv.Comp
@@ -34,8 +34,8 @@ at `x` by the differences of `DT`, `D²T` between `G₁ x` and `G₀ x` and of t
 and `G₀` (`SymplecticGeometry.norm_fderiv_comp_sub_fderiv_comp_le`,
 `SymplecticGeometry.norm_fderiv_fderiv_comp_sub_fderiv_fderiv_comp_le`). Over `ℝ` or `ℂ`, when
 `T` is `C³` at every point of a compact set `K` containing `G₀ x` and `G₁ x`, the map `T` and its
-first two derivatives are bounded and Lipschitz on `K`
-(`IsCompact.exists_lipschitzOnWith_of_contDiffAt`), and this gives a constant `C`, depending only
+first two derivatives are bounded and Lipschitz on `K` (Tau Ceti's
+`IsCompact.exists_lipschitzOnWith_of_contDiffAt`), and this gives a constant `C`, depending only
 on `T`, `K` and a bound `B` on `DG₀`, `DG₁` and `D²G₁` at `x`, for which the differences of the
 two composites at `x` and of their first two derivatives have norms with sum at most
 `C (‖G₁ x - G₀ x‖ + ‖DG₁(x) - DG₀(x)‖ + ‖D²G₁(x) - D²G₀(x)‖)`

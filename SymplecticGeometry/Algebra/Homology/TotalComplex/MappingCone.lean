@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
-public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 public import TauCeti.Algebra.Homology.TotalComplex.MappingCone
 public import TauCeti.CategoryTheory.Exact.HomologicalComplex
 import Mathlib.Algebra.Homology.TotalComplexShift

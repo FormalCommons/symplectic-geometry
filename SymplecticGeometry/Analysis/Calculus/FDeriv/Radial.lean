@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Calculus
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Even
+import TauCeti.Analysis.Calculus.Deriv.Parity
 import TauCeti.Analysis.Calculus.Taylor.Integral
 import TauCeti.Analysis.InnerProductSpace.NormPow
 
@@ -19,8 +19,9 @@ Away from the origin its derivative along `v` is `(⟪y, v⟫ / ‖y‖) • β'
 (`fderiv_comp_norm_apply`), and along `y` itself it is `‖y‖ • β' (‖y‖)`
 (`fderiv_comp_norm_apply_self`). Its norm is at most `‖β' (‖y‖)‖` at every point
 (`norm_fderiv_comp_norm_le`): at the origin the derivative is `0` because the function is even
-(`Function.Even.fderiv_zero`), and away from it a radial function that is differentiable at `y`
-forces `β` to be differentiable at `‖y‖` (Tau Ceti's `TauCeti.differentiableAt_comp_norm_iff`).
+(Tau Ceti's `Function.Even.fderiv_zero`), and away from it a radial function that is
+differentiable at `y` forces `β` to be differentiable at `‖y‖` (Tau Ceti's
+`TauCeti.differentiableAt_comp_norm_iff`).
 Its second derivative along the unit radial vector `‖y‖⁻¹ • y` is `β'' (‖y‖)`
 (`fderiv_fderiv_comp_norm_apply_inv_norm_smul`): along that line the norm is `‖y‖ + s`.
 

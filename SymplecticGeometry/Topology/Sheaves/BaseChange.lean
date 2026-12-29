@@ -820,7 +820,7 @@ theorem pullbackPushforwardBaseChange_comp_app (h₁ : f' ≫ i = i' ≫ f) (h�
         (pushforward A i').map ((pullbackCompIsoOfEq A (f := f') (g := g') rfl).hom.app G) := by
   -- the two sides agree after the unit of `(f ≫ g)^* ⊣ (f ≫ g)_*`, on sections over each `W`,
   -- and after the identification of the sections of `i'_* (f' ≫ g')^* G` over `(f ≫ g)⁻¹ W`
-  refine pullback_hom_ext (f ≫ g) (NatTrans.ext (funext fun W ↦ ?_))
+  refine pullback_hom_ext' (NatTrans.ext (funext fun W ↦ ?_))
   induction W with | op W => ?_
   simp only [NatTrans.comp_app]
   rw [← cancel_mono (pushforwardObjObjIso i' ((pullback A (f' ≫ g')).obj G)

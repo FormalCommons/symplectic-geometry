@@ -14,7 +14,8 @@ import SymplecticGeometry.Topology.ComplexProjectiveSpace.SimplyConnected
 /-!
 # Maps of the disk pair into complex projective space
 
-Let `N ≥ 1`, let `ℙ = ℙ ℂ (Fin (N + 1) → ℂ)`, let `h = Projectivization.hyperplaneClass` be its
+Let `N ≥ 1`, let `ℙ = ℙ ℂ (Fin (N + 1) → ℂ)`, let `h = Projectivization.integralHyperplaneClass` be
+its
 hyperplane class and `p` a point of `ℙ`. A relative class `h_p ∈ H²(ℙ, {p}; ℤ)` that maps to `h`
 in `H²(ℙ; ℤ)` exists (`TopPair.surjective_singularCohomologyπ_ofSubset_singleton`). This file
 shows that every class of `H²(D², S¹; ℤ)` is the pull-back of any such `h_p` along a map of pairs
@@ -35,8 +36,8 @@ takes the value `⟨h, hurewicz [γ]⟩` on the generator
 (`GenLoop.singularKronecker_singularCohomologyMap_toCubeBoundaryPairHom`). The Hurewicz map
 `π₂(ℙ, p) → H₂(ℙ; ℤ)` is bijective, `ℙ` being simply connected
 (`HomotopyGroup.bijective_hurewiczIntHom_of_simplyConnectedSpace`), and so is `x ↦ ⟨h, x⟩` on
-`H₂(ℙ; ℤ)` (`Projectivization.bijective_integralKronecker_hyperplaneClass`), so every value is
-attained.
+`H₂(ℙ; ℤ)` (`Projectivization.bijective_integralKronecker_integralHyperplaneClass`), so every value
+is attained.
 
 ## References
 
@@ -71,7 +72,7 @@ theorem exists_hom_diskBoundaryPair_singularCohomologyMap_eq (hN : N ≠ 0)
     (hhp : (TopPair.ofSubset ({p} : Set (TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))))).singularCohomologyπ
         (𝟙_ (ModuleCat.{0} ℤ)) ℤ (𝟙_ (ModuleCat.{0} ℤ)) 2 hp =
       (TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))).integralCohomologyEquiv 2
-        (hyperplaneClass (Fin (N + 1) → ℂ)))
+        (integralHyperplaneClass (Fin (N + 1) → ℂ)))
     (c : (diskBoundaryPair.{0} 2).singularCohomology
       (𝟙_ (ModuleCat.{0} ℤ)) ℤ (𝟙_ (ModuleCat.{0} ℤ)) 2) :
     ∃ f : diskBoundaryPair.{0} 2 ⟶
@@ -86,7 +87,7 @@ theorem exists_hom_diskBoundaryPair_singularCohomologyMap_eq (hN : N ≠ 0)
     ((cubeBoundaryPair.{0} 2).singularKronecker_bijective_of_projective_homology_lt _ _ 2
       fun j hj ↦ (isZero_singularHomology_cubeBoundaryPair_of_ne _ 2 (by omega)).projective).1
   -- A class `a ∈ π₂(ℙ, p)` with `⟨h, hurewicz a⟩` the value of `c'` on the generator.
-  obtain ⟨a, ha⟩ := ((bijective_integralKronecker_hyperplaneClass (V := Fin (N + 1) → ℂ)
+  obtain ⟨a, ha⟩ := ((bijective_integralKronecker_integralHyperplaneClass (V := Fin (N + 1) → ℂ)
     (by simp) hN).comp (HomotopyGroup.bijective_hurewiczIntHom_of_simplyConnectedSpace p)).2
       ((E.inv ≫ κ c').hom 1)
   obtain ⟨γ, hγ⟩ := Quotient.exists_rep a.toMul

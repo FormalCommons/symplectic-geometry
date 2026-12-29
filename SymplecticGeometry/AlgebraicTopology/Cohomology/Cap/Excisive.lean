@@ -37,7 +37,8 @@ pair, `TopCat.singularCap_comp_singularHomologyπ_eq_singularRelativeCap`, follo
 Ceti's `TopPair.singularHomologyπ_comp_absoluteSingularCap`
 (`Cohomology/Cap/AbsoluteRelative.lean`): both are `TauCeti.ChainComplex.cap_naturality` along a
 descent of the Alexander–Whitney diagonal. Here the descent is along the chain map of
-`TopCat.toSmallSingularSubcomplexPair`, from the relative chains of `(X, U)` to `C(X; U + V)`.
+`TopCat.toSmallSingularSubcomplexPairOfSubset`, from the relative chains of `(X, U)` to
+`C(X; U + V)`.
 
 ## Main definitions and results
 
@@ -195,19 +196,20 @@ theorem singularCap_comp_singularHomologyπ_eq_singularRelativeCap (u : T ⟶ R 
     ((TopPair.toSSetPair.obj (TopPair.ofSubset V)).chainComplexPairing μ)
     ((TopPair.ofSubset U).alexanderWhitneyDiagonal u) ((toSSet.obj X).chainComplexPairing μ)
     (SSetPair.chainComplexMap
-      (toSmallSingularSubcomplexPair ![U, V] (A := U) (i := 0) subset_rfl) T)
+      (toSmallSingularSubcomplexPairOfSubset ![U, V] (A := U) (i := 0) subset_rfl) T)
     (𝟙 _) (TopPair.singularChainComplexπOfSubset S V) (TopPair.singularChainComplexπOfSubset N V)
-    (chainComplexMap_toSmallSingularSubcomplexPair_relativeAlexanderWhitneyDiagonal U V u)
+    (chainComplexMap_toSmallSingularSubcomplexPairOfSubset_relativeAlexanderWhitneyDiagonal U V u)
     (SSetPair.chainComplexπ_chainComplexPairing
       (TopPair.toSSetPair.obj (TopPair.ofSubset V)) μ).symm p q n h a
   rw [ChainComplex.homologyMap_linearYonedaFunctor_map_id, ModuleCat.id_apply] at this
   -- The map `Hₙ(X, U) ⟶ Hₙ(X, U ∪ V)` factors through the small-chain quotient.
   have hH : SSetPair.homologyMap
-      (toSmallSingularSubcomplexPair ![U, V] (A := U) (i := 0) subset_rfl) T n ≫
+      (toSmallSingularSubcomplexPairOfSubset ![U, V] (A := U) (i := 0) subset_rfl) T n ≫
       SSetPair.homologyMap (smallSingularSubcomplexPairToUnion U V) T n =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 X) fun _ hx ↦ Or.inl hx) T n :=
     (homologyMap_comp _ _ _).symm.trans (congrArg (homologyMap · n)
-      (chainComplexMap_toSmallSingularSubcomplexPair_comp_smallSingularSubcomplexPairToUnion U V T))
+      (chainComplexMap_toSmallSingularSubcomplexPairOfSubset_comp_smallSingularSubcomplexPairToUnion
+        U V T))
   rw [← hH, Category.assoc, homologyMap_smallSingularSubcomplexPairToUnion_singularRelativeCap,
     TopPair.singularCap_def]
   -- `TopPair.singularCap` and `TopPair.singularHomologyπ` are, by definition, the cap product

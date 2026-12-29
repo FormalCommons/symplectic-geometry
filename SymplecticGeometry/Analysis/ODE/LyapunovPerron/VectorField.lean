@@ -94,7 +94,7 @@ theorem exists_vectorField_remainder_data (hn : 1 ≤ n) (hV : ContDiffAt ℝ n 
   obtain ⟨r₂, hr₂, hNn⟩ := hN.exists_uniformContDiffOn_closedBall
   let r := min (min (r₁ / 2) r₂) R
   have hr : 0 < r := lt_min (lt_min (by positivity) hr₂) hR
-  obtain ⟨ρ, hρ, hρr, hball⟩ := exists_pos_lyapunovPerronBound_mul_lt (E := E) hsmall hr
+  obtain ⟨ρ, hρ, hρr, hball⟩ := exists_pos_lyapunovPerronBound_mul_lt (E := E) K α ε hr
   refine ⟨ε, r, hr, min_le_right _ _, ρ, hρ, hNs.mono ?_, hN', hsmall, hNn.mono ?_, hρr, hball⟩
   · exact (closedBall_subset_ball (((min_le_left _ _).trans (min_le_left _ _)).trans_lt
       (by linarith))).trans hr₁s

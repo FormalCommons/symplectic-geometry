@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.CubicalPair
 import SymplecticGeometry.Topology.Constructions.SumProd
+import TauCeti.Topology.Homeomorph.Prod
 
 /-!
 # The cross product of local orientations

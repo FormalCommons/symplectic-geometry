@@ -13,6 +13,7 @@ import SymplecticGeometry.Topology.Constructions.SumProd
 import TauCeti.Analysis.Calculus.Morse.Cerf.Splitting
 import TauCeti.Analysis.Calculus.SecondDerivative
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
+import TauCeti.Topology.Homeomorph.Prod
 
 /-!
 # The birth–death normal form in a chart of a normed space

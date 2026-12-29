@@ -536,7 +536,8 @@ theorem maximalIntegralCurve_neg_mgradient_moment [T2Space M] [BoundarylessManif
   have hγ := h.isMIntegralCurve_expI_smul ξ p
   rw [← hv] at hγ
   funext t
-  simpa using hγ.maximalIntegralCurve_eq (Manifold.contMDiff_neg_mgradient_one hf) t
+  simpa using hγ.maximalIntegralCurve_eq
+    (fun _ ↦ (Manifold.contMDiff_neg_mgradient_one hf).contMDiffAt) t
 
 /-- **`⟨μ, ξ⟩` stays constant along `exp(itξ)` only at a fixed point.** For a complexified
 action, with `-μ` a moment map for `σ` and the metric `g(u, w) = σ(u, J w)`: if

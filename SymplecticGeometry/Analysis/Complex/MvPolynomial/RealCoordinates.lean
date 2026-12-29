@@ -65,7 +65,7 @@ variable {σ : Type*}
 /-- The real and imaginary parts of `q(z, conj z)`, for a complex polynomial `q` in the
 coordinates `z : σ → ℂ` and their conjugates, are real polynomials of total degree at most that
 of `q` in the real coordinates `TauCeti.complexToRealEuclidean σ z` of `z`. -/
-theorem exists_re_im_eval_sumElim_conj [Fintype σ] (q : MvPolynomial (σ ⊕ σ) ℂ) :
+theorem exists_re_im_eval_sumElim_conj (q : MvPolynomial (σ ⊕ σ) ℂ) :
     ∃ p₁ p₂ : MvPolynomial (σ ⊕ σ) ℝ,
       p₁.totalDegree ≤ q.totalDegree ∧ p₂.totalDegree ≤ q.totalDegree ∧
       ∀ z : σ → ℂ,
@@ -100,7 +100,7 @@ theorem exists_re_im_eval_sumElim_conj [Fintype σ] (q : MvPolynomial (σ ⊕ σ
 /-- The real and imaginary parts of `P(z)`, for a complex polynomial `P` in `z : σ → ℂ`, are real
 polynomials of total degree at most that of `P` in the real coordinates
 `TauCeti.complexToRealEuclidean σ z` of `z`. -/
-theorem exists_re_im_eval [Fintype σ] (P : MvPolynomial σ ℂ) :
+theorem exists_re_im_eval (P : MvPolynomial σ ℂ) :
     ∃ p₁ p₂ : MvPolynomial (σ ⊕ σ) ℝ,
       p₁.totalDegree ≤ P.totalDegree ∧ p₂.totalDegree ≤ P.totalDegree ∧
       ∀ z : σ → ℂ, (eval z P).re = eval (TauCeti.complexToRealEuclidean σ z).ofLp p₁ ∧
@@ -113,7 +113,7 @@ theorem exists_re_im_eval [Fintype σ] (P : MvPolynomial σ ℂ) :
 /-- The real and imaginary parts of `P(conj z)`, for a complex polynomial `P` in `z : σ → ℂ`,
 are real polynomials of total degree at most that of `P` in the real coordinates
 `TauCeti.complexToRealEuclidean σ z` of `z`. -/
-theorem exists_re_im_eval_conj [Fintype σ] (P : MvPolynomial σ ℂ) :
+theorem exists_re_im_eval_conj (P : MvPolynomial σ ℂ) :
     ∃ p₁ p₂ : MvPolynomial (σ ⊕ σ) ℝ,
       p₁.totalDegree ≤ P.totalDegree ∧ p₂.totalDegree ≤ P.totalDegree ∧
       ∀ z : σ → ℂ,
@@ -194,7 +194,7 @@ quotients `P i (x) / Q(x)` of complex polynomials are quotients `N k (x) / D(x)`
 polynomials with the common denominator `D(x) = |Q(x)|²`. The numerators of the real and the
 imaginary part of the `i`-th quotient have total degree at most
 `(P i).totalDegree + Q.totalDegree`, and the denominator at most `2 * Q.totalDegree`. -/
-theorem exists_complexToRealEuclidean_eval_div_eval_ofReal {ι : Type*} [Fintype ι]
+theorem exists_complexToRealEuclidean_eval_div_eval_ofReal {ι : Type*}
     (P : ι → MvPolynomial κ ℂ) (Q : MvPolynomial κ ℂ) :
     ∃ (N : ι ⊕ ι → MvPolynomial κ ℝ) (D : MvPolynomial κ ℝ),
       (∀ k, (N k).totalDegree ≤ (Sum.elim P P k).totalDegree + Q.totalDegree) ∧

@@ -17,9 +17,8 @@ import SymplecticGeometry.Topology.Perfect
 
 Complements to Tau Ceti's `TauCeti.NodalGluing.Marking.specialPoints`, the set of points of a
 normalization component that are flag points or marks: its unfolding
-(`TauCeti.NodalGluing.Marking.specialPoints_def`), its finiteness when there are finitely many
-nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
-relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`),
+(`TauCeti.NodalGluing.Marking.specialPoints_def`), and its invariance under a relabelling of
+the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`),
 and more generally under a relabelling along an embedding that forgets only marks lying off the
 component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_range`).
 The special points are indexed by the branches of the nodes and the labels
@@ -352,12 +351,6 @@ union is a flag point or a mark. -/
 theorem specialPoints_def (m : Marking d L) (i : ι) :
     m.specialPoints i = Sigma.mk i ⁻¹' (flagPointSet d ∪ range m.point) :=
   Set.ext fun _ ↦ mem_specialPoints_iff
-
-/-- With finitely many flag pairs and labels, each component has finitely many special points. -/
-theorem finite_specialPoints [Finite Flag] [Finite L] (m : Marking d L) (i : ι) :
-    (m.specialPoints i).Finite := by
-  rw [specialPoints_def]
-  exact ((flagPointSet_finite d).union (finite_range _)).preimage sigma_mk_injective.injOn
 
 /-- The special points of a marked nodal curve, indexed by its branches and its labels: the index
 `.inl p` names the flag point of the branch `p`, and `.inr l` the mark of `l`. -/

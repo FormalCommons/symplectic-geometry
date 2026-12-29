@@ -37,10 +37,10 @@ one-form `∂ᵢαⱼ(x) - ∂ⱼαᵢ(x)` on `F` is the differential of a smoot
 Near a point of the patch, `ψ^* τ` agrees with a two-form `τ'` on all of `EB × F` whose fibre
 components are `σ` and which is vertically closed
 (`TauCeti.MapFiber.Atlas.IsContMDiff.exists_isVerticallyClosed_eq_mpullback_patchMap`).
-By `TauCeti.IsEhresmannConnection.curvatureIn_eq_snd_sum_curvature`, the curvature read in `e` is
-the fibre part of a combination, with constant coefficients, of the curvatures of the connection
+By `TauCeti.IsEhresmannConnection.curvatureIn_eq_snd_sum_curvatureField`, the curvature read in `e`
+is the fibre part of a combination, with constant coefficients, of the curvatures of the connection
 of `τ'` on the constant fields `bs i`, `bs j`, and by
-`TauCeti.IsEhresmannConnection.exists_isHamiltonianVectorField_curvature_iff` each of these is
+`TauCeti.IsEhresmannConnection.exists_isHamiltonianVectorField_curvatureField_iff` each of these is
 Hamiltonian exactly when `∂ᵢαⱼ - ∂ⱼαᵢ` has a primitive. For the converse direction, the
 coordinate vectors at a point are extended to smooth fields on `B` by Tau Ceti's
 `FiberBundle.contMDiffExtend`.
@@ -123,9 +123,9 @@ private theorem exists_curvature_of_mem_patch {τ : SmoothTwoForm IM M} {n : ℕ
         hD.curvatureIn IF (A.trivAt b') b v₁ v₂ y =
           (∑ i, ∑ j, (bs.repr (mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b₀) b (v₁ b)) i *
               bs.repr (mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b₀) b (v₂ b)) j) •
-            hD'.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2) ∧
+            hD'.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2) ∧
       ∀ i j, (∃ f : F → ℝ, ContMDiff IF 𝓘(ℝ) ∞ f ∧ σ.IsHamiltonianVectorField f
-          fun y ↦ (hD'.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2) ↔
+          fun y ↦ (hD'.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2) ↔
         ∃ g : F → ℝ, ContMDiff IF 𝓘(ℝ) ∞ g ∧ ∀ (y : F) (w : TangentSpace IF y),
           mvfderiv IF g y w = RoughForm.mixedCurl (mpullback (𝓘(ℝ, EB).prod IF) IM
             ((A.trivAt b').patchMap IB b₀) τ.val) bs i j (extChartAt IB b₀ b) y w := by
@@ -135,9 +135,9 @@ private theorem exists_curvature_of_mem_patch {τ : SmoothTwoForm IM M} {n : ℕ
     (SmoothTwoForm.isVerticallyNondegenerate_fst_iff τ').2 fun x ↦ (hfib x).symm ▸ hσ
   have hD' := hnd.isEhresmannConnection Manifold.isSubmersion_fst
   refine ⟨τ', hD', fun v₁ v₂ hv₁ hv₂ y ↦ ?_, fun i j ↦ ?_⟩
-  · exact hD.curvatureIn_eq_snd_sum_curvature hn hA hb.1 hb.2 hD' (by simp)
+  · exact hD.curvatureIn_eq_snd_sum_curvatureField hn hA hb.1 hb.2 hD' (by simp)
       (hτ'τ b hb hbU y) bs hv₁ hv₂
-  have h := hD'.exists_isHamiltonianVectorField_curvature_iff bs
+  have h := hD'.exists_isHamiltonianVectorField_curvatureField_iff bs
     ((hfib (extChartAt IB b₀ b)).symm ▸ hσ) (by simp)
     ((SmoothTwoForm.isVerticallyClosedOn_univ_iff.2 hτ'c).mono (subset_univ _)) i j
   rw [hfib] at h
@@ -180,7 +180,7 @@ theorem hasHamiltonianCurvature_iff_local [T2Space B] {τ : SmoothTwoForm IM M} 
       exact L.apply_symm_apply (bs k)
     obtain ⟨f, hf, hX⟩ := H b' b hb.1 (v i) (v j) (hv i) (hv j)
     have hcurv : hD.curvatureIn IF (A.trivAt b') b (v i) (v j) =
-        fun y ↦ (hD'.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2 := by
+        fun y ↦ (hD'.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b₀ b, y)).2 := by
       funext y
       rw [hsum (v i) (v j) ((hv i).contMDiffAt.of_le (by simp))
         ((hv j).contMDiffAt.of_le (by simp)) y, hvb, hvb]
@@ -199,7 +199,7 @@ theorem hasHamiltonianCurvature_iff_local [T2Space B] {τ : SmoothTwoForm IM M} 
       bs.repr (mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b) b (v₁ b)) i *
         bs.repr (mfderiv IB 𝓘(ℝ, EB) (extChartAt IB b) b (v₂ b)) j
     have hcurv : hD.curvatureIn IF (A.trivAt b') b v₁ v₂ = ∑ i, ∑ j, c i j •
-        fun y ↦ (hD'.curvature (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b b, y)).2 := by
+        fun y ↦ (hD'.curvatureField (fun _ ↦ bs i) (fun _ ↦ bs j) (extChartAt IB b b, y)).2 := by
       funext y
       rw [hsum v₁ v₂ ((hv₁ b).of_le (by simp)) ((hv₂ b).of_le (by simp)) y]
       simp only [Finset.sum_apply, Pi.smul_apply]

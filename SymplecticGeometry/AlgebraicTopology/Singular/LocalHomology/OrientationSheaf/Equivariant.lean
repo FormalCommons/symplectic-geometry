@@ -107,6 +107,9 @@ of the square of pullback isomorphisms.
   at a fixed point is `SymplecticGeometry.orientationSheafStalkEndOfHomeomorph`.
 * `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom`: the isomorphism
   of orientation sheaves along an equivariant local homeomorphism is equivariant.
+* `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` and
+  `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom`: the same for
+  spaces charted on `HalfSpaceOrSelf m` and `HalfSpaceOrSelf n` with `m = n`.
 * `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` and
   `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfFinrankEq_hom`: the same along a
   homeomorphism between spaces charted on models of the same dimension.
@@ -276,6 +279,52 @@ theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom {G G' : Type*} 
   exact
     pullbackPushforwardUnit_app_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_app_congr
       k I I' (ContinuousMap.ext (hfσ g)) _ _ U
+
+/-! ### Local homeomorphisms between spaces charted on `HalfSpaceOrSelf` of equal dimensions
+
+The model `modelWithCornersHalfSpaceOrSelf n` depends on `n`. For dimensions `m` and `n` that are
+equal by a proof but not by unfolding, the comparison above is restated for `m = n`. -/
+
+section HalfSpaceOrSelf
+
+variable {m n : ℕ} [ChartedSpace (HalfSpaceOrSelf.{w} m) M]
+
+/-- For `m = n`, spaces `M` and `N` charted on `HalfSpaceOrSelf m` and `HalfSpaceOrSelf n`, and a
+local homeomorphism `f : M → N`, the pullback along `f` of the orientation sheaf of `N` is
+isomorphic to the orientation sheaf of `M`: `orientationSheafPullbackIsoOfIsLocalHomeomorph` once
+`n` is replaced by `m` (`orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl`). -/
+def orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq [ChartedSpace (HalfSpaceOrSelf.{w} n) N]
+    (h : m = n) (f : C(M, N)) (hf : IsLocalHomeomorph f) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom f)).obj
+        (orientationSheaf k N (modelWithCornersHalfSpaceOrSelf n)) ≅
+      orientationSheaf k M (modelWithCornersHalfSpaceOrSelf m) := by
+  subst h
+  exact orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ f hf
+
+/-- For `m = m`, `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` is
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
+theorem orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_rfl
+    [ChartedSpace (HalfSpaceOrSelf.{w} m) N] (f : C(M, N)) (hf : IsLocalHomeomorph f) :
+    orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq (n := m) k rfl f hf =
+      orientationSheafPullbackIsoOfIsLocalHomeomorph k _ _ f hf :=
+  (rfl)
+
+/-- `orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` is equivariant, as
+`isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom` says of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph`. -/
+theorem isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom
+    [ChartedSpace (HalfSpaceOrSelf.{w} n) N] {G G' : Type*} [Group G] [Group G'] (h : m = n)
+    (σ : G →* (M ≃ₜ M)) (ρ : G' →* (N ≃ₜ N)) (π : G →* G') (f : C(M, N))
+    (hf : IsLocalHomeomorph f) (hfσ : ∀ g x, f (σ g x) = ρ (π g) (f x)) :
+    EquivariantStructure.IsHom
+      (((orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf n) ρ).comap
+        π).pullback (TopCat.ofHom f) hfσ)
+      (orientationSheafEquivariantStructure k (modelWithCornersHalfSpaceOrSelf m) σ)
+      (orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k h f hf).hom := by
+  subst h
+  exact isHom_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom k _ _ σ ρ π f hf hfσ
+
+end HalfSpaceOrSelf
 
 end LocalHomeomorph
 

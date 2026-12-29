@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 public import SymplecticGeometry.Data.Set.Function
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Topology.ContinuousMap.Basic
+public import TauCeti.Topology.ContinuousMap.Basic
 import Mathlib.Topology.LocallyConstant.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 

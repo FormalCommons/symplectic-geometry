@@ -543,8 +543,10 @@ theorem apply_sub_eq_of_horizontalDistribution_eq [PreconnectedSpace F]
   have hdiff : ∀ z, proj z = proj x → ∀ ρ : SmoothTwoForm IM M,
       MDifferentiableAt IM 𝓘(ℝ, ℝ) (G ρ) z := by
     intro z hz ρ
-    have h₁ := hE.mdifferentiableAt_horizontalLiftField (by simp) (hproj z) (hz ▸ hU₁)
-    have h₂ := hE.mdifferentiableAt_horizontalLiftField (by simp) (hproj z) (hz ▸ hU₂)
+    have h₁ := hE.mdifferentiableAt_horizontalLiftField_of_contMDiffAt (by simp) (hproj z)
+      (hz ▸ hU₁)
+    have h₂ := hE.mdifferentiableAt_horizontalLiftField_of_contMDiffAt (by simp) (hproj z)
+      (hz ▸ hU₂)
     exact ρ.mdifferentiableAt_apply_two h₁ h₂
   -- `g` is constant on the fibre over `proj x`: along vertical vectors, its two halves have the
   -- same derivative.

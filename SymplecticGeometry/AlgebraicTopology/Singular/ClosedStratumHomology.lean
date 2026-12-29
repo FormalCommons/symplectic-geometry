@@ -142,7 +142,7 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
         ((Klt).totalToExtendOfDToEqZero i
           (stratifiedChainsDoubleComplex_d_eq_zero p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) (by simp; omega))).f k ≫
-        (((Klt).X i).extendXIso (ComplexShape.embeddingDownNatAdd i)
+        (((Klt).X i).extendXIso (ComplexShape.embeddingDownAdd i)
           (by simp [← hj, add_comm])).hom ≫
         ((stratifiedChainsDoubleComplexXIso p (L.restrictPreimage (Iio t)) (dim t - 1)
           (h.restrictPreimage (IsLowerSet.Iio t)) i).hom ≫
@@ -153,7 +153,7 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
           (stratifiedChainsDoubleComplex_d_eq_zero (closedStratumPoint p)
             (L.restrictPreimage (Iic t)) (dim t) (h.restrictPreimage (IsLowerSet.Iic t))
             (by simp; omega))).f n ≫
-        (((Kle).X (i + 1)).extendXIso (ComplexShape.embeddingDownNatAdd (i + 1))
+        (((Kle).X (i + 1)).extendXIso (ComplexShape.embeddingDownAdd (i + 1))
           (by simp; omega)).hom ≫
         ((stratifiedChainsDoubleComplexXIso (closedStratumPoint p) (L.restrictPreimage (Iic t))
           (dim t) (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1)).hom ≫
@@ -298,8 +298,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
           (d' := dim t) (k := 0) (by simp [htd])) n ≫
         ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
             (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd 0)
-          (ComplexShape.embeddingDownNatAdd_f 0 _)).hom ≫
+          (ComplexShape.embeddingDownAdd 0)
+          (ComplexShape.embeddingDownAdd_f 0 _)).hom ≫
         (closedStratumHomologyIso p L h n (i + j) (by omega)).hom =
       ((-1 : ℤ) ^ (i + j)) •
         (homologyMap (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv j ≫

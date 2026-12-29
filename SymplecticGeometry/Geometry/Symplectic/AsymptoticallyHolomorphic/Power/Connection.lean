@@ -207,7 +207,7 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
   rw [powerConnection_def, AssociatedBundle.covariantDerivative_apply]
   congr 1
   ext v
-  rw [AssociatedBundle.connectionTerm_apply_apply, AssociatedBundle.localPotential_apply,
+  rw [AssociatedBundle.connectionTerm_apply_apply, PrincipalBundle.localPotential_apply,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff,
     RoughForm.mapCoeff_apply, ContinuousLinearEquiv.coe_coe,
     circleGroupLieAlgebraEquiv_symm_apply_eq_smul, smul_circleLieGeneratorModel,

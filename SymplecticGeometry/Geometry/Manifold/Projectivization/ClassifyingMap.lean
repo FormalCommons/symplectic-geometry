@@ -58,7 +58,7 @@ theorem exists_continuousMap_projectivization_pullback_eq_of_isManifold {N : ℕ
     (hN : finrank ℝ E ≤ 2 * N) (b : (TopCat.of M).integralCohomology 2) :
     ∃ F : C(M, ℙ ℂ (Fin (N + 1) → ℂ)),
       TopCat.singularCohomologyMap (TopCat.ofHom F) 2
-        (hyperplaneClass (Fin (N + 1) → ℂ)) = b := by
+        (integralHyperplaneClass (Fin (N + 1) → ℂ)) = b := by
   obtain ⟨W, _, _, _, -, ⟨e⟩, hcell⟩ :=
     SymplecticGeometry.exists_finite_cwComplex_homotopyEquiv_of_isManifold M I
   have hW : ∀ m, 2 * N < m → IsEmpty (cell (univ : Set W) m) := fun m hm ↦
