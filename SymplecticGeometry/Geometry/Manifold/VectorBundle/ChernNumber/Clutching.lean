@@ -279,24 +279,25 @@ private theorem outSection_boundaryCircle (i : ι) (ζ : Circle) :
 /-- The clutching section: the radial extension of `clutchingDet` times the determinant section of
 `Φ i` on the `i`-th open disc, and the determinant section of `Φout` elsewhere. -/
 private def clutchingSection (x : M) : DetBundle ℂ G E x :=
-  match h : Set.indexOf (fun i ↦ (φ i).openDisc) x with
+  match h : PEquiv.ofRelFun (fun x i ↦ x ∈ (φ i).openDisc) x with
   | some i => radialCoeff hφ hΦ hΦout i x •
       discSection Φ i ⟨x, (φ i).openDisc_subset_disc
-        (Set.mem_of_indexOf_eq_some (K := fun j ↦ (φ j).openDisc) h)⟩
+        (PEquiv.rel_of_ofRelFun_eq_some (r := fun x i ↦ x ∈ (φ i).openDisc) h)⟩
   | none => outSection Φout ⟨x, (mem_discComplement_iff φ).2 fun i hi ↦
-      Set.indexOf_eq_none_iff.1 h (mem_iUnion.2 ⟨i, hi⟩)⟩
+      PEquiv.ofRelFun_eq_none_iff.1 h i hi⟩
 
 private theorem clutchingSection_of_mem_discComplement {x : M} (hx : x ∈ discComplement φ) :
     clutchingSection hφ hΦ hΦout x = outSection Φout ⟨x, hx⟩ := by
   rw [clutchingSection]
   split
-  · next i h => exact absurd (Set.mem_of_indexOf_eq_some h) ((mem_discComplement_iff φ).1 hx i)
+  · next i h =>
+    exact absurd (PEquiv.rel_of_ofRelFun_eq_some h) ((mem_discComplement_iff φ).1 hx i)
   · rfl
 
 private theorem clutchingSection_of_mem_openDisc {i : ι} {x : M} (hx : x ∈ (φ i).openDisc) :
     clutchingSection hφ hΦ hΦout x = radialCoeff hφ hΦ hΦout i x •
       discSection Φ i ⟨x, (φ i).openDisc_subset_disc hx⟩ := by
-  have hi := Set.indexOf_of_mem (pairwise_disjoint_openDisc φ hφ) hx
+  have hi := (PEquiv.ofRelFun_mem_eq_some_iff (pairwise_disjoint_openDisc φ hφ)).2 hx
   rw [clutchingSection]
   split
   · next j h => obtain rfl := Option.some.inj (h.symm.trans hi); rfl

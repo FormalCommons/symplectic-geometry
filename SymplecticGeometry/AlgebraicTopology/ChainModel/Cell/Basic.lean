@@ -752,6 +752,10 @@ theorem id_idxIso (X : PLCell.{u}) : Iso.idxIso (𝟙 X) = OrderIso.refl X.Idx :
 theorem id_idxIso_apply (X : PLCell.{u}) (s : X.Idx) : Iso.idxIso (𝟙 X) s = s :=
   (rfl)
 
+/-- The inverse of the identity of a cell fixes every point. -/
+theorem inv_id_apply (X : PLCell.{u}) (x : X) : inv (𝟙 X) x = x :=
+  (ConcreteCategory.congr_hom IsIso.inv_id x).trans (ConcreteCategory.id_apply x)
+
 /-- The map of indices of a composite of isomorphisms of cells is the composite of their maps of
 indices. -/
 @[simp]
