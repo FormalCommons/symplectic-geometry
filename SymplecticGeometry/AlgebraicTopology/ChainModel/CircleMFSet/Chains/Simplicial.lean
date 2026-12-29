@@ -511,19 +511,6 @@ theorem simplicialPL_faceCoeff_stdSimplexOrientation {n : ℕ}
   congr 1
 
 open scoped TensorProduct in
-/-- The summands of equal generators of the equivariant chains of `simplicialPL hE` agree on the
-standard generators of the orientation modules. Unlike a rewrite along the equality, this needs
-no equality of the dimensions of the two cells by definition. -/
--- Unlike the rest of this file, this holds for `X` and `R` in any universes.
-theorem simplicialPL_chainsLof_tmul_stdSimplexOrientation_of_eq {X : Type*} [TopologicalSpace X]
-    [MulAction Circle X] {R : Type*} [CommRing R] {n : ℕ}
-    {g g' : ((simplicialPL hE).equivariantFamily X).Generator n} (h : g = g') (r : R) :
-    MFSet.Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      MFSet.Family.chainsLof R g' (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  subst h
-  rfl
-
-open scoped TensorProduct in
 /-- **The differential of the equivariant chains of `simplicialPL hE` on a generator.** For a
 generator of degree `n + 1` at an index `(m + 1, q)`, the differential sends `r` times the
 standard generator of its summand to the alternating sum, over the vertices `i`, of `r` times the

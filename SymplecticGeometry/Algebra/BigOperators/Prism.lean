@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Algebra.Module.Defs
 import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 import Mathlib.Tactic.Abel
+import TauCeti.Algebra.BigOperators.Fin
 
 /-!
 # The alternating sums of the prism operator
@@ -86,7 +86,7 @@ theorem sum_neg_one_pow_smul_sum_prism {n : ℕ} (A : Fin (n + 1) → Fin (n + 2
       ∑ i : Fin (n + 1), (-1 : ℤ) ^ (i : ℕ) • ∑ b : Fin n, (-1 : ℤ) ^ (b : ℕ) • S i b =
       F 0 - F (last _) := by
   have hF : ∑ j : Fin (n + 1), F j.castSucc - ∑ j : Fin (n + 1), F j.succ = F 0 - F (last _) := by
-    rw [sub_eq_sub_iff_add_eq_add, (sum_univ_castSucc F).symm.trans (sum_univ_succ F), add_comm]
+    rw [← Finset.sum_sub_distrib, sum_univ_castSucc_sub_succ]
   -- The faces of the `j`-th simplex, with its sign: the two faces `F`, and the side faces.
   have hj (j : Fin (n + 1)) :
       (-1 : ℤ) ^ (j : ℕ) • ∑ v : Fin (n + 2), (-1 : ℤ) ^ (v : ℕ) • A j v =
