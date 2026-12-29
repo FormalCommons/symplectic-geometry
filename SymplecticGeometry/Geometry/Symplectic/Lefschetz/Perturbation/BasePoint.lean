@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.GlobalTr
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.PeakQuotient
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.SeparatedNet
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Derivative.CriticalPoints
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # The correction of a section at a base point of a pencil
@@ -463,9 +464,7 @@ theorem eventually_exists_generalLinearGroup_smul_eq_modelDel_reading
     refine (injective_iff_map_eq_zero L).2 fun v hv ↦ ?_
     have h0 : (ℓ₀.prod ℓ₁) v = 0 := by
       simpa [L] using congr(((ContinuousLinearEquiv.finTwoArrow ℝ ℂ) $hv))
-    have := hk b hb v
-    rw [h0, norm_zero] at this
-    exact norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right this hη)
+    exact TauCeti.eq_zero_of_mul_norm_le_norm hη (hk b hb v) h0
   obtain ⟨g, hg⟩ := exists_generalLinearGroup_smul_eq_apply_complexToRealEuclidean hL hinj
   refine ⟨g, fun w ↦ (hg w).trans ?_⟩
   ext i

@@ -483,8 +483,7 @@ theorem isLocallyOrientable_of_invariant_section (k : Type w) [CommRing k] [Nont
     (s : ∀ I : Finset A, (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
       (TopCat.ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) ⊤)
     (hs : ∀ (I : Finset A) (z : TopCat.of (𝒜.regZeroSet I)),
-      (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj (𝒜.regZeroSetOrientationSheaf k I)))
+      (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I))
           ((TopologicalSpace.Opens.map (TopCat.ofHom (𝒜.regZeroSetFootprint I))).obj ⊤) z trivial
           (s I)) = ⊤) :
     𝒜.IsLocallyOrientable :=

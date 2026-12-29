@@ -96,6 +96,8 @@ product `SymplecticGeometry.orientationLineCrossEquiv`
 
 ## Main results
 
+* `SymplecticGeometry.orientationLineCrossKPresheafHom_app`: its components, as a composite of
+  morphisms.
 * `SymplecticGeometry.orientationLineCrossKPresheafHom_app_apply`: its value on a compact set.
 * `SymplecticGeometry.orientationLineCrossKPresheafHomOf_app_apply`: the value of the cross
   product along a support map on a compact set.
@@ -227,6 +229,19 @@ def orientationLineCrossKPresheafHom :
   naturality K K' h := by
     rw [Functor.comp_map, ← curry_natural_left, ← curry_natural_right]
     exact congrArg curry (orientationLineCrossKPresheafHomAppCompacts_naturality k F Y a h)
+
+/-- **The components of `orientationLineCrossKPresheafHom`**: at a compact set `K`, the curry of
+the map `L ⊗ Hₐ(Y, Y ∖ K; k) → H_(b+a)(F × Y, F × Y ∖ z(K); k)` that identifies `L = k ⊗ o_F`
+with `H_b(F, F ∖ {0}; k)` (Tau Ceti's `TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`),
+takes the cross product along `{0}` and `K`, and restricts from `{0} × K` to `z(K)`. -/
+theorem orientationLineCrossKPresheafHom_app (K : (Compacts (TopCat.of Y))ᵒᵖ) :
+    (orientationLineCrossKPresheafHom k F Y a).app K =
+      curry ((ModuleCat.ofHom (baseChangeOrientationModuleLocalHomologyEquiv k F).toLinearMap ▷
+          localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) (K.unop : Set Y) a) ≫
+        localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set Y) (finrank ℝ F) a ≫
+        localHomologyRestriction (ModuleCat.of k k)
+          (image_zeroSectionProd F (K.unop : Set Y)).subset (finrank ℝ F + a)) :=
+  (rfl)
 
 /-- **The value of `orientationLineCrossKPresheafHom` on a compact set `K`**: it sends a class
 `u ∈ Hₐ(Y, Y ∖ K; k)` to the map taking `l ∈ k ⊗ o_F` to the cross product along `{0}` and `K` of

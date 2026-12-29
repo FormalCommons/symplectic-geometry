@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import TauCeti.Analysis.Normed.Group.Basic
 
 /-!
 # A strict derivative bounded below on a cone separates nearby points
@@ -107,10 +108,8 @@ theorem exists_eq_of_infDist_le_of_apply_eq (hf : HasStrictFDerivAt f f' x₀) (
   obtain ⟨δ, hδ, U, hU, h⟩ :=
     hf.exists_mul_norm_sub_le_norm_sub_of_infDist_le hC hcC (half_lt_self hc)
   refine ⟨δ, hδ, U, hU, fun x hx y hy hxy hfxy ↦ ?_⟩
-  have := h x hx y hy hxy
-  rw [hfxy, sub_self, norm_zero] at this
-  exact sub_eq_zero.1 (norm_eq_zero.1
-    (le_antisymm (nonpos_of_mul_nonpos_right this (half_pos hc)) (norm_nonneg _)))
+  exact sub_eq_zero.1 (TauCeti.eq_zero_of_mul_norm_le_norm (half_pos hc) (h x hx y hy hxy)
+    (sub_eq_zero.2 hfxy))
 
 end HasStrictFDerivAt
 

@@ -179,16 +179,12 @@ private theorem germ_invariantPushforwardObjEquiv_map_eqToHom (I : Finset A)
     {V V' : Opens (TopCat.of (𝒜.footprint I))} (e : V = V')
     (t : (𝒜.chartOrientationSheaf k I).obj.obj (op V')) (z : 𝒜.regZeroSet I)
     (hz : z ∈ (Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) :
-    Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-        (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I))) _ z hz
+    Presheaf.germ (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)) _ z hz
       ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
         (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) V
         ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _
           ((𝒜.chartOrientationSheaf k I).obj.map (eqToHom e).op t))).val =
-      Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I))) _ z (e ▸ hz)
+      Presheaf.germ (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)) _ z (e ▸ hz)
         ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
           (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) V'
           ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app _ t)).val := by
@@ -334,15 +330,13 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso _
     (ofHom (ContinuousMap.subtypeVal
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSlice h)))
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k J)) z').hom).1
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k J) z').hom).1
   apply (ConcreteCategory.bijective_of_isIso ((Presheaf.stalkFunctor _ z').map
     ((sheafToPresheaf _ _).map
       (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceOrientationIso k h).hom))).1
   apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso _
     (ofHom (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetSliceFootprint h))
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-      (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetOrientationSheaf k I)) z').inv).1
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSetTwistedOrientationSheaf k I) z').inv).1
   -- the comparison of the boundary atlas on germs at `z'`
   -- `erw`: the germ in the goal is at `y`, which is the lemma's point `ofHom (subtypeVal _) z'`
   -- only after unfolding `z'`
@@ -386,12 +380,9 @@ theorem chartOrientationSheafBoundaryMap_restrictIso {I J : Finset A} (h : I ⊆
   have hS := ConcreteCategory.congr_hom
     (𝒜.regZeroSetSliceOrientationIso_hom_comp_regZeroSetOrientationSheafBoundaryMap_stalk k h z')
     ((Sheaf.stalkPullbackIso _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k J))
+      (𝒜.regZeroSetTwistedOrientationSheaf k J)
       (ofHom (𝒜.regZeroSetSliceBoundaryAtlasInclusion h) z')).hom
-      (Presheaf.germ (Sheaf.presheaf ((sheafCompose _ (ihom (ModuleCat.of k
-          (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J))) _ _ hx
+      (Presheaf.germ (Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k J)) _ _ hx
         ((𝒜.regZeroSetOrientationEquivariantStructure k J).invariantPushforwardObjEquiv
           (ofHom (𝒜.regZeroSetFootprint J)) (𝒜.regZeroSetFootprint_restrictAction J) _
           ((eqToHom (𝒜.chartOrientationSheaf_def k J)).hom.app _
