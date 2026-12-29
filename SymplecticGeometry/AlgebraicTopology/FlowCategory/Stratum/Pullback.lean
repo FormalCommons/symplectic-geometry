@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Map
+public import TauCeti.Order.Hom.Set
 import SymplecticGeometry.CategoryTheory.Monoidal.ListTensor
 
 /-!
@@ -75,21 +76,20 @@ theorem mem_strata_pullback_iff {s : Stratum t} :
 variable (t) in
 /-- The order isomorphism `Stratum.mapOrderIso f t` between the strata of `t` and those of
 `t.map f`, restricted to the strata of `W.pullback f` at `t` and those of `W` at `t.map f`. -/
-def strataPullbackOrderIso : (W.pullback f).strata empty t ≃o W.strata empty (t.map f) where
-  toEquiv := (Stratum.mapOrderIso f t).toEquiv.subtypeEquiv fun _ ↦ mem_strata_pullback_iff
-  map_rel_iff' := Stratum.map_le_map_iff
+def strataPullbackOrderIso : (W.pullback f).strata empty t ≃o W.strata empty (t.map f) :=
+  (Stratum.mapOrderIso f t).subtypeEquiv fun _ ↦ mem_strata_pullback_iff
 
 /-- The order isomorphism `strataPullbackOrderIso` sends a stratum `s` to `s.map f`. -/
 @[simp]
 lemma coe_strataPullbackOrderIso_apply (s : (W.pullback f).strata empty t) :
     (W.strataPullbackOrderIso f empty t s : Stratum (t.map f)) = s.val.map f :=
-  (rfl)
+  (OrderIso.subtypeEquiv_apply_coe _ _ s).trans (Stratum.mapOrderIso_apply ..)
 
 /-- The inverse of `strataPullbackOrderIso` sends a stratum `s` to `s.comap f`. -/
 @[simp]
 lemma coe_strataPullbackOrderIso_symm_apply (s : W.strata empty (t.map f)) :
     ((W.strataPullbackOrderIso f empty t).symm s : Stratum t) = s.val.comap f :=
-  (rfl)
+  (OrderIso.subtypeEquiv_symm_apply_coe _ _ s).trans (Stratum.mapOrderIso_symm_apply ..)
 
 /-- The product of the objects of `W.pullback f` over a list of triples is the product of the
 objects of `W` over the image of the list under `Triple.map f`. -/

@@ -330,16 +330,25 @@ theorem mem_regZeroSetSlice_iff_footprintMap_mem {I J : Finset A} (h : I ⊆ J)
         ∈ 𝒜.regLocus I :=
   ⟨fun hx ↦ (𝒜.mem_regLocusSlice.1 hx).snd, fun hx ↦ 𝒜.mem_regLocusSlice.2 ⟨_, hx⟩⟩
 
-/-- The part `W_IJ` of the regular zero set `Z_J` over `X_I^reg` is open in `Z_J`. -/
-theorem isOpen_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
-    IsOpen (𝒜.regZeroSetSlice h) := by
-  have hc : Continuous fun x : 𝒜.regZeroSet J ↦ 𝒜.footprintMap h
-      ⟨x.val, kuranishiZeroSet_mono _ (Finset.empty_subset I) J (𝒜.mem_regZeroSet.1 x.property)⟩ :=
+/-- On a subset `s` of `X_J^reg` that lies in the zero set `Z_IJ`, the slice of `X_J^reg` over
+`X_I^reg` is relatively open: there it is cut out by the open condition that the footprint
+`ψ_IJ` lie in `X_I^reg`. -/
+theorem isOpen_preimage_regLocusSlice {I J : Finset A} (h : I ⊆ J) {s : Set (𝒜.regLocus J)}
+    (hs : ∀ y ∈ s, (y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J) :
+    IsOpen (((↑) : s → 𝒜.regLocus J) ⁻¹' 𝒜.regLocusSlice h) := by
+  have hc : Continuous fun y : s ↦ 𝒜.footprintMap h ⟨(y : 𝒜.regLocus J), hs y y.property⟩ :=
     (𝒜.continuous_footprintMap h).comp
       ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _)
   convert (𝒜.isOpen_regLocus I).preimage hc using 1
-  ext x
-  exact 𝒜.mem_regZeroSetSlice_iff_footprintMap_mem h x
+  ext y
+  exact ⟨fun hy ↦ (𝒜.mem_regLocusSlice.1 hy).snd,
+    fun hy ↦ 𝒜.mem_regLocusSlice.2 ⟨hs y y.property, hy⟩⟩
+
+/-- The part `W_IJ` of the regular zero set `Z_J` over `X_I^reg` is open in `Z_J`. -/
+theorem isOpen_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) :
+    IsOpen (𝒜.regZeroSetSlice h) :=
+  𝒜.isOpen_preimage_regLocusSlice h fun _ hy ↦
+    kuranishiZeroSet_mono _ (Finset.empty_subset I) J (𝒜.mem_regZeroSet.1 hy)
 
 /-- The inclusion of the part `W_IJ` of the regular zero set `Z_J` into the slice
 `regLocusSlice h` of `X_J^reg` over `X_I^reg`. -/

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.EqToHom
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Basic
+public import TauCeti.Order.Hom.Set
 
 /-!
 # Isomorphisms of cells given by equalities, and faces of isomorphisms of cells
@@ -22,8 +23,8 @@ into the cells of a family at equal indices.
 An isomorphism of cells `f : X ⟶ Y` maps the closed stratum of `s` onto that of `f.idxIso s`, so
 it restricts to an isomorphism of faces `PLCell.Iso.face f s : X.face s ⟶ Y.face (f.idxIso s)`.
 Its map of points is that of `f`, and its map of indices is that of `f`, restricted to
-`Set.Iic s`. Its piecewise-linear homeomorphism is that of `f`, restricted to the closed strata
-by `OrderedTriangulation.PLHomeomorph.restrict`.
+`Set.Iic s` by Tau Ceti's `OrderIso.subtypeEquiv`. Its piecewise-linear homeomorphism is that of
+`f`, restricted to the closed strata by `OrderedTriangulation.PLHomeomorph.restrict`.
 
 Faces of isomorphisms are compatible with identities, inverses and composites
 (`PLCell.Iso.face_id`, `PLCell.Iso.face_inv`, `PLCell.Iso.face_comp`), with the face of the
@@ -127,16 +128,13 @@ points is that of `f`, and its map of indices is that of `f`, restricted to `Set
 def face (f : X ⟶ Y) (s : X.Idx) : X.face s ⟶ Y.face (Iso.idxIso f s) where
   toPLHomeomorph := f.toPLHomeomorph.restrict (X.subcomplex_le s) (X.preimage_Iic s)
     (Y.subcomplex_le _) (Y.preimage_Iic _) (toPLHomeomorph_apply_mem_preimage_Iic_iff f s)
-  idxIso :=
-    { toFun t := ⟨f.idxIso t.val, f.idxIso.monotone t.property⟩
-      invFun t := ⟨f.idxIso.symm t.val, f.idxIso.symm_apply_le.mpr t.property⟩
-      left_inv t := Subtype.ext (f.idxIso.symm_apply_apply t.val)
-      right_inv t := Subtype.ext (f.idxIso.apply_symm_apply t.val)
-      map_rel_iff' := f.idxIso.le_iff_le }
+  idxIso := f.idxIso.subtypeEquiv fun _ => f.idxIso.le_iff_le.symm
   -- The stratum of a point of a face is the stratum of the point in the cell.
   stratum_apply' x := Subtype.ext <|
-    (congrArg Y.stratum ((OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
-      (congrFun (coe_toPLHomeomorph f) x.val))).trans (f.stratum_apply x.val)
+    ((congrArg Y.stratum ((OrderedTriangulation.PLHomeomorph.coe_restrict_apply _ _ _ _ _ _ x).trans
+      (congrFun (coe_toPLHomeomorph f) x.val))).trans (f.stratum_apply x.val)).trans
+      (OrderIso.subtypeEquiv_apply_coe (p := (· ∈ Iic s)) (q := (· ∈ Iic (f.idxIso s))) _ _
+        ((X.face s).stratum x)).symm
 
 /-- The piecewise-linear homeomorphism of the face of an isomorphism of cells `f` at `s` is that
 of `f`, restricted to the closed strata of `s` and of `f.idxIso s`. -/
@@ -164,14 +162,14 @@ theorem inv_face_apply_coe (f : X ⟶ Y) (s : X.Idx) (y : Y.face (Iso.idxIso f s
 @[simp]
 theorem face_idxIso_apply_coe (f : X ⟶ Y) (s : X.Idx) (t : (X.face s).Idx) :
     (Iso.idxIso (face f s) t).val = Iso.idxIso f t.val :=
-  (rfl)
+  OrderIso.subtypeEquiv_apply_coe _ _ t
 
 /-- The inverse of the map of indices of the face of an isomorphism of cells maps an index to its
 image under the inverse of the map of indices of the isomorphism. -/
 @[simp]
 theorem face_idxIso_symm_apply_coe (f : X ⟶ Y) (s : X.Idx) (t : (Y.face (Iso.idxIso f s)).Idx) :
     ((Iso.idxIso (face f s)).symm t).val = (Iso.idxIso f).symm t.val :=
-  (rfl)
+  OrderIso.subtypeEquiv_symm_apply_coe _ _ t
 
 /-- The face of the identity of `X` at `s` is the isomorphism `eqToHom` from the face of `X` at
 `s` to that at `(𝟙 X).idxIso s`, which is `s`. -/

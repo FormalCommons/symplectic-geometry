@@ -308,7 +308,7 @@ theorem contMDiff_flowHamiltonianVectorFieldDeriv (σ : JHSimplex ω n) (c₀ ċ
     refine ((Bundle.contMDiff_zeroSection ℝ (TangentSpace I : M → Type _)).comp
       contMDiff_snd).congr fun p ↦ ?_
     rw [flowHamiltonianVectorFieldDeriv_def, fderivWithin_zero_of_notMem_closure
-      (by rwa [isClosed_orderPolytope.closure_eq])]
+      (by rwa [isCompact_orderPolytope.isClosed.closure_eq])]
     -- The zero section at `p.2` is the zero of `TangentSpace I p.2`, a synonym of `E`.
     rfl
   rintro ⟨z₀, q₀⟩

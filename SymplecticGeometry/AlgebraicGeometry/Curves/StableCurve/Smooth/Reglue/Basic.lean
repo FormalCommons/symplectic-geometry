@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Basic
 public import SymplecticGeometry.Topology.Constructions.Subtype
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -335,6 +335,17 @@ theorem eventually_reglueCrossRatios_mem_moduliSet (hC : C.IsStable)
   filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
     (C.eventually_branchCrossRatios_mem_moduliSet y hy hZ hC hdet)] with p hp
   rwa [reglueCrossRatios_def]
+
+omit [Fintype K] [Fintype M] in
+variable (Z) in
+/-- At `x₀ j = y (inr (inr j))`, the coordinates of the marks of `C.bubbleNode f` for regluing,
+`![1, 1]` at the new mark `none` and `C.reglueMarks y x₀ l` at `some l`, are the coordinates
+`C.bubbleNodeVec f Z (fun l ↦ y (inr l))` of its marks. -/
+theorem elim_reglueMarks_self (f : C.Flag) :
+    (fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y fun j ↦ y (.inr (.inr j)))) =
+      fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o) := by
+  rw [reglueMarks_self]
+  exact funext fun o ↦ (bubbleNodeVec_inr f Z _ o).symm
 
 include hy hZ in
 /-- **Near `((0, 0), x₀)` the cross ratios of the regluing are those of the marks.** Let `C` be
@@ -1300,10 +1311,8 @@ theorem reglueBubbleCrossRatios_zero_eq_crossRatios_bubbleNode (g : C.Flag)
     cases o <;> rfl
   have hv : (fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y x)) =
       fun o ↦ C.bubbleNodeVec g Z (fun l ↦ Y (.inr l)) (.inr o) := by
-    funext o
-    rcases o with _ | l
-    · rw [Option.elim_none, bubbleNodeVec_inr_none]
-    · rw [Option.elim_some, bubbleNodeVec_inr_some, hm]
+    rw [hm]
+    exact funext fun o ↦ (bubbleNodeVec_inr g Z _ o).symm
   rw [reglueBubbleCrossRatios_def, hσ, hτ, hv,
     (C.bubbleNode g).branchCrossRatios_zero_eq_crossRatios _
       (C.eq_of_det_bubbleNodeVec_eq_zero g Z Y hx hYZ) (fun e ↦ bubbleNodeVec_inl g Z _ e)]

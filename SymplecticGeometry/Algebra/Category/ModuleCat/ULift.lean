@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import TauCeti.Algebra.Category.ModuleCat.ULift
 import Mathlib.Algebra.Category.Grp.Ulift
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 
@@ -21,7 +22,8 @@ Tau Ceti's `ModuleCat.uliftFunctor_preservesLimitsOfSize` and
 `ModuleCat.uliftFunctor_preservesFilteredColimitsOfSize`.
 
 Lifting the module `ULift.{v} R` by the universe `u` gives `ULift.{max v u} R`, by unwrapping
-twice and wrapping once: `ModuleCat.uliftFunctorObjULiftIso`, which sends
+twice and wrapping once: `ModuleCat.uliftFunctorObjULiftIso`, the component at `R` of Tau Ceti's
+natural isomorphism `ModuleCat.uliftFunctorCompIso`, which sends
 `ULift.up (ULift.up r)` to `ULift.up r`. With `R = ℤ`, it changes the coefficients of a homology
 group computed in a lower universe to the coefficients `ULift ℤ` of the larger one.
 -/
@@ -46,29 +48,30 @@ instance uliftFunctor_preservesColimitsOfSize :
     preservesColimitsOfShape_of_reflects_of_preserves _ (forget₂ _ AddCommGrpCat)
 
 /-- The universe lift of the module `ULift.{v} R` is the module `ULift.{max v u} R`: the
-isomorphism that unwraps twice and wraps once. -/
+isomorphism that unwraps twice and wraps once, the component at `R` of Tau Ceti's
+`ModuleCat.uliftFunctorCompIso`. -/
 def uliftFunctorObjULiftIso :
     (uliftFunctor.{u} R).obj (of R (ULift.{v} R)) ≅ of R (ULift.{max v u} R) :=
-  ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans ULift.moduleEquiv.symm).toModuleIso
+  (uliftFunctorCompIso.{w, w, v, u} (R := R)).app (of R R)
 
 /-- The definition of `ModuleCat.uliftFunctorObjULiftIso`. -/
 lemma uliftFunctorObjULiftIso_def :
     uliftFunctorObjULiftIso.{w, v, u} R =
-      ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans ULift.moduleEquiv.symm).toModuleIso :=
+      (uliftFunctorCompIso.{w, w, v, u} (R := R)).app (of R R) :=
   (rfl)
 
 /-- `ModuleCat.uliftFunctorObjULiftIso` sends `ULift.up (ULift.up r)` to `ULift.up r`. -/
 @[simp]
 lemma uliftFunctorObjULiftIso_hom_apply (r : R) :
     (uliftFunctorObjULiftIso.{w, v, u} R).hom (ULift.up (ULift.up r)) = ULift.up r :=
-  (rfl)
+  uliftFunctorCompIso_hom_app_apply (of R R) (ULift.up (ULift.up r))
 
 /-- The inverse of `ModuleCat.uliftFunctorObjULiftIso` sends `ULift.up r` to
 `ULift.up (ULift.up r)`. -/
 @[simp]
 lemma uliftFunctorObjULiftIso_inv_apply (r : R) :
     (uliftFunctorObjULiftIso.{w, v, u} R).inv (ULift.up r) = ULift.up (ULift.up r) :=
-  (rfl)
+  uliftFunctorCompIso_inv_app_apply (of R R) (ULift.up r)
 
 end ModuleCat
 

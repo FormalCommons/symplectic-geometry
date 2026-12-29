@@ -68,7 +68,7 @@ The components are treated one at a time: the theorem for one component is appli
 subsequence found for the earlier ones, with a gap of the trees below its threshold and below
 `θ b₀`, for the limit point `b₀` of the simplex that the theorem gives before the gap is chosen,
 and the earlier conclusions pass to the new subsequence. As there are finitely many components,
-one subsequence serves all (`TauCeti.extraction_forall_mem_finset`).
+one subsequence serves all (`TauCeti.extraction_forall_of_finite`).
 
 Nothing is merged here: a child whose point on its parent tends to a bubbling point of the parent,
 or to the limit of the point of a sibling, is recorded as it is; a later step merges such
@@ -214,10 +214,10 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
       ((x (φ₀ ν)).domain.flagPointToward (f₀ ν ab.1) (f₀ ν ab.2))) fun _ _ _ ↦ mem_univ _
   choose ζ _ hζ using fun ab ↦ hζ ab (mem_univ ab)
   -- Every component along one further subsequence `ψ`, treating them one at a time.
-  obtain ⟨ψ, hψ, hQ⟩ := extraction_forall_mem_finset (s := Finset.univ)
+  obtain ⟨ψ, hψ, hQ⟩ := extraction_forall_of_finite
     (P := fun a ψ ↦ ∃ η, 0 < η ∧ η ≤ η₀ ∧ ∃ L : SphereBubbleTreeLimit e δ η
       (fun ν ↦ x (φ₀ (χ (ψ ν)))) (fun ν ↦ f₀ (χ (ψ ν)) a) (fun ν ↦ G (χ (ψ ν)) a), η ≤ θ L.b₀)
-    (fun a _ ψ _ ↦ by
+    (fun a ψ _ ↦ by
       -- The limit point `b₀` of the simplex is known before the gap is chosen, so the gap can
       -- be taken below `θ b₀`.
       obtain ⟨b₀, _, _, _, _, _, _, η₁, hη₁, h⟩ := H (γx := fun _ ↦ γx) (γy := fun _ ↦ γy)
@@ -228,9 +228,9 @@ theorem exists_pos_forall_exists_strictMono_parent_eq_nonempty_sphereBubbleTreeL
       obtain ⟨χ', hχ', L, hLb, -⟩ := h hpos (min_le_right _ _)
       exact ⟨χ', hχ', _, hpos, (min_le_left _ _).trans (min_le_left _ _), L,
         hLb.symm ▸ (min_le_left _ _).trans (min_le_right _ _)⟩)
-    fun _ _ _ _ hχ' ⟨η, hη, hηη₀, L, hL⟩ ↦
+    fun _ _ _ hχ' ⟨η, hη, hηη₀, L, hL⟩ ↦
       ⟨η, hη, hηη₀, L.compStrictMono hχ', by rwa [SphereBubbleTreeLimit.compStrictMono_b₀]⟩
-  choose η hη hηη₀ hQ using fun a ↦ hQ a (Finset.mem_univ a)
+  choose η hη hηη₀ hQ using hQ
   -- No component bubbles at `∞`: its readings have energy less than `δ / 2` on the unit ball of
   -- the chart at `∞`, while every bubbling point carries a mass of at least `δ`.
   have hinfty (a : Fin k) : ∃ L : SphereBubbleTreeLimit e δ (η a) (fun ν ↦ x (φ₀ (χ (ψ ν))))
