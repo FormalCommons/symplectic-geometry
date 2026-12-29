@@ -65,7 +65,7 @@ the Riemann sphere, the ordered automorphism group is then trivial.
   `Diffeomorph.finite_fixingSubgroup_iff_two_lt_encard` and
   `Diffeomorph.finite_fixingSubgroup_iff_nonempty`, and
   `TauCeti.NodalGluing.isStable_dualGraph_iff`, with the genus `0` of the Riemann sphere
-  (`TauCeti.surfaceGenus_onePoint_complex`) and the genus `1` of a torus
+  (`TauCeti.RiemannSurface.surfaceGenus_onePoint_complex`) and the genus `1` of a torus
   (`Submodule.surfaceGenus_orbitRelQuotient`).
 
 ## References
@@ -214,7 +214,7 @@ theorem finite_ordered_iff_isStable_dualGraph [Fintype ι] [DecidableEq ι] [Fin
   have hfin := m.finite_specialPoints i
   rcases h i with ⟨⟨e⟩⟩ | ⟨L, _, _, ⟨e⟩⟩
   · rw [e.finite_fixingSubgroup_iff_two_lt_encard hn,
-      e.toHomeomorph.toHomotopyEquiv.surfaceGenus_eq, surfaceGenus_onePoint_complex,
+      e.toHomeomorph.toHomotopyEquiv.surfaceGenus_eq, RiemannSurface.surfaceGenus_onePoint_complex,
       ← hfin.cast_ncard_eq, Nat.ofNat_lt_cast]
     push_cast
     omega
