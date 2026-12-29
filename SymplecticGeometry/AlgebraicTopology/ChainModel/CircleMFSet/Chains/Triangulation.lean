@@ -50,8 +50,11 @@ of the inclusions `SymplecticGeometry.CircleMFSet.triangulationCylinderι₀` an
 on the copy of the cell, with face shift `0`; along `s × Δ¹` the compatibility is
 `SymplecticGeometry.CircleMFSet.EquivariantCellMap.cylinderLift_faceAt`; and at `σ × {1}` it is the
 definition of the map along the assignment, since the inclusion of the end `1` is the identity on
-cells. The chain map along the assignment
-(`SymplecticGeometry.CircleMFSet.chainsToSimplicialPL`, an instance of
+cells. The proof at the end `0` follows the one in
+`SymplecticGeometry.MFSet.cellMapFamilyCylinderData`, and the isomorphisms of total cells of the
+two inclusions are handled as in `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward_id`.
+The chain map along the assignment (`SymplecticGeometry.CircleMFSet.chainsToSimplicialPL`, an
+instance of
 `SymplecticGeometry.MFSet.Family.chainsAlong`) goes from the equivariant chains of `Y` to those of
 `simplicialPL`. For a morphism `h` from the cylinder to `Y` that restricts to the identity at the
 end `0`, the cylinder homotopy of these data
@@ -462,9 +465,9 @@ theorem chainsPushforward_equivariantFamilyCylinderData_ψ₁ :
 `CircleMFSet.simplicialPL Y.hasPrincipalOrbitBundle`**, over a commutative ring `R`: the chain map
 along the assignment `CircleMFSet.simplicialPLAssignment τ hτ`
 (`SymplecticGeometry.MFSet.Family.chainsAlong`) of the map of families of equivariant maps
-`CircleMFSet.equivariantFamilyHomAlong τ hτ X`. A generator over an index `i` goes to the sum, over
-the top simplices `σ` of the triangulation of `τ.cell i`, of the coefficients of the fundamental
-chain times the restrictions of the lift to the cylinder at `σ × {1}`. It is the circle form of
+`CircleMFSet.equivariantFamilyHomAlong τ hτ X`. It sends a generator over an index `i` to the
+image of the fundamental chain of the triangulation of `τ.cell i` under the map along the
+assignment (`CircleMFSet.chainsToSimplicialPL_f_chainsLof_tmul`). It is the circle form of
 `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`, the chain map of
 [Pardon2016, Lemma 8.7.7], as in the proof of [Pardon2016, Lemma 8.7.10]. -/
 def chainsToSimplicialPL :
@@ -501,7 +504,8 @@ identity. It is the cylinder homotopy
 `CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`. Such an
 `h` exists when `Y` is saturated
 (`CircleMFSet.IsSaturated.exists_triangulationCylinder_retraction`); the homotopy does not ask
-for saturation. This is the homotopy of Pardon's proof of [Pardon2016, Lemma 8.7.10]. -/
+for saturation. It plays the part, for the circle MF-sets of this library, of the homotopy given
+by the cylinder in Pardon's proof of [Pardon2016, Lemma 8.7.10]. -/
 def chainsToSimplicialPLHomotopy {h : triangulationCylinder τ hτ ⟶ Y}
     (hh : triangulationCylinderι₀ τ hτ ≫ h = 𝟙 Y) :
     Homotopy
