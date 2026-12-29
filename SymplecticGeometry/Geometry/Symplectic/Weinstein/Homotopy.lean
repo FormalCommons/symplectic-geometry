@@ -1008,9 +1008,11 @@ theorem IsWeinsteinStructure.exists_isWeinsteinHomotopy_of_locallyFinite
     (hW.isCompleteVectorField.subset_of_forall_isMIntegralCurve
       (hW.contMDiff_field.of_le (by simp)) zero_le_one (hXU j))
   -- The index of the model at each point.
-  set c : M → Option ι := Set.indexOf K
-  have hc_of_mem {i : ι} {x : M} (hx : x ∈ K i) : c x = some i := Set.indexOf_of_mem hKd hx
-  have hc_of_notMem {x : M} (hx : x ∉ ⋃ i, K i) : c x = none := Set.indexOf_of_notMem hx
+  set c : M → Option ι := PEquiv.ofRelFun fun x i ↦ x ∈ K i
+  have hc_of_mem {i : ι} {x : M} (hx : x ∈ K i) : c x = some i :=
+    (PEquiv.ofRelFun_mem_eq_some_iff hKd).2 hx
+  have hc_of_notMem {x : M} (hx : x ∉ ⋃ i, K i) : c x = none :=
+    PEquiv.ofRelFun_eq_none_iff.2 fun i hi ↦ hx (mem_iUnion.2 ⟨i, hi⟩)
   -- Near each point, the glued family is one of the models, since `K` is locally finite.
   have hloc (x : M) : ∃ o, ∀ᶠ y in 𝓝 x, ∀ t,
       Y (c y) t y = Y o t y ∧ G (c y) t y = G o t y := by

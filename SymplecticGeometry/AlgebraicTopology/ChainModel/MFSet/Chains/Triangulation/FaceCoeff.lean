@@ -32,9 +32,10 @@ compatibility `a.faceIso_iso` of `a` with faces and through
 `SymplecticGeometry.PLCell.cylinderFaceAtOneIso_face_comp_stdSimplexFaceIso`, along which the
 standard generators correspond
 (`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation`,
-`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`). The
-same steps, for the assignment by dimension and in the cylinder MF-set, are those of
-`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cylinderGenerator_atOne`.
+`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`). In the
+cylinder MF-set of `a`, the face of the cylinder on `τ.cell i` at `σ × {1}` is read on the same
+transported standard orientation of `σ`
+(`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atOne`).
 
 The file also compares the orientations of a simplex `ρ` in the face of `τ.cell i` at `s` and of
 its image `ρ'` in `τ.cell (Y.faceIdx i s)` under `τ.faceIso i s`
