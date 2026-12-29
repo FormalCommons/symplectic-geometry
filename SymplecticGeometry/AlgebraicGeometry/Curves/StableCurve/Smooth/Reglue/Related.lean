@@ -174,7 +174,7 @@ theorem regluePlumbingRel_mulVec_vecCons_div
       ((Z ((serreGraph C.data).rev e) * !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ
         ![τ e.1 / ((adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
           (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1), 1]) := by
-  -- In the coordinate of `e.rev`, the point `w'` is `det (Z e.rev) • ![τ e.1 / u, 1]`.
+  -- In the coordinate of `e.rev`, the second point is `det (Z e.rev) • ![τ e.1 / u, 1]`.
   rw [C.regluePlumbingRel_iff, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec,
     det_mul_fin_two_of_one_zero_one]
   generalize adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w = a at hP hT ⊢
