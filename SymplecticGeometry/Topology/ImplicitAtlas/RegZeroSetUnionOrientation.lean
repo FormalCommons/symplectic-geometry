@@ -42,7 +42,7 @@ sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero sets, equivariantly fo
   `isHom_regZeroSetInlTwistedOrientationIso_hom`.
 
 The same holds for `Sum.inr` and `𝒜₂`, with names containing `Inr`. The file follows
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabelOrientation`, which does the same for
+`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation`, which does the same for
 a relabelling of the index set along a homeomorphism of the regular loci.
 
 ## References
