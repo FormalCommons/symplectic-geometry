@@ -903,9 +903,11 @@ them fails.
      point and `isZero_localHomology_of_isCompact_deformationSpace`). Its
      stalks are acyclic, so it is acyclic on $W^+$
      (`IsHomotopyKSheaf.acyclic_of_forall_acyclic_singleton`).
-   - `isIso_localHomologyMap_deformationSpacePos`: for every $K\subseteq X$
-     the inclusion $(D^+,D^+\setminus Z_K)\to(D_{(I,J,B)},D_{(I,J,B)}\setminus
-     Z_K)$ is an isomorphism on singular homology with any coefficients.
+   - `isIso_localHomologyMap_deformationSpacePos`: for every closed
+     $T\subseteq D_{(I,J,B)}$, such as $Z_K$ for a closed $K\subseteq X$,
+     the inclusion $(D^+,D^+\setminus T)\to(D_{(I,J,B)},D_{(I,J,B)}\setminus
+     T)$ is an isomorphism on singular homology with coefficients in any
+     module. Below, $T=Z_K$.
      The third term of the triple $(D,D^+\cup(D\setminus Z_K),D\setminus
      Z_K)$ is the local homology along $W=Z_K\setminus D^+$, which vanishes
      by the second point. Its second term is that of $(D^+,D^+\setminus Z_K)$

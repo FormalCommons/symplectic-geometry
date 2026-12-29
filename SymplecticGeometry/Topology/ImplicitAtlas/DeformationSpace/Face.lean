@@ -7,7 +7,11 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Chart
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Quadrant
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChain.OnePoint
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import TauCeti.Topology.ImplicitAtlas.DeformationSpace.LocalHomology
 
 /-!
 # Local homology of a deformation space along its faces
@@ -34,6 +38,19 @@ follows the proof of Tau Ceti's
 
 The hypothesis `I ⊆ J` cannot be dropped: a parameter `t_α` with `α ∈ I ∖ J` vanishes at every
 point, while `D_(I,J,B) = D_(I ∩ J,J,B)` has points off its faces.
+
+With coefficients in a module, the vanishing extends to every closed subset `W` of the union of
+the faces, compact or not (`isZero_localHomology_deformationSpace_of_subset_face`): local homology
+of `D_(I,J,B)` along compact sets is bounded above
+(`TauCeti.ImplicitAtlasWithBoundary.isZero_localHomology_of_isCompact_deformationSpace`), so the
+pointwise vanishing gives the vanishing along `W`
+(`SymplecticGeometry.isZero_localHomology_of_isClosed_of_isZero_singleton`). Hence the open part
+`D⁺` of `D_(I,J,B)` where every `t_α`, `α ∈ I`, is positive
+(`TauCeti.ImplicitAtlas.Core.deformationSpacePos`) computes the local homology of `D_(I,J,B)`
+along every closed set `T`: the inclusion `(D⁺, D⁺ ∖ T) ⟶ (D_(I,J,B), D_(I,J,B) ∖ T)` is an
+isomorphism on homology (`isIso_localHomologyMap_deformationSpacePos`), since `T ∖ D⁺` is a closed
+subset of the faces (`TauCeti.isIso_localHomologyMap_of_isZero_diff_range`). This applies to the
+supports `Z_K` of closed sets `K ⊆ X`, which are closed.
 
 ## References
 
@@ -78,6 +95,51 @@ theorem isZero_localHomology_deformationSpace_singleton_of_param_eq_zero (hIJ : 
       (j := ⟨α, hα⟩) ?_ k
     rw [hφ]
     exact hp
+
+section Module
+
+variable {Λ : Type u} [Ring Λ] (N : ModuleCat.{u} Λ)
+
+/-- **Local homology of a deformation space vanishes along closed subsets of its faces.** For an
+implicit atlas with boundary and `I ⊆ J ⊆ B`, let `W` be a closed subset of the deformation space
+`D_(I,J,B)`, compact or not, at each point of which some parameter `t_α`, `α ∈ I`, vanishes. Then
+the local homology `Hₖ(D_(I,J,B), D_(I,J,B) ∖ W)` with coefficients in a module `N` vanishes in
+every degree `k`. -/
+theorem isZero_localHomology_deformationSpace_of_subset_face (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {W : Set (𝒜.deformationSpace I hJB)} (hW : IsClosed W)
+    (hWI : ∀ p ∈ W, ∃ α : I, p.val.2.1 ⟨α, hJB (hIJ α.property)⟩ = 0) (k : ℕ) :
+    IsZero (localHomology N W k) :=
+  SymplecticGeometry.isZero_localHomology_of_isClosed_of_isZero_singleton N hW
+    (fun p hp k ↦ by
+      obtain ⟨α, hα⟩ := hWI p hp
+      exact isZero_localHomology_deformationSpace_singleton_of_param_eq_zero N hIJ hJB α.property
+        hα k)
+    (fun _ hK _ hk ↦ isZero_localHomology_of_isCompact_deformationSpace N hJB
+      (Int.self_le_toNat _) hK hk) k
+
+/-- **The positive part of a deformation space computes its local homology along closed sets.**
+For an implicit atlas with boundary and `I ⊆ J ⊆ B`, let `D⁺` be the open part of the deformation
+space `D_(I,J,B)` where every parameter `t_α`, `α ∈ I`, is positive, and `T` a closed subset of
+`D_(I,J,B)`. Then the inclusion of pairs `(D⁺, D⁺ ∖ T) ⟶ (D_(I,J,B), D_(I,J,B) ∖ T)` is an
+isomorphism on singular homology with coefficients in a module `N`, in every degree. This applies
+to the support `Z_K` of every closed `K ⊆ X`
+(`TauCeti.ImplicitAtlas.Core.isClosed_deformationSupport`). -/
+theorem isIso_localHomologyMap_deformationSpacePos (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {T : Set (𝒜.deformationSpace I hJB)} (hT : IsClosed T) (k : ℕ) :
+    IsIso (localHomologyMap N (ContinuousMap.subtypeVal (𝒜.deformationSpacePos hIJ hJB))
+      (T := T) subset_rfl k) := by
+  have hD := 𝒜.isOpen_deformationSpacePos hIJ hJB
+  -- the part of `T` outside `D⁺` is a closed subset of the faces
+  have hW (k : ℕ) : IsZero (localHomology N (T \ range (ContinuousMap.subtypeVal
+      (𝒜.deformationSpacePos hIJ hJB))) k) := by
+    rw [show range (ContinuousMap.subtypeVal (𝒜.deformationSpacePos hIJ hJB)) =
+        𝒜.deformationSpacePos hIJ hJB by ext; simp]
+    exact isZero_localHomology_deformationSpace_of_subset_face N hIJ hJB
+      (hT.sdiff hD) (fun p hp ↦ ImplicitAtlas.Core.notMem_deformationSpacePos_iff.1 hp.2) k
+  exact isIso_localHomologyMap_of_isZero_diff_range N _ hD.isOpenEmbedding_subtypeVal rfl hT k
+    (hW k) (hW (k + 1))
+
+end Module
 
 end TauCeti.ImplicitAtlasWithBoundary
 
