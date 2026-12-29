@@ -24,15 +24,11 @@ for these two functions, up to functions that agree with them near `x` within `s
 The continuity of `B` and of `g` keeps `f y` in the source of the chart for `y` near `x`
 (`eventually_mem_uniqueCoordLocus_of_continuousWithinAt`, `StableCurve/ProjOpen.lean`), since
 `g x` is finite, and then `contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart` applies.
-The first step holds for any map into `Moduli (Option L)` and any triple `t`: it stays in the
-source of `fibreCoordChart h t` near a point where it lies there, as soon as its base point and
-its value at `t.snocNone` are continuous
-(`eventually_mem_fibreCoordChart_source_of_continuousWithinAt`).
+The first step holds for any map into `Moduli (Option L)` and any triple `t`, and is
+`eventually_mem_fibreCoordChart_source_of_continuousWithinAt` (`Smooth/UniversalCurve/Basic.lean`).
 
-## Main results
+## Main result
 
-* `SymplecticGeometry.StableCurve.eventually_mem_fibreCoordChart_source_of_continuousWithinAt`:
-  a map stays in the source of a product chart near a point of it.
 * `SymplecticGeometry.StableCurve.contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart`:
   the criterion above.
 -/
@@ -45,21 +41,6 @@ open scoped Manifold ContDiff
 namespace SymplecticGeometry.StableCurve
 
 open scoped Moduli
-
-/-- **A map stays in the source of the product chart near a point of it.** If `f x` lies in the
-source of `fibreCoordChart h t`, and the projection `proj h ∘ f` and the value of `f` at the
-quadruple `some (t 0), some (t 1), some (t 2), none` are continuous within `s` at `x`, then near
-`x` within `s`, `f` takes its values in that source. -/
-theorem eventually_mem_fibreCoordChart_source_of_continuousWithinAt {L : Type*} [Fintype L]
-    (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L) {X : Type*} [TopologicalSpace X]
-    {f : X → Moduli (Option L)} {s : Set X} {x : X} (hx : f x ∈ (fibreCoordChart h t).source)
-    (hp : ContinuousWithinAt (proj h ∘ f) s x)
-    (hc : ContinuousWithinAt (fun y ↦ (f y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) s x) :
-    ∀ᶠ y in 𝓝[s] x, f y ∈ (fibreCoordChart h t).source := by
-  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1 hx
-  filter_upwards [eventually_mem_uniqueCoordLocus_of_continuousWithinAt t h huniq hp hc,
-    hc.eventually_ne hfin] with y hy1 hy2
-  exact (mem_fibreCoordChart_source_iff h t).2 ⟨hy1, hy2⟩
 
 variable {L : Type*} [Fintype L] [hL : Fact (3 ≤ Fintype.card L)]
 
