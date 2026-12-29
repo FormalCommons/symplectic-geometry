@@ -69,12 +69,16 @@ lemma hasDesc_of_isTruncGE [e.IsTruncGE] (φ : L ⟶ K.restriction e) : e.HasDes
 
 variable [e.IsRelIff]
 
+variable {e} in
+/-- `HasDesc` is stable under postcomposition with the restriction of a chain map `K ⟶ K'`. -/
 lemma HasDesc.comp {φ : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (β : K ⟶ K') :
     e.HasDesc (φ ≫ restrictionMap β e) := by
   intro j hj k' hjk'
   simp only [HomologicalComplex.comp_f, restrictionMap_f, assoc, β.comm]
   rw [reassoc_of% (hφ j hj k' hjk'), zero_comp]
 
+variable {e} in
+/-- `HasDesc` is stable under precomposition with a chain map `L' ⟶ L`. -/
 lemma HasDesc.precomp {φ : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (α : L' ⟶ L) :
     e.HasDesc (α ≫ φ) := by
   intro j hj k' hjk'
@@ -187,7 +191,7 @@ lemma eq_descExtend_iff (ψ : L.extend e ⟶ K) :
 `α ≫ φ`. -/
 @[reassoc]
 lemma extendMap_comp_descExtend (α : L' ⟶ L) :
-    extendMap α e ≫ e.descExtend φ hφ = e.descExtend (α ≫ φ) (hφ.precomp e α) := by
+    extendMap α e ≫ e.descExtend φ hφ = e.descExtend (α ≫ φ) (hφ.precomp α) := by
   refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
   simp [extendMap_f α e rfl, e.descExtend_f _ _ rfl]
 
@@ -195,7 +199,7 @@ lemma extendMap_comp_descExtend (α : L' ⟶ L) :
 `φ ≫ restrictionMap β e`. -/
 @[reassoc]
 lemma descExtend_comp (β : K ⟶ K') :
-    e.descExtend φ hφ ≫ β = e.descExtend (φ ≫ restrictionMap β e) (hφ.comp e β) := by
+    e.descExtend φ hφ ≫ β = e.descExtend (φ ≫ restrictionMap β e) (hφ.comp β) := by
   refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
   simp [e.descExtend_f _ _ rfl, restrictionXIso]
 
