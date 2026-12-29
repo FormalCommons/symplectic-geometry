@@ -31,24 +31,32 @@ sheaves of the two regular loci and of the two regular zero sets, equivariantly:
   sheaf of `X_I^reg`, by `SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq`; it is
   equivariant for the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` on the left and of
   `MulEquiv.piFinsetMap Γ f I g` on the right (`isHom_regLocusRelabelOrientationIso_hom`);
-* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetRelabelOrientationIso`: the restriction
-  `regZeroSetOrientationSheaf` of the orientation sheaf of the relabelling to its regular zero
-  set `Z_I` is the pullback, along the homeomorphism `e_I : Z_I → Z_(f I)` of
-  `regZeroSetRelabelHomeomorph`, of that of `𝒜` at `f I`: the restriction of the isomorphism
-  above, followed by the identification `TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks
-  around the square of `e_I` and the inclusions;
-* `isHom_regZeroSetRelabelOrientationIso_hom`: it is equivariant, from the restriction to `Z_I` of
-  `regLocusOrientationSheafEquivariantStructure` of the relabelling to the pullback along `e_I` of
-  the restriction to `Z_(f I)` of that of `𝒜`, restricted along `MulEquiv.piFinsetMap Γ f I`;
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetRelabelOrientationIso`: the pullback, along the
+  homeomorphism `e_I : Z_I → Z_(f I)` of `regZeroSetRelabelHomeomorph`, of the restriction
+  `regZeroSetOrientationSheaf` to `Z_(f I)` of the orientation sheaf of `𝒜` at `f I` is the
+  restriction of that of the relabelling to its regular zero set `Z_I`: the identification
+  `TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks around the square of `e_I` and the
+  inclusions, followed by the restriction of the isomorphism above;
+* `isHom_regZeroSetRelabelOrientationIso_hom`: it is equivariant, from the pullback along `e_I` of
+  the restriction to `Z_(f I)` of `regLocusOrientationSheafEquivariantStructure` of `𝒜`,
+  restricted along `MulEquiv.piFinsetMap Γ f I`, to the restriction to `Z_I` of that of the
+  relabelling;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetRelabelTwistedOrientationIso`: the same comparison
   for the twisted sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of `regZeroSetOrientationEquivariantStructure`:
-  the isomorphism above inside the twist, the relabelling
+  the move of the twist past the pullback along `e_I`, the relabelling
   `Representation.orientationPiFinsetMap` of the orientation lines on the twisting line, and the
-  move of the twist past the pullback along `e_I`;
-* `isHom_regZeroSetRelabelTwistedOrientationIso_hom`: it is equivariant, from
-  `regZeroSetOrientationEquivariantStructure` of the relabelling at `I` to the pullback along
-  `e_I` of that of `𝒜` at `f I`, restricted along `MulEquiv.piFinsetMap Γ f I`. As in
+  isomorphism above inside the twist;
+* `isHom_regZeroSetRelabelTwistedOrientationIso_hom`: it is equivariant, from the pullback along
+  `e_I` of `regZeroSetOrientationEquivariantStructure` of `𝒜` at `f I`, restricted along
+  `MulEquiv.piFinsetMap Γ f I`, to that of the relabelling at `I`. As in
   `isHom_regZeroSetSliceOrientationIso_hom`, it composes the equivariance of the steps.
+
+All these comparisons go from the pullback of the sheaf of `𝒜` to the sheaf of the relabelling,
+as those of `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback` do, and the
+steps on the regular zero sets are those of
+`TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationPullbackIso` and
+`TauCeti.ImplicitAtlasWithBoundary.regZeroSetTwistedOrientationPullbackIso`, with the change of
+the twisting line in addition.
 
 ## References
 
@@ -144,53 +152,54 @@ section CommRing
 
 variable [CommRing k]
 
-/-- **The orientation sheaves of the regular zero sets of a relabelled atlas.** The restriction
-`regZeroSetOrientationSheaf` to the regular zero set `Z_I` of the orientation sheaf of the regular
-locus of the relabelled atlas at `I` is isomorphic to the pullback, along the homeomorphism
-`e_I : Z_I → Z_(f I)` of `regZeroSetRelabelHomeomorph`, of the restriction to `Z_(f I)` of that of
-`𝒜` at `f I`: the restriction to `Z_I` of the inverse of `regLocusRelabelOrientationIso`, followed
-by the identification `TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks around the square
-`ofHom_subtypeVal_comp_setCongr_regLocus_relabel`. -/
+/-- **The orientation sheaves of the regular zero sets of a relabelled atlas.** The pullback,
+along the homeomorphism `e_I : Z_I → Z_(f I)` of `regZeroSetRelabelHomeomorph`, of the restriction
+`regZeroSetOrientationSheaf` to `Z_(f I)` of the orientation sheaf of the regular locus of `𝒜` at
+`f I` is isomorphic to the restriction to the regular zero set `Z_I` of that of the relabelled
+atlas at `I`: the identification `TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks around the
+square `ofHom_subtypeVal_comp_setCongr_regLocus_relabel`, followed by the restriction to `Z_I` of
+`regLocusRelabelOrientationIso`. -/
 def regZeroSetRelabelOrientationIso (I : Finset A') :
-    (𝒜.relabel f hf).regZeroSetOrientationSheaf k I ≅
-      (Sheaf.pullback (ModuleCat.{w} k)
+    (Sheaf.pullback (ModuleCat.{w} k)
         (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).obj
-        (𝒜.regZeroSetOrientationSheaf k (I.map f)) :=
+        (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≅
+      (𝒜.relabel f hf).regZeroSetOrientationSheaf k I :=
   letI := 𝒜.regLocusChartedSpace (I.map f)
-  (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)))).mapIso
-      (𝒜.regLocusRelabelOrientationIso f hf k I).symm ≪≫
-    (Sheaf.pullbackCompIsoOfComm _ (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)).app
+  (Sheaf.pullbackCompIsoOfComm _
+      (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)).symm.app
       (orientationSheaf k (𝒜.regLocus (I.map f))
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f))))
+        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))) ≪≫
+    (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)))).mapIso
+      (𝒜.regLocusRelabelOrientationIso f hf k I)
 
 theorem regZeroSetRelabelOrientationIso_def (I : Finset A') :
     𝒜.regZeroSetRelabelOrientationIso f hf k I =
       letI := 𝒜.regLocusChartedSpace (I.map f)
-      (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)))).mapIso
-          (𝒜.regLocusRelabelOrientationIso f hf k I).symm ≪≫
-        (Sheaf.pullbackCompIsoOfComm _
-            (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)).app
+      (Sheaf.pullbackCompIsoOfComm _
+          (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)).symm.app
           (orientationSheaf k (𝒜.regLocus (I.map f))
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))) :=
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim (I.map f)))) ≪≫
+        (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal ((𝒜.relabel f hf).regZeroSet I)))).mapIso
+          (𝒜.regLocusRelabelOrientationIso f hf k I) :=
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular zero sets is equivariant**: from
-the restriction to `Z_I` of `regLocusOrientationSheafEquivariantStructure` of the relabelled atlas
-at `I`, with `g ∈ ∏_(α ∈ I) Γ_(f α)` acting, to the pullback along `e_I : Z_I → Z_(f I)` of the
-restriction to `Z_(f I)` of that of `𝒜` at `f I`, restricted along `MulEquiv.piFinsetMap Γ f I`,
-so that `g` acts on it as `MulEquiv.piFinsetMap Γ f I g`. -/
+the pullback along `e_I : Z_I → Z_(f I)` of the restriction to `Z_(f I)` of
+`regLocusOrientationSheafEquivariantStructure` of `𝒜` at `f I`, restricted along
+`MulEquiv.piFinsetMap Γ f I`, so that `g ∈ ∏_(α ∈ I) Γ_(f α)` acts on it as
+`MulEquiv.piFinsetMap Γ f I g`, to the restriction to `Z_I` of that of the relabelled atlas at
+`I`. -/
 theorem isHom_regZeroSetRelabelOrientationIso_hom (I : Finset A') :
     EquivariantStructure.IsHom
-      (((𝒜.relabel f hf).regLocusOrientationSheafEquivariantStructure k I).restrict
-        ((𝒜.relabel f hf).regZeroSet I) ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I))
       ((((𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f)).restrict
           (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))).comap
           (MulEquiv.piFinsetMap Γ f I).toMonoidHom).pullback
         (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)
         (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I))
+      (((𝒜.relabel f hf).regLocusOrientationSheafEquivariantStructure k I).restrict
+        ((𝒜.relabel f hf).regZeroSet I) ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I))
       (𝒜.regZeroSetRelabelOrientationIso f hf k I).hom := by
-  have h1 :=
-    (EquivariantStructure.IsHom.inv (𝒜.isHom_regLocusRelabelOrientationIso_hom f hf k I)).restrict
+  have h1 := (𝒜.isHom_regLocusRelabelOrientationIso_hom f hf k I).restrict
     ((𝒜.relabel f hf).regZeroSet I) ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I)
   have h2 := EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm
     (π := (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
@@ -199,69 +208,91 @@ theorem isHom_regZeroSetRelabelOrientationIso_hom (I : Finset A') :
     ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))
     (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I)
     (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)
-  rw [regZeroSetRelabelOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
-    Iso.app_hom]
-  exact h1.comp h2
+  rw [regZeroSetRelabelOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
+    Iso.symm_hom]
+  exact (EquivariantStructure.IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm _
+    (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)).app _) h2).comp h1
 
-/-- **The twisted orientation sheaves of the regular zero sets of a relabelled atlas.** The sheaf
+/-- **The twisted orientation sheaves of the regular zero sets of a relabelled atlas.** The
+pullback along the homeomorphism `e_I : Z_I → Z_(f I)` of `regZeroSetRelabelHomeomorph` of the
+sheaf `o_(X_(f I)^reg) ⊗ o_(E_(f I))^∨` of `𝒜` on `Z_(f I)` is isomorphic to the sheaf
 `o_(X_I^reg) ⊗ o_(E_I)^∨` of the relabelled atlas on its regular zero set `Z_I`, the twist of
-`regZeroSetOrientationSheaf` by `k ⊗ o(∏_(α ∈ I) E_(f α))`, is isomorphic to the pullback along
-the homeomorphism `e_I : Z_I → Z_(f I)` of `regZeroSetRelabelHomeomorph` of the sheaf
-`o_(X_(f I)^reg) ⊗ o_(E_(f I))^∨` of `𝒜` on `Z_(f I)`. It is the composite
+`regZeroSetOrientationSheaf` by `k ⊗ o(∏_(α ∈ I) E_(f α))`. It is the composite
 (`regZeroSetRelabelTwistedOrientationIso_def`) of
 
-* inside the twist, the comparison `regZeroSetRelabelOrientationIso` of the untwisted sheaves;
+* the twist moved past the pullback along `e_I` (`TopCat.Sheaf.pullbackSheafComposeIso`);
 * the change of the twisting line along the relabelling of orientation lines
-  `Representation.orientationPiFinsetMap`, as the precomposition with its inverse
-  `k ⊗ o(E_(f I)) ≃ k ⊗ o(∏_(α ∈ I) E_(f α))`;
-* the twist moved past the pullback along `e_I` (`TopCat.Sheaf.pullbackSheafComposeIso`). -/
+  `Representation.orientationPiFinsetMap`, as the precomposition with it,
+  `k ⊗ o(∏_(α ∈ I) E_(f α)) ≃ k ⊗ o(E_(f I))`;
+* inside the twist, the comparison `regZeroSetRelabelOrientationIso` of the untwisted sheaves. -/
 def regZeroSetRelabelTwistedOrientationIso (I : Finset A') :
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).obj
-        ((𝒜.relabel f hf).regZeroSetOrientationSheaf k I) ≅
-      (Sheaf.pullback (ModuleCat.{w} k)
+    (Sheaf.pullback (ModuleCat.{w} k)
         (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).obj
         ((sheafCompose _
             (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (I.map f))) :=
-  (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).mapIso
-      (𝒜.regZeroSetRelabelOrientationIso f hf k I) ≪≫
-    (sheafComposeMapIso _
-      (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))
-      (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
-      (MonoidalClosed.internalHom.mapIso
-        (Representation.orientationPiFinsetMap ρ k f I).toLinearEquiv.symm.toModuleIso.op)).app
-      _ ≪≫
-    (Sheaf.pullbackSheafComposeIso
+          (𝒜.regZeroSetOrientationSheaf k (I.map f))) ≅
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).obj
+        ((𝒜.relabel f hf).regZeroSetOrientationSheaf k I) :=
+  (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
-      (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).symm.app
-      (𝒜.regZeroSetOrientationSheaf k (I.map f))
+      (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).app
+      (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≪≫
+    (sheafComposeMapIso _
+      (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+      (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))
+      (MonoidalClosed.internalHom.mapIso
+        (Representation.orientationPiFinsetMap ρ k f I).toLinearEquiv.toModuleIso.op)).app
+      _ ≪≫
+    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).mapIso
+      (𝒜.regZeroSetRelabelOrientationIso f hf k I)
 
 theorem regZeroSetRelabelTwistedOrientationIso_def (I : Finset A') :
     𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I =
-      (sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).mapIso
-          (𝒜.regZeroSetRelabelOrientationIso f hf k I) ≪≫
-        (sheafComposeMapIso _
-          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))
-          (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
-          (MonoidalClosed.internalHom.mapIso
-            (Representation.orientationPiFinsetMap ρ k f I).toLinearEquiv.symm.toModuleIso.op)).app
-          _ ≪≫
-        (Sheaf.pullbackSheafComposeIso
+      (Sheaf.pullbackSheafComposeIso
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
-          (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).symm.app
-          (𝒜.regZeroSetOrientationSheaf k (I.map f)) :=
+          (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).app
+          (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≪≫
+        (sheafComposeMapIso _
+          (G := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+          (G' := ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))
+          (MonoidalClosed.internalHom.mapIso
+            (Representation.orientationPiFinsetMap ρ k f I).toLinearEquiv.toModuleIso.op)).app
+          _ ≪≫
+        (sheafCompose _
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).mapIso
+          (𝒜.regZeroSetRelabelOrientationIso f hf k I) :=
   (rfl)
 
 /-- The forward map of `regZeroSetRelabelTwistedOrientationIso`, as the composite of the forward
 maps of the steps of `regZeroSetRelabelTwistedOrientationIso_def`; the change of the twisting line
-is the precomposition `CategoryTheory.MonoidalClosed.pre` with the inverse of
+is the precomposition `CategoryTheory.MonoidalClosed.pre` with
 `Representation.orientationPiFinsetMap`. -/
 theorem regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
     (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).hom =
+      (Sheaf.pullbackSheafComposeIso
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
+          (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).hom.app
+          (𝒜.regZeroSetOrientationSheaf k (I.map f)) ≫
+        (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
+          (Representation.orientationPiFinsetMap ρ k f I).toIntertwiningMap.toLinearMap))).app
+          _ ≫
+        (sheafCompose _
+          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).map
+          (𝒜.regZeroSetRelabelOrientationIso f hf k I).hom := by
+  rw [regZeroSetRelabelTwistedOrientationIso_def, Iso.trans_hom, Iso.trans_hom,
+    Functor.mapIso_hom, Iso.app_hom, Iso.app_hom,
+    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, LinearEquiv.toModuleIso_hom,
+    Representation.Equiv.toLinearEquiv_toLinearMap]
+
+/-- The inverse map of `regZeroSetRelabelTwistedOrientationIso`, as the composite of the inverse
+maps of the steps of `regZeroSetRelabelTwistedOrientationIso_def`; the change of the twisting line
+is the precomposition `CategoryTheory.MonoidalClosed.pre` with the inverse of
+`Representation.orientationPiFinsetMap`. -/
+theorem regZeroSetRelabelTwistedOrientationIso_inv (I : Finset A') :
+    (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).inv =
       (sheafCompose _
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).map
-          (𝒜.regZeroSetRelabelOrientationIso f hf k I).hom ≫
+          (𝒜.regZeroSetRelabelOrientationIso f hf k I).inv ≫
         (sheafCompose_map _ (MonoidalClosed.pre (ModuleCat.ofHom
           (Representation.orientationPiFinsetMap ρ k f I).symm.toIntertwiningMap.toLinearMap))).app
           _ ≫
@@ -269,35 +300,26 @@ theorem regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
           (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).inv.app
           (𝒜.regZeroSetOrientationSheaf k (I.map f)) := by
-  rw [regZeroSetRelabelTwistedOrientationIso_def, Iso.trans_hom, Iso.trans_hom,
-    Functor.mapIso_hom, Iso.app_hom, Iso.app_hom, Iso.symm_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, LinearEquiv.toModuleIso_hom,
-    Representation.Equiv.toLinearMap_symm]
+  rw [regZeroSetRelabelTwistedOrientationIso_def, Iso.trans_inv, Iso.trans_inv,
+    Functor.mapIso_inv, Iso.app_inv, Iso.app_inv,
+    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_inv, LinearEquiv.toModuleIso_inv,
+    Representation.Equiv.toLinearMap_symm, Category.assoc]
 
 /-- **The comparison of the twisted orientation sheaves of the regular zero sets is
 equivariant**: `regZeroSetRelabelTwistedOrientationIso` intertwines the action of
-`g ∈ ∏_(α ∈ I) Γ_(f α)` on the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` of
-`regZeroSetOrientationEquivariantStructure` of the relabelled atlas with its action on the
-pullback along `e_I : Z_I → Z_(f I)` of the sheaf `o_(X_(f I)^reg) ⊗ o_(E_(f I))^∨` of `𝒜`, on
-which `g` acts as `MulEquiv.piFinsetMap Γ f I g`. -/
+`g ∈ ∏_(α ∈ I) Γ_(f α)` on the pullback along `e_I : Z_I → Z_(f I)` of the sheaf
+`o_(X_(f I)^reg) ⊗ o_(E_(f I))^∨` of `regZeroSetOrientationEquivariantStructure` of `𝒜`, on which
+`g` acts as `MulEquiv.piFinsetMap Γ f I g`, with its action on the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨`
+of the relabelled atlas. -/
 theorem isHom_regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
     EquivariantStructure.IsHom
-      ((𝒜.relabel f hf).regZeroSetOrientationEquivariantStructure k I)
       (((𝒜.regZeroSetOrientationEquivariantStructure k (I.map f)).comap
           (MulEquiv.piFinsetMap Γ f I).toMonoidHom).pullback
         (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)
         (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I))
+      ((𝒜.relabel f hf).regZeroSetOrientationEquivariantStructure k I)
       (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).hom := by
-  have hR := (𝒜.isHom_regZeroSetRelabelOrientationIso_hom f hf k I).twist
-    ((Representation.externalPi fun α : I ↦ ρ (f α)).orientation.baseChange k)
-  have hU := EquivariantStructure.isHom_twist_sheafCompose_map_pre_app
-    ((((𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f)).restrict
-        (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))).comap
-        (MulEquiv.piFinsetMap Γ f I).toMonoidHom).pullback
-      (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)
-      (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I))
-    (Representation.orientationPiFinsetMap ρ k f I).symm.toIntertwiningMap
-  have hT := EquivariantStructure.IsHom.pullbackSheafComposeIso_inv_app_twist
+  have hT := EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist
     (f := ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)
     (((𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f)).restrict
       (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))).comap
@@ -306,9 +328,18 @@ theorem isHom_regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
       (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
     (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I)
   rw [← EquivariantStructure.comap_twist] at hT
+  have hU := EquivariantStructure.isHom_twist_sheafCompose_map_pre_app
+    ((((𝒜.regLocusOrientationSheafEquivariantStructure k (I.map f)).restrict
+        (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))).comap
+        (MulEquiv.piFinsetMap Γ f I).toMonoidHom).pullback
+      (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)
+      (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I))
+    (Representation.orientationPiFinsetMap ρ k f I).toIntertwiningMap
+  have hR := (𝒜.isHom_regZeroSetRelabelOrientationIso_hom f hf k I).twist
+    ((Representation.externalPi fun α : I ↦ ρ (f α)).orientation.baseChange k)
   rw [regZeroSetOrientationEquivariantStructure_def, regZeroSetOrientationEquivariantStructure_def,
     regZeroSetRelabelTwistedOrientationIso_hom]
-  exact hR.comp (hU.comp hT)
+  exact hT.comp (hU.comp hR)
 
 end CommRing
 
