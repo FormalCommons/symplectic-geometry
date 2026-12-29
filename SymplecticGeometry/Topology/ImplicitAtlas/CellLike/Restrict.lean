@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The restricted atlas on a closed stratum
@@ -482,10 +483,8 @@ pushforward_map_sliceOrientationSheafIso_comp_orientationSheafPushforwardIsoOfFi
     restrictRegLocusOrientationSheafIso_def, restrictRegLocusOrientationSheafIso_def]
   simp only [IsManifoldBoundaryPair.orientationSheafPushforwardIsoOfHomeomorph_def, Iso.trans_hom,
     Functor.map_comp, Category.assoc, ← hfoot, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_map_assoc]
-  -- the twist by the identity of `E_(J∖I)` is the identity; Mathlib has no lemma that the
-  -- underlying linear equivalence of `ContinuousLinearEquiv.refl` is `LinearEquiv.refl`
-  rw [show (ContinuousLinearEquiv.refl ℝ ((α : ↥(J \ I)) → E α)).toLinearEquiv =
-    LinearEquiv.refl ℝ _ from rfl] at hslice
+  -- the twist by the identity of `E_(J∖I)` is the identity
+  rw [ContinuousLinearEquiv.toLinearEquiv_refl] at hslice
   rw [reassoc_of% hslice]
   simp only [LinearEquiv.orientationModuleEquiv_refl, LinearEquiv.coe_baseChange,
     LinearEquiv.refl_toLinearMap, LinearMap.baseChange_id, ModuleCat.ofHom_id,
