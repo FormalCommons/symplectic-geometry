@@ -362,8 +362,8 @@ nondegenerate. -/
 theorem IsLiouvilleVectorField.apply_eq_zero_of_mem_spectralSubspace_re_nonpos
     {σ : RoughForm I N ℝ 2} {Z : (x : N) → TangentSpace I x} (hZ : IsLiouvilleVectorField σ Z)
     {p : N} (hp : Z p = 0) {A : E →L[ℝ] E} (hA : A = sectionLinearization (F := E) I id Z p)
-    {u v : E} (hu : u ∈ Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re ≤ 0})
-    (hv : v ∈ Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re ≤ 0}) : σ p ![u, v] = 0 := by
+    {u v : E} (hu : u ∈ LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re ≤ 0})
+    (hv : v ∈ LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re ≤ 0}) : σ p ![u, v] = 0 := by
   have hA' (u v : E) : σ p ![A u, v] + σ p ![u, A v] = σ p ![u, v] := by
     subst hA
     exact hZ.apply_sectionLinearization_add hp u v

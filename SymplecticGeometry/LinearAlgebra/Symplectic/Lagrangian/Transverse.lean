@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.LinearAlgebra.Symplectic.Lagrangian.Action
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
+import TauCeti.LinearAlgebra.Dimension.Intersection
 import TauCeti.LinearAlgebra.Matrix.OfReal
 
 /-!
@@ -76,7 +77,7 @@ theorem finrank_smul_inf_smul [DecidableEq ι] (g : GLSymplectic ι ℝ) (Λ Λ'
         ((g • Λ' : ℒ ι) : Submodule ℝ (StdSpace ι))) =
       Module.finrank ℝ ↥((Λ : Submodule ℝ (StdSpace ι)) ⊓ (Λ' : Submodule ℝ (StdSpace ι))) := by
   rw [coe_smul_eq_map_toEuclideanCLE, coe_smul_eq_map_toEuclideanCLE,
-    ← Submodule.map_inf _ (LinearEquiv.injective _), LinearEquiv.finrank_map_eq]
+    Submodule.finrank_map_inf_map_of_injective (LinearEquiv.injective _)]
 
 /-- A unitary matrix does not change the dimension of the intersection of two Lagrangians. -/
 theorem finrank_unitary_smul_inf_smul [DecidableEq ι] (U : unitaryGroup ι ℂ) (Λ Λ' : ℒ ι) :

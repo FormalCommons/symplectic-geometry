@@ -138,7 +138,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
         B'.readUnstable (negGradientFlow g hf u (B'.read y)) = 0) →
       ContinuousLinearMap.MapsConeGraphs
         (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp
-          (fderiv ℝ (B'.q ∘ negGradientFlow g hf t ∘ B'.q.symm) (B'.addL y))).comp B'.addL) R)
+          (fderiv ℝ (B'.q ∘ negGradientFlow g hf t ∘ B'.q.symm) (B'.addL y))).comp B'.addL) R R)
     {T₀ : ℝ} (hT₀ : ∀ t ≥ T₀, negGradientFlow g hf t (B.q.symm z₁) ∈ B'.q.source ∧
       B'.q (negGradientFlow g hf t (B.q.symm z₁)) ∈ range B'.P ∧
       ‖B'.readStable (negGradientFlow g hf t (B.q.symm z₁))‖ < δ)
@@ -169,7 +169,7 @@ theorem exists_nnnorm_le_forall_prodMk_mem_map_fderiv_comp_negGradientFlow
   have hy₀ : B'.addL y₀ = B'.q (φ T₀ x₀) := haddL T₀ le_rfl
   -- The box derivative keeps graphs of slope at most `R`.
   have hcone : ContinuousLinearMap.MapsConeGraphs
-      (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp G).comp B'.addL) R := by
+      (((B'.addLEquiv.symm : E →L[ℝ] B'.stable × B'.unstable).comp G).comp B'.addL) R R := by
     refine hR (T - T₀) (sub_nonneg.2 hT) y₀ (hy₀ ▸ B'.q.map_source hs₀) fun u hu ↦ ?_
     have hut : T₀ ≤ u + T₀ := by linarith [hu.1]
     have hflow : φ u (B'.read y₀) = φ (u + T₀) x₀ := by

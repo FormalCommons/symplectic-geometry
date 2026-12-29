@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.SimplicialSet.EilenbergZilber
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
@@ -280,8 +281,8 @@ lemma tripleTensorChainComplex_X_hom_ext {K L M : SSet.{w}} {n : ℕ} {A : C}
     (H : ∀ (p q r : ℕ) (h : p + q + r = n) (x : K _⦋p⦌) (y : L _⦋q⦌) (z : M _⦋r⦌),
       ιTripleTensorChainComplex x y z n h ≫ f = ιTripleTensorChainComplex x y z n h ≫ g) :
     f = g := by
-  refine mapBifunctor₁₂.hom_ext fun p q r h ↦ tripleTensorChainComplexX_hom_ext fun x y z ↦ ?_
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h]
+  refine tensor_tensor_X_hom_ext_of_ιTensorObj fun p q r h ↦
+    tripleTensorChainComplexX_hom_ext fun x y z ↦ ?_
   simpa only [ιTripleTensorChainComplex_def, Category.assoc] using H p q r h x y z
 
 end TripleTensorModels

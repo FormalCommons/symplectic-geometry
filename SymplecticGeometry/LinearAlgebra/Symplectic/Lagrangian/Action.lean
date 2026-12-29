@@ -17,6 +17,7 @@ import SymplecticGeometry.Analysis.Matrix.EuclideanLin
 import SymplecticGeometry.LinearAlgebra.Matrix.UnitaryGroup.Projective
 import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import SymplecticGeometry.LinearAlgebra.Matrix.OfReal
+import TauCeti.LinearAlgebra.Dimension.Intersection
 import TauCeti.LinearAlgebra.Matrix.OrthogonalGroup.Unitary
 import TauCeti.LinearAlgebra.Matrix.Realify
 
@@ -246,8 +247,7 @@ theorem finrank_unitaryFrame_inf_horizontal (U : unitaryGroup ι ℂ) :
     Module.finrank ℝ ↥((unitaryFrame U : Submodule ℝ (StdSpace ι)) ⊓ horizontal ι) =
       Module.finrank ℝ ↥((U : Matrix ι ι ℂ).realImage ⊓ TauCeti.realSubspace ι) := by
   rw [coe_unitaryFrame_eq_map, coe_horizontal, ← StdSpace.map_realSubspace,
-    ← Submodule.map_inf _ (complexToRealEuclideanIsometry ι).injective,
-    LinearEquiv.finrank_map_eq]
+    Submodule.finrank_map_inf_map_of_injective (complexToRealEuclideanIsometry ι).injective]
 
 /-- The intersection of the Lagrangians framed by `U` and `V` has the dimension of the
 intersection of Tau Ceti's real images `U ℝⁿ` and `V ℝⁿ`. -/
@@ -257,8 +257,7 @@ theorem finrank_unitaryFrame_inf_unitaryFrame (U V : unitaryGroup ι ℂ) :
           (unitaryFrame V : Submodule ℝ (StdSpace ι))) =
       Module.finrank ℝ ↥((U : Matrix ι ι ℂ).realImage ⊓ (V : Matrix ι ι ℂ).realImage) := by
   rw [coe_unitaryFrame_eq_map, coe_unitaryFrame_eq_map,
-    ← Submodule.map_inf _ (complexToRealEuclideanIsometry ι).injective,
-    LinearEquiv.finrank_map_eq]
+    Submodule.finrank_map_inf_map_of_injective (complexToRealEuclideanIsometry ι).injective]
 
 /-- The Lagrangian framed by `U` is spanned by the columns of the real `2n × n` matrix
 `fromRows (Re U) (Im U)`. -/

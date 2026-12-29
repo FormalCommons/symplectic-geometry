@@ -884,7 +884,7 @@ them fails.
      (`Boundary/Comparison.lean`).
 2. `DeformationSpace/Face.lean` (about 250 lines): local homology along
    the faces.
-   - `isZero_localHomology_deformationSpace_singleton_of_eq_zero`: at a point
+   - `isZero_localHomology_deformationSpace_singleton_of_param_eq_zero`: at a point
      of $D_{(I,J,B)}$ on one of these faces, local
      homology vanishes in every degree. In the corner chart of Tau Ceti's
      `Core.exists_homeomorph_deformationSpace_of_openPartialHomeomorph` the

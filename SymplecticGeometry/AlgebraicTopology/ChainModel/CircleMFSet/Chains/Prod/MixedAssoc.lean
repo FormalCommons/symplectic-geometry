@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.R
 public import SymplecticGeometry.Topology.Homeomorph.Prod
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Symmetry
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Symmetric
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import TauCeti.CategoryTheory.Monoidal.Preadditive
