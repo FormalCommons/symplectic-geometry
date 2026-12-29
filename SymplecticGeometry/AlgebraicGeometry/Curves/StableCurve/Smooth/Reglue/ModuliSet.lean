@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Thick
 import SymplecticGeometry.Analysis.Normed.Module.Sphere
@@ -37,7 +37,8 @@ locus. Near a point `w₀` off the special points of `v` or at a mark of `v`, th
 On the thick domain, off a node that stays, `a 0 ≠ 0`
 (`TreeCurve.eq_zero_of_mem_reglueThickDomain`), and the parameters of `C.bubbleNode f` tend
 to the base parameters (`TreeCurve.tendsto_reglueBubbleNodeParams`), near
-which its cross ratios lie in `moduliSet` (`TreeCurve.eventually_branchCrossRatios_mem_moduliSet`).
+which its cross ratios lie in `moduliSet`
+(`TreeCurve.eventually_branchCrossRatios_bubbleNode_mem_moduliSet`).
 Every `w₀ ≠ 0` on `v` is at the flag point of a branch on `v`, at a mark of `v`, or off the
 special points of `v` (`TreeCurve.exists_flagPoint_or_exists_mark_or_notMem_specialPoints`). The
 cross ratios, the thick domain and the nodes that stay do not change when `w` is rescaled
@@ -105,10 +106,7 @@ theorem eventually_reglueMoveCrossRatios_mem_moduliSet_of_flagPoint (hC : C.IsSt
       C.reglueMoveCrossRatios hz y Z p.1.1.1 p.1.1.2 p.1.2 p.2 ∈ moduliSet (Option (K ⊕ M)) := by
   -- Near the base point, on the thick domain, the parameters of the plumbings of `C.bubbleNode f`
   -- tend to `((0, 0), m₀)`, near which its cross ratios lie in `moduliSet`.
-  have hm := (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
-    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
-    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC)
-    (C.det_extendBubbleNode_ne_zero f hdet)
+  have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
   filter_upwards [eventually_nhdsWithin_iff.1
       ((C.tendsto_reglueBubbleNodeParams y hZ hv (hdet (f, s)) hw₀ hd₀).eventually hm),
     C.eventually_branchCoord_apply_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀] with p hp h₁ hpT hns

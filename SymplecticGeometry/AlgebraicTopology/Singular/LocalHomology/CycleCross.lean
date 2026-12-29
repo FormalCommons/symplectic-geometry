@@ -255,6 +255,19 @@ lemma prodSupportOf_apply (T : Set X) (Z : Compacts W →o Set Y) (K : Compacts 
     prodSupportOf T Z K = T ×ˢ Z K :=
   (rfl)
 
+omit [TopologicalSpace X] in
+/-- The support map `K ↦ z(K)` on `Y`, the image of `K` under the zero section `z : y ↦ (0, y)`
+of `F × Y`, is `K ↦ {0} ×ˢ K`. -/
+lemma coeOrderHom_comp_map_zeroSectionProd (F : Type u) [Zero F] [TopologicalSpace F] :
+    (Compacts.coeOrderHom (TopCat.of (F × Y))).comp
+        ⟨Compacts.map (TopCat.zeroSectionProd F Y) (TopCat.zeroSectionProd F Y).hom.continuous,
+          Compacts.map_mono _ _⟩ =
+      prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of Y)) := by
+  refine OrderHom.ext _ _ (funext fun K ↦ ?_)
+  rw [OrderHom.comp_coe, Function.comp_apply, Compacts.coeOrderHom_apply, OrderHom.coe_mk,
+    Compacts.coe_map, prodSupportOf_apply, Compacts.coeOrderHom_apply]
+  exact TopCat.image_zeroSectionProd F (K : Set Y)
+
 omit [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C]
   [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
   [∀ (T : C) (J : Type u), PreservesColimitsOfShape (Discrete J) (tensorRight T)] in
@@ -266,12 +279,7 @@ lemma pullback_obj_localChainKPresheaf_zeroSectionProd {A : Type*} [Category* A]
     (TopCat.KPresheaf.pullback (TopCat.zeroSectionProd F Y)).obj
         (localChainKPresheaf R (Compacts.coeOrderHom (TopCat.of (F × Y))) q) =
       localChainKPresheaf R (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of Y))) q := by
-  rw [pullback_obj_localChainKPresheaf]
-  congr 1
-  refine OrderHom.ext _ _ (funext fun K ↦ ?_)
-  rw [OrderHom.comp_coe, Function.comp_apply, Compacts.coeOrderHom_apply, OrderHom.coe_mk,
-    Compacts.coe_map, prodSupportOf_apply, Compacts.coeOrderHom_apply]
-  exact TopCat.image_zeroSectionProd F (K : Set Y)
+  rw [pullback_obj_localChainKPresheaf, coeOrderHom_comp_map_zeroSectionProd]
 
 /-- The cross product with the relative cycle `c`, read as a chain map from `C(Y, Y ∖ S; R)` to
 the restriction along `ComplexShape.embeddingUpIntLE p` of the relative chains

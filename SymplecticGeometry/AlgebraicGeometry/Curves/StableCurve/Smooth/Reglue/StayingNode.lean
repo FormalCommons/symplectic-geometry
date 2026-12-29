@@ -170,12 +170,11 @@ theorem tendsto_reglueBubbleParams (f : C.Flag) :
       ((C.extendBubbleNode f p.1.1 0 0, fun o : Option C.Flag ↦ o.elim (p.1.2 f) p.1.2),
         fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y p.2)) := by
     refine ((C.continuous_extendBubbleNode f continuous_fst.fst continuous_const
-      continuous_const).prodMk (continuous_pi fun o ↦ ?_)).prodMk (continuous_pi fun o ↦ ?_) <;>
-      rcases o with _ | g
+      continuous_const).prodMk (continuous_pi fun o ↦ ?_)).prodMk
+      ((C.continuous_elim_reglueMarks y).comp (continuous_snd.prodMk continuous_const))
+    rcases o with _ | g
     · exact (continuous_apply f).comp continuous_fst.snd
     · exact (continuous_apply g).comp continuous_fst.snd
-    · exact continuous_const
-    · exact (continuous_apply g).comp ((C.continuous_reglueMarks y).comp continuous_snd)
   have ht := hc.tendsto ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
     fun j ↦ y (.inr (.inr j)))
   -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
