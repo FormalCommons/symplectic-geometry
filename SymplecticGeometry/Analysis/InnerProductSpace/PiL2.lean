@@ -51,7 +51,8 @@ at most one. The first `m` coordinates of a point vanish exactly when its coordi
 below `m` do, and taking them commutes with scalar multiplication. Last, a vector is nonzero
 exactly when one of its coordinates in an orthonormal basis is nonzero. A nonzero continuous
 linear functional on a space of dimension `n + 1` is the first coordinate of some continuous linear
-isomorphism of the space with `EuclideanSpace 𝕜 (Fin (n + 1))`.
+isomorphism of the space with `EuclideanSpace 𝕜 (Fin (n + 1))`. A space of dimension `n` has
+the dimension of `EuclideanSpace 𝕜 (Fin n)`, lifted to any universe.
 
 ## Main results
 
@@ -135,6 +136,8 @@ isomorphism of the space with `EuclideanSpace 𝕜 (Fin (n + 1))`.
   bound on `‖DT(x) v‖` from bounds on the derivatives of the coordinates and the matrix entries
   of its columns, by the two bounds above and the library's
   `norm_fderiv_prodMk_le`.
+* `Module.finrank_ulift_euclideanSpace_fin_eq`: `finrank 𝕜 E = n` gives
+  `finrank 𝕜 (ULift (EuclideanSpace 𝕜 (Fin n))) = finrank 𝕜 E`.
 -/
 
 public section
@@ -607,5 +610,17 @@ theorem norm_fderiv_clm_prod_apply_le {c : ℝ} (hc : 0 ≤ c)
 end clmProd
 
 end EuclideanSpace
+
+namespace Module
+
+universe w
+
+/-- A space `E` of dimension `n` over `𝕜` has the dimension of `𝕜ⁿ`, lifted to any universe. -/
+theorem finrank_ulift_euclideanSpace_fin_eq {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
+    [AddCommGroup E] [Module 𝕜 E] {n : ℕ} (hE : finrank 𝕜 E = n) :
+    finrank 𝕜 (ULift.{w} (EuclideanSpace 𝕜 (Fin n))) = finrank 𝕜 E := by
+  rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+
+end Module
 
 end
