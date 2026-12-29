@@ -74,7 +74,7 @@ with `d` an interior point of `T` (`SymplecticGeometry.IsNormalSliceChart.produc
   (`SymplecticGeometry.IsNormalSliceChart.isOpenEmbedding_productChartInterior`). The only point of
   its source that it sends to a point `x` of the slice is `(0, x)`
   (`SymplecticGeometry.IsNormalSliceChart.productChartInterior_preimage_singleton`). So if
-  `j : X → C` sends only `x₀` to `x`, the product chart after `id × j` sends only `(0, x₀)` to `x`
+  `φ : X → F × C` sends only `x₀` to `(0, x)`, the product chart after `φ` sends only `x₀` to `x`
   (`SymplecticGeometry.IsNormalSliceChart.preimage_singleton_subset_of_coe_eq_productChart`).
 * For the charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, with manifold
   interior `C°`, the points of `C°` in the source of `e` form an open set `V_e`
@@ -376,24 +376,22 @@ theorem productChartInterior_preimage_singleton {x : C} (hx : (x : T) ∈ e.sour
   he.isOpenEmbedding_productChartInterior.injective
     ((mem_singleton_iff.1 hq).trans (he.productChartInterior_mk_zero hx hxT).symm)
 
-/-- **The product chart read through `id × j` sends only the base point to `x`.** Let `j : X → C`
-send no point other than `x₀` to `x`, let `U ⊆ F × X` contain `(0, x₀)` and be mapped into the
-source of the product chart by `id × j`, and let `g : U → T°` be the product chart after
-`id × j`. Then the only point of `U` that `g` sends to `x` is `(0, x₀)`. -/
+/-- **The product chart after a map `φ` sends only the base point to `x`.** Let `φ : X → F × C`
+send no point other than `x₀` to `(0, x)`, let `U ⊆ X` contain `x₀` and be mapped into the source
+of the product chart by `φ`, and let `g : U → T°` be the product chart after `φ`. Then the only
+point of `U` that `g` sends to `x` is `x₀`. -/
 theorem preimage_singleton_subset_of_coe_eq_productChart {x : C} (hx : (x : T) ∈ e.source)
-    (hxT : (x : T) ∈ I.interior T) {X : Type*} (j : X → C) {x₀ : X} (hj : j ⁻¹' {x} ⊆ {x₀})
-    {U : Set (F × X)} (hx₀U : ((0 : F), x₀) ∈ U)
-    (hUj : ∀ p ∈ U, (p.1, j p.2) ∈ he.productChart.source) (g : U → I.interior T)
-    (hgj : ∀ p : U, (g p : T) = he.productChart ((p : F × X).1, j (p : F × X).2)) :
-    g ⁻¹' {⟨x, hxT⟩} ⊆ {⟨((0 : F), x₀), hx₀U⟩} := fun p hp ↦ by
-  -- the point `(p.1, j p.2)` of the source goes to `x` under the product chart, so it is `(0, x)`
-  have hq : he.productChartInterior ⟨_, hUj p p.property⟩ = ⟨x, hxT⟩ :=
+    (hxT : (x : T) ∈ I.interior T) {X : Type*} (φ : X → F × C) {x₀ : X}
+    (hφ : φ ⁻¹' {((0 : F), x)} ⊆ {x₀}) {U : Set X} (hx₀U : x₀ ∈ U)
+    (hUφ : ∀ p ∈ U, φ p ∈ he.productChart.source) (g : U → I.interior T)
+    (hgφ : ∀ p : U, (g p : T) = he.productChart (φ p)) :
+    g ⁻¹' {⟨x, hxT⟩} ⊆ {⟨x₀, hx₀U⟩} := fun p hp ↦ by
+  -- the point `φ p` of the source goes to `x` under the product chart, so it is `(0, x)`
+  have hq : he.productChartInterior ⟨_, hUφ p p.property⟩ = ⟨x, hxT⟩ :=
     Subtype.ext ((he.coe_productChartInterior_apply _).trans
-      ((hgj p).symm.trans (congrArg Subtype.val (mem_singleton_iff.1 hp))))
-  obtain ⟨h1, h2⟩ := Prod.mk.inj
-    (congrArg Subtype.val (he.productChartInterior_preimage_singleton hx hxT
-      (mem_singleton_iff.2 hq)))
-  exact mem_singleton_iff.2 (Subtype.ext (Prod.ext h1 (hj h2)))
+      ((hgφ p).symm.trans (congrArg Subtype.val (mem_singleton_iff.1 hp))))
+  exact mem_singleton_iff.2 (Subtype.ext (hφ (congrArg Subtype.val
+    (he.productChartInterior_preimage_singleton hx hxT (mem_singleton_iff.2 hq)))))
 
 end IsNormalSliceChart
 section Interior
@@ -500,8 +498,10 @@ theorem productChartInteriorSlice_preimage_singleton
       {⟨((0 : F), y), mk_zero_mem_productChartInteriorSource h he y
         ((h.mem_interiorSliceSource_iff y).2 hx)⟩} :=
   letI := h.chartedSpace
-  he.preimage_singleton_subset_of_coe_eq_productChart hx hxT Subtype.val
-    (fun _ hz ↦ mem_singleton_iff.2 (Subtype.ext hz)) _
+  he.preimage_singleton_subset_of_coe_eq_productChart hx hxT
+    (fun p : F × I'.interior C ↦ (p.1, (p.2 : C)))
+    (fun q (hz : (q.1, (q.2 : C)) = ((0 : F), (y : C))) ↦
+      mem_singleton_iff.2 (Prod.ext (Prod.mk.inj hz).1 (Subtype.ext (Prod.mk.inj hz).2))) _
     (fun p hp ↦ (mem_productChartInteriorSource_iff h he p).1 hp) _
     (coe_productChartInteriorSlice_apply h he)
 

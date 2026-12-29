@@ -250,17 +250,16 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyProductChartIso_
 `C` in the source of `e` and in the manifold interior `T°` of `T`, let `φ : X → F × C` be a
 continuous map that sends no point other than `x₀` to `(0, x)`, and let `U ⊆ X` be an open
 neighbourhood of `x₀` that `φ` maps into the source of the product chart. Let `g : U → T°` be the
-product chart after `φ`, sending no point other than `x₀` to `x`. Then the map of local homology of
-`g` at `x₀` is excision along `U ⊆ X`, followed by the map of local homology of `φ`, the change of
-degree, and `localHomologyProductChartIso`. -/
+product chart after `φ`. Then the map of local homology of `g` at `x₀` is excision along `U ⊆ X`,
+followed by the map of local homology of `φ`, the change of degree, and
+`localHomologyProductChartIso`. -/
 theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_productChart
     (x : C) (hx : (x : T) ∈ e.source) (hxT : (x : T) ∈ I.interior T) {X : Type w}
     [TopologicalSpace X] [T1Space X] (φ : C(X, F × C)) {x₀ : X}
     (hφ : φ ⁻¹' {((0 : F), x)} ⊆ {x₀}) {U : Set X} (hU : IsOpen U) (hx₀U : x₀ ∈ U)
     (hUφ : haveI : Nonempty C := ⟨x⟩; ∀ p ∈ U, φ p ∈ he.productChart.source)
     (g : C(U, I.interior T))
-    (hgφ : haveI : Nonempty C := ⟨x⟩; ∀ p : U, (g p : T) = he.productChart (φ p))
-    (hg : g ⁻¹' {⟨x, hxT⟩} ⊆ {⟨x₀, hx₀U⟩}) :
+    (hgφ : haveI : Nonempty C := ⟨x⟩; ∀ p : U, (g p : T) = he.productChart (φ p)) :
     haveI : Nonempty C := ⟨x⟩
     (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k) hU.isOpenEmbedding_subtypeVal
         ⟨x₀, hx₀U⟩ (finrank ℝ E)).hom ≫
@@ -268,7 +267,8 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_productChart
       eqToHom (congrArg (localHomology (ModuleCat.of k k) ({((0 : F), x)} : Set (F × C)))
         (he.finrank_eq_add hx)) ≫
       (he.localHomologyProductChartIso k x hx hxT).hom =
-      localHomologyMap (ModuleCat.of k k) g (S := {⟨x₀, hx₀U⟩}) (T := {⟨x, hxT⟩}) hg
+      localHomologyMap (ModuleCat.of k k) g
+        (he.preimage_singleton_subset_of_coe_eq_productChart hx hxT φ hφ hx₀U hUφ g hgφ)
         (finrank ℝ E) := by
   have : Nonempty C := ⟨x⟩
   -- the map `U → W` induced by `φ`
@@ -313,15 +313,12 @@ theorem localHomologyMap_prodMk_comp_localHomologyProductChartIso_hom (x : C)
   have hxV : x ∈ V := he.mk_zero_mem_productChart_source_iff.2 ⟨hx, hxT⟩
   let g : C(V, I.interior T) :=
     he.productChartInterior.comp ⟨fun d ↦ ⟨((0 : F), d), d.property⟩, by fun_prop⟩
-  have hg : g ⁻¹' {⟨x, hxT⟩} ⊆ {⟨x, hxV⟩} := fun d hd ↦ Subtype.ext
-    (congrArg (fun q : he.productChart.source ↦ (q : F × C).2)
-      (he.productChartInterior_preimage_singleton hx hxT hd))
   rw [← cancel_epi (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
       hV.isOpenEmbedding_subtypeVal ⟨x, hxV⟩ (finrank ℝ E)).hom,
     reassoc_of% (he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_productChart k x
       hx hxT ((ContinuousMap.const C (0 : F)).prodMk (ContinuousMap.id C))
       (fun _ h ↦ congrArg Prod.snd (mem_singleton_iff.1 h)) hV hxV (fun _ hd ↦ hd) g
-      (fun _ ↦ he.coe_productChartInterior_apply _) hg),
+      (fun _ ↦ he.coe_productChartInterior_apply _)),
     localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal, localHomologyMap_comp, localHomologyMap_comp]
   -- on `V`, the product chart after `d ↦ (0, d)` is the inclusion
   exact localHomologyMap_congr _ (ContinuousMap.ext fun d ↦
@@ -354,11 +351,13 @@ theorem localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_prodMap (x :
         (he.finrank_eq_add hx)) ≫
       (he.localHomologyProductChartIso k x hx hxT).hom =
       localHomologyMap (ModuleCat.of k k) g
-        (he.preimage_singleton_subset_of_coe_eq_productChart hx hxT j hj hx₀U hUj g hgj)
+        (he.preimage_singleton_subset_of_coe_eq_productChart hx hxT
+          ((ContinuousMap.id F).prodMap j)
+          (ContinuousMap.preimage_id_prodMap_singleton_subset j 0 hj) hx₀U hUj g hgj)
         (finrank ℝ E) := by
   have : Nonempty C := ⟨x⟩
   exact he.localHomologyIsoOfIsOpenEmbedding_hom_comp_localHomologyMap_productChart
-    k x hx hxT ((ContinuousMap.id F).prodMap j) _ hU hx₀U hUj g hgj _
+    k x hx hxT ((ContinuousMap.id F).prodMap j) _ hU hx₀U hUj g hgj
 
 /-- **The product charts over `C°` and over `C` read the local homology of `T` alike.** Let `ν`
 be a normal coordinate of `C`, give `C` the charts `IsNormalCoordinate.chartedSpace`, and let `y`
