@@ -9,7 +9,7 @@ public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Geometry.Manifold.ChartedSpace
 public import Mathlib.Topology.CompactOpen
 public import Mathlib.Topology.IsLocalHomeomorph
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Homological
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalDegreeFibre
 import SymplecticGeometry.Topology.IsLocalHomeomorph
 
@@ -31,23 +31,21 @@ the map `G t` is uniformly close to `G t₀` on that sphere, which is compact. B
 (`TauCeti.HomologicalOrientation.localDegree_restrict_eq_of_norm_sub_lt`), `G t` and `G t₀` have
 the same local degree on the ball `ball c ρ` at `z`. For a local homeomorphism on a preconnected
 set, the absolute value of that degree is the number of points of the fibre
-(`TauCeti.HomologicalOrientation.natAbs_localDegree_restrict_eq_ncard`). For the injective `G t₀`
-the fibre has at most one point, so the same holds for `G t`
-(`TauCeti.HomologicalOrientation.subsingleton_preimage_inter_of_norm_sub_lt`, applied in
-`exists_pos_eventually_subsingleton_preimage_inter_ball`). The orientations that the local degree
-needs are those of the simply connected space `E`
+(`TauCeti.HomologicalOrientation.natAbs_localDegree_restrict_eq_ncard`), so the two fibres in the
+ball have the same size. For the injective `G t₀` the fibre has at most one point, so the same
+holds for `G t`
+(`TauCeti.HomologicalOrientation.subsingleton_preimage_singleton_inter_of_norm_sub_lt`, applied
+in `SymplecticGeometry.exists_pos_eventually_subsingleton_preimage_inter_ball`). The orientations
+that the local degree needs are those of the simply connected space `E`
 (`TauCeti.HomologicalOrientation.nonempty_of_simplyConnectedSpace`) and of its open subsets
 (`TauCeti.HomologicalOrientation.comap`); the spaces `M` and `N` need not be orientable.
 
 ## Main results
 
-* `TauCeti.HomologicalOrientation.subsingleton_preimage_inter_of_norm_sub_lt`: on a preconnected
-  open set with compact closure in an oriented space, a local homeomorphism to a normed space
-  that is close enough on the frontier to an injective one takes each value at most once.
-* `exists_pos_eventually_subsingleton_preimage_inter_ball`: if `G t₀` is injective on a closed
-  ball about `c`, the maps `G t` are local homeomorphisms near it and `(t, v) ↦ G t v` is
-  continuous at `t₀` on its sphere, then for `t` near `t₀` each `G t` takes each value near
-  `G t₀ c` at most once in the open ball.
+* `SymplecticGeometry.exists_pos_eventually_subsingleton_preimage_inter_ball`: if `G t₀` is
+  injective on a closed ball about `c`, the maps `G t` are local homeomorphisms near it and
+  `(t, v) ↦ G t v` is continuous at `t₀` on its sphere, then for `t` near `t₀` each `G t` takes
+  each value near `G t₀ c` at most once in the open ball.
 * `ContinuousMap.exists_mem_nhds_eventually_injOn_curry_of_isLocalHomeomorphOn`: a continuous
   family of maps that are local homeomorphisms near `x`, for parameters near `t₀`, is injective on
   a neighbourhood of `x` that does not depend on the parameter.
@@ -66,43 +64,7 @@ open Filter Metric Module Set Topology TopologicalSpace
 
 variable {P : Type*} [TopologicalSpace P]
 
-namespace TauCeti.HomologicalOrientation
-
-variable {M E F : Type} [TopologicalSpace M] [T2Space M] [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [FiniteDimensional ℝ E] [ChartedSpace E M] [NormedAddCommGroup F] [NormedSpace ℝ F]
-  [FiniteDimensional ℝ F] {n : ℕ}
-
-/-- **A local homeomorphism close to an injective one takes each value at most once.** Let `M` be
-oriented, let `U` be a preconnected open set of `M` with compact closure, and let `f, g : M → F`
-be local homeomorphisms at the points of `U`, with `f` injective on `U`. If
-`‖g x - f x‖ < ‖f x - y‖` on the frontier of `U`, then `g` takes the value `y` at most once in
-`U`. -/
-theorem subsingleton_preimage_inter_of_norm_sub_lt (o : HomologicalOrientation M E n)
-    (hE : finrank ℝ E = n) (hF : finrank ℝ F = n) {f g : C(M, F)} {U : Opens M}
-    (hf : IsLocalHomeomorphOn f U) (hg : IsLocalHomeomorphOn g U)
-    (hUc : IsPreconnected (U : Set M)) (hU : IsCompact (closure (U : Set M)))
-    (hinj : InjOn f U) {y : F} (hfg : ∀ x ∈ frontier (U : Set M), ‖g x - f x‖ < ‖f x - y‖) :
-    (g ⁻¹' {y} ∩ U).Subsingleton := by
-  obtain ⟨o'⟩ := nonempty_of_simplyConnectedSpace (M := F) (E := F) hF
-  have hmiss : ∀ x ∈ frontier (U : Set M), g x ≠ y := fun x hx h ↦ by
-    have := hfg x hx
-    rw [h, norm_sub_rev] at this
-    exact this.false
-  have hsub₀ : (f ⁻¹' {y} ∩ U).Subsingleton := fun a ha b hb ↦
-    hinj ha.2 hb.2 (ha.1.trans hb.1.symm)
-  have hfin := hg.finite_preimage_singleton_inter g.continuous subset_rfl hU hmiss
-  have hdeg := o.localDegree_restrict_eq_of_norm_sub_lt o' hE hF hU (f := f) (g := g) (y := y)
-    fun x hx ↦ by linarith [hfg x hx, norm_nonneg (g x - y)]
-  have := hfin.to_subtype
-  have := hsub₀.finite.to_subtype
-  rw [← ncard_le_one_iff_subsingleton,
-    ← o.natAbs_localDegree_restrict_eq_ncard o' hE hF hg subset_rfl hUc hfin, ← hdeg,
-    o.natAbs_localDegree_restrict_eq_ncard o' hE hF hf subset_rfl hUc hsub₀.finite]
-  exact ncard_le_one_iff_subsingleton.2 hsub₀
-
-end TauCeti.HomologicalOrientation
-
-section Euclidean
+namespace SymplecticGeometry
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
@@ -125,16 +87,16 @@ theorem exists_pos_eventually_subsingleton_preimage_inter_ball {G : P → E → 
   let B : Opens E := ⟨O, hO⟩
   let oB := oE.comap B.isOpenEmbedding'
   let U : Opens B := ⟨Subtype.val ⁻¹' ball c ρ, isOpen_ball.preimage continuous_subtypeVal⟩
-  have hUcl : closure (U : Set B) ⊆ Subtype.val ⁻¹' closedBall c ρ :=
-    closure_minimal (preimage_mono ball_subset_closedBall)
-      (isClosed_closedBall.preimage continuous_subtypeVal)
+  have hUeq : (U : Set B) = Subtype.val ⁻¹' ball c ρ := Opens.coe_mk
+  have hUcl : closure (U : Set B) = Subtype.val ⁻¹' closedBall c ρ := by
+    rw [hUeq, ← B.isOpenEmbedding'.isOpenMap.preimage_closure_eq_closure_preimage
+      continuous_subtypeVal, closure_ball c hρ.ne']
   have hUc : IsCompact (closure (U : Set B)) := by
-    refine IsCompact.of_isClosed_subset ?_ isClosed_closure hUcl
-    rw [Subtype.isCompact_iff, image_preimage_eq_of_subset fun v hv ↦ ⟨⟨v, hcO hv⟩, rfl⟩]
+    rw [hUcl, Subtype.isCompact_iff, image_preimage_eq_of_subset fun v hv ↦ ⟨⟨v, hcO hv⟩, rfl⟩]
     exact isCompact_closedBall c ρ
   have hfr : ∀ v ∈ frontier (U : Set B), (v : E) ∈ sphere c ρ := fun v hv ↦ by
-    rw [U.isOpen.frontier_eq] at hv
-    exact mem_sphere.2 (le_antisymm (hUcl hv.1) (not_lt.1 hv.2))
+    rwa [hUeq, ← B.isOpenEmbedding'.isOpenMap.preimage_frontier_eq_frontier_preimage
+      continuous_subtypeVal, frontier_ball c hρ.ne'] at hv
   have hUp : IsPreconnected (U : Set B) := by
     rw [← IsInducing.subtypeVal.isPreconnected_image]
     convert (convex_ball c ρ).isPreconnected using 1
@@ -173,17 +135,19 @@ theorem exists_pos_eventually_subsingleton_preimage_inter_ball {G : P → E → 
     rw [mem_ball] at hz
     rw [hgG, hg₀G, Function.comp_apply, Function.comp_apply, ← dist_eq_norm (G t₀ v) z]
     linarith [dist_comm z (G t₀ c), htc v (hfr v hv)]
-  have hinj₀ : InjOn g₀ U := fun a ha b hb hab ↦ Subtype.ext <|
-    hinj (ball_subset_closedBall ha) (ball_subset_closedBall hb) (by simpa [hg₀G] using hab)
-  have hsub := oB.subsingleton_preimage_inter_of_norm_sub_lt rfl rfl (hg₀.mono (subset_univ _))
-    (hg.mono (subset_univ _)) hUp hUc hinj₀ hfg
+  have hsub₀ : (g₀ ⁻¹' {z} ∩ U).Subsingleton := fun a ha b hb ↦ Subtype.ext <|
+    hinj (ball_subset_closedBall ha.2) (ball_subset_closedBall hb.2) (by
+      simpa [hg₀G] using ha.1.trans hb.1.symm)
+  have hsub := oB.subsingleton_preimage_singleton_inter_of_norm_sub_lt rfl rfl
+    (hg₀.mono (subset_univ _)) (hg.mono (subset_univ _)) hUp hUc
+    (fun v hv ↦ (hfg v hv).trans_le (le_add_of_nonneg_right (norm_nonneg _))) hsub₀
   intro a ha b hb
   have hB : ∀ {w}, w ∈ ball c ρ → w ∈ O := fun hw ↦ hcO (ball_subset_closedBall hw)
   have hgU : ∀ {w} (hw : w ∈ G t ⁻¹' {z} ∩ ball c ρ), (⟨w, hB hw.2⟩ : B) ∈ g ⁻¹' {z} ∩ U :=
     fun hw ↦ ⟨by rw [mem_preimage, hgG]; exact hw.1, hw.2⟩
   exact congrArg Subtype.val (hsub (hgU ha) (hgU hb))
 
-end Euclidean
+end SymplecticGeometry
 
 namespace ContinuousMap
 
@@ -237,12 +201,13 @@ theorem exists_mem_nhds_eventually_injOn_curry_of_isLocalHomeomorphOn {M N : Typ
     · exact fun v hv ↦ by simpa [curry_apply] using (hrA (hsub hv)).2.2
     · exact fun v hv ↦ (hrA (hsub hv)).1
     · exact fun v hv ↦ (hrA (hsub hv)).2.1.1.2
-  obtain ⟨ε, hε, hεG⟩ := exists_pos_eventually_subsingleton_preimage_inter_ball isOpen_ball
-    (half_pos hr) (closedBall_subset_ball (half_lt_self hr)) hG (fun v hv ↦ by
-      have hv' := hrA (hsub (sphere_subset_closedBall hv))
-      rw [hGeq]
-      exact ContinuousAt.comp (g := e') (f := fun p : P × E ↦ Φ (p.1, e.symm p.2))
-        (e'.continuousAt hv'.2.2) (hΦc hv'.1)) hinj
+  obtain ⟨ε, hε, hεG⟩ :=
+    SymplecticGeometry.exists_pos_eventually_subsingleton_preimage_inter_ball isOpen_ball
+      (half_pos hr) (closedBall_subset_ball (half_lt_self hr)) hG (fun v hv ↦ by
+        have hv' := hrA (hsub (sphere_subset_closedBall hv))
+        rw [hGeq]
+        exact ContinuousAt.comp (g := e') (f := fun p : P × E ↦ Φ (p.1, e.symm p.2))
+          (e'.continuousAt hv'.2.2) (hΦc hv'.1)) hinj
   -- For `w` near `x` and `t` near `t₀`, the value `Φ (t, w)` lies in the chart of `N`, where its
   -- chart value is within `ε` of that of `Φ (t₀, x)`.
   have hGx : G t₀ (e x) = e' (Φ (t₀, x)) := by simp [G, e.left_inv hx, curry_apply]
