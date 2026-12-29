@@ -587,8 +587,7 @@ theorem pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom
     Functor.map_comp, Category.assoc]
   rw [reassoc_of% key]
   -- what is left is the readings of the orientation sheaves of `Y_J^s` and `Y_I^s` in their charts
-  simp only [eqToIso.hom, eqToHom_map, eqToHom_trans_assoc,
-    eqToHom_refl, Category.id_comp]
+  simp only [eqToIso.hom, eqToHom_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 /-- **The slice comparison of the closed strata of the restricted stratification.** For
 `I ⊆ J` and `t ≤ s`, write `φ_I`, `φ_J` for the homeomorphisms
