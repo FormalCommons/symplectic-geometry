@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.TriangulationCylinder
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Homotopy
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Naturality
 
 /-!
 # Equivariant maps along an ordered triangulation of a circle MF-set
@@ -61,9 +63,21 @@ identity at the end `0`, the cylinder homotopy of these data
 chains of `h`, is a homotopy from that chain map followed by the map of chains of the restriction
 of `h` to the end `1` to the identity
 (`SymplecticGeometry.CircleMFSet.chainsToSimplicialPLHomotopy`). Its construction adapts, step
-for step, the field `homotopyInvHomId` of
-`SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`, where the same homotopy is
+for step, that of its counterpart for MF-sets,
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialHomotopy`, where the same homotopy is
 built for the cylinder data `SymplecticGeometry.MFSet.cellMapFamilyCylinderData`.
+
+The chain map to the chains of `simplicialPL`, followed by the orbit map on them
+(`SymplecticGeometry.CircleMFSet.simplicialPLToSingular`), is the chain map to singular chains
+`SymplecticGeometry.CircleMFSet.chainsToSingular τ hτ`
+(`SymplecticGeometry.CircleMFSet.chainsToSimplicialPL_comp_simplicialPLToSingular`). Both are maps
+along assignments of the simplices of `τ`, followed by a pushforward in the first case, so the
+naturality of `SymplecticGeometry.MFSet.Family.chainsAlong`
+(`SymplecticGeometry.MFSet.Family.chainsMap_comp_chainsAlong`,
+`SymplecticGeometry.MFSet.Family.chainsAlong_comp_chainsPushforward`) reduces it to the orbit maps
+of the map along `simplicialPLAssignment τ hτ`: the face shift at `σ × {1}` moves only the circle
+coordinate, which the orbit forgets
+(`SymplecticGeometry.CircleMFSet.orbitMap_equivariantFamilyHomAlong_app`).
 
 ## Main definitions
 
@@ -94,6 +108,11 @@ built for the cylinder data `SymplecticGeometry.MFSet.cellMapFamilyCylinderData`
   the lift at the end `0`, and the maps of the copy of `simplicialPL` at the end `1`.
 * `SymplecticGeometry.CircleMFSet.chainsToSimplicialPL_f_chainsLof_tmul`: the chain map on the
   summand of a generator.
+* `SymplecticGeometry.CircleMFSet.orbitMap_equivariantFamilyHomAlong_app`: the orbit maps of the
+  map along the assignment are those of `Y` on the simplices.
+* `SymplecticGeometry.CircleMFSet.chainsToSimplicialPL_comp_simplicialPLToSingular`: the chain
+  map to the chains of `simplicialPL`, followed by `simplicialPLToSingular`, is
+  `chainsToSingular τ hτ`.
 
 ## References
 
@@ -496,9 +515,9 @@ variable {τ hτ} in
 the restriction `triangulationCylinderι₁ τ hτ ≫ h` of `h` to the end `1`, is homotopic to the
 identity. It is the cylinder homotopy
 `SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy` of the cylinder data
-`CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`; the
-construction adapts the field `homotopyInvHomId` of
-`SymplecticGeometry.MFSet.IsSaturated.chainsPushforwardHomotopyEquiv`. Such an
+`CircleMFSet.equivariantFamilyCylinderData τ hτ X`, followed by the map of chains of `h`; its
+counterpart for MF-sets, whose construction it adapts, is
+`SymplecticGeometry.MFSet.Triangulation.chainsToSimplicialHomotopy`. Such an
 `h` exists when `Y` is saturated
 (`CircleMFSet.IsSaturated.exists_triangulationCylinder_retraction`); the homotopy does not ask
 for saturation. It plays the part, for the circle MF-sets of this library, of the homotopy given
@@ -528,5 +547,67 @@ theorem chainsToSimplicialPLHomotopy_hom {h : triangulationCylinder τ hτ ⟶ Y
         (chainsPushforward X R h).f j := by
   rw [chainsToSimplicialPLHomotopy, Homotopy.trans_hom, Homotopy.trans_hom, Homotopy.ofEq_hom,
     Homotopy.ofEq_hom, Pi.zero_apply, Pi.zero_apply, zero_add, add_zero, Homotopy.compRight_hom]
+
+/-! ### The chain map to singular chains through `simplicialPL` -/
+
+/-- **The orbit maps of the map along `CircleMFSet.simplicialPLAssignment τ hτ`**: the orbit map
+of the image of `x` at a simplex `σ` of `τ.cell i` is the image of the orbit map of `x` under the
+map along the same assignment of the families of continuous maps from the cells
+(`MFSet.cellMapFamilyHomAlong`). -/
+theorem orbitMap_equivariantFamilyHomAlong_app (i : Y.base.ι)
+    (σ : Face (τ.cell i).triangulation.K) (x : (Y.equivariantFamily X).obj i) :
+    EquivariantCellMap.orbitMap (Y := simplicialPL Y.hasPrincipalOrbitBundle)
+        ((equivariantFamilyHomAlong τ hτ X).app i σ x) =
+      (cellMapFamilyHomAlong (MulAction.orbitRel.Quotient Circle (X × Y.space))
+        (simplicialPLAssignment τ hτ)).app i σ (EquivariantCellMap.orbitMap (Y := Y) x) :=
+  ContinuousMap.ext fun y => by
+    obtain ⟨z, rfl⟩ : ∃ z, (cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ) z = y :=
+      ⟨inv (cylinderFaceAtOneIso σ ≫ (simplicialPLAssignment τ hτ).iso i σ) y,
+        IsIso.inv_hom_id_apply _ _⟩
+    rw [cellMapFamilyHomAlong_app_apply_cylinderFaceAtOneIso_comp,
+      EquivariantCellMap.orbitMap_apply,
+      equivariantFamilyHomAlong_app_map_apply_cylinderFaceAtOneIso_comp]
+    refine (EquivariantCellMap.mk_map_eq_orbitMap x _).trans ?_
+    simp only [PLTriangulation.inv_isoToPLCell_apply]
+
+/-- **The chain map to the chains of `simplicialPL`, followed by the orbit map on them, is the
+chain map to singular chains of `τ`**: `CircleMFSet.chainsToSimplicialPL τ hτ X R` followed by
+`CircleMFSet.simplicialPLToSingular Y.hasPrincipalOrbitBundle X R` is
+`CircleMFSet.chainsToSingular τ hτ X R`, the chain map to the singular chains of
+`(X × Y.space)/S¹` through the chain map `MFSet.Triangulation.chainsToSimplicial` of `τ`. -/
+theorem chainsToSimplicialPL_comp_simplicialPLToSingular (X : Type) [TopologicalSpace X]
+    [MulAction Circle X] (R : Type) [CommRing R] :
+    chainsToSimplicialPL τ hτ X R ≫ simplicialPLToSingular Y.hasPrincipalOrbitBundle X R =
+      chainsToSingular τ hτ X R := by
+  rw [simplicialPLToSingular_def, chainsToSingularOfBaseHom_def, chainsToSimplicialPL_def,
+    ← MFSet.Family.chainsMap_comp_chainsAlong_assoc R hτ (equivariantFamilyHomAlong τ hτ X)
+      (cellMapFamilyHomAlong _ (simplicialPLAssignment τ hτ)) (Y.orbitFamilyHom X)
+      ((simplicialPL Y.hasPrincipalOrbitBundle).orbitFamilyHom X)
+      fun i σ x => by
+        rw [orbitFamilyHom_app, orbitFamilyHom_app]
+        exact orbitMap_equivariantFamilyHomAlong_app τ hτ X i σ x,
+    MFSet.chainsPushforward_def,
+    MFSet.Family.chainsAlong_comp_chainsPushforward_assoc R hτ _ _
+      (cellMapFamilyHomAlong _ (simplicialAssignment hτ))
+      (fun i σ => by
+        rw [simplicialPLBaseToSimplicial_map, simplicialPLAssignment_idx, simplicialAssignment_idx])
+      (fun i σ => by
+        rw [simplicialPLBaseToSimplicial_iso, simplicialPLAssignment_iso, simplicialAssignment_iso]
+        exact heq_of_eq (Category.comp_id _))
+      fun i σ x => by
+        refine (cast_eq _ _).trans (ContinuousMap.ext fun p => ?_)
+        rw [MFSet.cellMapFamilyHomOver_app_apply, cellMapFamilyHomAlong_app_apply]
+        refine Eq.trans ?_ (cellMapFamilyHomAlong_app_apply _ _ _ _ _ _).symm
+        -- The inverse of the identity isomorphism of cells of `simplicialPLBaseToSimplicial` fixes
+        -- `p` (`rw` cannot use `simplicialPLBaseToSimplicial_iso`, since the type of `p` depends on
+        -- it), and the identifications of the two assignments are both `stdSimplexIsoSimplex` by
+        -- definition (`simplicialPLAssignment_iso`, `simplicialAssignment_iso`).
+        exact congrArg (fun q => x (inv (cylinderFaceAtOneIso σ)
+          (inv ((simplicialAssignment hτ).iso i σ) q)).val.1) (PLCell.inv_id_apply _ p),
+    chainsToSingular_def, MFSet.Triangulation.chainsToSimplicial_def]
+  -- The two sides differ only in writing the space of the orbit space as
+  -- `(simplicialPL Y.hasPrincipalOrbitBundle).space` or as `Y.space`, the same by definition
+  -- (`simplicialPL_space`), which `rw` cannot use inside the types.
+  rfl
 
 end SymplecticGeometry.CircleMFSet

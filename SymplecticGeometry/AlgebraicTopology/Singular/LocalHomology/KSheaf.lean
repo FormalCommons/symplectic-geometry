@@ -33,6 +33,9 @@ in the same way (`TauCeti.orientationKSheafPushforwardIso_hom_comp`, `_hom_id`).
 
 ## Main results
 
+* `TauCeti.pullback_obj_localHomologyKPresheaf`: the pullback of the local homology K-presheaf
+  along any continuous map `f` is the local homology of the target along `K ↦ f(K)`.
+
 * `TauCeti.isIso_localHomologyMap_of_isHomeomorph`: the map of local homology induced by a
   homeomorphism is an isomorphism, for sets that correspond under it. This is the
   `IsHomeomorph` form of Tau Ceti's `TauCeti.isIso_localHomologyMap_homeomorph`.
@@ -210,6 +213,22 @@ lemma localHomologyKPresheafPushforwardIso_hom_id (hid : IsHomeomorph (Continuou
   ext K : 2
   rw [localHomologyKPresheafPushforwardIso_hom_app, NatTrans.id_app]
   exact localHomologyMap_eq_id R rfl _ k
+
+section Pullback
+
+variable {M : Type w} [TopologicalSpace M] {Y : TopCat.{w}}
+
+/-- The pullback along a continuous map `f : Y ⟶ M` (Tau Ceti's `TopCat.KPresheaf.pullback`) of
+the local homology K-presheaf `L ↦ Hₙ(M, M ∖ L)` of `M` is the local homology of `M` along the
+support map `K ↦ f(K)` on the compact subsets of `Y`. -/
+theorem pullback_obj_localHomologyKPresheaf (f : Y ⟶ TopCat.of M) (n : ℕ) :
+    (TopCat.KPresheaf.pullback f).obj (localHomologyKPresheaf R M n) =
+      ((Compacts.coeOrderHom (TopCat.of M)).comp
+        ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩).monotone.functor.op ⋙
+          localHomologyFunctor R M n :=
+  (rfl)
+
+end Pullback
 
 section OpenEmbedding
 

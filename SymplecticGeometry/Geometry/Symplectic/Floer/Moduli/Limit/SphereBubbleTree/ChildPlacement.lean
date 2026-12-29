@@ -23,24 +23,27 @@ of children of `a ν`, with points `y k ν` on `a ν` and limits `v k`, falls in
 subsequence `φ`: there are trees `SA z` and `SB z` at the bubbling points of the two charts of
 `L`, embedded in `T` as `IsBubbleLevelTreeOf.exists_affine` and
 `IsBubbleLevelTreeOf.exists_atInfty` give them, such that every child falls in `T` in one of the
-four ways of `SphereBubbleTreeLimit.IsChildPlace` (`LevelOrNeck.lean`) for these trees, as
-`Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
+four ways of `BubbleLevelTree.IsChildPlace` (`LevelOrNeck.lean`) for these trees, as
+`Trajectory.exists_pos_forall_exists_strictMono_isChildPlace`
 (`SphereComponentChildren.lean`) finds them. All the children share the trees `SA z` and
 `SB z`, so that their places can be compared in the coordinates of one level of `T`.
 
 ## Proof
 
 The predicate persists along further subsequences, since the place of each child does
-(`SphereBubbleTreeLimit.IsChildPlace.comp`).
+(`BubbleLevelTree.IsChildPlace.comp`).
 Along a strictly monotone `χ`, it becomes the same predicate, along the whole sequence, for the
 limit read along `χ` (`SphereBubbleTreeLimit.compStrictMono`) and the children read along `χ`:
-its trees are read along `χ` too, and each of the four cases of `IsChildPlace` follows by
+the limit along `χ` has the same bubbling points, its trees are those of `L` read along `χ`, and
+the place of each child carries over to them (`BubbleLevelTree.IsChildPlace.compStrictMono`,
+reindexed by `BubbleLevelTree.IsChildPlace.comp_surjective`). Of the four cases of a place, only
+the last two change, by
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`.
 
 For the existence along a further subsequence of any subsequence `ψ`, choose the trees `SA z`,
 `SB z` and their embeddings from `IsBubbleLevelTreeOf.exists_affine` and
 `IsBubbleLevelTreeOf.exists_atInfty`, and apply
-`exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree` to them and to `ψ`.
+`exists_pos_forall_exists_strictMono_isChildPlace` to them and to `ψ`.
 
 ## Main results
 
@@ -95,13 +98,13 @@ through `g ν`), with limits `v k`. The predicate says that there are:
   affine chart;
 
 such that, along `φ`, every `y k`, with its limit `v k`, falls in `T` in one of the four ways of
-`IsChildPlace`: it tends to `∞`; or it tends to a point `q` of `ℂ` that is not the point of any
-child of the root of `T`, and `v k` is the value of the root sphere of `T` at `q`; or it is
-placed in one of the trees `SA z` or `SB z` and in `T`.
+`BubbleLevelTree.IsChildPlace`: it tends to `∞`; or it tends to a point `q` of `ℂ` that is not
+the point of any child of the root of `T`, and `v k` is the value of the root sphere of `T` at
+`q`; or it is placed in one of the trees `SA z` or `SB z` and in `T`.
 
 These are the trees of `IsBubbleLevelTreeOf.exists_affine` and
 `IsBubbleLevelTreeOf.exists_atInfty`, and the cases of
-`Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`, with the same trees for
+`Trajectory.exists_pos_forall_exists_strictMono_isChildPlace`, with the same trees for
 all the children. -/
 def IsChildPlacement (L : SphereBubbleTreeLimit e δ η x a g) (T : BubbleLevelTree 0)
     (u : T.ι → OnePoint ℂ → M) {κ : Type*} (y : κ → ℕ → OnePoint ℂ) (v : κ → M)
@@ -120,7 +123,7 @@ def IsChildPlacement (L : SphereBubbleTreeLimit e δ η x a g) (T : BubbleLevelT
     (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
     (∀ z, L.IsTreeAt T u OnePoint.invChart.symm
       (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) (SB z) (fB z)) ∧
-    ∀ k, IsChildPlace T u (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
+    ∀ k, T.IsChildPlace u (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
       (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z) φ (y k) (v k)
 
 variable {L : SphereBubbleTreeLimit e δ η x a g} {T : BubbleLevelTree 0}
@@ -143,7 +146,7 @@ theorem isChildPlacement_iff :
         (∀ z, L.IsTreeAt T u (↑) z.val (SA z) (fA z)) ∧
         (∀ z, L.IsTreeAt T u OnePoint.invChart.symm
           (equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹) (SB z) (fB z)) ∧
-        ∀ k, IsChildPlace T u (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
+        ∀ k, T.IsChildPlace u (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ fA z)
           (fun z ↦ (SB z).toBubbleTreeLevels) (fun z ↦ fB z) φ (y k) (v k) :=
   Iff.rfl
 
@@ -174,19 +177,16 @@ theorem IsChildPlacement.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     fun z ↦ ?_, fun z ↦ ?_, fun k ↦ ?_⟩
   · exact (hA ⟨z.val, hA' z⟩).compStrictMono hχ
   · exact (hB ⟨z.val, hB' z⟩).compStrictMono hχ
-  -- The placements along `χ` are placements of the trees read along `χ`, along `id`.
-  rw [isChildPlace_iff]
-  rcases isChildPlace_iff.1 (hk k) with h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
-  · exact .inl h
-  · exact .inr (.inl ⟨q, hqT, hq, hv⟩)
-  · refine .inr (.inr (.inl ⟨⟨z.val, (L.affine.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩,
-      hz, ?_⟩))
-    exact (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hχ (hP z.val)
-      (Y := fun n ↦ equivRealProdCLM (affineChart (y k n)))).2 hp
-  · refine .inr (.inr (.inr ⟨⟨z.val, (L.atInfty.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩,
-      hz, ?_, hc⟩))
-    exact (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hχ (hP z.val)
-      (Y := fun n ↦ equivRealProdCLM (invChart (y k n)))).2 hp
+  -- The places along `χ` are places of the children read along `χ`, along `id`, for the trees
+  -- read along `χ`, indexed by the bubbling points of the limit along `χ`. The predicate takes
+  -- the trees of levels of the trees of spheres read along `χ`; these are the trees of levels
+  -- read along `χ` by definition (`BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels`), and a
+  -- rewrite is not possible here, since the types of the maps of levels depend on the trees.
+  exact ((hk k).compStrictMono hχ (fun z ↦ hP z.val) (fun z ↦ hP z.val)).comp_surjective
+    (eA := fun z ↦ ⟨z.val, hA' z⟩)
+    (fun z ↦ ⟨⟨z.val, (L.affine.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩, rfl⟩)
+    (eB := fun z ↦ ⟨z.val, hB' z⟩)
+    (fun z ↦ ⟨⟨z.val, (L.atInfty.compStrictMono_bubblingZ hχ).symm ▸ z.property⟩, rfl⟩)
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 
@@ -239,7 +239,7 @@ theorem exists_pos_forall_exists_strictMono_isChildPlacement {e : M → F}
       (∀ k, ∀ᶠ ν in atTop, g ν (y k ν) = (x ν).domain.flagPointToward (a ν) (b k ν)) →
       ∀ ⦃ψ : ℕ → ℕ⦄, StrictMono ψ →
       ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧ L.IsChildPlacement T u y v (ψ ∘ ψ') := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree σ
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_isChildPlace σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hab g hg g' hg' v hv δ η L hη hL0 T u hT y hy ψ hψ ↦ ?_⟩
   choose SA fA hA using fun z : L.affine.bubblingZ ↦ hT.exists_affine z.val z.property

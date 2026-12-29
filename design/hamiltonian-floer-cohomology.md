@@ -1894,7 +1894,7 @@ the derivative of `stableSliceChart ∘ φ s ∘ e.symm` at `e z` is
 invertible and continuous in `z`, so its determinant keeps its sign. This
 is the stable counterpart of `Orientation/UnstableTrivialization.lean`.
 
-**Step 2: tangent spaces through a box, `Box/TangentLimit.lean`** (about
+**Step 2: tangent spaces through a box, `Box/SlopeLimit.lean`** (about
 400 lines). In a box chart `B` at `r`:
 
 - the slope recursion: at a point of the open box where the derivative `D`

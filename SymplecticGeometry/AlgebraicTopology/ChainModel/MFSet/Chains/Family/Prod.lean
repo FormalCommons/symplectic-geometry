@@ -973,38 +973,38 @@ theorem chains_d_comp_chainsCross {p q n : ℕ} (h : p + 1 + (q + 1) = n + 1) :
         (-1 : ℤ) ^ (p + 1) •
           P.chainsCross R (p + 1) q n (by omega) ∘ₗ
             ((F'.chains R).d (q + 1) q).hom.lTensor ((F.chains R).X (p + 1)) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, chains_d_apply, LinearMap.baseChange_tmul, chainsCross_tmul_tmul,
-    mul_one, ← LinearMap.comp_apply (G.intDifferential n), P.intDifferential_comp_intChainsCross h,
-    LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, tmul_add, tmul_smul]
+  refine eq_of_intChains₂ (fun a b => ?_) (fun a b => ?_) (P.intDifferential_comp_intChainsCross h)
+  · rw [LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one, chains_d_apply,
+      LinearMap.baseChange_tmul, LinearMap.comp_apply]
+  · rw [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.comp_apply,
+      LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, chains_d_apply, LinearMap.baseChange_tmul,
+      chains_d_apply, LinearMap.baseChange_tmul, chainsCross_tmul_tmul, chainsCross_tmul_tmul,
+      mul_one, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply,
+      LinearMap.comp_apply, LinearMap.rTensor_tmul, LinearMap.lTensor_tmul, tmul_add, tmul_smul]
 
 /-- The Leibniz rule for the cross product of chains over `R` of degrees `0` and `q + 1`. -/
 theorem chains_d_comp_chainsCross_zero_left {q n : ℕ} (h : 0 + (q + 1) = n + 1) :
     ((G.chains R).d (n + 1) n).hom ∘ₗ P.chainsCross R 0 (q + 1) (n + 1) h =
       P.chainsCross R 0 q n (by omega) ∘ₗ
         ((F'.chains R).d (q + 1) q).hom.lTensor ((F.chains R).X 0) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.lTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, mul_one, ← LinearMap.comp_apply (G.intDifferential n),
-    P.intDifferential_comp_intChainsCross_zero_left h, LinearMap.comp_apply,
-    LinearMap.lTensor_tmul]
+  refine eq_of_intChains₂ (fun a b => ?_) (fun a b => ?_)
+    (P.intDifferential_comp_intChainsCross_zero_left h)
+  · rw [LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one, chains_d_apply,
+      LinearMap.baseChange_tmul, LinearMap.comp_apply]
+  · rw [LinearMap.comp_apply, LinearMap.lTensor_tmul, chains_d_apply, LinearMap.baseChange_tmul,
+      chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply, LinearMap.lTensor_tmul]
 
 /-- The Leibniz rule for the cross product of chains over `R` of degrees `p + 1` and `0`. -/
 theorem chains_d_comp_chainsCross_zero_right {p n : ℕ} (h : p + 1 + 0 = n + 1) :
     ((G.chains R).d (n + 1) n).hom ∘ₗ P.chainsCross R (p + 1) 0 (n + 1) h =
       P.chainsCross R p 0 n (by omega) ∘ₗ
         ((F.chains R).d (p + 1) p).hom.rTensor ((F'.chains R).X 0) := by
-  refine chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul, chainsCross_tmul_tmul,
-    chains_d_apply, LinearMap.baseChange_tmul, chains_d_apply, LinearMap.baseChange_tmul,
-    chainsCross_tmul_tmul, mul_one, ← LinearMap.comp_apply (G.intDifferential n),
-    P.intDifferential_comp_intChainsCross_zero_right h, LinearMap.comp_apply,
-    LinearMap.rTensor_tmul]
+  refine eq_of_intChains₂ (fun a b => ?_) (fun a b => ?_)
+    (P.intDifferential_comp_intChainsCross_zero_right h)
+  · rw [LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one, chains_d_apply,
+      LinearMap.baseChange_tmul, LinearMap.comp_apply]
+  · rw [LinearMap.comp_apply, LinearMap.rTensor_tmul, chains_d_apply, LinearMap.baseChange_tmul,
+      chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply, LinearMap.rTensor_tmul]
 
 /-- **Naturality of the cross product over `R`**, from that over `ℤ`: if `ℤ`-linear maps `α`, `β`
 and `γ` of chains of degrees `p`, `q` and `n` make the square of the cross products over `ℤ` under

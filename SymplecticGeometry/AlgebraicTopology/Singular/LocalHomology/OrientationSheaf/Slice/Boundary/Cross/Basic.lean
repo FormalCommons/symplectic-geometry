@@ -9,6 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossA
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CrossOpenEmbedding
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.Stalk
+public import SymplecticGeometry.Topology.OpenPartialHomeomorph.Compact
+public import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Coefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Restriction
@@ -26,9 +28,9 @@ slice on the manifold boundary of `T`.
 Let `D` be a closed ball about `0` in `F` and `K` a compact subset of `C` with `D ×ˢ K` inside
 the source of `Ψ`; the file of `Ψ` shows that such `D` and `K` exist around each point of `C` in
 the source of `e`
-(`IsNormalSliceChart.exists_closedBall_prod_subset_zeroSliceProdChart_source`),
-and that `K' = Ψ '' (D ×ˢ K)` is compact
-(`SymplecticGeometry.IsNormalSliceChart.isCompact_image_zeroSliceProdChart`). For the
+(`OpenPartialHomeomorph.exists_closedBall_prod_subset_zeroSliceProdChart_source`),
+and `K' = Ψ '' (D ×ˢ K)` is compact
+(`OpenPartialHomeomorph.isCompact_image_of_subset_source`). For the
 charts `SymplecticGeometry.IsNormalCoordinate.chartedSpace` of the slice, the map
 
 `H_p(F, F ∖ {0}; k) ⊗ H_q(C, (C ∖ K) ∪ ∂C; k) ⟶ H_(p+q)(T, (T ∖ K') ∪ ∂T; k)`
@@ -183,7 +185,8 @@ def zeroSliceProdChartCross {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact
       (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).isOpenEmbedding_sourceRestrict
       (isClosed_closedBall.prod hK.isClosed) hDK
       ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK)
-      (isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK hDK).isClosed
+      ((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+        ((isCompact_closedBall 0 r).prod hK) hDK).isClosed
       (fun _ ⟨a, ha, hy⟩ ↦
         ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩)
       (sourceRestrict_preimage_boundary_zeroSliceProdChart h he) p q n hpq ≫
@@ -211,7 +214,8 @@ theorem zeroSliceProdChartCross_def {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : I
           (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).isOpenEmbedding_sourceRestrict
           (isClosed_closedBall.prod hK.isClosed) hDK
           ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK)
-          (isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK hDK).isClosed
+          ((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+            ((isCompact_closedBall 0 r).prod hK) hDK).isClosed
           (fun _ ⟨a, ha, hy⟩ ↦
             ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩)
           (sourceRestrict_preimage_boundary_zeroSliceProdChart h he) p q n hpq ≫
@@ -301,7 +305,8 @@ theorem zeroSliceProdChartCross_comp_ofSubsetMap_id {r : ℝ} (hr : 0 ≤ r) {K 
     (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).isOpenEmbedding_sourceRestrict
     (isClosed_closedBall.prod hK.isClosed) hDK
     ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK)
-    (isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK hDK).isClosed
+    ((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+      ((isCompact_closedBall 0 r).prod hK) hDK).isClosed
     (fun _ ⟨a, ha, hy⟩ ↦
       ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩)
     (sourceRestrict_preimage_boundary_zeroSliceProdChart h he) hu hd hdB p q n hpq
@@ -354,8 +359,8 @@ def zeroSliceProdChartCrossBoundary {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : I
         (continuous_id.prodMap continuous_subtypeVal)) (fun _ hz ↦ hDK hz)
       (ContinuousMap.restrictProdSubtype_preimage_preimage_subtypeVal _ _
         ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK))
-      ((isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK
-        hDK).isClosed.preimage continuous_subtypeVal)
+      (((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+        ((isCompact_closedBall 0 r).prod hK) hDK).isClosed.preimage continuous_subtypeVal)
       (ContinuousMap.preimage_subtypeVal_subset_range_restrictProdSubtype _ _
         (fun _ ⟨a, ha, hy⟩ ↦
           ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩))
@@ -391,8 +396,8 @@ theorem zeroSliceProdChartCrossBoundary_def {r : ℝ} (hr : 0 ≤ r) {K : Set C}
             (continuous_id.prodMap continuous_subtypeVal)) (fun _ hz ↦ hDK hz)
           (ContinuousMap.restrictProdSubtype_preimage_preimage_subtypeVal _ _
             ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK))
-          ((isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK
-            hDK).isClosed.preimage continuous_subtypeVal)
+          (((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+            ((isCompact_closedBall 0 r).prod hK) hDK).isClosed.preimage continuous_subtypeVal)
           (ContinuousMap.preimage_subtypeVal_subset_range_restrictProdSubtype _ _
             (fun _ ⟨a, ha, hy⟩ ↦
               ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩))
@@ -478,8 +483,8 @@ theorem zeroSliceProdChartCrossBoundary_comp_ofSubsetMap_id {r : ℝ} (hr : 0 �
       (continuous_id.prodMap continuous_subtypeVal)) (fun _ hz ↦ hDK hz)
     (ContinuousMap.restrictProdSubtype_preimage_preimage_subtypeVal _ _
       ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK))
-    ((isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK
-      hDK).isClosed.preimage continuous_subtypeVal)
+    (((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+      ((isCompact_closedBall 0 r).prod hK) hDK).isClosed.preimage continuous_subtypeVal)
     (ContinuousMap.preimage_subtypeVal_subset_range_restrictProdSubtype _ _
       (fun _ ⟨a, ha, hy⟩ ↦
         ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩))
@@ -558,7 +563,8 @@ theorem singularHomologyMap_ofSubsetInnerPairMap_zeroSliceProdChartCrossBoundary
       (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).isOpenEmbedding_sourceRestrict
       (isClosed_closedBall.prod hK.isClosed) hDK
       ((e.zeroSliceProdChart he.mem_iff_fst_eq_zero).sourceRestrict_preimage_image hDK)
-      (isCompact_image_zeroSliceProdChart he (isCompact_closedBall 0 r) hK hDK).isClosed
+      ((e.zeroSliceProdChart _).isCompact_image_of_subset_source
+        ((isCompact_closedBall 0 r).prod hK) hDK).isClosed
       (fun _ ⟨a, ha, hy⟩ ↦
         ⟨⟨a, hDK ha⟩, (OpenPartialHomeomorph.sourceRestrict_apply _ _).trans hy⟩)
       (sourceRestrict_preimage_boundary_zeroSliceProdChart h he) hpq hq hpq' _ α γ hγ,
@@ -600,7 +606,8 @@ theorem zeroSliceProdChartCross_comp_ofSubsetMap_id_eq_localHomologyProductChart
     let := h.chartedSpace
     zeroSliceProdChartCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E') (finrank ℝ E)
         (he.finrank_eq_add
-          (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hxK)).symm ≫
+          (e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK
+              (mem_closedBall_self hr) hxK)).symm ≫
         TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of T))
           (subset_compl_singleton_iff.2
             (coe_notMem_compl_image_zeroSliceProdChart_union_boundary h he hDK
@@ -613,12 +620,13 @@ theorem zeroSliceProdChartCross_comp_ofSubsetMap_id_eq_localHomologyProductChart
         localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom (0 : F) x (finrank ℝ F)
           (finrank ℝ E') _ rfl ≫
         (he.localHomologyProductChartIso k x
-          (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hxK) hxT).hom ≫
+          (e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK
+              (mem_closedBall_self hr) hxK) hxT).hom ≫
         (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
           (I.isOpenEmbedding_subtypeVal_interior T) ⟨x, hxT⟩ (finrank ℝ E)).hom := by
   let := h.chartedSpace
   have h0 := mem_closedBall_self (x := (0 : F)) hr
-  have hx := he.coe_mem_source_of_prod_subset hDK h0 hxK
+  have hx := e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK h0 hxK
   -- Pass to the cross product in degree `dim E`, the degree that the left side ends in.
   rw [localHomologyMulCrossAt_add_eq_comp_eqToHom _ _ _ _ _ _ (he.finrank_eq_add hx).symm,
     Category.assoc]

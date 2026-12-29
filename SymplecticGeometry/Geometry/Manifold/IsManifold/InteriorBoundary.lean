@@ -396,7 +396,7 @@ spaces of the same dimension maps the interior of `M` into the interior of `N`. 
 theorem mapsTo_modelWithCorners_interior {f : M → N} (hf : IsLocalHomeomorph f)
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     Set.MapsTo f (I.interior M) (I'.interior N) :=
-  fun x ↦ (hf.mem_modelWithCorners_interior_iff I I' hEE' x).2
+  Set.mapsTo_iff_subset_preimage.2 (hf.preimage_modelWithCorners_interior I I' hEE').ge
 
 /-- **Topological invariance of the boundary** for a local homeomorphism. A local homeomorphism
 `f : M → N` between spaces charted with corners on finite-dimensional spaces of the same
@@ -420,7 +420,7 @@ spaces of the same dimension maps the boundary of `M` into the boundary of `N`. 
 theorem mapsTo_modelWithCorners_boundary {f : M → N} (hf : IsLocalHomeomorph f)
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     Set.MapsTo f (I.boundary M) (I'.boundary N) :=
-  fun x ↦ (hf.mem_modelWithCorners_boundary_iff I I' hEE' x).2
+  Set.mapsTo_iff_subset_preimage.2 (hf.preimage_modelWithCorners_boundary I I' hEE').ge
 
 /-- The restriction `I.interior M → I'.interior N` of a continuous local homeomorphism
 `f : M → N` between spaces charted with corners on finite-dimensional spaces of the same
