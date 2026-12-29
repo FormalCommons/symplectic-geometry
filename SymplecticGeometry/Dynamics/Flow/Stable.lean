@@ -42,6 +42,15 @@ Each point of the stable set of `p` is the image, under the flow at minus some n
 `n`, of a point of the stable set in a given neighbourhood of `p`
 (`Flow.stableSet_subset_iUnion_image_inter`), since its orbit at the times `n` tends to `p`.
 
+If the forward orbits of the points of the stable set of `p` near `p` stay in a set `U`, then one
+time `s` serves all the points of the stable set near a given one `z₀`: their orbits lie in `U`
+from time `s` on (`Flow.exists_eventually_forall_le_mem_of_eventually`). The orbit of `z₀`
+enters an open neighbourhood of `p` at some time `s`, and by continuity of the time-`s` map so
+do those of the points near `z₀`. The proof takes the steps of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exists_eventually_mem_linearForwardTimes`
+(`TauCeti/Geometry/Manifold/Morse/Stable/Frame.lean`), there for the part of a Morse chart where
+the flow of an adapted pseudo-gradient is linear.
+
 ## References
 
 * [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], §2.1.d.
@@ -116,6 +125,23 @@ theorem stableSet_subset_iUnion_image_inter {φ : Flow ℝ α} {p : α} {O : Set
   obtain ⟨n, hn⟩ :=
     ((mem_stableSet.1 hx).comp tendsto_natCast_atTop_atTop).eventually hO |>.exists
   exact mem_iUnion.2 ⟨n, φ n x, ⟨(apply_mem_stableSet_iff φ n).2 hx, hn⟩, φ.map_neg_apply_map _ x⟩
+
+/-- **One time serves the points of a stable set near a given one.** Let `φ` be a flow of `ℝ`,
+`p` a point and `U` a set such that the forward orbit of every point of the stable set of `p`
+close enough to `p` stays in `U`. Then for each point `z₀` of the stable set of `p` there is a time
+`s` such that the orbit of every point of the stable set close enough to `z₀` lies in `U` from
+time `s` on. -/
+theorem exists_eventually_forall_le_mem_of_eventually {φ : Flow ℝ α} {p z₀ : α} {U : Set α}
+    (h : ∀ᶠ y in 𝓝 p, y ∈ stableSet φ p → ∀ t, 0 ≤ t → φ t y ∈ U)
+    (hz₀ : z₀ ∈ stableSet φ p) :
+    ∃ s, ∀ᶠ z in 𝓝 z₀, z ∈ stableSet φ p → ∀ u, s ≤ u → φ u z ∈ U := by
+  obtain ⟨V, hVU, hVo, hpV⟩ := eventually_nhds_iff.1 h
+  obtain ⟨s, hs⟩ := ((mem_stableSet.1 hz₀).eventually (hVo.mem_nhds hpV)).exists
+  refine ⟨s, ?_⟩
+  filter_upwards [(φ.continuous continuous_const continuous_id).continuousAt.preimage_mem_nhds
+    (hVo.mem_nhds hs)] with z hzV hz u hsu
+  have hu := hVU _ hzV ((apply_mem_stableSet_iff φ s).2 hz) (u - s) (sub_nonneg.2 hsu)
+  rwa [← φ.map_add, sub_add_cancel] at hu
 
 end Flow
 

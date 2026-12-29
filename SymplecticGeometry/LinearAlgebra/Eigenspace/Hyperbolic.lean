@@ -15,19 +15,19 @@ Let `f` be an endomorphism of a finite-dimensional real vector space with no eig
 imaginary axis, in the real form used by Tau Ceti: no `ω` and `v, w`, not both zero, with
 `f v = -ω • w` and `f w = ω • v`. Tau Ceti's `Module.End.re_ne_zero_of_aeval_minpoly_eq_zero`
 says that the minimal polynomial of `f` then has no root on the imaginary axis. This file
-deduces that the spectral subspace `Module.End.spectralSubspace` of `f` for the imaginary axis is
+deduces that the spectral subspace `LinearMap.spectralSubspace` of `f` for the imaginary axis is
 `⊥`, so that the spectral subspaces for the open left and right half-planes are complementary.
 
 ## Main results
 
-* `Module.End.spectralSubspace_re_eq_zero_eq_bot`: the spectral subspace for the imaginary axis
+* `LinearMap.spectralSubspace_re_eq_zero_eq_bot`: the spectral subspace for the imaginary axis
   is `⊥`.
-* `Module.End.spectralSubspace_re_eq_zero_eq_bot_iff`: conversely, if that spectral subspace is
+* `LinearMap.spectralSubspace_re_eq_zero_eq_bot_iff`: conversely, if that spectral subspace is
   `⊥`, then `f` has no eigenvalue on the imaginary axis in the above real form, since `v` and `w`
   are then killed by `f² + ω²`.
 * `LinearEquiv.eq_zero_of_conj_apply_eq_neg_smul_of_conj_apply_eq_smul`: conjugation by a linear
   equivalence keeps an endomorphism free of eigenvalues on the imaginary axis.
-* `Module.End.isCompl_spectralSubspace_re_neg_re_pos`: the two half-plane spectral subspaces are
+* `LinearMap.isCompl_spectralSubspace_re_neg_re_pos`: the two half-plane spectral subspaces are
   complementary.
 
 ## References
@@ -38,9 +38,9 @@ deduces that the spectral subspace `Module.End.spectralSubspace` of `f` for the 
 
 public section
 
-open Polynomial
+open Polynomial Module.End
 
-namespace Module.End
+namespace LinearMap
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
 
@@ -60,7 +60,7 @@ subspaces of `f` for the open left and right half-planes are complementary. -/
 theorem isCompl_spectralSubspace_re_neg_re_pos {f : Module.End ℝ E}
     (hf : ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0) :
     IsCompl (f.spectralSubspace {z | z.re < 0}) (f.spectralSubspace {z | 0 < z.re}) := by
-  have h := f.isCompl_spectralSubspace_compl (S := {z | z.re < 0}) fun z hz => by simpa using hz
+  have h := f.isCompl_spectralSubspace_compl (s := {z | z.re < 0}) fun z _ => by simp
   rwa [show {z : ℂ | z.re < 0}ᶜ = {z | 0 < z.re} ∪ {z | z.re = 0} by ext; simp; grind,
     spectralSubspace_union_of_eq_bot (fun z hz => by simpa using hz)
       (spectralSubspace_re_eq_zero_eq_bot hf)] at h
@@ -89,7 +89,7 @@ theorem spectralSubspace_re_eq_zero_eq_bot_iff {f : Module.End ℝ E} :
     simpa [h] using ker_aeval_le_spectralSubspace hp hpS hu
   refine ⟨hker v ?_, hker w ?_⟩ <;>
     simp [sq, hv, hw, Algebra.algebraMap_eq_smul_one, smul_smul]
-end Module.End
+end LinearMap
 
 namespace LinearEquiv
 

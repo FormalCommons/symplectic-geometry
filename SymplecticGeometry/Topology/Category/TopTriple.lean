@@ -6,7 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Category.TopTriple
-import SymplecticGeometry.Topology.ContinuousMap.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
+import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 
 /-!
 # Maps of triples of subsets, and maps into their inner pairs
@@ -111,19 +112,20 @@ lemma ofSubsetMap_comp_ofSubsetInnerPairMap {Z : TopCat.{u}} {T : Set Z} (k : Z 
 lemma ofSubsetInnerPairMap_comp_ofSubsetPreimageValIso_inv (g : Y ⟶ X) (hA : ∀ y, g y ∈ A)
     (hB : Set.MapsTo g S B) :
     ofSubsetInnerPairMap h g hA hB ≫ (TopPair.ofSubsetPreimageValIso h).inv =
-      TopPair.ofSubsetMap (TopCat.ofHom ⟨Set.codRestrict g A hA, g.hom.continuous.codRestrict hA⟩)
-        (fun _ hy ↦ hB hy) :=
+      TopPair.ofSubsetMap (TopCat.codRestrict g A hA) (fun y hy ↦ by
+        rw [Set.mem_preimage, TopCat.coe_codRestrict_apply]
+        exact hB hy) :=
   TopPair.hom_ext_of_fst _ <| by
     ext y
     apply Subtype.ext
     rw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.ofSubsetPreimageValIso_inv_fst_apply]
     -- Term-mode steps, not `rw`: the proofs that the maps take values in `A` and in the
     -- subspaces are typed only up to unfolding the maps, so the evaluation lemmas do not match by
-    -- `rw`. The last step is `Set.val_codRestrict_apply`, through `TopCat.ofHom`.
+    -- `rw`.
     refine (ofSubsetInnerPairMap_fst_apply h g hA hB y).trans ?_
+    refine (TopCat.coe_codRestrict_apply g A hA y).symm.trans ?_
     exact (congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply
-      (TopCat.ofHom ⟨Set.codRestrict g A hA, g.hom.continuous.codRestrict hA⟩) (fun _ hy ↦ hB hy)
-      y)).symm
+      (TopCat.codRestrict g A hA) _ y)).symm
 
 section OfSubsetMap
 
@@ -133,8 +135,8 @@ variable {A' B' : Set Y} (h' : B' ⊆ A')
 `(X, A, B) ⟶ (Y, A', B')` from `TopTriple.ofSubset h` to `TopTriple.ofSubset h'`. -/
 def ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') :
     ofSubset h ⟶ ofSubset h' :=
-  homMk (TopCat.ofHom (f.hom.restrictMapsTo hB)) (TopCat.ofHom (f.hom.restrictMapsTo hA)) f
-    rfl rfl
+  homMk (TopCat.restrictOfSubsetPreimage f (Set.mapsTo_iff_subset_preimage.1 hB))
+    (TopCat.restrictOfSubsetPreimage f (Set.mapsTo_iff_subset_preimage.1 hA)) f rfl rfl
 
 /-- On the total spaces, `TopTriple.ofSubsetMap h h' f hA hB` is `f`. -/
 @[simp]

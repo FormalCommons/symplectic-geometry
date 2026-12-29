@@ -28,12 +28,15 @@ stalks of `𝒢` are computed; it also gives `N ⊆ I.boundary M`
 The comparison map is the unit `𝒢 ⟶ ι_* (𝒢|_M°)` of the adjunction between restriction to `M°`
 and pushforward along `ι : M° → M`, followed by an isomorphism
 (`sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_restrictIso` describes
-its restriction to `W` in this way). At a point `p` of `W`, every open neighbourhood of
-`p` contains one, `V`, on which the restriction `𝒢(V) ⟶ 𝒢(V ⊓ M°)` is an isomorphism
-(`SymplecticGeometry.exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens`: a small
-open half-ball when `p` lies on the boundary). So the unit is an isomorphism on the stalk at `p`
-(`IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`),
-hence its restriction to `W` is an isomorphism of sheaves
+its restriction to `W` in this way). At a point `p` of `M°`, the unit is an isomorphism on the
+stalk at `p` for every sheaf
+(`IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_mem`). At a point
+`p` of `W` on the boundary, every open neighbourhood of `p` contains a small open half-ball `V`
+on which the restriction `𝒢(V) ⟶ 𝒢(V ⊓ M°)` is an isomorphism
+(`SymplecticGeometry.exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens`), so the
+unit is an isomorphism on the stalk at `p` there too
+(`IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app`); hence its
+restriction to `W` is an isomorphism of sheaves
 (`TopologicalSpace.Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map`), and so is that of
 the comparison map.
 
@@ -113,13 +116,20 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
       (((I.isOpen_interior_of_finiteDimensional M).sheafRestrictPushforwardAdjunction
         (X := TopCat.of M) _).unit.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))) :=
-    Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ _ fun _ hx ↦
-      IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _ _ fun W hxW ↦ by
-        have h := exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens
-          (ModuleCat.of k k) hN hx W hxW
-        rw [← hI] at h
-        -- `I.interiorOpens M` is reducibly the open `⟨I.interior M, _⟩` of the unit lemma
-        exact h
+    Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map _ _ fun x hx ↦ by
+      by_cases hxi : x ∈ I.interior M
+      · exact IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_mem
+          _ _ hxi
+      refine IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app _ _
+        fun W hxW ↦ ?_
+      have hxi' : x ∉ (𝓡∂ (n + 1)).interior M := by
+        rwa [← ModelWithCorners.mem_interiorOpens_iff_mem_interior, ← hI,
+          ModelWithCorners.mem_interiorOpens_iff_mem_interior]
+      have h := exists_isIso_relativeConeHomologyZeroSheaf_map_inf_interiorOpens
+        (ModuleCat.of k k) hN hx hxi' W hxW
+      rw [← hI] at h
+      -- `I.interiorOpens M` is reducibly the open `⟨I.interior M, _⟩` of the unit lemma
+      exact h
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE

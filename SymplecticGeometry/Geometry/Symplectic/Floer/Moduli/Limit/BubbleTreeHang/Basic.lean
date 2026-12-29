@@ -52,9 +52,10 @@ differences embed in it (`SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevels
 with at least two children; a level with a constant sphere has at least two children when this
 holds in every `S b` and at the level of `T` that it is, if any; each of its spheres is constant
 or a sphere of `T` or of some `S b`; its non-constant spheres are those of `T` and of the `S b`,
-with the same maps (`SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_hangSphere`); and a
+with the same maps (`SymplecticGeometry.Floer.BubbleLevelTree.hasSameSpheres_hangSphere`). So a
 sum over its spheres of a function that vanishes on constant maps, such as the energy, is the sum
-over `T` plus the sums over the `S b`.
+over `T` plus the sums over the `S b`, by
+`SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum_sumElim_sigma`.
 
 The tree is stated for any `BubbleLevelTree`: in the merge of the limits of the components of a
 sequence of Floer trajectories, it serves both for the root level carrying the limit sphere of a
@@ -650,15 +651,6 @@ theorem hasSameSpheres_hangSphere (u : T.ι → OnePoint ℂ → M)
   · -- The trees alone at their limit, and those at the points of collision, are all the `S b`.
     exact (hasSameSpheres_sumElim_assoc ..).trans
       (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_fiber V q))
-
-/-- **A sum over the spheres of `hang`** of a function that vanishes on constant maps is the sum
-over the spheres of `T` plus the sums over those of the trees `S b`. It holds for any `Fintype`
-instance on the levels of `hang`. -/
-theorem hasSphereSum_hangSphere (u : T.ι → OnePoint ℂ → M) (V : ∀ b, (S b).ι → OnePoint ℂ → M)
-    {_ : Fintype (T.hang i q hqw S P e hl hleaf).ι} :
-    HasSphereSum (T.hangSphere i q hqw S P e hl hleaf u V) fun f ↦
-      ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) :=
-  (hasSameSpheres_hangSphere u V).hasSphereSum_sumElim_sigma
 
 /-- **`hang` hangs the trees `S b` on `T`**: through `hangInl` and `hangInr`, with the spheres
 `hangSphere`, a level of `T` other than `i` getting no new children, when the spheres of `T` and

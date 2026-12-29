@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorphOfEq
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HalfSpaceOrSelf
 import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
@@ -37,8 +37,8 @@ obstruction spaces and their normal coordinates `s_(J∖I)` agree on the first s
 `SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.ZeroSetRelabel`, whose proofs
 these follow, no identification of twisting lines enters. Where those files use a homeomorphism
 of the slices, these use the open embedding `j_C`: the slice isomorphism is compared along it by
-`SymplecticGeometry.IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_ofEq`, and the
-comparisons of orientation sheaves around the square of footprint maps by
+`IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage`,
+and the comparisons of orientation sheaves around the square of footprint maps by
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_comm`.
 The regular loci of the union and of `𝒜₁` are charted on models whose dimensions are equal by
 `regLocusDim_eq_regLocusDim` but not by unfolding, which is why those two statements are needed in
@@ -137,7 +137,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
   let := hC.chartedSpace
   let := hC₁.chartedSpace
   -- the slice isomorphisms of the union and of `𝒜₁`, compared along `X₁_J^reg → X_J^reg`
-  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq k
+  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage k
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ J)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
     (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).isLocalHomeomorph
@@ -163,6 +163,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
     (ConcreteCategory.congr_hom (𝒜₁.ofHom_regLocusSliceInl_comp_regLocusSliceFootprint 𝒜₂ h))
   rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
     regLocusInlOrientationIso_def, regLocusInlOrientationIso_def,
+    regLocusOrientationPullbackIso_def, regLocusOrientationPullbackIso_def,
     ← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
       (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I))
       (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I)) _
@@ -237,7 +238,9 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlO
     (hC := by simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
       Category.id_comp] using hC)
   rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
-    regZeroSetInlOrientationIso_def, regZeroSetInlOrientationIso_def]
+    regZeroSetInlOrientationIso_def, regZeroSetInlOrientationIso_def,
+    regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def,
+    ← regLocusInlOrientationIso_def, ← regLocusInlOrientationIso_def]
   rw [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] at key
   exact key
 
@@ -304,7 +307,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
   let := hC.chartedSpace
   let := hC₂.chartedSpace
   -- the slice isomorphisms of the union and of `𝒜₂`, compared along `X₂_J^reg → X_J^reg`
-  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq k
+  have hsl := hC.pullback_map_sliceOrientationSheafIso_comp_ofEq_of_eq_preimage k
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ J)
     ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
     (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).isLocalHomeomorph
@@ -330,6 +333,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
     (ConcreteCategory.congr_hom (𝒜₁.ofHom_regLocusSliceInr_comp_regLocusSliceFootprint 𝒜₂ h))
   rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
     regLocusInrOrientationIso_def, regLocusInrOrientationIso_def,
+    regLocusOrientationPullbackIso_def, regLocusOrientationPullbackIso_def,
     ← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
       (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I))
       (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I)) _
@@ -404,7 +408,9 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrO
     (hC := by simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
       Category.id_comp] using hC)
   rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
-    regZeroSetInrOrientationIso_def, regZeroSetInrOrientationIso_def]
+    regZeroSetInrOrientationIso_def, regZeroSetInrOrientationIso_def,
+    regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def,
+    ← regLocusInrOrientationIso_def, ← regLocusInrOrientationIso_def]
   rw [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] at key
   exact key
 

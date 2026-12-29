@@ -170,16 +170,16 @@ theorem mapsConeGraphs_of_forall_hasFDerivAt
     (∀ s ∈ Ioc (0 : ℝ) 1,
       ∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
         B.addL (Φ s y) = B.q (negGradientFlow g hf s (B.read y))) →
-    (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ U, ∀ D, HasFDerivAt (Φ s) D y → D.MapsConeGraphs S) →
+    (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ U, ∀ D, HasFDerivAt (Φ s) D y → D.MapsConeGraphs S S) →
     (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
       B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈ U) →
     ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) S := by
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) S S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hU hΦ hΦU hxt
   refine forall_mem_Icc_of_step (P := fun u ↦ ContinuousLinearMap.MapsConeGraphs
       (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf u ∘ B.q.symm) (B.addL x))).comp B.addL) S)
+        (fderiv ℝ (B.q ∘ negGradientFlow g hf u ∘ B.q.symm) (B.addL x))).comp B.addL) S S)
     one_pos ?_ (fun u hu v hv huv hP ↦ ?_) t ⟨ht, le_rfl⟩
   · -- At time zero the derivative, read in `B.stable × B.unstable`, is the identity.
     have hid : (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
@@ -230,7 +230,7 @@ theorem mapsConeGraphs_of_flowBoxEstimates
       B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
         ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
     ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L := by
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L L := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hΦ hΦs hxt
   refine B.mapsConeGraphs_of_forall_hasFDerivAt ht hxq subset_rfl hΦ (fun s hs y hy D hD ↦ ?_) hxt
@@ -260,7 +260,7 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
         ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
       B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
     ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) R := by
+      (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) R R := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro hΦ hΦs hxt
   refine B.mapsConeGraphs_of_forall_hasFDerivAt (U := ball (0 : B.stable) δ ×ˢ
@@ -300,12 +300,12 @@ theorem exists_forall_mapsConeGraphs
         B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
       ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L := by
+        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L L := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro σ hσ
   obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
     hind hind' B
-  obtain ⟨_, _, _, L, _, _, hσL, hev⟩ := hfwd σ hσ
+  obtain ⟨_, _, _, L, _, _, hσL, _, _, hev⟩ := hfwd σ 1 hσ one_pos
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
@@ -334,12 +334,12 @@ theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
           ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
         B.readUnstable (negGradientFlow g hf u (B.read x)) = 0) →
       ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
-        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) R := by
+        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) R R := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   intro σ hσ
   obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
     hind hind' B
-  obtain ⟨_, _, _, L, _, _, hσL, hev⟩ := hfwd σ hσ
+  obtain ⟨_, _, _, L, _, _, hσL, _, _, hev⟩ := hfwd σ 1 hσ one_pos
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero hLR ht hxq

@@ -261,13 +261,13 @@ theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ
       (hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i δ hδ).eigenspace_one_eq_bot))
     (M := (Φ i).weightedCoeff κ)
     (Eventually.of_forall fun z v ↦ (Φ i).weightedCoeff_apply_eq_weightedLoop hκc z v)
-    (dysonSeriesLeftPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtBot δ)))
-    (dysonSeriesLeftPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtTop δ)))
+    (propagatorPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtBot δ)))
+    (propagatorPath (AddCircle.continuous_comp_coe ((Φ i).shiftedLimitLoopAtTop δ)))
     (imInnerSymplecticForm_dysonSeriesLeftPath _
       fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtBot_add_eq_zero δ r)
     (imInnerSymplecticForm_dysonSeriesLeftPath _
       fun r ↦ (Φ i).im_inner_shiftedLimitLoopAtTop_add_eq_zero δ r)
-    (dysonSeriesLeftPath_apply _) (dysonSeriesLeftPath_apply _)
+    (propagatorPath_apply _) (propagatorPath_apply _)
   -- The shifts can be taken off the limit loops: by `δ` at `+∞` and by `-δ` at `-∞`.
   have hbot := conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I
     (T' := (Φ i).shiftedLimitLoopAtBot δ) (c := -δ) (Φ i).im_inner_limitLoopAtBot_add_eq_zero
@@ -286,8 +286,8 @@ theorem index_jetOperator_frameCoeff {Φ : ∀ i, x.CylinderFrame i F} {κ : ℝ
       simpa only [shiftedLimitLoopAtTop_apply] using
         hκ.isNondegenerateDysonSeriesLeft_shiftedLimitLoopAtTop i c' hc')
   -- `Frame.lean` gives the difference.
-  rw [hbot, htop, (Φ i).conleyZehnderIndex_limitLoop_sub _ _ (dysonSeriesLeftPath_apply _) _ _
-      (dysonSeriesLeftPath_apply _) ha hb hab] at hidx
+  rw [hbot, htop, (Φ i).conleyZehnderIndex_limitLoop_sub _ _ (propagatorPath_apply _) _ _
+      (propagatorPath_apply _) ha hb hab] at hidx
   rw [weightedOperatorL_def]
   exact_mod_cast hidx
 

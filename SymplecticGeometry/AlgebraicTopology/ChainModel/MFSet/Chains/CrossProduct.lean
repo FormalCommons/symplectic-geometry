@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+import SymplecticGeometry.Algebra.Homology.Monoidal.Associator
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
@@ -46,8 +47,12 @@ change, over `R`.
 
 It is also natural in continuous maps of the two spaces [Pardon2016, §8.7]: the map of
 chains induced by `f × f'` sends the product of generators `CellMapFamily.prod g g'` to the product
-of the images of `g` under `f` and of `g'` under `f'`, which has the same index, so the orientations
-need no transport (`SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross`).
+of the images of `g` under `f` and of `g'` under `f'`
+(`SymplecticGeometry.MFSet.CellMapFamily.postcomp_prod`), which has the same index, so the
+orientations need no transport. So the map of chains induced by `f × f'` after the cross product is
+the cross product after the maps of chains induced by `f` and `f'`, by
+`SymplecticGeometry.MFSet.Family.Pairing.intChainsMap_comp_intChainsCross`
+(`SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross`).
 
 Over `R`, the naturality of the cross product of chains follows from that over `ℤ` by
 `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`. The naturality of the
@@ -186,6 +191,15 @@ section Naturality
 
 variable {X₁ : Type*} {X₁' : Type*} [TopologicalSpace X₁] [TopologicalSpace X₁']
 
+/-- The image of a product of generators under `f × f'` is the product of their images under `f`
+and `f'`. -/
+@[simp]
+theorem CellMapFamily.postcomp_prod {m n : ℕ} (f : C(X, X₁)) (f' : C(X', X₁'))
+    (g : (Y.cellMapFamily X).Generator m) (g' : (Y'.cellMapFamily X').Generator n) :
+    CellMapFamily.postcomp (f.prodMap f') (CellMapFamily.prod g g') =
+      CellMapFamily.prod (CellMapFamily.postcomp f g) (CellMapFamily.postcomp f' g') :=
+  (rfl)
+
 /-- **Naturality of the cross product** of chains in continuous maps: for `f : X → X₁` and
 `f' : X' → X₁'`, the cross product followed by the map of chains induced by `f × f'` is the
 tensor product of the maps of chains induced by `f` and `f'` followed by the cross product. -/
@@ -194,14 +208,11 @@ theorem intChainsMap_prodMap_comp_intChainsCross {p q n : ℕ} (h : p + q = n) (
     (Y.prod Y').intChainsMap (f.prodMap f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
       intChainsCross Y Y' X₁ X₁' p q n h ∘ₗ
         TensorProduct.map (Y.intChainsMap f p) (Y'.intChainsMap f' q) := by
-  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsCross_tmul, TensorProduct.map_tmul,
-    intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsCross_tmul]
-  -- The image of `(CellMapFamily.prod g g').cast h` under `f × f'` is, by definition, the generator
-  -- `(CellMapFamily.prod (CellMapFamily.postcomp f g) (CellMapFamily.postcomp f' g')).cast h`, with
-  -- the same index; `rw` cannot replace a generator under `Family.intChainsLof`, as the type of the
-  -- orientation depends on it.
-  exact intChainsMap_intChainsLof _ _ _
+  rw [intChainsCross_def, intChainsCross_def, intChainsMap_def, intChainsMap_def, intChainsMap_def]
+  -- `CellMapFamily.postcomp` and `CellMapFamily.prod` are, by definition, the image under
+  -- `cellMapFamilyMap` and the product under `cellMapPairing`.
+  exact (cellMapPairing Y Y' X X').intChainsMap_comp_intChainsCross (cellMapPairing Y Y' X₁ X₁')
+    _ _ _ p q n h (CellMapFamily.postcomp_prod f f')
 
 end Naturality
 

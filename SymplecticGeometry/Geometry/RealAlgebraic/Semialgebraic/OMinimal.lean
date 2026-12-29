@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Function
 public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.OMinimal
+public import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Uniform.RealClosed
 import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Image
 
 /-!
@@ -38,7 +39,6 @@ open Set MvPolynomial
 namespace TauCeti.OMinimalStructure
 
 variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealClosed R]
-  [HasSemialgebraicProjections R]
 
 /-- A map between coordinate spaces is definable on `A` in the semialgebraic o-minimal structure
 if and only if it is semialgebraic on `A`. -/

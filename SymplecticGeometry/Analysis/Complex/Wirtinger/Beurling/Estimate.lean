@@ -140,7 +140,8 @@ theorem HasWeakFDerivOn.eLpNorm_complexLinearPart_le_eLpNorm_complexAntilinearPa
     (b' := fun n z ↦ (fderiv ℝ (w n) z).complexAntilinearPart 1) (.of_forall fun n ↦ ?_)
     (hlim (fun A ↦ A.complexLinearPart 1)
       ((continuous_eval_const 1).comp continuous_complexLinearPart)
-      fun A ↦ (norm_complexLinearPart_apply_le A 1).trans_eq (by rw [norm_one, mul_one]))
+      fun A ↦ (A.complexLinearPart.le_of_opNorm_le A.norm_complexLinearPart_le 1).trans_eq
+        (by rw [norm_one, mul_one]))
     (hlim (fun A ↦ A.complexAntilinearPart 1)
       ((continuous_eval_const 1).comp continuous_complexAntilinearPart)
       fun A ↦ (norm_complexAntilinearPart_apply_le A 1).trans_eq (by rw [norm_one, mul_one]))

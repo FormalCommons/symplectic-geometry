@@ -14,7 +14,7 @@ import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 
 Let `f` and `g` be endomorphisms of a real vector space `V` that are adjoint for a bilinear map
 `B`, that is `B (f x) y = B x (g y)`. This file shows how `B` pairs the spectral subspaces
-`Module.End.spectralSubspace` of `f` with those of `g`.
+`LinearMap.spectralSubspace` of `f` with those of `g`.
 
 ## Main results
 
@@ -36,7 +36,7 @@ The first result follows from Tau Ceti's `LinearMap.IsAdjointPair.apply_eq_zero_
 The second and third adapt the proofs of Tau Ceti's
 `LinearMap.IsAdjointPair.eq_zero_of_mem_maxGenEigenspace` and
 `LinearMap.IsAdjointPair.nondegenerate_domRestrict₁₂_maxGenEigenspace` to spectral subspaces,
-with the splitting `Module.End.isCompl_spectralSubspace_compl` in place of Fitting's decomposition.
+with the splitting `LinearMap.isCompl_spectralSubspace_compl` in place of Fitting's decomposition.
 
 ## References
 
@@ -66,8 +66,8 @@ namespace IsAdjointPair
 subspace of `f` for `S` and that of `g` for `T` when `S` and `T` are disjoint. -/
 theorem apply_eq_zero_of_mem_spectralSubspace (h : IsAdjointPair B B f g) (hST : Disjoint S T)
     {v w : V} (hv : v ∈ f.spectralSubspace S) (hw : w ∈ g.spectralSubspace T) : B v w = 0 := by
-  obtain ⟨p, -, hpS, hpv⟩ := Module.End.mem_spectralSubspace_iff.1 hv
-  obtain ⟨q, -, hqT, hqw⟩ := Module.End.mem_spectralSubspace_iff.1 hw
+  obtain ⟨p, -, hpS, hpv⟩ := LinearMap.mem_spectralSubspace_iff.1 hv
+  obtain ⟨q, -, hqT, hqw⟩ := LinearMap.mem_spectralSubspace_iff.1 hw
   exact h.apply_eq_zero_of_isCoprime (isCoprime_of_forall_aeval_eq_zero_mem hpS
     fun z hz hzS => Set.disjoint_left.1 hST hzS (hqT z hz)) hpv hqw
 
@@ -78,7 +78,7 @@ theorem apply_eq_zero_of_mem_spectralSubspace_of_one_sub (h : IsAdjointPair B B 
     (hST : ∀ z ∈ S, 1 - z ∉ T) {v w : V} (hv : v ∈ f.spectralSubspace S)
     (hw : w ∈ f.spectralSubspace T) : B v w = 0 := by
   have hw' : w ∈ (1 - f).spectralSubspace ((fun z => 1 - z) ⁻¹' T) := by
-    rw [← one_smul ℝ (1 : Module.End ℝ V), Module.End.spectralSubspace_smul_one_sub]
+    rw [← one_smul ℝ (1 : Module.End ℝ V), LinearMap.spectralSubspace_smul_one_sub]
     simpa [Set.preimage_preimage] using hw
   exact h.apply_eq_zero_of_mem_spectralSubspace (Set.disjoint_left.2 hST) hv hw'
 
@@ -98,7 +98,8 @@ theorem eq_zero_of_mem_spectralSubspace [FiniteDimensional ℝ V] (hB : B.Separa
     (h : IsAdjointPair B B f g) (hS : ∀ z ∈ S, conj z ∈ S) {v : V}
     (hv : v ∈ f.spectralSubspace S) (hvw : ∀ w ∈ g.spectralSubspace S, B v w = 0) : v = 0 := by
   refine hB v fun u => ?_
-  have hg := (g.isCompl_spectralSubspace_compl hS).sup_eq_top
+  have hg := (g.isCompl_spectralSubspace_compl fun z _ =>
+    ⟨fun h => by simpa using hS _ h, hS z⟩).sup_eq_top
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (hg ▸ Submodule.mem_top (x := u))
   rw [map_add, hvw a ha, h.apply_eq_zero_of_mem_spectralSubspace disjoint_compl_right hv hb,
     add_zero]

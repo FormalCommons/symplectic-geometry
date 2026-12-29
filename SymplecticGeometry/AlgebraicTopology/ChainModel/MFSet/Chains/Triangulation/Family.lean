@@ -60,6 +60,8 @@ faces of faces. For an ordered triangulation, its case of the assignment by dime
   maps from the cells of the cylinder MF-set.
 * `SymplecticGeometry.MFSet.cellMapFamilyHomAlong`: the map along an assignment of the
   families of continuous maps from the cells to a space.
+* `SymplecticGeometry.MFSet.Family.HomAlong.generator`: the generator of `G` along `φ` at a
+  simplex of the triangulation of a cell.
 * `SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains`: the summands of one generator
   along `φ`, as a linear map on simplicial chains.
 * `SymplecticGeometry.MFSet.Family.intChainsAlong`: the map of chains over `ℤ` in each
@@ -72,6 +74,8 @@ faces of faces. For an ordered triangulation, its case of the assignment by dime
   cells as a heterogeneous equality, at any form of the simplex.
 * `SymplecticGeometry.MFSet.cylinderLift_res`: the cylinder lift of the restriction of a map to
   the face of a cell at `s` is the restriction of its cylinder lift to the face at `s × Δ¹`.
+* `SymplecticGeometry.MFSet.Family.HomAlong.simplicialToIntChains_apply`: the map on simplicial
+  chains along `φ` as a sum over the simplices of the summands of the generators along `φ`.
 * `SymplecticGeometry.MFSet.Family.intChainsAlong_intChainsLof`: the map of chains along
   `φ` on the summand of a generator, through the map on simplicial chains.
 * `SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app_apply`: the map along `a` of the
@@ -178,42 +182,83 @@ variable {a : τ.SimplexAssignment S} {F : Family.{u, v} Y} {G : Family.{u, v'} 
 open AbstractSimplicialComplex (RealizationCell)
 open TauCeti (OrderedSimplicialChain)
 
+/-- The **generator along `φ` at a simplex**: for `i : Y.ι`, `x : F.obj i` and a simplex `c` of
+dimension `n` of the triangulating complex of `τ.cell i`, the generator of degree `n` of the
+chains of `G` with index `a.idx i c` and element `φ.app i c x`.
+
+It is `implicit_reducible`, so that its summand, the orientation module of the cell of
+`a.idx i c`, is seen as such wherever it is the type of an argument. -/
+@[expose, implicit_reducible]
+def HomAlong.generator (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) {n : ℕ}
+    (c : RealizationCell (τ.cell i).triangulation.K n) : G.Generator n where
+  idx := a.idx i c.val
+  dim_top := a.dim_top_cell_idx_of_card_eq i c.prop
+  val := φ.app i c.val x
+
+/-- The generator along `φ` at `c` is the generator with index `a.idx i c` and element
+`φ.app i c x`. -/
+theorem HomAlong.generator_def (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) {n : ℕ}
+    (c : RealizationCell (τ.cell i).triangulation.K n) :
+    φ.generator i x c =
+      ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop, φ.app i c.val x⟩ :=
+  (rfl)
+
+/-- The index of the generator along `φ` at `c` is the index `a.idx i c` of the assignment. -/
+@[simp]
+theorem HomAlong.generator_idx (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) {n : ℕ}
+    (c : RealizationCell (τ.cell i).triangulation.K n) :
+    (φ.generator i x c).idx = a.idx i c.val :=
+  (rfl)
+
+/-- The element of the generator along `φ` at `c` is the map of `φ` at `c`. -/
+@[simp]
+theorem HomAlong.generator_val (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) {n : ℕ}
+    (c : RealizationCell (τ.cell i).triangulation.K n) :
+    (φ.generator i x c).val = φ.app i c.val x :=
+  (rfl)
+
 /-- The **summands of one generator along `φ`, as a map on simplicial chains**: for `i : Y.ι` and
 `x : F.obj i`, the linear map from the ordered simplicial `n`-chains of the triangulating complex
-of `τ.cell i` to the chains of `G` that sends a simplex `c` to the summand of the generator
-`(a.idx i c, φ.app i c x)` on the standard orientation of the standard simplex on the vertices of
-`c` carried along `a.iso i c`. The map of chains along `φ`
+of `τ.cell i` to the chains of `G` that sends a simplex `c` to the summand of the generator along
+`φ` at `c` (`SymplecticGeometry.MFSet.Family.HomAlong.generator`) on the standard orientation of
+the standard simplex on the vertices of `c` carried along `a.iso i c`. The map of chains along `φ`
 (`SymplecticGeometry.MFSet.Family.intChainsAlong`) is built out of these maps. -/
 def HomAlong.simplicialToIntChains (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) (n : ℕ) :
     OrderedSimplicialChain (τ.cell i).triangulation.K ℤ n →ₗ[ℤ] G.intChains n :=
   Finsupp.linearCombination ℤ fun c =>
-    G.intChainsLof
-      ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
-        φ.app i c.val x⟩
+    G.intChainsLof (φ.generator i x c)
       ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤))
 
 /-- The map on simplicial chains along `φ` is the linear combination of the summands of the
-generators `(a.idx i c, φ.app i c x)` on the transported standard orientations. -/
+generators along `φ` at the simplices `c` on the transported standard orientations. -/
 theorem HomAlong.simplicialToIntChains_def (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i) (n : ℕ) :
     φ.simplicialToIntChains i x n = Finsupp.linearCombination ℤ fun c =>
-      G.intChainsLof
-        ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
-          φ.app i c.val x⟩
+      G.intChainsLof (φ.generator i x c)
         ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) :=
   (rfl)
 
 /-- The map on simplicial chains along `φ` sends `r` times a simplex `c` to `r` times the summand
-of the generator `(a.idx i c, φ.app i c x)` on the standard orientation carried along
-`a.iso i c`. -/
+of the generator along `φ` at `c` on the standard orientation carried along `a.iso i c`. -/
 @[simp]
 theorem HomAlong.simplicialToIntChains_single (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i)
     {n : ℕ} (c : RealizationCell (τ.cell i).triangulation.K n) (r : ℤ) :
     φ.simplicialToIntChains i x n (Finsupp.single c r) =
-      r • G.intChainsLof
-        ⟨a.idx i c.val, a.dim_top_cell_idx_of_card_eq i c.prop,
-          φ.app i c.val x⟩
+      r • G.intChainsLof (φ.generator i x c)
         ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
   rw [simplicialToIntChains_def, Finsupp.linearCombination_single]
+
+/-- The map on simplicial chains along `φ` sends a chain `l` to the sum over the simplices `c` of
+dimension `n` of the coefficient of `c` in `l` times the summand of the generator along `φ` at `c`
+on the standard orientation carried along `a.iso i c`. -/
+theorem HomAlong.simplicialToIntChains_apply (φ : F.HomAlong a G) (i : Y.ι) (x : F.obj i)
+    {n : ℕ} (l : OrderedSimplicialChain (τ.cell i).triangulation.K ℤ n) :
+    φ.simplicialToIntChains i x n l =
+      ∑ᶠ c : RealizationCell (τ.cell i).triangulation.K n,
+        l c • G.intChainsLof (φ.generator i x c)
+          ((a.iso i c.val).orientationEquiv (OrderIso.map_top _) (stdSimplexOrientation ⊤)) := by
+  rw [finsum_eq_sum_of_support_subset _ (s := l.support) fun c hc => Finsupp.mem_support_iff.mpr
+    fun h0 => hc (by simp only [h0, zero_smul]), simplicialToIntChains_def,
+    Finsupp.linearCombination_apply, Finsupp.sum]
 
 open scoped Classical in
 /-- The **map of chains over `ℤ` in degree `n` along `φ`**. The summand of a generator `g` of `F`,
@@ -222,7 +267,7 @@ simplicial chains along `φ` at `g.idx` and `g.val` of the fundamental chain of 
 `z` along `τ.cellIso g.idx`, moved to the degree `n` of `g`
 (`SymplecticGeometry.MFSet.Family.intChainsAlong_intChainsLof`): the sum over the simplices `c`
 of dimension `n` of the triangulation of `τ.cell g.idx` of the coefficient of `c` in that chain,
-times the summand of the generator `(a.idx g.idx c, φ.app g.idx c g.val)` of `G` on the transport
+times the summand of the generator of `G` along `φ` at `c` on the transport
 along `a.iso g.idx c` of the standard orientation of the standard simplex on the vertices of
 `c`. -/
 def intChainsAlong (φ : F.HomAlong a G) (n : ℕ) : F.intChains n →ₗ[ℤ] G.intChains n :=

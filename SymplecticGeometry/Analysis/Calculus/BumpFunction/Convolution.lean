@@ -16,8 +16,9 @@ outer radius `r` is supported in the closed `r`-thickening of `K`
 (`ContDiffBump.tsupport_normed_convolution_subset_cthickening_of_ae`). This refines Tau Ceti's
 `ContDiffBump.tsupport_normed_convolution_subset`, which bounds the support by
 `closedBall 0 r + tsupport g` and so needs `g` to vanish everywhere off `K`, and Tau Ceti's
-`ContDiffBump.tsupport_normed_convolution_subset_cthickening`, which takes `K = tsupport g` for
-`g` of compact support.
+`ContDiffBump.tsupport_normed_convolution_subset_cthickening`, which is the case
+`K = tsupport g`. The proof applies that lemma to the indicator of `K` times `g`, which agrees with
+`g` almost everywhere.
 -/
 
 public section
@@ -41,10 +42,8 @@ theorem tsupport_normed_convolution_subset_cthickening_of_ae [μ.IsAddHaarMeasur
     · simp [hyK]
     · simp [hyK, hy hyK]
   rw [convolution_congr _ (EventuallyEq.refl _ (ρ.normed μ)) hgi]
-  refine ρ.tsupport_normed_convolution_subset.trans ?_
-  rintro _ ⟨b, hb, k, hk, rfl⟩
   rw [← cthickening_closure]
-  exact mem_cthickening_of_dist_le _ k _ _ (closure_mono support_indicator_subset hk)
-    (by simpa [dist_eq_norm] using hb)
+  exact ρ.tsupport_normed_convolution_subset_cthickening.trans
+    (cthickening_subset_of_subset _ (closure_mono support_indicator_subset))
 
 end ContDiffBump
