@@ -80,8 +80,7 @@ theorem map_pushforward_prodAssoc_prod {p q r m k n : ℕ} (hm : p + q + 1 = m)
       ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
         (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) =
       (prod g ((prod g' g'').cast hk)).cast hn' := by
-  refine MFSet.Family.Generator.ext rfl ((EquivariantCellMap.cast_eq_iff rfl _ _).mpr fun x => ?_)
-  rw [eqToHom_refl, CategoryTheory.id_apply]
+  refine generator_ext rfl fun x => ?_
   obtain ⟨⟨⟨a, ⟨⟨b, c⟩, v⟩⟩, s⟩, w⟩ := x
   rw [MFSet.Family.Generator.map_val, equivariantFamilyMap_app,
     EquivariantCellMap.postcomp_map_apply]
