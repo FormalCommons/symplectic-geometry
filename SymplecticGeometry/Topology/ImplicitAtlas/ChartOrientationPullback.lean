@@ -81,8 +81,7 @@ is the adjoint of the inclusion of the invariant sections into the pushforward
 (`chartOrientationSheafPullbackIso_hom`). -/
 def chartOrientationSheafPullbackIso (h : 𝒜.IsLocallyOrientable) (I : Finset A) :
     (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).obj (𝒜.chartOrientationSheaf k I) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I) :=
+      𝒜.regZeroSetTwistedOrientationSheaf k I :=
   (Sheaf.pullback _ (ofHom (𝒜.regZeroSetFootprint I))).mapIso
       (eqToIso (𝒜.chartOrientationSheaf_def k I)) ≪≫
     (𝒜.regZeroSetOrientationEquivariantStructure k I).pullbackInvariantPushforwardIso _
@@ -131,16 +130,12 @@ theorem stalkFunctor_map_chartOrientationSheafPullbackIso_hom_stalkPullbackIso_h
         ((Sheaf.stalkPullbackIso (ModuleCat k) (ofHom (𝒜.regZeroSetFootprint I))
           (𝒜.chartOrientationSheaf k I) y).hom
             ((𝒜.chartOrientationSheaf k I).presheaf.germ V _ hy t)) =
-      (TopCat.Sheaf.presheaf ((sheafCompose _
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-            (𝒜.regZeroSetOrientationSheaf k I))).germ
+      (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)).germ
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) y (Opens.mem_map.2 hy)
         ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
           (𝒜.regZeroSetFootprint_restrictAction I) V
             ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op V) t) :
-          ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-              (𝒜.regZeroSetOrientationSheaf k I)).obj.obj
+          (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
             (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V))) := by
   rw [chartOrientationSheafPullbackIso_hom]
   -- the sheaf `chartOrientationSheaf 𝒜 k I` is the sheaf of invariant sections only through

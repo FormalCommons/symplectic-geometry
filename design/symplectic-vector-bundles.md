@@ -157,7 +157,7 @@ variable {EB HB M : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
 | `Geometry/Manifold/IsManifold/InteriorBoundary.lean` | the interior of a manifold with boundary as a boundaryless manifold | 12 |
 | `Topology/Connected/Clopen.lean` | preconnectedness of a dense subset from local preconnectedness | 12 |
 | `Geometry/Manifold/Boundary/Push.lean` | pushing a compact manifold with boundary into its interior | 13 |
-| `Topology/VectorBundle/ZeroSet.lean` | closedness of the zero set of a continuous section along a map | 14 |
+| `Topology/VectorBundle/ZeroSet.lean` | nonvanishing of a continuous section near a point, and compactness and properness of zero sets along a map | 14 |
 | `Geometry/Manifold/VectorBundle/Section/Generic.lean` | sections with closed discrete zero sets over boundaryless manifolds | 14 |
 | `Geometry/Diffeomorphism/Diffeotopy/Discrete.lean` | a diffeotopy whose final map sends a compact set off a closed discrete set | 16 |
 | `Geometry/Manifold/VectorBundle/Section/Nonvanishing.lean` | nowhere-zero sections over surfaces with boundary | 16 |
@@ -202,10 +202,10 @@ earlier ones.
   about diffeotopies of boundaryless manifolds, with no bundle in it. It
   sits in Tau Ceti's diffeotopy folder, in the `TauCeti` namespace of the
   lemma it builds on, so that it can merge there.
-- `Topology/VectorBundle/ZeroSet.lean` is new too: the closedness of the
-  zero set that `Section/Generic.lean` uses holds for any continuous section
-  of a topological vector bundle and needs no smooth structure, so it sits
-  with the topological bundles.
+- `Topology/VectorBundle/ZeroSet.lean` is new too: its facts on zero sets,
+  nonvanishing near a point and compactness and properness along a map, hold
+  for any continuous section of a topological vector bundle and need no
+  smooth structure, so it sits with the topological bundles.
 - `Topology/VectorBundle/Cayley.lean` stands apart from the symplectic
   files: the set `cayleyPathDomain` that the contractibility
   proofs use mentions no symplectic notion of this part, only Mathlib's
@@ -2248,9 +2248,8 @@ of *Constructions* for *First Chern number*.
     (`Section/SmoothZero.lean`) gives a regular section whose zero set is a
     $0$-dimensional submanifold. The new work is the closed-and-discrete step,
     which the proof of Tau Ceti's `finite_sectionZero_of_contMDiff` contains
-    for a compact base, without compactness. Its closedness half,
-    `VectorBundle.isClosed_setOfPred_eq_zero` for a continuous section along a
-    map, goes in `Topology/VectorBundle/ZeroSet.lean`. Blockers: none.
+    for a compact base, without compactness. Its closedness half is Tau
+    Ceti's `Continuous.isClosed_setOf_snd_eq_zero`. Blockers: none.
 15. **Smoothing nowhere-zero sections.** Tau Ceti's
     `TauCeti/Geometry/Manifold/VectorBundle/Section/Nonvanishing.lean`:
     `TauCeti.exists_contMDiffSection_forall_ne_zero_of_continuous`,

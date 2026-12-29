@@ -141,11 +141,8 @@ structure VirtualOrientationPullbackData (g : TopCat.of X' ⟶ TopCat.of X) wher
   /-- The comparisons of the twisted orientation sheaves of the regular zero sets. -/
   twistedOrientationIso (I : Finset A') :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (regZeroSetMap I))).obj
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : index I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (index I))) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E' α))))).obj
-        (𝒜'.regZeroSetOrientationSheaf k I)
+        (𝒜.regZeroSetTwistedOrientationSheaf k (index I)) ≅
+      𝒜'.regZeroSetTwistedOrientationSheaf k I
   isHom_twistedOrientationIso_hom (I : Finset A') :
     EquivariantStructure.IsHom
       (((𝒜.regZeroSetOrientationEquivariantStructure k (index I)).comap (groupHom I)).pullback
@@ -158,16 +155,12 @@ structure VirtualOrientationPullbackData (g : TopCat.of X' ⟶ TopCat.of X) wher
         (twistedOrientationIso J).inv ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
         (ofHom_subtypeVal_comp_regZeroSetMap h).symm).inv.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : index J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (index J))) ≫
+        (𝒜.regZeroSetTwistedOrientationSheaf k (index J)) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (sliceMap h))).map
         (𝒜.regZeroSetSliceOrientationIso k (index_mono h)).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
         (ofHom_sliceMap_comp_regZeroSetSliceFootprint h)).hom.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : index I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (index I))) =
+        (𝒜.regZeroSetTwistedOrientationSheaf k (index I)) =
     (𝒜'.regZeroSetSliceOrientationIso k h).hom ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
         (twistedOrientationIso I).inv
@@ -187,8 +180,7 @@ chart isomorphism `virtualOrientationSheafChartIso` of `𝒜` at `σ I = φ.inde
 def chartIso (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
     (Sheaf.pullback _ (𝒜'.regZeroSetToBase I)).obj
         ((Sheaf.pullback _ g).obj (𝒜.virtualOrientationSheaf k)) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E' α))))).obj
-        (𝒜'.regZeroSetOrientationSheaf k I) :=
+      𝒜'.regZeroSetTwistedOrientationSheaf k I :=
   (Sheaf.pullbackCompIsoOfComm _ (φ.ofHom_regZeroSetMap_comp_regZeroSetToBase I)).symm.app
       (𝒜.virtualOrientationSheaf k) ≪≫
     (Sheaf.pullback _ (ofHom (φ.regZeroSetMap I))).mapIso
