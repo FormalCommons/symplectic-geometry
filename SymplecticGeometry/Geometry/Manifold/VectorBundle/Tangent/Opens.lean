@@ -28,18 +28,18 @@ maps from the tangent spaces of `U` to a fixed space `G` gives the same coordina
 trivialization at `x` of the corresponding bundle over `M`
 (`TauCeti.Manifold.eventually_trivializationAt_continuousAlternatingMap_tangentSpace_opens_eq`).
 This is the analogue, for alternating maps, of Tau Ceti's
-`TauCeti.Manifold.eventually_trivializationAt_tangentSpace_opens_eq`. Its proof adapts that of
-`TauCeti.CotangentBundle.inCoordinates_open_eventuallyEq`, in Tau Ceti's file
+`TauCeti.Manifold.trivializationAt_tangentSpace_opens_eq`. Its proof adapts that of
+`TauCeti.CotangentBundle.inCoordinates_open_eq`, in Tau Ceti's file
 `TauCeti/Geometry/Manifold/VectorBundle/Cotangent/Opens.lean`, from covectors to alternating
-maps. Both apply `TauCeti.Manifold.eventually_tangentSpaceOpenEquiv_symmL_trivializationAt_eq`,
+maps. Both apply `TauCeti.Manifold.tangentSpaceOpenEquiv_symmL_trivializationAt`,
 since such a trivialization precomposes with the inverse trivialization of the tangent bundle;
 here that precomposition is Tau Ceti's
 `FiberBundle.trivializationAt_continuousAlternatingMap_apply_snd`.
 
 A field of endomorphisms `A y` of the tangent spaces of `M` is `C^n` at a point `x` of `U`
 exactly when the field it induces on `U` through the same identification is
-(`TauCeti.Manifold.contMDiffAt_restrictOpen_tangentEnd_iff`): near `x`, the two read alike in
-coordinates (`TauCeti.Manifold.eventually_inCoordinates_openTangentSpaceHom_eq`). Its proof adapts
+(`TauCeti.Manifold.contMDiffAt_restrictOpen_tangentEnd_iff`): the two read alike in
+coordinates (`TauCeti.Manifold.inCoordinates_openTangentSpaceHom_eq`). Its proof adapts
 that of Tau Ceti's `TauCeti.Manifold.contMDiffAt_tangentBundle_opens_iff` from tangent vectors to
 fields of endomorphisms: both sides are unfolded into conditions on the total space, the
 continuity parts are matched on the subtype, and the coordinate parts agree near `x`. Tau Ceti's
