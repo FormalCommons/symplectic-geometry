@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prism
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
 import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 
@@ -372,13 +373,13 @@ between the staircase simplices over `g` is the image of `g` under the end
 theorem prismFaceGenerator_last :
     prismFaceGenerator hE g (Fin.last _) = EquivariantFamily.pushforward (prismι₀ hE) g := by
   refine EquivariantFamily.generator_ext_orbitMap (sigma_mk_prismFace_last hE g.idx) fun x => ?_
-  -- The cast of `x` along the equality of indices is `x`, and the isomorphism of base cells of
-  -- `prismι₀ hE` is the identity (`prismι₀_base_iso`), both by definition; `rw` cannot use the
-  -- latter, since the type of the point depends on the morphism.
+  -- The cast of `x` along the equality of indices is `x`, since both indices have the same
+  -- cell by definition; `rw` cannot use `inv_prismι₀_base_iso_apply` on the goal, since the
+  -- type of the point depends on the morphism.
   have hx : inv ((Hom.base (prismι₀ hE)).iso g.idx)
       (cast (congrArg (fun i => ((prism hE).base.cell i : Type))
         (sigma_mk_prismFace_last hE g.idx)) x) = x :=
-    PLCell.inv_id_apply _ x
+    (inv_prismι₀_base_iso_apply hE g.idx _).trans (cast_eq _ x)
   rw [prismFaceGenerator_val_orbitMap_apply, staircaseFace_last, EquivariantFamily.pushforward_val,
     EquivariantCellMap.orbitMap_pushforward_apply, hx, Prod.map_apply, prismι₀_spaceMap_apply,
     EquivariantCellMap.snd_map_mk_zero, simplicialPL_map, id_eq]
@@ -413,26 +414,20 @@ theorem prismFaceGenerator_zero
           ((simplicialPL hE).circleCell g₁.idx).total)) : orbitRel.Quotient Circle (X × E)) =
         Quotient.mk _ (EquivariantCellMap.map (X := X) g.val ((z, (0 : AddCircle (1 : ℝ))) :
           ((simplicialPL hE).circleCell g.idx).total)) := by
-      -- As in `orbitMap_pushforward_simplicialToSimplicialPL`, which is stated for `X : Type`:
-      -- the isomorphism of base cells and the map of spaces of `simplicialToSimplicialPL hE` are
-      -- identities, so the orbit map of `g₁` is that of `x`, which is that of `g` by `hx`.
       exact (EquivariantCellMap.orbitMap_apply (Y := simplicialPL hE) g₁.val z).symm.trans
-        ((EquivariantCellMap.orbitMap_pushforward_apply (simplicialToSimplicialPL hE) x z).trans
-          ((EquivariantCellMap.mk_map_eq_orbitMap x _).trans
-            ((congrArg x.orbitMap (inv_simplicialToSimplicialPLBase_iso_apply hE
-                ⟨g.idx.1, (orbitRel.Quotient.mkContinuousMap Circle E).comp g.idx.2.out⟩ z)).trans
-              ((DFunLike.congr_fun hx z).trans
-                (EquivariantCellMap.orbitMap_apply (Y := simplicialPL hE) g.val z)))))
+        ((DFunLike.congr_fun
+          ((orbitMap_pushforward_simplicialToSimplicialPL hE _ x).trans hx) z).trans
+          (EquivariantCellMap.orbitMap_apply (Y := simplicialPL hE) g.val z))
     exact MulAction.mem_orbit_iff.mp (orbitRel_apply.mp (Quotient.exact h))
   rw [← EquivariantFamily.pushforward_pushforward]
   refine EquivariantFamily.generator_ext_orbitMap (sigma_mk_prismFace_zero hE g.idx) fun y => ?_
-  -- The cast of `y` along the equality of indices is `y`, and the isomorphism of base cells of
-  -- `prismι₁ hE` is the identity (`prismι₁_base_iso`), both by definition; `rw` cannot use the
-  -- latter, since the type of the point depends on the morphism.
+  -- The cast of `y` along the equality of indices is `y`, since both indices have the same
+  -- cell by definition; `rw` cannot use `inv_prismι₁_base_iso_apply` on the goal, since the
+  -- type of the point depends on the morphism.
   have hy : inv ((Hom.base (prismι₁ hE)).iso g₁.idx)
       (cast (congrArg (fun i => ((prism hE).base.cell i : Type))
         (sigma_mk_prismFace_zero hE g.idx)) y) = y :=
-    PLCell.inv_id_apply _ y
+    (inv_prismι₁_base_iso_apply hE g₁.idx _).trans (cast_eq _ y)
   obtain ⟨d, hd⟩ := horb y
   rw [prismFaceGenerator_val_orbitMap_apply, staircaseFace_zero, EquivariantFamily.pushforward_val,
     EquivariantCellMap.orbitMap_pushforward_apply, hy, ← hd, Prod.map_apply, Prod.smul_fst,
