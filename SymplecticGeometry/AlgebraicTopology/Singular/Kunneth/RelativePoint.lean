@@ -250,12 +250,12 @@ theorem singularHomologyCrossRel_singularHomology₀Section_one_uliftTensorSelfI
     (singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap X Y B
       (ModuleCat.of ℤ (ULift.{0} ℤ)) (ModuleCat.of ℤ (ULift.{0} ℤ)) p
       (ModuleCat.uliftTensorSelfIso ℤ).hom η[ModuleCat.of ℤ (ULift.{0} ℤ)]
-      (ModuleCat.mul_ulift (R := ℤ) ▸ MonObj.mul_one _) y) a
+      (ModuleCat.whiskerLeft_one_ulift_uliftTensorSelfIso_hom ℤ) y) a
   -- `ρ⁻¹` and the whiskering act on `a ⊗ 1` factorwise, and `η` sends `1` to `ULift.up 1 = 1`.
   rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
     ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
-  simpa [ModuleCat.one_ulift, ULift.up_one] using h
+  simpa using h
 
 end TopCat
 

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.MobiusMatrix
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
+import SymplecticGeometry.Geometry.Symplectic.StableMap.GenusZeroChart.MobiusPlumbing
 
 /-!
 # The plumbed and thick domains of the genus-zero chart in tree coordinates
@@ -68,17 +69,14 @@ coordinates `w ≠ 0` on the component `v` lies in the image of a set `s` under 
 theorem mk_ofHomogeneous_mem_image_pt_iff (e : (genusZeroTree b₀).Flag × Bool) (s : Set ℂ)
     (v : (genusZeroTree b₀).V) {w : Fin 2 → ℂ} (hw : w ≠ 0) :
     (⟨v, ofHomogeneous w⟩ : Σ _ : (genusZeroTree b₀).V, OnePoint ℂ) ∈ ζ.pt e '' s ↔
-      (flagPoint (genusZeroTree b₀).data e).1 = v ∧
+      (serreGraph (genusZeroTree b₀).data).src e = v ∧
         ∃ u ∈ s, (of ![(genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1], w]).det =
           0 := by
-  -- The point dictionary `genusZeroChart_pt_eq` reads `ζ.pt e u` in `genusZeroTree b₀`; the
-  -- normalization of the fibre is that of `genusZeroTree b₀` only up to unfolding, so the
-  -- membership is moved along the dictionary by `Iff.trans` and not by `rw`.
-  have key (u : ℂ) : ζ.pt e u = ⟨v, ofHomogeneous w⟩ ↔ (flagPoint (genusZeroTree b₀).data e).1 = v ∧
-      (of ![(genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1], w]).det = 0 := by
-    refine (genusZeroChart_pt_eq ζ e u).congr_left.trans ?_
-    exact Sigma.mk.inj_iff.trans (and_congr_right fun _ ↦ heq_iff_eq.trans
-      (ofHomogeneous_eq_ofHomogeneous_iff (genusZeroMobiusMatrix_mulVec_ne_zero ζ e _) hw))
+  have key (u : ℂ) : ζ.pt e u = ⟨v, ofHomogeneous w⟩ ↔
+      (serreGraph (genusZeroTree b₀).data).src e = v ∧
+      (of ![(genusZeroMobiusMatrix ζ e : Matrix (Fin 2) (Fin 2) ℂ) *ᵥ ![u, 1], w]).det = 0 :=
+    (genusZeroChart_pt_eq_mk_iff ζ e u v _).trans (and_congr_right fun _ ↦
+      ofHomogeneous_eq_ofHomogeneous_iff (genusZeroMobiusMatrix_mulVec_ne_zero ζ e _) hw)
   refine (Set.mem_image _ _ _).trans <|
     (exists_congr fun u ↦ and_congr_right fun _ ↦ key u).trans ?_
   exact ⟨fun ⟨u, hu, hv, h⟩ ↦ ⟨hv, u, hu, h⟩, fun ⟨hv, u, hu, h⟩ ↦ ⟨u, hu, hv, h⟩⟩
