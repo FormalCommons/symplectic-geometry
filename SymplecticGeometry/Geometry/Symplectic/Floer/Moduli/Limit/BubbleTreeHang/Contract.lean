@@ -19,8 +19,7 @@ the levels of `T` and put into the necks above levels other than the root, by
 (`BubbleTreeHang/Necks.lean`). Every level of the result but its root is then stable. When the
 root is not, it is erased by `BubbleLevelTree.exists_root_contraction`
 (`BubbleTreeContraction.lean`), which keeps the value of the root sphere at `∞` and the
-non-constant spheres. The sums over the spheres of functions that vanish on constant maps follow
-from the non-constant spheres (`SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum`).
+non-constant spheres.
 
 This is the step of the proof of
 `Trajectory.exists_pos_forall_exists_bubbleLevelTree_of_parent_eq_none`
@@ -30,9 +29,9 @@ of `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_children`
 
 ## Main results
 
-* `BubbleLevelTree.exists_isStableAttached_sum_eq_of_isLevelData_isNeckData` (in the namespace
-  `SymplecticGeometry.Floer`): trees hung on the levels and in the necks of a tree that is stable
-  away from its root, with the root contracted when it is not stable.
+* `exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData` (in the namespace
+  `SymplecticGeometry.Floer.BubbleLevelTree`): trees hung on the levels and in the necks of a
+  tree that is stable away from its root, with the root contracted when it is not stable.
 
 ## References
 
@@ -64,11 +63,9 @@ children.
 Then there is a tree `R` of attached spheres `U` whose root sphere takes at `∞` the value of
 `u T.root` at `∞`, with at least two children at every level whose sphere is constant, each of
 whose spheres is constant, a sphere of `T`, of some `S b` or of some `N a`, whose non-constant
-spheres are those of `T`, of the `S b` and of the `N a`, with the same maps (`HasSameSpheres`), and
-over whose spheres a function `f` that vanishes on constant maps adds up to its sum over the
-spheres of `T`, of the `S b` and of the `N a`. -/
-theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [Fintype s]
-    [Fintype t] (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
+spheres are those of `T`, of the `S b` and of the `N a`, with the same maps (`HasSameSpheres`). -/
+theorem exists_isStableAttached_hasSameSpheres_of_isLevelData_isNeckData {s t : Type} [Finite s]
+    [Finite t] (T : BubbleLevelTree w₀) {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u)
     (hstab : ∀ a, a ≠ T.root → (∀ z z', u a z = u a z') →
       2 ≤ Nat.card {c // T.parent c = Option.some a})
     (hne : ∃ a, a ≠ T.root) (l : s → T.ι) {y : s → ℕ → ℝ × ℝ} {q : s → ℝ × ℝ}
@@ -82,9 +79,9 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
     ∃ (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M), R.IsStableAttached U (u T.root ∞) ∧
       (∀ X, (∃ m, U X = fun _ ↦ m) ∨ (∃ a, U X = u a) ∨ (∃ b j, U X = V b j) ∨
         ∃ a k, U X = W a k) ∧
-      HasSameSpheres U (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W)) ∧
-      HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) + ∑ a, ∑ k, f (W a k) := by
+      HasSameSpheres U (Sum.elim (Sum.elim u (Sigma.uncurry V)) (Sigma.uncurry W)) := by
   classical
+  have := Fintype.ofFinite t
   have hW a := (hN a).isAttached
   have hWS a := (hN a).isStable
   obtain ⟨-, -, R, U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hneck⟩ :=
@@ -107,11 +104,7 @@ theorem exists_isStableAttached_sum_eq_of_isLevelData_isNeckData {s t : Type} [F
   obtain ⟨R', g, -, -, -, -, -, -, hA, hr, hS, hss⟩ := exists_root_contraction _ k1 hstab'
     (.inl ⟨_, fun h ↦ ha₀ (ιT.injective
       (spliceAllNeckTreesInl_injective _ _ _ _ (h.trans hroot)))⟩)
-  have hsame := hss.trans k5
-  exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X), hsame,
-    hsame.hasSphereSum.trans <| hasSphereSum_iff.2 fun f _ ↦ by
-      simp only [Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Fintype.sum_sigma,
-        Sigma.uncurry]⟩
+  exact ⟨R', _, ⟨hA, by rw [hr, hroot, hU], hS⟩, fun X ↦ kU (g X), hss.trans k5⟩
 
 end BubbleLevelTree
 

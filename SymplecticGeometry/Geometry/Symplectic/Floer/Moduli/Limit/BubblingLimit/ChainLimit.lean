@@ -22,8 +22,9 @@ numbering of the levels of `B` by the levels of the chains, the convergence of t
 cylinders to the levels of `B` off finitely many bubbling points (`IsCylinderLevelLimit`), the
 limits of the sphere components with their trees of spheres
 (`Trajectory.SphereComponentLimits`, as `Trajectory.SphereComponentTrees` holds them), the trees
-of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`), how the spheres
-of the trees of `B` are made of these (`HasSphereSum`), and the convergence of the energies.
+of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`), which sphere
+of these each non-constant sphere of the trees of `B` is (`HasSameSpheres`), and the convergence
+of the energies.
 
 It bundles the conclusion of
 `SymplecticGeometry.Floer.Trajectory.exists_strictMono_bubblingLimit_tendsto_energy`, which gives
@@ -39,6 +40,14 @@ with their descendants, tend to the total energies of their limits.
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubblingLimit.ChainLimit`: the data above.
+
+## Main results
+
+* `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_of_mem_Z`,
+  `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_of_mem_P`,
+  `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.hasSphereSum_empty`: the sums over the
+  spheres of the trees of `B`, read off the identification of their non-constant spheres
+  (`HasSameSpheres.hasSphereSum_sumElim_sigma_subtype_sigma_subtype`).
 
 ## References
 
@@ -89,11 +98,11 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
   with mass `m i z`, which is `η' i`-balanced (for the gaps `spheres.η'`), stable and
   attached, at whose root sphere's value at `∞` the map of the level `i` of `B` tends at `z`
   (`SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`);
-* at a point of attachment of `B` over `z ∈ Z i`, the sums over the spheres of the tree of `B`
-  are those over the spheres of `T i z` and over the spheres `u d` of the descendants `d` of the
-  roots attached at `z` on that level (`HasSphereSum`); at a point over `z ∈ P i`, they are
-  those over the spheres `u d` alone; a root attached at no point of attachment of `B` carries
-  no energy and no spheres;
+* at a point of attachment of `B` over `z ∈ Z i`, the non-constant spheres of the tree of `B`
+  are, with the same maps, those of `T i z` and those of the spheres `u d` of the descendants
+  `d` of the roots attached at `z` on that level (`HasSameSpheres`); at a point over `z ∈ P i`,
+  they are those of the spheres `u d` alone; a root attached at no point of attachment of `B`
+  carries no energy, and all the spheres `u d` of its descendants are constant;
 * the energies of the `y ν` tend to the energy of the trajectory of `B`.
 
 `Trajectory.exists_strictMono_bubblingLimit_tendsto_energy` gives such data along a subsequence of
@@ -155,35 +164,79 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   the tree at `z`. -/
   isBubblingTree_T (i : Fin (B.k + 1)) (z : Z i) :
     (T i z).IsBubblingTree (spheres.η' i) (B.cylinderMap i)
-  /-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
-  the tree of `B` at `q` are those over the spheres of the tree `T` at `z` and over the spheres of
-  the trees of the components attached at `z`, with their descendants. -/
-  hasSphereSum_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
+  /-- At a point `q` of attachment of `B` over a bubbling point `z`, the non-constant spheres of
+  the tree of `B` at `q` are, with the same maps, those of the tree `T` at `z` and those of the
+  trees of the root components attached at `z` and of their descendants. -/
+  hasSameSpheres_of_mem_Z (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ Z q.1)
     (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
-    HasSphereSum.{0} (B.sphere q) fun φ ↦ ∑ X, φ ((T q.1 ⟨z, hz⟩).sphere X) +
-      ∑ a with spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2, ∑ d with IsAncestor spheres.p a d, ∑ j, φ (spheres.u d j)
-  /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the sums over the spheres of the
-  tree of `B` at `q` are those over the spheres of the trees of the components attached at `z`,
-  with their descendants. -/
-  hasSphereSum_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
+    HasSameSpheres (B.sphere q) (Sum.elim (T q.1 ⟨z, hz⟩).sphere (Sigma.uncurry
+      fun a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
+        spheres.t₀ a = z.2} ↦
+        Sigma.uncurry fun d : {d // IsAncestor spheres.p a.val d} ↦ spheres.u d))
+  /-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the non-constant spheres of the
+  tree of `B` at `q` are, with the same maps, those of the trees of the root components attached
+  at `z` and of their descendants. -/
+  hasSameSpheres_of_mem_P (q : Σ i, B.Z i) (z : ℝ × ℝ) (hz : z ∈ P q.1)
     (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
-    HasSphereSum.{0} (B.sphere q) fun φ ↦
-      ∑ a with spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
-        spheres.t₀ a = z.2, ∑ d with IsAncestor spheres.p a d, ∑ j, φ (spheres.u d j)
+    HasSameSpheres (B.sphere q) (Sigma.uncurry
+      fun a : {a // spheres.p a = none ∧ spheres.i a = q.1 ∧ spheres.s₀ a = z.1 ∧
+        spheres.t₀ a = z.2} ↦
+        Sigma.uncurry fun d : {d // IsAncestor spheres.p a.val d} ↦ spheres.u d)
   /-- A root component attached at no point of attachment of `B` carries no energy: the total
   energies of the limits of its descendants add up to `0`. -/
   sum_totalEnergy_eq_zero (a : Fin spheres.k) (ha : spheres.p a = none)
     (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) :
     ∑ d with IsAncestor spheres.p a d, (spheres.L d).totalEnergy = 0
-  /-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over
-  the spheres of the trees of its descendants vanish. -/
-  hasSphereSum_empty (a : Fin spheres.k) (ha : spheres.p a = none)
-    (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) :
-    HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-      fun φ ↦ ∑ d with IsAncestor spheres.p a d, ∑ j, φ (spheres.u d j)
+  /-- A root component attached at no point of attachment of `B` leaves no spheres: every sphere
+  of the trees of its descendants is constant. -/
+  exists_u_eq_const (a : Fin spheres.k) (ha : spheres.p a = none)
+    (hZ : (spheres.s₀ a, spheres.t₀ a) ∉ B.Z (spheres.i a)) (d : Fin spheres.k)
+    (hd : IsAncestor spheres.p a d) (j : (spheres.S d).ι) : ∃ x, spheres.u d j = fun _ ↦ x
   /-- The energies of the `y ν` tend to the energy of the trajectory of `B`. -/
   tendsto_energy : Tendsto (fun ν ↦ (y ν).energy) atTop (𝓝 B.toTrajectory.energy)
+
+namespace ChainLimit
+
+variable {e : M → F} {E₀ : ℝ} {y : ℕ → Trajectory σ γx γy β} {L : ℕ}
+  {hL : ∀ ν, (y ν).domain.length = L} {K : Fin (L + 1) → ℕ} {c : ∀ r, Fin (K r + 1) → ℕ → ℝ}
+  {B : BubblingLimit σ γx γy β}
+
+omit [I.Boundaryless] [CompactSpace M] [T2Space M] [NormedSpace ℝ F]
+
+open Classical in
+/-- At a point `q` of attachment of `B` over a bubbling point `z`, the sums over the spheres of
+the tree of `B` at `q` are those over the spheres of the tree `T` at `z` and over the spheres of
+the trees of the root components attached at `z`, with their descendants. -/
+theorem hasSphereSum_of_mem_Z (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i) (z : ℝ × ℝ)
+    (hz : z ∈ h.Z q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
+    HasSphereSum.{0} (B.sphere q) fun φ ↦ ∑ X, φ ((h.T q.1 ⟨z, hz⟩).sphere X) +
+      ∑ a with h.spheres.p a = none ∧ h.spheres.i a = q.1 ∧ h.spheres.s₀ a = z.1 ∧
+        h.spheres.t₀ a = z.2, ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (h.hasSameSpheres_of_mem_Z q z hz hq).hasSphereSum_sumElim_sigma_subtype_sigma_subtype
+
+open Classical in
+/-- At a point `q` of attachment of `B` over a point `z ∈ P i`, the sums over the spheres of the
+tree of `B` at `q` are those over the spheres of the trees of the root components attached at
+`z`, with their descendants. -/
+theorem hasSphereSum_of_mem_P (h : B.ChainLimit e E₀ y hL c) (q : Σ i, B.Z i) (z : ℝ × ℝ)
+    (hz : z ∈ h.P q.1) (hq : (z.1, (z.2 : AddCircle (1 : ℝ))) = q.2.val) :
+    HasSphereSum.{0} (B.sphere q) fun φ ↦
+      ∑ a with h.spheres.p a = none ∧ h.spheres.i a = q.1 ∧ h.spheres.s₀ a = z.1 ∧
+        h.spheres.t₀ a = z.2, ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (h.hasSameSpheres_of_mem_P q z hz hq).hasSphereSum_sigma_subtype_sigma_subtype
+
+open Classical in
+/-- A root component attached at no point of attachment of `B` leaves no spheres: the sums over
+the spheres of the trees of its descendants vanish. -/
+theorem hasSphereSum_empty (h : B.ChainLimit e E₀ y hL c) (a : Fin h.spheres.k)
+    (ha : h.spheres.p a = none) (hZ : (h.spheres.s₀ a, h.spheres.t₀ a) ∉ B.Z (h.spheres.i a)) :
+    HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
+      fun φ ↦ ∑ d with IsAncestor h.spheres.p a d, ∑ j, φ (h.spheres.u d j) :=
+  (hasSameSpheres_of_forall_const isEmptyElim
+    (V := Sigma.uncurry fun d : {d // IsAncestor h.spheres.p a d} ↦ h.spheres.u d)
+    fun x ↦ h.exists_u_eq_const a ha hZ x.1 x.1.property x.2).hasSphereSum_sigma_subtype
+
+end ChainLimit
 
 end SymplecticGeometry.Floer.BubblingLimit
 

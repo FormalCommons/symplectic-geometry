@@ -22,7 +22,7 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Intertwining
 For an operator `A` on a finite-dimensional real normed space, this file compares Tau Ceti's
 stable and unstable subspaces `ContinuousLinearMap.stableSubspace` and
 `ContinuousLinearMap.unstableSubspace`, defined through the flow `exp (t • A)`, with the real
-spectral subspaces `Module.End.spectralSubspace` of `A` for the open left and right half-planes.
+spectral subspaces `LinearMap.spectralSubspace` of `A` for the open left and right half-planes.
 
 The spectral subspace for `{z | z.re < 0}` always lies in the stable subspace. It is the kernel of
 `p(A)` for a real polynomial `p` with roots of negative real part, and has a complement on which
@@ -71,13 +71,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- The spectral subspace of `A` for the open left half-plane lies in the stable subspace of `A`:
 along it the flow `exp (t • A)` tends to `0`. -/
 theorem spectralSubspace_re_neg_le_stableSubspace (A : E →L[ℝ] E) :
-    Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0} ≤ A.stableSubspace := by
+    LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0} ≤ A.stableSubspace := by
   have := FiniteDimensional.completeSpace ℝ E
   set S : Set ℂ := {z | z.re < 0}
   have hS : ∀ z ∈ S, (starRingEnd ℂ) z ∈ S := fun z hz => by simpa [S] using hz
   obtain ⟨p, -, hpS, hp⟩ := Module.End.exists_spectralSubspace_eq_ker_aeval (A : E →ₗ[ℝ] E) S
   obtain ⟨q, -, hqS, hq⟩ := Module.End.exists_spectralSubspace_eq_ker_aeval (A : E →ₗ[ℝ] E) Sᶜ
-  have hcompl := Module.End.isCompl_spectralSubspace_compl (A : E →ₗ[ℝ] E) hS
+  have hcompl := LinearMap.isCompl_spectralSubspace_compl (A : E →ₗ[ℝ] E) fun z _ =>
+    ⟨fun h => by simpa using hS _ h, hS z⟩
   rw [hp, hq] at hcompl
   -- `p q` kills `A`, since the kernels of `p(A)` and `q(A)` span the space.
   have hpq : aeval A (p * q) = 0 := by
@@ -131,7 +132,7 @@ theorem spectralSubspace_re_neg_le_stableSubspace (A : E →L[ℝ] E) :
 /-- The spectral subspace of `A` for the open right half-plane lies in the unstable subspace of
 `A`: along it the flow `exp (t • A)` tends to `0` as `t → -∞`. -/
 theorem spectralSubspace_re_pos_le_unstableSubspace (A : E →L[ℝ] E) :
-    Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} ≤ A.unstableSubspace := by
+    LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} ≤ A.unstableSubspace := by
   have h := (-A).spectralSubspace_re_neg_le_stableSubspace
   rw [stableSubspace_neg, toLinearMap_neg, Module.End.spectralSubspace_neg] at h
   convert h using 2
@@ -144,7 +145,7 @@ variable {A : E →L[ℝ] E}
 subspace of `A` is its spectral subspace for the open left half-plane. -/
 theorem stableSubspace_eq_spectralSubspace_re_neg
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
-    A.stableSubspace = Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0} := by
+    A.stableSubspace = LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0} := by
   have h1 := Submodule.finrank_add_eq_of_isCompl
     (isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero (aeval_self_charpoly A)
       fun _ ↦ Module.End.re_ne_zero_of_aeval_charpoly_eq_zero hA)
@@ -159,7 +160,7 @@ theorem stableSubspace_eq_spectralSubspace_re_neg
 subspace of `A` is its spectral subspace for the open right half-plane. -/
 theorem unstableSubspace_eq_spectralSubspace_re_pos
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
-    A.unstableSubspace = Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} := by
+    A.unstableSubspace = LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} := by
   have h1 := Submodule.finrank_add_eq_of_isCompl
     (isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero (aeval_self_charpoly A)
       fun _ ↦ Module.End.re_ne_zero_of_aeval_charpoly_eq_zero hA)
@@ -175,7 +176,7 @@ the stable subspace of `A` is that of its spectral subspace for the open left ha
 theorem finrank_stableSubspace_eq_finrank_spectralSubspace
     (hA : ∀ (ω : ℝ) (v w : E), A v = -ω • w → A w = ω • v → v = 0 ∧ w = 0) :
     Module.finrank ℝ A.stableSubspace =
-      Module.finrank ℝ (Module.End.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0}) := by
+      Module.finrank ℝ (LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | z.re < 0}) := by
   rw [stableSubspace_eq_spectralSubspace_re_neg hA]
 
 end ContinuousLinearMap
