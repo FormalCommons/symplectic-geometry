@@ -75,6 +75,15 @@ vanish off the segment of `α`.
   `Floer.ThickenedTrajectory.isoSubgroupoid` of the groupoid of pre-trajectories of the
   isomorphisms that keep the thickening data (`Floer.ThickenedTrajectory.KeepsThickening`): those
   that keep `start`, `stop` and `e`, and carry each extra mark to the extra mark of the same label.
+* `Floer.ThickenedTrajectory.keepPreTrajectoryFunctor hG`: the functor, from a category `C` with
+  a functor `Φ` to thickened trajectories, of a map `G` from `C` to thickened trajectories that
+  keeps the pre-trajectory of `Φ` (`Floer.ThickenedTrajectory.KeepsPreTrajectory`): it sends an
+  arrow `f` to the arrow with the isomorphism of pre-trajectories of `Φ.map f`, and its functor
+  laws are those of `Φ`. When `G` also reflects arrows
+  (`Floer.ThickenedTrajectory.KeepsPreTrajectory.ReflectsArrows`) and `Φ` is fully faithful, so is
+  this functor (`Floer.ThickenedTrajectory.KeepsPreTrajectory.ReflectsArrows.fullyFaithful`). It
+  follows `SymplecticGeometry.StableMap.ThickenedMap.keepCurveFunctor` and
+  `SymplecticGeometry.StableMap.ThickenedMap.KeepsCurve.ReflectsArrows.fullyFaithful`.
 * `Floer.ThickenedTrajectory.toPreTrajectoryAut x`: the injective homomorphism from the
   automorphisms of a thickened trajectory to those of its pre-trajectory.
 * `Floer.ThickenedTrajectory.Iso.markingIso e α` and `Floer.ThickenedTrajectory.Iso.markedSegmentIso
@@ -732,6 +741,78 @@ theorem e_eq_of_hom (f : x ⟶ y) : x.e = y.e :=
   funext fun α ↦ ((Iso.keepsThickening f).e_eq α).symm
 
 end Groupoid
+
+/-! #### Functors that keep the pre-trajectory -/
+
+section KeepPreTrajectory
+
+variable {A' : Finset (Stratum.atlasIndex (fun t ↦ ThickeningDatum ω t.n) 𝔰)} {C : Type*}
+  [Category C] {Φ : C ⥤ ThickenedTrajectory σ p q β h 𝔰 A}
+  {G : C → ThickenedTrajectory σ p q β h 𝔰 A'} {c c' : C}
+
+/-- The isomorphism of pre-trajectories of `Φ.map f`, for `f : c ⟶ c'`, as an isomorphism between
+the pre-trajectories of `G c` and `G c'`, when `G` keeps the pre-trajectory of `Φ` (`hG`). -/
+@[expose] def keepPreTrajectoryHom
+    (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) (f : c ⟶ c') :
+    (G c).toPreTrajectory ⟶ (G c').toPreTrajectory :=
+  eqToHom (hG c) ≫ (Φ.map f).val.hom ≫ eqToHom (hG c').symm
+
+theorem keepPreTrajectoryHom_def
+    (hG : ∀ c, (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory) (f : c ⟶ c') :
+    keepPreTrajectoryHom hG f = eqToHom (hG c) ≫ (Φ.map f).val.hom ≫ eqToHom (hG c').symm :=
+  (rfl)
+
+variable (Φ G) in
+/-- A map `G` from the objects of a category `C` to thickened trajectories, possibly for another
+set `A'` of data, **keeps the pre-trajectory** of a functor `Φ` from `C` to thickened trajectories
+when `G c` has the pre-trajectory of `Φ.obj c` and, for each arrow `f : c ⟶ c'`, the isomorphism
+of pre-trajectories of `Φ.map f` keeps the thickening data of `G c` and `G c'`. For `Φ` the
+identity, `G` is a map of thickened trajectories. -/
+structure KeepsPreTrajectory : Prop where
+  toPreTrajectory_eq (c : C) : (G c).toPreTrajectory = (Φ.obj c).toPreTrajectory
+  keepsThickening {c c' : C} (f : c ⟶ c') :
+    KeepsThickening (G c) (G c') (keepPreTrajectoryHom toPreTrajectory_eq f)
+
+/-- **The functor of a map that keeps the pre-trajectory**: it sends `c` to `G c` and an arrow `f`
+to the arrow with the isomorphism of pre-trajectories of `Φ.map f`. -/
+@[expose, reducible] def keepPreTrajectoryFunctor (hG : KeepsPreTrajectory Φ G) :
+    C ⥤ ThickenedTrajectory σ p q β h 𝔰 A' where
+  obj := G
+  map f := ⟨InducedCategory.homMk (keepPreTrajectoryHom hG.toPreTrajectory_eq f),
+    mem_isoSubgroupoid_arrows_iff.2 (hG.keepsThickening f)⟩
+  map_id c := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_def])
+  map_comp f f' := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_def])
+
+/-- The functor of a map that keeps the pre-trajectory sends an arrow `f` to the arrow with the
+isomorphism of pre-trajectories of `Φ.map f`. -/
+theorem val_hom_keepPreTrajectoryFunctor_map (hG : KeepsPreTrajectory Φ G) (f : c ⟶ c') :
+    ((keepPreTrajectoryFunctor hG).map f).val.hom = keepPreTrajectoryHom hG.toPreTrajectory_eq f :=
+  (rfl)
+
+/-- A map that keeps the pre-trajectory of `Φ` **reflects arrows** when, conversely, the
+isomorphism of pre-trajectories of each arrow `G c ⟶ G c'`, read between the pre-trajectories of
+`Φ.obj c` and `Φ.obj c'`, keeps their thickening data. -/
+structure KeepsPreTrajectory.ReflectsArrows (hG : KeepsPreTrajectory Φ G) : Prop where
+  keepsThickening {c c' : C} (f : G c ⟶ G c') :
+    KeepsThickening (Φ.obj c) (Φ.obj c')
+      (eqToHom (hG.toPreTrajectory_eq c).symm ≫ (f : (G c).Iso (G c')).val.hom ≫
+        eqToHom (hG.toPreTrajectory_eq c'))
+
+/-- **The functor of a map that keeps the pre-trajectory and reflects arrows is fully faithful**
+when `Φ` is: the preimage of an arrow `G c ⟶ G c'` is the preimage under `Φ` of the arrow
+`Φ.obj c ⟶ Φ.obj c'` with the same isomorphism of pre-trajectories. -/
+@[expose, simps preimage]
+def KeepsPreTrajectory.ReflectsArrows.fullyFaithful {hG : KeepsPreTrajectory Φ G}
+    (h : hG.ReflectsArrows) (hΦ : Φ.FullyFaithful) :
+    (keepPreTrajectoryFunctor hG).FullyFaithful where
+  preimage f := hΦ.preimage ⟨InducedCategory.homMk (eqToHom (hG.toPreTrajectory_eq _).symm ≫
+    (f : (G _).Iso (G _)).val.hom ≫ eqToHom (hG.toPreTrajectory_eq _)),
+    mem_isoSubgroupoid_arrows_iff.2 (h.keepsThickening f)⟩
+  map_preimage f := InducedWideGroupoid.hom_ext (by simp [keepPreTrajectoryHom_def])
+  preimage_map f := hΦ.map_injective <| InducedWideGroupoid.hom_ext (by
+    simp [keepPreTrajectoryHom_def])
+
+end KeepPreTrajectory
 
 /-! #### The automorphisms of the underlying pre-trajectory -/
 
