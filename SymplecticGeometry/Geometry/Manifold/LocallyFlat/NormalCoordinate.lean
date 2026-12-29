@@ -147,6 +147,11 @@ theorem mem_iff {y : T} (hy : y ∈ e.source) : y ∈ C ↔ ν y = 0 := by
   rw [he.isSliceChart.mem_iff hy, ← he.fst_eq y hy]
   simp
 
+/-- On the source of a normal slice chart, the slice is the zero set of the first coordinate of
+the chart, the hypothesis of Tau Ceti's `OpenPartialHomeomorph.zeroSliceProdChart`. -/
+theorem mem_iff_fst_eq_zero : ∀ y ∈ e.source, y ∈ C ↔ (e y).1 = 0 := fun y hy ↦ by
+  rw [he.mem_iff hy, he.fst_eq y hy]
+
 /-- On the source of a normal slice chart, a point lies in the manifold boundary of `T` exactly
 when `I'` does not send the second coordinate of the chart into the interior of its range. -/
 theorem mem_boundary_iff {y : T} (hy : y ∈ e.source) :
