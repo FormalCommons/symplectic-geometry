@@ -101,6 +101,9 @@ ball for `n ≥ 1` (`OpenPartialHomeomorph.univBall`). So a chart with values in
 and second factor
 (`SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace` and
 `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace`).
+For a set `B` that the first chart misses and that the second reads as the hyperplane `x₀ = 0`,
+the new chart reads `B` as the points whose first factor the model does not send into the
+interior of its range (`SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod`).
 
 In the other direction, when `E` has dimension `n + 1`, a space `M` charted on
 `{x : E | 0 ≤ f x}` is charted on `EuclideanHalfSpace (n + 1)` by
@@ -788,6 +791,44 @@ theorem exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace 
     simp [c, Prod.map]
   refine ⟨c, e.transHomeomorph_source _, fun y ↦ ⟨by rw [happ], ?_⟩⟩
   rw [happ, euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_mem_interior_range_iff, not_not]
+
+/-- **Product charts with a boundary on the model space.** Let `B ⊆ M`, `g : M → G` and `x : M`.
+Suppose that `x` lies in the source of a chart `e` with second factor `g`, either with values in
+`ℝᵐ × G` and source disjoint from `B`, where `m = N`, or with values in
+`EuclideanHalfSpace (m + 1) × G` and in which `B` is the hyperplane `x₀ = 0`, where `m + 1 = N`.
+Then `x` lies in the source of a chart with values in `HalfSpaceOrSelf N.toNat × G` and second
+factor `g`, in which a point lies in `B` exactly when the model does not send its first factor
+into the interior of its range: the chart of
+`exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace` or of
+`exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace`. -/
+theorem exists_openPartialHomeomorph_halfSpaceOrSelf_prod {M G : Type*} [TopologicalSpace M]
+    [TopologicalSpace G] {N : ℤ} {B : Set M} {g : M → G} {x : M}
+    (h : (∃ m : ℕ, (m : ℤ) = N ∧ ∃ e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin m) × G),
+        x ∈ e.source ∧ Disjoint e.source B ∧ ∀ y ∈ e.source, (e y).2 = g y) ∨
+      (∃ m : ℕ, (m + 1 : ℤ) = N ∧ ∃ e : OpenPartialHomeomorph M (EuclideanHalfSpace (m + 1) × G),
+        x ∈ e.source ∧ (∀ y ∈ e.source, y ∈ B ↔ (e y).1.val 0 = 0) ∧
+          ∀ y ∈ e.source, (e y).2 = g y)) :
+    ∃ c : OpenPartialHomeomorph M (HalfSpaceOrSelf.{w} N.toNat × G), x ∈ c.source ∧
+      (∀ y ∈ c.source, y ∈ B ↔ modelWithCornersHalfSpaceOrSelf _ (c y).1 ∉
+        interior (range (modelWithCornersHalfSpaceOrSelf N.toNat))) ∧
+      ∀ y ∈ c.source, (c y).2 = g y := by
+  rcases h with ⟨m, hm, e, hxe, hdisj, hg⟩ | ⟨m, hm, e, hxe, hB, hg⟩
+  · obtain rfl : N.toNat = m := by omega
+    obtain ⟨c, hsrc, hc⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace e
+    refine ⟨c, hsrc ▸ hxe, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+    · rw [hsrc] at hy
+      exact iff_of_false (disjoint_left.1 hdisj hy) (not_not.2 (hc y).2)
+    · rw [hsrc] at hy
+      rw [(hc y).1, hg y hy]
+  · obtain hN : N.toNat = m + 1 := by omega
+    rw [hN]
+    obtain ⟨c, hsrc, hc⟩ :=
+      exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace e
+    refine ⟨c, hsrc ▸ hxe, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+    · rw [hsrc] at hy
+      rw [(hc y).2, hB y hy]
+    · rw [hsrc] at hy
+      rw [(hc y).1, hg y hy]
 
 end OrSelf
 
