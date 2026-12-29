@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Derivative
+import SymplecticGeometry.Dynamics.LambdaLemma.Derivative
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne
 
 /-!
 # Tangent subspaces carried through a box chart
@@ -25,12 +28,16 @@ for large `n`, the derivative of every time-`s` map, `s ∈ [0, tₙ]`, at `wₙ
 after which that linear map has norm at most `L`. Here `L > 0` is any slope bound such that, on
 small boxes, the derivatives of the time maps carry graphs of slope at most `L` onto graphs of
 slope at most `L`; `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mapsConeGraphs` gives
-such bounds.
+such bounds. When moreover `tₙ → ∞`, the linear map at the time `tₙ` tends to `0`: the image of
+the subspace at the end of the passage tends to the unstable factor.
 
 ## Main results
 
 * `SymplecticGeometry.NegGradientBoxChart.exists_forall_eventually_map_range_prod_eq_of_tendsto`:
-  the statement above.
+  the graphs, and the bound `L` after a fixed time.
+* `NegGradientBoxChart.eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto`,
+  `NegGradientBoxChart.exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto`:
+  when `tₙ → ∞`, the slope at the time `tₙ` is eventually below every `η > 0`, so it tends to `0`.
 
 The proof follows the passage of tangent spaces through a box in the λ-lemma
 ([PalisdeMelo1982], Chapter 2, §7). Along the orbit of `w₀`, on the stable axis, the slope
@@ -44,6 +51,19 @@ and `ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto` gives 
 `L` at the time `N`. From there the assumed cone invariance at `L` keeps the slope at most `L`
 for the rest of the passage, by the chain rule
 `NegGradientBoxChart.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add_comp_addL`.
+
+For the limit, the box estimates of the time-one map make the stable coordinate shrink by a factor
+`k < 1` at each unit step, so after a fixed number of steps the passage stays in a thin slab around
+the unstable axis (`NegGradientBoxChart.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul`,
+in `Box/TimeOne.lean`). There the slab estimates (`SymplecticGeometry.SlabBoxEstimates`) give the
+slope recursion `R ↦ (k R + η') / m` with an error `η'` as small as wanted
+(`SymplecticGeometry.SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt`),
+and the unit steps from the time at which the slope is at most `1` to the time `tₙ`
+(`NegGradientBoxChart.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp`) bring the slope below
+`η` by `ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod_of_le`. The thin slab around
+the unstable axis is the device of Tau Ceti's λ-lemma
+`TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, used here for the
+derivatives along one orbit rather than for Lipschitz graphs.
 
 ## References
 
@@ -178,6 +198,176 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
       hτ'L
   refine ⟨τ'', ?_, fun _ ↦ hτ''L⟩
   rw [hsplit, ContinuousLinearMap.toLinearMap_comp, Submodule.map_comp, hτ', hτ'']
+
+/-- **The slopes of tangent subspaces carried through a box chart become small.** Let `c` be a
+nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
+`finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative gradient flow.
+Then for every small `δ > 0` the following holds. Let `wₙ → w₀` in `B.stable × B.unstable`, with
+`B.addL w₀` in the target of `q` and the orbit `φ u (B.read w₀)`, `u ≥ 0`, in the source of `q`
+with readings in the open box of radius `δ` and on its stable axis; let `tₙ → ∞`, and, for large
+`n`, let the orbit `φ u (B.read wₙ)`, `u ∈ [0, tₙ]`, stay in the source of `q` with readings in
+that open box. Let `τₙ → τ₀` in `B.unstable →L[ℝ] B.stable`. Then for every `η > 0`, for large
+`n`, the derivative at `B.addL wₙ` of the time map `q ∘ φ tₙ ∘ q.symm`, read in
+`B.stable × B.unstable`, maps the graph `{(τₙ u, u)}` onto the graph of a linear map
+`B.unstable →L[ℝ] B.stable` of norm at most `η`. -/
+theorem eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] 0,
+      ∀ (w : ℕ → B.stable × B.unstable) (w₀ : B.stable × B.unstable) (t : ℕ → ℝ)
+        (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
+      Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
+      B.addL w₀ ∈ B.q.target →
+      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
+        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      ∀ η : ℝ≥0, 0 < η → ∀ᶠ n in atTop, ∃ τ' : B.unstable →L[ℝ] B.stable,
+        Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+            (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
+              B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
+                B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+            (LinearMap.range
+              ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
+          LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable) ∧
+        ‖τ'‖₊ ≤ η := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The slopes stay at most `1` after a fixed time, and the time maps read in the box have the
+  -- slab estimates with a slope bound `L ≥ 2`.
+  have hslope := B.exists_forall_eventually_map_range_prod_eq_of_tendsto hc hind hind' 1 one_pos
+    (B.eventually_forall_mapsConeGraphs hc hind one_pos)
+  obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
+    hind hind' B
+  obtain ⟨k, m, ε, L, T, -, h2L, -, -, hev⟩ := hfwd 2 1 two_pos one_pos
+  filter_upwards [hslope, hsum, hev, self_mem_nhdsWithin] with δ hδS hδΦ hslab hδ0 w w₀ t τ τ₀ hw
+    hτ ht hw₀q hw₀ hwn η hη
+  have hkm : k < m := hslab.κ_lt_one.trans hslab.one_lt_θ
+  have hmk : (0 : ℝ≥0) < m - k := tsub_pos_of_lt hkm
+  -- Near the unstable axis the unit steps follow the slope recursion with error `η'`, where
+  -- `η' / (m - k) = θ < η` and `θ ≤ 1`.
+  set θ : ℝ≥0 := min η 1 / 2
+  have hθ0 : 0 < θ := half_pos (lt_min hη one_pos)
+  have hθη : θ < η := (half_lt_self (lt_min hη one_pos)).trans_le (min_le_left _ _)
+  have hθ1 : θ ≤ 1 := (NNReal.half_le_self _).trans (min_le_right _ _)
+  set η' := θ * (m - k)
+  have hη'θ : η' / (m - k) = θ := mul_div_cancel_right₀ _ hmk.ne'
+  obtain ⟨ρ, hρ, hslabD⟩ :=
+    hslab.slabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt
+      (mul_pos hθ0 hmk)
+  obtain ⟨N₁, hN₁⟩ := ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod_of_le
+    (Eₛ := B.stable) (Eᵤ := B.unstable) (S := 1) (S₁ := L) hkm (hη'θ.symm ▸ hθη)
+    (by rw [hη'θ]; exact (add_le_add_right hθ1 1).trans (one_add_one_eq_two.trans_le h2L))
+  -- After `J` unit steps in the box, the stable coordinate is less than `ρ`.
+  obtain ⟨J, hJ⟩ := exists_pow_lt_of_lt_one (div_pos hρ (mem_Ioi.1 hδ0))
+    (NNReal.coe_lt_coe.2 hslab.κ_lt_one)
+  have hJ' : (k : ℝ) ^ J * δ < ρ := (lt_div_iff₀ (mem_Ioi.1 hδ0)).1 hJ
+  obtain ⟨N₀, hN₀⟩ := hδS w w₀ t τ τ₀ hw hτ hw₀q hw₀ hwn
+  set T₀ : ℝ := max (max N₀ 0) J
+  have hT₀ : 0 ≤ T₀ := (le_max_right _ _).trans (le_max_left _ _)
+  have hwq : ∀ᶠ n in atTop, B.addL (w n) ∈ B.q.target :=
+    ((B.addL.continuous.tendsto w₀).comp hw).eventually (B.q.open_target.mem_nhds hw₀q)
+  filter_upwards [hN₀, hwn, hwq, ht.eventually_ge_atTop (T₀ + N₁ + 1)] with n hN₀ hwn hxq htn
+  -- Split `t n = s + j` with `s ∈ [T₀, T₀ + 1)` and `j ≥ N₁` unit steps.
+  set j := ⌊t n - T₀⌋₊
+  set s := t n - j
+  have hj : (j : ℝ) ≤ t n - T₀ := Nat.floor_le (by linarith)
+  have hsT₀ : T₀ ≤ s := by linarith
+  have hs0 : 0 ≤ s := hT₀.trans hsT₀
+  have hjN : N₁ ≤ j := Nat.le_floor (by linarith)
+  obtain ⟨τ₁, hτ₁, hτ₁1⟩ := hN₀ s ⟨hs0, by linarith [Nat.cast_nonneg (α := ℝ) j]⟩
+  obtain ⟨l, hl, hlD, hD⟩ := B.exists_list_forall_hasFDerivAt_and_eq_list_prod_comp hxq
+    (hδΦ 1 ⟨by norm_num, le_rfl⟩) hwn j s hs0 (by simp [s])
+  rw [show s + j = t n by simp [s]] at hD hlD
+  -- Each unit step is at a reading near the unstable axis, so it follows the slope recursion.
+  have hlD' : ∀ D ∈ l, ∀ R ≤ L, D.MapsConeGraphs R ((k * R + η') / m) := fun D hD' R hR ↦ by
+    obtain ⟨u, hu, h⟩ := hlD D hD'
+    have hJu : (J : ℝ) ≤ u := ((le_max_right _ _).trans hsT₀).trans hu.1
+    have hbox : ∀ v ∈ Icc (u - J) (u - J + J),
+        negGradientFlow g hf v (B.read (w n)) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf v (B.read (w n)))) ∈
+          closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ := fun v hv ↦ by
+      obtain ⟨h₁, h₂⟩ := hwn v ⟨by linarith [hv.1], by linarith [hv.2, hu.2]⟩
+      exact ⟨h₁, ball_subset_closedBall h₂.1, ball_subset_closedBall h₂.2⟩
+    have hc := B.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul
+      (hδΦ 1 ⟨by norm_num, le_rfl⟩) hslab.boxEstimates J hbox
+    rw [sub_add_cancel] at hc
+    refine hslabD _ (hwn u ⟨hs0.trans hu.1, hu.2⟩).2 (hc.trans_lt hJ') D h m R
+      (zero_lt_one.trans hslab.one_lt_θ) (le_trans ?_ hslab.add_mul_le)
+    gcongr
+  obtain ⟨τ', hτ'η, hτ'⟩ := (hN₁ l (hl ▸ hjN) hlD').exists_map_range_prod_eq
+    (hτ₁1 ((le_max_left _ _).trans ((le_max_left _ _).trans hsT₀)))
+  refine ⟨τ', ?_, hτ'η⟩
+  rw [hD, ContinuousLinearMap.toLinearMap_comp, Submodule.map_comp, hτ₁, hτ']
+
+/-- **Tangent subspaces carried through a box chart tend to the unstable factor.** Let `c` be a
+nondegenerate critical point of a `C²` function `f` whose Morse index is neither `0` nor
+`finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the negative gradient flow.
+Then for every small `δ > 0` the following holds. Let `wₙ → w₀` in `B.stable × B.unstable`, with
+`B.addL w₀` in the target of `q` and the orbit `φ u (B.read w₀)`, `u ≥ 0`, in the source of `q`
+with readings in the open box of radius `δ` and on its stable axis; let `tₙ → ∞`, and, for large
+`n`, let the orbit `φ u (B.read wₙ)`, `u ∈ [0, tₙ]`, stay in the source of `q` with readings in
+that open box. Let `τₙ → τ₀` in `B.unstable →L[ℝ] B.stable`. Then there are linear maps
+`τₙ' : B.unstable →L[ℝ] B.stable` with `τₙ' → 0` such that, for large `n`, the derivative at
+`B.addL wₙ` of the time map `q ∘ φ tₙ ∘ q.symm`, read in `B.stable × B.unstable`, maps the graph
+`{(τₙ u, u)}` onto the graph `{(τₙ' w, w)}`. -/
+theorem exists_tendsto_zero_and_eventually_map_range_prod_eq_of_tendsto
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
+    (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] 0,
+      ∀ (w : ℕ → B.stable × B.unstable) (w₀ : B.stable × B.unstable) (t : ℕ → ℝ)
+        (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
+      Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → Tendsto t atTop atTop →
+      B.addL w₀ ∈ B.q.target →
+      (∀ u, 0 ≤ u → negGradientFlow g hf u (B.read w₀) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read w₀))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ ∧
+        B.readUnstable (negGradientFlow g hf u (B.read w₀)) = 0) →
+      (∀ᶠ n in atTop, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (B.read (w n)) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read (w n)))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      ∃ τ' : ℕ → B.unstable →L[ℝ] B.stable, Tendsto τ' atTop (𝓝 0) ∧ ∀ᶠ n in atTop,
+        Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+            (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
+              B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
+                B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+            (LinearMap.range
+              ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
+          LinearMap.range ((τ' n).prod (.id ℝ B.unstable) :
+            B.unstable →ₗ[ℝ] B.stable × B.unstable) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  filter_upwards [B.eventually_exists_map_range_prod_eq_and_nnnorm_le_of_tendsto hc hind hind']
+    with δ hδ w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn
+  have h := hδ w w₀ t τ τ₀ hw hτ ht hw₀q hw₀ hwn
+  -- The image graph at the time `tₙ`, where there is one, and `0` otherwise.
+  classical
+  set P : ℕ → (B.unstable →L[ℝ] B.stable) → Prop := fun n σ ↦
+    Submodule.map ((((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+        (fderiv ℝ (B.q ∘ negGradientFlow g hf (t n) ∘ B.q.symm) (B.addL (w n)))).comp B.addL :
+          B.stable × B.unstable →L[ℝ] B.stable × B.unstable) :
+            B.stable × B.unstable →ₗ[ℝ] B.stable × B.unstable)
+        (LinearMap.range
+          ((τ n).prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)) =
+      LinearMap.range (σ.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable)
+  set τ' : ℕ → B.unstable →L[ℝ] B.stable := fun n ↦ if hn : ∃ σ, P n σ then hn.choose else 0
+  have hτ' {n : ℕ} {σ : B.unstable →L[ℝ] B.stable} (hσ : P n σ) : τ' n = σ := by
+    have hn : ∃ σ, P n σ := ⟨σ, hσ⟩
+    simp only [τ', hn]
+    exact ContinuousLinearMap.range_prod_id_injective (hn.choose_spec.symm.trans hσ)
+  refine ⟨τ', (NormedAddGroup.tendsto_nhds_zero (f := τ')).2 fun r hr ↦ ?_, ?_⟩
+  · filter_upwards [h (Real.toNNReal (r / 2)) (by simpa using hr)] with n hn
+    obtain ⟨σ, hσ, hσr⟩ := hn
+    rw [hτ' hσ, ← coe_nnNorm]
+    exact (NNReal.coe_le_coe.2 hσr).trans_lt (by simp [hr, half_lt_self hr])
+  · filter_upwards [h 1 one_pos] with n hn
+    obtain ⟨σ, hσ, -⟩ := hn
+    rwa [hτ' hσ]
 
 end NegGradientBoxChart
 

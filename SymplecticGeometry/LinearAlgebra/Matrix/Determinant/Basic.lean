@@ -17,6 +17,8 @@ states the contrapositive: every row of a square matrix with nonzero determinant
 (`Matrix.row_ne_zero_of_det_ne_zero`). For the `2 × 2` matrix `Matrix.of ![u, v]` with rows `u`
 and `v` it gives both `u ≠ 0` and `v ≠ 0` (`Matrix.left_ne_zero_of_det_ne_zero`,
 `Matrix.right_ne_zero_of_det_ne_zero`), which `simp` does not reach from the general statement.
+Every nonzero `u` is the first row of such a matrix with nonzero determinant
+(`Matrix.exists_det_ne_zero_of_ne_zero`).
 Swapping the two rows of such a matrix negates its determinant (`Matrix.det_of_swap`), and
 scaling its second row by `c` multiplies its determinant by `c` (`Matrix.det_of_smul_right`, the
 case of Tau Ceti's `Matrix.det_of_smul_smul` that leaves the first row as it is).
@@ -49,6 +51,14 @@ theorem left_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : u ≠ 0 :=
 nonzero. -/
 theorem right_ne_zero_of_det_ne_zero (h : (of ![u, v]).det ≠ 0) : v ≠ 0 :=
   row_ne_zero_of_det_ne_zero h 1
+
+/-- A nonzero vector `u` of `R²` is the first row of a `2 × 2` matrix with nonzero determinant:
+one of the coordinate vectors `![1, 0]` and `![0, 1]` serves as the second row. -/
+theorem exists_det_ne_zero_of_ne_zero (hu : u ≠ 0) : ∃ w : Fin 2 → R, (of ![u, w]).det ≠ 0 := by
+  by_cases h0 : u 0 = 0
+  · have h1 : u 1 ≠ 0 := fun h1 ↦ hu (funext fun i ↦ by fin_cases i <;> simp [h0, h1])
+    exact ⟨![1, 0], by simpa [det_fin_two, h0] using h1⟩
+  · exact ⟨![0, 1], by simpa [det_fin_two] using h0⟩
 
 /-- Swapping the two rows `u` and `v` of a `2 × 2` matrix negates its determinant. -/
 theorem det_of_swap : (of ![u, v]).det = -(of ![v, u]).det := by

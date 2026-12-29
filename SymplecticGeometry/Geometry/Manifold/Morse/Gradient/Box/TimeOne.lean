@@ -76,6 +76,12 @@ positive: on the zero space, `‖T⁻¹‖₊⁻¹ = 0`.
   the time-`(-1)` map, with the two factors exchanged. It applies the first result above to
   `-f`, whose negative gradient flow is that of `f` reversed, with chart derivative `-A` and
   projection `1 - P`; it needs the Morse index of `c` to be less than `finrank ℝ E`.
+* `SymplecticGeometry.NegGradientBoxChart.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le`,
+  `SymplecticGeometry.NegGradientBoxChart.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul`:
+  along a passage through the box, each unit step multiplies the norm of the stable coordinate of
+  the reading by at most the constant `k` of the box estimates of the time-one map, so after `n`
+  steps in the box of radius `δ` it is at most `k ^ n * δ`. The proof follows
+  `SymplecticGeometry.norm_fst_flow_natCast_add_le`.
 
 ## References
 
@@ -390,6 +396,67 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
   refine ⟨F, fun p ↦ ?_, S, hSA, fun σ _ hε₀ ↦ hFc.exists_box_estimates hFd hFs hFu hT hS σ hε₀⟩
   rw [NegGradientBoxChart.addL_eq_iff]
   simp [hF, NegGradientBoxChart.read_def, NegGradientBoxChart.addL_apply, add_comm, hflow]
+
+
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+
+/-- **Along a passage through a box chart, the stable coordinate shrinks at every unit step.** Let
+`F` agree on the closed box of radius `δ` with the time-one map `q ∘ φ 1 ∘ q.symm` read through
+`B.addL`, and satisfy the box estimates with constant `k` in the stable coordinate. If the orbit
+`φ u x`, `u ∈ [s, s + n]`, stays in the source of `q = B.q` with readings in that closed box, then
+the stable coordinate of the reading at the time `s + n` has norm at most `k ^ n` times that at the
+time `s`. -/
+theorem norm_fst_addLEquiv_symm_q_negGradientFlow_add_le
+    {F : B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {k ε : ℝ≥0}
+    {T : B.unstable ≃L[ℝ] B.unstable} {x : M} {s : ℝ} :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+        B.addL (F y) = B.q (negGradientFlow g hf 1 (B.read y))) →
+    BoxEstimates F δ k ε T → ∀ n : ℕ,
+    (∀ u ∈ Icc s (s + n), negGradientFlow g hf u x ∈ B.q.source ∧
+      B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
+        closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+    ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) x))).1‖ ≤
+      k ^ n * ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf s x))).1‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hF hbox n hx
+  simpa using le_geom
+    (u := fun j : ℕ ↦ ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf (s + j) x))).1‖)
+    k.coe_nonneg n fun j hj ↦ by
+      have hj' : (j : ℝ) + 1 ≤ n := by exact_mod_cast hj
+      obtain ⟨hsrc, hy⟩ := hx (s + j) ⟨by simp, by linarith⟩
+      -- The reading at the time `s + (j + 1)` is `F` of that at the time `s + j`.
+      have hFy : B.addLEquiv.symm (B.q (negGradientFlow g hf (s + (j + 1 : ℕ)) x)) =
+          F (B.addLEquiv.symm (B.q (negGradientFlow g hf (s + j) x))) := by
+        rw [← B.addLEquiv_symm_addL (F _), hF _ hy, B.read_addLEquiv_symm_q hsrc, ← Flow.map_add]
+        push_cast
+        ring_nf
+      simpa only [hFy] using norm_fst_apply_le_mul_norm_fst hbox.fst_apply_zero_left
+        hbox.norm_fst_sub_le hy
+
+/-- Along a passage through a box chart in the closed box of radius `δ`, after `n` unit steps the
+stable coordinate of the reading has norm at most `k ^ n * δ`, where `k` is the constant of the
+box estimates of the time-one map in the stable coordinate. -/
+theorem norm_fst_addLEquiv_symm_q_negGradientFlow_add_le_pow_mul
+    {F : B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {k ε : ℝ≥0}
+    {T : B.unstable ≃L[ℝ] B.unstable} {x : M} {s : ℝ} :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+        B.addL (F y) = B.q (negGradientFlow g hf 1 (B.read y))) →
+    BoxEstimates F δ k ε T → ∀ n : ℕ,
+    (∀ u ∈ Icc s (s + n), negGradientFlow g hf u x ∈ B.q.source ∧
+      B.addLEquiv.symm (B.q (negGradientFlow g hf u x)) ∈
+        closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) →
+    ‖(B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) x))).1‖ ≤ k ^ n * δ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro hF hbox n hx
+  have hs := (hx s ⟨le_rfl, le_add_of_nonneg_right n.cast_nonneg⟩).2.1
+  exact (B.norm_fst_addLEquiv_symm_q_negGradientFlow_add_le hF hbox n hx).trans
+    (mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hs) (by positivity))
+
+end NegGradientBoxChart
 
 end SymplecticGeometry
 
