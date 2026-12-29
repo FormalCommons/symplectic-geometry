@@ -16,7 +16,9 @@ On a product `Eₛ × Eᵤ` of normed spaces, consider the cone of vectors `v` w
 `‖v.1‖ ≤ S ‖v.2‖`. The graph `{(τ u, u)}` of a linear map `τ : Eᵤ →L[ℝ] Eₛ` with `‖τ‖₊ ≤ S` lies
 in this cone. This file shows that, when `Eᵤ` is finite-dimensional, a continuous linear map of
 `Eₛ × Eᵤ` that keeps the cone, and sends no vector `v` of it with `v.2 ≠ 0` to one whose second
-component vanishes, maps such a graph onto the graph of another linear map of norm at most `S`.
+component vanishes, maps such a graph onto the graph of another linear map of norm at most `S`;
+more generally, a map that sends this cone into the cone of slope `S'` maps it onto a graph of
+slope at most `S'`.
 This is the linear step of the graph transform in the λ-lemma.
 
 ## Main definitions
@@ -34,6 +36,10 @@ This is the linear step of the graph transform in the λ-lemma.
   has this property, and it passes to composites.
 * `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`: a map that keeps the cone, as above, has
   this property.
+* `ContinuousLinearMap.exists_map_range_prod_eq_of_mapsTo_cone`: the same with two slopes. A map
+  that sends the cone of slope `S` into that of slope `S'`, and sends no vector `v` of the first
+  with `v.2 ≠ 0` to one whose second component vanishes, maps the graph of each linear map of norm
+  at most `S` onto the graph of one of norm at most `S'`.
 
 ## References
 
@@ -89,15 +95,18 @@ theorem MapsConeGraphs.comp {D D' : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S : �
     exact ⟨τ', hτ', by rw [toLinearMap_comp, Submodule.map_comp, h₁, h']⟩
 
 /-- Let `Eᵤ` be finite-dimensional, and let `D` be a linear map of `Eₛ × Eᵤ` that maps the cone
-`‖v.1‖ ≤ S ‖v.2‖` into itself and sends no vector of that cone with `v.2 ≠ 0` to one with
-`(D v).2 = 0`. Then `D` maps the graph `{(τ u, u)}` of each linear map `τ : Eᵤ →L[ℝ] Eₛ` with
-`‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ S`. -/
-theorem mapsConeGraphs_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S : ℝ≥0}
+`‖v.1‖ ≤ S ‖v.2‖` into the cone `‖v.1‖ ≤ S' ‖v.2‖` and sends no vector of the first cone with
+`v.2 ≠ 0` to one with `(D v).2 = 0`. Then `D` maps the graph `{(τ u, u)}` of each linear map
+`τ : Eᵤ →L[ℝ] Eₛ` with `‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ S'`. -/
+theorem exists_map_range_prod_eq_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S S' : ℝ≥0}
     (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)
-    (hD₁ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → ‖(D v).1‖ ≤ S * ‖(D v).2‖)
-    (hD₂ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → (D v).2 = 0 → v.2 = 0) :
-    MapsConeGraphs D S := by
-  refine mapsConeGraphs_def.2 fun τ hτ ↦ ?_
+    (hD₁ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → ‖(D v).1‖ ≤ S' * ‖(D v).2‖)
+    (hD₂ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → (D v).2 = 0 → v.2 = 0)
+    {τ : Eᵤ →L[ℝ] Eₛ} (hτ : ‖τ‖₊ ≤ S) :
+    ∃ τ' : Eᵤ →L[ℝ] Eₛ, ‖τ'‖₊ ≤ S' ∧
+      Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+          LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
   set L := D ∘L τ.prod (.id ℝ Eᵤ)
   have hcone (u : Eᵤ) : ‖(τ.prod (.id ℝ Eᵤ) u).1‖ ≤ S * ‖(τ.prod (.id ℝ Eᵤ) u).2‖ := by
     simpa using τ.le_of_opNorm_le (by exact_mod_cast hτ) u
@@ -110,10 +119,10 @@ theorem mapsConeGraphs_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S : ℝ≥0}
   set τ' := (ContinuousLinearMap.fst ℝ Eₛ Eᵤ ∘L L) ∘L (e.symm : Eᵤ →L[ℝ] Eᵤ)
   refine ⟨τ', ?_, ?_⟩
   · rw [← NNReal.coe_le_coe, coe_nnNorm]
-    refine τ'.opNorm_le_bound S.coe_nonneg fun w ↦ ?_
+    refine τ'.opNorm_le_bound S'.coe_nonneg fun w ↦ ?_
     calc ‖τ' w‖ = ‖(L (e.symm w)).1‖ := by simp [τ']
-      _ ≤ S * ‖(L (e.symm w)).2‖ := hD₁ _ (hcone (e.symm w))
-      _ = S * ‖w‖ := by rw [← he, e.apply_symm_apply]
+      _ ≤ S' * ‖(L (e.symm w)).2‖ := hD₁ _ (hcone (e.symm w))
+      _ = S' * ‖w‖ := by rw [← he, e.apply_symm_apply]
   · have hL : (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) =
         (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) ∘ₗ (e : Eᵤ →ₗ[ℝ] Eᵤ) := by
       ext u
@@ -121,6 +130,17 @@ theorem mapsConeGraphs_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S : ℝ≥0}
       · simp [he, L]
     rw [← LinearMap.range_comp, hL,
       LinearMap.range_comp_of_range_eq_top _ (LinearEquiv.range e.toLinearEquiv)]
+
+/-- Let `Eᵤ` be finite-dimensional, and let `D` be a linear map of `Eₛ × Eᵤ` that maps the cone
+`‖v.1‖ ≤ S ‖v.2‖` into itself and sends no vector of that cone with `v.2 ≠ 0` to one with
+`(D v).2 = 0`. Then `D` maps the graph `{(τ u, u)}` of each linear map `τ : Eᵤ →L[ℝ] Eₛ` with
+`‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ S`. -/
+theorem mapsConeGraphs_of_mapsTo_cone [FiniteDimensional ℝ Eᵤ] {S : ℝ≥0}
+    (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ)
+    (hD₁ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → ‖(D v).1‖ ≤ S * ‖(D v).2‖)
+    (hD₂ : ∀ v : Eₛ × Eᵤ, ‖v.1‖ ≤ S * ‖v.2‖ → (D v).2 = 0 → v.2 = 0) :
+    MapsConeGraphs D S :=
+  mapsConeGraphs_def.2 fun _ hτ ↦ D.exists_map_range_prod_eq_of_mapsTo_cone hD₁ hD₂ hτ
 
 end ContinuousLinearMap
 
