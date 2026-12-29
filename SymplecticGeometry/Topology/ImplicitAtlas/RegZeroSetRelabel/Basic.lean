@@ -157,22 +157,6 @@ theorem regZeroSetFootprint_regZeroSetRelabelHomeomorph (I : Finset A')
   -- agree by definition of `Finset.map`.
   rfl
 
-/-- The homeomorphism `e_I : Z_I → Z_(f I)` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` on
-`Z_I` with that of its image `MulEquiv.piFinsetMap Γ f I g ∈ ∏_(β ∈ f I) Γ_β` on `Z_(f I)`. -/
-theorem regZeroSetRelabelHomeomorph_restrictAction (I : Finset A') (g : (α : I) → Γ (f α))
-    (x : TopCat.of ((𝒜.relabel f hf).regZeroSet I)) :
-    𝒜.regZeroSetRelabelHomeomorph f hf I
-        (restrictAction (Y := TopCat.of ((𝒜.relabel f hf).regLocus I))
-          ((𝒜.relabel f hf).regLocusAct I) ((𝒜.relabel f hf).regZeroSet I)
-          ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus (I.map f))) (𝒜.regLocusAct (I.map f))
-        (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))
-        (MulEquiv.piFinsetMap Γ f I g) (𝒜.regZeroSetRelabelHomeomorph f hf I x) := by
-  refine Subtype.ext (Subtype.ext ?_)
-  rw [coe_regZeroSetRelabelHomeomorph_apply, restrictAction_apply_coe, restrictAction_apply_coe,
-    ImplicitAtlas.Core.coe_regLocusAct_apply, ImplicitAtlas.Core.coe_regLocusAct_apply,
-    ImplicitAtlas.relabelAct_apply, coe_regZeroSetRelabelHomeomorph_apply]
-
 /-- The square of the inclusions of the regular zero sets in the regular loci, the identity
 `X_I^reg → X_(f I)^reg` and the homeomorphism `e_I : Z_I → Z_(f I)` commutes. -/
 theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel (I : Finset A') :
@@ -184,6 +168,21 @@ theorem ofHom_subtypeVal_comp_setCongr_regLocus_relabel (I : Finset A') :
   simp only [ConcreteCategory.comp_apply, TopCat.hom_ofHom, Homeomorph.coe_toContinuousMap,
     Homeomorph.setCongr_apply]
   exact (𝒜.coe_regZeroSetRelabelHomeomorph_apply f hf I x).symm
+
+/-- The homeomorphism `e_I : Z_I → Z_(f I)` intertwines the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` on
+`Z_I` with that of its image `MulEquiv.piFinsetMap Γ f I g ∈ ∏_(β ∈ f I) Γ_β` on `Z_(f I)`. -/
+theorem regZeroSetRelabelHomeomorph_restrictAction (I : Finset A') (g : (α : I) → Γ (f α))
+    (x : TopCat.of ((𝒜.relabel f hf).regZeroSet I)) :
+    𝒜.regZeroSetRelabelHomeomorph f hf I
+        (restrictAction (Y := TopCat.of ((𝒜.relabel f hf).regLocus I))
+          ((𝒜.relabel f hf).regLocusAct I) ((𝒜.relabel f hf).regZeroSet I)
+          ((𝒜.relabel f hf).mapsTo_regLocusAct_regZeroSet I) g x) =
+      restrictAction (Y := TopCat.of (𝒜.regLocus (I.map f))) (𝒜.regLocusAct (I.map f))
+        (𝒜.regZeroSet (I.map f)) (𝒜.mapsTo_regLocusAct_regZeroSet (I.map f))
+        (MulEquiv.piFinsetMap Γ f I g) (𝒜.regZeroSetRelabelHomeomorph f hf I x) :=
+  restrictAction_comp_apply_of_comm (π := (MulEquiv.piFinsetMap Γ f I).toMonoidHom)
+    (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I) _ _
+    (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I) g x
 
 /-- For `I ⊆ J`, a regular zero `x` of the relabelled atlas at `J` lies in the part `W_IJ` over
 `X_I^reg` exactly when `e_J x` lies in the part `W_(f I)(f J)` of `Z_(f J)` over
