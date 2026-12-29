@@ -147,7 +147,7 @@ theorem comp_univBall {f : E → N} {V : TopologicalSpace.Opens E}
     (isLocalDiffeomorph_univBall hn x).of_comp_left (f := Subtype.val) (e := g)
       (isLocalDiffeomorph_subtype_val _) ((continuous_univBall c ρ).subtype_mk hmem).continuousAt
   have hge : Topology.IsEmbedding g := Topology.IsEmbedding.subtypeVal.of_comp_iff.1
-    ((univBall c ρ).isOpenEmbedding (univBall_source c ρ)).isEmbedding
+    (isOpenEmbedding_univBall c ρ).isEmbedding
   exact isSmoothEmbedding_comp_isLocalDiffeomorph (f := fun x : V ↦ f x) hg hge hf
 
 end Manifold.IsSmoothEmbedding

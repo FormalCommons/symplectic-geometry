@@ -243,7 +243,7 @@ private theorem injOn_cover : InjOn cover (Metric.ball ballCenter (1 / 4)) := by
 theorem ball_injective : Function.Injective ball := by
   have hball (x) : univBall ballCenter (1 / 4) x ∈ Metric.ball ballCenter (1 / 4) :=
     (range_univBall ballCenter (by norm_num : (0 : ℝ) < 1 / 4)).subset (mem_range_self x)
-  exact fun s t h ↦ ((univBall ballCenter (1 / 4)).isOpenEmbedding (univBall_source _ _)).injective
+  exact fun s t h ↦ (isOpenEmbedding_univBall ballCenter (1 / 4)).injective
     (injOn_cover (hball s) (hball t) h)
 
 /-- The coordinate ball of the torus is an open embedding. -/
@@ -251,7 +251,7 @@ theorem isOpenEmbedding_ball : IsOpenEmbedding ball :=
   .of_continuous_injective_isOpenMap
     (isLocalHomeomorph_cover.continuous.comp (continuous_univBall _ _)) ball_injective
     (isLocalHomeomorph_cover.isOpenMap.comp
-      ((univBall ballCenter (1 / 4)).isOpenEmbedding (univBall_source _ _)).isOpenMap)
+      (isOpenEmbedding_univBall ballCenter (1 / 4)).isOpenMap)
 
 /-- The coordinate ball of the torus is a smooth local diffeomorphism. -/
 theorem isLocalDiffeomorph_ball :
@@ -328,7 +328,7 @@ def sphere : ClosedSurfaceData 0 :=
   { carrier := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
     ball j := TauCeti.sphereBall spherePoint ∘ univBall (j • EuclideanSpace.single 0 1) (1 / 2)
     isOpenEmbedding_ball _ := (isOpenEmbedding_sphereBall _).comp
-      ((univBall _ _).isOpenEmbedding (univBall_source _ _))
+      (isOpenEmbedding_univBall _ _)
     isLocalDiffeomorph_ball _ x :=
       (isLocalDiffeomorph_univBall le_rfl x).comp (hg := isLocalDiffeomorph_sphereBall _ _ _)
     pairwise_disjoint_range_ball i j hij := by
