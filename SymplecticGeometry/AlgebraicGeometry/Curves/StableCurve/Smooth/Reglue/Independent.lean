@@ -22,7 +22,7 @@ coordinates `Ẑ` and the gluing parameters (`TreeCurve.NeckDiscs` with radius `
 
 A point `w` of the plumbed domain of `v` that is at no node that stays lies outside the core of
 radius `‖τ e.1‖` at every branch `e` on `v`, whether its node is glued or stays
-(`TreeCurve.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain`): at a node that stays, the core
+(`TreeCurve.lt_norm_branchCoord_of_mem_regluePlumbedDomain`): at a node that stays, the core
 is the moved flag point alone. So the necks of `Smooth/Plumbing/Smoothing/Neck.lean` apply to
 it. Seen from another component `v`, the point `T v v' *ᵥ w'` of such a point `w'` of `v'` lies
 in the open disc at the first branch `g` of the path from `v` to `v'`
@@ -80,27 +80,28 @@ theorem det_transitionMatrix_mulVec_ne_zero_of_mem_regluePlumbedDomain
   -- Seen from `v`, the point `w'` lands in the open disc at the first branch `g` of the path.
   rcases h.eq_or_norm_lt_transitionMatrix_mulVec (m := v) (u := v') (P := w')
       (fun e _ he ↦ by
-        rw [one_mul]
-        exact C.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain hw' hn'
-          ((serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans he))) with
+        have h := C.lt_norm_branchCoord_of_mem_regluePlumbedDomain hw' hn'
+          ((serreGraph_src _).symm.trans ((SerreGraph.src_rev _ e).trans he))
+        rw [branchCoord_def, serreGraph_rev_fst] at h
+        rwa [one_mul]) with
     hvv | ⟨g, hg, -, hlt, hle⟩
   · exact absurd hvv.symm hvv'
   -- It lies in the core at `g`: by the necks if the path is longer than `g`, and because the
   -- branch matrix of `g` has rank one if the path is `g` alone, whose node then stays.
-  have hcore : 1 * ‖(adjugate (Z g * !![1, σ g; 0, 1]) *ᵥ
-      (C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) v v' *ᵥ w')) 0‖ ≤
-      ‖τ g.1‖ * ‖(adjugate (Z g * !![1, σ g; 0, 1]) *ᵥ
-        (C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) v v' *ᵥ w'))
-          1‖ := by
+  have hcore : 1 * ‖C.branchCoord Z σ g
+      (C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) v v' *ᵥ w') 0‖ ≤
+      ‖τ g.1‖ * ‖C.branchCoord Z σ g
+        (C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) v v' *ᵥ w') 1‖ := by
     by_cases hg' : v' = (serreGraph C.data).tgt g
     · have hτg := hτ g hg hg'.symm
       subst hg hg'
       have hb := C.adjugate_mulVec_branchMatrix_mulVec (fun e ↦ Z e * !![1, σ e; 0, 1]) τ g w'
-      rw [C.transitionMatrix_src_tgt, hb]
+      rw [branchCoord_def, C.transitionMatrix_src_tgt, hb]
       simp [hτg]
-    · exact hle hg'
-  have hout := C.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain hw hn (e := g)
+    · simpa only [branchCoord_def] using hle hg'
+  have hout := C.lt_norm_branchCoord_of_mem_regluePlumbedDomain hw hn (e := g)
     ((serreGraph_src g).symm.trans hg)
+  rw [branchCoord_def] at hcore hout
   rw [Matrix.det_of_swap, neg_ne_zero]
   refine Matrix.det_ne_zero_of_norm_mulVec_lt_of_le (c := ‖τ g.1‖) (d := 1) (by rwa [one_mul])
     hcore fun h₁ ↦ ?_

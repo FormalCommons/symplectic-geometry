@@ -18,8 +18,8 @@ Let `C` be a stable tree of spheres with matrices `Z e` of Möbius coordinates a
 of its nodes, node positions `σ` and gluing parameters `τ`, and write
 `Ẑ e = Z e * !![1, σ e; 0, 1]`. For a branch `e` from the component `v` to the component `v'`,
 homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node of `e`
-(`TreeCurve.RegluePlumbingRel`) when `a = adjugate (Ẑ e) *ᵥ w` and
-`a' = adjugate (Ẑ e.rev) *ᵥ w'` have `a 1 ≠ 0` and `a' 1 ≠ 0`, and the coordinates
+(`TreeCurve.RegluePlumbingRel`) when `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0` and `a' 1 ≠ 0`, and the coordinates
 `u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
 `u = u' = 0` when the node stays. This is `CurveChart.BranchCoordinates.PlumbingRel` of
 `StableMap/GluingChart.lean`, read through the matrices `Ẑ e`. The relation is symmetric
@@ -82,64 +82,43 @@ namespace TreeCurve
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **The plumbing relation at the node of a branch**, in the coordinates of the regluing. For a
-branch `e`, with `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` and
-`a' = adjugate (Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ w'`, the coordinates `w` on the component of
+branch `e`, with `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'`, the coordinates `w` on the component of
 `e` and `w'` on the component of `e.rev` are related when `a 1 ≠ 0`, `a' 1 ≠ 0`, and
 `u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
 `u = 0` and `u' = 0` when `τ e.1 = 0`. -/
 def RegluePlumbingRel (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (e : (serreGraph C.data).E)
     (w w' : Fin 2 → ℂ) : Prop :=
-  (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0 ∧
-    (adjugate (Z ((serreGraph C.data).rev e) *
-      !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0 ∧
-    ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ < 1 ∧
-    ‖(adjugate (Z ((serreGraph C.data).rev e) *
-        !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-      (adjugate (Z ((serreGraph C.data).rev e) *
-        !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1‖ < 1 ∧
-    (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-      ((adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1 ∧
+  C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
+    ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
+    ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+      C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
+    C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
     (τ e.1 = 0 →
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-          (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 = 0 ∧
-        (adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-          (adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 = 0)
+      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0)
 
 /-- The definition of the plumbing relation at the node of a branch. -/
 theorem regluePlumbingRel_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {e : (serreGraph C.data).E}
     {w w' : Fin 2 → ℂ} :
     C.RegluePlumbingRel Z σ τ e w w' ↔
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0 ∧
-      (adjugate (Z ((serreGraph C.data).rev e) *
-        !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0 ∧
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ < 1 ∧
-      ‖(adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1‖ < 1 ∧
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-          (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-        ((adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-          (adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1 ∧
+      C.branchCoord Z σ e w 1 ≠ 0 ∧
+      C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
+      ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
+      ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
+      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+        (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
       (τ e.1 = 0 →
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-            (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 = 0 ∧
-          (adjugate (Z ((serreGraph C.data).rev e) *
-              !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-            (adjugate (Z ((serreGraph C.data).rev e) *
-              !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 = 0) :=
+        C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
+          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+            C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0) :=
   Iff.rfl
 
 /-- **The plumbing relation is symmetric**: `w` and `w'` are related at the node of `e` exactly
@@ -159,7 +138,7 @@ theorem regluePlumbingRel_rev_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) 
       fun hτ ↦ ⟨(h0 hτ).2, (h0 hτ).1⟩⟩
 
 /-- **A point in the neck of a glued branch is related to a point of the other component.** Let
-`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` with `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖` (the plumbed domain at
+`a = C.branchCoord Z σ e w` with `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖` (the plumbed domain at
 `e`) and `‖a 0‖ ^ 2 < ‖τ e.1‖ * ‖a 1‖ ^ 2` (outside the thick domain at `e`), where
 `‖τ e.1‖ < 1` and `Z e.rev` is invertible. Then, with `u = a 0 / a 1`, the point
 `(Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ ![τ e.1 / u, 1]` of the other component is related to `w` by
@@ -168,18 +147,15 @@ theorem regluePlumbingRel_mulVec_vecCons_div
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
     {τ : C.Flag → ℂ} {e : (serreGraph C.data).E} {w : Fin 2 → ℂ} (hτ : ‖τ e.1‖ < 1)
     (hZ : (Z ((serreGraph C.data).rev e)).det ≠ 0)
-    (hP : ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖)
-    (hT : ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 <
-      ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2) :
+    (hP : ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ < ‖C.branchCoord Z σ e w 0‖)
+    (hT : ‖C.branchCoord Z σ e w 0‖ ^ 2 < ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ ^ 2) :
     C.RegluePlumbingRel Z σ τ e w
       ((Z ((serreGraph C.data).rev e) * !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ
-        ![τ e.1 / ((adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-          (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1), 1]) := by
+        ![τ e.1 / (C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1), 1]) := by
   -- In the coordinate of `e.rev`, the second point is `det (Z e.rev) • ![τ e.1 / u, 1]`.
-  rw [C.regluePlumbingRel_iff, mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec,
-    det_mul_fin_two_of_one_zero_one]
-  generalize adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w = a at hP hT ⊢
+  rw [C.regluePlumbingRel_iff, C.branchCoord_def Z σ ((serreGraph C.data).rev e), mulVec_mulVec,
+    adjugate_mul, smul_mulVec, one_mulVec, det_mul_fin_two_of_one_zero_one]
+  generalize C.branchCoord Z σ e w = a at hP hT ⊢
   simp only [Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, cons_val_fin_one,
     mul_one, mul_div_cancel_left₀ _ hZ]
   have h₁ : a 1 ≠ 0 := fun h ↦ by
@@ -209,7 +185,7 @@ theorem ne_zero_and_det_eq_zero_of_regluePlumbingRel
     {w w' : Fin 2 → ℂ} (hr : C.RegluePlumbingRel Z σ τ e w w') (hτ : τ e.1 = 0) :
     w ≠ 0 ∧ (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
   obtain ⟨h1, -, -, -, -, h0⟩ := hr
-  refine ⟨fun hw ↦ h1 (by simp [hw]), (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).1 ?_⟩
+  refine ⟨fun hw ↦ h1 (by simp [hw]), (C.branchCoord_apply_zero_eq_zero_iff Z σ e w).1 ?_⟩
   exact (div_eq_zero_iff.1 (h0 hτ).1).resolve_right h1
 
 variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]

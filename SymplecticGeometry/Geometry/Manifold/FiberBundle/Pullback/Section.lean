@@ -8,17 +8,18 @@ module
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.FiberBundle.Pullback.Basic
 public import SymplecticGeometry.Topology.FiberBundle.Pullback
+public import TauCeti.Topology.FiberBundle.Pullback.Section
 
 /-!
 # Pulled-back sections of a pull-back bundle
 
 Let `E` be a fibre bundle over a manifold `B` whose model fibre `F` is a manifold, let `f : B' → B`
-be a map of manifolds, and let `s` be a section of `E`. Then `y ↦ s (f y)` is a section of the
-pull-back bundle `f *ᵖ E`. This file shows that it is `C^n` within `f ⁻¹' t` at `y`, at a point or
-on `f ⁻¹' t`, when `f` is `C^n` and `s` is `C^n` within `t`, at `f y` or on `t`, both sections
-read as maps into Tau Ceti's charted total spaces `TauCeti.ManifoldTotalSpace`. It follows from
-Tau Ceti's universal property of the pull-back,
-`TauCeti.ManifoldTotalSpace.contMDiffWithinAt_pullback_iff`.
+be a map of manifolds, and let `s` be a section of `E`. Its pull-back `y ↦ s (f y)`, Tau Ceti's
+`TauCeti.sectionPullback f s`, is a section of the pull-back bundle `f *ᵖ E`. This file shows that
+it is `C^n` within `f ⁻¹' t` at `y`, at a point or on `f ⁻¹' t`, when `f` is `C^n` and `s` is
+`C^n` within `t`, at `f y` or on `t`, both sections read as maps into Tau Ceti's charted total
+spaces `TauCeti.ManifoldTotalSpace`. It follows from Tau Ceti's universal property of the
+pull-back, `TauCeti.ManifoldTotalSpace.contMDiffWithinAt_pullback_iff`.
 
 Since the canonical map `Bundle.Pullback.lift f` carries the section `y ↦ s (f y)` to `s ∘ f`, the
 chain rule `TauCeti.mpullback_comp_at` shows that pulling a form on the total space of `E` back
@@ -61,10 +62,10 @@ section `y' ↦ s (f y')` of `f *ᵖ E` is `C^n` within `f ⁻¹' t` at `y`. -/
 theorem contMDiffWithinAt_pullback_comp {t : Set B} {y : B'} (hf : ContMDiffAt IB' IB n f y)
     (hs : ContMDiffWithinAt IB (IB.prod IF) n (fun x ↦ homeomorph F E ⟨x, s x⟩) t (f y)) :
     ContMDiffWithinAt IB' (IB'.prod IF) n
-      (fun y' ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y', (s (f y') : ((f : B' → B) *ᵖ E) y')⟩)
+      (fun y' ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y', sectionPullback f s y'⟩)
       ((f : B' → B) ⁻¹' t) y := by
   refine (contMDiffWithinAt_pullback_iff f hf).2 ⟨contMDiffWithinAt_id, ?_⟩
-  simpa only [Pullback.lift_mk, Function.comp_def] using
+  simpa only [Pullback.lift_mk, sectionPullback_apply, Function.comp_def] using
     hs.comp y hf.contMDiffWithinAt (mapsTo_preimage _ _)
 
 /-- If `f` is `C^n` at `y` and the section `s` of `E` is `C^n` at `f y`, then the section
@@ -72,7 +73,7 @@ theorem contMDiffWithinAt_pullback_comp {t : Set B} {y : B'} (hf : ContMDiffAt I
 theorem contMDiffAt_pullback_comp {y : B'} (hf : ContMDiffAt IB' IB n f y)
     (hs : ContMDiffAt IB (IB.prod IF) n (fun x ↦ homeomorph F E ⟨x, s x⟩) (f y)) :
     ContMDiffAt IB' (IB'.prod IF) n
-      (fun y' ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y', (s (f y') : ((f : B' → B) *ᵖ E) y')⟩) y := by
+      (fun y' ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y', sectionPullback f s y'⟩) y := by
   simpa only [← contMDiffWithinAt_univ, preimage_univ] using
     contMDiffWithinAt_pullback_comp f hf hs.contMDiffWithinAt (t := univ)
 
@@ -81,7 +82,7 @@ theorem contMDiffAt_pullback_comp {y : B'} (hf : ContMDiffAt IB' IB n f y)
 theorem contMDiffOn_pullback_comp {t : Set B} (hf : ContMDiff IB' IB n f)
     (hs : ContMDiffOn IB (IB.prod IF) n (fun x ↦ homeomorph F E ⟨x, s x⟩) t) :
     ContMDiffOn IB' (IB'.prod IF) n
-      (fun y ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y, (s (f y) : ((f : B' → B) *ᵖ E) y)⟩)
+      (fun y ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y, sectionPullback f s y⟩)
       ((f : B' → B) ⁻¹' t) :=
   fun y hy ↦ contMDiffWithinAt_pullback_comp f (hf y) (hs _ hy)
 
@@ -107,7 +108,7 @@ theorem mpullback_mpullback_pullbackLift {k : ℕ} {b : B'} (hf : ContMDiffAt IB
     (hs : ContMDiffAt IB (IB.prod IF) 1 (fun x ↦ homeomorph F E ⟨x, s x⟩) (f b))
     (β : RoughForm (IB.prod IF) (ManifoldTotalSpace F E) W k) :
     mpullback IB' (IB'.prod IF)
-        (fun y ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y, (s (f y) : ((f : B' → B) *ᵖ E) y)⟩)
+        (fun y ↦ homeomorph F ((f : B' → B) *ᵖ E) ⟨y, sectionPullback f s y⟩)
         (mpullback (IB'.prod IF) (IB.prod IF)
           (fun z : ManifoldTotalSpace F ((f : B' → B) *ᵖ E) ↦
             homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm z))) β) b =
@@ -116,7 +117,7 @@ theorem mpullback_mpullback_pullbackLift {k : ℕ} {b : B'} (hf : ContMDiffAt IB
   have hlift : ContMDiffAt (IB'.prod IF) (IB.prod IF) 1
       (fun z : ManifoldTotalSpace F ((f : B' → B) *ᵖ E) ↦
         homeomorph F E (Pullback.lift f ((homeomorph F ((f : B' → B) *ᵖ E)).symm z)))
-      (homeomorph F ((f : B' → B) *ᵖ E) ⟨b, (s (f b) : ((f : B' → B) *ᵖ E) b)⟩) :=
+      (homeomorph F ((f : B' → B) *ᵖ E) ⟨b, sectionPullback f s b⟩) :=
     ((contMDiffAt_pullback_iff f (by simpa using hf)).1
       (contMDiffAt_id.congr_of_eventuallyEq (.of_forall fun z ↦ by simp))).2
   rw [← mpullback_comp_at

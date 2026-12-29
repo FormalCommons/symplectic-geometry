@@ -1253,9 +1253,10 @@ About 300 lines.
 - `TauCeti.ImplicitAtlasWithBoundary.union 𝒜₁ 𝒜₂`: the atlas on
   `X₁ ⊕ X₂` with boundary `bd₁ ⊕ bd₂`, one index set, thickenings
   `T₁ I ⊕ T₂ I`, the same groups and obstruction spaces;
-- its `@[simp]` lemmas for the data, and `virtualOrientationSheafUnionIso`
-  with the sheaf on the sum. About 400 lines. `IsLocallyOrientable.union`
-  is in `LocallyOrientable/Union.lean`.
+- its `@[simp]` lemmas for the data. About 400 lines.
+  `IsLocallyOrientable.union` is in `LocallyOrientable/Union.lean`, and
+  `virtualOrientationSheafUnionInlIso` and `virtualOrientationSheafUnionInrIso`,
+  with the sheaf on the sum, are in `VirtualOrientationUnion.lean`.
 
 ### `Topology/ImplicitAtlas/Shrinking.lean`
 
@@ -1480,7 +1481,8 @@ In an order in which they can be done, each with what it waits for:
    the data. Waits for nothing.
 - **9b. Local orientability of the union.** `IsLocallyOrientable.union`.
    Waits for 2a and 9a.
-- **9. The orientation sheaf of a union.** `virtualOrientationSheafUnionIso`.
+- **9. The orientation sheaf of a union.** `virtualOrientationSheafUnionInlIso`
+   and `virtualOrientationSheafUnionInrIso`.
    Waits for 3, 9a and 9b.
 - **10a. Shrinkings.** `Shrinking.lean`:
    `TauCeti.ImplicitAtlas.Core.Shrinking` and

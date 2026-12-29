@@ -29,16 +29,17 @@ the thick domain `TreeCurve.reglueThickDomain` of its component
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`). The
 neighbourhood of `(0, 0)` does not depend on `e`, `w` or `w'`.
 
-The proof needs no compactness. Write `N = Z e * !![1, σ e; 0, 1]`, `a = adjugate N *ᵥ w`, and,
-for another branch `e₂` on `v`, `N₂ = Z e₂ * !![1, σ e₂; 0, 1]` and `P = adjugate N₂ * N`. Then
-`N.det • (adjugate N₂ *ᵥ w) = P *ᵥ a` (`Matrix.det_smul_adjugate_mulVec`), and at `σ = 0` the
-first row of `P` is `![b 1, -b 0]`. So for `σ` near `0` there is a margin `‖P 0 1‖ - ‖P 0 0‖`
-bounded below, and since `‖a 0‖ < ‖a 1‖` the first entry of `P *ᵥ a` has norm at least this
-margin times `‖a 1‖` (`Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero`), while the second has
-norm at most `(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖` (`Matrix.norm_mulVec_one_le`). For `τ` near `0` this
-gives the thick condition at `e₂`, and the first entry of `adjugate N₂ *ᵥ w` is nonzero, so `w`
-is not at the moved flag point of `e₂`. At `e` itself, `u * u' = τ e.1` for the coordinates `u`
-of `w` and `u'` of `w'` gives `‖τ e.1‖ ≤ ‖u‖ ^ 2` or `‖τ e.1‖ ≤ ‖u'‖ ^ 2`, the thick condition
+The proof needs no compactness. Write `N = Z e * !![1, σ e; 0, 1]`, `a = C.branchCoord Z σ e w`
+(which is `adjugate N *ᵥ w`), and, for another branch `e₂` on `v`, `N₂ = Z e₂ * !![1, σ e₂; 0, 1]`,
+`a₂ = C.branchCoord Z σ e₂ w` and `P = adjugate N₂ * N`. Then `N.det • a₂ = P *ᵥ a`
+(`Matrix.det_smul_adjugate_mulVec`), and at `σ = 0` the first row of `P` is `![b 1, -b 0]`. So
+for `σ` near `0` there is a margin `‖P 0 1‖ - ‖P 0 0‖` bounded below, and since `‖a 0‖ < ‖a 1‖`
+the first entry of `P *ᵥ a` has norm at least this margin times `‖a 1‖`
+(`Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero`), while the second has norm at most
+`(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖` (`Matrix.norm_mulVec_one_le`). For `τ` near `0` this gives the
+thick condition at `e₂`, and the first entry of `a₂` is nonzero, so `w` is not at the moved flag
+point of `e₂`. At `e` itself, `u * u' = τ e.1` for the coordinates `u` of `w` and `u'` of `w'`
+gives `‖τ e.1‖ ≤ ‖u‖ ^ 2` or `‖τ e.1‖ ≤ ‖u'‖ ^ 2`, the thick condition
 at `e` or at `e.rev` (`TreeCurve.thick_or_thick_of_regluePlumbingRel`).
 
 So, for a stable `C` and `((σ, τ), x)` near `((0, 0), x₀)`, related points have the same
@@ -75,23 +76,19 @@ namespace TreeCurve
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **At a glued node, one of two related points is thick at the node.** If `w` and `w'` are
-related by the plumbing at the node of `e`, with `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` and
-`a' = adjugate (Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ w'`, then `‖τ e.1‖ * ‖a 1‖ ^ 2 ≤ ‖a 0‖ ^ 2` or
+related by the plumbing at the node of `e`, with `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'`, then `‖τ e.1‖ * ‖a 1‖ ^ 2 ≤ ‖a 0‖ ^ 2` or
 `‖τ e.1‖ * ‖a' 1‖ ^ 2 ≤ ‖a' 0‖ ^ 2`: the thick condition holds at `e` or at `e.rev`. -/
 theorem thick_or_thick_of_regluePlumbingRel
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
     {τ : C.Flag → ℂ} {e : (serreGraph C.data).E} {w w' : Fin 2 → ℂ}
     (hr : C.RegluePlumbingRel Z σ τ e w w') :
-    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
-        ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 ∨
-      ‖τ e.1‖ * ‖(adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1‖ ^ 2 ≤
-        ‖(adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0‖ ^ 2 := by
+    ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ ^ 2 ≤ ‖C.branchCoord Z σ e w 0‖ ^ 2 ∨
+      ‖τ e.1‖ * ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ ^ 2 ≤
+        ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0‖ ^ 2 := by
   obtain ⟨h1, h1', -, -, h, -⟩ := C.regluePlumbingRel_iff.1 hr
-  set a := adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w
-  set a' := adjugate (Z ((serreGraph C.data).rev e) *
-    !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w'
+  set a := C.branchCoord Z σ e w
+  set a' := C.branchCoord Z σ ((serreGraph C.data).rev e) w'
   have hn : ‖a 0 / a 1‖ * ‖a' 0 / a' 1‖ = ‖τ e.1‖ := by rw [← norm_mul, h]
   have key : ∀ b : Fin 2 → ℂ, b 1 ≠ 0 →
       (‖τ e.1‖ * ‖b 1‖ ^ 2 ≤ ‖b 0‖ ^ 2 ↔ ‖τ e.1‖ ≤ ‖b 0 / b 1‖ ^ 2) := fun b hb ↦ by
@@ -188,14 +185,12 @@ private theorem not_isAtStayingNode_and_thick_of_changeMatrix
           ‖C.changeMatrix (Z := Z) σ e e₂ 1 1‖) ^ 2 <
         (‖C.changeMatrix (Z := Z) σ e e₂ 0 1‖ - ‖C.changeMatrix (Z := Z) σ e e₂ 0 0‖) ^ 2)
     {v : C.V} {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0)
-    {w : Fin 2 → ℂ} (h1 : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0)
-    (hu : ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ < 1) :
+    {w : Fin 2 → ℂ} (h1 : C.branchCoord Z σ e w 1 ≠ 0)
+    (hu : ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1) :
     ¬ C.IsAtStayingNode Z σ τ v w ∧ ∀ e₂ : (serreGraph C.data).E, (flagPoint C.data e₂).1 = v →
-      e₂ ≠ e → ‖τ e₂.1‖ * ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
-        ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0‖ ^ 2 ∧
-        (adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0 ≠ 0 := by
-  set a := adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w
+      e₂ ≠ e → ‖τ e₂.1‖ * ‖C.branchCoord Z σ e₂ w 1‖ ^ 2 ≤ ‖C.branchCoord Z σ e₂ w 0‖ ^ 2 ∧
+        C.branchCoord Z σ e₂ w 0 ≠ 0 := by
+  set a := C.branchCoord Z σ e w
   have ha1 : 0 < ‖a 1‖ := norm_pos_iff.2 h1
   have ha : ‖a 0‖ ≤ ‖a 1‖ := by
     rw [norm_div, div_lt_one ha1] at hu
@@ -204,16 +199,16 @@ private theorem not_isAtStayingNode_and_thick_of_changeMatrix
     rw [det_mul_fin_two_of_one_zero_one]
     exact norm_pos_iff.2 (hdet e)
   have side : ∀ e₂ : (serreGraph C.data).E, (flagPoint C.data e₂).1 = v → e₂ ≠ e →
-      ‖τ e₂.1‖ * ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 1‖ ^ 2 ≤
-        ‖(adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0‖ ^ 2 ∧
-        (adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w) 0 ≠ 0 := by
+      ‖τ e₂.1‖ * ‖C.branchCoord Z σ e₂ w 1‖ ^ 2 ≤ ‖C.branchCoord Z σ e₂ w 0‖ ^ 2 ∧
+        C.branchCoord Z σ e₂ w 0 ≠ 0 := by
     intro e₂ he₂ hne
     obtain ⟨hP, ht⟩ := hp e e₂ (he.trans he₂.symm) (Ne.symm hne)
     set P := C.changeMatrix (Z := Z) σ e e₂
-    set x := adjugate (Z e₂ * !![1, σ e₂; 0, 1]) *ᵥ w
+    set x := C.branchCoord Z σ e₂ w
     have hx : ∀ i, ‖(Z e * !![1, σ e; 0, 1]).det‖ * ‖x i‖ = ‖(P *ᵥ a) i‖ := fun i ↦ by
-      rw [← norm_mul, ← smul_eq_mul, ← Pi.smul_apply,
-        det_smul_adjugate_mulVec (Z e * !![1, σ e; 0, 1])]
+      rw [← norm_mul, ← smul_eq_mul, ← Pi.smul_apply]
+      simp only [x, a, branchCoord_def]
+      rw [det_smul_adjugate_mulVec (Z e * !![1, σ e; 0, 1])]
     have h0 : (‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖ ≤ ‖(P *ᵥ a) 0‖ := by
       have := P.norm_mul_sub_norm_mul_le_norm_mulVec_zero a
       have : ‖P 0 0‖ * ‖a 0‖ ≤ ‖P 0 0‖ * ‖a 1‖ := by gcongr
@@ -239,8 +234,7 @@ private theorem not_isAtStayingNode_and_thick_of_changeMatrix
   refine ⟨C.not_isAtStayingNode_iff.2 fun e₂ he₂ hτ₂ hdet₂ ↦ ?_, side⟩
   by_cases hne : e₂ = e
   · exact hτ (hne ▸ hτ₂)
-  · exact (side e₂ he₂ hne).2
-      ((adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).2 hdet₂)
+  · exact (side e₂ he₂ hne).2 ((C.branchCoord_apply_zero_eq_zero_iff Z σ e₂ w).2 hdet₂)
 
 /-- **Under separated branch coordinates, one of two points related at a glued node is thick.**
 Let the matrices `Z e` be invertible, and suppose that for any two distinct branches `e ≠ e₂` on
