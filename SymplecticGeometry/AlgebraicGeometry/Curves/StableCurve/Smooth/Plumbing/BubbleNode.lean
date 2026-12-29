@@ -41,8 +41,11 @@ parameters, as in Pardon's Appendix C and McDuff–Salamon's Appendix D.
   the two branches on the new sphere, keep the gluing parameters of the other nodes, and give the
   two nodes of the new sphere gluing parameters with product `τ g`. Then the moved branch
   matrices of `Smooth/Plumbing/Matrix.lean` on `C.bubbleNode g` agree with those of `C` at the
-  other nodes (`TreeCurve.branchMatrix_bubbleNode_some_of_ne`), and across the subdivided edge
-  of `g` they multiply to the moved branch matrix of `C` at `(g, false)`, and to minus that at
+  other nodes (`TreeCurve.branchMatrix_bubbleNode_some_of_ne`). Those from the two old
+  components at `g` to the new sphere are written out
+  (`TreeCurve.branchMatrix_bubbleNode_some_self_false`,
+  `TreeCurve.branchMatrix_bubbleNode_none_true`), and across the subdivided edge of `g` the
+  moved branch matrices multiply to that of `C` at `(g, false)`, and to minus that at
   `(g, true)` (`TreeCurve.branchMatrix_bubbleNode_some_false_mul_none_false`,
   `TreeCurve.branchMatrix_bubbleNode_none_true_mul_some_true`).
 * **Transition matrices.** For any branch matrices `M` of `C` and `M'` of `C.bubbleNode g`
@@ -535,6 +538,34 @@ theorem branchMatrix_bubbleNode_some_of_ne {g : C.Flag} (hg : g ≠ f) (hτ : τ
   rw [branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, extendBubbleNode_some_of_ne hg, hτ]
 
+/-- **The moved branch matrix from `C.data.fst f` to the new sphere.** With `Z` and `σ` extended
+to `C.bubbleNode f` as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, the moved branch matrix
+at `(some f, false)` is the moved coordinate matrix of `(f, false)` times
+`!![0, τ' (some f); 1, 0]`. -/
+theorem branchMatrix_bubbleNode_some_self_false :
+    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, false) =
+      Z (f, false) * !![1, σ (f, false); 0, 1] * !![0, τ' (some f); 1, 0] := by
+  rw [branchMatrix_def]
+  simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
+    extendBubbleNode_some_self_true, ← one_fin_two, Matrix.mul_one, adjugate_one]
+
+/-- **The moved branch matrix from `C.data.snd f` to the new sphere.** With `Z` and `σ` extended
+as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, the moved branch matrix at `(none, true)`
+is minus the moved coordinate matrix of `(f, true)` times `!![0, τ' none; 1, 0]` and
+`!![0, 1; 1, 0]`: the sign comes from `adjugate !![0, 1; 1, 0] = -!![0, 1; 1, 0]`. -/
+theorem branchMatrix_bubbleNode_none_true :
+    (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
+        !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, true) =
+      -(Z (f, true) * !![1, σ (f, true); 0, 1] * !![0, τ' none; 1, 0] * !![0, 1; 1, 0]) := by
+  rw [branchMatrix_def]
+  simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_none_false,
+    extendBubbleNode_none_true, ← one_fin_two, Matrix.mul_one]
+  rw [adjugate_fin_two_of, ← Matrix.mul_neg]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
 /-- **The moved branch matrices across the subdivided edge, from `C.data.fst f`.** With `Z` and
 `σ` extended to `C.bubbleNode f` as in `TreeCurve.branchMatrix_bubbleNode_some_of_ne`, if the
 gluing parameters of the two nodes of the new sphere multiply to `τ f`, the moved branch matrices
@@ -546,10 +577,9 @@ theorem branchMatrix_bubbleNode_some_false_mul_none_false (hτ : τ' (some f) * 
       (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, false) =
       C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, false) := by
-  rw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
-  simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
-    extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
-    ← one_fin_two, Matrix.mul_one, adjugate_one]
+  rw [branchMatrix_bubbleNode_some_self_false, branchMatrix_def, branchMatrix_def]
+  simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_none_false,
+    extendBubbleNode_none_true, ← one_fin_two, Matrix.mul_one]
   rw [← hτ, show !![0, τ' (some f) * τ' none; 1, 0] = !![0, τ' (some f); 1, 0] * !![0, 1; 1, 0] *
     !![0, τ' none; 1, 0] by simp]
   simp only [Matrix.mul_assoc]
@@ -565,16 +595,12 @@ theorem branchMatrix_bubbleNode_none_true_mul_some_true (hτ : τ' (some f) * τ
       (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, true) =
       -C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, true) := by
-  rw [branchMatrix_def, branchMatrix_def, branchMatrix_def]
+  rw [branchMatrix_bubbleNode_none_true, branchMatrix_def, branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_some_false,
-    extendBubbleNode_some_self_true, extendBubbleNode_none_false, extendBubbleNode_none_true,
-    ← one_fin_two, Matrix.mul_one, Matrix.one_mul]
-  have key : !![0, τ f; 1, 0] =
-      -(!![0, τ' none; 1, 0] * adjugate !![0, 1; 1, 0] * !![0, τ' (some f); 1, 0]) := by
-    rw [← hτ]
-    simp [adjugate_fin_two_of, mul_comm]
-  rw [key]
-  simp only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc, neg_neg]
+    extendBubbleNode_some_self_true, ← one_fin_two, Matrix.mul_one, Matrix.one_mul]
+  rw [← hτ, show !![0, τ' (some f) * τ' none; 1, 0] = !![0, τ' none; 1, 0] * !![0, 1; 1, 0] *
+    !![0, τ' (some f); 1, 0] by simp [mul_comm]]
+  simp only [Matrix.mul_assoc, Matrix.neg_mul]
 
 end BubbleNodeMatrix
 
