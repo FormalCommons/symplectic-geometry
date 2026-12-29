@@ -94,12 +94,9 @@ theorem det_of_smul_eq_det_of_smul_sub (w : Fin 2 → R) :
 that sends `u` to `0` sends `v` to `0`. -/
 theorem mulVec_eq_zero_of_det_eq_zero [NoZeroDivisors R] {A : Matrix (Fin 2) (Fin 2) R}
     (huv : (of ![u, v]).det = 0) (hu0 : u ≠ 0) (hu : A *ᵥ u = 0) : A *ᵥ v = 0 := by
-  -- Some coordinate vector `w` is independent of `u`.
-  obtain ⟨w, hwu⟩ : ∃ w : Fin 2 → R, (of ![w, u]).det ≠ 0 := by
-    by_cases h0 : u 0 = 0
-    · have h1 : u 1 ≠ 0 := fun h1 ↦ hu0 (funext fun i ↦ by fin_cases i <;> simp [h0, h1])
-      exact ⟨![1, 0], by simpa [det_fin_two] using h1⟩
-    · exact ⟨![0, 1], by simpa [det_fin_two] using h0⟩
+  -- Some vector `w` is independent of `u`.
+  obtain ⟨w, huw⟩ := exists_det_ne_zero_of_ne_zero hu0
+  have hwu : (of ![w, u]).det ≠ 0 := by rwa [det_of_swap, neg_ne_zero]
   have h := congrArg (A *ᵥ ·) (det_of_smul_eq_det_of_smul_sub (u := u) (v := v) w)
   simp only [huv, zero_smul, sub_zero, mulVec_smul, hu, smul_zero] at h
   exact (smul_eq_zero.1 h).resolve_left hwu
