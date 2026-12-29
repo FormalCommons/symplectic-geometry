@@ -51,6 +51,9 @@ of atlases (`VirtualOrientationUnion.lean`) are such data.
 * `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.virtualOrientationSheafIso`:
   `g^* 𝔬_X ≅ 𝔬_X'`, carrying `chartIso` to the chart isomorphisms of `𝒜'`
   (`pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso`).
+* `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId`:
+  for such data over the identity of `X`, the isomorphism `𝔬_X ≅ 𝔬_X'` through Tau Ceti's
+  `TopCat.Sheaf.pullbackIdIso`.
 
 ## References
 
@@ -287,6 +290,47 @@ theorem pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheaf
   exact
     pullback_mapIso_virtualOrientationSheafIsoOfChartIso_trans_virtualOrientationSheafChartIso
       _ k h' _ _ _ I
+
+/-! ### Maps of atlases over the identity -/
+
+section OverId
+
+variable {bd₀ : Set X} {𝒜₀ : ImplicitAtlasWithBoundary Γ' E' ρ' T' act' X bd₀ d}
+  (ψ : VirtualOrientationPullbackData 𝒜₀ 𝒜 k (𝟙 (TopCat.of X)))
+
+/-- **The virtual orientation sheaf along a map of atlases over the identity.** For a map of
+atlases `ψ` over the identity of `X`, from a locally orientable atlas `𝒜₀` on `X` to a locally
+orientable atlas `𝒜` on `X`, the virtual orientation sheaves of `𝒜` and `𝒜₀` are isomorphic: the
+identification `TopCat.Sheaf.pullbackIdIso` of `𝔬_X` with its pullback along the identity,
+followed by `ψ.virtualOrientationSheafIso`. -/
+def virtualOrientationSheafIsoOfId (h : 𝒜.IsLocallyOrientable) (h₀ : 𝒜₀.IsLocallyOrientable) :
+    𝒜.virtualOrientationSheaf k ≅ 𝒜₀.virtualOrientationSheaf k :=
+  ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
+    ψ.virtualOrientationSheafIso h h₀
+
+theorem virtualOrientationSheafIsoOfId_def (h : 𝒜.IsLocallyOrientable)
+    (h₀ : 𝒜₀.IsLocallyOrientable) :
+    ψ.virtualOrientationSheafIsoOfId h h₀ =
+      ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
+        ψ.virtualOrientationSheafIso h h₀ :=
+  (rfl)
+
+/-- **The virtual orientation sheaf along a map of atlases over the identity, on the charts.**
+The pullback of `ψ.virtualOrientationSheafIsoOfId` along `ψ₀_I : Z₀_I → X`, followed by the chart
+isomorphism `virtualOrientationSheafChartIso` of `𝒜₀`, is the pullback along `ψ₀_I` of the
+identification of `𝔬_X` with its pullback along the identity, followed by `ψ.chartIso`. By
+`existsUnique_virtualOrientationSheafIso`, no other isomorphism has this property. -/
+theorem pullback_mapIso_virtualOrientationSheafIsoOfId_trans_virtualOrientationSheafChartIso
+    (h : 𝒜.IsLocallyOrientable) (h₀ : 𝒜₀.IsLocallyOrientable) (I : Finset A') :
+    (Sheaf.pullback _ (𝒜₀.regZeroSetToBase I)).mapIso (ψ.virtualOrientationSheafIsoOfId h h₀) ≪≫
+      𝒜₀.virtualOrientationSheafChartIso k h₀ I =
+    (Sheaf.pullback _ (𝒜₀.regZeroSetToBase I)).mapIso
+        ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
+      ψ.chartIso h I := by
+  rw [virtualOrientationSheafIsoOfId_def, Functor.mapIso_trans, Iso.trans_assoc,
+    pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso]
+
+end OverId
 
 end VirtualOrientationPullbackData
 

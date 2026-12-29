@@ -108,7 +108,7 @@ theorem eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomai
     C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet hyC]
     with p hE hN hM v w hwP hwT
   obtain ⟨e, w', hv, hτ₀, hr, hw', hn, hn', hw'T⟩ := hE v w hwP hwT
-  have hz := (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
+  have hz := C.marking.nonempty_compl_specialPoints ((serreGraph C.data).tgt e)
   have hτ' : p.1.2 ((serreGraph C.data).rev e).1 ≠ 0 := by rwa [serreGraph_rev_fst]
   have heq := C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC (SerreGraph.src_rev _ e)
     ((SerreGraph.tgt_rev _ e).trans hv) hz.some_mem y p.2 hτ' (hdet _) (hdet _)
