@@ -292,8 +292,9 @@ theorem thickened.exists_restrict_eq_transition {B : Finset (Datum I M g n)} (h 
   refine hb'.trans ((congrArg (t γ hγ).base ?_).trans (hbase γ hγ))
   exact Subtype.ext (Subtype.ext (Prod.ext hyb rfl))
 
-variable [NormedAddCommGroup P] [NormedSpace ℝ P] [FiniteDimensional ℝ F] [I.Boundaryless]
-  [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
+variable [TopologicalSpace P] {EP HP : Type} [NormedAddCommGroup EP] [NormedSpace ℝ EP]
+  [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P] [IsManifold IP ∞ P]
+  [FiniteDimensional ℝ F] [I.Boundaryless] [TopologicalSpace.PseudoMetrizableSpace M] [T2Space M]
 
 open scoped TauCeti.ComplexManifold in
 /-- **Near the image of a point of the zero set, the footprint map has a section.** Let `Jfam`,
@@ -317,7 +318,7 @@ Away from `c₀`, `y` comes from `thickened.exists_restrict_eq_transition`; at `
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.exists_extend
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
     {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r)
@@ -498,7 +499,7 @@ of `A` and reads those at `B \ A` through the continuous maps of the transitions
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem thickened.continuousAt_extend
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (α : A) {B : Finset (Datum I M g n)} (h : A ⊆ B)
     {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r)
@@ -615,7 +616,7 @@ open by `IsOpenMap.of_local_sections`.
 
 This is a step of the proof of [Pardon2016], Theorem 9.2.10. -/
 theorem isOpenMap_footprintMap_of_ne_empty
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     (hA₀ : A ≠ ∅) {B : Finset (Datum I M g n)}
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
@@ -642,7 +643,7 @@ no data lies in `V`, which the continuity of the footprint map of `B ⊆ B'` bet
 cocycle condition). This is the reduction of the case `A = ∅` to the case `A ≠ ∅` in the proof of
 [Pardon2016], Theorem 9.2.10. -/
 theorem isOpen_of_subset_range_footprintMap
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {B : Finset (Datum I M g n)} (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)}
     (h𝒰 : HasTransitions 𝒰) (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r)
     {V : Set (thickened Jfam g n β A)} (hVB : V ⊆ Set.range (footprintMap h))
@@ -704,7 +705,7 @@ map of `A ⊆ B` is open in the thickened space of `A`. This is the form of the 
 This is the openness part of the homeomorphism axiom in the proof of [Pardon2016],
 Theorem 9.2.10. -/
 theorem isOpen_range_footprintMap
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {B : Finset (Datum I M g n)}
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
@@ -722,7 +723,7 @@ the thickened space of `A` (`isOpen_of_subset_range_footprintMap`), hence in the
 This is the quotient part of the homeomorphism axiom in the proof of [Pardon2016],
 Theorem 9.2.10. -/
 theorem isQuotientMap_footprintMap
-    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M 𝓘(ℝ, P) P ⊤, K.freezeSmooth = Jfam)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
     {B : Finset (Datum I M g n)}
     (h : A ⊆ B) {𝒰 : ∀ r, Set (CurveChart g n r)} (h𝒰 : HasTransitions 𝒰)
     (hB : ∀ γ : B, γ.val ∉ A → γ.val.chart ∈ 𝒰 γ.val.r) :
