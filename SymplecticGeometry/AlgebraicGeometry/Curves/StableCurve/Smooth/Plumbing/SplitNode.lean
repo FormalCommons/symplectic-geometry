@@ -445,7 +445,7 @@ private theorem projDiv_crossRatioNum_markAt_snd {z : OnePoint ℂ}
 /-- **The plumbing at a node factors through a new sphere.** Let `(f, s)` be a branch of the node
 `f` on the component `v`, and `z` a point of `v` that is not special. Give the new mark of
 `C.markAt v z hz` the homogeneous coordinates `w`, with
-`adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w = c • ![u, 1]` for `c ≠ 0` and `u ≠ 0`, so that
+`C.branchCoord Z σ (f, s) w = c • ![u, 1]` for `c ≠ 0` and `u ≠ 0`, so that
 `u` is the coordinate of the new mark centred at the moved point of the node. On
 `C.bubbleNode f` extend `Z` by `1` and `!![0, 1; 1, 0]` and `σ` by `0`, keep the gluing parameters
 `τ g` of the nodes `some g` with `g ≠ f`, give the node of the new sphere on the side of `(f, s)`
@@ -460,10 +460,11 @@ theorem branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode {C : TreeCurve 
     {τ' : Option C.Flag → ℂ} (hτ : ∀ g, g ≠ f → τ' (some g) = τ g)
     (hτf : τ' (some f) * τ' none = τ f) {u c : ℂ} (hu : u ≠ 0) (hc : c ≠ 0)
     (hus : τ' (bif s then none else some f) = u) {w : Fin 2 → ℂ}
-    (hw : adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w = c • ![u, 1]) (m : L → Fin 2 → ℂ) :
+    (hw : C.branchCoord Z σ (f, s) w = c • ![u, 1]) (m : L → Fin 2 → ℂ) :
     (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
       (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0])
         (C.extendBubbleNode f σ 0 0) τ' (fun o ↦ o.elim ![1, 1] m) := by
+  rw [C.branchCoord_def Z σ (f, s) w] at hw
   have hA : (Z (f, s) * !![1, σ (f, s); 0, 1]).det ≠ 0 :=
     (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
   -- The coordinates of the new mark are a nonzero multiple of the moved coordinate matrix of the
@@ -550,15 +551,11 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) {w w' : Fin 2 → ℂ} (hτ : τ e.1 ≠ 0)
     (hZ : (Z e).det ≠ 0) (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0)
-    (h1 : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0)
-    (h1' : (adjugate (Z ((serreGraph C.data).rev e) *
-      !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0)
-    (h : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-      ((adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1)
+    (h1 : C.branchCoord Z σ e w 1 ≠ 0)
+    (h1' : C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0)
+    (h : C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1)
     (m : L → Fin 2 → ℂ) :
     (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
       (C.markAt v' z' hz').branchCrossRatios Z σ τ (fun o ↦ o.elim w' m) := by
@@ -567,6 +564,7 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
   have hA' : (Z ((serreGraph C.data).rev e) *
       !![1, σ ((serreGraph C.data).rev e); 0, 1]).det ≠ 0 :=
     (det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ'
+  simp only [branchCoord_def] at h1 h1' h
   obtain ⟨c, hc, hcw⟩ := C.exists_branchMatrix_mulVec_eq_smul (fun e ↦ Z e * !![1, σ e; 0, 1])
     hτ hA h1 h1' h
   have hk := mul_ne_zero hτ (mul_ne_zero hA hA')

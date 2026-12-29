@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reg
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.Data.Subtype
-import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # Points related by the plumbing have the same regluing with an extra point
@@ -78,64 +77,43 @@ namespace TreeCurve
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **The plumbing relation at the node of a branch**, in the coordinates of the regluing. For a
-branch `e`, with `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` and
-`a' = adjugate (Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ w'`, the coordinates `w` on the component of
+branch `e`, with `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'`, the coordinates `w` on the component of
 `e` and `w'` on the component of `e.rev` are related when `a 1 ≠ 0`, `a' 1 ≠ 0`, and
 `u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
 `u = 0` and `u' = 0` when `τ e.1 = 0`. -/
 def RegluePlumbingRel (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (e : (serreGraph C.data).E)
     (w w' : Fin 2 → ℂ) : Prop :=
-  (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0 ∧
-    (adjugate (Z ((serreGraph C.data).rev e) *
-      !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0 ∧
-    ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ < 1 ∧
-    ‖(adjugate (Z ((serreGraph C.data).rev e) *
-        !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-      (adjugate (Z ((serreGraph C.data).rev e) *
-        !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1‖ < 1 ∧
-    (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-      ((adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1 ∧
+  C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
+    ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
+    ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+      C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
+    C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
     (τ e.1 = 0 →
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-          (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 = 0 ∧
-        (adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-          (adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 = 0)
+      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0)
 
 /-- The definition of the plumbing relation at the node of a branch. -/
 theorem regluePlumbingRel_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
     {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {e : (serreGraph C.data).E}
     {w w' : Fin 2 → ℂ} :
     C.RegluePlumbingRel Z σ τ e w w' ↔
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0 ∧
-      (adjugate (Z ((serreGraph C.data).rev e) *
-        !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0 ∧
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ < 1 ∧
-      ‖(adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1‖ < 1 ∧
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-          (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-        ((adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-          (adjugate (Z ((serreGraph C.data).rev e) *
-            !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1 ∧
+      C.branchCoord Z σ e w 1 ≠ 0 ∧
+      C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
+      ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
+      ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
+      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+        (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
       (τ e.1 = 0 →
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-            (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 = 0 ∧
-          (adjugate (Z ((serreGraph C.data).rev e) *
-              !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-            (adjugate (Z ((serreGraph C.data).rev e) *
-              !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 = 0) :=
+        C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
+          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+            C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0) :=
   Iff.rfl
 
 /-- **The plumbing relation is symmetric**: `w` and `w'` are related at the node of `e` exactly
@@ -162,7 +140,7 @@ theorem ne_zero_and_det_eq_zero_of_regluePlumbingRel
     {w w' : Fin 2 → ℂ} (hr : C.RegluePlumbingRel Z σ τ e w w') (hτ : τ e.1 = 0) :
     w ≠ 0 ∧ (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
   obtain ⟨h1, -, -, -, -, h0⟩ := hr
-  refine ⟨fun hw ↦ h1 (by simp [hw]), (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).1 ?_⟩
+  refine ⟨fun hw ↦ h1 (by simp [hw]), (C.branchCoord_apply_zero_eq_zero_iff Z σ e w).1 ?_⟩
   exact (div_eq_zero_iff.1 (h0 hτ).1).resolve_right h1
 
 variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]

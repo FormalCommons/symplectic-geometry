@@ -62,15 +62,11 @@ theorem reglueMoveCrossRatios_eq_of_branch {e : (serreGraph C.data).E} {v v' : C
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) {w w' : Fin 2 → ℂ} (hτ : τ e.1 ≠ 0)
     (hZ : (Z e).det ≠ 0) (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0)
-    (h1 : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0)
-    (h1' : (adjugate (Z ((serreGraph C.data).rev e) *
-      !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0)
-    (h : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-      ((adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1) :
+    (h1 : C.branchCoord Z σ e w 1 ≠ 0)
+    (h1' : C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0)
+    (h : C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1) :
     C.reglueMoveCrossRatios hz y Z σ τ x w = C.reglueMoveCrossRatios hz' y Z σ τ x w' := by
   rw [reglueMoveCrossRatios_def, reglueMoveCrossRatios_def]
   exact branchCrossRatios_markAt_eq_of_branch hv hv' hz hz' Z σ τ hτ hZ hZ' h1 h1' h

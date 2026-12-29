@@ -214,20 +214,18 @@ theorem eventually_reglueMove_notMem_nodeLocus_of_flagPoint (hC : C.IsStable)
   filter_upwards [eventually_nhdsWithin_iff.1
       ((C.tendsto_reglueBubbleNodeParams y hZ hv (hdet (f, s)) hw₀ hd₀).eventually (hm.and hn)),
     C.eventually_reglueMove_eq_mkD_bubbleNode y hy hZ hC hv (hdet (f, s)) hw₀ hd₀,
-    C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀] with p hp he h₁ hpT hns
+    C.eventually_branchCoord_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀] with p hp he h₁ hpT hns
   obtain ⟨hm, hn⟩ := hp hpT
   rw [he hpT, Subtype.mkD_of_pos hm]
   refine hn ?_ hm
   -- Off a node that stays, the gluing parameter `u` of the node of the new sphere on the side
   -- of `(f, s)` is nonzero: for `u = 0` the node `f` stays on the thick domain.
-  have hu : (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
-      (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1 ≠ 0 := by
+  have hu : C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1 ≠ 0 := by
     refine div_ne_zero (fun h₀ ↦ hns ?_) h₁
-    exact C.isAtStayingNode_of_adjugate_mulVec_eq_zero hv
+    exact C.isAtStayingNode_of_branchCoord_eq_zero hv
       (C.eq_zero_of_mem_reglueThickDomain hpT hv h₀ h₁) h₀
   have hside := bubbleNodeGluing_side (C := C) (f := f) s p.1.1.2
-    ((Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 /
-      (Matrix.adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 1)
+    (C.branchCoord Z p.1.1.1 (f, s) p.2 0 / C.branchCoord Z p.1.1.1 (f, s) p.2 1)
   cases s <;> simp only [Bool.cond_false, Bool.cond_true] at hside
   · exact Or.inr (by rw [hside]; exact hu)
   · exact Or.inl (by rw [hside]; exact hu)

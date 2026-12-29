@@ -31,6 +31,9 @@ behaviour under ring homomorphisms (`TreeCurve.map_branchMatrix`), and the plumb
 the case of affine coordinates (`TreeCurve.branchMatrix_eq_plumbingMatrix`).
 This file goes on from there:
 
+* the coordinates `TreeCurve.branchCoord C Z σ e w` of `w` at the branch `e`, for the matrices
+  `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`, with their
+  linearity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
 * for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
   the branch matrices, their transition matrices, the vectors of the marks and the denominators
   of their cross ratios are polynomial in `σ`, `τ` and the entries of `Z`
@@ -114,6 +117,8 @@ coordinates are Möbius maps.
 
 ## Main definitions
 
+* `SymplecticGeometry.StableCurve.TreeCurve.branchCoord`: the coordinates of a vector at a branch,
+  for coordinate matrices moved by node positions.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCoordPoly`: the moved coordinate matrices over
   the polynomial ring of the parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCrossRatios`: the cross ratios of the marks on
@@ -139,6 +144,72 @@ universe u
 namespace TreeCurve
 
 variable {L : Type u} (C : TreeCurve L)
+
+/-! ### The coordinates at a branch -/
+
+section BranchCoord
+
+open Matrix
+
+variable {R : Type*} [CommRing R]
+
+/-- **The coordinates of `w` at the branch `e`**, for matrices `Z` of coordinates at the branches
+and node positions `σ`: the vector `adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`. Where `Z e` is
+invertible and the entry `a 1` of this vector `a` is nonzero, the point of `w` is the point
+`σ e + a 0 / a 1` of the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`. -/
+def branchCoord (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (σ : (serreGraph C.data).E → R) (e : (serreGraph C.data).E) (w : Fin 2 → R) : Fin 2 → R :=
+  adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w
+
+/-- The definition of the coordinates at a branch. -/
+theorem branchCoord_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R)
+    (σ : (serreGraph C.data).E → R) (e : (serreGraph C.data).E) (w : Fin 2 → R) :
+    C.branchCoord Z σ e w = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w :=
+  (rfl)
+
+variable (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) R) (σ : (serreGraph C.data).E → R)
+  (e : (serreGraph C.data).E)
+
+/-- The coordinates at a branch are linear in `w`: they commute with scalars. -/
+@[simp]
+theorem branchCoord_smul (c : R) (w : Fin 2 → R) :
+    C.branchCoord Z σ e (c • w) = c • C.branchCoord Z σ e w := by
+  simp only [branchCoord_def, mulVec_smul]
+
+/-- The coordinates of `0` at a branch are `0`. -/
+@[simp]
+theorem branchCoord_zero : C.branchCoord Z σ e 0 = 0 := by
+  simp only [branchCoord_def, mulVec_zero]
+
+/-- The first coordinate of `w` at the branch `e` is minus the determinant of the matrix with
+rows `Z e *ᵥ ![σ e, 1]` and `w`. -/
+theorem branchCoord_apply_zero (w : Fin 2 → R) :
+    C.branchCoord Z σ e w 0 = -(of ![Z e *ᵥ ![σ e, 1], w]).det := by
+  rw [det_of_mulVec_eq_neg_adjugate_mul_mulVec, neg_neg, branchCoord_def]
+
+/-- The first coordinate of `w` at the branch `e` vanishes exactly when the matrix with rows
+`Z e *ᵥ ![σ e, 1]` and `w` has determinant zero. -/
+theorem branchCoord_apply_zero_eq_zero_iff (w : Fin 2 → R) :
+    C.branchCoord Z σ e w 0 = 0 ↔ (of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
+  rw [branchCoord_apply_zero, neg_eq_zero]
+
+/-- Over a ring without zero divisors, where `Z e` is invertible the coordinates at `e` of a
+nonzero vector are nonzero. -/
+theorem branchCoord_ne_zero [NoZeroDivisors R] {w : Fin 2 → R} (hZ : (Z e).det ≠ 0)
+    (hw : w ≠ 0) : C.branchCoord Z σ e w ≠ 0 := by
+  rw [branchCoord_def]
+  exact adjugate_mulVec_ne_zero ((det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ) hw
+
+/-- The coordinates at a branch are continuous in the node positions and in `w`. -/
+@[fun_prop]
+theorem continuous_branchCoord [TopologicalSpace R] [IsTopologicalRing R] {X : Type*}
+    [TopologicalSpace X] {σ : X → (serreGraph C.data).E → R} {w : X → Fin 2 → R}
+    (hσ : Continuous σ) (hw : Continuous w) :
+    Continuous fun x ↦ C.branchCoord Z (σ x) e (w x) := by
+  simp only [branchCoord_def]
+  fun_prop
+
+end BranchCoord
 
 /-! ### Polynomial dependence on the parameters -/
 
