@@ -303,7 +303,8 @@ codimension one of its base cell, through the coefficients `SymplecticGeometry.M
 of `Y.base`.
 
 It is reducible, so that the API of `SymplecticGeometry.MFSet.Family.chains` applies to it. -/
-abbrev chains (R : Type w') [CommRing R] : ChainComplex (ModuleCat.{max v w w'} R) ℕ :=
+@[expose, reducible] def chains (R : Type w') [CommRing R] :
+    ChainComplex (ModuleCat.{max v w w'} R) ℕ :=
   (Y.equivariantFamily X).chains R
 
 end CircleMFSet

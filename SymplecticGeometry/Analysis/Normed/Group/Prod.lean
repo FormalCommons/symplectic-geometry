@@ -23,10 +23,6 @@ second component is nonzero.
 If the norm of the first component is less than the norm of the pair, then the second component is
 nonzero (`Prod.snd_ne_zero_of_norm_fst_lt`).
 
-A nonzero pair `v = (v₁, v₂)` in a product of normed groups has `0 < ‖v₁‖² + ‖v₂‖²`
-(`Prod.norm_fst_sq_add_norm_snd_sq_pos`): the right side is the square of the `L²` norm of `v`,
-whereas Mathlib's norm on `E × F` is the sup norm.
-
 A point `(x, 0)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when `‖x‖ ≤ r`
 (`Prod.mk_zero_mem_closedBall_prod_iff`), and likewise a point `(0, y)` exactly when `‖y‖ ≤ r`
 (`Prod.zero_mk_mem_closedBall_prod_iff`). These are the norm forms of the pseudometric lemmas
@@ -75,14 +71,6 @@ theorem Prod.fst_ne_zero_of_norm_le_mul_norm_fst {E F : Type*} [SeminormedAddGro
   intro h₁
   rw [h₁, norm_zero, mul_zero] at h
   exact hp (Prod.ext h₁ (norm_le_zero_iff.1 ((norm_snd_le p).trans h)))
-
-/-- A nonzero pair `v` has `0 < ‖v.1‖² + ‖v.2‖²`. -/
-theorem Prod.norm_fst_sq_add_norm_snd_sq_pos {E F : Type*} [NormedAddGroup E] [NormedAddGroup F]
-    {v : E × F} (hv : v ≠ 0) : 0 < ‖v.1‖ ^ 2 + ‖v.2‖ ^ 2 := by
-  by_contra! h
-  have h₁ : ‖v.1‖ = 0 := by nlinarith [sq_nonneg ‖v.1‖, sq_nonneg ‖v.2‖, norm_nonneg v.1]
-  have h₂ : ‖v.2‖ = 0 := by nlinarith [sq_nonneg ‖v.1‖, sq_nonneg ‖v.2‖, norm_nonneg v.2]
-  exact hv (Prod.ext (norm_eq_zero.1 h₁) (norm_eq_zero.1 h₂))
 
 /-- A point `(x, 0)` lies in the box `closedBall 0 r ×ˢ closedBall 0 r` exactly when
 `‖x‖ ≤ r`. -/

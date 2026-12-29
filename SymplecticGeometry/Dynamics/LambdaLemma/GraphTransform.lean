@@ -223,15 +223,15 @@ theorem norm_fst_le_of_mul_norm_snd_le {m S S' : ℝ≥0} (hS : k * S + ε ≤ m
     _ = S' * (m * ‖v.2‖) := by ring
     _ ≤ S' * ‖w.2‖ := by gcongr
 
-/-- **The cone step for vectors.** Let `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `v`,
-`w` be vectors of `Eₛ × Eᵤ` with `‖w.1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and
+/-- **The cone step for vectors.** Let `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S'`, and let
+`v`, `w` be vectors of `Eₛ × Eᵤ` with `‖w.1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and
 `‖w.2 - B v.2‖ ≤ ε (‖v.1‖ + ‖v.2‖)`. If `v` lies in the unstable cone `‖v.1‖ ≤ S ‖v.2‖`, then
-`m ‖v.2‖ ≤ ‖w.2‖`, and `w` lies in that cone too. -/
-theorem mul_norm_snd_le_and_norm_fst_le {m S : ℝ≥0}
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+`m ‖v.2‖ ≤ ‖w.2‖`, and `w` lies in the cone `‖w.1‖ ≤ S' ‖w.2‖`. -/
+theorem mul_norm_snd_le_and_norm_fst_le {m S S' : ℝ≥0}
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S')
     {v w : Eₛ × Eᵤ} (h₁ : ‖w.1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖)
     (h₂ : ‖w.2 - B v.2‖ ≤ ε * (‖v.1‖ + ‖v.2‖)) (hv : ‖v.1‖ ≤ S * ‖v.2‖) :
-    m * ‖v.2‖ ≤ ‖w.2‖ ∧ ‖w.1‖ ≤ S * ‖w.2‖ := by
+    m * ‖v.2‖ ≤ ‖w.2‖ ∧ ‖w.1‖ ≤ S' * ‖w.2‖ := by
   have hy : (m : ℝ) * ‖v.2‖ ≤ ‖w.2‖ := by
     refine B.mul_norm_le_norm_of_norm_sub_apply_le hmS (h₂.trans ?_)
     push_cast

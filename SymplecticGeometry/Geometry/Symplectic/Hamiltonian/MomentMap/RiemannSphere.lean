@@ -95,6 +95,8 @@ open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace OnePoint
 
+attribute [local instance] circleAction
+
 /-! ### Invariance of the Fubini–Study form -/
 
 /-- **The rotations preserve the Fubini–Study form**: its pull-back along `z ↦ u • z` is itself,

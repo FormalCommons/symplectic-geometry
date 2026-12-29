@@ -25,7 +25,9 @@ derivative `D` satisfies the same Lipschitz estimates as linear bounds. So, unde
 `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S` of `SymplecticGeometry.FlowBoxEstimates`, `D` keeps
 the cone of vectors `v` with `‖v.1‖ ≤ S ‖v.2‖`. When `Eᵤ` is finite-dimensional, `D` therefore
 maps the graph `{(τ u, u)}` of a linear map `τ : Eᵤ →L[ℝ] Eₛ` with `‖τ‖₊ ≤ S` onto the graph of
-another such linear map. This is the step of the λ-lemma that follows the tangent spaces of a disc.
+another such linear map. Without the second condition, and when `0 < m`, `D` still maps such a
+graph onto the graph of a linear map of norm at most `(k S + ε) / m`: this is the slope recursion.
+This is the step of the λ-lemma that follows the tangent spaces of a disc.
 
 ## Main results
 
@@ -33,15 +35,23 @@ another such linear map. This is the step of the λ-lemma that follows the tange
   the derivative at a point of the open box satisfies `‖(D v).1‖ ≤ k ‖v.1‖ + ε ‖v.2‖` and
   `‖(D v).2 - B v.2‖ ≤ ε (‖v.1‖ + ‖v.2‖)`.
 * `SymplecticGeometry.BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt`: under the
-  conditions `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, the derivative keeps the cone
-  `‖v.1‖ ≤ S ‖v.2‖` and multiplies the norm of the unstable part of its vectors by at least `m`.
-* `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt`: when `Eᵤ` is
-  finite-dimensional and `0 < m`, the derivative of `F` at a point of the open box maps the graph
-  of each linear map of norm at most `S` onto the graph of another
-  (`ContinuousLinearMap.MapsConeGraphs`). It applies
-  `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone`, which gives this for every linear
-  map of `Eₛ × Eᵤ` that keeps that cone and sends no vector `v` of it with `v.2 ≠ 0` to one with
-  `(D v).2 = 0`.
+  conditions `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S'`, the derivative maps the cone
+  `‖v.1‖ ≤ S ‖v.2‖` into the cone of slope `S'` and multiplies the norm of the unstable part of
+  its vectors by at least `m`.
+* `SymplecticGeometry.BoxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt`: the slope
+  recursion. When `Eᵤ` is finite-dimensional, `0 < m` and `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹`, the
+  derivative at a point of the open box maps the graph of each linear map of norm at most `S` onto
+  the graph of one of norm at most `(k S + ε) / m`
+  (`ContinuousLinearMap.MapsConeGraphs D S ((k S + ε) / m)`). It applies
+  `ContinuousLinearMap.mapsConeGraphs_of_mapsTo_cone` with the two slopes `S` and
+  `(k S + ε) / m`, so no condition `k S + ε ≤ m S` is needed.
+  `SymplecticGeometry.BoxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero` is
+  the same on the stable axis `y = 0`, for every slope, as soon as `m + ε ≤ ‖B⁻¹‖⁻¹`.
+* `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt`: when moreover
+  `k S + ε ≤ m S`, the derivative maps the graph of each linear map of norm at most `S` onto the
+  graph of another (`ContinuousLinearMap.MapsConeGraphs D S S`). It follows from the slope
+  recursion by `ContinuousLinearMap.MapsConeGraphs.mono`, since `k S + ε ≤ m S` gives
+  `(k S + ε) / m ≤ S`.
 * `SymplecticGeometry.BoxEstimates.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero`: at a point of
   the open box on the stable axis `y = 0`, which `F` keeps, the derivative keeps graphs of every
   slope `R` with `k R + ε ≤ m R`, as soon as `0 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`. There
@@ -122,16 +132,34 @@ theorem BoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt
     simpa using hd.le_of_lipschitzOn hs hlip
 
 /-- **The cone step for derivatives.** Let `F` satisfy the box estimates with
-`m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `D` be its derivative at a point of the
-open box. Then `D` maps every vector `v` of the unstable cone `‖v.1‖ ≤ S ‖v.2‖` to a vector of that
-cone, and `m ‖v.2‖ ≤ ‖(D v).2‖`. -/
+`m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S'`, and let `D` be its derivative at a point of the
+open box. Then `D` maps every vector `v` of the unstable cone `‖v.1‖ ≤ S ‖v.2‖` to a vector of the
+cone `‖w.1‖ ≤ S' ‖w.2‖`, and `m ‖v.2‖ ≤ ‖(D v).2‖`. -/
 theorem BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt (hF : BoxEstimates F r k ε B)
-    (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hD : HasFDerivAt F D p) {m S : ℝ≥0}
-    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hD : HasFDerivAt F D p) {m S S' : ℝ≥0}
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S')
     {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ S * ‖v.2‖) :
-    m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ S * ‖(D v).2‖ :=
+    m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ S' * ‖(D v).2‖ :=
   have h := hF.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v
   mul_norm_snd_le_and_norm_fst_le hmS hS h.1 h.2 hv
+
+/-- **The slope recursion for derivatives.** Let `Eᵤ` be finite-dimensional, let `F` satisfy the
+box estimates with `0 < m` and `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹`, and let `D` be its derivative at a point
+of the open box. Then `D` maps the graph `{(τ u, u)}` of each linear map `τ : Eᵤ →L[ℝ] Eₛ` with
+`‖τ‖₊ ≤ S` onto the graph of a linear map `τ'` with `‖τ'‖₊ ≤ (k S + ε) / m`. -/
+theorem BoxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt [FiniteDimensional ℝ Eᵤ]
+    (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
+    (hD : HasFDerivAt F D p) {m S : ℝ≥0} (hm : 0 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) :
+    D.MapsConeGraphs S ((k * S + ε) / m) := by
+  have hS : k * S + ε ≤ m * ((k * S + ε) / m) := (mul_div_cancel₀ _ hm.ne').ge
+  refine D.mapsConeGraphs_of_mapsTo_cone
+    (fun v hv ↦ (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).2)
+    fun v hv h0 ↦ ?_
+  have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).1
+  rw [h0, norm_zero] at h
+  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
+    (norm_nonneg _))
 
 /-- **The derivative keeps graphs of slope at most `S`.** Let `Eᵤ` be finite-dimensional, let `F`
 satisfy the box estimates with `0 < m`, `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S`, and let `D`
@@ -141,14 +169,9 @@ theorem BoxEstimates.mapsConeGraphs_of_hasFDerivAt [FiniteDimensional ℝ Eᵤ]
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
     (hD : HasFDerivAt F D p) {m S : ℝ≥0} (hm : 0 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S) :
-    D.MapsConeGraphs S := by
-  refine D.mapsConeGraphs_of_mapsTo_cone
-    (fun v hv ↦ (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).2)
-    (fun v hv h0 ↦ ?_)
-  have h := (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt hp hD hmS hS hv).1
-  rw [h0, norm_zero] at h
-  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
-    (norm_nonneg _))
+    D.MapsConeGraphs S S :=
+  (hF.mapsConeGraphs_mul_add_div_of_hasFDerivAt hp hD hm hmS).mono le_rfl
+    ((div_le_iff₀' hm).2 hS)
 
 /-- At a point `p` of the open box on the stable axis, `p.2 = 0`, where `F` has derivative `D`,
 the derivative keeps the stable axis: `(D (x, 0)).2 = 0` for every `x`. This is because `F` keeps
@@ -185,21 +208,42 @@ theorem BoxEstimates.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt (hF : BoxEsti
 
 /-- **The cone step for derivatives on the stable axis.** Let `F` satisfy the box estimates, let
 `D` be its derivative at a point `p` of the open box with `p.2 = 0`, and let `m + ε ≤ ‖B⁻¹‖⁻¹` and
-`k R + ε ≤ m R`. Then `D` maps every vector `v` of the cone `‖v.1‖ ≤ R ‖v.2‖` to a vector of that
-cone, and `m ‖v.2‖ ≤ ‖(D v).2‖`.
+`k R + ε ≤ m R'`. Then `D` maps every vector `v` of the cone `‖v.1‖ ≤ R ‖v.2‖` to a vector of the
+cone `‖w.1‖ ≤ R' ‖w.2‖`, and `m ‖v.2‖ ≤ ‖(D v).2‖`.
 
 Off the stable axis,
 `SymplecticGeometry.BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt` asks for
 `m + ε (1 + R) ≤ ‖B⁻¹‖⁻¹`, which fails for large `R` when `0 < ε`. When `k ≤ m`, its conditions
-`m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S` give those here for every `R ≥ S`. -/
+`m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S` give those here, with `R' = R`, for every
+`R ≥ S`. -/
 theorem BoxEstimates.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt_of_snd_eq_zero
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₂ : p.2 = 0)
-    (hD : HasFDerivAt F D p) {m R : ℝ≥0} (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
-    (hR : k * R + ε ≤ m * R) {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ R * ‖v.2‖) :
-    m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ R * ‖(D v).2‖ :=
+    (hD : HasFDerivAt F D p) {m R R' : ℝ≥0} (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    (hR : k * R + ε ≤ m * R') {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ R * ‖v.2‖) :
+    m * ‖v.2‖ ≤ ‖(D v).2‖ ∧ ‖(D v).1‖ ≤ R' * ‖(D v).2‖ :=
   have hy := hF.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt hp hp₂ hD hmε v
   ⟨hy, norm_fst_le_of_mul_norm_snd_le hR
     (hF.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v).1 hy hv⟩
+
+/-- **The slope recursion for derivatives on the stable axis.** Let `Eᵤ` be finite-dimensional,
+let `F` satisfy the box estimates with `0 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`, and let `D` be its
+derivative at a point `p` of the open box with `p.2 = 0`. Then, for every `R`, `D` maps the graph
+`{(τ u, u)}` of each linear map `τ : Eᵤ →L[ℝ] Eₛ` with `‖τ‖₊ ≤ R` onto the graph of a linear map
+`τ'` with `‖τ'‖₊ ≤ (k R + ε) / m`. -/
+theorem BoxEstimates.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero
+    [FiniteDimensional ℝ Eᵤ] (hF : BoxEstimates F r k ε B)
+    (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₂ : p.2 = 0) (hD : HasFDerivAt F D p)
+    {m : ℝ≥0} (hm : 0 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (R : ℝ≥0) :
+    D.MapsConeGraphs R ((k * R + ε) / m) := by
+  have hR : k * R + ε ≤ m * ((k * R + ε) / m) := (mul_div_cancel₀ _ hm.ne').ge
+  refine D.mapsConeGraphs_of_mapsTo_cone
+    (fun v hv ↦
+      (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt_of_snd_eq_zero hp hp₂ hD hmε hR hv).2)
+    fun v _ h0 ↦ ?_
+  have h := hF.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt hp hp₂ hD hmε v
+  rw [h0, norm_zero] at h
+  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
+    (norm_nonneg _))
 
 /-- **On the stable axis, the derivative keeps graphs of every slope `R` with `k R + ε ≤ m R`.**
 Let `Eᵤ` be finite-dimensional, let `F` satisfy the box estimates with `0 < m`,
@@ -210,15 +254,9 @@ theorem BoxEstimates.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero [FiniteDimensi
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r) (hp₂ : p.2 = 0)
     (hD : HasFDerivAt F D p) {m R : ℝ≥0} (hm : 0 < m)
     (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hR : k * R + ε ≤ m * R) :
-    D.MapsConeGraphs R := by
-  refine D.mapsConeGraphs_of_mapsTo_cone
-    (fun v hv ↦
-      (hF.mul_norm_snd_le_and_norm_fst_le_of_hasFDerivAt_of_snd_eq_zero hp hp₂ hD hmε hR hv).2)
-    (fun v _ h0 ↦ ?_)
-  have h := hF.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt hp hp₂ hD hmε v
-  rw [h0, norm_zero] at h
-  exact norm_eq_zero.1 (le_antisymm (nonpos_of_mul_nonpos_right h (by exact_mod_cast hm))
-    (norm_nonneg _))
+    D.MapsConeGraphs R R :=
+  (hF.mapsConeGraphs_mul_add_div_of_hasFDerivAt_of_snd_eq_zero hp hp₂ hD hm hmε R).mono le_rfl
+    ((div_le_iff₀' hm).2 hR)
 
 end SymplecticGeometry
 

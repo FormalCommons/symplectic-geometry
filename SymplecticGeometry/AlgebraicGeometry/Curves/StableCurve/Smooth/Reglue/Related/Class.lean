@@ -68,7 +68,7 @@ theorem mk_ofHomogeneous_mem_offNecks_of_mem_regluePlumbedDomain {v : C.V} {w : 
   obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw₀
   rw [mem_offNecks_iff]
   intro e he hev
-  rw [one_mul, hcw]
+  rw [one_mul, hcw, ← branchCoord_def]
   exact C.mem_regluePlumbedDomain_iff.1 (C.smul_mem_regluePlumbedDomain hc hw) e
     ((serreGraph_src e).symm.trans ((Marking.fst_specialPoint_inl _ e).symm.trans hev)) he
 
@@ -119,7 +119,7 @@ theorem NeckDiscs.exists_regluePlumbingRel_of_det_eq_zero
   obtain ⟨c, hc, hcw⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw₀
   obtain ⟨c', hc', hcw'⟩ := OnePoint.exists_toHomogeneous_ofHomogeneous_eq_smul hw₀'
   rw [hcw, hcw'] at hrel
-  simp only [mulVec_smul, Pi.smul_apply, smul_eq_mul] at hrel
+  simp only [Z', ← branchCoord_def, branchCoord_smul, Pi.smul_apply, smul_eq_mul] at hrel
   have hev : (flagPoint C.data e).1 = (serreGraph C.data).src e := (serreGraph_src e).symm
   have hev' : (flagPoint C.data ((serreGraph C.data).rev e)).1 = (serreGraph C.data).tgt e :=
     (serreGraph_src _).symm.trans (SerreGraph.src_rev _ e)
@@ -127,9 +127,8 @@ theorem NeckDiscs.exists_regluePlumbingRel_of_det_eq_zero
   have ha0 := C.ne_zero_of_mem_regluePlumbedDomain hw hev hτ
   have ha0' := C.ne_zero_of_mem_regluePlumbedDomain hw' hev' hτ'
   -- Write `a`, `a'` for the coordinates of `w`, `w'` at `e` and at its reverse.
-  generalize ha : adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w = a at hrel ha0 ⊢
-  generalize ha' : adjugate (Z ((serreGraph C.data).rev e) *
-    !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w' = a' at hrel ha0' ⊢
+  generalize ha : C.branchCoord Z σ e w = a at hrel ha0 ⊢
+  generalize ha' : C.branchCoord Z σ ((serreGraph C.data).rev e) w' = a' at hrel ha0' ⊢
   have hrel' : a 0 * a' 0 = τ e.1 * a 1 * a' 1 := by
     apply mul_left_cancel₀ (mul_ne_zero hc hc')
     linear_combination hrel

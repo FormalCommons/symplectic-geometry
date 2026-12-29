@@ -745,6 +745,20 @@ theorem orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
   exact (Iso.trans_hom _ _).trans ((Iso.eq_inv_comp _).1
     ((Functor.mapIso_hom _ _).trans (stalkFunctor_map_orientationSheafBoundaryIso_hom k M hf hn z)))
 
+/-- The stalk isomorphism of the inverse image along `∂M → M` (`TopCat.Sheaf.stalkPullbackIso`) at
+a boundary point `z`, followed by the map on stalks at `z` of `orientationSheafBoundaryIso`, is the
+forward map of `orientationSheafStalkIso` at `z`. -/
+@[reassoc]
+theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom_hom
+    (hn : Module.finrank ℝ E = n + 1) (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (TopCat.Sheaf.stalkPullbackIso _
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+        (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+        (orientationSheafBoundaryIso k M hf hn).hom.hom =
+      (orientationSheafStalkIso k M hf hn z).hom :=
+  (rfl)
+
 /-- `orientationSheafStalkIso` sends the germ at a boundary point `z` of a section of the
 orientation sheaf of `M` over `U` to the germ at `z` of its image under
 `orientationSheafBoundaryMap`, a section of the orientation sheaf of `∂M` over `U ∩ ∂M`. -/
