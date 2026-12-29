@@ -127,12 +127,6 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
             (ofHom (ContinuousMap.subtypeVal (𝒜₁.regLocusSlice h)))).map
             (𝒜₁.regLocusInlOrientationIso 𝒜₂ k J).hom) ≫
       (𝒜₁.regLocusSliceNormalOrientationIso k h).hom := by
-  have hsub := (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).ge
-  -- the slice of `𝒜₁` is the whole preimage, so its inclusion in the preimage is open
-  have hι : Topology.IsOpenEmbedding (Set.inclusion hsub) := .inclusion hsub (by
-    convert isOpen_univ
-    exact Set.preimage_eq_univ_iff.2
-      (Subtype.range_coe.trans_subset (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).le))
   rw [regLocusInlOrientationIso_def, regLocusInlOrientationIso_def]
   exact 𝒜₁.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
     (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₁ I)
@@ -143,8 +137,9 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
       rw [coe_regLocusInl_apply, kuranishi_union]
       exact ImplicitAtlas.kuranishiSdiff_unionKuranishi_inl (s₁ := 𝒜₁.kuranishi)
         (s₂ := 𝒜₂.kuranishi) I J (y : T₁ J))
-    hsub hι.isLocalHomeomorph
-    (𝒜₁.isOpenEmbedding_regLocusSliceInl 𝒜₂ h).isLocalHomeomorph
+    (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).ge
+    -- the slice of `𝒜₁` is the whole preimage: its inclusion there is a homeomorphism
+    (Homeomorph.setCongr (𝒜₁.preimage_regLocusInl_regLocusSlice 𝒜₂ h).symm).isLocalHomeomorph
     (ContinuousMap.ext fun y ↦ Subtype.ext (𝒜₁.coe_regLocusSliceInl_apply 𝒜₂ h y).symm)
     (𝒜₁.regLocusSliceFootprint_regLocusSliceInl 𝒜₂ h)
 
@@ -271,12 +266,6 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
             (ofHom (ContinuousMap.subtypeVal (𝒜₂.regLocusSlice h)))).map
             (𝒜₁.regLocusInrOrientationIso 𝒜₂ k J).hom) ≫
       (𝒜₂.regLocusSliceNormalOrientationIso k h).hom := by
-  have hsub := (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).ge
-  -- the slice of `𝒜₂` is the whole preimage, so its inclusion in the preimage is open
-  have hι : Topology.IsOpenEmbedding (Set.inclusion hsub) := .inclusion hsub (by
-    convert isOpen_univ
-    exact Set.preimage_eq_univ_iff.2
-      (Subtype.range_coe.trans_subset (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).le))
   rw [regLocusInrOrientationIso_def, regLocusInrOrientationIso_def]
   exact 𝒜₂.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso
     (𝒜₁.union 𝒜₂) k h ((𝒜₁.union 𝒜₂).regLocusDim_eq_regLocusDim 𝒜₂ I)
@@ -287,8 +276,9 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
       rw [coe_regLocusInr_apply, kuranishi_union]
       exact ImplicitAtlas.kuranishiSdiff_unionKuranishi_inr (s₁ := 𝒜₁.kuranishi)
         (s₂ := 𝒜₂.kuranishi) I J (y : T₂ J))
-    hsub hι.isLocalHomeomorph
-    (𝒜₁.isOpenEmbedding_regLocusSliceInr 𝒜₂ h).isLocalHomeomorph
+    (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).ge
+    -- the slice of `𝒜₂` is the whole preimage: its inclusion there is a homeomorphism
+    (Homeomorph.setCongr (𝒜₁.preimage_regLocusInr_regLocusSlice 𝒜₂ h).symm).isLocalHomeomorph
     (ContinuousMap.ext fun y ↦ Subtype.ext (𝒜₁.coe_regLocusSliceInr_apply 𝒜₂ h y).symm)
     (𝒜₁.regLocusSliceFootprint_regLocusSliceInr 𝒜₂ h)
 

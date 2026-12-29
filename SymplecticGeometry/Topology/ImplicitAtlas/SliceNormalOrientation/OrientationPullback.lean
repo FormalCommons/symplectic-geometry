@@ -99,7 +99,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
       kuranishiSdiff 𝒜'.kuranishi I J (y : T' J))
     (hsub : 𝒜'.regLocusSlice h ⊆ φJ ⁻¹' 𝒜.regLocusSlice h)
     (hι : IsLocalHomeomorph (ContinuousMap.inclusion hsub))
-    {g : C(𝒜'.regLocusSlice h, 𝒜.regLocusSlice h)} (hg : IsLocalHomeomorph g)
+    {g : C(𝒜'.regLocusSlice h, 𝒜.regLocusSlice h)}
     (hgφ : (φJ.restrictPreimage (𝒜.regLocusSlice h)).comp (ContinuousMap.inclusion hsub) = g)
     (hfp : ∀ y, 𝒜.regLocusSliceFootprint h (g y) = φI (𝒜'.regLocusSliceFootprint h y)) :
     letI := 𝒜'.regLocusChartedSpace J
@@ -143,6 +143,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
   let := 𝒜'.regLocusChartedSpace I
   let := 𝒜.regLocusChartedSpace J
   let := 𝒜.regLocusChartedSpace I
+  have hg : IsLocalHomeomorph g := by subst hgφ; exact (hφJ.restrictPreimage _).comp hι
   have hC := 𝒜.isNormalCoordinate_regLocusSlice h
   have hC' := 𝒜'.isNormalCoordinate_regLocusSlice h
   let := hC.chartedSpace

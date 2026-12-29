@@ -137,7 +137,6 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
         ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap])
     (S.regLocusSlice_subset_preimage_regLocusSlice h)
     (S.isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
-    (S.isOpenEmbedding_regLocusSliceMap h).isLocalHomeomorph
     (S.restrictPreimage_comp_inclusion_regLocusSlice h)
     (S.regLocusSliceFootprint_regLocusSliceMap h)
 
