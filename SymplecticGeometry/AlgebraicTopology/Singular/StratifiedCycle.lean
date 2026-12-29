@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
+import SymplecticGeometry.Algebra.Homology.QuasiIso
 import SymplecticGeometry.Algebra.Homology.TotalComplex.DownNat
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedExcision
 
@@ -124,9 +125,7 @@ theorem quasiIso_stratifiedChainsToPointCompl_of_dim_eq (h : TauCeti.IsCellLike 
     (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
     (hp : dim (σ p) = d) [IsIso (e (σ p) hp)] :
     QuasiIso (stratifiedChainsToPointCompl p L d h hM hpB e he) := by
-  rw [quasiIso_iff]
-  intro n
-  rw [quasiIsoAt_iff_isIso_homologyMap]
+  refine (HomologicalComplex.quasiIso_iff_forall_isIso_homologyMap _).2 fun n ↦ ?_
   have := isIso_homologyMap_stratumChainsToPair_of_dim_eq h hM hp (e (σ p) hp) n
   have : IsIso ((stratifiedChainsHomologyIso p L d h 0 n n (by omega) (zero_add n)).hom ≫
       HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he) n) := by
