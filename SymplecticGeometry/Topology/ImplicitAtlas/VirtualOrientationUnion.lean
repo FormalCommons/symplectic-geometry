@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Union
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
+import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.SliceOrientation
 
@@ -19,41 +19,28 @@ by the same set `A`, and `𝒜₁.union 𝒜₂` their union on `X₁ ⊕ X₂`,
 `𝔬` of the union along `Sum.inl : X₁ → X₁ ⊕ X₂` is the virtual orientation sheaf of `𝒜₁`, and
 the same for `Sum.inr` and `𝒜₂`.
 
-For a finite `I ⊆ A`, write `ψ₁_I : Z₁_I → X₁` and `ψ_I : Z_I → X₁ ⊕ X₂` for the maps from the
-regular zero sets of `𝒜₁` and of the union, `j_I : Z₁_I → Z_I` for the inclusion
-`regZeroSetInl`, with `j_I ≫ ψ_I = ψ₁_I ≫ Sum.inl` (`ofHom_regZeroSetInl_comp_regZeroSetToBase`),
-and `R_I` for the comparison `regZeroSetInlTwistedOrientationIso` of the twisted orientation
-sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases. The isomorphism
-`virtualOrientationSheafUnionInlChartIso` of `ψ₁_I^* Sum.inl^* 𝔬` with the sheaf of `𝒜₁` at `I`
-is the composite of
-
-* `ψ₁_I^* Sum.inl^* 𝔬 ≅ j_I^* ψ_I^* 𝔬`, the library's `TopCat.Sheaf.pullbackCompIsoOfComm`;
-* the pullback along `j_I` of the chart isomorphism `virtualOrientationSheafChartIso` of the
-  union at `I`;
-* `R_I`.
-
-It is equivariant (`isHom_virtualOrientationSheafUnionInlChartIso_hom`), each step being so, and
-these isomorphisms form a family compatible with the slice maps of `𝒜₁`
-(`isCompatibleChartIsoFamily_virtualOrientationSheafUnionInlChartIso`): this comes from the
-compatibility `virtualOrientationSheafChartIso_footprint` of the chart isomorphisms of the union,
-pulled back along the inclusions of the slices, and from
+For a finite `I ⊆ A`, the inclusions `regZeroSetInl : Z₁_I → Z_I` of the regular zero sets, which
+lie over `Sum.inl` (`ofHom_regZeroSetInl_comp_regZeroSetToBase`), the inclusions
+`regZeroSetSliceInl` of their slices and the comparisons `regZeroSetInlTwistedOrientationIso` of
+the twisted orientation sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` make `𝒜₁` a map of atlases to the union
+over `Sum.inl` (`virtualOrientationPullbackDataUnionInl`), with the identity of index sets and
+groups. Its equivariance and its compatibility with the slices are
+`regZeroSetInl_restrictAction`, `isHom_regZeroSetInlTwistedOrientationIso_hom` and
 `pullback_map_regZeroSetInlTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`. The
-universal property `virtualOrientationSheafIsoOfChartIso` of the virtual orientation sheaf of
-`𝒜₁` then gives the isomorphism. The construction follows
-`TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafRelabelIso`
-(`SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationSubatlas`), which does the same for
-a relabelling of the index set.
+isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
+`VirtualOrientationPullback.lean` then identifies the pullback along `Sum.inl` of the virtual
+orientation sheaf of the union with that of `𝒜₁`. The same holds for `𝒜₂` and `Sum.inr`.
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafUnionInlChartIso`: the isomorphism of
-  the pullback to `Z₁_I` of the virtual orientation sheaf of the union, through `X₁`, with the sheaf
-  `o_(X₁_I^reg) ⊗ o_(E_I)^∨` of `𝒜₁`, with its equivariance and compatibility.
+* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationPullbackDataUnionInl`: `𝒜₁` as a map of
+  atlases to `𝒜₁.union 𝒜₂` over `Sum.inl`.
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafUnionInlIso`: the pullback along
   `Sum.inl` of the virtual orientation sheaf of `𝒜₁.union 𝒜₂` is isomorphic to that of `𝒜₁`, by
-  the isomorphism that carries the family above to the chart isomorphisms of `𝒜₁`
+  the isomorphism that carries the chart isomorphisms of the map above to those of `𝒜₁`
   (`pullback_mapIso_virtualOrientationSheafUnionInlIso_trans_virtualOrientationSheafChartIso`).
-* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafUnionInrIso`: the same for `Sum.inr`
+* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationPullbackDataUnionInr` and
+  `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafUnionInrIso`: the same for `Sum.inr`
   and `𝒜₂`, with the names containing `Inr` in place of `Inl`.
 
 ## References

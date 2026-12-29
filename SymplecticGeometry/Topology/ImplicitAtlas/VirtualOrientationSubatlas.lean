@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Subatlas
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
+import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation
 
@@ -19,37 +19,27 @@ the relabelled atlas, locally orientable by `IsLocallyOrientable.relabel`. This 
 `𝒜'` and `𝒜` have the same virtual orientation sheaf, and so does every subatlas
 `𝒜.restrict S hS`, the relabelling along the inclusion `S ↪ A`.
 
-For a finite `I ⊆ A'`, write `ψ'_I : Z'_I → X` and `ψ_(f I) : Z_(f I) → X` for the maps from the
-regular zero sets of the two atlases, `e_I : Z'_I ≃ₜ Z_(f I)` for `regZeroSetRelabelHomeomorph`,
-with `e_I ≫ ψ_(f I) = ψ'_I`, and `R_I` for the comparison
-`regZeroSetRelabelTwistedOrientationIso` of the twisted orientation sheaves
-`o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases. The isomorphism
-`virtualOrientationSheafRelabelChartIso` of `ψ'_I^* 𝔬_X` with the sheaf of `𝒜'` at `I`, for
-`𝔬_X = virtualOrientationSheaf 𝒜 k`, is the composite of
-
-* `ψ'_I^* 𝔬_X ≅ e_I^* ψ_(f I)^* 𝔬_X`, Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`;
-* the pullback along `e_I` of the chart isomorphism `virtualOrientationSheafChartIso` of `𝒜` at
-  `f I`;
-* the inverse of `R_I`.
-
-It is equivariant (`isHom_virtualOrientationSheafRelabelChartIso_hom`), each step being so once
-the action of `g ∈ ∏_(α ∈ I) Γ_(f α)` is read through `MulEquiv.piFinsetMap Γ f I`, and these
-isomorphisms form a family compatible with the slice maps of `𝒜'`
-(`isCompatibleChartIsoFamily_virtualOrientationSheafRelabelChartIso`): this comes from the
-compatibility `virtualOrientationSheafChartIso_footprint` of the chart isomorphisms of `𝒜` at
-`f I ⊆ f J`, transported along the homeomorphisms of the regular zero sets and of the slices by
+For a finite `I ⊆ A'`, write `e_I : Z'_I ≃ₜ Z_(f I)` for the homeomorphism
+`regZeroSetRelabelHomeomorph` of the regular zero sets, which lies over the identity of `X`, and
+`R_I` for the comparison `regZeroSetRelabelTwistedOrientationIso` of the twisted orientation
+sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases. With the homeomorphisms of the slices
+`regZeroSetSliceRelabelHomeomorph`, these make `𝒜'` a map of atlases to `𝒜` over `𝟙 X`
+(`virtualOrientationPullbackDataRelabel`), its groups compared by `MulEquiv.piFinsetMap Γ f I`
+and its orientations by the inverses of `R_I`. Its equivariance and its compatibility with the
+slices are `regZeroSetRelabelHomeomorph_restrictAction`,
+`isHom_regZeroSetRelabelTwistedOrientationIso_hom` and
 `pullback_map_regZeroSetRelabelTwistedOrientationIso_hom_comp_regZeroSetSliceOrientationIso`.
-The universal property `virtualOrientationSheafIsoOfChartIso` of the virtual orientation sheaf of
-`𝒜'` then gives the isomorphism.
+The isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
+`VirtualOrientationPullback.lean` then identifies `(𝟙 X)^* 𝔬_X`, and so `𝔬_X` by Tau Ceti's
+`TopCat.Sheaf.pullbackIdIso`, with the virtual orientation sheaf of `𝒜'`.
 
 ## Main definitions and results
 
-* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafRelabelChartIso`: the isomorphism of
-  the pullback of `virtualOrientationSheaf 𝒜 k` to the regular zero set of the relabelled atlas at
-  `I` with its sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨`, with its equivariance and compatibility.
+* `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationPullbackDataRelabel`: the relabelled atlas
+  as a map of atlases to `𝒜` over the identity of `X`.
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafRelabelIso`: the virtual orientation
-  sheaves of `𝒜` and of `𝒜.relabel f hf` are isomorphic, by the isomorphism that carries the
-  family above to the chart isomorphisms of the relabelled atlas
+  sheaves of `𝒜` and of `𝒜.relabel f hf` are isomorphic, by an isomorphism that carries the chart
+  isomorphisms of the map above to those of the relabelled atlas
   (`pullback_mapIso_virtualOrientationSheafRelabelIso_trans_virtualOrientationSheafChartIso`).
 * `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafRestrictIso`: the same for the
   subatlas `𝒜.restrict S hS`, with
