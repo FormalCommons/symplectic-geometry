@@ -83,7 +83,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   `chartOrientationSheaf_def`, and the description of its sections over every open set by
   `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafObjEquiv`, which is
   `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv` read through
-  `chartOrientationSheaf_def`, and
+  `chartOrientationSheaf_def`, with its restrictions
+  (`coe_chartOrientationSheafObjEquiv_map_apply`), and
   `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`; the global section
   `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheafSection` that an invariant section over
   all of `Z_I` defines, which reads back as that section
@@ -783,6 +784,27 @@ theorem chartOrientationSheafObjEquiv_symm_apply (I : Finset A)
         (((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv
           (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U).symm s) :=
   (rfl)
+
+/-- Read through `chartOrientationSheafObjEquiv`, the restriction of a section of the orientation
+sheaf of the chart at `I` along `V ⊆ U` is the restriction of the corresponding section of
+`o_(X_I^reg) ⊗ o_(E_I)^∨` along the preimages of `V ⊆ U` in `Z_I`. -/
+-- Not `@[simp]`: as for `chartOrientationSheafObjEquiv_chartOrientationSheafSection`, `simp` first
+-- rewrites the type of the sections inside the coercion (by `sheafCompose_obj_obj`), and the lemma
+-- then no longer matches.
+theorem coe_chartOrientationSheafObjEquiv_map_apply (I : Finset A)
+    {U V : Opens (TopCat.of (𝒜.footprint I))} (f : op U ⟶ op V)
+    (s : (𝒜.chartOrientationSheaf k I).obj.obj (op U)) :
+    (𝒜.chartOrientationSheafObjEquiv k I V ((𝒜.chartOrientationSheaf k I).obj.map f s) :
+        (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
+          (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V))) =
+      (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.map
+        ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).op.map f)
+        (𝒜.chartOrientationSheafObjEquiv k I U s :
+          (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
+            (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))) := by
+  rw [chartOrientationSheafObjEquiv_apply, chartOrientationSheafObjEquiv_apply,
+    ← ConcreteCategory.comp_apply, (eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.naturality,
+    ConcreteCategory.comp_apply, EquivariantStructure.coe_invariantPushforwardObjEquiv_map_apply]
 
 /-- **The global section of the orientation sheaf of the chart at `I`** that a `Γ_I`-invariant
 section `s` of `o_(X_I^reg) ⊗ o_(E_I)^∨` over the whole regular zero set `Z_I` defines: its image
