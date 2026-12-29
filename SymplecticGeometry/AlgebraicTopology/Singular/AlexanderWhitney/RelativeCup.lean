@@ -28,7 +28,7 @@ the chain coefficients.
   Alexander–Whitney diagonal after the quotient map to the chains relative to the small chains is
   the Alexander–Whitney diagonal of `X` followed by the tensor product of the quotient maps to the
   chains of `(X, U)` and of `(X, V)`.
-* `TopCat.chainComplexMap_toSmallSingularSubcomplexPairOfSubset_relativeAlexanderWhitneyDiagonal`:
+* `TopCat.chainComplexMap_toSmallSingularSubcomplexPair_relativeAlexanderWhitneyDiagonal`:
   the relative Alexander–Whitney diagonal after the map from the chains of `(X, U)` to the chains
   relative to the small chains is the Alexander–Whitney diagonal of `(X, U)` followed by the
   quotient map onto the chains of `(X, V)` on the second factor.
@@ -71,17 +71,23 @@ attribute [local instance] HasFiniteBiproducts.of_hasFiniteCoproducts in
 the chains relative to the small chains is the Alexander–Whitney diagonal of `(X, U)` followed by
 the quotient map onto the chains of `(X, V)` on the second factor. -/
 @[reassoc]
-theorem chainComplexMap_toSmallSingularSubcomplexPairOfSubset_relativeAlexanderWhitneyDiagonal
+theorem chainComplexMap_toSmallSingularSubcomplexPair_relativeAlexanderWhitneyDiagonal
     {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] [MonoidalCategory C]
     [MonoidalPreadditive C] {X : TopCat.{w}} (U V : Set X) {R S T : C} (u : T ⟶ R ⊗ S) :
     SSetPair.chainComplexMap
-        (toSmallSingularSubcomplexPairOfSubset ![U, V] (A := U) (i := 0) subset_rfl) T ≫
+        (toSmallSingularSubcomplexPair U V (A := U) (i := 0) subset_rfl) T ≫
         relativeAlexanderWhitneyDiagonal U V u =
       (TopPair.ofSubset U).alexanderWhitneyDiagonal u ≫
         HomologicalComplex.tensorHom (𝟙 _) (TopPair.singularChainComplexπOfSubset S V) := by
-  rw [← cancel_epi (TopPair.singularChainComplexπOfSubset T U),
-    singularChainComplexπOfSubset_comp_chainComplexMap_toSmallSingularSubcomplexPairOfSubset_assoc
-      ![U, V] (A := U) (i := 0) subset_rfl T,
+  -- Tau Ceti's `TopCat.singularChainComplexπ_toSmallSingularSubcomplexPair`, restated through
+  -- the abbreviations `TopPair.singularChainComplexπOfSubset` and
+  -- `TopCat.smallSingularSubcomplexπ`: the middle object of its composite is written
+  -- differently, so `rw` does not find it as stated.
+  have hπ : TopPair.singularChainComplexπOfSubset T U ≫
+      SSetPair.chainComplexMap (toSmallSingularSubcomplexPair U V (A := U) (i := 0) subset_rfl) T =
+        smallSingularSubcomplexπ ![U, V] T :=
+    singularChainComplexπ_toSmallSingularSubcomplexPair U V (R := T) (A := U) (i := 0) subset_rfl
+  rw [← cancel_epi (TopPair.singularChainComplexπOfSubset T U), reassoc_of% hπ,
     smallSingularSubcomplexπ_relativeAlexanderWhitneyDiagonal]
   refine Eq.trans ?_ (TopPair.singularChainComplexπ_alexanderWhitneyDiagonal_assoc
     (TopPair.ofSubset U) u _).symm

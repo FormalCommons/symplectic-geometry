@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 import SymplecticGeometry.Analysis.Calculus.Gradient.MvPolynomial
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.Choice
+import Mathlib.FieldTheory.IsRealClosed.Real
 import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.DerivGrowth
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
 import TauCeti.Analysis.MvPolynomial.Jacobian

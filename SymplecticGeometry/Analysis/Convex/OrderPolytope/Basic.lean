@@ -8,9 +8,7 @@ module
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import TauCeti.Combinatorics.PosetPolytope.Basic
-import Mathlib.Algebra.Order.Pi
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-import Mathlib.Topology.Order.Compact
 public import TauCeti.Combinatorics.PosetPolytope.Vertices
 public import TauCeti.Combinatorics.PosetPolytope.Facets
 
@@ -18,15 +16,13 @@ public import TauCeti.Combinatorics.PosetPolytope.Facets
 # Convexity and topology of the order polytope
 
 Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ` with values in
-`[0, 1]`. It is first written as `Icc 0 1 ∩ {f | Monotone f}` in the pointwise order
-(`TauCeti.orderPolytope_eq_Icc_inter`), the form that Tau Ceti's
-`TauCeti.volume_Icc_inter_setOf_monotone` uses, and each coordinate of one of its points lies in
-`[0, 1]` (`TauCeti.apply_mem_Icc_of_mem_orderPolytope`), and each of its points is a monotone
-function (`TauCeti.monotone_of_mem_orderPolytope`). Tau Ceti shows that it is convex and
-compact (`TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`). From the first form,
-this file shows that it is closed in the product topology (`TauCeti.isClosed_orderPolytope`, and
-the `CompactSpace` instance on it), that it contains each constant function with value in `[0, 1]`
-(`TauCeti.const_mem_orderPolytope`), so that it is nonempty, since it contains `0`
+`[0, 1]`. Each coordinate of one of its points lies in `[0, 1]`
+(`TauCeti.apply_mem_Icc_of_mem_orderPolytope`), and each of its points is a monotone function
+(`TauCeti.monotone_of_mem_orderPolytope`). Tau Ceti shows that it is convex and compact
+(`TauCeti.convex_orderPolytope`, `TauCeti.isCompact_orderPolytope`), hence closed in the product
+topology. This file gives the `CompactSpace` instance on it, and shows that it contains each
+constant function with value in `[0, 1]` (`TauCeti.const_mem_orderPolytope`), so that it is
+nonempty, since it contains `0`
 (`TauCeti.zero_mem_orderPolytope`, and the `Nonempty` instance on it). For a finite partial
 order it has nonempty interior, by Tau Ceti's `TauCeti.interior_orderPolytope_nonempty`. For
 `P = Fin n` it is the `n`-simplex in ordered coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`. For an
@@ -50,12 +46,6 @@ namespace TauCeti
 
 variable {P : Type*} [Preorder P]
 
-/-- The order polytope is the intersection of the unit cube, the interval `Icc 0 1` in the
-pointwise order, with the set of monotone functions. -/
-theorem orderPolytope_eq_Icc_inter : orderPolytope P = Icc 0 1 ∩ {f | Monotone f} := by
-  ext f
-  simp [mem_orderPolytope, Pi.le_def, forall_and]
-
 /-- Over an empty preorder, every function lies in the order polytope. -/
 theorem orderPolytope_eq_univ [IsEmpty P] : orderPolytope P = univ :=
   eq_univ_of_forall fun _ ↦ mem_orderPolytope.2 ⟨isEmptyElim, fun a ↦ isEmptyElim a⟩
@@ -68,10 +58,6 @@ theorem apply_mem_Icc_of_mem_orderPolytope {x : P → ℝ} (hx : x ∈ orderPoly
 /-- A point of the order polytope is a monotone function. -/
 theorem monotone_of_mem_orderPolytope {x : P → ℝ} (hx : x ∈ orderPolytope P) : Monotone x :=
   (mem_orderPolytope.1 hx).2
-
-theorem isClosed_orderPolytope : IsClosed (orderPolytope P) := by
-  rw [orderPolytope_eq_Icc_inter]
-  exact isClosed_Icc.inter isClosed_monotone
 
 /-- The order polytope, with the subspace topology of the product topology on `P → ℝ`, is a
 compact space. -/
