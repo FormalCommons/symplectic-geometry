@@ -17,6 +17,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
+import TauCeti.AlgebraicGeometry.Curves.NodalGluing.StableRange
 import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.LinearAlgebra.Complex.LinearPart
@@ -57,10 +58,11 @@ Tau Ceti's `Diffeomorph.finite_fixingSubgroup_iff_eulerChar_lt`: the biholomorph
 connected Riemann surface `X` fixing a finite set `s` pointwise form a finite group exactly when
 `χ(X) < #s`. In genus `0` and `1` this rests on uniformization, and in higher genus on the
 finiteness of the automorphism group of the surface (Hurwitz). Stability is still defined
-combinatorially, as Deligne, Mumford and Knudsen do. The finiteness for a point of `curveModuli`
-also follows from the properties of the Deligne–Mumford spaces
-assumed in `SymplecticGeometry/Geometry/Symplectic/StableMap/DeligneMumford.lean`, since a chart
-through it has a finite group whose stabilizers are the automorphism groups of the fibres.
+combinatorially, as Deligne, Mumford and Knudsen do. So a stable domain curve has finitely many
+automorphisms (`SymplecticGeometry.IsStableDomainCurve.finite_ordered`,
+`SymplecticGeometry.IsStableDomainCurve.finite_auxiliaryAut`), with no appeal to the properties
+of the Deligne–Mumford spaces assumed in
+`SymplecticGeometry/Geometry/Symplectic/StableMap/DeligneMumford.lean`.
 
 The charts of the Deligne–Mumford spaces are families of such curves over manifolds, built on
 `SymplecticGeometry.NodalCurveFamily`, the families of nodal curves over a real manifold of
@@ -111,9 +113,13 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
 * `SymplecticGeometry.IsPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve`:
   replacing its auxiliary marks by finitely many new ones, three on each component, makes a
   prestable domain a stable domain curve.
+* `SymplecticGeometry.IsStableDomainCurve.finite_ordered`,
+  `SymplecticGeometry.IsStableDomainCurve.finite_auxiliaryAut`: a stable domain curve has
+  finitely many automorphisms fixing every mark, and finitely many that may permute its auxiliary
+  marks.
 * `SymplecticGeometry.IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered`: a stable
-  domain curve with finitely many automorphisms fixing every mark becomes, after finitely many
-  auxiliary marks are added, a stable domain curve whose only such automorphism is the identity
+  domain curve becomes, after finitely many auxiliary marks are added, a stable domain curve whose
+  only automorphism fixing every mark is the identity
   (`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_and_eq_refl_of_forall_apply_eq`).
 * `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_of_forall_not_contractionStep`: in the
   stable range, a prestable domain that admits no contraction step is stable, from the dual-graph
@@ -255,22 +261,36 @@ theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestabl
   rw [isStableDomainCurve_iff_isStable_dualGraph,
     AuxiliaryAut.finite_ordered_iff_isStable_dualGraph (by simp), and_iff_right h]
 
+/-- **A stable domain curve has finitely many automorphisms fixing every mark**
+(`IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`). -/
+theorem IsStableDomainCurve.finite_ordered (h : IsStableDomainCurve g C) :
+    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
+  h.isPrestableDomain.isStableDomainCurve_iff_finite_ordered.mp h
+
+/-- **A stable domain curve has finitely many automorphisms**, also counting those that permute
+its auxiliary marks, since its dual graph is stable
+(`TauCeti.NodalGluing.AuxiliaryAut.finite_iff_isStable_dualGraph`). -/
+theorem IsStableDomainCurve.finite_auxiliaryAut (h : IsStableDomainCurve g C) :
+    Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h.isPrestableDomain
+  exact (AuxiliaryAut.finite_iff_isStable_dualGraph (by simp)).mpr h.isStable_dualGraph
+
 /-- **Adding marks kills the automorphisms of a stable domain curve.** Let `C` be a stable domain
-curve of genus `g` with finitely many automorphisms fixing every mark (as every stable domain
-curve has under `StableMap.DeligneMumfordHypothesis g n`, by
-`StableMap.DeligneMumfordHypothesis.finite_ordered`). Then for some `s` there is a marking `m'`
+curve of genus `g`; it has finitely many automorphisms fixing every mark
+(`IsStableDomainCurve.finite_ordered`). Then for some `s` there is a marking `m'`
 of the nodal curve of `C` by `n` ordered and `r + s` auxiliary labels that extends the marking of
 `C`, in the sense that relabelling `m'` along the identity of `Fin n` and `Fin.castAddEmb s`
 gives the marking of `C`, such that the curve marked by `m'` is a stable domain curve of genus
 `g` whose only automorphism fixing every mark is the identity. -/
 theorem IsStableDomainCurve.exists_reindex_eq_and_subsingleton_ordered
-    (h : IsStableDomainCurve g C) [Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)] :
+    (h : IsStableDomainCurve g C) :
     ∃ (s : ℕ) (m' : Marking C.data (Fin n ⊕ Fin (r + s))),
       m'.reindex (.sumMap (.refl _) (Fin.castAddEmb s)) = C.marking ∧
         IsStableDomainCurve g { C with marking := m' } ∧
           Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ m') := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h.isPrestableDomain
   have (i : C.ι) : PerfectSpace (C.X i) := ChartedSpace.perfectSpace (H := ℂ)
+  have := h.finite_ordered
   -- New marks that no automorphism fixing the old marks, other than the identity, fixes.
   let G : Set (Iso 𝓘(ℂ) ∞ C.data C.data) :=
     Set.range fun e : AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking ↦
