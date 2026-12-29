@@ -25,6 +25,9 @@ of twisted sheaves on two spaces passes to subspaces:
   isomorphisms `φ₀^* F₁ ≅ F₀` and `φ₁^* F₂ ≅ F₁` is the composite of their restrictions, and
   `TopCat.Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso`: the
   restriction of `(𝟙 X)^* F ≅ F` to `Z` is `(𝟙 Z)^* (i^* F) ≅ i^* F`;
+* `TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq`: a chain of identifications of
+  iterated pullbacks around two commutative squares, with an equality of sheaves and its inverse
+  inside, is the identification of `TopCat.Sheaf.pullbackCompIsoOfComm` for the outer square;
 * `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`: let `Φ` and `Φ'` be
   isomorphisms `Hom(Λ, i^* F) ≅ ψ^* G` and `Hom(Λ', i'^* F') ≅ ψ'^* G'` of sheaves on spaces `C`
   and `C'`, compatible along a map `C' → C` with given isomorphisms of `F'`, `G'` with pullbacks
@@ -163,6 +166,30 @@ theorem pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso {Z X 
     pullbackCompIsoOfEq_inv_app_comp_hom_app_of_eq h (Category.comp_id i) rfl
       (Category.id_comp i), Iso.hom_inv_id_app_assoc]
 
+
+/-- Let `a ≫ b = g`, `v ≫ i = m` and `g ≫ c = f ≫ m` be continuous maps, with `b ≫ c = h` and
+`d ≫ i = h` two factorizations of a map `h` and `a ≫ d = f ≫ v` a commutative square. For an
+equality `e : F = G` of sheaves on the common target, the chain `g^* c^* F ≅ f^* m^* F` that
+passes through `g^* c^* G`, `a^* b^* c^* G`, `a^* h^* G`, `a^* d^* i^* G`, `f^* v^* i^* G` and
+`f^* v^* i^* F`, built from `eqToHom e`, its inverse and the identifications
+`TopCat.Sheaf.pullbackCompIsoOfEq` and `TopCat.Sheaf.pullbackCompIsoOfComm`, is the
+identification `g^* c^* F ≅ f^* m^* F` of `TopCat.Sheaf.pullbackCompIsoOfComm`. -/
+@[reassoc]
+theorem pullbackCompIsoOfComm_hom_app_of_comm_of_eq {W Y Z P Q R : TopCat.{w}}
+    {a : W ⟶ Y} {b : Y ⟶ Z} {c : Z ⟶ P} {d : Y ⟶ Q} {i : Q ⟶ P} {f : W ⟶ R} {v : R ⟶ Q}
+    {g : W ⟶ Z} {m : R ⟶ P} {h : Y ⟶ P} (hg : a ≫ b = g) (w : b ≫ c = h) (w' : d ≫ i = h)
+    (sq : a ≫ d = f ≫ v) (hm : v ≫ i = m) (H : g ≫ c = f ≫ m) {F G : P.Sheaf A} (e : F = G) :
+    (pullback A g).map ((pullback A c).map (eqToHom e)) ≫
+      (pullbackCompIsoOfEq A hg).inv.app ((pullback A c).obj G) ≫
+      (pullback A a).map ((pullbackCompIsoOfEq A w).hom.app G) ≫
+      (pullback A a).map ((pullbackCompIsoOfEq A w').inv.app G) ≫
+      (pullbackCompIsoOfComm A sq).hom.app ((pullback A i).obj G) ≫
+      (pullback A f).map ((pullback A v).map ((pullback A i).map (eqToHom e.symm))) ≫
+      (pullback A f).map ((pullbackCompIsoOfEq A hm).hom.app F) =
+    (pullbackCompIsoOfComm A H).hom.app F := by
+  subst e hg hm
+  rw [← cancel_mono ((pullbackCompIsoOfEq A (f := f) (g := v ≫ i) rfl).hom.app F)]
+  simp
 end Prism
 
 variable {k : Type w} [CommRing k]

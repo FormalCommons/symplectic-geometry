@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 
 /-!
@@ -574,6 +575,36 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
         congr 1; omega)
     (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)
     (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)]
+  -- on the right, the identifications of iterated pullbacks between the comparison along `ψ'` and
+  -- the one along `Y_I^s° → ∂Y_I^t`, with the equalities of orientation sheaves inside, are the
+  -- identification around the square `ψ' ∘ ι ∘ j = (Y_I^s° → ∂Y_I^t) ∘ ψ°`
+  rw [TopCat.Sheaf.pullbackCompIsoOfComm_hom_app_of_comm_of_eq_assoc _ _ _ _ _ (by
+    rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp]; congr 1
+    exact ContinuousMap.ext fun x ↦ DFunLike.congr_fun
+      (σ.regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice h hst) x.val)]
+  -- around that square, the comparisons along `ψ°` and `Y_I^s° → ∂Y_I^t` are those along `ι ∘ j`
+  -- and `ψ'`, whose inverses precede them and cancel
+  rw [← reassoc_of% (orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k
+    (modelWithCornersHalfSpaceOrSelf.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+    (modelWithCornersHalfSpaceOrSelf.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+    𝓘(ℝ, ULift.{u} (EuclideanSpace ℝ
+      (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
+    _ (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t))
+    (hψ.restrictModelWithCornersInterior
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      (modelWithCornersHalfSpaceOrSelf.{u} (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)
+      rfl)
+    ((ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+      (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+        (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic I s))))
+    hg' (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)) _ _ (fun x ↦ DFunLike.congr_fun
+      (σ.regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice h hst) x.val))]
+  rw [Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc]
   sorry
 
 end RestrictMap
