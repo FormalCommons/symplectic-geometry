@@ -96,16 +96,13 @@ theorem eventually_reglueMove_reglueMarks_eq_markSection (hC : C.IsStable)
     (C.tendsto_prodMap_reglueMarks y).eventually
       (C.eventually_branchCrossRatios_markAt_eq_crossRatioOfPair y hy hZ hz hl)]
     with p hm hb hpair
-  ext q
-  rw [hm, reglueMoveCrossRatios_def]
-  by_cases hq : Function.Injective fun k ↦ (q k).getD l
+  refine eq_markSection_iff.2 ⟨fun q hq ↦ ?_, fun q a b ha hb' ↦ ?_⟩
   · -- The new mark stands in for `l` in `q`.
-    rw [markSection_apply_of_injective _ _ hq, hb, reglueCrossRatios_def,
+    rw [hm, reglueMoveCrossRatios_def, hb, reglueCrossRatios_def,
       C.branchCrossRatios_markAt_eq_getD hz hl _ _ _ rfl q hq]
     simp only [Option.elim_some]
   · -- The quadruple `q` has the new mark and `l`.
-    obtain ⟨a, b, ha, hb'⟩ := q.exists_eq_none_eq_some_of_not_injective_getD hq
-    rw [markSection_apply_of_eq_none_of_eq_some _ _ ha hb']
+    rw [hm, reglueMoveCrossRatios_def]
     exact hpair q a b ha hb'
 
 include hy hZ in
