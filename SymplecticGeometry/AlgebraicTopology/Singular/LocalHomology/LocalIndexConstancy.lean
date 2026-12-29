@@ -5,10 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChangeOfModel
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChangeOfModel
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.LocalIndex
 import TauCeti.Geometry.Manifold.ModelTransport.Finrank
-import TauCeti.Topology.ContinuousOn.PuncturedNhds
 
 /-!
 # The local index of a local homeomorphism is locally constant
@@ -24,8 +23,9 @@ preconnected subset of `s`.
 The proof compares orientations. If `finrank ℝ E ≠ n`, every local index vanishes
 (`TauCeti.HomologicalOrientation.localIndex_eq_zero_of_finrank_ne`). Otherwise, chart `M` on `F`
 through a linear equivalence (`ChartedSpace.ofFinrankEq`) and read `o` on the model `F`
-(`TauCeti.HomologicalOrientation.changeModel`), which does not change the local index
-(`TauCeti.HomologicalOrientation.localIndex_changeModel`). Near `x ∈ s`, `f` agrees with an open
+(`TauCeti.HomologicalOrientation.changeModel`). That keeps the orientation at every point, so the
+local index stays the same (`TauCeti.HomologicalOrientation.localIndex_eq_localIndex_of_apply_eq`).
+Near `x ∈ s`, `f` agrees with an open
 partial homeomorphism, so it is an open embedding on the connected component `V` of its source
 that contains `x`. On the connected space `V`, the orientation pulled back from `N` along `f` is
 that of `M` or its reversal (`TauCeti.HomologicalOrientation.eq_or_eq_neg`), so the local index of
@@ -36,8 +36,6 @@ embeddings (`TauCeti.HomologicalOrientation.localIndex_comap`), this is the loca
 
 ## Main results
 
-* `TauCeti.HomologicalOrientation.localIndex_changeModel`: reading the source orientation on
-  another model of the same space does not change the local index.
 * `TauCeti.HomologicalOrientation.eventually_localIndex_eq_of_isLocalHomeomorphOn`: the local
   index of a map is locally constant at each point of a set on which the map is a local
   homeomorphism.
@@ -63,18 +61,6 @@ variable {M N E F : Type} [TopologicalSpace M] [T2Space M] [TopologicalSpace N] 
   [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] [ChartedSpace F N]
   {n : ℕ} (o : HomologicalOrientation M E n) (o' : HomologicalOrientation N F n)
 
-/-- **The local index does not depend on the model of the source.** If `M` is also charted on a
-space `F'`, the local index of `f` for `o` read on the model `F'` is that for `o`. -/
-theorem localIndex_changeModel (F' : Type) [NormedAddCommGroup F'] [NormedSpace ℝ F']
-    [FiniteDimensional ℝ F'] [ChartedSpace F' M] (hF : finrank ℝ F = n) (f : C(M, N)) (x : M) :
-    (o.changeModel F').localIndex o' f x = o.localIndex o' f x := by
-  by_cases h : ∀ᶠ z in 𝓝[≠] x, f z ≠ f x
-  · obtain ⟨U, hUo, hx, hU⟩ := eventually_nhdsNE_ne_iff_exists_isOpen.1 h
-    rw [(o.changeModel F').localIndex_eq_iff o' hF f rfl hUo hx hU, changeModel_apply,
-      o.localHomologyMap_restrict_localOrientationEquiv_symm o' f rfl hUo hx hU]
-  · have h' : ∃ᶠ z in 𝓝[≠] x, f z = f x := by simpa using not_eventually.1 h
-    rw [localIndex_of_frequently_eq _ o' f h', localIndex_of_frequently_eq _ o' f h']
-
 /-- **The local index of a local homeomorphism is locally constant.** If `f` is a local
 homeomorphism at the points of `s`, then at each `x ∈ s` the local index of `f` takes the value
 it has at `x` on a whole neighbourhood of `x`. -/
@@ -86,7 +72,9 @@ theorem eventually_localIndex_eq_of_isLocalHomeomorphOn (hF : finrank ℝ F = n)
   · simp only [o.localIndex_eq_zero_of_finrank_ne o' hE hF, eventually_true]
   -- Read `o` on the model `F` of `N`.
   let : ChartedSpace F M := ChartedSpace.ofFinrankEq M (hE.trans hF.symm)
-  simp only [← o.localIndex_changeModel o' F hF f]
+  have h (y : M) : o.localIndex o' f y = (o.changeModel F).localIndex o' f y :=
+    o.localIndex_eq_localIndex_of_apply_eq o' f (o.changeModel_apply y).symm rfl
+  simp only [h]
   generalize o.changeModel F = p
   -- `f` is an open embedding on the connected component `V` of `x` in the source of a chart.
   obtain ⟨e, hxe, hfe⟩ := hf x hx
