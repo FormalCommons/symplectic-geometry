@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related
+import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
@@ -32,12 +33,12 @@ for another branch `e₂` on `v`, `N₂ = Z e₂ * !![1, σ e₂; 0, 1]` and `P 
 `N.det • (adjugate N₂ *ᵥ w) = P *ᵥ a` (`Matrix.det_smul_adjugate_mulVec`), and at `σ = 0` the
 first row of `P` is `![b 1, -b 0]`. So for `σ` near `0` there is a margin `‖P 0 1‖ - ‖P 0 0‖`
 bounded below, and since `‖a 0‖ < ‖a 1‖` the first entry of `P *ᵥ a` has norm at least this
-margin times `‖a 1‖` (`Matrix.sub_mul_norm_le_norm_mulVec_zero`), while the second has norm at
-most `(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖` (`Matrix.norm_mulVec_one_le`). For `τ` near `0` this gives the
-thick condition at `e₂`, and the first entry of `adjugate N₂ *ᵥ w` is nonzero, so `w` is not at
-the moved flag point of `e₂`. At `e` itself, `u * u' = τ e.1` for the coordinates `u` of `w` and
-`u'` of `w'` gives `‖τ e.1‖ ≤ ‖u‖ ^ 2` or `‖τ e.1‖ ≤ ‖u'‖ ^ 2`, the thick condition at `e` or at
-`e.rev` (`TreeCurve.thick_or_thick_of_regluePlumbingRel`).
+margin times `‖a 1‖` (`Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero`), while the second has
+norm at most `(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖` (`Matrix.norm_mulVec_one_le`). For `τ` near `0` this
+gives the thick condition at `e₂`, and the first entry of `adjugate N₂ *ᵥ w` is nonzero, so `w`
+is not at the moved flag point of `e₂`. At `e` itself, `u * u' = τ e.1` for the coordinates `u`
+of `w` and `u'` of `w'` gives `‖τ e.1‖ ≤ ‖u‖ ^ 2` or `‖τ e.1‖ ≤ ‖u'‖ ^ 2`, the thick condition
+at `e` or at `e.rev` (`TreeCurve.thick_or_thick_of_regluePlumbingRel`).
 
 ## Main results
 
@@ -55,38 +56,6 @@ public section
 
 open Filter Topology Matrix TauCeti NodalGluing
 open scoped Matrix
-
-namespace Matrix
-
-variable {R : Type*}
-
-/-- For a `2 × 2` matrix `P` over a normed division ring and a vector `a` with `‖a 0‖ ≤ ‖a 1‖`,
-the first entry of `P *ᵥ a` has norm at least `(‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖`. -/
-theorem sub_mul_norm_le_norm_mulVec_zero [NormedDivisionRing R] (P : Matrix (Fin 2) (Fin 2) R)
-    {a : Fin 2 → R} (ha : ‖a 0‖ ≤ ‖a 1‖) :
-    (‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖ ≤ ‖(P *ᵥ a) 0‖ := by
-  have h : (P *ᵥ a) 0 = P 0 0 * a 0 + P 0 1 * a 1 := by
-    simp [mulVec, dotProduct, Fin.sum_univ_two]
-  have h₁ : ‖P 0 1 * a 1‖ ≤ ‖P 0 0 * a 0 + P 0 1 * a 1‖ + ‖P 0 0 * a 0‖ := by
-    simpa using norm_sub_le (P 0 0 * a 0 + P 0 1 * a 1) (P 0 0 * a 0)
-  have h₂ : ‖P 0 0‖ * ‖a 0‖ ≤ ‖P 0 0‖ * ‖a 1‖ := by gcongr
-  rw [h]
-  rw [norm_mul, norm_mul] at h₁
-  linarith
-
-/-- For a `2 × 2` matrix `P` over a seminormed ring and a vector `a` with `‖a 0‖ ≤ ‖a 1‖`, the
-second entry of `P *ᵥ a` has norm at most `(‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖`. -/
-theorem norm_mulVec_one_le [SeminormedRing R] (P : Matrix (Fin 2) (Fin 2) R) {a : Fin 2 → R}
-    (ha : ‖a 0‖ ≤ ‖a 1‖) : ‖(P *ᵥ a) 1‖ ≤ (‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖ := by
-  have h : (P *ᵥ a) 1 = P 1 0 * a 0 + P 1 1 * a 1 := by
-    simp [mulVec, dotProduct, Fin.sum_univ_two]
-  rw [h]
-  calc ‖P 1 0 * a 0 + P 1 1 * a 1‖ ≤ ‖P 1 0‖ * ‖a 0‖ + ‖P 1 1‖ * ‖a 1‖ :=
-        (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-    _ ≤ ‖P 1 0‖ * ‖a 1‖ + ‖P 1 1‖ * ‖a 1‖ := by gcongr
-    _ = (‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖ := by ring
-
-end Matrix
 
 namespace SymplecticGeometry.StableCurve
 
@@ -234,8 +203,14 @@ private theorem not_isAtStayingNode_and_thick_of_changeMatrix
     have hx : ∀ i, ‖(Z e * !![1, σ e; 0, 1]).det‖ * ‖x i‖ = ‖(P *ᵥ a) i‖ := fun i ↦ by
       rw [← norm_mul, ← smul_eq_mul, ← Pi.smul_apply,
         det_smul_adjugate_mulVec (Z e * !![1, σ e; 0, 1])]
-    have h0 := P.sub_mul_norm_le_norm_mulVec_zero ha
-    have h1' := P.norm_mulVec_one_le ha
+    have h0 : (‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖ ≤ ‖(P *ᵥ a) 0‖ := by
+      have := P.norm_mul_sub_norm_mul_le_norm_mulVec_zero a
+      have : ‖P 0 0‖ * ‖a 0‖ ≤ ‖P 0 0‖ * ‖a 1‖ := by gcongr
+      linarith
+    have h1' : ‖(P *ᵥ a) 1‖ ≤ (‖P 1 0‖ + ‖P 1 1‖) * ‖a 1‖ := by
+      have := P.norm_mulVec_one_le a
+      have : ‖P 1 0‖ * ‖a 0‖ ≤ ‖P 1 0‖ * ‖a 1‖ := by gcongr
+      linarith
     have hm : 0 < (‖P 0 1‖ - ‖P 0 0‖) * ‖a 1‖ := mul_pos (sub_pos.2 hP) ha1
     refine ⟨?_, fun h ↦ ?_⟩
     · refine le_of_mul_le_mul_left ?_ (pow_pos hd 2)
