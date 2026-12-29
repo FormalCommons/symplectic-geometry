@@ -52,6 +52,10 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   isomorphic come from one `(A ∪ B)`-thickened map: its restriction to `A` is `x` and its
   restriction to `B` is isomorphic to `y`. It extends `x` by the data of `y` at `B`, carried to
   the curve of `x` along the isomorphism of stable maps (`AuxiliaryIso.ofImageRangeEq`).
+* `ThickenedMap.exists_restrict_eq_of_hom_restrict`: for `A ⊆ B₁` and `A ⊆ B₂`, a
+  `B₁`-thickened map and a `B₂`-thickened map whose vectors vanish off `A` and whose restrictions
+  to `A` are isomorphic glue to a `(B₁ ∪ B₂)`-thickened map whose vectors vanish off `A` and whose
+  restriction to `B₁` is the first; the same construction, with `B₁` in place of `A`.
 
 ## References
 
@@ -472,6 +476,62 @@ theorem exists_restrict_eq_of_isIsomorphic [DecidableEq (Datum I M g n)] (hAB : 
   · refine funext fun γ ↦ ?_
     rw [restrict_e]
     exact (hzA _ (hnA γ)).trans (congrFun hy γ).symm
+
+/-! ### Gluing two thickened maps along isomorphic restrictions -/
+
+/-- **Thickened maps with isomorphic restrictions glue**: let `A ⊆ B₁` and `A ⊆ B₂`, let `x` be a
+`B₁`-thickened map and `y` a `B₂`-thickened map whose vectors vanish off `A`, and let `f` be an
+arrow from the restriction of `x` to `A` to that of `y`. Then there is a
+`(B₁ ∪ B₂)`-thickened map `z` whose vectors vanish off `A` and whose restriction to `B₁` is `x`.
+It is `x` extended (`extend`) by the markings, the points of the bases and the isomorphisms to
+the fibres of `y` at the data of `B₂ \ B₁`, carried to the curve of `x` along `f`; the fields of
+the different data are independent of each other, which is what allows the gluing
+([Pardon2016], proof of Theorem 9.2.10). At a datum of `B₁ ∩ B₂` off `A` the presentations of
+`x` and `y` need not correspond under `f`, so the restriction of `z` to `B₂` need not be
+isomorphic to `y`. The proof is that of `exists_restrict_eq_of_isIsomorphic`, with `B₁` in place
+of `A` and an arrow over `A` in place of one over no data. -/
+theorem exists_restrict_eq_of_hom_restrict [DecidableEq (Datum I M g n)]
+    {B₁ B₂ : Finset (Datum I M g n)} (h₁ : A ⊆ B₁) (h₂ : A ⊆ B₂)
+    {x : ThickenedMap Jfam β B₁} {y : ThickenedMap Jfam β B₂}
+    (hx : ∀ α : B₁, α.val ∉ A → x.e α = 0) (hy : ∀ α : B₂, α.val ∉ A → y.e α = 0)
+    (f : x.restrict h₁ hx ⟶ y.restrict h₂ hy) :
+    ∃ (z : ThickenedMap Jfam β (B₁ ∪ B₂))
+      (hzA : ∀ γ : (B₁ ∪ B₂ : Finset _), γ.val ∉ A → z.e γ = 0),
+      z.restrict Finset.subset_union_left (fun γ hγ ↦ hzA γ fun hγA ↦ hγ (h₁ hγA)) = x := by
+  -- The arrow of stable maps, from the curve of `x` to that of `y`; the curves of the
+  -- restrictions are those of `x` and `y` (`restrict_curve`).
+  let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
+  have hu : y.u ∘ e = x.u := AuxiliaryMarkedCurve.val_comp_hom (homToElements f)
+  have hB : ∀ γ : (B₁ ∪ B₂ : Finset _), γ.val ∉ B₁ → γ.val ∈ B₂ :=
+    fun γ hγ ↦ (Finset.mem_union.mp γ.property).resolve_left hγ
+  -- The marking of `y` at a datum of `B₂ \ B₁`, carried to the curve of `x`.
+  let m : ∀ γ : (B₁ ∪ B₂ : Finset _), γ.val ∉ B₁ → Marking x.curve.data (Fin n ⊕ Fin γ.val.r) :=
+    fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).marking.map e.toIso.symm
+  have hm : ∀ γ hγ, e.toIso '' Set.range (fun k ↦ (m γ hγ).point (.inr k)) =
+      Set.range (fun k ↦ (y.presentation ⟨γ, hB γ hγ⟩).marking.point (.inr k)) := fun γ hγ ↦ by
+    simp only [m, Marking.point_map, ← Set.range_comp, Function.comp_def, Iso.apply_symm_apply]
+  have hm₁ : ∀ γ hγ i, (m γ hγ).point (.inl i) = x.curve.marking.point (.inl i) :=
+    fun γ hγ i ↦ by
+      rw [Marking.point_map, (y.presentation ⟨γ, hB γ hγ⟩).marking_point_inl,
+          ← AuxiliaryIso.toIso_symm, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl]
+  have hm₂ : ∀ γ hγ, Set.range (fun k ↦ (m γ hγ).point (.inr k)) =
+      transversePoints x.u γ.val.divisor := fun γ hγ ↦ by
+    rw [← hu, transversePoints_comp, ← y.range_marking_point_inr ⟨γ, hB γ hγ⟩, ← hm γ hγ,
+      AuxiliaryIso.coe_toIso, Set.preimage_image_eq _ (EquivLike.injective e)]
+  -- The isomorphism of `y` to the fibre at a datum of `B₂ \ B₁`, read on the curve of `x`.
+  let φ : ∀ γ hγ, AuxiliaryIso 𝓘(ℂ) ∞ (m γ hγ)
+      (γ.val.chart.fibre (y.presentation ⟨γ, hB γ hγ⟩).b).marking := fun γ hγ ↦
+    (AuxiliaryIso.ofImageRangeEq e.toIso
+      (fun i ↦ by rw [hm₁ γ hγ, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl,
+        (y.presentation ⟨γ, hB γ hγ⟩).marking_point_inl]) (hm γ hγ)).trans
+            (y.presentation ⟨γ, hB γ hγ⟩).φ
+  refine ⟨x.extend Finset.subset_union_left
+    (fun γ hγ ↦ hu ▸ (y.isTransverse ⟨γ, hB γ hγ⟩).comp e) m hm₁ hm₂
+    (fun γ hγ ↦ (y.presentation ⟨γ, hB γ hγ⟩).b) φ, fun γ hγ ↦ ?_, restrict_extend ..⟩
+  by_cases hγ₁ : γ.val ∈ B₁
+  · rw [extend_e_of_mem _ _ _ _ _ _ _ _ γ hγ₁]
+    exact hx _ hγ
+  · exact extend_e_of_notMem _ _ _ _ _ _ _ _ γ hγ₁
 
 end ThickenedMap
 

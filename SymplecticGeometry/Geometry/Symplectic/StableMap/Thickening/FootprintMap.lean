@@ -51,6 +51,18 @@ For the case `A = ∅` of the homeomorphism axiom ([Pardon2016], proof of Theore
 whose footprint over no data is that of a point over `B` is the footprint of a point over
 `insert α B`, by `ThickenedMap.exists_restrict_eq_of_isIsomorphic`.
 
+Two more fields of `TauCeti.ImplicitAtlas.Core` are stated for the images of the footprint maps:
+
+* `range_footprintMap_inter`: for `A ⊆ B₁` and `A ⊆ B₂`, the intersection of the images of the
+  footprint maps is the image of the footprint map of `A ⊆ B₁ ∪ B₂`; representatives over `B₁`
+  and `B₂` glue by `ThickenedMap.exists_restrict_eq_of_hom_restrict`;
+* `footprintMap_mem_range_iff`: for `A ⊆ B ⊆ C`, a point of the zero set over `B` lies in the
+  image of the footprint map of `B ⊆ C` exactly when its footprint over `A` lies in the image of
+  that of `A ⊆ C`.
+
+`range_footprintMap_eq_of_eq` identifies the images of footprint maps with equal targets, as
+Tau Ceti's `TauCeti.ImplicitAtlas.Core.range_footprintMap_eq_of_eq` does for an implicit atlas.
+
 Through the graph maps, the footprint map of `A ⊆ B` forgets the charts and the vectors of the
 data of `B \ A` (`graph_footprintMap`); the topological spaces use this to show that it is
 continuous.
@@ -310,6 +322,72 @@ theorem mem_range_footprintMap_of_footprintMap_mem_range [DecidableEq (Datum I M
     mk_mem_kuranishiZeroSet_iff.mpr hz'A⟩, ?_⟩
   rw [footprintMap_mk]
   exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _ (eqToHom hz'x)
+
+/-! ### Intersections and preimages of the images -/
+
+/-- The images of footprint maps of `A ⊆ B` and `A ⊆ B'` with `B = B'` agree. -/
+theorem range_footprintMap_eq_of_eq {B' : Finset (Datum I M g n)} (h : A ⊆ B) (h' : A ⊆ B')
+    (hB : B = B') :
+    range (footprintMap (Jfam := Jfam) (β := β) h) = range (footprintMap h') := by
+  subst hB
+  rfl
+
+/-- **The intersection of the images of two footprint maps** of `A ⊆ B₁` and `A ⊆ B₂` is the
+image of the footprint map of `A ⊆ B₁ ∪ B₂`. Representatives over `B₁` and `B₂` of a point of
+the intersection glue to one over `B₁ ∪ B₂` (`ThickenedMap.exists_restrict_eq_of_hom_restrict`).
+This is the form of the field `TauCeti.ImplicitAtlas.Core.range_footprintMap_inter`. -/
+theorem range_footprintMap_inter [DecidableEq (Datum I M g n)] {B₁ B₂ : Finset (Datum I M g n)}
+    (h₁ : A ⊆ B₁) (h₂ : A ⊆ B₂) :
+    range (footprintMap (Jfam := Jfam) (β := β) h₁) ∩ range (footprintMap h₂) =
+      range (footprintMap (h₁.trans (Finset.subset_union_left (s₂ := B₂)))) := by
+  refine Subset.antisymm ?_ fun _ ⟨w, hw⟩ ↦ ⟨⟨footprintMapZeroSet h₁ Finset.subset_union_left w,
+    (footprintMap_footprintMapZeroSet _ _ w).trans hw⟩,
+      ⟨footprintMapZeroSet h₂ Finset.subset_union_right w,
+        (footprintMap_footprintMapZeroSet _ _ w).trans hw⟩⟩
+  rintro _ ⟨⟨⟨c₁, hc₁⟩, rfl⟩, ⟨c₂, hc₂⟩, h⟩
+  induction c₁ using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  induction c₂ using ObjectProperty.IsoClasses.ind with | h y hy => ?_
+  rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at h
+  obtain ⟨f⟩ := h
+  obtain ⟨z, hzA, rfl⟩ := ThickenedMap.exists_restrict_eq_of_hom_restrict h₁ h₂
+    (mk_mem_kuranishiZeroSet_iff.mp hc₁) _ (Groupoid.inv f)
+  refine ⟨⟨ObjectProperty.IsoClasses.mk z ((ThickenedMap.finite_aut_restrict_iff _ _).mp hx),
+    mk_mem_kuranishiZeroSet_iff.mpr hzA⟩, ?_⟩
+  -- Restricting `z` to `B₁` and then to `A` is restricting it to `A` (`restrict_restrict`).
+  rw [footprintMap_mk, footprintMap_mk]
+  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
+    (eqToHom (ThickenedMap.restrict_restrict _ _ _ _ _).symm)
+
+/-- **The preimage of the image of a footprint map**: for `A ⊆ B ⊆ C` and a point `c` of the zero
+set of the Kuranishi maps of the data of `B \ A`, the image of `c` under the footprint map of
+`A ⊆ B` lies in the image of that of `A ⊆ C` exactly when `c` lies in the image of the footprint
+map of `B ⊆ C`. This is the form of the field
+`TauCeti.ImplicitAtlas.Core.footprintMap_mem_range_iff`. -/
+theorem footprintMap_mem_range_iff (hAB : A ⊆ B) (hBC : B ⊆ C)
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) :
+    footprintMap hAB c ∈ range (footprintMap (hAB.trans hBC)) ↔
+      c.val ∈ range (footprintMap hBC) := by
+  classical
+  refine ⟨fun ⟨w, hw⟩ ↦ ?_, fun ⟨w, hw⟩ ↦ ?_⟩
+  · obtain ⟨c, hc⟩ := c
+    obtain ⟨w, hw'⟩ := w
+    induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+    induction w using ObjectProperty.IsoClasses.ind with | h y hy => ?_
+    rw [footprintMap_mk, footprintMap_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at hw
+    obtain ⟨f⟩ := hw
+    -- Glue `x` over `B` and `y` over `C` to a thickened map over `B ∪ C`, which is `C`.
+    obtain ⟨z, hzA, hz⟩ := ThickenedMap.exists_restrict_eq_of_hom_restrict hAB (hAB.trans hBC)
+      (mk_mem_kuranishiZeroSet_iff.mp hc) _ (Groupoid.inv f)
+    rw [← range_footprintMap_eq_of_eq Finset.subset_union_left hBC (Finset.union_eq_right.mpr hBC),
+      mk_mem_range_footprintMap_iff]
+    exact ⟨z, (ThickenedMap.finite_aut_restrict_iff _ _).mp (hz ▸ hx),
+      fun γ hγ ↦ hzA γ fun hγA ↦ hγ (hAB hγA), ⟨eqToHom hz⟩⟩
+  · have hc : footprintMap hBC w ∈
+        kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B :=
+      hw ▸ c.property
+    have hw' := (mem_kuranishiZeroSet_iff_footprintMap_mem hBC w).mpr hc
+    exact ⟨⟨w.val, hw'⟩, (footprintMap_footprintMap hAB hBC w hc hw').symm.trans
+      (congrArg (footprintMap hAB) (Subtype.ext hw))⟩
 
 end StableMap
 
