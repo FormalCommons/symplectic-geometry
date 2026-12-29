@@ -600,14 +600,9 @@ theorem
   -- move the change of models of `N'` past the isomorphism along `ψ'`
   rw [pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
     k I₂ I₁ J₂ J₁ hE.symm hM'.symm hN'.symm ψ' hψ']
-  -- both sides are now the isomorphisms along `ψ ∘ φ = χ ∘ ψ'`, by the composition law
-  have hc : ψ.comp φ.toContinuousMap = χ.toContinuousMap.comp ψ' := ContinuousMap.ext hw
-  have hh := χ.isLocalHomeomorph.comp hψ'
-  rw [(Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ I₂ J₂
-      φ.toContinuousMap ψ _ φ.isLocalHomeomorph hψ hh hc),
-    (Iso.comp_inv_eq _).mp (orientationSheafPullbackIsoOfIsLocalHomeomorph_comp_of_eq k I₂ J₂ J₂
-      ψ' χ.toContinuousMap _ hψ' χ.isLocalHomeomorph hh rfl)]
-  simp
+  -- what is left is the square of the isomorphisms along the four local homeomorphisms
+  rw [reassoc_of% (orientationSheafPullbackIsoOfIsLocalHomeomorph_comm k I₂ J₂ I₂ J₂
+    φ.toContinuousMap ψ ψ' χ.toContinuousMap φ.isLocalHomeomorph hψ hψ' χ.isLocalHomeomorph hw)]
 
 /-- **`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` and
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` around a commutative square.** With the spaces,
