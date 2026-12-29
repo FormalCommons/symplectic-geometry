@@ -163,6 +163,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
     (ConcreteCategory.congr_hom (𝒜₁.ofHom_regLocusSliceInl_comp_regLocusSliceFootprint 𝒜₂ h))
   rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
     regLocusInlOrientationIso_def, regLocusInlOrientationIso_def,
+    regLocusOrientationPullbackIso_def, regLocusOrientationPullbackIso_def,
     ← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
       (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I))
       (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I)) _
@@ -237,7 +238,9 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlO
     (hC := by simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
       Category.id_comp] using hC)
   rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
-    regZeroSetInlOrientationIso_def, regZeroSetInlOrientationIso_def]
+    regZeroSetInlOrientationIso_def, regZeroSetInlOrientationIso_def,
+    regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def,
+    ← regLocusInlOrientationIso_def, ← regLocusInlOrientationIso_def]
   rw [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] at key
   exact key
 
@@ -330,6 +333,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
     (ConcreteCategory.congr_hom (𝒜₁.ofHom_regLocusSliceInr_comp_regLocusSliceFootprint 𝒜₂ h))
   rw [regLocusSliceNormalOrientationIso_hom, regLocusSliceNormalOrientationIso_hom,
     regLocusInrOrientationIso_def, regLocusInrOrientationIso_def,
+    regLocusOrientationPullbackIso_def, regLocusOrientationPullbackIso_def,
     ← cancel_mono (orientationSheafPullbackIsoOfIsLocalHomeomorph k
       (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I))
       (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I)) _
@@ -404,7 +408,9 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrO
     (hC := by simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
       Category.id_comp] using hC)
   rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
-    regZeroSetInrOrientationIso_def, regZeroSetInrOrientationIso_def]
+    regZeroSetInrOrientationIso_def, regZeroSetInrOrientationIso_def,
+    regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def,
+    ← regLocusInrOrientationIso_def, ← regLocusInrOrientationIso_def]
   rw [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] at key
   exact key
 
