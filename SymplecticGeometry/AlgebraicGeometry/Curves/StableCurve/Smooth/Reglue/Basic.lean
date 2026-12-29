@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Remark.Basic
 public import SymplecticGeometry.Topology.Constructions.Subtype
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.SplitNode
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
@@ -335,6 +335,38 @@ theorem eventually_reglueCrossRatios_mem_moduliSet (hC : C.IsStable)
   filter_upwards [(C.tendsto_prodMap_reglueMarks y).eventually
     (C.eventually_branchCrossRatios_mem_moduliSet y hy hZ hC hdet)] with p hp
   rwa [reglueCrossRatios_def]
+
+include hy hZ in
+/-- **Near the base coordinates, the cross ratios of the marks of `C.bubbleNode f` lie in
+`moduliSet`.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be
+homogeneous coordinates of the special points as in
+`TreeCurve.markVector_branchMatrix_zero_ne_zero`, with `y (inl e) = Z e *ᵥ ![0, 1]`. For a node
+`f`, the cross ratios `TreeCurve.branchCrossRatios` of the marks of `C.bubbleNode f`, for the
+branch matrices `C.extendBubbleNode f Z 1 !![0, 1; 1, 0]`, lie in `moduliSet (Option (K ⊕ M))`
+for all `((σ, τ), m)` near `((0, 0), m₀)`, where
+`m₀ o = C.bubbleNodeVec f Z (fun l ↦ y (inr l)) (inr o)` are the coordinates of the marks of
+`C.bubbleNode f`. -/
+theorem eventually_branchCrossRatios_bubbleNode_mem_moduliSet (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) (f : C.Flag) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph (C.bubbleNode f).data).E → ℂ) × ((C.bubbleNode f).Flag → ℂ)),
+        fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o)),
+      (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0]) p.1.1 p.1.2
+        p.2 ∈ moduliSet (Option (K ⊕ M)) :=
+  (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
+    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
+    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC)
+    (C.det_extendBubbleNode_ne_zero f hdet)
+
+omit [Fintype K] [Fintype M] in
+variable (Z) in
+/-- At `x₀ j = y (inr (inr j))`, the coordinates of the marks of `C.bubbleNode f` for regluing,
+`![1, 1]` at the new mark `none` and `C.reglueMarks y x₀ l` at `some l`, are the coordinates
+`C.bubbleNodeVec f Z (fun l ↦ y (inr l))` of its marks. -/
+theorem elim_reglueMarks_self (f : C.Flag) :
+    (fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y fun j ↦ y (.inr (.inr j)))) =
+      fun o ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr o) := by
+  rw [reglueMarks_self]
+  exact funext fun o ↦ (bubbleNodeVec_inr f Z _ o).symm
 
 include hy hZ in
 /-- **Near `((0, 0), x₀)` the cross ratios of the regluing are those of the marks.** Let `C` be
@@ -1304,10 +1336,8 @@ theorem reglueBubbleCrossRatios_zero_eq_crossRatios_bubbleNode (g : C.Flag)
     cases o <;> rfl
   have hv : (fun o : Option (K ⊕ M) ↦ o.elim ![1, 1] (C.reglueMarks y x)) =
       fun o ↦ C.bubbleNodeVec g Z (fun l ↦ Y (.inr l)) (.inr o) := by
-    funext o
-    rcases o with _ | l
-    · rw [Option.elim_none, bubbleNodeVec_inr_none]
-    · rw [Option.elim_some, bubbleNodeVec_inr_some, hm]
+    rw [hm]
+    exact funext fun o ↦ (bubbleNodeVec_inr g Z _ o).symm
   rw [reglueBubbleCrossRatios_def, hσ, hτ, hv,
     (C.bubbleNode g).branchCrossRatios_zero_eq_crossRatios _
       (C.eq_of_det_bubbleNodeVec_eq_zero g Z Y hx hYZ) (fun e ↦ bubbleNodeVec_inl g Z _ e)]
