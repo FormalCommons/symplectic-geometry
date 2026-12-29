@@ -593,6 +593,28 @@ theorem r_pos : 0 < L.r :=
 theorem inv_r_lt_two : L.r⁻¹ < 2 :=
   (inv_lt_one_of_one_lt₀ L.one_lt_r).trans one_lt_two
 
+/-- **A regular point is read in one of the two charts.** If `w : ℂ` is a bubbling point of
+neither chart of a sphere limit `L` (`equivRealProdCLM w ∉ L.affine.bubblingZ`, and
+`equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ` if `w ≠ 0`), then `w` lies in the disc of radius `2`
+of the affine chart and off `L.affine.Z`, or `w ≠ 0` and `w⁻¹` lies in the disc of radius `2` of
+the chart at `∞` and off `L.atInfty.Z`. -/
+theorem notMem_affine_Z_or_notMem_atInfty_Z {w : ℂ}
+    (hw : equivRealProdCLM w ∉ L.affine.bubblingZ)
+    (hw' : w ≠ 0 → equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ) :
+    (‖w‖ < 2 ∧ equivRealProdCLM w ∉ L.affine.Z) ∨
+      (w ≠ 0 ∧ ‖w⁻¹‖ < 2 ∧ equivRealProdCLM w⁻¹ ∉ L.atInfty.Z) := by
+  rcases le_or_gt ‖w‖ L.r with hr | hr
+  · -- In the closed disc of radius `L.r`, `w` is read in the affine chart.
+    exact .inl ⟨hr.trans_lt L.r_lt_two, fun hZ ↦
+      hw ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hr).2 hZ)⟩
+  · -- Outside it, `w⁻¹` is read in the chart at `∞`, at `‖w⁻¹‖ < L.r⁻¹`.
+    have hw0 : w ≠ 0 := norm_pos_iff.1 (L.r_pos.trans hr)
+    have hinv : ‖w⁻¹‖ < L.r⁻¹ := by
+      rw [norm_inv]
+      exact inv_strictAnti₀ L.r_pos hr
+    exact .inr ⟨hw0, hinv.trans L.inv_r_lt_two, fun hZ ↦ hw' hw0
+      ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hinv.le).2 hZ)⟩
+
 /-- **The limit of a sphere component along a subsequence.** For a strictly increasing
 `χ : ℕ → ℕ`, a `SphereBubbleTreeLimit` of the components `v k` read through `g k` gives one of
 the `v (χ k)` read through `g (χ k)`: the limit point, the radius, the limit sphere, the bubbling

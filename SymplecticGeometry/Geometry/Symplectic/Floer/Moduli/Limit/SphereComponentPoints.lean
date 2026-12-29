@@ -93,28 +93,6 @@ variable {γx : ℕ → periodicSolutions (fun t ↦ ω.hamiltonianVectorField (
   {g : ℕ → OnePoint ℂ ≃ₘ^(⊤ : ℕ∞)⟮𝓘(ℝ, ℂ), 𝓘(ℝ, ℂ)⟯ OnePoint ℂ}
   (L : SphereBubbleTreeLimit e δ η x v g)
 
-/-- **A regular point is read in one of the two charts.** If `w : ℂ` is a bubbling point of
-neither chart of a sphere limit `L` (`equivRealProdCLM w ∉ L.affine.bubblingZ`, and
-`equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ` if `w ≠ 0`), then `w` lies in the disc of radius `2`
-of the affine chart and off `L.affine.Z`, or `w ≠ 0` and `w⁻¹` lies in the disc of radius `2` of
-the chart at `∞` and off `L.atInfty.Z`. -/
-theorem notMem_affine_Z_or_notMem_atInfty_Z {w : ℂ}
-    (hw : equivRealProdCLM w ∉ L.affine.bubblingZ)
-    (hw' : w ≠ 0 → equivRealProdCLM w⁻¹ ∉ L.atInfty.bubblingZ) :
-    (‖w‖ < 2 ∧ equivRealProdCLM w ∉ L.affine.Z) ∨
-      (w ≠ 0 ∧ ‖w⁻¹‖ < 2 ∧ equivRealProdCLM w⁻¹ ∉ L.atInfty.Z) := by
-  rcases le_or_gt ‖w‖ L.r with hr | hr
-  · -- In the closed disc of radius `L.r`, `w` is read in the affine chart.
-    exact .inl ⟨hr.trans_lt L.r_lt_two, fun hZ ↦
-      hw ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hr).2 hZ)⟩
-  · -- Outside it, `w⁻¹` is read in the chart at `∞`, at `‖w⁻¹‖ < L.r⁻¹`.
-    have hw0 : w ≠ 0 := norm_pos_iff.1 (L.r_pos.trans hr)
-    have hinv : ‖w⁻¹‖ < L.r⁻¹ := by
-      rw [norm_inv]
-      exact inv_strictAnti₀ L.r_pos hr
-    exact .inr ⟨hw0, hinv.trans L.inv_r_lt_two, fun hZ ↦ hw' hw0
-      ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hinv.le).2 hZ)⟩
-
 /-- **The maps of the components converge locally uniformly at the regular points.** For a
 sphere limit `L`, the maps `w ↦ e ((x k).sphereMap (v k).property (g k w))` on `ℂ` converge to
 `w ↦ e (L.w₀ w)` locally uniformly on the set of the points `w` that are bubbling points of
