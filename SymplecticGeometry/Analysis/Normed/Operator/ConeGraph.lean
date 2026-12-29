@@ -95,6 +95,17 @@ def MapsConeGraphs (D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ) (S S' : ℝ≥0) : 
       (LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
         LinearMap.range (τ'.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
 
+/-- A graph `{(τ u, u)}` over the second factor determines the linear map `τ`. -/
+theorem range_prod_id_injective :
+    Function.Injective fun τ : Eᵤ →L[ℝ] Eₛ ↦
+      LinearMap.range (τ.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := fun a b h ↦ by
+  ext u
+  have hu : (a u, u) ∈ LinearMap.range (a.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := ⟨u, rfl⟩
+  obtain ⟨v, hv⟩ : (a u, u) ∈ LinearMap.range (b.prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
+    simpa only [← h] using hu
+  obtain ⟨hb, rfl⟩ := Prod.mk.inj hv
+  exact hb.symm
+
 theorem mapsConeGraphs_def {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S S' : ℝ≥0} :
     D.MapsConeGraphs S S' ↔ ∀ τ : Eᵤ →L[ℝ] Eₛ, ‖τ‖₊ ≤ S → ∃ τ' : Eᵤ →L[ℝ] Eₛ, ‖τ'‖₊ ≤ S' ∧
       Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
