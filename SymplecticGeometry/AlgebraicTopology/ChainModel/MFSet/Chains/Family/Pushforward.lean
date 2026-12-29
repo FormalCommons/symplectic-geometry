@@ -111,13 +111,12 @@ section Chains
 variable {f : Y ⟶ Z} {f' : Z ⟶ W} {F : Family.{u, v} Y} {G : Family.{u, v'} Z}
   {H : Family.{u, v''} W}
 
-open scoped Classical in
 /-- The map of chains over `ℤ` of degree `n` induced by a morphism `φ` of families over a morphism
 of MF-sets `f`: it sends the summand of a generator `g` to the summand of its image under `φ`,
 through the transport of orientations `PLCell.Iso.orientationEquiv` along the isomorphism of
 cells `f.iso g.idx`. -/
 def intChainsPushforward (φ : F.HomOver f G) (n : ℕ) : F.intChains n →ₗ[ℤ] G.intChains n :=
-  DirectSum.toModule ℤ (F.Generator n) (G.intChains n) fun g =>
+  F.intChainsLift fun g =>
     G.intChainsLof (g.pushforward φ) ∘ₗ
       (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top).toLinearMap
 
@@ -129,8 +128,7 @@ theorem intChainsPushforward_intChainsLof (φ : F.HomOver f G) {n : ℕ} (g : F.
     intChainsPushforward φ n (F.intChainsLof g z) =
       G.intChainsLof (g.pushforward φ)
         (PLCell.Iso.orientationEquiv (f.iso g.idx) (PLCell.Iso.idxIso _).map_top z) := by
-  classical
-  rw [intChainsPushforward, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
+  rw [intChainsPushforward, intChainsLift_intChainsLof, LinearMap.comp_apply,
     LinearEquiv.coe_toLinearMap]
 
 variable (F) in

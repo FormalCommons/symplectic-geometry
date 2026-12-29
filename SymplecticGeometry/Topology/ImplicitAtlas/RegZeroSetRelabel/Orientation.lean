@@ -227,11 +227,8 @@ sheaf `o_(X_(f I)^reg) ⊗ o_(E_(f I))^∨` of `𝒜` on `Z_(f I)` is isomorphic
 def regZeroSetRelabelTwistedOrientationIso (I : Finset A') :
     (Sheaf.pullback (ModuleCat.{w} k)
         (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).obj
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k (I.map f))) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E (f α)))))).obj
-        ((𝒜.relabel f hf).regZeroSetOrientationSheaf k I) :=
+        (𝒜.regZeroSetTwistedOrientationSheaf k (I.map f)) ≅
+      (𝒜.relabel f hf).regZeroSetTwistedOrientationSheaf k I :=
   (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I.map f) → E α))))
       (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).app

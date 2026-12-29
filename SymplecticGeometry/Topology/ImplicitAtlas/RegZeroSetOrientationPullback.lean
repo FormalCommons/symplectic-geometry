@@ -215,10 +215,8 @@ the pullback along `ψ` (`TopCat.Sheaf.pullbackSheafComposeIso`), followed by
 atlases. -/
 def regZeroSetTwistedOrientationPullbackIso (hφ : IsLocalHomeomorph φ) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom ψ)).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜'.regZeroSetOrientationSheaf k I) :=
+        (𝒜.regZeroSetTwistedOrientationSheaf k I) ≅
+      𝒜'.regZeroSetTwistedOrientationSheaf k I :=
   (Sheaf.pullbackSheafComposeIso
       (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)))) (ofHom ψ)).app
       (𝒜.regZeroSetOrientationSheaf k I) ≪≫
@@ -318,15 +316,11 @@ theorem pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSet
         (ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)))).map
         (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k hJ hψJ hφJ).inv ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hw).inv.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ≫
+        (𝒜.regZeroSetTwistedOrientationSheaf k J) ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom g)).map
         (𝒜.regZeroSetSliceOrientationIso k h).hom ≫
       (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hfp).hom.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) =
+        (𝒜.regZeroSetTwistedOrientationSheaf k I) =
     (𝒜'.regZeroSetSliceOrientationIso k h).hom ≫
       (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
         (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k hI hψI hφI).inv := by

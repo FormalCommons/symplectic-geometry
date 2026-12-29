@@ -108,24 +108,22 @@ section Int
 variable {F : Family.{u, v} Y} {G : Family.{u, v'} S} {φ : F.HomAlong a G}
   {H : Family.{u, v''} (triangulationCylinder a)} (d : CylinderData φ H)
 
-open scoped Classical in
 /-- The **cylinder map** of chains over `ℤ` of cylinder data `d` of `φ` in `H`, from degree `n` of
 `F` to degree `n + 1` of `H`: it sends the summand of a generator `g` to that of its cylinder
 generator, through the transport of orientations along `τ.cellIso g.idx` followed by
 `PLCell.orientationCylinderInterval ⊤`, `w ↦ w × [0, 1]`. -/
 def intChainsCylinder (n : ℕ) : F.intChains n →ₗ[ℤ] H.intChains (n + 1) :=
-  DirectSum.toModule ℤ (F.Generator n) _ fun g =>
+  F.intChainsLift fun g =>
     H.intChainsLof (d.cylinderGenerator g) ∘ₗ
       ((τ.cell g.idx).orientationCylinderInterval ⊤).toLinearMap ∘ₗ
       ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top).toLinearMap
 
-open scoped Classical in
-/-- The cylinder map is the map out of the direct sum that sends the summand of each generator `g`
+/-- The cylinder map is the map out of the chains that sends the summand of each generator `g`
 to that of its cylinder generator, through the transport of orientations along `τ.cellIso g.idx`
 followed by `PLCell.orientationCylinderInterval ⊤`. -/
 theorem intChainsCylinder_def (n : ℕ) :
     d.intChainsCylinder n =
-      DirectSum.toModule ℤ (F.Generator n) _ fun g =>
+      F.intChainsLift fun g =>
         H.intChainsLof (d.cylinderGenerator g) ∘ₗ
           ((τ.cell g.idx).orientationCylinderInterval ⊤).toLinearMap ∘ₗ
           ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top).toLinearMap :=
@@ -140,8 +138,7 @@ theorem intChainsCylinder_intChainsLof {n : ℕ} (g : F.Generator n)
       H.intChainsLof (d.cylinderGenerator g)
         ((τ.cell g.idx).orientationCylinderInterval ⊤
           ((τ.cellIso g.idx).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) := by
-  classical
-  rw [intChainsCylinder_def, intChainsLof_def, DirectSum.toModule_lof]
+  rw [intChainsCylinder_def, intChainsLift_intChainsLof]
   -- The summand of the cylinder generator is the orientation module of `interval ⊤` only up to
   -- unfolding the cylinder MF-set, so `LinearMap.comp_apply` is applied as a term.
   exact LinearMap.comp_apply ..
