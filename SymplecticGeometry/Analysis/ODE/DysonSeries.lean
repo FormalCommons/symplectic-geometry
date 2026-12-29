@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Analysis.ODE.DysonSeries
 public import TauCeti.Analysis.Calculus.ContinuousMap.Local
-public import Mathlib.Topology.Path
 
 /-!
 # Naturality and smooth parameter dependence of the Dyson series
@@ -25,9 +24,6 @@ This file adds two facts about Tau Ceti's Dyson series `TauCeti.dysonSeries p t`
   Ceti's `TauCeti.contDiff_parametric_dysonSeriesLeft` gives this for the left series when `x`
   ranges over a whole Banach space; this file adds parameters in an open set `U` of a normed space
   that need not be complete, and the right series `dysonSeries`.
-
-It also reads the left series of a continuous path on `[0, 1]` as a `Path` from `1`
-(`dysonSeriesLeftPath`), the form in which Tau Ceti's Conley–Zehnder index takes it.
 
 The proof of the second fact rescales time: `dysonSeries p t` is the value at time `1` of the
 Dyson series of the path `s ↦ t • p (t * s)` on `[0, 1]`. On the Banach space of continuous paths
@@ -57,10 +53,6 @@ Ceti's smoothness of superposition operators (`ContinuousMap.contDiffAt_mkD_comp
   time. For the left series and a parameter in a whole Banach space, Tau Ceti has
   `TauCeti.contDiff_parametric_dysonSeriesLeft`; the version on an open set here, with
   `U = univ`, also covers parameters in a normed space that is not complete.
-* `SymplecticGeometry.dysonSeriesLeftPath`: for a continuous path `p`, the left series on
-  `[0, 1]` as a `Path` from `1` to its value at time one. It is built as Tau Ceti builds the
-  propagator of a loop shifted by a multiple of `i`, the `private` `TauCeti.Floer.shiftPropagator`
-  of `TauCeti/Geometry/Symplectic/Floer/AsymptoticOperator/ContinuousPath.lean`.
 
 ## References
 
@@ -392,24 +384,5 @@ theorem contDiff_parametric_dysonSeries {n : ℕ∞} {p : E → ℝ → B}
   exact contDiffOn_parametric_dysonSeries isOpen_univ hp
 
 end Parametric
-
-section Path
-
-variable {B : Type*} [NormedRing B] [NormedAlgebra ℝ B] [CompleteSpace B] {p : ℝ → B}
-
-/-- The left Dyson series `t ↦ dysonSeriesLeft p t` of a continuous path `p`, on `[0, 1]`: a path
-from `1` to its value at time one. -/
-def dysonSeriesLeftPath (hp : Continuous p) : Path (1 : B) (dysonSeriesLeft p 1) where
-  toFun t := dysonSeriesLeft p t
-  continuous_toFun := (continuous_dysonSeriesLeft hp).comp continuous_subtypeVal
-  source' := by simp [dysonSeriesLeft_zero]
-  target' := by simp
-
-@[simp]
-theorem dysonSeriesLeftPath_apply (hp : Continuous p) (t : unitInterval) :
-    dysonSeriesLeftPath hp t = dysonSeriesLeft p t :=
-  (rfl)
-
-end Path
 
 end SymplecticGeometry
