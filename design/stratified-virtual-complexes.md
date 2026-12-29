@@ -217,7 +217,7 @@ part adds these.
   slice $C_{IJ}$ = `regLocusSlice h` of $X_J^{\rm reg}$ to
   $X_I^{\rm reg}$. By `stratum_footprintMap` it maps $C_{IJ}\cap Y_J^s$
   into $Y_I^s$, and $C_{IJ}\cap Y_J^s$ is the preimage of $Y_I^s$, so it
-  restricts to a local homeomorphism `regLocusSliceInFootprint h hY`. By
+  restricts to a local homeomorphism `regLocusSliceInterFootprint h hY`. By
   condition 2 (`exists_openPartialHomeomorph_stratum`, read through Tau
   Ceti's `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`),
   $s_{J\setminus I}$ is a normal coordinate of $C_{IJ}\cap Y_J^s$ in
@@ -396,10 +396,10 @@ Under `Topology/ImplicitAtlas/`:
   stratum of `s` is open in the boundary of that of `t`) and
   `regStratumBoundaryMap I k hst hdim`, the boundary map of Pardon's square.
 - `CellLike/SliceOrientation.lean`. For `h : I ⊆ J`:
-  `regLocusSliceIn h (σ.regStratumIic J s)`, the part of `regLocusSlice h` in
+  `regLocusSliceInter h (σ.regStratumIic J s)`, the part of `regLocusSlice h` in
   `σ.regStratumIic J s`, the preimage of `σ.regStratumIic I s` under
   `regLocusSliceFootprint h`; the local homeomorphism
-  `regLocusSliceInFootprint h hY` onto an open part of
+  `regLocusSliceInterFootprint h hY` onto an open part of
   `σ.regStratumIic I s`; `σ.isNormalCoordinate_regStratumSlice`; and
   `σ.regStratumSliceNormalOrientationIso h s`, the closed-stratum analogue
   of `regLocusSliceNormalOrientationIso`.

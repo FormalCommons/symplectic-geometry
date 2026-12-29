@@ -38,7 +38,7 @@ stratified atlas, `CellLikeStratification.Orientation σ k`:
   (which it maps to itself, `mapsTo_regLocusAct_regStratumIic`): from the restriction to `Y_I^s`
   of the equivariant structure of `o_(X_I^reg)`, twisted by `k ⊗ o_s` with the trivial action,
   to the equivariant structure of `o_(Y_I^s)` by transport along the homeomorphisms of `Γ_I`;
-* `normalIso_footprintMap`: on the part `C_IJ ∩ Y_J^s` of the slice (`regLocusSliceIn`), the
+* `normalIso_footprintMap`: on the part `C_IJ ∩ Y_J^s` of the slice (`regLocusSliceInter`), the
   pullback of `normalIso J s` and the pullback along the footprint map of `normalIso I s`
   correspond under the slice comparisons `regLocusSliceNormalOrientationIso` (restricted to
   `C_IJ ∩ Y_J^s`) and `regStratumSliceNormalOrientationIso`, once the twists by `k ⊗ o_s` and
@@ -163,10 +163,10 @@ structure Orientation where
     (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] line s)))
-            (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSliceIn h
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSliceInter h
                 (σ.regStratumIic J s))))).inv.app _ ≫
           (Sheaf.pullback (ModuleCat.{u} k)
-            (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSliceIn h (σ.regStratumIic J s))))).map
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSliceInter h (σ.regStratumIic J s))))).map
             (normalIso J s).hom) ≫
       (σ.regStratumSliceNormalOrientationIso k h s).hom =
     (Sheaf.sheafComposeIhomCompIhomIso (ModuleCat.of k (k ⊗[ℤ] line s)) (ModuleCat.of k
@@ -176,27 +176,27 @@ structure Orientation where
             (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
             (((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).app _).hom ≫
               ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-                (f := ofHom (𝒜.regLocusSliceInToRegLocusSlice h (σ.regStratumIic J s)))
+                (f := ofHom (𝒜.regLocusSliceInterToRegLocusSlice h (σ.regStratumIic J s)))
                 (g := ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
                 (by ext; simp)).app _).inv) ≫
           (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
-              (ofHom (𝒜.regLocusSliceInToRegLocusSlice h (σ.regStratumIic J s)))).inv.app _ ≫
-          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInToRegLocusSlice h
+              (ofHom (𝒜.regLocusSliceInterToRegLocusSlice h (σ.regStratumIic J s)))).inv.app _ ≫
+          (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterToRegLocusSlice h
               (σ.regStratumIic J s)))).map
             (𝒜.regLocusSliceNormalOrientationIso k h).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (𝒜.regLocusSliceInToRegLocusSlice h (σ.regStratumIic J s)))
+              (f := ofHom (𝒜.regLocusSliceInterToRegLocusSlice h (σ.regStratumIic J s)))
               (g := ofHom (𝒜.regLocusSliceFootprint h)) rfl).app _).hom ≫
           ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-              (f := ofHom (𝒜.regLocusSliceInFootprint h
+              (f := ofHom (𝒜.regLocusSliceInterFootprint h
                   (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))
               (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic I s)))
               (by ext; simp)).app _).inv) ≫
       (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] line s)))
-          (ofHom (𝒜.regLocusSliceInFootprint h
+          (ofHom (𝒜.regLocusSliceInterFootprint h
               (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).inv.app _ ≫
-      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInFootprint h
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
         (normalIso I s).hom
   /-- The compatibility of `normalIso` with the coboundaries: for `s < t` with
