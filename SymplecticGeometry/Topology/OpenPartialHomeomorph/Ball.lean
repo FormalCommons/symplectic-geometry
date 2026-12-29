@@ -84,7 +84,7 @@ target of `e` is the image of its bounding sphere. -/
 theorem frontier_symm_image_ball (hρ : ρ ≠ 0) (hc : closedBall c ρ ⊆ e.target) :
     frontier (e.symm '' ball c ρ) = e.symm '' sphere c ρ := by
   rw [← closure_ball c hρ] at hc
-  rw [e.frontier_symm_image_of_isCompact isOpen_ball isCompact_closure_ball hc,
+  rw [e.frontier_symm_image_of_isCompact isCompact_closure_ball hc,
     frontier_ball c hρ]
 
 /-- In a preconnected space, the complement of the image under `e.symm` of a ball of nonzero

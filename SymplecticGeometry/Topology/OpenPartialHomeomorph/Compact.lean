@@ -21,11 +21,11 @@ the target.
 
 When `X` is Hausdorff and the closure of `s ⊆ Y` is compact and lies in `e.target`, the image
 `e.symm '' s` has closure `e.symm '' closure s`
-(`OpenPartialHomeomorph.closure_symm_image_of_isCompact`) and, if `s` is open, frontier
-`e.symm '' frontier s` (`OpenPartialHomeomorph.frontier_symm_image_of_isCompact`). The two
-proofs follow those of Tau Ceti's `OpenPartialHomeomorph.closure_image_norm_lt_bundle` and
-`OpenPartialHomeomorph.frontier_image_norm_lt_bundle`, for a general set in place of a fibre
-disc bundle.
+(`OpenPartialHomeomorph.closure_symm_image_of_isCompact`), whose proof follows that of Tau Ceti's
+`OpenPartialHomeomorph.closure_image_norm_lt_bundle` for a general set in place of a fibre disc
+bundle. Its frontier is then `e.symm '' frontier s`
+(`OpenPartialHomeomorph.frontier_symm_image_of_isCompact`), by Tau Ceti's
+`OpenPartialHomeomorph.frontier_image_of_closure_subset`.
 -/
 
 public section
@@ -58,14 +58,13 @@ theorem closure_symm_image_of_isCompact [T2Space X] {s : Set Y} (hs : IsCompact 
     (closure_minimal (Set.image_mono subset_closure) (e.isClosed_image_symm_of_isCompact hs h))
     (e.continuousOn_symm.mono h).image_closure
 
-/-- If `X` is Hausdorff and `s` is an open set whose closure is compact and lies in the target
-of `e`, then the frontier of `e.symm '' s` is the image under `e.symm` of the frontier of `s`. -/
-theorem frontier_symm_image_of_isCompact [T2Space X] {s : Set Y} (hso : IsOpen s)
-    (hs : IsCompact (closure s)) (h : closure s ⊆ e.target) :
-    frontier (e.symm '' s) = e.symm '' frontier s := by
-  rw [frontier, e.closure_symm_image_of_isCompact hs h,
-    (e.isOpen_image_symm_of_subset_target hso (subset_closure.trans h)).interior_eq,
-    hso.frontier_eq, (e.symm.injOn.mono h).image_sdiff_subset subset_closure]
+/-- If `X` is Hausdorff and the closure of `s` is compact and lies in the target of `e`, then
+the frontier of `e.symm '' s` is the image under `e.symm` of the frontier of `s`. -/
+theorem frontier_symm_image_of_isCompact [T2Space X] {s : Set Y} (hs : IsCompact (closure s))
+    (h : closure s ⊆ e.target) : frontier (e.symm '' s) = e.symm '' frontier s :=
+  e.symm.frontier_image_of_closure_subset h <| by
+    rw [e.closure_symm_image_of_isCompact hs h]
+    exact Set.image_subset_iff.2 fun _ hy ↦ e.map_target (h hy)
 
 end OpenPartialHomeomorph
 
