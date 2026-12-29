@@ -68,8 +68,8 @@ component and for the levels of the trees at its bubbling points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsHangEmbedding`: embeddings of a tree `T` and of
   trees `S b` into a tree `R` that hang the `S b` on some levels of `T`: the properties of `R`
   that the theorems hanging trees on one level or on several share, as named fields. It extends
-  `SymplecticGeometry.Floer.BubbleLevelTree.IsDisjointFullSubtreesEmbedding`, which it shares
-  with `IsReplaceLeavesEmbedding`.
+  `SymplecticGeometry.Floer.BubbleLevelTree.IsDisjointFullSubtreesEmbedding`
+  (`BubbleTreeEmbedding.lean`), which it shares with `IsReplaceLeavesEmbedding`.
 
 ## Main results
 

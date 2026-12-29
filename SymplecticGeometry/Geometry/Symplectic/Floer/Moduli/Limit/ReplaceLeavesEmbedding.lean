@@ -24,17 +24,14 @@ trajectories come together (McDuff–Salamon, proof of Theorem 5.3.1).
 
 ## Main definitions
 
-* `SymplecticGeometry.Floer.BubbleLevelTree.IsDisjointFullSubtreesEmbedding`: embeddings of trees
-  `S a` into a tree `R` as full subtrees with their spheres, whose images meet neither each other
-  nor the image of a given map into the levels of `R`; `IsReplaceLeavesEmbedding` and
-  `SymplecticGeometry.Floer.BubbleLevelTree.IsHangEmbedding` (`BubbleTreeHang/Basic.lean`) both
-  extend it.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`: the constant levels of a
   tree of rescaled differences embedded below a level of a tree, or at its root, with given trees
   in place of its leaves.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsReplaceLeavesEmbedding`: embeddings of the trees
   `S a` and of the levels of `P` other than its leaves into a tree `R` that make `R` the tree `P`
-  with each leaf `e a` replaced by `S a`, the levels of `P` carrying the constant sphere `m`.
+  with each leaf `e a` replaced by `S a`, the levels of `P` carrying the constant sphere `m`. It
+  extends `SymplecticGeometry.Floer.BubbleLevelTree.IsDisjointFullSubtreesEmbedding`
+  (`BubbleTreeEmbedding.lean`).
 
 ## Main results
 
@@ -117,21 +114,6 @@ theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
     obtain ⟨e1, e2⟩ := h.leaf b ⟨x.val, hr ▸ x.property⟩ hx
     rw [hρ, hι.w_eq, e2]
     exact ⟨hι.parent_apply_of_parent_eq_some e1, rfl⟩
-
-/-- **Disjoint full subtrees of a tree.** The embeddings `ιS a` of the levels of trees `S a` into
-the levels of `R`, with spheres `V a` on `S a` and `U` on `R`, make each `S a` a full subtree of
-`R` with its spheres (`IsFullSubtreeEmbedding`); levels of two trees `S a` and `S a'` with the same
-image belong to the same tree; and no level of a tree `S a` is the image under `ι` of an element
-of `α`. -/
-structure IsDisjointFullSubtreesEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
-    {t : Type*} {w₁ : ℝ × ℝ} {S : t → BubbleLevelTree w₁} (V : ∀ a, (S a).ι → OnePoint ℂ → M)
-    (ιS : ∀ a, (S a).ι ↪ R.ι) {α : Type*} (ι : α → R.ι) : Prop where
-  /-- Each tree `S a` is a full subtree of `R`, with its spheres. -/
-  inr : ∀ a, R.IsFullSubtreeEmbedding U (S a) (V a) (ιS a)
-  /-- Levels of two trees `S a` and `S a'` with the same image belong to the same tree. -/
-  eq_of_inr_eq : ∀ a a' j j', ιS a j = ιS a' j' → a = a'
-  /-- No level of a tree `S a` is an image under `ι`. -/
-  inr_ne_inl : ∀ a j x, ιS a j ≠ ι x
 
 /-- **A tree with the leaves of another replaced by trees, inside a larger tree.** The embeddings
 `ιS a` of the levels of the trees `S a`, and the map `ιP` of the levels of `P` other than its
