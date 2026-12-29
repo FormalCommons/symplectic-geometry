@@ -31,8 +31,11 @@ the marks of `t` project onto `v` at distinct points.
 The set `uniqueCoordLocus t` consists of the points of `Moduli (Option L)` at which at most one
 label `i : L` has the normalized coordinate of `none` with respect to `some (t 0)`,
 `some (t 1)`, `some (t 2)`. It is open, being cut out by finitely many conditions on continuous
-coordinates. At the point of `C.addMark x`, the coordinate of a label `i` agrees with that of
-`none` exactly when the mark of `i` and `x` project to the same point of `v`. On a stable tree
+coordinates; for the same reason a map whose base point and coordinate at `q` are continuous
+stays in it near a point where it lies in it
+(`eventually_mem_uniqueCoordLocus_of_continuousWithinAt`). At the point of `C.addMark x`, the
+coordinate of a label `i` agrees with that of `none` exactly when the mark of `i` and `x` project
+to the same point of `v`. On a stable tree
 at most one mark does so exactly when `x` is the image of a point `z` of `v` that is not a flag
 point, since two marks lie beyond every branch out of `v`
 (`TreeCurve.subsingleton_setOf_pointToward_eq_iff`). Hence `uniqueCoordLocus t` avoids the node
@@ -83,6 +86,9 @@ off the node locus.
   point together with the coordinate sends neighbourhoods to neighbourhoods.
 * `SymplecticGeometry.StableCurve.eventually_mem_uniqueCoordLocus`: a criterion, in cross
   ratios, for the points near a given one to lie in that set.
+* `SymplecticGeometry.StableCurve.eventually_mem_uniqueCoordLocus_of_continuousWithinAt`: a map
+  into `Moduli (Option L)` stays in that set near a point where it lies in it, if its base point
+  and its coordinate at `q` are continuous there.
 * `SymplecticGeometry.StableCurve.image_proj_mem_nhds`: off the node locus, `proj` sends
   neighbourhoods to neighbourhoods.
 * `SymplecticGeometry.StableCurve.isOpenMap_proj_restrict_nodeLocusCompl`: the restriction of
@@ -214,6 +220,39 @@ theorem isOpen_uniqueCoordLocus : IsOpen (uniqueCoordLocus t) := by
   exact isClosed_iUnion_of_finite fun i ↦ isClosed_iUnion_of_finite fun j ↦
     isClosed_iUnion_of_finite fun _ ↦
       (isClosed_eq (hc _) (hc _)).inter (isClosed_eq (hc _) (hc _))
+
+/-- **Staying in the locus where the new mark has the coordinate of at most one mark.** Let `f`
+map a space to `Moduli (Option L)`, with `f x ∈ uniqueCoordLocus t`. If the base point
+`proj h (f y)` and the value of `f y` at the quadruple `some (t 0), some (t 1), some (t 2), none`
+are continuous in `y` within `s` at `x`, then `f y ∈ uniqueCoordLocus t` for `y` near `x` in
+`s`: the normalized coordinates of the marks `some i` are those of `proj h (f y)`
+(`normalizedCoords_proj`), so a label whose coordinate differs from that of `none` at `x` keeps
+a different one nearby. -/
+theorem eventually_mem_uniqueCoordLocus_of_continuousWithinAt (h : 3 ≤ Fintype.card L)
+    {X : Type*} [TopologicalSpace X] {f : X → Moduli (Option L)} {s : Set X} {x : X}
+    (hx : f x ∈ uniqueCoordLocus t) (hp : ContinuousWithinAt (fun y ↦ proj h (f y)) s x)
+    (hc : ContinuousWithinAt (fun y ↦ (f y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) s x) :
+    ∀ᶠ y in 𝓝[s] x, f y ∈ uniqueCoordLocus t := by
+  have hN (i : L) : ContinuousWithinAt
+      (fun y ↦ normalizedCoords (proj h (f y) : (Fin 4 ↪ L) → OnePoint ℂ) t i) s x :=
+    (((continuous_apply i).comp (continuous_normalizedCoords t)).comp
+      continuous_subtypeVal).continuousAt.comp_continuousWithinAt hp
+  have hsub : ∀ᶠ y in 𝓝[s] x, ∀ i : L,
+      normalizedCoords (proj h (f x) : (Fin 4 ↪ L) → OnePoint ℂ) t i ≠
+        (f x : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone →
+      normalizedCoords (proj h (f y) : (Fin 4 ↪ L) → OnePoint ℂ) t i ≠
+        (f y : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone :=
+    eventually_all.2 fun i ↦ by
+      by_cases hi : normalizedCoords (proj h (f x) : (Fin 4 ↪ L) → OnePoint ℂ) t i =
+          (f x : (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone
+      · exact Eventually.of_forall fun _ h ↦ absurd hi h
+      · filter_upwards [((hN i).prodMk hc).eventually
+          ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hi)] with y hy
+        exact fun _ ↦ hy
+  filter_upwards [hsub] with y hy
+  rw [mem_uniqueCoordLocus_iff] at hx ⊢
+  simp only [← normalizedCoords_proj h, normalizedCoords_trans_some_none] at hx ⊢
+  exact hx.anti fun i hi ↦ by_contra fun hne ↦ hy i hne hi
 
 /-- **The points of a fibre in the locus where the new mark has the coordinate of at most one
 mark.** For a stable tree `C` and a point `x` of its glued curve, the point of `C.addMark x`

@@ -403,9 +403,7 @@ theorem stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff (k : Typ
               (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk z.val,
         letI := 𝒜.regLocusChartedSpace I
         (𝒜.regLocusStalkMap k z.val g (𝒜.regLocusAct_apply_eq_self_iff.1
-            ((TopCat.restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) _
-              (𝒜.mapsTo_regLocusAct_regZeroSet I) g z).symm.trans
-              (congrArg Subtype.val hg)))).hom ∘ₗ φ ∘ₗ
+            (TopCat.restrictAction_apply_eq_self_iff.1 hg))).hom ∘ₗ φ ∘ₗ
           ((Representation.externalPi fun α : I ↦ ρ α).orientation).baseChange k g⁻¹ = φ := by
   let := 𝒜.regLocusChartedSpace I
   have hr := EquivariantStructure.stalkPullbackIso_hom_comp_restrict_stalkAction
@@ -468,8 +466,7 @@ theorem isLocallyOrientable_iff_stalkAction (k : Type w) [CommRing k] [Nontrivia
   have hgz : TopCat.restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
       (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) g ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ =
         ⟨x, 𝒜.mem_regZeroSet.2 hx₀⟩ :=
-    Subtype.ext (Subtype.ext (by rw [TopCat.restrictAction_apply_coe,
-      ImplicitAtlas.Core.coe_regLocusAct_apply]; exact hg))
+    TopCat.restrictAction_apply_eq_self_iff.2 (𝒜.regLocusAct_apply_eq_self_iff.2 hg)
   exact (stalkAction_regZeroSetOrientationEquivariantStructure_eq_id_iff k hgz).1 (H I g _ hgz)
 
 /-- **Local orientability from invariant generating sections.** Let `k` be a nontrivial

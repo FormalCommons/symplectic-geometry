@@ -24,13 +24,18 @@ of twisted sheaves on two spaces passes to subspaces:
   isomorphisms `Hom(Λ, i^* F) ≅ ψ^* G` and `Hom(Λ', i'^* F') ≅ ψ'^* G'` of sheaves on spaces `C`
   and `C'`, compatible along a map `C' → C` with given isomorphisms of `F'`, `G'` with pullbacks
   of `F`, `G` and with a map `Λ' → Λ`. Restricted along maps `W → C`, `W' → C'` that fit into
-  commutative squares, they are compatible in the same way along a map `W' → W`.
+  commutative squares, they are compatible in the same way along a map `W' → W`;
+* `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id`: the case of a single
+  module `Λ = Λ'` and the identity map `Λ → Λ`, where neither the hypothesis nor the conclusion
+  has a change of twisting line.
 
 The first two are instances of the coherence of the identifications of triple pullbacks, and
 follow by `simp` from the lemmas about `TopCat.Sheaf.pullbackCompCompIsoOfEq` in
 `SymplecticGeometry.Topology.Sheaves.Pullback.Comp`. The third rewrites with them, with the
 naturality of the identifications, and with the coherence lemmas of
-`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`.
+`TopCat.Sheaf.pullbackSheafComposeIso` in `SymplecticGeometry.Topology.Sheaves.Compose`. The
+fourth is the third for `M = 𝟙 Λ`, where `MonoidalClosed.pre_id` and `sheafCompose_id` remove the
+precomposition with `M`.
 -/
 
 public section
@@ -190,6 +195,54 @@ theorem pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm {ZI' ZI XI' XI : Top
     pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp (pullback _ ψ'),
     ← Functor.map_comp (pullback _ zI'), Iso.inv_hom_id, CategoryTheory.Functor.map_id,
     CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- `pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm` for a single twisting line: `Φ` and `Φ'`
+are both twisted by `Hom(Λ, -)` and `M = 𝟙 Λ`. If `φC^* Φ`, followed by `ψC'^*` of `RI`, is `Φ'`
+preceded by `i'^*` of `RJ` inside the twist (`hC`), then the restrictions of `Φ` along `r` and of
+`Φ'` along `r'` satisfy the same compatibility along `eW`, again with no change of twisting
+line. -/
+theorem pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id {ZI' ZI XI' XI : TopCat.{w}}
+    {ψC : C ⟶ XI} {ψC' : C' ⟶ XI'}
+    {χ : XI' ⟶ XI} {ψ : W ⟶ ZI} {zI : ZI ⟶ XI} {ψ' : W' ⟶ ZI'} {zI' : ZI' ⟶ XI'}
+    {eI : ZI' ⟶ ZI} (hWC : w ≫ z = r ≫ i) (hWC' : w' ≫ z' = r' ≫ i')
+    (sqZ : z' ≫ φ = eZ ≫ z) (sqW : eW ≫ w = w' ≫ eZ) (sqr : eW ≫ r = r' ≫ φC)
+    (sqC : φC ≫ i = i' ≫ φ) (hψ : ψ ≫ zI = r ≫ ψC) (hψ' : ψ' ≫ zI' = r' ≫ ψC')
+    (sqI : zI' ≫ χ = eI ≫ zI) (sqWψ : eW ≫ ψ = ψ' ≫ eI) (sqCψ : φC ≫ ψC = ψC' ≫ χ)
+    (Λ : ModuleCat.{w} k) [Limits.PreservesFilteredColimits (ihom Λ)]
+    (oJ : Y.Sheaf (ModuleCat.{w} k)) (oJ' : X'.Sheaf (ModuleCat.{w} k))
+    (oI : XI.Sheaf (ModuleCat.{w} k)) (oI' : XI'.Sheaf (ModuleCat.{w} k))
+    (RJ : (pullback _ φ).obj oJ ≅ oJ') (RI : (pullback _ χ).obj oI ≅ oI')
+    (Φ : (sheafCompose _ (ihom Λ)).obj ((pullback _ i).obj oJ) ≅ (pullback _ ψC).obj oI)
+    (Φ' : (sheafCompose _ (ihom Λ)).obj ((pullback _ i').obj oJ') ≅ (pullback _ ψC').obj oI')
+    (hC : (pullback _ φC).map Φ.hom ≫ (pullbackCompIsoOfComm _ sqCψ).hom.app oI ≫
+        (pullback _ ψC').map RI.hom =
+      (pullbackSheafComposeIso (ihom Λ) φC).hom.app ((pullback _ i).obj oJ) ≫
+        (sheafCompose _ (ihom Λ)).map ((pullbackCompIsoOfEq _ sqC).hom.app oJ ≫
+          (pullbackCompIsoOfEq _ (f := i') (g := φ) rfl).inv.app oJ ≫ (pullback _ i').map RJ.hom) ≫
+        Φ'.hom) :
+    (pullback _ eW).map ((sheafCompose _ (ihom Λ)).mapIso
+          ((pullbackCompIsoOfEq _ hWC).app _ ≪≫
+            (pullbackCompIsoOfEq _ (f := r) (g := i) rfl).symm.app _) ≪≫
+        (pullbackSheafComposeIso (ihom Λ) r).symm.app _ ≪≫ (pullback _ r).mapIso Φ ≪≫
+        (pullbackCompIsoOfEq _ (f := r) (g := ψC) rfl).app _ ≪≫
+        (pullbackCompIsoOfEq _ hψ).symm.app _).hom ≫
+      (pullbackCompIsoOfComm _ sqWψ).hom.app ((pullback _ zI).obj oI) ≫
+      (pullback _ ψ').map ((pullback _ zI').mapIso RI.symm ≪≫
+        (pullbackCompIsoOfComm _ sqI).app oI).inv =
+    (pullbackSheafComposeIso (ihom Λ) eW).hom.app ((pullback _ w).obj ((pullback _ z).obj oJ)) ≫
+      (sheafCompose _ (ihom Λ)).map ((pullbackCompIsoOfComm _ sqW).hom.app ((pullback _ z).obj oJ) ≫
+        (pullback _ w').map ((pullback _ z').mapIso RJ.symm ≪≫
+          (pullbackCompIsoOfComm _ sqZ).app oJ).inv) ≫
+      ((sheafCompose _ (ihom Λ)).mapIso
+          ((pullbackCompIsoOfEq _ hWC').app _ ≪≫
+            (pullbackCompIsoOfEq _ (f := r') (g := i') rfl).symm.app _) ≪≫
+        (pullbackSheafComposeIso (ihom Λ) r').symm.app _ ≪≫ (pullback _ r').mapIso Φ' ≪≫
+        (pullbackCompIsoOfEq _ (f := r') (g := ψC') rfl).app _ ≪≫
+        (pullbackCompIsoOfEq _ hψ').symm.app _).hom := by
+  have key := pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm hWC hWC' sqZ sqW sqr sqC hψ hψ'
+    sqI sqWψ sqCψ Λ Λ (𝟙 Λ) oJ oJ' oI oI' RJ RI Φ Φ'
+    (by rwa [pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp])
+  rwa [pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] at key
 
 end TopCat.Sheaf
 
