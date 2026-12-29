@@ -54,7 +54,7 @@ transport. For a morphism of sheaves `S` into the orientation sheaf of `M`, the 
 of `f_* S` followed by the transport is the comparison map `TopCat.Presheaf.stalkPushforward`,
 then the stalk map of `S` at `x` and the stalk isomorphism
 (`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`, the
-case of `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`). The same holds for a
+case of `TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`). The same holds for a
 pushforward along `f ≫ j`, `j : N → Z` continuous, read through `TopCat.Sheaf.pushforwardComp` and
 the comparison map of `j`
 (`stalkFunctor_map_pushforward_comp_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom`).
@@ -383,13 +383,9 @@ theorem stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIs
       G.presheaf.stalkPushforward (ModuleCat.{w} k) (TopCat.ofHom f) x ≫
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
         (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom := by
-  rw [orientationSheafStalkIsoOfIsHomeomorph_def, ObjectProperty.FullSubcategory.comp_hom,
-    TopCat.Sheaf.pushforward_map]
-  -- `exact`: the forgetful functor `TopCat.Sheaf.forget` sends a morphism of sheaves to its
-  -- morphism of presheaves only by unfolding
-  exact TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (f := TopCat.ofHom f)
-    hf.isInducing ((TopCat.Sheaf.forget _ _).mapIso
-      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf)) S.hom x
+  rw [orientationSheafStalkIsoOfIsHomeomorph_def]
+  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (f := TopCat.ofHom f)
+    hf.isInducing (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf) S x
 
 /-- `stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfIsHomeomorph_hom` for a
 pushforward along a composite `f ≫ j`, with `f : M → N` a homeomorphism and `j : N → Z` a

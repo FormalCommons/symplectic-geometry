@@ -196,9 +196,8 @@ stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfFinrankEqO
         (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
         (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom := by
   rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
-  exact TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom φ.isInducing
-    ((TopCat.Sheaf.forget _ _).mapIso
-      (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ)) S.hom x
+  exact TopCat.Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom φ.isInducing
+    (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ) S x
 
 /-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
 dimension, a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M` and a point `y` of `N`,

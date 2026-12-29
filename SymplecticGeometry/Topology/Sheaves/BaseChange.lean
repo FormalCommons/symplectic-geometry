@@ -739,18 +739,9 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_
     rw [Presheaf.stalkSpecializes_refl, Category.id_comp]
     -- `exact`: the identification of the stalks at `H.hom x` and `H.hom x` is the identity
     exact (whisker_eq _ (Category.comp_id _)).symm
-  have h2 : (Presheaf.stalkFunctor A (H.hom x)).map ((pushforward A H.hom).map S ≫ α.hom).hom =
-      G.presheaf.stalkPushforward A H.hom x ≫ (Presheaf.stalkFunctor A x).map S.hom ≫
-        (Presheaf.stalkIsoOfPushforwardIso (isInducing_of_isIso H.hom)
-          ((forget A Y).mapIso α) x).hom := by
-    rw [ObjectProperty.FullSubcategory.comp_hom, pushforward_map]
-    -- `exact`: the forgetful functor `TopCat.Sheaf.forget` sends a morphism of sheaves to its
-    -- morphism of presheaves only by unfolding
-    exact Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso H.hom)
-      ((forget A Y).mapIso α) S.hom x
   rw [ObjectProperty.FullSubcategory.comp_hom]
   refine (whisker_eq _ (Functor.map_comp _ _ _)).trans ?_
-  rw [h2]
+  rw [stalkFunctor_map_pushforward_map_comp_iso_hom (isInducing_of_isIso H.hom) α S x]
   refine (whisker_eq _ (Category.assoc _ _ _).symm).trans ((Category.assoc _ _ _).symm.trans ?_)
   exact (eq_whisker h1 _).trans (h3 _ (by simp))
 
