@@ -94,9 +94,7 @@ or the functional is positive at it
 (`SymplecticGeometry.modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff`), and the model of
 dimension `0` is boundaryless (an instance of `ModelWithCorners.Boundaryless`); and `ℝⁿ` embeds
 openly into that interior (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`), onto a
-ball for `n ≥ 1` (`OpenPartialHomeomorph.univBall`). Charts on `HalfSpaceOrSelf n`, read on
-`HalfSpaceOrSelf m` along `n = m`, have the same interior
-(`SymplecticGeometry.modelWithCornersHalfSpaceOrSelf_interior_eq_of_eq`).
+ball for `n ≥ 1` (`OpenPartialHomeomorph.univBall`).
 
 In the other direction, when `E` has dimension `n + 1`, a space `M` charted on
 `{x : E | 0 ≤ f x}` is charted on `EuclideanHalfSpace (n + 1)` by
@@ -583,16 +581,6 @@ theorem modelWithCornersHalfSpaceOrSelf_succ (m : ℕ) :
       (halfSpaceFunctionalOrZero (m + 1)).halfSpaceModelWithCorners
         (halfSpaceFunctionalOrZero_succ_ne_zero m) :=
   (rfl)
-
-/-- Charts on `HalfSpaceOrSelf n`, read as charts on `HalfSpaceOrSelf m` along `n = m`, have the
-same manifold interior for the models `modelWithCornersHalfSpaceOrSelf` of the two dimensions. -/
-theorem modelWithCornersHalfSpaceOrSelf_interior_eq_of_eq {M : Type*} [TopologicalSpace M]
-    {n m : ℕ} (h : n = m) (c : ChartedSpace (HalfSpaceOrSelf.{w} n) M) :
-    (letI : ChartedSpace (HalfSpaceOrSelf.{w} m) M := h ▸ c;
-      (modelWithCornersHalfSpaceOrSelf.{w} m).interior M) =
-      (letI := c; (modelWithCornersHalfSpaceOrSelf.{w} n).interior M) := by
-  subst h
-  rfl
 
 /-- Where the functional `halfSpaceFunctionalOrZero n` is nonzero, its half-space model is the
 model `modelWithCornersHalfSpaceOrSelf n`. -/
