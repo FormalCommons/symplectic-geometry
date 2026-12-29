@@ -56,7 +56,8 @@ regular zero set `Z_S`, of the sheaf `o_(X_S^reg) ⊗ o_(E_S)^∨` of
 * for `S ⊆ S'`, the comparison `chartOrientationSheafIso 𝒜 k h` of the chart orientation sheaves
   over `V_S ∩ V_S'` maps the restriction of the global section `chartOrientationSheafSection`
   of `chartOrientationSheaf 𝒜 k S` that `orientation S` defines to the restriction of that of
-  `orientation S'` (`chartOrientationSheafIso_orientation`).
+  `orientation S'`: these sections form a compatible family (`IsCompatibleChartSectionFamily`,
+  `chartOrientationSheafIso_orientation`).
 
 Nothing of stable maps enters the definition, so it is stated for every implicit atlas with
 boundary; it is used for the atlases on the moduli space of stable maps
@@ -80,22 +81,11 @@ structure OrientationData (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d
     (k ∙ TopCat.Presheaf.germ (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k S))
         ((TopologicalSpace.Opens.map (TopCat.ofHom (𝒜.regZeroSetFootprint S))).obj ⊤) z trivial
         (orientation S).val) = ⊤
-  /-- The global sections of the chart orientation sheaves that the `orientation S` define agree
-  over the overlaps of the regular footprints, through `chartOrientationSheafIso`. -/
-  chartOrientationSheafIso_orientation {S S' : Finset A} (h : S ⊆ S') :
-    (TopCat.Sheaf.pushforwardObjObjIso (𝒜.footprintInterIso S S').hom
-        ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')) ⊤).hom
-        ((𝒜.chartOrientationSheafIso k h).hom.hom.app (Opposite.op ⊤)
-          (eqToHom ((𝒜.footprintInter S S').sheafRestrict_obj_obj_obj'
-            (𝒜.chartOrientationSheaf k S) ⊤).symm
-            ((𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
-              (𝒜.chartOrientationSheafSection k S (orientation S))))) =
-      ((𝒜.footprintInter S' S).sheafRestrict.obj (𝒜.chartOrientationSheaf k S')).obj.map
-        (homOfLE le_top).op
-        (eqToHom ((𝒜.footprintInter S' S).sheafRestrict_obj_obj_obj'
-          (𝒜.chartOrientationSheaf k S') ⊤).symm
-          ((𝒜.chartOrientationSheaf k S').obj.map (homOfLE le_top).op
-            (𝒜.chartOrientationSheafSection k S' (orientation S'))))
+  /-- The global sections of the chart orientation sheaves that the `orientation S` define form a
+  compatible family (`IsCompatibleChartSectionFamily`): they agree over the overlaps of the
+  regular footprints, through `chartOrientationSheafIso`. -/
+  chartOrientationSheafIso_orientation :
+    𝒜.IsCompatibleChartSectionFamily k fun S ↦ 𝒜.chartOrientationSheafSection k S (orientation S)
 
 variable {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {k : Type w} [CommRing k]
 

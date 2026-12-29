@@ -132,6 +132,8 @@ simplices, this is `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: 
 * `SymplecticGeometry.MFSet.IsSaturated.exists_triangulation`: a saturated MF-set has a
   triangulation with chain-stratified PL triangulations that, on the image of a morphism from
   the standard simplicial MF-set, is the barycentric subdivision of the standard simplices.
+* `SymplecticGeometry.MFSet.HasCollaredCells.exists_triangulation_isOrdered`: an MF-set with
+  collared cells has an ordered triangulation.
 
 ## References
 
@@ -957,6 +959,16 @@ theorem IsSaturated.exists_triangulation (hY : Y.IsSaturated) (f : simplicial.{u
     simp [PLCell.PLTriangulation.isoToPLCell_apply]
   rw [h]
   exact (simplicialTriangulation.subdivision.plTriangulation ⟨n⟩).isVertexRealized_map _
+
+/-- **An MF-set with collared cells has an ordered triangulation.** It is the subdivision
+(`SymplecticGeometry.MFSet.Triangulation.isOrdered_subdivision`) of a triangulation given by
+`SymplecticGeometry.MFSet.HasCollaredCells.exists_triangulation` from the triangulation of an
+MF-set without indices. -/
+theorem HasCollaredCells.exists_triangulation_isOrdered (hY : Y.HasCollaredCells) :
+    ∃ τ : Y.Triangulation, τ.IsOrdered := by
+  obtain ⟨τ, -, -⟩ := hY.exists_triangulation (homOfIsEmpty (boundary (PLCell.simplex.{u} 0)) Y)
+    (fun i => isEmptyElim i) ⟨isEmptyElim, isEmptyElim, isEmptyElim⟩ isEmptyElim
+  exact ⟨τ.subdivision, τ.isOrdered_subdivision⟩
 
 end MFSet
 

@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeReplaceLeaves
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeHang.LevelData
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
 import SymplecticGeometry.Algebra.BigOperators.Fiber
@@ -68,9 +68,6 @@ component and for the levels of the trees at its bubbling points.
 * `SymplecticGeometry.Floer.BubbleLevelTree.IsHangEmbedding`: embeddings of a tree `T` and of
   trees `S b` into a tree `R` that hang the `S b` on some levels of `T`: the properties of `R`
   that the theorems hanging trees on one level or on several share, as named fields.
-* `SymplecticGeometry.Floer.BubbleLevelTree.IsConstLevelsEmbedding`: the constant levels of a
-  tree of rescaled differences embedded below a level of a tree, or at its root, with given trees
-  in place of its leaves.
 
 ## Main results
 
@@ -644,10 +641,7 @@ theorem hasSameSpheres_hangSphere (u : T.ι → OnePoint ℂ → M)
   refine (HasSameSpheres.sumElim (hasSameSpheres_graftSphere _ _)
     (.sigma (V := fun p ↦ Sigma.uncurry fun b : {b // q b = p.val} ↦ V b) fun p ↦ ?_)).trans ?_
   · -- The spheres on the constant levels of `P p` are constant.
-    refine (hasSameSpheres_replaceLeavesSphere _ _).trans
-      (hasSameSpheres_comp_of_injective _ Sum.inr_injective ?_).symm
-    rintro (x | x) h
-    exacts [(h _ rfl).elim, ⟨x, rfl⟩]
+    exact hasSameSpheres_replaceLeavesSphere_of_forall_const (fun _ _ ↦ ⟨_, rfl⟩) _
   · -- The trees alone at their limit, and those at the points of collision, are all the `S b`.
     exact (hasSameSpheres_sumElim_assoc ..).trans
       (HasSameSpheres.rfl.sumElim (hasSameSpheres_sumElim_sigma_fiber V q))
@@ -680,65 +674,6 @@ theorem isHangEmbedding_hang {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttache
   isAttached := isAttached_hangSphere hu hV hVq
 
 end Hang
-
-/-- The constant levels of a tree `P` of rescaled differences, with leaves `e`, embedded in the
-levels of a tree `R` with spheres `U` through `ιP`, below `A`: `ιP` is injective; it sends the
-root of `P` to a level of `R` whose parent is `A`, that is to a child of `a` when `A = some a` and
-to the root of `R` when `A = none`, and a child to a child, keeping the bubbling points; the
-sphere of each image is the constant map at `m`, and each image has at least two children in `R`;
-and the level `ρ b` of `R` takes the place of the leaf `e b`, as a child of the image of its parent
-found at its bubbling point. -/
-structure IsConstLevelsEmbedding (R : BubbleLevelTree w₀) (U : R.ι → OnePoint ℂ → M)
-    {p : ℝ × ℝ} (P : BubbleLevelTree p) {t : Type*} (e : t ↪ P.ι) (A : Option R.ι)
-    (m : M) (ρ : t → R.ι) (ιP : {x // x ∉ range e} → R.ι) : Prop where
-  /-- Distinct constant levels of `P` go to distinct levels of `R`. -/
-  injective : Injective ιP
-  /-- A constant level of `P` without a parent, that is the root of `P`, goes to a level whose
-  parent is `A`. -/
-  parent_eq_of_parent_eq_none : ∀ x, P.parent x.val = none → R.parent (ιP x) = A
-  /-- A constant level of `P` whose parent is the constant level `x'` goes to a child of the
-  image of `x'`. -/
-  parent_eq_of_parent_eq_some :
-    ∀ x x', P.parent x.val = some x'.val → R.parent (ιP x) = some (ιP x')
-  /-- The image of a constant level of `P` has the bubbling point of that level. -/
-  w_eq : ∀ x, R.w (ιP x) = P.w x.val
-  /-- The sphere of the image of a constant level of `P` is the constant map at `m`. -/
-  sphere_eq : ∀ x, U (ιP x) = fun _ ↦ m
-  /-- The image of a constant level of `P` has at least two children in `R`. -/
-  two_le_natCard : ∀ x, 2 ≤ Nat.card {r // R.parent r = some (ιP x)}
-  /-- For a leaf `e b` of `P` whose parent is the constant level `x`, the level `ρ b` of `R` is
-  a child of the image of `x`, with the bubbling point of `e b`. -/
-  leaf : ∀ b x, P.parent (e b) = some x.val →
-    R.parent (ρ b) = some (ιP x) ∧ R.w (ρ b) = P.w (e b)
-
-/-- An embedding of constant levels into `R₁`, moved along an embedding `ι` of `R₁` into `R` that
-keeps parents, bubbling points and spheres (`IsSubtreeEmbedding`), and along an equivalence `σ`
-of the index types of the leaves, is one into `R`, below the image of `A`, with the levels
-`ρ` of `R` that correspond to the levels `ρ₁` of `R₁` in place of the leaves. -/
-theorem IsConstLevelsEmbedding.exists_map_equiv {R₁ R : BubbleLevelTree w₀}
-    {U₁ : R₁.ι → OnePoint ℂ → M} {U : R.ι → OnePoint ℂ → M} {ι : R₁.ι ↪ R.ι}
-    (hι : R.IsSubtreeEmbedding U R₁ U₁ ι) {p : ℝ × ℝ} {P : BubbleLevelTree p} {t t' : Type*}
-    {e : t ↪ P.ι} (σ : t ≃ t') {A : Option R₁.ι} {m : M} {ρ₁ : t → R₁.ι} {ρ : t' → R.ι}
-    (hρ : ∀ b, ρ (σ b) = ι (ρ₁ b)) {ιP : {x // x ∉ range e} → R₁.ι}
-    (h : R₁.IsConstLevelsEmbedding U₁ P e A m ρ₁ ιP) :
-    ∃ ιP' : {x // x ∉ range (σ.symm.toEmbedding.trans e)} → R.ι,
-      R.IsConstLevelsEmbedding U P (σ.symm.toEmbedding.trans e) (A.map ι) m ρ ιP' := by
-  have hr : range (σ.symm.toEmbedding.trans e) = range e := σ.symm.surjective.range_comp e
-  refine ⟨fun x ↦ ι (ιP ⟨x.val, hr ▸ x.property⟩), ⟨fun x x' hx ↦ ?_, fun x hx ↦ ?_,
-    fun x x' hx ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun x ↦ ?_, fun b x hx ↦ ?_⟩⟩
-  · have := congrArg Subtype.val (h.injective (ι.injective hx))
-    exact Subtype.ext this
-  · rw [hι.parent_eq, h.parent_eq_of_parent_eq_none _ hx]
-  · exact hι.parent_apply_of_parent_eq_some
-      (h.parent_eq_of_parent_eq_some _ ⟨x'.val, hr ▸ x'.property⟩ hx)
-  · rw [hι.w_eq, h.w_eq]
-  · rw [hι.sphere_eq, h.sphere_eq]
-  · exact (h.two_le_natCard _).trans (hι.natCard_parent_eq_some_le _)
-  · obtain ⟨b, rfl⟩ := σ.surjective b
-    simp only [Embedding.trans_apply, Equiv.coe_toEmbedding, Equiv.symm_apply_apply] at hx ⊢
-    obtain ⟨e1, e2⟩ := h.leaf b ⟨x.val, hr ▸ x.property⟩ hx
-    rw [hρ, hι.w_eq, e2]
-    exact ⟨hι.parent_apply_of_parent_eq_some e1, rfl⟩
 
 /-- **Hanging trees of spheres on a level of a tree, at points that do not bubble.** Let `T`
 carry attached spheres `u`, `i` be a level of `T`, and `y b ν`, for `b` in a finite type `s`,
@@ -798,8 +733,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : Bubbl
     (fun _ ν _ _ h ↦ Subtype.ext (hl.injective_of_const ν h))
     fun _ b ↦ by simpa only [b.property] using hl.tendsto b.val
   choose P e c ε hR using hP
-  have hroot (p) (b : {b // q b = p.val}) : e p b ≠ (P p).root :=
-    fun h ↦ (hR p).root_notMem_range ⟨b, h⟩
+  have hroot (p) := (hR p).apply_ne_root
   have hleaf (p) := (hR p).parent_ne_some_apply
   refine ⟨φ, hφ, T.hang i q hqw S P e hroot hleaf, T.hangSphere i q hqw S P e hroot hleaf u V,
     T.hangInl i q hqw S P e hroot hleaf, T.hangInr i q hqw S P e hroot hleaf,

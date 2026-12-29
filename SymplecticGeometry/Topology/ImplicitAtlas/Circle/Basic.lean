@@ -526,9 +526,9 @@ noncomputable def shrink (𝒮 : CircleEquivariantAtlas 𝒜) (S : 𝒜'.Shrinki
       (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I)
     rw [hι, S.thickeningMap_act, S.thickeningMap_act, hι, 𝒮.circleAct_act]
   baseHomeomorph_circleAct z x := by
-    rw [← S.baseHomeomorph_thickeningMap, MonoidHom.apply_pullbackHomeomorph_apply _
+    rw [← S.baseHomeomorph_thickeningMap', MonoidHom.apply_pullbackHomeomorph_apply _
       (S.isOpenEmbedding_thickeningMap ∅).isEmbedding (hrange ∅),
-      𝒮.baseHomeomorph_circleAct, S.baseHomeomorph_thickeningMap]
+      𝒮.baseHomeomorph_circleAct, S.baseHomeomorph_thickeningMap']
   kuranishi_circleAct I α z x := by
     rw [← S.kuranishi_thickeningMap, MonoidHom.apply_pullbackHomeomorph_apply _
       (S.isOpenEmbedding_thickeningMap I).isEmbedding (hrange I),

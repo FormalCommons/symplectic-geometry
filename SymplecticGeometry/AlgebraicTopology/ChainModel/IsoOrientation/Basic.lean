@@ -102,6 +102,7 @@ degree pass the connecting morphism of the triple of `Y` by
   the transport is the map of singular homology induced by the isomorphism of pairs.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_id`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_of_eq_id`,
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_of_eq_id`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_comp`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_inv`: the transport along the identity is the
   identity, along a composite it is the composite, and along the inverse it is the inverse.
@@ -230,6 +231,12 @@ theorem orientationEquiv_of_eq_id {e : X ⟶ X} (he : e = 𝟙 X) {s : X.Idx} (h
   subst he
   exact orientationEquiv_id s h
 
+/-- The transport of an orientation along an isomorphism of cells `e : X ⟶ X` that equals the
+identity is that orientation: the applied form of `orientationEquiv_of_eq_id`. -/
+theorem orientationEquiv_apply_of_eq_id {e : X ⟶ X} (he : e = 𝟙 X) {s : X.Idx}
+    (h : e.idxIso s = s) (z : X.orientation s) : e.orientationEquiv h z = z := by
+  rw [orientationEquiv_of_eq_id he h, LinearEquiv.refl_apply]
+
 /-- The transports of orientation modules along equal isomorphisms of cells agree. -/
 theorem orientationEquiv_congr {e e' : X ⟶ Y} (he : e = e') {s : X.Idx} {t : Y.Idx}
     (h : e.idxIso s = t) (h' : e'.idxIso s = t) :
@@ -281,7 +288,7 @@ theorem orientationEquiv_inv (e : X ⟶ Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso
   apply (e.orientationEquiv h).injective
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply,
     ← orientationEquiv_comp (inv e) e h' h (by rw [comp_idxIso, OrderIso.trans_apply, h', h]),
-    orientationEquiv_of_eq_id (IsIso.inv_hom_id e), LinearEquiv.refl_apply]
+    orientationEquiv_apply_of_eq_id (IsIso.inv_hom_id e)]
 
 /-- The inverse of the transport along `e` is the transport along `inv e`. This is the form of
 `orientationEquiv_inv` that `simp` uses. -/

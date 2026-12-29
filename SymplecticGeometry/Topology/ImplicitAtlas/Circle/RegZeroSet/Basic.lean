@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Basic
-public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap
+public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Basic
 
 /-!
 # The circle acting on the regular loci, regular zero sets and slices
@@ -26,8 +26,8 @@ the homeomorphism at `z` is the one at `z⁻¹`. Each action is jointly continuo
 
 The action of a single `z` is a map of thickenings of `𝒜` to itself over `z • ·`,
 `SymplecticGeometry.CircleEquivariantAtlas.toThickeningMap`
-(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap`). The homeomorphism by which `z` acts
-on each of the four pieces below is the map that this map of thickenings induces on it
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs`). The homeomorphism by which
+`z` acts on each of the four pieces below is the map that this map of thickenings induces on it
 (`regLocusMap_toThickeningMap`, `regZeroSetMap_toThickeningMap`,
 `regLocusSliceMap_toThickeningMap`, `regZeroSetSliceMap_toThickeningMap`), and the
 equivariance, membership, footprint and inclusion statements below are read off from those of

@@ -26,9 +26,13 @@ Pardon's footprint maps ([Pardon2016], Definitions 9.2.4 and 10.3.2).
 * `ThickenedTrajectory.restrict_smul`: restriction commutes with the action of the symmetric
   groups (`ThickenedTrajectory.smul`), the group of `B` acting on the restriction through
   `Finset.restrict₂`; an equality too.
-* `ThickenedTrajectory.restrictHom`: an isomorphism of thickened trajectories gives an
-  isomorphism of their restrictions, with the same isomorphism of pre-trajectories
-  (`ThickenedTrajectory.val_hom_restrictHom`); it is functorial and injective.
+* `ThickenedTrajectory.restrictFunctor`: restriction is a functor on the full subcategory of the
+  thickened trajectories whose vectors vanish at the indices of `B \ A`
+  (`ThickenedTrajectory.VanishesOff`), built by `ThickenedTrajectory.keepPreTrajectoryFunctor`
+  since it keeps the pre-trajectory (`ThickenedTrajectory.keepsPreTrajectory_restrict`). Its value
+  `ThickenedTrajectory.restrictHom` on an isomorphism of thickened trajectories is the isomorphism
+  of their restrictions with the same isomorphism of pre-trajectories
+  (`ThickenedTrajectory.val_hom_restrictHom`); it is injective.
 * `ThickenedTrajectory.IsStable.restrict`: the restriction of a stable thickened trajectory is
   stable. It has the same pre-trajectory as `x`, so the same trivial components, and on `x`
   each of them carries three or more special points
@@ -176,44 +180,96 @@ variable {hAB : A ⊆ B} {x y z : ThickenedTrajectory σ p q β h 𝔰 B}
   {hx : ∀ α : B, α.val ∉ A → x.e α = 0} {hy : ∀ α : B, α.val ∉ A → y.e α = 0}
   {hz : ∀ α : B, α.val ∉ A → z.e α = 0}
 
+variable (A) in
+/-- The `B`-thickened trajectories whose vectors vanish at the indices of `B \ A`: those that
+restrict to `A`. -/
+def VanishesOff : ObjectProperty (ThickenedTrajectory σ p q β h 𝔰 B) :=
+  fun x ↦ ∀ α : B, α.val ∉ A → x.e α = 0
+
+theorem vanishesOff_iff : VanishesOff A x ↔ ∀ α : B, α.val ∉ A → x.e α = 0 :=
+  Iff.rfl
+
+variable (hAB) in
+/-- Read through restriction, which keeps the pre-trajectory, the isomorphism of pre-trajectories
+of an arrow `f : X ⟶ Y` of the full subcategory of trajectories whose vectors vanish at the
+indices of `B \ A` is that of `f`. -/
+theorem keepPreTrajectoryHom_restrict
+    {X Y : (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) (B := B) A).FullSubcategory}
+    (hG : ∀ W : (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) A).FullSubcategory,
+      (W.obj.restrict hAB (vanishesOff_iff.mp W.property)).toPreTrajectory =
+        ((VanishesOff A).ι.obj W).toPreTrajectory)
+    (f : X ⟶ Y) :
+    keepPreTrajectoryHom (Φ := (VanishesOff A).ι) hG f = (f.hom : X.obj.Iso Y.obj).val.hom := by
+  rw [keepPreTrajectoryHom_def, ObjectProperty.ι_map]
+  -- `eqToHom_refl` applies only up to unfolding `restrict`, whose pre-trajectory is that of
+  -- `X.obj`.
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+
+variable (hAB) in
+/-- **Restriction keeps the pre-trajectory**: on the full subcategory of the thickened
+trajectories whose vectors vanish at the indices of `B \ A`, the isomorphism of pre-trajectories
+of an arrow keeps the thickening data of the restrictions. -/
+theorem keepsPreTrajectory_restrict :
+    KeepsPreTrajectory (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) A).ι
+      fun x ↦ x.obj.restrict hAB (vanishesOff_iff.mp x.property) where
+  toPreTrajectory_eq x := restrict_toPreTrajectory ..
+  keepsThickening {x y} f := by
+    rw [keepPreTrajectoryHom_restrict]
+    have hf := Iso.keepsThickening f.hom
+    exact
+      { val_start α := hf.val_start ⟨α, hAB α.property⟩
+        val_stop α := hf.val_stop ⟨α, hAB α.property⟩
+        e_eq α := hf.e_eq ⟨α, hAB α.property⟩
+        domainIso_segmentIncl_marking_point_inr α :=
+          hf.domainIso_segmentIncl_marking_point_inr ⟨α, hAB α.property⟩ }
+
+variable (hAB) in
+/-- **Restriction as a functor** (`keepPreTrajectoryFunctor`), from the full subcategory of the
+`B`-thickened trajectories whose vectors vanish at the indices of `B \ A` to the `A`-thickened
+trajectories: it sends `x` to its restriction and keeps the isomorphisms of pre-trajectories. -/
+@[expose, reducible] def restrictFunctor :
+    (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) (B := B) A).FullSubcategory ⥤
+      ThickenedTrajectory σ p q β h 𝔰 A :=
+  keepPreTrajectoryFunctor (keepsPreTrajectory_restrict hAB)
+
 variable (hAB hx hy) in
 /-- **An isomorphism of thickened trajectories restricts**: an isomorphism `x ⟶ y` gives an
-isomorphism between their restrictions to `A`, with the same isomorphism of pre-trajectories. -/
+isomorphism between their restrictions to `A`, with the same isomorphism of pre-trajectories
+(`restrictFunctor`). -/
 def restrictHom (f : x ⟶ y) : x.restrict hAB hx ⟶ y.restrict hAB hy :=
-  ⟨⟨(f : x.Iso y).val.hom⟩, mem_isoSubgroupoid_arrows_iff.2
-    { val_start α := (Iso.keepsThickening f).val_start ⟨α, hAB α.property⟩
-      val_stop α := (Iso.keepsThickening f).val_stop ⟨α, hAB α.property⟩
-      e_eq α := (Iso.keepsThickening f).e_eq ⟨α, hAB α.property⟩
-      domainIso_segmentIncl_marking_point_inr α :=
-        (Iso.keepsThickening f).domainIso_segmentIncl_marking_point_inr ⟨α, hAB α.property⟩ }⟩
+  (restrictFunctor hAB).map (X := ⟨x, hx⟩) (Y := ⟨y, hy⟩) (ObjectProperty.homMk f)
+
+/-- The value of `restrictFunctor` on an arrow of the full subcategory is the restriction of the
+isomorphism. -/
+@[simp]
+theorem restrictFunctor_map
+    {X Y : (VanishesOff (σ := σ) (p := p) (q := q) (β := β) (h := h) (B := B) A).FullSubcategory}
+    (f : X ⟶ Y) : (restrictFunctor hAB).map f = restrictHom hAB (vanishesOff_iff.mp X.property)
+      (vanishesOff_iff.mp Y.property) f.hom :=
+  (rfl)
 
 /-- The restriction of an isomorphism has the same isomorphism of pre-trajectories. -/
 @[simp]
 theorem val_hom_restrictHom (f : x ⟶ y) :
-    (restrictHom hAB hx hy f).val.hom = (f : x.Iso y).val.hom :=
-  (rfl)
+    (restrictHom hAB hx hy f).val.hom = (f : x.Iso y).val.hom := by
+  rw [restrictHom, val_hom_keepPreTrajectoryFunctor_map, keepPreTrajectoryHom_restrict,
+    ObjectProperty.homMk_hom]
 
+/-- The restriction of the identity of `x` is the identity of its restriction
+(`restrictFunctor` keeps identities). -/
 @[simp]
 theorem restrictHom_id (x : ThickenedTrajectory σ p q β h 𝔰 B)
     (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
     restrictHom hAB hx hx (𝟙 x) = 𝟙 (x.restrict hAB hx) :=
-  InducedWideGroupoid.hom_ext (by
-    rw [val_hom_restrictHom, InducedWideGroupoid.val_hom_id, InducedWideGroupoid.val_hom_id]
-    -- The identity of `x.toPreTrajectory` is that of `(x.restrict hAB hx).toPreTrajectory`
-    -- (`restrict_toPreTrajectory`); the pre-trajectory occurs in the type of the identity, so
-    -- `restrict_toPreTrajectory` cannot rewrite it.
-    rfl)
+  (restrictFunctor hAB).map_id ⟨x, hx⟩
 
+/-- The restriction of a composite is the composite of the restrictions (`restrictFunctor` keeps
+composites). -/
 @[simp]
 theorem restrictHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
     restrictHom hAB hx hz (f ≫ f') = restrictHom hAB hx hy f ≫ restrictHom hAB hy hz f' :=
-  InducedWideGroupoid.hom_ext (by
-    rw [val_hom_restrictHom, InducedWideGroupoid.val_hom_comp, InducedWideGroupoid.val_hom_comp,
-      val_hom_restrictHom, val_hom_restrictHom]
-    -- The left composite is taken between the pre-trajectories of `x`, `y` and `z`, the right one
-    -- between those of their restrictions; these are the same (`restrict_toPreTrajectory`), and
-    -- occur in the types of the arrows, so `restrict_toPreTrajectory` cannot rewrite them.
-    rfl)
+  (restrictFunctor hAB).map_comp (X := ⟨x, hx⟩) (Y := ⟨y, hy⟩) (Z := ⟨z, hz⟩)
+    (ObjectProperty.homMk f) (ObjectProperty.homMk f')
 
 /-- An isomorphism of thickened trajectories is determined by its restriction. -/
 theorem restrictHom_injective :
