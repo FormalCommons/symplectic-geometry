@@ -26,8 +26,9 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
   automorphism groups (`ThickenedMap.finite_aut_toFamily_iff`,
   `ThickenedMap.subsingleton_aut_toFamily_iff`). Its image is the set of thickened maps with
   parameter `p`: such a map is `toFamily p` of `ThickenedMap.ofFamily`.
-* `SymplecticGeometry.StableMap.thickenedToFamily A p`, the induced map of thickened spaces, and
-  `SymplecticGeometry.StableMap.thickenedAtParamEquiv`, the bijection onto
+* `SymplecticGeometry.StableMap.thickenedToFamily A p`, the map of thickened spaces induced by
+  this functor (`CategoryTheory.ObjectProperty.IsoClasses.map`), injective as the functor is
+  full, and `SymplecticGeometry.StableMap.thickenedAtParamEquiv`, the bijection onto
   `thickened.param A ⁻¹' {p}`, for every finite set `A` of data.
 * The map commutes with the action of the groups of the data (`thickenedToFamily_smul`,
   `thickenedToFamily_act`), with the Kuranishi maps (`kuranishi_thickenedToFamily`,
@@ -43,8 +44,9 @@ The same holds for the moduli spaces.
 * `SymplecticGeometry.StableMap.toFamily p x`: a stable map of the constant family is a stable
   map of `Jfam` with parameter `p`, through a fully faithful functor
   (`SymplecticGeometry.StableMap.fullyFaithfulToFamilyFunctor`) whose image is the set of stable
-  maps with parameter `p` (`SymplecticGeometry.StableMap.ofFamily`). The induced map of moduli
-  spaces `SymplecticGeometry.StableMap.moduliToFamily p` gives the bijection
+  maps with parameter `p` (`SymplecticGeometry.StableMap.ofFamily`). The map of moduli spaces
+  that it induces (`CategoryTheory.Groupoid.IsoClasses.map`),
+  `SymplecticGeometry.StableMap.moduliToFamily p`, gives the bijection
   `SymplecticGeometry.StableMap.moduliAtParamEquiv` onto `moduli.param ⁻¹' {p}`, which is
   `thickenedAtParamEquiv` for no data through `thickenedEmptyEquiv`
   (`coe_moduliAtParamEquiv_thickenedEmptyEquiv`).
@@ -277,20 +279,16 @@ constant family at `p` goes to the class of `ThickenedMap.toFamily p x` in the t
 the family (`thickenedToFamily_mk`). -/
 def thickenedToFamily :
     thickened (fun _ : PUnit ↦ Jfam p) g n β A → thickened Jfam g n β A :=
-  ObjectProperty.IsoClasses.lift
-    (fun x hx ↦ ObjectProperty.IsoClasses.mk (ThickenedMap.toFamily p x)
-      ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx))
-    fun _ _ _ _ f ↦
-      ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
-        ((ThickenedMap.toFamilyFunctor Jfam β A p).map f)
+  ObjectProperty.IsoClasses.map (ThickenedMap.toFamilyFunctor Jfam β A p) fun x hx ↦
+    (ThickenedMap.finite_aut_toFamily_iff p x).mpr hx
 
 @[simp]
 theorem thickenedToFamily_mk (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A)
     (hx : Finite (Aut x)) :
     thickenedToFamily A p (ObjectProperty.IsoClasses.mk x hx) =
       ObjectProperty.IsoClasses.mk (ThickenedMap.toFamily p x)
-        ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx) :=
-  ObjectProperty.IsoClasses.lift_mk _ _ x hx
+        ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx) := by
+  simp only [thickenedToFamily, ObjectProperty.IsoClasses.map_mk]
 
 /-- The image of a point under `thickenedToFamily A p` has parameter `p`. -/
 @[simp]
@@ -302,14 +300,8 @@ theorem thickened.param_thickenedToFamily (c : thickened (fun _ : PUnit ↦ Jfam
 /-- Distinct points of the thickened space of the constant family at `p` have distinct images,
 since `ThickenedMap.toFamilyFunctor` is full. -/
 theorem thickenedToFamily_injective :
-    Function.Injective (thickenedToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) A p) := by
-  intro c c' h
-  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
-  induction c' using ObjectProperty.IsoClasses.ind with | h y hy => ?_
-  rw [thickenedToFamily_mk, thickenedToFamily_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at h
-  obtain ⟨f⟩ := h
-  exact ObjectProperty.IsoClasses.mk_eq_mk_of_hom _ _
-    ((ThickenedMap.fullyFaithfulToFamilyFunctor Jfam β A p).preimage f)
+    Function.Injective (thickenedToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) A p) :=
+  ObjectProperty.IsoClasses.map_injective _ _
 
 /-- The image of `thickenedToFamily A p` is the set of points of parameter `p`. -/
 theorem range_thickenedToFamily :
@@ -616,13 +608,12 @@ end Hom
 family at `p` goes to the class of `toFamily p x` in the moduli space of the family
 (`moduliToFamily_mk`). -/
 def moduliToFamily : moduli (fun _ : PUnit ↦ Jfam p) g n β → moduli Jfam g n β :=
-  Groupoid.IsoClasses.lift (fun x ↦ Groupoid.IsoClasses.mk (toFamily p x))
-    fun _ _ f ↦ Groupoid.IsoClasses.mk_eq_mk_of_hom (toFamilyHom f)
+  Groupoid.IsoClasses.map (toFamilyFunctor Jfam β p)
 
 @[simp]
 theorem moduliToFamily_mk (x : StableMap (fun _ : PUnit ↦ Jfam p) g n β) :
-    moduliToFamily p (Groupoid.IsoClasses.mk x) = Groupoid.IsoClasses.mk (toFamily p x) :=
-  Groupoid.IsoClasses.lift_mk _ _ x
+    moduliToFamily p (Groupoid.IsoClasses.mk x) = Groupoid.IsoClasses.mk (toFamily p x) := by
+  rw [moduliToFamily, Groupoid.IsoClasses.map_mk, toFamilyFunctor_obj]
 
 /-- The image of a point under `moduliToFamily p` has parameter `p`. -/
 @[simp]
@@ -634,13 +625,8 @@ theorem moduli.param_moduliToFamily (c : moduli (fun _ : PUnit ↦ Jfam p) g n �
 /-- Distinct points of the moduli space of the constant family at `p` have distinct images, since
 `toFamilyFunctor` is full. -/
 theorem moduliToFamily_injective :
-    Function.Injective (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) := by
-  intro c c' h
-  induction c using Groupoid.IsoClasses.ind with | h x => ?_
-  induction c' using Groupoid.IsoClasses.ind with | h y => ?_
-  rw [moduliToFamily_mk, moduliToFamily_mk, Groupoid.IsoClasses.mk_eq_mk_iff] at h
-  obtain ⟨f⟩ := h
-  exact Groupoid.IsoClasses.mk_eq_mk_of_hom (homOfToFamilyHom f)
+    Function.Injective (moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p) :=
+  Groupoid.IsoClasses.map_injective _
 
 /-- The image of `moduliToFamily p` is the set of points of parameter `p`. -/
 theorem range_moduliToFamily :
