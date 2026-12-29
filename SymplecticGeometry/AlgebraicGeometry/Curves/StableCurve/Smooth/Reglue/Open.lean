@@ -11,7 +11,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Off
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffThick
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Proj
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Smooth
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.CurveSmoothLocusChart
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!

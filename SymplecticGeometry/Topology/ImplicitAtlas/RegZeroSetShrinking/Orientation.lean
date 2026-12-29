@@ -14,10 +14,10 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basi
 Let `S : 𝒜'.Shrinking 𝒜` be a shrinking of implicit atlases with boundary
 (`TauCeti.ImplicitAtlasWithBoundary.Shrinking`), with the open embeddings `X'_I^reg → X_I^reg` of
 the regular loci and `j_I : Z'_I → Z_I` of the regular zero sets of `S.toThickeningMap`
-(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap`). The first is an open embedding by
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Basic`). The first is an open embedding by
 `TauCeti.ImplicitAtlas.Core.Shrinking.isOpenEmbedding_regLocusMap`, and `j_I` is one by
 `TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regZeroSetMap` applied to
-`S.isOpenEmbedding_toThickeningMap`. The two regular loci are
+`S.isOpenEmbedding_thickeningMap`. The two regular loci are
 charted on models `modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of equal dimensions
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`), and an open embedding is a
 local homeomorphism, so the general comparisons of

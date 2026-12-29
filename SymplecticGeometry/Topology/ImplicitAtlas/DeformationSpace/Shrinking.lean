@@ -37,7 +37,7 @@ spaces, `TauCeti.ImplicitAtlas.Core.deformationSpace`). For a point `(e, t, x)` 
 
 Unlike Tau Ceti's restrictions of an atlas, where the footprint maps of both atlases are the same,
 the footprint maps of `𝒜'` and `𝒜` agree only through `ι`
-(`TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_footprintMap_mk`).
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_footprintMap_mk`).
 
 The definitions and proofs adapt those of Tau Ceti's inclusion of the deformation spaces of a
 restricted atlas: `TauCeti.ImplicitAtlas.Core.mem_deformationSpace_of_mem_restrictRegLocus`,
@@ -159,9 +159,9 @@ theorem deformationEmbedding_mem_deformationSupport_iff {I J B : Finset A} {hJB 
   simp only [Core.mem_deformationSupport, val_deformationEmbedding_apply]
   refine and_congr_right fun _ ↦ ⟨fun ⟨hx, hK⟩ ↦ ⟨?_, ?_⟩, fun ⟨hx, hK⟩ ↦ ⟨?_, ?_⟩⟩
   · exact S.thickeningMap_mem_kuranishiZeroSet_iff.1 hx
-  · rwa [← S.baseHomeomorph_thickeningMap, S.thickeningMap_footprintMap_mk]
+  · rwa [← S.baseHomeomorph_thickeningMap', S.thickeningMap_footprintMap_mk]
   · exact S.thickeningMap_mem_kuranishiZeroSet_iff.2 hx
-  · rwa [← S.baseHomeomorph_thickeningMap, S.thickeningMap_footprintMap_mk] at hK
+  · rwa [← S.baseHomeomorph_thickeningMap', S.thickeningMap_footprintMap_mk] at hK
 
 /-- **The embedding of deformation spaces commutes with the comparison maps**
 `D_(I,J,B) × E_(B' \ B) → D_(I',J',B')` (`TauCeti.ImplicitAtlas.Core.deformationMap`), since
