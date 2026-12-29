@@ -660,6 +660,40 @@ theorem smul_mem_deformationSliceBoundary_iff {I J B : Finset A} {hIJ : I ⊆ J}
   rw [deformationSliceBoundary_def, mem_preimage, mem_preimage, deformationSlice_smul,
     SetLike.mem_coe, SetLike.mem_coe, SubMulAction.smul_mem_iff']
 
+variable (𝒜) in
+/-- **The action of `Γ_B` on the boundary slice**, the restriction of `deformationSliceMulAction`
+to the invariant subset `N ⊆ E_(B ∖ I) × Y_IJ` (`smul_mem_deformationSliceBoundary_iff`). -/
+-- A definition and not an instance, as `deformationSliceMulAction` is.
+@[instance_reducible]
+def deformationSliceBoundaryMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    MulAction ((α : B) → Γ α) (𝒜.deformationSliceBoundary hIJ hJB) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  SubMulAction.mulAction
+    ⟨𝒜.deformationSliceBoundary hIJ hJB, fun g q hq ↦
+      (smul_mem_deformationSliceBoundary_iff g q).2 hq⟩
+
+/-- An element of `Γ_B` acts on a point of the boundary slice as it acts on the point of
+`E_(B ∖ I) × Y_IJ`. -/
+theorem coe_deformationSliceBoundaryMulAction_smul {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} (g : (α : B) → Γ α) (q : 𝒜.deformationSliceBoundary hIJ hJB) :
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+    ((g • q : 𝒜.deformationSliceBoundary hIJ hJB) :
+        ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) = g • (q : _) :=
+  (rfl)
+
+variable (𝒜) in
+/-- Each element of `Γ_B` acts continuously on the boundary slice, as it does on
+`E_(B ∖ I) × Y_IJ`. -/
+theorem continuousConstSMul_deformationSliceBoundaryMulAction {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+    ContinuousConstSMul ((α : B) → Γ α) (𝒜.deformationSliceBoundary hIJ hJB) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  ⟨fun g ↦ ((continuous_const_smul g).comp continuous_subtypeVal).subtype_mk _⟩
+
 /-- The image of `E_(B ∖ I)` times the slice of the boundary atlas under the product of the
 identity and the inclusion of slices `regLocusSliceBoundaryAtlasInclusion` is the boundary
 slice. -/
