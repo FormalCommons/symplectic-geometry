@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Sum
-import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Reindex
 
 /-!
 # Reindexing the symplectic group
@@ -14,10 +13,9 @@ import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Reindex
 An equivalence `e : ι ≃ κ` of index types identifies `Sp(2n, R) = TauCeti.GLSymplectic ι R` with
 `TauCeti.GLSymplectic κ R`: reindexing the rows and columns of a matrix of size `ι ⊕ ι` along
 `e ⊕ e` carries the standard skew-symmetric matrix `Matrix.J ι R` to `Matrix.J κ R`
-(`Matrix.reindex_sumCongr_J`), so it keeps symplectic matrices symplectic. This is the case
-`e ⊕ e` of Tau Ceti's `Matrix.mul_reindex_J_mul_transpose_eq_iff`, which describes the matrices
-that preserve `Matrix.J` reindexed along any equivalence `ι ⊕ ι ≃ p`. The isomorphism is the
-restriction of Mathlib's `Matrix.GeneralLinearGroup.reindex R (e.sumCongr e)`.
+(`Matrix.reindex_sumCongr_J`), so it keeps symplectic matrices symplectic (Tau Ceti's
+`Matrix.submatrix_sumCongr_mem_symplecticGroup_iff`). The isomorphism is the restriction of
+Mathlib's `Matrix.GeneralLinearGroup.reindex R (e.sumCongr e)`.
 
 It is used to read the direct sum of symplectic matrices of sizes `Fin n ⊕ Fin n` and
 `Fin m ⊕ Fin m`, which Tau Ceti's `TauCeti.GLSymplectic.sum` indexes by `Fin n ⊕ Fin m`, in
@@ -25,7 +23,6 @@ It is used to read the direct sum of symplectic matrices of sizes `Fin n ⊕ Fin
 
 ## Main definitions and results
 
-* `Matrix.reindex_mem_symplecticGroup`: reindexing along `e ⊕ e` keeps a matrix symplectic.
 * `TauCeti.GLSymplectic.reindex`: the isomorphism `GLSymplectic ι R ≃* GLSymplectic κ R`, with
   `coe_reindex`, `symm_reindex`, `reindex_trans_reindex` and `reindex_refl`.
 * `TauCeti.GLSymplectic.reindex_sum`: reindexing commutes with direct sums.
@@ -40,20 +37,6 @@ public section
 
 open Matrix
 
-namespace Matrix
-
-variable {l l' R : Type*} [Fintype l] [DecidableEq l] [Fintype l'] [DecidableEq l'] [CommRing R]
-
-/-- Reindexing the rows and columns of a symplectic matrix of size `l ⊕ l` along `e ⊕ e`, for an
-equivalence `e : l ≃ l'`, gives a symplectic matrix of size `l' ⊕ l'`. -/
-theorem reindex_mem_symplecticGroup (e : l ≃ l') {A : Matrix (l ⊕ l) (l ⊕ l) R}
-    (hA : A ∈ symplecticGroup l R) :
-    reindex (e.sumCongr e) (e.sumCongr e) A ∈ symplecticGroup l' R := by
-  rwa [SymplecticGroup.mem_iff, ← reindex_sumCongr_J R e, mul_reindex_J_mul_transpose_eq_iff,
-    ← reindex_symm, Equiv.symm_apply_apply]
-
-end Matrix
-
 namespace TauCeti.GLSymplectic
 
 variable {ι κ ο R : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
@@ -61,8 +44,11 @@ variable {ι κ ο R : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decida
 
 /-- Reindexing an invertible matrix of size `ι ⊕ ι` along `e ⊕ e` keeps it symplectic. -/
 theorem reindex_mem (e : ι ≃ κ) {A : GL (ι ⊕ ι) R} (hA : A ∈ GLSymplectic ι R) :
-    Matrix.GeneralLinearGroup.reindex R (e.sumCongr e) A ∈ GLSymplectic κ R :=
-  mem_iff_mem_symplecticGroup.2 (reindex_mem_symplecticGroup e (mem_iff_mem_symplecticGroup.1 hA))
+    Matrix.GeneralLinearGroup.reindex R (e.sumCongr e) A ∈ GLSymplectic κ R := by
+  have h := (submatrix_sumCongr_mem_symplecticGroup_iff e.symm).2
+    (mem_iff_mem_symplecticGroup.1 hA)
+  rw [← Equiv.sumCongr_symm, ← reindex_apply] at h
+  exact mem_iff_mem_symplecticGroup.2 h
 
 variable (R) in
 /-- The isomorphism `Sp(2n, R) ≃* Sp(2n, R)` of symplectic groups indexed by `ι ⊕ ι` and by
