@@ -42,6 +42,9 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
   `TauCeti.IsManifoldBoundaryPair.boundary_chartedSpace`: for these charts, the manifold interior
   of `Y` is the set of its points outside `B`, and its manifold boundary the set of its points in
   `B`.
+* `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph h hf`: for `n ≥ 1`, where the functional
+  `f = halfSpaceFunctionalOrZero n.toNat` is nonzero and the model of the charts is the half-space
+  of `f`, the homeomorphism `y ↦ y` from the manifold boundary of `Y` for that model onto `B`.
 
 `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` is this construction for the regular
 loci of an implicit atlas with boundary.
@@ -147,5 +150,50 @@ theorem boundary_chartedSpace (h : IsManifoldBoundaryPair Y B n) :
   rw [← ModelWithCorners.compl_interior, h.interior_chartedSpace]
   ext y
   simp
+
+/-- For the charts `h.chartedSpace`, the manifold boundary of `Y` for the half-space model of the
+nonzero functional `f = halfSpaceFunctionalOrZero n.toNat` is the set of points of `Y` that lie in
+`B`, the range of the inclusion `B → Y`. -/
+theorem boundary_halfSpaceModelWithCorners (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
+    letI := h.chartedSpace
+    ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y =
+      range (inclusion h.subset) := by
+  rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, h.boundary_chartedSpace,
+    range_inclusion]
+
+/-- The homeomorphism from the manifold boundary of `Y`, for the charts `h.chartedSpace` and the
+half-space model of the nonzero functional `halfSpaceFunctionalOrZero n.toNat`, onto `B`, sending
+a point to itself. -/
+noncomputable def boundaryHomeomorph (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
+    letI := h.chartedSpace
+    ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ≃ₜ B :=
+  letI := h.chartedSpace
+  (Homeomorph.setCongr (h.boundary_halfSpaceModelWithCorners hf)).trans
+    (IsEmbedding.inclusion h.subset).toHomeomorph.symm
+
+/-- The homeomorphism `boundaryHomeomorph` sends a point to itself. -/
+@[simp]
+theorem coe_boundaryHomeomorph_apply (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0)
+    (y : letI := h.chartedSpace
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y) :
+    (h.boundaryHomeomorph hf y : X) = ((y : Y) : X) := by
+  let := h.chartedSpace
+  obtain ⟨b, hb⟩ := (h.boundary_halfSpaceModelWithCorners hf).le y.property
+  have : h.boundaryHomeomorph hf y = b := by
+    rw [boundaryHomeomorph, Homeomorph.trans_apply, Homeomorph.symm_apply_eq]
+    exact Subtype.ext hb.symm
+  rw [this]
+  simpa using congrArg Subtype.val hb
+
+/-- The inverse of `boundaryHomeomorph` sends a point to itself. -/
+@[simp]
+theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
+    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (b : B) :
+    (((h.boundaryHomeomorph hf).symm b : Y) : X) = b := by
+  conv_rhs => rw [← (h.boundaryHomeomorph hf).apply_symm_apply b]
+  rw [coe_boundaryHomeomorph_apply]
 
 end TauCeti.IsManifoldBoundaryPair

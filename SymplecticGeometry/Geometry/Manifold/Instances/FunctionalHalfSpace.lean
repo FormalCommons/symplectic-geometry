@@ -623,6 +623,16 @@ theorem finrank_ker_halfSpaceFunctionalOrZero (n : ℕ) :
       (fun h ↦ halfSpaceFunctionalOrZero_succ_ne_zero m (ContinuousLinearMap.coe_injective h))
       (by simp)
 
+/-- The hyperplane `ker f` of the functional `f = halfSpaceFunctionalOrZero n.toNat` and the
+space `ULift (EuclideanSpace ℝ (Fin (n - 1).toNat))` have the same dimension: for `n ≥ 1` both
+have dimension `n - 1`, and for `n ≤ 0` both are zero. -/
+theorem finrank_ker_halfSpaceFunctionalOrZero_toNat (n : ℤ) :
+    Module.finrank ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{w} n.toNat :
+        ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)) →ₗ[ℝ] ℝ)) =
+      Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (n - 1).toNat))) := by
+  rw [finrank_ker_halfSpaceFunctionalOrZero, finrank_ulift, finrank_euclideanSpace_fin]
+  omega
+
 /-- In dimension `m + 1`, `euclideanHalfSpaceHomeomorph` as a homeomorphism from Mathlib's
 `EuclideanHalfSpace (m + 1)` onto the model space `HalfSpaceOrSelf (m + 1)`, `x ↦ ULift.up x`. -/
 noncomputable def euclideanHalfSpaceHomeomorphHalfSpaceOrSelf (m : ℕ) :

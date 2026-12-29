@@ -35,15 +35,14 @@ the choice does not matter.
   interior the points of `Y` outside `B`, gives the same sheaf. This is
   `SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq` together with
   `TauCeti.IsManifoldBoundaryPair.interior_chartedSpace`.
-* `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph h hf`: where the functional
-  `f = halfSpaceFunctionalOrZero n.toNat` is nonzero, that is for `n ≥ 1`, the charts read `Y` on
-  the half-space of `f`, and this is the homeomorphism of the manifold boundary `∂Y` of these
-  charts onto `B`, `y ↦ y`.
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso k h`: the isomorphism from the
   inverse image of `h.orientationSheaf k` along the inclusion `B → Y` to the orientation sheaf
-  `h.boundary.orientationSheaf k` of `B`. For `n ≥ 1` it is the library's
-  `SymplecticGeometry.orientationSheafBoundaryIso` (Pardon, Definition A.6.2) for `∂Y`, charted on
-  `ker f`, moved to `B` along `boundaryHomeomorph` and to the charts `h.boundary.chartedSpace` by
+  `h.boundary.orientationSheaf k` of `B`. For `n ≥ 1`, where the functional
+  `f = halfSpaceFunctionalOrZero n.toNat` is nonzero and the charts read `Y` on the half-space
+  of `f`, it is the library's `SymplecticGeometry.orientationSheafBoundaryIso` (Pardon,
+  Definition A.6.2) for the manifold boundary `∂Y` of these charts, charted on `ker f`, moved to
+  `B` along the homeomorphism `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph : ∂Y ≃ₜ B` and
+  to the charts `h.boundary.chartedSpace` by
   `SymplecticGeometry.orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`
   (`orientationSheafBoundaryIso_of_ne_zero`); for `n ≤ 0`, `B` is empty. Its stalk maps at the
   points of `B` are those of `SymplecticGeometry.orientationSheafStalkIso`, followed by
@@ -61,20 +60,6 @@ public section
 open CategoryTheory Module SymplecticGeometry
 
 universe w
-
-namespace SymplecticGeometry
-
-/-- The hyperplane `ker f` of the functional `f = halfSpaceFunctionalOrZero n.toNat` and the
-space `ULift (EuclideanSpace ℝ (Fin (n - 1).toNat))` have the same dimension: for `n ≥ 1` both
-have dimension `n - 1`, and for `n ≤ 0` both are zero. -/
-theorem finrank_ker_halfSpaceFunctionalOrZero_toNat (n : ℤ) :
-    finrank ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{w} n.toNat :
-        ULift.{w} (EuclideanSpace ℝ (Fin n.toNat)) →ₗ[ℝ] ℝ)) =
-      finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (n - 1).toNat))) := by
-  rw [finrank_ker_halfSpaceFunctionalOrZero, finrank_ulift, finrank_euclideanSpace_fin]
-  omega
-
-end SymplecticGeometry
 
 namespace TauCeti.IsManifoldBoundaryPair
 
@@ -119,55 +104,6 @@ section Boundary
 /-! ### The orientation sheaf along the boundary -/
 
 omit [T2Space Y] in
-/-- For the charts `h.chartedSpace`, the manifold boundary of `Y` for the half-space model of the
-nonzero functional `f = halfSpaceFunctionalOrZero n.toNat` is the set of points of `Y` that lie in
-`B`, the range of the inclusion `B → Y`. -/
-theorem boundary_halfSpaceModelWithCorners (h : IsManifoldBoundaryPair Y B n)
-    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
-    letI := h.chartedSpace
-    ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y =
-      Set.range (Set.inclusion h.subset) := by
-  rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero, h.boundary_chartedSpace,
-    Set.range_inclusion]
-
-omit [T2Space Y] in
-/-- The homeomorphism from the manifold boundary of `Y`, for the charts `h.chartedSpace` and the
-half-space model of the nonzero functional `halfSpaceFunctionalOrZero n.toNat`, onto `B`, sending
-a point to itself. -/
-noncomputable def boundaryHomeomorph (h : IsManifoldBoundaryPair Y B n)
-    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) :
-    letI := h.chartedSpace
-    ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y ≃ₜ B :=
-  letI := h.chartedSpace
-  (Homeomorph.setCongr (h.boundary_halfSpaceModelWithCorners hf)).trans
-    (Topology.IsEmbedding.inclusion h.subset).toHomeomorph.symm
-
-omit [T2Space Y] in
-/-- The homeomorphism `boundaryHomeomorph` sends a point to itself. -/
-@[simp]
-theorem coe_boundaryHomeomorph_apply (h : IsManifoldBoundaryPair Y B n)
-    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0)
-    (y : letI := h.chartedSpace
-      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y) :
-    (h.boundaryHomeomorph hf y : X) = ((y : Y) : X) := by
-  let := h.chartedSpace
-  obtain ⟨b, hb⟩ := (h.boundary_halfSpaceModelWithCorners hf).le y.property
-  have : h.boundaryHomeomorph hf y = b := by
-    rw [boundaryHomeomorph, Homeomorph.trans_apply, Homeomorph.symm_apply_eq]
-    exact Subtype.ext hb.symm
-  rw [this]
-  simpa using congrArg Subtype.val hb
-
-omit [T2Space Y] in
-/-- The inverse of `boundaryHomeomorph` sends a point to itself. -/
-@[simp]
-theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
-    (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0) (b : B) :
-    (((h.boundaryHomeomorph hf).symm b : Y) : X) = b := by
-  conv_rhs => rw [← (h.boundaryHomeomorph hf).apply_symm_apply b]
-  rw [coe_boundaryHomeomorph_apply]
-
-omit [T2Space Y] in
 /-- The inverse of `boundaryHomeomorph`, followed by the inclusion of the manifold boundary of
 `Y` into `Y`, is the inclusion `B → Y`. -/
 theorem boundaryHomeomorph_inv_comp_subtypeVal (h : IsManifoldBoundaryPair Y B n)
@@ -192,10 +128,6 @@ theorem orientationSheaf_eq_halfSpaceModelWithCorners (h : IsManifoldBoundaryPai
       SymplecticGeometry.orientationSheaf k Y
         ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) := by
   rw [orientationSheaf_def, halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
-
-/-- The boundary of a Hausdorff manifold with boundary is Hausdorff. -/
-theorem t2Space_boundary (h : IsManifoldBoundaryPair Y B n) : T2Space B :=
-  (Topology.IsEmbedding.inclusion h.subset).t2Space
 
 open Classical in
 /-- **The orientation sheaf along the boundary.** For a Hausdorff manifold with boundary `(Y, B)`
@@ -277,7 +209,6 @@ theorem orientationSheafBoundaryIso_of_ne_zero (h : IsManifoldBoundaryPair Y B n
         eqToIso (h.boundary.orientationSheaf_def k).symm := by
   rw [orientationSheafBoundaryIso, dite_eq_left hf]
 
-
 /-- **The stalk maps of `orientationSheafBoundaryIso`.** Let
 `halfSpaceFunctionalOrZero n.toNat` be nonzero, that is `n ≥ 1`, and let `y` be a point of the
 manifold boundary `∂Y` of `Y` for the charts `h.chartedSpace`, read as the point
@@ -289,6 +220,7 @@ for the half-space model of `halfSpaceFunctionalOrZero n.toNat`, and the transpo
 `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` of the stalks of orientation sheaves along
 `boundaryHomeomorph`. The orientation sheaves of `Y` and of `B` are read through
 `orientationSheaf_eq_halfSpaceModelWithCorners` and `orientationSheaf_def`. -/
+@[reassoc]
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom
     (h : IsManifoldBoundaryPair Y B n) (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0)
     (y : letI := h.chartedSpace
@@ -318,109 +250,57 @@ theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_h
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Iso.symm_hom, Iso.app_hom,
     Iso.app_inv, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
   have := h.t2Space_boundary
-  set φ := h.boundaryHomeomorph hf
-  set F' := letI := h.chartedSpace
-    SymplecticGeometry.orientationSheaf k Y
-    ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)
-  set ι := letI := h.chartedSpace
-    TopCat.ofHom (ContinuousMap.subtypeVal
-    (((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y))
-  set P := (TopCat.Sheaf.pullback (ModuleCat.{w} k) ι).obj F'
-  set S := letI := h.chartedSpace
+  let := h.chartedSpace
+  let := h.boundary.chartedSpace
+  -- the transport of `SymplecticGeometry.orientationSheafBoundaryIso` along
+  -- `boundaryHomeomorph`, on stalks
+  have htr :=
+  stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
+    k _ (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
+    (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf)
     (SymplecticGeometry.orientationSheafBoundaryIso k Y hf
-    (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)).hom
-  -- the pushforward of `S` along `φ`, followed by the transport of orientation sheaves; the
-  -- stalk maps of these morphisms of sheaves are those of their underlying morphisms of presheaves
-  have key1 : letI := h.chartedSpace
-      letI := h.boundary.chartedSpace
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) φ).hom).map S).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
-        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _
-          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) φ).hom.hom =
-      P.presheaf.stalkPushforward _ (TopCat.isoOfHomeo (X := TopCat.of _)
-          (Y := TopCat.of B) φ).hom y ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map S.hom ≫
-        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _
-          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) φ y).hom := by
-    let := h.chartedSpace
-    let := h.boundary.chartedSpace
-    rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def, ← Functor.map_comp]
-    exact TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom φ.isInducing
-      ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _
-        (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-        (finrank_ker_halfSpaceFunctionalOrZero_toNat n) φ)) S.hom y
-  -- the identification of the inverse image along `φ⁻¹` with the pushforward along `φ`
-  have key2 :=
-    TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app
-    (ModuleCat.{w} k) (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) φ) P y
-  -- the stalk map of `S` at `y`
-  have key3 : letI := h.chartedSpace
-      (TopCat.Sheaf.stalkPullbackIso _ ι F' y).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map S.hom =
-      (SymplecticGeometry.orientationSheafStalkIso k Y hf
-        (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) y).hom := by
-    rw [stalkFunctor_map_orientationSheafBoundaryIso_hom, Iso.hom_inv_id_assoc,
-      orientationSheafStalkIso_hom]
-    -- the stalks are taken at `↑y` on one side and at the image of `y` under
-    -- `TopCat.ofHom (ContinuousMap.subtypeVal _)` on the other, equal only by unfolding
-    rfl
-  -- the stalk isomorphisms of the inverse image along `ι` commute with specializations
-  have key4 {x x' : letI := h.chartedSpace
-      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y}
-      (hx : x ⤳ x') : (TopCat.Sheaf.stalkPullbackIso _ ι F' x').hom ≫
-        P.presheaf.stalkSpecializes hx =
-      F'.presheaf.stalkSpecializes (hx.map ι.hom.continuous) ≫
-        (TopCat.Sheaf.stalkPullbackIso _ ι F' x).hom :=
-    (Iso.comp_inv_eq _).1 (by
-      rw [Category.assoc, TopCat.Sheaf.stalkSpecializes_comp_stalkPullbackIso_inv,
-        Iso.hom_inv_id_assoc])
-  -- `key2` at the point `φ y`, which is `(TopCat.isoOfHomeo φ).hom y` only by unfolding,
-  -- followed by `key1`
-  have key12 : letI := h.chartedSpace
-      letI := h.boundary.chartedSpace
-      (TopCat.Sheaf.stalkPullbackIso _ (TopCat.isoOfHomeo (X := TopCat.of _)
-        (Y := TopCat.of B) φ).inv P (φ y)).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
-        ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
-          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) φ)).hom.app P).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
-        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of B) φ).hom).map S).hom ≫
-      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (φ y)).map
-        (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k _
-          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) φ).hom.hom =
-      P.presheaf.stalkSpecializes (specializes_of_eq (φ.symm_apply_apply y).symm) ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map S.hom ≫
-        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _
-          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
-          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) φ y).hom :=
-    (whisker_eq _ (whisker_eq _ key1)).trans
-      ((Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans
-        ((congrArg (· ≫ _) (Category.assoc _ _ _)).trans (eq_whisker key2 _))))
+      (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf)).hom
+    (h.boundaryHomeomorph hf y)
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp] at htr
   open _root_.TopCat.Sheaf in
   rw [← stalkPullbackIso_hom_naturality_assoc,
     stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq_assoc,
-    reassoc_of% key12]
-  erw [Category.assoc, Category.assoc]
-  erw [reassoc_of% key4]
-  rw [reassoc_of% key3]
-  -- what is left is the passage between the stalks of the orientation sheaf at equal points
-  have key5 {a b c : Y} (p : a = b) (q : c ⤳ b) (r : c ⤳ a) {Z : ModuleCat.{w} k}
-      (R : F'.presheaf.stalk c ⟶ Z) :
+    reassoc_of% htr,
+    stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafBoundaryIso_hom_hom_assoc]
+  -- what is left is the passage between the stalks at points of `Y` and of `∂Y` that are equal
+  have hpt (p : ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y)
+      (hp : p = y) (a : Y) (pa : a = p) (r : (y : Y) ⤳ a)
+      (e : h.boundaryHomeomorph hf p = h.boundaryHomeomorph hf y) :
       (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) a).map
           (eqToHom (h.orientationSheaf_eq_halfSpaceModelWithCorners k hf)).hom ≫
-        eqToHom (congrArg F'.presheaf.stalk p) ≫ F'.presheaf.stalkSpecializes q ≫ R =
+        eqToHom (congrArg (SymplecticGeometry.orientationSheaf k Y
+          ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)).presheaf.stalk pa) ≫
+        (SymplecticGeometry.orientationSheafStalkIso k Y hf
+          (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) p).hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _
+          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
+          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf) p).hom ≫
+        eqToHom (congrArg (SymplecticGeometry.orientationSheaf k B
+          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)).presheaf.stalk e) ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (h.boundaryHomeomorph hf y)).map
+          (eqToHom (h.boundary.orientationSheaf_def k).symm).hom =
       (h.orientationSheaf k).presheaf.stalkSpecializes r ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) c).map
-          (eqToHom (h.orientationSheaf_eq_halfSpaceModelWithCorners k hf)).hom ≫ R := by
-    subst p
-    rw [eqToHom_refl, Category.id_comp, TopCat.Presheaf.stalkSpecializes_stalkFunctor_map_assoc]
-  exact key5 (Subtype.ext (by simp)) _ _ _
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (y : Y)).map
+          (eqToHom (h.orientationSheaf_eq_halfSpaceModelWithCorners k hf)).hom ≫
+        (SymplecticGeometry.orientationSheafStalkIso k Y hf
+          (finrank_eq_sub_one_add_one_of_halfSpaceFunctionalOrZero_ne_zero hf) y).hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k _
+          (modelWithCornersHalfSpaceOrSelf.{w} (n - 1).toNat)
+          (finrank_ker_halfSpaceFunctionalOrZero_toNat n) (h.boundaryHomeomorph hf) y).hom ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (h.boundaryHomeomorph hf y)).map
+          (eqToHom (h.boundary.orientationSheaf_def k).symm).hom := by
+    subst hp pa
+    rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.id_comp,
+      TopCat.Presheaf.stalkSpecializes_refl, Category.id_comp]
+  -- `exact`: the goal has the stalks at the images of the points under
+  -- `TopCat.ofHom (ContinuousMap.inclusion _)`, `TopCat.ofHom (ContinuousMap.subtypeVal _)` and
+  -- `(TopCat.isoOfHomeo _).inv`, which are the points of `hpt` only by unfolding
+  exact hpt _ (by simp) _ (Subtype.ext (by simp)) _ (by simp)
 end Boundary
 
 end TauCeti.IsManifoldBoundaryPair
