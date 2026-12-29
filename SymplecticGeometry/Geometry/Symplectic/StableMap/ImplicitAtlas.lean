@@ -18,8 +18,9 @@ import Mathlib.Topology.Maps.Strict.Basic
 # The implicit atlas on the moduli space of stable maps
 
 This file defines the virtual dimension of the moduli space of stable maps and puts together the
-implicit atlas on it ([Pardon2016], Definition 9.2.4 and Theorem 9.2.10), for a single almost
-complex structure, that is, for families over `PUnit`.
+implicit atlases on it ([Pardon2016], Definition 9.2.4 and Theorem 9.2.10): for a single almost
+complex structure, that is, for families over `PUnit`, and for a family over `unitInterval`, with
+boundary at its two ends.
 
 * `SymplecticGeometry.StableMap.virtualDim hσ hF g n β`, the integer
   `6g - 6 + 2n + 2m(1 - g) + 2⟨c₁, β⟩` for a manifold of dimension `2m`, with `c₁` the first
@@ -39,7 +40,14 @@ complex structure, that is, for families over `PUnit`.
   `𝒰` of charts of stable curves that covers them by charts with unfoldings and has transitions,
   under the compactness and gluing hypotheses of `Gromov.lean`. Its thickened spaces, regular
   loci, Kuranishi maps, actions and footprint maps are those of `Thickening/Unfoldable.lean`; its
-  covering axiom is `SymplecticGeometry.StableMap.exists_datum_mem_footprint`.
+  covering axiom is `SymplecticGeometry.StableMap.exists_datum_mem_footprint`. All of it but the
+  product charts is `SymplecticGeometry.StableMap.atlasCore`, which takes any Hausdorff parameter
+  manifold.
+* `SymplecticGeometry.StableMap.atlasWithBoundary`, Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary`
+  of dimension `virtualDim hσ hF g n β + 1` on the moduli space of a family over `unitInterval`,
+  with the same core, whose boundaries are the points with parameter `0` or `1` and whose
+  product charts are those of
+  `SymplecticGeometry.StableMap.GluingHypothesis.exists_openPartialHomeomorph_or`.
 * `SymplecticGeometry.StableMap.GluingOrientation 𝒜 k`, the orientation part of [Pardon2016],
   Proposition 9.2.6, as data: invariant sections of `o_(X_S^reg) ⊗ o_(E_S)^∨` over the regular
   zero sets that generate every stalk and agree along the footprint maps, stated for any implicit
@@ -52,7 +60,7 @@ complex structure, that is, for families over `PUnit`.
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §9.2, Definition 9.2.4, Proposition 9.2.6
-  (iii) and Theorem 9.2.10.
+  (iii) and Theorem 9.2.10, and §9.3, Lemma 9.3.2.
 -/
 
 public noncomputable section
@@ -154,6 +162,107 @@ example {Jfam : unitInterval → SmoothAlmostComplexStructure I M}
 
 end FootprintMapOpen
 
+/-! ### The core of the atlases -/
+
+section Core
+
+variable [FiniteDimensional ℝ F] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+  [TopologicalSpace.PseudoMetrizableSpace M]
+  {P : Type} [TopologicalSpace P] [T2Space P] {EP HP : Type} [NormedAddCommGroup EP]
+  [NormedSpace ℝ EP] [TopologicalSpace HP] {IP : ModelWithCorners ℝ EP HP} [ChartedSpace HP P]
+  [IsManifold IP ∞ P] {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)]
+
+/-- **The core of the implicit atlases on the moduli space of stable maps**, for the freezing
+`Jfam` of a smooth family of almost complex structures over a Hausdorff parameter manifold `P`,
+possibly with boundary: the data and axioms of `TauCeti.ImplicitAtlas.Core`, indexed by
+`UnfoldableDatum I M 𝒰`, with the thickened spaces, regular loci, Kuranishi maps, actions and
+footprint maps of `Thickening/Unfoldable.lean`. Here `𝒰` is a family of charts of stable curves
+that covers them by charts with unfoldings and has transitions, the compactness hypothesis holds,
+and the regular loci are open, as a gluing hypothesis gives (`GluingHypothesis.isOpen_regLocus`).
+The product charts, the one axiom that involves a dimension and a boundary, are not part of the
+core: `atlas` and `atlasWithBoundary` add them. -/
+def atlasCore (hF : finrank ℝ F = 2 * m)
+    (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
+    (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰) (hc : CompactnessHypothesis Jfam g n β)
+    (hreg : ∀ S : Finset (UnfoldableDatum I M 𝒰),
+      IsOpen (regLocus Jfam β (S.map (Function.Embedding.subtype _)))) :
+    haveI := hc.t2Space_thickened
+    ImplicitAtlas.Core (fun α : UnfoldableDatum I M 𝒰 ↦ Datum.Γ α.val) UnfoldableDatum.E
+      UnfoldableDatum.ρ (fun S ↦ thickened Jfam g n β (S.map (Function.Embedding.subtype _)))
+      (relabelAct (Function.Embedding.subtype _) (act Jfam β)) (moduli Jfam g n β) :=
+  haveI := hc.t2Space_thickened
+  { baseHomeomorph := thickenedEmptyHomeomorph Jfam g n β
+    kuranishi := 𝒦[Jfam, β]
+    continuous_kuranishi := continuous_relabelKuranishi_liftKuranishi
+    kuranishi_act := relabelKuranishi_liftKuranishi_relabelAct
+    regLocus := fun S ↦ regLocus Jfam β (S.map (Function.Embedding.subtype _))
+    isOpen_regLocus := hreg
+    act_mem_regLocus := fun _ γ _ hc ↦ relabelAct_mem_regLocus γ hc
+    footprintMap := fun _ _ h ↦ unfoldableFootprintMap h
+    continuous_footprintMap := fun _ _ h ↦ continuous_unfoldableFootprintMap h
+    footprintMap_act := fun _ _ h ↦ unfoldableFootprintMap_relabelAct h
+    footprintMap_self := unfoldableFootprintMap_self
+    footprintMap_footprintMap := fun _ _ _ h h' ↦
+      unfoldableFootprintMap_unfoldableFootprintMap h h'
+    kuranishi_footprintMap := fun _ _ h ↦
+      relabelKuranishi_liftKuranishi_unfoldableFootprintMap h
+    isOpen_range_footprintMap := fun _ _ h ↦ isOpen_range_unfoldableFootprintMap hJ ht h
+    range_footprintMap_inter := fun _ _ _ h₁ h₂ ↦ range_unfoldableFootprintMap_inter h₁ h₂
+    footprintMap_mem_range_iff := fun _ _ _ h h' ↦
+      unfoldableFootprintMap_mem_range_iff h h'
+    isQuotientMap_footprintMap := fun _ _ h ↦ isQuotientMap_unfoldableFootprintMap hJ ht h
+    footprintMap_eq_footprintMap_iff := fun _ _ h ↦
+      unfoldableFootprintMap_eq_unfoldableFootprintMap_iff h
+    mem_regLocus_of_footprintMap_mem := fun _ _ h ↦
+      mem_regLocus_of_unfoldableFootprintMap_mem h
+    eq_one_of_act_eq := fun _ _ h ↦ eq_one_of_relabelAct_eq h
+    exists_footprintMap_eq := fun y ↦ by
+      obtain ⟨α, z, hz, hzy⟩ := exists_datum_mem_footprint hF h𝒰 y
+      exact ⟨{α}, z, hz, (congrFun coe_thickenedEmptyHomeomorph _).trans hzy⟩ }
+
+variable (hF : finrank ℝ F = 2 * m)
+  (hJ : ∃ K : ContMDiffAlmostComplexStructureFamily I M IP P ⊤, K.freezeSmooth = Jfam)
+  (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰) (hc : CompactnessHypothesis Jfam g n β)
+  (hreg : ∀ S : Finset (UnfoldableDatum I M 𝒰),
+    IsOpen (regLocus Jfam β (S.map (Function.Embedding.subtype _))))
+
+/-- The base identification of the core is `thickenedEmptyHomeomorph`. -/
+@[simp]
+theorem baseHomeomorph_atlasCore :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).baseHomeomorph = thickenedEmptyHomeomorph Jfam g n β :=
+  (rfl)
+
+/-- The Kuranishi maps of the core are the relabelled lifted Kuranishi maps. -/
+@[simp]
+theorem kuranishi_atlasCore :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).kuranishi = 𝒦[Jfam, β] :=
+  (rfl)
+
+/-- The regular locus of the core over `S` is that of the image of `S` in the data. -/
+@[simp]
+theorem regLocus_atlasCore (S : Finset (UnfoldableDatum I M 𝒰)) :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).regLocus S =
+      regLocus Jfam β (S.map (Function.Embedding.subtype _)) :=
+  (rfl)
+
+/-- The footprint maps of the core are `unfoldableFootprintMap`, on the zero sets of the
+Kuranishi maps of the core, which are those of the relabelled lifted Kuranishi maps
+(`kuranishi_atlasCore`). -/
+@[simp]
+theorem footprintMap_atlasCore {S T : Finset (UnfoldableDatum I M 𝒰)} (h : S ⊆ T)
+    (c : haveI := hc.t2Space_thickened
+      kuranishiZeroSet (atlasCore hF hJ h𝒰 ht hc hreg).kuranishi S T) :
+    haveI := hc.t2Space_thickened
+    (atlasCore hF hJ h𝒰 ht hc hreg).footprintMap h c =
+      unfoldableFootprintMap h ⟨c.val, kuranishi_atlasCore hF hJ h𝒰 ht hc hreg ▸ c.property⟩ :=
+  (rfl)
+
+end Core
+
 /-! ### The atlas -/
 
 section Atlas
@@ -190,36 +299,7 @@ def atlas (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
       (relabelAct (Function.Embedding.subtype _) (act Jfam β)) (moduli Jfam g n β)
       (virtualDim hσ hF g n β) :=
   haveI := hc.t2Space_thickened
-  { baseHomeomorph := thickenedEmptyHomeomorph Jfam g n β
-    kuranishi := 𝒦[Jfam, β]
-    continuous_kuranishi := continuous_relabelKuranishi_liftKuranishi
-    kuranishi_act := relabelKuranishi_liftKuranishi_relabelAct
-    regLocus := fun S ↦ regLocus Jfam β (S.map (Function.Embedding.subtype _))
-    isOpen_regLocus := hg.isOpen_regLocus
-    act_mem_regLocus := fun _ γ _ hc ↦ relabelAct_mem_regLocus γ hc
-    footprintMap := fun _ _ h ↦ unfoldableFootprintMap h
-    continuous_footprintMap := fun _ _ h ↦ continuous_unfoldableFootprintMap h
-    footprintMap_act := fun _ _ h ↦ unfoldableFootprintMap_relabelAct h
-    footprintMap_self := unfoldableFootprintMap_self
-    footprintMap_footprintMap := fun _ _ _ h h' ↦
-      unfoldableFootprintMap_unfoldableFootprintMap h h'
-    kuranishi_footprintMap := fun _ _ h ↦
-      relabelKuranishi_liftKuranishi_unfoldableFootprintMap h
-    isOpen_range_footprintMap := fun _ _ h ↦
-      isOpen_range_unfoldableFootprintMap hJ.exists_freezeSmooth_eq ht h
-    range_footprintMap_inter := fun _ _ _ h₁ h₂ ↦ range_unfoldableFootprintMap_inter h₁ h₂
-    footprintMap_mem_range_iff := fun _ _ _ h h' ↦
-      unfoldableFootprintMap_mem_range_iff h h'
-    isQuotientMap_footprintMap := fun _ _ h ↦
-      isQuotientMap_unfoldableFootprintMap hJ.exists_freezeSmooth_eq ht h
-    footprintMap_eq_footprintMap_iff := fun _ _ h ↦
-      unfoldableFootprintMap_eq_unfoldableFootprintMap_iff h
-    mem_regLocus_of_footprintMap_mem := fun _ _ h ↦
-      mem_regLocus_of_unfoldableFootprintMap_mem h
-    eq_one_of_act_eq := fun _ _ h ↦ eq_one_of_relabelAct_eq h
-    exists_footprintMap_eq := fun y ↦ by
-      obtain ⟨α, z, hz, hzy⟩ := exists_datum_mem_footprint hF h𝒰 y
-      exact ⟨{α}, z, hz, (congrFun coe_thickenedEmptyHomeomorph _).trans hzy⟩
+  { atlasCore hF hJ.exists_freezeSmooth_eq h𝒰 ht hc hg.isOpen_regLocus with
     exists_openPartialHomeomorph := fun _ _ h ↦ hg.exists_openPartialHomeomorph_of_empty h }
 
 variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
@@ -262,6 +342,111 @@ theorem footprintMap_atlas {S T : Finset (UnfoldableDatum I M 𝒰)} (h : S ⊆ 
   (rfl)
 
 end Atlas
+
+/-! ### The atlas over a path -/
+
+section AtlasWithBoundary
+
+variable [FiniteDimensional ℝ F] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+  [TopologicalSpace.PseudoMetrizableSpace M] {σ : SmoothTwoForm I M}
+  {Jfam : unitInterval → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)]
+
+/-- **The implicit atlas on the moduli space of stable maps over a path.** Let `M`, `σ`, `β` and
+`𝒰` be as in `atlas`, and let `Jfam` be a smooth family of almost complex structures over
+`unitInterval`, each tamed by `σ`. Under the compactness hypothesis and the gluing hypothesis for
+`𝒰`, with boundary parameters `{0, 1}` and dimension `virtualDim hσ hF g n β + 1`, the data of
+`atlas` (from `atlasCore`) form an implicit atlas with boundary of dimension
+`virtualDim hσ hF g n β + 1` on the moduli space of stable maps of the family, whose boundary is
+the set of stable maps with parameter `0` or `1`. The boundary of the thickened space of a finite
+set `S` of the index type is the set of its points with parameter `0` or `1`, and its product
+charts are those of `GluingHypothesis.exists_openPartialHomeomorph_or`.
+
+This is the atlas of [Pardon2016], Definition 9.2.4 and Theorem 9.2.10, for a family of almost
+complex structures over `[0, 1]` as in Lemma 9.3.2, with the differences listed for `atlas`. -/
+def atlasWithBoundary (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
+    (hJ : σ.TamesSmoothFamily (𝓡∂ 1) Jfam) (h𝒰 : IsUnfoldingCover 𝒰)
+    (ht : HasTransitions 𝒰) (hc : CompactnessHypothesis Jfam g n β)
+    (hg : GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim hσ hF g n β + 1) β) :
+    haveI := hc.t2Space_thickened
+    ImplicitAtlasWithBoundary (fun α : UnfoldableDatum I M 𝒰 ↦ Datum.Γ α.val)
+      UnfoldableDatum.E UnfoldableDatum.ρ
+      (fun S ↦ thickened Jfam g n β (S.map (Function.Embedding.subtype _)))
+      (relabelAct (Function.Embedding.subtype _) (act Jfam β)) (moduli Jfam g n β)
+      (moduli.param ⁻¹' {0, 1}) (virtualDim hσ hF g n β + 1) :=
+  haveI := hc.t2Space_thickened
+  { atlasCore hF hJ.exists_freezeSmooth_eq h𝒰 ht hc hg.isOpen_regLocus with
+    boundary := fun S ↦ thickened.param (S.map (Function.Embedding.subtype _)) ⁻¹' {0, 1}
+    isClosed_boundary := fun _ ↦ (Set.toFinite _).isClosed.preimage thickened.continuous_param
+    -- `exact`-style term: the groups of the atlas are spelled through `Subtype.val`, those of
+    -- `thickened.param_relabelAct` through the embedding, so `rw` and `simp` do not match them
+    act_mem_boundary := fun S γ c hc ↦ Set.mem_preimage.2 <|
+      (congrArg (· ∈ ({0, 1} : Set unitInterval)) (thickened.param_relabelAct S γ c)).mpr hc
+    boundary_empty := by
+      ext c
+      rw [Set.mem_preimage, Set.mem_preimage, Set.mem_preimage, baseHomeomorph_atlasCore]
+      -- the thickened space of `∅.map _` is that of `∅` only up to unfolding `Finset.map`, as in
+      -- the field `baseHomeomorph` of `atlas`, so the last step is a term and not a rewrite
+      exact iff_of_eq (congrArg (· ∈ ({0, 1} : Set unitInterval))
+        ((congrArg moduli.param (congrFun coe_thickenedEmptyHomeomorph c)).trans
+          (moduli.param_thickenedEmptyEquiv c)).symm)
+    footprintMap_mem_boundary_iff := fun _ _ h x ↦ by
+      rw [Set.mem_preimage, Set.mem_preimage]
+      exact iff_of_eq (congrArg (· ∈ _) (thickened.param_unfoldableFootprintMap h x))
+    exists_openPartialHomeomorph := fun _ _ h ↦ hg.exists_openPartialHomeomorph_or h }
+
+variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
+  (hJ : σ.TamesSmoothFamily (𝓡∂ 1) Jfam) (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰)
+  (hc : CompactnessHypothesis Jfam g n β)
+  (hg : GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim hσ hF g n β + 1) β)
+
+/-- The base identification of the atlas over a path is `thickenedEmptyHomeomorph`. -/
+@[simp]
+theorem baseHomeomorph_atlasWithBoundary :
+    haveI := hc.t2Space_thickened
+    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).baseHomeomorph =
+      thickenedEmptyHomeomorph Jfam g n β :=
+  (rfl)
+
+/-- The Kuranishi maps of the atlas over a path are the relabelled lifted Kuranishi maps. -/
+@[simp]
+theorem kuranishi_atlasWithBoundary :
+    haveI := hc.t2Space_thickened
+    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).kuranishi = 𝒦[Jfam, β] :=
+  (rfl)
+
+/-- The regular locus of the atlas over a path over `S` is that of the image of `S` in the data.
+-/
+@[simp]
+theorem regLocus_atlasWithBoundary (S : Finset (UnfoldableDatum I M 𝒰)) :
+    haveI := hc.t2Space_thickened
+    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).regLocus S =
+      regLocus Jfam β (S.map (Function.Embedding.subtype _)) :=
+  (rfl)
+
+/-- The footprint maps of the atlas over a path are `unfoldableFootprintMap`, on the zero sets of
+the Kuranishi maps of the atlas, which are those of the relabelled lifted Kuranishi maps
+(`kuranishi_atlasWithBoundary`). -/
+@[simp]
+theorem footprintMap_atlasWithBoundary {S T : Finset (UnfoldableDatum I M 𝒰)} (h : S ⊆ T)
+    (c : haveI := hc.t2Space_thickened
+      kuranishiZeroSet (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).kuranishi S T) :
+    haveI := hc.t2Space_thickened
+    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).footprintMap h c =
+      unfoldableFootprintMap h
+        ⟨c.val, kuranishi_atlasWithBoundary hσ hF hJ h𝒰 ht hc hg ▸ c.property⟩ :=
+  (rfl)
+
+/-- The boundary of the thickened space of `S` in the atlas over a path is the set of its points
+with parameter `0` or `1`. -/
+@[simp]
+theorem boundary_atlasWithBoundary (S : Finset (UnfoldableDatum I M 𝒰)) :
+    haveI := hc.t2Space_thickened
+    (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).boundary S =
+      thickened.param (Jfam := Jfam) (β := β) (S.map (Function.Embedding.subtype _)) ⁻¹' {0, 1} :=
+  (rfl)
+
+end AtlasWithBoundary
 
 /-! ### The orientation data -/
 
