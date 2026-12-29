@@ -36,7 +36,6 @@ stalks of `𝓛_I`.
 
 All in the namespace `TauCeti.ImplicitAtlasWithBoundary`:
 
-* `iSup_footprintOpens`: the footprints, as opens of `X`, cover `X`.
 * `bijective_smul_germ_virtualOrientationSheafFootprintSection`: if `t` freely generates the
   stalks of `𝓛_I`, the section of `𝔬_X` over `V_I` attached to `t` freely generates the stalks of
   `𝔬_X` at the points of `V_I`.
@@ -73,11 +72,6 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
-/-- The footprints `V_I`, as opens of `X`, cover `X`. -/
-theorem iSup_footprintOpens :
-    ⨆ I, (⟨𝒜.footprint I, 𝒜.isOpen_footprint I⟩ : Opens (TopCat.of X)) = ⊤ :=
-  SetLike.coe_injective <| by simpa using 𝒜.iUnion_footprint
 
 variable (k : Type w) [CommRing k]
 
@@ -136,7 +130,7 @@ restriction to `W` of the section over `V_I` attached to `t I`
 noncomputable def virtualOrientationSheafIsoOfChartSection :
     (constantSheaf (Opens.grothendieckTopology (TopCat.of X)) (ModuleCat.{w} k)).obj
         (ModuleCat.of k k) ≅ 𝒜.virtualOrientationSheaf k :=
-  Sheaf.constantSheafIsoOfIsCompatible 𝒜.iSup_footprintOpens
+  Sheaf.constantSheafIsoOfIsCompatible 𝒜.toCore.iSup_footprint_eq_top
     (s := fun I ↦ 𝒜.virtualOrientationSheafFootprintSection k I (t I))
     (fun I J ↦ 𝒜.map_virtualOrientationSheafFootprintSection_inf_eq k t ht I J)
     (fun I _ hx ↦
