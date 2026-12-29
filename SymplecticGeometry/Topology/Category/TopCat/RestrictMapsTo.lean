@@ -82,10 +82,11 @@ lemma restrictMapsTo_comp_ofHom_subtypeVal (f : Y ⟶ X) {A : Set X} {B : Set Y}
   (rfl)
 
 /-- The restriction of the identity from `B` to `A ⊇ B` is the inclusion of `B` into `A`. -/
+-- The hypothesis is the `Set.MapsTo` of the left-hand side, so that `simp` can fill it in; it is
+-- `B ⊆ A` once `𝟙 X` is unfolded.
 @[simp]
-lemma restrictMapsTo_id {A B : Set X} (h : B ⊆ A) :
-    restrictMapsTo (𝟙 X) (A := A) (B := B) (fun _ hx ↦ h hx) =
-      ofHom (ContinuousMap.inclusion h) :=
+lemma restrictMapsTo_id {A B : Set X} (h : Set.MapsTo (𝟙 X) B A) :
+    restrictMapsTo (𝟙 X) h = ofHom (ContinuousMap.inclusion h) :=
   (rfl)
 
 /-- The restriction of a composite `f ≫ g` is the restriction of `f` followed by that of `g`. -/
