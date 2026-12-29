@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs
+public import TauCeti.Topology.ImplicitAtlas.Shrinking
 import SymplecticGeometry.Topology.Maps.Embedding
 
 /-!

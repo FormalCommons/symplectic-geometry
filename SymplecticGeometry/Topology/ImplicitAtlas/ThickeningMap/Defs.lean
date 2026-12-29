@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Topology.ImplicitAtlas.Shrinking
+public import TauCeti.Topology.ImplicitAtlas.Basic
 
 /-!
 # Maps of thickenings of implicit atlases: the structure
