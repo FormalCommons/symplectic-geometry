@@ -61,14 +61,6 @@ section Preadditive
 
 variable [Preadditive C]
 
-/-- The chain of a simplex of the subcomplex vanishes in relative chains. -/
-@[reassoc (attr := simp)]
-lemma ιChainComplex_hom_app_comp_chainComplexπ_f {n : ℕ} (v : Q.left _⦋n⦌) :
-    Q.right.ιChainComplex (R := R) (Q.hom.app (F := Q.left) (G := Q.right) _ v) ≫
-      (Q.chainComplexπ R).f n = 0 := by
-  rw [← SSet.ι_chainComplexMap_f Q.left Q.right Q.hom R v, Category.assoc,
-    chainComplex_condition_f, comp_zero]
-
 variable {Q} {n : ℕ} (s : Q.right _⦋n + 1⦌) (t : Fin (n + 2) → Q.left _⦋n⦌)
   (ht : ∀ i, Q.right.δ i s = Q.hom.app _ (t i))
 
@@ -80,7 +72,7 @@ lemma relClass_cycle :
   rw [Category.assoc, (Q.chainComplexπ R).comm, ← Category.assoc, SSet.ιChainComplex_d,
     Preadditive.sum_comp]
   refine Finset.sum_eq_zero fun i _ ↦ ?_
-  rw [ht, Preadditive.zsmul_comp, ιChainComplex_hom_app_comp_chainComplexπ_f, smul_zero]
+  rw [ht, Preadditive.zsmul_comp, ιChainComplex_hom_app_comp_chainComplexπ, smul_zero]
 
 include ht in
 /-- The alternating sum of the faces of a simplex, read in the subcomplex, is carried to the
@@ -144,8 +136,7 @@ lemma relClass_homologyMap {Q' : SSetPair.{w}} (f : Q ⟶ Q') :
     HomologicalComplex.homologyπ_naturality, ← Category.assoc,
     HomologicalComplex.liftCycles_comp_cyclesMap]
   congr 2
-  rw [Category.assoc, ← HomologicalComplex.comp_f, ← chainComplexπ_naturality,
-    HomologicalComplex.comp_f, ← Category.assoc, SSet.ι_chainComplexMap_f]
+  rw [Category.assoc, ιChainComplex_chainComplexπ_f_chainComplexMap_f]
 
 /-- In degree one, the relative class of a `1`-simplex is Tau Ceti's `SSetPair.relClass₁`; the
 face `δ 0` is the last vertex and `δ 1` the first. -/
