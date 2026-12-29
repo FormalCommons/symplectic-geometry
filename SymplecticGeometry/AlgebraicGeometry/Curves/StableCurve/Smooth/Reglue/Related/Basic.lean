@@ -239,7 +239,7 @@ theorem reglueMove_eq_of_regluePlumbingRel_of_ne_zero (hC : C.IsStable)
     (hm : C.reglueMoveCrossRatios hz y Z σ τ x w ∈ moduliSet (Option (K ⊕ M))) :
     C.reglueMove hC y Z σ τ x v w = C.reglueMove hC y Z σ τ x v' w' := by
   obtain ⟨h1, h1', -, -, h, -⟩ := hr
-  have hz' := (C.marking.finite_specialPoints v').infinite_compl.nonempty.some_mem
+  have hz' := (C.marking.nonempty_compl_specialPoints v').some_mem
   have hc := C.reglueMoveCrossRatios_eq_of_branch hv hv' hz hz' y Z σ τ x hτ hZ hZ' h1 h1' h
   rw [C.reglueMove_eq_mkD hC hz hn, C.reglueMove_eq_mkD hC hz' hn', Subtype.mkD_of_pos hm,
     Subtype.mkD_of_pos (hc ▸ hm)]

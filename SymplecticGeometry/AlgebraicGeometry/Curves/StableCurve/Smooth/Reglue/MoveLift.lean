@@ -238,7 +238,7 @@ theorem exists_isOpen_contMDiffOn_reglueMoveLift [Fact (3 ≤ Fintype.card (K �
   obtain ⟨U, hUsub, hUo, hU₀⟩ := mem_nhds_iff.1 H
   refine ⟨U, hUo, hU₀, ?_⟩
   intro σ τ d v q₀ hq₀
-  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
   -- On the set, the lift has the cross ratios `reglueMoveCrossRatios` and lies over `reglueBase`.
   refine C.contMDiffWithinAt_reglueMoveLift y hz hq₀ (fun q hq ↦ ?_) (fun q hq ↦ ?_)
     (hUsub hq₀.1).2.2.2

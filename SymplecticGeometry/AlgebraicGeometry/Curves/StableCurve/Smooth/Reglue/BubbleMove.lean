@@ -232,7 +232,7 @@ theorem eventually_reglueMove_ne_of_isAtStayingNode [DecidableEq K] [DecidableEq
     C.eventually_forall_coe_reglueMove_of_mem_regluePlumbedDomain y hy hZ hC hdet hyC
       hD.branchCoordsSeparated]
     with p hb hbm hne hcoe v e he hτe w hw hd v' w' hw' hwP hn h
-  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v').infinite_compl.nonempty
+  obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v'
   refine hne e hτe hz hwP hn ?_
   rw [← hcoe v' w' hw' hwP hn z hz, ← h, hb v e he hτe w hw hd,
     Subtype.coe_mkD_of_pos (hbm e.1)]

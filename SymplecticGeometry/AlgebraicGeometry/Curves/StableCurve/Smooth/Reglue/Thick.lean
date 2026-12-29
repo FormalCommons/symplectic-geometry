@@ -161,7 +161,7 @@ theorem reglueMove_eq_mkD_bubbleNode (hC : C.IsStable) {f : C.Flag} {s : Bool}
       · subst hes
         exact mt hd.2 h₀
       · exact hn e he hes
-    obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+    obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
     rw [C.reglueMove_eq_mkD hC hz hns,
       C.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode hv hz y hdet σ τ x h₀ h₁]
 
