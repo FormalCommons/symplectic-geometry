@@ -228,6 +228,22 @@ theorem prismι₁_base_iso (i : (simplicialPL hE).base.ι) :
     (Hom.base (prismι₁ hE)).iso i = 𝟙 (PLCell.simplex.{0} i.1.down) :=
   (rfl)
 
+/-- The inverses of the isomorphisms of cells of the end of the prism at `0` fix every point. -/
+-- A pre-lemma, as `inv_simplicialToSimplicialPLBase_iso_apply`: after the rewrite by
+-- `prismι₀_base_iso`, `IsIso.inv_id` no longer matches.
+@[simp↓]
+theorem inv_prismι₀_base_iso_apply (i : (simplicialPL hE).base.ι)
+    (n : (simplicialPL hE).base.cell i) : inv ((Hom.base (prismι₀ hE)).iso i) n = n :=
+  PLCell.inv_id_apply _ n
+
+/-- The inverses of the isomorphisms of cells of the end of the prism at `1` fix every point. -/
+-- A pre-lemma, as `inv_simplicialToSimplicialPLBase_iso_apply`: after the rewrite by
+-- `prismι₁_base_iso`, `IsIso.inv_id` no longer matches.
+@[simp↓]
+theorem inv_prismι₁_base_iso_apply (i : (simplicialPL hE).base.ι)
+    (n : (simplicialPL hE).base.cell i) : inv ((Hom.base (prismι₁ hE)).iso i) n = n :=
+  PLCell.inv_id_apply _ n
+
 /-! ### Both ends at once -/
 
 /-- The map `E × Bool → E × unitInterval` that sends `(x, false)` to `(x, 0)` and `(x, true)` to

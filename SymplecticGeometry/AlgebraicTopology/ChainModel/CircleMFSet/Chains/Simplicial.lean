@@ -350,11 +350,12 @@ theorem chainsMap_comp_simplicialChainsIso_hom (f : C(X, X'))
 
 variable (X)
 
-omit [ContinuousSMul Circle X] in
 /-- The orbit map of the image of an equivariant map `σ` of `simplicial hE` under
 `CircleMFSet.simplicialToSimplicialPL hE` is the orbit map of `σ`: the morphism keeps the cell,
 the space and the orbit of every point. -/
-theorem orbitMap_pushforward_simplicialToSimplicialPL (i : (simplicial hE).base.ι)
+-- Unlike the rest of this file, this holds for `X` in any universe.
+theorem orbitMap_pushforward_simplicialToSimplicialPL {X : Type*} [TopologicalSpace X]
+    [MulAction Circle X] (i : (simplicial hE).base.ι)
     (σ : (simplicial hE).EquivariantCellMap X i) :
     EquivariantCellMap.orbitMap (Y := simplicialPL hE)
         (σ.pushforward (simplicialToSimplicialPL hE)) =

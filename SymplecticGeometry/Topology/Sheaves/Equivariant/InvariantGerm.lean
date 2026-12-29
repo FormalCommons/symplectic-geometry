@@ -62,6 +62,8 @@ sections maps onto `F` on stalks.
   of an invariant section.
 * `SymplecticGeometry.EquivariantStructure.stalkAction_germ_of_mem_invariantSubmodule`: the germ of
   an invariant section is fixed by the stabilizer.
+* `SymplecticGeometry.EquivariantStructure.stalkAction_eq_id_of_span_germ_eq_top`: so the
+  stabilizer acts by the identity on a stalk that the germ of an invariant section spans.
 * `SymplecticGeometry.EquivariantStructure.exists_mem_invariantSubmodule_germ_eq_of_stalkAction`:
   every germ fixed by the stabilizer is the germ of an invariant section.
 * `SymplecticGeometry.EquivariantStructure.exists_mem_invariantSubmodule_germ_eq`: every germ at
@@ -137,6 +139,17 @@ theorem stalkAction_germ_of_mem_invariantSubmodule {g : K} {y : Y} (hg : ρ g y 
         rw [← ConcreteCategory.comp_apply, germ_stalkAction, ConcreteCategory.comp_apply,
           translate_apply]
     _ = F.presheaf.germ _ y hy s := by rw [(e.mem_invariantSubmodule_iff p hp V s).1 hs g]
+
+/-- If the germ at `y` of an invariant section spans the stalk at `y`, then every element of the
+stabilizer of `y` acts by the identity on that stalk. -/
+theorem stalkAction_eq_id_of_span_germ_eq_top {g : K} {y : Y} (hg : ρ g y = y)
+    {V : Opens Y'} (hy : y ∈ (Opens.map p).obj V) {s : F.obj.obj (op ((Opens.map p).obj V))}
+    (hs : s ∈ e.invariantSubmodule p hp V) (hspan : (k ∙ F.presheaf.germ _ y hy s) = ⊤) :
+    e.stalkAction hg = 𝟙 _ := by
+  refine ModuleCat.hom_ext (LinearMap.ext_on hspan ?_)
+  rintro _ rfl
+  rw [ModuleCat.hom_id, LinearMap.id_apply]
+  exact e.stalkAction_germ_of_mem_invariantSubmodule p hp hg hy hs
 
 /-- Let `K` be finite and `y` a point of `p⁻¹ V`. A section `s` of `F` over `p⁻¹ V` that the
 stabilizer of `y` fixes, and whose translates by the elements outside the stabilizer have germ

@@ -109,15 +109,11 @@ theorem reglueBubbleCrossRatios_snocNone_eq_projDiv (f : C.Flag) {u : C.V}
             (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
               !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) fun o ↦ o.elim (τ f) τ)
           (fun o ↦ o.elim ![1, 1] (C.reglueMarks y x)) (some u) t.snocNone) := by
+  rw [reglueBubbleCrossRatios_def, branchCrossRatios_eq_projDiv]
   -- The quadruple is computed on `some u`: the marks of `t` project onto it at distinct points.
-  have hu : some u = (C.bubbleNode f).crossRatioComponent t.snocNone := by
-    refine (C.bubbleNode f).eq_crossRatioComponent_iff.2 ?_
-    simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
-      Function.Embedding.snocNone_two, pointToward_bubbleNode_some_some] using
-      Fin.injective_three_iff.1 ht
-  rw [reglueBubbleCrossRatios_def, branchCrossRatios_def]
-  beta_reduce
-  rw [← hu]
+  simpa only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
+    Function.Embedding.snocNone_two, pointToward_bubbleNode_some_some] using
+    Fin.injective_three_iff.1 ht
 
 /-- **At a staying node, a quadruple across the node has cross ratio `∞`.** Let `e` be a branch
 whose node stays (`τ e.1 = 0`), and let three labels `t` have marks that project onto the target

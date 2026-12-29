@@ -81,14 +81,14 @@ a curve. It ends with the example `Circle` in `ℂˣ`.
   imaginary part of `B`-length at most `K` grows at most like `K * t`.
 * `SymplecticGeometry.LieComplexification.circle_cplx_apply`,
   `SymplecticGeometry.LieComplexification.re_circle_lieMap`,
-  `SymplecticGeometry.LieComplexification.circle_lieMap_circleLieGenerator`,
+  `SymplecticGeometry.LieComplexification.circle_lieMap_circleGroupLieAlgebraGenerator`,
   `SymplecticGeometry.LieComplexification.coe_circle_polar_apply`,
-  `SymplecticGeometry.LieComplexification.coe_circle_polar_smul_circleLieGenerator`: for
+  `SymplecticGeometry.LieComplexification.coe_circle_polar_smul_circleGroupLieAlgebraGenerator`: for
   `circle`, `cplx` is multiplication by `i`, the Lie algebra of `Circle` goes to `i ℝ`, with
-  `circleLieGenerator` going to `i`, and `polar (ξ, u) = Complex.exp (i ξ) * u`, so that
-  `polar (t • circleLieGenerator, u) = exp (-t) * u`. They read the Lie algebras of `ℂˣ` and
-  `Circle` in `ℂ` through Tau Ceti's `groupLieAlgebraEquivModelVectorSpace`, and `polar_apply`
-  takes its argument in the Lie algebra, so that `rw` and `simp` chain them.
+  `TauCeti.circleGroupLieAlgebraGenerator` going to `i`, and `polar (ξ, u) = Complex.exp (i ξ) * u`,
+  so that `polar (t • circleGroupLieAlgebraGenerator, u) = exp (-t) * u`. They read the Lie
+  algebras of `ℂˣ` and `Circle` in `ℂ` through Tau Ceti's `groupLieAlgebraEquivModelVectorSpace`,
+  and `polar_apply` takes its argument in the Lie algebra, so that `rw` and `simp` chain them.
 
 The conjugation formula combines Tau Ceti's `TauCeti.Lie.conj_mulInvariantExp`, the naturality of
 `Ad` along `toHom`, and the field `cplx_tangentAd_toHom`: `cplx` commutes with `Ad (toHom u)`.
@@ -108,7 +108,7 @@ dimensions, by Tau Ceti's `TauCeti.IsTotallyReal.isMaximalTotallyReal`. The Lie 
 `Circle` is read in `ℂ` through the derivative at `1` of the inclusion `Circle → ℂ`, which Tau Ceti
 studies in `TauCeti/Geometry/Lie/FundamentalVectorField/Circle.lean`: its image is purely
 imaginary (`TauCeti.re_mvfderiv_coe_circle`), equal to `r • i` for the coordinate `r` of `ξ` along
-`circleLieGenerator`, given by Tau Ceti's `TauCeti.circleGroupLieAlgebraEquiv`
+`TauCeti.circleGroupLieAlgebraGenerator`, given by Tau Ceti's `TauCeti.circleGroupLieAlgebraEquiv`
 (`SymplecticGeometry.mvfderiv_coe_circle_eq_circleGroupLieAlgebraEquiv_smul_I`, from Tau Ceti's
 `TauCeti.mvfderiv_coe_circle_eq_smul_I`). That it sends the generator to `i` is Tau Ceti's
 `TauCeti.mvfderiv_coe_mfderiv_circleExp`, in `TauCeti/Geometry/Manifold/Instances/Sphere.lean`.
@@ -500,9 +500,11 @@ private theorem re_lieHomC (ξ : EuclideanSpace ℝ (Fin 1)) : (lieHomC ξ).re =
   (congrArg Complex.re (lieHomC_apply ξ)).trans (re_mvfderiv_coe_circle ξ)
 
 /-- The Lie algebra map of the inclusion of `Circle` sends the generator to `i`. -/
-private theorem lieHomC_circleLieGenerator : lieHomC circleLieGenerator = I :=
+private theorem lieHomC_circleGroupLieAlgebraGenerator : lieHomC circleGroupLieAlgebraGenerator =
+    I :=
   (lieHomC_apply _).trans <|
-    (congrArg (mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1) circleLieGenerator_def).trans
+    (congrArg (mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1)
+        circleGroupLieAlgebraGenerator_eq_mfderiv).trans
       mvfderiv_coe_mfderiv_circleExp
 
 private theorem lieHomC_injective : Injective lieHomC :=
@@ -547,8 +549,9 @@ private theorem isMaximalTotallyReal_range_lieHom :
 structure of the complex manifold `ℂˣ` at `1`, which is multiplication by `i`
 (`circle_cplx_apply`), and the polar decomposition `(ξ, u) ↦ exp (i ξ) * u`, where the
 exponential is `Complex.exp` (`coe_circle_polar_apply`). It is `Circle.polarDiffeo` after the
-rescaling of the Lie algebra of `Circle` that sends `t • circleLieGenerator` to `-t`, so that
-`polar (t • circleLieGenerator, u) = exp (-t) * u` (`coe_circle_polar_smul_circleLieGenerator`). -/
+rescaling of the Lie algebra of `Circle` that sends `t • TauCeti.circleGroupLieAlgebraGenerator` to
+`-t`, so that `polar (t • TauCeti.circleGroupLieAlgebraGenerator, u) = exp (-t) * u`
+(`coe_circle_polar_smul_circleGroupLieAlgebraGenerator`). -/
 def circle : LieComplexification (𝓡 1) Circle 𝓘(ℝ, ℂ) ℂˣ where
   toHom := Circle.contMDiffToUnits
   toHom_injective := Circle.injective_contMDiffToUnits
@@ -599,13 +602,13 @@ theorem re_circle_lieMap (ξ : GroupLieAlgebra (𝓡 1) Circle) :
   rw [lieMap_def, circle_toHom]
   exact re_lieHomC ξ
 
-/-- The Lie algebra map of the complexification `circle` sends the generator `circleLieGenerator`
-of the Lie algebra of `Circle` to `i`, read in `ℂ`. -/
+/-- The Lie algebra map of the complexification `circle` sends the generator
+`TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle` to `i`, read in `ℂ`. -/
 @[simp]
-theorem circle_lieMap_circleLieGenerator :
-    groupLieAlgebraEquivModelVectorSpace (circle.lieMap circleLieGenerator) = I := by
+theorem circle_lieMap_circleGroupLieAlgebraGenerator :
+    groupLieAlgebraEquivModelVectorSpace (circle.lieMap circleGroupLieAlgebraGenerator) = I := by
   rw [lieMap_def, circle_toHom]
-  exact lieHomC_circleLieGenerator
+  exact lieHomC_circleGroupLieAlgebraGenerator
 
 /-- The polar decomposition of the complexification `circle`, with the exponential of `ℂˣ`
 written as `Complex.exp`: `polar (ξ, u) = exp (i ξ) * u`, with `ξ` read in `ℂ` through
@@ -617,10 +620,11 @@ theorem coe_circle_polar_apply (ξ : GroupLieAlgebra (𝓡 1) Circle) (u : Circl
     circle_toHom, Circle.coe_contMDiffToUnits_apply]
 
 /-- The polar decomposition of the complexification `circle` in the coordinate of
-`circleLieGenerator`: `polar (t • circleLieGenerator, u) = exp (-t) * u`. -/
-theorem coe_circle_polar_smul_circleLieGenerator (t : ℝ) (u : Circle) :
-    (circle.polar (t • circleLieGenerator, u) : ℂ) = Complex.exp (-t) * u := by
-  rw [coe_circle_polar_apply, map_smul, map_smul, circle_lieMap_circleLieGenerator,
+`TauCeti.circleGroupLieAlgebraGenerator`: `polar (t • TauCeti.circleGroupLieAlgebraGenerator, u) =
+exp (-t) * u`. -/
+theorem coe_circle_polar_smul_circleGroupLieAlgebraGenerator (t : ℝ) (u : Circle) :
+    (circle.polar (t • circleGroupLieAlgebraGenerator, u) : ℂ) = Complex.exp (-t) * u := by
+  rw [coe_circle_polar_apply, map_smul, map_smul, circle_lieMap_circleGroupLieAlgebraGenerator,
     Complex.real_smul, mul_left_comm, I_mul_I, mul_neg_one]
 
 end SymplecticGeometry.LieComplexification

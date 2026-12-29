@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.GluedNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.StayingNode
 import SymplecticGeometry.Data.Subtype
@@ -25,7 +26,10 @@ homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing 
 `StableMap/GluingChart.lean`, read through the matrices `Ẑ e`. The relation is symmetric
 (`TreeCurve.regluePlumbingRel_rev_iff`). A point `w` in the neck of a glued branch, with
 `‖τ e.1‖ < ‖u‖` and `‖u‖ ^ 2 < ‖τ e.1‖`, is related to the point of `v'` with `u' = τ e.1 / u`
-(`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`).
+(`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`). So a point of the plumbed domain
+`TreeCurve.regluePlumbedDomain` outside the thick domain `TreeCurve.reglueThickDomain` is related
+to a point of a neighbouring component at a glued node
+(`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`).
 
 Related points have the same regluing with an extra point `TreeCurve.reglueMove`:
 
@@ -59,6 +63,8 @@ hold near `((0, 0), x₀)`, and `TreeCurve.eventually_reglueMove_eq_of_regluePlu
 
 ## Main results
 
+* `TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`: a point of the plumbed domain
+  outside the thick domain is related to a point of a neighbouring component at a glued node.
 * `TreeCurve.reglueMove_eq_of_regluePlumbingRel_of_ne_zero`: points related at a glued node have
   the same regluing with an extra point, where its cross ratios lie in `moduliSet`.
 * `TreeCurve.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero`: near `((0, 0), x₀)`,
@@ -84,23 +90,20 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 /-- **The plumbing relation at the node of a branch**, in the coordinates of the regluing. For a
 branch `e`, with `a = C.branchCoord Z σ e w` and
 `a' = C.branchCoord Z σ e.rev w'`, the coordinates `w` on the component of
-`e` and `w'` on the component of `e.rev` are related when `a 1 ≠ 0`, `a' 1 ≠ 0`, and
-`u = a 0 / a 1` and `u' = a' 0 / a' 1` satisfy `‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with
-`u = 0` and `u' = 0` when `τ e.1 = 0`. -/
+`e` and `w'` on the component of `e.rev` are related when `a 1 ≠ 0`, `a' 1 ≠ 0`, and the affine
+coordinates `u = a 0 / a 1` and `u' = a' 0 / a' 1` (`TreeCurve.branchAffineCoord`) satisfy
+`‖u‖ < 1`, `‖u'‖ < 1` and `u * u' = τ e.1`, with `u = 0` and `u' = 0` when `τ e.1 = 0`. -/
 def RegluePlumbingRel (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (e : (serreGraph C.data).E)
     (w w' : Fin 2 → ℂ) : Prop :=
   C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
-    ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
-    ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-      C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
-    C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
-      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
+    ‖C.branchAffineCoord Z σ e w‖ < 1 ∧
+    ‖C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w'‖ < 1 ∧
+    C.branchAffineCoord Z σ e w *
+      C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = τ e.1 ∧
     (τ e.1 = 0 →
-      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0)
+      C.branchAffineCoord Z σ e w = 0 ∧
+        C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = 0)
 
 /-- The definition of the plumbing relation at the node of a branch. -/
 theorem regluePlumbingRel_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
@@ -109,16 +112,13 @@ theorem regluePlumbingRel_iff {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin
     C.RegluePlumbingRel Z σ τ e w w' ↔
       C.branchCoord Z σ e w 1 ≠ 0 ∧
       C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0 ∧
-      ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ < 1 ∧
-      ‖C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1‖ < 1 ∧
-      C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
-        (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1 ∧
+      ‖C.branchAffineCoord Z σ e w‖ < 1 ∧
+      ‖C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w'‖ < 1 ∧
+      C.branchAffineCoord Z σ e w *
+        C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = τ e.1 ∧
       (τ e.1 = 0 →
-        C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0 ∧
-          C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-            C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 = 0) :=
+        C.branchAffineCoord Z σ e w = 0 ∧
+          C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = 0) :=
   Iff.rfl
 
 /-- **The plumbing relation is symmetric**: `w` and `w'` are related at the node of `e` exactly
@@ -151,10 +151,11 @@ theorem regluePlumbingRel_mulVec_vecCons_div
     (hT : ‖C.branchCoord Z σ e w 0‖ ^ 2 < ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ ^ 2) :
     C.RegluePlumbingRel Z σ τ e w
       ((Z ((serreGraph C.data).rev e) * !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ
-        ![τ e.1 / (C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1), 1]) := by
+        ![τ e.1 / C.branchAffineCoord Z σ e w, 1]) := by
   -- In the coordinate of `e.rev`, the second point is `det (Z e.rev) • ![τ e.1 / u, 1]`.
-  rw [C.regluePlumbingRel_iff, C.branchCoord_def Z σ ((serreGraph C.data).rev e), mulVec_mulVec,
-    adjugate_mul, smul_mulVec, one_mulVec, det_mul_fin_two_of_one_zero_one]
+  simp only [C.regluePlumbingRel_iff, branchAffineCoord_def]
+  rw [C.branchCoord_def Z σ ((serreGraph C.data).rev e), mulVec_mulVec, adjugate_mul,
+    smul_mulVec, one_mulVec, det_mul_fin_two_of_one_zero_one]
   generalize C.branchCoord Z σ e w = a at hP hT ⊢
   simp only [Pi.smul_apply, smul_eq_mul, cons_val_zero, cons_val_one, cons_val_fin_one,
     mul_one, mul_div_cancel_left₀ _ hZ]
@@ -177,6 +178,28 @@ theorem regluePlumbingRel_mulVec_vecCons_div
     rw [norm_div, div_lt_one (norm_pos_iff.2 hu), norm_div, lt_div_iff₀ hn₁]
     exact hP
 
+/-- **A point in a neck is related to a point of the next component.** Let `‖τ f‖ < 1` for every
+node `f` and let the matrices `Z e` be invertible. If `w` is in the plumbed domain of `(σ, τ)` on
+the component `v` but not in its thick domain, then there are a branch `e` from `v` whose node is
+glued (`τ e.1 ≠ 0`) and a point `w'` of the component of `e.rev` that is related to `w` by the
+plumbing at the node of `e`. -/
+theorem exists_regluePlumbingRel_of_notMem_reglueThickDomain
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
+    {τ : C.Flag → ℂ} {v : C.V} {w : Fin 2 → ℂ} (hτ : ∀ f, ‖τ f‖ < 1)
+    (hdet : ∀ e, (Z e).det ≠ 0) (hwP : w ∈ C.regluePlumbedDomain Z σ τ v)
+    (hwT : w ∉ C.reglueThickDomain Z σ τ v) :
+    ∃ (e : (serreGraph C.data).E) (w' : Fin 2 → ℂ), (serreGraph C.data).src e = v ∧
+      τ e.1 ≠ 0 ∧ C.RegluePlumbingRel Z σ τ e w w' := by
+  -- `w` fails the thick condition at a branch `e` on `v`, whose node is then glued.
+  obtain ⟨e, he, hlt⟩ : ∃ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v ∧
+      ‖C.branchCoord Z σ e w 0‖ ^ 2 < ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ ^ 2 := by
+    simpa [C.mem_reglueThickDomain_iff] using hwT
+  have hτ₀ : τ e.1 ≠ 0 := fun h ↦ by
+    rw [h, norm_zero, zero_mul] at hlt
+    nlinarith [norm_nonneg (C.branchCoord Z σ e w 0)]
+  exact ⟨e, _, (serreGraph_src e).trans he, hτ₀, C.regluePlumbingRel_mulVec_vecCons_div (hτ e.1)
+    (hdet _) (C.mem_regluePlumbedDomain_iff.1 hwP e he hτ₀) hlt⟩
+
 /-- At a branch `e` whose node stays, if `w` and `w'` are related at the node of `e`, then `w` is
 nonzero and the determinant of `w` with the moved flag point `Z e *ᵥ ![σ e, 1]` of `e` vanishes. -/
 theorem ne_zero_and_det_eq_zero_of_regluePlumbingRel
@@ -186,7 +209,15 @@ theorem ne_zero_and_det_eq_zero_of_regluePlumbingRel
     w ≠ 0 ∧ (Matrix.of ![Z e *ᵥ ![σ e, 1], w]).det = 0 := by
   obtain ⟨h1, -, -, -, -, h0⟩ := hr
   refine ⟨fun hw ↦ h1 (by simp [hw]), (C.branchCoord_apply_zero_eq_zero_iff Z σ e w).1 ?_⟩
-  exact (div_eq_zero_iff.1 (h0 hτ).1).resolve_right h1
+  exact (C.branchAffineCoord_eq_zero_iff Z σ e h1).1 (h0 hτ).1
+
+/-- If `w` and `w'` are related by the plumbing at the node of a branch, then `w'` is nonzero. -/
+theorem right_ne_zero_of_regluePlumbingRel
+    {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {e : (serreGraph C.data).E}
+    {w w' : Fin 2 → ℂ} (hr : C.RegluePlumbingRel Z σ τ e w w') : w' ≠ 0 := by
+  rintro rfl
+  exact (C.regluePlumbingRel_iff.1 hr).2.1 (by simp)
 
 variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
 

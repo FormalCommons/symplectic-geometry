@@ -18,14 +18,14 @@ import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.FundThmCalculu
 # Fluxes of truncations
 
 Let `σ` be a closed two-form on a manifold `M` and `φ_t`, `t ∈ [0, 1]`, a diffeotopy all of whose
-maps preserve `σ`, with velocity `X_t`. For `T ∈ [0, 1]` the truncation `Φ.truncate T`
+maps preserve `σ`, with velocity `X_t`. For `T ∈ [0, 1]` the truncation `Φ.initialPart T`
 (`t ↦ φ_{T t}`) runs through `φ` up to time `T`. This file computes the periods of its flux on
 `H₁(M; ℤ)`: on a class `c`, the period is `∫₀ᵀ ⟨[ι_{X_t} σ], c⟩ dt`. In period coordinates, the
 flux of `φ` up to time `T` is thus an integral over `[0, T]` of a continuous function of time.
 
 The flux of the truncation is the class of its Eulerian flux form `∫₀¹ ι_{T X_{T t}} σ dt`
 (Tau Ceti's `TauCeti.Diffeotopy.flux_eq_mk_eulerianFluxForm`, with the velocity of the truncation
-from `TauCeti.Diffeotopy.smoothVelocity_truncate`). Its periods are the time integrals of the
+from `TauCeti.Diffeotopy.smoothVelocity_initialPart`). Its periods are the time integrals of the
 periods of the contractions
 (`SymplecticGeometry.IsSmoothFamily.homologyPeriodHom_eq_intervalIntegral`), and the substitution
 `s = T t` gives the integral over `[0, T]`.
@@ -46,11 +46,11 @@ Ceti: `TauCeti.Diffeotopy.exists_isHamiltonian_homotopicWith_of_flux_eq_zero`,
 
 ## Main results
 
-* `TauCeti.Diffeotopy.homologyPeriod_flux_truncate`: the periods of the flux of the truncation at
+* `TauCeti.Diffeotopy.homologyPeriod_flux_initialPart`: the periods of the flux of the truncation at
   time `T` are the integrals over `[0, T]` of the periods of the contractions `ι_{X_t} σ`.
 * `TauCeti.Diffeotopy.continuous_homologyPeriodHom_interiorₗ_smoothVelocity`: these periods of
   the contractions are continuous in time.
-* `TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_truncate_eq_zero`: a diffeotopy preserving
+* `TauCeti.Diffeotopy.isHamiltonian_of_forall_flux_initialPart_eq_zero`: a diffeotopy preserving
   `σ` all of whose truncations have zero flux is Hamiltonian.
 
 ## References
@@ -75,22 +75,22 @@ variable [J.Boundaryless] [FiniteDimensional ℝ E] [T2Space M]
 closed two-form `σ`, and let `X_t` be its velocity. On a class `c ∈ H₁(M; ℤ)`, the period of the
 flux of the truncation `t ↦ φ_{T t}` is the integral over `[0, T]` of the periods of the
 contractions `ι_{X_t} σ` on `c`. -/
-theorem homologyPeriod_flux_truncate
+theorem homologyPeriod_flux_initialPart
     (hΦ : ∀ t, Φ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ.val) (T : unitInterval)
     (c : ((singularChains ℤ).obj (.of M)).homology 1) :
-    deRhamCohomology.homologyPeriod ((Φ.truncate T).flux σ
+    deRhamCohomology.homologyPeriod ((Φ.initialPart T).flux σ
         (SmoothForm.final_mem_diffeomorphStabilizer
-          (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T))) c =
+          (SmoothForm.timeSlice_initialPart_mem_diffeomorphStabilizer hΦ T))) c =
       ∫ t in (0 : ℝ)..T, homologyPeriodHom (SmoothTwoForm.interiorₗ σ.val
         (Φ.smoothVelocity (projIcc 0 1 zero_le_one t)) : RoughForm J M ℝ 1) c := by
   have hσ := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
-  have hΨ := SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T
+  have hΨ := SmoothForm.timeSlice_initialPart_mem_diffeomorphStabilizer hΦ T
   -- The periods of the contractions of `Φ`, as a function of real time.
   set g : ℝ → ℝ := fun s ↦ homologyPeriodHom (SmoothTwoForm.interiorₗ σ.val
     (Φ.smoothVelocity (projIcc 0 1 zero_le_one s)) : RoughForm J M ℝ 1) c
   -- The integrand of the truncation at time `t` is `T g (T t)`.
   have hstep (t : ℝ) (ht : t ∈ uIcc (0 : ℝ) 1) :
-      homologyPeriodHom (SmoothTwoForm.interiorₗ σ.val ((Φ.truncate T).smoothVelocity
+      homologyPeriodHom (SmoothTwoForm.interiorₗ σ.val ((Φ.initialPart T).smoothVelocity
         (projIcc 0 1 zero_le_one t)) : RoughForm J M ℝ 1) c = T * g (T * t) := by
     rw [uIcc_of_le zero_le_one] at ht
     have hTt : (T * projIcc 0 1 zero_le_one t : unitInterval) =
@@ -98,15 +98,15 @@ theorem homologyPeriod_flux_truncate
       ext
       rw [Set.Icc.coe_mul, projIcc_of_mem _ ht,
         projIcc_of_mem _ (unitInterval.mul_mem T.property ht)]
-    rw [smoothVelocity_truncate, map_smul, Submodule.coe_smul, homologyPeriodHom_smul,
+    rw [smoothVelocity_initialPart, map_smul, Submodule.coe_smul, homologyPeriodHom_smul,
       AddMonoidHom.smul_apply, smul_eq_mul, hTt]
-  rw [(Φ.truncate T).flux_eq_mk_eulerianFluxForm σ hΨ, deRhamCohomology.homologyPeriod_mk,
+  rw [(Φ.initialPart T).flux_eq_mk_eulerianFluxForm σ hΨ, deRhamCohomology.homologyPeriod_mk,
     SymplecticGeometry.IsSmoothFamily.homologyPeriodHom_eq_intervalIntegral
-      (SymplecticGeometry.isSmoothFamily_interiorₗ σ.val (Φ.truncate T).contMDiff_smoothVelocity)
-      ((Φ.truncate T).interiorₗ_smoothVelocity_mem_closedForms hσ hΨ) (a := 0) (b := 1)
+      (SymplecticGeometry.isSmoothFamily_interiorₗ σ.val (Φ.initialPart T).contMDiff_smoothVelocity)
+      ((Φ.initialPart T).interiorₗ_smoothVelocity_mem_closedForms hσ hΨ) (a := 0) (b := 1)
       (continuous_projIcc (h := zero_le_one))
-      (((Φ.truncate T).isSmoothForm_eulerianFluxForm hΨ).of_le (by simp))
-      ((Φ.truncate T).mextDeriv_eulerianFluxForm_eq_zero
+      (((Φ.initialPart T).isSmoothForm_eulerianFluxForm hΨ).of_le (by simp))
+      ((Φ.initialPart T).mextDeriv_eulerianFluxForm_eq_zero
         hσ hΨ)
       -- The two integrals differ only in reading the covectors over `TangentSpace J x` or over
       -- `E`, the model space that the time integral is taken in.
@@ -134,10 +134,10 @@ theorem continuous_homologyPeriodHom_interiorₗ_smoothVelocity
 /-- **The Hamiltonian criterion by truncations.** If every map of the diffeotopy `φ_t` preserves
 the closed two-form `σ`, and the truncation `t ↦ φ_{T t}` has zero flux for every `T ∈ [0, 1]`,
 then `φ_t` is Hamiltonian. -/
-theorem isHamiltonian_of_forall_flux_truncate_eq_zero
+theorem isHamiltonian_of_forall_flux_initialPart_eq_zero
     (hΦ : ∀ t, Φ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ.val)
-    (h : ∀ T, (Φ.truncate T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
-      (SmoothForm.timeSlice_truncate_mem_diffeomorphStabilizer hΦ T)) = 0) :
+    (h : ∀ T, (Φ.initialPart T).flux σ (SmoothForm.final_mem_diffeomorphStabilizer
+      (SmoothForm.timeSlice_initialPart_mem_diffeomorphStabilizer hΦ T)) = 0) :
     Φ.IsHamiltonian σ.val := by
   have hσ := SmoothForm.mem_closedForms_iff_isClosed.1 σ.property
   have hX := Φ.interiorₗ_smoothVelocity_mem_closedForms hσ hΦ
@@ -151,7 +151,7 @@ theorem isHamiltonian_of_forall_flux_truncate_eq_zero
   -- Its integrals over the intervals `[0, s]`, `s ∈ [0, 1]`, vanish, so it vanishes on `[0, 1]`.
   have hzero := hg.continuousOn.eqOn_zero_of_forall_intervalIntegral_eq_zero zero_lt_one
     fun s hs ↦ by
-      have := homologyPeriod_flux_truncate hΦ ⟨s, hs⟩ c
+      have := homologyPeriod_flux_initialPart hΦ ⟨s, hs⟩ c
       rw [h, map_zero, _root_.zero_apply] at this
       exact this.symm
   simpa only [g, projIcc_val, Pi.zero_apply, _root_.zero_apply] using hzero t.property

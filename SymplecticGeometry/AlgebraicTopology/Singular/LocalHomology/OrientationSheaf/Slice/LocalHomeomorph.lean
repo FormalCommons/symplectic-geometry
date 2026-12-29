@@ -63,15 +63,21 @@ says that `f_C^*` of the slice isomorphism
 of orientation sheaves along `f_C`, is the slice isomorphism of `ν ∘ f` after the twist is moved
 past `f_C^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), the pullbacks along the two factorizations
 `C' → C → T` and `C' → T' → T` are identified (Tau Ceti's `TopCat.Sheaf.pullbackCompIsoOfEq`) and
-the comparison of orientation sheaves along `f` is applied. Its proof follows that of
+the comparison of orientation sheaves along `f` is applied. It is a case of
+`pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv`, which holds for any
+local homeomorphism `φ` between the slices of two normal coordinates, charted on the same `H'`,
+and any morphism `α` of sheaves from `φ^*` of the pullback of the first orientation sheaf to the
+pullback of the second, whose stalk maps relate the two stalk isomorphisms; for `f_C`, `α` is the
+identification of the pullbacks followed by the comparison along `f`, and its stalk maps relate
+them by the stalk form above. `Slice/OpenSubslice.lean` uses it too. Its proof follows that of
 `sheafCompose_map_pullbackPushforwardBaseChange_comp_sliceOrientationSheafIso_hom`
 (`Slice/Transport.lean`): both sides are morphisms into an orientation sheaf, so
 `SymplecticGeometry.orientationSheaf_hom_ext` reduces it to the stalks at interior points, where
 `IsNormalCoordinate.stalkFunctor_map_sliceOrientationSheafIso_hom` reads both slice isomorphisms
 through the stalk isomorphisms,
 `TopCat.Sheaf.stalkCompIso_ihom_pullbackSheafComposeIso_hom_stalkPullbackIso_hom_apply` reads a
-germ moved past `f_C^*` as a linear map, and the stalk form above compares them
-(`Module.Invertible.linearMapEquivOfEquivTensor_comp`).
+germ moved past `φ^*` and twisted by `α` as a linear map, and the hypothesis on the stalk maps of
+`α` compares them (`Module.Invertible.linearMapEquivOfEquivTensor_comp`).
 
 `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph'`
 reads the same equation on a space `C''` charted with corners, through a local homeomorphism
@@ -544,118 +550,104 @@ private theorem stalkFunctor_map_pullbackCompIsoOfEq_comp_orientationSheafPullba
   -- of writing one point, is `eqToHom` of a proof by `rfl`, so it is the identity
   exact whisker_eq _ (Category.id_comp _)
 
-/-- The first path on stalks: at `x ∈ C'` with `f_C x` in the manifold interior of `C`, a germ
-`s` of `Hom(Λ, i^* (orientationSheaf k T I))` at `f_C x`, carried to `f_C^*` of it, goes under
-`f_C^*` of `sliceOrientationSheafIso` of `ν` followed by the comparison along `f_C` to the image,
-under `TopCat.Sheaf.stalkPullbackIso` and the stalk map of that comparison, of the element that
-`orientationSheafStalkEquiv` of `ν` at `f_C x` attaches to the linear map of `s`. -/
-private theorem stalkFunctor_map_pullback_map_sliceOrientationSheafIso_comp_apply
-    {f : C(T', T)} (hf : IsLocalHomeomorph f) (h' : IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C))
-    (x : f ⁻¹' C) (hxC0 : letI := h.chartedSpace; f.restrictPreimage C x ∈ I'.interior C)
-    (s : ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).obj
-      (f.restrictPreimage C x))) :
+/-- **The slice isomorphisms of sheaves along a local homeomorphism of slices, from their stalks.**
+Let `ν'` be a normal coordinate of a slice `C' ⊆ T'`, with the same `F` and slice model as `ν`,
+and let `φ : C' → C` be a local homeomorphism. Write `i : C → T` and `i' : C' → T'` for the
+inclusions and `Hom(Λ, -)` for the twist by `Λ = k ⊗ o_F`, and let
+`α : φ^* i^* (orientationSheaf k T I) ⟶ i'^* (orientationSheaf k T' I₀)` be a morphism of
+sheaves. Read the stalk map of `α` at `x ∈ C'` as a linear map from the stalk of the orientation
+sheaf of `T` at `φ x` to that of `T'` at `x`, through `TopCat.Sheaf.stalkPullbackIso`. Suppose
+that at each `x` in the manifold interiors of `T'` and of `C'`, the stalk isomorphism
+`orientationSheafStalkEquiv` of `ν'` at `x`, after this map, is that of `ν` at `φ x` followed by
+the identity on `k ⊗ o_F` tensored with the stalk map of
+`orientationSheafPullbackIsoOfIsLocalHomeomorph` for `φ`. Then two morphisms
+`φ^* Hom(Λ, i^* (orientationSheaf k T I)) ⟶ orientationSheaf k C' I'` agree:
+
+* `φ^*` of `sliceOrientationSheafIso` of `ν`, then the comparison
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph` along `φ`;
+* the twist moved past `φ^*` (`TopCat.Sheaf.pullbackSheafComposeIso`), then the twist of `α`,
+  and then `sliceOrientationSheafIso` of `ν'`. -/
+theorem pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv
+    {ν' : T' → F} {C' : Set T'} (h' : IsNormalCoordinate I₀ I' ν' C') {φ : C(C', C)}
+    (hφ : IsLocalHomeomorph φ)
+    (α : (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k T I)) ⟶
+      (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C'))).obj
+        (orientationSheaf k T' I₀))
+    (hα : letI := h.chartedSpace
+      letI := h'.chartedSpace
+      ∀ (x : C') (hxT' : (x : T') ∈ I₀.interior T') (hxC' : x ∈ I'.interior C')
+        (hxT : ((TopCat.ofHom φ x : C) : T) ∈ I.interior T) (hxC : TopCat.ofHom φ x ∈ I'.interior C)
+        (s : (orientationSheaf k T I).presheaf.stalk ((TopCat.ofHom φ x : C) : T)),
+        h'.orientationSheafStalkEquiv k x hxT' hxC'
+          (((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I)
+              (TopCat.ofHom φ x)).hom ≫
+            (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ)
+              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+                (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I)) x).hom ≫
+            (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map α.hom ≫
+            (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+              (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' I₀)
+              x).inv).hom s) =
+          LinearMap.lTensor _
+            ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ) (orientationSheaf k C I') x).hom ≫
+              (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') x).map
+                (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom.hom).hom
+            (h.orientationSheafStalkEquiv k (TopCat.ofHom φ x) hxT hxC s)) :
     letI := h.chartedSpace
     letI := h'.chartedSpace
-    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (f.restrictPreimage C))).map
-          (h.sliceOrientationSheafIso k).hom ≫
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (f.restrictPreimage C)
-          (hf.restrictPreimage C)).hom).hom
-      ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (f.restrictPreimage C))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))) x).hom
-        s) =
-      ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (f.restrictPreimage C))
-          (orientationSheaf k C I') x).hom ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' (f.restrictPreimage C)
-            (hf.restrictPreimage C)).hom.hom).hom
-          (Module.Invertible.linearMapEquivOfEquivTensor
-            (h.orientationSheafStalkEquiv k (f.restrictPreimage C x)
-              ((h.mem_interior_iff _).1 hxC0) hxC0)
-            ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-                (X := TopCat.of C) (f.restrictPreimage C x)
-                ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-                  (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-                    (orientationSheaf k T I)).presheaf).hom s ≫
-              (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-                (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I)
-                (f.restrictPreimage C x)).inv).hom) := by
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom φ)).map
+        (h.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom =
+    (TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
+        (TopCat.ofHom φ)).hom.app
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+          (orientationSheaf k T I)) ≫
+      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map α ≫
+      (h'.sliceOrientationSheafIso k).hom := by
   let := h.chartedSpace
   let := h'.chartedSpace
-  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ConcreteCategory.comp_apply,
-    ModuleCat.hom_comp, LinearMap.comp_apply,
-    ← stalkFunctor_map_sliceOrientationSheafIso_hom h k ⟨_, hxC0⟩ s]
-  exact congrArg _ (ConcreteCategory.congr_hom (TopCat.Sheaf.stalkPullbackIso_hom_naturality
-    (TopCat.ofHom (f.restrictPreimage C)) (h.sliceOrientationSheafIso k).hom x) s).symm
-
-omit h in
-/-- The second path on stalks: at `x` in the manifold interior of `C'`, a germ `s` of
-`Hom(Λ, i^* (orientationSheaf k T I))` at `f_C x`, carried to `f_C^*` of it, goes under the second
-path to the element that `orientationSheafStalkEquiv` of `ν ∘ f` at `x` attaches to the linear map
-of `s` followed by the stalk map of the comparison along `f`. -/
-private theorem stalkFunctor_map_pullbackSheafComposeIso_comp_sliceOrientationSheafIso_apply
-    {f : C(T', T)} (hf : IsLocalHomeomorph f) (h' : IsNormalCoordinate I₀ I' (ν ∘ f) (f ⁻¹' C))
-    (x : f ⁻¹' C) (hxC : letI := h'.chartedSpace; x ∈ I'.interior (f ⁻¹' C))
-    (s : ↑(TopCat.Presheaf.stalk (X := TopCat.of C)
-      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-          (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))).obj
-      (f.restrictPreimage C x))) :
-    letI := h'.chartedSpace
-    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
-      ((TopCat.Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-          (TopCat.ofHom (f.restrictPreimage C))).hom.app
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I)) ≫
-        (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).map
-          ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-              (f := TopCat.ofHom (f.restrictPreimage C))
-              (g := TopCat.ofHom (ContinuousMap.subtypeVal C))
-              (h := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) ≫ TopCat.ofHom f)
-              (by ext; rfl)).hom.app (orientationSheaf k T I) ≫
-            (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
-              (f := TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))
-              (g := TopCat.ofHom f) rfl).inv.app (orientationSheaf k T I) ≫
-            (TopCat.Sheaf.pullback (ModuleCat.{w} k)
-              (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)))).map
-              (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I f hf).hom) ≫
-        (h'.sliceOrientationSheafIso k).hom).hom
-      ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (f.restrictPreimage C))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I))) x).hom
-        s) =
-      Module.Invertible.linearMapEquivOfEquivTensor
-        (h'.orientationSheafStalkEquiv k x ((h'.mem_interior_iff _).1 hxC) hxC)
-        (((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom f)
-              (orientationSheaf k T I) (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) x)).hom ≫
-            (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
-              (TopCat.ofHom (ContinuousMap.subtypeVal (f ⁻¹' C)) x)).map
-              (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I f hf).hom.hom).hom ∘ₗ
-          ((TopCat.Presheaf.stalkCompIso (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))
-              (X := TopCat.of C) (f.restrictPreimage C x)
-              ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-                (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-                  (orientationSheaf k T I)).presheaf).hom s ≫
-            (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-              (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I)
-              (f.restrictPreimage C x)).inv).hom) := by
-  let := h'.chartedSpace
-  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ConcreteCategory.comp_apply,
-    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, ConcreteCategory.comp_apply,
-    stalkFunctor_map_sliceOrientationSheafIso_hom h' k ⟨x, hxC⟩]
-  refine congrArg _ (LinearMap.ext fun m ↦ ?_)
-  -- `exact`: both sides are composites in `ModuleCat` evaluated at `m`, which `ModuleCat.hom_comp`
-  -- does not rewrite, since the linear maps of the germs are typed as elements of `(ihom Λ).obj _`
-  exact (congrArg _
+  refine orientationSheaf_hom_ext k C' I' fun y ↦ ?_
+  obtain ⟨x, hxC'⟩ := y
+  have hxC := (hφ.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC'
+  rw [← cancel_epi (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ)
+    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
+      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
+        (orientationSheaf k T I))) x).hom]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  rw [← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc]
+  refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  -- read both slice isomorphisms through their stalk isomorphisms, and compare these by `hα`
+  rw [stalkFunctor_map_sliceOrientationSheafIso_hom h' k ⟨x, hxC'⟩,
+    stalkFunctor_map_sliceOrientationSheafIso_hom h k (⟨(TopCat.ofHom φ) x, hxC⟩ : I'.interior C),
+    ← LinearMap.comp_apply (f := ModuleCat.Hom.hom _), ← ModuleCat.hom_comp]
+  -- compare by `hα`, with the stalk map of `α` typed on the stalk of `T` at `i (φ x)`, as
+  -- `stalkPullbackIso` types it, so that the module structure on its domain is found
+  refine Eq.symm (Eq.trans ?_ (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _
+    (_ : (orientationSheaf k T I).presheaf.stalk
+        (TopCat.ofHom (ContinuousMap.subtypeVal C) (TopCat.ofHom φ x)) →ₗ[k]
+      (orientationSheaf k T' I₀).presheaf.stalk (x : T')) _
+    (hα x ((h'.mem_interior_iff _).1 hxC') hxC' ((h.mem_interior_iff _).1 hxC) hxC) _))
+  congr 1
+  refine LinearMap.ext fun m ↦ ?_
+  refine (congrArg (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' I₀) x).inv.hom
     (TopCat.Sheaf.stalkCompIso_ihom_pullbackSheafComposeIso_hom_stalkPullbackIso_hom_apply _
-      (TopCat.ofHom (f.restrictPreimage C)) _ x s m)).trans (ConcreteCategory.congr_hom
-        (stalkFunctor_map_pullbackCompIsoOfEq_comp_orientationSheafPullbackIso k hf C x) _)
+      (TopCat.ofHom φ) α x s m)).trans ?_
+  -- the right side is a composite of linear maps applied to `m`, where `stalkPullbackIso` of `i`
+  -- meets its inverse
+  exact congrArg (fun y ↦ (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+      (TopCat.ofHom (ContinuousMap.subtypeVal C')) (orientationSheaf k T' I₀) x).inv.hom
+      ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map α.hom
+        ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom φ)
+          ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj (orientationSheaf k T I)) x).hom y)))
+    (Iso.inv_hom_id_apply (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+      (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I)
+      (TopCat.ofHom φ x)) _).symm
 
 /-- **The slice isomorphism of sheaves under a local homeomorphism.** Let `f : T' → T` be a local
 homeomorphism, and let `ν ∘ f` be a normal coordinate of `C' = f⁻¹(C)`. Write `i : C → T` and
@@ -698,22 +690,21 @@ theorem pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOf
       (h'.sliceOrientationSheafIso k).hom := by
   let := h.chartedSpace
   let := h'.chartedSpace
-  refine orientationSheaf_hom_ext k (f ⁻¹' C) I' fun y ↦ ?_
-  obtain ⟨x, hxC⟩ := y
-  have hxT : (x : T') ∈ I₀.interior T' := (h'.mem_interior_iff _).1 hxC
-  have hxC0 := ((hf.restrictPreimage C).mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC
-  rw [← cancel_epi (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-    (TopCat.ofHom (f.restrictPreimage C))
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal C))).obj
-        (orientationSheaf k T I))) x).hom]
-  refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [stalkFunctor_map_pullback_map_sliceOrientationSheafIso_comp_apply h k hf h' x hxC0,
-    stalkFunctor_map_pullbackSheafComposeIso_comp_sliceOrientationSheafIso_apply k hf h' x hxC]
-  apply Eq.symm
-  apply Module.Invertible.linearMapEquivOfEquivTensor_comp
-  exact h.orientationSheafStalkEquiv_isLocalHomeomorph_apply k hf h' x hxT hxC
+  refine h.pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv k h'
+    (φ := f.restrictPreimage C)
+    (hf.restrictPreimage C) _ fun x hxT hxC _ _ s ↦ ?_
+  -- the stalk map of the identifications of pullbacks followed by `i'^*` of the comparison along
+  -- `f` is the stalk map of that comparison
+  have h1 := (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal C)) (orientationSheaf k T I)
+    (TopCat.ofHom (f.restrictPreimage C) x)).hom ≫=
+      stalkFunctor_map_pullbackCompIsoOfEq_comp_orientationSheafPullbackIso k (I₀ := I₀) hf C x
+  rw [Iso.hom_inv_id_assoc] at h1
+  refine (congrArg (h'.orientationSheafStalkEquiv k x hxT hxC) ?_).trans
+    (h.orientationSheafStalkEquiv_isLocalHomeomorph_apply k hf h' x hxT hxC s)
+  rw [h1]
+  -- `exact`: the right side writes the point `i' x` of `T'` as `x`
+  exact ConcreteCategory.comp_apply _ _ _
 
 /-- **The slice isomorphism of sheaves under a local homeomorphism, read on another space.** In
 the setting of
