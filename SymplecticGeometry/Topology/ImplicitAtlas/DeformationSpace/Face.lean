@@ -208,7 +208,7 @@ theorem quasiIso_singularChainComplexMap_deformationSlice (hIJ : I ⊆ J) (hJB :
     exact (val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff _ _).1 h
   -- the inclusion of `D⁺` is an isomorphism on local homology along `Z_K`
   have hq₂ : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap _ hι) N) := by
-    refine (quasiIso_iff _).2 fun n ↦ (quasiIsoAt_iff_isIso_homologyMap _ n).2 ?_
+    refine (TopPair.quasiIso_singularChainComplexMap_iff _ _).2 fun n ↦ ?_
     have h := isIso_localHomologyMap_deformationSpacePos N hIJ hJB
       (𝒜.toCore.isClosed_deformationSupport hK) n
     rw [localHomologyMap_def] at h

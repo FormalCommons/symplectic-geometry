@@ -24,7 +24,8 @@ Over a ring without zero divisors, a vector `w` that is dependent on each of two
 `u` and `v` is zero (`Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero`). In the plane,
 `det (w, u) • v = det (w, v) • u - det (u, v) • w` (`Matrix.det_of_smul_eq_det_of_smul_sub`), so
 over a ring without zero divisors a matrix that kills a nonzero `u` kills every `v` dependent on
-`u` (`Matrix.mulVec_eq_zero_of_det_eq_zero`).
+`u` (`Matrix.mulVec_eq_zero_of_det_eq_zero`), and two vectors dependent on one nonzero `u` are
+dependent (`Matrix.det_of_eq_zero_of_det_eq_zero`).
 -/
 
 public section
@@ -92,6 +93,15 @@ theorem mulVec_eq_zero_of_det_eq_zero [NoZeroDivisors R] {A : Matrix (Fin 2) (Fi
   have h := congrArg (A *ᵥ ·) (det_of_smul_eq_det_of_smul_sub (u := u) (v := v) w)
   simp only [huv, zero_smul, sub_zero, mulVec_smul, hu, smul_zero] at h
   exact (smul_eq_zero.1 h).resolve_left hwu
+
+/-- Over a ring without zero divisors, two vectors `v` and `w` that are both dependent on a
+nonzero vector `u` are dependent: the matrix with rows `v` and `w` has determinant zero. -/
+theorem det_of_eq_zero_of_det_eq_zero [NoZeroDivisors R] {w : Fin 2 → R}
+    (huv : (of ![u, v]).det = 0) (huw : (of ![u, w]).det = 0) (hu : u ≠ 0) :
+    (of ![v, w]).det = 0 := by
+  have h := det_of_smul_eq_det_of_smul_sub (u := v) (v := w) u
+  rw [huv, huw, zero_smul, zero_smul, zero_sub, eq_comm, neg_eq_zero] at h
+  exact (smul_eq_zero.1 h).resolve_right hu
 
 end Matrix
 
