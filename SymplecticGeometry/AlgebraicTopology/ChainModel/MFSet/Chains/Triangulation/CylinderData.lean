@@ -56,7 +56,7 @@ interval and at the end `1` are `SymplecticGeometry.MFSet.cylinderLift_res` and
 ## Main results
 
 * `SymplecticGeometry.MFSet.Family.CylinderData.ext`: cylinder data are equal when their
-  morphisms over the ends and their maps agree.
+  morphisms over the end `1` and their maps agree.
 * `SymplecticGeometry.MFSet.Family.CylinderData.res_atZero_top_heq`: the compatibility at the end
   `0` as a heterogeneous equality.
 * `SymplecticGeometry.MFSet.cellMapFamilyHomOver_triangulationCylinderι₀_app`,
@@ -132,11 +132,14 @@ namespace CylinderData
 variable {F : Family.{u, v} Y} {G : Family.{u, v'} S} {φ : F.HomAlong a G}
   {H : Family.{u, v''} (triangulationCylinder a)}
 
-/-- Two cylinder data of `φ` in `H` are equal when their morphisms over the two ends are equal and
-their maps agree at every element. -/
+/-- Two cylinder data of `φ` in `H` are equal when their morphisms over the end `1` are equal and
+their maps agree at every element. Their morphisms over the end `0` then agree too, since the
+compatibility at that end determines them from the maps. -/
 @[ext]
-theorem ext {d d' : CylinderData φ H} (h₀ : d.ψ₀ = d'.ψ₀) (h₁ : d.ψ₁ = d'.ψ₁)
+theorem ext {d d' : CylinderData φ H} (h₁ : d.ψ₁ = d'.ψ₁)
     (h : ∀ (i : Y.ι) (x : F.obj i), d.app i x = d'.app i x) : d = d' := by
+  have h₀ : d.ψ₀ = d'.ψ₀ := HomOver.ext fun i x => by
+    rw [← d.cast_res_atZero_top, ← d'.cast_res_atZero_top, h]
   obtain ⟨ψ₀, ψ₁, m, _, _, _⟩ := d
   obtain ⟨ψ₀', ψ₁', m', _, _, _⟩ := d'
   obtain rfl : ψ₀ = ψ₀' := h₀
