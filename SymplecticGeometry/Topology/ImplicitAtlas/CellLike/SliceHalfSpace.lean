@@ -19,9 +19,10 @@ read on the half-space model `ContinuousLinearMap.halfSpaceModelWithCorners` of 
 (`SymplecticGeometry.halfSpaceModelWithCorners_halfSpaceFunctionalOrZero`), which is the form in
 which the slice sign theorem of `OrientationSheaf/Slice/Boundary/Sign.lean`,
 `IsNormalCoordinate.pullback_map_sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryIso_hom`,
-applies. This file restates the slice `C_IJ ∩ Y_J^s = σ.regStratumSlice h s` and its slice
-comparison of orientation sheaves in those models, as `Boundary/SliceFootprint.lean` does for the
-slice of the regular loci (`isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`).
+applies. This file restates the slice `C_IJ ∩ Y_J^s = σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h`
+and its slice comparison of orientation sheaves in those models, as
+`Boundary/SliceFootprint.lean` does for the slice of the regular loci
+(`isNormalCoordinate_regLocusSlice_halfSpaceModelWithCorners`).
 
 * `SymplecticGeometry.halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset`: the
   functional at `J` is nonzero when the one at `I ⊆ J` is, since `m_I ≤ m_J`
@@ -50,7 +51,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct
+open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Notation
 
 universe u
 
@@ -84,7 +85,8 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 
 /-- **The normal coordinate of the slice in a closed stratum, for the half-space models.** For
 `I ⊆ J`, where `halfSpaceFunctionalOrZero (dim s + m_I).toNat` is nonzero, so is the functional
-at `J`, and `s_(J ∖ I)` is a normal coordinate of `C_IJ ∩ Y_J^s = σ.regStratumSlice h s`, for the
+at `J`, and `s_(J ∖ I)` is a normal coordinate of
+`C_IJ ∩ Y_J^s = σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h`, for the
 charts of `Y_J^s` and the half-space models of these two functionals
 (`isNormalCoordinate_regStratumSlice`, through
 `halfSpaceModelWithCorners_halfSpaceFunctionalOrZero`). -/
@@ -100,7 +102,7 @@ theorem isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners {I J : Fins
       ((halfSpaceFunctionalOrZero (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
         ).halfSpaceModelWithCorners hf)
       (fun y : σ.regStratumIic J s ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
-      (σ.regStratumSlice h s) := by
+      (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) := by
   rw [halfSpaceModelWithCorners_halfSpaceFunctionalOrZero,
     halfSpaceModelWithCorners_halfSpaceFunctionalOrZero]
   exact σ.isNormalCoordinate_regStratumSlice h s
@@ -128,8 +130,8 @@ forward map of the slice isomorphism
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` of the normal coordinate
 `isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners`, the
 inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for the footprint
-map `regStratumSliceFootprint h s`, and the orientation sheaf of `Y_I^s` read back from its
-half-space model. -/
+map `regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)`, and
+the orientation sheaf of `Y_I^s` read back from its half-space model. -/
 theorem regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners {I J : Finset A}
     (h : I ⊆ J) (s : S)
     (hf : halfSpaceFunctionalOrZero.{u}
@@ -141,7 +143,7 @@ theorem regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners {I 
       (sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
           ((Sheaf.pullback (ModuleCat.{u} k)
-            (ofHom (ContinuousMap.subtypeVal (σ.regStratumSlice h s)))).map
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
             (eqToHom (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
               (σ.isManifoldBoundaryPair_regStratumIic J s)
               (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim s)
@@ -153,9 +155,11 @@ theorem regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners {I 
             ).halfSpaceModelWithCorners hf)
           ((halfSpaceFunctionalOrZero (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
             ).halfSpaceModelWithCorners hf)
-          (σ.regStratumSliceFootprint h s)
-          (σ.isLocalHomeomorph_regStratumSliceFootprint h s)).inv ≫
-        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprint h s))).map
+          (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
+          (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))).inv ≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
           (eqToHom (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
             (σ.isManifoldBoundaryPair_regStratumIic I s) hf).symm) := by
   let := (σ.isManifoldBoundaryPair_regStratumIic J s).chartedSpace
@@ -168,10 +172,12 @@ theorem regStratumSliceNormalOrientationIso_hom_eq_halfSpaceModelWithCorners {I 
     (halfSpaceModelWithCorners_halfSpaceFunctionalOrZero hf).symm
     (σ.isNormalCoordinate_regStratumSlice h s)
     (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h s hf)
-    _ (σ.isLocalHomeomorph_regStratumSliceFootprint h s)
+    _ (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+      (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
   simp only [Category.assoc] at hA
   rw [regStratumSliceNormalOrientationIso_hom, ← cancel_mono
-    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprint h s))).map
+    ((Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
       (eqToHom (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
         (σ.isManifoldBoundaryPair_regStratumIic I s) hf)))]
   simp only [Category.assoc, ← Functor.map_comp, eqToHom_trans, eqToHom_refl,
@@ -193,7 +199,7 @@ theorem regStratumSliceNormalOrientationIso_eq_halfSpaceModelWithCorners {I J : 
       (sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).mapIso
           ((Sheaf.pullback (ModuleCat.{u} k)
-            (ofHom (ContinuousMap.subtypeVal (σ.regStratumSlice h s)))).mapIso
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).mapIso
             (eqToIso (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
               (σ.isManifoldBoundaryPair_regStratumIic J s)
               (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim s)
@@ -205,9 +211,11 @@ theorem regStratumSliceNormalOrientationIso_eq_halfSpaceModelWithCorners {I J : 
             ).halfSpaceModelWithCorners hf)
           ((halfSpaceFunctionalOrZero (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
             ).halfSpaceModelWithCorners hf)
-          (σ.regStratumSliceFootprint h s)
-          (σ.isLocalHomeomorph_regStratumSliceFootprint h s)).symm ≪≫
-        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprint h s))).mapIso
+          (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))
+          (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s))).symm ≪≫
+        (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).mapIso
           (eqToIso (IsManifoldBoundaryPair.orientationSheaf_eq_halfSpaceModelWithCorners k
             (σ.isManifoldBoundaryPair_regStratumIic I s) hf)).symm :=
   Iso.ext (by
