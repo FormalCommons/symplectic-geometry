@@ -98,7 +98,7 @@ Ceti's `IsNondegenerate.exists_pos_forall_eq_of_tendsto_rescale_of_floer_nested`
 the level at `c'ₙ + κₙ s''ₙ` by `k κₙ ε''ₙ`, converging near infinity to `w ↦ v''(k w)`, as the
 two `IsBubbleLevel` lemmas above say; the ratio of the scales tends to `0⁺` by the library's
 `Filter.Tendsto.const_mul_mul_div_nhdsGT_zero`, and the homothety by `k` is proper
-(`Complex.tendsto_equivRealProdCLM_smul_cocompact`).
+(`TauCeti.tendsto_equivRealProdCLM_smul_cocompact`).
 `IsNondegenerate.exists_pos_forall_tendsto_nhdsNE_of_isBubbleLevel_zero_one` takes its hypotheses
 from `SymplecticGeometry.exists_pos_neck_zero_one_of_root_neck`: for small `ρ` the annuli of radius
 at most `2 ρ` about the centres eventually lie in `U`
@@ -239,7 +239,7 @@ complex coordinate `w`, tends to the limit `q` of the level at infinity. -/
 theorem IsBubbleLevel.tendsto_comp_smul_cocompact
     (h : IsBubbleLevel ω Ks Kt J₀ e u s ε w₀ ε' s' Z v q m' a) (hk : k ≠ 0) :
     Tendsto (fun w : ℂ ↦ v (equivRealProdCLM (k • w))) (cocompact ℂ) (𝓝 q) :=
-  h.tendsto_cocompact.comp (Complex.tendsto_equivRealProdCLM_smul_cocompact hk)
+  h.tendsto_cocompact.comp (TauCeti.tendsto_equivRealProdCLM_smul_cocompact hk)
 
 /-- **A level read at a multiple of its scale.** For a level
 `IsBubbleLevel … u s ε w₀ ε' s' Z v q m' a` and `k ≠ 0`, at every point `w` of `ℂ` outside a
@@ -250,7 +250,7 @@ theorem IsBubbleLevel.eventually_tendsto_comp_smul
     ∀ᶠ w in cocompact ℂ, Tendsto (fun n ↦ e (u n (equivRealProdCLM
       (equivRealProdCLM.symm (s n + ε n • s' n) + (k * (ε n * ε' n)) • w)))) atTop
       (𝓝 (e (v (equivRealProdCLM (k • w))))) := by
-  filter_upwards [Complex.tendsto_equivRealProdCLM_smul_cocompact hk
+  filter_upwards [TauCeti.tendsto_equivRealProdCLM_smul_cocompact hk
     Z.finite_toSet.isCompact.compl_mem_cocompact] with w hw
   refine (h.tendstoLocallyUniformlyOn.tendsto_at hw).congr fun n ↦ ?_
   simp only [comp_apply, map_add, map_smul, ContinuousLinearEquiv.apply_symm_apply, smul_smul]
