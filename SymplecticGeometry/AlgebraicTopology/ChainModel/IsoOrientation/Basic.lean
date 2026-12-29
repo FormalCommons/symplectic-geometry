@@ -101,6 +101,7 @@ degree pass the connecting morphism of the triple of `Y` by
   identifications with singular homology, in any degree equal to the dimensions of the strata,
   the transport is the map of singular homology induced by the isomorphism of pairs.
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv_id`,
+  `SymplecticGeometry.PLCell.Iso.orientationEquiv_id_apply`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_of_eq_id`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_apply_of_eq_id`,
   `SymplecticGeometry.PLCell.Iso.orientationEquiv_comp`,
@@ -223,6 +224,12 @@ theorem orientationEquiv_id (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s) :
   rw [orientationEquivSingularHomology_orientationEquiv _ h rfl rfl]
   simp
 
+/-- The transport of an orientation along the identity of a cell is that orientation: the applied
+form of `orientationEquiv_id`. -/
+theorem orientationEquiv_id_apply (s : X.Idx) (h : Iso.idxIso (𝟙 X) s = s)
+    (z : X.orientation s) : Iso.orientationEquiv (𝟙 X) h z = z := by
+  rw [orientationEquiv_id, LinearEquiv.refl_apply]
+
 /-- The transport of orientation modules along an isomorphism of cells `e : X ⟶ X` that equals the
 identity is the identity. Unlike `orientationEquiv_id`, this applies where `e` is the identity
 only up to a proof, such as an `eqToHom` or an isomorphism that is `𝟙 X` by definition. -/
@@ -235,7 +242,8 @@ theorem orientationEquiv_of_eq_id {e : X ⟶ X} (he : e = 𝟙 X) {s : X.Idx} (h
 identity is that orientation: the applied form of `orientationEquiv_of_eq_id`. -/
 theorem orientationEquiv_apply_of_eq_id {e : X ⟶ X} (he : e = 𝟙 X) {s : X.Idx}
     (h : e.idxIso s = s) (z : X.orientation s) : e.orientationEquiv h z = z := by
-  rw [orientationEquiv_of_eq_id he h, LinearEquiv.refl_apply]
+  subst he
+  exact orientationEquiv_id_apply s h z
 
 /-- The transports of orientation modules along equal isomorphisms of cells agree. -/
 theorem orientationEquiv_congr {e e' : X ⟶ Y} (he : e = e') {s : X.Idx} {t : Y.Idx}
@@ -423,7 +431,7 @@ theorem orientationEquiv_eqToHom_simplex_stdSimplexOrientation {k m : ℕ} (e : 
         (stdSimplexOrientation (⊤ : (simplex.{u} k).Idx)) =
       stdSimplexOrientation (⊤ : (simplex.{u} m).Idx) := by
   subst e
-  rw [eqToHom_refl, orientationEquiv_id, LinearEquiv.refl_apply]
+  rw [eqToHom_refl, orientationEquiv_id_apply]
 
 /-- **Transport from a face along a map of vertices.** Let `e` be an isomorphism from the face of
 `X` at `r` to `Y`, realized by a strictly increasing map of vertices `φ`, and let `ψ` be a map of
