@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.RestrictMapHomeomorph
 
 /-!
 # The restricted atlas on a closed stratum
@@ -27,6 +28,20 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   restricted stratification is homeomorphic to `Y_I^t`. It is compatible with the first
   homeomorphism (`inclusion_restrictRegStratumIicHomeomorph`) and with the inclusions of closed
   strata (`inclusion_restrictRegStratumIicHomeomorph_inclusion`).
+* `restrictRegStratumIioHomeomorph I s t`: for `t ≤ s`, the boundary of the closed stratum of `t`
+  of the restricted stratification is homeomorphic to `∂Y_I^t`, again by the identity on points.
+* `pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification`: for `t < t'` in `Iic s`
+  with `dim t' = dim t + 1`, the boundary map `regStratumBoundaryMap` of the restricted
+  stratification, pushed forward along `restrictRegStratumIicHomeomorph I s t`, is
+  `σ.regStratumBoundaryMap I k` once `restrictRegStratumIicOrientationSheafIso` at `t` and at `t'`
+  is inserted through the base change isomorphism of the square of the inclusions of closed strata
+  (`ofHom_inclusion_comp_restrictRegStratumIicHomeomorph`). The proof compares stalks at the
+  points outside the boundary (`TauCeti.IsManifoldBoundaryPair.orientationSheaf_hom_ext`), reads
+  both boundary maps on stalks (`stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap`)
+  and applies the naturality of `orientationSheafBoundaryIso` and of `orientationSheafRestrictMap`
+  under homeomorphisms
+  (`TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality`,
+  `TauCeti.IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafRestrictMap_hom_naturality`).
 * `restrictRegLocusSliceHomeomorph h s`: for `h : I ⊆ J`, the slice `regLocusSlice h` of the
   restricted atlas is homeomorphic to the part `Y_J^s ↓∩ C_IJ` of the slice `C_IJ` of `𝒜` in
   `Y_J^s`, by the restriction of `restrictRegLocusHomeomorph J s`. It commutes with the inclusions
@@ -214,6 +229,79 @@ theorem inclusion_restrictRegStratumIicHomeomorph_inclusion {t t' : Iic s} (htt'
       σ.restrictRegStratumIicHomeomorph I s t'
         (inclusion (regStratumIic_subset_regStratumIic htt') y) :=
   (rfl)
+
+variable {σ I s} in
+/-- A point of the regular locus of the restricted atlas lies in the boundary of the closed
+stratum of `t ≤ s` of the restricted stratification if and only if its image under
+`restrictRegLocusHomeomorph` lies in the boundary `∂Y_I^t` of the closed stratum of `σ`. -/
+theorem mem_regStratumIio_restrictCellLikeStratification_iff {t : Iic s}
+    {x : (σ.restrictAtlas s).regLocus I} :
+    x ∈ (σ.restrictCellLikeStratification s).regStratumIio I t ↔
+      (σ.restrictRegLocusHomeomorph I s x : 𝒜.regLocus I) ∈ σ.regStratumIio I t := by
+  simp [← Subtype.coe_lt_coe]
+
+/-- **The boundaries of the closed strata of the restricted stratification.** For `t ≤ s`, the
+boundary of the closed stratum of `t` of the regular locus at `I` of the restricted
+stratification is homeomorphic to the boundary `∂Y_I^t` of the closed stratum of `σ`: both
+consist of the points of `𝒜.regLocus I` whose stratum lies strictly below `t`, and the
+homeomorphism is the identity on them. -/
+def restrictRegStratumIioHomeomorph (t : Iic s) :
+    (σ.restrictCellLikeStratification s).regStratumIio I t ≃ₜ σ.regStratumIio I t where
+  toFun y := ⟨σ.restrictRegLocusHomeomorph I s y.val,
+    mem_regStratumIio_restrictCellLikeStratification_iff.1 y.property⟩
+  invFun z := ⟨(σ.restrictRegLocusHomeomorph I s).symm
+    ⟨z.val, regStratumIic_subset_regStratumIic t.property
+      (regStratumIio_subset_regStratumIic z.property)⟩,
+    mem_regStratumIio_restrictCellLikeStratification_iff.2 z.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  continuous_toFun :=
+    ((σ.restrictRegLocusHomeomorph I s).continuous.comp continuous_subtypeVal |>.subtypeVal
+      |>.subtype_mk _)
+  continuous_invFun :=
+    ((σ.restrictRegLocusHomeomorph I s).symm.continuous.comp
+      (continuous_inclusion ((regStratumIio_subset_regStratumIic (σ := σ) (I := I)
+        (s := (t : S))).trans (regStratumIic_subset_regStratumIic t.property)))).subtype_mk _
+
+/-- The homeomorphism `restrictRegStratumIioHomeomorph` is the identity on the points of `X_I`. -/
+@[simp]
+theorem coe_coe_restrictRegStratumIioHomeomorph_apply (t : Iic s)
+    (y : (σ.restrictCellLikeStratification s).regStratumIio I t) :
+    ((σ.restrictRegStratumIioHomeomorph I s t y : 𝒜.regLocus I) : T I) =
+      ((y : (σ.restrictAtlas s).regLocus I) : σ.stratum I ⁻¹' Iic s) :=
+  (rfl)
+
+/-- The inverse of `restrictRegStratumIioHomeomorph` is the identity on the points of `X_I`. -/
+@[simp]
+theorem coe_coe_coe_restrictRegStratumIioHomeomorph_symm_apply (t : Iic s)
+    (z : σ.regStratumIio I t) :
+    ((((σ.restrictRegStratumIioHomeomorph I s t).symm z : (σ.restrictAtlas s).regLocus I) :
+        σ.stratum I ⁻¹' Iic s) : T I) = z :=
+  (rfl)
+
+/-- `restrictRegStratumIicHomeomorph` is compatible with the inclusions of closed strata, as an
+equation of continuous maps: for `t ≤ t'` in `Iic s`, the inclusion `Y_I^t ⊆ Y_I^{t'}` after
+`restrictRegStratumIicHomeomorph I s t` is `restrictRegStratumIicHomeomorph I s t'` after the
+inclusion of the closed strata of the restricted stratification. -/
+theorem inclusion_comp_restrictRegStratumIicHomeomorph {t t' : Iic s} (htt' : t ≤ t') :
+    (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ) (I := I)
+        (Subtype.coe_le_coe.2 htt'))).comp
+        (σ.restrictRegStratumIicHomeomorph I s t).toContinuousMap =
+      (σ.restrictRegStratumIicHomeomorph I s t').toContinuousMap.comp
+        (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt')) :=
+  ContinuousMap.ext <| σ.inclusion_restrictRegStratumIicHomeomorph_inclusion I s htt'
+
+/-- `restrictRegStratumIicHomeomorph` is compatible with the inclusions of closed strata, as a
+commutative square in `TopCat`. -/
+theorem ofHom_inclusion_comp_restrictRegStratumIicHomeomorph {t t' : Iic s} (htt' : t ≤ t') :
+    TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt')) ≫
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph I s t')).hom =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph I s t)).hom ≫
+        TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+          (I := I) (Subtype.coe_le_coe.2 htt'))) :=
+  congrArg TopCat.ofHom (σ.inclusion_comp_restrictRegStratumIicHomeomorph I s htt').symm
 
 section Slice
 
@@ -483,6 +571,185 @@ theorem restrictRegStratumIicOrientationSheafIso_def :
   (rfl)
 
 end OrientationSheaf
+
+section BoundaryMap
+
+open _root_.TopCat
+
+variable (k : Type u) [Ring k] (I : Finset A) (s : S)
+
+/-- **The boundary maps of the restricted stratification.** For `t < t'` in `Iic s` with
+`dim t' = dim t + 1`, write `φ_t`, `φ_t'` for the homeomorphisms
+`restrictRegStratumIicHomeomorph I s t`, `restrictRegStratumIicHomeomorph I s t'` of the closed
+strata `Y'_t`, `Y'_t'` of the restricted stratification with `Y_I^t`, `Y_I^t'`, and `i'`, `i` for
+the inclusions `Y'_t → Y'_t'` and `Y_I^t → Y_I^t'`.
+
+Then the pushforward along `φ_t` of the boundary map `regStratumBoundaryMap` of the restricted
+stratification, followed by `restrictRegStratumIicOrientationSheafIso k I s t`, is the inverse
+base change isomorphism `(φ_t)_* i'^* ≅ i^* (φ_t')_*` of the square of the inclusions
+(`ofHom_inclusion_comp_restrictRegStratumIicHomeomorph`), followed by `i^*` of
+`restrictRegStratumIicOrientationSheafIso k I s t'` and by the boundary map
+`σ.regStratumBoundaryMap I k` of `σ`. -/
+theorem pushforward_map_regStratumBoundaryMap_restrictCellLikeStratification
+    {t t' : Iic s} (htt' : t < t') (hdim : dim t' = dim t + 1) :
+    (Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
+        (σ.restrictRegStratumIicHomeomorph I s t)).hom).map
+        ((σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) ≫
+      (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom =
+    (Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t'))
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+        (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
+        (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+          (I := I) (Subtype.coe_le_coe.2 htt'.le))))
+        (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)).inv.app
+        (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t').orientationSheaf k) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.inclusion
+          (regStratumIic_subset_regStratumIic (σ := σ) (I := I)
+            (Subtype.coe_le_coe.2 htt'.le))))).map
+        (σ.restrictRegStratumIicOrientationSheafIso k I s t').hom ≫
+      σ.regStratumBoundaryMap I k (Subtype.coe_lt_coe.2 htt') hdim := by
+  -- compare the stalks at the points `φ_t y'` with `y'` outside the boundary of `Y'_t`
+  refine (σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheaf_hom_ext k fun y hy ↦ ?_
+  obtain ⟨y', rfl⟩ := (ConcreteCategory.bijective_of_isIso
+    (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom).2 y
+  have hBC := Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app (ModuleCat.{u} k)
+    (i := (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t')).hom)
+    (i' := (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom)
+    (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
+    (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+          (I := I) (Subtype.coe_le_coe.2 htt'.le))))
+    (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)
+    (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t').orientationSheaf k) y'
+  have hL : (Presheaf.stalkFunctor (ModuleCat.{u} k)
+      ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y')).map
+        ((Sheaf.pushforward (ModuleCat.{u} k) (isoOfHomeo (X := of _) (Y := of _)
+          (σ.restrictRegStratumIicHomeomorph I s t)).hom).map
+          ((σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) ≫
+        (σ.restrictRegStratumIicOrientationSheafIso k I s t).hom).hom =
+      Presheaf.stalkPushforward (ModuleCat.{u} k)
+          (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom _ y' ≫
+        (Presheaf.stalkFunctor (ModuleCat.{u} k) y').map
+          ((σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim).hom ≫
+        ((σ.isManifoldBoundaryPair_regStratumIic I
+          t).orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair k
+          ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t)
+          (σ.restrictRegStratumIicHomeomorph I s t) y').hom := by
+    rw [IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def]
+    exact Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
+      (f := (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom)
+      (σ.restrictRegStratumIicHomeomorph I s t).isInducing
+      (σ.restrictRegStratumIicOrientationSheafIso k I s t)
+      ((σ.restrictCellLikeStratification s).regStratumBoundaryMap I k htt' hdim) y'
+  have hy' : ((y' : (σ.restrictAtlas s).regLocus I)) ∉
+      (σ.restrictCellLikeStratification s).regStratumIio I t :=
+    fun h ↦ hy (mem_regStratumIio_restrictCellLikeStratification_iff.1 h)
+  let := (σ.isManifoldBoundaryPair_regStratumIic I t').boundary.chartedSpace
+  let := ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+    t').boundary.chartedSpace
+  have hR := IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafRestrictMap_hom_naturality k
+    (modelWithCornersHalfSpaceOrSelf.{u}
+      (dim t' + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+    (modelWithCornersHalfSpaceOrSelf.{u}
+      (dim t' + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+    (σ.isManifoldBoundaryPair_regStratumIic I t)
+    (regStratumIic_subset_regStratumIio (Subtype.coe_lt_coe.2 htt'))
+    (isOpen_regStratumIic_diff_regStratumIio (Subtype.coe_lt_coe.2 htt') hdim)
+    (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+    ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t)
+    (regStratumIic_subset_regStratumIio htt')
+    (isOpen_regStratumIic_diff_regStratumIio htt' hdim)
+    (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
+    (σ.restrictRegStratumIioHomeomorph I s t') (σ.restrictRegStratumIicHomeomorph I s t)
+    (fun _ ↦ rfl) y' hy'
+  -- the left side is the stalk map of the boundary map of the restricted stratification at `y'`;
+  -- cancel the stalk map of the base change isomorphism
+  rw [hL]
+  refine (cancel_epi ((Presheaf.stalkFunctor (ModuleCat.{u} k) _).map
+    ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t'))
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+        (f' := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)))
+        (f := ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+          (I := I) (Subtype.coe_le_coe.2 htt'.le))))
+        (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)).hom.app
+        (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
+          t').orientationSheaf k)).hom)).1 ?_
+  have hX : ∀ G, (Presheaf.stalkFunctor (ModuleCat.{u} k)
+      ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y')).map
+      ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t'))
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+        (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)).hom.app G).hom ≫
+      (Presheaf.stalkFunctor (ModuleCat.{u} k)
+      ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y')).map
+      ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t'))
+        (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t))
+        (σ.ofHom_inclusion_comp_restrictRegStratumIicHomeomorph I s htt'.le)).inv.app G).hom =
+      𝟙 _ := fun G ↦ by
+    rw [← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app]
+    exact (Presheaf.stalkFunctor _ _).map_id _
+  -- `erw`: the stalks of the pushforward sheaves are those of the presheaf pushforwards only by
+  -- unfolding, so the goal is not type correct at reducible transparency and `rw` fails
+  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  erw [reassoc_of% hX]
+  erw [Sheaf.pullbackPushforwardBaseChangeIsoOfIso_hom]
+  have hBC' := (Iso.comp_inv_eq _).1 ((Category.assoc _ _ _).trans hBC)
+  refine ((Category.assoc _ _ _).symm.trans (eq_whisker hBC' _)).trans ?_
+  simp only [Category.assoc]
+  refine (Iso.inv_comp_eq _).2 ?_
+  -- move `restrictRegStratumIicOrientationSheafIso` at `t'` past the inverse image, and read both
+  -- boundary maps on stalks
+  have hN := Sheaf.stalkPullbackIso_hom_naturality (A := ModuleCat.{u} k)
+    (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+      (I := I) (Subtype.coe_le_coe.2 htt'.le))))
+    (σ.restrictRegStratumIicOrientationSheafIso k I s t').hom
+    ((isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t)).hom y')
+  refine Eq.trans ?_ ((Category.assoc _ _ _).symm.trans ((eq_whisker hN _).trans
+    (Category.assoc _ _ _)))
+  refine Eq.trans ?_ (whisker_eq _ (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap
+    I k (Subtype.coe_lt_coe.2 htt') hdim _).symm)
+  refine Eq.trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans (eq_whisker
+    (stalkPullbackIso_hom_comp_stalkFunctor_map_regStratumBoundaryMap I k htt' hdim y') _))) ?_
+  simp only [Category.assoc]
+  -- the naturality of `orientationSheafRestrictMap` along `restrictRegStratumIioHomeomorph` and
+  -- `φ_t`, and of `orientationSheafBoundaryIso` along `φ_t'`, after comparing the two transports
+  -- of the orientation sheaf of the boundary of `Y'_t'`
+  refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ hR))))) ?_
+  have hB := (σ.isManifoldBoundaryPair_regStratumIic I t').boundary
+  refine Eq.trans (whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _
+    (hB.orientationSheaf_def_comp_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_assoc k
+      ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t').boundary
+      (σ.restrictRegStratumIioHomeomorph I s t')
+      (inclusion (regStratumIic_subset_regStratumIio htt') y') _))))) ?_
+  refine Eq.trans (whisker_eq _ (whisker_eq _
+    (IsManifoldBoundaryPair.stalkFunctor_map_orientationSheafBoundaryIso_hom_naturality_assoc k
+      ((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I t')
+      (σ.isManifoldBoundaryPair_regStratumIic I t')
+      (σ.restrictRegStratumIicHomeomorph I s t') (σ.restrictRegStratumIioHomeomorph I s t')
+      (fun _ ↦ rfl) (inclusion (regStratumIic_subset_regStratumIio htt') y') _))) ?_
+  -- what is left are identifications of stalks at points equal by definition, which are identities
+  -- up to unfolding (hence `erw`), and the stalk isomorphism of the transport along `φ_t'`
+  refine Eq.trans (eq_whisker (eq_whisker
+    (TopCat.Presheaf.eqToHom_congrArg_stalk _ (show _ = _ from rfl)).symm _) _) ?_
+  repeat erw [eqToHom_refl]
+  repeat erw [Category.id_comp]
+  have hS := Sheaf.stalkFunctor_map_pushforward_map_comp_iso_hom
+    (f := (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegStratumIicHomeomorph I s t')).hom)
+    (TopCat.isInducing_of_isIso _)
+    (σ.restrictRegStratumIicOrientationSheafIso k I s t') (𝟙 _)
+    (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic htt'.le)) y')
+  erw [ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id, Category.id_comp] at hS
+  refine (Category.assoc _ _ _).symm.trans (eq_whisker ?_ _)
+  erw [CategoryTheory.Functor.map_id, Category.id_comp,
+    restrictRegStratumIicOrientationSheafIso_def,
+    ← IsManifoldBoundaryPair.orientationSheafStalkIsoOfHomeomorphOfIsManifoldBoundaryPair_def] at hS
+  exact hS.symm
+
+end BoundaryMap
 
 section SliceNormalOrientation
 
