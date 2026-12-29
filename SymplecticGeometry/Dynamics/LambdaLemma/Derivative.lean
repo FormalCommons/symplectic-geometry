@@ -8,11 +8,10 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
-import Mathlib.Analysis.Calculus.LineDeriv.Basic
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Norm
 import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import TauCeti.Analysis.Calculus.FDeriv.Submodule
 import TauCeti.Analysis.Normed.Group.Basic
@@ -59,14 +58,17 @@ This is the step of the λ-lemma that follows the tangent spaces of a disc.
   `m ‖v.2‖ ≤ ‖(D v).2‖` holds for every vector `v`
   (`SymplecticGeometry.BoxEstimates.mul_norm_snd_le_norm_snd_apply_of_hasFDerivAt`), not only for
   those of the cone, so no condition ties `ε` to the slope.
+* `SymplecticGeometry.SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt`:
+  near the unstable axis, the slab estimates give the slope recursion with the error `ε` in the
+  stable component replaced by any `η > 0`, at the points of a thin enough slab `‖x‖ < ρ`.
 * `SymplecticGeometry.BoxEstimates.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero`: at a point
   of the open box on the unstable axis `x = 0`, which `F` keeps, the derivative maps the unstable
   factor onto itself, as soon as `0 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`.
 
 ## Implementation notes
 
-The estimates on the derivative follow from those of `F` along the line `t ↦ p + t v`, by Mathlib's
-`HasFDerivAt.hasLineDerivAt` and `HasDerivAt.le_of_lipschitzOn`. The cone step for vectors
+The estimates on the derivative follow from those of `F` by
+`HasFDerivAt.norm_apply_le_mul_norm_fst_add_mul_norm_snd`. The cone step for vectors
 `SymplecticGeometry.mul_norm_snd_le_and_norm_fst_le` then gives the cone estimate. Tau Ceti's
 cone step `TauCeti.hadamardPerron_cone_step` (`TauCeti/Dynamics/HadamardPerron/Cone.lean`) bounds
 the error of both components by the same multiple of `‖v.1‖ + ‖v.2‖` and asks for another
@@ -100,41 +102,23 @@ theorem BoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt
     (hF : BoxEstimates F r k ε B) (hp : p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r)
     (hD : HasFDerivAt F D p) (v : Eₛ × Eᵤ) :
     ‖(D v).1‖ ≤ k * ‖v.1‖ + ε * ‖v.2‖ ∧ ‖(D v).2 - B v.2‖ ≤ ε * (‖v.1‖ + ‖v.2‖) := by
-  -- The times at which the line `t ↦ p + t v` lies in the box form a neighbourhood of `0`.
-  have hs : {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} ∈ 𝓝 0 :=
-    (Continuous.tendsto' (by fun_prop) 0 p (by simp)).eventually
-      (prod_mem_nhds (closedBall_mem_nhds_of_mem hp.1) (closedBall_mem_nhds_of_mem hp.2))
-  -- `HasLineDerivAt` is by definition the derivative of `t ↦ F (p + t v)` at `0`.
-  have hl : HasDerivAt (fun t : ℝ ↦ F (p + t • v)) (D v) 0 := hD.hasLineDerivAt v
+  have hbox : closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r ∈ 𝓝 p :=
+    prod_mem_nhds (closedBall_mem_nhds_of_mem hp.1) (closedBall_mem_nhds_of_mem hp.2)
   constructor
-  · have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • v)).1) (D v).1 0 :=
-      (ContinuousLinearMap.fst ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ hl
-    have hlip : LipschitzOnWith (k * ‖v.1‖₊ + ε * ‖v.2‖₊) (fun t : ℝ ↦ (F (p + t • v)).1)
-        {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} := by
-      refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
-      have h := hF.norm_fst_sub_le _ ha _ hb
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-        add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs] at h
-      simp only [dist_eq_norm, NNReal.coe_add, NNReal.coe_mul, coe_nnNorm, Real.norm_eq_abs]
-      linarith
-    simpa using hd.le_of_lipschitzOn hs hlip
-  · have hd : HasDerivAt (fun t : ℝ ↦ (F (p + t • v)).2 - t • B v.2) ((D v).2 - B v.2) 0 := by
-      refine HasDerivAt.sub ?_ (by simpa using (hasDerivAt_id (0 : ℝ)).smul_const (B v.2))
-      exact (ContinuousLinearMap.snd ℝ Eₛ Eᵤ).hasFDerivAt.comp_hasDerivAt _ hl
-    have hlip : LipschitzOnWith (ε * (‖v.1‖₊ + ‖v.2‖₊))
-        (fun t : ℝ ↦ (F (p + t • v)).2 - t • B v.2)
-        {t : ℝ | p + t • v ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r} := by
-      refine LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦ ?_
-      have h := hF.norm_snd_sub_sub_le _ ha _ hb
-      simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd,
-        add_sub_add_left_eq_sub, ← sub_smul, norm_smul, Real.norm_eq_abs, map_smul] at h
-      have he : (F (p + a • v)).2 - a • B v.2 - ((F (p + b • v)).2 - b • B v.2) =
-          (F (p + a • v)).2 - (F (p + b • v)).2 - (a - b) • B v.2 := by
-        rw [sub_smul]; abel
-      rw [dist_eq_norm, he]
-      simp only [NNReal.coe_mul, NNReal.coe_add, coe_nnNorm, Real.dist_eq]
-      linarith
-    simpa using hd.le_of_lipschitzOn hs hlip
+  · simpa using ((ContinuousLinearMap.fst ℝ Eₛ Eᵤ).hasFDerivAt.comp p
+      hD).norm_apply_le_mul_norm_fst_add_mul_norm_snd hbox hF.norm_fst_sub_le v
+  · -- Apply the general bound to `a ↦ (F a).2 - B a.2`.
+    have hG : HasFDerivAt (fun a : Eₛ × Eᵤ ↦ (F a).2 - B a.2)
+        ((ContinuousLinearMap.snd ℝ Eₛ Eᵤ).comp D -
+          (B : Eᵤ →L[ℝ] Eᵤ).comp (ContinuousLinearMap.snd ℝ Eₛ Eᵤ)) p :=
+      ((ContinuousLinearMap.snd ℝ Eₛ Eᵤ).hasFDerivAt.comp p hD).sub
+        ((B : Eᵤ →L[ℝ] Eᵤ).comp (ContinuousLinearMap.snd ℝ Eₛ Eᵤ)).hasFDerivAt
+    have h := hG.norm_apply_le_mul_norm_fst_add_mul_norm_snd hbox (c₁ := ε) (c₂ := ε)
+      (fun a ha b hb ↦ by
+        rw [← mul_add, show (F a).2 - B a.2 - ((F b).2 - B b.2) =
+          (F a).2 - (F b).2 - B (a.2 - b.2) by rw [map_sub]; abel]
+        exact hF.norm_snd_sub_sub_le a ha b hb) v
+    simpa [mul_add] using h
 
 /-- **The cone step for derivatives.** Let `F` satisfy the box estimates with
 `m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹` and `k S + ε ≤ m S'`, and let `D` be its derivative at a point of the
@@ -174,6 +158,36 @@ theorem BoxEstimates.mapsConeGraphs_of_hasFDerivAt [FiniteDimensional ℝ Eᵤ]
     D.MapsConeGraphs S S :=
   (hF.mapsConeGraphs_mul_add_div_of_hasFDerivAt hp hD hm hmS).mono le_rfl
     ((div_le_iff₀' hm).2 hS)
+
+/-- **The slope recursion near the unstable axis.** Let `Eᵤ` be finite-dimensional and let `F`
+satisfy the slab estimates. For every `η > 0` there is `ρ > 0` such that at every point `p` of the
+open box with `‖p.1‖ < ρ` where `F` has derivative `D`, and whenever `0 < m` and
+`m + ε (1 + S) ≤ ‖B⁻¹‖⁻¹`, the derivative `D` maps the graph of each linear map of norm at most
+`S` onto the graph of one of norm at most `(k S + η) / m`. -/
+theorem SlabBoxEstimates.exists_forall_mapsConeGraphs_mul_add_div_of_hasFDerivAt
+    [FiniteDimensional ℝ Eᵤ] (hF : SlabBoxEstimates F r k ε B) {η : ℝ≥0} (hη : 0 < η) :
+    ∃ ρ > 0, ∀ p ∈ ball (0 : Eₛ) r ×ˢ ball (0 : Eᵤ) r, ‖p.1‖ < ρ →
+      ∀ D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ, HasFDerivAt F D p → ∀ m S : ℝ≥0, 0 < m →
+        m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ → D.MapsConeGraphs S ((k * S + η) / m) := by
+  obtain ⟨ρ, hρ, hslab⟩ := hF.exists_norm_fst_sub_le η hη
+  refine ⟨ρ, hρ, fun p hp hpρ D hD m S hm hmS ↦ ?_⟩
+  -- Near `p`, the points of the box in the slab `‖x‖ ≤ ρ` form a neighbourhood of `p`.
+  have hs : (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∩
+      (fun a : Eₛ × Eᵤ ↦ ‖a.1‖) ⁻¹' Iic ρ ∈ 𝓝 p :=
+    inter_mem (prod_mem_nhds (closedBall_mem_nhds_of_mem hp.1) (closedBall_mem_nhds_of_mem hp.2))
+      ((continuous_fst.norm.continuousAt).preimage_mem_nhds (Iic_mem_nhds hpρ))
+  have h₁ (v : Eₛ × Eᵤ) : ‖(D v).1‖ ≤ k * ‖v.1‖ + η * ‖v.2‖ := by
+    simpa using ((ContinuousLinearMap.fst ℝ Eₛ Eᵤ).hasFDerivAt.comp p
+      hD).norm_apply_le_mul_norm_fst_add_mul_norm_snd hs
+        (fun a ha b hb ↦ hslab a ha.1 b hb.1 ha.2 hb.2) v
+  -- The unstable part of `D v` has norm at least `m ‖v.2‖` on the cone of slope `S`.
+  have hy {v : Eₛ × Eᵤ} (hv : ‖v.1‖ ≤ S * ‖v.2‖) : m * ‖v.2‖ ≤ ‖(D v).2‖ :=
+    have h := hF.toBoxEstimates.norm_fst_apply_le_and_norm_snd_apply_sub_le_of_hasFDerivAt hp hD v
+    (mul_norm_snd_le_and_norm_fst_le hmS (mul_div_cancel₀ _ hm.ne').ge h.1 h.2 hv).1
+  have hS : k * S + η ≤ m * ((k * S + η) / m) := (mul_div_cancel₀ _ hm.ne').ge
+  refine D.mapsConeGraphs_of_mapsTo_cone (fun v hv ↦ norm_fst_le_of_mul_norm_snd_le hS (h₁ v)
+    (hy hv) hv) fun v hv h0 ↦
+    TauCeti.eq_zero_of_mul_norm_le_norm (by exact_mod_cast hm) (hy hv) h0
 
 /-- At a point `p` of the open box on the stable axis, `p.2 = 0`, where `F` has derivative `D`,
 the derivative keeps the stable axis: `(D (x, 0)).2 = 0` for every `x`. This is because `F` keeps

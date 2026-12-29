@@ -55,11 +55,10 @@ The perturbed equations still hold, since the perturbation terms do not change: 
   `CategoryTheory.Functor.FullyFaithful.subsingleton_aut_iff`), and stability
   (`ThickenedTrajectory.isStable_smul_iff`).
 
-The construction follows the action of the groups of the data on thickened stable maps,
-`SymplecticGeometry.StableMap.ThickenedMap.smulHom` and
-`SymplecticGeometry.StableMap.ThickenedMap.homOfSmulHom`, whose proofs these follow; there the
-group acts through the isomorphisms `φ α`, here it relabels the marks. Both actions are
-`MulAction`s.
+The construction follows the action of the groups of the data on thickened stable maps, the
+fully faithful functor `SymplecticGeometry.StableMap.ThickenedMap.smulFunctor`
+(`SymplecticGeometry.StableMap.ThickenedMap.fullyFaithfulSmulFunctor`); there the group acts
+through the isomorphisms `φ α`, here it relabels the marks. Both actions are `MulAction`s.
 
 ## References
 

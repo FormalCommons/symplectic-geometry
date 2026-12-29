@@ -24,7 +24,9 @@ The restriction `s → t` of a local homeomorphism that maps `s` into `t` is a l
 when `s` contains the whole preimage of `t` (`IsLocalHomeomorph.mapsToRestrict`), by Tau Ceti's
 `IsLocalHomeomorph.of_isEmbedding_of_range_eq`; neither set need be open. As a corollary, the
 restriction `s.restrictPreimage f : f ⁻¹' s → s` to the preimage of any set `s ⊆ Y` is a local
-homeomorphism (`IsLocalHomeomorph.restrictPreimage`).
+homeomorphism (`IsLocalHomeomorph.restrictPreimage`). The restriction `s → t` is also a local
+homeomorphism when `s` is open, whatever `t` is (`IsLocalHomeomorph.restrict`), as Mathlib's
+`Topology.IsOpenEmbedding.restrict` is for open embeddings.
 
 A continuous map `f` takes a value `y` at only finitely many points of a set `U` with compact
 closure when it is a local homeomorphism on `U` and does not take the value `y` on the frontier of
@@ -61,6 +63,13 @@ theorem mapsToRestrict (hf : IsLocalHomeomorph f) {s : Set X} {t : Set Y} (h : S
 protected theorem restrictPreimage (hf : IsLocalHomeomorph f) (s : Set Y) :
     IsLocalHomeomorph (s.restrictPreimage f) :=
   hf.mapsToRestrict (Set.mapsTo_preimage f s) subset_rfl
+
+/-- The restriction `s → t` of a local homeomorphism `f : X → Y` that maps an open set `s` into a
+set `t` is a local homeomorphism. -/
+protected theorem restrict (hf : IsLocalHomeomorph f) {s : Set X} {t : Set Y}
+    (H : Set.MapsTo f s t) (hs : IsOpen s) : IsLocalHomeomorph H.restrict :=
+  (hf.restrictPreimage t).comp
+    (IsOpenEmbedding.inclusion H (hs.preimage continuous_subtypeVal)).isLocalHomeomorph
 
 end IsLocalHomeomorph
 

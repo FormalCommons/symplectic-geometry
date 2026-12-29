@@ -21,7 +21,8 @@ For a tree of spheres `C`, `TreeCurve.centeredCoord C e` is the Möbius coordina
 at the flag point of the branch `e`, and `TreeCurve.specialVector C p` the homogeneous coordinates
 of the special point `p`. Two special points of one component have dependent vectors only if they
 are equal (`TreeCurve.eq_of_det_specialVector_eq_zero`), since the special points of a component
-are distinct; so some radii fit all gluing parameters near `0`
+are distinct (`TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq` says this for any nonzero
+homogeneous coordinates of the special points); so some radii fit all gluing parameters near `0`
 (`TreeCurve.exists_eventually_neckDiscs_centeredCoord`, from
 `TreeCurve.exists_eventually_neckDiscs`). In these coordinates the plumbing at a node with flag
 points `a` and `a'` in `ℂ` identifies the points with `(z - a) * (z' - a') = τ f`, as in Pardon's
@@ -41,6 +42,9 @@ Möbius transformation `TreeCurve.smoothingMoebius` of its component
 
 ## Main results
 
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_det_eq_zero_of_ofHomogeneous_eq`: the
+  hypothesis `hy` of `TreeCurve.smoothing` for any nonzero homogeneous coordinates of the special
+  points.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_det_specialVector_eq_zero`: the hypothesis `hy`
   of `TreeCurve.smoothing` for these vectors.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_eventually_neckDiscs_centeredCoord`: radii
@@ -105,14 +109,25 @@ theorem specialVector_inl (e : (serreGraph C.data).E) :
   rw [specialVector_def, centeredCoord_def, OnePoint.centeredMatrix_mulVec_zero_one]
   exact congrArg (fun x ↦ OnePoint.toHomogeneous x.2) (C.marking.specialPoint_inl e)
 
+/-- **Special points with dependent homogeneous coordinates are equal.** Let `y p` be nonzero
+homogeneous coordinates of the position of each special point `p`. Two special points of one
+component whose vectors `y` are linearly dependent are equal. -/
+theorem eq_of_det_eq_zero_of_ofHomogeneous_eq {y : C.Flag × Bool ⊕ L → Fin 2 → ℂ}
+    (hy₀ : ∀ p, y p ≠ 0)
+    (hy : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
+    (p q : C.Flag × Bool ⊕ L)
+    (hpq : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
+    (h : (Matrix.of ![y p, y q]).det = 0) : p = q := by
+  rw [← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (hy₀ p) (hy₀ q), hy, hy] at h
+  exact C.marking.eq_of_specialPoint_snd_eq hpq h
+
 /-- **Special points with dependent vectors are equal.** Two special points of one component
 whose vectors `TreeCurve.specialVector` are linearly dependent are equal. -/
 theorem eq_of_det_specialVector_eq_zero (p q : C.Flag × Bool ⊕ L)
     (hpq : (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1)
-    (h : (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0) : p = q := by
-  rw [← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff (C.specialVector_ne_zero p)
-      (C.specialVector_ne_zero q), ofHomogeneous_specialVector, ofHomogeneous_specialVector] at h
-  exact C.marking.eq_of_specialPoint_snd_eq hpq h
+    (h : (Matrix.of ![C.specialVector p, C.specialVector q]).det = 0) : p = q :=
+  C.eq_of_det_eq_zero_of_ofHomogeneous_eq C.specialVector_ne_zero C.ofHomogeneous_specialVector
+    p q hpq h
 
 /-- **Radii for small gluing parameters in centred coordinates.** Some radii fit the coordinates
 centred at the flag points, the homogeneous coordinates of the special points, and every gluing
