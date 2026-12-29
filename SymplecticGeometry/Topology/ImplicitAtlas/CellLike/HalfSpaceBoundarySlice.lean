@@ -172,6 +172,7 @@ theorem boundaryHomeomorph_regStratumSliceFootprintBoundary_apply {I J : Finset 
 boundary slice `{x : ∂(Y_J^t) | ↑x ∈ Y_J^t ↓∩ C_IJ}`, `regStratumSliceFootprintBoundary` is, as a
 point of `Y_I^t`, the footprint map `Y_J^t ↓∩ C_IJ → Y_I^t` at `x`; so the latter sends the
 boundary slice into the manifold boundary of `Y_I^t`. -/
+@[simp]
 theorem coe_regStratumSliceFootprintBoundary_apply {I J : Finset A} (h : I ⊆ J) (t : S)
     (hf : halfSpaceFunctionalOrZero.{u}
       (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0)
