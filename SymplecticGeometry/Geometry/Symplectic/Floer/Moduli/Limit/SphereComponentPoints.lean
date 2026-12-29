@@ -37,9 +37,12 @@ point `g ν a w` of a `w : ℂ` is never the node of `f ν a` toward its parent
 (`SphereComponentLimits.g_coe_ne_flagPoint_parentDart`), which is `g ν a ∞`; the point
 `g ν a (invChart.symm w)` of the chart at `∞` is that node exactly when `w = 0`
 (`SphereComponentLimits.g_invChart_symm_ne_flagPoint_parentDart_iff`). These hold for every
-`ν`, not only eventually. With the results above, applied to the limit `L a` of each component,
-they give the root level of the points of the sequence that correspond to points of the limits
-of its sphere components; the limit sphere `(L a).w₀` is the root sphere of the tree of `L a`
+`ν`, not only eventually; so points `g ν a (p ν)` and `g ν a' (q ν)` whose arguments tend to
+distinct points of the Riemann sphere, or that lie on distinct components, are eventually
+distinct (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). With the results
+above, applied to the limit `L a` of each component, they give the root level of the points of
+the sequence that correspond to points of the limits of its sphere components; the limit sphere
+`(L a).w₀` is the root sphere of the tree of `L a`
 (`SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sphere_root`).
 
 ## Main results
@@ -52,6 +55,9 @@ of its sphere components; the limit sphere `(L a).w₀` is the root sphere of th
   `SymplecticGeometry.Floer.Trajectory.SphereComponentLimits.g_coe_ne_flagPoint_parentDart` and
   `SphereComponentLimits.g_invChart_symm_ne_flagPoint_parentDart_iff`: the points are distinct,
   and which of them are the nodes toward the parents.
+* `SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`: points of the components
+  that tend to distinct points of the Riemann sphere, or that lie on distinct components, are
+  eventually distinct.
 
 ## Proof
 
@@ -153,6 +159,22 @@ theorem prodMk_val_f_g_inj (ν : ℕ) {a a' : Fin S.k} {q q' : OnePoint ℂ} :
   obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
   obtain rfl := (S.f ν).injective (Subtype.ext h₁)
   exact ⟨rfl, (S.g ν a).injective h₂⟩
+
+/-- **Points of the components with distinct limits are eventually distinct.** Let `p ν` and
+`q ν` be points of the Riemann sphere that tend to `P` and `Q`. If the components `a` and `a'`
+differ, or if `P ≠ Q`, then eventually the point `S.g ν a (p ν)` of the component `S.f ν a`
+differs from the point `S.g ν a' (q ν)` of the component `S.f ν a'`
+(`SphereComponentLimits.prodMk_val_f_g_inj`). -/
+theorem eventually_prodMk_val_f_g_ne_of_tendsto {a a' : Fin S.k} {p q : ℕ → OnePoint ℂ}
+    {P Q : OnePoint ℂ} (hp : Tendsto p atTop (𝓝 P)) (hq : Tendsto q atTop (𝓝 Q))
+    (h : a ≠ a' ∨ P ≠ Q) :
+    ∀ᶠ ν in atTop, ((S.f ν a : (y ν).domain.V), S.g ν a (p ν)) ≠
+      ((S.f ν a' : (y ν).domain.V), S.g ν a' (q ν)) := by
+  rcases h with h | h
+  · exact .of_forall fun ν e ↦ h ((S.prodMk_val_f_g_inj ν).1 e).1
+  · filter_upwards [(hp.prodMk_nhds hq).eventually
+      ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds h)] with ν hν e
+    exact hν ((S.prodMk_val_f_g_inj ν).1 e).2
 
 /-- **The points of the components named by points of `ℂ` are not the nodes toward the
 parents.** For `w : ℂ`, the point `S.g ν a w` of the component `S.f ν a` differs from the point
