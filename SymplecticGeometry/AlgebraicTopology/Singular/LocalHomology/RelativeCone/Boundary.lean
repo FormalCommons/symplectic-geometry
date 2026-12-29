@@ -235,6 +235,51 @@ theorem isIso_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
   rw [relativeConeHomologyZeroδ_app]
   exact IsIso.comp_isIso' this (IsIso.comp_isIso' inferInstance (Iso.isIso_hom _))
 
+variable {N} in
+/-- The connecting morphism of a relative cone at a compact set depends only on the subset
+`Z K` of `M`: for support maps `Z` on `Y` and `Z'` on `Y'` and compact sets `K`, `K'` with
+`Z K = Z' K'`, the component of `relativeConeHomologyZeroδ` for `Z` at `K`, read on the cone for
+`Z'` at `K'` through an equality `e` of the two cones, is that for `Z'` at `K'`, followed by the
+identification of `H_k(N, N ∖ Z' K')` with `H_k(N, N ∖ Z K)`. The equality `e` is a hypothesis,
+since it is not definitional where the body of `relativeConeSupportOf` is hidden. -/
+theorem homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app {Y' : TopCat.{w}}
+    {Z' : Compacts Y' →o Set M} {K : (Compacts Y)ᵒᵖ} {K' : (Compacts Y')ᵒᵖ}
+    (h : Z K.unop = Z' K'.unop)
+    (e : (relativeConeKPresheafOf R N Z' (k + 1)).obj K' =
+      (relativeConeKPresheafOf R N Z (k + 1)).obj K) :
+    homologyMap (eqToHom e) 0 ≫ (relativeConeHomologyZeroδ R N Z k).app K =
+      (relativeConeHomologyZeroδ R N Z' k).app K' ≫
+        eqToHom (congrArg (localHomology R · k)
+          (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h] :
+            relativeConeSupportOf N Z' K'.unop = relativeConeSupportOf N Z K.unop)) := by
+  rw [relativeConeHomologyZeroδ_app, relativeConeHomologyZeroδ_app]
+  have key : ∀ (S S' : Set N) (U U' : Set M) (hS : S = S') (_ : U = U')
+      (i : ContinuousMap.subtypeVal N ⁻¹' U ⊆ S) (i' : ContinuousMap.subtypeVal N ⁻¹' U' ⊆ S')
+      (φ : (localChainComplex R S).extend (ComplexShape.embeddingUpIntLE ((k : ℤ) + 1)) ⟶
+        (localChainComplex R U).extend (ComplexShape.embeddingUpIntLE ((k : ℤ) + 1)))
+      (φ' : (localChainComplex R S').extend (ComplexShape.embeddingUpIntLE ((k : ℤ) + 1)) ⟶
+        (localChainComplex R U').extend (ComplexShape.embeddingUpIntLE ((k : ℤ) + 1)))
+      (_ : φ = extendMap (localChainMap R (ContinuousMap.subtypeVal N) i) _)
+      (_ : φ' = extendMap (localChainMap R (ContinuousMap.subtypeVal N) i') _)
+      (e' : CochainComplex.mappingCone φ' = CochainComplex.mappingCone φ)
+      (hk : ((k : ℤ) + 1) - (k : ℕ) = 1),
+      homologyMap (eqToHom e') 0 ≫ homologyMap (CochainComplex.mappingCone.triangle φ).mor₃ 0 ≫
+          ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
+          ((localChainComplex R S).extendHomologyIso
+            (ComplexShape.embeddingUpIntLE ((k : ℤ) + 1)) hk).hom =
+        (homologyMap (CochainComplex.mappingCone.triangle φ').mor₃ 0 ≫
+          ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
+          ((localChainComplex R S').extendHomologyIso
+            (ComplexShape.embeddingUpIntLE ((k : ℤ) + 1)) hk).hom) ≫
+          eqToHom (congrArg (localHomology R · k) hS.symm) := by
+    intro S S' U U' hS hU i i' φ φ' hφ hφ' e' hk
+    subst hS hU hφ hφ'
+    simp only [eqToHom_refl, homologyMap_id, Category.id_comp, Category.comp_id]
+  exact key _ _ _ _ (by rw [relativeConeSupportOf_apply, relativeConeSupportOf_apply, h]) h
+    (subtypeVal_preimage_subset_relativeConeSupportOf N Z K.unop)
+    (subtypeVal_preimage_subset_relativeConeSupportOf N Z' K'.unop) _ _
+    (relativeConeInclusion_app R N Z _ K) (relativeConeInclusion_app R N Z' _ K') e (by simp)
+
 /-! ### Comparison with the connecting morphism of a triple -/
 
 variable {N Z} in
