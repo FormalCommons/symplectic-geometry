@@ -36,19 +36,16 @@ It then proves that these comparisons commute with the slice isomorphisms, for `
   `.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationPullbackIso`;
 * `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso`, on the
   parts `W_IJ` of the regular zero sets, the case of `TauCeti.ImplicitAtlasWithBoundary`
-  `.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso`;
-* `pullback_map_regZeroSetTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`, for the
-  twisted sheaves and `regZeroSetSliceOrientationIso`, the case of
-  `TauCeti.ImplicitAtlasWithBoundary`
-  `.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`.
-  It has the form of the field
-  `pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso` of
-  `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData`.
+  `.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso`.
 
-The file follows `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation`,
-`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking` and
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.SliceOrientation`, which do the
-same for the open embeddings of a shrinking.
+The second of these is the slice hypothesis of
+`TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.ofIsLocalHomeomorph`, which
+derives from it the compatibility of the twisted comparisons with
+`regZeroSetSliceOrientationIso`, so this file does not state that compatibility.
+
+The file follows `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation` and
+`SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking`, which do the same
+for the open embeddings of a shrinking.
 
 ## References
 
@@ -299,51 +296,6 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
     (by
       rw [← regLocusOrientationIso_def, ← regLocusOrientationIso_def]
       exact 𝒮.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationIso k h z)
-
-/-- **The isomorphisms of the twisted orientation sheaves on the slices commute with the
-circle.** For finite `I ⊆ J` and `z : Circle`, let `W` be the part of `Z_J` over `X_I^reg`,
-`g_W : W → W` the action of `z` on it, `w` its inclusion in `Z_J` and `ψ` its footprint map.
-Write `R_X` for the comparison `regZeroSetTwistedOrientationIso` at `X`, from the pullback along
-the action of `z` on `Z_X` of the twisted orientation sheaf to that sheaf. Two morphisms from
-`w^*` of the twisted sheaf at `J` to `ψ^* z^*` of the twisted sheaf at `I` agree:
-
-* `w^*` of the inverse of `R_J`, then the identification `w^* z^* ≅ g_W^* w^*` of
-  `TopCat.Sheaf.pullbackCompIsoOfComm` for the square of the inclusions
-  (`ofHom_subtypeVal_comp_regZeroSetCircleAct`), then `g_W^*` of
-  `regZeroSetSliceOrientationIso`, then the identification `g_W^* ψ^* ≅ ψ^* z^*` for the square
-  of the footprint maps (`ofHom_regZeroSetSliceCircleAct_comp_regZeroSetSliceFootprint`);
-* `regZeroSetSliceOrientationIso`, then `ψ^*` of the inverse of `R_I`. -/
-theorem pullback_map_regZeroSetTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso
-    {I J : Finset A} (h : I ⊆ J) (z : Circle) :
-    (Sheaf.pullback (ModuleCat.{w} k)
-        (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).map
-        (𝒮.regZeroSetTwistedOrientationIso k J z).inv ≫
-      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-        (𝒮.ofHom_subtypeVal_comp_regZeroSetCircleAct h z).symm).inv.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k J)) ≫
-      (Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (𝒮.regZeroSetSliceCircleAct h z).toContinuousMap)).map
-        (𝒜.regZeroSetSliceOrientationIso k h).hom ≫
-      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k)
-        (𝒮.ofHom_regZeroSetSliceCircleAct_comp_regZeroSetSliceFootprint h z)).hom.app
-        ((sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) =
-    (𝒜.regZeroSetSliceOrientationIso k h).hom ≫
-      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜.regZeroSetSliceFootprint h))).map
-        (𝒮.regZeroSetTwistedOrientationIso k I z).inv := by
-  have hΦ := 𝒮.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso
-    k h z
-  rw [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def] at hΦ
-  rw [regZeroSetTwistedOrientationIso_def, regZeroSetTwistedOrientationIso_def]
-  exact
-    𝒜.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso
-      𝒜 k h _ _ _ _ (𝒮.ofHom_subtypeVal_comp_regLocusCircleAct I z)
-      (𝒮.ofHom_subtypeVal_comp_regLocusCircleAct J z)
-      (𝒮.ofHom_subtypeVal_comp_regZeroSetCircleAct h z).symm
-      (𝒮.ofHom_regZeroSetSliceCircleAct_comp_regZeroSetSliceFootprint h z) hΦ
 
 end CommRing
 
