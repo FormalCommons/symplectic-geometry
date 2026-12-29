@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Map
 public import SymplecticGeometry.Logic.Basic
 
 /-!

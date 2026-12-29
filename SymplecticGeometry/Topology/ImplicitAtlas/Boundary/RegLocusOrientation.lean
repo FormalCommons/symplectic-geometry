@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.RegLocusBoundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # The orientation sheaf of the boundary of a regular locus, read in the boundary atlas
@@ -210,7 +211,7 @@ theorem finrank_ker_halfSpaceFunctionalOrZero_regLocusDim (I : Finset A) :
         ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I))) →ₗ[ℝ] ℝ)) =
       Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ
         (Fin (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusDim I)))) := by
-  rw [finrank_ker_halfSpaceFunctionalOrZero, finrank_ulift, finrank_euclideanSpace_fin,
+  rw [finrank_ker_halfSpaceFunctionalOrZero, Module.finrank_ulift_euclideanSpace_fin,
     regLocusDim_boundaryAtlas]
 
 variable (k : Type w) [Ring k]
