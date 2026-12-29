@@ -368,7 +368,7 @@ variable (F) in
 /-- The `ℤ`-module of **chains of degree `n`** of a family `F` over an MF-set: the direct sum,
 over the generators of degree `n`, of the orientation module of the greatest stratum of the cell
 of the generator. There is no quotient by isomorphisms of cells. -/
-abbrev intChains (n : ℕ) : Type (max u v) :=
+@[expose, reducible] def intChains (n : ℕ) : Type (max u v) :=
   DirectSum (F.Generator n) fun g => (Y.cell g.idx).orientation ⊤
 
 /-- The additive group of the chains of degree `n`: that of the direct sum, as an instance of its
@@ -600,7 +600,7 @@ variable (F) in
 
 It is reducible, and gives its modules as `ModuleCat.of ℤ (F.intChains n)`, so that `simp` and
 `rw` with lemmas about the chains apply to the elements and morphisms of its modules. -/
-abbrev intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ where
+@[expose, reducible] def intChainComplex : ChainComplex (ModuleCat.{max u v} ℤ) ℕ where
   X n := ModuleCat.of ℤ (F.intChains n)
   d := F.intChainComplexD
   shape _ _ h := F.intChainComplexD_eq_zero h
@@ -746,7 +746,7 @@ of `SymplecticGeometry.MFSet.Family.intChainComplex` under the base change funct
 It is reducible, and gives its modules as `ModuleCat.of R (R ⊗[ℤ] F.intChains n)`, so that `simp`
 and `rw` with lemmas about tensor products and base changes apply to the elements and morphisms
 of its modules. -/
-abbrev chains : ChainComplex (ModuleCat.{max u v w} R) ℕ where
+@[expose, reducible] def chains : ChainComplex (ModuleCat.{max u v w} R) ℕ where
   X n := ModuleCat.of R (R ⊗[ℤ] F.intChains n)
   d := F.chainsD R
   shape _ _ h := F.chainsD_eq_zero R h
