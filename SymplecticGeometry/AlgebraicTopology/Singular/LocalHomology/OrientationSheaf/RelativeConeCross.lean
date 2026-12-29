@@ -657,9 +657,11 @@ theorem isIso_relativeConeOrientationLineCross_app_singleton_of_notMem [T1Space 
   have h := NatTrans.congr_app (mappingConeInr_comp_relativeConeOrientationLineCross k F N p)
     (op {x})
   rw [NatTrans.comp_app] at h
-  -- The instances are given explicitly: `h` is stated with `(TopCat.of M).str` (and its analogue
-  -- for `F × M`), while `hM` and `hFM` use the `TopologicalSpace` instance on `M`, and instance
-  -- search does not identify the two.
+  -- `hM` and `hFM` are passed with `@`: after `NatTrans.mappingConeInr_app` the goals still write
+  -- the middle object as `(NatTrans.mappingConeFunctor _).obj (op _)`, while `hM` and `hFM` write
+  -- it as `mappingCone ((relativeConeInclusion _ _ _ _).app (op _))`. The two agree only by
+  -- unfolding (Tau Ceti's `rfl` lemma `NatTrans.mappingConeFunctor_obj`), which instance search
+  -- does not do.
   refine @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ ?_ ?_ h
   · rw [Functor.whiskerRight_app, NatTrans.mappingConeInr_app]
     exact @Functor.map_isIso _ _ _ _ _ _ _ _ hM
