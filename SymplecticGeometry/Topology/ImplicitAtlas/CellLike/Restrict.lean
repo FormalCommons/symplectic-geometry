@@ -303,6 +303,23 @@ theorem ofHom_inclusion_comp_restrictRegStratumIicHomeomorph {t t' : Iic s} (htt
           (I := I) (Subtype.coe_le_coe.2 htt'))) :=
   congrArg TopCat.ofHom (σ.inclusion_comp_restrictRegStratumIicHomeomorph I s htt').symm
 
+/-- `restrictRegStratumIicHomeomorph` is compatible with `restrictRegLocusHomeomorph`, as a
+commutative square in `TopCat`: for `t ≤ s`, the inclusion of the closed stratum of `t` of the
+restricted stratification in the regular locus of `σ.restrictAtlas s`, followed by
+`restrictRegLocusHomeomorph I s`, is `restrictRegStratumIicHomeomorph I s t` followed by the
+inclusion `Y_I^t ⊆ Y_I^s`. -/
+theorem ofHom_subtypeVal_regStratumIic_comp_restrictRegLocusHomeomorph (t : Iic s) :
+    TopCat.ofHom (ContinuousMap.subtypeVal
+        ((σ.restrictCellLikeStratification s).regStratumIic I t)) ≫
+        (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegLocusHomeomorph I s)).hom =
+      (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+          (σ.restrictRegStratumIicHomeomorph I s t)).hom ≫
+        TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIic (σ := σ)
+          (I := I) t.property)) := by
+  ext y : 1
+  exact (σ.inclusion_restrictRegStratumIicHomeomorph I s t y).symm
+
 section Slice
 
 open _root_.TopCat Set.Notation
