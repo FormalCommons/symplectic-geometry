@@ -37,7 +37,7 @@ separate `∀ j` clauses:
 
 ## Proof
 
-The levels are treated one at a time with Tau Ceti's `TauCeti.extraction_forall_mem_finset`:
+The levels are treated one at a time with Tau Ceti's `TauCeti.extraction_forall_of_finite`:
 the theorem for one level, applied to the level `j` of the subsequence left by the earlier
 levels, gives a further subsequence, and every conclusion for a level passes to every further
 subsequence (`IsCylinderLevelLimit.comp_tendsto`). This is the scheme of
@@ -109,18 +109,18 @@ theorem exists_pos_forall_tendsto_cylinderMap_chain_subseq_off_finset
     exists_pos_forall_tendsto_setIntegral_floerEnergyDensity_ball_cylinderMap_subseq_off_finset
       (σ := σ) (γx := γx) hω he he_inj
   refine ⟨δ, hδ, fun γy β x E₀ hE N c τ ↦ ?_⟩
-  obtain ⟨ψ, hψ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
+  obtain ⟨ψ, hψ, hP⟩ := extraction_forall_of_finite
     (P := fun j ψ ↦ ∃ (ℓ : SimplexFlowLine n) (Z : Finset (ℝ × ℝ)) (v : ℝ × ℝ → M)
       (m : ℝ × ℝ → ℝ), IsCylinderLevelLimit e δ E₀ (fun ν ↦ x (ψ ν)) (fun ν ↦ c (ψ ν) j)
         (fun ν ↦ τ (ψ ν) j) ℓ Z v m)
-    (fun j _ ψ _ ↦ by
+    (fun j ψ _ ↦ by
       -- The theorem for one level, applied to the level `j` along `ψ`.
       obtain ⟨χ, ℓ, Z, v, m, hχ, h⟩ := H (γy := fun ν ↦ γy (ψ ν)) (β := fun ν ↦ β (ψ ν))
         (x := fun ν ↦ x (ψ ν)) (i := fun ν ↦ c (ψ ν) j) (c := fun ν ↦ τ (ψ ν) j)
         (fun ν ↦ hE (ψ ν))
       exact ⟨χ, hχ, ℓ, Z, v, m, h⟩)
-    (fun j _ ψ χ hχ ⟨ℓ, Z, v, m, h⟩ ↦ ⟨ℓ, Z, v, m, h.comp_tendsto hχ.tendsto_atTop⟩)
-  choose ℓ Z v m h using fun j ↦ hP j (Finset.mem_univ j)
+    (fun j ψ χ hχ ⟨ℓ, Z, v, m, h⟩ ↦ ⟨ℓ, Z, v, m, h.comp_tendsto hχ.tendsto_atTop⟩)
+  choose ℓ Z v m h using hP
   exact ⟨ψ, ℓ, Z, v, m, hψ, h⟩
 
 end SymplecticGeometry.Floer.Trajectory
