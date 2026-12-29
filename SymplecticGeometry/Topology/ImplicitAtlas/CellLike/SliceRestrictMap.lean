@@ -531,6 +531,16 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
   -- the equality of their orientation sheaves
   rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _
     (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)]
+  -- on the left, move the equality of the two orientation sheaves of `Y_J^s°` forward, past the
+  -- identifications of iterated pullbacks
+  have hn₄ := fun {X₁ Y₁ Z₁ : TopCat.{u}} {f₁ : X₁ ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁} {h₁ : X₁ ⟶ Z₁}
+      (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
+    (sheafCompose (Opens.grothendieckTopology X₁) (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).congr_map
+      (Sheaf.pullbackCompIsoOfEq_inv_naturality (A := ModuleCat.{u} k) e φ)
+  simp only [Functor.map_comp] at hn₄
+  rw [reassoc_of% hn₄ (φ := eqToHom _),
+    reassoc_of% hn₄ (φ := (Sheaf.pullback (ModuleCat.{u} k) _).map (eqToHom _))]
   sorry
 
 end RestrictMap
