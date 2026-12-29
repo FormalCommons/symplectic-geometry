@@ -25,11 +25,11 @@ coefficients in any object of an abelian category with coproducts
 (`isZero_localHomology_deformationSpace_singleton_of_param_eq_zero`, in the namespace
 `TauCeti.ImplicitAtlasWithBoundary`).
 In a corner chart at `p` the point has a vanishing corner coordinate, and the local homology of a
-quadrant chart vanishes at such points
-(`TauCeti.isZero_localHomology_singleton_of_homeomorph_quadrant`); near the boundary `∂X_J` the
+corner chart vanishes at such points
+(`TauCeti.isZero_localHomology_singleton_of_homeomorph_prod_quadrant`); near the boundary `∂X_J` the
 normal coordinate of the half-space is one more corner coordinate
 (`TauCeti.isZero_localHomology_singleton_of_homeomorph_prod_nnreal_quadrant`). The case split
-and the regrouping of the chart model follow the proof of Tau Ceti's
+follows the proof of Tau Ceti's
 `TauCeti.ImplicitAtlasWithBoundary.isZero_localHomology_of_isCompact_deformationSpace`.
 
 The hypothesis `I ⊆ J` cannot be dropped: a parameter `t_α` with `α ∈ I ∖ J` vanishes at every
@@ -37,8 +37,8 @@ point, while `D_(I,J,B) = D_(I ∩ J,J,B)` has points off its faces.
 
 ## References
 
-* J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034, Section 4.2 (deformation spaces
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Section 4.2 (deformation spaces
   are topological manifolds with corners) and Section 4.3.
 -/
 
@@ -70,17 +70,10 @@ theorem isZero_localHomology_deformationSpace_singleton_of_param_eq_zero (hIJ : 
     (hp : p.val.2.1 ⟨α, hJB (hIJ hα)⟩ = 0) (k : ℕ) : IsZero (localHomology R {p} k) := by
   rcases exists_homeomorph_deformationSpace hIJ hJB p with
     ⟨m, ⟨-, U, O, hU, hpU, hO, φ, hφ⟩ | ⟨-, U, O, hU, hpU, hO, φ, hφ⟩⟩
-  · -- Regroup the chart model `ℝ^m × (E_(B \ S) × ℝ^I)` as `(ℝ^m × E_(B \ S)) × ℝ^I`.
-    let e := Homeomorph.prodAssoc (EuclideanSpace ℝ (Fin m))
-      ((α : ↥(B \ positiveIndices p.val.2.1)) → E α) (↥I → ℝ)
-    let ψ : U ≃ₜ ↥(e ⁻¹' O ∩ {x | ∀ i, 0 ≤ x.2 i}) := φ.trans (e.symm.subtype fun _ ↦ by
-      rw [mem_inter_iff, mem_inter_iff, mem_preimage, e.apply_symm_apply]
-      simp only [e, ← Homeomorph.coe_symm_toEquiv, Homeomorph.prodAssoc_toEquiv,
-        Equiv.prodAssoc_symm_apply, mem_ofPred_eq])
-    refine isZero_localHomology_singleton_of_homeomorph_quadrant R hU
-      (hO.preimage e.continuous) ψ hpU (j := ⟨α, hα⟩) ?_ k
-    simpa [ψ, e, Homeomorph.subtype, ← Homeomorph.coe_symm_toEquiv,
-      Homeomorph.prodAssoc_toEquiv, Equiv.prodAssoc_symm_apply, hφ] using hp
+  · refine isZero_localHomology_singleton_of_homeomorph_prod_quadrant R hU hO φ hpU
+      (j := ⟨α, hα⟩) ?_ k
+    rw [hφ]
+    exact hp
   · refine isZero_localHomology_singleton_of_homeomorph_prod_nnreal_quadrant R hU hO φ hpU
       (j := ⟨α, hα⟩) ?_ k
     rw [hφ]

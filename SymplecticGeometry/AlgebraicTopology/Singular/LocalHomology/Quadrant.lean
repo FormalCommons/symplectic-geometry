@@ -21,9 +21,11 @@ the local model of manifolds with corners, a point `x` with a vanishing corner c
 `x.2 j = 0` lies on a face of `Q`. Both `Q` and `Q ∖ {x}` are contractible (the latter by Tau Ceti's
 `TauCeti.contractibleSpace_quadrant_diff`), so the local homology `Hₖ(Q, Q ∖ {x})` vanishes in every
 degree (`TauCeti.isZero_localHomology_quadrant_singleton`). By excision the same holds at a point of
-a space `M` that a chart onto an open subset of `Q` sends to such a point
-(`TauCeti.isZero_localHomology_singleton_of_homeomorph_quadrant`), and for charts with values in
-`(V × ℝ≥0) × W × ℝ^ι`, whose half-line factor is one more corner coordinate
+a T1 space `M` that a chart onto an open subset of `Q` sends to such a point
+(`TauCeti.isZero_localHomology_singleton_of_homeomorph_quadrant`), for charts with values in
+`V × W × ℝ^ι` with the quadrant on the last factor
+(`TauCeti.isZero_localHomology_singleton_of_homeomorph_prod_quadrant`), and for charts with values
+in `(V × ℝ≥0) × W × ℝ^ι`, whose half-line factor is one more corner coordinate
 (`TauCeti.isZero_localHomology_singleton_of_homeomorph_prod_nnreal_quadrant`).
 
 These are the pointwise counterparts of Tau Ceti's bounds along compact sets,
@@ -36,7 +38,7 @@ model of the third, which moves the half-line coordinate to the corner coordinat
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3
 -/
 
 public section
@@ -75,11 +77,12 @@ theorem isZero_localHomology_quadrant_singleton {x : ↥{m : V × (ι → ℝ) |
 
 variable [T1Space V] {M : Type w} [TopologicalSpace M] [T1Space M]
 
-/-- **Local homology vanishes at the points of the faces of a quadrant chart.** Let `U` be an open
-subset of a space `M`, homeomorphic through `φ` to `O ∩ Q` for an open subset `O` of `V × ℝ^ι` and
-the quadrant `Q = {t ≥ 0}`. If `φ` sends `x ∈ U` to a point with a vanishing corner coordinate
-`(φ x).2 j = 0`, then `Hₖ(M, M ∖ {x})` vanishes in every degree `k`: excision along `U` and along
-the open subset `O ∩ Q` of `Q` reduces this to `TauCeti.isZero_localHomology_quadrant_singleton`. -/
+/-- **Local homology vanishes at the points of the faces of a quadrant chart.** Let `V` and `M` be
+T1 spaces and `U` an open subset of `M`, homeomorphic through `φ` to `O ∩ Q` for an open subset `O`
+of `V × ℝ^ι` and the quadrant `Q = {t ≥ 0}`. If `φ` sends `x ∈ U` to a point with a vanishing
+corner coordinate `(φ x).2 j = 0`, then `Hₖ(M, M ∖ {x})` vanishes in every degree `k`: excision
+along `U` and along the open subset `O ∩ Q` of `Q` reduces this to
+`TauCeti.isZero_localHomology_quadrant_singleton`. -/
 theorem isZero_localHomology_singleton_of_homeomorph_quadrant {U : Set M} (hU : IsOpen U)
     {O : Set (V × (ι → ℝ))} (hO : IsOpen O)
     (φ : U ≃ₜ ↥(O ∩ {m : V × (ι → ℝ) | ∀ i, 0 ≤ m.2 i})) {x : M} (hx : x ∈ U) {j : ι}
@@ -107,6 +110,42 @@ theorem isZero_localHomology_singleton_of_homeomorph_quadrant {U : Set M} (hU : 
 
 end Quadrant
 
+section Prod
+
+universe v
+
+variable {𝒞 : Type*} [Category 𝒞] [HasCoproducts.{max v w} 𝒞] [Abelian 𝒞] (R : 𝒞)
+  {V : Type v} [AddCommGroup V] [Module ℝ V] [TopologicalSpace V] [ContinuousAdd V]
+  [ContinuousSMul ℝ V] [T1Space V]
+  {W : Type w} [AddCommGroup W] [Module ℝ W] [TopologicalSpace W] [ContinuousAdd W]
+  [ContinuousSMul ℝ W] [T1Space W]
+  {ι : Type (max v w)} {M : Type (max v w)} [TopologicalSpace M] [T1Space M]
+
+/-- **Local homology vanishes at the points of the faces of a corner chart.** Let `V`, `W` and `M`
+be T1 spaces and `U` an open subset of `M`, homeomorphic through `φ` to `O ∩ Q` for an open subset
+`O` of `V × W × ℝ^ι` and the quadrant `Q = {t ≥ 0}` of its last factor. If `φ` sends `x ∈ U` to a
+point with a vanishing corner coordinate `(φ x).2.2 j = 0`, then `Hₖ(M, M ∖ {x})` vanishes in every
+degree `k`: regrouping the model as `(V × W) × ℝ^ι` reduces this to
+`TauCeti.isZero_localHomology_singleton_of_homeomorph_quadrant`. -/
+theorem isZero_localHomology_singleton_of_homeomorph_prod_quadrant {U : Set M} (hU : IsOpen U)
+    {O : Set (V × W × (ι → ℝ))} (hO : IsOpen O)
+    (φ : U ≃ₜ ↥(O ∩ {m : V × W × (ι → ℝ) | ∀ i, 0 ≤ m.2.2 i})) {x : M} (hx : x ∈ U) {j : ι}
+    (hj : (φ ⟨x, hx⟩ : V × W × (ι → ℝ)).2.2 j = 0) (k : ℕ) : IsZero (localHomology R {x} k) := by
+  let e := Homeomorph.prodAssoc V W (ι → ℝ)
+  let ψ : ↥(O ∩ {m : V × W × (ι → ℝ) | ∀ i, 0 ≤ m.2.2 i}) ≃ₜ
+      ↥(e ⁻¹' O ∩ {m : (V × W) × (ι → ℝ) | ∀ i, 0 ≤ m.2 i}) :=
+    { toFun m := ⟨e.symm m.val, by rw [mem_preimage, e.apply_symm_apply]; exact m.property.1,
+        m.property.2⟩
+      invFun m := ⟨e m.val, m.property.1, m.property.2⟩
+      left_inv m := Subtype.ext (e.apply_symm_apply m.val)
+      right_inv m := Subtype.ext (e.symm_apply_apply m.val)
+      continuous_toFun := (e.symm.continuous.comp continuous_subtypeVal).subtype_mk _
+      continuous_invFun := (e.continuous.comp continuous_subtypeVal).subtype_mk _ }
+  exact isZero_localHomology_singleton_of_homeomorph_quadrant R hU (hO.preimage e.continuous)
+    (φ.trans ψ) hx hj k
+
+end Prod
+
 section HalfLine
 
 universe v
@@ -119,11 +158,11 @@ variable {𝒞 : Type*} [Category 𝒞] [HasCoproducts.{max v w} 𝒞] [Abelian 
   {ι : Type (max v w)} {M : Type (max v w)} [TopologicalSpace M] [T1Space M]
 
 /-- **Local homology vanishes at the points of the faces of a corner chart with a half-line
-factor.** Let `U` be an open subset of a space `M`, homeomorphic through `φ` to `O ∩ Q` for an open
-subset `O` of `(V × ℝ≥0) × W × ℝ^ι` and the quadrant `Q = {t ≥ 0}` of its last factor. If `φ` sends
-`x ∈ U` to a point with a vanishing corner coordinate `(φ x).2.2 j = 0`, then `Hₖ(M, M ∖ {x})`
-vanishes in every degree `k`: the half-line `ℝ≥0` is one more corner coordinate, so `Q` is the
-quadrant of `(V × W) × ℝ^(Option ι)`
+factor.** Let `V`, `W` and `M` be T1 spaces and `U` an open subset of `M`, homeomorphic
+through `φ` to `O ∩ Q` for an open subset `O` of `(V × ℝ≥0) × W × ℝ^ι` and the quadrant
+`Q = {t ≥ 0}` of its last factor. If `φ` sends `x ∈ U` to a point with a vanishing corner
+coordinate `(φ x).2.2 j = 0`, then `Hₖ(M, M ∖ {x})` vanishes in every degree `k`: the half-line
+`ℝ≥0` is one more corner coordinate, so `Q` is the quadrant of `(V × W) × ℝ^(Option ι)`
 (`TauCeti.isZero_localHomology_singleton_of_homeomorph_quadrant`). -/
 theorem isZero_localHomology_singleton_of_homeomorph_prod_nnreal_quadrant {U : Set M}
     (hU : IsOpen U) {O : Set ((V × ℝ≥0) × W × (ι → ℝ))} (hO : IsOpen O)
