@@ -107,14 +107,16 @@ theorem MapsConeGraphs.mono {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S S' T T'
     (hD.exists_map_range_prod_eq (hτ.trans hT)).imp fun _ h ↦ ⟨h.1.trans hT', h.2⟩
 
 /-- One step of the iterated slope recursion. Let `k < m`. If `D` maps graphs of slope at most
-`S` onto graphs of slope at most `(k / m) ^ n * S + ε / (m - k)`, and `D'` maps graphs of slope at
-most `S` onto graphs of slope at most `(k * S + ε) / m`, for every `S`, then `D' ∘L D` maps graphs
-of slope at most `S` onto graphs of slope at most `(k / m) ^ (n + 1) * S + ε / (m - k)`. -/
-theorem MapsConeGraphs.comp_pow_mul_add_div {D D' : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {k m ε : ℝ≥0} {n : ℕ}
-    (hkm : k < m) (hD' : ∀ S, MapsConeGraphs D' S ((k * S + ε) / m))
-    (hD : ∀ S, MapsConeGraphs D S ((k / m) ^ n * S + ε / (m - k))) (S : ℝ≥0) :
+`S` onto graphs of slope at most `T = (k / m) ^ n * S + ε / (m - k)`, and `D'` maps graphs of slope
+at most `T` onto graphs of slope at most `(k * T + ε) / m`, then `D' ∘L D` maps graphs of slope at
+most `S` onto graphs of slope at most `(k / m) ^ (n + 1) * S + ε / (m - k)`. -/
+theorem MapsConeGraphs.comp_pow_mul_add_div {D D' : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {k m ε S : ℝ≥0}
+    {n : ℕ} (hkm : k < m)
+    (hD' : MapsConeGraphs D' ((k / m) ^ n * S + ε / (m - k))
+      ((k * ((k / m) ^ n * S + ε / (m - k)) + ε) / m))
+    (hD : MapsConeGraphs D S ((k / m) ^ n * S + ε / (m - k))) :
     MapsConeGraphs (D' ∘L D) S ((k / m) ^ (n + 1) * S + ε / (m - k)) := by
-  convert (hD' _).comp (hD S) using 1
+  convert hD'.comp hD using 1
   have hm : (m : ℝ) ≠ 0 := by exact_mod_cast (pos_of_gt hkm).ne'
   have hmk : (m : ℝ) - k ≠ 0 := sub_ne_zero.2 (NNReal.coe_lt_coe.2 hkm).ne'
   rw [← NNReal.coe_inj]
@@ -134,8 +136,8 @@ theorem mapsConeGraphs_list_prod_pow_mul_add_div {l : List (Eₛ × Eᵤ →L[�
     simpa [one_def] using (mapsConeGraphs_id S).mono le_rfl le_self_add
   | cons D l ih =>
     rw [List.prod_cons, mul_def, List.length_cons]
-    exact MapsConeGraphs.comp_pow_mul_add_div hkm (hl D List.mem_cons_self)
-      (ih fun D' hD' ↦ hl D' (List.mem_cons_of_mem D hD')) S
+    exact (hl D List.mem_cons_self _).comp_pow_mul_add_div hkm
+      (ih (fun D' hD' ↦ hl D' (List.mem_cons_of_mem D hD')) S)
 
 /-- Let `k < m` and `ε / (m - k) < δ`. For every `S` there is `N` such that every composite of
 at least `N` continuous linear maps of `Eₛ × Eᵤ`, each of which maps graphs of slope at most `R`
