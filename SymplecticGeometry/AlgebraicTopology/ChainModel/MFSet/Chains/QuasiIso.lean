@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Saturated
 public import Mathlib.Algebra.Homology.QuasiIso
-import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder
+import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Cylinder.Basic
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Triangulation.Subdivision
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.TriangulationCylinder
 import TauCeti.AlgebraicTopology.Singular.Subdivision.Homotopy
