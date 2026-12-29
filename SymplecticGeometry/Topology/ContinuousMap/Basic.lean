@@ -42,6 +42,7 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `s → t` sends `y`, and no other point, to `y`.
 * `ContinuousMap.restrictMapsTo`: a continuous map `f` that maps `s` into `t`, restricted to a
   continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
+  `ContinuousMap.mk_restrict`: it is the map built by hand from `Set.MapsTo.restrict`;
   `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
   inclusion of `s` followed by `f`; and `ContinuousMap.isEmbedding_restrictMapsTo`: the restriction
   of an embedding is an embedding. For `f` a homeomorphism and `s` the whole preimage of
@@ -177,6 +178,12 @@ theorem coe_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.Ma
 @[simp]
 theorem coe_restrictMapsTo_apply (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t)
     (x : s) : (f.restrictMapsTo h x : β) = f x :=
+  (rfl)
+
+/-- A continuous map built by hand from `Set.MapsTo.restrict` is the restriction `restrictMapsTo`.
+This rewrites statements, such as Tau Ceti's, that use the first form into the second. -/
+theorem mk_restrict (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) :
+    (⟨h.restrict f s t, f.continuous.restrict h⟩ : C(s, t)) = f.restrictMapsTo h :=
   (rfl)
 
 /-- The restriction of `f` from `s` to `t`, followed by the inclusion of `t`, is the inclusion
