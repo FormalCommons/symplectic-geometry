@@ -607,11 +607,9 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   Deligne–Mumford and Knudsen, and not the finiteness of
   `TauCeti.NodalGluing.AuxiliaryAut.ordered`: in every genus the
   equivalence of the two needs analytic input, uniformization in genus
-  0 and 1 and the Hurwitz finiteness theorem in higher genus. From Tau
-  Ceti's uniformization in genus 0 and 1, the library has it for
-  curves whose components all have genus at most 1. Neither Tau Ceti
-  nor the library has Hurwitz finiteness in genus at least 2. In
-  general,
+  0 and 1 and the Hurwitz finiteness theorem in higher genus. Tau
+  Ceti has both (`Diffeomorph.finite_fixingSubgroup_iff_eulerChar_lt`),
+  so the library has the equivalence for every prestable domain. Also,
   finiteness of the automorphisms of a stable curve follows from
   `DeligneMumfordHypothesis g n`: the curve is a fibre of a chart, whose
   finite group has its automorphisms as stabilizer.
