@@ -41,6 +41,15 @@ through `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph` of `Y_J^t` and of `Y
   orientation sheaf of `∂Y_I^t` along `boundaryHomeomorph`, is the transport of the orientation
   sheaf of `∂Y_J^t` along `boundaryHomeomorph`, followed by the slice isomorphism of `S` and the
   inverse of `orientationSheafPullbackIsoOfIsLocalHomeomorph` for the footprint map.
+* `restrictModelWithCornersBoundary_boundarySliceHomeomorph_apply` (and in `TopCat`
+  `isoOfHomeo_hom_boundarySliceHomeomorph_comp_ofHom_restrictModelWithCornersBoundary`): writing
+  `C' = Y_J^t ↓∩ C_IJ` and `β : S ≃ₜ ∂C'` for
+  `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`, the restriction of the
+  footprint map `C' → Y_I^t` to the manifold boundaries, after `β`, is the footprint map
+  `regStratumSliceFootprintBoundary` of the boundary slice.
+* `regStratumBoundarySliceOrientationSheafIso`: the isomorphism `β^* o_(∂C') ≅ ψ'^* o_(∂Y_I)` of
+  sheaves on `S`, the transport along `β` followed by the inverse of
+  `orientationSheafPullbackIsoOfIsLocalHomeomorph` for the footprint map `ψ'`.
 
 The proof applies `SymplecticGeometry.IsNormalCoordinate`'s lemma
 `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankEq` along
@@ -272,6 +281,171 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
   -- `erw`: the identity left on the right, the image of `eqToHom` of `orientationSheaf_def` of
   -- `∂Y_J^t`, is not matched syntactically by `Functor.map_id` in `rw` or `simp`
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
+
+/-- **The footprint map on the boundary slice restricts that of the slice.** Let `I ⊆ J` with
+`f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, `C' = Y_J^t ↓∩ C_IJ` charted on the
+half-space of `f_I` by `isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners`, and
+`β : S ≃ₜ ∂C'` the homeomorphism `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`
+from the boundary slice `S`. The restriction to the manifold boundaries
+(`IsLocalHomeomorph.restrictModelWithCornersBoundary`) of the footprint map `C' → Y_I^t`, at
+`β x`, is `regStratumSliceFootprintBoundary` at `x`. -/
+theorem restrictModelWithCornersBoundary_boundarySliceHomeomorph_apply {I J : Finset A}
+    (h : I ⊆ J) (t : S) (hf : halfSpaceFunctionalOrZero.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0)
+    (x : letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+      {x : ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat
+        ).halfSpaceModelWithCorners
+          (halfSpaceFunctionalOrZero_toNat_add_sum_finrank_ne_zero_of_subset h (dim t) hf)).boundary
+        (σ.regStratumIic J t) |
+          (x : σ.regStratumIic J t) ∈ σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h}) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    (𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+        (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).restrictModelWithCornersBoundary
+        ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+          ).halfSpaceModelWithCorners hf)
+        ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+          ).halfSpaceModelWithCorners hf) rfl
+        ((σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+          hf).boundarySliceHomeomorph x) =
+      σ.regStratumSliceFootprintBoundary h t hf x := by
+  let := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+  let := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+  let := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+  have hx : ((σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+      hf).boundarySliceHomeomorph x : σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h) =
+        ⟨x, x.property⟩ :=
+    Subtype.ext (IsNormalCoordinate.coe_coe_boundarySliceHomeomorph_apply _ x)
+  apply Subtype.ext
+  rw [IsLocalHomeomorph.coe_restrictModelWithCornersBoundary_apply, hx,
+    coe_regStratumSliceFootprintBoundary_apply]
+
+/-- **The footprint map on the boundary slice restricts that of the slice**, in `TopCat`: the
+homeomorphism `β : S ≃ₜ ∂C'` of `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`,
+as the isomorphism `TopCat.isoOfHomeo`, followed by the restriction to the manifold boundaries of
+the footprint map `C' → Y_I^t`, is `regStratumSliceFootprintBoundary`. -/
+theorem isoOfHomeo_hom_boundarySliceHomeomorph_comp_ofHom_restrictModelWithCornersBoundary
+    {I J : Finset A} (h : I ⊆ J) (t : S) (hf : halfSpaceFunctionalOrZero.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    (TopCat.isoOfHomeo (X := TopCat.of _) (Y := TopCat.of _)
+        (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+          hf).boundarySliceHomeomorph).hom ≫
+        ofHom ((𝒜.isLocalHomeomorph_regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)).restrictModelWithCornersBoundary
+          ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+            ).halfSpaceModelWithCorners hf)
+          ((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+            ).halfSpaceModelWithCorners hf) rfl) =
+      ofHom (σ.regStratumSliceFootprintBoundary h t hf) := by
+  ext x : 1
+  exact σ.restrictModelWithCornersBoundary_boundarySliceHomeomorph_apply h t hf x
+
+/-- **The orientation sheaf comparison on the boundary slice.** Let `I ⊆ J` with
+`f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat ≠ 0`, `C' = Y_J^t ↓∩ C_IJ` charted on the
+half-space of `f_I` by `isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners`, `∂C'` its
+manifold boundary charted on `ker f_I`, `S` the boundary slice charted on `ker f_I` by the normal
+coordinate `SymplecticGeometry.IsNormalCoordinate.boundary`, `β : S ≃ₜ ∂C'` the homeomorphism
+`SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` and
+`ψ' = regStratumSliceFootprintBoundary`. This is the isomorphism of sheaves of `k`-modules on `S`
+from `β^* o_(∂C')` to `ψ'^* o_(∂Y_I^t)`, `∂Y_I^t` being the manifold boundary of `Y_I^t` for the
+half-space model of `f_I`, charted on `ker f_I`: the transport
+`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `β`, followed by the inverse of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ'`
+(`regStratumBoundarySliceOrientationSheafIso_def`). -/
+def regStratumBoundarySliceOrientationSheafIso {I J : Finset A} (h : I ⊆ J) (t : S)
+    (hf : halfSpaceFunctionalOrZero.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+    letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+      hf).boundary.chartedSpace
+    (Sheaf.pullback (ModuleCat.{u} k)
+        (ofHom (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+          hf).boundarySliceHomeomorph.toContinuousMap)).obj
+        (orientationSheaf k
+          (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+            ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h))
+          (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+              ULift.{u} (EuclideanSpace ℝ
+                (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))) ≅
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceFootprintBoundary h t hf))).obj
+        (orientationSheaf k
+          (((halfSpaceFunctionalOrZero (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
+            ).halfSpaceModelWithCorners hf).boundary (σ.regStratumIic I t))
+          (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+              ULift.{u} (EuclideanSpace ℝ
+                (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))) :=
+  letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+  letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+  letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+  letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+    hf).boundary.chartedSpace
+  orientationSheafPullbackIsoOfFinrankEq k
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ))) rfl
+      (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+        hf).boundarySliceHomeomorph ≪≫
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+      (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+        (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+          ULift.{u} (EuclideanSpace ℝ
+            (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+      (σ.regStratumSliceFootprintBoundary h t hf)
+      (σ.isLocalHomeomorph_regStratumSliceFootprintBoundary h t hf)).symm
+
+/-- `regStratumBoundarySliceOrientationSheafIso` is the transport
+`SymplecticGeometry.orientationSheafPullbackIsoOfFinrankEq` along `β`, followed by the inverse of
+`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for
+`regStratumSliceFootprintBoundary`. -/
+theorem regStratumBoundarySliceOrientationSheafIso_def {I J : Finset A} (h : I ⊆ J) (t : S)
+    (hf : halfSpaceFunctionalOrZero.{u}
+      (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat ≠ 0) :
+    σ.regStratumBoundarySliceOrientationSheafIso k h t hf =
+      letI := (σ.isManifoldBoundaryPair_regStratumIic J t).chartedSpace
+      letI := (σ.isManifoldBoundaryPair_regStratumIic I t).chartedSpace
+      letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t hf).chartedSpace
+      letI := (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+        hf).boundary.chartedSpace
+      orientationSheafPullbackIsoOfFinrankEq k
+          (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+              ULift.{u} (EuclideanSpace ℝ
+                (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+          (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+              ULift.{u} (EuclideanSpace ℝ
+                (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ))) rfl
+          (σ.isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners h t
+            hf).boundarySliceHomeomorph ≪≫
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k
+          (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+              ULift.{u} (EuclideanSpace ℝ
+                (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+          (modelWithCornersSelf ℝ (LinearMap.ker (halfSpaceFunctionalOrZero.{u}
+            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :
+              ULift.{u} (EuclideanSpace ℝ
+                (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat)) →ₗ[ℝ] ℝ)))
+          (σ.regStratumSliceFootprintBoundary h t hf)
+          (σ.isLocalHomeomorph_regStratumSliceFootprintBoundary h t hf)).symm :=
+  (rfl)
 
 end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
 
