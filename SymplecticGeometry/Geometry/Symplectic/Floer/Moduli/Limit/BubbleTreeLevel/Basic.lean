@@ -395,7 +395,7 @@ theorem exists_strictMono_level [T2Space M] {c : ℝ × ℝ}
   -- lemma gives the limit of `u (φ n) (y k (φ n))`.
   have hP := IsConvergentRoot.comp_strictMono (c₀ := c) hφ
   have hlim := (T.compStrictMono hφ hP).tendsto_apply_sphere he i
-    (((T.compStrictMono hφ hP).prop i).eventually_pos.mono fun _ h ↦ h.ne')
+    ((T.compStrictMono hφ hP).eventually_ε_ne_zero_of_isConvergentRoot i)
     (y := fun n ↦ y k (φ n)) (q := q) (by simpa using hy) hq
   refine tendsto_nhds_unique (f := fun n ↦ u (φ n) (y k (φ n)))
     ((hv k).comp hφ.tendsto_atTop) ?_
