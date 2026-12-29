@@ -41,8 +41,8 @@ point of the lift, which is the regluing `TreeCurve.reglueBase`
 `TreeCurve.reglueMoveCrossRatios`
 (`TreeCurve.eventually_forall_coe_reglueMove_of_mem_regluePlumbedDomain`), so its fibre
 coordinate is the affine reading of one of them, smooth by
-`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`. That cross ratio is finite, so its
-denominator does not vanish and it is continuous (`TreeCurve.continuousAt_reglueMoveCrossRatios`);
+`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`. That cross ratio is finite, so it is
+continuous (`TreeCurve.continuousAt_reglueMoveCrossRatios_of_ne_infty`);
 with the continuity of the base point, this keeps the image in the source of the chart nearby
 (`eventually_mem_uniqueCoordLocus_of_continuousWithinAt`), and
 `contMDiffWithinAt_curveSmoothLocus_of_fibreCoordChart` applies.
@@ -171,14 +171,9 @@ private theorem contMDiffWithinAt_reglueMoveLift [Fact (3 ≤ Fintype.card (K �
   obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff h t).1
     (mem_fibreCoordChart_curveSmoothLocusTriple_source (f q₀))
   have hfinG : G q₀ t.snocNone ≠ OnePoint.infty := by rwa [← hfS q₀ hq₀]
-  -- The fibre coordinate `G · t.snocNone` is finite at `q₀`, so its denominator does not vanish
-  -- there and it is continuous at `q₀`.
-  have hGc : ContinuousAt (fun q ↦ G q t.snocNone) q₀ := by
-    refine C.continuousAt_reglueMoveCrossRatios y hz σ τ (Or.inr ?_)
-    have hfin' := hfinG
-    simp only [G, reglueMoveCrossRatios_def, branchCrossRatios_def,
-      branchMatrix_withMarking] at hfin'
-    exact OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty hfin'
+  -- The fibre coordinate `G · t.snocNone` is finite at `q₀`, so it is continuous at `q₀`.
+  have hGc : ContinuousAt (fun q ↦ G q t.snocNone) q₀ :=
+    C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfinG
   -- Near `q₀`, within `S`, the image lies in the source of the chart for `t`: its base point
   -- `reglueBase` and its value `G · t.snocNone` at `t.snocNone` are continuous.
   have hmem : ∀ᶠ q in 𝓝[S] q₀,
@@ -234,35 +229,22 @@ theorem exists_isOpen_contMDiffOn_reglueMoveLift [Fact (3 ≤ Fintype.card (K �
           {q | ((σ, τ), q.1) ∈ U ∧ q.2 ≠ 0 ∧ q.2 ∈ C.regluePlumbedDomain Z σ τ v ∧
             ¬ C.IsAtStayingNode Z σ τ v q.2} := by
   have h : 3 ≤ Fintype.card (K ⊕ M) := Fact.out
-  -- The open set: the interior of the parameters where the four facts below hold.
-  refine ⟨interior {p | (∀ (d : curveSmoothLocus (K ⊕ M)) (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 →
-      w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v → ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
-      (C.reglueMoveLift hC y Z d p.1.1 p.1.2 p.2 v w : Moduli (Option (K ⊕ M))) =
-        C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w) ∧
-    (∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v →
-      ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
-      ∀ (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v),
-        (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
-          C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w) ∧
-    (∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v →
-      ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →
-      proj h (C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w) = C.reglueBase hC y Z p.1.1 p.1.2 p.2) ∧
-    ContMDiffAt 𝓘(ℝ, M → Fin 2 → ℂ)
-      𝓘(ℝ, EuclideanSpace ℝ (Fin (2 * Fintype.card (K ⊕ M) - 6))) ∞
-      (C.reglueBase hC y Z p.1.1 p.1.2) p.2}, isOpen_interior, mem_interior_iff_mem_nhds.2 <|
-    (C.eventually_coe_reglueMoveLift y hy hZ hC hdet hyC hsep).and <|
+  -- The open set: a neighbourhood of `((0, 0), x₀)` on which the four facts below hold.
+  have H := (C.eventually_coe_reglueMoveLift y hy hZ hC hdet hyC hsep).and <|
     (C.eventually_forall_coe_reglueMove_of_mem_regluePlumbedDomain y hy hZ hC hdet hyC
       hsep).and <|
     (C.eventually_forall_proj_reglueMove_of_mem_regluePlumbedDomain y hy hZ h hC hdet hyC
-      hsep).and (C.eventually_contMDiffAt_reglueBase y hy hZ hC hdet), ?_⟩
+      hsep).and (C.eventually_contMDiffAt_reglueBase y hy hZ hC hdet)
+  obtain ⟨U, hUsub, hUo, hU₀⟩ := mem_nhds_iff.1 H
+  refine ⟨U, hUo, hU₀, ?_⟩
   intro σ τ d v q₀ hq₀
   obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
   -- On the set, the lift has the cross ratios `reglueMoveCrossRatios` and lies over `reglueBase`.
   refine C.contMDiffWithinAt_reglueMoveLift y hz hq₀ (fun q hq ↦ ?_) (fun q hq ↦ ?_)
-    (interior_subset hq₀.1).2.2.2
-  · obtain ⟨h1, h2, -⟩ := interior_subset hq.1
+    (hUsub hq₀.1).2.2.2
+  · obtain ⟨h1, h2, -⟩ := hUsub hq.1
     rw [h1 d v q.2 hq.2.1 hq.2.2.1 hq.2.2.2, h2 v q.2 hq.2.1 hq.2.2.1 hq.2.2.2 z hz]
-  · obtain ⟨h1, -, h3, -⟩ := interior_subset hq.1
+  · obtain ⟨h1, -, h3, -⟩ := hUsub hq.1
     rw [h1 d v q.2 hq.2.1 hq.2.2.1 hq.2.2.2, h3 v q.2 hq.2.1 hq.2.2.1 hq.2.2.2]
 
 end TreeCurve
