@@ -1369,10 +1369,11 @@ differentiated in the base.
    `footprintMap_footprintMap`; for the other, a point over `{α}` whose
    stable map is that of a point over `B` extends to `B'`, by carrying
    the data of `B.erase α` along the arrow of stable maps
-   (`ThickenedMap.exists_restrict_eq_of_isIsomorphic`, in
-   `Thickening/Restrict.lean`: it combines an `A`- and a
-   `B`-thickened map for disjoint `A` and `B`, here `{α}` and
-   `B.erase α`, whose union is `B'`), with no case split on `α ∈ B`.
+   (`ThickenedMap.exists_restrict_eq_of_hom_restrict`, in
+   `Thickening/Restrict.lean`: it glues a `B₁`- and a `B₂`-thickened
+   map along an arrow between their restrictions to `A ⊆ B₁ ∩ B₂`,
+   here `A = ∅`, `B₁ = {α}` and `B₂ = B`, whose union is `B'`), with no
+   case split on `α ∈ B`.
    So the range of `ψ_{∅B}` is open by the case
    `{α} ⊆ B'`, whose data of `B' \ {α} ⊆ B` have their charts in `𝒰`;
    that case asks nothing of the chart of `α` (step 1), so it holds for
@@ -2063,8 +2064,7 @@ In order; each names what it waits for.
     `thickened.continuousAt_extend`, and both theorems for `A ≠ ∅`
     (steps 4–5). Waits for 8b, 8g and the continuity of the footprint
     maps (#22027).
-8i. `Thickening/Restrict.lean`: `exists_restrict_eq_of_isIsomorphic`;
-    `Thickening/FootprintSection.lean`: the case `A = ∅` and both
+8i. `Thickening/FootprintSection.lean`: the case `A = ∅` and both
     theorems for all `A` (step 6). Waits for 8h, 8k and 8l.
 8j. `Thickening/FootprintMap.lean`: `footprintMap_eq_footprintMap_iff`
     (step 5, last part). Waits for 6.
