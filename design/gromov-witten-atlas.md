@@ -166,8 +166,9 @@ orbifolds, and the gluing proposition (Pardon, Proposition 9.2.6).
   stated for the data whose charts lie in a family `𝒰`, which stands
   for Pardon's orbifold charts; it is false for all charts with
   unfoldings (*Which charts*). The third is the orientation data
-  `StableMap.GluingOrientation` of `ImplicitAtlas.lean`, a structure over
-  the atlas. It cannot sit in `Gromov.lean`: the library gives
+  `TauCeti.ImplicitAtlasWithBoundary.OrientationData` of
+  `Topology/ImplicitAtlas/OrientationData.lean`, a structure over the
+  atlas. It cannot sit in `Gromov.lean`: the library gives
   $X_I^{\rm reg}$ charts only through an atlas
   (`TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace`) and compares
   the orientation sheaves of two regular loci along a footprint map only
@@ -1007,7 +1008,8 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   `bdP = {0, 1}` the two give the two cases of the field of
   `TauCeti.ImplicitAtlasWithBoundary` (the first with
   `Set.disjoint_left`). The orientation part of Pardon's proposition is
-  `GluingOrientation` of `ImplicitAtlas.lean` (*Decisions*).
+  `OrientationData` of `Topology/ImplicitAtlas/OrientationData.lean`
+  (*Decisions*).
 
 **The homeomorphism axiom.** Pardon's Step 1 gives openness and the
 quotient property in a sentence each, from the stability of transverse
@@ -1859,7 +1861,7 @@ and *Virtual fundamental class*.
   `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
-- `atlas_isLocallyOrientable (o : GluingOrientation
+- `atlas_isLocallyOrientable (o : OrientationData
   (atlas …).toImplicitAtlasWithBoundary k) [Nontrivial k] (hΓ : …)`: the atlas is
   locally orientable, a consequence of the orientation data, as Pardon
   draws it from Proposition 9.2.6 (iii). Trivial stabilizers
@@ -1885,7 +1887,8 @@ and *Virtual fundamental class*.
   so `g` fixes every `φ`, the condition of `isLocallyOrientable_iff_stalk`.
   `isLocallyOrientable_toImplicitAtlasWithBoundary_iff` then passes to
   `atlas`.
-- `GluingOrientation 𝒜 k`, the orientation part of Pardon's
+- `OrientationData 𝒜 k`, in `Topology/ImplicitAtlas/OrientationData.lean`
+  under `TauCeti.ImplicitAtlasWithBoundary`, the orientation part of Pardon's
   Proposition 9.2.6 (*Decisions*), for a commutative ring `k : Type 1`
   (the universe of the index type, the thickened spaces, `moduli` and the
   lifted obstruction spaces `UnfoldableDatum.E` of
@@ -1922,12 +1925,12 @@ and *Virtual fundamental class*.
   are what the trivialization uses, and nothing of how the isomorphism
   comes from the linearized operators; it is stated on `Z_I`, the part of
   $X_I^{\rm reg}$ that the virtual orientation sheaf uses.
-- `orientationSheafTrivialization (o : GluingOrientation 𝒜 k)`: the
+- `orientationSheafTrivialization (o : OrientationData 𝒜 k)`: the
   virtual orientation sheaf of *Virtual fundamental class* is isomorphic
   to the constant sheaf `k`, by the family of sections of the
   `chartOrientationSheaf 𝒜 k I` that `o` gives, which is compatible and
   generates every stalk.
-- `GluingOrientation.restrictEnd (o : GluingOrientation (atlasWithBoundary …) k)
+- `OrientationData.restrictEnd (o : OrientationData (atlasWithBoundary …) k)
   (i : unitInterval) (hi : i = 0 ∨ i = 1)`: the orientation data of the
   atlas of `Jfam i` (`P = PUnit`), the end `i` of `boundaryAtlas_iso_union`:
   the image of `o.orientation I` under `orientationSheafBoundaryMap` on
@@ -1935,7 +1938,7 @@ and *Virtual fundamental class*.
   atlas (*Regular locus*), read through that identification, and negated
   at `i = 0`, since the boundary of `[0, 1]` is $\{1\}-\{0\}$.
 - `gromovWittenClass (h : 2 < 2 * g + n)`, for orientation data
-  `o : GluingOrientation (atlas …).toImplicitAtlasWithBoundary k` with
+  `o : OrientationData (atlas …).toImplicitAtlasWithBoundary k` with
   `k := ULift.{1} ℚ`, the rational coefficients of *Coefficients and
   cohomology* in `Type 1`: the
   pushforward of the virtual fundamental class, with the trivialization
@@ -2134,12 +2137,13 @@ In order; each names what it waits for.
     and 9f.
 10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
     over `UnfoldableDatum 𝒰`, local
-    orientability, `GluingOrientation` and the trivialization. Waits for
+    orientability, `OrientationData` (in
+    `Topology/ImplicitAtlas/OrientationData.lean`) and the trivialization. Waits for
     7, 8, 8i, 8j, 9g, `Topology/ImplicitAtlas/OverlapOrientation.lean` and
-    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental class* (#17424), for `GluingOrientation`, and
+    `Topology/ImplicitAtlas/VirtualOrientationSheaf.lean` of *Virtual fundamental class* (#17424), for `OrientationData`, and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.
-11. `ImplicitAtlas.lean`: `GluingOrientation.restrictEnd`,
+11. `ImplicitAtlas.lean`: `OrientationData.restrictEnd`,
     `stabilizedEval`, `gromovWittenClass` and `gromovWittenClass_eq`.
     Waits for 5, 10 and
     `VirtualClass/Properties.lean` of *Virtual fundamental class*.
