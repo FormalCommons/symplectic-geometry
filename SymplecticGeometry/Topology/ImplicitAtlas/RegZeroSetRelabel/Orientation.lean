@@ -293,8 +293,7 @@ theorem isHom_regZeroSetRelabelTwistedOrientationIso_hom (I : Finset A') :
       ((𝒜.relabel f hf).regZeroSetOrientationEquivariantStructure k I)
       (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).hom :=
   (𝒜.relabel f hf).isHom_regZeroSetTwistedOrientationPullbackIsoOfIso_hom 𝒜 k
-    (𝒜.ofHom_subtypeVal_comp_setCongr_regLocus_relabel f hf I)
-    (MulEquiv.piFinsetMap Γ f I).toMonoidHom (𝒜.setCongr_regLocus_relabel_regLocusAct f hf I)
+    (MulEquiv.piFinsetMap Γ f I).toMonoidHom (𝒜.regZeroSetRelabelHomeomorph_restrictAction f hf I)
     (Representation.orientationPiFinsetMap ρ k f I)
     (𝒜.isHom_regZeroSetRelabelOrientationIso_hom f hf k I)
 
