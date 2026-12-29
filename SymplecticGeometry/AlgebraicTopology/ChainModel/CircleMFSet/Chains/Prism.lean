@@ -77,7 +77,9 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
 * `SymplecticGeometry.CircleMFSet.eq_prismCellMap_of_orbitMap`: an equivariant map over an index
   of the prism with that orbit map is `prismCellMap`.
 * `SymplecticGeometry.CircleMFSet.orbitMap_prismCellMap_apply_eq`: two maps `prismCellMap` have
-  the same orbit map at points where the maps they carry have the same orbit map.
+  the same orbit map at points `x` and `x'` when the orbit maps of the maps `σ` and `σ'` they
+  carry agree at the projections of `φ x` and `φ' x'` to the base, and `φ x` and `φ' x'` have the
+  same coordinate in `[0,1]`.
 * `SymplecticGeometry.CircleMFSet.face_prismSimplexGenerator_simplexFacet_castSucc_self`,
   `SymplecticGeometry.CircleMFSet.face_prismSimplexGenerator_simplexFacet_succ_self`: the faces of
   the generator over the `j`-th staircase simplex opposite to `j` and `j + 1` are generators over
@@ -524,7 +526,7 @@ theorem face_prismSimplexGenerator_simplexFacet_castSucc_of_lt
     (prismSimplexGenerator hE g j).face (simplexFacet i.castSucc) hs =
       prismSimplexGenerator hE (g.faceAt V hVk) b := by
   obtain ⟨⟨⟨n⟩, q⟩, hdim, σ⟩ := g
-  change Fin (n + 1) at i j
+  dsimp only at i j
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 :=
     ⟨n - 1, by have := j.isLt; have : (i : ℕ) < j := hij; omega⟩
   obtain rfl : V = simplexFacet i := Subtype.ext (hV.trans (coe_simplexFacet i).symm)
@@ -554,7 +556,7 @@ theorem face_prismSimplexGenerator_simplexFacet_succ_of_lt
     (prismSimplexGenerator hE g j).face (simplexFacet i.succ) hs =
       prismSimplexGenerator hE (g.faceAt V hVk) b := by
   obtain ⟨⟨⟨n⟩, q⟩, hdim, σ⟩ := g
-  change Fin (n + 1) at i j
+  dsimp only at i j
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 :=
     ⟨n - 1, by have := i.isLt; have : (j : ℕ) < i := hji; omega⟩
   obtain rfl : V = simplexFacet i := Subtype.ext (hV.trans (coe_simplexFacet i).symm)
