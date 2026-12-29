@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.HomeomorphFinrank
 public import TauCeti.Geometry.Manifold.ModelTransport.Finrank
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.LocalHomeomorph
+public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 
 /-!
@@ -118,12 +119,6 @@ public section
 open CategoryTheory Manifold Module SymplecticGeometry Topology
 
 universe w
-
-/-- A space `E` of dimension `n` over `𝕜` has the dimension of `𝕜ⁿ`, lifted to any universe. -/
-theorem Module.finrank_ulift_euclideanSpace_fin_eq {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
-    [AddCommGroup E] [Module 𝕜 E] {n : ℕ} (hE : finrank 𝕜 E = n) :
-    finrank 𝕜 (ULift.{w} (EuclideanSpace 𝕜 (Fin n))) = finrank 𝕜 E := by
-  rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
 
 namespace TauCeti.IsManifoldBoundaryPair
 
