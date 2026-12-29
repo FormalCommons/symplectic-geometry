@@ -296,6 +296,46 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     ← Functor.map_comp_assoc, Sheaf.pullbackCompIsoOfEq_hom_naturality_assoc,
     Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc, ← Functor.map_comp_assoc,
     pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph]
+  -- on the right, unfold the slice comparison of `D'` and move the reading of `o_(∂Y_J^t)` in its
+  -- charts past the twist and the identifications of inverse images, where it cancels
+  rw [regStratumIioSliceNormalOrientationIso_hom]
+  have hn := fun {F₁ F₂} (φ : F₁ ⟶ F₂) ↦ (Sheaf.pullback (ModuleCat.{u} k)
+    (ofHom (ContinuousMap.subtypeVal ((modelWithCornersHalfSpaceOrSelf.{u}
+      (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+        (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))).congr_map
+    (Sheaf.pullbackSheafComposeIso_inv_naturality (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+      (f := ofHom (σ.regStratumSliceToRegStratumIioSlice h hst)) φ)
+  simp only [Functor.map_comp, Category.assoc] at hn ⊢
+  rw [reassoc_of% hn]
+  have hn₂ := fun {Y₁ Z₁ : TopCat.{u}}
+      {f₁ : TopCat.of (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
+      {h₁ : TopCat.of (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) ⟶ Z₁}
+      (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
+    ((sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))) ⋙
+      Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+        ((modelWithCornersHalfSpaceOrSelf.{u}
+          (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+            (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))).congr_map
+      (Sheaf.pullbackCompIsoOfEq_inv_naturality (A := ModuleCat.{u} k) e φ)
+  have hn₃ := fun {Y₁ Z₁ : TopCat.{u}}
+      {f₁ : TopCat.of (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) ⟶ Y₁} {g₁ : Y₁ ⟶ Z₁}
+      {h₁ : TopCat.of (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) ⟶ Z₁}
+      (e : f₁ ≫ g₁ = h₁) {F₁ F₂} (φ : F₁ ⟶ F₂) ↦
+    ((sheafCompose _ (ihom (ModuleCat.of k
+      (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))) ⋙
+      Sheaf.pullback (ModuleCat.{u} k) (ofHom (ContinuousMap.subtypeVal
+        ((modelWithCornersHalfSpaceOrSelf.{u}
+          (dim s + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat).interior
+            (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h))))).congr_map
+      (Sheaf.pullbackCompIsoOfEq_hom_naturality (A := ModuleCat.{u} k) e φ)
+  simp only [Functor.comp_map, Functor.map_comp] at hn₂ hn₃
+  rw [← reassoc_of% hn₂, ← reassoc_of% hn₃]
+  conv_rhs => rw [← Functor.map_comp_assoc, ← Functor.map_comp, ← Functor.map_comp,
+    ← Functor.map_comp, eqToHom_trans, eqToHom_refl, CategoryTheory.Functor.map_id,
+    CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
+    Category.id_comp]
   sorry
 
 end RestrictMap
