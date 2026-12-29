@@ -51,6 +51,10 @@ be stable.
   root neck of such a tree, which
   `SymplecticGeometry.Floer.Trajectory.exists_pos_forall_exists_strictMono_level_of_parent_eq_some`
   (`ChildNeck.lean`) gives as that value of the root sphere, are values of the limit sphere.
+* `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.compStrictMono`:
+  such a tree, with the same spheres, is still one of `L` taken along a subsequence
+  (`SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.compStrictMono`), with each tree at
+  a bubbling point read along it and kept with its embedding.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.IsBubbleLevelTreeOf.sum_eq`: for a
   tree as `exists_bubbleLevelTree` gives, with a choice of its trees at the bubbling points of
   both charts, a sum over its spheres, such as of their energies or of their classes, is the term
@@ -303,6 +307,42 @@ structure IsBubbleLevelTreeOf (L : SphereBubbleTreeLimit e δ η x v g) (T : Bub
       ∃ f : S.ι ↪ T.ι, T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f ∧
         T.parent (f S.root) = some T.root ∧
         T.w (f S.root) = equivRealProdCLM (equivRealProdCLM.symm z)⁻¹
+
+/-- **A tree of spheres of `L` stays one along a subsequence.** If `T`, with the spheres `u`, is a
+tree of spheres of `L` with its trees at the bubbling points, then it is one of `L` taken along a
+strictly increasing `χ` (`SphereBubbleTreeLimit.compStrictMono`), with the same spheres: the limit
+sphere, the bubbling points and the total energy do not change, and each tree at a bubbling point,
+read along `χ` (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`), keeps its levels, its
+spheres and its embedding into `T`. -/
+theorem IsBubbleLevelTreeOf.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g}
+    {T : BubbleLevelTree 0} {u : T.ι → OnePoint ℂ → M} (hT : L.IsBubbleLevelTreeOf T u)
+    {χ : ℕ → ℕ} (hχ : StrictMono χ) : (L.compStrictMono hχ).IsBubbleLevelTreeOf T u where
+  sphere_root := by rw [compStrictMono_w₀]; exact hT.sphere_root
+  contMDiff := hT.contMDiff
+  isPseudoholomorphic := by rw [compStrictMono_b₀]; exact hT.isPseudoholomorphic
+  isAttached := hT.isAttached
+  two_le_natCard := hT.two_le_natCard
+  sum_energy := by rw [compStrictMono_b₀, compStrictMono_totalEnergy]; exact hT.sum_energy
+  w_of_parent_eq_some_root c hc := by
+    simpa only [compStrictMono_b₀, compStrictMono_w₀, compStrictMono_r, compStrictMono_affine,
+      compStrictMono_atInfty, ChartBubbleTreeLimit.compStrictMono_bubblingZ] using
+      hT.w_of_parent_eq_some_root c hc
+  exists_affine z hz := by
+    simp only [compStrictMono_b₀, compStrictMono_w₀, compStrictMono_r, compStrictMono_affine,
+      ChartBubbleTreeLimit.compStrictMono_bubblingZ, ChartBubbleTreeLimit.compStrictMono_m] at hz ⊢
+    obtain ⟨S, hb, hs, ha, hr, f, hf, hfr, hfw⟩ := hT.exists_affine z hz
+    have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
+    obtain ⟨hb', hs', ha', hr'⟩ :=
+      S.isBalanced_and_isStable_and_isAttached_compStrictMono hχ hP hb hs ha
+    exact ⟨S.compStrictMono hχ hP, hb', hs', ha', (congrFun hr' ∞).trans hr, f, hf, hfr, hfw⟩
+  exists_atInfty z hz := by
+    simp only [compStrictMono_b₀, compStrictMono_w₀, compStrictMono_r, compStrictMono_atInfty,
+      ChartBubbleTreeLimit.compStrictMono_bubblingZ, ChartBubbleTreeLimit.compStrictMono_m] at hz ⊢
+    obtain ⟨S, hb, hs, ha, hr, f, hf, hfr, hfw⟩ := hT.exists_atInfty z hz
+    have hP := IsConvergentRoot.comp_strictMono (c₀ := z) hχ
+    obtain ⟨hb', hs', ha', hr'⟩ :=
+      S.isBalanced_and_isStable_and_isAttached_compStrictMono hχ hP hb hs ha
+    exact ⟨S.compStrictMono hχ hP, hb', hs', ha', (congrFun hr' ∞).trans hr, f, hf, hfr, hfw⟩
 
 /-- **The tree of spheres of a sphere component's limit, with its trees at the bubbling points.**
 Let `L` be a `SphereBubbleTreeLimit` that does not bubble at `∞`. There are a rooted tree of bubble
