@@ -196,8 +196,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (σ.J ((ℓ j).curve z.1)) e
           (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z)),
-      (∀ j z hz, (T j z hz).IsBalanced (η j) ∧ (T j z hz).IsStable ∧
-        (T j z hz).IsAttached (T j z hz).sphere) →
+      (∀ j z hz, (T j z hz).IsBalancedStableAttached (η j)) →
       ∀ ⦃k : ℕ⦄ ⦃p : Fin k → Option (Fin k)⦄
         ⦃f : ∀ ν, Fin k ≃ {v // v ∉ range (x ν).domain.cylinders}⦄,
       (∀ ν a, (x ν).domain.parent (f ν a) = (p a).map (f ν)) →
