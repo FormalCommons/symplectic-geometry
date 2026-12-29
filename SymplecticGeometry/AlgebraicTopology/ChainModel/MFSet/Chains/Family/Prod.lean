@@ -91,6 +91,11 @@ products in each pair of degrees give the square of the morphisms of complexes b
 `ChainComplex.linearTensorDesc_naturality`, the form for modules of
 `ChainComplex.tensorDesc_naturality`.
 
+Associativity over `R` of the products of chains of three families follows from associativity
+over `ℤ` in the same way: when every map in the two triple composites is a base change of a
+`ℤ`-linear map, an equation of the composites over `ℤ` gives the same equation over `R`
+(`SymplecticGeometry.MFSet.Family.comp_rTensor_eq_of_intChains`).
+
 ## Main definitions
 
 * `SymplecticGeometry.MFSet.Family.Pairing`: a pairing of families over two MF-sets into a family
@@ -137,6 +142,8 @@ products in each pair of degrees give the square of the morphisms of complexes b
   of the cross product over `ℤ` in morphisms of MF-sets.
 * `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`: naturality of the cross
   product over `R`, from that over `ℤ`, in maps between two pairings.
+* `SymplecticGeometry.MFSet.Family.comp_rTensor_eq_of_intChains`: an associativity equation of
+  maps of chains over `R` from the same equation over `ℤ`.
 
 ## References
 
