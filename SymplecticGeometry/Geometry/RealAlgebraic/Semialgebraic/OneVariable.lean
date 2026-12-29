@@ -10,6 +10,7 @@ import SymplecticGeometry.Geometry.RealAlgebraic.Semialgebraic.OMinimal
 import TauCeti.Geometry.RealAlgebraic.CAD.Existence
 import TauCeti.ModelTheory.OMinimal.Monotonicity
 import TauCeti.Geometry.RealAlgebraic.Semialgebraic.Image
+import SymplecticGeometry.Topology.Constructions.FinOne
 
 /-!
 # Semialgebraic sets and functions of one variable
@@ -38,7 +39,7 @@ of the monotonicity theorem.
 
 public section
 
-open Filter Set Topology MvPolynomial TauCeti.OMinimalStructure
+open Filter Set Topology TauCeti.OMinimalStructure
 
 namespace TauCeti
 
@@ -64,32 +65,20 @@ theorem IsSemialgebraic.eventually_nhdsGT_mem_or_notMem {s : Set (Fin 1 → ℝ)
 theorem IsSemialgebraicOn.eventually_continuousAt_nhdsGT {τ : Type*} [Finite τ]
     {f : (Fin 1 → ℝ) → (τ → ℝ)} {s : Set (Fin 1 → ℝ)} (hf : IsSemialgebraicOn f s) {a : ℝ}
     (hs : ∀ᶠ t in 𝓝[>] a, ![t] ∈ s) : ∀ᶠ t in 𝓝[>] a, ContinuousAt f ![t] := by
-  obtain ⟨b, hab, hb⟩ := mem_nhdsGT_iff_exists_Ioo_subset.1 hs
-  have hI : IsSemialgebraic {x : Fin 1 → ℝ | x 0 ∈ Ioo a b} := by
-    have h : {x : Fin 1 → ℝ | x 0 ∈ Ioo a b} =
-        {x | eval x (C a) < eval x (X 0)} ∩ {x | eval x (X 0) < eval x (C b)} := by
-      ext x; simp
-    exact h ▸ (isSemialgebraic_eval_lt _ _).inter (isSemialgebraic_eval_lt _ _)
-  have hIs : {x : Fin 1 → ℝ | x 0 ∈ Ioo a b} ⊆ s := fun x hx ↦ FinVec.etaExpand_eq x ▸ hb hx
-  -- Each coordinate of `t ↦ f ![t]` is continuous at all but finitely many points of `(a, b)`.
-  have hfin (i : τ) : {t ∈ Ioo a b | ¬ ContinuousAt (fun t ↦ f ![t] i) t}.Finite := by
+  -- Each coordinate of `t ↦ f ![t]` is continuous at all but finitely many points of `s`.
+  have hA : {x : Fin 1 → ℝ | x 0 ∈ {t : ℝ | ![t] ∈ s}} = s := by
+    ext x
+    simp only [mem_ofPred_eq, show ![x 0] = x from FinVec.etaExpand_eq x]
+  have hfin (i : τ) : {t ∈ {t : ℝ | ![t] ∈ s} | ¬ ContinuousAt (fun t ↦ f ![t] i) t}.Finite := by
     refine DefinableFunOn.finite_setOf_not_continuousAt (S := semialgebraic ℝ) ?_
-    refine definableFunOn_semialgebraic_iff.2 ((isSemialgebraicOn_comp_equiv_iff
-      (f := fun x (_ : Unit) ↦ f ![x 0] i) (Equiv.ofUnique (Fin 1) Unit)).2
-      ((((isSemialgebraicOn_pi_iff.1 hf).2 i).mono hI hIs).congr fun x _ ↦ ?_))
-    simp only [show ![x 0] = x from FinVec.etaExpand_eq x]
-  have hev : ∀ᶠ t in 𝓝[>] a, ∀ i, ContinuousAt (fun t ↦ f ![t] i) t := by
-    refine eventually_all.2 fun i ↦ ?_
-    have h : ∀ᶠ t in cofinite, t ∈ Ioo a b → ContinuousAt (fun t ↦ f ![t] i) t :=
-      eventually_cofinite.2 ((hfin i).subset fun t ht ↦ not_imp.1 ht)
-    filter_upwards [h.filter_mono ((nhdsGT_le_nhdsNE a).trans (nhdsNE_le_cofinite a)),
-      Ioo_mem_nhdsGT hab] with t h ht using h ht
-  filter_upwards [hev] with t ht
-  refine continuousAt_pi.2 fun i ↦ ?_
-  have hc := ContinuousAt.comp (x := ![t]) (g := fun t ↦ f ![t] i) (f := fun x ↦ x 0)
-    (by simpa using ht i) (continuous_apply 0).continuousAt
-  refine hc.congr (Eventually.of_forall fun x ↦ ?_)
-  simp only [Function.comp_apply, show ![x 0] = x from FinVec.etaExpand_eq x]
+    rw [definableFunOn_semialgebraic_iff, hA]
+    refine ((isSemialgebraicOn_comp_equiv_iff (Equiv.ofUnique (Fin 1) Unit)).2
+      ((isSemialgebraicOn_pi_iff.1 hf).2 i)).congr fun x _ ↦ ?_
+    simp only [Function.comp_def, show ![x 0] = x from FinVec.etaExpand_eq x]
+  filter_upwards [hs, eventually_all.2 fun i ↦ ((hfin i).eventually_cofinite_notMem).filter_mono
+    ((nhdsGT_le_nhdsNE a).trans (nhdsNE_le_cofinite a))] with t ht hc
+  exact continuousAt_iff_continuousAt_vecCons_fin_one.2 (continuousAt_pi.2 fun i ↦ by
+    simpa [ht] using hc i)
 
 end TauCeti
 

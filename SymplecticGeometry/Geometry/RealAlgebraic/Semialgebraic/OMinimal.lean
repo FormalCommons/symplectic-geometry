@@ -42,6 +42,7 @@ variable {R : Type*} [Field R] [LinearOrder R] [IsStrictOrderedRing R] [IsRealCl
 
 /-- A map between coordinate spaces is definable on `A` in the semialgebraic o-minimal structure
 if and only if it is semialgebraic on `A`. -/
+@[simp]
 theorem definableMapOn_semialgebraic_iff {m k : ℕ} {f : (Fin m → R) → Fin k → R}
     {A : Set (Fin m → R)} : (semialgebraic R).DefinableMapOn f A ↔ IsSemialgebraicOn f A := by
   rw [definableMapOn_def, definable_semialgebraic_iff, isSemialgebraicOn_iff_graph,
@@ -60,6 +61,7 @@ theorem definableMapOn_semialgebraic_iff {m k : ℕ} {f : (Fin m → R) → Fin 
 
 /-- A function with values in `R` is definable on `A` in the semialgebraic o-minimal structure if
 and only if it is semialgebraic on `A`, as a map to `Fin 1 → R`. -/
+@[simp]
 theorem definableFunOn_semialgebraic_iff {m : ℕ} {f : (Fin m → R) → R} {A : Set (Fin m → R)} :
     (semialgebraic R).DefinableFunOn f A ↔ IsSemialgebraicOn (fun x (_ : Fin 1) ↦ f x) A := by
   rw [definableFunOn_def, definableMapOn_semialgebraic_iff]
