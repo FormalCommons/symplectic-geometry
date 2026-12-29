@@ -22,9 +22,11 @@ For three labels `t` whose marks project onto a component `v` at pairwise distin
 quadruple `t.snocNone`, the three labels followed by the new mark, is computed on `v` in the tree
 with the new mark on `v`. More generally, with the new mark on any component `v` and the marks of
 `t` seen at distinct points of a component `u`, the cross ratio `TreeCurve.reglueMoveCrossRatios`
-at `t.snocNone` is the quotient `projDiv` of the numerator and the denominator of the cross ratio,
-written as products of determinants of the vectors of the marks of `t` on `u` and of the vector of
-the new mark on `u` (`TreeCurve.reglueMoveCrossRatios_snocNone_eq_projDiv`), whatever `w` is.
+at `t.snocNone` is the quotient `projDiv` of `TreeCurve.crossRatioNum` by
+`TreeCurve.crossRatioDen` at `t.snocNone` on `u`, whatever `w` is
+(`TreeCurve.reglueMoveCrossRatios_snocNone_eq_projDiv`). By `TreeCurve.markVector_markAt_some`
+and `TreeCurve.markVector_markAt_none`, the vectors in these are the moved mark vectors of `t k`
+on `u` and `C.transitionMatrix B u v *ᵥ w`, for the moved branch matrices `B`.
 Where `u = v` and the vectors of the marks of `t` on `v` are pairwise independent,
 the cross ratio `TreeCurve.reglueMoveCrossRatios` at `t.snocNone` is the cross ratio of the points
 of these three vectors and of the point `ofHomogeneous w` of the new mark
@@ -43,8 +45,8 @@ matrices in place of the projections of the marks.
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveCrossRatios_snocNone_eq_projDiv`: the
-  cross ratio of three marks seen at distinct points of `u`, followed by the new mark, as a
-  quotient of products of determinants of their vectors on `u`.
+  cross ratio of three marks seen at distinct points of `u`, followed by the new mark, as the
+  quotient of the numerator and the denominator of their cross ratio on `u`.
 * `SymplecticGeometry.StableCurve.TreeCurve.reglueMoveCrossRatios_snocNone`: the cross ratio of
   three marks seen at distinct points of `v`, followed by the new mark at `w` on `v`.
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_det_eq_zero_of_reglueMoveCrossRatios_eq`:
@@ -70,11 +72,13 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **The cross ratio of three marks and the new mark, in homogeneous coordinates.** Let the
 marks of the labels `t 0`, `t 1`, `t 2` project onto the component `u` at pairwise distinct points.
-For the moved branch matrices `B` and the coordinates `m = C.reglueMarks y x`, write `a k` for the
-vector of the mark of `t k` on `u` and `n = C.transitionMatrix B u v *ᵥ w` for that of the new
-mark, placed on `v`. Then the cross ratio of the regluing with an extra point at `t.snocNone` is
-`projDiv` of `det (a 2, a 1) * det (a 0, n)` by `det (a 0, a 1) * det (a 2, n)`. Nothing is
-assumed on `w` or on the determinants. -/
+Then the cross ratio of the regluing with an extra point at `w` on `v`, at the quadruple
+`t.snocNone`, is `projDiv` of `TreeCurve.crossRatioNum` by `TreeCurve.crossRatioDen` at
+`t.snocNone` on `u`, in the tree with the new mark on `v`, for the moved branch matrices `B` and
+the coordinates `w` of the new mark and `C.reglueMarks y x` of the others. By
+`markVector_markAt_some` and `markVector_markAt_none`, the vectors in these are those of the marks
+of `t k` on `u` for `B`, and `C.transitionMatrix B u v *ᵥ w` for the new mark. Nothing is assumed
+on `w` or on the determinants. -/
 theorem reglueMoveCrossRatios_snocNone_eq_projDiv {v u : C.V} {z : OnePoint ℂ}
     (hz : z ∉ C.marking.specialPoints v) (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
@@ -82,22 +86,10 @@ theorem reglueMoveCrossRatios_snocNone_eq_projDiv {v u : C.V} {z : OnePoint ℂ}
     (ht : Function.Injective fun k ↦ C.pointToward u (t k)) :
     C.reglueMoveCrossRatios hz y Z σ τ x w t.snocNone =
       projDiv
-        ↑((of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-              (C.reglueMarks y x) u (t 2),
-            C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-              (C.reglueMarks y x) u (t 1)]).det *
-          (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-              (C.reglueMarks y x) u (t 0),
-            C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ
-              w]).det)
-        ↑((of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-              (C.reglueMarks y x) u (t 0),
-            C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-              (C.reglueMarks y x) u (t 1)]).det *
-          (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-              (C.reglueMarks y x) u (t 2),
-            C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ
-              w]).det) := by
+        ↑((C.markAt v z hz).crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+          (fun o ↦ o.elim w (C.reglueMarks y x)) u t.snocNone)
+        ↑((C.markAt v z hz).crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+          (fun o ↦ o.elim w (C.reglueMarks y x)) u t.snocNone) := by
   have ht' := Fin.injective_three_iff.1 ht
   -- The quadruple is computed on `u`: the marks of `t` project onto it at distinct points.
   have hu : u = (C.markAt v z hz).crossRatioComponent t.snocNone := by
@@ -106,10 +98,7 @@ theorem reglueMoveCrossRatios_snocNone_eq_projDiv {v u : C.V} {z : OnePoint ℂ}
       Function.Embedding.snocNone_two, pointToward_markAt_some] using ht'
   rw [reglueMoveCrossRatios_def, branchCrossRatios_def]
   beta_reduce
-  rw [← hu, branchMatrix_withMarking, crossRatioNum_def, crossRatioDen_def]
-  simp only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
-    Function.Embedding.snocNone_two, Function.Embedding.snocNone_three, markVector_markAt_some,
-    markVector_markAt_none, Option.elim_none, Option.elim_some]
+  rw [← hu, branchMatrix_withMarking]
 
 /-- **The cross ratio of three marks and the extra point on their component.** Let the marks of
 the labels `t 0`, `t 1`, `t 2` project onto the component `v` at pairwise distinct points, and let
@@ -136,21 +125,13 @@ theorem reglueMoveCrossRatios_snocNone {v : C.V} {z : OnePoint ℂ}
         (ofHomogeneous (C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
           (C.reglueMarks y x) v (t 2)))
         (ofHomogeneous w) := by
-  rw [C.reglueMoveCrossRatios_snocNone_eq_projDiv hz y Z σ τ x w ht, transitionMatrix_self,
-    one_mulVec]
-  set a := fun k ↦ C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
-    (C.reglueMarks y x) v (t k)
-  have hv : ∀ k, ![a 0, a 1, a 2, w] k ≠ 0 := fun k ↦ by
-    fin_cases k
-    exacts [left_ne_zero_of_det_ne_zero (hdet 0 1 (by decide)),
-      right_ne_zero_of_det_ne_zero (hdet 0 1 (by decide)),
-      right_ne_zero_of_det_ne_zero (hdet 0 2 (by decide)), hw]
-  have hne {k l : Fin 3} (hkl : k ≠ l) : ofHomogeneous (a k) ≠ ofHomogeneous (a l) :=
-    (ofHomogeneous_eq_ofHomogeneous_iff (left_ne_zero_of_det_ne_zero (hdet k l hkl))
-      (right_ne_zero_of_det_ne_zero (hdet k l hkl))).not.2 (hdet k l hkl)
-  exact (crossRatio_eq_det (p := fun k ↦ ofHomogeneous (![a 0, a 1, a 2, w] k)) hv
-    (fun k ↦ equivProjectivization_ofHomogeneous (hv k)) (hne (by decide)) (hne (by decide))
-    (hne (by decide))).symm
+  rw [C.reglueMoveCrossRatios_snocNone_eq_projDiv hz y Z σ τ x w ht,
+    projDiv_crossRatioNum_crossRatioDen] <;>
+    simp only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
+      Function.Embedding.snocNone_two, Function.Embedding.snocNone_three, markVector_markAt_some,
+      markVector_markAt_none, transitionMatrix_self, one_mulVec, Option.elim_none,
+      Option.elim_some]
+  exacts [hw, hdet 0 1 (by decide), hdet 0 2 (by decide), hdet 1 2 (by decide)]
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)

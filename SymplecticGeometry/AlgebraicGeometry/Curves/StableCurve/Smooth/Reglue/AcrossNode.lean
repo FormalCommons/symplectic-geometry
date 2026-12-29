@@ -91,7 +91,10 @@ theorem reglueMoveCrossRatios_snocNone_eq_infty_iff {v u : C.V} {z : OnePoint �
         C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) u v *ᵥ w]).det =
         0 := by
   rw [C.reglueMoveCrossRatios_snocNone_eq_projDiv hz y Z σ τ x w ht,
-    coe_projDiv_coe_eq_infty_iff]
+    coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
+  simp only [Function.Embedding.snocNone_zero, Function.Embedding.snocNone_one,
+    Function.Embedding.snocNone_two, Function.Embedding.snocNone_three, markVector_markAt_some,
+    markVector_markAt_none, Option.elim_none, Option.elim_some]
   exact ⟨fun h ↦ (mul_eq_zero.1 h).resolve_left h01, fun h ↦ by rw [h, mul_zero]⟩
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
