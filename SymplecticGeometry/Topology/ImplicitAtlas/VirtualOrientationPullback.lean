@@ -11,11 +11,11 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationChart
 # The virtual orientation sheaf pulled back along a map of atlases
 
 Let `𝒜` be an implicit atlas with boundary on `X`, indexed by `A`, and `𝒜'` one on `X'`, indexed
-by `A'`, of the same virtual dimension. A `VirtualOrientationPullbackData 𝒜' 𝒜 k` is what is needed
-to compare the virtual orientation sheaf of `𝒜'` with the pullback of that of `𝒜` along a map
-`g : X' → X`:
+by `A'`, of the same virtual dimension, and `g : X' → X` a map. A
+`VirtualOrientationPullbackData 𝒜' 𝒜 k g` is what is needed to compare the virtual orientation
+sheaf of `𝒜'` with the pullback along `g` of that of `𝒜`:
 
-* the map `g`, a monotone map `σ` from the finite subsets of `A'` to those of `A`, and group homs
+* a monotone map `σ` from the finite subsets of `A'` to those of `A`, and group homs
   `π_I : Γ'_I → Γ_(σ I)`;
 * maps `j_I : Z'_I → Z_(σ I)` of the regular zero sets, with `j_I ≫ ψ_(σ I) = ψ'_I ≫ g`,
   equivariant along `π_I`, and maps of the slices `W'_IJ → W_(σ I)(σ J)` that commute with the
@@ -88,16 +88,14 @@ variable {A A' : Type w} [DecidableEq A] [DecidableEq A']
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) (k : Type w) [CommRing k]
 
 /-- **A map of implicit atlases with comparisons of orientations.** For atlases with boundary
-`𝒜'` on `X'` and `𝒜` on `X`: a map `toBase : X' → X`, a monotone map `index` of finite sets of
+`𝒜'` on `X'` and `𝒜` on `X`, over a map `g : X' → X`: a monotone map `index` of finite sets of
 indices with group homs `groupHom I : Γ'_I → Γ_(index I)`, equivariant maps `regZeroSetMap I`
-of the regular zero sets over `toBase`, maps `sliceMap` of their slices that commute with the
+of the regular zero sets over `g`, maps `sliceMap` of their slices that commute with the
 inclusions and the footprint maps of the slices, and equivariant isomorphisms
 `twistedOrientationIso I` from the pullback along `regZeroSetMap I` of the sheaf
 `o_(X_(index I)^reg) ⊗ o_(E_(index I))^∨` of `𝒜` to that of `𝒜'` at `I`, which carry the slice
 isomorphisms `regZeroSetSliceOrientationIso` of `𝒜` to those of `𝒜'`. -/
-structure VirtualOrientationPullbackData where
-  /-- The map of the bases. -/
-  toBase : TopCat.of X' ⟶ TopCat.of X
+structure VirtualOrientationPullbackData (g : TopCat.of X' ⟶ TopCat.of X) where
   /-- The map of finite sets of indices. -/
   index : Finset A' → Finset A
   index_mono ⦃I J : Finset A'⦄ : I ⊆ J → index I ⊆ index J
@@ -106,7 +104,7 @@ structure VirtualOrientationPullbackData where
   /-- The maps of the regular zero sets. -/
   regZeroSetMap (I : Finset A') : C(𝒜'.regZeroSet I, 𝒜.regZeroSet (index I))
   ofHom_regZeroSetMap_comp_regZeroSetToBase (I : Finset A') :
-    ofHom (regZeroSetMap I) ≫ 𝒜.regZeroSetToBase (index I) = 𝒜'.regZeroSetToBase I ≫ toBase
+    ofHom (regZeroSetMap I) ≫ 𝒜.regZeroSetToBase (index I) = 𝒜'.regZeroSetToBase I ≫ g
   regZeroSetMap_restrictAction (I : Finset A') (g : (α : I) → Γ' α)
     (x : TopCat.of (𝒜'.regZeroSet I)) :
     regZeroSetMap I
@@ -160,18 +158,19 @@ structure VirtualOrientationPullbackData where
 
 namespace VirtualOrientationPullbackData
 
-variable {𝒜' 𝒜 k} (φ : VirtualOrientationPullbackData 𝒜' 𝒜 k)
+variable {𝒜' 𝒜 k} {g : TopCat.of X' ⟶ TopCat.of X}
+  (φ : VirtualOrientationPullbackData 𝒜' 𝒜 k g)
 
 /-- **The pullback of the virtual orientation sheaf on the charts.** For a map of atlases `φ`
 from `𝒜'` to a locally orientable atlas `𝒜` and a finite `I ⊆ A'`, the pullback along
-`ψ'_I : Z'_I → X'` of the pullback along `g = φ.toBase` of `virtualOrientationSheaf 𝒜 k` is
+`ψ'_I : Z'_I → X'` of the pullback along `g` of `virtualOrientationSheaf 𝒜 k` is
 isomorphic to the sheaf `o_(X'_I^reg) ⊗ o_(E'_I)^∨` of `𝒜'` on `Z'_I`: through
 `ψ'_I ≫ g = j_I ≫ ψ_(σ I)`, for `j_I = φ.regZeroSetMap I`, it is the pullback along `j_I` of the
 chart isomorphism `virtualOrientationSheafChartIso` of `𝒜` at `σ I = φ.index I`, followed by
 `φ.twistedOrientationIso I`. -/
 def chartIso (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
     (Sheaf.pullback _ (𝒜'.regZeroSetToBase I)).obj
-        ((Sheaf.pullback _ φ.toBase).obj (𝒜.virtualOrientationSheaf k)) ≅
+        ((Sheaf.pullback _ g).obj (𝒜.virtualOrientationSheaf k)) ≅
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E' α))))).obj
         (𝒜'.regZeroSetOrientationSheaf k I) :=
   (Sheaf.pullbackCompIsoOfComm _ (φ.ofHom_regZeroSetMap_comp_regZeroSetToBase I)).symm.app
@@ -196,7 +195,7 @@ and `regZeroSetOrientationEquivariantStructure` of `𝒜'` at `I`. -/
 theorem isHom_chartIso_hom (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
     EquivariantStructure.IsHom
       (EquivariantStructure.pullbackTrivial
-        ((Sheaf.pullback _ φ.toBase).obj (𝒜.virtualOrientationSheaf k)) _
+        ((Sheaf.pullback _ g).obj (𝒜.virtualOrientationSheaf k)) _
         (𝒜'.regZeroSetToBase_restrictAction I))
       (𝒜'.regZeroSetOrientationEquivariantStructure k I) (φ.chartIso h I).hom := by
   rw [chartIso_def, Iso.trans_hom, Iso.trans_hom]
@@ -218,7 +217,7 @@ theorem isHom_chartIso_hom (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
   have h₃ := φ.isHom_twistedOrientationIso_hom I
   simp only [EquivariantStructure.comap_id] at h₁
   rw [EquivariantStructure.comap_trivial] at h₁
-  rw [EquivariantStructure.pullback_trivial φ.toBase _ (σ := 1) (ρ := _)
+  rw [EquivariantStructure.pullback_trivial g _ (σ := 1) (ρ := _)
     (fun _ ↦ rfl) (fun _ ↦ rfl)] at h₁
   exact h₁.comp (h₂.comp h₃)
 
@@ -259,11 +258,11 @@ theorem isCompatibleChartIsoFamily_chartIso (h : 𝒜.IsLocallyOrientable) :
 
 /-- **The virtual orientation sheaf pulled back along a map of atlases.** For a map of atlases
 `φ` from a locally orientable atlas `𝒜'` to a locally orientable atlas `𝒜`, the pullback along
-`φ.toBase : X' → X` of the virtual orientation sheaf of `𝒜` is isomorphic to the virtual
+`g : X' → X` of the virtual orientation sheaf of `𝒜` is isomorphic to the virtual
 orientation sheaf of `𝒜'`: the isomorphism `virtualOrientationSheafIsoOfChartIso` of `𝒜'` for
 the equivariant and compatible family `φ.chartIso`. -/
 def virtualOrientationSheafIso (h : 𝒜.IsLocallyOrientable) (h' : 𝒜'.IsLocallyOrientable) :
-    (Sheaf.pullback _ φ.toBase).obj (𝒜.virtualOrientationSheaf k) ≅
+    (Sheaf.pullback _ g).obj (𝒜.virtualOrientationSheaf k) ≅
       𝒜'.virtualOrientationSheaf k :=
   𝒜'.virtualOrientationSheafIsoOfChartIso k h' (φ.chartIso h) (φ.isHom_chartIso_hom h)
     (φ.isCompatibleChartIsoFamily_chartIso h)
