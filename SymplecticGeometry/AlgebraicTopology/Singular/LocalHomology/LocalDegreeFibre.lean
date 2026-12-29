@@ -30,6 +30,12 @@ When `U` has compact closure and `f` does not take the value `y` on its frontier
 finitely many such points (`IsLocalHomeomorphOn.finite_preimage_singleton_inter`). In that case a
 local degree of `1` or `-1` on `U` means that exactly one point of `U` is sent to `y`.
 
+By Rouché's principle
+(`TauCeti.HomologicalOrientation.localDegree_restrict_eq_of_norm_sub_lt`), two local
+homeomorphisms `f, g : M → F` to a normed space that are close enough on the frontier of `U` have
+the same local degree on `U` at `y`. So, on a preconnected `U` with compact closure, they take the
+value `y` equally often in `U`.
+
 ## Main results
 
 * `TauCeti.HomologicalOrientation.localDegree_restrict_eq_localIndex_mul_ncard`: the local degree
@@ -40,6 +46,11 @@ local degree of `1` or `-1` on `U` means that exactly one point of `U` is sent t
 * `TauCeti.HomologicalOrientation.exists_preimage_singleton_inter_eq_singleton`: on a set with
   compact closure whose frontier misses the fibre, a local degree of `1` or `-1` means that the
   fibre in `U` is a single point.
+* `TauCeti.HomologicalOrientation.ncard_preimage_singleton_inter_eq_of_norm_sub_lt`: two local
+  homeomorphisms to `F` that are close on the frontier of a preconnected set `U` with compact
+  closure take the value `y` equally often in `U`.
+* `TauCeti.HomologicalOrientation.subsingleton_preimage_singleton_inter_of_norm_sub_lt`: under the
+  same hypotheses, if the first takes the value `y` at most once in `U`, so does the second.
 
 ## References
 
@@ -110,6 +121,45 @@ theorem exists_preimage_singleton_inter_eq_singleton {f : C(M, N)} {s : Set M}
   rw [← ncard_eq_one, ← o.natAbs_localDegree_restrict_eq_ncard o' hE hF hf hUs hUc
     (hf.finite_preimage_singleton_inter f.continuous hUs hU hy)]
   rcases hd with h | h <;> simp [h]
+
+include o hE hF in
+/-- **Close local homeomorphisms have fibres of the same size.** Let `M` be oriented by `o`, let
+`U` be a preconnected open set with compact closure, and let `f, g : M → F` be local
+homeomorphisms at the points of `U`. If `‖g x - f x‖ < ‖f x - y‖ + ‖g x - y‖` on the frontier of
+`U`, then `f` and `g` take the value `y` the same number of times in `U`. -/
+theorem ncard_preimage_singleton_inter_eq_of_norm_sub_lt {f g : C(M, F)} {U : Opens M}
+    (hf : IsLocalHomeomorphOn f U) (hg : IsLocalHomeomorphOn g U)
+    (hUc : IsPreconnected (U : Set M)) (hU : IsCompact (closure (U : Set M))) {y : F}
+    (hfg : ∀ x ∈ frontier (U : Set M), ‖g x - f x‖ < ‖f x - y‖ + ‖g x - y‖) :
+    (g ⁻¹' {y} ∩ U).ncard = (f ⁻¹' {y} ∩ U).ncard := by
+  obtain ⟨o'⟩ := nonempty_of_simplyConnectedSpace (M := F) (E := F) hF
+  have hfy : ∀ x ∈ frontier (U : Set M), f x ≠ y := fun x hx h ↦ by simpa [h] using hfg x hx
+  have hgy : ∀ x ∈ frontier (U : Set M), g x ≠ y := fun x hx h ↦ by
+    simpa [h, norm_sub_rev y] using hfg x hx
+  rw [← o.natAbs_localDegree_restrict_eq_ncard o' hE hF hg subset_rfl hUc
+      (hg.finite_preimage_singleton_inter g.continuous subset_rfl hU hgy),
+    ← o.localDegree_restrict_eq_of_norm_sub_lt o' hE hF hU hfg,
+    o.natAbs_localDegree_restrict_eq_ncard o' hE hF hf subset_rfl hUc
+      (hf.finite_preimage_singleton_inter f.continuous subset_rfl hU hfy)]
+
+include o hE hF in
+/-- **A local homeomorphism close to one with a subsingleton fibre has a subsingleton fibre.** Let
+`M` be oriented by `o`, let `U` be a preconnected open set with compact closure, and let
+`f, g : M → F` be local homeomorphisms at the points of `U`. If
+`‖g x - f x‖ < ‖f x - y‖ + ‖g x - y‖` on the frontier of `U` and `f` takes the value `y` at most
+once in `U`, then so does `g`. -/
+theorem subsingleton_preimage_singleton_inter_of_norm_sub_lt {f g : C(M, F)} {U : Opens M}
+    (hf : IsLocalHomeomorphOn f U) (hg : IsLocalHomeomorphOn g U)
+    (hUc : IsPreconnected (U : Set M)) (hU : IsCompact (closure (U : Set M))) {y : F}
+    (hfg : ∀ x ∈ frontier (U : Set M), ‖g x - f x‖ < ‖f x - y‖ + ‖g x - y‖)
+    (hsub : (f ⁻¹' {y} ∩ U).Subsingleton) : (g ⁻¹' {y} ∩ U).Subsingleton := by
+  have := hsub.finite.to_subtype
+  have hgy : ∀ x ∈ frontier (U : Set M), g x ≠ y := fun x hx h ↦ by
+    simpa [h, norm_sub_rev y] using hfg x hx
+  have := (hg.finite_preimage_singleton_inter g.continuous subset_rfl hU hgy).to_subtype
+  rw [← ncard_le_one_iff_subsingleton,
+    o.ncard_preimage_singleton_inter_eq_of_norm_sub_lt hE hF hf hg hUc hU hfg]
+  exact ncard_le_one_iff_subsingleton.2 hsub
 
 end HomologicalOrientation
 

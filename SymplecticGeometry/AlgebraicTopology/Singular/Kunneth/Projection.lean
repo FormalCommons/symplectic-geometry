@@ -39,7 +39,7 @@ The first two are versions for pairs of Tau Ceti's
 `TopCat.singularHomologyMap_fst_singularHomologyCrossBilinear_eq_zero`
 (`TauCeti/AlgebraicTopology/Singular/ModuleChains/HomologyCross.lean`), which treats the absolute
 cross product. The third is computed from
-`TopCat.singularHomology₀Section_singularHomologyCrossRel`
+`TopCat.singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap`
 (`SymplecticGeometry/AlgebraicTopology/Singular/Kunneth/RelativePoint.lean`) and Tau Ceti's
 `TopCat.singularHomologyCrossRel_comp_singularHomologyMap`.
 
@@ -154,12 +154,15 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHom
       M ◁ π₀ ≫ singularHomologyCrossRelPair X Y A ∅ I I m 0 m (add_zero m) := by
     rw [singularHomologyCrossRel_comp_singularHomologyMap, ← singularHomologyCrossRelPair_def,
       id_tensorHom]
-  have hpt : (ρ_ M).inv ≫ M ◁ s ≫ singularHomologyCrossRel X Y A I I m 0 m (add_zero m) =
-      (TopPair.ofSubset A).singularHomologyCoefficientMap ((ρ_ I).inv ≫ I ◁ 𝟙 I) m ≫
-        TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h))
-          (I ⊗ I) m := by
-    have := singularHomology₀Section_singularHomologyCrossRel X Y A I I m y (𝟙 _)
+  -- The left unitor of `I` is a multiplication with right unit `𝟙 I`, so the cross product with
+  -- the class of `y`, carried back to `I` by it, is the map `x ↦ (x, y)`.
+  have hpt : (ρ_ M).inv ≫ M ◁ s ≫ singularHomologyCrossRel X Y A I I m 0 m (add_zero m) ≫
+      (TopPair.ofSubset (fst X Y ⁻¹' A)).singularHomologyCoefficientMap (λ_ I).hom m =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h)) I m := by
+    have := singularHomology₀Section_singularHomologyCrossRel_singularHomologyCoefficientMap
+      X Y A I I m (λ_ I).hom (𝟙 I)
+      (by rw [whiskerLeft_id, Category.id_comp, unitors_equal]) y
     rwa [Category.id_comp] at this
   have hid : (TopPair.ofSubsetMap (lift (𝟙 X) (ofHom (ContinuousMap.const X y))) (fun _ h ↦ h) ≫
       (TopPair.ofSubsetMap (𝟙 _) fun _ hz ↦ Or.inl hz : TopPair.ofSubset (fst X Y ⁻¹' A) ⟶
@@ -184,12 +187,10 @@ theorem singularHomologyMap_fst_singularHomologyCrossRelPairBilinear_singularHom
     -- The classes of `Y` enter `hrel` as the homology of its singular simplicial set and the goal
     -- through the singular homology functor, which agree only up to unfolding; hence `erw`.
     erw [← hrel]
-    rw [Category.assoc, reassoc_of% hpt,
-      ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-      ← TopPair.singularHomologyMap_comp_assoc, ← TopPair.singularHomologyMap_comp_assoc, hid,
-      TopPair.singularHomologyMap_id, Category.id_comp,
-      ← TopPair.singularHomologyCoefficientMap_comp, whiskerLeft_id, Category.comp_id,
-      unitors_equal, Iso.inv_hom_id, TopPair.singularHomologyCoefficientMap_id]
+    rw [Category.assoc,
+      TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc, reassoc_of% hpt,
+      ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp, ← Category.assoc, hid,
+      TopPair.singularHomologyMap_id]
   rw [singularHomologyCrossRelPairBilinear_apply]
   exact ConcreteCategory.congr_hom key c
 
