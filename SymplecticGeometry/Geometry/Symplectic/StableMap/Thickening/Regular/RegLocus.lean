@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintMap
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.MarkTerm.Basic
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.ChangeOfUnfolding
@@ -38,6 +39,9 @@ structures form a path.
   `γ α • (x.presentation α).b` by `CurveChart.Unfolding.smul`, which moves it along `fibreIso` and
   reorders the auxiliary marks, and regularity is kept by
   `ThickenedMap.isRegularAt_smul_regPerturbation_iff`.
+* `SymplecticGeometry.StableMap.eq_one_of_act_eq`: for `A ⊆ B`, the groups of the data of `B`
+  that are trivial on `A` act freely on the points of the zero set whose footprint over `A` lies in
+  the regular locus, by `ThickenedMap.eq_one_of_hom_smul`.
 
 Pardon asks for the surjectivity of the linearization on Sobolev completions; here it is asked of
 smooth variations, as in `IsRegularAt`.
@@ -45,7 +49,8 @@ smooth variations, as in `IsRegularAt`.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.4 and 9.2.5.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.4 and 9.2.5, and the proof of
+  Theorem 9.2.10.
 -/
 
 public noncomputable section
@@ -127,6 +132,25 @@ theorem act_mem_regLocus (γ : (α : A) → α.val.Γ) {c : thickened Jfam g n �
   -- read on the fields of `x`.
   exact ⟨(ThickenedMap.subsingleton_aut_smul_iff γ x).2 hs, fun α ↦ (w α).smul (γ α),
     (ThickenedMap.isRegularAt_smul_regPerturbation_iff γ x w _).2 hw⟩
+
+/-- **The groups of the forgotten data act freely over the regular locus**: for `A ⊆ B` and a point
+`c` of the zero set of the Kuranishi maps of the data of `B \ A` whose footprint lies in the
+regular locus of `A`, a family `γ` of elements of the groups of the data of `B` that is trivial
+at the data of `A` and fixes `c` is trivial. The restriction to `A` of a thickened map in the
+class `c` has trivial automorphism group (`mk_mem_regLocus_iff`), which is what
+`ThickenedMap.eq_one_of_hom_smul` asks ([Pardon2016], proof of Theorem 9.2.10). This is the form
+of the field `TauCeti.ImplicitAtlas.Core.eq_one_of_act_eq`. -/
+theorem eq_one_of_act_eq {B : Finset (Datum I M g n)} (h : A ⊆ B)
+    (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B)
+    (hc : footprintMap h c ∈ regLocus Jfam β A) (γ : (α : B) → α.val.Γ)
+    (hγ : Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ = 1) (hγc : γ • c.val = c.val) :
+    γ = 1 := by
+  obtain ⟨c, hcB⟩ := c
+  induction c using ObjectProperty.IsoClasses.ind with | h x hx => ?_
+  rw [footprintMap_mk, mk_mem_regLocus_iff] at hc
+  rw [thickened.smul_mk, ObjectProperty.IsoClasses.mk_eq_mk_iff] at hγc
+  obtain ⟨f⟩ := hγc
+  exact ThickenedMap.eq_one_of_hom_smul h _ hc.1 hγ (inv f)
 
 end StableMap
 
