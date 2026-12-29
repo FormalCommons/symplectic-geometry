@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.HomeomorphFinrank
 public import SymplecticGeometry.Geometry.Manifold.LocallyFlat.HalfSpaceBoundary
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBoundarySlice.Basic
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The slice comparison on the boundary of a closed stratum, read in half-space models
@@ -15,7 +16,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.HalfSpaceBounda
 Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜`, let `I ⊆ J`, and
 write `Y_J^t = σ.regStratumIic J t`, `∂Y_J^t = σ.regStratumIio J t` and `C_IJ = 𝒜.regLocusSlice h`.
 Where the functional `f_I = halfSpaceFunctionalOrZero (dim t + m_I).toNat` is nonzero (so that
-`f_J` is nonzero too), `CellLike/HalfSpaceBoundarySlice.lean` identifies the boundary slice
+`f_J` is nonzero too), `CellLike/HalfSpaceBoundarySlice/Basic.lean` identifies the boundary slice
 `S = {x : ∂(Y_J^t) | ↑x ∈ Y_J^t ↓∩ C_IJ}` of the half-space normal coordinate
 `isNormalCoordinate_regStratumSlice_halfSpaceModelWithCorners` with the slice
 `∂Y_J^t ↓∩ C_IJ` of `CellLike/StratumBoundarySlice.lean`, through
@@ -260,10 +261,7 @@ pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfFinrankE
   simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
   rw [reassoc_of% key]
   -- the twist by the identity of the orientation line of `E_(J ∖ I)` is the identity
-  have hL : (ContinuousLinearEquiv.refl ℝ ((α : (J \ I : Finset A)) → E α)).toLinearEquiv =
-      LinearEquiv.refl ℝ _ :=
-    LinearEquiv.ext fun _ ↦ rfl
-  simp only [hL, LinearEquiv.orientationModuleEquiv_refl]
+  simp only [ContinuousLinearEquiv.toLinearEquiv_refl, LinearEquiv.orientationModuleEquiv_refl]
   have hM : (LinearEquiv.baseChange ℤ k _ _ (LinearEquiv.refl ℤ
       (orientationModule ((α : (J \ I : Finset A)) → E α)))).symm.toLinearMap = LinearMap.id := by
     rw [← LinearEquiv.one_eq_refl, LinearEquiv.baseChange_one]
