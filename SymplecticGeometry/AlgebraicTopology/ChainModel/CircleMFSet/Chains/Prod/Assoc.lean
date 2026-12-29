@@ -294,8 +294,6 @@ theorem chainsCross_assoc (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ
             ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn')) ∘ₗ
           (chainsCross Y' Y'' X' X'' R w q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
             (TensorProduct.assoc R _ _ _).toLinearMap := by
-  -- The sign is an integer acting on `R`-linear maps; read it in `R`.
-  rw [← Int.cast_smul_eq_zsmul R]
   exact MFSet.Family.comp_rTensor_eq_smul_of_intChains (chainsCross_tmul_tmul w hm)
     (chainsCross_tmul_tmul w _) (chainsPushforward_f_apply _ _)
     (MFSet.Family.chainsMap_f_apply _ _) (chainsCross_tmul_tmul w hk) (chainsCross_tmul_tmul w _)
