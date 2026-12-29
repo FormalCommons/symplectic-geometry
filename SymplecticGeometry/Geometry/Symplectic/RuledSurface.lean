@@ -249,6 +249,8 @@ section RuledForm
 open _root_.Bundle OrthonormalFrameBundle Real SymplecticGeometry.Bundle
 open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal TauCeti.ComplexManifold
 
+-- The exponent `-1` of the clutching line bundle of `ruledSurface S` is written `Int.negSucc 0`,
+-- as in its definition: with the literal `-1` the instance problems on its fibres time out.
 variable {S}
   {α : SmoothForm ((𝓡 2).prod (𝓡 1)) (ManifoldTotalSpace Circle (Fiber ℂ ℂ
     (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
@@ -349,7 +351,8 @@ theorem ruledCoefficients_ruledForm (hα : IsCircleConnectionForm α) :
   rw [ruledCoefficients_mk, mpullback_poleSection_zero_ruledForm,
     mpullback_poleSection_infty_ruledForm]
   simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul,
-    integralTopForm_curvature_clutchingLineBundle (-1) hα, Int.cast_neg, Int.cast_one]
+    integralTopForm_curvature_clutchingLineBundle (Int.negSucc 0) hα, Int.cast_negSucc,
+      zero_add, Nat.cast_one]
   field_simp
 
 /-! ### The integral of the square of the normalized Weinstein form -/
@@ -387,7 +390,8 @@ theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
       hres hα.curvature, SmoothForm.coe_funSMulₗ]
   simp only [circleMomentFunction_apply]
   rw [OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm,
-    integralTopForm_curvature_clutchingLineBundle (-1) hα, Int.cast_neg, Int.cast_one]
+    integralTopForm_curvature_clutchingLineBundle (Int.negSucc 0) hα, Int.cast_negSucc,
+      zero_add, Nat.cast_one]
   field_simp
   ring
 
@@ -562,7 +566,8 @@ theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) 
   obtain ⟨α, hα, hcurv⟩ := (isCircleConnectionCurvature_def _ _).1
     (hα₀.isCircleConnectionCurvature_of_integralTopForm_eq S.o (σ := (2 * π) • η) (by
       rw [Submodule.coe_smul, integralTopForm_smul, hη1,
-        integralTopForm_curvature_clutchingLineBundle (-1) hα₀, Int.cast_neg, Int.cast_one]
+        integralTopForm_curvature_clutchingLineBundle (Int.negSucc 0) hα₀, Int.cast_negSucc,
+      zero_add, Nat.cast_one]
       ring))
   have hηc : (μm • η).IsClosed := SmoothForm.isClosed_of_finrank_le (by simp) _
   -- The form `τ = (μp - μm) Θ + π^* (μm ω_S)`, as a closed form.

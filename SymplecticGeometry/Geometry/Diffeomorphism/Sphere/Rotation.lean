@@ -158,7 +158,6 @@ theorem circle_smul_infty (u : Circle) : u • (∞ : OnePoint ℂ) = (∞ : One
   OnePoint.smul_infty (u : ℂ)
 
 /-- The rotations fix `0`. -/
-@[simp]
 theorem circle_smul_zero (u : Circle) : u • ((0 : ℂ) : OnePoint ℂ) = (0 : ℂ) := by
   rw [circle_smul_coe, mul_zero]
 

@@ -1048,7 +1048,10 @@ open scoped ContMDiffHermitianMetric
 unitary frame bundle `P₁` of the clutching line bundle `clutchingLineBundle`, with its metric
 `clutchingMetric`, for the one coordinate disc `φ = ruledSurfaceDisc S` and `k = -1`, the circle
 acting by the rotations `u • z = u * z`. It is the charted total space of that bundle, a smooth
-four-manifold over `S`. -/
+four-manifold over `S`.
+
+The exponent `-1` is written `Int.negSucc 0`, which is `-1` by definition: with the literal `-1`,
+the instance problems on the fibres of the clutching line bundle time out in `isDefEq`. -/
 @[expose] def ruledSurface : Type :=
   ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
