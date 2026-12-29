@@ -112,8 +112,8 @@ lemma subtypeVal_comp_prodSubtypeToSubtypeProd :
       (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal N) :=
   ContinuousMap.subtypeVal_comp_codRestrict ..
 
-/-- The preimage of the support `T × Z K` of the cone of `univ ×ˢ N` under `X × N → univ ×ˢ N` is
-`T × (N ∩ Z K)`. -/
+/-- The preimage of the support `T × Z K` of the cone of `univ ×ˢ N` under `X × N → univ ×ˢ N`
+lies in `T × (N ∩ Z K)`. -/
 lemma preimage_relativeConeSupportOf_prodSupportOf_subset (K : Compacts W) :
     prodSubtypeToSubtypeProd (X := X) N ⁻¹'
         relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K ⊆
