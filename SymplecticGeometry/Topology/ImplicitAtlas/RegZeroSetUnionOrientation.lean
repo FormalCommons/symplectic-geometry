@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion
-import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 
 /-!
 # The orientation sheaves of the regular zero sets of a union of atlases with boundary
@@ -20,30 +19,26 @@ zero sets (`TauCeti.ImplicitAtlasWithBoundary.regZeroSetInl`, written `j_I : Z�
 charts `regLocusChartedSpace` of the two regular loci are chosen independently, on models of the
 same dimension (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_union_eq_left`). This file compares
 the orientation sheaves of the two regular loci, of the two regular zero sets, and the twisted
-sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero sets, equivariantly for `Γ_I`:
+sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero sets, equivariantly for `Γ_I`. Each
+comparison is the case, for `regLocusInl` and `j_I`, of the general one of
+`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback`, and each equivariance
+the case of the lemma that comes with it:
 
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusInlOrientationIso`: the pullback along
   `X₁_I^reg → X_I^reg` of the orientation sheaf of `X_I^reg` is the orientation sheaf of
-  `X₁_I^reg`: it is `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`
-  along `regLocusDim_union_eq_left`, and its equivariance
-  (`isHom_regLocusInlOrientationIso_hom`) is
-  `SymplecticGeometry.isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom`;
+  `X₁_I^reg` (`regLocusOrientationPullbackIso`); its equivariance is
+  `isHom_regLocusInlOrientationIso_hom`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetInlOrientationIso`: the pullback along `j_I` of the
   restriction `regZeroSetOrientationSheaf` to `Z_I` of the orientation sheaf of `X_I^reg` is the
-  restriction to `Z₁_I` of that of `X₁_I^reg`: the identification
-  `TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks around the square
-  `ofHom_subtypeVal_comp_regLocusInl`, followed by the restriction to `Z₁_I` of the isomorphism
-  above; with its equivariance (`isHom_regZeroSetInlOrientationIso_hom`);
+  restriction to `Z₁_I` of that of `X₁_I^reg` (`regZeroSetOrientationPullbackIso`, for the square
+  `ofHom_subtypeVal_comp_regLocusInl`); its equivariance is
+  `isHom_regZeroSetInlOrientationIso_hom`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetInlTwistedOrientationIso`: the same for the twisted
-  sheaves of `regZeroSetOrientationEquivariantStructure`: the twist moved past the pullback along
-  `j_I` (`TopCat.Sheaf.pullbackSheafComposeIso`), followed by the isomorphism above inside the
-  twist. The twisting line `k ⊗ o(E_I)` and its action of `Γ_I` are the same for the union and
-  for `𝒜₁`, so nothing happens on it. Its equivariance is
+  sheaves of `regZeroSetOrientationEquivariantStructure`
+  (`regZeroSetTwistedOrientationPullbackIso`); its equivariance is
   `isHom_regZeroSetInlTwistedOrientationIso_hom`.
 
-The same holds for `Sum.inr` and `𝒜₂`, with names containing `Inr`. The file follows
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation`, which does the same for
-a relabelling of the index set along a homeomorphism of the regular loci.
+The same holds for `Sum.inr` and `𝒜₂`, with names containing `Inr`.
 
 ## References
 
@@ -82,11 +77,11 @@ variable [Ring k]
 /-! ### The regular loci -/
 
 /-- **The orientation sheaves of the regular loci of a union, on the first summand.** The
-pullback, along the open embedding `X₁_I^reg → X_I^reg` of `regLocusInl`, of the orientation
-sheaf of the regular locus of the union at `I`, for its charts `regLocusChartedSpace`, is
-isomorphic to the orientation sheaf of the regular locus of `𝒜₁` at `I`, for its own charts:
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` for the equality of the
-dimensions of the two models (`regLocusDim_union_eq_left`). -/
+pullback, along the open embedding `regLocusInl : X₁_I^reg → X_I^reg`, of the orientation sheaf
+of the regular locus of the union at `I` is isomorphic to the orientation sheaf of the regular
+locus of `𝒜₁` at `I`, each for its charts `regLocusChartedSpace`: the case of
+`regLocusOrientationPullbackIso` for `regLocusInl`, whose models have equal dimensions
+(`regLocusDim_union_eq_left`). -/
 def regLocusInlOrientationIso (I : Finset A) :
     letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
     letI := 𝒜₁.regLocusChartedSpace I
@@ -94,21 +89,17 @@ def regLocusInlOrientationIso (I : Finset A) :
         (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
           (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≅
       orientationSheaf k (𝒜₁.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜₁.regLocusDim I)) :=
-  letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  letI := 𝒜₁.regLocusChartedSpace I
-  orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
-    (𝒜₁.regLocusInl 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
+  𝒜₁.regLocusOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
 
 theorem regLocusInlOrientationIso_def (I : Finset A) :
     𝒜₁.regLocusInlOrientationIso 𝒜₂ k I =
-      letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-      letI := 𝒜₁.regLocusChartedSpace I
-      orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
-        (𝒜₁.regLocusInl 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph :=
+      𝒜₁.regLocusOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+        (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular loci on the first summand is
-equivariant**: from the pullback along `X₁_I^reg → X_I^reg` of the equivariant structure
+equivariant**: from the pullback along `regLocusInl` of the equivariant structure
 `regLocusOrientationSheafEquivariantStructure` of the union at `I` to that of `𝒜₁` at `I`. -/
 theorem isHom_regLocusInlOrientationIso_hom (I : Finset A) :
     EquivariantStructure.IsHom
@@ -116,23 +107,16 @@ theorem isHom_regLocusInlOrientationIso_hom (I : Finset A) :
         (ofHom (𝒜₁.regLocusInl 𝒜₂ I)) (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I))
       (𝒜₁.regLocusOrientationSheafEquivariantStructure k I)
       (𝒜₁.regLocusInlOrientationIso 𝒜₂ k I).hom := by
-  let := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  let := 𝒜₁.regLocusChartedSpace I
-  have h := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom k
-    (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm (𝒜₁.regLocusAct I) ((𝒜₁.union 𝒜₂).regLocusAct I)
-    (MonoidHom.id _) (𝒜₁.regLocusInl 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
+  rw [regLocusInlOrientationIso_def]
+  exact 𝒜₁.isHom_regLocusOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _
     (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I)
-  rw [EquivariantStructure.comap_id] at h
-  rw [regLocusOrientationSheafEquivariantStructure_def,
-    regLocusOrientationSheafEquivariantStructure_def, regLocusInlOrientationIso_def]
-  exact h
 
 /-- **The orientation sheaves of the regular loci of a union, on the second summand.** The
-pullback, along the open embedding `X₂_I^reg → X_I^reg` of `regLocusInr`, of the orientation
-sheaf of the regular locus of the union at `I`, for its charts `regLocusChartedSpace`, is
-isomorphic to the orientation sheaf of the regular locus of `𝒜₂` at `I`, for its own charts:
-`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq` for the equality of the
-dimensions of the two models (`regLocusDim_union_eq_right`). -/
+pullback, along the open embedding `regLocusInr : X₂_I^reg → X_I^reg`, of the orientation sheaf
+of the regular locus of the union at `I` is isomorphic to the orientation sheaf of the regular
+locus of `𝒜₂` at `I`, each for its charts `regLocusChartedSpace`: the case of
+`regLocusOrientationPullbackIso` for `regLocusInr`, whose models have equal dimensions
+(`regLocusDim_union_eq_right`). -/
 def regLocusInrOrientationIso (I : Finset A) :
     letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
     letI := 𝒜₂.regLocusChartedSpace I
@@ -140,21 +124,17 @@ def regLocusInrOrientationIso (I : Finset A) :
         (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
           (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≅
       orientationSheaf k (𝒜₂.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜₂.regLocusDim I)) :=
-  letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  letI := 𝒜₂.regLocusChartedSpace I
-  orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
-    (𝒜₁.regLocusInr 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
+  𝒜₂.regLocusOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
 
 theorem regLocusInrOrientationIso_def (I : Finset A) :
     𝒜₁.regLocusInrOrientationIso 𝒜₂ k I =
-      letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-      letI := 𝒜₂.regLocusChartedSpace I
-      orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
-        (𝒜₁.regLocusInr 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph :=
+      𝒜₂.regLocusOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+        (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular loci on the second summand is
-equivariant**: from the pullback along `X₂_I^reg → X_I^reg` of the equivariant structure
+equivariant**: from the pullback along `regLocusInr` of the equivariant structure
 `regLocusOrientationSheafEquivariantStructure` of the union at `I` to that of `𝒜₂` at `I`. -/
 theorem isHom_regLocusInrOrientationIso_hom (I : Finset A) :
     EquivariantStructure.IsHom
@@ -162,16 +142,9 @@ theorem isHom_regLocusInrOrientationIso_hom (I : Finset A) :
         (ofHom (𝒜₁.regLocusInr 𝒜₂ I)) (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I))
       (𝒜₂.regLocusOrientationSheafEquivariantStructure k I)
       (𝒜₁.regLocusInrOrientationIso 𝒜₂ k I).hom := by
-  let := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  let := 𝒜₂.regLocusChartedSpace I
-  have h := isHom_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq_hom k
-    (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm (𝒜₂.regLocusAct I) ((𝒜₁.union 𝒜₂).regLocusAct I)
-    (MonoidHom.id _) (𝒜₁.regLocusInr 𝒜₂ I) (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
+  rw [regLocusInrOrientationIso_def]
+  exact 𝒜₂.isHom_regLocusOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _
     (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I)
-  rw [EquivariantStructure.comap_id] at h
-  rw [regLocusOrientationSheafEquivariantStructure_def,
-    regLocusOrientationSheafEquivariantStructure_def, regLocusInrOrientationIso_def]
-  exact h
 
 end Ring
 
@@ -182,37 +155,30 @@ variable [CommRing k]
 /-! ### The regular zero sets -/
 
 /-- **The orientation sheaves of the regular zero sets of a union, on the first summand.** The
-pullback, along the open embedding `j_I : Z₁_I → Z_I` of `regZeroSetInl`, of the restriction
+pullback, along the open embedding `regZeroSetInl : Z₁_I → Z_I`, of the restriction
 `regZeroSetOrientationSheaf` to `Z_I` of the orientation sheaf of the regular locus of the union
-at `I` is isomorphic to the restriction to `Z₁_I` of that of `𝒜₁` at `I`: the identification
-`TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks around the square
-`ofHom_subtypeVal_comp_regLocusInl`, followed by the restriction to `Z₁_I` of
-`regLocusInlOrientationIso`. -/
+at `I` is isomorphic to the restriction to `Z₁_I` of that of `𝒜₁` at `I`: the case of
+`regZeroSetOrientationPullbackIso` for `regLocusInl`, `regZeroSetInl` and the square
+`ofHom_subtypeVal_comp_regLocusInl`. -/
 def regZeroSetInlOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).obj
         ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≅
       𝒜₁.regZeroSetOrientationSheaf k I :=
-  letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  (Sheaf.pullbackCompIsoOfComm _ (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)).symm.app
-      (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
-        (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≪≫
-    (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSet I)))).mapIso
-      (𝒜₁.regLocusInlOrientationIso 𝒜₂ k I)
+  𝒜₁.regZeroSetOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+    (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
+    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
 
 theorem regZeroSetInlOrientationIso_def (I : Finset A) :
     𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I =
-      letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-      (Sheaf.pullbackCompIsoOfComm _ (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)).symm.app
-          (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
-            (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≪≫
-        (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜₁.regZeroSet I)))).mapIso
-          (𝒜₁.regLocusInlOrientationIso 𝒜₂ k I) :=
+      𝒜₁.regZeroSetOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+        (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
+        (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular zero sets on the first summand is
-equivariant**: from the pullback along `j_I : Z₁_I → Z_I` of the restriction to `Z_I` of
-`regLocusOrientationSheafEquivariantStructure` of the union at `I` to the restriction to `Z₁_I`
-of that of `𝒜₁` at `I`. -/
+equivariant**: from the pullback along `regZeroSetInl : Z₁_I → Z_I` of the restriction to `Z_I`
+of `regLocusOrientationSheafEquivariantStructure` of the union at `I` to the restriction to
+`Z₁_I` of that of `𝒜₁` at `I`. -/
 theorem isHom_regZeroSetInlOrientationIso_hom (I : Finset A) :
     EquivariantStructure.IsHom
       ((((𝒜₁.union 𝒜₂).regLocusOrientationSheafEquivariantStructure k I).restrict
@@ -221,51 +187,35 @@ theorem isHom_regZeroSetInlOrientationIso_hom (I : Finset A) :
       ((𝒜₁.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜₁.regZeroSet I)
         (𝒜₁.mapsTo_regLocusAct_regZeroSet I))
       (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I).hom := by
-  have h1 := (𝒜₁.isHom_regLocusInlOrientationIso_hom 𝒜₂ k I).restrict (𝒜₁.regZeroSet I)
-    (𝒜₁.mapsTo_regLocusAct_regZeroSet I)
-  have h2 := EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm
-    (π := MonoidHom.id _) (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I)
-    ((𝒜₁.union 𝒜₂).regLocusOrientationSheafEquivariantStructure k I)
-    (𝒜₁.mapsTo_regLocusAct_regZeroSet I) ((𝒜₁.union 𝒜₂).mapsTo_regLocusAct_regZeroSet I)
-    (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I) (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
-  rw [EquivariantStructure.comap_id, EquivariantStructure.comap_id] at h2
-  rw [regZeroSetInlOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
-    Iso.symm_hom]
-  exact (EquivariantStructure.IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm _
-    (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)).app _) h2).comp h1
+  rw [regZeroSetInlOrientationIso_def]
+  exact 𝒜₁.isHom_regZeroSetOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
+    (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I)
 
 /-- **The orientation sheaves of the regular zero sets of a union, on the second summand.** The
-pullback, along the open embedding `Z₂_I → Z_I` of `regZeroSetInr`, of the restriction
+pullback, along the open embedding `regZeroSetInr : Z₂_I → Z_I`, of the restriction
 `regZeroSetOrientationSheaf` to `Z_I` of the orientation sheaf of the regular locus of the union
-at `I` is isomorphic to the restriction to `Z₂_I` of that of `𝒜₂` at `I`: the identification
-`TopCat.Sheaf.pullbackCompIsoOfComm` of the pullbacks around the square
-`ofHom_subtypeVal_comp_regLocusInr`, followed by the restriction to `Z₂_I` of
-`regLocusInrOrientationIso`. -/
+at `I` is isomorphic to the restriction to `Z₂_I` of that of `𝒜₂` at `I`: the case of
+`regZeroSetOrientationPullbackIso` for `regLocusInr`, `regZeroSetInr` and the square
+`ofHom_subtypeVal_comp_regLocusInr`. -/
 def regZeroSetInrOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).obj
         ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≅
       𝒜₂.regZeroSetOrientationSheaf k I :=
-  letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-  (Sheaf.pullbackCompIsoOfComm _ (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)).symm.app
-      (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
-        (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≪≫
-    (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSet I)))).mapIso
-      (𝒜₁.regLocusInrOrientationIso 𝒜₂ k I)
+  𝒜₂.regZeroSetOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+    (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
+    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
 
 theorem regZeroSetInrOrientationIso_def (I : Finset A) :
     𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I =
-      letI := (𝒜₁.union 𝒜₂).regLocusChartedSpace I
-      (Sheaf.pullbackCompIsoOfComm _ (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)).symm.app
-          (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus I)
-            (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim I))) ≪≫
-        (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜₂.regZeroSet I)))).mapIso
-          (𝒜₁.regLocusInrOrientationIso 𝒜₂ k I) :=
+      𝒜₂.regZeroSetOrientationPullbackIso (𝒜₁.union 𝒜₂) k (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+        (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
+        (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular zero sets on the second summand is
-equivariant**: from the pullback along `Z₂_I → Z_I` of the restriction to `Z_I` of
-`regLocusOrientationSheafEquivariantStructure` of the union at `I` to the restriction to `Z₂_I`
-of that of `𝒜₂` at `I`. -/
+equivariant**: from the pullback along `regZeroSetInr : Z₂_I → Z_I` of the restriction to `Z_I`
+of `regLocusOrientationSheafEquivariantStructure` of the union at `I` to the restriction to
+`Z₂_I` of that of `𝒜₂` at `I`. -/
 theorem isHom_regZeroSetInrOrientationIso_hom (I : Finset A) :
     EquivariantStructure.IsHom
       ((((𝒜₁.union 𝒜₂).regLocusOrientationSheafEquivariantStructure k I).restrict
@@ -274,51 +224,38 @@ theorem isHom_regZeroSetInrOrientationIso_hom (I : Finset A) :
       ((𝒜₂.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜₂.regZeroSet I)
         (𝒜₂.mapsTo_regLocusAct_regZeroSet I))
       (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I).hom := by
-  have h1 := (𝒜₁.isHom_regLocusInrOrientationIso_hom 𝒜₂ k I).restrict (𝒜₂.regZeroSet I)
-    (𝒜₂.mapsTo_regLocusAct_regZeroSet I)
-  have h2 := EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm
-    (π := MonoidHom.id _) (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I)
-    ((𝒜₁.union 𝒜₂).regLocusOrientationSheafEquivariantStructure k I)
-    (𝒜₂.mapsTo_regLocusAct_regZeroSet I) ((𝒜₁.union 𝒜₂).mapsTo_regLocusAct_regZeroSet I)
-    (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I) (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
-  rw [EquivariantStructure.comap_id, EquivariantStructure.comap_id] at h2
-  rw [regZeroSetInrOrientationIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
-    Iso.symm_hom]
-  exact (EquivariantStructure.IsHom.inv (φ := (Sheaf.pullbackCompIsoOfComm _
-    (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)).app _) h2).comp h1
+  rw [regZeroSetInrOrientationIso_def]
+  exact 𝒜₂.isHom_regZeroSetOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
+    (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I)
 
 /-! ### The twisted sheaves on the regular zero sets -/
 
 /-- **The twisted orientation sheaves of the regular zero sets of a union, on the first
-summand.** The pullback along `j_I : Z₁_I → Z_I` of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` of the
-union, the twist of `regZeroSetOrientationSheaf` by `k ⊗ o(E_I)`, is isomorphic to the sheaf
-`o_(X₁_I^reg) ⊗ o_(E_I)^∨` of `𝒜₁`: the twist moved past the pullback along `j_I`
-(`TopCat.Sheaf.pullbackSheafComposeIso`), followed by `regZeroSetInlOrientationIso` inside the
-twist. The twisting line is the same for both atlases. -/
+summand.** The pullback along `regZeroSetInl : Z₁_I → Z_I` of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨`
+of the union, the twist of `regZeroSetOrientationSheaf` by `k ⊗ o(E_I)`, is isomorphic to the
+sheaf `o_(X₁_I^reg) ⊗ o_(E_I)^∨` of `𝒜₁`: the case of
+`regZeroSetTwistedOrientationPullbackIso` for `regLocusInl` and `regZeroSetInl`. -/
 def regZeroSetInlTwistedOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).obj
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
           ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I)) ≅
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
         (𝒜₁.regZeroSetOrientationSheaf k I) :=
-  (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-      (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).app ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≪≫
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-      (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I)
+  𝒜₁.regZeroSetTwistedOrientationPullbackIso (𝒜₁.union 𝒜₂) k
+    (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+    (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
+    (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph
 
 theorem regZeroSetInlTwistedOrientationIso_def (I : Finset A) :
     𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-          (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).app ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≪≫
-        (sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-          (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I) :=
+      𝒜₁.regZeroSetTwistedOrientationPullbackIso (𝒜₁.union 𝒜₂) k
+        (regLocusDim_union_eq_left 𝒜₁ 𝒜₂ I).symm
+        (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
+        (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
 /-- **The comparison of the twisted orientation sheaves of the regular zero sets on the first
-summand is equivariant**: from the pullback along `j_I : Z₁_I → Z_I` of
+summand is equivariant**: from the pullback along `regZeroSetInl : Z₁_I → Z_I` of
 `regZeroSetOrientationEquivariantStructure` of the union at `I` to that of `𝒜₁` at `I`. -/
 theorem isHom_regZeroSetInlTwistedOrientationIso_hom (I : Finset A) :
     EquivariantStructure.IsHom
@@ -326,47 +263,36 @@ theorem isHom_regZeroSetInlTwistedOrientationIso_hom (I : Finset A) :
         (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I)) (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I))
       (𝒜₁.regZeroSetOrientationEquivariantStructure k I)
       (𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I).hom := by
-  have hT := EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist
-    (((𝒜₁.union 𝒜₂).regLocusOrientationSheafEquivariantStructure k I).restrict
-      ((𝒜₁.union 𝒜₂).regZeroSet I) ((𝒜₁.union 𝒜₂).mapsTo_regLocusAct_regZeroSet I))
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
-    (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I)
-  have hR := (𝒜₁.isHom_regZeroSetInlOrientationIso_hom 𝒜₂ k I).twist
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
-  rw [regZeroSetOrientationEquivariantStructure_def, regZeroSetOrientationEquivariantStructure_def,
-    regZeroSetInlTwistedOrientationIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
-  exact hT.comp hR
+  rw [regZeroSetInlTwistedOrientationIso_def]
+  exact 𝒜₁.isHom_regZeroSetTwistedOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
+    (𝒜₁.regLocusInl_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInl_restrictAction 𝒜₂ I)
 
 /-- **The twisted orientation sheaves of the regular zero sets of a union, on the second
-summand.** The pullback along `Z₂_I → Z_I` of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` of the union,
-the twist of `regZeroSetOrientationSheaf` by `k ⊗ o(E_I)`, is isomorphic to the sheaf
-`o_(X₂_I^reg) ⊗ o_(E_I)^∨` of `𝒜₂`: the twist moved past the pullback along `Z₂_I → Z_I`
-(`TopCat.Sheaf.pullbackSheafComposeIso`), followed by `regZeroSetInrOrientationIso` inside the
-twist. The twisting line is the same for both atlases. -/
+summand.** The pullback along `regZeroSetInr : Z₂_I → Z_I` of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨`
+of the union, the twist of `regZeroSetOrientationSheaf` by `k ⊗ o(E_I)`, is isomorphic to the
+sheaf `o_(X₂_I^reg) ⊗ o_(E_I)^∨` of `𝒜₂`: the case of
+`regZeroSetTwistedOrientationPullbackIso` for `regLocusInr` and `regZeroSetInr`. -/
 def regZeroSetInrTwistedOrientationIso (I : Finset A) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).obj
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
           ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I)) ≅
       (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
         (𝒜₂.regZeroSetOrientationSheaf k I) :=
-  (Sheaf.pullbackSheafComposeIso
-      (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-      (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).app ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≪≫
-    (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-      (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I)
+  𝒜₂.regZeroSetTwistedOrientationPullbackIso (𝒜₁.union 𝒜₂) k
+    (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+    (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
+    (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph
 
 theorem regZeroSetInrTwistedOrientationIso_def (I : Finset A) :
     𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I =
-      (Sheaf.pullbackSheafComposeIso
-          (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))
-          (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).app ((𝒜₁.union 𝒜₂).regZeroSetOrientationSheaf k I) ≪≫
-        (sheafCompose _
-            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).mapIso
-          (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I) :=
+      𝒜₂.regZeroSetTwistedOrientationPullbackIso (𝒜₁.union 𝒜₂) k
+        (regLocusDim_union_eq_right 𝒜₁ 𝒜₂ I).symm
+        (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
+        (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ I).isLocalHomeomorph :=
   (rfl)
 
 /-- **The comparison of the twisted orientation sheaves of the regular zero sets on the second
-summand is equivariant**: from the pullback along `Z₂_I → Z_I` of
+summand is equivariant**: from the pullback along `regZeroSetInr : Z₂_I → Z_I` of
 `regZeroSetOrientationEquivariantStructure` of the union at `I` to that of `𝒜₂` at `I`. -/
 theorem isHom_regZeroSetInrTwistedOrientationIso_hom (I : Finset A) :
     EquivariantStructure.IsHom
@@ -374,16 +300,9 @@ theorem isHom_regZeroSetInrTwistedOrientationIso_hom (I : Finset A) :
         (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I)) (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I))
       (𝒜₂.regZeroSetOrientationEquivariantStructure k I)
       (𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I).hom := by
-  have hT := EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist
-    (((𝒜₁.union 𝒜₂).regLocusOrientationSheafEquivariantStructure k I).restrict
-      ((𝒜₁.union 𝒜₂).regZeroSet I) ((𝒜₁.union 𝒜₂).mapsTo_regLocusAct_regZeroSet I))
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
-    (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I)
-  have hR := (𝒜₁.isHom_regZeroSetInrOrientationIso_hom 𝒜₂ k I).twist
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
-  rw [regZeroSetOrientationEquivariantStructure_def, regZeroSetOrientationEquivariantStructure_def,
-    regZeroSetInrTwistedOrientationIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
-  exact hT.comp hR
+  rw [regZeroSetInrTwistedOrientationIso_def]
+  exact 𝒜₂.isHom_regZeroSetTwistedOrientationPullbackIso_hom (𝒜₁.union 𝒜₂) k _ _ _
+    (𝒜₁.regLocusInr_regLocusAct 𝒜₂ I) (𝒜₁.regZeroSetInr_restrictAction 𝒜₂ I)
 
 end CommRing
 
