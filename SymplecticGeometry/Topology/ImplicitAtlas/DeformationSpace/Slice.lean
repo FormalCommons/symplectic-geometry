@@ -678,6 +678,16 @@ theorem coe_deformationSliceBoundarySubMulAction {I J B : Finset A} (hIJ : I ⊆
       𝒜.deformationSliceBoundary hIJ hJB :=
   (rfl)
 
+/-- A point lies in the boundary slice as a `SubMulAction` if and only if it lies in the
+boundary slice. -/
+@[simp]
+theorem mem_deformationSliceBoundarySubMulAction_iff {I J B : Finset A} {hIJ : I ⊆ J}
+    {hJB : J ⊆ B} {q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ} :
+    (letI := 𝒜.deformationSliceMulAction hIJ hJB;
+      q ∈ 𝒜.deformationSliceBoundarySubMulAction hIJ hJB) ↔
+      q ∈ 𝒜.deformationSliceBoundary hIJ hJB :=
+  Iff.rfl
+
 variable (𝒜) in
 /-- **The action of `Γ_B` on the boundary slice**, the restriction of `deformationSliceMulAction`
 to the invariant subset `N ⊆ E_(B ∖ I) × Y_IJ`, as the `SubMulAction`
