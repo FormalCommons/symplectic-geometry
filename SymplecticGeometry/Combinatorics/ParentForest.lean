@@ -7,6 +7,7 @@ module
 
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.SetTheory.Cardinal.NatCard
+import SymplecticGeometry.Order.WellFoundedSet
 public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Combinatorics.Enumerative.RootedForest.Basic
 
@@ -20,8 +21,9 @@ is the reflexive transitive closure of the relation "is the parent of".
 On a finite type, if the relation "`i` is a child of `j`" is well founded, that is if there are
 no cycles of parents, then `parent` is a rooted forest in the sense of Tau Ceti's
 `TauCeti.IsRootedForest`, whose parent relation is well founded
-(`TauCeti.IsRootedForest.of_finite_of_wellFounded`). So every vertex has exactly one root among
-its ancestors, by Tau Ceti's `TauCeti.IsRootedForest.existsUnique_root`. Dually, under the same
+(`TauCeti.IsRootedForest.of_finite_of_wellFounded`, by `WellFounded.swap_of_finite`). So every
+vertex has exactly one root among its ancestors, by Tau Ceti's
+`TauCeti.IsRootedForest.existsUnique_root`. Dually, under the same
 well-foundedness, on any type, every vertex has among its descendants a leaf, a vertex that is no
 vertex's parent: a minimal element of the set of its descendants for the child relation
 (Mathlib's `WellFounded.has_min`).
@@ -95,17 +97,12 @@ variable {V W : Type*} {parent : V → Option V} {u u' v : V}
 
 /-- **A finite forest without cycles is a rooted forest.** On a finite type, if the relation "`i`
 is a child of `j`" given by `parent` is well founded, then `parent` is a rooted forest in the sense
-of Tau Ceti's `TauCeti.IsRootedForest`. -/
+of Tau Ceti's `TauCeti.IsRootedForest`: on a finite type, the parent relation of Tau Ceti's
+`TauCeti.isRootedForest_iff_wellFounded`, the converse of the child relation, is then well founded
+too. -/
 theorem IsRootedForest.of_finite_of_wellFounded [Finite V]
-    (h : WellFounded fun i j ↦ parent i = some j) : IsRootedForest parent := by
-  refine (isRootedForest_iff_wellFounded (p := parent)).2 ?_
-  -- On a finite type, the transitive closure of the parent relation has no cycle, since a cycle
-  -- of parents would be one of children.
-  have : IsTrans V (Relation.TransGen fun u v ↦ parent v = some u) := ⟨fun _ _ _ ↦ .trans⟩
-  have : Std.Irrefl (Relation.TransGen fun u v ↦ parent v = some u) :=
-    ⟨fun v hv ↦ h.transGen.irrefl.irrefl v (Relation.transGen_swap.1 hv)⟩
-  exact (Finite.wellFounded_of_trans_of_irrefl (Relation.TransGen fun u v ↦ parent v = some u)).mono
-    fun _ _ h ↦ .single h
+    (h : WellFounded fun i j ↦ parent i = some j) : IsRootedForest parent :=
+  isRootedForest_iff_wellFounded.2 h.swap_of_finite
 
 /-- A map that sends the parent of each vertex to the parent of its image sends ancestors to
 ancestors. -/
@@ -191,10 +188,9 @@ theorem iterate_bind_parent_eq_none [Finite V] {parent : V → Option V}
     (fun o : Option V ↦ o.bind parent)^[n] (some v) = none := by
   have := Fintype.ofFinite V
   -- `Option V` has `Nat.card V + 1` elements, so Tau Ceti's bound for arborescences applies.
-  rw [← Nat.sub_add_cancel hn, Function.iterate_add_apply, ← Fintype.card_eq_nat_card,
-    ← Nat.add_sub_cancel (n := Fintype.card V) (m := 1), ← Fintype.card_option,
-    (isRootedForest_def.1 (.of_finite_of_wellFounded h)).iterate_card_sub_one,
-    Function.iterate_fixed rfl]
+  have h' := (isRootedForest_def.1 (.of_finite_of_wellFounded h)).iterate_card_sub_one (some v)
+  rw [Fintype.card_option, add_tsub_cancel_right, Fintype.card_eq_nat_card] at h'
+  rw [← Nat.sub_add_cancel hn, Function.iterate_add_apply, h', Function.iterate_fixed rfl]
 
 /-- On a finite type, a vertex with two distinct children `i₁` and `i₂` has at least two
 children. -/
