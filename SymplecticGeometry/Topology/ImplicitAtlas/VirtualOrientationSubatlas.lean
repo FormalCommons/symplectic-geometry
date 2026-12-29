@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Subatlas
-import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation
 
@@ -103,6 +103,27 @@ def virtualOrientationPullbackDataRelabel :
   pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso _ _ :=
     𝒜.pullback_map_regZeroSetRelabelTwistedOrientationIso_hom_comp_regZeroSetSliceOrientationIso
       f hf k
+
+theorem virtualOrientationPullbackDataRelabel_index (I : Finset A') :
+    (𝒜.virtualOrientationPullbackDataRelabel f hf k).index I = I.map f :=
+  (rfl)
+
+/-- **The pulled back chart isomorphisms of a relabelled atlas.** The isomorphism
+`VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataRelabel` at `I` is the
+pullback along `regZeroSetRelabelHomeomorph` of the chart isomorphism of `𝒜` at `f I`, followed
+by the inverse of `regZeroSetRelabelTwistedOrientationIso`. -/
+theorem virtualOrientationPullbackDataRelabel_chartIso (h : 𝒜.IsLocallyOrientable)
+    (I : Finset A') :
+    (𝒜.virtualOrientationPullbackDataRelabel f hf k).chartIso h I =
+      (Sheaf.pullbackCompIsoOfComm _
+          ((𝒜.ofHom_regZeroSetRelabelHomeomorph_comp_regZeroSetToBase f hf I).trans
+            (Category.comp_id _).symm)).symm.app
+          (𝒜.virtualOrientationSheaf k) ≪≫
+        (Sheaf.pullback _ (ofHom (𝒜.regZeroSetRelabelHomeomorph f hf I).toContinuousMap)).mapIso
+          (𝒜.virtualOrientationSheafChartIso k h (I.map f)) ≪≫
+        (𝒜.regZeroSetRelabelTwistedOrientationIso f hf k I).symm := by
+  rw [VirtualOrientationPullbackData.chartIso_def]
+  rfl
 
 /-- **The virtual orientation sheaf of a relabelled atlas.** For a locally orientable atlas with
 boundary `𝒜`, the virtual orientation sheaf of `𝒜` is isomorphic to that of the relabelled atlas

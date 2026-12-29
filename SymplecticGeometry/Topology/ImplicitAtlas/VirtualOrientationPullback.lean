@@ -105,13 +105,13 @@ structure VirtualOrientationPullbackData (g : TopCat.of X' ⟶ TopCat.of X) wher
   regZeroSetMap (I : Finset A') : C(𝒜'.regZeroSet I, 𝒜.regZeroSet (index I))
   ofHom_regZeroSetMap_comp_regZeroSetToBase (I : Finset A') :
     ofHom (regZeroSetMap I) ≫ 𝒜.regZeroSetToBase (index I) = 𝒜'.regZeroSetToBase I ≫ g
-  regZeroSetMap_restrictAction (I : Finset A') (g : (α : I) → Γ' α)
+  regZeroSetMap_restrictAction (I : Finset A') (γ : (α : I) → Γ' α)
     (x : TopCat.of (𝒜'.regZeroSet I)) :
     regZeroSetMap I
         (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I) (𝒜'.regZeroSet I)
-          (𝒜'.mapsTo_regLocusAct_regZeroSet I) g x) =
+          (𝒜'.mapsTo_regLocusAct_regZeroSet I) γ x) =
       restrictAction (Y := TopCat.of (𝒜.regLocus (index I))) (𝒜.regLocusAct (index I))
-        (𝒜.regZeroSet (index I)) (𝒜.mapsTo_regLocusAct_regZeroSet (index I)) (groupHom I g)
+        (𝒜.regZeroSet (index I)) (𝒜.mapsTo_regLocusAct_regZeroSet (index I)) (groupHom I γ)
         (regZeroSetMap I x)
   /-- The maps of the slices of the regular zero sets. -/
   sliceMap ⦃I J : Finset A'⦄ (h : I ⊆ J) :
@@ -209,8 +209,8 @@ theorem isHom_chartIso_hom (h : 𝒜.IsLocallyOrientable) (I : Finset A') :
     (πg' := φ.groupHom I)
     (ρ' := (1 : ((α : I) → Γ' α) →* (TopCat.of X' ≃ₜ TopCat.of X')))
     (φ.regZeroSetMap_restrictAction I)
-    (fun g y ↦ 𝒜.regZeroSetToBase_restrictAction (φ.index I) g y)
-    (fun g y ↦ 𝒜'.regZeroSetToBase_restrictAction I g y) (fun _ _ ↦ by simp)
+    (fun γ y ↦ 𝒜.regZeroSetToBase_restrictAction (φ.index I) γ y)
+    (fun γ y ↦ 𝒜'.regZeroSetToBase_restrictAction I γ y) (fun _ _ ↦ by simp)
     (φ.ofHom_regZeroSetMap_comp_regZeroSetToBase I) rfl
   have h₂ := ((𝒜.virtualOrientationSheafChartIso_equivariant k h (φ.index I)).comap
     (φ.groupHom I)).pullback (ofHom (φ.regZeroSetMap I)) (φ.regZeroSetMap_restrictAction I)

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Union
-import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
 import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.SliceOrientation
 
@@ -98,6 +98,22 @@ def virtualOrientationPullbackDataUnionInl :
   pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso _ _ :=
     𝒜₁.pullback_map_regZeroSetInlTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso 𝒜₂ k
 
+/-- **The pulled back chart isomorphisms on the first summand.** The isomorphism
+`VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInl` at `I` is
+the pullback along `regZeroSetInl` of the chart isomorphism of the union at `I`, followed by
+`regZeroSetInlTwistedOrientationIso`. -/
+theorem virtualOrientationPullbackDataUnionInl_chartIso (h₁ : 𝒜₁.IsLocallyOrientable)
+    (h₂ : 𝒜₂.IsLocallyOrientable) (I : Finset A) :
+    (𝒜₁.virtualOrientationPullbackDataUnionInl 𝒜₂ k).chartIso (h₁.union h₂) I =
+      (Sheaf.pullbackCompIsoOfComm _
+          (𝒜₁.ofHom_regZeroSetInl_comp_regZeroSetToBase 𝒜₂ I)).symm.app
+          ((𝒜₁.union 𝒜₂).virtualOrientationSheaf k) ≪≫
+        (Sheaf.pullback _ (ofHom (𝒜₁.regZeroSetInl 𝒜₂ I))).mapIso
+          ((𝒜₁.union 𝒜₂).virtualOrientationSheafChartIso k (h₁.union h₂) I) ≪≫
+        𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I := by
+  rw [VirtualOrientationPullbackData.chartIso_def]
+  rfl
+
 /-- **The virtual orientation sheaf of a union on the first summand.** For locally orientable
 atlases with boundary `𝒜₁` and `𝒜₂` with one index set, the pullback along `Sum.inl : X₁ → X₁ ⊕ X₂`
 of the virtual orientation sheaf of `𝒜₁.union 𝒜₂` is isomorphic to the virtual orientation sheaf
@@ -157,6 +173,22 @@ def virtualOrientationPullbackDataUnionInr :
       𝒜₁.isHom_regZeroSetInrTwistedOrientationIso_hom 𝒜₂ k I
   pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso _ _ :=
     𝒜₁.pullback_map_regZeroSetInrTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso 𝒜₂ k
+
+/-- **The pulled back chart isomorphisms on the second summand.** The isomorphism
+`VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInr` at `I` is
+the pullback along `regZeroSetInr` of the chart isomorphism of the union at `I`, followed by
+`regZeroSetInrTwistedOrientationIso`. -/
+theorem virtualOrientationPullbackDataUnionInr_chartIso (h₁ : 𝒜₁.IsLocallyOrientable)
+    (h₂ : 𝒜₂.IsLocallyOrientable) (I : Finset A) :
+    (𝒜₁.virtualOrientationPullbackDataUnionInr 𝒜₂ k).chartIso (h₁.union h₂) I =
+      (Sheaf.pullbackCompIsoOfComm _
+          (𝒜₁.ofHom_regZeroSetInr_comp_regZeroSetToBase 𝒜₂ I)).symm.app
+          ((𝒜₁.union 𝒜₂).virtualOrientationSheaf k) ≪≫
+        (Sheaf.pullback _ (ofHom (𝒜₁.regZeroSetInr 𝒜₂ I))).mapIso
+          ((𝒜₁.union 𝒜₂).virtualOrientationSheafChartIso k (h₁.union h₂) I) ≪≫
+        𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I := by
+  rw [VirtualOrientationPullbackData.chartIso_def]
+  rfl
 
 /-- **The virtual orientation sheaf of a union on the second summand.** For locally orientable
 atlases with boundary `𝒜₁` and `𝒜₂` with one index set, the pullback along `Sum.inr : X₂ → X₁ ⊕ X₂`
