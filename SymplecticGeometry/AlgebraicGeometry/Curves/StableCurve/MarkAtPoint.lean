@@ -32,7 +32,9 @@ their marks alike, and two marks that meet on a component `w` of `C.markAt v z h
 `some w` in `C.bubbleNode f`, and on the new sphere if `w = v`. So where `crossRatioComponent`
 is the old component `some w` of `C.bubbleNode f`, it is `w` in `C.markAt v z hz`, and where it
 is the new sphere, it is `v`. Hence, for a branch from `v` to `v'`, the components of a quadruple
-for the new mark on `v` and on `v'` are equal, or they are `v` and `v'`.
+for the new mark on `v` and on `v'` are equal, or they are `v` and `v'`. On a component other
+than `v` and `v'`, moving the new mark across the branch does not even change the projections of
+the marks, since that component sees `v` and `v'` in the same direction.
 
 ## Main definitions
 
@@ -59,6 +61,8 @@ for the new mark on `v` and on `v'` are equal, or they are `v` and `v'`.
   `TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none`:
   the components of a quadruple in the tree with a new mark at an end of a node and in the tree
   with a new sphere at the node correspond.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_markAt_eq_of_ne`: moving the new mark
+  across a branch keeps the projections of the marks onto every component other than its ends.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatioComponent_markAt_eq_or`: moving the new mark
   across a branch keeps `crossRatioComponent`, except on the ends of the branch.
 
@@ -310,6 +314,19 @@ end BubbleNode
 section MarkAtBranch
 
 variable {C} {e : (serreGraph C.data).E} {v v' : C.V} {z z' : OnePoint ℂ}
+
+/-- **Moving the new mark across a branch keeps the projections away from the branch.** Let the
+branch `e` join `v` to `v'`. Onto a component `u` other than `v` and `v'`, every mark projects to
+the same point whether the new mark is on `v` or on `v'`. -/
+theorem pointToward_markAt_eq_of_ne (hv : (serreGraph C.data).src e = v)
+    (hv' : (serreGraph C.data).tgt e = v') (hz : z ∉ C.marking.specialPoints v)
+    (hz' : z' ∉ C.marking.specialPoints v') {u : C.V} (huv : u ≠ v) (huv' : u ≠ v')
+    (o : Option L) :
+    (C.markAt v z hz).pointToward u o = (C.markAt v' z' hz').pointToward u o := by
+  rcases o with _ | l
+  · rw [C.pointToward_markAt_none_of_ne _ _ hz huv, C.pointToward_markAt_none_of_ne _ _ hz' huv',
+      ← hv, ← hv', flagPointToward_tgt_of_ne (hv ▸ huv) (hv' ▸ huv')]
+  · rw [pointToward_markAt_some, pointToward_markAt_some]
 
 /-- **Moving the new mark across a branch keeps `crossRatioComponent`, except on the ends of the
 branch.** Let the branch `e` join `v` to `v'`. For every quadruple `q`, the components on which
