@@ -140,8 +140,6 @@ that of `x`, read through `x.p = p`. -/
   isTransverse := x.isTransverse
   range_marking_point_inr := x.range_marking_point_inr
 
-/-- A thickened map of the family with parameter `p` is the image under `toFamily p` of its
-thickened map of the constant family. -/
 @[simp]
 theorem ofFamily_toSmoothNodalMap (x : ThickenedMap Jfam β A) (hx : x.p = p) :
     (ofFamily p x hx).toSmoothNodalMap = x.toSmoothNodalMap :=
@@ -156,6 +154,8 @@ theorem ofFamily_presentation (x : ThickenedMap Jfam β A) (hx : x.p = p) (α : 
     (ofFamily p x hx).presentation α = x.presentation α :=
   (rfl)
 
+/-- A thickened map of the family with parameter `p` is the image under `toFamily p` of its
+thickened map of the constant family. -/
 @[simp]
 theorem toFamily_ofFamily (x : ThickenedMap Jfam β A) (hx : x.p = p) :
     toFamily p (ofFamily p x hx) = x :=
@@ -319,10 +319,8 @@ def thickenedAtParamEquiv (Jfam : P → SmoothAlmostComplexStructure I M) (g n :
     (β : secondHomology M) (A : Finset (Datum I M g n)) (p : P) :
     thickened (fun _ : PUnit ↦ Jfam p) g n β A ≃
       thickened.param (Jfam := Jfam) (β := β) A ⁻¹' {p} :=
-  Equiv.ofBijective (fun c ↦ ⟨thickenedToFamily A p c, thickened.param_thickenedToFamily p c⟩)
-    ⟨fun _ _ h ↦ thickenedToFamily_injective p (congrArg Subtype.val h), fun c ↦ by
-      obtain ⟨c', hc'⟩ := (range_thickenedToFamily (A := A) p).symm.subset c.property
-      exact ⟨c', Subtype.ext hc'⟩⟩
+  (Equiv.ofInjective _ (thickenedToFamily_injective p)).trans
+    (_root_.Set.equivOfEq (range_thickenedToFamily p))
 
 @[simp]
 theorem coe_thickenedAtParamEquiv_apply (c : thickened (fun _ : PUnit ↦ Jfam p) g n β A) :
