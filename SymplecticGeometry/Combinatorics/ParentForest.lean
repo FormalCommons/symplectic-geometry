@@ -78,6 +78,9 @@ below it.
   relation, following the parent map from any vertex reaches `none` within `Nat.card V` steps.
 * `SymplecticGeometry.two_le_natCard_of_parent_eq_some`: on a finite type, a vertex with two
   distinct children has at least two children.
+* `SymplecticGeometry.natCard_parent_eq_some_le_of_injective`: a vertex `i'` of a forest on a
+  finite type has at least as many children as a vertex `i` of another forest when an injective
+  map sends the children of `i` to children of `i'`.
 * `SymplecticGeometry.natCard_parent_eq_some_le_of_injective_of_ne`: a vertex `i'` of a forest on
   a finite type has at least as many children as a vertex `i` of another forest when two
   injective maps with disjoint ranges, defined on complementary sets of vertices, send the
@@ -240,6 +243,16 @@ theorem two_le_natCard_of_parent_eq_some [Finite V] {parent : V → Option V} {i
     2 ≤ Nat.card {b // parent b = some j} :=
   Finite.one_lt_card_iff_nontrivial.2 <|
     nontrivial_of_ne ⟨i₁, h₁⟩ ⟨i₂, h₂⟩ (Subtype.coe_ne_coe.1 hne)
+
+/-- **Children counted along an injective map.** Let `parent` and `parent'` describe forests on
+`V` and on a finite type `V'`, and let `f : V → V'` be injective and send the children of `i` to
+children of `i'`. Then `i'` has at least as many children as `i`. -/
+theorem natCard_parent_eq_some_le_of_injective {V' : Type*} [Finite V']
+    {parent : V → Option V} {parent' : V' → Option V'} {i : V} {i' : V'} {f : V → V'}
+    (hf : Function.Injective f) (hp : ∀ b, parent b = some i → parent' (f b) = some i') :
+    Nat.card {b // parent b = some i} ≤ Nat.card {x // parent' x = some i'} :=
+  Nat.card_le_card_of_injective (fun b ↦ ⟨f b.val, hp _ b.property⟩) fun _ _ e ↦
+    Subtype.ext (hf (congrArg Subtype.val e))
 
 /-- **Children counted along a map given by cases.** Let `parent` and `parent'` describe forests
 on `V` and on a finite type `V'`, and let `f` and `g` be injective maps with disjoint ranges to
