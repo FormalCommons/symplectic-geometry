@@ -32,9 +32,14 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
 
 * `ChainLimit.levelPoint_eq_levelPoint_iff`, `ChainLimit.levelPoint_ne_levelPoint`: on one level,
   the points of `p` and `p'` agree exactly when `p` and `p'` agree in `ℝ × ℝ/ℤ`, for every `ν`.
+* `ChainLimit.eventually_levelPoint_ne_levelPoint_of_tendsto`,
+  `ChainLimit.eventually_levelPoint_ne_levelPoint_of_tendsto_nhds`: on one level, the points of
+  convergent points `q ν` and `q' ν` are eventually distinct, if their limits differ in
+  `ℝ × ℝ/ℤ`, or if the limits agree and `q ν ≠ q' ν` from some `ν` on.
 * `ChainLimit.levelPoint_ne_of_fst_ne`: points of levels on different cylinders always differ.
-* `ChainLimit.eventually_levelPoint_ne`: points of distinct levels are eventually distinct, when
-  the shifts of the levels of each cylinder drift apart (as
+* `ChainLimit.eventually_levelPoint_ne_of_tendsto`, `ChainLimit.eventually_levelPoint_ne`: the
+  points of convergent points, or of fixed points, on distinct levels are eventually distinct,
+  when the shifts of the levels of each cylinder drift apart (as
   `SymplecticGeometry.Floer.IsLevelChain.tendsto_sub_of_lt` gives them).
 * `ChainLimit.tendsto_u_levelPoint`: off the points of attachment of the level, the maps of the
   `y ν` at the points of `p` tend to the map of `B` at `p`.
@@ -137,6 +142,61 @@ theorem levelPoint_ne_of_fst_ne {i i' : Fin (B.k + 1)} (hii' : (h.lev i).1 ≠ (
   simp only [alongCylinders_levelPoint, Fin.cast_inj] at this
   exact hii' this
 
+/-- **Points of one level with distinct limits.** Let `q ν → q₀` and `q' ν → q₀'` be points of
+the plane whose limits have distinct images in `ℝ × ℝ/ℤ`. Then eventually the point of `q ν` on
+the level `i` differs from the point of `q' ν` on the same level. -/
+theorem eventually_levelPoint_ne_levelPoint_of_tendsto {i : Fin (B.k + 1)} {q q' : ℕ → ℝ × ℝ}
+    {q₀ q₀' : ℝ × ℝ} (hq : Tendsto q atTop (𝓝 q₀)) (hq' : Tendsto q' atTop (𝓝 q₀'))
+    (hne : (q₀.1, (q₀.2 : AddCircle (1 : ℝ))) ≠ (q₀'.1, (q₀'.2 : AddCircle (1 : ℝ)))) :
+    ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i (q' ν) ν := by
+  have hφ : Continuous fun p : ℝ × ℝ ↦ (p.1, (p.2 : AddCircle (1 : ℝ))) :=
+    continuous_fst.prodMk (AddCircle.continuous_mk' 1 |>.comp continuous_snd)
+  filter_upwards [((hφ.tendsto _).comp hq |>.prodMk_nhds ((hφ.tendsto _).comp hq')).eventually
+    ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hne)] with ν hν
+  exact h.levelPoint_ne_levelPoint hν ν
+
+/-- **Points of one level with one limit.** Let `q ν` and `q' ν` be points of the plane that
+tend to the same point and are eventually distinct. Then eventually the point of `q ν` on the
+level `i` differs from the point of `q' ν` on the same level: near the limit, the coordinates
+`t` of the two points lie in one interval of length `1`, where distinct reals stay distinct in
+`ℝ/ℤ`. -/
+theorem eventually_levelPoint_ne_levelPoint_of_tendsto_nhds {i : Fin (B.k + 1)} {q q' : ℕ → ℝ × ℝ}
+    {q₀ : ℝ × ℝ} (hq : Tendsto q atTop (𝓝 q₀)) (hq' : Tendsto q' atTop (𝓝 q₀))
+    (hne : ∀ᶠ ν in atTop, q ν ≠ q' ν) :
+    ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i (q' ν) ν := by
+  have hI : Set.Ioo (q₀.2 - 2⁻¹) (q₀.2 + 2⁻¹) ∈ 𝓝 q₀.2 :=
+    Ioo_mem_nhds (by linarith) (by linarith)
+  have hsub : Set.Ioo (q₀.2 - 2⁻¹) (q₀.2 + 2⁻¹) ⊆ Set.Ico (q₀.2 - 2⁻¹) (q₀.2 - 2⁻¹ + 1) :=
+    fun x hx ↦ ⟨hx.1.le, by linarith [hx.2]⟩
+  filter_upwards [hne, (continuous_snd.tendsto _ |>.comp hq).eventually hI,
+    (continuous_snd.tendsto _ |>.comp hq').eventually hI] with ν hν ht ht' e
+  obtain ⟨h₁, h₂⟩ := h.levelPoint_eq_levelPoint_iff.1 e
+  exact hν (Prod.ext h₁ ((AddCircle.coe_eq_coe_iff_of_mem_Ico (hsub ht) (hsub ht')).1 h₂))
+
+/-- **Moving points of distinct levels are eventually distinct.** If on each cylinder the shifts
+of the levels drift apart, then for distinct levels `i ≠ i'` of `B` and convergent points
+`q ν` and `q' ν` of the plane, eventually the point of `q ν` on the level `i` differs from the
+point of `q' ν` on the level `i'`. -/
+theorem eventually_levelPoint_ne_of_tendsto
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i i' : Fin (B.k + 1)} (hii' : i ≠ i') {q q' : ℕ → ℝ × ℝ} {q₀ q₀' : ℝ × ℝ}
+    (hq : Tendsto q atTop (𝓝 q₀)) (hq' : Tendsto q' atTop (𝓝 q₀')) :
+    ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i' (q' ν) ν := by
+  by_cases hr : (h.lev i).1 = (h.lev i').1
+  · -- On one cylinder, the shifts drift apart while the coordinates `s` stay bounded.
+    have hd : Tendsto (fun ν ↦ (q ν).1 - (q' ν).1) atTop (𝓝 (q₀.1 - q₀'.1)) :=
+      ((continuous_fst.tendsto _).comp hq).sub ((continuous_fst.tendsto _).comp hq')
+    filter_upwards [(tendsto_abs_sub_atTop_of_ne_of_fst_eq hc (h.lev.injective.ne hii')
+      hr).eventually_gt_atTop (|q₀.1 - q₀'.1| + 1), Metric.tendsto_nhds.1 hd 1 one_pos]
+      with ν hν hν' hpp'
+    have := congrArg (fun z : (y ν).domain.punctured ↦ (y ν).domain.cylinderCoord z) hpp'
+    simp only [cylinderCoord_levelPoint, Prod.mk.injEq] at this
+    rw [Real.dist_eq] at hν'
+    rw [show c (h.lev i).1 (h.lev i).2 ν - c (h.lev i').1 (h.lev i').2 ν =
+      -((q ν).1 - (q' ν).1) by linarith, abs_neg] at hν
+    linarith [abs_sub_abs_le_abs_sub ((q ν).1 - (q' ν).1) (q₀.1 - q₀'.1)]
+  · exact .of_forall fun ν ↦ h.levelPoint_ne_of_fst_ne hr (q ν) (q' ν) ν
+
 /-- **Points of distinct levels are eventually distinct.** If on each cylinder the shifts of the
 levels drift apart, then for distinct levels `i ≠ i'` of `B` and any points `p`, `p'`, the point
 of `p` on the level `i` eventually differs from the point of `p'` on the level `i'`. On levels
@@ -144,21 +204,8 @@ carried by different cylinders they differ for every `ν` (`levelPoint_ne_of_fst
 theorem eventually_levelPoint_ne
     (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
     {i i' : Fin (B.k + 1)} (hii' : i ≠ i') (p p' : ℝ × ℝ) :
-    ∀ᶠ ν in atTop, h.levelPoint i p ν ≠ h.levelPoint i' p' ν := by
-  by_cases hr : (h.lev i).1 = (h.lev i').1
-  · -- On one cylinder, the coordinates `s` of the two points eventually differ.
-    suffices ∀ᶠ ν in atTop, c (h.lev i).1 (h.lev i).2 ν + p.1 ≠
-        c (h.lev i').1 (h.lev i').2 ν + p'.1 by
-      filter_upwards [this] with ν hν hpp'
-      have := congrArg (fun z : (y ν).domain.punctured ↦ (y ν).domain.cylinderCoord z) hpp'
-      simp only [cylinderCoord_levelPoint, Prod.mk.injEq] at this
-      exact hν this.1
-    filter_upwards [(tendsto_abs_sub_atTop_of_ne_of_fst_eq hc (h.lev.injective.ne hii')
-      hr).eventually_gt_atTop |p.1 - p'.1|] with ν hν hpp'
-    rw [show c (h.lev i).1 (h.lev i).2 ν - c (h.lev i').1 (h.lev i').2 ν = p'.1 - p.1 by linarith,
-      abs_sub_comm] at hν
-    exact hν.false
-  · exact .of_forall (h.levelPoint_ne_of_fst_ne hr p p')
+    ∀ᶠ ν in atTop, h.levelPoint i p ν ≠ h.levelPoint i' p' ν :=
+  h.eventually_levelPoint_ne_of_tendsto hc hii' tendsto_const_nhds tendsto_const_nhds
 
 /-- **The maps converge at the points of a level.** If the image of `p` in `ℝ × ℝ/ℤ` is not a
 point of attachment of the level `i` of `B`, then the maps of the `y ν` at the points of `p` on
