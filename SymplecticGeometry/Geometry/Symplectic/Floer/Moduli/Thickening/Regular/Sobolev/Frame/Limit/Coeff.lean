@@ -68,8 +68,7 @@ stationary cylinder in the limit frame.
 
 Near the end, the coefficient of order zero is Tau Ceti's coefficient
 `TauCeti.SmoothTwoForm.floerFrameCoeff` in the frame of the covariant linearization of the Floer
-operator for the data of the vertex of that end, since on each `a : F` both are the reading in
-the frame of that linearization applied to `w ↦ Φ w a`
+operator for the data of the vertex of that end
 (`CylinderFrame.eventually_zeroOrderCoeff_eq_atTop`). Since the vectors `Φ z a` tend to `ψ t a`
 in `C¹` (`CylinderFrame.tendstoLoopC1_limitFrameAtTop`), that covariant linearization tends in
 `TM` to the one at the stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t a`
@@ -274,21 +273,21 @@ variable (cov : CovariantDerivative I E (fun y : M ↦ TangentSpace I y))
 /-- **The coefficient of order zero of a frame that tends to a loop of frames.** Let `v` be a
 vertex of the simplex, and let the frame `Φ` tend in `C¹`, along a filter `l` on `s` and on each
 vector, to a loop of unitary frames `ψ` along a loop `γ`, for the structure `σ.vertexJ v`.
-Suppose that for `s` far out along `l` the coefficient of order zero of `Φ` is the reading in `Φ`
-of the covariant linearization for the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex, and that
-this linearization at the stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t a`, is
-`ψ t₀ (-(i • T a))` at `(0, t₀)`. Then the coefficient of order zero of `Φ` tends, in the
-operator norm, jointly as `s` runs along `l` and `t → t₀`, to `a ↦ -(i • T a)`. -/
+Suppose that for `s` far out along `l` the coefficient of order zero of `Φ` is Tau Ceti's
+coefficient `TauCeti.SmoothTwoForm.floerFrameCoeff` in `Φ` of the covariant linearization for
+the data `(σ.vertexJ v, -σ.vertexH v)` of the vertex, and that this linearization at the
+stationary cylinder over `γ`, applied to `(s, t) ↦ ψ t a`, is `ψ t₀ (-(i • T a))` at `(0, t₀)`.
+Then the coefficient of order zero of `Φ` tends, in the operator norm, jointly as `s` runs along
+`l` and `t → t₀`, to `a ↦ -(i • T a)`. -/
 theorem tendsto_zeroOrderCoeff {l : Filter ℝ} {v : Fin (n + 1)} {γ : ℝ → M}
     {ψ : ℝ → F →L[ℝ] E} (hψ : IsUnitaryLoopFrame ω (σ.vertexJ v) γ ψ)
     (hl : ∀ a, TendstoLoopC1 I.tangent
       (fun z ↦ (⟨x.u (x.domain.cylinderPoint i z), Φ z a⟩ : TangentBundle I M))
       (fun t ↦ ⟨γ t, ψ t a⟩) l)
-    (heq : ∀ᶠ s in l, ∀ t a, Φ.zeroOrderCoeff cov (s, t) a =
-      (Φ.toEquiv (s, t)).symm
-        (ω.floerLinearization cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0)
-          (fun w ↦ -σ.vertexH v w.2) (x.cylinderMap i)
-          (fun w ↦ Φ w a) (s, t)))
+    (heq : ∀ᶠ s in l, ∀ t, Φ.zeroOrderCoeff cov (s, t) =
+      haveI := Φ.finiteDimensional
+      ω.floerFrameCoeff cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y) (fun _ _ ↦ 0)
+        (fun w ↦ -σ.vertexH v w.2) (x.cylinderMap i) (fun w ↦ Φ w) (s, t))
     {t₀ : ℝ} {T : F →L[ℝ] F}
     (hstat : ∀ a, ω.floerLinearization cov (fun _ y ↦ (σ.vertexJ v).toEndomorphism y)
         (fun _ _ ↦ 0) (fun w ↦ -σ.vertexH v w.2) (fun w ↦ γ w.2) (fun w ↦ ψ w.2 a) (0, t₀) =
@@ -319,11 +318,7 @@ theorem tendsto_zeroOrderCoeff {l : Filter ℝ} {v : Fin (n + 1)} {γ : ℝ → 
       exact h
   refine hC.congr' ?_
   filter_upwards [heq.prod_inl (𝓝 t₀)] with z hz
-  refine ContinuousLinearMap.ext fun a ↦ ((hz z.2 a).trans ?_).symm
-  -- The coefficient on `a` is the reading in the frame of the linearization on `w ↦ Φ w a`.
-  exact (Φ.toEquiv z).symm_apply_eq.2 ((SmoothTwoForm.apply_floerFrameCoeff ω cov _ _ _ _
-    (Φ.isInvertible z) (Φ.differentiableAt_sectionCoord_fst · z)
-    (Φ.differentiableAt_sectionCoord_snd · z) a).symm.trans (Φ.toEquiv_apply z _).symm)
+  exact (hz z.2).symm
 
 /-- **The coefficient of order zero of a frame at `-∞`.** For a continuous torsion-free connection
 `cov`, the coefficient of order zero of `Φ` tends, in the operator norm, jointly as `s → -∞` and

@@ -76,15 +76,18 @@ theorem hom_pullback_apply_comp (f : C(N, M))
   let s : Π x : M, V x := extend F (show V (f y) from w)
   have hs : MDifferentiableAt I (I.prod 𝓘(𝕜, F)) (T% s) (f y) := mdifferentiableAt_extend ..
   have hsf : MDifferentiableAt IN (IN.prod 𝓘(𝕜, F))
-      (fun z ↦ TotalSpace.mk' F (E := f *ᵖ V) z (s (f z))) y :=
-    TauCeti.Manifold.mdifferentiableAt_pullback_of_mdifferentiableAt f
-      (σ := fun z ↦ s (f z)) (hs.comp y hf)
+      (fun z ↦ TotalSpace.mk' F (E := f *ᵖ V) z (TauCeti.sectionPullback f s z)) y :=
+    TauCeti.Manifold.mdifferentiableAt_sectionPullback f hf hs
   have hw : s (f y) = w := extend_apply_self (F := F) (show V (f y) from w)
+  -- Tau Ceti's `pullback_apply_comp` writes the pulled-back section pointwise.
+  have hsf' : TauCeti.sectionPullback f s = fun z ↦ s (f z) :=
+    funext (TauCeti.sectionPullback_apply f s)
   have h₁ := pullback_apply_comp (J := IN) cov f hf hs
   have h₂ := pullback_apply_comp (J := IN) cov f
     (X := fun x ↦ A x (s x)) hf (hA.clm_bundle_apply hs)
   have h := hom_apply (cov.pullback (J := IN) f)
     (cov.pullback (J := IN) f) hAf hsf v
+  rw [hsf'] at h
   -- The fibres of `f *ᵖ V` are those of `V` only up to unfolding `Bundle.Pullback`, so the
   -- equations are chained through the fibres `V (f y)` rather than rewritten, as in the proof of
   -- `CovariantDerivative.IsHermitianLine.pullback`.
