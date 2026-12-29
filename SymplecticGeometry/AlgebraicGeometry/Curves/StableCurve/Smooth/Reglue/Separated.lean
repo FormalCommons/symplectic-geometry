@@ -314,7 +314,7 @@ theorem eventually_reglueMove_eq_of_regluePlumbingRel (hC : C.IsStable)
       C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w = C.reglueMove hC y Z p.1.1 p.1.2 p.2 v' w' := by
   filter_upwards [C.eventually_reglueMove_eq_of_regluePlumbingRel_of_eq_zero y hy hZ hC hdet,
     C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet hyC,
-    tendsto_fst.eventually
+    (continuous_fst.tendsto _).eventually
       (C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep)]
     with p h0 hm hs v v' e hv hv' w w' hr
   by_cases hτ : p.1.2 e.1 = 0
