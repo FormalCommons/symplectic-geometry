@@ -65,7 +65,8 @@ footprint maps, their compatibilities with the Kuranishi maps, with the identiti
 and with the actions, their fibres, their images, the intersections and preimages of those images,
 and the regularity of the points whose footprint is regular.
 The relabelled actions are the actions of the images through Tau Ceti's
-`MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`).
+`MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`). The footprint maps
+and the relabelled actions keep the parameter of the thickened spaces.
 
 ## References
 
@@ -327,6 +328,22 @@ theorem unfoldableFootprintMap_relabelAct (h : S ⊆ T) (γ : (α : T) → α.va
   exact (footprintMap_act (Finset.map_subset_map.2 h) _ ⟨c.val, _⟩ _).trans
     (congrArg (· • _) (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
       (Function.Embedding.subtype _) h γ))
+
+/-- **The footprint maps of the atlas keep the parameter** (`thickened.param_footprintMap`). -/
+@[simp]
+theorem thickened.param_unfoldableFootprintMap (h : S ⊆ T) (c : 𝒵[Jfam, β] S T) :
+    thickened.param (S.map (Function.Embedding.subtype _)) (unfoldableFootprintMap h c) =
+      thickened.param (T.map (Function.Embedding.subtype _)) c.val := by
+  rw [unfoldableFootprintMap_apply, thickened.param_footprintMap]
+
+/-- **The relabelled actions keep the parameter** (`thickened.param_smul`). -/
+theorem thickened.param_relabelAct (S : Finset (UnfoldableDatum I M 𝒰))
+    (γ : (α : S) → α.val.val.Γ)
+    (c : thickened Jfam g n β (S.map (Function.Embedding.subtype _))) :
+    thickened.param (S.map (Function.Embedding.subtype _))
+        (relabelAct (Function.Embedding.subtype _) (act Jfam β) S γ c) =
+      thickened.param (S.map (Function.Embedding.subtype _)) c := by
+  rw [relabelAct_act_apply, thickened.param_smul]
 
 /-- **The fibres of a footprint map of the atlas are the orbits of the groups of the forgotten
 data** for the relabelled actions (`footprintMap_eq_footprintMap_iff`), through the relabelling

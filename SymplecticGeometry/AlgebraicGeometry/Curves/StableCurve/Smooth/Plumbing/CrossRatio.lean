@@ -98,7 +98,10 @@ For the tree `C.markAt v z hz` with a new mark at a point `z` of `v` that is not
 (`TreeCurve.markVector_markAt_congr`), and neither do the numerators and denominators of their
 cross ratios. Moving `z` changes no comparison between the projections of the marks, so it does
 not change `crossRatioComponent` either (`TreeCurve.crossRatioComponent_markAt_congr`, in
-`StableCurve/MarkAtPoint.lean`).
+`StableCurve/MarkAtPoint.lean`). If the new mark has the coordinates of a mark `l` on `v`, its
+vector on every component is that of `l`, so the numerators and denominators for a quadruple
+that does not contain both are those of the quadruple of `C` that reads `l` for the new mark
+(`TreeCurve.crossRatioNum_markAt_getD`, `TreeCurve.crossRatioDen_markAt_getD`).
 Moving the new mark from `v` to the other end `v'` of a branch keeps its projection onto every
 other component, since such a component sees `v` and `v'` in the same direction
 (`TreeCurve.flagPointToward_tgt_of_ne`); so it keeps the projections of all the marks onto that
@@ -1018,6 +1021,39 @@ theorem crossRatioDen_markAt_some (m : Option L → Fin 2 → R) (u : C.V) (q : 
       C.crossRatioDen M (fun l ↦ m (.some l)) u q := by
   simp only [crossRatioDen_def, Function.Embedding.trans_apply, Function.Embedding.some_apply,
     markVector_markAt_some]
+
+variable {v}
+
+/-- **The vector of the new mark standing in for a mark `l` on `v`.** If the mark `l` of `C` lies
+on the component `v` that carries the new mark, and the new mark has the coordinates of `some l`,
+then the vector of each mark `o` of the tree with the new mark is that of the mark `o.getD l` of
+`C`. -/
+theorem markVector_markAt_getD {l : L} (hl : (C.marking.point l).1 = v)
+    {m : Option L → Fin 2 → R} (hm : m none = m (.some l)) (u : C.V) (o : Option L) :
+    (C.markAt v z hz).markVector M m u o = C.markVector M (fun i ↦ m (.some i)) u (o.getD l) := by
+  rcases o with _ | j
+  · rw [markVector_markAt_none, Option.getD_none, markVector_def, hl, hm]
+  · rw [markVector_markAt_some, Option.getD_some]
+
+/-- The numerator of the cross ratio of a quadruple `q` of the tree with a new mark that has the
+coordinates of a mark `l` on `v` is that of the quadruple `fun k ↦ (q k).getD l` of `C`, when the
+latter is injective. -/
+theorem crossRatioNum_markAt_getD {l : L} (hl : (C.marking.point l).1 = v)
+    {m : Option L → Fin 2 → R} (hm : m none = m (.some l)) (u : C.V) (q : Fin 4 ↪ Option L)
+    (hq : Function.Injective fun k ↦ (q k).getD l) :
+    (C.markAt v z hz).crossRatioNum M m u q =
+      C.crossRatioNum M (fun i ↦ m (.some i)) u ⟨fun k ↦ (q k).getD l, hq⟩ := by
+  simp only [crossRatioNum_def, C.markVector_markAt_getD hz M hl hm, Function.Embedding.coeFn_mk]
+
+/-- The denominator of the cross ratio of a quadruple `q` of the tree with a new mark that has the
+coordinates of a mark `l` on `v` is that of the quadruple `fun k ↦ (q k).getD l` of `C`, when the
+latter is injective. -/
+theorem crossRatioDen_markAt_getD {l : L} (hl : (C.marking.point l).1 = v)
+    {m : Option L → Fin 2 → R} (hm : m none = m (.some l)) (u : C.V) (q : Fin 4 ↪ Option L)
+    (hq : Function.Injective fun k ↦ (q k).getD l) :
+    (C.markAt v z hz).crossRatioDen M m u q =
+      C.crossRatioDen M (fun i ↦ m (.some i)) u ⟨fun k ↦ (q k).getD l, hq⟩ := by
+  simp only [crossRatioDen_def, C.markVector_markAt_getD hz M hl hm, Function.Embedding.coeFn_mk]
 
 end MarkAt
 
