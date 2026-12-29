@@ -143,8 +143,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply_eq_sign_smul
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
     h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
         (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
-        (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
-          I' I' rfl _).2 hxC)
+        ((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mapsTo_modelWithCorners_interior
+          I' I' rfl hxC)
         ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
       (SignType.sign (L : F →L[ℝ] F).det : ℤ) •
         LinearMap.lTensor _
@@ -281,8 +281,8 @@ theorem orientationSheafStalkEquiv_homeomorph_apply
     (s : (orientationSheaf k T I).presheaf.stalk (x : T)) :
     h.orientationSheafStalkEquiv k (φ.subtype (fun y ↦ (hC y).symm) x)
         (φ.isLocalHomeomorph.mapsTo_modelWithCorners_interior I I rfl hxT)
-        (((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mem_modelWithCorners_interior_iff
-          I' I' rfl _).2 hxC)
+        ((φ.subtype (fun y ↦ (hC y).symm)).isLocalHomeomorph.mapsTo_modelWithCorners_interior
+          I' I' rfl hxC)
         ((orientationSheafStalkIsoOfHomeomorph k I I φ x).hom s) =
       TensorProduct.map (L.toLinearEquiv.orientationModuleEquiv.baseChange ℤ k _ _).toLinearMap
         (orientationSheafStalkIsoOfHomeomorph k I' I'
