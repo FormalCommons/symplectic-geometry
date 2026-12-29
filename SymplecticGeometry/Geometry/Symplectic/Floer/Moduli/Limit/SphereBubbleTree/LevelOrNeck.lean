@@ -13,7 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTr
 Let `T : SymplecticGeometry.Floer.BubbleLevelTree w₀`, with spheres `U`, be the tree of a sphere
 component's limit, with trees of levels `SA z` hanging from its root at the points `zA z` of the
 affine chart, and trees `SB z` hanging from it at points of the chart at `∞`, embedded by maps
-`fA z` and `fB z` of their levels, as `SphereBubbleTreeLimit.exists_bubbleLevelTree`
+`fA z` and `fB z` of their levels, as `Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`
 (`Graft.lean`) gives them. Let `p` be one function on the levels of `T` that takes the centres
 of the levels of these trees, as `exists_centre_sumElim_sigma` (`Centre.lean`) gives it.
 
@@ -22,10 +22,10 @@ root of `T` in the affine chart, at the image `fA z i` of a level `i` of `SA z` 
 coordinates of `i` of its reading in the affine chart, and at the image `fB z i` by the level
 coordinates of `i` of its reading in the chart at `∞`.
 
-This file defines `SphereBubbleTreeLimit.IsChildPlace`, the four places where such points can
+This file defines `BubbleLevelTree.IsChildPlace`, the four places where such points can
 fall in `T` along a subsequence: they tend to `∞`, or to a point of `ℂ` off the children of the
 root of `T`, or they are placed in a tree `SA z` or `SB z`. These are the places that
-`Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
+`Trajectory.exists_pos_forall_exists_strictMono_isChildPlace`
 (`SphereComponentChildren.lean`, in the namespace `SymplecticGeometry.Floer`) finds for the
 children of a sphere component. The file then shows that in each of the last three places the
 points either tend to `∞`, which happens only in a tree `SB z` with `zB z` equal to `0`, or give
@@ -40,7 +40,10 @@ those put in a neck.
 ## Proof
 
 A place persists along further subsequences, since each of its cases does (`Filter.Tendsto.comp`,
-`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.comp`).
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.comp`). Along a strictly monotone `χ`,
+the first two cases do not involve the trees, and in the last two the placement of `y` along `χ`
+is that of `y ∘ χ` along the whole sequence in the trees read along `χ`
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`).
 
 The second case is a level datum at the root of `T`. In the third and fourth cases,
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`
@@ -55,10 +58,13 @@ finite. In the fourth they tend to the image of `zB z` under the chart at `∞`:
 
 ## Main results
 
-In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
+In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 
 * `IsChildPlace`: where points fall in `T` along a subsequence;
 * `IsChildPlace.comp`: the place persists along further subsequences;
+* `IsChildPlace.compStrictMono`: the place carries over to the points and the trees read along a
+  subsequence;
+* `IsChildPlace.comp_surjective`: the place persists when the trees are indexed anew;
 * `IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`: the level or neck data of one
   child whose points do not tend to `∞`.
 
@@ -74,7 +80,7 @@ open Filter Function OnePoint Set Topology
 open Complex (equivRealProdCLM)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
-namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -98,7 +104,7 @@ subsequence `φ` when one of the following holds:
   image of the root of `SB z`.
 
 These are the places of the children of a sphere component in the tree of its limit, as
-`Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
+`Trajectory.exists_pos_forall_exists_strictMono_isChildPlace`
 (`SphereComponentChildren.lean`) finds them. -/
 def IsChildPlace
     {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
@@ -158,6 +164,42 @@ theorem IsChildPlace.comp (h : IsChildPlace T U SA fA SB fB φ y v) {χ : ℕ �
   · exact .inr (.inl ⟨q, hqT, hq.comp hχ, hv⟩)
   · exact .inr (.inr (.inl ⟨z, hz.comp hχ, hp.comp hχ⟩))
   · exact .inr (.inr (.inr ⟨z, hz.comp hχ, hp.comp hχ, hc.comp hχ⟩))
+
+/-- **The place of a point, for the trees read along a subsequence.** If points `y` fall in `T`
+along a strictly monotone `χ` (`IsChildPlace`), then the points `y ∘ χ` fall in `T` along the
+whole sequence for the trees `SA z` and `SB z` read along `χ`
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.compStrictMono`), with the same maps of levels. The
+properties `PA z` and `PB z` of the roots of the trees are those that pass to subsequences. -/
+theorem IsChildPlace.compStrictMono {χ : ℕ → ℕ} (h : T.IsChildPlace U SA fA SB fB χ y v)
+    (hχ : StrictMono χ)
+    (hPA : ∀ z ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, PA z s ε w → PA z (s ∘ χ) (ε ∘ χ) w)
+    (hPB : ∀ z ⦃s : ℕ → ℝ × ℝ⦄ ⦃ε : ℕ → ℝ⦄ ⦃w : ℝ × ℝ⦄, PB z s ε w → PB z (s ∘ χ) (ε ∘ χ) w) :
+    T.IsChildPlace U (fun z ↦ (SA z).compStrictMono hχ (hPA z)) fA
+      (fun z ↦ (SB z).compStrictMono hχ (hPB z)) fB id (fun n ↦ y (χ n)) v := by
+  rcases h with h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
+  · exact .inl h
+  · exact .inr (.inl ⟨q, hqT, hq, hv⟩)
+  · exact .inr (.inr (.inl ⟨z, hz,
+      (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hχ (hPA z)
+        (Y := fun n ↦ equivRealProdCLM (affineChart (y n)))).2 hp⟩))
+  · exact .inr (.inr (.inr ⟨z, hz,
+      (SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff hχ (hPB z)
+        (Y := fun n ↦ equivRealProdCLM (invChart (y n)))).2 hp, hc⟩))
+
+/-- **The place of a point, for trees indexed anew.** If points fall in `T` along `φ`
+(`IsChildPlace`) for trees `SA z` and `SB z`, they do so for the trees `SA (eA z')` and
+`SB (eB z')`, indexed by `z'` through surjective maps `eA` and `eB`. -/
+theorem IsChildPlace.comp_surjective (h : T.IsChildPlace U SA fA SB fB φ y v) {A' B' : Type*}
+    {eA : A' → A} (heA : Surjective eA) {eB : B' → B} (heB : Surjective eB) :
+    T.IsChildPlace U (fun z ↦ SA (eA z)) (fun z ↦ fA (eA z)) (fun z ↦ SB (eB z))
+      (fun z ↦ fB (eB z)) φ y v := by
+  rcases h with h | h | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
+  · exact .inl h
+  · exact .inr (.inl h)
+  · obtain ⟨z, rfl⟩ := heA z
+    exact .inr (.inr (.inl ⟨z, hz, hp⟩))
+  · obtain ⟨z, rfl⟩ := heB z
+    exact .inr (.inr (.inr ⟨z, hz, hp, hc⟩))
 
 /-- **The level or neck data of one child, in the tree of a sphere component's limit.** Let
 trees of levels `SA z` and `SB z`, based at `zA z` and at the points `zB z`, map to the
@@ -252,6 +294,6 @@ theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
 
 end IsChildPlace
 
-end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+end SymplecticGeometry.Floer.BubbleLevelTree
 
 end
