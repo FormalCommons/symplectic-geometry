@@ -140,9 +140,7 @@ theorem cellMapFamilyHomOver_id :
     cellMapFamilyHomOver X (𝟙 Y) = Family.HomOver.id (Y.cellMapFamily X) :=
   Family.HomOver.ext fun i σ => ContinuousMap.ext fun x => by
     rw [cellMapFamilyHomOver_app_apply, Family.HomOver.id_app]
-    -- The isomorphism of cells of `𝟙 Y` at `i` is the identity.
-    exact congrArg σ ((ConcreteCategory.congr_hom (IsIso.inv_id (X := Y.cell i)) x).trans
-      (ConcreteCategory.id_apply x))
+    exact congrArg σ (inv_id_iso_apply Y i x)
 
 variable (X) in
 /-- The morphism of families of continuous maps over a composite `f ≫ f'` is the composite of

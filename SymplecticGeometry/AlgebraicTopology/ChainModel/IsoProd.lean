@@ -476,6 +476,13 @@ symmetry. -/
 noncomputable def prodRightComm : (X.prod Y).prod Z ⟶ (X.prod Z).prod Y :=
   prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y)
 
+/-- The interchange `prodRightComm X Y Z` is the associator, followed by the symmetry of `Y` and
+`Z` inside the second factor, followed by the inverse of the associator. -/
+theorem prodRightComm_def :
+    prodRightComm X Y Z =
+      prodAssoc X Y Z ≫ Iso.prod (𝟙 X) (prodComm Y Z) ≫ inv (prodAssoc X Z Y) :=
+  (rfl)
+
 @[simp]
 theorem prodRightComm_apply (p : (X.prod Y).prod Z) :
     prodRightComm X Y Z p = ((p.1.1, p.2), p.1.2) := by
@@ -529,6 +536,15 @@ noncomputable def prodProdProdComm : (W.prod X).prod (Y.prod Z) ⟶ (W.prod Y).p
   prodAssoc W X (Y.prod Z) ≫
     Iso.prod (𝟙 W) (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z) ≫
     inv (prodAssoc W Y (X.prod Z))
+
+/-- The interchange `prodProdProdComm W X Y Z` is the associator, followed in the second factor
+by the symmetry of `X` and `Y` between associators, followed by the inverse of the associator. -/
+theorem prodProdProdComm_def :
+    prodProdProdComm W X Y Z =
+      prodAssoc W X (Y.prod Z) ≫
+        Iso.prod (𝟙 W) (inv (prodAssoc X Y Z) ≫ Iso.prod (prodComm X Y) (𝟙 Z) ≫ prodAssoc Y X Z) ≫
+        inv (prodAssoc W Y (X.prod Z)) :=
+  (rfl)
 
 @[simp]
 theorem coe_prodProdProdComm :

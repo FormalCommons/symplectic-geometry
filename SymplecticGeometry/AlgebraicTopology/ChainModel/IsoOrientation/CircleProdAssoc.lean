@@ -94,8 +94,8 @@ theorem orientationEquiv_prodAssocBaseIso_orientationProd_tmul (s : X.base.Idx)
         circleShear _ (h := fun p => p.2.2) (isPLMap_prod_snd.comp isPLMap_prod_snd) := by
     rw [prodAssocBaseIso_def, prodCellAssocBaseIso_def, PLCell.Iso.comp_prod_id, Category.assoc,
       Category.assoc]
-  have hid : PLCell.Iso.idxIso (𝟙 X.base) s = s := by rw [id_idxIso, OrderIso.refl_apply]
-  have hc : PLCell.Iso.idxIso (𝟙 circle) ⊤ = ⊤ := by rw [id_idxIso, OrderIso.refl_apply]
+  have hid := PLCell.id_idxIso_apply X.base s
+  have hc := PLCell.id_idxIso_apply circle ⊤
   have hinv := PLCell.inv_prodAssoc_idxIso_apply_mk (X := X'.base) s' s'' (⊤ : circle.Idx)
   have h₁ := PLCell.prodAssoc_idxIso_apply_mk (X := (X.base.prod X'.base).prod circle)
     (Y := X''.base) (Z := circle) (((s, s'), ⊤) : ((X.base.prod X'.base).prod circle).Idx) s'' ⊤
