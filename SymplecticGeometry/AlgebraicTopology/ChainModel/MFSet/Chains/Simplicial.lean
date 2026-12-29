@@ -176,7 +176,7 @@ theorem simplicial_faceCoeff_stdSimplexOrientation {n : ℕ} (i : Fin (n + 2))
       _ :=
     faceCoeff_orientationEquiv_stdSimplexOrientation (Y := simplicial.{u}) ⟨n + 1⟩
       (ι := ULift.{u} (Fin (n + 2))) (𝟙 _) (PLCell.notMem_simplexFacet i) hW hdim
-  rw [PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply, hcard] at h
+  rw [PLCell.Iso.orientationEquiv_id_apply, hcard] at h
   refine h.trans (congrArg _ ?_)
   -- The face of the identity, followed by the face identification, is the face identification.
   refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr

@@ -306,7 +306,7 @@ theorem orientationEquiv_prodCellAssocBaseIso_orientationProd_tmul (s : X.base.I
     map_zsmul,
     PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _
       (PLCell.prodAssoc_idxIso_apply_mk s s' t) hc,
-    PLCell.Iso.orientationEquiv_id, LinearEquiv.refl_apply,
+    PLCell.Iso.orientationEquiv_id_apply,
     PLCell.orientationEquiv_prodAssoc_orientationProd_tmul,
     show PLCell.circle.dim r * P.dim t = P.dim t by rw [PLCell.circle_dim, one_mul]]
 
@@ -345,8 +345,8 @@ theorem orientationEquiv_prodCellRightCommBaseIso_orientationProd_tmul (s : X.ba
     LinearEquiv.trans_apply,
     PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _
       (PLCell.prodRightComm_idxIso_apply_mk s t s') hc,
-    PLCell.orientationEquiv_prodRightComm_orientationProd_tmul, PLCell.Iso.orientationEquiv_id,
-    LinearEquiv.refl_apply, ← TensorProduct.smul_tmul', map_zsmul, map_zsmul,
+    PLCell.orientationEquiv_prodRightComm_orientationProd_tmul,
+    PLCell.Iso.orientationEquiv_id_apply, ← TensorProduct.smul_tmul', map_zsmul, map_zsmul,
     PLCell.orientationEquiv_prodRightComm_orientationProd_tmul, smul_smul, ← pow_add,
     show P.dim t * X'.base.dim s' + P.dim t * PLCell.circle.dim r =
       P.dim t * (X'.base.dim s' + 1) by rw [PLCell.circle_dim, mul_add, mul_one]]
