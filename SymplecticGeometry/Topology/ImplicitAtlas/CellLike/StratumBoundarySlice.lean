@@ -25,18 +25,11 @@ Write `C_IJ = regLocusSlice h` for the slice of `X_J^reg` over `X_I^reg` and
   So the footprint map `regLocusSliceInterFootprint` of `ImplicitAtlas/NormalCoordinate.lean`, for
   `Y = ∂Y_J^t` and `Y' = ∂Y_I^t`, maps the slice `σ.regStratumIio J t ↓∩ regLocusSlice h` into
   `∂Y_I^t`, and is a local homeomorphism.
-* `exists_openPartialHomeomorph_halfSpaceOrSelf_stratumIio`: the cell-like local product models
-  of condition 2 of Pardon's Definition 6.1.6, read on the boundary `X_J^<t` of the closed stratum
-  of their first factor, a manifold without boundary
-  (`TauCeti.IsManifoldBoundaryPair.boundary`), through
-  `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_prod`, and then on the model
-  `HalfSpaceOrSelf (dim t + m_I - 1)` through
-  `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod`. This follows the proof
-  of `exists_openPartialHomeomorph_halfSpaceOrSelf_stratum`, with the boundary in place of the
-  closed stratum.
 * `isNormalCoordinate_regStratumIioSlice`: `s_(J ∖ I)` is a normal coordinate of
   `C_IJ ∩ ∂Y_J^t` in `∂Y_J^t`, for the charts of `∂Y_J^t` and the model of `∂Y_I^t`: the case
-  `U = Iio t` of `isNormalCoordinate_of_eq_preimage_stratum`, with the product charts above.
+  `(Iio t, ∅)` of `isNormalCoordinate_of_eq_preimage_stratum`, since in a cell-like
+  stratification `X^<t` is a manifold without boundary (`TauCeti.IsManifoldBoundaryPair.boundary`)
+  of dimension `dim t + m_I - 1`.
 * `regStratumIioSliceNormalOrientationIso h t`: the isomorphism
   `Hom(k ⊗ o(E_(J∖I)), i^* o_(∂Y_J^t)) ≅ ψ^* o_(∂Y_I^t)` of sheaves of `k`-modules on
   `C_IJ ∩ ∂Y_J^t`, for its inclusion `i` into `∂Y_J^t` and its footprint map `ψ`, built as
@@ -82,38 +75,6 @@ theorem regLocusSliceFootprint_mem_regStratumIio_iff {I J : Finset A} (h : I ⊆
       (y : 𝒜.regLocus J) ∈ σ.regStratumIio J t := by
   rw [mem_regStratumIio_iff, mem_regStratumIio_iff, stratum_regLocusSliceFootprint]
 
-variable {J : Finset A} {t : S}
-
-/-- **Product charts on the boundary of a closed stratum.** For `I ⊆ J` and a point `x` of `Z_IJ`
-whose footprint `ψ_IJ(x)` is regular and whose stratum lies strictly below `t`, the boundary
-`X_J^<t` of the closed stratum of `t` has a chart at `x` with values in
-`HalfSpaceOrSelf (dim t + m_I - 1) × E_(J ∖ I)`, whose second factor is `s_(J ∖ I)` and whose
-first factor the model sends into the interior of its range. -/
-theorem exists_openPartialHomeomorph_halfSpaceOrSelf_stratumIio {I : Finset A} (h : I ⊆ J)
-    (x : kuranishiZeroSet 𝒜.kuranishi I J) (hx : 𝒜.footprintMap h x ∈ 𝒜.regLocus I)
-    (hxt : σ.stratum J x.val < t) :
-    ∃ c : OpenPartialHomeomorph (σ.stratum J ⁻¹' Iio t)
-        (HalfSpaceOrSelf.{u} (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat ×
-          ((α : ↥(J \ I)) → E α)),
-      ⟨x.val, hxt⟩ ∈ c.source ∧
-        (∀ y ∈ c.source, modelWithCornersHalfSpaceOrSelf _ (c y).1 ∈
-          interior (range (modelWithCornersHalfSpaceOrSelf
-            (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat))) ∧
-        ∀ y ∈ c.source, (c y).2 = kuranishiSdiff 𝒜.kuranishi I J y := by
-  obtain ⟨F, _, τ, hτ, e, hxe, he, hστ⟩ := σ.exists_openPartialHomeomorph_stratum h x hx
-  obtain ⟨c, hxc, hB, hg⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod
-    (B := (∅ : Set (σ.stratum J ⁻¹' Iio t)))
-    (g := fun y : σ.stratum J ⁻¹' Iio t ↦ kuranishiSdiff 𝒜.kuranishi I J y) <| by
-    rcases (hτ.isManifoldBoundaryPair t).boundary.exists_openPartialHomeomorph_prod e
-        (P := σ.stratum J ⁻¹' Iio t) (Q := ∅) (fun y hy ↦ by simp [hστ y hy])
-        (fun _ _ ↦ by simp) hxe hxt with
-      ⟨m, hm, c, hcx, hce, -, hc⟩ | ⟨m, hm, c, hcx, hce, hcQ, hc⟩
-    · exact Or.inl ⟨m, hm, c, hcx, disjoint_empty _,
-        fun y hy ↦ by rw [hc y hy, he y.val (hce hy)]⟩
-    · exact Or.inr ⟨m, hm, c, hcx, fun y hy ↦ by simpa using hcQ y hy,
-        fun y hy ↦ by rw [hc y hy, he y.val (hce hy)]⟩
-  exact ⟨c, hxc, fun y hy ↦ by simpa using hB y hy, hg⟩
-
 /-- **`s_(J ∖ I)` is a normal coordinate of the slice in the boundary of a closed stratum.** For
 `I ⊆ J`, the map `s_(J ∖ I) : ∂Y_J^t → E_(J ∖ I)` is a normal coordinate, in the sense of
 `IsNormalCoordinate`, of `C_IJ ∩ ∂Y_J^t`, for the charts of the manifold `∂Y_J^t` without
@@ -129,11 +90,10 @@ theorem isNormalCoordinate_regStratumIioSlice {I J : Finset A} (h : I ⊆ J) (t 
       (fun y : σ.regStratumIio J t ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J))
       (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) :=
   letI := (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.chartedSpace
-  σ.isNormalCoordinate_of_eq_preimage_stratum h (Iio t) univ _ _
+  σ.isNormalCoordinate_of_eq_preimage_stratum h (Iio t) ∅ _
+    (fun _ _ _ hτ ↦ by simpa using (hτ.isManifoldBoundaryPair t).boundary) _
     (σ.regStratumIio_eq_preimage J t)
-    (fun y ↦ by simp [(σ.isManifoldBoundaryPair_regStratumIic J t).boundary.interior_chartedSpace])
-    fun x hx hxt ↦ (σ.exists_openPartialHomeomorph_halfSpaceOrSelf_stratumIio h x hx hxt).imp
-      fun _ ⟨hxc, hint, hsnd⟩ ↦ ⟨hxc, fun y hy ↦ iff_of_true (mem_univ _) (hint y hy), hsnd⟩
+    fun y ↦ by simp [(σ.isManifoldBoundaryPair_regStratumIic J t).boundary.interior_chartedSpace]
 
 end Slice
 
