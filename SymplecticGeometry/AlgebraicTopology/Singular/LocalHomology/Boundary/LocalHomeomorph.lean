@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.LocalHomeomorph.Corners
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 import TauCeti.CategoryTheory.Preadditive.NSMul
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
 
@@ -645,7 +646,7 @@ theorem orientationSheafStalkEndOfHomeomorph_halfSpaceOrSelf_eq_zsmul_iff
   exact fun z hez ↦
     orientationSheafStalkEndOfHomeomorph_eq_zsmul_iff_of_mem_boundary k
       (halfSpaceFunctionalOrZero_succ_ne_zero m)
-      (by rw [finrank_ulift, finrank_euclideanSpace_fin]; omega) e z hez c
+      (by rw [Module.finrank_ulift_euclideanSpace_fin]; omega) e z hez c
 
 end HalfSpaceOrSelf
 
