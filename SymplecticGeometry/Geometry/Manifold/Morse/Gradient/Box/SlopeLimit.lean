@@ -22,8 +22,10 @@ subspaces at `wₙ` that are graphs `{(τₙ u, u)}` of linear maps `τₙ : B.u
 with `τₙ → τ₀`; every complement of the stable factor is such a graph. This file shows that,
 for large `n`, the derivative of every time-`s` map, `s ∈ [0, tₙ]`, at `wₙ` carries the graph of
 `τₙ` onto the graph of a linear map `B.unstable →L[ℝ] B.stable`, and that there is a time `N`
-after which that linear map has norm at most the slope bound `L` of
-`SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs`.
+after which that linear map has norm at most `L`. Here `L > 0` is any slope bound such that, on
+small boxes, the derivatives of the time maps carry graphs of slope at most `L` onto graphs of
+slope at most `L`; `SymplecticGeometry.NegGradientBoxChart.exists_forall_mapsConeGraphs` gives
+such bounds.
 
 ## Main results
 
@@ -39,8 +41,8 @@ before. The derivative of the time maps is continuous in the time and the point
 (`NegGradientBoxChart.continuousAt_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_comp_addL`), so
 `IsCompact.eventually_forall_exists_map_range_prod_eq` gives graphs at `wₙ` for `s ∈ [0, N]`,
 and `ContinuousLinearMap.exists_eventually_map_range_prod_eq_and_tendsto` gives slope less than
-`L` at the time `N`. From there `NegGradientBoxChart.exists_forall_mapsConeGraphs` keeps the
-slope at most `L` for the rest of the passage, by the chain rule
+`L` at the time `N`. From there the assumed cone invariance at `L` keeps the slope at most `L`
+for the rest of the passage, by the chain rule
 `NegGradientBoxChart.addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add_comp_addL`.
 
 ## References
@@ -67,10 +69,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **Tangent subspaces carried through a box chart stay graphs, of slope at most `L` after a
 fixed time.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose Morse index
 is neither `0` nor `finrank ℝ E`, `B` a box chart at `c` with chart `q = B.q`, and `φ` the
-negative gradient flow. For every `σ > 0` there is a slope bound `L ≥ σ` such that for every
-small `δ > 0` the following holds. Let `wₙ → w₀` in `B.stable × B.unstable`, with `B.addL w₀` in
-the target of `q`, the orbit `φ u (B.read w₀)`, `u ≥ 0`, in the source of `q` with readings in
-the open box of radius `δ` and on its stable axis, and, for large `n`, the orbit
+negative gradient flow. Let `L > 0` be a slope bound such that, for every small `δ > 0`, the
+derivative at `B.addL x` of every time map `q ∘ φ t ∘ q.symm`, `t ≥ 0`, where the orbit
+`φ u (B.read x)`, `u ∈ [0, t]`, stays in the source of `q` with readings in the open box of
+radius `δ`, read in `B.stable × B.unstable`, maps the graph of every linear map of norm at most
+`L` onto the graph of one of norm at most `L`, as `exists_forall_mapsConeGraphs` gives. Then for
+every small `δ > 0` the following holds. Let `wₙ → w₀` in `B.stable × B.unstable`, with
+`B.addL w₀` in the target of `q`, the orbit `φ u (B.read w₀)`, `u ≥ 0`, in the source of `q`
+with readings in the open box of radius `δ` and on its stable axis, and, for large `n`, the orbit
 `φ u (B.read wₙ)`, `u ∈ [0, tₙ]`, in the source of `q` with readings in that open box. Let
 `τₙ → τ₀` in `B.unstable →L[ℝ] B.stable`. Then there is a time `N` such that for large `n` and
 every `s ∈ [0, tₙ]` the derivative at `B.addL wₙ` of the time map `q ∘ φ s ∘ q.symm`, read in
@@ -81,7 +87,14 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c)
     (hind' : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0,
+    ∀ L : ℝ≥0, 0 < L →
+    (∀ᶠ δ in 𝓝[>] 0, ∀ t ≥ (0 : ℝ), ∀ x : B.stable × B.unstable, B.addL x ∈ B.q.target →
+      (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      ContinuousLinearMap.MapsConeGraphs (((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
+        (fderiv ℝ (B.q ∘ negGradientFlow g hf t ∘ B.q.symm) (B.addL x))).comp B.addL) L L) →
+    ∀ᶠ δ in 𝓝[>] 0,
       ∀ (w : ℕ → B.stable × B.unstable) (w₀ : B.stable × B.unstable) (t : ℕ → ℝ)
         (τ : ℕ → B.unstable →L[ℝ] B.stable) (τ₀ : B.unstable →L[ℝ] B.stable),
       Tendsto w atTop (𝓝 w₀) → Tendsto τ atTop (𝓝 τ₀) → B.addL w₀ ∈ B.q.target →
@@ -102,13 +115,10 @@ theorem exists_forall_eventually_map_range_prod_eq_of_tendsto
           LinearMap.range (τ'.prod (.id ℝ B.unstable) : B.unstable →ₗ[ℝ] B.stable × B.unstable) ∧
         (N ≤ s → ‖τ'‖₊ ≤ L) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro σ hσ
-  obtain ⟨L, hσL, hL⟩ := B.exists_forall_mapsConeGraphs hc hind hind' σ hσ
-  have hL0 : 0 < L := hσ.trans_le hσL
-  obtain ⟨L', -, hL'⟩ := B.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero hc hind hind' σ hσ
+  intro L hL0 hL
+  obtain ⟨L', -, hL'⟩ := B.exists_forall_mapsConeGraphs_of_readUnstable_eq_zero hc hind hind' L hL0
   obtain ⟨N, hN⟩ :=
     B.exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero hc hind hind' (L / 2) (half_pos hL0)
-  refine ⟨L, hσL, ?_⟩
   filter_upwards [hL, hL', hN] with δ hδ hδ' hδN w w₀ t τ τ₀ hw hτ hw₀q hw₀ hwn
   set N₀ : ℝ := (N ‖τ₀‖₊ : ℝ)
   have hN₀0 : 0 ≤ N₀ := Nat.cast_nonneg _
