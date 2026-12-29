@@ -55,8 +55,6 @@ proved.
   `p + q = k`.
 * `TauCeti.complexDeRhamCohomology.map_conj_hodgePiece`: conjugation exchanges `H^{p,q}` and
   `H^{q,p}`.
-* `TauCeti.SmoothForm.complexHodgeStar_alternatingDerivation`: the complex Hodge star commutes
-  with the derivation of an endomorphism field that is skew-adjoint at every point.
 * `TauCeti.SmoothAlmostComplexStructure.typeProjection_complexHodgeLaplacian` and
   `TauCeti.SmoothAlmostComplexStructure.typeProjection_mem_complexHarmonicForms`: the type
   projections commute with the complex Hodge Laplacian and preserve harmonic forms.
@@ -149,7 +147,7 @@ theorem map_conj_hodgePiece (p q : ℕ) :
 
 end complexDeRhamCohomology
 
-/-! ### The Laplacian, the Hodge star and types of forms -/
+/-! ### The Laplacian and types of forms -/
 
 variable [FiniteDimensional ℝ E] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)] {m k l : ℕ}
@@ -181,18 +179,6 @@ theorem IsOfType.complexHodgeLaplacian {p q : ℕ} (o : Manifold.Orientation I M
     ⟨hφ.add_eq, by
       rw [← complexHodgeLaplacian_alternatingDerivation o hJ hσ hg, (isOfType_iff.1 hφ).2,
         map_smul]⟩
-
-/-- On an oriented manifold with a smooth metric, the complex Hodge star commutes with the
-derivation `A.alternatingDerivation` of complex forms, for an endomorphism field `A` that is
-skew-adjoint at every point. -/
-theorem complexHodgeStar_alternatingDerivation (o : Manifold.Orientation I M (Fin m))
-    (hkl : k + l = m)
-    {A : ContMDiffSection I (E →L[ℝ] E) ∞ fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x}
-    (hA : ∀ x (u w : TangentSpace I x), ⟪A x u, w⟫ = -⟪u, A x w⟫) (φ : SmoothForm I M ℂ k) :
-    complexHodgeStar o hkl (A.alternatingDerivation φ) =
-      A.alternatingDerivation (complexHodgeStar o hkl φ) := by
-  rw [(eq_complexifyLinearMap_iff _).2 (complexHodgeStar_mapCoeff_ofRealCLM o hkl),
-    complexifyLinearMap_alternatingDerivation _ (hodgeStar_realAlternatingDerivation o hkl hA)]
 
 end SmoothForm
 

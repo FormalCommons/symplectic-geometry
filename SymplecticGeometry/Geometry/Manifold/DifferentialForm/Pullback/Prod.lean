@@ -49,8 +49,8 @@ unfolded to the product of the model spaces, so a lemma that evaluates a form th
 `ContinuousLinearEquiv.apply_symm_apply` then gives the components.
 
 The unprimed slice lemmas follow from Tau Ceti's `TauCeti.mpullback_apply` and the differentials
-of the slice inclusions (`mfderiv_prodMk_right_apply`, `mfderiv_prodMk_left_apply`); the primed
-ones from `TauCeti.mpullback_apply` and
+of the slice inclusions (`mfderiv_prodMk_right_apply`, Tau Ceti's
+`TauCeti.mfderiv_prod_left_apply`); the primed ones from `TauCeti.mpullback_apply` and
 `TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right` (resp. `_left`).
 
 The first three are the rough-form versions of Tau Ceti's `TauCeti.SmoothForm.mpullback_fst_apply`,
@@ -196,7 +196,7 @@ theorem mpullback_prodMk_left_apply (b : M') (φ : RoughForm (I.prod I') (M × M
     mpullback I (I.prod I') (fun x ↦ (x, b)) φ x v =
       φ (x, b) fun i ↦ ((v i, (0 : E')) : TangentSpace (I.prod I') (x, b)) := by
   rw [mpullback_apply]
-  exact congrArg _ (funext fun i ↦ mfderiv_prodMk_left_apply (v i))
+  exact congrArg _ (funext fun i ↦ TauCeti.mfderiv_prod_left_apply _ _ (v i))
 
 /-- The slice `x ↦ (x, b)` of a rough one-form `φ` on `M × M'` takes at `x`, on a vector `v`,
 the value of `φ` at `(x, b)` on the vector `(v, 0)`. -/

@@ -50,7 +50,7 @@ differ.
   and `parallelTransportIn_coordChange`; smoothness in a family of curves,
   `exists_contMDiff_parallelTransport_param`; and the curvature
   `hD.curvatureField v₁ v₂` $=[v_1^\sharp,v_2^\sharp]-[v_1,v_2]^\sharp$ with
-  `curvatureField_mem_ker` and `curvatureField_congr`.
+  `curvatureField_mem_ker` and `curvatureField_apply_eq_curvature`.
 - *Integration over the fibre*: for an atlas with an oriented structure
   group (`hA' : A.IsOriented o`), the operator `A.fiberIntegral hA'` from
   forms of degree `r + m` on `M` to forms of degree `r` on `B`, with

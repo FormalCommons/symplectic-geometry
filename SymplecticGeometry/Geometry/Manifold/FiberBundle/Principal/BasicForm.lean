@@ -18,6 +18,7 @@ import TauCeti.Geometry.Lie.Adjoint.Infinitesimal
 import TauCeti.Geometry.Manifold.DifferentialForm.Flow
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.LieDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 
 /-!
@@ -313,7 +314,7 @@ private theorem mextDeriv_apply_rightFundamentalVectorField_prod_inl (ξ : Group
   · rw [hL, SmoothForm.coe_mpullback, ← mpullback_mextDeriv_at (hι.contMDiffAt.of_le (by simp))
       ((A.contMDiff _).of_le (by simp)), RoughForm.mpullback_prodMk_left_apply_two,
       mvfderiv_comp_apply x (mdifferentiable_apply_rightFundamentalVectorField_prod ξ _)
-        (hι.mdifferentiableAt (by simp)), mfderiv_prodMk_left_apply] at hC
+        (hι.mdifferentiableAt (by simp)), TauCeti.mfderiv_prod_left_apply] at hC
     simp only [Pi.zero_apply, FunLike.coe_zero] at hC
     rw [eq_neg_iff_add_eq_zero]
     exact hC.symm

@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 import TauCeti.Geometry.Manifold.Immersion.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # Slices of a product as smooth embeddings
@@ -84,7 +85,7 @@ theorem mfderiv_prodMkLeftOfExtChartAt_apply (c : N) (hc : extChartAt J c c = 0)
     (w : TangentSpace I x) :
     mfderiv I (I.prod J) (prodMkLeftOfExtChartAt I M n c hc) x w = (w, 0) := by
   rw [coe_prodMkLeftOfExtChartAt]
-  exact mfderiv_prodMk_left_apply w
+  exact TauCeti.mfderiv_prod_left_apply _ _ w
 
 end SmoothEmbedding
 
