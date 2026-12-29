@@ -134,6 +134,8 @@ theorem isHom_virtualOrientationSheafUnionInlChartIso_hom (h₁ : 𝒜₁.IsLoca
       (𝒜₁.regZeroSetOrientationEquivariantStructure k I)
       (𝒜₁.virtualOrientationSheafUnionInlChartIso 𝒜₂ k h₁ h₂ I).hom := by
   rw [virtualOrientationSheafUnionInlChartIso_def, Iso.trans_hom, Iso.trans_hom]
+  -- the identification of the two pullbacks of `𝔬`, for its trivial structure; the structure
+  -- pulled back along `Sum.inl` is the trivial one by `pullback_trivial`
   have h₁' := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app
     (e'' := EquivariantStructure.trivial
       (1 : ((α : I) → Γ α) →* (TopCat.of (X₁ ⊕ X₂) ≃ₜ TopCat.of (X₁ ⊕ X₂)))
@@ -281,6 +283,8 @@ theorem isHom_virtualOrientationSheafUnionInrChartIso_hom (h₁ : 𝒜₁.IsLoca
       (𝒜₂.regZeroSetOrientationEquivariantStructure k I)
       (𝒜₁.virtualOrientationSheafUnionInrChartIso 𝒜₂ k h₁ h₂ I).hom := by
   rw [virtualOrientationSheafUnionInrChartIso_def, Iso.trans_hom, Iso.trans_hom]
+  -- the identification of the two pullbacks of `𝔬`, for its trivial structure; the structure
+  -- pulled back along `Sum.inr` is the trivial one by `pullback_trivial`
   have h₁' := EquivariantStructure.IsHom.pullbackCompIsoOfComm_inv_app
     (e'' := EquivariantStructure.trivial
       (1 : ((α : I) → Γ α) →* (TopCat.of (X₁ ⊕ X₂) ≃ₜ TopCat.of (X₁ ⊕ X₂)))
