@@ -50,6 +50,11 @@ for `α ∈ B ∖ I`. It is `Γ_B`-equivariant for the actions above, the one on
 `Z_K` of `K ⊆ X` exactly when `e' = 0` and `x` is a zero of `s_J` whose footprint lies in `K`: the
 preimage of `Z_K` is `{0} × L_K`, with `L_K` the points of `W_IJ = regZeroSetSlice hIJ` over `K`
 (`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`).
+More generally, the point of `D⁺` with coordinates `(t, e', x)` lies in `Z_K` exactly when
+`e' = 0` and `x` is a zero of `s_J` with footprint in `K`, whatever `t`
+(`val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff`),
+so moving a point of `D⁺` along its parameter does not change whether it lies in `Z_K`
+(`val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff`).
 
 This is the first step of the computation of the stalks of the virtual complexes on the slice
 `t|_I = 1` rather than, as Pardon does, by duality on `D_(I,J,B)` and the Künneth formula for the
@@ -422,6 +427,36 @@ theorem deformationSlice_smul {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
   rw [Homeomorph.apply_symm_apply] at h
   rw [deformationSliceMulAction_smul_def, deformationSlice_apply, deformationSlice_apply, ← h,
     Homeomorph.symm_apply_apply]
+
+/-- **The support in the positive part does not depend on the parameter.** The point of `D⁺`
+with coordinates `(t, e', x)` lies in the support `Z_K ⊆ D_(I,J,B)` of `K ⊆ X` exactly when
+`e' = 0` and `x` is a zero of `s_J` whose footprint lies in `K`, whatever `t ∈ ℝ_{>0}^I`. -/
+theorem val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff {I J B : Finset A}
+    {hIJ : I ⊆ J} {hJB : J ⊆ B} {K : Set X} (t : I → Ioi (0 : ℝ))
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm (t, q)).val ∈ 𝒜.deformationSupport I hJB K ↔
+      q.1 = 0 ∧ ∃ hx : (q.2 : T J) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ J,
+        𝒜.baseHomeomorph (𝒜.footprintMap (Finset.empty_subset J) ⟨_, hx⟩) ∈ K := by
+  rw [mem_deformationSupport, val_deformationSpacePosHomeomorph_symm_apply]
+  refine ⟨fun ⟨he, hx, hK⟩ ↦ ⟨funext fun α ↦ ?_, hx, hK⟩, fun ⟨he, hx, hK⟩ ↦
+    ⟨funext fun α ↦ ?_, hx, hK⟩⟩
+  · simpa [(Finset.mem_sdiff.1 α.property).2] using
+      congrFun he ⟨α, Finset.sdiff_subset α.property⟩
+  · by_cases h : α.val ∈ I
+    · simp [h, mem_kuranishiZeroSet.1 hx _ (Finset.notMem_empty _)]
+    · simp [h, he]
+
+/-- Moving a point of the positive part `D⁺` along its parameter `t ∈ ℝ_{>0}^I`, with its
+coordinates `(e', x)` fixed, does not change whether it lies in the support `Z_K`. -/
+theorem val_deformationSpacePosHomeomorph_symm_snd_mem_deformationSupport_iff {I J B : Finset A}
+    {hIJ : I ⊆ J} {hJB : J ⊆ B} {K : Set X} (t : I → Ioi (0 : ℝ))
+    (p : 𝒜.deformationSpacePos hIJ hJB) :
+    ((𝒜.deformationSpacePosHomeomorph hIJ hJB).symm
+        (t, (𝒜.deformationSpacePosHomeomorph hIJ hJB p).2)).val ∈ 𝒜.deformationSupport I hJB K ↔
+      p.val ∈ 𝒜.deformationSupport I hJB K := by
+  conv_rhs => rw [← (𝒜.deformationSpacePosHomeomorph hIJ hJB).symm_apply_apply p]
+  rw [val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff,
+    val_deformationSpacePosHomeomorph_symm_mem_deformationSupport_iff]
 
 /-- **The support in the slice.** The preimage of the support `Z_K ⊆ D_(I,J,B)` of `K ⊆ X` under
 the slice at `t = 1_I` is `{0} × L_K`, where `L_K ⊆ regLocusSlice hIJ` is the image of the points
