@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import TauCeti.Analysis.Calculus.TangentCone.LevelSet
 import TauCeti.Geometry.Manifold.Distribution.Diffeomorph
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 
 /-!
 # Tangent cones of sets read in a chart
@@ -29,7 +30,8 @@ is assumed: where `g` is not differentiable its derivative is `0`.
 
 If a chart `q` of the maximal atlas maps a set `U` onto a closed subspace `L` near a point `z`
 of its target (for `w` near `z`, `q.symm w ∈ U` exactly when `w ∈ L`), and `z ∈ L`, then the
-restriction of `q` to the preimage of a small open set around `z` is a slice chart for `U`, and
+restriction of `q` to the preimage of a small open set around `z` is a slice chart for `U`
+(`TauCeti.isSliceChart_restr_inter_preimage`, for any open set on which `q` reads `U` so), and
 Tau Ceti's `TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap` gives the tangent space of `U` at
 `q.symm z`: the preimage of `L` under the differential of `q`
 (`TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`).
@@ -110,6 +112,29 @@ section Slice
 variable {𝕜 E M : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [TopologicalSpace M] [ChartedSpace E M] {n : ℕ∞ω} [IsManifold 𝓘(𝕜, E) n M]
 
+/-- **A chart restricted to where it flattens a set.** Let `q` be an open partial homeomorphism
+from `X` to `Y`, `V` an open set of `Y` and `L ⊆ Y` such that a point `w` of `V` in the target of
+`q` has `q.symm w ∈ U` exactly when `w ∈ L`. Then `q`, restricted to the points of its source that
+it sends into `V`, is a slice chart for `U` with slice `L`. -/
+theorem isSliceChart_restr_inter_preimage {X Y : Type*} [TopologicalSpace X]
+    [TopologicalSpace Y] {q : OpenPartialHomeomorph X Y} {U : Set X} {L V : Set Y}
+    (hV : IsOpen V) (hVU : ∀ w ∈ q.target ∩ V, (q.symm w ∈ U ↔ w ∈ L)) :
+    IsSliceChart (q.restr (q.source ∩ q ⁻¹' V)) L U := by
+  refine isSliceChart_iff.2 fun y hy ↦ ?_
+  rw [q.mem_restr_inter_preimage_source hV] at hy
+  rw [OpenPartialHomeomorph.restr_apply, ← hVU _ ⟨q.map_source hy.1, hy.2⟩, q.left_inv hy.1]
+
+/-- An open partial homeomorphism `q` that reads `U` as the range of a continuous linear map `P`
+on the open ball of radius `ρ` (a point `w` of that ball has `q.symm w ∈ U` exactly when
+`w ∈ range P`) is a slice chart for `U` with slice `range P`, once restricted to the points of
+its source that it sends into that ball. -/
+theorem isSliceChart_restr_ball_range {X : Type*} [TopologicalSpace X]
+    {q : OpenPartialHomeomorph X E} {U : Set X} {P : E →L[𝕜] E} {ρ : ℝ}
+    (hU : ∀ w ∈ Metric.ball (0 : E) ρ, (q.symm w ∈ U ↔ w ∈ range P)) :
+    IsSliceChart (q.restr (q.source ∩ q ⁻¹' Metric.ball 0 ρ))
+      (LinearMap.range (P : E →ₗ[𝕜] E) : Set E) U :=
+  isSliceChart_restr_inter_preimage Metric.isOpen_ball fun w hw ↦ (hU w hw.2).trans (by simp)
+
 /-- **The tangent space of a set flattened near a point.** Let `q` be a chart of the maximal `C^n`
 atlas, `n ≠ 0`, `L` a closed subspace, and `z ∈ L` a point of the target of `q` such that, for `w`
 near `z`, `q.symm w ∈ U` if and only if `w ∈ L`. Then the span of the tangent cone of `U` at
@@ -122,14 +147,10 @@ theorem span_mtangentConeAt_eq_comap_of_eventually_iff (hn : n ≠ 0)
       L.comap (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q (q.symm z)).toLinearMap := by
   obtain ⟨V, hVU, hV, hzV⟩ := _root_.eventually_nhds_iff.1 hUL
   have hopen : IsOpen (q.source ∩ q ⁻¹' V) := q.isOpen_inter_preimage hV
-  have hslice : IsSliceChart (q.restr (q.source ∩ q ⁻¹' V)) (L : Set E) U := by
-    refine isSliceChart_iff.2 fun y hy ↦ ?_
-    rw [q.restr_source' _ hopen] at hy
-    rw [OpenPartialHomeomorph.restr_apply, SetLike.mem_coe, ← hVU _ hy.2.2, q.left_inv hy.1]
-  have hy : q.symm z ∈ (q.restr (q.source ∩ q ⁻¹' V)).source := by
-    rw [q.restr_source' _ hopen]
-    refine ⟨q.map_target hzt, q.map_target hzt, ?_⟩
-    rwa [mem_preimage, q.right_inv hzt]
+  have hslice : IsSliceChart (q.restr (q.source ∩ q ⁻¹' V)) (L : Set E) U :=
+    isSliceChart_restr_inter_preimage hV fun w hw ↦ hVU w hw.2
+  have hy : q.symm z ∈ (q.restr (q.source ∩ q ⁻¹' V)).source :=
+    (q.mem_restr_inter_preimage_source hV).2 ⟨q.map_target hzt, by rwa [q.right_inv hzt]⟩
   have h := hslice.span_mtangentConeAt_eq_comap hn
     (restr_mem_maximalAtlas (contDiffGroupoid n 𝓘(𝕜, E)) hq hopen) hL hy ((hVU z hzV).2 hzL)
   rwa [OpenPartialHomeomorph.restr_apply] at h
