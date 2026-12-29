@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import TauCeti.Topology.OpenPartialHomeomorph.ZeroSlice
-import Mathlib.Topology.Separation.Basic
 
 /-!
 # Neighbourhoods in the product chart of a slice
@@ -23,7 +22,7 @@ point-set topology of `T` near a point of the slice that `e` sees, read through 
   neighbourhood of `0` in `V` and `K` one of `z` in `C`, is a neighbourhood of `z` in `T`
   (`OpenPartialHomeomorph.image_mem_nhds_zeroSliceProdChart`).
 * For `V` a pseudometric space, each compact neighbourhood of such a `z` in `C` contains one,
-  `K₁`, with `closedBall 0 r ×ˢ K₁` inside the source of `Ψ` for some `r > 0`, when `T` is an
+  `K₁`, with `closedBall 0 r ×ˢ K₁` inside the source of `Ψ` for some `r > 0`, when `C` is an
   `R1Space` (`OpenPartialHomeomorph.exists_closedBall_prod_subset_zeroSliceProdChart_source`);
   and for each open neighbourhood `U` of `z` in `T`, some product `closedBall 0 r ×ˢ v` with
   `v ∈ 𝓝 z` lies in the source of `Ψ` and is sent into `U`
@@ -77,11 +76,11 @@ variable {T V F : Type*} [TopologicalSpace T] [PseudoMetricSpace V] [Zero V] [To
   (hC : ∀ y ∈ e.source, y ∈ C ↔ (e y).1 = 0)
 
 /-- **A closed ball times a compact neighbourhood inside the product chart.** Let `z` be a point
-of the slice in the source of `e`, and `K` a compact neighbourhood of `z` in `C`, with `T` an
+of the slice in the source of `e`, and `K` a compact neighbourhood of `z` in `C`, with `C` an
 `R1Space`. Then `K` contains a compact neighbourhood `K₁` of `z` in `C` such that, for some
 `r > 0`, the product `closedBall 0 r ×ˢ K₁` lies in the source of the chart
 `OpenPartialHomeomorph.zeroSliceProdChart`. -/
-theorem exists_closedBall_prod_subset_zeroSliceProdChart_source [R1Space T] {z : C}
+theorem exists_closedBall_prod_subset_zeroSliceProdChart_source [R1Space C] {z : C}
     (hz : (z : T) ∈ e.source) {K : Set C} (hK : IsCompact K) (hKz : K ∈ 𝓝 z) :
     ∃ K₁ ⊆ K, IsCompact K₁ ∧ K₁ ∈ 𝓝 z ∧ ∃ r : ℝ, 0 < r ∧
       closedBall (0 : V) r ×ˢ K₁ ⊆ (e.zeroSliceProdChart hC).source := by
