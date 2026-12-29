@@ -113,14 +113,9 @@ theorem lieSubalgebraOfSubgroup_ambientConnectedComponentOfOne (S : Subgroup G) 
       lieSubalgebraOfSubgroup (I := I) S := by
   refine le_antisymm (lieSubalgebraOfSubgroup_mono S.ambientConnectedComponentOfOne_le)
     (lieSubalgebraOfSubgroup_le_iff.mpr fun X hX ↦ mem_lieSubalgebraOfSubgroup_of_forall fun t ↦ ?_)
-  -- The one-parameter subgroup of `X`, as a curve in `S`.
-  let γ : ℝ → S := fun s ↦ ⟨lieExp (I := I) (s • X), hX s⟩
-  have hγ : Continuous γ := (continuous_lieExp_smul X).subtype_mk _
-  refine Subgroup.mem_ambientConnectedComponentOfOne.2 ⟨γ t, ?_, rfl⟩
-  rw [← SetLike.mem_coe, Subgroup.coe_connectedComponentOfOne]
-  refine (isPreconnected_range hγ).subset_connectedComponent ⟨0, ?_⟩ ⟨t, rfl⟩
-  ext
-  simp [γ]
+  -- The one-parameter subgroup of `X` is a connected curve through `1` in `S`.
+  exact S.mem_ambientConnectedComponentOfOne_of_continuous (continuous_lieExp_smul X) hX
+    (x₀ := 0) (by simp) t
 
 end IdentityComponent
 

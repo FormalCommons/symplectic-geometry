@@ -118,7 +118,12 @@ describes `u₁ × u₂`, in
   (`SymplecticGeometry.localHomologyLinearCross_comp_localHomologyRestriction`), it is natural
   in maps of both factors
   (`SymplecticGeometry.localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross`), and
-  it is associative (`SymplecticGeometry.localHomologyLinearCross_assoc`).
+  it is associative (`SymplecticGeometry.localHomologyLinearCross_assoc`). The cross product
+  with the class of a point on the right is the map induced by the inclusion `x' ↦ (x', y)`
+  (`SymplecticGeometry.localHomologyLinearCross_tmul_localHomologyPointClass`), and on the left,
+  after `eqToHom` from degree `0 + q` to `q`, the map induced by `y' ↦ (x, y')`
+  (`SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul`); both are
+  the laws of `SymplecticGeometry.localHomologyMulCrossAt` for a unit.
 * `SymplecticGeometry.orientationLineCross`: the cross product with the orientation line of `F`.
 * `SymplecticGeometry.orientationLineCrossEquiv`: the same map, as a linear equivalence, for a
   `T₁` space `Y`.
@@ -253,6 +258,48 @@ theorem localHomologyLinearCross_def (x : X) (y : Y) (p q : ℕ) :
     localHomologyLinearCross k x y p q =
       localHomologyMulCrossAt (λ_ (𝟙_ (ModuleCat.{w} k))).hom x y p q (p + q) rfl :=
   (rfl)
+
+/-- **The cross product with the class of a point, with coefficients in `k`.** For points `x` of
+`X` and `y` of `Y` and a class `a` of `Hₚ(X, X ∖ {x}; k)`, the cross product of `a` with the class
+of `y` in `H₀(Y, Y ∖ {y}; k)` is the image of `a` under the inclusion `X → X × Y`,
+`x' ↦ (x', y)`. -/
+theorem localHomologyLinearCross_tmul_localHomologyPointClass (x : X) (y : Y) (p : ℕ)
+    (a : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set X) p) :
+    (localHomologyLinearCross k x y p 0).hom
+        (a ⊗ₜ localHomologyPointClass (ModuleCat.of k k) ({y} : Set Y) y 1) =
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id X).prodMk (ContinuousMap.const X y))
+        (fun _ h ↦ congrArg Prod.fst (Set.mem_singleton_iff.1 h)) p a := by
+  -- The multiplication `k ⊗ k → k` (the left unitor) has the unit `𝟙`: `𝟙_` is a monoid object.
+  have h := ConcreteCategory.congr_hom (whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt
+    (λ_ (𝟙_ (ModuleCat.{w} k))).hom (𝟙 _) (MonObj.mul_one _) x y p) a
+  rw [Category.id_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
+  rw [localHomologyLinearCross_def]
+  -- `h` is stated in degree `p`, the goal in degree `p + 0`, which reduces to `p`.
+  exact h
+
+/-- **The cross product with the class of a point on the left, with coefficients in `k`.** For
+points `x` of `X` and `y` of `Y` and a class `b` of `H_q(Y, Y ∖ {y}; k)`, the cross product of
+the class of `x` in `H₀(X, X ∖ {x}; k)` with `b`, carried from degree `0 + q` to degree `q` by
+`eqToHom`, is the image of `b` under the inclusion `Y → X × Y`, `y' ↦ (x, y')`. -/
+theorem eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul (x : X) (y : Y) (q : ℕ)
+    (b : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) q) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({(x, y)} : Set (X × Y))) (zero_add q))).hom
+      ((localHomologyLinearCross k x y 0 q).hom
+        (localHomologyPointClass (ModuleCat.of k k) ({x} : Set X) x 1 ⊗ₜ b)) =
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
+        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q b := by
+  -- The multiplication `k ⊗ k → k` is commutative and has the unit `𝟙`.
+  have h := ConcreteCategory.congr_hom (localHomologyPointClass_whiskerRight_localHomologyMulCrossAt
+    (λ_ (𝟙_ (ModuleCat.{w} k))).hom (𝟙 _) (IsCommMonObj.mul_comm _) (MonObj.mul_one _) x y q) b
+  rw [localHomologyMulCrossAt_eq_comp_eqToHom, Category.id_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply] at h
+  rw [localHomologyLinearCross_def]
+  exact h
 
 /-- At two points, the cross product of local homology along the sets `{x}` and `{y}` is the cross
 product of local homology at `x` and `y`, followed by the restriction from `(x, y)` to

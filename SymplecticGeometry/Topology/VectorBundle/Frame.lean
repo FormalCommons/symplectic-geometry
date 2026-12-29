@@ -274,9 +274,10 @@ theorem tendsto_continuousLinearEquiv_symm_apply {G : Type*} [NormedAddCommGroup
     tendsto_nhdsWithin_iff.2
       ⟨ContinuousLinearMap.tendsto_pointwise_iff_tendsto_of_finiteDimensional.1 fun v ↦
         ((e.tendsto_mk_nhds_mk_iff R hb₀).1 (hA v)).2,
-      hf.mono fun x hx ↦ e.isInvertible_continuousLinearMapAt_comp hx (A x)⟩
+      hf.mono fun x hx ↦
+        (e.isInvertible_continuousLinearMapAt_comp_iff hx).2 ContinuousLinearMap.isInvertible_equiv⟩
   have hinv := ((continuousWithinAt_id.clm_inverse_of_eventually_isInvertible
-    (e.isInvertible_continuousLinearMapAt_comp hb₀ A₀)
+    ((e.isInvertible_continuousLinearMapAt_comp_iff hb₀).2 ContinuousLinearMap.isInvertible_equiv)
     (eventually_nhdsWithin_of_forall fun _ h ↦ h)).tendsto.comp hL)
   have h := (isBoundedBilinearMap_apply.continuous.tendsto _).comp
     (hinv.prodMk_nhds ((e.tendsto_mk_nhds_mk_iff R hb₀).1 hs).2)
