@@ -329,10 +329,6 @@ and the limits `L` read along a strictly monotone `χ` (`SphereBubbleTreeLimit.c
 variable (h : SphereComponentLimits e δ y c τ) {χ : ℕ → ℕ} (hχ : StrictMono χ)
 
 @[simp]
-theorem compStrictMono_k : (h.compStrictMono hχ).k = h.k :=
-  rfl
-
-@[simp]
 theorem compStrictMono_p : (h.compStrictMono hχ).p = h.p :=
   rfl
 

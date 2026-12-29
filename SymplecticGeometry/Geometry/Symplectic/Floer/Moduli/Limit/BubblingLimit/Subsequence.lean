@@ -481,10 +481,11 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
         have hZ := fun h ↦ hmem (Finset.mem_image.2 ⟨(H.toLimits.s₀ a,
           (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)), h,
           Prod.ext rfl AddCircle.coe_equivIco⟩)
-        simp only [SphereComponentLimits.compStrictMono_p, SphereComponentLimits.compStrictMono_L]
-        refine (Finset.sum_congr rfl fun d _ ↦ ?_).trans
-          (hEroot a ha (hZ ∘ Finset.mem_union_left _) (hZ ∘ Finset.mem_union_right _))
-        exact SphereBubbleTreeLimit.compStrictMono_totalEnergy _ _
+        simp only [BubblingLimit.k_ofLevels, SphereComponentLimits.compStrictMono_p,
+          SphereComponentLimits.compStrictMono_η, SphereComponentLimits.compStrictMono_f,
+          SphereComponentLimits.compStrictMono_g, SphereComponentLimits.compStrictMono_L,
+          SphereBubbleTreeLimit.compStrictMono_totalEnergy]
+        exact hEroot a ha (hZ ∘ Finset.mem_union_left _) (hZ ∘ Finset.mem_union_right _)
       exists_u_eq_const := fun a ha hmem ↦
         have hZ := fun h ↦ hmem (Finset.mem_image.2 ⟨(H.toLimits.s₀ a,
           (AddCircle.equivIco 1 0 (H.toLimits.t₀ a) : ℝ)), h,
