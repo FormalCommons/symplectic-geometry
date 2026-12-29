@@ -16,6 +16,7 @@ public import TauCeti.Topology.Homotopy.Path
 import SymplecticGeometry.Topology.Homeomorph.HomeomorphImage
 public import Mathlib.Topology.Connected.LocallyPathConnected
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
+public import SymplecticGeometry.Topology.ContinuousMap.Basic
 -- Public, so that files importing this one have `FundamentalGroupoid.map_obj` and the lemmas on
 -- the operations of the fibres of a pullback in `simp`, which the value lemmas of flat sections of
 -- a pullback need (see the implementation notes).
@@ -815,16 +816,17 @@ variable {K : Set X} {K' : Set Y} (f : X ⟶ Y) (hf : Set.MapsTo f K K')
 /-- For a continuous map `f : X ⟶ Y` that takes `K` into `K'`, the morphism of sheaves of flat
 sections that sends a flat section `s` of the restriction of `L` to `K'` over `V` to the flat
 section `x ↦ s (f x)` over the preimage of `V` in `K` of the restriction to `K` of the pullback
-of `L` along `f`. It is `flatSectionsPullbackMap` along the restriction `K → K'` of `f`,
+of `L` along `f`. It is `flatSectionsPullbackMap` along the restriction `K → K'` of `f`
+(`ContinuousMap.restrictMapsTo`),
 followed by the identification of the two pullbacks of `L` to `K` by `pullbackCompIso`. -/
 def flatSectionsRestrictMap :
     ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSectionsSheaf ⟶
       (TopCat.Sheaf.pushforward _
-          (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩)).obj
+          (TopCat.ofHom (f.hom.restrictMapsTo hf))).obj
         ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom).obj
           ((pullback f.hom).obj L)).flatSectionsSheaf :=
   ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSectionsPullbackMap
-      (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩) ≫
+      (TopCat.ofHom (f.hom.restrictMapsTo hf)) ≫
     (TopCat.Sheaf.pushforward _ _).map (flatSectionsMap
       ((pullbackCompIso _ (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).inv.app L ≫
         (pullbackCompIso (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom f.hom).hom.app L))
@@ -832,7 +834,7 @@ def flatSectionsRestrictMap :
 theorem flatSectionsRestrictMap_def :
     L.flatSectionsRestrictMap f hf =
       ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSectionsPullbackMap
-          (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩) ≫
+          (TopCat.ofHom (f.hom.restrictMapsTo hf)) ≫
         (TopCat.Sheaf.pushforward _ _).map (flatSectionsMap
           ((pullbackCompIso _ (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).inv.app L ≫
             (pullbackCompIso (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom f.hom).hom.app L)) :=
@@ -870,7 +872,7 @@ theorem flatSectionsPullbackMap_comp_flatSectionsRestrictMap :
         (TopCat.Presheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal K) ≫ f)).map
           (flatSectionsMap ((pullbackCompIso (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom
             f.hom).hom.app L)).hom := by
-  set r := TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩
+  set r := TopCat.ofHom (f.hom.restrictMapsTo hf)
   -- `Pushforward.comp` is natural in the presheaf
   have hnat {F G : (TopCat.of K).Presheaf (ModuleCat k)} (α : F ⟶ G) :
       (TopCat.Presheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal K'))).map

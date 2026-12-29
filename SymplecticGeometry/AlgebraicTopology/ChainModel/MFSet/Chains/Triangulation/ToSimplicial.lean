@@ -103,13 +103,9 @@ theorem simplicialToIntChains_cellMapFamilyHomAlong_single (hτ : τ.IsOrdered) 
       τ.cellMap_apply, Triangulation.simplicialAssignment_iso]
   · -- The increasing identification carries the standard orientation to the standard
     -- orientation, and those of the standard simplices of dimensions `c.card - 1` and `n` agree.
-    have := AbstractSimplicialComplex.instNonemptyCoeSortFace _ c.val
     refine HEq.trans (heq_of_eq ?_) (congr_arg_heq (fun k => (PLCell.stdSimplexOrientation ⊤ :
       (PLCell.simplex.{u} k).orientation ⊤)) hk)
-    refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-      ((Triangulation.simplicialAssignment_iso hτ i c.val).trans
-        (PLCell.stdSimplexIsoSimplex_def _)) _ (OrderIso.map_top _)) _).trans ?_
-    exact PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ _
+    exact Triangulation.simplicialAssignment_iso_orientationEquiv_stdSimplexOrientation hτ i c.val
 
 /-- **The map over `ℤ` on the summand of a generator.** For an ordered triangulation `τ`, the map
 of chains over `ℤ` along `cellMapFamilyHomAlong X (τ.simplicialAssignment hτ)` sends the summand

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.TrivialComponent
+import TauCeti.SetTheory.Cardinal.Finite
 
 /-!
 # The trajectory of a bubbling limit is stable
@@ -83,11 +84,13 @@ theorem two_lt_encard_specialPoints_componentEquiv_inr (x : (i : Fin (L.k + 1)) 
   set f : (L.tree x).ι → OnePoint ℂ := fun b ↦ ((equivRealProdCLM.symm ((L.tree x).w b) : ℂ))
   have hf : f b₁ ≠ f b₂ := fun h ↦ hne (Subtype.ext ((L.tree x).injOn_w a hb₁ hb₂
     (equivRealProdCLM.symm.injective (OnePoint.coe_injective h))))
-  have h3 : ({∞, f b₁, f b₂} : Set (OnePoint ℂ)).encard = 3 :=
-    encard_eq_three.2 ⟨_, _, _, (OnePoint.coe_ne_infty _).symm, (OnePoint.coe_ne_infty _).symm,
-      hf, rfl⟩
-  refine (by norm_num : (2 : ℕ∞) < 3).trans_le (h3 ▸ encard_le_encard ?_)
-  exact insert_subset_insert (pair_subset (mem_image_of_mem f hb₁) (mem_image_of_mem f hb₂))
+  refine (by norm_num : (2 : ℕ∞) < 3).trans_le ?_
+  rw [← ENat.card_coe_set_eq]
+  exact ENat.three_le_card_of_ne (a := ⟨∞, mem_insert _ _⟩)
+    (b := ⟨f b₁, .inr (mem_image_of_mem f hb₁)⟩) (c := ⟨f b₂, .inr (mem_image_of_mem f hb₂)⟩)
+    (fun h ↦ OnePoint.coe_ne_infty _ (congrArg Subtype.val h).symm)
+    (fun h ↦ OnePoint.coe_ne_infty _ (congrArg Subtype.val h).symm)
+    (fun h ↦ hf (congrArg Subtype.val h))
 
 /-- **A trivial cylinder of the trajectory of a bubbling limit has three special points or
 more**: if the cylinder of the level `i` is trivial, a tree is attached to it at a point of
@@ -104,16 +107,13 @@ theorem two_lt_encard_specialPoints_componentEquiv_inl (i : Fin (L.k + 1))
     (congrFun (L.cylinderMap_toPreTrajectory _) (s, t)).symm.trans
       ((hu s s' t).trans (congrFun (L.cylinderMap_toPreTrajectory _) (s', t)))
   rw [TrajectoryDomain.specialPoints_chainAttachTreesEquiv_inl]
-  have h3 : ({((0 : ℂ) : OnePoint ℂ), ∞, ((Complex.cylinderExp p : ℂ) : OnePoint ℂ)} :
-      Set (OnePoint ℂ)).encard = 3 :=
-    encard_eq_three.2 ⟨_, _, _, OnePoint.coe_ne_infty _,
-      fun h ↦ Complex.cylinderExp_ne_zero p (OnePoint.coe_injective h).symm,
-      (OnePoint.coe_ne_infty _).symm, rfl⟩
-  refine (by norm_num : (2 : ℕ∞) < 3).trans_le (h3 ▸ encard_le_encard ?_)
-  rintro z (rfl | rfl | rfl)
-  · exact .inl (.inl rfl)
-  · exact .inl (.inr rfl)
-  · exact .inr ⟨p, hp, rfl⟩
+  refine (by norm_num : (2 : ℕ∞) < 3).trans_le ?_
+  rw [← ENat.card_coe_set_eq]
+  exact ENat.three_le_card_of_ne (a := ⟨((0 : ℂ) : OnePoint ℂ), .inl (.inl rfl)⟩)
+    (b := ⟨∞, .inl (.inr rfl)⟩) (c := ⟨_, .inr ⟨p, hp, rfl⟩⟩)
+    (fun h ↦ OnePoint.coe_ne_infty _ (congrArg Subtype.val h))
+    (fun h ↦ Complex.cylinderExp_ne_zero p (OnePoint.coe_injective (congrArg Subtype.val h)).symm)
+    (fun h ↦ OnePoint.coe_ne_infty _ (congrArg Subtype.val h).symm)
 
 /-- **The trajectory of a bubbling limit is stable**: every trivial component of its domain
 carries three special points or more. -/
