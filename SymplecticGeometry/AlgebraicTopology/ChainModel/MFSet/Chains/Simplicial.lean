@@ -386,16 +386,6 @@ theorem toSSet_map_simplicialGenerator_identitySimplex (σ : (TopCat.toSSet.obj 
 
 variable (R : Type u) [CommRing R]
 
-/-- The summands of equal generators of the chains of the standard simplicial MF-set agree on
-the standard generators of the orientation modules. -/
-theorem chainsLof_tmul_stdSimplexOrientation_of_eq
-    {g g' : (simplicial.{u}.cellMapFamily X).Generator n}
-    (h : g = g') (r : R) :
-    Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
-      Family.chainsLof R g' (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) := by
-  subst h
-  rfl
-
 /-- The generator of the singular simplex of a generator `g` of the chains of the standard
 simplicial MF-set is `g`. -/
 @[simp]
@@ -413,7 +403,8 @@ theorem chainsLof_simplicialGenerator_simplicialGeneratorEquiv
     Family.chainsLof R (simplicialGenerator (simplicialGeneratorEquiv X n g))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
       Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
-  chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_simplicialGeneratorEquiv g) r
+  congrArg (fun G => Family.chainsLof R G (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))
+    (simplicialGenerator_simplicialGeneratorEquiv g)
 
 /-- The summand of the image of the generator of a singular simplex `σ` under a continuous map `f`
 is the summand of the generator of the image of `σ`, on the standard generators of the orientation
@@ -432,7 +423,8 @@ theorem chainsLof_postcomp_simplicialGenerator {Y : TopCat.{u}} (f : X ⟶ Y)
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) =
       Family.chainsLof R (simplicialGenerator ((TopCat.toSSet.map f).app _ σ))
         (r ⊗ₜ PLCell.stdSimplexOrientation ⊤) :=
-  chainsLof_tmul_stdSimplexOrientation_of_eq R (simplicialGenerator_postcomp f σ) r
+  congrArg (fun G => Family.chainsLof R G (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))
+    (simplicialGenerator_postcomp f σ)
 
 /-- **The faces of the generator of a singular simplex are the generators of its faces.** For
 `i : Fin (n + 2)`, the summand of the face of the generator of `σ` at the face of the standard
