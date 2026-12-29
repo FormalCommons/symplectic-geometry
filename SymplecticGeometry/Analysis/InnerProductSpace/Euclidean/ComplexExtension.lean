@@ -9,6 +9,7 @@ public import TauCeti.Analysis.InnerProductSpace.Euclidean.Complex
 public import TauCeti.LinearAlgebra.TotallyReal.Euclidean
 
 import SymplecticGeometry.LinearAlgebra.TotallyReal.Basic
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ComplexStructure
 
 /-!
 # The complex-linear extension of a real map from `ℝⁿ`
@@ -228,9 +229,8 @@ theorem complexExtensionOf_apply_I_smul {J : W →L[ℝ] W}
     (hJ : J.comp J = -ContinuousLinearMap.id ℝ W) (f : EuclideanSpace ℝ ι →L[ℝ] W)
     (z : EuclideanSpace ℂ ι) :
     complexExtensionOf ι J f (Complex.I • z) = J (complexExtensionOf ι J f z) := by
-  have hJJ (v : W) : J (J v) = -v := by simpa using congr($hJ v)
-  simp [complexExtensionOf_def, EuclideanSpace.reCLM_smul, EuclideanSpace.imCLM_smul, hJJ,
-    add_comm]
+  simp [complexExtensionOf_def, EuclideanSpace.reCLM_smul, EuclideanSpace.imCLM_smul,
+    ContinuousLinearMap.apply_apply_eq_neg_of_comp_eq_neg_id hJ, add_comm]
 
 /-- Let `f : ℝⁿ → W` be a real-linear map such that `J ∘ f` is injective, and whose image is
 totally real for `J`, that is meets its image under `J` only in `0`. Then the extension of `f`

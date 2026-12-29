@@ -11,6 +11,7 @@ public import SymplecticGeometry.LinearAlgebra.Pi
 public import Mathlib.Topology.Category.TopCat.Basic
 public import TauCeti.RepresentationTheory.Pi.External
 import TauCeti.Topology.ImplicitAtlas.LocalHomeomorph
+import TauCeti.Topology.IsLocalHomeomorph.Basic
 
 /-!
 # The Kuranishi maps of an implicit atlas are normal coordinates of the slices `Z_IJ`
@@ -85,6 +86,16 @@ For `I ⊆ J ⊆ K`, pulling `s_(J ∖ I)` back along the local homeomorphism `�
 slice of `X_K^reg` over `X_I^reg`, seen as the preimage of the slice of `X_J^reg` over `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_kuranishiSdiff_comp_regLocusSliceFootprint`,
 from `SymplecticGeometry.IsNormalCoordinate.comp_of_finrank_eq`).
+
+For a set `Y` of `X_J^reg` and a set `Y'` of `X_I^reg` such that a point of the slice lies in `Y`
+exactly when `ψ_IJ` sends it into `Y'`, `ψ_IJ` restricts to a map from the part `Y ↓∩ C_IJ` of
+the slice in `Y` to `Y'`
+(`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceInterFootprint`), along Mathlib's
+`ContinuousMap.restrictPreimage` of the inclusion of `Y`. It is a local homeomorphism
+(`TauCeti.ImplicitAtlasWithBoundary.isLocalHomeomorph_regLocusSliceInterFootprint`), as the
+restriction of `ψ_IJ` to the whole preimage of `Y'` (Tau Ceti's
+`IsLocalHomeomorph.of_isEmbedding_of_range_eq`). The closed strata of a cell-like stratification
+and their boundaries are such sets.
 
 ## References
 
@@ -475,6 +486,50 @@ theorem isNormalCoordinate_kuranishiSdiff_comp_regLocusSliceFootprint {I J K : F
   let := (𝒜.isNormalCoordinate_regLocusSlice hJK).chartedSpace
   exact (𝒜.isNormalCoordinate_regLocusSlice hIJ).comp_of_finrank_eq
     (𝒜.isLocalHomeomorph_regLocusSliceFootprint hJK) rfl
+
+section SliceInter
+
+open Set.Notation
+
+/-- The footprint map `Y ↓∩ C_IJ → Y'`, the restriction of `ψ_IJ = regLocusSliceFootprint h` to
+the part of the slice `C_IJ` in a set `Y` of `X_J^reg`, for a set `Y'` of `X_I^reg` such that a
+point of `C_IJ` lies in `Y` exactly when `ψ_IJ` sends it into `Y'`. -/
+def regLocusSliceInterFootprint {I J : Finset A} (h : I ⊆ J) {Y : Set (𝒜.regLocus J)}
+    {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
+    C(Y ↓∩ 𝒜.regLocusSlice h, Y') where
+  toFun y := ⟨𝒜.regLocusSliceFootprint h
+    ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h) y), (hY _).2 y.val.property⟩
+  continuous_toFun := ((𝒜.regLocusSliceFootprint h).continuous.comp
+    ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h)).continuous).subtype_mk _
+
+@[simp]
+theorem coe_regLocusSliceInterFootprint_apply {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y)
+    (y : Y ↓∩ 𝒜.regLocusSlice h) :
+    (𝒜.regLocusSliceInterFootprint h hY y : 𝒜.regLocus I) =
+      𝒜.regLocusSliceFootprint h
+        ((ContinuousMap.subtypeVal Y).restrictPreimage (𝒜.regLocusSlice h) y) :=
+  (rfl)
+
+/-- **The footprint map of the slice in a set is a local homeomorphism.** For `I ⊆ J` and sets
+`Y` of `X_J^reg` and `Y'` of `X_I^reg` such that a point of `C_IJ` lies in `Y` exactly when `ψ_IJ`
+sends it into `Y'`, the footprint map `Y ↓∩ C_IJ → Y'` is a local homeomorphism: it is the
+restriction of the local homeomorphism `ψ_IJ` to the whole preimage of `Y'`. -/
+theorem isLocalHomeomorph_regLocusSliceInterFootprint {I J : Finset A} (h : I ⊆ J)
+    {Y : Set (𝒜.regLocus J)} {Y' : Set (𝒜.regLocus I)}
+    (hY : ∀ y : 𝒜.regLocusSlice h, 𝒜.regLocusSliceFootprint h y ∈ Y' ↔ (y : 𝒜.regLocus J) ∈ Y) :
+    IsLocalHomeomorph (𝒜.regLocusSliceInterFootprint h hY) := by
+  refine (𝒜.isLocalHomeomorph_regLocusSliceFootprint h).of_isEmbedding_of_range_eq
+    (IsEmbedding.subtypeVal.restrictPreimage _) IsEmbedding.subtypeVal rfl ?_
+  ext y
+  rw [Subtype.range_coe, mem_preimage, hY]
+  refine ⟨?_, fun hy ↦ ⟨⟨⟨y, hy⟩, y.property⟩, rfl⟩⟩
+  rintro ⟨z, rfl⟩
+  exact z.val.property
+
+end SliceInter
 
 end TauCeti.ImplicitAtlasWithBoundary
 

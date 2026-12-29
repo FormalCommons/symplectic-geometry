@@ -13,7 +13,7 @@ import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 
 /-!
-# The generators of the prism over a generator of the equivariant chains of `simplicialPL`
+# The prism over a generator of the equivariant chains of `simplicialPL`, and the prism operator
 
 Let `E` carry an action of `Circle` whose orbit projection is a principal bundle, and let `X` be
 a space with a continuous action of `Circle`. Over an index `i = (k, q)` of
@@ -58,6 +58,17 @@ is the image under `simplicialToSimplicialPL hE ≫ prismι₁ hE` of any genera
 `SymplecticGeometry.CircleMFSet.simplicial hE` with the same orbit map as `g`
 (`SymplecticGeometry.CircleMFSet.prismFaceGenerator_zero`).
 
+The prism operator `SymplecticGeometry.CircleMFSet.chainsPrism`, from degree `n` of the
+equivariant chains of `simplicialPL hE` to degree `n + 1` of those of the prism, sends the
+standard generator in the summand of `g` to the alternating sum, with the signs `(-1) ^ j`, of the
+standard generators in the summands of the generators `prismSimplexGenerator hE g j`
+(`SymplecticGeometry.CircleMFSet.chainsPrism_chainsLof_tmul`). The orientation module of the
+greatest stratum of a standard simplex is free of rank one on its standard generator
+(`SymplecticGeometry.PLCell.stdSimplexOrientationEquiv`), so the operator is defined over `ℤ`
+through that basis (`SymplecticGeometry.CircleMFSet.intChainsPrism`) and base-changed to `R`, as
+`SymplecticGeometry.MFSet.Family.chainsHom` does for maps of degree `0`; a statement about it
+reduces to generators by `SymplecticGeometry.CircleMFSet.simplicialPL_chains_hom_ext`.
+
 This is a step towards the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
 `design/circle-implicit-atlases.md`. It adapts the prism argument of [Pardon2016, proof of
 Lemma 8.7.10], and the prism operator of singular homology [Hatcher2002, §2.1, proof of
@@ -73,6 +84,8 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
   staircase simplices over a generator of `simplicialPL hE`.
 * `SymplecticGeometry.CircleMFSet.prismFaceGenerator`: the generators of the prism over the
   faces between them.
+* `SymplecticGeometry.CircleMFSet.intChainsPrism`, `SymplecticGeometry.CircleMFSet.chainsPrism`:
+  the prism operator, over `ℤ` and over a commutative ring.
 
 ## Main results
 
@@ -107,6 +120,8 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
 * `SymplecticGeometry.CircleMFSet.prismFaceGenerator_last`,
   `SymplecticGeometry.CircleMFSet.prismFaceGenerator_zero`: the generators over the faces at the
   bottom and at the top of the prism are images of generators under its two ends.
+* `SymplecticGeometry.CircleMFSet.intChainsPrism_intChainsLof_stdSimplexOrientation`,
+  `SymplecticGeometry.CircleMFSet.chainsPrism_chainsLof_tmul`: the prism operator on a generator.
 
 ## References
 
@@ -302,6 +317,15 @@ theorem prismSimplexGenerator_idx (j : Fin (g.idx.1.down + 1)) :
     (prismSimplexGenerator hE g j).idx = ⟨⟨g.idx.1.down + 1⟩, prismSimplex hE g.idx j⟩ :=
   (rfl)
 
+/-- The face identification of the prism at a set `V` of vertices of the cell of the generator
+over the `j`-th staircase simplex over `g` is `PLCell.simplexFaceIso (g.idx.1.down + 1) V`, by
+definition of the index (`CircleMFSet.prismSimplexGenerator_idx`). -/
+theorem prism_faceIso_prismSimplexGenerator_idx (j : Fin (g.idx.1.down + 1))
+    (V : (simplex.{0} (g.idx.1.down + 1)).Idx) :
+    (prism hE).base.faceIso (prismSimplexGenerator hE g j).idx V =
+      simplexFaceIso (g.idx.1.down + 1) V :=
+  prism_faceIso hE (prismSimplexGenerator hE g j).idx V
+
 /-- The equivariant map of the generator of the prism over the `j`-th staircase simplex is that
 of `g` carried along `PLCell.staircaseSimplex`. -/
 @[simp]
@@ -361,6 +385,15 @@ is `prismFace hE g.idx a`. -/
 theorem prismFaceGenerator_idx (a : Fin (g.idx.1.down + 2)) :
     (prismFaceGenerator hE g a).idx = ⟨g.idx.1, prismFace hE g.idx a⟩ :=
   (rfl)
+
+/-- The face identification of the prism at a set `V` of vertices of the cell of the generator
+over the `a`-th face between the staircase simplices over `g` is
+`PLCell.simplexFaceIso g.idx.1.down V`, by definition of the index
+(`CircleMFSet.prismFaceGenerator_idx`). -/
+theorem prism_faceIso_prismFaceGenerator_idx (a : Fin (g.idx.1.down + 2))
+    (V : (simplex.{0} g.idx.1.down).Idx) :
+    (prism hE).base.faceIso (prismFaceGenerator hE g a).idx V = simplexFaceIso g.idx.1.down V :=
+  prism_faceIso hE (prismFaceGenerator hE g a).idx V
 
 /-- The equivariant map of the generator of the prism over the `a`-th face between the staircase
 simplices is that of `g` carried along `PLCell.staircaseFace`. -/
@@ -439,15 +472,11 @@ theorem faceAt_prismFaceGenerator {k : ℕ}
           (simplexFacet j) (CategoryTheory.eqToHom
             (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y))
         id (staircaseFace k (j.predAbove a) y) := by
-    rw [← singularFace_staircaseFace_simplexFacet a j y, MFSet.singularFace_apply, prism_faceIso]
-    -- The dimension of `(prismFaceGenerator hE g a).idx` is that of `g.idx` by definition
-    -- (`prismFaceGenerator_idx`); `rw` cannot rewrite it, since `simplexFacet j` depends on it.
-    rfl
+    rw [← singularFace_staircaseFace_simplexFacet a j y, MFSet.singularFace_apply,
+      prism_faceIso_prismFaceGenerator_idx]
   refine orbitMap_prismCellMap_apply_eq hE _ _ _ _ ?_ ?_
   · rw [h, Prod.map_fst, fst_staircaseFace_apply, fst_staircaseFace_apply,
-      MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
-      EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply,
-      MFSet.singularFace_apply, ContinuousMap.id_apply, simplicialPL_faceIso]
+      MFSet.Family.Generator.faceAt_val, equivariantFamily_res, orbitMap_faceAt_simplicialPL_apply]
   · rw [h, Prod.map_snd]
     exact (snd_staircaseFace_eqToHom_apply (card_simplexFacet_sub_one j).symm _ _
       (Fin.val_cast _ _) y).symm
@@ -482,10 +511,7 @@ private theorem face_prismSimplexGenerator_simplexFacet_of_mem (j : Fin (g.idx.1
   have h : staircaseSimplex _ j
       (inv ((prism hE).base.faceIso (prismSimplexGenerator hE g j).idx (simplexFacet v)) x).val =
       staircaseFace _ v x' := by
-    rw [← hst x', hx, MFSet.singularFace_apply, prism_faceIso]
-    -- The dimension of `(prismSimplexGenerator hE g j).idx` is `g.idx.1.down + 1` by definition
-    -- (`prismSimplexGenerator_idx`); `rw` cannot rewrite it, since `simplexFacet v` depends on it.
-    rfl
+    rw [← hst x', hx, MFSet.singularFace_apply, prism_faceIso_prismSimplexGenerator_idx]
   exact orbitMap_prismCellMap_apply_eq hE _ _ _ _ (by rw [h]) (by rw [h])
 
 /-- **The face of the generator over the `j`-th staircase simplex opposite to `j`** is the
@@ -554,10 +580,7 @@ private theorem face_prismSimplexGenerator_simplexFacet_of_singularFace {m : ℕ
       Prod.map (fun y => MFSet.singularFace (ContinuousMap.id (simplex.{0} (m + 1)))
           (simplexFacet w) (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one w).symm) y))
         id (staircaseSimplex m b' z) := by
-    rw [← hst z, ← hx, MFSet.singularFace_apply, prism_faceIso]
-    -- As in `face_prismSimplexGenerator_simplexFacet_of_mem`: the dimension of the index of the
-    -- generator is `m + 2` by definition, and `rw` cannot rewrite it.
-    rfl
+    rw [← hst z, ← hx, MFSet.singularFace_apply, prism_faceIso_prismSimplexGenerator_idx]
   have h' : staircaseSimplex
       (MFSet.Family.Generator.faceAt
         (⟨⟨⟨m + 1⟩, q⟩, hdim, σ⟩ : ((simplicialPL hE).equivariantFamily X).Generator (k + 1))
@@ -568,8 +591,7 @@ private theorem face_prismSimplexGenerator_simplexFacet_of_singularFace {m : ℕ
     exact staircaseSimplex_eqToHom_apply (card_simplexFacet_sub_one w).symm b b' hb z
   refine orbitMap_prismCellMap_apply_eq hE _ _ _ _ ?_ (by rw [h, h', Prod.map_snd, Prod.map_snd])
   rw [h, h', MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
-    EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply, Prod.map_fst, Prod.map_fst,
-    MFSet.singularFace_apply, ContinuousMap.id_apply, simplicialPL_faceIso]
+    orbitMap_faceAt_simplicialPL_apply, Prod.map_fst, Prod.map_fst]
 
 /-- **The faces of the generator over the `j`-th staircase simplex below `j`.** For a generator
 `g` of degree `k + 1` and vertices `i < j`, the face of the generator over the `j`-th staircase
@@ -712,6 +734,111 @@ theorem prismFaceGenerator_zero
   exact orbitRel.Quotient.quotient_smul_eq.symm
 
 end Ends
+
+/-! ### The prism operator -/
+
+section PrismOperator
+
+open scoped TensorProduct
+
+variable (X)
+
+open scoped Classical in
+/-- The **prism operator** over `ℤ`, from degree `n` of the equivariant chains of `simplicialPL hE`
+on `X` to degree `n + 1` of those of the prism: it sends `k` times the standard generator in the
+summand of a generator `g` to `k` times the alternating sum, over `j`, of the standard generators
+in the summands of the generators `prismSimplexGenerator hE g j` over the staircase simplices,
+with the sign `(-1) ^ j`. -/
+def intChainsPrism (n : ℕ) :
+    ((simplicialPL hE).equivariantFamily X).intChains n →ₗ[ℤ]
+      ((prism hE).equivariantFamily X).intChains (n + 1) :=
+  DirectSum.toModule ℤ _ _ fun g =>
+    LinearMap.toSpanSingleton ℤ _ (∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
+        MFSet.Family.intChainsLof (prismSimplexGenerator hE g j) (stdSimplexOrientation ⊤)) ∘ₗ
+      (stdSimplexOrientationEquiv (⊤ : (simplex.{0} g.idx.1.down).Idx)).symm.toLinearMap
+
+open scoped Classical in
+/-- `CircleMFSet.intChainsPrism` unfolded: on the summand of each generator `g`, the coordinate on
+the standard generator followed by the map to the multiples of the alternating sum of the standard
+generators over the staircase simplices. -/
+theorem intChainsPrism_def (n : ℕ) :
+    intChainsPrism hE X n =
+      DirectSum.toModule ℤ (((simplicialPL hE).equivariantFamily X).Generator n)
+        (((prism hE).equivariantFamily X).intChains (n + 1))
+        (M := fun g => ((simplicialPL hE).base.cell g.idx).orientation ⊤) fun g =>
+        LinearMap.toSpanSingleton ℤ _ (∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
+            MFSet.Family.intChainsLof (prismSimplexGenerator hE g j)
+              (stdSimplexOrientation ⊤)) ∘ₗ
+          (stdSimplexOrientationEquiv (⊤ : (simplex.{0} g.idx.1.down).Idx)).symm.toLinearMap :=
+  (rfl)
+
+/-- The prism operator over `ℤ` on the summand of a generator `g`: it sends `z` to the
+coefficient of `z` on the standard generator times the alternating sum of the standard generators
+in the summands of the generators over the staircase simplices over `g`. -/
+theorem intChainsPrism_intChainsLof {n : ℕ}
+    (g : ((simplicialPL hE).equivariantFamily X).Generator n)
+    (z : ((simplicialPL hE).base.cell g.idx).orientation ⊤) :
+    intChainsPrism hE X n (MFSet.Family.intChainsLof g z) =
+      ((stdSimplexOrientationEquiv (⊤ : (simplex.{0} g.idx.1.down).Idx)).symm z : ℤ) •
+        ∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
+          MFSet.Family.intChainsLof (prismSimplexGenerator hE g j) (stdSimplexOrientation ⊤) := by
+  classical
+  rw [intChainsPrism_def, MFSet.Family.intChainsLof_def, DirectSum.toModule_lof,
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.toSpanSingleton_apply]
+
+/-- **The prism operator over `ℤ` on a generator**: the standard generator in the summand of a
+generator `g` of degree `n` goes to the alternating sum, over `j`, of the standard generators in
+the summands of the generators over the staircase simplices, `prismSimplexGenerator hE g j`, with
+the sign `(-1) ^ j`. -/
+@[simp]
+theorem intChainsPrism_intChainsLof_stdSimplexOrientation {n : ℕ}
+    (g : ((simplicialPL hE).equivariantFamily X).Generator n) :
+    intChainsPrism hE X n (MFSet.Family.intChainsLof g (stdSimplexOrientation ⊤)) =
+      ∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
+        MFSet.Family.intChainsLof (prismSimplexGenerator hE g j) (stdSimplexOrientation ⊤) := by
+  rw [intChainsPrism_intChainsLof, stdSimplexOrientationEquiv_symm_stdSimplexOrientation, one_smul]
+
+variable (R : Type*) [CommRing R]
+
+/-- The **prism operator** with coefficients in a commutative ring `R`, from degree `n` of the
+equivariant chains of `simplicialPL hE` on `X` to degree `n + 1` of those of the prism: the base
+change of `CircleMFSet.intChainsPrism`. On the summand of a generator `g` it is the alternating
+sum of the summands of the generators over the staircase simplices over `g`
+(`CircleMFSet.chainsPrism_chainsLof_tmul`). -/
+def chainsPrism (n : ℕ) :
+    ((simplicialPL hE).chains X R).X n ⟶ ((prism hE).chains X R).X (n + 1) :=
+  ModuleCat.ofHom ((intChainsPrism hE X n).baseChange R)
+
+/-- The prism operator over `R` is the base change of the prism operator over `ℤ`. -/
+theorem chainsPrism_def (n : ℕ) :
+    chainsPrism hE X R n = ModuleCat.ofHom ((intChainsPrism hE X n).baseChange R) :=
+  (rfl)
+
+/-- **The prism operator over `R` on a generator**: `r` times the standard generator in the
+summand of a generator `g` of degree `n` goes to the alternating sum, over `j`, of `r` times the
+standard generators in the summands of the generators over the staircase simplices,
+`prismSimplexGenerator hE g j`, with the sign `(-1) ^ j` of the prism operator of singular
+homology [Hatcher2002, §2.1, proof of Theorem 2.10].
+
+The coercion of the linear map is written out with the domain and codomain `R ⊗[ℤ]` the chains
+over `ℤ`: `simp` reduces the domain and codomain of the morphism to them before it looks for
+lemmas, and does not find one stated over the unreduced ones. -/
+@[simp]
+theorem chainsPrism_chainsLof_tmul {n : ℕ}
+    (g : ((simplicialPL hE).equivariantFamily X).Generator n) (r : R) :
+    @DFunLike.coe
+        (R ⊗[ℤ] ((simplicialPL hE).equivariantFamily X).intChains n →ₗ[R]
+          R ⊗[ℤ] ((prism hE).equivariantFamily X).intChains (n + 1)) _ _ _
+        (chainsPrism hE X R n).hom (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
+      ∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
+        MFSet.Family.chainsLof R (prismSimplexGenerator hE g j) (r ⊗ₜ stdSimplexOrientation ⊤) := by
+  rw [chainsPrism_def, ModuleCat.hom_ofHom, MFSet.Family.chainsLof_tmul,
+    LinearMap.baseChange_tmul, intChainsPrism_intChainsLof_stdSimplexOrientation,
+    TensorProduct.tmul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [MFSet.Family.chainsLof_tmul, TensorProduct.tmul_smul]
+
+end PrismOperator
 
 end SymplecticGeometry.CircleMFSet
 

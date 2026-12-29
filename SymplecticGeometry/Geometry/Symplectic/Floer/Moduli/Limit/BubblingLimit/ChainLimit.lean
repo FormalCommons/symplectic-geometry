@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeEnergy
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubbleTreeLevel.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbling
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentTrees
@@ -22,9 +23,10 @@ numbering of the levels of `B` by the levels of the chains, the convergence of t
 cylinders to the levels of `B` off finitely many bubbling points (`IsCylinderLevelLimit`), the
 limits of the sphere components with their trees of spheres
 (`Trajectory.SphereComponentLimits`, as `Trajectory.SphereComponentTrees` holds them), the trees
-of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`), which sphere
-of these each non-constant sphere of the trees of `B` is (`HasSameSpheres`), and the convergence
-of the energies.
+of spheres of the shifted cylinders at the bubbling points (`BubbleTreeSpheres`), with the
+places in them of the root components attached there (`ChainLimit.isLevelOrNeckLimit_T`),
+which sphere of these each non-constant sphere of the trees of `B` is (`HasSameSpheres`), and the
+convergence of the energies.
 
 It bundles the conclusion of
 `SymplecticGeometry.Floer.Trajectory.exists_strictMono_bubblingLimit_tendsto_energy`, which gives
@@ -101,7 +103,10 @@ the cylinder `r` of `y ν`, read through `hL ν`. The data are:
 * for each bubbling point `z ∈ Z i`, a tree `T i z` of spheres of the shifted cylinders at `z`,
   with mass `m i z`, which is `η' i`-balanced (for the gaps `spheres.η'`), stable and
   attached, at whose root sphere's value at `∞` the map of the level `i` of `B` tends at `z`
-  (`SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`);
+  (`SmoothTwoForm.BubbleTreeSpheres.IsBubblingTree`), in which each root component `a` on the
+  level `i` whose point of attachment tends to `z` has its place: its shifted points of
+  attachment, lifted to the plane, with the value of `L a` at `∞`, are placed at a level or in a
+  neck of `T i z` (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`);
 * at a point of attachment of `B` over `z ∈ Z i`, the non-constant spheres of the tree of `B`
   are, with the same maps, those of `T i z` and those of the spheres `u d` of the descendants
   `d` of the roots attached at `z` on that level (`HasSameSpheres`); at a point over `z ∈ P i`,
@@ -169,6 +174,20 @@ structure ChainLimit (e : M → F) (E₀ : ℝ) (y : ℕ → Trajectory σ γx �
   the tree at `z`. -/
   isBubblingTree_T (i : Fin (B.k + 1)) (z : Z i) :
     (T i z).IsBubblingTree (spheres.η' i) (B.cylinderMap i)
+  /-- Each root component `a` on the level `i` has its place in the tree `T i z` at a bubbling
+  point `z` to which its point of attachment tends: for points `Y ν` of the plane that tend to
+  `z` and give the coordinates of the point of attachment of `spheres.f ν a`, shifted by the
+  shift of the level, the points `Y ν`, with the value at `∞` of the limit of `a` (the limit of
+  the values of the components at their node toward the cylinder), are placed at a level or in a
+  neck of `T i z` (`SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`, along the whole
+  sequence). -/
+  isLevelOrNeckLimit_T (i : Fin (B.k + 1)) (z : Z i) (a : Fin spheres.k) (ha : spheres.p a = none)
+    (hai : spheres.i a = i) (Y : ℕ → ℝ × ℝ)
+    (hY : ∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (spheres.f ν a)) =
+      (c (lev i).1 (lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ))))
+    (hYz : Tendsto Y atTop (𝓝 z.val)) :
+    (T i z).IsLevelOrNeckLimit (T i z).toBubbleLevelTree (T i z).sphere id id Y
+      ((spheres.L a).w₀ ∞)
   /-- At a point `q` of attachment of `B` over a bubbling point `z`, the non-constant spheres of
   the tree of `B` at `q` are, with the same maps, those of the tree `T` at `z` and those of the
   trees of the root components attached at `z` and of their descendants. -/

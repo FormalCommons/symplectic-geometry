@@ -369,6 +369,20 @@ theorem orbitMap_pushforward_simplicialToSimplicialPL {X : Type*} [TopologicalSp
     exact (EquivariantCellMap.mk_map_eq_orbitMap σ _).trans
       (congrArg σ.orbitMap (inv_simplicialToSimplicialPLBase_iso_apply hE i n))
 
+/-- The orbit map of the face at `t` of an equivariant map `σ` over an index of `simplicialPL hE`
+is the orbit map of `σ` read on the face through `MFSet.singularFace` of the identity of the
+standard simplex, which is the face identification of `simplicialPL hE`
+(`CircleMFSet.simplicialPL_faceIso`). -/
+-- Unlike the rest of this file, this holds for `X` in any universe.
+theorem orbitMap_faceAt_simplicialPL_apply {X : Type*} [TopologicalSpace X]
+    [MulAction Circle X] {i : (simplicialPL hE).base.ι}
+    (σ : (simplicialPL hE).EquivariantCellMap X i) (t : (PLCell.simplex.{0} i.1.down).Idx)
+    (x : PLCell.simplex.{0} (t.val.card - 1)) :
+    (σ.faceAt t).orbitMap x =
+      σ.orbitMap (MFSet.singularFace (ContinuousMap.id (PLCell.simplex.{0} i.1.down)) t x) := by
+  rw [EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply, MFSet.singularFace_apply,
+    ContinuousMap.id_apply, simplicialPL_faceIso]
+
 variable (R : Type) [CommRing R]
 
 /-- The **orbit map on the chains of lifted simplices up to piecewise-linear shifts**: the chain
@@ -434,6 +448,28 @@ theorem chainsMap_comp_simplicialPLToSingular (f : C(X, X'))
       simplicialPLToSingular hE X R ≫
         (singularChains R).map (TopCat.ofHom (orbitProdMap E f hf)) :=
   chainsMap_comp_chainsToSingularOfBaseHom _ _ R f hf
+
+open scoped TensorProduct in
+/-- Two morphisms out of the equivariant chains of degree `n` of `simplicialPL hE` agree when they
+agree on `r` times the standard generator in the summand of every generator: the cell of each
+index is a standard simplex, whose orientation module is free on that generator
+(`PLCell.exists_zsmul_stdSimplexOrientation_eq`). -/
+-- Unlike the rest of this file, this holds for `X` and `R` in any universes.
+@[ext]
+theorem simplicialPL_chains_hom_ext {X : Type*} [TopologicalSpace X] [MulAction Circle X]
+    {R : Type*} [CommRing R] {n : ℕ} {M : ModuleCat R}
+    {φ ψ : ((simplicialPL hE).chains X R).X n ⟶ M}
+    (h : ∀ (g : ((simplicialPL hE).equivariantFamily X).Generator n) (r : R),
+      φ.hom (MFSet.Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤)) =
+        ψ.hom (MFSet.Family.chainsLof R g (r ⊗ₜ PLCell.stdSimplexOrientation ⊤))) :
+    φ = ψ := by
+  refine MFSet.Family.chains_hom_ext fun g => TensorProduct.AlgebraTensorModule.curry_injective
+    (LinearMap.ext fun r => LinearMap.ext fun z => ?_)
+  obtain ⟨k, rfl⟩ := PLCell.exists_zsmul_stdSimplexOrientation_eq
+    (V := (⊤ : (PLCell.simplex.{0} g.idx.1.down).Idx)) z
+  simpa only [TensorProduct.AlgebraTensorModule.curry_apply, TensorProduct.curry_apply,
+    LinearMap.coe_restrictScalars, LinearMap.comp_apply, ← TensorProduct.smul_tmul] using
+    h g (k • r)
 
 end SymplecticGeometry.CircleMFSet
 

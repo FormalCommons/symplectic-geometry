@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regula
 public import TauCeti.RepresentationTheory.Intertwining.Transport
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.FootprintMap
+import SymplecticGeometry.Algebra.Group.Pi.Finset
 
 /-!
 # The index type of the Gromov–Witten atlas
@@ -342,18 +343,13 @@ theorem unfoldableFootprintMap_eq_unfoldableFootprintMap_iff (h : S ⊆ T)
   simp only [relabelAct_act_apply]
   constructor
   · rintro ⟨γ, hγ, hcc'⟩
-    refine ⟨(MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
-      T).symm γ, ?_, by rwa [MulEquiv.apply_symm_apply]⟩
-    refine (MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
-      S).map_eq_one_iff.1 ?_
-    exact (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
-      (Function.Embedding.subtype _) h _).symm.trans
-      ((congrArg (Finset.restrict₂ (Finset.map_subset_map.2 h))
-        (MulEquiv.apply_symm_apply _ γ)).trans hγ)
+    let Φ := MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _) T
+    refine ⟨Φ.symm γ, ?_, by rwa [MulEquiv.apply_symm_apply]⟩
+    exact (MulEquiv.restrict₂_piFinsetMap_eq_one_iff (fun α : Datum I M g n ↦ α.Γ) _ h
+      (Φ.symm γ)).1 (by rwa [MulEquiv.apply_symm_apply])
   · rintro ⟨γ, hγ, hcc'⟩
-    refine ⟨_, ?_, hcc'⟩
-    exact (MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ)
-      (Function.Embedding.subtype _) h γ).trans ((congrArg _ hγ).trans (map_one _))
+    exact ⟨_, (MulEquiv.restrict₂_piFinsetMap_eq_one_iff (fun α : Datum I M g n ↦ α.Γ)
+      (Function.Embedding.subtype _) h γ).2 hγ, hcc'⟩
 
 /-- **The groups of the forgotten data act freely over the regular loci** for the relabelled
 actions: a family `γ` of elements of the groups of the data of `T`, trivial at the data of `S`,
@@ -370,11 +366,11 @@ theorem eq_one_of_relabelAct_eq [FiniteDimensional ℝ F] [T2Space M] (h : S ⊆
     γ = 1 := by
   rw [relabelAct_act_apply] at hγc
   rw [unfoldableFootprintMap_apply] at hc
-  refine (MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
-    T).map_eq_one_iff.1 (eq_one_of_act_eq _ _ hc _ ?_ hγc)
-  rw [MulEquiv.restrict₂_piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
-    h γ]
-  exact (congrArg _ hγ).trans (map_one _)
+  exact (MulEquiv.piFinsetMap (fun α : Datum I M g n ↦ α.Γ) (Function.Embedding.subtype _)
+    T).map_eq_one_iff.1 (eq_one_of_act_eq _ _ hc _
+      ((MulEquiv.restrict₂_piFinsetMap_eq_one_iff (fun α : Datum I M g n ↦ α.Γ)
+        (Function.Embedding.subtype _) h γ).2 hγ)
+      hγc)
 
 /-- The image of the footprint map of the atlas for `S ⊆ T` is that of the footprint map of the
 images in the data, which `range_footprintMap` describes. -/

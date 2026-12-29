@@ -93,9 +93,8 @@ restriction to `U ⊓ V`, the proof follows.
   (`TopCat.Presheaf.isIso_stalkFunctor_map_pushforward_map_iff`).
 * `TopCat.Sheaf.pullbackPushforwardUnit`: the unit `F ⟶ f_* f^* F` of the adjunction between
   Mathlib's sheaf pullback and sheaf pushforward, on underlying presheaves, with its naturality
-  `TopCat.Sheaf.pullbackPushforwardUnit_naturality` and its description
-  `TopCat.Sheaf.pullbackPushforwardUnit_eq` through the presheaf adjunction and sheafification,
-  and its components as those of the unit read through `TopCat.Sheaf.pushforwardObjObjIso`
+  `TopCat.Sheaf.pullbackPushforwardUnit_naturality`, and its components as those of the unit
+  read through `TopCat.Sheaf.pushforwardObjObjIso`
   (`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_comp_pushforwardObjObjIso_hom`);
   by Tau Ceti's `TopCat.Sheaf.pullback_hom_ext`, morphisms out of `f^* F` are determined by their
   composites with it.
@@ -147,7 +146,9 @@ restriction to `U ⊓ V`, the proof follows.
   forgetful functor preserves limits and filtered colimits and reflects isomorphisms, two
   morphisms that agree on every stalk are equal, and
   `TopCat.Sheaf.hom_ext_pushforward_of_stalkFunctor_map`: two morphisms into a pushforward are
-  equal if they agree on the stalks at the points of the range of the map, and
+  equal if they agree on the stalks at the points of the range of the map,
+  `TopCat.Sheaf.hom_ext_pushforward_of_pullback_map`: or if their pullbacks along a map whose
+  range contains that range are equal, and
   `TopCat.Sheaf.comp_eq_zero_of_isZero_stalk`: a composite `f ≫ g` is zero when at every point
   the stalk of the source of `f` or of the target of `g` is zero.
 * `TopCat.Sheaf.jointlyFaithful_pullback`, `TopCat.Sheaf.jointlyReflectIsomorphisms_pullback`:
@@ -563,69 +564,19 @@ theorem pullbackPushforwardUnit_app_comp_homEquiv_symm_app (f : X ⟶ Y) {F : Y.
   simpa only [NatTrans.comp_app, Presheaf.pushforward_map_app] using
     NatTrans.congr_app (pullbackPushforwardUnit_comp_homEquiv_symm f g) (op U)
 
-/-- The unit `F ⟶ f_* f^* F` of the adjunction between the sheaf pullback and the sheaf
-pushforward along `f`, on underlying presheaves, is the unit of the presheaf adjunction, followed
-by the pushforward of the sheafification map of the presheaf pullback, and of Mathlib's
-identification `TopCat.Sheaf.pullbackIso` of the sheafified presheaf pullback with `f^* F`. -/
-theorem pullbackPushforwardUnit_eq (f : X ⟶ Y) (F : Y.Sheaf A) :
-    pullbackPushforwardUnit f F =
-      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
-        (Presheaf.pushforward A f).map (toSheafify _ _) ≫
-          (Presheaf.pushforward A f).map ((pullbackIso A f).inv.app F).hom := by
-  -- `pullbackIso` compares the chosen left adjoint `pullback A f` with the construction by a
-  -- sheafified left Kan extension, so it carries the unit of one adjunction to the other's
-  have h := Adjunction.unit_leftAdjointUniq_hom_app
-    (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
-      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X))
-    (Functor.sheafAdjunctionContinuous (Opens.map f) A (Opens.grothendieckTopology Y)
-      (Opens.grothendieckTopology X)) F
-  rw [← Adjunction.leftAdjointUniq_inv_app] at h
-  rw [pullbackPushforwardUnit_def, pullbackPushforwardAdjunction, ← h]
-  have hu : ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
-      (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app F).hom =
-      (Presheaf.pullbackPushforwardAdjunction A f).unit.app F.presheaf ≫
-        (Presheaf.pushforward A f).map (toSheafify _ _) := by
-    -- `map_restrictFullyFaithful_unit_app` is stated for the image under `sheafToPresheaf`
-    change (sheafToPresheaf (Opens.grothendieckTopology Y) A).map
-      ((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (Opens.map f) A
-        (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).unit.app F) = _
-    rw [Functor.sheafPullbackConstruction.sheafAdjunctionContinuous]
-    -- the identity isomorphisms of the construction only match up to unfolding
-    erw [Adjunction.map_restrictFullyFaithful_unit_app]
-    simp only [Functor.id_obj, ObjectProperty.ι_obj, Functor.comp_obj,
-      Functor.whiskeringLeft_obj_obj, Adjunction.comp_unit_app, Functor.lanAdjunction_unit,
-      sheafificationAdjunction_unit_app, Functor.whiskeringLeft_obj_map, Iso.refl_hom,
-      NatTrans.id_app, Category.assoc, Presheaf.pullbackPushforwardAdjunction]
-    erw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id]
-    -- whiskering by `(Opens.map f).op` is `Presheaf.pushforward A f` by definition
-    rfl
-  rw [ObjectProperty.FullSubcategory.comp_hom]
-  -- `hu` is stated for the target of the constructed adjunction, equal to it only by unfolding
-  erw [hu]
-  exact Category.assoc _ _ _
-
 /-- Tau Ceti's `stalkPullbackIso`, from the stalk of `F` at `f x` to that of `f^* F` at `x`, sends
 the germ at `f x` of a section `s` of `F` over `U` to the germ at `x` of the image of `s` in
-`f^* F` over `f⁻¹ U` under the unit `F ⟶ f_* f^* F`. -/
+`f^* F` over `f⁻¹ U` under the unit `F ⟶ f_* f^* F`. This is Tau Ceti's
+`TopCat.Sheaf.pullbackPushforwardAdjunction_unit_app_hom_app_germ`, read from right to left, with
+the unit written as `pullbackPushforwardUnit`. -/
 @[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Opens Y)
     (hx : f x ∈ U) :
     F.presheaf.germ U (f x) hx ≫ (stalkPullbackIso _ f F x).hom =
       (pullbackPushforwardUnit f F).app (op U) ≫
         ((pullback A f).obj F).presheaf.germ ((Opens.map f).obj U) x (Opens.mem_map.2 hx) := by
-  rw [pullbackPushforwardUnit_eq, stalkPullbackIso_hom]
-  simp only [Category.assoc, Presheaf.germ_stalkPullbackHom_assoc, Presheaf.pushforward_obj_obj,
-    Functor.id_obj, NatTrans.comp_app, Presheaf.pushforward_map_app]
-  -- The germ lemma is applied to each map by name: `rw` does not find it in the goal, where the
-  -- maps are elaborated in the category of functors rather than of presheaves.
-  refine congrArg _ ?_
-  have h1 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
-    (CategoryTheory.toSheafify (Opens.grothendieckTopology X)
-      ((Presheaf.pullback A f).obj F.presheaf))
-  have h2 := Presheaf.stalkFunctor_map_germ (C := A) ((Opens.map f).obj U) x (Opens.mem_map.2 hx)
-    ((pullbackIso A f).inv.app F).hom
-  rw [reassoc_of% h1]
-  exact congrArg _ h2
+  rw [pullbackPushforwardUnit_def]
+  exact (pullbackPushforwardAdjunction_unit_app_hom_app_germ A f F U x hx).symm
 
 /-- The inverse of `stalkPullbackIso` sends the germ at `x` of the image of a section `s` of `F`
 over `U` under the unit `F ⟶ f_* f^* F` to the germ of `s` at `f x`. The hypothesis is
@@ -958,6 +909,21 @@ theorem hom_ext_pushforward_of_stalkFunctor_map {f : X ⟶ Y} {F : Y.Sheaf A} {G
     (hom_ext_of_stalkFunctor_map fun x ↦ ?_)
   rw [stalkFunctor_map_homEquiv_symm_eq_stalkPushforward,
     stalkFunctor_map_homEquiv_symm_eq_stalkPushforward, h]
+
+include FA CA in
+/-- Two morphisms of sheaves `F ⟶ f_* G` into the pushforward along a continuous map `f : X ⟶ Y`,
+with values in a concrete category as in `hom_ext_of_stalkFunctor_map`, are equal if their
+pullbacks along a continuous map `j : Z ⟶ Y` whose range contains that of `f` are equal: at a
+point `f x = j z`, the map of each on the stalk at `f x` is that of its pullback on the stalk at
+`z`, up to `stalkPullbackIso`, so `hom_ext_pushforward_of_stalkFunctor_map` applies. -/
+theorem hom_ext_pushforward_of_pullback_map {Z : TopCat.{v}} {f : X ⟶ Y} (j : Z ⟶ Y)
+    (hj : Set.range f ⊆ Set.range j) {F : Y.Sheaf A} {G : X.Sheaf A}
+    {g₁ g₂ : F ⟶ (pushforward A f).obj G} (h : (pullback A j).map g₁ = (pullback A j).map g₂) :
+    g₁ = g₂ :=
+  hom_ext_pushforward_of_stalkFunctor_map fun x ↦ by
+    obtain ⟨z, hz⟩ := hj ⟨x, rfl⟩
+    rw [← hz, ← cancel_mono (stalkPullbackIso _ j _ z).hom, stalkPullbackIso_hom_naturality,
+      stalkPullbackIso_hom_naturality, h]
 
 include FA CA in
 /-- The pullbacks along a family of continuous maps `q i : Z i ⟶ X` whose ranges cover `X` are

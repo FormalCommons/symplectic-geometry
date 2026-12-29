@@ -41,6 +41,8 @@ graphs near the image graph, when `Eᵤ` is finite-dimensional.
   `ContinuousLinearMap.MapsConeGraphs.mono`: the identity has the property with equal slopes, the
   slopes chain along composites, and the property persists for a smaller source slope and a
   larger target slope.
+* `ContinuousLinearMap.mapsConeGraphs_zero_zero_iff`: with both slopes `0`, the property says
+  that `D` maps the second factor onto itself.
 * `ContinuousLinearMap.MapsConeGraphs.comp_pow_mul_add_div`,
   `ContinuousLinearMap.mapsConeGraphs_list_prod_pow_mul_add_div`,
   `ContinuousLinearMap.exists_forall_mapsConeGraphs_list_prod`: if each map sends slope `S` to
@@ -131,6 +133,18 @@ theorem MapsConeGraphs.mono {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} {S S' T T'
     (hD : MapsConeGraphs D S S') (hT : T ≤ S) (hT' : S' ≤ T') : MapsConeGraphs D T T' :=
   mapsConeGraphs_def.2 fun _ hτ ↦
     (hD.exists_map_range_prod_eq (hτ.trans hT)).imp fun _ h ↦ ⟨h.1.trans hT', h.2⟩
+
+/-- With both slopes `0`, `D` has the property exactly when it maps the second factor, the graph
+`{(0, u)}` of the zero map, onto itself. -/
+theorem mapsConeGraphs_zero_zero_iff {D : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ} :
+    D.MapsConeGraphs 0 0 ↔ Submodule.map (D : Eₛ × Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)
+        (LinearMap.range ((0 : Eᵤ →L[ℝ] Eₛ).prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ)) =
+      LinearMap.range ((0 : Eᵤ →L[ℝ] Eₛ).prod (.id ℝ Eᵤ) : Eᵤ →ₗ[ℝ] Eₛ × Eᵤ) := by
+  refine ⟨fun hD ↦ ?_, fun h ↦ mapsConeGraphs_def.2 fun τ hτ ↦ ?_⟩
+  · obtain ⟨τ', hτ', h⟩ := hD.exists_map_range_prod_eq (τ := 0) (by simp)
+    rwa [nnNorm_eq_zero.1 (le_antisymm hτ' zero_le)] at h
+  · rw [nnNorm_eq_zero.1 (le_antisymm hτ zero_le)]
+    exact ⟨0, by simp, h⟩
 
 /-- One step of the iterated slope recursion. Let `k < m`. If `D` maps graphs of slope at most
 `S` onto graphs of slope at most `T = (k / m) ^ n * S + ε / (m - k)`, and `D'` maps graphs of slope

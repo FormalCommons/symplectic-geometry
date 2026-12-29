@@ -8,6 +8,7 @@ module
 public import Mathlib.Topology.Homotopy.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Collapse
 public import TauCeti.Topology.Homotopy.Isotopy.Basic
+import TauCeti.Topology.Homotopy.Isotopy.Proper
 
 /-!
 # Homotopies between maps of one-point compactifications
@@ -16,10 +17,10 @@ A homotopy `F : I × X → Y` that is a proper map extends, by sending `∞` to 
 a homotopy relative to `{∞}` between the extensions `OnePoint.map (F (0, ·))` and
 `OnePoint.map (F (1, ·))` of its ends (`OnePoint.homotopicRel_of_isProperMap`). For instance, a
 homotopy of self-maps of a proper metric space that stays at bounded distance from the identity
-is proper, by Tau Ceti's `IsProperMap.of_dist_le`. So is an ambient isotopy of a locally compact
-Hausdorff space, which is `Prod.snd` after its total homeomorphism: the extension of its final
-homeomorphism to the one-point compactification is homotopic to the identity relative to `{∞}`
-(`TauCeti.AmbientIsotopy.homotopicRel_onePointCongr_finalHomeomorph`).
+is proper, by Tau Ceti's `IsProperMap.of_dist_le`. So is an ambient isotopy, by Tau Ceti's
+`TauCeti.AmbientIsotopy.isProperMap`: for a locally compact Hausdorff space, the extension of its
+final homeomorphism to the one-point compactification is homotopic to the identity relative to
+`{∞}` (`TauCeti.AmbientIsotopy.homotopicRel_onePointCongr_finalHomeomorph`).
 
 The continuity of the extended homotopy is Tau Ceti's `TauCeti.continuous_onePointCollapse_slice`,
 applied to the open embedding `(t, x) ↦ (t, ↑x)` of `I × X` into `I × OnePoint X`: the collapse
@@ -81,10 +82,7 @@ of a locally compact Hausdorff space `Y` is homotopic to the identity relative t
 theorem TauCeti.AmbientIsotopy.homotopicRel_onePointCongr_finalHomeomorph [TopologicalSpace Y]
     [LocallyCompactSpace Y] [T2Space Y] (Φ : TauCeti.AmbientIsotopy Y) :
     Φ.finalHomeomorph.onePointCongr.toContinuousMap.HomotopicRel (ContinuousMap.id _) {∞} := by
-  -- The isotopy is `Prod.snd` after its total homeomorphism of `I × Y`, so it is proper.
-  have hF : IsProperMap (Prod.snd ∘ Φ.totalHomeomorph) :=
-    isProperMap_snd_of_compactSpace.comp Φ.totalHomeomorph.isProperMap
-  refine (OnePoint.homotopicRel_of_isProperMap hF ?_ ?_).symm
+  refine (OnePoint.homotopicRel_of_isProperMap Φ.isProperMap ?_ ?_).symm
   · funext y
     induction y using OnePoint.rec <;> simp
   · funext y

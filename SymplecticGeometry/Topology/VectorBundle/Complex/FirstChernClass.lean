@@ -10,7 +10,6 @@ public import TauCeti.Topology.VectorBundle.Conjugate
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass
 public import TauCeti.Topology.VectorBundle.Complex.Pullback
 import SymplecticGeometry.Topology.ContinuousMap.Defs
-import TauCeti.Topology.FiberBundle.Pullback
 import TauCeti.Topology.VectorBundle.Orientation.Complex.FirstChernClass.Conjugate
 
 /-!
@@ -30,8 +29,6 @@ homologically oriented surface `M`, the integer `⟨c₁(E), [M]⟩`.
 
 * `TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_congr_model`: the class of the
   complex bundle of a continuous complex structure does not depend on the complex model;
-* `TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback`: the class of the
-  pulled-back structure `J.pullback f` is the pull-back of the class of `J`;
 * `firstChernClass_pullback_coe`: naturality along a map of any type `K` with
   `[ContinuousMapClass K X B]`, from `TauCeti.firstChernClass_pullback` along
   `ContinuousMap.ofClass f`;
@@ -108,35 +105,6 @@ theorem _root_.TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_congr_m
   exact (firstChernClass_eq_of_fiberwise (E := J.Fiber)
     (φ := J.fiberEquivOfIntertwines J (f := id) _ hc)
     (J.continuous_fiberEquivOfIntertwines _ J _ hc _ (continuous_id.congr fun _ ↦ rfl))).symm
-
-/-- **Naturality of the first Chern class of a complex structure.** For a continuous complex
-structure `J` on a real vector bundle `V` over `B` and a continuous map `f : X → B`, the complex
-bundle of the pulled-back structure `J.pullback f` on `f *ᵖ V` has first Chern class
-`f^* c₁(J)`: at `x` its fibre is `V (f x)` with the complex structure `J (f x)`, which is the fibre
-of `f *ᵖ J.Fiber` at `x`. -/
-theorem _root_.TauCeti.Bundle.ContinuousComplexStructure.firstChernClass_pullback
-    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-    {V : B → Type} [∀ x, AddCommGroup (V x)] [∀ x, Module ℝ (V x)]
-    [∀ x, TopologicalSpace (V x)] [∀ x, IsTopologicalAddGroup (V x)]
-    [∀ x, ContinuousSMul ℝ (V x)] [TopologicalSpace (TotalSpace F V)]
-    [FiberBundle F V] [VectorBundle ℝ F V] (J : TauCeti.Bundle.ContinuousComplexStructure F V)
-    [Fact (finrank ℝ F = 2 * finrank ℂ G)] {X : Type} [TopologicalSpace X] {K : Type*}
-    [FunLike K X B] [ContinuousMapClass K X B] (f : K) :
-    firstChernClass G (J.pullback f).Fiber =
-      TopCat.singularCohomologyMap (TopCat.ofHom (ContinuousMap.ofClass f)) 2
-        (firstChernClass G J.Fiber) := by
-  rw [← firstChernClass_pullback_coe]
-  -- The identity of `V (f x)` intertwines `J.pullback f` at `x` with `J` at `f x`.
-  have hc : ∀ x (v : ((f : X → B) *ᵖ V) x),
-      ContinuousLinearEquiv.refl ℝ (V (f x)) (J.pullback f x v) =
-        J (f x) (ContinuousLinearEquiv.refl ℝ (V (f x)) v) := fun x v ↦ by
-    rw [TauCeti.Bundle.ContinuousComplexStructure.pullback_apply]
-    rfl
-  refine firstChernClass_eq_of_fiberwise (E := (f : X → B) *ᵖ J.Fiber)
-    (φ := (J.pullback f).fiberEquivOfIntertwines J (f := f) _ hc) ?_
-  refine _root_.Bundle.Pullback.continuous_iff.2 ⟨FiberBundle.continuous_proj G _, ?_⟩
-  exact ((J.pullback f).continuous_fiberEquivOfIntertwines G J _ hc G
-    ((Pullback.continuous_lift F V f).congr fun _ ↦ rfl)).congr fun _ ↦ rfl
 
 /-- **The first Chern class of a line bundle** is the Euler class of the bundle itself, with the
 orientation of a complex line.
