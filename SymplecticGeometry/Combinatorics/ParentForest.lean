@@ -67,6 +67,11 @@ below it.
 * `SymplecticGeometry.wellFounded_parent_of_parent_eq_some_imp`: if a map sends each child of a
   vertex for a parent map on `V` to a child of its image for a parent map on `W` whose child
   relation is well founded, the child relation on `V` is well founded.
+* `SymplecticGeometry.wellFounded_parent_of_parent_eq_map`: the same for a map `f` with
+  `parent' (f a) = (parent a).map f` for every `a`.
+* `SymplecticGeometry.parent_ne_of_parent_eq_map_of_forall_parent_ne`: a bijection `f` with
+  `parent' (f a) = (parent a).map f` for every `a` sends a vertex that is no vertex's parent for
+  `parent` to a vertex that is no vertex's parent for `parent'`.
 * `SymplecticGeometry.iterate_bind_parent_eq_none`: on a finite type, under a well-founded child
   relation, following the parent map from any vertex reaches `none` within `Nat.card V` steps.
 * `SymplecticGeometry.two_le_natCard_of_parent_eq_some`: on a finite type, a vertex with two
@@ -179,6 +184,28 @@ theorem wellFounded_parent_of_parent_eq_some_imp {W : Type*} {parent : V → Opt
     (h : WellFounded fun i j ↦ parent' i = some j) : WellFounded fun i j ↦ parent i = some j :=
   RelHomClass.wellFounded (⟨f, fun {b a} ↦ hf a b⟩ :
     (fun i j ↦ parent i = some j) →r fun i j ↦ parent' i = some j) h
+
+/-- **A forest carried onto a forest without cycles has no cycles.** If a map `f : V → W` carries
+`parent` to `parent'`, in the sense that `parent' (f a) = (parent a).map f` for every `a`, and the
+relation "`i` is a child of `j`" given by `parent'` is well founded, then so is the one given by
+`parent`. -/
+theorem wellFounded_parent_of_parent_eq_map {W : Type*} {parent : V → Option V}
+    {parent' : W → Option W} (f : V → W) (hf : ∀ a, parent' (f a) = (parent a).map f)
+    (h : WellFounded fun i j ↦ parent' i = some j) : WellFounded fun i j ↦ parent i = some j :=
+  wellFounded_parent_of_parent_eq_some_imp f (fun a b hb ↦ by rw [hf, hb, Option.map_some]) h
+
+/-- **A bijection carries leaves to leaves.** If a bijection `f : V → W` carries `parent` to
+`parent'`, in the sense that `parent' (f a) = (parent a).map f` for every `a`, then a vertex `w`
+that is no vertex's parent for `parent` is sent to a vertex `f w` that is no vertex's parent for
+`parent'`. -/
+theorem parent_ne_of_parent_eq_map_of_forall_parent_ne {W : Type*} {parent : V → Option V}
+    {parent' : W → Option W} {f : V → W} (hbij : Function.Bijective f)
+    (hf : ∀ a, parent' (f a) = (parent a).map f) {w : V} (hw : ∀ b, parent b ≠ some w) (u : W) :
+    parent' u ≠ some (f w) := by
+  obtain ⟨b, rfl⟩ := hbij.2 u
+  rw [hf, Ne, Option.map_eq_some_iff]
+  rintro ⟨b', hb', hfb'⟩
+  exact hw b (hb'.trans (congrArg some (hbij.1 hfb')))
 
 /-- **Following the parent map reaches a root in finitely many steps.** On a finite type, if the
 relation "`i` is a child of `j`" given by `parent` is well founded, then following `parent` from

@@ -157,8 +157,7 @@ theorem exists_pos_forall_eventually_sum_sphericalClass_sphereMap_eq_sum_sub
     (v := fun ν ↦ f ν a) (g := fun ν ↦ g ν a) (fun ν ↦ hg ν a) (L a) (hη a) (hL0 a) (hSu a)
   -- `p` has no cycles, since `f 0` carries it to the parent map of a trajectory.
   have hwf : WellFounded fun a b : Fin k ↦ p a = some b :=
-    wellFounded_parent_of_parent_eq_some_imp (f 0)
-      (fun a b h ↦ by rw [hp, h, Option.map_some]) (x 0).domain.wellFounded_parent
+    wellFounded_parent_of_parent_eq_map (f 0) (hp 0) (x 0).domain.wellFounded_parent
   have hdisj (j : Fin N) : Disjoint (Z j) (P j) :=
     Finset.disjoint_right.2 fun z hz ↦ (hP j z hz).2.1
   -- On one level, the classes of the trees at `Z j ∪ P j` are those of the trees `V` and of the

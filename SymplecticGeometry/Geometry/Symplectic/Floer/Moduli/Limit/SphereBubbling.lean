@@ -16,6 +16,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.Energy.Surface
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.Sphere
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Manifold.Orientation.ComplexStructure
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereCompactness
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.UniformBounds
@@ -188,8 +189,7 @@ theorem IsNondegenerate.exists_contMDiff_isPseudoholomorphic_onePoint_eq_off_fin
       have hpZ' : R p⁻¹ ∈ D \ ↑Z' := ⟨(hmemD _).2 hp', fun h ↦
         hpS (Or.inr ⟨R p⁻¹, h, by simp only [R.symm_apply_apply, inv_inv]⟩)⟩
       rw [(hu _ hpZ).eq_of_nhds, (hu' _ hpZ').eq_of_nhds, ← hW _ hpZ, ← hW' _ hpZ',
-        R.symm_apply_apply, R.symm_apply_apply, invChart_symm_of_ne_zero (inv_ne_zero hp0),
-        inv_inv]
+        R.symm_apply_apply, R.symm_apply_apply, invChart_symm_inv hp0]
     exact ((hA.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE hB).1 hev).eq_of_nhds
   -- Glue the two fillings into a sphere.
   obtain ⟨w, hwC, hwhol, hw, hw'⟩ :=

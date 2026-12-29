@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Independent
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Neck
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Class
 
 /-!
@@ -22,12 +22,12 @@ component `v'` to those on `v`.
 
 Suppose that, in the coordinates `Z e`, the closed discs of radius `2` about the flag points are
 pairwise disjoint on each component and miss its marks, as the coordinates of a gluing chart do
-(`CurveChart.BranchCoordinates` in `design/stable-curves.md`). Then for `((σ, τ), x)` near
-`((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, two different points `w` and `w'` of the plumbed
-domains of `v` and of `v'`, at no node that stays, with `T v v' *ᵥ w'` a multiple of `w`, lie on
-the two ends of a branch over a glued node and are related by the plumbing there
-(`TreeCurve.eventually_exists_regluePlumbingRel_of_det_eq_zero`). The neighbourhood does not
-depend on the points.
+(`CurveChart.BranchCoordinates` in `design/stable-curves.md`; `TreeCurve.RadiusTwoDiscs`).
+Then for `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, two different
+points `w` and `w'` of the plumbed domains of `v` and of `v'`, at no node that stays, with
+`T v v' *ᵥ w'` a multiple of `w`, lie on the two ends of a branch over a glued node and are
+related by the plumbing there (`TreeCurve.eventually_exists_regluePlumbingRel_of_det_eq_zero`).
+The neighbourhood does not depend on the points.
 
 Near `((0, 0), x₀)` the discs of radius `1` fit the necks of the moved coordinates
 (`TreeCurve.eventually_neckDiscs_reglue`). If every node that the path from `v` to `v'` crosses is
@@ -64,11 +64,9 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **The plumbed coordinates are injective off the cores.** Let the matrices `Z e` be
 invertible, and let the closed discs of radius `2` in the coordinates `Z e` be pairwise disjoint
-on each component: `Z e *ᵥ ![u, 1]` and `Z e' *ᵥ ![u', 1]` are independent for branches `e ≠ e'`
-on one component and `‖u‖, ‖u'‖ ≤ 2`; and let them miss the marks of their components:
-`Z e *ᵥ ![u, 1]` and `y (inr k)` are independent for a mark `k` on the component of `e` and
-`‖u‖ ≤ 2`. Then for `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the
-following holds. Let `w` in the plumbed domain of `v` and `w'` in that of `v'` be nonzero, at no
+on each component and miss the marks of their components (`TreeCurve.RadiusTwoDiscs`). Then
+for `((σ, τ), x)` near `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, the following holds.
+Let `w` in the plumbed domain of `v` and `w'` in that of `v'` be nonzero, at no
 node that stays, and different points: `v ≠ v'`, or `w` and `w'` not proportional. If the
 transition matrix of the branch matrices of the coordinates `Z e * !![1, σ e; 0, 1]` sends `w'`
 to a multiple of `w`, then there is a branch `e` from `v` to `v'` over a glued node at which `w`
@@ -77,12 +75,7 @@ and `w'` are related by the plumbing. The neighbourhood does not depend on `v`, 
 theorem eventually_exists_regluePlumbingRel_of_det_eq_zero [Finite M]
     {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} (hdet : ∀ e, (Z e).det ≠ 0)
     (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
-    (hdisc : ∀ e e' : (serreGraph C.data).E, e ≠ e' →
-      (C.marking.specialPoint (.inl e)).1 = (C.marking.specialPoint (.inl e')).1 →
-        ∀ u u' : ℂ, ‖u‖ ≤ 2 → ‖u'‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], Z e' *ᵥ ![u', 1]]).det ≠ 0)
-    (hmark : ∀ (e : (serreGraph C.data).E) (k : K ⊕ M),
-      (C.marking.specialPoint (.inr k)).1 = (C.marking.specialPoint (.inl e)).1 →
-        ∀ u : ℂ, ‖u‖ ≤ 2 → (of ![Z e *ᵥ ![u, 1], y (.inr k)]).det ≠ 0) :
+    (hZ : C.RadiusTwoDiscs Z y) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (v v' : C.V) (w w' : Fin 2 → ℂ), w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v →
         w' ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v' → w ≠ 0 → w' ≠ 0 →
@@ -93,7 +86,7 @@ theorem eventually_exists_regluePlumbingRel_of_det_eq_zero [Finite M]
         ∃ e : (serreGraph C.data).E, (serreGraph C.data).src e = v ∧
           (serreGraph C.data).tgt e = v' ∧ p.1.2 e.1 ≠ 0 ∧
           C.RegluePlumbingRel Z p.1.1 p.1.2 e w w' := by
-  filter_upwards [C.eventually_neckDiscs_reglue hdet y hdisc hmark]
+  filter_upwards [C.eventually_neckDiscs_reglue hdet y hZ]
     with p hN v v' w w' hw hw' hw₀ hw₀' hn hn' hne hT
   by_cases hcl : ∀ f, (serreGraph C.data).Crosses v v' f → p.1.2 f.1 ≠ 0
   · exact hN.exists_regluePlumbingRel_of_det_eq_zero hcl hw hw' hw₀ hw₀' hne hT

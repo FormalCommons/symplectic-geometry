@@ -118,13 +118,11 @@ theorem tendstoUniformlyOn_compl_bubblingZ (L : SphereBubbleTreeLimit e δ η x 
   have hψi : IsOpenEmbedding ψi :=
     isOpenEmbedding_invChart_symm.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
   have hU := L.tendstoLocallyUniformlyOn_image_union
-  have hr : 0 < L.r := one_pos.trans L.one_lt_r
-  have hr' : L.r⁻¹ < 2 := (inv_lt_one_of_one_lt₀ L.one_lt_r).trans one_lt_two
   refine (hU.mono fun p hp ↦ ?_).tendstoUniformlyOn ?_
   · -- A point off the small balls lies, in one of the charts, in the closed disc of the chart's
     -- radius, where a bubbling point of the chart is a point of its `bubblingZ`.
     have hp' := mem_univ p
-    rw [← image_coe_closedBall_union_image_invChart_symm_closedBall hr] at hp'
+    rw [← image_coe_closedBall_union_image_invChart_symm_closedBall L.r_pos] at hp'
     rcases hp' with ⟨c, hc, rfl⟩ | ⟨w, hw, rfl⟩
     · have hψc : ψa (equivRealProdCLM c) = c := by
         simp only [ψa, ContinuousLinearEquiv.symm_apply_apply]
@@ -138,7 +136,7 @@ theorem tendstoUniformlyOn_compl_bubblingZ (L : SphereBubbleTreeLimit e δ η x 
         simp only [ψi, ContinuousLinearEquiv.symm_apply_apply]
       rw [mem_closedBall_zero_iff] at hw
       refine Or.inr ⟨equivRealProdCLM w, ⟨mem_ball_zero_iff.2 <| by
-          simpa only [ContinuousLinearEquiv.symm_apply_apply] using hw.trans_lt hr',
+          simpa only [ContinuousLinearEquiv.symm_apply_apply] using hw.trans_lt L.inv_r_lt_two,
         fun hZ ↦ hp (Or.inr (mem_biUnion
           ((ChartBubbleTreeLimit.equivRealProdCLM_mem_bubblingZ_iff_of_norm_le hw).2 hZ)
           ⟨_, mem_ball_self hρ, hψw⟩))⟩, hψw⟩

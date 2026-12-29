@@ -38,13 +38,16 @@ The families of continuous maps from the cells to a space `X` have cylinder data
 (`SymplecticGeometry.MFSet.cellMapFamilyCylinderData`): the map along `a` is
 `cellMapFamilyHomAlong X a`, the morphisms over the two ends are the cell-map morphisms
 `cellMapFamilyHomOver X`, and the map at `i` is the cylinder lift `cylinderLift X a i`, the map on
-the cell after the first projection of the cylinder. This is the case that the cylinder homotopy
-of the chain map to simplicial chains,
-`SymplecticGeometry.MFSet.Triangulation.chainsCylinderHomotopy`, is built on; the computation at
-the end `0` follows the proof of
-`SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atZero_top`, and those along the
+the cell after the first projection of the cylinder. At these data and the assignment by
+dimension, the cylinder homotopy of a family,
+`SymplecticGeometry.MFSet.Family.CylinderData.chainsCylinderHomotopy`, is the homotopy between
+the chain map to simplicial chains `SymplecticGeometry.MFSet.Triangulation.chainsToSimplicial`
+followed by the inclusion of the end `1` and the inclusion of the end `0`. The computation at the
+end `0` unfolds the cylinder lift on the copy of the cell at that end, and those along the
 interval and at the end `1` are `SymplecticGeometry.MFSet.cylinderLift_res` and
-`SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app`.
+`SymplecticGeometry.MFSet.cellMapFamilyHomAlong_app`. The cylinder lift commutes with the
+composite with a continuous map (`SymplecticGeometry.MFSet.cellMapFamilyMap_app_cylinderLift`),
+which makes that homotopy natural in the space.
 
 ## Main definitions
 
@@ -65,6 +68,8 @@ interval and at the end `1` are `SymplecticGeometry.MFSet.cylinderLift_res` and
 * `SymplecticGeometry.MFSet.cellMapFamilyCylinderData_ψ₀`,
   `SymplecticGeometry.MFSet.cellMapFamilyCylinderData_ψ₁`,
   `SymplecticGeometry.MFSet.cellMapFamilyCylinderData_app`: the data of the cell-map case.
+* `SymplecticGeometry.MFSet.cellMapFamilyMap_app_cylinderLift`: the cylinder lift commutes with
+  the composite with a continuous map.
 
 ## References
 
@@ -229,6 +234,17 @@ theorem cellMapFamilyCylinderData_ψ₁ :
 theorem cellMapFamilyCylinderData_app (i : Y.ι) (x : C(Y.cell i, X)) :
     (cellMapFamilyCylinderData X a).app i x = cylinderLift X a i x :=
   (rfl)
+
+/-- The cylinder lift commutes with the composite with a continuous map `f : X → X'`: the image of
+the cylinder lift of `x` under the morphism of families induced by `f` is the cylinder lift of
+the image of `x`. -/
+theorem cellMapFamilyMap_app_cylinderLift {X' : Type*} [TopologicalSpace X'] (f : C(X, X'))
+    (i : Y.ι) (x : C(Y.cell i, X)) :
+    ((triangulationCylinder a).cellMapFamilyMap f).app (cyl i) (cylinderLift X a i x) =
+      cylinderLift X' a i ((Y.cellMapFamilyMap f).app i x) :=
+  ContinuousMap.ext fun p => by
+    rw [cellMapFamilyMap_app, ContinuousMap.comp_apply, cylinderLift_apply, cylinderLift_apply,
+      cellMapFamilyMap_app, ContinuousMap.comp_apply]
 
 end CellMapFamily
 
