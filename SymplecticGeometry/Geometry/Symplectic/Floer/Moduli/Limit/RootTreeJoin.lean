@@ -26,12 +26,15 @@ descendants is constant.
 This file joins these trees into one tree of spheres rooted at `(s₀, t₁)`, built from the sequence.
 
 The root sphere of each of these trees takes at `∞` the value `w (s₀, t₁)`
-(`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). A single tree is pinned at
-`(s₀, t₁)` (`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). When there are several, the
-shifted attachment points of their components come together at `(s₀, t₁)`, and the speeds at
-which they do so arrange, along a subsequence, into a tree of rescaled differences
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`), given by
-`Trajectory.exists_strictMono_bubbleLevelTree_of_parent_eq_none` (`CollidingNodes.lean`). Its
+(`Trajectory.SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_none`). Lifted to `ℝ × ℝ`
+(`Trajectory.exists_injective_tendsto_lift_of_parent_eq_none`, `CollidingNodes.lean`), the
+shifted attachment points of their components are pairwise distinct and come together at
+`(s₀, t₁)`, and
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding`
+(`RescalingTreeJoin.lean`) joins the trees. A single tree is pinned at `(s₀, t₁)`
+(`SymplecticGeometry.Floer.BubbleLevelTree.recenter`). When there are several, the speeds at
+which the points come together arrange, along a subsequence, into a tree of rescaled differences
+(`SymplecticGeometry.Floer.BubbleLevelTree.IsRescalingTree`). Its
 leaves are the components; they are replaced by the trees of the components
 (`SymplecticGeometry.Floer.BubbleLevelTree.replaceLeaves`), as
 `SymplecticGeometry.Floer.BubbleLevelTree.hang` does at a point of a level where several points
@@ -176,45 +179,38 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
       hw ht₁ hZ
   choose S V hV hVQ hVW using fun a : κ ↦ a.property
   have hconst (a : s) (ha : a ∉ κ) : ∀ y, ∃ m, W a y = fun _ ↦ m := (hS a).resolve_left ha
-  rcases isEmpty_or_nonempty κ with h0 | ⟨⟨a₀⟩⟩
+  rcases isEmpty_or_nonempty κ with h0 | hne
   · -- No component has a tree.
     exact .inr fun a ↦ hconst a fun h ↦ h0.false ⟨a, h⟩
   have hSW : HasSameSpheres (Sigma.uncurry V) (Sigma.uncurry W) :=
     (HasSameSpheres.sigma hVW).trans (hasSameSpheres_sigma_subtype_of_forall_const W hconst)
   have hVm (a : κ) : (S a).IsStableAttached (V a) (w (s₀, t₁)) :=
     ⟨(hV a).isAttached, (hV a).apply_root_infty.trans (hw₀ a.val), (hV a).isStable⟩
-  rcases subsingleton_or_nontrivial κ with hκ1 | hκ2
-  · -- A single tree is pinned at `(s₀, t₁)`.
-    refine .inl ⟨κ, fun _ ↦ S a₀, fun _ ↦ V a₀, fun a ↦ ?_, hconst, (S a₀).recenter (s₀, t₁),
-      V a₀, fun _ ↦ Embedding.refl _, (BubbleLevelTree.isStableAttached_recenter_iff _).2 (hVm a₀),
-      hVQ a₀, ?_, fun _ ↦ (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (.refl _ _),
-      .inl ⟨hκ1, a₀, fun X ↦ ⟨X, rfl⟩⟩⟩
-    · obtain rfl := Subsingleton.elim a a₀
-      exact ⟨hV a, hVQ a, hVW a⟩
-    · refine (hasSameSpheres_comp_of_injective (Sigma.uncurry V) sigma_mk_injective ?_).trans hSW
-      rintro ⟨a, i⟩ -
-      obtain rfl := Subsingleton.elim a a₀
-      exact ⟨i, rfl⟩
-  · -- Several trees replace the leaves of the tree of rescaled differences of their points.
-    obtain ⟨y, hy, φ, hφ, P, ι, c, ε, hP, -⟩ := exists_strictMono_bubbleLevelTree_of_parent_eq_none
-      (s := κ) (v := fun a ↦ v a) (fun a ↦ L a) (fun a ↦ hL a) (fun a ↦ hg a)
-      (fun k ↦ (hv k).comp Subtype.val_injective) (fun a ↦ hroot a) (fun a ↦ hj a)
-      (fun a ↦ hs₀ a) (fun a ↦ ht₀ a) he he_inj hw ht₁ hZ
-    have := Fintype.ofFinite κ
-    have hR := BubbleLevelTree.isReplaceLeavesEmbedding_replaceLeaves P ι hP.apply_ne_root
-      hP.parent_ne_some_apply S V (w (s₀, t₁)) fun _ ↦ hP.two_le_natCard
-    refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, _, _, _,
-      hP.isStableAttached_replaceLeavesSphere hVm,
-      fun X ↦ ?_, ?_, hR.inr, .inr ⟨hκ2, y, hy, φ, hφ, P, ι, c, ε, hP, _, hR⟩⟩
-    · -- `Q` passes to the joined tree: each of its spheres is constant or a sphere of a component.
-      rcases hR.exists_eq X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
-      · rw [(hR.inr a).sphere_eq]
+  -- Lifts of the shifted attachment points of the components with a tree, pairwise distinct and
+  -- tending to `(s₀, t₁)`.
+  obtain ⟨y, hy, hinj, hlim⟩ := exists_injective_tendsto_lift_of_parent_eq_none (s := κ)
+    (v := fun a ↦ v a) (fun k ↦ (hv k).comp Subtype.val_injective) (fun a ↦ hroot a)
+    (fun a ↦ hj a) (fun a ↦ hs₀ a) (fun a ↦ ht₀ a) ht₁
+  -- A single tree is pinned at `(s₀, t₁)`; several trees replace the leaves of the tree of
+  -- rescaled differences of their points.
+  obtain ⟨φ, hφ, R, U, ιS, hR, hsame, hfull, halt⟩ :=
+    BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding (.of_forall hinj) hlim
+      (s₀, t₁) hVm
+  refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, R, U, ιS, hR, fun X ↦ ?_,
+    hsame.trans hSW, hfull, ?_⟩
+  · -- `Q` passes to the joined tree: each of its spheres is a sphere of a component or constant.
+    rcases halt with ⟨-, a, hX⟩ | ⟨-, P, ι, c, ε, -, ιP, hRP⟩
+    · obtain ⟨i, rfl⟩ := hX X
+      rw [(hfull a).sphere_eq]
+      exact hVQ a i
+    · rcases hRP.exists_eq X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
+      · rw [(hfull a).sphere_eq]
         exact hVQ a i
-      · rw [hR.sphere_eq]
+      · rw [hRP.sphere_eq]
         exact hQ _
-    · -- The constant levels carry constant spheres, so only the spheres of the `S a` count.
-      exact (BubbleLevelTree.hasSameSpheres_replaceLeavesSphere_of_forall_const
-        (fun _ _ ↦ ⟨_, rfl⟩) V).trans hSW
+  · rcases halt with h | ⟨hκ2, P, ι, c, ε, hP, ιP, hRP⟩
+    · exact .inl h
+    · exact .inr ⟨hκ2, y, hy, φ, hφ, P, ι, c, ε, hP, ιP, hRP⟩
 
 end Trajectory
 

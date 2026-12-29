@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Merge
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.GhostClusterTree
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.ReplaceLeavesEmbedding
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.InvChart
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RescalingTreeJoin
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
 
@@ -224,9 +225,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   -- They tend to `0`, the point `∞` read in that chart.
   have hw0 (k : {k // k ∉ s}) : Tendsto (fun ν ↦ w k (φ ν)) atTop (𝓝 0) := by
     have h := (equivRealProdCLM.continuous.tendsto _).comp
-      ((invChart.continuousAt (by simp : (∞ : OnePoint ℂ) ∈ invChart.source)).tendsto.comp
-        (hinf k k.property))
-    rwa [invChart_infty, map_zero] at h
+      (tendsto_invChart_of_tendsto_infty (hinf k k.property))
+    rwa [map_zero] at h
   -- Eventually they and `0` are pairwise distinct: a child is attached neither at the point of
   -- another child nor at the node of `a ν` toward its parent, which is `g ν ∞`.
   have hz : ∀ᶠ ν in atTop,
