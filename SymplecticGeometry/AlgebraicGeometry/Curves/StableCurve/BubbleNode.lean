@@ -262,15 +262,11 @@ def bubbleNodeDartEquiv :
     rintro ⟨_ | g, _ | b⟩
     · rfl
     · simp only [and_self, ↓reduceIte]
-      rfl
     · simp only [Bool.false_eq_true, and_false, ↓reduceIte]
-      rfl
     · by_cases hg : g = f
       · subst hg
         simp only [and_self, ↓reduceIte]
-        rfl
       · simp only [hg, false_and, ↓reduceIte]
-        rfl
   right_inv := by
     rintro (⟨g, _ | _⟩ | _ | _)
     · simp only [Bool.false_eq_true, and_false, ↓reduceIte]

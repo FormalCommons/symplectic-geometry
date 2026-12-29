@@ -18,10 +18,12 @@ Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
 have yet: a unification hint that the vertices of the Serre graph are the components
 (`TauCeti.NodalGluing.serreGraph_V`), so that `simp` closes an equation of vertices once both sides
-are written as components; the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`),
-beside Tau Ceti's `TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
-(`TauCeti.NodalGluing.serreGraph_rev_fst`), so that the half-edges over a set of nodes are closed
-under reversal (`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`); the component of the special point
+are written as components, and a parallel hint that its half-edges are the pairs of a node and
+a side (`TauCeti.NodalGluing.serreGraph_E`); the target of a half-edge
+(`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's `TauCeti.NodalGluing.serreGraph_src`;
+the node of the reverse of a half-edge (`TauCeti.NodalGluing.serreGraph_rev_fst`), so that the
+half-edges over a set of nodes are closed under reversal
+(`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`); the component of the special point
 of a branch as the source of its half-edge (`TauCeti.NodalGluing.Marking.fst_specialPoint_inl`);
 the fact that two half-edges over the same node are equal or reverses of each other
 (`TauCeti.NodalGluing.serreGraph_eq_or_eq_rev_of_fst_eq`), so that in an acyclic Serre graph
@@ -53,6 +55,13 @@ sides have type `ι` while the equation is one in `(serreGraph d).V`. A file tha
 the statement of a public declaration imports this file publicly. -/
 unif_hint serreGraph_V {ι Flag : Type*} {X : ι → Type*} (d : FlagPairData ι Flag X) where
   ⊢ (serreGraph d).V =?= ι
+
+/-- The half-edges of the Serre graph of `d` are the pairs of a node and a side. As with
+`serreGraph_V`, without this hint `(serreGraph d).E` and `Flag × Bool` do not unify at reducible
+transparency, so a lemma about functions on `(serreGraph d).E`, such as `Pi.zero_apply`, would not
+rewrite at a half-edge written as a pair `(f, b)`. -/
+unif_hint serreGraph_E {ι Flag : Type*} {X : ι → Type*} (d : FlagPairData ι Flag X) where
+  ⊢ (serreGraph d).E =?= Flag × Bool
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
 
