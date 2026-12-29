@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.Flow.Chart
 public import SymplecticGeometry.Dynamics.LambdaLemma.BoxFlow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
@@ -45,6 +46,10 @@ This file puts together what the files of `Box/` prove about the negative gradie
 
 ## Main results
 
+* `SymplecticGeometry.NegGradientBoxChart.eventually_flowBoxEstimates_of_isBoxRead` and
+  `SymplecticGeometry.NegGradientBoxChart.eventually_flowBoxEstimates_neg_of_isBoxRead`: a map
+  that reads the negative gradient flow on every small box has, for any slope bound, the box
+  estimates of its time-`s` maps, and of those of the reversed flow, on every small box.
 * `SymplecticGeometry.exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`: the negative
   gradient flow in the box chart satisfies, on every small box, every hypothesis of the
   continuous-time λ-lemma, for the flow and for the reversed flow, with a slope bound as large as
@@ -74,6 +79,59 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [CompactSpace M] [T2Space M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
+
+/-- **A box read of the negative gradient flow has the box estimates with any slope bound on
+small boxes.** Let `c` be a nondegenerate critical point of positive Morse index of a `C²`
+function `f`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`). If `Φ` is
+the negative gradient flow read through `B.tangentChart` on every small box (`Flow.IsBoxRead`),
+as the map of `SymplecticGeometry.NegGradientBoxChart.exists_isBoxRead` is, then for every slope
+bound `S > 0`, `Φ` satisfies `SymplecticGeometry.FlowBoxEstimates` with slope bound `S` on every
+small box. How small the box must be depends on `S`. -/
+theorem NegGradientBoxChart.eventually_flowBoxEstimates_of_isBoxRead
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) (B : NegGradientBoxChart g hf c)
+    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable}
+    (hΦ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ∀ᶠ δ in 𝓝[>] 0, (negGradientFlow g hf).IsBoxRead B.tangentChart Φ δ)
+    {S : ℝ≥0} (hS : 0 < S) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] 0, FlowBoxEstimates Φ δ S := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B S hS
+  have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦ ⟨by linarith [hs.1], hs.2⟩
+  filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁
+  exact hflow δ hδ₁.2.le Φ (fun s hs ↦ B.addL_apply_of_isBoxRead h s (hpos s hs))
+    (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
+    (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))
+
+/-- **A box read of the negative gradient flow has the box estimates of the reversed flow with
+any slope bound on small boxes.** Let `c` be a nondegenerate critical point of a `C²` function
+`f` whose Morse index is less than the dimension, and `B` a box chart at `c`
+(`SymplecticGeometry.NegGradientBoxChart`). If `Φ` is the negative gradient flow read through
+`B.tangentChart` on every small box (`Flow.IsBoxRead`), then for every slope bound `S > 0`, the
+reversed and swapped flow `t ↦ Prod.swap ∘ Φ (-t) ∘ Prod.swap` on `B.unstable × B.stable`
+satisfies `SymplecticGeometry.FlowBoxEstimates` with slope bound `S` on every small box. -/
+theorem NegGradientBoxChart.eventually_flowBoxEstimates_neg_of_isBoxRead
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E)
+    (B : NegGradientBoxChart g hf c) {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable}
+    (hΦ : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      ∀ᶠ δ in 𝓝[>] 0, (negGradientFlow g hf).IsBoxRead B.tangentChart Φ δ)
+    {S : ℝ≥0} (hS : 0 < S) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] 0,
+      FlowBoxEstimates (fun t (p : B.unstable × B.stable) ↦ (Φ (-t) p.swap).swap) δ S := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨r₁, hr₁, hflow⟩ :=
+    exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc hind B S hS
+  have hneg : ∀ s ∈ Ioc (0 : ℝ) 1, -s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
+    ⟨by linarith [hs.2], by linarith [hs.1]⟩
+  filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁
+  exact hflow δ hδ₁.2.le Φ (fun s hs ↦ B.addL_apply_of_isBoxRead h (-s) (hneg s hs))
+    (fun s hs ↦ h.fst_apply_zero_left (-s) (hneg s hs))
+    (fun s hs ↦ h.snd_apply_zero_right (-s) (hneg s hs))
 
 /-- **The negative gradient flow in the box chart satisfies the hypotheses of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose
@@ -143,45 +201,31 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     hind B
   obtain ⟨F', hF', S, hSA, hest'⟩ := exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm g
     hf hc hind' B
-  have hneg : ∀ s ∈ Ioc (0 : ℝ) 1, -s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
-    ⟨by linarith [hs.2], by linarith [hs.1]⟩
-  have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
-    ⟨by linarith [hs.1], hs.2⟩
   refine ⟨Φ, hΦ.mono fun δ h ↦ B.addL_apply_of_isBoxRead h,
     hΦ.mono fun δ h ↦ B.mem_source_and_addL_apply_of_isBoxRead h, ?_,
     fun σ ε₀ hσ hε₀ ↦ ?_, fun σ ε₀ hσ hε₀ ↦ ?_⟩
   · -- Any slope bound does for the box estimates that `IsBoxFlow` asks for; take `1`.
-    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B 1
-      one_pos
-    filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁
-    have hread := B.addL_apply_of_isBoxRead h
-    exact ⟨h.toIsBoxLocalFlow, 1, hflow δ hδ₁.2.le Φ (fun s hs ↦ hread s (hpos s hs))
-      (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
-      (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))⟩
+    filter_upwards [hΦ, B.eventually_flowBoxEstimates_of_isBoxRead g hf hc hind hΦ one_pos]
+      with δ h hflow
+    exact ⟨h.toIsBoxLocalFlow, 1, hflow⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hεε₀, hεm, hmL, hL, r₀, hr₀, hslab⟩ := hest σ ε₀ hε₀
-    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B L
-      (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hσL, hεε₀, hεm, ?_⟩
-    filter_upwards [hΦ, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ h hδ₀ hδ₁
-    have hread := B.addL_apply_of_isBoxRead h
-    refine ⟨hk, hm, hmL, hL, hflow δ hδ₁.2.le Φ (fun s hs ↦ hread s (hpos s hs))
-      (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
-      (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs)),
-      (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
-    exact B.addL_injective ((hF p).trans (hread 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
+    filter_upwards [hΦ, Ioo_mem_nhdsGT hr₀,
+      B.eventually_flowBoxEstimates_of_isBoxRead g hf hc hind hΦ (hσ.trans_le hσL)]
+      with δ h hδ₀ hflow
+    refine ⟨hk, hm, hmL, hL, hflow, (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
+    exact B.addL_injective
+      ((hF p).trans (B.addL_apply_of_isBoxRead h 1 ⟨by norm_num, le_rfl⟩ p hp).symm)
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hεε₀, hεm, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ ε₀ hε₀
-    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc hind'
-      B L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, S, hSA, hσL, hεε₀, hεm, ?_⟩
-    filter_upwards [hΦ, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ h hδ₀ hδ₁
-    have hread := B.addL_apply_of_isBoxRead h
-    refine ⟨hk, hm, hmL, hL, hflow δ hδ₁.2.le Φ (fun s hs ↦ hread (-s) (hneg s hs))
-      (fun s hs ↦ h.fst_apply_zero_left (-s) (hneg s hs))
-      (fun s hs ↦ h.snd_apply_zero_right (-s) (hneg s hs)),
-      (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
+    filter_upwards [hΦ, Ioo_mem_nhdsGT hr₀,
+      B.eventually_flowBoxEstimates_neg_of_isBoxRead g hf hc hind' hΦ (hσ.trans_le hσL)]
+      with δ h hδ₀ hflow
+    refine ⟨hk, hm, hmL, hL, hflow, (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
     refine Prod.swap_injective (B.addL_injective ?_)
     rw [Prod.swap_swap]
-    exact (hF' p).trans (hread (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).symm
+    exact (hF' p).trans
+      (B.addL_apply_of_isBoxRead h (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).symm
 
 /-- **The continuous-time λ-lemma for the negative gradient flow in the box chart.** With the
 hypotheses and notation of `exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`, there is

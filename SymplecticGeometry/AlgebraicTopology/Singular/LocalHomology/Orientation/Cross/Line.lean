@@ -123,7 +123,9 @@ describes `u₁ × u₂`, in
   (`SymplecticGeometry.localHomologyLinearCross_tmul_localHomologyPointClass`), and on the left,
   after `eqToHom` from degree `0 + q` to `q`, the map induced by `y' ↦ (x, y')`
   (`SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul`); both are
-  the laws of `SymplecticGeometry.localHomologyMulCrossAt` for a unit.
+  the laws of `SymplecticGeometry.localHomologyMulCrossAt` for a unit. The law on the left holds
+  as well for a class in a degree that is zero only propositionally
+  (`eqToHom_localHomologyLinearCross_tmul_of_eqToHom_eq_localHomologyPointClass`).
 * `SymplecticGeometry.orientationLineCross`: the cross product with the orientation line of `F`.
 * `SymplecticGeometry.orientationLineCrossEquiv`: the same map, as a linear equivalence, for a
   `T₁` space `Y`.
@@ -300,6 +302,28 @@ theorem eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul (x : X) (y
     ModuleCat.MonoidalCategory.whiskerRight_apply] at h
   rw [localHomologyLinearCross_def]
   exact h
+
+/-- **The cross product with a class of a point, in a degree that is zero.** Let `p = 0`, and let
+`u` be a class of `Hₚ(X, X ∖ {x}; k)` that, carried to degree `0` by `eqToHom`, is the class of
+`x` with coefficient `1`. Then for a class `b` of `H_q(Y, Y ∖ {y}; k)`, the cross product of `u`
+with `b`, carried from degree `p + q` to degree `q`, is the image of `b` under the inclusion
+`Y → X × Y`, `y' ↦ (x, y')`. This is
+`SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul` for a degree
+`p` that is zero only propositionally, such as `finrank ℝ F` for a space `F` of dimension zero. -/
+theorem eqToHom_localHomologyLinearCross_tmul_of_eqToHom_eq_localHomologyPointClass (x : X)
+    (y : Y) {p q : ℕ} (hp : p = 0) (h : p + q = q)
+    (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set X) p)
+    (hu : (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({x} : Set X)) hp)).hom u = localHomologyPointClass (ModuleCat.of k k) ({x} : Set X) x 1)
+    (b : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) q) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({(x, y)} : Set (X × Y))) h)).hom ((localHomologyLinearCross k x y p q).hom (u ⊗ₜ b)) =
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
+        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q b := by
+  subst hp
+  rw [eqToHom_refl, ModuleCat.id_apply] at hu
+  subst hu
+  exact eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul k x y q b
 
 /-- At two points, the cross product of local homology along the sets `{x}` and `{y}` is the cross
 product of local homology at `x` and `y`, followed by the restriction from `(x, y)` to

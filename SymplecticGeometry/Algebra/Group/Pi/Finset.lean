@@ -20,6 +20,9 @@ the projection `Γ_J → Γ_I` for `I ⊆ J`.
 
 * `Finset.surjective_restrict₂MonoidHom`: the restriction homomorphism is onto, from
   `Finset.restrict₂_surjective`, since every monoid is nonempty.
+* `MulEquiv.restrict₂_piFinsetMap_eq_one_iff`: for an embedding `f : ι' ↪ ι` and `s ⊆ t`, the
+  relabelling `MulEquiv.piFinsetMap π f t g` of a family `g` on `t` is trivial on `s.map f` if and
+  only if `g` is trivial on `s`.
 
 ## References
 
@@ -43,5 +46,21 @@ theorem surjective_restrict₂MonoidHom (h : s ⊆ t) :
   exact restrict₂_surjective h
 
 end Finset
+
+namespace MulEquiv
+
+/-- For an embedding `f : ι' ↪ ι` and finite sets `s ⊆ t` of `ι'`, the relabelling
+`MulEquiv.piFinsetMap π f t g` of a family `g` on `t` is trivial on `s.map f` if and only if `g`
+is trivial on `s`. -/
+@[to_additive /-- For an embedding `f : ι' ↪ ι` and finite sets `s ⊆ t` of `ι'`, the relabelling
+`AddEquiv.piFinsetMap π f t g` of a family `g` on `t` vanishes on `s.map f` if and only if `g`
+vanishes on `s`. -/]
+theorem restrict₂_piFinsetMap_eq_one_iff {ι ι' : Type*} (π : ι → Type*) [∀ i, MulOneClass (π i)]
+    (f : ι' ↪ ι) {s t : Finset ι'} (h : s ⊆ t) (g : ∀ i : t, π (f i)) :
+    Finset.restrict₂ (Finset.map_subset_map.2 h) (piFinsetMap π f t g) = 1 ↔
+      Finset.restrict₂ (π := fun i ↦ π (f i)) h g = 1 := by
+  rw [restrict₂_piFinsetMap, EmbeddingLike.map_eq_one_iff]
+
+end MulEquiv
 
 end

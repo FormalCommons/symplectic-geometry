@@ -19,22 +19,21 @@ charted on models `modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of equal dim
 (`TauCeti.ImplicitAtlasWithBoundary.regLocusDim_eq_regLocusDim`), and an open embedding is a
 local homeomorphism, so the general comparisons of
 `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback` apply. This file gives
-their cases for the shrinking, each with its equivariance, the case of the lemma that comes with
-the general comparison:
+their cases for the shrinking. Their equivariance for `Γ_I` is that of the general comparisons
+(`isHom_regLocusOrientationPullbackIso_hom`, `isHom_regZeroSetOrientationPullbackIso_hom`,
+`isHom_regZeroSetTwistedOrientationPullbackIso_hom`), through `regLocusMap_regLocusAct` and the
+`_def` lemmas below:
 
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.regLocusOrientationIso`: the pullback along
   `X'_I^reg → X_I^reg` of the orientation sheaf of `X_I^reg` is the orientation sheaf of
-  `X'_I^reg` (`regLocusOrientationPullbackIso`); it is equivariant for
-  `regLocusOrientationSheafEquivariantStructure` (`isHom_regLocusOrientationIso_hom`);
+  `X'_I^reg` (`regLocusOrientationPullbackIso`);
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.regZeroSetOrientationIso`: the pullback along `j_I`
   of the sheaf `regZeroSetOrientationSheaf` of `𝒜` at `I` is that of `𝒜'`
   (`regZeroSetOrientationPullbackIso`, for the square
-  `TauCeti.ImplicitAtlas.Core.Shrinking.ofHom_subtypeVal_comp_regLocusMap`); it is equivariant
-  (`isHom_regZeroSetOrientationIso_hom`);
+  `TauCeti.ImplicitAtlas.Core.Shrinking.ofHom_subtypeVal_comp_regLocusMap`);
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.regZeroSetTwistedOrientationIso`: the same for the
   twisted sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of `regZeroSetOrientationEquivariantStructure`
-  (`regZeroSetTwistedOrientationPullbackIso`); it is equivariant
-  (`isHom_regZeroSetTwistedOrientationIso_hom`).
+  (`regZeroSetTwistedOrientationPullbackIso`).
 
 ## References
 
@@ -92,18 +91,6 @@ theorem regLocusOrientationIso_def (I : Finset A) :
         (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph :=
   (rfl)
 
-/-- **The comparison of the orientation sheaves of the regular loci is equivariant**: from the
-pullback along `X'_I^reg → X_I^reg` of the equivariant structure
-`regLocusOrientationSheafEquivariantStructure` of `𝒜` at `I` to that of `𝒜'` at `I`. -/
-theorem isHom_regLocusOrientationIso_hom (I : Finset A) :
-    EquivariantStructure.IsHom
-      ((𝒜.regLocusOrientationSheafEquivariantStructure k I).pullback
-        (ofHom (S.regLocusMap I)) (S.regLocusMap_regLocusAct I))
-      (𝒜'.regLocusOrientationSheafEquivariantStructure k I)
-      (S.regLocusOrientationIso k I).hom := by
-  rw [regLocusOrientationIso_def]
-  exact 𝒜'.isHom_regLocusOrientationPullbackIso_hom 𝒜 k _ _ (S.regLocusMap_regLocusAct I)
-
 end Ring
 
 section CommRing
@@ -130,21 +117,6 @@ theorem regZeroSetOrientationIso_def (I : Finset A) :
         (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph :=
   (rfl)
 
-/-- **The comparison of the orientation sheaves of the regular zero sets is equivariant**: from
-the pullback along `j_I : Z'_I → Z_I` of the restriction to `Z_I` of
-`regLocusOrientationSheafEquivariantStructure` of `𝒜` at `I` to the restriction to `Z'_I` of that
-of `𝒜'` at `I`. -/
-theorem isHom_regZeroSetOrientationIso_hom (I : Finset A) :
-    EquivariantStructure.IsHom
-      (((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict
-          (𝒜.regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I)).pullback
-        (ofHom (S.regZeroSetMap I)) (S.regZeroSetMap_restrictAction I))
-      ((𝒜'.regLocusOrientationSheafEquivariantStructure k I).restrict
-        (𝒜'.regZeroSet I) (𝒜'.mapsTo_regLocusAct_regZeroSet I))
-      (S.regZeroSetOrientationIso k I).hom := by
-  rw [regZeroSetOrientationIso_def]
-  exact 𝒜'.isHom_regZeroSetOrientationPullbackIso_hom 𝒜 k _ _ _ (S.regLocusMap_regLocusAct I)
-
 /-- **The twisted orientation sheaves of the regular zero sets of a shrinking.** The pullback
 along the open embedding `j_I : Z'_I → Z_I` of `regZeroSetMap` of the sheaf
 `o_(X_I^reg) ⊗ o_(E_I)^∨` of `𝒜` on `Z_I`, the twist of `regZeroSetOrientationSheaf` by
@@ -165,19 +137,6 @@ theorem regZeroSetTwistedOrientationIso_def (I : Finset A) :
         (S.ofHom_subtypeVal_comp_regLocusMap I)
         (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph :=
   (rfl)
-
-/-- **The comparison of the twisted orientation sheaves of the regular zero sets is
-equivariant**: from the pullback along `j_I : Z'_I → Z_I` of
-`regZeroSetOrientationEquivariantStructure` of `𝒜` at `I` to that of `𝒜'` at `I`. -/
-theorem isHom_regZeroSetTwistedOrientationIso_hom (I : Finset A) :
-    EquivariantStructure.IsHom
-      ((𝒜.regZeroSetOrientationEquivariantStructure k I).pullback
-        (ofHom (S.regZeroSetMap I)) (S.regZeroSetMap_restrictAction I))
-      (𝒜'.regZeroSetOrientationEquivariantStructure k I)
-      (S.regZeroSetTwistedOrientationIso k I).hom := by
-  rw [regZeroSetTwistedOrientationIso_def]
-  exact 𝒜'.isHom_regZeroSetTwistedOrientationPullbackIso_hom 𝒜 k _ _ _
-    (S.regLocusMap_regLocusAct I)
 
 end CommRing
 

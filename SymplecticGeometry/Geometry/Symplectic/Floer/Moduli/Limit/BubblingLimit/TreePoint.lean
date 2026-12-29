@@ -175,7 +175,7 @@ theorem eventually_treePoint_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i} {j j' 
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j' w')
     ((h.T i z).eventually_levelRescale_ne
-      (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hne hw hw')
+      (h.T i z).eventually_ε_ne_zero_of_isConvergentRoot hne hw hw')
 
 /-- **The points of the trees at distinct bubbling points of one level are eventually
 distinct.** For distinct bubbling points `z ≠ z'` of the level `i` of `B`, levels `j` of the tree
