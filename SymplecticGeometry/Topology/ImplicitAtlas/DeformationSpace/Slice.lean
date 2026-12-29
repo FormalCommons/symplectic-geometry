@@ -19,10 +19,9 @@ triples `(e, t, x) ∈ E_B × ℝ^B × X_J` with `t ≥ 0` vanishing off `I`, `s
 `α ∈ J`, and `ψ_SJ(x) ∈ X_S^reg` for `S = {α | t_α > 0}`.
 
 This file studies the open part `D⁺ ⊆ D_(I,J,B)` where `t_α > 0` for every `α ∈ I`
-(`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePos`, open by
-`TauCeti.ImplicitAtlasWithBoundary.isOpen_deformationSpacePos`). On `D⁺` the set `S` of positive
-indices is exactly `I`
-(`TauCeti.ImplicitAtlasWithBoundary.positiveIndices_eq_of_mem_deformationSpacePos`), so the
+(`TauCeti.ImplicitAtlas.Core.deformationSpacePos`, open by
+`TauCeti.ImplicitAtlas.Core.isOpen_deformationSpacePos`). On `D⁺` the set `S` of positive indices
+is exactly `I` (`TauCeti.ImplicitAtlas.Core.positiveIndices_eq_of_mem_deformationSpacePos`), so the
 conditions on `x` say that `s_(J ∖ I)(x) = 0` and `ψ_IJ(x) ∈ X_I^reg`: `x` lies in the slice
 `Y_IJ = regLocusSlice hIJ` of `X_J^reg` over `X_I^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.mem_regLocusSlice_of_mem_deformationSpacePos`; the
@@ -34,7 +33,7 @@ regularity condition is moved from `S` to `I` by
 
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePosHomeomorph`). The action of `Γ_B` on
 `D_(I,J,B)` (`TauCeti.ImplicitAtlas.Core.deformationAction`) preserves `D⁺`
-(`TauCeti.ImplicitAtlasWithBoundary.smul_mem_deformationSpacePos`), and the homeomorphism
+(`TauCeti.ImplicitAtlas.Core.smul_mem_deformationSpacePos`), and the homeomorphism
 intertwines it with the action of `Γ_B` that is trivial on `t`, given by the representations on
 `E_(B ∖ I)`, and given on `Y_IJ` through `Γ_B → Γ_J` by the action of `Γ_J` on `X_J^reg`
 (`TauCeti.ImplicitAtlasWithBoundary.deformationSpacePosHomeomorph_smul`).
@@ -42,6 +41,16 @@ intertwines it with the action of `Γ_B` that is trivial on `t`, given by the re
 This is the first step of the computation of the stalks of the virtual complexes on the slice
 `t|_I = 1` rather than, as Pardon does, by duality on `D_(I,J,B)` and the Künneth formula for the
 factor `ℝ_{>0}^I`.
+
+The definitions of `D⁺` and the lemmas that do not use the slice `Y_IJ` hold for any
+`TauCeti.ImplicitAtlas.Core`; the slice and the homeomorphism need an atlas with boundary.
+
+The inverse of the homeomorphism and the proofs about it adapt private declarations of Tau Ceti's
+`TauCeti/Topology/ImplicitAtlas/DeformationSpace/Chart.lean`, specialized to `S = I` and without
+a chart: `extendObstruction` adapts `chartInv`, `extendObstruction_mem_deformationSpace` adapts
+`chartInv_mem_deformationSpace`, and the fields `left_inv`, `right_inv` and `continuous_invFun`
+of `deformationSpacePosHomeomorph` adapt `chartInv_chartFwd`, `chartFwd_chartInv` and
+`continuousOn_chartInv`.
 
 ## References
 
@@ -77,20 +86,6 @@ theorem footprintMap_mem_regLocus_congr {S I J : Finset A} (hS : S ⊆ J) (hI : 
   subst h
   rfl
 
-end TauCeti.ImplicitAtlas.Core
-
-namespace TauCeti.ImplicitAtlasWithBoundary
-
-open ImplicitAtlas ImplicitAtlas.Core
-
-variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
-  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
-  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
-  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
-  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
-  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
-
 /-- The positive part `D⁺` of the deformation space `D_(I,J,B)`, for `I ⊆ J ⊆ B`: the points
 `(e, t, x)` with `t_α > 0` for every `α ∈ I`. -/
 def deformationSpacePos {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
@@ -116,12 +111,32 @@ theorem isOpen_deformationSpacePos {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J �
 of `I`. -/
 theorem positiveIndices_eq_of_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J}
     {hJB : J ⊆ B} {p : 𝒜.deformationSpace I hJB} (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) :
-    positiveIndices p.val.2.1 = I := by
-  ext α
-  refine ⟨fun h ↦ ?_, fun h ↦ mem_positiveIndices.2 ⟨_, hp ⟨α, h⟩⟩⟩
-  obtain ⟨hB, hpos⟩ := mem_positiveIndices.1 h
-  by_contra hI
-  exact hpos.ne' ((mem_deformationSpace.1 p.property).2.1 ⟨α, hB⟩ hI)
+    positiveIndices p.val.2.1 = I :=
+  (positiveIndices_subset (mem_deformationSpace.1 p.property).2.1).antisymm fun α h ↦
+    mem_positiveIndices.2 ⟨_, hp ⟨α, h⟩⟩
+
+/-- The action of `Γ_B` on `D_(I,J,B)` preserves the positive part `D⁺`, since it does not change
+the parameter `t`. -/
+theorem smul_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) {p : 𝒜.deformationSpace I hJB}
+    (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) : g • p ∈ 𝒜.deformationSpacePos hIJ hJB := by
+  simpa [deformationSpacePos, deformationSpace_smul_def] using hp
+
+end TauCeti.ImplicitAtlas.Core
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+open ImplicitAtlas ImplicitAtlas.Core
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+variable {𝒜}
 
 /-- The point `x` of a point `(e, t, x)` of `D⁺` lies in the slice `regLocusSlice hIJ` of
 `X_J^reg` over `X_I^reg`. -/
@@ -133,13 +148,6 @@ theorem mem_regLocusSlice_of_mem_deformationSpacePos {I J B : Finset A} {hIJ : I
   have hxI := mem_kuranishiZeroSet_of_mem_deformationSpace (Finset.Subset.refl I) p.property
   exact 𝒜.mem_regLocusSlice.2 ⟨hxI, (𝒜.footprintMap_mem_regLocus_congr hS hIJ hxS hxI
     (positiveIndices_eq_of_mem_deformationSpacePos hp)).1 hreg⟩
-
-/-- The action of `Γ_B` on `D_(I,J,B)` preserves the positive part `D⁺`, since it does not change
-the parameter `t`. -/
-theorem smul_mem_deformationSpacePos {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
-    (g : (α : B) → Γ α) {p : 𝒜.deformationSpace I hJB}
-    (hp : p ∈ 𝒜.deformationSpacePos hIJ hJB) : g • p ∈ 𝒜.deformationSpacePos hIJ hJB := by
-  simpa [deformationSpace_smul_def] using hp
 
 /-- The obstruction coordinate `e ∈ E_B` of the point of `D⁺` with coordinates `(t, e', x)`:
 `t_α⁻¹ s_α(x)` for `α ∈ I`, and `e'_α` for `α ∈ B ∖ I`. -/
