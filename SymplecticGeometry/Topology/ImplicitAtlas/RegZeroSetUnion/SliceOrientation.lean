@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Union
-import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
 # The twisted orientation sheaves on the slices of a union of atlases
@@ -29,17 +28,13 @@ Around the commutative squares of `RegZeroSetUnion/Basic.lean` for the inclusion
 and for the footprint maps, the inverse comparison at `J` followed by `j_W^*` of the isomorphism of
 the union is the isomorphism of `𝒜₁` followed by the inverse comparison at `I`.
 
-The proof unfolds the isomorphisms (`regZeroSetSliceOrientationIso_hom`,
-`regZeroSetInlTwistedOrientationIso_def`) and applies the general transport lemma
-`TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport`
-(`SymplecticGeometry.Topology.Sheaves.Pullback.Transport`). Its first hypothesis is the
-compatibility of the slice comparisons with the union,
-`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`. The
-orientation lines of `E_I`, `E_J` and `E_(J∖I)` and their splittings are the same for the union
-and for `𝒜₁`, so the second hypothesis holds with identity changes of the twisting lines. This
-follows `pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`
-(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation`), which does the
-same for a relabelling.
+Both are cases of the open embeddings of the summands of the general statement
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
+(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback`), as
+`regZeroSetInlTwistedOrientationIso` is `regZeroSetTwistedOrientationPullbackIso` along them.
+Its hypothesis is the compatibility of the untwisted slice comparisons with the union,
+`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`.
 
 ## References
 
@@ -53,7 +48,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopCat SymplecticGeometry MonoidalClosed
+open CategoryTheory TopCat SymplecticGeometry
 open scoped TensorProduct
 
 universe w
@@ -109,26 +104,14 @@ theorem pullback_map_regZeroSetInlTwistedOrientationIso_inv_comp_regZeroSetSlice
   have hΦ :=
     𝒜₁.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso
       𝒜₂ k h
-  rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, regZeroSetInlTwistedOrientationIso_def,
-    regZeroSetInlTwistedOrientationIso_def, regZeroSetTwistedOrientationPullbackIso_def,
-    regZeroSetTwistedOrientationPullbackIso_def, ← regZeroSetInlOrientationIso_def,
-    ← regZeroSetInlOrientationIso_def]
-  have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
+  rw [regZeroSetInlOrientationIso_def, regZeroSetInlOrientationIso_def] at hΦ
+  rw [regZeroSetInlTwistedOrientationIso_def, regZeroSetInlTwistedOrientationIso_def]
+  exact
+    𝒜₁.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso
+      (𝒜₁.union 𝒜₂) k h _ _ _ _ (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ I)
+      (𝒜₁.ofHom_subtypeVal_comp_regLocusInl 𝒜₂ J)
       (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInl 𝒜₂ h).symm
-      (𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h)
-      (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k J).symm (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I).symm
-      (𝟙 _) (𝟙 _) (𝟙 _) (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
-      (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
-      ((𝒜₁.union 𝒜₂).regZeroSetSliceNormalOrientationIso k h).hom
-      (𝒜₁.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
-      (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
-        CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
-  exact key
+      (𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h) hΦ
 
 /-- **The isomorphisms of the twisted orientation sheaves on the slices commute with the union,
 on the second summand.** The statement of
@@ -162,26 +145,14 @@ theorem pullback_map_regZeroSetInrTwistedOrientationIso_inv_comp_regZeroSetSlice
   have hΦ :=
     𝒜₁.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrOrientationIso
       𝒜₂ k h
-  rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, regZeroSetInrTwistedOrientationIso_def,
-    regZeroSetInrTwistedOrientationIso_def, regZeroSetTwistedOrientationPullbackIso_def,
-    regZeroSetTwistedOrientationPullbackIso_def, ← regZeroSetInrOrientationIso_def,
-    ← regZeroSetInrOrientationIso_def]
-  have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
+  rw [regZeroSetInrOrientationIso_def, regZeroSetInrOrientationIso_def] at hΦ
+  rw [regZeroSetInrTwistedOrientationIso_def, regZeroSetInrTwistedOrientationIso_def]
+  exact
+    𝒜₂.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso
+      (𝒜₁.union 𝒜₂) k h _ _ _ _ (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ I)
+      (𝒜₁.ofHom_subtypeVal_comp_regLocusInr 𝒜₂ J)
       (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInr 𝒜₂ h).symm
-      (𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h)
-      (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k J).symm (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I).symm
-      (𝟙 _) (𝟙 _) (𝟙 _) (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
-      (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
-      ((𝒜₁.union 𝒜₂).regZeroSetSliceNormalOrientationIso k h).hom
-      (𝒜₂.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
-      (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
-        CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
-  exact key
+      (𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h) hΦ
 
 
 end TauCeti.ImplicitAtlasWithBoundary

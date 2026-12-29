@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking
-import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
 # The twisted orientation sheaves on the slices of a shrinking
@@ -31,18 +30,14 @@ comparison at `I`. It has the form of the field
 `pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso` of
 `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData`.
 
-The proof unfolds the isomorphisms (`regZeroSetSliceOrientationIso_hom`,
-`regZeroSetTwistedOrientationIso_def`) and applies the general transport lemma
-`TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport`
-(`SymplecticGeometry.Topology.Sheaves.Pullback.Transport`). Its first hypothesis is the
-compatibility of the slice comparisons with the shrinking,
+It is the case of the open embeddings `regLocusMap` and `regZeroSetMap` of the general statement
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
+(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback`), as
+`regZeroSetTwistedOrientationIso` is `regZeroSetTwistedOrientationPullbackIso` along them. Its
+hypothesis is the compatibility of the untwisted slice comparisons with the shrinking,
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso`
-(`SliceNormalOrientation/Shrinking.lean`). The orientation lines of `E_I`, `E_J` and `E_(J∖I)`
-and their splittings are the same for `𝒜'` and `𝒜`, so the second hypothesis holds with identity
-changes of the twisting lines. The proof is that of
-`pullback_map_regZeroSetInlTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`
-(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.SliceOrientation`), which does the
-same for the summands of a union of atlases.
+(`SliceNormalOrientation/Shrinking.lean`).
 
 ## References
 
@@ -56,7 +51,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopCat SymplecticGeometry MonoidalClosed
+open CategoryTheory TopCat SymplecticGeometry
 open scoped TensorProduct
 
 universe w
@@ -112,26 +107,13 @@ theorem pullback_map_regZeroSetTwistedOrientationIso_inv_comp_regZeroSetSliceOri
         (S.regZeroSetTwistedOrientationIso k I).inv := by
   have hΦ := S.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso
     k h
-  rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
-    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, regZeroSetTwistedOrientationIso_def,
-    regZeroSetTwistedOrientationIso_def, regZeroSetTwistedOrientationPullbackIso_def,
-    regZeroSetTwistedOrientationPullbackIso_def, ← regZeroSetOrientationIso_def,
-    ← regZeroSetOrientationIso_def]
-  have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
+  rw [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def] at hΦ
+  rw [regZeroSetTwistedOrientationIso_def, regZeroSetTwistedOrientationIso_def]
+  exact
+    𝒜'.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso
+      𝒜 k h _ _ _ _ (S.ofHom_subtypeVal_comp_regLocusMap I) (S.ofHom_subtypeVal_comp_regLocusMap J)
       (S.ofHom_subtypeVal_comp_regZeroSetMap h).symm
-      (S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
-      (S.regZeroSetOrientationIso k J).symm (S.regZeroSetOrientationIso k I).symm
-      (𝟙 _) (𝟙 _) (𝟙 _) (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
-      (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
-      (𝒜.regZeroSetSliceNormalOrientationIso k h).hom
-      (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
-      (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
-        CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
-  exact key
+      (S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h) hΦ
 
 end TauCeti.ImplicitAtlasWithBoundary.Shrinking
 

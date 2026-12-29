@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
+import SymplecticGeometry.Topology.Sheaves.Pullback.Transport
 
 /-!
 # The orientation sheaves of the regular zero sets along an equivariant local homeomorphism
@@ -40,6 +41,20 @@ of `𝒜'`:
   twisted sheaves, along `ψ`: the twist by `k ⊗ o(E_I)`, which is the same for both atlases, moved
   past the pullback (`TopCat.Sheaf.pullbackSheafComposeIso`), followed by the isomorphism above
   inside the twist; its equivariance is `isHom_regZeroSetTwistedOrientationPullbackIso_hom`.
+
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
+says that the last comparisons, at `I ⊆ J`, commute with the isomorphisms
+`regZeroSetSliceOrientationIso` of the twisted sheaves on the slices, given a map of the regular
+zeros of the slices that fits with `ψ_J` and with the footprint maps, and given the same for the
+untwisted slice comparisons `regZeroSetSliceNormalOrientationIso` and
+`regZeroSetOrientationPullbackIso`. It applies the transport lemma
+`TopCat.Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport`
+(`SymplecticGeometry.Topology.Sheaves.Pullback.Transport`) with identity changes of the twisting
+lines, as
+`pullback_map_regZeroSetRelabelTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`
+(`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.SliceOrientation`) does with the
+changes of lines of a relabelling.
 
 The open embeddings of the regular loci of a summand into those of a union of atlases
 (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Orientation`) and of a shrinking into
@@ -245,6 +260,98 @@ theorem isHom_regZeroSetTwistedOrientationPullbackIso_hom (hφ : IsLocalHomeomor
   rw [regZeroSetOrientationEquivariantStructure_def, regZeroSetOrientationEquivariantStructure_def,
     regZeroSetTwistedOrientationPullbackIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
   exact hT.comp hR
+
+/-! ### The twisted sheaves on the slices -/
+
+/-- **The isomorphisms of the twisted orientation sheaves on the slices commute with the
+comparisons along local homeomorphisms.** For finite `I ⊆ J`, let `φ_I`, `φ_J` be local
+homeomorphisms of the regular loci of `𝒜'` and `𝒜` at `I` and `J`, between models of equal
+dimensions (`hI`, `hJ`), and `ψ_I`, `ψ_J` maps of the regular zero sets over them (`hψI`,
+`hψJ`). Let `W'` and `W` be the regular zeros of the slices of `𝒜'` and `𝒜`, `w`, `w'` their
+inclusions in the regular zero sets at `J`, `ψ`, `ψ'` their footprint maps, and `g : W' → W` a map
+with `w ∘ g = ψ_J ∘ w'` (`hw`) and `ψ ∘ g = ψ_I ∘ ψ'` (`hfp`). Write `R_I`, `R_J` for the
+comparisons `regZeroSetTwistedOrientationPullbackIso` along `ψ_I`, `ψ_J`. Suppose that the slice
+comparisons `regZeroSetSliceNormalOrientationIso` of `𝒜'` and `𝒜` correspond under `g` and the
+comparisons `regZeroSetOrientationPullbackIso` along `ψ_I`, `ψ_J` (`hΦ`). Then two morphisms from
+`w'^*` of the twisted sheaf of `𝒜'` at `J` to `ψ'^* ψ_I^*` of the twisted sheaf of `𝒜` at `I`
+agree:
+
+* `w'^*` of the inverse of `R_J`, then the identification `w'^* ψ_J^* ≅ g^* w^*` of
+  `TopCat.Sheaf.pullbackCompIsoOfComm` for the square `hw`, then `g^*` of
+  `regZeroSetSliceOrientationIso` of `𝒜`, then the identification `g^* ψ^* ≅ ψ'^* ψ_I^*` for the
+  square `hfp`;
+* `regZeroSetSliceOrientationIso` of `𝒜'`, then `ψ'^*` of the inverse of `R_I`. -/
+theorem pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso
+    {I J : Finset A} (h : I ⊆ J) (hI : 𝒜'.regLocusDim I = 𝒜.regLocusDim I)
+    (hJ : 𝒜'.regLocusDim J = 𝒜.regLocusDim J) {φI : C(𝒜'.regLocus I, 𝒜.regLocus I)}
+    (hφI : IsLocalHomeomorph φI) {φJ : C(𝒜'.regLocus J, 𝒜.regLocus J)}
+    (hφJ : IsLocalHomeomorph φJ) {ψI : C(𝒜'.regZeroSet I, 𝒜.regZeroSet I)}
+    {ψJ : C(𝒜'.regZeroSet J, 𝒜.regZeroSet J)}
+    (hψI : ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet I)) ≫ ofHom φI =
+      ofHom ψI ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hψJ : ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSet J)) ≫ ofHom φJ =
+      ofHom ψJ ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet J)))
+    {g : C(𝒜'.regZeroSetSlice h, 𝒜.regZeroSetSlice h)}
+    (hw : ofHom g ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)) ≫ ofHom ψJ)
+    (hfp : ofHom g ≫ ofHom (𝒜.regZeroSetSliceFootprint h) =
+      ofHom (𝒜'.regZeroSetSliceFootprint h) ≫ ofHom ψI)
+    (hΦ : (Sheaf.pullback (ModuleCat.{w} k) (ofHom g)).map
+          (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
+        (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hfp).hom.app
+          (𝒜.regZeroSetOrientationSheaf k I) ≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
+          (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI).hom =
+      (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+          (ofHom g)).hom.app
+          ((Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+            (𝒜.regZeroSetOrientationSheaf k J)) ≫
+        (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hw).hom.app
+              (𝒜.regZeroSetOrientationSheaf k J) ≫
+            (Sheaf.pullback (ModuleCat.{w} k)
+              (ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)))).map
+              (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hJ hψJ hφJ).hom) ≫
+        (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom) :
+    (Sheaf.pullback (ModuleCat.{w} k)
+        (ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)))).map
+        (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k hJ hψJ hφJ).inv ≫
+      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hw).inv.app
+        ((sheafCompose _
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : J) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k J)) ≫
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom g)).map
+        (𝒜.regZeroSetSliceOrientationIso k h).hom ≫
+      (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) hfp).hom.app
+        ((sheafCompose _
+            (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)) =
+    (𝒜'.regZeroSetSliceOrientationIso k h).hom ≫
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜'.regZeroSetSliceFootprint h))).map
+        (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k hI hψI hφI).inv := by
+  rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
+    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
+    Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
+    regZeroSetTwistedOrientationPullbackIso_def, regZeroSetTwistedOrientationPullbackIso_def]
+  -- the orientation lines of `E_I`, `E_J`, `E_(J∖I)` and their splitting are the same for both
+  -- atlases, so the changes of twisting lines are identities
+  have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport hw hfp
+      (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hJ hψJ hφJ).symm
+      (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI).symm
+      (𝟙 _) (𝟙 _) (𝟙 _)
+      (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
+      (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
+      (𝒜.regZeroSetSliceNormalOrientationIso k h).hom
+      (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom
+      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
+      (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
+        CategoryTheory.Functor.map_id])
+  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
+    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
+  exact key
 
 end CommRing
 
