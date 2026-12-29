@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Ihom
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.CycleCrossHomology
-import SymplecticGeometry.CategoryTheory.Monoidal.Closed.InternalCurrying
+import TauCeti.CategoryTheory.Monoidal.Closed.Unit
 
 /-!
 # The cross product with the orientation line on `𝓗⁰` of relative cones
@@ -162,16 +162,16 @@ def relativeConeOrientationLineCross :
 /-- **The components of `SymplecticGeometry.relativeConeOrientationLineCross`**: at `K`, the sign
 `(-1)^(dim F · p)` times `H⁰` of the cross product with the relative cycle
 `SymplecticGeometry.orientationCycle` on relative cones, followed by the map `X ⟶ Hom_k(L, X)`
-that `MonoidalClosed.unitNatIso` and precomposition with the coordinate
+that `MonoidalClosed.unitIsoSelf` and precomposition with the coordinate
 `TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give. -/
 theorem relativeConeOrientationLineCross_app (K : (Compacts (TopCat.of M))ᵒᵖ) :
     (relativeConeOrientationLineCross k F N p).app K = ((-1 : ℤ) ^ (finrank ℝ F * p)) •
       (homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
           (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
           (orientationCycle_comp_d k F)).app K) 0 ≫
-        unitNatIso.hom.app (HomologicalComplex.homology (((TopCat.KPresheaf.pullback
+        (unitIsoSelf (X := HomologicalComplex.homology (((TopCat.KPresheaf.pullback
             (zeroSectionProd F M)).obj (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
-              (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).obj K) 0) ≫
+              (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).obj K) 0)).inv ≫
           (pre (baseChangeOrientationModuleIsoUnit F k).hom).app _) :=
   (rfl)
 
@@ -188,7 +188,7 @@ theorem relativeConeOrientationLineCross_app_apply (K : (Compacts (TopCat.of M))
         (homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
           (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
           (orientationCycle_comp_d k F)).app K) 0).hom u := by
-  rw [relativeConeOrientationLineCross_app, unitNatIso_hom_app, curry_pre_app, ModuleCat.hom_zsmul,
+  rw [relativeConeOrientationLineCross_app, unitIsoSelf_inv, curry_pre_app, ModuleCat.hom_zsmul,
     LinearMap.smul_apply, ModuleCat.hom_comp, LinearMap.comp_apply, ← Int.cast_smul_eq_zsmul k,
     ModuleCat.ihom_hom_smul_apply, ModuleCat.monoidalClosed_curry,
     mul_comm (baseChangeOrientationModuleEquivSelf F k l), mul_smul, ← Int.cast_pow]
