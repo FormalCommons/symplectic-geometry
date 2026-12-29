@@ -37,6 +37,8 @@ the choice does not matter.
   interior the points of `Y` outside `B`, gives the same sheaf. This is
   `SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq` together with
   `TauCeti.IsManifoldBoundaryPair.interior_chartedSpace`.
+* `TauCeti.IsManifoldBoundaryPair.orientationSheaf_hom_ext`: a morphism of sheaves into
+  `h.orientationSheaf k` is determined by its maps on the stalks at the points of `Y` outside `B`.
 * `TauCeti.IsManifoldBoundaryPair.orientationSheafBoundaryIso k h`: the isomorphism from the
   inverse image of `h.orientationSheaf k` along the inclusion `B → Y` to the orientation sheaf
   `h.boundary.orientationSheaf k` of `B`. For `n ≥ 1`, where the functional
@@ -125,6 +127,19 @@ theorem orientationSheaf_eq_of_finrank_eq_of_interior_eq (h : IsManifoldBoundary
   refine SymplecticGeometry.orientationSheaf_eq_of_finrank_eq_of_interior_eq k _ I ?_
     (h.interior_chartedSpace.trans hI.symm)
   rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+
+/-- Two morphisms of sheaves into the orientation sheaf of a Hausdorff manifold with boundary
+`(Y, B)` are equal if their maps on the stalks at the points of `Y` outside `B` are equal: the
+stalks at the points of `B` need not be compared. -/
+theorem orientationSheaf_hom_ext (h : IsManifoldBoundaryPair Y B n)
+    {F : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of Y)} {φ ψ : F ⟶ h.orientationSheaf k}
+    (hφψ : ∀ y : Y, (y : X) ∉ B →
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map φ.hom =
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) y).map ψ.hom) :
+    φ = ψ := by
+  let := h.chartedSpace
+  exact SymplecticGeometry.orientationSheaf_hom_ext k Y _ fun y ↦
+    hφψ y (h.interior_chartedSpace.subset y.property)
 
 section Boundary
 

@@ -52,7 +52,17 @@ in `SphereComponentPoints.lean`; this file treats the levels of the trees `S`:
   the two charts (`SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ`), and a bubbling
   point and a point of the root level are distinct points of the Riemann sphere. The map
   `S.g ν a` is injective, so distinct points of the Riemann sphere give distinct points of the
-  component.
+  component;
+* these points are eventually not special points of the component, provided no child of the
+  component is placed at the same level and point. A special point is the node toward the parent
+  or a node toward a child (`TrajectoryDomain.mem_marking_specialPoints_iff`;
+  `SphereComponentLimits.eventually_g_notMem_specialPoints`, in `SphereComponentPoints.lean`, turns
+  this into two conditions). The node toward the parent is treated by the second point above.
+  The node toward a child, read through `S.g ν a`, has a place in the tree of the component
+  (`BubbleLevelTree.IsChildPlace`): it tends to `∞`, to a point of `ℂ` at which no tree is
+  hung, or to a bubbling point of either chart, all other points than the limit of our points; or
+  it is placed in the same tree, and then it is eventually not our point
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale`).
 
 ## Main results
 
@@ -68,6 +78,10 @@ in `SphereComponentPoints.lean`; this file treats the levels of the trees `S`:
 * `SphereComponentLimits.eventually_prodMk_val_f_g_coe_levelRescale_ne_coe` and
   `SphereComponentLimits.eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe`: the points
   of the trees are eventually distinct from those of the root level.
+* `SphereComponentLimits.eventually_g_coe_levelRescale_notMem_specialPoints` and
+  `SphereComponentLimits.eventually_g_invChart_symm_levelRescale_notMem_specialPoints`: the points
+  of the trees, at a point of a level where no child is placed, are eventually not special points
+  of the component.
 
 ## References
 
@@ -247,6 +261,155 @@ theorem eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe {a a' : Fin 
     subst e
     exact hw' (inv_ne_zero hz0) (by rwa [inv_inv, ContinuousLinearEquiv.apply_symm_apply])
   · exact .inl h
+
+/-! ### The points of the trees are eventually not special points -/
+
+variable {a : Fin S.k} {uA uB : ℕ → ℝ × ℝ → M}
+  {s₀A : (S.L a).affine.bubblingZ → ℕ → ℝ × ℝ} {ε₀A : (S.L a).affine.bubblingZ → ℕ → ℝ}
+  {mA : (S.L a).affine.bubblingZ → ℝ}
+  {s₀B : (S.L a).atInfty.bubblingZ → ℕ → ℝ × ℝ} {ε₀B : (S.L a).atInfty.bubblingZ → ℕ → ℝ}
+  {mB : (S.L a).atInfty.bubblingZ → ℝ}
+  {SA : (z : (S.L a).affine.bubblingZ) →
+    SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (IsConvergentRoot z.val) (s₀A z) (ε₀A z) z.val
+      (mA z)}
+  {fA : ∀ z, (SA z).ι → (S.S a).ι}
+  {SB : (z : (S.L a).atInfty.bubblingZ) →
+    SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (IsConvergentRoot z.val) (s₀B z) (ε₀B z) z.val
+      (mB z)}
+  {fB : ∀ z, (SB z).ι → (S.S a).ι}
+
+/-- **The points of a tree at a bubbling point of the affine chart are eventually not special
+points.** Let trees of levels `SA z` and `SB z` at the bubbling points of the two charts of the
+limit `S.L a` be mapped into the tree `S.S a` by `fA z` and `fB z`, the root of each `SA z` going
+to a child of the root of `S.S a` found at `z`, and let every child `b` of `a` have its place in
+`S.S a` for these trees (`BubbleLevelTree.IsChildPlace`, along the whole sequence), as in
+`SphereBubbleTreeLimit.IsChildPlacement` and `SphereComponentLimits.isChildPlacement`.
+
+For a bubbling point `z` of the affine chart, a level `j` of `SA z` and a point `w` that is not a
+bubbling point of `j`, suppose that no child `b` of `a` is placed in `SA z` by the first case of
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` at `j` with limit `w`: it is never the
+case that the nodes of `b` on `S.f ν a`, read through `S.g ν a`, tend to `z`, their readings at `j`
+tend to `w`, and the value at `∞` of the limit of `b` is that of the sphere of `fA z j` at `w`.
+Then eventually the point of `S.f ν a` at the rescaling of `w` at `j` is not a special point of
+`S.f ν a`. -/
+theorem eventually_g_coe_levelRescale_notMem_specialPoints
+    (hrA : ∀ z, (S.S a).parent (fA z (SA z).root) = Option.some (S.S a).root)
+    (hwA : ∀ z, (S.S a).w (fA z (SA z).root) = z.val)
+    (hC : ∀ b : {b // S.p b = Option.some a}, (S.S a).IsChildPlace (S.u a) SA fA SB fB id
+      (fun ν ↦ (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)))
+      ((S.L b.val).w₀ ∞))
+    (z : (S.L a).affine.bubblingZ) (j : (SA z).ι) {w : ℝ × ℝ} (hw : w ∉ (SA z).Z j)
+    (hne : ∀ b : {b // S.p b = Option.some a},
+      ¬ (Tendsto (fun ν ↦ (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)))
+          atTop (𝓝 (equivRealProdCLM.symm z.val : OnePoint ℂ)) ∧
+        Tendsto (fun ν ↦ (SA z).levelCoord j ν (equivRealProdCLM (OnePoint.affineChart
+          ((S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val))))))
+          atTop (𝓝 w) ∧
+        (S.L b.val).w₀ ∞ = S.u a (fA z j) (equivRealProdCLM.symm w))) :
+    ∀ᶠ ν in atTop, S.g ν a (equivRealProdCLM.symm ((SA z).levelRescale j ν w)) ∉
+      (y ν).domain.marking.specialPoints (S.f ν a) := by
+  -- The points tend to `z`, read in the affine chart.
+  have hx : Tendsto (fun ν ↦ (equivRealProdCLM.symm ((SA z).levelRescale j ν w) : OnePoint ℂ))
+      atTop (𝓝 (equivRealProdCLM.symm z.val : OnePoint ℂ)) :=
+    (OnePoint.continuous_coe.comp equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+      ((SA z).tendsto_levelRescale_of_isConvergentRoot j w)
+  have hsep {q : ℕ → OnePoint ℂ} {l : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 l))
+      (hl : l ≠ (equivRealProdCLM.symm z.val : OnePoint ℂ)) :
+      ∀ᶠ ν in atTop, q ν ≠ (equivRealProdCLM.symm ((SA z).levelRescale j ν w) : OnePoint ℂ) :=
+    (hq.prodMk_nhds hx).eventually ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hl)
+  refine S.eventually_g_notMem_specialPoints
+    (.of_forall fun ν ↦ S.g_coe_ne_flagPoint_parentDart ν a _) fun b ↦ ?_
+  rcases BubbleLevelTree.isChildPlace_iff.1 (hC b) with
+    h | ⟨q, hqT, hq, -⟩ | ⟨z', hz', hL⟩ | ⟨z', hz', -, -⟩
+  · -- The nodes tend to `∞`.
+    exact hsep h (OnePoint.infty_ne_coe _)
+  · -- The nodes tend to a point `q` at which no child of the root is found, so not to `z`.
+    refine hsep hq fun e ↦ hqT _ (hrA z) ?_
+    rw [hwA z, OnePoint.coe_injective e, ContinuousLinearEquiv.apply_symm_apply]
+  · by_cases hzz : z' = z
+    · -- The nodes are placed in the tree at `z` itself.
+      subst hzz
+      exact (hL.eventually_ne_levelRescale
+        (fun i ↦ ((SA z').prop i).eventually_pos.mono fun _ h ↦ h.ne') hw
+        fun h ↦ hne b ⟨hz', h⟩).mono fun ν h e ↦ h (by
+          rw [e, OnePoint.affineChart_coe, ContinuousLinearEquiv.apply_symm_apply])
+    · -- The nodes tend to another bubbling point of the affine chart.
+      exact hsep hz' fun e ↦
+        hzz (Subtype.ext (equivRealProdCLM.symm.injective (OnePoint.coe_injective e)))
+  · -- The nodes tend to a bubbling point of the chart at `∞`.
+    exact hsep hz' fun e ↦
+      SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ z.property z'.property e.symm
+
+/-- **The points of a tree at a bubbling point of the chart at `∞` are eventually not special
+points.** Let trees of levels `SA z` and `SB z` at the bubbling points of the two charts of the
+limit `S.L a` be mapped into the tree `S.S a` by `fA z` and `fB z`, the root of each `SB z` going
+to a child of the root of `S.S a` found at the point `1 / z` of the affine chart, and let every
+child `b` of `a` have its place in `S.S a` for these trees (`BubbleLevelTree.IsChildPlace`, along
+the whole sequence), as in `SphereBubbleTreeLimit.IsChildPlacement` and
+`SphereComponentLimits.isChildPlacement`.
+
+For a bubbling point `z` of the chart at `∞`, a level `j` of `SB z` and a point `w` that is not a
+bubbling point of `j`, suppose that no child `b` of `a` is placed in `SB z` by the first case of
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit` at `j` with limit `w`: it is never the
+case that the nodes of `b` on `S.f ν a`, read through `S.g ν a`, tend to `invChart.symm z`, their
+readings in the chart at `∞` at `j` tend to `w`, and the value at `∞` of the limit of `b` is that
+of the sphere of `fB z j` at `w`. Then eventually the point of `S.f ν a` at the rescaling of `w`
+at `j`, in the chart at `∞`, is not a special point of `S.f ν a`. -/
+theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
+    (hrB : ∀ z, (S.S a).parent (fB z (SB z).root) = Option.some (S.S a).root)
+    (hwB : ∀ z, (S.S a).w (fB z (SB z).root) = equivRealProdCLM (equivRealProdCLM.symm z.val)⁻¹)
+    (hC : ∀ b : {b // S.p b = Option.some a}, (S.S a).IsChildPlace (S.u a) SA fA SB fB id
+      (fun ν ↦ (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)))
+      ((S.L b.val).w₀ ∞))
+    (z : (S.L a).atInfty.bubblingZ) (j : (SB z).ι) {w : ℝ × ℝ} (hw : w ∉ (SB z).Z j)
+    (hne : ∀ b : {b // S.p b = Option.some a},
+      ¬ (Tendsto (fun ν ↦ (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)))
+          atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) ∧
+        Tendsto (fun ν ↦ (SB z).levelCoord j ν (equivRealProdCLM (invChart
+          ((S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val))))))
+          atTop (𝓝 w) ∧
+        (S.L b.val).w₀ ∞ = S.u a (fB z j) (equivRealProdCLM.symm w))) :
+    ∀ᶠ ν in atTop, S.g ν a (invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale j ν w))) ∉
+      (y ν).domain.marking.specialPoints (S.f ν a) := by
+  have hz0 := SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ
+    (S.zero_notMem_atInfty_Z a) z.property
+  -- The points tend to `z`, read in the chart at `∞`, that is to the point `1 / z` of `ℂ`.
+  have hx : Tendsto (fun ν ↦ invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale j ν w)))
+      atTop (𝓝 (invChart.symm (equivRealProdCLM.symm z.val))) :=
+    (OnePoint.isOpenEmbedding_invChart_symm.continuous.comp
+      equivRealProdCLM.symm.continuous).continuousAt.tendsto.comp
+      ((SB z).tendsto_levelRescale_of_isConvergentRoot j w)
+  have hsep {q : ℕ → OnePoint ℂ} {l : OnePoint ℂ} (hq : Tendsto q atTop (𝓝 l))
+      (hl : l ≠ invChart.symm (equivRealProdCLM.symm z.val)) :
+      ∀ᶠ ν in atTop, q ν ≠ invChart.symm (equivRealProdCLM.symm ((SB z).levelRescale j ν w)) :=
+    (hq.prodMk_nhds hx).eventually ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hl)
+  refine S.eventually_g_notMem_specialPoints
+    (S.eventually_g_invChart_symm_levelRescale_ne_flagPoint_parentDart a z.property (SB z) j w)
+    fun b ↦ ?_
+  rcases BubbleLevelTree.isChildPlace_iff.1 (hC b) with
+    h | ⟨q, hqT, hq, -⟩ | ⟨z', hz', -⟩ | ⟨z', hz', hL, -⟩
+  · -- The nodes tend to `∞`, which is not `1 / z`.
+    refine hsep h fun e ↦ ?_
+    rw [OnePoint.invChart_symm_of_ne_zero hz0] at e
+    exact OnePoint.infty_ne_coe _ e
+  · -- The nodes tend to a point `q` at which no child of the root is found, so not to `1 / z`.
+    refine hsep hq fun e ↦ hqT _ (hrB z) ?_
+    rw [OnePoint.invChart_symm_of_ne_zero hz0] at e
+    rw [hwB z, OnePoint.coe_injective e]
+  · -- The nodes tend to a bubbling point of the affine chart.
+    exact hsep hz'
+      (SphereBubbleTreeLimit.coe_ne_invChart_symm_of_mem_bubblingZ z'.property z.property)
+  · by_cases hzz : z' = z
+    · -- The nodes are placed in the tree at `z` itself.
+      subst hzz
+      exact (hL.eventually_ne_levelRescale
+        (fun i ↦ ((SB z').prop i).eventually_pos.mono fun _ h ↦ h.ne') hw
+        fun h ↦ hne b ⟨hz', h⟩).mono fun ν h e ↦ h (by
+          rw [e, invChart.right_inv (by rw [OnePoint.invChart_target]; trivial),
+            ContinuousLinearEquiv.apply_symm_apply])
+    · -- The nodes tend to another bubbling point of the chart at `∞`.
+      exact hsep hz' fun e ↦ hzz (Subtype.ext (equivRealProdCLM.symm.injective
+        (OnePoint.isOpenEmbedding_invChart_symm.injective e)))
 
 end SymplecticGeometry.Floer.Trajectory.SphereComponentLimits
 

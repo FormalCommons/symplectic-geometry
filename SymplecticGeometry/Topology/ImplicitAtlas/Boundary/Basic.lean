@@ -14,6 +14,7 @@ Tau Ceti views an implicit atlas `𝒜` (`TauCeti.ImplicitAtlas`) as an implicit
 boundary, `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary` (Pardon, Definition 3.2.1), with
 the same core (`TauCeti.ImplicitAtlas.toCore_toImplicitAtlasWithBoundary`). This file states the
 consequences for the data that the core determines, so that other files rewrite these directly.
+It also gives the extensionality lemma for implicit atlases with boundary.
 
 ## Main results
 
@@ -25,6 +26,8 @@ consequences for the data that the core determines, so that other files rewrite 
 * `TauCeti.ImplicitAtlasWithBoundary.regLocus_toImplicitAtlasWithBoundary_boundaryAtlas`: the
   regular locus at `I` of the boundary atlas (Pardon, Definition 3.2.3), seen as an implicit atlas
   with empty boundary, is the set of points of `∂X_I` in `X_I^reg`.
+* `TauCeti.ImplicitAtlasWithBoundary.ext`: an implicit atlas with boundary is determined by its
+  core and its boundaries `∂X_I`.
 
 ## References
 
@@ -80,6 +83,18 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+/-- Two implicit atlases with boundary are equal when they have the same core and the same
+boundaries. -/
+@[ext]
+theorem ext {𝒜₁ 𝒜₂ : ImplicitAtlasWithBoundary Γ E ρ T act X bd d}
+    (h : 𝒜₁.toCore = 𝒜₂.toCore) (hb : ∀ I, 𝒜₁.boundary I = 𝒜₂.boundary I) : 𝒜₁ = 𝒜₂ := by
+  obtain ⟨C₁, b₁⟩ := 𝒜₁
+  obtain ⟨C₂, b₂⟩ := 𝒜₂
+  dsimp only at h hb
+  subst h
+  obtain rfl := funext hb
+  rfl
 
 /-- The regular locus at `I` of the boundary atlas, seen as an implicit atlas with boundary, is
 the set of points of `∂T_I` that lie in the regular locus `X_I^reg` of `𝒜`. -/

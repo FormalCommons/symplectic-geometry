@@ -26,11 +26,32 @@ the sheaf of locally constant functions on `U` to `F`, through a trivialization 
 In both, the stalks of the restriction of `F` to `U` are those of `F`
 (`TopologicalSpace.Opens.sheafRestrictStalkIso`).
 
+When such local generators are given on the members of an open cover and agree on the overlaps,
+they glue, by the sheaf condition (Mathlib's `TopCat.Sheaf.existsUnique_gluing'`), to a global
+section that freely generates every stalk, and so trivialize `F` on all of `X`.
+
+## Main definitions
+
+* `TopCat.Sheaf.constantSheafIsoOfIsCompatible`: local generators over an open cover that agree
+  on the overlaps give an isomorphism from the constant sheaf with value `k` to `F`.
+
 ## Main results
 
 * `TopCat.Sheaf.isLocallyConstantIn_iff_forall_exists_bijective_smul_germ`: `F` is locally
   constant with value `k` if and only if every point has an open neighbourhood `U` with a
   section over `U` that freely generates the stalks at the points of `U`.
+* `TopCat.Sheaf.exists_map_eq_and_bijective_smul_germ_of_isCompatible`: local generators over an
+  open cover that agree on the overlaps glue to a global section that freely generates every
+  stalk.
+* `TopCat.Sheaf.constantSheafIsoOfIsCompatible_eq`: that isomorphism is
+  `constantSheafIsoOfBijective` for any global section that restricts to each `s i`.
+* `TopCat.Sheaf.constantSheafIsoOfIsCompatible_hom_hom_app_toSheafify_app`: over an open `V`
+  contained in a member `U i` of the cover, that isomorphism sends the class of `c` to
+  `c • s i|_V`.
+
+## References
+
+* [R. Hartshorne, *Algebraic Geometry*, Section II.1][Hartshorne1977]
 -/
 
 public section
@@ -96,6 +117,73 @@ theorem isLocallyConstantIn_iff_forall_exists_bijective_smul_germ
         fun z ↦ (bijective_smul_germ_sheafRestrict_iff F U _ z).2 ?_).symm⟩⟩
     rw [Presheaf.germ_res_apply]
     exact hs z z.property
+
+section Gluing
+
+variable {F : X.Sheaf (ModuleCat.{u} k)} {ι : Type*} {U : ι → Opens X}
+  {s : ∀ i, F.presheaf.obj (op (U i))}
+
+/-- Sections `s i` of a sheaf of `k`-modules over the members `U i` of an open cover of `X`, which
+agree on the overlaps `U i ⊓ U j` and each of which freely generates the stalks at the points of
+`U i`, glue to a global section `t` that restricts to `s i` on each `U i` and freely generates
+every stalk: `c ↦ c • tₓ` is a bijection from `k` onto `Fₓ` for every `x`. -/
+theorem exists_map_eq_and_bijective_smul_germ_of_isCompatible (hU : iSup U = ⊤)
+    (hs : Presheaf.IsCompatible F.presheaf U s)
+    (hgen : ∀ i x (hx : x ∈ U i),
+      Function.Bijective fun c : k ↦ c • F.presheaf.germ (U i) x hx (s i)) :
+    ∃ t : F.presheaf.obj (op ⊤), (∀ i, F.presheaf.map (homOfLE le_top).op t = s i) ∧
+      ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial t := by
+  obtain ⟨t, ht, -⟩ := F.existsUnique_gluing' U ⊤ (fun _ ↦ homOfLE le_top) hU.ge s hs
+  refine ⟨t, ht, fun x ↦ ?_⟩
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (hU.ge (Set.mem_univ x))
+  -- the germ of `t` at `x` is that of its restriction `s i` to `U i`
+  rw [← Presheaf.germ_res_apply F.presheaf (homOfLE le_top) x hi, ht i]
+  exact hgen i x hi
+
+/-- Sections `s i` of a sheaf of `k`-modules `F` over the members `U i` of an open cover of `X`,
+which agree on the overlaps and each of which freely generates the stalks at the points of `U i`,
+trivialize `F`: it is isomorphic to the constant sheaf with value `k`. The isomorphism sends the
+class of `c` over an open `V ⊆ U i` to `c • s i|_V`
+(`constantSheafIsoOfIsCompatible_hom_hom_app_toSheafify_app`). -/
+def constantSheafIsoOfIsCompatible (hU : iSup U = ⊤) (hs : Presheaf.IsCompatible F.presheaf U s)
+    (hgen : ∀ i x (hx : x ∈ U i),
+      Function.Bijective fun c : k ↦ c • F.presheaf.germ (U i) x hx (s i)) :
+    (constantSheaf (Opens.grothendieckTopology X) (ModuleCat.{u} k)).obj (ModuleCat.of k k) ≅ F :=
+  constantSheafIsoOfBijective
+    (exists_map_eq_and_bijective_smul_germ_of_isCompatible hU hs hgen).choose_spec.2
+
+/-- The isomorphism `constantSheafIsoOfIsCompatible` is the trivialization
+`constantSheafIsoOfBijective` by any global section `t` that restricts to `s i` on each `U i`: by
+the uniqueness of gluing, `t` is the section that the definition glues. -/
+theorem constantSheafIsoOfIsCompatible_eq (hU : iSup U = ⊤)
+    (hs : Presheaf.IsCompatible F.presheaf U s)
+    (hgen : ∀ i x (hx : x ∈ U i),
+      Function.Bijective fun c : k ↦ c • F.presheaf.germ (U i) x hx (s i))
+    {t : F.presheaf.obj (op ⊤)} (ht : ∀ i, F.presheaf.map (homOfLE le_top).op t = s i)
+    (htgen : ∀ x : X, Function.Bijective fun c : k ↦ c • F.presheaf.germ ⊤ x _root_.trivial t) :
+    constantSheafIsoOfIsCompatible hU hs hgen = constantSheafIsoOfBijective htgen := by
+  have h := (exists_map_eq_and_bijective_smul_germ_of_isCompatible hU hs hgen).choose_spec
+  obtain rfl : t = _ :=
+    (F.existsUnique_gluing' U ⊤ (fun _ ↦ homOfLE le_top) hU.ge s hs).unique ht h.1
+  -- after the substitution the two sides are the body of the definition
+  rfl
+
+/-- Over an open `V` contained in `U i`, the isomorphism `constantSheafIsoOfIsCompatible` sends
+the class of `c` to `c • s i|_V`. -/
+theorem constantSheafIsoOfIsCompatible_hom_hom_app_toSheafify_app (hU : iSup U = ⊤)
+    (hs : Presheaf.IsCompatible F.presheaf U s)
+    (hgen : ∀ i x (hx : x ∈ U i),
+      Function.Bijective fun c : k ↦ c • F.presheaf.germ (U i) x hx (s i))
+    {i : ι} {V : Opens X} (hV : V ≤ U i) (c : k) :
+    (constantSheafIsoOfIsCompatible hU hs hgen).hom.hom.app (op V)
+        ((toSheafify (Opens.grothendieckTopology X)
+          ((Functor.const _).obj (ModuleCat.of k k))).app (op V) c) =
+      c • F.presheaf.map (homOfLE hV).op (s i) := by
+  have ht := (exists_map_eq_and_bijective_smul_germ_of_isCompatible hU hs hgen).choose_spec.1 i
+  rw [constantSheafIsoOfIsCompatible, constantSheafIsoOfBijective_hom_hom_app_toSheafify_app,
+    ← ht, ← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, homOfLE_comp]
+
+end Gluing
 
 end TopCat.Sheaf
 

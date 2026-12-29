@@ -1556,9 +1556,10 @@ definition of the Gromov topology.
    `s d'.toPresentedMap ∈ V`, lies in the interior of `U`.
 
 The theorem takes the hypotheses of `isOpen_range_footprintMap` (the
-smooth family `hJ`, `HasTransitions 𝒰`, `P` a real normed space,
-`F` finite-dimensional, `I.Boundaryless`, `M` pseudo-metrizable and
-Hausdorff) and, for the charts of steps 1 and 2, `IsUnfoldingCover 𝒰`.
+smooth family `hJ`, `HasTransitions 𝒰`, `F` finite-dimensional,
+`I.Boundaryless`, `M` pseudo-metrizable and Hausdorff), with `P` a real
+normed space where that theorem allows a manifold, and, for the charts
+of steps 1 and 2, `IsUnfoldingCover 𝒰`.
 It does not take
 `DeligneMumfordHypothesis g n`, pseudo-metrizable total spaces of charts
 (#24241) or unfoldings of every
