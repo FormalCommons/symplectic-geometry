@@ -24,18 +24,22 @@ The proof is a well-founded induction from the leaves of the forest, since the p
 domain of a trajectory has no cycles (`TrajectoryDomain.wellFounded_parent`). At a component `a`,
 the children that already have a tree are merged with the limit of `a` by
 `Trajectory.exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero`
-(`AllChildren.lean`); a child without a tree is left out, as its sums over its descendants of all
-functions vanishing on constant maps are `0`. The trees of the children are pseudoholomorphic for
+(`AllChildren.lean`); a child without a tree is left out, as all the spheres of the fixed trees of
+its descendants are constant. The trees of the children are pseudoholomorphic for
 the structure at the limit point of the simplex of the child, which is that of `a`, since a
 component and each component below it are attached at the same point of the same cylinder
 (`Trajectory.SphereBubbleTreeLimit.b₀_eq_of_isAncestor`).
 
 A tree of spheres of every limit `L d`, with its trees at the bubbling points
 (`Trajectory.SphereBubbleTreeLimit.exists_bubbleLevelTree`), is fixed once for the whole forest
-and given to every merge step. The identity of `AllChildren.lean` then carries along, for any
-function on maps that vanishes on constant maps, such as the energy or the spherical class: its
-sum over the merged tree of `a` is its sum over the spheres of the fixed trees of `a` and of its
-descendants, split child by child (`SymplecticGeometry.sum_isAncestor_eq_add_sum_sum`).
+and given to every merge step. The identification of `AllChildren.lean` then carries along: the
+non-constant spheres of the merged tree of `a` are, maps included, those of the fixed trees of `a`
+and of its descendants. Its step splits the descendants of `a` into `a` and the descendants of
+each child, leaving out the children without a tree
+(`SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_isAncestor`). For any function on maps
+that vanishes on constant maps, such as the energy or the spherical class, it follows that its sum
+over the merged tree of `a` is its sum over the spheres of the fixed trees of `a` and of its
+descendants.
 
 The energies are this identity at the energy for `σ.J (L a).b₀`, which vanishes on constant maps
 (`SmoothTwoForm.energy_const`): every descendant `d` of `a` has `(L d).b₀ = (L a).b₀`, so
@@ -45,17 +49,18 @@ tree of `d` into `(L d).totalEnergy`.
 The trees and the energies are data of the limits, which do not change along a subsequence, so
 no further subsequence is needed.
 
-These identities are stated through `SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`),
-and the statement that all the sums over the descendants of a component are `0` is
-`HasSphereSum` over the empty family.
+These identities are stated through `SymplecticGeometry.Floer.HasSameSpheres` and
+`SymplecticGeometry.Floer.HasSphereSum` (`SphereSum.lean`), and the statement that all the sums
+over the descendants of a component are `0` is `HasSphereSum` over the empty family.
 
 ## Main results
 
 * `Trajectory.exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero`: a tree of spheres of
   every limit, and for every component `a`, either a stable tree of smooth, pseudoholomorphic,
-  attached spheres, whose root sphere takes the value of the limit sphere of `a` at `∞`, and over
-  which the sum of any function vanishing on constant maps is its sum over the fixed trees of `a`
-  and its descendants; or the latter sums are all `0`.
+  attached spheres, whose root sphere takes the value of the limit sphere of `a` at `∞`, whose
+  non-constant spheres are those of the fixed trees of `a` and its descendants, and over which the
+  sum of any function vanishing on constant maps is its sum over those fixed trees; or all the
+  spheres of those fixed trees are constant, and the latter sums are all `0`.
 * `Trajectory.sum_isAncestor_sum_energy_eq_sum_totalEnergy`: the energies of the spheres of the
   fixed trees of `a` and its descendants add up to the energies of their limit spheres plus their
   masses.
@@ -100,12 +105,15 @@ component `a`, one of the following holds:
 
 * there are a tree `R` with spheres `U` that are attached, smooth and `σ.J (L a).b₀`-holomorphic,
   whose root sphere takes the value `(L a).w₀ ∞` at `∞`, and on which every level with a constant
-  sphere has at least two children, such that, for every function `φ` on maps `OnePoint ℂ → M`,
-  with values in an additive commutative monoid, that vanishes on constant maps, the sum of `φ`
-  over the spheres `U` is the sum, over `a` and its descendants `d`, of the sums of `φ` over the
-  spheres `u d`;
-* for every such `φ`, the sum, over `a` and its descendants `d`, of the sums of `φ` over the
-  spheres `u d` is `0`.
+  sphere has at least two children, such that the non-constant spheres `U` correspond one to one,
+  maps included, to the non-constant spheres `u d c` for `d` a descendant of `a` or `a` itself
+  (`HasSameSpheres`), and such that, for every function `φ` on maps `OnePoint ℂ → M`, with values
+  in an additive commutative monoid, that vanishes on constant maps, the sum of `φ` over the
+  spheres `U` is the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres
+  `u d`;
+* every sphere `u d c`, for `d` equal to `a` or a descendant of it, is constant, and so, for every
+  such `φ`, the sum, over `a` and its descendants `d`, of the sums of `φ` over the spheres `u d`
+  is `0`.
 
 At the energy for `σ.J (L a).b₀`, the sum over `a` and its descendants is that of the energies of
 the limit spheres `(L d).w₀` plus the masses of their bubbling points
@@ -131,10 +139,13 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
       (∀ d, (L d).IsBubbleLevelTreeOf (T d) (u d)) ∧
       ∀ a, (∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
           R.IsStablePseudoholomorphic (σ.J (L a).b₀) U ((L a).w₀ ∞) ∧
+          HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d) ∧
           HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c)) ∨
+        (∀ d, IsAncestor p a d → ∀ c, ∃ m, u d c = fun _ ↦ m) ∧
         HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
           fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero σ
+  -- The universe given is that of the `HasSphereSum` conjuncts, which the proof does not use.
+  obtain ⟨δ₀, hδ₀, H⟩ := exists_pos_forall_exists_strictMono_bubbleLevelTree_or_sum_eq_zero.{0} σ
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x k p f hp g hg δ η L hη hL0 hL ↦ ?_⟩
   have hpar {ν : ℕ} {a b : Fin k} (hab : p b = Option.some a) :
@@ -149,14 +160,21 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   -- One tree of spheres of every limit, for all the merge steps.
   choose T u hTu using fun d ↦ (L d).exists_bubbleLevelTree (hL0 d)
   refine ⟨T, u, hTu, ?_⟩
+  -- The sum of a function over the spheres of the fixed trees of `a` and its descendants.
+  have hsumD (a : Fin k) {γ : Type} [AddCommMonoid γ] (φ : (OnePoint ℂ → M) → γ) :
+      ∑ x, φ (Sigma.uncurry (fun d : {d // IsAncestor p a d} ↦ u d) x) =
+        ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
+    rw [Fintype.sum_sigma]
+    exact (Finset.sum_subtype _ (fun _ ↦ by simp) fun d ↦ ∑ c, φ (u d c)).symm
   intro a
   induction a using hwf.induction with
   | _ a ih =>
   -- The children of `a` that have a tree.
   set P : Fin k → Prop := fun b ↦ ∃ (R : BubbleLevelTree 0) (U : R.ι → OnePoint ℂ → M),
     R.IsStablePseudoholomorphic (σ.J (L b).b₀) U ((L b).w₀ ∞) ∧
+    HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p b d} ↦ u d) ∧
     HasSphereSum.{0} U fun φ ↦ ∑ d with IsAncestor p b d, ∑ c, φ (u d c)
-  choose S V hV hVφ using
+  choose S V hV hVsame _ using
     fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
   obtain ⟨-, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
@@ -166,34 +184,19 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     (y := fun b ν ↦ (g ν a).symm ((x ν).domain.flagPointToward (f ν a) (f ν b.val)))
     (fun b ↦ .of_forall fun ν ↦ (g ν a).apply_symm_apply _)
     (S := S) (V := V) (fun b ↦ hb₀ b.property.1 ▸ hV b) (hTu a)
-  -- A sum over the descendants of `a`, child by child, where a child without a tree adds `0`.
-  have hsplit {γ : Type} [AddCommMonoid γ] (G : Fin k → γ)
-      (hG : ∀ b, p b = Option.some a → ¬P b → ∑ d with IsAncestor p b d, G d = 0) :
-      ∑ d with IsAncestor p a d, G d =
-        G a + ∑ b : {b // p b = Option.some a ∧ P b}, ∑ d with IsAncestor p b.val d, G d := by
-    rw [SymplecticGeometry.sum_isAncestor_eq_add_sum_sum hwf a G]
-    congr 1
-    rw [← Finset.sum_filter_of_ne (p := P) fun b hb hne ↦ ?_, Finset.filter_filter,
-      Finset.sum_subtype (p := fun b ↦ p b = Option.some a ∧ P b) _ fun b ↦ by simp]
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hb
-    by_contra hPb
-    exact hne (hG b hb hPb)
-  -- The spheres of the fixed tree of `a` and of the trees of the children that have one.
-  let W : (T a).ι ⊕ (Σ b : {b // p b = Option.some a ∧ P b}, (S b).ι) → OnePoint ℂ → M :=
-    Sum.elim (u a) (Sigma.uncurry V)
-  have hsumφ : HasSphereSum.{0} W fun φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c) := by
-    refine hasSphereSum_sumElim_iff.2 fun φ hφ ↦ ?_
-    rw [hsplit (fun d ↦ ∑ c, φ (u d c)) fun b hb hPb ↦
-      ((ih b hb).resolve_left hPb).eq_zero_of_isEmpty φ hφ]
-    congr 1
-    exact Finset.sum_congr rfl fun b _ ↦ (hVφ b).sum_eq φ hφ
-  rcases hres with ⟨R, U, hRU, -, hUφ⟩ | ⟨-, hφ0⟩
-  · exact .inl ⟨R, U, hRU,
-      hasSphereSum_iff.2 fun φ hφ ↦
-        (hUφ.sum_eq φ hφ).trans (hasSphereSum_sumElim_iff.1 hsumφ φ hφ)⟩
-  · exact .inr <| hasSphereSum_iff_of_isEmpty.2 fun φ hφ ↦ by
-      rw [← hasSphereSum_sumElim_iff.1 hsumφ φ hφ]
-      exact hφ0.eq_zero_of_isEmpty φ hφ
+  -- The non-constant spheres of the fixed trees of `a` and of its descendants are those of the
+  -- fixed tree of `a` and of the fixed trees of the descendants of the children with a tree: the
+  -- descendants of a child without a tree have only constant spheres.
+  have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
+    (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
+      ((ih b hb).resolve_left hPb).1)
+  rcases hres with ⟨R, U, hRU, hUsame, -⟩ | ⟨hsame0, -⟩
+  · have hU := hUsame.trans hsame
+    exact .inl ⟨R, U, hRU, hU,
+      hasSphereSum_iff.2 fun φ hφ ↦ (hU.hasSphereSum.sum_eq φ hφ).trans (hsumD a φ)⟩
+  · have hU := hsame0.trans hsame
+    refine .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
+      hasSphereSum_iff.2 fun φ hφ ↦ (hU.hasSphereSum.sum_eq φ hφ).trans (hsumD a φ)⟩
 
 omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F] in
 open Classical in

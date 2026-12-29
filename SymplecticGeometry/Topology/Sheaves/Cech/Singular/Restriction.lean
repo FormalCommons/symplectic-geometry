@@ -154,14 +154,15 @@ variable {Y' : TopCat.{u}} [ParacompactSpace Y'] [NormalSpace Y']
 paracompact normal, locally contractible spaces that takes `K ⊆ Y` into `K' ⊆ Y'`, and `L'` a local
 system of `k`-modules on `Y'`. Then pulling a singular class back along `f` and mapping it to the
 Čech cohomology of `K` agrees with mapping it to the Čech cohomology of `K'` and pulling it back
-along the restriction `K → K'` of `f`, for the morphism of flat sections
+along the restriction `K → K'` of `f` (`ContinuousMap.restrictMapsTo`), for the morphism of flat
+sections
 `flatSectionsRestrictMap`. -/
 @[reassoc]
 theorem singularToCech_comp (hY : LocallyContractibleSpace Y) (hY' : LocallyContractibleSpace Y')
     (n : ℕ) :
     cohomologyPullback f L' n ≫ singularToCech ((pullback f.hom).obj L') hY K n =
       singularToCech L' hY' K' n ≫
-        (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩).cechCohomologyPullback n
+        (TopCat.ofHom (f.hom.restrictMapsTo hf)).cechCohomologyPullback n
           (flatSectionsRestrictMap L' f hf).hom := by
   have h : cohomologyPullback f L' n ≫ (cechSingularIso ((pullback f.hom).obj L') hY n).inv =
       (cechSingularIso L' hY' n).inv ≫
