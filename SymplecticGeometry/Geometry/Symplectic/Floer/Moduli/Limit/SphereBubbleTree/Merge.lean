@@ -166,15 +166,17 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
     (γx := γx) (γy := γy) (β := β) he he_inj
   refine ⟨δ₀, hδ₀, fun x a κ _ b hb hab g hg g' hg' v hv δ η L hη hL0 y hy S V hV
     T u hTu ↦ ?_⟩
-  choose SA hSAb _ hSAa _ fA hfA hrA hwA using
-    fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
-  choose SB hSBb _ hSBa _ fB hfB hrB hwB using
-    fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
+  choose SA fA hA using fun z : L.affine.bubblingZ ↦ hTu.exists_affine z.val z.property
+  choose SB fB hB using fun z : L.atInfty.bubblingZ ↦ hTu.exists_atInfty z.val z.property
   obtain ⟨-, -, -, -, -, -, -, -, -, φ, hφ, s, t, hst, hinf, l, q, -, nt, mt, -, -, -, ψ, hψ, R,
       U, ιT, ιS, hH, -, -, Rn, en, cn, εn, hleaf, -, hroot, hatt,
       hstab, ⟨ι, hι, hιr⟩, hsame, hreg⟩ :=
-    H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA hSAb hSAa fA
-      hfA hrA hwA SB hSBb hSBa fB hfB hrB hwB hTu.w_of_parent_eq_some_root hy
+    H hb hab hg hg' hv L hη hL0 T hTu.sphere_root hTu.isAttached hTu.two_le_natCard SA
+      (fun z ↦ (hA z).isBalanced) (fun z ↦ (hA z).isAttached) fA
+      (fun z ↦ (hA z).isFullSubtreeEmbedding) (fun z ↦ (hA z).parent_root)
+      (fun z ↦ (hA z).w_root) SB (fun z ↦ (hB z).isBalanced) (fun z ↦ (hB z).isAttached) fB
+      (fun z ↦ (hB z).isFullSubtreeEmbedding) (fun z ↦ (hB z).parent_root)
+      (fun z ↦ (hB z).w_root) hTu.w_of_parent_eq_some_root hy
       fun k ↦ (hV k).toIsStableAttached
   -- The root sphere of the tree with the children placed is `L.w₀`.
   have hW0 : replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)

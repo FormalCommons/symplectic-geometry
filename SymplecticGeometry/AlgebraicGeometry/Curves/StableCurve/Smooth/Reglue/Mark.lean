@@ -230,7 +230,7 @@ theorem eventually_reglueMove_zero_eq_remarkMove (hC : C.IsStable)
     exact hwe e hev hd
   -- A point of `v` that is not special, and the pair hypothesis on the tree with the new mark
   -- there: the new mark may share its point only with a mark `l` of `v`.
-  obtain ⟨z, hz⟩ := (C.marking.finite_specialPoints v).infinite_compl.nonempty
+  obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
   obtain ⟨j₀, hpair⟩ : ∃ j₀ : Option (K ⊕ M), ∀ p q,
       ((C.markAt v z hz).marking.specialPoint p).1 =
         ((C.markAt v z hz).marking.specialPoint q).1 →
