@@ -20,7 +20,7 @@ Write `x₀ j = y (inr (inr j))`, and `T v v'` for the transition matrix from `v
 branch matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and of `τ`.
 
 For `((σ, τ), x)` near `((0, 0), x₀)`, uniformly in the points, if the cross ratios of the
-regluing with an extra point at a nonzero `w` on `v` and at `w'` on `v'` are equal, then
+regluing with an extra point at `w` on `v` and at `w'` on `v'` are equal, then
 `T v v' *ᵥ w'` and `w` are linearly dependent
 (`TreeCurve.eventually_det_transitionMatrix_mulVec_eq_zero_of_reglueMoveCrossRatios_eq`).
 
@@ -64,7 +64,7 @@ proportional transported vectors.** Let `C` be stable, let every `Z e` be invert
 be homogeneous coordinates of the special points such that two special points of one component
 with dependent coordinates are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`. For `((σ, τ), x)` near
 `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`: for components `v` and `v'`, points `z` of `v` and
-`z'` of `v'` that are not special, a nonzero `w` and any `w'`, if the cross ratios of the regluing
+`z'` of `v'` that are not special, and any `w` and `w'`, if the cross ratios of the regluing
 with the extra point at `w` on `v` and at `w'` on `v'` are equal, then `T *ᵥ w'` and `w` are
 linearly dependent, where `T` is the transition matrix from `v'` to `v` of the branch matrices of
 `Z e * !![1, σ e; 0, 1]` and `τ`. The neighbourhood does not depend on `v`, `v'`, `z`, `z'`, `w`
@@ -73,14 +73,17 @@ theorem eventually_det_transitionMatrix_mulVec_eq_zero_of_reglueMoveCrossRatios_
     [Fintype M] (hC : C.IsStable) (hZdet : ∀ e, (Z e).det ≠ 0) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ {v v' : C.V} {z z' : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
-        (hz' : z' ∉ C.marking.specialPoints v') {w w' : Fin 2 → ℂ}, w ≠ 0 →
+        (hz' : z' ∉ C.marking.specialPoints v') {w w' : Fin 2 → ℂ},
         C.reglueMoveCrossRatios hz y Z p.1.1 p.1.2 p.2 w =
           C.reglueMoveCrossRatios hz' y Z p.1.1 p.1.2 p.2 w' →
         (Matrix.of ![C.transitionMatrix (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1])
           p.1.2) v v' *ᵥ w', w]).det = 0 := by
   filter_upwards [C.eventually_det_eq_zero_of_reglueMoveCrossRatios_eq y hy hZ hC,
     C.eventually_reglueMoveCrossRatios_ne_of_crosses_of_ne_zero y hy hZ hC hZdet]
-    with p hsame hstay v v' z z' hz hz' w w' hw h
+    with p hsame hstay v v' z z' hz hz' w w' h
+  -- If `w = 0`, the second row vanishes.
+  rcases eq_or_ne w 0 with rfl | hw
+  · simp [det_fin_two]
   -- A node on the path from `v` to `v'` that stays makes the cross ratios differ.
   by_cases hτ : ∀ e, (serreGraph C.data).Crosses v v' e → p.1.2 e.1 ≠ 0
   swap
