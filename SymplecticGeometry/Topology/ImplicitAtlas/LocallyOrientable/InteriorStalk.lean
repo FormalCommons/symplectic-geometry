@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -84,7 +85,7 @@ theorem regLocusStalkMap_eq_intCast_smul
     ← Int.cast_smul_eq_zsmul k]
   have hdim : Module.finrank ℝ (ULift.{w} (EuclideanSpace ℝ (Fin (𝒜.regLocusDim I)))) =
       n := by
-    rw [finrank_ulift, finrank_euclideanSpace_fin, regLocusDim_def]
+    rw [Module.finrank_ulift_euclideanSpace_fin, regLocusDim_def]
     omega
   subst hdim
   refine localHomologyMap_eq_intCast_smul_of_uliftInt k (chartAt _ y) (mem_chart_source _ y)
