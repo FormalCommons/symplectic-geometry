@@ -21,8 +21,8 @@ charted on models `modelWithCornersHalfSpaceOrSelf (regLocusDim I)` of equal dim
 local homeomorphism, so the orientation sheaves compare by
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`. This file makes that
 comparison, its restriction to the regular zero sets and its twisted form, each with its
-equivariance, as `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabelOrientation` does for
-a relabelled atlas:
+equivariance, as `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Orientation` does
+for a relabelled atlas:
 
 * `TauCeti.ImplicitAtlasWithBoundary.Shrinking.regLocusOrientationIso`: the pullback along
   `X'_I^reg → X_I^reg` of the orientation sheaf of `X_I^reg` is the orientation sheaf of
