@@ -50,8 +50,7 @@ The `ULift` puts the model vector space in the universe of `X_I`, as `orientatio
   read in the model space `HalfSpaceOrSelf (regLocusDim I)`, in which `∂X_J` is the set of points
   whose first factor the model does not send into the interior of its range. The first factor is
   carried to the model space by
-  `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace` or
-  `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace`.
+  `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod`.
 * `TauCeti.ImplicitAtlasWithBoundary.isManifoldBoundaryPair_regLocus`: `X_I^reg`, with boundary
   `X_I^reg ∩ ∂X_I`, is a `TauCeti.IsManifoldBoundaryPair` of dimension `d + m_I`, its charts being
   those of `exists_openPartialHomeomorph_of_mem_regLocus` restricted to `X_I^reg`.
@@ -175,25 +174,8 @@ theorem exists_openPartialHomeomorph_halfSpaceOrSelf {I J : Finset A} (h : I ⊆
         (∀ y ∈ e.source, y ∈ 𝒜.boundary J ↔ modelWithCornersHalfSpaceOrSelf _ (e y).1 ∉
           interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ∧
         ∀ y ∈ e.source, (e y).2 = kuranishiSdiff 𝒜.kuranishi I J y := by
-  rcases 𝒜.exists_openPartialHomeomorph h x hx with
-    ⟨n, hn, e, hxe, hdisj, hsnd⟩ | ⟨n, hn, e, hxe, hbd, hsnd⟩
-  · have hN : 𝒜.regLocusDim I = n := by rw [regLocusDim_def]; omega
-    rw [hN]
-    obtain ⟨c, hsrc, hc⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace e
-    refine ⟨c, hsrc ▸ hxe, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
-    · rw [hsrc] at hy
-      exact iff_of_false (disjoint_left.1 hdisj hy) (not_not.2 (hc y).2)
-    · rw [hsrc] at hy
-      rw [(hc y).1, hsnd y hy]
-  · have hN : 𝒜.regLocusDim I = n + 1 := by rw [regLocusDim_def]; omega
-    rw [hN]
-    obtain ⟨c, hsrc, hc⟩ :=
-      exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace e
-    refine ⟨c, hsrc ▸ hxe, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
-    · rw [hsrc] at hy
-      rw [(hc y).2, hbd y hy]
-    · rw [hsrc] at hy
-      rw [(hc y).1, hsnd y hy]
+  rw [regLocusDim_def]
+  exact exists_openPartialHomeomorph_halfSpaceOrSelf_prod (𝒜.exists_openPartialHomeomorph h x hx)
 
 /-- **The regular locus is a manifold with boundary.** The regular locus `X_I^reg`, with boundary
 its intersection with `∂X_I`, satisfies `IsManifoldBoundaryPair` in dimension `d + m_I`:
