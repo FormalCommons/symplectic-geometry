@@ -1,0 +1,183 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.StratumBoundarySlice
+
+/-!
+# The slice comparisons of the closed strata and the restriction maps of orientation sheaves
+
+Let `σ` be a cell-like stratification of an implicit atlas with boundary `𝒜` by a preorder `S`
+with dimension function `dim` (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`), and
+let `I ⊆ J` and `s < t` with `dim t = dim s + 1`. Write `Y_I^s = σ.regStratumIic I s` for the closed
+stratum of `s` in the regular locus `X_I^reg` and `∂Y_I^t = σ.regStratumIio I t` for the boundary of
+the closed stratum of `t`, so that `Y_I^s ⊆ ∂Y_I^t`. Write `C_IJ = regLocusSlice h` for the slice of
+`X_J^reg` over `X_I^reg`.
+
+* `regStratumSliceToRegStratumIioSlice h hst`: the inclusion of the slice `C_IJ ∩ Y_J^s` in the
+  slice `C_IJ ∩ ∂Y_J^t`.
+* `regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice`: the footprint maps of the
+  two slices commute with these inclusions and the inclusion `Y_I^s → ∂Y_I^t`.
+* `sliceNormalOrientationIso_restrictMap`: the slice comparisons
+  `regStratumSliceNormalOrientationIso` of `C_IJ ∩ Y_J^s` and
+  `regStratumIioSliceNormalOrientationIso` of `C_IJ ∩ ∂Y_J^t` commute with the restriction maps
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` of `Y_J^s` and `Y_I^s` from
+  `∂Y_J^t` and `∂Y_I^t`, the last factors of `regStratumBoundaryMap`, with no sign.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, §6.1
+  (Definition 6.1.6, conditions 2 and 3).
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Set Topology TopCat SymplecticGeometry TensorProduct Set.Notation
+
+universe u
+
+namespace TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+section Inclusion
+
+variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type*} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+
+/-- For `s < t`, the inclusion of the slice `C_IJ ∩ Y_J^s` in the closed stratum of `s` into the
+slice `C_IJ ∩ ∂Y_J^t` in the boundary of the closed stratum of `t`. -/
+def regStratumSliceToRegStratumIioSlice {I J : Finset A} (h : I ⊆ J) {s t : S} (hst : s < t) :
+    C(σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h, σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h) where
+  toFun y := ⟨⟨y.val.val, regStratumIic_subset_regStratumIio hst y.val.property⟩, y.property⟩
+  continuous_toFun :=
+    ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _).subtype_mk _
+
+@[simp]
+theorem coe_coe_regStratumSliceToRegStratumIioSlice_apply {I J : Finset A} (h : I ⊆ J) {s t : S}
+    (hst : s < t) (y : σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :
+    ((σ.regStratumSliceToRegStratumIioSlice h hst y : σ.regStratumIio J t) : 𝒜.regLocus J) =
+      (y : σ.regStratumIic J s) :=
+  (rfl)
+
+/-- The footprint maps of the slices `C_IJ ∩ Y_J^s` and `C_IJ ∩ ∂Y_J^t` agree along the inclusion
+of the first slice in the second and the inclusion `Y_I^s → ∂Y_I^t`. -/
+theorem regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice {I J : Finset A}
+    (h : I ⊆ J) {s t : S} (hst : s < t) :
+    (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)).comp
+        (σ.regStratumSliceToRegStratumIioSlice h hst) =
+      (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)).comp
+        (𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
+  ext y
+  simp only [ContinuousMap.comp_apply, coe_regLocusSliceInterFootprint_apply,
+    ContinuousMap.coe_inclusion, coe_inclusion]
+  congr 1
+
+end Inclusion
+
+section RestrictMap
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} {S : Type*} [Preorder S]
+  {dim : S → ℤ} {bdS : LowerSet S} (σ : 𝒜.CellLikeStratification S dim bdS)
+  (k : Type u) [CommRing k]
+
+/-- **The slice comparisons of the closed strata commute with the restriction maps.** For
+`I ⊆ J` and `s < t` with `dim t = dim s + 1`, write `D = C_IJ ∩ Y_J^s`, `D' = C_IJ ∩ ∂Y_J^t`,
+`ι : D → D'` for the inclusion (`regStratumSliceToRegStratumIioSlice`), and `ψ : D → Y_I^s`,
+`ψ' : D' → ∂Y_I^t` for the footprint maps. Two morphisms of sheaves of `k`-modules on `D`, from
+`Hom(k ⊗ o(E_(J∖I)), i^* r^* o_(∂Y_J^t))` to `ψ^* o_(Y_I^s)`, agree:
+
+* the twist of the inverse image of the restriction map
+  `TauCeti.IsManifoldBoundaryPair.orientationSheafRestrictMap` of `Y_J^s` from `∂Y_J^t`,
+  followed by the slice comparison `regStratumSliceNormalOrientationIso` of `D`;
+* the inverse image along `ι` of the slice comparison `regStratumIioSliceNormalOrientationIso`
+  of `D'`, followed by the inverse image along `ψ` of the restriction map of `Y_I^s` from
+  `∂Y_I^t`, with the identifications of inverse images along equal composites
+  (`TopCat.Sheaf.pullbackCompIsoOfEq`) and of the twist moved past `ι^*`
+  (`TopCat.Sheaf.pullbackSheafComposeIso`) that make the composites typecheck.
+
+There is no sign. -/
+theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s t : S}
+    (hst : s < t) (hdim : dim t = dim s + 1) :
+    letI := (σ.isManifoldBoundaryPair_regStratumIic J t).boundary.chartedSpace
+    letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
+          ((σ.isManifoldBoundaryPair_regStratumIic J s).orientationSheafRestrictMap k
+            (modelWithCornersHalfSpaceOrSelf.{u}
+              (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+            (regStratumIic_subset_regStratumIio hst)
+            (isOpen_regStratumIic_diff_regStratumIio hst hdim)
+            (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega))) ≫
+      (σ.regStratumSliceNormalOrientationIso k h s).hom =
+    (sheafCompose _ (ihom (ModuleCat.of k
+        (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+        ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)))).map
+            ((Sheaf.pullback (ModuleCat.{u} k)
+              (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)))).map
+              (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf_def
+                k).symm)) ≫
+          (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).hom.app _ ≫
+          (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+            (f := ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))
+            (g := ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))
+            (by ext; rfl)).inv.app
+            ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)) ≫
+      (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+        (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).inv.app
+        ((Sheaf.pullback (ModuleCat.{u} k)
+          (ofHom (ContinuousMap.subtypeVal (σ.regStratumIio J t ↓∩ 𝒜.regLocusSlice h)))).obj
+          ((σ.isManifoldBoundaryPair_regStratumIic J t).boundary.orientationSheaf k)) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))).map
+        (σ.regStratumIioSliceNormalOrientationIso k h t).hom ≫
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
+        (f := ofHom (σ.regStratumSliceToRegStratumIioSlice h hst))
+        (g := ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIio_iff h t)))
+        (h := ofHom (𝒜.regLocusSliceInterFootprint h
+            (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) ≫
+          ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)))
+        (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+          regLocusSliceInterFootprint_comp_regStratumSliceToRegStratumIioSlice])).hom.app
+        ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≫
+      (Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k) rfl).inv.app
+        ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf k) ≫
+      (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)))).map
+        ((Sheaf.pullback (ModuleCat.{u} k)
+            (ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio hst)))).map
+            (eqToHom ((σ.isManifoldBoundaryPair_regStratumIic I t).boundary.orientationSheaf_def
+              k)) ≫
+          (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheafRestrictMap k
+            (modelWithCornersHalfSpaceOrSelf.{u}
+              (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)
+            (regStratumIic_subset_regStratumIio hst)
+            (isOpen_regStratumIic_diff_regStratumIio hst hdim)
+            (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)) := by
+  sorry
+
+end RestrictMap
+
+end TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification
+
+end
