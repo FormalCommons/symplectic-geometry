@@ -519,8 +519,6 @@ theorem homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSu
           (closedStratumHomologyIso p L h (k + 1) k rfl).hom ≫
           homologyMap (c.closedStratumBoundaryToCollarTriple p L h) k) := by
   have hc : ∀ j, ∃ i, (ComplexShape.down ℕ).Rel i j := fun j ↦ ⟨j + 1, rfl⟩
-  have hG₂ : (Sq).X₂.Acyclic :=
-    c.acyclic_singularChainComplex_compl_preimage_val_segment (L.line t)
   -- the connecting map `homologyδ` of `closedStratumBoundaryToSegmentCompl` through that of
   -- `closedStratumBoundaryToPointCompl`
   have nat := homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ _ hc _
@@ -530,9 +528,8 @@ theorem homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSu
     segmentCofiberDescSingularChains_eq_mapArrowHom_comp_desc, homologyMap_comp, homologyMap_comp,
     Category.assoc, Category.assoc,
     homotopyCofiber.homologyMap_desc_comp_δ
-      (TauCeti.TopTriple.shortExact_singularChainComplexShortComplexOfSubset _ _) _ hc hG₂,
+      (TauCeti.TopTriple.shortExact_singularChainComplexShortComplexOfSubset _ _) _ hc,
     Preadditive.comp_neg, Preadditive.comp_neg,
-    homotopyCofiber.homologyIsoOfAcyclic_hom,
     homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ_assoc,
     segmentTripleArrowHom_left, homologyMap_id]
   -- the identity of `(Arrow.mk _).left.homology k` is that of the homology of the stratified

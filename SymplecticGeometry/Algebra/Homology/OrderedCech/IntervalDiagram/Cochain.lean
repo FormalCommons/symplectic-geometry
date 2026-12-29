@@ -486,7 +486,7 @@ private def homotopyMapVertexHocolimιOfLT (A : IntervalDiagram S (CochainComple
   hom i j := if hij : j + 1 = i then
       -((A.map (homOfLE (flagInterval_edge ⟨(s, t), h.le⟩).le).op).f i ≫
         A.hocolimι (isFlag_edge ⟨(s, t), h.le⟩)
-          (card_pair (TauCeti.strictMono_toLinearExtension h).ne) j i (by omega))
+          (card_edge (I := ⟨(s, t), h.le⟩) h) j i (by omega))
     else 0
   zero i j hij := dite_eq_right_iff.2 fun h' ↦ absurd h' (by simpa using hij)
   comm i := by
@@ -540,7 +540,7 @@ lemma homotopyMapVertexHocolimι_hom_of_lt (A : IntervalDiagram S (CochainComple
     (A.homotopyMapVertexHocolimι h.le).hom (q + 1) q =
       -((A.map (homOfLE (flagInterval_edge ⟨(s, t), h.le⟩).le).op).f (q + 1) ≫
         A.hocolimι (isFlag_edge ⟨(s, t), h.le⟩)
-          (card_pair (TauCeti.strictMono_toLinearExtension h).ne) q (q + 1) rfl) := by
+          (card_edge (I := ⟨(s, t), h.le⟩) h) q (q + 1) rfl) := by
   rw [homotopyMapVertexHocolimι, dite_eq_right h.ne]
   dsimp only [homotopyMapVertexHocolimιOfLT]
   rw [dite_eq_left rfl]
