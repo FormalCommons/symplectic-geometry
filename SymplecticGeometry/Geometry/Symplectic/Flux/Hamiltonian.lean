@@ -311,8 +311,8 @@ theorem IsHamiltonian.interiorₗ_velocity_mem_exactForms (hΦ : Φ.IsHamiltonia
 the final map of the truncation `s ↦ φ_{t s}`. -/
 theorem IsHamiltonian.timeSlice_mem_hamiltonianGroup (hΦ : Φ.IsHamiltonian σ)
     (t : unitInterval) : Φ.timeSlice t ∈ SmoothForm.hamiltonianGroup σ := by
-  rw [← final_truncate]
-  exact SmoothForm.final_mem_hamiltonianGroup (truncate_def Φ t ▸ hΦ.reparam _)
+  rw [← final_initialPart]
+  exact SmoothForm.final_mem_hamiltonianGroup (initialPart_def Φ t ▸ hΦ.reparam _)
 
 /-- For a Hamiltonian diffeotopy `φ_t` of `σ` and every time `t`, the line integral from `0` to
 `1` of `ι_{X_t} σ` along a `C¹` curve `c` with `c 0 = c 1` vanishes. -/

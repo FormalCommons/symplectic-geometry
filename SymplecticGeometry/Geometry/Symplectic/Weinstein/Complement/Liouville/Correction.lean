@@ -747,7 +747,7 @@ smooth on that band, whose differential at each point `p` of the band is the val
 `polarPrimitiveDifference` at `p`, and which vanishes on the slice `r = 0`. Moreover, for every
 `r₃ < r₂` there is `C` such that, at each `p = (φ, r)` with `|r| ≤ r₃`, both `|g₀ p|` and the
 derivative of `g₀` at `p` along the vector `(ξ_φ, 0)`, for the fundamental vector field `ξ` of
-`circleLieGenerator` on `S`, are at most `C * |r|`. -/
+`TauCeti.circleGroupLieAlgebraGenerator` on `S`, are at most `C * |r|`. -/
 theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space B] (hk : k ≠ 0)
     (hα : IsCircleConnectionForm α) {σ : SmoothTwoForm I M} (hασ : hα.curvature = -(2 * π) • σ)
     {τ : SmoothForm IB B ℝ 2}
@@ -789,7 +789,8 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
             (Fiber ℂ (𝕃 k) (PowerBundle ((f : B → M) *ᵖ P) k) ℂ) × ℝ, |p.2| ≤ r₃ →
           |g₀ p| ≤ C * |p.2| ∧
             |mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) g₀ p
-              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, (0 : ℝ))| ≤
+              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
+                  (0 : ℝ))| ≤
               C * |p.2| := by
   have hX (φ) : (φ, 0) ∈ polarQuotientOpens Ψ hs h0 :=
     mk_zero_mem_polarQuotientOpens_of_totalSpaceMk_eq_smul_frame f (hsrc _) (hc φ).ne' (hŝ φ)
@@ -816,9 +817,9 @@ theorem exists_pos_mfderiv_eq_polarPrimitiveDifference [CompactSpace B] [T2Space
   obtain ⟨C₁, hC₁⟩ := hK.exists_forall_norm_le_mul_abs_snd hKW hW (hg₀.of_le (by simp)) hW0
   obtain ⟨C₂, hC₂⟩ := hK.exists_forall_norm_mvfderiv_le_mul_abs_snd hKW hW
     (hg₀.of_le (by simp)) hW0 (A := fun p ↦ rightFundamentalVectorField (IB.prod (𝓡 1))
-      circleLieGenerator p.1)
+      circleGroupLieAlgebraGenerator p.1)
     (((PrincipalBundle.contMDiff_rightFundamentalVectorField (n := ∞) (by simp)
-      circleLieGenerator).comp contMDiff_fst).contMDiffOn)
+      circleGroupLieAlgebraGenerator).comp contMDiff_fst).contMDiffOn)
   refine ⟨max C₁ C₂, fun p hp ↦ ⟨?_, ?_⟩⟩
   · exact (hC₁ p hp).trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
       (abs_nonneg _))

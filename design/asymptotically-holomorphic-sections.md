@@ -75,7 +75,7 @@ A unitary connection on $L$ is a connection form
 `α : SmoothForm _ (ManifoldTotalSpace Circle P) ℝ 1` with
 `SymplecticGeometry.IsCircleConnectionForm α`, as in the merged
 `Principal/CircleConnection.lean`. In the library's normalization the form
-takes the value `1` on the fundamental field of `circleLieGenerator`. So
+takes the value `1` on the fundamental field of `circleGroupLieAlgebraGenerator`. So
 McDuff–Salamon's curvature is $i\,F_\alpha$, and the curvature
 $-2\pi i\omega$ of the page is `hα.curvature = -(2 * π) • ω`, a form on the
 base. This agrees with `realFirstChernClass_def`: the real class is then

@@ -373,7 +373,7 @@ are, and state each milestone in the page's conventions through them.
 - **Periods.** Circle parameters have period one. A circle action is an
   action of Mathlib's `Circle`, whose parameter $t\in\mathbb R/\mathbb Z$
   acts as `Circle.exp (2 * π * t)`. Its generator is
-  $\xi_1=2\pi\cdot$ `circleLieGenerator` (`Geometry/Lie/Exponential/Circle.lean`,
+  $\xi_1=2\pi\cdot$ `circleGroupLieAlgebraGenerator` (Tau Ceti's `Geometry/Lie/Exponential/Circle.lean`,
   whose exponential is `Circle.exp`, of period $2\pi$), and the page's
   Hamiltonian is $H=\langle\mu,\xi_1\rangle$. A torus is a compact
   connected commutative Lie group, the hypotheses of Tau Ceti's
@@ -440,7 +440,7 @@ bracket is negated.
   fields; so $[p\xi,p\eta]=p[\xi,\eta]$, and the page's $F_A(X,Y)=-A([X,Y])$
   on horizontal fields holds with `mlieBracket`. The library's circle
   connection forms (`SymplecticGeometry.IsCircleConnectionForm`) are real
-  valued and normalized on `circleLieGenerator`; *Principal connections*
+  valued and normalized on `circleGroupLieAlgebraGenerator`; *Principal connections*
   proves the comparison with its connection forms for `G = Circle` and
   keeps them.
 - **Flux and cohomology.** The flux is Tau Ceti's `TauCeti.Diffeotopy.flux`
@@ -3231,7 +3231,7 @@ Shared with `atlas/symplectic-fibrations.md`, whose parts extend it.
   connection forms of *First Chern number*
   (`Geometry/Manifold/FiberBundle/Principal/CircleConnection.lean`,
   `SymplecticGeometry.IsCircleConnectionForm` with its curvature, which is
-  normalized on `circleLieGenerator`, so that the page's connection form is
+  normalized on `circleGroupLieAlgebraGenerator`, so that the page's connection form is
   $(2\pi)^{-1}$ times it); *Smooth families* (merged: families of
   primitives); Tau Ceti (principal bundles, the quotient manifold theorem,
   Moser's theorem with given primitives).
