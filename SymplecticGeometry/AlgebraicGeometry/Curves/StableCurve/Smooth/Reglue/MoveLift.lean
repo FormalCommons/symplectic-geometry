@@ -182,7 +182,7 @@ private theorem contMDiffWithinAt_reglueMoveLift [Fact (3 ≤ Fintype.card (K �
     (eventually_mem_nhdsWithin.mono hpS) (eventually_mem_nhdsWithin.mono fun q hq ↦ by
       rw [hfS q hq]) hBS
     (C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfinG).continuousWithinAt
-    (C.contDiffAt_affineChart_reglueMoveCrossRatios y hz σ τ t.snocNone hfinG
+    (C.contDiffAt_affineChart_reglueMoveCrossRatios (𝕜 := ℝ) y hz σ τ t.snocNone hfinG
       (n := ∞)).contMDiffAt.contMDiffWithinAt
 
 include hy hZ in

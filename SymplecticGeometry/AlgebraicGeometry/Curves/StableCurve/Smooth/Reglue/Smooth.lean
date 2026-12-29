@@ -123,13 +123,15 @@ variable {v : C.V} {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
 /-- **A finite cross ratio for regluing with an extra point is smooth in the moved marks and the
 point.** For fixed node positions `σ` and gluing parameters `τ`, if the cross ratio
 `C.reglueMoveCrossRatios hz y Z σ τ x₁ w₁ q` is finite, then its affine reading is smooth in
-`(x, w)` at `(x₁, w₁)`: near `(x₁, w₁)` it is the quotient of the numerator by the denominator of
-the cross ratio, and the denominator does not vanish; this is
+`(x, w)` at `(x₁, w₁)`, over any field `𝕜` over which `ℂ` is a normed algebra, such as `ℝ` or
+`ℂ`: near `(x₁, w₁)` it is the quotient of the numerator by the denominator of the cross ratio,
+and the denominator does not vanish; this is
 `TreeCurve.contDiffAt_affineChart_branchCrossRatios` on the tree `C.markAt v z hz`. -/
-theorem contDiffAt_affineChart_reglueMoveCrossRatios (σ : (serreGraph C.data).E → ℂ)
+theorem contDiffAt_affineChart_reglueMoveCrossRatios {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAlgebra 𝕜 ℂ] (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) {x₁ : M → Fin 2 → ℂ} {w₁ : Fin 2 → ℂ} (q : Fin 4 ↪ Option (K ⊕ M))
     (hq : C.reglueMoveCrossRatios hz y Z σ τ x₁ w₁ q ≠ OnePoint.infty) {n : WithTop ℕ∞} :
-    ContDiffAt ℝ n
+    ContDiffAt 𝕜 n
       (fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
         OnePoint.affineChart (C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 q)) (x₁, w₁) := by
   simp only [reglueMoveCrossRatios_def] at hq ⊢
