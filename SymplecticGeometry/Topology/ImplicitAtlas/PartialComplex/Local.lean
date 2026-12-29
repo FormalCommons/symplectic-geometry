@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
 
 /-!
 # The partial virtual complexes on the slice `t = 1_I`
@@ -20,20 +21,17 @@ replaces the deformation pairs `(D_(I,J,B), D_(I,J,B) ∖ Z_K)` of the partial v
 `R_IJ` (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`) by their preimages under the slice,
 and maps the complexes so obtained to `R_IJ`.
 
-* **The action on the slice.** `Γ_B` acts on `E_(B ∖ I) × Y_IJ` by the representations on
-  `E_(B ∖ I)` and, through `Γ_B → Γ_J`, by the action of `Γ_J` on `X_J^reg`
-  (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceMulAction`). The slice is equivariant for
-  it (`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_deformationSliceMulAction_smul`).
-  Since the action needs `J ⊆ B`, which the type does not record, it is a definition, not an
-  instance.
 * **The pairs on the slice.** The supports are the preimages `K ↦ deformationSlice⁻¹ Z_K`
   (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceSupportHom`), which are `{0} × L_K`, with
   `L_K` the points of `regZeroSetSlice hIJ` over `K`
   (`TauCeti.ImplicitAtlasWithBoundary.preimage_deformationSlice_deformationSupport`). The pairs
-  `(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ {0} × L_K)` form a K-presheaf of pairs with an action of
-  `Γ_B`, Tau Ceti's pairs along an equivariant family of supports
+  `(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ {0} × L_K)` form a K-presheaf of pairs with the action
+  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceMulAction` of `Γ_B`, Tau Ceti's pairs along an
+  equivariant family of supports
   (`TauCeti.ImplicitAtlasWithBoundary.deformationSlicePairPresheaf`), and the slice maps them to
-  the deformation pairs (`TauCeti.ImplicitAtlasWithBoundary.deformationSlicePairHom`).
+  the deformation pairs (`TauCeti.ImplicitAtlasWithBoundary.deformationSlicePairHom`), an instance
+  of the map of pairs along supports `TauCeti.ImplicitAtlas.supportPairPresheafHom` induced by
+  the equivariant slice (`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul`).
 * **The partial slice complex.** Its invariant relative chains with coefficients in
   `o_(E_B)^∨`, in the cochain degrees `d + m_B - •` of `R_IJ`, form the K-presheaf of cochain
   complexes `TauCeti.ImplicitAtlasWithBoundary.partialVirtualSliceComplex`, and the slice induces
@@ -42,10 +40,15 @@ and maps the complexes so obtained to `R_IJ`.
   action `deformationSliceMulAction`, a retract of the relative chains along the supports by Tau
   Ceti's `TauCeti.ImplicitAtlas.supportPairInvariantChainsRetract`.
 
-The map of pairs and its naturality follow Tau Ceti's
-`TauCeti.ImplicitAtlasWithBoundary.boundaryPairInclusion`
-(`TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`), with the slice in place of the
-inclusion of the physical boundary.
+The file follows, declaration by declaration, the boundary partial complexes of Tau Ceti's
+`TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`, in the namespace
+`TauCeti.ImplicitAtlasWithBoundary`, with the slice in place of the inclusion of the physical
+boundary: `deformationSliceSupportHom` and its lemmas adapt `boundarySupportHom`,
+`mapsTo_smul_compl_boundarySupportHom` and `mapsTo_val_compl_boundarySupportHom`;
+`deformationSlicePairPresheaf` adapts `boundaryPairPresheaf`; `deformationSlicePairHom` adapts
+`boundaryPairInclusion`; `partialVirtualSliceComplex` with its `_def`, `_obj` and `_map` lemmas
+adapts `boundaryPartialComplex` with its own; and `partialVirtualSliceComplexHom` with its `_app`
+lemma adapts `boundaryPartialComplexInclusion`.
 
 ## References
 
@@ -74,68 +77,7 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {X : Type u} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
-/-! ### The action of `Γ_B` on the slice -/
-
-/-- **The action of `Γ_B` on the domain of the slice** `E_(B ∖ I) × Y_IJ`, for `I ⊆ J ⊆ B`: by the
-representations on `E_(B ∖ I)`, and on the slice `Y_IJ = regLocusSlice hIJ ⊆ X_J^reg` by the action
-of `Γ_J` on `X_J^reg` through the restriction `Γ_B → Γ_J`. The slice
-`TauCeti.ImplicitAtlasWithBoundary.deformationSlice` is equivariant for it
-(`TauCeti.ImplicitAtlasWithBoundary.deformationSlice_smul`). -/
--- A definition and not an instance: the action needs `J ⊆ B`, which the type does not record.
--- Its body is exposed so that `g • q` is definitionally the left side of `deformationSlice_smul`.
-@[expose, instance_reducible]
-def deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
-    MulAction ((α : B) → Γ α) (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) where
-  smul g q := (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-      (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
-    ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) q.2,
-      𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ q.2.property⟩)
-  -- Both laws hold componentwise, as the representation and the action on `X_J^reg` are monoid
-  -- homomorphisms and the restriction `Γ_B → Γ_J` is pointwise.
-  one_smul q := Prod.ext
-    (LinearMap.congr_fun (map_one ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-      (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset))) q.1)
-    (Subtype.ext (DFunLike.congr_fun (map_one (𝒜.regLocusAct J)) (q.2 : 𝒜.regLocus J)))
-  mul_smul g h q := Prod.ext
-    (LinearMap.congr_fun (map_mul ((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-      (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g h) q.1)
-    (Subtype.ext (DFunLike.congr_fun
-      (map_mul (𝒜.regLocusAct J) (Finset.restrict₂ hJB g) (Finset.restrict₂ hJB h))
-      (q.2 : 𝒜.regLocus J)))
-
 variable {𝒜}
-
-/-- An element `g` of `Γ_B` acts on `E_(B ∖ I) × Y_IJ` by the representation on the first factor
-and by the action of its restriction to `Γ_J` on the second. -/
-theorem deformationSliceMulAction_smul_def {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
-    (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
-    letI := 𝒜.deformationSliceMulAction hIJ hJB
-    g • q =
-      (((Representation.externalPi fun α : ↥(B \ I) ↦ ρ α).comp
-          (Finset.restrict₂MonoidHom Γ Finset.sdiff_subset)) g q.1,
-        ⟨𝒜.regLocusAct J (Finset.restrict₂ hJB g) q.2,
-          𝒜.mapsTo_regLocusAct_regLocusSlice hIJ _ q.2.property⟩) :=
-  (rfl)
-
-/-- The slice of the deformation space is equivariant for the action
-`deformationSliceMulAction` on its domain: `deformationSlice_smul` restated with it. -/
-theorem deformationSlice_deformationSliceMulAction_smul {I J B : Finset A} {hIJ : I ⊆ J}
-    {hJB : J ⊆ B} (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
-    letI := 𝒜.deformationSliceMulAction hIJ hJB
-    𝒜.deformationSlice hIJ hJB (g • q) =
-      g • 𝒜.deformationSlice hIJ hJB q := by
-  rw [deformationSliceMulAction_smul_def, deformationSlice_smul]
-
-/-- Each element of `Γ_B` acts continuously on `E_(B ∖ I) × Y_IJ`: by a linear map of the
-finite-dimensional space `E_(B ∖ I)` and by a homeomorphism of `X_J^reg`. -/
-theorem continuousConstSMul_deformationSliceMulAction {I J B : Finset A} (hIJ : I ⊆ J)
-    (hJB : J ⊆ B) :
-    letI := 𝒜.deformationSliceMulAction hIJ hJB
-    ContinuousConstSMul ((α : B) → Γ α) (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
-  letI := 𝒜.deformationSliceMulAction hIJ hJB
-  ⟨fun g ↦ (LinearMap.continuous_of_finiteDimensional _ |>.comp continuous_fst).prodMk
-    (((𝒜.regLocusAct J (Finset.restrict₂ hJB g)).continuous.comp
-      (continuous_subtypeVal.comp continuous_snd)).subtype_mk _)⟩
 
 /-! ### The pairs on the slice -/
 
@@ -167,7 +109,7 @@ theorem mapsTo_smul_compl_deformationSliceSupportHom {I J B : Finset A} (hIJ : I
       (𝒜.deformationSliceSupportHom hIJ hJB K)ᶜ (𝒜.deformationSliceSupportHom hIJ hJB K)ᶜ :=
   fun q hq h ↦ hq <| by
     rw [deformationSliceSupportHom_apply, mem_preimage,
-      deformationSlice_deformationSliceMulAction_smul] at h
+      deformationSlice_smul] at h
     exact (deformationAction_mem_deformationSupport_iff g _).1 h
 
 /-- The slice maps the complement of `deformationSlice⁻¹ Z_K` into the complement of `Z_K`. -/
@@ -227,26 +169,11 @@ variable (𝒜) in
 equivariant map of pairs `(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ {0} × L_K) ⟶
 (D_(I,J,B), D_(I,J,B) ∖ Z_K)`, natural in the compact set `K`. -/
 def deformationSlicePairHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
-    𝒜.deformationSlicePairPresheaf hIJ hJB ⟶ 𝒜.deformationPairPresheaf I hJB where
-  app K :=
-    { app _ := TopPair.ofSubsetMap (TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
-        (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB K.unop)
-      naturality x y g := by
-        obtain rfl : x = SingleObj.star _ := rfl
-        obtain rfl : y = SingleObj.star _ := rfl
-        -- Both composites send `q` to `g • deformationSlice q`, read in `D_(I,J,B)`, as the slice
-        -- is equivariant; the actions are the maps of pairs `TopPair.ofSubsetActionFunctor_map`
-        -- and `deformationPairFunctor_map`.
-        exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
-          fun q ↦ (deformationSlice_deformationSliceMulAction_smul g q).trans
-            (deformationSpace_smul_def g _)) .. }
-  naturality K L h := by
-    refine NatTrans.ext (funext fun _ ↦ ?_)
-    rw [NatTrans.comp_app, NatTrans.comp_app, deformationPairPresheaf_map,
-      deformationPairRestriction_app]
-    -- Both composites are the slice, as the restrictions are identities.
-    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
-      (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
+    𝒜.deformationSlicePairPresheaf hIJ hJB ⟶ 𝒜.deformationPairPresheaf I hJB :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  supportPairPresheafHom (𝒜.deformationSlice hIJ hJB) deformationSlice_smul
+    (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB)
 
 /-- The components of the slice as a map of pairs are the maps of pairs induced by the slice. -/
 theorem deformationSlicePairHom_app_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
@@ -254,7 +181,9 @@ theorem deformationSlicePairHom_app_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB 
     ((𝒜.deformationSlicePairHom hIJ hJB).app K).app Y =
       TopPair.ofSubsetMap (TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
         (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB K.unop) :=
-  (rfl)
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  supportPairPresheafHom_app_app ..
 
 /-- The slice as a map of pairs is the slice `deformationSlice`. -/
 @[simp]
@@ -262,10 +191,10 @@ theorem deformationSlicePairHom_app_app_fst_apply {I J B : Finset A} (hIJ : I �
     (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
     (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
     TopPair.Hom.fst (((𝒜.deformationSlicePairHom hIJ hJB).app K).app Y) q =
-      𝒜.deformationSlice hIJ hJB q := by
-  rw [deformationSlicePairHom_app_app]
-  exact TopPair.ofSubsetMap_fst_apply
-    (X := TopCat.of (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ)) _ _ q
+      𝒜.deformationSlice hIJ hJB q :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  supportPairPresheafHom_app_app_fst_apply ..
 
 /-! ### The partial slice complex -/
 
