@@ -36,7 +36,10 @@ splitting results take sets `S` stable under complex conjugation.
   kernels of these `p(A)`. The proof uses `Module.End.ker_aeval_le_biSup_maxGenEigenspace`
   (over an algebraically closed field, the kernel of `P(g)` lies in the sum of the generalized
   eigenspaces at the roots of `P`) and `TauCeti.tmulConj_aeval_baseChange` (conjugation on a
-  complexification turns `P(A ⊗ ℂ)` into `conj P (A ⊗ ℂ)`).
+  complexification turns `P(A ⊗ ℂ)` into `conj P (A ⊗ ℂ)`). The proof of the first adapts one
+  half of Tau Ceti's `Module.End.ker_aeval_rootsFactor_eq_iSup_maxGenEigenspace`, which is about
+  a factor of the characteristic polynomial in finite dimension, to any nonzero polynomial on any
+  vector space.
 * `Module.End.mapsTo_spectralSubspace_of_comm`: endomorphisms commuting with `A` preserve it.
 * `Module.End.maxGenEigenspace_aeval_le_spectralSubspace` and
   `Module.End.maxGenEigenspace_le_spectralSubspace`: the vectors killed by a power of `p(A)`,
