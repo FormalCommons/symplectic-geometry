@@ -155,6 +155,13 @@ theorem prism_map {m : ℕ} (q : Quotient (plShiftSetoid (E × unitInterval) m))
     (prism hE).map ⟨⟨m⟩, q⟩ = q.out :=
   simplicialPL_map (hE.prod unitInterval) _
 
+/-- The face identification of the prism at a set `V` of vertices of the cell of an index
+`(m, q)` is `PLCell.simplexFaceIso m V`. -/
+@[simp]
+theorem prism_faceIso (i : (prism hE).base.ι) (V : ((prism hE).base.cell i).Idx) :
+    (prism hE).base.faceIso i V = PLCell.simplexFaceIso i.1.down V :=
+  simplicialPL_faceIso (hE.prod unitInterval) i V
+
 /-- The cells of the bases of the prism are collared
 (`CircleMFSet.hasCollaredCells_simplicialPL_base`). -/
 theorem hasCollaredCells_prism_base : (prism hE).base.HasCollaredCells :=
