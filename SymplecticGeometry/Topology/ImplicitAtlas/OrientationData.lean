@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.OverlapOrientation
+public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationTrivialization
 import SymplecticGeometry.Topology.ImplicitAtlas.ChartOrientationLocallyConstant
 
 /-!
@@ -23,7 +24,13 @@ Let `𝒜` be an implicit atlas with boundary and `k` a commutative ring. This f
 * `TauCeti.ImplicitAtlasWithBoundary.OrientationData.isLocallyOrientable`: an atlas with
   orientation data over a nontrivial ring in which the orders of the groups `Γ_α` are units is
   locally orientable, by
-  `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`.
+  `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`;
+* `TauCeti.ImplicitAtlasWithBoundary.OrientationData.virtualOrientationSheafIso`: the isomorphism
+  of the constant sheaf `k` with the virtual orientation sheaf that orientation data give, over
+  any commutative ring `k`. It is `virtualOrientationSheafIsoOfChartSection` for the global
+  sections of the chart orientation sheaves that the data define;
+  `OrientationData.virtualOrientationSheafπ_hom_app_virtualOrientationSheafIso_hom_hom_app`
+  describes it on those sections.
 
 The global sections of the chart orientation sheaves that orientation data define are compatible
 under `chartOrientationSheafIso`
@@ -34,7 +41,7 @@ hypotheses of `TauCeti.ImplicitAtlasWithBoundary.virtualOrientationSheafIsoOfCha
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §9.2, Proposition 9.2.6 (iii).
+  pseudo-holomorphic curves*][Pardon2016], §9.2, Proposition 9.2.6 (iii), and §9.3.
 -/
 
 public section
@@ -159,6 +166,57 @@ theorem OrientationData.bijective_smul_germ_chartOrientationSheafSection
     rw [← chartOrientationSheafObjEquiv_apply,
       chartOrientationSheafObjEquiv_chartOrientationSheafSection]
     exact o.span_germ_orientation S z) y trivial
+
+/-- **The trivialization of the virtual orientation sheaf by orientation data.** Orientation data
+`o` of an implicit atlas with boundary `𝒜` over a commutative ring `k` give an isomorphism of the
+constant sheaf with value `k` on `X` with the virtual orientation sheaf
+`virtualOrientationSheaf 𝒜 k`. It is `virtualOrientationSheafIsoOfChartSection` for the global
+sections `chartOrientationSheafSection 𝒜 k S (o.orientation S)` of the chart orientation sheaves,
+which are compatible and freely generate every stalk; on these sections it is described by
+`OrientationData.virtualOrientationSheafπ_hom_app_virtualOrientationSheafIso_hom_hom_app`.
+Neither the nontriviality of `k` nor the invertibility of the orders of the groups `Γ_α` is
+assumed.
+
+In [Pardon2016], §9.3, the canonical identification of Proposition 9.2.6 (iii) trivializes the
+virtual orientation sheaf of the atlas of Theorem 9.2.10. This definition differs in that the
+properties of that identification are the data `o`, over the one ring `k`, so the trivialization
+depends on `o`, and in that it is stated for every implicit atlas with boundary.
+
+Milestone: *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the trivialization
+of the virtual orientation sheaf of the first statement. -/
+noncomputable def OrientationData.virtualOrientationSheafIso (o : OrientationData 𝒜 k) :
+    (constantSheaf (Opens.grothendieckTopology (TopCat.of X)) (ModuleCat.{w} k)).obj
+        (ModuleCat.of k k) ≅ 𝒜.virtualOrientationSheaf k :=
+  𝒜.virtualOrientationSheafIsoOfChartSection k
+    (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
+    (fun _ _ h ↦ o.chartOrientationSheafIso_chartOrientationSheafSection h)
+    o.bijective_smul_germ_chartOrientationSheafSection
+
+theorem OrientationData.virtualOrientationSheafIso_def (o : OrientationData 𝒜 k) :
+    o.virtualOrientationSheafIso =
+      𝒜.virtualOrientationSheafIsoOfChartSection k
+        (fun S ↦ 𝒜.chartOrientationSheafSection k S (o.orientation S))
+        (fun _ _ h ↦ o.chartOrientationSheafIso_chartOrientationSheafSection h)
+        o.bijective_smul_germ_chartOrientationSheafSection :=
+  (rfl)
+
+/-- **The trivialization on the sections of the orientation data.** Over an open `W` of `X` inside
+the regular footprint `V_S`, the projection `virtualOrientationSheafπ 𝒜 k S` sends the image of
+the class of `c : k` under `o.virtualOrientationSheafIso` to `c` times the global section of
+`chartOrientationSheaf 𝒜 k S` that `o.orientation S` defines, restricted to the preimage of
+`W`. -/
+theorem OrientationData.virtualOrientationSheafπ_hom_app_virtualOrientationSheafIso_hom_hom_app
+    (o : OrientationData 𝒜 k) (S : Finset A) (W : Opens (TopCat.of X))
+    (hW : (W : Set X) ⊆ 𝒜.footprint S) (c : k) :
+    (𝒜.virtualOrientationSheafπ k S).hom.app (Opposite.op W)
+        (o.virtualOrientationSheafIso.hom.hom.app (Opposite.op W)
+          ((toSheafify (Opens.grothendieckTopology (TopCat.of X))
+            ((Functor.const _).obj (ModuleCat.of k k))).app (Opposite.op W) c)) =
+      c • (𝒜.chartOrientationSheaf k S).obj.map (homOfLE le_top).op
+        (𝒜.chartOrientationSheafSection k S (o.orientation S)) := by
+  rw [OrientationData.virtualOrientationSheafIso_def]
+  exact 𝒜.virtualOrientationSheafπ_hom_app_virtualOrientationSheafIsoOfChartSection_hom_hom_app
+    k _ _ _ S W hW c
 
 end TauCeti.ImplicitAtlasWithBoundary
 

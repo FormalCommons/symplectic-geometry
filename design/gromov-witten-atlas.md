@@ -1858,7 +1858,7 @@ and *Virtual fundamental class*.
   *Virtual fundamental class* of the atlases at the two ends, both indexed
   by that subtype
   (`boundaryAtlas_iso_union`). Milestone line on `atlas`,
-  `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
+  `atlas_isLocallyOrientable` and `OrientationData.virtualOrientationSheafIso`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
   first statement.
 - `atlas_isLocallyOrientable (o : OrientationData
@@ -1925,7 +1925,8 @@ and *Virtual fundamental class*.
   are what the trivialization uses, and nothing of how the isomorphism
   comes from the linearized operators; it is stated on `Z_I`, the part of
   $X_I^{\rm reg}$ that the virtual orientation sheaf uses.
-- `orientationSheafTrivialization (o : OrientationData 𝒜 k)`: the
+- `OrientationData.virtualOrientationSheafIso (o : OrientationData 𝒜 k)`,
+  in `Topology/ImplicitAtlas/OrientationData.lean`: the
   virtual orientation sheaf of *Virtual fundamental class* is isomorphic
   to the constant sheaf `k`, by the family of sections of the
   `chartOrientationSheaf 𝒜 k I` that `o` gives, which is compatible and
@@ -1942,7 +1943,7 @@ and *Virtual fundamental class*.
   `k := ULift.{1} ℚ`, the rational coefficients of *Coefficients and
   cohomology* in `Type 1`: the
   pushforward of the virtual fundamental class, with the trivialization
-  `orientationSheafTrivialization o`, along
+  `o.virtualOrientationSheafIso`, along
   `stabilizedEval : moduli → curveModuli g n 0 × (Fin n → M)`,
   which forgets the map and stabilizes the domain (`AuxiliaryMarkedCurve.stabilize` of
   `NodalGluing/ContractionStep.lean`), with `continuous_stabilizedEval` under

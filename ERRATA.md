@@ -3560,7 +3560,7 @@ Palais1960.
   not depend on the ring, so it serves every such ring at once; the
   library asks for data over the one ring it is given. In the same way, the
   trivialization of the virtual orientation sheaf
-  (`SymplecticGeometry.StableMap.orientationSheafTrivialization`) is made
+  (`TauCeti.ImplicitAtlasWithBoundary.OrientationData.virtualOrientationSheafIso`) is made
   from orientation data over the one commutative ring it is given, and
   depends on them, where the source's trivialization is canonical. The
   orientation data
