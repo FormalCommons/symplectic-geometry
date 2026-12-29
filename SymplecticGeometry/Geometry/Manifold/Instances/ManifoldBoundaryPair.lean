@@ -44,6 +44,8 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
 * `TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph h hf`: for `n ≥ 1`, where the functional
   `f = halfSpaceFunctionalOrZero n.toNat` is nonzero and the model of the charts is the half-space
   of `f`, the homeomorphism `y ↦ y` from the manifold boundary of `Y` for that model onto `B`.
+  It is natural under homeomorphisms of pairs
+  (`TauCeti.IsManifoldBoundaryPair.boundaryHomeomorph_restrictModelWithCornersBoundary_apply`).
 
 `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` is this construction for the regular
 loci of an implicit atlas with boundary.
@@ -196,5 +198,29 @@ theorem coe_boundaryHomeomorph_symm_apply (h : IsManifoldBoundaryPair Y B n)
     (((h.boundaryHomeomorph hf).symm b : Y) : X) = b := by
   conv_rhs => rw [← (h.boundaryHomeomorph hf).apply_symm_apply b]
   rw [coe_boundaryHomeomorph_apply]
+
+/-- `boundaryHomeomorph` is natural under homeomorphisms of pairs. Let `φ : Y' ≃ₜ Y` be a
+homeomorphism from a second manifold with boundary `(Y', B')` of dimension `n`, and `ψ : B' ≃ₜ B`
+one that agrees with `φ` on `B'`, read in `X`. Then the restriction of `φ` to the manifold
+boundaries, followed by `boundaryHomeomorph` of `h`, is `boundaryHomeomorph` of `h'` followed by
+`ψ`. -/
+theorem boundaryHomeomorph_restrictModelWithCornersBoundary_apply {X' : Type w}
+    [TopologicalSpace X'] {Y' B' : Set X'} (h' : IsManifoldBoundaryPair Y' B' n)
+    (h : IsManifoldBoundaryPair Y B n) (hf : halfSpaceFunctionalOrZero.{w} n.toNat ≠ 0)
+    (φ : Y' ≃ₜ Y) (ψ : B' ≃ₜ B) (hψ : ∀ z, (ψ z : X) = φ (inclusion h'.subset z))
+    (y : letI := h'.chartedSpace
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf).boundary Y') :
+    letI := h'.chartedSpace
+    letI := h.chartedSpace
+    h.boundaryHomeomorph hf (φ.restrictModelWithCornersBoundary
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf)
+      ((halfSpaceFunctionalOrZero n.toNat).halfSpaceModelWithCorners hf) rfl y) =
+        ψ (h'.boundaryHomeomorph hf y) := by
+  let := h'.chartedSpace
+  let := h.chartedSpace
+  have hy : inclusion h'.subset (h'.boundaryHomeomorph hf y) = (y : Y') :=
+    Subtype.ext (h'.coe_boundaryHomeomorph_apply hf y)
+  apply Subtype.ext
+  simp [hψ, hy]
 
 end TauCeti.IsManifoldBoundaryPair
