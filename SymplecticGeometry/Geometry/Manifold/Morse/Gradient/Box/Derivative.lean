@@ -10,6 +10,7 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Analysis.Normed.Operator.ConeGraph
 import SymplecticGeometry.Algebra.Order.Archimedean.Basic
+import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.LambdaLemma.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
@@ -385,17 +386,14 @@ theorem mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero
     (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2.1,
       (congrArg Prod.snd (B.addLEquiv_symm_q _)).trans (hxt u hu).2.2⟩
   obtain ⟨k, m, ε, _, hk, hm, hmS, hS, hest⟩ := hΦs.exists_boxEstimates s hs
-  -- From `k ≤ m`, `m + ε (1 + L) ≤ ‖B⁻¹‖⁻¹` and `k L + ε ≤ m L` follow `m + ε ≤ ‖B⁻¹‖⁻¹` and
-  -- `k R + ε ≤ m R`.
-  have hmε : m + ε ≤ _ := le_trans (add_le_add_right
-    (le_mul_of_one_le_right (zero_le) (le_add_of_nonneg_right (zero_le))) m) hmS
+  -- From `k ≤ m` and `k L + ε ≤ m L` follows `k R + ε ≤ m R`.
   have hR : k * R + ε ≤ m * R := by
     obtain ⟨d, rfl⟩ := exists_add_of_le hLR
     calc k * (L + d) + ε = k * L + ε + k * d := by ring
       _ ≤ m * L + m * d := by gcongr; exact hk.trans hm.le
       _ = m * (L + d) := by ring
-  exact hest.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero hy.1 hy.2 hD (zero_lt_one.trans hm) hmε
-    hR
+  exact hest.mapsConeGraphs_of_hasFDerivAt_of_snd_eq_zero hy.1 hy.2 hD (zero_lt_one.trans hm)
+    (add_le_of_add_mul_one_add_le hmS) hR
 
 /-- **The readings of an orbit that starts on the unstable axis stay on it.** Let `Φ` agree on the
 closed box of radius `δ` with the time-`s` maps of the negative gradient flow `φ` read through
@@ -465,11 +463,8 @@ theorem mapsConeGraphs_zero_of_flowBoxEstimates_of_fst_eq_zero
       ball (0 : B.unstable) δ ∩ {y | y.1 = 0}) ht hxq inter_subset_left hΦ
     (fun s hs y hy D hD ↦ ?_) fun u hu ↦ ⟨(hxt u hu).1, (hxt u hu).2, hax u hu⟩
   obtain ⟨k, m, ε, _, -, hm, hmS, -, hest⟩ := hΦs.exists_boxEstimates s hs
-  -- From `m + ε (1 + L) ≤ ‖B⁻¹‖⁻¹` follows `m + ε ≤ ‖B⁻¹‖⁻¹`.
-  have hmε : m + ε ≤ _ := le_trans (add_le_add_right
-    (le_mul_of_one_le_right (zero_le) (le_add_of_nonneg_right (zero_le))) m) hmS
   exact hest.mapsConeGraphs_zero_of_hasFDerivAt_of_fst_eq_zero hy.1 hy.2 hD
-    (zero_lt_one.trans hm) hmε
+    (zero_lt_one.trans hm) (add_le_of_add_mul_one_add_le hmS)
 
 /-- **Along the stable axis, the derivative of a long time map keeps graphs of every slope
 `R ≥ L`.** Let `c` be a nondegenerate critical point of a `C²` function `f` whose Morse index is
