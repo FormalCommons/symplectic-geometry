@@ -528,6 +528,10 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
         rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
         congr 1; omega)) φ' hφ'
   rw [hcmp]
+  -- on the left, the comparison of the two charted structures of `Y_J^s°` is the identity, up to
+  -- the equality of their orientation sheaves
+  rw [orientationSheafPullbackIsoOfFinrankEq_refl_hom k _ _ _
+    (ModelWithCorners.interior_eq_univ.trans ModelWithCorners.interior_eq_univ.symm)]
   sorry
 
 end RestrictMap

@@ -558,6 +558,43 @@ pullbackInvIsoPushforwardHom_hom_app_comp_orientationSheafPushforwardIsoOfFinran
 
 end Pullback
 
+section PullbackRefl
+
+variable [ChartedSpace H₁ M] [ChartedSpace H₂ M]
+
+/-- **The pullback across models of the same dimension along the identity.** For `M` charted
+with `I₁` and with `I₂`, on spaces of the same finite dimension, with the same manifold interior
+for both, the morphism `𝔬_M(I₂) ⟶ 𝔬_M(I₁)` of `orientationSheafPullbackIsoOfFinrankEq` along the
+identity of `M` is `TopCat.Sheaf.pullbackIdIso` followed by the equality of the two orientation
+sheaves. -/
+theorem orientationSheafPullbackIsoOfFinrankEq_refl_hom (hE : finrank ℝ E₁ = finrank ℝ E₂)
+    (hM : I₁.interior M = I₂.interior M) :
+    (orientationSheafPullbackIsoOfFinrankEq k I₁ I₂ hE (Homeomorph.refl M)).hom =
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).hom.app
+          (orientationSheaf k M I₂) ≫
+        eqToHom (orientationSheaf_eq_of_finrank_eq_of_interior_eq k I₁ I₂ hE hM).symm := by
+  rw [orientationSheafPullbackIsoOfFinrankEq_def, Iso.trans_hom, eqToIso.hom]
+  have hE₂ : finrank ℝ E₂ = finrank ℝ E₂ := rfl
+  have hI₂ : I₂.interior M = I₂.interior M := rfl
+  -- `@`: the charts of `M` pulled back along the identity are a second instance on `H₂`
+  have h :=
+    @pullback_map_eqToHom_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph_hom_of_finrank_eq
+      k _ M M _ _ _ _ E₂ E₂ _ _ _ _ _ _ H₂ H₂ H₂ H₂ _ _ _ _ I₂ I₂ I₂ I₂
+      (Homeomorph.refl M).symm.chartedSpace _ _ _ hE₂
+      (by
+        exact ((Homeomorph.refl M).modelWithCornersInterior_eq_symm_chartedSpace I₁ I₂
+          hE).symm.trans hM) hI₂ (Homeomorph.refl M).toContinuousMap
+      (Homeomorph.refl M).isLocalHomeomorph
+  have hid : orientationSheafPullbackIsoOfIsLocalHomeomorph k I₂ I₂
+      (Homeomorph.refl M).toContinuousMap (Homeomorph.refl M).isLocalHomeomorph =
+      (TopCat.Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of M)).app (orientationSheaf k M I₂) :=
+    orientationSheafPullbackIsoOfIsLocalHomeomorph_id k I₂ _
+  rw [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp, hid, Iso.app_hom] at h
+  rw [h]
+  simp
+
+end PullbackRefl
+
 section ChangeOfModels
 
 variable {M' : Type w} [TopologicalSpace M'] [T2Space M'] {N' : Type w} [TopologicalSpace N']
