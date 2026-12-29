@@ -18,9 +18,9 @@ opens of `Y`. This file shows that the chain map
 `TauCeti.LocalCoefficientSystem.cechFlatSectionsToCechSingularTotal`, from the Čech complex of the
 sheaf of flat sections to the total complex of the twisted Čech–singular double complex, commutes
 with pullback along `f`. On the Čech side, pullback is Tau Ceti's
-`TopCat.Hom.cechComplexPullback` for the morphism of sheaves of flat sections
-`TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap f`, to the family of preimages
-`fun i ↦ (Opens.map f).obj (U i)`; on the singular side it is
+`CategoryTheory.Functor.cechComplexPullbackAlong` along `Opens.map f` for the morphism of sheaves
+of flat sections `TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap f`, to the family of
+preimages `fun i ↦ (Opens.map f).obj (U i)`; on the singular side it is
 `TauCeti.LocalCoefficientSystem.cechSingularTotalPullback`. Both composites send a flat section `s`
 of `L` over the intersection of a tuple of members of `U` to the singular `0`-cochain
 `σ ↦ s (f (σ 0))` over the intersection of their preimages, in bidegree `(p, 0)`.
@@ -112,7 +112,8 @@ private lemma flatSectionsPullbackMap_comp_flatSectionsToRestrictCochainsZero_π
 intersection of members of `U` and then pulling the singular cochains back along `f`. -/
 private lemma cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal_f_aux
     {X : TopCat.{u}} (f : X ⟶ Y) (p : ℕ) :
-    (TopCat.Hom.cechComplexPullback f U (L.flatSectionsPullbackMap f).hom).f p ≫
+    (Functor.cechComplexPullbackAlong (Opens.map f) U _ (fun _ _ ↦ inferInstance)
+      (L.flatSectionsPullbackMap f).hom).f p ≫
         ((cechComplexFunctor (fun i ↦ (Opens.map f).obj (U i))).map
           (flatSectionsToRestrictCochainsZero ((pullback f.hom).obj L))).f p ≫
         ((cechComplexFunctorMapIso (fun i ↦ (Opens.map f).obj (U i))
@@ -131,7 +132,8 @@ private lemma cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal_f_aux
   rw [cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ,
     ← HomologicalComplex.comp_f, cechSingularBicomplexPullback_π, HomologicalComplex.comp_f,
     cechComplexFunctor_map_flatSectionsToRestrictCochainsZero_f_comp_cechSingularBicomplexπ_assoc]
-  refine (Category.assoc _ _ _).symm.trans (((TopCat.Hom.cechComplexPullback_f_π f U
+  refine (Category.assoc _ _ _).symm.trans (((Functor.cechComplexPullbackAlong_f_π
+    (Opens.map f) U _ (fun _ _ ↦ inferInstance)
     (L.flatSectionsPullbackMap f).hom p b) =≫ _).trans ?_)
   -- the projections of the Čech terms agree with `Pi.π` only up to unfolding, so the steps are
   -- composed as terms
@@ -141,14 +143,15 @@ private lemma cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal_f_aux
 
 /-- **The Čech–singular chain map commutes with pullback.** For a continuous map `f : X ⟶ Y`,
 pulling a Čech cochain of flat sections of `L` on `U` back along `f` to the family of preimages
-(Tau Ceti's `TopCat.Hom.cechComplexPullback` for `flatSectionsPullbackMap f`) and then including
-it into the total complex for the pullback of `L` is the same as including it into
-`cechSingularTotal L U` and then pulling the singular cochains back along `f`
-(`cechSingularTotalPullback`). -/
+(Tau Ceti's `CategoryTheory.Functor.cechComplexPullbackAlong` along `Opens.map f` for
+`flatSectionsPullbackMap f`) and then including it into the total complex for the pullback of
+`L` is the same as including it into `cechSingularTotal L U` and then pulling the singular
+cochains back along `f` (`cechSingularTotalPullback`). -/
 @[reassoc]
 theorem cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal {X : TopCat.{u}}
     (f : X ⟶ Y) :
-    TopCat.Hom.cechComplexPullback f U (L.flatSectionsPullbackMap f).hom ≫
+    Functor.cechComplexPullbackAlong (Opens.map f) U _ (fun _ _ ↦ inferInstance)
+        (L.flatSectionsPullbackMap f).hom ≫
         cechFlatSectionsToCechSingularTotal ((pullback f.hom).obj L)
           (fun i ↦ (Opens.map f).obj (U i)) =
       cechFlatSectionsToCechSingularTotal L U ≫
@@ -185,13 +188,14 @@ private lemma toCechCohomology_app_comp_cechCohomologyPullback_comp_cechSingular
       ((pullback f.hom).obj L) (fun i ↦ (Opens.map f).obj (U i))) n)]
   simp only [Category.assoc]
   -- The steps are composed as terms: the type of `flatSectionsPullbackMap f` is a pushforward of
-  -- sheaves, `cechComplexPullback` expects one of presheaves, and the preimage cover appears both
-  -- through `Opens.map` and through `Opens.comap`; these agree only up to unfolding, so `rw`
+  -- sheaves, `cechComplexPullbackAlong` expects one of presheaves, and the preimage cover appears
+  -- both through `Opens.map` and through `Opens.comap`; these agree only up to unfolding, so `rw`
   -- cannot abstract the motive.
   refine (_root_.TopCat.Hom.toCechCohomology_app_comp_cechCohomologyPullback_assoc f n
     (L.flatSectionsPullbackMap f).hom U hU _).trans ?_
   refine (HomologicalComplex.homologyMap
-    (TopCat.Hom.cechComplexPullback f U (L.flatSectionsPullbackMap f).hom) n ≫=
+    (Functor.cechComplexPullbackAlong (Opens.map f) U _ (fun _ _ ↦ inferInstance)
+      (L.flatSectionsPullbackMap f).hom) n ≫=
       toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation
         ((pullback f.hom).obj L) _ hX (hU.comap f.hom) n).trans
     (((HomologicalComplex.homologyMap_comp _ _ n).symm.trans (congrArg

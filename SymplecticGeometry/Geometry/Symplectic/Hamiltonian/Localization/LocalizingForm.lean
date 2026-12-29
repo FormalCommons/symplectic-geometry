@@ -469,7 +469,7 @@ theorem exists_localizingForm_of_weightCharts [SigmaCompactSpace M] {ι : Type*}
     by_contra hfix
     rw [hvalX] at hx
     obtain ⟨hτ0, hβ0⟩ :=
-      (add_eq_zero_iff_of_nonneg (Finset.sum_nonneg fun i _ ↦ hτ i x) (hβX x)).1 hx
+      (add_eq_zero_iff_of_nonneg_left (Finset.sum_nonneg fun i _ ↦ hτ i x) (hβX x)).1 hx
     have hβpos : β.val x ![X x] ≠ 0 := fun h ↦ hfix ((hβ x).2.1 h)
     have hs1 : ∑ i, ρ i x = 1 := by
       have := (mul_eq_zero.1 hβ0).resolve_right hβpos

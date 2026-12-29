@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Analysis.Complex.Wirtinger.SecondDerivative
 import TauCeti.Analysis.RCLike.OperatorNorm
-import SymplecticGeometry.MeasureTheory.Function.Lp.Translation
+import TauCeti.MeasureTheory.Function.Lp.Translation
 
 /-!
 # Pointwise interior `C¹` bounds for linear Cauchy–Riemann equations

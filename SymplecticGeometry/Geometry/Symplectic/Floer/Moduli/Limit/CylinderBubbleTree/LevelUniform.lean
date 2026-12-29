@@ -15,7 +15,7 @@ Let `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` be the shifted cylinder maps
 Floer trajectories, with bubbling points `z ∈ Z` of masses `m z`, and let `T` be a balanced tree
 of spheres of the rescalings `w ↦ u_{χ k}(0 + 1 • w)` at `z`, along a subsequence `χ`, whose
 spheres are attached to each other, as
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 gives. For a level `i` of `T`, write `pₖ = T.s i k + T.ε i k • T.w i` for the point at which it
 is found, at the scale `T.ε i k`, and `Aₖ = T.levelRescale i k` for its rescaling, whose inverse
 is `T.levelCoord i k`. This file shows that, for a gap below the threshold of the neck bounds of

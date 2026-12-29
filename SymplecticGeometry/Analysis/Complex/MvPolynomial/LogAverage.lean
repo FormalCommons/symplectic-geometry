@@ -15,9 +15,9 @@ import SymplecticGeometry.Analysis.Polynomial.CircleAverageLog
 import SymplecticGeometry.MeasureTheory.Integral.Average
 import SymplecticGeometry.MeasureTheory.Integral.BallCircleAverage
 import SymplecticGeometry.Topology.Algebra.MvPolynomial
-import TauCeti.MeasureTheory.Measure.Haar.Average
+import TauCeti.MeasureTheory.Measure.Haar.NormedSpace
 import TauCeti.MeasureTheory.Measure.OpenPos
-import TauCeti.RingTheory.MvPolynomial.LineRestriction
+import TauCeti.RingTheory.MvPolynomial.Line.Restriction
 
 /-!
 # Averages of `log ‖P‖` over balls for complex polynomials
@@ -78,8 +78,8 @@ Last comes the comparison with the maximum:
   `Metric.ball z₀ (2 * R)`, where the growth bound with `t = 3` gives `‖P‖ ≤ 4 ^ D * ‖P z₀‖`,
   bounds the average over the larger ball of the gap between the logarithm of that bound and
   `log ‖P‖`. That gap is nonnegative almost everywhere, so Tau Ceti's
-  `TauCeti.setAverage_ball_le` passes to its average over `Metric.ball y R`, at the cost of the
-  factor `2 ^ (2 * card ι) = 4 ^ card ι`.
+  `MeasureTheory.Measure.setAverage_ball_le_div_pow_mul_setAverage_ball` passes to its average
+  over `Metric.ball y R`, at the cost of the factor `2 ^ (2 * card ι) = 4 ^ card ι`.
 
 Finally, how the average `V c r` of `log ‖P‖` over `Metric.ball c r` grows with `r`:
 
@@ -320,7 +320,7 @@ theorem log_sup_sub_setAverage_log_norm_eval_le (P : MvPolynomial ι ℂ) {D : �
   have hnn : 0 ≤ᵐ[volume.restrict (ball z₀ (2 * R))]
       fun z => Real.log M - Real.log ‖eval z.ofLp P‖ :=
     (ae_restrict_log_norm_eval_le_log hP measurableSet_ball hM).mono fun _ => sub_nonneg.2
-  have h := TauCeti.setAverage_ball_le (μ := volume) hR hsub hint hnn
+  have h := volume.setAverage_ball_le_div_pow_mul_setAverage_ball hnn hR.le hsub hint
   rw [setAverage_const_sub (measure_ball_pos volume y hR).ne' measure_ball_lt_top.ne
       (integrableOn_log_norm_eval_ball hP y R),
     setAverage_const_sub (measure_ball_pos volume z₀ (by positivity)).ne' measure_ball_lt_top.ne

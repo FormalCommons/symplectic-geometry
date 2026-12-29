@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Regular.So
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.Manifold
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongMap.Regularity
+import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization.Smul
 
 /-!
 # The cylinder linearization as the covariant Floer linearization plus lower-order terms

@@ -107,7 +107,7 @@ private theorem pushoutCell_inl_idxIso_id {j : Y.ι} (h : j ∉ Set.range f.map)
     (s : (Y.cell j).Idx) :
     PLCell.Iso.idxIso (X := Y.cell j) (Y := pushoutCell f Z (.inl ⟨j, h⟩)) (𝟙 (Y.cell j)) s =
       s :=
-  DFunLike.congr_fun (PLCell.id_idxIso (Y.cell j)) s
+  PLCell.id_idxIso_apply (Y.cell j) s
 
 /-- When `pushoutInlData f g j = ⟨p, φ⟩`, its isomorphism of cells is `φ`, followed by the
 isomorphism `eqToHom` along the equality of the indices. -/

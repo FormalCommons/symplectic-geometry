@@ -77,7 +77,8 @@ theorem isCompleteVectorField (A : X →L[ℝ] X) :
 @[simp]
 theorem flowOf_eq_flow (A : X →L[ℝ] X) (t : ℝ) (x : X) :
     flowOf (I := 𝓘(ℝ, X)) (fun y : X ↦ A y) t x = A.flow t x := by
-  simpa using flowOf_eq_of_isMIntegralCurve (A.contMDiff_tangent 1) (A.isMIntegralCurve_flow x) t
+  simpa using
+    (A.isMIntegralCurve_flow x).flowOf_eq (fun _ ↦ (A.contMDiff_tangent 1).contMDiffAt) t
 
 /-- The linear flow of `A` takes the value of any integral curve `γ` of `x ↦ A x` at time `0` to
 its value at time `t`. -/
@@ -85,7 +86,7 @@ theorem flow_eq_of_isMIntegralCurve (A : X →L[ℝ] X) {γ : ℝ → X}
     (hγ : IsMIntegralCurve (I := 𝓘(ℝ, X)) γ (fun y ↦ A y)) (t : ℝ) :
     A.flow t (γ 0) = γ t := by
   rw [← A.flowOf_eq_flow]
-  exact flowOf_eq_of_isMIntegralCurve (A.contMDiff_tangent 1) hγ t
+  exact hγ.flowOf_eq (fun _ ↦ (A.contMDiff_tangent 1).contMDiffAt) t
 
 section PushForward
 

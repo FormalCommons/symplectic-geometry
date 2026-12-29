@@ -757,12 +757,12 @@ Each entry has this form:
   area $\pi$ of a line and $\langle h,[\mathbb CP^1]\rangle=1$. The library
   has both facts, for the orientation of $\mathbb CP^1$ as a complex curve
   (`integralTopForm_mpullback_map_fubiniStudyForm` and
-  `Projectivization.complexManifoldEvalFundamentalClass_hyperplaneClass`),
+  `Projectivization.complexManifoldEvalFundamentalClass_integralHyperplaneClass`),
   but Tau Ceti's fundamental class of $\mathbb CP^1$ for that orientation,
   on which the second fact is stated, is minus the classical one, as the
   entry *Real first Chern classes are Chern–Weil de Rham classes* under
   `atlas/symplectic-fibrations.md` explains. So
-  `deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass`
+  `deRhamHom_fubiniStudyForm_eq_neg_integralHyperplaneClass`
   (`Projectivization/FubiniStudy/DeRhamClass.lean`) says that the image of
   $[\omega_{\mathrm{FS}}/\pi]$ is $-h$, and
   `deRhamHom_fubiniStudyForm_eq_neg_firstChernClass` that the image of
@@ -770,7 +770,7 @@ Each entry has this form:
   of the tangent bundle. The form, its normalization, the area of a line and
   the map `TauCeti.deRhamHom` are the classical ones; the sign is that of
   Tau Ceti's integral classes. The library's
-  `Projectivization.hyperplaneClass`, minus Tau Ceti's Euler class of the
+  `Projectivization.integralHyperplaneClass`, minus Tau Ceti's Euler class of the
   tautological line, is minus the classical hyperplane class. So the plan's
   equation, for the classical $h$, is what the first theorem says: where
   the plan has $h$, read $-h$ for the library's class, in both theorems.
@@ -3915,6 +3915,32 @@ Palais1960.
 - **Compared with:** [Pardon2016], read in the LaTeX source of the arXiv
   e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
 - **Issue:** #19131.
+
+### Products of three equivariant chains associate up to a sign
+
+- **Kind:** `difference`.
+- **Where:** `9AS9E` *Circle actions and homology groups — sources and
+  correspondence*, on the models of equivariant chains; [Pardon2016], §8.7.
+- **Difference:** the plan requires that multiplying two equivariant
+  chains, which raises the degree by one, be strictly associative, and
+  it names no sign. The library's product
+  `SymplecticGeometry.CircleMFSet.intChainsCross` puts the new circle
+  coordinate after the two bases. With that convention, the theorems
+  `SymplecticGeometry.CircleMFSet.intChainsCross_assoc` and
+  `SymplecticGeometry.CircleMFSet.chainsCross_assoc` show that the products
+  of chains of degrees $p$, $q$, $r$ associate with no homotopy, after the
+  associators of circle MF-sets and of spaces, up to the sign
+  $(-1)^{r+1}$. The sign comes from the transport of orientations along
+  the isomorphism of base cells of the associator, which moves the circle
+  coordinate of the inner product past a factor of dimension $r + 1$
+  (`SymplecticGeometry.CircleCell.orientationEquiv_prodAssocBaseIso_orientationProd_tmul`).
+  So the products here are strictly associative up to that sign in each
+  tridegree. Multiplying the product of chains of degrees $p$ and $q$ by
+  $(-1)^q$ would absorb it: both sides then equal $(-1)^{q+1}$ times
+  $a \times (b \times c)$.
+- **Compared with:** the plan alone; [Pardon2016] was not read for this
+  entry.
+- **Issue:** #29684.
 
 ### Regular loci of thickened Floer trajectories ask for smooth decaying variations
 

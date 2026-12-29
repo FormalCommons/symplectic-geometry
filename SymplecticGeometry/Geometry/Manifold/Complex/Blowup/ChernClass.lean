@@ -70,8 +70,8 @@ exceptional divisor with the complex structure induced by `J̃`, with complex mo
   restricts to `n h - n h - 0 = 0`, by `firstChernClass_restrict_divisor`,
   `exceptionalClass_restrict_divisor` and `singularCohomologyMap_divisorRealEmbedding_blowdown`,
   and `m e` to `-m h`; since `m ↦ m • h` is injective
-  (`Projectivization.bijective_zsmul_hyperplaneClass`), `m = 0`. For `n = 0` the blowdown is a
-  local diffeomorphism everywhere (`SymplecticGeometry.Blowup.isLocalDiffeomorph_blowdown_real`),
+  (`Projectivization.bijective_zsmul_integralHyperplaneClass`), `m = 0`. For `n = 0` the blowdown is
+  a local diffeomorphism everywhere (`SymplecticGeometry.Blowup.isLocalDiffeomorph_blowdown_real`),
   so the naturality above, for `ι` the identity, gives `c₁(T Blowup c, J̃) = π^* c₁(TM, J)`.
   McDuff–Salamon use this formula, (7.1.31), without proving it.
 * `SymplecticGeometry.Blowup.firstChernClass_tangent_ofComplexManifold`: the same formula for a
@@ -189,7 +189,7 @@ theorem firstChernClass_normalComplexStructure_divisorRealEmbedding {hn : (∞ :
         (firstChernClass ℂ ((divisorRealEmbedding c).normalComplexStructure hn
           (almostComplexStructure c J hJ) hdim
           (mapsTo_almostComplexStructure_tangentRange_divisorRealEmbedding c J hJ)).Fiber) =
-      -Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
+      -Projectivization.integralHyperplaneClass (Fin (n + 1) → ℂ) := by
   let := (divisorRealEmbedding c).normalSpaceFiberBundle hn hdim
   let := (divisorRealEmbedding c).normalSpaceVectorBundle hn hdim
   set ν := (divisorRealEmbedding c).normalComplexStructure hn (almostComplexStructure c J hJ) hdim
@@ -216,7 +216,7 @@ theorem firstChernClass_restrict_divisor [T2Space M] [SigmaCompactSpace M] :
           (TopCat.ofHom ⟨divisorRealEmbedding c, (divisorRealEmbedding c).isEmbedding.continuous⟩)
           2 (firstChernClass G
             ((almostComplexStructure c J hJ).toContMDiff ⊤).toContinuousComplexStructure.Fiber)) =
-      (n : ℤ) • Projectivization.hyperplaneClass (Fin (n + 1) → ℂ) := by
+      (n : ℤ) • Projectivization.integralHyperplaneClass (Fin (n + 1) → ℂ) := by
   have := Complex.fact_finrank_real_eq_two_mul_finrank (Fin n → ℂ)
   have := Complex.fact_finrank_real_eq_two_mul_finrank ℂ
   -- `ι^* c₁(T Blowup c) = c₁(Tℙ) + c₁(ν) = (n + 1) h - h`.
@@ -280,7 +280,7 @@ private theorem firstChernClass_tangent_of_pos (hn0 : 0 < n) :
     exceptionalClass_restrict_divisor, singularCohomologyMap_divisorRealEmbedding_blowdown _
       two_ne_zero, sub_zero, ← natCast_zsmul] at h
   rw [zsmul_neg, zsmul_neg, add_neg_cancel, eq_comm, neg_eq_zero] at h
-  obtain rfl : m = 0 := (Projectivization.bijective_zsmul_hyperplaneClass
+  obtain rfl : m = 0 := (Projectivization.bijective_zsmul_integralHyperplaneClass
     (V := Fin (n + 1) → ℂ) (by simp) hn0).injective
     (by simp only [h, zero_smul])
   rw [hm, zero_smul]

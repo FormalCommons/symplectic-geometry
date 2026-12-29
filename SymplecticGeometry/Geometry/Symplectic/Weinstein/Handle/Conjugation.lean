@@ -292,7 +292,7 @@ theorem contMDiff_conjugationMap {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
   rw [funext (conjugationMap_def hU)]
   exact contMDiffAt_flowOf_comp hn hX' contMDiffAt_const hg hR.2.2.2
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- The conjugating map is undone by `y ↦ φ_T (φ'_{-T} y)` at each point `x` of `U` at which
 the flow of `X` is defined up to time `-T`, and the flow of `X'` at `φ_{-T} x` up to time `T`. -/
 theorem flowOf_flowOf_neg_conjugationMap
@@ -303,7 +303,7 @@ theorem flowOf_flowOf_neg_conjugationMap
   rw [conjugationMap_def, flowOf_neg_flowOf hX' hyT]
   simpa only [neg_neg] using flowOf_neg_flowOf hX hxT
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- A point `y` of `W` at which `φ'_{-T}` is defined, with `φ'_{-T} y ∈ O`, and at whose image
 `φ_T` is defined, is taken by `z ↦ φ_T (φ'_{-T} z)` into the domain of the conjugating map
 for `O`. -/
@@ -321,7 +321,7 @@ theorem flowOf_flowOf_neg_mem_conjugationDomain
   rw [show (⟨_, hW⟩ : W) = flowOf X' (-T) y from Subtype.ext he]
   simpa only [neg_neg] using neg_mem_flowDomain_flowOf hX' hy
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- The conjugating map sends `φ_T (φ'_{-T} y)` back to `y`, when that point lies in `U`,
 `φ'_{-T}` is defined at `y`, and `φ_T` at `φ'_{-T} y`. -/
 theorem conjugationMap_flowOf_flowOf_neg
@@ -336,7 +336,7 @@ theorem conjugationMap_flowOf_flowOf_neg
   rw [conjugationMap_def, he]
   simpa only [neg_neg] using flowOf_neg_flowOf hX' hy
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- On the domain `U` of the conjugating map for `O`, the preimage of a set `S ⊆ W` is, in `M`,
 the set `φ_T '' (φ'_{-T} '' S)`, when `φ'_{-T}` is defined on `S` and maps it into `O`, and `φ_T`
 is defined on `φ'_{-T} '' S`. -/
@@ -361,7 +361,7 @@ theorem image_val_preimage_conjugationMap
     rw [Set.mem_preimage, conjugationMap_flowOf_flowOf_neg hX hX' (hS y hy) (hST y hy)]
     exact hy
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- The conjugating map is injective on an open subset of its domain. -/
 theorem injective_conjugationMap
     (hX : ContMDiff I I.tangent 1 (fun z ↦ (⟨z, X z⟩ : TangentBundle I M)))
@@ -372,7 +372,7 @@ theorem injective_conjugationMap
     flowOf_flowOf_neg_conjugationMap (hU := hU) hX hX' (hUR z.property).1 (hUR z.property).2.2.2
   rw [← h x, hxx', h x']
 
-omit [CompleteSpace E] in
+omit [CompleteSpace E] [BoundarylessManifold I M] in
 /-- The image of a set `V` under the conjugating map is the set of points `y` of `W` at
 which `φ'_{-T}` and then `φ_T` are defined, landing in `V`. -/
 theorem image_conjugationMap

@@ -15,7 +15,7 @@ Let `u_k (s, t) = x_k.cylinderMap i_k (c_k + s, t)` be shifted cylinder maps of 
 trajectories that converge to a map `v` off the integer translates of a finite set `Z` of
 bubbling points, and let `T` be a balanced tree of spheres of the rescalings of `u_{χ k}` at a
 point `z ∈ Z`, as the theorem
-`exists_pos_forall_le_exists_strictMono_forall_mem_isAttachedBubbleTree_and_spheres_cylinderMap`
+`exists_pos_forall_le_exists_strictMono_isAttachedChildBubbleTree_and_spheres_cylinderMap`
 of `CylinderBubbleTree/Sphere.lean` gives. Let `a` be sphere components of the `x_k` that are
 roots of their forests of spheres, attached to the cylinders `i_k` at points whose coordinates,
 shifted by `c_k` and with `t` lifted to `ℝ`, are `y_k → z`. These are the root components of

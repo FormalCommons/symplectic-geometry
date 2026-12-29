@@ -13,7 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.Normed
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.SmoothFamily.HomotopyOperator
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.HPrinciple.HandleCore.Homotopy
-import TauCeti.Analysis.Calculus.FDeriv.NormalSegment
+import TauCeti.Analysis.Calculus.FDeriv.Normal.Segment
 import TauCeti.Topology.Order.Sublevel
 import TauCeti.Topology.UnitInterval
 

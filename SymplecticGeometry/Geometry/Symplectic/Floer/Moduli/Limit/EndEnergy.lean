@@ -217,7 +217,9 @@ theorem integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames [CompactSpace M]
     hX (fun q ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ q
       (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
     (fun _ _ y ↦ hn.tames_iff.1 hJ₀ y) (hu.of_le (by simp)) hu1 (fun s hs t _ ↦ huJ s hs t) x
-    (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by simpa using hlim t)
+    (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by
+      simpa [Function.comp_def, periodicSolutionLoop_coe, Prod.map] using
+        (hlim t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto))
 
 /-- **The Floer energy at the negative end of a Floer half-cylinder is finite, for a fixed tamed
 structure.** The statement of `integrableOn_floerEnergyDensity_Ici_prod_Icc_of_tames` as
@@ -248,6 +250,8 @@ theorem integrableOn_floerEnergyDensity_Iic_prod_Icc_of_tames [CompactSpace M]
     hX (fun q ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ q
       (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
     (fun _ _ y ↦ hn.tames_iff.1 hJ₀ y) (hu.of_le (by simp)) hu1 (fun s hs t _ ↦ huJ s hs t) x
-    (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by simpa using hlim t)
+    (tendsto_cylinderLoops_of_forall_tendsto hu.continuous fun t ↦ by
+      simpa [Function.comp_def, periodicSolutionLoop_coe, Prod.map] using
+        (hlim t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto))
 
 end SymplecticGeometry.Floer

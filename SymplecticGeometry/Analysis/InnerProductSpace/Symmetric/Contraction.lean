@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import TauCeti.Algebra.Order.Archimedean.Basic
+import TauCeti.Analysis.InnerProductSpace.Symmetric.Basic
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
@@ -31,7 +32,6 @@ constants `K` and rate `α`, given by a projection `P`, into a contraction by th
 
 ## Main results
 
-* `LinearMap.IsSymmetric.norm_apply_sq_le`: `‖S w‖ ^ 2 ≤ ‖S (S w)‖ * ‖w‖`.
 * `LinearMap.IsSymmetric.norm_apply_pow_two_pow_mul_le`:
   `‖S w‖ ^ 2 ^ k * ‖w‖ ≤ ‖(S ^ 2 ^ k) w‖ * ‖w‖ ^ 2 ^ k`.
 * `LinearMap.IsSymmetric.norm_apply_le_of_norm_pow_apply_le`: if `‖(S ^ n) w‖ ≤ K * r ^ n * ‖w‖`
@@ -59,8 +59,7 @@ element of a `C⋆`-ring. The constant is then removed by Tau Ceti's
 `TauCeti.le_of_forall_pow_two_pow_le`. For an inner product carried by `e`, the operators are
 conjugated by `e`, which commutes with the exponential
 (`ContinuousLinearEquiv.exp_conjContinuousAlgEquiv`) and changes the constant `K` only.
-The first step is the total-map form of Tau Ceti's `LinearPMap.IsFormalAdjoint.norm_apply_sq_le`
-for partial linear maps.
+The first step is Tau Ceti's `LinearMap.IsSymmetric.norm_apply_sq_le`.
 -/
 
 public section
@@ -75,11 +74,6 @@ section RCLike
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   {S : E →ₗ[𝕜] E}
 
-/-- For a symmetric operator `S`, `‖S w‖ ^ 2 = re ⟪S (S w), w⟫ ≤ ‖S (S w)‖ * ‖w‖`. -/
-theorem norm_apply_sq_le (hS : S.IsSymmetric) (w : E) : ‖S w‖ ^ 2 ≤ ‖S (S w)‖ * ‖w‖ := by
-  rw [← @inner_self_eq_norm_sq 𝕜, ← hS]
-  exact (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-
 /-- For a symmetric operator `S`, `‖S w‖ ^ 2 ^ k * ‖w‖ ≤ ‖(S ^ 2 ^ k) w‖ * ‖w‖ ^ 2 ^ k`: the
 logarithmic convexity of `n ↦ ‖(S ^ n) w‖` along the powers of `2`. -/
 theorem norm_apply_pow_two_pow_mul_le (hS : S.IsSymmetric) (w : E) (k : ℕ) :
@@ -90,7 +84,7 @@ theorem norm_apply_pow_two_pow_mul_le (hS : S.IsSymmetric) (w : E) (k : ℕ) :
     rcases (norm_nonneg w).eq_or_lt with hw | hw
     · rw [← hw, zero_pow (by positivity), mul_zero, mul_zero]
     have h2 := (hS.pow (2 ^ k)).norm_apply_sq_le w
-    rw [← mul_apply_eq_comp, ← pow_add] at h2
+    rw [mul_comm ‖w‖, ← mul_apply_eq_comp, ← pow_add] at h2
     have hsq := pow_le_pow_left₀ (by positivity) ih 2
     rw [pow_succ, mul_two]
     refine le_of_mul_le_mul_right ?_ hw

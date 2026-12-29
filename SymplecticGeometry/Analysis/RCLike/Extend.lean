@@ -53,7 +53,7 @@ theorem sq_norm_extendRCLike_apply (ℓ : StrongDual ℝ F) (v : F) :
 theorem extendRCLike_apply_eq_zero_iff (ℓ : StrongDual ℝ F) (v : F) :
     (ℓ.extendRCLike : StrongDual 𝕜 F) v = 0 ↔ ℓ v = 0 ∧ ℓ ((RCLike.I : 𝕜) • v) = 0 := by
   rw [← norm_eq_zero, ← sq_eq_zero_iff, sq_norm_extendRCLike_apply,
-    add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _), sq_eq_zero_iff, sq_eq_zero_iff]
+    add_eq_zero_iff_of_nonneg_left (sq_nonneg _) (sq_nonneg _), sq_eq_zero_iff, sq_eq_zero_iff]
 
 /-- If the `𝕜`-linear extension `λ` of a real functional `ℓ` takes the value `1` at `n`, then
 `λ (v - λ v • n) = 0` for every `v`. -/

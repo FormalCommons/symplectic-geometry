@@ -31,11 +31,7 @@ chain maps of the inclusion of vertices (`SymplecticGeometry.PLCell.map_fundamen
 and of `τ.vertexEquiv i s` (`SymplecticGeometry.PLCell.Iso.map_fundamentalChain`), which is
 increasing on the simplices of the face as `τ` is ordered. On each simplex of the face the two
 summands agree
-(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`). The proof follows
-the same two steps as `SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_iso` and
-`SymplecticGeometry.MFSet.fundamentalSimplicialChain_comp_val`, which carry fundamental simplicial
-chains along isomorphisms of cells and inclusions of faces, on simplicial chains in place of
-singular ones.
+(`SymplecticGeometry.MFSet.Family.HomAlong.intChainsLof_mk_app_faceOrderIso`).
 
 ## Main results
 

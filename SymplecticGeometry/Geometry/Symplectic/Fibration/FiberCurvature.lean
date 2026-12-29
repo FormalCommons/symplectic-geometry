@@ -30,7 +30,7 @@ section of the tangent bundle of `F`.
   an element of `Cₛ^∞⟮IF; EF, TangentSpace IF⟯`.
 
 The proof composes the curvature field on `M`, smooth at each point of the fibre over `b`
-(`TauCeti.IsEhresmannConnection.contMDiffAt_curvature`), with the fibre inclusion over `b`
+(`TauCeti.IsEhresmannConnection.contMDiffAt_curvatureField`), with the fibre inclusion over `b`
 (`Bundle.Trivialization.contMDiff_fiberInclusionMap`), and then pushes it forward by the
 derivative of the fibre coordinate of `e`, which is smooth near the image of the fibre inclusion
 and has the fibre inclusion as a section (`ContMDiffAt.contMDiffAt_mfderiv_section`).
@@ -83,9 +83,9 @@ theorem contMDiff_curvatureIn {k m : ℕ∞} [IsManifold IM (k + 1) M] [IsManifo
   have hpy : proj (e.fiberInclusionMap hb y) = b := e.proj_fiberInclusionMap hb y
   -- The curvature field on `M`, read along the fibre inclusion over `b`.
   have hK : ContMDiffAt IF IM.tangent m
-      (fun y ↦ (⟨e.fiberInclusionMap hb y, hD.curvature v₁ v₂ (e.fiberInclusionMap hb y)⟩ :
+      (fun y ↦ (⟨e.fiberInclusionMap hb y, hD.curvatureField v₁ v₂ (e.fiberInclusionMap hb y)⟩ :
         TangentBundle IM M)) y :=
-    (hD.contMDiffAt_curvature hkn hmk ((hproj _ hy).contMDiffAt (e.open_source.mem_nhds hy))
+    (hD.contMDiffAt_curvatureField hkn hmk ((hproj _ hy).contMDiffAt (e.open_source.mem_nhds hy))
       (hpy.symm ▸ hv₁) (hpy.symm ▸ hv₂)).comp y (e.contMDiff_fiberInclusionMap he' hb y)
   have hsnd : ContMDiffAt IM IF (m + 1) (fun x ↦ (e x).2) (e.fiberInclusionMap hb y) :=
     (e.contMDiffOn_snd he).contMDiffAt (e.open_source.mem_nhds hy)

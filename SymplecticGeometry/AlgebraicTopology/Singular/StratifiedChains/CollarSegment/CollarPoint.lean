@@ -34,7 +34,7 @@ the relative chains of `(M, M \ {q})`:
 * `SymplecticGeometry.CollarChartData.stratifiedChainsAlongToCompl_segment_comp_map_f`: the two
   agree in every degree `n`, the second read through the identification
   `HomologicalComplex.extendXIso` of degree `n` of the extension along
-  `ComplexShape.embeddingDownNatAdd 0` with degree `n` of the stratified chains of `Y`. This is
+  `ComplexShape.embeddingDownAdd 0` with degree `n` of the stratified chains of `Y`. This is
   checked on the summands of the total complex: on the summand of `t` in the column `0` both are
   `e t` followed by the inclusion of `(Y, Y \ seg)` into `(M, M \ {q})`, and both vanish on every
   other summand. The restriction carries the sign `(-1) ^ (k * j)`, which is `1` for `k = 0`, so no
@@ -44,7 +44,7 @@ the relative chains of `(M, M \ {q})`:
   the same equation in homology, with the restriction read through
   `HomologicalComplex.extendHomologyIso`, the change of coefficients as
   `TopPair.singularHomologyCoefficientMap` and the inclusion of pairs as
-  `TopPair.singularHomologyMap`. The extension along `embeddingDownNatAdd 0` is dealt with by
+  `TopPair.singularHomologyMap`. The extension along `embeddingDownAdd 0` is dealt with by
   `ChainComplex.homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap`, which
   checks on cycles, through `HomologicalComplex.homologyπ_extendHomologyIso_hom` and
   `HomologicalComplex.extendCyclesIso_hom_iCycles`, that the chain-level equation in degree `n`
@@ -105,7 +105,7 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
       ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
           c.preimage_Iic_inter_preimage_val_segmentFamily_subset
           (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso
-        (ComplexShape.embeddingDownNatAdd 0) (ComplexShape.embeddingDownNatAdd_f 0 n)).hom ≫
+        (ComplexShape.embeddingDownAdd 0) (ComplexShape.embeddingDownAdd_f 0 n)).hom ≫
       ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫ c.segmentCofiberDesc p L h ≫
         ((TopPair.singularChainComplexFunctor C).map (e t htd)).app _ ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map
@@ -194,7 +194,7 @@ theorem homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map 
       ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
           c.preimage_Iic_inter_preimage_val_segmentFamily_subset
           (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-        (ComplexShape.embeddingDownNatAdd 0) (ComplexShape.embeddingDownNatAdd_f 0 n)).hom ≫
+        (ComplexShape.embeddingDownAdd 0) (ComplexShape.embeddingDownAdd_f 0 n)).hom ≫
       homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
           c.segmentCofiberDescSingularChains p L h) n ≫
       TopPair.singularHomologyCoefficientMap (e t htd) _ n ≫

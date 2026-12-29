@@ -331,7 +331,8 @@ theorem circleChains_localHomology_orbit :
     by_cases hy : y ∈ orbit Circle p
     · exact Or.inl (subset_interior_iff_mem_nhdsSet.2 hOK hy)
     · exact Or.inr (interior_maximal subset_rfl
-        (TauCeti.isCompact_orbit p).isClosed.isOpen_compl hy)
+        (Continuous.isCompact_orbit (x := p)
+          (continuous_id.smul continuous_const)).isClosed.isOpen_compl hy)
   -- The inclusion of circle pairs `(K, K ∖ O) ⟶ (M, M ∖ O)`.
   let ι := CirclePair.ofHom (X := TopCat.of K) (Y := TopCat.of M)
     (S := Subtype.val ⁻¹' (B : Set M)) (T := (B : Set M)) (hS := fun g _ hx ↦ B.smul_mem g hx)
@@ -400,7 +401,8 @@ def circleChainsOrbitIsoCechCohomology {j : ℕ} (hj : j + 1 = m) :
       (-((j : ℤ) + 1)) (-(j : ℤ)) (by ring)).app _ ≪≫
     chainsFunctorHomologyIso 1 (ModuleCat.of R R) _ (j + 1) (by push_cast; ring) ≪≫
     localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology R hm
-      (TauCeti.isCompact_orbit p).isClosed (by omega : j + 1 + 0 = m)
+      (Continuous.isCompact_orbit (x := p) (continuous_id.smul continuous_const)).isClosed
+      (by omega : j + 1 + 0 = m)
 
 /-- The isomorphism `circleChainsOrbitIsoCechCohomology` is the map that the transfer induces on
 homology, followed by the identification of the homology of the shifted chains with
@@ -413,7 +415,8 @@ lemma circleChainsOrbitIsoCechCohomology_hom {j : ℕ} (hj : j + 1 = m) :
           (-((j : ℤ) + 1)) (-(j : ℤ)) (by ring)).app _ ≪≫
         chainsFunctorHomologyIso 1 (ModuleCat.of R R) _ (j + 1) (by push_cast; ring) ≪≫
         localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology R hm
-          (TauCeti.isCompact_orbit p).isClosed (by omega : j + 1 + 0 = m)).hom :=
+          (Continuous.isCompact_orbit (x := p) (continuous_id.smul continuous_const)).isClosed
+          (by omega : j + 1 + 0 = m)).hom :=
   (rfl)
 
 end LocalHomology

@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Liouville.Domain
 public import TauCeti.Geometry.Symplectic.Liouville.Flow.Out
 import SymplecticGeometry.Geometry.Symplectic.Liouville.Truncation
+import TauCeti.Geometry.Symplectic.Liouville.Flow.BoundaryTime
+import TauCeti.Geometry.Symplectic.Liouville.Skeleton
 
 /-!
 # The flow-out of the boundary in the completion of a strong filling
@@ -32,19 +34,16 @@ frontier of the image of `W` (`SymplecticGeometry.IsStrongFilling.range_completi
 the end, for `u > -ε`, the flow-out sends `(u, x)` to the point `(u, x)` of the end
 (`SymplecticGeometry.IsStrongFilling.flowOf_completionField_completionEnd`).
 
-It also identifies the range of the flow-out of the boundary of any Tau Ceti completion, for all
-times: it is the set of points whose forward trajectory leaves `W`
-(`TauCeti.IsLiouvilleCompletion.range_flowOf_comp`). Its complement, the set of points whose
-forward trajectory stays in `W`, is the skeleton of the Liouville domain. The file defines no
-skeleton and studies only the flow-out. It shares its basename with
+Tau Ceti identifies the range of the flow-out of the boundary of any completion, for all times,
+as the complement of the skeleton (`TauCeti.IsLiouvilleCompletion.range_flowOf_comp`), the set
+of points whose forward trajectory stays in `W`
+(`TauCeti.IsLiouvilleCompletion.mem_liouvilleSkeleton_iff`).
+This file reads that range for the completion of a strong filling. It shares its basename with
 `SymplecticGeometry.Geometry.Symplectic.Weinstein.Skeleton`, which compares the forward orbits of
 the interior of a Weinstein domain with the orbits of its completion.
 
 ## Main results
 
-* `TauCeti.IsLiouvilleCompletion.range_flowOf_comp`: on a completion of `W`, the flow-out of a
-  parametrization of the boundary of `W` has as range the complement of the points whose forward
-  trajectory stays in `W`.
 * `SymplecticGeometry.IsStrongFilling.range_flowOf_completionField_completionEnd_zero`: the range
   of the flow-out of `ι` is the complement of the points whose forward trajectory stays in the
   image of `W`.
@@ -62,38 +61,6 @@ public section
 
 open Function Module Set TauCeti
 open scoped Manifold
-
-namespace TauCeti.IsLiouvilleCompletion
-
-variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless] [TopologicalSpace M]
-  [ChartedSpace H M] [T2Space M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M}
-  {α : SmoothForm I M ℝ 1} {W : Set M} {Z : (x : M) → TangentSpace I x} {S : Type*} {ι : S → M}
-
-/-- **The range of the flow-out of the boundary.** Let `M` be a completion of the Liouville
-domain `W`, with Liouville flow `ψ`, and let `ι : S → M` have the boundary of `W` as range. Then
-the points `ψₜ (ι s)`, `t ∈ ℝ`, are exactly those whose forward trajectory leaves `W`: those `x`
-with `ψₜ x ∉ W` for some `t ≥ 0`. -/
-theorem range_flowOf_comp (h : IsLiouvilleCompletion ω α W)
-    (hZ : RoughForm.interior Z ω.val = α.val) (hιW : range ι = frontier W) :
-    range (fun p : ℝ × S ↦ flowOf Z p.1 (ι p.2)) = {x | ∀ t, 0 ≤ t → flowOf Z t x ∈ W}ᶜ := by
-  ext x
-  simp only [mem_range, mem_compl_iff, mem_ofPred_eq, not_forall, exists_prop]
-  constructor
-  · -- After time `|t| + 1`, the point `ψₜ (ι s)` is at the positive time `|t| + 1 + t` from the
-    -- boundary, so it has left `W`.
-    rintro ⟨⟨t, s⟩, rfl⟩
-    refine ⟨|t| + 1, by positivity, ?_⟩
-    rw [h.flowOf_flowOf hZ, h.flowOf_mem_iff_of_mem_frontier hZ (hιW ▸ mem_range_self s),
-      not_le]
-    linarith [neg_abs_le t]
-  · rintro ⟨t, -, ht⟩
-    obtain ⟨r, -, s, hs⟩ := h.exists_flowOf_eq_of_notMem hZ hιW.ge ht
-    refine ⟨(-t + r, s), ?_⟩
-    simp only
-    rw [← h.flowOf_flowOf hZ, hs, h.flowOf_flowOf hZ, neg_add_cancel, flowOf_zero]
-
-end TauCeti.IsLiouvilleCompletion
 
 open scoped ContDiff
 
@@ -116,8 +83,10 @@ theorem range_flowOf_completionField_completionEnd_zero
     range (fun p : ℝ × (𝓡∂ (n + 1)).boundary W ↦
         flowOf h.completionField p.1 (h.completionEnd (0, p.2))) =
       {z | ∀ t, 0 ≤ t → flowOf h.completionField t z ∈ range h.toCompletion}ᶜ :=
-  h.isLiouvilleCompletion_completion.range_flowOf_comp h.interior_completionField_completionForm
-    h.range_completionEnd_zero
+  have hc := h.isLiouvilleCompletion_completion
+  have hZ := h.interior_completionField_completionForm
+  (hc.range_flowOf_comp hZ h.range_completionEnd_zero).trans
+    (congrArg compl (Set.ext fun _ ↦ hc.mem_liouvilleSkeleton_iff hZ))
 
 /-- **The flow-out of the boundary is injective.** For a strong filling `(W, σ, Y)` with `Y`
 Liouville on all of `W` and `W` compact, the map `(u, x) ↦ ψ_u (0, x)` from `ℝ × ∂W` to the
