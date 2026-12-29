@@ -466,6 +466,10 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
     ext x; simp
   simp only [LinearEquiv.orientationModuleEquiv_refl, hbc, ModuleCat.ofHom_id,
     MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp]
+  -- on the left, merge the twist moved past `φJ` with the one moved past `φ'` and `φC`
+  simp only [Functor.map_comp, Category.assoc]
+  rw [Sheaf.pullbackCompIsoOfEq_inv_app_comp_pullback_map_pullbackSheafComposeIso_hom_app_assoc,
+    Iso.inv_hom_id_app_assoc]
   sorry
 
 end RestrictMap
