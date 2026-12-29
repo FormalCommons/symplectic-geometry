@@ -874,6 +874,7 @@ interior of `Y` (`ModelWithCorners.instChartedSpaceInterior`), and, for the open
 `j^* incl^* ≅ (incl ∘ j)^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`, followed by the comparison
 `orientationSheafPullbackIsoOfIsLocalHomeomorph` along the open embedding `incl ∘ j : Y° → N` and
 by the equality of the orientation sheaves of `Y°` for its two charted structures. -/
+@[reassoc]
 theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat) :
@@ -892,7 +893,9 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
           Y).isLocalHomeomorph).hom =
     (TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
         (f := TopCat.ofHom (ContinuousMap.subtypeVal _))
-        (g := TopCat.ofHom (ContinuousMap.inclusion hYN)) rfl).hom.app
+        (g := TopCat.ofHom (ContinuousMap.inclusion hYN))
+        (h := TopCat.ofHom ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _)))
+        rfl).hom.app
         (SymplecticGeometry.orientationSheaf k N I) ≫
       (orientationSheafPullbackIsoOfIsLocalHomeomorph k 𝓘(ℝ, E) I _
         (isOpenEmbedding_inclusion_comp_subtypeVal h hYN hopen).isLocalHomeomorph).hom ≫
@@ -940,7 +943,8 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
   -- the identification `j^* incl^* ≅ (incl ∘ j)^*`, on stalks
   have hcomp :=
     TopCat.Sheaf.stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackCompIsoOfEq_inv_app_of_comp_eq
-      (TopCat.ofHom (ContinuousMap.subtypeVal _)) (TopCat.ofHom (ContinuousMap.inclusion hYN)) rfl
+      (TopCat.ofHom (ContinuousMap.subtypeVal _)) (TopCat.ofHom (ContinuousMap.inclusion hYN))
+      (h := TopCat.ofHom ((ContinuousMap.inclusion hYN).comp (ContinuousMap.subtypeVal _))) rfl
       (SymplecticGeometry.orientationSheaf k N I) x.val
   rw [eqToHom_refl, Category.id_comp] at hcomp
   rw [← reassoc_of% hcomp, ← Functor.map_comp_assoc, ← ObjectProperty.FullSubcategory.comp_hom,
@@ -958,8 +962,9 @@ theorem pullback_map_orientationSheafRestrictMap_comp_orientationSheafPullbackIs
     orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior k
       𝓘(ℝ, E) I _ hf ⟨x.val, hxE⟩
   rw [← Category.assoc, ← Category.assoc] at hcf
-  -- `exact`: the two sides write the inverse image along `Y° → N` as along `TopCat.ofHom` of the
-  -- composite and as along the composite of the `TopCat.ofHom`s, which agree by definition
+  -- `exact`: `hcf` names the point of `N` as the image of `⟨x, hxE⟩` under
+  -- `IsLocalHomeomorph.restrictModelWithCornersInterior`, the goal as `⟨inclusion hYN x, _⟩`;
+  -- these agree by definition
   exact ((Iso.eq_comp_inv _).2 hcf).symm.trans (Category.assoc _ _ _)
 
 end RestrictMap
