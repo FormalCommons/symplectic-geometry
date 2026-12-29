@@ -876,6 +876,20 @@ theorem simplexEnum_simplexFacet (i : Fin (n + 2))
     (f := fun j => ⟨i.succAbove (Fin.cast hc j.down)⟩) (fun j => hmem _ (Fin.succAbove_ne i _))
     fun _ _ hjk => (Fin.strictMono_succAbove i) (Fin.cast_strictMono hc hjk)).symm j
 
+/-- The isomorphism `simplexFaceIso` from the face opposite to `i` to a standard simplex sends the
+stratum of that face whose vertices are all but `i` and `Fin.succAbove i j` to the face opposite
+to `j`, up to the cast along the number of vertices of the face opposite to `i`. -/
+theorem coe_simplexFaceIso_simplexFacet_idxIso_apply_of_coe_eq (i : Fin (n + 2))
+    (j : Fin (n + 1)) (W : ((simplex.{u} (n + 1)).face (simplexFacet i)).Idx)
+    (hW : W.val.val = (Finset.univ.erase ⟨i⟩).erase ⟨i.succAbove j⟩) :
+    ((simplexFaceIso (n + 1) (simplexFacet i)).idxIso W).val =
+      Finset.univ.erase ⟨Fin.cast (congrArg (· + 1) (card_simplexFacet_sub_one i).symm) j⟩ := by
+  ext t
+  rw [coe_simplexFaceIso_idxIso_apply, Finset.mem_preimage, simplexEnum_simplexFacet, hW]
+  simp only [Finset.mem_erase, Finset.mem_univ, and_true, ne_eq, ULift.ext_iff,
+    Fin.succAbove_right_inj, Fin.succAbove_ne, not_false_eq_true]
+  simp [Fin.ext_iff]
+
 /-- The inclusion of the face of the standard `(n + 1)`-simplex opposite to `i`, read on the
 standard `n`-simplex through the inverse of `simplexFaceIso` and the cast along the number of
 vertices of the face, pushes the weights forward along `Fin.succAbove i`. -/

@@ -7,13 +7,15 @@ module
 
 public import Mathlib.Data.Finset.Insert
 public import Mathlib.Data.Set.Piecewise
+public import Mathlib.Order.SetNotation
 public import SymplecticGeometry.Data.Set.Pairwise.Index
 
 /-!
 # Changing a map on pairwise disjoint sets
 
 Given a map `w : α → β`, sets `A i ⊆ α` and maps `f i : α → β`, the map `Set.patch w A f` is
-`f i` on `A i` and `w` off all of these sets. It is the gluing `Option.elim (Set.indexOf A x) w f`
+`f i` on `A i` and `w` off all of these sets. It is the gluing
+`Option.elim (PEquiv.ofRelFun (fun x i ↦ x ∈ A i) x) w f`
 of `SymplecticGeometry.Data.Set.Pairwise.Index`; its value on `A i` is `f i` when the sets `A i`
 are pairwise disjoint.
 
@@ -52,22 +54,24 @@ section Patch
 variable {α β ι : Type*} (w : α → β) (A : ι → Set α) (f : ι → α → β)
 
 /-- The map `w` changed to `f i` on the set `A i`, for every `i`: at a point of some `A i` it is
-`f i` for the index that `Set.indexOf` chooses among such `i`, and elsewhere it is `w`. When the
-sets `A i` are pairwise disjoint, its value on `A i` is `f i` (`Set.patch_of_mem`). -/
+`f i` for the index that `PEquiv.ofRelFun` chooses among such `i`, and elsewhere it is `w`. When
+the sets `A i` are pairwise disjoint, its value on `A i` is `f i` (`Set.patch_of_mem`). -/
 def patch (x : α) : β :=
-  (indexOf A x).elim (w x) fun i => f i x
+  (PEquiv.ofRelFun (fun x i ↦ x ∈ A i) x).elim (w x) fun i => f i x
 
-theorem patch_def (x : α) : patch w A f x = (indexOf A x).elim (w x) fun i => f i x :=
+theorem patch_def (x : α) :
+    patch w A f x = (PEquiv.ofRelFun (fun x i ↦ x ∈ A i) x).elim (w x) fun i => f i x :=
   (rfl)
 
 /-- On `A i`, the patched map is `f i`, when the sets `A i` are pairwise disjoint. -/
 theorem patch_of_mem (hd : Pairwise (Disjoint on A)) {i : ι} {x : α} (hx : x ∈ A i) :
     patch w A f x = f i x := by
-  rw [patch_def, indexOf_of_mem hd hx, Option.elim_some]
+  rw [patch_def, (PEquiv.ofRelFun_mem_eq_some_iff hd).2 hx, Option.elim_some]
 
 /-- Off the union of the sets `A i`, the patched map is `w`. -/
 theorem patch_of_notMem {x : α} (hx : x ∉ ⋃ i, A i) : patch w A f x = w x := by
-  rw [patch_def, indexOf_of_notMem hx, Option.elim_none]
+  rw [patch_def, PEquiv.ofRelFun_eq_none_iff.2 fun i hi => hx (mem_iUnion.2 ⟨i, hi⟩),
+    Option.elim_none]
 
 /-- Off every `A i`, the patched map is `w`. -/
 theorem patch_of_forall_notMem {x : α} (hx : ∀ i, x ∉ A i) : patch w A f x = w x :=
