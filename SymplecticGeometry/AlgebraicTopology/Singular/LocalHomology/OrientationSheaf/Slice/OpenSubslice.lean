@@ -12,7 +12,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorStalk
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 import SymplecticGeometry.Topology.Sheaves.Pullback.Comp
-import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
 
 /-!
 # The slice isomorphism on an open subslice
@@ -54,12 +53,10 @@ as an equation, where the comparison along `ι` is
 `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`, is
 `pullback_map_sliceOrientationSheafIso_comp_ofEq_of_subset`; it chains with
 `pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorphOfEq`
-(`Slice/HalfSpaceOrSelf.lean`). The proof follows that of
-`pullback_map_sliceOrientationSheafIso_comp_orientationSheafPullbackIsoOfIsLocalHomeomorph`
-(`Slice/LocalHomeomorph.lean`): both sides are compared on stalks at interior points
-(`SymplecticGeometry.orientationSheaf_hom_ext`), where
-`stalkFunctor_map_sliceOrientationSheafIso_hom` reads each slice isomorphism through its stalk
-isomorphism, and these are compared by the stalk statement above.
+(`Slice/HalfSpaceOrSelf.lean`). It is the case of
+`pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv`
+(`Slice/LocalHomeomorph.lean`) for `ι` and the identification `ι^* i₂^* ≅ i₁^*`: on stalks of
+`T`, that identification is the identity, so the stalk statement above gives the hypothesis.
 
 ## References
 
@@ -219,42 +216,23 @@ theorem pullback_map_sliceOrientationSheafIso_comp_of_subset {ν₁ ν₂ : T �
   subst hν
   let := h₁.chartedSpace
   let := h₂.chartedSpace
-  refine orientationSheaf_hom_ext k S₁ I' fun y ↦ ?_
-  obtain ⟨x, hxC⟩ := y
-  have hxT : (x : T) ∈ I.interior T := (h₁.mem_interior_iff _).1 hxC
-  have hxC' := (hι.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC
-  rw [← cancel_epi (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-    (TopCat.ofHom (ContinuousMap.inclusion hS))
-    ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F)))).obj
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))).obj
-        (orientationSheaf k T I))) x).hom]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
-  rw [← TopCat.Sheaf.stalkPullbackIso_hom_naturality_assoc]
-  refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
-  rw [stalkFunctor_map_sliceOrientationSheafIso_hom h₁ k ⟨x, hxC⟩]
-  rw [stalkFunctor_map_sliceOrientationSheafIso_hom h₂ k
-    (⟨(TopCat.ofHom (ContinuousMap.inclusion hS)) x, hxC'⟩ : I'.interior S₂)]
-  rw [← LinearMap.comp_apply (f := ModuleCat.Hom.hom _), ← ModuleCat.hom_comp]
-  refine Eq.symm (Eq.trans ?_ (Module.Invertible.linearMapEquivOfEquivTensor_comp _ _
-    LinearMap.id _ (orientationSheafStalkEquiv_inclusion_apply k h₁ h₂ hS hι x hxT hxC) _))
-  congr 1
-  refine LinearMap.ext fun m ↦ ?_
-  refine (congrArg (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
-    (TopCat.ofHom (ContinuousMap.subtypeVal S₁)) (orientationSheaf k T I) x).inv.hom
-    (TopCat.Sheaf.stalkCompIso_ihom_pullbackSheafComposeIso_hom_stalkPullbackIso_hom_apply _
-      (TopCat.ofHom (ContinuousMap.inclusion hS)) _ x s m)).trans ?_
-  have := fun v ↦ ConcreteCategory.congr_hom
-    (TopCat.Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq
-      (TopCat.ofHom (ContinuousMap.inclusion hS)) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))
-      (h := TopCat.ofHom (ContinuousMap.subtypeVal S₁)) (by ext; rfl) (orientationSheaf k T I) x)
-    ((TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hS))
-      _ x).hom v)
-  refine (this _).trans ?_
-  simp only [ConcreteCategory.comp_apply, Iso.hom_inv_id_apply]
-  -- `rfl`: what is left is the identification `eqToHom` of the stalks of `i₂^*` of the
-  -- orientation sheaf at `ι x` and at `x`, one point of `T`, and `LinearMap.id`
-  rfl
+  refine h₂.pullback_map_sliceOrientationSheafIso_comp_of_orientationSheafStalkEquiv k h₁
+    (φ := ContinuousMap.inclusion hS) hι _ fun x hxT hxC _ _ s ↦ ?_
+  -- the stalk map of the identification `ι^* i₂^* ≅ i₁^*`, read on the stalks of `T`, is an
+  -- `eqToHom`
+  have h1 := (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+    (TopCat.ofHom (ContinuousMap.subtypeVal S₂)) (orientationSheaf k T I)
+    (TopCat.ofHom (ContinuousMap.inclusion hS) x)).hom ≫=
+      (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hS))
+        _ x).hom ≫=
+      TopCat.Sheaf.stalkFunctor_map_pullbackCompIsoOfEq_hom_app_comp_stalkPullbackIso_inv_of_comp_eq
+        (TopCat.ofHom (ContinuousMap.inclusion hS)) (TopCat.ofHom (ContinuousMap.subtypeVal S₂))
+        (h := TopCat.ofHom (ContinuousMap.subtypeVal S₁)) (by ext; rfl) (orientationSheaf k T I) x
+  simp only [Iso.hom_inv_id_assoc] at h1
+  rw [h1]
+  -- `exact`: what is left of the stalk map is `eqToHom` between the stalks of `T` at `ι x` and
+  -- at `x`, one point of `T`, so it is the identity
+  exact orientationSheafStalkEquiv_inclusion_apply k h₁ h₂ hS hι x hxT hxC s
 
 end IsNormalCoordinate
 
