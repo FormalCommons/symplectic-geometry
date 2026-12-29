@@ -516,12 +516,8 @@ theorem deformationSupport_toImplicitAtlasWithBoundary (I : Finset A) {J B : Fin
       inclusion (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB).subset ⁻¹'
         𝒜.deformationSupport I hJB K := by
   ext p
-  simp only [mem_preimage, mem_deformationSupport]
-  refine and_congr_right fun _ ↦ ⟨fun ⟨hx, hK⟩ ↦ ⟨?_, ?_⟩, fun ⟨hx, hK⟩ ↦ ⟨?_, ?_⟩⟩
-  · simpa only [kuranishi_toImplicitAtlasWithBoundary] using hx
-  · rwa [baseHomeomorph_toImplicitAtlasWithBoundary, footprintMap_toImplicitAtlasWithBoundary] at hK
-  · simpa only [kuranishi_toImplicitAtlasWithBoundary] using hx
-  · rwa [baseHomeomorph_toImplicitAtlasWithBoundary, footprintMap_toImplicitAtlasWithBoundary]
+  simp only [mem_preimage, mem_deformationSupport, kuranishi_toImplicitAtlasWithBoundary,
+    baseHomeomorph_toImplicitAtlasWithBoundary, footprintMap_toImplicitAtlasWithBoundary]
 
 /-! ### The slice of an implicit atlas -/
 
