@@ -407,31 +407,72 @@ theorem thickenedToFamily_mem_kuranishiZeroSet_iff {B : Finset (Datum I M g n)}
         (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B := by
   simp only [mem_kuranishiZeroSet, kuranishi_thickenedToFamily]
 
+variable (A) in
+/-- **The map at a parameter on the zero sets** of the Kuranishi maps of the data of `B` outside
+`A`: `thickenedToFamily B p`, which keeps these zero sets
+(`thickenedToFamily_mem_kuranishiZeroSet_iff`). -/
+def thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} :
+    kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B →
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B :=
+  fun c ↦ ⟨thickenedToFamily B p c.val,
+    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr c.property⟩
+
+@[simp]
+theorem coe_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)}
+    (c : kuranishiZeroSet
+      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
+    (thickenedToFamilyZeroSet A p c : thickened Jfam g n β B) = thickenedToFamily B p c.val :=
+  (rfl)
+
+/-- `thickenedToFamilyZeroSet` on classes: the class of a thickened map `x` of the zero set goes
+to the class of `ThickenedMap.toFamily p x`. -/
+theorem thickenedToFamilyZeroSet_mk {B : Finset (Datum I M g n)}
+    (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β B) (hx : Finite (Aut x))
+    (hc : ObjectProperty.IsoClasses.mk x hx ∈
+      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
+    thickenedToFamilyZeroSet A p ⟨ObjectProperty.IsoClasses.mk x hx, hc⟩ =
+      ⟨ObjectProperty.IsoClasses.mk (ThickenedMap.toFamily p x)
+          ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx),
+        thickenedToFamily_mk p x hx ▸ (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr hc⟩ :=
+  Subtype.ext (thickenedToFamily_mk p x hx)
+
+/-- The image of `thickenedToFamilyZeroSet A p` is the set of points of parameter `p`. -/
+theorem range_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} :
+    Set.range (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) =
+      (fun c ↦ thickened.param B c.val) ⁻¹' {p} := by
+  refine Set.Subset.antisymm ?_ fun c hc ↦ ?_
+  · rintro _ ⟨c, rfl⟩
+    rw [Set.mem_preimage, coe_thickenedToFamilyZeroSet, thickened.param_thickenedToFamily,
+      Set.mem_singleton_iff]
+  have hc' : c.val ∈ thickened.param B ⁻¹' {p} := hc
+  rw [← range_thickenedToFamily] at hc'
+  obtain ⟨w, hw⟩ := hc'
+  have hw' : w ∈ kuranishiZeroSet
+      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B :=
+    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mp (hw ▸ c.property)
+  exact ⟨⟨w, hw'⟩, Subtype.ext (by rw [coe_thickenedToFamilyZeroSet, hw])⟩
+
 /-- **The map at a parameter commutes with the footprint maps**: for `A ⊆ B`, the footprint map
 of the family at the image of a point of the zero set is the image of its footprint. -/
 theorem footprintMap_thickenedToFamily {B : Finset (Datum I M g n)} (h : A ⊆ B)
     (c : kuranishiZeroSet
       (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
-    footprintMap (Jfam := Jfam) h
-        ⟨thickenedToFamily B p c.val, thickenedToFamily_mem_kuranishiZeroSet_iff p |>.mpr
-          c.property⟩ =
-      thickenedToFamily A p (footprintMap h c) := by
+    footprintMap h (thickenedToFamilyZeroSet A p c) = thickenedToFamily A p (footprintMap h c) := by
   obtain ⟨c, hc⟩ := c
   induction c using ObjectProperty.IsoClasses.ind with
   | h x hx =>
-    simp only [thickenedToFamily_mk, footprintMap_mk, ThickenedMap.toFamily_restrict]
+    simp only [thickenedToFamilyZeroSet_mk, thickenedToFamily_mk, footprintMap_mk,
+      ThickenedMap.toFamily_restrict]
 
 /-- **The map at a parameter commutes with the footprint maps between zero sets**: for
 `A ⊆ C ⊆ B`. -/
 theorem footprintMapZeroSet_thickenedToFamily {B C : Finset (Datum I M g n)} (hAC : A ⊆ C)
     (hCB : C ⊆ B) (c : kuranishiZeroSet
       (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
-    (footprintMapZeroSet (Jfam := Jfam) hAC hCB
-        ⟨thickenedToFamily B p c.val, thickenedToFamily_mem_kuranishiZeroSet_iff p |>.mpr
-          c.property⟩ : thickened Jfam g n β C) =
+    (footprintMapZeroSet hAC hCB (thickenedToFamilyZeroSet A p c) : thickened Jfam g n β C) =
       thickenedToFamily C p (footprintMapZeroSet hAC hCB c) := by
-  rw [coe_footprintMapZeroSet, coe_footprintMapZeroSet]
-  exact footprintMap_thickenedToFamily p hCB ⟨c.val, _⟩
+  rw [coe_footprintMapZeroSet, coe_footprintMapZeroSet, ← footprintMap_thickenedToFamily]
+  exact congrArg (footprintMap hCB) (Subtype.ext (by simp only [coe_thickenedToFamilyZeroSet]))
 
 /-- **The graph maps at a parameter**: the graph of the image of a point under the map at `p` is
 `p` followed by the image in the charts and the vectors of the graph of that point. -/
@@ -685,51 +726,6 @@ theorem coe_moduliAtParamEquiv_thickenedEmptyEquiv
   rw [coe_moduliAtParamEquiv_apply, coe_thickenedAtParamEquiv_apply,
     thickenedEmptyEquiv_thickenedToFamily]
 
-variable (A) in
-/-- **The map at a parameter on the zero sets** of the Kuranishi maps of the data of `B` outside
-`A`: `thickenedToFamily B p`, which keeps these zero sets
-(`thickenedToFamily_mem_kuranishiZeroSet_iff`). -/
-def thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} :
-    kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B →
-      kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B :=
-  fun c ↦ ⟨thickenedToFamily B p c.val,
-    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr c.property⟩
-
-@[simp]
-theorem coe_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)}
-    (c : kuranishiZeroSet
-      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
-    (thickenedToFamilyZeroSet A p c : thickened Jfam g n β B) = thickenedToFamily B p c.val :=
-  (rfl)
-
-/-- The image of `thickenedToFamilyZeroSet A p` is the set of points of parameter `p`. -/
-theorem range_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} :
-    Set.range (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) =
-      (fun c ↦ thickened.param B c.val) ⁻¹' {p} := by
-  refine Set.Subset.antisymm ?_ fun c hc ↦ ?_
-  · rintro _ ⟨c, rfl⟩
-    rw [Set.mem_preimage, coe_thickenedToFamilyZeroSet, thickened.param_thickenedToFamily,
-      Set.mem_singleton_iff]
-  have hc' : c.val ∈ thickened.param B ⁻¹' {p} := hc
-  rw [← range_thickenedToFamily] at hc'
-  obtain ⟨w, hw⟩ := hc'
-  have hw' : w ∈ kuranishiZeroSet
-      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B :=
-    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mp (hw ▸ c.property)
-  exact ⟨⟨w, hw'⟩, Subtype.ext (by rw [coe_thickenedToFamilyZeroSet, hw])⟩
-
-/-- `thickenedToFamilyZeroSet` commutes with the footprint maps. -/
-theorem footprintMap_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} (h : A ⊆ B)
-    (c : kuranishiZeroSet
-      (fun J α ↦ kuranishi (Jfam := fun _ : PUnit ↦ Jfam p) (β := β) J α) A B) :
-    footprintMap h (thickenedToFamilyZeroSet A p c) = thickenedToFamily A p (footprintMap h c) := by
-  have hc : thickenedToFamilyZeroSet A p c =
-      ⟨thickenedToFamily B p c.val,
-        (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr c.property⟩ :=
-    Subtype.ext (coe_thickenedToFamilyZeroSet p c)
-  rw [hc]
-  exact footprintMap_thickenedToFamily p h c
-
 /-- The footprint map to the thickened space of no data, read in the moduli space, commutes with
 the maps at a parameter. -/
 theorem thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)}
@@ -739,7 +735,7 @@ theorem thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet {B : Finset (D
         (footprintMap (Finset.empty_subset B) (thickenedToFamilyZeroSet ∅ p c)) =
       moduliToFamily p (thickenedEmptyEquiv (fun _ : PUnit ↦ Jfam p) g n β
         (footprintMap (Finset.empty_subset B) c)) := by
-  rw [footprintMap_thickenedToFamilyZeroSet, thickenedEmptyEquiv_thickenedToFamily]
+  rw [footprintMap_thickenedToFamily, thickenedEmptyEquiv_thickenedToFamily]
 
 end Moduli
 
@@ -797,15 +793,9 @@ theorem coe_thickenedAtParamHomeomorph_symm (hA : A ≠ ∅) :
 
 /-- `thickenedToFamilyZeroSet A p` is an embedding for a set `B` of data that is not empty. -/
 theorem isEmbedding_thickenedToFamilyZeroSet {B : Finset (Datum I M g n)} (hB : B ≠ ∅) :
-    IsEmbedding (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) := by
-  have h : Subtype.val ∘ thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B) =
-      thickenedToFamily B p ∘ Subtype.val :=
-    funext (coe_thickenedToFamilyZeroSet p)
-  refine IsEmbedding.of_comp ?_ continuous_subtypeVal ?_
-  · exact continuous_induced_rng.mpr
-      (h ▸ (isEmbedding_thickenedToFamily p hB).continuous.comp continuous_subtypeVal)
-  · rw [h]
-    exact (isEmbedding_thickenedToFamily p hB).comp IsEmbedding.subtypeVal
+    IsEmbedding (thickenedToFamilyZeroSet (Jfam := Jfam) (β := β) A p (B := B)) :=
+  (isEmbedding_thickenedToFamily p hB).restrict fun _ hc ↦
+    (thickenedToFamily_mem_kuranishiZeroSet_iff p).mpr hc
 
 /-- `thickenedToFamilyZeroSet A p` is a closed embedding for a set `B` of data that is not
 empty, when the points of `P` are closed: its image is the fibre over `p` of the parameter. -/
