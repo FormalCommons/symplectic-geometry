@@ -37,8 +37,10 @@ bubbling points (`IsCylinderLevelLimit`); the sphere components of the trajector
 through Möbius maps, to trees of spheres attached at points of the levels; the trees of `B` are
 made of the trees of spheres of the shifted cylinders at the bubbling points and of the limits of
 the sphere components attached there: each non-constant sphere of a tree of `B` is one of
-these, with the same map (`HasSameSpheres`); and
-the energy of the trajectory of `B` is the limit of the energies. The conclusion is stated through
+these, with the same map (`HasSameSpheres`); each root component attached at a bubbling point
+has its place, at a level or in a neck, in the tree of spheres of the shifted cylinders there
+(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`); and the energy of the trajectory
+of `B` is the limit of the energies. The conclusion is stated through
 `SymplecticGeometry.Floer.BubblingLimit.ChainLimit`, which bundles these data.
 
 ## Main results
@@ -58,7 +60,8 @@ The steps are those of the theorems of the earlier files, put together:
    (`IsCylinderLevelLimit.exists_eqOn_contMDiff_floerOperator_eq_zero`);
 3. the class theorem `exists_pos_forall_val_vsub_chain_eq_neg_sum_sphericalClass` gives its
    thresholds, and with these thresholds the trees of the sphere components of the trajectories
-   are taken (`exists_pos_forall_nonempty_sphereComponentTrees`);
+   are taken (`exists_pos_forall_nonempty_sphereComponentTrees`), below the thresholds of
+   `exists_pos_forall_exists_strictMono_level_of_parent_eq_none` for the levels too;
    `exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem` gives the points and trees
    of the levels;
 4. the class identity, the energy limit `tendsto_energy_of_chain_of_bubbleLevelTree` and the
@@ -67,7 +70,18 @@ The steps are those of the theorems of the earlier files, put together:
    `BubblingLimit.ofLevels`, whose energy is read by `BubblingLimit.energy_toTrajectory_ofLevels`;
    the convergence of the levels, of the sphere components and of the trees that the steps give
    is kept in the conclusion, a `BubblingLimit.ChainLimit`, read on the trees of `ofLevels`
-   through `BubblingLimit.hasSameSpheres_sphere_ofLevels`.
+   through `BubblingLimit.hasSameSpheres_sphere_ofLevels`;
+5. `exists_pos_forall_exists_strictMono_level_of_parent_eq_none` places the root components at
+   each bubbling point in the tree there along a further subsequence, and these places persist
+   along further subsequences (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.comp`),
+   so one subsequence `χ₂` serves all the bubbling points (`TauCeti.extraction_forall_of_finite`),
+   as for the children of the sphere components in
+   `exists_pos_forall_nonempty_sphereComponentTrees`;
+   two lifts of the points of attachment that tend to the same point eventually agree
+   (`AddCircle.eventuallyEq_of_coe_eq_of_tendsto`), so the places hold for every such lift. The
+   rest is read along `χ₂`: the limits of the sphere components by
+   `Trajectory.SphereComponentLimits.compStrictMono`, and the trees at the bubbling points by
+   `TauCeti.SmoothTwoForm.BubbleTreeSpheres.compStrictMono`.
 
 ## References
 
@@ -267,8 +281,10 @@ bubbling points, the sphere components converge through Möbius maps to trees of
 attached at points of the levels (`ChainLimit.spheres`), the trees of spheres of the shifted
 cylinders at the bubbling points (`ChainLimit.T`) and the trees of the components make up
 the trees of `B`, each non-constant sphere of `B` being one of theirs with the same map
-(`ChainLimit.hasSameSpheres_of_mem_Z`, `ChainLimit.hasSameSpheres_of_mem_P`), and the energies
-of `x (ψ ν)` tend to the energy of the trajectory of `B`. -/
+(`ChainLimit.hasSameSpheres_of_mem_Z`, `ChainLimit.hasSameSpheres_of_mem_P`), the root components
+attached at a bubbling point have their places in the tree there
+(`ChainLimit.isLevelOrNeckLimit_T`), and the energies of `x (ψ ν)` tend to the energy of the
+trajectory of `B`. -/
 theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
     (he : ContMDiff I 𝓘(ℝ, F) 1 e) (he_inj : Injective e) {E₀ : ℝ}
     (x : ℕ → Trajectory σ γx γy β) (hx : ∀ ν, (x ν).IsStable) (hE : ∀ ν, (x ν).energy ≤ E₀)
