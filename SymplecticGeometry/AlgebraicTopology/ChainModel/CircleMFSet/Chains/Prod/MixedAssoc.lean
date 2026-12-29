@@ -93,7 +93,8 @@ steps on generators follow
 `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`
 in `Chains/Prod/Assoc.lean`. Each statement over a commutative ring `R` is the base change of the
 statement over `ℤ`. The statements for complexes are reduced to those in each tridegree on the
-summands of the iterated tensor product, as in the proof of
+summands of the iterated tensor product by `HomologicalComplex.eq_associator_hom_comp` and
+`HomologicalComplex.tensor_tensor_hom_ext`, as in the proof of
 `SymplecticGeometry.CircleMFSet.chainsProd_assoc` in `Chains/Prod/Assoc.lean`.
 
 ## Main results
@@ -782,14 +783,9 @@ theorem chainsProd_chainsProdMFSet_assoc (w : PLCell.circle.orientation ⊤)
       (α_ (Y.chains X R) (Y'.chains X' R) (M.chains X'' R)).hom ≫
         (Y.chains X R ◁ chainsProdMFSet Y' M X' X'' R hX'') ≫
           chainsProd Y (Y'.prodMFSet M) X (X' × X'') R w := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ChainComplex.truncate_map_f]
-  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (M.chains X'' R) p q r (p + q)
-      (q + r) n rfl rfl h' (by omega),
-    ChainComplex.ιTensorObj_tensorTruncateDescLeft_f_assoc, ι_whiskerLeft_assoc,
+  refine eq_associator_hom_comp fun p q r n h' => ?_
+  simp only [comp_f, ChainComplex.truncate_map_f]
+  rw [ChainComplex.ιTensorObj_tensorTruncateDescLeft_f_assoc, ι_whiskerLeft_assoc,
     Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc,
     ιTensorObj_chainsProdMFSet_f_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc,
     ιTensorObj_chainsProd_f, ιTensorObj_chainsProdMFSet_f, ιTensorObj_chainsProd_f]
@@ -829,11 +825,8 @@ theorem chainsProdMFSet_chainsProd_rightComm (w : PLCell.circle.orientation ⊤)
             ChainComplex.tensorTruncateDescLeft (L := M.chains X'' R) (chainsProd Y Y' X X' R w)
               (chainsProd_f_zero_comp_d Y Y' X X' R w) ≫
               ChainComplex.truncate.map (chainsProdMFSet (Y.prod Y') M (X × X') X'' R hX'') := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p r q h => ?_
-  have h' : p + r + q = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p r q (p + r) n rfl h']
-  simp only [comp_f, Category.assoc, ChainComplex.truncate_map_f]
+  refine tensor_tensor_hom_ext fun p r q n h' => ?_
+  simp only [comp_f, ChainComplex.truncate_map_f]
   rw [ι_ι_associator_hom_assoc (Y.chains X R) (M.chains X'' R) (Y'.chains X' R) p r q (p + r)
       (r + q) n rfl rfl h' (by omega),
     ι_whiskerLeft_assoc, ← whiskerLeft_comp_assoc, ιTensorObj_tensorBraiding_hom_f,
