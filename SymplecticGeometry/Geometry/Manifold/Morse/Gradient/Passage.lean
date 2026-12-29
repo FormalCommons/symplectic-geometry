@@ -257,7 +257,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     refine ⟨hmem, ?_⟩
     exact (B.read_eq_of_addL_eq_apply hmem heq).symm
   refine ⟨Φ, hsum, hchart, fun σ hσ ↦ ?_⟩
-  obtain ⟨k, m, ε, L, T, -, hσL, -, hev⟩ := hfwd σ 1 hσ one_pos
+  obtain ⟨k, m, ε, L, T, -, hσL, -, -, hev⟩ := hfwd σ 1 hσ one_pos
   refine ⟨L, hσL, ?_⟩
   have hlev :=
     B.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
