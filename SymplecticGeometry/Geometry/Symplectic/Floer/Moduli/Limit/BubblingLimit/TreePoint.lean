@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.LevelPoint
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.MovingPoint
+import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 
 /-!
 # The points of a sequence of trajectories on the trees at the bubbling points of a limit
@@ -43,6 +44,16 @@ level at a point that is not a point of attachment. On distinct levels of `B`, t
 told apart by `ChainLimit.eventually_levelPoint_ne_of_tendsto`, when the shifts of the levels of
 each cylinder drift apart.
 
+The same separation shows that a point `w` of a level `j` of a tree, off the bubbling points of
+`j`, is eventually not a node of the domain of `y ν`, when no root sphere component attached at
+`z` is seen at `j` at the point `w`. A node on a cylinder is the point of attachment of a root
+(`ChainLimit.eventually_levelPoint_notMem_nodeSet_of_eventually_ne`). Roots on other levels of
+the cylinder, or attached near points other than `z`, stay away
+(`ChainLimit.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto`), and the roots attached at
+`z` are placed in the tree (`ChainLimit.isLevelOrNeckLimit_T`), where
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale` keeps
+them away from the rescalings of `w`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.BubblingLimit.ChainLimit.treePoint`: the point of `y ν` that
@@ -64,6 +75,9 @@ each cylinder drift apart.
 * `ChainLimit.eventually_treePoint_ne_levelPoint`,
   `ChainLimit.eventually_treePoint_ne_levelPoint_of_level_ne`: the points of a tree are eventually
   not the points of the level off its points of attachment, nor those of another level.
+* `ChainLimit.eventually_treePoint_notMem_nodeSet`: the point of `w` on a level `j` of a tree,
+  off the bubbling points of `j` and the points where roots attached at `z` are seen at `j`, is
+  eventually not a node.
 
 ## References
 
@@ -75,7 +89,7 @@ each cylinder drift apart.
 
 public section
 
-open Filter Topology TauCeti
+open Filter OnePoint Topology TauCeti NodalGluing
 open Complex (equivRealProdCLM)
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
@@ -233,6 +247,67 @@ theorem eventually_treePoint_ne_levelPoint_of_level_ne
   h.eventually_levelPoint_ne_of_tendsto hc hii'
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
     tendsto_const_nhds
+
+/-! ### The points of the trees are eventually not nodes -/
+
+/-- **The points of a level of a tree are eventually not nodes.** Let the shifts of the levels
+drift apart on each cylinder. Let `w` be a point of a level `j` of the tree `h.T i z` at a
+bubbling point `z` of the level `i` of `B`, not a bubbling point of `j`, and let no root sphere
+component attached at `z` be seen at `j` at the point `w`: for every root `a` on the level `i`
+and all points `Y ν → z` that give the shifted coordinates of its point of attachment, it is not
+the case that the readings of `Y ν` at `j` tend to `w` and that the value at `∞` of the limit of
+`a` is the value at `w` of the sphere of `j`. Then eventually the point of `w` on the level `j`
+is not a node of the domain of `y ν`.
+
+A node on the cylinder of the level `i` is the point of attachment of a root. The roots on other
+levels, or attached near other points, stay away since the points of the tree tend to `z`; the
+roots attached at `z` are placed in the tree (`ChainLimit.isLevelOrNeckLimit_T`), and
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale` keeps
+them away from the rescalings of `w`. -/
+theorem eventually_treePoint_notMem_nodeSet
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {z : h.Z i} {j : (h.T i z).ι} {w : ℝ × ℝ} (hw : w ∉ (h.T i z).Z j)
+    (hroot : ∀ a : Fin h.spheres.k, h.spheres.p a = none → h.spheres.i a = i →
+      ∀ Y : ℕ → ℝ × ℝ,
+        (∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.spheres.f ν a)) =
+          (c (h.lev i).1 (h.lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) →
+        Tendsto Y atTop (𝓝 z.val) →
+        ¬ (Tendsto (fun ν ↦ (h.T i z).levelCoord j ν (Y ν)) atTop (𝓝 w) ∧
+          (h.spheres.L a).w₀ ∞ = (h.T i z).sphere j (equivRealProdCLM.symm w))) :
+    ∀ᶠ ν in atTop, (h.treePoint i z j w ν : GluedCurve (y ν).domain.data) ∉
+      nodeSet (y ν).domain.data := by
+  have hlr := (h.T i z).tendsto_levelRescale_of_isConvergentRoot j w
+  simp only [treePoint_def]
+  refine h.eventually_levelPoint_notMem_nodeSet_of_eventually_ne fun a ha hr ↦ ?_
+  by_cases hz : h.spheres.i a = i ∧
+      (h.spheres.s₀ a, h.spheres.t₀ a) = (z.val.1, (z.val.2 : AddCircle (1 : ℝ)))
+  · -- A root attached at `z` is placed in the tree, away from the rescalings of `w`.
+    obtain ⟨hai, hst⟩ := hz
+    obtain ⟨hs, ht⟩ := Prod.mk_inj.1 hst
+    have hfst : Tendsto (fun ν ↦ (OnePoint.cylinderCoord
+        ((y ν).domain.attachmentPoint (h.spheres.f ν a))).1 - c (h.lev i).1 (h.lev i).2 ν)
+        atTop (𝓝 z.val.1) := by
+      rw [← hs, ← hai]
+      exact h.spheres.tendsto_attachmentPoint_fst a
+    have hsnd := h.spheres.tendsto_attachmentPoint_snd a
+    rw [ht] at hsnd
+    obtain ⟨τ, hτ, hτz⟩ := AddCircle.exists_coe_eq_tendsto_of_tendsto hsnd
+    set Y : ℕ → ℝ × ℝ := fun ν ↦ ((OnePoint.cylinderCoord
+      ((y ν).domain.attachmentPoint (h.spheres.f ν a))).1 - c (h.lev i).1 (h.lev i).2 ν, τ ν)
+    have hY (ν : ℕ) : OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.spheres.f ν a)) =
+        (c (h.lev i).1 (h.lev i).2 ν + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ))) :=
+      Prod.ext (by simp only [Y]; ring) (hτ ν).symm
+    have hYz : Tendsto Y atTop (𝓝 z.val) := hfst.prodMk_nhds hτz
+    have hne := (h.isLevelOrNeckLimit_T i z a ha hai Y hY hYz).eventually_ne_levelRescale
+      (fun k ↦ ((h.T i z).prop k).eventually_pos.mono fun _ hε ↦ hε.ne') hw
+      (hroot a ha hai Y hY hYz)
+    filter_upwards [h.eventually_levelPoint_ne_levelPoint_of_eventually_ne (i := i) hYz hlr hne]
+      with ν hν heq
+    obtain ⟨h₁, h₂⟩ := Prod.ext_iff.1 ((hY ν).symm.trans heq)
+    exact hν (h.levelPoint_eq_levelPoint_iff.2 ⟨add_left_cancel h₁, h₂⟩)
+  · -- Any other root on the cylinder is attached away from `z` or on another level.
+    exact h.eventually_cylinderCoord_attachmentPoint_ne_of_tendsto hc hlr hr
+      fun hai hst ↦ hz ⟨hai, hst⟩
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
