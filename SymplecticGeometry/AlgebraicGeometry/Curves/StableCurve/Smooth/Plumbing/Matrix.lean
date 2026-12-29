@@ -954,7 +954,9 @@ their node times the identity. -/
 theorem plumbingMatrix_mul_plumbingMatrix_rev (x : C.Flag × Bool ⊕ L → R) (t : C.Flag → R)
     (e : (serreGraph C.data).E) :
     C.plumbingMatrix x t e * C.plumbingMatrix x t ((serreGraph C.data).rev e) = t e.1 • 1 := by
-  simp [← branchMatrix_eq_plumbingMatrix, branchMatrix_mul_branchMatrix_rev, Matrix.det_fin_two_of]
+  rw [← branchMatrix_eq_plumbingMatrix, ← branchMatrix_eq_plumbingMatrix,
+    branchMatrix_mul_branchMatrix_rev]
+  simp [Matrix.det_fin_two_of]
 
 /-- **A plumbing matrix whose gluing parameter vanishes has rank one**: it sends every vector `u`
 to `(u 0 - b * u 1) • ![a, 1]`, with `a` the position of the flag point of the branch and `b`
@@ -1002,6 +1004,7 @@ theorem plumbingMatrix_mulVec_eq_smul {K : Type*} [Field K] (x : C.Flag × Bool 
     C.plumbingMatrix x t e *ᵥ ![z, 1] = (z - x (.inl ((serreGraph C.data).rev e))) •
       ![x (.inl e) + t e.1 / (z - x (.inl ((serreGraph C.data).rev e))), 1] := by
   have hz' := sub_ne_zero.2 hz
+  rw [serreGraph_rev] at hz'
   rw [C.plumbingMatrix_mulVec_vecCons_one]
   ext k
   fin_cases k <;> simp

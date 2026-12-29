@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Clutching
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Path
 import TauCeti.Combinatorics.Graph.Serre.Reduction
