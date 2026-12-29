@@ -55,7 +55,7 @@ set with `hs : IsOpen s`, with the inclusion written as `ContinuousMap.subtypeVa
   `F ⟶ ι_* ι^* F` of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism on stalks at
   every point of `s`. Read through `TopCat.Presheaf.stalkPushforward` and
   `TopologicalSpace.Opens.sheafRestrictStalkIso`, its stalk map at a point of `s` is the identity
-  (`IsOpen.stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_comp_stalkPushforward`).
+  (`IsOpen.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom`).
 -/
 
 public section
@@ -478,23 +478,15 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_me
 `IsOpen.sheafRestrictPushforwardAdjunction`, followed by `TopCat.Presheaf.stalkPushforward` for
 `ι` and the restriction `ι^* F`, and by `TopologicalSpace.Opens.sheafRestrictStalkIso`, is the
 identity of the stalk of `F` at `x`. -/
-theorem stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_comp_stalkPushforward
+@[reassoc]
+theorem stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom
     (F : TopCat.Sheaf C X) (x : s) :
     (TopCat.Presheaf.stalkFunctor C (x : X)).map
         ((hs.sheafRestrictPushforwardAdjunction C).unit.app F).hom ≫
       TopCat.Presheaf.stalkPushforward C (TopCat.ofHom (ContinuousMap.subtypeVal s))
         (X := TopCat.of s) ((⟨s, hs⟩ : Opens X).sheafRestrict.obj F).obj x ≫
-      ((⟨s, hs⟩ : Opens X).sheafRestrictStalkIso F x).hom = 𝟙 _ := by
-  refine TopCat.Presheaf.stalk_hom_ext _ fun V hV ↦ ?_
-  refine Eq.trans ?_ (Category.comp_id _).symm
-  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc]
-  -- `erw`: the point `ι x` of the pushforward is `x` only by unfolding `ContinuousMap.subtypeVal`
-  erw [TopCat.Presheaf.stalkPushforward_germ_assoc]
-  rw [hs.sheafRestrictPushforwardAdjunction_unit_app_hom_app]
-  -- `erw`: the sections of `F|_s` over `ι⁻¹ V` are those of `F` over the image of `ι⁻¹ V` only by
-  -- unfolding `Opens.sheafRestrict`, and the two `eqToHom`s are identities for the same reason
-  erw [Opens.germ_sheafRestrictStalkIso_hom, eqToHom_refl, Category.comp_id, Category.comp_id]
-  exact TopCat.Presheaf.germ_res F.presheaf _ _ _
+      ((⟨s, hs⟩ : Opens X).sheafRestrictStalkIso F x).hom = 𝟙 _ :=
+  Opens.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom ⟨s, hs⟩ F x
 
 end Stalks
 

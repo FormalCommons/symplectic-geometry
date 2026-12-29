@@ -699,10 +699,6 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_comp_orientationSheafStalkI
         _).hom := by
   let := h.chartedSpace
   have hs := (modelWithCornersHalfSpaceOrSelf.{w} n.toNat).isOpen_interior_of_finiteDimensional Y
-  have hunit := (Iso.comp_hom_eq_id _).1 ((Category.assoc _ _ _).trans
-    (hs.stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_comp_stalkPushforward
-      ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
-        (SymplecticGeometry.orientationSheaf k N I)) y))
   have hpush := stalkFunctor_map_pushforward_map_comp_orientationSheafInteriorStalkIso_hom_assoc k
     Y (modelWithCornersHalfSpaceOrSelf.{w} n.toNat) y
     (orientationSheafRestrictInteriorIso k I h hYN hopen hE).hom
@@ -720,7 +716,12 @@ theorem stalkFunctor_map_orientationSheafRestrictMap_comp_orientationSheafStalkI
     -- `rfl`: Tau Ceti writes the inclusion `Y° → Y` as the structure `⟨Subtype.val, _⟩`, which is
     -- `ContinuousMap.subtypeVal` by unfolding, and the two `eqToHom`s have the same type
     rfl
-  · rw [← hunit]
+  · refine Eq.trans ?_
+      (hs.stalkFunctor_map_unit_comp_stalkPushforward_comp_sheafRestrictStalkIso_hom_assoc
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.inclusion hYN))).obj
+          (SymplecticGeometry.orientationSheaf k N I)) y _)
+    refine whisker_eq _ (Eq.trans ?_ ((Category.assoc _ _ _).trans
+      (whisker_eq _ (Iso.hom_inv_id_assoc _ _))).symm)
     -- `rfl`: the two sides differ in how the composite is bracketed and in how the stalk of the
     -- restriction is written, as `.obj` of a sheaf of the slice site or as `.presheaf`
     rfl
@@ -735,6 +736,7 @@ through the isomorphisms of local homology induced by the open embeddings `Y° �
 with the change of degree from `dim (ULift ℝⁿ)` to `dim E`. Then the stalk map of
 `orientationSheafRestrictMap` at `y` is the identity: on stalks at interior points, the
 restriction map is the excision isomorphism `Hₙ(N, N ∖ {y}) ≅ Hₙ(Y, Y ∖ {y})`. -/
+@[reassoc]
 theorem stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom
     (h : IsManifoldBoundaryPair Y B n) (hYN : Y ⊆ N) (hopen : IsOpen ((↑) ⁻¹' (Y \ B) : Set N))
     (hE : finrank ℝ E = n.toNat)
