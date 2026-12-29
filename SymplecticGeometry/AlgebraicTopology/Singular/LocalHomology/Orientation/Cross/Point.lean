@@ -6,8 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Line
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Chart
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
+import Mathlib.CategoryTheory.Monoidal.Mon
 import SymplecticGeometry.LinearAlgebra.Orientation.Prod
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
 
@@ -31,6 +33,21 @@ the two classes is the class of a point in degree zero, Tau Ceti's `localHomolog
   carries this product to `b` times the class of `x`, with the sign `(-1)^(0 * q) = 1`
   (`SymplecticGeometry.localHomologyCrossAt_comp_localHomologyMap_prodSwap`), which the first
   case computes.
+* The same holds for the cross product `SymplecticGeometry.localHomologyMulCrossAt` with any
+  coefficients `R` and multiplication `μ` that has a right unit `η : 𝟙_ C ⟶ R`. On the right
+  (`SymplecticGeometry.whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt`), the
+  relative cross product with the class of `y` weighted by `η` is a change of coefficients
+  followed by the inclusion (`TopCat.singularHomology₀Section_singularHomologyCrossRel`), and
+  that change of coefficients followed by `μ` is the identity by the unit law. On the left, for a
+  commutative `μ`
+  (`SymplecticGeometry.localHomologyPointClass_whiskerRight_localHomologyMulCrossAt`), the
+  exchange of factors reduces it to the right case, as for the integral one.
+* Read for the unit `k` of `ModuleCat k`, multiplied by the left unitor, this computes the cross
+  product with coefficients in a commutative ring `k`
+  (`SymplecticGeometry.localHomologyLinearCross`), in any universe
+  (`SymplecticGeometry.localHomologyLinearCross_tmul_localHomologyPointClass` and
+  `SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul`, the latter
+  with the degree `0 + q` carried to `q` by `eqToHom`).
 * For a real normed space `P` with one point, the image of a local orientation `z` of `Q` under
   the inclusion `y ↦ (0, y)` is `z` carried by the continuous linear equivalence `Q ≃ P × Q`
   (`TauCeti.LocalOrientation.coe_map_uniqueProd_symm_complZeroPairIso`, and
@@ -60,6 +77,12 @@ product orientation with the positive one is the image under the inclusion of th
   the class of a point on the right.
 * `SymplecticGeometry.localHomologyCrossAt_localHomologyPointClass_tmul`: the cross product with
   the class of a point on the left.
+* `SymplecticGeometry.whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt`,
+  `SymplecticGeometry.localHomologyPointClass_whiskerRight_localHomologyMulCrossAt`: the same for
+  a multiplication of the coefficients with a unit.
+* `SymplecticGeometry.localHomologyLinearCross_tmul_localHomologyPointClass`,
+  `SymplecticGeometry.eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul`: the same
+  with coefficients in a commutative ring `k`.
 * `Orientation.localHomologyCrossAt_localOrientationOfZeroDim_tmul_localOrientation`,
   `Orientation.localHomologyCrossAt_localOrientation_tmul_localOrientationOfZeroDim`: the same
   for the local orientations selected by orientations.
@@ -81,6 +104,152 @@ open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits Set Module
 open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl)
 
 namespace SymplecticGeometry
+
+section MulCrossAt
+
+universe w v u
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C]
+  [HasCoproducts.{w} C]
+  [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft T)]
+  [∀ (T : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight T)]
+  [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorLeft T)]
+  [∀ T : C, PreservesColimitsOfShape WalkingParallelPair (tensorRight T)]
+  {R : C} (μ : R ⊗ R ⟶ R) (η : 𝟙_ C ⟶ R) {X Y : Type w} [TopologicalSpace X]
+  [TopologicalSpace Y]
+
+/-- **The cross product with the class of a point, for a multiplication with a right unit.** Let
+`μ` be a multiplication of the coefficients `R` and `η : 𝟙_ C ⟶ R` a right unit for it. For points
+`x` of `X` and `y` of `Y`, the cross product of a class of `Hₚ(X, X ∖ {x}; R)` with the class of
+`y` in `H₀(Y, Y ∖ {y}; R)` weighted by `η` is the image of that class under the inclusion
+`X → X × Y`, `x' ↦ (x', y)`. -/
+@[reassoc]
+theorem whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt (hμ : R ◁ η ≫ μ = (ρ_ R).hom)
+    (x : X) (y : Y) (p : ℕ) :
+    (ρ_ _).inv ≫ (localHomology R ({x} : Set X) p ◁
+        (η ≫ localHomologyPointClass R ({y} : Set Y) y)) ≫
+        localHomologyMulCrossAt μ x y p 0 p (add_zero p) =
+      localHomologyMap R ((ContinuousMap.id X).prodMk (ContinuousMap.const X y))
+        (fun _ h ↦ congrArg Prod.fst (Set.mem_singleton_iff.1 h)) p := by
+  -- The cross product of pairs with a class that comes from the absolute homology of `Y` is the
+  -- relative cross product, read in the product of the pairs.
+  have hT := TopCat.singularHomologyCrossRel_comp_singularHomologyMap (TopCat.of X)
+    (TopCat.of Y) ({x}ᶜ : Set (TopCat.of X)) ({y}ᶜ : Set (TopCat.of Y)) R R p 0 p (add_zero p)
+  rw [← TopCat.singularHomologyCrossRelPair_def, id_tensorHom] at hT
+  -- Term mode: the point class is the absolute class followed by the quotient map only up to
+  -- unfolding the singular homology of `Y`, so `rw` would leave an ill-typed goal.
+  have hA : localHomology R ({x} : Set X) p ◁ (η ≫ localHomologyPointClass R ({y} : Set Y) y) ≫
+      TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ R R p 0 p
+        (add_zero p) =
+      localHomology R ({x} : Set X) p ◁ (η ≫ singularHomology₀Section R (X := TopCat.of Y) y) ≫
+        TopCat.singularHomologyCrossRel (TopCat.of X) (TopCat.of Y) ({x}ᶜ : Set (TopCat.of X))
+          R R p 0 p (add_zero p) ≫
+        TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _) fun _ hz ↦ Or.inl hz) (R ⊗ R) p :=
+    (eq_whisker ((congrArg (_ ◁ ·) ((congrArg (η ≫ ·) (localHomologyPointClass_def R _ y)).trans
+      (Category.assoc _ _ _).symm)).trans (whiskerLeft_comp _ _ _)) _).trans
+        ((Category.assoc _ _ _).trans (whisker_eq _ hT.symm))
+  rw [localHomologyMulCrossAt_eq_comp_singularHomologyMap_prodComplSingletonIso,
+    reassoc_of% hA, TopCat.singularHomology₀Section_singularHomologyCrossRel_assoc,
+    ← TopPair.singularHomologyMap_comp_assoc, ← TopPair.singularHomologyMap_comp_assoc,
+    TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    ← TopPair.singularHomologyCoefficientMap_comp_assoc, Category.assoc, hμ, Iso.inv_hom_id,
+    TopPair.singularHomologyCoefficientMap_id, Category.id_comp,
+    TopPair.prodComplSingletonIso_hom]
+  refine Eq.trans ?_ (localHomologyMap_def R _ _ p).symm
+  -- The three maps of pairs compose to the inclusion `x' ↦ (x', y)`.
+  congr 1
+  refine (Category.assoc _ _ _).trans <| (congrArg (_ ≫ ·)
+    (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _
+      ((mapsTo_preimage_fst_compl_union_preimage_snd_compl x y).comp fun _ hz ↦ Or.inl hz)
+      rfl)).trans (TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ _ ?_)
+  ext x' <;> rw [ConcreteCategory.comp_apply, TopCat.tensorObjIsoProd_hom_apply]
+  · exact ConcreteCategory.congr_hom (lift_fst (𝟙 (TopCat.of X))
+      (TopCat.ofHom (ContinuousMap.const X y))) x'
+  · exact ConcreteCategory.congr_hom (lift_snd (𝟙 (TopCat.of X))
+      (TopCat.ofHom (ContinuousMap.const X y))) x'
+
+/-- **The cross product with the class of a point on the left, for a commutative multiplication
+with a unit.** Let `μ` be a commutative multiplication of the coefficients `R` and
+`η : 𝟙_ C ⟶ R` a right unit for it, hence a unit. For points `x` of `X` and `y` of `Y`, the cross
+product of the class of `x` in `H₀(X, X ∖ {x}; R)` weighted by `η` with a class of
+`H_q(Y, Y ∖ {y}; R)` is the image of that class under the inclusion `Y → X × Y`,
+`y' ↦ (x, y')`. -/
+@[reassoc]
+theorem localHomologyPointClass_whiskerRight_localHomologyMulCrossAt [BraidedCategory C]
+    (hμc : (β_ R R).hom ≫ μ = μ) (hμ : R ◁ η ≫ μ = (ρ_ R).hom) (x : X) (y : Y) (q : ℕ) :
+    (λ_ _).inv ≫ ((η ≫ localHomologyPointClass R ({x} : Set X) x) ▷
+        localHomology R ({y} : Set Y) q) ≫
+        localHomologyMulCrossAt μ x y 0 q q (zero_add q) =
+      localHomologyMap R ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
+        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q := by
+  -- The exchange of factors carries the product to the class times the class of `x`, with the
+  -- sign `(-1)^(0 * q) = 1`.
+  have hs := localHomologyMulCrossAt_comp_localHomologyMap_prodSwap μ hμc x y 0 q q (zero_add q)
+  rw [zero_mul, pow_zero, one_smul] at hs
+  have hr := whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt μ η hμ y x q
+  -- Exchanging the factors twice induces the identity, since the exchange is a homeomorphism.
+  have hid : localHomologyMap R ContinuousMap.prodSwap
+        (S := {(x, y)}) (T := {(y, x)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q ≫
+      localHomologyMap R ContinuousMap.prodSwap
+        (S := {(y, x)}) (T := {(x, y)}) (fun _ hz ↦ Prod.swap_inj.1 (mem_singleton_iff.1 hz)) q =
+        𝟙 _ :=
+    localHomologyMap_comp_localHomologyMap_symm _ (Homeomorph.prodComm X Y) _ _ q
+  rw [← Category.comp_id (localHomologyMulCrossAt μ x y 0 q q _), ← hid, reassoc_of% hs,
+    BraidedCategory.braiding_naturality_left_assoc, leftUnitor_inv_braiding_assoc, reassoc_of% hr]
+  exact (localHomologyMap_comp R _ _ _ _ q).trans
+    (localHomologyMap_congr _ (ContinuousMap.ext fun _ ↦ rfl) _ _)
+
+end MulCrossAt
+
+section Linear
+
+universe w
+
+variable (k : Type w) [CommRing k] {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- **The cross product with the class of a point, with coefficients in `k`.** For points `x` of
+`X` and `y` of `Y` and a class `a` of `Hₚ(X, X ∖ {x}; k)`, the cross product of `a` with the class
+of `y` in `H₀(Y, Y ∖ {y}; k)` is the image of `a` under the inclusion `X → X × Y`,
+`x' ↦ (x', y)`. -/
+theorem localHomologyLinearCross_tmul_localHomologyPointClass (x : X) (y : Y) (p : ℕ)
+    (a : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({x} : Set X) p) :
+    (localHomologyLinearCross k x y p 0).hom
+        (a ⊗ₜ localHomologyPointClass (ModuleCat.of k k) ({y} : Set Y) y 1) =
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id X).prodMk (ContinuousMap.const X y))
+        (fun _ h ↦ congrArg Prod.fst (Set.mem_singleton_iff.1 h)) p a := by
+  -- The multiplication `k ⊗ k → k` (the left unitor) has the unit `𝟙`: `𝟙_` is a monoid object.
+  have h := ConcreteCategory.congr_hom (whiskerLeft_localHomologyPointClass_localHomologyMulCrossAt
+    (λ_ (𝟙_ (ModuleCat.{w} k))).hom (𝟙 _) (MonObj.mul_one _) x y p) a
+  rw [Category.id_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.rightUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerLeft_apply] at h
+  rw [localHomologyLinearCross_def]
+  -- `h` is stated in degree `p`, the goal in degree `p + 0`, which reduces to `p`.
+  exact h
+
+/-- **The cross product with the class of a point on the left, with coefficients in `k`.** For
+points `x` of `X` and `y` of `Y` and a class `b` of `H_q(Y, Y ∖ {y}; k)`, the cross product of
+the class of `x` in `H₀(X, X ∖ {x}; k)` with `b`, carried from degree `0 + q` to degree `q` by
+`eqToHom`, is the image of `b` under the inclusion `Y → X × Y`, `y' ↦ (x, y')`. -/
+theorem eqToHom_localHomologyLinearCross_localHomologyPointClass_tmul (x : X) (y : Y) (q : ℕ)
+    (b : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k) ({y} : Set Y) q) :
+    (eqToHom (congrArg (localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
+        ({(x, y)} : Set (X × Y))) (zero_add q))).hom
+      ((localHomologyLinearCross k x y 0 q).hom
+        (localHomologyPointClass (ModuleCat.of k k) ({x} : Set X) x 1 ⊗ₜ b)) =
+      localHomologyMap (ModuleCat.of k k) ((ContinuousMap.const Y x).prodMk (ContinuousMap.id Y))
+        (fun _ h ↦ congrArg Prod.snd (Set.mem_singleton_iff.1 h)) q b := by
+  -- The multiplication `k ⊗ k → k` is commutative and has the unit `𝟙`.
+  have h := ConcreteCategory.congr_hom (localHomologyPointClass_whiskerRight_localHomologyMulCrossAt
+    (λ_ (𝟙_ (ModuleCat.{w} k))).hom (𝟙 _) (IsCommMonObj.mul_comm _) (MonObj.mul_one _) x y q) b
+  rw [localHomologyMulCrossAt_eq_comp_eqToHom, Category.id_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply] at h
+  rw [localHomologyLinearCross_def]
+  exact h
+
+end Linear
 
 variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
 
