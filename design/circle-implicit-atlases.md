@@ -954,7 +954,7 @@ The steps, in building order:
    step 3, #25484 and the collar building issue.
 5. **The map to simplicial chains and the homotopy**,
    `ChainModel/MFSet/Chains/Triangulation/ToSimplicial.lean` (the map) and
-   `ChainModel/MFSet/Chains/Triangulation/Cylinder/Basic.lean` (the homotopy).
+   `ChainModel/MFSet/Chains/Triangulation/Cylinder/Homotopy.lean` (the homotopy).
    `MFSet.Triangulation.chainsToSimplicial τ hτ :
    Y.chains X R ⟶ MFSet.simplicial.chains X R`. It sends the summand of
    a generator `(i, σ)` to the pushforward along `σ` of the fundamental
@@ -1228,7 +1228,7 @@ The steps, in building order:
    of `Y`. Step 4 gives `h : triangulationCylinder τ hτ ⟶ Y` with
    `ι₀ ≫ h = 𝟙 Y`, and `G : simplicialPL _ ⟶ Y` its restriction to the
    end `1`. The circle forms of `MFSet.Triangulation.chainsToSimplicial`
-   and `MFSet.Triangulation.chainsCylinderHomotopy`, for
+   and `MFSet.Family.CylinderData.chainsCylinderHomotopy`, for
    `Y.equivariantFamily`, give a chain map `T` to the chains of
    `simplicialPL` with `T ≫ chainsPushforward G` homotopic to the
    identity, and `T ≫ simplicialPLToSingular = chainsToSingular τ hτ`. Write
