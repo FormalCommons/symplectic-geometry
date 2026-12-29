@@ -10,6 +10,7 @@ public import Mathlib.Topology.MetricSpace.ProperSpace
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Topology.Compactification.OnePoint.Division
 public import TauCeti.Topology.Compactification.OnePoint.ProjectiveLine
+import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Projectivization
 import TauCeti.LinearAlgebra.Projectivization.OnePoint
 
@@ -23,10 +24,8 @@ Tau Ceti's `TauCeti.Topology.Compactification.OnePoint.ProjectiveLine`) allows.
 
 Over any field, `OnePoint.ofHomogeneous u` is the point of `OnePoint K` with homogeneous
 coordinates `u : Fin 2 → K`, the quotient `OnePoint.projDiv (u 0) (u 1)`, which is `∞` for
-`u = 0`; where `u 1 ≠ 0` it is the finite point `u 0 / u 1` (`OnePoint.ofHomogeneous_eq_coe_div`),
-and `u` is `u 1 • ![u 0 / u 1, 1]` (`Matrix.inv_smul_eq_vec2_div_one`,
-`Matrix.eq_smul_vec2_div_one`; for `u 0 ≠ 0`, `Matrix.inv_smul_eq_vec2_one_div`). For `u ≠ 0` it
-is the point of the line spanned by `u` under Mathlib's
+`u = 0`; where `u 1 ≠ 0` it is the finite point `u 0 / u 1` (`OnePoint.ofHomogeneous_eq_coe_div`).
+For `u ≠ 0` it is the point of the line spanned by `u` under Mathlib's
 `OnePoint.equivProjectivization` (`OnePoint.ofHomogeneous_eq_symm_mk`); two such points agree
 exactly when the determinant of the matrix with rows `u` and `w` vanishes
 (`OnePoint.ofHomogeneous_eq_ofHomogeneous_iff`, from Tau Ceti's `OnePoint.eq_iff_det_eq_zero`),
@@ -102,25 +101,6 @@ end Infinite
 section Homogeneous
 
 variable {K : Type*} [Field K]
-
-/-- **The affine coordinate of a vector with nonzero second entry.** Dividing `v` by `v 1` gives
-`![v 0 / v 1, 1]`. -/
-theorem _root_.Matrix.inv_smul_eq_vec2_div_one {v : Fin 2 → K} (h : v 1 ≠ 0) :
-    (v 1)⁻¹ • v = ![v 0 / v 1, 1] := by
-  ext i
-  fin_cases i <;> simp [div_eq_inv_mul, h]
-
-/-- A vector with nonzero second entry is that entry times `![v 0 / v 1, 1]`. -/
-theorem _root_.Matrix.eq_smul_vec2_div_one {v : Fin 2 → K} (h : v 1 ≠ 0) :
-    v = v 1 • ![v 0 / v 1, 1] := by
-  rw [← Matrix.inv_smul_eq_vec2_div_one h, smul_inv_smul₀ h]
-
-/-- **The affine coordinate of a vector with nonzero first entry.** Dividing `v` by `v 0` gives
-`![1, v 1 / v 0]`. -/
-theorem _root_.Matrix.inv_smul_eq_vec2_one_div {v : Fin 2 → K} (h : v 0 ≠ 0) :
-    (v 0)⁻¹ • v = ![1, v 1 / v 0] := by
-  ext i
-  fin_cases i <;> simp [div_eq_inv_mul, h]
 
 /-- The point of the projective line with homogeneous coordinates `u`: the quotient
 `u 0 / u 1` in `OnePoint K`, which is `∞` where `u 1 = 0`, also for `u = 0`. -/

@@ -9,8 +9,8 @@ public import SymplecticGeometry.Topology.ComplexProjectiveSpace.ProjectiveLine
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Glue
 public import SymplecticGeometry.Topology.VectorBundle.ProjectiveBundle.Tautological
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import SymplecticGeometry.Topology.Algebra.Projectivization
-import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.Topology.ContinuousMap.LaurentMonomial
 
 /-!

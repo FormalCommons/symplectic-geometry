@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
+import SymplecticGeometry.LinearAlgebra.Matrix.Notation
 import SymplecticGeometry.Topology.Constructions.Pi
 import TauCeti.LinearAlgebra.Matrix.Determinant.FinTwo
 
