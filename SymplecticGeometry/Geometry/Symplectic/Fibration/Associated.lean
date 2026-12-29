@@ -59,7 +59,7 @@ on every fibre: this is Weinstein's construction.
   to `P × F` is Weinstein's form.
 * `SymplecticGeometry.circleMomentFunction hμ` and `SymplecticGeometry.associatedMomentFunction`:
   for `G = Circle`, the function `v ↦ μ(v)(ξ₀)` on `F`, `ξ₀` being
-  `SymplecticGeometry.circleLieGenerator`, and the function `μ̃ : [x, v] ↦ μ(v)(ξ₀)` that it
+  `TauCeti.circleGroupLieAlgebraGenerator`, and the function `μ̃ : [x, v] ↦ μ(v)(ξ₀)` that it
   induces on `P ×_G F`.
 
 ## Main results
@@ -99,7 +99,7 @@ on every fibre: this is Weinstein's construction.
 * `SymplecticGeometry.IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm`: for
   `G = Circle` and a circle connection form `α`, the associated form pulls back along the section
   through `v₀` to `μ(v₀)(ξ₀)` times the curvature of `α` on the base, `ξ₀` being
-  `SymplecticGeometry.circleLieGenerator`.
+  `TauCeti.circleGroupLieAlgebraGenerator`.
 * `SymplecticGeometry.associatedForm_trivAt_symm_apply` and
   `SymplecticGeometry.associatedForm_apply_mfderiv_symm`: through the chart at `b` of the atlas
   `TauCeti.ManifoldTotalSpace.mapFiberAtlas`, whose inverse is `(b', u) ↦ [s b', u]` for the
@@ -862,8 +862,8 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteD
 
 /-- **The associated form along a fixed-point section of a circle bundle.** For a circle
 connection form `α` on a principal `Circle`-bundle and a point `v₀` of `F` fixed by `Circle`, the
-pull-back of the associated form of `α ξ₀`, for `ξ₀ = circleLieGenerator`, along the section
-`b ↦ [p, v₀]` is `μ(v₀)(ξ₀)` times the curvature `hα.curvature` of `α` on the base. -/
+pull-back of the associated form of `α ξ₀`, for `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`, along
+the section `b ↦ [p, v₀]` is `μ(v₀)(ξ₀)` times the curvature `hα.curvature` of `α` on the base. -/
 theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
     {σ : SmoothTwoForm IF F} {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
@@ -875,7 +875,7 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
           ⟨b, AssociatedBundle.fixedPointSection (G := Circle) (P := P) ⟨_, hv₀⟩ b⟩)
         (AssociatedBundle.contMDiff_homeomorph_fixedPointSection ∞ IB IF hv₀)
         (associatedForm σ hμ hσG (isConnectionForm_mapCoeff_iff.2 hα)) =
-      μ v₀ circleLieGenerator • hα.curvature := by
+      μ v₀ TauCeti.circleGroupLieAlgebraGenerator • hα.curvature := by
   refine ManifoldTotalSpace.mpullback_projContMDiffMap_injective Circle P IB (𝓡 1) ?_
   rw [mpullback_proj_mpullback_fixedPointSection_associatedForm, hα.gaugeCurvature_mapCoeff,
     map_smul]
@@ -889,15 +889,15 @@ theorem IsCircleConnectionForm.mpullback_fixedPointSection_associatedForm
   -- apply `map_smul` to it.
   rw [ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
     smul_circleLieGeneratorModel]
-  exact ((μ v₀).map_smul _ circleLieGenerator).trans (mul_comm _ _)
+  exact ((μ v₀).map_smul _ TauCeti.circleGroupLieAlgebraGenerator).trans (mul_comm _ _)
 
 omit [FiniteDimensional ℝ EB] [IF.Boundaryless] [ContinuousSMul Circle F]
   [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
 /-- **Weinstein's form for a circle connection.** Let `α` be a circle connection form on a
-principal `Circle`-bundle `P`, and `ξ₀ = circleLieGenerator`. At `p = (x, v)`, Weinstein's form
-of `α ξ₀` is `σ_v` pulled back by the linear map `T : (a, b) ↦ b + α(a) X_{ξ₀}(v)` to the
-tangent space of `F`, plus `μ(v)(ξ₀)` times the curvature `hα.curvature` of `α`, pulled back to
-`P × F`. -/
+principal `Circle`-bundle `P`, and `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`. At `p = (x, v)`,
+Weinstein's form of `α ξ₀` is `σ_v` pulled back by the linear map `T : (a, b) ↦ b + α(a) X_{ξ₀}(v)`
+to the tangent space of `F`, plus `μ(v)(ξ₀)` times the curvature `hα.curvature` of `α`, pulled back
+to `P × F`. -/
 theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)
@@ -910,12 +910,13 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
               (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
                 p).toContinuousLinearMap +
             (ContinuousLinearMap.toSpanSingleton ℝ
-              (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator p.2)).comp
+              (fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator
+                  p.2)).comp
               ((RoughForm.evalL α.val p.1).comp
                 ((ContinuousLinearMap.fst ℝ _ _).comp
                   (Manifold.tangentSpaceProdEquiv (I := IB.prod (𝓡 1)) (J := IF)
                     p).toContinuousLinearMap))) +
-        μ p.2 circleLieGenerator •
+        μ p.2 TauCeti.circleGroupLieAlgebraGenerator •
           (SmoothForm.mpullback Prod.fst contMDiff_fst
             (SmoothForm.mpullback (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1))
               (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)).contMDiff
@@ -941,10 +942,11 @@ theorem IsCircleConnectionForm.weinsteinForm_apply {σ : SmoothTwoForm IF F}
     fin_cases i <;> simp
 
 /-- **The associated form of a circle bundle through a chart of the atlas.** Let `α` be a circle
-connection form on a principal `Circle`-bundle `P`, `ξ₀ = circleLieGenerator`, `e` the chart at
-`b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, and `s` the preferred
-local section of `P` at `b`. At `y = (b', u)` with `b'` in the base set of `e`, the associated
-form at `e⁻¹ y` on the images of `(a₁, w₁)` and `(a₂, w₂)` under the derivative of `e⁻¹` is
+connection form on a principal `Circle`-bundle `P`, `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`,
+`e` the chart at `b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, and
+`s` the preferred local section of `P` at `b`. At `y = (b', u)` with `b'` in the base set of `e`,
+the associated form at `e⁻¹ y` on the images of `(a₁, w₁)` and `(a₂, w₂)` under the derivative of
+`e⁻¹` is
 
   `σ_u (w₁ + λ(a₁) X, w₂ + λ(a₂) X) + μ(u)(ξ₀) F_α(a₁, a₂)`,
 
@@ -973,11 +975,12 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
       σ.val y.2
           ![v₁.2 + α.val (preferredSection Circle P b y.1)
                 ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) y.1 v₁.1] •
-              fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2,
+              fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator y.2,
             v₂.2 + α.val (preferredSection Circle P b y.1)
                 ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) y.1 v₂.1] •
-              fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator y.2] +
-        μ y.2 circleLieGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
+              fundamentalVectorField (I := 𝓡 1) (G :=
+                  Circle) IF circleGroupLieAlgebraGenerator y.2] +
+        μ y.2 TauCeti.circleGroupLieAlgebraGenerator * hα.curvature.val y.1 ![v₁.1, v₂.1] := by
   rw [SymplecticGeometry.associatedForm_trivAt_symm_apply hμ hσG _ hy, hα.weinsteinForm_apply hμ]
   simp only [add_apply, smul_apply,
     ContinuousAlternatingMap.compContinuousLinearMap_apply, Matrix.comp_vec2,
@@ -999,10 +1002,11 @@ theorem IsCircleConnectionForm.associatedForm_trivAt_symm_apply
     fin_cases i <;> simp [PrincipalBundle.mfderiv_proj_mfderiv_preferredSection hy] <;> rfl
 
 /-- **The associated form of a circle bundle through the derivative of a chart.** Let `α` be a
-circle connection form on a principal `Circle`-bundle `P`, `ξ₀ = circleLieGenerator`, `e` the chart
-at `b` of the atlas `TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, `x` a point of its
-source with `e x = (b', u)`, `D` the derivative of `e` at `x`, and `s` the preferred local section
-of `P` at `b`. The associated form at `x` on `D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is
+circle connection form on a principal `Circle`-bundle `P`, `ξ₀ =
+TauCeti.circleGroupLieAlgebraGenerator`, `e` the chart at `b` of the atlas
+`TauCeti.ManifoldTotalSpace.mapFiberAtlas` of `P ×_{S¹} F`, `x` a point of its source with `e x =
+(b', u)`, `D` the derivative of `e` at `x`, and `s` the preferred local section of `P` at `b`. The
+associated form at `x` on `D⁻¹ (a₁, w₁)` and `D⁻¹ (a₂, w₂)` is
 
   `σ_u (w₁ + λ(a₁) X, w₂ + λ(a₂) X) + μ(u)(ξ₀) F_α(a₁, a₂)`,
 
@@ -1028,12 +1032,12 @@ theorem IsCircleConnectionForm.associatedForm_apply_mfderiv_symm
       σ.val (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).2
           ![v₁.2 + α.val (preferredSection Circle P b _)
               ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ v₁.1] •
-            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _,
+            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator _,
           v₂.2 + α.val (preferredSection Circle P b _)
               ![mfderiv IB (IB.prod (𝓡 1)) (preferredSection Circle P b) _ v₂.1] •
-            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleLieGenerator _] +
+            fundamentalVectorField (I := 𝓡 1) (G := Circle) IF circleGroupLieAlgebraGenerator _] +
         μ (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).2
-            circleLieGenerator *
+            TauCeti.circleGroupLieAlgebraGenerator *
           hα.curvature.val
             (((ManifoldTotalSpace.mapFiberAtlas F (AssociatedBundle Circle P F)).trivAt b) x).1
             ![v₁.1, v₂.1] := by
@@ -1052,19 +1056,20 @@ theorem IsCircleConnectionForm.associatedForm_apply_mfderiv_symm
 
 /-! ### The square of the associated form of a circle bundle -/
 
-/-- The component `v ↦ μ(v)(ξ₀)` of a moment map `μ` of `Circle` along `ξ₀ = circleLieGenerator`,
-as a smooth function on `F`. -/
+/-- The component `v ↦ μ(v)(ξ₀)` of a moment map `μ` of `Circle` along `ξ₀ =
+TauCeti.circleGroupLieAlgebraGenerator`, as a smooth function on `F`. -/
 def circleMomentFunction {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) : C^∞⟮IF, F; ℝ⟯ :=
-  ⟨fun v ↦ μ v circleLieGenerator, hμ.toIsMomentMap.contMDiff_of_neg circleLieGenerator⟩
+  ⟨fun v ↦ μ v circleGroupLieAlgebraGenerator, hμ.toIsMomentMap.contMDiff_of_neg
+      circleGroupLieAlgebraGenerator⟩
 
 omit [IF.Boundaryless] [ContinuousSMul Circle F] in
 @[simp]
 theorem circleMomentFunction_apply {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) (v : F) :
-    circleMomentFunction hμ v = μ v circleLieGenerator :=
+    circleMomentFunction hμ v = μ v TauCeti.circleGroupLieAlgebraGenerator :=
   (rfl)
 
 omit [IF.Boundaryless] [ContinuousSMul Circle F] in
@@ -1078,8 +1083,8 @@ theorem circleMomentFunction_smul {σ : SmoothTwoForm IF F}
 
 variable (IB P) in
 /-- The function `μ̃` on `P ×_G F` induced by the component `v ↦ μ(v)(ξ₀)` of an equivariant
-moment map of `Circle`, `ξ₀` being `circleLieGenerator`: its value at `[x, v]` is `μ(v)(ξ₀)`
-(`associatedMomentFunction_chartedMk`). -/
+moment map of `Circle`, `ξ₀` being `TauCeti.circleGroupLieAlgebraGenerator`: its value at `[x, v]`
+is `μ(v)(ξ₀)` (`associatedMomentFunction_chartedMk`). -/
 def associatedMomentFunction {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) :
@@ -1117,7 +1122,7 @@ theorem associatedMomentFunction_chartedMk {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v) (x : ManifoldTotalSpace Circle P × F) :
     associatedMomentFunction IB P hμ (AssociatedBundle.chartedMk Circle F P x) =
-      μ x.2 circleLieGenerator := by
+      μ x.2 TauCeti.circleGroupLieAlgebraGenerator := by
   rw [associatedMomentFunction_def, AssociatedBundle.descendMap_chartedMk, ContMDiffMap.comp_apply,
     ContMDiffMap.snd_apply, circleMomentFunction_apply]
 
@@ -1153,7 +1158,7 @@ omit [IF.Boundaryless] [ContinuousSMul Circle F]
   [ContMDiffFiberBundle ∞ F (AssociatedBundle Circle P F) IB IF] in
 /-- **The square of Weinstein's form for a circle connection.** Let `α` be a circle connection
 form on a principal `Circle`-bundle `P` over `B`, and `W` Weinstein's form on `P × F` for `α ξ₀`,
-`ξ₀` being `circleLieGenerator`. If `B` and `F` have dimension at most `3`, then
+`ξ₀` being `TauCeti.circleGroupLieAlgebraGenerator`. If `B` and `F` have dimension at most `3`, then
 `W ∧ W = 2 (μ_{ξ₀} W) ∧ F_α`, where `μ_{ξ₀}` is the function `(x, v) ↦ μ(v)(ξ₀)` and `F_α` is the
 curvature `hα.curvature` of `α`, pulled back to `P × F`. -/
 theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F}
@@ -1208,9 +1213,9 @@ theorem IsCircleConnectionForm.wedge_weinsteinForm_self {σ : SmoothTwoForm IF F
 
 /-- **The square of the associated form of a circle bundle.** Let `α` be a circle connection form
 on a principal `Circle`-bundle `P` over `B`, and let `Θ` be the associated form on `P ×_G F` of
-`α ξ₀`, `ξ₀` being `circleLieGenerator`. If `B` and `F` have dimension at most `3`, then
-`Θ ∧ Θ = 2 (μ̃ Θ) ∧ π^* F_α`, where `μ̃` is the function `[x, v] ↦ μ(v)(ξ₀)`, `π` the projection
-of `P ×_G F` and `F_α` the curvature `hα.curvature` of `α` on `B`. -/
+`α ξ₀`, `ξ₀` being `TauCeti.circleGroupLieAlgebraGenerator`. If `B` and `F` have dimension at most
+`3`, then `Θ ∧ Θ = 2 (μ̃ Θ) ∧ π^* F_α`, where `μ̃` is the function `[x, v] ↦ μ(v)(ξ₀)`, `π` the
+projection of `P ×_G F` and `F_α` the curvature `hα.curvature` of `α` on `B`. -/
 theorem IsCircleConnectionForm.wedge_associatedForm_self {σ : SmoothTwoForm IF F}
     {μ : F → Module.Dual ℝ (GroupLieAlgebra (𝓡 1) Circle)}
     (hμ : σ.IsEquivariantMomentMap fun v ↦ -μ v)

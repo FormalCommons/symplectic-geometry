@@ -26,9 +26,9 @@ It then computes the infinitesimal action. The flow of the period-one generator
 `ξ₁ = circlePeriodOneGenerator` is `(t, z) ↦ exp (2πi k t) z`, so its fundamental vector field is
 `z ↦ 2πi k z`, the velocity of the orbit at time zero
 (`TauCeti.mfderiv_fundamentalVectorField_eq_of_hasDerivAt`). In terms of
-`ξ₀ = circleLieGenerator`, the element `r • ξ₀` acts by multiplication by `i k r`, in the form of
-Tau Ceti's `TauCeti.fundamentalLinearMap` that its Chern–Weil theorem for associated line bundles
-takes.
+`ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`, the element `r • ξ₀` acts by multiplication by `i k
+r`, in the form of Tau Ceti's `TauCeti.fundamentalLinearMap` that its Chern–Weil theorem for
+associated line bundles takes.
 
 ## Main results
 
@@ -38,8 +38,8 @@ takes.
   `CharacterLine.fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul`:
   the fundamental vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`,
   where `ξ₁*` is `SymplecticGeometry.circlePeriodOneCoord`.
-* `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`: the infinitesimal
-  action of `r • ξ₀` is multiplication by `i k r`.
+* `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator`: the
+  infinitesimal action of `r • ξ₀` is multiplication by `i k r`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul`: the same,
   for a vector `ξ` of the model space `ℝ¹`, with `r = circleGroupLieAlgebraEquiv ξ`.
 * `TauCeti.CharacterLine.fundamentalVectorField_apply_zero`: the fundamental vector fields
@@ -120,15 +120,16 @@ theorem fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mu
   ring
 
 variable (k) in
-/-- **The infinitesimal action of weight `k`**: the element `r • circleLieGenerator` of the Lie
-algebra of `Circle` acts on the model fibre of weight `k` by multiplication by `i k r`, in the form
-of Tau Ceti's `TauCeti.fundamentalLinearMap`. -/
-theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
-    fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • circleLieGenerator) z =
+/-- **The infinitesimal action of weight `k`**: the element `r •
+TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle` acts on the model fibre of
+weight `k` by multiplication by `i k r`, in the form of Tau Ceti's `TauCeti.fundamentalLinearMap`.
+-/
+theorem fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator (r : ℝ) (z : 𝕃 k) :
+    fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • TauCeti.circleGroupLieAlgebraGenerator) z =
       (I * k * r : ℂ) • z := by
   rw [fundamentalLinearMap_apply_eq_fundamentalVectorField,
     fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul, map_smul,
-    circlePeriodOneCoord_circleLieGenerator, smul_eq_mul]
+    circlePeriodOneCoord_circleGroupLieAlgebraGenerator, smul_eq_mul]
   congr 1
   push_cast
   field_simp
@@ -136,17 +137,17 @@ theorem fundamentalLinearMap_smul_circleLieGenerator (r : ℝ) (z : 𝕃 k) :
 variable (k) in
 /-- **The infinitesimal action of weight `k`, in coordinates**: a vector `ξ` of the model space
 `ℝ¹` of the Lie algebra of `Circle` acts on the model fibre of weight `k` by multiplication by
-`i k r`, where `r = circleGroupLieAlgebraEquiv ξ` is its coordinate along `circleLieGenerator`.
-This is the form of the infinitesimal action that Tau Ceti's Chern–Weil theorem for associated
-line bundles asks for. -/
+`i k r`, where `r = circleGroupLieAlgebraEquiv ξ` is its coordinate along
+`TauCeti.circleGroupLieAlgebraGenerator`. This is the form of the infinitesimal action that Tau
+Ceti's Chern–Weil theorem for associated line bundles asks for. -/
 theorem fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul (ξ : EuclideanSpace ℝ (Fin 1))
     (z : 𝕃 k) :
     fundamentalLinearMap (𝓡 1) Circle (𝕃 k) ξ z =
       (circleGroupLieAlgebraEquiv : EuclideanSpace ℝ (Fin 1) →L[ℝ] ℝ) ξ •
         ContinuousLinearMap.lsmul ℝ ℂ (k * I) z := by
   obtain ⟨r, rfl⟩ := exists_smul_eq_of_finrank_eq_one finrank_groupLieAlgebra_circle
-    circleLieGenerator_ne_zero (ξ : GroupLieAlgebra (𝓡 1) Circle)
-  rw [fundamentalLinearMap_smul_circleLieGenerator, ← smul_circleLieGeneratorModel,
+    circleGroupLieAlgebraGenerator_ne_zero (ξ : GroupLieAlgebra (𝓡 1) Circle)
+  rw [fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator, ← smul_circleLieGeneratorModel,
     ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_smul_circleLieGeneratorModel,
     ContinuousLinearMap.lsmul_apply, ← Complex.coe_smul, smul_smul]
   congr 1

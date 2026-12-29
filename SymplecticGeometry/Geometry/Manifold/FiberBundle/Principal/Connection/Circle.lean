@@ -16,9 +16,9 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.CircleBundle
 # Circle connection forms as Lie-algebra-valued connection forms
 
 For `G = Circle`, the Lie algebra `𝔤` of `Circle` is the line spanned by
-`SymplecticGeometry.circleLieGenerator`, and the adjoint action is trivial. A real one-form `α` on
+`TauCeti.circleGroupLieAlgebraGenerator`, and the adjoint action is trivial. A real one-form `α` on
 the total space of a principal `Circle`-bundle gives the `𝔤`-valued one-form `α ξ₀`, for
-`ξ₀ = circleLieGenerator`: its image under `SmoothForm.mapCoeff` along
+`ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`: its image under `SmoothForm.mapCoeff` along
 the inverse `r ↦ r ξ₀` of Tau Ceti's coordinate `TauCeti.circleGroupLieAlgebraEquiv : 𝔤 ≃L[ℝ] ℝ`.
 `CircleConnection.lean` shows that the real circle connection forms
 (`SymplecticGeometry.IsCircleConnectionForm`) are
@@ -63,7 +63,8 @@ variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topolog
   [ContMDiffFiberBundle ∞ Circle P IB (𝓡 1)]
 
 /-- Every `𝔤`-valued connection form `A` on a principal `Circle`-bundle is `α ξ₀`, for
-`ξ₀ = circleLieGenerator`, for a unique real one-form `α`, and `α` is a circle connection form. -/
+`ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`, for a unique real one-form `α`, and `α` is a circle
+connection form. -/
 theorem _root_.TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_mapCoeff
     {A : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) (EuclideanSpace ℝ (Fin 1)) 1}
     (hA : IsConnectionForm A) :
@@ -82,8 +83,8 @@ theorem _root_.TauCeti.PrincipalBundle.IsConnectionForm.existsUnique_eq_mapCoeff
 
 /-- **The curvature of a circle connection form.** For a circle connection form `α` on a
 principal `Circle`-bundle over a boundaryless base, the curvature of the `𝔤`-valued form `α ξ₀`,
-with `ξ₀ = circleLieGenerator`, is `(π^* hα.curvature) ξ₀`, where `π` is the projection to the
-base: the bracket term `½ [A ∧ A]` vanishes since `𝔤` is spanned by `ξ₀`. -/
+with `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`, is `(π^* hα.curvature) ξ₀`, where `π` is the
+projection to the base: the bracket term `½ [A ∧ A]` vanishes since `𝔤` is spanned by `ξ₀`. -/
 theorem IsCircleConnectionForm.gaugeCurvature_mapCoeff [IB.Boundaryless]
     {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle P) ℝ 1}
     (hα : IsCircleConnectionForm α) :

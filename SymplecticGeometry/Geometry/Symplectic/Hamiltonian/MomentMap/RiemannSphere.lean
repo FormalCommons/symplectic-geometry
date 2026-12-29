@@ -78,7 +78,7 @@ sphere, that velocity is the fundamental vector field of `ξ₁` at `z`, and `-2
   `1 / 2` against the Fubini–Study density over `ℂ`, and against `ω_FS` over the sphere with its
   complex orientation.
 * `OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm`: hence the pairing of the
-  moment map with `circleLieGenerator` integrates to `-(4π)⁻¹` against `ω_FS`.
+  moment map with `TauCeti.circleGroupLieAlgebraGenerator` integrates to `-(4π)⁻¹` against `ω_FS`.
 
 ## References
 
@@ -206,11 +206,11 @@ theorem circleMomentMap_apply_circlePeriodOneGenerator (x : OnePoint ℂ) :
     circleMomentMap x circlePeriodOneGenerator = -fubiniStudyHeight x := by
   rw [circleMomentMap_apply, circlePeriodOneCoord_circlePeriodOneGenerator, mul_one]
 
-/-- The moment map pairs with `circleLieGenerator` to `-h / (2π)`. -/
+/-- The moment map pairs with `TauCeti.circleGroupLieAlgebraGenerator` to `-h / (2π)`. -/
 @[simp]
-theorem circleMomentMap_apply_circleLieGenerator (x : OnePoint ℂ) :
-    circleMomentMap x circleLieGenerator = -fubiniStudyHeight x / (2 * π) := by
-  rw [circleMomentMap_apply, circlePeriodOneCoord_circleLieGenerator, div_eq_mul_inv]
+theorem circleMomentMap_apply_circleGroupLieAlgebraGenerator (x : OnePoint ℂ) :
+    circleMomentMap x TauCeti.circleGroupLieAlgebraGenerator = -fubiniStudyHeight x / (2 * π) := by
+  rw [circleMomentMap_apply, circlePeriodOneCoord_circleGroupLieAlgebraGenerator, div_eq_mul_inv]
 
 /-- The moment map vanishes at the fixed point `0`, where the height is `0`. -/
 @[simp]
@@ -305,15 +305,16 @@ theorem integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm :
     integral_fubiniStudyHeight_mul_fubiniStudyDensity
 
 /-- **The mean of the moment map**: over the Riemann sphere with its complex orientation, the
-pairing `μ(·)(ξ₀) = -h / (2π)` of the moment map with `circleLieGenerator` integrates to
-`-(4π)⁻¹` against the Fubini–Study form. -/
+pairing `μ(·)(ξ₀) = -h / (2π)` of the moment map with `TauCeti.circleGroupLieAlgebraGenerator`
+integrates to `-(4π)⁻¹` against the Fubini–Study form. -/
 theorem integralTopForm_circleMomentMap_smul_fubiniStudyForm :
     integralTopForm (complexCurveOrientation ℂ (OnePoint ℂ))
-      (fun x ↦ circleMomentMap x circleLieGenerator • fubiniStudyForm.val x) = -(4 * π)⁻¹ := by
-  have h : (fun x ↦ circleMomentMap x circleLieGenerator • fubiniStudyForm.val x) =
+      (fun x ↦ circleMomentMap x circleGroupLieAlgebraGenerator • fubiniStudyForm.val x) = -(4 *
+          π)⁻¹ := by
+  have h : (fun x ↦ circleMomentMap x circleGroupLieAlgebraGenerator • fubiniStudyForm.val x) =
       (-(2 * π)⁻¹) • fun x ↦ fubiniStudyHeight x • fubiniStudyForm.val x := by
     ext1 x
-    rw [circleMomentMap_apply_circleLieGenerator, Pi.smul_apply, smul_smul]
+    rw [circleMomentMap_apply_circleGroupLieAlgebraGenerator, Pi.smul_apply, smul_smul]
     congr 1
     ring
   rw [h, integralTopForm_smul, integralTopForm_fubiniStudyHeight_smul_fubiniStudyForm]

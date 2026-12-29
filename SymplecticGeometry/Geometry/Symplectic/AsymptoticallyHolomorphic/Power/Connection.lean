@@ -24,25 +24,25 @@ public import SymplecticGeometry.Topology.FiberBundle.Circle
 
 Let `P → B` be a smooth principal `Circle`-bundle and `α` a real `1`-form on its total space, in
 practice a connection form (`SymplecticGeometry.IsCircleConnectionForm α`, which takes the value
-`1` on the fundamental field of `circleLieGenerator`). For an integer `k`, this file defines the
-connection `D_k = d + i k α` on the complex line bundle `PowerBundle P k = P ×_{Circle} ℂ` of
-weight `k` (`Topology/VectorBundle/Associated/Circle/Power.lean`), as a Mathlib
+`1` on the fundamental field of `TauCeti.circleGroupLieAlgebraGenerator`). For an integer `k`, this
+file defines the connection `D_k = d + i k α` on the complex line bundle `PowerBundle P k = P
+×_{Circle} ℂ` of weight `k` (`Topology/VectorBundle/Associated/Circle/Power.lean`), as a Mathlib
 `CovariantDerivative` on its underlying real vector bundle.
 
 The connection `D_k` is Tau Ceti's covariant derivative
 `TauCeti.AssociatedBundle.covariantDerivative A` on the associated bundle, for the form
-`A = α ξ₀` with values in the Lie algebra of `Circle`, where `ξ₀ = circleLieGenerator`
-(`SymplecticGeometry.powerConnection_def`). Tau Ceti builds it point by point. For a point `x` of
-the base, write `σ_x = TauCeti.PrincipalBundle.localSection Circle P x` for the preferred local
-section of `P` at `x`: `σ_x y` is the point of `P y` with fibre coordinate `1` in the preferred
-trivialization of `P` at `x`. Forms are pulled back along Tau Ceti's
+`A = α ξ₀` with values in the Lie algebra of `Circle`, where `ξ₀ =
+TauCeti.circleGroupLieAlgebraGenerator` (`SymplecticGeometry.powerConnection_def`). Tau Ceti builds
+it point by point. For a point `x` of the base, write `σ_x = TauCeti.PrincipalBundle.localSection
+Circle P x` for the preferred local section of `P` at `x`: `σ_x y` is the point of `P y` with fibre
+coordinate `1` in the preferred trivialization of `P` at `x`. Forms are pulled back along Tau Ceti's
 `TauCeti.PrincipalBundle.preferredSection Circle P x`, which is `σ_x` read in the charted total
 space over the base set of that trivialization. At `x`, Tau Ceti's covariant derivative is the
 flat derivative of the preferred frame of `PowerBundle P k` at `x`
 (`TauCeti.Manifold.frameCovariantDerivative`, for a real basis of the model fibre) plus the
 infinitesimal action of `(σ_x^* A)_x` on the fibre. The infinitesimal action of `r ξ₀` on the
 model fibre of weight `k` is multiplication by `i k r`
-(`TauCeti.CharacterLine.fundamentalLinearMap_smul_circleLieGenerator`), so that term is
+(`TauCeti.CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator`), so that term is
 the endomorphism-valued one-form `SymplecticGeometry.powerConnectionForm`,
 `v ↦ (i k (σ_x^* α) v) • ·` (`SymplecticGeometry.powerConnection_apply`). This reads Tau Ceti's
 definition, which only its private lemmas `TauCeti.AssociatedBundle.covariantDerivative_apply`,
@@ -177,17 +177,17 @@ theorem powerConnectionForm_apply (b x : B) (w : PowerBundle P k x) (v : Tangent
 
 /-- The covariant derivative `D_k` on `PowerBundle P k` defined by a real `1`-form `α`: Tau Ceti's
 covariant derivative `TauCeti.AssociatedBundle.covariantDerivative` on the associated bundle, for
-the form `α ξ₀` with values in the Lie algebra of `Circle`, where `ξ₀ = circleLieGenerator`. For
-every `α`, at each point `x` it is the operator `d + i k σ_x^* α` read in the preferred frame at
-`x`, where `σ_x` is the preferred local section of `P` at `x`
-(`SymplecticGeometry.powerConnection_apply_trivializationAt`). When `α` is a connection form, it
+the form `α ξ₀` with values in the Lie algebra of `Circle`, where `ξ₀ =
+TauCeti.circleGroupLieAlgebraGenerator`. For every `α`, at each point `x` it is the operator `d + i
+k σ_x^* α` read in the preferred frame at `x`, where `σ_x` is the preferred local section of `P` at
+`x` (`SymplecticGeometry.powerConnection_apply_trivializationAt`). When `α` is a connection form, it
 has this form in every local section of `P` (`SymplecticGeometry.powerConnection_apply_frame`). -/
 def powerConnection : CovariantDerivative IB (𝕃 k) (PowerBundle P k) :=
   AssociatedBundle.covariantDerivative
     (SmoothForm.mapCoeff (circleGroupLieAlgebraEquiv.symm : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)) α)
 
 /-- `D_k` is Tau Ceti's covariant derivative on the associated bundle for the form `α ξ₀`, where
-`ξ₀ = circleLieGenerator`. -/
+`ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`. -/
 theorem powerConnection_def :
     powerConnection α k = AssociatedBundle.covariantDerivative
       (SmoothForm.mapCoeff
@@ -211,7 +211,8 @@ theorem powerConnection_apply (s : Π x, PowerBundle P k x) (x : B) :
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff,
     RoughForm.mapCoeff_apply, ContinuousLinearEquiv.coe_coe,
     circleGroupLieAlgebraEquiv_symm_apply_eq_smul, smul_circleLieGeneratorModel,
-    CharacterLine.fundamentalLinearMap_smul_circleLieGenerator, powerConnectionForm_apply]
+    CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator,
+    powerConnectionForm_apply]
   rw [AssociatedBundle.trivializationAt_symmL_smul, e.symmL_continuousLinearMapAt hxe]
 
 /-- `D_k` commutes with negation, on every section: the flat derivative of the preferred frame
@@ -312,7 +313,8 @@ theorem powerConnection_apply_frame (hα : IsCircleConnectionForm α) {σ : ∀ 
       (isConnectionForm_mapCoeff_iff.2 hα) hσ hf hs v,
     SmoothForm.coe_mapCoeff, TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply,
     ContinuousLinearEquiv.coe_coe, circleGroupLieAlgebraEquiv_symm_apply_eq_smul,
-    smul_circleLieGeneratorModel, CharacterLine.fundamentalLinearMap_smul_circleLieGenerator]
+    smul_circleLieGeneratorModel,
+    CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator]
 
 /-! ### Smoothness -/
 
@@ -408,7 +410,7 @@ theorem curvatureOperator_powerConnection_of_frame [CompleteSpace EB]
     ContinuousLinearMap.toSpanSingleton_apply_map_one, SmoothForm.coe_mapCoeff,
     TauCeti.mpullback_mapCoeff, RoughForm.mapCoeff_apply, ContinuousLinearEquiv.coe_coe,
     circleGroupLieAlgebraEquiv_symm_apply_eq_smul, smul_circleLieGeneratorModel,
-    CharacterLine.fundamentalLinearMap_smul_circleLieGenerator, mextDerivₗ_apply,
+    CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator, mextDerivₗ_apply,
     TauCeti.mpullback_mextDeriv_at hσ ((α.contMDiff _).of_le (by simp)), hs.self_of_nhds,
     AssociatedBundle.mk_smul_scalar]
 

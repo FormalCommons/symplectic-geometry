@@ -36,7 +36,7 @@ form `σ` and moment map `μ z = π k ‖z‖² · ξ₁*` are those of
 
 where `π` is the bundle projection and `ω_A` the descent to `L` of Weinstein's form `σ + d ⟨μ, A⟩`
 (`SymplecticGeometry.associatedForm`). Its pull-back to `Q × ℂ` is `π^* τ + σ + d ((k r² / 2) α)`,
-where `r = ‖z‖` and `α` is the coordinate of `A` along `circleLieGenerator`.
+where `r = ‖z‖` and `α` is the coordinate of `A` along `TauCeti.circleGroupLieAlgebraGenerator`.
 
 ## Main definitions
 
@@ -145,8 +145,8 @@ The polar form is also checked after a pull-back, along `(q, r) ↦ (unitFrame k
 (`PowerBundle.mpullback_prodMap_unitFrame_id_injective`). Followed by `sphereScale`, this map is
 the quotient map at `(q, r)` (`PowerBundle.homeomorph_sphereScale_unitFrame`), so the left side
 becomes Weinstein's form restricted to `Q × ℝ`: the area form of `ℂ` vanishes on the real line,
-and `⟨μ, A⟩` there is `(k r² / 2) α`, since `μ(r)` pairs with `circleLieGenerator` to `k r² / 2`.
-On the right side, `A_S` pulls back to `k α`
+and `⟨μ, A⟩` there is `(k r² / 2) α`, since `μ(r)` pairs with
+`TauCeti.circleGroupLieAlgebraGenerator` to `k r² / 2`. On the right side, `A_S` pulls back to `k α`
 (`PowerBundle.mpullback_unitFrame_sphereConnectionForm`) and the unit frame map lies over `B`.
 For `k = 0` the unit frame map is not onto, and the theorem is not stated.
 
@@ -442,7 +442,7 @@ variable {α : SmoothForm (IB.prod (𝓡 1)) (ManifoldTotalSpace Circle Q) ℝ 1
 omit [FiniteDimensional ℝ EB] [IB.Boundaryless] [∀ b, MulAction Circleᵐᵒᵖ (Q b)]
   [PrincipalBundle Circle Q] in
 /-- On `Q × ℝ`, read in `Q × ℂ` through the real line, the pairing `⟨μ, A⟩` of the moment map
-with the `𝔤`-valued form `α · circleLieGenerator` is `(k r² / 2) α`. -/
+with the `𝔤`-valued form `α · TauCeti.circleGroupLieAlgebraGenerator` is `(k r² / 2) α`. -/
 private theorem mpullback_prodMap_realLine_momentPairing :
     SmoothForm.mpullback (Prod.map id (realLine k))
         (contMDiff_id.prodMap (realLine k).contMDiff)
@@ -814,9 +814,9 @@ theorem mpullback_discBundleZeroSection_modelForm (τ : SmoothForm IB B ℝ 2)
 /-- **The model form in polar coordinates.** For `k ≠ 0`, a circle connection form `α` on `Q`
 and a two-form `τ` on `B`, let `S` be the bundle of unitary frames of `PowerBundle Q k`, with its
 connection form `A_S = sphereConnectionForm hα k`. The pull-back of the model form
-`modelForm k τ _`, for the `𝔤`-valued connection form `α · circleLieGenerator`, along the polar
-coordinates `(φ, r) ↦ r • φ 1` of `Bundle.sphereScale` is `p^* τ + d ((r² / 2) A_S)` on `S × ℝ`,
-where `p` is the projection of `S × ℝ` to `B` and `r` the coordinate of `ℝ`.
+`modelForm k τ _`, for the `𝔤`-valued connection form `α · TauCeti.circleGroupLieAlgebraGenerator`,
+along the polar coordinates `(φ, r) ↦ r • φ 1` of `Bundle.sphereScale` is `p^* τ + d ((r² / 2) A_S)`
+on `S × ℝ`, where `p` is the projection of `S × ℝ` to `B` and `r` the coordinate of `ℝ`.
 
 The case `k = 0`, where `PowerBundle Q 0` is trivial, is left out. -/
 theorem mpullback_sphereScale_modelForm (hk : k ≠ 0) (hα : IsCircleConnectionForm α)
@@ -1048,7 +1048,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     ((mextDerivₗ _ 1 (spherePrimitive k hα)).bilinFormAt (φ, r)).Nondegenerate := by
   set p := projContMDiffMap ∞ Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) IB (𝓡 1)
   -- the fundamental vector field `X` at `φ`, vertical and with `A_S(X) = 1`
-  set X := rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator φ
+  set X := rightFundamentalVectorField (IB.prod (𝓡 1)) TauCeti.circleGroupLieAlgebraGenerator φ
   have hAX :=
     (isCircleConnectionForm_sphereConnectionForm (k := k) hα).apply_rightFundamentalVectorField φ
   have hpX : mfderiv (IB.prod (𝓡 1)) IB p φ X = 0 := by
@@ -1079,7 +1079,7 @@ theorem nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : k ≠ 0)
     exact (mul_eq_zero.1 h).resolve_left hc
   -- So `v.1 = a X`, and pairing with `(0, 1)` shows `a = 0`.
   obtain ⟨a, ha⟩ := exists_eq_smul_rightFundamentalVectorField_of_mfderiv_proj_eq_zero
-    circleLieGenerator_ne_zero h1
+    circleGroupLieAlgebraGenerator_ne_zero h1
   have ha0 : a = 0 := by
     have h := hv ((0, 1) : TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, r))
     dsimp only at h

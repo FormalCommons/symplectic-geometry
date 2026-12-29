@@ -20,7 +20,7 @@ frames (`Geometry/Manifold/VectorBundle/Hermitian/CircleBundle.lean`). Along the
 `p : S → B`, the frames carry the tautological vector `φ ↦ φ 1`. This file computes its covariant
 derivative along `p`, for any covariant derivative on `V` (Tau Ceti's
 `CovariantDerivative.alongMap`), in the direction of the fundamental vector field of the generator
-`circleLieGenerator`: it is `i φ 1`
+`TauCeti.circleGroupLieAlgebraGenerator`: it is `i φ 1`
 (`CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`).
 
 The fundamental vector field is vertical (Tau Ceti's
@@ -34,7 +34,7 @@ inclusion `Circle → ℂ` in the direction of the generator is `i` (Tau Ceti's
 
 * `CovariantDerivative.alongMap_frame_one_rightFundamentalVectorField`: the covariant derivative
   of `φ ↦ φ 1` along the projection, in the direction of the fundamental vector field of
-  `circleLieGenerator`, is `i φ 1`.
+  `TauCeti.circleGroupLieAlgebraGenerator`, is `i φ 1`.
 
 ## References
 
@@ -64,12 +64,12 @@ namespace CovariantDerivative
 /-- For every covariant derivative `cov` on a smooth Hermitian line bundle `V`, the covariant
 derivative of the tautological vector `φ ↦ φ 1` along the projection of the circle bundle of
 unitary frames, at a frame `φ` in the direction of the fundamental vector field of
-`circleLieGenerator`, is `i φ 1`. -/
+`TauCeti.circleGroupLieAlgebraGenerator`, is `i φ 1`. -/
 theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivative I F V)
     (φ : ManifoldTotalSpace Circle (Fiber ℂ F V ℂ)) :
     cov.alongMap (I.prod (𝓡 1)) (ManifoldTotalSpace.proj _ _)
         (fun φ ↦ ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1) φ
-        (rightFundamentalVectorField (I.prod (𝓡 1)) circleLieGenerator φ) =
+        (rightFundamentalVectorField (I.prod (𝓡 1)) TauCeti.circleGroupLieAlgebraGenerator φ) =
       Complex.I • ((ManifoldTotalSpace.homeomorph _ _).symm φ).snd.frame 1 := by
   -- The field is vertical, so the Christoffel term vanishes.
   rw [CovariantDerivative.alongMap_apply,
@@ -99,13 +99,14 @@ theorem alongMap_frame_one_rightFundamentalVectorField (cov : CovariantDerivativ
       LinearIsometryEquiv.coe_toContinuousLinearEquiv]
   have hcoe : MDifferentiableAt (𝓡 1) 𝓘(ℝ, ℂ) (fun z : Circle ↦ (z : ℂ)) 1 :=
     (contMDiff_coe_sphere (m := 1)).mdifferentiableAt one_ne_zero
-  have hI : mvfderiv (𝓡 1) (fun z : Circle ↦ (z : ℂ)) 1 circleLieGenerator = Complex.I := by
-    rw [circleLieGenerator_def]
+  have hI : mvfderiv (𝓡 1) (fun z : Circle ↦ (z :
+      ℂ)) 1 circleGroupLieAlgebraGenerator = Complex.I := by
+    rw [TauCeti.circleGroupLieAlgebraGenerator_eq_mfderiv]
     exact mvfderiv_coe_mfderiv_circleExp
   -- By the chain rule along the orbit, the derivative of the reading is `e (φ 1 i)`.
   have hd := mvfderiv_comp_apply_of_eq (1 : Circle) hc
     (PrincipalBundle.mdifferentiableAt_orbit (n := 1) (by simp) φ 1) (by simp)
-    circleLieGenerator
+    TauCeti.circleGroupLieAlgebraGenerator
   rw [horbit, ContinuousLinearMap.mvfderiv_comp_apply _ hcoe, hI,
     ← rightFundamentalVectorField_apply] at hd
   rw [← hd, ContinuousLinearMap.comp_apply,
