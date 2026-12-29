@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+import Mathlib.Analysis.Normed.Group.Continuity
 import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Topology.MetricSpace.Isometry
 import TauCeti.Data.Fin.Tuple.Basic
@@ -18,14 +19,15 @@ Mathlib bounds the sup norm of a finite product from above by its coordinates
 (`pi_norm_le_iff_of_nonneg`). This file adds a lower bound in the same spirit: if each coordinate
 of `b` has norm at least `min ‖a i‖ c`, then `‖b‖ ≥ min ‖a‖ c`
 (`min_norm_le_pi_norm_of_forall`). It also computes the sup norm over an index type with one
-element (`Pi.norm_eq_norm_default`), and the sup norm of the concatenation of two tuples
-(`Fin.norm_append`) and the sup distance of two concatenations (`Fin.dist_append`), as rewrite
-lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on a set of pairs `(τ, w)` with
-`τ` in a finite product of copies of `ℝ` and every `τ l ≥ 0`, a property that holds near a point
-`(0, w₀)` holds for every `τ l ≤ a₁` and `w` near `w₀`, for some `a₁ > 0`
-(`Filter.Eventually.exists_forall_le_of_nhds_subtype`). For finitely many bounds `p j C q q'`
-between two points, each monotone in its constant `C` and each holding with some `C ≥ 0` near
-such a point, one constant makes all of them hold for every `τ l ≤ a₁` and
+element (`Pi.norm_eq_norm_default`), shows that near `0` every coordinate has norm below a given
+`r > 0` over a finite index type (`Pi.eventually_forall_norm_lt`), and computes the sup norm of
+the concatenation of two tuples (`Fin.norm_append`) and the sup distance of two concatenations
+(`Fin.dist_append`), as rewrite lemmas read off Mathlib's isometry `Fin.appendIsometry`. Last, on
+a set of pairs `(τ, w)` with `τ` in a finite product of copies of `ℝ` and every `τ l ≥ 0`, a
+property that holds near a point `(0, w₀)` holds for every `τ l ≤ a₁` and `w` near `w₀`, for
+some `a₁ > 0` (`Filter.Eventually.exists_forall_le_of_nhds_subtype`). For finitely many bounds
+`p j C q q'` between two points, each monotone in its constant `C` and each holding with some
+`C ≥ 0` near such a point, one constant makes all of them hold for every `τ l ≤ a₁` and
 `w` near `w₀` (`exists_forall_le_of_forall_exists_nhds_subtype`).
 
 Finally, for finitely many vectors `v i`, if every bound `c` on all their norms puts each `v i`
@@ -57,6 +59,15 @@ coordinate. -/
 theorem Pi.norm_eq_norm_default {ι : Type*} [Fintype ι] [Unique ι] {E : ι → Type*}
     [∀ i, SeminormedAddGroup (E i)] (x : ∀ i, E i) : ‖x‖ = ‖x default‖ := by
   simp [Pi.norm_def, Finset.univ_unique]
+
+open scoped Topology in
+/-- Near `0` in a product over a finite type, every coordinate has norm less than a given
+`r > 0`. -/
+theorem Pi.eventually_forall_norm_lt {ι : Type*} [Finite ι] {E : ι → Type*}
+    [∀ i, SeminormedAddGroup (E i)] {r : ℝ} (hr : 0 < r) :
+    ∀ᶠ x in 𝓝 (0 : ∀ i, E i), ∀ i, ‖x i‖ < r :=
+  Filter.eventually_all.2 fun i ↦
+    ((continuous_apply i).norm.tendsto 0).eventually_lt_const (by simpa using hr)
 
 /-- The sup distance of the concatenations of two pairs of tuples is the larger of the sup
 distances of their parts. -/
