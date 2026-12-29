@@ -30,8 +30,8 @@ comparison at `I`. It has the form of the field
 `pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso` of
 `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData`.
 
-It is the case of the open embeddings `regLocusMap` and `regZeroSetMap` of the general statement
-`TauCeti.ImplicitAtlasWithBoundary`
+It is the case of the general statement for the open embeddings `regLocusMap` and
+`regZeroSetMap`, `TauCeti.ImplicitAtlasWithBoundary`
 `.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
 (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback`), as
 `regZeroSetTwistedOrientationIso` is `regZeroSetTwistedOrientationPullbackIso` along them. Its

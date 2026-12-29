@@ -28,13 +28,15 @@ Around the commutative squares of `RegZeroSetUnion/Basic.lean` for the inclusion
 and for the footprint maps, the inverse comparison at `J` followed by `j_W^*` of the isomorphism of
 the union is the isomorphism of `𝒜₁` followed by the inverse comparison at `I`.
 
-Both are cases of the open embeddings of the summands of the general statement
+Both are cases of the general statement for the open embeddings of the summands,
 `TauCeti.ImplicitAtlasWithBoundary`
 `.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
 (`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback`), as
-`regZeroSetInlTwistedOrientationIso` is `regZeroSetTwistedOrientationPullbackIso` along them.
-Its hypothesis is the compatibility of the untwisted slice comparisons with the union,
-`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`.
+`regZeroSetInlTwistedOrientationIso` and `regZeroSetInrTwistedOrientationIso` are
+`regZeroSetTwistedOrientationPullbackIso` along them. Their hypotheses are the compatibilities of
+the untwisted slice comparisons with the union,
+`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso` and
+`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrOrientationIso`.
 
 ## References
 

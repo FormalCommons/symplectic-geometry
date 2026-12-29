@@ -267,8 +267,8 @@ theorem isHom_regZeroSetTwistedOrientationPullbackIso_hom (hφ : IsLocalHomeomor
 comparisons along local homeomorphisms.** For finite `I ⊆ J`, let `φ_I`, `φ_J` be local
 homeomorphisms of the regular loci of `𝒜'` and `𝒜` at `I` and `J`, between models of equal
 dimensions (`hI`, `hJ`), and `ψ_I`, `ψ_J` maps of the regular zero sets over them (`hψI`,
-`hψJ`). Let `W'` and `W` be the regular zeros of the slices of `𝒜'` and `𝒜`, `w`, `w'` their
-inclusions in the regular zero sets at `J`, `ψ`, `ψ'` their footprint maps, and `g : W' → W` a map
+`hψJ`). Let `W'` and `W` be the regular zeros of the slices of `𝒜'` and `𝒜`, `w'`, `w` their
+inclusions in the regular zero sets at `J`, `ψ'`, `ψ` their footprint maps, and `g : W' → W` a map
 with `w ∘ g = ψ_J ∘ w'` (`hw`) and `ψ ∘ g = ψ_I ∘ ψ'` (`hfp`). Write `R_I`, `R_J` for the
 comparisons `regZeroSetTwistedOrientationPullbackIso` along `ψ_I`, `ψ_J`. Suppose that the slice
 comparisons `regZeroSetSliceNormalOrientationIso` of `𝒜'` and `𝒜` correspond under `g` and the
