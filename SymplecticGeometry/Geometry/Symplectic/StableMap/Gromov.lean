@@ -89,7 +89,7 @@ for `Jfam`, `bdP` and the dimension `d + 1` gives the one for the constant famil
 parameters and the dimension `d`. Its charts are the half-space charts of `Jfam`, cut down to the
 points whose parameter is not another boundary parameter and then to the boundary hyperplane by
 Tau Ceti's `OpenPartialHomeomorph.hyperplaneChart`, read on the thickened space of the constant
-family through `thickenedAtParamHomeomorphOfT1Space`. This construction follows the proof of the
+family through `thickenedAtParamHomeomorph`. This construction follows the proof of the
 product-chart field of Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas`, which
 formalizes [Pardon2016], Definition 3.2.3. For a path `Jfam` over `unitInterval` with
 `bdP = {0, 1}`, these give the hypotheses of the atlases at the two ends from those over the path,
@@ -490,7 +490,7 @@ when `bdP` is finite). The regular loci correspond under `thickenedToFamily`, an
 chart of the family at a point with parameter `p`, restricted to the points whose parameter is not
 another boundary parameter and then to the boundary hyperplane
 (`OpenPartialHomeomorph.hyperplaneChart`), is a chart of the fibre over `p`, which is the
-thickened space of the constant family (`thickenedAtParamHomeomorphOfT1Space`). -/
+thickened space of the constant family (`thickenedAtParamHomeomorph`). -/
 theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p ∈ bdP)
     (hbd : IsClosed (bdP \ {p})) : GluingHypothesis 𝒰 (fun _ : PUnit ↦ Jfam p) ∅ d β where
   isOpen_regLocus S := by
@@ -519,10 +519,10 @@ theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p
         Set.mem_singleton_iff]
       exact ⟨fun hwp ↦ hwp ▸ hp, fun hwb ↦ by_contra fun hwp ↦ hwU ⟨hwb, hwp⟩⟩
     -- The thickened space of the constant family is the fibre over `p`.
-    set ι := thickenedAtParamHomeomorphOfT1Space Jfam g n β B p
+    set ι := thickenedAtParamHomeomorph Jfam g n β B p
     have hι (y : thickened (fun _ : PUnit ↦ Jfam p) g n β B) :
         (ι y : thickened Jfam g n β B) = thickenedToFamily B p y := by
-      rw [coe_thickenedAtParamHomeomorphOfT1Space, coe_thickenedAtParamEquiv_apply]
+      rw [coe_thickenedAtParamHomeomorph, coe_thickenedAtParamEquiv_apply]
     have hsrc (y : thickened (fun _ : PUnit ↦ Jfam p) g n β B) :
         y ∈ (ι.toOpenPartialHomeomorph.trans
           ((e.restrOpen _ hU).hyperplaneChart he₁ (ι x.val))).source ↔

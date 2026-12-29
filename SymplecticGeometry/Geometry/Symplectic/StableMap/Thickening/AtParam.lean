@@ -42,9 +42,9 @@ spaces are those of [Pardon2016], Definition 9.2.4, with a parameter as in
   `thickenedToFamily_mem_kuranishiZeroSet_relabelKuranishi_liftKuranishi_iff`,
   `unfoldableFootprintMap_thickenedToFamily`,
   `kuranishiSdiff_relabelKuranishi_liftKuranishi_thickenedToFamily`).
-* `SymplecticGeometry.StableMap.thickenedAtParamHomeomorph`: for `A ≠ ∅` both thickened spaces
-  carry the topologies induced by their graph maps, which differ only in the parameter, so the
-  bijection is a homeomorphism onto the subspace `thickened.param A ⁻¹' {p}`.
+* `SymplecticGeometry.StableMap.isEmbedding_thickenedToFamily`: for `A ≠ ∅` both thickened
+  spaces carry the topologies induced by their graph maps, which differ only in the parameter, so
+  the map is an embedding.
 
 The same holds for the moduli spaces.
 
@@ -66,7 +66,7 @@ The same holds for the moduli spaces.
   for no data is an embedding too, and with `isEmbedding_thickenedToFamily` it is one for every
   set of data (`isEmbedding_thickenedToFamily_of_t1Space`). The bijection `thickenedAtParamEquiv`
   is then a homeomorphism onto the fibre for every set of data
-  (`SymplecticGeometry.StableMap.thickenedAtParamHomeomorphOfT1Space`), which for no data
+  (`SymplecticGeometry.StableMap.thickenedAtParamHomeomorph`), which for no data
   `thickenedEmptyHomeomorph` carries to `moduliAtParamHomeomorph`
   (`coe_moduliAtParamHomeomorph_thickenedEmptyHomeomorph`).
 
@@ -733,7 +733,7 @@ theorem thickenedEmptyEquiv_footprintMap_thickenedToFamilyZeroSet {B : Finset (D
 
 end Moduli
 
-/-! ### The homeomorphism -/
+/-! ### The embedding -/
 
 variable [TopologicalSpace P]
 
@@ -756,32 +756,6 @@ theorem isEmbedding_thickenedToFamily (hA : A ≠ ∅) :
   rw [h]
   exact (isEmbedding_prodMkRight p).isInducing.comp
     ((Homeomorph.punitProd _).isInducing.comp (isEmbedding_graph hA).isInducing)
-
-/-- **The thickened space of the constant family at `p` is homeomorphic to the fibre over `p`**,
-for a set of data that is not empty: the bijection `thickenedAtParamEquiv` is a homeomorphism onto
-the subspace `thickened.param A ⁻¹' {p}` of the thickened space of the family. -/
-def thickenedAtParamHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
-    (β : secondHomology M) {A : Finset (Datum I M g n)} (p : P) (hA : A ≠ ∅) :
-    thickened (fun _ : PUnit ↦ Jfam p) g n β A ≃ₜ
-      thickened.param (Jfam := Jfam) (β := β) A ⁻¹' {p} :=
-  (thickenedAtParamEquiv Jfam g n β A p).toHomeomorphOfIsInducing
-    (IsInducing.subtypeVal.of_comp_iff.mp (isEmbedding_thickenedToFamily p hA).isInducing)
-
-@[simp]
-theorem toEquiv_thickenedAtParamHomeomorph (hA : A ≠ ∅) :
-    (thickenedAtParamHomeomorph Jfam g n β p hA).toEquiv = thickenedAtParamEquiv Jfam g n β A p :=
-  (rfl)
-
-@[simp]
-theorem coe_thickenedAtParamHomeomorph (hA : A ≠ ∅) :
-    ⇑(thickenedAtParamHomeomorph Jfam g n β p hA) = thickenedAtParamEquiv Jfam g n β A p :=
-  (rfl)
-
-@[simp]
-theorem coe_thickenedAtParamHomeomorph_symm (hA : A ≠ ∅) :
-    ⇑(thickenedAtParamHomeomorph Jfam g n β p hA).symm =
-      (thickenedAtParamEquiv Jfam g n β A p).symm :=
-  (rfl)
 
 /-! ### The relabelled Kuranishi maps of the unfoldable data -/
 
@@ -968,7 +942,7 @@ theorem isEmbedding_thickenedToFamily_of_t1Space :
 for every set of data, empty or not, when the points of `P` are closed: the bijection
 `thickenedAtParamEquiv` is a homeomorphism onto the subspace `thickened.param A ⁻¹' {p}` of the
 thickened space of the family. -/
-def thickenedAtParamHomeomorphOfT1Space (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+def thickenedAtParamHomeomorph (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
     (β : secondHomology M) (A : Finset (Datum I M g n)) (p : P) :
     thickened (fun _ : PUnit ↦ Jfam p) g n β A ≃ₜ
       thickened.param (Jfam := Jfam) (β := β) A ⁻¹' {p} :=
@@ -976,32 +950,32 @@ def thickenedAtParamHomeomorphOfT1Space (Jfam : P → SmoothAlmostComplexStructu
     (IsInducing.subtypeVal.of_comp_iff.mp (isEmbedding_thickenedToFamily_of_t1Space p).isInducing)
 
 @[simp]
-theorem toEquiv_thickenedAtParamHomeomorphOfT1Space :
-    (thickenedAtParamHomeomorphOfT1Space Jfam g n β A p).toEquiv =
+theorem toEquiv_thickenedAtParamHomeomorph :
+    (thickenedAtParamHomeomorph Jfam g n β A p).toEquiv =
       thickenedAtParamEquiv Jfam g n β A p :=
   (rfl)
 
 @[simp]
-theorem coe_thickenedAtParamHomeomorphOfT1Space :
-    ⇑(thickenedAtParamHomeomorphOfT1Space Jfam g n β A p) = thickenedAtParamEquiv Jfam g n β A p :=
+theorem coe_thickenedAtParamHomeomorph :
+    ⇑(thickenedAtParamHomeomorph Jfam g n β A p) = thickenedAtParamEquiv Jfam g n β A p :=
   (rfl)
 
 @[simp]
-theorem coe_thickenedAtParamHomeomorphOfT1Space_symm :
-    ⇑(thickenedAtParamHomeomorphOfT1Space Jfam g n β A p).symm =
+theorem coe_thickenedAtParamHomeomorph_symm :
+    ⇑(thickenedAtParamHomeomorph Jfam g n β A p).symm =
       (thickenedAtParamEquiv Jfam g n β A p).symm :=
   (rfl)
 
-/-- The homeomorphism `moduliAtParamHomeomorph` is `thickenedAtParamHomeomorphOfT1Space` for no
+/-- The homeomorphism `moduliAtParamHomeomorph` is `thickenedAtParamHomeomorph` for no
 data through `thickenedEmptyHomeomorph`. -/
 theorem coe_moduliAtParamHomeomorph_thickenedEmptyHomeomorph
     (c : thickened (fun _ : PUnit ↦ Jfam p) g n β ∅) :
     (moduliAtParamHomeomorph Jfam g n β p
         (thickenedEmptyHomeomorph (fun _ : PUnit ↦ Jfam p) g n β c) : moduli Jfam g n β) =
       thickenedEmptyHomeomorph Jfam g n β
-        (thickenedAtParamHomeomorphOfT1Space Jfam g n β ∅ p c) := by
+        (thickenedAtParamHomeomorph Jfam g n β ∅ p c) := by
   rw [coe_moduliAtParamHomeomorph, coe_thickenedEmptyHomeomorph, coe_thickenedEmptyHomeomorph,
-    coe_thickenedAtParamHomeomorphOfT1Space, coe_moduliAtParamEquiv_thickenedEmptyEquiv]
+    coe_thickenedAtParamHomeomorph, coe_moduliAtParamEquiv_thickenedEmptyEquiv]
 
 end T1
 
