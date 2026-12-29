@@ -50,9 +50,11 @@ generator `SymplecticGeometry.MFSet.cellGenerator` of `c`, read through
 (`SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atOne`), and its coefficient is
 `(-1) ^ n` times the coefficient of `c` in `w`, by the incidence
 `PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne`, carried to the standard simplex by
-`PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`. Summed over `c`, these faces
-give `(-1) ^ n` times the image at the end `1` of the image of `g` under the chain map, written as
-a sum over the same cells by `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`
+`MFSet.Triangulation.simplicialAssignment_iso_orientationEquiv_stdSimplexOrientation`,
+a case of `PLCell.Iso.orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation`.
+Summed over `c`, these faces give `(-1) ^ n` times the image at the end `1` of the image of `g`
+under the chain map, written as a sum over the same cells by
+`SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`
 (`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`).
 
 The coefficients of the faces of a cylinder cell `cyl i` concern only the cylinder MF-set, and are
@@ -62,7 +64,8 @@ computed for any assignment `a` of the simplices of `τ`
 `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atOne`). At a stratum `σ × {1}`, the
 coefficient is a multiple of the standard orientation of the standard simplex on the vertices of
 `σ`, carried along `a.iso i σ`; for the assignment by dimension, that is the standard orientation
-of the standard simplex, by `PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`.
+of the standard simplex, by
+`PLCell.Iso.orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation`.
 
 These faces together make up the boundary of the cylinder generator, since the strata of
 codimension one of the cylinder on a cell are `⊤ × {0}`, the `σ × {1}` and the `s × Δ¹`

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
-import SymplecticGeometry.Data.Finset.Pi
+import TauCeti.Data.Finset.Pi
 import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
 import SymplecticGeometry.Topology.Homeomorph.Subtype.Inter
 
@@ -160,7 +160,7 @@ theorem exists_regZeroSetSliceFootprint_eq {I J : Finset A} (h : I ⊆ J) (y : �
   obtain ⟨g, hg⟩ := 𝒜.exists_restrictAction_eq_of_regZeroSetFootprint_eq (x :=
     𝒜.regZeroSetSliceFootprint h ⟨x₀, hx₀W⟩) (y := y)
     (Subtype.ext (by rw [coe_regZeroSetFootprint_regZeroSetSliceFootprint, hx₀]))
-  obtain ⟨g', rfl⟩ := Finset.surjective_restrict₂ (π := Γ) h g
+  obtain ⟨g', rfl⟩ := Finset.restrict₂_surjective (π := Γ) h g
   exact ⟨_, (𝒜.regZeroSetSliceFootprint_restrictAction h g' ⟨x₀, hx₀W⟩).trans hg⟩
 
 /-- For `I ⊆ J`, two points of `W_IJ` with the same image under the footprint map
