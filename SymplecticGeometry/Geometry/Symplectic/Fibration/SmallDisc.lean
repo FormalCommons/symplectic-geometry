@@ -37,8 +37,8 @@ Exercise 6.4.9 (see also [McDuffSalamon2019Errata]), and of Guillemin–Lerman�
 
 ## Main results
 
-* `TauCeti.IsEhresmannConnection.curvatureTensor_mfderiv_chartDisc`: on the derivatives of
-  `D_r` at a point of a chart, the curvature tensor is `2π r² φ(s) φ'(s) (1 - cos (2πt))` times
+* `TauCeti.IsEhresmannConnection.curvature_mfderiv_chartDisc`: on the derivatives of
+  `D_r` at a point of a chart, the curvature is `2π r² φ(s) φ'(s) (1 - cos (2πt))` times
   its value on `W₁` and `W₂`, for the profile `φ s = sin (πs/2)`, as for any alternating
   bilinear map (`LinearMap.IsAlt.apply_mfderiv_chartDisc_fst_snd`, from Tau Ceti's
   `LinearMap.IsAlt.apply_smul_add_smul`).
@@ -87,9 +87,9 @@ open Real SymplecticGeometry
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {P : Type*} [TopologicalSpace P] [ChartedSpace H P] [IsManifold I 2 P]
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [FiniteDimensional ℝ EB]
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
   {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} [IB.Boundaryless]
-  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [T2Space B] [IsManifold IB ∞ B]
+  {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
   {n : ℕ∞ω} {f : P → B} {D : Π x : P, Submodule ℝ (TangentSpace I x)}
   (hD : IsEhresmannConnection I IB n f D)
 
@@ -99,18 +99,17 @@ tensor of `D` at a point `x` of `P`, and let `D_r = chartDisc IB b w₁ w₂ r` 
 target of that chart. With `W₁` and `W₂` the images of `w₁` and `w₂` under the derivative of the
 inverse chart there, `Ω(∂ₛD_r, ∂ₜD_r) = 2π r² φ(s) φ'(s) (1 - cos (2πt)) • Ω(W₁, W₂)`, for the
 profile `φ s = sin (πs/2)`. In the use, `f x = D_r (s, t)`. -/
-theorem curvatureTensor_mfderiv_chartDisc (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I IB 2 f x)
-    {b : B} {w₁ w₂ : EB} {r s t : ℝ}
+theorem curvature_mfderiv_chartDisc (x : P) {b : B} {w₁ w₂ : EB} {r s t : ℝ}
     (hz : chartDiscCoord IB b w₁ w₂ r (s, t) ∈ (extChartAt IB b).target) :
-    hD.curvatureTensor hn hf (mfderiv 𝓘(ℝ, ℝ × ℝ) IB (chartDisc IB b w₁ w₂ r) (s, t) (1, 0))
+    hD.curvature x (mfderiv 𝓘(ℝ, ℝ × ℝ) IB (chartDisc IB b w₁ w₂ r) (s, t) (1, 0))
         (mfderiv 𝓘(ℝ, ℝ × ℝ) IB (chartDisc IB b w₁ w₂ r) (s, t) (0, 1)) =
       (2 * π * r ^ 2 * (sin (π * s / 2) * (π / 2 * cos (π * s / 2))) *
           (1 - cos (2 * π * t))) •
-        hD.curvatureTensor hn hf
+        hD.curvature x
           (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
           (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t))
             w₂) :=
-  (hD.curvatureTensor_isAlt hn hf).apply_mfderiv_chartDisc_fst_snd hz
+  LinearMap.IsAlt.apply_mfderiv_chartDisc_fst_snd (hD.curvature_self x) hz
 
 end ChartDisc
 
@@ -141,20 +140,21 @@ smooth map `proj`, `τ` a two-form on `M`, `e` a trivialization of `proj`, `c : 
 its transported cylinder `C_r` in `e`, let `W₁ W₂` be the images of `w₁ w₂` under the derivative of
 the inverse of the chart at `b`, taken at the point `chartDiscCoord IB b w₁ w₂ r (s, t)` that
 `D_r (s, t)` has in that chart. This is `cylinderCurvatureIntegrand` for `D_r` on `W₁` and `W₂`:
-the value of `τ` at `C_r (s, t, θ)` on the curvature tensor `Ω(W₁, W₂)` of `D` there and on the
+the value of `τ` at `C_r (s, t, θ)` on the curvature `Ω(W₁, W₂)` of `D` there and on the
 derivative `∂_θC_r` of `C_r` in `θ` at `(s, t, θ)`. -/
 def chartDiscCurvatureIntegrand (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
+    (τ : SmoothTwoForm IM M) (e : Trivialization F proj)
     (c : ℝ → F) (b : B) (w₁ w₂ : EB) (r s t θ : ℝ) : ℝ :=
-  hD.cylinderCurvatureIntegrand τ hf e (chartDisc IB b w₁ w₂ r) c s t θ
+  hD.cylinderCurvatureIntegrand τ e (chartDisc IB b w₁ w₂ r) c s t θ
     (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
     (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₂)
 
+omit [FiniteDimensional ℝ EB] [IsManifold IB ∞ B] [T2Space B] in
 theorem chartDiscCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
+    (τ : SmoothTwoForm IM M) (e : Trivialization F proj)
     (c : ℝ → F) (b : B) (w₁ w₂ : EB) (r s t θ : ℝ) :
-    hD.chartDiscCurvatureIntegrand τ hf e c b w₁ w₂ r s t θ =
-      hD.cylinderCurvatureIntegrand τ hf e (chartDisc IB b w₁ w₂ r) c s t θ
+    hD.chartDiscCurvatureIntegrand τ e c b w₁ w₂ r s t θ =
+      hD.cylinderCurvatureIntegrand τ e (chartDisc IB b w₁ w₂ r) c s t θ
         (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
         (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₂) :=
   (rfl)
@@ -163,17 +163,18 @@ theorem chartDiscCurvatureIntegrand_def (hD : IsEhresmannConnection IM IB ∞ pr
 -- `W₁ W₂` are tangent vectors at the inverse chart of `chartDiscCoord …`, which is
 -- `chartDisc … (s, t)` only after unfolding `chartDisc`, so `rw` cannot instantiate the lemma;
 -- `Eq.trans` checks that match up to unfolding instead. This lemma takes both steps at once.
+omit [FiniteDimensional ℝ EB] [IsManifold IB ∞ B] [T2Space B] in
 /-- `chartDiscCurvatureIntegrand` written out: the value of `τ` at `C_r (s, t, θ)` on `Ω(W₁, W₂)`
 and on `∂_θC_r`. -/
 theorem chartDiscCurvatureIntegrand_apply (hD : IsEhresmannConnection IM IB ∞ proj D)
-    (τ : SmoothTwoForm IM M) (hf : ContMDiff IM IB ∞ proj) (e : Trivialization F proj)
+    (τ : SmoothTwoForm IM M) (e : Trivialization F proj)
     (c : ℝ → F) (b : B) (w₁ w₂ : EB) (r s t θ : ℝ) :
-    hD.chartDiscCurvatureIntegrand τ hf e c b w₁ w₂ r s t θ =
+    hD.chartDiscCurvatureIntegrand τ e c b w₁ w₂ r s t θ =
       τ.val (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c (s, t, θ))
-        ![hD.curvatureTensor (by simp) ((hf _).of_le (by simp))
+        ![(hD.curvature (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c (s, t, θ))
             (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t)) w₁)
             (mfderiv 𝓘(ℝ, EB) IB (extChartAt IB b).symm (chartDiscCoord IB b w₁ w₂ r (s, t))
-              w₂),
+              w₂) : TangentSpace IM _),
           mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c)
             (s, t, θ) (0, 0, 1)] :=
   (chartDiscCurvatureIntegrand_def ..).trans (cylinderCurvatureIntegrand_def ..)
@@ -218,7 +219,7 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
     (he_symm : ContMDiffOn (IB.prod IF) IM ∞ e.toOpenPartialHomeomorph.symm e.target)
     (hc : ContMDiff 𝓘(ℝ, ℝ) IF ∞ c) {b : B} (hb : b ∈ e.baseSet) (w₁ w₂ : EB) (s₀ : ℝ) :
     ∃ ε > 0, ContinuousOn
-      (fun p : ℝ × ℝ × ℝ ↦ hD.chartDiscCurvatureIntegrand τ hf e c b w₁ w₂ p.1 s₀ p.2.1 p.2.2)
+      (fun p : ℝ × ℝ × ℝ ↦ hD.chartDiscCurvatureIntegrand τ e c b w₁ w₂ p.1 s₀ p.2.1 p.2.2)
       (Metric.ball 0 ε ×ˢ univ) := by
   -- Smooth fields `V₁ V₂` on `B` whose values near `b` are the images of `w₁ w₂` under the
   -- derivative of the inverse chart at `b`.
@@ -278,11 +279,12 @@ theorem exists_pos_continuousOn_chartDiscCurvatureIntegrand
   have hproj : proj (G (r, s₀, t, θ)) = chartDisc IB b w₁ w₂ r (s₀, t) :=
     hD.proj_transportedCylinder (by simp) (hf.of_le (by simp)) hfp
       ((contMDiff_chartDisc fun z ↦ (hdisc r hrε z).1).of_le (by simp)) (hseam r s₀) _ _
-  -- The curvature tensor on the values of `V₁ V₂` is the curvature of `V₁ V₂`.
-  have key : ∀ x y, proj x = y → ∀ hfx : ContMDiffAt IM IB 2 proj x,
-      hD.curvatureTensor (by simp) hfx (V₁ y) (V₂ y) = hD.curvatureField V₁ V₂ x := by
-    rintro x _ rfl hfx
-    exact hD.curvatureTensor_apply _ hfx hV₁ hV₂
+  -- The curvature on the values of `V₁ V₂` is the curvature of `V₁ V₂`.
+  have key : ∀ x y, proj x = y →
+      (hD.curvature x (V₁ y) (V₂ y) : TangentSpace IM x) = hD.curvatureField V₁ V₂ x := by
+    rintro x _ rfl
+    exact (hD.curvatureField_apply_eq_curvature (by simp) ((hf x).of_le (by simp))
+      ((hV₁ _).mdifferentiableAt (by simp)) ((hV₂ _).mdifferentiableAt (by simp))).symm
   -- The derivative of `C_r` in `θ` is that of `G` in the direction of `θ`.
   have hmf : mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) IM (hD.transportedCylinder e (chartDisc IB b w₁ w₂ r) c)
       (s₀, t, θ) (0, 0, 1) = mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ × ℝ) IM G (r, s₀, t, θ) (0, 0, 0, 1) := by
@@ -317,10 +319,9 @@ open SymplecticGeometry
 variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [CompleteSpace EM]
   {HM : Type*} [TopologicalSpace HM] {IM : ModelWithCorners ℝ EM HM}
   {M : Type*} [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M] [T2Space M]
-  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [CompleteSpace EB]
-  [FiniteDimensional ℝ EB] {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
+  {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
+  {HB : Type*} [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB}
   [IB.Boundaryless] {B : Type*} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B]
-  [T2Space B]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF]
   {HF : Type*} [TopologicalSpace HF] {IF : ModelWithCorners ℝ EF HF}
   {F : Type*} [TopologicalSpace F] [ChartedSpace HF F] [IsManifold IF ∞ F]
@@ -331,9 +332,9 @@ variable {EM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [CompleteSpac
 atlas `A`, and let `C` be the transported cylinder, in the chart `e = A.trivAt b`, of the small
 disc `chartDisc IB b w₁ w₂ 0` of radius `0`, which is constant at `b`. For smooth fields `V₁ V₂`
 on `B` with values `w₁ w₂` at `b`, and `c` differentiable at `θ`, the value of `τ` at
-`C (s, t, θ) = e⁻¹ (b, c θ)` on the curvature tensor `Ω(W₁, W₂)` of `D` and on `∂_θC`, with
+`C (s, t, θ) = e⁻¹ (b, c θ)` on the curvature `Ω(W₁, W₂)` of `D` and on `∂_θC`, with
 `W₁ W₂` the images of `w₁ w₂` under the derivative of the inverse chart at the disc (as in
-`curvatureTensor_mfderiv_chartDisc`), is the value of `σ` at `c θ` on the curvature read in `e`,
+`curvature_mfderiv_chartDisc`), is the value of `σ` at `c θ` on the curvature read in `e`,
 `hD.curvatureIn IF e b V₁ V₂ (c θ)`, and on the velocity of `c` at `θ`. It does not depend on
 `s` or `t`. -/
 theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
@@ -341,7 +342,7 @@ theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
     {w₁ w₂ : EB} {V₁ V₂ : Π b : B, TangentSpace IB b} (hV₁ : CMDiff ∞ (T% V₁))
     (hV₂ : CMDiff ∞ (T% V₂)) (h₁ : V₁ b = w₁) (h₂ : V₂ b = w₂) {s t θ : ℝ}
     (hc : MDifferentiableAt 𝓘(ℝ, ℝ) IF c θ) :
-    hD.chartDiscCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) c b w₁ w₂ 0 s t θ =
+    hD.chartDiscCurvatureIntegrand τ (A.trivAt b) c b w₁ w₂ 0 s t θ =
       σ.val (c θ) ![hD.curvatureIn IF (A.trivAt b) b V₁ V₂ (c θ),
         Manifold.curveVelocity IF c θ] := by
   have hf : ContMDiff IM IB ∞ proj := hA.contMDiff_proj
@@ -360,12 +361,13 @@ theorem chartDiscCurvatureIntegrand_zero {σ : SmoothTwoForm IF F}
     -- `ContinuousLinearMap.id_apply` does not match: the identity is of `EB`, and the map is
     -- applied through the tangent spaces, which are `EB` by definition.
     rfl
-  -- The curvature tensor on `w₁ = V₁ b` and `w₂ = V₂ b` is the curvature of `V₁ V₂`.
-  have key : ∀ x, proj x = b → ∀ hfx : ContMDiffAt IM IB 2 proj x,
-      hD.curvatureTensor (by simp) hfx w₁ w₂ = hD.curvatureField V₁ V₂ x := by
-    rintro x rfl hfx
+  -- The curvature on `w₁ = V₁ b` and `w₂ = V₂ b` is the curvature of `V₁ V₂`.
+  have key : ∀ x, proj x = b →
+      (hD.curvature x w₁ w₂ : TangentSpace IM x) = hD.curvatureField V₁ V₂ x := by
+    rintro x rfl
     rw [← h₁, ← h₂]
-    exact hD.curvatureTensor_apply _ hfx hV₁ hV₂
+    exact (hD.curvatureField_apply_eq_curvature (by simp) ((hf x).of_le (by simp))
+      ((hV₁ _).mdifferentiableAt (by simp)) ((hV₂ _).mdifferentiableAt (by simp))).symm
   have hγ : MDifferentiableAt 𝓘(ℝ, ℝ) IM γ θ := by
     rw [show γ = (A.trivAt b).fiberInclusionMap hb ∘ c by
       rw [(A.trivAt b).coe_fiberInclusionMap hb, hγ_def, comp_def]]
@@ -411,7 +413,7 @@ theorem integral_chartDiscCurvatureIntegrand_zero
     (hV₁ : CMDiff ∞ (T% V₁)) (hV₂ : CMDiff ∞ (T% V₂)) (h₁ : V₁ b = w₁) (h₂ : V₂ b = w₂)
     (hc : MDifferentiable 𝓘(ℝ, ℝ) IF c) (s t : ℝ) :
     ∫ θ in 0..1,
-        hD.chartDiscCurvatureIntegrand τ hA.contMDiff_proj (A.trivAt b) c b w₁ w₂ 0 s t θ =
+        hD.chartDiscCurvatureIntegrand τ (A.trivAt b) c b w₁ w₂ 0 s t θ =
       pathIntegral (RoughForm.interior (hD.curvatureIn IF (A.trivAt b) b V₁ V₂) σ.val) c 0 1 := by
   rw [pathIntegral_def]
   refine intervalIntegral.integral_congr fun θ _ ↦ ?_

@@ -6,10 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Submersion.HorizontalLiftField
-public import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 import SymplecticGeometry.Algebra.Order.Monoid.NatCast
 import TauCeti.Geometry.Manifold.IsManifold.Basic
-import TauCeti.Geometry.Manifold.VectorBundle.Tensoriality
+public import TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.Curvature
 import TauCeti.Geometry.Manifold.ContMDiff.Defs
 import SymplecticGeometry.Geometry.Manifold.Distribution.Frame
 import TauCeti.Geometry.Manifold.Distribution.Kernel
@@ -22,18 +21,20 @@ Let `D` be an Ehresmann connection on a map `f : P → B` (Tau Ceti's
 `v♯` on `P`. For two vector fields `v₁ v₂` of `B`, the curvature of `D` is the vector field
 `[v₁♯, v₂♯] - [v₁, v₂]♯` on `P`, with Mathlib's Lie bracket `VectorField.mlieBracket`
 (`TauCeti.IsEhresmannConnection.curvatureField`). Tau Ceti's
-`TauCeti.IsEhresmannConnection.curvature` is another form of it: at each point of `P`, a
-bilinear map into the vertical space, given by the Levi form of the horizontal distribution.
+`TauCeti.IsEhresmannConnection.curvature` is its pointwise form: at each point of `P`, a
+bilinear map into the vertical space, given by the Levi form of the horizontal distribution. Where
+`f` is `C^2`, the two agree on fields differentiable at the base point
+(`TauCeti.IsEhresmannConnection.curvatureField_apply_eq_curvature`, from Tau Ceti's
+`TauCeti.IsEhresmannConnection.coe_curvature_eq_mlieBracket_horizontalLiftField_sub`); in
+particular the curvature of such fields at `x` only depends on their values at `f x`, it is
+vertical, and it vanishes exactly when the bracket of the lifts is horizontal there.
 
 The lifts are `f`-related to the fields they lift, so by the naturality of the bracket
 (`TauCeti.mfderiv_mlieBracket_of_eventually_related`) the bracket of two lifts projects to the
-bracket on the base, and the curvature is vertical. The proof of
+bracket on the base. The proof of
 `TauCeti.IsEhresmannConnection.mfderiv_mlieBracket_horizontalLiftField` adapts that of Tau Ceti's
 `TauCeti.IsRiemannianSubmersion.mfderiv_mlieBracket_horizontalLift` from the horizontal lifts of
 a Riemannian submersion to those of an Ehresmann connection.
-
-Since `[v₁, v₂]♯` is the horizontal part of `[v₁♯, v₂♯]`, the curvature is its vertical part,
-and it vanishes at a point exactly when the bracket of the lifts is horizontal there.
 
 The curvature is local: two connections that agree near `x` have the same horizontal lifts near
 `x` of fields that agree near `f x`
@@ -47,29 +48,22 @@ then `Φ`-related near `x`
 (`TauCeti.IsEhresmannConnection.eventually_mfderiv_horizontalLiftField_eq_of_related`), and
 naturality of the bracket on `P` and on `B` (`TauCeti.mfderiv_mlieBracket_of_eventually_related`)
 carries the curvature of `D` at `x` to that of `D'` at `Φ x`. No invertibility of `Φ` or `ψ` is
-needed.
+needed, unlike in Tau Ceti's `TauCeti.IsEhresmannConnectionHom.mfderiv_curvature`.
 
 The curvature is alternating, additive in each argument, and linear over differentiable functions
 on the base: `g • v₁` has curvature `(g ∘ f) • curvature v₁ v₂`, by the Leibniz rule for the
-bracket (`VectorField.mlieBracket_smul_left`) on `B` and on `P`. Over a vector space with a
+bracket (`VectorField.mlieBracket_smul_left`) on `B` and on `P`. These laws only ask the
+varying field to be `C^1`, the other field being arbitrary. Over a vector space with a
 finite basis, a field `C^1` at a point is a combination of the constant fields with `C^1`
 coefficients, so its curvature there is the bilinear combination of the curvatures of the
 constant fields.
 
-Over `ℝ`, on a finite-dimensional Hausdorff base, these laws make the curvature at `x` of smooth
-fields depend only on their values at `f x` (`curvatureField_congr`), by Tau Ceti's tensoriality
-criterion `TauCeti.Manifold.eq_of_contMDiff_tensorial`. Every tangent vector of the base is the
-value of a smooth global field (Tau Ceti's `FiberBundle.contMDiffExtend`), so the curvature at
-`x` is a bilinear map on `TangentSpace J (f x)` with values in `TangentSpace I x`,
-`curvatureTensor`; it is alternating and its values are vertical. The construction follows that
-of Tau Ceti's `CovariantDerivative.curvatureTensor` from
-`CovariantDerivative.curvatureOperator_congr`.
-
 The connection is flat, its curvature vanishing at every point `x` on all fields that are `C^1`
 at `f x`, exactly when `D` is involutive in the sense of Tau Ceti's
-`TauCeti.IsInvolutiveDistribution`. If `D` is involutive, the bracket of two lifts is
-horizontal, so the curvature, which is vertical, vanishes. Conversely, near a point the lifts of
-a local frame of the tangent bundle of `B` form a local frame of `D`
+`TauCeti.IsInvolutiveDistribution`. If `D` is involutive, Tau Ceti's pointwise curvature
+vanishes (`TauCeti.IsEhresmannConnection.isInvolutiveDistribution_iff_curvature_eq_zero`), and
+with it `curvatureField`. Conversely, near a point the lifts of a local frame of the tangent
+bundle of `B` form a local frame of `D`
 (`TauCeti.IsEhresmannConnection.isDistributionFrameOn_horizontalLiftField`). The brackets of
 this frame are horizontal when the curvature vanishes, and then so are those of all fields
 tangent to `D`, by the local frame criterion
@@ -83,11 +77,12 @@ Mathlib's, and their curvature is `-curvatureField`.
 
 * `TauCeti.IsEhresmannConnection.curvatureField`: the curvature of an Ehresmann connection on two
   vector fields of the base.
-* `TauCeti.IsEhresmannConnection.curvatureTensor`: the curvature at a point of `P`, as a
-  bilinear map on the tangent space of the base.
 
 ## Main results
 
+* `TauCeti.IsEhresmannConnection.curvatureField_apply_eq_curvature`: where `f` is `C^2`, the
+  curvature of fields differentiable at the base point is Tau Ceti's pointwise curvature on their
+  values.
 * `TauCeti.IsEhresmannConnection.mfderiv_mlieBracket_horizontalLiftField`: the bracket of two
   horizontal lifts projects to the bracket of the fields on the base.
 * `TauCeti.IsEhresmannConnection.mlieBracket_horizontalLiftField_mem_ker`: the bracket of a
@@ -112,15 +107,6 @@ Mathlib's, and their curvature is `-curvatureField`.
   space it is the bilinear combination, in a basis, of the curvatures of the constant fields.
 * `TauCeti.IsEhresmannConnection.curvatureField_eq_zero_iff_isInvolutiveDistribution`: the
   connection is flat exactly when its horizontal distribution is involutive.
-* `TauCeti.IsEhresmannConnection.curvatureField_congr`: the curvature at `x` of smooth fields
-  depends only on their values at `f x`.
-* `TauCeti.IsEhresmannConnection.curvatureTensor_def`: the curvature tensor on two vectors is
-  the curvature of their smooth extensions.
-* `TauCeti.IsEhresmannConnection.curvatureTensor_apply` and `eq_curvatureTensor_iff`: the
-  curvature tensor computes the curvature of smooth fields, and is characterized by this;
-  `curvatureField_contMDiffExtend`: it is the curvature of the smooth extensions of its arguments;
-  `curvatureTensor_mem_ker`, `curvatureTensor_self` and `curvatureTensor_swap`;
-  `curvatureTensor_isAlt` states that it is alternating as Mathlib's `LinearMap.IsAlt`.
 
 ## References
 
@@ -311,6 +297,17 @@ theorem mlieBracket_horizontalLiftField_mem_ker (hn : 1 ≤ n) {x : P}
     (hv.mdifferentiableAt one_ne_zero)
     (.of_forall fun y ↦ hD.mfderiv_horizontalLiftField v y) hWv
 
+omit [CompleteSpace F] in
+/-- At a point `x` where `f` is `C^2`, the curvature of two fields differentiable at `f x` is
+Tau Ceti's pointwise curvature `TauCeti.IsEhresmannConnection.curvature` at `x` on their values
+at `f x`, for a `C^n` connection with `1 ≤ n`. -/
+theorem curvatureField_apply_eq_curvature (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
+    {v₁ v₂ : Π b : B, TangentSpace J b} (hv₁ : MDiffAt (T% v₁) (f x))
+    (hv₂ : MDiffAt (T% v₂) (f x)) :
+    hD.curvatureField v₁ v₂ x = hD.curvature x (v₁ (f x)) (v₂ (f x)) :=
+  (hD.coe_curvature_eq_mlieBracket_horizontalLiftField_sub hn hf le_rfl hv₁ hv₂).symm
+
+omit [CompleteSpace F] in
 /-- The curvature is **vertical**: for a `C^n` connection with `1 ≤ n`, `f` of class `C^2` at
 `x` and `v₁ v₂` of class `C^1` at `f x`, the curvature at `x` lies in the kernel of the
 derivative of `f`. -/
@@ -318,10 +315,11 @@ theorem curvatureField_mem_ker (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f 
     {v₁ v₂ : Π b : B, TangentSpace J b} (hv₁ : ContMDiffAt J J.tangent 1 (T% v₁) (f x))
     (hv₂ : ContMDiffAt J J.tangent 1 (T% v₂) (f x)) :
     hD.curvatureField v₁ v₂ x ∈ (mfderiv I J f x).ker := by
-  rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, curvatureField_apply, map_sub,
-    hD.mfderiv_mlieBracket_horizontalLiftField hn hf hv₁ hv₂, mfderiv_horizontalLiftField,
-    sub_self]
+  rw [hD.curvatureField_apply_eq_curvature hn hf (hv₁.mdifferentiableAt one_ne_zero)
+    (hv₂.mdifferentiableAt one_ne_zero)]
+  exact Submodule.coe_mem _
 
+omit [CompleteSpace F] in
 /-- The curvature vanishes at `x` exactly when the bracket of the horizontal lifts of `v₁ v₂` is
 horizontal at `x`, for a `C^n` connection with `1 ≤ n`, `f` of class `C^2` at `x` and
 `v₁ v₂` of class `C^1` at `f x`. -/
@@ -330,15 +328,10 @@ theorem curvatureField_eq_zero_iff_mem (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt 
     (hv₂ : ContMDiffAt J J.tangent 1 (T% v₂) (f x)) :
     hD.curvatureField v₁ v₂ x = 0 ↔
       mlieBracket I (hD.horizontalLiftField v₁) (hD.horizontalLiftField v₂) x ∈ D x := by
-  have hlift := hD.horizontalLiftField_mem (mlieBracket J v₁ v₂) x
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · rw [curvatureField_apply, sub_eq_zero] at h
-    rw [h]
-    exact hlift
-  · refine (Submodule.disjoint_def.1 (hD.isCompl_ker x).disjoint) _ ?_
-      (hD.curvatureField_mem_ker hn hf hv₁ hv₂)
-    rw [curvatureField_apply]
-    exact (D x).sub_mem h hlift
+  rw [hD.curvatureField_apply_eq_curvature hn hf (hv₁.mdifferentiableAt one_ne_zero)
+    (hv₂.mdifferentiableAt one_ne_zero), ZeroMemClass.coe_eq_zero]
+  exact hD.curvature_eq_zero_iff_mlieBracket_horizontalLiftField_mem hn hf le_rfl
+    (hv₁.mdifferentiableAt one_ne_zero) (hv₂.mdifferentiableAt one_ne_zero)
 
 /-- The curvature is additive in its first argument, at a point `x` where the fields are
 `C^1` at `f x`, for a `C^n` connection with `1 ≤ n` and `f` of class `C^2` at `x`. -/
@@ -423,6 +416,7 @@ theorem curvatureField_sum_right (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 
 
 /-! ### Flatness and involutivity -/
 
+omit [CompleteSpace F] in
 /-- If the horizontal distribution of a `C^n` connection, with `1 ≤ n`, is involutive, then its
 curvature vanishes at every point `x` where `f` is `C^2`, on fields that are `C^1` at `f x`. -/
 theorem curvatureField_eq_zero_of_isInvolutiveDistribution (hn : 1 ≤ n) {x : P}
@@ -430,16 +424,12 @@ theorem curvatureField_eq_zero_of_isInvolutiveDistribution (hn : 1 ≤ n) {x : P
     {v₁ v₂ : Π b : B, TangentSpace J b} (hv₁ : ContMDiffAt J J.tangent 1 (T% v₁) (f x))
     (hv₂ : ContMDiffAt J J.tangent 1 (T% v₂) (f x)) :
     hD.curvatureField v₁ v₂ x = 0 := by
-  -- The lifts are `C^1` at `x`, so differentiable near `x`.
-  have hnear {v : Π b : B, TangentSpace J b} (hv : ContMDiffAt J J.tangent 1 (T% v) (f x)) :
-      ∀ᶠ y in nhds x, MDifferentiableAt I I.tangent (T% (hD.horizontalLiftField v)) y :=
-    (hD.contMDiffAt_one_horizontalLiftField hn hf hv).eventually_mdifferentiableAt one_ne_zero
-  obtain ⟨U, hU, hUo, hxU⟩ := eventually_nhds_iff.1 ((hnear hv₁).and (hnear hv₂))
-  exact (hD.curvatureField_eq_zero_iff_mem hn hf hv₁ hv₂).2 <| hDi.mlieBracket_mem hUo
-    (fun y hy ↦ (hU y hy).1.mdifferentiableWithinAt)
-    (fun y hy ↦ (hU y hy).2.mdifferentiableWithinAt)
-    (fun y _ ↦ hD.horizontalLiftField_mem v₁ y) (fun y _ ↦ hD.horizontalLiftField_mem v₂ y) hxU
+  rw [hD.curvatureField_apply_eq_curvature hn hf (hv₁.mdifferentiableAt one_ne_zero)
+    (hv₂.mdifferentiableAt one_ne_zero),
+    (hD.isInvolutiveDistribution_iff_curvature_eq_zero hn).1 hDi]
+  rfl
 
+omit [CompleteSpace F] in
 /-- If the curvature of a `C^n` connection on a `C^(n+1)` map `f`, with `1 ≤ n`, vanishes at
 every point `x` on all fields that are `C^n` at `f x`, then the horizontal distribution is
 involutive. -/
@@ -467,6 +457,7 @@ theorem isInvolutiveDistribution_of_curvatureField_eq_zero [FiniteDimensional �
     (hV.mdifferentiableAt hUx) (hW.mdifferentiableAt hUx) (eventually_of_mem hUx hVD)
     (eventually_of_mem hUx hWD)
 
+omit [CompleteSpace F] in
 /-- **A connection is flat exactly when it is involutive.** For a `C^n` Ehresmann connection
 `D` on a `C^(n+1)` map `f`, with `1 ≤ n`, the curvature vanishes at every point `x` on all
 fields that are `C^1` at `f x` if and only if `D` is an involutive distribution. -/
@@ -596,146 +587,6 @@ theorem mfderiv_curvatureField_of_related (hn : 1 ≤ n) (hn' : 1 ≤ n') {x : P
       (hψ.mdifferentiableAt two_ne_zero) hfΦ hΦD.self_of_nhds hbr]
 
 end NaturalitySmooth
-
-section Pointwise
-
-/-! ### Pointwise dependence and the curvature tensor -/
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {P : Type*} [TopologicalSpace P] [ChartedSpace H P] [IsManifold I 2 P]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
-  {B : Type*} [TopologicalSpace B] [ChartedSpace G B] [T2Space B] [IsManifold J ∞ B]
-  {n : ℕ∞ω} {f : P → B} {D : Π x : P, Submodule ℝ (TangentSpace I x)}
-  (hD : IsEhresmannConnection I J n f D)
-
-/-- The curvature is a tensor: for a `C^n` connection with `1 ≤ n` and `f` of class `C^2` at
-`x`, the curvature at `x` of smooth vector fields `v₁ v₂` on the base depends only on their values
-at `f x`. -/
-theorem curvatureField_congr (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    {v₁ v₁' v₂ v₂' : Π b : B, TangentSpace J b}
-    (hv₁ : CMDiff ∞ (T% v₁)) (hv₁' : CMDiff ∞ (T% v₁'))
-    (hv₂ : CMDiff ∞ (T% v₂)) (hv₂' : CMDiff ∞ (T% v₂'))
-    (h₁ : v₁ (f x) = v₁' (f x)) (h₂ : v₂ (f x) = v₂' (f x)) :
-    hD.curvatureField v₁ v₂ x = hD.curvatureField v₁' v₂' x := by
-  -- The fields are smooth, so `C^1` at `f x`.
-  have h1 : (1 : ℕ∞ω) ≤ ∞ := ENat.LEInfty.out
-  calc hD.curvatureField v₁ v₂ x = hD.curvatureField v₁' v₂ x :=
-        Manifold.eq_of_contMDiff_tensorial (G := F) (W := TangentSpace J)
-          (fun v ↦ hD.curvatureField v v₂ x) (f x)
-          (fun hv hv' ↦ hD.curvatureField_add_left hn hf v₂ ((hv _).of_le h1) ((hv' _).of_le h1))
-          (fun hg hv ↦ hD.curvatureField_smul_left hn hf (hg.mdifferentiableAt (by simp)) v₂
-            ((hv _).of_le h1))
-          hv₁ hv₁' h₁
-    _ = hD.curvatureField v₁' v₂' x :=
-        Manifold.eq_of_contMDiff_tensorial (G := F) (W := TangentSpace J)
-          (fun v ↦ hD.curvatureField v₁' v x) (f x)
-          (fun hv hv' ↦ hD.curvatureField_add_right hn hf v₁' ((hv _).of_le h1) ((hv' _).of_le h1))
-          (fun hg hv ↦ hD.curvatureField_smul_right hn hf (hg.mdifferentiableAt (by simp)) v₁'
-            ((hv _).of_le h1))
-          hv₂ hv₂' h₂
-
-/-- The **curvature tensor** of an Ehresmann connection `D` at `x`, for a `C^n` connection with
-`1 ≤ n` and `f` of class `C^2` at `x`: the bilinear map on `TangentSpace J (f x)` whose value on
-`v₁ (f x)` and `v₂ (f x)` is the curvature `hD.curvatureField v₁ v₂ x`, for smooth vector fields
-`v₁ v₂` on the base (`curvatureTensor_apply`). -/
-def curvatureTensor (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x) :
-    TangentSpace J (f x) →ₗ[ℝ] TangentSpace J (f x) →ₗ[ℝ] TangentSpace I x :=
-  have hc (c : ℝ) (s : Π b : B, TangentSpace J b) : c • s = (fun _ : B ↦ c) • s :=
-    funext fun y ↦ by rw [Pi.smul_apply, Pi.smul_apply']
-  LinearMap.mk₂ ℝ
-    (fun u v ↦ hD.curvatureField (FiberBundle.contMDiffExtend J F u)
-      (FiberBundle.contMDiffExtend J F v) x)
-    (fun u u' v ↦ by
-      rw [FiberBundle.contMDiffExtend_add]
-      exact hD.curvatureField_add_left hn hf _ (FiberBundle.contMDiff_contMDiffExtend J F u _)
-        (FiberBundle.contMDiff_contMDiffExtend J F u' _))
-    (fun c u v ↦ by
-      rw [FiberBundle.contMDiffExtend_smul, hc]
-      exact hD.curvatureField_smul_left hn hf mdifferentiableAt_const _
-        (FiberBundle.contMDiff_contMDiffExtend J F u _))
-    (fun u v v' ↦ by
-      rw [FiberBundle.contMDiffExtend_add]
-      exact hD.curvatureField_add_right hn hf _ (FiberBundle.contMDiff_contMDiffExtend J F v _)
-        (FiberBundle.contMDiff_contMDiffExtend J F v' _))
-    (fun c u v ↦ by
-      rw [FiberBundle.contMDiffExtend_smul, hc]
-      exact hD.curvatureField_smul_right hn hf mdifferentiableAt_const _
-        (FiberBundle.contMDiff_contMDiffExtend J F v _))
-
-/-- The curvature tensor at `x` on `u v : TangentSpace J (f x)` is the curvature at `x` of the
-smooth extensions `FiberBundle.contMDiffExtend J F u` and `FiberBundle.contMDiffExtend J F v` of
-`u` and `v` to vector fields on the base. -/
-theorem curvatureTensor_def (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    (u v : TangentSpace J (f x)) :
-    hD.curvatureTensor hn hf u v = hD.curvatureField (FiberBundle.contMDiffExtend J F u)
-      (FiberBundle.contMDiffExtend J F v) x :=
-  (rfl)
-
-/-- The curvature tensor at `x` computes the curvature at `x` of smooth vector fields on the
-base, from their values at `f x`. -/
-theorem curvatureTensor_apply (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    {v₁ v₂ : Π b : B, TangentSpace J b} (hv₁ : CMDiff ∞ (T% v₁)) (hv₂ : CMDiff ∞ (T% v₂)) :
-    hD.curvatureTensor hn hf (v₁ (f x)) (v₂ (f x)) = hD.curvatureField v₁ v₂ x :=
-  hD.curvatureField_congr hn hf (FiberBundle.contMDiff_contMDiffExtend (n := ∞) J F _) hv₁
-    (FiberBundle.contMDiff_contMDiffExtend (n := ∞) J F _) hv₂
-    (FiberBundle.contMDiffExtend_apply_self J F _) (FiberBundle.contMDiffExtend_apply_self J F _)
-
-/-- At a point `x` over `b`, the curvature of the smooth extensions
-`FiberBundle.contMDiffExtend J F u₁` and `FiberBundle.contMDiffExtend J F u₂` of two tangent
-vectors `u₁ u₂` of `B` at `b` is the curvature tensor at `x` on `u₁ u₂`. -/
-theorem curvatureField_contMDiffExtend (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x) {b : B}
-    (hx : f x = b) (u₁ u₂ : TangentSpace J b) :
-    hD.curvatureField (FiberBundle.contMDiffExtend J F u₁) (FiberBundle.contMDiffExtend J F u₂) x =
-      hD.curvatureTensor hn hf u₁ u₂ := by
-  subst hx
-  exact (hD.curvatureTensor_def hn hf u₁ u₂).symm
-
-/-- The curvature tensor is the only bilinear map on `TangentSpace J (f x)` that computes the
-curvature at `x` of smooth vector fields on the base from their values at `f x`. -/
-theorem eq_curvatureTensor_iff (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    (R : TangentSpace J (f x) →ₗ[ℝ] TangentSpace J (f x) →ₗ[ℝ] TangentSpace I x) :
-    R = hD.curvatureTensor hn hf ↔
-      ∀ v₁ v₂ : Π b : B, TangentSpace J b, CMDiff ∞ (T% v₁) → CMDiff ∞ (T% v₂) →
-        R (v₁ (f x)) (v₂ (f x)) = hD.curvatureField v₁ v₂ x := by
-  refine ⟨fun h v₁ v₂ hv₁ hv₂ ↦ h ▸ hD.curvatureTensor_apply hn hf hv₁ hv₂, fun h ↦ ?_⟩
-  ext u v
-  obtain ⟨v₁, hv₁, rfl⟩ := FiberBundle.exists_contMDiff_section_eq J F ∞ u
-  obtain ⟨v₂, hv₂, rfl⟩ := FiberBundle.exists_contMDiff_section_eq J F ∞ v
-  rw [h v₁ v₂ hv₁ hv₂, hD.curvatureTensor_apply hn hf hv₁ hv₂]
-
-/-- The values of the curvature tensor are vertical: they lie in the kernel of the derivative
-of `f` at `x`. -/
-theorem curvatureTensor_mem_ker (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    (u v : TangentSpace J (f x)) :
-    hD.curvatureTensor hn hf u v ∈ (mfderiv I J f x).ker := by
-  obtain ⟨v₁, hv₁, rfl⟩ := FiberBundle.exists_contMDiff_section_eq J F ∞ u
-  obtain ⟨v₂, hv₂, rfl⟩ := FiberBundle.exists_contMDiff_section_eq J F ∞ v
-  rw [hD.curvatureTensor_apply hn hf hv₁ hv₂]
-  exact hD.curvatureField_mem_ker hn hf ((hv₁ _).of_le ENat.LEInfty.out)
-    ((hv₂ _).of_le ENat.LEInfty.out)
-
-/-- The curvature tensor is alternating. -/
-@[simp]
-theorem curvatureTensor_self (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    (u : TangentSpace J (f x)) : hD.curvatureTensor hn hf u u = 0 := by
-  obtain ⟨v, hv, rfl⟩ := FiberBundle.exists_contMDiff_section_eq J F ∞ u
-  rw [hD.curvatureTensor_apply hn hf hv hv, curvatureField_self, Pi.zero_apply]
-
-/-- The curvature tensor is an alternating bilinear map, in the sense of Mathlib's
-`LinearMap.IsAlt`. -/
-theorem curvatureTensor_isAlt (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x) :
-    (hD.curvatureTensor hn hf).IsAlt :=
-  hD.curvatureTensor_self hn hf
-
-/-- The curvature tensor is antisymmetric. -/
-theorem curvatureTensor_swap (hn : 1 ≤ n) {x : P} (hf : ContMDiffAt I J 2 f x)
-    (u v : TangentSpace J (f x)) :
-    hD.curvatureTensor hn hf u v = -hD.curvatureTensor hn hf v u :=
-  ((hD.curvatureTensor_isAlt hn hf).neg v u).symm
-
-end Pointwise
 
 end IsEhresmannConnection
 
