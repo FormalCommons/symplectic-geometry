@@ -770,12 +770,7 @@ lemma mappingConeInr_comp_eqToHom_pullback_obj_relativeConeKPresheafOf
       Functor.whiskerLeft (Compacts.map_mono f f.hom.continuous).functor.op
         (NatTrans.mappingConeInr (relativeConeInclusion R N Z p)) from rfl,
     NatTrans.whiskerLeft_mappingConeInr]
-  have key : ∀ {F G : (Compacts Y')ᵒᵖ ⥤ CochainComplex A ℤ} {τ τ' : F ⟶ G} (_ : τ = τ')
-      (e : NatTrans.mappingConeFunctor τ' = NatTrans.mappingConeFunctor τ),
-      NatTrans.mappingConeInr τ' ≫ eqToHom e = NatTrans.mappingConeInr τ := by
-    rintro _ _ _ _ rfl e
-    exact (congrArg _ (eqToHom_refl _ _)).trans (Category.comp_id _)
-  exact key (whiskerLeft_relativeConeInclusion R p Z f) _
+  exact NatTrans.mappingConeInr_comp_eqToHom (whiskerLeft_relativeConeInclusion R p Z f) _
 
 variable (X N)
 
