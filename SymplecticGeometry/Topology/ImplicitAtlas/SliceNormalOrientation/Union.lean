@@ -112,10 +112,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInlOrien
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (ofHom ((𝒜₁.thickeningMapInl 𝒜₂).regLocusSliceMap h))).hom.app
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)))).obj
-          (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
-            (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim J)))) ≫
+        ((𝒜₁.union 𝒜₂).regLocusSliceOrientationSheaf k h) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
@@ -246,10 +243,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusInrOrien
     (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (ofHom ((𝒜₁.thickeningMapInr 𝒜₂).regLocusSliceMap h))).hom.app
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)))).obj
-          (orientationSheaf k ((𝒜₁.union 𝒜₂).regLocus J)
-            (modelWithCornersHalfSpaceOrSelf ((𝒜₁.union 𝒜₂).regLocusDim J)))) ≫
+        ((𝒜₁.union 𝒜₂).regLocusSliceOrientationSheaf k h) ≫
       (sheafCompose _ (ihom (ModuleCat.of k
         (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)
