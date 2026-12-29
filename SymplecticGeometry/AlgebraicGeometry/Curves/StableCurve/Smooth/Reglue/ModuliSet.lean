@@ -30,7 +30,7 @@ The argument is that of `TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus
 locus. Near a point `w₀` off the special points of `v` or at a mark of `v`, the statement is
 `TreeCurve.eventually_reglueMoveCrossRatios_mem_moduliSet` and
 `TreeCurve.eventually_reglueMoveCrossRatios_mem_moduliSet_of_mark`. Near the flag point of a branch
-`(f, s)` on `v`, at a point `w` with `a = adjugate (Z (f, s) * !![1, σ (f, s); 0, 1]) *ᵥ w`,
+`(f, s)` on `v`, at a point `w` with `a = C.branchCoord Z σ (f, s) w`,
 `a 0 ≠ 0` and `a 1 ≠ 0`, the cross ratios are those of `C.bubbleNode f` with the gluing parameters
 `TreeCurve.bubbleNodeGluing` split at `f` by `u = a 0 / a 1`
 (`TreeCurve.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode`, `Smooth/Reglue/Thick.lean`).
@@ -108,10 +108,10 @@ theorem eventually_reglueMoveCrossRatios_mem_moduliSet_of_flagPoint (hC : C.IsSt
     (C.det_extendBubbleNode_ne_zero f hdet)
   filter_upwards [eventually_nhdsWithin_iff.1
       ((C.tendsto_reglueBubbleNodeParams y hZ hv (hdet (f, s)) hw₀ hd₀).eventually hm),
-    C.eventually_adjugate_mulVec_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀] with p hp h₁ hpT hns
+    C.eventually_branchCoord_apply_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀] with p hp h₁ hpT hns
   -- Off a node that stays, `a 0 ≠ 0`: for `a 0 = 0` the node `f` stays on the thick domain.
-  have h₀ : (adjugate (Z (f, s) * !![1, p.1.1.1 (f, s); 0, 1]) *ᵥ p.2) 0 ≠ 0 := fun h₀ ↦
-    hns (C.isAtStayingNode_of_adjugate_mulVec_eq_zero hv
+  have h₀ : C.branchCoord Z p.1.1.1 (f, s) p.2 0 ≠ 0 := fun h₀ ↦
+    hns (C.isAtStayingNode_of_branchCoord_apply_zero_eq_zero hv
       (C.eq_zero_of_mem_reglueThickDomain hpT hv h₀ h₁) h₀)
   rw [C.reglueMoveCrossRatios_eq_branchCrossRatios_bubbleNode hv hz y (hdet (f, s)) _ _ _ h₀ h₁]
   exact hp hpT

@@ -23,7 +23,8 @@ coordinate `x₀` (`EuclideanHalfSpace.boundaryProj`) turns its restriction to `
 `B` with values in `ℝ^(n - 1)`. The restriction is `OpenPartialHomeomorph.subtypeCoord`.
 
 A manifold with boundary is a `T₁` space (`TauCeti.IsManifoldBoundaryPair.t1Space`), since every
-point has a chart into a `T₁` space; it need not be Hausdorff.
+point has a chart into a `T₁` space; it need not be Hausdorff. When `Y` is Hausdorff, so is `B`
+(`TauCeti.IsManifoldBoundaryPair.t2Space_boundary`).
 
 When `B` is the boundary of a manifold with boundary filling the whole space `X`, every point of
 `B` has a local collar inside any given neighbourhood
@@ -101,6 +102,10 @@ theorem t1Space (h : IsManifoldBoundaryPair Y B n) : T1Space Y := by
     ⟨m, -, e, hz, -⟩ | ⟨m, -, e, hz, -⟩
   · exact key e hz
   · exact key e hz
+
+/-- The boundary of a Hausdorff manifold with boundary is Hausdorff. -/
+theorem t2Space_boundary [T2Space Y] (h : IsManifoldBoundaryPair Y B n) : T2Space B :=
+  (Topology.IsEmbedding.inclusion h.subset).t2Space
 
 end IsManifoldBoundaryPair
 

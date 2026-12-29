@@ -10,16 +10,9 @@ public import SymplecticGeometry.Topology.Algebra.Module.Dilatransvection
 import SymplecticGeometry.Analysis.Normed.Operator.Dilatransvection
 
 /-!
-# Complements on the inner product as a linear map, and on rank-one operators
+# Rank-one updates of the identity on an inner product space
 
-This file complements Mathlib's `Mathlib/Analysis/InnerProductSpace/LinearMap.lean`, which
-defines `innerSL` and proves `innerSL_apply_apply`. Over `ℝ` the map
-`innerSL ℝ : E →L⋆[ℝ] E →L[ℝ] ℝ` is also a term of the real bilinear type
-`E →L[ℝ] E →L[ℝ] ℝ`, and is often used at that type, for example as an element of a set of
-continuous bilinear forms. Mathlib's `innerSL_apply_apply` is stated for the coercion at the
-conjugate-linear type, so `simp` cannot use it for the coercion at the bilinear type.
-
-It also treats the rank-one updates `1 + a • rankOne 𝕜 x y` of the identity, where
+This file treats the rank-one updates `1 + a • rankOne 𝕜 x y` of the identity, where
 `rankOne 𝕜 x y = ⟪y, ·⟫ • x` is Mathlib's `InnerProductSpace.rankOne`, over any `RCLike 𝕜`:
 they are the continuous transvections along the inner product, they are continuous linear
 equivalences when `1 + a ⟪y, x⟫ ≠ 0`, and their inverses are given by the Sherman–Morrison
@@ -27,8 +20,6 @@ formula.
 
 ## Main results
 
-* `innerSL_real_apply_apply`: `innerSL ℝ`, coerced to a function at the type
-  `E →L[ℝ] E →L[ℝ] ℝ`, evaluates at `u` and `v` to `⟪u, v⟫`.
 * `InnerProductSpace.smul_rankOne_eq_smulRight`: `a • rankOne 𝕜 x y` is
   `(innerSL 𝕜 y).smulRight (a • x)`.
 * `InnerProductSpace.coe_one_add_smul_rankOne`: as a linear map, `1 + a • rankOne 𝕜 x y` is
@@ -66,21 +57,6 @@ stated with the matrix inverse.
 -/
 
 public section
-
-namespace SymplecticGeometry
-
-/-- The inner product of a real inner product space, read as a real bilinear map
-`E →L[ℝ] E →L[ℝ] ℝ` rather than as the conjugate-linear map `innerSL ℝ : E →L⋆[ℝ] E →L[ℝ] ℝ`,
-evaluates at `u` and `v` to `⟪u, v⟫`. -/
-@[simp]
-theorem innerSL_real_apply_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (u v : E) :
-    -- The coercion is given at the type `E →L[ℝ] E →L[ℝ] ℝ`, so that the left side matches
-    -- `innerSL ℝ` used as a term of that type, where `innerSL_apply_apply` does not apply.
-    @DFunLike.coe (E →L[ℝ] E →L[ℝ] ℝ) E (fun _ ↦ E →L[ℝ] ℝ) _ (innerSL ℝ) u v = inner ℝ u v :=
-  innerSL_apply_apply ..
-
-end SymplecticGeometry
 
 namespace InnerProductSpace
 

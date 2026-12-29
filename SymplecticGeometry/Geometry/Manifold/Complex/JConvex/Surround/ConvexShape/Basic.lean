@@ -12,10 +12,10 @@ import SymplecticGeometry.Analysis.Calculus.Deriv.CompMul
 import SymplecticGeometry.Analysis.Calculus.Deriv.Inverse
 import SymplecticGeometry.Analysis.Calculus.Deriv.Mul
 import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Lemmas
-import SymplecticGeometry.Analysis.Normed.Group.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Sqrt
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Prod
 import TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv
+import TauCeti.Analysis.Normed.Group.Prod
 
 /-!
 # `i`-convex shapes
@@ -720,7 +720,7 @@ theorem IsConvexShapeAt.isLeviPosLevelAt (hχ : ContDiffAt ℝ 2 χ r) (h : IsCo
   set b := ‖v.2‖ ^ 2
   have hS : 0 ≤ S := by positivity
   have hb₀ : 0 ≤ b := by positivity
-  have hab : 0 < a + b := Prod.norm_fst_sq_add_norm_snd_sq_pos hv
+  have hab : 0 < a + b := Prod.norm_fst_pow_add_norm_snd_pow_pos hv 2
   have hX : 0 ≤ d ^ 2 * R ^ 2 * (a + b) - (1 + d ^ 2) * S := by
     have e₁ : (1 + d ^ 2) * S = d ^ 2 / r ^ 2 * ((r ^ 2 + l ^ 2 * R ^ 2) * S) := by
       rw [hl]
@@ -1383,7 +1383,7 @@ theorem IsConvexShapeOverRAt.isLeviPosLevelAt (hρ : ContDiffAt ℝ 2 ρ R)
   set S := ‖∑ j, ((p.1 j).re : ℂ) * v.1 j‖ ^ 2
   set a := ‖v.1‖ ^ 2
   set b := ‖v.2‖ ^ 2
-  have hab : 0 < a + b := Prod.norm_fst_sq_add_norm_snd_sq_pos hv
+  have hab : 0 < a + b := Prod.norm_fst_pow_add_norm_snd_pow_pos hv 2
   have hSab : (1 + d ^ 2) * S ≤ R ^ 2 * (a + b) := by
     have e₁ : r ^ 2 + (r * d / R) ^ 2 * R ^ 2 = r ^ 2 * (1 + d ^ 2) := by
       field_simp

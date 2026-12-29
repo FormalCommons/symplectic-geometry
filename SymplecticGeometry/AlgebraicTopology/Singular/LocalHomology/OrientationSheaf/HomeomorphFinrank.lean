@@ -33,10 +33,20 @@ the pushforward along `(TopCat.isoOfHomeo φ).hom`, so that it composes on the n
 
 For a homeomorphism `φ : M ≃ₜ N` and a point `x` of `M`, the transport induces the stalk
 isomorphism `SymplecticGeometry.orientationSheafStalkIsoOfFinrankEqOfHomeomorph`, with its germ
-lemma `germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom`. At a point of the interior of
-`M`, read in local homology through `orientationSheafStalkIsoOfMemInterior` on both sides, it is
-the change of degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`, as
-the theorem
+lemma `germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom`. For a morphism of sheaves
+`S : G ⟶ orientationSheaf k M I₁`, the pushforward of `S` along `φ` followed by the transport
+acts on stalks as the stalk map of `S` followed by this isomorphism: read through
+`TopCat.Presheaf.stalkPushforward` in the theorem
+`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom`
+and, after `TopCat.Sheaf.pullbackInvIsoPushforwardHom`, through `TopCat.Sheaf.stalkPullbackIso`
+in the theorem
+`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`.
+These are the forms for two vector spaces of
+`stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfHomeomorph_hom` and
+`stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfHomeomorph`, whose
+proofs they follow. At a point of the interior of `M`, read in local homology through
+`orientationSheafStalkIsoOfMemInterior` on both sides, the stalk isomorphism is the change of
+degree from `dim E₁` to `dim E₂` followed by the map of local homology of `φ`, as the theorem
 `orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom_comp_orientationSheafStalkIsoOfMemInterior_hom`
 states. From this, for homeomorphisms `a : M ≃ₜ M` and `b : N ≃ₜ N` with `φ ∘ a = b ∘ φ`, the
 stalk isomorphisms commute with those of `a` and `b` at points of the interior of `M`, the theorem
@@ -162,6 +172,85 @@ theorem germ_orientationSheafStalkIsoOfFinrankEqOfHomeomorph_hom
   -- only by unfolding
   exact TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom
     (f := (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom) _ _ V x hx
+
+/-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
+dimension, and a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M`, the stalk map at
+`φ x` of the pushforward of `S` along `(TopCat.isoOfHomeo φ).hom` followed by
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph` is the comparison map
+`TopCat.Presheaf.stalkPushforward` from the stalk of the pushforward of `G` at `φ x` to that of `G`
+at `x`, followed by the stalk map of `S` at `x` and the stalk isomorphism
+`orientationSheafStalkIsoOfFinrankEqOfHomeomorph` at `x`. -/
+theorem
+stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N)
+    {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (S : G ⟶ orientationSheaf k M I₁) (x : M) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of N) (φ x)).map
+        ((TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).map S ≫
+          (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom).hom =
+      G.presheaf.stalkPushforward (ModuleCat.{w} k)
+          (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom x ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom := by
+  rw [orientationSheafStalkIsoOfFinrankEqOfHomeomorph_def]
+  exact TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom φ.isInducing
+    ((TopCat.Sheaf.forget _ _).mapIso
+      (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ)) S.hom x
+
+/-- For a homeomorphism `φ : M ≃ₜ N`, with `M` charted on `E₁` and `N` on `E₂` of the same finite
+dimension, a morphism of sheaves `S : G ⟶ orientationSheaf k M I₁` on `M` and a point `y` of `N`,
+the identification `TopCat.Sheaf.pullbackInvIsoPushforwardHom` of the inverse image of `G` along
+`φ⁻¹` with its pushforward along `φ`, followed by the pushforward of `S` and the transport
+`orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph`, acts on the stalks at `y`, read through
+`TopCat.Sheaf.stalkPullbackIso`, as the stalk map of `S` at `φ⁻¹ y`, followed by the stalk
+isomorphism `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` at `φ⁻¹ y` and the identification
+of the stalks at the equal points `φ (φ⁻¹ y)` and `y`. -/
+@[reassoc]
+theorem
+stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph
+    (hE : finrank ℝ E₁ = finrank ℝ E₂) (φ : M ≃ₜ N)
+    {G : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of M)} (S : G ⟶ orientationSheaf k M I₁) (y : N) :
+    (TopCat.Sheaf.stalkPullbackIso (ModuleCat.{w} k)
+        (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).inv G y).hom ≫
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of N) y).map
+        ((TopCat.Sheaf.pullbackInvIsoPushforwardHom (ModuleCat.{w} k)
+            (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ)).hom.app G ≫
+          (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+            (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).hom).map S ≫
+          (orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ).hom).hom =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+          ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).inv y)).map S.hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ
+          ((TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ).inv y)).hom ≫
+        eqToHom (congrArg (orientationSheaf k N I₂).presheaf.stalk (by simp)) := by
+  obtain ⟨x, rfl⟩ := φ.surjective y
+  have h1 := open TopCat.Sheaf in
+    stalkPullbackIso_hom_comp_stalkFunctor_map_pullbackInvIsoPushforwardHom_hom_app_assoc
+      (ModuleCat.{w} k) (TopCat.isoOfHomeo (X := TopCat.of M) (Y := TopCat.of N) φ) G x
+      ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom)
+  have h2 :=
+  stalkFunctor_map_pushforward_map_comp_orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_hom
+      k I₁ I₂ hE φ S x
+  -- the passage between the stalks at `x` and at the equal point `φ⁻¹ (φ x)`, moved past the
+  -- stalk maps
+  have h3 : ∀ (x' : M) (hx : x = x'),
+      G.presheaf.stalkSpecializes (specializes_of_eq hx) ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map S.hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x).hom =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x').map S.hom ≫
+        (orientationSheafStalkIsoOfFinrankEqOfHomeomorph k I₁ I₂ hE φ x').hom ≫
+        eqToHom (congrArg (orientationSheaf k N I₂).presheaf.stalk (congrArg φ hx.symm)) := by
+    rintro _ rfl
+    rw [TopCat.Presheaf.stalkSpecializes_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [ObjectProperty.FullSubcategory.comp_hom]
+  -- `refine`, not `rw`: `rw [Functor.map_comp]` finds no instance of the composite of sheaf
+  -- morphisms read as presheaf morphisms
+  refine (whisker_eq _ (Functor.map_comp _ _ _)).trans ?_
+  rw [h2]
+  -- term steps: `h1` is stated at the point `(TopCat.isoOfHomeo φ).hom x`, which is `φ x` only
+  -- by unfolding, so `rw` with it finds no instance
+  exact h1.trans (h3 _ (by simp))
 
 /-- The stalk isomorphism `orientationSheafStalkIsoOfFinrankEqOfHomeomorph` is the
 identification of the stalks of the two equal orientation sheaves of `M`, for `I₁` and for the

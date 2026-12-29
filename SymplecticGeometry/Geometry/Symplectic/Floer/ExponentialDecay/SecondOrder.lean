@@ -11,13 +11,13 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TauCeti.Geometry.Symplectic.AlmostComplex
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Comp
 import SymplecticGeometry.Analysis.Calculus.IteratedFDeriv.FDerivApply
 import SymplecticGeometry.Analysis.Complex.EquivRealProd
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.DiscEstimate
 import SymplecticGeometry.Geometry.Symplectic.Floer.ExponentialDecay.PointwiseDecay
 import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Analysis.Calculus.PeriodicDeriv
+import TauCeti.Analysis.Calculus.SecondDerivative
 
 /-!
 # Exponential decay of the second derivative of a Floer half-cylinder
@@ -203,8 +203,8 @@ theorem exists_norm_fderiv_fderiv_le_exp_of_floer {r κ C : ℝ} (hr : 0 < r) (h
       rw [← hzre, add_mul]
       exact add_le_add (h₁ z ((le_max_left _ _).trans hsz))
         (h₂ z ((le_max_right _ _).trans hsz))
-    have h := norm_fderiv_fderiv_comp_le (x := ((s, t) : ℝ × ℝ))
-      (f := ⇑(equivRealProdCLM.symm : (ℝ × ℝ) ≃L[ℝ] ℂ)) hwz
+    have h := TauCeti.norm_fderiv_fderiv_comp_le (b := ((s, t) : ℝ × ℝ))
+      (φ := ⇑(equivRealProdCLM.symm : (ℝ × ℝ) ≃L[ℝ] ℂ)) hwz
       (equivRealProdCLM.symm.contDiff.contDiffAt)
     simp only [hfL, fderiv_const_apply] at h
     rw [ContinuousLinearMap.opNorm_zero, mul_zero, add_zero, ← hvw] at h

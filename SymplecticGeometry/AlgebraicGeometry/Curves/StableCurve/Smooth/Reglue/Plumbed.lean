@@ -6,14 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
-import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # The plumbed domain of the regluing parameters, in tree coordinates
 
 Let `C` be a tree of spheres with matrices `Z e` of Möbius coordinates at the branches `e` of its
 nodes, node positions `σ` and gluing parameters `τ`. At a branch `e` on a component `v`, write
-`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` for homogeneous coordinates `w` on `v`. When `Z e`
+`a = C.branchCoord Z σ e w` for homogeneous coordinates `w` on `v`. When `Z e`
 is invertible and `a 1 ≠ 0`, the point of `w` is the point `σ e + a 0 / a 1` of the coordinate
 `u ↦ Z e *ᵥ ![u, 1]` of `e`.
 
@@ -24,7 +23,7 @@ invertible and `w ≠ 0`, this says that the point of `w` lies outside the close
 (`TreeCurve.lt_norm_div_of_mem_regluePlumbedDomain`), or is the point at infinity of that
 coordinate, where `a 1 = 0`. At a point at no node that stays, the bound
 `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖` holds at every branch `e` on `v`, glued or not, since at a node that
-stays it only says `a 0 ≠ 0` (`TreeCurve.lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain`).
+stays it only says `a 0 ≠ 0` (`TreeCurve.lt_norm_branchCoord_of_mem_regluePlumbedDomain`).
 It is the form, in the coordinates of
 `Smooth/Reglue/Basic.lean`, of `CurveChart.BranchCoordinates.plumbedDomain` of
 `StableMap/GluingChart.lean`. Like the thick domain `TreeCurve.reglueThickDomain` it needs no
@@ -69,7 +68,7 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **The plumbed domain** of the node positions `σ` and gluing parameters `τ` on the component
 `v`: the homogeneous coordinates `w` such that, at every branch `e` on `v` whose node is glued,
-`τ e.1 ≠ 0`, the vector `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` satisfies
+`τ e.1 ≠ 0`, the vector `a = C.branchCoord Z σ e w` satisfies
 `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖`. Where `Z e` is invertible and `a 1 ≠ 0`, the point of `w` is the
 point `σ e + a 0 / a 1` of the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`, so the condition says
 that it lies outside the closed disc of radius `‖τ e.1‖` around the moved flag point
@@ -77,16 +76,16 @@ that it lies outside the closed disc of radius `‖τ e.1‖` around the moved f
 def regluePlumbedDomain (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) : Set (Fin 2 → ℂ) :=
   {w | ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v → τ e.1 ≠ 0 →
-    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖}
+    ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ <
+      ‖C.branchCoord Z σ e w 0‖}
 
 /-- The definition of the plumbed domain. -/
 theorem regluePlumbedDomain_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) (v : C.V) :
     C.regluePlumbedDomain Z σ τ v = {w | ∀ e : (serreGraph C.data).E,
       (flagPoint C.data e).1 = v → τ e.1 ≠ 0 →
-        ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
-          ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖} :=
+        ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ <
+          ‖C.branchCoord Z σ e w 0‖} :=
   (rfl)
 
 variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serreGraph C.data).E → ℂ}
@@ -96,8 +95,8 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ} {σ : (serre
 theorem mem_regluePlumbedDomain_iff :
     w ∈ C.regluePlumbedDomain Z σ τ v ↔ ∀ e : (serreGraph C.data).E,
       (flagPoint C.data e).1 = v → τ e.1 ≠ 0 →
-        ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
-          ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ :=
+        ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ <
+          ‖C.branchCoord Z σ e w 0‖ :=
   Iff.rfl
 
 /-- If the nodes of all the branches on `v` stay, the plumbed domain is everything. -/
@@ -114,16 +113,16 @@ theorem regluePlumbedDomain_zero : C.regluePlumbedDomain Z σ 0 v = univ :=
 /-- The plumbed domain is closed under scaling by a nonzero number. -/
 theorem smul_mem_regluePlumbedDomain {c : ℂ} (hc : c ≠ 0)
     (hw : w ∈ C.regluePlumbedDomain Z σ τ v) : c • w ∈ C.regluePlumbedDomain Z σ τ v :=
-  fun e he hτ ↦ by
+  C.mem_regluePlumbedDomain_iff.2 fun e he hτ ↦ by
     have := mul_lt_mul_of_pos_left (hw e he hτ) (norm_pos_iff.2 hc)
-    simp only [mulVec_smul, Pi.smul_apply, smul_eq_mul, norm_mul]
+    simp only [branchCoord_smul, Pi.smul_apply, smul_eq_mul, norm_mul]
     linarith
 
 /-- At a point `w` of the plumbed domain and a branch `e` on `v` whose node is glued, the entry
-`a 0` of `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` is nonzero. -/
+`a 0` of `a = C.branchCoord Z σ e w` is nonzero. -/
 theorem ne_zero_of_mem_regluePlumbedDomain (hw : w ∈ C.regluePlumbedDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0) :
-    (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 ≠ 0 :=
+    C.branchCoord Z σ e w 0 ≠ 0 :=
   norm_pos_iff.1 <| (mul_nonneg (norm_nonneg _) (norm_nonneg _)).trans_lt (hw e he hτ)
 
 /-- The plumbed domain contains no point `w` that is `0`, as soon as some branch on `v` has a
@@ -134,44 +133,42 @@ theorem zero_notMem_regluePlumbedDomain {e : (serreGraph C.data).E}
   C.ne_zero_of_mem_regluePlumbedDomain hw he hτ (by simp)
 
 /-- In the plumbed domain, at a branch `e` on `v` whose node is glued and where `a 1 ≠ 0`, for
-`a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w`, the point `σ e + u`, `u = a 0 / a 1`, of `w` in
+`a = C.branchCoord Z σ e w`, the point `σ e + u`, `u = a 0 / a 1`, of `w` in
 the coordinate of `e` satisfies `‖τ e.1‖ < ‖u‖`. -/
 theorem lt_norm_div_of_mem_regluePlumbedDomain (hw : w ∈ C.regluePlumbedDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) (hτ : τ e.1 ≠ 0)
-    (h₁ : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0) :
-    ‖τ e.1‖ < ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-      (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ := by
+    (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
+    ‖τ e.1‖ < ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ := by
   rw [norm_div, lt_div_iff₀ (norm_pos_iff.2 h₁)]
   exact hw e he hτ
 
 /-- **A plumbed point at no node that stays lies outside every core of its component.** If `w`
 lies in the plumbed domain of `v` and is at no node that stays, then at every branch `e` on `v`
-the vector `a = adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` satisfies `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖`,
+the vector `a = C.branchCoord Z σ e w` satisfies `‖τ e.1‖ * ‖a 1‖ < ‖a 0‖`,
 whether the node of `e` is glued or stays. -/
-theorem lt_norm_adjugate_mulVec_of_mem_regluePlumbedDomain
+theorem lt_norm_branchCoord_of_mem_regluePlumbedDomain
     (hw : w ∈ C.regluePlumbedDomain Z σ τ v) (hn : ¬ C.IsAtStayingNode Z σ τ v w)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) :
-    ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ <
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ := by
+    ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ < ‖C.branchCoord Z σ e w 0‖ := by
   by_cases hτ : τ e.1 = 0
   · rw [hτ, norm_zero, zero_mul, norm_pos_iff]
     exact fun h₀ ↦ hn <| (C.isAtStayingNode_def Z σ τ v w).2
-      ⟨e, he, hτ, (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ _ _).1 h₀⟩
+      ⟨e, he, hτ, (C.branchCoord_apply_zero_eq_zero_iff Z σ e w).1 h₀⟩
   · exact C.mem_regluePlumbedDomain_iff.1 hw e he hτ
 
 /-- **The thick domain in the plumbed domain.** For gluing parameters of norm less than `1`, a
 point `w` of the thick domain lies in the plumbed domain when, at every branch `e` on `v` whose
-node is glued, the vector `adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w` is nonzero. The closed disc of
+node is glued, the vector `C.branchCoord Z σ e w` is nonzero. The closed disc of
 radius `‖τ e.1‖` lies in the open disc of radius `‖τ e.1‖ ^ (1 / 2)`. Without the condition on
 the vector the inclusion fails: the thick domain contains `w = 0`. -/
 theorem mem_regluePlumbedDomain_of_mem_reglueThickDomain (hτ : ∀ f, ‖τ f‖ < 1)
     (hw : w ∈ C.reglueThickDomain Z σ τ v)
     (ha : ∀ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v → τ e.1 ≠ 0 →
-      adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w ≠ 0) :
+      C.branchCoord Z σ e w ≠ 0) :
     w ∈ C.regluePlumbedDomain Z σ τ v := fun e he hτ₀ ↦ by
   have hthick := C.mem_reglueThickDomain_iff.1 hw e he
   have ha := ha e he hτ₀
-  generalize adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w = a at hthick ha ⊢
+  generalize C.branchCoord Z σ e w = a at hthick ha ⊢
   have ht₀ : 0 < ‖τ e.1‖ := norm_pos_iff.2 hτ₀
   have ht₁ := hτ e.1
   by_cases h₁ : a 1 = 0
@@ -192,8 +189,7 @@ theorem mem_regluePlumbedDomain_of_mem_reglueThickDomain_of_ne_zero (hτ : ∀ f
     (hw : w ∈ C.reglueThickDomain Z σ τ v) (hw₀ : w ≠ 0) :
     w ∈ C.regluePlumbedDomain Z σ τ v :=
   C.mem_regluePlumbedDomain_of_mem_reglueThickDomain hτ hw fun e he hτ₀ ↦
-    adjugate_mulVec_ne_zero
-      ((det_mul_fin_two_of_one_zero_one _ _).trans_ne (hdet e he hτ₀)) hw₀
+    C.branchCoord_ne_zero Z σ e (hdet e he hτ₀) hw₀
 
 end TreeCurve
 
