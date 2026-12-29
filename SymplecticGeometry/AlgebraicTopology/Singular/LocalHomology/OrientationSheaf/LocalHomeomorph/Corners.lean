@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 public import SymplecticGeometry.Topology.Sheaves.BaseChange
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.InteriorEq
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalHomeomorph.Basic
 
 /-!
 # Pulling orientation sheaves of manifolds with corners back along a local homeomorphism

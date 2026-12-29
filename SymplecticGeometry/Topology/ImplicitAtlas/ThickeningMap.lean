@@ -40,7 +40,9 @@ atlases (`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`) are compa
   footprint and inclusion squares. The slice of `X'_J^reg` is an open subset of the preimage of
   that of `X_J^reg` (`isOpenEmbedding_inclusion_regLocusSlice`), and the map of the slices is
   that inclusion followed by the restriction of `X'_J^reg → X_J^reg` to the preimage
-  (`restrictPreimage_comp_inclusion_regLocusSlice`).
+  (`restrictPreimage_comp_inclusion_regLocusSlice`). Where `X'_I^reg` is the whole preimage of
+  `X_I^reg`, the slices at `J` are the preimages of those of `𝒜`
+  (`preimage_regLocusMap_regLocusSlice`, `preimage_regZeroSetMap_regZeroSetSlice`).
 * When the maps `f_I` are open embeddings, or local homeomorphisms, so are all the derived maps
   (`isOpenEmbedding_regLocusMap`, `isLocalHomeomorph_regLocusMap` and their analogues).
 
@@ -391,6 +393,26 @@ theorem regLocusSlice_subset_preimage_regLocusSlice {I J : Finset A} (h : I ⊆ 
     𝒜'.regLocusSlice h ⊆ F.regLocusMap J ⁻¹' 𝒜.regLocusSlice h :=
   fun _ ↦ F.regLocusMap_mem_regLocusSlice h
 
+/-- For `I ⊆ J`, if `X'_I^reg` is the whole preimage of `X_I^reg` under `X'_I → X_I`, then a point
+`y` of `X'_J^reg` lies in the slice over `X'_I^reg` exactly when its image under
+`X'_J^reg → X_J^reg` lies in the slice over `X_I^reg`. -/
+theorem regLocusMap_mem_regLocusSlice_iff {I J : Finset A} (h : I ⊆ J)
+    (hI : F.thickeningMap I ⁻¹' 𝒜.regLocus I ⊆ 𝒜'.regLocus I) (y : 𝒜'.regLocus J) :
+    F.regLocusMap J y ∈ 𝒜.regLocusSlice h ↔ y ∈ 𝒜'.regLocusSlice h := by
+  refine ⟨fun hy ↦ ?_, F.regLocusMap_mem_regLocusSlice h⟩
+  obtain ⟨hy, hreg⟩ := 𝒜.mem_regLocusSlice.1 hy
+  have hy₁ := F.thickeningMap_mem_kuranishiZeroSet_iff.1 hy
+  refine 𝒜'.mem_regLocusSlice.2 ⟨hy₁, hI ?_⟩
+  rwa [mem_preimage, F.thickeningMap_footprintMap_mk h ⟨_, hy₁⟩]
+
+/-- For `I ⊆ J`, if `X'_I^reg` is the whole preimage of `X_I^reg` under `X'_I → X_I`, then the
+slice of `X'_J^reg` over `X'_I^reg` is the preimage, under `X'_J^reg → X_J^reg`, of the slice of
+`X_J^reg` over `X_I^reg`. -/
+theorem preimage_regLocusMap_regLocusSlice {I J : Finset A} (h : I ⊆ J)
+    (hI : F.thickeningMap I ⁻¹' 𝒜.regLocus I ⊆ 𝒜'.regLocus I) :
+    F.regLocusMap J ⁻¹' 𝒜.regLocusSlice h = 𝒜'.regLocusSlice h :=
+  Set.ext (F.regLocusMap_mem_regLocusSlice_iff h hI)
+
 /-- For `I ⊆ J`, the inclusion of the slice of `X'_J^reg` over `X'_I^reg` in the preimage, under
 the map `X'_J^reg → X_J^reg`, of the slice of `X_J^reg` over `X_I^reg` is an open embedding. That
 preimage lies in the zero set `Z'_IJ`, and on it the slice of `X'_J^reg` is cut out by the open
@@ -431,6 +453,23 @@ theorem regZeroSetMap_mem_regZeroSetSlice {I J : Finset A} (h : I ⊆ J) {x : �
     (hx : x ∈ 𝒜'.regZeroSetSlice h) : F.regZeroSetMap J x ∈ 𝒜.regZeroSetSlice h := by
   rw [ImplicitAtlasWithBoundary.mem_regZeroSetSlice, coe_regZeroSetMap_apply]
   exact F.regLocusMap_mem_regLocusSlice h (𝒜'.mem_regZeroSetSlice.1 hx)
+
+/-- For `I ⊆ J`, if `X'_I^reg` is the whole preimage of `X_I^reg` under `X'_I → X_I`, then a point
+`x` of `Z'_J` lies in the part `W'_IJ` over `X'_I^reg` exactly when its image under `Z'_J → Z_J`
+lies in the part `W_IJ` over `X_I^reg`. -/
+theorem regZeroSetMap_mem_regZeroSetSlice_iff {I J : Finset A} (h : I ⊆ J)
+    (hI : F.thickeningMap I ⁻¹' 𝒜.regLocus I ⊆ 𝒜'.regLocus I) (x : 𝒜'.regZeroSet J) :
+    F.regZeroSetMap J x ∈ 𝒜.regZeroSetSlice h ↔ x ∈ 𝒜'.regZeroSetSlice h := by
+  rw [ImplicitAtlasWithBoundary.mem_regZeroSetSlice, ImplicitAtlasWithBoundary.mem_regZeroSetSlice,
+    coe_regZeroSetMap_apply, F.regLocusMap_mem_regLocusSlice_iff h hI]
+
+/-- For `I ⊆ J`, if `X'_I^reg` is the whole preimage of `X_I^reg` under `X'_I → X_I`, then the
+part `W'_IJ` of `Z'_J` over `X'_I^reg` is the preimage, under `Z'_J → Z_J`, of the part `W_IJ` of
+`Z_J` over `X_I^reg`. -/
+theorem preimage_regZeroSetMap_regZeroSetSlice {I J : Finset A} (h : I ⊆ J)
+    (hI : F.thickeningMap I ⁻¹' 𝒜.regLocus I ⊆ 𝒜'.regLocus I) :
+    F.regZeroSetMap J ⁻¹' 𝒜.regZeroSetSlice h = 𝒜'.regZeroSetSlice h :=
+  Set.ext (F.regZeroSetMap_mem_regZeroSetSlice_iff h hI)
 
 /-- For `I ⊆ J`, the restriction `W'_IJ → W_IJ` of the map `Z'_J → Z_J` to the parts of the
 regular zero sets over `X'_I^reg` and `X_I^reg`. -/

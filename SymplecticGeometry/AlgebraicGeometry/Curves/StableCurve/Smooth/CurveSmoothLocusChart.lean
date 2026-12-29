@@ -85,8 +85,6 @@ theorem contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart {E H N : Type*
   set t := curveSmoothLocusTriple (f x)
   have hpB₀ := hpB.self_of_nhdsWithin hx
   have hfg₀ := hfg.self_of_nhdsWithin hx
-  obtain ⟨huniq, hfin⟩ := (mem_fibreCoordChart_source_iff hL.out t).1
-    (mem_fibreCoordChart_curveSmoothLocusTriple_source (f x))
   -- The base point and the value at `t.snocNone` are continuous within `s` at `x`.
   have hp : ContinuousWithinAt (fun y ↦ proj hL.out (f y : Moduli (Option L))) s x :=
     hB.continuousWithinAt.congr_of_eventuallyEq hpB hpB₀
@@ -94,10 +92,9 @@ theorem contMDiffWithinAt_curveSmoothLocus_of_proj_of_affineChart {E H N : Type*
       (Fin 4 ↪ Option L) → OnePoint ℂ) t.snocNone) s x :=
     hgc.congr_of_eventuallyEq hfg hfg₀
   -- Near `x` within `s`, `f` stays in the source of the chart for `t`.
-  have hmem : ∀ᶠ y in 𝓝[s] x, (f y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source := by
-    filter_upwards [eventually_mem_uniqueCoordLocus_of_continuousWithinAt t hL.out huniq hp hc,
-      hc.eventually_ne hfin] with y hy1 hy2
-    exact (mem_fibreCoordChart_source_iff hL.out t).2 ⟨hy1, hy2⟩
+  have hmem : ∀ᶠ y in 𝓝[s] x, (f y : Moduli (Option L)) ∈ (fibreCoordChart hL.out t).source :=
+    eventually_mem_fibreCoordChart_source_of_continuousWithinAt hL.out t
+      (mem_fibreCoordChart_curveSmoothLocusTriple_source (f x)) hp hc
   have hchart : ∀ᶠ y in 𝓝[s] x, fibreCoordChart hL.out t (f y) =
       (B y, OnePoint.affineChart (g y)) := by
     filter_upwards [hpB, hfg] with y hy1 hy2

@@ -8,6 +8,8 @@ module
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
+import SymplecticGeometry.Topology.Sheaves.Restrict.Basic
 
 /-!
 # Restricting the sheaf of locally constant functions to an open subset
@@ -54,7 +56,8 @@ variable {X : TopCat.{v}} {k : Type u} [Ring k] {M : Type w} [AddCommGroup M] [M
 private def restrictObjEquiv (V : (Opens U)ᵒᵖ) :
     (U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.obj V ≃ₗ[k]
       (locallyConstantModuleCatSheaf (TopCat.of U) k M).presheaf.obj V :=
-  (locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))).symm ≪≫ₗ
+  (locallyConstantModuleCatSheafObjEquiv X k M
+      (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop))).symm ≪≫ₗ
     LocallyConstant.congrLeftₗ k (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm ≪≫ₗ
     locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V
 
@@ -62,14 +65,15 @@ private theorem restrictObjEquiv_apply (V : (Opens U)ᵒᵖ)
     (t : (U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.obj V) :
     restrictObjEquiv V t = locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V
       (((locallyConstantModuleCatSheafObjEquiv X k M
-        (op (U.isOpenEmbedding.functor.obj V.unop))).symm t).comap
+        (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop))).symm t).comap
           (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).toContinuousMap) :=
   (rfl)
 
 private theorem restrictObjEquiv_symm_apply (V : (Opens U)ᵒᵖ)
     (t : (locallyConstantModuleCatSheaf (TopCat.of U) k M).presheaf.obj V) :
     (restrictObjEquiv V).symm t =
-      locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))
+      locallyConstantModuleCatSheafObjEquiv X k M
+          (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop))
         (((locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V).symm t).comap
           (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap) :=
   (rfl)
@@ -78,10 +82,13 @@ private theorem restrictObjEquiv_naturality {V W : (Opens U)ᵒᵖ} (i : V ⟶ W
     (t : (U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.obj V) :
     restrictObjEquiv W ((U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.map i t) =
       (locallyConstantModuleCatSheaf (TopCat.of U) k M).presheaf.map i (restrictObjEquiv V t) := by
-  rw [restrictObjEquiv_apply, restrictObjEquiv_apply, locallyConstantModuleCatSheaf_map_objEquiv]
-  -- `Opens.sheafRestrict` states its maps on a type that `rw` cannot match up to instances
-  erw [Opens.sheafRestrict_obj_obj_map,
-    locallyConstantModuleCatSheafObjEquiv_symm_map (U.isOpenEmbedding.functor.op.map i) t]
+  -- read the restriction map of `U.sheafRestrict.obj _` as one of the sheaf on `X`, through the
+  -- `eqToHom`s of `Opens.sheafRestrict_obj_obj_obj'`, which act on sections as identities
+  rw [restrictObjEquiv_apply, restrictObjEquiv_apply, locallyConstantModuleCatSheaf_map_objEquiv,
+    ← U.eqToHom_sheafRestrict_obj_obj_obj'_apply _ W.unop
+      ((U.sheafRestrict.obj (locallyConstantModuleCatSheaf X k M)).obj.map i t),
+    ← i.op_unop, Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply,
+    locallyConstantModuleCatSheafObjEquiv_symm_map, Opens.eqToHom_sheafRestrict_obj_obj_obj'_apply]
   exact congrArg _ (LocallyConstant.ext fun _ ↦ rfl)
 
 variable (X k M U) in
@@ -113,10 +120,10 @@ private theorem restrictIso_inv_hom_app (V : (Opens U)ᵒᵖ)
 section of a locally constant function `f` on the image of `V` in `X` to the section of `f`
 composed with the homeomorphism from `V` onto its image. -/
 theorem locallyConstantModuleCatSheafRestrictIso_hom_hom_app_objEquiv (V : (Opens U)ᵒᵖ)
-    (f : LocallyConstant (U.isOpenEmbedding.functor.obj V.unop) M) :
+    (f : LocallyConstant (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop) M) :
     (locallyConstantModuleCatSheafRestrictIso X k M U).hom.hom.app V
-        (locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))
-          f) =
+        (locallyConstantModuleCatSheafObjEquiv X k M
+          (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop)) f) =
       locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V
         (f.comap (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).toContinuousMap) :=
   (restrictIso_hom_hom_app V _).trans <| (restrictObjEquiv_apply V _).trans <|
@@ -133,7 +140,7 @@ theorem locallyConstantModuleCatSheafObjEquiv_symm_restrictIso_hom_hom_app (V : 
     (locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V).symm
         ((locallyConstantModuleCatSheafRestrictIso X k M U).hom.hom.app V t) =
       ((locallyConstantModuleCatSheafObjEquiv X k M
-          (op (U.isOpenEmbedding.functor.obj V.unop))).symm t).comap
+          (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop))).symm t).comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).toContinuousMap :=
   (congrArg _ ((restrictIso_hom_hom_app V t).trans (restrictObjEquiv_apply V t))).trans
     (LinearEquiv.symm_apply_apply _ _)
@@ -145,11 +152,12 @@ theorem locallyConstantModuleCatSheafRestrictIso_inv_hom_app_objEquiv (V : (Open
     (g : LocallyConstant V.unop M) :
     (locallyConstantModuleCatSheafRestrictIso X k M U).inv.hom.app V
         (locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V g) =
-      locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))
+      locallyConstantModuleCatSheafObjEquiv X k M
+          (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop))
         (g.comap (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap) :=
   (restrictIso_inv_hom_app V _).trans <| (restrictObjEquiv_symm_apply V _).trans <|
     congrArg (fun g ↦ locallyConstantModuleCatSheafObjEquiv X k M
-      (op (U.isOpenEmbedding.functor.obj V.unop)) (LocallyConstant.comap
+      (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop)) (LocallyConstant.comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap g))
       (LinearEquiv.symm_apply_apply _ g)
 
@@ -158,7 +166,8 @@ theorem locallyConstantModuleCatSheafRestrictIso_inv_hom_app_objEquiv (V : (Open
 homeomorphism from `V` onto its image in `X`. -/
 theorem locallyConstantModuleCatSheafObjEquiv_symm_restrictIso_inv_hom_app (V : (Opens U)ᵒᵖ)
     (t : (locallyConstantModuleCatSheaf (TopCat.of U) k M).presheaf.obj V) :
-    (locallyConstantModuleCatSheafObjEquiv X k M (op (U.isOpenEmbedding.functor.obj V.unop))).symm
+    (locallyConstantModuleCatSheafObjEquiv X k M
+          (op (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj V.unop))).symm
         ((locallyConstantModuleCatSheafRestrictIso X k M U).inv.hom.app V t) =
       ((locallyConstantModuleCatSheafObjEquiv (TopCat.of U) k M V).symm t).comap
         (IsEmbedding.subtypeVal.homeomorphImage (V.unop : Set U)).symm.toContinuousMap :=
