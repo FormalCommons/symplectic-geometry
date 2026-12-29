@@ -22,9 +22,9 @@ scaling its second row by `c` multiplies its determinant by `c` (`Matrix.det_of_
 case of Tau Ceti's `Matrix.det_of_smul_smul` that leaves the first row as it is).
 Over a ring without zero divisors, a vector `w` that is dependent on each of two independent vectors
 `u` and `v` is zero (`Matrix.eq_zero_of_det_ne_zero_of_det_eq_zero`). In the plane,
-`det (w, u) • v = det (w, v) • u - det (u, v) • w` (`Matrix.det_of_smul_eq_det_of_smul_sub`), so a
-matrix that kills `u` kills every `v` dependent on `u` when some `w` is independent of `u`
-(`Matrix.mulVec_eq_zero_of_det_eq_zero`).
+`det (w, u) • v = det (w, v) • u - det (u, v) • w` (`Matrix.det_of_smul_eq_det_of_smul_sub`), so
+over a ring without zero divisors a matrix that kills a nonzero `u` kills every `v` dependent on
+`u` (`Matrix.mulVec_eq_zero_of_det_eq_zero`).
 -/
 
 public section
@@ -79,11 +79,16 @@ theorem det_of_smul_eq_det_of_smul_sub (w : Fin 2 → R) :
   ext i
   fin_cases i <;> simp [det_fin_two] <;> ring
 
-/-- Over a ring without zero divisors, if `u` and `v` are dependent and `w` and `u` are
-independent, a matrix `A` that sends `u` to `0` sends `v` to `0`. -/
+/-- Over a ring without zero divisors, if `u` is nonzero and `v` depends on `u`, a matrix `A`
+that sends `u` to `0` sends `v` to `0`. -/
 theorem mulVec_eq_zero_of_det_eq_zero [NoZeroDivisors R] {A : Matrix (Fin 2) (Fin 2) R}
-    {w : Fin 2 → R} (huv : (of ![u, v]).det = 0) (hwu : (of ![w, u]).det ≠ 0)
-    (hu : A *ᵥ u = 0) : A *ᵥ v = 0 := by
+    (huv : (of ![u, v]).det = 0) (hu0 : u ≠ 0) (hu : A *ᵥ u = 0) : A *ᵥ v = 0 := by
+  -- Some coordinate vector `w` is independent of `u`.
+  obtain ⟨w, hwu⟩ : ∃ w : Fin 2 → R, (of ![w, u]).det ≠ 0 := by
+    by_cases h0 : u 0 = 0
+    · have h1 : u 1 ≠ 0 := fun h1 ↦ hu0 (funext fun i ↦ by fin_cases i <;> simp [h0, h1])
+      exact ⟨![1, 0], by simpa [det_fin_two] using h1⟩
+    · exact ⟨![0, 1], by simpa [det_fin_two] using h0⟩
   have h := congrArg (A *ᵥ ·) (det_of_smul_eq_det_of_smul_sub (u := u) (v := v) w)
   simp only [huv, zero_smul, sub_zero, mulVec_smul, hu, smul_zero] at h
   exact (smul_eq_zero.1 h).resolve_left hwu
