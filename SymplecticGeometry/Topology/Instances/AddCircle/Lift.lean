@@ -18,6 +18,7 @@ its images under `AddCircle.equivIco p (t₀ - p / 2)`, which is continuous off 
 ## Main results
 
 * `AddCircle.exists_coe_eq_tendsto_of_tendsto`: such lifts exist, along any filter.
+* `AddCircle.eventuallyEq_of_coe_eq_of_tendsto`: two such lifts eventually agree.
 -/
 
 public section
@@ -48,6 +49,16 @@ theorem exists_coe_eq_tendsto_of_tendsto {α : Type*} {l : Filter α} {t : α �
   have h :=
     (continuous_subtypeVal.continuousAt.comp (continuousAt_equivIco p a hne)).tendsto.comp ht
   rwa [Function.comp_apply, equivIco_coe_of_mem hmem] at h
+
+/-- **Lifts that tend to the same point eventually agree.** Two families `t`, `t'` in `𝕜` with the
+same classes in `AddCircle p` that tend to the same `t₀` along `l` are eventually equal. -/
+theorem eventuallyEq_of_coe_eq_of_tendsto {α : Type*} {l : Filter α} {t t' : α → 𝕜} {t₀ : 𝕜}
+    (h : ∀ i, (t i : AddCircle p) = t' i) (ht : Tendsto t l (𝓝 t₀))
+    (ht' : Tendsto t' l (𝓝 t₀)) : t =ᶠ[l] t' := by
+  have hp : 0 < p := Fact.out
+  have hI : Ico (t₀ - p / 2) (t₀ - p / 2 + p) ∈ 𝓝 t₀ := Ico_mem_nhds (by linarith) (by linarith)
+  filter_upwards [ht hI, ht' hI] with i hi hi'
+  exact (coe_eq_coe_iff_of_mem_Ico hi hi').1 (h i)
 
 end AddCircle
 
