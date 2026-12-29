@@ -32,8 +32,6 @@ map that `f` itself induces on local homology.
 * `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation_eq_orientationSign_smul`
   says that a map with invertible derivative carries a local orientation to its orientation sign
   times a local orientation.
-* `TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`: orientation-preserving
-  maps carry local orientations to local orientations.
 * `TauCeti.Manifold.Orientation.comap_changeModel_toHomologicalOrientation`,
   `TauCeti.Manifold.Orientation.comap_toHomologicalOrientation`: along an orientation-preserving
   open embedding, the homological orientation of a smooth orientation pulls back to that of the
@@ -149,18 +147,6 @@ theorem localHomologyMap_toHomologicalOrientation_eq_orientationSign_smul (f : C
   (HomologicalOrientation.localIndex_eq_iff_of_preimage_subset _ _ hF f rfl hfx).1
     (localIndex_toHomologicalOrientation hE hF o o' f hf)
 
-/-- **Orientation-preserving maps carry local orientations to local orientations.** Let
-`f : M → N` be continuous and preserve the orientations `o` and `o'` at `x`, the only point of
-its fibre through `x`. Then the map of local homology `Hₙ₊₁(M, M ∖ {x}) ⟶ Hₙ₊₁(N, N ∖ {f x})`
-induced by `f` carries the local orientation of `o` at `x` to that of `o'` at `f x`. -/
-theorem localHomologyMap_toHomologicalOrientation (f : C(M, N)) {x : M}
-    (hfx : f ⁻¹' {f x} ⊆ {x}) (hf : IsOrientationPreservingAt o o' f x) :
-    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) f hfx (n + 1)
-        (o.toHomologicalOrientation hE x).val =
-      (o'.toHomologicalOrientation hF (f x)).val := by
-  rw [localHomologyMap_toHomologicalOrientation_eq_orientationSign_smul hE hF f hfx
-    hf.isInvertible_mfderiv, orientationSign_of_isOrientationPreservingAt hf, one_smul]
-
 end LocalHomologyMap
 
 section ComapChangeModel
@@ -190,7 +176,8 @@ theorem comap_changeModel_toHomologicalOrientation {o : Manifold.Orientation I M
     HomologicalOrientation.changeModel_apply]
   apply Subtype.ext
   rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv, localHomologyIsoOfIsOpenEmbedding_hom]
-  exact (localHomologyMap_toHomologicalOrientation hE hF ⟨j, hj.continuous⟩ _ (hjo x)).symm
+  exact (localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt hE hF _ _
+    ⟨j, hj.continuous⟩ rfl _ (hjo x)).symm
 
 end ComapChangeModel
 

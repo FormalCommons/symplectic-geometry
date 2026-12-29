@@ -12,7 +12,7 @@ public import SymplecticGeometry.Geometry.Diffeomorphism.Sphere.ComplexStructure
 public import SymplecticGeometry.Geometry.Manifold.Algebra.SMul
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.Geometry.Manifold.Complex.Integrable
-import SymplecticGeometry.Geometry.Manifold.Complex.Pullback
+import TauCeti.Geometry.Manifold.Complex.Diffeomorph
 import TauCeti.Geometry.Manifold.Instances.OnePoint.BiholomorphismGroup
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 import TauCeti.Geometry.Manifold.Complex.Analytic
@@ -71,7 +71,7 @@ as a topological group, and deformation retracts it onto the rotations.
   `OnePoint.smul_mem_diffeomorphStabilizer_smul_fubiniStudyForm`.
 
 A diffeomorphism with `φ^* i = i` and its inverse are holomorphic
-(`TauCeti.SmoothAlmostComplexStructure.pullback_ofComplexManifold_eq_iff`), so `φ` is a
+(Tau Ceti's `Diffeomorph.pullback_ofComplexManifold_eq_iff`), so `φ` is a
 biholomorphism of the Riemann sphere, and so `x ↦ g • x` for some `g` in `PSL(2, ℂ)`
 (the inverse of Tau Ceti's `OnePoint.pslContinuousMulEquivDiffeomorph`, by
 `OnePoint.pslContinuousMulEquivDiffeomorph_symm_smul`).
@@ -169,15 +169,16 @@ theorem pullback_ofComplexManifold_onePoint_eq_self_iff
   · -- `φ` is a biholomorphism of the Riemann sphere, hence a Möbius transformation.
     let f : OnePoint ℂ ≃ₘ^1⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ :=
       { toEquiv := φ.toEquiv
-        contMDiff_toFun := ((pullback_ofComplexManifold_eq_iff φ).1 h).contMDiff
-        contMDiff_invFun := (mdifferentiable_symm_of_pullback_eq φ h).contMDiff }
+        contMDiff_toFun := ((Diffeomorph.pullback_ofComplexManifold_eq_iff φ).1 h).contMDiff
+        contMDiff_invFun := ((Diffeomorph.pullback_ofComplexManifold_eq_iff φ.symm).1
+          (pullback_symm_eq_of_pullback_eq h)).contMDiff }
     have hf : ⇑f = ⇑φ := by rw [← f.coe_toEquiv, ← φ.coe_toEquiv]
     refine ⟨(OnePoint.pslContinuousMulEquivDiffeomorph one_ne_zero).symm f,
       Diffeomorph.ext fun x ↦ ?_⟩
     rw [mobiusHom_apply, OnePoint.pslContinuousMulEquivDiffeomorph_symm_smul, hf]
   · -- A Möbius transformation is holomorphic.
     rintro ⟨g, rfl⟩
-    rw [pullback_ofComplexManifold_eq_iff, coe_mobiusHom]
+    rw [Diffeomorph.pullback_ofComplexManifold_eq_iff, coe_mobiusHom]
     exact (contMDiff_const_smul (I := 𝓘(ℂ)) (n := 1) g).mdifferentiable one_ne_zero
 
 /-- The Möbius group of the sphere is the image of `PSL(2, ℂ)`. -/

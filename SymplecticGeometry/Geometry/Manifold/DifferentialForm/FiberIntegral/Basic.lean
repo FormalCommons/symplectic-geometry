@@ -14,6 +14,7 @@ import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Basic
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.ChangeOfVariables
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Opens
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 
 /-!
 # The fibre integral of a fibration with an atlas
@@ -271,7 +272,7 @@ theorem fiberIntegrand_apply_of_lift [FiniteDimensional ℝ E']
   -- The derivative of the fibre inclusion is that of `e⁻¹` on vertical vectors.
   have hι (u : TangentSpace J y) :
       mfderiv J IM (fun y ↦ e.toOpenPartialHomeomorph.symm (b, y)) y u = D (0, u) :=
-    (hsymm.mfderiv_apply_zero_mk u).symm
+    (hsymm.mfderiv_apply_inr_eq_of_eventuallyEq .rfl u).symm
   -- The vertical space at `e⁻¹ (b, y)` has dimension at most `m`.
   let V : Submodule ℝ (TangentSpace IM (e.toOpenPartialHomeomorph.symm (b, y))) :=
     (mfderiv J IM (fun y ↦ e.toOpenPartialHomeomorph.symm (b, y)) y).range
@@ -317,7 +318,7 @@ theorem fiberIntegrand_degree_zero
   rw [Fin.append_right, comp_apply,
     show Fin.cast (zero_add m) (Fin.natAdd 0 j) = j from Fin.ext (by simp),
     Manifold.tangentSpaceProdEquiv_symm_apply]
-  exact hsymm.mfderiv_apply_zero_mk (w j)
+  exact hsymm.mfderiv_apply_inr_eq_of_eventuallyEq .rfl (w j)
 
 variable {E₁ H₁ EM₁ HM₁ B₁ M₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace ℝ E₁]
   [TopologicalSpace H₁] {I₁ : ModelWithCorners ℝ E₁ H₁} [TopologicalSpace B₁]

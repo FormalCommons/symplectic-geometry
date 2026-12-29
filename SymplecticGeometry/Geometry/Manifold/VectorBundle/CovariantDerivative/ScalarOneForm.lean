@@ -83,7 +83,7 @@ theorem curvatureOperator_eq_mextDeriv_smul_of_eventually_eq_smul
   -- The coefficients `θ(Z)` are differentiable at `x`.
   have hf {Z : Π y : M, TangentSpace I y} (hZ : MDiffAt (T% Z) x) :
       MDifferentiableAt I 𝓘(ℝ) (fun y ↦ θ y ![Z y]) x :=
-    RoughForm.mdifferentiableAt_apply_one hθ hZ
+    RoughForm.IsMDifferentiableAt.apply_one hθ hZ
   -- Near `x`, `∇ σ` along `Z` is the section `θ(Z) • J σ`.
   have hloc (Z : Π y : M, TangentSpace I y) :
       ∀ᶠ y in 𝓝 x, cov σ y (Z y) = ((fun y ↦ θ y ![Z y]) • fun y ↦ J y (σ y)) y :=
