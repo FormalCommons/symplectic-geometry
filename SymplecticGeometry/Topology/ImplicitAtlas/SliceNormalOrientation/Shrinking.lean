@@ -17,7 +17,7 @@ Write `C' = 𝒜'.regLocusSlice h` and `C = 𝒜.regLocusSlice h` for the slices
 `J` over those at `I`, and `g = S.toThickeningMap.regLocusSliceMap h : C' → C` for the open
 embedding between them
 (`TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regLocusSliceMap`, applied to
-`TauCeti.ImplicitAtlas.Core.Shrinking.isOpenEmbedding_toThickeningMap`).
+`TauCeti.ImplicitAtlas.Core.Shrinking.isOpenEmbedding_thickeningMap`).
 
 `pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationIso` says that the
 slice comparison `regLocusSliceNormalOrientationIso` commutes with the shrinking: `g^*` of the
@@ -140,7 +140,6 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
     (S.isOpenEmbedding_regLocusMap J).isLocalHomeomorph
     (fun y ↦ by
       simp only [ImplicitAtlas.Core.ThickeningMap.coe_regLocusMap_apply,
-        ImplicitAtlas.Core.Shrinking.toThickeningMap_thickeningMap,
         ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap])
     (S.toThickeningMap.regLocusSlice_subset_preimage_regLocusSlice h)
     (S.toThickeningMap.isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph

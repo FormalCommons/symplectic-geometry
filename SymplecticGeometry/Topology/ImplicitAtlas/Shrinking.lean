@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Defs
 public import TauCeti.Topology.ImplicitAtlas.Shrinking
 import SymplecticGeometry.Topology.Maps.Embedding
 
@@ -29,11 +30,13 @@ forces `U'_IJ = U_IJ ∩ O_I`, and `TauCeti.ImplicitAtlas.restrictRegLocus` keep
 The structure is modelled on Tau Ceti's isomorphisms of atlases,
 `TauCeti.ImplicitAtlas.Core.Iso`, with open embeddings in place of homeomorphisms, the identity
 on groups and obstruction spaces, and an inclusion of regular loci in place of their equality.
-The proofs of `TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`,
-`TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset` and
-`TauCeti.ImplicitAtlas.Core.Shrinking.trans` adapt those of Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.Iso.thickeningHomeomorph_mem_kuranishiZeroSet_iff`,
-`TauCeti.ImplicitAtlas.Core.Iso.footprint_subset` and `TauCeti.ImplicitAtlas.Core.Iso.trans`.
+The proof of `TauCeti.ImplicitAtlas.Core.Shrinking.trans` adapts that of Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.Iso.trans`. A shrinking is a map of thickenings over the identity of
+`X` (`TauCeti.ImplicitAtlas.Core.ThickeningMap`, which the structure extends), so the facts that
+hold for every such map, such as
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff` and
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint` (the regular footprints of `𝒜'` lie
+in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.toThickeningMap`.
 
 ## Main definitions
 
@@ -51,12 +54,8 @@ The proofs of `TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZ
 
 ## Main results
 
-* `TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`: `ι_J` carries
-  the zero sets `Z'_IJ` into `Z_IJ`, and `Z'_IJ = ι_J⁻¹(Z_IJ)`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`:
   `s_(J ∖ I) ∘ ι_J = s'_(J ∖ I)`.
-* `TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset`: the regular footprints of `𝒜'` lie in
-  those of `𝒜`.
 
 ## References
 
@@ -85,48 +84,31 @@ variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
 isotropy groups and obstruction spaces: open embeddings `ι_I : X'_I → X_I` of the thickenings,
 equivariant for `Γ_I` and over the identity of `X` at `I = ∅`, with `s_α ∘ ι_I = s'_α`,
 `X'^reg_I ⊆ ι_I⁻¹(X_I^reg)`, and `ι_I ∘ ψ'_IJ = ψ_IJ ∘ ι_J` on the zero set `Z'_IJ`, which `ι_J`
-carries into `Z_IJ` (`TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`).
+carries into `Z_IJ`
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff`).
+That is, a map of thickenings over the identity of `X` whose maps are open embeddings, and the
+structure extends `TauCeti.ImplicitAtlas.Core.ThickeningMap`.
 
 Milestone: *Properties of the virtual fundamental class* (`F4776`, `R7AS3@1`), the shrinkings of
 its second property. -/
 @[ext]
 structure Shrinking (𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X)
-    (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) where
-  /-- The open embedding `ι_I : X'_I → X_I` of the thickenings. -/
-  thickeningMap (I : Finset A) : T' I → T I
+    (𝒜 : ImplicitAtlas.Core Γ E ρ T act X) extends 𝒜'.ThickeningMap (ContinuousMap.id X) 𝒜 where
+  continuous_thickeningMap I := (isOpenEmbedding_thickeningMap I).continuous
+  /-- Each map `ι_I : X'_I → X_I` of the thickenings is an open embedding. -/
   isOpenEmbedding_thickeningMap (I : Finset A) : IsOpenEmbedding (thickeningMap I)
-  /-- `ι_I` is `Γ_I`-equivariant. -/
-  thickeningMap_act (I : Finset A) (g : (α : I) → Γ α) (x : T' I) :
-    thickeningMap I (act' I g x) = act I g (thickeningMap I x)
-  /-- `ι_∅` lies over the identity of `X`. -/
-  baseHomeomorph_thickeningMap (x : T' ∅) :
-    𝒜.baseHomeomorph (thickeningMap ∅ x) = 𝒜'.baseHomeomorph x
-  /-- `s_α ∘ ι_I = s'_α`. -/
-  kuranishi_thickeningMap (I : Finset A) (α : I) (x : T' I) :
-    𝒜.kuranishi I α (thickeningMap I x) = 𝒜'.kuranishi I α x
-  /-- `ι_I` carries the regular locus `X'^reg_I` into `X_I^reg`. -/
-  regLocus_subset_preimage_regLocus (I : Finset A) :
-    𝒜'.regLocus I ⊆ thickeningMap I ⁻¹' 𝒜.regLocus I
-  /-- `ι_I ∘ ψ'_IJ = ψ_IJ ∘ ι_J` on the zero set `Z'_IJ`. -/
-  thickeningMap_footprintMap ⦃I J : Finset A⦄ (h : I ⊆ J)
-    (x : kuranishiZeroSet 𝒜'.kuranishi I J)
-    (hx : thickeningMap J x ∈ kuranishiZeroSet 𝒜.kuranishi I J) :
-    thickeningMap I (𝒜'.footprintMap h x) = 𝒜.footprintMap h ⟨thickeningMap J x, hx⟩
 
 namespace Shrinking
-
-attribute [simp] thickeningMap_act baseHomeomorph_thickeningMap kuranishi_thickeningMap
 
 variable {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core Γ E ρ T' act' X}
   {𝒜'' : ImplicitAtlas.Core Γ E ρ T'' act'' X}
 
-/-- A shrinking carries the zero set `Z'_IJ` of `𝒜'` into the zero set `Z_IJ` of `𝒜`, and
-`Z'_IJ = ι_J⁻¹(Z_IJ)`. -/
-theorem thickeningMap_mem_kuranishiZeroSet_iff (S : 𝒜'.Shrinking 𝒜) {I J : Finset A}
-    {x : T' J} :
-    S.thickeningMap J x ∈ kuranishiZeroSet 𝒜.kuranishi I J ↔
-      x ∈ kuranishiZeroSet 𝒜'.kuranishi I J := by
-  simp only [mem_kuranishiZeroSet, S.kuranishi_thickeningMap]
+/-- `ι_∅` lies over the identity of `X`: the field
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.baseHomeomorph_thickeningMap` without
+`ContinuousMap.id`. -/
+theorem baseHomeomorph_thickeningMap' (S : 𝒜'.Shrinking 𝒜) (x : T' ∅) :
+    𝒜.baseHomeomorph (S.thickeningMap ∅ x) = 𝒜'.baseHomeomorph x :=
+  S.toThickeningMap.baseHomeomorph_thickeningMap x
 
 /-- The extra obstruction `s_(J ∖ I)` of `𝒜` composed with `ι_J` is that of `𝒜'`:
 `s_(J ∖ I) ∘ ι_J = s'_(J ∖ I)`. -/
@@ -135,16 +117,6 @@ theorem kuranishiSdiff_thickeningMap (S : 𝒜'.Shrinking 𝒜) (I : Finset A) {
     (x : T' J) :
     kuranishiSdiff 𝒜.kuranishi I J (S.thickeningMap J x) = kuranishiSdiff 𝒜'.kuranishi I J x :=
   funext fun _ ↦ by simp only [kuranishiSdiff_apply, S.kuranishi_thickeningMap]
-
-/-- `ι_I ∘ ψ'_IJ = ψ_IJ ∘ ι_J`, with the domain of `ψ_IJ` supplied by
-`TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`. -/
-@[simp]
-theorem thickeningMap_footprintMap_mk (S : 𝒜'.Shrinking 𝒜) {I J : Finset A} (h : I ⊆ J)
-    (x : kuranishiZeroSet 𝒜'.kuranishi I J) :
-    S.thickeningMap I (𝒜'.footprintMap h x) =
-      𝒜.footprintMap h
-        ⟨S.thickeningMap J x, S.thickeningMap_mem_kuranishiZeroSet_iff.2 x.property⟩ :=
-  S.thickeningMap_footprintMap h x _
 
 /-- `ι_I` carries the image `U'_IJ` of `ψ'_IJ` into the image `U_IJ` of `ψ_IJ`. -/
 theorem image_range_footprintMap_subset (S : 𝒜'.Shrinking 𝒜) {I J : Finset A} (h : I ⊆ J) :
@@ -156,16 +128,6 @@ theorem image_range_footprintMap_subset (S : 𝒜'.Shrinking 𝒜) {I J : Finset
 theorem isOpen_image_range_footprintMap (S : 𝒜'.Shrinking 𝒜) {I J : Finset A} (h : I ⊆ J) :
     IsOpen (S.thickeningMap I '' range (𝒜'.footprintMap h)) :=
   (S.isOpenEmbedding_thickeningMap I).isOpenMap _ (𝒜'.isOpen_range_footprintMap h)
-
-/-- **The regular footprints of a shrinking lie in those of the atlas**: `V'_I ⊆ V_I ⊆ X`. -/
-theorem footprint_subset (S : 𝒜'.Shrinking 𝒜) (I : Finset A) :
-    𝒜'.footprint I ⊆ 𝒜.footprint I := by
-  intro y hy
-  obtain ⟨x, hx, rfl⟩ := 𝒜'.mem_footprint.1 hy
-  refine 𝒜.mem_footprint.2
-    ⟨⟨S.thickeningMap I x, S.thickeningMap_mem_kuranishiZeroSet_iff.2 x.property⟩,
-    S.regLocus_subset_preimage_regLocus I hx, ?_⟩
-  rw [← S.thickeningMap_footprintMap_mk, S.baseHomeomorph_thickeningMap]
 
 variable (𝒜) in
 /-- The identity shrinking of an implicit atlas. -/
@@ -191,8 +153,8 @@ def trans (S : 𝒜''.Shrinking 𝒜') (S' : 𝒜'.Shrinking 𝒜) : 𝒜''.Shri
   thickeningMap_act I g x := by
     simp only [Function.comp_apply, S.thickeningMap_act, S'.thickeningMap_act]
   baseHomeomorph_thickeningMap x := by
-    simp only [Function.comp_apply, S'.baseHomeomorph_thickeningMap,
-      S.baseHomeomorph_thickeningMap]
+    simp only [Function.comp_apply, S'.baseHomeomorph_thickeningMap',
+      S.baseHomeomorph_thickeningMap', ContinuousMap.id_apply]
   kuranishi_thickeningMap I α x := by
     simp only [Function.comp_apply, S'.kuranishi_thickeningMap, S.kuranishi_thickeningMap]
   regLocus_subset_preimage_regLocus I x hx :=
@@ -257,7 +219,8 @@ def restrictRegLocus (hR : 𝒜.IsRegLocusShrinking R) : (𝒜.restrictRegLocus 
   thickeningMap _ := id
   isOpenEmbedding_thickeningMap _ := .id
   thickeningMap_act _ _ _ := rfl
-  baseHomeomorph_thickeningMap _ := by rw [baseHomeomorph_restrictRegLocus, id_eq]
+  baseHomeomorph_thickeningMap _ := by
+    rw [baseHomeomorph_restrictRegLocus, id_eq, ContinuousMap.id_apply]
   kuranishi_thickeningMap _ _ _ := by rw [kuranishi_restrictRegLocus, id_eq]
   regLocus_subset_preimage_regLocus I := by
     rw [regLocus_restrictRegLocus, preimage_id]
@@ -381,7 +344,8 @@ noncomputable def boundaryAtlas (S : 𝒜'.Shrinking 𝒜) :
   thickeningMap_act I g x := Subtype.ext <| by
     simp only [coe_restrictAct_apply, S.thickeningMap_act]
   baseHomeomorph_thickeningMap x := Subtype.ext <| by
-    simp only [coe_baseHomeomorph_boundaryAtlas, S.baseHomeomorph_thickeningMap]
+    simp only [coe_baseHomeomorph_boundaryAtlas, S.baseHomeomorph_thickeningMap',
+      ContinuousMap.id_apply]
   kuranishi_thickeningMap I α x := by
     simp only [kuranishi_boundaryAtlas, S.kuranishi_thickeningMap]
   regLocus_subset_preimage_regLocus I x hx := by

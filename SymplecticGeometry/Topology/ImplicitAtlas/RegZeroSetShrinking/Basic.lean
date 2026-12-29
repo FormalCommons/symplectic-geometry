@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap
+public import SymplecticGeometry.Topology.ImplicitAtlas.Shrinking
+public import SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Basic
 
 /-!
 # The regular loci and regular zero sets of a shrinking
@@ -17,7 +18,7 @@ over the identity of `X` (`TauCeti.ImplicitAtlas.Core.Shrinking.toThickeningMap`
 of the regular loci `X'_I^reg → X_I^reg`, of the regular zero sets `Z'_I → Z_I` and, for `I ⊆ J`,
 of the slices over the regular loci at `I`, together with their equivariance, membership and
 `TopCat` squares, are those of `S.toThickeningMap`
-(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap`): `S.toThickeningMap.regLocusMap`,
+(`SymplecticGeometry.Topology.ImplicitAtlas.ThickeningMap.Basic`): `S.toThickeningMap.regLocusMap`,
 `S.toThickeningMap.regZeroSetMap`, `S.toThickeningMap.regLocusSliceMap` and
 `S.toThickeningMap.regZeroSetSliceMap`.
 
@@ -28,7 +29,7 @@ sets and of the slices are open embeddings too: apply
 `TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regZeroSetMap`,
 `TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regLocusSliceMap` or
 `TauCeti.ImplicitAtlas.Core.ThickeningMap.isOpenEmbedding_regZeroSetSliceMap` to
-`S.isOpenEmbedding_toThickeningMap`.
+`S.isOpenEmbedding_thickeningMap`.
 
 ## References
 
@@ -57,7 +58,7 @@ variable {A : Type*} [DecidableEq A] {X : Type*} [TopologicalSpace X]
 /-- The map `X'_I^reg → X_I^reg` of a shrinking is an open embedding. -/
 theorem isOpenEmbedding_regLocusMap (I : Finset A) :
     IsOpenEmbedding (S.toThickeningMap.regLocusMap I) :=
-  S.toThickeningMap.isOpenEmbedding_regLocusMap (S.isOpenEmbedding_toThickeningMap I)
+  S.toThickeningMap.isOpenEmbedding_regLocusMap (S.isOpenEmbedding_thickeningMap I)
 
 end TauCeti.ImplicitAtlas.Core.Shrinking
 
