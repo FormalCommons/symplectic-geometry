@@ -199,6 +199,14 @@ def prodCellRightCommBaseIso :
   PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle) ≫
     PLCell.prodRightComm (X.base.prod X'.base) P PLCell.circle
 
+/-- `prodCellRightCommBaseIso` unfolded: the interchange `PLCell.prodRightComm` of the bases
+times the identity of the circle, then the interchange of `P` with the circle factor. -/
+theorem prodCellRightCommBaseIso_def :
+    prodCellRightCommBaseIso X X' P =
+      PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle) ≫
+        PLCell.prodRightComm (X.base.prod X'.base) P PLCell.circle :=
+  (rfl)
+
 @[simp]
 theorem prodCellRightCommBaseIso_apply (p : ((X.base.prod P).prod X'.base).prod PLCell.circle) :
     prodCellRightCommBaseIso X X' P p = (((p.1.1.1, p.1.2), p.2), p.1.1.2) := by
@@ -283,8 +291,7 @@ theorem orientationEquiv_prodCellAssocBaseIso_orientationProd_tmul (s : X.base.I
         (X.base.prod (X'.base.prod P)).orientationProd PLCell.circle (s, (s', t)) r
           (X.base.orientationProd (X'.base.prod P) s (s', t)
             (z ⊗ₜ X'.base.orientationProd P s' t (z' ⊗ₜ v)) ⊗ₜ w) := by
-  have hc : PLCell.Iso.idxIso (𝟙 PLCell.circle) r = r := by
-    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  have hc := PLCell.id_idxIso_apply PLCell.circle r
   have h₂ : (PLCell.Iso.prod (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle)).idxIso
       ((((s, s'), t) : ((X.base.prod X'.base).prod P).Idx), r) = ((s, (s', t)), r) :=
     (PLCell.Iso.prod_idxIso_apply_mk (PLCell.prodAssoc X.base X'.base P) (𝟙 PLCell.circle)
@@ -322,21 +329,15 @@ theorem orientationEquiv_prodCellRightCommBaseIso_orientationProd_tmul (s : X.ba
         ((X.base.prod X'.base).prod PLCell.circle).orientationProd P ((s, s'), r) t
           ((X.base.prod X'.base).orientationProd PLCell.circle (s, s') r
             (X.base.orientationProd X'.base s s' (z ⊗ₜ z') ⊗ₜ w) ⊗ₜ v) := by
-  have hc : PLCell.Iso.idxIso (𝟙 PLCell.circle) r = r := by
-    rw [PLCell.id_idxIso, OrderIso.refl_apply]
+  have hc := PLCell.id_idxIso_apply PLCell.circle r
   have h₁ : (PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle)).idxIso
       ((((s, t), s') : ((X.base.prod P).prod X'.base).Idx), r) =
         (((((s, s') : (X.base.prod X'.base).Idx), t) : ((X.base.prod X'.base).prod P).Idx), r) :=
     (PLCell.Iso.prod_idxIso_apply_mk (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle)
       (((s, t), s') : ((X.base.prod P).prod X'.base).Idx) r).trans
       (Prod.ext (PLCell.prodRightComm_idxIso_apply_mk s t s') hc)
-  have he : prodCellRightCommBaseIso X X' P =
-      PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle) ≫
-        PLCell.prodRightComm (X.base.prod X'.base) P PLCell.circle :=
-    -- the definition of the isomorphism of bases
-    rfl
-  rw [PLCell.Iso.orientationEquiv_congr he _
-      (by rw [← he, prodCellRightCommBaseIso_idxIso_apply_mk]),
+  rw [PLCell.Iso.orientationEquiv_congr (prodCellRightCommBaseIso_def X X' P) _
+      (by rw [← prodCellRightCommBaseIso_def, prodCellRightCommBaseIso_idxIso_apply_mk]),
     PLCell.Iso.orientationEquiv_comp
       (PLCell.Iso.prod (PLCell.prodRightComm X.base P X'.base) (𝟙 PLCell.circle))
       (PLCell.prodRightComm (X.base.prod X'.base) P PLCell.circle) h₁

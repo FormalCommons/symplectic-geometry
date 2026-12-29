@@ -5,13 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Basic
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Pushforward
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Map
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Prod.Cross
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prod.Assoc
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.CircleProdAssoc
 
 /-!
-# Associativity of the product of generators of equivariant chains
+# Associativity of the product of equivariant chains
 
 Let `Y`, `Y'` and `Y''` be circle MF-sets and `X`, `X'`, `X''` spaces with actions of `Circle`.
 A generator `g` of the equivariant chains of `Y` on `X`, a generator `g'` of those of `Y'` on `X'`
@@ -38,10 +37,28 @@ Pardon [Pardon2016, §8.7]. The proof follows that of
 `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodMFSetAssoc_prodMFSet`, the
 same statement for a circle MF-set and two MF-sets.
 
+For chains, the summand of a product of generators carries the product orientation, with the
+orientation `w` of the model circle last. The transport of orientations along the isomorphism of
+base cells of the associator, `SymplecticGeometry.CircleCell.prodAssocBaseIso`, moves the circle
+coordinate of `g × g'` past the factor of `g''` and its circle, of dimension `r + 1`
+(`SymplecticGeometry.CircleCell.orientationEquiv_prodAssocBaseIso_orientationProd_tmul`). So the
+product of equivariant chains `SymplecticGeometry.CircleMFSet.intChainsCross w` is associative in
+each tridegree, with no homotopy, after these associators and the associator of tensor products,
+up to the sign `(-1) ^ (r + 1)`; over a commutative ring `R` the same holds for
+`SymplecticGeometry.CircleMFSet.chainsCross w` by base change. These proofs follow those of
+`SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc` and
+`SymplecticGeometry.CircleMFSet.chainsCrossMFSet_assoc` in
+`CircleMFSet/Chains/ProdMFSet/Assoc.lean`.
+
 ## Main results
 
 * `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_pushforward_prodAssoc_prod`: the image of
   the iterated product of generators `(g × g') × g''` under the associators is `g × (g' × g'')`.
+* `SymplecticGeometry.CircleMFSet.orientationEquiv_prodBaseAssoc_hom_iso_orientationProd_tmul`: the
+  transport of product orientations along the isomorphisms of cells of `prodBaseAssoc`.
+* `SymplecticGeometry.CircleMFSet.intChainsCross_assoc`: associativity over `ℤ` in each tridegree,
+  with the sign `(-1) ^ (r + 1)`.
+* `SymplecticGeometry.CircleMFSet.chainsCross_assoc`: the same over a commutative ring `R`.
 
 ## References
 
@@ -107,6 +124,233 @@ theorem map_pushforward_prodAssoc_prod {p q r m k n : ℕ} (hm : p + q + 1 = m)
   exact congrArg (Prod.mk _) (Equiv.prodAssoc_apply _ _ _ _)
 
 end EquivariantFamily
+
+/-! ### Orientations along the associator -/
+
+/-- The transport of orientations along the isomorphism of cells of `prodBaseAssoc Y Y' Y''` at
+`((i, i'), i'')` sends the product orientation `(((z ⊗ z') ⊗ w) ⊗ z'') ⊗ w'` to
+`(-1) ^ (d + 1)` times `(z ⊗ ((z' ⊗ z'') ⊗ w')) ⊗ w`, where `d` is the dimension of the cell of
+`i''`. That isomorphism is `CircleCell.prodAssocBaseIso` of the circle cells of `i`, `i'` and
+`i''`. -/
+theorem orientationEquiv_prodBaseAssoc_hom_iso_orientationProd_tmul (i : Y.base.ι)
+    (i' : Y'.base.ι) (i'' : Y''.base.ι) (z : (Y.base.cell i).orientation ⊤)
+    (z' : (Y'.base.cell i').orientation ⊤) (z'' : (Y''.base.cell i'').orientation ⊤)
+    (w w' : PLCell.circle.orientation ⊤) :
+    PLCell.Iso.orientationEquiv ((prodBaseAssoc Y Y' Y'').hom.iso ((i, i'), i''))
+        (CircleCell.prodAssocBaseIso_idxIso_apply_mk (Y.circleCell i) (Y'.circleCell i')
+          (Y''.circleCell i'') ⊤ ⊤ ⊤ ⊤ ⊤)
+        (((((Y.base.cell i).prod (Y'.base.cell i')).prod PLCell.circle).prod
+            (Y''.base.cell i'')).orientationProd PLCell.circle ⊤ ⊤
+          ((((Y.base.cell i).prod (Y'.base.cell i')).prod PLCell.circle).orientationProd
+            (Y''.base.cell i'') ⊤ ⊤
+            (((Y.base.cell i).prod (Y'.base.cell i')).orientationProd PLCell.circle ⊤ ⊤
+              ((Y.base.cell i).orientationProd (Y'.base.cell i') ⊤ ⊤ (z ⊗ₜ z') ⊗ₜ w) ⊗ₜ z'') ⊗ₜ
+            w')) =
+      (-1 : ℤ) ^ ((Y''.base.cell i'').dim ⊤ + 1) •
+        ((Y.base.cell i).prod (((Y'.base.cell i').prod (Y''.base.cell i'')).prod
+            PLCell.circle)).orientationProd PLCell.circle ⊤ ⊤
+          ((Y.base.cell i).orientationProd (((Y'.base.cell i').prod (Y''.base.cell i'')).prod
+              PLCell.circle) ⊤ ⊤
+            (z ⊗ₜ ((Y'.base.cell i').prod (Y''.base.cell i'')).orientationProd PLCell.circle ⊤ ⊤
+              ((Y'.base.cell i').orientationProd (Y''.base.cell i'') ⊤ ⊤ (z' ⊗ₜ z'') ⊗ₜ w')) ⊗ₜ
+            w) :=
+  -- The isomorphism of cells is `CircleCell.prodAssocBaseIso` of the circle cells
+  -- (`prodBaseAssoc_hom_iso`), whose base cells are those of `Y`, `Y'` and `Y''`.
+  CircleCell.orientationEquiv_prodAssocBaseIso_orientationProd_tmul (Y.circleCell i)
+    (Y'.circleCell i') (Y''.circleCell i'') ⊤ ⊤ ⊤ z z' z'' w w'
+
+/-! ### Associativity over `ℤ` -/
+
+/-- The step of `SymplecticGeometry.CircleMFSet.intChainsCross_assoc` on the summands of three
+generators. -/
+private theorem intChainsMap_intChainsPushforward_intChainsCross_intChainsLof
+    (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n)
+    (hk : q + r = k) (hn' : p + k = n) (g : (Y.equivariantFamily X).Generator p)
+    (z : (Y.base.cell g.idx).orientation ⊤) (g' : (Y'.equivariantFamily X').Generator q)
+    (z' : (Y'.base.cell g'.idx).orientation ⊤) (g'' : (Y''.equivariantFamily X'').Generator r)
+    (z'' : (Y''.base.cell g''.idx).orientation ⊤) :
+    MFSet.Family.intChainsMap ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1 + 1)
+        (intChainsPushforward (X := (X × X') × X'') (prodAssoc Y Y' Y'').hom (n + 1 + 1)
+          (intChainsCross (Y.prod Y') Y'' (X × X') X'' w (m + 1) r (n + 1)
+            ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn))
+            (intChainsCross Y Y' X X' w p q m hm
+                ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ
+                  (Y'.equivariantFamily X').intChainsLof g' z') ⊗ₜ
+              (Y''.equivariantFamily X'').intChainsLof g'' z''))) =
+      (-1 : ℤ) ^ (r + 1) •
+        intChainsCross Y (Y'.prod Y'') X (X' × X'') w p (k + 1) (n + 1)
+          ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn'))
+          ((Y.equivariantFamily X).intChainsLof g z ⊗ₜ
+            intChainsCross Y' Y'' X' X'' w q r k hk
+              ((Y'.equivariantFamily X').intChainsLof g' z' ⊗ₜ
+                (Y''.equivariantFamily X'').intChainsLof g'' z'')) := by
+  rw [intChainsCross_tmul w hm g g' z z', intChainsCross_tmul w hk g' g'' z' z'']
+  -- The outer products are rewritten by instances stated here, as `rw` cannot unify the
+  -- orientation of `intChainsCross_tmul` with a product orientation.
+  rw [intChainsCross_tmul w ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn))
+      ((EquivariantFamily.prod g g').cast (congrArg (fun k : ℕ => k + 1) hm)) g''
+      (((Y.base.cell g.idx).prod (Y'.base.cell g'.idx)).orientationProd PLCell.circle ⊤ ⊤
+        ((Y.base.cell g.idx).orientationProd (Y'.base.cell g'.idx) ⊤ ⊤ (z ⊗ₜ z') ⊗ₜ w)) z'',
+    intChainsCross_tmul w ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn')) g
+      ((EquivariantFamily.prod g' g'').cast (congrArg (fun k : ℕ => k + 1) hk)) z
+      (((Y'.base.cell g'.idx).prod (Y''.base.cell g''.idx)).orientationProd PLCell.circle ⊤ ⊤
+        ((Y'.base.cell g'.idx).orientationProd (Y''.base.cell g''.idx) ⊤ ⊤ (z' ⊗ₜ z'') ⊗ₜ w))]
+  refine (congrArg (MFSet.Family.intChainsMap _ (n + 1 + 1))
+    (intChainsPushforward_intChainsLof _ _ _)).trans
+    ((MFSet.Family.intChainsMap_intChainsLof _ _ _).trans
+      (Eq.trans ?_ (map_zsmul _ _ _)))
+  refine MFSet.Family.intChainsLof_congr
+    (EquivariantFamily.map_pushforward_prodAssoc_prod _ _ _ _ g g' g'') (heq_of_eq ?_)
+  -- At the index of the generators, the isomorphism of base cells of the associator is that of
+  -- `prodBaseAssoc`, whose transport of orientations gives the sign `(-1) ^ (r + 1)`. The
+  -- morphism of bases of `prodAssoc` is `prodBaseAssoc` by definition (`prodAssoc_hom_base`),
+  -- which `rw` cannot use here since the target cell of `iso` depends on it.
+  have he : (Hom.base (prodAssoc Y Y' Y'').hom).iso ((g.idx, g'.idx), g''.idx) =
+      (prodBaseAssoc Y Y' Y'').hom.iso ((g.idx, g'.idx), g''.idx) :=
+    (rfl)
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr he _
+    (CircleCell.prodAssocBaseIso_idxIso_apply_mk (Y.circleCell g.idx) (Y'.circleCell g'.idx)
+      (Y''.circleCell g''.idx) ⊤ ⊤ ⊤ ⊤ ⊤)) _).trans
+    ((orientationEquiv_prodBaseAssoc_hom_iso_orientationProd_tmul g.idx g'.idx g''.idx z z' z''
+      w w).trans ?_)
+  -- The dimension of the cell of `g''` is `r`; the orientations depend on the cell, so the sign is
+  -- rewritten on its own.
+  exact congrArg (fun d : ℕ => (-1 : ℤ) ^ (d + 1) • _) g''.dim_top
+
+/-- **Associativity of the product of equivariant chains** over `ℤ`, in each tridegree: for chains
+of degrees `p`, `q` and `r` and an orientation `w` of the model circle, the product
+`intChainsCross w` taken first on the first two factors, in degree `n + 1 + 1` of
+`(Y.prod Y').prod Y''`, then pushed forward along the associator `prodAssoc Y Y' Y''` of circle
+MF-sets and mapped along the associator `Homeomorph.prodAssoc` of spaces, is `(-1) ^ (r + 1)`
+times the product with the product of the last two factors, after the associator of tensor
+products. -/
+theorem intChainsCross_assoc (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ}
+    (hm : p + q = m) (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n) :
+    MFSet.Family.intChainsMap ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1 + 1) ∘ₗ
+        intChainsPushforward (X := (X × X') × X'') (prodAssoc Y Y' Y'').hom (n + 1 + 1) ∘ₗ
+          intChainsCross (Y.prod Y') Y'' (X × X') X'' w (m + 1) r (n + 1)
+            ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn)) ∘ₗ
+            (intChainsCross Y Y' X X' w p q m hm).rTensor
+              ((Y''.equivariantFamily X'').intChains r) =
+      (-1 : ℤ) ^ (r + 1) •
+        intChainsCross Y (Y'.prod Y'') X (X' × X'') w p (k + 1) (n + 1)
+            ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn')) ∘ₗ
+          (intChainsCross Y' Y'' X' X'' w q r k hk).lTensor
+            ((Y.equivariantFamily X).intChains p) ∘ₗ
+            (TensorProduct.assoc ℤ _ _ _).toLinearMap := by
+  -- Linear maps out of the iterated tensor product are determined on the summands of generators.
+  refine MFSet.Family.intChains_tensor_tensor_hom_ext fun g z g' z' g'' z'' => ?_
+  -- Both sides are those of the step on generators, up to unfolding the composites and the maps
+  -- on tensor products, which `rw` and `simp` reach only slowly in these types.
+  exact intChainsMap_intChainsPushforward_intChainsCross_intChainsLof w hm hn hk hn' g z g' z'
+    g'' z''
+
+/-! ### Associativity over a commutative ring -/
+
+section Ring
+
+universe t
+
+variable {R : Type t} [CommRing R]
+
+/-- `SymplecticGeometry.CircleMFSet.intChainsCross_assoc` on an iterated tensor product of
+chains. -/
+private theorem intChainsCross_assoc_tmul_tmul (w : PLCell.circle.orientation ⊤)
+    {p q r m k n : ℕ} (hm : p + q = m) (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n)
+    (a : (Y.equivariantFamily X).intChains p) (b : (Y'.equivariantFamily X').intChains q)
+    (c : (Y''.equivariantFamily X'').intChains r) :
+    MFSet.Family.intChainsMap ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1 + 1)
+        (intChainsPushforward (X := (X × X') × X'') (prodAssoc Y Y' Y'').hom (n + 1 + 1)
+          (intChainsCross (Y.prod Y') Y'' (X × X') X'' w (m + 1) r (n + 1)
+            ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn))
+            (intChainsCross Y Y' X X' w p q m hm (a ⊗ₜ b) ⊗ₜ c))) =
+      (-1 : ℤ) ^ (r + 1) •
+        intChainsCross Y (Y'.prod Y'') X (X' × X'') w p (k + 1) (n + 1)
+            ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn'))
+          (a ⊗ₜ intChainsCross Y' Y'' X' X'' w q r k hk (b ⊗ₜ c)) := by
+  have key := LinearMap.congr_fun (intChainsCross_assoc w hm hn hk hn') ((a ⊗ₜ b) ⊗ₜ c)
+  simpa only [LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.rTensor_tmul,
+    LinearEquiv.coe_toLinearMap, TensorProduct.assoc_tmul, LinearMap.lTensor_tmul] using key
+
+/-- The left side of `SymplecticGeometry.CircleMFSet.chainsCross_assoc` on
+`((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`: `1` tensored with the left side of
+`SymplecticGeometry.CircleMFSet.intChainsCross_assoc` on `(a ⊗ b) ⊗ c`. -/
+private theorem chainsMap_chainsPushforward_chainsCross_chainsCross_tmul
+    (w : PLCell.circle.orientation ⊤) {p q r m n : ℕ} (hm : p + q = m) (hn : m + r = n)
+    (a : (Y.equivariantFamily X).intChains p) (b : (Y'.equivariantFamily X').intChains q)
+    (c : (Y''.equivariantFamily X'').intChains r) :
+    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f (n + 1 + 1)).hom
+        (((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f (n + 1 + 1)).hom
+          (chainsCross (Y.prod Y') Y'' (X × X') X'' R w (m + 1) r (n + 1)
+            ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn))
+            (chainsCross Y Y' X X' R w p q m hm ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)))) =
+      1 ⊗ₜ MFSet.Family.intChainsMap ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1 + 1)
+          (intChainsPushforward (X := (X × X') × X'') (prodAssoc Y Y' Y'').hom (n + 1 + 1)
+            (intChainsCross (Y.prod Y') Y'' (X × X') X'' w (m + 1) r (n + 1)
+              ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn))
+              (intChainsCross Y Y' X X' w p q m hm (a ⊗ₜ b) ⊗ₜ c))) := by
+  conv_lhs => rw [chainsCross_tmul_tmul]
+  conv_lhs => rw [chainsCross_tmul_tmul]
+  conv_lhs => rw [chainsPushforward_f_apply, LinearMap.baseChange_tmul]
+  refine (MFSet.Family.chainsMap_f_apply ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+    (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl) (n + 1 + 1) _).trans ?_
+  rw [LinearMap.baseChange_tmul]
+  -- The two sides are compared through their coefficients `(1 * 1) * 1` and `1`, since closing the
+  -- goal by `rfl` after rewriting them unfolds the types of the chains.
+  exact congrArg (fun s : R => s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
+
+/-- The step of `SymplecticGeometry.CircleMFSet.chainsCross_assoc` on
+`((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`: the base change of
+`SymplecticGeometry.CircleMFSet.intChainsCross_assoc` on `(a ⊗ b) ⊗ c`. -/
+private theorem chainsCross_assoc_tmul (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ}
+    (hm : p + q = m) (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n)
+    (a : (Y.equivariantFamily X).intChains p)
+    (b : (Y'.equivariantFamily X').intChains q) (c : (Y''.equivariantFamily X'').intChains r) :
+    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f (n + 1 + 1)).hom
+        (((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f (n + 1 + 1)).hom
+          (chainsCross (Y.prod Y') Y'' (X × X') X'' R w (m + 1) r (n + 1)
+            ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn))
+            (chainsCross Y Y' X X' R w p q m hm ((1 ⊗ₜ a) ⊗ₜ (1 ⊗ₜ b)) ⊗ₜ (1 ⊗ₜ c)))) =
+      (-1 : ℤ) ^ (r + 1) •
+        chainsCross Y (Y'.prod Y'') X (X' × X'') R w p (k + 1) (n + 1)
+          ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn'))
+          ((1 ⊗ₜ a) ⊗ₜ chainsCross Y' Y'' X' X'' R w q r k hk ((1 ⊗ₜ b) ⊗ₜ (1 ⊗ₜ c))) := by
+  rw [chainsMap_chainsPushforward_chainsCross_chainsCross_tmul w hm hn a b c,
+    intChainsCross_assoc_tmul_tmul w hm hn hk hn' a b c, TensorProduct.tmul_smul]
+  conv_rhs => rw [chainsCross_tmul_tmul]
+  conv_rhs => rw [chainsCross_tmul_tmul]
+  -- The coefficients `1` and `1 * (1 * 1)` are compared on their own, as above.
+  exact congrArg (fun s : R => (-1 : ℤ) ^ (r + 1) • s ⊗ₜ[ℤ] _) (by rw [mul_one, mul_one])
+
+/-- **Associativity of the product of equivariant chains** over a commutative ring `R`, in each
+tridegree: the base change of `SymplecticGeometry.CircleMFSet.intChainsCross_assoc`, with the same
+sign `(-1) ^ (r + 1)`. -/
+theorem chainsCross_assoc (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ}
+    (hm : p + q = m) (hn : m + r = n) (hk : q + r = k) (hn' : p + k = n) :
+    ((MFSet.Family.chainsMap R ((Y.prod (Y'.prod Y'')).equivariantFamilyMap
+        (Homeomorph.prodAssoc X X' X'').toContinuousMap fun _ _ => by rfl)).f (n + 1 + 1)).hom ∘ₗ
+        ((chainsPushforward ((X × X') × X'') R (prodAssoc Y Y' Y'').hom).f (n + 1 + 1)).hom ∘ₗ
+          chainsCross (Y.prod Y') Y'' (X × X') X'' R w (m + 1) r (n + 1)
+            ((Nat.add_right_comm m 1 r).trans (congrArg (· + 1) hn)) ∘ₗ
+            (chainsCross Y Y' X X' R w p q m hm).rTensor ((Y''.chains X'' R).X r) =
+      (-1 : ℤ) ^ (r + 1) •
+        chainsCross Y (Y'.prod Y'') X (X' × X'') R w p (k + 1) (n + 1)
+            ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn')) ∘ₗ
+          (chainsCross Y' Y'' X' X'' R w q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
+            (TensorProduct.assoc R _ _ _).toLinearMap := by
+  -- Linear maps out of the iterated tensor product over `R` are determined on the elements
+  -- `((1 ⊗ a) ⊗ (1 ⊗ b)) ⊗ (1 ⊗ c)`, where both sides are those of the step on these elements, up
+  -- to unfolding the composites and the maps on tensor products.
+  refine MFSet.Family.chains_tensor_tensor_hom_ext fun a b c => ?_
+  exact chainsCross_assoc_tmul w hm hn hk hn' a b c
+
+end Ring
 
 end CircleMFSet
 

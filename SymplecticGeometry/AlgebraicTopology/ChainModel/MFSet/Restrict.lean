@@ -202,7 +202,7 @@ theorem faceIdx_mem_range_map (ψ : X ⟶ Y) :
   rintro _ ⟨x, rfl⟩ s
   refine ⟨X.faceIdx x ((inv (ψ.iso x)).idxIso s), ?_⟩
   rw [ψ.map_faceIdx, ← OrderIso.trans_apply, ← PLCell.comp_idxIso, IsIso.inv_hom_id,
-    PLCell.id_idxIso, OrderIso.refl_apply]
+    PLCell.id_idxIso_apply]
 
 /-- A morphism of MF-sets that is injective on indices is an isomorphism onto the sub-MF-set on
 the range of its map of indices. -/

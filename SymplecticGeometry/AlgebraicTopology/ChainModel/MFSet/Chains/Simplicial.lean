@@ -326,6 +326,31 @@ theorem simplicialGenerator_postcomp {Y : TopCat.{u}} (f : X ⟶ Y)
       simplicialGenerator ((TopCat.toSSet.map f).app _ σ) :=
   (rfl)
 
+/-- The map of the generator of the image of a singular simplex `σ` under a continuous map `f` is
+the map of the generator of `σ` followed by `f`. -/
+theorem simplicialGenerator_val_toSSet_map {Y : TopCat.{u}} (f : X ⟶ Y)
+    (σ : (TopCat.toSSet.obj X) _⦋n⦌) :
+    ((simplicialGenerator ((TopCat.toSSet.map f).app _ σ)).val : C(PLCell.simplex.{u} n, Y)) =
+      f.hom.comp ((simplicialGenerator σ).val : C(PLCell.simplex.{u} n, X)) :=
+  -- The generator of the image is `CellMapFamily.postcomp f.hom (simplicialGenerator σ)` by
+  -- definition (`SymplecticGeometry.MFSet.simplicialGenerator_postcomp`); `rw` cannot use that
+  -- lemma here, since the type of the map of a generator depends on its index.
+  CellMapFamily.postcomp_val f.hom (simplicialGenerator σ)
+
+/-- **The faces of the generator of a singular simplex.** The map of the generator of the face
+`δ i σ` of a singular `(n + 1)`-simplex `σ` is the map of the generator of `σ` after the inclusion
+`PLCell.simplexFacetIncl i` of the face of the standard simplex opposite to the vertex `i`. -/
+theorem simplicialGenerator_val_δ (σ : (TopCat.toSSet.obj X) _⦋n + 1⦌) (i : Fin (n + 2)) :
+    ((simplicialGenerator ((TopCat.toSSet.obj X).δ i σ)).val : C(PLCell.simplex.{u} n, X)) =
+      ((simplicialGenerator σ).val : C(PLCell.simplex.{u} (n + 1), X)).comp
+        (PLCell.simplexFacetIncl i) := by
+  refine ContinuousMap.ext fun x => ?_
+  rw [ContinuousMap.comp_apply, simplicialGenerator_val_apply, simplicialGenerator_val_apply,
+    TopCat.toSSetObjEquiv_δ_apply, PLCell.simplexHomeomorphToTop_simplexFacetIncl_apply,
+    SimplexCategory.toTop_map_down]
+  exact congrArg (X.toSSetObjEquiv _ σ)
+    (congrArg (Convexity.StdSimplex.map · _) (funext (SimplexCategory.δ_apply i))).symm
+
 variable (R : Type u) [CommRing R]
 
 /-- The summands of equal generators of the chains of the standard simplicial MF-set agree on
