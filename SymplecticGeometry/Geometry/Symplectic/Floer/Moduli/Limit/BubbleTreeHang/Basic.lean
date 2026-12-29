@@ -773,10 +773,8 @@ levels of `T` and `ιS b` of those of each `S b` into the levels of `R`, such th
 * every sphere of `R` is constant, a sphere of `T` or a sphere of some `S b`, so that a property
   of spheres that the constant maps have passes to `R`;
 * the non-constant spheres of `R` are those of `T` together with those of the `S b`, with the
-  same maps (`HasSameSpheres`);
-* the sum over the spheres of `R` of a function that vanishes on constant maps is the sum over
-  the spheres of `T` plus the sums over those of the `S b`. -/
-theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : BubbleLevelTree w₀)
+  same maps (`HasSameSpheres`). -/
+theorem exists_strictMono_isRescalingTree_graft {s : Type} [Finite s] (T : BubbleLevelTree w₀)
     {u : T.ι → OnePoint ℂ → M} (hu : T.IsAttached u) (i : T.ι) {y : s → ℕ → ℝ × ℝ}
     {q : s → ℝ × ℝ} {S : s → BubbleLevelTree 0} {V : ∀ b, (S b).ι → OnePoint ℂ → M}
     (hV : ∀ b, (S b).IsAttached (V b))
@@ -795,8 +793,8 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
           2 ≤ Nat.card {r // T.parent r = some a}) →
           (∀ z z', U x z = U x z') → 2 ≤ Nat.card {r // R.parent r = some x}) ∧
       (∀ x, (∃ m, U x = fun _ ↦ m) ∨ (∃ a, U x = u a) ∨ ∃ b j, U x = V b j) ∧
-      HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) ∧
-      HasSphereSum U fun f ↦ ∑ a, f (u a) + ∑ b, ∑ j, f (V b j) := by
+      HasSameSpheres U (Sum.elim u (Sigma.uncurry V)) := by
+  have := Fintype.ofFinite s
   have hqw : ∀ b j, T.parent j = some i → T.w j ≠ q b := hl.w_ne
   have hVq : ∀ b, V b (S b).root ∞ = u i (equivRealProdCLM.symm (q b) : ℂ) := hl.value
   have : ∀ p : {p : ℝ × ℝ // 1 < Nat.card {b // q b = p}}, Nontrivial {b // q b = p.val} :=
@@ -817,7 +815,7 @@ theorem exists_strictMono_isRescalingTree_graft {s : Type} [Fintype s] (T : Bubb
       hang_w_hangInr_root_of_forall T i q hqw S P e hroot hleaf hb⟩,
     fun p hp ↦ ?_, fun hS x hT ↦ two_le_natCard_hang_of_hangSphere_eq
       (fun p _ hx ↦ (hR p).two_le_natCard hx) x hT hS, fun x ↦ ?_,
-    hasSameSpheres_hangSphere u V, hasSphereSum_hangSphere u V⟩
+    hasSameSpheres_hangSphere u V⟩
   swap
   · -- A level of `R` is a level of `T`, a level of some `S b`, or a constant level.
     induction x using hang_induction with
