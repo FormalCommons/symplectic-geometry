@@ -72,9 +72,9 @@ Tau Ceti's predicate for the boundary atlas `𝒜.boundaryAtlas`.
   the stalks of the equivariant sheaf `regZeroSetOrientationEquivariantStructure`.
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_invariant_section`: under the same
   hypotheses on `k`, an atlas is locally orientable if each of these sheaves has a
-  `Γ_I`-invariant section over `Z_I` whose germs span the stalks. Pardon obtains local
-  orientability in this way, in the proof of Theorem 9.2.10, from the orientations of
-  Proposition 9.2.6 (iii).
+  `Γ_I`-invariant section over `Z_I` whose germs span the stalks: the step from the
+  orientations of Pardon's Proposition 9.2.6 (iii) to local orientability, in the proof of
+  Theorem 9.2.10 there.
 * `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_forall_eq_one` and
   `TauCeti.ImplicitAtlasWithBoundary.isLocallyOrientable_of_subsingleton`: an atlas whose
   stabilizers at regular zeros are trivial, in particular one with trivial isotropy groups, is
