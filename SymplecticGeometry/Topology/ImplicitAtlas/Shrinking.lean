@@ -53,6 +53,8 @@ The proofs of `TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZ
 
 * `TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`: `ι_J` carries
   the zero sets `Z'_IJ` into `Z_IJ`, and `Z'_IJ = ι_J⁻¹(Z_IJ)`.
+* `TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`:
+  `s_(J ∖ I) ∘ ι_J = s'_(J ∖ I)`.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset`: the regular footprints of `𝒜'` lie in
   those of `𝒜`.
 
@@ -125,6 +127,14 @@ theorem thickeningMap_mem_kuranishiZeroSet_iff (S : 𝒜'.Shrinking 𝒜) {I J :
     S.thickeningMap J x ∈ kuranishiZeroSet 𝒜.kuranishi I J ↔
       x ∈ kuranishiZeroSet 𝒜'.kuranishi I J := by
   simp only [mem_kuranishiZeroSet, S.kuranishi_thickeningMap]
+
+/-- The extra obstruction `s_(J ∖ I)` of `𝒜` composed with `ι_J` is that of `𝒜'`:
+`s_(J ∖ I) ∘ ι_J = s'_(J ∖ I)`. -/
+@[simp]
+theorem kuranishiSdiff_thickeningMap (S : 𝒜'.Shrinking 𝒜) (I : Finset A) {J : Finset A}
+    (x : T' J) :
+    kuranishiSdiff 𝒜.kuranishi I J (S.thickeningMap J x) = kuranishiSdiff 𝒜'.kuranishi I J x :=
+  funext fun _ ↦ by simp only [kuranishiSdiff_apply, S.kuranishi_thickeningMap]
 
 /-- `ι_I ∘ ψ'_IJ = ψ_IJ ∘ ι_J`, with the domain of `ψ_IJ` supplied by
 `TauCeti.ImplicitAtlas.Core.Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`. -/
