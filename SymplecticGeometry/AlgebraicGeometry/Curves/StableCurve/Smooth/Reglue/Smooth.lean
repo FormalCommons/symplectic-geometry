@@ -21,18 +21,33 @@ Near `((0, 0), x₀)`, with the hypotheses of `TreeCurve.eventually_coe_reglueBa
 ratios of the regluing are `TreeCurve.reglueCrossRatios`, quotients `projDiv` of these numerators
 and denominators for the coordinates `TreeCurve.reglueMarks y x`. A cross ratio that is finite at
 `x` has a nonzero denominator there, and so near `x`, and its affine reading is then the quotient
-of the numerator by the denominator, which is smooth in `x`. The regluing is continuous
-(`TreeCurve.eventually_continuousAt_reglueBase`), so by `Moduli.contMDiffAt_iff_affineChart` it is
-smooth in the coordinates `x` of the moved marks, for fixed node positions `σ` and gluing
-parameters `τ` (`TreeCurve.eventually_contMDiffAt_reglueBase`). The argument is that of
-`contMDiffOn_remarkBase` (`Smooth/Remark/Smooth.lean`), with the cross ratios read in homogeneous
-coordinates as in `TreeCurve.analyticAt_affineChart_plumbCrossRatios_plumbParams`.
+of the numerator by the denominator, which is smooth in `x`
+(`TreeCurve.contDiffAt_affineChart_branchCrossRatios`, in `Smooth/Plumbing/Branch.lean`). The
+regluing is continuous (`TreeCurve.eventually_continuousAt_reglueBase`), so by
+`Moduli.contMDiffAt_iff_affineChart` it is smooth in the coordinates `x` of the moved marks, for
+fixed node positions `σ` and gluing parameters `τ` (`TreeCurve.eventually_contMDiffAt_reglueBase`).
+The argument is that of `contMDiffOn_remarkBase` (`Smooth/Remark/Smooth.lean`), with the cross
+ratios read in homogeneous coordinates as in
+`TreeCurve.analyticAt_affineChart_plumbCrossRatios_plumbParams`.
+
+The same reading applies to the cross ratios `TreeCurve.reglueMoveCrossRatios` of the regluing
+with an extra point, as functions of the coordinates `x` of the moved marks and `w` of the extra
+point: a finite one has a smooth affine reading in `(x, w)`
+(`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`), and each is continuous in `(x, w)`
+wherever its numerator and denominator do not both vanish
+(`TreeCurve.continuousAt_reglueMoveCrossRatios`).
 
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_contMDiffAt_reglueBase`: near
   `((0, 0), x₀)`, the regluing is smooth in the coordinates of the moved marks, for fixed `σ` and
   `τ`.
+* `SymplecticGeometry.StableCurve.TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`: a
+  finite cross ratio for regluing with an extra point is smooth in the moved marks and the point,
+  for fixed `σ` and `τ`.
+* `SymplecticGeometry.StableCurve.TreeCurve.continuousAt_reglueMoveCrossRatios`: a cross ratio
+  for regluing with an extra point is continuous in the moved marks and the point wherever its
+  numerator and denominator do not both vanish, for fixed `σ` and `τ`.
 
 ## References
 
@@ -80,25 +95,67 @@ variable {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
 node positions `σ` and gluing parameters `τ`, if the cross ratio
 `TreeCurve.reglueCrossRatios C y Z σ τ x q` is finite at `x₁`, then its affine reading is smooth
 in `x` at `x₁`: near `x₁` it is the quotient of the numerator by the denominator of the cross
-ratio, both polynomial in `x`, and the denominator does not vanish. -/
+ratio, and the denominator does not vanish; this is
+`TreeCurve.contDiffAt_affineChart_branchCrossRatios` for the coordinates `C.reglueMarks y x`. -/
 theorem contDiffAt_affineChart_reglueCrossRatios (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) {x₁ : M → Fin 2 → ℂ} (q : Fin 4 ↪ K ⊕ M)
     (hq : C.reglueCrossRatios y Z σ τ x₁ q ≠ OnePoint.infty) {n : WithTop ℕ∞} :
     ContDiffAt ℝ n (fun x ↦ OnePoint.affineChart (C.reglueCrossRatios y Z σ τ x q)) x₁ := by
-  simp only [reglueCrossRatios_def, branchCrossRatios_def] at hq ⊢
-  set B := C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ
-  have hN : ContDiff ℝ n fun x ↦
-      C.crossRatioNum B (C.reglueMarks y x) (C.crossRatioComponent q) q :=
-    C.contDiff_crossRatioNum B (C.contDiff_reglueMarks_apply y) _ q
-  have hD : ContDiff ℝ n fun x ↦
-      C.crossRatioDen B (C.reglueMarks y x) (C.crossRatioComponent q) q :=
-    C.contDiff_crossRatioDen B (C.contDiff_reglueMarks_apply y) _ q
-  refine (hN.contDiffAt.mul (hD.contDiffAt.inv
-    (OnePoint.ne_zero_of_coe_projDiv_coe_ne_infty hq))).congr_of_eventuallyEq ?_
-  filter_upwards [OnePoint.eventuallyEq_affineChart_coe_projDiv_coe
-    (f := fun x ↦ C.crossRatioNum B (C.reglueMarks y x) (C.crossRatioComponent q) q)
-    hD.continuous.continuousAt hq] with x hx
-  rw [hx, Pi.div_apply, div_eq_mul_inv, Pi.inv_apply]
+  simp only [reglueCrossRatios_def] at hq ⊢
+  exact C.contDiffAt_affineChart_branchCrossRatios Z σ τ (C.contDiff_reglueMarks_apply y) q hq
+
+/-- The coordinates `fun o ↦ o.elim w (C.reglueMarks y x)` of a mark of the tree with an extra
+mark are smooth in `(x, w)`: the mark `none` has the coordinates `w`, and a mark `some l` the
+coordinates `C.reglueMarks y x l`. -/
+theorem contDiff_elim_reglueMarks_apply {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAlgebra 𝕜 ℂ] {n : WithTop ℕ∞} (o : Option (K ⊕ M)) :
+    ContDiff 𝕜 n fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦ o.elim p.2 (C.reglueMarks y p.1) := by
+  rcases o with _ | l
+  · exact contDiff_snd
+  · exact (C.contDiff_reglueMarks_apply y l).comp contDiff_fst
+
+variable {v : C.V} {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+
+/-- **A finite cross ratio for regluing with an extra point is smooth in the moved marks and the
+point.** For fixed node positions `σ` and gluing parameters `τ`, if the cross ratio
+`C.reglueMoveCrossRatios hz y Z σ τ x₁ w₁ q` is finite, then its affine reading is smooth in
+`(x, w)` at `(x₁, w₁)`: near `(x₁, w₁)` it is the quotient of the numerator by the denominator of
+the cross ratio, and the denominator does not vanish; this is
+`TreeCurve.contDiffAt_affineChart_branchCrossRatios` on the tree `C.markAt v z hz`. -/
+theorem contDiffAt_affineChart_reglueMoveCrossRatios (σ : (serreGraph C.data).E → ℂ)
+    (τ : C.Flag → ℂ) {x₁ : M → Fin 2 → ℂ} {w₁ : Fin 2 → ℂ} (q : Fin 4 ↪ Option (K ⊕ M))
+    (hq : C.reglueMoveCrossRatios hz y Z σ τ x₁ w₁ q ≠ OnePoint.infty) {n : WithTop ℕ∞} :
+    ContDiffAt ℝ n
+      (fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+        OnePoint.affineChart (C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 q)) (x₁, w₁) := by
+  simp only [reglueMoveCrossRatios_def] at hq ⊢
+  exact (C.markAt v z hz).contDiffAt_affineChart_branchCrossRatios Z σ τ
+    (C.contDiff_elim_reglueMarks_apply y) q hq
+
+omit [Fintype M] in
+/-- **A cross ratio for regluing with an extra point is continuous in the moved marks and the
+point where its numerator and denominator do not both vanish.** For fixed node positions `σ` and
+gluing parameters `τ`, if at `(x₁, w₁)` the numerator or the denominator of the cross ratio of `q`
+on the tree `C.markAt v z hz` is nonzero, then `(x, w) ↦ C.reglueMoveCrossRatios hz y Z σ τ x w q`
+is continuous at `(x₁, w₁)`. -/
+theorem continuousAt_reglueMoveCrossRatios (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ)
+    {x₁ : M → Fin 2 → ℂ} {w₁ : Fin 2 → ℂ} {q : Fin 4 ↪ Option (K ⊕ M)}
+    (h : (C.markAt v z hz).crossRatioNum (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+        (fun o ↦ o.elim w₁ (C.reglueMarks y x₁)) ((C.markAt v z hz).crossRatioComponent q) q ≠ 0 ∨
+      (C.markAt v z hz).crossRatioDen (C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ)
+        (fun o ↦ o.elim w₁ (C.reglueMarks y x₁)) ((C.markAt v z hz).crossRatioComponent q) q ≠
+          0) :
+    ContinuousAt (fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+      C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 q) (x₁, w₁) := by
+  have hm : Continuous fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+      fun o : Option (K ⊕ M) ↦ o.elim p.2 (C.reglueMarks y p.1) := by
+    refine continuous_pi fun o ↦ ?_
+    rcases o with _ | l
+    · exact continuous_snd
+    · exact (continuous_apply l).comp ((C.continuous_reglueMarks y).comp continuous_fst)
+  simp only [reglueMoveCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking]
+  exact (C.markAt v z hz).continuousAt_projDiv_crossRatioNum_of_ne_zero
+    (M := fun _ ↦ C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) continuous_const hm h
 
 variable [Fintype K]
 

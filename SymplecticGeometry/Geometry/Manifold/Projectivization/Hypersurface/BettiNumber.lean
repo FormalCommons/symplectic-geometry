@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicTopology.Cellular.ComplexProjective.BettiNumb
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.PoincareDuality
 import SymplecticGeometry.Geometry.Manifold.Projectivization.Hypersurface.Lefschetz
 import TauCeti.Algebra.BigOperators.Finset.Range
+import TauCeti.Analysis.Complex.Euclidean.Finrank
 import TauCeti.AlgebraicTopology.Cellular.EulerCharacteristic.Manifold
 import TauCeti.Geometry.Manifold.Morse.BettiNumber
 
@@ -92,9 +93,7 @@ theorem bettiNumber_of_ne (hd : d ≠ 0) {k : ℕ} (hk : k ≠ n) :
     grind
   by_cases hk' : k ≤ 2 * n
   · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (by omega : n ≠ 0)
-    have hE : finrank ℝ (Fin (m + 1) → ℂ) =
-        2 * m + 1 + 1 :=
-      finrank_real_of_finrank_complex_eq_add_one (Module.finrank_fin_fun ℂ)
+    have hE := finrank_real_fin_succ_complex m
     rw [(complexManifoldHomologicalOrientation (Fin (m + 1) → ℂ) X
         (Module.finrank_fin_fun ℂ)).bettiNumber_eq_bettiNumber hE ℚ
         (p := 2 * (m + 1) - k) (by omega),

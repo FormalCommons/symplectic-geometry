@@ -33,7 +33,7 @@ a point is zero (Tau Ceti's `MvPolynomial.eq_C_of_eventually_eval_eq`). For `y �
 restriction `u ↦ P (x₀ + u • (y - x₀))` is a polynomial of degree at most `D` bounded by `M` on
 `[0, 1]` (Tau Ceti's `MvPolynomial.exists_polynomial_eval_eq_eval_line`), so by Markov's
 inequality (`Polynomial.abs_eval_derivative_le_of_forall_mem_Icc`) its derivative is at most
-`4 * D ^ 2 * M` there. With `λ = 1 / (8 * D ^ 2)` the mean value theorem gives
+`2 * D ^ 2 * M` there. With `λ = 1 / (8 * D ^ 2)` the mean value theorem gives
 `M / 2 ≤ |P (x₀ + λ • (y - x₀))|`. So `P` has no zero on the image of `K` under the homothety of
 centre `x₀` and ratio `λ`, a closed ball of radius `λ * s` whose centre lies in `K`, hence in the
 thickening (Mathlib's `Metric.image_homothety_closedBall`). This forces `λ * s < t`.
@@ -77,7 +77,7 @@ private theorem half_le_abs_eval_homothety {P : MvPolynomial ι ℝ} {D : ℕ}
   have hgM : ∀ u ∈ Icc (0 : ℝ) 1, |g.eval u| ≤ M := fun u hu ↦ by
     rw [hg]
     exact hle _ ((convex_closedBall x s).add_smul_sub_mem hx₀ hy hu)
-  have hder : ∀ u ∈ Icc (0 : ℝ) 1, |g.derivative.eval u| ≤ 4 * D ^ 2 * M := fun u hu ↦ by
+  have hder : ∀ u ∈ Icc (0 : ℝ) 1, |g.derivative.eval u| ≤ 2 * D ^ 2 * M := fun u hu ↦ by
     simpa using Polynomial.abs_eval_derivative_le_of_forall_mem_Icc hgdeg zero_lt_one hgM hu
   obtain ⟨c, hc, hceq⟩ := exists_deriv_eq_slope (f := fun u ↦ g.eval u) (hab := hlam0)
     (hfc := (Polynomial.differentiable g).continuous.continuousOn)
@@ -86,8 +86,9 @@ private theorem half_le_abs_eval_homothety {P : MvPolynomial ι ℝ} {D : ℕ}
   have h1 := hder c ⟨hc.1.le, hc.2.le.trans hlam1⟩
   have h2 : |g.eval lam - g.eval 0| ≤ M / 2 := by
     rw [← hceq, abs_mul, abs_of_pos hlam0]
-    calc |g.derivative.eval c| * lam ≤ 4 * D ^ 2 * M * lam := by gcongr
-      _ = M / 2 := by linear_combination M / 2 * hlam
+    calc |g.derivative.eval c| * lam ≤ 2 * D ^ 2 * M * lam := by gcongr
+      _ = M / 4 := by linear_combination M / 4 * hlam
+      _ ≤ M / 2 := by linarith [abs_nonneg (eval x₀.ofLp P)]
   have h0 : g.eval 0 = eval x₀.ofLp P := by rw [hg, zero_smul, add_zero]
   rw [← hg]
   have h3 : M = |g.eval 0| := by rw [h0]
