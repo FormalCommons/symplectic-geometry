@@ -55,6 +55,15 @@ give `(-1) ^ n` times the image at the end `1` of the image of `g` under the cha
 a sum over the same cells by `SymplecticGeometry.MFSet.fundamentalSimplicialChain_eq_finsum`
 (`SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`).
 
+The coefficients of the faces of a cylinder cell `cyl i` concern only the cylinder MF-set, and are
+computed for any assignment `a` of the simplices of `τ`
+(`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atZero_top`,
+`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_interval`,
+`SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atOne`). At a stratum `σ × {1}`, the
+coefficient is a multiple of the standard orientation of the standard simplex on the vertices of
+`σ`, carried along `a.iso i σ`; for the assignment by dimension, that is the standard orientation
+of the standard simplex, by `PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`.
+
 These faces together make up the boundary of the cylinder generator, since the strata of
 codimension one of the cylinder on a cell are `⊤ × {0}`, the `σ × {1}` and the `s × Δ¹`
 (`PLCell.finsum_codimOne_cylinder`). The **cylinder map**
@@ -100,7 +109,7 @@ that `SymplecticGeometry.MFSet.IsSaturated.nonempty_homotopy_chainsPushforward` 
   `SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_interval`: the same
   along the interval.
 * `SymplecticGeometry.MFSet.Triangulation.face_cylinderGenerator_atOne`,
-  `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cylinderGenerator_atOne`,
+  `SymplecticGeometry.MFSet.Triangulation.faceCoeff_cyl_atOne`,
   `SymplecticGeometry.MFSet.Triangulation.intChainsLof_face_cylinderGenerator_atOne`: the same at
   a stratum `c × {1}` of the end `1`.
 * `SymplecticGeometry.MFSet.Triangulation.finsum_intChainsLof_face_cylinderGenerator_atOne`: the
@@ -141,6 +150,131 @@ variable {Y : MFSet.{u}} (τ : Y.Triangulation) {X : Type v} [TopologicalSpace X
 
 variable (R : Type w) [CommRing R]
 
+/-! ### The face coefficients of the cylinder cells -/
+
+section CylinderCell
+
+open PLCell.CylinderIdx
+open TriangulationCylinderIdx (cyl zero one)
+
+variable {τ} {S : MFSet.{u}} (a : τ.SimplexAssignment S)
+
+/-- The cylinder on the triangulated cell of a generator of degree `n` has a greatest stratum of
+dimension `n + 1`. -/
+theorem dim_top_cylinder_cell {F : Family.{u, v} Y} {n : ℕ} (g : F.Generator n) :
+    ((triangulationCylinder a).cell (cyl g.idx)).dim ⊤ = n + 1 :=
+  (PLCell.cylinder_dim_interval (X := τ.cell g.idx) ⊤).trans
+    (congrArg (· + 1) (g.dim_top_triangulation τ))
+
+/-- The coefficient of the face of the cylinder `cyl i` at the end `0`, on the orientation
+`w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an
+orientation `z` of `Y.cell i` along `τ.cellIso i`, is `(-1) ^ (d + 1)` times the transport of `z`
+to the face of the copy `zero i` of `Y.cell i` at its greatest stratum, where `d` is the dimension
+of `Y.cell i`. -/
+theorem faceCoeff_cyl_atZero_top (i : Y.ι)
+    (hs : ((triangulationCylinder a).cell (cyl i)).dim ⊤ =
+      ((triangulationCylinder a).cell (cyl i)).dim (atZero ⊤ : (τ.cell i).CylinderIdx) + 1)
+    (z : (Y.cell i).orientation ⊤) :
+    (triangulationCylinder a).faceCoeff (cyl i) (atZero ⊤) hs
+        ((τ.cell i).orientationCylinderInterval ⊤
+          ((τ.cellIso i).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) =
+      (-1 : ℤ) ^ ((Y.cell i).dim ⊤ + 1) •
+        (triangulationCylinder a).faceOrientationEquiv (zero i) ⊤ z := by
+  have hsl : (atZero ⊤ : (τ.cell i).CylinderIdx) < interval ⊤ :=
+    atZero_lt_interval_iff.mpr le_rfl
+  refine (faceCoeff_apply (Y := triangulationCylinder a) (cyl i) _ hs hsl _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+    (triangulationCylinder_faceIso_cyl_atZero a i ⊤) _
+        (PLCell.Iso.idxIso _).map_top) _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_comp _ _ (OrderIso.map_top _)
+    (PLCell.Iso.idxIso _).map_top _) _).trans ?_
+  refine (congrArg _ (PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero _ _ _)).trans
+    ?_
+  refine (LinearEquiv.map_smul _ _ _).trans ?_
+  refine congrArg₂ (· • ·) (congrArg (fun d => (-1 : ℤ) ^ (d + 1))
+    (PLCell.PLTriangulation.toPLCell_dim _ ⊤)) ((τ.orientationEquiv_faceIso_comp_inv_cellIso i ⊤
+      _).trans ?_)
+  -- The cell of `zero i` and its face identification at `⊤` are `Y.cell i` and `Y.faceIso i ⊤`
+  -- by definition (`triangulationCylinder_faceIso_zero` holds by `rfl`), and the two sides of the
+  -- goal are not type-correct otherwise; so the transport is matched up to unfolding.
+  refine Eq.trans ?_ (faceOrientationEquiv_apply (Y := triangulationCylinder a) (zero i) ⊤ z).symm
+  refine congrArg _ (congrArg _ ?_)
+  rw [PLCell.Iso.orientationEquiv_inv _ (PLCell.Iso.idxIso _).map_top, LinearEquiv.symm_apply_apply]
+
+/-- The coefficient of the face of the cylinder `cyl i` at `s × Δ¹`, for a stratum `s` of
+codimension one of `Y.cell i`, on the orientation `w × [0, 1]` given by
+`PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an orientation `z` of `Y.cell i`
+along `τ.cellIso i`, is `w' × [0, 1]`, for `w'` the transport along `τ.cellIso` of the coefficient
+of the face of `Y.cell i` at `s` applied to `z`. There is no sign. -/
+theorem faceCoeff_cyl_interval (i : Y.ι) (s : (Y.cell i).Idx)
+    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) (z : (Y.cell i).orientation ⊤) :
+    (triangulationCylinder a).faceCoeff (cyl i) (interval s)
+        (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell i) hs)
+        ((τ.cell i).orientationCylinderInterval ⊤
+          ((τ.cellIso i).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) =
+      (τ.cell (Y.faceIdx i s)).orientationCylinderInterval ⊤
+        ((τ.cellIso (Y.faceIdx i s)).orientationEquiv (PLCell.Iso.idxIso _).map_top
+          (Y.faceCoeff i s hs z)) := by
+  have hslt : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
+  have hsl : (interval s : (τ.cell i).CylinderIdx) < interval ⊤ :=
+    interval_lt_interval_iff.mpr hslt
+  have hS : (PLCell.Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s)
+      (τ.realizes_faceIso i s)).idxIso (interval ⊤) =
+      (interval ⊤ : (τ.cell (Y.faceIdx i s)).CylinderIdx) :=
+    (PLCell.Iso.cylinder_idxIso_interval _ _ _ ⊤).trans (congrArg interval (OrderIso.map_top _))
+  have hR : PLCell.Iso.idxIso (PLCell.cylinderFaceIntervalIso (τ.cell i) s ≫
+      PLCell.Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)) ⊤ =
+      (interval ⊤ : (τ.cell (Y.faceIdx i s)).CylinderIdx) := by
+    rw [PLCell.comp_idxIso, OrderIso.trans_apply, PLCell.cylinderFaceIntervalIso_idxIso_top, hS]
+  refine (faceCoeff_apply (Y := triangulationCylinder a) (cyl i) _ _ hsl _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+    (triangulationCylinder_faceIso_cyl_interval a i s) _ hR) _).trans ?_
+  -- The strata of the cell of `cyl i` are those of the cylinder on `τ.cell i` only by unfolding,
+  -- so the goal is not type-correct at the transparency of `rw`; hence `erw`.
+  erw [PLCell.Iso.orientationEquiv_comp _ _ PLCell.cylinderFaceIntervalIso_idxIso_top hS,
+    LinearEquiv.trans_apply, PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder,
+    PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _),
+    τ.orientationEquiv_faceIso_incidence i s hs hslt]
+
+/-- The coefficient of the face of the cylinder `cyl i` at the stratum `σ × {1}`, on the
+orientation `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ d` times the
+coefficient of `σ` in `w`, read as a chain of the triangulating complex, times the standard
+orientation of the standard simplex on the vertices of `σ` carried along `a.iso i σ` to the cell of
+`a.idx i σ`, where `d` is the dimension of `τ.cell i`. -/
+theorem faceCoeff_cyl_atOne (i : Y.ι) (σ : TauCeti.SetLike.Face (τ.cell i).triangulation.K)
+    (hs : ((triangulationCylinder a).cell (cyl i)).dim ⊤ =
+      ((triangulationCylinder a).cell (cyl i)).dim (atOne σ : (τ.cell i).CylinderIdx) + 1)
+    (w : (τ.cell i).orientation ⊤) :
+    (triangulationCylinder a).faceCoeff (cyl i) (atOne σ) hs
+        ((τ.cell i).orientationCylinderInterval ⊤ w) =
+      ((-1 : ℤ) ^ (τ.cell i).dim ⊤ *
+          OrderedSimplicialChain.toFinsetFinsupp ℤ ((τ.cell i).dim ⊤) w.val σ.val) •
+        (a.iso i σ).orientationEquiv (OrderIso.map_top _) (PLCell.stdSimplexOrientation ⊤) := by
+  have hsl : (atOne σ : (τ.cell i).CylinderIdx) < interval ⊤ :=
+    atOne_lt_interval_iff.mpr (by rw [PLCell.subcomplex_top]; exact σ.prop)
+  refine (faceCoeff_apply (Y := triangulationCylinder a) _ _ hs hsl _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
+    (triangulationCylinder_faceIso_cyl_atOne a i σ) _ (PLCell.Iso.idxIso _).map_top) _).trans ?_
+  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_comp _ _ (PLCell.Iso.idxIso _).map_top
+    (OrderIso.map_top _) _) _).trans ?_
+  rw [LinearEquiv.trans_apply]
+  -- The incidence and the transport of orientations to the face are those of the cylinder on
+  -- `τ.cell i`, the cell of `cyl i` by definition; they are restated on the cylinder before the
+  -- incidence at `σ × {1}` is rewritten, since checking the rewritten goal against the cell of
+  -- the cylinder MF-set directly does not terminate within the default limits.
+  have h1 : ((triangulationCylinder a).cell (cyl i)).incidence hsl hs
+      ((τ.cell i).orientationCylinderInterval ⊤ w) =
+      (τ.cell i).cylinder.incidence hsl hs ((τ.cell i).orientationCylinderInterval ⊤ w) :=
+    rfl
+  have h2 : ∀ x, (((triangulationCylinder a).cell (cyl i)).faceOrientationEquiv (atOne σ) ⊤).symm
+      x = ((τ.cell i).cylinder.faceOrientationEquiv (atOne σ) ⊤).symm x :=
+    fun _ => rfl
+  erw [h1, h2]
+  rw [PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne (X := τ.cell i) hsl hs w]
+  exact LinearEquiv.map_smul _ _ _
+
+end CylinderCell
+
 /-! ### The cylinder generator of a generator -/
 
 section Cylinder
@@ -149,13 +283,6 @@ open PLCell.CylinderIdx
 open TriangulationCylinderIdx (cyl zero one)
 
 variable (hτ : τ.IsOrdered)
-
-/-- The cylinder on the triangulated cell of a generator of degree `n` has a greatest stratum of
-dimension `n + 1`. -/
-theorem dim_top_cylinder_cell {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
-    ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl g.idx)).dim ⊤ = n + 1 :=
-  (PLCell.cylinder_dim_interval (X := τ.cell g.idx) ⊤).trans
-    (congrArg (· + 1) (g.dim_top_triangulation τ))
 
 /-- The **cylinder generator** of a generator `g` of degree `n` of the chains of `Y`: the
 generator of degree `n + 1` of the chains of the cylinder MF-set
@@ -169,7 +296,7 @@ the cylinder, is seen as such wherever it is the type of an argument. -/
 def cylinderGenerator {n : ℕ} (g : (Y.cellMapFamily X).Generator n) :
     ((triangulationCylinder (τ.simplicialAssignment hτ)).cellMapFamily X).Generator (n + 1) where
   idx := cyl g.idx
-  dim_top := τ.dim_top_cylinder_cell hτ g
+  dim_top := dim_top_cylinder_cell (τ.simplicialAssignment hτ) g
   val := cylinderLift X (τ.simplicialAssignment hτ) g.idx g.val
 
 /-- The index of the cylinder generator of `g` is the cylinder `cyl g.idx`. -/
@@ -249,45 +376,6 @@ theorem face_cylinderGenerator_atZero_top {n : ℕ} (g : (Y.cellMapFamily X).Gen
     -- lies in the cell of the face of `cyl g.idx`, so the motive is not type-correct.
     rfl
 
-/-- The coefficient of the face of the cylinder `cyl i` at the end `0`, on the orientation
-`w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an
-orientation `z` of `Y.cell i` along `τ.cellIso i`, is `(-1) ^ (d + 1)` times the transport of `z`
-to the face of the copy `zero i` of `Y.cell i` at its greatest stratum, where `d` is the dimension
-of `Y.cell i`. -/
-theorem faceCoeff_cyl_atZero_top (i : Y.ι)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl i)).dim ⊤ =
-      ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (cyl i)).dim
-          (atZero ⊤ : (τ.cell i).CylinderIdx) + 1)
-    (z : (Y.cell i).orientation ⊤) :
-    (triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (cyl i) (atZero ⊤) hs
-        ((τ.cell i).orientationCylinderInterval ⊤
-          ((τ.cellIso i).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) =
-      (-1 : ℤ) ^ ((Y.cell i).dim ⊤ + 1) •
-        (triangulationCylinder (τ.simplicialAssignment hτ)).faceOrientationEquiv (zero i) ⊤ z := by
-  have hsl : (atZero ⊤ : (τ.cell i).CylinderIdx) < interval ⊤ :=
-    atZero_lt_interval_iff.mpr le_rfl
-  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (cyl i) _ hs
-    hsl _).trans ?_
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-    (triangulationCylinder_faceIso_cyl_atZero (τ.simplicialAssignment hτ) i ⊤) _
-        (PLCell.Iso.idxIso _).map_top) _).trans ?_
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_comp _ _ (OrderIso.map_top _)
-    (PLCell.Iso.idxIso _).map_top _) _).trans ?_
-  refine (congrArg _ (PLCell.orientationEquiv_cylinderFaceAtZeroIso_incidence_atZero _ _ _)).trans
-    ?_
-  refine (LinearEquiv.map_smul _ _ _).trans ?_
-  refine congrArg₂ (· • ·) (congrArg (fun d => (-1 : ℤ) ^ (d + 1))
-    (PLCell.PLTriangulation.toPLCell_dim _ ⊤)) ((τ.orientationEquiv_faceIso_comp_inv_cellIso i ⊤
-      _).trans ?_)
-  -- The cell of `zero i` and its face identification at `⊤` are `Y.cell i` and `Y.faceIso i ⊤`
-  -- by definition (`triangulationCylinder_faceIso_zero` holds by `rfl`), and the two sides of the
-  -- goal are not type-correct otherwise; so the transport is matched up to unfolding.
-  refine Eq.trans ?_
-    (faceOrientationEquiv_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ))
-      (zero i) ⊤ z).symm
-  refine congrArg _ (congrArg _ ?_)
-  rw [PLCell.Iso.orientationEquiv_inv _ (PLCell.Iso.idxIso _).map_top, LinearEquiv.symm_apply_apply]
-
 /-- **The face of the cylinder generator at the end `0`.** The face of the cylinder generator of a
 generator `g` of degree `n` at the stratum `⊤ × {0}` of the cylinder, on the coefficient of that
 face applied to the orientation `w × [0, 1]`, for `w` the transport of `z` along
@@ -310,7 +398,7 @@ theorem intChainsLof_face_cylinderGenerator_atZero_top {n : ℕ} (g : (Y.cellMap
             ((triangulationCylinderι₀ (τ.simplicialAssignment hτ)).iso g.idx)
           (PLCell.Iso.idxIso _).map_top z) := by
   refine (Family.intChainsLof_congr (τ.face_cylinderGenerator_atZero_top hτ g hs) HEq.rfl).trans ?_
-  refine (congrArg _ (τ.faceCoeff_cyl_atZero_top hτ g.idx hs z)).trans ?_
+  refine (congrArg _ (faceCoeff_cyl_atZero_top (τ.simplicialAssignment hτ) g.idx hs z)).trans ?_
   refine (map_zsmul _ _ _).trans ?_
   exact congrArg₂ (· • ·) (by rw [g.dim_top])
     ((Family.intChainsLof_faceAt_top
@@ -335,42 +423,6 @@ theorem face_cylinderGenerator_interval {n : ℕ} (g : (Y.cellMapFamily X).Gener
       (congrArg (cylinderLift X (τ.simplicialAssignment hτ) (Y.faceIdx g.idx s))
         (Family.Generator.face_val g s hs).symm))
 
-/-- The coefficient of the face of the cylinder `cyl i` at `s × Δ¹`, for a stratum `s` of
-codimension one of `Y.cell i`, on the orientation `w × [0, 1]` given by
-`PLCell.orientationCylinderInterval ⊤`, for `w` the transport of an orientation `z` of `Y.cell i`
-along `τ.cellIso i`, is `w' × [0, 1]`, for `w'` the transport along `τ.cellIso` of the coefficient
-of the face of `Y.cell i` at `s` applied to `z`. There is no sign. -/
-theorem faceCoeff_cyl_interval (i : Y.ι) (s : (Y.cell i).Idx)
-    (hs : (Y.cell i).dim ⊤ = (Y.cell i).dim s + 1) (z : (Y.cell i).orientation ⊤) :
-    (triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (cyl i) (interval s)
-        (PLCell.cylinder_dim_interval_eq_add_one (X := τ.cell i) hs)
-        ((τ.cell i).orientationCylinderInterval ⊤
-          ((τ.cellIso i).orientationEquiv (PLCell.Iso.idxIso _).map_top z)) =
-      (τ.cell (Y.faceIdx i s)).orientationCylinderInterval ⊤
-        ((τ.cellIso (Y.faceIdx i s)).orientationEquiv (PLCell.Iso.idxIso _).map_top
-          (Y.faceCoeff i s hs z)) := by
-  have hslt : s < ⊤ := lt_top_iff_ne_top.mpr (by rintro rfl; omega)
-  have hsl : (interval s : (τ.cell i).CylinderIdx) < interval ⊤ :=
-    interval_lt_interval_iff.mpr hslt
-  have hS : (PLCell.Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s)
-      (τ.realizes_faceIso i s)).idxIso (interval ⊤) =
-      (interval ⊤ : (τ.cell (Y.faceIdx i s)).CylinderIdx) :=
-    (PLCell.Iso.cylinder_idxIso_interval _ _ _ ⊤).trans (congrArg interval (OrderIso.map_top _))
-  have hR : PLCell.Iso.idxIso (PLCell.cylinderFaceIntervalIso (τ.cell i) s ≫
-      PLCell.Iso.cylinder (τ.faceIso i s) (τ.vertexEquiv i s) (τ.realizes_faceIso i s)) ⊤ =
-      (interval ⊤ : (τ.cell (Y.faceIdx i s)).CylinderIdx) := by
-    rw [PLCell.comp_idxIso, OrderIso.trans_apply, PLCell.cylinderFaceIntervalIso_idxIso_top, hS]
-  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) (cyl i) _ _
-    hsl _).trans ?_
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-    (triangulationCylinder_faceIso_cyl_interval (τ.simplicialAssignment hτ) i s) _ hR) _).trans ?_
-  -- The strata of the cell of `cyl i` are those of the cylinder on `τ.cell i` only by unfolding,
-  -- so the goal is not type-correct at the transparency of `rw`; hence `erw`.
-  erw [PLCell.Iso.orientationEquiv_comp _ _ PLCell.cylinderFaceIntervalIso_idxIso_top hS,
-    LinearEquiv.trans_apply, PLCell.orientationEquiv_cylinderFaceIntervalIso_incidence_cylinder,
-    PLCell.Iso.orientationEquiv_cylinder_orientationCylinderInterval _ _ _ (OrderIso.map_top _),
-    τ.orientationEquiv_faceIso_incidence i s hs hslt]
-
 /-- **The face of the cylinder generator along the interval.** For a generator `g` of degree
 `n + 1` and a stratum `s` of codimension one of its cell, the face of the cylinder generator of `g`
 at the stratum `s × Δ¹` of the cylinder, on the coefficient of that face applied to the
@@ -394,7 +446,7 @@ theorem intChainsLof_face_cylinderGenerator_interval {n : ℕ}
           ((τ.cellIso (Y.faceIdx g.idx s)).orientationEquiv (PLCell.Iso.idxIso _).map_top
             (Y.faceCoeff g.idx s hs z))) :=
   (Family.intChainsLof_congr (τ.face_cylinderGenerator_interval hτ g s hs) HEq.rfl).trans
-    (congrArg _ (τ.faceCoeff_cyl_interval hτ g.idx s hs z))
+    (congrArg _ (faceCoeff_cyl_interval (τ.simplicialAssignment hτ) g.idx s hs z))
 
 /-- The face of the cylinder generator of a generator `g` of degree `n` at the stratum `c × {1}`,
 for a cell `c` of dimension `n` of the triangulating complex of `τ.cell g.idx`, is the image under
@@ -440,57 +492,6 @@ theorem face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generato
       exact (cellGenerator_val_apply_eqToHom _ _ c _
         (by have := c.prop; simp only [Triangulation.simplicialAssignment_idx]; omega) x).symm
 
-/-- The coefficient of the face of the cylinder generator of `g` at the stratum `σ × {1}`, on the
-orientation `w × [0, 1]` given by `PLCell.orientationCylinderInterval ⊤`, is `(-1) ^ d` times the
-coefficient of `σ` in `w`, read as a chain of the triangulating complex, times the standard
-orientation of the standard simplex of dimension `σ.card - 1`, where `d` is the dimension of
-`τ.cell g.idx`. -/
-theorem faceCoeff_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
-    (σ : TauCeti.SetLike.Face (τ.cell g.idx).triangulation.K)
-    (hs : ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
-        (τ.cylinderGenerator hτ g).idx).dim ⊤ =
-      ((triangulationCylinder (τ.simplicialAssignment hτ)).cell (τ.cylinderGenerator hτ g).idx).dim
-        (atOne σ : (τ.cell g.idx).CylinderIdx) + 1)
-    (w : (τ.cell g.idx).orientation ⊤) :
-    (triangulationCylinder (τ.simplicialAssignment hτ)).faceCoeff (τ.cylinderGenerator hτ g).idx
-        (atOne σ) hs
-        ((τ.cell g.idx).orientationCylinderInterval ⊤ w) =
-      ((-1 : ℤ) ^ (τ.cell g.idx).dim ⊤ *
-          OrderedSimplicialChain.toFinsetFinsupp ℤ ((τ.cell g.idx).dim ⊤) w.val σ.val) •
-        (PLCell.stdSimplexOrientation ⊤ :
-          (PLCell.simplex.{u} (σ.val.card - 1)).orientation ⊤) := by
-  have hsl : (atOne σ : (τ.cell g.idx).CylinderIdx) < interval ⊤ :=
-    atOne_lt_interval_iff.mpr (by rw [PLCell.subcomplex_top]; exact σ.prop)
-  refine (faceCoeff_apply (Y := triangulationCylinder (τ.simplicialAssignment hτ)) _ _ hs hsl
-    _).trans ?_
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-    ((triangulationCylinder_faceIso_cyl_atOne (τ.simplicialAssignment hτ) g.idx σ).trans
-      (congrArg (PLCell.cylinderFaceAtOneIso σ ≫ ·) (PLCell.stdSimplexIsoSimplex_def _)))
-    _ (PLCell.Iso.idxIso _).map_top) _).trans ?_
-  refine (LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_comp _ _ (PLCell.Iso.idxIso _).map_top
-    (PLCell.Iso.idxIso _).map_top _) _).trans ?_
-  rw [LinearEquiv.trans_apply]
-  -- The incidence and the transport of orientations to the face are those of the cylinder on
-  -- `τ.cell g.idx`, the cell of `cyl g.idx` by definition; they are restated on the cylinder
-  -- before the incidence at `σ × {1}` is rewritten, since checking the rewritten goal against the
-  -- cell of the cylinder MF-set directly does not terminate within the default limits.
-  have h1 :
-      ((triangulationCylinder (τ.simplicialAssignment hτ)).cell
-          (τ.cylinderGenerator hτ g).idx).incidence hsl hs
-      ((τ.cell g.idx).orientationCylinderInterval ⊤ w) =
-      (τ.cell g.idx).cylinder.incidence hsl hs ((τ.cell g.idx).orientationCylinderInterval ⊤ w) :=
-    rfl
-  have h2 : ∀ x, (((triangulationCylinder (τ.simplicialAssignment hτ)).cell
-      (τ.cylinderGenerator hτ g).idx).faceOrientationEquiv (atOne σ) ⊤).symm x =
-        ((τ.cell g.idx).cylinder.faceOrientationEquiv (atOne σ) ⊤).symm x :=
-    fun _ => rfl
-  erw [h1, h2]
-  rw [PLCell.orientationEquiv_cylinderFaceAtOneIso_incidence_atOne (X := τ.cell g.idx) hsl hs w]
-  -- The vertices of `σ` form a nonempty type, which instance search does not find.
-  have := AbstractSimplicialComplex.instNonemptyCoeSortFace _ σ
-  refine (LinearEquiv.map_smul _ _ _).trans ?_
-  rw [PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation]
-
 /-- The face of the cylinder generator of a generator `g` of degree `n` at the stratum `c × {1}`,
 for a cell `c` of dimension `n` of the triangulating complex of `τ.cell g.idx`, on the
 coefficient of that face applied to `w × [0, 1]`, is `(-1) ^ n` times the coefficient of `c` in
@@ -513,7 +514,8 @@ theorem intChainsLof_face_cylinderGenerator_atOne {n : ℕ} (g : (Y.cellMapFamil
           (Family.intChainsLof (cellGenerator (τ.cell g.idx) (τ.generatorMap g) c)
             (PLCell.stdSimplexOrientation ⊤)) := by
   have hn : (τ.cell g.idx).dim ⊤ = n := g.dim_top_triangulation τ
-  rw [τ.faceCoeff_cylinderGenerator_atOne hτ g c.val hs w]
+  refine (congrArg _ (faceCoeff_cyl_atOne (τ.simplicialAssignment hτ) g.idx c.val hs w)).trans ?_
+  rw [Triangulation.simplicialAssignment_iso_orientationEquiv_stdSimplexOrientation]
   refine (map_zsmul _ _ _).trans ?_
   rw [intChainsPushforward_intChainsLof,
     show ((-1 : ℤ) ^ (τ.cell g.idx).dim ⊤) = (-1) ^ n by rw [hn]]

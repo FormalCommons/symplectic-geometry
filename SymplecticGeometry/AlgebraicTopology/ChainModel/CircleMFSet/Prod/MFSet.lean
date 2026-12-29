@@ -96,6 +96,8 @@ trivial circle cells of `CircleMFSet/Basic.lean`.
 * `SymplecticGeometry.CircleMFSet.prodMFSetMap_prodMFSetMap_comp_prodMFSetAssoc_hom`,
   `SymplecticGeometry.CircleMFSet.prodMFSetMap_comp_prodMFSetPoint_hom`: naturality of the
   associator and of the right unitor.
+* `SymplecticGeometry.CircleMFSet.totalIso_cellHom_prodMFSetAssoc_hom_apply`: the associator on
+  points of the total cells.
 * `SymplecticGeometry.CircleMFSet.prodMFSetAssoc_pentagon`: the pentagon identity.
 * `SymplecticGeometry.CircleMFSet.prodMFSetAssoc_hom_comp_prodMFSetMap_pointProd_hom`: the triangle
   identity.
@@ -493,6 +495,21 @@ theorem prodMFSetAssoc_hom_shift_apply (p : (Y.base.ι × M.ι) × M'.ι)
     (n : ((Y.base.cell p.1.1).prod (M.cell p.1.2)).prod (M'.cell p.2)) :
     Hom.shift (prodMFSetAssoc Y M M').hom p n = 0 :=
   (rfl)
+
+/-- At the index `((i, j), k)`, the isomorphism of total cells of the associator sends the point
+`(((a, b), c), u)` to `((a, (b, c)), u)`: its isomorphism of base cells is `PLCell.prodAssoc`, and
+its shift is `0`. -/
+theorem totalIso_cellHom_prodMFSetAssoc_hom_apply (i : Y.base.ι) (j : M.ι) (k : M'.ι)
+    (a : Y.base.cell i) (b : M.cell j) (c : M'.cell k) (u : AddCircle (1 : ℝ)) :
+    CircleCell.Hom.totalIso (Hom.cellHom (prodMFSetAssoc Y M M').hom ((i, j), k))
+        ((((a, b), c), u) : (((Y.prodMFSet M).prodMFSet M').circleCell ((i, j), k)).total) =
+      (((a, (b, c)), u) : ((Y.prodMFSet (M.prod M')).circleCell (i, (j, k))).total) := by
+  rw [Hom.totalIso_cellHom_apply]
+  exact Prod.ext
+    (congrFun (PLCell.coe_prodAssoc (Y.base.cell i) (M.cell j) (M'.cell k)) ((a, b), c))
+    ((congrArg (fun s : AddCircle (1 : ℝ) =>
+      HAdd.hAdd (α := AddCircle (1 : ℝ)) (β := AddCircle (1 : ℝ)) s u)
+        (prodMFSetAssoc_hom_shift_apply Y M M' _ _)).trans (zero_add (M := AddCircle (1 : ℝ)) u))
 
 @[simp]
 theorem prodMFSetAssoc_inv_spaceMap :

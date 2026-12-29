@@ -128,9 +128,7 @@ theorem morseCellMap_mem_unstableSet_inter_stableSet_of_mem_stableSet (hw : ‖w
   obtain ⟨b, hpb, hxb, hbd⟩ :=
     hX.exists_morseCellMap_mem_unstableSet_inter_stableSet φ hφ hk hkp hε hdisc hgap hw
   rw [pushedMorseCellMap_apply, levelPoint_mem_stableSet_iff] at hq
-  obtain rfl : b = q := by
-    by_contra hbq
-    exact disjoint_left.1 (Flow.disjoint_stableSet hbq) hxb.2 hq
+  obtain rfl : b = q := Flow.eq_of_mem_stableSet_of_mem_stableSet hxb.2 hq
   exact ⟨hxb, hpb, hbd⟩
 
 include hφ hkp hε hdisc hd hgap in
