@@ -462,6 +462,10 @@ theorem comp_strictMono (h : T.IsRescalingTree z q φ e c ε) {ψ : ℕ → ℕ}
   tendsto_point hj := (h.tendsto_point hj).comp hψ.tendsto_atTop
   two_le_natCard := h.two_le_natCard
 
+/-- In a tree of rescaled differences, no element of `s` is the root. -/
+theorem apply_ne_root (h : T.IsRescalingTree z q φ e c ε) (a : s) : e a ≠ T.root :=
+  fun ha ↦ h.root_notMem_range ⟨a, ha⟩
+
 /-- **A tree of rescaled differences of a subsequence of the points.** If `T` is a tree of
 rescaled differences of the points `z a (φ₀ ν)` along `φ`, it is one of the points `z a` along
 `φ₀ ∘ φ`, with the centres and scales read through a left inverse of the injective `φ₀`. -/

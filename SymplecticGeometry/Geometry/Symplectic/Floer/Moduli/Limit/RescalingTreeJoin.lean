@@ -57,10 +57,6 @@ namespace IsRescalingTree
 variable {P : BubbleLevelTree w₀} {z : s → ℕ → ℝ × ℝ} {q : ℝ × ℝ} {φ : ℕ → ℕ} {e : s ↪ P.ι}
   {c : P.ι → ℕ → ℝ × ℝ} {ε : P.ι → ℕ → ℝ}
 
-/-- In a tree of rescaled differences, no element of `s` is the root. -/
-theorem apply_ne_root (h : P.IsRescalingTree z q φ e c ε) (a : s) : e a ≠ P.root :=
-  fun ha ↦ h.root_notMem_range ⟨a, ha⟩
-
 /-- **Trees of spheres in place of the leaves of a tree of rescaled differences.** Let `P` be a
 tree of rescaled differences, and `S a`, for each element `a` of `s`, a tree with stable attached
 spheres `V a` whose root sphere takes the value `m` at `∞`. Put each `S a` in place of the leaf
@@ -112,15 +108,11 @@ theorem exists_isRescalingTree_isStableAttached_replaceLeaves [Fintype s] [Nontr
   obtain ⟨φ, hφ, P, e, c, ε, h⟩ :=
     exists_strictMono_bubbleLevelTree_of_eventually_injective hz hq w₀
   refine ⟨φ, hφ, P, e, c, ε, h, h.isStableAttached_replaceLeavesSphere hS,
-    replaceLeavesSphere_root _ V, fun x ↦ ?_, ?_⟩
-  · induction x using replaceLeaves_induction with
-    | inl i hi => exact .inl ⟨i, hi, rfl, replaceLeavesSphere_replaceLeavesInl ..⟩
-    | inr a j => exact .inr ⟨a, j, rfl, replaceLeavesSphere_replaceLeavesInr ..⟩
-  · -- The constant levels of `P` carry constant spheres, so only the trees `S a` count.
-    refine (hasSameSpheres_replaceLeavesSphere _ V).trans
-      (hasSameSpheres_comp_of_injective _ Sum.inr_injective fun y hy ↦ ?_).symm
-    rcases y with i | x
-    exacts [(hy m rfl).elim, ⟨x, rfl⟩]
+    replaceLeavesSphere_root _ V, fun x ↦ ?_,
+    hasSameSpheres_replaceLeavesSphere_of_forall_const (fun _ _ ↦ ⟨m, rfl⟩) V⟩
+  induction x using replaceLeaves_induction with
+  | inl i hi => exact .inl ⟨i, hi, rfl, replaceLeavesSphere_replaceLeavesInl ..⟩
+  | inr a j => exact .inr ⟨a, j, rfl, replaceLeavesSphere_replaceLeavesInr ..⟩
 
 end SymplecticGeometry.Floer.BubbleLevelTree
 
