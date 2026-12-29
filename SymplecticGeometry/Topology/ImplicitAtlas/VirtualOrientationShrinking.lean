@@ -20,10 +20,11 @@ spaces, whose thickenings embed openly in those of `𝒜`. Then `𝒜'` is local
 orientation sheaf.
 
 For a finite set of indices `I`, the shrinking gives an open embedding `j_I : Z'_I → Z_I` of the
-regular zero sets over the identity of `X` (`Core.Shrinking.regZeroSetMap`), the maps of the
-slices `regZeroSetSliceMap`, and the comparison `regZeroSetTwistedOrientationIso` of the twisted
-orientation sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases along `j_I`. With the identity of
-the index sets and of the groups, these make `𝒜'` a map of atlases to `𝒜` over `𝟙 X`
+regular zero sets over the identity of `X` (`ThickeningMap.regZeroSetMap` of
+`Core.Shrinking.toThickeningMap`), the maps of the slices `regZeroSetSliceMap`, and the
+comparison `regZeroSetTwistedOrientationIso` of the twisted orientation sheaves
+`o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases along `j_I`. With the identity of the index sets
+and of the groups, these make `𝒜'` a map of atlases to `𝒜` over `𝟙 X`
 (`Shrinking.virtualOrientationPullbackData`). This is the case of
 `VirtualOrientationPullbackData.ofIsLocalHomeomorph` for the open embeddings `regLocusMap` of the
 regular loci; its slice hypothesis is
@@ -84,13 +85,16 @@ and the comparisons `regZeroSetTwistedOrientationIso` of the twisted orientation
 @[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackData :
     VirtualOrientationPullbackData 𝒜' 𝒜 k (𝟙 (TopCat.of X)) :=
-  VirtualOrientationPullbackData.ofIsLocalHomeomorph S.regLocusMap S.regZeroSetMap
-    (fun _ _ h ↦ S.regZeroSetSliceMap h)
+  VirtualOrientationPullbackData.ofIsLocalHomeomorph S.toThickeningMap.regLocusMap
+    S.toThickeningMap.regZeroSetMap
+    (fun _ _ h ↦ S.toThickeningMap.regZeroSetSliceMap h)
     (fun I ↦ (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph)
-    S.regLocusMap_regLocusAct S.ofHom_subtypeVal_comp_regLocusMap
-    (fun I ↦ (S.ofHom_regZeroSetMap_comp_regZeroSetToBase I).trans (Category.comp_id _).symm)
-    (fun _ _ h ↦ (S.ofHom_subtypeVal_comp_regZeroSetMap h).symm)
-    (fun _ _ h ↦ S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h) fun _ _ h ↦ by
+    S.toThickeningMap.regLocusMap_regLocusAct S.toThickeningMap.ofHom_subtypeVal_comp_regLocusMap
+    (fun I ↦ (S.toThickeningMap.ofHom_regZeroSetMap_comp_regZeroSetToBase I).trans
+      (congrArg (𝒜'.regZeroSetToBase I ≫ ·) TopCat.ofHom_id))
+    (fun _ _ h ↦ (S.toThickeningMap.ofHom_subtypeVal_comp_regZeroSetMap h).symm)
+    (fun _ _ h ↦ S.toThickeningMap.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
+    fun _ _ h ↦ by
       have hΦ :=
         S.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso k h
       rwa [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def] at hΦ
@@ -113,10 +117,10 @@ pullback along `regZeroSetMap` of the chart isomorphism of `𝒜` at `I`, follow
 theorem virtualOrientationPullbackData_chartIso (h : 𝒜.IsLocallyOrientable) (I : Finset A) :
     (S.virtualOrientationPullbackData k).chartIso h I =
       (Sheaf.pullbackCompIsoOfComm _
-          ((S.ofHom_regZeroSetMap_comp_regZeroSetToBase I).trans
-            (Category.comp_id _).symm)).symm.app
+          ((S.toThickeningMap.ofHom_regZeroSetMap_comp_regZeroSetToBase I).trans
+            (congrArg (𝒜'.regZeroSetToBase I ≫ ·) TopCat.ofHom_id))).symm.app
           (𝒜.virtualOrientationSheaf k) ≪≫
-        (Sheaf.pullback _ (ofHom (S.regZeroSetMap I))).mapIso
+        (Sheaf.pullback _ (ofHom (S.toThickeningMap.regZeroSetMap I))).mapIso
           (𝒜.virtualOrientationSheafChartIso k h I) ≪≫
         S.regZeroSetTwistedOrientationIso k I := by
   rw [virtualOrientationPullbackData, VirtualOrientationPullbackData.ofIsLocalHomeomorph_chartIso,
