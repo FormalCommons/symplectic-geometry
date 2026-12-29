@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Embedding.HomEquiv
+import TauCeti.Algebra.Homology.Embedding.Extend
 import SymplecticGeometry.Algebra.Homology.Embedding.IsSupported
 
 /-!
@@ -58,12 +59,15 @@ names: `HasDesc`, `descExtend.f`, `descExtend.f_eq`, `descExtend.comm`, `descExt
 `descExtend_f`, `descExtendfArrowIso`, `isIso_descExtend_f_iff`, `mono_descExtend_f_iff` and
 `epi_descExtend_f_iff`. These declarations match that draft and their proofs follow it, some
 lines unchanged, such as the boundary case of `descExtend.comm` and the body of
-`descExtendfArrowIso`. The same draft also has `homRestrict'.f`, `homRestrict'.f_eq`,
-`homRestrict'.comm`, `homRestrict'`, `homRestrict'_f`, `homRestrict'_hasDesc`,
-`descExtend_homRestrict'`, `homRestrict'_descExtend` and `homEquiv'`, which this file follows
-under the same names, and the two naturality lemmas of `homRestrict'`, which this file names
-`homRestrict'_comp` and `homRestrict'_extendMap_comp` after their statements, where the draft has
-`homRestrict'_postcomp` and `extend_comp_homRestrict'`.
+`descExtendfArrowIso`. The same draft also has `homRestrict'`, `homRestrict'_f`,
+`homRestrict'_hasDesc`, `descExtend_homRestrict'`, `homRestrict'_descExtend` and `homEquiv'`,
+which this file follows under the same names, and the two naturality lemmas of `homRestrict'`, which
+this file names `homRestrict'_comp` and `homRestrict'_extendMap_comp` after their statements,
+where the draft has `homRestrict'_postcomp` and `extend_comp_homRestrict'`. Where the draft
+assembles `homRestrict'` from its components, this file defines it as the inverse of Tau Ceti's
+`ComplexShape.Embedding.extendFunctorCompRestrictionFunctorIso` followed by Mathlib's
+`HomologicalComplex.restrictionMap`, and proves the naturality lemmas from `restrictionMap_comp`
+and the naturality of that isomorphism.
 -/
 
 public section
@@ -237,35 +241,17 @@ lemma descExtend_comp (β : K ⟶ K') :
   refine hom_ext_of_isStrictlySupported_source e fun i ↦ ?_
   simp [e.descExtend_f _ _ rfl, restrictionXIso]
 
-namespace homRestrict'
-
-variable {e} (ψ : L.extend e ⟶ K)
-
-/-- Auxiliary definition for `ComplexShape.Embedding.homRestrict'`. -/
-noncomputable def f (i : ι) : L.X i ⟶ (K.restriction e).X i :=
-  (L.extendXIso e rfl).inv ≫ ψ.f (e.f i)
-
-lemma f_eq {i : ι} {i' : ι'} (h : e.f i = i') :
-    f ψ i = (L.extendXIso e h).inv ≫ ψ.f i' ≫ (K.restrictionXIso e h).inv := by
-  subst h
-  simp [f, restrictionXIso]
-
-@[reassoc (attr := simp)]
-lemma comm (i j : ι) :
-    f ψ i ≫ K.d (e.f i) (e.f j) = L.d i j ≫ f ψ j := by
-  dsimp [f]
-  simp only [assoc, ψ.comm, L.extend_d_eq e rfl rfl, Iso.inv_hom_id_assoc]
-
-end homRestrict'
-
 /-- The chain map `L ⟶ K.restriction e` given by a chain map `ψ : L.extend e ⟶ K`: in degree `i`
-it is the component of `ψ` in degree `e.f i`, read through `HomologicalComplex.extendXIso`. -/
-noncomputable def homRestrict' (ψ : L.extend e ⟶ K) : L ⟶ K.restriction e where
-  f i := homRestrict'.f ψ i
+it is the component of `ψ` in degree `e.f i`, read through `HomologicalComplex.extendXIso`. It is
+the inverse of Tau Ceti's `ComplexShape.Embedding.extendFunctorCompRestrictionFunctorIso` at `L`,
+followed by the restriction of `ψ`. -/
+noncomputable def homRestrict' (ψ : L.extend e ⟶ K) : L ⟶ K.restriction e :=
+  (e.extendFunctorCompRestrictionFunctorIso C).inv.app L ≫ restrictionMap ψ e
 
 lemma homRestrict'_f (ψ : L.extend e ⟶ K) {i : ι} {i' : ι'} (h : e.f i = i') :
-    (e.homRestrict' ψ).f i = (L.extendXIso e h).inv ≫ ψ.f i' ≫ (K.restrictionXIso e h).inv :=
-  homRestrict'.f_eq ψ h
+    (e.homRestrict' ψ).f i = (L.extendXIso e h).inv ≫ ψ.f i' ≫ (K.restrictionXIso e h).inv := by
+  subst h
+  simp [homRestrict', restrictionXIso]
 
 /-- The restriction of a chain map `ψ : L.extend e ⟶ K` satisfies `e.HasDesc`: at a degree `j` of
 the upper boundary of `e`, the differential of `L.extend e` out of `e.f j` lands in a zero
@@ -293,16 +279,16 @@ composing with the restriction of `β`. -/
 @[reassoc]
 lemma homRestrict'_comp (ψ : L.extend e ⟶ K) (β : K ⟶ K') :
     e.homRestrict' (ψ ≫ β) = e.homRestrict' ψ ≫ restrictionMap β e := by
-  ext i
-  simp [homRestrict'_f _ _ rfl, restrictionXIso]
+  simp [homRestrict', restrictionMap_comp]
 
 /-- Restricting the composite of the extension of `α : L' ⟶ L` and `ψ : L.extend e ⟶ K` is
 composing `α` with the restriction of `ψ`. -/
 @[reassoc]
 lemma homRestrict'_extendMap_comp (α : L' ⟶ L) (ψ : L.extend e ⟶ K) :
     e.homRestrict' (extendMap α e ≫ ψ) = α ≫ e.homRestrict' ψ := by
-  ext i
-  simp [homRestrict'_f _ _ rfl, extendMap_f α e rfl]
+  rw [homRestrict', homRestrict', restrictionMap_comp,
+    reassoc_of% ((e.extendFunctorCompRestrictionFunctorIso C).inv.naturality α)]
+  simp only [extendFunctor_map, restrictionFunctor_map]
 
 /-- The bijection between chain maps `L.extend e ⟶ K` and chain maps `φ : L ⟶ K.restriction e`
 that satisfy `e.HasDesc φ`, given by `ComplexShape.Embedding.homRestrict'` and
