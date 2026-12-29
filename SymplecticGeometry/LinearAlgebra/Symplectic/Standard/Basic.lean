@@ -549,9 +549,7 @@ theorem stdForm_toBilinForm [DecidableEq ι] :
       -(Matrix.toBilin' (Matrix.J ι ℝ)).compl₁₂ (WithLp.linearEquiv 2 ℝ (ι ⊕ ι → ℝ)).toLinearMap
         (WithLp.linearEquiv 2 ℝ (ι ⊕ ι → ℝ)).toLinearMap := by
   ext z w
-  simp [Matrix.toBilin'_apply', dotProduct, Fintype.sum_sum_type, Finset.sum_sub_distrib,
-    x_apply, y_apply]
-  ring
+  simp [Matrix.toBilin'_J_apply, Finset.sum_sub_distrib, x_apply, y_apply]
 
 /-- `J₀` is compatible with `ω₀`. -/
 theorem stdForm_compatible : (stdForm ι).Compatible (stdComplexStructure ι) :=
