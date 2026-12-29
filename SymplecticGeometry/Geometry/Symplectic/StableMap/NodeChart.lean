@@ -11,9 +11,9 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Analysis.Normed.Module.Connected
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
 # The local model of a smoothed node
@@ -186,22 +186,9 @@ theorem IsNodeChart.swap (h : IsNodeChart I proj incl J x U V t φ) :
       h.image_eq, e.image_eq_preimage_symm]
     ext p
     simp [e, mul_comm, and_left_comm]
-  · have hD : mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (L ∘ fun y ↦ (φ (incl y)).2) y =
-        (L : ℂ × ℂ →L[ℝ] ℂ × ℂ).comp
-          (mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y) := by
-      by_cases hd : MDifferentiableAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y
-      · rw [mfderiv_comp y L.mdifferentiableAt hd, L.mfderiv_eq]
-        -- The two sides differ only by the identification of the tangent spaces of `ℂ × ℂ`
-        -- with `ℂ × ℂ`.
-        rfl
-      · have hd' : ¬MDifferentiableAt (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ)
-            (L ∘ fun y ↦ (φ (incl y)).2) y := fun h' ↦
-          hd (by simpa [Function.comp_def] using L.symm.mdifferentiableAt.comp y h')
-        rw [mfderiv_zero_of_not_mdifferentiableAt hd, mfderiv_zero_of_not_mdifferentiableAt hd']
-        exact (ContinuousLinearMap.comp_zero _).symm
+  · -- The exchanged coordinates `(w, z)` are `L ∘ fun y ↦ (φ (incl y)).2` by definition of `L`.
     convert hL.comp (h.isComplexLinear y hy) using 1
-    -- The exchanged coordinates `(w, z)` are `L ∘ fun y ↦ (φ (incl y)).2` by definition of `L`.
-    exact LinearMap.ext fun v ↦ DFunLike.congr_fun hD v.val
+    exact LinearMap.ext fun v ↦ L.mvfderiv_comp_apply _ y v.val
 
 end IsNodeChart
 
