@@ -32,10 +32,9 @@ Under the same hypotheses, following the parent map from a vertex, as the iterat
 `fun o ↦ o.bind parent` on `some v`, reaches `none` within `Nat.card V` steps: this is Tau Ceti's
 `TauCeti.IsArborescence.iterate_card_sub_one` for the arborescence on `Option V`.
 
-The file also compares numbers of children, `Nat.card {b // parent b = some j}`. Along one
-injective map from the children of `i` to those of `i'`, this is Mathlib's
-`Nat.card_le_card_of_injective` applied to `Subtype.coind`; the case of a map given by cases on a
-predicate is stated here.
+The file also compares numbers of children, `Nat.card {b // parent b = some j}`, in two cases:
+along one injective map that sends the children of `i` to those of `i'`, and along a map given by
+cases on a predicate, made of two injective maps with disjoint ranges.
 
 Two children of one vertex are never both ancestors of a third vertex: of two ancestors of a
 vertex one is an ancestor of the other, and a child that is an ancestor of its sibling would be
@@ -251,8 +250,7 @@ theorem natCard_parent_eq_some_le_of_injective {V' : Type*} [Finite V']
     {parent : V → Option V} {parent' : V' → Option V'} {i : V} {i' : V'} {f : V → V'}
     (hf : Function.Injective f) (hp : ∀ b, parent b = some i → parent' (f b) = some i') :
     Nat.card {b // parent b = some i} ≤ Nat.card {x // parent' x = some i'} :=
-  Nat.card_le_card_of_injective (fun b ↦ ⟨f b.val, hp _ b.property⟩) fun _ _ e ↦
-    Subtype.ext (hf (congrArg Subtype.val e))
+  Nat.card_le_card_of_injective _ (Subtype.map_injective hp hf)
 
 /-- **Children counted along a map given by cases.** Let `parent` and `parent'` describe forests
 on `V` and on a finite type `V'`, and let `f` and `g` be injective maps with disjoint ranges to
