@@ -279,19 +279,6 @@ theorem orbitMap_prismCellMap_apply_eq {i i' : (simplicialPL hE).base.ι} {m m' 
   rw [hs, hs'] at hsnd
   exact Quotient.sound ⟨c, Prod.ext hfst (Prod.ext hsnd rfl)⟩
 
-omit [ContinuousSMul Circle X] in
-/-- The orbit map of the face at `t` of an equivariant map `σ` over an index of `simplicialPL hE`
-is the orbit map of `σ` read on the face through `MFSet.singularFace` of the identity of the
-standard simplex, which is the face identification of `simplicialPL hE`
-(`CircleMFSet.simplicialPL_faceIso`). -/
-theorem orbitMap_faceAt_simplicialPL_apply {i : (simplicialPL hE).base.ι}
-    (σ : (simplicialPL hE).EquivariantCellMap X i) (t : (simplex.{0} i.1.down).Idx)
-    (x : simplex.{0} (t.val.card - 1)) :
-    (σ.faceAt t).orbitMap x =
-      σ.orbitMap (MFSet.singularFace (ContinuousMap.id (simplex.{0} i.1.down)) t x) := by
-  rw [EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply, MFSet.singularFace_apply,
-    ContinuousMap.id_apply, simplicialPL_faceIso]
-
 section Generator
 
 variable {k : ℕ} (g : ((simplicialPL hE).equivariantFamily X).Generator k)
