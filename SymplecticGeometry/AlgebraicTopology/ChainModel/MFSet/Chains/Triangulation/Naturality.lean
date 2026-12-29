@@ -38,7 +38,7 @@ continuous maps from the cells
 
 ## Main results
 
-* `SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsAlong`,
+* `SymplecticGeometry.MFSet.Family.intChainsAlong_comp_intChainsMap`,
   `SymplecticGeometry.MFSet.Family.chainsMap_comp_chainsAlong`: naturality in the families, over
   `ℤ` and over a commutative ring.
 * `SymplecticGeometry.MFSet.Family.intChainsPushforward_comp_intChainsAlong`,
@@ -111,7 +111,7 @@ theorem HomAlong.intChainsMap_comp_simplicialToIntChains (φ : F.HomAlong a G)
 `α : F.Hom F'` over `Y` and `β : G.Hom G'` over `S` with `β ∘ φ = φ' ∘ α` at every index and
 simplex, the map along `φ'` after the map of chains of `α` is the map of chains of `β` after the
 map along `φ`. -/
-theorem intChainsMap_comp_intChainsAlong (φ : F.HomAlong a G) (φ' : F'.HomAlong a G')
+theorem intChainsAlong_comp_intChainsMap (φ : F.HomAlong a G) (φ' : F'.HomAlong a G')
     (α : F.Hom F') (β : G.Hom G')
     (h : ∀ (i : Y.ι) (σ : Face (τ.cell i).triangulation.K) (x : F.obj i),
       β.app (a.idx i σ) (φ.app i σ x) = φ'.app i σ (α.app i x))
@@ -145,7 +145,7 @@ theorem chainsMap_comp_chainsAlong (hτ : τ.IsOrdered) (φ : F.HomAlong a G)
   rw [chainsMap_def, chainsMap_def, chainsAlong_def, chainsAlong_def, chainsHom_comp,
     chainsHom_comp]
   congr 1
-  exact funext (intChainsMap_comp_intChainsAlong φ φ' α β h)
+  exact funext (intChainsAlong_comp_intChainsMap φ φ' α β h)
 
 end FamiliesChains
 
@@ -191,15 +191,7 @@ theorem HomAlong.intChainsPushforward_comp_simplicialToIntChains (φ : F.HomAlon
   -- The transport along `a.iso i c` and then `f.iso` is the transport along their composite,
   -- which is `a'.iso i c` up to the equality of the indices of their targets.
   rw [Iso.orientationEquiv_comp_apply]
-  have key : ∀ {j j' : S'.ι} (_ : j = j') (e : PLCell.stdSimplex.{u} c.val.val ⟶ S'.cell j)
-      (e' : PLCell.stdSimplex.{u} c.val.val ⟶ S'.cell j') (_ : e ≍ e') (h : e.idxIso ⊤ = ⊤)
-      (h' : e'.idxIso ⊤ = ⊤),
-      e.orientationEquiv h (stdSimplexOrientation ⊤) ≍
-        e'.orientationEquiv h' (stdSimplexOrientation ⊤) := by
-    rintro j _ rfl e _ he h h'
-    obtain rfl := eq_of_heq he
-    rfl
-  exact key (hidx i c.val) _ _ (hiso i c.val) _ _
+  exact Iso.orientationEquiv_apply_heq (congrArg S'.cell (hidx i c.val)) (hiso i c.val) _ _ _
 
 /-- **The map of chains over `ℤ` along an assignment followed by a pushforward**: for a morphism
 of MF-sets `f : S ⟶ S'`, a morphism `ψ` of families over `f` from `G` to `G'`, an assignment `a'`

@@ -191,7 +191,7 @@ theorem intChainsMap_comp_intChainsAlong_cellMapFamilyHomAlong (hτ : τ.IsOrder
       Family.intChainsAlong (cellMapFamilyHomAlong X' (τ.simplicialAssignment hτ)) n ∘ₗ
         Y.intChainsMap f n := by
   rw [intChainsMap_def, intChainsMap_def]
-  exact (Family.intChainsMap_comp_intChainsAlong _ _ _ _
+  exact (Family.intChainsAlong_comp_intChainsMap _ _ _ _
     (fun _ _ _ => cellMapFamilyMap_app_cellMapFamilyHomAlong_app _ f _ _ _) n).symm
 
 -- `MFSet.chainsMap` takes `X'` in the universe of `X`.
