@@ -193,21 +193,14 @@ theorem exists_bubbleLevelTree_or_forall_const_of_parent_eq_none
     (fun a ↦ hj a) (fun a ↦ hs₀ a) (fun a ↦ ht₀ a) ht₁
   -- A single tree is pinned at `(s₀, t₁)`; several trees replace the leaves of the tree of
   -- rescaled differences of their points.
-  obtain ⟨φ, hφ, R, U, ιS, hR, hsame, hfull, halt⟩ :=
+  obtain ⟨φ, hφ, R, U, ιS, hR, hsame, hlev, hfull, halt⟩ :=
     BubbleLevelTree.exists_isStableAttached_isFullSubtreeEmbedding (.of_forall hinj) hlim
       (s₀, t₁) hVm
   refine .inl ⟨κ, S, V, fun a ↦ ⟨hV a, hVQ a, hVW a⟩, hconst, R, U, ιS, hR, fun X ↦ ?_,
     hsame.trans hSW, hfull, ?_⟩
   · -- `Q` passes to the joined tree: each of its spheres is a sphere of a component or constant.
-    rcases halt with ⟨-, a, hX⟩ | ⟨-, P, ι, c, ε, -, ιP, hRP⟩
-    · obtain ⟨i, rfl⟩ := hX X
-      rw [(hfull a).sphere_eq]
-      exact hVQ a i
-    · rcases hRP.exists_eq X with ⟨a, i, rfl⟩ | ⟨p, rfl⟩
-      · rw [(hfull a).sphere_eq]
-        exact hVQ a i
-      · rw [hRP.sphere_eq]
-        exact hQ _
+    rcases hlev X with ⟨a, i, h⟩ | h <;> rw [h]
+    exacts [hVQ a i, hQ _]
   · rcases halt with h | ⟨hκ2, P, ι, c, ε, hP, ιP, hRP⟩
     · exact .inl h
     · exact .inr ⟨hκ2, y, hy, φ, hφ, P, ι, c, ε, hP, ιP, hRP⟩

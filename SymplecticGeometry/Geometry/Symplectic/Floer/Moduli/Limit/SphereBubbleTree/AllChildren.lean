@@ -285,7 +285,7 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
   by_cases hA : Nonempty A
   · -- Join the trees of `A`, through the tree of rescaled differences of their points in the
     -- chart at `∞`, with `0` for the merged tree.
-    obtain ⟨φ', hφ', R', U', ιS, hR', hsame', hfull, halt⟩ :=
+    obtain ⟨φ', hφ', R', U', ιS, hR', hsame', hlev, hfull, halt⟩ :=
       exists_isStableAttached_isFullSubtreeEmbedding (s := A)
         (z := fun i ν ↦ i.val.elim (0 : ℝ × ℝ) fun k ↦ w k (φ ν))
         (hz.mono fun _ h ↦ h.comp Subtype.val_injective) (q := 0)
@@ -296,19 +296,12 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
           obtain ⟨_ | k, hi⟩ := i
           · exact ⟨hUA, hUinf, ⟨hi.resolve_left fun h ↦ h rfl⟩⟩
           · exact ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
-    -- Every level of the joined tree is a level of a tree of `A` or has a constant sphere.
-    have hlev (X : R'.ι) : (∃ (i : A) (j : (S' i).ι), U' X = V' i j) ∨ ∃ m, U' X = fun _ ↦ m := by
-      rcases halt with ⟨-, i, hX⟩ | ⟨-, P, eP, c, ε, -, ιP, hRP⟩
-      · obtain ⟨j, rfl⟩ := hX X
-        exact .inl ⟨i, j, (hfull i).sphere_eq j⟩
-      · rcases hRP.exists_eq X with ⟨i, j, rfl⟩ | ⟨p, rfl⟩
-        exacts [.inl ⟨i, j, (hfull i).sphere_eq j⟩, .inr ⟨_, hRP.sphere_eq p⟩]
     have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧
         IsPseudoholomorphic OnePoint.almostComplexStructure (σ.J L.b₀) (U' X) := by
-      rcases hlev X with ⟨⟨_ | k, _⟩, j, h⟩ | ⟨m, h⟩
+      rcases hlev X with ⟨⟨_ | k, _⟩, j, h⟩ | h
       · rw [h]; exact ⟨hUs j, hUJ j⟩
       · rw [h]; exact ⟨(hV k).contMDiff j, (hV k).isPseudoholomorphic j⟩
-      · rw [h]; exact hregC m
+      · rw [h]; exact hregC _
     refine ⟨φ ∘ φ', hφ.comp hφ', .inl ⟨s, R, U, fun k hk ↦ (hinf k hk).comp hφ'.tendsto_atTop,
       hroot, hUA, ⟨ι, hι⟩, hsame, A, hsomeA, hnoneA, R', U', ιS,
       isStablePseudoholomorphic_iff.2 ⟨hR', hreg'⟩, hsame'.trans hsameA, hfull, ?_⟩⟩
