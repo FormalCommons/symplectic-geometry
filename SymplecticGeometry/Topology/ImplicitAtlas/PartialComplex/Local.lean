@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPa
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
+import TauCeti.Algebra.Homology.DerivedCategory.MappingCone
 
 /-!
 # The partial virtual complexes on the slice `t = 1_I`
@@ -72,6 +73,17 @@ and maps the complexes so obtained to `R_IJ`.
   `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex` is that of the boundary chains,
   and the two slice maps give the map of mapping cones
   `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHom` to it.
+* **The absolute local quasi-isomorphism.** On a Hausdorff `X`, when the orders of the groups
+  `Γ_α` are units of `k`, every component of `absolutePartialVirtualSliceComplexHom` is a
+  quasi-isomorphism
+  (`TauCeti.ImplicitAtlasWithBoundary.quasiIso_absolutePartialVirtualSliceComplexHom_app`). On the
+  boundary slice, the slice is the slice of the boundary atlas
+  (`restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph`), so it is a
+  quasi-isomorphism of relative chains onto the physical boundary pairs
+  (`quasiIso_singularChainComplexMap_ofSubsetMap_restrictMapsTo_deformationSlice`, from
+  `TauCeti.ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice`) and, by averaging, of
+  invariant chains (`quasiIso_boundaryPartialSliceComplexHom_app`). The five lemma for mapping
+  cones (`CochainComplex.mappingCone.quasiIso_map`) then gives the absolute form.
 * **The retract of the relative cone.** When the orders of the groups `Γ_α` are units of `k`,
   the absolute partial slice complex is a retract of the library's relative cone
   `SymplecticGeometry.relativeConeKPresheafOf` for `N ⊆ E_(B ∖ I) × Y_IJ`, the supports
@@ -480,6 +492,63 @@ theorem deformationSliceBoundaryPairInclusion_comp_deformationSlicePairHom {I J 
       ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
         (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q)).symm
 
+/-- **The slice is a quasi-isomorphism onto the physical boundary pairs.** On a Hausdorff `X`, for
+every compact `K ⊆ X`, the slice restricted to the boundary slice `N`, as the map of pairs
+`(N, N ∖ {0} × L_K) ⟶ (∂ₓD, ∂ₓD ∖ Z_K)` (the components of `deformationSliceBoundaryPairHom`, by
+`deformationSliceBoundaryPairHom_app_app`), induces a quasi-isomorphism of relative singular chain
+complexes with coefficients in any module `R`. Through the homeomorphisms
+`deformationSliceBoundaryHomeomorph` and `deformationBoundaryHomeomorph`, it is the slice of the
+boundary atlas (`restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph`), which
+is one by `TauCeti.ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice`. -/
+theorem quasiIso_singularChainComplexMap_ofSubsetMap_restrictMapsTo_deformationSlice [T2Space X]
+    {Λ : Type u} [Ring Λ] (R : ModuleCat.{u} Λ) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : Compacts (TopCat.of X)) :
+    QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap
+      (TopCat.ofHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB)))
+      (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB K)) R) := by
+  set Φ := 𝒜.deformationBoundaryHomeomorph I hJB
+  set h := 𝒜.deformationSliceBoundaryHomeomorph hIJ hJB
+  have hK : IsClosed (Subtype.val ⁻¹' (K : Set X) : Set bd) :=
+    K.isCompact.isClosed.preimage continuous_subtypeVal
+  -- `Φ` and `h` are homeomorphisms of pairs, for the supports of `K ∩ ∂X` in the boundary atlas.
+  have hΦ : ∀ p, p ∈ (𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K))ᶜ ↔
+      Φ p ∈ (𝒜.boundarySupportHom I hJB K)ᶜ := fun p ↦ by
+    rw [mem_compl_iff, mem_compl_iff, boundarySupportHom_apply, mem_preimage,
+      val_deformationBoundaryHomeomorph, deformationBoundaryInclusion_mem_deformationSupport_iff]
+  have hh : ∀ q, q ∈ (𝒜.boundaryAtlas.deformationSlice hIJ hJB ⁻¹'
+        𝒜.boundaryAtlas.deformationSupport I hJB (Subtype.val ⁻¹' K))ᶜ ↔
+      h q ∈ (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+        (𝒜.deformationSliceSupportHom hIJ hJB) K)ᶜ := fun q ↦ by
+    rw [mem_compl_iff, mem_compl_iff, relativeConeSupportOf_apply, mem_preimage, mem_preimage,
+      deformationSliceSupportHom_apply, mem_preimage, coe_deformationSliceBoundaryHomeomorph_apply,
+      ← coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice,
+      val_deformationBoundaryHomeomorph, deformationBoundaryInclusion_mem_deformationSupport_iff]
+  -- Through them, the slice on the boundary slice is the slice of the boundary atlas.
+  have hsq := TopPair.ofSubsetMap_comp_ofSubsetMap_eq
+    (g := TopCat.ofHom h.toContinuousMap) (hB := fun q ↦ (hh q).1)
+    (g' := TopCat.ofHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB)))
+    (hB' := mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB K)
+    (a' := TopCat.ofHom (𝒜.boundaryAtlas.deformationSlice hIJ hJB)) (fun _ hq ↦ hq)
+    (b' := TopCat.ofHom Φ.toContinuousMap) (fun p ↦ (hΦ p).1)
+    (by rw [← TopCat.ofHom_comp, ← TopCat.ofHom_comp,
+      restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph])
+  rw [← TopPair.ofSubsetIso_hom (X := TopCat.of _) (Y := TopCat.of _) h hh,
+    ← TopPair.ofSubsetIso_hom (X := TopCat.of _) (Y := TopCat.of _) Φ hΦ] at hsq
+  have := ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice
+    (𝒜 := 𝒜.boundaryAtlas) R hIJ hJB hK
+  have : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetIso
+      (X := TopCat.of _) (Y := TopCat.of _) h hh).hom R ≫
+      TopPair.singularChainComplexMap (TopPair.ofSubsetMap
+      (TopCat.ofHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB)))
+      (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB K)) R) := by
+    rw [← TopPair.singularChainComplexMap_comp, hsq, TopPair.singularChainComplexMap_comp]
+    infer_instance
+  exact quasiIso_of_comp_left (TopPair.singularChainComplexMap
+    (TopPair.ofSubsetIso (X := TopCat.of _) (Y := TopCat.of _) h hh).hom R) _
+
 /-! ### The partial slice complex -/
 
 section Complexes
@@ -661,6 +730,25 @@ theorem boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom 
     (deformationSliceBoundaryPairInclusion_comp_deformationSlicePairHom (𝒜 := 𝒜) hIJ hJB)).trans
       (Functor.whiskerRight_comp _ _ _))
 
+/-- **The boundary slice complex is quasi-isomorphic to the boundary partial complex.** On a
+Hausdorff `X`, when the orders of the isotropy groups `Γ_α` are units of `k`, the component at
+every compact set `K` of the map `boundaryPartialSliceComplexHom` from the boundary slice complex
+to the boundary partial complex `N'_IJ` is a quasi-isomorphism. -/
+theorem quasiIso_boundaryPartialSliceComplexHom_app [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    QuasiIso ((𝒜.boundaryPartialSliceComplexHom k hIJ hJB).app K) := by
+  let := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  have := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  rw [boundaryPartialSliceComplexHom_app, deformationSliceBoundaryPairHom_def]
+  -- On all relative chains, the slice on the boundary slice is a quasi-isomorphism; averaging
+  -- over `Γ_B` passes this to the invariant chains.
+  exact quasiIso_invariantChainsFunctor_map_supportPairPresheafHom_app ρ hΓ _ _
+    restrictMapsTo_deformationSlice_smul
+    (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB) K
+    (hfK := 𝒜.quasiIso_singularChainComplexMap_ofSubsetMap_restrictMapsTo_deformationSlice
+      ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) hIJ hJB K.unop)
+
 variable (𝒜) in
 /-- **The absolute partial slice complex** of an implicit atlas with boundary of virtual dimension
 `d`, for `I ⊆ J ⊆ B`: the mapping cone of the inclusion of the boundary slice chains in the partial
@@ -723,6 +811,22 @@ theorem absolutePartialVirtualSliceComplexHom_app {I J B : Finset A} (hIJ : I �
         (NatTrans.congr_app
           (boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom k hIJ hJB) K) :=
   NatTrans.mappingConeFunctorMap_app ..
+
+/-- **The absolute partial slice complex is quasi-isomorphic to the absolute partial virtual
+complex.** On a Hausdorff `X`, when the orders of the isotropy groups `Γ_α` are units of `k`, the
+component at every compact set `K` of the map `absolutePartialVirtualSliceComplexHom` from the
+absolute partial slice complex to the absolute partial virtual complex is a quasi-isomorphism: it
+is the map of mapping cones induced by the quasi-isomorphisms
+`quasiIso_boundaryPartialSliceComplexHom_app` and `quasiIso_partialVirtualSliceComplexHom_app`,
+which is one by the five lemma (`CochainComplex.mappingCone.quasiIso_map`). -/
+theorem quasiIso_absolutePartialVirtualSliceComplexHom_app [T2Space X]
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    QuasiIso ((𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB).app K) := by
+  have := 𝒜.quasiIso_boundaryPartialSliceComplexHom_app k hΓ hIJ hJB K
+  have := 𝒜.quasiIso_partialVirtualSliceComplexHom_app k hΓ hIJ hJB K
+  rw [absolutePartialVirtualSliceComplexHom_app]
+  exact CochainComplex.mappingCone.quasiIso_map _ _ _ _ _
 
 /-! ### The absolute partial slice complex as a retract of the relative cone -/
 

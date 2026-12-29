@@ -67,7 +67,9 @@ to the identity. Whether a point of `D⁺` lies in `Z_K` does not depend on `t`
 so these are maps and homotopies of pairs, and the slice into `D⁺` is a homotopy equivalence of
 pairs onto `(D⁺, D⁺ ∖ Z_K)` (`TopPair.quasiIso_singularChainComplexMap`). Its composite with the
 inclusion of `D⁺` is the slice. All maps here are maps of spaces: no orientation of `ℝ_{>0}^I`
-enters, so the quasi-isomorphism carries no sign.
+enters, so the quasi-isomorphism carries no sign. The same holds for the slice of an implicit
+atlas (`TauCeti.ImplicitAtlas.quasiIso_singularChainComplexMap_deformationSlice`), seen as an
+implicit atlas with empty boundary, such as the boundary atlas of an implicit atlas with boundary.
 
 ## References
 
@@ -226,5 +228,67 @@ theorem quasiIso_singularChainComplexMap_deformationSlice (hIJ : I ⊆ J) (hJB :
 end Module
 
 end TauCeti.ImplicitAtlasWithBoundary
+
+namespace TauCeti.ImplicitAtlas
+
+variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type u} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type u} [TopologicalSpace X] {d : ℤ}
+  {𝒜 : ImplicitAtlas Γ E ρ T act X d} {I J B : Finset A}
+  {Λ : Type u} [Ring Λ] (N : ModuleCat.{u} Λ)
+
+/-- **The slice of an implicit atlas computes the local homology of its deformation spaces.** For
+an implicit atlas, `I ⊆ J ⊆ B` and a closed set `K ⊆ X`, the slice
+`E_(B ∖ I) × Y_IJ → D_(I,J,B)` at `t = 1_I` (`TauCeti.ImplicitAtlas.deformationSlice`), as a map
+of pairs `(E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ deformationSlice⁻¹ Z_K) ⟶
+(D_(I,J,B), D_(I,J,B) ∖ Z_K)`, induces a quasi-isomorphism of relative singular chain complexes
+with coefficients in a module `N`: this is
+`TauCeti.ImplicitAtlasWithBoundary.quasiIso_singularChainComplexMap_deformationSlice` for the atlas
+seen as an implicit atlas with empty boundary, whose deformation spaces and supports are those of
+the atlas. -/
+theorem quasiIso_singularChainComplexMap_deformationSlice (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {K : Set X} (hK : IsClosed K) :
+    QuasiIso (TopPair.singularChainComplexMap
+      (TopPair.ofSubsetMap
+        (B := (𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ)
+        (B' := (𝒜.deformationSupport I hJB K)ᶜ) (TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
+        fun _ hq ↦ hq) N) := by
+  set 𝒜' := 𝒜.toImplicitAtlasWithBoundary
+  have hZ := 𝒜.deformationSupport_toImplicitAtlasWithBoundary I hJB K
+  -- The deformation spaces of `𝒜` and of `𝒜'` are equal sets, with the same supports.
+  let e := Homeomorph.setCongr (𝒜.deformationSpace_toImplicitAtlasWithBoundary I hJB)
+  have he : ∀ p, p ∈ (𝒜'.deformationSupport I hJB K)ᶜ ↔ e p ∈ (𝒜.deformationSupport I hJB K)ᶜ :=
+    fun p ↦ by rw [hZ]; exact Iff.rfl
+  have : QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap
+      (TopCat.ofHom e.toContinuousMap) fun p ↦ (he p).1) N) := by
+    rw [← TopPair.ofSubsetIso_hom (X := TopCat.of (𝒜'.deformationSpace I hJB))
+      (Y := TopCat.of (𝒜.deformationSpace I hJB)) e he]
+    infer_instance
+  have := ImplicitAtlasWithBoundary.quasiIso_singularChainComplexMap_deformationSlice
+    (𝒜 := 𝒜') N hIJ hJB hK
+  -- Hence the preimages of the supports under the two slices agree, and the slice of `𝒜` is that
+  -- of `𝒜'` followed by `e`. The two preimages are equal only propositionally, so the source
+  -- pair is generalized over a set `S` equal to them.
+  suffices key : ∀ (S : Set (((α : ↥(B \ I)) → E α) × 𝒜'.regLocusSlice hIJ))
+      (_ : S = 𝒜'.deformationSlice hIJ hJB ⁻¹' 𝒜'.deformationSupport I hJB K)
+      (h : MapsTo (𝒜.deformationSlice hIJ hJB) Sᶜ (𝒜.deformationSupport I hJB K)ᶜ),
+      QuasiIso (TopPair.singularChainComplexMap (TopPair.ofSubsetMap (B := Sᶜ)
+        (B' := (𝒜.deformationSupport I hJB K)ᶜ) (TopCat.ofHom (𝒜.deformationSlice hIJ hJB)) h) N)
+      from key _ (by rw [hZ, coe_deformationSlice, preimage_comp]) fun _ hq ↦ hq
+  rintro _ rfl h
+  rw [← TopPair.ofSubsetMap_comp_ofSubsetMap_of_comp_eq
+    (g := TopCat.ofHom (𝒜'.deformationSlice hIJ hJB)) (g' := TopCat.ofHom e.toContinuousMap)
+    (g'' := TopCat.ofHom (𝒜.deformationSlice hIJ hJB))
+    (fun _ hq ↦ hq) (fun p ↦ (he p).1) h
+    (ConcreteCategory.hom_ext _ _ fun q ↦ Subtype.ext ?_), TopPair.singularChainComplexMap_comp]
+  · infer_instance
+  simp only [TopCat.hom_comp, ConcreteCategory.hom_ofHom, ContinuousMap.comp_apply,
+    Homeomorph.coe_toContinuousMap]
+  exact (val_deformationSlice_apply q).symm
+
+end TauCeti.ImplicitAtlas
 
 end
