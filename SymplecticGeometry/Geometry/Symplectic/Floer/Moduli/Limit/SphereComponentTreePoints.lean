@@ -156,7 +156,7 @@ theorem eventually_prodMk_val_f_g_levelRescale_ne {φ : ℂ → OnePoint ℂ} (h
     ∀ᶠ ν in atTop, ((S.f ν a : (y ν).domain.V),
         S.g ν a (φ (equivRealProdCLM.symm (T.levelRescale j ν w)))) ≠
       ((S.f ν a : (y ν).domain.V), S.g ν a (φ (equivRealProdCLM.symm (T.levelRescale j' ν w')))) :=
-  (T.eventually_levelRescale_ne (fun i ↦ (T.prop i).eventually_pos.mono fun _ h ↦ h.ne') hne hw
+  (T.eventually_levelRescale_ne T.eventually_ε_ne_zero_of_isConvergentRoot hne hw
     hw').mono fun ν h e ↦
       h (equivRealProdCLM.symm.injective (hφ ((S.prodMk_val_f_g_inj ν).1 e).2))
 
@@ -330,7 +330,7 @@ theorem eventually_g_coe_levelRescale_notMem_specialPoints
     · -- The nodes are placed in the tree at `z` itself.
       subst hzz
       exact (hL.eventually_ne_levelRescale
-        (fun i ↦ ((SA z').prop i).eventually_pos.mono fun _ h ↦ h.ne') hw
+        (SA z').eventually_ε_ne_zero_of_isConvergentRoot hw
         fun h ↦ hne b ⟨hz', h⟩).mono fun ν h e ↦ h (by
           rw [e, OnePoint.affineChart_coe, ContinuousLinearEquiv.apply_symm_apply])
     · -- The nodes tend to another bubbling point of the affine chart.
@@ -403,7 +403,7 @@ theorem eventually_g_invChart_symm_levelRescale_notMem_specialPoints
     · -- The nodes are placed in the tree at `z` itself.
       subst hzz
       exact (hL.eventually_ne_levelRescale
-        (fun i ↦ ((SB z').prop i).eventually_pos.mono fun _ h ↦ h.ne') hw
+        (SB z').eventually_ε_ne_zero_of_isConvergentRoot hw
         fun h ↦ hne b ⟨hz', h⟩).mono fun ν h e ↦ h (by
           rw [e, invChart.right_inv (by rw [OnePoint.invChart_target]; trivial),
             ContinuousLinearEquiv.apply_symm_apply])

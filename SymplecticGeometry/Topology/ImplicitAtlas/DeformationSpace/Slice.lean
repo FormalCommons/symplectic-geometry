@@ -79,6 +79,15 @@ Composed with Tau Ceti's homeomorphism `deformationBoundaryHomeomorph` onto the 
 `regLocusSliceBoundaryAtlasInclusion`
 (`coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice`).
 
+The points of `E_(B ∖ I) × Y_IJ` whose second coordinate lies on `∂X_J` form the boundary slice
+`N` (`deformationSliceBoundary`), the preimage under the slice of `∂ₓD_(I,J,B)`; it is invariant
+under `Γ_B` (`smul_mem_deformationSliceBoundary_iff`). The inclusion of slices identifies
+`E_(B ∖ I)` times the slice of the boundary atlas with `N`
+(`deformationSliceBoundaryHomeomorph`), and through this homeomorphism the slice of `𝒜` on `N`,
+with values in `∂ₓD_(I,J,B)`, is the slice of the boundary atlas followed by
+`deformationBoundaryHomeomorph`
+(`restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph`).
+
 The definitions of `D⁺` and the lemmas that do not use the slice `Y_IJ` hold for any
 `TauCeti.ImplicitAtlas.Core`; the slice and the homeomorphism need an atlas with boundary.
 
@@ -608,6 +617,101 @@ theorem coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice {I J B 
     ImplicitAtlas.val_deformationSlice_apply, val_deformationSlice_apply,
     val_deformationSlice_apply]
   simp [coe_regLocusSliceBoundaryAtlasInclusion_apply, coe_regLocusBoundaryAtlasInclusion_apply]
+
+/-! ### The boundary slice -/
+
+variable (𝒜) in
+/-- **The boundary slice** `N ⊆ E_(B ∖ I) × Y_IJ`: the points `(e', x)` with `x ∈ ∂X_J`
+(`mem_deformationSliceBoundary`), that is, the preimage under the slice `deformationSlice` of the
+physical boundary `∂ₓD_(I,J,B)` of the deformation space. -/
+def deformationSliceBoundary {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    Set (((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :=
+  𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationBoundary I hJB
+
+/-- The boundary slice is the preimage under the slice of the physical boundary
+`∂ₓD_(I,J,B)`. -/
+theorem deformationSliceBoundary_def {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundary hIJ hJB =
+      𝒜.deformationSlice hIJ hJB ⁻¹' 𝒜.deformationBoundary I hJB :=
+  (rfl)
+
+/-- A point `(e', x)` of `E_(B ∖ I) × Y_IJ` lies in the boundary slice exactly when `x` lies on
+the boundary `∂X_J`. -/
+@[simp]
+theorem mem_deformationSliceBoundary {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    {q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ} :
+    q ∈ 𝒜.deformationSliceBoundary hIJ hJB ↔ ((q.2 : 𝒜.regLocus J) : T J) ∈ 𝒜.boundary J := by
+  rw [deformationSliceBoundary_def, mem_preimage, SetLike.mem_coe, mem_deformationBoundary,
+    val_deformationSlice_apply]
+
+/-- The slice maps the boundary slice into the physical boundary `∂ₓD_(I,J,B)`. -/
+theorem mapsTo_deformationSlice_deformationSliceBoundary {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    MapsTo (𝒜.deformationSlice hIJ hJB) (𝒜.deformationSliceBoundary hIJ hJB)
+      (𝒜.deformationBoundary I hJB) :=
+  fun _ hq ↦ hq
+
+/-- The boundary slice is invariant under the action `deformationSliceMulAction` of `Γ_B`, as the
+slice is equivariant and `∂ₓD_(I,J,B)` is invariant. -/
+theorem smul_mem_deformationSliceBoundary_iff {I J B : Finset A} {hIJ : I ⊆ J} {hJB : J ⊆ B}
+    (g : (α : B) → Γ α) (q : ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) :
+    letI := 𝒜.deformationSliceMulAction hIJ hJB
+    g • q ∈ 𝒜.deformationSliceBoundary hIJ hJB ↔ q ∈ 𝒜.deformationSliceBoundary hIJ hJB := by
+  rw [deformationSliceBoundary_def, mem_preimage, mem_preimage, deformationSlice_smul,
+    SetLike.mem_coe, SetLike.mem_coe, SubMulAction.smul_mem_iff']
+
+/-- The image of `E_(B ∖ I)` times the slice of the boundary atlas under the product of the
+identity and the inclusion of slices `regLocusSliceBoundaryAtlasInclusion` is the boundary
+slice. -/
+theorem range_prodMap_regLocusSliceBoundaryAtlasInclusion {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    range (Prod.map (id : ((α : ↥(B \ I)) → E α) → _)
+        (𝒜.regLocusSliceBoundaryAtlasInclusion hIJ)) =
+      𝒜.deformationSliceBoundary hIJ hJB := by
+  ext q
+  rw [range_prodMap, range_id, mem_prod, range_regLocusSliceBoundaryAtlasInclusion,
+    range_regLocusBoundaryAtlasInclusion, mem_deformationSliceBoundary]
+  simp
+
+variable (𝒜) in
+/-- **The boundary slice is `E_(B ∖ I)` times the slice of the boundary atlas.** The
+homeomorphism from `E_(B ∖ I)` times the slice of `𝒜.boundaryAtlas` onto the boundary slice
+given by the product of the identity and the inclusion of slices
+`regLocusSliceBoundaryAtlasInclusion`, a topological embedding with image the boundary slice. -/
+def deformationSliceBoundaryHomeomorph {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    ((α : ↥(B \ I)) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ ≃ₜ
+      𝒜.deformationSliceBoundary hIJ hJB :=
+  (Topology.IsEmbedding.id.prodMap
+      (𝒜.isEmbedding_regLocusSliceBoundaryAtlasInclusion hIJ)).toHomeomorph.trans
+    (Homeomorph.setCongr (𝒜.range_prodMap_regLocusSliceBoundaryAtlasInclusion hIJ hJB))
+
+/-- The homeomorphism onto the boundary slice sends `(e', y)` to
+`(e', regLocusSliceBoundaryAtlasInclusion hIJ y)`. -/
+@[simp]
+theorem coe_deformationSliceBoundaryHomeomorph_apply {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B)
+    (q : ((α : ↥(B \ I)) → E α) × 𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocusSlice hIJ) :
+    (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB q :
+        ((α : ↥(B \ I)) → E α) × 𝒜.regLocusSlice hIJ) =
+      (q.1, 𝒜.regLocusSliceBoundaryAtlasInclusion hIJ q.2) :=
+  (rfl)
+
+/-- **The slice on the boundary slice is the slice of the boundary atlas.** The slice restricted
+to the boundary slice, with values in the physical boundary `∂ₓD_(I,J,B)`, composed with
+`deformationSliceBoundaryHomeomorph`, is the slice `TauCeti.ImplicitAtlas.deformationSlice` of
+the boundary atlas followed by Tau Ceti's homeomorphism `deformationBoundaryHomeomorph`. -/
+theorem restrictMapsTo_deformationSlice_comp_deformationSliceBoundaryHomeomorph {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+          (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB)).comp
+        (𝒜.deformationSliceBoundaryHomeomorph hIJ hJB).toContinuousMap =
+      (𝒜.deformationBoundaryHomeomorph I hJB).toContinuousMap.comp
+        (𝒜.boundaryAtlas.deformationSlice hIJ hJB) := by
+  ext q : 2
+  rw [ContinuousMap.comp_apply, ContinuousMap.coe_restrictMapsTo_apply,
+    Homeomorph.coe_toContinuousMap, coe_deformationSliceBoundaryHomeomorph_apply,
+    ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
+    coe_deformationBoundaryHomeomorph_boundaryAtlas_deformationSlice]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

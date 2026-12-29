@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.BoundaryPointChains
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CoboundaryPath
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
+import SymplecticGeometry.Algebra.Homology.QuasiIso
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.BoundaryPoint
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.LocalHomology
@@ -245,9 +246,7 @@ theorem quasiIso_stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B
     (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
     (he' : ∀ t (ht : dim t = d), σ p ≤ t → IsIso (e t ht)) :
     QuasiIso (stratifiedChainsToPointCompl p L d h hM hpB e he) := by
-  rw [quasiIso_iff]
-  intro m
-  rw [quasiIsoAt_iff_isIso_homologyMap]
+  refine (HomologicalComplex.quasiIso_iff_forall_isIso_homologyMap _).2 fun m ↦ ?_
   have hle := h.isCellLikeOn_univ.dim_le_of_isManifoldBoundaryPair hM (mem_univ p) le_rfl
   have hnonneg := h.isCellLikeOn_univ.nonneg (mem_univ p)
   obtain ⟨i, hi⟩ : ∃ i : ℕ, (i : ℤ) = d - dim (σ p) := ⟨(d - dim (σ p)).toNat, by omega⟩
@@ -399,9 +398,7 @@ theorem quasiIso_stratifiedChainsToHomotopyCofiber (h : TauCeti.IsCellLike σ di
     (hf : L.IsBoundarySignCompatible p B d f)
     (hf' : ∀ s (hs : dim s + 1 = d), σ p ≤ s → (∃ z ∈ B, σ z = s) → IsIso (f s hs)) :
     QuasiIso (stratifiedChainsToHomotopyCofiber p B L d h hM e f he hef hf) := by
-  rw [quasiIso_iff]
-  intro m
-  rw [quasiIsoAt_iff_isIso_homologyMap]
+  refine (HomologicalComplex.quasiIso_iff_forall_isIso_homologyMap _).2 fun m ↦ ?_
   have hle := h.isCellLikeOn_univ.dim_le_of_isManifoldBoundaryPair hM (mem_univ p) le_rfl
   have hnonneg := h.isCellLikeOn_univ.nonneg (mem_univ p)
   obtain ⟨i, hi⟩ : ∃ i : ℕ, (i : ℤ) = d - dim (σ p) := ⟨(d - dim (σ p)).toNat, by omega⟩

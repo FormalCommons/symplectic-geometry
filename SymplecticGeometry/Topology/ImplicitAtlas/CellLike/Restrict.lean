@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.ClosedStratum
+public import SymplecticGeometry.Topology.ImplicitAtlas.CellLike.SliceOrientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 
 /-!
@@ -26,6 +26,15 @@ stratification by `Iic s`. Its regular locus at `I` is the preimage of `𝒜.reg
   restricted stratification is homeomorphic to `Y_I^t`. It is compatible with the first
   homeomorphism (`inclusion_restrictRegStratumIicHomeomorph`) and with the inclusions of closed
   strata (`inclusion_restrictRegStratumIicHomeomorph_inclusion`).
+* `restrictRegLocusSliceHomeomorph h s`: for `h : I ⊆ J`, the slice `regLocusSlice h` of the
+  restricted atlas is homeomorphic to the part `Y_J^s ↓∩ C_IJ` of the slice `C_IJ` of `𝒜` in
+  `Y_J^s`, by the restriction of `restrictRegLocusHomeomorph J s`. It commutes with the inclusions
+  of the two slices (`ofHom_subtypeVal_comp_restrictRegLocusHomeomorph`) and with the
+  footprint maps to the regular loci at `I`
+  (`regLocusSliceInterFootprint_restrictRegLocusSliceHomeomorph`,
+  `ofHom_regLocusSliceFootprint_comp_restrictRegLocusHomeomorph`), and the extra obstructions
+  `s_(J ∖ I)` of the two atlases agree under `restrictRegLocusHomeomorph J s`
+  (`kuranishiSdiff_restrictAtlas`, `kuranishiSdiff_comp_restrictRegLocusHomeomorph`).
 * `restrictRegLocusOrientationSheafIso k I s`: the pushforward along `restrictRegLocusHomeomorph`
   of the orientation sheaf of the regular locus of `σ.restrictAtlas s`, for its charts
   `regLocusChartedSpace`, is the orientation sheaf of the manifold with boundary `Y_I^s`
@@ -169,6 +178,111 @@ theorem inclusion_restrictRegStratumIicHomeomorph_inclusion {t t' : Iic s} (htt'
       σ.restrictRegStratumIicHomeomorph I s t'
         (inclusion (regStratumIic_subset_regStratumIic htt') y) :=
   (rfl)
+
+section Slice
+
+open _root_.TopCat Set.Notation
+
+/-- The extra obstruction `s_(J ∖ I)` of the restricted atlas `σ.restrictAtlas s` is the
+restriction of that of `𝒜` to the closed stratum `X_J^≤s`. -/
+@[simp]
+theorem kuranishiSdiff_restrictAtlas (s : S) (I J : Finset A) (x : σ.stratum J ⁻¹' Iic s) :
+    kuranishiSdiff (σ.restrictAtlas s).kuranishi I J x = kuranishiSdiff 𝒜.kuranishi I J x := by
+  ext α
+  simp
+
+/-- The extra obstruction `s_(J ∖ I)` of the restricted atlas on its regular locus at `J` is that
+of `𝒜` after `restrictRegLocusHomeomorph J s`. -/
+theorem kuranishiSdiff_comp_restrictRegLocusHomeomorph (s : S) (I J : Finset A) :
+    (fun y : σ.regStratumIic J s ↦ kuranishiSdiff 𝒜.kuranishi I J ((y : 𝒜.regLocus J) : T J)) ∘
+        σ.restrictRegLocusHomeomorph J s =
+      fun x : (σ.restrictAtlas s).regLocus J ↦
+        kuranishiSdiff (σ.restrictAtlas s).kuranishi I J (x : σ.stratum J ⁻¹' Iic s) := by
+  ext x : 1
+  simp
+
+variable {I J : Finset A} (h : I ⊆ J) (s : S)
+
+variable {σ h s} in
+/-- A point of the regular locus at `J` of the restricted atlas lies in its slice over the regular
+locus at `I` if and only if its image under `restrictRegLocusHomeomorph J s` lies in the slice
+`C_IJ` of `𝒜`. -/
+theorem mem_regLocusSlice_restrictAtlas_iff {x : (σ.restrictAtlas s).regLocus J} :
+    x ∈ (σ.restrictAtlas s).regLocusSlice h ↔
+      (σ.restrictRegLocusHomeomorph J s x : 𝒜.regLocus J) ∈ 𝒜.regLocusSlice h := by
+  simp only [mem_regLocusSlice, coe_coe_restrictRegLocusHomeomorph_apply]
+  refine ⟨fun ⟨hx, hreg⟩ ↦ ⟨(σ.mem_kuranishiZeroSet_restrictAtlas s).1 hx, ?_⟩,
+    fun ⟨hx, hreg⟩ ↦ ⟨(σ.mem_kuranishiZeroSet_restrictAtlas s).2 hx, ?_⟩⟩
+  · simpa using hreg
+  · simpa using hreg
+
+/-- **The slice of the restricted atlas.** For `I ⊆ J`, the slice over the regular locus at `I`
+of the regular locus at `J` of the restricted atlas `σ.restrictAtlas s` is homeomorphic to the
+part `Y_J^s ∩ C_IJ` of the slice `C_IJ` of `𝒜` in the closed stratum `Y_J^s`. It is the
+restriction of `restrictRegLocusHomeomorph J s`, so the identity on the points of `X_J`. -/
+def restrictRegLocusSliceHomeomorph :
+    (σ.restrictAtlas s).regLocusSlice h ≃ₜ σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h :=
+  (σ.restrictRegLocusHomeomorph J s).subtype fun _ ↦ mem_regLocusSlice_restrictAtlas_iff
+
+/-- `restrictRegLocusSliceHomeomorph` is compatible with the inclusions: followed by the
+inclusion of `Y_J^s ∩ C_IJ` in `Y_J^s`, it is `restrictRegLocusHomeomorph J s` on the slice of
+the restricted atlas. -/
+@[simp]
+theorem coe_restrictRegLocusSliceHomeomorph_apply (x : (σ.restrictAtlas s).regLocusSlice h) :
+    (σ.restrictRegLocusSliceHomeomorph h s x : σ.regStratumIic J s) =
+      σ.restrictRegLocusHomeomorph J s x :=
+  (rfl)
+
+/-- The inverse of `restrictRegLocusSliceHomeomorph`, followed by the inclusion of the slice of
+the restricted atlas in its regular locus, is the inverse of `restrictRegLocusHomeomorph J s` on
+`Y_J^s ∩ C_IJ`. -/
+@[simp]
+theorem coe_restrictRegLocusSliceHomeomorph_symm_apply
+    (y : σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h) :
+    ((σ.restrictRegLocusSliceHomeomorph h s).symm y : (σ.restrictAtlas s).regLocus J) =
+      (σ.restrictRegLocusHomeomorph J s).symm y :=
+  (rfl)
+
+/-- `restrictRegLocusSliceHomeomorph` is compatible with the inclusions, as a commutative square
+in `TopCat`: the inclusion of the slice of the restricted atlas followed by
+`restrictRegLocusHomeomorph J s` is `restrictRegLocusSliceHomeomorph` followed by the inclusion
+of `Y_J^s ∩ C_IJ` in `Y_J^s`. -/
+theorem ofHom_subtypeVal_comp_restrictRegLocusHomeomorph :
+    ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)) ≫
+        ofHom (σ.restrictRegLocusHomeomorph J s).toContinuousMap =
+      ofHom (σ.restrictRegLocusSliceHomeomorph h s).toContinuousMap ≫
+        ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J s ↓∩ 𝒜.regLocusSlice h)) := by
+  ext x : 1
+  exact (σ.coe_restrictRegLocusSliceHomeomorph_apply h s x).symm
+
+/-- `restrictRegLocusSliceHomeomorph` is compatible with the footprint maps: the footprint map
+`Y_J^s ∩ C_IJ → Y_I^s` after it is `restrictRegLocusHomeomorph I s` after the footprint map of
+the restricted atlas. -/
+theorem regLocusSliceInterFootprint_restrictRegLocusSliceHomeomorph
+    (x : (σ.restrictAtlas s).regLocusSlice h) :
+    𝒜.regLocusSliceInterFootprint h (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)
+        (σ.restrictRegLocusSliceHomeomorph h s x) =
+      σ.restrictRegLocusHomeomorph I s ((σ.restrictAtlas s).regLocusSliceFootprint h x) := by
+  ext
+  simp only [coe_regLocusSliceInterFootprint_apply, coe_regLocusSliceFootprint_apply,
+    coe_coe_restrictRegLocusHomeomorph_apply, coe_footprintMap_restrictAtlas]
+  -- both sides apply `ψ_IJ` of `𝒜` to the same point of `X_J`, with different membership proofs
+  congr 1
+
+/-- `restrictRegLocusSliceHomeomorph` is compatible with the footprint maps, as a commutative
+square in `TopCat`: the footprint map of the restricted atlas followed by
+`restrictRegLocusHomeomorph I s` is `restrictRegLocusSliceHomeomorph` followed by the footprint
+map `Y_J^s ∩ C_IJ → Y_I^s`. -/
+theorem ofHom_regLocusSliceFootprint_comp_restrictRegLocusHomeomorph :
+    ofHom ((σ.restrictAtlas s).regLocusSliceFootprint h) ≫
+        ofHom (σ.restrictRegLocusHomeomorph I s).toContinuousMap =
+      ofHom (σ.restrictRegLocusSliceHomeomorph h s).toContinuousMap ≫
+        ofHom (𝒜.regLocusSliceInterFootprint h
+          (σ.regLocusSliceFootprint_mem_regStratumIic_iff h s)) := by
+  ext x : 1
+  exact (σ.regLocusSliceInterFootprint_restrictRegLocusSliceHomeomorph h s x).symm
+
+end Slice
 
 end Homeomorph
 
