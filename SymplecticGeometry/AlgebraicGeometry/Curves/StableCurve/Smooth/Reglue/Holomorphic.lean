@@ -237,7 +237,8 @@ private theorem eventually_mfderiv_reglueMoveLift_eq [hK : Fact (3 ≤ Fintype.c
   obtain ⟨hd, D, hD, hmf⟩ := C.mfderiv_reglueMoveLift_toHomogeneous_eq y
     (fun w hw hwP hns z hz ↦ by rw [h1 d v w hw hwP hns, h2 v w hw hwP hns z hz])
     (fun w hw hwP hns ↦ by rw [h1 d v w hw hwP hns, h3 v w hw hwP hns]) hz hn
-  exact ⟨mdifferentiableAt_sigma_iff.2 hd, D, hD, (mfderiv_sigma (M := fun _ : C.V ↦ OnePoint ℂ) _ a).trans hmf⟩
+  exact ⟨mdifferentiableAt_sigma_iff.2 hd, D, hD,
+    (mfderiv_sigma (M := fun _ : C.V ↦ OnePoint ℂ) _ a).trans hmf⟩
 
 include hy hZ in
 /-- **The differential in the point of the regluing with an extra point is vertical.** Under the
