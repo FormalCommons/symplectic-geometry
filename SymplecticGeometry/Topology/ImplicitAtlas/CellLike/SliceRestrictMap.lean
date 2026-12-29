@@ -402,13 +402,8 @@ theorem sliceNormalOrientationIso_restrictMap {I J : Finset A} (h : I ⊆ J) {s 
       (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
       ((modelWithCornersHalfSpaceOrSelf.{u}
         (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat).interior (σ.regStratumIic J s)) :=
-    ChartedSpace.ofFinrankEq (𝕜 := ℝ) _ (by
-      rw [finrank_ulift, finrank_euclideanSpace_fin, finrank_ulift, finrank_euclideanSpace_fin]
-      congr 1; omega :
-      Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
-          (Fin (dim s + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ)).toNat))) =
-        Module.finrank ℝ (ULift.{u} (EuclideanSpace ℝ
-          (Fin (dim t + ∑ α ∈ J, (Module.finrank ℝ (E α) : ℤ) - 1).toNat))))
+    (σ.isManifoldBoundaryPair_regStratumIic J s).interiorChartedSpace
+      (by rw [finrank_ulift, finrank_euclideanSpace_fin]; congr 1; omega)
   let : ChartedSpace (ULift.{u} (EuclideanSpace ℝ
       (Fin (dim t + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) - 1).toNat)))
       ((modelWithCornersHalfSpaceOrSelf.{u}
