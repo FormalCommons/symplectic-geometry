@@ -21,8 +21,10 @@ equality of index sets enters them.
 
 It proves the facts that need nothing beyond Tau Ceti's atlases: the zero set `Z'_IJ` is the
 preimage of `Z_IJ` under `f_J`
-(`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff`), the
-footprint maps commute with the `f_I`
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff`), the extra
+obstructions satisfy `s_(J ∖ I) ∘ f_J = s'_(J ∖ I)`
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.kuranishiSdiff_thickeningMap`), the footprint maps
+commute with the `f_I`
 (`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_footprintMap_mk`),
 and `g` carries the regular footprints of `𝒜'` into those of `𝒜`
 (`TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint`). A shrinking
@@ -103,6 +105,13 @@ theorem thickeningMap_mem_kuranishiZeroSet_iff {I J : Finset A} {x : T' J} :
     F.thickeningMap J x ∈ kuranishiZeroSet 𝒜.kuranishi I J ↔
       x ∈ kuranishiZeroSet 𝒜'.kuranishi I J := by
   simp only [mem_kuranishiZeroSet, F.kuranishi_thickeningMap]
+
+/-- The extra obstruction `s_(J ∖ I)` of `𝒜` composed with `f_J` is that of `𝒜'`:
+`s_(J ∖ I) ∘ f_J = s'_(J ∖ I)`. -/
+@[simp]
+theorem kuranishiSdiff_thickeningMap (I : Finset A) {J : Finset A} (x : T' J) :
+    kuranishiSdiff 𝒜.kuranishi I J (F.thickeningMap J x) = kuranishiSdiff 𝒜'.kuranishi I J x :=
+  funext fun _ ↦ by simp only [kuranishiSdiff_apply, F.kuranishi_thickeningMap]
 
 /-- `f_I ∘ ψ'_IJ = ψ_IJ ∘ f_J`, with the domain of `ψ_IJ` supplied by
 `TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff`. -/

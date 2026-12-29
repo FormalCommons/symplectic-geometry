@@ -34,7 +34,8 @@ The proof of `TauCeti.ImplicitAtlas.Core.Shrinking.trans` adapts that of Tau Cet
 `TauCeti.ImplicitAtlas.Core.Iso.trans`. A shrinking is a map of thickenings over the identity of
 `X` (`TauCeti.ImplicitAtlas.Core.ThickeningMap`, which the structure extends), so the facts that
 hold for every such map, such as
-`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff` and
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_mem_kuranishiZeroSet_iff`,
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.kuranishiSdiff_thickeningMap` and
 `TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint` (the regular footprints of `𝒜'` lie
 in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.toThickeningMap`.
 
@@ -51,11 +52,6 @@ in those of `𝒜`), apply to it through `TauCeti.ImplicitAtlas.Core.Shrinking.t
   atlases that a shrinking of atlases with boundary restricts to.
 * `TauCeti.ImplicitAtlas.Core.Shrinking.toImplicitAtlasWithBoundary`: a shrinking of atlases
   without boundary, as one of atlases with empty boundary.
-
-## Main results
-
-* `TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`:
-  `s_(J ∖ I) ∘ ι_J = s'_(J ∖ I)`.
 
 ## References
 
@@ -109,14 +105,6 @@ variable {𝒜 : ImplicitAtlas.Core Γ E ρ T act X} {𝒜' : ImplicitAtlas.Core
 theorem baseHomeomorph_thickeningMap' (S : 𝒜'.Shrinking 𝒜) (x : T' ∅) :
     𝒜.baseHomeomorph (S.thickeningMap ∅ x) = 𝒜'.baseHomeomorph x :=
   S.toThickeningMap.baseHomeomorph_thickeningMap x
-
-/-- The extra obstruction `s_(J ∖ I)` of `𝒜` composed with `ι_J` is that of `𝒜'`:
-`s_(J ∖ I) ∘ ι_J = s'_(J ∖ I)`. -/
-@[simp]
-theorem kuranishiSdiff_thickeningMap (S : 𝒜'.Shrinking 𝒜) (I : Finset A) {J : Finset A}
-    (x : T' J) :
-    kuranishiSdiff 𝒜.kuranishi I J (S.thickeningMap J x) = kuranishiSdiff 𝒜'.kuranishi I J x :=
-  funext fun _ ↦ by simp only [kuranishiSdiff_apply, S.kuranishi_thickeningMap]
 
 /-- `ι_I` carries the image `U'_IJ` of `ψ'_IJ` into the image `U_IJ` of `ψ_IJ`. -/
 theorem image_range_footprintMap_subset (S : 𝒜'.Shrinking 𝒜) {I J : Finset A} (h : I ⊆ J) :

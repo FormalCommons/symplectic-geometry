@@ -256,9 +256,9 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
 the circle. -/
 theorem kuranishiSdiff_regLocusCircleAct (I J : Finset A) (z : Circle) (y : 𝒜.regLocus J) :
     kuranishiSdiff 𝒜.kuranishi I J (𝒮.regLocusCircleAct J z y : T J) =
-      kuranishiSdiff 𝒜.kuranishi I J (y : T J) :=
-  funext fun _ ↦ by simp only [kuranishiSdiff_apply, coe_regLocusCircleAct_apply,
-    𝒮.kuranishi_circleAct]
+      kuranishiSdiff 𝒜.kuranishi I J (y : T J) := by
+  rw [coe_regLocusCircleAct_apply, ← toThickeningMap_thickeningMap]
+  exact (𝒮.toThickeningMap z).kuranishiSdiff_thickeningMap I (y : T J)
 
 /-- For `I ⊆ J`, the slice of `X_J^reg` over `X_I^reg` is invariant under the circle. -/
 theorem regLocusCircleAct_mem_regLocusSlice_iff {I J : Finset A} (h : I ⊆ J) (z : Circle)

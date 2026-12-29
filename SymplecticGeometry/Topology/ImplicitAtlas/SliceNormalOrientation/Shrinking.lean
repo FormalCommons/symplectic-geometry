@@ -36,7 +36,7 @@ of the general comparison
 (`SliceNormalOrientation/OrientationPullback.lean`), as `regLocusOrientationIso` is
 `regLocusOrientationPullbackIso` along them: the slice `C'` is an open subset of the preimage
 `ι_J⁻¹(C)` (`isOpenEmbedding_inclusion_regLocusSlice`), and `s_(J∖I) ∘ ι_J = s'_(J∖I)`
-(`TauCeti.ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap`).
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.kuranishiSdiff_thickeningMap`).
 
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso` is the same
 statement over the regular zeros, for `regZeroSetSliceNormalOrientationIso`, the map
@@ -140,7 +140,7 @@ theorem pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientat
     (S.isOpenEmbedding_regLocusMap J).isLocalHomeomorph
     (fun y ↦ by
       simp only [ImplicitAtlas.Core.ThickeningMap.coe_regLocusMap_apply,
-        ImplicitAtlas.Core.Shrinking.kuranishiSdiff_thickeningMap])
+        ImplicitAtlas.Core.ThickeningMap.kuranishiSdiff_thickeningMap])
     (S.toThickeningMap.regLocusSlice_subset_preimage_regLocusSlice h)
     (S.toThickeningMap.isOpenEmbedding_inclusion_regLocusSlice h).isLocalHomeomorph
     (S.toThickeningMap.restrictPreimage_comp_inclusion_regLocusSlice h)
