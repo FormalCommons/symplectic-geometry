@@ -52,8 +52,10 @@ parameters need the thick domain (`TreeCurve.continuousWithinAt_bubbleNodeGluing
 `TreeCurve.bubbleNodeVec` of the marks of `C.bubbleNode f`, which is stable and on which these
 coordinates separate the special points
 (`TreeCurve.eq_of_det_bubbleNodeVec_eq_zero`). So the statements of
-`Smooth/Plumbing/Branch.lean` on that tree give the continuity of its cross ratios and their
-membership in `moduliSet` near the parameters, from which the continuity follows
+`Smooth/Plumbing/Branch.lean` on that tree give the continuity of its cross ratios
+(`TreeCurve.eventually_continuousAt_branchCrossRatios_bubbleNode`) and their membership in
+`moduliSet` (`TreeCurve.eventually_branchCrossRatios_bubbleNode_mem_moduliSet`) near the
+parameters, from which the continuity follows
 (`TreeCurve.continuousWithinAt_of_eventually_coe_eq_branchCrossRatios`). The thick domain is
 closed (`TreeCurve.isClosed_setOf_mem_reglueThickDomain`), so off it the continuity within it
 holds trivially.
@@ -399,10 +401,7 @@ theorem eventually_continuousWithinAt_reglueMove_of_flagPoint (hC : C.IsStable) 
     C.continuousWithinAt_reglueBubbleNodeParams y hv hp h₁
   have h₁ := C.eventually_branchCoord_apply_one_ne_zero y hZ (hdet (f, s)) hw₀ hd₀
   -- The statements of `Smooth/Plumbing/Branch.lean` on `C.bubbleNode f`.
-  have hy' := eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ
-  have hZ' := bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)
-  have hc := (C.bubbleNode f).eventually_continuousAt_branchCrossRatios_of_pair (i₀ := none)
-    (j₀ := none) _ (fun p q h hd ↦ Or.inl (hy' p q h hd)) hZ'
+  have hc := C.eventually_continuousAt_branchCrossRatios_bubbleNode y hy hZ f
   have hm := C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f
   have ht : Tendsto Φ (𝓝[T] (((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
       fun j ↦ y (.inr (.inr j))), w₀)) (𝓝 ((0, 0), fun j ↦

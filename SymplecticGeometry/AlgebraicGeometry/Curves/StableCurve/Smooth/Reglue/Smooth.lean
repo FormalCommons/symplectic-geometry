@@ -147,15 +147,10 @@ theorem continuousAt_reglueMoveCrossRatios (σ : (serreGraph C.data).E → ℂ) 
           0) :
     ContinuousAt (fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
       C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 q) (x₁, w₁) := by
-  have hm : Continuous fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
-      fun o : Option (K ⊕ M) ↦ o.elim p.2 (C.reglueMarks y p.1) := by
-    refine continuous_pi fun o ↦ ?_
-    rcases o with _ | l
-    · exact continuous_snd
-    · exact (continuous_apply l).comp ((C.continuous_reglueMarks y).comp continuous_fst)
   simp only [reglueMoveCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking]
   exact (C.markAt v z hz).continuousAt_projDiv_crossRatioNum_of_ne_zero
-    (M := fun _ ↦ C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) continuous_const hm h
+    (M := fun _ ↦ C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ) continuous_const
+    (C.continuous_elim_reglueMarks y) h
 
 variable [Fintype K]
 
