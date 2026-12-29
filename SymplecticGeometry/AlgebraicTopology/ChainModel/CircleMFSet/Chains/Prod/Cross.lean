@@ -662,13 +662,37 @@ theorem intChainsPushforward_comp_intChainsCross (w : PLCell.circle.orientation 
       intChainsCross Z Z' X X' w p q n h ∘ₗ
         TensorProduct.map (intChainsPushforward f p) (intChainsPushforward f' q) := by
   rw [intChainsCross_def, intChainsCross_def, intChainsPushforward_def, intChainsPushforward_def,
-    intChainsPushforward_def, ← LinearMap.comp_assoc,
-    intChainsPushforward_comp_intChainsCircleShear
-      (equivariantFamilyHomOver (X × X') (prodMap f f')),
-    LinearMap.comp_assoc, LinearMap.comp_assoc,
-    (prodPairing Y Y' X X').intChainsPushforward_comp_intChainsCross (prodPairing Z Z' X X') _ _ _
-      p q n h fun g g' =>
-        Generator.ext rfl (EquivariantCellMap.pushforward_prod f f' g.val g'.val)]
+    intChainsPushforward_def]
+  -- The morphism of base MF-sets of `prodMap f f'` is the morphism of sheared products
+  -- `prodBaseMap f f'` over `MFSet.prodMap f.base f'.base`, so the map of chains that it induces
+  -- commutes with the shift. The proofs of compatibility of the shifts in the sheared products
+  -- are not found by unification, so they are given, and `rw` rewrites with the stated form.
+  have hshear :
+      MFSet.Family.intChainsPushforward (equivariantFamilyHomOver (X × X') (prodMap f f'))
+          (n + 1) ∘ₗ
+        ((Y.prod Y').equivariantFamily (X × X')).intChainsCircleShear w n =
+      ((Z.prod Z').equivariantFamily (X × X')).intChainsCircleShear w n ∘ₗ
+        MFSet.Family.intChainsPushforward
+          (HomOver.circleShearBase (hc_add := fun x => Y.prodBaseShift_add_prodBaseShift_of_eq Y' x)
+            (hc'_add := fun x => Z.prodBaseShift_add_prodBaseShift_of_eq Z' x)
+            (hk_face := fun x _ hu y hy => prodBaseShift_add_shift_sub_shift f f' x hu y hy)
+            (equivariantFamilyHomOver (X × X') (prodMap f f'))) n :=
+    intChainsPushforward_comp_intChainsCircleShear _ w n
+  rw [← LinearMap.comp_assoc, hshear, LinearMap.comp_assoc, LinearMap.comp_assoc,
+    (prodPairing Y Y' X X').intChainsPushforward_comp_intChainsCross (prodPairing Z Z' X X')
+      _ _ _ p q n h]
+  -- The image of a product of generators under `prodMap f f'` is the product of their images;
+  -- `HomOver.circleShearBase` is not exposed, so its maps are read by `circleShearBase_app`.
+  refine fun g g' => Generator.ext rfl ((cast_eq _ _).trans ?_)
+  rw [Generator.pushforward_val]
+  refine (HomOver.circleShearBase_app
+    (hc_add := fun x => Y.prodBaseShift_add_prodBaseShift_of_eq Y' x)
+    (hc'_add := fun x => Z.prodBaseShift_add_prodBaseShift_of_eq Z' x)
+    (hk_face := fun x _ hu y hy => prodBaseShift_add_shift_sub_shift f f' x hu y hy) _ _ _).trans ?_
+  rw [equivariantFamilyHomOver_app, Pairing.prod_val, Pairing.prod_val, prodPairing_pair,
+    prodPairing_pair, Generator.pushforward_val, Generator.pushforward_val,
+    equivariantFamilyHomOver_app, equivariantFamilyHomOver_app]
+  exact EquivariantCellMap.pushforward_prod f f' g.val g'.val
 
 variable {X₁ : Type w} {X₁' : Type w'} [TopologicalSpace X₁] [MulAction Circle X₁]
   [TopologicalSpace X₁'] [MulAction Circle X₁']
