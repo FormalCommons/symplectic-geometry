@@ -41,7 +41,11 @@ The generators `SymplecticGeometry.CircleMFSet.prismSimplexGenerator` and
 `prismSimplex hE g.idx j` over `PLCell.staircaseSimplex`, and at `prismFace hE g.idx a` over
 `PLCell.staircaseFace`. Their faces and ends can be compared with other generators through the
 uniqueness of `θ`, `SymplecticGeometry.CircleMFSet.eq_prismShift`, and
-`SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext`.
+`SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext`, or, without computing `θ`,
+through their orbit maps: the orbit map of `prismCellMap` does not involve `θ`
+(`SymplecticGeometry.CircleMFSet.orbitMap_prismCellMap_apply`), and generators with the same index
+and the same orbit map are equal
+(`SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext_orbitMap`).
 
 This is a step towards the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
 `design/circle-implicit-atlases.md`. It adapts the prism argument of [Pardon2016, proof of
@@ -66,6 +70,12 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
 * `SymplecticGeometry.CircleMFSet.prismCellMap_map_apply`,
   `SymplecticGeometry.CircleMFSet.prismSimplexGenerator_val_map_apply`,
   `SymplecticGeometry.CircleMFSet.prismFaceGenerator_val_map_apply`: their maps at a point.
+* `SymplecticGeometry.CircleMFSet.orbitMap_prismCellMap_apply`,
+  `SymplecticGeometry.CircleMFSet.prismSimplexGenerator_val_orbitMap_apply`,
+  `SymplecticGeometry.CircleMFSet.prismFaceGenerator_val_orbitMap_apply`: their orbit maps, in
+  which the shift no longer appears.
+* `SymplecticGeometry.CircleMFSet.eq_prismCellMap_of_orbitMap`: an equivariant map over an index
+  of the prism with that orbit map is `prismCellMap`.
 
 ## References
 
@@ -178,6 +188,36 @@ theorem prismCellMap_map_apply (p : ((prism hE).circleCell ⟨⟨m⟩, q⟩).tot
   rw [prismCellMap_def, EquivariantCellMap.ofMap_map_apply, CircleCell.totalMap_apply,
     circleCell_map, ContinuousMap.coe_mk, prism_map]
 
+/-- The **orbit map of `prismCellMap`** at `x` is the orbit of the pair of the `X` coordinate of
+`σ` at `(φ x).1` and of `(i.2.out (φ x).1, (φ x).2)`: the shift `prismShift hE i q φ hφ x` moves
+this pair along its orbit to the value of `prismCellMap` at `(x, 0)`, so it drops out. -/
+@[simp]
+theorem orbitMap_prismCellMap_apply (x : simplex.{0} m) :
+    (prismCellMap hE q φ hφ σ).orbitMap x =
+      Quotient.mk _ ((σ.map (((φ x).1, (0 : AddCircle (1 : ℝ))) :
+          ((simplicialPL hE).circleCell i).total)).1, (i.2.out (φ x).1, (φ x).2)) := by
+  have h2 : (q.out x).2 = (φ x).2 := by
+    have h := congrArg (MulActionHom.snd Circle E unitInterval).orbitRelQuotientMap (hφ x)
+    rw [MulActionHom.orbitRelQuotientMap_mk, MulActionHom.orbitRelQuotientMap_mk] at h
+    obtain ⟨c, hc⟩ := orbitRel_apply.mp (Quotient.exact h)
+    exact hc.symm
+  have hq : q.out x = prismShift hE i q φ hφ x • (i.2.out (φ x).1, (φ x).2) :=
+    Prod.ext (prismShift_smul hE i q φ hφ x).symm h2
+  rw [EquivariantCellMap.orbitMap_apply, prismCellMap_map_apply, AddCircle.toCircle_zero,
+    one_smul, one_smul, hq, ← Prod.smul_mk]
+  exact orbitRel.Quotient.quotient_smul_eq
+
+/-- An equivariant map over `(m, q)` of the prism whose orbit map at each `x` is the orbit of the
+pair of the `X` coordinate of `σ` at `(φ x).1` and of `(i.2.out (φ x).1, (φ x).2)` is
+`prismCellMap hE q φ hφ σ`. -/
+theorem eq_prismCellMap_of_orbitMap {τ : (prism hE).EquivariantCellMap X ⟨⟨m⟩, q⟩}
+    (h : ∀ x, τ.orbitMap x =
+      Quotient.mk _ ((σ.map (((φ x).1, (0 : AddCircle (1 : ℝ))) :
+          ((simplicialPL hE).circleCell i).total)).1, (i.2.out (φ x).1, (φ x).2))) :
+    τ = prismCellMap hE q φ hφ σ :=
+  EquivariantCellMap.orbitMap_injective <| ContinuousMap.ext fun x =>
+    (h x).trans (orbitMap_prismCellMap_apply hE q φ hφ σ x).symm
+
 end Shift
 
 section Generator
@@ -228,6 +268,21 @@ theorem prismSimplexGenerator_val_map_apply (j : Fin (g.idx.1.down + 1))
         p.2.toCircle • (prismSimplex hE g.idx j).out p.1) := by
   rw [prismSimplexGenerator_val, prismCellMap_map_apply]
 
+/-- The orbit map of the generator of the prism over the `j`-th staircase simplex at `x`: the
+orbit of the pair of the `X` coordinate of `g` at the projection `y` of `staircaseSimplex k j x`
+to the standard `k`-simplex, and of `(g.idx.2.out y, (staircaseSimplex k j x).2)`. It is a `simp`
+lemma that fires before `prismSimplexGenerator_val` rewrites the element. -/
+@[simp↓]
+theorem prismSimplexGenerator_val_orbitMap_apply (j : Fin (g.idx.1.down + 1))
+    (x : simplex.{0} (g.idx.1.down + 1)) :
+    EquivariantCellMap.orbitMap (X := X) (prismSimplexGenerator hE g j).val x =
+      Quotient.mk _ ((EquivariantCellMap.map (X := X) g.val
+          (((staircaseSimplex g.idx.1.down j x).1, (0 : AddCircle (1 : ℝ))) :
+            ((simplicialPL hE).circleCell g.idx).total)).1,
+        (g.idx.2.out (staircaseSimplex g.idx.1.down j x).1,
+          (staircaseSimplex g.idx.1.down j x).2)) := by
+  rw [prismSimplexGenerator_val, orbitMap_prismCellMap_apply]
+
 /-- The **generator of the prism over the `a`-th face between the staircase simplices** over a
 generator `g` of degree `k` of the equivariant chains of `simplicialPL hE`: the generator of
 degree `k` of the equivariant chains of the prism at the index `prismFace hE g.idx a`, whose
@@ -272,6 +327,22 @@ theorem prismFaceGenerator_val_map_apply (a : Fin (g.idx.1.down + 2))
               ((simplicialPL hE).circleCell g.idx).total)).1,
         p.2.toCircle • (prismFace hE g.idx a).out p.1) := by
   rw [prismFaceGenerator_val, prismCellMap_map_apply]
+
+/-- The orbit map of the generator of the prism over the `a`-th face between the staircase
+simplices at `x`: the orbit of the pair of the `X` coordinate of `g` at the projection `y` of
+`staircaseFace k a x` to the standard `k`-simplex, and of
+`(g.idx.2.out y, (staircaseFace k a x).2)`. It is a `simp` lemma that fires before
+`prismFaceGenerator_val` rewrites the element. -/
+@[simp↓]
+theorem prismFaceGenerator_val_orbitMap_apply (a : Fin (g.idx.1.down + 2))
+    (x : simplex.{0} g.idx.1.down) :
+    EquivariantCellMap.orbitMap (X := X) (prismFaceGenerator hE g a).val x =
+      Quotient.mk _ ((EquivariantCellMap.map (X := X) g.val
+          (((staircaseFace g.idx.1.down a x).1, (0 : AddCircle (1 : ℝ))) :
+            ((simplicialPL hE).circleCell g.idx).total)).1,
+        (g.idx.2.out (staircaseFace g.idx.1.down a x).1,
+          (staircaseFace g.idx.1.down a x).2)) := by
+  rw [prismFaceGenerator_val, orbitMap_prismCellMap_apply]
 
 end Generator
 
