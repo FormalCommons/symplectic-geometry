@@ -295,13 +295,8 @@ theorem ofHomogeneous_eq_ofHomogeneous_mulVec_iff {w : Fin 2 → K} (hZ : (Z e).
       C.branchCoord Z σ e w 1 ≠ 0 ∧ C.branchAffineCoord Z σ e w = u := by
   have hA : (Z e * !![1, σ e; 0, 1]).det ≠ 0 :=
     (Matrix.det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ
-  have hAu : Z e *ᵥ ![σ e + u, 1] = (Z e * !![1, σ e; 0, 1]) *ᵥ ![u, 1] := by
-    rw [← Matrix.mulVec_mulVec]
-    congr 1
-    ext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, add_comm]
   have hv : (![u, 1] : Fin 2 → K) ≠ 0 := fun h ↦ one_ne_zero (congrFun h 1)
-  rw [hAu, eq_comm, OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
+  rw [← Matrix.mul_affine_mulVec_vecCons_one, eq_comm, OnePoint.ofHomogeneous_eq_ofHomogeneous_iff
     (fun h ↦ hv (Matrix.eq_zero_of_mulVec_eq_zero hA h)) hw,
     Matrix.det_of_mulVec_eq_det_of_adjugate_mulVec,
     ← OnePoint.ofHomogeneous_eq_ofHomogeneous_iff hv (Matrix.adjugate_mulVec_ne_zero hA hw),
