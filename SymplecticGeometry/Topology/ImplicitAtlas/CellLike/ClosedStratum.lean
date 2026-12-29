@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.CellLike.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.ManifoldBoundaryPair
+public import TauCeti.Topology.Category.TopCat.Subspace
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -27,7 +28,8 @@ regular locus `X_I^reg`, the points of `𝒜.regLocus I` whose stratum is at mos
   (`isOpen_regStratumIic_diff_regStratumIio`). Since `∂Y_I^t` is a manifold of dimension
   `dim t + m_I - 1 = dim s + m_I` without boundary, this is the invariance of domain statement
   `TauCeti.IsManifoldBoundaryPair.notMem_and_diff_mem_nhdsWithin`; it needs only a preorder on
-  `S`, unlike `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`.
+  `S`, unlike `TauCeti.IsCellLikeOn.isOpen_domRestrict_preimage_singleton`, whose proof the
+  proof here adapts.
 * `regStratumBoundaryMap I k hst hdim`: the boundary map of Pardon's square for condition 3 of
   Definition 6.1.6, a morphism from the inverse image along `Y_I^s → Y_I^t` of the orientation
   sheaf of `Y_I^t` to the orientation sheaf of `Y_I^s`. It is the inverse image along
@@ -130,17 +132,6 @@ theorem isOpen_regStratumIic_diff_regStratumIio (hst : s < t) (hdim : dim t = di
 
 variable (I) (k : Type u) [Ring k]
 
-/-- The inclusion `Y_I^s → ∂Y_I^t` followed by `∂Y_I^t → Y_I^t` is the inclusion
-`Y_I^s → Y_I^t`. -/
-theorem inclusion_comp_inclusion_regStratumIio (hst : s < t) :
-    TopCat.ofHom (ContinuousMap.inclusion (regStratumIic_subset_regStratumIio (σ := σ) (I := I)
-        hst)) ≫
-      TopCat.ofHom (ContinuousMap.inclusion
-        (σ.isManifoldBoundaryPair_regStratumIic I t).subset) =
-      TopCat.ofHom (ContinuousMap.inclusion
-        (regStratumIic_subset_regStratumIic (σ := σ) (I := I) hst.le)) :=
-  rfl
-
 /-- **The boundary map of Pardon's square** on the closed stratum `Y_I^s`, for `s < t` with
 `dim t = dim s + 1`: a morphism of sheaves of `k`-modules on `Y_I^s` from the inverse image along
 the inclusion `Y_I^s → Y_I^t` of the orientation sheaf of `Y_I^t` to the orientation sheaf of
@@ -157,7 +148,7 @@ noncomputable def regStratumBoundaryMap (hst : s < t) (hdim : dim t = dim s + 1)
       (σ.isManifoldBoundaryPair_regStratumIic I s).orientationSheaf k :=
   letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
   ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-      (inclusion_comp_inclusion_regStratumIio (σ := σ) (I := I) hst)).app _).inv ≫
+      (TopCat.ofHom_inclusion_comp_ofHom_inclusion _ _)).app _).inv ≫
     (TopCat.Sheaf.pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
         (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)))).map
       (((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom ≫
@@ -176,7 +167,7 @@ theorem regStratumBoundaryMap_def (hst : s < t) (hdim : dim t = dim s + 1) :
     σ.regStratumBoundaryMap I k hst hdim =
       letI := (σ.isManifoldBoundaryPair_regStratumIic I t).boundary.chartedSpace
       ((TopCat.Sheaf.pullbackCompIsoOfEq (ModuleCat.{u} k)
-          (inclusion_comp_inclusion_regStratumIio (σ := σ) (I := I) hst)).app _).inv ≫
+          (TopCat.ofHom_inclusion_comp_ofHom_inclusion _ _)).app _).inv ≫
         (TopCat.Sheaf.pullback (ModuleCat.{u} k) (TopCat.ofHom (ContinuousMap.inclusion
             (regStratumIic_subset_regStratumIio (σ := σ) (I := I) hst)))).map
           (((σ.isManifoldBoundaryPair_regStratumIic I t).orientationSheafBoundaryIso k).hom ≫
