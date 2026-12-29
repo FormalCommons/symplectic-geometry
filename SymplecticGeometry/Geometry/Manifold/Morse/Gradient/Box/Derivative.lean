@@ -566,44 +566,44 @@ theorem eventually_forall_mapsConeGraphs
   exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
     (fun s hs ↦ B.addL_apply_of_isBoxRead h s ⟨by linarith [hs.1], hs.2⟩) hflow hxt
 
-/-- **The derivative of a long time map as a composite of unit steps.** Let `Φ 1` agree on the
+/-- **The derivative of a long time map as a composite of unit steps.** Let `F` agree on the
 closed box of radius `δ` with the time-one map read through `B.addL`, and let the orbit
 `φ u (B.read x)`, `u ∈ [0, t]`, stay in the source of `q = B.q` with readings in the open box of
 radius `δ`. Then for `s ≥ 0` and `n` with `s + n ≤ t`, the derivative of the time-`(s + n)` map,
-read in `B.stable × B.unstable`, is a composite of `n` derivatives of `Φ 1`, each at the reading
+read in `B.stable × B.unstable`, is a composite of `n` derivatives of `F`, each at the reading
 of the orbit at a time `u ∈ [s, s + n]`, after the derivative of the time-`s` map. -/
 theorem exists_list_forall_hasFDerivAt_and_eq_list_prod_comp
-    {Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {t : ℝ}
+    {F : B.stable × B.unstable → B.stable × B.unstable} {δ : ℝ} {t : ℝ}
     {x : B.stable × B.unstable} (hxq : B.addL x ∈ B.q.target) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     (∀ y ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
-        B.addL (Φ 1 y) = B.q (negGradientFlow g hf 1 (B.read y))) →
+        B.addL (F y) = B.q (negGradientFlow g hf 1 (B.read y))) →
     (∀ u ∈ Icc 0 t, negGradientFlow g hf u (B.read x) ∈ B.q.source ∧
       B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))) ∈
         ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
     ∀ (n : ℕ) (s : ℝ), 0 ≤ s → s + n ≤ t →
       ∃ l : List (B.stable × B.unstable →L[ℝ] B.stable × B.unstable), l.length = n ∧
         (∀ D ∈ l, ∃ u ∈ Icc s (s + n),
-          HasFDerivAt (Φ 1) D (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))))) ∧
+          HasFDerivAt F D (B.addLEquiv.symm (B.q (negGradientFlow g hf u (B.read x))))) ∧
         ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
           (fderiv ℝ (B.q ∘ negGradientFlow g hf (s + n) ∘ B.q.symm) (B.addL x))).comp B.addL =
         l.prod ∘L ((B.addLEquiv.symm : E →L[ℝ] B.stable × B.unstable).comp
           (fderiv ℝ (B.q ∘ negGradientFlow g hf s ∘ B.q.symm) (B.addL x))).comp B.addL := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  intro hΦ hxt n
+  intro hF hxt n
   induction n with
   | zero => exact fun s _ _ ↦ ⟨[], rfl, by simp, by simp [ContinuousLinearMap.one_def]⟩
   | succ n ih =>
     intro s hs hst
     push_cast at hst
     obtain ⟨l, hl, hlD, hD⟩ := ih s hs (by linarith)
-    -- The reading `y` of the orbit at time `u = s + n` lies in the open box, where `Φ 1` agrees
+    -- The reading `y` of the orbit at time `u = s + n` lies in the open box, where `F` agrees
     -- with the time-one map; split the derivative at time `1 + u` there.
     obtain ⟨hux, hyU⟩ := hxt (s + n) ⟨by positivity, by linarith⟩
     obtain ⟨hvux, -⟩ := hxt (1 + (s + n)) ⟨by positivity, by linarith⟩
     obtain ⟨hDy, hsplit⟩ :=
-      B.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add hxq hux hvux hyU hΦ
-    refine ⟨fderiv ℝ (Φ 1) (B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) (B.read x)))) :: l,
+      B.differentiableAt_and_addLEquiv_symm_comp_fderiv_comp_negGradientFlow_add hxq hux hvux hyU hF
+    refine ⟨fderiv ℝ F (B.addLEquiv.symm (B.q (negGradientFlow g hf (s + n) (B.read x)))) :: l,
       by simp [hl], fun D hD' ↦ ?_, ?_⟩
     · obtain rfl | hD' := List.mem_cons.1 hD'
       · exact ⟨s + n, ⟨by linarith, by push_cast; linarith⟩, hDy.hasFDerivAt⟩
