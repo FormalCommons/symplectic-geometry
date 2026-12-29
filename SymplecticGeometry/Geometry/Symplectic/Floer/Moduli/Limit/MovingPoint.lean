@@ -62,7 +62,9 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
   are eventually distinct for distinct pairs of a level and a point. For a level and one below it,
   `eventually_levelRescale_ne_of_isAncestor` needs nonzero scales at the upper level only.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`: if the
-  roots of the levels converge to `z`, the rescalings of every point at every level tend to `z`.
+  roots of the levels converge to `z`, the rescalings of every point at every level tend to `z`;
+  the scales of such a tree are eventually nonzero at every level
+  (`eventually_ε_ne_zero_of_isConvergentRoot`).
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
   of a level are eventually nonzero, its reading of the finite points of the Riemann sphere is
   eventually injective.
@@ -455,6 +457,15 @@ theorem tendsto_levelRescale_of_isConvergentRoot {z : ℝ × ℝ}
     (j : T.ι) (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelRescale j n w) atTop (𝓝 z) := by
   obtain ⟨-, ⟨_, hε⟩, hsw⟩ := T.prop j
   simpa only [← levelRescale_def] using (T.isBubbleLevel j).tendsto_add_smul hε hsw w
+
+/-- **The scales of a tree whose roots converge are eventually nonzero.** If the root of every
+level of `T` converges (`SymplecticGeometry.IsConvergentRoot`), then at every level `i` the scales
+`T.ε i n` are eventually nonzero, since they are eventually positive. This is the hypothesis on
+the scales of `BubbleTreeLevels.eventually_levelRescale_ne`. -/
+theorem eventually_ε_ne_zero_of_isConvergentRoot {z : ℝ × ℝ}
+    (T : BubbleTreeLevels ω Ks Kt J₀ e u (SymplecticGeometry.IsConvergentRoot z) s₀ ε₀ w₀ m)
+    (i : T.ι) : ∀ᶠ n in atTop, T.ε i n ≠ 0 :=
+  (T.prop i).eventually_pos.mono fun _ h ↦ h.ne'
 
 /-- **Small discs about the rescaled points of a level.** If the scales `T.ε i n` of a level `i`
 are eventually positive, then for every `ρ > 0` and every index `j`, eventually the closed disc of
