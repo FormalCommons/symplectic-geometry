@@ -66,8 +66,8 @@ namespace IsAdjointPair
 subspace of `f` for `S` and that of `g` for `T` when `S` and `T` are disjoint. -/
 theorem apply_eq_zero_of_mem_spectralSubspace (h : IsAdjointPair B B f g) (hST : Disjoint S T)
     {v w : V} (hv : v ∈ f.spectralSubspace S) (hw : w ∈ g.spectralSubspace T) : B v w = 0 := by
-  obtain ⟨p, -, hpS, hpv⟩ := Module.End.mem_spectralSubspace_iff.1 hv
-  obtain ⟨q, -, hqT, hqw⟩ := Module.End.mem_spectralSubspace_iff.1 hw
+  obtain ⟨p, -, hpS, hpv⟩ := LinearMap.mem_spectralSubspace_iff.1 hv
+  obtain ⟨q, -, hqT, hqw⟩ := LinearMap.mem_spectralSubspace_iff.1 hw
   exact h.apply_eq_zero_of_isCoprime (isCoprime_of_forall_aeval_eq_zero_mem hpS
     fun z hz hzS => Set.disjoint_left.1 hST hzS (hqT z hz)) hpv hqw
 
@@ -78,7 +78,7 @@ theorem apply_eq_zero_of_mem_spectralSubspace_of_one_sub (h : IsAdjointPair B B 
     (hST : ∀ z ∈ S, 1 - z ∉ T) {v w : V} (hv : v ∈ f.spectralSubspace S)
     (hw : w ∈ f.spectralSubspace T) : B v w = 0 := by
   have hw' : w ∈ (1 - f).spectralSubspace ((fun z => 1 - z) ⁻¹' T) := by
-    rw [← one_smul ℝ (1 : Module.End ℝ V), Module.End.spectralSubspace_smul_one_sub]
+    rw [← one_smul ℝ (1 : Module.End ℝ V), LinearMap.spectralSubspace_smul_one_sub]
     simpa [Set.preimage_preimage] using hw
   exact h.apply_eq_zero_of_mem_spectralSubspace (Set.disjoint_left.2 hST) hv hw'
 

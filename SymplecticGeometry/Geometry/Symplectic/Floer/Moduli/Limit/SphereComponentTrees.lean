@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.AlmostComp
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderBubbleTree.Levels
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereBubbleTree.Forest
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSum
+import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentTrees
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
 
@@ -97,6 +98,9 @@ The subsequences are taken in this order.
 
 ## Main results
 
+* `Trajectory.SphereComponentLimits.le_sum_totalEnergy`: on stable trajectories, the total
+  energies of the limits of the root components at the point of a root, with their descendants,
+  add up to at least the energy quantum of spheres.
 * `Trajectory.exists_pos_forall_nonempty_sphereComponentTrees`: a `Trajectory.SphereComponentTrees`
   exists.
 * `Trajectory.SphereComponentTrees.exists_tendsto_nhdsNE`: the limit cylinders have limits at
@@ -211,6 +215,61 @@ structure SphereComponentLimits {σ : JHSimplex ω n}
       (𝓝 (∑ a with p a = none ∧ i a = j ∧ s₀ a = z.1 ∧ t₀ a = z.2,
         ∑ d with IsAncestor p a d, (L d).totalEnergy))
 
+namespace SphereComponentLimits
+
+omit [I.Boundaryless] [CompactSpace M] [NormedSpace ℝ F]
+
+variable {σ : JHSimplex ω n}
+  {γx : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH 0 t)) 1}
+  {γy : periodicSolutions (fun t ↦ ω.hamiltonianVectorField (-σ.vertexH (Fin.last n) t)) 1}
+  {β : CylinderClass (periodicSolutionLoop γy) (periodicSolutionLoop γx)} {e : M → F} {δ : ℝ}
+  {y : ℕ → Trajectory σ γx γy β} {N : ℕ} {c : ∀ ν, Fin N → Fin ((y ν).domain.length + 1)}
+  {τ : ℕ → Fin N → ℝ}
+
+/-- The forest of the limits of the sphere components has no cycles: the numbering `f 0` carries
+it to the parent map of the sphere components of `y 0`, which has none. -/
+theorem wellFounded_p (h : SphereComponentLimits e δ y c τ) :
+    WellFounded fun a b ↦ h.p a = Option.some b :=
+  wellFounded_parent_of_parent_eq_some_imp (h.f 0)
+    (fun a b hab ↦ by rw [h.parent_eq, hab, Option.map_some]) (y 0).domain.wellFounded_parent
+
+/-- A component that is no component's parent in the forest `p` numbers, in each `y ν`, a sphere
+component that is no sphere component's parent. -/
+theorem parent_ne_of_forall_p_ne (h : SphereComponentLimits e δ y c τ) {w : Fin h.k}
+    (hw : ∀ b, h.p b ≠ Option.some w) (ν : ℕ) (u : {v // v ∉ range (y ν).domain.cylinders}) :
+    (y ν).domain.parent u ≠ Option.some (h.f ν w) := by
+  obtain ⟨b, rfl⟩ := (h.f ν).surjective u
+  rw [h.parent_eq, Ne, Option.map_eq_some_iff]
+  rintro ⟨b', hb', hfb'⟩
+  exact hw b (hb'.trans (congrArg Option.some ((h.f ν).injective hfb')))
+
+open Classical in
+/-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be
+stable, and let every nonconstant pseudoholomorphic sphere for the almost complex structures of
+`σ` have energy at least `ħ`. For a root `a` of the forest `p` and a representative `t` of its
+limit coordinate `t₀ a`, the total energies of the limits of the root components on the level of
+`a` at `(s₀ a, t)`, with their descendants, add up to at least `ħ`. The argument is that of
+`Trajectory.IsStable.le_energyOn`, carried to the limit. -/
+theorem le_sum_totalEnergy (h : SphereComponentLimits e δ y c τ) (hy : ∀ ν, (y ν).IsStable)
+    {ħ : ℝ} (hħ : σ.IsSphereEnergyQuantum ħ) {a : Fin h.k} (ha : h.p a = none) {t : ℝ}
+    (ht : (t : AddCircle (1 : ℝ)) = h.t₀ a) :
+    ħ ≤ ∑ a' with h.p a' = none ∧ h.i a' = h.i a ∧ h.s₀ a' = h.s₀ a ∧ h.t₀ a' = t,
+      ∑ d with IsAncestor h.p a' d, (h.L d).totalEnergy := by
+  obtain ⟨w, haw, hw⟩ := exists_isAncestor_forall_parent_ne h.wellFounded_p a
+  refine ge_of_tendsto' (h.tendsto_sum (h.i a) (h.s₀ a, t)) fun ν ↦ ?_
+  have hnn (d : Fin h.k) : 0 ≤ (y ν).sphereEnergy (h.f ν d).property :=
+    (y ν).sphereEnergy_nonneg _
+  -- The leaf `w` below `a` numbers a leaf of `y ν`, which carries the quantum.
+  calc ħ ≤ (y ν).sphereEnergy (h.f ν w).property :=
+        (hy ν).le_sphereEnergy_of_forall_parent_ne hħ (h.parent_ne_of_forall_p_ne hw ν)
+    _ ≤ ∑ d with IsAncestor h.p a d, (y ν).sphereEnergy (h.f ν d).property :=
+        Finset.single_le_sum (fun d _ ↦ hnn d) (by simpa using haw)
+    _ ≤ _ := Finset.single_le_sum (f := fun a' ↦ ∑ d with IsAncestor h.p a' d,
+          (y ν).sphereEnergy (h.f ν d).property) (fun _ _ ↦ Finset.sum_nonneg fun d _ ↦ hnn d)
+        (by simpa using ⟨ha, ht.symm⟩)
+
+end SphereComponentLimits
+
 open Classical in
 /-- **The trees of the sphere components of a sequence of trajectories, along one
 subsequence.** Given trajectories `x ν` with levels `j : Fin N`, the level `j` on the cylinder
@@ -232,16 +291,16 @@ and `D a` for the sum, over `a` and its descendants `d`, of the total energies o
   least two children
   (`BubbleLevelTree.IsStablePseudoholomorphic`), whose energies add up to `m j z + ∑ a ∈ A, D a`,
   whose non-constant spheres correspond one to one, maps included, to those of `T` together with
-  those of the spheres `u d` of the `a ∈ A` and their descendants `d` (`HasSameSpheres`), and
-  over whose spheres the sum of every function `φ` that vanishes on constant maps is its sum
-  over the spheres of `T` plus its sums over the spheres `u d` of the `a ∈ A` and their
-  descendants `d` (`HasSphereSum`) (`exists_of_mem`);
+  those of the spheres `u d` of the `a ∈ A` and their descendants `d` (`HasSameSpheres`)
+  (`exists_of_mem`);
 * if `(z.1, fract z.2) ∉ Z j`, either there is such a `BubbleLevelTree 0`, whose root sphere
-  takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, whose non-constant
-  spheres correspond one to one, maps included, to those of the spheres `u d` of the `a ∈ A` and
-  their descendants `d`, and over whose spheres the sum of every such `φ` is its sum over those
-  spheres `u d`; or, for every `a ∈ A`, `D a = 0`, every sphere `u d` of `a` and its descendants
-  `d` is constant, and the sum of every such `φ` over these spheres is `0` (`of_notMem`).
+  takes the value `v j z` at `∞`, whose energies add up to `∑ a ∈ A, D a`, and whose
+  non-constant spheres correspond one to one, maps included, to those of the spheres `u d` of the
+  `a ∈ A` and their descendants `d`; or, for every `a ∈ A`, `D a = 0` and every sphere `u d` of
+  `a` and its descendants `d` is constant (`of_notMem`).
+
+The sums over these spheres of a function that vanishes on constant maps follow by
+`HasSameSpheres.hasSphereSum`.
 
 `exists_pos_forall_nonempty_sphereComponentTrees` gives one. -/
 structure SphereComponentTrees {σ : JHSimplex ω n}
@@ -281,10 +340,7 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
             toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy ∧
       HasSameSpheres U (Sum.elim T.sphere (Sigma.uncurry fun a : {a // toLimits.p a = none ∧
           toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2} ↦
-            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d)) ∧
-      HasSphereSum.{0} U fun φ ↦ ∑ X, φ (T.sphere X) +
-          ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧
-            toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)
+            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d))
   /-- At a point of a level that does not bubble: a tree that holds the trees of the components
   there, or else the components there leave no energy and no spheres. -/
   of_notMem (j : Fin N) (z : ℝ × ℝ) (hz : (z.1, Int.fract z.2) ∉ Z j) :
@@ -297,16 +353,11 @@ structure SphereComponentTrees {σ : JHSimplex ω n}
           toLimits.t₀ a = z.2, ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy ∧
       HasSameSpheres U (Sigma.uncurry fun a : {a // toLimits.p a = none ∧
           toLimits.i a = j ∧ toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2} ↦
-            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d) ∧
-      HasSphereSum.{0} U fun φ ↦ ∑ a with toLimits.p a = none ∧ toLimits.i a = j ∧
-        toLimits.s₀ a = z.1 ∧ toLimits.t₀ a = z.2,
-          ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)) ∨
+            Sigma.uncurry fun d : {d // IsAncestor toLimits.p a.val d} ↦ toLimits.u d)) ∨
     ∀ a, toLimits.p a = none → toLimits.i a = j → toLimits.s₀ a = z.1 →
       toLimits.t₀ a = z.2 →
       ∑ d with IsAncestor toLimits.p a d, (toLimits.L d).totalEnergy = 0 ∧
-      (∀ d, IsAncestor toLimits.p a d → ∀ X, ∃ m, toLimits.u d X = fun _ ↦ m) ∧
-      HasSphereSum.{0} (Empty.elim : Empty → OnePoint ℂ → M)
-        fun φ ↦ ∑ d with IsAncestor toLimits.p a d, ∑ X, φ (toLimits.u d X)
+      ∀ d, IsAncestor toLimits.p a d → ∀ X, ∃ m, toLimits.u d X = fun _ ↦ m
 
 namespace SphereComponentTrees
 
@@ -454,12 +505,12 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
       exact (hLθ' a _ (hLθ a)).2
     η'_lt := fun j ↦ (hη'θ j).2
     exists_of_mem := fun j z hz ↦
-      let ⟨R, U, hU, hUE, hUW, hUφ⟩ := (H j z).2.1 hz
+      let ⟨R, U, hU, hUE, hUW⟩ := (H j z).2.1 hz
       ⟨T j z hz, hT j z hz, R.recenter 0, U,
-        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUW, hUφ⟩
-    of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUW, hUφ⟩ ↦
+        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE, hUW⟩
+    of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp_left fun ⟨R, U, hU, hUE, hUW⟩ ↦
       ⟨R.recenter 0, U, (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU, hUE,
-        hUW, hUφ⟩ }⟩
+        hUW⟩ }⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

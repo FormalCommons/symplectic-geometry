@@ -71,7 +71,7 @@ positive: on the zero space, `‖T⁻¹‖₊⁻¹ = 0`.
   in a box chart `B` (`SymplecticGeometry.NegGradientBoxChart`), read on
   `B.stable × B.unstable`, satisfies the box estimates of the λ-lemma in Lipschitz form
   (`ContDiffAt.exists_box_estimates`), with constants chosen from a slope bound and an
-  error `ε` as small as wanted.
+  error `ε` as small as wanted against the gap `m - k`.
 * `SymplecticGeometry.exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm`: the same for
   the time-`(-1)` map, with the two factors exchanged. It applies the first result above to
   `-f`, whose negative gradient flow is that of `f` reversed, with chart derivative `-A` and
@@ -289,10 +289,11 @@ and the kernel of `B.P` in the tangent space at `c`, with the norm of the metric
 `exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`:
 `B.addL (F p) = q (φ 1 (B.read p))`; and `T` the restriction of
 `ι ∘ exp A ∘ ι⁻¹` to `B.unstable`. For every slope bound `σ` and every `ε₀ > 0` there are
-constants `k < 1 < m`, `ε ≤ ε₀` and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
-`k L + ε ≤ m L`, and `r₀ > 0`, such that on every box of radius `0 < r ≤ r₀`, `F` satisfies the
-box estimates `SymplecticGeometry.SlabBoxEstimates F r k ε T`, the hypotheses on `F` of
-`SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound `L`. -/
+constants `k < 1 < m`, `ε ≤ ε₀` with `ε ≤ ε₀ (m - k)`, and `L ≥ σ` with
+`m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that on every box of radius
+`0 < r ≤ r₀`, `F` satisfies the box estimates `SymplecticGeometry.SlabBoxEstimates F r k ε T`,
+the hypotheses on `F` of `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with
+`B = T` and slope bound `L`. -/
 theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -304,6 +305,7 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
         (∀ y : B.unstable, (T y : TangentSpace 𝓘(ℝ, E) c) =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp B.A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
         ∀ σ ε₀ : ℝ≥0, 0 < ε₀ → ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧ ε ≤ ε₀ ∧
+          ε ≤ ε₀ * (m - k) ∧
           m + ε * (1 + L) ≤ ‖(T.symm : B.unstable →L[ℝ] B.unstable)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
           ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SlabBoxEstimates F r k ε T := by
   obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
@@ -327,9 +329,9 @@ be the time-`(-1)` map `q ∘ φ (-1) ∘ q.symm` read on the images `B.unstable
 kernel and the range of `B.P` in the tangent space at `c`, with the norm of the metric at `c`,
 through `B.addL` after exchanging the factors: `B.addL (F p).swap = q (φ (-1) (B.read p.swap))`;
 and `S` the restriction of `ι ∘ exp (-A) ∘ ι⁻¹` to `B.stable`. For every slope bound `σ` and
-every `ε₀ > 0` there are constants `k < 1 < m`, `ε ≤ ε₀` and `L ≥ σ` with
-`m + ε (1 + L) ≤ ‖S⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and
-`r₀ > 0`, such that on every box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
+every `ε₀ > 0` there are constants `k < 1 < m`, `ε ≤ ε₀` with `ε ≤ ε₀ (m - k)`, and
+`L ≥ σ` with `m + ε (1 + L) ≤ ‖S⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that
+on every box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
 `SymplecticGeometry.SlabBoxEstimates F r k ε S`. These are the estimates on the time-`(-1)` map
 that `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` takes, with `B = S`. -/
 theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
@@ -346,6 +348,7 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
             (exp (-B.A) (tangentSpaceCastModel 𝓘(ℝ, E) c x))) ∧
         ∀ σ ε₀ : ℝ≥0, 0 < ε₀ → ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧ ε ≤ ε₀ ∧
+          ε ≤ ε₀ * (m - k) ∧
           m + ε * (1 + L) ≤ ‖(S.symm : B.stable →L[ℝ] B.stable)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
           ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SlabBoxEstimates F r k ε S := by
   obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
