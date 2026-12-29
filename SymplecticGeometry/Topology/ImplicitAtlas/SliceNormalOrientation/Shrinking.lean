@@ -43,7 +43,9 @@ statement over the regular zeros, for `regZeroSetSliceNormalOrientationIso`, the
 comparisons `regZeroSetOrientationIso` of the orientation sheaves of the regular zero sets. Both
 comparisons there are restrictions of those on the slices of the regular loci
 (`regZeroSetSliceNormalOrientationIso_def`, `regZeroSetOrientationIso_def`), so it follows from
-the first statement by `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm`, as in
+the first statement by `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id`, the
+case of `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm` for one twisting line,
+as in
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso`
 (`SliceNormalOrientation/ZeroSetRelabel.lean`) and
 `pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`
@@ -188,7 +190,7 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
             (S.regZeroSetOrientationIso k J).hom) ≫
       (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom := by
   have hC := S.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationIso k h
-  have key := TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm
+  have key := TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id
     (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) (𝒜'.ofHom_subtypeVal_regZeroSetSlice_comp h)
     (S.ofHom_subtypeVal_comp_regLocusMap J) (S.ofHom_subtypeVal_comp_regZeroSetMap h).symm
     (S.ofHom_regZeroSetSliceInclusion_comp_regLocusSliceMap h).symm
@@ -196,18 +198,15 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
     (𝒜.ofHom_regZeroSetSliceFootprint_comp h) (𝒜'.ofHom_regZeroSetSliceFootprint_comp h)
     (S.ofHom_subtypeVal_comp_regLocusMap I)
     (S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
-    (S.ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h) (M := 𝟙 _)
+    (S.ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h)
     (RJ := S.regLocusOrientationIso k J) (RI := S.regLocusOrientationIso k I)
     (Φ := 𝒜.regLocusSliceNormalOrientationIso k h)
     (Φ' := 𝒜'.regLocusSliceNormalOrientationIso k h)
-    -- the statement on the slices of the regular loci, with the identity of the twisting line
-    (hC := by simpa only [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app,
-      Category.id_comp] using hC)
+    (hC := hC)
   rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
     regZeroSetOrientationIso_def, regZeroSetOrientationIso_def,
     regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def,
     ← regLocusOrientationIso_def, ← regLocusOrientationIso_def]
-  rw [MonoidalClosed.pre_id, sheafCompose_id, NatTrans.id_app, Category.id_comp] at key
   exact key
 
 end TauCeti.ImplicitAtlasWithBoundary.Shrinking
