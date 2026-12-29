@@ -646,8 +646,9 @@ theorem pushforward_map_regStratumSliceNormalOrientationIso_restrictCellLikeStra
             t)))
         (f := ofHom (𝒜.regLocusSliceInterFootprint h
           (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
-        (by ext y : 1; exact (σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t
-          y).symm)).inv.app
+        (congrArg ofHom
+          (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s
+            t).symm)).inv.app
         (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
           t).orientationSheaf k) ≫
       (Sheaf.pullback (ModuleCat.{u} k) (ofHom (𝒜.regLocusSliceInterFootprint h
@@ -671,8 +672,8 @@ theorem pushforward_map_regStratumSliceNormalOrientationIso_restrictCellLikeStra
             ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
               (σ.restrictAtlas s).regLocusSlice h)))
           (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
-          (by ext y : 1; exact
-            (σ.coe_restrictRegStratumSliceHomeomorph_apply h s t y).symm)).inv.app
+          (congrArg ofHom
+            (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm)).inv.app
             (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
               t).orientationSheaf k) ≫
           (Sheaf.pullback (ModuleCat.{u} k)
@@ -736,8 +737,9 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
       ((σ.restrictCellLikeStratification s).regLocusSliceFootprint_mem_regStratumIic_iff h t)))
     (f := ofHom (𝒜.regLocusSliceInterFootprint h
       (σ.regLocusSliceFootprint_mem_regStratumIic_iff h t)))
-    (by ext y : 1; exact (σ.regLocusSliceInterFootprint_restrictRegStratumSliceHomeomorph h s t
-      y).symm)).inv.naturality
+    (congrArg ofHom
+      (σ.regLocusSliceInterFootprint_comp_restrictRegStratumSliceHomeomorph h s
+        t).symm)).inv.naturality
     (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic I
       t).orientationSheaf_def k))
   simp only [Functor.comp_map] at hnat
@@ -769,8 +771,8 @@ orientationSheafPushforwardIsoOfFinrankEqOfHomeomorph_eq_orientationSheafPushfor
       ((σ.restrictCellLikeStratification s).regStratumIic J t ↓∩
         (σ.restrictAtlas s).regLocusSlice h)))
     (f := ofHom (ContinuousMap.subtypeVal (σ.regStratumIic J t ↓∩ 𝒜.regLocusSlice h)))
-    (by ext y : 1; exact
-      (σ.coe_restrictRegStratumSliceHomeomorph_apply h s t y).symm)).inv.naturality
+    (congrArg ofHom
+      (σ.subtypeVal_comp_restrictRegStratumSliceHomeomorph h s t).symm)).inv.naturality
     (eqToHom (((σ.restrictCellLikeStratification s).isManifoldBoundaryPair_regStratumIic J
       t).orientationSheaf_def k))
   simp only [Functor.comp_map] at hnatJ
