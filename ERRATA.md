@@ -3526,10 +3526,10 @@ Palais1960.
   takes the Deligne–Mumford space of stable curves from the literature;
   the local model at the nodes with the nodal families of
   [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090; the
-  unfoldings with [Pardon2016], Definition 9.2.5 and §9.1, and with the
-  accounts in the design of [Pardon2016], Definition 9.2.1, and of the
-  universal unfoldings of [RobbinSalamon2006], §§5–6, which were not read
-  for this comparison.
+  unfoldings with [Pardon2016], Definitions 9.2.1 and 9.2.5 and §9.1, read
+  in the source files of the arXiv e-print arXiv:1309.2370, and with the
+  account in the design of the universal unfoldings of
+  [RobbinSalamon2006], §§5–6, which was not read for this comparison.
 - **Issue:** #17340, #18420, #20034, #20120, #20158.
 
 ### The gluing proposition for stable maps is a hypothesis
