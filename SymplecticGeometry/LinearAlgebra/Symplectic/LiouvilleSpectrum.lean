@@ -21,7 +21,7 @@ endomorphism `A` with `A - ½ • 1` in the symplectic Lie algebra of `ω`, that
 `ω (A v) w = ω v ((1 - A) w)`: the flow of `A` expands `ω` by the factor `eᵗ`. The form `ω`
 pairs the generalized eigenvectors of `A` for eigenvalues `λ` and `μ` to zero unless
 `λ + μ = 1`. This file draws the consequences for the spectral subspaces
-`Module.End.spectralSubspace` of `A` for the real parts `< 0`, in `(0, 1)` and `> 1`.
+`LinearMap.spectralSubspace` of `A` for the real parts `< 0`, in `(0, 1)` and `> 1`.
 
 ## Main results
 

@@ -15,7 +15,7 @@ Let `f` be an endomorphism of a finite-dimensional real vector space with no eig
 imaginary axis, in the real form used by Tau Ceti: no `ω` and `v, w`, not both zero, with
 `f v = -ω • w` and `f w = ω • v`. Tau Ceti's `Module.End.re_ne_zero_of_aeval_minpoly_eq_zero`
 says that the minimal polynomial of `f` then has no root on the imaginary axis. This file
-deduces that the spectral subspace `Module.End.spectralSubspace` of `f` for the imaginary axis is
+deduces that the spectral subspace `LinearMap.spectralSubspace` of `f` for the imaginary axis is
 `⊥`, so that the spectral subspaces for the open left and right half-planes are complementary.
 
 ## Main results
@@ -60,7 +60,7 @@ subspaces of `f` for the open left and right half-planes are complementary. -/
 theorem isCompl_spectralSubspace_re_neg_re_pos {f : Module.End ℝ E}
     (hf : ∀ (ω : ℝ) (v w : E), f v = -ω • w → f w = ω • v → v = 0 ∧ w = 0) :
     IsCompl (f.spectralSubspace {z | z.re < 0}) (f.spectralSubspace {z | 0 < z.re}) := by
-  have h := f.isCompl_spectralSubspace_compl (S := {z | z.re < 0}) fun z hz => by simpa using hz
+  have h := f.isCompl_spectralSubspace_compl (s := {z | z.re < 0}) fun z _ => by simp
   rwa [show {z : ℂ | z.re < 0}ᶜ = {z | 0 < z.re} ∪ {z | z.re = 0} by ext; simp; grind,
     spectralSubspace_union_of_eq_bot (fun z hz => by simpa using hz)
       (spectralSubspace_re_eq_zero_eq_bot hf)] at h

@@ -14,7 +14,7 @@ import SymplecticGeometry.FieldTheory.IsAlgClosed.Basic
 
 Let `f` and `g` be endomorphisms of a real vector space `V` that are adjoint for a bilinear map
 `B`, that is `B (f x) y = B x (g y)`. This file shows how `B` pairs the spectral subspaces
-`Module.End.spectralSubspace` of `f` with those of `g`.
+`LinearMap.spectralSubspace` of `f` with those of `g`.
 
 ## Main results
 
@@ -98,7 +98,8 @@ theorem eq_zero_of_mem_spectralSubspace [FiniteDimensional ℝ V] (hB : B.Separa
     (h : IsAdjointPair B B f g) (hS : ∀ z ∈ S, conj z ∈ S) {v : V}
     (hv : v ∈ f.spectralSubspace S) (hvw : ∀ w ∈ g.spectralSubspace S, B v w = 0) : v = 0 := by
   refine hB v fun u => ?_
-  have hg := (g.isCompl_spectralSubspace_compl hS).sup_eq_top
+  have hg := (g.isCompl_spectralSubspace_compl fun z _ =>
+    ⟨fun h => by simpa using hS _ h, hS z⟩).sup_eq_top
   obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.1 (hg ▸ Submodule.mem_top (x := u))
   rw [map_add, hvw a ha, h.apply_eq_zero_of_mem_spectralSubspace disjoint_compl_right hv hb,
     add_zero]
