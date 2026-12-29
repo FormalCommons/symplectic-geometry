@@ -70,7 +70,7 @@ variable (k : Type w) [CommRing k]
 
 /-- **The orientation sheaf of `X_J^reg` restricted to the slice** `C = regLocusSlice h` of
 `X_J^reg` over `X_I^reg`, for `I ⊆ J`: the pullback `i^* o_(X_J^reg)`
-(`CategoryTheory.Sheaf.pullback`) of the orientation sheaf of `X_J^reg` along the inclusion
+(`TopCat.Sheaf.pullback`) of the orientation sheaf of `X_J^reg` along the inclusion
 `i : C → X_J^reg`. Twisted by the orientation line of the normal factor, it gives
 `regLocusSliceTwistedOrientationSheaf`. -/
 -- Reducible: it only names the sheaf in statements, and `rw` and `simp` must still see it as a
