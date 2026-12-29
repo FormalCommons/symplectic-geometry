@@ -47,15 +47,14 @@ naturality over `ℤ` is that of the cross product under the pairing
 natural in maps of spaces: for an equivariant map `φ : X → X₁` and a map `ψ : X' → X₁'` between
 spaces with the trivial action, the map of chains induced by `φ × ψ` sends a product of generators
 to the product of their images, which has the same index
-(`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_equivariantFamilyMap_prodMFSet`).
+(`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_equivariantFamilyMap_prodMFSet`), so the
+naturality over `ℤ` is that of the cross product under the pairing in morphisms of families
+(`SymplecticGeometry.MFSet.Family.Pairing.intChainsMap_comp_intChainsCross`).
 
-The proof of naturality in maps of spaces over `ℤ` follows that of
-`SymplecticGeometry.MFSet.intChainsMap_prodMap_comp_intChainsCross` in
-`MFSet/Chains/CrossProduct.lean`. Over `R`, the naturality of the cross product of chains follows
-from that over `ℤ` by `SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`, and
-that of the morphism of complexes from it by `ChainComplex.linearTensorDesc_naturality`, the form
-for modules of `ChainComplex.tensorDesc_naturality`, which adapts Tau Ceti's
-`cubicalCrossProduct_naturality`.
+Over `R`, the naturality of the cross product of chains follows from that over `ℤ` by
+`SymplecticGeometry.MFSet.Family.Pairing.baseChange_comp_chainsCross`, and that of the morphism of
+complexes from it by `ChainComplex.linearTensorDesc_naturality`, the form for modules of
+`ChainComplex.tensorDesc_naturality`, which adapts Tau Ceti's `cubicalCrossProduct_naturality`.
 
 ## Main definitions
 
@@ -274,17 +273,12 @@ theorem intChainsMap_comp_intChainsCrossMFSet {X₁ : Type w} [TopologicalSpace 
       intChainsCrossMFSet Y M X₁ X₁' hX₁' p q n h ∘ₗ
         TensorProduct.map (MFSet.Family.intChainsMap (Y.equivariantFamilyMap φ hφ) p)
           (M.intChainsMap ψ q) := by
-  refine MFSet.Family.intChains_tensor_hom_ext fun a z b w => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsCrossMFSet_tmul, TensorProduct.map_tmul,
-    MFSet.Family.intChainsMap_intChainsLof, MFSet.intChainsMap_intChainsLof,
-    intChainsCrossMFSet_tmul]
-  -- The image of the product of generators has the same index, and is the product of the images
-  -- (`EquivariantFamily.map_equivariantFamilyMap_prodMFSet`); `rw` cannot replace a generator
-  -- under `Family.intChainsLof`, as the type of the orientation depends on it.
-  exact (MFSet.Family.intChainsMap_intChainsLof _ _ _).trans <|
-    MFSet.Family.intChainsLof_congr
-      (congrArg (MFSet.Family.Generator.cast h)
-        (EquivariantFamily.map_equivariantFamilyMap_prodMFSet hX' hX₁' φ hφ ψ a b)) HEq.rfl
+  rw [intChainsCrossMFSet_def, intChainsCrossMFSet_def, MFSet.intChainsMap_def]
+  -- `EquivariantFamily.prodMFSet` and `MFSet.CellMapFamily.postcomp` are, by definition, the
+  -- product under `prodMFSetPairing` and the image under `MFSet.cellMapFamilyMap`.
+  exact (prodMFSetPairing Y M X X' hX').intChainsMap_comp_intChainsCross
+    (prodMFSetPairing Y M X₁ X₁' hX₁') _ _ _ p q n h
+    (EquivariantFamily.map_equivariantFamilyMap_prodMFSet hX' hX₁' φ hφ ψ)
 
 /-! ### The cross product over a commutative ring -/
 

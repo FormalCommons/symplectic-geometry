@@ -97,7 +97,13 @@ the shift. In the
 same way, for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product commutes
 with the maps of equivariant chains induced by `f`, `f'` and `f × f'`
 (`SymplecticGeometry.CircleMFSet.intChainComplexCross_comp_truncate_map_intChainComplexMap`,
-`SymplecticGeometry.CircleMFSet.chainsProd_comp_truncate_map_chainsMap`). These statements and
+`SymplecticGeometry.CircleMFSet.chainsProd_comp_truncate_map_chainsMap`). There the map of
+chains of `f × f'` commutes with the shift through the morphism of families over the base that it
+induces (`SymplecticGeometry.MFSet.Family.intChainsMap_comp_intChainsCircleShear`), which sends
+products under `prodPairing` to the products of the images
+(`SymplecticGeometry.CircleMFSet.EquivariantFamily.map_circleShearBase_prodPairing_prod`), and the
+naturality over `ℤ` is that of the cross product under `prodPairing` in morphisms of families
+(`SymplecticGeometry.MFSet.Family.Pairing.intChainsMap_comp_intChainsCross`). These statements and
 their proofs are adapted from `SymplecticGeometry.MFSet.CellMapFamily.pushforward_prod`,
 `SymplecticGeometry.MFSet.intChainComplexCross_comp_intChainComplexPushforward`,
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsPushforward`,
@@ -147,6 +153,7 @@ the form for modules of `ChainComplex.tensorDesc_naturality`, which adapts Tau C
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.pushforward_prod`,
   `SymplecticGeometry.CircleMFSet.EquivariantFamily.pushforward_prod`,
   `SymplecticGeometry.CircleMFSet.EquivariantCellMap.postcomp_prod`,
+  `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_circleShearBase_prodPairing_prod`,
   `SymplecticGeometry.CircleMFSet.EquivariantFamily.map_equivariantFamilyMap_prod`: products of
   equivariant maps and of generators under morphisms of circle MF-sets and equivariant maps.
 * `SymplecticGeometry.CircleMFSet.intChainsPushforward_comp_intChainsCross`,
@@ -709,6 +716,23 @@ theorem EquivariantCellMap.postcomp_prod {i : Y.base.ι} {i' : Y'.base.ι} (f : 
     rw [postcomp_map_apply, prod_map_apply, prod_map_apply, postcomp_map_apply,
       postcomp_map_apply, ContinuousMap.prodMap_apply, Prod.map_apply]
 
+/-- The image of the product under `SymplecticGeometry.CircleMFSet.prodPairing` of generators `g`
+and `g'` under the morphism of families over the base induced by `f × f'` is the product of their
+images under the morphisms induced by `f` and by `f'`. -/
+theorem EquivariantFamily.map_circleShearBase_prodPairing_prod {m n : ℕ} (f : C(X, X₁))
+    (hf : ∀ (c : Circle) (x : X), f (c • x) = c • f x) (f' : C(X', X₁'))
+    (hf' : ∀ (c : Circle) (x : X'), f' (c • x) = c • f' x)
+    (g : (Y.equivariantFamily X).Generator m) (g' : (Y'.equivariantFamily X').Generator n) :
+    ((prodPairing Y Y' X X').prod g g').map ((Y.prod Y').equivariantFamilyMap (f.prodMap f')
+        (fun c x => Prod.ext (hf c x.1) (hf' c x.2))).circleShearBase =
+      (prodPairing Y Y' X₁ X₁').prod (g.map (Y.equivariantFamilyMap f hf))
+        (g'.map (Y'.equivariantFamilyMap f' hf')) :=
+  Generator.ext rfl (by
+    rw [cast_eq, Generator.map_val, Hom.circleShearBase_app, equivariantFamilyMap_app,
+      Pairing.prod_val, Pairing.prod_val, prodPairing_pair, prodPairing_pair, Generator.map_val,
+      Generator.map_val, equivariantFamilyMap_app, equivariantFamilyMap_app]
+    exact EquivariantCellMap.postcomp_prod f hf f' hf' _ _)
+
 /-- The image of the product of generators `g` and `g'` under the morphism of families induced by
 `f × f'` is the product of their images under the morphisms induced by `f` and by `f'`. -/
 theorem EquivariantFamily.map_equivariantFamilyMap_prod {m n : ℕ} (f : C(X, X₁))
@@ -717,11 +741,9 @@ theorem EquivariantFamily.map_equivariantFamilyMap_prod {m n : ℕ} (f : C(X, X�
     (g : (Y.equivariantFamily X).Generator m) (g' : (Y'.equivariantFamily X').Generator n) :
     (prod g g').map ((Y.prod Y').equivariantFamilyMap (f.prodMap f')
         (fun c x => Prod.ext (hf c x.1) (hf' c x.2))) =
-      prod (g.map (Y.equivariantFamilyMap f hf)) (g'.map (Y'.equivariantFamilyMap f' hf')) :=
-  Generator.ext rfl (by
-    rw [cast_eq, Generator.map_val, equivariantFamilyMap_app, prod_val, prod_val,
-      Generator.map_val, Generator.map_val, equivariantFamilyMap_app, equivariantFamilyMap_app]
-    exact EquivariantCellMap.postcomp_prod f hf f' hf' _ _)
+      prod (g.map (Y.equivariantFamilyMap f hf)) (g'.map (Y'.equivariantFamilyMap f' hf')) := by
+  rw [prod_def, prod_def, ← Generator.circleShearShift_map,
+    map_circleShearBase_prodPairing_prod f hf f' hf' g g']
 
 /-- **Naturality of the product of equivariant chains in equivariant maps**: for continuous
 equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product followed by the map of equivariant
@@ -736,19 +758,12 @@ theorem intChainsMap_prodMap_comp_intChainsCross (w : PLCell.circle.orientation 
       intChainsCross Y Y' X₁ X₁' w p q n h ∘ₗ
         TensorProduct.map (intChainsMap (Y.equivariantFamilyMap f hf) p)
           (intChainsMap (Y'.equivariantFamilyMap f' hf') q) := by
-  refine intChains_tensor_hom_ext fun g z g' z' => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, intChainsCross_tmul, TensorProduct.map_tmul,
-    intChainsMap_intChainsLof, intChainsMap_intChainsLof, intChainsCross_tmul]
-  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
-  -- up to unfolding; the generators of the two sides agree by
-  -- `EquivariantFamily.map_equivariantFamilyMap_prod`. Elaborating the two arguments of
-  -- `intChainsLof_congr` separately keeps the unification of the generators cheap.
-  refine (intChainsMap_intChainsLof _ _ _).trans (intChainsLof_congr ?_ ?_)
-  · exact congrArg (Generator.cast _)
-      (EquivariantFamily.map_equivariantFamilyMap_prod f hf f' hf' g g')
-  · -- The indices of `g.map _` and `g'.map _` are those of `g` and `g'` (`Generator.map_idx`), by
-    -- definition, so the two orientations are the same term.
-    rfl
+  -- The map of chains of `f × f'` commutes with the shift, through the morphism of families over
+  -- the base that it induces, and that morphism sends products under `prodPairing` to products.
+  rw [intChainsCross_def, intChainsCross_def, ← LinearMap.comp_assoc,
+    intChainsMap_comp_intChainsCircleShear, LinearMap.comp_assoc, LinearMap.comp_assoc,
+    (prodPairing Y Y' X X').intChainsMap_comp_intChainsCross (prodPairing Y Y' X₁ X₁') _ _ _ p q n h
+      (EquivariantFamily.map_circleShearBase_prodPairing_prod f hf f' hf')]
 
 end Naturality
 
