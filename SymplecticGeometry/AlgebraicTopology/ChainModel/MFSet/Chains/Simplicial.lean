@@ -29,8 +29,8 @@ face `V` sends the standard generator of `V` to the standard generator of the si
 the face identification `PLCell.simplexFaceIso n V` is `PLCell.stdSimplexFaceIso V` followed by
 the increasing identification `PLCell.stdSimplexIsoSimplex`, and both keep the standard generators
 (`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation`,
-`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation`). The sign
-then comes from the face coefficient of a transported standard orientation
+`SymplecticGeometry.PLCell.Iso.orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation`).
+The sign then comes from the face coefficient of a transported standard orientation
 (`SymplecticGeometry.MFSet.faceCoeff_orientationEquiv_stdSimplexOrientation`), here along the
 identity of the standard simplex, which gives `(-1) ^ #{j | j < v} = (-1) ^ v`.
 
@@ -132,11 +132,9 @@ theorem simplicial_faceOrientationEquiv_stdSimplexOrientation :
     simplicial.faceOrientationEquiv ⟨n⟩ V (PLCell.stdSimplexOrientation V) =
       PLCell.stdSimplexOrientation (⊤ : (PLCell.simplex.{u} (V.val.card - 1)).Idx) := by
   rw [faceOrientationEquiv_apply, simplicial_faceIso, PLCell.simplexFaceIso_def,
-    ← PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _),
-    PLCell.stdSimplexIsoSimplex_def]
-  refine (congrArg _ (PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation V)).trans
-    ?_
-  exact PLCell.Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ (OrderIso.map_top _)
+    ← PLCell.Iso.orientationEquiv_comp_apply _ _ (OrderIso.map_top _) (OrderIso.map_top _)]
+  exact (congrArg _ (PLCell.Iso.orientationEquiv_stdSimplexFaceIso_stdSimplexOrientation V)).trans
+    (PLCell.Iso.orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation _)
 
 end FaceOrientation
 
