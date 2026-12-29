@@ -112,13 +112,36 @@ lemma subtypeVal_comp_prodSubtypeToSubtypeProd :
       (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal N) :=
   ContinuousMap.subtypeVal_comp_codRestrict ..
 
+/-- The map `X × N → univ ×ˢ N` is surjective. -/
+lemma surjective_prodSubtypeToSubtypeProd :
+    Function.Surjective (prodSubtypeToSubtypeProd (X := X) N) :=
+  fun ⟨⟨v, y⟩, hy⟩ ↦ ⟨(v, ⟨y, hy.2⟩), Subtype.ext (coe_prodSubtypeToSubtypeProd_apply _)⟩
+
+/-- The map `X × N → univ ×ˢ N` is a homeomorphism. -/
+lemma isHomeomorph_prodSubtypeToSubtypeProd :
+    IsHomeomorph (prodSubtypeToSubtypeProd (X := X) N) := by
+  refine isHomeomorph_iff_isEmbedding_surjective.2 ⟨?_, surjective_prodSubtypeToSubtypeProd N⟩
+  rw [← Topology.IsEmbedding.subtypeVal.of_comp_iff,
+    show Subtype.val ∘ prodSubtypeToSubtypeProd (X := X) N = Prod.map id Subtype.val from
+      funext coe_prodSubtypeToSubtypeProd_apply]
+  exact Topology.IsEmbedding.id.prodMap Topology.IsEmbedding.subtypeVal
+
+/-- The preimage of the support `T × Z K` of the cone of `univ ×ˢ N` under `X × N → univ ×ˢ N`
+is `T × (N ∩ Z K)`. -/
+lemma preimage_relativeConeSupportOf_prodSupportOf (K : Compacts W) :
+    prodSubtypeToSubtypeProd (X := X) N ⁻¹'
+        relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K =
+      prodSupportOf T (relativeConeSupportOf N Z) K := by
+  ext x
+  simp [Set.mem_prod]
+
 /-- The preimage of the support `T × Z K` of the cone of `univ ×ˢ N` under `X × N → univ ×ˢ N`
 lies in `T × (N ∩ Z K)`. -/
 lemma preimage_relativeConeSupportOf_prodSupportOf_subset (K : Compacts W) :
     prodSubtypeToSubtypeProd (X := X) N ⁻¹'
         relativeConeSupportOf (Set.univ ×ˢ N) (prodSupportOf T Z) K ⊆
-      prodSupportOf T (relativeConeSupportOf N Z) K := fun x hx ↦ by
-  simpa [Set.mem_prod] using hx
+      prodSupportOf T (relativeConeSupportOf N Z) K :=
+  (preimage_relativeConeSupportOf_prodSupportOf N Z K).subset
 
 /-- The cross product with `c` on the term of `N` of the relative cone: the morphism from the
 K-presheaf `K ↦ C_(p - •)(N, N ∖ Z K)` to the K-presheaf of the relative chains of `univ ×ˢ N`
