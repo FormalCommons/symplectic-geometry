@@ -9,6 +9,7 @@ import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The cross product of chains of MF-sets
@@ -128,8 +129,7 @@ theorem CellMapFamily.pushforward_prod {Z Z' : MFSet.{u}} {m n : ℕ} (f : Y ⟶
       ((congrArg (CellMapFamily.prod g g').val (PLCell.Iso.hom_prod_apply _ _ x)).trans
         (congrArg
           (CellMapFamily.prod (CellMapFamily.pushforward f g) (CellMapFamily.pushforward f' g')).val
-          ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
-            (ConcreteCategory.id_apply x))).symm)
+          (eqToHom_apply_self _ x)).symm)
 
 variable (Y Y' X X') in
 /-- The **cross product** of chains of degree `p` of `Y` on `X` and of degree `q` of `Y'` on `X'`,
