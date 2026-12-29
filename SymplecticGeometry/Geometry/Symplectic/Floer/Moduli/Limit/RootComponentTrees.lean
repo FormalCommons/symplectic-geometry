@@ -196,8 +196,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
           (σ.J ((ℓ j).curve z.1)) e
           (fun ν w ↦ (x (χ ν)).cylinderMap (c (χ ν) j) (τ (χ ν) j + w.1, w.2))
           (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z (m j z)),
-      (∀ j z hz, (T j z hz).IsBalanced (η j) ∧ (T j z hz).IsStable ∧
-        (T j z hz).IsAttached (T j z hz).sphere) →
+      (∀ j z hz, (T j z hz).IsBalancedStableAttached (η j)) →
       ∀ ⦃k : ℕ⦄ ⦃p : Fin k → Option (Fin k)⦄
         ⦃f : ∀ ν, Fin k ≃ {v // v ∉ range (x ν).domain.cylinders}⦄,
       (∀ ν a, (x ν).domain.parent (f ν a) = (p a).map (f ν)) →
@@ -312,9 +311,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     fun hz ↦ ?_, fun hz ↦ ?_⟩
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
-    obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
     obtain ⟨R, U, hU, hUsum, hUW, -⟩ := HB j (hη j) hχ hz (T j z hz)
-      hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
+      (hT j z hz) (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
         y a ν))
