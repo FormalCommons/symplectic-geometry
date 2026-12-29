@@ -21,7 +21,7 @@ branch matrices of the moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and o
 
 For `((σ, τ), x)` near `((0, 0), x₀)`, uniformly in the points, if the cross ratios of the
 regluing with an extra point at a nonzero `w` on `v` and at `w'` on `v'` are equal, then
-`T v v' *ᵥ w'` and `w` are proportional
+`T v v' *ᵥ w'` and `w` are linearly dependent
 (`TreeCurve.eventually_det_transitionMatrix_mulVec_eq_zero_of_reglueMoveCrossRatios_eq`).
 
 The proof combines three results. If a node on the path from `v` to `v'` stays, the cross ratios
@@ -66,7 +66,7 @@ with dependent coordinates are equal, with `y (inl e) = Z e *ᵥ ![0, 1]`. For `
 `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`: for components `v` and `v'`, points `z` of `v` and
 `z'` of `v'` that are not special, a nonzero `w` and any `w'`, if the cross ratios of the regluing
 with the extra point at `w` on `v` and at `w'` on `v'` are equal, then `T *ᵥ w'` and `w` are
-proportional, where `T` is the transition matrix from `v'` to `v` of the branch matrices of
+linearly dependent, where `T` is the transition matrix from `v'` to `v` of the branch matrices of
 `Z e * !![1, σ e; 0, 1]` and `τ`. The neighbourhood does not depend on `v`, `v'`, `z`, `z'`, `w`
 or `w'`. -/
 theorem eventually_det_transitionMatrix_mulVec_eq_zero_of_reglueMoveCrossRatios_eq [Fintype K]
