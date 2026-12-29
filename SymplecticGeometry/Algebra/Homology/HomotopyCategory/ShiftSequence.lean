@@ -43,10 +43,9 @@ lemma homologyMap_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app (a : ℤ) (ha 
   have h := Functor.shiftMap_eq_map_comp_shiftFunctorZero'
     (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0)
     ((CategoryTheory.shiftFunctorZero' (CochainComplex C ℤ) (0 : ℤ) rfl).inv.app K) rfl i
-  rw [Iso.inv_hom_id_app] at h
+  rw [Functor.shiftMap, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id] at h
   -- `homologyMap f i` is `((homologyFunctor C _ 0).shift i).map f`
-  -- (`CochainComplex.homologyFunctor_shift`), and `Functor.shiftMap f i i _` is that map followed
-  -- by the `shiftIso` of the shift sequence
-  exact h.trans (CategoryTheory.Functor.map_id _ _)
+  -- (`CochainComplex.homologyFunctor_shift`)
+  exact h
 
 end CochainComplex
