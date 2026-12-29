@@ -42,14 +42,17 @@ product chart, followed by `f`, is the product chart of `e` after `id × f_C`, s
 homology isomorphism of the restriction of `f` to the interiors is that of `id × f_C`, read
 through the two product charts, by
 `IsNormalSliceChart.localHomologyProductChartIso_hom_comp_localHomologyIsoOfIsLocalHomeomorph_hom`.
-The cross product with the orientation line carries the local homology isomorphism of `f_C` to
-that of `id × f_C`
+The rest of the argument holds for any local homeomorphism `φ` between the slices of two normal
+slice charts, charted on the same `H'`, and is stated as
+`IsNormalSliceChart.orientationSheafStalkEquiv_apply_of_localHomologyIsoOfIsLocalHomeomorph`,
+which `Slice/OpenSubslice.lean` uses too. There the cross product with the orientation line
+carries the local homology isomorphism of `φ` to that of `id × φ`
 (`SymplecticGeometry.localHomologyIsoOfIsLocalHomeomorph_prodMap_orientationLineCross`),
 and the stalk maps of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` are the
 inverses of local homology isomorphisms
-(`SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk` and its form for
-`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`). The argument follows the one for
-homeomorphisms in `Slice/Equivariant.lean`
+(`orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior`
+for `φ`, and `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk` for `f`).
+The argument follows the one for homeomorphisms in `Slice/Equivariant.lean`
 (`SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_homeomorph_apply`), with local
 homology isomorphisms of local homeomorphisms in place of maps of local homology.
 
@@ -298,6 +301,77 @@ theorem localHomologyProductChartIso_hom_comp_localHomologyIsoOfIsLocalHomeomorp
   -- of `f` to the interiors applied to `x`, and as the point `f x` with its membership proof
   exact h1.trans h2.symm
 
+section Stalk
+
+variable [T2Space T] [T2Space T'] [ChartedSpace H' C]
+
+/-- **The stalk isomorphisms of two normal slice charts related by a local homeomorphism of
+slices.** Let `e'` be a normal slice chart of `(ν', C')` on `T'`, with the same `F` and slice model
+`H'` as `e`, and let `φ : C' → C` be a local homeomorphism. Let `x` be a point of `C'` in the
+sources and the manifold interiors, with `φ x` in the source of `e` and the interior of `T`, and
+let `s'` and `s` be germs of the orientation sheaves of `T'` at `x` and of `T` at `φ x`. Suppose
+that the local homology isomorphism of `id × φ` at `(0, x)` carries the class that the product
+chart of `e'` gives `s'` to the class that the product chart of `e` gives `s`. Then the stalk
+isomorphism `SymplecticGeometry.IsNormalSliceChart.orientationSheafStalkEquiv` of `e'` at `x`
+takes `s'` to the image of `s` under that of `e` at `φ x`, followed by the identity on `k ⊗ o_F`
+tensored with the stalk map of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph`
+for `φ`, read through `TopCat.Sheaf.stalkPullbackIso`. -/
+theorem orientationSheafStalkEquiv_apply_of_localHomologyIsoOfIsLocalHomeomorph
+    {ν' : T' → F} {C' : Set T'} [ChartedSpace H' C'] {e' : OpenPartialHomeomorph T' (F × H')}
+    (he' : IsNormalSliceChart I₀ I' ν' C' e') {φ : C(C', C)} (hφ : IsLocalHomeomorph φ) (x : C')
+    (hx' : (x : T') ∈ e'.source) (hxT' : (x : T') ∈ I₀.interior T')
+    (hxC' : x ∈ I'.interior C') (hx : ((φ x : C) : T) ∈ e.source)
+    (hxT : ((φ x : C) : T) ∈ I.interior T)
+    (s' : (orientationSheaf k T' I₀).presheaf.stalk (x : T'))
+    (s : (orientationSheaf k T I).presheaf.stalk ((φ x : C) : T))
+    (hs : (localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+        (IsLocalHomeomorph.prodMap (f := (id : F → F)) IsOpenEmbedding.id.isLocalHomeomorph hφ)
+        ((0 : F), x) (finrank ℝ F + finrank ℝ E')).hom
+        ((he'.localHomologyProductChartIso k x hx' hxT').inv
+          ((orientationSheafInteriorStalkIso k T' I₀ ⟨x, hxT'⟩).hom s')) =
+      (he.localHomologyProductChartIso k (φ x) hx hxT).inv
+        ((orientationSheafInteriorStalkIso k T I ⟨φ x, hxT⟩).hom s)) :
+    he'.orientationSheafStalkEquiv k x hx' hxT' hxC' s' =
+      LinearMap.lTensor _
+        ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ) (orientationSheaf k C I') x).hom ≫
+          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') x).map
+            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom.hom).hom
+        (he.orientationSheafStalkEquiv k (φ x) hx hxT
+          ((hφ.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC') s) := by
+  have hxC := (hφ.mem_modelWithCorners_interior_iff I' I' rfl x).2 hxC'
+  set a := finrank ℝ E'
+  set Lp := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
+    (IsLocalHomeomorph.prodMap (f := (id : F → F)) IsOpenEmbedding.id.isLocalHomeomorph hφ)
+    ((0 : F), x) (finrank ℝ F + a)
+  set ψ := (TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom φ) (orientationSheaf k C I') x).hom ≫
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of C') x).map
+      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' φ hφ).hom.hom
+  -- the stalk map of `φ` is the inverse of the local homology isomorphism of `φ`, and the cross
+  -- product with the orientation line carries the latter to the local homology isomorphism of
+  -- `id × φ`
+  have hCs := ConcreteCategory.congr_hom
+    (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
+      k I' I' φ hφ ⟨x, hxC'⟩)
+  have hlin : Lp.hom.hom ∘ₗ orientationLineCross k F x a ∘ₗ
+      LinearMap.lTensor _ (orientationSheafStalkIsoOfMemInterior k C' I' ⟨x, hxC'⟩).hom.hom ∘ₗ
+      LinearMap.lTensor _ ψ.hom =
+      orientationLineCross k F (φ x) a ∘ₗ
+        LinearMap.lTensor _ (orientationSheafStalkIsoOfMemInterior k C I' ⟨φ x, hxC⟩).hom.hom :=
+    TensorProduct.ext' fun u v ↦ by
+      simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
+      rw [localHomologyIsoOfIsLocalHomeomorph_prodMap_orientationLineCross k F hφ]
+      exact congrArg (fun c ↦ orientationLineCross k F (φ x) a (u ⊗ₜ c)) (hCs v)
+  -- compare both sides after the cross product with the orientation line and `id × φ`
+  refine (orientationLineCrossStalkEquiv k F I' ⟨x, hxC'⟩ ≪≫ₗ Lp.toLinearEquiv).injective ?_
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, Iso.toLinearEquiv_apply,
+    Iso.toLinearEquiv_apply, orientationLineCrossStalkEquiv_apply,
+    orientationLineCrossStalkEquiv_apply,
+    he'.orientationLineCross_map_orientationSheafStalkEquiv k x hx' hxT' hxC' s', hs,
+    ← he.orientationLineCross_map_orientationSheafStalkEquiv k (φ x) hx hxT hxC s]
+  exact (LinearMap.congr_fun hlin _).symm
+
+end Stalk
+
 end IsNormalSliceChart
 
 namespace IsNormalCoordinate
@@ -363,17 +437,9 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
       exact hx⟩
   rw [h'.orientationSheafStalkEquiv_eq k he' x hx' hxT hxC,
     h.orientationSheafStalkEquiv_eq k he (C.restrictPreimage f x) hx hxT0 hxC0]
-  set a := finrank ℝ E'
-  set z := he.orientationSheafStalkEquiv k (C.restrictPreimage f x) hx hxT0 hxC0 s
   set Lp := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
     (IsLocalHomeomorph.prodMap (f := (id : F → F)) IsOpenEmbedding.id.isLocalHomeomorph hfC)
-    ((0 : F), x) (finrank ℝ F + a)
-  set LC := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k) hfC x a
-  -- the cross product, after the stalk isomorphism of `f⁻¹(C)` at `x`, is injective
-  refine (orientationLineCrossStalkEquiv k F I' ⟨x, hxC⟩ ≪≫ₗ Lp.toLinearEquiv).injective ?_
-  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, Iso.toLinearEquiv_apply,
-    Iso.toLinearEquiv_apply, orientationLineCrossStalkEquiv_apply,
-    orientationLineCrossStalkEquiv_apply]
+    ((0 : F), x) (finrank ℝ F + finrank ℝ E')
   set P' := he'.localHomologyProductChartIso k x hx' hxT
   set P := he.localHomologyProductChartIso k (C.restrictPreimage f x) hx hxT0
   set Lr := localHomologyIsoOfIsLocalHomeomorph (ModuleCat.of k k)
@@ -382,15 +448,14 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
   have hT := ConcreteCategory.congr_hom
     (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk k I₀ I f hf ⟨x, hxT⟩) s
   simp only [ConcreteCategory.comp_apply] at hT
-  -- the stalk map of `f_C` is the inverse of the local homology isomorphism of `f_C`
-  have hCs : ∀ v, LC.hom ((orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom
-      (((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
-        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
-          (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom) v)) =
-      (orientationSheafStalkIsoOfMemInterior k C I' ⟨C.restrictPreimage f x, hxC0⟩).hom v :=
-    fun v ↦ ConcreteCategory.congr_hom
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph_stalk_orientationSheafStalkIsoOfMemInterior
-        k I' I' fC hfC ⟨x, hxC⟩) v
+  have hT' : (orientationSheafInteriorStalkIso k T' I₀ ⟨x, hxT⟩).hom
+      ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of T') (x : T')).map
+        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I f hf).hom.hom
+        ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) (orientationSheaf k T I) (x : T')).hom
+          s)) =
+      Lr.inv ((orientationSheafInteriorStalkIso k T I
+        (hf.restrictModelWithCornersInterior I₀ I rfl ⟨x, hxT⟩)).hom s) :=
+    (Iso.hom_inv_id_apply Lr _).symm.trans (congrArg Lr.inv.hom hT)
   -- the product charts of `g.trans e` and `e` differ by `id × f_C`
   have hA0 := he.localHomologyProductChartIso_hom_comp_localHomologyIsoOfIsLocalHomeomorph_hom k
     hf g (fun y _ ↦ congrFun hfg y) he' x hx' hxT hx hxT0
@@ -402,50 +467,12 @@ theorem orientationSheafStalkEquiv_isLocalHomeomorph_apply {f : C(T', T)} (hf : 
     exact (Iso.hom_inv_id_apply P _).symm.trans (congrArg P.inv.hom
       ((ConcreteCategory.comp_apply _ _ _).symm.trans
         ((ConcreteCategory.congr_hom hA0 (P'.inv (Lr.inv w))).symm.trans h5)))
-  -- the cross product with the orientation line under `id × f_C`
-  have hB : Lp.hom.hom ∘ₗ orientationLineCross k F x a =
-      orientationLineCross k F (C.restrictPreimage f x) a ∘ₗ LC.hom.hom.lTensor _ :=
-    TensorProduct.ext' fun u c ↦
-      localHomologyIsoOfIsLocalHomeomorph_prodMap_orientationLineCross k F hfC x a u c
-  have hlin : (LC.hom.hom.lTensor (k ⊗[ℤ] orientationModule F)) ∘ₗ LinearMap.lTensor _
-      (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom ∘ₗ
-      LinearMap.lTensor _
-        ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
-          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
-            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom).hom =
-      LinearMap.lTensor _
-        (orientationSheafStalkIsoOfMemInterior k C I' ⟨C.restrictPreimage f x, hxC0⟩).hom.hom :=
-    TensorProduct.ext' fun u v ↦ by
-      simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul]
-      exact congrArg (u ⊗ₜ ·) (hCs v)
-  have hs1 := he'.orientationLineCross_map_orientationSheafStalkEquiv k x hx' hxT hxC
-    ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of T') (x : T')).map
-      (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I f hf).hom.hom
-      ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) (orientationSheaf k T I) (x : T')).hom s))
-  have hT' : (orientationSheafInteriorStalkIso k T' I₀ ⟨x, hxT⟩).hom
-      ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of T') (x : T')).map
-        (orientationSheafPullbackIsoOfIsLocalHomeomorph k I₀ I f hf).hom.hom
-        ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom f) (orientationSheaf k T I) (x : T')).hom
-          s)) =
-      Lr.inv ((orientationSheafInteriorStalkIso k T I
-        (hf.restrictModelWithCornersInterior I₀ I rfl ⟨x, hxT⟩)).hom s) :=
-    (Iso.hom_inv_id_apply Lr _).symm.trans (congrArg Lr.inv.hom hT)
-  rw [hT'] at hs1
-  have hs3 := (he.orientationLineCross_map_orientationSheafStalkEquiv k _ hx hxT0 hxC0 s).symm
-  have hs4 : Lp.hom.hom (orientationLineCross k F x a (LinearMap.lTensor _
-      (orientationSheafStalkIsoOfMemInterior k (f ⁻¹' C) I' ⟨x, hxC⟩).hom.hom
-      (LinearMap.lTensor _
-        ((TopCat.Sheaf.stalkPullbackIso _ (TopCat.ofHom fC) (orientationSheaf k C I') x).hom ≫
-          (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (X := TopCat.of (f ⁻¹' C)) x).map
-            (orientationSheafPullbackIsoOfIsLocalHomeomorph k I' I' fC hfC).hom.hom).hom z))) =
-      orientationLineCross k F (C.restrictPreimage f x) a (LinearMap.lTensor _
-        (orientationSheafStalkIsoOfMemInterior k C I'
-          ⟨C.restrictPreimage f x, hxC0⟩).hom.hom z) :=
-    (LinearMap.congr_fun hB _).trans
-      (congrArg (orientationLineCross k F (C.restrictPreimage f x) a) (LinearMap.congr_fun hlin z))
-  -- `exact`: `hs1` and `hA` write the image of `x` in `T°` as the restriction of `f` applied to
-  -- `x`, `hs3` as `f x`; the goal applies `Lp` after the cross product to both sides
-  exact (congrArg Lp.hom.hom hs1).trans ((hA _).trans (hs3.trans hs4.symm))
+  refine he.orientationSheafStalkEquiv_apply_of_localHomologyIsoOfIsLocalHomeomorph k he' hfC x
+    hx' hxT hxC hx hxT0 _ s ?_
+  rw [hT']
+  -- `exact`: `hA` writes the image of `x` in `T°` as the restriction of `f` applied to `x`, the
+  -- goal as `f x`
+  exact hA _
 
 end IsNormalCoordinate
 
