@@ -12,8 +12,9 @@ public import Mathlib.CategoryTheory.Preadditive.Basic
 
 In a preadditive category, the morphisms between two objects form an abelian group, so they can be
 multiplied by integers. This file proves that `r • f` is an isomorphism when `f` is one and `r` is a
-unit of `ℤ`, that is `r = ±1`; its inverse is `r • inv f`. Conversely, for every `r : ℤ`, `f` is
-an isomorphism when `r • f` is one, with inverse `r • inv (r • f)`.
+unit of `ℤ`, that is `r = ±1`; its inverse is `r • inv f`. The proof applies Mathlib's action
+of `ℤˣ` on isomorphisms (`CategoryTheory.Preadditive.smul_iso_hom`) to `asIso f`. Conversely, for
+every `r : ℤ`, `f` is an isomorphism when `r • f` is one, with inverse `r • inv (r • f)`.
 
 ## Main results
 
@@ -34,9 +35,8 @@ variable {C : Type*} [Category C] [Preadditive C] {X Y : C}
 Its inverse is `r • inv f`. -/
 theorem IsIso.zsmul_of_isUnit {r : ℤ} (hr : IsUnit r) (f : X ⟶ Y) [IsIso f] :
     IsIso (r • f) := by
-  have h : r * r = 1 := Int.isUnit_mul_self hr
-  exact ⟨r • inv f, by simp [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, h],
-    by simp [Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, h]⟩
+  rw [← hr.unit_spec, ← Units.smul_def, ← asIso_hom f, ← Preadditive.smul_iso_hom]
+  infer_instance
 
 /-- In a preadditive category, if `r • f` is an isomorphism for some `r : ℤ`, then so is `f`, with
 inverse `r • inv (r • f)`. No hypothesis on `r` is needed. -/
