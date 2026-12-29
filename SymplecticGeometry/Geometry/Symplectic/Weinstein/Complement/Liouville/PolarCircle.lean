@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.Correction
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorField.Prod
 import SymplecticGeometry.Geometry.Symplectic.Weinstein.Complement.Liouville.PolarNormal
@@ -295,7 +296,8 @@ theorem mfderiv_discBundlePolar_add_smul_hadamardQuotient_eq_zero_iff
           (discBundlePolar Q k) (φ, 0) (0, 1) := by
     refine (mfderiv_prod_eq_add_apply hpolar).trans ?_
     -- `erw`: the pairs `(w, 0)` and `(0, 1)` live in the model of the tangent space
-    erw [hpolar.mfderiv_apply_inl_eq_of_eventuallyEq .rfl, hpolar.mfderiv_apply_zero_mk,
+    erw [hpolar.mfderiv_apply_inl_eq_of_eventuallyEq .rfl,
+      hpolar.mfderiv_apply_inr_eq_of_eventuallyEq .rfl,
       ← ContinuousLinearMap.map_smul]
     congr 2
     exact (mul_one a).symm

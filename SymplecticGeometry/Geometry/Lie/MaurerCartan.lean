@@ -17,13 +17,12 @@ Tau Ceti defines the left Maurer–Cartan form `θ_g v = d(L_{g⁻¹})_g v` of a
 (`TauCeti.leftMaurerCartanForm`), a smooth one-form with values in the model space `E`, which is
 the Lie algebra `GroupLieAlgebra I G`, proves its pointwise laws under left and right
 translations, and proves the Maurer–Cartan equation `dθ(v, w) = -⁅θ v, θ w⁆`
-(`TauCeti.mextDeriv_leftMaurerCartanForm_apply`). This file adds the law under right translations
-as an identity of smooth forms, and the structure equation along a map from a normed space.
+(`TauCeti.mextDeriv_leftMaurerCartanForm_apply`), and its law under right translations as an
+identity of smooth forms (`TauCeti.mpullback_mul_right_leftMaurerCartanForm`). This file adds the
+structure equation along a map from a normed space.
 
 ## Main results
 
-* `SymplecticGeometry.mpullback_mul_right_leftMaurerCartanForm`: right translation by `h` pulls
-  `θ` back to its image under `Ad(h⁻¹)`, as smooth forms.
 * `SymplecticGeometry.differentiable_mfderiv_inv_mul_mfderiv`: the left-trivialized derivative
   `y ↦ d(L_{(γ y)⁻¹})(dγ_y v)` of a smooth map `γ` from a normed space to `G` is differentiable.
 * `SymplecticGeometry.fderiv_leftMaurerCartanForm_mfderiv_sub`: the structure equation for the
@@ -33,8 +32,7 @@ as an identity of smooth forms, and the structure equation along a map from a no
 
 ## Implementation notes
 
-The identity of smooth forms under right translations is Tau Ceti's pointwise
-`TauCeti.leftMaurerCartanForm_apply_mfderiv_mul_right`. The structure equation along `γ` pulls
+The structure equation along `γ` pulls
 `θ` back to the normed space (`TauCeti.SmoothForm.mextDeriv_mpullback_apply_two`), identifies the
 exterior derivative there with that of a normed space (`TauCeti.mextDeriv_eq_extDeriv`),
 evaluates it on a pair of directions as a difference of directional derivatives
@@ -59,20 +57,6 @@ namespace SymplecticGeometry
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G]
-
-/-- Right translation by `h` pulls the left Maurer–Cartan form back to its image under the
-adjoint action of `h⁻¹`: `R_h^* θ = Ad(h⁻¹) θ`. -/
-theorem mpullback_mul_right_leftMaurerCartanForm (h : G) :
-    SmoothForm.mpullback (· * h) contMDiff_mul_right (leftMaurerCartanForm I G) =
-      SmoothForm.mapCoeff (F := E) (G := E) (adjointContinuousLinearMap (I := I) h⁻¹)
-        (leftMaurerCartanForm I G) := by
-  refine SmoothBundleForm.ext_eval₁ fun g v ↦ ?_
-  rw [SmoothForm.mpullback_apply_one]
-  refine (leftMaurerCartanForm_apply_mfderiv_mul_right g h v).trans ?_
-  -- `Ad(h⁻¹)` is typed on `GroupLieAlgebra I G`, so `rw` cannot match `mapCoeff (F := E)`.
-  exact ((DFunLike.congr_fun (congrFun (SmoothForm.coe_mapCoeff (F := E) (G := E)
-    (adjointContinuousLinearMap (I := I) h⁻¹) (leftMaurerCartanForm I G)) g) _).trans
-    (RoughForm.mapCoeff_apply (F := E) (G := E) _ _ _ _)).symm
 
 section LeftTrivialization
 

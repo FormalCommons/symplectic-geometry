@@ -53,7 +53,9 @@ coordinate on an open set of `T`
 (`SymplecticGeometry.IsNormalCoordinate.mem_interior_iff_of_opens`).
 The charts of `T` enter a normal slice chart only through the manifold interior of `T`, so a
 normal slice chart for one charted structure on `T` is one for any other with the same manifold
-interior (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`).
+interior (`SymplecticGeometry.IsNormalSliceChart.of_interior_eq`). Restricted to an open set `V`
+of `T`, a normal slice chart of `(ν, C)` is one of `(ν, C₁)` for every `C₁` that has the same
+trace on `V` as `C` (`SymplecticGeometry.IsNormalSliceChart.restrOpen_of_inter_eq`).
 
 Normal coordinates pull back along local homeomorphisms. If `f : T' → T` is a local homeomorphism
 that respects the manifold interiors, as every local homeomorphism between spaces charted on
@@ -208,6 +210,17 @@ theorem of_interior_eq {E₀ H₀ : Type*} [NormedAddCommGroup E₀] [NormedSpac
   fst_eq := he.fst_eq
   isSliceChart := he.isSliceChart
   mem_interior_iff y hy := by rw [← h, he.mem_interior_iff y hy]
+
+/-- **A normal slice chart restricted to an open set.** The restriction of a normal slice chart
+of `(ν, C)` to an open set `V` is a normal slice chart of `(ν, C₁)` for every `C₁` with the same
+trace on `V` as `C`. -/
+theorem restrOpen_of_inter_eq {C₁ V : Set T} (hV : IsOpen V) (hC : C₁ ∩ V = C ∩ V) :
+    IsNormalSliceChart I I' ν C₁ (e.restrOpen V hV) where
+  fst_eq y hy := he.fst_eq y hy.1
+  isSliceChart := TauCeti.isSliceChart_iff.2 fun y hy ↦ by
+    have h := (he.isSliceChart.restrOpen hV).mem_iff hy
+    rwa [← hC, mem_inter_iff, and_iff_left hy.2] at h
+  mem_interior_iff y hy := he.mem_interior_iff y hy.1
 
 end IsNormalSliceChart
 

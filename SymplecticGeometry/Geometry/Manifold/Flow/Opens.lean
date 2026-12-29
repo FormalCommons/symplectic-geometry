@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
 import SymplecticGeometry.Topology.Constructions.Subtype
+import TauCeti.Geometry.Manifold.Flow.Locality
 
 /-!
 # Flows on open submanifolds
@@ -33,8 +34,8 @@ fields agree.
 
 In the first two cases the segment lies in an open interval of times on which the trajectory
 stays in the open set where the fields agree
-(`TauCeti.exists_Ioo_forall_mem_flowDomain_and_flowOf_mem`, in
-`SymplecticGeometry.Geometry.Manifold.Flow.Basic`). On that interval the trajectory, carried from
+(Tau Ceti's `ContMDiffOn.exists_Ioo_isMIntegralCurveOn_flowOf`), on which it is an integral curve
+of its field. On that interval the trajectory, carried from
 `W` to `M` by the inclusion or lifted from `M` to `W`, is an integral curve of the other field, by
 `VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff`, since over `U` the field `X'` is the
 restriction of `X` to `W`; uniqueness of maximal integral curves concludes.
@@ -83,19 +84,17 @@ theorem coe_flowOf_opens_eq_flowOf {x : M} (hx : x ∈ W) (ht : (t, x) ∈ flowD
     (htU : MapsTo (fun s ↦ flowOf X s x) (uIcc 0 t) (U ∩ W)) :
     (t, (⟨x, hx⟩ : W)) ∈ flowDomain (M := W) X' ∧
       (flowOf (M := W) X' t ⟨x, hx⟩ : M) = flowOf X t x := by
-  obtain ⟨a, b, hsub, hab⟩ :=
-    exists_Ioo_forall_mem_flowDomain_and_flowOf_mem hX (hU.inter W.isOpen) ht htU
-  have h0 : (0 : ℝ) ∈ Ioo a b := hsub left_mem_uIcc
-  have htab : t ∈ Ioo a b := hsub right_mem_uIcc
+  obtain ⟨a, b, h0, htab, -, hγX, hab⟩ :=
+    hX.contMDiffOn.exists_Ioo_isMIntegralCurveOn_flowOf (hU.inter W.isOpen) ht htU
   -- The trajectory of `x` under `X`, lifted to `W` where it lies in `W`.
   set γ : ℝ → W := fun s ↦ Subtype.mkD (flowOf X s x) ⟨x, hx⟩
   have hγ (s : ℝ) (hs : s ∈ Ioo a b) : (γ s : M) = flowOf X s x :=
-    Subtype.coe_mkD_of_pos (hab s hs).2.2 _
+    Subtype.coe_mkD_of_pos (hab hs).2 _
   have hcurve : IsMIntegralCurveOn γ X' (Ioo a b) := fun s hs ↦ by
     have hXs : VectorField.mpullback I I Subtype.val X (γ s) = X' (γ s) := by
-      rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (by rw [hγ s hs]; exact (hab s hs).2.1)]
+      rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (by rw [hγ s hs]; exact (hab hs).1)]
     exact hXs ▸ VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.2
-      (((isMIntegralCurveOn_flowOf hX x).mono fun r hr ↦ (hab r hr).1).congr hγ) s hs
+      (hγX.congr hγ) s hs
   have hγ0 : γ 0 = ⟨x, hx⟩ := Subtype.ext ((hγ 0 h0).trans (flowOf_zero X x))
   have hdom := hcurve.sub_mem_flowDomain h0 htab
   have heq := hcurve.flowOf_sub_eq hX' h0 htab
@@ -112,17 +111,15 @@ agrees with `X`. If the trajectory of `y ∈ W` under `X'` is defined up to time
 theorem flowOf_coe_eq_coe_flowOf_opens {y : W} (ht : (t, y) ∈ flowDomain (M := W) X')
     (htU : MapsTo (fun s ↦ (flowOf (M := W) X' s y : M)) (uIcc 0 t) U) :
     (t, (y : M)) ∈ flowDomain X ∧ flowOf X t y = (flowOf (M := W) X' t y : M) := by
-  obtain ⟨a, b, hsub, hab⟩ := exists_Ioo_forall_mem_flowDomain_and_flowOf_mem hX'
+  obtain ⟨a, b, h0, htab, -, hγX, hab⟩ := hX'.contMDiffOn.exists_Ioo_isMIntegralCurveOn_flowOf
     (hU.preimage continuous_subtypeVal) ht htU
-  have h0 : (0 : ℝ) ∈ Ioo a b := hsub left_mem_uIcc
-  have htab : t ∈ Ioo a b := hsub right_mem_uIcc
   -- The trajectory of `y` under `X'`, carried to `M` by the inclusion.
   have hcurve : IsMIntegralCurveOn (Subtype.val ∘ fun s ↦ flowOf (M := W) X' s y) X (Ioo a b) := by
     refine VectorField.isMIntegralCurveOn_mpullback_subtypeVal_iff.1 fun s hs ↦ ?_
     have hXs : X' (flowOf (M := W) X' s y) =
         VectorField.mpullback I I Subtype.val X (flowOf (M := W) X' s y) := by
-      rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (hab s hs).2]
-    exact hXs ▸ ((isMIntegralCurveOn_flowOf hX' y).mono fun r hr ↦ (hab r hr).1) s hs
+      rw [VectorField.mpullback_subtypeVal_apply, hXX' _ (hab hs)]
+    exact hXs ▸ hγX s hs
   have hdom := hcurve.sub_mem_flowDomain h0 htab
   have heq := hcurve.flowOf_sub_eq hX h0 htab
   simp only [sub_zero, Function.comp_apply, flowOf_zero] at hdom heq

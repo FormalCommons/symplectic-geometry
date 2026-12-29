@@ -453,9 +453,9 @@ The homomorphism $f_\tau$ (Decision 2), and the Hamiltonian criterion. About
 - `AddMonoidHom.exists_lift_of_torsion_le_ker`: for a finitely generated
   abelian group `G`, an additive commutative group `V` and a subgroup `Λ`,
   a homomorphism `G →+ V ⧸ Λ` vanishing on `AddCommGroup.torsion G` lifts
-  to `G →+ V`. The quotient of `G` by its torsion is free (Mathlib's
-  `Module.free_of_finite_type_torsion_free'`), and a free group lifts
-  (`Module.projective_lifting_property`). The converse, for `V` without
+  to `G →+ V`. It is the case `R = ℤ`, with the surjection
+  `V → V ⧸ Λ`, of Tau Ceti's `TauCeti.exists_comp_eq_of_torsion_le_ker`.
+  The converse, for `V` without
   torsion, is `AddMonoidHom.torsion_le_ker_of_lift`. Both
   are about Mathlib's types only, so they go in the namespace
   `AddMonoidHom` and in a file of their own,

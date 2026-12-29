@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.FiberChart
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
@@ -674,7 +675,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_relativeFormInChart [IsManifold I
     hc.preimage_mem_nhds hA] with ⟨q, y⟩ hq hqc hqA
   have hslice (v : ℂ) : mfderiv 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, ℂ)) (fun w ↦ σ (q.1, w)) q.2 v =
       mfderiv (I.prod 𝓘(ℝ, ℂ)) (I.prod 𝓘(ℝ, ℂ)) σ q (0, v) :=
-    ((σ.mdifferentiableAt (by simp) hq).mfderiv_apply_zero_mk v).symm
+    ((σ.mdifferentiableAt (by simp) hq).mfderiv_apply_inr_eq_of_eventuallyEq .rfl v).symm
   ext v
   simp only [Function.comp_apply, ContinuousLinearMap.comp_apply, inTangentCoordinates,
     ContinuousLinearMap.inCoordinates, TangentBundle.symmL_model_space,

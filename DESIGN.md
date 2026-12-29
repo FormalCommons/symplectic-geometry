@@ -860,10 +860,9 @@ table may fall behind.
   `Analysis/Matrix/Polar/Basic.lean` and the merged
   `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean` of
   *Linear complex structures*; besides Tau Ceti, that file imports only
-  `Algebra/Star/Basic.lean`, which besides Mathlib imports only
-  `Algebra/Ring/Units.lean`, which imports only Mathlib, and
+  `Algebra/Star/Basic.lean`, which besides Mathlib and Tau Ceti imports only
   `Algebra/GroupWithZero/Units/Basic.lean`, which imports only Mathlib and
-  that file; all three are merged files of *Linear complex structures*.
+  Tau Ceti; both are merged files of *Linear complex structures*.
   `Analysis/Matrix/Polar/GLSymplectic.lean` imports, besides this part's
   files and Tau Ceti, the merged
   `LinearAlgebra/Matrix/GeneralLinearGroup/Symplectic/Reindex.lean` of
@@ -2269,9 +2268,10 @@ complete target and a function on the whole half-space.
   `TauCeti.Diffeotopy.velocity`), with
   `Geometry/Manifold/Instances/Icc.lean` (the unit time field `∂ₜ` of a
   cylinder, and derivatives on intervals), `Geometry/Manifold/MFDeriv/Prod.lean` (the
-  derivative of a map on a product on `(0, w)` is a partial derivative:
-  `MDifferentiableAt.mfderiv_apply_zero_mk`; on `(v, 0)` Tau Ceti has
-  `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`),
+  derivative of a slice of a map on a product is its derivative composed with
+  `inr`: `MDifferentiableAt.mfderiv_comp_prodMk_right`; on `(0, w)` and
+  `(v, 0)` Tau Ceti has `MDifferentiableAt.mfderiv_apply_inr_eq_of_eventuallyEq`
+  and `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`),
   `Geometry/Diffeomorphism/Diffeotopy/Basic.lean` (facts about diffeotopies
   of any smoothness, used by `Flux/Hamiltonian.lean`),
   `Geometry/Symplectic/Hamiltonian/SymplecticIsotopy.lean`

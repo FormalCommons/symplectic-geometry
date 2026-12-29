@@ -276,7 +276,7 @@ theorem eval₂_inl_inl (h : IsCouplingForm σ τ) (p : ManifoldTotalSpace Circl
         (mfderiv (IB.prod (𝓡 1)) IB (ManifoldTotalSpace.projContMDiffMap ∞ Circle P IB (𝓡 1)) p
           w) := by
   have := congrArg (fun φ ↦ SmoothBundleForm.eval₂ φ p v w) (h.mpullback_slice t)
-  simp only [SmoothForm.eval₂_mpullback, mfderiv_prodMk_left_apply] at this
+  simp only [SmoothForm.eval₂_mpullback, TauCeti.mfderiv_prod_left_apply] at this
   -- `(p, t).1` is `p` by definition
   exact this
 

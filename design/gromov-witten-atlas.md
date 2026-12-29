@@ -607,14 +607,11 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   Deligne–Mumford and Knudsen, and not the finiteness of
   `TauCeti.NodalGluing.AuxiliaryAut.ordered`: in every genus the
   equivalence of the two needs analytic input, uniformization in genus
-  0 and 1 and the Hurwitz finiteness theorem in higher genus. From Tau
-  Ceti's uniformization in genus 0 and 1, the library has it for
-  curves whose components all have genus at most 1. Neither Tau Ceti
-  nor the library has Hurwitz finiteness in genus at least 2. In
-  general,
-  finiteness of the automorphisms of a stable curve follows from
-  `DeligneMumfordHypothesis g n`: the curve is a fibre of a chart, whose
-  finite group has its automorphisms as stabilizer.
+  0 and 1 and the Hurwitz finiteness theorem in higher genus. Tau
+  Ceti has both (`Diffeomorph.finite_fixingSubgroup_iff_eulerChar_lt`),
+  so the library has the equivalence for every prestable domain, and a
+  stable curve has finitely many automorphisms without
+  `DeligneMumfordHypothesis g n`.
 - `CurveChart g n r`: the data of item 4 of the thickening data. A
   manifold `B` of real dimension $6g-6+2(n+r)$ with a smooth action of a
   finite group; a family over `B` of stable curves of type $(g, n+r)$,
@@ -1636,9 +1633,8 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
    {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
    (hC : IsStableDomainCurve g C) : ∃ c ∈ unfoldableCharts 𝒰 r, ∃ b : c.B,
    Nonempty (AuxiliaryIso 𝓘(ℂ) ∞ C.marking (c.fibre b).marking)`, by
-   `CurveChart.classify_def` and `ObjectProperty.IsoClasses.mk_eq_mk_iff`, as in
-   `DeligneMumfordHypothesis.finite_auxiliaryAut`. It is applied to the
-   domain of the stable map marked by the marking `m'` of
+   `CurveChart.classify_def` and `ObjectProperty.IsoClasses.mk_eq_mk_iff`.
+   It is applied to the domain of the stable map marked by the marking `m'` of
    `exists_divisor_stabilizes`; the field `two_mul_add_lt` of the datum
    is `IsStableDomainCurve.two_lt_two_mul_add_add` of that curve.
 3. **Extending forms to perturbations of the chart.** In the new file

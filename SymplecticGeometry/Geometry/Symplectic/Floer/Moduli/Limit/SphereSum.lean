@@ -58,7 +58,9 @@ identity.
 * `SymplecticGeometry.Floer.hasSphereSum_iff_of_isEmpty`: over an empty family, the predicate says
   that `D f = 0` for every function `f` that vanishes on constant maps.
 * `SymplecticGeometry.Floer.HasSameSpheres.hasSphereSum`: families with the same non-constant
-  spheres have the same sums of functions that vanish on constant maps.
+  spheres have the same sums of functions that vanish on constant maps;
+  `HasSameSpheres.hasSphereSum_sumElim_sigma` and `HasSameSpheres.hasSphereSum_sigma_subtype`
+  split these sums over several families of spheres.
 * `SymplecticGeometry.Floer.HasSameSpheres.trans`, `HasSameSpheres.sumElim`,
   `HasSameSpheres.sigma`: the identification composes and passes to disjoint unions.
 * `SymplecticGeometry.Floer.hasSameSpheres_comp_of_injective`,
@@ -70,6 +72,8 @@ identity.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_subtype`,
   `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_fiber`: several families of spheres,
   regrouped along a predicate or along the fibres of a map.
+* `SymplecticGeometry.Floer.hasSameSpheres_sigma_subtype_of_forall_const`: the families of a
+  predicate, when every sphere of the other families is constant.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_union`: the families over two disjoint
   finsets, regrouped as one family over their union.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_option`: the families indexed by
@@ -318,6 +322,18 @@ theorem hasSphereSum_sumElim_sigma [Fintype ι] [Fintype κ] {ι' : Type*} [Fint
     HasSphereSum.{u} W fun f ↦ ∑ c, f (u c) + ∑ k, ∑ j, f (V k j) :=
   HasSphereSum.trans h.hasSphereSum (hasSphereSum_sumElim_iff.2 fun _ _ ↦ rfl)
 
+/-- If the non-constant spheres of `W` are those of the families `V k` for the `k` with `p k`,
+then every function `f` that vanishes on constant maps has its sum over `W` equal to the sum,
+over the `k` with `p k`, of its sums over the families `V k`. -/
+theorem hasSphereSum_sigma_subtype [Fintype ι] [Fintype κ] {α : κ → Type*}
+    [∀ k, Fintype (α k)] {p : κ → Prop} [DecidablePred p] {W : ι → OnePoint ℂ → M}
+    {V : (k : κ) → α k → OnePoint ℂ → M}
+    (h : HasSameSpheres W (Sigma.uncurry fun k : {k // p k} ↦ V k)) :
+    HasSphereSum.{u} W fun f ↦ ∑ k with p k, ∑ j, f (V k j) :=
+  HasSphereSum.trans h.hasSphereSum (D := fun f ↦ ∑ k with p k, ∑ j, f (V k j)) fun f _ ↦ by
+    rw [Fintype.sum_sigma]
+    exact (Finset.sum_subtype _ (fun _ ↦ Finset.mem_filter_univ _) fun k ↦ ∑ j, f (V k j)).symm
+
 end HasSameSpheres
 
 /-- Adding constant spheres `W` to a family of spheres `U` keeps its non-constant spheres. -/
@@ -355,6 +371,16 @@ theorem hasSameSpheres_sumElim_sigma_subtype {s : Type*} {α : s → Type*}
       (Sigma.uncurry fun b : {b // ¬p b} ↦ V b)) (Sigma.uncurry V) := by
   classical
   exact hasSameSpheres_sumElim_sigma_equiv V (Equiv.sumCompl p)
+
+/-- If every sphere of the families `V b` with `¬ p b` is constant, then the families `V b` with
+`p b` have the same non-constant spheres as all the families `V b`. -/
+theorem hasSameSpheres_sigma_subtype_of_forall_const {s : Type*} {α : s → Type*}
+    (V : (b : s) → α b → OnePoint ℂ → M) {p : s → Prop}
+    (h : ∀ b, ¬p b → ∀ y, ∃ m, V b y = fun _ ↦ m) :
+    HasSameSpheres (Sigma.uncurry fun b : {b // p b} ↦ V b) (Sigma.uncurry V) :=
+  (hasSameSpheres_sumElim_of_forall_const _
+      (W := Sigma.uncurry fun b : {b // ¬p b} ↦ V b) fun y ↦ h _ y.1.property y.2).symm.trans
+    (hasSameSpheres_sumElim_sigma_subtype V p)
 
 /-- For disjoint finsets `s` and `t`, the spheres of the families `V k` with `k ∈ s` together with
 those of the families `V k` with `k ∈ t` are the spheres of the families `V k` with `k ∈ s ∪ t`. -/

@@ -141,9 +141,7 @@ theorem branchMatrix_bubbleNode_some_self_false :
     (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (some f, false) =
       Z (f, false) * !![1, σ (f, false); 0, 1] * !![0, τ' (some f); 1, 0] := by
-  -- `rw` fails: the dart `(some f, false)` has the type `Option C.Flag × Bool`, which is the
-  -- type of the branches only once `serreGraph` is unfolded.
-  erw [branchMatrix_def]
+  rw [branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_false, extendBubbleNode_some_false,
     extendBubbleNode_some_self_true, ← one_fin_two, Matrix.mul_one, adjugate_one]
 
@@ -155,8 +153,7 @@ theorem branchMatrix_bubbleNode_none_true :
     (C.bubbleNode f).branchMatrix (fun e ↦ C.extendBubbleNode f Z 1 !![0, 1; 1, 0] e *
         !![1, C.extendBubbleNode f σ 0 0 e; 0, 1]) τ' (none, true) =
       -(Z (f, true) * !![1, σ (f, true); 0, 1] * !![0, τ' none; 1, 0] * !![0, 1; 1, 0]) := by
-  -- `rw` fails, as in `TreeCurve.branchMatrix_bubbleNode_some_self_false`.
-  erw [branchMatrix_def]
+  rw [branchMatrix_def]
   simp only [serreGraph_rev, Bool.not_true, extendBubbleNode_none_false,
     extendBubbleNode_none_true, ← one_fin_two, Matrix.mul_one]
   rw [adjugate_fin_two_of, ← Matrix.mul_neg]
@@ -505,15 +502,12 @@ theorem branchCrossRatios_markAt_eq_branchCrossRatios_bubbleNode {C : TreeCurve 
   have h₅ : C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, false) =
       Z (f, false) * !![1, σ (f, false); 0, 1] * !![0, τ' (some f) * τ' none; 1, 0] *
         adjugate (Z (f, true) * !![1, σ (f, true); 0, 1]) := by
-    -- `rw` fails: the dart `(f, false)` has the type `C.Flag × Bool`, which is the type of the
-    -- branches only once `serreGraph` is unfolded.
-    erw [branchMatrix_def]
+    rw [branchMatrix_def]
     simp only [serreGraph_rev, Bool.not_false, hτf]
   have h₆ : C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ (f, true) =
       Z (f, true) * !![1, σ (f, true); 0, 1] * !![0, τ' (some f) * τ' none; 1, 0] *
         adjugate (Z (f, false) * !![1, σ (f, false); 0, 1]) := by
-    -- `rw` fails, as for `(f, false)`.
-    erw [branchMatrix_def]
+    rw [branchMatrix_def]
     simp only [serreGraph_rev, Bool.not_true, hτf]
   rw [branchCrossRatios_def, branchCrossRatios_def, branchMatrix_withMarking]
   funext q

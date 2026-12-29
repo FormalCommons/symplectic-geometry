@@ -26,6 +26,10 @@ coordinates taken through a `2 × 2` matrix `A`, as `A *ᵥ v`:
   (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_lt`, `Matrix.det_ne_zero_of_norm_mulVec_lt`), and so
   are a vector outside a closed disc and one inside it with nonzero second coordinate
   (`mul_sub_mul_ne_zero_of_norm_lt_of_norm_le`, `Matrix.det_ne_zero_of_norm_mulVec_lt_of_le`);
+* the bounds `‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖`
+  (`Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero`) and
+  `‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖` (`Matrix.norm_mulVec_one_le`) on the
+  entries of `N *ᵥ X`;
 * a matrix `N` whose entry `N 0 1` is large compared with its other entries sends the finite
   points of a small closed disc outside that disc (`Matrix.lt_norm_mulVec_of_norm_le`);
 * a vector whose coordinate under `A * !![1, σ; 0, 1]` lies in the closed disc of radius `ρ` is
@@ -96,6 +100,27 @@ theorem Matrix.det_ne_zero_of_norm_mulVec_lt {K : Type*} [NormedField K]
       rw [h, norm_zero, mul_zero] at hw; exact (norm_nonneg _).not_gt hw)
   exact ⟨h, by rwa [Matrix.det_of_swap, neg_ne_zero]⟩
 
+/-- A lower bound on the first entry of `N *ᵥ X` for a `2 × 2` matrix `N`:
+`‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖`. -/
+theorem Matrix.norm_mul_sub_norm_mul_le_norm_mulVec_zero {K : Type*} [NormedDivisionRing K]
+    (N : Matrix (Fin 2) (Fin 2) K) (X : Fin 2 → K) :
+    ‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖ := by
+  have e : N 0 1 * X 1 = (N *ᵥ X) 0 - N 0 0 * X 0 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  have := norm_sub_le ((N *ᵥ X) 0) (N 0 0 * X 0)
+  rw [← e, norm_mul, norm_mul] at this
+  linarith
+
+/-- An upper bound on the second entry of `N *ᵥ X` for a `2 × 2` matrix `N`:
+`‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖`. -/
+theorem Matrix.norm_mulVec_one_le {K : Type*} [SeminormedRing K]
+    (N : Matrix (Fin 2) (Fin 2) K) (X : Fin 2 → K) :
+    ‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖ := by
+  have e : (N *ᵥ X) 1 = N 1 0 * X 0 + N 1 1 * X 1 := by
+    simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  rw [e]
+  exact (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+
 /-- **A matrix with a large corner entry moves a small disc off itself.** If the entries of a
 `2 × 2` matrix `N` satisfy `ρ * (‖N 1 0‖ * ρ + (‖N 1 1‖ + ‖N 0 0‖)) < ‖N 0 1‖`, then `N` sends
 each vector `X` with `X 1 ≠ 0` in the closed disc of radius `ρ`, `‖X 0‖ ≤ ρ * ‖X 1‖`, outside
@@ -109,17 +134,8 @@ theorem Matrix.lt_norm_mulVec_of_norm_le {K : Type*} [NormedDivisionRing K]
   have hρ : 0 ≤ ρ := by
     by_contra hρ
     nlinarith [norm_nonneg (X 0)]
-  have hN0 : ‖N 0 1‖ * ‖X 1‖ - ‖N 0 0‖ * ‖X 0‖ ≤ ‖(N *ᵥ X) 0‖ := by
-    have e : N 0 1 * X 1 = (N *ᵥ X) 0 - N 0 0 * X 0 := by
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    have := norm_sub_le ((N *ᵥ X) 0) (N 0 0 * X 0)
-    rw [← e, norm_mul, norm_mul] at this
-    linarith
-  have hN1 : ‖(N *ᵥ X) 1‖ ≤ ‖N 1 0‖ * ‖X 0‖ + ‖N 1 1‖ * ‖X 1‖ := by
-    have e : (N *ᵥ X) 1 = N 1 0 * X 0 + N 1 1 * X 1 := by
-      simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-    rw [e, ← norm_mul, ← norm_mul]
-    exact norm_add_le _ _
+  have hN0 := N.norm_mul_sub_norm_mul_le_norm_mulVec_zero X
+  have hN1 := N.norm_mulVec_one_le X
   nlinarith [mul_le_mul_of_nonneg_left hX (norm_nonneg (N 1 0)),
     mul_le_mul_of_nonneg_left hX (norm_nonneg (N 0 0)),
     mul_le_mul_of_nonneg_left hN1 hρ, mul_lt_mul_of_pos_right hN hX1,

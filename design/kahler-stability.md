@@ -164,7 +164,8 @@ adjust implicit arguments and instance arguments to what elaborates.
    and that inequality are retired, since no statement of the part takes an
    indefinite `B` and the library defers to Tau Ceti. The other files of
    that route stay, as results of their own that no proof of the part now
-   uses: (a) the curve selection lemma for semialgebraic sets over `ℝ`, and
+   uses: (a) the curve selection lemma for semialgebraic sets over a real
+   closed field, and
    the growth of a one-variable semialgebraic function near `0`; (b) the
    gradient inequality for real polynomials,
    $|P(x)-P(x_0)|^\theta\le c\,|\nabla P(x)|$ near $x_0$ with
