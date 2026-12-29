@@ -16,7 +16,6 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Derivative
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
-import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
 
 /-!
 # Derivatives of the time maps of the negative gradient flow in a box chart
@@ -88,7 +87,8 @@ the step of the λ-lemma that follows tangent spaces, for the negative gradient 
 * `SymplecticGeometry.NegGradientBoxChart.eventually_forall_mapsConeGraphs`: for every slope
   `S > 0`, however small, the derivative keeps graphs of linear maps of norm at most `S` on every
   small enough box, since the time-`s` maps have the box estimates with slope bound `S` there
-  (`SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm`, `Box/TimeS.lean`).
+  (`SymplecticGeometry.NegGradientBoxChart.eventually_flowBoxEstimates_of_isBoxRead`,
+  `Box/LambdaLemma.lean`).
 * `NegGradientBoxChart.exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero`: along the stable
   axis, for every `η > 0` and every slope `S₀`, once `t` is large the derivative of the time-`t`
   map maps graphs of slope at most `S₀` onto graphs of slope at most `η`, on every small box, the
@@ -558,14 +558,10 @@ theorem eventually_forall_mapsConeGraphs
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The flow read in the box, and the box estimates of its time-`s` maps with slope bound `S`.
   obtain ⟨Φ, hΦ⟩ := B.exists_isBoxRead hc.mem_criticalPoints
-  obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B S hS
-  have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦ ⟨by linarith [hs.1], hs.2⟩
-  filter_upwards [hΦ, Ioo_mem_nhdsGT hr₁] with δ h hδ₁ t ht x hxq hxt
-  have hread := B.addL_apply_of_isBoxRead h
-  exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq (fun s hs ↦ hread s (hpos s hs))
-    (hflow δ hδ₁.2.le Φ (fun s hs ↦ hread s (hpos s hs))
-      (fun s hs ↦ h.fst_apply_zero_left s (hpos s hs))
-      (fun s hs ↦ h.snd_apply_zero_right s (hpos s hs))) hxt
+  filter_upwards [hΦ, B.eventually_flowBoxEstimates_of_isBoxRead g hf hc hind hΦ hS]
+    with δ h hflow t ht x hxq hxt
+  exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
+    (fun s hs ↦ B.addL_apply_of_isBoxRead h s ⟨by linarith [hs.1], hs.2⟩) hflow hxt
 
 /-- A step of `exists_forall_ge_mapsConeGraphs_of_readUnstable_eq_zero`: along an orbit segment on
 the stable axis of the open box of radius `δ`, where `Φ 1` agrees with the time-one map and `Φ`
