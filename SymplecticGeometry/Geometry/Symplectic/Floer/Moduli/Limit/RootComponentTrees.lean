@@ -338,10 +338,11 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
         (fun a ↦ (hs a).comp hχ') (fun a ↦ (ht a).comp hχ') he.continuous he_inj
         ((hw j).comp_tendsto hχ') rfl hz (Q := Q) hQ
         (D := fun a {B : Type} [AddCommMonoid B] φ ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))
-        (fun a ↦ (hS a).imp (fun ⟨R, U, h, _, h7⟩ ↦
-          ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h7⟩)
-          And.right) with
-      ⟨R, U, hU, hUQ, hUsum⟩ | h0
+        (W := fun a ↦ Sigma.uncurry fun d : {d // IsAncestor p a d} ↦ u d)
+        (fun a ↦ (hS a).imp (fun ⟨R, U, h, h6, h7⟩ ↦
+          ⟨R, U, h.toIsStableAttached, fun X ↦ ⟨h.contMDiff X, h.isPseudoholomorphic X⟩, h6, h7⟩)
+          fun h ↦ ⟨fun ⟨⟨d, hd⟩, c⟩ ↦ h.1 d hd c, h.2⟩) with
+      ⟨R, U, hU, hUQ, -, hUsum⟩ | h0
     · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_,
         hasSphereSum_iff.2 fun φ hφ ↦ (hUsum.sum_eq φ hφ).trans
           (Finset.sum_coe_sort A fun a ↦ ∑ d with IsAncestor p a d, ∑ c, φ (u d c))⟩
@@ -350,7 +351,7 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     · exact .inr fun a ha hi hs₀ ht₀ ↦
         have ha' : a ∈ A := by simp [hA, ha, hi, hs₀, ht₀]
         ⟨(hD ⟨a, ha'⟩).symm.trans
-          ((h0 ⟨a, ha'⟩).eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), h0 ⟨a, ha'⟩⟩
+          ((h0 ⟨a, ha'⟩).2.eq_zero_of_isEmpty _ SmoothTwoForm.energy_const), (h0 ⟨a, ha'⟩).2⟩
 
 end SymplecticGeometry.Floer.Trajectory
 

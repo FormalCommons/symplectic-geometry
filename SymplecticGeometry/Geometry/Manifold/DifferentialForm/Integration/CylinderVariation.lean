@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Homotopy
 import SymplecticGeometry.Analysis.Calculus.ParametricIntervalIntegral
 import TauCeti.Analysis.Calculus.ContDiff.TimeReparametrization
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Pullback.Smooth
-import SymplecticGeometry.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # Variation of the integral of a two-form over a family of cylinders
@@ -169,9 +169,13 @@ theorem hasDerivAt_rectangleIntegral_slice [CompleteSpace F] {τ : RoughForm I M
       fderiv ℝ (fun y ↦ ψ y ![(1, 0, 0), (0, 1, 0)]) (s₀, t, θ) (0, 0, 1) = 0 := by
     have hgp : Function.Periodic (fun θ ↦ ψ (s₀, t, θ) ![(1, 0, 0), (0, 1, 0)]) 1 := fun θ ↦ by
       simpa using congrArg (· ![((1 : ℝ), (0 : ℝ), (0 : ℝ)), (0, 1, 0)]) (hψper (s₀, t, θ))
-    have h := hgp.intervalIntegral_eq_zero_of_hasDerivAt (a := 0)
-      (fun θ _ ↦ hpd _ (hcurve s₀ t θ)) (by rw [zero_add]; exact hint (hgd _ _) t)
-    rwa [zero_add] at h
+    have hd (θ : ℝ) : HasDerivAt (fun θ ↦ ψ (s₀, t, θ) ![(1, 0, 0), (0, 1, 0)])
+        (fderiv ℝ (fun y ↦ ψ y ![(1, 0, 0), (0, 1, 0)]) (s₀, t, θ) (0, 0, 1)) θ :=
+      hpd _ (hcurve s₀ t θ)
+    have h := hgp.intervalIntegral_deriv_eq_zero (a := 0)
+      (fun θ _ ↦ (hd θ).continuousAt.continuousWithinAt) (fun θ _ ↦ (hd θ).differentiableAt)
+      (by rw [zero_add, funext fun θ ↦ (hd θ).deriv]; exact hint (hgd _ _) t)
+    rwa [zero_add, funext fun θ ↦ (hd θ).deriv] at h
   -- The term in `t` integrates to the boundary values.
   have hP : ∫ t in 0..1, ∫ θ in 0..1,
       fderiv ℝ (fun y ↦ ψ y ![(1, 0, 0), (0, 0, 1)]) (s₀, t, θ) (0, 1, 0) =
