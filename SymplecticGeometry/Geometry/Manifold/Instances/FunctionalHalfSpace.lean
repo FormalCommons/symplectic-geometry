@@ -95,7 +95,11 @@ or the functional is positive at it
 (`SymplecticGeometry.modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff`), and the model of
 dimension `0` is boundaryless (an instance of `ModelWithCorners.Boundaryless`); and `ℝⁿ` embeds
 openly into that interior (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`), onto a
-ball for `n ≥ 1` (`OpenPartialHomeomorph.univBall`).
+ball for `n ≥ 1` (`OpenPartialHomeomorph.univBall`). So a chart with values in `ℝⁿ × G`, or in
+`EuclideanHalfSpace n × G` for `n ≥ 1`, gives one in `HalfSpaceOrSelf n × G` with the same source
+and second factor
+(`SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace` and
+`SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace`).
 
 In the other direction, when `E` has dimension `n + 1`, a space `M` charted on
 `{x : E | 0 ≤ f x}` is charted on `EuclideanHalfSpace (n + 1)` by
@@ -726,6 +730,44 @@ theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
         ((OpenPartialHomeomorph.univBall c 1).isOpenEmbedding
           (OpenPartialHomeomorph.univBall_source c 1)))
       (fun v ↦ Or.inr (hpos v)) (fun v ↦ (hpos v).le)
+
+/-- A chart `e` with values in `ℝᵐ × G` gives a chart `c` with values in `HalfSpaceOrSelf m × G`,
+with the same source and the same second factor, whose first factor the model sends into the
+interior of its range at every point: the first factor of `e` followed by the open embedding of
+`exists_isOpenEmbedding_halfSpaceOrSelf`. -/
+theorem exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace {M G : Type*}
+    [TopologicalSpace M] [TopologicalSpace G] {m : ℕ}
+    (e : OpenPartialHomeomorph M (EuclideanSpace ℝ (Fin m) × G)) :
+    ∃ c : OpenPartialHomeomorph M (HalfSpaceOrSelf.{w} m × G), c.source = e.source ∧
+      ∀ y, (c y).2 = (e y).2 ∧
+        modelWithCornersHalfSpaceOrSelf m (c y).1 ∈
+          interior (range (modelWithCornersHalfSpaceOrSelf m)) := by
+  obtain ⟨j, hj, hjpos⟩ := exists_isOpenEmbedding_halfSpaceOrSelf.{w} m
+  let c := e.trans ((hj.toOpenPartialHomeomorph j).prod (OpenPartialHomeomorph.refl G))
+  have happ (y : M) : c y = (j (e y).1, (e y).2) := by simp [c]
+  refine ⟨c, by simp [c], fun y ↦ ⟨by rw [happ], ?_⟩⟩
+  rw [happ, modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
+  exact hjpos _
+
+/-- A chart `e` with values in `EuclideanHalfSpace (m + 1) × G` gives a chart `c` with values in
+`HalfSpaceOrSelf (m + 1) × G`, with the same source and the same second factor, whose first factor
+the model fails to send into the interior of its range exactly at the points where the first
+coordinate of the first factor of `e` vanishes: the first factor of `e` followed by
+`euclideanHalfSpaceHomeomorphHalfSpaceOrSelf`. -/
+theorem exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace {M G : Type*}
+    [TopologicalSpace M] [TopologicalSpace G] {m : ℕ}
+    (e : OpenPartialHomeomorph M (EuclideanHalfSpace (m + 1) × G)) :
+    ∃ c : OpenPartialHomeomorph M (HalfSpaceOrSelf.{w} (m + 1) × G), c.source = e.source ∧
+      ∀ y, (c y).2 = (e y).2 ∧
+        (modelWithCornersHalfSpaceOrSelf _ (c y).1 ∉
+          interior (range (modelWithCornersHalfSpaceOrSelf (m + 1))) ↔ (e y).1.val 0 = 0) := by
+  let c := e.transHomeomorph
+    ((euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} m).prodCongr (Homeomorph.refl G))
+  have happ (y : M) :
+      c y = (euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} m (e y).1, (e y).2) := by
+    simp [c, Prod.map]
+  refine ⟨c, e.transHomeomorph_source _, fun y ↦ ⟨by rw [happ], ?_⟩⟩
+  rw [happ, euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_mem_interior_range_iff, not_not]
 
 end OrSelf
 
