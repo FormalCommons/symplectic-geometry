@@ -9,8 +9,11 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.GraphNeighbourhoo
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Unfoldable
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Transition
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.TameFamily
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.GraphSet
 import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.OfGraphDatum
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.AtParam
+import TauCeti.Geometry.Manifold.Boundary.HalfSpaceChart
 
 /-!
 # The Gromov topology and the compactness and gluing hypotheses on the moduli space
@@ -73,6 +76,22 @@ its image. The proof follows the proof of the product-chart field of Tau Ceti's
 `TauCeti.ImplicitAtlas.relabel`, and its identifications of thickened spaces follow the private
 lemmas `kuranishi_cast`, `cast_mem_regLocus_iff` and `footprintMap_cast` of Tau Ceti's
 `TauCeti/Topology/ImplicitAtlas/Subatlas.lean`.
+
+## The hypotheses at one parameter
+
+Both hypotheses pass from a family to the constant family `fun _ : PUnit ↦ Jfam p` at a
+parameter `p`, when the points of `P` are closed, through the identifications of
+`StableMap/Thickening/AtParam.lean` of its moduli and thickened spaces with the fibres over `p`.
+`SymplecticGeometry.StableMap.CompactnessHypothesis.atParam` holds at every `p`, since the fibre of
+the moduli space is closed. `SymplecticGeometry.StableMap.GluingHypothesis.atParam` holds at a
+boundary parameter `p ∈ bdP` when the other boundary parameters form a closed set: the hypothesis
+for `Jfam`, `bdP` and the dimension `d + 1` gives the one for the constant family, no boundary
+parameters and the dimension `d`. Its charts are the half-space charts of `Jfam`, cut down to the
+points whose parameter is not another boundary parameter and then to the boundary hyperplane by
+Tau Ceti's `OpenPartialHomeomorph.hyperplaneChart`. For a path `Jfam` over `unitInterval` with
+`bdP = {0, 1}`, these give the hypotheses of the atlases at the two ends from those over the path,
+as an example at the end of this file shows, with the smoothness and tameness of the constant
+family from `TauCeti.SmoothTwoForm.tamesSmoothFamily_const`.
 
 ## References
 
@@ -166,6 +185,17 @@ theorem t2Space_thickened [T2Space P] [T2Space M] (hc : CompactnessHypothesis Jf
   · have := hc.t2Space
     exact (thickenedEmptyHomeomorph Jfam g n β).isEmbedding.t2Space
   · exact StableMap.t2Space_thickened hA
+
+/-- **The compactness hypothesis at one parameter**: if the moduli space of `Jfam` is compact and
+Hausdorff, so is that of the constant family `fun _ : PUnit ↦ Jfam p`, when the points of `P` are
+closed, since it is homeomorphic to the closed fibre over `p` (`isClosedEmbedding_moduliToFamily`).
+-/
+theorem atParam [T1Space P] (hc : CompactnessHypothesis Jfam g n β) (p : P) :
+    CompactnessHypothesis (fun _ : PUnit ↦ Jfam p) g n β := by
+  have := hc.compactSpace
+  have := hc.t2Space
+  have h := isClosedEmbedding_moduliToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) p
+  exact ⟨h.compactSpace, h.isEmbedding.t2Space⟩
 
 end CompactnessHypothesis
 
@@ -443,7 +473,107 @@ theorem mono (hg : GluingHypothesis 𝒰 Jfam bdP d β) : GluingHypothesis 𝒰'
 
 end Mono
 
+/-! ### The gluing hypothesis at one parameter of a family -/
+
+section AtParam
+
+variable [T1Space P]
+
+/-- **The gluing hypothesis at a boundary parameter.** If the gluing hypothesis holds for `Jfam`
+with the boundary parameters `bdP` and the dimension `d + 1`, then it holds for the constant
+family `fun _ : PUnit ↦ Jfam p` at a boundary parameter `p ∈ bdP`, with no boundary parameters
+and the dimension `d`, provided that the other boundary parameters form a closed set (as they do
+when `bdP` is finite). The regular loci correspond under `thickenedToFamily`, and a half-space
+chart of the family at a point with parameter `p`, restricted to the points whose parameter is not
+another boundary parameter and then to the boundary hyperplane
+(`OpenPartialHomeomorph.hyperplaneChart`), is a chart of the fibre over `p`, which is the
+thickened space of the constant family (`thickenedAtParamEquiv`). -/
+theorem atParam (hg : GluingHypothesis 𝒰 Jfam bdP (d + 1) β) {p : P} (hp : p ∈ bdP)
+    (hbd : IsClosed (bdP \ {p})) : GluingHypothesis 𝒰 (fun _ : PUnit ↦ Jfam p) ∅ d β where
+  isOpen_regLocus S := by
+    rw [← preimage_thickenedToFamily_regLocus p]
+    exact (hg.isOpen_regLocus S).preimage (isEmbedding_thickenedToFamily_of_t1Space p).continuous
+  exists_openPartialHomeomorph S T h x hx _ := by
+    set B := T.map (Function.Embedding.subtype _)
+    -- The image of `x` in the thickened space of the family, and its footprint.
+    have hxz : thickenedToFamily B p x.val ∈ 𝒵[Jfam, β] S T := by
+      rw [kuranishiZeroSet_relabelKuranishi_liftKuranishi]
+      exact (thickenedToFamily_mem_kuranishiZeroSet_iff p).2
+        ((kuranishiZeroSet_relabelKuranishi_liftKuranishi _ β S T).subset x.property)
+    have hfp : unfoldableFootprintMap h ⟨_, hxz⟩ =
+        thickenedToFamily _ p (unfoldableFootprintMap h x) := by
+      rw [unfoldableFootprintMap_apply, unfoldableFootprintMap_apply,
+        ← footprintMap_thickenedToFamily]
+      exact congrArg _ (Subtype.ext (by rw [coe_thickenedToFamilyZeroSet]))
+    have hreg : unfoldableFootprintMap h ⟨_, hxz⟩ ∈
+        regLocus Jfam β (S.map (Function.Embedding.subtype _)) := by
+      rw [hfp, thickenedToFamily_mem_regLocus_iff]
+      exact hx
+    obtain ⟨N, hN, e, hxe, hbde, he⟩ := hg.exists_openPartialHomeomorph_halfSpace h ⟨_, hxz⟩ hreg
+      (by rw [thickened.param_thickenedToFamily]; exact hp)
+    -- Restrict `e` to the points whose parameter is not another boundary parameter: there the
+    -- points with parameter `p` are those sent to the boundary hyperplane.
+    have hU : IsOpen (thickened.param (Jfam := Jfam) (β := β) B ⁻¹' (bdP \ {p})ᶜ) :=
+      hbd.isOpen_compl.preimage thickened.continuous_param
+    have he₁ : ∀ w ∈ (e.restrOpen _ hU).source,
+        w ∈ thickened.param (Jfam := Jfam) (β := β) B ⁻¹' {p} ↔
+          (e.restrOpen _ hU w).1.val 0 = 0 := by
+      rintro w ⟨hw, hwU⟩
+      rw [OpenPartialHomeomorph.coe_restrOpen, ← hbde w hw, Set.mem_preimage,
+        Set.mem_singleton_iff]
+      exact ⟨fun hwp ↦ hwp ▸ hp, fun hwb ↦ by_contra fun hwp ↦ hwU ⟨hwb, hwp⟩⟩
+    -- The thickened space of the constant family is the fibre over `p`.
+    have hcomp : Subtype.val ∘ thickenedAtParamEquiv Jfam g n β B p = thickenedToFamily B p :=
+      funext (coe_thickenedAtParamEquiv_apply p)
+    let ι := (thickenedAtParamEquiv Jfam g n β B p).toHomeomorphOfIsInducing
+      (Topology.IsInducing.subtypeVal.of_comp_iff.mp
+        (hcomp ▸ (isEmbedding_thickenedToFamily_of_t1Space p).isInducing))
+    have hι (y : thickened (fun _ : PUnit ↦ Jfam p) g n β B) :
+        (ι y : thickened Jfam g n β B) = thickenedToFamily B p y := by
+      rw [Equiv.toHomeomorphOfIsInducing_apply, coe_thickenedAtParamEquiv_apply]
+    have hsrc (y : thickened (fun _ : PUnit ↦ Jfam p) g n β B) :
+        y ∈ (ι.toOpenPartialHomeomorph.trans
+          ((e.restrOpen _ hU).hyperplaneChart he₁ (ι x.val))).source ↔
+          thickenedToFamily B p y ∈ e.source := by
+      simp only [OpenPartialHomeomorph.hyperplaneChart_source, mfld_simps, hι,
+        and_iff_left_iff_imp]
+      intro _ hb
+      exact hb.2 (thickened.param_thickenedToFamily p y)
+    refine ⟨N, by linarith,
+      ι.toOpenPartialHomeomorph.trans ((e.restrOpen _ hU).hyperplaneChart he₁ (ι x.val)),
+      (hsrc x.val).2 hxe, fun _ _ ↦ Set.notMem_empty _, fun y hy ↦ ?_⟩
+    simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+      OpenPartialHomeomorph.hyperplaneChart_apply, Prod.map_snd,
+      OpenPartialHomeomorph.coe_restrOpen, mfld_simps, hι, he _ ((hsrc y).1 hy)]
+    exact funext fun α ↦ (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).trans
+      ((congrArg ULift.up (kuranishi_thickenedToFamily p _ y)).trans
+        (kuranishiSdiff_relabelKuranishi_liftKuranishi _ _ _ _).symm)
+  exists_openPartialHomeomorph_halfSpace _ _ _ _ _ hp := absurd hp (Set.notMem_empty _)
+
+end AtParam
+
 end GluingHypothesis
+
+section Example
+
+variable {σ : SmoothTwoForm I M} {𝒰 : ∀ r, Set (CurveChart g n r)}
+  [DecidableEq (UnfoldableDatum I M 𝒰)] {d : ℤ}
+  {Jfam : unitInterval → SmoothAlmostComplexStructure I M}
+
+/- The hypotheses of the atlas over a path give those of the atlases at its two ends: the
+compactness and gluing hypotheses by `CompactnessHypothesis.atParam` and
+`GluingHypothesis.atParam`, and the smoothness and tameness of the constant family by
+`SmoothTwoForm.tamesSmoothFamily_const`. -/
+example (hJ : σ.TamesSmoothFamily (𝓡∂ 1) Jfam) (hc : CompactnessHypothesis Jfam g n β)
+    (hg : GluingHypothesis 𝒰 Jfam {0, 1} (d + 1) β) (i : unitInterval)
+    (hi : i ∈ ({0, 1} : Set unitInterval)) :
+    σ.TamesSmoothFamily 𝓘(ℝ, PUnit) (fun _ : PUnit ↦ Jfam i) ∧
+      CompactnessHypothesis (fun _ : PUnit ↦ Jfam i) g n β ∧
+      GluingHypothesis 𝒰 (fun _ : PUnit ↦ Jfam i) ∅ d β :=
+  ⟨SmoothTwoForm.tamesSmoothFamily_const (hJ.tames i), hc.atParam i,
+    hg.atParam hi (Set.toFinite _).sdiff.isClosed⟩
+
+end Example
 
 end StableMap
 

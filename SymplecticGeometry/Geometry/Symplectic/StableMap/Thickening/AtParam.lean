@@ -56,7 +56,9 @@ The same holds for the moduli spaces.
 * `SymplecticGeometry.StableMap.thickenedEmptyAtParamHomeomorph`: so the bijection
   `thickenedAtParamEquiv` for no data is a homeomorphism too, which `thickenedEmptyHomeomorph`
   carries to `moduliAtParamHomeomorph`
-  (`coe_moduliAtParamHomeomorph_thickenedEmptyHomeomorph`).
+  (`coe_moduliAtParamHomeomorph_thickenedEmptyHomeomorph`). With `isEmbedding_thickenedToFamily`,
+  the map at a parameter is then an embedding for every set of data
+  (`isEmbedding_thickenedToFamily_of_t1Space`).
 
 ## References
 
@@ -905,6 +907,15 @@ theorem isEmbedding_thickenedToFamily_empty :
   exact (thickenedEmptyHomeomorph Jfam g n β).symm.isEmbedding.comp
     ((isClosedEmbedding_moduliToFamily p).isEmbedding.comp
       (thickenedEmptyHomeomorph _ g n β).isEmbedding)
+
+/-- **The map at a parameter is an embedding** for every set of data, empty or not, when the
+points of `P` are closed (`isEmbedding_thickenedToFamily`, `isEmbedding_thickenedToFamily_empty`).
+-/
+theorem isEmbedding_thickenedToFamily_of_t1Space :
+    IsEmbedding (thickenedToFamily (Jfam := Jfam) (g := g) (n := n) (β := β) A p) := by
+  rcases eq_or_ne A ∅ with rfl | hA
+  · exact isEmbedding_thickenedToFamily_empty p
+  · exact isEmbedding_thickenedToFamily p hA
 
 /-- **The thickened space of no data of the constant family at `p` is homeomorphic to the fibre
 over `p`**, when the points of `P` are closed: the bijection `thickenedAtParamEquiv` for `A = ∅`
