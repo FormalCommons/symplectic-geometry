@@ -29,8 +29,8 @@ have gluing parameter `0`, their branch matrices have rank one
 side have dependent vectors on the new sphere (`TreeCurve.det_markVector_eq_zero_of_crosses`). At
 a quadruple `(none, b, a, a')` with `a`, `a'` on one side and `b` on the other, the cross ratio of
 the plumbing is read on the new sphere, its denominator vanishes, and so it is `∞`. With the sides
-of `f` as the two sets of labels, each holding two labels as `C` is stable, the cross ratios of the
-plumbing lie in the node locus whenever they lie in `moduliSet`
+of `f` as the two sets of labels, each holding at least two labels as `C` is stable, the cross
+ratios of the plumbing lie in the node locus whenever they lie in `moduliSet`
 (`TreeCurve.branchCrossRatios_bubbleNode_mem_nodeLocus`). This needs no closeness to the base
 parameters.
 
