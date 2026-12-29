@@ -311,16 +311,15 @@ theorem tendsto_levelCoord_levelRescale_of_isAncestor {i c j : T.ι}
     (h : T.parent c = Option.some i) (hcj : IsAncestor T.parent c j)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) (w : ℝ × ℝ) :
     Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale j n w)) atTop (𝓝 (T.w c)) := by
-  induction (isAncestor_def.1 hcj) using Relation.ReflTransGen.head_induction_on generalizing i
-    with
+  induction hcj using IsAncestor.head_induction_on generalizing i with
   | refl =>
     refine T.tendsto_levelCoord_of_parent_eq_some h hε (q := w) (tendsto_const_nhds.congr' ?_)
     filter_upwards [T.eventually_ε_mul_ε'_ne_zero (T.eventually_ε_ne_zero_of_parent_eq_some h hε)]
       with n hn
     rw [levelCoord_levelRescale T hn]
-  | head hcd hdj ih =>
+  | head hcd _ ih =>
     exact T.tendsto_levelCoord_of_parent_eq_some h hε
-      (ih hcd (isAncestor_def.2 hdj) (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
+      (ih hcd (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
 
 /-- **A point off the bubbling points of a level, and a point below it.** Let `j` be a strict
 ancestor of `j'`, whose scales `T.ε j n` are eventually nonzero. For a point `w` that is not a
@@ -354,7 +353,7 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
       ∀ᶠ n in atTop, T.levelRescale j n w ≠ T.levelRescale j' n w' from
     key _ (T.isAncestor_root j) (T.isAncestor_root j')
   intro a haj
-  induction (isAncestor_def.1 haj) using Relation.ReflTransGen.head_induction_on with
+  induction haj using IsAncestor.head_induction_on with
   | refl =>
     intro hjj'
     rcases eq_or_ne j j' with rfl | hjj
@@ -367,16 +366,16 @@ theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠
     rcases (isAncestor_iff_eq_or_exists_parent_eq_some.1 haj').symm with
       ⟨c', hc', hc'j'⟩ | rfl
     · rcases eq_or_ne c c' with rfl | hcc
-      · exact ih (isAncestor_def.2 hcj) hc'j'
+      · exact ih hc'j'
       have hwc : T.w c ≠ T.w c' := fun e ↦ hcc (T.injOn_w a hc hc' e)
       filter_upwards [((T.tendsto_levelCoord_levelRescale_of_isAncestor hc
-        (isAncestor_def.2 hcj) (hε a) w).prodMk_nhds
+        hcj (hε a) w).prodMk_nhds
         (T.tendsto_levelCoord_levelRescale_of_isAncestor hc' hc'j' (hε a) w')).eventually
         ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hwc)] with n hn e
       exact hn (congrArg (T.levelCoord a n) e)
-    · exact (T.eventually_levelRescale_ne_of_isAncestor (isAncestor_def.2 (.head hc hcj))
+    · exact (T.eventually_levelRescale_ne_of_isAncestor (hcj.head hc)
         (fun e ↦ SymplecticGeometry.not_isAncestor_of_parent_eq_some T.wellFounded_parent hc
-          (e ▸ isAncestor_def.2 hcj)) (hε _) hw' w).mono fun _ h e ↦ h e.symm
+          (e ▸ hcj)) (hε _) hw' w).mono fun _ h e ↦ h e.symm
 
 /-- **Small discs about the rescaled points of a level.** If the scales `T.ε i n` of a level `i`
 are eventually positive, then for every `ρ > 0` and every index `j`, eventually the closed disc of
