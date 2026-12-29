@@ -35,6 +35,9 @@ vectors (`Matrix.adjugate_mulVec_ne_zero`).
 For square matrices `A` and `B`, the vector `adjugate B *ᵥ v`, scaled by `A.det`, is the image of
 `adjugate A *ᵥ v` under `adjugate B * A` (`Matrix.det_smul_adjugate_mulVec`): this passes from the
 coordinates that `A` gives to those that `B` gives.
+
+The adjugate of a square matrix `A` undoes `A` on vectors up to the factor `A.det`
+(`Matrix.adjugate_mulVec_mulVec`); Mathlib's `Matrix.mulVec_cramer` is the other order.
 -/
 
 public section
@@ -42,6 +45,11 @@ public section
 namespace Matrix
 
 variable {R : Type*} [CommRing R]
+
+/-- The adjugate of a square matrix `A` undoes `A` on vectors, up to the factor `A.det`. -/
+theorem adjugate_mulVec_mulVec {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n R)
+    (x : n → R) : A.adjugate *ᵥ (A *ᵥ x) = A.det • x := by
+  rw [mulVec_mulVec, adjugate_mul, smul_mulVec, one_mulVec]
 
 /-- Over a commutative ring without zero divisors, the adjugate of a square matrix `A` with
 `A.det ≠ 0` has nonzero determinant. -/

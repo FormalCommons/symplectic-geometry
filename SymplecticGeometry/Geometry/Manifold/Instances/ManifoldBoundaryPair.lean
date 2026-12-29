@@ -31,9 +31,8 @@ universe `Type w`, and the `ULift` puts the model there too, as `orientationShea
 * `TauCeti.IsManifoldBoundaryPair.exists_openPartialHomeomorph_halfSpaceOrSelf`: at each point of
   `Y`, a chart of `Y` with values in `HalfSpaceOrSelf n.toNat`, in which a point lies in `B`
   exactly when the model does not send it into the interior of its range. The charts into `ℝⁿ`
-  and into the half-space are carried to the model space, as charts into a product with `Unit`,
-  by `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace`
-  and `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace`.
+  and into the half-space, read as charts into a product with `Unit`, are carried to the model
+  space by `SymplecticGeometry.exists_openPartialHomeomorph_halfSpaceOrSelf_prod`.
 * `TauCeti.IsManifoldBoundaryPair.chartedSpace h`: the charted space on `Y` made of the charts
   above, chosen one at each point, a definition to be used as a local instance. An empty `Y` gets
   the empty atlas. Each of its charts reads `B` as the points that the model does not send into
@@ -73,30 +72,32 @@ theorem exists_openPartialHomeomorph_halfSpaceOrSelf (h : IsManifoldBoundaryPair
     ∃ e : OpenPartialHomeomorph Y (HalfSpaceOrSelf.{w} n.toNat), y ∈ e.source ∧
       ∀ z ∈ e.source, ((z : X) ∈ B ↔ modelWithCornersHalfSpaceOrSelf _ (e z) ∉
         interior (range (modelWithCornersHalfSpaceOrSelf n.toNat))) := by
-  rcases (isManifoldBoundaryPair_iff.1 h).2 y y.property with
-    ⟨m, hm, e, hye, hB⟩ | ⟨m, hm, e, hye, hB⟩
-  · obtain rfl : n.toNat = m := by omega
-    obtain ⟨c, hsrc, hc⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanSpace
-      (e.transHomeomorph (Homeomorph.prodUnique _ Unit).symm)
-    refine ⟨c.transHomeomorph (Homeomorph.prodUnique _ Unit), by simpa [hsrc] using hye,
-      fun z hz ↦ ?_⟩
-    simp only [OpenPartialHomeomorph.transHomeomorph_source, hsrc] at hz
+  -- Read both charts of `h` as charts into a product with `Unit`, apply the shared lemma for
+  -- the preimage of `B` in `Y`, then drop the `Unit` factor.
+  obtain ⟨c, hyc, hc, -⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod.{w}
+      (B := Subtype.val ⁻¹' B) (g := fun _ : Y ↦ ()) (x := y) <| by
+    rcases (isManifoldBoundaryPair_iff.1 h).2 y y.property with
+      ⟨m, hm, e, hye, hB⟩ | ⟨m, hm, e, hye, hB⟩
+    · refine .inl ⟨m, hm, e.transHomeomorph (Homeomorph.prodUnique _ Unit).symm, ?_, ?_,
+        fun _ _ ↦ Subsingleton.elim _ _⟩
+      · rwa [OpenPartialHomeomorph.transHomeomorph_source]
+      · rw [OpenPartialHomeomorph.transHomeomorph_source]
+        exact disjoint_left.2 hB
+    · refine .inr ⟨m, hm, e.transHomeomorph (Homeomorph.prodUnique _ Unit).symm, ?_,
+        fun z hz ↦ ?_, fun _ _ ↦ Subsingleton.elim _ _⟩
+      · rwa [OpenPartialHomeomorph.transHomeomorph_source]
+      · rw [OpenPartialHomeomorph.transHomeomorph_source] at hz
+        have hfst := (Homeomorph.prodUnique (EuclideanHalfSpace (m + 1)) Unit).apply_symm_apply
+          (e z)
+        rw [Homeomorph.coe_prodUnique] at hfst
+        rw [mem_preimage, hB z hz, OpenPartialHomeomorph.transHomeomorph_apply,
+          Function.comp_apply, hfst]
+  refine ⟨c.transHomeomorph (Homeomorph.prodUnique _ Unit), ?_, fun z hz ↦ ?_⟩
+  · rwa [OpenPartialHomeomorph.transHomeomorph_source]
+  · rw [OpenPartialHomeomorph.transHomeomorph_source] at hz
     rw [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
       Homeomorph.coe_prodUnique]
-    exact iff_of_false (hB z hz) (not_not.2 (hc z).2)
-  · obtain hN : n.toNat = m + 1 := by omega
-    rw [hN]
-    obtain ⟨c, hsrc, hc⟩ := exists_openPartialHomeomorph_halfSpaceOrSelf_prod_of_euclideanHalfSpace
-      (e.transHomeomorph (Homeomorph.prodUnique _ Unit).symm)
-    refine ⟨c.transHomeomorph (Homeomorph.prodUnique _ Unit), by simpa [hsrc] using hye,
-      fun z hz ↦ ?_⟩
-    simp only [OpenPartialHomeomorph.transHomeomorph_source, hsrc] at hz
-    rw [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
-      Homeomorph.coe_prodUnique, (hc z).2, hB z hz, OpenPartialHomeomorph.transHomeomorph_apply,
-      Function.comp_apply]
-    have hfst := (Homeomorph.prodUnique (EuclideanHalfSpace (m + 1)) Unit).apply_symm_apply (e z)
-    rw [Homeomorph.coe_prodUnique] at hfst
-    rw [hfst]
+    exact hc z hz
 
 /-- **The charts of a manifold with boundary** `(Y, B)` of dimension `n`, modelled on
 `HalfSpaceOrSelf n.toNat` with the model `modelWithCornersHalfSpaceOrSelf`: at each point of `Y`

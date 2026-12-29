@@ -28,7 +28,9 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
   points of `↥s`.
 * `TopCat.restrictAction`: the same action, for `Y : TopCat`, typed as an action on the object
   `TopCat.of Z`, so that it can be passed where an action on an object of `TopCat` is expected.
-  The inclusion `TopCat.ofHom (ContinuousMap.subtypeVal Z)` is equivariant for it
+  A point of `Z` is fixed by `g` for it if and only if it is fixed by `ρ g`
+  (`TopCat.restrictAction_apply_eq_self_iff`). The inclusion
+  `TopCat.ofHom (ContinuousMap.subtypeVal Z)` is equivariant for it
   (`TopCat.ofHom_subtypeVal_restrictAction`).
 
 ## Main results
@@ -137,6 +139,14 @@ theorem restrictAction_def (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y) (hZ : ∀ g, S
 theorem restrictAction_apply_coe (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y)
     (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) (z : TopCat.of Z) :
     (restrictAction ρ Z hZ g z : Y) = ρ g z := (rfl)
+
+/-- A point `z` of `Z` is fixed by `g` acting through `restrictAction ρ Z hZ` if and only if it is
+fixed by `ρ g` acting on `Y`. -/
+-- Not `@[simp]`, for the same reason as `restrictAction_apply_coe`.
+theorem restrictAction_apply_eq_self_iff {ρ : G →* (Y ≃ₜ Y)} {Z : Set Y}
+    {hZ : ∀ g, Set.MapsTo (ρ g) Z Z} {g : G} {z : TopCat.of Z} :
+    restrictAction ρ Z hZ g z = z ↔ ρ g z = z := by
+  rw [Subtype.ext_iff, restrictAction_apply_coe]
 
 /-- The inclusion of `Z` into `Y` is equivariant for `restrictAction ρ Z hZ` and `ρ`. -/
 theorem ofHom_subtypeVal_restrictAction (ρ : G →* (Y ≃ₜ Y)) (Z : Set Y)

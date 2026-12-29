@@ -271,11 +271,8 @@ theorem orbitMap_prismCellMap_apply_eq {i i' : (simplicialPL hE).base.ι} {m m' 
   rw [EquivariantCellMap.orbitMap_apply, EquivariantCellMap.orbitMap_apply] at h₁
   obtain ⟨c, hc⟩ := Quotient.exact h₁
   -- The `E` coordinates of `σ` and `σ'` at circle coordinate `0` are the representatives.
-  have hs := σ.snd_map (((φ x).1, (0 : AddCircle (1 : ℝ))) :
-    ((simplicialPL hE).circleCell i).total)
-  have hs' := σ'.snd_map (((φ' x').1, (0 : AddCircle (1 : ℝ))) :
-    ((simplicialPL hE).circleCell i').total)
-  rw [CircleCell.totalMap_apply, circleCell_map, AddCircle.toCircle_zero, one_smul] at hs hs'
+  have hs := σ.snd_map_mk_zero (φ x).1
+  have hs' := σ'.snd_map_mk_zero (φ' x').1
   have hfst := congrArg Prod.fst hc
   have hsnd := congrArg Prod.snd hc
   simp only [Prod.smul_fst, Prod.smul_snd, simplicialPL_map] at hfst hsnd hs hs'

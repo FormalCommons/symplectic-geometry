@@ -5,11 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.Embedding.Restriction
+public import Mathlib.Algebra.Homology.Embedding.RestrictionHomology
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 import Mathlib.Tactic.Ring
 public import TauCeti.Algebra.Homology.Embedding.Add
+public import TauCeti.Algebra.Homology.Monoidal.Homology.Cross
 
 /-!
 # Tensoring with a cycle as a chain map
@@ -28,6 +29,16 @@ where `(K ⊗ L)[b]` is the restriction of `K ⊗ L` along Tau Ceti's
 `K` (`ChainComplex.cycleTensor_comp_restrictionMap_tensorHom_id`), and in degree `0` it lands in
 the cycles of `K ⊗ L` (`ChainComplex.cycleTensor_f_zero_comp_d`), as a cycle of degree `b` should.
 
+On cycles, tensoring with `c` is `(-1)^(b n)` times Tau Ceti's tensor product of cycles
+`HomologicalComplex.cyclesCross` with `c`, viewed as a cycle
+(`ChainComplex.iCycles_cycleTensor_f_comp_restrictionXIso_hom`). So on homology, read through
+Mathlib's `HomologicalComplex.restrictionHomologyIso` in the degrees where it applies (`n ≥ 1`,
+or `b = 0`), it is `(-1)^(b n)` times Tau Ceti's homology cross product
+`HomologicalComplex.homologyCross` with the class `[c]` of `c`
+(`ChainComplex.homologyMap_cycleTensor_comp_restrictionHomologyIso_hom`). In degree `0` with
+`b > 0` the restriction drops the differential out of degree `b` of `K ⊗ L`, and its homology
+there is not that of `K ⊗ L`.
+
 The construction of `ChainComplex.cycleTensor` and its proof, through the boundary formula
 `cycleTensorX_comp_d`, adapt Tau Ceti's `TauCeti.ChainComplex.capChainMap` (through its private
 `capChainMapRestriction`, in `TauCeti.Algebra.Homology.Monoidal.Cap.ChainMap`) from capping with
@@ -38,6 +49,11 @@ sign computation in the proof that the components commute with the differentials
 
 * `ChainComplex.cycleTensor`: tensoring with a cycle of degree `b` on the left, as a chain map
   from `L` to the restriction of `K ⊗ L` along `ComplexShape.embeddingDownAdd b`.
+
+## Main results
+
+* `ChainComplex.homologyMap_cycleTensor_comp_restrictionHomologyIso_hom`: on homology, tensoring
+  with a cycle is `(-1)^(b n)` times the homology cross product with its class.
 
 ## References
 
@@ -169,5 +185,78 @@ lemma cycleTensor_comp_restrictionMap_tensorHom_id {K' : ChainComplex C ℕ} [K'
   congr 1
   simp only [Category.assoc, ι_mapBifunctorMap, id_f, curriedTensor_map_app, curriedTensor_obj_map,
     MonoidalCategory.whiskerLeft_id, comp_whiskerRight, curriedTensor_obj_obj, Category.id_comp]
+
+section Homology
+
+/-- The homology cross product with the class of a cycle `z : 𝟙_ C ⟶ K.cycles p`, on the class
+of a cycle of `L`, is the class of the tensor product of cycles of `z` with it. -/
+@[reassoc]
+lemma _root_.HomologicalComplex.homologyπ_leftUnitor_inv_whiskerRight_homologyCross
+    {ι : Type*} [AddMonoid ι] {s : ComplexShape ι} [s.TensorSigns] [DecidableEq ι]
+    (K L : HomologicalComplex C s) [K.HasTensor L] (p q n : ι) (h : p + q = n)
+    [K.HasHomology p] [L.HasHomology q] [(tensorObj K L).HasHomology n]
+    [PreservesColimitsOfShape WalkingParallelPair (tensorRight (L.cycles q))]
+    [PreservesColimitsOfShape WalkingParallelPair (tensorLeft (K.homology p))]
+    [PreservesColimitsOfShape WalkingParallelPair (tensorRight (L.X (s.prev q)))]
+    (z : 𝟙_ C ⟶ K.cycles p) :
+    L.homologyπ q ≫ (λ_ _).inv ≫ ((z ≫ K.homologyπ p) ▷ _) ≫ homologyCross K L p q n h =
+      (λ_ _).inv ≫ (z ▷ _) ≫ cyclesCross K L p q n h ≫ (tensorObj K L).homologyπ n := by
+  rw [leftUnitor_inv_naturality_assoc, whisker_exchange_assoc, comp_whiskerRight_assoc,
+    ← tensorHom_def_assoc, homologyπ_tensorHom_homologyCross]
+
+variable (L) [K.HasHomology b] (n : ℕ) [L.HasHomology n] [(tensorObj K L).HasHomology (n + b)]
+
+/-- **Tensoring with a cycle on cycles.** On a cycle of `L` of degree `n`, the component of
+`ChainComplex.cycleTensor` in degree `n`, read in the chains of degree `n + b` of `K ⊗ L`, is
+`(-1)^(b n)` times the tensor product of cycles (`HomologicalComplex.cyclesCross`) of `c`, viewed
+as a cycle of `K`, with it. -/
+@[reassoc]
+lemma iCycles_cycleTensor_f_comp_restrictionXIso_hom :
+    L.iCycles n ≫ (cycleTensor K L c hc).f n ≫
+        ((tensorObj K L).restrictionXIso _ (ComplexShape.embeddingDownAdd_f b n)).hom =
+      ((-1 : ℤ) ^ (b * n)) • ((λ_ _).inv ≫ (K.liftCycles c _ rfl (hc _) ▷ _) ≫
+        cyclesCross K L b n (n + b) (Nat.add_comm b n) ≫ (tensorObj K L).iCycles (n + b)) := by
+  rw [cycleTensor_f_comp_restrictionXIso_hom, Preadditive.comp_zsmul, cyclesCross_iCycles]
+  congr 1
+  simp only [tensorHom_def, Category.assoc]
+  rw [← comp_whiskerRight_assoc, liftCycles_i, ← whisker_exchange_assoc,
+    leftUnitor_inv_naturality_assoc]
+
+variable [PreservesColimitsOfShape WalkingParallelPair (tensorRight (L.cycles n))]
+  [PreservesColimitsOfShape WalkingParallelPair (tensorLeft (K.homology b))]
+  [PreservesColimitsOfShape WalkingParallelPair
+    (tensorRight (L.X ((ComplexShape.down ℕ).prev n)))]
+  [((tensorObj K L).restriction (ComplexShape.embeddingDownAdd b)).HasHomology n]
+
+/-- **Tensoring with a cycle on homology.** For a cycle `c` of degree `b` of `K`, the map induced
+on homology in degree `n` by `ChainComplex.cycleTensor`, read in the homology of `K ⊗ L` in degree
+`n + b` through `HomologicalComplex.restrictionHomologyIso`, is `(-1)^(b n)` times the homology
+cross product with the class `[c]` of `c`. The hypotheses on `k` and `k'` say that the degree
+after `n`, raised by `b`, is the degree after `n + b`, which holds for `n ≥ 1`, and for `b = 0`. -/
+theorem homologyMap_cycleTensor_comp_restrictionHomologyIso_hom (k : ℕ)
+    (hk : (ComplexShape.down ℕ).next n = k) {k' : ℕ}
+    (hk' : (ComplexShape.embeddingDownAdd b).f k = k')
+    (hk'' : (ComplexShape.down ℕ).next (n + b) = k') :
+    homologyMap (cycleTensor K L c hc) n ≫
+        ((tensorObj K L).restrictionHomologyIso _ (n + 1) n k (by simp) hk
+          (ComplexShape.embeddingDownAdd_f b (n + 1)) (ComplexShape.embeddingDownAdd_f b n) hk'
+          (by simp; omega) hk'').hom =
+      ((-1 : ℤ) ^ (b * n)) • ((λ_ _).inv ≫ ((K.liftCycles c _ rfl (hc _) ≫ K.homologyπ b) ▷ _) ≫
+        homologyCross K L b n (n + b) (Nat.add_comm b n)) := by
+  rw [← cancel_epi (L.homologyπ n), homologyπ_naturality_assoc,
+    homologyπ_restrictionHomologyIso_hom, Preadditive.comp_zsmul,
+    homologyπ_leftUnitor_inv_whiskerRight_homologyCross, ← Preadditive.zsmul_comp]
+  have key : cyclesMap (cycleTensor K L c hc) n ≫
+      ((tensorObj K L).restrictionCyclesIso _ n k hk (ComplexShape.embeddingDownAdd_f b n) hk'
+        hk'').hom =
+      ((-1 : ℤ) ^ (b * n)) • ((λ_ _).inv ≫ (K.liftCycles c _ rfl (hc _) ▷ _) ≫
+        cyclesCross K L b n (n + b) (Nat.add_comm b n)) := by
+    rw [← cancel_mono ((tensorObj K L).iCycles (n + b))]
+    simp only [Category.assoc, restrictionCyclesIso_hom_iCycles, cyclesMap_i_assoc,
+      Preadditive.zsmul_comp, iCycles_cycleTensor_f_comp_restrictionXIso_hom]
+  rw [reassoc_of% key, Preadditive.zsmul_comp, Preadditive.zsmul_comp]
+  simp only [Category.assoc]
+
+end Homology
 
 end ChainComplex

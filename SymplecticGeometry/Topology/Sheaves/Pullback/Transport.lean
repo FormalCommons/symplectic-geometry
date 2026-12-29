@@ -168,19 +168,19 @@ open MonoidalCategory
 `ι : W ⟶ Z`, `ψ : W ⟶ Y`, `ι' : W' ⟶ Z'`, `ψ' : W' ⟶ Y'`, `e : W' ⟶ W`, `eZ : Z' ⟶ Z` and
 `eY : Y' ⟶ Y` be continuous maps with `e ≫ ι = ι' ≫ eZ` (`hZ`) and `e ≫ ψ = ψ' ≫ eY` (`hY`), and
 let `F`, `G`, `F'`, `G'` be sheaves of `k`-modules on `Z`, `Y`, `Z'`, `Y'` with isomorphisms
-`RZ : F' ≅ eZ^* F` and `RY : G' ≅ eY^* G`. Let `τZ : ihom LZ' ⟶ ihom LZ`,
+`RZ : eZ^* F ≅ F'` and `RY : eY^* G ≅ G'`. Let `τZ : ihom LZ' ⟶ ihom LZ`,
 `τY : ihom LY' ⟶ ihom LY` and `τΛ : ihom Λ ⟶ ihom Λ'` change the twisting modules, and
 `σ : ihom LZ ⟶ ihom (Λ ⊗ LY)`, `σ' : ihom LZ' ⟶ ihom (Λ' ⊗ LY')`,
 `Φ : Hom(Λ, ι^* F) ⟶ ψ^* G` and `Φ' : Hom(Λ', ι'^* F') ⟶ ψ'^* G'`.
 
 Write `C(ι, ψ, σ, Φ) : ι^* Hom(LZ, F) ⟶ ψ^* Hom(LY, G)` for the twist moved past `ι^*`, then `σ`,
 the currying `CategoryTheory.Sheaf.sheafComposeIhomTensorIso`, `Hom(LY, Φ)`, and the twist moved
-back past `ψ^*`; and `T_Z : Hom(LZ', F') ⟶ eZ^* Hom(LZ, F)` for `Hom(LZ', RZ)`, then `τZ`, then the
-twist moved past `eZ^*`, and `T_Y` in the same way.
+back past `ψ^*`; and `T_Z : Hom(LZ', F') ⟶ eZ^* Hom(LZ, F)` for `Hom(LZ', RZ⁻¹)`, then `τZ`, then
+the twist moved past `eZ^*`, and `T_Y` in the same way.
 
-Suppose that `e^* Φ`, followed by the identification `e^* ψ^* ≅ ψ'^* eY^*` and by the inverse of
-`RY`, is the twist moved past `e^*`, then the identification `e^* ι^* ≅ ι'^* eZ^*` and the inverse
-of `RZ` inside the twist, then `τΛ` and `Φ'` (`hΦ`); and that `τZ` followed by `σ`, the currying
+Suppose that `e^* Φ`, followed by the identification `e^* ψ^* ≅ ψ'^* eY^*` and by `RY`, is the
+twist moved past `e^*`, then the identification `e^* ι^* ≅ ι'^* eZ^*` and `RZ` inside the twist,
+then `τΛ` and `Φ'` (`hΦ`); and that `τZ` followed by `σ`, the currying
 and `τΛ` inside the outer twist is `σ'` followed by the currying and `τY`, on the sheaf
 `ι'^* F'` (`hσ`). Then `ι'^* T_Z`, followed by the identification `ι'^* eZ^* ≅ e^* ι^*`, by
 `e^* C(ι, ψ, σ, Φ)` and by the identification `e^* ψ^* ≅ ψ'^* eY^*`, is `C(ι', ψ', σ', Φ')`
@@ -193,8 +193,8 @@ theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
     {e : W' ⟶ W} {eZ : Z' ⟶ Z} {eY : Y' ⟶ Y} (hZ : e ≫ ι = ι' ≫ eZ) (hY : e ≫ ψ = ψ' ≫ eY)
     {F : Z.Sheaf (ModuleCat.{u} k)} {G : Y.Sheaf (ModuleCat.{u} k)}
     {F' : Z'.Sheaf (ModuleCat.{u} k)} {G' : Y'.Sheaf (ModuleCat.{u} k)}
-    (RZ : F' ≅ (pullback (ModuleCat.{u} k) eZ).obj F)
-    (RY : G' ≅ (pullback (ModuleCat.{u} k) eY).obj G)
+    (RZ : (pullback (ModuleCat.{u} k) eZ).obj F ≅ F')
+    (RY : (pullback (ModuleCat.{u} k) eY).obj G ≅ G')
     (τZ : ihom LZ' ⟶ ihom LZ) (τY : ihom LY' ⟶ ihom LY) (τΛ : ihom Λ ⟶ ihom Λ')
     (σ : ihom LZ ⟶ ihom (Λ ⊗ LY)) (σ' : ihom LZ' ⟶ ihom (Λ' ⊗ LY'))
     (Φ : (sheafCompose _ (ihom Λ)).obj ((pullback (ModuleCat.{u} k) ι).obj F) ⟶
@@ -203,10 +203,10 @@ theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (pullback (ModuleCat.{u} k) ψ').obj G')
     (hΦ : (pullback (ModuleCat.{u} k) e).map Φ ≫
         (pullbackCompIsoOfComm (ModuleCat.{u} k) hY).hom.app G ≫
-        (pullback (ModuleCat.{u} k) ψ').map RY.inv =
+        (pullback (ModuleCat.{u} k) ψ').map RY.hom =
       (pullbackSheafComposeIso (ihom Λ) e).hom.app ((pullback (ModuleCat.{u} k) ι).obj F) ≫
         (sheafCompose _ (ihom Λ)).map ((pullbackCompIsoOfComm (ModuleCat.{u} k) hZ).hom.app F ≫
-          (pullback (ModuleCat.{u} k) ι').map RZ.inv) ≫
+          (pullback (ModuleCat.{u} k) ι').map RZ.hom) ≫
         (sheafCompose_map _ τΛ).app ((pullback (ModuleCat.{u} k) ι').obj F') ≫ Φ')
     (hσ : (sheafCompose_map _ τZ).app ((pullback (ModuleCat.{u} k) ι').obj F') ≫
         (sheafCompose_map _ σ).app ((pullback (ModuleCat.{u} k) ι').obj F') ≫
@@ -219,7 +219,7 @@ theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
           ((pullback (ModuleCat.{u} k) ι').obj F') ≫
         (sheafCompose_map _ τY).app
           ((sheafCompose _ (ihom Λ')).obj ((pullback (ModuleCat.{u} k) ι').obj F'))) :
-    (pullback (ModuleCat.{u} k) ι').map ((sheafCompose _ (ihom LZ')).map RZ.hom ≫
+    (pullback (ModuleCat.{u} k) ι').map ((sheafCompose _ (ihom LZ')).map RZ.inv ≫
         (sheafCompose_map _ τZ).app _ ≫ (pullbackSheafComposeIso (ihom LZ) eZ).inv.app F) ≫
       (pullbackCompIsoOfComm (ModuleCat.{u} k) hZ).inv.app ((sheafCompose _ (ihom LZ)).obj F) ≫
       (pullback (ModuleCat.{u} k) e).map ((pullbackSheafComposeIso (ihom LZ) ι).hom.app F ≫
@@ -230,7 +230,7 @@ theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
     (pullbackSheafComposeIso (ihom LZ') ι').hom.app F' ≫ (sheafCompose_map _ σ').app _ ≫
       (CategoryTheory.Sheaf.sheafComposeIhomTensorIso Λ' LY').hom.app _ ≫
       (sheafCompose _ (ihom LY')).map Φ' ≫ (pullbackSheafComposeIso (ihom LY') ψ').inv.app G' ≫
-      (pullback (ModuleCat.{u} k) ψ').map ((sheafCompose _ (ihom LY')).map RY.hom ≫
+      (pullback (ModuleCat.{u} k) ψ').map ((sheafCompose _ (ihom LY')).map RY.inv ≫
         (sheafCompose_map _ τY).app _ ≫ (pullbackSheafComposeIso (ihom LY) eY).inv.app G) := by
   -- Cancel the outer moves of the twist: past `ι'^*` at the start, and past `eY^*` and `ψ'^*`
   -- at the end.
@@ -258,12 +258,12 @@ theorem pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (pullback (ModuleCat.{u} k) e).map Φ ≫
         (pullbackCompIsoOfComm (ModuleCat.{u} k) hY).hom.app G =
       (sheafCompose _ (ihom Λ)).map ((pullbackCompIsoOfComm (ModuleCat.{u} k) hZ).hom.app F ≫
-          (pullback (ModuleCat.{u} k) ι').map RZ.inv) ≫
+          (pullback (ModuleCat.{u} k) ι').map RZ.hom) ≫
         (sheafCompose_map _ τΛ).app ((pullback (ModuleCat.{u} k) ι').obj F') ≫ Φ' ≫
-        (pullback (ModuleCat.{u} k) ψ').map RY.hom := by
+        (pullback (ModuleCat.{u} k) ψ').map RY.inv := by
     rw [← cancel_epi ((pullbackSheafComposeIso (ihom Λ) e).hom.app _), Iso.hom_inv_id_app_assoc,
-      ← cancel_mono ((pullback (ModuleCat.{u} k) ψ').map RY.inv)]
-    simp only [Category.assoc, ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id,
+      ← cancel_mono ((pullback (ModuleCat.{u} k) ψ').map RY.hom)]
+    simp only [Category.assoc, ← Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id,
       Category.comp_id]
     exact hΦ
   -- Use `hσ` and the naturality of `τZ`, `τY`, `τΛ` and the currying to bring both sides to the
