@@ -59,6 +59,11 @@ Nothing here uses a manifold structure.
   term, as an equation of morphisms.
 * `SymplecticGeometry.mappingConeInr_comp_relativeConeOrientationLineCross`: its square with the
   relative term, whose other side is `SymplecticGeometry.orientationLineCrossKPresheafHom`.
+* `SymplecticGeometry.relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app`: for
+  `p = q + 1`, its square at each compact set with the connecting morphisms
+  `SymplecticGeometry.relativeConeHomologyZeroδ` of the two cones, up to the sign `(-1)^b`; the
+  other side is the cross product with the orientation line on local homology along
+  `K ↦ N ∩ K` (`SymplecticGeometry.orientationLineCrossKPresheafHomOf`).
 
 ## References
 
@@ -431,12 +436,15 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
         K.unop))) 0).hom y)
     (orientationLineCrossKPresheafHom_app_apply k F M p K.unop v l)).symm
 
-/-- The map `Y ⟶ Hom_k(L, Y)` of `SymplecticGeometry.relativeConeOrientationLineCross` sends `y`
-to `l ↦ c(l) • y`, for the coordinate `c` of `L = k ⊗ o_F`. -/
-private lemma unitNatIso_hom_comp_pre_app_apply (Y : ModuleCat.{w} k) (y : Y)
-    (l : k ⊗[ℤ] orientationModule F) :
+/-- The map `Y ⟶ Hom_k(L, Y)` that `MonoidalClosed.unitNatIso` and precomposition with
+`TauCeti.baseChangeOrientationModuleIsoUnit : L ≅ k` give sends `y` to `l ↦ c(l) • y`, for the
+coordinate `c` of `L = k ⊗ o_F`. -/
+lemma unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply (Y : ModuleCat.{w} k)
+    (y : Y) (l : k ⊗[ℤ] orientationModule F) :
     (((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app Y).hom y).hom l =
       baseChangeOrientationModuleEquivSelf F k l • y := by
+  -- `unitNatIso.hom.app Y` is `unitIsoSelf.inv` by definition, and `unitIsoSelf_inv` is stated
+  -- for the latter
   change (((unitIsoSelf (X := Y)).inv ≫ (pre (baseChangeOrientationModuleIsoUnit F k).hom).app
     Y).hom y).hom l = _
   rw [unitIsoSelf_inv, curry_pre_app, ModuleCat.monoidalClosed_curry, ConcreteCategory.comp_apply,
@@ -466,12 +474,14 @@ private lemma smul_localHomologyMulCross_orientationCycle_apply {X : Type w} [To
       baseChangeOrientationModuleEquivSelf F k l •
         baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()) := by
     rw [← LinearEquiv.map_smul, baseChangeOrientationModuleEquivSelf_smul_one_tmul]
+  -- `erw`: `hc` writes the coefficients `𝟙_ (ModuleCat k)`, the goal `ModuleCat.of k k`
   erw [hc]
-  rw [ModuleCat.MonoidalCategory.leftUnitor_inv_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
-    ConcreteCategory.hom_ofHom]
+  rw [ModuleCat.MonoidalCategory.leftUnitor_inv_apply,
+    ModuleCat.MonoidalCategory.whiskerRight_apply, ConcreteCategory.hom_ofHom]
   -- `erw`: the `1` lies in `𝟙_ (ModuleCat k)`, which is `k` only by unfolding
   erw [LinearMap.toSpanSingleton_apply]
-  rw [one_smul, hl, ← TensorProduct.smul_tmul', LinearMap.map_smul, localHomologyLinearCrossProd_def]
+  rw [one_smul, hl, ← TensorProduct.smul_tmul', LinearMap.map_smul,
+    localHomologyLinearCrossProd_def]
   -- the two sides differ only in writing the coefficients `ModuleCat.of k k` as `𝟙_ (ModuleCat k)`
   rfl
 
@@ -509,12 +519,13 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
               (finrank ℝ F + q))) := by
   dsimp only [relativeConeOrientationLineCross]
   rw [Preadditive.zsmul_comp, Category.assoc]
+  -- `erw`: the naturality square is stated for the identity functor, whose `map` is unfolded here
   erw [← (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality]
   simp only [Functor.whiskerRight_app, homologyFunctor_map, Functor.id_map]
   rw [relativeConeKPresheafZeroSectionCross_def, NatTrans.comp_app, homologyMap_comp]
   have hsq := relativeConeKPresheafOfCycleCross_comp_relativeConeHomologyZeroδ_app
-    (R := ModuleCat.of k k) (λ_ (ModuleCat.of k k)).hom (orientationCycle k F) (orientationCycle_comp_d k F) N
-    (Compacts.coeOrderHom (TopCat.of M)) q (finrank ℝ F + q) rfl K
+    (R := ModuleCat.of k k) (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
+    (orientationCycle_comp_d k F) N (Compacts.coeOrderHom (TopCat.of M)) q (finrank ℝ F + q) rfl K
   have h1 := homologyMap_eqToHom_comp_relativeConeHomologyZeroδ_app (ModuleCat.of k k)
     (N := univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + q)
     (Z' := prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M)))
@@ -523,7 +534,8 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
     (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_zeroSectionProd (ModuleCat.of k k) F
       _ (univ ×ˢ N)) K).symm
   have hE : homologyMap ((eqToHom (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
-        (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K) 0 ≫
+        (ModuleCat.of k k) F ((finrank ℝ F : ℤ) + ((q + 1 : ℕ) : ℤ)) (univ ×ˢ N)).symm).app K)
+        0 ≫
       homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
         (Compacts.coeOrderHom (TopCat.of (F × M))))
         (by push_cast; ring : ((finrank ℝ F + (q + 1) : ℕ) : ℤ) =
@@ -531,7 +543,8 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
         (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0 =
     homologyMap ((eqToHom (congrArg (relativeConeKPresheafOf (ModuleCat.of k k) (univ ×ˢ N)
         (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))))
-        (by omega : (finrank ℝ F : ℤ) + ((q : ℤ) + 1) = ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app K) 0 ≫
+        (by omega : (finrank ℝ F : ℤ) + ((q : ℤ) + 1) = ((finrank ℝ F + q : ℕ) : ℤ) + 1))).app K)
+        0 ≫
       homologyMap (eqToHom (Functor.congr_obj (pullback_obj_relativeConeKPresheafOf_zeroSectionProd
         (ModuleCat.of k k) F _ (univ ×ˢ N)) K).symm) 0 := by
     have H : ∀ {A B C D : CochainComplex (ModuleCat.{w} k) ℤ} (p : A = B) (q : B = D) (r : A = C)
@@ -561,10 +574,10 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
     simp only [Category.assoc] at h ⊢
     rw [h]
   have hL : ∀ {S S' : Set (univ ×ˢ N : Set (F × M))} (hS : S = S')
-      (h : prodSubtypeToSubtypeProd N ⁻¹' S ⊆
-        prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) K.unop)
-      (h' : prodSubtypeToSubtypeProd N ⁻¹' S' ⊆
-        prodSupportOf {(0 : F)} (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) K.unop),
+      (h : prodSubtypeToSubtypeProd N ⁻¹' S ⊆ prodSupportOf {(0 : F)}
+        (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) K.unop)
+      (h' : prodSubtypeToSubtypeProd N ⁻¹' S' ⊆ prodSupportOf {(0 : F)}
+        (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))) K.unop),
       localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N) h (finrank ℝ F + q) ≫
         eqToHom (congrArg (localHomology (ModuleCat.of k k) · (finrank ℝ F + q)) hS) =
       localHomologyMap (ModuleCat.of k k) (prodSubtypeToSubtypeProd N) h' (finrank ℝ F + q) := by
@@ -586,16 +599,17 @@ theorem relativeConeOrientationLineCross_comp_relativeConeHomologyZeroδ_app (q 
     simp only [Category.assoc]
   refine G₃ _ _ _ _ _ _ _ _
     ((unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).naturality _) ?_
-  refine ModuleCat.hom_ext (LinearMap.ext fun (u : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
-    (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K.unop) q) ↦
-     ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
+  refine ModuleCat.hom_ext (LinearMap.ext fun (u : localHomology (A := ModuleCat.{w} k)
+    (ModuleCat.of k k) (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K.unop) q) ↦
+      ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_))
   refine Eq.trans ?_ (orientationLineCrossKPresheafHomOf_app_apply k F N q _ K.unop u l).symm
-  have G₄ : ∀ {X₀ X₁ X₂ X₃ : ModuleCat.{w} k} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃) (x : X₀),
-      ((a ≫ b ≫ c ≫ (unitNatIso.hom ≫ pre (baseChangeOrientationModuleIsoUnit F k).hom).app
-        X₃).hom x).hom l = baseChangeOrientationModuleEquivSelf F k l • c.hom (b.hom (a.hom x)) := by
+  have G₄ : ∀ {X₀ X₁ X₂ X₃ : ModuleCat.{w} k} (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃)
+      (x : X₀), ((a ≫ b ≫ c ≫ (unitNatIso.hom ≫
+        pre (baseChangeOrientationModuleIsoUnit F k).hom).app X₃).hom x).hom l =
+        baseChangeOrientationModuleEquivSelf F k l • c.hom (b.hom (a.hom x)) := by
     intro _ _ _ _ a b c x
     rw [ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
-      unitNatIso_hom_comp_pre_app_apply]
+      unitNatIso_hom_comp_pre_baseChangeOrientationModuleIsoUnit_app_apply]
   refine (G₄ _ _ _ u).trans ?_
   exact smul_localHomologyMulCross_orientationCycle_apply k F _ q u l
 
