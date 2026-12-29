@@ -80,10 +80,6 @@ theorem preimageValInter_symm_apply_coe (y : ↥(s ∩ t)) :
     ((preimageValInter s t).symm y).val = ⟨y.val, y.property.1⟩ :=
   (rfl)
 
-theorem preimageValComm_apply_coe_coe (x : (Subtype.val ⁻¹' t : Set s)) :
-    ((preimageValComm s t x : t) : X) = x.val.val := by
-  rw [preimageValComm_apply]
-
 /-- As a bijection, `Homeomorph.Set.preimageValComm` is Tau Ceti's `Equiv.subtypeSubtypeComm`
 for the predicates `· ∈ s` and `· ∈ t`. -/
 theorem preimageValComm_toEquiv :
