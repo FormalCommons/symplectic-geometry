@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 import SymplecticGeometry.Algebra.Group.Action.Opposite
 import SymplecticGeometry.Algebra.Group.Action.Trivial
-import SymplecticGeometry.Geometry.Lie.FundamentalVectorField
+import SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic
 import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.MomentMap.Circle
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Smooth
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.ExtDeriv
@@ -82,10 +82,11 @@ The interval `Set.Icc a b` carries Mathlib's structure of a manifold with bounda
 `𝓡∂ 1`, and its tangent spaces are all of `EuclideanSpace ℝ (Fin 1)`, endpoints included.
 
 The circle of McDuff–Salamon has period one, so its generator is
-`SymplecticGeometry.circlePeriodOneGenerator`, that is `2π • circleLieGenerator`. The connection
-forms of this library (`SymplecticGeometry.IsCircleConnectionForm`) are normalized on
-`circleLieGenerator` instead, so a connection form that takes the value `1` on `X` is `(2π)⁻¹`
-times one of them; part 39 of `DESIGN.md` records this choice.
+`SymplecticGeometry.circlePeriodOneGenerator`, that is `2π •
+TauCeti.circleGroupLieAlgebraGenerator`. The connection forms of this library
+(`SymplecticGeometry.IsCircleConnectionForm`) are normalized on
+`TauCeti.circleGroupLieAlgebraGenerator` instead, so a connection form that takes the value `1` on
+`X` is `(2π)⁻¹` times one of them; part 39 of `DESIGN.md` records this choice.
 
 The Hamiltonian condition is written out with `TauCeti.RoughForm.interior` rather than with Tau
 Ceti's moment maps, which are stated for left actions, while the action here is the right action
@@ -111,8 +112,8 @@ period-one generator `ξ₁`, and it is the Hamiltonian vector field of `-t` in 
 the equivariant map `Φ (p, u) = (p, (1 - u) s + u t)`, from `P × [0, 1]`, it moves linearly from
 `-s ξ₁*` to `-t ξ₁*`. Tau Ceti's theorem then gives an invariant one-form `β` on the total space
 with `d β = π^* (τ t - τ s)`, the difference of the end slices of `Φ^* σ`, that takes the value
-`(2π)⁻¹ (t - s)` on the fundamental field of `circleLieGenerator`. So for a connection form `α`,
-the form `β - (2π)⁻¹ (t - s) α` is the pull-back `π^* γ` of a form on `B`
+`(2π)⁻¹ (t - s)` on the fundamental field of `TauCeti.circleGroupLieAlgebraGenerator`. So for a
+connection form `α`, the form `β - (2π)⁻¹ (t - s) α` is the pull-back `π^* γ` of a form on `B`
 (`SymplecticGeometry.IsCircleConnectionForm.existsUnique_eq_add_mpullback`), and
 `τ t - τ s = (2π)⁻¹ (t - s) F_α + d γ`, as pull-back along `π` is injective.
 
@@ -494,12 +495,14 @@ theorem mk_sub_mk_eq_neg_smul_realFirstChernClass (h : IsCouplingForm σ τ) (t 
       simp only [segmentMap, Prod.map_snd, Set.Icc.coe_convexComb]
       module)
     fun _ _ _ ↦ rfl
-  -- `β` takes the value `c` on the fundamental vector field of `circleLieGenerator`
+  -- `β` takes the value `c` on the fundamental vector field of
+  -- `TauCeti.circleGroupLieAlgebraGenerator`
   have hβc (x : ManifoldTotalSpace Circle P) :
-      β.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator x] = c := by
+      β.val x ![rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator x] =
+          c := by
     rw [← fundamentalVectorField_eq_rightFundamentalVectorField, hβX]
     simp only [LinearMap.sub_apply, LinearMap.smul_apply,
-      circlePeriodOneCoord_circleLieGenerator, smul_eq_mul, c]
+      circlePeriodOneCoord_circleGroupLieAlgebraGenerator, smul_eq_mul, c]
     ring
   -- `α + (β - c α)` is a connection form, so `β - c α` is the pull-back of a form `γ` on `B`
   have hα' : IsCircleConnectionForm (α + (β - c • α)) := by

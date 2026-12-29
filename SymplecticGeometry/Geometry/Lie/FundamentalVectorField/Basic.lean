@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Right
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 import SymplecticGeometry.Geometry.Lie.Tangent.Power
-import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 
 /-!
@@ -82,19 +80,6 @@ Lie group `G`, commutative or not: a map with `f (x • g) = f x • g ^ k` mult
 fundamental vector fields by `k`. Its proof is the chain rule through `g ↦ g ^ k`, whose
 derivative at `1` is multiplication by `k` (`GroupLieAlgebra.mfderiv_zpow_one_apply`, in
 `SymplecticGeometry.Geometry.Lie.Tangent.Power`).
-
-`TauCeti.contMDiff_prod_fundamentalVectorField` lets the Lie algebra element vary too: for a
-`C^n` action and `m + 1 ≤ n`, the map `(ξ, x) ↦ ξ_M(x)` is `C^m` from `E × M` to the tangent
-bundle of `M`. Here `ξ` ranges over the model space `E` of `G`, which is what
-`GroupLieAlgebra I G` unfolds to, since the tangent space carries no norm of its own; Tau Ceti's
-`TauCeti.contMDiff_mulInvariantVectorField_modelSpace` is stated in the same way. Its proof
-adapts that of Tau Ceti's `TauCeti.contMDiff_fundamentalVectorField`, the case of a fixed `ξ`,
-with the varying `ξ` in place of the constant one. It pushes the field
-`(ξ, x) ↦ ((1, x), (ξ, 0))` forward along the action with
-`ContMDiffAt.contMDiffAt_mk_mfderiv`, and reads the derivative of the action at `(1, x)` on
-`(ξ, 0)` as `ξ_M(x)` with `MDifferentiableAt.mfderiv_apply_inl_eq_of_eventuallyEq`.
-Composing with a `C^m` map `ζ : N → E` gives `ContMDiff.contMDiff_prod_fundamentalVectorField`,
-the regularity of `(t, x) ↦ (ζ t)_M(x)`: for `N = ℝ`, a time-dependent vector field.
 -/
 
 public section
@@ -438,65 +423,5 @@ theorem mfderiv_fundamentalVectorField_eq_of_eventually_smul_eq
 end TauCeti
 
 end Commutative
-
-section Smoothness
-
-namespace TauCeti
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
-  (G : Type*) [TopologicalSpace G] [ChartedSpace H G] [Group G] [IsManifold I 1 G]
-  {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
-  {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners 𝕜 E' H'}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I' 1 M] [MulAction G M]
-  {m n : ℕ∞ω}
-
-/-- **Joint smoothness of the fundamental vector fields.** For a `C^n` action and `m + 1 ≤ n`,
-the map `(ξ, x) ↦ ξ_M(x)` is `C^m` from `E × M` to the tangent bundle of `M`, where the Lie
-algebra `GroupLieAlgebra I G` is identified with the model space `E` of `G`. -/
-theorem contMDiff_prod_fundamentalVectorField [ContMDiffSMul I I' n G M] (hmn : m + 1 ≤ n) :
-    ContMDiff (𝓘(𝕜, E).prod I') I'.tangent m
-      (fun p : E × M ↦
-        (⟨p.2, fundamentalVectorField (I := I) (G := G) I' p.1 p.2⟩ : TangentBundle I' M)) := by
-  /- The value at `(ξ, x)` is the derivative of the action `A : G × M → M` at `(1, x)` applied to
-  the tangent vector `(ξ, 0)`. Push the `C^m` field `(ξ, x) ↦ ((1, x), (ξ, 0))` forward along `A`,
-  whose composite with `(ξ, x) ↦ (1, x)` is the projection to `M`. -/
-  have hA : ContMDiff (I.prod I') I' n (fun q : G × M ↦ q.1 • q.2) :=
-    ContMDiffSMul.contMDiff_smul
-  -- The inverse of `equivTangentBundleProd` sends a pair of tangent vectors to the tangent vector
-  -- with both components by definition; `simps` gives it only componentwise.
-  have hF : ContMDiff (𝓘(𝕜, E).prod I') (I.prod I').tangent m
-      (fun p : E × M ↦ (⟨(1, p.2), (p.1, 0)⟩ : TangentBundle (I.prod I') (G × M))) :=
-    contMDiff_equivTangentBundleProd_symm.comp
-      ((contMDiff_tangentBundle_mk_constBase contMDiff_fst (1 : G)).prodMk
-        (contMDiff_tangentBundle_mk_zero contMDiff_snd))
-  refine fun p ↦ ((hA _).contMDiffAt_mk_mfderiv hmn (hF p)
-    (.of_forall fun p ↦ one_smul G p.2)).congr_of_eventuallyEq (.of_forall fun ⟨ξ, x⟩ ↦ ?_)
-  have hdiff : MDifferentiableAt (I.prod I') I'
-      (Function.uncurry fun (g : G) (y : M) ↦ g • y) (1, x) :=
-    (hA.of_le (le_add_self.trans hmn)).mdifferentiableAt one_ne_zero
-  exact congrArg (Bundle.TotalSpace.mk x)
-    ((hdiff.mfderiv_apply_inl_eq_of_eventuallyEq .rfl ξ).trans
-      (fundamentalVectorField_apply (I' := I') (G := G) (M := M) ξ x).symm).symm
-
-/-- **Fundamental vector fields of a varying Lie algebra element.** For a `C^n` action,
-`m + 1 ≤ n` and a `C^m` map `ζ : N → E` into the model space `E` of `G`, which is the Lie
-algebra `GroupLieAlgebra I G`, the map `(t, x) ↦ (ζ t)_M(x)` is `C^m` from `N × M` to the tangent
-bundle of `M`. For `N = 𝕜` this is the regularity of the time-dependent vector field
-`(t, x) ↦ (ζ t)_M(x)`. -/
-theorem _root_.ContMDiff.contMDiff_prod_fundamentalVectorField [ContMDiffSMul I I' n G M]
-    {EN : Type*} [NormedAddCommGroup EN] [NormedSpace 𝕜 EN] {HN : Type*} [TopologicalSpace HN]
-    {IN : ModelWithCorners 𝕜 EN HN} {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
-    {ζ : N → E} (hζ : ContMDiff IN 𝓘(𝕜, E) m ζ) (hmn : m + 1 ≤ n) :
-    ContMDiff (IN.prod I') I'.tangent m
-      (fun p : N × M ↦
-        (⟨p.2, fundamentalVectorField (I := I) (G := G) I' (ζ p.1) p.2⟩ : TangentBundle I' M)) :=
-  (TauCeti.contMDiff_prod_fundamentalVectorField G hmn).comp
-    ((hζ.comp contMDiff_fst).prodMk contMDiff_snd)
-
-end TauCeti
-
-end Smoothness
 
 end

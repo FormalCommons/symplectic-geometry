@@ -30,7 +30,7 @@ The conventions are those of *Group actions, moment maps and periods* in
 manifold `M` modelled on `E` with `[Fact (finrank ℝ E = 2 * n)]`. The circle
 acts by `[MulAction Circle M] [ContMDiffSMul (𝓡 1) I ∞ Circle M]`,
 preserving `σ`. The period-one generator is
-$\xi_1 = 2\pi\cdot$ `SymplecticGeometry.circleLieGenerator`, its fundamental
+$\xi_1 = 2\pi\cdot$ `TauCeti.circleGroupLieAlgebraGenerator`, its fundamental
 vector field is $X$ (Tau Ceti's `TauCeti.fundamentalVectorField I ξ₁`),
 and the page's Hamiltonian is $H = \langle\mu,\xi_1\rangle$ for a moment map
 $\mu$ in the page's sign, that is
@@ -424,8 +424,8 @@ Decision 2's lemma turns into the Liouville integral.
 
 ## What it uses
 
-- From other parts: `SymplecticGeometry.circleLieGenerator`
-  (`Geometry/Lie/Exponential/Circle.lean`, merged) and
+- From Tau Ceti: `TauCeti.circleGroupLieAlgebraGenerator`. From other parts:
+  `Geometry/Lie/Exponential/Circle.lean` (merged) and
   `GroupAction/Circle.lean` of *Lie group actions* (#2256: the generator
   $\xi_1$ and the fixed points as the zeros of $X$); the weight chart of
   `WeightModel/NormalForm.lean` of *Equivariant normal forms* (#2261).

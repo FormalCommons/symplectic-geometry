@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.GroupWithZero
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.CrossRatio
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
@@ -34,6 +35,10 @@ This file goes on from there:
 * the coordinates `TreeCurve.branchCoord C Z σ e w` of `w` at the branch `e`, for the matrices
   `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`, with their
   homogeneity in `w` and their first entry as a determinant (`TreeCurve.branchCoord_apply_zero`);
+* the affine coordinate `TreeCurve.branchAffineCoord C Z σ e w`, the quotient of the two
+  coordinates at `e`, with its continuity where the second coordinate is nonzero
+  (`TreeCurve.continuousAt_branchAffineCoord`) and the coordinates at `e` in terms of it
+  (`TreeCurve.branchCoord_eq_smul_branchAffineCoord`);
 * for the matrices `Z e * !![1, σ e; 0, 1]` of the coordinates moved by node positions `σ e`,
   the branch matrices, their transition matrices, the vectors of the marks and the denominators
   of their cross ratios are polynomial in `σ`, `τ` and the entries of `Z`
@@ -128,6 +133,8 @@ coordinates are Möbius maps.
 
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCoord`: the coordinates of a vector at a branch,
   for coordinate matrices moved by node positions.
+* `SymplecticGeometry.StableCurve.TreeCurve.branchAffineCoord`: the affine coordinate of a vector
+  at a branch.
 * `SymplecticGeometry.StableCurve.TreeCurve.movedCoordMatrixPoly`: the moved coordinate matrices
   over the polynomial ring of the parameters.
 * `SymplecticGeometry.StableCurve.TreeCurve.branchCrossRatios`: the cross ratios of the marks on
@@ -220,6 +227,84 @@ theorem continuous_branchCoord [TopologicalSpace R] [IsTopologicalRing R] {X : T
   fun_prop
 
 end BranchCoord
+
+/-! ### The affine coordinate at a branch -/
+
+section BranchAffineCoord
+
+variable {K : Type*} [Field K]
+
+/-- **The affine coordinate of `w` at the branch `e`**: the quotient `a 0 / a 1` of the entries
+of `a = C.branchCoord Z σ e w`. Where `a 1 ≠ 0`, the vector `a` is `a 1 • ![u, 1]` for this
+affine coordinate `u` (`TreeCurve.branchCoord_eq_smul_branchAffineCoord`); since `branchCoord`
+is the adjugate of `Z e * !![1, σ e; 0, 1]` applied to `w`, this means, when `Z e` is invertible,
+that the point of `w` is `σ e + u` in the coordinate `u ↦ Z e *ᵥ ![u, 1]` of `e`. Where `a 1 = 0`
+it is `0`. -/
+def branchAffineCoord (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K)
+    (σ : (serreGraph C.data).E → K) (e : (serreGraph C.data).E) (w : Fin 2 → K) : K :=
+  C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1
+
+/-- The definition of the affine coordinate at a branch. -/
+theorem branchAffineCoord_def (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K)
+    (σ : (serreGraph C.data).E → K) (e : (serreGraph C.data).E) (w : Fin 2 → K) :
+    C.branchAffineCoord Z σ e w = C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 :=
+  (rfl)
+
+variable (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K) (σ : (serreGraph C.data).E → K)
+  (e : (serreGraph C.data).E)
+
+/-- The affine coordinate at a branch does not change when `w` is scaled by a nonzero number. -/
+theorem branchAffineCoord_smul {c : K} (hc : c ≠ 0) (w : Fin 2 → K) :
+    C.branchAffineCoord Z σ e (c • w) = C.branchAffineCoord Z σ e w := by
+  simp only [branchAffineCoord_def, branchCoord_smul, Pi.smul_apply, smul_eq_mul,
+    mul_div_mul_left _ _ hc]
+
+/-- Where the second coordinate at the branch vanishes, the affine coordinate is `0`. -/
+theorem branchAffineCoord_of_apply_one_eq_zero {w : Fin 2 → K}
+    (h₁ : C.branchCoord Z σ e w 1 = 0) : C.branchAffineCoord Z σ e w = 0 := by
+  rw [branchAffineCoord_def, h₁, div_zero]
+
+/-- The affine coordinate at a branch vanishes exactly when one of the two coordinates at the
+branch does. -/
+theorem branchAffineCoord_eq_zero_iff' {w : Fin 2 → K} :
+    C.branchAffineCoord Z σ e w = 0 ↔
+      C.branchCoord Z σ e w 0 = 0 ∨ C.branchCoord Z σ e w 1 = 0 := by
+  rw [branchAffineCoord_def, div_eq_zero_iff]
+
+/-- Where the second coordinate at the branch is nonzero, the affine coordinate vanishes exactly
+when the first coordinate does. -/
+theorem branchAffineCoord_eq_zero_iff {w : Fin 2 → K} (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
+    C.branchAffineCoord Z σ e w = 0 ↔ C.branchCoord Z σ e w 0 = 0 := by
+  rw [branchAffineCoord_def, div_eq_zero_iff, or_iff_left h₁]
+
+/-- Where the second coordinate at the branch is nonzero, the coordinates at the branch are that
+coordinate times `![u, 1]`, for the affine coordinate `u`. -/
+theorem branchCoord_eq_smul_branchAffineCoord {w : Fin 2 → K}
+    (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
+    C.branchCoord Z σ e w = C.branchCoord Z σ e w 1 • ![C.branchAffineCoord Z σ e w, 1] := by
+  ext i
+  fin_cases i <;> simp [branchAffineCoord_def, mul_div_cancel₀ _ h₁]
+
+/-- The affine coordinate at a branch is continuous in the node positions and in `w` at each
+point where the second coordinate at the branch is nonzero. -/
+theorem continuousAt_branchAffineCoord [TopologicalSpace K] [IsTopologicalRing K]
+    [ContinuousInv₀ K] {X : Type*} [TopologicalSpace X] {σ : X → (serreGraph C.data).E → K}
+    {w : X → Fin 2 → K} (hσ : Continuous σ) (hw : Continuous w) {x : X}
+    (h₁ : C.branchCoord Z (σ x) e (w x) 1 ≠ 0) :
+    ContinuousAt (fun x ↦ C.branchAffineCoord Z (σ x) e (w x)) x := by
+  simp only [branchAffineCoord_def]
+  have ha (i : Fin 2) : Continuous fun x ↦ C.branchCoord Z (σ x) e (w x) i := by fun_prop
+  exact (ha 0).continuousAt.div (ha 1).continuousAt h₁
+
+/-- The norm of the affine coordinate at a branch is the quotient of the norms of the two
+coordinates at the branch. -/
+theorem norm_branchAffineCoord {K : Type*} [NormedField K]
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) K) (σ : (serreGraph C.data).E → K)
+    (e : (serreGraph C.data).E) (w : Fin 2 → K) :
+    ‖C.branchAffineCoord Z σ e w‖ = ‖C.branchCoord Z σ e w 0‖ / ‖C.branchCoord Z σ e w 1‖ := by
+  rw [branchAffineCoord_def, norm_div]
+
+end BranchAffineCoord
 
 /-! ### Polynomial dependence on the parameters -/
 
@@ -413,6 +498,36 @@ theorem eq_inr_of_det_eq_zero_of_ofHomogeneous_eq [Fintype L] {C : TreeCurve L}
   refine C.eq_of_ofHomogeneous_eq y hy (by rw [hp, Marking.specialPoint_inr]) ?_
   rw [(ofHomogeneous_eq_ofHomogeneous_iff (C.ne_zero_of_det_eq_zero_imp_eq hC y hy p) hw).2 h,
     hwl]
+
+/-- **A nonzero vector is at a flag point, at a mark, or off the special points.** Let `C` be
+stable, let `y` be as in `TreeCurve.eq_of_ofHomogeneous_eq`, with `ofHomogeneous (y p)` the point
+of the special point `p` (`hyC`), and let `w ≠ 0`. Then on the component `v`, either the vector
+`y (inl (f, s))` of the flag point of a branch `(f, s)` on `v` is dependent on `w`, or `w` gives
+the point of a mark `l` of `v`, or `w` gives no special point of `v` and no vector of a special
+point of `v` is dependent on `w`. -/
+theorem exists_flagPoint_or_exists_mark_or_notMem_specialPoints [Fintype L] {C : TreeCurve L}
+    (hC : C.IsStable) (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hyC : ∀ p, ofHomogeneous (y p) = (C.marking.specialPoint p).2) (v : C.V) {w : Fin 2 → ℂ}
+    (hw : w ≠ 0) :
+    (∃ f s, (flagPoint C.data (f, s)).1 = v ∧ (Matrix.of ![y (.inl (f, s)), w]).det = 0) ∨
+      (∃ l, (C.marking.point l).1 = v ∧ ofHomogeneous w = ofHomogeneous (y (.inr l))) ∨
+      (ofHomogeneous w ∉ C.marking.specialPoints v ∧
+        ∀ p, (C.marking.specialPoint p).1 = v → (Matrix.of ![y p, w]).det ≠ 0) := by
+  by_cases hsp : ∃ q, (C.marking.specialPoint q).1 = v ∧ (Matrix.of ![y q, w]).det = 0
+  · obtain ⟨q, hqv, hd⟩ := hsp
+    rcases q with ⟨f, s⟩ | l
+    · rw [Marking.specialPoint_inl] at hqv
+      exact Or.inl ⟨f, s, hqv, hd⟩
+    · rw [Marking.specialPoint_inr] at hqv
+      refine Or.inr (Or.inl ⟨l, hqv, ?_⟩)
+      rw [ofHomogeneous_eq_ofHomogeneous_iff hw (C.ne_zero_of_det_eq_zero_imp_eq hC y hy _),
+        Matrix.det_of_swap, hd, neg_zero]
+  · simp only [not_exists, not_and] at hsp
+    refine Or.inr (Or.inr ⟨fun hz ↦ ?_, hsp⟩)
+    obtain ⟨q, hqv, hqz⟩ := (C.marking.mem_specialPoints_iff_exists_specialPoint).1 hz
+    exact hsp q hqv (det_eq_zero_of_ofHomogeneous_eq (by rw [hyC, hqz]))
 
 /-- **Special points at distinct projections have distinct points.** With `y` as in
 `TreeCurve.eq_of_ofHomogeneous_eq`, let `p` and `p'` be the special points of a component `w` at

@@ -85,7 +85,7 @@ Each entry has this form:
   $\Sigma$. The library uses real forms only, since Tau Ceti integrates real
   forms: a connection form is a real 1-form $\alpha$ on $P$, with $A=i\alpha$
   (`SymplecticGeometry.IsCircleConnectionForm`), normalized to be $1$ on the
-  fundamental vector field of `SymplecticGeometry.circleLieGenerator`, the
+  fundamental vector field of `TauCeti.circleGroupLieAlgebraGenerator`, the
   velocity at $0$ of `Circle.exp`, $t\mapsto e^{it}$; its curvature
   `IsCircleConnectionForm.curvature` is the real 2-form $f$ with $F_A=if$.
   The milestone
@@ -815,9 +815,9 @@ Each entry has this form:
   forms $\alpha_\lambda$ take the value $1$ on the fundamental field $X$ of
   the period-one generator. The library's connection forms
   (`SymplecticGeometry.IsCircleConnectionForm`) take the value $1$ on the
-  fundamental field of `circleLieGenerator`, whose exponential has period
+  fundamental field of `circleGroupLieAlgebraGenerator`, whose exponential has period
   $2\pi$, and $X$ is the field of
-  `circlePeriodOneGenerator = 2π • circleLieGenerator`. So a connection
+  `circlePeriodOneGenerator = 2π • circleGroupLieAlgebraGenerator`. So a connection
   form of the page is $(2\pi)^{-1}$ times one of the library, and its
   curvature is $(2\pi)^{-1}$ times the library's `curvature`. The
   construction of `Coupling/Existence.lean` carries this factor

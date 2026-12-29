@@ -19,7 +19,8 @@ circle actions as velocities of orbit curves.
 
 Parameters are taken with period one: the parameter `t : ℝ` acts as `Circle.exp (2 * π * t)`. The
 file supplies the generator of the Lie algebra of `Circle` for this normalization,
-`ξ₁ = 2π • circleLieGenerator`, and two facts about its fundamental vector field `X_{ξ₁}`.
+`ξ₁ = 2π • TauCeti.circleGroupLieAlgebraGenerator`, and two facts about its fundamental vector field
+`X_{ξ₁}`.
 
 * The flow of `X_{ξ₁}` is `(t, x) ↦ Circle.exp (2 * π * t) • x`, so it has period one. This is Tau
   Ceti's `TauCeti.globalFlow_fundamentalVectorField` for this generator.
@@ -29,11 +30,11 @@ file supplies the generator of the Lie algebra of `Circle` for this normalizatio
   `t ↦ exp (t • ξ₁)`.
 
 For a right action of `Circle`, the velocity of the curve `t ↦ x · Circle.exp t` at `0` is the
-fundamental vector field of `circleLieGenerator` at `x`
-(`SymplecticGeometry.rightFundamentalVectorField_circleLieGenerator_eq_mfderiv`). Maps of weight
-`k` between right actions, with `f (x · g) = f x · g ^ k`, are treated for every Lie
+fundamental vector field of `TauCeti.circleGroupLieAlgebraGenerator` at `x`
+(`SymplecticGeometry.rightFundamentalVectorField_circleGroupLieAlgebraGenerator_eq_mfderiv`). Maps
+of weight `k` between right actions, with `f (x · g) = f x · g ^ k`, are treated for every Lie
 group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
-`SymplecticGeometry.Geometry.Lie.FundamentalVectorField`.
+`SymplecticGeometry.Geometry.Lie.FundamentalVectorField.Basic`.
 
 ## Main definitions
 
@@ -46,13 +47,14 @@ group by `TauCeti.mfderiv_rightFundamentalVectorField_of_map_op_smul_zpow`, in
 
 * `SymplecticGeometry.circlePeriodOneCoord_smul_circlePeriodOneGenerator`: every element of the
   Lie algebra of `Circle` is its coordinate along `ξ₁` times `ξ₁`.
-* `SymplecticGeometry.circlePeriodOneCoord_circleLieGenerator`: the coordinate of
-  `circleLieGenerator` along `ξ₁` is `(2π)⁻¹`.
+* `SymplecticGeometry.circlePeriodOneCoord_circleGroupLieAlgebraGenerator`: the coordinate of
+  `TauCeti.circleGroupLieAlgebraGenerator` along `ξ₁` is `(2π)⁻¹`.
 * `SymplecticGeometry.fundamentalVectorField_eq_circlePeriodOneCoord_smul`: for a circle action,
   the fundamental vector field of `ξ` is `ξ₁*(ξ) X_{ξ₁}`, where `ξ₁*` is the coordinate along
   `ξ₁`.
 * `SymplecticGeometry.rightFundamentalVectorField_circlePeriodOneGenerator`: for a right circle
-  action, the fundamental vector field of `ξ₁` is `2π` times that of `circleLieGenerator`.
+  action, the fundamental vector field of `ξ₁` is `2π` times that of
+  `TauCeti.circleGroupLieAlgebraGenerator`.
 * `SymplecticGeometry.mulInvariantExp_smul_circlePeriodOneGenerator`: the one-parameter subgroup
   of `ξ₁` is `t ↦ Circle.exp (2 * π * t)`.
 * `SymplecticGeometry.mulInvariantExp_smul_circlePeriodOneGenerator_surjective`: this one-parameter
@@ -84,19 +86,19 @@ open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
 
-/-- The generator `ξ₁ = 2π • circleLieGenerator` of the Lie algebra of `Circle` for circle
-parameters of period one: its one-parameter subgroup is `t ↦ Circle.exp (2 * π * t)`. -/
+/-- The generator `ξ₁ = 2π • TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle`
+for circle parameters of period one: its one-parameter subgroup is `t ↦ Circle.exp (2 * π * t)`. -/
 def circlePeriodOneGenerator : GroupLieAlgebra (𝓡 1) Circle :=
-  (2 * π) • circleLieGenerator
+  (2 * π) • circleGroupLieAlgebraGenerator
 
 theorem circlePeriodOneGenerator_def :
-    circlePeriodOneGenerator = (2 * π) • circleLieGenerator :=
+    circlePeriodOneGenerator = (2 * π) • circleGroupLieAlgebraGenerator :=
   (rfl)
 
 /-- The period-one generator of the Lie algebra of `Circle` is nonzero. -/
 theorem circlePeriodOneGenerator_ne_zero : circlePeriodOneGenerator ≠ 0 := by
   rw [circlePeriodOneGenerator_def]
-  exact smul_ne_zero (by positivity) circleLieGenerator_ne_zero
+  exact smul_ne_zero (by positivity) circleGroupLieAlgebraGenerator_ne_zero
 
 /-- The coordinate on the Lie algebra of `Circle` along `circlePeriodOneGenerator`: the linear
 form that takes the value `1` on it (`circlePeriodOneCoord_circlePeriodOneGenerator`). -/
@@ -128,22 +130,22 @@ theorem circlePeriodOneCoord_smul_circlePeriodOneGenerator (ξ : GroupLieAlgebra
     circlePeriodOneGenerator_ne_zero ξ
   rw [map_smul, circlePeriodOneCoord_circlePeriodOneGenerator, smul_eq_mul, mul_one]
 
-/-- The coordinate of `circleLieGenerator` along `circlePeriodOneGenerator`, which is
-`2π • circleLieGenerator`, is `(2π)⁻¹`. -/
-theorem circlePeriodOneCoord_circleLieGenerator :
-    circlePeriodOneCoord circleLieGenerator = (2 * π)⁻¹ := by
+/-- The coordinate of `TauCeti.circleGroupLieAlgebraGenerator` along `circlePeriodOneGenerator`,
+which is `2π • TauCeti.circleGroupLieAlgebraGenerator`, is `(2π)⁻¹`. -/
+theorem circlePeriodOneCoord_circleGroupLieAlgebraGenerator :
+    circlePeriodOneCoord circleGroupLieAlgebraGenerator = (2 * π)⁻¹ := by
   have h := circlePeriodOneCoord_circlePeriodOneGenerator
   rw [circlePeriodOneGenerator_def, map_smul, smul_eq_mul] at h
   exact eq_inv_of_mul_eq_one_right h
 
 /-- For a right action of `Circle` on `M`, the fundamental vector field of
-`circlePeriodOneGenerator` is `2π` times that of `circleLieGenerator`. -/
+`circlePeriodOneGenerator` is `2π` times that of `TauCeti.circleGroupLieAlgebraGenerator`. -/
 theorem rightFundamentalVectorField_circlePeriodOneGenerator {E' : Type*}
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] {H' : Type*} [TopologicalSpace H']
     (I' : ModelWithCorners ℝ E' H') {M : Type*} [TopologicalSpace M] [ChartedSpace H' M]
     [MulAction Circleᵐᵒᵖ M] :
     rightFundamentalVectorField (M := M) I' circlePeriodOneGenerator =
-      (2 * π) • rightFundamentalVectorField I' circleLieGenerator :=
+      (2 * π) • rightFundamentalVectorField I' circleGroupLieAlgebraGenerator :=
   by rw [circlePeriodOneGenerator_def, rightFundamentalVectorField_smul]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
@@ -153,7 +155,8 @@ attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 @[simp] theorem mulInvariantExp_smul_circlePeriodOneGenerator (t : ℝ) :
     mulInvariantExp (I := 𝓡 1) (G := Circle) (t • circlePeriodOneGenerator) =
       Circle.exp (2 * π * t) := by
-  rw [circlePeriodOneGenerator_def, smul_smul, mulInvariantExp_smul_circleLieGenerator, mul_comm]
+  rw [circlePeriodOneGenerator_def, smul_smul, mulInvariantExp_smul_circleGroupLieAlgebraGenerator,
+      mul_comm]
 
 /-- Every element of `Circle` is `Circle.exp (2 * π * t)` for some real `t`. -/
 theorem _root_.Circle.exp_two_pi_mul_surjective :
@@ -198,13 +201,13 @@ variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [MulAction Circleᵐᵒᵖ M]
 
 /-- For a right action of `Circle` whose orbit map at `x` is differentiable at `1`, the
-fundamental vector field of `circleLieGenerator` at `x` is the velocity at `0` of the curve
-`t ↦ x · Circle.exp t`. -/
-theorem rightFundamentalVectorField_circleLieGenerator_eq_mfderiv {x : M}
+fundamental vector field of `TauCeti.circleGroupLieAlgebraGenerator` at `x` is the velocity at `0`
+of the curve `t ↦ x · Circle.exp t`. -/
+theorem rightFundamentalVectorField_circleGroupLieAlgebraGenerator_eq_mfderiv {x : M}
     (horbit : MDifferentiableAt (𝓡 1) I' (fun g : Circle ↦ op g • x) 1) :
-    rightFundamentalVectorField I' circleLieGenerator x =
+    rightFundamentalVectorField I' circleGroupLieAlgebraGenerator x =
       mfderiv 𝓘(ℝ) I' (fun t : ℝ ↦ op (Circle.exp t) • x) 0 1 := by
-  rw [rightFundamentalVectorField_apply, circleLieGenerator_def]
+  rw [rightFundamentalVectorField_apply, circleGroupLieAlgebraGenerator_eq_mfderiv]
   exact (mfderiv_comp_apply_of_eq 0 horbit
     (contMDiff_circleExp.mdifferentiableAt (n := 1) one_ne_zero) Circle.exp_zero 1).symm
 

@@ -230,18 +230,14 @@ variable {σ : JHSimplex ω n}
 it to the parent map of the sphere components of `y 0`, which has none. -/
 theorem wellFounded_p (h : SphereComponentLimits e δ y c τ) :
     WellFounded fun a b ↦ h.p a = Option.some b :=
-  wellFounded_parent_of_parent_eq_some_imp (h.f 0)
-    (fun a b hab ↦ by rw [h.parent_eq, hab, Option.map_some]) (y 0).domain.wellFounded_parent
+  wellFounded_parent_of_parent_eq_map (h.f 0) (h.parent_eq 0) (y 0).domain.wellFounded_parent
 
 /-- A component that is no component's parent in the forest `p` numbers, in each `y ν`, a sphere
 component that is no sphere component's parent. -/
 theorem parent_ne_of_forall_p_ne (h : SphereComponentLimits e δ y c τ) {w : Fin h.k}
     (hw : ∀ b, h.p b ≠ Option.some w) (ν : ℕ) (u : {v // v ∉ range (y ν).domain.cylinders}) :
-    (y ν).domain.parent u ≠ Option.some (h.f ν w) := by
-  obtain ⟨b, rfl⟩ := (h.f ν).surjective u
-  rw [h.parent_eq, Ne, Option.map_eq_some_iff]
-  rintro ⟨b', hb', hfb'⟩
-  exact hw b (hb'.trans (congrArg Option.some ((h.f ν).injective hfb')))
+    (y ν).domain.parent u ≠ Option.some (h.f ν w) :=
+  parent_ne_of_parent_eq_map_of_forall_parent_ne (h.f ν).bijective (h.parent_eq ν) hw u
 
 open Classical in
 /-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be

@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.MetricSpace.CylinderStrip
+import SymplecticGeometry.Order.Filter.AtTopBot.Cluster
 
 /-!
 # Chains of levels and the ends of their limit cylinders
@@ -114,13 +115,8 @@ theorem tendsto_sub_of_lt (h : IsLevelChain e u c γ) {j j' : Fin (K + 1)} (hjj'
 /-- **Distinct levels of a chain are eventually far apart.** On a chain of levels, two distinct
 levels `j ≠ j'` eventually have shifts more than any given `R` apart. -/
 theorem eventually_lt_abs_sub (h : IsLevelChain e u c γ) {j j' : Fin (K + 1)} (hjj' : j ≠ j')
-    (R : ℝ) : ∀ᶠ k in atTop, R < |c j k - c j' k| := by
-  rcases hjj'.lt_or_gt with hlt | hlt
-  · filter_upwards [(h.tendsto_sub_of_lt hlt).eventually_gt_atTop R] with k hk
-    rw [abs_sub_comm]
-    exact hk.trans_le (le_abs_self _)
-  · filter_upwards [(h.tendsto_sub_of_lt hlt).eventually_gt_atTop R] with k hk
-    exact hk.trans_le (le_abs_self _)
+    (R : ℝ) : ∀ᶠ k in atTop, R < |c j k - c j' k| :=
+  (TauCeti.tendsto_abs_sub_atTop_of_ne (fun _ _ ↦ h.tendsto_sub_of_lt) hjj').eventually_gt_atTop R
 
 /-- A chain of levels stays a chain of levels along every reindexing `χ` that tends to infinity,
 in particular along every subsequence. -/
