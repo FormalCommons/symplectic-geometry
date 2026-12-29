@@ -20,6 +20,10 @@ into `K₁ ⊗ (K₂ ⊗ K₃)`.
 ## Main results
 
 * `HomologicalComplex.ιTensorObj_ιTensorObj_associator_hom_f`: the associator on summands.
+* `HomologicalComplex.tensor_tensor_X_hom_ext_of_ιTensorObj`: morphisms out of the object of
+  degree `j` of `(X ⊗ Y) ⊗ Z` are equal once they agree on every summand
+  `(X.X p ⊗ Y.X q) ⊗ Z.X r`. Tau Ceti's `HomologicalComplex.tensor_tensor_X_hom_ext` is the
+  elementwise form of this lemma for complexes of modules.
 * `HomologicalComplex.tensor_tensor_hom_ext`: morphisms out of `(X ⊗ Y) ⊗ Z` in Mathlib's
   monoidal category of complexes are equal once they agree on every summand
   `(X.X p ⊗ Y.X q) ⊗ Z.X r`.
@@ -34,7 +38,7 @@ which assumes that the tensor products of all graded objects exist and preserve 
 coproducts. Here only the instances that the associator of `K₁`, `K₂`, `K₃` needs are assumed.
 The proof goes through Mathlib's `HomologicalComplex.ι_mapBifunctorAssociatorX_hom`.
 
-The last two results are stated for Mathlib's monoidal category of complexes, under the instances
+The last three results are stated for Mathlib's monoidal category of complexes, under the instances
 of Tau Ceti's `TauCeti/Algebra/Homology/Monoidal/Summand.lean`, from which they take the
 summand inclusions `HomologicalComplex.mapBifunctor₁₂.ι_eq_whiskerRight`.
 -/
@@ -93,6 +97,21 @@ variable [HasZeroObject C] [∀ X₁ X₂ : GradedObject I C, GradedObject.HasTe
   [∀ X₁ X₂ X₃ : GradedObject I C, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject I C, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
+/-- Two morphisms out of the object of degree `j` of `(X ⊗ Y) ⊗ Z` are equal once they agree
+on every summand `(X.X p ⊗ Y.X q) ⊗ Z.X r` with `p + q + r = j`, included through
+`HomologicalComplex.ιTensorObj` twice. -/
+theorem tensor_tensor_X_hom_ext_of_ιTensorObj {X Y Z : HomologicalComplex C c} {j : I} {A : C}
+    {f g : ((X ⊗ Y) ⊗ Z).X j ⟶ A}
+    (h : ∀ p q r (h : p + q + r = j),
+      (ιTensorObj X Y p q (p + q) rfl ▷ Z.X r) ≫ ιTensorObj (X ⊗ Y) Z (p + q) r j h ≫ f =
+        (ιTensorObj X Y p q (p + q) rfl ▷ Z.X r) ≫ ιTensorObj (X ⊗ Y) Z (p + q) r j h ≫ g) :
+    f = g := by
+  refine mapBifunctor₁₂.hom_ext fun p q r hj => ?_
+  have hj' : p + q + r = j := hj
+  rw [mapBifunctor₁₂.ι_eq_whiskerRight X Y Z p q r (p + q) j rfl hj', Category.assoc,
+    Category.assoc]
+  exact h p q r hj'
+
 /-- Two morphisms of homological complexes out of `(X ⊗ Y) ⊗ Z` are equal once they agree on
 every summand `(X.X p ⊗ Y.X q) ⊗ Z.X r`, included through `HomologicalComplex.ιTensorObj` twice. -/
 theorem tensor_tensor_hom_ext {X Y Z A : HomologicalComplex C c} {f g : (X ⊗ Y) ⊗ Z ⟶ A}
@@ -101,11 +120,7 @@ theorem tensor_tensor_hom_ext {X Y Z A : HomologicalComplex C c} {f g : (X ⊗ Y
         (ιTensorObj X Y p q (p + q) rfl ▷ Z.X r) ≫ ιTensorObj (X ⊗ Y) Z (p + q) r j h ≫ g.f j) :
     f = g := by
   ext j : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r hj => ?_
-  have hj' : p + q + r = j := hj
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight X Y Z p q r (p + q) j rfl hj', Category.assoc,
-    Category.assoc]
-  exact h p q r j hj'
+  exact tensor_tensor_X_hom_ext_of_ιTensorObj (h · · · j)
 
 /-- A morphism `f` out of `(X ⊗ Y) ⊗ Z` is the associator `(X ⊗ Y) ⊗ Z ≅ X ⊗ (Y ⊗ Z)` followed
 by a morphism `g` out of `X ⊗ (Y ⊗ Z)` once, in all degrees `p`, `q` and `r`, `f` on the summand
