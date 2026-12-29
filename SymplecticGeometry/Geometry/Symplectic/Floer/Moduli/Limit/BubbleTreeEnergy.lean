@@ -73,10 +73,12 @@ In the namespace `TauCeti.SmoothTwoForm`:
   carried over by `SymplecticGeometry.Floer.BubbleLevelTree.isAttached_recenter_iff`, the
   levels, spheres and mass of a `BubbleTreeSpheres` then give the tree, the spheres and the
   energy of a point of attachment of a bubbling limit `SymplecticGeometry.Floer.BubblingLimit`.
+* `BubbleTreeSpheres.IsBalancedStableAttached`: a `BubbleTreeSpheres` is balanced for a gap `η`,
+  its ghost levels are stable, and its spheres are attached; the two predicates below extend it.
 * `BubbleTreeSpheres.IsBubblingTree`: a `BubbleTreeSpheres` is a bubbling tree of a map `v` for
   a gap `η` when it is balanced for `η`, its ghost levels are stable, its spheres are attached,
   and `v` tends at the root point to the value at `∞` of its root sphere;
-  `BubbleTreeSpheres.isBubblingTree_iff` states it as that conjunction.
+  by `BubbleTreeSpheres.IsBubblingTree.isAttachedTree` it is an attached tree, as below.
 * `BubbleTreeSpheres.IsAttachedTree`: a `BubbleTreeSpheres` is an attached tree with root value
   `p` for a gap `η` when it is balanced for `η`, its ghost levels are stable, its spheres are
   attached, and its root sphere takes the value `p` at `∞`.
@@ -715,43 +717,52 @@ theorem BubbleTreeSpheres.isStable_sphere
     T.toBubbleLevelTree.IsStable T.sphere :=
   ⟨fun i ↦ T.two_le_natCard_of_sphere_eq i (hT.two_le_card i)⟩
 
-/-- **A tree of spheres at a bubbling point of a limit map.** For a gap `η` and a map
-`v : ℝ × ℝ → M`, a `BubbleTreeSpheres` `T` with root point `w₀` is a bubbling tree of `v` when
-it is balanced for `η` (`BubbleTreeLevels.IsBalanced`), its ghost levels are stable
-(`BubbleTreeLevels.IsStable`), its spheres are attached at the nodes of its tree
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`), and `v y` tends to the value at `∞` of
-its root sphere as `y → w₀`, `y ≠ w₀`. -/
+/-- **A balanced, stable tree of attached spheres.** For a gap `η`, a `BubbleTreeSpheres` `T` is
+balanced, stable and attached when it is balanced for `η` (`BubbleTreeLevels.IsBalanced`), its
+ghost levels are stable (`BubbleTreeLevels.IsStable`), and its spheres are attached at the nodes of
+its tree (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`). Both
+`BubbleTreeSpheres.IsBubblingTree` and `BubbleTreeSpheres.IsAttachedTree` extend it. -/
 @[mk_iff]
-structure BubbleTreeSpheres.IsBubblingTree {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
-    (η : ℝ) (v : ℝ × ℝ → M) : Prop where
+structure BubbleTreeSpheres.IsBalancedStableAttached
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
+    (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m) (η : ℝ) : Prop where
   /-- The tree is balanced for the gap `η`. -/
   isBalanced : T.IsBalanced η
   /-- Each ghost level of the tree has at least two bubbling points. -/
   isStable : T.IsStable
   /-- The spheres of the tree are attached at the nodes of its tree. -/
   isAttached : T.IsAttached T.sphere
+
+/-- **A tree of spheres at a bubbling point of a limit map.** For a gap `η` and a map
+`v : ℝ × ℝ → M`, a `BubbleTreeSpheres` `T` with root point `w₀` is a bubbling tree of `v` when
+it is balanced for `η`, its ghost levels are stable and its spheres are attached
+(`BubbleTreeSpheres.IsBalancedStableAttached`), and `v y` tends to the value at `∞` of its root
+sphere as `y → w₀`, `y ≠ w₀`. -/
+@[mk_iff]
+structure BubbleTreeSpheres.IsBubblingTree {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
+    (η : ℝ) (v : ℝ × ℝ → M) : Prop extends T.IsBalancedStableAttached η where
   /-- The map `v` tends at the root point `w₀` to the value at `∞` of the root sphere. -/
   tendsto : Tendsto v (𝓝[≠] w₀) (𝓝 (T.sphere T.root ∞))
 
 /-- **An attached tree of spheres with a given root value.** For a gap `η` and a point `p` of
-`M`, a `BubbleTreeSpheres` `T` is an attached tree with root value `p` when it is balanced for `η`
-(`BubbleTreeLevels.IsBalanced`), its ghost levels are stable (`BubbleTreeLevels.IsStable`), its
-spheres are attached at the nodes of its tree
-(`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`), and its root sphere takes the value `p`
-at `∞`. -/
+`M`, a `BubbleTreeSpheres` `T` is an attached tree with root value `p` when it is balanced for
+`η`, its ghost levels are stable and its spheres are attached
+(`BubbleTreeSpheres.IsBalancedStableAttached`), and its root sphere takes the value `p` at `∞`. -/
 @[mk_iff]
 structure BubbleTreeSpheres.IsAttachedTree {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
-    (η : ℝ) (p : M) : Prop where
-  /-- The tree is balanced for the gap `η`. -/
-  isBalanced : T.IsBalanced η
-  /-- Each ghost level of the tree has at least two bubbling points. -/
-  isStable : T.IsStable
-  /-- The spheres of the tree are attached at the nodes of its tree. -/
-  isAttached : T.IsAttached T.sphere
+    (η : ℝ) (p : M) : Prop extends T.IsBalancedStableAttached η where
   /-- The root sphere takes the value `p` at `∞`. -/
   sphere_root_infty : T.sphere T.root ∞ = p
+
+/-- A bubbling tree of a map `v` is an attached tree whose root value is the value at `∞` of its
+root sphere. -/
+theorem BubbleTreeSpheres.IsBubblingTree.isAttachedTree
+    {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ}
+    {T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m} {η : ℝ} {v : ℝ × ℝ → M}
+    (h : T.IsBubblingTree η v) : T.IsAttachedTree η (T.sphere T.root ∞) :=
+  ⟨h.toIsBalancedStableAttached, rfl⟩
 
 /-- **The spheres of a family of levels.** If the mass `m` of a `BubbleTreeLevels` `L` is the
 sum of the areas `∫ ω(∂ₛv, ∂ₜv)` of the maps `L.v i` of its levels, then `L` extends to a
