@@ -37,8 +37,9 @@ In the namespace `TauCeti.SmoothTwoForm`:
 * `BubbleTreeSpheres.compStrictMono`: the same for a family with the spheres of its levels,
   whose spheres do not change (`BubbleTreeSpheres.compStrictMono_sphere`), so that their
   attachment does not change either (`BubbleTreeSpheres.isAttached_compStrictMono_iff`).
-* `BubbleTreeSpheres.IsAttachedTree.compStrictMono`: an attached tree of spheres with a given
-  root value (`BubbleTreeSpheres.IsAttachedTree`) stays one along a subsequence.
+* `BubbleTreeSpheres.isAttachedTree_compStrictMono_iff`: a family is an attached tree of spheres
+  with a given root value (`BubbleTreeSpheres.IsAttachedTree`) along a subsequence exactly when
+  it is one.
 * `BubbleTreeSpheres.isBubblingTree_compStrictMono_iff`: a family is a bubbling tree of a map
   (`BubbleTreeSpheres.IsBubblingTree`) along a subsequence exactly when it is one.
 
@@ -211,16 +212,13 @@ theorem isAttached_compStrictMono_iff :
       T.IsAttached T.sphere :=
   Iff.rfl
 
-variable {T} in
-/-- An attached tree of spheres with root value `p`, balanced for a gap `η`, stays one along a
-subsequence `χ`: the balance, the stability, the attachment and the root sphere do not change.
-The data `Ks`, `Kt` are arbitrary. -/
-theorem IsAttachedTree.compStrictMono {η : ℝ} {p : M} (h : T.IsAttachedTree η p) :
-    (T.compStrictMono hχ hP).IsAttachedTree η p where
-  isBalanced := (T.isBalanced_compStrictMono_iff hχ hP).2 h.isBalanced
-  isStable := (T.isStable_compStrictMono_iff hχ hP).2 h.isStable
-  isAttached := (T.isAttached_compStrictMono_iff hχ hP).2 h.isAttached
-  sphere_root_infty := by simpa using h.sphere_root_infty
+/-- A family of levels along a subsequence is an attached tree of spheres with root value `p`,
+balanced for a gap `η`, exactly when the family is: the balance, the stability, the attachment and
+the root sphere do not change. -/
+@[simp]
+theorem isAttachedTree_compStrictMono_iff {η : ℝ} {p : M} :
+    (T.compStrictMono hχ hP).IsAttachedTree η p ↔ T.IsAttachedTree η p := by
+  simp [isAttachedTree_iff]
 
 /-- A family of levels along a subsequence is a bubbling tree of a map `v` for a gap `η`
 exactly when the family is: the balance, the stability, the attachment and the root sphere do

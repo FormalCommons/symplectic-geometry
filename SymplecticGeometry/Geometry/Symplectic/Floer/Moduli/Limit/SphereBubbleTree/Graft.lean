@@ -280,7 +280,7 @@ theorem IsTreeAt.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g} {T : B
     {f : S.ι ↪ T.ι} (h : L.IsTreeAt T u c p S f) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
     (L.compStrictMono hχ).IsTreeAt T u c p
       (S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)) f :=
-  ⟨h.toIsAttachedTree.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ),
+  ⟨(S.isAttachedTree_compStrictMono_iff hχ _).2 h.toIsAttachedTree,
     h.isFullSubtreeEmbedding, h.parent_root, h.w_root⟩
 
 /-- A rooted tree of bubble levels `T`, pinned at `0`, with spheres `u a` of its levels, is a tree

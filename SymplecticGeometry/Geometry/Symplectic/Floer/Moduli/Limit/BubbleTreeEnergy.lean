@@ -740,6 +740,7 @@ structure BubbleTreeSpheres.IsBubblingTree {P : (ℕ → ℝ × ℝ) → (ℕ �
 spheres are attached at the nodes of its tree
 (`SymplecticGeometry.Floer.BubbleLevelTree.IsAttached`), and its root sphere takes the value `p`
 at `∞`. -/
+@[mk_iff]
 structure BubbleTreeSpheres.IsAttachedTree {P : (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
     {s₀ : ℕ → ℝ × ℝ} {ε₀ : ℕ → ℝ} {m : ℝ} (T : BubbleTreeSpheres ω Ks Kt J₀ e u P s₀ ε₀ w₀ m)
     (η : ℝ) (p : M) : Prop where
