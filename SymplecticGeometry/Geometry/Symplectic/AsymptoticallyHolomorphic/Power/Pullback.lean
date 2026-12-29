@@ -154,8 +154,9 @@ theorem pullbackContinuousLinearEquiv_alongMap_powerConnection_mpullback_pullbac
         c • (AssociatedBundle.pullbackContinuousLinearEquiv (G := Circle) (P := P)
           (F := 𝕃 k) ℂ f (h z)).symm (u z) := by
     rw [CovariantDerivative.alongMap_apply, hc.mvfderiv_eq, christoffelForm_powerConnection,
-      powerConnectionForm_apply, hτf.mpullback_eq, SmoothForm.coe_mpullback,
-      ManifoldTotalSpace.mpullback_mpullback_pullbackLift f ((hf (h z)).of_le (by simp))
+      powerConnectionForm_apply, hτf.mpullback_eq, SmoothForm.coe_mpullback]
+    simp only [← sectionPullback_apply (f : B' → B) (localSection Circle P (f (h z)))]
+    rw [ManifoldTotalSpace.mpullback_mpullback_pullbackLift f ((hf (h z)).of_le (by simp))
         ((contMDiffAt_preferredSection (n := 1) (IB := IB) (IG := 𝓡 1)
           (f (h z))).congr_of_eventuallyEq hτ.symm),
       mpullback_apply_one, ← hτ.mpullback_eq]
