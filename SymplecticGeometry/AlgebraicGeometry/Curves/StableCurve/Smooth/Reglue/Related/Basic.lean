@@ -197,12 +197,11 @@ theorem exists_regluePlumbingRel_of_notMem_reglueThickDomain
       τ e.1 ≠ 0 ∧ C.RegluePlumbingRel Z σ τ e w w' := by
   -- `w` fails the thick condition at a branch `e` on `v`, whose node is then glued.
   obtain ⟨e, he, hlt⟩ : ∃ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v ∧
-      ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0‖ ^ 2 <
-        ‖τ e.1‖ * ‖(adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1‖ ^ 2 := by
+      ‖C.branchCoord Z σ e w 0‖ ^ 2 < ‖τ e.1‖ * ‖C.branchCoord Z σ e w 1‖ ^ 2 := by
     simpa [C.mem_reglueThickDomain_iff] using hwT
   have hτ₀ : τ e.1 ≠ 0 := fun h ↦ by
     rw [h, norm_zero, zero_mul] at hlt
-    nlinarith [norm_nonneg ((adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0)]
+    nlinarith [norm_nonneg (C.branchCoord Z σ e w 0)]
   exact ⟨e, _, (serreGraph_src e).trans he, hτ₀, C.regluePlumbingRel_mulVec_vecCons_div (hτ e.1)
     (hdet _) (C.mem_regluePlumbedDomain_iff.1 hwP e he hτ₀) hlt⟩
 
