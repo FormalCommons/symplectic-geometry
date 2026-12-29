@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Cross
 public import TauCeti.Algebra.Homology.Monoidal.Tensor.Symmetry
 import SymplecticGeometry.Algebra.Category.ModuleCat.Monoidal.Symmetric
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # Graded commutativity of the cross product of chains of MF-sets
@@ -80,8 +81,7 @@ theorem CellMapFamily.postcomp_prodSwap_pushforward_prodComm {m n k : ℕ} (h : 
     (congrArg (fun y => ContinuousMap.prodSwap ((CellMapFamily.prod g g').val y))
       ((ConcreteCategory.congr_hom (PLCell.inv_prodComm _ _) x).trans
         (congrFun (PLCell.coe_prodComm _ _) x))).trans
-    (congrArg (CellMapFamily.prod g' g).val ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
-      (ConcreteCategory.id_apply x))).symm
+    (congrArg (CellMapFamily.prod g' g).val (eqToHom_apply_self _ x)).symm
 
 /-- The symmetry of the cross product on two generators: the step of `intChainsCross_comm`. -/
 private theorem intChainsMap_intChainsPushforward_intChainsCross_tmul {p q n : ℕ}
