@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.ChainLimit
+import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.BubblingLimit.RootAttachment
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LevelEnds
 
 /-!
@@ -17,7 +18,10 @@ level `i` of `B` has, in each `y ν`, a counterpart: the point `ChainLimit.level
 coordinates `(c (lev i) ν + s, t)` on the cylinder of `y ν` that carries the level `lev i`. It
 is a point of the punctured domain of `y ν`, so it is never a puncture. This file shows that
 these points tell apart the points of the levels of `B`, and that the maps of the `y ν` at them
-converge to the map of `B`.
+converge to the map of `B`. When the `y ν` are stable, `ω` is closed and `M` is compact, the
+points of a level off its points of attachment are, from some `ν` on, not nodes of the domains
+of the `y ν`: a node on a cylinder is where a root sphere component is attached, and the roots
+on the cylinder of the level are attached near points of attachment of `B` or near other levels.
 
 ## Main definitions
 
@@ -36,6 +40,8 @@ converge to the map of `B`.
   `y ν` at the points of `p` tend to the map of `B` at `p`.
 * `ChainLimit.tendstoLocallyUniformlyOn_u_levelPoint`: and they do so locally uniformly in `p`,
   after `e`, off the points of attachment.
+* `ChainLimit.eventually_levelPoint_notMem_nodeSet`: on stable trajectories, the points of `p` on a
+  level are eventually not nodes, if `p` is not a point of attachment of the level.
 
 ## References
 
@@ -47,7 +53,7 @@ converge to the map of `B`.
 
 public section
 
-open Filter Function Set Topology TauCeti
+open Filter Function Set Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
@@ -176,6 +182,73 @@ theorem tendstoLocallyUniformlyOn_u_levelPoint (i : Fin (B.k + 1)) :
   simp only [u_levelPoint]
   exact ((h.isCylinderLevelLimit i).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.mono
     (h.setOf_notMem_Z_subset i))
+
+/-- **The point of attachment of a root eventually differs from the point of `p`.** Let `M` be
+compact, `ω` closed, every `y ν` stable, and let the shifts of the levels drift apart on each
+cylinder. Let `a` be a root of the forest of the limits of the sphere components whose level is
+carried by the same cylinder as the level `i` of `B`, and let the image of `p = (s, t)` in
+`ℝ × ℝ/ℤ` not be a point of attachment of the level `i`. Then eventually the point of attachment
+of the component `a` of `y ν` does not have the coordinates `(c (lev i) ν + s, t)` of the point
+of `p` on the level `i`. -/
+theorem eventually_cylinderCoord_attachmentPoint_ne [I.Boundaryless] [CompactSpace M]
+    [T2Space M] (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {p : ℝ × ℝ} (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i)
+    {a : Fin h.spheres.k} (ha : h.spheres.p a = none)
+    (hr : (h.lev (h.spheres.i a)).1 = (h.lev i).1) :
+    ∀ᶠ ν in atTop, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.spheres.f ν a)) ≠
+      (c (h.lev i).1 (h.lev i).2 ν + p.1, (p.2 : AddCircle (1 : ℝ))) := by
+  have hs := h.spheres.tendsto_attachmentPoint_fst a
+  by_cases hi : h.spheres.i a = i
+  · -- On the level `i`, the limit point of `a` is a point of attachment, unlike `(s, t)`.
+    have hZ := mem_Z_of_p_eq_none hω hy h ha
+    subst hi
+    have hne : (h.spheres.s₀ a, h.spheres.t₀ a) ≠ (p.1, (p.2 : AddCircle (1 : ℝ))) :=
+      fun heq ↦ hp (heq ▸ hZ)
+    rcases not_and_or.1 (mt Prod.ext_iff.2 hne) with hne | hne
+    · filter_upwards [hs.eventually_ne hne] with ν hν heq
+      exact hν (by rw [heq]; ring)
+    · filter_upwards [(h.spheres.tendsto_attachmentPoint_snd a).eventually_ne hne] with ν hν heq
+      exact hν (by rw [heq])
+  · -- On another level of the same cylinder, the shifts of the two levels drift apart.
+    filter_upwards [eventually_lt_abs_sub_of_tendsto_sub_of_fst_eq hc (h.lev.injective.ne hi) hr
+      (|p.1| + |h.spheres.s₀ a| + 1), Metric.tendsto_nhds.1 hs 1 one_pos] with ν hν hν' heq
+    rw [heq, Real.dist_eq, abs_lt] at hν'
+    rcases lt_abs.1 hν with hν | hν <;>
+      linarith [le_abs_self p.1, neg_abs_le p.1, le_abs_self (h.spheres.s₀ a),
+        neg_abs_le (h.spheres.s₀ a)]
+
+/-- **The points of a level are eventually not nodes.** Let `M` be compact, `ω` closed, every
+`y ν` stable, and let the shifts of the levels drift apart on each cylinder. If the image of
+`p = (s, t)` in `ℝ × ℝ/ℤ` is not a point of attachment of the level `i` of `B`, then eventually
+the point of `p` on the level `i` is not a node of the domain of `y ν`. -/
+theorem eventually_levelPoint_notMem_nodeSet [I.Boundaryless] [CompactSpace M] [T2Space M]
+    (hω : ω.IsClosed) (hy : ∀ ν, (y ν).IsStable)
+    (hc : ∀ r (j j' : Fin (K r + 1)), j < j' → Tendsto (fun ν ↦ c r j' ν - c r j ν) atTop atTop)
+    {i : Fin (B.k + 1)} {p : ℝ × ℝ} (hp : (p.1, (p.2 : AddCircle (1 : ℝ))) ∉ B.Z i) :
+    ∀ᶠ ν in atTop, (h.levelPoint i p ν : GluedCurve (y ν).domain.data) ∉
+      nodeSet (y ν).domain.data := by
+  -- Each of the finitely many roots on the cylinder of `i` is eventually attached elsewhere.
+  have hall : ∀ᶠ ν in atTop, ∀ a : Fin h.spheres.k, h.spheres.p a = none →
+      (h.lev (h.spheres.i a)).1 = (h.lev i).1 →
+      OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.spheres.f ν a)) ≠
+        (c (h.lev i).1 (h.lev i).2 ν + p.1, (p.2 : AddCircle (1 : ℝ))) := by
+    refine eventually_all.2 fun a ↦ ?_
+    by_cases ha : h.spheres.p a = none
+    · by_cases hr : (h.lev (h.spheres.i a)).1 = (h.lev i).1
+      · filter_upwards [h.eventually_cylinderCoord_attachmentPoint_ne hω hy hc hp ha hr]
+          with ν hν _ _ using hν
+      · exact .of_forall fun _ _ hr' ↦ (hr hr').elim
+    · exact .of_forall fun _ ha' ↦ (ha ha').elim
+  -- A node at the point of `p` would be the point of attachment of a root.
+  filter_upwards [hall] with ν hν hnode
+  rw [levelPoint_def] at hnode
+  obtain ⟨v, hv, hidx, hcoord⟩ :=
+    (y ν).domain.exists_parent_eq_none_of_cylinderPoint_mem_nodeSet hnode
+  obtain ⟨a, rfl⟩ := (h.spheres.f ν).surjective v
+  rw [h.spheres.parent_eq, Option.map_eq_none_iff] at hv
+  rw [h.spheres.attachedIndex_eq] at hidx
+  exact hν a hv (Fin.cast_injective _ hidx) hcoord
 
 end SymplecticGeometry.Floer.BubblingLimit.ChainLimit
 
