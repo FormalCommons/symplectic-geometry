@@ -872,8 +872,6 @@ end RotationClutching
 
 section Associated
 
-attribute [local instance] OnePoint.circleAction
-
 open TauCeti TauCeti.OrthonormalFrameBundle SymplecticGeometry.Bundle
 open scoped ContMDiffHermitianMetric
 

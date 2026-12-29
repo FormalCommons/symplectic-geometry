@@ -20,10 +20,16 @@ of the levels of these trees, as `exists_centre_sumElim_sigma` (`Centre.lean`) g
 A point `y n` of the Riemann sphere, the point of a child of the sphere component, is read at the
 root of `T` in the affine chart, at the image `fA z i` of a level `i` of `SA z` by the level
 coordinates of `i` of its reading in the affine chart, and at the image `fB z i` by the level
-coordinates of `i` of its reading in the chart at `∞`. This file turns each of the last three
-cases of `Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
-(`SphereComponentChildren.lean`, in the namespace `SymplecticGeometry.Floer`) into either the
-data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
+coordinates of `i` of its reading in the chart at `∞`.
+
+This file defines `SphereBubbleTreeLimit.IsChildPlace`, the four places where such points can
+fall in `T` along a subsequence: they tend to `∞`, or to a point of `ℂ` off the children of the
+root of `T`, or they are placed in a tree `SA z` or `SB z`. These are the places that
+`Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
+(`SphereComponentChildren.lean`, in the namespace `SymplecticGeometry.Floer`) finds for the
+children of a sphere component. The file then shows that in each of the last three places the
+points either tend to `∞`, which happens only in a tree `SB z` with `zB z` equal to `0`, or give
+the data of a level `l` of `T`, at which the readings tend to a point at which no child of `l` is
 found, or the data of a neck of `T` above a level `m`, in which the readings at the parent of `m`
 tend to the point `T.w m` while they eventually avoid the centres `p m`, which tend to the same
 point (`BubbleLevelTree.IsLevelOrNeck`, `BubbleTreeHang/SortPoints.lean`). These are the data that
@@ -33,6 +39,9 @@ those put in a neck.
 
 ## Proof
 
+A place persists along further subsequences, since each of its cases does (`Filter.Tendsto.comp`,
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.comp`).
+
 The second case is a level datum at the root of `T`. In the third and fourth cases,
 `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`
 (`BubbleTreeLevel/Basic.lean`) gives the data in `SA z` or `SB z`. In the neck above the root of
@@ -40,14 +49,18 @@ The second case is a level datum at the root of `T`. In the third and fourth cas
 continuous there. In the neck above the root of `SB z`, the readings in the chart at `∞` differ
 from the composed centres of the root, and the affine reading of a point is the inverse of its
 reading at `∞` (`OnePoint.inv_invChart`), so the affine readings differ from the inverses of these
-centres.
+centres. In the second and third cases the points tend to a point of `ℂ`, so they are eventually
+finite. In the fourth they tend to the image of `zB z` under the chart at `∞`: this is `∞` when
+`zB z` is `0`, and a point of `ℂ` otherwise.
 
 ## Main results
 
 In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
 
-* `isLevelOrNeck`: the level or neck data of one child that is placed at a point of `ℂ`
-  off the children of the root of `T`, or in a tree hanging from that root.
+* `IsChildPlace`: where points fall in `T` along a subsequence;
+* `IsChildPlace.comp`: the place persists along further subsequences;
+* `IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck`: the level or neck data of one
+  child whose points do not tend to `∞`.
 
 ## References
 
@@ -70,40 +83,105 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
   {e : M → F} {uA uB : ℕ → ℝ × ℝ → M} {A B : Type*} {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
   {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀}
 
-/-- **The level or neck data of one child, in the tree of a sphere component's limit.** Let
-trees of levels `SA z` and `SB z`, based at `zA z` and `zB z`, map to the levels of `T` by `fA z`
-and `fB z`, sending their roots to children of the root of `T`, the root of `SA z` to a level at
-`zA z`, keeping the points `T.w` of the other levels, and such that every child in `T` of an image
-level `fA z i` (or `fB z i`) is the image of a child of `i` (`BubbleLevelTree.IsChildCovering`).
-Let `p` take, at the images of the levels other than the roots, their centres `s'`, and at the
-images of the roots their composed centres `s + ε • s'`, inverted by `1 / ·` for `SB z`, these
-last tending to the points `T.w` of their images. Let `R l n y` read a point `y` of the Riemann
-sphere at the level `l` of `T`: in the affine chart at the root of `T`, and at `fA z i` and
-`fB z i` by the level coordinates of `i` of the reading of `y` in the affine chart and in the
-chart at `∞` respectively.
+/-- **Where one point falls in a tree with trees hanging from its root.** Let trees of levels
+`SA z` and `SB z`, based at `zA z` and `zB z`, map to the levels of `T`, with spheres `U`, by
+`fA z` and `fB z`. Points `y n` of the Riemann sphere with a limit `v` fall in `T` along a
+subsequence `φ` when one of the following holds:
 
-Let points `y` along a subsequence `φ` that tends to `∞`, with a limit `v`, tend to a point `q`
-of `ℂ` at which no child of the root of `T` is found, `v` being the value of the root sphere of
-`T` at `q`; or tend to `zA z` and be placed in `SA z` and `T`
-(`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`), read in the affine chart; or be
-placed in `SB z` and `T`, read in the chart at `∞`, with affine readings that tend to the point of
-the image of the root of `SB z`. Then the points have level or neck data
-(`BubbleLevelTree.IsLevelOrNeck`):
+* `y ∘ φ` tends to `∞`;
+* `y ∘ φ` tends to a point `q` of `ℂ` at which no child of the root of `T` is found, and `v` is
+  the value of the root sphere of `T` at `q`;
+* `y ∘ φ` tends to `zA z`, and `y`, read in the affine chart, is placed in `SA z` and `T`
+  (`TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit`);
+* `y ∘ φ` tends to the point `zB z` of the chart at `∞`, and `y`, read in that chart, is placed in
+  `SB z` and `T`, while its readings in the affine chart along `φ` tend to the point `T.w` of the
+  image of the root of `SB z`.
+
+These are the places of the children of a sphere component in the tree of its limit, as
+`Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTree`
+(`SphereComponentChildren.lean`) finds them. -/
+def IsChildPlace
+    {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+    {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+    {mA : A → ℝ} {mB : B → ℝ} (T : BubbleLevelTree w₀) (U : T.ι → OnePoint ℂ → M)
+    (SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+      (mA z))
+    (fA : ∀ z, (SA z).ι → T.ι)
+    (SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+      (mB z))
+    (fB : ∀ z, (SB z).ι → T.ι) (φ : ℕ → ℕ) (y : ℕ → OnePoint ℂ) (v : M) : Prop :=
+  Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
+    (∃ q : ℂ, (∀ c, T.parent c = Option.some T.root → T.w c ≠ equivRealProdCLM q) ∧
+      Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ)) ∧ v = U T.root q) ∨
+    (∃ z, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (equivRealProdCLM.symm (zA z) : OnePoint ℂ)) ∧
+      (SA z).IsLevelOrNeckLimit T U (fA z) φ (fun n ↦ equivRealProdCLM (affineChart (y n))) v) ∨
+    ∃ z, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (invChart.symm (equivRealProdCLM.symm (zB z)))) ∧
+      (SB z).IsLevelOrNeckLimit T U (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y n))) v ∧
+      Tendsto (fun n ↦ equivRealProdCLM (affineChart (y (φ n)))) atTop
+        (𝓝 (T.w (fB z (SB z).root)))
+
+section IsChildPlace
+
+variable {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
+  {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
+  {mA : A → ℝ} {mB : B → ℝ}
+  {SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
+    (mA z)}
+  {SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
+    (mB z)}
+  {fA : ∀ z, (SA z).ι → T.ι} {fB : ∀ z, (SB z).ι → T.ι} {U : T.ι → OnePoint ℂ → M}
+  {φ : ℕ → ℕ} {y : ℕ → OnePoint ℂ} {v : M}
+
+/-- The four cases of `IsChildPlace`. -/
+theorem isChildPlace_iff :
+    IsChildPlace T U SA fA SB fB φ y v ↔
+      Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
+        (∃ q : ℂ, (∀ c, T.parent c = Option.some T.root → T.w c ≠ equivRealProdCLM q) ∧
+          Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ)) ∧ v = U T.root q) ∨
+        (∃ z, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (equivRealProdCLM.symm (zA z) : OnePoint ℂ)) ∧
+          (SA z).IsLevelOrNeckLimit T U (fA z) φ (fun n ↦ equivRealProdCLM (affineChart (y n)))
+            v) ∨
+        ∃ z, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (invChart.symm (equivRealProdCLM.symm (zB z)))) ∧
+          (SB z).IsLevelOrNeckLimit T U (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y n))) v ∧
+          Tendsto (fun n ↦ equivRealProdCLM (affineChart (y (φ n)))) atTop
+            (𝓝 (T.w (fB z (SB z).root))) :=
+  Iff.rfl
+
+/-- **The place of a point persists along further subsequences.** If points fall in `T` along
+`φ` (`IsChildPlace`), they do so along `φ ∘ χ` for every `χ` that tends to infinity, such as a
+strictly monotone one. -/
+theorem IsChildPlace.comp (h : IsChildPlace T U SA fA SB fB φ y v) {χ : ℕ → ℕ}
+    (hχ : Tendsto χ atTop atTop) : IsChildPlace T U SA fA SB fB (φ ∘ χ) y v := by
+  rcases h with h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
+  · exact .inl (h.comp hχ)
+  · exact .inr (.inl ⟨q, hqT, hq.comp hχ, hv⟩)
+  · exact .inr (.inr (.inl ⟨z, hz.comp hχ, hp.comp hχ⟩))
+  · exact .inr (.inr (.inr ⟨z, hz.comp hχ, hp.comp hχ, hc.comp hχ⟩))
+
+/-- **The level or neck data of one child, in the tree of a sphere component's limit.** Let
+trees of levels `SA z` and `SB z`, based at `zA z` and at the points `zB z`, map to the
+levels of `T` by `fA z` and `fB z`, sending their roots to children of the root of `T`, the root
+of `SA z` to a level at `zA z`, keeping the points `T.w` of the other levels, and such that every
+child in `T` of an image level `fA z i` (or `fB z i`) is the image of a child of `i`
+(`BubbleLevelTree.IsChildCovering`). Let `p` take, at the images of the levels other than the
+roots, their centres `s'`, and at the images of the roots their composed centres `s + ε • s'`,
+inverted by `1 / ·` for `SB z`, these last tending to the points `T.w` of their images. Let
+`R l n y` read a point `y` of the Riemann sphere at the level `l` of `T`: in the affine chart at
+the root of `T`, and at `fA z i` and `fB z i` by the level coordinates of `i` of the reading of
+`y` in the affine chart and in the chart at `∞` respectively.
+
+Let points `y`, with a limit `v`, fall in `T` along a subsequence `φ` that tends to `∞`
+(`IsChildPlace`). Then either `y ∘ φ` tends to `∞`, or `y ∘ φ` is eventually finite and the points
+have level or neck data (`BubbleLevelTree.IsLevelOrNeck`):
 
 * level data: there is a level `l` of `T` at which the readings `R l` tend to a point `q` at
   which no child of `l` is found, and `v` is the value of the sphere of `l` at `q`;
 * neck data: there is a level `m` of `T` with a parent `l` (so `m` is not the root), such that
   the readings `R l` tend to `T.w m` while eventually differing from `p m`, `p m` tends to `T.w m`
   along `φ`, and `v` is the value of the sphere of `m` at `∞`. -/
-theorem isLevelOrNeck
-    {PA : A → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop} {PB : B → (ℕ → ℝ × ℝ) → (ℕ → ℝ) → ℝ × ℝ → Prop}
-    {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A → ℕ → ℝ} {s₀B : B → ℕ → ℝ × ℝ} {ε₀B : B → ℕ → ℝ}
-    {mA : A → ℝ} {mB : B → ℝ}
-    (SA : (z : A) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uA (PA z) (s₀A z) (ε₀A z) (zA z)
-      (mA z))
-    (SB : (z : B) → SmoothTwoForm.BubbleTreeLevels ω Ks Kt J₀ e uB (PB z) (s₀B z) (ε₀B z) (zB z)
-      (mB z))
-    {fA : ∀ z, (SA z).ι → T.ι} {fB : ∀ z, (SB z).ι → T.ι} {U : T.ι → OnePoint ℂ → M}
+theorem IsChildPlace.tendsto_infty_or_eventually_ne_and_isLevelOrNeck
+    (h : IsChildPlace T U SA fA SB fB φ y v)
     (hrA : ∀ z, T.parent (fA z (SA z).root) = Option.some T.root)
     (hrB : ∀ z, T.parent (fB z (SB z).root) = Option.some T.root)
     (hwA : ∀ z, T.w (fA z (SA z).root) = zA z)
@@ -122,17 +200,9 @@ theorem isLevelOrNeck
     (hR : ∀ n y, R T.root n y = equivRealProdCLM (affineChart y))
     (hRA : ∀ z i n y, R (fA z i) n y = (SA z).levelCoord i n (equivRealProdCLM (affineChart y)))
     (hRB : ∀ z i n y, R (fB z i) n y = (SB z).levelCoord i n (equivRealProdCLM (invChart y)))
-    {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) {y : ℕ → OnePoint ℂ} {v : M}
-    (h : (∃ q : ℂ, (∀ c, T.parent c = Option.some T.root → T.w c ≠ equivRealProdCLM q) ∧
-          Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ)) ∧ v = U T.root q) ∨
-        (∃ z, Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (equivRealProdCLM.symm (zA z) : OnePoint ℂ)) ∧
-          (SA z).IsLevelOrNeckLimit T U (fA z) φ (fun n ↦ equivRealProdCLM (affineChart (y n)))
-            v) ∨
-        ∃ z, (SB z).IsLevelOrNeckLimit T U (fB z) φ (fun n ↦ equivRealProdCLM (invChart (y n)))
-            v ∧
-          Tendsto (fun n ↦ equivRealProdCLM (affineChart (y (φ n)))) atTop
-            (𝓝 (T.w (fB z (SB z).root)))) :
-    T.IsLevelOrNeck U R p y v φ := by
+    (hφ : Tendsto φ atTop atTop) :
+    Tendsto (fun n ↦ y (φ n)) atTop (𝓝 ∞) ∨
+      ((∀ᶠ n in atTop, y (φ n) ≠ ∞) ∧ T.IsLevelOrNeck U R p y v φ) := by
   -- Points tending to a point of `ℂ` have affine readings tending to it.
   have haff {q : ℂ} (hq : Tendsto (fun n ↦ y (φ n)) atTop (𝓝 (q : OnePoint ℂ))) :
       Tendsto (fun n ↦ R T.root (φ n) (y (φ n))) atTop (𝓝 (equivRealProdCLM q)) := by
@@ -140,10 +210,12 @@ theorem isLevelOrNeck
     refine (equivRealProdCLM.continuous.tendsto q).comp ?_
     have := (affineChart.continuousAt (by simp [affineChart_source])).tendsto.comp hq
     rwa [affineChart_coe] at this
-  rcases h with ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hL⟩ | ⟨z, hL, hc⟩
-  · exact .level T.root (equivRealProdCLM q) (haff hq) hqT (by
-      rwa [ContinuousLinearEquiv.symm_apply_apply])
-  · rcases hL.exists_level_or_neck hφ (hfA z) with
+  rcases h with h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hL⟩ | ⟨z, hz, hL, hc⟩
+  · exact .inl h
+  · exact .inr ⟨hq.eventually_ne (coe_ne_infty q), .level T.root (equivRealProdCLM q) (haff hq)
+      hqT (by rwa [ContinuousLinearEquiv.symm_apply_apply])⟩
+  · refine .inr ⟨hz.eventually_ne (coe_ne_infty _), ?_⟩
+    rcases hL.exists_level_or_neck hφ (hfA z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
     · exact .level (fA z i) q (by simpa only [hRA] using hq) hqc hv
     · refine .neck (fA z (SA z).root) T.root (hrA z) ?_ ?_ ((htA₀ z).comp hφ) hv
@@ -154,7 +226,14 @@ theorem isLevelOrNeck
       · simpa only [hRA, hw] using hi
       · simpa only [hRA, hpA z j hj₀] using hne
       · simpa only [hpA z j hj₀, hw] using hj
-  · rcases hL.exists_level_or_neck hφ (hfB z) with
+  · -- At `zB z = 0` the points tend to `∞`; otherwise they tend to a point of `ℂ`.
+    by_cases h0 : equivRealProdCLM.symm (zB z) = 0
+    · rw [h0, invChart_symm_zero] at hz
+      exact .inl hz
+    refine .inr ⟨hz.eventually_ne ?_, ?_⟩
+    · rw [invChart_symm_of_ne_zero h0]
+      exact coe_ne_infty _
+    rcases hL.exists_level_or_neck hφ (hfB z) with
       ⟨i, q, hq, hqc, hv⟩ | ⟨-, hv, hne⟩ | ⟨i, j, hij, hp, hw, hi, hj, hne, hv⟩
     · exact .level (fB z i) q (by simpa only [hRB] using hq) hqc hv
     · refine .neck (fB z (SB z).root) T.root (hrB z) (by simpa only [hR] using hc) ?_
@@ -170,6 +249,8 @@ theorem isLevelOrNeck
       · simpa only [hRB, hw] using hi
       · simpa only [hRB, hpB z j hj₀] using hne
       · simpa only [hpB z j hj₀, hw] using hj
+
+end IsChildPlace
 
 end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
 

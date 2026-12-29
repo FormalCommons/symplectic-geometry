@@ -35,14 +35,14 @@ class `a` of degree two on `ruledSurface S`,
 the pole section through `∞` (second component).
 
 It then builds a closed two-form `ruledForm S hα` on `ruledSurface S`, for each circle connection
-form `α` on the unitary frame bundle `P₁` of the clutching line bundle of Chern number `1` of
+form `α` on the unitary frame bundle `P₁` of the clutching line bundle of Chern number `-1` of
 which `ruledSurface S` is the associated sphere bundle: Weinstein's form
 `SymplecticGeometry.associatedForm` for the Fubini–Study form `ω_FS` of the fibre, of total area
 one, and the moment map `OnePoint.circleMomentMap` of the rotations, which is `0` at `0` and pairs
-with `TauCeti.circleGroupLieAlgebraGenerator` to `-(2π)⁻¹` at `∞`. It restricts to `ω_FS` on the
+with `TauCeti.circleGroupLieAlgebraGenerator` to `(2π)⁻¹` at `∞`. It restricts to `ω_FS` on the
 fibres, so it has fibre integral `1` (`TauCeti.MapFiber.Atlas.RestrictsTo.hasFiberIntegralOne`). Its
 pull-back along the pole section through a pole `p` is the value of the moment map at `p` times the
-curvature of `α`, whose integral over `S` is `-2π` times the Chern number `1`
+curvature of `α`, whose integral over `S` is `-2π` times the Chern number `-1`
 (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). So its coefficients are `(0, 1)`,
 without any rescaling of `ω_FS`.
 
@@ -58,7 +58,7 @@ the pole sections. Pointwise `Θ ∧ Θ = 2 μ̃ Θ ∧ π^* F_α`, for the func
 `μ(·)(ξ₀) ω_FS` on every fibre. So the integral is `2 (∫_F μ(·)(ξ₀) ω_FS) (∫_S F_α)` by
 integration along the fibres
 (`TauCeti.MapFiber.Atlas.IsContMDiff.integralTopForm_wedge_mpullback_of_restrictsTo`), that is
-`2 · (-(4π)⁻¹) · (-2π) = 1`, which is `μ₊² - μ₋²` for its coefficients `(0, 1)`.
+`2 · (4π)⁻¹ · 2π = 1`, which is `μ₊² - μ₋²` for its coefficients `(0, 1)`.
 
 The map `ruledCoefficients S` is linear, and well defined on cohomology because it is assembled
 from Tau Ceti's pull-back on de Rham cohomology `TauCeti.deRhamCohomology.map` and its integration
@@ -89,8 +89,8 @@ orientation, so `μ₊² - μ₋² = ∫ τ ∧ τ`, computed with that orientat
 Conversely, for `0 < μ₋ < μ₊` the form `τ = (μ₊ - μ₋) Θ + μ₋ π^* ω_S` is such a symplectic form
 with coefficients `(μ₋, μ₊)`. Here `ω_S` is a positive area form on `S` of total area one
 (`TauCeti.exists_smoothForm_isPositive_integralTopForm_eq_one`), and `Θ` is built from a circle
-connection whose curvature is `-2π ω_S`, which exists because the clutching line bundle has Chern
-number `1`
+connection whose curvature is `2π ω_S`, which exists because the clutching line bundle has Chern
+number `-1`
 (`SymplecticGeometry.IsCircleConnectionForm.isCircleConnectionCurvature_of_integralTopForm_eq`).
 Over a point of the fibre of height `h ∈ [0, 1]` the base part of `τ` is
 `μ₋ ω_S + (μ₊ - μ₋) μ(v)(ξ₀) F_α = (μ₋ + (μ₊ - μ₋) h) ω_S`, which is positive, so
@@ -134,7 +134,7 @@ flat model is needed to find `(a₁, a₂)`: since `Θ ∧ Θ = 0`, also `Θ' �
   through a fixed point `z` is the value of the moment map at `z` times the curvature of `α`.
 * `SymplecticGeometry.mpullback_poleSection_zero_ruledForm`,
   `SymplecticGeometry.mpullback_poleSection_infty_ruledForm`: its pull-backs along the pole
-  sections are `0` and `-(2π)⁻¹` times the curvature of `α`.
+  sections are `0` and `(2π)⁻¹` times the curvature of `α`.
 * `SymplecticGeometry.ruledCoefficients_ruledForm`: its coefficients are `(0, 1)`.
 * `SymplecticGeometry.integralTopForm_curvature_clutchingLineBundle`: the curvature of a circle
   connection form on the unitary frame bundle of the clutching line bundle of Chern number `k`
@@ -173,8 +173,6 @@ public section
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry
-
-attribute [local instance] OnePoint.circleAction
 
 open TauCeti
 
@@ -251,9 +249,11 @@ section RuledForm
 open _root_.Bundle OrthonormalFrameBundle Real SymplecticGeometry.Bundle
 open scoped ContMDiffHermitianMetric VectorBundle.ComplexToReal TauCeti.ComplexManifold
 
+-- The exponent `-1` of the clutching line bundle of `ruledSurface S` is written `Int.negSucc 0`,
+-- as in its definition: with the literal `-1` the instance problems on its fibres time out.
 variable {S}
   {α : SmoothForm ((𝓡 2).prod (𝓡 1)) (ManifoldTotalSpace Circle (Fiber ℂ ℂ
-    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber ℂ)) ℝ 1}
 
 variable (S) in
@@ -315,14 +315,14 @@ theorem mpullback_poleSection_zero_ruledForm (hα : IsCircleConnectionForm α) :
   simp [mpullback_poleSection_ruledForm, OnePoint.circleMomentMap_zero]
 
 /-- The pull-back of the normalized Weinstein form along the pole section through `∞` is
-`-(2π)⁻¹` times the curvature of `α`, since the height is `1` at `∞`. -/
+`(2π)⁻¹` times the curvature of `α`, since the height is `1` at `∞`. -/
 theorem mpullback_poleSection_infty_ruledForm (hα : IsCircleConnectionForm α) :
     SmoothForm.mpullback (poleSection S OnePoint.infty OnePoint.circle_smul_infty)
       (contMDiff_poleSection S OnePoint.circle_smul_infty) (ruledForm S hα).val =
-      (-(2 * π)⁻¹) • hα.curvature := by
+      (2 * π)⁻¹ • hα.curvature := by
   rw [mpullback_poleSection_ruledForm,
       OnePoint.circleMomentMap_apply_circleGroupLieAlgebraGenerator,
-    OnePoint.fubiniStudyHeight_infty, neg_div, one_div]
+    OnePoint.fubiniStudyHeight_infty, one_div]
 
 /-- The curvature of a circle connection form `α` on the unitary frame bundle of the clutching line
 bundle of Chern number `k` integrates over `S` to `-2πk`
@@ -341,8 +341,8 @@ theorem integralTopForm_curvature_clutchingLineBundle (k : ℤ)
 
 /-- **The coefficients of the normalized Weinstein form** are `0` along the pole section through
 `0` and `1` along the pole section through `∞`: `μ₋ = 0` for `B_{-1}` (first component) and
-`μ₊ = 1` for `B_{+1}` (second component). The second is `-(2π)⁻¹` times the integral of
-the curvature of `α`, which is the Chern number `1` of the clutching line bundle
+`μ₊ = 1` for `B_{+1}` (second component). The second is `(2π)⁻¹` times the integral of
+the curvature of `α`, which is `-2π` times the Chern number `-1` of the clutching line bundle
 (`SymplecticGeometry.Bundle.chernNumber_eq_integral_curvature`). It has priority over
 `ruledCoefficients_mk`, which also matches its left side. -/
 @[simp high]
@@ -351,7 +351,8 @@ theorem ruledCoefficients_ruledForm (hα : IsCircleConnectionForm α) :
   rw [ruledCoefficients_mk, mpullback_poleSection_zero_ruledForm,
     mpullback_poleSection_infty_ruledForm]
   simp only [ZeroMemClass.coe_zero, integralTopForm_zero, Submodule.coe_smul, integralTopForm_smul,
-    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
+    integralTopForm_curvature_clutchingLineBundle (Int.negSucc 0) hα, Int.cast_negSucc,
+      zero_add, Nat.cast_one]
   field_simp
 
 /-! ### The integral of the square of the normalized Weinstein form -/
@@ -389,7 +390,8 @@ theorem integralTopForm_wedge_ruledForm_self (hα : IsCircleConnectionForm α)
       hres hα.curvature, SmoothForm.coe_funSMulₗ]
   simp only [circleMomentFunction_apply]
   rw [OnePoint.integralTopForm_circleMomentMap_smul_fubiniStudyForm,
-    integralTopForm_curvature_clutchingLineBundle 1 hα, Int.cast_one]
+    integralTopForm_curvature_clutchingLineBundle (Int.negSucc 0) hα, Int.cast_negSucc,
+      zero_add, Nat.cast_one]
   field_simp
   ring
 
@@ -429,7 +431,7 @@ theorem integral_map_fiberInclusionMap_ruledSurfaceAtlas_eq_sub {x b : S}
             ((isContMDiff_ruledSurfaceAtlas S).contMDiffOn_trivAt_symm x) hb) 2 a) =
       (ruledCoefficients S a).2 - (ruledCoefficients S a).1 := by
   obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
-    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber ℂ)
   obtain ⟨y, hy, -⟩ := exists_eq_smul_mk_ruledForm_add_map hα a
   have h := integral_map_fiberInclusionMap_smul_mk_add_map (isContMDiff_ruledSurfaceAtlas S) hb
@@ -455,7 +457,7 @@ theorem fiberInclusionIntegral_ruledSurfaceAtlas_eq_sub {x b : S}
 integrals over the two pole sections. -/
 theorem ruledCoefficients_injective : Function.Injective (ruledCoefficients S) := by
   obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
-    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber ℂ)
   refine (injective_iff_map_eq_zero _).2 fun a ha ↦ ?_
   obtain ⟨y, hy, hyint⟩ := exists_eq_smul_mk_ruledForm_add_map hα a
@@ -477,7 +479,7 @@ theorem integralTopForm_wedge_self_eq_sq_sub_sq
       (ruledCoefficients S (deRhamCohomology.mk _ 2 φ)).2 ^ 2 -
         (ruledCoefficients S (deRhamCohomology.mk _ 2 φ)).1 ^ 2 := by
   obtain ⟨α, hα⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
-    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber ℂ)
   obtain ⟨y, hy, hyint⟩ := exists_eq_smul_mk_ruledForm_add_map hα (deRhamCohomology.mk _ 2 φ)
   obtain ⟨β, rfl⟩ := deRhamCohomology.mk_surjective (𝓡 2) 2 y
@@ -556,15 +558,17 @@ theorem exists_isOrientedCompatible_of_lt_of_pos {μm μp : ℝ} (hm : 0 < μm) 
         (complexCurveOrientation ℂ (OnePoint ℂ)) τ),
       ruledCoefficients S (deRhamCohomology.mk _ 2
         ⟨τ, hτ.isSymplectic.isClosed.mem_closedForms⟩) = (μm, μp) := by
-  -- An area form `ω_S` of total area one, and a circle connection with curvature `-2π ω_S`.
+  -- An area form `ω_S` of total area one, and a circle connection with curvature `2π ω_S`.
   obtain ⟨η, hη, hη1⟩ := exists_smoothForm_isPositive_integralTopForm_eq_one S.o
   obtain ⟨α₀, hα₀⟩ := exists_isCircleConnectionForm (IB := 𝓡 2) (P := Fiber ℂ ℂ
-    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ 1)
+    (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber ℂ)
   obtain ⟨α, hα, hcurv⟩ := (isCircleConnectionCurvature_def _ _).1
-    (hα₀.isCircleConnectionCurvature_of_integralTopForm_eq S.o (σ := (-(2 * π)) • η) (by
+    (hα₀.isCircleConnectionCurvature_of_integralTopForm_eq S.o (σ := (2 * π) • η) (by
       rw [Submodule.coe_smul, integralTopForm_smul, hη1,
-        integralTopForm_curvature_clutchingLineBundle 1 hα₀, Int.cast_one, mul_one]))
+        integralTopForm_curvature_clutchingLineBundle (Int.negSucc 0) hα₀, Int.cast_negSucc,
+      zero_add, Nat.cast_one]
+      ring))
   have hηc : (μm • η).IsClosed := SmoothForm.isClosed_of_finrank_le (by simp) _
   -- The form `τ = (μp - μm) Θ + π^* (μm ω_S)`, as a closed form.
   let ψ : closedForms ((𝓡 2).prod 𝓘(ℝ, ℂ)) (ruledSurface S) 2 := (μp - μm) • ruledForm S hα +
