@@ -989,6 +989,102 @@ private theorem mk_out_eq_singularFace_of_sigma_mk_eq {m : ℕ}
     simp only [eqToHom_eqToHom_apply, eqToHom_refl, CategoryTheory.id_apply] at this
     exact this
 
+/-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the facets
+`prismSimplexFacet` opposite to `v` and to `u`, at the common face, when `v` and `u` are both
+among `j` and `j + 1`. Here `u` is the vertex `u'` of the facet opposite to `v`, and `v` the
+vertex `v'` of the facet opposite to `u`. -/
+private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_mem {m : ℕ}
+    (q : Quotient (plShiftSetoid E (m + 1))) (j : Fin (m + 2)) {v u : Fin (m + 3)}
+    (hv : v = j.castSucc ∨ v = j.succ) (hu : u = j.castSucc ∨ u = j.succ)
+    {u' v' : Fin (m + 2)} (hu' : v.succAbove u' = u) (hv' : u.succAbove v' = v) {dv du : ℕ}
+    {cv : Quotient (plShiftSetoid (E × unitInterval) dv)}
+    {cu : Quotient (plShiftSetoid (E × unitInterval) du)}
+    (hcv : (⟨⟨dv⟩, cv⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      prismSimplexFacet hE q j v)
+    (hcu : (⟨⟨du⟩, cu⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      prismSimplexFacet hE q j u)
+    {Wv : (simplex.{0} dv).Idx} {Wu : (simplex.{0} du).Idx} {wv : Fin (dv + 1)}
+    {wu : Fin (du + 1)} (hWv : Wv.val = Finset.univ.erase ⟨wv⟩) (hwv : (wv : ℕ) = u')
+    (hWu : Wu.val = Finset.univ.erase ⟨wu⟩) (hwu : (wu : ℕ) = v') :
+    (⟨⟨_⟩, plShiftFace cv Wv⟩ :
+        Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      ⟨⟨_⟩, plShiftFace cu Wu⟩ := by
+  have h1 := congrArg Fin.val hu'
+  have h2 := congrArg Fin.val hv'
+  have hvu : (v : ℕ) ≠ u := fun h => Fin.succAbove_ne v u' (hu'.trans (Fin.ext h).symm)
+  have hv0 : (v : ℕ) = j ∨ (v : ℕ) = j + 1 := by rcases hv with rfl | rfl <;> simp
+  have hu0 : (u : ℕ) = j ∨ (u : ℕ) = j + 1 := by rcases hu with rfl | rfl <;> simp
+  simp only [Fin.val_succAbove] at h1 h2
+  have huv : u' = v' := Fin.ext (by split_ifs at h1 h2 <;> omega)
+  refine ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq (hcv.trans (prismSimplexFacet_of_mem hE q j hv))
+    hWv (coe_simplexFacet u') hwv).trans (sigma_mk_plShiftFace_prismFace hE q v u')).trans
+    (Eq.trans ?_ ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq
+      (hcu.trans (prismSimplexFacet_of_mem hE q j hu))
+      hWu (coe_simplexFacet v') hwu).trans (sigma_mk_plShiftFace_prismFace hE q u v')).symm)
+  subst huv
+  refine sigma_mk_prismFace_congr hE (i := ⟨⟨_⟩, plShiftFace q (simplexFacet u')⟩) rfl _ _ ?_
+  simp only [Fin.val_cast, Fin.val_predAbove]
+  split_ifs at * <;> omega
+
+/-- The hypothesis of `CircleMFSet.exists_plShiftFace_stdSimplexFacet_eq` for the facets
+`prismSimplexFacet` opposite to `v` and to `u`, at the common face, when `v` is `j` or `j + 1`
+and `u` is not. -/
+private theorem sigma_mk_plShiftFace_prismSimplexFacet_eq_of_mem_of_not_mem {m : ℕ}
+    (q : Quotient (plShiftSetoid E (m + 1))) (j : Fin (m + 2))
+    (ih : ∀ k < m + 1, ∀ (q' : Quotient (plShiftSetoid E k)) (j' : Fin (k + 1)),
+      IsPrismSimplex hE k q' j' (fun V _ b => prismSimplex hE ⟨⟨_⟩, plShiftFace q' V⟩ b)
+        (prismSimplex hE ⟨⟨k⟩, q'⟩ j'))
+    {v u : Fin (m + 3)}
+    (hv : v = j.castSucc ∨ v = j.succ) (hu : ¬(u = j.castSucc ∨ u = j.succ))
+    {u' v' : Fin (m + 2)} (hu' : v.succAbove u' = u) (hv' : u.succAbove v' = v) {dv du : ℕ}
+    {cv : Quotient (plShiftSetoid (E × unitInterval) dv)}
+    {cu : Quotient (plShiftSetoid (E × unitInterval) du)}
+    (hcv : (⟨⟨dv⟩, cv⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      prismSimplexFacet hE q j v)
+    (hcu : (⟨⟨du⟩, cu⟩ : Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      prismSimplexFacet hE q j u)
+    {Wv : (simplex.{0} dv).Idx} {Wu : (simplex.{0} du).Idx} {wv : Fin (dv + 1)}
+    {wu : Fin (du + 1)} (hWv : Wv.val = Finset.univ.erase ⟨wv⟩) (hwv : (wv : ℕ) = u')
+    (hWu : Wu.val = Finset.univ.erase ⟨wu⟩) (hwu : (wu : ℕ) = v') :
+    (⟨⟨_⟩, plShiftFace cv Wv⟩ :
+        Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
+      ⟨⟨_⟩, plShiftFace cu Wu⟩ := by
+  have h1 := congrArg Fin.val hu'
+  have h2 := congrArg Fin.val hv'
+  have hvu : (v : ℕ) ≠ u := fun h => Fin.succAbove_ne v u' (hu'.trans (Fin.ext h).symm)
+  have hu1 : (u : ℕ) ≠ j := fun h => hu (.inl (Fin.ext h))
+  have hu2 : (u : ℕ) ≠ j + 1 := fun h => hu (.inr (Fin.ext h))
+  simp only [Fin.val_succAbove] at h1 h2
+  have hv0 : (v : ℕ) = j ∨ (v : ℕ) = j + 1 := by
+    rcases hv with rfl | rfl <;> simp
+  -- The facet opposite to `u` is the staircase simplex at `b` over the face of `q` opposite to
+  -- `w`.
+  let w : Fin (m + 2) := ⟨if (u : ℕ) < j then u else u - 1, by
+    have := u.isLt; split_ifs <;> omega⟩
+  let b : Fin ((simplexFacet w).val.card - 1 + 1) :=
+    ⟨if (u : ℕ) < j then (j : ℕ) - 1 else j, by
+      rw [card_simplexFacet_sub_one]; have := j.isLt; have := u.isLt
+      split_ifs <;> omega⟩
+  have hk : (simplexFacet w).val.card - 1 < m + 1 := by rw [card_simplexFacet_sub_one]; omega
+  let v'' : Fin ((simplexFacet w).val.card - 1 + 2) := ⟨v', by
+    rw [card_simplexFacet_sub_one]; exact v'.isLt⟩
+  have hv'' : v'' = b.castSucc ∨ v'' = b.succ := by
+    clear hv hcv hcu
+    simp only [v'', b, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
+    split_ifs at h1 h2 ⊢ <;> omega
+  have huw : u' = w := Fin.ext (by simp only [w]; split_ifs at h1 h2 ⊢ <;> omega)
+  refine ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq (hcv.trans (prismSimplexFacet_of_mem hE q j hv))
+    hWv (coe_simplexFacet u') hwv).trans (sigma_mk_plShiftFace_prismFace hE q v u')).trans
+    (Eq.trans ?_ ((sigma_mk_plShiftFace_eq_of_sigma_mk_eq
+      (hcu.trans (prismSimplexFacet_of_not_mem hE q j hu (coe_simplexFacet w) rfl b rfl))
+      hWu (coe_simplexFacet v'') hwu).trans
+      ((ih _ hk _ b).2.1 _ v'' (coe_simplexFacet v'') hv'')).symm)
+  clear_value w
+  subst huw
+  refine sigma_mk_prismFace_congr hE (i := ⟨⟨_⟩, plShiftFace q (simplexFacet u')⟩) rfl _ _ ?_
+  simp only [Fin.val_cast, Fin.val_predAbove, v'']
+  split_ifs at h1 h2 ⊢ <;> omega
+
 /-- The interior case of the construction of `prismSimplex`, in dimension `m + 1`: some class
 has the property that defines `prismSimplex`, a lift with the classes `prismSimplexFacet` as
 facets. -/
