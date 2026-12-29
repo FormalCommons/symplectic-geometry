@@ -748,8 +748,9 @@ private abbrev IsPrismSimplex (n : ℕ) (q : Quotient (plShiftSetoid E n)) (j : 
     ∀ (V : (simplex.{0} (n + 1)).Idx) (v : Fin (n + 2)), V.val = Finset.univ.erase ⟨v⟩ →
       v ≠ j.castSucc → v ≠ j.succ →
       ∀ (W : (simplex.{0} n).Idx) (hW : W ≠ ⊤) (w : Fin (n + 1)),
-        W.val = Finset.univ.erase ⟨w⟩ → (w : ℕ) = (if (v : ℕ) < j then v else v - 1) →
-        ∀ b : Fin (W.val.card - 1 + 1), (b : ℕ) = (if (v : ℕ) < j then j - 1 else j) →
+        W.val = Finset.univ.erase ⟨w⟩ →
+        (w : ℕ) = (if (v : ℕ) < j then (v : ℕ) else (v : ℕ) - 1) →
+        ∀ b : Fin (W.val.card - 1 + 1), (b : ℕ) = (if (v : ℕ) < j then (j : ℕ) - 1 else j) →
           (⟨⟨_⟩, plShiftFace c V⟩ :
               Σ m : ULift.{0} ℕ, Quotient (plShiftSetoid (E × unitInterval) m.down)) =
             ⟨⟨_⟩, f W hW b⟩
@@ -811,6 +812,91 @@ private def prismSimplexFacet {m : ℕ} (q : Quotient (plShiftSetoid E (m + 1)))
       have h1 : (v : ℕ) ≠ j := fun h' => h (.inl (Fin.ext h'))
       have h2 : (v : ℕ) ≠ j + 1 := fun h' => h (.inr (Fin.ext h'))
       split_ifs <;> omega⟩⟩
+
+/-- The staircase simplices over standard simplices of equal dimensions `m = D`, at indices of
+equal values, agree through the casts `eqToHom`. -/
+private theorem staircaseSimplex_eqToHom_apply {m D : ℕ} (h : m = D) (b : Fin (D + 1))
+    (b' : Fin (m + 1)) (hb : (b : ℕ) = b') (y : simplex.{0} (m + 1)) :
+    staircaseSimplex D b (eqToHom (congrArg (fun d => simplex.{0} (d + 1)) h) y) =
+      Prod.map (eqToHom (congrArg simplex.{0} h)) id (staircaseSimplex m b' y) := by
+  subst h
+  obtain rfl := Fin.ext hb
+  rw [eqToHom_refl, eqToHom_refl]
+  exact Prod.ext (by simp) (by simp)
+
+/-- The first property of `prismSimplex` at the facets opposite to `j` and `j + 1`: the classes
+`prismFace` there lie over the faces of the map of the `j`-th staircase simplex. -/
+private theorem mk_prismFace_out_eq_singularFace {n : ℕ} (q : Quotient (plShiftSetoid E n))
+    (j : Fin (n + 1)) (v : Fin (n + 2)) (hv : v = j.castSucc ∨ v = j.succ) (x : simplex.{0} n) :
+    (Quotient.mk _ ((prismFace hE ⟨⟨n⟩, q⟩ v).out x) :
+        orbitRel.Quotient Circle (E × unitInterval)) =
+      MFSet.singularFace ((orbitRel.Quotient.mkContinuousMap Circle (E × unitInterval)).comp
+        ((q.out.prodMap (ContinuousMap.id unitInterval)).comp (staircaseSimplex n j)))
+        (simplexFacet v) (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v).symm) x) := by
+  have h : MFSet.singularFace (staircaseSimplex n j) (simplexFacet v)
+      (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v).symm) x) =
+        staircaseFace n v x := by
+    rcases hv with rfl | rfl
+    · exact singularFace_staircaseSimplex_simplexFacet_castSucc_self j x
+    · exact singularFace_staircaseSimplex_simplexFacet_succ_self j x
+  rw [mk_prismFace_out_apply, MFSet.singularFace_comp, MFSet.singularFace_comp,
+    ContinuousMap.comp_apply, ContinuousMap.comp_apply, h,
+    orbitRel.Quotient.mkContinuousMap_apply]
+  rfl
+
+omit [ContinuousSMul Circle E] in
+/-- The first property of `prismSimplex` at the other facets: a class over the staircase simplex
+at `b` over the face of `q` opposite to `w` lies over the face opposite to `v` of the map of the
+`j`-th staircase simplex over `q`, where `w = v` and `b = j - 1` for `v < j`, and `w = v - 1` and
+`b = j` for `v > j + 1`. -/
+private theorem mk_out_eq_singularFace_staircaseSimplex {m : ℕ}
+    (q : Quotient (plShiftSetoid E (m + 1))) (j : Fin (m + 2)) (v : Fin (m + 3))
+    (hvj : (v : ℕ) ≠ j) (hvj' : (v : ℕ) ≠ j + 1) (w : Fin (m + 2))
+    (hw : (w : ℕ) = if (v : ℕ) < j then (v : ℕ) else (v : ℕ) - 1)
+    (b : Fin ((simplexFacet w).val.card - 1 + 1))
+    (hb : (b : ℕ) = if (v : ℕ) < j then (j : ℕ) - 1 else j)
+    (c : Quotient (plShiftSetoid (E × unitInterval) ((simplexFacet w).val.card - 1 + 1)))
+    (hc : ∀ x, (Quotient.mk _ (c.out x) : orbitRel.Quotient Circle (E × unitInterval)) =
+      Quotient.mk _ (Prod.map (plShiftFace q (simplexFacet w)).out id
+        (staircaseSimplex _ b x)))
+    (y : simplex.{0} (m + 1)) :
+    (Quotient.mk _ (c.out (eqToHom (congrArg (fun d => simplex.{0} (d + 1))
+        (card_simplexFacet_sub_one w).symm) y)) : orbitRel.Quotient Circle (E × unitInterval)) =
+      MFSet.singularFace ((orbitRel.Quotient.mkContinuousMap Circle (E × unitInterval)).comp
+        ((q.out.prodMap (ContinuousMap.id unitInterval)).comp (staircaseSimplex (m + 1) j)))
+        (simplexFacet v)
+        (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v).symm) y) := by
+  -- The face of the staircase simplex, by the two face identities of `Cell/Simplex/Staircase`.
+  have h : ∃ b' : Fin (m + 1), (b' : ℕ) = b ∧
+      MFSet.singularFace (staircaseSimplex (m + 1) j) (simplexFacet v)
+        (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one v).symm) y) =
+      Prod.map (fun y => MFSet.singularFace (ContinuousMap.id (simplex.{0} (m + 1)))
+          (simplexFacet w) (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one w).symm) y))
+        id (staircaseSimplex m b' y) := by
+    by_cases hlt : (v : ℕ) < j
+    · obtain rfl : v = w.castSucc := Fin.ext (by rw [Fin.val_castSucc, hw, if_pos hlt])
+      have hwj : w < j := by rw [Fin.lt_def]; simpa using hlt
+      refine ⟨j.pred (Fin.ne_zero_of_lt hwj), ?_,
+        singularFace_staircaseSimplex_simplexFacet_castSucc_of_lt hwj y⟩
+      rw [hb, if_pos hlt, Fin.val_pred]
+    · have hjv : (j : ℕ) + 1 < v := by omega
+      obtain rfl : v = w.succ := Fin.ext (by rw [Fin.val_succ, hw, if_neg hlt]; omega)
+      obtain ⟨j', rfl⟩ : ∃ j' : Fin (m + 1), j'.castSucc = j :=
+        ⟨⟨j, by have := w.isLt; simp only [Fin.val_succ] at hjv; omega⟩, rfl⟩
+      refine ⟨j', by rw [hb, if_neg hlt]; rfl,
+        singularFace_staircaseSimplex_castSucc_simplexFacet_succ_of_castSucc_lt ?_ y⟩
+      rw [Fin.lt_def]
+      simp only [Fin.val_succ, Fin.val_castSucc] at hjv ⊢
+      omega
+  obtain ⟨b', hb', h⟩ := h
+  rw [hc, staircaseSimplex_eqToHom_apply (card_simplexFacet_sub_one w).symm b b' hb'.symm,
+    MFSet.singularFace_comp,
+    MFSet.singularFace_comp, ContinuousMap.comp_apply, ContinuousMap.comp_apply, h,
+    orbitRel.Quotient.mkContinuousMap_apply]
+  refine orbitRel.Quotient.mk_prodMk_eq_of_mk_eq (fun _ => rfl) ?_
+  rw [mk_apply_eq_of_plShiftSetoid_mk_eq_mk
+    ((Quotient.out_eq _).trans (plShiftFace_eq_mk_out q _))]
+  simp only [MFSet.singularFace_apply, ContinuousMap.id_apply]
 
 end StaircaseSimplex
 
