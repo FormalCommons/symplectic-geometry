@@ -74,8 +74,9 @@ shift, and these maps form the morphism of complexes
 `SymplecticGeometry.CircleMFSet.chainsProd w`. As
 `SymplecticGeometry.MFSet.Family.Pairing.intChainComplexCross` and
 `SymplecticGeometry.MFSet.Family.Pairing.chainsProd` (`MFSet/Chains/Family/Prod.lean`), both are
-built by `ChainComplex.tensorDesc` (`SymplecticGeometry/Algebra/Homology/Monoidal/TensorDesc.lean`)
-from the products in each pair of degrees and their Leibniz rules, with the truncation as target:
+built by `ChainComplex.linearTensorDesc`, the form for modules of `ChainComplex.tensorDesc`
+(`SymplecticGeometry/Algebra/Homology/Monoidal/TensorDesc.lean`), from the products in each pair
+of degrees and their Leibniz rules, with the truncation as target:
 its differential from degree `n + 1` to degree `n` is that from `n + 2` to `n + 1`
 (`ChainComplex.truncate_obj_d`), which is the differential in those rules.
 
@@ -104,8 +105,9 @@ their proofs are adapted from `SymplecticGeometry.MFSet.CellMapFamily.pushforwar
 `SymplecticGeometry.MFSet.chainsProd_comp_chainsMap` (`MFSet/Chains/CrossProduct.lean`), for the
 cross product of chains of MF-sets, with the truncation on the target side as in
 `SymplecticGeometry.CircleMFSet.transfer_comp_truncate_map_chainsPushforward`. The reduction of
-the complex-level statements to the degreewise ones is `ChainComplex.tensorDesc_naturality`,
-which adapts Tau Ceti's `cubicalCrossProduct_naturality`
+the complex-level statements to the degreewise ones is `ChainComplex.linearTensorDesc_naturality`,
+the form for modules of `ChainComplex.tensorDesc_naturality`, which adapts Tau Ceti's
+`cubicalCrossProduct_naturality`
 (`TauCeti/AlgebraicTopology/Singular/Cubical/CrossProduct/Complex.lean`).
 
 ## Main definitions
@@ -361,57 +363,6 @@ section Complex
 variable {Y Y' : CircleMFSet.{0}} {X X' : Type} [TopologicalSpace X] [MulAction Circle X]
   [TopologicalSpace X'] [MulAction Circle X']
 
-/-- The Leibniz rule for the product of equivariant chains over `ℤ`, on chains of degrees `p + 1`
-and `q + 1`, read in the complexes of equivariant chains and the truncation: the form that
-`ChainComplex.tensorDesc` takes of
-`SymplecticGeometry.CircleMFSet.intDifferential_comp_intChainsCross`. -/
-theorem ofHom_intChainsCross_comp_truncate_obj_d (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
-    (h : p + 1 + (q + 1) = n + 1) :
-    ModuleCat.ofHom (intChainsCross Y Y' X X' w (p + 1) (q + 1) (n + 1) h) ≫
-        (ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex).d
-          (n + 1) n =
-      ((Y.equivariantFamily X).intChainComplex.d (p + 1) p ▷
-          (Y'.equivariantFamily X').intChainComplex.X (q + 1)) ≫
-          ModuleCat.ofHom (intChainsCross Y Y' X X' w p (q + 1) n (by omega)) +
-        ((-1 : ℤ) ^ (p + 1)) • ((Y.equivariantFamily X).intChainComplex.X (p + 1) ◁
-            (Y'.equivariantFamily X').intChainComplex.d (q + 1) q) ≫
-          ModuleCat.ofHom (intChainsCross Y Y' X X' w (p + 1) q n (by omega)) := by
-  rw [ChainComplex.truncate_obj_d, intChainComplex_d, intChainComplex_d, intChainComplex_d]
-  ext1
-  simp only [ModuleCat.hom_add, ModuleCat.hom_comp, ModuleCat.hom_zsmul, ModuleCat.hom_ofHom,
-    ModuleCat.hom_whiskerLeft, ModuleCat.hom_whiskerRight]
-  exact intDifferential_comp_intChainsCross w h
-
-/-- The Leibniz rule for the product of equivariant chains over `ℤ` of degrees `0` and `q + 1`,
-read in the complexes of equivariant chains and the truncation. -/
-theorem ofHom_intChainsCross_comp_truncate_obj_d_zero_left (w : PLCell.circle.orientation ⊤)
-    {q n : ℕ} (h : 0 + (q + 1) = n + 1) :
-    ModuleCat.ofHom (intChainsCross Y Y' X X' w 0 (q + 1) (n + 1) h) ≫
-        (ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex).d
-          (n + 1) n =
-      ((Y.equivariantFamily X).intChainComplex.X 0 ◁
-          (Y'.equivariantFamily X').intChainComplex.d (q + 1) q) ≫
-        ModuleCat.ofHom (intChainsCross Y Y' X X' w 0 q n (by omega)) := by
-  rw [ChainComplex.truncate_obj_d, intChainComplex_d, intChainComplex_d]
-  ext1
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerLeft]
-  exact intDifferential_comp_intChainsCross_zero_left w h
-
-/-- The Leibniz rule for the product of equivariant chains over `ℤ` of degrees `p + 1` and `0`,
-read in the complexes of equivariant chains and the truncation. -/
-theorem ofHom_intChainsCross_comp_truncate_obj_d_zero_right (w : PLCell.circle.orientation ⊤)
-    {p n : ℕ} (h : p + 1 + 0 = n + 1) :
-    ModuleCat.ofHom (intChainsCross Y Y' X X' w (p + 1) 0 (n + 1) h) ≫
-        (ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex).d
-          (n + 1) n =
-      ((Y.equivariantFamily X).intChainComplex.d (p + 1) p ▷
-          (Y'.equivariantFamily X').intChainComplex.X 0) ≫
-        ModuleCat.ofHom (intChainsCross Y Y' X X' w p 0 n (by omega)) := by
-  rw [ChainComplex.truncate_obj_d, intChainComplex_d, intChainComplex_d]
-  ext1
-  simp only [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_whiskerRight]
-  exact intDifferential_comp_intChainsCross_zero_right w h
-
 variable (Y Y' X X') in
 /-- The **product of equivariant chains** over `ℤ`, for an orientation `w` of the model circle, as
 a morphism of complexes from the tensor product of the complexes of equivariant chains of `Y` on
@@ -421,22 +372,37 @@ a morphism of complexes from the tensor product of the complexes of equivariant 
 def intChainComplexCross (w : PLCell.circle.orientation ⊤) :
     (Y.equivariantFamily X).intChainComplex ⊗ (Y'.equivariantFamily X').intChainComplex ⟶
       ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex :=
-  ChainComplex.tensorDesc (fun p q n h => ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h))
-    (fun _ _ _ h => ofHom_intChainsCross_comp_truncate_obj_d w h)
-    (fun _ _ h => ofHom_intChainsCross_comp_truncate_obj_d_zero_left w h)
-    (fun _ _ h => ofHom_intChainsCross_comp_truncate_obj_d_zero_right w h)
+  ChainComplex.linearTensorDesc (K := (Y.equivariantFamily X).intChainComplex)
+    (L := (Y'.equivariantFamily X').intChainComplex)
+    (M := ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex)
+    (intChainsCross Y Y' X X' w)
+    (fun _ _ _ h => by
+      simpa only [ChainComplex.truncate_obj_d, intChainComplexD_succ, ModuleCat.hom_ofHom] using
+        intDifferential_comp_intChainsCross w h)
+    (fun _ _ h => by
+      simpa only [ChainComplex.truncate_obj_d, intChainComplexD_succ, ModuleCat.hom_ofHom] using
+        intDifferential_comp_intChainsCross_zero_left w h)
+    (fun _ _ h => by
+      simpa only [ChainComplex.truncate_obj_d, intChainComplexD_succ, ModuleCat.hom_ofHom] using
+        intDifferential_comp_intChainsCross_zero_right w h)
 
 variable (Y Y' X X') in
 /-- `SymplecticGeometry.CircleMFSet.intChainComplexCross` unfolded. -/
 theorem intChainComplexCross_def (w : PLCell.circle.orientation ⊤) :
     intChainComplexCross Y Y' X X' w =
-      ChainComplex.tensorDesc (K := (Y.equivariantFamily X).intChainComplex)
+      ChainComplex.linearTensorDesc (K := (Y.equivariantFamily X).intChainComplex)
         (L := (Y'.equivariantFamily X').intChainComplex)
         (M := ChainComplex.truncate.obj ((Y.prod Y').equivariantFamily (X × X')).intChainComplex)
-        (fun p q n h => ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h))
-        (fun _ _ _ h => ofHom_intChainsCross_comp_truncate_obj_d w h)
-        (fun _ _ h => ofHom_intChainsCross_comp_truncate_obj_d_zero_left w h)
-        (fun _ _ h => ofHom_intChainsCross_comp_truncate_obj_d_zero_right w h) :=
+        (intChainsCross Y Y' X X' w)
+        (fun _ _ _ h => by
+          simpa only [ChainComplex.truncate_obj_d, intChainComplexD_succ, ModuleCat.hom_ofHom] using
+            intDifferential_comp_intChainsCross w h)
+        (fun _ _ h => by
+          simpa only [ChainComplex.truncate_obj_d, intChainComplexD_succ, ModuleCat.hom_ofHom] using
+            intDifferential_comp_intChainsCross_zero_left w h)
+        (fun _ _ h => by
+          simpa only [ChainComplex.truncate_obj_d, intChainComplexD_succ, ModuleCat.hom_ofHom] using
+            intDifferential_comp_intChainsCross_zero_right w h) :=
   (rfl)
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the product of complexes of
@@ -448,7 +414,7 @@ theorem ιTensorObj_intChainComplexCross_f (w : PLCell.circle.orientation ⊤) (
           (Y'.equivariantFamily X').intChainComplex p q n h ≫
         (intChainComplexCross Y Y' X X' w).f n =
       ModuleCat.ofHom (intChainsCross Y Y' X X' w p q n h) :=
-  ChainComplex.ιTensorObj_tensorDesc_f _ _ _ _ p q n h
+  ChainComplex.ιTensorObj_linearTensorDesc_f _ _ _ _ p q n h
 
 /-- The product of complexes of equivariant chains over `ℤ` sends the element `[g, z] ⊗ [g', z']`
 of the summand of degrees `(p, q)` of the tensor product to the product of generators
@@ -589,42 +555,6 @@ universe t
 variable {Y Y' : CircleMFSet.{0}} {X X' : Type} [TopologicalSpace X] [MulAction Circle X]
   [TopologicalSpace X'] [MulAction Circle X'] {R : Type t} [CommRing R]
 
-/-- The Leibniz rule for the product of equivariant chains over `R`, on chains of degrees `p + 1`
-and `q + 1`, read in the complexes of equivariant chains and the truncation: the form that
-`ChainComplex.tensorDesc` takes of `SymplecticGeometry.CircleMFSet.chains_d_comp_chainsCross`. -/
-theorem ofHom_chainsCross_comp_truncate_obj_d (w : PLCell.circle.orientation ⊤) {p q n : ℕ}
-    (h : p + 1 + (q + 1) = n + 1) :
-    ModuleCat.ofHom (chainsCross Y Y' X X' R w (p + 1) (q + 1) (n + 1) h) ≫
-        (ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)).d (n + 1) n =
-      ((Y.chains X R).d (p + 1) p ▷ (Y'.chains X' R).X (q + 1)) ≫
-          ModuleCat.ofHom (chainsCross Y Y' X X' R w p (q + 1) n (by omega)) +
-        ((-1 : ℤ) ^ (p + 1)) • ((Y.chains X R).X (p + 1) ◁ (Y'.chains X' R).d (q + 1) q) ≫
-          ModuleCat.ofHom (chainsCross Y Y' X X' R w (p + 1) q n (by omega)) := by
-  rw [ChainComplex.truncate_obj_d]
-  exact ModuleCat.hom_ext (chains_d_comp_chainsCross w h)
-
-/-- The Leibniz rule for the product of equivariant chains over `R` of degrees `0` and `q + 1`,
-read in the complexes of equivariant chains and the truncation. -/
-theorem ofHom_chainsCross_comp_truncate_obj_d_zero_left (w : PLCell.circle.orientation ⊤)
-    {q n : ℕ} (h : 0 + (q + 1) = n + 1) :
-    ModuleCat.ofHom (chainsCross Y Y' X X' R w 0 (q + 1) (n + 1) h) ≫
-        (ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)).d (n + 1) n =
-      ((Y.chains X R).X 0 ◁ (Y'.chains X' R).d (q + 1) q) ≫
-        ModuleCat.ofHom (chainsCross Y Y' X X' R w 0 q n (by omega)) := by
-  rw [ChainComplex.truncate_obj_d]
-  exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_left w h)
-
-/-- The Leibniz rule for the product of equivariant chains over `R` of degrees `p + 1` and `0`,
-read in the complexes of equivariant chains and the truncation. -/
-theorem ofHom_chainsCross_comp_truncate_obj_d_zero_right (w : PLCell.circle.orientation ⊤)
-    {p n : ℕ} (h : p + 1 + 0 = n + 1) :
-    ModuleCat.ofHom (chainsCross Y Y' X X' R w (p + 1) 0 (n + 1) h) ≫
-        (ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)).d (n + 1) n =
-      ((Y.chains X R).d (p + 1) p ▷ (Y'.chains X' R).X 0) ≫
-        ModuleCat.ofHom (chainsCross Y Y' X X' R w p 0 n (by omega)) := by
-  rw [ChainComplex.truncate_obj_d]
-  exact ModuleCat.hom_ext (chains_d_comp_chainsCross_zero_right w h)
-
 variable (Y Y' X X' R) in
 /-- The **product of equivariant chains** over a commutative ring `R`, for an orientation `w` of
 the model circle, as a morphism of complexes from the tensor product of the complexes of
@@ -633,21 +563,34 @@ equivariant chains of `Y.prod Y'` on `X × X'`: on the summand of degrees `(p, q
 `SymplecticGeometry.CircleMFSet.chainsCross`, the base change of the product over `ℤ`. -/
 def chainsProd (w : PLCell.circle.orientation ⊤) :
     Y.chains X R ⊗ Y'.chains X' R ⟶ ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R) :=
-  ChainComplex.tensorDesc (fun p q n h => ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h))
-    (fun _ _ _ h => ofHom_chainsCross_comp_truncate_obj_d w h)
-    (fun _ _ h => ofHom_chainsCross_comp_truncate_obj_d_zero_left w h)
-    (fun _ _ h => ofHom_chainsCross_comp_truncate_obj_d_zero_right w h)
+  ChainComplex.linearTensorDesc (K := Y.chains X R) (L := Y'.chains X' R)
+    (M := ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R)) (chainsCross Y Y' X X' R w)
+    (fun _ _ _ h => by
+      rw [ChainComplex.truncate_obj_d]
+      exact chains_d_comp_chainsCross w h)
+    (fun _ _ h => by
+      rw [ChainComplex.truncate_obj_d]
+      exact chains_d_comp_chainsCross_zero_left w h)
+    (fun _ _ h => by
+      rw [ChainComplex.truncate_obj_d]
+      exact chains_d_comp_chainsCross_zero_right w h)
 
 variable (Y Y' X X' R) in
 /-- `SymplecticGeometry.CircleMFSet.chainsProd` unfolded. -/
 theorem chainsProd_def (w : PLCell.circle.orientation ⊤) :
     chainsProd Y Y' X X' R w =
-      ChainComplex.tensorDesc (K := Y.chains X R) (L := Y'.chains X' R)
+      ChainComplex.linearTensorDesc (K := Y.chains X R) (L := Y'.chains X' R)
         (M := ChainComplex.truncate.obj ((Y.prod Y').chains (X × X') R))
-        (fun p q n h => ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h))
-        (fun _ _ _ h => ofHom_chainsCross_comp_truncate_obj_d w h)
-        (fun _ _ h => ofHom_chainsCross_comp_truncate_obj_d_zero_left w h)
-        (fun _ _ h => ofHom_chainsCross_comp_truncate_obj_d_zero_right w h) :=
+        (chainsCross Y Y' X X' R w)
+        (fun _ _ _ h => by
+          rw [ChainComplex.truncate_obj_d]
+          exact chains_d_comp_chainsCross w h)
+        (fun _ _ h => by
+          rw [ChainComplex.truncate_obj_d]
+          exact chains_d_comp_chainsCross_zero_left w h)
+        (fun _ _ h => by
+          rw [ChainComplex.truncate_obj_d]
+          exact chains_d_comp_chainsCross_zero_right w h) :=
   (rfl)
 
 /-- On the summand of degrees `(p, q)` of the tensor product, the product of complexes of
@@ -657,7 +600,7 @@ theorem ιTensorObj_chainsProd_f (w : PLCell.circle.orientation ⊤) (p q n : �
     HomologicalComplex.ιTensorObj (Y.chains X R) (Y'.chains X' R) p q n h ≫
         (chainsProd Y Y' X X' R w).f n =
       ModuleCat.ofHom (chainsCross Y Y' X X' R w p q n h) :=
-  ChainComplex.ιTensorObj_tensorDesc_f _ _ _ _ p q n h
+  ChainComplex.ιTensorObj_linearTensorDesc_f (R := R) _ _ _ _ p q n h
 
 /-- The product of complexes of equivariant chains over `R` sends the element
 `[g, r ⊗ z] ⊗ [g', s ⊗ z']` of the summand of degrees `(p, q)` of the tensor product to the product
@@ -834,10 +777,10 @@ theorem intChainComplexCross_comp_truncate_map_intChainComplexPushforward
       (intChainComplexPushforward X f ⊗ₘ intChainComplexPushforward X' f') ≫
         intChainComplexCross Z Z' X X' w := by
   rw [intChainComplexCross_def, intChainComplexCross_def]
-  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  refine ChainComplex.linearTensorDesc_naturality fun p q n h => ?_
   rw [ChainComplex.truncate_map_f, intChainComplexPushforward_f, intChainComplexPushforward_f,
-    intChainComplexPushforward_f]
-  exact ModuleCat.hom_ext (intChainsPushforward_comp_intChainsCross w f f' p q n h)
+    intChainComplexPushforward_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
+  exact intChainsPushforward_comp_intChainsCross w f f' p q n h
 
 /-- **Naturality of the product of complexes of equivariant chains over `ℤ` in equivariant
 maps**: for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product followed by
@@ -855,10 +798,10 @@ theorem intChainComplexCross_comp_truncate_map_intChainComplexMap
           intChainComplexMap (Y'.equivariantFamilyMap f' hf')) ≫
         intChainComplexCross Y Y' X₁ X₁' w := by
   rw [intChainComplexCross_def, intChainComplexCross_def]
-  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  refine ChainComplex.linearTensorDesc_naturality fun p q n h => ?_
   rw [ChainComplex.truncate_map_f, intChainComplexMap_f, intChainComplexMap_f,
-    intChainComplexMap_f]
-  exact ModuleCat.hom_ext (intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf')
+    intChainComplexMap_f, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom]
+  exact intChainsMap_prodMap_comp_intChainsCross w h f hf f' hf'
 
 end NaturalityComplex
 
@@ -930,9 +873,9 @@ theorem chainsProd_comp_truncate_map_chainsPushforward (w : PLCell.circle.orient
         ChainComplex.truncate.map (chainsPushforward (X × X') R (prodMap f f')) =
       (chainsPushforward X R f ⊗ₘ chainsPushforward X' R f') ≫ chainsProd Z Z' X X' R w := by
   rw [chainsProd_def, chainsProd_def]
-  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  refine ChainComplex.linearTensorDesc_naturality (R := R) fun p q n h => ?_
   rw [ChainComplex.truncate_map_f]
-  exact ModuleCat.hom_ext (chainsPushforward_f_comp_chainsCross w f f' p q n h)
+  exact chainsPushforward_f_comp_chainsCross w f f' p q n h
 
 /-- **Naturality of the product of complexes of equivariant chains over `R` in equivariant
 maps**: for continuous equivariant maps `f : X → X₁` and `f' : X' → X₁'`, the product followed by
@@ -948,9 +891,9 @@ theorem chainsProd_comp_truncate_map_chainsMap (w : PLCell.circle.orientation �
       (chainsMap R (Y.equivariantFamilyMap f hf) ⊗ₘ chainsMap R (Y'.equivariantFamilyMap f' hf')) ≫
         chainsProd Y Y' X₁ X₁' R w := by
   rw [chainsProd_def, chainsProd_def]
-  refine ChainComplex.tensorDesc_naturality fun p q n h => ?_
+  refine ChainComplex.linearTensorDesc_naturality (R := R) fun p q n h => ?_
   rw [ChainComplex.truncate_map_f]
-  exact ModuleCat.hom_ext (chainsMap_prodMap_f_comp_chainsCross w h f hf f' hf')
+  exact chainsMap_prodMap_f_comp_chainsCross w h f hf f' hf'
 
 end NaturalityRingComplex
 
