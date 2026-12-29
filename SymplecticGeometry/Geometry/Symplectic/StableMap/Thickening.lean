@@ -878,13 +878,21 @@ structure KeepsCurve.ReflectsArrows (hG : KeepsCurve G) : Prop where
 
 /-- **The functor of a map that keeps the curve**: it sends `x` to `G x` and an arrow to the
 arrow with the same isomorphism of curves. -/
-@[expose, reducible] def keepCurveFunctor (hG : KeepsCurve G) :
+@[expose] def keepCurveFunctor (hG : KeepsCurve G) :
     ThickenedMap Jfam β A ⥤ ThickenedMap Jfam' β' A' where
   obj := G
   map f := homMk (keepCurveHom hG.toElements_eq f) (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
   map_id x := hom_ext (by simp [keepCurveHom_def])
   map_comp f f' := hom_ext (by simp [keepCurveHom_def])
 
+@[simp]
+theorem keepCurveFunctor_obj (hG : KeepsCurve G) (x : ThickenedMap Jfam β A) :
+    (keepCurveFunctor hG).obj x = G x :=
+  (rfl)
+
+/-- The isomorphism of curves of the image of `f` under `keepCurveFunctor hG` is that of `f`,
+read through the equalities `hG.toElements_eq` (`keepCurveHom`). -/
+@[simp]
 theorem homToElements_keepCurveFunctor_map (hG : KeepsCurve G) (f : x ⟶ y) :
     homToElements ((keepCurveFunctor hG).map f) = keepCurveHom hG.toElements_eq f :=
   homToElements_homMk _ (hG.p_eq f) (hG.e_eq f) (hG.chartPoint_eq f)
@@ -896,8 +904,11 @@ def KeepsCurve.ReflectsArrows.fullyFaithful {hG : KeepsCurve G} (h : hG.Reflects
     (keepCurveFunctor hG).FullyFaithful where
   preimage f := homMk (eqToHom (hG.toElements_eq _).symm ≫ homToElements f ≫
     eqToHom (hG.toElements_eq _)) (h.p_eq f) (h.e_eq f) (h.chartPoint_eq f)
-  map_preimage f := hom_ext (by simp [keepCurveHom_def, homToElements_homMk])
-  preimage_map f := hom_ext (by simp [keepCurveHom_def, homToElements_homMk])
+  -- The `eqToHom`s of the preimage are typed with `G x`, and `simp` matches them with
+  -- `(keepCurveFunctor hG).obj x` only once `keepCurveFunctor` is unfolded, in the type of `f` too;
+  -- `keepCurveFunctor_obj` does not rewrite the type of `f`.
+  map_preimage f := hom_ext (by dsimp only [keepCurveFunctor] at f ⊢; simp [keepCurveHom_def])
+  preimage_map f := hom_ext (by dsimp only [keepCurveFunctor]; simp [keepCurveHom_def])
 
 end ThickenedMap
 
@@ -1076,7 +1087,6 @@ theorem keepsCurve_smul_reflectsArrows (γ : (α : A) → α.val.Γ) :
     ThickenedMap Jfam β A ⥤ ThickenedMap Jfam β A :=
   keepCurveFunctor (keepsCurve_smul γ)
 
-@[simp]
 theorem smulFunctor_obj (γ : (α : A) → α.val.Γ) (x : ThickenedMap Jfam β A) :
     (smulFunctor γ).obj x = γ • x :=
   (rfl)

@@ -191,6 +191,7 @@ variable {p} {x y : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A}
 
 /-- Read through `toFamily p`, which keeps the curve, the isomorphism of curves of `f : x ⟶ y`
 is that of `f`. -/
+@[simp]
 theorem keepCurveHom_toFamily (h : ∀ x, (toFamily p x).toElements = x.toElements) (f : x ⟶ y) :
     keepCurveHom h f = homToElements f := by
   rw [keepCurveHom_def]
@@ -235,7 +236,6 @@ family (`keepCurveFunctor`): it sends `x` to `toFamily p x`, keeping the isomorp
   keepCurveFunctor (keepsCurve_toFamily p)
 
 variable (Jfam β A p) in
-@[simp]
 theorem toFamilyFunctor_obj (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A) :
     (toFamilyFunctor Jfam β A p).obj x = toFamily p x :=
   (rfl)
