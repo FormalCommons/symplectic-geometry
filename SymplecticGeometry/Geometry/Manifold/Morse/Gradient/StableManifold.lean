@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Flow.SliceChart
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -20,6 +21,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 import TauCeti.Geometry.Manifold.IsManifold.Basic
+import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # Stable and unstable sets of a negative gradient flow: embedded submanifolds and dimensions
@@ -92,6 +94,9 @@ submanifold given by a slice chart.
 
 ## Main declarations
 
+* `SymplecticGeometry.eventually_forall_negGradientFlow_mem_of_mem_stableSet`: near a critical
+  point `q` with no other critical point nearby, the forward orbits of the points of the stable set
+  of `q` stay in any given neighbourhood of `q`.
 * `SymplecticGeometry.exists_negGradientFlow_mem_iff_eq_add_localStableGraph`: near `a`, read in
   the centred chart, the stable set, and the set of points whose forward orbit stays in a given
   neighbourhood of `a` that is not too large, are the local stable graph over the range of `P`.
@@ -132,7 +137,11 @@ gradient flow on a vector space, on a manifold through the extended chart at `a`
 integral curves to the stable set
 (`SymplecticGeometry.mem_stableSet_negGradientFlow_of_isMIntegralCurveOn`) follows Tau Ceti's
 private `TauCeti.mem_stableSet_globalFlow_of_isMIntegralCurveOn`
-(`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`). The transport of the chart at `a`
+(`TauCeti.Geometry.Manifold.VectorField.HyperbolicZero.Global`). That the points of the stable
+set near an isolated critical point have forward orbits near it
+(`SymplecticGeometry.eventually_forall_negGradientFlow_mem_of_mem_stableSet`) comes from
+`Flow.exists_mem_nhds_forall_apply_mem_of_le`, since `f` decreases along the flow and stays above
+its value at the critical point on the stable set. The transport of the chart at `a`
 to every point of the set follows Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.exists_stableSet_chart`
 (`TauCeti.Geometry.Manifold.Morse.Stable.Manifold`), for the negative gradient of any metric in
@@ -176,6 +185,25 @@ theorem mem_stableSet_negGradientFlow_of_isMIntegralCurveOn (hf : ContMDiff 𝓘
     isPreconnected_Ici self_mem_Ici
   exact (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn (b := 0) fun s hs ↦ by
     simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1 ha
+
+/-- **Points of the stable set near an isolated critical point stay near it.** Let `q` be a
+critical point of `f` near which `f` has no other critical point. For every neighbourhood `U`
+of `q`, the forward orbit of every point of the stable set of `q` close enough to `q` stays
+in `U`. -/
+theorem eventually_forall_negGradientFlow_mem_of_mem_stableSet
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q : M} (hcrit : q ∈ criticalPoints 𝓘(ℝ, E) f)
+    (hq : ∀ᶠ y in 𝓝[≠] q, y ∉ criticalPoints 𝓘(ℝ, E) f) {U : Set M} (hU : U ∈ 𝓝 q) :
+    ∀ᶠ y in 𝓝 q, y ∈ Flow.stableSet (negGradientFlow g hf) q →
+      ∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ U := by
+  have hisol : ∀ᶠ y in 𝓝 q, y ∈ criticalPoints 𝓘(ℝ, E) f → y = q :=
+    (eventually_nhdsWithin_iff.1 hq).mono fun y hy hyc ↦ by_contra fun hne ↦ hy hne hyc
+  obtain ⟨W, hW, hWU⟩ := Flow.exists_mem_nhds_forall_apply_mem_of_le hf.continuous
+    (fun _ ↦ strictAnti_negGradientFlow g hf) (negGradientFlow_eq_self g hf hcrit)
+    (eventually_forall_negGradientFlow_eq_self_imp_eq g hf hisol) hU
+  filter_upwards [hW] with y hy hyS t ht
+  exact hWU y hy t ht (Flow.le_of_mem_stableSet_of_antitone
+    ((Flow.apply_mem_stableSet_iff _ t).2 hyS) hf.continuous.continuousAt
+    (antitone_negGradientFlow g hf _))
 
 /-- **Forward orbits confined near a critical point form the local stable graph.** Let `g` be a
 smooth Riemannian metric on a compact boundaryless manifold, `1 ≤ n < ∞`, `f` a `C^(n+1)`
