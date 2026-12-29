@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Topolo
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.RegLocus
 public import TauCeti.RepresentationTheory.Intertwining.Transport
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
+import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.Regular.FootprintMap
 
 /-!
 # The index type of the Gromov–Witten atlas
@@ -54,11 +55,13 @@ file sets up that index type and the data of the atlas on it, in the form that T
   an implicit atlas, and its lemmas follow the proofs of the fields of
   `TauCeti.ImplicitAtlas.relabel` there.
 
-The lemmas of `Thickening.lean`, `Thickening/Topology.lean`, `Thickening/FootprintMap.lean` and
-`Thickening/Regular/RegLocus.lean` that state the fields of `TauCeti.ImplicitAtlas.Core` are
-transferred to these data: the continuity and equivariance of the Kuranishi maps, the invariance
-of the regular loci under the actions, the compatibilities of the footprint maps with the
-Kuranishi maps, with the identities, with each other and with the actions, and their images.
+The lemmas of `Thickening.lean`, `Thickening/Topology.lean`, `Thickening/FootprintMap.lean`,
+`Thickening/Regular/RegLocus.lean` and `Thickening/Regular/FootprintMap.lean` that state the
+fields of `TauCeti.ImplicitAtlas.Core` are transferred to these data: the continuity and
+equivariance of the Kuranishi maps, the invariance of the regular loci under the actions, the
+compatibilities of the footprint maps with the Kuranishi maps, with the identities, with each
+other and with the actions, their images, and the regularity of the points whose footprint is
+regular.
 The relabelled actions are the actions of the images through Tau Ceti's
 `MulEquiv.piFinsetMap` (`SymplecticGeometry.StableMap.relabelAct_act_apply`).
 
@@ -316,6 +319,20 @@ theorem range_unfoldableFootprintMap (h : S ⊆ T) :
       range (footprintMap (Jfam := Jfam) (β := β) (Finset.map_subset_map.2 h)) := by
   rw [unfoldableFootprintMap_def]
   exact (Homeomorph.setCongr _).surjective.range_comp _
+
+/-- **Regularity pulls back along the footprint maps of the atlas**: a point of the zero set of the
+Kuranishi maps of the data of `T \ S` whose image under the footprint map of the atlas is in the
+regular locus of the image of `S` is in the regular locus of the image of `T`. The charts of the
+data of the index type have unfoldings, as `mem_regLocus_of_footprintMap_mem` asks. This is the
+form of the field `TauCeti.ImplicitAtlas.Core.mem_regLocus_of_footprintMap_mem`. -/
+theorem mem_regLocus_of_unfoldableFootprintMap_mem [FiniteDimensional ℝ F] [T2Space M]
+    (h : S ⊆ T) (c : 𝒵[Jfam, β] S T)
+    (hc : unfoldableFootprintMap h c ∈ regLocus Jfam β (S.map (Function.Embedding.subtype _))) :
+    c.val ∈ regLocus Jfam β (T.map (Function.Embedding.subtype _)) := by
+  rw [unfoldableFootprintMap_apply] at hc
+  refine mem_regLocus_of_footprintMap_mem _ (fun α _ ↦ ?_) _ hc
+  obtain ⟨a, -, ha⟩ := Finset.mem_map.1 α.property
+  exact ha ▸ a.hasUnfoldings
 
 end StableMap
 
