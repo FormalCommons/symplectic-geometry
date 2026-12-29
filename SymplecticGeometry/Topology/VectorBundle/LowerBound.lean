@@ -10,7 +10,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.Compactness.Compact
-import SymplecticGeometry.Topology.Compactness.Compact
+import TauCeti.Topology.VectorBundle.Riemannian.Hermitian.LocalBound
 
 /-!
 # Uniform bounds for injective and for surjective fibre maps
@@ -33,9 +33,6 @@ continuous fibre norms, and each `L x`, `x ∈ K`, is onto, then one constant bo
 * `IsCompact.exists_norm_le_mul_norm_apply_bundle`: the uniform lower bound for injective maps.
 * `IsCompact.exists_norm_le_mul_norm_comp_bundle`: the uniform bound on the duals of surjective
   maps.
-* `Bundle.Trivialization.exists_eventually_norm_symm_le_mul_norm`: near a point of the base set
-  of a linear trivialization, `‖e.symm x v‖ ≤ C * ‖v‖` for some `C > 0`; the companion of Tau Ceti's
-  `Bundle.Trivialization.exists_eventually_norm_le_mul_norm_symm`, whose proof it follows.
 
 ## Implementation notes
 
@@ -112,48 +109,6 @@ section Surjective
 open Filter Set
 open scoped Topology
 
-namespace Bundle.Trivialization
-
-variable {B : Type*} [TopologicalSpace B] {F : Type*} [NormedAddCommGroup F]
-  {E : B → Type*} [TopologicalSpace (TotalSpace F E)] [∀ b, NormedAddCommGroup (E b)]
-  {𝕜 : Type*} [RCLike 𝕜] [NormedSpace 𝕜 F] [∀ b, NormedSpace 𝕜 (E b)] [FiberBundle F E]
-  [TauCeti.ContinuousFiberNorm F E] [FiniteDimensional 𝕜 F]
-
-variable (𝕜) in
-/-- **Local upper bound of the fibre norms.** For a linear trivialization `e` of a vector bundle
-with finite-dimensional model fibre `F` and continuous fibre norm, near each point `x₀` of the base
-set the fibre norm is bounded by a fixed positive multiple of the norm of `F`: there is
-`C > 0` with `‖e.symm x v‖ ≤ C * ‖v‖` for all `v : F` and all `x` near `x₀`. -/
-theorem exists_eventually_norm_symm_le_mul_norm (e : Trivialization F (π F E)) [e.IsLinear 𝕜]
-    {x₀ : B} (hx₀ : x₀ ∈ e.baseSet) :
-    ∃ C > 0, ∀ᶠ x in 𝓝 x₀, ∀ v : F, ‖e.symm x v‖ ≤ C * ‖v‖ := by
-  have := FiniteDimensional.proper_rclike 𝕜 F
-  -- At `x₀` itself, the comparison on the compact set `{x₀}` gives `‖e.symm x₀ v‖ ≤ C' ‖v‖`.
-  obtain ⟨C', _, hC'⟩ := e.exists_norm_symm_le_and_norm_le_of_isCompact 𝕜 isCompact_singleton
-    (singleton_subset_iff.2 hx₀)
-  refine ⟨C' + 1, by positivity, ?_⟩
-  have hφ : ContinuousOn (fun z : B × F ↦ ‖e.symm z.1 z.2‖) (e.baseSet ×ˢ univ) :=
-    e.continuousOn_symm.norm_bundle_of_continuousFiberNorm
-  -- On the compact unit sphere, the strict upper bound at `x₀` persists near `x₀`.
-  have hsphere : ∀ᶠ x in 𝓝 x₀, ∀ u ∈ Metric.sphere (0 : F) 1, ‖e.symm x u‖ < C' + 1 := by
-    have hW : IsOpen (e.baseSet ×ˢ univ ∩ (fun z : B × F ↦ ‖e.symm z.1 z.2‖) ⁻¹' Iio (C' + 1)) :=
-      hφ.isOpen_inter_preimage (e.open_baseSet.prod isOpen_univ) isOpen_Iio
-    filter_upwards [((isCompact_sphere (0 : F) 1).isOpen_setOfPred_forall_prodMk_mem hW).mem_nhds
-      fun u hu ↦ ⟨⟨hx₀, mem_univ u⟩, by
-        have h₁ := (hC' x₀ rfl u).1
-        rw [mem_sphere_zero_iff_norm.1 hu, mul_one] at h₁
-        rw [mem_preimage, mem_Iio]
-        linarith⟩] with x hx u hu
-    exact (hx u hu).2
-  filter_upwards [hsphere, e.open_baseSet.mem_nhds hx₀] with x hx hxe v
-  -- The bound on the unit sphere bounds the operator norm of `e.symmL 𝕜 x`.
-  rw [← e.symmL_apply (R := 𝕜) hxe]
-  exact (e.symmL 𝕜 x).le_of_opNorm_le (ContinuousLinearMap.opNorm_le_of_unit_norm
-    (by positivity) fun u hu ↦ by
-      rw [e.symmL_apply hxe]; exact (hx u (mem_sphere_zero_iff_norm.2 hu)).le) v
-
-end Bundle.Trivialization
-
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
   {F₁ : Type*} [NormedAddCommGroup F₁] [NormedSpace ℝ F₁] [FiniteDimensional ℝ F₁]
   {E₁ : X → Type*} [TopologicalSpace (TotalSpace F₁ E₁)] [∀ x, NormedAddCommGroup (E₁ x)]
@@ -196,7 +151,12 @@ theorem IsCompact.exists_norm_le_mul_norm_comp_bundle {K : Set X} (hK : IsCompac
       exact (EquivLike.surjective _).comp ((hsurj x₀ hx₀).comp (EquivLike.surjective _))
     obtain ⟨C, hC0, hC⟩ :=
       (hL.continuousWithinAt_inCoordinates hx₀).exists_eventually_norm_le_mul_norm_comp hMs
-    obtain ⟨C₁, hC₁0, hC₁⟩ := e₁.exists_eventually_norm_symm_le_mul_norm ℝ he₁
+    obtain ⟨C₁, hC₁1, hC₁'⟩ := e₁.exists_eventually_norm_continuousLinearEquivAt_le ℝ he₁
+    have : 0 < C₁ := one_pos.trans_le hC₁1
+    have hC₁ : ∀ᶠ x in 𝓝 x₀, ∀ v : F₁, ‖e₁.symm x v‖ ≤ C₁ * ‖v‖ :=
+      hC₁'.mono fun x ⟨hx, _, h⟩ v ↦ by
+        rw [← e₁.symmL_apply (R := ℝ) hx, ← e₁.symm_continuousLinearEquivAt_eq' hx]
+        exact ContinuousLinearMap.le_of_opNorm_le _ h v
     obtain ⟨C₂, hC₂⟩ := e₂.exists_eventually_norm_le_mul_norm_symm ℝ he₂
     -- Tau Ceti's constant `C₂` has no sign; `max C₂ 1` makes the product positive.
     refine ⟨max C₂ 1 * C * C₁, by positivity, ?_⟩

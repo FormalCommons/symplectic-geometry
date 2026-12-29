@@ -302,6 +302,15 @@ theorem prismSimplexGenerator_idx (j : Fin (g.idx.1.down + 1)) :
     (prismSimplexGenerator hE g j).idx = ⟨⟨g.idx.1.down + 1⟩, prismSimplex hE g.idx j⟩ :=
   (rfl)
 
+/-- The face identification of the prism at a set `V` of vertices of the cell of the generator
+over the `j`-th staircase simplex over `g` is `PLCell.simplexFaceIso (g.idx.1.down + 1) V`, by
+definition of the index (`CircleMFSet.prismSimplexGenerator_idx`). -/
+theorem prism_faceIso_prismSimplexGenerator_idx (j : Fin (g.idx.1.down + 1))
+    (V : (simplex.{0} (g.idx.1.down + 1)).Idx) :
+    (prism hE).base.faceIso (prismSimplexGenerator hE g j).idx V =
+      simplexFaceIso (g.idx.1.down + 1) V :=
+  prism_faceIso hE (prismSimplexGenerator hE g j).idx V
+
 /-- The equivariant map of the generator of the prism over the `j`-th staircase simplex is that
 of `g` carried along `PLCell.staircaseSimplex`. -/
 @[simp]
@@ -361,6 +370,15 @@ is `prismFace hE g.idx a`. -/
 theorem prismFaceGenerator_idx (a : Fin (g.idx.1.down + 2)) :
     (prismFaceGenerator hE g a).idx = ⟨g.idx.1, prismFace hE g.idx a⟩ :=
   (rfl)
+
+/-- The face identification of the prism at a set `V` of vertices of the cell of the generator
+over the `a`-th face between the staircase simplices over `g` is
+`PLCell.simplexFaceIso g.idx.1.down V`, by definition of the index
+(`CircleMFSet.prismFaceGenerator_idx`). -/
+theorem prism_faceIso_prismFaceGenerator_idx (a : Fin (g.idx.1.down + 2))
+    (V : (simplex.{0} g.idx.1.down).Idx) :
+    (prism hE).base.faceIso (prismFaceGenerator hE g a).idx V = simplexFaceIso g.idx.1.down V :=
+  prism_faceIso hE (prismFaceGenerator hE g a).idx V
 
 /-- The equivariant map of the generator of the prism over the `a`-th face between the staircase
 simplices is that of `g` carried along `PLCell.staircaseFace`. -/
@@ -439,15 +457,11 @@ theorem faceAt_prismFaceGenerator {k : ℕ}
           (simplexFacet j) (CategoryTheory.eqToHom
             (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y))
         id (staircaseFace k (j.predAbove a) y) := by
-    rw [← singularFace_staircaseFace_simplexFacet a j y, MFSet.singularFace_apply, prism_faceIso]
-    -- The dimension of `(prismFaceGenerator hE g a).idx` is that of `g.idx` by definition
-    -- (`prismFaceGenerator_idx`); `rw` cannot rewrite it, since `simplexFacet j` depends on it.
-    rfl
+    rw [← singularFace_staircaseFace_simplexFacet a j y, MFSet.singularFace_apply,
+      prism_faceIso_prismFaceGenerator_idx]
   refine orbitMap_prismCellMap_apply_eq hE _ _ _ _ ?_ ?_
   · rw [h, Prod.map_fst, fst_staircaseFace_apply, fst_staircaseFace_apply,
-      MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
-      EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply,
-      MFSet.singularFace_apply, ContinuousMap.id_apply, simplicialPL_faceIso]
+      MFSet.Family.Generator.faceAt_val, equivariantFamily_res, orbitMap_faceAt_simplicialPL_apply]
   · rw [h, Prod.map_snd]
     exact (snd_staircaseFace_eqToHom_apply (card_simplexFacet_sub_one j).symm _ _
       (Fin.val_cast _ _) y).symm
@@ -482,10 +496,7 @@ private theorem face_prismSimplexGenerator_simplexFacet_of_mem (j : Fin (g.idx.1
   have h : staircaseSimplex _ j
       (inv ((prism hE).base.faceIso (prismSimplexGenerator hE g j).idx (simplexFacet v)) x).val =
       staircaseFace _ v x' := by
-    rw [← hst x', hx, MFSet.singularFace_apply, prism_faceIso]
-    -- The dimension of `(prismSimplexGenerator hE g j).idx` is `g.idx.1.down + 1` by definition
-    -- (`prismSimplexGenerator_idx`); `rw` cannot rewrite it, since `simplexFacet v` depends on it.
-    rfl
+    rw [← hst x', hx, MFSet.singularFace_apply, prism_faceIso_prismSimplexGenerator_idx]
   exact orbitMap_prismCellMap_apply_eq hE _ _ _ _ (by rw [h]) (by rw [h])
 
 /-- **The face of the generator over the `j`-th staircase simplex opposite to `j`** is the
@@ -554,10 +565,7 @@ private theorem face_prismSimplexGenerator_simplexFacet_of_singularFace {m : ℕ
       Prod.map (fun y => MFSet.singularFace (ContinuousMap.id (simplex.{0} (m + 1)))
           (simplexFacet w) (eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one w).symm) y))
         id (staircaseSimplex m b' z) := by
-    rw [← hst z, ← hx, MFSet.singularFace_apply, prism_faceIso]
-    -- As in `face_prismSimplexGenerator_simplexFacet_of_mem`: the dimension of the index of the
-    -- generator is `m + 2` by definition, and `rw` cannot rewrite it.
-    rfl
+    rw [← hst z, ← hx, MFSet.singularFace_apply, prism_faceIso_prismSimplexGenerator_idx]
   have h' : staircaseSimplex
       (MFSet.Family.Generator.faceAt
         (⟨⟨⟨m + 1⟩, q⟩, hdim, σ⟩ : ((simplicialPL hE).equivariantFamily X).Generator (k + 1))
@@ -568,8 +576,7 @@ private theorem face_prismSimplexGenerator_simplexFacet_of_singularFace {m : ℕ
     exact staircaseSimplex_eqToHom_apply (card_simplexFacet_sub_one w).symm b b' hb z
   refine orbitMap_prismCellMap_apply_eq hE _ _ _ _ ?_ (by rw [h, h', Prod.map_snd, Prod.map_snd])
   rw [h, h', MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
-    EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply, Prod.map_fst, Prod.map_fst,
-    MFSet.singularFace_apply, ContinuousMap.id_apply, simplicialPL_faceIso]
+    orbitMap_faceAt_simplicialPL_apply, Prod.map_fst, Prod.map_fst]
 
 /-- **The faces of the generator over the `j`-th staircase simplex below `j`.** For a generator
 `g` of degree `k + 1` and vertices `i < j`, the face of the generator over the `j`-th staircase
