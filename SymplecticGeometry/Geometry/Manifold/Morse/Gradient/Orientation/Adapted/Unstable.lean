@@ -263,6 +263,7 @@ theorem orientationMap_unstableSetBoxChartEquiv_unstableSetFrameEquiv {n : ℕ} 
     Orientation.map_trans _ _ o, ← h, ← Orientation.map_trans, LinearEquiv.trans_assoc]
   congr 2
   ext c
+  rw [unstableTangentChartKerEquiv_def]
   -- both sides are vectors of `E`, through the identifications `LinearEquiv.ofEq`
   change ((Kp.symm (Kp (unstableSetFrameEquiv g hf hXg hfM hφ hpp c)) : _) : E) =
     (unstableSetFrameEquiv g hf hXg hfM hφ hpp c : E)

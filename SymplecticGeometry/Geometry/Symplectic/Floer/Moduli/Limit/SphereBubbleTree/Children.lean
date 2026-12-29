@@ -353,9 +353,10 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
   obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
     T.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
-      (hsplit ▸ (T.injective_sigma hf hp hr (L.injective_sumElim_bubblingZ hL0) hw).comp
-        (Equiv.injective _))
-      (hsplit ▸ fun h ↦ T.root_notMem_range_sigma hp hr (range_comp_subset_range _ _ h))
+      (hsplit ▸ (T.injective_sigma hf hp hr fun k k' h ↦ L.injective_sumElim_bubblingZ hL0
+        ((hw k).symm.trans ((congrArg T.w h).trans (hw k')))).comp (Equiv.injective _))
+      (hsplit ▸ fun h ↦ T.root_notMem_range_sigma hp (fun k ↦ ⟨_, hr k⟩)
+        (range_comp_subset_range _ _ h))
       hrA hrB hwA (fun z ↦ (hfA z).toIsChildCovering) (fun z ↦ (hfB z).toIsChildCovering)
       htB₀
       hyinj (strictMono_id.comp hφ) hφk

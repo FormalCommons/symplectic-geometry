@@ -159,8 +159,8 @@ theorem orientationEquiv_simplicialPLBaseToSimplicial_iso_stdSimplexOrientation
     (i : (simplicialPL hE).base.ι) (h) :
     PLCell.Iso.orientationEquiv ((simplicialPLBaseToSimplicial hE).iso i) h
       (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
-  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-    (X := PLCell.simplex.{0} i.1.down) (simplicialPLBaseToSimplicial_iso hE i) h) _
+  PLCell.Iso.orientationEquiv_apply_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (simplicialPLBaseToSimplicial_iso hE i) h _
 
 /-- The transport of orientations along the isomorphisms of cells of
 `CircleMFSet.simplicialToSimplicialPLBase` fixes the standard orientation of
@@ -169,8 +169,8 @@ theorem orientationEquiv_simplicialToSimplicialPLBase_iso_stdSimplexOrientation
     (i : (simplicial hE).base.ι) (h) :
     PLCell.Iso.orientationEquiv ((simplicialToSimplicialPLBase hE).iso i) h
       (PLCell.stdSimplexOrientation ⊤) = PLCell.stdSimplexOrientation ⊤ :=
-  LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_of_eq_id
-    (X := PLCell.simplex.{0} i.1.down) (simplicialToSimplicialPLBase_iso hE i) h) _
+  PLCell.Iso.orientationEquiv_apply_of_eq_id
+    (X := PLCell.simplex.{0} i.1.down) (simplicialToSimplicialPLBase_iso hE i) h _
 
 /-- The **orbit maps of the standard simplicial circle MF-set**, as a morphism of families over
 the morphism `MFSet.singularToSimplicial (E/S¹)` to the standard simplicial MF-set: an equivariant

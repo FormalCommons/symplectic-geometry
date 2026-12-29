@@ -24,7 +24,8 @@ the marks on the component `crossRatioComponent C q` of each quadruple `q`
 branch matrix over `f` is invertible, so two marks beyond `f` whose vectors are independent on
 the far side of `f` stay independent on the near side. This file uses that to show that some
 cross ratios stay finite when a node is glued, and that gluing a node of a new sphere moves the
-new mark off the node locus:
+new mark off the node locus. When neither node of the new sphere is glued, the new mark stays in
+the node locus:
 
 * `TreeCurve.eventually_branchCrossRatios_ne_infty_of_crosses`: if `q 2` and `q 3` lie beyond a
   branch `e` out of `crossRatioComponent C q` and project to distinct points of its target, then
@@ -45,7 +46,14 @@ new mark off the node locus:
   `nodeLocus L`. At the base parameters only the two sides of `f` can witness the node locus
   (`TreeCurve.mem_iff_mem_iff_pointToward_eq_of_crossRatios_optionQuad`), so by continuity no
   other set of labels does nearby, and the finite cross ratio across the glued node rules out the
-  sides of `f`.
+  sides of `f`;
+* `TreeCurve.branchCrossRatios_bubbleNode_mem_nodeLocus`: conversely, for any parameters at which
+  neither node of the new sphere is glued, the cross ratios of the plumbing of `C.bubbleNode f`
+  lie in the node locus whenever they lie in `moduliSet (Option L)`. The branch matrices of both
+  nodes then have rank one (`TreeCurve.exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero`), so
+  two marks on one side of `f` have dependent vectors on the new sphere, and the cross ratio of a
+  quadruple `(none, b, a, a')` with `a`, `a'` on one side and `b` on the other has a vanishing
+  denominator there.
 
 ## References
 
@@ -366,6 +374,76 @@ theorem eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus [Fintype L] (C 
   filter_upwards [eventually_all.2 key] with p hp hτ h hmem
   obtain ⟨A, hA⟩ := mem_nodeLocus_iff.1 hmem
   exact hp A hτ hA
+
+/-- **Gluing neither node of the new sphere keeps the new mark in the node locus.** Let `C` be a
+stable tree of spheres and `f` a node of `C`. For any coordinate matrices `Z'`, node positions
+`σ'` and coordinates `m` of the marks of `C.bubbleNode f`, and gluing parameters `τ'` that vanish
+at both nodes `none` and `some f` of the new sphere, the cross ratios of the plumbing lie in the
+node locus `nodeLocus L` whenever they lie in `moduliSet (Option L)`: the labels split by the side
+of `f` on which their marks lie. -/
+theorem branchCrossRatios_bubbleNode_mem_nodeLocus [Fintype L] {C : TreeCurve L}
+    (hC : C.IsStable) (f : C.Flag)
+    (Z' : (serreGraph (C.bubbleNode f).data).E → Matrix (Fin 2) (Fin 2) ℂ)
+    (σ' : (serreGraph (C.bubbleNode f).data).E → ℂ) {τ' : (C.bubbleNode f).Flag → ℂ}
+    (m : Option L → Fin 2 → ℂ) (hτ₀ : τ' none = 0) (hτ₁ : τ' (Option.some f) = 0)
+    (h : (C.bubbleNode f).branchCrossRatios Z' σ' τ' m ∈ moduliSet (Option L)) :
+    (⟨_, h⟩ : Moduli (Option L)) ∈ nodeLocus L := by
+  set M := (C.bubbleNode f).branchMatrix (fun e ↦ Z' e * !![1, σ' e; 0, 1]) τ'
+  -- The labels whose marks project to `0` on the new sphere; the others project to `∞`.
+  obtain ⟨A, hA⟩ : ∃ A : Set L, ∀ j, j ∈ A ↔
+      (C.bubbleNode f).pointToward none (Option.some j) = ((0 : ℂ) : OnePoint ℂ) :=
+    ⟨_, fun _ ↦ Set.mem_ofPred⟩
+  have h0 : ((0 : ℂ) : OnePoint ℂ) ≠ ∞ := coe_ne_infty 0
+  have hside (j : L) : j ∉ A ↔ (C.bubbleNode f).pointToward none (Option.some j) = ∞ := by
+    rcases pointToward_bubbleNode_none_some_eq_zero_or_eq_infty f j with hj | hj <;>
+      simp [hA, hj, h0, h0.symm]
+  -- The marks of `A` lie beyond the branch `(some f, true)` out of the new sphere, the others
+  -- beyond `(none, false)`.
+  have hs₁ := serreGraph_src_bubbleNodeData_some_self_true C f
+  have hs₂ := serreGraph_src_bubbleNodeData_none_false C f
+  have hcross₁ {j : L} (hj : j ∈ A) : (serreGraph (C.bubbleNode f).data).Crosses none
+      ((C.bubbleNode f).marking.point (Option.some j)).1 (Option.some f, true) := by
+    refine (pointToward_eq_flagPoint_iff hs₁).1 ?_
+    rw [flagPoint_true]
+    exact ((hA j).1 hj).trans (congrArg Sigma.snd (sndPoint_bubbleNodeData_some_self C f)).symm
+  have hcross₂ {j : L} (hj : j ∉ A) : (serreGraph (C.bubbleNode f).data).Crosses none
+      ((C.bubbleNode f).marking.point (Option.some j)).1 (none, false) := by
+    refine (pointToward_eq_flagPoint_iff hs₂).1 ?_
+    rw [flagPoint_false]
+    exact ((hside j).1 hj).trans (congrArg Sigma.snd (fstPoint_bubbleNodeData_none C f)).symm
+  -- Two marks on the same side have dependent vectors on the new sphere, since the branch
+  -- matrices toward both sides have rank one.
+  have hdep {a a' : L} (ha : a' ∈ A ↔ a ∈ A) :
+      (Matrix.of ![(C.bubbleNode f).markVector M m none (Option.some a),
+        (C.bubbleNode f).markVector M m none (Option.some a')]).det = 0 := by
+    by_cases haA : a ∈ A
+    · exact (C.bubbleNode f).det_markVector_eq_zero_of_crosses m
+        ((C.bubbleNode f).exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero Z' σ' hτ₁)
+        (hcross₁ haA) (hcross₁ (ha.2 haA))
+    · exact (C.bubbleNode f).det_markVector_eq_zero_of_crosses m
+        ((C.bubbleNode f).exists_branchMatrix_shift_mulVec_eq_smul_of_eq_zero Z' σ' hτ₀)
+        (hcross₂ haA) (hcross₂ (mt ha.1 haA))
+  refine mem_nodeLocus_iff.2 ⟨A, ?_, ?_, fun b a a' hba hba' haa' ha hb ↦ ?_⟩
+  · obtain ⟨i, j, hij, hi, hj⟩ := (exists_ne_pointToward_bubbleNode_none_some f hC).1
+    exact ⟨i, (hA i).2 hi, j, (hA j).2 hj, hij⟩
+  · obtain ⟨i, j, hij, hi, hj⟩ := (exists_ne_pointToward_bubbleNode_none_some f hC).2
+    exact ⟨i, (hside i).2 hi, j, (hside j).2 hj, hij⟩
+  -- The cross ratio is read on the new sphere, where the marks of `none`, `b` and `a` project
+  -- to distinct points, and its denominator vanishes.
+  have hab : (C.bubbleNode f).pointToward none (Option.some b) ≠
+      (C.bubbleNode f).pointToward none (Option.some a) := by
+    by_cases haA : a ∈ A
+    · rw [(hside b).1 (fun hbA ↦ hb.1 hbA haA), (hA a).1 haA]
+      exact h0.symm
+    · rw [(hA b).1 (hb.2 haA), (hside a).1 haA]
+      exact h0
+  rw [Subtype.coe_mk, (C.bubbleNode f).branchCrossRatios_eq_projDiv Z' σ' τ' m (v := none)
+    (by simpa only [coe_optionQuad, Matrix.cons_val] using
+      ⟨pointToward_bubbleNode_none_none_ne_none_some f b,
+        pointToward_bubbleNode_none_none_ne_none_some f a, hab⟩),
+    coe_projDiv_coe_eq_infty_iff, crossRatioDen_def]
+  simp only [coe_optionQuad, Matrix.cons_val]
+  exact mul_eq_zero_of_right _ (hdep ha)
 
 end TreeCurve
 

@@ -25,7 +25,9 @@ preimage of `Z_IJ` under `f_J`
 obstructions satisfy `s_(J ∖ I) ∘ f_J = s'_(J ∖ I)`
 (`TauCeti.ImplicitAtlas.Core.ThickeningMap.kuranishiSdiff_thickeningMap`), the footprint maps
 commute with the `f_I`
-(`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_footprintMap_mk`),
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.thickeningMap_footprintMap_mk`), so that `f_I` carries
+the image `U'_IJ` of `ψ'_IJ` into the image `U_IJ` of `ψ_IJ`
+(`TauCeti.ImplicitAtlas.Core.ThickeningMap.image_range_footprintMap_subset`),
 and `g` carries the regular footprints of `𝒜'` into those of `𝒜`
 (`TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint`). A shrinking
 (`TauCeti.ImplicitAtlas.Core.Shrinking`, in `SymplecticGeometry.Topology.ImplicitAtlas.Shrinking`)
@@ -122,6 +124,12 @@ theorem thickeningMap_footprintMap_mk {I J : Finset A} (h : I ⊆ J)
       𝒜.footprintMap h
         ⟨F.thickeningMap J x, F.thickeningMap_mem_kuranishiZeroSet_iff.2 x.property⟩ :=
   F.thickeningMap_footprintMap h x _
+
+/-- `f_I` carries the image `U'_IJ` of `ψ'_IJ` into the image `U_IJ` of `ψ_IJ`. -/
+theorem image_range_footprintMap_subset {I J : Finset A} (h : I ⊆ J) :
+    F.thickeningMap I '' range (𝒜'.footprintMap h) ⊆ range (𝒜.footprintMap h) := by
+  rintro _ ⟨_, ⟨x, rfl⟩, rfl⟩
+  exact ⟨_, (F.thickeningMap_footprintMap_mk h x).symm⟩
 
 include F in
 /-- `g` carries the regular footprint `V'_I` of `𝒜'` into the regular footprint `V_I` of `𝒜`. -/

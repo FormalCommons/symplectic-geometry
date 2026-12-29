@@ -9,8 +9,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Tame
 public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Gromov
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.AtEnds
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationData
+public import SymplecticGeometry.Topology.ImplicitAtlas.Transport
+public import SymplecticGeometry.Topology.ImplicitAtlas.Union
 import Mathlib.Topology.Maps.Strict.Basic
 
 /-!
@@ -47,6 +50,12 @@ boundary at its two ends.
   with the same core, whose boundaries are the points with parameter `0` or `1` and whose
   product charts are those of
   `SymplecticGeometry.StableMap.GluingHypothesis.exists_openPartialHomeomorph_or`.
+* `SymplecticGeometry.StableMap.boundaryAtlasIsoUnion`: the boundary atlas of
+  `atlasWithBoundary`, moved along `moduliAtEndsHomeomorph` to the sum of the moduli spaces of
+  the two constant families `fun _ : PUnit ↦ Jfam 0` and `fun _ : PUnit ↦ Jfam 1`, is isomorphic
+  (`TauCeti.ImplicitAtlas.Core.Iso`) to the union `TauCeti.ImplicitAtlasWithBoundary.union` of
+  the atlases `atlas` of these two families, whose hypotheses come from those of the path. The
+  thickened spaces are identified by `thickenedAtEndsHomeomorph` of `Thickening/AtEnds.lean`.
 * `SymplecticGeometry.StableMap.atlas_isLocallyOrientable`: `atlas` is locally orientable given
   orientation data `TauCeti.ImplicitAtlasWithBoundary.OrientationData` over it, the orientation
   part of [Pardon2016], Proposition 9.2.6, by
@@ -443,6 +452,159 @@ theorem boundary_atlasWithBoundary (S : Finset (UnfoldableDatum I M 𝒰)) :
   (rfl)
 
 end AtlasWithBoundary
+
+/-! ### The boundary of the atlas over a path -/
+
+section BoundaryAtlas
+
+variable [FiniteDimensional ℝ F] [T2Space M] [SigmaCompactSpace M] [I.Boundaryless]
+  [TopologicalSpace.PseudoMetrizableSpace M] {σ : SmoothTwoForm I M}
+  {Jfam : unitInterval → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {𝒰 : ∀ r, Set (CurveChart g n r)} [DecidableEq (UnfoldableDatum I M 𝒰)]
+
+/-- **The boundary of the atlas over a path is the union of the atlases at its ends.** The
+boundary atlas of `atlasWithBoundary`, moved to the sum of the moduli spaces of the constant
+families `fun _ : PUnit ↦ Jfam 0` and `fun _ : PUnit ↦ Jfam 1` along `moduliAtEndsHomeomorph`, is
+isomorphic to the union of the atlases `atlas` of these two families, viewed as atlases with empty
+boundary. The hypotheses of the two end atlases are those of the path at its ends
+(`SmoothTwoForm.tamesSmoothFamily_const`, `CompactnessHypothesis.atParam`,
+`GluingHypothesis.atParam`). The groups and obstruction spaces are identified by the identity, and
+the thickened spaces by `thickenedAtEndsHomeomorph`.
+
+This is the identification of the boundary in the proof of [Pardon2016], Lemma 9.3.2, up to the
+differences listed for `atlas`. -/
+def boundaryAtlasIsoUnion (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
+    (hJ : σ.TamesSmoothFamily (𝓡∂ 1) Jfam) (h𝒰 : IsUnfoldingCover 𝒰)
+    (ht : HasTransitions 𝒰) (hc : CompactnessHypothesis Jfam g n β)
+    (hg : GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim hσ hF g n β + 1) β) :
+    haveI := hc.t2Space_thickened
+    haveI := (hc.atParam 0).t2Space_thickened
+    haveI := (hc.atParam 1).t2Space_thickened
+    ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).boundaryAtlas.toCore.transport
+        (moduliAtEndsHomeomorph Jfam g n β)).Iso
+      ((atlas hσ hF (SmoothTwoForm.tamesSmoothFamily_const (hJ.tames 0)) h𝒰 ht (hc.atParam 0)
+          (hg.atParam (by simp) (Set.toFinite _).sdiff.isClosed)).toImplicitAtlasWithBoundary.union
+        (atlas hσ hF (SmoothTwoForm.tamesSmoothFamily_const (hJ.tames 1)) h𝒰 ht (hc.atParam 1)
+          (hg.atParam (by simp) (Set.toFinite _).sdiff.isClosed)).toImplicitAtlasWithBoundary
+        ).toCore :=
+  haveI := hc.t2Space_thickened
+  haveI := (hc.atParam 0).t2Space_thickened
+  haveI := (hc.atParam 1).t2Space_thickened
+  { groupEquiv := fun _ ↦ MulEquiv.refl _
+    obstructionEquiv := fun _ ↦ LinearEquiv.refl ℝ _
+    obstructionEquiv_rep := fun _ _ _ ↦ rfl
+    -- the boundary of the thickened space of `S` is by definition the preimage of `{0, 1}`
+    -- (`boundary_atlasWithBoundary`), the domain of `thickenedAtEndsHomeomorph`
+    thickeningHomeomorph := fun S ↦ thickenedAtEndsHomeomorph Jfam g n β _
+    thickeningHomeomorph_act := fun S γ x ↦ by
+      refine (congrArg (thickenedAtEndsHomeomorph Jfam g n β _)
+        (Subtype.ext (coe_restrictAct_apply (Γ := fun α : UnfoldableDatum I M 𝒰 ↦ Datum.Γ α.val)
+          (act := relabelAct (Function.Embedding.subtype _) (act Jfam β)) γ x))).trans
+        ((thickenedAtEndsHomeomorph_relabelAct γ x
+          ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).act_mem_boundary S γ x x.property)).trans ?_)
+      generalize thickenedAtEndsHomeomorph Jfam g n β _ x = z
+      rcases z with c | c
+      · exact Eq.symm (unionAct_inl ..)
+      · exact Eq.symm (unionAct_inr ..)
+    -- the thickened spaces of `∅.map _` and of `∅` agree by unfolding `Finset.map`, so the
+    -- last step is a term
+    baseHomeomorph_thickeningHomeomorph := fun x ↦ by
+      have hb := (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).coe_baseHomeomorph_boundaryAtlas x
+      have hx : thickenedEmptyHomeomorph Jfam g n β x.val ∈
+          moduli.param (Jfam := Jfam) (g := g) (n := n) (β := β) ⁻¹' {0, 1} :=
+        hb ▸ ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).boundaryAtlas.baseHomeomorph x).property
+      refine (congr_fun (ImplicitAtlasWithBoundary.coe_baseHomeomorph_union _ _) _).trans ?_
+      refine (congr_fun (?_ : Sum.map _ _ =
+        Sum.map (thickenedEmptyHomeomorph (fun _ : PUnit ↦ Jfam 0) g n β)
+          (thickenedEmptyHomeomorph (fun _ : PUnit ↦ Jfam 1) g n β)) _).trans ?_
+      · exact congrArg₂ Sum.map
+          (congrArg DFunLike.coe (ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary _))
+          (congrArg DFunLike.coe (ImplicitAtlas.baseHomeomorph_toImplicitAtlasWithBoundary _))
+      exact (moduliAtEndsHomeomorph_thickenedEmptyHomeomorph x hx).symm.trans
+        (congrArg _ (Subtype.ext hb.symm))
+    kuranishi_thickeningHomeomorph := fun S α x ↦ by
+      refine Eq.trans ?_ ((kuranishi_thickenedAtEndsHomeomorph α x).trans
+        ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).kuranishi_boundaryAtlas S α x).symm)
+      generalize thickenedAtEndsHomeomorph Jfam g n β _ x = z
+      rcases z with c | c
+      · refine (congr_fun₃ (ImplicitAtlasWithBoundary.kuranishi_union _ _) S α (.inl _)).trans ?_
+        refine (ImplicitAtlas.unionKuranishi_inl S α _).trans ?_
+        exact congr_fun₃ (ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary _) S α _
+      · refine (congr_fun₃ (ImplicitAtlasWithBoundary.kuranishi_union _ _) S α (.inr _)).trans ?_
+        refine (ImplicitAtlas.unionKuranishi_inr S α _).trans ?_
+        exact congr_fun₃ (ImplicitAtlas.kuranishi_toImplicitAtlasWithBoundary _) S α _
+    thickeningHomeomorph_mem_regLocus_iff := fun S x ↦ by
+      refine Iff.trans ?_ ((thickenedAtEndsHomeomorph_mem_regLocus_iff x).trans
+        (Set.ext_iff.1 ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).regLocus_boundaryAtlas S) x).symm)
+      generalize thickenedAtEndsHomeomorph Jfam g n β _ x = z
+      rcases z with c | c
+      · refine (ImplicitAtlasWithBoundary.inl_mem_regLocus_union _ _).trans ?_
+        exact Set.ext_iff.1 (ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary _ S) _
+      · refine (ImplicitAtlasWithBoundary.inr_mem_regLocus_union _ _).trans ?_
+        exact Set.ext_iff.1 (ImplicitAtlas.regLocus_toImplicitAtlasWithBoundary _ S) _
+    footprintMap_thickeningHomeomorph := fun S T h x hx ↦ by
+      generalize hz : thickenedAtEndsHomeomorph Jfam g n β _ x.val = z at hx ⊢
+      rcases z with c | c
+      · have hx' := (Homeomorph.eq_symm_apply _).2 hz
+        refine (ImplicitAtlasWithBoundary.footprintMap_union_inl _ _ h _ hx).trans ?_
+        refine (congrArg Sum.inl
+          (ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary _ h _)).trans ?_
+        refine (Homeomorph.symm_apply_eq _).1 (Subtype.ext ?_)
+        refine (coe_thickenedAtEndsHomeomorph_symm_inl_unfoldableFootprintMap h _).trans ?_
+        refine Eq.trans ?_
+          ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).coe_footprintMap_boundaryAtlas h x).symm
+        refine congrArg (unfoldableFootprintMap h) (Subtype.ext ?_)
+        -- reduce the projections of the anonymous constructors that the lemmas above leave
+        dsimp only
+        exact congrArg Subtype.val hx'.symm
+      · have hx' := (Homeomorph.eq_symm_apply _).2 hz
+        refine (ImplicitAtlasWithBoundary.footprintMap_union_inr _ _ h _ hx).trans ?_
+        refine (congrArg Sum.inr
+          (ImplicitAtlas.footprintMap_toImplicitAtlasWithBoundary _ h _)).trans ?_
+        refine (Homeomorph.symm_apply_eq _).1 (Subtype.ext ?_)
+        refine (coe_thickenedAtEndsHomeomorph_symm_inr_unfoldableFootprintMap h _).trans ?_
+        refine Eq.trans ?_
+          ((atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).coe_footprintMap_boundaryAtlas h x).symm
+        refine congrArg (unfoldableFootprintMap h) (Subtype.ext ?_)
+        dsimp only
+        exact congrArg Subtype.val hx'.symm }
+
+variable (hσ : σ.IsNondegenerate) (hF : finrank ℝ F = 2 * m)
+  (hJ : σ.TamesSmoothFamily (𝓡∂ 1) Jfam) (h𝒰 : IsUnfoldingCover 𝒰) (ht : HasTransitions 𝒰)
+  (hc : CompactnessHypothesis Jfam g n β)
+  (hg : GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim hσ hF g n β + 1) β)
+
+@[simp]
+theorem groupEquiv_boundaryAtlasIsoUnion (α : UnfoldableDatum I M 𝒰) :
+    haveI := hc.t2Space_thickened
+    haveI := (hc.atParam 0).t2Space_thickened
+    haveI := (hc.atParam 1).t2Space_thickened
+    (boundaryAtlasIsoUnion hσ hF hJ h𝒰 ht hc hg).groupEquiv α = MulEquiv.refl _ :=
+  (rfl)
+
+@[simp]
+theorem obstructionEquiv_boundaryAtlasIsoUnion (α : UnfoldableDatum I M 𝒰) :
+    haveI := hc.t2Space_thickened
+    haveI := (hc.atParam 0).t2Space_thickened
+    haveI := (hc.atParam 1).t2Space_thickened
+    (boundaryAtlasIsoUnion hσ hF hJ h𝒰 ht hc hg).obstructionEquiv α = LinearEquiv.refl ℝ _ :=
+  (rfl)
+
+/-- The homeomorphisms of the thickened spaces of `boundaryAtlasIsoUnion` are
+`thickenedAtEndsHomeomorph`. -/
+@[simp]
+theorem thickeningHomeomorph_boundaryAtlasIsoUnion (S : Finset (UnfoldableDatum I M 𝒰))
+    (x : haveI := hc.t2Space_thickened
+      (atlasWithBoundary hσ hF hJ h𝒰 ht hc hg).boundary S) :
+    haveI := hc.t2Space_thickened
+    haveI := (hc.atParam 0).t2Space_thickened
+    haveI := (hc.atParam 1).t2Space_thickened
+    (boundaryAtlasIsoUnion hσ hF hJ h𝒰 ht hc hg).thickeningHomeomorph S x =
+      thickenedAtEndsHomeomorph Jfam g n β (S.map (Function.Embedding.subtype _))
+        ⟨x.val, by rw [← boundary_atlasWithBoundary hσ hF hJ h𝒰 ht hc hg S]; exact x.property⟩ :=
+  (rfl)
+
+end BoundaryAtlas
 
 /-! ### The orientability of the atlas -/
 
