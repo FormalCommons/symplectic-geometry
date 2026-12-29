@@ -231,8 +231,8 @@ theorem mem_orbit_of_chain_of_orbit_eq [T2Space M] (hf : Continuous f)
         a = x j.castSucc ∧ b = x j.succ := by
     rintro w hw u hu j t rfl
     exact ⟨by_contra fun h ↦ disjoint_left.1 (disjoint_unstableSet h) hu.1
-      ((apply_mem_unstableSet_iff φ t).2 (hw j).1), by_contra fun h ↦
-        disjoint_left.1 (disjoint_stableSet h) hu.2 ((apply_mem_stableSet_iff φ t).2 (hw j).2)⟩
+      ((apply_mem_unstableSet_iff φ t).2 (hw j).1),
+      eq_of_mem_stableSet_of_mem_stableSet hu.2 ((apply_mem_stableSet_iff φ t).2 (hw j).2)⟩
   rcases hy with hy | ⟨j, t, rfl⟩
   · -- A rest point is both limits, and the only point of `Wᵘ(y) ∩ Wˢ(y)`.
     obtain rfl := eq_of_mem_unstableSet hy hyab.1
