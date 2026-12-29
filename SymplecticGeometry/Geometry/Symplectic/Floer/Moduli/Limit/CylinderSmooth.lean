@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Compactness.RemovableSingula
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CylinderData
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.ChartRegularity
+import Mathlib.Topology.DiscreteSubset
 import SymplecticGeometry.Topology.Algebra.Order.Floor
 import SymplecticGeometry.Topology.MetricSpace.Pseudo.Constructions
 import TauCeti.Geometry.Symplectic.Floer.Chart
@@ -52,7 +53,7 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 ## Proof
 
 Near any point `y₀`, the points other than `y₀` do not lie over `Z`
-(`SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`). The energy density is periodic
+(Tau Ceti's `TauCeti.setOf_fract_snd_notMem_mem_codiscrete`). The energy density is periodic
 (Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_add_one_of_periodic`), so it is integrable on
 the strip of height two about `y₀`
 (`TauCeti.SmoothTwoForm.integrableOn_univ_prod_Ioo_floerEnergyDensity_of_periodic`), which
@@ -117,7 +118,8 @@ theorem exists_pos_ball_sdiff_subset_and_integrableOn_floerEnergyDensity (σ : J
   -- A disc about `y₀` whose other points do not lie over `Z`.
   obtain ⟨r₀, hr₀, hr₀G⟩ :
       ∃ r > 0, ball y₀ r \ {y₀} ⊆ {y : ℝ × ℝ | (y.1, Int.fract y.2) ∉ Z} := by
-    have h := eventually_nhdsNE_fract_snd_notMem Z y₀
+    have h : ∀ᶠ y in 𝓝[≠] y₀, (y.1, Int.fract y.2) ∉ Z :=
+      nhdsNE_le_codiscrete y₀ (TauCeti.setOf_fract_snd_notMem_mem_codiscrete Z)
     rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff_ball] at h
     obtain ⟨r, hr, h⟩ := h
     exact ⟨r, hr, fun y hy ↦ h y hy.1 hy.2⟩

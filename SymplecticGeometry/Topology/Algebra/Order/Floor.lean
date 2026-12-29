@@ -8,24 +8,23 @@ module
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Data.Set.Countable
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Topology.Algebra.Group.ContinuousDiv
+import Mathlib.Topology.Algebra.Ring.Real
 import TauCeti.Algebra.Ring.Periodic
-import TauCeti.MeasureTheory.Measure.BubblingSet
 
 /-!
 # Points of the plane over a finite set, near a point of the plane
 
 Read the plane `ℝ × ℝ` as the universal cover of the cylinder `ℝ × (ℝ / ℤ)`, a point `y` lying over
-`(y.1, Int.fract y.2)` in the strip `ℝ × [0, 1)`. This file shows that near any point `z` of the
-plane, the points other than `z` do not lie over a given finite set `Z`: the points of `Z` other
-than `(z.1, Int.fract z.2)` are at positive distance from it on the cylinder, and the other lifts
-of `(z.1, Int.fract z.2)` are at distance at least `1` from `z`. It also carries a limit of a map
-of period one in the second coordinate from `(z.1, Int.fract z.2)` over to `z`, and shows that
-the points over a countable set form a countable set.
+`(y.1, Int.fract y.2)` in the strip `ℝ × [0, 1)`. This file carries a limit of a map of period one
+in the second coordinate from `(z.1, Int.fract z.2)` over to `z`, finds a strip of width one around
+a finite set of the unit strip that meets no other point over it, and shows that the points over a
+countable set form a countable set. That near any point `z`, the points other than `z` do not lie
+over a given finite set `Z`, is Tau Ceti's `TauCeti.setOf_fract_snd_notMem_mem_codiscrete`, read at
+`z` through Mathlib's `nhdsNE_le_codiscrete`.
 
 ## Main results
 
-* `SymplecticGeometry.eventually_nhdsNE_fract_snd_notMem`: for any `z : ℝ × ℝ` and a finite set
-  `Z`, eventually in the punctured neighbourhoods of `z`, `(y.1, Int.fract y.2) ∉ Z`.
 * `SymplecticGeometry.tendsto_nhdsNE_of_tendsto_nhdsNE_fract_snd`: a map of period one in the
   second coordinate that tends to `q` at `(z.1, Int.fract z.2)` tends to `q` at `z`.
 * `SymplecticGeometry.exists_forall_mem_Ioo_and_mem_of_fract_mem`: a finite set `Z` of points of
@@ -33,8 +32,7 @@ the points over a countable set form a countable set.
 * `SymplecticGeometry.countable_setOf_fract_snd_mem`: the points `y` with `(y.1, Int.fract y.2)`
   in a countable set `Z` form a countable set.
 
-The first proof applies Tau Ceti's `TauCeti.isOpen_setOf_fract_snd_notMem` to `Z` without
-`(z.1, Int.fract z.2)`. The second translates by `(0, ⌊z.2⌋)` and takes the integer periods from
+The first proof translates by `(0, ⌊z.2⌋)` and takes the integer periods from
 Tau Ceti's `Function.apply_add_int_mul_of_periodic`.
 -/
 
@@ -43,31 +41,6 @@ public section
 open Filter Metric Set Topology
 
 namespace SymplecticGeometry
-
-/-- Near any point `z` of the plane, every point `y ≠ z` lies off a finite set `Z` after reduction
-of its second coordinate modulo `1`: `(y.1, Int.fract y.2) ∉ Z`. -/
-theorem eventually_nhdsNE_fract_snd_notMem (Z : Finset (ℝ × ℝ)) (z : ℝ × ℝ) :
-    ∀ᶠ y in 𝓝[≠] z, (y.1, Int.fract y.2) ∉ Z := by
-  classical
-  filter_upwards [nhdsWithin_le_nhds ((TauCeti.isOpen_setOf_fract_snd_notMem
-      (Z.erase (z.1, Int.fract z.2))).mem_nhds (by simp)),
-    nhdsWithin_le_nhds (ball_mem_nhds z one_pos), self_mem_nhdsWithin]
-    with y hy hy1 (hyz : y ≠ z) hyZ
-  -- A point over `(z.1, fract z.2)` at distance less than `1` from `z` is `z`.
-  have hyz' : (y.1, Int.fract y.2) = (z.1, Int.fract z.2) := by
-    by_contra h
-    exact hy (Finset.mem_erase.2 ⟨h, hyZ⟩)
-  obtain ⟨h1, h2⟩ := Prod.ext_iff.1 hyz'
-  obtain ⟨k, hk⟩ := Int.fract_eq_fract.1 h2
-  have h3 : |y.2 - z.2| < 1 := by
-    rw [mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at hy1
-    exact hy1.2
-  rw [hk, abs_lt] at h3
-  have hk0 : k = 0 := by
-    have : -1 < k ∧ k < 1 := ⟨by exact_mod_cast h3.1, by exact_mod_cast h3.2⟩
-    omega
-  rw [hk0, Int.cast_zero, sub_eq_zero] at hk
-  exact hyz (Prod.ext h1 hk)
 
 /-- A map `v` on the plane of period one in its second coordinate that tends to `q` in the
 punctured neighbourhoods of `(z.1, Int.fract z.2)` also tends to `q` in the punctured
