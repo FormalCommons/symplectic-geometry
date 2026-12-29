@@ -305,7 +305,7 @@ theorem exists_forall_mapsConeGraphs
   intro σ hσ
   obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
     hind hind' B
-  obtain ⟨_, _, _, L, _, _, hσL, hev⟩ := hfwd σ hσ
+  obtain ⟨_, _, _, L, _, _, hσL, _, hev⟩ := hfwd σ 1 hσ one_pos
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates ht hxq
@@ -339,7 +339,7 @@ theorem exists_forall_mapsConeGraphs_of_readUnstable_eq_zero
   intro σ hσ
   obtain ⟨Φ, hsum, -, -, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
     hind hind' B
-  obtain ⟨_, _, _, L, _, _, hσL, hev⟩ := hfwd σ hσ
+  obtain ⟨_, _, _, L, _, _, hσL, _, hev⟩ := hfwd σ 1 hσ one_pos
   refine ⟨L, hσL, ?_⟩
   filter_upwards [hsum, hev] with δ hδ hδ' R hLR t ht x hxq hxt
   exact B.mapsConeGraphs_of_flowBoxEstimates_of_readUnstable_eq_zero hLR ht hxq
