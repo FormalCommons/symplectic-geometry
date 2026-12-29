@@ -56,9 +56,9 @@ in `SphereComponentPoints.lean`; this file treats the levels of the trees `S`:
 * these points are eventually not special points of the component, provided no child of the
   component is placed at the same level and point. A special point is the node toward the parent
   or a node toward a child (`TrajectoryDomain.mem_marking_specialPoints_iff`;
-  `SphereComponentLimits.eventually_g_notMem_specialPoints` turns this into two conditions). The
-  node toward the parent is treated by the second point above. The node toward a child, read
-  through `S.g ν a`, has a place in the tree of the component
+  `SphereComponentLimits.eventually_g_notMem_specialPoints`, in `SphereComponentPoints.lean`, turns
+  this into two conditions). The node toward the parent is treated by the second point above.
+  The node toward a child, read through `S.g ν a`, has a place in the tree of the component
   (`BubbleLevelTree.IsChildPlace`): it tends to `∞`, to a point of `ℂ` at which no tree is
   hung, or to a bubbling point of either chart, all other points than the limit of our points; or
   it is placed in the same tree, and then it is eventually not our point
@@ -263,25 +263,6 @@ theorem eventually_prodMk_val_f_g_invChart_symm_levelRescale_ne_coe {a a' : Fin 
   · exact .inl h
 
 /-! ### The points of the trees are eventually not special points -/
-
-/-- **A criterion for points of a component not to be special points.** Let `p ν` be points of the
-Riemann sphere. Suppose that eventually `S.g ν a (p ν)` is not the node of the component `S.f ν a`
-toward its parent, and that for every child `b` of `a`, eventually the node of `S.f ν a` toward
-`S.f ν b`, read through `S.g ν a`, is not `p ν`. Then eventually `S.g ν a (p ν)` is not a special
-point of `S.f ν a`. -/
-theorem eventually_g_notMem_specialPoints {a : Fin S.k} {p : ℕ → OnePoint ℂ}
-    (hpar : ∀ᶠ ν in atTop,
-      S.g ν a (p ν) ≠ (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2)
-    (hch : ∀ b : {b // S.p b = Option.some a}, ∀ᶠ ν in atTop,
-      (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)) ≠ p ν) :
-    ∀ᶠ ν in atTop, S.g ν a (p ν) ∉ (y ν).domain.marking.specialPoints (S.f ν a) := by
-  filter_upwards [hpar, eventually_all.2 hch] with ν hp hν hmem
-  rcases (y ν).domain.mem_marking_specialPoints_iff.1 hmem with h | ⟨v, hv, h⟩
-  · exact hp h
-  · obtain ⟨b, rfl⟩ := (S.f ν).surjective v
-    rw [S.parent_eq] at hv
-    refine hν ⟨b, Option.map_injective (S.f ν).injective hv⟩ ?_
-    rw [← h, Diffeomorph.symm_apply_apply]
 
 variable {a : Fin S.k} {uA uB : ℕ → ℝ × ℝ → M}
   {s₀A : (S.L a).affine.bubblingZ → ℕ → ℝ × ℝ} {ε₀A : (S.L a).affine.bubblingZ → ℕ → ℝ}

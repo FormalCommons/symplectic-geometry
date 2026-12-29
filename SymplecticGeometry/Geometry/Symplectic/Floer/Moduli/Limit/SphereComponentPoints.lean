@@ -39,7 +39,11 @@ point `g ν a w` of a `w : ℂ` is never the node of `f ν a` toward its parent
 (`SphereComponentLimits.g_invChart_symm_ne_flagPoint_parentDart_iff`). These hold for every
 `ν`, not only eventually; so points `g ν a (p ν)` and `g ν a' (q ν)` whose arguments tend to
 distinct points of the Riemann sphere, or that lie on distinct components, are eventually
-distinct (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). With the results
+distinct (`SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`). A point `g ν a q`
+of `f ν a` is a special point only if it is the node toward the parent or a node toward a child
+(`TrajectoryDomain.mem_marking_specialPoints_iff`), so points `g ν a (p ν)` that are eventually
+neither are eventually not special points
+(`SphereComponentLimits.eventually_g_notMem_specialPoints`). With the results
 above, applied to the limit `L a` of each component, they give the root level of the points of
 the sequence that correspond to points of the limits of its sphere components; the limit sphere
 `(L a).w₀` is the root sphere of the tree of `L a`
@@ -58,6 +62,9 @@ the sequence that correspond to points of the limits of its sphere components; t
 * `SphereComponentLimits.eventually_prodMk_val_f_g_ne_of_tendsto`: points of the components
   that tend to distinct points of the Riemann sphere, or that lie on distinct components, are
   eventually distinct.
+* `SphereComponentLimits.eventually_g_notMem_specialPoints`: points of a component that are
+  eventually neither the node toward its parent nor a node toward a child are eventually not
+  special points.
 
 ## Proof
 
@@ -195,6 +202,25 @@ theorem g_invChart_symm_ne_flagPoint_parentDart_iff (ν : ℕ) (a : Fin S.k) {w 
   refine ⟨fun h hw ↦ h (by rw [hw, invChart_symm_zero]), fun hw h ↦ ?_⟩
   rw [invChart_symm_of_ne_zero hw] at h
   exact coe_ne_infty _ ((S.g ν a).injective h)
+
+/-- **A criterion for points of a component not to be special points.** Let `p ν` be points of the
+Riemann sphere. Suppose that eventually `S.g ν a (p ν)` is not the node of the component `S.f ν a`
+toward its parent, and that for every child `b` of `a`, eventually the node of `S.f ν a` toward
+`S.f ν b`, read through `S.g ν a`, is not `p ν`. Then eventually `S.g ν a (p ν)` is not a special
+point of `S.f ν a`. -/
+theorem eventually_g_notMem_specialPoints {a : Fin S.k} {p : ℕ → OnePoint ℂ}
+    (hpar : ∀ᶠ ν in atTop,
+      S.g ν a (p ν) ≠ (flagPoint (y ν).domain.data ((y ν).domain.parentDart (S.f ν a))).2)
+    (hch : ∀ b : {b // S.p b = Option.some a}, ∀ᶠ ν in atTop,
+      (S.g ν a).symm ((y ν).domain.flagPointToward (S.f ν a) (S.f ν b.val)) ≠ p ν) :
+    ∀ᶠ ν in atTop, S.g ν a (p ν) ∉ (y ν).domain.marking.specialPoints (S.f ν a) := by
+  filter_upwards [hpar, eventually_all.2 hch] with ν hp hν hmem
+  rcases (y ν).domain.mem_marking_specialPoints_iff.1 hmem with h | ⟨v, hv, h⟩
+  · exact hp h
+  · obtain ⟨b, rfl⟩ := (S.f ν).surjective v
+    rw [S.parent_eq] at hv
+    refine hν ⟨b, Option.map_injective (S.f ν).injective hv⟩ ?_
+    rw [← h, Diffeomorph.symm_apply_apply]
 
 end SphereComponentLimits
 
