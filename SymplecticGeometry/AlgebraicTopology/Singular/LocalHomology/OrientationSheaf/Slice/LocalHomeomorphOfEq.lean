@@ -40,7 +40,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopCat Module TauCeti
+open CategoryTheory TopCat TauCeti
 open scoped TensorProduct
 
 universe w
@@ -59,7 +59,7 @@ variable {P Q R S : Type w} [TopologicalSpace P] [T2Space P] [TopologicalSpace Q
 /-- **The comparisons of orientation sheaves around a square of local homeomorphisms.** Let
 `p : P → Q`, `q : P → R`, `r : R → S` and `s : Q → S` be local homeomorphisms with
 `r ∘ q = s ∘ p`, where `P` and `Q` are charted on `HalfSpaceOrSelf m`, `R` and `S` on
-`HalfSpaceOrSelf n`, and `m = n`. Two morphisms `q^* r^* 𝔬_S ⟶ p^* 𝔬_Q` agree:
+`HalfSpaceOrSelf n`, and `m = n`. Two morphisms `q^* 𝔬_R ⟶ p^* 𝔬_Q` agree:
 
 * `q^*` of the inverse of the comparison `orientationSheafPullbackIsoOfIsLocalHomeomorph` along
   `r`, then the identification `q^* r^* ≅ p^* s^*` of `TopCat.Sheaf.pullbackCompIsoOfComm`, then
