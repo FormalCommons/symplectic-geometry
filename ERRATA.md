@@ -4046,11 +4046,21 @@ Palais1960.
   $I$, the library's boundary map is $(-1)^{\dim E_I}$ times Pardon's, with
   his line $\mathfrak o_{\mathbb R}$ dropped; for $I=\varnothing$, as for a
   manifold with boundary, the two agree. The identification of the long
-  exact sequences in `NHFBJ@1` holds up to the sign, depending only on
-  $d$, $\dim E_B$ and the convention of the cone, that
-  `absoluteVirtualCohomologyIso_naturality_boundary` states.
+  exact sequences in `NHFBJ@1` holds up to the sign $(-1)^{\dim E_B}$,
+  which depends on `B` only. With Tau Ceti's cone, and the Thom class of
+  $E_{B\setminus I}$ written first on the slice $t|_I=1$ of each
+  deformation space, the boundary map of the virtual complexes on $H^0$ of
+  every partial complex is $(-1)^{\dim E_B}$ times
+  `virtualOrientationSheafBoundaryMap`
+  (`absolutePartialVirtualComplexHomologyZeroIso_boundary`). In Čech
+  cohomology the map of the mapping cone to the boundary term is
+  $(-1)^{\dim E_B}$ times the map induced by
+  `virtualOrientationSheafBoundaryMap`, in every degree, with no sign
+  that depends on the degree
+  (`absoluteVirtualCohomologyIso_naturality_boundary`).
 - **Compared with:** [Pardon2016], arXiv:1309.2370v6, the TeX source of the
-  e-print: Definition A.6.2, Remark 4.4.1, Lemma 4.3.2 and the sign
+  e-print: Definition A.6.2, Remark 4.4.1, Lemmas 4.3.1 and 4.3.2,
+  Proposition 4.4.2 and the sign
   convention of Appendix A.1; and the comment on #21026 for
   the sign of the unsigned chart maps.
 - **Issue:** #26865.
@@ -4099,6 +4109,37 @@ Palais1960.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
   its latest arXiv version; and the plan.
 - **Issue:** #17335.
+
+### Support of Pardon's local description of the diagonal partial complexes
+
+- **Kind:** `error`.
+- **Where:** `C5TRZ` *Calculation of virtual cohomology*, statement
+  `NHFBJ@1`, where `ZXS7V` *Calculation of virtual cohomology — sources
+  and correspondence* cites the lemma; [Pardon2016], Lemma 4.3.2.
+- **Error:** the lemma compares the diagonal complex at $(I,I)$ with
+  invariant chains of the product of $E_{A\setminus I}$ and $X_I^{\rm reg}$,
+  placed in cochain degrees $d+\dim E_A-\bullet$, relative to the product
+  of $E_{A\setminus I}$ with the complement in $X_I^{\rm reg}$ of
+  $\psi_{\varnothing I}^{-1}(K)$, and calls the map a quasi-isomorphism.
+  With that relative set, the homology at a point is the local homology of
+  $X_I^{\rm reg}$, which is in degree $d+\dim E_I$, so it lies in cochain
+  degree $\dim E_{A\setminus I}$. But by Lemma 4.3.1 the diagonal complex
+  has its cohomology in degree $0$. So the two cannot be quasi-isomorphic
+  at a point $p\in V_I$ when $\dim E_{A\setminus I}>0$ and $k\ne0$. The
+  slice map
+  $(e',x)\mapsto(e'+s_I(x),1_I,x)$ takes the support of $K$ back to
+  $\{0\}\times\psi_{\varnothing I}^{-1}(K)$, not to its product with
+  $E_{A\setminus I}$.
+- **Fix:** the library's local description takes the chains relative to
+  the complement of $\{0\}\times\psi_{\varnothing I}^{-1}(K)$, where the
+  degrees agree. It states that description for every interval $(I,J)$
+  through the slice $t|_I=1$ (`partialVirtualSliceComplex` and
+  `quasiIso_partialVirtualSliceComplexHom_app`, planned in
+  `design/virtual-fundamental-class.md`). Lemma 4.3.1 is not affected.
+- **Compared with:** [Pardon2016], arXiv:1309.2370v6, the TeX source of
+  the e-print: Lemmas 4.3.1 and 4.3.2, and the definition of the partial
+  virtual cochain complexes in §4.2.
+- **Issue:** #29725.
 
 ### Symmetries of flow category diagrams obey the laws of an action
 

@@ -16,8 +16,10 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-pair data `d`
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
-have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
-`TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
+have yet: a unification hint that the vertices of the Serre graph are the components
+(`TauCeti.NodalGluing.serreGraph_V`), so that `simp` closes an equation of vertices once both sides
+are written as components; the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`),
+beside Tau Ceti's `TauCeti.NodalGluing.serreGraph_src`; the node of the reverse of a half-edge
 (`TauCeti.NodalGluing.serreGraph_rev_fst`), so that the half-edges over a set of nodes are closed
 under reversal (`TauCeti.NodalGluing.rev_mem_setOf_fst_mem`); the component of the special point
 of a branch as the source of its half-edge (`TauCeti.NodalGluing.Marking.fst_specialPoint_inl`);
@@ -42,6 +44,15 @@ while keeping the ends of its nodes (`TauCeti.NodalGluing.FlagPairData.serreGrap
 public section
 
 namespace TauCeti.NodalGluing
+
+/-- The vertices of the Serre graph of `d` are its components. `serreGraph` is not reducible, so
+without this hint the types `(serreGraph d).V` and `ι` do not unify when `simp` checks the type
+of a term it matches against a lemma: once `serreGraph_src` or `serreGraph_tgt` has rewritten the
+left side of an equation of vertices, `simp` could not close the goal `a = a` that remains, whose
+sides have type `ι` while the equation is one in `(serreGraph d).V`. A file that uses the hint in
+the statement of a public declaration imports this file publicly. -/
+unif_hint serreGraph_V {ι Flag : Type*} {X : ι → Type*} (d : FlagPairData ι Flag X) where
+  ⊢ (serreGraph d).V =?= ι
 
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X}
 

@@ -605,23 +605,22 @@ variable {C f} in
 the source of the branch `(g, b)` of `C`. -/
 theorem serreGraph_src_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
     (serreGraph (C.bubbleNodeData f)).src (some g, b) = some ((serreGraph C.data).src (g, b)) := by
-  -- The two sides differ in the type of the components, `Option C.V` or that of the Serre graph.
   cases b <;> simp only [serreGraph_src_false, serreGraph_src_true, bubbleNodeData_fst_some,
-    bubbleNodeData_snd_some_of_ne hg] <;> rfl
+    bubbleNodeData_snd_some_of_ne hg]
 
 variable {C f} in
 /-- A branch `(some g, b)` of `C.bubbleNode f` with `g ≠ f` ends on the component `some` of the
 target of the branch `(g, b)` of `C`. -/
 theorem serreGraph_tgt_bubbleNodeData_some_of_ne {g : C.Flag} (hg : g ≠ f) (b : Bool) :
     (serreGraph (C.bubbleNodeData f)).tgt (some g, b) = some ((serreGraph C.data).tgt (g, b)) := by
-  -- The two sides differ in the type of the components, `Option C.V` or that of the Serre graph.
   cases b <;> simp only [serreGraph_tgt_false, serreGraph_tgt_true, bubbleNodeData_fst_some,
-    bubbleNodeData_snd_some_of_ne hg] <;> rfl
+    bubbleNodeData_snd_some_of_ne hg]
 
 /-! The ends of the four branches of `C.bubbleNode f` that subdivide the edge of `f`: first those
-on the new sphere, then those on the old components. They are not `@[simp]`: `simp` rewrites
-their left sides with `serreGraph_src` and `serreGraph_tgt`, and then leaves a goal such as
-`none = none` that it does not close, so a proof rewrites with them instead. -/
+on the new sphere, then those on the old components. They are not `@[simp]`, since `simp`
+proves each of them: it rewrites the left side with `serreGraph_src` or `serreGraph_tgt` and the
+lemmas above, and closes the goal that remains by the unification hint
+`TauCeti.NodalGluing.serreGraph_V`. -/
 
 /-- The branch `(some f, true)` of `C.bubbleNode f`, toward `C.data.fst f`, starts on the new
 sphere. -/

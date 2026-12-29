@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationLineRelabel
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 import TauCeti.Topology.Homeomorph.SetCongr
 

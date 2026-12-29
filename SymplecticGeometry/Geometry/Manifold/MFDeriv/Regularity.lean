@@ -9,7 +9,9 @@ public import TauCeti.Geometry.Manifold.VectorField.Regularity
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.DifferentialForm.DegreeOne
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # Regularity of a differential applied to a field along a map
@@ -47,7 +49,15 @@ Along the identity, for a vector field on `M`, the `C^m` statement is Mathlib's
 * `continuousOn_mfderiv_comp_mfderiv_comp_inverse_of_mem_maximalAtlas`: for a family
   `G : N → M' → M'` and a chart `e` of the maximal `C¹` atlas of `M'`, the differential of `G q`
   at `x`, read in `e` at both ends, is continuous in `q` on any set of parameters at which `G` is
-  jointly `C¹` at `(q, x)` and `G q x` lies in the source of `e`.
+  jointly `C¹` at `(q, x)` and `G q x` lies in the source of `e`;
+* `mfderiv_comp_inverse_mfderiv_chart_eq_fderiv_comp_symm`: for a chart `q` of the maximal `C¹`
+  atlas of a manifold modelled on `E`, the differential of a map `f` at `z`, composed with the
+  inverse of the differential of `q` at `z`, is the derivative of `f ∘ q.symm` at `q z`;
+* `ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart`: so if `f` is `C¹` at a point
+  `z₀` of the source of `q`, this map `E →L F` depends continuously on `z` at `z₀`. Its proof
+  follows that of Tau Ceti's
+  `TauCeti.IsAdaptedPseudoGradient.continuousWithinAt_mvfderiv_comp_unstableFrame`, which reads
+  a derivative in a chart in the same way.
 -/
 
 public section
@@ -176,5 +186,40 @@ theorem continuousOn_mfderiv_comp_mfderiv_comp_inverse_of_mem_maximalAtlas
   exact funext fun q' ↦ (ContinuousLinearMap.comp_assoc _ _ _).symm
 
 end Family
+
+section ChartInverse
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+  {q : OpenPartialHomeomorph M E} {f : M → F}
+
+/-- For a chart `q` of the maximal `C¹` atlas of a manifold modelled on `E` and a point `z` of its
+source, the differential of `f` at `z`, composed with the inverse of the differential of `q` at
+`z`, is the derivative of `f ∘ q.symm` at `q z`. -/
+theorem mfderiv_comp_inverse_mfderiv_chart_eq_fderiv_comp_symm
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M) {z : M} (hz : z ∈ q.source) :
+    (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f z ∘L (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z).inverse : E →L[𝕜] F) =
+      fderiv 𝕜 (f ∘ q.symm) (q z) := by
+  have h := TauCeti.mfderiv_eq_fderiv_comp_of_eqOn (f := f) (h := f ∘ q.symm) hq
+    (fun y hy ↦ by simp [hy]) hz
+  refine ContinuousLinearMap.ext fun v ↦ ?_
+  have hv := congrArg (fun L ↦ L ((mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z).inverse v)) h
+  exact hv.trans (congrArg (fderiv 𝕜 (f ∘ q.symm) (q z))
+    ((TauCeti.isInvertible_mfderiv_chart hq hz).self_apply_inverse v))
+
+/-- If `f` is `C¹` at a point `z₀` of the source of a chart `q` of the maximal `C¹` atlas of a
+manifold modelled on `E`, then the differential of `f` at `z`, composed with the inverse of the
+differential of `q` at `z`, is a map `E →L F` that depends continuously on `z` at `z₀`. -/
+theorem ContMDiffAt.continuousAt_mfderiv_comp_inverse_mfderiv_chart {z₀ : M}
+    (hf : ContMDiffAt 𝓘(𝕜, E) 𝓘(𝕜, F) 1 f z₀) (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 M)
+    (hz₀ : z₀ ∈ q.source) :
+    ContinuousAt (fun z ↦
+      (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) f z ∘L (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q z).inverse : E →L[𝕜] F)) z₀ :=
+  (((hf.contDiffAt_comp_symm_of_mem_maximalAtlas hq hz₀).continuousAt_fderiv one_ne_zero).comp
+    (q.continuousAt hz₀)).congr <| Filter.eventually_of_mem (q.open_source.mem_nhds hz₀)
+      fun _ hz ↦ (mfderiv_comp_inverse_mfderiv_chart_eq_fderiv_comp_symm hq hz).symm
+
+end ChartInverse
 
 end

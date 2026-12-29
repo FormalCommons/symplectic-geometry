@@ -237,7 +237,7 @@ theorem chainsToSingular_f_chainsLof_tmul {n : ℕ} (g : (Y.equivariantFamily X)
       (MFSet.simplicialChainsToSingular (TopCat.of (orbitRel.Quotient Circle (X × Y.space))) R
         n).hom (r ⊗ₜ MFSet.fundamentalSimplicialChain (τ.cell g.idx)
           (τ.generatorMap (g.map (Y.orbitFamilyHom X))) ⊤
-          ((PLCell.PLTriangulation.toPLCell_dim _ ⊤).trans g.dim_top)
+          (g.dim_top_triangulation τ)
           (PLCell.Iso.orientationEquiv (τ.cellIso g.idx) (PLCell.Iso.idxIso _).map_top z)) := by
   rw [chainsToSingular_def, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
