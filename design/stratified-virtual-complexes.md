@@ -334,8 +334,7 @@ Under `Topology/ImplicitAtlas/`:
 - `CellLike/Orientation.lean`. The structure
   `TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`
   over a commutative ring `k`,
-  with fields `line : S → ModuleCat ℤ`, `invertible_line` (so `free_line`
-  and `finrank_line`),
+  with fields `line : S → ModuleCat ℤ`, `invertible_line`,
   `coboundary` (for `s < t` with `dim t = dim s + 1`, an isomorphism
   `line s ≅ line t`), `normalIso` (for each `I` and `s`, the isomorphism of
   sheaves of `k`-modules of condition 3 on `σ.regStratumIic I s`, in the
