@@ -20,7 +20,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import TauCeti.Geometry.Manifold.ChartedSpace
 import TauCeti.Geometry.Manifold.Complex.Analytic
 import TauCeti.LinearAlgebra.Complex.LinearPart
-import SymplecticGeometry.Analysis.Complex.RiemannSurface.Genus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Topology.Maps.Proper
 import SymplecticGeometry.Topology.Constructions.ISupCoinduced
@@ -50,17 +49,16 @@ isomorphism in the groupoid `unorderedAuxiliaryIsomorphismGroupoid`, whose arrow
 the auxiliary marks. So it is the set of points of `\bar M_{g,n+r} / S_r`, and of
 `\bar M_{g,n}` when `r = 0`.
 
-Classically a curve is stable exactly when it has finitely many automorphisms fixing every mark.
-Stability is stated combinatorially here because that equivalence needs analytic input in every
-genus, not all of which is available. In genus at most `1` it is: a compact connected Riemann
-surface of genus `TauCeti.surfaceGenus` at most one is biholomorphic to the Riemann sphere or to a
-torus `ℂ / L` (`TauCeti.RiemannSurface.surfaceGenus_le_one_iff`, from Tau Ceti's uniformization
-in genus `0` and `1`), so for curves whose components all have genus at most `1` the two agree
+Classically a curve is stable exactly when it has finitely many automorphisms fixing every mark,
+and for prestable domains the two agree here as well
 (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`, from
-`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). Neither Tau Ceti nor
-the library has the finiteness of the automorphisms of a compact Riemann surface (Hurwitz) in genus
-at least `2`. In general, the
-finiteness for a point of `curveModuli` follows from the properties of the Deligne–Mumford spaces
+`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). The analytic input is
+Tau Ceti's `Diffeomorph.finite_fixingSubgroup_iff_eulerChar_lt`: the biholomorphisms of a compact
+connected Riemann surface `X` fixing a finite set `s` pointwise form a finite group exactly when
+`χ(X) < #s`. In genus `0` and `1` this rests on uniformization, and in higher genus on the
+finiteness of the automorphism group of the surface (Hurwitz). Stability is still defined
+combinatorially, as Deligne, Mumford and Knudsen do. The finiteness for a point of `curveModuli`
+also follows from the properties of the Deligne–Mumford spaces
 assumed in `SymplecticGeometry/Geometry/Symplectic/StableMap/DeligneMumford.lean`, since a chart
 through it has a finite group whose stabilizers are the automorphism groups of the fibres.
 
@@ -108,9 +106,8 @@ The charts of the Deligne–Mumford spaces are families of such curves over mani
   is a prestable domain of genus `g`.
 * `SymplecticGeometry.isStableDomainCurve_iff_isStable_dualGraph`: stability of a curve is the
   stability of its dual graph.
-* `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for curves whose
-  components all have genus at most `1`, stability is the finiteness of the automorphisms fixing
-  every mark.
+* `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for prestable
+  domains, stability is the finiteness of the automorphisms fixing every mark.
 * `SymplecticGeometry.IsPrestableDomain.exists_marking_point_inl_eq_and_isStableDomainCurve`:
   replacing its auxiliary marks by finitely many new ones, three on each component, makes a
   prestable domain a stable domain curve.
@@ -249,18 +246,14 @@ theorem IsStableDomainCurve.two_lt_two_mul_add_add (h : IsStableDomainCurve g C)
   simp [hg] at this
   omega
 
-/-- **For curves of components of genus at most one, stability is the finiteness of the ordered
-automorphisms**: a prestable domain whose components all have genus `TauCeti.surfaceGenus` at
-most one is a stable domain curve exactly when it has finitely many automorphisms fixing every
-mark. Each component is then biholomorphic to the Riemann sphere or to a torus `ℂ / L`
-(`TauCeti.RiemannSurface.surfaceGenus_le_one_iff`), and this is
+/-- **Stability is the finiteness of the ordered automorphisms**: a prestable domain is a stable
+domain curve exactly when it has finitely many automorphisms fixing every mark. This is
 `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`. -/
-theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestableDomain g C)
-    (hg : ∀ i, surfaceGenus (C.X i) ≤ 1) :
+theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestableDomain g C) :
     IsStableDomainCurve g C ↔ Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp h
-  rw [isStableDomainCurve_iff_isStable_dualGraph, AuxiliaryAut.finite_ordered_iff_isStable_dualGraph
-    (by simp) fun i ↦ RiemannSurface.surfaceGenus_le_one_iff.mp (hg i), and_iff_right h]
+  rw [isStableDomainCurve_iff_isStable_dualGraph,
+    AuxiliaryAut.finite_ordered_iff_isStable_dualGraph (by simp), and_iff_right h]
 
 /-- **Adding marks kills the automorphisms of a stable domain curve.** Let `C` be a stable domain
 curve of genus `g` with finitely many automorphisms fixing every mark (as every stable domain

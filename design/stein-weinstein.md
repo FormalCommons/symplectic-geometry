@@ -19695,8 +19695,8 @@ derivative more, which peak sections and the sections of part 64 have.
    (`Topology/Algebra/MvPolynomial/Nonvanishing.lean`); `D ≥ 1` since `P`
    has a zero. For `y ∈ K`, `u ↦ eval (x₀ + u • (y - x₀)) P` is a
    polynomial of degree at most `D` (Tau Ceti's
-   `MvPolynomial.natDegree_eval₂_C_add_C_mul_X_le`,
-   `RingTheory/MvPolynomial/LineRestriction.lean`), bounded by `M` on
+   `MvPolynomial.exists_polynomial_eval_eq_eval_line`,
+   `RingTheory/MvPolynomial/Line/Restriction.lean`), bounded by `M` on
    `[0, 1]` since `K` is convex. With `λ = 1 / (8 * D ^ 2)`, the mean
    value inequality and the second lemma above give
    `M / 2 ≤ |eval (x₀ + λ • (y - x₀)) P|`. So `P` has no zero on

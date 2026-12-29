@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Triangulatio
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Sigma
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.Collar
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Collar
+import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.StdSimplexFace
 import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Extension
 
 /-!
@@ -316,10 +317,9 @@ theorem simplicialAssignment_iso_orientationEquiv_stdSimplexOrientation (i : Y.�
     ((simplicialAssignment hτ).iso i σ).orientationEquiv (OrderIso.map_top _)
         (stdSimplexOrientation ⊤) =
       (stdSimplexOrientation ⊤ : (simplex.{u} (σ.val.card - 1)).orientation ⊤) :=
-  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr
-    ((simplicialAssignment_iso hτ i σ).trans (stdSimplexIsoSimplex_def _)) _
-      (OrderIso.map_top _)) _).trans
-    (Iso.orientationEquiv_stdSimplexCongr_stdSimplexOrientation _ _)
+  (LinearEquiv.congr_fun (Iso.orientationEquiv_congr (simplicialAssignment_iso hτ i σ) _
+    (OrderIso.map_top _)) _).trans
+    (Iso.orientationEquiv_stdSimplexIsoSimplex_stdSimplexOrientation _)
 
 end Triangulation
 
