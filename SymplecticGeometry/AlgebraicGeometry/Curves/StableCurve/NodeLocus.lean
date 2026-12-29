@@ -272,22 +272,21 @@ private theorem toModuli_bubbleNode_mem_nodeLocus (hC : C.IsStable) (f : C.Flag)
     (by rw [pointToward_bubbleNode_none_none]; simp)
     (by rw [pointToward_bubbleNode_none_none]; exact OnePoint.coe_ne_infty _)
     (fun j hj ↦ by rw [hp, ite_eq_left hj]) (fun j hj ↦ by rw [hp, ite_eq_right hj]) ?_ ?_
-  · -- Two marks lie beyond the branch `(f, true)`, on the side of `C.data.fst f`.
-    obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, true)
-    rw [serreGraph_src_true] at hi hj
-    have hmem {k : L} (hk : (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point k).1
-        (f, true)) : k ∈ A :=
-      (pointToward_data_snd_eq_sndPoint_iff f k).2 hk
+  · -- Two marks project to `0`, so lie in `A`.
+    obtain ⟨i, j, hij, hi, hj⟩ := (exists_ne_pointToward_bubbleNode_none_some f hC).1
+    have hmem {k : L} (hk : (C.bubbleNode f).pointToward none (some k) = ((0 : ℂ) : OnePoint ℂ)) :
+        k ∈ A := by
+      by_contra hkA
+      rw [hp, ite_eq_right hkA] at hk
+      exact OnePoint.coe_ne_infty _ hk.symm
     exact ⟨i, hmem hi, j, hmem hj, hij⟩
-  · -- Two marks lie beyond the branch `(f, false)`, on the side of `C.data.snd f`.
-    obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, false)
-    rw [serreGraph_src_false] at hi hj
-    have hnmem {k : L} (hk : (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point k).1
-        (f, false)) : k ∉ A := by
+  · -- Two marks project to `∞`, so lie outside `A`.
+    obtain ⟨i, j, hij, hi, hj⟩ := (exists_ne_pointToward_bubbleNode_none_some f hC).2
+    have hnmem {k : L} (hk : (C.bubbleNode f).pointToward none (some k) = OnePoint.infty) :
+        k ∉ A := by
       intro hkA
-      have h := pointToward_bubbleNode_none_some_of_crosses_false hk
-      rw [hp, ite_eq_left hkA] at h
-      exact OnePoint.coe_ne_infty _ h
+      rw [hp, ite_eq_left hkA] at hk
+      exact OnePoint.coe_ne_infty _ hk
     exact ⟨i, hnmem hi, j, hnmem hj, hij⟩
 
 variable [DecidableEq L]
