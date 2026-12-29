@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
 import SymplecticGeometry.Analysis.Matrix.FinTwoDisc
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 
