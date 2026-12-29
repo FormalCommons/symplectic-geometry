@@ -397,6 +397,22 @@ theorem stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom {f : X ⟶ Y} (hf : Is
   subst h
   simp
 
+/-- For an inducing map `f : X ⟶ Y`, an isomorphism `α : f_* F ≅ G₁` and an equality `G₁ = G₂` of
+sheaves on `Y`, the stalk isomorphism at `x` of `α` followed by that equality is the stalk
+isomorphism of `α` at `x` followed by the identification of the stalks of `G₁` and `G₂` at
+`f x`. -/
+theorem stalkIsoOfPushforwardIso_mapIso_trans_eqToIso_hom {f : X ⟶ Y} (hf : IsInducing f)
+    {F : Sheaf C X} {G₁ G₂ : Sheaf C Y} (α : (pushforward C f).obj F ≅ G₁) (h : G₁ = G₂)
+    (x : X) :
+    (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso (α ≪≫ eqToIso h)) x).hom =
+      (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom ≫
+        eqToHom (congrArg (fun G : Sheaf C Y ↦ G.presheaf.stalk (f x)) h) := by
+  subst h
+  rw [eqToIso_refl, Iso.trans_refl]
+  -- `exact`: `eqToHom` of `rfl` is the identity only by unfolding, since `rw [eqToHom_refl]`
+  -- cannot abstract the stalk over the sheaf
+  exact (Category.comp_id _).symm
+
 /-- On germs, the inverse of the identification `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*`
 at a sheaf `F` does nothing: for `h : f ≫ g = k` and a point `x` with `k x ∈ W`, a section of
 `k_* F` over `W`, sent to `g_* f_* F` and read as a section of `F` over `f⁻¹ (g⁻¹ W)`, has the

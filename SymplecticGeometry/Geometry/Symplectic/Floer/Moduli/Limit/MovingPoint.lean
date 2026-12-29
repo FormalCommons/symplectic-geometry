@@ -46,13 +46,20 @@ On a compact `M`, a continuous injective `e` is one (`Continuous.isClosedEmbeddi
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_levelRescale_of_isAncestor`: read at
   a level `i` with eventually nonzero scales, the rescalings of a fixed point at a level below a
   child `c` of `i`, or at `c`, tend to the point `T.w c` at which `c` is found.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelCoord_of_isAncestor`: read at a level
+  `i`, points whose readings converge at a level below a child `c` of `i`, or at `c`, tend to the
+  point `T.w c` at which `c` is found.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`: if the scales of
+  every level are eventually nonzero, moving points whose readings converge at two levels, to
+  limits that the tree tells apart, are eventually distinct: read at the last common ancestor of
+  the two levels, they tend to distinct points, since the points at which two children of a level
+  are found differ (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`).
+  `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_ne_of_tendsto_norm_levelCoord` does the same
+  for points that fall in the neck above a level and points seen at or below it.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_levelRescale_ne`: if the scales of every
   level are eventually nonzero, the rescalings of points off the bubbling points of their levels
-  are eventually distinct for distinct pairs of a level and a point. At one level this is
-  `levelCoord_injective`; for a level and one below it,
-  `eventually_levelRescale_ne_of_isAncestor`; for two levels of which neither is below the other,
-  the points at which the children of their last common ancestor toward them are found differ
-  (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`).
+  are eventually distinct for distinct pairs of a level and a point. For a level and one below it,
+  `eventually_levelRescale_ne_of_isAncestor` needs nonzero scales at the upper level only.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.tendsto_levelRescale_of_isConvergentRoot`: if the
   roots of the levels converge to `z`, the rescalings of every point at every level tend to `z`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.eventually_injOn_levelCoord_affineChart`: if the scales
@@ -292,6 +299,14 @@ theorem eventually_ε_ne_zero_of_parent_eq_some {i c : T.ι} (h : T.parent c = O
   rw [T.ε_eq_of_parent_eq_some h]
   exact T.eventually_ε_mul_ε'_ne_zero hε
 
+/-- If the scales `T.ε i n` of a level are eventually nonzero, so are those of each of its
+descendants. -/
+theorem eventually_ε_ne_zero_of_isAncestor {i j : T.ι} (hij : IsAncestor T.parent i j)
+    (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) : ∀ᶠ n in atTop, T.ε j n ≠ 0 := by
+  induction hij using IsAncestor.head_induction_on with
+  | refl => exact hε
+  | head hc _ ih => exact ih (T.eventually_ε_ne_zero_of_parent_eq_some hc hε)
+
 /-- **Converging readings at a child, read at the parent.** Let `c` be a child of `i`, whose
 scales `T.ε i n` are eventually nonzero. If the readings of points `yₙ` at `c` converge, then
 their readings at `i` tend to the point `T.w c` at which `c` is found, since the centres of `c`
@@ -310,6 +325,27 @@ theorem tendsto_levelCoord_of_parent_eq_some {i c : T.ι} (h : T.parent c = Opti
     with n hn
   rw [levelCoord_eq_add_smul_of_parent_eq_some T h hn]
 
+/-- **Converging readings at a level below a child, read at the parent.** Let `c` be a child of
+`i`, whose scales `T.ε i n` are eventually nonzero, and `j` a descendant of `c`, or `c` itself. If
+the readings of points `yₙ` at `j` converge, then their readings at `i` tend to the point `T.w c`
+at which `c` is found. -/
+theorem tendsto_levelCoord_of_isAncestor {i c j : T.ι} (h : T.parent c = Option.some i)
+    (hcj : IsAncestor T.parent c j) (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) {y : ℕ → ℝ × ℝ}
+    {q : ℝ × ℝ} (hy : Tendsto (fun n ↦ T.levelCoord j n (y n)) atTop (𝓝 q)) :
+    Tendsto (fun n ↦ T.levelCoord i n (y n)) atTop (𝓝 (T.w c)) := by
+  induction hcj using IsAncestor.head_induction_on generalizing i with
+  | refl => exact T.tendsto_levelCoord_of_parent_eq_some h hε hy
+  | head hcd _ ih =>
+    exact T.tendsto_levelCoord_of_parent_eq_some h hε
+      (ih hcd (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
+
+/-- If the scales `T.ε i n` of a level are eventually nonzero, the readings at the level of the
+rescalings `T.levelRescale i n w` of a point `w` tend to `w`: eventually they are `w`. -/
+theorem tendsto_levelCoord_levelRescale {i : T.ι} (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0)
+    (w : ℝ × ℝ) : Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale i n w)) atTop (𝓝 w) :=
+  tendsto_const_nhds.congr' <| (T.eventually_ε_mul_ε'_ne_zero hε).mono fun _ hn ↦
+    (T.levelCoord_levelRescale hn w).symm
+
 /-- **A rescaled point of a level below a child, read at the parent.** Let `c` be a child of `i`,
 whose scales `T.ε i n` are eventually nonzero, and `j` a descendant of `c`, or `c` itself. For
 every `w`, the readings at `i` of the rescalings `T.levelRescale j n w` of `w` at `j` tend to the
@@ -317,16 +353,9 @@ point `T.w c` at which `c` is found. -/
 theorem tendsto_levelCoord_levelRescale_of_isAncestor {i c j : T.ι}
     (h : T.parent c = Option.some i) (hcj : IsAncestor T.parent c j)
     (hε : ∀ᶠ n in atTop, T.ε i n ≠ 0) (w : ℝ × ℝ) :
-    Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale j n w)) atTop (𝓝 (T.w c)) := by
-  induction hcj using IsAncestor.head_induction_on generalizing i with
-  | refl =>
-    refine T.tendsto_levelCoord_of_parent_eq_some h hε (q := w) (tendsto_const_nhds.congr' ?_)
-    filter_upwards [T.eventually_ε_mul_ε'_ne_zero (T.eventually_ε_ne_zero_of_parent_eq_some h hε)]
-      with n hn
-    rw [levelCoord_levelRescale T hn]
-  | head hcd _ ih =>
-    exact T.tendsto_levelCoord_of_parent_eq_some h hε
-      (ih hcd (T.eventually_ε_ne_zero_of_parent_eq_some h hε))
+    Tendsto (fun n ↦ T.levelCoord i n (T.levelRescale j n w)) atTop (𝓝 (T.w c)) :=
+  T.tendsto_levelCoord_of_isAncestor h hcj hε (T.tendsto_levelCoord_levelRescale
+    (T.eventually_ε_ne_zero_of_isAncestor hcj (T.eventually_ε_ne_zero_of_parent_eq_some h hε)) w)
 
 /-- **A point off the bubbling points of a level, and a point below it.** Let `j` be a strict
 ancestor of `j'`, whose scales `T.ε j n` are eventually nonzero. For a point `w` that is not a
@@ -343,46 +372,79 @@ theorem eventually_levelRescale_ne_of_isAncestor {j j' : T.ι} (hjj' : IsAncesto
   rw [← e, levelCoord_levelRescale T hκ] at hn
   exact hn rfl
 
-/-- **Rescaled points of distinct levels are eventually distinct.** Let `T` be a tree of levels
-whose scales `T.ε i n` are eventually nonzero at every level. For two distinct pairs `(j, w)`
-and `(j', w')` of a level and a point that is not a bubbling point of that level, eventually the
-rescaling of `w` at `j` differs from that of `w'` at `j'`.
+/-- **Moving points seen at distinct places of the tree are eventually distinct.** Let `T` be a
+tree of levels whose scales `T.ε i n` are eventually nonzero at every level, and `yₙ`, `y'ₙ`
+points of the plane whose readings at the levels `j` and `j'` tend to `q` and `q'`. Suppose that
+`q ≠ q'` if `j = j'`, that `q` is not the point at which a child of `j` that is an ancestor of
+`j'` is found, and that `q'` is not the point at which a child of `j'` that is an ancestor of `j`
+is found. Then eventually `yₙ ≠ y'ₙ`.
 
-At one level this is the injectivity of the rescaling. If `j` is a strict ancestor of `j'`, read
-at `j` the first point is `w` and the second tends to a bubbling point of `j`. Otherwise, read at
-the last common ancestor of `j` and `j'`, the two points tend to the distinct points at which its
-two children toward `j` and toward `j'` are found. -/
-theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0) {j j' : T.ι}
-    {w w' : ℝ × ℝ} (hne : (j, w) ≠ (j', w')) (hw : w ∉ T.Z j) (hw' : w' ∉ T.Z j') :
-    ∀ᶠ n in atTop, T.levelRescale j n w ≠ T.levelRescale j' n w' := by
+The hypotheses on `q` and `q'` hold when `q` and `q'` are not bubbling points of their levels
+(`BubbleTreeLevels.mapsTo_w`). Read at the last common ancestor of `j` and `j'`, the points tend
+to distinct limits: `q` and `q'` at one level, `q` and the point at which the child toward `j'`
+is found for a strict ancestor `j` of `j'`, and otherwise the distinct points at which its two
+children toward `j` and `j'` are found (`SymplecticGeometry.Floer.BubbleLevelTree.injOn_w`). -/
+theorem eventually_ne_of_tendsto_levelCoord (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0) {j j' : T.ι}
+    {y y' : ℕ → ℝ × ℝ} {q q' : ℝ × ℝ}
+    (hy : Tendsto (fun n ↦ T.levelCoord j n (y n)) atTop (𝓝 q))
+    (hy' : Tendsto (fun n ↦ T.levelCoord j' n (y' n)) atTop (𝓝 q')) (hjj : j = j' → q ≠ q')
+    (hq : ∀ c, T.parent c = Option.some j → IsAncestor T.parent c j' → T.w c ≠ q)
+    (hq' : ∀ c, T.parent c = Option.some j' → IsAncestor T.parent c j → T.w c ≠ q') :
+    ∀ᶠ n in atTop, y n ≠ y' n := by
+  -- Readings at one level that tend to distinct points separate the points.
+  have hsep {a : T.ι} {x x' : ℝ × ℝ} (hx : Tendsto (fun n ↦ T.levelCoord a n (y n)) atTop (𝓝 x))
+      (hx' : Tendsto (fun n ↦ T.levelCoord a n (y' n)) atTop (𝓝 x')) (hxx : x ≠ x') :
+      ∀ᶠ n in atTop, y n ≠ y' n :=
+    ((hx.prodMk_nhds hx').eventually ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds
+      hxx)).mono fun n hn e ↦ hn (congrArg (T.levelCoord a n) e)
   -- Go down from the root along the ancestors `a` of `j`, as long as `a` is an ancestor of `j'`.
   suffices key : ∀ a, IsAncestor T.parent a j → IsAncestor T.parent a j' →
-      ∀ᶠ n in atTop, T.levelRescale j n w ≠ T.levelRescale j' n w' from
+      ∀ᶠ n in atTop, y n ≠ y' n from
     key _ (T.isAncestor_root j) (T.isAncestor_root j')
   intro a haj
   induction haj using IsAncestor.head_induction_on with
   | refl =>
     intro hjj'
-    rcases eq_or_ne j j' with rfl | hjj
-    · have hww : w ≠ w' := fun e ↦ hne (e ▸ rfl)
-      filter_upwards [T.eventually_ε_mul_ε'_ne_zero (hε j)] with n hn e
-      exact hww (by simpa [levelCoord_levelRescale T hn] using congrArg (T.levelCoord j n) e)
-    · exact T.eventually_levelRescale_ne_of_isAncestor hjj' hjj (hε j) hw w'
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 hjj' with rfl | ⟨c, hc, hcj'⟩
+    · exact hsep hy hy' (hjj rfl)
+    · exact hsep hy (T.tendsto_levelCoord_of_isAncestor hc hcj' (hε _) hy') (hq c hc hcj').symm
   | @head a c hc hcj ih =>
     intro haj'
-    rcases (isAncestor_iff_eq_or_exists_parent_eq_some.1 haj').symm with
-      ⟨c', hc', hc'j'⟩ | rfl
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 haj' with rfl | ⟨c', hc', hc'j'⟩
+    · exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε _) hy) hy' (hq' c hc hcj)
     · rcases eq_or_ne c c' with rfl | hcc
       · exact ih hc'j'
-      have hwc : T.w c ≠ T.w c' := fun e ↦ hcc (T.injOn_w a hc hc' e)
-      filter_upwards [((T.tendsto_levelCoord_levelRescale_of_isAncestor hc
-        hcj (hε a) w).prodMk_nhds
-        (T.tendsto_levelCoord_levelRescale_of_isAncestor hc' hc'j' (hε a) w')).eventually
-        ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hwc)] with n hn e
-      exact hn (congrArg (T.levelCoord a n) e)
-    · exact (T.eventually_levelRescale_ne_of_isAncestor (hcj.head hc)
-        (fun e ↦ SymplecticGeometry.not_isAncestor_of_parent_eq_some T.wellFounded_parent hc
-          (e ▸ hcj)) (hε _) hw' w).mono fun _ h e ↦ h e.symm
+      exact hsep (T.tendsto_levelCoord_of_isAncestor hc hcj (hε a) hy)
+        (T.tendsto_levelCoord_of_isAncestor hc' hc'j' (hε a) hy') fun e ↦ hcc (T.injOn_w a hc hc' e)
+
+/-- **A moving point that falls in a neck, and one seen below it.** Let `j` be a descendant of a
+level `a`, or `a` itself, whose scales `T.ε a n` are eventually nonzero. If the readings of
+points `yₙ` at `a` tend to `∞` and the readings of points `y'ₙ` at `j` converge, then eventually
+`yₙ ≠ y'ₙ`: the readings of `y'ₙ` at `a` converge too. -/
+theorem eventually_ne_of_tendsto_norm_levelCoord {a j : T.ι} (haj : IsAncestor T.parent a j)
+    (hε : ∀ᶠ n in atTop, T.ε a n ≠ 0) {y y' : ℕ → ℝ × ℝ} {q : ℝ × ℝ}
+    (hy : Tendsto (fun n ↦ ‖T.levelCoord a n (y n)‖) atTop atTop)
+    (hy' : Tendsto (fun n ↦ T.levelCoord j n (y' n)) atTop (𝓝 q)) :
+    ∀ᶠ n in atTop, y n ≠ y' n := by
+  obtain ⟨x, hx⟩ : ∃ x, Tendsto (fun n ↦ T.levelCoord a n (y' n)) atTop (𝓝 x) := by
+    rcases isAncestor_iff_eq_or_exists_parent_eq_some.1 haj with rfl | ⟨c, hc, hcj⟩
+    exacts [⟨q, hy'⟩, ⟨T.w c, T.tendsto_levelCoord_of_isAncestor hc hcj hε hy'⟩]
+  filter_upwards [hy.eventually_gt_atTop (‖x‖ + 1),
+    hx.norm.eventually (gt_mem_nhds (lt_add_one ‖x‖))] with n h₁ h₂ e
+  rw [e] at h₁
+  exact lt_asymm h₁ h₂
+
+/-- **Rescaled points of distinct levels are eventually distinct.** Let `T` be a tree of levels
+whose scales `T.ε i n` are eventually nonzero at every level. For two distinct pairs `(j, w)`
+and `(j', w')` of a level and a point that is not a bubbling point of that level, eventually the
+rescaling of `w` at `j` differs from that of `w'` at `j'`: their readings at `j` and `j'` tend to
+`w` and `w'` (`BubbleTreeLevels.eventually_ne_of_tendsto_levelCoord`). -/
+theorem eventually_levelRescale_ne (hε : ∀ i, ∀ᶠ n in atTop, T.ε i n ≠ 0) {j j' : T.ι}
+    {w w' : ℝ × ℝ} (hne : (j, w) ≠ (j', w')) (hw : w ∉ T.Z j) (hw' : w' ∉ T.Z j') :
+    ∀ᶠ n in atTop, T.levelRescale j n w ≠ T.levelRescale j' n w' :=
+  T.eventually_ne_of_tendsto_levelCoord hε (T.tendsto_levelCoord_levelRescale (hε j) w)
+    (T.tendsto_levelCoord_levelRescale (hε j') w') (by rintro rfl rfl; exact hne rfl)
+    (fun c hc _ e ↦ hw (e ▸ T.mapsTo_w j hc)) (fun c hc _ e ↦ hw' (e ▸ T.mapsTo_w j' hc))
 
 /-- **The rescaled points of a tree whose roots converge to `z` tend to `z`.** If the root of
 every level of `T` converges to `z` (`SymplecticGeometry.IsConvergentRoot`), as for the trees of

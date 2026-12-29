@@ -28,9 +28,9 @@ the index sets and of the groups, these make `𝒜'` a map of atlases to `𝒜` 
 `VirtualOrientationPullbackData.ofIsLocalHomeomorph` for the open embeddings `regLocusMap` of the
 regular loci; its slice hypothesis is
 `Shrinking.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso`. The
-isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIso` of
-`VirtualOrientationPullback.lean` then identifies `(𝟙 X)^* 𝔬_X`, and so `𝔬_X` by Tau Ceti's
-`TopCat.Sheaf.pullbackIdIso`, with the virtual orientation sheaf of `𝒜'`. This is the argument of
+isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId` of
+`VirtualOrientationPullback.lean`, for data over the identity, then identifies `𝔬_X` with the
+virtual orientation sheaf of `𝒜'`. This is the argument of
 `VirtualOrientationSubatlas.lean` for a relabelled atlas, with the open embeddings of a shrinking
 in place of the homeomorphisms of a relabelling.
 
@@ -81,6 +81,7 @@ namespace Shrinking
 the identity of `X`: a finite `I` goes to itself, with the identity of the groups, the open
 embeddings `regZeroSetMap` and `regZeroSetSliceMap` of the regular zero sets and of their slices,
 and the comparisons `regZeroSetTwistedOrientationIso` of the twisted orientation sheaves. -/
+@[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackData :
     VirtualOrientationPullbackData 𝒜' 𝒜 k (𝟙 (TopCat.of X)) :=
   VirtualOrientationPullbackData.ofIsLocalHomeomorph S.regLocusMap S.regZeroSetMap
@@ -94,9 +95,16 @@ def virtualOrientationPullbackData :
         S.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso k h
       rwa [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def] at hΦ
 
-theorem virtualOrientationPullbackData_index (I : Finset A) :
-    (S.virtualOrientationPullbackData k).index I = I := by
-  rw [virtualOrientationPullbackData, VirtualOrientationPullbackData.ofIsLocalHomeomorph_index]
+/-- The twisted orientation isomorphisms of `S.virtualOrientationPullbackData` are the
+comparisons `regZeroSetTwistedOrientationIso`. -/
+@[simp]
+theorem virtualOrientationPullbackData_twistedOrientationIso (I : Finset A) :
+    (S.virtualOrientationPullbackData k).twistedOrientationIso I =
+      S.regZeroSetTwistedOrientationIso k I := by
+  rw [regZeroSetTwistedOrientationIso_def]
+  -- the type of the field depends on `index`, so the definition cannot be rewritten; it is
+  -- an application of `ofIsLocalHomeomorph`, whose projection lemma closes the goal
+  exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_twistedOrientationIso ..
 
 /-- **The pulled back chart isomorphisms of a shrinking.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `S.virtualOrientationPullbackData` at `I` is the
@@ -118,19 +126,16 @@ end Shrinking
 
 /-- **The virtual orientation sheaf of a shrinking.** For a locally orientable atlas with
 boundary `𝒜` and a shrinking `S : 𝒜'.Shrinking 𝒜`, the virtual orientation sheaf of `𝒜` is
-isomorphic to that of `𝒜'`: the identification `TopCat.Sheaf.pullbackIdIso` of `𝔬_X` with its
-pullback along the identity, followed by the isomorphism
-`VirtualOrientationPullbackData.virtualOrientationSheafIso` of
-`S.virtualOrientationPullbackData`. -/
+isomorphic to that of `𝒜'`: the isomorphism
+`VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId` of
+`S.virtualOrientationPullbackData`, which lies over the identity of `X`. -/
 def virtualOrientationSheafShrinkingIso (h : 𝒜.IsLocallyOrientable) :
     𝒜.virtualOrientationSheaf k ≅ 𝒜'.virtualOrientationSheaf k :=
-  ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
-    (S.virtualOrientationPullbackData k).virtualOrientationSheafIso h (h.of_shrinking S)
+  (S.virtualOrientationPullbackData k).virtualOrientationSheafIsoOfId h (h.of_shrinking S)
 
 theorem virtualOrientationSheafShrinkingIso_def (h : 𝒜.IsLocallyOrientable) :
     virtualOrientationSheafShrinkingIso S k h =
-      ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
-        (S.virtualOrientationPullbackData k).virtualOrientationSheafIso h (h.of_shrinking S) :=
+      (S.virtualOrientationPullbackData k).virtualOrientationSheafIsoOfId h (h.of_shrinking S) :=
   (rfl)
 
 open VirtualOrientationPullbackData in
@@ -151,8 +156,8 @@ theorem pullback_mapIso_virtualOrientationSheafShrinkingIso_trans_virtualOrienta
     (Sheaf.pullback _ (𝒜'.regZeroSetToBase I)).mapIso
         ((Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k)).symm ≪≫
       (S.virtualOrientationPullbackData k).chartIso h I := by
-  rw [virtualOrientationSheafShrinkingIso_def, Functor.mapIso_trans, Iso.trans_assoc,
-    pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso]
+  rw [virtualOrientationSheafShrinkingIso_def,
+    pullback_mapIso_virtualOrientationSheafIsoOfId_trans_virtualOrientationSheafChartIso]
 
 end TauCeti.ImplicitAtlasWithBoundary
 

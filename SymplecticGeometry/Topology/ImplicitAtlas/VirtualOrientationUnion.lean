@@ -79,6 +79,7 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 with the identity of index sets and groups, the inclusions `regZeroSetInl` and
 `regZeroSetSliceInl` of the regular zero sets and their slices, and the comparisons
 `regZeroSetInlTwistedOrientationIso` of the twisted orientation sheaves. -/
+@[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackDataUnionInl :
     VirtualOrientationPullbackData 𝒜₁ (𝒜₁.union 𝒜₂) k (ofHom ⟨Sum.inl, continuous_inl⟩) :=
   VirtualOrientationPullbackData.ofIsLocalHomeomorph (𝒜₁.regLocusInl 𝒜₂) (𝒜₁.regZeroSetInl 𝒜₂)
@@ -92,6 +93,17 @@ def virtualOrientationPullbackDataUnionInl :
         𝒜₁.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso
           𝒜₂ k h
       rwa [regZeroSetInlOrientationIso_def, regZeroSetInlOrientationIso_def] at hΦ
+
+/-- The twisted orientation isomorphisms of `virtualOrientationPullbackDataUnionInl` are the
+comparisons `regZeroSetInlTwistedOrientationIso`. -/
+@[simp]
+theorem virtualOrientationPullbackDataUnionInl_twistedOrientationIso (I : Finset A) :
+    (𝒜₁.virtualOrientationPullbackDataUnionInl 𝒜₂ k).twistedOrientationIso I =
+      𝒜₁.regZeroSetInlTwistedOrientationIso 𝒜₂ k I := by
+  rw [regZeroSetInlTwistedOrientationIso_def]
+  -- the type of the field depends on `index`, so the definition cannot be rewritten; it is
+  -- an application of `ofIsLocalHomeomorph`, whose projection lemma closes the goal
+  exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_twistedOrientationIso ..
 
 /-- **The pulled back chart isomorphisms on the first summand.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInl` at `I` is
@@ -151,6 +163,7 @@ theorem pullback_mapIso_virtualOrientationSheafUnionInlIso_trans_virtualOrientat
 with the identity of index sets and groups, the inclusions `regZeroSetInr` and
 `regZeroSetSliceInr` of the regular zero sets and their slices, and the comparisons
 `regZeroSetInrTwistedOrientationIso` of the twisted orientation sheaves. -/
+@[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackDataUnionInr :
     VirtualOrientationPullbackData 𝒜₂ (𝒜₁.union 𝒜₂) k (ofHom ⟨Sum.inr, continuous_inr⟩) :=
   VirtualOrientationPullbackData.ofIsLocalHomeomorph (𝒜₁.regLocusInr 𝒜₂) (𝒜₁.regZeroSetInr 𝒜₂)
@@ -164,6 +177,17 @@ def virtualOrientationPullbackDataUnionInr :
         𝒜₁.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInrOrientationIso
           𝒜₂ k h
       rwa [regZeroSetInrOrientationIso_def, regZeroSetInrOrientationIso_def] at hΦ
+
+/-- The twisted orientation isomorphisms of `virtualOrientationPullbackDataUnionInr` are the
+comparisons `regZeroSetInrTwistedOrientationIso`. -/
+@[simp]
+theorem virtualOrientationPullbackDataUnionInr_twistedOrientationIso (I : Finset A) :
+    (𝒜₁.virtualOrientationPullbackDataUnionInr 𝒜₂ k).twistedOrientationIso I =
+      𝒜₁.regZeroSetInrTwistedOrientationIso 𝒜₂ k I := by
+  rw [regZeroSetInrTwistedOrientationIso_def]
+  -- the type of the field depends on `index`, so the definition cannot be rewritten; it is
+  -- an application of `ofIsLocalHomeomorph`, whose projection lemma closes the goal
+  exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_twistedOrientationIso ..
 
 /-- **The pulled back chart isomorphisms on the second summand.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `virtualOrientationPullbackDataUnionInr` at `I` is

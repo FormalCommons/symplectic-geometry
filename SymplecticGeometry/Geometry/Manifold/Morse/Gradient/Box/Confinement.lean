@@ -12,6 +12,7 @@ import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.Orbit.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Breaking
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Topology.VectorBundle.Riemannian
 
@@ -70,6 +71,13 @@ the stable component need not decrease along orbits, even of a linear flow.
   a box chart on a ball at a nondegenerate critical point `p` such that, for every point of the
   unstable set of `p` near `p`, the whole backward orbit stays in the open ball of the chart. The
   backward orbit enters a small box, and a passage from there to the point stays in it.
+* `NegGradientBoxChart.eventually_exists_eventually_forall_mem_box_of_tendsto`: passages
+  `φ u pₙ`, `u ∈ [0, tₙ]`, through a small open box of a box chart, with `pₙ → p₀`, `tₙ → ∞`
+  and `φ tₙ pₙ → p₁`, lie in any given smaller open box for `u ∈ [T, tₙ - T]`, for some `T` and
+  large `n`. The forward orbit of `p₀` and the backward orbit of `p₁` stay, as limits of the
+  passages, in a closed box where `c` is the only critical point, so they tend to `c`
+  (`exists_mem_stableSet_negGradientFlow_of_forall_mem`); the passages are in the smaller box at
+  the times `T` and `tₙ - T` by continuity of the flow, and in between by the confinement above.
 
 ## References
 
@@ -387,6 +395,120 @@ theorem exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq_of_pos
     (mul_le_mul_of_nonneg_left (min_le_right _ _) hC₂.le).trans_eq (mul_div_cancel₀ _ hC₂.ne')
   exact ⟨y, (by gcongr : closedBall (0 : B.stable) (C₂ * ρ) ×ˢ closedBall (0 : B.unstable) (C₂ * ρ)
     ⊆ closedBall 0 r ×ˢ closedBall 0 r) (to_amb ρ y hy), hyq, hys⟩
+
+/-- **A passage through a box chart spends a bounded time outside every smaller box.** Let `B` be
+a box chart at a nondegenerate critical point `c`, with `B.stable` and `B.unstable` normed by the
+metric `g` at `c`, and `φ` the negative gradient flow. Then for every small `δ > 0` the following
+holds. Let `pₙ → p₀` along a filter, and times `tₙ → ∞` such that `φ tₙ pₙ` tends to a point `p₁`
+and eventually the orbit `φ u pₙ`, `u ∈ [0, tₙ]`, stays in the source of `B.q` with readings in
+the open box of radius `δ`. Then for every `δ' > 0` there is a time `T ≥ 0` such that eventually,
+for every `u ∈ [T, tₙ - T]`, the point `φ u pₙ` lies in the source of `B.q` with reading in the
+open box of radius `δ'`. -/
+theorem eventually_exists_eventually_forall_mem_box_of_tendsto
+    (B : NegGradientBoxChart g hf c) (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    {ι : Type*} {l : Filter ι} [l.NeBot] :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ (p : ι → M) (p₀ p₁ : M) (t : ι → ℝ),
+      Tendsto p l (𝓝 p₀) → Tendsto t l atTop →
+      Tendsto (fun n ↦ negGradientFlow g hf (t n) (p n)) l (𝓝 p₁) →
+      (∀ᶠ n in l, ∀ u ∈ Icc 0 (t n), negGradientFlow g hf u (p n) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (p n))) ∈
+          ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) →
+      ∀ δ' > 0, ∃ T ≥ (0 : ℝ), ∀ᶠ n in l, ∀ u ∈ Icc T (t n - T),
+        negGradientFlow g hf u (p n) ∈ B.q.source ∧
+        B.addLEquiv.symm (B.q (negGradientFlow g hf u (p n))) ∈
+          ball (0 : B.stable) δ' ×ˢ ball (0 : B.unstable) δ' := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  set φ := negGradientFlow g hf
+  -- A closed box `K` around `c` in which `c` is the only critical point.
+  have hU : {y | y ∈ criticalPoints 𝓘(ℝ, E) f → y = c} ∈ 𝓝 c :=
+    eventually_eq_of_mem_criticalPoints (hf.contMDiffAt.of_le one_le_two) fun _ ↦ hc
+  have h0t : (0 : E) ∈ B.q.target := by
+    rw [← B.apply_self]
+    exact B.q.map_source B.mem_source
+  have hqs0 : B.q.symm 0 = c := by rw [← B.apply_self, B.q.left_inv B.mem_source]
+  have hs : B.q.target ∩ B.q.symm ⁻¹' {y | y ∈ criticalPoints 𝓘(ℝ, E) f → y = c} ∈ 𝓝 (0 : E) :=
+    inter_mem (B.q.open_target.mem_nhds h0t)
+      ((B.q.continuousAt_symm h0t).preimage_mem_nhds (by rwa [hqs0]))
+  obtain ⟨δ₀, hmaps, hδ₀⟩ := ((B.eventually_mapsTo_addL hs).and self_mem_nhdsWithin).exists
+  set K := B.read '' (closedBall (0 : B.stable) δ₀ ×ˢ closedBall (0 : B.unstable) δ₀)
+  have hK : IsClosed K :=
+    (((isCompact_closedBall _ _).prod (isCompact_closedBall _ _)).image_of_continuousOn
+      (B.continuousOn_read (hmaps.mono_right inter_subset_left))).isClosed
+  have hKc : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f ∩ K, y = c := by
+    rintro _ ⟨hy, z, hz, rfl⟩
+    rw [read_def] at hy ⊢
+    exact (hmaps hz).2 hy
+  have hfin : (criticalPoints 𝓘(ℝ, E) f ∩ K).Finite :=
+    (finite_singleton c).subset fun y hy ↦ hKc y hy
+  filter_upwards [Ioc_mem_nhdsGT (mem_Ioi.1 hδ₀)] with δ hδ p p₀ p₁ t hp ht hp₁
+    hpass δ' hδ'
+  -- The points of the passages lie in `K`.
+  have hmemK {x : M} (hx : x ∈ B.q.source)
+      (hxδ : B.addLEquiv.symm (B.q x) ∈ ball (0 : B.stable) δ ×ˢ ball (0 : B.unstable) δ) :
+      x ∈ K :=
+    ⟨_, ⟨closedBall_subset_closedBall hδ.2 (ball_subset_closedBall hxδ.1),
+      closedBall_subset_closedBall hδ.2 (ball_subset_closedBall hxδ.2)⟩,
+      B.read_eq_of_addL_eq_apply hx (B.addL_addLEquiv_symm _)⟩
+  -- As limits of the passages, the forward orbit of `p₀` and the backward orbit of `p₁` stay in
+  -- `K`, so they tend to `c`.
+  have hfw (u : ℝ) (hu : 0 ≤ u) : φ u p₀ ∈ K :=
+    hK.mem_of_tendsto (((φ.continuous_toFun u).tendsto _).comp hp) <| by
+      filter_upwards [hpass, ht.eventually_ge_atTop u] with n hn hun
+      exact hmemK (hn u ⟨hu, hun⟩).1 (hn u ⟨hu, hun⟩).2
+  have hbw (u : ℝ) (hu : u ≤ 0) : φ u p₁ ∈ K := by
+    refine hK.mem_of_tendsto (((φ.continuous_toFun u).tendsto _).comp hp₁) ?_
+    filter_upwards [hpass, ht.eventually_ge_atTop (-u)] with n hn hun
+    have h := hn (u + t n) ⟨by linarith, by linarith⟩
+    rw [Flow.map_add] at h
+    exact hmemK h.1 h.2
+  obtain ⟨c₀, hc₀, hstab⟩ := exists_mem_stableSet_negGradientFlow_of_forall_mem g hf hK hfin hfw
+  obtain ⟨c₁, hc₁, hunst⟩ :=
+    exists_mem_unstableSet_negGradientFlow_of_forall_mem g hf hK hfin hbw
+  rw [hKc c₀ hc₀] at hstab
+  rw [hKc c₁ hc₁] at hunst
+  -- A box of radius `r` small enough for the confinement and below `δ'`.
+  obtain ⟨r₀, hr₀, hconf⟩ := B.exists_pos_forall_exists_mem_box_of_negGradientFlow_read_eq hc
+  set r := min r₀ (δ' / 2)
+  have hr : 0 < r := lt_min hr₀ (half_pos hδ')
+  have hrδ' : r < δ' := (min_le_right _ _).trans_lt (half_lt_self hδ')
+  set V := B.q.source ∩ B.q ⁻¹' (B.addLEquiv.symm ⁻¹' (ball (0 : B.stable) r ×ˢ
+    ball (0 : B.unstable) r))
+  have hVo : IsOpen V := B.q.isOpen_inter_preimage
+    ((isOpen_ball.prod isOpen_ball).preimage B.addLEquiv.symm.continuous)
+  have hcV : c ∈ V := ⟨B.mem_source, by simp [B.apply_self, hr]⟩
+  -- The limit orbits enter that box by a time `T`, and so do the passages, for large `n`, at the
+  -- times `T` and `tₙ - T`.
+  obtain ⟨T₁, hT₁⟩ := eventually_atTop.1 ((Flow.mem_stableSet.1 hstab).eventually
+    (hVo.mem_nhds hcV))
+  obtain ⟨T₂, hT₂⟩ := eventually_atBot.1 ((Flow.mem_unstableSet.1 hunst).eventually
+    (hVo.mem_nhds hcV))
+  set T := max (max T₁ (-T₂)) 0
+  refine ⟨T, le_max_right _ _, ?_⟩
+  have h₁ : ∀ᶠ n in l, φ T (p n) ∈ V :=
+    (((φ.continuous_toFun T).tendsto _).comp hp).eventually
+      (hVo.mem_nhds (hT₁ T ((le_max_left _ _).trans (le_max_left _ _))))
+  have h₂ : ∀ᶠ n in l, φ (t n - T) (p n) ∈ V := by
+    have := (((φ.continuous_toFun (-T)).tendsto _).comp hp₁).eventually
+      (hVo.mem_nhds (hT₂ (-T) (by linarith [(le_max_right T₁ (-T₂)).trans (le_max_left _ 0)])))
+    filter_upwards [this] with n hn
+    rwa [Function.comp_apply, ← Flow.map_add, neg_add_eq_sub] at hn
+  filter_upwards [h₁, h₂] with n hn₁ hn₂ u hu
+  -- In between, the confinement keeps the passage in the closed box of radius `r`.
+  have hbox {x : M} (hx : x ∈ V) : B.addLEquiv.symm (B.q x) ∈
+      closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r :=
+    ⟨ball_subset_closedBall hx.2.1, ball_subset_closedBall hx.2.2⟩
+  have hread {x : M} (hx : x ∈ V) : B.read (B.addLEquiv.symm (B.q x)) = x :=
+    B.read_eq_of_addL_eq_apply hx.1 (B.addL_addLEquiv_symm _)
+  have hflow : φ (t n - T - T) (B.read (B.addLEquiv.symm (B.q (φ T (p n))))) =
+      B.read (B.addLEquiv.symm (B.q (φ (t n - T) (p n)))) := by
+    rw [hread hn₁, hread hn₂, ← Flow.map_add, sub_add_cancel]
+  obtain ⟨y, hy, hyq, hyu⟩ := hconf r (min_le_left _ _) _ (hbox hn₁) _ (hbox hn₂) _ hflow (u - T)
+    ⟨by linarith [hu.1], by linarith [hu.2]⟩
+  rw [hread hn₁, ← Flow.map_add, sub_add_cancel] at hyu
+  rw [hyu, B.addLEquiv_symm_q_read hyq]
+  exact ⟨B.read_mem_source hyq, closedBall_subset_ball hrδ' hy.1,
+    closedBall_subset_ball hrδ' hy.2⟩
 
 end NegGradientBoxChart
 
