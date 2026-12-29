@@ -68,8 +68,8 @@ oriented `S²`-bundle over `S` is the associated sphere bundle of a clutching li
 `SymplecticGeometry.associatedSphereBundle_iso_of_chernNumber_modEq` only the parity of its Chern
 number matters. With exponent `0` that bundle is the product, glued from identity
 trivializations; with exponent `-1` it is the ruled surface. The vertical Chern number along the
-section through `∞` tells the two apart: it is minus the Chern number of the line bundle, and it
-is even on the product.
+section through `0` tells the two apart: it is the Chern number of the line bundle, and it is even
+on the product.
 
 ## Main definitions
 
@@ -1052,40 +1052,40 @@ four-manifold over `S`. -/
 @[expose] def ruledSurface : Type :=
   ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 instance : TopologicalSpace (ruledSurface S) :=
   inferInstanceAs (TopologicalSpace (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 instance : ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ) (ruledSurface S) :=
   inferInstanceAs (ChartedSpace (ModelProd (EuclideanSpace ℝ (Fin 2)) ℂ)
     (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 instance : IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞ (ruledSurface S) :=
   inferInstanceAs (IsManifold ((𝓡 2).prod 𝓘(ℝ, ℂ)) ∞
     (ManifoldTotalSpace (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))))
 
 /-- The projection of the ruled surface onto `S`. -/
 @[expose] def ruledSurface.proj : ruledSurface S → S :=
   ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 theorem ruledSurface.proj_def (x : ruledSurface S) :
     ruledSurface.proj S x = ManifoldTotalSpace.proj (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) x :=
   (rfl)
 
@@ -1094,13 +1094,13 @@ associated bundle (`TauCeti.ManifoldTotalSpace.mapFiberAtlas`). -/
 def ruledSurfaceAtlas : MapFiber.Atlas (OnePoint ℂ) (ruledSurface.proj S) :=
   ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
 
 theorem ruledSurfaceAtlas_def :
     ruledSurfaceAtlas S = ManifoldTotalSpace.mapFiberAtlas (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) :=
   (rfl)
 
@@ -1134,13 +1134,13 @@ frame `p` over `x` (`TauCeti.AssociatedBundle.fixedPointSection`). -/
 def poleSection (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) : S → ruledSurface S :=
   fun x ↦ ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ)) ⟨x, AssociatedBundle.fixedPointSection (G := Circle) ⟨_, hz⟩ x⟩
 
 theorem poleSection_def (z : OnePoint ℂ) (hz : ∀ u : Circle, u • z = z) (x : S) :
     poleSection S z hz x = ManifoldTotalSpace.homeomorph (OnePoint ℂ) (AssociatedBundle Circle
     (OrthonormalFrameBundle.Fiber ℂ ℂ (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S)
-      (fun _ ↦ -1) Subsingleton.pairwise).Fiber ℂ)
+      (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber ℂ)
     (OnePoint ℂ))
       ⟨x, AssociatedBundle.fixedPointSection (G := Circle) ⟨_, hz⟩ x⟩ :=
   (rfl)
@@ -1175,9 +1175,9 @@ theorem verticalChernNumber_poleSection_ruledSurface :
         (hasStructureGroup_ruledSurfaceAtlas S) (poleSection S OnePoint.infty
           OnePoint.circle_smul_infty) (contMDiff_poleSection S OnePoint.circle_smul_infty) = 1 := by
   have h := verticalChernNumber_poleSection (S := S) (F := ℂ)
-    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ -1)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber)
-  rw [chernNumber_clutchingLineBundle_unique, neg_neg] at h
+  rw [chernNumber_clutchingLineBundle_unique] at h
   -- The ruled surface, its atlas and its pole sections are those of the associated bundle by
   -- definition; `ruledSurfaceAtlas_def` and `poleSection_def` cannot rewrite them here, inside the
   -- arguments of `verticalChernNumber` on which its smoothness proofs depend.
@@ -1286,7 +1286,7 @@ theorem even_chernNumber_of_diffeomorph_prod
     (hΦ : ∀ y, (Φ y).1 = ManifoldTotalSpace.proj _ _ y) :
     Even (chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
       (finrank_euclideanSpace_fin (n := 2)) F V) := by
-  rw [← (verticalChernNumber_poleSection (F := F) (V := V)).2]
+  rw [← (verticalChernNumber_poleSection (F := F) (V := V)).1]
   exact even_verticalChernNumber_of_diffeomorph_prod ManifoldTotalSpace.isContMDiff_mapFiberAtlas
     (hasStructureGroup_mapFiberAtlas_circle (P := Fiber ℂ F V ℂ)) Φ hΦ _ _
     fun _ ↦ by rw [ManifoldTotalSpace.proj_homeomorph_apply]
@@ -1347,9 +1347,9 @@ theorem exists_diffeomorph_prod_or_ruledSurface (hA : A.IsContMDiff ∞ (𝓡 2)
         (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle φ ε hdisj).Fiber ≡
       chernNumber (S.o.toHomologicalOrientation (finrank_euclideanSpace_fin (n := 2)))
         (finrank_euclideanSpace_fin (n := 2)) ℂ (clutchingLineBundle
-          (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ -1) Subsingleton.pairwise).Fiber
+          (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0) Subsingleton.pairwise).Fiber
         [ZMOD 2] := by
-      rw [hc, chernNumber_clutchingLineBundle_unique]
+      rw [hc, chernNumber_clutchingLineBundle_unique, Int.negSucc_eq, Nat.cast_zero, zero_add]
       have := Int.odd_iff.1 hodd
       unfold Int.ModEq
       omega
@@ -1369,10 +1369,10 @@ theorem not_exists_diffeomorph_ruledSurface_prod :
   -- `ruledSurface S` is by definition the charted total space of the associated bundle of the
   -- clutching line bundle with exponent `-1`, and `ruledSurface.proj S` its projection.
   have h := even_chernNumber_of_diffeomorph_prod (F := ℂ)
-    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ -1)
+    (V := (clutchingLineBundle (fun _ : Unit ↦ ruledSurfaceDisc S) (fun _ ↦ Int.negSucc 0)
       Subsingleton.pairwise).Fiber) Φ hΦ
-  rw [chernNumber_clutchingLineBundle_unique, even_neg] at h
-  exact Int.not_even_one h
+  rw [chernNumber_clutchingLineBundle_unique] at h
+  exact Int.not_even_one (even_neg.1 (h : Even (-1 : ℤ)))
 
 /-- **Classification of oriented sphere bundles over a surface.** Every oriented `S²`-bundle
 `proj : M → S` over a closed connected oriented surface, given by a smooth atlas with fibre

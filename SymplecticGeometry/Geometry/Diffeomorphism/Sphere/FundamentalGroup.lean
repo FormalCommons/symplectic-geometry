@@ -31,7 +31,7 @@ Smale's theorem (`SymplecticGeometry.roundDiffPlusFundamentalGroupMulEquiv`).
 
 * `SymplecticGeometry.rotationLoopPath_one_eq`: the rotation loop of degree `1` at time `t` is
   the image, under `SU(2) → SO(3) → roundDiffPlus ≃ diffPlus`, of the element
-  `diag(e^{-iπt}, e^{iπt})` of `SU(2)`.
+  `diag(e^{iπt}, e^{-iπt})` of `SU(2)`.
 * `SymplecticGeometry.not_homotopic_rotationLoopPath_one_refl` and
   `SymplecticGeometry.fromPath_rotationLoopPath_one_ne_one`: the rotation loop of degree `1` is
   not null-homotopic in `diffPlus`.
@@ -43,7 +43,7 @@ Smale's theorem (`SymplecticGeometry.roundDiffPlusFundamentalGroupMulEquiv`).
 
 ## Implementation notes
 
-The path `t ↦ diag(e^{-iπt}, e^{iπt})` runs in `SU(2)` from `1` to `-1`, and the rotation loop of
+The path `t ↦ diag(e^{iπt}, e^{-iπt})` runs in `SU(2)` from `1` to `-1`, and the rotation loop of
 degree `1` is its image in `diffPlus`: on the Riemann sphere the rotation by `e^{2πit}` is the
 Möbius transformation of this matrix (`SymplecticGeometry.diffeomorphSmul_circleExp`), and its
 conjugate on the round sphere is the rotation `SU2.toSO3` of the matrix
@@ -107,10 +107,10 @@ theorem fromPath_rotationLoopPath_zero :
 
 /-- **The rotation loop of degree `1` comes from `SU(2)`.** At time `t`, the rotation loop of
 degree `1` is the conjugate on the Riemann sphere of the rotation `SU2.toSO3` of the matrix
-`diag(e^{-iπt}, e^{iπt})` of `SU(2)`, restricted to the round sphere. -/
+`diag(e^{iπt}, e^{-iπt})` of `SU(2)`, restricted to the round sphere. -/
 theorem rotationLoopPath_one_eq (t : I) :
     rotationLoopPath 1 t = diffPlusEquivRoundDiffPlus.symm
-      (specialOrthogonalToRoundDiffPlus (SU2.toSO3 (SU2.torusExp (-(π * t))))) := by
+      (specialOrthogonalToRoundDiffPlus (SU2.toSO3 (SU2.torusExp (π * t)))) := by
   rw [ContinuousMulEquiv.eq_symm_apply]
   refine Subtype.ext ?_
   rw [coe_diffPlusEquivRoundDiffPlus_apply, coe_specialOrthogonalToRoundDiffPlus_apply,
@@ -126,16 +126,16 @@ theorem not_homotopic_rotationLoopPath_one_refl :
     ¬ (rotationLoopPath 1).Homotopic (Path.refl 1) := by
   intro H
   -- Read in `SO(3)` through the retraction, the loop lifts through `SU(2) → SO(3)` to the path
-  -- `t ↦ diag(e^{-iπt}, e^{iπt})`, from `1` to `-1`.
+  -- `t ↦ diag(e^{iπt}, e^{-iπt})`, from `1` to `-1`.
   let g : C(diffPlus, specialOrthogonalGroup (Fin 3) ℝ) :=
     roundDiffPlusToSpecialOrthogonal.comp (ContinuousMap.ofClass diffPlusEquivRoundDiffPlus)
-  let Γ : Path (1 : SU2) (SU2.torusExp (-π)) :=
-    { toFun t := SU2.torusExp (-(π * t))
+  let Γ : Path (1 : SU2) (SU2.torusExp π) :=
+    { toFun t := SU2.torusExp (π * t)
       continuous_toFun := SU2.continuous_torusExp.comp (by fun_prop)
       source' := by simp
       target' := by simp }
   refine SU2.isCoveringMap_toSO3.not_homotopic_refl_of_lift Γ (fun t ↦ ?_)
-    SU2.torusExp_neg_pi_ne_one (H.map g)
+    SU2.torusExp_pi_ne_one (H.map g)
   rw [Path.map_coe, Function.comp_apply, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass,
     rotationLoopPath_one_eq, ContinuousMulEquiv.apply_symm_apply,
     roundDiffPlusToSpecialOrthogonal_specialOrthogonalToRoundDiffPlus]

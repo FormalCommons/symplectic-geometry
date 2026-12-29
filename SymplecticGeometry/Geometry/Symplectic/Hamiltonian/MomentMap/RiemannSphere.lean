@@ -20,7 +20,8 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 # The moment map of the rotations of the Riemann sphere
 
 The circle acts on the Riemann sphere `OnePoint ℂ` by the rotations `u • z = u * z`
-(Tau Ceti's `OnePoint.instMulAction`). This file shows that the action preserves Tau Ceti's Fubini–Study form
+(Tau Ceti's `OnePoint.instMulAction`). This file shows that the action preserves Tau Ceti's
+Fubini–Study form
 `ω_FS = OnePoint.fubiniStudyForm`, of total area one, and gives a moment map of it, in the form
 that Weinstein's construction `SymplecticGeometry.associatedForm`
 (`Geometry/Symplectic/Fibration/Associated.lean`) takes as data on the fibre.
@@ -106,7 +107,8 @@ theorem mpullback_circle_smul_fubiniStudyForm (u : Circle) :
     (circleToGL u)).2 ⟨1, ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [coe_circleToGL, Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [coe_circleToGL, Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two,
+      Circle.conj_coe_mul_self]
 
 /-! ### The fundamental vector field -/
 
@@ -180,10 +182,12 @@ sign moved to the function. -/
 theorem isHamiltonianVectorField_two_pi_smul_rotationVectorField :
     fubiniStudyForm.IsHamiltonianVectorField (-fubiniStudyHeight)
       ((2 * π) • rotationVectorField) := by
-  have h := SmoothTwoForm.isHamiltonianVectorField_smul_iff.1
-    isHamiltonianVectorField_rotationVectorField
-  rw [neg_smul] at h
-  exact h.neg
+  have h := SmoothTwoForm.isHamiltonianVectorField_iff.1
+    (SmoothTwoForm.isHamiltonianVectorField_smul_iff.1 isHamiltonianVectorField_rotationVectorField)
+  refine SmoothTwoForm.isHamiltonianVectorField_iff.2 fun x v ↦ ?_
+  have hx := h x v
+  rw [Pi.smul_apply, SmoothBundleForm.eval₂_smul_left] at hx ⊢
+  simp [mvfderiv_neg, ← hx]
 
 /-- The **moment map of the rotations** of the Riemann sphere: `z ↦ h(z) · ξ₁*`, where `h` is
 Tau Ceti's height `|z|² / (1 + |z|²)` (`OnePoint.fubiniStudyHeight`) and `ξ₁*` is the coordinate
@@ -236,7 +240,8 @@ theorem isMomentMap_neg_circleMomentMap :
   have hneg : (fun x ↦ -circleMomentMap x) =
       fun x ↦ (-fubiniStudyHeight) x • circlePeriodOneCoord := by
     funext x
-    rw [circleMomentMap_def, Pi.neg_apply, neg_smul]
+    ext ξ
+    simp [circleMomentMap_apply]
   rw [hneg, SmoothTwoForm.isMomentMap_smul_circlePeriodOneCoord_iff,
     funext fundamentalVectorField_circlePeriodOneGenerator]
   exact ⟨isHamiltonianVectorField_two_pi_smul_rotationVectorField,
