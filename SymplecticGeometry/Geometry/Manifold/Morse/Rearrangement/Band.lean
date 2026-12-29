@@ -288,7 +288,7 @@ theorem disjoint_bandTrajectorySet (hP : P ⊆ criticalPoints 𝓘(ℝ, E) f)
   · exact disjoint_left.1 (Flow.disjoint_unstableSet hne) hxp hxq
   · exact disjoint_left.1 (hPQ p hp q hq) hxp hxq
   · exact disjoint_left.1 (hQP p hp q hq) hxq hxp
-  · exact disjoint_left.1 (Flow.disjoint_stableSet hne) hxp hxq
+  · exact hne (Flow.eq_of_mem_stableSet_of_mem_stableSet hxp hxq)
 
 /-- **Orbits through a closed part of the lower level away from `K P` stay away from the stable
 sets of `P`.** Let `a` be a regular value of a Morse function `f`, let the critical points of `f`
