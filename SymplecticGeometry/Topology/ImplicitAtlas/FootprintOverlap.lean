@@ -344,11 +344,11 @@ theorem regZeroSetOverlapInclusion_restrictAction {I J : Finset A} (h : I ⊆ J)
         (restrictAction (Y := TopCat.of (𝒜.regLocus J)) (𝒜.regLocusAct J) (𝒜.regZeroSet J)
           (𝒜.mapsTo_regLocusAct_regZeroSet J))
         (𝒜.regZeroSetSlice h) (𝒜.mapsTo_restrictAction_regZeroSetSlice h) g
-        (𝒜.regZeroSetOverlapInclusion h x) := by
-  refine Subtype.ext ?_
-  rw [restrictAction_apply_coe,
-    coe_regZeroSetOverlapInclusion_apply, coe_regZeroSetOverlapInclusion_apply,
-    restrictAction_apply_coe]
+        (𝒜.regZeroSetOverlapInclusion h x) :=
+  restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (p := 𝟙 _)
+    (fun _ _ ↦ by
+      simp only [TopCat.hom_id, ContinuousMap.id_apply, MonoidHom.CompTriple.comp_eq]) _ _
+    ((Category.comp_id _).trans (𝒜.regZeroSetOverlapInclusion_comp_ofHom_subtypeVal h).symm) g x
 
 /-- **The commuting square over `V_I ∩ V_J`**, for the preimages of the opens `U_J` of `V_J` and
 `U_I` of `V_I`: the footprint map `ψ_IJ` followed by the restriction of `φ_I` is the restriction

@@ -121,16 +121,16 @@ theorem pullback_map_regZeroSetTwistedOrientationIso_inv_comp_regZeroSetSliceOri
   have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (S.ofHom_subtypeVal_comp_regZeroSetMap h).symm
       (S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
-      (S.regZeroSetOrientationIso k J).symm (S.regZeroSetOrientationIso k I).symm
+      (S.regZeroSetOrientationIso k J) (S.regZeroSetOrientationIso k I)
       (𝟙 _) (𝟙 _) (𝟙 _) (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       (𝒜.regZeroSetSliceNormalOrientationIso k h).hom
       (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
+      (by simpa only [sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
       (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
         CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
+  simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp, Iso.trans_inv, Iso.app_inv,
+    Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
   exact key
 
 end TauCeti.ImplicitAtlasWithBoundary.Shrinking
