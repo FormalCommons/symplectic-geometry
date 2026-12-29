@@ -24,7 +24,7 @@ node toward `a ν` are those of `a ν` at the point of the child, and these tend
 `∞` does not bubble (`SphereBubbleTreeLimit.tendsto_sphereMap_of_tendsto_invChart_symm`, as in
 `SphereBubbleTreeLimit.w₀_infty_eq_of_parent_eq_some`). So the tree of `Merge.lean` and the trees
 `S k` of these children all have root spheres with the value `L.w₀ ∞` at `∞`, and
-`SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_sum_eq_sum_sum` makes them into
+`SymplecticGeometry.Floer.BubbleLevelTree.exists_isStableAttached_hasSameSpheres` makes them into
 one tree, under a constant root level when there are at least two. The tree of `Merge.lean` is left
 out when it is a single constant level: then the spheres of the tree of `L` and of the trees of
 the children whose points do not tend to `∞` are all constant. If nothing is then left, every
@@ -174,10 +174,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
     let S' : Option {k // k ∉ s} → BubbleLevelTree 0 := fun i ↦ i.elim R fun k ↦ S k
     let V' : ∀ i, (S' i).ι → OnePoint ℂ → M :=
       fun i ↦ @Option.rec _ (fun i ↦ (S' i).ι → OnePoint ℂ → M) U (fun k ↦ V k) i
-    -- The universe given, here and below, is that of a `HasSphereSum` conjunct that the proof
-    -- does not use.
-    obtain ⟨R', U', hR', hUV', hsame', -⟩ :=
-      exists_isStableAttached_sum_eq_sum_sum.{_, 0} S' (V := V') (L.w₀ ∞) fun i ↦ by
+    obtain ⟨R', U', hR', hUV', hsame'⟩ :=
+      exists_isStableAttached_hasSameSpheres S' (V := V') (L.w₀ ∞) fun i ↦ by
         cases i with
         | none => exact ⟨hUA, hUinf, ⟨hex⟩⟩
         | some k => exact ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
@@ -210,8 +208,8 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_or_forall_const {e :
         (Equiv.emptySum Empty _).symm).trans <|
         (hs.symm.sumElim .rfl).trans hsplit
     by_cases hne : Nonempty {k // k ∉ s}
-    · obtain ⟨R', U', hR', hUV', hsame', -⟩ :=
-        exists_isStableAttached_sum_eq_sum_sum.{_, 0}
+    · obtain ⟨R', U', hR', hUV', hsame'⟩ :=
+        exists_isStableAttached_hasSameSpheres
           (fun k : {k // k ∉ s} ↦ S k) (V := fun k ↦ V k) (L.w₀ ∞)
           fun k ↦ ⟨(hV k).isAttached, hvinf k k.property, (hV k).isStable⟩
       have hreg' (X : R'.ι) : ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) (U' X) ∧

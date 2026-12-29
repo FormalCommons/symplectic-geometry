@@ -195,10 +195,9 @@ theorem exists_pos_forall_exists_strictMono_bubbleLevelTree_children {e : M → 
   let mem (k : {k // k ∈ s ∪ t}) : {k // k ∈ s ∨ k ∈ t} := ⟨k, Finset.mem_union.1 k.property⟩
   by_cases hne : (∃ X, X ≠ (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).root) ∨
       ¬ ∀ z z', L.w₀ z = L.w₀ z'
-  · -- Erase the root if it is constant with fewer than two children. The universe given is that
-    -- of a `HasSphereSum` conjunct that the proof does not use.
-    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsame', -⟩ :=
-      exists_root_contraction.{_, 0} _ hatt hstab (by rwa [hW0])
+  · -- Erase the root if it is constant with fewer than two children.
+    obtain ⟨T', f, hf, hrange, -, hpar, hroot', hw', hatt', hinfty, hstab', hsame'⟩ :=
+      exists_root_contraction _ hatt hstab (by rwa [hW0])
     choose ι' _ hι' using fun k : {k // k ∈ s ∨ k ∈ t} ↦
       exists_embedding_comp_eq hf hrange hpar hw' (hι k) (hιr k)
     refine ⟨φ ∘ ψ, hφ.comp hψ, s ∪ t, hinf', T', _, ?_, fun X ↦ (hP (f X)).1,
