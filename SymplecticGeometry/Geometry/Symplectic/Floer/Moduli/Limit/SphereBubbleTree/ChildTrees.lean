@@ -39,9 +39,10 @@ their spheres are not in its sum of energies.
   the children on the levels and in the necks of `T`, in one tree with attached spheres, stable
   away from the image of the root of `T`, with the tree of every child not tending to `∞` as a
   full subtree, whose non-constant spheres are those of `T` and of the trees of these children,
-  with the same maps, and whose sum of energies is that of `T` plus those of the trees of these
-  children. Every property of maps that constant maps, the spheres of `T` and those of the trees
-  of the children have, such as smoothness or pseudoholomorphy, holds for all of its spheres.
+  with the same maps, so that its sum of energies is that of `T` plus those of the trees of
+  these children (`HasSameSpheres.hasSphereSum`). Every property of maps that constant maps,
+  the spheres of `T` and those of the trees of the children have, such as smoothness or
+  pseudoholomorphy, holds for all of its spheres.
 
 ## References
 
@@ -57,8 +58,6 @@ open SymplecticGeometry (IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
 namespace SymplecticGeometry.Floer.Trajectory
-
-universe u
 
 open Metric TauCeti NodalGluing BubbleLevelTree
 open scoped Manifold TauCeti.ComplexManifold
@@ -102,9 +101,9 @@ trees `S a` of the children of `t` at the leaves of the trees `Rn` spliced into 
   other than the root of `S k` and carries the spheres `V k`, and that does not send the root of
   `S k` to the root of the new tree;
 * has as its non-constant spheres those of `T`, of the `S b` for `b` in `s` and of the `S a`
-  for `a` in `t`, with the same maps (`HasSameSpheres`);
-* has as the sum over its spheres of a function `f` that vanishes on constant maps the sum over
-  the spheres of `T` plus the sums over the spheres of the `S k` for `k` in `s` or in `t`;
+  for `a` in `t`, with the same maps (`HasSameSpheres`), so that the sum over its spheres of a
+  function `f` that vanishes on constant maps is the sum over the spheres of `T` plus the sums
+  over the spheres of the `S k` for `k` in `s` or in `t` (`HasSameSpheres.hasSphereSum`);
 * has only spheres with a property `P` of maps that holds for every constant map, every sphere
   `u c` of `T` and every sphere `V k j` of the trees of the children, such as smoothness or
   pseudoholomorphy.
@@ -224,10 +223,6 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
                 (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι → OnePoint ℂ → M)
               (Sum.elim (Sum.elim u (Sigma.uncurry fun b : s ↦ V b))
                 (Sigma.uncurry fun a : t ↦ V a)) ∧
-            HasSphereSum.{u} (ι := (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι)
-              (replaceLeavesSphere (spliceNecksSphere U fun (r : range (ιT ∘ nt)) _ _ ↦ U r ∞)
-                (fun a : t ↦ V a))
-              (fun f ↦ ∑ c, f (u c) + ∑ b : s, ∑ j, f (V b j) + ∑ a : t, ∑ k, f (V a k)) ∧
             ∀ P : (OnePoint ℂ → M) → Prop, (∀ m, P fun _ ↦ m) → (∀ c, P (u c)) →
               (∀ k j, P (V k j)) →
               ∀ X : (R.spliceAllNeckTrees (ιT ∘ nt) hleaf (fun a : t ↦ S a)).ι,
@@ -252,10 +247,11 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
   have hVr' : (fun b : (↑s : Set κ) ↦ v b) = fun b : (↑s : Set κ) ↦ V b (S b).root ∞ :=
     funext fun b ↦ (hVr b).symm
   rw [hVr'] at hl
+  -- The universe given is that of a `HasSphereSum` conjunct that the proof does not use.
   obtain ⟨ψ, hψ, R, U, ιT, ιS, hH, h9, h10, Rn, en, cn, εn, hleaf, hRn, hneck⟩ :=
-    exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees T huA l
+    exists_strictMono_isRescalingTree_graft_levels_spliceAllNeckTrees.{_, 0} T huA l
       (fun b ↦ hV b) hl nt hn
-  obtain ⟨k1, -, k3, kU, kS, k4⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
+  obtain ⟨k1, -, k3, kU, kS, -⟩ := hneck (fun a : t ↦ S a) (fun a ↦ hV a)
     fun a ↦ by rw [hVr, hvn]
   -- No level of a neck is the root of `T`, so the root of the new tree is that of `R`.
   have hroot := hH.inl.spliceAllNeckTrees_root_of_forall_ne (n := nt) (fun a ha ↦ by
@@ -264,7 +260,7 @@ theorem exists_pos_forall_exists_strictMono_graft_levels_spliceAllNeckTrees {e :
     Finset.disjoint_coe.1 hD.disjoint,
     fun k hs ht ↦ hD.tendsto_infty k (Finset.mem_coe.not.2 hs) (Finset.mem_coe.not.2 ht),
     l, q, hVr' ▸ hl, nt, mt, hnm, hvn, hn, ψ, hψ, R, U, ιT, ιS, hH, h9,
-    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, kS, k4,
+    h10, Rn, en, cn, εn, hleaf, hRn, hroot, k1, fun X hX ↦ ?_, ?_, kS,
     fun P hPc hPu hPV X ↦ ?_⟩
   · refine k3 (fun b ↦ ⟨hVS b⟩) (fun a ↦ ⟨hVS a⟩) X fun c hc ↦ huS c ?_
     rintro rfl

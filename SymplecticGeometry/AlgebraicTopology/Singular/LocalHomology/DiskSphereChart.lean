@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ClosedBallCollar
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskClosedBall
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 
 /-!
 # The disc-pair orientation of the sphere in the oriented stereographic chart
@@ -39,9 +38,9 @@ orientation with the depth direction
 the boundary formula for the cross product
 (`TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass`)
 makes the local image of `∂[B, ∂B]` equal to `(-1) ^ (n + 2)` times the chart local orientation,
-carried to `∂B`. The pullback along the homeomorphism undoes that carrying. Finally
-`OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart` turns the chart local
-orientation into the local orientation of `ℝⁿ⁺¹` at `0`.
+carried to `∂B`. The pullback along the homeomorphism undoes that carrying. Finally Tau Ceti's
+`OpenPartialHomeomorph.localHomologyMap_chart_sub_localOrientationOfOrientedChart` turns the chart
+local orientation into the local orientation of `ℝⁿ⁺¹` at `0`.
 
 The boundary step follows `TauCeti.SmoothCollar.singularHomologyToLocalHomology_boundaryClass`
 and `TauCeti.SmoothCollar.coe_boundary_apply_eq_neg_one_pow_smul`, which do the same for a smooth
@@ -150,7 +149,7 @@ theorem localHomologyMap_orientedStereographic_sub_diskBoundarySphereOrientation
   rw [IsOpenEmbedding.coe_localOrientationEquiv_symm,
     coe_diskBoundarySphereOrientation_apply_eq_neg_one_pow_smul, map_zsmul, map_zsmul,
     ← IsOpenEmbedding.coe_localOrientationEquiv_symm,
-    OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart]
+    OpenPartialHomeomorph.localHomologyMap_chart_sub_localOrientationOfOrientedChart]
 
 end TauCeti
 
