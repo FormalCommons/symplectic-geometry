@@ -13,6 +13,8 @@ public import Mathlib.CategoryTheory.EqToHom
 
 The behaviour of `eqToHom` on elements, in concrete categories and for functors into them.
 
+* `CategoryTheory.eqToHom_apply_self`: `eqToHom` of an equality of an object with itself fixes each
+  element; the homogeneous form, for that case, of Tau Ceti's `TauCeti.eqToHom_apply_heq`.
 * `CategoryTheory.eqToHom_symm_eqToHom_apply`: transporting an element along an equality of
   objects and then back along the reversed equality gives the element back. It is the `eqToHom`
   form of Mathlib's `CategoryTheory.Iso.hom_inv_id_apply` for `eqToIso`, as a rewrite rule.
@@ -33,6 +35,12 @@ namespace CategoryTheory
 
 variable {C : Type*} [Category* C] {FC : C → C → Type*} {CC : C → Type*}
   [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory C FC]
+
+/-- In a concrete category, `eqToHom h` of an equality `h : X = X` of an object with itself sends
+each element to itself. -/
+-- Not `@[simp]`: `simp` proves it by `eqToHom_refl` and `ConcreteCategory.id_apply`.
+theorem eqToHom_apply_self {X : C} (h : X = X) (x : ToType X) : eqToHom h x = x := by
+  rw [eqToHom_refl, ConcreteCategory.id_apply]
 
 /-- In a concrete category, `eqToHom h` followed by `eqToHom h.symm` sends each element to
 itself. -/

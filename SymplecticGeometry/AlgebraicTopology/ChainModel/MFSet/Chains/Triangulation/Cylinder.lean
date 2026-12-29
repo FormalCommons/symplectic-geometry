@@ -16,6 +16,7 @@ import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtOne
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.IncidenceAtZero
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cylinder.Iso.Orientation
 import TauCeti.Algebra.Homology.Homotopy
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The cylinder homotopy of the chain map from a triangulated MF-set to simplicial chains
@@ -341,7 +342,7 @@ theorem cylinderGenerator_postcomp {X' : Type*} [TopologicalSpace X'] (φ : C(X,
           CellMapFamily.postcomp_val,
       ContinuousMap.comp_apply]
     exact congrArg (fun x => φ (g.val x.1))
-      ((ConcreteCategory.congr_hom (eqToHom_refl _ _) p).trans (id_apply p)).symm
+      (eqToHom_apply_self _ p).symm
 
 /-- The face of the cylinder generator of `g` at the end `0`, the stratum `⊤ × {0}`, is the face
 at the greatest stratum of the image of `g` under the inclusion `triangulationCylinderι₀` of the

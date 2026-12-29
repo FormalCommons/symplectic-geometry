@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Algebra.Homology.HomotopyCofiber
+public import TauCeti.Algebra.Homology.HomotopyCofiber.HomologySequence
 
 /-!
 # Maps out of a homotopy cofiber
@@ -31,6 +32,19 @@ behaves under composition on the right and under the maps of cones
   family of maps `H.hom`, not on the proofs that `H` carries. This compares the maps that the
   lemmas above give for homotopies built in different ways, and lets `ψ` be rewritten inside
   `desc`.
+
+Finally, in an abelian category, let `S` be a short exact sequence of complexes and
+`g : F ⟶ S.X₁`. The map from the cone of `g ≫ S.f` to `S.X₃` induced by `S.g`, followed by the
+connecting morphism of `S`, is `-1` times Tau Ceti's connecting map
+`HomologicalComplex.homotopyCofiber.homologyδ` of the cone of `g ≫ S.f` followed by the map
+induced by `g` (`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`). The sign is that
+of the first component in Mathlib's differential of the cone
+(`HomologicalComplex.homotopyCofiber.d`). The case `g = 𝟙` is Tau Ceti's
+`CategoryTheory.ShortComplex.ShortExact.homologyMap_homotopyCofiberDesc_comp_δ`; the general case
+follows from it, since the map out of the cone of `g ≫ S.f` factors through the map of cones to
+the cone of `S.f` (`HomologicalComplex.homotopyCofiber.mapArrowHom_desc_ofEq`), whose effect on
+the connecting maps is Tau Ceti's
+`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyδ`.
 -/
 
 public section
@@ -110,6 +124,35 @@ theorem desc_congr {K : HomologicalComplex C c} {ψ ψ' : G ⟶ K} (H : Homotopy
     desc φ ψ H = desc φ ψ' H' := by
   subst hψ
   rw [Homotopy.ext hH]
+
+section Abelian
+
+variable {C ι : Type*} [Category* C] [Abelian C] {c : ComplexShape ι} [DecidableRel c.Rel]
+
+/-- Let `S` be a short exact sequence of complexes and `g : F ⟶ S.X₁`. Since
+`(g ≫ S.f) ≫ S.g = 0`, the map `S.g` induces a map `desc (g ≫ S.f) S.g _` from the cone of
+`g ≫ S.f` to `S.X₃`, which sends a cycle `(x, y)` to `S.g y`. Its composite in homology with
+the connecting morphism of `S` is `-1` times Tau Ceti's connecting map `homologyδ` of the cone
+of `g ≫ S.f` followed by the map induced by `g`.
+
+The sign comes from the differential of the cone: a cycle `(x, y)` in degree `i` satisfies
+`d y = -(g ≫ S.f) x`, so `S.f` sends `-g x` to `d y`, and the connecting morphism takes the class
+of `S.g y` to the class of `-g x`. -/
+@[reassoc]
+theorem homologyMap_desc_comp_δ {F : HomologicalComplex C c}
+    {S : ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (g : F ⟶ S.X₁)
+    (hc : ∀ j, ∃ i, c.Rel i j) (i j : ι) (hij : c.Rel i j) :
+    homologyMap (desc (g ≫ S.f) S.g (Homotopy.ofEq (by simp))) i ≫ hS.δ i j hij =
+      -(homologyδ (g ≫ S.f) hc i j hij ≫ homologyMap g j) := by
+  -- the map out of the cone of `g ≫ S.f` factors through the map of cones to the cone of `S.f`
+  have e := mapArrowHom_desc_ofEq (g ≫ S.f) S.f hc (Arrow.homMk g (𝟙 _) (by simp)) S.g S.zero
+  simp only [Arrow.homMk_right] at e
+  rw [← e.trans (desc_congr (g ≫ S.f) _ (Homotopy.ofEq (by simp)) (Category.id_comp _) rfl),
+    homologyMap_comp, Category.assoc, hS.homologyMap_homotopyCofiberDesc_comp_δ hc,
+    Preadditive.comp_neg, homologyMap_mapArrowHom_comp_homologyδ]
+  simp only [Arrow.homMk_left]
+
+end Abelian
 
 end HomologicalComplex.homotopyCofiber
 

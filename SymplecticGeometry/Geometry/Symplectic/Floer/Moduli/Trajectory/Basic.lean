@@ -331,13 +331,11 @@ theorem breakNode_def (j : Fin D.length) : D.breakNode j = (D.breakBranch j).1 :
   (rfl)
 
 /-- The branch of the break `j` starts at the cylinder `j`. -/
-@[simp]
 theorem src_breakBranch (j : Fin D.length) :
     (serreGraph D.data).src (D.breakBranch j) = D.cylinders j.castSucc :=
   (D.breakBranch_spec j).2.1
 
 /-- The branch of the break `j` ends at the cylinder `j + 1`. -/
-@[simp]
 theorem tgt_breakBranch (j : Fin D.length) :
     (serreGraph D.data).tgt (D.breakBranch j) = D.cylinders j.succ :=
   (D.breakBranch_spec j).2.2.1

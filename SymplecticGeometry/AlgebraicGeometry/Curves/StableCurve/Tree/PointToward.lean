@@ -146,7 +146,6 @@ theorem dartToward_def {u w : C.V} (h : u ≠ w) :
   (rfl)
 
 /-- The branch toward `w` leaves `u`. -/
-@[simp]
 theorem src_dartToward {u w : C.V} (h : u ≠ w) : (serreGraph C.data).src (C.dartToward h) = u :=
   (exists_crosses_of_ne h).choose_spec.1
 

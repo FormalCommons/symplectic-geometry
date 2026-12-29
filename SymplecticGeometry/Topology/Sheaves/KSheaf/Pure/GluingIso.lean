@@ -13,6 +13,7 @@ import TauCeti.Topology.Sheaves.KSheaf.LocalHom
 import TauCeti.Topology.Sets.Compacts
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.Order.SupClosed
+import TauCeti.Order.Interval.Basic
 
 /-!
 # Gluing pure homotopy K-sheaves along a convex cover
@@ -394,9 +395,9 @@ private theorem hocolimHomologyZeroApp_eq_of_le {s t : S} (hst : s ≤ t) (K : C
       (((U (⟨(s, t), hst⟩ : NonemptyInterval S).fst ⊓
         U (⟨(s, t), hst⟩ : NonemptyInterval S).snd).extendByZeroAdjunction _).counit.app G).hom K),
     counit_comp_hocolimHomologyZeroApp_of_pure_le F hU e (s := s) (I := ⟨(s, t), hst⟩)
-      (NonemptyInterval.le_def.2 ⟨le_rfl, hst⟩) hK,
+      (NonemptyInterval.pure_fst_le _) hK,
     counit_comp_hocolimHomologyZeroApp_of_pure_le F hU e (s := t) (I := ⟨(s, t), hst⟩)
-      (NonemptyInterval.le_def.2 ⟨hst, le_rfl⟩) hK]
+      (NonemptyInterval.pure_snd_le _) hK]
   exact _ ≫= homologyMap_map_vertexHocolimι_eq (F.obj (op K)) hst 0
 
 omit [T2Space X] [WeaklyLocallyCompactSpace X] in

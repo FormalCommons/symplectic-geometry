@@ -114,10 +114,8 @@ theorem eventually_eq_of_det_mulVec_eq_zero [Finite K] [Finite M] :
   have h0 : Y 0 = y := by
     funext p
     rcases p with e | l
-    · -- `Pi.zero_apply` alone does not match: after `rcases`, the branch `e` has the type
-      -- `C.Flag × Bool`, which is the type of the branches only once `serreGraph` is unfolded.
-      simp only [Y, Sum.elim_inl]
-      rw [show (0 : (serreGraph C.data).E → ℂ) e = 0 from Pi.zero_apply _, hZ e]
+    · simp only [Y, Sum.elim_inl]
+      rw [Pi.zero_apply, hZ e]
     · simp only [Y, Sum.elim_inr]
   filter_upwards [C.eventually_eq_of_det_eq_zero hY.continuousAt (by rwa [h0])]
     with σ hσ e e' hv w hw hd hd'

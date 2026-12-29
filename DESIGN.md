@@ -860,10 +860,9 @@ table may fall behind.
   `Analysis/Matrix/Polar/Basic.lean` and the merged
   `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean` of
   *Linear complex structures*; besides Tau Ceti, that file imports only
-  `Algebra/Star/Basic.lean`, which besides Mathlib imports only
-  `Algebra/Ring/Units.lean`, which imports only Mathlib, and
+  `Algebra/Star/Basic.lean`, which besides Mathlib and Tau Ceti imports only
   `Algebra/GroupWithZero/Units/Basic.lean`, which imports only Mathlib and
-  that file; all three are merged files of *Linear complex structures*.
+  Tau Ceti; both are merged files of *Linear complex structures*.
   `Analysis/Matrix/Polar/GLSymplectic.lean` imports, besides this part's
   files and Tau Ceti, the merged
   `LinearAlgebra/Matrix/GeneralLinearGroup/Symplectic/Reindex.lean` of

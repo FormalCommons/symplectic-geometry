@@ -191,7 +191,6 @@ their uses are listed below.
 | `Geometry/Symplectic/Orientation.lean` | bases adapted to the transport of a tamed structure induce the transported symplectic orientation |
 | `LinearAlgebra/ComplexStructure/Standard.lean` | the isomorphism $\Phi$, transitivity, the stabilizer, positively oriented structures, compatibility with $\omega_0$ under symplectic matrices and the action of `Matrix.symplecticGroup ι ℝ` on the compatible structures |
 | `Topology/ComplexStructure/Orbit.lean` | the space as GL(2n,ℝ)/GL(n,ℂ), the positively oriented structures form a clopen set |
-| `Algebra/Ring/Units.lean` | an element of square $-1$ is a unit |
 | `Algebra/GroupWithZero/Units/Basic.lean` | an element of square $-1$ has `Ring.inverse` its negative |
 | `LinearAlgebra/Matrix/NonsingularInverse.lean` | a matrix of square $-1$ has inverse its negative |
 | `Analysis/CStarAlgebra/Matrix.lean` | the matrix of a linear endomorphism of `EuclideanSpace 𝕜 n` is the same through `Matrix.toEuclideanCLM` and `Matrix.toEuclideanLin` |
@@ -417,17 +416,11 @@ shear of a product form (#11721).
   it and its complement are the images of the open sets `{det > 0}` and
   `{det < 0}` of `GL (ι ⊕ ι) ℝ` under the open orbit map.
 
-### `Algebra/Ring/Units.lean`
-
-- `isUnit_of_mul_self_eq_neg_one (ha : a * a = -1) : IsUnit a`, in
-  `SymplecticGeometry`, for `[Monoid M] [HasDistribNeg M]`. It imports only
-  `Mathlib.Algebra.Ring.Units`, whose level it has.
-
 ### `Algebra/GroupWithZero/Units/Basic.lean`
 
 - `Ring.inverse_eq_neg_of_mul_self_eq_neg_one (ha : a * a = -1) : a⁻¹ʳ = -a`,
-  for `[MonoidWithZero M] [HasDistribNeg M]`. It imports
-  `Algebra/Ring/Units.lean`.
+  for `[MonoidWithZero M] [HasDistribNeg M]`. It uses Tau Ceti's
+  `TauCeti.isUnit_of_mul_self_eq_neg_one`.
 
 ### `LinearAlgebra/Matrix/NonsingularInverse.lean`
 

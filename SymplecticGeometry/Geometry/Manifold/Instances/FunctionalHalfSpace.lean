@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.PiProd
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
@@ -113,6 +114,16 @@ For it, the boundary and the interior of `M` for the model `𝓡∂ (n + 1)` are
 `ContinuousLinearMap.interior_euclideanHalfSpaceChartedSpace` and
 `ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace`), by Tau Ceti's
 `TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff`.
+
+For a real normed space `F`, the product `F × {x | 0 ≤ f x}` is the half-space of the functional
+`f ∘L snd` on `F × E` (`ContinuousLinearMap.prodHalfSpaceHomeomorph`), which is nonzero with `f`
+(`ContinuousLinearMap.comp_snd_eq_zero_iff`). Following the product charts of `F × M` with this
+homeomorphism charts `F × M` on that half-space
+(`ContinuousLinearMap.prodHalfSpaceChartedSpace F f M`, a local instance too); for it the boundary
+of `F × M` is `univ ×ˢ ∂M` (`ContinuousLinearMap.boundary_prodHalfSpaceChartedSpace`). This
+adapts Tau Ceti's `TauCeti.prodHalfSpaceChartedSpace` and
+`TauCeti.boundary_prodHalfSpaceChartedSpace`, made for the models `ℝᵖ` and `EuclideanHalfSpace`,
+to the half-space of a functional.
 
 ## References
 
@@ -920,6 +931,94 @@ theorem interiorOpens_euclideanHalfSpaceChartedSpace [FiniteDimensional ℝ E] :
     interior_euclideanHalfSpaceChartedSpace]
 
 end EuclideanHalfSpace
+
+/-! ### The product of a normed space with a space charted on a half-space -/
+
+section Prod
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (F : Type*) [NormedAddCommGroup F]
+  [NormedSpace ℝ F] (f : StrongDual ℝ E)
+
+/-- The product of `F` with the half-space `{x | 0 ≤ f x}` of `E` is the half-space of the
+functional `f ∘L snd` on `F × E`, the set of `(v, x)` with `0 ≤ f x`. -/
+def prodHalfSpaceHomeomorph :
+    F × {x : E | 0 ≤ f x} ≃ₜ {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p} where
+  toFun p := ⟨(p.1, p.2.val), p.2.property⟩
+  invFun q := (q.val.1, ⟨q.val.2, q.property⟩)
+  left_inv _ := rfl
+  right_inv _ := rfl
+  continuous_toFun :=
+    (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd)).subtype_mk _
+  continuous_invFun :=
+    (continuous_fst.comp continuous_subtypeVal).prodMk
+      ((continuous_snd.comp continuous_subtypeVal).subtype_mk _)
+
+variable {F f}
+
+/-- `prodHalfSpaceHomeomorph F f` sends `(v, x)` to `(v, x)`. -/
+theorem coe_prodHalfSpaceHomeomorph_apply (p : F × {x : E | 0 ≤ f x}) :
+    (prodHalfSpaceHomeomorph F f p : F × E) = (p.1, p.2.val) :=
+  (rfl)
+
+/-- The inverse of `prodHalfSpaceHomeomorph F f` sends `(v, x)` to `(v, x)`. -/
+theorem prodHalfSpaceHomeomorph_symm_apply (q : {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p}) :
+    (prodHalfSpaceHomeomorph F f).symm q = (q.val.1, ⟨q.val.2, q.property⟩) :=
+  (rfl)
+
+variable (F f) (M : Type*) [TopologicalSpace M] [ChartedSpace {x : E | 0 ≤ f x} M]
+
+/-- The product charts of `F × M`, for `M` charted on the half-space `{x | 0 ≤ f x}`, read in the
+half-space of `f ∘L snd` on `F × E`: the chart at `(v, x)` is the product of the identity of `F`
+with the chart at `x` of `M`, followed by `prodHalfSpaceHomeomorph F f`. -/
+@[instance_reducible]
+noncomputable def prodHalfSpaceChartedSpace :
+    ChartedSpace {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p} (F × M) :=
+  letI : ChartedSpace (F × {x : E | 0 ≤ f x}) (F × M) := prodChartedSpace _ _ _ _
+  (prodHalfSpaceHomeomorph F f).chartedSpaceComp (F × M)
+
+variable {F f M}
+
+/-- The chart at `x` of `prodHalfSpaceChartedSpace F f M` is defined on `F` times the source of the
+chart at `x.2` of `M`. -/
+theorem prodHalfSpaceChartedSpace_chartAt_source (x : F × M) :
+    letI := prodHalfSpaceChartedSpace F f M
+    (chartAt {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p} x).source =
+      univ ×ˢ (chartAt {z : E | 0 ≤ f z} x.2).source := by
+  let : ChartedSpace (F × {x : E | 0 ≤ f x}) (F × M) := prodChartedSpace _ _ _ _
+  rw [prodHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp_source,
+    prodChartedSpace_chartAt, OpenPartialHomeomorph.prod_source, chartAt_self_eq,
+    OpenPartialHomeomorph.refl_source]
+
+/-- The chart at `x` of `prodHalfSpaceChartedSpace F f M` sends `y` to its first coordinate and the
+image of its second under the chart at `x.2` of `M`. -/
+theorem coe_prodHalfSpaceChartedSpace_chartAt_apply (x y : F × M) :
+    letI := prodHalfSpaceChartedSpace F f M
+    (chartAt {p : F × E | 0 ≤ (f ∘L snd ℝ F E) p} x y : F × E) =
+      (y.1, (chartAt {z : E | 0 ≤ f z} x.2 y.2).val) := by
+  let : ChartedSpace (F × {x : E | 0 ≤ f x}) (F × M) := prodChartedSpace _ _ _ _
+  rw [prodHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp,
+    OpenPartialHomeomorph.coe_trans, Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply,
+    coe_prodHalfSpaceHomeomorph_apply, prodChartedSpace_chartAt, OpenPartialHomeomorph.prod_apply,
+    chartAt_self_eq, OpenPartialHomeomorph.refl_apply]
+  simp only [id_eq]
+
+variable (F M) (hf : f ≠ 0)
+
+/-- For the product charts `prodHalfSpaceChartedSpace F f M`, the boundary of `F × M` for the
+half-space model of `f ∘L snd` is `F` times the boundary of `M` for the half-space model of
+`f`. -/
+theorem boundary_prodHalfSpaceChartedSpace :
+    letI := prodHalfSpaceChartedSpace F f M
+    ((f ∘L snd ℝ F E).halfSpaceModelWithCorners
+        ((comp_snd_eq_zero_iff (M₁ := F)).not.2 hf)).boundary (F × M) =
+      univ ×ˢ (f.halfSpaceModelWithCorners hf).boundary M := by
+  let := prodHalfSpaceChartedSpace F f M
+  ext x
+  rw [mem_boundary_halfSpaceModelWithCorners_iff, mem_prod, comp_apply, coe_snd',
+    coe_prodHalfSpaceChartedSpace_chartAt_apply, mem_boundary_halfSpaceModelWithCorners_iff]
+  simp
+
+end Prod
 
 end ContinuousLinearMap
 

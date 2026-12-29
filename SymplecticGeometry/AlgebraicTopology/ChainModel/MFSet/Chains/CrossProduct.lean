@@ -9,6 +9,7 @@ import TauCeti.Algebra.Homology.Monoidal.Summand
 import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoOrientation.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Prod
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Pushforward
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The cross product of chains of MF-sets
@@ -128,8 +129,7 @@ theorem CellMapFamily.pushforward_prod {Z Z' : MFSet.{u}} {m n : ℕ} (f : Y ⟶
       ((congrArg (CellMapFamily.prod g g').val (PLCell.Iso.hom_prod_apply _ _ x)).trans
         (congrArg
           (CellMapFamily.prod (CellMapFamily.pushforward f g) (CellMapFamily.pushforward f' g')).val
-          ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans
-            (ConcreteCategory.id_apply x))).symm)
+          (eqToHom_apply_self _ x)).symm)
 
 variable (Y Y' X X') in
 /-- The **cross product** of chains of degree `p` of `Y` on `X` and of degree `q` of `Y'` on `X'`,
@@ -316,6 +316,25 @@ theorem chainsCross_tmul_tmul {p q n : ℕ} (h : p + q = n) (r s : R)
     chainsCross Y Y' X X' R p q n h ((r ⊗ₜ a) ⊗ₜ (s ⊗ₜ b)) =
       (r * s) ⊗ₜ intChainsCross Y Y' X X' p q n h (a ⊗ₜ b) := by
   rw [chainsCross_def, intChainsCross_def, Family.Pairing.chainsCross_tmul_tmul]
+
+-- On the chains of a product of MF-sets, the additive structure that instance search finds and
+-- the one that `ModuleCat` carries agree without unfolding a cell, since both come from
+-- `SymplecticGeometry.MFSet.Family.instAddCommGroupIntChains`; and generic `simp` lemmas apply
+-- to the elements of the objects of the complex.
+example (n : ℕ) :
+    (inferInstance : AddCommMonoid (((Y.prod Y').cellMapFamily (X × X')).intChains n)) =
+      (ModuleCat.of ℤ
+        (((Y.prod Y').cellMapFamily (X × X')).intChains n)).isAddCommGroup.toAddCommMonoid := by
+  with_reducible_and_instances rfl
+
+example (n : ℕ) : (inferInstance : AddCommMonoid ↑(((Y.prod Y').chains (X × X') R).X n)) =
+    (((Y.prod Y').chains (X × X') R).X n).isAddCommGroup.toAddCommMonoid := by
+  with_reducible_and_instances rfl
+
+example (n : ℕ) (f : ((Y.prod Y').chains (X × X') R).X n ⟶ ((Y.prod Y').chains (X × X') R).X n)
+    (x y : ((Y.prod Y').chains (X × X') R).X n) :
+    f.hom (x + y) - f.hom y = f.hom x := by
+  simp
 
 /-- **Naturality of the cross product over `R` in morphisms of MF-sets**: the cross product of
 chains over `R` followed by the map of chains induced by `MFSet.prodMap f f'` is the cross product
@@ -551,19 +570,15 @@ theorem intChainComplexCross_assoc :
             (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ ((Y.cellMapFamily X).intChainComplex ◁ intChainComplexCross Y' Y'' X' X'') ≫
         intChainComplexCross Y (Y'.prod Y'') X (X' × X'') := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
-  rw [ι_ι_associator_hom_assoc ((Y.cellMapFamily X).intChainComplex)
-      ((Y'.cellMapFamily X').intChainComplex)
-      ((Y''.cellMapFamily X'').intChainComplex) p q r (p + q) (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n _ => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
     ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
-  exact ModuleCat.hom_ext (intChainsCross_assoc (Y := Y) (Y' := Y') (Y'' := Y'') (X := X)
-    (X' := X') (X'' := X'') rfl h' rfl (by omega))
+  -- The degree conditions of `intChainsCross_assoc` are read off the goal: given as terms
+  -- (`rfl`, the degree hypothesis, `by omega`), their elaboration unfolds the cross products
+  -- and times out.
+  exact ModuleCat.hom_ext (intChainsCross_assoc _ _ _ _)
 
 end Complex
 
@@ -646,19 +661,15 @@ theorem chainsProd_assoc :
           chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ (Y.chains X R ◁ chainsProd Y' Y'' X' X'' R) ≫
         chainsProd Y (Y'.prod Y'') X (X' × X'') R := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
-  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (Y''.chains X'' R) p q r (p + q)
-      (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n _ => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
   refine ModuleCat.hom_ext ?_
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
-  exact chainsCross_assoc rfl h' rfl (by omega)
+  -- The degree conditions are read off the goal, as in `intChainComplexCross_assoc`.
+  exact chainsCross_assoc _ _ _ _
 
 end Complex
 

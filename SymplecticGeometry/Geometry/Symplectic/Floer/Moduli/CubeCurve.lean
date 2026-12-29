@@ -104,7 +104,7 @@ theorem cubeCurve_subset_orderPolytope (x : Fin (n - 1) → ℝ) :
 theorem isClosed_setOfPred_mem_cubeCurve :
     IsClosed {p : (Fin (n - 1) → ℝ) × (Fin n → ℝ) | p.2 ∈ cubeCurve p.1} := by
   simp only [mem_cubeCurve_iff, ofPred_and, ofPred_forall]
-  exact (isClosed_orderPolytope.preimage continuous_snd).inter
+  exact (isCompact_orderPolytope.isClosed.preimage continuous_snd).inter
     (isClosed_iInter fun j ↦ isClosed_eq (by fun_prop) (by fun_prop))
 
 theorem isClosed_cubeCurve (x : Fin (n - 1) → ℝ) : IsClosed (cubeCurve x) :=
