@@ -558,19 +558,14 @@ theorem intChainComplexCross_assoc :
             (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ ((Y.cellMapFamily X).intChainComplex ◁ intChainComplexCross Y' Y'' X' X'') ≫
         intChainComplexCross Y (Y'.prod Y'') X (X' × X'') := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
-  rw [ι_ι_associator_hom_assoc ((Y.cellMapFamily X).intChainComplex)
-      ((Y'.cellMapFamily X').intChainComplex)
-      ((Y''.cellMapFamily X'').intChainComplex) p q r (p + q) (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n h => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
     ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
-  exact ModuleCat.hom_ext (intChainsCross_assoc (Y := Y) (Y' := Y') (Y'' := Y'') (X := X)
-    (X' := X') (X'' := X'') rfl h' rfl (by omega))
+  -- The degree conditions of `intChainsCross_assoc` are read off the goal: given as terms
+  -- (`rfl`, `h`, ...), their elaboration unfolds the cross products and times out.
+  exact ModuleCat.hom_ext (intChainsCross_assoc _ _ _ _)
 
 end Complex
 
@@ -653,19 +648,15 @@ theorem chainsProd_assoc :
           chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ (Y.chains X R ◁ chainsProd Y' Y'' X' X'' R) ≫
         chainsProd Y (Y'.prod Y'') X (X' × X'') R := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
-  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (Y''.chains X'' R) p q r (p + q)
-      (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n h => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
   refine ModuleCat.hom_ext ?_
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
-  exact chainsCross_assoc rfl h' rfl (by omega)
+  -- The degree conditions are read off the goal, as in `intChainComplexCross_assoc`.
+  exact chainsCross_assoc _ _ _ _
 
 end Complex
 

@@ -282,14 +282,9 @@ theorem chainsProdMFSet_assoc (hX' : ∀ (c : Circle) (x : X'), c • x = x)
       (α_ _ _ _).hom ≫ (Y.chains X R ◁ MFSet.chainsProd M M' X' X'' R) ≫
         chainsProdMFSet Y (M.prod M') X (X' × X'') R
           (fun c x => Prod.ext (hX' c x.1) (hX'' c x.2)) := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_chainsProdMFSet_f_assoc]
-  rw [ι_ι_associator_hom_assoc (Y.chains X R) (M.chains X' R) (M'.chains X'' R) p q r (p + q)
-      (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n h' => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_chainsProdMFSet_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_chainsProdMFSet_f, MFSet.ιTensorObj_chainsProd_f, ιTensorObj_chainsProdMFSet_f]
   refine ModuleCat.hom_ext ?_
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
