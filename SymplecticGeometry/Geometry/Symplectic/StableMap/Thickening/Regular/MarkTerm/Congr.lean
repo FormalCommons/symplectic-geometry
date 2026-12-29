@@ -18,12 +18,14 @@ file states that, for two thickened maps `x` and `x'` over possibly different fa
 of data, which constructions such as the restriction to a subset of the data
 (`ThickenedMap.restrict`) or the passage from the constant family at a parameter to the family
 (`ThickenedMap.toFamily`) relate. The presentations, the unfoldings and the terms live in types
-that depend on the curve, so they are compared as heterogeneous equalities.
+that depend on the curve, so they are compared as heterogeneous equalities. The first three terms
+are defined as functions of the smooth nodal map, the structure, a presentation and an unfolding
+(`SmoothNodalMap.markCorrection`, `SmoothNodalMap.markDirection`, `SmoothNodalMap.markTerm`), so
+each congruence is a congruence of these functions.
 
 * `SymplecticGeometry.StableMap.ThickenedMap.markCorrection_congr`: two thickened maps with the
   same smooth nodal map and the same presentation at a datum `a` of both have the same mark
-  corrections at `a`. The correction is the only motion of a mark that stays on the divisor to
-  first order (`ThickenedMap.eq_markCorrection_of_mfderiv_add_mem`), so no unfolding is needed.
+  corrections at `a`.
 * `SymplecticGeometry.StableMap.ThickenedMap.markDirection_congr`: the same for the motion of the
   extra marks.
 * `SymplecticGeometry.StableMap.ThickenedMap.markTerm_congr`: if moreover the structures agree
@@ -67,37 +69,10 @@ theorem markCorrection_congr (hf : x.toSmoothNodalMap = x'.toSmoothNodalMap)
     {a : Datum I M g n} (ha : a ∈ A) (ha' : a ∈ A')
     (hπ : x.presentation ⟨a, ha⟩ ≍ x'.presentation ⟨a, ha'⟩) :
     x.markCorrection ⟨a, ha⟩ = x'.markCorrection ⟨a, ha'⟩ := by
-  obtain ⟨⟨f, p, e, π, hd⟩, ht, hr⟩ := x
-  obtain ⟨⟨f', p', e', π', hd'⟩, ht', hr'⟩ := x'
-  obtain rfl : f = f' := hf
-  have hq : π ⟨a, ha⟩ = π' ⟨a, ha'⟩ := eq_of_heq hπ
-  funext k
-  refine LinearMap.ext fun v ↦ eq_markCorrection_of_mfderiv_add_mem _ _ _ ?_
-  have h := mfderiv_markCorrection_add_mem_range
-    (⟨⟨f, p, e, π, hd⟩, ht, hr⟩ : ThickenedMap Jfam β A) ⟨a, ha⟩ k v
-  -- The points of the parametrization of the divisor chosen over the image of the mark agree,
-  -- since that image is the same.
-  have hy : (u_marking_inr_mem_range
-        (⟨⟨f, p, e, π, hd⟩, ht, hr⟩ : ThickenedMap Jfam β A) ⟨a, ha⟩ k).choose =
-      (u_marking_inr_mem_range
-        (⟨⟨f, p', e', π', hd'⟩, ht', hr'⟩ : ThickenedMap Jfam' β A') ⟨a, ha'⟩ k).choose :=
-    a.divisor.exists_parametrization.choose.ι.isEmbedding.injective <|
-      (u_marking_inr_mem_range _ _ k).choose_spec.trans <|
-        (congrArg (fun q : a.chart.Presentation f.curve ↦ f.u (q.marking.point (.inr k))) hq).trans
-          (u_marking_inr_mem_range
-            (⟨⟨f, p', e', π', hd'⟩, ht', hr'⟩ : ThickenedMap Jfam' β A') ⟨a, ha'⟩
-            k).choose_spec.symm
-  rw [hy] at h
-  -- The mark occurs in the type of `v`, so the condition is transported along `hq` as a function of
-  -- the presentation; `show` types `v` by the mark of that presentation.
-  exact Eq.mp (congrArg (fun q : a.chart.Presentation f.curve ↦
-    mfderiv 𝓘(ℝ, ℂ) I f.u (q.marking.point (.inr k))
-      ((⟨⟨f, p, e, π, hd⟩, ht, hr⟩ : ThickenedMap Jfam β A).markCorrection ⟨a, ha⟩ k v) +
-        (show TangentSpace I (f.u (q.marking.point (.inr k))) from v) ∈
-        (mfderiv a.divisor.exists_parametrization.choose.J I
-          a.divisor.exists_parametrization.choose.ι
-          (u_marking_inr_mem_range (⟨⟨f, p', e', π', hd'⟩, ht', hr'⟩ : ThickenedMap Jfam' β A')
-            ⟨a, ha'⟩ k).choose).range) hq) h
+  rw [markCorrection_def, markCorrection_def]
+  -- `congr 1` closes the goals for the map and the presentation by the hypotheses; the proofs of
+  -- transversality and of the marks lying on the divisor are left, equal by proof irrelevance.
+  congr 1 <;> exact proof_irrel_heq _ _
 
 variable [FiniteDimensional ℝ F]
 
@@ -108,17 +83,9 @@ theorem markDirection_congr (hf : x.toSmoothNodalMap = x'.toSmoothNodalMap)
     {a : Datum I M g n} (ha : a ∈ A) (ha' : a ∈ A')
     (hπ : x.presentation ⟨a, ha⟩ ≍ x'.presentation ⟨a, ha'⟩) :
     x.markDirection ⟨a, ha⟩ = x'.markDirection ⟨a, ha'⟩ := by
-  have hc := markCorrection_congr hf ha ha' hπ
-  obtain ⟨⟨f, p, e, π, hd⟩, ht, hr⟩ := x
-  obtain ⟨⟨f', p', e', π', hd'⟩, ht', hr'⟩ := x'
-  obtain rfl : f = f' := hf
-  have hq : π ⟨a, ha⟩ = π' ⟨a, ha'⟩ := eq_of_heq hπ
-  funext ys k
-  rw [markDirection_apply, markDirection_apply, hc]
-  exact congrArg (fun q : a.chart.Presentation f.curve ↦
-    mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ (q.marking.point (.inr k))
-      ((⟨⟨f, p', e', π', hd'⟩, ht', hr'⟩ : ThickenedMap Jfam' β A').markCorrection ⟨a, ha'⟩ k
-        (chartDisplacement I (f.u (q.marking.point (.inr k))) (ys k)))) hq
+  rw [markDirection_def, markDirection_def]
+  -- As in `markCorrection_congr`.
+  congr 1 <;> exact proof_irrel_heq _ _
 
 /-- **The mark terms depend only on the map, the structure, the presentation and the unfolding**:
 if two thickened maps `x` and `x'` have the same smooth nodal map and the same structure, and the
@@ -130,40 +97,10 @@ theorem markTerm_congr (hf : x.toSmoothNodalMap = x'.toSmoothNodalMap)
     {w : ∀ α : A, α.val.chart.Unfolding (x.presentation α).b}
     {w' : ∀ α : A', α.val.chart.Unfolding (x'.presentation α).b} (hw : w ⟨a, ha⟩ ≍ w' ⟨a, ha'⟩) :
     x.markTerm w ⟨a, ha⟩ ≍ x'.markTerm w' ⟨a, ha'⟩ := by
-  have hdir := markDirection_congr hf ha ha' hπ
-  obtain ⟨⟨f, p, e, π, hd⟩, ht, hr⟩ := x
-  obtain ⟨⟨f', p', e', π', hd'⟩, ht', hr'⟩ := x'
-  obtain rfl : f = f' := hf
-  have hq : π ⟨a, ha⟩ = π' ⟨a, ha'⟩ := eq_of_heq hπ
-  refine heq_of_eq (funext fun z ↦ funext fun y ↦ funext fun ys ↦ LinearMap.ext fun v ↦ ?_)
-  rw [markTerm_apply, markTerm_apply, hdir]
-  dsimp only at hJ ⊢
-  rw [hJ]
-  -- The unfolding is typed by the presentation, so the two are replaced together, as arguments of
-  -- the value of the mark term.
-  have key : ∀ (q q' : a.chart.Presentation f.curve) (w₀ : a.chart.Unfolding q.b)
-      (w₁ : a.chart.Unfolding q'.b), q = q' → w₀ ≍ w₁ →
-      LinearMap.toContinuousLinearMap (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).almostComplexStructureAt
-          z.2).toLinearMap
-        ((Jfam' p').almostComplexStructureAt y).toLinearMap
-        (((a.chart.pullbackIsoDeriv (a.perturbation v).val w₀ (q.φ z) y
-          ((⟨⟨f, p', e', π', hd'⟩, ht', hr'⟩ : ThickenedMap Jfam' β A').markDirection ⟨a, ha'⟩ ys ∘
-            q.φ.perm.symm)).comp
-          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
-            TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) =
-      LinearMap.toContinuousLinearMap (complexAntilinearPart
-        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).almostComplexStructureAt
-          z.2).toLinearMap
-        ((Jfam' p').almostComplexStructureAt y).toLinearMap
-        (((a.chart.pullbackIsoDeriv (a.perturbation v).val w₁ (q'.φ z) y
-          ((⟨⟨f, p', e', π', hd'⟩, ht', hr'⟩ : ThickenedMap Jfam' β A').markDirection ⟨a, ha'⟩ ys ∘
-            q'.φ.perm.symm)).comp
-          (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q'.φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
-            TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
-    rintro q _ w₀ w₁ rfl h
-    rw [eq_of_heq h]
-  exact key _ _ _ _ hq hw
+  rw [markTerm_eq, markTerm_eq]
+  -- As in `markCorrection_congr`, with the structures and the unfoldings also closed by the
+  -- hypotheses.
+  congr 1 <;> exact proof_irrel_heq _ _
 
 end Datum
 
