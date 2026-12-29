@@ -185,7 +185,7 @@ theorem exists_tendsto_zero_eventually_map_range_graph_eq_and_orientationMap_eq
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) e (negGradientFlow g hf s x) ∘L
         mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf s) x ∘L
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) B.q x).inverse : E →L[ℝ] E) ∘L T := by
-    have h := mfderiv_comp_comp_inverse_mfderiv_chart_eq_comp_fderiv hq₁ hy hxq
+    have h := mfderiv_comp_comp_inverse_mfderiv_chart_eq_comp_fderiv hq₁ hq₁ hy hxq
       ((hφd s).mdifferentiableAt one_ne_zero) ((hφd (t n)).mdifferentiableAt one_ne_zero)
     rw [B.apply_read hwq] at h
     rw [hadd]
