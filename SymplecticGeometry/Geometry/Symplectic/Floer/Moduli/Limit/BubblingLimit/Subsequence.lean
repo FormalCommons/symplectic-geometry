@@ -235,7 +235,7 @@ theorem exists_strictMono_bubblingLimit_tendsto_energy (hω : ω.IsClosed)
       (fun j ↦ (hcyl' _ _).tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp)
       (θ := δ₀) hδ₀ (θ' := fun _ ↦ η₁) (fun _ ↦ hη₁)
   -- The points and trees of the levels.
-  obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hSZ, hSP, hSroot⟩ :=
+  obtain ⟨TF, P, R, U, hTF, hZP, hRZ, hRP, hEZ, hEP, hEroot, hSZ, hSP, hSroot, -, -, -⟩ :=
     exists_bubbleTreeSpheres_finset_bubbleLevelTree_of_forall_mem
       (x := fun ν ↦ x (ψ₁ ν)) (ψ := H.ψ)
       (c := fun ν j ↦ Fin.cast (congrArg (· + 1) (hL (ψ₁ ν)).symm) (lev j).1)

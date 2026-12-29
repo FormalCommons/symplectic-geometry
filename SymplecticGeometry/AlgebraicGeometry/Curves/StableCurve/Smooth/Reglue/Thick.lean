@@ -167,9 +167,7 @@ theorem eventually_adjugate_mulVec_one_ne_zero {f : C.Flag} {s : Bool}
   refine hc.continuousAt.eventually_ne fun h1 ↦ ?_
   have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
   simp only [F, Prod.fst_zero] at h1
-  -- `Pi.zero_apply` alone does not match: the branch `(f, s)` has the type `C.Flag × Bool`, which
-  -- is the type of the branches only once `serreGraph` is unfolded.
-  rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _] at h1
+  rw [Pi.zero_apply] at h1
   have ha : adjugate (Z (f, s) * !![1, 0; 0, 1]) *ᵥ w₀ = 0 := by
     ext i
     fin_cases i
@@ -343,7 +341,7 @@ theorem tendsto_reglueBubbleNodeParams {f : C.Flag} {s : Bool}
   -- At the base point, the parameters of `C.bubbleNode f` are `((0, 0), m₀)`.
   have h0 := (adjugate_mul_affine_mulVec_zero_eq_zero_iff _ 0 w₀).2 (hZ (f, s) ▸ hd₀)
   simp only [Prod.fst_zero, Prod.snd_zero, extendBubbleNode_zero]
-  rw [show (0 : (serreGraph C.data).E → ℂ) (f, s) = 0 from Pi.zero_apply _, h0, zero_div,
+  rw [Pi.zero_apply, h0, zero_div,
     C.bubbleNodeGluing_zero_of_eq_zero s (Pi.zero_apply f), C.elim_reglueMarks_self Z y f]
   exact Prod.ext (Prod.ext rfl (funext fun o ↦ by cases o <;> rfl)) rfl
 

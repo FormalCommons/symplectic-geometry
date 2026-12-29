@@ -154,6 +154,19 @@ theorem pointToward_markAt_none_self : (C.markAt v z hz).pointToward v none = z 
   have h := C.marking_point_markAt_none v z hz
   rw [pointToward_of_fst_eq (by rw [h]), h]
 
+/-- On the component `v` that carries it, the new mark projects to a point that is not the
+projection of any old mark: its position `z` is not a special point of `v`. -/
+theorem pointToward_markAt_none_ne_some (j : L) :
+    (C.markAt v z hz).pointToward v none ≠ (C.markAt v z hz).pointToward v (some j) := by
+  rw [pointToward_markAt_none_self, pointToward_markAt_some]
+  exact fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints v j)
+
+/-- On the component `v` that carries it, no old mark projects to the projection of the new
+mark. -/
+theorem pointToward_markAt_some_ne_none (j : L) :
+    (C.markAt v z hz).pointToward v (some j) ≠ (C.markAt v z hz).pointToward v none :=
+  (C.pointToward_markAt_none_ne_some v z hz j).symm
+
 /-- The projection of the new mark onto a component `w ≠ v` is the flag point on `w` toward
 the component `v` that carries it. -/
 theorem pointToward_markAt_none_of_ne {w : C.V} (hw : w ≠ v) :
@@ -179,12 +192,13 @@ theorem pointToward_markAt_eq_iff_congr {z' : OnePoint ℂ} (hz' : z' ∉ C.mark
       (C.markAt v z' hz').pointToward w a = (C.markAt v z' hz').pointToward w b := by
   by_cases hw : w = v
   · subst hw
-    rcases a with _ | a <;> rcases b with _ | b <;>
-      simp only [pointToward_markAt_some, pointToward_markAt_none_self]
-    · exact iff_of_false (fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints w b))
-        (fun h ↦ hz' (h ▸ C.pointToward_mem_specialPoints w b))
-    · exact iff_of_false (fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints w a))
-        (fun h ↦ hz' (h ▸ C.pointToward_mem_specialPoints w a))
+    rcases a with _ | a <;> rcases b with _ | b
+    · exact iff_of_true rfl rfl
+    · exact iff_of_false (C.pointToward_markAt_none_ne_some w z hz b)
+        (C.pointToward_markAt_none_ne_some w z' hz' b)
+    · exact iff_of_false (C.pointToward_markAt_some_ne_none w z hz a)
+        (C.pointToward_markAt_some_ne_none w z' hz' a)
+    · simp only [pointToward_markAt_some]
   · rcases a with _ | a <;> rcases b with _ | b <;>
       simp only [pointToward_markAt_some, C.pointToward_markAt_none_of_ne v _ hz hw,
         C.pointToward_markAt_none_of_ne v _ hz' hw]
@@ -242,10 +256,8 @@ theorem pointToward_bubbleNode_eq_of_pointToward_markAt_eq
   · -- On `w = v` the new mark projects to `z`, which no old mark projects to.
     rcases a with _ | j <;> rcases b with _ | k
     · rfl
-    · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
-      exact absurd (h ▸ C.pointToward_mem_specialPoints w k) hz
-    · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
-      exact absurd (h ▸ C.pointToward_mem_specialPoints w j) hz
+    · exact absurd h (C.pointToward_markAt_none_ne_some w z hz k)
+    · exact absurd h (C.pointToward_markAt_some_ne_none w z hz j)
     · rwa [pointToward_markAt_some, pointToward_markAt_some, ← pointToward_bubbleNode_some_some f,
         ← pointToward_bubbleNode_some_some f] at h
   · rwa [← pointToward_markAt_eq_pointToward_bubbleNode_of_ne hz hv hw,
@@ -261,10 +273,8 @@ theorem pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq
     (C.bubbleNode f).pointToward none a = (C.bubbleNode f).pointToward none b := by
   rcases a with _ | j <;> rcases b with _ | k
   · rfl
-  · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
-    exact absurd (h ▸ C.pointToward_mem_specialPoints v k) hz
-  · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
-    exact absurd (h ▸ C.pointToward_mem_specialPoints v j) hz
+  · exact absurd h (C.pointToward_markAt_none_ne_some v z hz k)
+  · exact absurd h (C.pointToward_markAt_some_ne_none v z hz j)
   rw [pointToward_markAt_some, pointToward_markAt_some] at h
   -- The marks of `j` and `k` lie on the same side of `f`.
   have hjk : C.pointToward (C.data.snd f) j = (sndPoint C.data f).2 ↔
