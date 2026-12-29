@@ -33,7 +33,7 @@ on the cylinder of the level are attached near points of attachment of `B` or ne
 * `ChainLimit.levelPoint_eq_levelPoint_iff`, `ChainLimit.levelPoint_ne_levelPoint`: on one level,
   the points of `p` and `p'` agree exactly when `p` and `p'` agree in `ℝ × ℝ/ℤ`, for every `ν`.
 * `ChainLimit.eventually_levelPoint_ne_levelPoint_of_tendsto`,
-  `ChainLimit.eventually_levelPoint_ne_levelPoint_of_tendsto_nhds`: on one level, the points of
+  `ChainLimit.eventually_levelPoint_ne_levelPoint_of_eventually_ne`: on one level, the points of
   convergent points `q ν` and `q' ν` are eventually distinct, if their limits differ in
   `ℝ × ℝ/ℤ`, or if the limits agree and `q ν ≠ q' ν` from some `ν` on.
 * `ChainLimit.levelPoint_ne_of_fst_ne`: points of levels on different cylinders always differ.
@@ -160,7 +160,7 @@ tend to the same point and are eventually distinct. Then eventually the point of
 level `i` differs from the point of `q' ν` on the same level: near the limit, the coordinates
 `t` of the two points lie in one interval of length `1`, where distinct reals stay distinct in
 `ℝ/ℤ`. -/
-theorem eventually_levelPoint_ne_levelPoint_of_tendsto_nhds {i : Fin (B.k + 1)} {q q' : ℕ → ℝ × ℝ}
+theorem eventually_levelPoint_ne_levelPoint_of_eventually_ne {i : Fin (B.k + 1)} {q q' : ℕ → ℝ × ℝ}
     {q₀ : ℝ × ℝ} (hq : Tendsto q atTop (𝓝 q₀)) (hq' : Tendsto q' atTop (𝓝 q₀))
     (hne : ∀ᶠ ν in atTop, q ν ≠ q' ν) :
     ∀ᶠ ν in atTop, h.levelPoint i (q ν) ν ≠ h.levelPoint i (q' ν) ν := by

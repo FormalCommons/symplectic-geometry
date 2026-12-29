@@ -171,7 +171,7 @@ theorem eventually_treePoint_ne_treePoint {i : Fin (B.k + 1)} {z : h.Z i} {j j' 
     {w w' : ℝ × ℝ} (hne : (j, w) ≠ (j', w')) (hw : w ∉ (h.T i z).Z j)
     (hw' : w' ∉ (h.T i z).Z j') :
     ∀ᶠ ν in atTop, h.treePoint i z j w ν ≠ h.treePoint i z j' w' ν :=
-  h.eventually_levelPoint_ne_levelPoint_of_tendsto_nhds
+  h.eventually_levelPoint_ne_levelPoint_of_eventually_ne
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j w)
     ((h.T i z).tendsto_levelRescale_of_isConvergentRoot j' w')
     ((h.T i z).eventually_levelRescale_ne
