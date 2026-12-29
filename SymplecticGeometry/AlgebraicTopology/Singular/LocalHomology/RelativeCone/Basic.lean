@@ -219,6 +219,28 @@ lemma subtypeVal_preimage_subset_relativeConeSupportOf (K : Compacts Y) :
     ContinuousMap.subtypeVal N ⁻¹' Z K ⊆ relativeConeSupportOf N Z K := fun x hx ↦ by
   rwa [relativeConeSupportOf_apply, mem_preimage, ← ContinuousMap.subtypeVal_apply]
 
+omit [TopologicalSpace M] in
+variable {N Z} in
+/-- The inclusion of `N` in `M` maps the complement of `relativeConeSupportOf N Z K` into the
+complement of `Z K`. -/
+lemma mapsTo_subtypeVal_compl_relativeConeSupportOf (K : Compacts Y) :
+    MapsTo Subtype.val (relativeConeSupportOf N Z K)ᶜ (Z K)ᶜ :=
+  fun _ hq ↦ by rwa [mem_compl_iff, relativeConeSupportOf_apply, mem_preimage] at hq
+
+omit [TopologicalSpace M] in
+variable {N Z} in
+/-- If `G` acts on `M` and on `N` compatibly with the inclusion of `N` in `M`, and `g : G` maps
+the complement of `Z K` into itself, then `g` maps the complement of
+`relativeConeSupportOf N Z K` into itself. -/
+lemma mapsTo_smul_compl_relativeConeSupportOf {G : Type*} [SMul G M] [SMul G N]
+    (hsmul : ∀ (g : G) (q : N), ((g • q : N) : M) = g • (q : M)) {g : G} {K : Compacts Y}
+    (hg : MapsTo (g • · : M → M) (Z K)ᶜ (Z K)ᶜ) :
+    MapsTo (g • · : N → N) (relativeConeSupportOf N Z K)ᶜ (relativeConeSupportOf N Z K)ᶜ :=
+  fun q hq ↦ by
+    rw [mem_compl_iff, relativeConeSupportOf_apply, mem_preimage] at hq ⊢
+    rw [hsmul]
+    exact hg hq
+
 /-- The morphism `C_(p - •)(N, N ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z K)` of K-presheaves on `Y` induced
 by the inclusion of `N` in `M`. -/
 def relativeConeInclusion :

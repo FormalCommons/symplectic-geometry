@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Slice
 public import SymplecticGeometry.Topology.ImplicitAtlas.PartialComplex.SupportPair
-public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
+public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
 import SymplecticGeometry.Topology.ImplicitAtlas.DeformationSpace.Face
 
 /-!
@@ -50,6 +51,27 @@ and maps the complexes so obtained to `R_IJ`.
   (`TauCeti.ImplicitAtlasWithBoundary.quasiIso_partialVirtualSliceComplexHom_app`): the slice is
   one on all relative chains, and averaging over `Γ_B` passes this to the invariant chains
   (`TauCeti.ImplicitAtlas.quasiIso_invariantChainsFunctor_map_supportPairPresheafHom_app`).
+* **The boundary slice.** On the boundary slice `N ⊆ E_(B ∖ I) × Y_IJ` of the points over `∂X_J`
+  (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceBoundary`), the supports
+  `N ∩ deformationSlice⁻¹ Z_K` (`SymplecticGeometry.relativeConeSupportOf`) give the pairs
+  `TauCeti.ImplicitAtlasWithBoundary.deformationSliceBoundaryPairPresheaf`, so that before taking
+  invariants their chains are the first term of the library's
+  `SymplecticGeometry.relativeConeKPresheafOf` for `N`. They include into the pairs on the slice
+  (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceBoundaryPairInclusion`), and the slice maps
+  them to the physical boundary pairs
+  (`TauCeti.ImplicitAtlasWithBoundary.deformationSliceBoundaryPairHom`), compatibly with the
+  inclusions into the deformation pairs
+  (`deformationSliceBoundaryPairInclusion_comp_deformationSlicePairHom`). Their invariant chains
+  form the boundary slice complex
+  (`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialSliceComplex`), with its inclusion into the
+  partial slice complex and its map to Tau Ceti's boundary partial complex
+  `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplex`.
+* **The absolute partial slice complex**
+  (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplex`) is the mapping cone of
+  the inclusion of the boundary slice chains, as Tau Ceti's
+  `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex` is that of the boundary chains,
+  and the two slice maps give the map of mapping cones
+  `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualSliceComplexHom` to it.
 
 The file follows, declaration by declaration, the boundary partial complexes of Tau Ceti's
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`, in the namespace
@@ -59,7 +81,15 @@ boundary: `deformationSliceSupportHom` and its lemmas adapt `boundarySupportHom`
 `deformationSlicePairPresheaf` adapts `boundaryPairPresheaf`; `deformationSlicePairHom` adapts
 `boundaryPairInclusion`; `partialVirtualSliceComplex` with its `_def`, `_obj` and `_map` lemmas
 adapts `boundaryPartialComplex` with its own; and `partialVirtualSliceComplexHom` with its `_app`
-lemma adapts `boundaryPartialComplexInclusion`.
+lemma adapts `boundaryPartialComplexInclusion`. On the boundary slice,
+`deformationSliceBoundaryPairPresheaf` and `deformationSliceBoundaryPairInclusion` adapt
+`boundaryPairPresheaf` and `boundaryPairInclusion` again, with the boundary slice in place of
+the physical boundary; `boundaryPartialSliceComplex` and `boundaryPartialSliceComplexInclusion`
+adapt `boundaryPartialComplex` and `boundaryPartialComplexInclusion`;
+`boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom` follows
+`boundaryPartialComplexInclusion_comp_partialVirtualComplexMap`; and
+`absolutePartialVirtualSliceComplex` with its `_obj` and `_map` lemmas adapts
+`absolutePartialVirtualComplex` with its own.
 
 ## References
 
@@ -79,6 +109,8 @@ universe u
 namespace TauCeti.ImplicitAtlasWithBoundary
 
 open ImplicitAtlas ImplicitAtlas.Core
+open SymplecticGeometry (relativeConeSupportOf relativeConeSupportOf_apply
+  mapsTo_smul_compl_relativeConeSupportOf mapsTo_subtypeVal_compl_relativeConeSupportOf)
 
 variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
   {E : A → Type u} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
@@ -231,6 +263,210 @@ theorem quasiIso_singularChainComplexMap_ofSubsetMap_deformationSlice [T2Space X
   -- `deformationSliceSupportHom` is exposed, so its value at `K` is the preimage of `Z_K`.
   quasiIso_singularChainComplexMap_deformationSlice N hIJ hJB K.isCompact.isClosed
 
+
+/-! ### The pairs on the boundary slice -/
+
+variable (𝒜) in
+/-- **The pairs on the boundary slice** `(N, N ∖ {0} × L_K)`, for the boundary slice
+`N ⊆ E_(B ∖ I) × Y_IJ` of the points over `∂X_J`, with the action
+`deformationSliceBoundaryMulAction` of `Γ_B`, as a contravariant functor of the compact set
+`K ⊆ X` whose restrictions are induced by the identity: Tau Ceti's pairs along the invariant
+family of supports `N ∩ deformationSlice⁻¹ Z_K`. -/
+-- The body is exposed so that the values are definitionally the pairs on the boundary slice: the
+-- maps of pairs out of them typecheck only then.
+@[expose]
+def deformationSliceBoundaryPairPresheaf {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    (Compacts (TopCat.of X))ᵒᵖ ⥤ (SingleObj ((α : B) → Γ α) ⥤ TopPair.{u}) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheaf _
+    (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+      (𝒜.deformationSliceSupportHom hIJ hJB))
+    (fun g K ↦ mapsTo_smul_compl_relativeConeSupportOf
+      coe_deformationSliceBoundaryMulAction_smul
+      (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K))
+
+/-- The pairs on the boundary slice are Tau Ceti's pairs along the supports
+`relativeConeSupportOf N (deformationSliceSupportHom hIJ hJB)`, for the action
+`deformationSliceBoundaryMulAction`. -/
+theorem deformationSliceBoundaryPairPresheaf_def {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+      supportPairPresheaf _
+        (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB))
+        (fun g K ↦ mapsTo_smul_compl_relativeConeSupportOf
+          coe_deformationSliceBoundaryMulAction_smul
+          (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K)) :=
+  (rfl)
+
+/-- The pair on the boundary slice `N` of a compact set `K` is
+`(N, N ∖ deformationSlice⁻¹ Z_K)`. -/
+@[simp]
+theorem deformationSliceBoundaryPairPresheaf_obj_obj {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
+    ((𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).obj K).obj Y =
+      TopPair.ofSubset (X := TopCat.of (𝒜.deformationSliceBoundary hIJ hJB))
+        (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB) K.unop)ᶜ :=
+  (rfl)
+
+/-- The restrictions of the pairs on the boundary slice `N` are induced by the identity of `N`. -/
+theorem deformationSliceBoundaryPairPresheaf_map_app {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) {K L : (Compacts (TopCat.of X))ᵒᵖ} (h : K ⟶ L)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    ((𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).map h).app Y =
+      TopPair.ofSubsetMap (𝟙 (TopCat.of (𝒜.deformationSliceBoundary hIJ hJB)))
+        (compl_subset_compl.2 ((relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+          (𝒜.deformationSliceSupportHom hIJ hJB)).monotone (leOfHom h.unop))) :=
+  (rfl)
+
+variable (𝒜) in
+/-- **The inclusion of the pairs on the boundary slice** in the pairs on the slice: the inclusion
+of the boundary slice `N` in `E_(B ∖ I) × Y_IJ` is an equivariant map of pairs
+`(N, N ∖ {0} × L_K) ⟶ (E_(B ∖ I) × Y_IJ, E_(B ∖ I) × Y_IJ ∖ {0} × L_K)`, natural in the compact
+set `K`. -/
+def deformationSliceBoundaryPairInclusion {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB ⟶ 𝒜.deformationSlicePairPresheaf hIJ hJB :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheafHom ⟨Subtype.val, continuous_subtypeVal⟩
+    coe_deformationSliceBoundaryMulAction_smul
+    mapsTo_subtypeVal_compl_relativeConeSupportOf
+
+/-- The inclusion of the pairs on the boundary slice is Tau Ceti's map of pairs along supports
+induced by the inclusion of the boundary slice. -/
+theorem deformationSliceBoundaryPairInclusion_def {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundaryPairInclusion hIJ hJB =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+      supportPairPresheafHom ⟨Subtype.val, continuous_subtypeVal⟩
+        coe_deformationSliceBoundaryMulAction_smul
+        mapsTo_subtypeVal_compl_relativeConeSupportOf :=
+  (rfl)
+
+/-- The components of the inclusion of the pairs on the boundary slice are the maps of pairs
+induced by the inclusion of the boundary slice. -/
+theorem deformationSliceBoundaryPairInclusion_app_app {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
+    ((𝒜.deformationSliceBoundaryPairInclusion hIJ hJB).app K).app Y =
+      TopPair.ofSubsetMap (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+        (mapsTo_subtypeVal_compl_relativeConeSupportOf K.unop) :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheafHom_app_app ..
+
+/-- The inclusion of the pairs on the boundary slice is the inclusion of the boundary slice. -/
+@[simp]
+theorem deformationSliceBoundaryPairInclusion_app_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
+    (q : 𝒜.deformationSliceBoundary hIJ hJB) :
+    TopPair.Hom.fst (((𝒜.deformationSliceBoundaryPairInclusion hIJ hJB).app K).app Y) q =
+      q.val :=
+  letI := 𝒜.deformationSliceMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheafHom_app_app_fst_apply ..
+
+/-- The slice restricted to the boundary slice `N`, with values in the physical boundary
+`∂ₓD_(I,J,B)`, maps the complement of `N ∩ deformationSlice⁻¹ Z_K` into the complement of
+`Z_K ∩ ∂ₓD_(I,J,B)`. -/
+theorem mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) (K : Compacts (TopCat.of X)) :
+    MapsTo ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB))
+      (relativeConeSupportOf (𝒜.deformationSliceBoundary hIJ hJB)
+        (𝒜.deformationSliceSupportHom hIJ hJB) K)ᶜ
+      (𝒜.boundarySupportHom I hJB K)ᶜ :=
+  fun _ hq ↦ by
+    rwa [mem_compl_iff, relativeConeSupportOf_apply, mem_preimage, deformationSliceSupportHom_apply,
+      mem_preimage, ← ContinuousMap.coe_restrictMapsTo_apply _
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB), ← mem_preimage,
+      ← boundarySupportHom_apply] at hq
+
+variable (𝒜) in
+/-- **The slice as a map of pairs on the boundary slice.** The slice restricted to the boundary
+slice `N`, with values in the physical boundary `∂ₓD_(I,J,B)`, is an equivariant map of pairs
+`(N, N ∖ {0} × L_K) ⟶ (∂ₓD, ∂ₓD ∖ Z_K)`, natural in the compact set `K`. -/
+def deformationSliceBoundaryPairHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB ⟶ 𝒜.boundaryPairPresheaf I hJB :=
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheafHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+      (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB))
+    restrictMapsTo_deformationSlice_smul
+    (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB)
+
+/-- The slice as a map of pairs on the boundary slice is Tau Ceti's map of pairs along supports
+induced by the restriction of the slice. -/
+theorem deformationSliceBoundaryPairHom_def {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundaryPairHom hIJ hJB =
+      letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+      supportPairPresheafHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+          (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB))
+        restrictMapsTo_deformationSlice_smul
+        (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB) :=
+  (rfl)
+
+/-- The components of the slice as a map of pairs on the boundary slice are the maps of pairs
+induced by the restriction of the slice. -/
+theorem deformationSliceBoundaryPairHom_app_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α)) :
+    ((𝒜.deformationSliceBoundaryPairHom hIJ hJB).app K).app Y =
+      TopPair.ofSubsetMap (TopCat.ofHom ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+          (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB)))
+        (mapsTo_restrictMapsTo_deformationSlice_compl_relativeConeSupportOf hIJ hJB K.unop) :=
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheafHom_app_app ..
+
+/-- The slice as a map of pairs on the boundary slice is the restriction of the slice. -/
+@[simp]
+theorem deformationSliceBoundaryPairHom_app_app_fst_apply {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) (K : (Compacts (TopCat.of X))ᵒᵖ) (Y : SingleObj ((α : B) → Γ α))
+    (q : 𝒜.deformationSliceBoundary hIJ hJB) :
+    TopPair.Hom.fst (((𝒜.deformationSliceBoundaryPairHom hIJ hJB).app K).app Y) q =
+      (𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q :=
+  letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+  haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+  supportPairPresheafHom_app_app_fst_apply ..
+
+/-- **The slice commutes with the inclusions of the boundaries.** The inclusion of the pairs on
+the boundary slice followed by the slice as a map of pairs is the slice on the boundary slice
+followed by the inclusion of the physical boundary pairs: both are the slice
+`(N, N ∖ {0} × L_K) ⟶ (D_(I,J,B), D_(I,J,B) ∖ Z_K)`. -/
+@[reassoc]
+theorem deformationSliceBoundaryPairInclusion_comp_deformationSlicePairHom {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.deformationSliceBoundaryPairInclusion hIJ hJB ≫ 𝒜.deformationSlicePairHom hIJ hJB =
+      𝒜.deformationSliceBoundaryPairHom hIJ hJB ≫ 𝒜.boundaryPairInclusion I hJB := by
+  refine NatTrans.ext (funext fun K ↦ NatTrans.ext (funext fun Y ↦
+    TopPair.hom_ext_of_fst _ ?_))
+  rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
+    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, deformationSliceBoundaryPairInclusion_app_app,
+    deformationSlicePairHom_app_app, deformationSliceBoundaryPairHom_app_app,
+    TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
+  -- Both sides send `q` to `deformationSlice q`; the points of the pairs have the types of the
+  -- spaces of `TopPair.ofSubset` only by definition, so the lemma on the inclusion of the
+  -- physical boundary is applied as a term.
+  exact ConcreteCategory.hom_ext _ _ fun q ↦
+    (𝒜.boundaryPairInclusion_app_app_fst_apply I hJB K Y
+      ((𝒜.deformationSlice hIJ hJB).restrictMapsTo
+        (𝒜.mapsTo_deformationSlice_deformationSliceBoundary hIJ hJB) q)).symm
+
 /-! ### The partial slice complex -/
 
 section Complexes
@@ -312,6 +548,168 @@ theorem quasiIso_partialVirtualSliceComplexHom_app [T2Space X]
     deformationSlice_smul (mapsTo_deformationSlice_compl_deformationSliceSupportHom hIJ hJB) K
     (hfK := 𝒜.quasiIso_singularChainComplexMap_ofSubsetMap_deformationSlice
       ((partialVirtualCoefficients ρ k B).obj (SingleObj.star _)) hIJ hJB K.unop)
+
+
+/-! ### The boundary slice complex and the absolute partial slice complex -/
+
+variable (𝒜) in
+/-- **The boundary slice complex** of an implicit atlas with boundary of virtual dimension `d`,
+for `I ⊆ J ⊆ B`: the K-presheaf of cochain complexes on `X` whose value on a compact set `K` is
+`C_(d + m_B - •)(N, N ∖ {0} × L_K; o_(E_B)^∨)^(Γ_B)`, the invariant relative chains of the pair on
+the boundary slice `N ⊆ E_(B ∖ I) × Y_IJ`, with the coefficients and in the cochain degrees of the
+partial slice complex. -/
+-- The body is exposed so that the values are definitionally the extended chain complexes: the
+-- maps out of them typecheck only then.
+@[expose]
+def boundaryPartialSliceComplex {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) (TopCat.of X) :=
+  𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB ⋙
+    invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+
+/-- The boundary slice complex is the invariant chains of the pairs on the boundary slice. -/
+theorem boundaryPartialSliceComplex_def {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.boundaryPartialSliceComplex k hIJ hJB =
+      𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB ⋙
+        invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
+  (rfl)
+
+/-- The value of the boundary slice complex on a compact set `K` is the complex of invariant
+relative chains of the pair on the boundary slice of `K`, the limit of the diagonal action of
+`Γ_B`, in cochain degrees `d + m_B - •`, as in `partialVirtualSliceComplex_obj`. -/
+@[simp]
+theorem boundaryPartialSliceComplex_obj {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryPartialSliceComplex k hIJ hJB).obj K = (limit (TopPair.diagonalChainAction
+      (partialVirtualCoefficients ρ k B)
+        ((𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).obj K))).extend
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
+  (rfl)
+
+/-- The restrictions of the boundary slice complex are induced by the restrictions of the pairs
+on the boundary slice. -/
+theorem boundaryPartialSliceComplex_map {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {K L : (Compacts (TopCat.of X))ᵒᵖ} (h : K ⟶ L) :
+    (𝒜.boundaryPartialSliceComplex k hIJ hJB).map h = (invariantChainsFunctor ρ k B _).map
+      ((𝒜.deformationSliceBoundaryPairPresheaf hIJ hJB).map h) :=
+  (rfl)
+
+variable (𝒜) in
+/-- **The inclusion of the boundary slice chains** in the partial slice complex, the map of
+K-presheaves of invariant chains induced by the inclusion of the pairs on the boundary slice. -/
+def boundaryPartialSliceComplexInclusion {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.boundaryPartialSliceComplex k hIJ hJB ⟶ 𝒜.partialVirtualSliceComplex k hIJ hJB :=
+  Functor.whiskerRight (𝒜.deformationSliceBoundaryPairInclusion hIJ hJB)
+    (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
+
+/-- The inclusion of the boundary slice chains is induced by the inclusion of the pairs on the
+boundary slice. -/
+theorem boundaryPartialSliceComplexInclusion_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K =
+      (invariantChainsFunctor ρ k B _).map
+        ((𝒜.deformationSliceBoundaryPairInclusion hIJ hJB).app K) :=
+  (rfl)
+
+variable (𝒜) in
+/-- **The map from the boundary slice complex to the boundary partial complex** `N'_IJ`: on a
+compact set `K`, the map of invariant relative chains
+`C_(d + m_B - •)(N, N ∖ {0} × L_K; o_(E_B)^∨)^(Γ_B) →
+C_(d + m_B - •)(∂ₓD, ∂ₓD ∖ Z_K; o_(E_B)^∨)^(Γ_B)` induced by the slice on the boundary slice. -/
+def boundaryPartialSliceComplexHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.boundaryPartialSliceComplex k hIJ hJB ⟶ 𝒜.boundaryPartialComplex k I hJB :=
+  Functor.whiskerRight (𝒜.deformationSliceBoundaryPairHom hIJ hJB)
+    (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
+
+/-- The component at `K` of the map from the boundary slice complex to the boundary partial
+complex is the map of invariant relative chains induced by the slice on the boundary slice. -/
+theorem boundaryPartialSliceComplexHom_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.boundaryPartialSliceComplexHom k hIJ hJB).app K =
+      (invariantChainsFunctor ρ k B _).map ((𝒜.deformationSliceBoundaryPairHom hIJ hJB).app K) :=
+  (rfl)
+
+/-- **The slice commutes with the inclusions of the boundary chains**: the inclusion of the
+boundary slice chains followed by `partialVirtualSliceComplexHom` is
+`boundaryPartialSliceComplexHom` followed by the inclusion of the boundary chains
+`boundaryPartialComplexInclusion`. -/
+@[reassoc]
+theorem boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB ≫ 𝒜.partialVirtualSliceComplexHom k hIJ hJB =
+      𝒜.boundaryPartialSliceComplexHom k hIJ hJB ≫ 𝒜.boundaryPartialComplexInclusion k I hJB := by
+  -- Tau Ceti does not expose `boundaryPartialComplexInclusion`, so it is first rewritten, by its
+  -- `_app` lemma, as the whiskering that defines it.
+  have hi : 𝒜.boundaryPartialComplexInclusion k I hJB = Functor.whiskerRight
+      (𝒜.boundaryPairInclusion I hJB)
+      (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) :=
+    NatTrans.ext (funext (𝒜.boundaryPartialComplexInclusion_app k I hJB))
+  rw [hi]
+  exact (Functor.whiskerRight_comp _ _ _).symm.trans ((congrArg (Functor.whiskerRight · _)
+    (deformationSliceBoundaryPairInclusion_comp_deformationSlicePairHom (𝒜 := 𝒜) hIJ hJB)).trans
+      (Functor.whiskerRight_comp _ _ _))
+
+variable (𝒜) in
+/-- **The absolute partial slice complex** of an implicit atlas with boundary of virtual dimension
+`d`, for `I ⊆ J ⊆ B`: the mapping cone of the inclusion of the boundary slice chains in the partial
+slice complex, in the convention of `absolutePartialVirtualComplex`. Its terms on a compact set
+`K` are `C_(d + m_B - 1 - q)(N, ⋯) ⊕ C_(d + m_B - q)(E_(B ∖ I) × Y_IJ, ⋯)`, with differential
+`(a, b) ↦ (-∂a, i a + ∂b)`, for `i` that inclusion. -/
+-- The body is exposed so that the values are definitionally mapping cones: the statement of
+-- `absolutePartialVirtualSliceComplexHom_app`, a map between values, typechecks only then.
+@[expose]
+def absolutePartialVirtualSliceComplex {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ) (TopCat.of X) :=
+  NatTrans.mappingConeFunctor (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB)
+
+/-- The absolute partial slice complex is the mapping cone of the inclusion of the boundary slice
+chains. -/
+theorem absolutePartialVirtualSliceComplex_def {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.absolutePartialVirtualSliceComplex k hIJ hJB =
+      NatTrans.mappingConeFunctor (𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB) :=
+  (rfl)
+
+/-- The absolute partial slice complex on a compact set `K` is the mapping cone of the inclusion
+of the boundary slice chains on `K`. -/
+@[simp]
+theorem absolutePartialVirtualSliceComplex_obj {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.absolutePartialVirtualSliceComplex k hIJ hJB).obj K =
+      CochainComplex.mappingCone ((𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).app K) :=
+  (rfl)
+
+/-- The restrictions of the absolute partial slice complex are the maps of mapping cones induced
+by the restrictions of the boundary slice complex and of the partial slice complex, which commute
+with the inclusion of the boundary slice chains. -/
+theorem absolutePartialVirtualSliceComplex_map {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    {K L : (Compacts (TopCat.of X))ᵒᵖ} (h : K ⟶ L) :
+    (𝒜.absolutePartialVirtualSliceComplex k hIJ hJB).map h =
+      CochainComplex.mappingCone.map _ _ ((𝒜.boundaryPartialSliceComplex k hIJ hJB).map h)
+        ((𝒜.partialVirtualSliceComplex k hIJ hJB).map h)
+        ((𝒜.boundaryPartialSliceComplexInclusion k hIJ hJB).naturality h).symm :=
+  (rfl)
+
+variable (𝒜) in
+/-- **The map from the absolute partial slice complex to the absolute partial virtual complex**,
+the map of mapping cones induced by `boundaryPartialSliceComplexHom` on the boundary terms and
+`partialVirtualSliceComplexHom` on the other terms, which commute with the inclusions of the
+boundary chains (`boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom`). -/
+def absolutePartialVirtualSliceComplexHom {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒜.absolutePartialVirtualSliceComplex k hIJ hJB ⟶ 𝒜.absolutePartialVirtualComplex k I hJB :=
+  NatTrans.mappingConeFunctorMap (𝒜.boundaryPartialSliceComplexHom k hIJ hJB)
+    (𝒜.partialVirtualSliceComplexHom k hIJ hJB)
+    (boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom k hIJ hJB)
+
+/-- On a compact set `K`, the map from the absolute partial slice complex to the absolute partial
+virtual complex is the map of mapping cones induced by the components of
+`boundaryPartialSliceComplexHom` and `partialVirtualSliceComplexHom` at `K`. -/
+theorem absolutePartialVirtualSliceComplexHom_app {I J B : Finset A} (hIJ : I ⊆ J) (hJB : J ⊆ B)
+    (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (𝒜.absolutePartialVirtualSliceComplexHom k hIJ hJB).app K =
+      CochainComplex.mappingCone.map _ _ ((𝒜.boundaryPartialSliceComplexHom k hIJ hJB).app K)
+        ((𝒜.partialVirtualSliceComplexHom k hIJ hJB).app K)
+        (NatTrans.congr_app
+          (boundaryPartialSliceComplexInclusion_comp_partialVirtualSliceComplexHom k hIJ hJB) K) :=
+  NatTrans.mappingConeFunctorMap_app ..
 
 end Complexes
 
