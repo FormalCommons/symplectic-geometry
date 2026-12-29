@@ -107,7 +107,7 @@ theorem pairwise_disjoint_discTranslates {c : ℝ}
 /-- The cylinder obtained from `w : ℝ × ℝ → X` by putting `g i` on the translates
 `closedBall (z i + k i) (r i)`, `k : ℤ`, of the discs `closedBall (z i) (r i)`: the patch
 `Set.patch` of `w` that at a point `(s, t)` of `discTranslates z r (i, k)`, chosen by
-`Set.indexOf`, is `g i (s + (t - k) i)`, and elsewhere is `w`. It is meant for pairwise disjoint
+`PEquiv.ofRelFun`, is `g i (s + (t - k) i)`, and elsewhere is `w`. It is meant for pairwise disjoint
 discs in one open strip `c < im < c + 1`, where at most one pair `(i, k)` fits each point
 (`glueDiscs_apply_of_mem`). -/
 def glueDiscs (w : ℝ × ℝ → X) (z : ι → ℂ) (r : ι → ℝ) (g : ι → ℂ → X) : ℝ × ℝ → X :=

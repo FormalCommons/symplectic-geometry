@@ -31,9 +31,8 @@ Fix `0 < s < r` and let `K` be the closed ball of radius `s` about the centre. T
 `M` of `|P|` on `K` is reached at some `x₀`, and `M > 0` because a polynomial that vanishes near
 a point is zero (Tau Ceti's `MvPolynomial.eq_C_of_eventually_eval_eq`). For `y ∈ K`, the
 restriction `u ↦ P (x₀ + u • (y - x₀))` is a polynomial of degree at most `D` bounded by `M` on
-`[0, 1]` (Tau Ceti's `MvPolynomial.eval_aeval_C_add_C_mul_X` and
-`MvPolynomial.natDegree_eval₂_C_add_C_mul_X_le`), so by Markov's inequality
-(`Polynomial.abs_eval_derivative_le_of_forall_mem_Icc`) its derivative is at most
+`[0, 1]` (Tau Ceti's `MvPolynomial.exists_polynomial_eval_eq_eval_line`), so by Markov's
+inequality (`Polynomial.abs_eval_derivative_le_of_forall_mem_Icc`) its derivative is at most
 `4 * D ^ 2 * M` there. With `λ = 1 / (8 * D ^ 2)` the mean value theorem gives
 `M / 2 ≤ |P (x₀ + λ • (y - x₀))|`. So `P` has no zero on the image of `K` under the homothety of
 centre `x₀` and ratio `λ`, a closed ball of radius `λ * s` whose centre lies in `K`, hence in the
@@ -70,14 +69,11 @@ private theorem half_le_abs_eval_homothety {P : MvPolynomial ι ℝ} {D : ℕ}
     (hle : ∀ z ∈ closedBall x s, |eval z.ofLp P| ≤ |eval x₀.ofLp P|) :
     |eval x₀.ofLp P| / 2 ≤ |eval (x₀ + lam • (y - x₀)).ofLp P| := by
   set M := |eval x₀.ofLp P|
-  set g : Polynomial ℝ := aeval (fun i ↦ Polynomial.C (x₀.ofLp i) +
-    Polynomial.C ((y - x₀).ofLp i) * Polynomial.X) P
-  have hg (u : ℝ) : g.eval u = eval (x₀ + u • (y - x₀)).ofLp P := by
-    simp only [g, eval_aeval_C_add_C_mul_X, WithLp.ofLp_add, WithLp.ofLp_smul]
-  have hgdeg : g.natDegree ≤ D := by
-    refine le_trans ?_ hPD
-    simpa only [g, aeval_def, Polynomial.algebraMap_eq, RingHomCompTriple.comp_eq, coe_eval₂Hom]
-      using natDegree_eval₂_C_add_C_mul_X_le P (RingHom.id ℝ) x₀.ofLp (y - x₀).ofLp
+  obtain ⟨g, hgdeg, hg⟩ := exists_polynomial_eval_eq_eval_line
+    (WithLp.linearEquiv 2 ℝ (ι → ℝ)).toLinearMap.toAffineMap x₀ (y - x₀) P
+  simp only [LinearMap.coe_toAffineMap, LinearEquiv.coe_toLinearMap, WithLp.coe_linearEquiv,
+    vadd_eq_add, add_comm (_ • (y - x₀))] at hg
+  replace hgdeg := hgdeg.trans hPD
   have hgM : ∀ u ∈ Icc (0 : ℝ) 1, |g.eval u| ≤ M := fun u hu ↦ by
     rw [hg]
     exact hle _ ((convex_closedBall x s).add_smul_sub_mem hx₀ hy hu)
