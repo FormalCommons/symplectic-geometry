@@ -201,7 +201,7 @@ def footprintInterIso (I J : Finset A) :
 /-- The homeomorphism `footprintInterIso I J` keeps each point of `X`. -/
 theorem coe_footprintInterIso_hom_apply (I J : Finset A) (x : TopCat.of (𝒜.footprintInter J I)) :
     (((𝒜.footprintInterIso I J).hom x : 𝒜.footprint I) : X) = (x : 𝒜.footprint J) :=
-  Homeomorph.Set.preimageValComm_apply_coe_coe _ _ x
+  congrArg (Subtype.val ∘ Subtype.val) (Homeomorph.Set.preimageValComm_apply _ _ x)
 
 /-- The inverse of `footprintInterIso I J` is `footprintInterIso J I`. -/
 @[simp]

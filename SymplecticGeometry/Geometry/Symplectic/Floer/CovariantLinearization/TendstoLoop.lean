@@ -11,6 +11,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Fam
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.CovariantDerivative.Hom.Basic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.AlongCurve
 import SymplecticGeometry.Topology.VectorBundle.Tendsto
+import TauCeti.Topology.VectorBundle.Tendsto
 
 /-!
 # The covariant linearization under `C¹` convergence of loops
@@ -36,8 +37,8 @@ coordinate lines converge by `Floer.TendstoLoopC1.tendsto_alongCurve_fst` and
 time `t` and of the point `(u z, ξ z)` of `TM` (`CovariantDerivative.continuous_family_apply`,
 with the time and the point of `TM` as parameter), composed with the convergence of
 `(t, (u z, ξ z))`. The terms are put together by the filter versions of the fibrewise operations,
-`Filter.Tendsto.add_totalSpace`, `Filter.Tendsto.sub_totalSpace` and
-`Filter.Tendsto.clm_bundle_apply`.
+`Filter.Tendsto.add_totalSpace` and Tau Ceti's `Bundle.tendsto_mk_sub` and
+`Bundle.tendsto_mk_clm_apply`.
 
 ## Main results
 
@@ -128,13 +129,13 @@ theorem TendstoLoopC1.tendsto_floerLinearization (ω : SmoothTwoForm I M)
   have hvel := (h.of_tangentBundle (hU.mdifferentiable one_ne_zero)
     (hX.mdifferentiable one_ne_zero)).tendsto_tangentBundle
     ((contMDiff_proj (TangentSpace I)).comp hU) ((contMDiff_proj (TangentSpace I)).comp hX) t₀
-  have hlim := ((((h.tendsto_alongCurve_fst cov hU hX t₀).sub_totalSpace ℝ
+  have hlim := ((Bundle.tendsto_mk_sub ℝ (h.tendsto_alongCurve_fst cov hU hX t₀)
     (((hlift hKs).tendsto _).comp hpt)).add_totalSpace ℝ
-    (((hDJ.tendsto _).comp hpt).clm_bundle_apply
-      (hvel.sub_totalSpace ℝ ((hKtu.tendsto _).comp hpt)))).add_totalSpace ℝ
-    (((hJu.tendsto _).comp hpt).clm_bundle_apply
-      ((h.tendsto_alongCurve_snd cov hU hX t₀).sub_totalSpace ℝ
-        (((hlift hKt).tendsto _).comp hpt))))
+    (Bundle.tendsto_mk_clm_apply ((hDJ.tendsto _).comp hpt)
+      (Bundle.tendsto_mk_sub ℝ hvel ((hKtu.tendsto _).comp hpt)))).add_totalSpace ℝ
+    (Bundle.tendsto_mk_clm_apply ((hJu.tendsto _).comp hpt)
+      (Bundle.tendsto_mk_sub ℝ (h.tendsto_alongCurve_snd cov hU hX t₀)
+        (((hlift hKt).tendsto _).comp hpt)))
   simp only [SmoothTwoForm.floerLinearization_def, alongCurve_const_const]
   refine hlim.congr' ?_
   filter_upwards [hJeq, hKseq, hKteq] with p hJp hKsp hKtp

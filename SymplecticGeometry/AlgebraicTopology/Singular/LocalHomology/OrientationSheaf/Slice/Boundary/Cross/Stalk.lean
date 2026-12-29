@@ -19,13 +19,13 @@ orientation sheaf of `T` at `y` that the normal factor
 `u ∈ k ⊗ o_F` and `N` a germ of the orientation sheaf of `C` at `y`. If a class `α` of
 `H_q(C, (C ∖ K) ∪ ∂C; k)` restricts at `y` to the class of `N`, then the class of `s` is the
 restriction to `y` of the carried cross product
-`SymplecticGeometry.IsNormalSliceChart.productChartWithBoundaryCross` of `u` and `α`
-(`IsNormalSliceChart.orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross`).
+`SymplecticGeometry.IsNormalSliceChart.zeroSliceProdChartCross` of `u` and `α`
+(`IsNormalSliceChart.orientationSheafStalkIsoOfMemInterior_eq_zeroSliceProdChartCross`).
 The proof reads both sides through `localHomologyProductChartIso`: the left one by
 `SymplecticGeometry.IsNormalSliceChart.orientationLineCross_map_orientationSheafStalkEquiv`, after
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv_eq` has replaced the normal factor
 by the stalk isomorphism of `e`, and the right one by
-`productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso`.
+`zeroSliceProdChartCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso`.
 
 The section form follows: with `Λ = k ⊗ o_F`, a linear map `t : Λ → (orientationSheaf k T I)(U)`
 has, at such a point `y` in `U`, a slice image, the germ of the orientation sheaf of `C` at `y`
@@ -33,7 +33,7 @@ that `Module.Invertible.linearMapEquivOfEquivTensor` attaches to `t` followed by
 through the normal factor. If `α` restricts at `y` to the class of the slice image, then for
 `u ∈ Λ` the class of the germ of `t u` at `y` is the restriction to `y` of the carried cross
 product of `u` and `α`
-(`IsNormalSliceChart.orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCross`).
+(`IsNormalSliceChart.orientationSheafStalkIsoOfMemInterior_germ_eq_zeroSliceProdChartCross`).
 
 For the boundary companion, let `T` and the slice `C` be charted on
 half-spaces and let `e` be a normal slice chart of `C`. The restriction of `ν` to `∂T` is a
@@ -42,7 +42,7 @@ normal coordinate of the boundary slice `S = {x : ∂T | ↑x ∈ C}`
 `φ = SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph` identifies with `∂C`.
 
 `Slice/Boundary/Cross/Basic.lean` reads the boundary companion
-`SymplecticGeometry.IsNormalSliceChart.productChartWithBoundaryCrossBoundary` of the carried cross
+`SymplecticGeometry.IsNormalSliceChart.zeroSliceProdChartCrossBoundary` of the carried cross
 product in the local homology of `∂T` at a point `x` of `S`, through the isomorphism
 `localHomologyProductChartIso` of the restricted chart
 `SymplecticGeometry.IsNormalSliceChart.boundaryChart`. This file puts that reading in terms of
@@ -53,7 +53,7 @@ restriction to `φ x` is the image under `φ` of the class of a germ `t` of the 
 restriction to `x`. Then the normal factor of the boundary slice on stalks, which is
 `SymplecticGeometry.IsNormalCoordinate.orientationSheafStalkEquiv` of that normal coordinate,
 sends `s` to `u ⊗ t`
-(`IsNormalSliceChart.orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary`).
+(`IsNormalSliceChart.orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary`).
 This is the form in which
 `IsNormalCoordinate.orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap`
 (`Slice/Boundary/LocalHomology.lean`) takes its input.
@@ -63,20 +63,20 @@ The proof replaces that normal factor by the stalk isomorphism of the restricted
 with the orientation line on stalks, which is injective
 (`SymplecticGeometry.orientationLineCrossStalkEquiv`), and compares both sides there through
 `SymplecticGeometry.IsNormalSliceChart.orientationLineCross_map_orientationSheafStalkEquiv` and
-`productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso`; the
+`zeroSliceProdChartCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso`; the
 map `id × φ⁻¹` is moved across the cross product by
 `SymplecticGeometry.localHomologyMap_comp_orientationLineCross`, where it cancels `φ`.
 
 ## Main results
 
-* `orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross` (in the namespace
+* `orientationSheafStalkIsoOfMemInterior_eq_zeroSliceProdChartCross` (in the namespace
   `SymplecticGeometry.IsNormalSliceChart`): at a point of the slice in the manifold interior, a
   germ whose normal factor is `u ⊗ N` is the carried cross product of `u` and a class restricting
   to `N`.
-* `orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCross` (in the namespace
+* `orientationSheafStalkIsoOfMemInterior_germ_eq_zeroSliceProdChartCross` (in the namespace
   `SymplecticGeometry.IsNormalSliceChart`): the section form, in which the germ of a section is the
   carried cross product of its slice image.
-* `orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary` (in the namespace
+* `orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary` (in the namespace
   `SymplecticGeometry.IsNormalSliceChart`): the stalk form of the reading of the boundary
   companion at a point of the boundary slice.
 
@@ -115,7 +115,7 @@ variable (k : Type w) [CommRing k]
   (h : IsNormalCoordinate I I' ν C) (he : IsNormalSliceChart I I' ν C e) [Nonempty C]
 
 /-- **A germ is the carried cross product of its slice factor, at a point of the slice.** In the
-setting of `productChartWithBoundaryCross`, in the degrees `dim F`, `dim E'` and `dim E`, let
+setting of `zeroSliceProdChartCross`, in the degrees `dim F`, `dim E'` and `dim E`, let
 `y ∈ K` be a point of the manifold interior of the slice; it lies in the source of `e`, since
 `(0, y) ∈ closedBall 0 r ×ˢ K`. Let `s` be a germ
 of the orientation sheaf of `T` at `y` and `N` a germ of the orientation sheaf of `C` at `y`
@@ -123,12 +123,12 @@ such that the normal factor `IsNormalCoordinate.orientationSheafStalkEquiv` at `
 `u ⊗ N`, for some `u ∈ k ⊗ o_F`. If the class `α ∈ H_(dim E')(C, (C ∖ K) ∪ ∂C; k)` restricts at
 `y` to the class of `N`, then the class of `s` in `H_(dim E)(T, T ∖ {y}; k)`, given by
 `orientationSheafStalkIsoOfMemInterior` (the point `y` is `Ψ (0, y)` in the product chart, by
-`productChartWithBoundary_apply_zero`), is the restriction to `y` of the image of `u ⊗ α` under
-`productChartWithBoundaryCross`, with `u` read as a class at the origin of `F`
+`OpenPartialHomeomorph.zeroSliceProdChart_mk_zero`), is the restriction to `y` of the image of
+`u ⊗ α` under `zeroSliceProdChartCross`, with `u` read as a class at the origin of `F`
 (`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`). -/
-theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
+theorem orientationSheafStalkIsoOfMemInterior_eq_zeroSliceProdChartCross
     {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact K)
-    (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
+    (hDK : closedBall (0 : F) r ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source)
     (u : k ⊗[ℤ] orientationModule F)
     (α : letI := h.chartedSpace
       ↑((TopPair.ofSubset (X := TopCat.of C) (Kᶜ ∪ I'.boundary C)).singularHomology
@@ -149,10 +149,10 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
     (orientationSheafStalkIsoOfMemInterior k T I ⟨y, (h.mem_interior_iff y).1 hyC⟩).hom s =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of T))
           (subset_compl_singleton_iff.2
-            (coe_notMem_compl_image_productChartWithBoundary_union_boundary h he hDK
+            (coe_notMem_compl_image_zeroSliceProdChart_union_boundary h he hDK
               (mem_closedBall_self hr) hyK ((h.mem_interior_iff y).1 hyC))))
           (ModuleCat.of k k) (finrank ℝ E)
-        (productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
+        (zeroSliceProdChartCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
           (finrank ℝ E)
           (he.finrank_eq_add
             (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK)).symm
@@ -165,7 +165,7 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
   have hcross := he.orientationLineCross_map_orientationSheafStalkEquiv k y hy hyT hyC s
   rw [hs, LinearMap.lTensor_tmul, orientationLineCross_tmul] at hcross
   refine Eq.trans ?_ ((ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom
-    (productChartWithBoundaryCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k h he hr
+    (zeroSliceProdChartCross_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k h he hr
       hK hDK hyK hyT) _).symm)
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerLeft_apply]
   rw [← localHomologyLinearCross_def, hα, hcross, Iso.inv_hom_id_apply,
@@ -173,7 +173,7 @@ theorem orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross
     ConcreteCategory.comp_apply]
 
 /-- **A section is the carried cross product of its slice image, at a point of the slice.** The
-section form of `orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross`. Let
+section form of `orientationSheafStalkIsoOfMemInterior_eq_zeroSliceProdChartCross`. Let
 `Λ = k ⊗ o_F`, let `t : Λ → (orientationSheaf k T I)(U)` be a linear map, for an open `U` of `T`,
 and let `u ∈ Λ`. Let `y ∈ K` be a point of the manifold interior of the slice that lies in `U`
 (it lies in the source of `e`, since `(0, y) ∈ closedBall 0 r ×ˢ K`); the slice image of `t`
@@ -183,10 +183,10 @@ at `y` is the germ of the orientation sheaf of `C` that
 `y`. If the class `α ∈ H_(dim E')(C, (C ∖ K) ∪ ∂C; k)` restricts at `y` to the class of that germ,
 then the germ of `t u` at `y`, read in `H_(dim E)(T, T ∖ {y}; k)` through
 `orientationSheafStalkIsoOfMemInterior`, is the restriction to `y` of the image of `u ⊗ α` under
-`productChartWithBoundaryCross`. -/
-theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCross
+`zeroSliceProdChartCross`. -/
+theorem orientationSheafStalkIsoOfMemInterior_germ_eq_zeroSliceProdChartCross
     {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact K)
-    (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
+    (hDK : closedBall (0 : F) r ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source)
     {U : TopologicalSpace.Opens T}
     (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
       (orientationSheaf k T I).presheaf.obj (Opposite.op U))
@@ -210,10 +210,10 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCr
         ((orientationSheaf k T I).presheaf.germ U (y : T) hyU (t u)) =
       TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 (TopCat.of T))
           (subset_compl_singleton_iff.2
-            (coe_notMem_compl_image_productChartWithBoundary_union_boundary h he hDK
+            (coe_notMem_compl_image_zeroSliceProdChart_union_boundary h he hDK
               (mem_closedBall_self hr) hyK ((h.mem_interior_iff y).1 hyC))))
           (ModuleCat.of k k) (finrank ℝ E)
-        (productChartWithBoundaryCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
+        (zeroSliceProdChartCross k h he hr hK hDK (finrank ℝ F) (finrank ℝ E')
           (finrank ℝ E)
           (he.finrank_eq_add
             (he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr) hyK)).symm
@@ -223,7 +223,7 @@ theorem orientationSheafStalkIsoOfMemInterior_germ_eq_productChartWithBoundaryCr
     (h.orientationSheafStalkEquiv k y ((h.mem_interior_iff y).1 hyC) hyC)
     (t ≫ (orientationSheaf k T I).presheaf.germ U (y : T) hyU).hom u
   rw [ModuleCat.hom_comp, LinearMap.comp_apply] at key
-  exact orientationSheafStalkIsoOfMemInterior_eq_productChartWithBoundaryCross k h he hr hK hDK u
+  exact orientationSheafStalkIsoOfMemInterior_eq_zeroSliceProdChartCross k h he hr hK hDK u
     α hyK hyC _ _ key hα
 
 end Centre
@@ -246,18 +246,18 @@ variable (k : Type w) [CommRing k]
 be charted on half-spaces, so that the restriction of `ν` to `∂T` is the normal coordinate
 `h.boundary` of the boundary slice `S = {x : ∂T | ↑x ∈ C}`, and let
 `φ = IsNormalCoordinate.boundarySliceHomeomorph`. In the setting of
-`productChartWithBoundaryCrossBoundary`, in the degrees `b = dim F`,
+`zeroSliceProdChartCrossBoundary`, in the degrees `b = dim F`,
 `a = dim (ker f')` and `dim (ker f) = b + a`, let `x` be a point of `S` with `φ x ∈ K`.
 Let `u ∈ k ⊗ o_F`, let `γ ∈ H_a(∂C, ∂C ∖ K; k)` restrict at `φ x` to the image under
 `φ` of the class in `H_a(S, S ∖ {x}; k)` of a germ `t` of the orientation sheaf of `S` at `x`,
 and let `s` be a germ of the orientation sheaf of `∂T` at `x` whose class in
 `H_n(∂T, ∂T ∖ {x}; k)`, `n = dim (ker f)`, is the image of `u ⊗ γ`, with `u` read as a
 class at the origin of `F` (`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`), under
-`productChartWithBoundaryCrossBoundary` followed by the restriction to `x`. Then the normal factor
+`zeroSliceProdChartCrossBoundary` followed by the restriction to `x`. Then the normal factor
 `IsNormalCoordinate.orientationSheafStalkEquiv` of `h.boundary` at `x` sends `s` to `u ⊗ t`. -/
-theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary
+theorem orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary
     {r : ℝ} (hr : 0 ≤ r) {K : Set C} (hK : IsCompact K)
-    (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
+    (hDK : closedBall (0 : F) r ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (hxK : letI := h.chartedSpace; (h.boundarySliceHomeomorph x : C) ∈ K)
     (u : k ⊗[ℤ] orientationModule F)
@@ -291,7 +291,7 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
       haveI : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
       (orientationSheafStalkLocalHomologyIso k ((f.halfSpaceModelWithCorners hf).boundary T)
           (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) x).hom s =
-        (productChartWithBoundaryCrossBoundary k h he hr hK hDK (finrank ℝ F)
+        (zeroSliceProdChartCrossBoundary k h he hr hK hDK (finrank ℝ F)
             (finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)))
             (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)))
             (he.isNormalSliceChart_boundaryChart.finrank_eq_add
@@ -301,7 +301,7 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
           TopPair.singularHomologyMap (TopPair.ofSubsetMap
             (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary T)))
             (subset_compl_singleton_iff.2
-              (he.coe_notMem_compl_preimage_image_productChartWithBoundary_union_empty h
+              (he.coe_notMem_compl_preimage_image_zeroSliceProdChart_union_empty h
                 (mem_closedBall_self hr) x hxK
                 (he.coe_coe_mem_source_of_prod_subset h hDK (mem_closedBall_self hr) x hxK))))
             (ModuleCat.of k k) (finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))))
@@ -332,7 +332,7 @@ theorem orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBound
     orientationSheafInteriorStalkIso_hom_modelWithCornersSelf k
     ⟨(x : (f.halfSpaceModelWithCorners hf).boundary T), hxT⟩, ConcreteCategory.comp_apply, hs,
     ConcreteCategory.congr_hom
-    (productChartWithBoundaryCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k
+    (zeroSliceProdChartCrossBoundary_comp_ofSubsetMap_id_eq_localHomologyProductChartIso k
       h he hr hK hDK x hxK)]
   simp only [ConcreteCategory.comp_apply, Iso.hom_inv_id_apply,
     ModuleCat.MonoidalCategory.whiskerLeft_apply]

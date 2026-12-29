@@ -10,7 +10,6 @@ public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Trian
 public import TauCeti.AlgebraicTopology.Singular.Subdivision.AffineChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Simplex.FundamentalChain
 import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Subdivision.FundamentalSingularChain
-import SymplecticGeometry.Topology.Constructions.ULift
 
 /-!
 # The chain map of a subdivided triangulation on the simplicial MF-set
@@ -169,11 +168,12 @@ theorem intChainsAlong_subdivision_intChainsPushforward (hf : τ.IsSubdividedOn 
     refine ContinuousMap.ext fun x => ?_
     simp only [ρ, ContinuousMap.comp_apply, ContinuousMap.coe_ofClass]
     rw [generatorMap_apply, CellMapFamily.pushforward_val_apply, simplicialGenerator_val_apply]
-    -- The right side is, by the definition of composites of continuous maps, `σ` at the point
-    -- of the topological simplex of `x`.
-    change _ = X.toSSetObjEquiv _ σ (Homeomorph.ulift (PLCell.subdivisionSimplexHomeomorphToTop n
-      ((PLCell.Iso.toPLHomeomorph (inv (PLCell.simplex.{u} n).subdivision.subdivisionIso)) x)))
-    rw [Homeomorph.coe_ulift, PLCell.subdivisionSimplexHomeomorphToTop_apply,
+    -- The right side is, by the definition of composites of continuous maps and as
+    -- `Homeomorph.ulift` is `ULift.down` (`Homeomorph.ulift_apply`), `σ` at the point of the
+    -- topological simplex of `x`.
+    change _ = X.toSSetObjEquiv _ σ (PLCell.subdivisionSimplexHomeomorphToTop n
+      ((PLCell.Iso.toPLHomeomorph (inv (PLCell.simplex.{u} n).subdivision.subdivisionIso)) x)).down
+    rw [PLCell.subdivisionSimplexHomeomorphToTop_apply,
       PLCell.Iso.coe_toPLHomeomorph]
     refine congrArg (fun y => X.toSSetObjEquiv _ σ (PLCell.simplexHomeomorphToTop n y).down) ?_
     rw [PLCell.Iso.subdivision_apply_of_subdivision, PLCell.inv_subdivisionIso_apply]

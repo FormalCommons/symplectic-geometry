@@ -10,9 +10,9 @@ public import Mathlib.Topology.Connected.LocallyPathConnected
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
 import SymplecticGeometry.Analysis.Convex.PathConnected
-import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.Analysis.Normed.Module.Connected
 import TauCeti.LinearAlgebra.Complex.Finrank
+import TauCeti.Topology.Connected.PathConnected
 import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.PuncturedDisc
 public import TauCeti.AlgebraicTopology.FundamentalGroup.Homeomorph.Basic
@@ -34,8 +34,8 @@ image of `Q × (ball c R \ {c})`, in the form of
 `FundamentalGroup.ker_map_prodMap_inclusion_ball_diff_singleton_eq_normalClosure`, through
 `FundamentalGroup.map_surjective_iff_of_homeomorph` and
 `FundamentalGroup.ker_map_eq_map_ker_of_homeomorph`. The complement
-`X \ Z` is path connected by `IsPathConnected.of_isOpen_of_union_eq_univ`, since `X` is connected
-and the range of `f` meets it in a path connected set.
+`X \ Z` is path connected by Tau Ceti's `TauCeti.isPathConnected_of_interior_cover`, since `X`
+is connected and the range of `f` meets it in a path connected set.
 
 Compare Tau Ceti's `TauCeti.fundamentalGroup_map_subtypeVal_compl_singleton_bijective_of_mem_nhds`,
 the case of a point removed from a space.
@@ -186,9 +186,11 @@ theorem isPathConnected_compl_image [PathConnectedSpace Q] [ConnectedSpace X]
     [LocallyPathConnectedSpace X] (hf : IsOpenEmbedding f)
     (hZ : IsClosed (f '' {p | (p.2 : ℂ) = c})) (hR : 0 < R) :
     IsPathConnected (f '' {p | (p.2 : ℂ) = c})ᶜ := by
-  refine (hf.injective.isPathConnected_compl_image_inter_range hf.continuous
-    hR).of_isOpen_of_union_eq_univ hZ.isOpen_compl hf.isOpen_range ?_
-  rw [← compl_subset_iff_union, compl_compl]
+  have : PathConnectedSpace X := pathConnectedSpace_iff_connectedSpace.2 ‹_›
+  refine (TauCeti.isPathConnected_of_interior_cover ?_
+    (hf.injective.isPathConnected_compl_image_inter_range hf.continuous hR)).1
+  rw [hZ.isOpen_compl.interior_eq, hf.isOpen_range.interior_eq, ← compl_subset_iff_union,
+    compl_compl]
   exact image_subset_range _ _
 
 end Topology.IsOpenEmbedding

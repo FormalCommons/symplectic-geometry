@@ -15,7 +15,7 @@ Let `T` and the slice `C ⊆ T` cut out by a normal coordinate `ν : T → F` be
 half-spaces, so that the restriction of `ν` to `∂T` is a normal coordinate of the boundary slice
 `S = {x : ∂T | ↑x ∈ C}`, and let `φ : S ≃ₜ ∂C` be
 `SymplecticGeometry.IsNormalCoordinate.boundarySliceHomeomorph`. Let `e` be a normal slice chart,
-`Ψ = SymplecticGeometry.IsNormalSliceChart.productChartWithBoundary`, `r > 0`, and `K ⊆ C` a
+`Ψ = OpenPartialHomeomorph.zeroSliceProdChart`, `r > 0`, and `K ⊆ C` a
 compact neighbourhood of `φ x`, for a point `x : S`, with `closedBall 0 r ×ˢ K` in the source of
 `Ψ`. Write `K' = Ψ '' (closedBall 0 r ×ˢ K)`, and let `t` be a linear map from `k ⊗ o_F` to the
 sections of the orientation sheaf of `T` over an open `U ⊇ K'`.
@@ -32,13 +32,13 @@ in the namespace `SymplecticGeometry.IsNormalSliceChart`).
 
 The proof goes through the boundary map of `T`. For `u ∈ k ⊗ o_F`, the section `t u` has, at the
 interior points of `K'`, the germs of the carried cross product of `u` and `α`
-(`IsNormalSliceChart.germ_orientationSheaf_eq_productChartWithBoundaryCross`), and the sign
-lemma `singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBoundary_tmul` (in
+(`IsNormalSliceChart.germ_orientationSheaf_eq_zeroSliceProdChartCross`), and the sign
+lemma `singularHomologyMap_ofSubsetInnerPairMap_zeroSliceProdChartCrossBoundary_tmul` (in
 the same namespace) gives a boundary class for it, `(-1) ^ dim F` times the boundary companion
 of `u ⊗ γ`. So
 `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset` reads the
 germ at `x` of the boundary map of `T` applied to `t u` as that companion, and
-`IsNormalSliceChart.orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary`
+`IsNormalSliceChart.orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary`
 gives its normal factor: `u` tensored with `(-1) ^ dim F` times the germ of the orientation sheaf
 of `S` whose image under `φ` restricts `γ`. The element that
 `Module.Invertible.linearMapEquivOfEquivTensor` attaches to the boundary map of `t` is therefore
@@ -92,10 +92,10 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
     {d : ℕ} (hd : finrank ℝ E' = d) (hd' : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = d)
     (hn : finrank ℝ E = n + 1)
     {r : ℝ} (hr : 0 < r) {K : Set C} (hK : IsCompact K)
-    (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
+    (hDK : closedBall (0 : F) r ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (hKx : letI := h.chartedSpace; K ∈ 𝓝 (h.boundarySliceHomeomorph x : C))
-    {U : Opens T} (hKU : he.productChartWithBoundary '' (closedBall 0 r ×ˢ K) ⊆ U)
+    {U : Opens T} (hKU : (e.zeroSliceProdChart he.mem_iff_fst_eq_zero) '' (closedBall 0 r ×ˢ K) ⊆ U)
     (hxU : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ U)
     (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
@@ -180,12 +180,12 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
   let := h.boundary.chartedSpace
   have : Nonempty {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C} := ⟨x⟩
   have : Nonempty ((f.halfSpaceModelWithCorners hf).boundary T) := ⟨x⟩
-  set K' := he.productChartWithBoundary '' (closedBall 0 r ×ˢ K)
+  set K' := (e.zeroSliceProdChart he.mem_iff_fst_eq_zero) '' (closedBall 0 r ×ˢ K)
   have hxK : (h.boundarySliceHomeomorph x : C) ∈ K := mem_of_mem_nhds hKx
   have hxe : ((h.boundarySliceHomeomorph x : C) : T) ∈ e.source :=
     he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr.le) hxK
   have hK'x : K' ∈ 𝓝 ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) := by
-    have := he.image_mem_nhds_productChartWithBoundary hxe (closedBall_mem_nhds 0 hr) hKx
+    have := he.image_mem_nhds_zeroSliceProdChart hxe (closedBall_mem_nhds 0 hr) hKx
     rwa [h.coe_coe_boundarySliceHomeomorph_apply] at this
   -- The degrees: `dim ker f = n`, `dim F + dim E' = n + 1` and `dim F + dim ker f' = n`.
   have hq : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = finrank ℝ E' :=
@@ -232,23 +232,23 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
     set a := baseChangeOrientationModuleLocalHomologyEquiv k F u
     -- The boundary class of the carried cross product of `a` and `α`.
     have hsign :=
-      singularHomologyMap_ofSubsetInnerPairMap_productChartWithBoundaryCrossBoundary_tmul k h he
+      singularHomologyMap_ofSubsetInnerPairMap_zeroSliceProdChartCrossBoundary_tmul k h he
         hr.le hK hDK hpq hq hpq' a α γ hγ
     have hβ := congrArg (((-1 : ℤ) ^ p) • ·) hsign
     simp only [smul_smul, ← mul_pow, neg_one_mul, neg_neg, one_pow, one_smul] at hβ
     rw [← map_zsmul] at hβ
     have hG := orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset k T hf hn (t u)
       (subset_union_left (s := K'ᶜ) (t := (f.halfSpaceModelWithCorners hf).boundary T))
-      (productChartWithBoundaryCross k h he hr.le hK hDK p (finrank ℝ E') _ hpq (a ⊗ₜ α))
+      (zeroSliceProdChartCross k h he hr.le hK hDK p (finrank ℝ E') _ hpq (a ⊗ₜ α))
       (B' := (((↑) : (f.halfSpaceModelWithCorners hf).boundary T → T) ⁻¹' K')ᶜ ∪ ∅) _
       subset_union_right (union_empty _).subset hβ
-      (fun y hyU hyP ↦ germ_orientationSheaf_eq_productChartWithBoundaryCross k h he hn hpq hr.le
+      (fun y hyU hyP ↦ germ_orientationSheaf_eq_zeroSliceProdChartCross k h he hn hpq hr.le
         hK hDK hKU t u α hα y hyU hyP) x hxU
       (notMem_compl_union (mem_of_mem_nhds hK'x :
         ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ K') (notMem_empty _))
       (Filter.mem_of_superset hK'x fun y hy hyP ↦ hyP.elim (absurd hy) id)
       (Filter.mem_of_superset hK'x fun y hy hyQ ↦ absurd hy hyQ)
-    refine orientationSheafStalkEquiv_eq_tmul_of_productChartWithBoundaryCrossBoundary k h he
+    refine orientationSheafStalkEquiv_eq_tmul_of_zeroSliceProdChartCrossBoundary k h he
       hr.le hK hDK x hxK u (((-1 : ℤ) ^ p) • γ) (((-1 : ℤ) ^ p) • g) ?_ _ ?_
     · rw [map_zsmul, map_zsmul, map_zsmul, ← hγg]
     · have hmor := germ_orientationSheafStalkLocalHomologyIso_hom k
@@ -285,7 +285,7 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
 /-- **The boundary-slice map at a point of `∂C`, through a boundary class.** Let `T` and the slice
 `C` be charted on half-spaces, with `C` of dimension `n' + 1`, so that the restriction of `ν` to
 `∂T` is a normal coordinate of the boundary slice `S`, and let
-`φ = IsNormalCoordinate.boundarySliceHomeomorph` and `Ψ = productChartWithBoundary`. Let `x ∈ S`,
+`φ = IsNormalCoordinate.boundarySliceHomeomorph` and `Ψ = zeroSliceProdChart`. Let `x ∈ S`,
 let `r > 0` and let `K` be a compact neighbourhood of `φ x` in `C` with `closedBall 0 r ×ˢ K` in
 the source of `Ψ`, and let `U` be an open of `T` containing `K' = Ψ '' (closedBall 0 r ×ˢ K)`,
 and so `x`. Let `t : k ⊗ o_F → (orientationSheaf k T I)(U)` be linear and `s` the germ at `φ x`
@@ -293,7 +293,7 @@ that it gives, as in
 `IsNormalCoordinate.orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap`.
 Let `α ∈ H_(n'+1)(C, (C ∖ K) ∪ ∂C; k)` restrict, at every point of `K` in the manifold interior
 of `C`, to the class of the slice image of `t` there (as in
-`germ_orientationSheaf_eq_productChartWithBoundaryCross`, with the degree `dim E'` read as
+`germ_orientationSheaf_eq_zeroSliceProdChartCross`, with the degree `dim E'` read as
 `n' + 1`), and let `γ ∈ H_n'(∂C, ∂C ∖ K; k)` be sent by the inclusion of `∂C` to the image of `α`
 in `H_n'((C ∖ K) ∪ ∂C, C ∖ K; k)` under the connecting map of the triple
 `(C, (C ∖ K) ∪ ∂C, C ∖ K)`. Then the stalk map at `φ x` of
@@ -309,10 +309,10 @@ theorem
     orientationSheafStalkLocalHomologyIso_hom_boundarySliceOrientationSheafMap_eq_neg_one_pow_smul
     (hn : finrank ℝ E = n + 1) (hn' : finrank ℝ E' = n' + 1)
     {r : ℝ} (hr : 0 < r) {K : Set C} (hK : IsCompact K)
-    (hDK : closedBall (0 : F) r ×ˢ K ⊆ he.productChartWithBoundary.source)
+    (hDK : closedBall (0 : F) r ×ˢ K ⊆ (e.zeroSliceProdChart he.mem_iff_fst_eq_zero).source)
     (x : {x : (f.halfSpaceModelWithCorners hf).boundary T | (x : T) ∈ C})
     (hKx : letI := h.chartedSpace; K ∈ 𝓝 (h.boundarySliceHomeomorph x : C))
-    {U : Opens T} (hKU : he.productChartWithBoundary '' (closedBall 0 r ×ˢ K) ⊆ U)
+    {U : Opens T} (hKU : (e.zeroSliceProdChart he.mem_iff_fst_eq_zero) '' (closedBall 0 r ×ˢ K) ⊆ U)
     (hxU : ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) ∈ U)
     (t : ModuleCat.of k (k ⊗[ℤ] orientationModule F) ⟶
       (orientationSheaf k T (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))

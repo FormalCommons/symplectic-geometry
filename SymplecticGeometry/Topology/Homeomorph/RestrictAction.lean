@@ -37,8 +37,10 @@ by homeomorphisms. It is built with Mathlib's `Homeomorph.subtype`.
   maps the preimage under `q` of an open into itself (`TopCat.mapsTo_map_obj_of_apply_eq`, in
   `SymplecticGeometry/Topology/Category/TopCat/Invariant.lean`), and the restriction of `q` to
   such a preimage is invariant under the restricted action;
-  `TopCat.restrictPreimage_restrictAction_comp_apply`: the restriction `p ⁻¹' Z → Z` of a map
-  `p` equivariant along a hom of groups is equivariant for the restricted actions; and
+  `TopCat.restrictAction_comp_apply_of_comm`: a map `Z → Z'` of invariant subsets that lies over
+  a map `Y → Y'` equivariant along a hom of groups is equivariant for the restricted actions;
+  `TopCat.restrictPreimage_restrictAction_comp_apply`: in particular, so is the restriction
+  `p ⁻¹' Z → Z` of such a map `p`; and
   `TopCat.exists_restrictAction_eq_of_restrictPreimage_apply_eq`: if the fibres of `p` are
   orbits of the kernel of that hom, so are those of its restriction.
 -/
@@ -152,6 +154,23 @@ theorem restrictPreimage_restrictAction_apply {X : TopCat.{u}} {ρ : G →* (Y �
       U.ofHomRestrictPreimage q w :=
   Subtype.ext ((congrArg q (restrictAction_apply_coe ρ _ _ g w)).trans (hq g w))
 
+open CategoryTheory in
+/-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'`, each `ρ g` maps `Z ⊆ Y` into itself and each
+`ρ' g'` maps `Z' ⊆ Y'` into itself, then a map `q : Z → Z'` that lies over `p`, in the sense that
+the square `w` of `q`, `p` and the inclusions commutes, is equivariant along `π` for the
+restricted actions. -/
+theorem restrictAction_comp_apply_of_comm {G' : Type*} [Group G'] {Y' : TopCat.{u}}
+    {ρ : G →* (Y ≃ₜ Y)} {ρ' : G' →* (Y' ≃ₜ Y')} {π : G →* G'} {p : Y ⟶ Y'}
+    (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) {Z : Set Y} (hZ : ∀ g, Set.MapsTo (ρ g) Z Z)
+    {Z' : Set Y'} (hZ' : ∀ g, Set.MapsTo (ρ' g) Z' Z') {q : TopCat.of Z ⟶ TopCat.of Z'}
+    (w : ofHom (ContinuousMap.subtypeVal Z) ≫ p = q ≫ ofHom (ContinuousMap.subtypeVal Z'))
+    (g : G) (z : TopCat.of Z) :
+    q (restrictAction ρ Z hZ g z) = ((restrictAction ρ' Z' hZ').comp π) g (q z) := by
+  have hw (x : TopCat.of Z) : (q x : Y') = p x := (ConcreteCategory.congr_hom w x).symm
+  refine Subtype.ext ?_
+  rw [MonoidHom.comp_apply, restrictAction_apply_coe, hw, hw, restrictAction_apply_coe]
+  exact hp g z
+
 /-- If `p : Y ⟶ Y'` is equivariant along `π : G →* G'` and each `ρ' g'` maps a subset `Z` of `Y'`
 into itself, then the restriction `p ⁻¹' Z → Z` of `p` is equivariant along `π` for the restricted
 actions. -/
@@ -163,11 +182,7 @@ theorem restrictPreimage_restrictAction_comp_apply {G' : Type*} [Group G'] {Y' :
         (restrictAction ρ _ (fun g ↦ Function.Semiconj.mapsTo_preimage (hp g) (hZ (π g))) g w) =
       ((restrictAction ρ' Z hZ).comp π) g
         ((ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) w) :=
-  Subtype.ext <| (congrArg p (restrictAction_apply_coe ρ _ _ g w)).trans <| by
-    have h := hp g w
-    rw [MonoidHom.comp_apply] at h ⊢
-    exact h.trans (restrictAction_apply_coe ρ' Z hZ (π g)
-      ((ofHom (p.hom.restrictPreimage Z) : TopCat.of (p ⁻¹' Z) ⟶ TopCat.of Z) w)).symm
+  restrictAction_comp_apply_of_comm hp _ hZ rfl g w
 
 /-- If each fibre of `p : Y ⟶ Y'` lies in an orbit of the kernel of a hom of groups `π`, then so
 does each fibre of the restriction `p ⁻¹' Z → Z` of `p`, for the restricted action on `p ⁻¹' Z`. -/

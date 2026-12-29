@@ -125,7 +125,8 @@ restriction to `U ⊓ V`, the proof follows.
 * `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm`: for an inducing `f`, the stalk maps of the
   transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` are those of `g`, and
   `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`: the transpose is an isomorphism
-  when `g` is one on the stalks at the points of the range of `f`.
+  when `g` is one on the stalks at the points of the range of `f`, and conversely
+  (`TopCat.Sheaf.isIso_stalkFunctor_map_of_isIso_homEquiv_symm`).
 * `TopCat.Presheaf.stalkIsoOfPushforwardIso`: for an inducing map `f` and an isomorphism
   `α : f_* F ≅ G`, the isomorphism `F_x ≅ G_{f x}`, with its germ lemma
   `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom`, its identity and composition laws, and
@@ -135,6 +136,8 @@ restriction to `U ⊓ V`, the proof follows.
   `TopCat.Sheaf.stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom`, which reads the pushforward
   of an equality `F₁ = F₂` followed by `α` as the identification of the stalks of `F₁` and `F₂`
   followed by the stalk isomorphism of `α`.
+* `TopCat.Sheaf.pushforwardCompIsoOfEq_inv_app_hom_app_germ`: for `f ≫ g = k`, the inverse of
+  `TopCat.Sheaf.pushforwardCompIsoOfEq` keeps the germs of sections.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
@@ -393,6 +396,21 @@ theorem stalkIsoOfPushforwardIso_mapIso_eqToIso_trans_hom {f : X ⟶ Y} (hf : Is
         (Presheaf.stalkIsoOfPushforwardIso hf ((forget C Y).mapIso α) x).hom := by
   subst h
   simp
+
+/-- On germs, the inverse of the identification `pushforwardCompIsoOfEq C h : g_* ∘ f_* ≅ k_*`
+at a sheaf `F` does nothing: for `h : f ≫ g = k` and a point `x` with `k x ∈ W`, a section of
+`k_* F` over `W`, sent to `g_* f_* F` and read as a section of `F` over `f⁻¹ (g⁻¹ W)`, has the
+same germ at `x` as the section of `F` over `k⁻¹ W` that it is. -/
+@[reassoc]
+theorem pushforwardCompIsoOfEq_inv_app_hom_app_germ {Z : TopCat.{v}} {f : X ⟶ Y} {g : Y ⟶ Z}
+    {k : X ⟶ Z} (h : f ≫ g = k) (F : X.Sheaf C) (W : Opens Z) (x : X) (hx : k x ∈ W) :
+    ((pushforwardCompIsoOfEq C h).inv.app F).hom.app (Opposite.op W) ≫
+        (pushforwardObjObjIso g _ W).hom ≫ (pushforwardObjObjIso f F _).hom ≫
+        F.presheaf.germ ((Opens.map f).obj ((Opens.map g).obj W)) x
+          (by rw [← h] at hx; exact hx) =
+      (pushforwardObjObjIso k F W).hom ≫ F.presheaf.germ ((Opens.map k).obj W) x hx := by
+  rw [pushforwardCompIsoOfEq_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+  exact whisker_eq _ (Presheaf.germ_res' _ _ _ _)
 
 /-- The form for sheaves of `TopCat.Presheaf.stalkFunctor_map_pushforward_map_comp_iso_hom`: for
 an inducing map `f : X ⟶ Y`, an isomorphism `α : f_* F ≅ G'` and a morphism of sheaves
@@ -871,6 +889,20 @@ theorem isIso_homEquiv_symm_of_isIso_stalkFunctor_map {f : X ⟶ Y} (hf : IsIndu
     exact IsIso.comp_isIso' inferInstance
       (IsIso.comp_isIso' (hg x) (Iso.isIso_hom (Presheaf.stalkPushforwardIso hf G.presheaf x)))
   exact Presheaf.isIso_of_stalkFunctor_map_iso _
+
+/-- For an inducing map `f : X ⟶ Y`, a morphism `g : F ⟶ f_* G` induces isomorphisms on the stalks
+at the points `f x` of the range of `f` as soon as the morphism `f^* F ⟶ G` that the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to it is an isomorphism. This is the converse
+of `isIso_homEquiv_symm_of_isIso_stalkFunctor_map`. -/
+theorem isIso_stalkFunctor_map_of_isIso_homEquiv_symm {f : X ⟶ Y} (hf : IsInducing f)
+    {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    [IsIso (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g)] (x : X) :
+    IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom) := by
+  have h := stalkFunctor_map_homEquiv_symm hf g x
+  rw [(Iso.eq_comp_inv _).2 ((Iso.inv_comp_eq _).1 h.symm)]
+  -- `Iso.isIso_inv` is not found by instance search: the stalk is that of the presheaf of the
+  -- sheaf pushforward, which is the presheaf pushforward only by unfolding
+  exact IsIso.comp_isIso' (IsIso.comp_isIso' inferInstance inferInstance) (Iso.isIso_inv _)
 
 include FA CA in
 /-- Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves

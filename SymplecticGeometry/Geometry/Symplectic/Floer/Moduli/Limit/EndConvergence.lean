@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Algebra.Group.Prod
 import SymplecticGeometry.Geometry.Manifold.C1TendstoInCharts
 import SymplecticGeometry.Topology.Algebra.Periodic
+import TauCeti.Topology.Instances.Real.Periodic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
 import Mathlib.Geometry.Manifold.WhitneyEmbedding
 import TauCeti.Geometry.Symplectic.Floer.Tameness
@@ -85,7 +86,8 @@ To pass to `Φ`, the convergence in `φ` along `l` and `t → t₀` carries over
 transition map `Φ ∘ φ.symm`, by `PartialDiffeomorph.eventually_mem_source_and_tendsto_of_extChartAt`
 applied to `u` and the stationary cylinder `(s, t) ↦ x t`. Since `[0, 1]` is compact and the
 estimate has period one in `t` over `U`, by the periodicity of `u` and of `x`, it holds for
-`s` far out along `l` at every time (`Function.Periodic.eventually_forall_of_forall_mem_Icc`).
+`s` far out along `l` at every time
+(`TauCeti.eventually_forall_of_periodic_of_forall_eventually_prod_nhds`).
 At the two ends, the periodicity of `x` follows from that of `u` by
 `Function.Periodic.of_tendsto_prod`, and the reflection `s ↦ -s` at the negative end is
 `loopC1Dist_comp_neg_fst`.
@@ -519,9 +521,9 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
   -- By compactness of `[0, 1]` and periodicity in `t`, it holds everywhere.
   have hall {ε : ℝ} (hε : 0 < ε) : ∀ᶠ s in l, ∀ t, u (s, t) ∈ Φ.source ∧
       loopC1Dist Φ u x s t ≤ ε := by
-    have hK := Periodic.eventually_forall_of_forall_mem_Icc
-      (p := fun z : ℝ × ℝ ↦ z.1 ∈ U → u z ∈ Φ.source ∧ loopC1Dist Φ u x z.1 z.2 ≤ ε) one_pos
-      (fun z ↦ imp_congr_right fun hz ↦ (hP hz z.2).to_iff)
+    have hK := TauCeti.eventually_forall_of_periodic_of_forall_eventually_prod_nhds one_pos
+      (p := fun z : ℝ × ℝ ↦ z.1 ∈ U → u z ∈ Φ.source ∧ loopC1Dist Φ u x z.1 z.2 ≤ ε)
+      (fun _ t ↦ propext (imp_congr_right fun hz ↦ (hP hz t).to_iff))
       fun t _ ↦ (hnear hε t).mono fun z hz _ ↦ hz
     filter_upwards [hK, hlU] with s hs hsU t using hs t hsU
   exact ⟨(hall one_pos).mono fun s hs t ↦ (hs t).1,

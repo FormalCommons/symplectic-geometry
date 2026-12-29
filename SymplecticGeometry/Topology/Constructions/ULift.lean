@@ -13,12 +13,11 @@ public import Mathlib.Topology.Homeomorph.Lemmas
 The lift `ULift X` of a topological space carries the topology induced by `ULift.down`, and
 `Homeomorph.ulift` identifies it with `X`. Mathlib gives the separation and compactness
 instances of `ULift X`; this file adds those for connectedness and second countability, each
-transported along `Homeomorph.ulift`, and the lemma that computes `Homeomorph.ulift`.
+transported along `Homeomorph.ulift`. Tau Ceti's `Homeomorph.ulift_apply` and
+`Homeomorph.ulift_symm_apply` compute `Homeomorph.ulift` and its inverse.
 
 ## Main results
 
-* `Homeomorph.coe_ulift`: `Homeomorph.ulift` is `ULift.down`. Its inverse is evaluated by Tau
-  Ceti's `Homeomorph.ulift_symm_apply`.
 * `ULift.instConnectedSpace`: the lift of a connected space is connected.
 * `ULift.instSecondCountableTopology`: the lift of a second countable space is second countable.
 -/
@@ -28,15 +27,6 @@ public section
 universe u v
 
 variable {X : Type u} [TopologicalSpace X]
-
-namespace Homeomorph
-
-/-- The homeomorphism `Homeomorph.ulift : ULift X ≃ₜ X` is `ULift.down`. -/
-@[simp]
-theorem coe_ulift : ⇑(Homeomorph.ulift : ULift.{v} X ≃ₜ X) = ULift.down :=
-  (rfl)
-
-end Homeomorph
 
 namespace ULift
 

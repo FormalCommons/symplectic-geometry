@@ -6,26 +6,13 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
-public import Mathlib.Topology.Algebra.Module.Complement
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
-import Mathlib.Analysis.LocallyConvex.HahnBanach
 
 /-!
 # Maps injective on the tangent space of a slice-chart set
-
-A chart `q` that flattens a set `A` onto a submodule `L` with a closed complement induces a chart
-of the subspace `A` with values in `L` (`TauCeti.IsSliceChart.submoduleChart`): it reads `q`
-through a continuous projection onto `L`, which changes nothing on `A`. The chart and its API are
-adapted from Tau Ceti's `TauCeti.IsSliceChart.subtypeChart` and its lemmas in
-`TauCeti/Geometry/Manifold/LocallyFlat/Basic.lean`, generalized from the zero slice of a product
-to a submodule with a closed complement: `TauCeti.IsSliceChart.symm_coe_mem` adapts
-`TauCeti.IsSliceChart.symm_mk_zero_mem`, the private step `coe_choose_apply` adapts
-`TauCeti.IsSliceChart.mk_fst_zero_eq`, and the source, target and evaluation lemmas of
-`submoduleChart` adapt `subtypeChart_source`, `subtypeChart_target`, `subtypeChart_mk_zero_eq` and
-`coe_subtypeChart_symm_apply`.
 
 Let `A` be a set in a boundaryless manifold `M` whose model is a finite-dimensional space `E`,
 and let a chart `q` of the maximal atlas flatten `A` onto a subspace `L` near a point `z ∈ A`. A
@@ -41,11 +28,8 @@ and that inverse carries `L` onto the tangent space of `A`
 (`TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`). So `φ` along the parametrization has an
 injective, hence invertible, strict derivative, and the inverse function theorem
 (`HasStrictFDerivAt.toOpenPartialHomeomorph`) gives a local homeomorphism of `L`. It is composed
-with `TauCeti.IsSliceChart.submoduleChart`.
-
-## Main definitions
-
-* `TauCeti.IsSliceChart.submoduleChart`: the chart of `A` induced by a slice chart onto `L`.
+with the chart of the subspace `A` with values in `L` that `q` induces, Tau Ceti's
+`OpenPartialHomeomorph.subtypeMap`.
 
 ## Main results
 
@@ -60,65 +44,6 @@ open scoped Manifold Topology
 namespace TauCeti
 
 namespace IsSliceChart
-
-section SubmoduleChart
-
-variable {R X E : Type*} [Ring R] [TopologicalSpace X] [TopologicalSpace E] [AddCommGroup E]
-  [Module R E] {q : OpenPartialHomeomorph X E} {L : Submodule R E} {A : Set X}
-
-/-- The inverse of a slice chart onto a submodule `L` sends the points of `L` in its target into
-the flattened set. -/
-theorem symm_coe_mem (hs : IsSliceChart q (L : Set E) A) {l : L} (hl : (l : E) ∈ q.target) :
-    q.symm l ∈ A :=
-  (hs.mem_iff (q.map_target hl)).2 (by rw [q.right_inv hl]; exact l.property)
-
-/-- On the flattened set, the chosen projection onto `L` fixes the coordinates of a slice chart
-onto `L`. -/
-private theorem coe_choose_apply (hs : IsSliceChart q (L : Set E) A) (hL : L.ClosedComplemented)
-    {x : X} (hx : x ∈ q.source) (hxA : x ∈ A) : (hL.choose (q x) : E) = q x := by
-  rw [hL.choose_spec ⟨_, (hs.mem_iff hx).1 hxA⟩]
-
-/-- The chart of a set `A` induced by a slice chart `q` that flattens `A` onto a submodule `L`
-with a closed complement. Its source is the part of `A` in the source of `q`, where it reads `q`
-with values in `L`; its coordinates are those of `q` followed by a continuous projection onto `L`,
-chosen once. -/
-noncomputable def submoduleChart (hs : IsSliceChart q (L : Set E) A) (hL : L.ClosedComplemented)
-    [Nonempty A] : OpenPartialHomeomorph A L :=
-  q.subtypeCoord A inferInstance Subtype.val hL.choose hs.symm_coe_mem (coe_choose_apply hs hL)
-    (fun l _ ↦ hL.choose_spec l) continuous_subtypeVal hL.choose.continuous.continuousOn
-
-variable (hs : IsSliceChart q (L : Set E) A) (hL : L.ClosedComplemented) [Nonempty A]
-
-/-- The source of `submoduleChart` is the part of `A` in the source of the slice chart. -/
-@[simp]
-theorem submoduleChart_source : (hs.submoduleChart hL).source = Subtype.val ⁻¹' q.source := by
-  unfold submoduleChart
-  apply OpenPartialHomeomorph.subtypeCoord_source
-
-/-- The target of `submoduleChart` is the part of `L` in the target of the slice chart. -/
-@[simp]
-theorem submoduleChart_target : (hs.submoduleChart hL).target = Subtype.val ⁻¹' q.target := by
-  unfold submoduleChart
-  apply OpenPartialHomeomorph.subtypeCoord_target
-
-/-- On the source of the slice chart, `submoduleChart` reads the slice chart. -/
-@[simp]
-theorem coe_submoduleChart_apply {x : A} (hx : (x : X) ∈ q.source) :
-    (hs.submoduleChart hL x : E) = q x := by
-  replace hx : x ∈ (hs.submoduleChart hL).source := by rw [submoduleChart_source]; exact hx
-  unfold submoduleChart at hx ⊢
-  exact OpenPartialHomeomorph.subtypeCoord_parametrization_apply _ _ _ _ _ _ _ _ _ _ hx
-
-/-- On the target of the slice chart, the inverse of `submoduleChart` is that of the slice
-chart. -/
-@[simp]
-theorem coe_submoduleChart_symm_apply {l : L} (hl : (l : E) ∈ q.target) :
-    ((hs.submoduleChart hL).symm l : X) = q.symm l := by
-  unfold submoduleChart
-  apply OpenPartialHomeomorph.coe_subtypeCoord_symm_apply
-  exact hl
-
-end SubmoduleChart
 
 variable {𝕜 E F M : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [FiniteDimensional 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
@@ -189,10 +114,11 @@ theorem exists_openPartialHomeomorph_comp_extChartAt (hn : n ≠ 0)
   rw [← hD'] at hg
   -- the chart of `A` induced by `q`
   have : Nonempty A := ⟨⟨z, hzA⟩⟩
-  set C := hs.submoduleChart (Submodule.ClosedComplemented.of_finiteDimensional L)
-  have hCsrc : C.source = Subtype.val ⁻¹' q.source := hs.submoduleChart_source _
+  have hqA : q.IsImage A L := fun _ hx ↦ (hs.mem_iff hx).symm
+  set C := q.subtypeMap hqA
+  have hCsrc : C.source = Subtype.val ⁻¹' q.source := q.subtypeMap_source hqA
   have hC (x : A) (hx : (x : M) ∈ q.source) : C x = ⟨q x, (hs.mem_iff hx).1 x.property⟩ :=
-    Subtype.ext (hs.coe_submoduleChart_apply _ hx)
+    Subtype.ext (q.coe_subtypeMap_apply hqA hx)
   -- restrict to where the parametrization lands in the chart at `z`
   set H := hg.toOpenPartialHomeomorph
   set e := (C.trans H).restrOpen (Subtype.val ⁻¹' p.source)

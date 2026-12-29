@@ -11,13 +11,11 @@ import TauCeti.Topology.Connected.Basic
 /-!
 # Preconnected sets and clopen sets
 
-A dense subset `s` of a preconnected space is preconnected as soon as every point of the space
-has a neighbourhood `t` such that `t ∩ s` is preconnected. Applied to the interior of a manifold
-with boundary, this shows that the interior of a connected manifold is connected.
+Criteria for preconnectedness that go through open and closed sets, relative to a subset or
+along a cover.
 
 ## Main results
 
-* `Dense.isPreconnected_of_forall_exists_mem_nhds`: the criterion above.
 * `IsPreconnected.subset_of_isClopen_preimage_val`: a preconnected `s` that meets a set `t` whose
   trace on some `u ⊇ s` is open and closed in `u` lies in `t`.
 * `IsPreconnected.inter_of_isClopen_preimage_val`: cutting a preconnected set `s` by a set whose
@@ -32,10 +30,6 @@ with boundary, this shows that the interior of a connected manifold is connected
   preconnected union, if a subfamily has nonempty union and some member outside it is nonempty,
   then some member outside it meets that union. This is a one-step form of Tau Ceti's
   `IsPreconnected.transGen_of_iUnion_of_isClosed`, and is proved the same way.
-* `IsPathConnected.of_isOpen_of_union_eq_univ`: in a preconnected, locally path connected space
-  covered by open sets `s` and `t` that meet in a path connected set, `s` is path connected.
-  That `s` is preconnected is Tau Ceti's `IsPreconnected.sdiff_of_isPreconnected_sdiff`, with
-  the whole space, the closed set `sᶜ` and its open neighbourhood `t`.
 * `Continuous.induction₂_of_mapsTo_nhds`: for a continuous map `γ` from a preconnected linearly
   ordered space, and a neighbourhood `U b` of each point `b` of the target, a transitive relation
   that holds between any two points of each closed interval that `γ` maps into some `U b` holds
@@ -54,26 +48,6 @@ public section
 open Set Topology Relation Filter
 
 variable {X : Type*} [TopologicalSpace X]
-
-/-- A dense subset `s` of a preconnected space is preconnected if every point `x` has a
-neighbourhood `t` with `t ∩ s` preconnected. The point `x` need not lie in `s`. -/
-theorem Dense.isPreconnected_of_forall_exists_mem_nhds [PreconnectedSpace X] {s : Set X}
-    (hs : Dense s) (h : ∀ x, ∃ t ∈ 𝓝 x, IsPreconnected (t ∩ s)) : IsPreconnected s := by
-  choose t ht hpre using h
-  have hU : (⋃ x, t x ∩ s) = s :=
-    Subset.antisymm (iUnion_subset fun _ ↦ inter_subset_right)
-      fun a ha ↦ mem_iUnion.2 ⟨a, mem_of_mem_nhds (ht a), ha⟩
-  -- Two points whose neighbourhoods `t` meet near each other give sets that meet in `s`.
-  have hmeet : ∀ x, ∀ᶠ y in 𝓝 x, (t x ∩ s ∩ (t y ∩ s)).Nonempty := fun x ↦ by
-    filter_upwards [interior_mem_nhds.2 (ht x)] with y hy
-    obtain ⟨z, ⟨hzx, hzy⟩, hz⟩ := hs.inter_open_nonempty (interior (t x) ∩ interior (t y))
-      (isOpen_interior.inter isOpen_interior) ⟨y, hy, mem_interior_iff_mem_nhds.2 (ht y)⟩
-    exact ⟨z, ⟨interior_subset hzx, hz⟩, interior_subset hzy, hz⟩
-  rw [← hU]
-  refine IsPreconnected.iUnion_of_reflTransGen hpre fun x y ↦ ?_
-  refine PreconnectedSpace.induction₂' _ (fun x ↦ ?_) ⟨fun _ _ _ ↦ ReflTransGen.trans⟩ x y
-  filter_upwards [hmeet x] with y hy
-  exact ⟨ReflTransGen.single hy, ReflTransGen.single (by rwa [inter_comm])⟩
 
 /-- If `s ⊆ u` is preconnected, the trace of `t` on `u` is open and closed in `u`, and `s` meets
 `t`, then `s ⊆ t`. This is `IsPreconnected.subset_isClopen` relative to `u`. -/
@@ -267,16 +241,6 @@ theorem IsPreconnected.exists_mem_sdiff_inter_nonempty [DecidableEq (Set X)]
     (hQn.mono fun y hy ↦ ⟨sUnion_mono (by exact_mod_cast hQ) hy, hy⟩)
     (hC₁n.mono fun y hy ↦ ⟨⟨C₁, (Finset.mem_sdiff.1 hC₁).1, hy⟩, C₁, hC₁, hy⟩)
   exact ⟨C, hC, x, hxQ, hxC⟩
-
-/-- In a preconnected, locally path connected space covered by two open sets `s` and `t` whose
-intersection is path connected, `s` is path connected. -/
-theorem IsPathConnected.of_isOpen_of_union_eq_univ [PreconnectedSpace X]
-    [LocallyPathConnectedSpace X] {s t : Set X} (hst : IsPathConnected (s ∩ t)) (hs : IsOpen s)
-    (ht : IsOpen t) (hunion : s ∪ t = univ) : IsPathConnected s :=
-  hs.isConnected_iff_isPathConnected.1 ⟨hst.nonempty.mono inter_subset_left, by
-    simpa only [sdiff_compl, univ_inter] using isPreconnected_univ.sdiff_of_isPreconnected_sdiff
-      hs.isClosed_compl ht (compl_subset_iff_union.2 hunion) (subset_univ t)
-      (by simpa only [sdiff_compl, inter_comm] using hst.isConnected.isPreconnected)⟩
 
 open Set Filter Topology in
 /-- **Local-to-global along a continuous map out of an ordered space.** Let `γ` be a continuous

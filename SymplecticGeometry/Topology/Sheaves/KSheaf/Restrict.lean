@@ -19,8 +19,8 @@ public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 # Restricting the sheaf of a K-sheaf to an open subset
 
 Let `f : Y ⟶ X` be an open embedding. For an open `V ⊆ Y`, the compact subsets of `V` and the
-compact subsets of `X` inside `f(V)` correspond, by images and preimages along `f`
-(`Topology.IsOpenEmbedding.compactsInsideOrderIso`). So for a K-presheaf `F` on `X`, the sections
+compact subsets of `X` inside `f(V)` correspond, by images and preimages along `f` (Tau Ceti's
+`Topology.IsEmbedding.compactsInsideOrderIso`). So for a K-presheaf `F` on `X`, the sections
 over `f(V)` of the presheaf `F.toPresheaf`, a limit of the values of `F` on the compact subsets of
 `f(V)`, are the sections over `V` of the presheaf of the pullback `f^* F`, a limit of the values
 `F(f(L))` on the compact subsets `L` of `V`: the two limits are taken over equivalent index
