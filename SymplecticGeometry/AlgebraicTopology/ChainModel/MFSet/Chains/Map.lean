@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Basic
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Chains.Family.Map
 public import Mathlib.Topology.Category.TopCat.Basic
 
 /-!
@@ -384,6 +385,15 @@ theorem chainsMap_f_chainsLof (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).
   -- `CellMapFamily.postcomp f g` is `g.map (Y.cellMapFamilyMap f)` (`postcomp_def`); the type of
   -- the summand depends on the generator, so the equation cannot be rewritten with.
   exact Family.chainsMap_f_chainsLof R _ g
+
+variable (R) in
+/-- The map of chains over `R` induced by a continuous map `f` sends an element of the summand of
+a generator `g` to the same element of the summand of its image under `f`. -/
+theorem chainsMap_f_chainsLof_apply (f : C(X, X')) {n : ℕ} (g : (Y.cellMapFamily X).Generator n)
+    (x : R ⊗[ℤ] (Y.cell g.idx).orientation ⊤) :
+    ((chainsMap R f).f n).hom (Family.chainsLof R g x) =
+      Family.chainsLof R (CellMapFamily.postcomp f g) x := by
+  rw [← LinearMap.comp_apply, chainsMap_f_chainsLof]
 
 variable (R) in
 /-- The base change of the map of chains over `ℤ` induced by a continuous map `f`, which is the

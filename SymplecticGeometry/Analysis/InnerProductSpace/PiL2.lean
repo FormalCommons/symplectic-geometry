@@ -136,6 +136,8 @@ the dimension of `EuclideanSpace 𝕜 (Fin n)`, lifted to any universe.
   bound on `‖DT(x) v‖` from bounds on the derivatives of the coordinates and the matrix entries
   of its columns, by the two bounds above and the library's
   `norm_fderiv_prodMk_le`.
+* `Module.finrank_ulift_euclideanSpace_fin`: the lift of `EuclideanSpace 𝕜 (Fin n)` to any
+  universe has dimension `n`.
 * `Module.finrank_ulift_euclideanSpace_fin_eq`: `finrank 𝕜 E = n` gives
   `finrank 𝕜 (ULift (EuclideanSpace 𝕜 (Fin n))) = finrank 𝕜 E`.
 -/
@@ -615,11 +617,16 @@ namespace Module
 
 universe w
 
+/-- The space `𝕜ⁿ`, lifted to any universe, has dimension `n` over `𝕜`. -/
+theorem finrank_ulift_euclideanSpace_fin {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} :
+    finrank 𝕜 (ULift.{w} (EuclideanSpace 𝕜 (Fin n))) = n := by
+  rw [finrank_ulift, finrank_euclideanSpace_fin]
+
 /-- A space `E` of dimension `n` over `𝕜` has the dimension of `𝕜ⁿ`, lifted to any universe. -/
 theorem finrank_ulift_euclideanSpace_fin_eq {𝕜 : Type*} [RCLike 𝕜] {E : Type*}
     [AddCommGroup E] [Module 𝕜 E] {n : ℕ} (hE : finrank 𝕜 E = n) :
-    finrank 𝕜 (ULift.{w} (EuclideanSpace 𝕜 (Fin n))) = finrank 𝕜 E := by
-  rw [hE, finrank_ulift, finrank_euclideanSpace_fin]
+    finrank 𝕜 (ULift.{w} (EuclideanSpace 𝕜 (Fin n))) = finrank 𝕜 E :=
+  finrank_ulift_euclideanSpace_fin.trans hE.symm
 
 end Module
 
