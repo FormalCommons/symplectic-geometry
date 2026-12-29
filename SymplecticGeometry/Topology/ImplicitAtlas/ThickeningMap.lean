@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.Shrinking
+import SymplecticGeometry.Topology.IsLocalHomeomorph
 import SymplecticGeometry.Topology.Maps.Embedding
 
 /-!
@@ -46,7 +47,10 @@ atlases (`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`) are compa
 The maps and their proofs follow those of the shrinking file
 `SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Basic`, with `g` in place of the
 identity of the base and without asking the maps of thickenings to be open embeddings.
-The proof of `TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint` adapts that of
+The structure is modelled on `TauCeti.ImplicitAtlas.Core.Shrinking`, and through it on Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.Iso`. The proof of
+`TauCeti.ImplicitAtlas.Core.ThickeningMap.mapsTo_footprint` adapts that of Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.Iso.footprint_subset`, by way of
 `TauCeti.ImplicitAtlas.Core.Shrinking.footprint_subset`.
 
 ## References
@@ -141,14 +145,6 @@ theorem coe_regLocusMap_apply (I : Finset A) (x : 𝒜'.regLocus I) :
     (F.regLocusMap I x : T I) = F.thickeningMap I x :=
   (rfl)
 
-/-- The map `X'_I^reg → X_I^reg` is the inclusion of `X'_I^reg` in `f_I⁻¹(X_I^reg)` followed by
-the restriction of `f_I` to that preimage. -/
-theorem coe_regLocusMap (I : Finset A) :
-    ⇑(F.regLocusMap I) =
-      (𝒜.regLocus I).restrictPreimage (F.thickeningMap I) ∘
-        inclusion (F.regLocus_subset_preimage_regLocus I) :=
-  (rfl)
-
 /-- The map `X'_I^reg → X_I^reg` intertwines the actions of `γ ∈ Γ_I` on the two regular loci. -/
 @[simp]
 theorem regLocusMap_regLocusAct (I : Finset A) (γ : (α : I) → Γ α) (x : 𝒜'.regLocus I) :
@@ -202,34 +198,21 @@ theorem isOpenEmbedding_regLocusMap {I : Finset A} (hF : IsOpenEmbedding (F.thic
 
 /-- If `f_I` is a local homeomorphism, so is the map `X'_I^reg → X_I^reg`. -/
 theorem isLocalHomeomorph_regLocusMap {I : Finset A}
-    (hF : IsLocalHomeomorph (F.thickeningMap I)) : IsLocalHomeomorph (F.regLocusMap I) := by
-  rw [coe_regLocusMap]
-  exact (hF.restrictPreimage _).comp (IsOpenEmbedding.inclusion _
-    ((𝒜'.isOpen_regLocus I).preimage continuous_subtypeVal)).isLocalHomeomorph
+    (hF : IsLocalHomeomorph (F.thickeningMap I)) : IsLocalHomeomorph (F.regLocusMap I) :=
+  hF.restrict (mapsTo_iff_subset_preimage.2 (F.regLocus_subset_preimage_regLocus I))
+    (𝒜'.isOpen_regLocus I)
 
 /-- If `f_I` is an open embedding, so is the map `Z'_I → Z_I`. -/
 theorem isOpenEmbedding_regZeroSetMap {I : Finset A} (hF : IsOpenEmbedding (F.thickeningMap I)) :
     IsOpenEmbedding (F.regZeroSetMap I) :=
   (F.isOpenEmbedding_regLocusMap hF).restrict_of_mem_iff (F.regLocusMap_mem_regZeroSet_iff I)
 
-/-- The map `Z'_I → Z_I` is the restriction of `X'_I^reg → X_I^reg` to the preimage of `Z_I`,
-read through the equality `Z'_I = (X'_I^reg → X_I^reg)⁻¹(Z_I)`. -/
-theorem coe_regZeroSetMap (I : Finset A) :
-    ⇑(F.regZeroSetMap I) =
-      (𝒜.regZeroSet I).restrictPreimage (F.regLocusMap I) ∘
-        inclusion fun x hx ↦ (F.regLocusMap_mem_regZeroSet_iff I x).2 hx :=
-  (rfl)
-
 /-- If `f_I` is a local homeomorphism, so is the map `Z'_I → Z_I`. -/
 theorem isLocalHomeomorph_regZeroSetMap {I : Finset A}
-    (hF : IsLocalHomeomorph (F.thickeningMap I)) : IsLocalHomeomorph (F.regZeroSetMap I) := by
-  rw [coe_regZeroSetMap]
-  -- `Z'_I` is the whole preimage of `Z_I`, so its inclusion in that preimage is the
-  -- homeomorphism `Homeomorph.setCongr` of the two equal sets.
-  refine ((F.isLocalHomeomorph_regLocusMap hF).restrictPreimage _).comp
-    (Homeomorph.setCongr ?_).isLocalHomeomorph
-  ext x
-  exact (F.regLocusMap_mem_regZeroSet_iff I x).symm
+    (hF : IsLocalHomeomorph (F.thickeningMap I)) : IsLocalHomeomorph (F.regZeroSetMap I) :=
+  (F.isLocalHomeomorph_regLocusMap hF).mapsToRestrict
+    (fun x hx ↦ (F.regLocusMap_mem_regZeroSet_iff I x).2 hx)
+    fun x hx ↦ (F.regLocusMap_mem_regZeroSet_iff I x).1 hx
 
 end ThickeningMap
 
@@ -472,15 +455,9 @@ theorem isOpenEmbedding_regZeroSetSliceMap {I J : Finset A} (h : I ⊆ J)
 in `Z'_J`. -/
 theorem isLocalHomeomorph_regZeroSetSliceMap {I J : Finset A} (h : I ⊆ J)
     (hF : IsLocalHomeomorph (F.thickeningMap J)) :
-    IsLocalHomeomorph (F.regZeroSetSliceMap h) := by
-  have hc : ⇑(F.regZeroSetSliceMap h) =
-      (𝒜.regZeroSetSlice h).restrictPreimage (F.regZeroSetMap J) ∘
-        inclusion fun _ hx ↦ F.regZeroSetMap_mem_regZeroSetSlice h hx :=
-    (rfl)
-  rw [hc]
-  exact ((F.isLocalHomeomorph_regZeroSetMap hF).restrictPreimage _).comp
-    (IsOpenEmbedding.inclusion _
-      ((𝒜'.isOpen_regZeroSetSlice h).preimage continuous_subtypeVal)).isLocalHomeomorph
+    IsLocalHomeomorph (F.regZeroSetSliceMap h) :=
+  (F.isLocalHomeomorph_regZeroSetMap hF).restrict
+    (fun _ hx ↦ F.regZeroSetMap_mem_regZeroSetSlice h hx) (𝒜'.isOpen_regZeroSetSlice h)
 
 /-- For `I ⊆ J`, the maps `W'_IJ → W_IJ` and `Z'_I → Z_I` commute with the footprint maps
 `W'_IJ → Z'_I` and `W_IJ → Z_I`. -/
