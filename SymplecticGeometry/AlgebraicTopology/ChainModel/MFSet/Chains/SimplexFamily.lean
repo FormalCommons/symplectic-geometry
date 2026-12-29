@@ -156,16 +156,15 @@ theorem simplexFamilyChainMap_f (n : ℕ) :
   (rfl)
 
 /-- **The chain map of a family of chains on a singular simplex**: it sends the chain of a
-singular `n`-simplex `σ` with coefficient `a` to `a` times the pushforward along `φ` of
-`c (p ∘ φ)`, where `φ` is `σ` read on the standard simplex `PLCell.simplex n` through
+singular `n`-simplex `σ` with coefficient `a` to `a` times
+`SymplecticGeometry.MFSet.simplexFamilyChain c p φ`, the pushforward along `φ` of `c (p ∘ φ)`,
+where `φ` is `σ` read on the standard simplex `PLCell.simplex n` through
 `SymplecticGeometry.MFSet.simplicialGenerator`. -/
 @[simp]
 theorem simplexFamilyChainMap_f_simplexChain {n : ℕ} (σ : (TopCat.toSSet.obj Z) _⦋n⦌) (a : R) :
     (simplexFamilyChainMap c p hc).f n (simplexChain σ a) =
-      a • ((singularChains R).map (TopCat.ofHom (simplicialGenerator σ).val)).f n
-        (c (p.comp (simplicialGenerator σ).val)) := by
-  rw [simplexFamilyChainMap_f, ModuleCat.ofHom_apply, simplexFamilyChainsDesc_simplexChain,
-    simplexFamilyChain_def]
+      a • simplexFamilyChain c p (n := n) (simplicialGenerator σ).val := by
+  rw [simplexFamilyChainMap_f, ModuleCat.ofHom_apply, simplexFamilyChainsDesc_simplexChain]
 
 /-- **Naturality of the chain map of a family of chains** in the space over `B`: for a map
 `g : Z ⟶ Z'` and a map `p' : C(Z', B)` with `p' ∘ g = p`, the chain maps of `p` and of `p'`
