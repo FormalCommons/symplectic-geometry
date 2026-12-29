@@ -25,13 +25,13 @@ the radius of the cut-off.
 Let `g p = Ψ (discBundlePolar Q k p)` on `S × ℝ`, in the setting of
 `PowerBundle.exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar`. Let `g₀` be a function
 on `S × ℝ`, `C¹` on the closed band `|r| ≤ r₃`, with `|g₀ p| ≤ C₁ |r|` and
-`|dg₀_p (ξ φ, 0)| ≤ C₁ |r|` there, for the fundamental vector field `ξ` of `circleLieGenerator`.
-For `r₃ < r₂`, the primitive of `PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference` is
-such a function. Let `h : M → ℝ` satisfy `h (g p) = χ(r) g₀ p` for `0 < r < δ`, for a cut-off `χ`
-with values in `[0, 1]` and `|χ'| ≤ 8 / δ`, as
-`PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq` gives them. Then
-`‖dh‖ ≤ C` at every `g p` with `0 < r < δ`, for a `C` that depends neither on `δ ≤ r₃` nor
-on `h` and `χ`.
+`|dg₀_p (ξ φ, 0)| ≤ C₁ |r|` there, for the fundamental vector field `ξ` of
+`TauCeti.circleGroupLieAlgebraGenerator`. For `r₃ < r₂`, the primitive of
+`PowerBundle.exists_pos_mfderiv_eq_polarPrimitiveDifference` is such a function. Let `h : M → ℝ`
+satisfy `h (g p) = χ(r) g₀ p` for `0 < r < δ`, for a cut-off `χ` with values in `[0, 1]` and
+`|χ'| ≤ 8 / δ`, as `PowerBundle.exists_tsupport_subset_target_and_apply_discBundlePolar_eq` gives
+them. Then `‖dh‖ ≤ C` at every `g p` with `0 < r < δ`, for a `C` that depends neither on `δ ≤ r₃`
+nor on `h` and `χ`.
 
 Near such a `p`, the reading `ℓ ∘ dg_p` of `ℓ = dh_{g p}` is
 `χ(r) dg₀_p + g₀ p χ'(r) dr`, whose norm is at most `‖dg₀‖ + C₁ r (8 / δ) ‖dr‖`, bounded on the
@@ -114,11 +114,11 @@ Over a Hausdorff base, under the hypotheses of
 `exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar` but with no metric on `S × ℝ`, let
 `g₀` be `C¹` at each point `p = (φ, r)` of `S × ℝ` with `|r| ≤ r₃`, and there satisfy
 `|g₀ p| ≤ C₁ |r|` and `|dg₀_p (ξ φ, 0)| ≤ C₁ |r|`, for the fundamental vector field `ξ` of
-`circleLieGenerator` on the frames. Then there is `C` with the following property. Let
-`0 < δ ≤ r₃`, let `χ : ℝ → ℝ` be differentiable, with values in `[0, 1]` and `|χ'| ≤ 8 / δ`,
-and let `h : M → ℝ` satisfy `h (Ψ (discBundlePolar Q k p)) = χ(r) g₀ p` whenever `0 < r < δ`.
-Then the differential `mvfderiv I h` of `h`, with the norm dual to the Riemannian norm on `M`,
-has norm at most `C` at `Ψ (discBundlePolar Q k p)` for every `p` with `0 < r < δ`. -/
+`TauCeti.circleGroupLieAlgebraGenerator` on the frames. Then there is `C` with the following
+property. Let `0 < δ ≤ r₃`, let `χ : ℝ → ℝ` be differentiable, with values in `[0, 1]` and
+`|χ'| ≤ 8 / δ`, and let `h : M → ℝ` satisfy `h (Ψ (discBundlePolar Q k p)) = χ(r) g₀ p` whenever
+`0 < r < δ`. Then the differential `mvfderiv I h` of `h`, with the norm dual to the Riemannian norm
+on `M`, has norm at most `C` at `Ψ (discBundlePolar Q k p)` for every `p` with `0 < r < δ`. -/
 theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B] [T2Space B]
     [IsManifold I ∞ M] [FiniteDimensional ℝ E]
     [RiemannianBundle fun x : M ↦ TangentSpace I x]
@@ -140,7 +140,8 @@ theorem exists_norm_mvfderiv_le_of_apply_discBundlePolar_eq_mul [CompactSpace B]
     (hC₁ : ∀ p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ,
       |p.2| ≤ r₃ → |g₀ p| ≤ C₁ * |p.2| ∧
         |mvfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) g₀ p
-          (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, (0 : ℝ))| ≤
+          (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
+              (0 : ℝ))| ≤
           C₁ * |p.2|) :
     ∃ C, ∀ δ, 0 < δ → δ ≤ r₃ → ∀ (h : M → ℝ) (χ : ℝ → ℝ), Differentiable ℝ χ →
       (∀ r, χ r ∈ Icc (0 : ℝ) 1) → (∀ r, |deriv χ r| ≤ 8 / δ) →

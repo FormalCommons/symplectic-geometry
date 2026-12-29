@@ -24,11 +24,11 @@ the closed band `|r| ≤ r₃` lies in `polarQuotientOpens`, then it is compact 
 bounded on it by some `C ≥ 0`, and `‖s (g p)‖ ≤ C |r|` on that band.
 
 The same band controls covectors at `g p`. Let `q` be the Hadamard quotient of the circle
-derivative `p ↦ dg_p (ξ φ, 0)`, for the fundamental vector field `ξ` of `circleLieGenerator` on
-the frames. When `Ψ` is symplectic for the model form of a nondegenerate `τ`, the maps
-`L p : (v, t) ↦ dg_p v + t • q p` are onto at every point of the band, slice included, and
-continuous as a map of total spaces; the band being compact, the duals of the `L p` are bounded
-uniformly (`IsCompact.exists_norm_le_mul_norm_comp_bundle`). Off the slice
+derivative `p ↦ dg_p (ξ φ, 0)`, for the fundamental vector field `ξ` of
+`TauCeti.circleGroupLieAlgebraGenerator` on the frames. When `Ψ` is symplectic for the model form of
+a nondegenerate `τ`, the maps `L p : (v, t) ↦ dg_p v + t • q p` are onto at every point of the band,
+slice included, and continuous as a map of total spaces; the band being compact, the duals of the `L
+p` are bounded uniformly (`IsCompact.exists_norm_le_mul_norm_comp_bundle`). Off the slice
 `q p = r⁻¹ • dg_p (ξ φ, 0)`, so a covector `ℓ` at `g p` has `‖ℓ‖` at most a constant times
 `‖ℓ ∘ dg_p‖ + |r|⁻¹ * |ℓ (dg_p (ξ φ, 0))|`, for continuous Riemannian metrics on `S × ℝ` and
 on `M`.
@@ -123,7 +123,7 @@ tangent bundles of `S × ℝ` and of `M`. If the closed band `|r| ≤ r₃` lies
 `polarQuotientOpens Ψ hs h0`, then there is `C > 0` such that at every `p = (φ, r)` with
 `0 < |r| ≤ r₃`, every linear form `ℓ` on the tangent space of `M` at `g p` satisfies
 `‖ℓ‖ ≤ C * (‖ℓ ∘ dg_p‖ + |r|⁻¹ * |ℓ (dg_p (ξ φ, 0))|)`, for the fundamental vector field `ξ` of
-`circleLieGenerator` on the frames. -/
+`TauCeti.circleGroupLieAlgebraGenerator` on the frames. -/
 theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace B]
     [IsManifold I ∞ M] [FiniteDimensional ℝ E]
     [RiemannianBundle fun p : ManifoldTotalSpace Circle
@@ -151,7 +151,8 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
             (fun p ↦ Ψ (discBundlePolar Q k p)) p)‖ +
           |p.2|⁻¹ * |ℓ (mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
             (fun p ↦ Ψ (discBundlePolar Q k p)) p
-            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0))|) := by
+            (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1,
+                0))|) := by
   have hKW : {p : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ) × ℝ |
       |p.2| ≤ r₃} ⊆ {p | π * k * p.2 ^ 2 < 1} ∩ discBundlePolar Q k ⁻¹' Ψ.source := fun p hp ↦
     ⟨(mem_polarQuotientOpens.1 (hband hp)).1, (mem_polarQuotientOpens.1 (hband hp)).2.1⟩
@@ -164,7 +165,8 @@ theorem exists_norm_le_mul_norm_comp_mfderiv_comp_discBundlePolar [CompactSpace 
             (fun p ↦ Ψ (discBundlePolar Q k p))
             (fun p ↦ mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) I
               (fun p ↦ Ψ (discBundlePolar Q k p)) p
-              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleLieGenerator p.1, 0)) p)))
+              (rightFundamentalVectorField (IB.prod (𝓡 1)) circleGroupLieAlgebraGenerator p.1, 0))
+                  p)))
       (continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton_hadamardQuotient.mono
         (preimage_mono hKW))
       (fun p hp ↦ surjective_mfderiv_coprod_toSpanSingleton_hadamardQuotient hk hαQ hcurv hτ hΨ

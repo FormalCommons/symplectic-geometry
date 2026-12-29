@@ -76,9 +76,8 @@ theorem reglueMoveCrossRatios_eq_of_branch {e : (serreGraph C.data).E} {v v' : C
     (hZ : (Z e).det ≠ 0) (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0)
     (h1 : C.branchCoord Z σ e w 1 ≠ 0)
     (h1' : C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0)
-    (h : C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
-      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1) :
+    (h : C.branchAffineCoord Z σ e w *
+      C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = τ e.1) :
     C.reglueMoveCrossRatios hz y Z σ τ x w = C.reglueMoveCrossRatios hz' y Z σ τ x w' := by
   rw [reglueMoveCrossRatios_def, reglueMoveCrossRatios_def]
   exact branchCrossRatios_markAt_eq_of_branch hv hv' hz hz' Z σ τ hτ hZ hZ' h1 h1' h

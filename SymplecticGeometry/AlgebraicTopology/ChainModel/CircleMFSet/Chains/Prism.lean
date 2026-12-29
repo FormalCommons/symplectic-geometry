@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Prism
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Orbit
+import SymplecticGeometry.AlgebraicTopology.ChainModel.CircleMFSet.Chains.Simplicial
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import SymplecticGeometry.Topology.FiberBundle.Principal.Lift
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 
@@ -47,6 +49,15 @@ through their orbit maps: the orbit map of `prismCellMap` does not involve `θ`
 and the same orbit map are equal
 (`SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext_orbitMap`).
 
+The second way gives the generators over the two end faces of the prism. The orbit map of the
+image of an equivariant map under a morphism of circle MF-sets is computed by
+`SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_pushforward_apply`. So the generator
+over the last face is the image of `g` under the end `prismι₀ hE`
+(`SymplecticGeometry.CircleMFSet.prismFaceGenerator_last`), and the generator over the `0`-th face
+is the image under `simplicialToSimplicialPL hE ≫ prismι₁ hE` of any generator of
+`SymplecticGeometry.CircleMFSet.simplicial hE` with the same orbit map as `g`
+(`SymplecticGeometry.CircleMFSet.prismFaceGenerator_zero`).
+
 This is a step towards the prism homotopy of step 7 of the route to `CircleMFSet.homologyIso` in
 `design/circle-implicit-atlases.md`. It adapts the prism argument of [Pardon2016, proof of
 Lemma 8.7.10], and the prism operator of singular homology [Hatcher2002, §2.1, proof of
@@ -76,6 +87,13 @@ Theorem 2.10], whose cutting of `Δᵏ × [0,1]` into staircase simplices it fol
   which the shift no longer appears.
 * `SymplecticGeometry.CircleMFSet.eq_prismCellMap_of_orbitMap`: an equivariant map over an index
   of the prism with that orbit map is `prismCellMap`.
+* `SymplecticGeometry.CircleMFSet.faceAt_prismFaceGenerator`: the face of a generator over a face
+  between the staircase simplices over a generator of `simplicialPL hE`, opposite to a vertex, is
+  the generator of the same kind over the face of that generator, at the index of
+  `SymplecticGeometry.CircleMFSet.sigma_mk_plShiftFace_prismFace`.
+* `SymplecticGeometry.CircleMFSet.prismFaceGenerator_last`,
+  `SymplecticGeometry.CircleMFSet.prismFaceGenerator_zero`: the generators over the faces at the
+  bottom and at the top of the prism are images of generators under its two ends.
 
 ## References
 
@@ -344,7 +362,138 @@ theorem prismFaceGenerator_val_orbitMap_apply (a : Fin (g.idx.1.down + 2))
           (staircaseFace g.idx.1.down a x).2)) := by
   rw [prismFaceGenerator_val, orbitMap_prismCellMap_apply]
 
+/-- **The faces of the generators over the faces between the staircase simplices.** For a
+generator `g` of degree `k + 1` of the equivariant chains of `simplicialPL hE`, the face of
+`prismFaceGenerator hE g a` at the face `t` of the standard simplex opposite to the vertex `j` is
+the generator over the face of `g` at `t` (`MFSet.Family.Generator.faceAt`) at an index `b` with
+the value of `Fin.predAbove j a`. On indices this is
+`CircleMFSet.sigma_mk_plShiftFace_prismFace`; the face `t` and the index `b` are given with
+their values, so that the statement applies to a generator whose index has its dimension only up
+to an equality. -/
+theorem faceAt_prismFaceGenerator {k : ℕ}
+    (g : ((simplicialPL hE).equivariantFamily X).Generator (k + 1)) (a : Fin (g.idx.1.down + 2))
+    {t : (simplex.{0} g.idx.1.down).Idx} {j : Fin (g.idx.1.down + 1)}
+    (ht : t.val = Finset.univ.erase ⟨j⟩) (htk : (simplex.{0} g.idx.1.down).dim t = k)
+    (b : Fin (t.val.card - 1 + 2)) (hb : (b : ℕ) = j.predAbove a) :
+    (prismFaceGenerator hE g a).faceAt t htk = prismFaceGenerator hE (g.faceAt t htk) b := by
+  obtain ⟨⟨⟨m⟩, q⟩, hdim, σ⟩ := g
+  obtain rfl : m = k + 1 := simplex_dim_top.symm.trans hdim
+  obtain rfl : t = simplexFacet j := Subtype.ext (ht.trans (coe_simplexFacet j).symm)
+  obtain rfl : b = Fin.cast (congrArg (· + 2) (card_simplexFacet_sub_one j).symm)
+      (j.predAbove a) := Fin.ext (by rw [hb, Fin.val_cast])
+  refine EquivariantFamily.generator_ext_orbitMap (sigma_mk_plShiftFace_prismFace hE q a j)
+    fun x => ?_
+  rw [cast_eq, MFSet.Family.Generator.faceAt_val, equivariantFamily_res,
+    EquivariantCellMap.orbitMap_faceAt, MFSet.cellMapFamily_res_apply,
+    prismFaceGenerator_val_orbitMap_apply, prismFaceGenerator_val_orbitMap_apply,
+    fst_staircaseFace_apply, fst_staircaseFace_apply]
+  have hsnd {i : (simplicialPL hE).base.ι} (τ : (simplicialPL hE).EquivariantCellMap X i) (n) :
+      i.2.out n = (τ.map ((n, (0 : AddCircle (1 : ℝ))) :
+        ((simplicialPL hE).circleCell i).total)).2 := by
+    rw [τ.snd_map, CircleCell.totalMap_apply, AddCircle.toCircle_zero, one_smul, circleCell_map,
+      simplicialPL_map]
+  obtain ⟨y, rfl⟩ : ∃ y : simplex.{0} k,
+      CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y = x :=
+    ⟨CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j)) x,
+      CategoryTheory.eqToHom_symm_eqToHom_apply
+        (congrArg simplex.{0} (card_simplexFacet_sub_one _)) x⟩
+  have hσ := DFunLike.congr_fun (EquivariantCellMap.orbitMap_faceAt σ (simplexFacet j))
+    (CategoryTheory.eqToHom (congrArg simplex.{0} (card_simplexFacet_sub_one j).symm) y)
+  rw [EquivariantCellMap.orbitMap_apply, MFSet.cellMapFamily_res_apply,
+    EquivariantCellMap.orbitMap_apply] at hσ
+  obtain ⟨c, hc⟩ := Quotient.exact hσ
+  have hs := congrArg Prod.snd (singularFace_staircaseFace_simplexFacet a j y)
+  rw [MFSet.singularFace_apply, Prod.map_snd] at hs
+  symm
+  refine Quotient.sound ⟨c, ?_⟩
+  dsimp only at hc ⊢
+  rw [Prod.smul_mk, Prod.smul_mk, trivial_smul_def]
+  -- The faces of the standard simplex in the prism and in `simplicialPL hE` are identified by the
+  -- same `PLCell.simplexFaceIso`, and the face of `g` has the element `σ.faceAt`, by definition:
+  -- `hc` and `hs` close the goals up to these identities.
+  refine Prod.ext (congrArg Prod.fst hc :) (Prod.ext ?_ ?_)
+  · exact ((congrArg (c • ·) (hsnd σ _)).trans (congrArg Prod.snd hc)).trans (hsnd _ _).symm
+  · exact (hs.trans (snd_staircaseFace_eqToHom_apply (card_simplexFacet_sub_one j).symm _ _
+      (Fin.val_cast _ _) y).symm :)
+
 end Generator
+
+/-! ### The generators at the two ends of the prism -/
+
+section Ends
+
+open CategoryTheory
+
+variable {k : ℕ} (g : ((simplicialPL hE).equivariantFamily X).Generator k)
+
+/-- **The generator at the bottom of the prism.** The generator of the prism over the last face
+between the staircase simplices over `g` is the image of `g` under the end
+`CircleMFSet.prismι₀ hE`; their indices agree by `CircleMFSet.sigma_mk_prismFace_last`. -/
+theorem prismFaceGenerator_last :
+    prismFaceGenerator hE g (Fin.last _) = EquivariantFamily.pushforward (prismι₀ hE) g := by
+  refine EquivariantFamily.generator_ext_orbitMap (sigma_mk_prismFace_last hE g.idx) fun x => ?_
+  -- The cast of `x` along the equality of indices is `x`, since both indices have the same
+  -- cell by definition; `rw` cannot use `inv_prismι₀_base_iso_apply` on the goal, since the
+  -- type of the point depends on the morphism.
+  have hx : inv ((Hom.base (prismι₀ hE)).iso g.idx)
+      (cast (congrArg (fun i => ((prism hE).base.cell i : Type))
+        (sigma_mk_prismFace_last hE g.idx)) x) = x :=
+    (inv_prismι₀_base_iso_apply hE g.idx _).trans (cast_eq _ x)
+  rw [prismFaceGenerator_val_orbitMap_apply, staircaseFace_last, EquivariantFamily.pushforward_val,
+    EquivariantCellMap.orbitMap_pushforward_apply, hx, Prod.map_apply, prismι₀_spaceMap_apply,
+    EquivariantCellMap.snd_map_mk_zero, simplicialPL_map, id_eq]
+
+/-- **The generator at the top of the prism.** Let `x` be an equivariant map of
+`CircleMFSet.simplicial hE` over the singular simplex `π ∘ h` of `E ⧸ Circle`, where `h` is the
+chosen representative of the index of `g` and `π` the orbit projection, with the same orbit map as
+`g`. The generator of the prism over the `0`-th face between the staircase simplices over `g` is
+the image of the generator of `x` under `CircleMFSet.simplicialToSimplicialPL hE` followed by the
+end `CircleMFSet.prismι₁ hE`; their indices agree by `CircleMFSet.sigma_mk_prismFace_zero`. -/
+theorem prismFaceGenerator_zero
+    (x : (simplicial hE).EquivariantCellMap X
+      ⟨g.idx.1, (orbitRel.Quotient.mkContinuousMap Circle E).comp g.idx.2.out⟩)
+    (hx : EquivariantCellMap.orbitMap (Y := simplicial hE) x =
+      EquivariantCellMap.orbitMap (Y := simplicialPL hE) g.val) :
+    prismFaceGenerator hE g 0 =
+      EquivariantFamily.pushforward (simplicialToSimplicialPL hE ≫ prismι₁ hE)
+        (⟨⟨g.idx.1, (orbitRel.Quotient.mkContinuousMap Circle E).comp g.idx.2.out⟩, g.dim_top, x⟩ :
+          ((simplicial hE).equivariantFamily X).Generator k) := by
+  -- The image of the generator of `x` under `simplicialToSimplicialPL hE`.
+  set g₁ := EquivariantFamily.pushforward (simplicialToSimplicialPL hE)
+    (⟨⟨g.idx.1, (orbitRel.Quotient.mkContinuousMap Circle E).comp g.idx.2.out⟩, g.dim_top, x⟩ :
+      ((simplicial hE).equivariantFamily X).Generator k)
+  -- The values of `g₁` and of `g` at a point `(z, 0)` lie in one orbit, since their orbit maps
+  -- agree.
+  have horb (z : (simplicialPL hE).base.cell g₁.idx) : ∃ d : Circle,
+      d • EquivariantCellMap.map (X := X) g.val ((z, (0 : AddCircle (1 : ℝ))) :
+        ((simplicialPL hE).circleCell g.idx).total) =
+      EquivariantCellMap.map (X := X) g₁.val
+        ((z, (0 : AddCircle (1 : ℝ))) : ((simplicialPL hE).circleCell g₁.idx).total) := by
+    have h : (Quotient.mk _ (EquivariantCellMap.map (X := X) g₁.val ((z, (0 : AddCircle (1 : ℝ))) :
+          ((simplicialPL hE).circleCell g₁.idx).total)) : orbitRel.Quotient Circle (X × E)) =
+        Quotient.mk _ (EquivariantCellMap.map (X := X) g.val ((z, (0 : AddCircle (1 : ℝ))) :
+          ((simplicialPL hE).circleCell g.idx).total)) := by
+      exact (EquivariantCellMap.orbitMap_apply (Y := simplicialPL hE) g₁.val z).symm.trans
+        ((DFunLike.congr_fun
+          ((orbitMap_pushforward_simplicialToSimplicialPL hE _ x).trans hx) z).trans
+          (EquivariantCellMap.orbitMap_apply (Y := simplicialPL hE) g.val z))
+    exact MulAction.mem_orbit_iff.mp (orbitRel_apply.mp (Quotient.exact h))
+  rw [← EquivariantFamily.pushforward_pushforward]
+  refine EquivariantFamily.generator_ext_orbitMap (sigma_mk_prismFace_zero hE g.idx) fun y => ?_
+  -- The cast of `y` along the equality of indices is `y`, since both indices have the same
+  -- cell by definition; `rw` cannot use `inv_prismι₁_base_iso_apply` on the goal, since the
+  -- type of the point depends on the morphism.
+  have hy : inv ((Hom.base (prismι₁ hE)).iso g₁.idx)
+      (cast (congrArg (fun i => ((prism hE).base.cell i : Type))
+        (sigma_mk_prismFace_zero hE g.idx)) y) = y :=
+    (inv_prismι₁_base_iso_apply hE g₁.idx _).trans (cast_eq _ y)
+  obtain ⟨d, hd⟩ := horb y
+  rw [prismFaceGenerator_val_orbitMap_apply, staircaseFace_zero, EquivariantFamily.pushforward_val,
+    EquivariantCellMap.orbitMap_pushforward_apply, hy, ← hd, Prod.map_apply, Prod.smul_fst,
+    Prod.smul_snd, prismι₁_spaceMap_apply, EquivariantCellMap.snd_map_mk_zero, simplicialPL_map]
+  exact orbitRel.Quotient.quotient_smul_eq.symm
+
+end Ends
 
 end SymplecticGeometry.CircleMFSet
 

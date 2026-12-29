@@ -8,9 +8,10 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Plumbed
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Related.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.ModuliSet
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.NodeLocus
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Separated
+import SymplecticGeometry.Analysis.Normed.Group.Pi
 
 /-!
 # Regluing with an extra point off the node locus on the plumbed domain
@@ -33,7 +34,8 @@ lies in the neck of a branch `e` from `v` to `v'` whose node is glued: with
 `a = C.branchCoord Z σ e w` and `u = a 0 / a 1`, it has
 `‖τ e.1‖ < ‖u‖` and `‖u‖ ^ 2 < ‖τ e.1‖`. The point
 `w' = (Z e.rev * !![1, σ e.rev; 0, 1]) *ᵥ ![τ e.1 / u, 1]` of `v'` is then related to `w` by the
-plumbing at the node of `e` (`TreeCurve.regluePlumbingRel_mulVec_vecCons_div`, in
+plumbing at the node of `e` (`TreeCurve.regluePlumbingRel_mulVec_vecCons_div` and
+`TreeCurve.exists_regluePlumbingRel_of_notMem_reglueThickDomain`, in
 `Smooth/Reglue/Related/Basic.lean`). Under separated coordinates one of `w`, `w'` is in the thick
 domain of its component and neither is at a node that stays
 (`TreeCurve.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel`);
@@ -80,8 +82,9 @@ variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
 
 include hy hZ in
 /-- **The regluing with an extra point is off the node locus in the necks.** Let `C` be stable,
-let the matrices `Z e` be invertible and separated: for distinct branches `e ≠ e₂` on one
-component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. Let `y` be homogeneous
+let the matrices `Z e` be invertible and the branch coordinates separated
+(`TreeCurve.BranchCoordsSeparated`): for distinct branches `e ≠ e₂` on one component,
+`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. Let `y` be homogeneous
 coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are
 coordinates of the actual special points of `C` (`hyC`). Then for `((σ, τ), x)` near
 `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, for every component `v` and every `w` in the
@@ -90,9 +93,7 @@ plumbed domain of `(σ, τ)` on `v` but not in its thick domain,
 theorem eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomain
     (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
     (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
-    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-      e ≠ e₂ →
-      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    (hsep : C.BranchCoordsSeparated Z) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (v : C.V) (w : Fin 2 → ℂ), w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v →
         w ∉ C.reglueThickDomain Z p.1.1 p.1.2 v →
@@ -100,32 +101,19 @@ theorem eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomai
   set p₀ : (((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ) :=
     (0, fun j ↦ y (.inr (.inr j)))
   have hτ : ∀ᶠ p in 𝓝 p₀, ∀ f, ‖p.1.2 f‖ < 1 :=
-    eventually_all.2 fun f ↦ Tendsto.eventually_lt_const one_pos <| by
-      simpa [p₀] using
-        ((continuous_apply f).comp (continuous_snd.comp continuous_fst)).norm.tendsto p₀
+    ((continuous_snd.comp continuous_fst).tendsto p₀).eventually
+      (Pi.eventually_forall_norm_lt one_pos)
   have hS := (continuous_fst.tendsto p₀).eventually
     (C.eventually_not_isAtStayingNode_and_mem_reglueThickDomain_of_regluePlumbingRel hdet hsep)
   filter_upwards [hτ, hS, C.eventually_forall_reglueMove_notMem_nodeLocus y hy hZ hC hdet hyC,
     C.eventually_forall_reglueMoveCrossRatios_mem_moduliSet y hy hZ hC hdet hyC]
     with p hτ hS hN hM v w hwP hwT
-  -- `w` fails the thick condition at a branch `e` on `v`, whose node is then glued.
-  obtain ⟨e, he, hlt⟩ : ∃ e : (serreGraph C.data).E, (flagPoint C.data e).1 = v ∧
-      ‖C.branchCoord Z p.1.1 e w 0‖ ^ 2 <
-        ‖p.1.2 e.1‖ * ‖C.branchCoord Z p.1.1 e w 1‖ ^ 2 := by
-    simpa [C.mem_reglueThickDomain_iff] using hwT
-  have hτ₀ : p.1.2 e.1 ≠ 0 := fun h ↦ by
-    rw [h, norm_zero, zero_mul] at hlt
-    nlinarith [norm_nonneg (C.branchCoord Z p.1.1 e w 0)]
-  obtain ⟨w', hr⟩ : ∃ w', C.RegluePlumbingRel Z p.1.1 p.1.2 e w w' :=
-    ⟨_, C.regluePlumbingRel_mulVec_vecCons_div (hτ e.1) (hdet _)
-      (C.mem_regluePlumbedDomain_iff.1 hwP e he hτ₀) hlt⟩
-  have hv : (serreGraph C.data).src e = v := (serreGraph_src e).trans he
+  -- `w` is in the neck of a glued branch `e` on `v`, so related to a point `w'` across its node.
+  obtain ⟨e, w', hv, hτ₀, hr⟩ :=
+    C.exists_regluePlumbingRel_of_notMem_reglueThickDomain hτ hdet hwP hwT
   obtain ⟨hn, hn', hT⟩ := hS v _ e hv rfl hτ₀ w w' hr
   have hw'T := hT.resolve_left hwT
-  -- `w'` is nonzero, since the second coordinate of `w'` in the coordinate of `e.rev` is.
-  have hw' : w' ≠ 0 := by
-    rintro rfl
-    exact (C.regluePlumbingRel_iff.1 hr).2.1 (by simp)
+  have hw' : w' ≠ 0 := C.right_ne_zero_of_regluePlumbingRel hr
   have hz := (C.marking.finite_specialPoints ((serreGraph C.data).tgt e)).infinite_compl.nonempty
   have hτ' : p.1.2 ((serreGraph C.data).rev e).1 ≠ 0 := by rwa [serreGraph_rev_fst]
   have heq := C.reglueMove_eq_of_regluePlumbingRel_of_ne_zero hC (SerreGraph.src_rev _ e)
@@ -135,8 +123,9 @@ theorem eventually_forall_reglueMove_notMem_nodeLocus_of_notMem_reglueThickDomai
 
 include hy hZ in
 /-- **The regluing with an extra point is off the node locus on the plumbed domain.** Let `C` be
-stable, let the matrices `Z e` be invertible and separated: for distinct branches `e ≠ e₂` on one
-component, `b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. Let `y` be homogeneous
+stable, let the matrices `Z e` be invertible and the branch coordinates separated
+(`TreeCurve.BranchCoordsSeparated`): for distinct branches `e ≠ e₂` on one component,
+`b = adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])` has `‖b 1‖ < ‖b 0‖`. Let `y` be homogeneous
 coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero` that are
 coordinates of the actual special points of `C` (`hyC`). Then for `((σ, τ), x)` near
 `((0, 0), x₀)`, where `x₀ j = y (inr (inr j))`, for every component `v` and every `w ≠ 0` in the
@@ -145,9 +134,7 @@ plumbed domain of `(σ, τ)` on `v` that is at no node that stays,
 theorem eventually_forall_reglueMove_notMem_nodeLocus_of_mem_regluePlumbedDomain
     (hC : C.IsStable) (hdet : ∀ e, (Z e).det ≠ 0)
     (hyC : ∀ p, OnePoint.ofHomogeneous (y p) = (C.marking.specialPoint p).2)
-    (hsep : ∀ e e₂ : (serreGraph C.data).E, (flagPoint C.data e).1 = (flagPoint C.data e₂).1 →
-      e ≠ e₂ →
-      ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 1‖ < ‖(adjugate (Z e) *ᵥ (Z e₂ *ᵥ ![0, 1])) 0‖) :
+    (hsep : C.BranchCoordsSeparated Z) :
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
       ∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → w ∈ C.regluePlumbedDomain Z p.1.1 p.1.2 v →
         ¬ C.IsAtStayingNode Z p.1.1 p.1.2 v w →

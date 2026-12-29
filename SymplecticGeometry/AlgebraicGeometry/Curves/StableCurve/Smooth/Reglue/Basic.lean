@@ -238,6 +238,17 @@ theorem continuous_reglueMarks (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → �
   · exact continuous_const
   · exact continuous_apply j
 
+/-- The coordinates `o.elim w (C.reglueMarks y x)`, which give the marks `some l` the
+coordinates `C.reglueMarks y x` and the mark `none` the coordinates `w`, are continuous in
+`(x, w)`. -/
+theorem continuous_elim_reglueMarks (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ) :
+    Continuous fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+      fun o : Option (K ⊕ M) ↦ o.elim p.2 (C.reglueMarks y p.1) := by
+  refine continuous_pi fun o ↦ ?_
+  rcases o with _ | l
+  · exact continuous_snd
+  · exact (continuous_apply l).comp ((C.continuous_reglueMarks y).comp continuous_fst)
+
 /-- **The cross ratios of the marks for regluing**: the cross ratios
 `TreeCurve.branchCrossRatios` of the marks on the components `crossRatioComponent C q`, for the
 moved coordinate matrices `Z e * !![1, σ e; 0, 1]` and the gluing parameters `τ`, the marks having
@@ -746,14 +757,14 @@ theorem smul_mem_reglueThickDomain (c : ℂ) (hw : w ∈ C.reglueThickDomain Z �
   simp only [branchCoord_smul, Pi.smul_apply, smul_eq_mul, norm_mul, mul_pow]
   linarith
 
-/-- In the thick domain, at a branch `e` on `v` where `a 1 ≠ 0`, for
-`a = C.branchCoord Z σ e w`, the point `σ e + u`, `u = a 0 / a 1`, of `w` in
-the coordinate of `e` satisfies `‖τ e.1‖ ≤ ‖u‖ ^ 2`. -/
+/-- In the thick domain, at a branch `e` on `v` where `C.branchCoord Z σ e w 1 ≠ 0`, the point
+`σ e + u`, for the affine coordinate `u = C.branchAffineCoord Z σ e w`, of `w` in the coordinate
+of `e` satisfies `‖τ e.1‖ ≤ ‖u‖ ^ 2`. -/
 theorem norm_le_sq_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v)
     (h₁ : C.branchCoord Z σ e w 1 ≠ 0) :
-    ‖τ e.1‖ ≤ ‖C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1‖ ^ 2 := by
-  rw [norm_div, div_pow, le_div_iff₀ (by positivity)]
+    ‖τ e.1‖ ≤ ‖C.branchAffineCoord Z σ e w‖ ^ 2 := by
+  rw [norm_branchAffineCoord, div_pow, le_div_iff₀ (by positivity)]
   exact hw e he
 
 /-- In the thick domain, at a branch `e` on `v` where `a 0 = 0` and `a 1 ≠ 0` for
@@ -764,19 +775,22 @@ theorem eq_zero_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v)
     (h₀ : C.branchCoord Z σ e w 0 = 0)
     (h₁ : C.branchCoord Z σ e w 1 ≠ 0) : τ e.1 = 0 :=
-  norm_le_zero_iff.1 <| by simpa [h₀] using C.norm_le_sq_of_mem_reglueThickDomain hw he h₁
+  norm_le_zero_iff.1 <| by
+    simpa [(C.branchAffineCoord_eq_zero_iff Z σ e h₁).2 h₀] using
+      C.norm_le_sq_of_mem_reglueThickDomain hw he h₁
 
-/-- In the thick domain, at a branch `e` on `v`, with `a = C.branchCoord Z σ e w`
-and `u = a 0 / a 1`, the gluing parameter `τ e.1 / u` satisfies `‖τ e.1 / u‖ ^ 2 ≤ ‖τ e.1‖`.
-Where `u = 0`, also where `a 1 = 0`, the quotient `τ e.1 / u` is `0`. -/
+/-- In the thick domain, at a branch `e` on `v`, with `u = C.branchAffineCoord Z σ e w`, the
+gluing parameter `τ e.1 / u` satisfies `‖τ e.1 / u‖ ^ 2 ≤ ‖τ e.1‖`. Where `u = 0`, also where
+`C.branchCoord Z σ e w 1 = 0`, the quotient `τ e.1 / u` is `0`. -/
 theorem norm_div_sq_le_of_mem_reglueThickDomain (hw : w ∈ C.reglueThickDomain Z σ τ v)
     {e : (serreGraph C.data).E} (he : (flagPoint C.data e).1 = v) :
-    ‖τ e.1 / (C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1)‖ ^ 2 ≤ ‖τ e.1‖ := by
-  by_cases hu : C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = 0
+    ‖τ e.1 / C.branchAffineCoord Z σ e w‖ ^ 2 ≤ ‖τ e.1‖ := by
+  by_cases hu : C.branchAffineCoord Z σ e w = 0
   · rw [hu, div_zero, norm_zero, sq, zero_mul]
     exact norm_nonneg _
-  have h := C.norm_le_sq_of_mem_reglueThickDomain hw he (div_ne_zero_iff.1 hu).2
-  generalize C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 = u at hu h ⊢
+  have h := C.norm_le_sq_of_mem_reglueThickDomain hw he
+    fun h₁ ↦ hu (C.branchAffineCoord_of_apply_one_eq_zero Z σ e h₁)
+  generalize C.branchAffineCoord Z σ e w = u at hu h ⊢
   rw [norm_div, div_pow, div_le_iff₀ (pow_pos (norm_pos_iff.2 hu) 2), sq]
   exact mul_le_mul_of_nonneg_left h (norm_nonneg _)
 
@@ -968,11 +982,9 @@ omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 `C.reglueMarks y x` and the mark `none` the coordinates `w` is continuous. -/
 theorem continuous_reglueMoveParams :
     Continuous (fun p : ((((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)) × (M → Fin 2 → ℂ)) ×
-        (Fin 2 → ℂ) ↦ (p.1.1, fun o : Option (K ⊕ M) ↦ o.elim p.2 (C.reglueMarks y p.1.2))) := by
-  refine continuous_fst.fst.prodMk (continuous_pi fun o ↦ ?_)
-  rcases o with _ | l
-  · exact continuous_snd
-  · exact (continuous_apply l).comp ((C.continuous_reglueMarks y).comp continuous_fst.snd)
+        (Fin 2 → ℂ) ↦ (p.1.1, fun o : Option (K ⊕ M) ↦ o.elim p.2 (C.reglueMarks y p.1.2))) :=
+  continuous_fst.fst.prodMk
+    ((C.continuous_elim_reglueMarks y).comp (continuous_fst.snd.prodMk continuous_snd))
 
 omit [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M] in
 /-- The map of `TreeCurve.continuous_reglueMoveParams` tends to `((0, 0), m₀)` at

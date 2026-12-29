@@ -163,7 +163,7 @@ be well typed.
 Tau Ceti's `ContinuousMap.mapsToRestrict` is the same map, but its body is not exposed, so the
 library keeps this one: the definition of
 `TauCeti.LocalCoefficientSystem.flatSectionsRestrictMap` composes morphisms whose types agree
-only by unfolding the restriction, and the lemmas about `TopCat.restrictOfSubsetPreimage` hold by
+only by unfolding the restriction, and the lemmas about `TopCat.restrictMapsTo` hold by
 `rfl` through it. -/
 @[expose] def restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) :
     C(s, t) :=

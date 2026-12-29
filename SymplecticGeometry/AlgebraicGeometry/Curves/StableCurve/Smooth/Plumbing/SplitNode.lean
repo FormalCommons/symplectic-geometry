@@ -63,8 +63,8 @@ branch matrix of `e` carries the vectors on `v'` to nonzero multiples of those o
 (`TreeCurve.exists_mulVec_markVector_markAt_eq_smul`). Two cases follow. Any `w'` on `v'` may be
 moved to its image under the branch matrix of `e` on `v`
 (`TreeCurve.branchCrossRatios_markAt_eq_branchMatrix_mulVec`). And `w` on `v` and `w'` on `v'`
-may be points that the plumbing at the node of `e` identifies: for `a = adjugate (Ẑ e) *ᵥ w` and
-`a' = adjugate (Ẑ e.rev) *ᵥ w'`, we have `a 1 ≠ 0`, `a' 1 ≠ 0` and
+may be points that the plumbing at the node of `e` identifies: for `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'`, we have `a 1 ≠ 0`, `a' 1 ≠ 0` and
 `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1` (`TreeCurve.branchCrossRatios_markAt_eq_of_branch`), since
 then the branch matrix of `e` sends `w'` to a nonzero multiple of `w`
 (`TreeCurve.exists_branchMatrix_mulVec_eq_smul`).
@@ -608,13 +608,12 @@ theorem branchCrossRatios_markAt_eq_of_branch {C : TreeCurve L} {e : (serreGraph
     (hZ : (Z e).det ≠ 0) (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0)
     (h1 : C.branchCoord Z σ e w 1 ≠ 0)
     (h1' : C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0)
-    (h : C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
-      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
-        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1)
+    (h : C.branchAffineCoord Z σ e w *
+      C.branchAffineCoord Z σ ((serreGraph C.data).rev e) w' = τ e.1)
     (m : L → Fin 2 → ℂ) :
     (C.markAt v z hz).branchCrossRatios Z σ τ (fun o ↦ o.elim w m) =
       (C.markAt v' z' hz').branchCrossRatios Z σ τ (fun o ↦ o.elim w' m) := by
-  simp only [branchCoord_def] at h1 h1' h
+  simp only [branchAffineCoord_def, branchCoord_def] at h1 h1' h
   obtain ⟨c, hc, hcw⟩ := C.exists_branchMatrix_mulVec_eq_smul (fun e ↦ Z e * !![1, σ e; 0, 1])
     hτ ((det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ) h1 h1' h
   exact branchCrossRatios_markAt_eq_of_mulVec_eq_smul hv hv' hz hz' Z σ τ hτ hZ hZ' hc hcw m
