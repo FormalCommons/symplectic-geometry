@@ -183,9 +183,10 @@ private theorem stalkLocalHomologyIso_boundarySliceOrientationSheafMap_of_degree
   set K' := (e.zeroSliceProdChart he.mem_iff_fst_eq_zero) '' (closedBall 0 r ×ˢ K)
   have hxK : (h.boundarySliceHomeomorph x : C) ∈ K := mem_of_mem_nhds hKx
   have hxe : ((h.boundarySliceHomeomorph x : C) : T) ∈ e.source :=
-    he.coe_mem_source_of_prod_subset hDK (mem_closedBall_self hr.le) hxK
+    e.coe_mem_source_of_prod_subset_zeroSliceProdChart_source _ hDK (mem_closedBall_self hr.le) hxK
   have hK'x : K' ∈ 𝓝 ((x : (f.halfSpaceModelWithCorners hf).boundary T) : T) := by
-    have := he.image_mem_nhds_zeroSliceProdChart hxe (closedBall_mem_nhds 0 hr) hKx
+    have := e.image_mem_nhds_zeroSliceProdChart he.mem_iff_fst_eq_zero hxe
+        (closedBall_mem_nhds 0 hr) hKx
     rwa [h.coe_coe_boundarySliceHomeomorph_apply] at this
   -- The degrees: `dim ker f = n`, `dim F + dim E' = n + 1` and `dim F + dim ker f' = n`.
   have hq : finrank ℝ (LinearMap.ker (f' : E' →ₗ[ℝ] ℝ)) + 1 = finrank ℝ E' :=
