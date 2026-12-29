@@ -49,8 +49,7 @@ product of equivariant chains `SymplecticGeometry.CircleMFSet.intChainsCross w` 
 each tridegree, with no homotopy, after these associators and the associator of tensor products,
 up to the sign `(-1) ^ (r + 1)`; over a commutative ring `R` the same holds for
 `SymplecticGeometry.CircleMFSet.chainsCross w` by base change, through
-`SymplecticGeometry.MFSet.Family.comp_rTensor_eq_of_intChains` with the sign put into the last
-product. These proofs follow those of
+`SymplecticGeometry.MFSet.Family.comp_rTensor_eq_smul_of_intChains`. These proofs follow those of
 `SymplecticGeometry.CircleMFSet.intChainsCrossMFSet_assoc` and
 `SymplecticGeometry.CircleMFSet.chainsCrossMFSet_assoc` in
 `CircleMFSet/Chains/ProdMFSet/Assoc.lean`.
@@ -295,14 +294,12 @@ theorem chainsCross_assoc (w : PLCell.circle.orientation ⊤) {p q r m k n : ℕ
             ((Nat.add_assoc p k 1).symm.trans (congrArg (· + 1) hn')) ∘ₗ
           (chainsCross Y' Y'' X' X'' R w q r k hk).lTensor ((Y.chains X R).X p) ∘ₗ
             (TensorProduct.assoc R _ _ _).toLinearMap := by
-  -- The sign is moved into the last product, which is then the base change of
-  -- `(-1) ^ (r + 1) • intChainsCross …` over `ℤ`.
-  rw [← LinearMap.smul_comp]
-  refine MFSet.Family.comp_rTensor_eq_of_intChains (chainsCross_tmul_tmul w hm)
+  -- The sign is an integer acting on `R`-linear maps; read it in `R`.
+  rw [← Int.cast_smul_eq_zsmul R]
+  exact MFSet.Family.comp_rTensor_eq_smul_of_intChains (chainsCross_tmul_tmul w hm)
     (chainsCross_tmul_tmul w _) (chainsPushforward_f_apply _ _)
-    (MFSet.Family.chainsMap_f_apply _ _) (chainsCross_tmul_tmul w hk) (fun t s a y => ?_)
-    ((intChainsCross_assoc w hm hn hk hn').trans (LinearMap.smul_comp _ _ _).symm)
-  rw [LinearMap.smul_apply, chainsCross_tmul_tmul, LinearMap.smul_apply, TensorProduct.tmul_smul]
+    (MFSet.Family.chainsMap_f_apply _ _) (chainsCross_tmul_tmul w hk) (chainsCross_tmul_tmul w _)
+    (intChainsCross_assoc w hm hn hk hn')
 
 end Ring
 
