@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSh
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarNeighbourhood
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.RelativeClass
 import SymplecticGeometry.Algebra.Category.ModuleCat.Stalk
+import SymplecticGeometry.Topology.Sheaves.Pullback.Basic
 import SymplecticGeometry.Topology.Sheaves.Pullback.Ihom
 import SymplecticGeometry.Topology.Sheaves.Stalks
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.ZeroSlice
@@ -56,6 +57,13 @@ in the namespace `SymplecticGeometry.IsNormalSliceChart`.
 * `IsNormalCoordinate.sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap` (in the
   namespace `SymplecticGeometry`): the slice isomorphism followed by the boundary map of `C` is
   `(-1) ^ dim F` times the boundary map of `T` carried to `∂C`.
+* `pullback_map_sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryIso_hom` (in the
+  namespace `SymplecticGeometry.IsNormalCoordinate`): the same comparison for the morphisms of
+  sheaves on `∂C` that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction` between `j^*` and
+  `j_*` attaches to them, where `j : ∂C → C` is the inclusion: the inverse image along `j` of the
+  slice isomorphism, followed by `orientationSheafBoundaryIso` of `C`, is `(-1) ^ dim F` times the
+  adjoint of `boundarySliceOrientationSheafMap`. It follows from the first by the naturality of the
+  adjunction and the additivity of the inverse image (`TopCat.Sheaf.additive_pullback`).
 
 ## References
 
@@ -283,6 +291,31 @@ theorem sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap
           (orientationSheaf k T (f.halfSpaceModelWithCorners hf)) zC).inv)
     (V := ⊤) trivial
   exact stalkFunctor_map_apply_eq_of_comp_germ_eq k hn hn' h x hzU t s ht
+
+/-- **The slice sign theorem in inverse-image form.** Let `T` and the slice `C` cut out by the
+normal coordinate `ν : T → F` be charted on half-spaces, with `T` of dimension `n + 1` and `C` of
+dimension `n' + 1`, and let `j : ∂C → C` be the inclusion. Then the inverse image along `j` of
+the slice isomorphism `sliceOrientationSheafIso`, followed by `orientationSheafBoundaryIso` of
+`C`, is `(-1) ^ dim F` times the morphism of sheaves on `∂C` that the adjunction between `j^*`
+and `j_*` attaches to `boundarySliceOrientationSheafMap`. -/
+theorem pullback_map_sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryIso_hom
+    (hn : finrank ℝ E = n + 1) (hn' : finrank ℝ E' = n' + 1)
+    (h : IsNormalCoordinate (f.halfSpaceModelWithCorners hf) (f'.halfSpaceModelWithCorners hf')
+      ν C) :
+    letI := h.chartedSpace
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom
+        (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).map
+        (h.sliceOrientationSheafIso k).hom ≫
+      (orientationSheafBoundaryIso k C hf' hn').hom =
+      ((-1 : ℤ) ^ finrank ℝ F) •
+        ((TopCat.Sheaf.pullbackPushforwardAdjunction (ModuleCat.{w} k) (TopCat.ofHom
+          (ContinuousMap.subtypeVal ((f'.halfSpaceModelWithCorners hf').boundary C)))).homEquiv
+            _ _).symm (boundarySliceOrientationSheafMap k hf hn h) := by
+  let := h.chartedSpace
+  rw [orientationSheafBoundaryIso_hom, ← Adjunction.homEquiv_naturality_left_symm,
+    sliceOrientationSheafIso_hom_comp_orientationSheafBoundaryMap k hn hn' h,
+    Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, Functor.map_zsmul,
+    Preadditive.zsmul_comp]
 
 end IsNormalCoordinate
 
