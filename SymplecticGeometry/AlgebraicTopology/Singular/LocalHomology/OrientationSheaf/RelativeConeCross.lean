@@ -475,6 +475,7 @@ private lemma smul_localHomologyMulCross_orientationCycle_apply {X : Type w} [To
   rw [one_smul, ← baseChangeOrientationModuleEquivSelf_smul_map_one_tmul F k
     (baseChangeOrientationModuleLocalHomologyEquiv k F) l, ← TensorProduct.smul_tmul',
     LinearMap.map_smul, localHomologyLinearCrossProd_def]
+  -- the two sides differ only in writing the coefficients `ModuleCat.of k k` as `𝟙_ (ModuleCat k)`
   rfl
 
 /-- The cross product of local homology with the class of `SymplecticGeometry.orientationCycle`,
