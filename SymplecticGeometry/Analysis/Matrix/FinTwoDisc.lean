@@ -188,7 +188,6 @@ theorem Matrix.lt_norm_adjugate_mul_mulVec_of_det_ne_zero {K : Type*} [NormedFie
   obtain ⟨u, hu, h0⟩ := A.exists_det_of_mulVec_eq_zero_of_norm_le hρ (not_lt.1 h)
   exact hp u ((norm_le_norm_add_norm_sub' u σ).trans (by linarith)) h0
 
-
 open Matrix in
 /-- **The affine coordinate of a point of the line of `A *ᵥ ![u, 1]`.** For an invertible
 `A` and `p ≠ 0`, with `a = adjugate (A * !![1, σ; 0, 1]) *ᵥ p`, the vector `p` is dependent on
