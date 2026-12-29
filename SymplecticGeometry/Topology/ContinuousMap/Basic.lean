@@ -40,6 +40,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   and no other point, to `y`.
 * `ContinuousMap.restrictMapsTo`: a continuous map `f` that maps `s` into `t`, restricted to a
   continuous map `C(s, t)` whose value at `x` is `f x` by definition, with
+  `ContinuousMap.mk_restrict_eq_restrictMapsTo`: it is the map built by hand from
+  `Set.MapsTo.restrict`;
   `ContinuousMap.subtypeVal_comp_restrictMapsTo`: followed by the inclusion of `t`, it is the
   inclusion of `s` followed by `f`; and `ContinuousMap.isEmbedding_restrictMapsTo`: the restriction
   of an embedding is an embedding. For `f` a homeomorphism and `s` the whole preimage of
@@ -58,8 +60,9 @@ function into `↥V`, by `SetLike.coe_sort_coe`, and leaves the `FunLike` instan
 inclusion given by `V ≤ U` does not match the hypothesis `↑V ⊆ ↑U` up to reducible unfolding.
 `ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le` therefore leave
 the types of the coercion out of the simp index, and the latter takes `V ≤ U`. For the same
-reason, `ContinuousMap.mk_val_eq_subtypeVal` leaves its source type `↥s` out of the simp index:
-when `s` is the coercion of an open set `U`, `simp` rewrites that type to `↥U` first. Mathlib's
+reason, `ContinuousMap.mk_val_eq_subtypeVal` leaves its source type `↥s` out of the simp index,
+and `ContinuousMap.mk_restrict_eq_restrictMapsTo` its source and target types: when `s` is the
+coercion of an open set `U`, `simp` rewrites that type to `↥U` first. Mathlib's
 simps lemma `ContinuousMap.subtypeVal_apply` has the same problem, so it does not fire on what
 `ContinuousMap.mk_val_eq_subtypeVal` gives at a point; `ContinuousMap.subtypeVal_apply_coe`
 states it with the types of the coercion out of the simp index.
@@ -169,6 +172,15 @@ theorem coe_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.Ma
 @[simp]
 theorem coe_restrictMapsTo_apply (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t)
     (x : s) : (f.restrictMapsTo h x : β) = f x :=
+  (rfl)
+
+/-- A continuous map built by hand from `Set.MapsTo.restrict` is the restriction `restrictMapsTo`.
+This rewrites statements, such as Tau Ceti's, that use the first form into the second. -/
+@[simp]
+theorem mk_restrict_eq_restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β}
+    (h : Set.MapsTo f s t) :
+    (ContinuousMap.mk (X := no_index _) (Y := no_index _) (h.restrict f s t)
+      (f.continuous.restrict h) : C(s, t)) = f.restrictMapsTo h :=
   (rfl)
 
 /-- The restriction of `f` from `s` to `t`, followed by the inclusion of `t`, is the inclusion
