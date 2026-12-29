@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.Cross
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Data.Fin.Tuple.Injective
@@ -283,10 +284,7 @@ theorem subsingleton_setOf_pointToward_eq_iff [Fintype L] (hC : C.IsStable) (v :
     -- The projection of `x` onto `v` is the flag point of a branch `e` out of `v`.
     have hz : (⟨v, C.pointTowardPoint v x⟩ : Σ _ : C.V, OnePoint ℂ) ∈ flagPointSet C.data :=
       not_not.1 fun hz ↦ hne _ hz (eq_mk_of_pointTowardPoint_eq hz rfl)
-    rw [flagPointSet_eq_range] at hz
-    obtain ⟨e, he⟩ := hz
-    have hes : (serreGraph C.data).src e = v := (serreGraph_src e).trans (congrArg Sigma.fst he)
-    replace he : (flagPoint C.data e).2 = C.pointTowardPoint v x := congrArg Sigma.snd he
+    obtain ⟨e, hes, he⟩ := mk_mem_flagPointSet_iff.1 hz
     -- Two distinct marks lie beyond `e`.
     obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC e
     rw [hes] at hi hj
