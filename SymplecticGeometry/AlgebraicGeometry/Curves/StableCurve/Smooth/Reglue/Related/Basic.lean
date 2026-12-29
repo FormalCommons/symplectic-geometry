@@ -231,16 +231,12 @@ theorem regluePlumbingRel_iff_of_eq_zero
   refine ⟨fun hr ↦ ⟨C.ne_zero_and_det_eq_zero_of_regluePlumbingRel hr hτ,
     C.ne_zero_and_det_eq_zero_of_regluePlumbingRel (C.regluePlumbingRel_rev_iff.2 hr) hτ'⟩, ?_⟩
   rintro ⟨⟨hw, hd⟩, hw', hd'⟩
-  -- At each end the first coordinate vanishes, and the coordinates are nonzero.
-  have key : ∀ (f : (serreGraph C.data).E) (u : Fin 2 → ℂ), (Z f).det ≠ 0 → u ≠ 0 →
-      (Matrix.of ![Z f *ᵥ ![σ f, 1], u]).det = 0 →
-      C.branchCoord Z σ f u 1 ≠ 0 ∧ C.branchAffineCoord Z σ f u = 0 := fun f u hf hu hdu ↦ by
-    have h0 := (C.branchCoord_apply_zero_eq_zero_iff Z σ f u).2 hdu
-    have h1 : C.branchCoord Z σ f u 1 ≠ 0 := fun h1 ↦
-      C.branchCoord_ne_zero Z σ f hf hu (funext fun i ↦ by fin_cases i <;> assumption)
-    exact ⟨h1, (C.branchAffineCoord_eq_zero_iff Z σ f h1).2 h0⟩
-  obtain ⟨h1, hu⟩ := key e w hZ hw hd
-  obtain ⟨h1', hu'⟩ := key _ w' hZ' hw' hd'
+  have h1 := C.branchCoord_apply_one_ne_zero_of_det_eq_zero Z σ e hZ hw hd
+  have h1' := C.branchCoord_apply_one_ne_zero_of_det_eq_zero Z σ _ hZ' hw' hd'
+  have hu := (C.branchAffineCoord_eq_zero_iff' Z σ e).2
+    (.inl ((C.branchCoord_apply_zero_eq_zero_iff Z σ e w).2 hd))
+  have hu' := (C.branchAffineCoord_eq_zero_iff' Z σ _).2
+    (.inl ((C.branchCoord_apply_zero_eq_zero_iff Z σ _ w').2 hd'))
   refine C.regluePlumbingRel_iff.2 ⟨h1, h1', ?_, ?_, ?_, fun _ ↦ ⟨hu, hu'⟩⟩
   · rw [hu, norm_zero]
     exact one_pos

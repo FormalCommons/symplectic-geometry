@@ -196,6 +196,16 @@ theorem branchCoord_ne_zero [NoZeroDivisors R] {w : Fin 2 → R} (hZ : (Z e).det
   rw [branchCoord_def]
   exact adjugate_mulVec_ne_zero ((det_mul_fin_two_of_one_zero_one _ _).trans_ne hZ) hw
 
+/-- Over a ring without zero divisors, where `Z e` is invertible, a nonzero vector `w` whose
+determinant with `Z e *ᵥ ![σ e, 1]` vanishes has nonzero second coordinate at `e`: its first
+coordinate vanishes, and its coordinates do not all vanish. -/
+theorem branchCoord_apply_one_ne_zero_of_det_eq_zero [NoZeroDivisors R] {w : Fin 2 → R}
+    (hZ : (Z e).det ≠ 0) (hw : w ≠ 0) (hd : (of ![Z e *ᵥ ![σ e, 1], w]).det = 0) :
+    C.branchCoord Z σ e w 1 ≠ 0 := fun h1 ↦
+  C.branchCoord_ne_zero Z σ e hZ hw <| funext fun i ↦ by
+    fin_cases i
+    exacts [(C.branchCoord_apply_zero_eq_zero_iff Z σ e w).2 hd, h1]
+
 /-- The coordinates at a branch are continuous in the node positions and in `w`. -/
 @[fun_prop]
 theorem continuous_branchCoord [TopologicalSpace R] [IsTopologicalRing R] {X : Type*}
