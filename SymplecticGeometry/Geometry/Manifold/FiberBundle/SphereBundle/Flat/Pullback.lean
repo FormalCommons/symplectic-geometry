@@ -12,6 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.FiberBundle.SphereBundle.Vertical
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Orthogonal
 import TauCeti.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Topology.VectorBundle.Pullback
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 
 /-!
 # The pull-back of the flat sphere bundle to a surface
@@ -259,23 +260,13 @@ theorem lift_unitSection (x : S) :
   rw [val_unitSection, sectionPullback_apply]
   rfl
 
-/-- The pulled-back section `sectionPullback f s` of `f *ᵖ flatVectorBundleCore.Fiber` is
-smooth. -/
-private theorem contMDiff_flatSectionS_comp :
-    ContMDiff (𝓡 2) ((𝓡 2).prod 𝓘(ℝ, EuclideanSpace ℝ (Fin 3))) ∞
-      fun x ↦ TotalSpace.mk' (EuclideanSpace ℝ (Fin 3))
-        (E := (f : S → torus) *ᵖ flatVectorBundleCore.Fiber) x
-        (sectionPullback (f : S → torus) flatSectionS x) :=
-  (Bundle.Pullback.contMDiff_mk_iff f f.contMDiff).2 (by
-    simpa only [sectionPullback_apply, Function.comp_def] using
-      contMDiff_flatSectionS.comp f.contMDiff)
-
 /-- `f^*ŝ` is a smooth section of the pull-back of the flat sphere bundle. -/
 theorem contMDiff_unitSection :
     ContMDiff (𝓡 2)
       𝓘(ℝ, Fin (finrank ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 3)) - 1) → ℝ) ∞
       (unitSection f) :=
-  UnitVectors.contMDiff_normalizedSection le_rfl (contMDiff_flatSectionS_comp f) _
+  UnitVectors.contMDiff_normalizedSection le_rfl
+    (Bundle.Pullback.contMDiff_sectionPullback f f.contMDiff contMDiff_flatSectionS) _
 
 /-- The fibre of `f *ᵖ ŝ^⊥` over `x`, the plane `ŝ^⊥` over `f x`, is the orthogonal complement of
 `ŝ (f x)` in the fibre of `f *ᵖ flatVectorBundleCore.Fiber` over `x`: the identity on vectors. -/
