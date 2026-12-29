@@ -43,11 +43,15 @@ member of the system, as that of Tau Ceti's
 `TauCeti.CategoryTheory.toCechHypercohomology_app_comp_cechHypercohomologyShiftIso_hom` does, and
 combines `TauCeti.CategoryTheory.cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom` with
 Tau Ceti's
-`homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom`.
+`homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom`, through
+`TauCeti.CategoryTheory.homologyCechTotalComplexIsoOfIsZero_hom`, which writes Tau Ceti's
+fixed-family comparison `TauCeti.CategoryTheory.homologyCechTotalComplexIsoOfIsZero` as the
+composite of its three identifications.
 Tau Ceti does not expose the bodies of
-`TauCeti.CategoryTheory.extendedCechRowIso` and
-`TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero`, so this file imports their modules with
-`import all`.
+`TauCeti.CategoryTheory.extendedCechRowIso`,
+`TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero` and
+`TauCeti.CategoryTheory.homologyCechTotalComplexIsoOfIsZero`, so this file imports their modules
+with `import all`.
 
 ## References
 
@@ -179,6 +183,19 @@ lemma cechHypercohomologyIsoOfIsZero_hom_naturality :
   exact (congrArg (_ ≫ ·) ((cechCohomologyι E hE m j).naturality _)).trans
     (Category.assoc _ _ _).symm
 
+/-- The fixed-family comparison `homologyCechTotalComplexIsoOfIsZero` is the map induced on
+cohomology by `cechTotalComplexIsoOfIsZero`, followed by the identifications of the cohomology of
+a shifted complex and of an extended complex. -/
+@[reassoc]
+lemma homologyCechTotalComplexIsoOfIsZero_hom {ι : Type w} (U : ι → C) :
+    (homologyCechTotalComplexIsoOfIsZero P k hP n m h U).hom =
+      HomologicalComplex.homologyMap (cechTotalComplexIsoOfIsZero U P k hP).hom n ≫
+        ((HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso (-k) n m
+          (by omega)).hom.app _ ≫
+        (HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingUpNat (j := m) rfl).hom := by
+  simp only [homologyCechTotalComplexIsoOfIsZero, Iso.trans_hom, Functor.mapIso_hom,
+    Iso.app_hom, HomologicalComplex.homologyFunctor_map]
+
 /-- **`cechHypercohomologyIsoOfIsZero` on a family refined by the system.** Let `P` be a presheaf
 of complexes whose values vanish outside the degree `k`, and let `U` be a family refined by a
 member of the directed system `E`. On the cohomology in degree `n = k + m` of the total Čech
@@ -199,19 +216,12 @@ lemma toCechHypercohomology_app_comp_cechHypercohomologyIsoOfIsZero_hom [IsDirec
         (toCechCohomology A E hE m U hU).app
           (P ⋙ HomologicalComplex.eval A (ComplexShape.up ℤ) k) := by
   obtain ⟨j, ⟨φ⟩⟩ := hU
-  -- the composite of the three identifications is `homologyCechTotalComplexIsoOfIsZero`
-  have e {κ : Type w} (V : κ → C) :
-      HomologicalComplex.homologyMap (cechTotalComplexIsoOfIsZero V P k hP).hom n ≫
-        ((HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso (-k) n m
-          (by omega)).hom.app _ ≫
-        (HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingUpNat (j := m) rfl).hom =
-      (homologyCechTotalComplexIsoOfIsZero P k hP n m h V).hom := by
-    simp only [homologyCechTotalComplexIsoOfIsZero, Iso.trans_hom, Functor.mapIso_hom,
-      Iso.app_hom, HomologicalComplex.homologyFunctor_map]
   rw [← homologyMap_cechTotalComplexMap_comp_toCechHypercohomology_app A E hE n φ ⟨j, ⟨𝟙 _⟩⟩,
     toCechHypercohomology_self, Category.assoc,
     cechHypercohomologyι_app_cechHypercohomologyIsoOfIsZero_hom,
-    ← toCechCohomology_self A E hE m j ⟨j, ⟨𝟙 _⟩⟩, reassoc_of% e, reassoc_of% e,
+    ← toCechCohomology_self A E hE m j ⟨j, ⟨𝟙 _⟩⟩,
+    ← homologyCechTotalComplexIsoOfIsZero_hom_assoc (h := h),
+    ← homologyCechTotalComplexIsoOfIsZero_hom_assoc (h := h),
     homologyMap_cechTotalComplexMap_comp_homologyCechTotalComplexIsoOfIsZero_hom_assoc,
     homologyMap_cechComplexMap_comp_toCechCohomology_app]
 

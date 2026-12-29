@@ -25,8 +25,8 @@ finite union of compact sets each inside one member of `U`, Tau Ceti's finite gl
 `CategoryTheory.Functor.existsUnique_forall_map_eq_of_finset`) shows that an element of `G(K)` is
 the same as a family of elements of `G(L)`, for the compact sets `L ⊆ K` lying in a single member
 of `U`, compatible under restriction (`TopCat.KPresheaf.eq_of_forall_map_eq_of_subset_iUnion` and
-`TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`). These two statements and their
-proofs adapt Tau Ceti's `TopCat.KPresheaf.IsKSheaf.eq_of_forall_map_eq_types` and
+`TopCat.KPresheaf.existsUnique_forall_map_eq_of_subset_iUnion`). These two statements adapt
+Tau Ceti's `TopCat.KPresheaf.IsKSheaf.eq_of_forall_map_eq_types` and
 `TopCat.KPresheaf.IsKSheaf.existsUnique_forall_map_eq_types`
 (`TauCeti/Topology/Sheaves/KSheaf/ToPresheaf.lean`), which assume all three K-sheaf axioms; here
 only the first two are assumed, and the family is given only on the compact subsets of `K`.
