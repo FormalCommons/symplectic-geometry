@@ -750,6 +750,21 @@ def intChainsPrism (n : ℕ) :
         MFSet.Family.intChainsLof (prismSimplexGenerator hE g j) (stdSimplexOrientation ⊤)) ∘ₗ
       (stdSimplexOrientationEquiv (⊤ : (simplex.{0} g.idx.1.down).Idx)).symm.toLinearMap
 
+open scoped Classical in
+/-- `CircleMFSet.intChainsPrism` unfolded: on the summand of each generator `g`, the coordinate on
+the standard generator followed by the map to the multiples of the alternating sum of the standard
+generators over the staircase simplices. -/
+theorem intChainsPrism_def (n : ℕ) :
+    intChainsPrism hE X n =
+      DirectSum.toModule ℤ (((simplicialPL hE).equivariantFamily X).Generator n)
+        (((prism hE).equivariantFamily X).intChains (n + 1))
+        (M := fun g => ((simplicialPL hE).base.cell g.idx).orientation ⊤) fun g =>
+        LinearMap.toSpanSingleton ℤ _ (∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
+            MFSet.Family.intChainsLof (prismSimplexGenerator hE g j)
+              (stdSimplexOrientation ⊤)) ∘ₗ
+          (stdSimplexOrientationEquiv (⊤ : (simplex.{0} g.idx.1.down).Idx)).symm.toLinearMap :=
+  (rfl)
+
 /-- The prism operator over `ℤ` on the summand of a generator `g`: it sends `z` to the
 coefficient of `z` on the standard generator times the alternating sum of the standard generators
 in the summands of the generators over the staircase simplices over `g`. -/
@@ -761,8 +776,8 @@ theorem intChainsPrism_intChainsLof {n : ℕ}
         ∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
           MFSet.Family.intChainsLof (prismSimplexGenerator hE g j) (stdSimplexOrientation ⊤) := by
   classical
-  rw [intChainsPrism, MFSet.Family.intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap, LinearMap.toSpanSingleton_apply]
+  rw [intChainsPrism_def, MFSet.Family.intChainsLof_def, DirectSum.toModule_lof,
+    LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.toSpanSingleton_apply]
 
 /-- **The prism operator over `ℤ` on a generator**: the standard generator in the summand of a
 generator `g` of degree `n` goes to the alternating sum, over `j`, of the standard generators in
@@ -796,11 +811,18 @@ theorem chainsPrism_def (n : ℕ) :
 summand of a generator `g` of degree `n` goes to the alternating sum, over `j`, of `r` times the
 standard generators in the summands of the generators over the staircase simplices,
 `prismSimplexGenerator hE g j`, with the sign `(-1) ^ j` of the prism operator of singular
-homology [Hatcher2002, §2.1, proof of Theorem 2.10]. -/
+homology [Hatcher2002, §2.1, proof of Theorem 2.10].
+
+The coercion of the linear map is written out with the domain and codomain `R ⊗[ℤ]` the chains
+over `ℤ`: `simp` reduces the domain and codomain of the morphism to them before it looks for
+lemmas, and does not find one stated over the unreduced ones. -/
 @[simp]
 theorem chainsPrism_chainsLof_tmul {n : ℕ}
     (g : ((simplicialPL hE).equivariantFamily X).Generator n) (r : R) :
-    (chainsPrism hE X R n).hom (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
+    @DFunLike.coe
+        (R ⊗[ℤ] ((simplicialPL hE).equivariantFamily X).intChains n →ₗ[R]
+          R ⊗[ℤ] ((prism hE).equivariantFamily X).intChains (n + 1)) _ _ _
+        (chainsPrism hE X R n).hom (MFSet.Family.chainsLof R g (r ⊗ₜ stdSimplexOrientation ⊤)) =
       ∑ j : Fin (g.idx.1.down + 1), (-1 : ℤ) ^ (j : ℕ) •
         MFSet.Family.chainsLof R (prismSimplexGenerator hE g j) (r ⊗ₜ stdSimplexOrientation ⊤) := by
   rw [chainsPrism_def, ModuleCat.hom_ofHom, MFSet.Family.chainsLof_tmul,
