@@ -64,11 +64,8 @@ theorem coe_unstableSetBoxChartEquiv_symm_apply (hp : p ∈ q.source) (hp0 : q p
     ((unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hz hzρ hPz).symm v : E) =
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q z).inverse
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q p (v : TangentSpace 𝓘(ℝ, E) p)) := by
-  have h := mfderiv_unstableSetBoxChartEquiv_apply g hf hn hq hρq hU hp hp0 hz hzρ hPz
-    ((unstableSetBoxChartEquiv g hf hn hq hρq hU hp hp0 hz hzρ hPz).symm v)
-  rw [LinearEquiv.apply_symm_apply] at h
-  exact ((TauCeti.isInvertible_mfderiv_chart (IsManifold.maximalAtlas_subset_of_le
-    (by exact_mod_cast hn) hq) hz).inverse_apply_self _).symm.trans (congrArg _ h.symm)
+  rw [unstableSetBoxChartEquiv_def, LinearEquiv.symm_trans_apply, LinearEquiv.symm_symm,
+    coe_unstableSetChartKerEquiv_symm_apply, coe_unstableTangentChartKerEquiv_apply]
 
 include hn hq in
 /-- **The box-chart isomorphisms vary continuously.** Let `q` be a chart of the maximal `C^n`
