@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Subdivide
 
@@ -78,6 +79,8 @@ In particular the cross ratios of the old marks do not change.
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_false`,
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some`: the projections
   onto the new sphere.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_ne_pointToward_bubbleNode_none_some`: for a
+  stable `C`, two old marks project onto the new sphere at `0` and two at `∞`.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_bubbleNode_trans_some`: inserting the new
   sphere keeps the cross ratios of the old marks.
 
@@ -1016,6 +1019,24 @@ theorem pointToward_bubbleNode_none_some_eq_zero_or_eq_infty (j : L) :
   rw [pointToward_bubbleNode_none_some]
   split_ifs
   exacts [Or.inl rfl, Or.inr rfl]
+
+/-- **On a stable tree, each side of a node holds two marks.** If `C` is stable, two distinct old
+marks of `C.bubbleNode f` project onto the new sphere at `0`, and two distinct old marks project
+onto it at `∞`. -/
+theorem exists_ne_pointToward_bubbleNode_none_some [Fintype L] (hC : C.IsStable) :
+    (∃ i j, i ≠ j ∧ (C.bubbleNode f).pointToward none (some i) = ((0 : ℂ) : OnePoint ℂ) ∧
+        (C.bubbleNode f).pointToward none (some j) = ((0 : ℂ) : OnePoint ℂ)) ∧
+      ∃ i j, i ≠ j ∧ (C.bubbleNode f).pointToward none (some i) = OnePoint.infty ∧
+        (C.bubbleNode f).pointToward none (some j) = OnePoint.infty := by
+  constructor
+  · obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, true)
+    rw [serreGraph_src_true] at hi hj
+    exact ⟨i, j, hij, pointToward_bubbleNode_none_some_of_crosses_true hi,
+      pointToward_bubbleNode_none_some_of_crosses_true hj⟩
+  · obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, false)
+    rw [serreGraph_src_false] at hi hj
+    exact ⟨i, j, hij, pointToward_bubbleNode_none_some_of_crosses_false hi,
+      pointToward_bubbleNode_none_some_of_crosses_false hj⟩
 
 /-- **On the new sphere, the new mark projects apart from every old mark**: at `1`, while the old
 marks project at `0` or `∞`. -/

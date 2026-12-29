@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.Branch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.BubbleNode
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plumbing.GluedNode
@@ -42,6 +43,12 @@ node is stable, `TreeCurve.eventually_branchCrossRatios_mem_moduliSet` applies t
 parameters depend continuously on `((σ, τ), x)` and are `((0, 0), m₀)` at the base point
 (`TreeCurve.tendsto_reglueBubbleParams`).
 
+Both nodes of the new sphere then have the gluing parameter `τ e.1 = 0`, so these cross ratios lie
+in the node locus of the universal curve
+(`TreeCurve.branchCrossRatios_bubbleNode_mem_nodeLocus`). Hence near `((0, 0), x₀)` the regluing
+at every point at a node that stays lies in the node locus, with one neighbourhood for all such
+points (`TreeCurve.eventually_forall_reglueMove_mem_nodeLocus`).
+
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_eq_of_det_mulVec_eq_zero`: for `σ` near
@@ -53,6 +60,9 @@ parameters depend continuously on `((σ, τ), x)` and are `((0, 0), m₀)` at th
 * `SymplecticGeometry.StableCurve.TreeCurve.eventually_reglueBubbleCrossRatios_mem_moduliSet`:
   near `((0, 0), x₀)`, the cross ratios of the tree with a new sphere at a node lie in `moduliSet`,
   for every node.
+* `SymplecticGeometry.StableCurve.TreeCurve.eventually_forall_reglueMove_mem_nodeLocus`: near
+  `((0, 0), x₀)`, the regluing with an extra point at a node that stays lies in the node locus,
+  for every component and every nonzero point at a node that stays.
 
 ## References
 
@@ -205,6 +215,30 @@ theorem eventually_reglueBubbleCrossRatios_mem_moduliSet (hC : C.IsStable)
   filter_upwards [(C.tendsto_reglueBubbleParams Z y f).eventually
     (C.eventually_branchCrossRatios_bubbleNode_mem_moduliSet hC hdet y hy hZ f)] with p hp
   rwa [reglueBubbleCrossRatios_def]
+
+include hy hZ in
+/-- **The regluing with an extra point at a node that stays lies in the node locus, uniformly in
+the point.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be homogeneous
+coordinates of the special points as in `TreeCurve.markVector_branchMatrix_zero_ne_zero`, with
+`y (inl e) = Z e *ᵥ ![0, 1]`. Then for `((σ, τ), x)` near `((0, 0), x₀)`, where
+`x₀ j = y (inr (inr j))`, for every component `v` and every `w ≠ 0` at a node that stays
+(`TreeCurve.IsAtStayingNode`), `C.reglueMove hC y Z σ τ x v w` lies in the node locus of the
+universal curve. -/
+theorem eventually_forall_reglueMove_mem_nodeLocus (hC : C.IsStable)
+    (hdet : ∀ e, (Z e).det ≠ 0) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr (.inr j))),
+      ∀ (v : C.V) (w : Fin 2 → ℂ), w ≠ 0 → C.IsAtStayingNode Z p.1.1 p.1.2 v w →
+        C.reglueMove hC y Z p.1.1 p.1.2 p.2 v w ∈ nodeLocus (K ⊕ M) := by
+  filter_upwards [C.eventually_reglueMove_eq_mkD_of_branch y hy hZ hC,
+    C.eventually_reglueBubbleCrossRatios_mem_moduliSet y hy hZ hC hdet] with p he hm v w hw hst
+  obtain ⟨e, hev, hτ, hd⟩ := (C.isAtStayingNode_def Z p.1.1 p.1.2 v w).1 hst
+  rw [he v e hev hτ w hw hd, Subtype.mkD_of_pos (hm e.1)]
+  -- The regluing is given by the plumbing of `C.bubbleNode e.1` with gluing parameter
+  -- `τ e.1 = 0` at both nodes of the new sphere.
+  have h := hm e.1
+  rw [reglueBubbleCrossRatios_def] at h
+  have hn := branchCrossRatios_bubbleNode_mem_nodeLocus hC e.1 _ _ _ hτ hτ h
+  simpa only [reglueBubbleCrossRatios_def] using hn
 
 end Near
 
