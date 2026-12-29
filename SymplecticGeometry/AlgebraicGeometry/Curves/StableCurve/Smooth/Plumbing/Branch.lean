@@ -734,17 +734,18 @@ the marks that are `C^n` in `x` at every mark, if the cross ratio
 `C.branchCrossRatios Z σ τ (m x₁) q` is finite, then its affine reading is `C^n` in `x` at `x₁`:
 near `x₁` it is the quotient of the numerator by the denominator of the cross ratio, and the
 denominator does not vanish at `x₁`. -/
-theorem contDiffAt_affineChart_branchCrossRatios {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {n : WithTop ℕ∞} (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
+theorem contDiffAt_affineChart_branchCrossRatios {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedAlgebra 𝕜 ℂ] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] {n : WithTop ℕ∞}
+    (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ)
     (σ : (serreGraph C.data).E → ℂ) (τ : C.Flag → ℂ) {m : E → L → Fin 2 → ℂ}
-    (hm : ∀ i, ContDiff ℝ n fun x ↦ m x i) {x₁ : E} (q : Fin 4 ↪ L)
+    (hm : ∀ i, ContDiff 𝕜 n fun x ↦ m x i) {x₁ : E} (q : Fin 4 ↪ L)
     (hq : C.branchCrossRatios Z σ τ (m x₁) q ≠ ∞) :
-    ContDiffAt ℝ n (fun x ↦ affineChart (C.branchCrossRatios Z σ τ (m x) q)) x₁ := by
+    ContDiffAt 𝕜 n (fun x ↦ affineChart (C.branchCrossRatios Z σ τ (m x) q)) x₁ := by
   simp only [branchCrossRatios_def] at hq ⊢
   set B := C.branchMatrix (fun e ↦ Z e * !![1, σ e; 0, 1]) τ
-  have hN : ContDiff ℝ n fun x ↦ C.crossRatioNum B (m x) (C.crossRatioComponent q) q :=
+  have hN : ContDiff 𝕜 n fun x ↦ C.crossRatioNum B (m x) (C.crossRatioComponent q) q :=
     C.contDiff_crossRatioNum B hm _ q
-  have hD : ContDiff ℝ n fun x ↦ C.crossRatioDen B (m x) (C.crossRatioComponent q) q :=
+  have hD : ContDiff 𝕜 n fun x ↦ C.crossRatioDen B (m x) (C.crossRatioComponent q) q :=
     C.contDiff_crossRatioDen B hm _ q
   refine (hN.contDiffAt.mul (hD.contDiffAt.inv
     (ne_zero_of_coe_projDiv_coe_ne_infty hq))).congr_of_eventuallyEq ?_
