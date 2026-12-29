@@ -349,8 +349,8 @@ theorem intChainsCross_intChainsCrossMFSet_assoc (w : PLCell.circle.orientation 
   classical
   -- Linear maps out of the iterated tensor product are determined on the summands of generators.
   refine TensorProduct.ext (MFSet.Family.intChains_tensor_hom_ext fun g z g' z' => ?_)
-  refine DirectSum.linearMap_ext ℤ fun g'' => LinearMap.ext fun v => ?_
-  rw [LinearMap.comp_apply, ← MFSet.Family.intChainsLof_def]
+  refine MFSet.Family.intChains_hom_ext fun g'' => LinearMap.ext fun v => ?_
+  rw [LinearMap.comp_apply]
   -- The two sides agree up to the defining equations of `TensorProduct.mk`, `rTensor`, `lTensor`
   -- and `TensorProduct.assoc` on pure tensors, which hold by `rfl`; rewriting with them here
   -- times out, as `rw` checks the instances of the large chain modules.
@@ -497,8 +497,7 @@ theorem intChainsCross_intChainsCrossMFSet_rightComm (w : PLCell.circle.orientat
   classical
   -- Linear maps out of the iterated tensor product are determined on the summands of generators.
   refine TensorProduct.ext (MFSet.Family.intChains_tensor_hom_ext fun g z g'' v => ?_)
-  refine DirectSum.linearMap_ext ℤ fun g' => LinearMap.ext fun z' => ?_
-  rw [← MFSet.Family.intChainsLof_def]
+  refine MFSet.Family.intChains_hom_ext fun g' => LinearMap.ext fun z' => ?_
   exact (intChainsCross_intChainsCrossMFSet_rightComm_lhs_tmul w hX'' hm hn hk hn' g z g'' v g'
     z').trans (congrArg ((-1 : ℤ) ^ (r * (q + 1)) • ·)
       (intChainsCross_intChainsCrossMFSet_rightComm_rhs_tmul w hX'' hk hn' g z g'' v g' z').symm)
