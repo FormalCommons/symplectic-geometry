@@ -288,6 +288,8 @@ theorem thickenedToFamily_mk (x : ThickenedMap (fun _ : PUnit ↦ Jfam p) β A)
     thickenedToFamily A p (ObjectProperty.IsoClasses.mk x hx) =
       ObjectProperty.IsoClasses.mk (ThickenedMap.toFamily p x)
         ((ThickenedMap.finite_aut_toFamily_iff p x).mpr hx) := by
+  -- `simp` closes the goal since `toFamilyFunctor` is reducible, so the object of `x` under it is
+  -- `toFamily p x` (`ThickenedMap.toFamilyFunctor_obj`) up to reducible unfolding.
   simp only [thickenedToFamily, ObjectProperty.IsoClasses.map_mk]
 
 /-- The image of a point under `thickenedToFamily A p` has parameter `p`. -/
