@@ -329,6 +329,16 @@ theorem exists_le_stdSimplexFacet_inf {W : (stdSimplex ι).Idx} {i j : ι} (hij 
   · rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩),
       Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Nat.sub_sub]
 
+/-- A stratum with `Fintype.card ι - 2` vertices that lies in the faces opposite to two distinct
+vertices `i` and `j` has as vertices all but `i` and `j`. -/
+theorem coe_eq_erase_erase_of_le_stdSimplexFacet [DecidableEq ι] {V : (stdSimplex ι).Idx}
+    {i j : ι} (hij : i ≠ j) (hi : V ≤ stdSimplexFacet i) (hj : V ≤ stdSimplexFacet j)
+    (hV : V.val.card = Fintype.card ι - 2) : V.val = (Finset.univ.erase i).erase j := by
+  refine Finset.eq_of_subset_of_card_le (Finset.subset_erase.2 ⟨Finset.subset_erase.2
+    ⟨Finset.subset_univ _, le_stdSimplexFacet_iff.1 hi⟩, le_stdSimplexFacet_iff.1 hj⟩) ?_
+  rw [hV, Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hij.symm, Finset.mem_univ j⟩),
+    Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Nat.sub_sub]
+
 /-- The face opposite to a vertex of the standard simplex on `ι` has dimension
 `Fintype.card ι - 2`, one less than the whole simplex. -/
 theorem stdSimplex_dim_stdSimplexFacet (i : ι) :
