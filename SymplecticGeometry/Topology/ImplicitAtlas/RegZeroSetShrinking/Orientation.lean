@@ -144,7 +144,6 @@ theorem isHom_regZeroSetOrientationIso_hom (I : Finset A) :
       (S.regZeroSetOrientationIso k I).hom := by
   rw [regZeroSetOrientationIso_def]
   exact 𝒜'.isHom_regZeroSetOrientationPullbackIso_hom 𝒜 k _ _ _ (S.regLocusMap_regLocusAct I)
-    (S.regZeroSetMap_restrictAction I)
 
 /-- **The twisted orientation sheaves of the regular zero sets of a shrinking.** The pullback
 along the open embedding `j_I : Z'_I → Z_I` of `regZeroSetMap` of the sheaf
@@ -178,7 +177,7 @@ theorem isHom_regZeroSetTwistedOrientationIso_hom (I : Finset A) :
       (S.regZeroSetTwistedOrientationIso k I).hom := by
   rw [regZeroSetTwistedOrientationIso_def]
   exact 𝒜'.isHom_regZeroSetTwistedOrientationPullbackIso_hom 𝒜 k _ _ _
-    (S.regLocusMap_regLocusAct I) (S.regZeroSetMap_restrictAction I)
+    (S.regLocusMap_regLocusAct I)
 
 end CommRing
 
