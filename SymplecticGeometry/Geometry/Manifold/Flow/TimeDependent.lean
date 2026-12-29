@@ -53,12 +53,9 @@ sets, `IsMIntegralCurveOn.eqOn_of_isPreconnected`.
 The lift of a solution through its clock is
 `TauCeti.hasMFDerivWithinAt_prodMk_timeDependentSuspensionField`, at one time, and
 `TauCeti.isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff`, on a set of times, where
-the lift is an integral curve exactly when the curve is a solution; and
-`TauCeti.contMDiffAt_timeDependentSuspensionField` is the pointwise form of Tau Ceti's
-`TauCeti.contMDiff_timeDependentSuspensionField`, whose proof, through
-`TauCeti.contMDiff_const_prod_field`, it follows. When the suspension is complete, the curves of
-the flow, lifted through their clocks, are integral curves of the suspension for all times
-(`TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`).
+the lift is an integral curve exactly when the curve is a solution. When the suspension is
+complete, the curves of the flow, lifted through their clocks, are integral curves of the
+suspension for all times (`TauCeti.isMIntegralCurve_prodMk_timeDependentFlowOf`).
 
 A trajectory that is defined and lies in an open set at all times between `s` and `t` does so
 on an open interval around these times
@@ -127,9 +124,8 @@ and `ContMDiffWithinAt.mfderiv_inCoordinates`
 * `TauCeti.contMDiff_timeDependentFlowDiffeomorph_param`: for a fixed initial time, the flow
   diffeomorphisms of such a family are jointly `C^n` in the parameter, the final time and the
   point.
-* `TauCeti.hasMFDerivWithinAt_prodMk_timeDependentSuspensionField` and
-  `TauCeti.contMDiffAt_timeDependentSuspensionField`: a solution lifted through its clock is an
-  integral curve of the suspension, and the suspension of a field `C^n` at a point is `C^n` there.
+* `TauCeti.hasMFDerivWithinAt_prodMk_timeDependentSuspensionField`: a solution lifted through its
+  clock is an integral curve of the suspension.
 * `TauCeti.contMDiff_neg_comp_neg_timeDependentField`: the time reversal `(t, x) ↦ -X (-t) x` of
   a jointly `C^n` field is jointly `C^n`, by Tau Ceti's `ContMDiff.smul_totalSpace` with the
   scalar `-1`.
@@ -165,11 +161,6 @@ namespace TauCeti
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-
-/-- The suspension of `X` at `(t, x)` is `(1, X t x)`. -/
-theorem timeDependentSuspensionField_apply (X : ℝ → (x : M) → TangentSpace I x) (p : ℝ × M) :
-    timeDependentSuspensionField X p = ((1 : ℝ), X p.1 p.2) :=
-  Prod.ext (timeDependentSuspensionField_fst X p) (timeDependentSuspensionField_snd X p)
 
 /-- The time-dependent flow from a fixed time `s` of a `C^n` time-dependent vector field, `1 ≤ n`,
 with complete suspension is jointly `C^n` in the final time and the initial point. -/
@@ -245,7 +236,7 @@ theorem hasMFDerivWithinAt_prodMk_timeDependentSuspensionField {c : ℝ → M} {
     (h : HasMFDerivWithinAt 𝓘(ℝ, ℝ) I c S u ((1 : ℝ →L[ℝ] ℝ).smulRight (X u (c u)))) :
     HasMFDerivWithinAt 𝓘(ℝ, ℝ) (𝓘(ℝ, ℝ).prod I) (fun r ↦ (r, c r)) S u
       ((1 : ℝ →L[ℝ] ℝ).smulRight (timeDependentSuspensionField X (u, c u))) := by
-  rw [timeDependentSuspensionField_apply]
+  rw [timeDependentSuspensionField_def]
   -- Both derivatives send `r` to `(r, r • X u (c u))`; the clock component on the right is
   -- `r • 1 = r * 1`.
   exact ((hasMFDerivWithinAt_id S u).prodMk h).congr_mfderiv
@@ -262,24 +253,6 @@ theorem isMIntegralCurveOn_prodMk_timeDependentSuspensionField_iff {c : ℝ → 
   -- The second component of the lift is `c`, and that of the suspension is `X`.
   exact ((hasMFDerivAt_snd (u, c u)).comp_hasMFDerivWithinAt u (h u hu)).congr_mfderiv
     (ContinuousLinearMap.ext fun r : ℝ ↦ congrArg (r • ·) (timeDependentSuspensionField_snd X _))
-
-/-- The suspension of a time-dependent vector field that is jointly `C^n` at a point `p` of
-`ℝ × M` is a vector field on `ℝ × M` that is `C^n` at `p`. -/
-theorem contMDiffAt_timeDependentSuspensionField [IsManifold I 1 M] {n : ℕ∞ω} {p : ℝ × M}
-    (hX : ContMDiffAt (𝓘(ℝ, ℝ).prod I) I.tangent n
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)) p) :
-    ContMDiffAt (𝓘(ℝ, ℝ).prod I) (𝓘(ℝ, ℝ).prod I).tangent n
-      (fun p : ℝ × M ↦ (⟨p, timeDependentSuspensionField X p⟩ :
-        TangentBundle (𝓘(ℝ, ℝ).prod I) (ℝ × M))) p := by
-  have hs : (fun p : ℝ × M ↦ (⟨p, timeDependentSuspensionField X p⟩ :
-        TangentBundle (𝓘(ℝ, ℝ).prod I) (ℝ × M))) =
-      fun p ↦ ⟨p, ((1 : ℝ), X p.1 p.2)⟩ :=
-    funext fun p ↦ congrArg (Bundle.TotalSpace.mk p)
-      (timeDependentSuspensionField_apply X p)
-  rw [hs]
-  exact (contMDiff_equivTangentBundleProd_symm (I := 𝓘(ℝ, ℝ)) (M := ℝ) (I' := I)
-    (M' := M)).contMDiffAt.comp p
-      (((contMDiff_tangentBundle_mk_const (1 : ℝ)).comp contMDiff_fst).contMDiffAt.prodMk hX)
 
 /-- **Reversing time preserves joint `C^n` regularity.** If the time-dependent field `X` is jointly
 `C^n`, so is its time reversal `(t, x) ↦ -X (-t) x`. -/
@@ -567,8 +540,8 @@ theorem _root_.TauCeti.mfderiv_prodMap_id_timeDependentSuspensionField {ψ : M �
     mdifferentiableAt_id (hψ y) ((1 : ℝ), X u y)
   rw [Manifold.tangentSpaceProdEquiv_symm_apply, Manifold.tangentSpaceProdEquiv_symm_apply,
     mfderiv_id, hXY] at h
-  exact (congrArg _ (timeDependentSuspensionField_apply X (u, y))).trans
-    (h.trans (timeDependentSuspensionField_apply Y (u, ψ y)).symm)
+  exact (congrArg _ (timeDependentSuspensionField_def X (u, y))).trans
+    (h.trans (timeDependentSuspensionField_def Y (u, ψ y)).symm)
 
 /-- A diffeomorphism `ψ` that carries the time-dependent vector field `X` to `Y` at every time
 carries the domain of the time-dependent flow of `X` onto that of `Y`: the flow of `Y` from `s`

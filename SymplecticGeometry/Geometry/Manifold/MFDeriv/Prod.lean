@@ -37,7 +37,8 @@ space of a product to the product of the model spaces. They sit next to Tau Ceti
 `TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMap_id`, which treats `Prod.map id φ`.
 
 That identification is the identity map, so the same two facts also hold with the tangent vector of
-`M × M'` written directly as a pair (`mfderiv_prodMk_right_apply`, `mfderiv_prodMk_left_apply`).
+`M × M'` written directly as a pair (`mfderiv_prodMk_right_apply`; for the other slice this is
+Tau Ceti's `TauCeti.mfderiv_prod_left_apply`).
 These are the forms that `rw` and `simp` can use on the differential of a slice inclusion applied
 to a vector.
 
@@ -271,13 +272,6 @@ theorem mfderiv_prodMk_right_apply (w : TangentSpace I' y) :
     mfderiv I' (I.prod I') (fun z ↦ (x, z)) y w = (0, w) :=
   (TauCeti.Manifold.tangentSpaceProdEquiv_apply _ _).symm.trans
     (TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_right w)
-
-/-- The differential at `x` of the slice inclusion `z ↦ (z, y)` sends `v` to the tangent vector
-`(v, 0)` of `M × M'` at `(x, y)`. -/
-theorem mfderiv_prodMk_left_apply (v : TangentSpace I x) :
-    mfderiv I (I.prod I') (fun z ↦ (z, y)) x v = (v, 0) :=
-  (TauCeti.Manifold.tangentSpaceProdEquiv_apply _ _).symm.trans
-    (TauCeti.Manifold.tangentSpaceProdEquiv_mfderiv_prodMk_left v)
 
 /-- The slice inclusion `z ↦ (x, z)` of `M'` into `M × M'` is an immersion at every point, in the
 sense of differentials: its differential has a continuous left inverse. -/
