@@ -73,7 +73,8 @@ in [Pardon2016], Definition A.6.2 and Section 4.1.
 * `SymplecticGeometry.singularHomologyCrossComplUnionOfIsOpenEmbedding`: the cross product of
   pairs carried along an open embedding of an open set of `X × Y`.
 * `ContinuousMap.restrictProdSubtype`: the restriction of `j` to the points of `X × B` in
-  `W`, with values in `B'`; it is an open embedding
+  `W`, with values in `B'`, with `ContinuousMap.restrictProdSubtype_def`, which writes it as a
+  corestriction; it is an open embedding
   (`ContinuousMap.isOpenEmbedding_restrictProdSubtype`).
 
 ## Main results
@@ -123,19 +124,30 @@ def restrictProdSubtype :
       (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W z)).mpr
         z.val.snd.property
 
+/-- `ContinuousMap.restrictProdSubtype j hB` is the corestriction to `B'` of `j` after the
+restriction of `id × val : X × B → X × Y` to the preimage of `W`. -/
+lemma restrictProdSubtype_def :
+    j.restrictProdSubtype hB = ContinuousMap.codRestrict
+      (j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W))
+      B' (fun z ↦ (Set.ext_iff.mp hB
+        (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W z)).mpr
+          z.val.snd.property) :=
+  (rfl)
+
 /-- Followed by the inclusion of `B'`, `ContinuousMap.restrictProdSubtype j hB` is `j` after the
 restriction of `id × val : X × B → X × Y` to the preimage of `W`. -/
 lemma subtypeVal_comp_restrictProdSubtype :
     (ContinuousMap.subtypeVal B').comp (j.restrictProdSubtype hB) =
-      j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W) :=
-  subtypeVal_comp_codRestrict _ _ _
+      j.comp (((ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B)).restrictPreimage W) := by
+  rw [restrictProdSubtype_def, subtypeVal_comp_codRestrict]
 
 /-- The restriction `ContinuousMap.restrictProdSubtype j hB` sends `(x, b)` to `j (x, b)`. -/
 @[simp]
 lemma coe_restrictProdSubtype_apply
     (z : (ContinuousMap.id X).prodMap (ContinuousMap.subtypeVal B) ⁻¹' W) :
-    (j.restrictProdSubtype hB z : N) = j ⟨(z.val.fst, z.val.snd), z.property⟩ :=
-  coe_codRestrict_apply _ _ _ z
+    (j.restrictProdSubtype hB z : N) = j ⟨(z.val.fst, z.val.snd), z.property⟩ := by
+  rw [restrictProdSubtype_def, coe_codRestrict_apply, comp_apply, restrictPreimage_apply]
+  congr 1
 
 /-- The range of `ContinuousMap.restrictProdSubtype j hB` consists of the points of `B'` in the
 range of `j`. -/
