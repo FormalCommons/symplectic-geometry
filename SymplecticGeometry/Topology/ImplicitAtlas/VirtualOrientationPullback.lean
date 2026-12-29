@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationChart
+import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
 # The virtual orientation sheaf pulled back along a map of atlases
@@ -64,6 +65,13 @@ this way; the relabelling of an atlas (`VirtualOrientationSubatlas.lean`) is suc
 * `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.ofIsLocalHomeomorph`: such
   data along local homeomorphisms of the regular loci, with its chart isomorphisms
   (`ofIsLocalHomeomorph_chartIso`).
+* `VirtualOrientationPullbackData.ofIsLocalHomeomorph_virtualOrientationSheafIso_comp`
+  and `…_id`: the isomorphisms `virtualOrientationSheafIso` of such data compose along composites
+  of maps, and are `TopCat.Sheaf.pullbackIdIso` along maps equal to the identities. Both sides
+  carry the chart isomorphisms to the same family, by the laws
+  `regZeroSetTwistedOrientationPullbackIso_comp` and `_id`, so they agree by uniqueness
+  (`hom_ext_of_pullback_regZeroSetToBase_map`); what is left is a coherence of the
+  identifications of iterated pullbacks.
 * `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId`:
   for such data over the identity of `X`, the isomorphism `𝔬_X ≅ 𝔬_X'` through Tau Ceti's
   `TopCat.Sheaf.pullbackIdIso`.
@@ -439,6 +447,127 @@ theorem pullback_mapIso_virtualOrientationSheafIsoOfId_trans_virtualOrientationS
     pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso]
 
 end OverId
+
+/-! ### Identity and composition laws along local homeomorphisms -/
+
+section Functoriality
+
+variable {T₀ T₁ : Finset A → Type w} [∀ I, TopologicalSpace (T₀ I)] [∀ I, T2Space (T₀ I)]
+  [∀ I, TopologicalSpace (T₁ I)] [∀ I, T2Space (T₁ I)]
+  {act₀ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₀ I ≃ₜ T₀ I)}
+  {act₁ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₁ I ≃ₜ T₁ I)} {X₀ X₁ : Type w}
+  [TopologicalSpace X₀] [TopologicalSpace X₁] {bd₀ : Set X₀} {bd₁ : Set X₁}
+  {𝒜₀ : ImplicitAtlasWithBoundary Γ E ρ T₀ act₀ X₀ bd₀ d}
+  {𝒜₁ : ImplicitAtlasWithBoundary Γ E ρ T₁ act₁ X₁ bd₁ d}
+
+/-- **Composition law of the virtual orientation sheaf along maps of atlases.** Let atlases
+`𝒜₀` on `X₀`, `𝒜₁` on `X₁` and `𝒜` on `X` have the same index set, groups, obstruction spaces and
+representations, and take three maps of atlases built by `ofIsLocalHomeomorph`: from `𝒜₀` to `𝒜₁`
+over `g₀`, from `φ₀`, `ψ₀`, `s₀`; from `𝒜₁` to `𝒜` over `g₁`, from `φ₁`, `ψ₁`, `s₁`; and from `𝒜₀`
+to `𝒜` over `g`, from `χ`, `ψχ`, `sχ`. If `g₀ ≫ g₁ = g` (`e`), `φ₁ I ∘ φ₀ I = χ I` (`eφ`) and
+`ψ₁ I ∘ ψ₀ I = ψχ I` (`eψ`) for every `I`, then the isomorphism `virtualOrientationSheafIso` of
+the third map is the identification `g^* ≅ g₀^* g₁^*` of `TopCat.Sheaf.pullbackCompIsoOfEq`,
+followed by `g₀^*` of the isomorphism of the second map and by the isomorphism of the first.
+The composites are taken with equations, so that the law applies to maps that are composites
+only up to a proof, such as the actions of `z`, `w` and `z * w`. -/
+theorem ofIsLocalHomeomorph_virtualOrientationSheafIso_comp
+    {g₀ : TopCat.of X₀ ⟶ TopCat.of X₁} {g₁ : TopCat.of X₁ ⟶ TopCat.of X}
+    {g : TopCat.of X₀ ⟶ TopCat.of X}
+    {φ₀ : ∀ I, C(𝒜₀.regLocus I, 𝒜₁.regLocus I)} {ψ₀ : ∀ I, C(𝒜₀.regZeroSet I, 𝒜₁.regZeroSet I)}
+    {s₀ : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), C(𝒜₀.regZeroSetSlice h, 𝒜₁.regZeroSetSlice h)}
+    {φ₁ : ∀ I, C(𝒜₁.regLocus I, 𝒜.regLocus I)} {ψ₁ : ∀ I, C(𝒜₁.regZeroSet I, 𝒜.regZeroSet I)}
+    {s₁ : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), C(𝒜₁.regZeroSetSlice h, 𝒜.regZeroSetSlice h)}
+    {χ : ∀ I, C(𝒜₀.regLocus I, 𝒜.regLocus I)} {ψχ : ∀ I, C(𝒜₀.regZeroSet I, 𝒜.regZeroSet I)}
+    {sχ : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), C(𝒜₀.regZeroSetSlice h, 𝒜.regZeroSetSlice h)}
+    (hφ₀ hφact₀ hψ₀ hψg₀ hw₀ hfp₀ hΦ₀) (hφ₁ hφact₁ hψ₁ hψg₁ hw₁ hfp₁ hΦ₁)
+    (hχ hχact hψχ hψgχ hwχ hfpχ hΦχ) (e : g₀ ≫ g₁ = g) (eφ : ∀ I, (φ₁ I).comp (φ₀ I) = χ I)
+    (eψ : ∀ I, (ψ₁ I).comp (ψ₀ I) = ψχ I) (h : 𝒜.IsLocallyOrientable)
+    (h₁ : 𝒜₁.IsLocallyOrientable) (h₀ : 𝒜₀.IsLocallyOrientable) :
+    (ofIsLocalHomeomorph (k := k) χ ψχ sχ hχ hχact hψχ hψgχ hwχ hfpχ
+        hΦχ).virtualOrientationSheafIso h h₀ =
+      (Sheaf.pullbackCompIsoOfEq _ e).symm.app (𝒜.virtualOrientationSheaf k) ≪≫
+        (Sheaf.pullback _ g₀).mapIso ((ofIsLocalHomeomorph (k := k) φ₁ ψ₁ s₁ hφ₁ hφact₁ hψ₁ hψg₁
+          hw₁ hfp₁ hΦ₁).virtualOrientationSheafIso h h₁) ≪≫
+        (ofIsLocalHomeomorph (k := k) φ₀ ψ₀ s₀ hφ₀ hφact₀ hψ₀ hψg₀ hw₀ hfp₀
+          hΦ₀).virtualOrientationSheafIso h₁ h₀ := by
+  ext : 1
+  refine 𝒜₀.hom_ext_of_pullback_regZeroSetToBase_map k fun I ↦ ?_
+  rw [← cancel_mono (𝒜₀.virtualOrientationSheafChartIso k h₀ I).hom]
+  have hχI := congrArg Iso.hom
+    (pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso
+      (ofIsLocalHomeomorph (k := k) χ ψχ sχ hχ hχact hψχ hψgχ hwχ hfpχ hΦχ) h h₀ I)
+  have h₀I := congrArg Iso.hom
+    (pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso
+      (ofIsLocalHomeomorph (k := k) φ₀ ψ₀ s₀ hφ₀ hφact₀ hψ₀ hψg₀ hw₀ hfp₀ hΦ₀) h₁ h₀ I)
+  have h₁I := congrArg Iso.hom
+    (pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso
+      (ofIsLocalHomeomorph (k := k) φ₁ ψ₁ s₁ hφ₁ hφact₁ hψ₁ hψg₁ hw₁ hfp₁ hΦ₁) h h₁ I)
+  rw [ofIsLocalHomeomorph_chartIso,
+    𝒜₀.regZeroSetTwistedOrientationPullbackIso_comp 𝒜₁ 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₁ I)
+      (hψ₁ I) (𝒜₁.regLocusDim_eq_regLocusDim 𝒜₀ I) (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I) (hψ₀ I)
+      (hψχ I) (hφ₀ I) (hφ₁ I) (hχ I) (eφ I) (eψ I)] at hχI
+  rw [ofIsLocalHomeomorph_chartIso] at h₀I h₁I
+  -- the restriction to `Z₀_I` of the composite of the isomorphisms of the first two maps, with
+  -- the squares `hψg₀ I`, `hψg₁ I` and `hψgχ I` read from the side of the bases
+  have hP := congrArg Iso.hom (Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_comp
+    (hψg₀ I).symm (hψg₁ I).symm (hψgχ I).symm e (by rw [← eψ I]; rfl)
+    ((ofIsLocalHomeomorph (k := k) φ₀ ψ₀ s₀ hφ₀ hφact₀ hψ₀ hψg₀ hw₀ hfp₀
+      hΦ₀).virtualOrientationSheafIso h₁ h₀)
+    ((ofIsLocalHomeomorph (k := k) φ₁ ψ₁ s₁ hφ₁ hφact₁ hψ₁ hψg₁ hw₁ hfp₁
+      hΦ₁).virtualOrientationSheafIso h h₁))
+  rw [Sheaf.pullbackCompIsoOfComm_symm_app, Sheaf.pullbackCompIsoOfComm_symm_app,
+    Sheaf.pullbackCompIsoOfComm_symm_app] at hP
+  have h₁I' := (Sheaf.pullback (ModuleCat.{w} k) (ofHom (ψ₀ I))).congr_map h₁I
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom, Functor.map_comp,
+    Category.assoc] at hχI h₀I h₁I' hP ⊢
+  rw [hχI, ← cancel_epi ((Sheaf.pullbackCompIsoOfComm _ (hψgχ I)).hom.app _),
+    Iso.hom_inv_id_app_assoc, reassoc_of% hP, h₀I, Iso.hom_inv_id_app_assoc, reassoc_of% h₁I',
+    ← Functor.map_comp_assoc, Iso.hom_inv_id_app]
+  simp only [Functor.comp_obj, CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [Sheaf.pullbackCompIsoOfEq_inv_naturality_assoc]
+
+/-- **Identity law of the virtual orientation sheaf along maps of atlases.** Let a map of atlases
+from `𝒜` to itself be built by `ofIsLocalHomeomorph` over a map `g : X → X` equal to the
+identity (`eg`), from maps of the regular loci and of the regular zero sets equal to the
+identities (`eφ`, `eψ`). Then its isomorphism `virtualOrientationSheafIso` is the identification
+of the pullbacks along `g` and along `𝟙 X`, followed by the isomorphism `(𝟙 X)^* 𝔬_X ≅ 𝔬_X` of
+`TopCat.Sheaf.pullbackIdIso`. The maps are taken with equations, not as identities, so that the
+law applies to maps that are the identity only up to a proof, such as the action of `1`. -/
+theorem ofIsLocalHomeomorph_virtualOrientationSheafIso_id {g : TopCat.of X ⟶ TopCat.of X}
+    {φ : ∀ I, C(𝒜.regLocus I, 𝒜.regLocus I)} {ψ : ∀ I, C(𝒜.regZeroSet I, 𝒜.regZeroSet I)}
+    {s : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), C(𝒜.regZeroSetSlice h, 𝒜.regZeroSetSlice h)}
+    (hφ hφact hψ hψg hw hfp hΦ) (eg : g = 𝟙 _) (eφ : ∀ I, φ I = ContinuousMap.id _)
+    (eψ : ∀ I, ψ I = ContinuousMap.id _) (h : 𝒜.IsLocallyOrientable) :
+    (ofIsLocalHomeomorph (k := k) (g := g) φ ψ s hφ hφact hψ hψg hw hfp
+        hΦ).virtualOrientationSheafIso h h =
+      eqToIso (by rw [eg]) ≪≫
+        (Sheaf.pullbackIdIso _ (TopCat.of X)).app (𝒜.virtualOrientationSheaf k) := by
+  subst eg
+  obtain rfl : φ = fun I ↦ ContinuousMap.id _ := funext eφ
+  obtain rfl : ψ = fun I ↦ ContinuousMap.id _ := funext eψ
+  ext : 1
+  refine 𝒜.hom_ext_of_pullback_regZeroSetToBase_map k fun I ↦ ?_
+  rw [← cancel_mono (𝒜.virtualOrientationSheafChartIso k h I).hom]
+  have hI := congrArg Iso.hom
+    (pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso
+      (ofIsLocalHomeomorph (k := k) _ _ s hφ hφact hψ hψg hw hfp hΦ) h h I)
+  rw [ofIsLocalHomeomorph_chartIso, regZeroSetTwistedOrientationPullbackIso_id] at hI
+  -- the restriction to `Z_I` of `TopCat.Sheaf.pullbackIdIso`, with the square `hψg I` read from
+  -- the side of the base
+  have hP := congrArg Iso.hom
+    (Sheaf.pullbackCompIsoOfComm_symm_app_trans_pullback_mapIso_pullbackIdIso (hψg I).symm
+      (𝒜.virtualOrientationSheaf k))
+  rw [Sheaf.pullbackCompIsoOfComm_symm_app] at hP
+  simp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom, Iso.app_hom] at hI hP ⊢
+  rw [hI, eqToIso_refl, Iso.refl_hom, Category.id_comp,
+    ← cancel_epi ((Sheaf.pullbackCompIsoOfComm _ (hψg I)).hom.app _), reassoc_of% hP,
+    Iso.hom_inv_id_app_assoc]
+  -- the naturality of `TopCat.Sheaf.pullbackIdIso`, with `ofHom (ContinuousMap.id _)` for `𝟙 _`
+  simpa only [TopCat.ofHom_id, Functor.id_map] using
+    ((Sheaf.pullbackIdIso (ModuleCat.{w} k) (TopCat.of (𝒜.regZeroSet I))).hom.naturality
+      (𝒜.virtualOrientationSheafChartIso k h I).hom)
+
+end Functoriality
 
 end VirtualOrientationPullbackData
 

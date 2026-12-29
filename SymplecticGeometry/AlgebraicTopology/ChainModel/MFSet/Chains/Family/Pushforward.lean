@@ -140,8 +140,7 @@ theorem intChainsPushforward_id (n : ℕ) :
     rw [LinearMap.comp_apply, intChainsPushforward_intChainsLof, LinearMap.id_comp]
     -- The isomorphism of cells of `𝟙 Y` at `g.idx` is the identity.
     exact F.intChainsLof_congr (Generator.pushforward_id g)
-      (heq_of_eq (LinearEquiv.congr_fun
-        (PLCell.Iso.orientationEquiv_of_eq_id (id_iso Y g.idx) _) z))
+      (heq_of_eq (PLCell.Iso.orientationEquiv_apply_of_eq_id (id_iso Y g.idx) _ z))
 
 /-- The map of chains induced by a composite of morphisms of families over `f` and `f'` is the
 composite of the maps of chains. -/
@@ -167,8 +166,7 @@ theorem intChainsPushforward_toHomOver {G : Family.{u, v'} Y} (φ : F.Hom G) (n 
       intChainsMap_intChainsLof]
     -- The isomorphism of cells of `𝟙 Y` at `g.idx` is the identity.
     exact G.intChainsLof_congr (Generator.pushforward_toHomOver φ g)
-      (heq_of_eq (LinearEquiv.congr_fun
-        (PLCell.Iso.orientationEquiv_of_eq_id (id_iso Y g.idx) _) z))
+      (heq_of_eq (PLCell.Iso.orientationEquiv_apply_of_eq_id (id_iso Y g.idx) _ z))
 
 -- The differential sums over the strata of codimension one of a cell; this makes them a
 -- `Fintype`.
