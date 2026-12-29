@@ -25,6 +25,9 @@ and of `L.atInfty.bubblingZ` in the chart at `∞`.
 
 ## Main results
 
+* `Floer.Trajectory.SphereBubbleTreeLimit.tendstoLocallyUniformlyOn_image_union`:
+  the maps `e ∘ W k` converge to `e ∘ L.w₀` locally uniformly on the union of the images of the
+  points of the two charts, in the disc of radius `2`, that are not bubbling points of the chart.
 * `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit.tendstoUniformlyOn_compl_bubblingZ`:
   the uniform convergence above.
 
@@ -69,6 +72,32 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 namespace SphereBubbleTreeLimit
 
+/-- **Locally uniform convergence off the bubbling points of both charts.** For a sphere limit
+`L` of the maps `W k = (x k).sphereMap (v k).property ∘ g k`, the maps `e ∘ W k` converge to
+`e ∘ L.w₀` locally uniformly on the union of two open sets of the Riemann sphere: the image,
+under the inclusion of `ℂ`, of the points of the disc of radius `2` of the affine chart that are
+not bubbling points of `L.affine`, and the image, under the chart `OnePoint.invChart.symm` at
+`∞`, of the points of the disc of radius `2` of that chart that are not bubbling points of
+`L.atInfty`, both read in the real coordinates `Complex.equivRealProdCLM`. -/
+theorem tendstoLocallyUniformlyOn_image_union (L : SphereBubbleTreeLimit e δ η x v g) :
+    TendstoLocallyUniformlyOn (fun k ↦ e ∘ (x k).sphereMap (v k).property ∘ g k) (e ∘ L.w₀)
+      atTop ((fun y ↦ ((equivRealProdCLM.symm y : ℂ) : OnePoint ℂ)) ''
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑L.affine.Z) ∪
+        (fun y ↦ invChart.symm (equivRealProdCLM.symm y)) ''
+          (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑L.atInfty.Z)) := by
+  have hψa : IsOpenEmbedding fun y : ℝ × ℝ ↦ ((equivRealProdCLM.symm y : ℂ) : OnePoint ℂ) :=
+    isOpenEmbedding_coe.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
+  have hψi : IsOpenEmbedding fun y : ℝ × ℝ ↦ invChart.symm (equivRealProdCLM.symm y) :=
+    isOpenEmbedding_invChart_symm.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
+  have hS : ∀ Z : Finset (ℝ × ℝ),
+      IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) := fun Z ↦
+    (isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff Z.finite_toSet.isClosed
+  -- The convergence in each chart, read on the Riemann sphere.
+  exact (L.affine.tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.image_of_isInducing
+      hψa.isInducing).union (hψa.isOpenMap _ (hS _)) (hψi.isOpenMap _ (hS _))
+    (L.atInfty.tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.image_of_isInducing
+      hψi.isInducing)
+
 /-- **Uniform convergence off the bubbling points of both charts.** For a sphere limit `L` of the
 maps `W k = (x k).sphereMap (v k).property ∘ g k` and every `ρ > 0`, the maps `e ∘ W k` converge
 to `e ∘ L.w₀` uniformly on the complement in the Riemann sphere of the images of the balls
@@ -82,26 +111,13 @@ theorem tendstoUniformlyOn_compl_bubblingZ (L : SphereBubbleTreeLimit e δ η x 
           (fun y ↦ ((equivRealProdCLM.symm y : ℂ) : OnePoint ℂ)) '' ball z ρ) ∪
         ⋃ z ∈ L.atInfty.bubblingZ,
           (fun y ↦ invChart.symm (equivRealProdCLM.symm y)) '' ball z ρ)ᶜ := by
-  set W : ℕ → OnePoint ℂ → M := fun k ↦ (x k).sphereMap (v k).property ∘ g k
   set ψa : ℝ × ℝ → OnePoint ℂ := fun y ↦ ((equivRealProdCLM.symm y : ℂ) : OnePoint ℂ)
   set ψi : ℝ × ℝ → OnePoint ℂ := fun y ↦ invChart.symm (equivRealProdCLM.symm y)
   have hψa : IsOpenEmbedding ψa :=
     isOpenEmbedding_coe.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
   have hψi : IsOpenEmbedding ψi :=
     isOpenEmbedding_invChart_symm.comp equivRealProdCLM.symm.toHomeomorph.isOpenEmbedding
-  have hS : ∀ Z : Finset (ℝ × ℝ),
-      IsOpen (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑Z) := fun Z ↦
-    (isOpen_ball.preimage equivRealProdCLM.symm.continuous).sdiff Z.finite_toSet.isClosed
-  -- The convergence in each chart, read on the Riemann sphere.
-  have ha : TendstoLocallyUniformlyOn (fun k ↦ e ∘ W k) (e ∘ L.w₀) atTop
-      (ψa '' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑L.affine.Z)) :=
-    L.affine.tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.image_of_isInducing
-      hψa.isInducing
-  have hi : TendstoLocallyUniformlyOn (fun k ↦ e ∘ W k) (e ∘ L.w₀) atTop
-      (ψi '' (equivRealProdCLM.symm ⁻¹' ball (0 : ℂ) 2 \ ↑L.atInfty.Z)) :=
-    L.atInfty.tendstoLocallyC1On.tendstoLocallyUniformlyOn_comp.image_of_isInducing
-      hψi.isInducing
-  have hU := ha.union (hψa.isOpenMap _ (hS _)) (hψi.isOpenMap _ (hS _)) hi
+  have hU := L.tendstoLocallyUniformlyOn_image_union
   have hr : 0 < L.r := one_pos.trans L.one_lt_r
   have hr' : L.r⁻¹ < 2 := (inv_lt_one_of_one_lt₀ L.one_lt_r).trans one_lt_two
   refine (hU.mono fun p hp ↦ ?_).tendstoUniformlyOn ?_
