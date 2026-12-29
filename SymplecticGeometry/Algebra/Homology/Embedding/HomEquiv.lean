@@ -38,6 +38,15 @@ The construction and its lemmas follow, with the arrows reversed, Mathlib's
 `ComplexShape.Embedding.liftExtend` and its lemmas in
 `Mathlib.Algebra.Homology.Embedding.HomEquiv`: `liftExtend.f`, `liftExtend.f_eq`,
 `liftExtend.comm`, `liftExtend_f`, `liftExtendfArrowIso` and `isIso_liftExtend_f_iff`.
+
+Joël Riou's draft Mathlib pull request leanprover-community/mathlib4#25848 (branch
+`jriou_localization`, commit `e312a501311bc3d21692fce35e61327a3056edef`, in its version of
+`Mathlib/Algebra/Homology/Embedding/HomEquiv.lean`) already contains this dual, under the same
+names: `HasDesc`, `descExtend.f`, `descExtend.f_eq`, `descExtend.comm`, `descExtend`,
+`descExtend_f`, `descExtendfArrowIso`, `isIso_descExtend_f_iff`, `mono_descExtend_f_iff` and
+`epi_descExtend_f_iff`. These declarations match that draft and their proofs follow it, some
+lines unchanged, such as the boundary case of `descExtend.comm` and the body of
+`descExtendfArrowIso`.
 -/
 
 public section
@@ -60,12 +69,18 @@ of `e`, the map `φ.f j` followed by any differential of `K` out of `e.f j` is z
 def HasDesc (φ : L ⟶ K.restriction e) : Prop :=
   ∀ (j : ι) (_ : e.BoundaryLE j) (k' : ι') (_ : c'.Rel (e.f j) k'), φ.f j ≫ K.d _ k' = 0
 
+/-- `e.HasDesc φ` holds exactly when, at each degree `j` of the upper boundary of `e`, `φ.f j`
+followed by each differential of `K` out of `e.f j` is zero. -/
+lemma hasDesc_iff (φ : L ⟶ K.restriction e) :
+    e.HasDesc φ ↔ ∀ j, e.BoundaryLE j → ∀ k', c'.Rel (e.f j) k' → φ.f j ≫ K.d _ k' = 0 :=
+  Iff.rfl
+
 end
 
 /-- Along an embedding satisfying `IsTruncGE`, every chain map `L ⟶ K.restriction e` satisfies
 `e.HasDesc`: the embedding has no upper boundary. -/
 lemma hasDesc_of_isTruncGE [e.IsTruncGE] (φ : L ⟶ K.restriction e) : e.HasDesc φ :=
-  fun _ hj ↦ hj.false_of_isTruncGE.elim
+  (e.hasDesc_iff φ).2 fun _ hj ↦ hj.false_of_isTruncGE.elim
 
 variable [e.IsRelIff]
 
@@ -73,16 +88,16 @@ variable {e} in
 /-- `HasDesc` is stable under postcomposition with the restriction of a chain map `K ⟶ K'`. -/
 lemma HasDesc.comp {φ : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (β : K ⟶ K') :
     e.HasDesc (φ ≫ restrictionMap β e) := by
-  intro j hj k' hjk'
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
   simp only [HomologicalComplex.comp_f, restrictionMap_f, assoc, β.comm]
-  rw [reassoc_of% (hφ j hj k' hjk'), zero_comp]
+  rw [reassoc_of% ((e.hasDesc_iff φ).1 hφ j hj k' hjk'), zero_comp]
 
 variable {e} in
 /-- `HasDesc` is stable under precomposition with a chain map `L' ⟶ L`. -/
 lemma HasDesc.precomp {φ : L ⟶ K.restriction e} (hφ : e.HasDesc φ) (α : L' ⟶ L) :
     e.HasDesc (α ≫ φ) := by
-  intro j hj k' hjk'
-  simp only [HomologicalComplex.comp_f, assoc, hφ j hj k' hjk', comp_zero]
+  refine (e.hasDesc_iff _).2 fun j hj k' hjk' ↦ ?_
+  simp only [HomologicalComplex.comp_f, assoc, (e.hasDesc_iff φ).1 hφ j hj k' hjk', comp_zero]
 
 /-- For the embedding `embeddingUpIntLE p : n ↦ p - n`, the condition `HasDesc` says that the
 degree `0` component of `φ`, followed by the differential of `K` from degree
@@ -90,6 +105,7 @@ degree `0` component of `φ`, followed by the differential of `K` from degree
 lemma hasDesc_embeddingUpIntLE_iff (p : ℤ) {K : CochainComplex C ℤ} {L : ChainComplex C ℕ}
     (φ : L ⟶ K.restriction (embeddingUpIntLE p)) :
     (embeddingUpIntLE p).HasDesc φ ↔ φ.f 0 ≫ K.d _ (p + 1) = 0 := by
+  rw [hasDesc_iff]
   constructor
   · intro h
     exact h 0 ((boundaryLE_embeddingUpIntLE_iff p 0).2 rfl) _ (by simp)
@@ -135,7 +151,8 @@ lemma comm (hφ : e.HasDesc φ) (i' j' : ι') :
         rw [this, comp_zero]
         subst hi
         dsimp [restrictionXIso]
-        rw [comp_id, assoc, hφ i (e.boundaryLE hij' (by simpa using hj')) j' hij', comp_zero]
+        rw [comp_id, assoc,
+          (e.hasDesc_iff φ).1 hφ i (e.boundaryLE hij' (by simpa using hj')) j' hij', comp_zero]
     · apply (L.isZero_extend_X e i' (by simpa using hi')).eq_of_src
   · simp [HomologicalComplex.shape _ _ _ hij']
 
