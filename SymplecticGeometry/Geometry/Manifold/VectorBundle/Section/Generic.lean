@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Generic
 import Mathlib.Topology.Baire.CompleteMetrizable
-import SymplecticGeometry.Topology.VectorBundle.ZeroSet
+import TauCeti.Topology.VectorBundle.ZeroSection
 
 /-!
 # Sections with closed discrete zero sets
@@ -17,10 +17,10 @@ smooth real vector bundle `V` whose rank equals `dim X`. A smooth section whose 
 linearization is surjective at each zero has Fredholm index zero there, so its zero set is a
 `0`-dimensional manifold (Tau Ceti's `TauCeti.exists_isManifold_sectionZero_of_contMDiff`):
 a discrete subset of `M`. This holds as well over `ℂ`, and for `C^n` sections with `n ≠ 0`. The
-zero set is also closed, as the zero set of any continuous section is
-(`VectorBundle.isClosed_setOfPred_eq_zero`). No compactness of `M` is needed, unlike in Tau Ceti's
-`TauCeti.finite_sectionZero_of_contMDiff`. The proofs of closedness and of discreteness adapt
-the corresponding steps in the proof of that lemma.
+zero set is also closed, as the zero set of any continuous section is (Tau Ceti's
+`Continuous.isClosed_setOf_snd_eq_zero`). No compactness of `M` is needed, unlike in Tau Ceti's
+`TauCeti.finite_sectionZero_of_contMDiff`. The proof of discreteness adapts the corresponding
+step in the proof of that lemma.
 
 Together with Tau Ceti's parametric transversality for affine families
 (`ContMDiffSection.mem_residual_setOf_isRegular_affineFamily`), this shows that a finite family
@@ -63,7 +63,7 @@ variable {𝕜 EM HM M F : Type*} [NontriviallyNormedField 𝕜]
 
 /-- The zero set of a `C^n` section of a vector bundle is closed. -/
 theorem isClosed_setOfPred_eq_zero (t : ContMDiffSection IM F n V) : IsClosed {x | t x = 0} :=
-  VectorBundle.isClosed_setOfPred_eq_zero 𝕜 (b := id) t.contMDiff.continuous
+  t.contMDiff.continuous.isClosed_setOf_snd_eq_zero 𝕜
 
 end Closed
 
