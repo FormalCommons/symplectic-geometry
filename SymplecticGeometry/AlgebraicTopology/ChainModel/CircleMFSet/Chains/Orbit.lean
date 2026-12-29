@@ -63,6 +63,8 @@ is the orbit maps followed by the morphism of families of continuous maps
   map lies over `n ↦ [Y.map i n]`.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_injective`: an equivariant map is
   determined by its orbit map.
+* `SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext_orbitMap`: generators of the
+  family of equivariant maps with the same index and the same orbit map are equal.
 * `SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_postcomp`: the orbit map of the
   composite with a continuous equivariant map `f` is the orbit map followed by the map of orbit
   spaces induced by `f × id`.
@@ -230,6 +232,29 @@ theorem orbitMap_ofMap_apply {i : Y.base.ι} (x : C(Y.base.cell i, X)) (n : Y.ba
   rfl
 
 end EquivariantCellMap
+
+namespace EquivariantFamily
+
+/-- Two generators of the family of equivariant maps are equal when their indices agree and their
+orbit maps agree at each point, read in the base cell of the second index by the cast along that
+equality: an equivariant map is determined by its orbit map
+(`SymplecticGeometry.CircleMFSet.EquivariantCellMap.orbitMap_injective`).
+
+The point is cast as in `SymplecticGeometry.CircleMFSet.EquivariantFamily.generator_ext`: when the
+indices agree by definition, the cast of a point is the point by definition. -/
+theorem generator_ext_orbitMap {n : ℕ} {g g' : (Y.equivariantFamily X).Generator n}
+    (hidx : g.idx = g'.idx)
+    (horbit : ∀ x : Y.base.cell g.idx, EquivariantCellMap.orbitMap (X := X) g.val x =
+      EquivariantCellMap.orbitMap (X := X) g'.val
+        (cast (congrArg (fun i => (Y.base.cell i : Type _)) hidx) x)) :
+    g = g' := by
+  obtain ⟨i, _, σ⟩ := g
+  obtain ⟨j, _, τ⟩ := g'
+  obtain rfl : i = j := hidx
+  exact MFSet.Family.Generator.ext rfl ((cast_eq _ σ).trans (EquivariantCellMap.orbitMap_injective
+    (ContinuousMap.ext fun x => (horbit x).trans (congrArg _ (cast_eq _ x)))))
+
+end EquivariantFamily
 
 variable (Y X) in
 /-- The **orbit maps** of a circle MF-set `Y` on a space `X` with an action of `Circle`: the

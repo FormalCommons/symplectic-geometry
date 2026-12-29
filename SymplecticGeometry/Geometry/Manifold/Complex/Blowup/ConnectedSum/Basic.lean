@@ -270,9 +270,7 @@ theorem connectedSumBall_zero : c.connectedSumBall 0 = remodelHomeomorph _ M p�
 target of `c`. -/
 theorem equiv_univBall_mem_target (v : EuclideanSpace ℂ (Fin (n + 1))) :
     EuclideanSpace.equiv (Fin (n + 1)) ℂ (univBall 0 c.ballRadius v) ∈ c.target := by
-  have h := (univBall (0 : EuclideanSpace ℂ (Fin (n + 1))) c.ballRadius).map_source
-    (x := v) (by simp)
-  rw [univBall_target 0 c.ballRadius_pos] at h
+  have h := univBall_mem_ball c.ballRadius_pos (0 : EuclideanSpace ℂ (Fin (n + 1))) v
   have h' := c.closedBall_ballRadius_subset (ball_subset_closedBall h)
   rw [euclideanChart_def, remodelChart_target] at h'
   -- `exact`: the inverse of the identification of the models is `EuclideanSpace.equiv`.
@@ -896,8 +894,8 @@ than `ε`. -/
 theorem radialRescale_mem_openNbhd (hε : 0 < ε) (p : BlowupModel n) :
     radialRescale ε p ∈ openNbhd n ε := by
   rw [mem_openNbhd_iff_mem_ball, blowdown_radialRescale,
-    ContinuousLinearEquiv.symm_apply_apply, ← univBall_target 0 hε]
-  exact (univBall 0 ε).map_source (by simp)
+    ContinuousLinearEquiv.symm_apply_apply]
+  exact univBall_mem_ball hε 0 _
 
 variable (ε) in
 /-- The radial rescaling is injective. -/

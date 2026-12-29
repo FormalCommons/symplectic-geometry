@@ -82,6 +82,8 @@ open scoped Manifold ContDiff VectorBundle.ComplexToReal
 
 namespace SymplecticGeometry.Bundle
 
+attribute [local instance] OnePoint.circleAction
+
 open scoped ContMDiffHermitianMetric
 
 attribute [local instance] finrank_real_complex_fact'

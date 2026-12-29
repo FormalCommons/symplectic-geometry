@@ -13,13 +13,12 @@ import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 # The extra point at a glued node
 
 Let `C` be a tree of spheres with matrices `Z e` of Möbius coordinates at the branches `e` of its
-nodes, node positions `σ` and gluing parameters `τ`, and write `Ẑ e = Z e * !![1, σ e; 0, 1]` for
-the moved coordinate matrices. Let `e` be a branch from the component `v` to the component `v'`
-whose node is glued (`τ e.1 ≠ 0`), with `Z e` and `Z e.rev` invertible. Two homogeneous
-coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node of `e` when
-`a = adjugate (Ẑ e) *ᵥ w` and `a' = adjugate (Ẑ e.rev) *ᵥ w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
-`(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the regluing with an extra point,
-computed with the new mark at `w` on `v` and at `w'` on `v'`, are the same
+nodes, node positions `σ` and gluing parameters `τ`. Let `e` be a branch from the component `v` to
+the component `v'` whose node is glued (`τ e.1 ≠ 0`), with `Z e` and `Z e.rev` invertible. Two
+homogeneous coordinates `w` on `v` and `w'` on `v'` are related by the plumbing at the node of `e`
+when `a = C.branchCoord Z σ e w` and `a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0`, `a' 1 ≠ 0`
+and `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`. Then the cross ratios of the regluing with an extra
+point, computed with the new mark at `w` on `v` and at `w'` on `v'`, are the same
 (`TreeCurve.reglueMoveCrossRatios_eq_of_branch`).
 
 This is the case `m = C.reglueMarks y x` of
@@ -62,8 +61,8 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 
 /-- **Points related at a glued node give the same cross ratios of the regluing with an extra
 point.** Let the branch `e` join the component `v` to the component `v'`, with `τ e.1 ≠ 0` and
-`Z e`, `Z e.rev` invertible, and write `Ẑ e = Z e * !![1, σ e; 0, 1]`. Let
-`a = adjugate (Ẑ e) *ᵥ w` and `a' = adjugate (Ẑ e.rev) *ᵥ w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
+`Z e`, `Z e.rev` invertible. Let `a = C.branchCoord Z σ e w` and
+`a' = C.branchCoord Z σ e.rev w'` have `a 1 ≠ 0`, `a' 1 ≠ 0` and
 `(a 0 / a 1) * (a' 0 / a' 1) = τ e.1`, so that the points `w` of `v` and `w'` of `v'` are
 identified by the plumbing at the node of `e`. Then for points `z` of `v` and `z'` of `v'` that
 are not special, the cross ratios of the regluing with the new mark at `w` on `v` and at `w'` on
@@ -75,15 +74,11 @@ theorem reglueMoveCrossRatios_eq_of_branch {e : (serreGraph C.data).E} {v v' : C
     (Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ) (σ : (serreGraph C.data).E → ℂ)
     (τ : C.Flag → ℂ) (x : M → Fin 2 → ℂ) {w w' : Fin 2 → ℂ} (hτ : τ e.1 ≠ 0)
     (hZ : (Z e).det ≠ 0) (hZ' : (Z ((serreGraph C.data).rev e)).det ≠ 0)
-    (h1 : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 ≠ 0)
-    (h1' : (adjugate (Z ((serreGraph C.data).rev e) *
-      !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1 ≠ 0)
-    (h : (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 0 /
-        (adjugate (Z e * !![1, σ e; 0, 1]) *ᵥ w) 1 *
-      ((adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 0 /
-        (adjugate (Z ((serreGraph C.data).rev e) *
-          !![1, σ ((serreGraph C.data).rev e); 0, 1]) *ᵥ w') 1) = τ e.1) :
+    (h1 : C.branchCoord Z σ e w 1 ≠ 0)
+    (h1' : C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1 ≠ 0)
+    (h : C.branchCoord Z σ e w 0 / C.branchCoord Z σ e w 1 *
+      (C.branchCoord Z σ ((serreGraph C.data).rev e) w' 0 /
+        C.branchCoord Z σ ((serreGraph C.data).rev e) w' 1) = τ e.1) :
     C.reglueMoveCrossRatios hz y Z σ τ x w = C.reglueMoveCrossRatios hz' y Z σ τ x w' := by
   rw [reglueMoveCrossRatios_def, reglueMoveCrossRatios_def]
   exact branchCrossRatios_markAt_eq_of_branch hv hv' hz hz' Z σ τ hτ hZ hZ' h1 h1' h

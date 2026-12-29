@@ -124,7 +124,7 @@ Facts about the Wirtinger derivatives `∂` and `\bar∂` that Tau Ceti's
   the value at `u` of the complex-linear part of `(D²g).flip`.
 * `TauCeti.norm_fderiv_wirtingerDeriv_apply_sub_le`: so the values of that derivative at two
   points differ by at most `‖u‖` times the norm of the difference of `iteratedFDeriv ℝ 2 g`
-  there, by `ContinuousLinearMap.norm_complexLinearPart_apply_le`; the analogue, one order up,
+  there, by Tau Ceti's `ContinuousLinearMap.norm_complexLinearPart_le`; the analogue, one order up,
   of Tau Ceti's `TauCeti.norm_wirtingerDeriv_apply_sub_le`.
 * `ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le`: for `g` real `C^(k+1)` at `x`, the
   `k`-th derivative of `y ↦ ∂g(y) u` at `x` is bounded by `‖D^(k+1)g(x)‖ ‖u‖`, since that map is
@@ -711,7 +711,8 @@ theorem _root_.ContDiffAt.norm_iteratedFDeriv_wirtingerDeriv_apply_le {x : V} {k
     simp [L, wirtingerDeriv_eq_complexLinearPart]
   rw [h, ← norm_iteratedFDeriv_fderiv, mul_comm]
   exact L.norm_iteratedFDeriv_comp_left_le_of_forall_norm_le (norm_nonneg u)
-    (fun Ψ ↦ by simpa [L, mul_comm] using Ψ.norm_complexLinearPart_apply_le u)
+    (fun Ψ ↦ by
+      simpa [L, mul_comm] using Ψ.complexLinearPart.le_of_opNorm_le Ψ.norm_complexLinearPart_le u)
     (hg.fderiv_right (by norm_cast)) le_rfl
 
 /-- On `EuclideanSpace ℂ σ`, for `g` real `C^(k+1)` at `x`, the `k`-th derivative at `x` of
@@ -828,7 +829,8 @@ theorem norm_fderiv_wirtingerDeriv_apply_sub_le {x y : V} (hx : ContDiffAt ℝ 2
   rw [hx.fderiv_wirtingerDeriv_apply_eq_complexLinearPart,
     hy.fderiv_wirtingerDeriv_apply_eq_complexLinearPart, ← sub_apply,
     ← ContinuousLinearMap.complexLinearPart_sub]
-  refine (ContinuousLinearMap.norm_complexLinearPart_apply_le _ u).trans_eq ?_
+  refine ((ContinuousLinearMap.complexLinearPart _).le_of_opNorm_le
+    (ContinuousLinearMap.norm_complexLinearPart_le _) u).trans_eq ?_
   rw [← ContinuousLinearMap.coe_flipₗᵢ (𝕜 := ℝ), ← LinearIsometryEquiv.map_sub,
     LinearIsometryEquiv.norm_map, norm_fderiv_fderiv_sub]
 

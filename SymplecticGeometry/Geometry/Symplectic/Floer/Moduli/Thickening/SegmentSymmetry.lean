@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Thickening.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
+import TauCeti.Analysis.Complex.RiemannSurface.Genus
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
@@ -97,7 +97,8 @@ theorem two_lt_encard_specialPoints_marking (α : A)
   have hF := α.val.2.chart.isStableDomainCurve_fibre (x.b α)
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := isPrestableDomain_iff.mp hF.isPrestableDomain
   have hpos := hF.two_mul_surfaceGenus_sub_two_add_ncard_pos ((x.φ α).toIso.vertexEquiv v)
-  rw [(x.φ α).toIso.surfaceGenus_vertexEquiv v, surfaceGenus_onePoint_complex] at hpos
+  rw [(x.φ α).toIso.surfaceGenus_vertexEquiv v,
+    RiemannSurface.surfaceGenus_onePoint_complex] at hpos
   rw [← (x.φ α).encard_specialPoints_vertexEquiv v,
     ← (finite_of_ncard_pos (by omega)).cast_ncard_eq]
   exact_mod_cast (by omega)

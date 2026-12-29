@@ -36,7 +36,7 @@ subspace.
 If `A` is hyperbolic, in the real form of Tau Ceti's
 `ContinuousLinearMap.exists_projection_exponential_bounds` (no `v, w`, not both zero, with
 `A v = -ω • w` and `A w = ω • v`), then the two half-plane spectral subspaces are complementary
-(`Module.End.isCompl_spectralSubspace_re_neg_re_pos`, in
+(`LinearMap.isCompl_spectralSubspace_re_neg_re_pos`, in
 `SymplecticGeometry.LinearAlgebra.Eigenspace.Hyperbolic`). So are the stable and unstable subspaces,
 by Tau Ceti's `ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero`
 applied to the characteristic polynomial, whose complex roots are off the imaginary axis
@@ -75,8 +75,8 @@ theorem spectralSubspace_re_neg_le_stableSubspace (A : E →L[ℝ] E) :
   have := FiniteDimensional.completeSpace ℝ E
   set S : Set ℂ := {z | z.re < 0}
   have hS : ∀ z ∈ S, (starRingEnd ℂ) z ∈ S := fun z hz => by simpa [S] using hz
-  obtain ⟨p, -, hpS, hp⟩ := Module.End.exists_spectralSubspace_eq_ker_aeval (A : E →ₗ[ℝ] E) S
-  obtain ⟨q, -, hqS, hq⟩ := Module.End.exists_spectralSubspace_eq_ker_aeval (A : E →ₗ[ℝ] E) Sᶜ
+  obtain ⟨p, -, hpS, hp⟩ := LinearMap.exists_spectralSubspace_eq_ker_aeval (A : E →ₗ[ℝ] E) S
+  obtain ⟨q, -, hqS, hq⟩ := LinearMap.exists_spectralSubspace_eq_ker_aeval (A : E →ₗ[ℝ] E) Sᶜ
   have hcompl := LinearMap.isCompl_spectralSubspace_compl (A : E →ₗ[ℝ] E) fun z _ =>
     ⟨fun h => by simpa using hS _ h, hS z⟩
   rw [hp, hq] at hcompl
@@ -134,7 +134,7 @@ theorem spectralSubspace_re_neg_le_stableSubspace (A : E →L[ℝ] E) :
 theorem spectralSubspace_re_pos_le_unstableSubspace (A : E →L[ℝ] E) :
     LinearMap.spectralSubspace (A : E →ₗ[ℝ] E) {z | 0 < z.re} ≤ A.unstableSubspace := by
   have h := (-A).spectralSubspace_re_neg_le_stableSubspace
-  rw [stableSubspace_neg, toLinearMap_neg, Module.End.spectralSubspace_neg] at h
+  rw [stableSubspace_neg, toLinearMap_neg, LinearMap.spectralSubspace_neg] at h
   convert h using 2
   ext z
   simp
@@ -150,7 +150,7 @@ theorem stableSubspace_eq_spectralSubspace_re_neg
     (isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero (aeval_self_charpoly A)
       fun _ ↦ Module.End.re_ne_zero_of_aeval_charpoly_eq_zero hA)
   have h2 := Submodule.finrank_add_eq_of_isCompl 
-    (Module.End.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
+    (LinearMap.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
   have h3 := Submodule.finrank_mono A.spectralSubspace_re_neg_le_stableSubspace
   have h4 := Submodule.finrank_mono A.spectralSubspace_re_pos_le_unstableSubspace
   exact (Submodule.eq_of_le_of_finrank_eq A.spectralSubspace_re_neg_le_stableSubspace
@@ -165,7 +165,7 @@ theorem unstableSubspace_eq_spectralSubspace_re_pos
     (isCompl_stableSubspace_unstableSubspace_of_aeval_eq_zero (aeval_self_charpoly A)
       fun _ ↦ Module.End.re_ne_zero_of_aeval_charpoly_eq_zero hA)
   have h2 := Submodule.finrank_add_eq_of_isCompl 
-    (Module.End.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
+    (LinearMap.isCompl_spectralSubspace_re_neg_re_pos (f := (A : E →ₗ[ℝ] E)) hA)
   have h3 := Submodule.finrank_mono A.spectralSubspace_re_neg_le_stableSubspace
   have h4 := Submodule.finrank_mono A.spectralSubspace_re_pos_le_unstableSubspace
   exact (Submodule.eq_of_le_of_finrank_eq A.spectralSubspace_re_pos_le_unstableSubspace
