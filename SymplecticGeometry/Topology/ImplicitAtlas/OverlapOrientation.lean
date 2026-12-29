@@ -12,6 +12,7 @@ public import SymplecticGeometry.Algebra.Group.Pi.Finset
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Quotient
 import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
+import TauCeti.CategoryTheory.Thin
 
 /-!
 # The comparison of the orientation sheaves over `V_I ∩ V_J`
@@ -1088,67 +1089,58 @@ theorem chartOrientationSheafRestrictIso_hom_hom_app_res_of_chartOrientationShea
             (ofHom (ContinuousMap.subtypeVal (𝒜.footprint J))) (𝒜.chartOrientationSheaf k J)
             (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)).symm
           ((𝒜.chartOrientationSheaf k J).obj.map (homOfLE le_top).op tJ)) := by
-  have res : ∀ {K : Finset A} (t : (𝒜.chartOrientationSheaf k K).obj.obj (op ⊤))
-      {P Q : Opens (𝒜.footprint K)} (g : op P ⟶ op Q),
-      (𝒜.chartOrientationSheaf k K).obj.map g
-          ((𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op t) =
-        (𝒜.chartOrientationSheaf k K).obj.map (homOfLE le_top).op t := by
-    intro K t P Q g
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-    rfl
+  -- the open of `U_I` above `D`
+  set W : Opens (𝒜.footprintInter I J) := (Opens.map (𝒜.footprintInter I J).ofHomVal).obj
+    ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
+      (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D))
   have hn := ConcreteCategory.congr_hom
-    ((𝒜.chartOrientationSheafIso k h).hom.hom.naturality
-      (homOfLE (le_top : (Opens.map (𝒜.footprintInter I J).ofHomVal).obj
-            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
-              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) ≤ ⊤)).op)
+    ((𝒜.chartOrientationSheafIso k h).hom.hom.naturality (homOfLE (le_top : W ≤ ⊤)).op)
     (eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
             (𝒜.chartOrientationSheaf k I) ⊤).symm
           ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op tI))
   simp only [ConcreteCategory.comp_apply, ht] at hn
   have eI : ((𝒜.footprintInter I J).sheafRestrict.obj (𝒜.chartOrientationSheaf k I)).obj.map
-        (homOfLE (le_top : (Opens.map (𝒜.footprintInter I J).ofHomVal).obj
-            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
-              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) ≤ ⊤)).op
+        (homOfLE (le_top : W ≤ ⊤)).op
         (eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
             (𝒜.chartOrientationSheaf k I) ⊤).symm
           ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op tI)) =
       eqToHom ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj' (𝒜.chartOrientationSheaf k I)
-          _).symm ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op tI) := by
-    rw [← res tI ((𝒜.footprintInter I J).isOpenEmbedding_ofHomVal.isOpenMap.functor.map
-      (homOfLE (le_top : (Opens.map (𝒜.footprintInter I J).ofHomVal).obj
-            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
-              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) ≤ ⊤))).op]
-    -- the restriction maps of the restriction to `U_I` are those of the chart sheaf, and the
-    -- `eqToHom`s are identities, both by unfolding `Opens.sheafRestrict`
-    rfl
+          W).symm ((𝒜.chartOrientationSheaf k I).obj.map (homOfLE le_top).op tI) := by
+    refine (eqToHom_symm_eqToHom_apply ((𝒜.footprintInter I J).sheafRestrict_obj_obj_obj'
+      (𝒜.chartOrientationSheaf k I) W) _).symm.trans ?_
+    congr 1
+    rw [Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply,
+      eqToHom_eqToHom_apply, eqToHom_apply_self, Functor.map_map_apply]
   have eJ : ((Sheaf.pushforward _ (𝒜.footprintInterIso I J).hom).obj
         ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J))).obj.map
-        (homOfLE (le_top : (Opens.map (𝒜.footprintInter I J).ofHomVal).obj
-            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
-              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) ≤ ⊤)).op
+        (homOfLE (le_top : W ≤ ⊤)).op
         (eqToHom (Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso I J).hom
           ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) ⊤).symm
           (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
             (𝒜.chartOrientationSheaf k J) _).symm
           ((𝒜.chartOrientationSheaf k J).obj.map (homOfLE le_top).op tJ))) =
       eqToHom (Sheaf.pushforward_obj_obj_obj (𝒜.footprintInterIso I J).hom
-          ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) _).symm
+          ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) W).symm
         (eqToHom ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
             (𝒜.chartOrientationSheaf k J) _).symm
           ((𝒜.chartOrientationSheaf k J).obj.map (homOfLE le_top).op tJ)) := by
-    rw [← res tJ ((𝒜.footprintInter J I).isOpenEmbedding_ofHomVal.isOpenMap.functor.map
-      ((Opens.map (𝒜.footprintInterIso I J).hom).map
-      (homOfLE (le_top : (Opens.map (𝒜.footprintInter I J).ofHomVal).obj
-            ((Opens.map (ofHom (ContinuousMap.subtypeVal (𝒜.footprint I)))).obj
-              (U.isOpenEmbedding_ofHomVal.isOpenMap.functor.obj D)) ≤ ⊤)))).op]
-    -- likewise, after unfolding the pushforward along `footprintInterIso I J` as well
-    rfl
+    refine (eqToHom_symm_eqToHom_apply (Sheaf.pushforward_obj_obj_obj
+      (𝒜.footprintInterIso I J).hom
+      ((𝒜.footprintInter J I).sheafRestrict.obj (𝒜.chartOrientationSheaf k J)) W) _).symm.trans ?_
+    congr 1
+    refine (eqToHom_symm_eqToHom_apply ((𝒜.footprintInter J I).sheafRestrict_obj_obj_obj'
+      (𝒜.chartOrientationSheaf k J) _) _).symm.trans ?_
+    congr 1
+    rw [Sheaf.eqToHom_pushforward_obj_obj_obj_pushforward_obj_obj_map_apply,
+      Opens.eqToHom_sheafRestrict_obj_obj_obj'_sheafRestrict_obj_obj_map_apply]
+    simp only [eqToHom_eqToHom_apply, eqToHom_apply_self]
+    rw [Functor.map_map_apply]
   rw [eI, eJ] at hn
   rw [chartOrientationSheafRestrictIso_hom_hom_app]
   simp only [ConcreteCategory.comp_apply, eqToHom_eqToHom_apply, eqToHom_apply_self]
-  rw [res, hn]
+  rw [Functor.map_map_apply, hn]
   simp only [eqToHom_eqToHom_apply, eqToHom_apply_self]
-  rw [res]
+  rw [Functor.map_map_apply]
 
 end TauCeti.ImplicitAtlasWithBoundary
 
