@@ -107,15 +107,16 @@ open set `U₀` and pairwise disjoint open sets `U i` that together cover `B`, t
 core with fibre `F`, the chart `none` over `U₀` and the chart `some i` over `U i`, whose
 coordinate change from the chart `a` to the chart `b` is `ρ (disjointChartsCocycle g a b x)`; from
 the outer chart to the chart `i`, it is `ρ (g i x)`. The preferred chart at `x` is the chart `i`
-when `x ∈ U i`, and the outer one when `x` lies in no `U i`: the chart `Set.indexOf U x`. -/
+when `x ∈ U i`, and the outer one when `x` lies in no `U i`: the chart
+`PEquiv.ofRelFun (fun x i ↦ x ∈ U i) x`. -/
 def disjointChartsCore : VectorBundleCore 𝕜 B F (Option ι) :=
   coboundaryCore (fun a ↦ a.elim U₀ U) (fun a ↦ by rcases a with _ | i; exacts [hU₀, hU i])
-    (indexOf U)
+    (PEquiv.ofRelFun fun x i ↦ x ∈ U i)
     (fun x ↦ by
-      rcases h : indexOf U x with _ | i
+      rcases h : PEquiv.ofRelFun (fun x i ↦ x ∈ U i) x with _ | i
       · exact (hcover.symm ▸ mem_univ x : x ∈ U₀ ∪ ⋃ i, U i).resolve_right
-          (indexOf_eq_none_iff.1 h)
-      · exact mem_of_indexOf_eq_some (K := U) h)
+          fun hx ↦ (mem_iUnion.1 hx).elim (PEquiv.ofRelFun_eq_none_iff.1 h)
+      · exact PEquiv.rel_of_ofRelFun_eq_some (r := fun x i ↦ x ∈ U i) h)
     ρ (fun a x ↦ a.elim 1 (g · x))
     (fun a b hab ↦ by
       rcases a with _ | i <;> rcases b with _ | j
@@ -126,15 +127,15 @@ def disjointChartsCore : VectorBundleCore 𝕜 B F (Option ι) :=
 
 /-- The core of disjoint charts is the core glued along the coboundary of `h none x = 1` and
 `h (some i) x = g i x`, over the cover `V none = U₀`, `V (some i) = U i`, whose preferred chart
-at `x` is `Set.indexOf U x`: a chart `i` with `x ∈ U i` if there is one, and the outer chart
-otherwise. -/
+at `x` is `PEquiv.ofRelFun (fun x i ↦ x ∈ U i) x`: a chart `i` with `x ∈ U i` if there is one,
+and the outer chart otherwise. -/
 theorem disjointChartsCore_eq_coboundaryCore (hV : ∀ a : Option ι, IsOpen (a.elim U₀ U))
-    (hm : ∀ x, x ∈ (indexOf U x).elim U₀ U)
+    (hm : ∀ x, x ∈ (PEquiv.ofRelFun (fun x i ↦ x ∈ U i) x).elim U₀ U)
     (hh : ∀ a b : Option ι, a ≠ b → ContinuousOn (fun x ↦ ρ (a.elim 1 (g · x)))
       (a.elim U₀ U ∩ b.elim U₀ U)) :
     disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg =
       coboundaryCore (fun a ↦ a.elim U₀ U) hV
-        (indexOf U) hm ρ
+        (PEquiv.ofRelFun fun x i ↦ x ∈ U i) hm ρ
         (fun a x ↦ a.elim 1 (g · x)) hh :=
   (rfl)
 
@@ -165,21 +166,23 @@ theorem baseSet_localTriv_disjointChartsCore_some (i : ι) :
     ((disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).localTriv (some i)).baseSet = U i :=
   baseSet_disjointChartsCore_some ..
 
-/-- The preferred chart at `x` is `Set.indexOf U x`: a chart `i` with `x ∈ U i` if there is one,
-and the outer chart otherwise. -/
+/-- The preferred chart at `x` is `PEquiv.ofRelFun (fun x i ↦ x ∈ U i) x`: a chart `i` with
+`x ∈ U i` if there is one, and the outer chart otherwise. -/
 theorem indexAt_disjointChartsCore (x : B) :
-    (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x = indexOf U x :=
+    (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x =
+      PEquiv.ofRelFun (fun x i ↦ x ∈ U i) x :=
   indexAt_coboundaryCore ..
 
 /-- The preferred chart at a point of `U i` is the chart `i`. -/
 theorem indexAt_disjointChartsCore_of_mem {i : ι} {x : B} (hx : x ∈ U i) :
     (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x = some i := by
-  rw [indexAt_disjointChartsCore, indexOf_of_mem hdisj hx]
+  rw [indexAt_disjointChartsCore, (PEquiv.ofRelFun_mem_eq_some_iff hdisj).2 hx]
 
 /-- The preferred chart at a point of no `U i` is the outer chart. -/
 theorem indexAt_disjointChartsCore_of_notMem {x : B} (hx : x ∉ ⋃ i, U i) :
     (disjointChartsCore U₀ U ρ g hU₀ hU hdisj hcover hg).indexAt x = none := by
-  rw [indexAt_disjointChartsCore, indexOf_of_notMem hx]
+  rw [indexAt_disjointChartsCore,
+    PEquiv.ofRelFun_eq_none_iff.2 fun i hi ↦ hx (mem_iUnion.2 ⟨i, hi⟩)]
 
 /-- The coordinate change from the chart `a` to the chart `b` is
 `ρ (disjointChartsCocycle g a b x)`. -/
