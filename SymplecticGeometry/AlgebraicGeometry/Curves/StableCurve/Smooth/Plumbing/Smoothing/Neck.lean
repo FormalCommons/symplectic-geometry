@@ -325,7 +325,7 @@ theorem exists_eventually_neckDiscs [Finite L]
     intro e q hq hne h0
     refine hne (hy q (.inl e) hq ?_)
     have h1 : (Matrix.of ![(Z e).adjugate *ᵥ y q, (Z e).adjugate *ᵥ y (.inl e)]).det = 0 := by
-      rw [hyZ, Matrix.mulVec_mulVec, Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec]
+      rw [hyZ, Matrix.adjugate_mulVec_mulVec]
       simp only [Matrix.det_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         h0]
       simp
