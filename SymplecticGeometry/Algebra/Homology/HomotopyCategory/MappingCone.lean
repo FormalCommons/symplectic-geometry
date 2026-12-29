@@ -439,12 +439,14 @@ noncomputable def mappingConeFunctorRetract (h : RetractArrow τ τ') :
 
 /-- The section of the retract of mapping cone functors is the map of mapping cone functors of
 the square of the section of `h`. -/
+@[simp]
 lemma mappingConeFunctorRetract_i (h : RetractArrow τ τ') :
     (mappingConeFunctorRetract h).i = mappingConeFunctorMap h.i.left h.i.right h.i_w.symm :=
   (rfl)
 
 /-- The retraction of the retract of mapping cone functors is the map of mapping cone functors of
 the square of the retraction of `h`. -/
+@[simp]
 lemma mappingConeFunctorRetract_r (h : RetractArrow τ τ') :
     (mappingConeFunctorRetract h).r = mappingConeFunctorMap h.r.left h.r.right h.r_w.symm :=
   (rfl)

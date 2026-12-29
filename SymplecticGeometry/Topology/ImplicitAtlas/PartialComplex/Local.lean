@@ -773,6 +773,60 @@ noncomputable def boundaryPartialSliceComplexInclusionRetractArrow {I J B : Fins
           mapsTo_subtypeVal_compl_relativeConeSupportOf)
     retract := Arrow.hom_ext _ _ (Retract.retract _) (Retract.retract _) }
 
+/-- The section of `boundaryPartialSliceComplexInclusionRetractArrow` on the boundary slice is the
+section of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant chains. -/
+@[simp]
+theorem boundaryPartialSliceComplexInclusionRetractArrow_i_left {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i.left =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+      (supportPairInvariantChainsRetract ρ _ _ (fun g K ↦ mapsTo_smul_compl_relativeConeSupportOf
+        coe_deformationSliceBoundaryMulAction_smul
+        (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K)) hΓ _).i :=
+  (rfl)
+
+/-- The section of `boundaryPartialSliceComplexInclusionRetractArrow` on `E_(B ∖ I) × Y_IJ` is
+the section of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant chains. -/
+@[simp]
+theorem boundaryPartialSliceComplexInclusionRetractArrow_i_right {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).i.right =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      (supportPairInvariantChainsRetract ρ _ _
+        (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB) hΓ _).i :=
+  (rfl)
+
+/-- The retraction of `boundaryPartialSliceComplexInclusionRetractArrow` on the boundary slice is
+the retraction of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant
+chains. -/
+@[simp]
+theorem boundaryPartialSliceComplexInclusionRetractArrow_r_left {I J B : Finset A} (hIJ : I ⊆ J)
+    (hJB : J ⊆ B) :
+    (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r.left =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      letI := 𝒜.deformationSliceBoundaryMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceBoundaryMulAction hIJ hJB
+      (supportPairInvariantChainsRetract ρ _ _ (fun g K ↦ mapsTo_smul_compl_relativeConeSupportOf
+        coe_deformationSliceBoundaryMulAction_smul
+        (mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB g K)) hΓ _).r :=
+  (rfl)
+
+/-- The retraction of `boundaryPartialSliceComplexInclusionRetractArrow` on `E_(B ∖ I) × Y_IJ` is
+the retraction of Tau Ceti's retract `supportPairInvariantChainsRetract` of its invariant
+chains. -/
+@[simp]
+theorem boundaryPartialSliceComplexInclusionRetractArrow_r_right {I J B : Finset A}
+    (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    (𝒜.boundaryPartialSliceComplexInclusionRetractArrow hΓ hIJ hJB).r.right =
+      letI := 𝒜.deformationSliceMulAction hIJ hJB
+      haveI := 𝒜.continuousConstSMul_deformationSliceMulAction hIJ hJB
+      (supportPairInvariantChainsRetract ρ _ _
+        (𝒜.mapsTo_smul_compl_deformationSliceSupportHom hIJ hJB) hΓ _).r :=
+  (rfl)
+
 variable (𝒜) in
 /-- **The absolute partial slice complex is a retract of the relative cone.** When the orders of
 the isotropy groups are units of `k`, the absolute partial slice complex is a retract, as a

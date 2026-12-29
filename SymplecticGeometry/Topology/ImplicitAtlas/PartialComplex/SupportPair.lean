@@ -54,7 +54,10 @@ The retract `invariantChainsFunctorMapRetractArrow` follows Tau Ceti's
 `TauCeti.ImplicitAtlas.supportPairInvariantChainsRetract`
 (`TauCeti.Topology.ImplicitAtlas.PartialComplex.HomotopyKSheaf`), which makes the invariant chains
 a retract of all chains by `CategoryTheory.Limits.SingleObj.limRetract`, for the arrow of an
-equivariant map in place of the K-presheaf of pairs.
+equivariant map in place of the K-presheaf of pairs. The proof of
+`whiskerRight_supportPairPresheafHom_comp_supportPairChainsIso_hom` follows the proof of
+naturality inside Tau Ceti's `TauCeti.ImplicitAtlas.supportPairChainsIso`, with the map of pairs
+induced by an equivariant map in place of the restriction maps along `K ≤ L`.
 
 ## References
 
