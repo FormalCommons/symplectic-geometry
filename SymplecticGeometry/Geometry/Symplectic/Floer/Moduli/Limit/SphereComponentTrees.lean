@@ -13,6 +13,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereSu
 import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.RootComponentTrees
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.SphereComponentLimits
+import SymplecticGeometry.Topology.Instances.AddCircle.Lift
 import TauCeti.Order.Filter.AtTopBot
 
 /-!
@@ -262,6 +263,20 @@ theorem parent_ne_of_forall_p_ne (h : SphereComponentLimits e δ y c τ) {w : Fi
     (hw : ∀ b, h.p b ≠ Option.some w) (ν : ℕ) (u : {v // v ∉ range (y ν).domain.cylinders}) :
     (y ν).domain.parent u ≠ Option.some (h.f ν w) :=
   parent_ne_of_parent_eq_map_of_forall_parent_ne (h.f ν).bijective (h.parent_eq ν) hw u
+
+/-- **The attachment points of a component, lifted to the plane.** For a component `a` whose
+attachment limits `(s₀ a, t₀ a)` are the point `z` of the plane, read on the cylinder, there are
+points `Y ν` of the plane that tend to `z` and give the attachment point of `f ν a` in cylinder
+coordinates, shifted by `τ ν (i a)`. -/
+theorem exists_lift_attachmentPoint (h : SphereComponentLimits e δ y c τ) (a : Fin h.k)
+    {z : ℝ × ℝ} (hs : h.s₀ a = z.1) (ht : h.t₀ a = z.2) :
+    ∃ Y : ℕ → ℝ × ℝ, (∀ ν, OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.f ν a)) =
+      (τ ν (h.i a) + (Y ν).1, ((Y ν).2 : AddCircle (1 : ℝ)))) ∧ Tendsto Y atTop (𝓝 z) := by
+  obtain ⟨t', ht', htt⟩ := AddCircle.exists_coe_eq_tendsto_of_tendsto
+    (ht ▸ h.tendsto_attachmentPoint_snd a)
+  exact ⟨fun ν ↦ ((OnePoint.cylinderCoord ((y ν).domain.attachmentPoint (h.f ν a))).1 -
+      τ ν (h.i a), t' ν), fun ν ↦ Prod.ext (add_sub_cancel _ _).symm (ht' ν).symm,
+    (hs ▸ h.tendsto_attachmentPoint_fst a).prodMk_nhds htt⟩
 
 open Classical in
 /-- **The limit energy at the point of a root is at least the quantum.** Let every `y ν` be

@@ -28,6 +28,10 @@ that supply such a description of the summands:
   chains over `R` of degree `n` agree when they agree on `r ⊗ o g` for every generator `g` and
   every `r`, where `o g` spans the summand of `g` over `ℤ`.
 
+The first two are the special cases of `SymplecticGeometry.MFSet.Family.intChainsLift` and
+`SymplecticGeometry.MFSet.Family.chainsLift`, the maps out of the chains given by one linear map
+per summand, for the maps `(c g).smulRight (f g)`, `z ↦ c g z • f g`.
+
 For the standard simplices, `c g` is the inverse of `PLCell.stdSimplexOrientationEquiv ⊤` and
 `o g` is `PLCell.stdSimplexOrientation ⊤`, which spans by
 `SymplecticGeometry.PLCell.span_stdSimplexOrientation`.
@@ -51,22 +55,20 @@ section Int
 
 variable {M : Type*} [AddCommGroup M]
 
-open scoped Classical in
 /-- The `ℤ`-linear map out of the chains over `ℤ` of degree `n` of a family that is given by a
 coordinate `c g` on the summand of every generator `g` and a value `f g`: it sends `z` in the
 summand of `g` to `c g z • f g`
-(`SymplecticGeometry.MFSet.Family.intChainsDesc_intChainsLof`). -/
+(`SymplecticGeometry.MFSet.Family.intChainsDesc_intChainsLof`). It is
+`SymplecticGeometry.MFSet.Family.intChainsLift` of the maps `(c g).smulRight (f g)`. -/
 noncomputable def intChainsDesc (c : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ)
     (f : F.Generator n → M) : F.intChains n →ₗ[ℤ] M :=
-  DirectSum.toModule ℤ _ M fun g => LinearMap.toSpanSingleton ℤ M (f g) ∘ₗ c g
+  intChainsLift fun g => (c g).smulRight (f g)
 
-open scoped Classical in
-/-- `SymplecticGeometry.MFSet.Family.intChainsDesc` unfolded: on the summand of every generator
-`g`, the coordinate `c g` followed by the map to the multiples of `f g`. -/
+/-- `SymplecticGeometry.MFSet.Family.intChainsDesc` unfolded:
+`SymplecticGeometry.MFSet.Family.intChainsLift` of the maps `z ↦ c g z • f g`. -/
 theorem intChainsDesc_def (c : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ)
     (f : F.Generator n → M) :
-    intChainsDesc c f =
-      DirectSum.toModule ℤ _ M fun g => LinearMap.toSpanSingleton ℤ M (f g) ∘ₗ c g :=
+    intChainsDesc c f = intChainsLift fun g => (c g).smulRight (f g) :=
   (rfl)
 
 /-- `SymplecticGeometry.MFSet.Family.intChainsDesc c f` sends `z` in the summand of a generator
@@ -76,9 +78,7 @@ theorem intChainsDesc_intChainsLof
     (c : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ) (f : F.Generator n → M)
     (g : F.Generator n) (z : (Y.cell g.idx).orientation ⊤) :
     intChainsDesc c f (F.intChainsLof g z) = c g z • f g := by
-  classical
-  rw [intChainsDesc_def, intChainsLof_def, DirectSum.toModule_lof, LinearMap.comp_apply,
-    LinearMap.toSpanSingleton_apply]
+  rw [intChainsDesc_def, intChainsLift_intChainsLof, LinearMap.smulRight_apply]
 
 end Int
 
@@ -89,18 +89,19 @@ variable (R : Type w) [CommRing R]
 /-- The morphism out of the chains over `R` of degree `n` of a family to an `R`-module `M` that is
 given by a coordinate `c g` on the summand of every generator `g` and a value `f g`: it sends
 `r ⊗ z` in the summand of `g` to `c g z • r • f g`
-(`SymplecticGeometry.MFSet.Family.chainsDesc_chainsLof_tmul`). It is the extension of scalars of
-`SymplecticGeometry.MFSet.Family.intChainsDesc`. -/
+(`SymplecticGeometry.MFSet.Family.chainsDesc_chainsLof_tmul`). It is
+`SymplecticGeometry.MFSet.Family.chainsLift` of the maps `(c g).smulRight (f g)`, the extension
+of scalars of `SymplecticGeometry.MFSet.Family.intChainsDesc`. -/
 noncomputable def chainsDesc {M : ModuleCat.{max u v w} R}
     (c : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ) (f : F.Generator n → M) :
     (F.chains R).X n ⟶ M :=
-  ModuleCat.ofHom (LinearMap.liftBaseChange R (intChainsDesc c f))
+  chainsLift R fun g => (c g).smulRight (f g)
 
-/-- `SymplecticGeometry.MFSet.Family.chainsDesc` unfolded: the extension of scalars of
-`SymplecticGeometry.MFSet.Family.intChainsDesc`. -/
+/-- `SymplecticGeometry.MFSet.Family.chainsDesc` unfolded:
+`SymplecticGeometry.MFSet.Family.chainsLift` of the maps `z ↦ c g z • f g`. -/
 theorem chainsDesc_def {M : ModuleCat.{max u v w} R}
     (c : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ) (f : F.Generator n → M) :
-    chainsDesc R c f = ModuleCat.ofHom (LinearMap.liftBaseChange R (intChainsDesc c f)) :=
+    chainsDesc R c f = chainsLift R fun g => (c g).smulRight (f g) :=
   (rfl)
 
 /-- `SymplecticGeometry.MFSet.Family.chainsDesc R c f` sends `r ⊗ z` in the summand of a
@@ -109,8 +110,7 @@ theorem chainsDesc_chainsLof_tmul {M : ModuleCat.{max u v w} R}
     (c : ∀ g : F.Generator n, (Y.cell g.idx).orientation ⊤ →ₗ[ℤ] ℤ) (f : F.Generator n → M)
     (g : F.Generator n) (r : R) (z : (Y.cell g.idx).orientation ⊤) :
     (chainsDesc R c f).hom (chainsLof R g (r ⊗ₜ z)) = c g z • r • f g := by
-  rw [chainsLof_tmul, chainsDesc_def, ModuleCat.hom_ofHom, LinearMap.liftBaseChange_tmul,
-    intChainsDesc_intChainsLof, smul_comm]
+  rw [chainsDesc_def, chainsLift_chainsLof_tmul, LinearMap.smulRight_apply, smul_comm]
 
 variable {R}
 
