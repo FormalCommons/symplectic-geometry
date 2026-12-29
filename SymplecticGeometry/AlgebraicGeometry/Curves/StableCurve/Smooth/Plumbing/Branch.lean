@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Plu
 public import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.StableTree
 import SymplecticGeometry.Analysis.Matrix.DenseDet
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.LinearAlgebra.Matrix.Adjugate
 import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 import SymplecticGeometry.LinearAlgebra.Matrix.Notation
@@ -105,6 +106,12 @@ This file goes on from there:
   `TreeCurve.branchCrossRatios` has an affine reading that is `C^n` in a `C^n` family of
   coordinates of the marks (`TreeCurve.contDiffAt_affineChart_branchCrossRatios`), the quotient
   of `TreeCurve.contDiff_crossRatioNum` by `TreeCurve.contDiff_crossRatioDen` near it.
+* in the tree `C.markAt v z hz` with a new mark on `v`, given the homogeneous coordinates of a
+  mark `l` of `v`, the vectors of the new mark and of `l` agree on every component while those
+  of the other marks of a quadruple stay independent of them near `((0, 0), m₀)`, so the cross
+  ratio of a quadruple with the new mark at the position `a` and `l` at the position `b` is
+  `OnePoint.crossRatioOfPair ℂ a b` there
+  (`TreeCurve.eventually_branchCrossRatios_markAt_eq_crossRatioOfPair`).
 
 The matrices `Z e` are parameters here: plain matrices, which are invertible exactly where the
 coordinates are Möbius maps.
@@ -1114,6 +1121,83 @@ theorem eventually_branchCrossRatios_mem_moduliSet [Fintype L] (hC : C.IsStable)
       C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h02,
       C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h12⟩
   · exact C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ (pointToward_fst_ne hij)
+
+include hy hZ in
+/-- **The cross ratios of a quadruple with the new mark and a mark of its component, where the
+two share their coordinates.** Let `y` be homogeneous coordinates of the special points as in
+`TreeCurve.eventually_det_markVector_branchMatrix_moved_ne_zero`, let `z` be a point of the
+component `v` that is not special, and let `l` be a mark of `v`. Give the new mark of
+`C.markAt v z hz` the coordinates `m l` of `l`, and the old marks the coordinates `m`. Then for
+all `((σ, τ), m)` near `((0, 0), m₀)`, where `m₀ j = y (.inr j)`, the cross ratio of every
+quadruple `q` with the new mark at the position `a` and `l` at the position `b` is
+`OnePoint.crossRatioOfPair ℂ a b`: the vectors of the new mark and of `l` are equal on every
+component, and those of the two other marks of `q` are independent of them. -/
+theorem eventually_branchCrossRatios_markAt_eq_crossRatioOfPair [Finite L] {v : C.V}
+    {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v) {l : L}
+    (hl : (C.marking.point l).1 = v) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)), fun j ↦ y (.inr j)),
+      ∀ (q : Fin 4 ↪ Option L) (a b : Fin 4), q a = none → q b = Option.some l →
+        (C.markAt v z hz).branchCrossRatios Z p.1.1 p.1.2 (fun o ↦ o.elim (p.2 l) p.2) q =
+          crossRatioOfPair ℂ a b := by
+  filter_upwards [C.eventually_det_markVector_branchMatrix_moved_ne_zero y hy hZ] with p hp
+  intro q a b ha hb
+  set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
+  set w := (C.markAt v z hz).crossRatioComponent q
+  set V : Fin 4 → Fin 2 → ℂ := fun k ↦
+    (C.markAt v z hz).markVector M (fun o ↦ o.elim (p.2 l) p.2) w (q k)
+  have hab : a ≠ b := fun h ↦ by simp [h, hb] at ha
+  -- The new mark and the mark `l` have the same vector.
+  have hVab : V a = V b := by
+    simp only [V, ha, hb, markVector_markAt_none, markVector_markAt_some]
+    rw [markVector_def, hl, Option.elim_none, Option.elim_some]
+  -- Every other mark of `q` projects onto `w`, in `C`, to a point other than that of `l`.
+  have hpt (c : Fin 4) (hca : c ≠ a) (hcb : c ≠ b) {j : L} (hj : q c = Option.some j) :
+      C.pointToward w j ≠ C.pointToward w l := by
+    have hjl : j ≠ l := fun h ↦ hcb (q.injective (by rw [hj, hb, h]))
+    by_cases hw : w = v
+    · rw [hw, ← hl]
+      exact (pointToward_fst_ne hjl.symm).symm
+    intro h
+    -- Off `v`, the new mark and `l` project onto `w` to the flag point toward `v`.
+    have hnl : (C.markAt v z hz).pointToward w (q a) =
+        (C.markAt v z hz).pointToward w (q b) := by
+      rw [ha, hb, pointToward_markAt_none_of_ne C v z hz hw, pointToward_markAt_some,
+        pointToward_of_fst_ne (by rwa [hl, ne_comm]), hl]
+    have hca' : (C.markAt v z hz).pointToward w (q c) =
+        (C.markAt v z hz).pointToward w (q a) := by
+      rw [hnl, hj, hb, pointToward_markAt_some, pointToward_markAt_some, h]
+    -- But the projections of `q 0`, `q 1`, `q 2` are pairwise distinct, so no three of the four
+    -- projections coincide.
+    have hinj : Set.InjOn (fun k ↦ (C.markAt v z hz).pointToward w (q k)) {3}ᶜ :=
+      Fin.injOn_compl_singleton_three_iff.2
+        ((C.markAt v z hz).pairwise_ne_pointToward_crossRatioComponent q)
+    exact hinj.noThreeCoincide.apply_ne hab hca.symm hcb.symm hnl (hnl ▸ hca'.symm)
+  -- So the vectors of the other marks of `q` are independent of that of `l`.
+  have hdet (c : Fin 4) (hca : c ≠ a) (hcb : c ≠ b) : (Matrix.of ![V c, V b]).det ≠ 0 := by
+    obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.1 fun h ↦ hca (q.injective (h.trans ha.symm))
+    simp only [V, hj, hb, markVector_markAt_some]
+    exact hp w j l (hpt c hca hcb hj)
+  obtain ⟨c, hca, hcb⟩ := Fin.exists_ne_and_ne_of_two_lt a b (by decide)
+  have hV0 (k : Fin 4) : V k ≠ 0 := by
+    by_cases hka : k = a
+    · exact hka ▸ hVab ▸ right_ne_zero_of_det_ne_zero (hdet c hca hcb)
+    by_cases hkb : k = b
+    · exact hkb ▸ right_ne_zero_of_det_ne_zero (hdet c hca hcb)
+    exact left_ne_zero_of_det_ne_zero (hdet k hka hkb)
+  -- No three of the points of the vectors coincide.
+  have h3 : Function.NoThreeCoincide fun k ↦ ofHomogeneous (V k) := by
+    have hne (k : Fin 4) (hka : k ≠ a) (hkb : k ≠ b) :
+        ofHomogeneous (V k) ≠ ofHomogeneous (V b) :=
+      fun h ↦ hdet k hka hkb (det_eq_zero_of_ofHomogeneous_eq h)
+    have hab' : ofHomogeneous (V a) = ofHomogeneous (V b) := by rw [hVab]
+    refine Function.noThreeCoincide_iff.2 fun i j k hij hik hjk h h' ↦ ?_
+    by_cases hi : i = a ∨ i = b <;> by_cases hj : j = a ∨ j = b <;> by_cases hk : k = a ∨ k = b
+    all_goals grind
+  classical
+  simp only [branchCrossRatios_def, crossRatioNum_def, crossRatioDen_def, branchMatrix_withMarking]
+  rw [← crossRatioExtend_eq_det (p := fun k ↦ ofHomogeneous (V k)) hV0
+      (fun k ↦ equivProjectivization_ofHomogeneous (hV0 k)) h3,
+    crossRatioExtend_eq_crossRatioOfPair hab (by simp only [hVab]) h3]
 
 end Moved
 
