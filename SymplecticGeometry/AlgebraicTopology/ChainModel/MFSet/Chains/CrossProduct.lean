@@ -37,11 +37,11 @@ associativity.
 
 The cross product is natural in morphisms of MF-sets: for `f : Y ⟶ Z` and `f' : Y' ⟶ Z'`, the image
 of a product of generators under `MFSet.prodMap f f'` is the product of their images
-(`SymplecticGeometry.MFSet.CellMapFamily.pushforward_prod`), and the transport of orientations
-along the product of two isomorphisms of cells sends a product orientation to the product of the
-transports (`PLCell.Iso.orientationEquiv_prod_orientationProd_tmul`), so pushing forward along
+(`SymplecticGeometry.MFSet.CellMapFamily.pushforward_prod`), so pushing forward along
 `MFSet.prodMap f f'` after the cross product is the cross product after pushing forward along `f`
-and `f'`, over `ℤ` and, by base change, over `R`.
+and `f'`, over `ℤ` by
+`SymplecticGeometry.MFSet.Family.Pairing.intChainsPushforward_comp_intChainsCross`, and, by base
+change, over `R`.
 
 It is also natural in continuous maps of the two spaces [Pardon2016, §8.7]: the map of
 chains induced by `f × f'` sends the product of generators `CellMapFamily.prod g g'` to the product
@@ -173,19 +173,12 @@ theorem intChainsPushforward_comp_intChainsCross {Z Z' : MFSet.{u}} (f : Y ⟶ Z
     intChainsPushforward (prodMap f f') n ∘ₗ intChainsCross Y Y' X X' p q n h =
       intChainsCross Z Z' X X' p q n h ∘ₗ
         TensorProduct.map (intChainsPushforward f p) (intChainsPushforward f' q) := by
-  refine Family.intChains_tensor_hom_ext fun g z g' w => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, TensorProduct.map_tmul, intChainsCross_tmul,
-    intChainsPushforward_intChainsLof, intChainsPushforward_intChainsLof, intChainsCross_tmul]
-  -- `rw` cannot reach the left side, whose orientation lies in the module of the product cell only
-  -- up to unfolding; the generators of the two sides agree by `CellMapFamily.pushforward_prod`.
-  -- The isomorphism of cells of `prodMap f f'` is the product of those of `f` and `f'`.
-  exact (intChainsPushforward_intChainsLof _ _ _).trans <|
-    Family.intChainsLof_congr
-        (congrArg (Family.Generator.cast h) (CellMapFamily.pushforward_prod f f' g g'))
-      (heq_of_eq ((LinearEquiv.congr_fun (PLCell.Iso.orientationEquiv_congr
-        (prodMap_iso f f' (g.idx, g'.idx)) _ (OrderIso.map_top _)) _).trans
-        (PLCell.Iso.orientationEquiv_prod_orientationProd_tmul _ _ (OrderIso.map_top _)
-          (OrderIso.map_top _) z w)))
+  rw [intChainsCross_def, intChainsCross_def, intChainsPushforward_def, intChainsPushforward_def,
+    intChainsPushforward_def]
+  -- `CellMapFamily.pushforward` and `CellMapFamily.prod` are, by definition, the image under
+  -- `cellMapFamilyHomOver` and the product under `cellMapPairing`.
+  exact (cellMapPairing Y Y' X X').intChainsPushforward_comp_intChainsCross
+    (cellMapPairing Z Z' X X') _ _ _ p q n h (CellMapFamily.pushforward_prod f f')
 
 /-! ### Naturality in continuous maps -/
 
@@ -558,19 +551,15 @@ theorem intChainComplexCross_assoc :
             (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ ((Y.cellMapFamily X).intChainComplex ◁ intChainComplexCross Y' Y'' X' X'') ≫
         intChainComplexCross Y (Y'.prod Y'') X (X' × X'') := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
-  rw [ι_ι_associator_hom_assoc ((Y.cellMapFamily X).intChainComplex)
-      ((Y'.cellMapFamily X').intChainComplex)
-      ((Y''.cellMapFamily X'').intChainComplex) p q r (p + q) (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n _ => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_intChainComplexCross_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_intChainComplexCross_f, ιTensorObj_intChainComplexCross_f,
     ιTensorObj_intChainComplexCross_f, intChainComplexPushforward_f, intChainComplexMap_f]
-  exact ModuleCat.hom_ext (intChainsCross_assoc (Y := Y) (Y' := Y') (Y'' := Y'') (X := X)
-    (X' := X') (X'' := X'') rfl h' rfl (by omega))
+  -- The degree conditions of `intChainsCross_assoc` are read off the goal: given as terms
+  -- (`rfl`, the degree hypothesis, `by omega`), their elaboration unfolds the cross products
+  -- and times out.
+  exact ModuleCat.hom_ext (intChainsCross_assoc _ _ _ _)
 
 end Complex
 
@@ -653,19 +642,15 @@ theorem chainsProd_assoc :
           chainsMap R (Homeomorph.prodAssoc X X' X'').toContinuousMap =
       (α_ _ _ _).hom ≫ (Y.chains X R ◁ chainsProd Y' Y'' X' X'' R) ≫
         chainsProd Y (Y'.prod Y'') X (X' × X'') R := by
-  ext n : 1
-  refine mapBifunctor₁₂.hom_ext fun p q r h => ?_
-  have h' : p + q + r = n := h
-  rw [mapBifunctor₁₂.ι_eq_whiskerRight _ _ _ p q r (p + q) n rfl h']
-  simp only [comp_f, Category.assoc, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
-  rw [ι_ι_associator_hom_assoc (Y.chains X R) (Y'.chains X' R) (Y''.chains X'' R) p q r (p + q)
-      (q + r) n rfl rfl h' (by omega),
-    ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
+  refine eq_associator_hom_comp fun p q r n _ => ?_
+  simp only [comp_f, ι_whiskerRight_assoc, ιTensorObj_chainsProd_f_assoc]
+  rw [ι_whiskerLeft_assoc, ← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]
   rw [ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f, ιTensorObj_chainsProd_f]
   refine ModuleCat.hom_ext ?_
   simp only [ModuleCat.hom_comp, ModuleCat.hom_whiskerRight, ModuleCat.hom_whiskerLeft,
     ModuleCat.hom_hom_associator, ModuleCat.hom_ofHom, LinearMap.comp_assoc]
-  exact chainsCross_assoc rfl h' rfl (by omega)
+  -- The degree conditions are read off the goal, as in `intChainComplexCross_assoc`.
+  exact chainsCross_assoc _ _ _ _
 
 end Complex
 

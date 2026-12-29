@@ -601,18 +601,17 @@ theorem exists_strictMono_forall_bubbleLevelTree_of_tendsto {κ : Type*} [Finite
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, ∃ (P : BubbleLevelTree (q k)) (e : α k ↪ P.ι)
       (c : P.ι → ℕ → ℝ × ℝ) (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (z k) (q k) φ e c ε := by
   -- Find each tree with `exists_strictMono_bubbleLevelTree_of_tendsto` along nested
-  -- subsequences, and pass to one subsequence with `extraction_forall_mem_finset`.
-  have := Fintype.ofFinite κ
-  obtain ⟨φ, hφ, hP⟩ := extraction_forall_mem_finset (s := Finset.univ)
+  -- subsequences, and pass to one subsequence with `extraction_forall_of_finite`.
+  obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_finite
     (P := fun k φ ↦ ∃ (P : BubbleLevelTree (q k)) (e : α k ↪ P.ι) (c : P.ι → ℕ → ℝ × ℝ)
       (ε : P.ι → ℕ → ℝ), P.IsRescalingTree (z k) (q k) φ e c ε)
-    (fun k _ ψ hψ ↦ by
+    (fun k ψ hψ ↦ by
       obtain ⟨ψ', hψ', P, e, c, ε, h⟩ :=
         exists_strictMono_bubbleLevelTree_of_tendsto (z := fun a ν ↦ z k a (ψ ν))
           (fun ν ↦ hz k (ψ ν)) (fun a ↦ (hq k a).comp hψ.tendsto_atTop) (q k)
       exact ⟨ψ', hψ', P, e, _, _, h.of_comp hψ.injective⟩)
-    fun _ _ _ _ hψ ⟨P, e, c, ε, h⟩ ↦ ⟨P, e, c, ε, h.comp_strictMono hψ⟩
-  exact ⟨φ, hφ, fun k ↦ hP k (Finset.mem_univ k)⟩
+    fun _ _ _ hψ ⟨P, e, c, ε, h⟩ ↦ ⟨P, e, c, ε, h.comp_strictMono hψ⟩
+  exact ⟨φ, hφ, hP⟩
 
 end SymplecticGeometry.Floer
 

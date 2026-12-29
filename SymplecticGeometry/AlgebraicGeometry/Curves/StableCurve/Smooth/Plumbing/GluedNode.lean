@@ -36,6 +36,8 @@ new mark off the node locus:
   `C.bubbleNode f` with the new sphere at the node `f`, its branch matrices
   `C.extendBubbleNode f Z 1 !![0, 1; 1, 0]` and the base coordinates of the marks given by
   `TreeCurve.bubbleNodeVec`, for either node of the new sphere;
+* `TreeCurve.eventually_branchCrossRatios_bubbleNode_mem_moduliSet`: in that setting, near the
+  base parameters, the cross ratios of the plumbing lie in `moduliSet (Option L)`;
 * `TreeCurve.eventually_branchCrossRatios_bubbleNode_notMem_nodeLocus`: in that setting, near the
   base parameters, gluing either node of the new sphere puts the cross ratios off the node locus
   `nodeLocus L`. At the base parameters only the two sides of `f` can witness the node locus
@@ -227,6 +229,31 @@ theorem exists_eventually_branchCrossRatios_bubbleNode_ne_infty [Fintype L] (C :
     (he.trans (congrArg Sigma.fst (C.bubbleNodeMarking_point_none f)).symm)
   rwa [he] at h
 
+
+/-- **Near the base coordinates, the cross ratios of the marks of `C.bubbleNode f` lie in
+`moduliSet`.** Let `C` be stable, let the matrices `Z e` be invertible, and let `y` be
+homogeneous coordinates of the special points of `C` with `y (.inl e) = Z e *ᵥ ![0, 1]`, such
+that two distinct special points of one component have independent coordinates. For a node `f`,
+the cross ratios `TreeCurve.branchCrossRatios` of the marks of `C.bubbleNode f`, for the branch
+matrices `C.extendBubbleNode f Z 1 !![0, 1; 1, 0]`, lie in `moduliSet (Option L)` for all
+`((σ', τ'), m)` near `((0, 0), m₀)`, where
+`m₀ j = C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)` are the base coordinates of the marks
+of `C.bubbleNode f`. -/
+theorem eventually_branchCrossRatios_bubbleNode_mem_moduliSet [Fintype L] (C : TreeCurve L)
+    (hC : C.IsStable) {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
+    (hdet : ∀ e, (Z e).det ≠ 0) (y : C.Flag × Bool ⊕ L → Fin 2 → ℂ)
+    (hy : ∀ p q, (C.marking.specialPoint p).1 = (C.marking.specialPoint q).1 →
+      (Matrix.of ![y p, y q]).det = 0 → p = q)
+    (hZ : ∀ e : (serreGraph C.data).E, y (.inl e) = Z e *ᵥ ![0, 1]) (f : C.Flag) :
+    ∀ᶠ p in 𝓝 ((0 : ((serreGraph (C.bubbleNode f).data).E → ℂ) ×
+          ((C.bubbleNode f).Flag → ℂ)),
+        fun j ↦ C.bubbleNodeVec f Z (fun l ↦ y (.inr l)) (.inr j)),
+      (C.bubbleNode f).branchCrossRatios (C.extendBubbleNode f Z 1 !![0, 1; 1, 0]) p.1.1 p.1.2
+        p.2 ∈ moduliSet (Option L) :=
+  (C.bubbleNode f).eventually_branchCrossRatios_mem_moduliSet _
+    (eq_of_det_bubbleNodeVec_eq_zero (C := C) f Z y hy hZ)
+    (bubbleNodeVec_inl (C := C) f Z fun l ↦ y (.inr l)) (IsStable.bubbleNode C f hC)
+    (C.det_extendBubbleNode_ne_zero f hdet)
 
 /-- **Gluing a node of the new sphere moves the new mark off the node locus.** Let `C` be stable,
 let the matrices `Z e` be invertible, and let `y` be homogeneous coordinates of the special points

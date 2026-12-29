@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
-import SymplecticGeometry.CategoryTheory.Shift.ShiftSequence
+import TauCeti.CategoryTheory.Shift.ShiftMap
 
 /-!
 # Cohomology of a complex shifted by zero
@@ -15,7 +15,7 @@ For a cochain complex `K` indexed by `ℤ`, the identification `K ≅ K⟦a⟧` 
 (`CochainComplex.shiftFunctorZero'`) and the identification `H^i(K⟦a⟧) ≅ H^i(K)` of the shift
 sequence of the cohomology functors cancel on cohomology
 (`CochainComplex.homologyMap_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app`). This is
-`CategoryTheory.Functor.shift_map_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app` for the
+deduced from Tau Ceti's `CategoryTheory.Functor.shiftMap_eq_map_comp_shiftFunctorZero'` for the
 cohomology functors, with the identification `CochainComplex.shiftFunctorZero'` of cochain
 complexes in place of the general `CategoryTheory.shiftFunctorZero'`.
 -/
@@ -40,9 +40,12 @@ lemma homologyMap_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app (a : ℤ) (ha 
           K = 𝟙 _ := by
   subst ha
   rw [← shiftFunctorZero_eq, ← CategoryTheory.shiftFunctorZero'_eq_shiftFunctorZero]
+  have h := Functor.shiftMap_eq_map_comp_shiftFunctorZero'
+    (HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0)
+    ((CategoryTheory.shiftFunctorZero' (CochainComplex C ℤ) (0 : ℤ) rfl).inv.app K) rfl i
+  rw [Functor.shiftMap, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id] at h
   -- `homologyMap f i` is `((homologyFunctor C _ 0).shift i).map f`
   -- (`CochainComplex.homologyFunctor_shift`)
-  exact Functor.shift_map_shiftFunctorZero'_inv_app_comp_shiftIso_hom_app
-    (HomologicalComplex.homologyFunctor C _ 0) 0 rfl i hi K
+  exact h
 
 end CochainComplex

@@ -22,8 +22,8 @@ subsequence serves for every index.
 * `extraction_forall_of_forall_tendsto`: the statement above.
 
 The proof takes a subsequence along which every `y k` converges
-(`IsCompact.tendsto_subseq`), then one further subsequence for the finitely many limits
-(`TauCeti.extraction_forall_mem_finset`).
+(`IsCompact.tendsto_subseq`), then one further subsequence for the finitely many indices, each
+applying the hypothesis at the limit of its own sequence (`TauCeti.extraction_forall_of_finite`).
 -/
 
 public section
@@ -42,17 +42,14 @@ theorem extraction_forall_of_forall_tendsto {X κ : Type*} [TopologicalSpace X] 
     (h : ∀ ψ : ℕ → ℕ, StrictMono ψ → ∀ q : X, ∃ ψ' : ℕ → ℕ, StrictMono ψ' ∧
       ∀ k, Tendsto (fun n ↦ y k (ψ n)) atTop (𝓝 q) → C k (ψ ∘ ψ')) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ k, C k φ := by
-  classical
-  have := Fintype.ofFinite κ
   obtain ⟨ℓ, -, ψ₀, hψ₀, hℓ⟩ := (isCompact_univ (X := κ → X)).tendsto_subseq
     (x := fun n k ↦ y k n) fun _ ↦ Set.mem_univ _
   replace hℓ (k : κ) : Tendsto (fun n ↦ y k (ψ₀ n)) atTop (𝓝 (ℓ k)) := tendsto_pi_nhds.1 hℓ k
-  obtain ⟨ψ, hψ, H⟩ := TauCeti.extraction_forall_mem_finset (s := Finset.univ.image ℓ)
-    (P := fun q φ ↦ ∀ k, ℓ k = q → C k (ψ₀ ∘ φ))
-    (fun q _ ψ hψ ↦ by
-      obtain ⟨ψ', hψ', H⟩ := h (ψ₀ ∘ ψ) (hψ₀.comp hψ) q
-      exact ⟨ψ', hψ', fun k hk ↦ H k (hk ▸ (hℓ k).comp hψ.tendsto_atTop)⟩)
-    fun q _ ψ ψ' hψ' H k hk ↦ hC k _ ψ' hψ' (H k hk)
-  exact ⟨ψ₀ ∘ ψ, hψ₀.comp hψ, fun k ↦ H (ℓ k) (Finset.mem_image_of_mem _ (Finset.mem_univ k)) k rfl⟩
+  obtain ⟨ψ, hψ, H⟩ := TauCeti.extraction_forall_of_finite (P := fun k φ ↦ C k (ψ₀ ∘ φ))
+    (fun k ψ hψ ↦ by
+      obtain ⟨ψ', hψ', H⟩ := h (ψ₀ ∘ ψ) (hψ₀.comp hψ) (ℓ k)
+      exact ⟨ψ', hψ', H k ((hℓ k).comp hψ.tendsto_atTop)⟩)
+    fun k ψ ψ' hψ' H ↦ hC k _ ψ' hψ' H
+  exact ⟨ψ₀ ∘ ψ, hψ₀.comp hψ, H⟩
 
 end

@@ -58,7 +58,7 @@ morphisms from the terms, with `SymplecticGeometry.CircleMFSet.comp_ofSequenceι
 `SymplecticGeometry.CircleMFSet.ofSequenceι_map_injective` and
 `SymplecticGeometry.CircleMFSet.exists_comp_ofSequenceι_eq`, the analogues of the statements of the
 same names for MF-sets. The proof of `SymplecticGeometry.CircleMFSet.SpaceCocone.ofSequence`
-follows that of `SymplecticGeometry.MFSet.ofSequence_map_injective`, with Tau Ceti's
+is an induction on the target of a morphism of `ℕ`, with Tau Ceti's
 `CategoryTheory.Functor.ofSequence_map_homOfLE_le_succ` for the inductive step.
 
 Pardon builds saturated circle MF-sets as such colimits [Pardon2016, §8.7].
