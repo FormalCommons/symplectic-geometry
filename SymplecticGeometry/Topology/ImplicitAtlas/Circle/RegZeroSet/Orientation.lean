@@ -155,10 +155,8 @@ along the action of `z` on `Z_I`, of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on 
 `regZeroSetTwistedOrientationPullbackIso` for the actions of `z` on `X_I^reg` and on `Z_I`. -/
 def regZeroSetTwistedOrientationIso (I : Finset A) (z : Circle) :
     (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒮.regZeroSetCircleAct I z).toContinuousMap)).obj
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) ≅
-      (sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        (𝒜.regZeroSetOrientationSheaf k I) :=
+        (𝒜.regZeroSetTwistedOrientationSheaf k I) ≅
+      𝒜.regZeroSetTwistedOrientationSheaf k I :=
   𝒜.regZeroSetTwistedOrientationPullbackIso 𝒜 k rfl
     (𝒮.ofHom_subtypeVal_comp_regLocusCircleAct I z) (𝒮.regLocusCircleAct I z).isLocalHomeomorph
 
