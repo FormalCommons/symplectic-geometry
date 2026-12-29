@@ -36,7 +36,6 @@ variable {C : Type*} [Category* C] {FC : C → C → Type*} {CC : C → Type*}
 
 /-- In a concrete category, `eqToHom h` followed by `eqToHom h.symm` sends each element to
 itself. -/
-@[simp]
 theorem eqToHom_symm_eqToHom_apply {X Y : C} (h : X = Y) (x : ToType X) :
     eqToHom h.symm (eqToHom h x) = x := by
   subst h
@@ -44,6 +43,7 @@ theorem eqToHom_symm_eqToHom_apply {X Y : C} (h : X = Y) (x : ToType X) :
 
 /-- In a concrete category, `eqToHom h₁` followed by `eqToHom h₂` sends each element to its
 image under `eqToHom (h₁.trans h₂)`. -/
+@[simp]
 theorem eqToHom_eqToHom_apply {X Y Z : C} (h₁ : X = Y) (h₂ : Y = Z) (x : ToType X) :
     eqToHom h₂ (eqToHom h₁ x) = eqToHom (h₁.trans h₂) x := by
   rw [← ConcreteCategory.comp_apply, eqToHom_trans]
