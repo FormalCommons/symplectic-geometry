@@ -235,7 +235,7 @@ theorem map_mayerVietorisδ_homologyMap_comp_uliftSingularHomologyIso_hom (f : E
     ← TopCat.map_mayerVietorisδ_comp_uliftSingularHomologyIso_hom_assoc
       (X := TopCat.of (sphere (0 : E) 1)) isOpen_compl_singleton isOpen_compl_singleton
       (compl_singleton_union_compl_singleton_neg one_ne_zero p) M (n + 1) n rfl,
-    ContinuousMap.mk_restrict, hC',
+    ContinuousMap.mk_restrict_eq_restrictMapsTo, hC',
     ← TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom_assoc,
     ← Functor.map_comp_assoc]
 
