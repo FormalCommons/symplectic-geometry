@@ -11,6 +11,8 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Off
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.OffThick
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Proj
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Reglue.Smooth
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.CurveSmoothLocusChart
+import SymplecticGeometry.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # The regluing with an extra point is open onto the fibre away from the nodes that stay
@@ -24,26 +26,37 @@ stays: the image of a neighbourhood of `w` in the plumbed domain is a neighbourh
 `w` within the fibre (`TreeCurve.eventually_reglueMove_image_mem_nhdsWithin`). This is one half of
 the argument that the image of the plumbed domain is open in the fibre.
 
-The proof reads the regluing in the product chart `fibreCoordChart h t` of the universal curve off
-the node locus (`Smooth/UniversalCurve.lean`), whose source contains `reglueMove v w`, since that
+The open half is a fact about the product chart `fibreCoordChart h t` of the universal curve off
+the node locus (`Smooth/UniversalCurve.lean`) alone
+(`image_mem_nhdsWithin_of_analyticAt_fibreCoordChart`): a map `g` from a complex normed space
+that stays in the source of the chart near `z₀`, lies over one point `B` there, has an analytic
+fibre coordinate and is not constant near `z₀` sends neighbourhoods of `z₀` onto neighbourhoods
+of `g z₀` within the fibre over `B`. By the open mapping theorem
+(`AnalyticAt.eventually_constant_or_nhds_le_map_nhds`), the fibre coordinate is either constant
+near `z₀`, and then so is `g`, since the chart is injective, or it maps neighbourhoods of `z₀`
+onto neighbourhoods of its value; a point of the fibre near `g z₀` is then in the source of the
+chart, and its fibre coordinate is that of some `g z`, so it is `g z`.
+
+For the regluing, the source of the chart for some `t` contains `reglueMove v w`, since that
 point is off the node locus
 (`TreeCurve.eventually_forall_reglueMove_notMem_nodeLocus_of_mem_regluePlumbedDomain`). Move `w`
-along a complex line `s ↦ w + s • u` with `u` not proportional to `w`. For `s` near `0`, the base
-coordinate of the chart is the constant `reglueBase`, and its fibre coordinate `f s` is the affine
-reading of the cross ratio `TreeCurve.reglueMoveCrossRatios` at the quadruple of the chart
+along a complex line `s ↦ w + s • u` with `u` not proportional to `w`
+(`Matrix.exists_det_ne_zero_of_ne_zero`). For `s` near `0`, the regluing stays in the source of
+the chart (`eventually_mem_fibreCoordChart_source_of_continuousWithinAt`), lies over
+`reglueBase`, and its fibre coordinate is the affine reading of the cross ratio
+`TreeCurve.reglueMoveCrossRatios` at the quadruple of the chart
 (`TreeCurve.eventually_forall_coe_reglueMove_of_mem_regluePlumbedDomain`), which is analytic in
-`s` (`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`). By the open mapping theorem
-(`AnalyticAt.eventually_constant_or_nhds_le_map_nhds`), either `f` is constant near `0`, or it
-maps neighbourhoods of `0` onto neighbourhoods of `f 0`. In the first case two points `w` and
-`w + s • u` of one component with `s ≠ 0`, which are not proportional, have the same regluing; by
-`TreeCurve.eventually_reglueMove_eq_iff_exists_regluePlumbingRel` they are then related by the
-plumbing at a branch from `v` to `v`, which a tree does not have. In the second case, a point of
-the fibre near `reglueMove v w` is in the source of the chart, its fibre coordinate is `f s` for
-some small `s`, and since it has the base coordinate `reglueBase` too, it is the regluing at
-`w + s • u`.
+`s` (`TreeCurve.contDiffAt_affineChart_reglueMoveCrossRatios`). It is not constant near `0`:
+otherwise two points `w` and `w + s • u` of one component with `s ≠ 0`, which are not
+proportional, would have the same regluing, and by
+`TreeCurve.eventually_reglueMove_eq_iff_exists_regluePlumbingRel` they would be related by the
+plumbing at a branch from `v` to `v`, which a tree does not have.
 
 ## Main results
 
+* `image_mem_nhdsWithin_of_analyticAt_fibreCoordChart`, in the namespace
+  `SymplecticGeometry.StableCurve`: a nonconstant map with analytic fibre coordinate into the
+  source of a product chart, over one point, is open onto that fibre.
 * `TreeCurve.eventually_reglueMove_image_mem_nhdsWithin`: near `((0, 0), x₀)`, the regluing with
   an extra point maps neighbourhoods of a nonzero point of the plumbed domain at no node that stays
   onto neighbourhoods of its image within the fibre over `reglueBase`.
@@ -63,6 +76,38 @@ open scoped Matrix ContDiff
 
 namespace SymplecticGeometry.StableCurve
 
+/-- **An analytic family in the source of a product chart is open onto its fibre.** Let `g` map
+a neighbourhood of `z₀` in a complex normed space `E` into the source of `fibreCoordChart h t`,
+over one point `B` of `Moduli L`, with an analytic fibre coordinate, and let `g` not be constant
+near `z₀`. Then `g` maps every neighbourhood of `z₀` onto a neighbourhood of `g z₀` within the
+fibre of `proj h` over `B`. -/
+theorem image_mem_nhdsWithin_of_analyticAt_fibreCoordChart {L : Type*} [Fintype L]
+    (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L) {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] {g : E → Moduli (Option L)} {z₀ : E} {B : Moduli L}
+    (hsrc : ∀ᶠ z in 𝓝 z₀, g z ∈ (fibreCoordChart h t).source)
+    (hproj : ∀ᶠ z in 𝓝 z₀, proj h (g z) = B)
+    (hf : AnalyticAt ℂ (fun z ↦ (fibreCoordChart h t (g z)).2) z₀)
+    (hc : ¬ ∀ᶠ z in 𝓝 z₀, g z = g z₀) {U : Set E} (hU : U ∈ 𝓝 z₀) :
+    g '' U ∈ 𝓝[proj h ⁻¹' {B}] (g z₀) := by
+  set φ := fibreCoordChart h t
+  have hS := hsrc.and hproj
+  have h0 := hS.self_of_nhds
+  -- Two points of the source over `B` with the same fibre coordinate are equal.
+  have hinj {y y' : Moduli (Option L)} (hy : y ∈ φ.source) (hy' : y' ∈ φ.source)
+      (hB : proj h y = proj h y') (h2 : (φ y).2 = (φ y').2) : y = y' :=
+    φ.injOn hy hy' (Prod.ext (by rw [fst_fibreCoordChart, fst_fibreCoordChart, hB]) h2)
+  rcases hf.eventually_constant_or_nhds_le_map_nhds with hconst | hopen
+  · refine absurd ?_ hc
+    filter_upwards [hS, hconst] with z hz hfz
+    exact hinj hz.1 h0.1 (hz.2.trans h0.2.symm) hfz
+  · have hV := hopen (image_mem_map (inter_mem hU hS))
+    have h2 : Tendsto (fun y ↦ (φ y).2) (𝓝 (g z₀)) (𝓝 (φ (g z₀)).2) :=
+      continuous_snd.continuousAt.comp (φ.continuousAt h0.1)
+    filter_upwards [nhdsWithin_le_nhds (φ.open_source.mem_nhds h0.1), nhdsWithin_le_nhds (h2 hV),
+      self_mem_nhdsWithin] with y hy hyV hyB
+    obtain ⟨z, ⟨hzU, hz⟩, hfz⟩ := hyV
+    exact ⟨z, hzU, hinj hz.1 hy (hz.2.trans (mem_singleton_iff.1 (mem_preimage.1 hyB)).symm) hfz⟩
+
 namespace TreeCurve
 
 variable {K M : Type*} (C : TreeCurve (K ⊕ M))
@@ -70,6 +115,49 @@ variable {K M : Type*} (C : TreeCurve (K ⊕ M))
 variable [Fintype K] [Fintype M] [DecidableEq K] [DecidableEq M]
   {Z : (serreGraph C.data).E → Matrix (Fin 2) (Fin 2) ℂ}
   (y : C.Flag × Bool ⊕ (K ⊕ M) → Fin 2 → ℂ)
+
+/-- Step of `TreeCurve.eventually_reglueMove_image_mem_nhdsWithin`: along an analytic curve `γ`
+in `ℂ²` on which, near `0`, the regluing with an extra point has the cross ratios
+`reglueMoveCrossRatios` and lies over one point `B`, it stays near `0` in the source of a product
+chart that contains its value at `γ 0`, with an analytic fibre coordinate. -/
+private theorem eventually_mem_source_and_analyticAt_reglueMove (h : 3 ≤ Fintype.card (K ⊕ M))
+    {hC : C.IsStable} {σ : (serreGraph C.data).E → ℂ} {τ : C.Flag → ℂ} {x : M → Fin 2 → ℂ}
+    {v : C.V} {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v) {B : Moduli (K ⊕ M)}
+    {t : Fin 3 ↪ K ⊕ M} {γ : ℂ → Fin 2 → ℂ} (hγ : ContDiff ℂ ω γ)
+    (ht : C.reglueMove hC y Z σ τ x v (γ 0) ∈ (fibreCoordChart h t).source)
+    (hprojE : ∀ᶠ s in 𝓝 (0 : ℂ), proj h (C.reglueMove hC y Z σ τ x v (γ s)) = B)
+    (hcoeE : ∀ᶠ s in 𝓝 (0 : ℂ),
+      (C.reglueMove hC y Z σ τ x v (γ s) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
+        C.reglueMoveCrossRatios hz y Z σ τ x (γ s)) :
+    (∀ᶠ s in 𝓝 (0 : ℂ), C.reglueMove hC y Z σ τ x v (γ s) ∈ (fibreCoordChart h t).source) ∧
+      AnalyticAt ℂ (fun s ↦ (fibreCoordChart h t (C.reglueMove hC y Z σ τ x v (γ s))).2) 0 := by
+  set R := C.reglueMove hC y Z σ τ x v
+  set G := C.reglueMoveCrossRatios hz y Z σ τ x
+  -- The value at the quadruple of the chart is finite at `γ 0` and continuous along `γ`.
+  have hfin : G (γ 0) t.snocNone ≠ OnePoint.infty := by
+    rw [← hcoeE.self_of_nhds]
+    exact ((mem_fibreCoordChart_source_iff h t).1 ht).2
+  have hxγ : ContDiff ℂ ω fun s : ℂ ↦ (x, γ s) := contDiff_const.prodMk hγ
+  have hRc : ContinuousAt (fun s ↦ (R (γ s) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
+      t.snocNone) 0 :=
+    (ContinuousAt.comp_of_eq (g := fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+        C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 t.snocNone)
+      (C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfin)
+      hxγ.continuous.continuousAt rfl).congr (hcoeE.mono fun s hs ↦ (congrFun hs _).symm)
+  refine ⟨?_, ?_⟩
+  · have hU := eventually_mem_fibreCoordChart_source_of_continuousWithinAt h t
+      (f := fun s ↦ R (γ s)) (s := univ) (x := 0) ht
+      (continuousAt_const.congr (hprojE.mono fun s hs ↦ hs.symm)).continuousWithinAt
+      hRc.continuousWithinAt
+    rwa [nhdsWithin_univ] at hU
+  · -- The fibre coordinate is the affine reading of `G` along `γ`.
+    refine (ContDiffAt.comp (g := fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
+        OnePoint.affineChart (C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 t.snocNone)) 0
+      (C.contDiffAt_affineChart_reglueMoveCrossRatios (𝕜 := ℂ) (n := ω) y hz σ τ t.snocNone hfin)
+      hxγ.contDiffAt).analyticAt.congr ?_
+    filter_upwards [hcoeE] with s hs
+    rw [fibreCoordChart_apply, hs]
+    rfl
 
 /-- Step of `TreeCurve.eventually_reglueMove_image_mem_nhdsWithin`, for fixed `(σ, τ, x)` at which
 the regluing with an extra point has the cross ratios `reglueMoveCrossRatios` and lies over
@@ -94,17 +182,10 @@ private theorem reglueMove_image_mem_nhdsWithin_of_forall (h : 3 ≤ Fintype.car
     C.reglueMove hC y Z σ τ x v '' (N ∩ C.regluePlumbedDomain Z σ τ v) ∈
       𝓝[proj h ⁻¹' {C.reglueBase hC y Z σ τ x}] (C.reglueMove hC y Z σ τ x v w) := by
   set R := C.reglueMove hC y Z σ τ x v
-  set B := C.reglueBase hC y Z σ τ x
   obtain ⟨z, hz⟩ := C.marking.nonempty_compl_specialPoints v
-  set G := C.reglueMoveCrossRatios hz y Z σ τ x
   obtain ⟨t, ht⟩ := exists_mem_fibreCoordChart_source h hoff
-  set φ := fibreCoordChart h t
   -- A direction `u` not proportional to `w`, and the line `γ` through `w` in that direction.
-  obtain ⟨u, hu⟩ : ∃ u : Fin 2 → ℂ, (of ![w, u]).det ≠ 0 := by
-    by_cases h0 : w 0 = 0
-    · have h1 : w 1 ≠ 0 := fun h1 ↦ hw (funext fun i ↦ by fin_cases i <;> assumption)
-      exact ⟨![1, 0], by simpa [det_fin_two, h0] using h1⟩
-    · exact ⟨![0, 1], by simpa [det_fin_two] using h0⟩
+  obtain ⟨u, hu⟩ := exists_det_ne_zero_of_ne_zero hw
   set γ : ℂ → Fin 2 → ℂ := fun s ↦ w + s • u
   have hγ0 : γ 0 = w := by simp [γ]
   have hγ : Tendsto γ (𝓝 0) (𝓝 w) := hγ0 ▸ (by fun_prop : Continuous γ).tendsto 0
@@ -118,79 +199,26 @@ private theorem reglueMove_image_mem_nhdsWithin_of_forall (h : 3 ≤ Fintype.car
     hγ.eventually (inter_mem hN <| inter_mem ((C.isOpen_regluePlumbedDomain Z σ τ v).mem_nhds hwP)
       <| inter_mem (eventually_ne_nhds hw)
         ((C.isOpen_setOf_not_isAtStayingNode Z σ τ v).mem_nhds hn))
-  have hprojE : ∀ᶠ s in 𝓝 (0 : ℂ), proj h (R (γ s)) = B :=
+  have hprojE : ∀ᶠ s in 𝓝 (0 : ℂ), proj h (R (γ s)) = C.reglueBase hC y Z σ τ x :=
     hgood.mono fun s hs ↦ hproj _ hs.2.2.1 hs.2.1 hs.2.2.2
   have hcoeE : ∀ᶠ s in 𝓝 (0 : ℂ),
-      (R (γ s) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) = G (γ s) :=
+      (R (γ s) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) =
+        C.reglueMoveCrossRatios hz y Z σ τ x (γ s) :=
     hgood.mono fun s hs ↦ hcoe _ hs.2.2.1 hs.2.1 hs.2.2.2 z hz
-  -- The value at the quadruple of the chart is finite at `w` and continuous along the line.
-  have hfin : G w t.snocNone ≠ OnePoint.infty := by
-    have h1 := ((mem_fibreCoordChart_source_iff h t).1 ht).2
-    rwa [hcoe w hw hwP hn z hz] at h1
-  have hGc : ContinuousAt (fun s ↦ G (γ s) t.snocNone) 0 :=
-    ContinuousAt.comp_of_eq (g := fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
-        C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 t.snocNone)
-      (C.continuousAt_reglueMoveCrossRatios_of_ne_infty y hz σ τ hfin)
-      (by fun_prop : Continuous fun s : ℂ ↦ (x, γ s)).continuousAt (by rw [hγ0])
-  have hRc : ContinuousAt (fun s ↦ (R (γ s) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ)
-      t.snocNone) 0 :=
-    hGc.congr (hcoeE.mono fun s hs ↦ (congrFun hs _).symm)
-  -- Near `0`, the regluing along the line stays in the source of the chart.
-  have hsrc : ∀ᶠ s in 𝓝 (0 : ℂ), R (γ s) ∈ φ.source := by
-    have hpc : ContinuousAt (fun s ↦ proj h (R (γ s))) 0 :=
-      continuousAt_const.congr (hprojE.mono fun s hs ↦ hs.symm)
-    have hu0 : R (γ 0) ∈ uniqueCoordLocus t := by
-      rw [hγ0]
-      exact ((mem_fibreCoordChart_source_iff h t).1 ht).1
-    have hU := eventually_mem_uniqueCoordLocus_of_continuousWithinAt t h
-      (f := fun s ↦ R (γ s)) (s := univ) (x := 0) hu0
-      hpc.continuousWithinAt hRc.continuousWithinAt
-    rw [nhdsWithin_univ] at hU
-    have hne : (R (γ 0) : (Fin 4 ↪ Option (K ⊕ M)) → OnePoint ℂ) t.snocNone ≠
-        OnePoint.infty := by
-      rw [hγ0]
-      exact ((mem_fibreCoordChart_source_iff h t).1 ht).2
-    filter_upwards [hU, hRc.eventually_ne hne] with s h1 h2
-    exact (mem_fibreCoordChart_source_iff h t).2 ⟨h1, h2⟩
-  -- The fibre coordinate `f` along the line is analytic at `0`.
-  set f : ℂ → ℂ := fun s ↦ OnePoint.affineChart (G (γ s) t.snocNone)
-  have hf : AnalyticAt ℂ f 0 := by
-    have hA := C.contDiffAt_affineChart_reglueMoveCrossRatios (𝕜 := ℂ) (n := ω) y hz σ τ
-      t.snocNone hfin
-    rw [← hγ0] at hA
-    exact (ContDiffAt.comp (g := fun p : (M → Fin 2 → ℂ) × (Fin 2 → ℂ) ↦
-        OnePoint.affineChart (C.reglueMoveCrossRatios hz y Z σ τ p.1 p.2 t.snocNone)) 0 hA
-      (by fun_prop : ContDiff ℂ ω fun s : ℂ ↦ (x, γ s)).contDiffAt).analyticAt
-  -- The set of `s` at which all of the above holds, and the chart reads `(B, f s)`.
-  have hS : ∀ᶠ s in 𝓝 (0 : ℂ), (γ s ∈ N ∧ γ s ∈ C.regluePlumbedDomain Z σ τ v ∧ γ s ≠ 0) ∧
-      R (γ s) ∈ φ.source ∧ φ (R (γ s)) = (B, f s) := by
-    filter_upwards [hgood, hsrc, hprojE, hcoeE] with s hs hs' hp hc
-    refine ⟨⟨hs.1, hs.2.1, hs.2.2.1⟩, hs', ?_⟩
-    rw [fibreCoordChart_apply, hp, hc]
-  have h0S := hS.self_of_nhds
-  rw [hγ0] at h0S
-  rcases hf.eventually_constant_or_nhds_le_map_nhds with hc | hopen
-  · -- `f` is not constant near `0`: otherwise `w` and a point `γ s` have the same regluing.
-    exfalso
-    obtain ⟨s, ⟨hfs, hsS⟩, hs0⟩ :=
-      (((hc.and hS).filter_mono nhdsWithin_le_nhds).and self_mem_nhdsWithin).exists
-        (f := 𝓝[≠] (0 : ℂ))
-    refine hrel (γ s) hsS.1.2.2 hsS.1.2.1 (by rw [hdet]; exact mul_ne_zero hs0 hu) ?_
-    refine φ.injOn h0S.2.1 hsS.2.1 ?_
-    rw [h0S.2.2, hsS.2.2, hfs]
-  · -- `f` maps neighbourhoods of `0` onto neighbourhoods of `f 0`.
-    have hU : f '' {s | (γ s ∈ N ∧ γ s ∈ C.regluePlumbedDomain Z σ τ v ∧ γ s ≠ 0) ∧
-        R (γ s) ∈ φ.source ∧ φ (R (γ s)) = (B, f s)} ∈ 𝓝 (f 0) :=
-      hopen (image_mem_map hS)
-    have hm : (φ (R w)).2 = f 0 := by rw [h0S.2.2]
-    have h2 : Tendsto (fun y ↦ (φ y).2) (𝓝 (R w)) (𝓝 (f 0)) :=
-      hm ▸ (continuous_snd.continuousAt.comp (φ.continuousAt ht))
-    filter_upwards [nhdsWithin_le_nhds (φ.open_source.mem_nhds ht), nhdsWithin_le_nhds (h2 hU),
-      self_mem_nhdsWithin] with y hy hyU hyB
-    obtain ⟨s, hsS, hfs⟩ := hyU
-    refine ⟨γ s, ⟨hsS.1.1, hsS.1.2.1⟩, φ.injOn hsS.2.1 hy ?_⟩
-    rw [hsS.2.2, hfs]
-    exact Prod.ext ((fst_fibreCoordChart h t y).trans hyB).symm rfl
+  -- Near `0`, the regluing along the line stays in the source of the chart, with an analytic
+  -- fibre coordinate.
+  obtain ⟨hsrc, hf⟩ := C.eventually_mem_source_and_analyticAt_reglueMove y h hz
+    (by fun_prop : ContDiff ℂ ω γ) (by rwa [hγ0]) hprojE hcoeE
+  -- The regluing is not constant along the line: `w` and `γ s` with `s ≠ 0` are not proportional.
+  have hc : ¬ ∀ᶠ s in 𝓝 (0 : ℂ), R (γ s) = R (γ 0) := fun hconst ↦ by
+    obtain ⟨s, ⟨hs, hgs⟩, hs0⟩ := (((hconst.and hgood).filter_mono nhdsWithin_le_nhds).and
+      self_mem_nhdsWithin).exists (f := 𝓝[≠] (0 : ℂ))
+    refine hrel (γ s) hgs.2.2.1 hgs.2.1 (by rw [hdet]; exact mul_ne_zero hs0 hu) ?_
+    rw [hs, hγ0]
+  have hmem := image_mem_nhdsWithin_of_analyticAt_fibreCoordChart h t hsrc hprojE hf hc
+    (hgood.mono fun s hs ↦ (⟨hs.1, hs.2.1⟩ : γ s ∈ N ∩ C.regluePlumbedDomain Z σ τ v))
+  rw [hγ0, ← image_image] at hmem
+  exact mem_of_superset hmem (image_mono (image_subset_iff.2 fun s hs ↦ hs))
 
 /-- **The regluing with an extra point is open onto the fibre away from the nodes that stay.** Let
 `C` be stable, let every `Z e` be invertible, and let `y` be homogeneous coordinates of the actual
