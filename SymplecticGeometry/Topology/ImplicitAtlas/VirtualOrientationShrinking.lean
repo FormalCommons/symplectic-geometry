@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Shrinking
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationPullback
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.SliceOrientation
+import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Shrinking
 
 /-!
 # The virtual orientation sheaf of a shrinking
@@ -24,9 +24,10 @@ regular zero sets over the identity of `X` (`Core.Shrinking.regZeroSetMap`), the
 slices `regZeroSetSliceMap`, and the comparison `regZeroSetTwistedOrientationIso` of the twisted
 orientation sheaves `o_(X_I^reg) ⊗ o_(E_I)^∨` of the two atlases along `j_I`. With the identity of
 the index sets and of the groups, these make `𝒜'` a map of atlases to `𝒜` over `𝟙 X`
-(`Shrinking.virtualOrientationPullbackData`). Its equivariance and its compatibility with the
-slices are `regZeroSetMap_restrictAction`, `isHom_regZeroSetTwistedOrientationIso_hom` and
-`pullback_map_regZeroSetTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso`. The
+(`Shrinking.virtualOrientationPullbackData`). This is the case of
+`VirtualOrientationPullbackData.ofIsLocalHomeomorph` for the open embeddings `regLocusMap` of the
+regular loci; its slice hypothesis is
+`Shrinking.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso`. The
 isomorphism `VirtualOrientationPullbackData.virtualOrientationSheafIsoOfId` of
 `VirtualOrientationPullback.lean`, for data over the identity, then identifies `𝔬_X` with the
 virtual orientation sheaf of `𝒜'`. This is the argument of
@@ -80,26 +81,30 @@ namespace Shrinking
 the identity of `X`: a finite `I` goes to itself, with the identity of the groups, the open
 embeddings `regZeroSetMap` and `regZeroSetSliceMap` of the regular zero sets and of their slices,
 and the comparisons `regZeroSetTwistedOrientationIso` of the twisted orientation sheaves. -/
-@[expose, simps index groupHom regZeroSetMap sliceMap twistedOrientationIso]
+@[expose, simps! index groupHom regZeroSetMap sliceMap]
 def virtualOrientationPullbackData :
-    VirtualOrientationPullbackData 𝒜' 𝒜 k (𝟙 (TopCat.of X)) where
-  index I := I
-  index_mono _ _ h := h
-  groupHom _ := MonoidHom.id _
-  regZeroSetMap I := S.regZeroSetMap I
-  ofHom_regZeroSetMap_comp_regZeroSetToBase I :=
-    (S.ofHom_regZeroSetMap_comp_regZeroSetToBase I).trans (Category.comp_id _).symm
-  regZeroSetMap_restrictAction := S.regZeroSetMap_restrictAction
-  sliceMap _ _ h := S.regZeroSetSliceMap h
-  ofHom_subtypeVal_comp_regZeroSetMap _ _ := S.ofHom_subtypeVal_comp_regZeroSetMap
-  ofHom_sliceMap_comp_regZeroSetSliceFootprint _ _ :=
-    S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint
-  twistedOrientationIso I := S.regZeroSetTwistedOrientationIso k I
-  isHom_twistedOrientationIso_hom I := by
-    rw [EquivariantStructure.comap_id]
-    exact S.isHom_regZeroSetTwistedOrientationIso_hom k I
-  pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso _ _ :=
-    S.pullback_map_regZeroSetTwistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso k
+    VirtualOrientationPullbackData 𝒜' 𝒜 k (𝟙 (TopCat.of X)) :=
+  VirtualOrientationPullbackData.ofIsLocalHomeomorph S.regLocusMap S.regZeroSetMap
+    (fun _ _ h ↦ S.regZeroSetSliceMap h)
+    (fun I ↦ (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph)
+    S.regLocusMap_regLocusAct S.ofHom_subtypeVal_comp_regLocusMap
+    (fun I ↦ (S.ofHom_regZeroSetMap_comp_regZeroSetToBase I).trans (Category.comp_id _).symm)
+    (fun _ _ h ↦ (S.ofHom_subtypeVal_comp_regZeroSetMap h).symm)
+    (fun _ _ h ↦ S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h) fun _ _ h ↦ by
+      have hΦ :=
+        S.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationIso k h
+      rwa [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def] at hΦ
+
+/-- The twisted orientation isomorphisms of `S.virtualOrientationPullbackData` are the
+comparisons `regZeroSetTwistedOrientationIso`. -/
+@[simp]
+theorem virtualOrientationPullbackData_twistedOrientationIso (I : Finset A) :
+    (S.virtualOrientationPullbackData k).twistedOrientationIso I =
+      S.regZeroSetTwistedOrientationIso k I := by
+  rw [regZeroSetTwistedOrientationIso_def]
+  -- the type of the field depends on `index`, so the definition cannot be rewritten; it is
+  -- an application of `ofIsLocalHomeomorph`, whose projection lemma closes the goal
+  exact VirtualOrientationPullbackData.ofIsLocalHomeomorph_twistedOrientationIso ..
 
 /-- **The pulled back chart isomorphisms of a shrinking.** The isomorphism
 `VirtualOrientationPullbackData.chartIso` of `S.virtualOrientationPullbackData` at `I` is the
@@ -114,11 +119,8 @@ theorem virtualOrientationPullbackData_chartIso (h : 𝒜.IsLocallyOrientable) (
         (Sheaf.pullback _ (ofHom (S.regZeroSetMap I))).mapIso
           (𝒜.virtualOrientationSheafChartIso k h I) ≪≫
         S.regZeroSetTwistedOrientationIso k I := by
-  rw [VirtualOrientationPullbackData.chartIso_def,
-    virtualOrientationPullbackData_twistedOrientationIso]
-  -- what is left are the fields `index` and `regZeroSetMap`, which the types of the other
-  -- terms mention, so that their projection lemmas cannot rewrite them
-  rfl
+  rw [virtualOrientationPullbackData, VirtualOrientationPullbackData.ofIsLocalHomeomorph_chartIso,
+    regZeroSetTwistedOrientationIso_def]
 
 end Shrinking
 

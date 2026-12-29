@@ -192,8 +192,9 @@ structures `σ.J b_k`, `c` the restriction to `ℂ` of a Möbius transformation,
 `ChartBubbleTreeLimit` of the readings `y ↦ w_k (c y)`, for `J₀`, a limit `v`, a radius `ρ` and a
 gap `η < δ₀`. Then every bubbling point `z` of `L` in the disc of radius `ρ` carries a tree `T` of
 spheres of the readings, with the root at `z`, centres `0`, scales `1` and the mass of `z`, that is
-balanced for `η` and stable, whose spheres are attached to each other and whose root sphere takes
-the value `v z` at `∞`, such that:
+an attached tree with root value `v z` for `η`
+(`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsAttachedTree`): balanced for `η` and stable, whose
+spheres are attached to each other and whose root sphere takes the value `v z` at `∞`, such that:
 
 * points `yₖ → z` whose readings at the root tend to infinity in norm have values of the readings
   tending to `v z`;
@@ -214,8 +215,7 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLim
       ∃ T : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) J₀ e
           (fun k y ↦ w k (c (equivRealProdCLM.symm y))) (IsConvergentRoot z) (fun _ ↦ 0)
           (fun _ ↦ 1) z (L.m z),
-        T.IsBalanced η ∧ T.IsStable ∧ T.IsAttached T.sphere ∧
-        T.sphere T.root ∞ = v (equivRealProdCLM.symm z) ∧
+        T.IsAttachedTree η (v (equivRealProdCLM.symm z)) ∧
         (∀ ⦃y : ℕ → ℝ × ℝ⦄, Tendsto y atTop (𝓝 z) →
           Tendsto (fun k ↦ ‖T.levelCoord T.root k (y k)‖) atTop atTop →
           Tendsto (fun k ↦ e (w k (c (equivRealProdCLM.symm (y k))))) atTop
@@ -231,13 +231,14 @@ theorem exists_pos_forall_exists_bubbleTreeSpheres_tendsto_of_chartBubbleTreeLim
     exists_pos_forall_tendsto_sphere_of_parent_eq_some_onePoint σ he he_inj J₀ 2
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun b w hw hhol c hc δ η v ρ L hη z hz ↦ ?_⟩
   have hzZ := ChartBubbleTreeLimit.mem_Z_of_mem_bubblingZ hz
-  obtain ⟨T, hTb, hTs, hTa, hTr⟩ :=
+  obtain ⟨T, hT⟩ :=
     hasAttachedBubbleTree_iff.1 (ChartBubbleTreeLimit.hasAttachedBubbleTree_of_mem_bubblingZ hz)
-  refine ⟨T, hTb, hTs, hTa, hTr, fun y hy hy' ↦ ?_, fun i j hij y hy hy' ↦ ?_⟩
-  · rw [← hTr]
-    exact hroot hw hhol hc L (hη.trans_le (min_le_left _ _)) hz T hTb hy hy'
-  · rw [BubbleLevelTree.isAttached_iff.1 hTa hij]
-    exact hpar hw hhol hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hzZ) T hTb hij hy hy'
+  refine ⟨T, hT, fun y hy hy' ↦ ?_, fun i j hij y hy hy' ↦ ?_⟩
+  · rw [← hT.sphere_root_infty]
+    exact hroot hw hhol hc L (hη.trans_le (min_le_left _ _)) hz T hT.isBalanced hy hy'
+  · rw [BubbleLevelTree.isAttached_iff.1 hT.isAttached hij]
+    exact hpar hw hhol hc (hη.trans_le (min_le_right _ _)) (L.subset_ball hzZ) T hT.isBalanced
+      hij hy hy'
 
 end SymplecticGeometry.Floer.JHSimplex
 

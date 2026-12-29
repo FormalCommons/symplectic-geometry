@@ -50,7 +50,7 @@ centre. All of this holds after finitely many steps, which are dropped from `φ`
 
 ## Main results
 
-In the namespace `SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit`:
+In the namespace `SymplecticGeometry.Floer.BubbleLevelTree`:
 
 * `exists_reading_injOn`: readings of points at the levels of `T`, eventually injective on the
   finite points;
@@ -76,14 +76,14 @@ open Complex (equivRealProdCLM)
 open SymplecticGeometry (IsConvergentRoot)
 open TauCeti (SmoothTwoForm SmoothAlmostComplexStructure)
 
-namespace SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+namespace SymplecticGeometry.Floer.BubbleLevelTree
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I (⊤ : ℕ∞) M] {F : Type*} [NormedAddCommGroup F]
   {ω : SmoothTwoForm I M} {J₀ : SmoothAlmostComplexStructure I M} {Ks Kt : ℕ → ℝ × ℝ → M → ℝ}
   {e : M → F} {uA uB : ℕ → ℝ × ℝ → M} {A B : Type*} {zA : A → ℝ × ℝ} {zB : B → ℝ × ℝ}
-  {w₀ : ℝ × ℝ} {T : BubbleLevelTree w₀}
+  {w₀ : ℝ × ℝ} (T : BubbleLevelTree w₀)
 
 /-- **Readings of points at the levels of `T`.** Let trees `SA z` and `SB z`, whose levels
 converge about their points (`IsConvergentRoot`), map to the levels of `T` by `fA z` and `fB z`,
@@ -200,9 +200,9 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
         ((SB z).s (SB z).root ν + (SB z).ε (SB z).root ν • (SB z).s' (SB z).root ν))⁻¹) ∧
       ∃ N : ℕ, ∃ s t : Set κ, T.IsLevelsAndNecks U R p y v (fun ν ↦ φ (ν + N)) s t := by
   classical
-  obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := exists_centre_sumElim_sigma SA SB hinj hwA
+  obtain ⟨p, hpA, hpA₀, hpB, hpB₀, -, -, htA₀⟩ := T.exists_centre_sumElim_sigma SA SB hinj hwA
     (fun z ↦ (hfA z).w_eq) (fun z ↦ (hfB z).w_eq)
-  obtain ⟨R, hR, hRA, hRB, hRinj⟩ := exists_reading_injOn SA SB hinj hroot
+  obtain ⟨R, hR, hRA, hRB, hRinj⟩ := T.exists_reading_injOn SA SB hinj hroot
   -- Each child tends to `∞`, or its points are eventually finite and it has level or neck data.
   have hk (k : κ) := (h k).tendsto_infty_or_eventually_ne_and_isLevelOrNeck hrA hrB hwA hfA hfB
     hpA hpA₀ hpB hpB₀ htA₀ (fun z ↦ (htB₀ z).congr fun ν ↦ (hpB₀ z ν).symm) hR hRA hRB
@@ -210,7 +210,7 @@ theorem exists_isLevelsAndNecks {s₀A : A → ℕ → ℝ × ℝ} {ε₀A : A �
   exact ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀,
     BubbleLevelTree.exists_isLevelsAndNecks_of_isLevelOrNeck hRinj hy hφ.tendsto_atTop hk⟩
 
-end SymplecticGeometry.Floer.Trajectory.SphereBubbleTreeLimit
+end SymplecticGeometry.Floer.BubbleLevelTree
 
 namespace SymplecticGeometry.Floer.Trajectory
 
@@ -320,7 +320,7 @@ theorem exists_pos_forall_exists_strictMono_isLevelsAndNecks {e : M → F}
   have hzB (z : L.atInfty.bubblingZ) : equivRealProdCLM.symm z.val ≠ 0 :=
     SphereBubbleTreeLimit.equivRealProdCLM_symm_ne_zero_of_mem_atInfty_bubblingZ hL0 z.property
   obtain ⟨R, p, hR, hRA, hRB, hpA, hpA₀, hpB, hpB₀, N, s, t, hD⟩ :=
-    SphereBubbleTreeLimit.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
+    T.exists_isLevelsAndNecks (zA := Subtype.val) (zB := Subtype.val)
       (fun z ↦ (SA z).toBubbleTreeLevels) (fun z ↦ (SB z).toBubbleTreeLevels) (U := u)
       (SphereBubbleTreeLimit.injective_sumElim_sigma (fun z ↦ (fA z).injective)
         (fun z ↦ (fB z).injective) (fun z ↦ (hfA z).parent_eq) (fun z ↦ (hfB z).parent_eq)

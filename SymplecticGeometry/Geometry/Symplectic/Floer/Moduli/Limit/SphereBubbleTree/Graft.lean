@@ -247,8 +247,9 @@ spheres at a point `z` of one chart of the `SphereBubbleTreeLimit` `L`, read thr
 pinned at `0`, with spheres `u`. Then `S`, with `f`, is a tree of `L` at `z` hanging from the root
 of `T` at the point `p` of the affine chart when:
 
-* `S` is balanced for `η`, stable, and its spheres are attached to each other;
-* its root sphere takes at `∞` the value of `L.w₀` at the point `c z` of the Riemann sphere;
+* `S` is an attached tree whose root sphere takes at `∞` the value of `L.w₀` at the point `c z` of
+  the Riemann sphere (`TauCeti.SmoothTwoForm.BubbleTreeSpheres.IsAttachedTree`): it is balanced
+  for `η`, stable, and its spheres are attached to each other;
 * `f` makes `S` a full subtree of `T` with the spheres of `S` (`IsFullSubtreeEmbedding`);
 * `f` sends the root of `S` to a child of the root of `T` found at `p`.
 
@@ -258,15 +259,8 @@ structure IsTreeAt (L : SphereBubbleTreeLimit e δ η x v g) (T : BubbleLevelTre
     (S : SmoothTwoForm.BubbleTreeSpheres ω (fun _ _ _ ↦ 0) (fun _ _ _ ↦ 0) (σ.J L.b₀) e
       (fun k y ↦ (x k).sphereMap (v k).property (g k (c (equivRealProdCLM.symm y))))
       (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m)
-    (f : S.ι ↪ T.ι) : Prop where
-  /-- The tree is balanced for `η`. -/
-  isBalanced : S.IsBalanced η
-  /-- The tree is stable. -/
-  isStable : S.IsStable
-  /-- The spheres of the tree are attached to each other. -/
-  isAttached : S.IsAttached S.sphere
-  /-- The root sphere takes at `∞` the value of the limit sphere at the bubbling point. -/
-  sphere_root_infty : S.sphere S.root ∞ = L.w₀ (c (equivRealProdCLM.symm z))
+    (f : S.ι ↪ T.ι) : Prop
+    extends S.IsAttachedTree η (L.w₀ (c (equivRealProdCLM.symm z))) where
   /-- The tree is a full subtree of `T`, with its spheres. -/
   isFullSubtreeEmbedding : T.IsFullSubtreeEmbedding u S.toBubbleLevelTree S.sphere f
   /-- The root of the tree is sent to a child of the root of `T`. -/
@@ -285,11 +279,9 @@ theorem IsTreeAt.compStrictMono {L : SphereBubbleTreeLimit e δ η x v g} {T : B
       (IsConvergentRoot z) (fun _ ↦ 0) (fun _ ↦ 1) z m}
     {f : S.ι ↪ T.ι} (h : L.IsTreeAt T u c p S f) {χ : ℕ → ℕ} (hχ : StrictMono χ) :
     (L.compStrictMono hχ).IsTreeAt T u c p
-      (S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)) f := by
-  obtain ⟨hb', hs', ha', hr'⟩ := S.isBalanced_and_isStable_and_isAttached_compStrictMono hχ
-    (IsConvergentRoot.comp_strictMono hχ) h.isBalanced h.isStable h.isAttached
-  exact ⟨hb', hs', ha', (congrFun hr' ∞).trans h.sphere_root_infty, h.isFullSubtreeEmbedding,
-    h.parent_root, h.w_root⟩
+      (S.compStrictMono hχ (IsConvergentRoot.comp_strictMono hχ)) f :=
+  ⟨(S.isAttachedTree_compStrictMono_iff hχ _).2 h.toIsAttachedTree,
+    h.isFullSubtreeEmbedding, h.parent_root, h.w_root⟩
 
 /-- A rooted tree of bubble levels `T`, pinned at `0`, with spheres `u a` of its levels, is a tree
 of spheres of the `SphereBubbleTreeLimit` `L` with its trees at the bubbling points when:
@@ -442,19 +434,19 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
   · refine BubbleLevelTree.isAttached_graftSphere
       (BubbleLevelTree.isAttached_iff.2 fun _ _ h ↦ by simp at h) (fun k ↦ ?_) (fun k ↦ ?_)
     · rcases k with z | z
-      · exact (BubbleLevelTree.isAttached_recenter_iff _ _).2 (hSA z).2.2.1
-      · exact (BubbleLevelTree.isAttached_recenter_iff _ _).2 (hSB z).2.2.1
+      · exact (BubbleLevelTree.isAttached_recenter_iff _ _).2 (hSA z).isAttached
+      · exact (BubbleLevelTree.isAttached_recenter_iff _ _).2 (hSB z).isAttached
     · rcases k with z | z
-      · simpa [w, S, pt] using (hSA z).2.2.2
-      · have h := (hSB z).2.2.2
+      · simpa [w, S, pt] using (hSA z).sphere_root_infty
+      · have h := (hSB z).sphere_root_infty
         rw [OnePoint.invChart_symm_of_ne_zero (hB0 z)] at h
         simpa only [w, S, pt, Sum.elim_inr, ContinuousLinearEquiv.symm_apply_apply] using h
   · -- The only level of `single 0` grafts to the root of `T`, which the claim leaves out.
     refine fun a ha hu ↦ BubbleLevelTree.two_le_natCard_graft_of_graftSphere_eq a
       (fun _ hi _ ↦ absurd (hi ▸ by simp [T]) ha) (fun k ↦ ?_) hu
     rcases k with z | z
-    · exact (BubbleLevelTree.isStable_recenter_iff _).2 ((SA z).isStable_sphere (hSA z).2.1)
-    · exact (BubbleLevelTree.isStable_recenter_iff _).2 ((SB z).isStable_sphere (hSB z).2.1)
+    · exact (BubbleLevelTree.isStable_recenter_iff _).2 ((SA z).isStable_sphere (hSA z).isStable)
+    · exact (BubbleLevelTree.isStable_recenter_iff _).2 ((SB z).isStable_sphere (hSB z).isStable)
   · rw [totalEnergy_def, BubbleLevelTree.sum_graftSphere, Fintype.sum_sum_type,
       ← L.affine.sum_bubblingZ_m, ← L.atInfty.sum_bubblingZ_m, ← Finset.sum_coe_sort A,
       ← Finset.sum_coe_sort B]
@@ -472,13 +464,13 @@ theorem exists_bubbleLevelTree (L : SphereBubbleTreeLimit e δ η x v g)
     · exact .inr ⟨z.val, z.property, (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hzA
     have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inl ⟨z, hzA⟩))
-    exact ⟨SA ⟨z, hzA⟩, _, (hSA _).1, (hSA _).2.1, (hSA _).2.2.1, (hSA _).2.2.2, h,
+    exact ⟨SA ⟨z, hzA⟩, _, hSA _, h,
       (BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
       (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩
   · intro z hzB
     have h := (BubbleLevelTree.isFullSubtreeEmbedding_recenter_iff _).1 (hsub (.inr ⟨z, hzB⟩))
-    exact ⟨SB ⟨z, hzB⟩, _, (hSB _).1, (hSB _).2.1, (hSB _).2.2.1, (hSB _).2.2.2, h,
+    exact ⟨SB ⟨z, hzB⟩, _, hSB _, h,
       (BubbleLevelTree.graft_parent_graftInr_root ..).trans
         (congrArg some (BubbleLevelTree.graft_root ..).symm),
       (BubbleLevelTree.graft_w_graftInr ..).trans (S _).w_root⟩

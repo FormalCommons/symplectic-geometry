@@ -38,11 +38,13 @@ components `d.fst f` and `d.snd f` of its node
 towards its source or away from its target
 (`TauCeti.NodalGluing.serreGraph_not_crosses_src_true` and its three siblings); when all components
 have the same type, the flag point of a half-edge as a point of its source
-(`TauCeti.NodalGluing.flagPoint_eq_mk_of_serreGraph_src_eq`); the decidability of equality of
-half-edges when it is decidable for nodes, and their finiteness when there are finitely many
-nodes. Carrying flag-pair data along bijections of the components does not change its Serre
-graph (`TauCeti.NodalGluing.FlagPairData.serreGraph_mapComponents`), nor does changing its points
-while keeping the ends of its nodes (`TauCeti.NodalGluing.FlagPairData.serreGraph_congr`).
+(`TauCeti.NodalGluing.flagPoint_eq_mk_of_serreGraph_src_eq`), and in those terms the points
+of a component that are flag points (`TauCeti.NodalGluing.mk_mem_flagPointSet_iff`); the
+decidability of equality of half-edges when it is decidable for nodes, and their finiteness
+when there are finitely many nodes. Carrying flag-pair data along bijections of the components
+does not change its Serre graph (`TauCeti.NodalGluing.FlagPairData.serreGraph_mapComponents`),
+nor does changing its points while keeping the ends of its nodes
+(`TauCeti.NodalGluing.FlagPairData.serreGraph_congr`).
 -/
 
 public section
@@ -177,6 +179,16 @@ that starts at the component `v` is the point of `v` given by its second coordin
 theorem flagPoint_eq_mk_of_serreGraph_src_eq {p : Flag × Bool} {v : ι}
     (h : (serreGraph d).src p = v) : flagPoint d p = ⟨v, (flagPoint d p).2⟩ :=
   Sigma.ext ((serreGraph_src p).symm.trans h) HEq.rfl
+
+/-- When all components have the same type, the point `z` of the component `v` is a flag point
+exactly when it is the flag point of a half-edge of the Serre graph that starts at `v`. -/
+theorem mk_mem_flagPointSet_iff {v : ι} {z : Y} :
+    (⟨v, z⟩ : Σ _ : ι, Y) ∈ flagPointSet d ↔
+      ∃ e : (serreGraph d).E, (serreGraph d).src e = v ∧ (flagPoint d e).2 = z := by
+  rw [flagPointSet_eq_range]
+  refine ⟨fun ⟨e, he⟩ ↦ ⟨e, (serreGraph_src e).trans (congrArg Sigma.fst he),
+    congrArg Sigma.snd he⟩, fun ⟨e, hv, hz⟩ ↦ ⟨e, ?_⟩⟩
+  rw [flagPoint_eq_mk_of_serreGraph_src_eq hv, hz]
 
 /-- When all components have the same type, the two ends of a half-edge `p` of the Serre graph are
 glued: the point of `p` on its source and the point of its reverse on its target have the same
