@@ -23,8 +23,9 @@ proofs over `ℂ` use.
 
 The unit sphere of `E` is compact, so Mathlib's `IsCompact.eventually_forall_of_forall_eventually`
 gives a neighbourhood of `x₀` on which `P` holds at every unit vector, and the unit vector
-`‖w‖⁻¹ • w` is a nonzero multiple of each `w ≠ 0` (`norm_smul_inv_norm`), with the scalar `‖w‖⁻¹`
-taken in `ℝ` or in `𝕜`.
+`‖w‖⁻¹ • w` is a positive multiple of each `w ≠ 0` (`norm_smul_inv_norm`). The form over `𝕜`
+follows from the real one: restricting scalars (`NormedSpace.restrictScalars`) makes `E` a real
+normed space, and a positive real is a nonzero scalar of `𝕜`.
 -/
 
 public section
@@ -53,10 +54,9 @@ theorem eventually_forall_ne_zero_of_forall_eventually_of_ne_zero {𝕜 E X : Ty
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [ProperSpace E] [TopologicalSpace X] {x₀ : X}
     {P : X → E → Prop} (hP : ∀ x w (c : 𝕜), c ≠ 0 → P x (c • w) → P x w)
     (h : ∀ w₀ : E, w₀ ≠ 0 → ∀ᶠ p in 𝓝 (x₀, w₀), P p.1 p.2) :
-    ∀ᶠ x in 𝓝 x₀, ∀ w : E, w ≠ 0 → P x w := by
-  filter_upwards [(isCompact_sphere (0 : E) 1).eventually_forall_of_forall_eventually
-    fun w₀ hw₀ ↦ h w₀ (ne_zero_of_mem_sphere one_ne_zero ⟨w₀, hw₀⟩)] with x hx w hw
-  exact hP x w ((‖w‖ : 𝕜)⁻¹) (inv_ne_zero (RCLike.ofReal_ne_zero.2 (norm_ne_zero_iff.2 hw)))
-    (hx _ (mem_sphere_zero_iff_norm.2 (norm_smul_inv_norm hw)))
+    ∀ᶠ x in 𝓝 x₀, ∀ w : E, w ≠ 0 → P x w :=
+  letI := NormedSpace.restrictScalars ℝ 𝕜 E
+  eventually_forall_ne_zero_of_forall_eventually
+    (fun x w c hc ↦ hP x w c (RCLike.ofReal_ne_zero.2 hc.ne')) h
 
 end
