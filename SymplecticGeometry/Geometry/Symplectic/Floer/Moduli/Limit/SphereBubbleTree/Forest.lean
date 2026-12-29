@@ -168,9 +168,10 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
     HasSameSpheres U (Sigma.uncurry fun d : {d // IsAncestor p b d} ↦ u d)
   choose S V hV hVsame using
     fun b : {b // p b = Option.some a ∧ P b} ↦ b.property.2
-  obtain ⟨-, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
+  obtain ⟨_, -, hres⟩ := H (a := fun ν ↦ f ν a) (b := fun b ν ↦ f ν b.val)
     (fun ν ↦ (f ν).injective.comp Subtype.val_injective) (fun b ν ↦ hpar b.property.1)
-    (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2) (g' := fun b ν ↦ g ν b.val)
+    (g := fun ν ↦ g ν a) (fun ν ↦ (hg ν a).2) (fun ν ↦ (hg ν a).1)
+    (g' := fun b ν ↦ g ν b.val)
     (fun b ν ↦ (hg ν b.val).1)
     (v := fun b ↦ (L b.val).w₀ ∞) (fun b ↦ hL b.val) (L a) (hη a) (hL0 a)
     (y := fun b ν ↦ (g ν a).symm ((x ν).domain.flagPointToward (f ν a) (f ν b.val)))
@@ -182,7 +183,7 @@ theorem exists_pos_forall_bubbleLevelTree_or_sum_isAncestor_eq_zero {e : M → F
   have hsame := (HasSameSpheres.sumElim_sigma .rfl hVsame).trans
     (hasSameSpheres_sumElim_sigma_isAncestor hwf u a P fun b hb hPb ↦
       ((ih b hb).resolve_left hPb).1)
-  rcases hres with ⟨R, U, hRU, hUsame⟩ | hsame0
+  rcases hres with ⟨R, U, hRU, hUsame, -⟩ | hsame0
   · exact .inl ⟨R, U, hRU, hUsame.trans hsame⟩
   · have hU := hsame0.trans hsame
     exact .inr ⟨fun d hd c ↦ hasSameSpheres_iff_of_isEmpty.1 hU.symm ⟨⟨d, hd⟩, c⟩,
