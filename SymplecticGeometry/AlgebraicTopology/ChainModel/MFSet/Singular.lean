@@ -217,9 +217,8 @@ simplices to the standard simplicial MF-set fix every point. -/
 -- A pre-lemma, for the same reason as `singularToSimplicial_iso_apply`.
 @[simp↓]
 theorem inv_singularToSimplicial_iso_apply (i : (singular B).ι) (n : (singular B).cell i) :
-    inv ((singularToSimplicial B).iso i) n = n := by
-  have h := IsIso.hom_inv_id_apply ((singularToSimplicial B).iso i) n
-  rwa [singularToSimplicial_iso_apply] at h
+    inv ((singularToSimplicial B).iso i) n = n :=
+  PLCell.inv_id_apply _ n
 
 /-! ### Functoriality in the space -/
 

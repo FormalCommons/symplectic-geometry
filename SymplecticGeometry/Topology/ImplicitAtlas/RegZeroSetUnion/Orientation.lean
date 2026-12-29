@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
-public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetUnion.Basic
 import SymplecticGeometry.Topology.Sheaves.Equivariant.Twist.Pullback
 
 /-!

@@ -16,6 +16,7 @@ import SymplecticGeometry.LinearAlgebra.Symplectic.Standard.Matrix
 import TauCeti.Analysis.Complex.SiegelUpperHalfSpace.Manifold
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Analysis.Calculus.FDeriv.Inv
+import TauCeti.Data.Matrix.Basic
 import TauCeti.Analysis.Matrix.Sqrt
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Symplectic.Levi
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose
@@ -151,7 +152,11 @@ theorem complexStructureMatrix_def (Z : Matrix ι ι ℂ) :
 @[simp]
 theorem complexStructureMatrix_I_smul_one :
     complexStructureMatrix (Complex.I • 1 : Matrix ι ι ℂ) = J ι ℝ := by
-  simp [complexStructureMatrix_def, J]
+  have hre := map_smul_one (m := ι) Complex.reAddGroupHom Complex.I
+  have him := map_smul_one (m := ι) Complex.imAddGroupHom Complex.I
+  rw [Complex.coe_reAddGroupHom] at hre
+  rw [Complex.coe_imAddGroupHom] at him
+  simp [complexStructureMatrix_def, J, hre, him]
 
 /-- `J(Z)² = -1` for every complex matrix `Z` with invertible imaginary part. -/
 theorem complexStructureMatrix_mul_self {Z : Matrix ι ι ℂ} (hZ : IsUnit (Z.map Complex.im).det) :
