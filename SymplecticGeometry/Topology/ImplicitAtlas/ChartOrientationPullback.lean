@@ -118,9 +118,8 @@ open EquivariantStructure in
 /-- **The chart isomorphism on germs.** Through `TopCat.Sheaf.stalkPullbackIso`, the map of
 `chartOrientationSheafPullbackIso` on the stalks at a point `y` of `Z_I` sends the germ at the
 footprint `p y` of a section `t` of `chartOrientationSheaf 𝒜 k I` over `V` to the germ at `y` of
-`t`, read (`chartOrientationSheaf_def`,
-`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv`) as a `Γ_I`-invariant
-section of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ V`. -/
+`t`, read (`chartOrientationSheafObjEquiv`) as a `Γ_I`-invariant section of
+`o_(X_I^reg) ⊗ o_(E_I)^∨` over `p⁻¹ V`. -/
 theorem stalkFunctor_map_chartOrientationSheafPullbackIso_hom_stalkPullbackIso_hom_germ
     (h : 𝒜.IsLocallyOrientable) {I : Finset A}
     (V : Opens (TopCat.of (𝒜.footprint I))) (y : TopCat.of (𝒜.regZeroSet I))
@@ -132,12 +131,10 @@ theorem stalkFunctor_map_chartOrientationSheafPullbackIso_hom_stalkPullbackIso_h
             ((𝒜.chartOrientationSheaf k I).presheaf.germ V _ hy t)) =
       (TopCat.Sheaf.presheaf (𝒜.regZeroSetTwistedOrientationSheaf k I)).germ
         ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V) y (Opens.mem_map.2 hy)
-        ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforwardObjEquiv _
-          (𝒜.regZeroSetFootprint_restrictAction I) V
-            ((eqToHom (𝒜.chartOrientationSheaf_def k I)).hom.app (op V) t) :
+        (𝒜.chartOrientationSheafObjEquiv k I V t :
           (𝒜.regZeroSetTwistedOrientationSheaf k I).obj.obj
             (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj V))) := by
-  rw [chartOrientationSheafPullbackIso_hom]
+  rw [chartOrientationSheafPullbackIso_hom, chartOrientationSheafObjEquiv_apply]
   -- the sheaf `chartOrientationSheaf 𝒜 k I` is the sheaf of invariant sections only through
   -- `chartOrientationSheaf_def`, so generalize it to substitute the equation
   revert t
