@@ -126,7 +126,6 @@ presentations, so that two thickened maps with the same such data have the same 
 section Presented
 
 variable {β : secondHomology M} (f : SmoothNodalMap I M g n β) {a : Datum I M g n}
-
 /-- **The correction of the `k`-th extra mark** of a presentation `q` at a datum `a`, for a map
 transverse to the divisor of `a` that sends the extra marks of `q` into it: minus the inverse of the
 transversality isomorphism at that mark (`IsTransverse.mfderivEquivQuotient`), after the quotient
@@ -135,22 +134,80 @@ def markCorrection (ht : IsTransverse f.curve.marking f.u a.divisor)
     (q : a.chart.Presentation f.curve)
     (hq : ∀ k, f.u (q.marking.point (.inr k)) ∈ a.divisor.carrier) (k : Fin a.r) : F →ₗ[ℝ] ℂ :=
   -((ht.mfderivEquivQuotient a.divisor.exists_parametrization.choose_spec.1
-      (Exists.choose_spec (p := fun y ↦ a.divisor.exists_parametrization.choose.ι y =
-          f.u (q.marking.point (.inr k)))
-        (Set.mem_range.mp
-          (a.divisor.exists_parametrization.choose_spec.1.symm.subset (hq k))))).symm.toLinearMap ∘ₗ
+      (a.divisor.exists_choose_ι_eq_of_mem (hq k)).choose_spec).symm.toLinearMap ∘ₗ
       Submodule.mkQ _ : F →ₗ[ℝ] ℂ)
+
+variable (J : SmoothAlmostComplexStructure I M) (ht : IsTransverse f.curve.marking f.u a.divisor)
+  (q : a.chart.Presentation f.curve)
+  (hq : ∀ k, f.u (q.marking.point (.inr k)) ∈ a.divisor.carrier)
+
+/-- The correction of an extra mark: the image of a vector `v` of the tangent space of `M` under
+minus the inverse of the transversality isomorphism, applied to the class of `v`. -/
+theorem markCorrection_apply (k : Fin a.r) (v : TangentSpace I (f.u (q.marking.point (.inr k)))) :
+    f.markCorrection ht q hq k v = -(ht.mfderivEquivQuotient
+      a.divisor.exists_parametrization.choose_spec.1
+      (a.divisor.exists_choose_ι_eq_of_mem (hq k)).choose_spec).symm (Submodule.Quotient.mk v) :=
+  (rfl)
+
+/-- **The motion of an extra mark keeps it on the divisor to first order**: for a displacement `v`
+of the image under `f.u` of the `k`-th extra mark `q_k` of `q`, the differential of `f.u` at `q_k`
+applied to the correction of `v`, plus `v`, is tangent to the divisor of `a`: it lies in the range
+of the differential of the chosen parametrization at a preimage of `f.u q_k`. -/
+theorem mfderiv_markCorrection_add_mem_range (k : Fin a.r)
+    (v : TangentSpace I (f.u (q.marking.point (.inr k)))) :
+    mfderiv 𝓘(ℝ, ℂ) I f.u (q.marking.point (.inr k)) (f.markCorrection ht q hq k v) + v ∈
+      (mfderiv a.divisor.exists_parametrization.choose.J I
+        a.divisor.exists_parametrization.choose.ι
+        (a.divisor.exists_choose_ι_eq_of_mem (hq k)).choose).range := by
+  rw [markCorrection_apply, map_neg, neg_add_eq_sub, ← neg_sub]
+  exact Submodule.neg_mem _ <| ht.mfderiv_mfderivEquivQuotient_symm_mk_sub_mem_range _ _ v
+
+/-- **The mark correction is the only such motion**: a tangent vector `c` of the curve at the
+`k`-th extra mark `q_k` of `q` whose image under the differential of `f.u` at `q_k`, plus a
+displacement `v` of `f.u q_k`, is tangent to the divisor of `a` is the correction of `v`. -/
+theorem eq_markCorrection_of_mfderiv_add_mem (k : Fin a.r) {c : ℂ}
+    {v : TangentSpace I (f.u (q.marking.point (.inr k)))}
+    (h : mfderiv 𝓘(ℝ, ℂ) I f.u (q.marking.point (.inr k)) c + v ∈
+      (mfderiv a.divisor.exists_parametrization.choose.J I
+        a.divisor.exists_parametrization.choose.ι
+        (a.divisor.exists_choose_ι_eq_of_mem (hq k)).choose).range) :
+    c = f.markCorrection ht q hq k v :=
+  (ht.eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem _ _ h).trans
+    (f.markCorrection_apply ht q hq k v).symm
 
 /-- **The antilinear part after the differential of `q.φ`**, for a structure `J` on `M`, a point `z`
 and a target point `y`: the continuous real linear map sending `T : ℂ →L[ℝ] F` to the antilinear
 part, for the structure of the curve at `z` and `J` at `y`, of `T` composed with the differential of
-`q.φ` at `z`. It is `ThickenedMap.antilinearPartComp` at the presentations of a thickened map. -/
+`q.φ` at `z` (`SmoothNodalMap.antilinearPartComp_apply`). It is `ThickenedMap.antilinearPartComp`
+at the presentations of a thickened map. -/
 def antilinearPartComp (J : SmoothAlmostComplexStructure I M) (q : a.chart.Presentation f.curve)
     (z : Σ i, f.curve.X i) (y : M) : (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F :=
   complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
     ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).toEndomorphism z.2)
     (J.toEndomorphism y) ∘L
     (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ z)
+
+theorem antilinearPartComp_def (z : Σ i, f.curve.X i) (y : M) :
+    f.antilinearPartComp J q z y =
+      complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).toEndomorphism z.2)
+        (J.toEndomorphism y) ∘L
+      (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ z) :=
+  (rfl)
+
+/-- The antilinear part after the differential of `q.φ`, applied to `T`, is the antilinear part of
+`T.comp` that differential. -/
+theorem antilinearPartComp_apply (z : Σ i, f.curve.X i) (y : M) (T : ℂ →L[ℝ] F) :
+    f.antilinearPartComp J q z y T = LinearMap.toContinuousLinearMap (complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      (J.almostComplexStructureAt y).toLinearMap
+      ((T.comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
+        TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
+  rw [antilinearPartComp_def]
+  refine (congrArg (complexAntilinearPartContinuousLinearMap _ _)
+    (ContinuousLinearMap.compL_flip_apply _ _)).trans ?_
+  exact J.complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _
 
 /-- **The mark terms in a given direction** for a structure `J`, a presentation `q` at a datum `a`
 and an unfolding `w` of the chart of `a` at `q.b`: for a point `z`, a target point `y`, a direction
@@ -166,6 +223,42 @@ def markTermIn (J : SmoothAlmostComplexStructure I M) (q : a.chart.Presentation 
       Submodule.inclusion a.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
       a.perturbation)).flip).compr₂ (f.antilinearPartComp J q z y).toLinearMap
 
+variable (w : a.chart.Unfolding q.b)
+
+theorem markTermIn_def (z : Σ i, f.curve.X i) (y : M) : f.markTermIn J q w z y =
+    (((ContinuousLinearMap.coeLM ℝ).comp
+        (a.chart.pullbackIsoDerivₗ I w (q.φ z) y ∘ₗ
+      Submodule.inclusion a.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
+      a.perturbation)).flip).compr₂ (f.antilinearPartComp J q z y).toLinearMap :=
+  (rfl)
+
+/-- The value of the mark terms in a given direction is the antilinear part after the differential
+of `q.φ` of the derivative in the marks of the pullback. -/
+theorem markTermIn_apply_eq_antilinearPartComp (z : Σ i, f.curve.X i) (y : M) (d : Fin a.r → ℂ)
+    (e : a.E) :
+    f.markTermIn J q w z y d e = f.antilinearPartComp J q z y
+      (a.chart.pullbackIsoDeriv (a.perturbation e).val w (q.φ z) y d) := by
+  rw [markTermIn_def]
+  -- `antilinearPartComp` has values in `ℂ →L[ℝ] F`, and `markTermIn` in the same maps typed by
+  -- tangent spaces, whose instances differ, so `simp` cannot rewrite with `compr₂_apply`; the
+  -- value of the `compr₂` of the flip is matched with that of `antilinearPartComp` by `trans`.
+  refine (congrFun (ContinuousLinearMap.coe_coe (f.antilinearPartComp J q z y))
+    (a.chart.pullbackIsoDerivₗ I w (q.φ z) y (Submodule.inclusion
+      a.chart.perturbationForms_le_smoothRelativeForms (a.perturbation e)) d)).trans ?_
+  rw [CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion]
+
+/-- The value of the mark terms in a given direction, unbundled. -/
+theorem markTermIn_apply (z : Σ i, f.curve.X i) (y : M) (d : Fin a.r → ℂ) (e : a.E) :
+    f.markTermIn J q w z y d e = LinearMap.toContinuousLinearMap (complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      (J.almostComplexStructureAt y).toLinearMap
+      (((a.chart.pullbackIsoDeriv (a.perturbation e).val w (q.φ z) y d).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
+          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) :=
+  (f.markTermIn_apply_eq_antilinearPartComp J q w z y d e).trans
+    (f.antilinearPartComp_apply J q z y _)
+
 variable [FiniteDimensional ℝ F]
 
 /-- **The motion of the extra marks** of a presentation `q` at a datum `a`, for values `ys k` of a
@@ -180,6 +273,11 @@ def markDirection (ht : IsTransverse f.curve.marking f.u a.divisor)
   mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ (q.marking.point (.inr k))
     (f.markCorrection ht q hq k (chartDisplacement I (f.u (q.marking.point (.inr k))) (ys k)))
 
+theorem markDirection_apply (ys : Fin a.r → M) (k : Fin a.r) :
+    f.markDirection ht q hq ys k = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ (q.marking.point (.inr k))
+      (f.markCorrection ht q hq k (chartDisplacement I (f.u (q.marking.point (.inr k))) (ys k))) :=
+  (rfl)
+
 /-- **The mark terms** of a presentation `q` at a datum `a`, for a structure `J` and an unfolding
 `w` of the chart of `a` at `q.b`, at values `ys` at the extra marks: `SmoothNodalMap.markTermIn` in
 the direction of the motion of the extra marks (`SmoothNodalMap.markDirection`), reindexed by the
@@ -192,6 +290,22 @@ def markTerm (J : SmoothAlmostComplexStructure I M)
     (z : Σ i, f.curve.X i) (y : M) (ys : Fin a.r → M) :
     a.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
   f.markTermIn J q w z y (f.markDirection ht q hq ys ∘ q.φ.perm.symm)
+
+theorem markTerm_def (z : Σ i, f.curve.X i) (y : M) (ys : Fin a.r → M) :
+    f.markTerm J ht q hq w z y ys =
+      f.markTermIn J q w z y (f.markDirection ht q hq ys ∘ q.φ.perm.symm) :=
+  (rfl)
+
+theorem markTerm_apply (z : Σ i, f.curve.X i) (y : M) (ys : Fin a.r → M) (e : a.E) :
+    f.markTerm J ht q hq w z y ys e = LinearMap.toContinuousLinearMap (complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (f.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      (J.almostComplexStructureAt y).toLinearMap
+      (((a.chart.pullbackIsoDeriv (a.perturbation e).val w (q.φ z) y
+          (f.markDirection ht q hq ys ∘ q.φ.perm.symm)).comp
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) q.φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
+          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
+  rw [markTerm_def, markTermIn_apply]
 
 end Presented
 
@@ -228,8 +342,9 @@ theorem markCorrection_apply (k : Fin α.val.r)
     (v : TangentSpace I (x.u ((x.presentation α).marking.point (.inr k)))) :
     x.markCorrection α k v = -((x.isTransverse α).mfderivEquivQuotient
       α.val.divisor.exists_parametrization.choose_spec.1
-      (x.u_marking_inr_mem_range α k).choose_spec).symm (Submodule.Quotient.mk v) :=
-  (rfl)
+      (x.u_marking_inr_mem_range α k).choose_spec).symm (Submodule.Quotient.mk v) := by
+  rw [markCorrection_def]
+  exact x.toSmoothNodalMap.markCorrection_apply _ _ _ k v
 
 /-- **The motion of an extra mark keeps it on the divisor to first order**: for a displacement `v`
 of the image `x.u x_k` of the `k`-th extra mark, the differential of `x.u` at `x_k` applied to the
@@ -241,9 +356,8 @@ theorem mfderiv_markCorrection_add_mem_range (k : Fin α.val.r)
       (mfderiv α.val.divisor.exists_parametrization.choose.J I
         α.val.divisor.exists_parametrization.choose.ι
         (x.u_marking_inr_mem_range α k).choose).range := by
-  rw [markCorrection_apply, map_neg, neg_add_eq_sub, ← neg_sub]
-  exact Submodule.neg_mem _ <|
-    (x.isTransverse α).mfderiv_mfderivEquivQuotient_symm_mk_sub_mem_range _ _ v
+  rw [markCorrection_def]
+  exact x.toSmoothNodalMap.mfderiv_markCorrection_add_mem_range _ _ _ k v
 
 /-- **The mark correction is the only such motion**: a tangent vector `a` of the curve at the
 `k`-th extra mark `x_k` whose image under the differential of `x.u` at `x_k`, plus a displacement
@@ -254,9 +368,9 @@ theorem eq_markCorrection_of_mfderiv_add_mem (k : Fin α.val.r) {a : ℂ}
       (mfderiv α.val.divisor.exists_parametrization.choose.J I
         α.val.divisor.exists_parametrization.choose.ι
         (x.u_marking_inr_mem_range α k).choose).range) :
-    a = x.markCorrection α k v :=
-  ((x.isTransverse α).eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem _ _ h).trans
-    (x.markCorrection_apply α k v).symm
+    a = x.markCorrection α k v := by
+  rw [markCorrection_def]
+  exact x.toSmoothNodalMap.eq_markCorrection_of_mfderiv_add_mem _ _ _ k h
 
 /-- **The antilinear part after the differential of `(x.presentation α).φ`**: for a point `z` and a
 target point `y`, the continuous real linear map sending `T : ℂ →L[ℝ] F` to the antilinear part, for
@@ -265,13 +379,20 @@ the structure of the curve at `z` and `Jfam x.p` at `y`, of `T` composed with th
 def antilinearPartComp (z : Σ i, x.curve.X i) (y : M) : (ℂ →L[ℝ] F) →L[ℝ] ℂ →L[ℝ] F :=
   x.toSmoothNodalMap.antilinearPartComp (Jfam x.p) (x.presentation α) z y
 
+/-- The antilinear part after the differential of `(x.presentation α).φ` is that of the
+presentation (`SmoothNodalMap.antilinearPartComp`). -/
+theorem antilinearPartComp_eq : x.antilinearPartComp α =
+    x.toSmoothNodalMap.antilinearPartComp (Jfam x.p) (x.presentation α) :=
+  (rfl)
+
 theorem antilinearPartComp_def (z : Σ i, x.curve.X i) (y : M) :
     x.antilinearPartComp α z y =
       complexAntilinearPartContinuousLinearMap (V := ℂ) (W := F)
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).toEndomorphism z.2)
         ((Jfam x.p).toEndomorphism y) ∘L
-      (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) :=
-  (rfl)
+      (ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
+        (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) := by
+  rw [antilinearPartComp_eq, SmoothNodalMap.antilinearPartComp_def]
 
 /-- The antilinear part after the differential of `(x.presentation α).φ`, applied to `T`, is the
 antilinear part of `T.comp` that differential. -/
@@ -282,10 +403,7 @@ theorem antilinearPartComp_apply (z : Σ i, x.curve.X i) (y : M) (T : ℂ →L[�
       ((Jfam x.p).almostComplexStructureAt y).toLinearMap
       ((T.comp (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ]
           F) : TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
-  rw [antilinearPartComp_def]
-  refine (congrArg (complexAntilinearPartContinuousLinearMap _ _)
-    (ContinuousLinearMap.compL_flip_apply _ _)).trans ?_
-  exact (Jfam x.p).complexAntilinearPartContinuousLinearMap_toEndomorphism_apply _ z.2 y _
+  rw [antilinearPartComp_eq, SmoothNodalMap.antilinearPartComp_apply]
 
 /-- **The mark terms of a datum in a given direction**: for a point `z`, a target point `y`, a
 direction `d` of the auxiliary marks of the curve over `(x.presentation α).b` and a vector `e`, the
@@ -297,12 +415,18 @@ def markTermIn (z : Σ i, x.curve.X i) (y : M) :
     (Fin α.val.r → ℂ) →ₗ[ℝ] α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
   x.toSmoothNodalMap.markTermIn (Jfam x.p) (x.presentation α) (w α) z y
 
+/-- The mark terms of a datum in a given direction are those of its presentation
+(`SmoothNodalMap.markTermIn`). -/
+theorem markTermIn_eq : x.markTermIn w α =
+    x.toSmoothNodalMap.markTermIn (Jfam x.p) (x.presentation α) (w α) :=
+  (rfl)
+
 theorem markTermIn_def (z : Σ i, x.curve.X i) (y : M) : x.markTermIn w α z y =
     (((ContinuousLinearMap.coeLM ℝ).comp
         (α.val.chart.pullbackIsoDerivₗ I (w α) ((x.presentation α).φ z) y ∘ₗ
       Submodule.inclusion α.val.chart.perturbationForms_le_smoothRelativeForms ∘ₗ
-      α.val.perturbation)).flip).compr₂ (x.antilinearPartComp α z y).toLinearMap :=
-  (rfl)
+      α.val.perturbation)).flip).compr₂ (x.antilinearPartComp α z y).toLinearMap := by
+  rw [markTermIn_eq, SmoothNodalMap.markTermIn_def, antilinearPartComp_eq]
 
 /-- The value of the mark terms of a datum in a given direction is the antilinear part after the
 differential of `(x.presentation α).φ` of the derivative in the marks of the pullback. -/
@@ -311,14 +435,7 @@ theorem markTermIn_apply_eq_antilinearPartComp (z : Σ i, x.curve.X i) (y : M)
     x.markTermIn w α z y d e = x.antilinearPartComp α z y
       (α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) ((x.presentation α).φ z) y
           d) := by
-  rw [markTermIn_def]
-  -- `antilinearPartComp` has values in `ℂ →L[ℝ] F`, and `markTermIn` in the same maps typed by
-  -- tangent spaces, whose instances differ, so `simp` cannot rewrite with `compr₂_apply`; the
-  -- value of the `compr₂` of the flip is matched with that of `antilinearPartComp` by `trans`.
-  refine (congrFun (ContinuousLinearMap.coe_coe (x.antilinearPartComp α z y))
-    (α.val.chart.pullbackIsoDerivₗ I (w α) ((x.presentation α).φ z) y (Submodule.inclusion
-      α.val.chart.perturbationForms_le_smoothRelativeForms (α.val.perturbation e)) d)).trans ?_
-  rw [CurveChart.pullbackIsoDerivₗ_apply, Submodule.coe_inclusion]
+  rw [markTermIn_eq, SmoothNodalMap.markTermIn_apply_eq_antilinearPartComp, antilinearPartComp_eq]
 
 /-- The value of the mark terms of a datum in a given direction, unbundled. -/
 theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → ℂ) (e : α.val.E) :
@@ -329,8 +446,8 @@ theorem markTermIn_apply (z : Σ i, x.curve.X i) (y : M) (d : Fin α.val.r → �
       (((α.val.chart.pullbackIsoDeriv (α.val.perturbation e).val (w α) ((x.presentation α).φ z) y
           d).comp
         (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ z) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] F) :
-          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) :=
-  (x.markTermIn_apply_eq_antilinearPartComp w α z y d e).trans (x.antilinearPartComp_apply α z y _)
+          TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] F)) := by
+  rw [markTermIn_eq, SmoothNodalMap.markTermIn_apply]
 
 variable [FiniteDimensional ℝ F]
 
@@ -351,8 +468,8 @@ theorem markDirection_apply (ys : Fin α.val.r → M) (k : Fin α.val.r) :
     x.markDirection α ys k = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.presentation α).φ
         ((x.presentation α).marking.point (.inr k))
       (x.markCorrection α k
-          (chartDisplacement I (x.u ((x.presentation α).marking.point (.inr k))) (ys k))) :=
-  (rfl)
+          (chartDisplacement I (x.u ((x.presentation α).marking.point (.inr k))) (ys k))) := by
+  rw [markDirection_def, SmoothNodalMap.markDirection_apply, markCorrection_def]
 
 /-- The linear map behind the `k`-th entry of the motion of the extra marks: the mark correction
 (`ThickenedMap.markCorrection`) followed by the differential of `(x.presentation α).φ` at the `k`-th
@@ -403,8 +520,8 @@ theorem markTerm_eq : x.markTerm w α = x.toSmoothNodalMap.markTerm (Jfam x.p) (
 
 theorem markTerm_def (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
     x.markTerm w α z y ys = x.markTermIn w α z y
-        (x.markDirection α ys ∘ (x.presentation α).φ.perm.symm) :=
-  (rfl)
+        (x.markDirection α ys ∘ (x.presentation α).φ.perm.symm) := by
+  rw [markTerm_eq, SmoothNodalMap.markTerm_def, markTermIn_eq, markDirection_def]
 
 theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) (e : α.val.E) :
     x.markTerm w α z y ys e = LinearMap.toContinuousLinearMap (complexAntilinearPart
