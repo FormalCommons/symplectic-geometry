@@ -1878,7 +1878,7 @@ Routes weighed:
    $e^{-t}$, to be `C¹` up to the face. Not taken.
 4. *Two blocks and a homotopy* (taken), as above, in four steps.
 
-**Step 1: the stable manifold near a point, `Orientation/StableNear.lean`**
+**Step 1: the stable manifold near a point, `Orientation/Stable.lean`**
 (about 200 lines). At $z_0\in W^s(q)$, take a slice chart `e` of the
 maximal `C¹` atlas flattening $W^s(q)$ onto `L`
 (`exists_submodule_forall_isSliceChart_stableSet_negGradientFlow`). For
