@@ -19,8 +19,8 @@ with open embeddings `ι_I : X'_I → X_I` of the thickenings. The map `ι_I` ca
 open embeddings. This file makes these maps and the facts that relate them to the structure that
 the chart orientation sheaves of the two atlases are built from
 (`SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf`), as
-`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel` does for a relabelled atlas, where
-the maps are homeomorphisms.
+`SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetRelabel.Basic` does for a relabelled atlas,
+where the maps are homeomorphisms.
 
 * `TauCeti.ImplicitAtlas.Core.Shrinking.regLocusMap`: the map `X'_I^reg → X_I^reg`, an
   open embedding (`isOpenEmbedding_regLocusMap`) that intertwines the actions of `Γ_I`
