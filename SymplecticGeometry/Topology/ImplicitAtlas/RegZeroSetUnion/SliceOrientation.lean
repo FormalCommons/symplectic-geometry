@@ -112,7 +112,9 @@ theorem pullback_map_regZeroSetInlTwistedOrientationIso_inv_comp_regZeroSetSlice
   rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
     Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
     Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, regZeroSetInlTwistedOrientationIso_def,
-    regZeroSetInlTwistedOrientationIso_def]
+    regZeroSetInlTwistedOrientationIso_def, regZeroSetTwistedOrientationPullbackIso_def,
+    regZeroSetTwistedOrientationPullbackIso_def, ← regZeroSetInlOrientationIso_def,
+    ← regZeroSetInlOrientationIso_def]
   have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInl 𝒜₂ h).symm
       (𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h)
@@ -163,7 +165,9 @@ theorem pullback_map_regZeroSetInrTwistedOrientationIso_inv_comp_regZeroSetSlice
   rw [regZeroSetSliceOrientationIso_hom, regZeroSetSliceOrientationIso_hom,
     Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom,
     Sheaf.sheafComposeMapIso_internalHom_mapIso_op_hom, regZeroSetInrTwistedOrientationIso_def,
-    regZeroSetInrTwistedOrientationIso_def]
+    regZeroSetInrTwistedOrientationIso_def, regZeroSetTwistedOrientationPullbackIso_def,
+    regZeroSetTwistedOrientationPullbackIso_def, ← regZeroSetInrOrientationIso_def,
+    ← regZeroSetInrOrientationIso_def]
   have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInr 𝒜₂ h).symm
       (𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h)
