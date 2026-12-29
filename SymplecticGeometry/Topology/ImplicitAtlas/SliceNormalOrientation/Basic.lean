@@ -23,7 +23,9 @@ the isomorphism
 
 of sheaves of `k`-modules on `C`, where `i : C → X_J^reg` is the inclusion and
 `E_(J∖I) = ∏_(α ∈ J∖I) E_α`; its source is the twisted sheaf
-`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedOrientationSheaf`. It is
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceTwistedOrientationSheaf`, built from the pullback
+`i^* o_(X_J^reg)`, which is named
+`TauCeti.ImplicitAtlasWithBoundary.regLocusSliceOrientationSheaf`. It is
 `TauCeti.ImplicitAtlasWithBoundary.regLocusSliceNormalOrientationIso`, the slice isomorphism
 `SymplecticGeometry.IsNormalCoordinate.sliceOrientationSheafIso` of `s_(J∖I)` followed by the
 inverse of `SymplecticGeometry.orientationSheafPullbackIsoOfIsLocalHomeomorph` for `ψ_C`. At a
@@ -61,10 +63,32 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
   [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
   {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
-  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  {X : Type*} [TopologicalSpace X] {bd : Set X} {d : ℤ}
   (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
 
 variable (k : Type w) [CommRing k]
+
+/-- **The orientation sheaf of `X_J^reg` restricted to the slice** `C = regLocusSlice h` of
+`X_J^reg` over `X_I^reg`, for `I ⊆ J`: the pullback `i^* o_(X_J^reg)`
+(`TopCat.Sheaf.pullback`) of the orientation sheaf of `X_J^reg` along the inclusion
+`i : C → X_J^reg`. Twisted by the orientation line of the normal factor, it gives
+`regLocusSliceTwistedOrientationSheaf`. -/
+-- Reducible: it only names the sheaf in statements, and `rw` and `simp` must still see it as a
+-- pullback, for instance through `Sheaf.pullbackSheafComposeIso` and `Sheaf.stalkPullbackIso`.
+abbrev regLocusSliceOrientationSheaf {I J : Finset A} (h : I ⊆ J) :
+    (TopCat.of (𝒜.regLocusSlice h)).Sheaf (ModuleCat.{w} k) :=
+  letI := 𝒜.regLocusChartedSpace J
+  (Sheaf.pullback (ModuleCat.{w} k)
+    (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+    (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))
+
+theorem regLocusSliceOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) :
+    𝒜.regLocusSliceOrientationSheaf k h =
+      letI := 𝒜.regLocusChartedSpace J
+      (Sheaf.pullback (ModuleCat.{w} k)
+        (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
+        (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))) :=
+  (rfl)
 
 /-- **The twisted orientation sheaf on the slice** `C = regLocusSlice h` of `X_J^reg` over
 `X_I^reg`, for `I ⊆ J`. With `i : C → X_J^reg` the inclusion and `E_(J∖I) = ∏_(α ∈ J∖I) E_α`,
@@ -75,22 +99,15 @@ It is the source of the slice comparison `regLocusSliceNormalOrientationIso`. -/
 -- `sheafCompose` of an internal hom of a pullback, as for `regZeroSetTwistedOrientationSheaf`.
 abbrev regLocusSliceTwistedOrientationSheaf {I J : Finset A} (h : I ⊆ J) :
     (TopCat.of (𝒜.regLocusSlice h)).Sheaf (ModuleCat.{w} k) :=
-  letI := 𝒜.regLocusChartedSpace J
   (sheafCompose _ (ihom (ModuleCat.of k
       (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-    ((Sheaf.pullback (ModuleCat.{w} k)
-      (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-      (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J))))
+    (𝒜.regLocusSliceOrientationSheaf k h)
 
 theorem regLocusSliceTwistedOrientationSheaf_def {I J : Finset A} (h : I ⊆ J) :
     𝒜.regLocusSliceTwistedOrientationSheaf k h =
-      letI := 𝒜.regLocusChartedSpace J
       (sheafCompose _ (ihom (ModuleCat.of k
           (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).obj
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-          (orientationSheaf k (𝒜.regLocus J)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) :=
+        (𝒜.regLocusSliceOrientationSheaf k h) :=
   (rfl)
 
 /-- **The slice comparison of orientation sheaves on the slice** `C = regLocusSlice h` of
@@ -180,10 +197,7 @@ theorem stalkFunctor_map_regLocusSliceNormalOrientationIso_hom {I J : Finset A} 
           (((Presheaf.stalkCompIso (ihom (ModuleCat.of k
               (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
               (X := TopCat.of (𝒜.regLocusSlice h)) x
-              ((Sheaf.pullback (ModuleCat.{w} k)
-                (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))).obj
-                (orientationSheaf k (𝒜.regLocus J)
-                  (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))).presheaf).hom s ≫
+              (𝒜.regLocusSliceOrientationSheaf k h).presheaf).hom s ≫
             (Sheaf.stalkPullbackIso (ModuleCat.{w} k)
               (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice h)))
               (orientationSheaf k (𝒜.regLocus J)

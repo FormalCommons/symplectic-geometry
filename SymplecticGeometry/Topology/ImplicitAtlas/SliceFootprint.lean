@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Slice.LocalHomeomorph
 public import SymplecticGeometry.Topology.ImplicitAtlas.NormalCoordinate
+public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 
 /-!
 # The slice isomorphism of `s_(J∖I)` along the footprint map of a slice of a slice
@@ -96,9 +97,7 @@ theorem pullback_regLocusSliceFootprintRestrict_map_sliceOrientationSheafIso_com
     (Sheaf.pullbackSheafComposeIso
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (ofHom (𝒜.regLocusSliceFootprintRestrict hIJ hJK))).hom.app
-        ((Sheaf.pullback (ModuleCat.{w} k)
-          (ofHom (ContinuousMap.subtypeVal (𝒜.regLocusSlice hIJ)))).obj
-          (orientationSheaf k (𝒜.regLocus J) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim J)))) ≫
+        (𝒜.regLocusSliceOrientationSheaf k hIJ) ≫
       (sheafCompose _
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackCompIsoOfEq (ModuleCat.{w} k)

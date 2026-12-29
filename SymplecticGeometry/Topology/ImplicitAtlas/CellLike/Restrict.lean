@@ -533,10 +533,7 @@ theorem pushforward_map_regLocusSliceNormalOrientationIso_restrictAtlas_hom
     (Sheaf.pushforwardSheafComposeIso
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
         (isoOfHomeo (X := of _) (Y := of _) (σ.restrictRegLocusSliceHomeomorph h s)).hom
-        ((Sheaf.pullback (ModuleCat.{u} k)
-          (ofHom (ContinuousMap.subtypeVal ((σ.restrictAtlas s).regLocusSlice h)))).obj
-          (orientationSheaf k ((σ.restrictAtlas s).regLocus J)
-            (modelWithCornersHalfSpaceOrSelf ((σ.restrictAtlas s).regLocusDim J))))).inv ≫
+        ((σ.restrictAtlas s).regLocusSliceOrientationSheaf k h)).inv ≫
       (sheafCompose _
           (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
         ((Sheaf.pullbackPushforwardBaseChangeIsoOfIso (ModuleCat.{u} k)
