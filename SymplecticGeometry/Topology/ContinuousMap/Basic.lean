@@ -158,7 +158,13 @@ theorem prodMap_smul_of_smul_eq_self {G X X₁ X' X₁' : Type*}
 continuous map underlying `Set.MapsTo.restrict`. Unlike Mathlib's `ContinuousMap.restrictPreimage`,
 whose source is the preimage `f ⁻¹' t`, its source is any set `s` that `f` maps into `t`. Its body
 is exposed so that the image of a point `x` is `f x` by definition, for statements that need it to
-be well typed. -/
+be well typed.
+
+Tau Ceti's `ContinuousMap.mapsToRestrict` is the same map, but its body is not exposed, so the
+library keeps this one: the definition of
+`TauCeti.LocalCoefficientSystem.flatSectionsRestrictMap` composes morphisms whose types agree
+only by unfolding the restriction, and the lemmas about `TopCat.restrictOfSubsetPreimage` hold by
+`rfl` through it. -/
 @[expose] def restrictMapsTo (f : C(α, β)) {s : Set α} {t : Set β} (h : Set.MapsTo f s t) :
     C(s, t) :=
   ⟨h.restrict f s t, f.continuous.restrict h⟩
