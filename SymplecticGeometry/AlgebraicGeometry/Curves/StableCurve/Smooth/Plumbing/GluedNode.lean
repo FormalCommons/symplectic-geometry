@@ -90,26 +90,12 @@ theorem eventually_branchCrossRatios_ne_infty_of_crosses (C : TreeCurve L)
     ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
         fun j ↦ y (.inr j)),
       p.1.2 e.1 ≠ 0 → C.branchCrossRatios Z p.1.1 p.1.2 p.2 q ≠ ∞ := by
-  have hM := (C.continuous_branchMatrix_moved Z).comp
-    (continuous_fst (X := ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))
-      (Y := L → Fin 2 → ℂ))
-  have hm := continuous_snd (X := ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ))
-    (Y := L → Fin 2 → ℂ)
-  -- At the base parameters, marks with distinct projections onto a component have independent
-  -- vectors there, and so near the base parameters.
-  have hev {v : C.V} {i j : L} (h : C.pointToward v i ≠ C.pointToward v j) :
-      ∀ᶠ p in 𝓝 ((0 : ((serreGraph C.data).E → ℂ) × (C.Flag → ℂ)),
-          fun j ↦ y (.inr j)),
-        (of ![C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v
-            i,
-          C.markVector (C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2) p.2 v
-            j]).det ≠ 0 := by
-    refine C.eventually_det_markVector_ne_zero hM hm ?_
-    simpa only [Function.comp_apply, Prod.fst_zero, Prod.snd_zero, Pi.zero_apply,
-      branchMatrix_mul_one_fin_two] using C.det_markVector_branchMatrix_zero_ne_zero' y hy hZ h
   have h01 := (C.pairwise_ne_pointToward_crossRatioComponent q).1
   rw [hq] at h01
-  filter_upwards [hev h01, hev h23] with p hp01 hp23 hτ
+  filter_upwards
+    [C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne y hy hZ h01,
+      C.eventually_det_markVector_branchMatrix_moved_ne_zero_of_pointToward_ne y hy hZ h23]
+    with p hp01 hp23 hτ
   set M := C.branchMatrix (fun e ↦ Z e * !![1, p.1.1 e; 0, 1]) p.1.2
   -- The branch matrix of `e` is invertible.
   have hMe : (M e).det ≠ 0 :=

@@ -118,16 +118,16 @@ theorem pullback_map_regZeroSetInlTwistedOrientationIso_inv_comp_regZeroSetSlice
   have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInl 𝒜₂ h).symm
       (𝒜₁.ofHom_regZeroSetSliceInl_comp_regZeroSetSliceFootprint 𝒜₂ h)
-      (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k J).symm (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I).symm
+      (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k J) (𝒜₁.regZeroSetInlOrientationIso 𝒜₂ k I)
       (𝟙 _) (𝟙 _) (𝟙 _) (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       ((𝒜₁.union 𝒜₂).regZeroSetSliceNormalOrientationIso k h).hom
       (𝒜₁.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
+      (by simpa only [sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
       (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
         CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
+  simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp, Iso.trans_inv, Iso.app_inv,
+    Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
   exact key
 
 /-- **The isomorphisms of the twisted orientation sheaves on the slices commute with the union,
@@ -171,16 +171,16 @@ theorem pullback_map_regZeroSetInrTwistedOrientationIso_inv_comp_regZeroSetSlice
   have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport
       (𝒜₁.ofHom_subtypeVal_comp_regZeroSetInr 𝒜₂ h).symm
       (𝒜₁.ofHom_regZeroSetSliceInr_comp_regZeroSetSliceFootprint 𝒜₂ h)
-      (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k J).symm (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I).symm
+      (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k J) (𝒜₁.regZeroSetInrOrientationIso 𝒜₂ k I)
       (𝟙 _) (𝟙 _) (𝟙 _) (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       (pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       ((𝒜₁.union 𝒜₂).regZeroSetSliceNormalOrientationIso k h).hom
       (𝒜₂.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
+      (by simpa only [sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
       (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
         CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
+  simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp, Iso.trans_inv, Iso.app_inv,
+    Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
   exact key
 
 

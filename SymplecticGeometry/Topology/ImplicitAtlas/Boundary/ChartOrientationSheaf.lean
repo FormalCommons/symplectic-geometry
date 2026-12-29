@@ -257,16 +257,11 @@ theorem regZeroSetBoundaryAtlasInclusion_restrictAction (I : Finset A) (g : (α 
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regZeroSet I)
           (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regZeroSet I) g z) =
       restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) := by
-  refine Subtype.ext ?_
-  simp only [ConcreteCategory.hom_ofHom, coe_regZeroSetBoundaryAtlasInclusion_apply]
-  exact (congrArg (𝒜.regLocusBoundaryAtlasInclusion I)
-    (restrictAction_apply_coe
-      (Y := TopCat.of (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.regLocus I))
-      _ _ _ g z)).trans
-    ((𝒜.regLocusBoundaryAtlasInclusion_act I g z).trans
-      (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (𝒜.regZeroSetBoundaryAtlasInclusion I z)).symm)
+        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (ofHom (𝒜.regZeroSetBoundaryAtlasInclusion I) z) :=
+  restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (𝒜.regLocusBoundaryAtlasInclusion_act I)
+    (𝒜.boundaryAtlas.toImplicitAtlasWithBoundary.mapsTo_regLocusAct_regZeroSet I)
+    (𝒜.mapsTo_regLocusAct_regZeroSet I) (𝒜.ofHom_subtypeVal_comp_regLocusBoundaryAtlasInclusion I)
+    g z
 
 /-- **The square of footprint maps commutes**: the footprint map `Z^∂_I → ∂V_I` of the boundary
 atlas followed by `i_I` is `j'_I` followed by the footprint map `Z_I → V_I` of `𝒜`. -/
