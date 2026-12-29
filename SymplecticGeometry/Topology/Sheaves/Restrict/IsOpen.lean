@@ -53,7 +53,9 @@ set with `hs : IsOpen s`, with the inclusion written as `ContinuousMap.subtypeVa
   (`IsOpen.sheafRestrictPushforwardExtend_sheafRestrict_map`).
 * `IsOpen.isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_of_mem`: the unit
   `F ⟶ ι_* ι^* F` of `IsOpen.sheafRestrictPushforwardAdjunction` is an isomorphism on stalks at
-  every point of `s`.
+  every point of `s`. Read through `TopCat.Presheaf.stalkPushforward` and
+  `TopologicalSpace.Opens.sheafRestrictStalkIso`, its stalk map at a point of `s` is the identity
+  (`IsOpen.stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app_comp_stalkPushforward`).
 -/
 
 public section

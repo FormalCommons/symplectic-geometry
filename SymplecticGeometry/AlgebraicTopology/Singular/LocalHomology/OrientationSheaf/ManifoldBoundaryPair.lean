@@ -75,6 +75,13 @@ the choice does not matter.
   into the manifold interior of `N` by the topological invariance of the boundary.
 * `TauCeti.IsManifoldBoundaryPair.isIso_stalkFunctor_map_orientationSheafRestrictMap`: the
   restriction map is an isomorphism on stalks at the points of `Y` outside `B`.
+* `stalkPullbackIso_hom_comp_stalkFunctor_map_orientationSheafRestrictMap_hom`: in the namespace
+  `TauCeti.IsManifoldBoundaryPair`, at a point `y` of `Y°`, with both stalks read in local
+  homology at `y` (`SymplecticGeometry.orientationSheafStalkIsoOfMemInterior`) and carried to
+  `Hₙ(Y°, Y° ∖ {y}; k)` along the open embeddings `Y° → N` and `Y° → Y`, the stalk map of the
+  restriction map is the identity, so that it is the excision isomorphism
+  `Hₙ(N, N ∖ {y}) ≅ Hₙ(Y, Y ∖ {y})`. The point `y` lies in the manifold interior of `N` by
+  `TauCeti.IsManifoldBoundaryPair.inclusion_mem_interior`.
 
 ## References
 
