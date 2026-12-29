@@ -206,18 +206,16 @@ theorem chainsPushforward_f_comp_transfer_f_comp_chainsCross (w : PLCell.circle.
       (-1 : ℤ) ^ q • (MFSet.chainsCross Y.toMFSet Y'.toMFSet X X' R (p + 1) (q + 1) (n + 1 + 1)
         (by omega) ∘ₗ
           TensorProduct.map ((transfer X R w).f p).hom ((transfer X' R w).f q).hom) := by
-  refine MFSet.Family.chains_tensor_hom_ext fun a b => ?_
-  have e := LinearMap.congr_fun
-    (intChainsPushforward_comp_intTransfer_comp_intChainsCross w p q n h) (a ⊗ₜ b)
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    TensorProduct.map_tmul] at e
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.comp_apply,
-    TensorProduct.map_tmul, chainsCross_tmul_tmul, transfer_f, transfer_f, transfer_f,
-    ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, LinearMap.baseChange_tmul,
-    LinearMap.baseChange_tmul, LinearMap.baseChange_tmul, MFSet.chainsCross_tmul_tmul]
-  rw [← tmul_smul, ← e]
-  exact (MFSet.chainsPushforward_f_apply (Y := (Y.prod Y').toMFSet) (Z := Y.toMFSet.prod Y'.toMFSet)
-    (X := X × X') (forgetProdIso Y Y').hom (n + 1 + 1) _).trans (LinearMap.baseChange_tmul _ _ _)
+  refine MFSet.Family.eq_smul_of_intChains₂ (fun a b => ?_) (fun a b => ?_)
+    (intChainsPushforward_comp_intTransfer_comp_intChainsCross w p q n h)
+  · simp only [LinearMap.comp_apply]
+    rw [chainsCross_tmul_tmul, mul_one, transfer_f, ModuleCat.hom_ofHom, LinearMap.baseChange_tmul]
+    exact (MFSet.chainsPushforward_f_apply (Y := (Y.prod Y').toMFSet)
+      (Z := Y.toMFSet.prod Y'.toMFSet) (X := X × X') (forgetProdIso Y Y').hom (n + 1 + 1) _).trans
+      (LinearMap.baseChange_tmul _ _ _)
+  · rw [LinearMap.comp_apply, TensorProduct.map_tmul, transfer_f, transfer_f, ModuleCat.hom_ofHom,
+      ModuleCat.hom_ofHom, LinearMap.baseChange_tmul, LinearMap.baseChange_tmul,
+      MFSet.chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply, TensorProduct.map_tmul]
 
 end Ring
 

@@ -175,15 +175,13 @@ theorem chainsCross_comm {p q n : ℕ} (h : p + q = n) :
       (-1 : ℤ) ^ (p * q) •
         (chainsCross Y' Y X' X R q p n (by omega) ∘ₗ
           (TensorProduct.comm R ((Y.chains X R).X p) ((Y'.chains X' R).X q)).toLinearMap) := by
-  refine Family.chains_tensor_hom_ext fun a b => ?_
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, chainsCross_tmul_tmul,
-    chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsMap_f_apply,
-    LinearMap.baseChange_tmul, LinearMap.smul_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul, chainsCross_tmul_tmul,
-    ← LinearMap.comp_apply (intChainsPushforward (prodComm Y Y').hom n),
-    ← LinearMap.comp_apply ((Y'.prod Y).intChainsMap ContinuousMap.prodSwap n),
-    intChainsCross_comm, LinearMap.smul_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul, tmul_smul]
+  refine Family.eq_smul_of_intChains₂ (fun a b => ?_) (fun a b => ?_) (intChainsCross_comm h)
+  · rw [LinearMap.comp_apply, LinearMap.comp_apply, chainsCross_tmul_tmul, mul_one,
+      chainsPushforward_f_apply, LinearMap.baseChange_tmul, chainsMap_f_apply,
+      LinearMap.baseChange_tmul, LinearMap.comp_apply, LinearMap.comp_apply]
+  · rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, TensorProduct.comm_tmul,
+      chainsCross_tmul_tmul, mul_one, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      TensorProduct.comm_tmul]
 
 section Complex
 
