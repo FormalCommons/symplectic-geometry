@@ -378,9 +378,8 @@ theorem exists_eventually_neckDiscs [Finite L]
       exact norm_le_zero_iff.1 hle
     ext k
     fin_cases k <;> simp [h0, h1]
-  have hNX : (Z e).det • ((Z e').adjugate *ᵥ v) = N *ᵥ X := by
-    simp only [N, X, Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_adjugate,
-      Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mulVec]
+  have hNX : (Z e).det • ((Z e').adjugate *ᵥ v) = N *ᵥ X :=
+    Matrix.det_smul_adjugate_mulVec (Z e) (Z e') v
   have hd := norm_pos_iff.2 (hZ e)
   have := Matrix.lt_norm_mulVec_of_norm_le (hρ₂ e e' hee he) hle hX1
   rw [← hNX, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, norm_mul, norm_mul] at this

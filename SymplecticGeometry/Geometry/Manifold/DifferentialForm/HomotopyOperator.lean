@@ -150,7 +150,8 @@ theorem mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpull
 /-- **The homotopy formula for closed forms along a smooth homotopy.** Let
 `Φ : M × [0, 1] → N` be a smooth homotopy from a smooth map `g₀`, `Φ (x, 0) = g₀ x`, to a smooth
 map `g₁`, `Φ (x, 1) = g₁ x`. For a closed `(k + 1)`-form `z` on `N` with values in a Banach
-space, `d (h (Φ^* z)) = g₁^* z - g₀^* z`. -/
+space, `d (h (Φ^* z)) = g₁^* z - g₀^* z`. This is Tau Ceti's
+`TauCeti.mextDerivₗ_homotopyOperatorₗ_mpullback`, with the ends of `Φ` given as maps `g₀`, `g₁`. -/
 theorem mextDerivₗ_homotopyOperatorₗ_mpullback [CompleteSpace F] {g₀ g₁ : M → N}
     (hg₀ : ContMDiff I I' ∞ g₀) (hg₁ : ContMDiff I I' ∞ g₁) {Φ : M × unitInterval → N}
     (hΦ : ContMDiff (I.prod (𝓡∂ 1)) I' ∞ Φ) (h₀ : ∀ x, Φ (x, 0) = g₀ x)
@@ -158,8 +159,10 @@ theorem mextDerivₗ_homotopyOperatorₗ_mpullback [CompleteSpace F] {g₀ g₁ 
     (hz : mextDerivₗ I' (k + 1) z = 0) :
     mextDerivₗ I k (homotopyOperatorₗ (mpullback Φ hΦ z)) =
       mpullback g₁ hg₁ z - mpullback g₀ hg₀ z := by
-  rw [← mextDerivₗ_homotopyOperatorₗ_mpullback_add_homotopyOperatorₗ_mpullback_mextDerivₗ
-    hg₀ hg₁ hΦ h₀ h₁, hz, map_zero, map_zero, add_zero]
+  obtain rfl : g₀ = fun x ↦ Φ (x, 0) := funext fun x ↦ (h₀ x).symm
+  obtain rfl : g₁ = fun x ↦ Φ (x, 1) := funext fun x ↦ (h₁ x).symm
+  have hclosed : mextDeriv z.val = 0 := by rw [← mextDerivₗ_apply, hz, Submodule.coe_zero]
+  exact TauCeti.mextDerivₗ_homotopyOperatorₗ_mpullback hΦ hclosed
 
 /-- **The homotopy formula along a homotopy with equal ends.** Let `Φ : M × [0, 1] → N` be
 smooth with `Φ (x, 0) = Φ (x, 1)` for every `x`. For a smooth `(k + 1)`-form `z` on `N` with

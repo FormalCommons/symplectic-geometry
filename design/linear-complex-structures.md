@@ -450,7 +450,7 @@ bounds `Matrix.norm_toEuclideanCLM_vecMulVec` and
   `[Ring A] [StarRing A]`. Such an `a` is a unit with inverse `-a`, so this
   follows from Mathlib's `Ring.inverse_mul` and `Ring.inverse_star`. It is
   pure star-ring algebra, so it sits apart from the functional calculus and
-  imports only `Mathlib.Algebra.Star.Basic` and
+  imports, besides Mathlib and Tau Ceti, only
   `Algebra/GroupWithZero/Units/Basic.lean`; the next file uses it.
 
 ### `Analysis/SpecialFunctions/ContinuousFunctionalCalculus/Polar.lean`

@@ -24,8 +24,7 @@ Let `D` be an Ehresmann connection on a map `f : P → B` (Tau Ceti's
 `TauCeti.Geometry.Manifold.Submersion.EhresmannConnection.VectorField`, lifts a vector field `V`
 on `B` to the vector field on `P` whose value at `x` is the horizontal lift of `V (f x)`, and
 proves its basic API and its regularity. This file adds the horizontal lift of tangent vectors
-along a map, the locality and naturality of the lift, and its consequences for frames and
-families of fields.
+along a map, the locality and naturality of the lift, and the lift of families of fields.
 
 Over `ℝ` or `ℂ`, the lift is as smooth as the connection: for a `C^n` connection on a `C^(n+1)`
 map, the horizontal lift at `g q` of a tangent vector `w q` of the base is `C^n` in `q` when `g`
@@ -75,8 +74,6 @@ each other only near a point, such as maps defined on a coordinate patch. So lif
   `TauCeti.IsEhresmannConnection.contMDiffAt_horizontalLiftField_of_le` and
   `TauCeti.IsEhresmannConnection.contMDiff_horizontalLiftField_of_le` give the lift of a `C^k`
   field as `C^k`, at a point and everywhere, for a `C^n` connection with `k ≤ n`.
-* `TauCeti.IsEhresmannConnection.isDistributionFrameOn_horizontalLiftField`: the lifts of a local
-  frame of the tangent bundle of the base form a local frame of the connection.
 * `TauCeti.IsEhresmannConnection.contMDiffAt_one_horizontalLiftField` and
   `TauCeti.IsEhresmannConnection.mdifferentiableAt_horizontalLiftField_of_contMDiffAt`: for a
   `C^n` connection with `1 ≤ n`, the horizontal lift of a `C^1` field is `C^1`, so differentiable,
@@ -364,35 +361,6 @@ theorem contMDiff_horizontalLiftField_of_le {k : ℕ∞ω} (hk : k ≤ n)
     (hV : ContMDiff J J.tangent k (T% V)) :
     ContMDiff I I.tangent k (T% (hD.horizontalLiftField V)) :=
   fun x ↦ hD.contMDiffAt_horizontalLiftField_of_le hk (hf x) (hV (f x))
-
-/-- **Lifts of a frame of the base form a frame of the connection.** For a `C^n` Ehresmann
-connection on a `C^(n+1)` map `f`, the horizontal lifts of a `C^n` local frame `v` of the tangent
-bundle of `B` on an open set `U` form a `C^n` local frame of `D` on `f ⁻¹' U`. -/
-theorem isDistributionFrameOn_horizontalLiftField {ι : Type*} [Finite ι]
-    {v : ι → Π b : B, TangentSpace J b} {U : Set B} (hU : IsOpen U)
-    (hv : IsDistributionFrameOn J n (fun _ ↦ ⊤) v U) (hf : ContMDiff I J (n + 1) f) :
-    IsDistributionFrameOn I n D (fun i ↦ hD.horizontalLiftField (v i)) (f ⁻¹' U) where
-  contMDiffOn i y hy := (hD.contMDiffAt_horizontalLiftField_of_le le_rfl (hf y)
-    ((hv.contMDiffOn i).contMDiffAt (hU.mem_nhds hy))).contMDiffWithinAt
-  linearIndependent {y} hy := LinearIndependent.of_comp
-    (mfderiv I J f y : TangentSpace I y →ₗ[𝕜] TangentSpace J (f y)) <| by
-    simpa only [comp_def, ContinuousLinearMap.coe_coe, mfderiv_horizontalLiftField] using
-      hv.linearIndependent hy
-  span_eq {y} hy := by
-    refine le_antisymm (Submodule.span_le.2 <| Set.range_subset_iff.2 fun i ↦
-      hD.horizontalLiftField_mem (v i) y) fun w hw ↦ ?_
-    have := Fintype.ofFinite ι
-    -- The projection of `w` is a combination of the frame of the base; `w` is the same
-    -- combination of the lifts.
-    obtain ⟨a, ha⟩ := (Submodule.mem_span_range_iff_exists_fun 𝕜).1
-      ((hv.span_eq hy).ge (Submodule.mem_top (x := mfderiv I J f y w)))
-    have hw' : w = ∑ i, a i • hD.horizontalLiftField (v i) y := by
-      have h := congrArg Subtype.val (hD.horizontalLift_mfderiv y ⟨w, hw⟩)
-      simp only at h
-      rw [← h, ← ha, map_sum]
-      simp [horizontalLiftField_apply]
-    rw [hw']
-    exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 /-- The horizontal lift of a family `V q` of vector fields on `B`, indexed by the points `q` of a
 manifold `Q`, such as times in `𝕜`, and jointly `C^n` in `q` and the point, for a `C^n` Ehresmann

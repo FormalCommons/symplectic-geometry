@@ -200,6 +200,14 @@ theorem isOpenEmbedding_regLocusSliceInl {I J : Finset A} (h : I ⊆ J) :
   (𝒜₁.isOpenEmbedding_regLocusInl 𝒜₂ J).restrict_of_mem_iff
     (𝒜₁.regLocusInl_mem_regLocusSlice_iff 𝒜₂ h)
 
+/-- The square of the inclusions of the slices in the regular loci at `J`, the inclusion of the
+slices and the inclusion `X₁_J^reg → X_J^reg` commutes, as a square of morphisms of `TopCat`. -/
+theorem ofHom_regLocusSliceInl_comp_subtypeVal {I J : Finset A} (h : I ⊆ J) :
+    ofHom (𝒜₁.regLocusSliceInl 𝒜₂ h) ≫
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜₁.regLocusSlice h)) ≫ ofHom (𝒜₁.regLocusInl 𝒜₂ J) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _)
+
 /-- For `I ⊆ J`, the inclusions of the slices and of the regular loci at `I` commute with the
 footprint maps of the slices. -/
 @[simp]
@@ -423,6 +431,14 @@ theorem isOpenEmbedding_regLocusSliceInr {I J : Finset A} (h : I ⊆ J) :
     IsOpenEmbedding (𝒜₁.regLocusSliceInr 𝒜₂ h) :=
   (𝒜₁.isOpenEmbedding_regLocusInr 𝒜₂ J).restrict_of_mem_iff
     (𝒜₁.regLocusInr_mem_regLocusSlice_iff 𝒜₂ h)
+
+/-- The square of the inclusions of the slices in the regular loci at `J`, the inclusion of the
+slices and the inclusion `X₂_J^reg → X_J^reg` commutes, as a square of morphisms of `TopCat`. -/
+theorem ofHom_regLocusSliceInr_comp_subtypeVal {I J : Finset A} (h : I ⊆ J) :
+    ofHom (𝒜₁.regLocusSliceInr 𝒜₂ h) ≫
+        ofHom (ContinuousMap.subtypeVal ((𝒜₁.union 𝒜₂).regLocusSlice h)) =
+      ofHom (ContinuousMap.subtypeVal (𝒜₂.regLocusSlice h)) ≫ ofHom (𝒜₁.regLocusInr 𝒜₂ J) :=
+  congrArg ofHom (ContinuousMap.subtypeVal_comp_restrictMapsTo _ _)
 
 /-- For `I ⊆ J`, the inclusions of the slices and of the regular loci at `I` commute with the
 footprint maps of the slices. -/

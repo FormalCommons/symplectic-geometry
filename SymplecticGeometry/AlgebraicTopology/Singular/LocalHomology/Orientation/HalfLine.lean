@@ -126,8 +126,8 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom
   rw [realLocalOrientation_eq_localOrientationOfOrientedChart,
     Topology.IsOpenEmbedding.coe_localOrientationEquiv, ← ConcreteCategory.comp_apply, key,
     localHomologyIsoOfIsOpenEmbedding_hom,
-    TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation _
-      (by simp : finrank ℝ ℝ = 0 + 1) _ _
+    Manifold.Orientation.localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt
+      _ (by simp : finrank ℝ ℝ = 0 + 1) _ _ _ rfl _
       (isOrientationPreservingAt_interior_normalIioOpens_val_zero x),
     TauCeti.Manifold.Orientation.real_eq_model,
     TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply]
