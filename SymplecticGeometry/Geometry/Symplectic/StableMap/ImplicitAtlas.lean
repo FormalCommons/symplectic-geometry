@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Manifold.FirstChernClass
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Gromov
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Stabilization
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintSection
-import Mathlib.Geometry.Manifold.Instances.Real
 
 /-!
 # The implicit atlas on the moduli space of stable maps
