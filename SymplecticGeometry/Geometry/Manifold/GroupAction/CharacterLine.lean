@@ -9,6 +9,8 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
 public import SymplecticGeometry.Geometry.Manifold.GroupAction.Circle
 public import TauCeti.Geometry.Lie.FundamentalVectorField.Linear
+import TauCeti.Geometry.Lie.FundamentalVectorField.Character
+import TauCeti.Geometry.Lie.MaurerCartan.Circle
 import TauCeti.Geometry.Manifold.Algebra.LieGroup
 import TauCeti.Analysis.SpecialFunctions.Complex.Exp.RealParameter
 
@@ -28,16 +30,18 @@ It then computes the infinitesimal action. The flow of the period-one generator
 (`TauCeti.mfderiv_fundamentalVectorField_eq_of_hasDerivAt`). In terms of
 `ξ₀ = TauCeti.circleGroupLieAlgebraGenerator`, the element `r • ξ₀` acts by multiplication by `i k
 r`, in the form of Tau Ceti's `TauCeti.fundamentalLinearMap` that its Chern–Weil theorem for
-associated line bundles takes.
+associated line bundles takes. This is Tau Ceti's formula for the line of any character
+(`TauCeti.fundamentalLinearMap_characterLine_apply`) at the real weight `k r` of `z ↦ zᵏ`, which
+follows from Tau Ceti's `ContinuousMonoidHom.lieWeight_zpow`.
 
 ## Main results
 
 * `TauCeti.CharacterLine.instContMDiffSMulIdZPow`: the circle acts smoothly on the line of the
   character `z ↦ zᵏ`.
-* `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`,
-  `CharacterLine.fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul`:
-  the fundamental vector field of `ξ₁` at `z` is `2πi k z`, and that of `ξ` is `2πi k ξ₁*(ξ) z`,
-  where `ξ₁*` is `SymplecticGeometry.circlePeriodOneCoord`.
+* `TauCeti.CharacterLine.fundamentalVectorField_circlePeriodOneGenerator`: the fundamental vector
+  field of `ξ₁` at `z` is `2πi k z`.
+* `ContinuousMonoidHom.groupLieAlgebraWeight_id_zpow_apply`: the real weight of `z ↦ zᵏ` at `ξ` is
+  `k` times the coordinate of `ξ` along `ξ₀`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator`: the
   infinitesimal action of `r • ξ₀` is multiplication by `i k r`.
 * `TauCeti.CharacterLine.fundamentalLinearMap_eq_circleGroupLieAlgebraEquiv_smul`: the same,
@@ -107,18 +111,35 @@ theorem fundamentalVectorField_circlePeriodOneGenerator (z : 𝕃 k) :
   rw [NormedSpace.fromTangentSpace_apply]
   exact hX
 
-variable (k) in
-/-- The fundamental vector field of `ξ` for the action of weight `k` at `z` is
-`2πi k ξ₁*(ξ) z`, where `ξ₁*` is the coordinate along `circlePeriodOneGenerator`. -/
-theorem fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul
-    (ξ : GroupLieAlgebra (𝓡 1) Circle) (z : 𝕃 k) :
-    NormedSpace.fromTangentSpace z (fundamentalVectorField 𝓘(ℝ, 𝕃 k) ξ z) =
-      (2 * π * k * circlePeriodOneCoord ξ * I : ℂ) • z := by
-  rw [fundamentalVectorField_eq_circlePeriodOneCoord_smul, Pi.smul_apply, map_smul,
-    fundamentalVectorField_circlePeriodOneGenerator, ← Complex.coe_smul, smul_smul]
-  congr 1
-  ring
+end FundamentalVectorField
 
+end TauCeti.CharacterLine
+
+namespace ContinuousMonoidHom
+
+open TauCeti
+
+/-- **The real weight of `z ↦ zᵏ`**: the real weight of the character `z ↦ zᵏ` of the circle at
+`ξ` is `k` times the coordinate `circleGroupLieAlgebraEquiv ξ` of `ξ` along
+`TauCeti.circleGroupLieAlgebraGenerator`. -/
+theorem groupLieAlgebraWeight_id_zpow_apply (k : ℤ) (ξ : GroupLieAlgebra (𝓡 1) Circle) :
+    (ContinuousMonoidHom.id Circle ^ k).groupLieAlgebraWeight (𝓡 1) ξ =
+      k * circleGroupLieAlgebraEquiv ξ := by
+  -- The weight is additive in the character, and that of the identity character is the
+  -- coordinate along the generator.
+  rw [groupLieAlgebraWeight_apply_eq_lieWeight, lieWeight_zpow, LinearMap.smul_apply,
+    ← groupLieAlgebraWeight_apply_eq_lieWeight, groupLieAlgebraWeight_id_apply,
+    imCircleLieAlgebra_apply_eq_circleGroupLieAlgebraEquiv, zsmul_eq_mul]
+
+end ContinuousMonoidHom
+
+namespace TauCeti.CharacterLine
+
+variable {k : ℤ}
+
+section FundamentalVectorField
+
+open SymplecticGeometry Complex
 variable (k) in
 /-- **The infinitesimal action of weight `k`**: the element `r •
 TauCeti.circleGroupLieAlgebraGenerator` of the Lie algebra of `Circle` acts on the model fibre of
@@ -127,12 +148,13 @@ weight `k` by multiplication by `i k r`, in the form of Tau Ceti's
 theorem fundamentalLinearMap_smul_circleGroupLieAlgebraGenerator (r : ℝ) (z : 𝕃 k) :
     fundamentalLinearMap (𝓡 1) Circle (𝕃 k) (r • TauCeti.circleGroupLieAlgebraGenerator) z =
       (I * k * r : ℂ) • z := by
-  rw [fundamentalLinearMap_apply_eq_fundamentalVectorField,
-    fundamentalVectorField_eq_two_pi_mul_intCast_mul_circlePeriodOneCoord_mul_I_smul, map_smul,
-    circlePeriodOneCoord_circleGroupLieAlgebraGenerator, smul_eq_mul]
+  -- Tau Ceti's formula on the line of a character, at the weight `k r` of `z ↦ zᵏ` at `r ξ₀`.
+  rw [fundamentalLinearMap_characterLine_apply,
+    ContinuousMonoidHom.groupLieAlgebraWeight_id_zpow_apply, ← smul_circleLieGeneratorModel,
+    circleGroupLieAlgebraEquiv_smul_circleLieGeneratorModel, ← Complex.coe_smul, smul_smul]
   congr 1
   push_cast
-  field_simp
+  ring
 
 variable (k) in
 /-- **The infinitesimal action of weight `k`, in coordinates**: a vector `ξ` of the model space
