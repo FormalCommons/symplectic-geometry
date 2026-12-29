@@ -311,9 +311,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
     fun hz ↦ ?_, fun hz ↦ ?_⟩
   · -- At a bubbling point: hang the trees on the tree of the limit cylinder at `z`.
     choose y hy hyz using fun a : A ↦ AddCircle.exists_coe_eq_tendsto_of_tendsto (ht a)
-    obtain ⟨hTb, hTs, hTa⟩ := hT j z hz
     obtain ⟨R, U, hU, hUsum, hUW, -⟩ := HB j (hη j) hχ hz (T j z hz)
-      hTb hTs hTa (κ := A) (a := fun a ν ↦ f ν a)
+      (hT j z hz) (κ := A) (a := fun a ν ↦ f ν a)
       (fun ν ↦ (f ν).injective.comp Subtype.val_injective) hroot hidx
       (y := fun a ν ↦ ((OnePoint.cylinderCoord ((x ν).domain.attachmentPoint (f ν a))).1 - τ ν j,
         y a ν))
