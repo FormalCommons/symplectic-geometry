@@ -251,7 +251,7 @@ variation of `p` is not in the domain (the docstring of `IsRegularAt`
 gives the reasons). This asks more than surjectivity in $(p,u,e)$; at a
 regular point the operator with the $p$-direction is onto as well, so the
 product model of `GluingHypothesis` over `P = unitInterval` has dimension
-`virtualDim m g n β + 1` there, and at the ends the regular points are
+`virtualDim hω hF g n β + 1` there, and at the ends the regular points are
 those of the atlases for `Jfam 0` and `Jfam 1`.
 
 ### Moving marks
@@ -974,8 +974,8 @@ the files of `Thickening/Regular/` and `Thickening/Unfoldable.lean`.
   charts*), for a family of charts `𝒰`,
   `[TopologicalSpace P]`, a set `bdP : Set P` of boundary parameters and
   the dimension `d : ℤ` as an argument; `ImplicitAtlas.lean` takes it with
-  `bdP := ∅` and `d := virtualDim m g n β` for `P = PUnit`, and with
-  `bdP := {0, 1}` and `d := virtualDim m g n β + 1` for
+  `bdP := ∅` and `d := virtualDim hω hF g n β` for `P = PUnit`, and with
+  `bdP := {0, 1}` and `d := virtualDim hω hF g n β + 1` for
   `P = unitInterval` (*Regular locus*), so `virtualDim` stays there. The
   boundary of `thickened Jfam g n β ↑J` is `thickened.param ↑J ⁻¹' bdP`.
   For `I J : Finset (UnfoldableDatum 𝒰)` its fields are:
@@ -1828,28 +1828,29 @@ thickened spaces in which the zero sets lie; nothing is asked of `Jfam`.
 The atlas and the invariants. Imports `Gromov.lean`, `Stabilization.lean`
 and *Virtual fundamental class*.
 
-- `virtualDim m g n β : ℤ := 6 * g - 6 + 2 * n + 2 * m * (1 - g) + 2 * ⟨c₁, β⟩`,
-  with $c_1$ the library's `TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass`
+- `virtualDim hω hF g n β : ℤ := 6 * g - 6 + 2 * n + 2 * m * (1 - g) + 2 * ⟨c₁, β⟩`,
+  for `hω : ω.IsNondegenerate` and `hF : finrank ℝ E = 2 * m`, with $c_1$
+  the library's `TauCeti.SmoothTwoForm.IsNondegenerate.firstChernClass`
   of $\omega$, which is $c_1(TX,J)$ for every tame $J$, and the pairing with
   `TauCeti.secondHomology M` through the Kronecker map (Tau Ceti's
   `Algebra/Homology/Kronecker.lean`; the building issue first looks for
   the integer pairing in the library and Tau Ceti). The formula is used
   for every $(g,n)$, stable or not, as in the plan.
-- `atlas (hdm : DeligneMumfordHypothesis g n) (h𝒰 : IsUnfoldingCover 𝒰)
+- `atlas hω hF (hJ : ω.TamesSmoothFamily 𝓘(ℝ, PUnit) Jfam) (h𝒰 : IsUnfoldingCover 𝒰)
   (ht : HasTransitions 𝒰)
   (hc : CompactnessHypothesis …)
-  (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim m g n β) β) :
+  (hg : GluingHypothesis 𝒰 Jfam ∅ (virtualDim hω hF g n β) β) :
   TauCeti.ImplicitAtlas (fun α ↦ α.val.chart.Γ) UnfoldableDatum.E
   UnfoldableDatum.ρ (fun I ↦ thickened … ↑I) (relabelAct f act) (moduli …)
-  (virtualDim m g n β)` for `P = PUnit`, indexed by the subtype
+  (virtualDim hω hF g n β)` for `P = PUnit`, indexed by the subtype
   `UnfoldableDatum 𝒰`, with the lifted obstruction spaces, the
   Kuranishi maps `relabelKuranishi f liftKuranishi` and the footprint maps
   `unfoldableFootprintMap` of `Thickening/Unfoldable.lean` (*Which
   unfolding*); and
   `atlasWithBoundary`, from
-  `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim m g n β + 1) β`, a
+  `GluingHypothesis 𝒰 Jfam {0, 1} (virtualDim hω hF g n β + 1) β`, a
   `TauCeti.ImplicitAtlasWithBoundary` of dimension
-  `virtualDim m g n β + 1` for `P = unitInterval`, with boundaries the
+  `virtualDim hω hF g n β + 1` for `P = unitInterval`, with boundaries the
   preimages of `{0, 1}` under `thickened.param`, whose boundary atlas
   is the disjoint union `TauCeti.ImplicitAtlasWithBoundary.union` of
   *Virtual fundamental class* of the atlases at the two ends, both indexed

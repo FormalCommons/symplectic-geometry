@@ -79,6 +79,9 @@ sphere component reaches `none` within as many steps as there are sphere compone
   `SymplecticGeometry.Floer.TrajectoryDomain.degree_le_one_of_forall_parent_ne`: a component that
   is no component's parent has only the branch towards its attached cylinder, so its degree in the
   dual tree is at most one.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mem_marking_specialPoints_iff`: the special points of
+  a component that is not a cylinder are its points at the nodes toward its parent and toward its
+  children.
 * `SymplecticGeometry.Floer.TrajectoryDomain.exists_parentDart_eq_of_mem_punctured` and
   `SymplecticGeometry.Floer.TrajectoryDomain.parentDart_ne_rev_parentDart`: each node of the
   punctured domain is, on exactly one of its two sides, the branch of a component towards its
@@ -436,6 +439,44 @@ theorem degree_le_one_of_forall_parent_ne {w : {v // v ∉ range D.cylinders}}
     (hw : ∀ u, D.parent u ≠ some w) : (serreGraph D.data).degree w.val ≤ 1 :=
   SerreGraph.degree_le_one_iff.2 fun _ _ he hf ↦
     (eq_parentDart_of_forall_parent_ne hw he).trans (eq_parentDart_of_forall_parent_ne hw hf).symm
+
+/-! ### The special points of a sphere component -/
+
+/-- **The special points of a sphere component.** A point `z` of a component `v` that is not a
+cylinder is a special point of `v` exactly when it is the point of `v` at the node toward its
+parent, the flag point of `D.parentDart v`, or the point of `v` toward one of its children `w`.
+No mark lies on `v`, since both marks lie on cylinders. -/
+theorem mem_marking_specialPoints_iff {v : {v // v ∉ range D.cylinders}} {z : OnePoint ℂ} :
+    z ∈ D.marking.specialPoints v.val ↔
+      z = (flagPoint D.data (D.parentDart v)).2 ∨
+        ∃ w, D.parent w = some v ∧ z = D.flagPointToward v.val w.val := by
+  refine ⟨fun hz ↦ ?_, ?_⟩
+  · rcases Marking.mem_specialPoints_iff.1 hz with hz | ⟨i, hi⟩
+    · rw [flagPointSet_eq_range] at hz
+      obtain ⟨e, he⟩ := hz
+      have hs : (serreGraph D.data).src e = v.val :=
+        (serreGraph_src e).trans (congrArg Sigma.fst he)
+      have hz : (flagPoint D.data e).2 = z := congrArg Sigma.snd he
+      rcases eq_parentDart_or_exists_parentDart_eq_rev (hs ▸ v.property) with h | ⟨w, hw⟩
+      · refine .inl ?_
+        rw [← hz, h]
+        congr
+      · have hwv : D.parent w = some v :=
+          parent_eq_some_iff.2 (by rw [hw, SerreGraph.tgt_rev, hs])
+        refine .inr ⟨w, hwv, ?_⟩
+        rw [← hz, ← flagPoint_rev_parentDart_of_parent_eq_some hwv, hw, SerreGraph.rev_rev]
+    · -- Both marks lie on cylinders.
+      refine (v.property ?_).elim
+      fin_cases i
+      · exact ⟨0, congrArg Sigma.fst (marking_point_zero (D := D) ▸ hi)⟩
+      · exact ⟨Fin.last _, congrArg Sigma.fst (marking_point_one (D := D) ▸ hi)⟩
+  · rintro (rfl | ⟨w, hw, rfl⟩)
+    · rw [flagPoint_parentDart]
+      exact TreeCurve.flagPointToward_mem_specialPoints (D.ne_attachedCylinder v.property).symm
+    · refine TreeCurve.flagPointToward_mem_specialPoints fun h ↦ ?_
+      have := D.isTree.isAcyclic.src_ne_tgt (D.parentDart w)
+      rw [src_parentDart, parent_eq_some_iff.1 hw] at this
+      exact this h
 
 /-! ### The nodes of the punctured domain -/
 

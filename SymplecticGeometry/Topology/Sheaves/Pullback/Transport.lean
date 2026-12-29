@@ -34,8 +34,8 @@ proved in the same way: after moving every twist past the pullbacks, both sides 
 twisted morphisms of sheaves on `W'`, and the two hypotheses identify them.
 
 The composites are those of the isomorphisms `ψ_IJ^* (o_(X_J) ⊗ o_(E_J)^∨) ≅ o_(X_I) ⊗ o_(E_I)^∨`
-of the virtual orientation sheaf of an implicit atlas, and the transport is their compatibility
-with relabelling the atlas.
+of the virtual orientation sheaf of an implicit atlas, and the transport gives their compatibility
+with relabelling the atlas, with the union of two atlases and with shrinking an atlas.
 
 ## References
 

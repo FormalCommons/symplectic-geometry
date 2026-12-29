@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetShrinking.Orientation
 public import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.SliceNormalOrientation.OrientationPullback
-import SymplecticGeometry.Topology.Sheaves.Pullback.Prism
 
 /-!
 # The slice comparisons of a shrinking, on the slices of the regular loci and the regular zeros
@@ -42,14 +41,12 @@ statement over the regular zeros, for `regZeroSetSliceNormalOrientationIso`, the
 `S.regZeroSetSliceMap h` of the parts of the regular zero sets over the regular loci at `I`, and the
 comparisons `regZeroSetOrientationIso` of the orientation sheaves of the regular zero sets. Both
 comparisons there are restrictions of those on the slices of the regular loci
-(`regZeroSetSliceNormalOrientationIso_def`, `regZeroSetOrientationIso_def`), so it follows from
-the first statement by `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id`, the
-case of `TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm` for one twisting line,
-as in
-`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetRelabelOrientationIso`
-(`SliceNormalOrientation/ZeroSetRelabel.lean`) and
-`pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetInlOrientationIso`
-(`SliceNormalOrientation/Union.lean`), whose proofs it follows.
+(`regZeroSetSliceNormalOrientationIso_def`, `regZeroSetOrientationIso_def`), so it is the case of
+the open embeddings `j_I`, `j_J` of the regular zero sets of the general comparison over the
+regular zeros
+`TauCeti.ImplicitAtlasWithBoundary`
+`.pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso`
+(`SliceNormalOrientation/OrientationPullback.lean`), applied to the first statement.
 
 ## References
 
@@ -189,25 +186,19 @@ theorem pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrie
             (ofHom (ContinuousMap.subtypeVal (𝒜'.regZeroSetSlice h)))).map
             (S.regZeroSetOrientationIso k J).hom) ≫
       (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom := by
-  have hC := S.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationIso k h
-  have key := TopCat.Sheaf.pullback_map_hom_comp_pullbackCompIsoOfComm_of_comm_id
-    (𝒜.ofHom_subtypeVal_regZeroSetSlice_comp h) (𝒜'.ofHom_subtypeVal_regZeroSetSlice_comp h)
-    (S.ofHom_subtypeVal_comp_regLocusMap J) (S.ofHom_subtypeVal_comp_regZeroSetMap h).symm
-    (S.ofHom_regZeroSetSliceInclusion_comp_regLocusSliceMap h).symm
+  rw [regZeroSetOrientationIso_def, regZeroSetOrientationIso_def]
+  exact pullback_map_regZeroSetSliceNormalOrientationIso_hom_comp_regZeroSetOrientationPullbackIso
+    𝒜' 𝒜 k h (𝒜.regLocusDim_eq_regLocusDim 𝒜' I) (𝒜.regLocusDim_eq_regLocusDim 𝒜' J)
+    (S.isOpenEmbedding_regLocusMap I).isLocalHomeomorph
+    (S.isOpenEmbedding_regLocusMap J).isLocalHomeomorph (S.ofHom_subtypeVal_comp_regLocusMap I)
+    (S.ofHom_subtypeVal_comp_regLocusMap J) (S.ofHom_subtypeVal_comp_regZeroSetMap h)
+    (S.ofHom_regZeroSetSliceInclusion_comp_regLocusSliceMap h)
     (S.ofHom_regLocusSliceMap_comp_subtypeVal h)
-    (𝒜.ofHom_regZeroSetSliceFootprint_comp h) (𝒜'.ofHom_regZeroSetSliceFootprint_comp h)
-    (S.ofHom_subtypeVal_comp_regLocusMap I)
     (S.ofHom_regZeroSetSliceMap_comp_regZeroSetSliceFootprint h)
     (S.ofHom_regLocusSliceMap_comp_regLocusSliceFootprint h)
-    (RJ := S.regLocusOrientationIso k J) (RI := S.regLocusOrientationIso k I)
-    (Φ := 𝒜.regLocusSliceNormalOrientationIso k h)
-    (Φ' := 𝒜'.regLocusSliceNormalOrientationIso k h)
-    (hC := hC)
-  rw [regZeroSetSliceNormalOrientationIso_def, regZeroSetSliceNormalOrientationIso_def,
-    regZeroSetOrientationIso_def, regZeroSetOrientationIso_def,
-    regZeroSetOrientationPullbackIso_def, regZeroSetOrientationPullbackIso_def,
-    ← regLocusOrientationIso_def, ← regLocusOrientationIso_def]
-  exact key
+    (by
+      rw [← regLocusOrientationIso_def, ← regLocusOrientationIso_def]
+      exact S.pullback_map_regLocusSliceNormalOrientationIso_hom_comp_regLocusOrientationIso k h)
 
 end TauCeti.ImplicitAtlasWithBoundary.Shrinking
 
