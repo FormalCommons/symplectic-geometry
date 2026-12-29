@@ -31,6 +31,10 @@ cases of `Trajectory.exists_pos_forall_exists_strictMono_level_of_bubbleLevelTre
 
 The predicate persists along further subsequences, since each of its cases does
 (`Filter.Tendsto.comp`, `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.comp`).
+Along a strictly monotone `χ`, it becomes the same predicate, along the whole sequence, for the
+limit read along `χ` (`SphereBubbleTreeLimit.compStrictMono`) and the children read along `χ`:
+its trees are read along `χ` too, and its cases follow by
+`TauCeti.SmoothTwoForm.BubbleTreeLevels.isLevelOrNeckLimit_compStrictMono_iff`.
 
 For the existence along a further subsequence of any subsequence `ψ`, choose the trees `SA z`,
 `SB z` and their embeddings from `IsBubbleLevelTreeOf.exists_affine` and
@@ -49,6 +53,8 @@ In the namespace `SymplecticGeometry.Floer.Trajectory`:
 * `SphereBubbleTreeLimit.IsChildPlacement`: where a finite family of children falls in `T` along
   a subsequence;
 * `SphereBubbleTreeLimit.IsChildPlacement.comp`: it persists along further subsequences;
+* `SphereBubbleTreeLimit.IsChildPlacement.compStrictMono`: it carries over to the limit read along
+  a subsequence;
 * `exists_pos_forall_exists_strictMono_isChildPlacement`: it holds along a further subsequence of
   any subsequence.
 
@@ -219,12 +225,18 @@ theorem IsChildPlacement.compStrictMono {χ : ℕ → ℕ} (hχ : StrictMono χ)
     obtain ⟨hb', hs', ha', hr'⟩ :=
       (SA ⟨z.val, hA' z⟩).isBalanced_and_isStable_and_isAttached_compStrictMono hχ (hP z.val) hb
         hs ha
-    exact ⟨hb', hs', ha', (congrFun hr' ∞).trans hr, hf, hpr, hw⟩
+    refine ⟨hb', hs', ha', (congrFun hr' ∞).trans hr, ?_⟩
+    simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
+      SmoothTwoForm.BubbleTreeLevels.compStrictMono_toBubbleLevelTree,
+      SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere] using ⟨hf, hpr, hw⟩
   · obtain ⟨hb, hs, ha, hr, hf, hpr, hw⟩ := hB ⟨z.val, hB' z⟩
     obtain ⟨hb', hs', ha', hr'⟩ :=
       (SB ⟨z.val, hB' z⟩).isBalanced_and_isStable_and_isAttached_compStrictMono hχ (hP z.val) hb
         hs ha
-    exact ⟨hb', hs', ha', (congrFun hr' ∞).trans hr, hf, hpr, hw⟩
+    refine ⟨hb', hs', ha', (congrFun hr' ∞).trans hr, ?_⟩
+    simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
+      SmoothTwoForm.BubbleTreeLevels.compStrictMono_toBubbleLevelTree,
+      SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere] using ⟨hf, hpr, hw⟩
   -- The placements along `χ` are placements of the trees read along `χ`, along `id`.
   rcases hk k with h | ⟨q, hqT, hq, hv⟩ | ⟨z, hz, hp⟩ | ⟨z, hz, hp, hc⟩
   · exact .inl h

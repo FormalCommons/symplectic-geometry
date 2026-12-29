@@ -561,12 +561,18 @@ theorem exists_pos_forall_nonempty_sphereComponentTrees
       rw [SphereBubbleTreeLimit.compStrictMono_b₀, SphereBubbleTreeLimit.compStrictMono_b₀]
       exact (hLθ' a _ (hLθ a)).2.2
     η'_lt := fun j ↦ (hη'θ j).2
+    -- The tree read along `χ₂` has the same levels and spheres, by definition: its type of levels
+    -- is that of `T j z hz`, which no rewriting can change, so `hUW` is used as it is.
     exists_of_mem := fun j z hz ↦
       let ⟨R, U, hU, hUE, hUW⟩ := (H j z).2.1 hz
       ⟨(T j z hz).compStrictMono hχ₂ (hP z),
         ((T j z hz).isBubblingTree_compStrictMono_iff hχ₂ (hP z)).2 (hT j z hz), R.recenter 0, U,
-        (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
-        by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE, hUW⟩
+        by simpa only [SmoothTwoForm.BubbleTreeSpheres.compStrictMono_sphere,
+            SmoothTwoForm.BubbleTreeSpheres.compStrictMono_toBubbleTreeLevels,
+            SmoothTwoForm.BubbleTreeLevels.compStrictMono_toBubbleLevelTree]
+          using (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
+        by simpa only [SphereBubbleTreeLimit.compStrictMono_totalEnergy] using hUE,
+        hUW⟩
     of_notMem := fun j z hz ↦ ((H j z).2.2 hz).imp
       (fun ⟨R, U, hU, hUE, hUW⟩ ↦ ⟨R.recenter 0, U,
         (BubbleLevelTree.isStablePseudoholomorphic_recenter_iff 0).2 hU,
