@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree.CrossRatios
 
 /-!
@@ -21,6 +22,17 @@ the special points of `v` and changes no other special points, so the tree stays
 (`SymplecticGeometry.StableCurve.TreeCurve.IsStable.markAt`). The projections of the old marks
 onto the components do not change, so neither do their cross ratios; the projection of the new
 mark onto `v` is `z`, and onto another component `w` it is the flag point on `w` toward `v`.
+Moving `z` within `v`, off the special points, therefore changes neither the comparisons between
+the projections of the marks nor the components `crossRatioComponent` on which the cross ratios
+are computed.
+
+For an end `v` of a node `f`, the tree `C.markAt v z hz` is compared with the tree
+`C.bubbleNode f` with a new sphere at `f` (`BubbleNode.lean`). Away from `v` the two trees project
+their marks alike, and two marks that meet on a component `w` of `C.markAt v z hz` meet on
+`some w` in `C.bubbleNode f`, and on the new sphere if `w = v`. So where `crossRatioComponent`
+is the old component `some w` of `C.bubbleNode f`, it is `w` in `C.markAt v z hz`, and where it
+is the new sphere, it is `v`. Hence, for a branch from `v` to `v'`, the components of a quadruple
+for the new mark on `v` and on `v'` are equal, or they are `v` and `v'`.
 
 ## Main definitions
 
@@ -41,6 +53,14 @@ mark onto `v` is `z`, and onto another component `w` it is the flag point on `w`
   within `v`, off the special points, changes no comparison between the projections of the marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_markAt_some`: the new mark keeps the cross
   ratios of the old marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioComponent_markAt_congr`: moving the new mark
+  within `v` does not change `crossRatioComponent`.
+* `TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some`,
+  `TreeCurve.crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none`:
+  the components of a quadruple in the tree with a new mark at an end of a node and in the tree
+  with a new sphere at the node correspond.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioComponent_markAt_eq_or`: moving the new mark
+  across a branch keeps `crossRatioComponent`, except on the ends of the branch.
 
 ## References
 
@@ -58,8 +78,11 @@ namespace TreeCurve
 
 universe u
 
-variable {L : Type u} (C : TreeCurve L) (v : C.V) (z : OnePoint ℂ)
-  (hz : z ∉ C.marking.specialPoints v)
+variable {L : Type u} (C : TreeCurve L)
+
+section MarkAt
+
+variable (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v)
 
 /-- **A new mark at a point that is not special.** The tree of spheres with the components, nodes
 and gluing data of `C`, the mark `some l` at the mark `l` of `C`, and the mark `none` at the point
@@ -170,7 +193,151 @@ theorem crossRatios_markAt_some (q : Fin 4 ↪ L) :
   C.crossRatios_eq_of_pointToward_eq (C' := C.markAt v z hz) id fun w k ↦
     pointToward_markAt_some C v z hz w (q k)
 
+variable {z} in
+/-- The component on which the cross ratio of a quadruple of the tree with a new mark on `v` is
+computed does not depend on where on `v` the new mark is. -/
+theorem crossRatioComponent_markAt_congr {z' : OnePoint ℂ}
+    (hz' : z' ∉ C.marking.specialPoints v) (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).crossRatioComponent q = (C.markAt v z' hz').crossRatioComponent q := by
+  rw [crossRatioComponent_def, crossRatioComponent_def]
+  exact C.median_withMarking_congr (C.pointToward_markAt_eq_iff_congr v z hz hz') _
+
 end PointToward
+
+end MarkAt
+
+/-! ### A new mark at a point of an end of a node, and a new sphere at the node -/
+
+section BubbleNode
+
+variable {C} {f : C.Flag} {v : C.V} {z : OnePoint ℂ} (hz : z ∉ C.marking.specialPoints v)
+include hz
+
+/-- **Away from the new mark, a new mark and a new sphere project alike.** Let `v` be an end of
+the node `f`. On a component `w ≠ v`, the projection of a mark of `C.markAt v z hz` is that of
+the same mark of `C.bubbleNode f` onto `some w`. -/
+theorem pointToward_markAt_eq_pointToward_bubbleNode_of_ne
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {w : C.V} (hw : w ≠ v) (a : Option L) :
+    (C.markAt v z hz).pointToward w a = (C.bubbleNode f).pointToward (Option.some w) a := by
+  rcases a with _ | j
+  · rw [C.pointToward_markAt_none_of_ne v z hz hw]
+    rcases hv with rfl | rfl
+    · rw [pointToward_bubbleNode_some_none_of_ne hw]
+    · rw [pointToward_bubbleNode_some_none_of_ne_snd hw]
+  · rw [pointToward_markAt_some, pointToward_bubbleNode_some_some]
+
+/-- **Marks that meet in the tree with a new mark meet in the tree with a new sphere.** Let `v`
+be an end of the node `f`. If two marks of `C.markAt v z hz` project onto a component `w` to the
+same point, then the same marks of `C.bubbleNode f` project onto `some w` to the same point. -/
+theorem pointToward_bubbleNode_eq_of_pointToward_markAt_eq
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {w : C.V} {a b : Option L}
+    (h : (C.markAt v z hz).pointToward w a = (C.markAt v z hz).pointToward w b) :
+    (C.bubbleNode f).pointToward (Option.some w) a =
+      (C.bubbleNode f).pointToward (Option.some w) b := by
+  obtain rfl | hw := eq_or_ne w v
+  · -- On `w = v` the new mark projects to `z`, which no old mark projects to.
+    rcases a with _ | j <;> rcases b with _ | k
+    · rfl
+    · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+      exact absurd (h ▸ C.pointToward_mem_specialPoints w k) hz
+    · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+      exact absurd (h ▸ C.pointToward_mem_specialPoints w j) hz
+    · rwa [pointToward_markAt_some, pointToward_markAt_some, ← pointToward_bubbleNode_some_some f,
+        ← pointToward_bubbleNode_some_some f] at h
+  · rwa [← pointToward_markAt_eq_pointToward_bubbleNode_of_ne hz hv hw,
+      ← pointToward_markAt_eq_pointToward_bubbleNode_of_ne hz hv hw]
+
+/-- **Marks that meet on `v` meet on the new sphere.** Let `v` be an end of the node `f`. If two
+marks of `C.markAt v z hz` project onto `v` to the same point, then the same marks of
+`C.bubbleNode f` project onto the new sphere to the same point: the new mark is the only mark at
+`z`, and two old marks with the same projection onto `v` lie on the same side of `f`. -/
+theorem pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {a b : Option L}
+    (h : (C.markAt v z hz).pointToward v a = (C.markAt v z hz).pointToward v b) :
+    (C.bubbleNode f).pointToward none a = (C.bubbleNode f).pointToward none b := by
+  rcases a with _ | j <;> rcases b with _ | k
+  · rfl
+  · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+    exact absurd (h ▸ C.pointToward_mem_specialPoints v k) hz
+  · rw [pointToward_markAt_none_self, pointToward_markAt_some] at h
+    exact absurd (h ▸ C.pointToward_mem_specialPoints v j) hz
+  rw [pointToward_markAt_some, pointToward_markAt_some] at h
+  -- The marks of `j` and `k` lie on the same side of `f`.
+  have hjk : C.pointToward (C.data.snd f) j = (sndPoint C.data f).2 ↔
+      C.pointToward (C.data.snd f) k = (sndPoint C.data f).2 := by
+    rcases hv with rfl | rfl
+    · have hside (i : L) : C.pointToward (C.data.snd f) i = (sndPoint C.data f).2 ↔
+          C.pointToward (C.data.fst f) i ≠ (fstPoint C.data f).2 :=
+        ⟨fun hs hf ↦ C.not_pointToward_fst_eq_and_pointToward_snd_eq f i ⟨hf, hs⟩,
+          pointToward_data_snd_eq_sndPoint_of_ne⟩
+      rw [hside, hside, h]
+    · rw [h]
+  rw [pointToward_bubbleNode_none_some, pointToward_bubbleNode_none_some]
+  classical exact if_congr hjk rfl rfl
+
+/-- **The component of a quadruple does not move from an old component.** Let `v` be an end of
+the node `f` and `q` a quadruple of labels. If the cross ratio of `q` in `C.bubbleNode f` is
+computed on the old component `some w`, then in `C.markAt v z hz` it is computed on `w`. -/
+theorem crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {q : Fin 4 ↪ Option L} {w : C.V}
+    (hw : (C.bubbleNode f).crossRatioComponent q = Option.some w) :
+    (C.markAt v z hz).crossRatioComponent q = w := by
+  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_crossRatioComponent q
+  rw [hw] at h01 h02 h12
+  exact ((C.markAt v z hz).eq_crossRatioComponent_iff.2
+    ⟨fun h ↦ h01 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h02 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h12 (pointToward_bubbleNode_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
+
+/-- **The component of a quadruple on the new sphere becomes `v`.** Let `v` be an end of the node
+`f` and `q` a quadruple of labels. If the cross ratio of `q` in `C.bubbleNode f` is computed on
+the new sphere, then in `C.markAt v z hz` it is computed on `v`. -/
+theorem crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none
+    (hv : v = C.data.fst f ∨ v = C.data.snd f) {q : Fin 4 ↪ Option L}
+    (hw : (C.bubbleNode f).crossRatioComponent q = none) :
+    (C.markAt v z hz).crossRatioComponent q = v := by
+  obtain ⟨h01, h02, h12⟩ := (C.bubbleNode f).pairwise_ne_pointToward_crossRatioComponent q
+  rw [hw] at h01 h02 h12
+  exact ((C.markAt v z hz).eq_crossRatioComponent_iff.2
+    ⟨fun h ↦ h01 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h02 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h),
+      fun h ↦ h12 (pointToward_bubbleNode_none_eq_of_pointToward_markAt_eq hz hv h)⟩).symm
+
+end BubbleNode
+
+/-! ### Moving the new mark across a branch -/
+
+section MarkAtBranch
+
+variable {C} {e : (serreGraph C.data).E} {v v' : C.V} {z z' : OnePoint ℂ}
+
+/-- **Moving the new mark across a branch keeps `crossRatioComponent`, except on the ends of the
+branch.** Let the branch `e` join `v` to `v'`. For every quadruple `q`, the components on which
+its cross ratio is computed for the new mark on `v` and for the new mark on `v'` are equal, or
+they are `v` and `v'`. -/
+theorem crossRatioComponent_markAt_eq_or (hv : (serreGraph C.data).src e = v)
+    (hv' : (serreGraph C.data).tgt e = v') (hz : z ∉ C.marking.specialPoints v)
+    (hz' : z' ∉ C.marking.specialPoints v') (q : Fin 4 ↪ Option L) :
+    (C.markAt v z hz).crossRatioComponent q = (C.markAt v' z' hz').crossRatioComponent q ∨
+      (C.markAt v z hz).crossRatioComponent q = v ∧
+        (C.markAt v' z' hz').crossRatioComponent q = v' := by
+  obtain ⟨f, b⟩ := e
+  have hends :
+      (v = C.data.fst f ∨ v = C.data.snd f) ∧ (v' = C.data.fst f ∨ v' = C.data.snd f) := by
+    subst hv hv'
+    cases b
+    · exact ⟨.inl (serreGraph_src_false f), .inr (serreGraph_tgt_false f)⟩
+    · exact ⟨.inr (serreGraph_src_true f), .inl (serreGraph_tgt_true f)⟩
+  rcases hw : (C.bubbleNode f).crossRatioComponent q with _ | w
+  · exact .inr
+      ⟨crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none hz hends.1 hw,
+        crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_none hz' hends.2 hw⟩
+  · exact .inl
+      ((crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some hz hends.1 hw).trans
+        (crossRatioComponent_markAt_eq_of_crossRatioComponent_bubbleNode_eq_some hz' hends.2
+          hw).symm)
+
+end MarkAtBranch
 
 end TreeCurve
 

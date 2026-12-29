@@ -11,8 +11,10 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 public import SymplecticGeometry.Logic.Equiv.Subtype
 public import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Surface
+public import TauCeti.Combinatorics.DepthFirstForest.Basic
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
+import SymplecticGeometry.Combinatorics.ParentForest
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
 /-!
@@ -72,6 +74,9 @@ identity.
   finsets, regrouped as one family over their union.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_option`: the families indexed by
   `Option κ`, split into the family at `none` and those at `some k`.
+* `SymplecticGeometry.Floer.hasSameSpheres_sumElim_sigma_isAncestor`: in a forest without cycles,
+  the families at the descendants of a vertex, split into the family at the vertex and those at
+  the descendants of each child, leaving out children below which every sphere is constant.
 * `SymplecticGeometry.Floer.hasSameSpheres_sumElim_assoc`: reassociating a disjoint union of
   three families of spheres.
 
@@ -390,6 +395,53 @@ theorem hasSameSpheres_sumElim_sigma_fiber {s X : Type*} [Finite s] {α : s → 
     using 1
   funext ⟨x, b, j⟩
   rfl
+
+/-- **The spheres below a vertex of a forest.** Let `parent` describe a forest whose child relation
+is well founded, and let `u d` be a family of spheres at every vertex `d`. If every sphere `u d c`
+at a descendant `d` of a child `b` of `a` with `¬ P b` is constant, then the spheres of the
+families `u d` at the descendants `d` of `a` (`a` included) are those of `u a` together with, for
+each child `b` of `a` with `P b`, those of the families `u d` at the descendants `d` of `b`. This
+is the counterpart for spheres of `SymplecticGeometry.sum_isAncestor_eq_add_sum_sum`. -/
+theorem hasSameSpheres_sumElim_sigma_isAncestor {V : Type*} {parent : V → Option V}
+    (hwf : WellFounded fun i j ↦ parent i = some j) {α : V → Type*}
+    (u : (d : V) → α d → OnePoint ℂ → M) (a : V) (P : V → Prop)
+    (hP : ∀ b, parent b = some a → ¬ P b → ∀ d, TauCeti.IsAncestor parent b d →
+      ∀ c, ∃ m, u d c = fun _ ↦ m) :
+    HasSameSpheres
+      (Sum.elim (u a) (Sigma.uncurry fun b : {b // parent b = some a ∧ P b} ↦
+        Sigma.uncurry fun d : {d // TauCeti.IsAncestor parent b.val d} ↦ u d))
+      (Sigma.uncurry fun d : {d // TauCeti.IsAncestor parent a d} ↦ u d) := by
+  let G : α a ⊕ (Σ b : {b // parent b = some a ∧ P b},
+      Σ d : {d // TauCeti.IsAncestor parent b.val d}, α d) →
+      Σ d : {d // TauCeti.IsAncestor parent a d}, α d :=
+    Sum.elim (fun c ↦ ⟨⟨a, .rfl⟩, c⟩)
+      fun y ↦ ⟨⟨y.2.1, y.2.1.property.head y.1.property.1⟩, y.2.2⟩
+  convert hasSameSpheres_comp_of_injective
+    (Sigma.uncurry fun d : {d // TauCeti.IsAncestor parent a d} ↦ u d) (g := G) ?_ ?_ using 1
+  · funext y
+    rcases y with c | y <;> rfl
+  · rintro (c | ⟨⟨b, hb⟩, ⟨d, hd⟩, c⟩) (c' | ⟨⟨b', hb'⟩, ⟨d', hd'⟩, c'⟩) h <;>
+      simp only [G, Sum.elim_inl, Sum.elim_inr, Sigma.mk.inj_iff, Subtype.mk.injEq] at h
+    · obtain ⟨-, h⟩ := h
+      rw [eq_of_heq h]
+    · -- `a` is no descendant of its child `b'`.
+      obtain ⟨rfl, -⟩ := h
+      exact (not_isAncestor_of_parent_eq_some hwf hb'.1 hd').elim
+    · obtain ⟨rfl, -⟩ := h
+      exact (not_isAncestor_of_parent_eq_some hwf hb.1 hd).elim
+    · -- Two children of `a` have no common descendant.
+      obtain ⟨rfl, h⟩ := h
+      obtain rfl : b = b' := eq_of_isAncestor_of_parent_eq_some hwf hb.1 hb'.1 hd hd'
+      rw [eq_of_heq h]
+  · rintro ⟨⟨d, hd⟩, c⟩ hc
+    rcases TauCeti.isAncestor_iff_eq_or_exists_parent_eq_some.1 hd with rfl | ⟨b, hb, hbd⟩
+    · exact ⟨.inl c, rfl⟩
+    · -- A non-constant sphere below the child `b` shows that `P b` holds.
+      have hPb : P b := by
+        by_contra hPb
+        obtain ⟨m, hm⟩ := hP b hb hPb d hbd c
+        exact hc m hm
+      exact ⟨.inr ⟨⟨b, hb, hPb⟩, ⟨d, hbd⟩, c⟩, rfl⟩
 
 /-- Reassociating a disjoint union of three families of spheres keeps its non-constant spheres. -/
 theorem hasSameSpheres_sumElim_assoc {ι' : Type*} (U : ι → OnePoint ℂ → M)
