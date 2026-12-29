@@ -50,8 +50,6 @@ the diffeotopy, in the sense of McDuff–Salamon, §3.1, and the time derivative
   `d/ds φ_s (c s) = dφ_s (c' s) + X_s (φ_s (c s))`.
 * `TauCeti.Diffeotopy.apply_eq_of_mfderiv_eq_velocity`: a differentiable curve `γ` on `[0, 1]` with
   `γ' t = X_t (γ t)` is the trajectory `t ↦ φ_t (γ 0)`.
-* `TauCeti.Diffeotopy.apply_eq_self_of_forall_velocity_eq_zero`: a point at which the velocity
-  vanishes at all times is fixed by every `φ_t`.
 * `TauCeti.Diffeotopy.smoothVelocity_refl`: the constant diffeotopy has velocity zero.
 
 ## Implementation notes
@@ -65,9 +63,8 @@ Its proof follows that of Tau Ceti's `TauCeti.contMDiff_vectorBundleEulerField`:
 built from the zero section and a smooth vector of the other factor, is pushed forward by the
 tangent map of a smooth map.
 
-`mfderiv_cylinderMap_time` reads the derivative of the motion on `(0, ∂ₜ)` as a partial
-derivative, by `MDifferentiableAt.mfderiv_apply_zero_mk`, as Tau Ceti's
-`TauCeti.Diffeotopy.mfderiv_cylinderMap_globalFlowDiffeotopy_time` does for a flow.
+`mfderiv_cylinderMap_time` combines Tau Ceti's `TauCeti.Diffeotopy.velocity_apply` and
+`TauCeti.Diffeotopy.velocity_apply_eq_mfderiv`.
 
 `velocity_apply_eq_mfderiv_of_eq` follows the proof of Tau Ceti's
 `TauCeti.Diffeotopy.velocity_eq_eulerianField`, for a curve that extends one trajectory rather than
@@ -108,12 +105,8 @@ variable {n : ℕ∞ω} (Φ : Diffeotopy J n M)
 the velocity of the trajectory `s ↦ Φ (s, x)` at time `t`. -/
 theorem mfderiv_cylinderMap_time (hn : 1 ≤ n) (p : M × unitInterval) :
     mfderiv (J.prod (𝓡∂ 1)) J Φ.cylinderMap p ((0 : E), (1 : TangentSpace (𝓡∂ 1) p.2)) =
-      mfderiv (𝓡∂ 1) J (fun s ↦ Φ (s, p.1)) p.2 1 := by
-  have h : (fun s ↦ Φ.cylinderMap (p.1, s)) = fun s ↦ Φ (s, p.1) :=
-    funext fun s ↦ Φ.cylinderMap_apply (p.1, s)
-  have hd := Φ.contMDiff_cylinderMap.mdifferentiableAt (x := p) (zero_lt_one.trans_le hn).ne'
-  exact (MDifferentiableAt.mfderiv_apply_zero_mk (x := p.1) (y := p.2) hd _).trans
-    (congrArg (fun f ↦ mfderiv (𝓡∂ 1) J f p.2 (1 : TangentSpace (𝓡∂ 1) p.2)) h)
+      mfderiv (𝓡∂ 1) J (fun s ↦ Φ (s, p.1)) p.2 1 :=
+  (Φ.velocity_apply p.2 p.1).symm.trans (Φ.velocity_apply_eq_mfderiv hn p.2 p.1)
 
 /-- **The velocity through an extension past the ends.** Let `g : ℝ → M` be a curve that agrees
 on `[0, 1]` with the trajectory `s ↦ φ_s y` of a `C^n` diffeotopy, `1 ≤ n`. At a time `t` of
@@ -270,12 +263,6 @@ theorem apply_eq_of_mfderiv_eq_velocity {γ : unitInterval → M}
   have h0 : c 0 = γ 0 := by rw [hc, Φ.symm.apply_zero]
   rw [← h0, MDifferentiable.apply_eq_of_mfderiv_eq_zero hcd hzero 0 t, ← hγc t,
     cylinderMap_apply]
-
-/-- A diffeotopy fixes each point at which its velocity vanishes at all times. -/
-theorem apply_eq_self_of_forall_velocity_eq_zero {x : M} (hx : ∀ s, Φ.velocity s x = 0)
-    (t : unitInterval) : Φ (t, x) = x :=
-  Φ.apply_eq_of_mfderiv_eq_velocity (γ := fun _ ↦ x) mdifferentiable_const
-    (fun s ↦ by rw [mfderiv_const, hx s, zero_apply]) t
 
 /-- The constant diffeotopy has velocity zero, as a smooth vector field. -/
 @[simp]

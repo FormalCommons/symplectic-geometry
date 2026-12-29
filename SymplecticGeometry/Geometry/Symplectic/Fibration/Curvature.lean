@@ -374,7 +374,7 @@ theorem hasHamiltonianCurvature_of_curvatureField_eq_zero
 
 end Hamiltonian
 
-variable [CompleteSpace EB] [CompleteSpace EM] [IsManifold IM 2 M] [IsManifold IB 2 B]
+variable [CompleteSpace EM] [IsManifold IM 2 M] [IsManifold IB 2 B]
 
 attribute [local instance] IsManifold.minSmoothness_of_isRCLikeNormedField
 
@@ -437,7 +437,7 @@ end CurvatureIn
 
 section HamiltonianApply
 
-variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [CompleteSpace EB] {HB : Type*}
+variable {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] {HB : Type*}
   [TopologicalSpace HB] {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B]
   [ChartedSpace HB B] [IsManifold IB 2 B]
   {EF : Type*} [NormedAddCommGroup EF] [NormedSpace ℝ EF] {HF : Type*} [TopologicalSpace HF]

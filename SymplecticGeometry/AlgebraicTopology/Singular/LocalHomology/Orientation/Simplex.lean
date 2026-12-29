@@ -50,11 +50,10 @@ By `TauCeti.HomologicalOrientation.eq_fundamentalClassOn`, it suffices to compar
 whose images under `g` and under the inclusion `ι : U → ℝ²` are `σ` and the standard simplex.
 Both maps preserve orientation, from the restriction to `U` of the standard orientation, so they
 carry its local orientation at `p` to that of `o` at `x` and of `ℝ²` at `p`
-(`TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation`, in
-`LocalHomology/Orientation/Smooth.lean`). The map `ι` is an isomorphism
-of local homology, and carries `[σ_U]` to the class of the standard simplex, which is minus the
-local orientation of `ℝ²` at `p`. So `[σ_U]` is minus the local orientation of `U` at `p`, and its
-image `[σ]` under `g` is minus that of `o` at `x`.
+(Tau Ceti's `localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt`). The map
+`ι` is an isomorphism of local homology, and carries `[σ_U]` to the class of the standard simplex,
+which is minus the local orientation of `ℝ²` at `p`. So `[σ_U]` is minus the local orientation
+of `U` at `p`, and its image `[σ]` under `g` is minus that of `o` at `x`.
 
 ## Main results
 
@@ -182,7 +181,9 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
       (by ext z; simp [p', ι, Subtype.ext_iff]) isClosed_singleton (singleton_subset_iff.2 hpU) 2
     have hU' := (Manifold.Orientation.euclideanSpace 2).isOrientationPreservingAt_restrict U p'
     apply hinj
-    rw [map_neg, Manifold.Orientation.localHomologyMap_toHomologicalOrientation hE2 hE2 ι hι hU',
+    rw [map_neg,
+      Manifold.Orientation.localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt
+        hE2 hE2 _ _ ι rfl hι hU',
       TopPair.relClass_localHomologyMap_apply R ι hι _ hσU hstd
         (toSSet_map_app_simplexOn_subtypeVal hU),
       TopPair.relClass_fullSimplex_eq_neg_euclideanSpace hp hstd,
@@ -199,7 +200,8 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
       ((Manifold.Orientation.euclideanSpace 2).isOrientationPreservingAt_restrict U p')
   rw [← ConcreteCategory.comp_apply, TopPair.relClass_localHomologyRestriction, ← hmap, hclass,
     map_neg,
-    Manifold.Orientation.localHomologyMap_toHomologicalOrientation hE2 hE' f hf hfo,
+    Manifold.Orientation.localHomologyMap_toHomologicalOrientation_of_isOrientationPreservingAt
+      hE2 hE' _ _ f rfl hf hfo,
     Manifold.Orientation.toHomologicalOrientation_neg, HomologicalOrientation.neg_apply,
     LocalOrientation.coe_neg]
   -- `f p'` is `g p`.

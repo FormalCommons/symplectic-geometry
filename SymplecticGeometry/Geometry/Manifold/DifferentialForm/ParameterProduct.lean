@@ -115,7 +115,7 @@ theorem mextDeriv_prod_apply_of_mlieBracket_eq_zero {n : ℕ}
   refine Finset.sum_congr rfl fun i _ ↦ congrArg _ ?_
   have hd : MDifferentiableAt (𝓘(ℝ, P).prod I) 𝓘(ℝ, F)
       (fun z ↦ φ z (i.removeNth (V · z))) (p, x) :=
-    mdifferentiableAt_apply_vectorField hφ (V := i.removeNth V) fun j ↦ hVd _
+    IsMDifferentiableAt.apply_vectorField hφ (V := i.removeNth V) fun j ↦ hVd _
   rw [hd.mvfderiv_prod_eq_add_apply]
   simp only [hV]
   exact congrArg (· + _) (mvfderiv_eq_fderiv_apply _ _ _)
@@ -230,8 +230,8 @@ theorem mextDeriv_prod_apply_inl_eq_zero [PreconnectedSpace M] {n : ℕ}
     have hV (i : Fin (n + 1)) :=
       (Manifold.contMDiff_prodVectorField_const_zero (J := I) (N := M) (a i) (n := 1)
         ).mdifferentiableAt one_ne_zero (x := (p, y))
-    have h := (mdifferentiableAt_apply_vectorField (hdφd (z := (p, y)) ⟨hp, trivial⟩) hV).comp y
-      (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
+    have h := (IsMDifferentiableAt.apply_vectorField (hdφd (z := (p, y)) ⟨hp, trivial⟩)
+      hV).comp y (mdifferentiableAt_const.prodMk mdifferentiableAt_id)
     convert h using 1
     funext y'
     simp only [g, Function.comp_apply]

@@ -164,7 +164,7 @@ diffeomorphism $\Phi$ above).
 
 | File | Contents |
 |---|---|
-| `Geometry/Lie/MaurerCartan.lean` | the law of Tau Ceti's left Maurer–Cartan form under right translations, as smooth forms |
+| `Geometry/Lie/MaurerCartan.lean` | the structure equation of Tau Ceti's left Maurer–Cartan form along a map from a normed space |
 | `Geometry/Manifold/FiberBundle/Principal/Connection/Basic.lean` | the API of Tau Ceti's `IsConnectionForm` |
 | `Geometry/Manifold/FiberBundle/Associated/Pullback/Principal.lean` | $P\times F$ as the pull-back of $P$ to $P\times_GF$; descent along $q$ |
 | `Geometry/Manifold/FiberBundle/Associated/Connection.lean` | the connection induced on $P\times_GF$ |
@@ -180,7 +180,7 @@ model space `EG` of $G$, which is $\mathfrak g$
 `TauCeti.leftMaurerCartanForm_apply_mulInvariantVectorField` on
 left-invariant fields.
 
-- `mpullback_mul_right_leftMaurerCartanForm`: the pull-back by right
+- Tau Ceti's `TauCeti.mpullback_mul_right_leftMaurerCartanForm`: the pull-back by right
   multiplication by $h$ is `mapCoeff (adjointContinuousLinearMap h⁻¹)` of
   the form.
 - The Maurer–Cartan equation is not needed by this part and is not part
