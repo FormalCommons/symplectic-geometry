@@ -80,6 +80,9 @@ level found here leaves that identity unchanged.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.exists_level_or_neck`: a placement
   gives the data of a level of `T`, with a limit point at which no child of the level is found,
   or of a neck of `T`, with centres that the points eventually avoid.
+* `TauCeti.SmoothTwoForm.BubbleTreeLevels.IsLevelOrNeckLimit.eventually_ne_levelRescale`: points
+  placed along the whole sequence are eventually not the rescalings of a point `w` off the bubbling
+  points of a level `i`, unless they are placed at `i` with limit `w`.
 * `TauCeti.SmoothTwoForm.BubbleTreeLevels.exists_strictMono_level`: along one subsequence, every
   point of the family is seen at a finite point off the bubbling points of some level, or falls in
   the neck above the root, or in the neck between a level and its child at a bubbling point.
@@ -313,6 +316,37 @@ theorem IsLevelOrNeckLimit.exists_level_or_neck (h : S.IsLevelOrNeckLimit T U f 
     exact lt_irrefl _ hn
   · exact .inr (.inr ⟨i, j, hij, hp, hw, hi, (S.isBubbleLevel j).tendsto_center.comp hφ,
       S.eventually_levelCoord_ne_s'_of_parent_eq_some hij hj, hv⟩)
+
+/-- **Points placed at a level or in a neck are eventually not the rescalings of other points.**
+Let the scales `S.ε i n` of every level of `S` be eventually nonzero, and points `Y n` of the plane
+be placed in `T` along the whole sequence, with the limit `v`. Let `w` be a point of a level `i'`
+of `S` that is not a bubbling point of `i'`. Unless the placement is the first case of
+`BubbleTreeLevels.IsLevelOrNeckLimit` at `i'`, with the readings of the points at `i'` tending
+to `w` and `v` the value at `w` of the sphere of `f i'`, eventually `Y n` differs from the
+rescaling `S.levelRescale i' n w` of `w` at `i'`. -/
+theorem IsLevelOrNeckLimit.eventually_ne_levelRescale (h : S.IsLevelOrNeckLimit T U f id Y v)
+    (hε : ∀ i, ∀ᶠ n in atTop, S.ε i n ≠ 0) {i' : S.ι} {w : ℝ × ℝ} (hw : w ∉ S.Z i')
+    (hne : ¬ (Tendsto (fun n ↦ S.levelCoord i' n (Y n)) atTop (𝓝 w) ∧
+      v = U (f i') (equivRealProdCLM.symm w))) :
+    ∀ᶠ n in atTop, Y n ≠ S.levelRescale i' n w := by
+  have hw' := S.tendsto_levelCoord_levelRescale (hε i') w
+  have hZ (c : S.ι) (hc : S.parent c = Option.some i') : S.w c ≠ w := fun e ↦
+    hw (e ▸ S.mapsTo_w i' hc)
+  rw [isLevelOrNeckLimit_iff] at h
+  rcases h with ⟨i, q, hq, hi, hv⟩ | ⟨hr, -⟩ | ⟨i, j, hij, -, -, hi, hj, -, -⟩
+  · -- At a level, the readings tend to `q` at `i`, and those of the rescalings to `w` at `i'`.
+    exact S.eventually_ne_of_tendsto_levelCoord hε hi hw' (by rintro rfl rfl; exact hne ⟨hi, hv⟩)
+      (fun c hc _ e ↦ hq (e ▸ S.mapsTo_w i hc)) fun c hc _ ↦ hZ c hc
+  · -- In the neck above the root, the readings at the root tend to `∞`.
+    exact S.eventually_ne_of_tendsto_norm_levelCoord (S.isAncestor_root i') (hε _) hr hw'
+  · -- In the neck above `j`, the readings tend to `∞` at `j` and to `S.w j` at `i`.
+    by_cases hji : IsAncestor S.parent j i'
+    · exact S.eventually_ne_of_tendsto_norm_levelCoord hji (hε j) hj hw'
+    refine S.eventually_ne_of_tendsto_levelCoord hε hi hw' ?_ ?_ fun c hc _ ↦ hZ c hc
+    · rintro rfl
+      exact hZ j hij
+    · intro c hc hci e
+      exact hji (S.injOn_w i hc hij e ▸ hci)
 
 end BubbleTreeLevels
 
