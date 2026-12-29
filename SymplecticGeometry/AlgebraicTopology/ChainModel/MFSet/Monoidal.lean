@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell.Prod.Unit
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Prod
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # MF-sets form a symmetric monoidal category
@@ -209,7 +210,7 @@ under the unitor back to `x`. -/
 theorem pointProd_inv_iso_hom_iso_apply (p : point.{u}.ι × Y.ι) (x : (point.prod Y).cell p) :
     (pointProd Y).inv.iso ((pointProd Y).hom.map p) ((pointProd Y).hom.iso p x) = x :=
   (iso_iso_apply_of_comp_eq_id (pointProd Y).hom_inv_id p x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 /-- The left unitor of MF-sets sends the image of a point `x` of the cell of `j` under its inverse
 back to `x`. -/
@@ -220,7 +221,7 @@ back to `x`. -/
 theorem pointProd_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
     (pointProd Y).hom.iso ((pointProd Y).inv.map j) ((pointProd Y).inv.iso j x) = x :=
   (iso_iso_apply_of_comp_eq_id (pointProd Y).inv_hom_id j x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 /-! ### The right unitor -/
 
@@ -299,7 +300,7 @@ under the unitor back to `x`. -/
 theorem prodPoint_inv_iso_hom_iso_apply (p : Y.ι × point.{u}.ι) (x : (Y.prod point).cell p) :
     (prodPoint Y).inv.iso ((prodPoint Y).hom.map p) ((prodPoint Y).hom.iso p x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodPoint Y).hom_inv_id p x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 /-- The right unitor of MF-sets sends the image of a point `x` of the cell of `j` under its
 inverse back to `x`. -/
@@ -310,7 +311,7 @@ inverse back to `x`. -/
 theorem prodPoint_hom_iso_inv_iso_apply (j : Y.ι) (x : Y.cell j) :
     (prodPoint Y).hom.iso ((prodPoint Y).inv.map j) ((prodPoint Y).inv.iso j x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodPoint Y).inv_hom_id j x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 /-! ### Naturality and the triangle identity -/
 

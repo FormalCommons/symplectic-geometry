@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoProd
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.MFSet.Basic
+import SymplecticGeometry.CategoryTheory.ConcreteCategory.EqToHom
 
 /-!
 # The product of MF-sets
@@ -416,7 +417,7 @@ cell of `p` under the symmetry back to `x`. -/
 theorem prodComm_inv_iso_hom_iso_apply (p : Y.ι × Z.ι) (x : (Y.prod Z).cell p) :
     (prodComm Y Z).inv.iso ((prodComm Y Z).hom.map p) ((prodComm Y Z).hom.iso p x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodComm Y Z).hom_inv_id p x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets sends the image of a point `x` of the cell of `q` under
@@ -428,7 +429,7 @@ its inverse back to `x`. -/
 theorem prodComm_hom_iso_inv_iso_apply (q : Z.ι × Y.ι) (x : (Z.prod Y).cell q) :
     (prodComm Y Z).hom.iso ((prodComm Y Z).inv.map q) ((prodComm Y Z).inv.iso q x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodComm Y Z).inv_hom_id q x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 variable (Y Z) in
 /-- The inverse of the symmetry of the product of MF-sets is the symmetry in the other order. -/
@@ -455,7 +456,7 @@ gives `prodComm_inv_iso_hom_iso_apply`, since it rewrites `(prodComm Y Z).inv` b
 theorem prodComm_hom_iso_prodComm_hom_iso_apply (p : Y.ι × Z.ι) (x : (Y.prod Z).cell p) :
     (prodComm Z Y).hom.iso ((prodComm Y Z).hom.map p) ((prodComm Y Z).hom.iso p x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodComm_hom_comp_prodComm_hom Y Z) p x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 variable (Y Z) in
 /-- The symmetry of the product of MF-sets in one order is the inverse of that in the other. -/
@@ -581,7 +582,7 @@ cell of `p` under the associator back to `x`. -/
 theorem prodAssoc_inv_iso_hom_iso_apply (p : (Y.ι × Z.ι) × W.ι) (x : ((Y.prod Z).prod W).cell p) :
     (prodAssoc Y Z W).inv.iso ((prodAssoc Y Z W).hom.map p) ((prodAssoc Y Z W).hom.iso p x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodAssoc Y Z W).hom_inv_id p x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 /-- The associator of the product of MF-sets sends the image of a point `x` of the cell of `q`
 under its inverse back to `x`. -/
@@ -592,7 +593,7 @@ under its inverse back to `x`. -/
 theorem prodAssoc_hom_iso_inv_iso_apply (q : Y.ι × (Z.ι × W.ι)) (x : (Y.prod (Z.prod W)).cell q) :
     (prodAssoc Y Z W).hom.iso ((prodAssoc Y Z W).inv.map q) ((prodAssoc Y Z W).inv.iso q x) = x :=
   (iso_iso_apply_of_comp_eq_id (prodAssoc Y Z W).inv_hom_id q x).trans
-    ((ConcreteCategory.congr_hom (eqToHom_refl _ _) x).trans (ConcreteCategory.id_apply x))
+    (eqToHom_apply_self _ x)
 
 variable {Y Z W} {W' : MFSet.{u}}
 
