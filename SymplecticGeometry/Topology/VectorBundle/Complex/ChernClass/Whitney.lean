@@ -10,6 +10,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Basic
 import TauCeti.Algebra.BigOperators.Ring.Finset
 import SymplecticGeometry.AlgebraicTopology.Cohomology.MapComp
 import SymplecticGeometry.AlgebraicTopology.Cohomology.Cup.OpenCover
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.VectorBundle.Complex.ChernClass.Naturality
 
 /-!
@@ -131,9 +132,8 @@ theorem evenIntegralCohomologyMap_subtypeVal_compl_range_inl_eq_zero
       (range (inr G₂ E₂ : C(ProjectiveBundle ℂ G₁ E₁, _)))ᶜ := by
     rintro p hp ⟨q, hq⟩
     exact hp ⟨q, prodComm.injective ((prodComm_inl q).trans hq)⟩
-  let ρ : C(((range (inl G₂ E₂ : C(ProjectiveBundle ℂ G₁ E₁, _)))ᶜ : Set _),
-      ((range (inr G₂ E₂ : C(ProjectiveBundle ℂ G₁ E₁, _)))ᶜ : Set _)) :=
-    ⟨hmaps.restrict, (prodComm.continuous.comp continuous_subtypeVal).subtype_mk _⟩
+  let ρ := (prodComm : ProjectiveBundle ℂ (G₁ × G₂) (E₁ ×ᵇ E₂) ≃ₜ _).toContinuousMap.restrictMapsTo
+    hmaps
   have hρ : TopCat.ofHom ρ ≫ TopCat.ofHom (ContinuousMap.subtypeVal _) ≫ TopCat.ofHom σ =
       TopCat.ofHom (ContinuousMap.subtypeVal _) :=
     TopCat.ext fun p ↦ (congrArg (fun e ↦ e (prodComm p.val)) prodComm_symm).symm.trans

@@ -347,8 +347,8 @@ theorem exists_pos_forall_tendsto_sum_isAncestor_and_exists_bubbleLevelTree_or_e
       ⟨R, U, hU, hUQ, hUW⟩ | h0
     · refine .inl ⟨R, U, ⟨hU, fun X ↦ (hUQ X).1, fun X ↦ (hUQ X).2⟩, ?_, hUW.trans hAW.symm⟩
       -- The energies over the joined tree, regrouped over the components and their descendants.
-      rw [((hUW.trans hAW.symm).hasSphereSum.trans (hasSphereSum_sigma_subtype_sigma_subtype
-        (q := fun a d ↦ IsAncestor p a d) u)).sum_energy]
+      rw [((hUW.trans hAW.symm).hasSphereSum_sigma_subtype_sigma_subtype
+        (V := fun _ d ↦ u d)).sum_energy]
       exact Finset.sum_congr rfl fun a ha ↦ hD ⟨a, ha⟩
     · refine .inr fun a ha hi hs₀ ht₀ ↦ ?_
       have ha' : a ∈ A := by simp [hA, ha, hi, hs₀, ht₀]

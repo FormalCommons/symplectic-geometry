@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Cochain.OrientationLine
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import TauCeti.LinearAlgebra.Orientation.Basic
-import TauCeti.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.Stable
 
 /-!
 # Coorientations of the stable sets of a negative gradient flow
@@ -45,6 +45,9 @@ at each of its points. No assumption is made on `g` near `q`.
 
 ## Main results
 
+* `SymplecticGeometry.exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source`:
+  one flow time brings the orbits of all points of the stable set close to a given one into the
+  source of `stableSliceChart g hf hq`, where they then stay;
 * `SymplecticGeometry.stableCoorientation_self`: at `q`, the coorientation is the image of `o`
   under `SymplecticGeometry.unstableTangentEquivQuotientStable`;
 * `SymplecticGeometry.stableCoorientation_neg`: reversing `o` reverses the coorientation;
@@ -55,6 +58,11 @@ at each of its points. No assumption is made on `g` near `q`.
   from which the orbit of `z` stays in the source of `stableSliceChart g hf hq`.
 
 ## Implementation notes
+
+A single flow time for the points of the stable set near a given one comes from continuity of the
+flow (`Flow.exists_eventually_forall_le_mem_of_eventually`), once the points of the stable set
+near `q` have forward orbits in the source of the chart
+(`SymplecticGeometry.eventually_forall_negGradientFlow_mem_of_mem_stableSet`).
 
 The comparison of readings rests on `Flow.det_mapQ_mfderiv_comp_inverse_pos`
 (`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), for any jointly `C¹` flow and any
@@ -84,7 +92,7 @@ scalars; here the chart is any slice chart, and the readings at different times 
 
 public section
 
-open Bundle Set TauCeti TauCeti.Manifold
+open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
 namespace SymplecticGeometry
@@ -199,6 +207,22 @@ theorem exists_forall_le_negGradientFlow_mem_stableSliceChart_source {z : M}
     ∃ t, ∀ u, t ≤ u → negGradientFlow g hf u z ∈ (stableSliceChart g hf hq).source :=
   Filter.eventually_atTop.1 ((Flow.mem_stableSet.1 hz).eventually
     ((stableSliceChart g hf hq).open_source.mem_nhds (mem_stableSliceChart_source g hf hq)))
+
+variable {g hf} in
+/-- **One flow time brings the points of the stable set near a given one into the slice chart.**
+For a point `z₀` of the stable set of `q`, there is a time `s` such that the orbit of every point
+of the stable set close enough to `z₀` lies in the source of `stableSliceChart g hf hq` from time
+`s` on. This is the uniform version of
+`exists_forall_le_negGradientFlow_mem_stableSliceChart_source`. -/
+theorem exists_eventually_forall_le_negGradientFlow_mem_stableSliceChart_source {z₀ : M}
+    (hz₀ : z₀ ∈ Flow.stableSet (negGradientFlow g hf) q) :
+    ∃ s, ∀ᶠ z in 𝓝 z₀, z ∈ Flow.stableSet (negGradientFlow g hf) q →
+      ∀ u, s ≤ u → negGradientFlow g hf u z ∈ (stableSliceChart g hf hq).source :=
+  Flow.exists_eventually_forall_le_mem_of_eventually
+    (eventually_forall_negGradientFlow_mem_of_mem_stableSet g hf hq.mem_criticalPoints
+      hq.eventually_notMem_criticalPoints
+      ((stableSliceChart g hf hq).open_source.mem_nhds (mem_stableSliceChart_source g hf hq)))
+    hz₀
 
 /-- The orientation of the normal space of the stable set of `q` at `z` read at time `s`: the
 orientation `stableSliceOrientation g hf hq o` of `E ⧸ stableSlice g hf hq`, pulled back along the
