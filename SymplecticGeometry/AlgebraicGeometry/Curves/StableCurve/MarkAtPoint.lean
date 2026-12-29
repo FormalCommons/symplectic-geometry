@@ -241,8 +241,9 @@ theorem crossRatioComponent_markAt_congr {z' : OnePoint ℂ}
 on the component `v` that carries the new mark, then onto a component `w ≠ v` every mark `o` of
 the tree with the new mark projects like the mark `o.getD l` of `C`: the new mark like `l`, and
 an old mark `some j` like `j`. -/
-theorem pointToward_markAt_of_ne {l : L} (hl : (C.marking.point l).1 = v) {w : C.V} (hw : w ≠ v)
-    (o : Option L) : (C.markAt v z hz).pointToward w o = C.pointToward w (o.getD l) := by
+theorem pointToward_markAt_getD_of_ne {l : L} (hl : (C.marking.point l).1 = v) {w : C.V}
+    (hw : w ≠ v) (o : Option L) :
+    (C.markAt v z hz).pointToward w o = C.pointToward w (o.getD l) := by
   rcases o with _ | j
   · rw [C.pointToward_markAt_none_of_ne v z hz hw, Option.getD_none,
       C.pointToward_of_fst_ne (hl.trans_ne hw.symm), hl]
@@ -271,7 +272,8 @@ theorem pointToward_markAt_eq_iff_getD {l : L} (hl : (C.marking.point l).1 = v) 
     · exact iff_of_false (C.pointToward_markAt_some_ne_none w z hz a)
         (hl' a fun h ↦ hne (hab h.symm)).symm
     · simp only [pointToward_markAt_some, Option.getD_some]
-  · rw [C.pointToward_markAt_of_ne v z hz hl hw, C.pointToward_markAt_of_ne v z hz hl hw]
+  · rw [C.pointToward_markAt_getD_of_ne v z hz hl hw,
+      C.pointToward_markAt_getD_of_ne v z hz hl hw]
 
 /-- **The component of a quadruple for the new mark standing in for a mark `l` on `v`.** Let the
 mark `l` of `C` lie on the component `v` that carries the new mark, and let `q` be a quadruple of
