@@ -19,7 +19,12 @@ Tau Ceti's `ModuleCat.uliftTensorSelfIso R` identifies `ULift R ⊗ ULift R` wit
 `a ↦ ULift.up a`, and shows that it is commutative (`ModuleCat.instIsCommMonObjULift`). Mathlib's
 API of monoid objects (`MonObj.mul_assoc`, `MonObj.one_mul`, `MonObj.mul_one`,
 `IsCommMonObj.mul_comm` and their `reassoc` forms) then applies to `(uliftTensorSelfIso R).hom`,
-which is `μ` by definition (`ModuleCat.mul_ulift`). Its inverse `a ↦ 1 ⊗ a`, the diagonal of
+which is `μ` by definition (`ModuleCat.mul_ulift`). The unit laws and the commutativity are also
+stated for `(uliftTensorSelfIso R).hom` itself
+(`ModuleCat.whiskerLeft_one_ulift_uliftTensorSelfIso_hom`,
+`ModuleCat.one_ulift_whiskerRight_uliftTensorSelfIso_hom`,
+`ModuleCat.braiding_uliftTensorSelfIso_hom`), so that they apply without rewriting it to `μ`, and
+`ModuleCat.hom_one_ulift` gives the values of the unit. Its inverse `a ↦ 1 ⊗ a`, the diagonal of
 cup products with coefficients `ULift R`, is therefore cocommutative
 (`ModuleCat.uliftTensorSelfIso_inv_braiding`).
 
@@ -78,6 +83,28 @@ theorem one_ulift :
     η[of R (ULift.{u} R)] = ofHom (ULift.moduleEquiv.symm : R ≃ₗ[R] ULift.{u} R).toLinearMap :=
   (rfl)
 
+/-- The linear map underlying the unit of the monoid object `ULift R` is `a ↦ ULift.up a`. It is
+stated for the linear map rather than for its values so that `simp` finds it: a value `η a` is
+met with `a` in the carrier of `𝟙_ (ModuleCat R)`. -/
+@[simp]
+theorem hom_one_ulift :
+    η[of R (ULift.{u} R)].hom = (ULift.moduleEquiv.symm : R ≃ₗ[R] ULift.{u} R).toLinearMap :=
+  (rfl)
+
+/-- The right unit law of the product `a ⊗ b ↦ a * b` of `ULift R`: the product of `a` with the
+unit `ULift.up 1` on the right is `a`. -/
+@[reassoc]
+theorem whiskerLeft_one_ulift_uliftTensorSelfIso_hom :
+    of R (ULift.{u} R) ◁ η[of R (ULift.{u} R)] ≫ (uliftTensorSelfIso R).hom = (ρ_ _).hom :=
+  MonObj.mul_one _
+
+/-- The left unit law of the product `a ⊗ b ↦ a * b` of `ULift R`: the product of the unit
+`ULift.up 1` with `a` on the left is `a`. -/
+@[reassoc]
+theorem one_ulift_whiskerRight_uliftTensorSelfIso_hom :
+    η[of R (ULift.{u} R)] ▷ of R (ULift.{u} R) ≫ (uliftTensorSelfIso R).hom = (λ_ _).hom :=
+  MonObj.one_mul _
+
 /-- The monoid object `ULift R` of `ModuleCat R` is commutative: `b * a = a * b`. -/
 instance instIsCommMonObjULift : IsCommMonObj (of R (ULift.{u} R)) where
   mul_comm := by
@@ -86,11 +113,18 @@ instance instIsCommMonObjULift : IsCommMonObj (of R (ULift.{u} R)) where
       ModuleCat.MonoidalCategory.braiding_hom_apply, uliftTensorSelfIso_hom_tmul,
       uliftTensorSelfIso_hom_tmul, _root_.mul_comm]
 
+/-- The product `a ⊗ b ↦ a * b` of `ULift R` is commutative: preceded by the braiding it is
+unchanged. -/
+@[reassoc]
+theorem braiding_uliftTensorSelfIso_hom :
+    (β_ _ _).hom ≫ (uliftTensorSelfIso R).hom = (uliftTensorSelfIso R).hom :=
+  IsCommMonObj.mul_comm _
+
 /-- The inverse `a ↦ 1 ⊗ a` of the multiplication of `ULift R` is cocommutative: followed by the
 braiding it is unchanged. -/
 @[reassoc (attr := simp)]
 theorem uliftTensorSelfIso_inv_braiding :
     (uliftTensorSelfIso R).inv ≫ (β_ _ _).hom = (uliftTensorSelfIso R).inv := by
-  rw [Iso.inv_comp_eq, Iso.eq_comp_inv, ← mul_ulift, IsCommMonObj.mul_comm]
+  rw [Iso.inv_comp_eq, Iso.eq_comp_inv, braiding_uliftTensorSelfIso_hom]
 
 end ModuleCat
