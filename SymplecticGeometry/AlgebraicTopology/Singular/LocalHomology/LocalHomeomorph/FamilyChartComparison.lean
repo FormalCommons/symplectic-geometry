@@ -80,7 +80,7 @@ induced by the inclusion, followed by the local homology isomorphism of `π` at 
 `Hₖ(S, S ∖ C) ⟶ Hₖ(N, N ∖ {π x})` induced by `π` on `S`. -/
 theorem localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom
     (hπ : IsLocalHomeomorph π) {S : Set M} (hS : IsOpen S) (hπS : InjOn π S) {x : M}
-    (hx : x ∈ S) {C : Set S} (hxC : ⟨x, hx⟩ ∈ C)
+    (hx : x ∈ S) {C : Set S}
     (h₁ : (ContinuousMap.subtypeVal S) ⁻¹' {x} ⊆ C)
     (h₂ : (⟨π ∘ Subtype.val, hπ.continuous.comp continuous_subtypeVal⟩ : C(S, N)) ⁻¹' {π x} ⊆ C)
     (k : ℕ) :
@@ -91,7 +91,7 @@ theorem localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom
     (hπ.comp hS.isOpenEmbedding_subtypeVal.isLocalHomeomorph).isOpenEmbedding_of_injective
       fun a b h ↦ Subtype.ext (hπS a.property b.property h)
   have hι : localHomologyMap R (ContinuousMap.subtypeVal S) h₁ k =
-      localHomologyRestriction R (singleton_subset_iff.2 hxC) k ≫
+      localHomologyRestriction R (singleton_subset_iff.2 (h₁ rfl : ⟨x, hx⟩ ∈ C)) k ≫
         (localHomologyIsoOfIsOpenEmbedding R hS.isOpenEmbedding_subtypeVal ⟨x, hx⟩ k).hom := by
     rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyRestriction_comp_localHomologyMap]
     exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ k
@@ -158,9 +158,9 @@ theorem localHomologyIsoOfIsLocalHomeomorph_hom_comp_localHomologyChartIso_hom_o
     infer_instance
   rw [← cancel_epi (localHomologyMap R (ContinuousMap.subtypeVal U) hι k), ← Category.assoc,
     localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom R hπ₀ hU hπ₀U hx'U
-      hx'C hι (hpre hπ₀ hπ₀U),
+      hι (hpre hπ₀ hπ₀U),
     localHomologyMap_subtypeVal_comp_localHomologyIsoOfIsLocalHomeomorph_hom R hπ₁ hU hπ₁U hx'U
-      hx'C hι (hpre hπ₁ hπ₁U),
+      hι (hpre hπ₁ hπ₁U),
     ← localHomologyMap_comp_localHomologyRestriction R _
       (singleton_subset_iff.2 (⟨_, h₀L, φ.left_inv h₀⟩ : π₀ x' ∈ φ.symm '' L)) hpreS₀ k,
     Category.assoc,
