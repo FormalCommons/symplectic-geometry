@@ -7,10 +7,9 @@ module
 
 public import SymplecticGeometry.Analysis.ODE.ReturnMap
 public import TauCeti.Analysis.ODE.DysonSeries.Path
-public import TauCeti.Geometry.Symplectic.Complex.ImInner.Basic
+public import TauCeti.Geometry.Symplectic.Complex.ImInner.Propagator
 public import TauCeti.Geometry.Symplectic.ConleyZehnder.Parity
 public import TauCeti.Topology.Instances.AddCircle.Coe
-import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import SymplecticGeometry.Topology.Algebra.Module.ComplexSmulI
 import TauCeti.Geometry.Symplectic.Floer.AsymptoticOperator.SpectralFlow
 
@@ -25,9 +24,9 @@ with the propagator is `1` at time zero, and its value at time one has no eigenv
 index is an integer (`IsNondegenerateDysonSeriesLeft.exists_int_conleyZehnderIndex_eq`).
 
 For a continuous `S`, the propagator on `[0, 1]` read as a path (Tau Ceti's
-`TauCeti.propagatorPath`) preserves `ω` when every `S t` is infinitesimally symplectic
-(`apply_dysonSeriesLeftPath_apply`); for the form `Im ⟪·, ·⟫` of a complex inner product space
-this is `imInnerSymplecticForm_dysonSeriesLeftPath`. Shifting a loop `T` of such operators to
+`TauCeti.propagatorPath`) preserves the form `Im ⟪·, ·⟫` of a complex inner product space when
+every `S t` is infinitesimally symplectic for it (Tau Ceti's
+`TauCeti.imInnerSymplecticForm_propagatorPath_apply`). Shifting a loop `T` of such operators to
 `T - c i` keeps the Conley–Zehnder index of its propagator when the shifts `T - c' i`, for `c'`
 between `0` and `c`, are all nondegenerate
 (`conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I`): this is Tau Ceti's
@@ -43,15 +42,6 @@ namespace SymplecticGeometry
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
   {ω : SymplecticForm V}
-
-/-- The propagator of a path `S` of infinitesimally symplectic operators preserves `ω`. -/
-theorem apply_dysonSeriesLeftPath_apply {S : ℝ → V →L[ℝ] V} (hS : Continuous S)
-    (hskew : ∀ r u w, ω (S r u) w + ω u (S r w) = 0) (t : unitInterval) (u v : V) :
-    ω (propagatorPath hS t u) (propagatorPath hS t v) = ω u v := by
-  have hB (u w : V) : ω.toBilinForm.toContinuousBilinearMap u w = ω u w :=
-    LinearMap.toContinuousBilinearMap_apply _ _ _
-  simpa only [hB, propagatorPath_apply] using apply_dysonSeriesLeft_apply_dysonSeriesLeft hS
-    ω.toBilinForm.toContinuousBilinearMap (fun r u w ↦ by simpa only [hB] using hskew r u w) t u v
 
 /-- A path of linear symplectic maps that agrees on `[0, 1]` with the propagator of a loop `S`
 that is nondegenerate at time one has an integer Conley–Zehnder index. -/
@@ -71,16 +61,6 @@ open scoped InnerProductSpace
 
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℂ F]
 
-/-- The propagator of a path `S` of infinitesimally symplectic operators for `Im ⟪·, ·⟫` preserves
-that form. -/
-theorem imInnerSymplecticForm_dysonSeriesLeftPath [FiniteDimensional ℝ F] {S : ℝ → F →L[ℝ] F}
-    (hS : Continuous S) (hskew : ∀ r v w, (⟪S r v, w⟫_ℂ).im + (⟪v, S r w⟫_ℂ).im = 0)
-    (t : unitInterval) (u v : F) :
-    imInnerSymplecticForm F (propagatorPath hS t u) (propagatorPath hS t v) =
-      imInnerSymplecticForm F u v :=
-  apply_dysonSeriesLeftPath_apply hS (fun r u w ↦ by
-    simpa only [imInnerSymplecticForm_apply] using hskew r u w) t u v
-
 /-- **Shifting a loop by a multiple of `i` keeps its Conley–Zehnder index** as long as no shift on
 the way is degenerate. Let `T` be a loop of infinitesimally symplectic operators for `Im ⟪·, ·⟫`,
 and `T'` its shift `T - c i`. If the propagator of `T - c' i` is nondegenerate at time one for
@@ -95,13 +75,13 @@ theorem conleyZehnderIndex_dysonSeriesLeftPath_eq_of_sub_smul_I [FiniteDimension
       (fun t : ℝ ↦ T t - c' • Complex.I • ContinuousLinearMap.id ℝ F) 1) :
     (imInnerSymplecticForm F).conleyZehnderIndex
         (propagatorPath (AddCircle.continuous_comp_coe T'))
-        (imInnerSymplecticForm_dysonSeriesLeftPath _ fun r ↦ hT's r) =
+        (imInnerSymplecticForm_propagatorPath_apply _ fun r ↦ hT's r) =
       (imInnerSymplecticForm F).conleyZehnderIndex
         (propagatorPath (AddCircle.continuous_comp_coe T))
-        (imInnerSymplecticForm_dysonSeriesLeftPath _ fun r ↦ hT r) := by
-  have hΨ := imInnerSymplecticForm_dysonSeriesLeftPath (AddCircle.continuous_comp_coe T)
+        (imInnerSymplecticForm_propagatorPath_apply _ fun r ↦ hT r) := by
+  have hΨ := imInnerSymplecticForm_propagatorPath_apply (AddCircle.continuous_comp_coe T)
     fun r ↦ hT r
-  have hΨ' := imInnerSymplecticForm_dysonSeriesLeftPath (AddCircle.continuous_comp_coe T')
+  have hΨ' := imInnerSymplecticForm_propagatorPath_apply (AddCircle.continuous_comp_coe T')
     fun r ↦ hT's r
   have hJ : LinearMap.toContinuousLinearMap
       (AlmostComplexStructure.ofComplexModule F).toLinearMap =

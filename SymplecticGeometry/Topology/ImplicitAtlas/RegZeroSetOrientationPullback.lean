@@ -180,19 +180,17 @@ theorem regZeroSetOrientationPullbackIso_def (hφ : IsLocalHomeomorph φ) :
   (rfl)
 
 /-- **The comparison of the orientation sheaves of the regular zero sets is equivariant**: if `φ`
-and `ψ` commute with the actions of `Γ_I`, then `regZeroSetOrientationPullbackIso` is a morphism
+commutes with the actions of `Γ_I`, then `regZeroSetOrientationPullbackIso` is a morphism
 from the pullback along `ψ` of the restriction to `Z_I` of
 `regLocusOrientationSheafEquivariantStructure` of `𝒜` at `I` to the restriction to `Z'_I` of that
 of `𝒜'` at `I`. -/
 theorem isHom_regZeroSetOrientationPullbackIso_hom (hφ : IsLocalHomeomorph φ)
-    (hφact : ∀ g x, φ (𝒜'.regLocusAct I g x) = 𝒜.regLocusAct I g (φ x))
-    (hψact : ∀ g x, ψ (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I)
-        (𝒜'.regZeroSet I) (𝒜'.mapsTo_regLocusAct_regZeroSet I) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (ψ x)) :
+    (hφact : ∀ g x, φ (𝒜'.regLocusAct I g x) = 𝒜.regLocusAct I g (φ x)) :
     EquivariantStructure.IsHom
       (((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
-          (𝒜.mapsTo_regLocusAct_regZeroSet I)).pullback (ofHom ψ) hψact)
+          (𝒜.mapsTo_regLocusAct_regZeroSet I)).pullback (ofHom ψ)
+        (restrictAction_comp_apply_of_comm (π := MonoidHom.id _) hφact
+          (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ))
       ((𝒜'.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜'.regZeroSet I)
         (𝒜'.mapsTo_regLocusAct_regZeroSet I))
       (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k h hψ hφ).hom := by
@@ -200,7 +198,7 @@ theorem isHom_regZeroSetOrientationPullbackIso_hom (hφ : IsLocalHomeomorph φ)
     (𝒜'.regZeroSet I) (𝒜'.mapsTo_regLocusAct_regZeroSet I)
   have h2 := EquivariantStructure.IsHom.restrict_pullbackCompIsoOfComm_hom_app_of_comm
     (π := MonoidHom.id _) hφact (𝒜.regLocusOrientationSheafEquivariantStructure k I)
-    (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψact hψ
+    (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ
   rw [EquivariantStructure.comap_id, EquivariantStructure.comap_id] at h2
   rw [regZeroSetOrientationPullbackIso_def, Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom,
     Iso.symm_hom]
@@ -238,24 +236,24 @@ theorem regZeroSetTwistedOrientationPullbackIso_def (hφ : IsLocalHomeomorph φ)
   (rfl)
 
 /-- **The comparison of the twisted orientation sheaves of the regular zero sets is
-equivariant**: if `φ` and `ψ` commute with the actions of `Γ_I`, then
+equivariant**: if `φ` commutes with the actions of `Γ_I`, then
 `regZeroSetTwistedOrientationPullbackIso` is a morphism from the pullback along `ψ` of
 `regZeroSetOrientationEquivariantStructure` of `𝒜` at `I` to that of `𝒜'` at `I`. -/
 theorem isHom_regZeroSetTwistedOrientationPullbackIso_hom (hφ : IsLocalHomeomorph φ)
-    (hφact : ∀ g x, φ (𝒜'.regLocusAct I g x) = 𝒜.regLocusAct I g (φ x))
-    (hψact : ∀ g x, ψ (restrictAction (Y := TopCat.of (𝒜'.regLocus I)) (𝒜'.regLocusAct I)
-        (𝒜'.regZeroSet I) (𝒜'.mapsTo_regLocusAct_regZeroSet I) g x) =
-      restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
-        (𝒜.mapsTo_regLocusAct_regZeroSet I) g (ψ x)) :
+    (hφact : ∀ g x, φ (𝒜'.regLocusAct I g x) = 𝒜.regLocusAct I g (φ x)) :
     EquivariantStructure.IsHom
-      ((𝒜.regZeroSetOrientationEquivariantStructure k I).pullback (ofHom ψ) hψact)
+      ((𝒜.regZeroSetOrientationEquivariantStructure k I).pullback (ofHom ψ)
+        (restrictAction_comp_apply_of_comm (π := MonoidHom.id _) hφact
+          (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ))
       (𝒜'.regZeroSetOrientationEquivariantStructure k I)
       (𝒜'.regZeroSetTwistedOrientationPullbackIso 𝒜 k h hψ hφ).hom := by
   have hT := EquivariantStructure.IsHom.pullbackSheafComposeIso_hom_app_twist
     ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
       (𝒜.mapsTo_regLocusAct_regZeroSet I))
-    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k) hψact
-  have hR := (𝒜'.isHom_regZeroSetOrientationPullbackIso_hom 𝒜 k h hψ hφ hφact hψact).twist
+    ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
+    (restrictAction_comp_apply_of_comm (π := MonoidHom.id _) hφact
+      (𝒜'.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) hψ)
+  have hR := (𝒜'.isHom_regZeroSetOrientationPullbackIso_hom 𝒜 k h hψ hφ hφact).twist
     ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
   rw [regZeroSetOrientationEquivariantStructure_def, regZeroSetOrientationEquivariantStructure_def,
     regZeroSetTwistedOrientationPullbackIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
@@ -339,18 +337,18 @@ theorem pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSet
   -- the orientation lines of `E_I`, `E_J`, `E_(J∖I)` and their splitting are the same for both
   -- atlases, so the changes of twisting lines are identities
   have key := Sheaf.pullbackSheafComposeIso_sheafComposeIhomTensorIso_transport hw hfp
-      (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hJ hψJ hφJ).symm
-      (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI).symm
+      (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hJ hψJ hφJ)
+      (𝒜'.regZeroSetOrientationPullbackIso 𝒜 k hI hψI hφI)
       (𝟙 _) (𝟙 _) (𝟙 _)
       (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       (MonoidalClosed.pre (Representation.orientationSplittingKoszulIso ρ k h).hom)
       (𝒜.regZeroSetSliceNormalOrientationIso k h).hom
       (𝒜'.regZeroSetSliceNormalOrientationIso k h).hom
-      (by simpa only [Iso.symm_inv, sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
+      (by simpa only [sheafCompose_id, NatTrans.id_app, Category.id_comp] using hΦ)
       (by simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp,
         CategoryTheory.Functor.map_id])
-  simp only [Iso.symm_hom, sheafCompose_id, NatTrans.id_app, Category.id_comp,
-    Iso.trans_inv, Iso.app_inv, Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
+  simp only [sheafCompose_id, NatTrans.id_app, Category.id_comp, Iso.trans_inv, Iso.app_inv,
+    Functor.mapIso_inv, Functor.map_comp, Category.assoc] at key ⊢
   exact key
 
 end CommRing
