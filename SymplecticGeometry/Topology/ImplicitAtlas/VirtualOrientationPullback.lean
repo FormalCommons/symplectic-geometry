@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.ImplicitAtlas.RegZeroSetOrientationPullback
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualOrientationChart
 
 /-!
@@ -38,8 +39,17 @@ slice maps of `𝒜'` (`isCompatibleChartIsoFamily_chartIso`), so the universal 
 `virtualOrientationSheafIsoOfChartIso` of the virtual orientation sheaf of `𝒜'` gives an
 isomorphism `g^* 𝔬_X ≅ 𝔬_X'` (`VirtualOrientationPullbackData.virtualOrientationSheafIso`).
 
-The relabelling of an atlas (`VirtualOrientationSubatlas.lean`) and the two summands of a union
-of atlases (`VirtualOrientationUnion.lean`) are such data.
+For two atlases with the same index set, groups, obstruction spaces and representations,
+`VirtualOrientationPullbackData.ofIsLocalHomeomorph` builds such data, with the identity of index
+sets and groups, from equivariant local homeomorphisms of the regular loci, maps of the regular
+zero sets and of the regular zeros of the slices over them, and the compatibility of these maps
+with the untwisted slice comparisons `regZeroSetSliceNormalOrientationIso`. Its comparisons of the
+twisted sheaves are `regZeroSetTwistedOrientationPullbackIso`, and their compatibility with the
+slices is
+`pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso`
+(`RegZeroSetOrientationPullback.lean`). The two summands of a union of atlases
+(`VirtualOrientationUnion.lean`) and a shrinking (`VirtualOrientationShrinking.lean`) are built
+this way; the relabelling of an atlas (`VirtualOrientationSubatlas.lean`) is such data too.
 
 ## Main definitions and results
 
@@ -51,6 +61,9 @@ of atlases (`VirtualOrientationUnion.lean`) are such data.
 * `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.virtualOrientationSheafIso`:
   `g^* 𝔬_X ≅ 𝔬_X'`, carrying `chartIso` to the chart isomorphisms of `𝒜'`
   (`pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheafChartIso`).
+* `TauCeti.ImplicitAtlasWithBoundary.VirtualOrientationPullbackData.ofIsLocalHomeomorph`: such
+  data along local homeomorphisms of the regular loci, with its chart isomorphisms
+  (`ofIsLocalHomeomorph_chartIso`).
 
 ## References
 
@@ -287,6 +300,109 @@ theorem pullback_mapIso_virtualOrientationSheafIso_trans_virtualOrientationSheaf
   exact
     pullback_mapIso_virtualOrientationSheafIsoOfChartIso_trans_virtualOrientationSheafChartIso
       _ k h' _ _ _ I
+
+/-! ### Maps of atlases along local homeomorphisms of the regular loci -/
+
+section OfIsLocalHomeomorph
+
+variable {T₀ : Finset A → Type w} [∀ I, TopologicalSpace (T₀ I)] [∀ I, T2Space (T₀ I)]
+  {act₀ : ∀ I : Finset A, ((α : I) → Γ α) →* (T₀ I ≃ₜ T₀ I)} {X₀ : Type w} [TopologicalSpace X₀]
+  {bd₀ : Set X₀} {𝒜₀ : ImplicitAtlasWithBoundary Γ E ρ T₀ act₀ X₀ bd₀ d}
+  {g : TopCat.of X₀ ⟶ TopCat.of X} (φ : ∀ I, C(𝒜₀.regLocus I, 𝒜.regLocus I))
+  (ψ : ∀ I, C(𝒜₀.regZeroSet I, 𝒜.regZeroSet I))
+  (s : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J), C(𝒜₀.regZeroSetSlice h, 𝒜.regZeroSetSlice h))
+
+/-- **A map of atlases from local homeomorphisms of the regular loci.** Let `𝒜₀` on `X₀` and `𝒜`
+on `X` be atlases with boundary with the same index set, groups, obstruction spaces and
+representations, and `g : X₀ → X` a map. Suppose given, for every finite `I`,
+
+* a local homeomorphism `φ I : X₀_I^reg → X_I^reg` that commutes with the actions of `Γ_I`;
+* a map `ψ I : Z₀_I → Z_I` of the regular zero sets over `φ I` (`hψ`), which lies over `g` for the
+  maps `regZeroSetToBase` to the bases (`hψg`);
+
+and for every `I ⊆ J` a map `s h` of the regular zeros of the slices that commutes with their
+inclusions in the regular zero sets at `J` (`hw`) and with their footprint maps (`hfp`), such that
+the slice comparisons `regZeroSetSliceNormalOrientationIso` of the two atlases correspond under
+`s h` and the comparisons `regZeroSetOrientationPullbackIso` along `ψ I` and `ψ J` (`hΦ`). Then
+these maps, with the identity of index sets and groups and the comparisons
+`regZeroSetTwistedOrientationPullbackIso` along `ψ I` of the twisted orientation sheaves, are a
+map of atlases from `𝒜₀` to `𝒜` over `g`. The models of the regular loci have the same dimension,
+by `regLocusDim_eq_regLocusDim`. -/
+@[expose, simps index groupHom regZeroSetMap sliceMap twistedOrientationIso]
+def ofIsLocalHomeomorph (hφ : ∀ I, IsLocalHomeomorph (φ I))
+    (hφact : ∀ I γ x, φ I (𝒜₀.regLocusAct I γ x) = 𝒜.regLocusAct I γ (φ I x))
+    (hψ : ∀ I, ofHom (ContinuousMap.subtypeVal (𝒜₀.regZeroSet I)) ≫ ofHom (φ I) =
+      ofHom (ψ I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hψg : ∀ I, ofHom (ψ I) ≫ 𝒜.regZeroSetToBase I = 𝒜₀.regZeroSetToBase I ≫ g)
+    (hw : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J),
+      ofHom (s h) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)) =
+        ofHom (ContinuousMap.subtypeVal (𝒜₀.regZeroSetSlice h)) ≫ ofHom (ψ J))
+    (hfp : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J),
+      ofHom (s h) ≫ ofHom (𝒜.regZeroSetSliceFootprint h) =
+        ofHom (𝒜₀.regZeroSetSliceFootprint h) ≫ ofHom (ψ I))
+    (hΦ : ∀ ⦃I J : Finset A⦄ (h : I ⊆ J),
+      (Sheaf.pullback (ModuleCat.{w} k) (ofHom (s h))).map
+          (𝒜.regZeroSetSliceNormalOrientationIso k h).hom ≫
+        (Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (hfp h)).hom.app
+          (𝒜.regZeroSetOrientationSheaf k I) ≫
+        (Sheaf.pullback (ModuleCat.{w} k) (ofHom (𝒜₀.regZeroSetSliceFootprint h))).map
+          (𝒜₀.regZeroSetOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I) (hψ I)
+            (hφ I)).hom =
+      (Sheaf.pullbackSheafComposeIso (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))
+          (ofHom (s h))).hom.app
+          ((Sheaf.pullback (ModuleCat.{w} k)
+            (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSetSlice h)))).obj
+            (𝒜.regZeroSetOrientationSheaf k J)) ≫
+        (sheafCompose _ (ihom (ModuleCat.of k
+          (k ⊗[ℤ] orientationModule ((α : (J \ I : Finset A)) → E α))))).map
+          ((Sheaf.pullbackCompIsoOfComm (ModuleCat.{w} k) (hw h)).hom.app
+              (𝒜.regZeroSetOrientationSheaf k J) ≫
+            (Sheaf.pullback (ModuleCat.{w} k)
+              (ofHom (ContinuousMap.subtypeVal (𝒜₀.regZeroSetSlice h)))).map
+              (𝒜₀.regZeroSetOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ J)
+                (hψ J) (hφ J)).hom) ≫
+        (𝒜₀.regZeroSetSliceNormalOrientationIso k h).hom) :
+    VirtualOrientationPullbackData 𝒜₀ 𝒜 k g where
+  index I := I
+  index_mono _ _ h := h
+  groupHom _ := MonoidHom.id _
+  regZeroSetMap := ψ
+  ofHom_regZeroSetMap_comp_regZeroSetToBase := hψg
+  regZeroSetMap_restrictAction I :=
+    restrictAction_comp_apply_of_comm (π := MonoidHom.id _) (hφact I)
+      (𝒜₀.mapsTo_regLocusAct_regZeroSet I) (𝒜.mapsTo_regLocusAct_regZeroSet I) (hψ I)
+  sliceMap := s
+  ofHom_subtypeVal_comp_regZeroSetMap _ _ h := (hw h).symm
+  ofHom_sliceMap_comp_regZeroSetSliceFootprint := hfp
+  twistedOrientationIso I :=
+    𝒜₀.regZeroSetTwistedOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I) (hψ I)
+      (hφ I)
+  isHom_twistedOrientationIso_hom I := by
+    rw [EquivariantStructure.comap_id]
+    exact 𝒜₀.isHom_regZeroSetTwistedOrientationPullbackIso_hom 𝒜 k _ _ _ (hφact I)
+  pullback_map_twistedOrientationIso_inv_comp_regZeroSetSliceOrientationIso _ _ h :=
+    𝒜₀.pullback_map_regZeroSetTwistedOrientationPullbackIso_inv_comp_regZeroSetSliceOrientationIso
+      𝒜 k h _ _ (hφ _) (hφ _) (hψ _) (hψ _) (hw h) (hfp h) (hΦ h)
+
+/-- **The pulled back chart isomorphisms of a map of atlases along local homeomorphisms.** The
+isomorphism `chartIso` of `ofIsLocalHomeomorph` at `I` is the pullback along `ψ I` of the chart
+isomorphism of `𝒜` at `I`, followed by `regZeroSetTwistedOrientationPullbackIso` along `ψ I`. -/
+theorem ofIsLocalHomeomorph_chartIso (hφ : ∀ I, IsLocalHomeomorph (φ I))
+    (hφact : ∀ I γ x, φ I (𝒜₀.regLocusAct I γ x) = 𝒜.regLocusAct I γ (φ I x))
+    (hψ : ∀ I, ofHom (ContinuousMap.subtypeVal (𝒜₀.regZeroSet I)) ≫ ofHom (φ I) =
+      ofHom (ψ I) ≫ ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))
+    (hψg : ∀ I, ofHom (ψ I) ≫ 𝒜.regZeroSetToBase I = 𝒜₀.regZeroSetToBase I ≫ g) (hw hfp hΦ)
+    (h : 𝒜.IsLocallyOrientable) (I : Finset A) :
+    (ofIsLocalHomeomorph (k := k) φ ψ s hφ hφact hψ hψg hw hfp hΦ).chartIso h I =
+      (Sheaf.pullbackCompIsoOfComm _ (hψg I)).symm.app (𝒜.virtualOrientationSheaf k) ≪≫
+        (Sheaf.pullback _ (ofHom (ψ I))).mapIso (𝒜.virtualOrientationSheafChartIso k h I) ≪≫
+        𝒜₀.regZeroSetTwistedOrientationPullbackIso 𝒜 k (𝒜.regLocusDim_eq_regLocusDim 𝒜₀ I)
+          (hψ I) (hφ I) :=
+  -- the fields of `ofIsLocalHomeomorph`
+  chartIso_def _ h I
+
+end OfIsLocalHomeomorph
 
 end VirtualOrientationPullbackData
 
