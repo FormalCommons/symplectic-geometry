@@ -175,7 +175,7 @@ theorem prodFiberIntegrand_mpullback_of_fst_eq [FiniteDimensional ℝ E'] {Φ : 
   have h2 (w : TangentSpace J y) : (mfderiv (I.prod J) (I.prod J) Φ (b, y) (0, w)).2 =
       mfderiv J J (fun y ↦ (Φ (b, y)).2) y w :=
     ((hd y).mfderiv_snd_apply _).symm.trans
-      ((hd y).snd.mfderiv_apply_zero_mk w)
+      ((hd y).snd.mfderiv_apply_inr_eq_of_eventuallyEq .rfl w)
   rw [prodFiberIntegrand_apply, mpullback_apply, mpullback_apply, prodFiberIntegrand_apply]
   -- The vertical vectors at `Φ (b, y)` form a subspace of dimension at most `m`.
   let V : Submodule ℝ (TangentSpace (I.prod J) (Φ (b, y))) :=

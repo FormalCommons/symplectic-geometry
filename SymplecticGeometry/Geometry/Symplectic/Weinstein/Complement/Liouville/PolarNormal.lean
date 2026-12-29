@@ -60,8 +60,9 @@ All in the namespace `SymplecticGeometry.PowerBundle`:
 ## Implementation notes
 
 The derivative on `(0, 1)` is that of the slice `r ↦ discBundlePolar Q k (φ, r)` at `0` on `1`
-(`MDifferentiableAt.mfderiv_apply_zero_mk`), and this slice is `discBundleFrameMap Q k x φ` along
-the real axis (`discBundleFrameMap_ofReal`). Read in the total space of `PowerBundle Q k`,
+(Tau Ceti's `MDifferentiableAt.mfderiv_apply_inr_eq_of_eventuallyEq`), and this slice is
+`discBundleFrameMap Q k x φ` along the real axis (`discBundleFrameMap_ofReal`). Read in the total
+space of `PowerBundle Q k`,
 `discBundleFrameMap Q k x φ` is near `0` the linear map `φ` into the fibre over `x`, whose
 derivative on `v` has normal class `φ v` under `discBundleZeroSectionNormalEquiv`
 (`discBundleZeroSectionNormalEquiv_normalClass_mfderiv`).
@@ -200,7 +201,7 @@ theorem normalClass_mfderiv_discBundlePolar_zero (x : B)
   have hderiv : mfderiv ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (IB.prod 𝓘(ℝ, 𝕃 k))
       (discBundlePolar Q k) (Φ, 0) (0, 1) =
         mfderiv 𝓘(ℝ, ℂ) (IB.prod 𝓘(ℝ, 𝕃 k)) (discBundleFrameMap Q k x φ) 0 (1 : ℂ) := by
-    refine (hpolar.mfderiv_apply_zero_mk 1).trans ?_
+    refine (hpolar.mfderiv_apply_inr_eq_of_eventuallyEq .rfl 1).trans ?_
     rw [hslice]
     refine (mfderiv_comp_apply_of_eq (I' := 𝓘(ℝ, ℂ)) (0 : ℝ)
         ((contMDiffAt_discBundleFrameMap (IB := IB) (z := 0) (by simp)).mdifferentiableAt
