@@ -29,7 +29,8 @@ cone K-presheaves, a morphism of K-presheaves of `k`-modules on `M`
 It is built from the cross product with a relative cycle on relative cones,
 `SymplecticGeometry.relativeConeKPresheafZeroSectionCross`, for the coefficient map `λ_`: the
 generator `g` of `o_F` selected by the identity chart (`TauCeti.orientationModuleBasis`) gives the
-class `[g] ∈ H_b(F, F ∖ {0}; k)` (Tau Ceti's `TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`),
+class `[g] ∈ H_b(F, F ∖ {0}; k)` (Tau Ceti's
+`TauCeti.baseChangeOrientationModuleLocalHomologyEquiv`),
 of which `SymplecticGeometry.orientationCycle` is a chosen representing relative cycle `e`. Then
 a class `u` goes to the map `l ↦ c(l) • (-1)^(b p) • H⁰(e × -)(u)`, where `c` is the coordinate of
 `L` along `1 ⊗ g` (`TauCeti.baseChangeOrientationModuleEquivSelf`). The sign `(-1)^(b p)` cancels
@@ -189,7 +190,8 @@ theorem relativeConeOrientationLineCross_app_apply (K : (Compacts (TopCat.of M))
   congr 1
   rw [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.whiskerRight_apply,
     ModuleCat.MonoidalCategory.leftUnitor_hom_apply, baseChangeOrientationModuleIsoUnit_hom,
-    ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap, Functor.whiskerRight_app, homologyFunctor_map]
+    ConcreteCategory.hom_ofHom, LinearEquiv.coe_toLinearMap, Functor.whiskerRight_app,
+    homologyFunctor_map]
 
 /-- `𝓗⁰` of relative cones of `N' ⊆ X'` along equal support maps `Z₁ = Z₂`, read through local
 homology, agree through the identification of the cones and, on local homology, the restriction
@@ -225,8 +227,10 @@ private lemma localChainKPresheafHomologyIsoOf_inv_app_comp_homologyMap_orientat
       homologyMap ((localChainKPresheafCycleCross (λ_ (ModuleCat.of k k)).hom
         (orientationCycle k F) (orientationCycle_comp_d k F)
         (Compacts.coeOrderHom (TopCat.of M)) p).app K) 0 =
-    (((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫ (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
-        (baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
+    (((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫
+      (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
+        (baseChangeOrientationModuleLocalHomologyEquiv k F
+          (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
         localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set M) (finrank ℝ F) p)) ≫
       (localChainKPresheafHomologyIsoOf (ModuleCat.of k k)
         (prodSupportOf {(0 : F)} (Compacts.coeOrderHom (TopCat.of M))) (finrank ℝ F + p)
@@ -301,8 +305,10 @@ private lemma relativeConeOrientationLineCross_app_inr_apply (K : (Compacts (Top
           p p (sub_self _)).inv.app K).hom v))).hom l =
     (homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) (univ ×ˢ N)
         (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).app
-        (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0).hom
-      (((localChainComplex (ModuleCat.of k k) (zeroSectionProd F M '' (K.unop : Set M))).extendHomologyIso
+        (op (Compacts.map (zeroSectionProd F M)
+          (zeroSectionProd F M).hom.continuous K.unop))) 0).hom
+      (((localChainComplex (ModuleCat.of k k)
+        (zeroSectionProd F M '' (K.unop : Set M))).extendHomologyIso
           (ComplexShape.embeddingUpIntLE (finrank ℝ F + p))
           (show (finrank ℝ F + p : ℤ) - (finrank ℝ F + p : ℕ) = 0 by push_cast; ring)).inv.hom
         (localHomologyRestriction (ModuleCat.of k k)
@@ -343,17 +349,21 @@ private lemma relativeConeOrientationLineCross_app_inr_apply (K : (Compacts (Top
         homologyMap ((relativeConeKPresheafZeroSectionCross N (ModuleCat.of k k) F p
           (λ_ (ModuleCat.of k k)).hom (orientationCycle k F)
           (orientationCycle_comp_d k F)).app K) 0)
-      ((((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫ (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
-          (baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
+      ((((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫
+        (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
+          (baseChangeOrientationModuleLocalHomologyEquiv k F
+            (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
           localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set M) (finrank ℝ F) p)) ≫
         localHomologyRestriction (ModuleCat.of k k)
           (TopCat.image_zeroSectionProd F (K.unop : Set M)).subset (finrank ℝ F + p) ≫
-        ((localChainComplex (ModuleCat.of k k) (zeroSectionProd F M '' (K.unop : Set M))).extendHomologyIso
+        ((localChainComplex (ModuleCat.of k k)
+          (zeroSectionProd F M '' (K.unop : Set M))).extendHomologyIso
           (ComplexShape.embeddingUpIntLE (finrank ℝ F + p))
           (show (finrank ℝ F + p : ℤ) - (finrank ℝ F + p : ℕ) = 0 by push_cast; ring)).inv ≫
         homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k) (univ ×ˢ N)
           (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).app
-          (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0) :=
+          (op (Compacts.map (zeroSectionProd F M)
+            (zeroSectionProd F M).hom.continuous K.unop))) 0) :=
     E.trans ((Category.assoc _ _ _).trans
       (congrArg (_ ≫ ·) (hT1.trans (congrArg (fun x ↦ _ ≫ _ ≫ x) hT2))))
   refine (congrArg (_ • ·) (ConcreteCategory.congr_hom E3 v)).trans ?_
@@ -371,8 +381,10 @@ private lemma relativeConeOrientationLineCross_app_inr_apply (K : (Compacts (Top
   have hfin : ∀ {Y : ModuleCat.{w} k} (B : localHomology (A := ModuleCat.{w} k) (ModuleCat.of k k)
       ({(0 : F)} ×ˢ (K.unop : Set M)) (finrank ℝ F + p) ⟶ Y),
       (baseChangeOrientationModuleEquivSelf F k l * ((-1 : ℤ) : k) ^ (finrank ℝ F * p)) •
-        ((((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫ (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
-          (baseChangeOrientationModuleLocalHomologyEquiv k F (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
+        ((((-1 : ℤ) ^ (finrank ℝ F * p)) • ((λ_ _).inv ≫
+          (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
+          (baseChangeOrientationModuleLocalHomologyEquiv k F
+            (1 ⊗ₜ orientationModuleBasis F ()))) ▷ _) ≫
           localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set M) (finrank ℝ F) p)) ≫ B).hom v =
       B.hom ((localHomologyLinearCrossProd k {(0 : F)} (K.unop : Set M) (finrank ℝ F) p).hom
         (baseChangeOrientationModuleLocalHomologyEquiv k F l ⊗ₜ v)) := by
@@ -407,9 +419,11 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
         (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))) := by
   ext K u
   refine ModuleCat.hom_ext (LinearMap.ext fun l ↦ ?_)
-  have hu : ((localChainKPresheafHomologyIsoOf (ModuleCat.of k k) (Compacts.coeOrderHom (TopCat.of M))
+  have hu : ((localChainKPresheafHomologyIsoOf (ModuleCat.of k k)
+      (Compacts.coeOrderHom (TopCat.of M))
       p p (sub_self _)).inv.app K).hom
-      (((localChainKPresheafHomologyIso (ModuleCat.of k k) M p p (sub_self _)).hom.app K).hom u) = u := by
+      (((localChainKPresheafHomologyIso (ModuleCat.of k k) M p p (sub_self _)).hom.app K).hom u) =
+        u := by
     rw [localChainKPresheafHomologyIso_hom_app, localChainKPresheafHomologyIsoOf_inv_app]
     exact ConcreteCategory.congr_hom (Iso.hom_inv_id ((localChainComplex (ModuleCat.of k k)
       (K.unop : Set M)).extendHomologyIso (ComplexShape.embeddingUpIntLE p) (sub_self _))) u
@@ -417,7 +431,9 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
     (((localChainKPresheafHomologyIso (ModuleCat.of k k) M p p (sub_self _)).hom.app K).hom u) l
   rw [hu] at h
   refine h.trans ?_
-  show _ = (((ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
+  -- `change`: the composites of natural transformations evaluated at `K`, and the whiskering by
+  -- `ihom L` and by the pullback, written out.
+  change _ = (((ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule F))).map
     (((localChainKPresheafHomologyIso (ModuleCat.of k k) (F × M) (finrank ℝ F + p)
             (finrank ℝ F + p) (by push_cast; ring)).inv ≫
           Functor.whiskerRight (NatTrans.mappingConeInr (relativeConeInclusion (ModuleCat.of k k)
@@ -429,9 +445,12 @@ theorem mappingConeInr_comp_relativeConeOrientationLineCross :
         u))).hom l
   rw [NatTrans.comp_app, localChainKPresheafHomologyIso_inv_app]
   exact (congrArg (fun y ↦ (homologyMap ((NatTrans.mappingConeInr (relativeConeInclusion
-    (ModuleCat.of k k) (univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M))) (finrank ℝ F + p))).app
-      (op (Compacts.map (zeroSectionProd F M) (zeroSectionProd F M).hom.continuous K.unop))) 0).hom
-    (((localChainComplex (ModuleCat.of k k) (zeroSectionProd F M '' (K.unop : Set M))).extendHomologyIso
+    (ModuleCat.of k k) (univ ×ˢ N) (Compacts.coeOrderHom (TopCat.of (F × M)))
+      (finrank ℝ F + p))).app
+      (op (Compacts.map (zeroSectionProd F M)
+        (zeroSectionProd F M).hom.continuous K.unop))) 0).hom
+    (((localChainComplex (ModuleCat.of k k)
+      (zeroSectionProd F M '' (K.unop : Set M))).extendHomologyIso
       (ComplexShape.embeddingUpIntLE (finrank ℝ F + p))
       (show (finrank ℝ F + p : ℤ) - (finrank ℝ F + p : ℕ) = 0 by push_cast; ring)).inv.hom y))
     (orientationLineCrossKPresheafHom_app_apply k F M p K.unop _ l)).symm
