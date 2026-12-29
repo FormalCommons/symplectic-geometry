@@ -20,7 +20,7 @@ A chart of stable curves of genus `0` with `2` ordered and `r` auxiliary marks
 on `ModelProd (CurveChartModel 0 2 r) ℂ`. For the labels `L = Fin 2 ⊕ Fin r`, the library charts
 `Moduli L` on `EuclideanSpace ℝ (Fin (2 * Fintype.card L - 6))` (the scoped instances of
 `Smooth/Moduli.lean`) and the smooth locus `curveSmoothLocus L` of its universal curve on the
-product of that space with `ℂ` (`Smooth/UniversalCurve.lean`). The two dimensions are equal
+product of that space with `ℂ` (`Smooth/UniversalCurve/Basic.lean`). The two dimensions are equal
 (`genusZeroChartDim_eq`), but not by definition, and the model of a charted space is an
 `outParam`, so the two atlases cannot be instances on one type.
 

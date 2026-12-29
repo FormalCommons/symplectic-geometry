@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.Chart.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NodeLocus
-public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smooth.UniversalCurve.Fibre
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.NormalizedCoords
@@ -79,8 +79,8 @@ Near the node the gluing parameter is finite, so this holds wherever its value i
 `TreeCurve.ChartLabels`).
 
 Near the node, a point at which `l.nodeCoordFst f` is not `0` lies in the source of the product
-chart `fibreCoordChart h (l.nodeTripleFst f)` of `Smooth/UniversalCurve.lean`, and the same holds
-for the second end
+chart `fibreCoordChart h (l.nodeTripleFst f)` of `Smooth/UniversalCurve/Basic.lean`, and the same
+holds for the second end
 (`TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_nodeTripleFst`,
 `TreeCurve.ChartLabels.eventually_mem_fibreCoordChart_source_nodeTripleSnd`). This is the
 criterion `StableCurve.eventually_mem_uniqueCoordLocus` of `ProjOpen.lean`, whose hypothesis
@@ -142,7 +142,7 @@ the fibre is computed in the chart by
 (`exists_mem_nhds_isComplexLinear_mfderiv_affineChart_nodeCoordFst_nodeCoordSnd`, in the namespace
 `TreeCurve.ChartLabels`).
 The argument is that of `exists_tangentCoordChange_curveSmoothLocus_zero_prod` in
-`Smooth/UniversalCurve.lean`, for the changes of product chart.
+`Smooth/UniversalCurve/Fibre.lean`, for the changes of product chart.
 
 Near the node, a point of the universal curve is determined by its base point and its two node
 coordinates (`eventually_forall_eq_of_proj_eq_of_nodeCoordFst_eq_of_nodeCoordSnd_eq`, in the
